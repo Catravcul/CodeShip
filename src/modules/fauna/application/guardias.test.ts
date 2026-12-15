@@ -73,4 +73,16 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
       }
     }, 240_000);
   }
+  it("una fila de crías (los cerdos tras la anaconda): la segunda y la tercera, más atrás, tampoco la tocan ni atraviesan nada", () => {
+    const p = emblemasAdultos().find((q) => PAREJAS[q.id]?.protector === "protector:anaconda");
+    expect(p).toBeDefined();
+    if (!p) return;
+    const e = PAREJAS[p.id]!;
+    const g = GUARDIAS[e.protector]!();
+    for (const fila of [1, 2]) {
+      const r = revisaAprendiz(g, aprendizDe(p.id, e.adulto, fila * (e.adulto + MARGEN_APRENDIZ)));
+      expect(r.cerca, `la ${fila + 1}.ª no la toca`).toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
+      expect(r.choques, `la ${fila + 1}.ª no atraviesa nada`).toEqual([]);
+    }
+  }, 240_000);
 });

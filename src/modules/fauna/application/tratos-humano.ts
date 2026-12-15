@@ -72,7 +72,14 @@ export class TratosHumano {
     private readonly nombres: Readonly<Record<string, string>>,
     /** How she can win its bond, by species (sanctuary 1: the powerful ones'), for the warning: «cuídale o juega…». */
     private readonly vincular: (especie: string) => string | undefined = () => undefined,
+    /** Whether a point is in its habitat (the scene's land or water for it); a move out of it is not made. */
+    private readonly enHabitat: (especie: string, p: { readonly x: number; readonly z: number }) => boolean = () => true,
   ) {}
+
+  /** Every encounter ends (a challenge, a duel or a flight began): no charge is left half-run to strike when it ends. */
+  calma(): void {
+    this.estados.clear();
+  }
 
   /** Its state (tests, the scene's hook). */
   estado(id: number): EstadoTrato | undefined {
@@ -132,6 +139,11 @@ export class TratosHumano {
         acciones.set(a.id, { fase: e.fase, haciendo: "huir-humano", verb: "se aparta de ti", hacia: { x: a.x + (a.x - ella.x) * k, z: a.z + (a.z - ella.z) * k }, speed: t.cargaMs * 0.4 * a.escala, encara: { x: a.x + (a.x - ella.x), z: a.z + (a.z - ella.z) } });
       } else if (e.fase === "juega" && t.juego) acciones.set(a.id, { fase: e.fase, haciendo: "jugar-humano", verb: t.juego, hacia: junto(3), speed: t.cargaMs * 0.3, encara });
       else if (e.fase === "carino" && t.carino) acciones.set(a.id, { fase: e.fase, haciendo: "carino-humano", verb: t.carino, hacia: junto(1.5), speed: t.cargaMs * 0.2, encara });
+    }
+    // A move out of its habitat (off its ice, onto the land for a swimmer) is not made: it stays to its own ways.
+    for (const [id, ac] of acciones) {
+      const a = animales.find((q) => q.id === id)!;
+      if (ac.hacia && !this.enHabitat(a.especie, ac.hacia)) acciones.delete(id);
     }
     // The ones out of reach: a charge or a warning ends; one drawing back keeps its clock (it does not come straight back).
     for (const [id, e] of this.estados) {

@@ -139,4 +139,14 @@ describe("el vínculo (bond de Cold Sanctuary) baja la agresión hasta que no at
     expect(textoAviso(OSA, "crias", "la osa polar", "con vínculo no te atacaría")).toMatch(/despacio; con vínculo/);
     expect(textoAviso(OSA, "presa", "el oso polar")).toMatch(/acecha.*presa/);
   });
+  it("solo golpea al alcanzarla: si ella corre y aún no la alcanza, sigue cargando o se rinde", () => {
+    // A charge from 80 m; she runs off at 14 m/s (as far as it keeps up): it never reaches her, so no blow.
+    const { ev } = corre(OSA, (s) => ctx(80 + 2 * s, { conCrias: true }), 20);
+    expect(ev.some((x) => x.tipo === "golpe")).toBe(false);
+  });
+  it("no juega ni da cariño donde no puede estar con ella (una orca no sube al hielo)", () => {
+    const ORCA: TratoHumano = { ...OSA, medios: ["agua"] };
+    const { e } = corre(ORCA, () => ctx(3, { vinculo: 1, medio: "tierra" }), 5);
+    expect(["juega", "carino"]).not.toContain(e.fase);
+  });
 });

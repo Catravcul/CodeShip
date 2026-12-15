@@ -26,7 +26,17 @@ export interface Vinculos {
 const ALTO_M = 6;
 
 export class TratosS1 {
-  private readonly t = new TratosHumano(TRATOS_S1, NAMES, (sp) => (PODEROSOS.some((p) => p.especie === sp) ? "con vínculo no te atacaría: cuídale o el duelo amistoso" : undefined));
+  private readonly t = new TratosHumano(
+    TRATOS_S1,
+    NAMES,
+    (sp) => (PODEROSOS.some((p) => p.especie === sp) ? "con vínculo no te atacaría: cuídale o el duelo amistoso" : undefined),
+    // Its habitat: a land animal stays on the ice and the land, a swimmer in the sea.
+    (sp, p) => {
+      const m = TRATOS_S1[sp]?.medios ?? [];
+      if (m.includes("tierra") && m.includes("agua")) return true;
+      return m.includes("tierra") ? onLand(p.x, p.z) : !onLand(p.x, p.z);
+    },
+  );
   private readonly aviso: HTMLElement;
   private ultimo?: PasoTratos;
 
@@ -56,6 +66,7 @@ export class TratosS1 {
   /** Each frame before the animals move; `quieto`: a challenge or a duel is on (nobody attacks then). */
   frame(dt: number, body: Body, quieto: boolean): void {
     if (quieto) {
+      this.t.calma();
       this.wild.tratos = new Map();
       this.aviso.classList.add("hidden");
       return;

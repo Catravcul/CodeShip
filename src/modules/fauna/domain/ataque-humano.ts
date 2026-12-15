@@ -76,6 +76,8 @@ export interface EstadoTrato {
   readonly faroles: number;
   /** How long this charge lasts (s). */
   readonly cargaS?: number;
+  /** How far she was when it began its charge (m): if she is farther when its time is up, she got away from it. */
+  readonly cargaDesde?: number;
 }
 
 export interface ContextoTrato {
@@ -147,9 +149,11 @@ const calma = (t: TratoHumano): EstadoTrato => inicio(t);
 function enPaz(t: TratoHumano, c: ContextoTrato): { fase: Fase; evento?: EventoTrato } {
   const near = Math.max(6, t.ataqueM * CERCA_JUEGO) * (c.escala ?? 1);
   const lejos = Math.max(near, t.avisoM * (c.escala ?? 1));
-  if (c.vinculo >= VINCULO_CARINO && t.carino && c.dist < near) return { fase: "carino" };
+  // It plays or nuzzles her only where it can be with her (an orca never comes up onto the ice to play).
+  const conElla = t.medios.includes(c.medio);
+  if (conElla && c.vinculo >= VINCULO_CARINO && t.carino && c.dist < near) return { fase: "carino" };
   // A mother with her young plays only with the closest bond; she still lets her be.
-  if (c.vinculo >= VINCULO_PAZ && t.juego && c.dist < near && !c.conCrias) return { fase: "juega" };
+  if (conElla && c.vinculo >= VINCULO_PAZ && t.juego && c.dist < near && !c.conCrias) return { fase: "juega" };
   if (c.vinculo >= VINCULO_PAZ) return { fase: c.dist < lejos ? "tolera" : "calma" };
   if (c.dist < lejos) return { fase: t.sinMotivo };
   return { fase: "calma" };
@@ -184,7 +188,7 @@ export function pasoTrato(e: EstadoTrato, t: TratoHumano, c: ContextoTrato, dt: 
       const tt = e.t + dt;
       const carga = c.dist < ataque || (motivo !== "invadido" && tt >= paciencia);
       if (!carga) return out({ ...e, t: tt, motivo });
-      return out({ fase: "carga", t: 0, motivo, faroles: e.faroles, cargaS: Math.max(0.6, c.dist / (t.cargaMs * (c.escala ?? 1))) });
+      return out({ fase: "carga", t: 0, motivo, faroles: e.faroles, cargaS: Math.max(0.6, c.dist / (t.cargaMs * (c.escala ?? 1))), cargaDesde: c.dist });
     }
     // Charging.
     if (c.dist > aviso * ESCAPA) {
@@ -192,7 +196,9 @@ export function pasoTrato(e: EstadoTrato, t: TratoHumano, c: ContextoTrato, dt: 
       return out({ fase: "retirada", t: 0, faroles: t.faroles });
     }
     const tt = e.t + dt;
-    if (tt < (e.cargaS ?? 1)) return out({ ...e, t: tt });
+    // It strikes only if it reached her: she is no farther than when it began (or within its striking reach); if she ran
+    // and gained on it, it keeps charging (or gives up, above).
+    if (tt < (e.cargaS ?? 1) || c.dist > Math.max(ataque, e.cargaDesde ?? Infinity)) return out({ ...e, t: tt });
     if (e.motivo !== "presa" && e.faroles > 0) {
       ev.push({ tipo: "farol" });
       return out({ fase: "amenaza", t: 0, motivo: e.motivo, faroles: e.faroles - 1 });

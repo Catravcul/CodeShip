@@ -198,7 +198,7 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
     // Behind the hindmost of its body along the line (of what lies in its way behind: K2, a protector curled round, as
     // the anaconda on her ring, has its head «behind» its tail far to one side, which is not in its way).
     const { p, dir } = enArco(ps, acc, arcoEn(t));
-    const atras = Math.max(
+    const cola = Math.max(
       0,
       ...P0.map((q) => {
         const v = { x: q.x - p.x, y: q.y - p.y, z: q.z - p.z };
@@ -207,7 +207,8 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
         return lado <= q.r + r + MARGEN_APRENDIZ ? -a + q.r : 0;
       }),
     );
-    D = Math.max(D, atras + MARGEN_APRENDIZ + largo / 2);
+    // (`atras`: those before it in a row, K2: it goes that much farther back, and is checked clear there.)
+    D = Math.max(D, cola + MARGEN_APRENDIZ + largo / 2 + atras);
     const libre = (d: number) => cuerpoCon(d, 0)(t).every((b) => P0.every((q) => dist(b, q) - b.r - q.r >= MARGEN_APRENDIZ));
     while (!libre(D) && D < acc[acc.length - 1]! / 4) D += 10;
   }
@@ -221,13 +222,16 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
     }
     return true;
   };
-  D += atras;
   let lado = 0;
-  if (!limpio(0)) {
+  // If no side clears it, further back again (up to a quarter of the way), and the sides there.
+  busca: for (let atrasMas = 0; atrasMas <= 10; atrasMas++) {
+    if (limpio(0)) break;
     for (let k = 1; k <= 20; k++) {
-      if (limpio(k * 25)) { lado = k * 25; break; }
-      if (limpio(-k * 25)) { lado = -k * 25; break; }
+      if (limpio(k * 25)) { lado = k * 25; break busca; }
+      if (limpio(-k * 25)) { lado = -k * 25; break busca; }
     }
+    if (D + 50 > acc[acc.length - 1]! / 4) break;
+    D += 50;
   }
   return { detras: D, lado, cuerpo: cuerpoCon(D, lado) };
 }

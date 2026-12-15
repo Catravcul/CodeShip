@@ -26,7 +26,7 @@
 - [x] **H2** · Mapa: solo **lugares de interés** (pisos y personajes; fuera troncos y similares) con mejores categorías:
   maestros/emblemas/protectores, humanos, autocuidado (alimentación, hospital, residencia), entrenamiento, etc. Propuesta
   en `docs/design/areas.md`. Igual en todos los santuarios.
-  Hecho en el 2 y el 3: el Mapa del 3 pasa de 120 a 61 sitios; chips Autocuidado, Entrenamiento, Estudio y ciencia, Producción y talleres, Lanzamiento y fábrica, Criaturas, Exterior (`chipInteres`, con prueba). Falta el 1.
+  Hecho en el 2 y el 3: el Mapa del 3 pasa de 120 a 61 sitios; chips Autocuidado, Entrenamiento, Estudio y ciencia, Producción y talleres, Lanzamiento y fábrica, Criaturas, Exterior (`chipInteres`, con prueba). El 1 (T127): 27 lugares en los mismos chips (`destinosS1`, `chipS1`).
 - [x] **H3** · S3: no se ve el filtro «Personajes» en el Mapa.
   Hecho: «Personajes · humanos» y «Personajes · maestros y criaturas» en el 2 y el 3.
 - [x] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino. Hecho: interruptor en la portada y en Ajustes; luz plena + niebla clara en la fosa.
@@ -38,7 +38,7 @@
   Hecho: 52 modos de alimentación reales con fuente (`fauna/domain/alimentacion.ts`) y la tabla especie → modo para las 137
   (prueba que no falte ninguna); cada una come por fases y se ve su comida; la anaconda golpea, se enrolla, traga y el bulto baja.
 - [x] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
-  Hecho: cada lugar, su plano en planta (64 px) de sus datos (muebles, máquinas, tronco; salas de la planta con sus equipos; el fondo con su sitio marcado; una máquina, en su sala) o el genérico de su categoría; cada personaje, su retrato 3D (cara del humano, figura de su especie), perezoso y cacheado. En el 1 y las naves, el plano genérico.
+  Hecho: cada lugar, su plano en planta (64 px) de sus datos (muebles, máquinas, tronco; salas de la planta con sus equipos; el fondo con su sitio marcado; una máquina, en su sala) o el genérico de su categoría; cada personaje, su retrato 3D (cara del humano, figura de su especie), perezoso y cacheado. El 1 (T127), los planos de sus datos (`planosS1`); en las naves, el plano genérico.
 - [x] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
   gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,
@@ -49,16 +49,16 @@
 
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 
-- [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; falta comprobarlo en vivo y hacerlo en el 1): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
+- [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; el 1 (T127), con lo común en `tasks/application/seguir.ts`, comprobado en vivo; falta comprobarlo en vivo en el 2 y el 3): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
   de cuando se pidió). Hoy, en el 3, «Ir» a la abeja y a los insectos deja en un piso sin ellos.
 - [x] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
   suelo (no en el aire ni atravesándolo). Hecho: `aerial-sanctuary/application/teletransporte.test.ts` (reino, isla, nave
   del 2); los troncos del lanzacohetes llevan donde entran al reino; un sitio sin suelo deja volando, nunca cayendo.
-  Falta: el 1 y comprobar en vivo el piso de trajes.
+  El 1 (T127): `mapa-s1.test.ts`, cada sitio de su Mapa. Falta: comprobar en vivo el piso de trajes.
 - [x] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
   misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
   Hecho en el 2 y el 3 (`destinosTeletransporte`, prueba `destinos.test.ts`): con teletransporte, los sitios sin piso,
-  máquina ni criatura salen con candado; con «Viaje» se llega. Falta: el 1 y ganar el teletransporte con puntos.
+  máquina ni criatura salen con candado; con «Viaje» se llega. El 1 (T127): solo lugares de interés. Lo de ganar el teletransporte con puntos lo retira H1.
 - [x] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
   luego sigue a pie: debe aparecer en el sitio pedido.
   Hecho: con teletransporte, la planta deja frente al equipo de la sala y el fondo al borde del sitio, mirándolo; con
@@ -72,8 +72,9 @@
   por fila, planos de los lugares / imagen de los personajes, mini descripción con «más» subrayado al final que despliega
   (collapsible) la descripción larga (como las de la Guía de la planta). La misma en todos los santuarios y sus áreas.
   En parte: cada fila con su icono por categoría y la línea larga tras «más» plegable (en todas las ventanas que
-  comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa. Falta: planos de
-  los lugares e imagen de los personajes en la fila.
+  comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa; planos de los lugares
+  de sus datos e imagen de los personajes en la fila en el 1, el 2 y el 3 (H7, T127). Falta: los planos de las naves
+  (el 6) de sus datos (hoy el genérico de su categoría).
 - [x] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
   Hecho: el dibujo conserva su tamaño y el guardián ocupa el margen (Berón 2026-12-15); dibujos rehechos al estado

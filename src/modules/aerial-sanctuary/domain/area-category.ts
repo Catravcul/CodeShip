@@ -26,17 +26,19 @@ export function s3AreaCategory(a: Pick<AreaDef, "id" | "label" | "island"> & Par
  * los personajes… un filtro para maestros/emblemas/protectores, otro para humanos, otro para pisos de autocuidado
  * (alimentación, hospital, residencia), otro para entrenamiento, etc.»): the chip of a place of interest of the Mapa, by
  * what one does there. Its people go in their own two chips (tasks/application/personajes.ts). Nuestro: the groups.
+ * The same in the 1 (T127: `sanctuary-one/application/mapa-s1.ts chipS1`): its globe of water (the pig's) is Criaturas;
+ * its caps, the land islands and the sea, Exterior.
  */
 export const CHIPS_INTERES = ["Autocuidado", "Entrenamiento", "Estudio y ciencia", "Producción y talleres", "Lanzamiento y fábrica", "Criaturas", "Exterior"] as const;
 export type ChipInteres = (typeof CHIPS_INTERES)[number];
 
 const REGLAS_INTERES: readonly [RegExp, ChipInteres][] = [
-  [/dragón|quetzalcoatlus|paloma|abeja|kraken|emblema|cangrejo|pez borrón|ichthyotitan|guardián|protector/i, "Criaturas"],
+  [/globo de agua|dragón|quetzalcoatlus|paloma|abeja|kraken|emblema|cangrejo|pez borrón|ichthyotitan|guardián|protector/i, "Criaturas"],
   [/lanzacohetes|starship|lanzadera|cohete|captura|recepción|fábrica/i, "Lanzamiento y fábrica"],
   [/restaurante|comedor|cocina|hospital(?! veterinario)|clínica|médic|residencia|hipobárica|asambleas/i, "Autocuidado"],
   [/gimnasio|calistenia|combate|trajes|flotabilidad|nbl|simulador|centrífuga|supervivencia|salas$|control de misión|maqueta/i, "Entrenamiento"],
   [/laborator|informática|aulas|biblioteca|muestras/i, "Estudio y ciencia"],
-  [/hielo azul|glaciar|chimeneas|volcán|compuerta|submarino: el dsv|esclusa/i, "Exterior"],
+  [/casquete|isla de tierra|el mar de las ballenas|hielo azul|glaciar|chimeneas|volcán|compuerta|submarino: el dsv|esclusa/i, "Exterior"],
 ];
 
 /** The chip of a place of interest by its name (falls back to «Producción y talleres»: gardens, workshops, the plant's life support). */

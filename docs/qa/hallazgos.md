@@ -5,6 +5,17 @@ renumeran ni se borran: cambia su estado. Un hallazgo que es un fallo pasa a `B-
 bugs de [casos.md](casos.md); uno que pide una decisión, a `HC-nn`. Si enseña algo general del motor,
 del navegador o de la simulación, se apunta también en [docs/conocimiento/](../conocimiento/README.md).
 
+**Después de H57 (2026-11-17) ya no se apuntan aquí hallazgos nuevos.** Hoy, lo que se ve al probar va:
+lo que queda por hacer, como ítem de [pendientes.md](../pendientes.md) (o de la ronda del plan vigente,
+`docs/plan-*.md`); lo revisado en vivo, con su fecha y lo visto, a [revision-en-vivo.md](revision-en-vivo.md)
+(`src/modules/qa-vivo/data/revisado.ts`); lo que deja a medias una sesión o un agente, a [relevo.md](../relevo.md); y la
+regla general, a [docs/conocimiento/](../conocimiento/README.md). Los fallos de los recorridos quedan en su run log de
+[runs/](runs/). Esta tabla se conserva por los `Hn` que citan casos, registro y diseño.
+
+Revisión del 2026-12-15: los «Abierto» (H18, H20, H27, H28, H45, H46) y el «pendiente» de H21 siguen así; no se
+encontró commit, línea del CHANGELOG ni cambio en el código que los cierre (son de la estación y la nodriza). H21 sigue
+sin una pasada con GPU real: los run logs de diciembre usan llvmpipe.
+
 | Hn | Caso | Run | Qué se vio | Estado |
 |---|---|---|---|---|
 | H1 | CV-03, CV-04 | [2026-11-13 10:18](runs/2026-11-13-1018-cv-convivencia-vitest.md) (notas: antes del arreglo) | En 30 s reales de un viaje de la nodriza a ×600 un asteroide de nivel 3 mandó 449 paquetes a la estación (debía mandar 0), uno de nivel 2 llenaba la bodega igual, la confianza subía al tope y la extracción de nivel 4 iba 600 veces más deprisa. Los servicios contaban días con el reloj de misión | **B-01**, arreglado en `qa-casos` (`99b1cef`) |

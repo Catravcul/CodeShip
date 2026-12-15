@@ -146,3 +146,55 @@ export function planoDeNodo(n: Pick<AreaNode, "category" | "label" | "half">, da
   // La huella real, si se sabe, manda su forma (redonda o no).
   return { formas: h ? formas.map((f, i) => (i === 0 ? { ...f, redonda: h.redonda } : f)) : formas, generico: true };
 }
+
+/** Una forma del plano puesta en el mundo: su contorno en planta (x, z, metros) a la altura `y` del suelo del sitio. */
+export interface FormaEnMundo {
+  readonly tipo: TipoPlano;
+  readonly y: number;
+  readonly puntos: readonly { readonly x: number; readonly z: number }[];
+}
+
+/** Cuánto puede diferir la huella de los datos de la caja del sitio (a lo ancho y a lo hondo) para ser la suya (nuestro). */
+const HUELLA_TOL = 0.25;
+
+/** Si la huella de unos datos es la del propio sitio (y no la de la sala o la cuenca que lo contiene). */
+export function huellaDeSuCaja(n: Pick<AreaNode, "half">, h: PlanoHuella): boolean {
+  const igual = (a: number, b: number) => Math.abs(a - b) <= HUELLA_TOL * Math.max(a, b, 1e-3);
+  return igual(h.x1 - h.x0, 2 * n.half.x) && igual(h.z1 - h.z0, 2 * n.half.z);
+}
+
+/**
+ * A6 (Berón 2026-12-15: «los planos se pidieron para el mapa que se muestra sobre la lista»): el plano de un nodo puesto
+ * en su sitio del mapa grande: el suelo ocupa la planta de su caja (centro ± media caja, en su suelo) y cada cosa va en
+ * su sitio dentro. Con datos cuya huella no es la de su caja (un rincón con el plano de su sala, un sitio del fondo con
+ * la cuenca entera), el genérico de su categoría a la medida de su caja: la sala o la cuenca puede no estar en el mapa
+ * (otro chip, otro ámbito), y meterla encogida en la caja del rincón la duplicaría. Las elipses, con `lados` puntos.
+ */
+export function planoEnCaja(n: Pick<AreaNode, "centre" | "half" | "category" | "label">, datos?: { readonly huella: PlanoHuella; readonly cosas: readonly PlanoCosa[] }, lados = 16): FormaEnMundo[] {
+  // Una caja sin planta (plana en x o en z) no tiene plano que tumbar.
+  if (!(n.half.x > 0 && n.half.z > 0)) return [];
+  const p = planoDeNodo(n, datos && huellaDeSuCaja(n, datos.huella) ? datos : undefined);
+  const suelo = p.formas[0];
+  if (!suelo || !(suelo.w > 0 && suelo.h > 0)) return [];
+  const y = n.centre.y - n.half.y;
+  const X = (u: number) => n.centre.x - n.half.x + ((u - suelo.x) / suelo.w) * 2 * n.half.x;
+  const Z = (v: number) => n.centre.z - n.half.z + ((v - suelo.y) / suelo.h) * 2 * n.half.z;
+  return p.formas.map((f) => {
+    if (f.redonda) {
+      const cx = f.x + f.w / 2;
+      const cy = f.y + f.h / 2;
+      const puntos = Array.from({ length: lados }, (_, k) => {
+        const a = (k / lados) * Math.PI * 2;
+        return { x: X(cx + (Math.cos(a) * f.w) / 2), z: Z(cy + (Math.sin(a) * f.h) / 2) };
+      });
+      return { tipo: f.tipo, y, puntos };
+    }
+    const puntos = [
+      { x: X(f.x), z: Z(f.y) },
+      { x: X(f.x + f.w), z: Z(f.y) },
+      { x: X(f.x + f.w), z: Z(f.y + f.h) },
+      { x: X(f.x), z: Z(f.y + f.h) },
+    ];
+    return { tipo: f.tipo, y, puntos };
+  });
+}

@@ -117,7 +117,13 @@ export async function s3Bioma(j) {
   }, [cuna.x, cuna.y, cuna.z]);
   j.check("desde el mirador se ve la nube de la abeja, donde está su celda (D64; antes el agujero negro, D55, y el panal, D13)", seen.on && seen.names.length > 0, JSON.stringify(seen));
   // At the lookout the label says the cell's stage (s3-abeja.ts: her area or her lookout).
-  let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
+  // (The same label names a maestro passing closer, now that they walk the floors by the lookout: wait for him to go.)
+  const etiqueta = () => p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
+  let tag = await etiqueta();
+  for (let i = 0; i < 20 && !/^La abeja/.test(tag); i++) {
+    await p.waitForTimeout(1000);
+    tag = await etiqueta();
+  }
   j.check("en el mirador, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /La abeja, (dentro de su nube|en su esfera) · .*[Ll]arva/.test(tag), tag);
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La nube de la abeja: la larva");
@@ -195,13 +201,17 @@ export async function s3Bioma(j) {
     // «Ir» leaves her at the concentrate's kitchen, behind its counter (x 9413–9414, z 9626–9634): first out past
     // its south end, then across the room's middle (the insectaries and the hive stand along its walls), then before
     // the board. Straight at the board she slid along the counter and stopped 16 m away (CI, 2026-11-29).
-    // T109 (2026-12-14): something stands across the z + 4 row now (she stopped 7 m east of it): the next row if so.
-    const b0 = await p.evaluate(() => window.codeshipS3.body);
-    for (const row of [4, 1.6, 7, 10]) {
-      await walkTo(j, b0.x, hb.z + row, 0.6);
-      await walkTo(j, hb.x, hb.z + row, 0.6);
-      if ((await walkTo(j, hb.x, hb.z + 1.6, 0.5)) < 1.5) break;
-    }
+    // Since the windmill floors (T109) the education pen's 1,2 m rail stands between where «Ir» leaves her and the
+    // board: she walks the floor's own way (its graph, as «Ir» does) to its point nearest the board, then the last
+    // steps with the stick.
+    const via = await p.evaluate((hb) => {
+      const c = window.codeshipS3;
+      const q = c.layout.graph.points.filter((p) => Math.abs(p.y - hb.y) < 2).sort((a, b) => Math.hypot(a.x - hb.x, a.z - hb.z) - Math.hypot(b.x - hb.x, b.z - hb.z))[0];
+      if (q) c.walkTo(q.id, "Al tablón del censo");
+      return q?.id;
+    }, hb);
+    if (via) await j.untilArrived(async () => { const b = await p.evaluate(() => ({ body: window.codeshipS3.body, mode: window.codeshipS3.mode })); return b; }, (s) => s.mode === "libre", 60000);
+    await walkTo(j, hb.x, hb.z + 1.6, 0.5);
   }
   const nearHall = await p.waitForFunction(() => window.codeshipS3.biome.at === "nave", null, { timeout: 8000 }).then(() => true).catch(() => false);
   j.check("en el criadero de la nave está el tablón del censo de dentro", went && nearHall, await p.evaluate(() => JSON.stringify({ body: window.codeshipS3.body, board: window.codeshipS3.biome.hallBoard })));
@@ -278,7 +288,7 @@ export async function s3Bioma(j) {
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
   // area the rotation gives him (the yoga room, the gym, the calisthenics or the classroom), at human size; never all in
   // the same one.
-  await goArea(j, "ciencias:cima", "Cima de Ciencias"); // (D118: no take-off apron any more)
+  await goArea(j, "entrenamiento:aulas", "Aulas"); // (D118: no take-off apron; the crown's «Ir» row is the residence's, «aquí» in A6's Mapa)
   await p.evaluate(() => window.codeshipS3.setHour(7.1));
   let ms;
   // (A jump of the clock puts each where his day puts him; a few seconds to draw them.)

@@ -118,6 +118,7 @@ import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { chipInteres, s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
+import { puntoJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { AreasWindow } from "./ui/areas-window";
 import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
@@ -943,10 +944,9 @@ function personasDelMapa(): AreaPerson[] {
  * A1 (pendientes.md, Berón 2026-12-14 21:44): «Ir» to someone with teleport chosen: she appears in front of them, where
  * they are now (flying if there is no floor there), and keeps by them while they move until she moves the joystick.
  */
-let siguiendo: { readonly label: string; readonly donde: () => { x: number; y: number; z: number } | undefined; t: number } | undefined;
+const siguiendo = new Seguimiento();
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
-  const x = q.x + 4;
-  const z = q.z + 4;
+  const { x, z, yaw: mira } = puntoJunto(q);
   const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
   mode = { kind: "libre" };
   if (b && Math.abs(b.y - q.y) < 3) body = b;
@@ -956,7 +956,7 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
     vuelo.takeOff(body, yaw);
   }
   // Facing them (yaw from +z towards +x, as the walk's).
-  yaw = Math.atan2(q.x - x, q.z - z);
+  yaw = mira;
   walk.facing = yaw;
 }
 function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId): void {
@@ -964,21 +964,18 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
   if (settings.value.taskTravel === "teletransporte" && q) {
     fade();
     aparecerJunto(q);
-    siguiendo = { label, donde, t: 0 };
+    siguiendo.empezar(label, donde);
     refreshPad();
     return say(`Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }
-/** A1: each frame, by them while she does not move; she leaves them by moving. */
+/** A1: each frame, by them while she does not move; she leaves them by moving (tasks/application/seguir.ts, shared with the 1). */
 function frameSiguiendo(dt: number): void {
-  if (!siguiendo) return;
+  if (!siguiendo.activo) return;
   const mv = walker.move();
-  if (mv.forward !== 0 || mv.right !== 0 || (mode.kind !== "libre")) return void (siguiendo = undefined);
-  siguiendo.t += dt;
-  const q = siguiendo.donde();
-  if (!q) return void (siguiendo = undefined);
-  if (Math.hypot(q.x - body.x, q.y - body.y, q.z - body.z) > 20) aparecerJunto(q);
+  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", body);
+  if (q) aparecerJunto(q);
 }
 function goToTrainer(id: string): void {
   // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).

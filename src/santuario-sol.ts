@@ -17,6 +17,7 @@ import { DOMENICA_ID, DOMENICA_IRIS, DOMENICA_OFAN, EDIFICIOS, GRUPOS, INICIO, L
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { FRASES } from "@modules/sol/data/frases";
 import { arcosDe, huella } from "@modules/sol/domain/edificio";
+import { puntosJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { charla, menteDe, type Mente } from "@modules/sol/domain/hilos";
 import { motor } from "@modules/sol/domain/motor";
 import type { Ofan, Vec3 } from "@modules/sol/domain/ofan";
@@ -142,10 +143,26 @@ function ir(id: string): void {
   const n = NODOS.find((q) => q.id === id);
   if (n) volarA(n.llegar, n.label);
 }
+/** A1 (T127, común a todos): con teletransporte aparece junto a él, mirándolo, y lo sigue hasta que mueva el joystick. */
+const siguiendo = new Seguimiento();
+function junto(q: Vec3): void {
+  // Beside them, out of their rings (puntoJunto's 4 m and her own size).
+  const j = puntosJunto({ x: q.x, y: q.y, z: q.z })[0]!;
+  const d = { x: j.x - q.x, z: j.z - q.z };
+  const k = (LIMITES.cuerpo * 2 + 4) / Math.hypot(d.x, d.z);
+  pos = volar({ x: q.x + d.x * k, h: q.y, z: q.z + d.z * k }, { avance: 0, lado: 0, subir: 0, rumbo: yaw, marcha: 1 }, 0, LIMITES, ARCOS);
+  yaw = Math.atan2(-(q.x - pos.x), -(q.z - pos.z));
+}
 function irA(id: string): void {
   const m = MIEMBROS.find((q) => q.f.id === id);
   if (!m) return;
   const p = posDe(m, reloj);
+  if (settings.value.taskTravel === "teletransporte") {
+    junto(p);
+    siguiendo.empezar(id, () => posDe(m, reloj));
+    say(`Junto a ${id}`, 2);
+    return;
+  }
   volarA({ x: p.x + 10, h: p.y + 3, z: p.z + 10 }, id);
 }
 function volarA(dest: PosVuelo, que: string): void {
@@ -211,6 +228,8 @@ function frame(now: number): void {
   // Fly (a route by the Mapa, or the sticks; a touch of the sticks hands her back).
   const mv = walker.move();
   if (ruta && (mv.forward || mv.right || subir)) ruta = undefined;
+  const otraVez = siguiendo.frame(dt, !!(mv.forward || mv.right || subir), { x: pos.x, y: pos.h, z: pos.z });
+  if (otraVez) junto(otraVez);
   if (ruta) {
     ruta.s += 45 * dt;
     const q = enRuta(ruta.r, ruta.s);

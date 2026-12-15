@@ -639,6 +639,8 @@ let rideYaw = 0;
 function goTo(id: string): void {
   // K5: a place of the tundra loads it (or, in it, goes there); a place of the ice, from the tundra, brings her back.
   if (id.startsWith(TUNDRA_PREFIJO)) return void enterTundra(id.slice(TUNDRA_PREFIJO.length));
+  // While the tundra loads (its cover is up), a place of the ice waits: the tundra opens, and from it the Mapa brings her back.
+  if (yendoTundra) return say("Cargando la tundra…", 2);
   leaveTundra();
   const a = areaById.get(id);
   if (!a) return;
@@ -742,6 +744,7 @@ function personasS1(): AreaPerson[] {
 function goToPerson(name: string): void {
   // K5: the tundra's two, in the tundra (by its mammoth, or by the lemming's nest).
   if (name === GUARDIAN_TUNDRA_S1.id || name === EMBLEMA_TUNDRA_S1.id) return void enterTundra(name === GUARDIAN_TUNDRA_S1.id ? "mamut" : "nido");
+  if (yendoTundra) return say("Cargando la tundra…", 2);
   leaveTundra();
   const p = people.find((q) => q.name === name);
   // Where they are now: a person (staff, maestro, a born pig), the anaconda's head or the pig in its globe.
@@ -2033,8 +2036,6 @@ function cineCerdo(): void {
 // when she comes back. While she is there the ice waits as it was; the pad keeps the Mapa, the settings and the zoom.
 let tundra: TundraEscena | undefined;
 let yendoTundra = false;
-/** She chose a place of the ice (or went back) while the tundra was still loading: it is not opened. */
-let tundraCancelada = false;
 /** The tundra's place she chose last (while it loads, the newest). */
 let destinoTundra: string | undefined;
 /** A7: each cover stays up at least this long (as the 2's gates, ours). */
@@ -2044,18 +2045,18 @@ async function enterTundra(destino?: string): Promise<void> {
     if (destino) tundra.ir(destino);
     return;
   }
-  // Chosen again while it loads: the newest choice wins (and undoes a choice of the ice in between).
-  tundraCancelada = false;
+  // Chosen again while it loads: the newest place of the tundra wins.
   destinoTundra = destino;
   if (yendoTundra) return;
+  if (micro || simTanks.active || challenge) return say("Primero termina lo que estás haciendo: luego el Mapa te lleva a la tundra", 4);
   yendoTundra = true;
   auto = undefined;
   showLoading("terrestre", document.body, "tundra");
   const t0 = performance.now();
   try {
     const m = await import("./s1-tundra");
-    // Not if she went elsewhere meanwhile: a place of the ice, a microcosm, the machine or a challenge.
-    if (tundraCancelada || micro || simTanks.active || challenge) return;
+    // Not if she went into a microcosm, the machine or a challenge meanwhile.
+    if (micro || simTanks.active || challenge) return say("La tundra espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa", 4);
     camera.up.set(0, 1, 0);
     const d = destinoTundra;
     tundra = m.crearTundra({ renderer, camera, walker, say, ...(d ? { destino: d } : {}) });
@@ -2069,7 +2070,6 @@ async function enterTundra(destino?: string): Promise<void> {
   }
 }
 function leaveTundra(): void {
-  if (yendoTundra) tundraCancelada = true;
   const t = tundra;
   if (!t) return;
   tundra = undefined;

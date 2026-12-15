@@ -60,12 +60,12 @@
 
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 
-- [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; el 1 (T127), con lo común en `tasks/application/seguir.ts`, comprobado en vivo; falta comprobarlo en vivo en el 2 y el 3): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
+- [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; el 1 (T127), con lo común en `tasks/application/seguir.ts`, comprobado en vivo; T129: comprobado en vivo en el 2 (el pulpo) y el 3 (la mosca de la fruta), donde aparecía de espaldas a él —`puntoJunto` da el rumbo del 1—: ahora lo mira, [2](screenshots/t129-ir-personaje-s2.jpg), [3](screenshots/t129-ir-personaje-s3.jpg)): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
   de cuando se pidió). Hoy, en el 3, «Ir» a la abeja y a los insectos deja en un piso sin ellos.
 - [x] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
   suelo (no en el aire ni atravesándolo). Hecho: `aerial-sanctuary/application/teletransporte.test.ts` (reino, isla, nave
   del 2); los troncos del lanzacohetes llevan donde entran al reino; un sitio sin suelo deja volando, nunca cayendo.
-  El 1 (T127): `mapa-s1.test.ts`, cada sitio de su Mapa. Falta: comprobar en vivo el piso de trajes.
+  El 1 (T127): `mapa-s1.test.ts`, cada sitio de su Mapa. Visto en vivo (T129): la sala de trajes del 3, de pie en su suelo (y 444, sin volar ni caer).
 - [x] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
   misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
   Hecho en el 2 y el 3 (`destinosTeletransporte`, prueba `destinos.test.ts`): con teletransporte, los sitios sin piso,
@@ -73,7 +73,7 @@
 - [x] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
   luego sigue a pie: debe aparecer en el sitio pedido.
   Hecho: con teletransporte, la planta deja frente al equipo de la sala y el fondo al borde del sitio, mirándolo; con
-  «Viaje», sigue yendo por su cuenta. Falta comprobarlo en vivo.
+  «Viaje», sigue yendo por su cuenta. Visto en vivo (T129): en la planta, frente a la Sala de control y a la piscina del TRIGA (PX-53); en el fondo, al borde del emblema, mirándolo ([captura](screenshots/t129-fondo-a4.jpg)).
 - [x] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y
   del fondo; todo por los controles compartidos. Prueba que compruebe que cada escena/área usa el mismo mando y las mismas
   ventanas.
@@ -139,21 +139,42 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 - [x] **D1** · El vuelo libre con joystick atraviesa al kraken. Hecho: volando, su cuerpo (las bolas que lo cubren) la
   aparta a su piel (`fueraDeBolas`, con prueba). Hecho (T124): nadando sin volar, también (`frameFree`).
 - [x] **D2** · La luz azul de la nave tiñe al kraken de verde. Hecho: la niebla del agua de la nave ya no tiñe sus
-  materiales (el velo del agua sigue). Falta verlo en vivo.
+  materiales (el velo del agua sigue). Visto en vivo (T129): gris azulado con sus corazones rojos ([captura](screenshots/t129-kraken-color.jpg)).
 - [x] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`). Hecho en el fondo: la pose sí es horizontal
-  (comprobado), pero saltaba entre crol y flotar de pie y se suavizaba lento; ahora con histéresis y k 16. Falta verlo en vivo.
+  (comprobado), pero saltaba entre crol y flotar de pie y se suavizaba lento; ahora con histéresis y k 16. Visto en vivo (T129): nadando, 1,5–1,7 m a lo largo y 0,4–0,6 m de alto, sin saltar a flotar.
 - [x] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona. Hecho: los de las máquinas,
   a 3,4 m como poco (por encima de la cabeza).
-- [ ] **D5** · Ver en vivo: cartel de la planta de lejos, criadero del cangrejo en el Mapa, kraken sólido, vuelos a escala.
-- [ ] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
+- [x] **D5** · Ver en vivo: cartel de la planta de lejos, criadero del cangrejo en el Mapa, kraken sólido, vuelos a escala.
+  Hecho (T129): el cartel no se leía de lejos (~2 px a 2,4 km): ahora crece con la distancia (`cartelLegible`) y se lee
+  desde el otro lado ([captura](screenshots/t129-cartel-planta-lejos.jpg)); el criadero está en el Mapa; el kraken, sólido
+  (nadando contra él se queda a ~1 m de su piel); un «Ir» volando de punta a punta (5,4 km), ~40 s.
+- [x] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
+  Hecho (T129): PX-53 `s2-planta` (Mapa → Central → Física atómica → fuera → delante de la compuerta, mirándola —antes
+  llegaba de espaldas— → su tarjeta → la esclusa → «Volver»), corrido en verde; capturas `screenshots/px53-*-movil.png`.
 - [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).
 - [ ] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
+  Propuesta (T129; no se hizo: toca el andar, los pisos, los maestros, el Mapa y el teletransporte del 2 a la vez). Clave:
+  todo el sistema solar gira como **un solo cuerpo** (`MOVIMIENTO`, `giroEn(t)`: un ángulo `a` alrededor de la vertical del
+  Sol), así que en un **marco que gira con él** todo está quieto. Pasos: (1) `domain/marco-giro.ts` (TDD): `aMarco(p, a)` /
+  `deMarco(p, a)` (girar alrededor de `ESFERA.centre`), `aBordo(pMarco)` (dentro de la burbuja de una esfera en su sitio
+  inicial) y el arrastre del rumbo (`yaw ± a`). (2) Escena: un grupo `sistema` con lo que va en las esferas (las esferas de
+  `CentroGalactico`, `buildPisosEsfera`, las losas y muebles de `s1Hall` de los pisos, los maestros y sus rutas en ellos),
+  girado `a` cada fotograma; hoy `s1Hall` va fusionado con lo demás (`merge: true`): hay que separar lo de los pisos.
+  (3) Andar: a bordo, `body` vive en coordenadas del marco (las de siempre: las cajas estáticas de `walk.ts` y `vuelo-libre`
+  valen tal cual); al pintar, la cámara y su figura se pasan al mundo con `deMarco`; al salir de la burbuja se pasa al
+  mundo (y al entrar, al marco); fuera, las cajas de los pisos no cuentan (hoy serían «fantasmas» en el agua). (4) Lo que
+  mira a la nave fija desde a bordo (el kraken, las compuertas, la Ecovisión, las luces) recibe `deMarco(body)`; el Mapa,
+  «Ir» y el teletransporte siguen en el marco (sus puntos no cambian). (5) `vueltaHoras` > 0 (p. ej. 6) y pruebas: un piso
+  lleva a quien está en él (su sitio en el marco no cambia mientras el mundo gira), entrar/salir de la burbuja no salta, y
+  `centro-galactico.test.ts` sigue. Riesgo: medio-alto (archivo de 3 600 líneas); mejor como tarea propia.
 - [x] **D10** · Luz desde los ojos (conos como los focos del submarino, misma intensidad) con rangos de intensidad y
   alcance; hechizo de visión por eco (ecolocalización: el fondo y los animales como contornos que se encienden). El calor no
   sirve (el agua absorbe el infrarrojo). Berón 2026-12-15 00:19. Hecho: la Luz sale de sus ojos con los focos del
   Limiting Factor por defecto y sus ranges (Intensidad ×0,25–2,5, Alcance 10–120 m); «Ecovisión» nueva (santuario 2):
   pulsos que encienden el fondo en puntos (curvas de nivel) y los animales en ámbar; [grimorio.md](design/grimorio.md).
   Queda: el guardián (Ichthyotitan) y el emblema no dan eco; en la nave, la Ecovisión solo enseña los seres.
+  Hecho: el guardián y el emblema, en H6; la nave (T129): su pared, sus burbujas y esferas y lo construido dan eco como el
+  fondo (`ecosDeFormas`, rayos en todas las direcciones; [captura](screenshots/t129-ecovision-nave.jpg)).
 - [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
 
 ## E. Santuario 3
@@ -161,7 +182,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 - [x] **E1** · Bajo el reino la esquina dice el área de la que salió. Hecho: pasado el umbral dice «Bajo el reino, sobre el mar de nubes» / «Sobre la isla, bajo la capa de nubes».
 - [x] **E2** · Las entrenadoras de la isla no se desalojan con el «Despegue». Resuelto sin cambio (nuestro): viven en la isla, a 40 km bajo el reino; la regla de los 300 m solo toca el reino.
 - [x] **E3** · Arcos entre colmillos del dragón poco visibles. Hecho: más a menudo (cada ~1,2 s), más saltos y más largos, y
-  el doble de gruesos (≥3 px). Falta verlo en vivo.
+  el doble de gruesos (≥3 px). Falta verlo en vivo (T129 no lo logró: los ganchos de prueba no acercan la cámara a la boca
+  del dragón en vuelo; hace falta un mirador del dragón, como `mirador(id)` de las esferas).
 - [x] **E4** · `domain/caida-libre.ts` sin uso: se queda, lo reutilizan `domain/recepcion.ts` y `lanzamiento-alto.ts`.
 - [ ] **E5** · Verificar PX-49 y PX-51.
 

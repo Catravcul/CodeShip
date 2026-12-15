@@ -50,6 +50,7 @@ import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake, recintoVuelo, type EscenaPisos } from "@modules/aerial-sanctuary/data/montana";
 import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
+import type { FormaEco } from "@modules/magia/domain/eco";
 import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
@@ -69,6 +70,7 @@ import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
 import { compuertaPlantaNave } from "./adapters/three/s2-compuerta-planta";
 import { S2ConsolaPlanta } from "./s2-consola-planta";
+import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import { PUNTO_COMPUERTA_PLANTA, enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
@@ -946,7 +948,9 @@ function personasDelMapa(): AreaPerson[] {
  */
 const siguiendo = new Seguimiento();
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
-  const { x, z, yaw: mira } = puntoJunto(q);
+  // T129 (A1 en vivo): `puntoJunto` da el rumbo del 1 (de +z hacia +x); aquí adelante es (−sin, −cos): mirándolo.
+  const { x, z } = puntoJunto(q);
+  const mira = Math.atan2(-(q.x - x), -(q.z - z));
   const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
   mode = { kind: "libre" };
   if (b && Math.abs(b.y - q.y) < 3) body = b;
@@ -955,7 +959,7 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
     grimorio.activarEstados([VOLAR.id], true);
     vuelo.takeOff(body, yaw);
   }
-  // Facing them (yaw from +z towards +x, as the walk's).
+  // Facing them (forward (−sin, −cos), as the camera's and the walk's), level.
   yaw = mira;
   walk.facing = yaw;
 }
@@ -964,6 +968,7 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
   if (settings.value.taskTravel === "teletransporte" && q) {
     fade();
     aparecerJunto(q);
+    pitch = 0;
     siguiendo.empezar(label, donde);
     refreshPad();
     return say(`Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas`, 5);
@@ -1266,6 +1271,16 @@ function placeAtPoint(id: string): boolean {
   const p = byPoint.get(id);
   if (!p) return false;
   const b = placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
+  // T129 (D6 en vivo): en el agua delante de la compuerta de la planta (por «Ir» o al volver de ella), mirándola.
+  if (id === PUNTO_COMPUERTA_PLANTA) {
+    const cp = compuerta("compuerta-planta");
+    const d = cp && dondeCompuerta({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }, cp).dir;
+    if (d) {
+      yaw = Math.atan2(-d.x, -d.z);
+      pitch = 0;
+      walk.facing = yaw;
+    }
+  }
   if (b) {
     body = b;
     return true;
@@ -2477,6 +2492,19 @@ const grimorio = new GrimorioJugadora(
       ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
+    // D10 (T129): con la «Ecovisión», la nave del 2 da eco como el fondo: su pared (vista desde dentro), sus burbujas de
+    // aire y las esferas del sistema solar (donde están ahora) y lo construido de alrededor (pisos, paredes).
+    ...(NIVEL === 2
+      ? {
+          ecoFormas: (): FormaEco[] => inHall(body.x, body.z)
+            ? [
+                { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
+                ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", x: b.x, y: b.y, z: b.z, r: b.r })),
+                ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
+              ]
+            : [],
+        }
+      : {}),
     rumbo: () => {
       const t = tasks[missionStep()];
       const m = t && machineOfTask(t);

@@ -17,6 +17,7 @@ import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { EcoVision } from "./adapters/three/eco-vision";
+import type { FormaEco } from "@modules/magia/domain/eco";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import { GamePad, type PadGrimorio } from "./ui/game-pad";
@@ -72,6 +73,8 @@ export interface GrimorioEntorno {
   libre(): boolean;
   /** T31: los seres de alrededor (integrantes y animales), para los hechizos de revelar. */
   seres?(): readonly Ser[];
+  /** D10 (T129): las formas de alrededor que dan eco con la «Ecovisión» (la nave del 2: su pared, burbujas, esferas, pisos). */
+  ecoFormas?(): readonly FormaEco[];
   /** T31: a dónde va su misión ahora, para el rumbo de la danza. */
   rumbo?(): { readonly x: number; readonly y: number; readonly z: number; readonly nombre: string } | undefined;
   /** T31: su cuerpo, para cuidarlo y para el ritmo de su energía mágica. */
@@ -149,7 +152,7 @@ export class GrimorioJugadora {
   readonly brazos: BrazosDeLuz;
   /** T105 (D137): la luz de «Luz»; D10: dos conos desde sus ojos mientras está activa. */
   readonly luz: LuzHechizo;
-  /** D10: lo que se ve con «Ecovisión» (aquí, los seres de alrededor; en el fondo, también el terreno). */
+  /** D10: lo que se ve con «Ecovisión» (aquí, los seres de alrededor y las formas de la escena, `ecoFormas`; en el fondo, también el terreno). */
   readonly eco: EcoVision;
   /** T48: en el duelo, sus brazos se adelantan a parar. */
   enDuelo = false;
@@ -877,7 +880,7 @@ export class GrimorioJugadora {
     const m = this.activos.manos;
     this.brazos.update(!!m, p, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, alto, this.reloj, { queda: m?.queda ?? 0, trepando: this.e.trepando?.() ?? false, parando: this.enDuelo });
     this.frameMarcas(dt, p);
-    // D10: la Luz, desde sus ojos hacia donde mira (la cámara); la Ecovisión, los seres de alrededor.
+    // D10: la Luz, desde sus ojos hacia donde mira (la cámara); la Ecovisión, los seres de alrededor y (T129) las formas de la escena.
     const luzOn = this.g.activo(LUZ.id);
     const mira = this.e.mirada?.() ?? { rumbo: this.e.cuerpoMira?.() ?? 0, inclinacion: 0 };
     if (luzOn) {
@@ -888,7 +891,7 @@ export class GrimorioJugadora {
     } else this.luz.update(false, p, 0, 0);
     const ecoOn = this.g.activo(ECOVISION.id);
     const ecoEf = ecoOn ? this.efectoActivo(ECOVISION.id) : undefined;
-    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => (q.clase === "persona" ? { x: q.x, y: q.y, z: q.z, largo: 1.7, humano: true } : { x: q.x, y: q.y + 0.5, z: q.z, largo: 1.2 })) });
+    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => (q.clase === "persona" ? { x: q.x, y: q.y, z: q.z, largo: 1.7, humano: true } : { x: q.x, y: q.y + 0.5, z: q.z, largo: 1.2 })), ...(this.e.ecoFormas ? { formas: () => this.e.ecoFormas!() } : {}) });
     this.elementales.update(dt);
     // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
     const f = this.formaFig;

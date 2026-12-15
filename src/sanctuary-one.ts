@@ -9,12 +9,16 @@ import { moveJoystick } from "@core/realism";
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
 import { kRepaso, radioVista, REPASO_S, vistaRepaso } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
-import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
-import { EMBLEMA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
+import { GUARDIAS, PAREJAS } from "@modules/fauna/application/guardias";
+import { MARGEN_APRENDIZ, enEstela, type Bola } from "@modules/fauna/domain/guardia";
+import { EMBLEMA_S1, EMBLEMA_TUNDRA_S1, GUARDIAN_TUNDRA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { sitiosTundra } from "@modules/sanctuary-one/data/tundra-wrangel";
+import type { TundraEscena } from "./s1-tundra";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
@@ -22,7 +26,6 @@ import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { CarpetStations } from "./ui/carpet-stations";
 import { personRule } from "@modules/sanctuary-one/data/overrides";
 import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aerial-sanctuary/domain/walk";
@@ -34,7 +37,7 @@ import { MAESTROS_S1, pradoDe, type MaestroS1 } from "@modules/sanctuary-one/dat
 import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { buildS1Scene } from "./adapters/three/s1-models";
-import { doneLoading } from "./ui/loading-screen";
+import { doneLoading, showLoading } from "./ui/loading-screen";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { Walker } from "./adapters/input/walker";
@@ -51,7 +54,7 @@ import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
-import { CAP_NAME, LOBES, RECORRIDO_ANACONDA, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
+import { CAP_NAME, LOBES, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
@@ -93,6 +96,7 @@ import { VUELO, VueloLibre, mundoVuelo } from "@modules/aerial-sanctuary/domain/
 import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
+import { TratosS1 } from "./s1-tratos";
 import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
 import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/interior/reto-focus";
 import { mapGestures } from "./ui/map-gestures";
@@ -462,6 +466,8 @@ function moveIceberg(): void {
 }
 function moveAnimals(dt: number): void {
   wildT += dt;
+  // K4 (s1-tratos.ts): how each wild animal treats her now (warns, charges, plays), before they move.
+  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying);
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();
@@ -573,9 +579,34 @@ wholePlace("Todo el santuario");
 // H2 (T127): only its places of interest (application/mapa-s1.ts destinosS1), in the chips of the 2 and the 3.
 const goable = destinosS1(L);
 const areaBox = (a: (typeof L.areas)[number]) => cajaDeArea(L, a);
+function nodosTundra(): AreaMap["nodes"] {
+  const tierra = goable.find((a) => a.id.startsWith("tierra:")) ?? goable[0]!;
+  return sitiosTundra().map((q, i) => ({
+    id: `${TUNDRA_PREFIJO}${q.id}`,
+    label: `${q.nombre} (tundra de Wrangel)`,
+    desc: q.desc,
+    goal: `${TUNDRA_PREFIJO}${q.id}`,
+    fixture: `${TUNDRA_PREFIJO}${q.id}`,
+    centre: { x: tierra.x + (i - 3) * 6, y: tierra.y + 2, z: tierra.z },
+    half: { x: 2, y: 2, z: 2 },
+    category: "Tundra de Wrangel",
+    scope: { casquete: capAt(tierra.x, tierra.z) },
+  }));
+}
+const TUNDRA_PREFIJO = "tundra:";
+/** K5: the tundra open now, whether it is loading, and the place of it she chose last (declared early: goTo reads them). */
+let tundra: TundraEscena | undefined;
+let yendoTundra = false;
+/** The tundra's place she chose last (while it loads, the newest). */
+let destinoTundra: string | undefined;
+/** Where the tundra's places are boxed on the ice's map (by the land island). */
+const PASO_TUNDRA_EN = (() => {
+  const c = nodosTundra()[0]!.centre;
+  return { x: c.x, y: c.y, z: c.z };
+})();
 const s1Map: AreaMap = {
   vehicle: "santuario-1",
-  nodes: goable.map((a) => ({
+  nodes: [...goable.map((a) => ({
     id: a.id,
     label: a.building && !a.label.includes(a.building) ? `${a.label} (${a.building})` : a.label,
     desc: a.desc,
@@ -585,13 +616,16 @@ const s1Map: AreaMap = {
     category: chipS1(a),
     scope: { casquete: a.id.startsWith("hielo:") || a.id.startsWith("tierra:") ? a.id.split(":")[1]! : capAt(a.x, a.z), ...(a.link ? { edificio: a.link.tower } : {}) },
   })),
+  // K5 (B6): the 1's second part, the tundra of Wrangel: its places (a chunk of its own, src/s1-tundra.ts), boxed
+  // by the land island, where the way to it is (ours); «Ir» loads it, and any place of the ice brings her back.
+  ...nodosTundra()],
   links: [],
   // The buildings themselves (trunk, floor slabs, rings) and the caps, so a chosen building is seen as itself.
   structure: [
     ...L.towers.flatMap((t) => {
       const sc = { edificio: t.id, casquete: capAt(t.x, t.z) };
       const box = (r: { x0: number; x1: number; z0: number; z1: number }, y: number, hy: number) => ({ centre: { x: (r.x0 + r.x1) / 2, y, z: (r.z0 + r.z1) / 2 }, half: { x: (r.x1 - r.x0) / 2, y: hy, z: (r.z1 - r.z0) / 2 } });
-      const TR = TRUNK_HALF + TREE.wall.value;
+      const TR = t.trunkHalf + TREE.wall.value;
       return [
         { centre: { x: t.x, y: t.rootHeight / 2, z: t.z }, half: { x: TR, y: t.rootHeight / 2, z: TR }, scope: sc, kind: "tronco" as const },
         ...t.floors.map((f) => ({ ...box(f.rect, f.y, 0.25), scope: sc, kind: "piso" as const })),
@@ -608,6 +642,11 @@ let auto: { way: Route; s: number; to: Place } | undefined;
 /** The carpet's heading while flying (its own, not the camera's). */
 let rideYaw = 0;
 function goTo(id: string): void {
+  // K5: a place of the tundra loads it (or, in it, goes there); a place of the ice, from the tundra, brings her back.
+  if (id.startsWith(TUNDRA_PREFIJO)) return void enterTundra(id.slice(TUNDRA_PREFIJO.length));
+  // While the tundra loads (its cover is up), a place of the ice waits: the tundra opens, and from it the Mapa brings her back.
+  if (yendoTundra) return say("Cargando la tundra…", 2);
+  leaveTundra();
   const a = areaById.get(id);
   if (!a) return;
   const to = arrival(a);
@@ -691,7 +730,12 @@ function personasS1(): AreaPerson[] {
     if (p) return { desc: `${c.clase === "humano" ? "" : `${claseDe(c)} · `}${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } };
     if (c.id === PROTECTOR_S1.id) {
       const h = anacondaVista.cabeza;
-      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour).label}`, at: { x: h.x, y: h.y, z: h.z } };
+      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour, [], false, partoAhora).label}`, at: { x: h.x, y: h.y, z: h.z } };
+    }
+    // K5: the tundra's guardian and emblem: where they are if she is there, else in the tundra (its second part).
+    if (c.id === GUARDIAN_TUNDRA_S1.id || c.id === EMBLEMA_TUNDRA_S1.id) {
+      // On the ice's map, where the tundra's places are (its chip's boxes, by the land island).
+      return { desc: `${claseDe(c)} · en la tundra de Wrangel (la segunda parte del 1)`, at: { ...PASO_TUNDRA_EN } };
     }
     if (c.id === EMBLEMA_S1.id) {
       const e = pigs.sacoEn;
@@ -703,6 +747,10 @@ function personasS1(): AreaPerson[] {
   return personajesDe(censoS1(cerdos.map((c) => c.n)), ahora, () => ({ x: a0?.x ?? 0, y: a0?.y ?? 0, z: a0?.z ?? 0 }));
 }
 function goToPerson(name: string): void {
+  // K5: the tundra's two, in the tundra (by its mammoth, or by the lemming's nest).
+  if (name === GUARDIAN_TUNDRA_S1.id || name === EMBLEMA_TUNDRA_S1.id) return void enterTundra(name === GUARDIAN_TUNDRA_S1.id ? "mamut" : "nido");
+  if (yendoTundra) return say("Cargando la tundra…", 2);
+  leaveTundra();
   const p = people.find((q) => q.name === name);
   // Where they are now: a person (staff, maestro, a born pig), the anaconda's head or the pig in its globe.
   const donde = (): { x: number; y: number; z: number } | undefined => {
@@ -813,6 +861,8 @@ const hourText = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 
 /** The mission she is walking to: its challenge opens when she arrives. */
 let missionGoing: Mission | undefined;
 function doMission(ms: Mission): void {
+  // K5: while the tundra loads (its cover is up) nothing of the ice starts.
+  if (yendoTundra) return say("Cargando la tundra…", 2);
   const at = missionAt.get(ms.id)!;
   const r = REWARD_OF(ms);
   if (body.area === at.area.id) {
@@ -982,6 +1032,8 @@ RootMenu.global({ className: "s1-missions-btn", icon: ICON.tasks, label: "Tareas
 /** Doménica's needs: the challenges' rewards (Berón: no pasar hambre, compañía, fuerza, salud). */
 const domenica = new CrewMember("Doménica", "domenica");
 CornerHud.crew = () => domenica;
+// K4: the wild animals and her (warnings in the corner, blows to her health; the bond stops them, s1-tratos.ts).
+const tratosS1 = new TratosS1(ui, world.movers.map((m) => m.it).filter((it) => !it.wander!.climb), wild, poderosos, domenica.health, say);
 interface Thing extends Reachable {
   readonly i: number;
   readonly label: string;
@@ -1078,10 +1130,35 @@ function actoCerdo(n: number): Activity {
   const que = c ? tramoCerdo(c, LECCIONES_CERDO, hour).que : "nadar";
   return que === "dormir" ? "dormir" : que === "comer" ? (hour < 10 ? "desayuno" : "comida") : que === "aprender" ? "entrenamiento" : que === "guardia" ? "tareas" : "libre";
 }
-/** The pigs' giant forms this frame: at sea once its human form has reached the shore (D93). */
+/**
+ * K2 (Berón 2026-12-15 16:55: «los emblemas pueden seguir a los protectores desde que nacen»): her guard as the common
+ * register has it (fauna/application/guardias.ts), and each pig's place in her wake there, by its length and its place
+ * in the row (the oldest first; each one behind the one before), worked out once per size (in steps of 25 m).
+ */
+const GUARDIA_ANACONDA = GUARDIAS[PAREJAS[EMBLEMA_S1.id]!.protector]!();
+const ESTELAS_CERDO = new Map<string, (t: number) => Bola[]>();
+function enSuEstela(largo: number, atras: number, t: number): { x: number; z: number; yaw: number } {
+  const L = Math.max(25, Math.round(largo / 25) * 25);
+  const A = Math.round(atras / 25) * 25;
+  const k = `${L}|${A}`;
+  let c = ESTELAS_CERDO.get(k);
+  if (!c) ESTELAS_CERDO.set(k, (c = enEstela(GUARDIA_ANACONDA, L, PAREJAS[EMBLEMA_S1.id]!.ancho * L, undefined, undefined, A).cuerpo));
+  const B = c(t);
+  const h = B[0]!;
+  const z = B[B.length - 1]!;
+  return { x: (h.x + z.x) / 2, z: (h.z + z.z) / 2, yaw: Math.atan2(h.x - z.x, h.z - z.z) };
+}
+/** Her guard's clock the last time she swam her ring (K2: off it, in the channel or at the shore, the pigs wait behind). */
+let tAnaconda = 0;
+/** K2: whether a pig is about to be born or coming down the nozzle (she goes to receive it). */
+let partoAhora = false;
+/** The pigs' giant forms this frame: at sea once its human form has reached the shore (D93); K2, in the anaconda's wake. */
 function gigantes(): Map<number, GiganteAhora> {
   const out = new Map<number, GiganteAhora>();
   const ahora = day + hour / 24;
+  const tg = anacondaVista.enGuardia;
+  if (tg !== undefined) tAnaconda = tg;
+  let atras = 0;
   for (const p of people) {
     const c = p.cerdo && cerdos.find((q) => q.n === p.cerdo!.n);
     if (!p.cerdo || !c) continue;
@@ -1101,10 +1178,10 @@ function gigantes(): Map<number, GiganteAhora> {
     p.cerdo.mar ??= workClock;
     p.g.visible = false;
     if (p.sign) p.sign.visible = false;
-    // Out from the shore, then round the sanctuary beyond the anaconda's way and the trees, its body clear of them.
-    const R = RECORRIDO_ANACONDA.r + 200 + largo * 0.6;
-    const q = nadoGigante(p.at, R, 1.2 * Math.sqrt(largo), workClock - p.cerdo.mar);
-    out.set(c.n, { visible: true, x: q.x, z: q.z, yaw: q.yaw, largo, accion: "nadar" });
+    // K2: in the anaconda's wake, on her guard (before: round the sanctuary on its own, `nadoGigante`); each behind the one before.
+    const q = enSuEstela(largo, atras, tAnaconda);
+    atras += largo + MARGEN_APRENDIZ;
+    out.set(c.n, { visible: true, x: q.x, z: q.z, yaw: q.yaw, largo, accion: tg === undefined ? "calma" : "nadar" });
   }
   return out;
 }
@@ -1170,7 +1247,7 @@ function anacondaLine(): string {
   const c = anacondaVista.cabeza;
   if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
   const t = anacondaVista.tam;
-  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour).label}`;
+  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, [], false, partoAhora).label}`;
 }
 function cerdoLine(): string {
   const c = cerdoCerca();
@@ -1961,6 +2038,53 @@ function cineCerdo(): void {
   if (ok) repasoS = 0;
 }
 
+// --- K5 (B6, D163): the 1's second part, the tundra of Wrangel Island (src/s1-tundra.ts, data/tundra-wrangel.ts): a
+// chunk of its own, loaded when she goes there from the Mapa (its cover, with the mammoth, while it loads) and let go
+// when she comes back. While she is there the ice waits as it was; the pad keeps the Mapa, the settings and the zoom.
+/** A7: each cover stays up at least this long (as the 2's gates, ours). */
+const PORTADA_MIN_MS = 1200;
+async function enterTundra(destino?: string): Promise<void> {
+  if (tundra) {
+    if (destino) tundra.ir(destino);
+    return;
+  }
+  // Chosen again while it loads: the newest place of the tundra wins.
+  destinoTundra = destino;
+  if (yendoTundra) return;
+  if (micro || simTanks.active || challenge) return say("Primero termina lo que estás haciendo: luego el Mapa te lleva a la tundra", 4);
+  yendoTundra = true;
+  auto = undefined;
+  showLoading("terrestre", document.body, "tundra");
+  const t0 = performance.now();
+  try {
+    const m = await import("./s1-tundra");
+    // Not if she went into a microcosm, the machine or a challenge meanwhile.
+    // (Silent inside a microcosm: its HUD is hidden and the notice would come out late, on the way back.)
+    if (micro || simTanks.active || challenge) return micro ? undefined : say("La tundra espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa", 4);
+    camera.up.set(0, 1, 0);
+    const d = destinoTundra;
+    tundra = m.crearTundra({ renderer, camera, walker, say, ...(d ? { destino: d } : {}) });
+    // What is at hand and the mission's arrow are the ice's: they go while she is in the tundra.
+    RootMenu.interact(undefined);
+    missionArrow.point(body, undefined, yaw, "");
+    GamePad.use(root, "s1-tundra", { zoom: (dir) => walker.holdZoom(dir), areas: () => areasWindow.open(), home: padSetup.home, ...(padSetup.plus ? { plus: padSetup.plus } : {}) });
+  } finally {
+    yendoTundra = false;
+    setTimeout(() => doneLoading(), Math.max(0, PORTADA_MIN_MS - (performance.now() - t0)));
+  }
+}
+function leaveTundra(): void {
+  const t = tundra;
+  if (!t) return;
+  tundra = undefined;
+  t.dispose();
+  // A7: the ice's cover for a moment, as she comes back.
+  showLoading("terrestre", document.body, "santuario");
+  setTimeout(() => doneLoading(), PORTADA_MIN_MS);
+  GamePad.use(root, "santuario-1", padSetup);
+  say("De vuelta en el santuario de hielo", 3);
+}
+
 function frame(now: number): void {
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
@@ -1971,6 +2095,19 @@ function frame(now: number): void {
     const m = micro;
     m.frame(dt);
     if (micro === m) renderer.render(m.scene, camera);
+    requestAnimationFrame(frame);
+    return;
+  }
+  // K5: in the tundra (the 1's second part): only it moves and is drawn; the ice waits as it was.
+  if (tundra) {
+    const t = tundra;
+    t.frame(dt);
+    if (tundra === t) {
+      renderer.render(t.scene, camera);
+      const l = t.linea();
+      if (whereEl.textContent !== l) whereEl.textContent = l;
+    }
+    if (toastFor > 0 && (toastFor -= dt) <= 0) toast.classList.remove("on");
     requestAnimationFrame(frame);
     return;
   }
@@ -2014,6 +2151,8 @@ function frame(now: number): void {
   // The giant pig's gestation in the oak wood's nest (domain/cerdo.ts), and the piglet that walks out of it.
   const cerdoBefore = CERDO.k;
   CERDO.k = advanceCerdo(CERDO.k, dt, Number(settings.value.cerdoMinutes));
+  // K2: it is born only with the anaconda waiting at the nozzle's foot to receive it (until then, about to be born).
+  if (cerdoBefore < 1 && CERDO.k >= 1 && anacondaVista.recibe !== "espera") CERDO.k = 1 - 1e-6;
   // T66 (D72): the birth is a unique event: a camera cinematic (the clock sped up to fit it).
   if (cerdoBefore < 1 && CERDO.k >= 1 && !challenge) cineCerdo();
   // D104: the cinematic first replays its gestation, stage by stage (domain/cerdo-feto.ts); the birth waits for it.
@@ -2030,8 +2169,10 @@ function frame(now: number): void {
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
   pigs.update(dt, performance.now() / 1000, repaso ? kRepaso(repasoS) : CERDO.k, gigantesAhora, hour, camera);
-  // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
-  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);
+  // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
+  const minutosCerdo = Number(settings.value.cerdoMinutes);
+  partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
+  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone, partoAhora);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
   // D80: the sac is in the water globe; its line shows by the globe (in it, or anywhere near it).
@@ -2095,5 +2236,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, goToPerson, personasS1, get siguiendo() { return siguiendo.label; }, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, tratosS1, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, get tundra() { return tundra; }, enterTundra, leaveTundra, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, goToPerson, personasS1, get siguiendo() { return siguiendo.label; }, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

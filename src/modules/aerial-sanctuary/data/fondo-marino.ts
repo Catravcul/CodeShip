@@ -5,8 +5,7 @@ import type { RackKind } from "@modules/life-support/domain/eclss";
 import { balanceS2, type TasasS2 } from "../domain/autosustento-s2";
 import { INNER_HALF } from "./bioma-island";
 import { PLANTA_EN_EL_SOL, type EsferaPisoDef } from "./pisos-esfera";
-import { CRIANZA_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
-import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { adultoLimulo } from "../domain/limulo";
 
 /**
  * SANCTUARY 2 UNDER THE SEA FLOOR (D65, T65; Berón 2026-12-11: «la nave que ha pasado a sanctuary2 en teoría está bajo el
@@ -58,7 +57,8 @@ export const FUENTES_S2 = {
  * `margen` m of water round it. The lock is then sized for the biggest (`pasoArriba`).
  */
 export const PASO_ARRIBA = {
-  cangrejoSale: true,
+  /** K1 (Berón 2026-12-15 16:55: «el cangrejo debería quedarse dentro de la nave»): it no longer goes out (T110–T120 it did, grown). */
+  cangrejoSale: false,
   submarino: { largo: 4.6, ancho: 1.9, alto: 3.7, source: "Triton Submarines, Triton 36000/2 (DSV Limiting Factor): 4,6 × 1,9 × 3,7 m" },
   persona: 1.8,
   anchoParte: 0.45,
@@ -75,9 +75,8 @@ export function pasoArriba(cangrejoSale: boolean = PASO_ARRIBA.cangrejoSale): { 
   const P = PASO_ARRIBA;
   const sub = { quien: "el submarino Limiting Factor", diagonal: Math.hypot(P.submarino.ancho, P.submarino.alto), largo: P.submarino.largo };
   if (!cangrejoSale) return sub;
-  // T111 (D145): it leaves the black hole as a larva; it goes out by this gate to the deep from its nursery in the ship
-  // («nave»: grown, at most the adult) or straight after hatching («fondo»).
-  const L = CRIANZA_LIMULO.donde === "nave" ? adultoLimulo() : NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA;
+  // (Were it to go out, grown: the adult. K1: it stays in the ship.)
+  const L = adultoLimulo();
   const crab = { quien: "el cangrejo herradura al irse a lo hondo", diagonal: Math.hypot(P.anchoParte * L, P.altoParte * L), largo: L };
   return crab.diagonal > sub.diagonal ? crab : sub;
 }

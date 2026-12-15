@@ -40,7 +40,7 @@ describe("B4 (D163): el Ichthyotitan, guardián del fondo de la fosa del 2", () 
     expect(fases).toEqual(new Set(["ronda:true", "ronda:false", "descanso:false"]));
   });
 
-  it("ronda la cuenca sin tocar nada de ella: por encima de sus paredes y alrededor de todos sus sitios y del emblema entero", () => {
+  it("ronda la cuenca sin tocar nada de ella: por encima de sus paredes y alrededor de todos sus sitios (K1: el cangrejo herradura ya no está aquí)", () => {
     const R = rondaIchthyotitan();
     const obs = obstaculosFondo();
     for (const s of sitiosFondo().filter((q) => q.id !== "guardian")) expect(obs.some((o) => o.id === s.id), s.id).toBe(true);

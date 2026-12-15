@@ -14,7 +14,7 @@ import { FAUNA_HADAL_MORF } from "./santuario2-hadal";
 import { KRAKEN } from "./santuario2-protector";
 import { DRAGON } from "./dragon";
 import { EXPLOTADOS } from "./explotados";
-import { ICHTHYOTITAN, PALOMA_BRAVIA, PEZ_BORRON, QUETZALCOATLUS } from "./guardianes";
+import { ICHTHYOTITAN, LEMMING_COLLAR, MAMUT, PALOMA_BRAVIA, PEZ_BORRON, QUETZALCOATLUS } from "./guardianes";
 import type { Morfologia, Plan } from "./tipos";
 
 /**
@@ -53,7 +53,7 @@ export const PENDIENTES: readonly Pendiente[] = [
 /**
  * H7: la figura de una especie para su retrato (el Mapa, «Personajes»): la librería, y también los guardianes y
  * emblemas de las segundas partes que tienen su esqueleto aparte (guardianes.ts: el Quetzalcoatlus, el Ichthyotitan,
- * la paloma bravía, el pez borrón).
+ * la paloma bravía, el pez borrón; K5, el mamut y el lemming de la tundra del 1).
  */
-const GUARDIANES = new Map([QUETZALCOATLUS, ICHTHYOTITAN, PALOMA_BRAVIA, PEZ_BORRON].map((m) => [m.id, m]));
+const GUARDIANES = new Map([QUETZALCOATLUS, ICHTHYOTITAN, PALOMA_BRAVIA, PEZ_BORRON, MAMUT, LEMMING_COLLAR].map((m) => [m.id, m]));
 export const figuraDeEspecie = (id: string): Morfologia | undefined => POR_ID.get(id) ?? GUARDIANES.get(id);

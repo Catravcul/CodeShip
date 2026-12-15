@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { AGUJERO_NEGRO_VELO, CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { AGUJERO_NEGRO_VELO, CUERPOS, giroEn } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { CentroGalactico } from "./s3-centro-galactico";
 
 describe("D95, D96 (T76): las esferas del sistema solar", () => {
@@ -24,7 +24,7 @@ describe("D95, D96 (T76): las esferas del sistema solar", () => {
     }
   });
 
-  it("D126: el agujero negro, un velo oscuro transparente que no tapa lo de dentro; su anillo y su disco giran con el sistema (quietos)", () => {
+  it("D126: el agujero negro, un velo oscuro transparente que no tapa lo de dentro; su anillo y su disco giran con el sistema (desde T131, una vuelta en 6 h)", () => {
     const s = c.root.getObjectByName("sgra-sombra") as THREE.Mesh;
     const m = s.material as THREE.MeshBasicMaterial;
     expect(m.transparent).toBe(true);
@@ -33,6 +33,6 @@ describe("D95, D96 (T76): las esferas del sistema solar", () => {
     const disco = c.root.getObjectByName("sgra-disco") as THREE.Mesh;
     const t0 = (disco.material as THREE.ShaderMaterial).uniforms.time!.value;
     c.update(120);
-    expect((disco.material as THREE.ShaderMaterial).uniforms.time!.value).toBe(t0);
+    expect((disco.material as THREE.ShaderMaterial).uniforms.time!.value).toBeCloseTo(t0 + giroEn(120) - giroEn(0), 9);
   });
 });

@@ -11,7 +11,6 @@ import type { Instance } from "../data/layout";
 import { WATER_Y } from "../data/site";
 import { DEFENSAS_S1, type PlanViaje } from "../data/viajes";
 import { fueraDelCerdo, type CuerpoGigante } from "../domain/cerdo-miembro";
-import { TRUNK_HALF } from "../data/paso";
 import { enViaje, respirar, type FaseRespira, type FaseViaje, type ModoTramo } from "../domain/viajes";
 
 /**
@@ -50,6 +49,15 @@ export interface AnimalNow {
   /** On a journey (data/viajes.ts): its phase and how it goes; and its breathing, under way in the sea. */
   viaje?: { readonly fase: FaseViaje; readonly modo: ModoTramo; readonly destino: string };
   respira?: FaseRespira;
+}
+
+/** K4: what it does with her now (fauna/application/tratos-humano.ts Accion). */
+export interface TratoAhora {
+  readonly haciendo: string;
+  readonly verb: string;
+  readonly hacia?: { readonly x: number; readonly z: number };
+  readonly speed: number;
+  readonly encara: { readonly x: number; readonly z: number };
 }
 
 const verbs = (r: Readonly<Record<string, { verb: string }>>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.verb]));
@@ -197,6 +205,23 @@ export class Wildlife {
       }
   }
 
+  /**
+   * K4: what each one does with Doménica now (fauna/application/tratos-humano.ts: warn facing her, charge, come to play
+   * or nuzzle her), set by the scene each frame; it wins over the ecosystem's intent while it lasts.
+   */
+  tratos: ReadonlyMap<Instance, TratoAhora> = new Map();
+  /** Those that left home after her (K4), till they are back. */
+  private readonly porElla = new Set<Instance>();
+
+  /** A young one of hers alive within `m` metres (the mothers who defend their young from people). */
+  conCrias(it: Instance, m = 60): boolean {
+    const idx = this.ids.get(it);
+    const a = this.now.get(it);
+    if (idx === undefined || !a || a.scale <= 0) return false;
+    for (const [o, b] of this.now) if (o.life?.mother === idx && b.scale > 0 && b.stage === "cria" && Math.hypot(b.x - a.x, b.z - a.z) < m) return true;
+    return false;
+  }
+
   /** The giant pigs in the sea now (sanctuary-one.ts sets them each frame): the animals keep out of their bodies. */
   solidos: readonly CuerpoGigante[] = [];
 
@@ -242,7 +267,11 @@ export class Wildlife {
     const w = it.wander!;
     // Back from a journey cut short (the clock jumped: a game loaded, the hour changed): home at once, not walking
     // through the air from a tree's top.
-    if (this.viajes.has(it) && (Math.hypot(a.x - w.x, a.z - w.z) > w.r + 60 || (it.area !== "mar" && Math.abs(a.y - it.y) > 3))) {
+    // (K4: not one that went after her or came to her: it walks back.)
+    const lejos = Math.hypot(a.x - w.x, a.z - w.z) > w.r + 60;
+    if (this.tratos.has(it)) this.porElla.add(it);
+    else if (!lejos) this.porElla.delete(it);
+    if (this.viajes.has(it) && !this.porElla.has(it) && (lejos || (it.area !== "mar" && Math.abs(a.y - it.y) > 3))) {
       a.x = w.x;
       a.z = w.z;
       if (it.area !== "mar") a.y = it.y;
@@ -290,6 +319,17 @@ export class Wildlife {
       // Back from a chase it walks home at its pace before it wanders again.
       speed = Math.max(speed, w.speed);
     }
+    // K4: with her it does what its way with people says (it warns standing, charges, comes to play).
+    const tr = this.tratos.get(it);
+    if (tr) {
+      to = tr.hacia ?? a;
+      speed = tr.hacia ? tr.speed : 0;
+      a.label = `${name}: ${tr.verb}`;
+    } else if (this.porElla.has(it)) {
+      // Back home at its walking pace after going after her.
+      to = { x: w.x, z: w.z };
+      speed = Math.max(w.speed, 1);
+    }
     const dx = to.x - a.x;
     const dz = to.z - a.z;
     const dist = Math.hypot(dx, dz);
@@ -306,7 +346,8 @@ export class Wildlife {
       const th = i.other === PLAYER ? this.player : this.now.get(this.instances[i.other]!);
       if (th) a.yaw = Math.atan2(th.x - a.x, th.z - a.z);
     }
-    const doing = i?.doing && i.doing !== "habito" ? i.doing : act.mode;
+    if (tr && !a.moving) a.yaw = Math.atan2(tr.encara.x - a.x, tr.encara.z - a.z);
+    const doing = tr ? tr.haciendo : i?.doing && i.doing !== "habito" ? i.doing : act.mode;
     this.doing(a, doing, dt);
     a.nada = it.area === "mar";
     // At home in the sea it dives and comes up to breathe too.
@@ -366,7 +407,7 @@ export class Wildlife {
       y = surf + (deep - surf) * r.hondo + r.salto * plan.buceo.saltoL * d.z * a.scale;
       a.respira = r.fase;
       if (r.fase === "salta") haciendo = "saltar";
-      // D175: one too big for the trunk (the whale at ×2) waits by the tree's base, in the sea.
+      // D175: one too big for every trunk would wait by the tree's base, in the sea (K3: the whale has the crown's).
       if (v.fase === "estancia" && r.fase !== "salta") haciendo = "viajar";
       const paseo = v.fase === "estancia" ? `nada junto a la base de ${destino}: no cabe por el agua de su tronco` : v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
       label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : paseo;
@@ -378,12 +419,12 @@ export class Wildlife {
     } else if (plan.tipo === "mar" && v.fase === "estancia" && plan.buceo && top !== undefined) {
       // T41: at the top under the water, eating its best food; up to the surface under the roof to breathe (no jumping
       // under a roof). The family round the food at its level where the trunk holds them (`corro`), else one over and
-      // one under the leader, a body's height and a little apart (the humpbacks: 15 m in a trunk 30 m across).
+      // one under the leader, a body's height and a little apart (the humpbacks: 30 m at ×2 in the crown's trunk, 34 m across: K3).
       const r = respirar(plan.buceo, t, this.ids.get(it)!);
       const surf = top - d.y * a.scale * 0.45;
       const eje = plan.ejes?.[k];
       const L2 = (d.z * a.scale) / 2;
-      const libre = eje ? TRUNK_HALF - 1 - L2 - Math.hypot(v.x - eje.x, v.z - eje.z) : 0;
+      const libre = eje ? eje.half - 1 - L2 - Math.hypot(v.x - eje.x, v.z - eje.z) : 0;
       corro = plan.puesto > 0 && libre >= L2 * 0.6 ? Math.min(L2 + 1, libre) : 0;
       const piso = Math.ceil(plan.puesto / 2) * (plan.puesto % 2 ? 1 : -1);
       const eat = Math.min(surf, v.y + (corro > 0 ? (plan.puesto % 2 ? 0.4 : -0.4) : piso * (d.y * a.scale + 0.6)));

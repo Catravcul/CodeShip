@@ -5,6 +5,7 @@ import {
   DIBUJO,
   JORNADA_ANACONDA,
   LOMO,
+  RECIBE_ANTES_S,
   REPOSO,
   anchoA,
   aOrilla,
@@ -26,6 +27,7 @@ import {
   tamanoAnaconda,
   tramoAnaconda,
   usoGlobo,
+  vaARecibir,
   type PulpoCerca,
 } from "./anaconda";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
@@ -114,22 +116,27 @@ describe("el globo, de uno en uno (T40, D28: «la regla es que no están al mism
     expect(huevos).toBeGreaterThan(0);
   });
 
-  it("al ver al pulpo acercarse para dormir, saca la cabeza para que entre; si hay un huevo, no la mete (D27, D28)", () => {
+  it("K2 (Berón 2026-12-15 16:55): ya no mete la cabeza en el globo; de día hace su guardia, y cuando va a nacer el lechón va a recibirlo al pie de la boquilla", () => {
     const viene: PulpoCerca = { aDormir: true, distancia: CERCA_GLOBO * 0.5 };
     const lejos: PulpoCerca = { aDormir: true, distancia: CERCA_GLOBO * 2 };
-    const deGuardia: PulpoCerca = { aDormir: false, distancia: 10 };
-    expect(usoGlobo(12, [viene])).toBe("nadar");
-    expect(usoGlobo(12, [lejos])).toBe("globo");
-    expect(usoGlobo(12, [deGuardia])).toBe("globo");
-    expect(usoGlobo(12, [], true)).toBe("nadar");
-    expect(tramoAnaconda(12, [], true).label).toMatch(/bolsa|embrión/);
-    expect(usoGlobo(6.1, [{ aDormir: false, dentro: true, distancia: 0 }])).toBe("nadar");
+    for (let h = 0; h < 24; h += 0.25) for (const p of [[], [viene], [lejos]]) for (const huevo of [false, true]) expect(usoGlobo(h, p, huevo)).not.toBe("globo");
+    expect(usoGlobo(12)).toBe("nadar");
+    expect(tramoAnaconda(12).label).toMatch(/guardia/);
+    // Its birth near (or the piglet coming out): she goes to receive it, day or night.
+    for (const h of [3, 12, 19]) expect(usoGlobo(h, [], true, true)).toBe("recibe");
+    expect(tramoAnaconda(3, [], true, true).label).toMatch(/recib/);
+    expect(vaARecibir(RECIBE_ANTES_S - 1, false)).toBe(true);
+    expect(vaARecibir(RECIBE_ANTES_S + 1, false)).toBe(false);
+    expect(vaARecibir(undefined, true)).toBe(true);
+    expect(vaARecibir(undefined, false)).toBe(false);
+    // Time enough to come round her ring and in by the channel.
+    expect(RECIBE_ANTES_S).toBeGreaterThan((2 * Math.PI * 950) / 20);
   });
 
   it("de noche duerme con la cabeza apoyada en la orilla de la isla (las anacondas reposan en aguas someras o en la orilla, con la cabeza fuera)", () => {
     expect(usoGlobo(23)).toBe("dormir");
     expect(usoGlobo(3)).toBe("dormir");
-    expect(usoGlobo(12)).toBe("globo");
+    expect(usoGlobo(12)).toBe("nadar");
     expect(usoGlobo(19)).toBe("nadar");
     expect(REPOSO.fuente).toMatch(/Rivas|Murphy|Pope/);
     for (const t of JORNADA_ANACONDA) expect(t.label.length).toBeGreaterThan(10);

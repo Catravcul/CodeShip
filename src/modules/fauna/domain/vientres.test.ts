@@ -4,15 +4,14 @@ import { VIENTRE_CERDO } from "@modules/sanctuary-one/domain/cerdo";
 import { VIENTRE_ABEJA } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { vientreLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { NACIMIENTO_EMBLEMA_S2 } from "@modules/aerial-sanctuary/data/agujero-negro";
-import { criaderoLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { VIENTRE_BORRON, VIENTRE_PALOMA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { VIENTRE_LEMMING } from "@modules/sanctuary-one/data/tundra-wrangel";
 
 /**
  * D145 (T111): EVERY sanctuary's emblem keeps the rule of the wombs. A new emblem (the 4–6's, or another) enters the
  * table of docs/design/emblemas-y-protectores.md and must be added here with its womb, or this test fails.
  */
-const VIENTRES: readonly VientreEmblema[] = [VIENTRE_CERDO, vientreLimulo(NACIMIENTO_EMBLEMA_S2.radio, criaderoLimulo(buildLayout(1)).r), VIENTRE_ABEJA, VIENTRE_PALOMA, VIENTRE_BORRON];
+const VIENTRES: readonly VientreEmblema[] = [VIENTRE_CERDO, vientreLimulo(NACIMIENTO_EMBLEMA_S2.radio), VIENTRE_ABEJA, VIENTRE_PALOMA, VIENTRE_BORRON, VIENTRE_LEMMING];
 
 describe("D145 (T111): los vientres de todos los santuarios", () => {
   it.each(VIENTRES.map((v) => [v.santuario, v.emblema, v] as const))("santuario %i, %s: prenatal en su vientre; al nacer sale y crece fuera", (_n, _e, v) => {

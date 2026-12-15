@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MODELS } from "../data/catalog";
-import { retosFor } from "./challenges";
+import { applyReward, retosFor } from "./challenges";
+import { CrewMember } from "@modules/crew/domain/crew-member";
 
 describe("retos del santuario 1 (Berón 2026-11-19: retos en máquinas, plantas y animales)", () => {
   it("cada máquina, animal y planta ofrece al menos un reto", () => {
@@ -28,5 +29,16 @@ describe("retos del santuario 1 (Berón 2026-11-19: retos en máquinas, plantas 
   it("las mentes de los animales son la magia del santuario (ficción)", () => {
     const oso = MODELS.find((m) => m.id === "oso-polar")!;
     expect(retosFor(oso).map((r) => r.reality)).toEqual(["real", "ficción"]);
+  });
+});
+
+describe("K4: el premio de salud cura sus heridas", () => {
+  it("una herida de un animal queda tratada y sana con los días", () => {
+    const c = new CrewMember("Doménica", "domenica");
+    c.health.add("herida", 0.4, "La osa polar te derriba de un zarpazo", true);
+    expect(applyReward(c, "salud")).toMatch(/herida/);
+    expect(c.health.untreated).toHaveLength(0);
+    c.health.tick(2);
+    expect(c.health.burden).toBe(0);
   });
 });

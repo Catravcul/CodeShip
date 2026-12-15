@@ -4,7 +4,6 @@ import type { Traits } from "@modules/fauna/domain/predation";
 import { fact, type Fact } from "./sources";
 import { FONDO_MARINO, FUENTES_S2, RESIDENTES_S2, presionBar } from "./fondo-marino";
 import { ABISALES_POR_PERSONA, FUERA_S2 } from "./fauna-s2";
-import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { BORRON_FONDO } from "./emblemas-segunda-parte";
 
 /**
@@ -67,12 +66,6 @@ export const FOSA = {
   source: `nuestro (D123): el sitio; ${FUENTES_S2.factorian}; ${JAMIESON}; chimeneas: Rogers et al. 2012, PLoS Biology 10: e1001234 (dorsal de Escocia del Este); volcán: ${W("South_Sandwich_Islands")} (arco volcánico, Protector Shoal 1962)`,
 } as const;
 
-/**
- * Where the adult emblem lies (nuestro). J1 (D170, Berón: «un cubo gigante sobre la compuerta»): it was its 466 m body,
- * drawn as blocks, whose head and flank reached over the hatch; now sculpted (esculturas-limulo.ts) and moved west and
- * onto the outer wall's first terrace: its flank 155 m or more from the hatch, its head ~170 m, clear of the volcano.
- */
-export const EMBLEMA_HADAL = { x: -330, z: 160 } as const;
 
 /**
  * J1 (D170): el módulo de cebo de la expedición (real: Five Deeps bajó a esta fosa módulos con cebo, cámaras y luces,
@@ -137,7 +130,6 @@ export function sitiosFondo(): readonly SitioFondo[] {
   return [
     { id: "compuerta", nombre: "La compuerta del fondo", que: `La salida de la esclusa de la nave en el sedimento del fondo de la fosa, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m y ~${Math.round(presionBar(FONDO_MARINO.marM.value))} bar: por ella se vuelve a la nave`, x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r, reality: "ficcion" },
     { id: "limiting-factor", nombre: "El submarino: el DSV Limiting Factor", que: `El sumergible de la esclusa (${LIMITING_FACTOR.largo.toLocaleString("es-ES")} × ${LIMITING_FACTOR.ancho.toLocaleString("es-ES")} m), el que bajó a esta fosa en 2019: amarrado junto a la compuerta cuando se sale a nado`, x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 6, reality: "real" },
-    { id: "emblema", nombre: "El emblema: el cangrejo herradura adulto", que: "El cangrejo herradura del 2 (Limulus polyphemus), adulto, a la escala de los emblemas, contra la pared exterior: ara el sedimento buscando almejas, las tritura con las patas, se entierra y descansa, para dar la vuelta nada boca arriba por encima de las paredes y, posado boca arriba, se endereza haciendo palanca con el telson (D9). Se gestó en el agujero negro de la nave, creció en su criadero y salió ya crecido por la compuerta. En su tiempo libre (de 20:00 a 21:30) no está aquí: hace la ronda de la nave en la estela del kraken, de aprendiz (D172)", x: EMBLEMA_HADAL.x, z: EMBLEMA_HADAL.z, r: Math.round(0.35 * ESCALA_EMBLEMA), reality: "ficcion" },
     { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
     { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, como West Mata: un cono de lava almohadillada, una colada al rojo vivo que se apaga en el agua, piedra pómez y derrubios en su falda y una columna de burbujas y ceniza sobre la boca (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
     { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento delante de la compuerta, donde acuden los carroñeros, alumbrado por el módulo de cebo de la expedición; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },

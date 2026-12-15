@@ -65,7 +65,7 @@ export interface DatosPlanoS1 {
   readonly cosas: readonly PlanoCosa[];
 }
 
-/** El ancho del tronco en el plano, m (nuestro, como en el 2 y el 3). */
+/** El ancho del tronco en el plano, m (nuestro, como en el 2 y el 3; el de la cima, el suyo: `trunkHalf`, K3). */
 const TRONCO_M = 2 * TRUNK_HALF;
 /** El grosor de la franja del tronco en el borde del piso, m (nuestro, para que se vea en 64 px). */
 const FRANJA_M = 2.5;
@@ -74,8 +74,8 @@ const FRANJA_M = 2.5;
  * El tronco del que nace un piso (fuera de su losa, junto a una cara): una franja en esa cara, del ancho del tronco
  * recortado a la losa. Nada si el tronco no toca la losa (la cima, un piso lejos).
  */
-function troncoEnBorde(t: { readonly x: number; readonly z: number }, h: PlanoHuella): PlanoCosa[] {
-  const r = TRONCO_M / 2;
+function troncoEnBorde(t: { readonly x: number; readonly z: number; readonly trunkHalf?: number }, h: PlanoHuella): PlanoCosa[] {
+  const r = t.trunkHalf ?? TRONCO_M / 2;
   const x0 = Math.max(h.x0, t.x - r), x1 = Math.min(h.x1, t.x + r), z0 = Math.max(h.z0, t.z - r), z1 = Math.min(h.z1, t.z + r);
   const dx = t.x < h.x0 ? h.x0 - (t.x + r) : t.x > h.x1 ? t.x - r - h.x1 : 0;
   const dz = t.z < h.z0 ? h.z0 - (t.z + r) : t.z > h.z1 ? t.z - r - h.z1 : 0;

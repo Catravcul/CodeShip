@@ -4,6 +4,7 @@ import type { AreaCatalogo } from "./en-escena";
 import { fichaEspecie } from "./fichas";
 import { LOBES_SOURCE, STAFF_SOURCE, TOWERS, CAP_NAME } from "@modules/sanctuary-one/data/site";
 import { censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { FAUNA_TUNDRA, sitiosTundra } from "@modules/sanctuary-one/data/tundra-wrangel";
 import { censoS2, censoS3 } from "@modules/aerial-sanctuary/application/personajes";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { PERSONAL_PN } from "@modules/aerial-sanctuary/data/planta-nuclear";
@@ -57,6 +58,7 @@ const MAESTROS_S1_DOC = "docs/design/maestros-s1.md";
 const MAESTROS_S2_DOC = "docs/design/maestros-s2.md";
 const MAESTROS_S3_DOC = "docs/design/maestros-s3.md";
 const EMBLEMAS_DOC = "docs/design/emblemas-y-protectores.md";
+const TUNDRA_DOC = "docs/design/santuario1-tundra.md";
 
 // ── Santuario 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca", "morsa", "orca", "delfin", "ballena", "pinguino", "pinguino-emperador", "petrel-niveo", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", "anaconda", "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
@@ -76,7 +78,6 @@ const FONDO_DOC = "docs/design/santuario2.md";
 const FONDO_FUENTE: Readonly<Record<string, [string, string]>> = {
   compuerta: ["Codeship, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
   "limiting-factor": ["Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019)", "https://en.wikipedia.org/wiki/DSV_Limiting_Factor"],
-  emblema: ["Codeship, D129–D130 y D9: el emblema del 2, el cangrejo herradura adulto", EMBLEMAS_DOC],
   chimeneas: ["White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent", "https://en.wikipedia.org/wiki/Hydrothermal_vent"],
   volcan: ["Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa)", "https://en.wikipedia.org/wiki/South_Sandwich_Islands"],
   carrona: [`${JAMIESON_2021}; ${RECORD_PEZ.source}`, "https://en.wikipedia.org/wiki/Snailfish"],
@@ -114,6 +115,14 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     }),
     ...S1_CASQUETES.map((c) => entrada("sitio", `casquete:${c}`, CAP_NAME[c] ?? c, "licencia", LOBES_SOURCE, "docs/design/santuario1.md")),
   ],
+  "s1-tundra": [
+    ...especies(FAUNA_TUNDRA.map((f) => f.id)),
+    esp("lemming-collar"),
+    esp("mamut"),
+    criatura("emblema:lemming", EMBLEMAS_DOC),
+    criatura("protector:mamut", EMBLEMAS_DOC),
+    ...sitiosTundra().map((x) => entrada("sitio", x.id, x.nombre, x.reality, x.source, enlaceDe(x.source) ?? TUNDRA_DOC)),
+  ],
   "s2-nave": [
     ...especies([...S2_MAESTROS, "limulus", "kraken", ...S2_FAUNA], ["kraken"]),
     ...S2_MAESTROS.map((id) => criatura(`insecto:${id}`, MAESTROS_S2_DOC)),
@@ -131,7 +140,6 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
   "s2-fondo": [
     ...especies(FONDO_ESPECIES),
     esp("xenofioforos", "real", { nombre: "Xenofióforos (Xenophyophorea)", fuente: XENOFIOFOROS.tamM.source, enlace: "https://en.wikipedia.org/wiki/Xenophyophorea" }),
-    esp("limulus"),
     esp("pez-borron"),
     esp("ichthyotitan"),
     criatura("emblema:borron", EMBLEMAS_DOC),

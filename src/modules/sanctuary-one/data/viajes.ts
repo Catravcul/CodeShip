@@ -3,7 +3,7 @@ import type { Defensas } from "@modules/fauna/domain/defensa";
 import { viaje, type Horario, type ModoTramo, type PuntoViaje, type Respiracion, type Velocidades, type Viaje } from "../domain/viajes";
 import { ANILLO_ANACONDA, BASE, WATER_Y, onLand, orillas } from "./site";
 import { TRUNK_ROOT_Y, type Instance, type TowerShape } from "./layout";
-import { TRUNK_HALF } from "./paso";
+import { TRUNK_HALF, fitsTrunk, swimmer } from "./paso";
 import { model } from "./catalog";
 import { landscape } from "./paisaje";
 import { VARADO, tabularBerg, toWorld, type BergPose } from "./iceberg";
@@ -132,7 +132,7 @@ export const superficieCima = (t: TowerShape): number => (t.column ?? t.rootHeig
  * visitors (`n`), as far out as its body (`largo`, m) lets it stay inside the trunk. Its food hangs right under it.
  */
 export function sitioCimaMar(t: TowerShape, i: number, n: number, largo: number): { x: number; y: number; z: number } {
-  const r = n > 1 ? Math.max(0, Math.min(6, TRUNK_HALF - 1 - largo / 2)) : 0;
+  const r = n > 1 ? Math.max(0, Math.min(6, t.trunkHalf - 1 - largo / 2)) : 0;
   const a = Math.PI / 4 + (i * 2 * Math.PI) / Math.max(1, n);
   return { x: t.x + Math.cos(a) * r, y: superficieCima(t) - CIMA_AGUA.comida, z: t.z + Math.sin(a) * r };
 }
@@ -266,7 +266,7 @@ export function rutaOrillas(home: { x: number; y: number; z: number }, t: TowerS
   const borde = Math.max(0, d - H * Math.SQRT2 - 6);
   const n = Math.max(1, Math.ceil(borde / 8));
   for (let k = 1; k <= n; k++) pts.push({ x: last.x + (dx * borde * k) / (n * d), y, z: last.z + (dz * borde * k) / (n * d), modo: "nadar" });
-  // Too big for the trunk (D175: the whale at ×2): it waits there, by the base, in the sea.
+  // Too big for the trunk (D175; K3: only if no tree's trunk holds it): it waits there, by the base, in the sea.
   if (!sube) return pts;
   const bajo = Math.min(TRUNK_ROOT_Y + 2, -BASE.hull - alto / 2 - 2);
   const p = pts[pts.length - 1]!;
@@ -421,7 +421,7 @@ export interface PlanViaje {
   /** T41, the marine ones: the water's surface at the top of each way's tree, where they come up to breathe. */
   readonly superficie?: readonly number[];
   /** T41: each way's tree's trunk axis (how far round the food the family fits). */
-  readonly ejes?: readonly { readonly x: number; readonly z: number }[];
+  readonly ejes?: readonly { readonly x: number; readonly z: number; readonly half: number }[];
 }
 
 /** The food left on each tree's top: one heap per species that goes there, at its spot. */
@@ -456,12 +456,26 @@ const largoMar = (m: string) => model(m).size.z;
 const escalaMar = (m: string, list: readonly Instance[]): number => Math.max(1, ...list.filter((i) => i.model === m).map((i) => i.scale ?? 1));
 
 /**
- * Whether a marine species' grown body fits up a trunk's water (its length, at its outdoor scale, inside the trunk with
- * half a metre to spare). D175 (Berón 2026-12-15: ×2 «sin tope de 20 m»): the humpback whale, 15 m real, swims with 30 m
- * and no longer fits the 30 m trunk: it swims the shores to the tree and waits by its base, in the sea (the cap of
- * 20 m was there for it); it has no food at the top.
+ * Whether a marine species' grown body fits up a trunk's water of half side `half` with room to cross another (paso.ts
+ * `fitsTrunk`: its length across with 2 m (PASSAGE.beside) at each end, two side by side with that room). D175 (Berón
+ * 2026-12-15: ×2 «sin tope de 20 m»): the humpback whale swims with 30 m and does not fit the ordinary 30 m trunks; K3:
+ * it fits the crown's tree's (34 m), and goes up that one.
  */
-export const cabeEnTronco = (m: string, animals: readonly Instance[]): boolean => largoMar(m) * escalaMar(m, animals) <= 2 * (TRUNK_HALF - 0.5);
+export const cabeEnTronco = (m: string, animals: readonly Instance[], half = TRUNK_HALF): boolean => fitsTrunk(swimmer(model(m), escalaMar(m, animals)), half);
+
+/**
+ * The trees a marine family goes to: those about 70° round from its home (`torresDe`) when it fits their trunks; one
+ * too big for the ordinary ones (the whale, K3) goes to the trees whose trunk holds it (the crown's), the nearest
+ * round first; if none does, to the usual ones, and it waits by their base (D175).
+ */
+function torresMar(m: string, home: { x: number; z: number }, towers: readonly TowerShape[], animals: readonly Instance[]): string[] {
+  const ids = torresDe(home, towers);
+  const byId = new Map(towers.map((t) => [t.id, t]));
+  if (ids.every((id) => cabeEnTronco(m, animals, byId.get(id)!.trunkHalf))) return ids;
+  const a = anguloDe(home);
+  const caben = towers.filter((t) => cabeEnTronco(m, animals, t.trunkHalf)).sort((p, q) => Math.abs(turn(a, anguloDe(p))) - Math.abs(turn(a, anguloDe(q))));
+  return caben.length ? caben.slice(0, 2).map((t) => t.id) : ids;
+}
 
 /** The marine families: by model, home and area (the dolphins' pods too), not the grounded iceberg's. */
 function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
@@ -478,8 +492,9 @@ function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
 function visitantesMar(towers: readonly TowerShape[], animals: readonly Instance[]): Map<string, string[]> {
   const v = new Map<string, string[]>();
   for (const [k, xs] of familiasMar(animals)) {
-    if (!cabeEnTronco(xs[0]!.model, animals)) continue;
-    for (const id of torresDe(xs[0]!.wander!, towers)) {
+    const byId = new Map(towers.map((t) => [t.id, t]));
+    for (const id of torresMar(xs[0]!.model, xs[0]!.wander!, towers, animals)) {
+      if (!cabeEnTronco(xs[0]!.model, animals, byId.get(id)!.trunkHalf)) continue;
       const list = v.get(id) ?? [];
       const m = k.split("|")[0]!;
       if (!list.includes(m)) v.set(id, [...list, m]);
@@ -545,20 +560,19 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     const w = xs[0]!.wander!;
     const seed = Math.round(Math.abs(w.x * 13 + w.z * 7)) + k.length;
     const home = { x: w.x, y: WATER_Y - b.hondoM, z: w.z };
-    const ids = torresDe(w, towers);
+    const ids = torresMar(m, w, towers, instances);
     const k0 = escalaMar(m, instances);
     const d = { z: model(m).size.z * k0, y: model(m).size.y * k0 };
-    const sube = cabeEnTronco(m, instances);
     const rutas = ids.map((id) => {
       const t = byId.get(id)!;
       const list = visitasMar.get(id) ?? [];
-      return viaje(rutaOrillas(home, t, sitioCimaMar(t, list.indexOf(m), list.length, d.z), ORILLA_M[m] ?? 10, b.hondoM, d.y, sube), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
+      return viaje(rutaOrillas(home, t, sitioCimaMar(t, list.indexOf(m), list.length, d.z), ORILLA_M[m] ?? 10, b.hondoM, d.y, cabeEnTronco(m, instances, t.trunkHalf)), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
     });
     const largo = Math.max(...rutas.map((r) => r.duracion));
     const horario = { cadaS: Math.max(HORARIO_MAR.cadaS, 2 * largo + HORARIO_MAR.estanciaS + 120), estanciaS: HORARIO_MAR.estanciaS, vuelve: true, desfaseS: Math.floor(hash01(seed, 2) * HORARIO_MAR.cadaS) };
     const orden = [...xs].sort((a, c) => (a.life?.mother === undefined ? 0 : 1) - (c.life?.mother === undefined ? 0 : 1));
     const superficie = ids.map((id) => superficieCima(byId.get(id)!));
-    const ejes = ids.map((id) => ({ x: byId.get(id)!.x, z: byId.get(id)!.z }));
+    const ejes = ids.map((id) => ({ x: byId.get(id)!.x, z: byId.get(id)!.z, half: byId.get(id)!.trunkHalf }));
     orden.forEach((it, i) => plan.set(it, { tipo: "mar", rutas, destinos: ids.map((id) => byId.get(id)!.building), horario, retraso: (i * 8) / b.crucero, puesto: i, buceo: b, comida: COMIDA_MARINA[m]!, superficie, ejes }));
   }
   // The grounded iceberg: its Adélies dive in threes, its seals in the water haul out.

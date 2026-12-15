@@ -32,7 +32,8 @@ const SANTUARIOS: readonly { readonly n: number; readonly nombre: string; readon
     n: 1,
     nombre: "1 Terrestre",
     censo: censoS1([1, 2]),
-    partes: 1,
+    // K5 (B6, B7): the ice sanctuary and the tundra of Wrangel.
+    partes: 2,
     registros: {
       "personal (STAFF)": STAFF.filter((q) => !personRule(q).oculto),
       "maestros (MAESTROS_S1)": MAESTROS_S1.map((m) => m.id),

@@ -8,7 +8,6 @@ import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, RECORRIDO_ANACONDA, SEA,
 import { DERIVA, VARADO, bergSolids } from "./iceberg";
 import { DRIFT } from "./paisaje";
 import { ESFERA, GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
-import { TRUNK_HALF } from "./paso";
 import { EGG, ML_ADULTO, RECIEN_NACIDO_M, span } from "../domain/pulpo";
 import { LOMO, anchoA, cabeHolgada, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
@@ -54,8 +53,8 @@ describe("el mapa en anillos", () => {
   });
 
   it("cada árbol nace de su base cuadrada en el mar: 10 m de cubierta alrededor del tronco, abierta donde baja el tronco, con su estación de alfombras", () => {
-    const OH = TRUNK_HALF + TREE.wall.value;
     for (const t of L.towers) {
+      const OH = t.trunkHalf + TREE.wall.value;
       expect(t.base.x1 - t.base.x0, t.id).toBeCloseTo(2 * (OH + BASE.walk));
       const deck = L.world.floors.filter((f) => f.area === `base:${t.id}`);
       expect(deck.length, t.id).toBe(4);
@@ -285,7 +284,7 @@ describe("el mapa en anillos", () => {
       };
       // Whatever stands in the sea: the trees' bases (their hulls, 3 m), their trunks (down to TRUNK_ROOT_Y), the icebergs (their keels, the drifting one all along its way).
       for (const f of M.world.floors) if (Math.abs(f.y) < 1 && !/^(hielo|tierra):/.test(f.area)) rect(f, f.area.startsWith("iceberg") ? VARADO.keel : BASE.hull, f.id);
-      for (const tw of M.towers) rect({ x0: tw.x - TRUNK_HALF - 2, x1: tw.x + TRUNK_HALF + 2, z0: tw.z - TRUNK_HALF - 2, z1: tw.z + TRUNK_HALF + 2 }, -TRUNK_ROOT_Y, `tronco ${tw.id}`);
+      for (const tw of M.towers) rect({ x0: tw.x - tw.trunkHalf - 2, x1: tw.x + tw.trunkHalf + 2, z0: tw.z - tw.trunkHalf - 2, z1: tw.z + tw.trunkHalf + 2 }, -TRUNK_ROOT_Y, `tronco ${tw.id}`);
       const v = M.instances.find((q) => q.model === VARADO.id)!;
       for (const b of bergSolids(VARADO, { x: v.x, z: v.z, rot: v.rot }, 0)) rect(b, VARADO.keel, VARADO.id);
       for (let k = 0; k <= 10; k++) for (const b of bergSolids(DERIVA, { x: DRIFT.a.x + ((DRIFT.b.x - DRIFT.a.x) * k) / 10, z: DRIFT.a.z + ((DRIFT.b.z - DRIFT.a.z) * k) / 10, rot: DRIFT.rot }, 0)) rect(b, DERIVA.keel, DERIVA.id);

@@ -1,5 +1,5 @@
 import { buildTowers, type TowersLayout } from "@modules/sanctuary-one/data/layout";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
+import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import type { TowerSpec } from "@modules/sanctuary-one/data/site";
 import { isaDensidad, molinosPara, potenciaRotorKW, vientoDeDensidad, vientoNominal, type RotorSpec } from "../domain/energy";
 import type { Solid } from "../domain/walk";
@@ -224,9 +224,9 @@ export function buildMolinos(zona: ZonaS3, k: number, otras: readonly { readonly
   // each from the sea into the clouds, with no rotor.
   const columnas: TowerSpec[] = otras.map((c) => ({ id: c.id, building: c.building, x: c.x, z: c.z, size: { x: 40, z: 40 }, quarter: 0, firstY: E.hubIsla, tipGap: 4, tip: "", source: SOURCE, floors: [] }));
   const torres = isla ? buildTowers([...specs, ...columnas], k, undefined, { carpets: false, woodGrid: 16, trunkTo: () => E.columnaIsla, placer: { noBranches: true } }) : buildTowers([], k, undefined, { carpets: false });
-  const OH = TRUNK_HALF + TREE.wall.value;
   const hy = isla ? E.hubIsla : E.hubReino;
   const mecanismos: Mecanismo[] = specs.map((t) => {
+    const OH = trunkHalfOf(t) + TREE.wall.value;
     const n = { x: -1, z: 0 };
     const hub = { x: t.x + n.x * (OH + E.voladizo), y: hy, z: t.z + n.z * (OH + E.voladizo) };
     const g = E.gondola;

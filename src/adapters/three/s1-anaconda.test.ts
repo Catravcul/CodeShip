@@ -23,36 +23,48 @@ function vertices(root: THREE.Object3D): THREE.Vector3[] {
   });
   return out;
 }
-const corre = (a: AnacondaVista, hora: number, seg: number, huevo = false, hasta?: (a: AnacondaVista) => boolean) => {
+const corre = (a: AnacondaVista, hora: number, seg: number, huevo = false, hasta?: (a: AnacondaVista) => boolean, parto = false) => {
   for (let s = 0; s < seg; s += 0.1) {
-    a.update(0.1, s, hora, [], huevo);
+    a.update(0.1, s, hora, [], huevo, parto);
     if (hasta?.(a)) return;
   }
 };
 
 describe("la anaconda en la escena (T40)", () => {
-  it("de día asoma la cabeza en el globo, a nivel y al frente: nada de ella fuera del agua salvo su lomo", { timeout: 120000 }, () => {
+  it("K2: de día ya no mete la cabeza en el globo: hace su guardia por su anillo", { timeout: 120000 }, () => {
+    const a = new AnacondaVista(new THREE.Group());
+    for (let s = 0; s < 400; s += 0.5) {
+      a.update(0.5, s, 12, [], false);
+      expect(a.estado, String(s)).toBe("anillo");
+    }
+    expect(a.enGuardia).toBeGreaterThanOrEqual(0);
+  });
+
+  it("K2: va a recibir al cerdo que nace: por el canal hasta el pie de la boquilla, y lo espera allí a nivel, en el agua; nada de ella fuera salvo su lomo", { timeout: 120000 }, () => {
     const root = new THREE.Group();
     const a = new AnacondaVista(root);
-    // On her way in, once in the sphere her head never points up (she raises her neck, her head level; only in the
-    // narrow nozzle does it tilt to fit), and nothing of her leaves the water.
     for (let s = 0; s < 400 && a.estado !== "asomada"; s += 0.1) {
-      a.update(0.1, s, 12, [], false);
+      a.update(0.1, s, 12, [], true, true);
       if (a.estado !== "entra" || Math.round(s * 10) % 20 !== 0) continue;
-      const z = new THREE.Vector3(0, 0, 1).applyQuaternion(a.figura.root.quaternion);
-      if (a.figura.root.position.y > GLOBE.neckTop + 160) expect(Math.abs(z.y), String(s)).toBeLessThan(0.31);
+      expect(a.recibe).toBe("va");
       const fuera = vertices(root).filter((v) => !wet(v) && v.y > WATER_Y + 6);
       expect(fuera.slice(0, 2).map((v) => v.toArray().map(Math.round)), String(s)).toEqual([]);
     }
     expect(a.estado).toBe("asomada");
-    corre(a, 12, 3);
+    expect(a.recibe).toBe("espera");
+    corre(a, 12, 3, true, undefined, true);
     const cabeza = a.figura.root;
     const z = new THREE.Vector3(0, 0, 1).applyQuaternion(cabeza.quaternion);
-    // Level (never looking up): her head's axis within ~10° of the horizontal.
     expect(Math.abs(z.y)).toBeLessThan(0.18);
-    expect(Math.abs(cabeza.position.y - GLOBE.centroY)).toBeLessThan(40);
-    const fuera = vertices(root).filter((v) => !wet(v) && v.y > WATER_Y + LOMO + 0.05);
+    // In the water, at the nozzle's foot (never up it).
+    expect(cabeza.position.y).toBeLessThan(GLOBE.neckTop);
+    expect(Math.hypot(a.cabeza.x - GLOBE.x, a.cabeza.z - GLOBE.z)).toBeLessThan(250);
+    // (Her head, level in the water, has its eyes and nostrils out of it, as on her ring.)
+    const fuera = vertices(root.getObjectByName("anaconda-cuerpo")!).filter((v) => !wet(v) && v.y > WATER_Y + LOMO + 0.2);
     expect(fuera.slice(0, 2).map((v) => v.toArray().map(Math.round))).toEqual([]);
+    // Born and down, she backs out to her ring and her guard.
+    corre(a, 12, 300, false, (q) => q.estado === "anillo");
+    expect(a.estado).toBe("anillo");
   });
 
   it("con un huevo de pulpo en el globo no mete la cabeza (D28: uno debe salir para que entre el otro)", { timeout: 120000 }, () => {
@@ -99,7 +111,7 @@ describe("la anaconda en la escena (T40)", () => {
     expect(Math.hypot(d.x, d.z)).toBeGreaterThan(1);
   });
 
-  it("T47 (D37): nada alrededor de los edificios-árbol, sin morderse la cola, y de su círculo va al globo y a la isla sin pasar por las bases de los árboles", { timeout: 120000 }, () => {
+  it("T47 (D37): nada alrededor de los edificios-árbol, sin morderse la cola, y de su círculo va a la boquilla del globo (K2, a recibir al cerdo) y a la isla sin pasar por las bases de los árboles", { timeout: 120000 }, () => {
     const a = new AnacondaVista(new THREE.Group());
     corre(a, 19, 5);
     const R = RECORRIDO_ANACONDA;
@@ -111,7 +123,7 @@ describe("la anaconda en la escena (T40)", () => {
     const lejos = (q: AnacondaVista) => {
       for (const p of q.lomoAhora) for (const t of TOWERS) expect(Math.hypot(p.x - t.x, p.z - t.z), t.id).toBeGreaterThan(60);
     };
-    corre(a, 12, 600, false, (q) => q.estado === "asomada");
+    corre(a, 12, 600, false, (q) => q.estado === "asomada", true);
     expect(a.estado).toBe("asomada");
     lejos(a);
     const b = new AnacondaVista(new THREE.Group());
@@ -120,14 +132,14 @@ describe("la anaconda en la escena (T40)", () => {
     lejos(b);
   });
 
-  it("T47 (D37): su cuello se ve siempre igual: ningún anillo de su cuerpo da media vuelta respecto al anterior (se estrujaba al subir al globo)", { timeout: 120000 }, () => {
+  it("T47 (D37): su cuello se ve siempre igual: ningún anillo de su cuerpo da media vuelta respecto al anterior (se estrujaba al subir al globo; K2: al ir a recibir al cerdo)", { timeout: 120000 }, () => {
     const root = new THREE.Group();
     const a = new AnacondaVista(root);
     const tubo = root.getObjectByName("anaconda-cuerpo") as THREE.Mesh;
     const lados = 18;
     let visto = 0;
     for (let s = 0; s < 600 && visto < 40; s += 0.2) {
-      a.update(0.2, s, 12, [], false);
+      a.update(0.2, s, 12, [], false, true);
       if (a.estado !== "entra" && a.estado !== "asomada") continue;
       if (Math.round(s * 5) % 25 !== 0 && a.estado === "entra") continue;
       visto++;

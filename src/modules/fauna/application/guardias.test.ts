@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { APRENDICES, CENSOS, GUARDIAS, aprendizDe, emblemasAdultos, libreDeAprendiz, protectores } from "./guardias";
-import { CERCA_MAXIMA, JUNTO_MAXIMO, MARGEN_APRENDIZ, MUEVE_MINIMO, enTiempoLibre, revisaAprendiz, revisaGuardia } from "../domain/guardia";
+import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, recepcionDe } from "./guardias";
+import { CERCA_MAXIMA, JUNTO_MAXIMO, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
 
 /**
@@ -35,39 +35,54 @@ describe("D166: la guardia de todos los protectores", () => {
 });
 
 /**
- * D172 (T133), Berón 2026-12-15 14:40: «los emblemas hacen guardia, de aprendices». ONE TEST for every emblem of
- * «Personajes» (in its animal form: one per area), those to come too: it has its apprenticeship registered with a
- * protector of its sanctuary; its free time is a stretch of its own jornada (the rest of the day, its jornada); and over
- * its protector's cycle its body goes with it, near, touching neither it nor anything, moving for real.
+ * K2 (Berón 2026-12-15 16:55: «los emblemas pueden seguir a los protectores desde que nacen… que los protectores les
+ * hagan de madre apenas nacen, les reciban y sean su primer contacto»; before, D172, only in its free time). ONE TEST for
+ * every emblem of «Personajes» (in its animal form: one per area), those to come too, whoever its protector: it has its
+ * pair (`PAREJAS`) with a protector of «Personajes»; its protector comes to its womb to receive it at its birth; and from
+ * its newborn size to its adult one its body goes with it on its guard, near, touching neither it nor anything, moving.
+ * Nothing here names a protector or an emblem: change a pair in guardias.ts and this test checks the new one.
  */
-describe("D172: cada emblema adulto, aprendiz de su protector", () => {
-  it("todos los emblemas de hoy, uno por área, con su aprendizaje registrado y su protector en «Personajes»", () => {
+describe("K2: cada emblema, con su protector desde que nace", () => {
+  it("todos los emblemas de hoy, uno por área, con su pareja registrada y su protector en «Personajes»", () => {
     const ids = emblemasAdultos().map((p) => p.id);
     expect(ids).toEqual(expect.arrayContaining(["emblema:cerdo", "emblema:limulus", "emblema:borron", "emblema:abeja", "emblema:paloma"]));
-    const sin = ids.filter((id) => !APRENDICES[id]);
-    expect(sin, "emblemas de «Personajes» sin aprendizaje en fauna/application/guardias.ts").toEqual([]);
+    const sin = ids.filter((id) => !PAREJAS[id]);
+    expect(sin, "emblemas de «Personajes» sin su pareja en fauna/application/guardias.ts").toEqual([]);
     const prot = new Set(protectores().map((p) => p.id));
-    for (const id of ids) expect(prot.has(APRENDICES[id]!.protector), id).toBe(true);
+    for (const id of ids) expect(prot.has(PAREJAS[id]!.protector), id).toBe(true);
     // One per protector (one emblem per area, for now).
-    expect(new Set(ids.map((id) => APRENDICES[id]!.protector)).size).toBe(ids.length);
+    expect(new Set(ids.map((id) => PAREJAS[id]!.protector)).size).toBe(ids.length);
   });
   for (const p of emblemasAdultos()) {
-    it(`${p.nombre}: su tiempo libre, de su jornada; en él ronda con su protector cerca, sin tocarlo ni atravesar nada, moviéndose`, () => {
-      const e = APRENDICES[p.id];
+    it(`${p.nombre}: su protector lo recibe junto a su vientre al nacer y lo lleva consigo, de recién nacido a adulto, cerca, sin tocarlo ni atravesar nada`, () => {
+      const e = PAREJAS[p.id];
       expect(e, p.id).toBeDefined();
       if (!e) return;
-      const f = libreDeAprendiz(p.id);
-      const horas = Array.from({ length: 48 }, (_, i) => i / 2);
-      expect(horas.some((h) => enTiempoLibre(h, f)), "tiene tiempo libre").toBe(true);
-      expect(horas.some((h) => !enTiempoLibre(h, f)), "el resto del día, su jornada").toBe(true);
+      expect(e.nace).toBeGreaterThan(0);
+      expect(e.adulto).toBeGreaterThanOrEqual(e.nace);
+      expect(recepcionDe(p.id).d, "lo recibe junto a su vientre").toBeLessThanOrEqual(RECIBE_MAXIMO);
       const g = GUARDIAS[e.protector]!();
-      const a = aprendizDe(p.id);
-      expect(a.protector).toBe(g.protector);
-      const r = revisaAprendiz(g, a);
-      expect(r.recorre, "se mueve").toBeGreaterThan(MUEVE_MINIMO);
-      expect(r.cerca, "no toca a su protector").toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
-      expect(r.lejos, "junto a él").toBeLessThanOrEqual(JUNTO_MAXIMO);
-      expect(r.choques, "lo que atraviesa").toEqual([]);
-    }, 120_000);
+      for (const largo of [e.nace, Math.sqrt(e.nace * e.adulto), e.adulto]) {
+        const a = aprendizDe(p.id, largo);
+        expect(a.protector).toBe(g.protector);
+        const r = revisaAprendiz(g, a);
+        expect(r.recorre, `se mueve (${Math.round(largo)} m)`).toBeGreaterThan(MUEVE_MINIMO);
+        expect(r.cerca, `no toca a su protector (${Math.round(largo)} m)`).toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
+        expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(JUNTO_MAXIMO);
+        expect(r.choques, `lo que atraviesa (${Math.round(largo)} m)`).toEqual([]);
+      }
+    }, 240_000);
   }
+  it("una fila de crías (los cerdos tras la anaconda): la segunda y la tercera, más atrás, tampoco la tocan ni atraviesan nada", () => {
+    const p = emblemasAdultos().find((q) => PAREJAS[q.id]?.protector === "protector:anaconda");
+    expect(p).toBeDefined();
+    if (!p) return;
+    const e = PAREJAS[p.id]!;
+    const g = GUARDIAS[e.protector]!();
+    for (const fila of [1, 2]) {
+      const r = revisaAprendiz(g, aprendizDe(p.id, e.adulto, fila * (e.adulto + MARGEN_APRENDIZ)));
+      expect(r.cerca, `la ${fila + 1}.ª no la toca`).toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
+      expect(r.choques, `la ${fila + 1}.ª no atraviesa nada`).toEqual([]);
+    }
+  }, 240_000);
 });

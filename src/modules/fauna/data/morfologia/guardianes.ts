@@ -1,4 +1,4 @@
-import { cetaceo, cuadrupedo } from "./vertebrado";
+import { cetaceo, cuadrupedo, type Pieza } from "./vertebrado";
 import { dato, type Hueso, type Morfologia, type V3 } from "./tipos";
 import { AVES_S3 } from "./santuario3-aves";
 import { NADA, blando, ficha, pez, pieza } from "./santuario2-mas";
@@ -232,4 +232,117 @@ export const PEZ_BORRON: Morfologia = {
     ],
   }),
   donde: "el fondo de la fosa del santuario 2 (emblema)",
+};
+
+// ── K5 (B6): la segunda parte del 1, la tundra de la isla Wrangel ───────────────────────────────────────────────────
+
+/**
+ * K5: el mamut lanudo (Mammuthus primigenius), guardián de la tundra de Wrangel (la segunda parte del 1; nuestro,
+ * propuesto a Berón): la última población vivió en la isla Wrangel hasta hace ~4 000 años. Cuerpo de elefante alto de
+ * hombros y caído hacia la grupa, cabeza alta en cúpula, orejas y cola pequeñas (menos piel que se hiele), la trompa y
+ * los colmillos largos y curvados hacia dentro, y el pelo largo de guarda que cuelga como una falda.
+ */
+const MAMUT_W = W("Woolly_mammoth");
+const MAMUT_PIEZAS: Pieza[] = [
+  // La trompa: cinco tramos que bajan del hocico y se curvan al final (sale por +y de cada tramo).
+  ...[0, 1, 2, 3, 4].map((i): Pieza => ({ id: `trompa-${i}`, padre: i ? `trompa-${i - 1}` : "hocico", rol: "adorno", en: i ? [0, 0.075, 0] : [0, -0.02, 0.04], reposo: i ? [i === 4 ? -0.5 : -0.08, 0, 0] : [2.7, 0, 0], centro: [0, 0.0375, 0], tam: [0.05 - i * 0.006, 0.075, 0.05 - i * 0.006], color: "pelo" })),
+  // Los colmillos: dos tramos que salen hacia delante y abajo y suben curvándose hacia dentro.
+  { id: "colmillo-0", padre: "craneo", rol: "colmillo", en: [0.04, -0.08, 0.06], reposo: [2.1, 0, 0.15], centro: [0, 0.07, 0], tam: [0.025, 0.14, 0.025], color: "colmillos", espejo: true },
+  { id: "colmillo-1", padre: "colmillo-0-{l}", rol: "colmillo", en: [0, 0.14, 0], reposo: [-0.9, 0, -0.45], centro: [0, 0.07, 0], tam: [0.021, 0.14, 0.021], color: "colmillos", espejo: true },
+];
+const MT = 0.32;
+const MU = 0.27;
+export const MAMUT: Morfologia = {
+  ...cuadrupedo({
+    id: "mamut",
+    nombre: "Mamut lanudo (guardián de la tundra del santuario 1)",
+    latin: "Mammuthus primigenius",
+    donde: "la tundra de la isla Wrangel, la segunda parte del santuario 1 (guardián)",
+    largo: dato(5.5, supuesto(`nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (${MAMUT_W}) con la proporción del elefante asiático`)),
+    cabeza: { craneo: { l: 0.15, w: 0.17, h: 0.24 }, hocico: { l: 0.05, w: 0.09, h: 0.08 }, mandibula: { l: 0.09, w: 0.08, h: 0.04 }, ojo: 0.012, ojoEn: [0.92, 0.1, 0.6], orejas: { tam: [0.05, 0.06, 0.012] } },
+    cuello: { l: 0.06, w: 0.2, h: 0.24 },
+    cuelloAlza: 0.15,
+    toracica: { l: 0.3, w: 0.3, h: MT },
+    lumbar: { l: 0.2, w: 0.28, h: MU },
+    pelvis: { l: 0.1, w: 0.26, h: 0.24 },
+    cola: [{ l: 0.06, w: 0.02, h: 0.02 }],
+    delanteras: [0.14, 0.17, 0.16, 0.05],
+    traseras: [0.2, 0.17, 0.06],
+    grosorPata: 0.09,
+    plantigrado: false,
+    colaReposo: -0.9,
+    piezas: MAMUT_PIEZAS,
+    adornos: [
+      // El pelo de guarda: hasta 90 cm en los flancos y el vientre (una falda), y la joroba de grasa de los hombros.
+      { id: "falda-0", padre: "columna-0", en: [0.15, -MT / 2 - 0.04, 0], tam: [0.03, 0.16, 0.3], color: "falda", espejo: true },
+      { id: "falda-1", padre: "columna-1", en: [0.14, -MU / 2 - 0.06, -0.1], tam: [0.03, 0.16, 0.2], color: "falda", espejo: true },
+      { id: "falda-vientre", padre: "columna-0", en: [0, -MT / 2 - 0.03, -0.04], tam: [0.28, 0.1, 0.3], color: "falda" },
+      { id: "joroba", padre: "columna-0", en: [0, MT / 2, 0.06], tam: [0.2, 0.08, 0.18], color: "pelo" },
+    ],
+    paleta: { pelo: 0x6a4a30, cabeza: 0x6a4a30, falda: 0x4e3622, hocico: 0x5a3e28, nariz: 0x2a1e14, mandibula: 0x5a3e28, pies: 0x3a2a1e, ojo: 0x120c08, parpado: 0x4e3622, boca: 0x3a2a2a, lengua: 0x8a5a5a, colmillos: 0xe8dcc0, brillo: 0xffffff },
+    movimiento: {
+      gestos: ["andar", "comer", "alerta", "calma"],
+      pasoHz: dato(0.6, supuesto("nuestro: el paso lento de un elefante, ~0,6 pasos por segundo con cada pata")),
+      marcha: dato("anda en paso lateral sobre sus patas como columnas, de 2 m de zancada", real(`${MAMUT_W}: una huella de 11 300 años con zancadas de 2 m`)),
+      come: dato("pace hierbas y juncias de la estepa de mamut con la trompa; escarba la nieve con los colmillos y las patas", real(MAMUT_W)),
+    },
+    medidas: [
+      med("los machos, 2,7–3,5 m a la cruz y 4–8 t; las hembras, 2,3–2,6 m y 2,8–4 t (Larramendi 2016)", real(MAMUT_W)),
+      med("colmillos de 2,4–2,7 m (el mayor, 4,05 m), curvados hacia fuera, arriba y dentro", real(MAMUT_W)),
+      med("orejas y cola pequeñas; pelo de guarda de hasta 90 cm en los flancos sobre una lana de 8 cm", real(MAMUT_W)),
+      med("la última población, en la isla Wrangel, hasta hace ~4 000 años", real(`${MAMUT_W}; Vartanyan, Garutt y Sher 1993, Nature 362: 337–340`)),
+      med("columna en bloques; cara de cubos", BLOQUES),
+      med("proporciones del cuerpo", PROP),
+    ],
+  }),
+  santuario: 1,
+};
+
+/**
+ * K5: el lemming de collar (Dicrostonyx groenlandicus; la población de Wrangel, antes D. vinogradovi), emblema de la
+ * tundra (nuestro, propuesto a Berón): el único roedor que se vuelve blanco en invierno, con la doble garra de cavar
+ * nieve; la base de la tundra (de él viven el zorro, el búho nival, el armiño). Concienciar: el «suicidio en masa» es un
+ * mito que filmó Disney en 1958 empujándolos por un barranco, y los inviernos templados rompen sus ciclos.
+ */
+const LEM_W = W("Northern_collared_lemming");
+const LEM_ADW = "ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/";
+export const LEMMING_COLLAR: Morfologia = {
+  ...cuadrupedo({
+    id: "lemming-collar",
+    nombre: "Lemming de collar (emblema de la tundra del santuario 1)",
+    latin: "Dicrostonyx groenlandicus",
+    donde: "la tundra de la isla Wrangel, la segunda parte del santuario 1 (emblema)",
+    largo: dato(0.14, real(`${LEM_W}: ~14 cm y 1,5 cm de cola, ~40 g; ${LEM_ADW}: 100–157 mm`)),
+    cabeza: { craneo: { l: 0.2, w: 0.24, h: 0.2 }, hocico: { l: 0.06, w: 0.12, h: 0.1 }, mandibula: { l: 0.18, w: 0.1, h: 0.045 }, ojo: 0.04, ojoEn: [0.93, 0.22, 0.5], orejas: { tam: [0.05, 0.05, 0.015] } },
+    cuello: { l: 0.04, w: 0.22, h: 0.22 },
+    cuelloAlza: 0.1,
+    toracica: { l: 0.34, w: 0.36, h: 0.32 },
+    lumbar: { l: 0.24, w: 0.34, h: 0.3 },
+    pelvis: { l: 0.12, w: 0.3, h: 0.28 },
+    cola: [{ l: 0.08, w: 0.04, h: 0.03 }],
+    delanteras: [0.05, 0.06, 0.06, 0.05],
+    traseras: [0.08, 0.07, 0.07],
+    grosorPata: 0.06,
+    plantigrado: true,
+    adornos: [
+      // La doble garra de invierno de las manos (los dedos III y IV), para romper la costra de nieve.
+      ...[0, 1].map((i) => ({ id: `garra-doble-${i}`, padre: "mano-{l}", en: [(i - 0.5) * 0.02, -0.05, 0.02] as const, tam: [0.012, 0.012, 0.04] as const, color: "garras", espejo: true })),
+    ],
+    paleta: { pelo: 0xf2f0ea, cabeza: 0xf0eee6, hocico: 0xe8e4da, nariz: 0x2a2020, mandibula: 0xe8e4da, pies: 0xe0dcd2, ojo: 0x0a0806, parpado: 0xe8e4da, boca: 0x5a3030, lengua: 0xa05a60, garras: 0x6a6058, brillo: 0xffffff },
+    movimiento: {
+      gestos: ["andar", "correr", "comer", "alerta", "calma"],
+      pasoHz: dato(4, supuesto("nuestro: el trote corto de un roedor de 40 g")),
+      marcha: dato("corre a trotecillos por sus túneles bajo la nieve y por la tundra; cava con la doble garra", real(LEM_ADW)),
+      come: dato("roe sauces y dríadas enanas, juncias y hierbas, también bajo la nieve", real(LEM_ADW)),
+    },
+    medidas: [
+      med("el único roedor que se vuelve blanco entero en invierno", real(`${W("Dicrostonyx")}: «the only rodents known to do so»`)),
+      med("en invierno, una doble garra en las manos para cavar la nieve y el hielo", real(LEM_ADW)),
+      med("cría bajo la nieve en nidos de hierba: 19–21 días de gestación, 1–11 crías (3,4 de media) de ~3,8 g, destete a los 15–20 días", real(LEM_ADW)),
+      med("el «suicidio en masa» es un mito: Disney lo filmó en 1958 (White Wilderness) empujándolos por un barranco", real(`${W("Lemming")}; ${W("White_Wilderness_(film)")}`)),
+      med("columna en bloques; cara de cubos", BLOQUES),
+      med("proporciones del cuerpo", PROP),
+    ],
+  }),
+  santuario: 1,
 };

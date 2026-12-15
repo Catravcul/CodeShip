@@ -80,3 +80,22 @@
   uno el mismo `dt` del fotograma.
 - **Cómo se evita:** cada entidad recibe el `dt` completo y nadie lo consume ni lo descuenta para las demás.
 - **Dónde:** `aerial-sanctuary/application/maestros.ts`; relevo de T53 en [relevos-archivo.md](../relevos-archivo.md).
+### Seguir a un cuerpo enroscado: «lo último de su cuerpo» solo a lo largo de su línea
+
+- **Síntoma:** en el 1 los cerdos gigantes, en la estela de la anaconda, iban ~800 m detrás de su cola.
+- **Medido:** 2026-12-15 (K2), en vivo y en `guardia.test.ts`: la anaconda nada enroscada y algunas de sus bolas quedan
+  lejos de su línea (a un lado); proyectadas sobre la línea contaban como «lo último de su cuerpo» y empujaban la estela
+  hacia atrás.
+- **Cómo se evita:** al buscar lo último del cuerpo, contar solo las bolas que están junto a la línea a lo ancho (a menos
+  de su radio, el del que sigue y el margen); las demás no estorban en la estela. Para varios en fila, sumar la distancia
+  (`atras`) antes de buscar el hueco libre, no después.
+- **Dónde:** `fauna/domain/guardia.ts` `enEstela`.
+### Un camino por un piso rodea también los escalones: andando, se suben solos
+
+- **Síntoma:** al crecer el tronco de la cima (K3) los castillos se movieron 2 m y un tramo del santuario 3 (del rellano
+  de la cima a una litera) acababa arriba, en una cubierta del castillo verde: `layout.test.ts` («el «Ir» nunca atraviesa
+  una pared»).
+- **Medido:** 2026-12-15 (K3): `floorWay` solo esquivaba sólidos entre 0,3 y 1,6 m; los peldaños de una escalera son
+  suelos (no sólidos), así que la ruta pasaba por ellos y el paso (`step`) los subía uno a uno.
+- **Cómo se evita:** en el nivel de un piso, los suelos entre 0,3 y 1,6 m por encima también son obstáculos de la ruta.
+- **Dónde:** `aerial-sanctuary/data/montana.ts` `level`.

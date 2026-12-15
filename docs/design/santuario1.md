@@ -8,6 +8,9 @@ todos los pisos o a todos los humanos».
 
 Se entra desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`boot.ts` carga `src/sanctuary-one.ts`).
 
+**Su segunda parte (K5, B6; nuestro, propuesto a Berón):** la tundra de la isla Wrangel, con el mamut lanudo de guardián
+y el lemming de collar de emblema: [santuario1-tundra.md](santuario1-tundra.md).
+
 ## Qué es en Cold Sanctuary
 
 El «Mesocosmos» de `Assets/Editor/SampleSceneBuilder*.cs`: banquisa de casquetes (lóbulos circulares) y una isla de
@@ -481,8 +484,10 @@ agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar
   en la cima bajo el agua. Come cuatro minutos y vuelve por el mismo camino. En el mar bucea, sale a respirar y salta
   como antes (T28: `BUCEO`, con sus tiempos reales). Al menos el 60 % de su camino por el mar va a menos de 40 m del
   hielo; ni un metro por el hielo ni por el globo (`viajes.test.ts`, metro a metro). **D175 (T134)**: la ballena, ×2 sin
-  tope (30 m), no cabe por el tronco (30 m de ancho): llega por las orillas hasta la base de su árbol y espera allí, en el
-  mar (`cabeEnTronco`); sin comida en la cima.
+  tope (30 m), no cabe por los troncos normales (30 m de ancho). **K3**: va solo al árbol de la cima (Ciencias, el de la
+  Residencia), cuyo tronco mide 34 m (`paso.ts` `CROWN_TRUNK_HALF`), sube por él y come su kril arriba (`torresMar`,
+  `cabeEnTronco` con el tronco de cada árbol; captura `docs/screenshots/k3-ballena-tronco-ciencias.jpg`). Si un marino no
+  cupiera en ningún tronco, esperaría junto a la base.
 - **La cima bajo el agua** (`CIMA_AGUA`): el agua del tronco llega a medio metro del techo (`layout.ts`, desde T28), así
   que la cima de cada edificio-árbol ya era agua: una sala de 30 × 30 m bajo el techo (y bajo la cima de castillos donde
   la hay). No hizo falta construir nada. Su mejor comida flota a 7 m bajo la superficie, bajo el vientre de quien la come
@@ -496,8 +501,10 @@ agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar
   mawsoni*, la de las orcas del tipo C: Pitman & Ensor 2003, J Cetacean Res Manage 5:131); el delfín mular, **peces y
   calamares** (ADW, *Tursiops truncatus*); la foca de Weddell, **peces de plata** (*Pleuragramma antarcticum*, su presa
   principal en verano: Plötz 1986, Polar Biol 6:97); la morsa, **almejas** (*Mya*, *Serripes*, *Macoma*: Fay 1982).
-- **Quién cabe por el tronco**: todos. El tronco mide 30 m de lado (`TRUNK_HALF`, hecho para el submarino); la jorobada
-  adulta, la mayor (15 m de largo, 3 de grueso), sube por su eje con 7,5 m libres a cada lado y entra por debajo del casco,
+- **Quién cabe por el tronco** (K3, reglas §2.12): cada marino con su largo de través + 2 m a cada extremo y dos de lado a
+  lado con 2 m de margen. Los troncos normales, 30 m (`TRUNK_HALF`): orca (16 m), delfín, foca y morsa; el de la cima,
+  34 m (`CROWN_TRUNK_HALF`): también la jorobada ×2 (30 m). Antes de D175: la jorobada
+  adulta (15 m de largo, 3 de grueso) subía por su eje con 7,5 m libres a cada lado y entra por debajo del casco,
   donde el mar tiene 28 m bajo la raíz para girar. La prueba lo mide para cada familia: su cuerpo dentro del tronco en
   cada metro por encima de la raíz. Una jorobada de récord (17 m) también cabría. Lo que no cabe es un corro de jorobadas:
   comen una encima de otra.

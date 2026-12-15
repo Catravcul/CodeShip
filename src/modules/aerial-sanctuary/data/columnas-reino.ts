@@ -147,9 +147,8 @@ export interface RamaBajo {
   readonly hueco: Solid;
 }
 
-/** The branches of a bare column `id` at (x, z) between `desde` and `hasta` (scene m). */
-export function ramasBajo(id: string, x: number, z: number, desde: number, hasta: number): RamaBajo[] {
-  const WH = TRUNK_HALF;
+/** The branches of a bare column `id` at (x, z) between `desde` and `hasta` (scene m), on its trunk of half side `WH` (K3: the crown's tree's is bigger). */
+export function ramasBajo(id: string, x: number, z: number, desde: number, hasta: number, WH = TRUNK_HALF): RamaBajo[] {
   const OH = WH + TREE.wall.value;
   const th = TREE.tubeHalf.value;
   const ch = TREE.colHalf.value;
@@ -202,7 +201,7 @@ export function ramasDelReino(w: WalkWorld): RamaBajo[] {
       const tree = q.area.slice(0, -":tronco".length);
       const ys = w.floors.filter((f) => f.area.startsWith(`${tree}:`) && f.x1 > q.x0 - 80 && f.x0 < q.x1 + 80 && f.z1 > q.z0 - 80 && f.z0 < q.z1 + 80).map((f) => f.y);
       const hasta = Math.min(q.yTop, ...ys) - 8;
-      return ramasBajo(tree, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2, corte + 8, hasta);
+      return ramasBajo(tree, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2, corte + 8, hasta, (q.x1 - q.x0) / 2);
     });
 }
 

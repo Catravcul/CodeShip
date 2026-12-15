@@ -9,9 +9,11 @@ export interface NeedsSource {
   readonly satiety: number;
   readonly loneliness: number;
   readonly fitness: number;
+  /** Her injuries (medical/domain/health.ts: K4, an animal's blow): a «Salud» line appears while she has one. */
+  readonly health?: { readonly burden: number };
 }
 
-export type NeedId = "hambre" | "compania" | "fuerza";
+export type NeedId = "hambre" | "compania" | "fuerza" | "salud";
 
 export interface NeedLine {
   readonly id: NeedId;
@@ -29,7 +31,10 @@ const LOW = 1 / 3;
 const pct = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 100);
 
 export function needsReadout(c: NeedsSource): NeedLine[] {
+  const b = c.health?.burden ?? 0;
+  const salud: NeedLine[] = b > 0 ? [{ id: "salud", label: "Salud", pct: pct(1 - b), low: true, note: "herida: cúrala en el hospital" }] : [];
   return [
+    ...salud,
     { id: "hambre", label: "Saciedad", pct: pct(c.satiety), low: c.satiety < CREW_TUNING.hungryBelow, note: "tiene hambre" },
     { id: "compania", label: "Compañía", pct: pct(1 - c.loneliness), low: 1 - c.loneliness < LOW, note: "se siente sola" },
     { id: "fuerza", label: "Fuerza física", pct: pct(c.fitness), low: c.fitness < LOW, note: "débil" },

@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import { ESFERA } from "./esfera";
 import { buildLayout } from "./layout";
 import { obstaculosVuelo } from "./montana";
-import { criaderoLimulo, salidaLimulo } from "./criadero-limulo";
 import { COMPUERTAS_S2, dondeCompuerta } from "./compuertas";
-import { CUERPOS } from "./centro-galactico";
-import { RONDA_KRAKEN, guardaKraken, libreEnNave, rondaKraken } from "./ronda-kraken";
+import { AGUJERO_NEGRO, CUERPOS, libreDelSistemaSolar } from "./centro-galactico";
+import { MARGEN_RECIBE, RONDA_KRAKEN, guardaKraken, libreEnNave, recepcionKraken, rondaKraken } from "./ronda-kraken";
 import { NAVE_KRAKEN, TALLA_KRAKEN, bolasKraken, distanciaAlKraken, krakenEnRonda, radioKraken } from "../domain/kraken";
 
 const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -41,10 +40,9 @@ describe("D166 (T124): el kraken ronda toda la nave del 2", () => {
       expect(d, g.id).toBeLessThan(cerca);
     }
   }, 60_000);
-  it("no atraviesa nada: la pared, el Sol y los planetas con sus pisos, el agujero negro, las compuertas y sus túneles, el criadero del cangrejo ni el eje", () => {
+  it("no atraviesa nada: la pared, el Sol y los planetas con sus pisos, el agujero negro, las compuertas y sus túneles ni el eje", () => {
     const obst = obstaculosVuelo(L);
     const puertas = COMPUERTAS_S2.map((g) => dondeCompuerta({ ...C, r: ESFERA.r }, g));
-    const cr = criaderoLimulo(L);
     let peor = { d: Infinity, que: "" };
     const nota = (d: number, que: string) => d < peor.d && (peor = { d, que });
     for (const { s, K } of cuerpos) {
@@ -54,20 +52,29 @@ describe("D166 (T124): el kraken ronda toda la nave del 2", () => {
         for (const o of obst) nota(d3(p, o.c) - o.r - r, `${o.id} s ${s}`);
         for (const g of puertas) nota(d3(p, g) - r - 40, `compuerta s ${s}`);
         for (const t of tuneles) nota(d3(p, t.centre) - Math.hypot(t.half.x, t.half.y, t.half.z) - r, `${t.id} s ${s}`);
-        nota(d3(p, cr.suelo) - cr.r - r, `criadero s ${s}`);
       }
     }
     expect(peor.d, peor.que).toBeGreaterThan(30);
   }, 60_000);
-  it("nunca entra en la columna del eje por la que sube el cangrejo, ni le cierra su camino de salida, esté donde esté", () => {
-    const sal = salidaLimulo(L, criaderoLimulo(L));
-    const w = sal.camino;
-    const ps: { x: number; y: number; z: number }[] = [];
-    for (let i = 1; i < w.length; i++) for (let f = 0; f < 1; f += 0.05) ps.push({ x: w[i - 1]!.x + (w[i]!.x - w[i - 1]!.x) * f, y: w[i - 1]!.y + (w[i]!.y - w[i - 1]!.y) * f, z: w[i - 1]!.z + (w[i]!.z - w[i - 1]!.z) * f });
-    for (const { s, K } of cuerpos.filter((_, i) => i % 3 === 0)) {
-      for (const p of ps) expect(distanciaAlKraken(p, K), `s ${s}`).toBeGreaterThan(sal.r);
+  it("nunca entra en la columna del eje (NAVE_KRAKEN), esté donde esté", () => {
+    for (const { K } of cuerpos.filter((_, i) => i % 3 === 0))
       for (const b of bolasKraken(K)) if (b.y + b.r - C.y > NAVE_KRAKEN.suelo) expect(Math.hypot(b.x - C.x, b.z - C.z) - b.r).toBeGreaterThan(NAVE_KRAKEN.eje);
+  }, 60_000);
+  it("K2: recibe al cangrejo que nace junto al agujero negro; la larva nada hasta él en línea recta, libre de todo y sin tocarlo", () => {
+    const r = recepcionKraken();
+    expect(r.d, "junto a la cuna").toBeLessThan(TALLA_KRAKEN.total / 4);
+    const K = krakenEnRonda(R, r.s, 0, 0.35);
+    const a = AGUJERO_NEGRO.centro;
+    const obst = obstaculosVuelo(L).filter((o) => o.id !== "agujero-negro");
+    for (let f = 0; f <= 1; f += 0.01) {
+      const p = { x: a.x + (r.cria.x - a.x) * f, y: a.y + (r.cria.y - a.y) * f, z: a.z + (r.cria.z - a.z) * f };
+      expect(libreEnNave(p, 2, 0) || d3(p, a) < AGUJERO_NEGRO.alcance, `f ${f}`).toBe(true);
+      for (const o of obst) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r);
+      expect(libreDelSistemaSolar(p, 2, 0)).toBe(true);
+      expect(distanciaAlKraken(p, K), `f ${f}`).toBeGreaterThan(MARGEN_RECIBE - 1);
     }
+    // Its swim: not far (the kraken comes to it).
+    expect(d3(a, r.cria)).toBeLessThan(TALLA_KRAKEN.total);
   }, 60_000);
   it("su línea deja sitio a su cuerpo: cada punto de la ronda, a más de su radio de todo", () => {
     const rad = radioKraken();

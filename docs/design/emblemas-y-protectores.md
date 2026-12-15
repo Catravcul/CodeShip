@@ -11,7 +11,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
-| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
+| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el lemming de collar** (*Dicrostonyx groenlandicus*) en la tundra de Wrangel (K5) | el globo de agua; el nido bajo la nieve | la anaconda (`sanctuary-one/domain/anaconda.ts`), en el santuario de hielo; **el mamut lanudo** en la tundra (K5, nuestro, propuesto a Berón) |
 | 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
 
@@ -36,7 +36,7 @@ lo comprueba para los tres y **obliga a todo emblema nuevo** de la tabla de arri
 | Santuario | Vientre | Prenatal (dentro) | Nacer | Después |
 | --- | --- | --- | --- | --- |
 | 1 | el globo de agua | cigoto → feto (114 días) | el parto: se rompe la bolsa | sale por la boquilla al mar, a su talla de recién nacido (217 m) |
-| 2 | el agujero negro | huevo → embrión a punto de nacer (estadios 1–21) | la eclosión de la larva «trilobites» | sale enseguida a su criadero de la nave y crece fuera, muda a muda |
+| 2 | el agujero negro | huevo → embrión a punto de nacer (estadios 1–21) | la eclosión de la larva «trilobites» | el kraken la recibe junto al agujero negro y crece en su estela, muda a muda, siempre dentro de la nave (K1, K2) |
 | 3 | la esfera del reino | huevo, larva, prepupa y pupa en su celda | la emergencia de la adulta (día 19) | sale por la bruma y se agarra a la esfera por fuera, a su talla de adulta |
 | 3 · isla (D163, B1) | el nido de una cornisa (nuestro; T128, `src/s3-nido-paloma.ts`) | el huevo (39 mm reales: 30 m), 18 días | la eclosión del pichón (altricial, pero fuera del huevo) | crece fuera hasta su talla de adulta (256 m) a los ~30 días |
 | 2 · fondo (D163, B3) | el nido del fondo (nuestro; T128, `src/s2-nido-borron.ts`; como los de *Psychrolutes phrictus*, Drazen et al. 2003) | el huevo (~4 mm: 3 m), 30 días (ficción: no se sabe) | la eclosión de la larva libre | crece fuera hasta su talla de adulto (233 m) en ~un año (ficción) |
@@ -107,7 +107,7 @@ años. Fuentes: Wikipedia «Atlantic horseshoe crab» y «Horseshoe crab»; USFW
 | Cápsula hinchada | 19–20 | ~3,3 mm | 2,6 m | la cápsula transparente; el embrión con forma de trilobites sobre el vitelo |
 | A punto de nacer | 21 | ~3,6 mm | 2,8 m | gira dentro, las branquias laten |
 | **Nace**: larva «trilobites», sin cola larga | — | ~3,5 mm | 2,7 m | sale del agujero negro nadando boca arriba |
-| 17 mudas juveniles, cada una ~33 % más grande | — | 4,7 mm → 60 cm | 3,7 m → 466 m | en su criadero, andando por el fondo |
+| 17 mudas juveniles, cada una ~33 % más grande | — | 4,7 mm → 60 cm | 3,7 m → 466 m | con el kraken, nadando en su estela (K2) |
 
 Fuentes: Sekiguchi, Yamamichi y Costlow 1982 (los 21 estadios y 4 mudas embrionarias; Penn y Brockmann 1994); Vasquez y
 otros 2015, *J. Exp. Biol.* 218: 2355 (el diámetro casi igual del estadio 1 al 18 y el hinchado rápido en el 19–20);
@@ -121,40 +121,34 @@ sombra y 163 m de alcance: el huevo ocupaba un par de grados de la pantalla, tap
 está a **7 m** del huevo y a su altura (`MIRA_CUNA`), y la cinemática acerca la cámara a 2,4 veces la fase. Al lado del
 agujero negro o de la nave, una fase de 1,5–3 m es pequeña de verdad: es la escala común.
 
-**Al nacer sale** (D145): la larva sale del agujero negro nadando boca arriba, en línea recta, hasta su **criadero**
-(`data/criadero-limulo.ts` `criaderoLimulo`): el sitio de la pared de abajo de la nave (a 30–75° del polo de abajo) con
-la bola libre más ancha, lejos de las burbujas de los pisos, los troncos de los edificios-árbol, el agujero negro y su
-disco, el Sol y los planetas en sus vueltas y las compuertas; se calcula de `ESFERA`, los árboles y las compuertas (si
-T110 agranda la nave, se recalcula). Hoy: a 47,5° del polo de abajo, con **260 m** libres: **cabe el adulto** (466 m),
-así que crece entero dentro de la nave (Berón: «quizás con ese tamaño nuevo incluso el cangrejo herradura se puede quedar
-dentro»). Crecido (o cuando la muda siguiente ya no cabe) **se va a lo hondo** por la compuerta de arriba al fondo de la
-fosa, como los de verdad pasan 2–3 años en aguas someras junto a su playa y después se van mar adentro. El parámetro
-`CRIANZA_LIMULO.donde` (nuestro) elige `nave` (hoy) o `fondo` (la larva va directa a la compuerta de arriba).
+**Al nacer, el kraken lo recibe (K2; antes, D145–T120, salía a su criadero y crecido se iba al fondo).** Berón,
+2026-12-15 16:55: «los protectores les hagan de madre apenas nacen, les reciban y sean su primer contacto … el cangrejo
+debería quedarse dentro de la nave, la nave se supone que se ha agrandado para ello justamente». Cuando falta una vuelta
+para la eclosión (su ronda a `VEL_KRAKEN`, ~13 min), el kraken nada su ronda hasta el **sitio donde lo recibe**
+(`data/ronda-kraken.ts` `recepcionKraken`, calculado una vez a los 4 s de cargar: el punto de su ronda donde el nado de
+la larva, en línea recta desde el centro del agujero negro hasta su sitio en la estela del kraken, es más corto y pasa
+libre de su cuerpo con `MARGEN_RECIBE`, 20 m, y del Sol y los planetas), de día o de noche (`tramoKraken(…, "va")`), y
+allí espera quieto (`"espera"`). La eclosión **espera al kraken**. La larva sale nadando boca arriba hasta él (la cámara
+la sigue) y desde entonces **va con él siempre**: en su estela de día, quieta detrás de él de noche, muda a muda hasta
+adulto (466 m), **dentro de la nave**. Su estela es la del adulto para todas las tallas (`aprendizDelKraken` con `de`:
+su cabeza, donde iría la del adulto), así no cambia de sitio al mudar. Ya no hay criadero, ni salida por la compuerta de
+arriba, ni adulto en el fondo (K1: se quitaron `data/criadero-limulo.ts`, `domain/limulo-fondo.ts`, `EMBLEMA_HADAL` y el
+paso del cangrejo por el pozo, `PASO_ARRIBA.cangrejoSale = false`). En vivo (iPhone 13):
 
-**Su salida, a la vista (T120, D158).** Crecido, ya no se despega de la pared y desaparece: nada por un **camino libre**
-(`data/criadero-limulo.ts` `salidaLimulo`, con el A* de `domain/camino-libre.ts`): se despega de la pared, rodea las
-burbujas de los pisos, el agujero negro, los troncos, el Sol y los planetas con su medio ancho y 20 m de margen (125 m
-alrededor), entra en el cilindro del eje que el kraken deja libre (nunca está por debajo de `NAVE_KRAKEN.suelo` ni a
-menos de `NAVE_KRAKEN.eje` del eje: el camino no lo toca ronde por donde ronde) y sube por el eje a la compuerta de
-arriba (agrandada para él en T110) y por su pozo; desaparece cuando ha pasado entero la pared. Se calcula una vez (~0,4
-s, a los 4 s de cargar). Prueba en `emblema-s2.test.ts` (libre de todo, del kraken en seis giros y en el pozo).
-En vivo (iPhone 13): [t120-cangrejo-sale.jpg](../screenshots/t120-cangrejo-sale.jpg) (se despega, pasa junto al Sol, sube por el
-eje con el kraken quieto, ya en el pozo); la larva de la cinemática, centrada: [t120-larva-centrada.jpg](../screenshots/t120-larva-centrada.jpg).
-**Su criadero en el Mapa** (T120): «Criadero del cangrejo herradura», con su mirador a 2,4 radios de la pared
-(`buildCriaderoLimulo`, construido en `data/layout.ts` tras el hueco); la prueba de ligado lo exige (`PROTAGONISTAS`: cada
-sitio donde vive una criatura protagonista).
+![K2 en vivo (iPhone 13): el cangrejo herradura adulto detrás del manto del kraken, en la nave del 2, con su rótulo](../screenshots/k2-cangrejo-con-kraken.jpg)
 
-Su reloj (`CICLO_LIMULO`, nuestro): 40 minutos por ciclo; el 30 % las fases prenatales, el 6 % la salida al criadero, el
-54 % las mudas, y luego crecido en el criadero y se va; otro huevo de la misma puesta. El letrero sale junto al agujero
-negro, junto al cangrejo y junto a su criadero (vacío mientras se gesta el siguiente).
+Su reloj (`CICLO_LIMULO`, nuestro): 40 minutos por ciclo; el 30 % las fases prenatales, el 6 % el nado de la larva hasta
+el kraken y el resto las mudas y crecido con él. **Licencia** (nuestro): se dibuja un solo cangrejo con el kraken;
+mientras se gesta el siguiente, el anterior (ya adulto) sigue en su estela (`anterior`), y al nacer el nuevo ocupa su
+sitio. El letrero sale junto al agujero negro y junto al cangrejo.
 
 **Su cinemática** `limulo-nace` (como D104 del cerdo): el **repaso de sus siete fases prenatales** (2,5 s cada una, la
 cámara cerca), con la Magnate contando lo de su sangre y el LAL, y luego **su nacimiento**: la larva sale del agujero
-negro y la cámara la sigue hasta su criadero (T120: de cerca, a ~3 veces su largo, y en el centro del encuadre: la cámara
+negro y la cámara la sigue hasta el kraken (T120: de cerca, a ~3 veces su largo, y en el centro del encuadre: la cámara
 se mueve con la velocidad suavizada de lo que sigue, `cinematicas/domain/orbita.ts` `seguirFoco`; antes se quedaba v/3 m
 detrás y la larva salía pequeña y descentrada). Se ve la primera vez que ella entra en el agujero negro (solo el repaso) y
-en cada eclosión. «Saltar» la acaba. **El kraken** guarda mientras hay un huevo en el agujero negro, deja pasar al
-cangrejo cuando se va a lo hondo por la compuerta de arriba, y si no ronda de día y acecha de noche.
+en cada eclosión. «Saltar» la acaba. **El kraken** guarda mientras hay un huevo en el agujero negro, va a recibir
+al cangrejo cuando está a punto de nacer, y si no ronda de día y acecha de noche, siempre con el cangrejo en su estela.
 
 **Su forma humana** (`data/maestros.ts` `EMBLEMA_S2`, `LIMULUS_HUMANO`): va en el plan de los maestros del 2, detrás de
 ellos, **sin contar entre ellos**; vive como ellos (duerme en su cama de la Residencia, come en el comedor, va a las
@@ -238,8 +232,7 @@ compuertas del sur, sobre Júpiter y Mercurio. Su lomo mira a la pared y su vien
 Todo su cuerpo cabe en `radioKraken` (~530 m) alrededor de la línea; `ronda-kraken.test.ts` lo comprueba con la nave
 real: pasa a menos de **un cuarto de su largo** (892 m) de cada burbuja de pisos (el Sol y los 8 planetas), de las
 compuertas y de la cuna, y **no atraviesa nada** (la pared, el Sol y los planetas, el agujero negro, las compuertas y sus
-túneles, el criadero del cangrejo) con 30 m de margen; nunca entra en la columna del eje (`NAVE_KRAKEN`) ni en el camino
-por el que el cangrejo crecido se va (`salidaLimulo`), esté donde esté de su ronda. Su mirador del Mapa (en el eje) queda
+túneles) con 30 m de margen; nunca entra en la columna del eje (`NAVE_KRAKEN`), esté donde esté de su ronda. Su mirador del Mapa (en el eje) queda
 libre de él.
 
 **Cómo se mueve y cómo guarda** (`tramoKraken`, `MUEVE_KRAKEN`, `velKraken`; dibujo en `src/s2-kraken.ts`): nada a
@@ -247,8 +240,8 @@ libre de él.
 contrae); sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
 - **guarda** (crece un cangrejo en el agujero negro): nada su ronda, que pasa por la cuna;
 - **ronda** (de día, cuna vacía): nada su ronda;
-- **deja pasar** (el cangrejo sube por el eje): **se para donde está**, pálido; su ronda nunca le cierra el paso;
-- **acecha** (20–6 h, salvo de 20 a 21:30 mientras lleva a su aprendiz, D172): quieto donde está, **oscuro** y con la piel **erizada en papilas**, los ojos y los nervios más
+- **recibe** (K2: el cangrejo va a nacer): nada su ronda hasta el sitio donde lo recibe y lo espera **quieto**, pálido;
+- **acecha** (20–6 h): quieto donde está, **oscuro** y con la piel **erizada en papilas**, los ojos y los nervios más
   apagados.
 
 ### Fase 2: su armadura de placas (D151, preparada y apagada)
@@ -283,46 +276,53 @@ cerca de todo lo que guarda** (a menos de su `cerca`: su largo, o un cuarto en e
 que **no atraviese nada** (`choca`). La anaconda nada su anillo a `NADA_ANACONDA` (20 m/s, ahora en
 `domain/anaconda.ts`); los de ronda en círculo, con su `planRonda` (lo que rodean, medido en el plano a su altura).
 
-## Los emblemas, aprendices de su protector (D172, T133)
+## Los emblemas, con su protector desde que nacen (K2; antes D172, T133, solo en su tiempo libre)
 
-> Berón, 2026-12-15 14:40: «los emblemas hacen guardia, de aprendices»: cada emblema adulto, en su tiempo libre, merodea
-> con su protector y hace su ronda junto a él; el resto del día sigue su jornada humana dentro del santuario.
+> Berón, 2026-12-15 16:55: «los emblemas pueden seguir a los protectores desde que nacen … que los protectores les hagan
+> de madre apenas nacen, les reciban y sean su primer contacto … los guardas nos deberían permitir realizar estos cambios
+> de protectores y emblemas sin dificultad». (Antes, 14:40: «los emblemas hacen guardia, de aprendices», en su tiempo libre.)
 
-![T133 en vivo (iPhone 13), a las 20:13 en la nave del 2: el cangrejo herradura adulto (a la izquierda) nada detrás del manto del kraken, con su rótulo de aprendiz](../screenshots/t133-aprendiz-kraken.jpg)
+**Qué sigue al protector (nuestro).** El emblema en su **forma animal** (su fila de «Personajes» de clase «emblema», forma
+«animal»: hoy una por área), **de cualquier talla**, desde que nace: el protector va a recibirlo al sitio donde nace
+(antes del parto o la eclosión, que lo esperan), es lo primero que ve y desde entonces lo lleva en su estela (su guardia).
+**La forma humana** (decisión nuestra, a confirmar con Berón): es la primera nacida de la puesta o la camada, ya crecida;
+sigue su jornada entera (Residencia, comedor, clases) y en su tiempo libre descansa a la vista en su aposento (ya no se
+esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son los que van con el protector.
 
-**Qué es un «emblema adulto» (nuestro).** El emblema en su **forma animal** (su fila de «Personajes» de clase «emblema»,
-forma «animal»: hoy una por área) a su **talla de adulto** (×776). Su forma humana vive su jornada como hasta ahora. Su
-**tiempo libre** es el tramo de esa jornada que tiene para sí, leído de la jornada misma (`franjaLibre`), nunca a mano:
+| Área | Emblema | Protector | Dónde nace (lo recibe) | Adulto |
+| --- | --- | --- | --- | --- |
+| 1 | el cerdo (217 m al nacer) | la anaconda | al pie de la boquilla del globo de agua | 1 242 m |
+| 1 · tundra (K5) | el lemming de collar (35 m al nacer) | el mamut lanudo | junto a su nido bajo la nieve (`NIDO_LEMMING`); va bajo su vientre | 109 m |
+| 2 · nave | el cangrejo herradura (larva 2,7 m) | el kraken | junto al agujero negro | 466 m |
+| 2 · fondo | el pez borrón (larva) | el Ichthyotitan | su nido (`NIDO_BORRON`) | 233 m |
+| 3 · reino | la abeja | el dragón | su esfera | 8,3 m |
+| 3 · isla | la paloma bravía (pichón) | el Quetzalcoatlus | su nido en la isla (`NIDO_PALOMA`) | 256 m |
 
-| Área | Emblema (adulto) | Protector | Su tiempo libre (de su jornada) |
-| --- | --- | --- | --- |
-| 1 | el cerdo (1 242 m) | la anaconda | 13–17 h, «nada libre por el mar» (`JORNADA_CERDO`) |
-| 2 · nave | el cangrejo herradura (466 m) | el kraken | 20–21:30 h, «libre» (`JORNADA_MAESTRO`: vive como los maestros) |
-| 2 · fondo | el pez borrón (233 m) | el Ichthyotitan | 20–21:30 h (aún sin jornada propia: la de los maestros) |
-| 3 · reino | la abeja (8,3 m) | el dragón | 18–19 h, «descansar» (`JORNADA_ABEJA`) |
-| 3 · isla | la paloma bravía (256 m) | el Quetzalcoatlus | 20–21:30 h (aún sin jornada propia: la de los maestros) |
+**El registro común** (`fauna/application/guardias.ts` `PAREJAS`, una pareja emblema–protector por emblema en forma
+animal: su protector, dónde nace (`nace()`), su talla al nacer y de adulto y su ancho). Cambiar el protector de un
+emblema (K5: la anaconda podría pasar a la tundra del 1) es cambiar su `protector` aquí; la prueba lo revisa con la
+guardia del nuevo. `recepcionDe` dice dónde y cuándo lo recibe (`recibe` de `fauna/domain/guardia.ts`: el momento de su
+ronda en que pasa más cerca de donde nace); `aprendizDe(emblema, largo, atras)`, su estela a cualquier talla.
 
 **En su estela** (`fauna/domain/guardia.ts` `enEstela`, puro): sigue la línea por la que nada o vuela su protector
-(`Guardia.linea`), una distancia fija detrás medida a lo largo de ella (así guarda su sitio aunque el protector cambie de
-velocidad): detrás de lo último de su cuerpo, más `MARGEN_APRENDIZ` (30 m) y su medio largo; si es más ancho que el
-protector y algo le estorba, se aparta a un lado lo justo (el cerdo, 100 m). El kraken tiene la suya (`domain/kraken.ts`
-`aprendizDelKraken`, la misma en la prueba y en la escena): por la línea de su ronda, 60 m detrás de su manto; donde la
-ronda se curva y su cuerpo no va por ella, más atrás, pasado el último sitio donde lo tocaría (`estelaKraken`, calculada
-una vez), y suavizado para que su distancia cambie despacio (su velocidad, entre la mitad y vez y media la del kraken).
+(`Guardia.linea`), una distancia fija detrás medida a lo largo de ella: detrás de lo último de su cuerpo, más
+`MARGEN_APRENDIZ` (30 m) y su medio largo, y `atras` m más si van varios en fila (los cerdos del 1); si algo le estorba,
+se aparta a un lado lo justo. Lo último de su cuerpo solo cuenta las bolas que están junto a la línea (a lo ancho): la
+anaconda enroscada tenía bolas lejos de su estela que echaban al cerdo 800 m atrás. El kraken tiene la suya
+(`Guardia.estela`, de `domain/kraken.ts` `aprendizDelKraken`, la misma en la prueba y en la escena).
 
-**La prueba común** (`fauna/application/guardias.test.ts`, registro `APRENDICES`): recorre los emblemas en forma animal de
-los censos de **todos** los santuarios y falla si alguno no tiene su aprendizaje (un emblema futuro también); cada uno con
-un protector de «Personajes» (uno por protector), su tiempo libre en su jornada (y el resto del día, su jornada) y, en un
-ciclo de su protector (`revisaAprendiz`): que se mueva más de 1 km, que nunca esté a menos de 30 m de él ni a más de
-`JUNTO_MAXIMO` (1,5 km, piel a piel) y que no atraviese nada de lo que el protector no atraviesa.
+**La prueba común** (`fauna/application/guardias.test.ts`): recorre los emblemas en forma animal de los censos de
+**todos** los santuarios y falla si alguno no tiene su pareja (un emblema futuro también); cada uno con un protector de
+«Personajes» con guardia (uno por protector); que su protector pase a menos de `RECIBE_MAXIMO` (1,5 km) de donde nace; y,
+recién nacido, a la talla media y de adulto, en un ciclo de su protector (`revisaAprendiz`): que se mueva más de 1 km, que
+nunca esté a menos de 30 m de él ni a más de `JUNTO_MAXIMO` (1,5 km, piel a piel) y que no atraviese nada.
 
-**En la nave del 2** (`src/s2-emblema.ts`): de 20:00 a 21:30 la forma humana del cangrejo va a la puerta de su aposento y
-allí la deja (no se ve: `maestros.ts`, `oculto`); el cangrejo adulto nada en la estela del kraken (pose «nadar»; quieto si
-el kraken se para a dejar pasar al que se va), y el kraken hace su ronda aunque sea de noche (`tramoKraken(…, aprendiz)`);
-a las 21:30 el cangrejo deja de verse y su forma humana sale de su aposento a descansar. Su rótulo y su fila de
-«Personajes» lo dicen. Licencia (nuestro): aparece y se va en la estela, sin nadar desde ni hasta su aposento (su tiempo
-libre son 90 s reales; el kraken da su vuelta en 13 min). **Queda**: dibujarlo en las demás áreas (hoy, solo la prueba) y
-la evolución de los emblemas (J5, Berón).
+**En escena.** **La nave del 2** (`src/s2-emblema.ts`): el kraken va a recibirlo, la larva nada hasta él y crece en su
+estela (arriba). **El 1** (`src/sanctuary-one.ts`, `src/adapters/three/s1-anaconda.ts`): la anaconda ya no mete la
+cabeza en el globo; a `RECIBE_ANTES_S` (7 min) del parto (`vaARecibir`) entra por el canal hasta el pie de la boquilla y
+lo espera en el agua (`RECIBE_LECHON`, el parto la espera); los cerdos en forma gigante, en sus tramos de guardia y de
+nado, van en la estela de la anaconda en fila ([cerdo-gigante.md](cerdo-gigante.md)). **Queda (J3b)**: dibujarlos en el
+fondo, el reino y la isla (hoy, solo la prueba) y la evolución de los emblemas (J5, Berón).
 
 ## Los guardianes de la segunda parte (D163, B2 y B4)
 
@@ -392,16 +392,18 @@ deprisa; ~70–75 s por ciclo). Pruebas: `data/emblemas-segunda-parte.test.ts` y
 
 ![T128 en vivo (iPhone 13): arriba, el nido de la cornisa de la paloma: el huevo, nace y sale, el pichón en la repisa, la joven ya emplumada; abajo, el nido del pez borrón junto al adulto: los huevos, las larvas que salen nadando, el nido deshecho (con luz de prueba: la fosa está a oscuras)](../screenshots/t128-nidos.jpg)
 
-**Las conductas del cangrejo herradura adulto del fondo (D9, T128)** (`domain/limulo-fondo.ts` `ETOGRAMA_LIMULO_FONDO`,
-`limuloEn`, puro, prueba `limulo-fondo.test.ts`; dibujo en `src/fondo-hadal.ts` `moverLimulo`). Un ciclo de ~4 min:
-ara el sedimento de frente buscando almejas y gusanos (~1,35 m/s: 5 cm/s reales por Froude), para a triturarlos con las
-gnatobases de las patas (Botton 1984), se entierra poco a poco y descansa medio enterrado (sus ritmos de marea y de día
-los marca su reloj interno: Chabot et al. 2004), sale, y como no cabe dar la vuelta andando (466 m en una cuenca de
-280 m) nada boca arriba por encima de las paredes (licencia: nadan así sobre todo los jóvenes, Vosatka 1970) y se posa
-boca arriba donde empezó; allí **se endereza haciendo palanca con el telson** (Wikipedia; Botton y Loveland 1989: los
-que no lo logran mueren varados). Da eco con la Ecovisión.
+**Las conductas del cangrejo herradura adulto del fondo (D9, T128) se quitaron en K1** (Berón 2026-12-15 16:55: «el
+cangrejo debería quedarse dentro de la nave»): el adulto vive con el kraken, en la nave. Lo aprendido (ara el sedimento,
+se entierra, nada boca arriba y se endereza con el telson; Botton 1984, Chabot et al. 2004, Vosatka 1970) queda en la
+historia de git (`domain/limulo-fondo.ts`) por si vuelve a hacer falta.
 
-![T128 en vivo (iPhone 13): el cangrejo herradura adulto comiendo en el fondo, nadando boca arriba y enderezándose con el telson; las formas humanas de la paloma bravía y del pez borrón](../screenshots/t128-limulo-formas.jpg)
+## La segunda parte del 1: la tundra de Wrangel (K5, B6; nuestro, propuesto a Berón)
+
+El mamut lanudo (*Mammuthus primigenius*, guardián: vivió en Wrangel hasta hace ~4 000 años; a la talla de los
+protectores, 3,57 km) y el lemming de collar (*Dicrostonyx groenlandicus*, emblema: el único roedor que se vuelve blanco
+en invierno; el «suicidio en masa», un mito de Disney; nace en su nido bajo la nieve y el mamut lo recibe y lo lleva bajo
+su vientre). La anaconda se queda en el santuario de hielo (nada su anillo por el mar y recibe al cerdo); cambiarla es su
+pareja y su guardia. Todo, con fuentes y capturas: [santuario1-tundra.md](santuario1-tundra.md).
 
 ## Esculpidos (B8)
 
@@ -444,7 +446,8 @@ suya: `DESTINOS_COMPUERTA_AREA` no compila sin ella).
 
 | Santuario · área | Dibujo | Guardián |
 | --- | --- | --- |
-| 1 · el santuario de hielo (una sola: sus dos partes están por definir, B6) | casquetes, mar, edificios-árbol con tronco de agua, pisos y frutales, el globo de agua con el feto del cerdo, el cerdo en el hielo, aurora | la anaconda |
+| 1 · el santuario de hielo | casquetes, mar, edificios-árbol con tronco de agua, pisos y frutales, el globo de agua con el feto del cerdo, el cerdo en el hielo, aurora | la anaconda |
+| 1 · la tundra de Wrangel (K5) | el llano de tundra con manchas de nieve bajo el sol bajo, los montes nevados de las osas, el ventisquero cortado con el nido de hierba y el lemming blanco, bueyes almizcleros, renos y la costa con las morsas | el mamut lanudo, andando por el borde de arriba del marco, la trompa colgando sobre él |
 | 2 · la nave | corte del fondo de la fosa: la esfera excavada y llena de agua, la compuerta de arriba y la de la planta, el Sol y los planetas con sus pisos, el agujero negro con el huevo del cangrejo, el kraken en la cúpula | el kraken |
 | 2 · la planta nuclear | la caverna con bóveda de hormigón y bulones, la piscina del TRIGA con su luz de Cherenkov, la viga, el péndulo de Foucault, la esclusa, el trébol | el kraken (**nuestro**: la planta es de la parte de la nave, D163) |
 | 2 · el fondo de la fosa | 7 434 m: nieve marina, la compuerta en el fondo, el pez borrón, anfípodos, el cangrejo adulto, Doménica con la luz de sus ojos, el contorno del Ichthyotitan en el plancton | el Ichthyotitan (cuerpo de pez hondo arqueado sobre el dibujo, cola semilunar por el lado, hocico con dientes y ojo con su anillo, plancton azul) |
@@ -459,9 +462,8 @@ fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`
 ## Código
 
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),
-`data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `data/criadero-limulo.ts`
-(su criadero), `fauna/domain/vientre.ts` y `vientres.test.ts` (la regla de los vientres, D145), `src/s2-emblema.ts`
-(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores y sus aprendices, D172), `src/fondo-hadal.ts` (el adulto) y `domain/limulo-fondo.ts` (sus conductas, D9), `cinematicas/data/cinematicas.ts`
+`data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `fauna/domain/vientre.ts` y `vientres.test.ts` (la regla de los vientres, D145), `src/s2-emblema.ts`
+(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores y sus emblemas, K2), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale

@@ -1,6 +1,6 @@
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
-import { ORCHARD_BRANCH, TRUNK_HALF } from "./paso";
+import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { wallWithGaps } from "@modules/aerial-sanctuary/domain/walk";
 import { BASE, CAP_NAME, DELFINES, LOBES, MAP_HALF, NESTS, SEA, junto, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, isLand, lobeRadius, type TowerSpec } from "./site";
@@ -101,6 +101,8 @@ export interface TowerShape {
   readonly building: string;
   readonly x: number;
   readonly z: number;
+  /** Its trunk's water, half its side (paso.ts: the crown's tree's is the biggest, K3), m. */
+  readonly trunkHalf: number;
   readonly rootHeight: number;
   readonly floors: readonly { readonly rect: Rect; readonly y: number; readonly name: string }[];
   readonly tips: readonly { readonly rect: Rect; readonly y: number }[];
@@ -299,7 +301,7 @@ export function levelsOf(t: Pick<TowerSpec, "floors" | "freeSide">): number {
 }
 
 function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: number) => number, placer?: FloorPlacer): void {
-  const WH = TRUNK_HALF;
+  const WH = trunkHalfOf(t);
   const OH = WH + TREE.wall.value;
   const gap = TREE.levelGap.value;
   const FS = towerSquare(t) * k;
@@ -355,8 +357,8 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
   const gIn = side(S(0), door.x, WH - 1.5);
   const BH = OH + BASE.walk;
   const shape: TowerShape = bare
-    ? { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: bare.foot.landing, ground: { out: { x: bare.foot.x, z: bare.foot.z }, inner: { x: bare.foot.x, z: bare.foot.z } }, column: bare.top }
-    : { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } }, ...(column !== undefined ? { column } : {}) };
+    ? { id: t.id, building: t.building, x: o.x, z: o.z, trunkHalf: WH, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: bare.foot.landing, ground: { out: { x: bare.foot.x, z: bare.foot.z }, inner: { x: bare.foot.x, z: bare.foot.z } }, column: bare.top }
+    : { id: t.id, building: t.building, x: o.x, z: o.z, trunkHalf: WH, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } }, ...(column !== undefined ? { column } : {}) };
   if (bare) {
     // The tree itself (trunk and arms) stands in the way; its foot's station is on a root at the water (`raiz:`).
     b.solids.push(...bare.solids);
@@ -840,7 +842,7 @@ function submarineDive(b: Built): S1Layout["submarine"] {
  */
 function cutTrunkHoles(b: Built): void {
   for (const t of b.towers) {
-    const h = { x0: t.x - TRUNK_HALF, x1: t.x + TRUNK_HALF, z0: t.z - TRUNK_HALF, z1: t.z + TRUNK_HALF };
+    const h = { x0: t.x - t.trunkHalf, x1: t.x + t.trunkHalf, z0: t.z - t.trunkHalf, z1: t.z + t.trunkHalf };
     for (let i = b.floors.length - 1; i >= 0; i--) {
       const f = b.floors[i]!;
       if (f.y !== 0 || !/^(hielo|tierra):/.test(f.area) || f.x0 >= h.x1 || f.x1 <= h.x0 || f.z0 >= h.z1 || f.z1 <= h.z0) continue;

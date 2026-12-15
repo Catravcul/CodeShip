@@ -5,7 +5,7 @@ import type { Instance, S1Area, S1Layout } from "./layout";
 import { ROOM_OWNERS } from "./models/residencia";
 import { ARENA_Y, CROWN } from "./castillos";
 import { BASE, CAP_RING, LOBES, STAFF, TOWERS, WATER_Y, lobeRadius, orillas } from "./site";
-import { TRUNK_HALF } from "./paso";
+import { trunkHalfOf } from "./paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Activity, Waypoint } from "../domain/motion";
 import { plazaDe, type AreaJornada, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
@@ -39,9 +39,11 @@ export function onGround(x: number, z: number): boolean {
 
 /** Is (x, z) on a tree's base at sea (site.ts BASE: its deck round the trunk, not its hole)? */
 function onBase(x: number, z: number): boolean {
-  const OH = TRUNK_HALF + TREE.wall.value;
-  const BH = OH + BASE.walk;
-  return TOWERS.some((t) => Math.abs(x - t.x) <= BH && Math.abs(z - t.z) <= BH && (Math.abs(x - t.x) >= OH || Math.abs(z - t.z) >= OH));
+  return TOWERS.some((t) => {
+    const OH = trunkHalfOf(t) + TREE.wall.value;
+    const BH = OH + BASE.walk;
+    return Math.abs(x - t.x) <= BH && Math.abs(z - t.z) <= BH && (Math.abs(x - t.x) >= OH || Math.abs(z - t.z) >= OH);
+  });
 }
 
 const FLOORISH = /suelo|alfombras|bahia|bancal|zona-/;

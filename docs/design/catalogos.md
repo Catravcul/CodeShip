@@ -125,6 +125,40 @@ que aquí se cruza por sus especies.
 | Casquete Norte salvaje | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Isla de tierra: la tundra | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 
+## Santuario 1: la tundra de Wrangel (`s1-tundra`, 17)
+
+### Especies (7)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Buey almizclero (Ovibos moschatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Muskox: las hembras, 135–200 cm; los machos, 200–250 cm | <https://en.wikipedia.org/wiki/Muskox> |
+| Reno (Rangifer tarandus) | real | Wikipedia, https://en.wikipedia.org/wiki/Reindeer: los machos, 180–214 cm de largo y 159–182 kg | <https://en.wikipedia.org/wiki/Reindeer> |
+| Zorro ártico (Vulpes lagopus) | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox: «The average head-to-rear length of males is 55 cm, ranging from 46–68 cm» | <https://en.wikipedia.org/wiki/Arctic_fox> |
+| Oso polar (Ursus maritimus) | real | Polar Bears International, «Polar bear facts»: machos de 2,4–3 m de largo, https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/ | <https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/> |
+| Morsa (Odobenus rosmarus) | real | Wikipedia, https://en.wikipedia.org/wiki/Walrus: «Length typically ranges from 2.2 to 3.5 m»; la mayoría pesa 800–1 700 kg | <https://en.wikipedia.org/wiki/Walrus> |
+| Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus) | real | Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lemming: ~14 cm y 1,5 cm de cola, ~40 g; ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: 100–157 mm | <https://en.wikipedia.org/wiki/Northern_collared_lemming> |
+| Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius) | real | nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth) con la proporción del elefante asiático | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+
+### Personajes (2)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| El lemming de collar (emblema de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus): Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lem… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El mamut lanudo (guardián de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius): nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wi… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+
+### Sitios (8)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| La llegada a la tundra | ficción | nuestro (K5): el paso entre las dos partes del 1 | [santuario1-tundra.md](../design/santuario1-tundra.md) |
+| El nido del lemming bajo la nieve (emblema) | real | ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: nidos de hierba bajo la nieve o dentro de un ventisquero; el tamaño del ventisquero y del nido, nuestro (×776) | <https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/> |
+| Los bueyes almizcleros | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: bueyes almizcleros traídos en 1975, de 20 a ~1 000 | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| Los renos | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: renos domésticos traídos en los años 1950, asilvestrados (~1 000) | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| Las zorreras del zorro ártico | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox; Angerbjörn et al. 1999, J. Anim. Ecol. 68: 34 | <https://en.wikipedia.org/wiki/Arctic_fox> |
+| Las guaridas de las osas polares | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| La playa de las morsas | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island; Wikipedia, https://en.wikipedia.org/wiki/Walrus | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| El guardián: el mamut lanudo | ficción | Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth; Vartanyan, Garutt y Sher 1993, «Holocene dwarf mammoths from Wrangel Island in the Siberian Arctic», Nature 362: 337–340; su talla y que guarde, ficción (D134) | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+
 ## Santuario 2: la nave (`s2-nave`, 57)
 
 ### Especies (26)
@@ -204,9 +238,9 @@ que aquí se cruza por sus especies.
 | Compuerta de arriba: el fondo de la fosa | ficción | Codeship, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
 | Compuerta de la planta nuclear | ficción | Codeship, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
 
-## Santuario 2: el fondo de la fosa (`s2-fondo`, 19)
+## Santuario 2: el fondo de la fosa (`s2-fondo`, 17)
 
-### Especies (8)
+### Especies (7)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -215,7 +249,6 @@ que aquí se cruza por sus especies.
 | Anfípodo gigante Eurythenes (Eurythenes andhakarae) | real | d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: Wikipedia, https://en.wikipedia.org/wiki/Eurythenes); Jamieson, Ste… | <https://gbif.org/species/127691975> |
 | Pez caracol hadal (Liparidae sp.) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |
 | Xenofióforos (Xenophyophorea) | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
-| Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus) | real | Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hasta 60 cm con el telson | <https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab> |
 | Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus) | real | Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: hasta ~30 cm | <https://en.wikipedia.org/wiki/Psychrolutes_marcidus> |
 | Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 m (22–26 m), por sus surangulares comparados con Shonisaurus sikanniensis; Lomax, de la Salle, Perillo, Reynolds, Reynolds y Waldron 2024, «A giant Late Triassi… | <https://en.wikipedia.org/wiki/Ichthyotitan> |
 
@@ -226,13 +259,12 @@ que aquí se cruza por sus especies.
 | El pez borrón (emblema del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus): Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: h… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | El Ichthyotitan (guardián del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis): Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
-### Sitios (9)
+### Sitios (8)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
 | La compuerta del fondo | ficción | Codeship, D123: la esclusa de la nave abre al fondo de la fosa | [santuario2.md](../design/santuario2.md) |
 | El submarino: el DSV Limiting Factor | real | Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019) | <https://en.wikipedia.org/wiki/DSV_Limiting_Factor> |
-| El emblema: el cangrejo herradura adulto | ficción | Codeship, D129–D130 y D9: el emblema del 2, el cangrejo herradura adulto | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | Las chimeneas hidrotermales | real | White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent | <https://en.wikipedia.org/wiki/Hydrothermal_vent> |
 | El volcán submarino | real | Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa) | <https://en.wikipedia.org/wiki/South_Sandwich_Islands> |
 | La carroña y la fauna hadal | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |

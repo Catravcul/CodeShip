@@ -31,7 +31,7 @@ describe("T108 (D136): cada Mapa, solo con los sitios de su santuario", () => {
   it("escenaS2 y trasCompuerta: la planta y el fondo están tras su compuerta; el agua ante la de la planta, en la nave", () => {
     expect(escenaS2("planta-nuclear:central")).toBe("planta");
     expect(escenaS2("planta-nuclear:compuerta")).toBe("nave");
-    expect(escenaS2("fondo-hadal:emblema")).toBe("fondo");
+    expect(escenaS2("fondo-hadal:borron")).toBe("fondo");
     expect(escenaS2("autosustento:esclusa")).toBe("nave");
     expect(trasCompuerta("planta-nuclear:atomica")).toEqual({ compuerta: "compuerta-planta", sitio: "atomica" });
     expect(trasCompuerta("fondo-hadal:limiting-factor")).toEqual({ compuerta: "compuerta-arriba", sitio: "limiting-factor" });
@@ -89,7 +89,7 @@ describe("T108 (D138): los Mapas, completos", () => {
     for (const id of ["autosustento:planta", "autosustento:consola", "autosustento:esclusa", "planta-nuclear:compuerta", "entrenamiento:kraken", "entrenamiento:emblema-s2", "cuartel:agua-nave", "astronautas:piso-especial", "entrenamiento:nbl"]) expect(ids2.has(id), id).toBe(true);
     for (const s of SALAS_PN.filter((q) => q.id !== "esclusa")) expect(ids2.has(`planta-nuclear:${s.id}`), s.id).toBe(true);
     const sitios = sitiosFondo();
-    for (const id of ["compuerta", "limiting-factor", "emblema", "chimeneas", "volcan", "carrona", "xenofioforos"]) expect(sitios.some((s) => s.id === id), id).toBe(true);
+    for (const id of ["compuerta", "limiting-factor", "chimeneas", "volcan", "carrona", "xenofioforos"]) expect(sitios.some((s) => s.id === id), id).toBe(true);
     for (const s of sitios) expect(ids2.has(`fondo-hadal:${s.id}`), s.id).toBe(true);
     const escenas = new Set([...ids2].map(escenaS2));
     expect([...escenas].sort()).toEqual(ESCENAS_S2.options.map((o) => o.id).sort());

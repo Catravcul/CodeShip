@@ -1,6 +1,5 @@
 import { fact } from "./sources";
-import { EMBLEMA_HADAL, FOSA, GUARDIAN_HADAL, sitiosFondo } from "./fondo-hadal";
-import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { FOSA, GUARDIAN_HADAL, sitiosFondo } from "./fondo-hadal";
 import { escalaProtector } from "@modules/fauna/domain/protector";
 import { ICHTHYOTITAN, LARGO_ICHTHYOTITAN_L } from "@modules/fauna/data/morfologia/guardianes";
 import { froude, planRonda, type Obstaculo, type RondaDragon } from "../domain/dragon";
@@ -59,13 +58,11 @@ export const RONDA_ICHTHYOTITAN = {
   source: "nuestro (D163, B4): la ronda sobre la cuenca, su altura y su jornada; nadar a aletazos y deslizamientos, real (Weihs 1974)",
 } as const;
 
-/** What it rounds: every place of the basin (the emblem, the volcano, the vents, the hatch…) and the basin's flat floor. */
+/** What it rounds: every place of the basin (the blobfish, the volcano, the vents, the hatch…) and the basin's flat floor. */
 export function obstaculosFondo(): Obstaculo[] {
   const out: Obstaculo[] = sitiosFondo()
     .filter((s) => s.id !== "guardian")
     .map((s) => ({ id: s.id, x: s.x, z: s.z, r: s.r }));
-  // The adult emblem whole (its body, 0,6 m × 776, not only its place's ring).
-  out.push({ id: "emblema entero", x: EMBLEMA_HADAL.x, z: EMBLEMA_HADAL.z, r: 0.5 * 0.6 * ESCALA_EMBLEMA });
   out.push({ id: "cuenca", x: 0, z: 0, r: Math.hypot(FOSA.fondoHalfX, FOSA.fondoHalfZ) });
   return out;
 }

@@ -7,7 +7,8 @@ import { TOWERS } from "./site";
 import { model } from "./catalog";
 import { carpetDestinations, carpetRoute, Grid, obstaclesOf, stationAt, touches, STATION_PAD, type Box, type CarpetStation } from "./alfombras";
 import { MODELS } from "./catalog";
-import { NEEDED, ORCHARD_BRANCH, TRUNK_HALF, WATER_VEHICLES } from "./paso";
+import { CROWN_TRUNK_HALF, MARINOS_TRONCO, NEEDED, ORCHARD_BRANCH, PASSAGE, SWIMMERS, TRUNK_HALF, WATER_VEHICLES, fitsTrunk } from "./paso";
+import { COMIDA_MARINA } from "./viajes";
 import { FLOORS_PER_LEVEL, FRAME } from "./layout";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
@@ -68,6 +69,30 @@ describe("reglas de los pisos y de los árboles (Berón 2026-11-20)", () => {
     expect(TRUNK_HALF).toBeGreaterThanOrEqual(TREE.waterHalf.value * 1.5);
   });
 
+  it("K3: toda la fauna marina que nada por los troncos cabe con margen para cruzarse; la que no cabe en los normales (la ballena) tiene el tronco del árbol de la cima (regla dinámica)", () => {
+    // Every marine species that swims up the trunks is in the rule (viajes.ts COMIDA_MARINA, not a hand list).
+    expect([...MARINOS_TRONCO].sort()).toEqual(Object.keys(COMIDA_MARINA).sort());
+    // The largest takes the crown's trunk: it fits there, with room for another to cross; it does not fit the others.
+    const mayor = SWIMMERS.reduce((a, s) => (s.needs > a.needs ? s : a));
+    expect(mayor.id).toBe("ballena");
+    expect(2 * CROWN_TRUNK_HALF).toBeGreaterThanOrEqual(mayor.needs);
+    expect(2 * CROWN_TRUNK_HALF).toBeGreaterThanOrEqual(mayor.length + 2 * PASSAGE.beside);
+    expect(2 * CROWN_TRUNK_HALF).toBeGreaterThanOrEqual(2 * mayor.width + 3 * PASSAGE.beside);
+    expect(fitsTrunk(mayor, TRUNK_HALF)).toBe(false);
+    // Every other one fits the ordinary trunks with the same room; those stay as they were (the least change).
+    for (const s of SWIMMERS.filter((q) => q.id !== mayor.id)) expect(fitsTrunk(s, TRUNK_HALF), s.id).toBe(true);
+    expect(TRUNK_HALF).toBe(Math.max(TREE.waterHalf.value * 1.5, NEEDED.w));
+    // Exactly one tree has the big trunk: the one with the crown (the Residencia's, the largest floor on top).
+    const big = L.towers.filter((t) => t.trunkHalf === CROWN_TRUNK_HALF);
+    expect(big.map((t) => t.id)).toEqual(L.towers.filter((t) => t.cima).map((t) => t.id));
+    expect(big.length).toBe(1);
+    for (const t of L.towers.filter((q) => !q.cima)) expect(t.trunkHalf, t.id).toBe(TRUNK_HALF);
+    for (const t of L.towers) {
+      const w = L.world.waters.find((q) => q.area === `${t.id}:tronco`)!;
+      expect((w.x1 - w.x0) / 2, t.id).toBeCloseTo(t.trunkHalf);
+    }
+  });
+
   it("las ramas solo llevan a las puntas de frutales y vuelven al tamaño de Cold Sanctuary (Berón 2026-11-21)", () => {
     const branches = L.world.waters.filter((w) => /:rama/.test(w.area));
     expect(branches.length).toBeGreaterThan(12);
@@ -89,7 +114,7 @@ describe("reglas de los pisos y de los árboles (Berón 2026-11-20)", () => {
           expect(c[0]!.x * c[1]!.x + c[0]!.z * c[1]!.z, `${t.id} ${y}`).toBeLessThan(0);
         }
         // Each touches the trunk's acrylic (its edge 1 m out of the water).
-        const OH = TRUNK_HALF + TREE.wall.value;
+        const OH = t.trunkHalf + TREE.wall.value;
         for (const f of fs) {
           const d = Math.min(Math.abs(f.rect.x0 - (t.x + OH)), Math.abs(f.rect.x1 - (t.x - OH)), Math.abs(f.rect.z0 - (t.z + OH)), Math.abs(f.rect.z1 - (t.z - OH)));
           expect(d, `${t.id} ${f.name}`).toBeLessThan(0.01);
@@ -99,8 +124,8 @@ describe("reglas de los pisos y de los árboles (Berón 2026-11-20)", () => {
   });
 
   it("cada piso se apoya en el tronco con dos tornapuntas diagonales, sin patas (Berón 2026-11-21)", () => {
-    const OH = TRUNK_HALF + TREE.wall.value;
     for (const t of L.towers) {
+      const OH = t.trunkHalf + TREE.wall.value;
       expect(t.braces.length, t.id).toBe(2 * t.floors.length + (t.cima ? 16 : 0));
       for (const b of t.braces) {
         // The foot on the trunk's acrylic face, the head out and up under a floor.
@@ -122,7 +147,7 @@ describe("reglas de los pisos y de los árboles (Berón 2026-11-20)", () => {
       const posts = t.frame.filter((q) => q.y1 - q.y0 > t.rootHeight * 0.9);
       expect(posts.length, t.id).toBeGreaterThanOrEqual(4);
       const levels = new Set(t.floors.map((f) => f.y)).size;
-      const inTrunk = (q: (typeof t.frame)[number]) => Math.abs((q.x0 + q.x1) / 2 - t.x) <= TRUNK_HALF * 1.5 && Math.abs((q.z0 + q.z1) / 2 - t.z) <= TRUNK_HALF * 1.5;
+      const inTrunk = (q: (typeof t.frame)[number]) => Math.abs((q.x0 + q.x1) / 2 - t.x) <= t.trunkHalf * 1.5 && Math.abs((q.z0 + q.z1) / 2 - t.z) <= t.trunkHalf * 1.5;
       const beams = t.frame.filter((q) => inTrunk(q) && q.y1 - q.y0 < 1);
       // A beam every G m up the trunk (each face's, cut at its doorways) besides the levels'.
       const heights = new Set(beams.map((q) => Math.round((q.y0 + q.y1) / 2)));

@@ -421,13 +421,46 @@ const S8 = `
   ${S8_OJO(252, 116, 15, "#b49cff")}
 </svg>`;
 
+/** K5 (B6): the 1's second part, the tundra of Wrangel Island (data/tundra-wrangel.ts). */
+const S1_TUNDRA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la tundra de la isla Wrangel: el llano de tundra con manchas de nieve bajo el sol bajo del Ártico, los montes nevados de las osas, un ventisquero cortado con el nido de hierba del lemming de collar blanco, bueyes almizcleros, renos y la costa con sus morsas">
+  <defs>
+    <linearGradient id="ld1t-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7ea8"/><stop offset="0.75" stop-color="#e8c8a0"/><stop offset="1" stop-color="#f4dcb8"/></linearGradient>
+    <linearGradient id="ld1t-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a5a"/><stop offset="1" stop-color="#5e5a3a"/></linearGradient>
+    <linearGradient id="ld1t-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8dcea"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld1t-sky)"/>
+  <circle cx="278" cy="118" r="16" fill="#fff0c8" opacity="0.9"/>
+  <!-- The mountains of the dens, snowy, in the north-west. -->
+  <path d="M0 150 L48 104 L76 124 L118 92 L162 140 L200 150 Z" fill="#9aa6b8"/>
+  <path d="M48 104 L60 116 L70 112 L76 124 L88 108 L118 92 L104 112 L94 110 L82 126 Z" fill="#f4f8fc"/>
+  <!-- The tundra plain, its low hills and snow patches; the coast on the right with the sea. -->
+  <path d="M0 150 C 80 140, 160 156, 250 146 C 300 142, 340 150, 360 148 L360 300 L0 300 Z" fill="url(#ld1t-land)"/>
+  <path d="M300 160 C 320 158, 340 162, 360 160 L360 200 C 340 196, 320 194, 296 200 Z" fill="#4a6a84"/>
+  <g fill="#f4f8fc" opacity="0.85"><ellipse cx="60" cy="178" rx="26" ry="5"/><ellipse cx="190" cy="168" rx="18" ry="4"/><ellipse cx="250" cy="196" rx="22" ry="5"/><ellipse cx="120" cy="230" rx="30" ry="6"/></g>
+  <!-- The walruses on the shore. -->
+  <g fill="#8a5a44">${[0, 1, 2, 3].map((i) => `<ellipse cx="${304 + i * 12}" cy="${190 - (i % 2) * 3}" rx="7" ry="3"/>`).join("")}</g>
+  <!-- Musk oxen and reindeer on the plain. -->
+  <g fill="#2e231c">${[0, 1, 2].map((i) => `<rect x="${150 + i * 16}" y="${176 + (i % 2) * 2}" width="11" height="6" rx="2"/><rect x="${150 + i * 16}" y="${181 + (i % 2) * 2}" width="11" height="3" fill="#2e231c" opacity="0.6"/>`).join("")}</g>
+  <g fill="#7a6a58">${[0, 1].map((i) => `<rect x="${222 + i * 14}" y="${170 + i * 2}" width="9" height="4" rx="1.5"/><path d="M${231 + i * 14} ${170 + i * 2} l3 -4 m-1 0 l2 -2" stroke="#7a6a58" stroke-width="1"/>`).join("")}</g>
+  <!-- The snow bank, cut open: the nest of grass at its foot, the white collared lemming in it. -->
+  <path d="M10 268 C 30 214, 110 204, 160 268 Z" fill="url(#ld1t-snow)" stroke="#a9c4d6" stroke-width="1.5"/>
+  <path d="M58 268 C 62 244, 104 244, 108 268 Z" fill="#6e8aa0" opacity="0.5"/>
+  <ellipse cx="83" cy="262" rx="22" ry="8" fill="#b89a5a"/>
+  <g stroke="#8a6e3a" stroke-width="1">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${64 + i * 7} 266 q4 -8 9 -2"/>`).join("")}</g>
+  <ellipse cx="84" cy="256" rx="9" ry="6" fill="#f2f0ea"/><circle cx="91" cy="254" r="4.5" fill="#f2f0ea"/><circle cx="93" cy="253" r="0.9" fill="#0a0806"/>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
- * yet). S1 one (its two parts are not defined: pendientes.md B6); S2 the ship, the plant (behind its gate, part of the
+ * yet). S1 the ice sanctuary and the tundra of Wrangel (K5); S2 the ship, the plant (behind its gate, part of the
  * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S6 one (no guardian yet).
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
-  terrestre: [{ area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 }],
+  terrestre: [
+    { area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 },
+    { area: "tundra", nombre: "La tundra de Wrangel", guardian: "mamut", svg: S1_TUNDRA },
+  ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },
     { area: "planta", nombre: "La planta nuclear", guardian: "kraken", svg: S2_PLANTA },

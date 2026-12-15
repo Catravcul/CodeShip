@@ -1,8 +1,8 @@
 /**
  * A FREE WAY THROUGH A SPACE OF OBSTACLES (T120, D158; nuestro): A* over a lattice of `paso` m (26 neighbours) between two
  * points, through the points where `libre` holds, then pulled straight (each corner skipped while the straight stretch
- * stays free, checked every `paso` / 3 m). For what is too big for the flights' simple rounding: the grown horseshoe
- * crab (466 m) leaving the ship of the 2 by its top hatch (data/criadero-limulo.ts `salidaLimulo`). Pure.
+ * stays free, checked every `paso` / 3 m). For what is too big for the flights' simple rounding (T120 made it for the
+ * grown horseshoe crab leaving the ship of the 2; K1: it stays in the ship now). Pure.
  */
 export interface P3 {
   readonly x: number;

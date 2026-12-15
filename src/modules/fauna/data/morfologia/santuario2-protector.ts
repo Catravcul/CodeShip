@@ -1,4 +1,4 @@
-import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, FORMA_KRAKEN, FUENTES_KRAKEN, LEYENDA_KRAKEN, MENTE_PULPO, TALLA_KRAKEN } from "@modules/aerial-sanctuary/domain/kraken";
+import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, FORMA_KRAKEN, FUENTES_KRAKEN, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, TALLA_KRAKEN } from "@modules/aerial-sanctuary/domain/kraken";
 import { APENDICE, R, med } from "./santuario2";
 import { dato, real, supuesto, type Hueso, type Morfologia, type V3 } from "./tipos";
 
@@ -9,14 +9,14 @@ import { dato, real, supuesto, type Hueso, type Morfologia, type V3 } from "./ti
  * azulado de piel rugosa y ojos ámbar que brillan, docs/design/referencias/kraken-pulpo.webp). Ficción sobre el pulpo real
  * (los mismos ejes que pulpo.ts: la boca en el origen, +y hacia el manto, +z delante). Lo que lo distingue del pulpo
  * maestro (ocho brazos, rojizo, de 2 a 60 m):
- * - el MANTO, enorme y abombado (el doble que el de un pulpo para sus brazos), gris azulado, rugoso de papilas y manchado;
+ * - el MANTO, enorme y abombado (mayor que el de un pulpo para sus brazos), gris azulado, rugoso de papilas y manchado;
  * - la CABEZA ancha con dos OJOS ÁMBAR grandes de pupila en raya;
- * - CATORCE BRAZOS largos (el maestro tiene ocho) con dos filas de ventosas azuladas, que caen y enroscan la punta hacia
- *   sus ventosas;
- * - el sifón y el pico, debajo.
+ * - CATORCE BRAZOS gruesos y largos (el maestro tiene ocho; D164: el doble de anchos y 1,6 veces más largos que en T115),
+ *   con dos filas de ventosas azuladas, que caen y enroscan la punta hacia sus ventosas;
+ * - SIN BOCA NI PICO (D164): sus brazos, lado a lado, cubren toda la base de la cabeza; el sifón, a un lado.
  * Plan «segmentado» (gestos-s2.ts: sus brazos son tentáculos que se mecen). En L, el largo del manto; sus medidas, de la
  * regla de su tamaño (aerial-sanctuary/domain/kraken.ts `FORMA_KRAKEN`: a la par con la anaconda del 1). En la nave se
- * dibuja con sus brazos agarrados a la cúpula (src/s2-kraken.ts). Su armadura (fase 2, D151) espera apagada.
+ * dibuja nadando su ronda por toda la nave (src/s2-kraken.ts, D166). Su armadura (fase 2, D151) espera apagada.
  */
 type Add = (h: Hueso) => void;
 const F = FORMA_KRAKEN;
@@ -55,10 +55,10 @@ function esqueletoKraken(): Hueso[] {
     add({ id: `parpado-${lado}`, padre: "cabeza", rol: "adorno", lado: s, en: [s * C.ancho * 0.42, C.largo * 1.05 + F.ojo * 0.45, C.hondo * 0.15], reposo: [0, 0, s * 0.25], centro: [0, 0, 0], tam: [F.ojo * 0.9, F.ojo * 0.3, F.ojo * 1.05], color: "papila" });
   }
   add({ id: "sifon", padre: "cabeza", rol: "sifon", lado: 0, en: [0, C.largo * 0.8, C.hondo * 0.42], reposo: [0.5, 0, 0], centro: [0, 0, 0.04], tam: [0.08, 0.08, 0.14], color: "piel", rango: R([-0.8, -0.8, 0], [0.8, 0.8, 0]) });
-  add({ id: "pico", padre: "cabeza", rol: "mandibula", lado: 0, en: [0, 0.02, 0], reposo: [0, 0, 0], centro: [0, -0.01, 0], tam: [0.07, 0.06, 0.07], color: "pico", blando: false, rango: R([-0.6, 0, 0], [0.6, 0, 0]) });
-  // Los catorce brazos, desde la boca, abiertos alrededor; caen y enroscan la punta.
+  // Los catorce brazos, desde la base de la cabeza (sin boca, D164: lado a lado, hasta su borde), abiertos alrededor;
+  // caen y enroscan la punta.
   const l = F.brazo / PIEZAS;
-  const raiz = C.ancho * 0.3;
+  const raiz = CORONA.raiz;
   for (let k = 0; k < BRAZOS_KRAKEN; k++) {
     const g = angulo(k);
     // La pieza cuelga hacia su −y: Rz la tumba hacia +x y Ry la lleva a su rumbo (−sen g, cos g).
@@ -85,22 +85,25 @@ export const KRAKEN: Morfologia = {
   nombre: "Kraken (protector del santuario 2; un pulpo gigante)",
   latin: "Kraken (ficción sobre Octopus vulgaris; la leyenda noruega, Pontoppidan 1752–53)",
   santuario: 2,
-  donde: "agarrado a la cúpula de la nave del 2, alrededor de la compuerta de arriba (protector: guarda la salida de la cuna del emblema)",
+  sinBoca: true,
+  donde: "de ronda por toda la nave del 2: el plano de los planetas, los pisos, el Sol, las compuertas y la cuna del emblema (protector, D166)",
   plan: "segmentado",
-  largo: dato(T.manto.largo, supuesto(`nuestro: su manto, ${CABEZA_KRAKEN} veces el de un pulpo para sus brazos (brazos de ${BRAZO_PULPO_REAL / CABEZA_KRAKEN} mantos en vez de ${BRAZO_PULPO_REAL}, ${FUENTES_KRAKEN.fao}); ficción`)),
+  largo: dato(T.manto.largo, supuesto(`nuestro: su manto, ${CABEZA_KRAKEN.toLocaleString("es-ES")} veces el de un pulpo para sus brazos (brazos de ${(BRAZO_PULPO_REAL / CABEZA_KRAKEN).toLocaleString("es-ES")} mantos en vez de ${BRAZO_PULPO_REAL}, ${FUENTES_KRAKEN.fao}); ficción`)),
   esqueleto: esqueletoKraken(),
-  paleta: { piel: 0x5e6f7c, "piel-osc": 0x3f4c57, papila: 0x71828e, ventosa: 0x9cb3c4, ojo: 0xe8901c, pupila: 0x140a04, pico: 0x2a1a10 },
+  paleta: { piel: 0x5e6f7c, "piel-osc": 0x3f4c57, papila: 0x71828e, ventosa: 0x9cb3c4, ojo: 0xe8901c, pupila: 0x140a04 },
   movimiento: {
     gestos: ["nadar", "comer", "alerta", "calma", "andar"],
     pasoHz: dato(0.15, supuesto("nuestro: despacio, como algo de 3,6 km")),
-    marcha: dato("repta con los brazos agarrándose con las ventosas y, para ir deprisa, se impulsa con el chorro del sifón; cada brazo tantea por su cuenta", real(`${FUENTES_KRAKEN.wells}; ${FUENTES_KRAKEN.hochner}`)),
-    come: dato("tantea las grietas con las puntas de los brazos, atrapa con las ventosas y lleva la presa al pico", real(FUENTES_KRAKEN.hochner)),
+    marcha: dato("nada con el manto por delante y los brazos detrás, y para ir deprisa se impulsa con el chorro del sifón (el pulpo real también repta con los brazos); cada brazo tantea por su cuenta", real(`${FUENTES_KRAKEN.wells}; ${FUENTES_KRAKEN.hochner}`)),
+    come: dato("tantea con las puntas de los brazos y atrapa con las ventosas (el pulpo real lleva la presa al pico; el kraken no tiene boca: ficción, D164)", real(FUENTES_KRAKEN.hochner)),
   },
   medidas: [
     med(`su manto, ${m(T.manto.largo)} m de largo, ${m(T.manto.ancho)} de ancho; su cabeza, ${m(T.cabeza.ancho)} m de ancho, con ojos de ${m(T.ojo)} m; ${BRAZOS_KRAKEN} brazos de ${m(T.brazo.largo)} m y ${m(T.brazo.grosor)} m de grueso en su raíz: ${m(T.total)} m de punta a punta, a la par con la anaconda del 1 (D134)`, supuesto("nuestro: aerial-sanctuary/domain/kraken.ts tallaKraken")),
     med(`el pulpo real tiene ~${Math.round(MENTE_PULPO.neuronas / 1e6)} millones de neuronas, dos tercios en los brazos, y ${MENTE_PULPO.cerebro}: por eso su cabeza enorme`, real(`${FUENTES_KRAKEN.hochner}; ${FUENTES_KRAKEN.cerebro}`)),
     med(`${MENTE_PULPO.aprende}; ${MENTE_PULPO.herramientas}`, real(`${FUENTES_KRAKEN.fiorito}; ${FUENTES_KRAKEN.finn}`)),
     med("cambia de color y de textura en una fracción de segundo (cromatóforos y papilas de la piel)", real(FUENTES_KRAKEN.hanlon)),
+    med(`cada brazo, un cordón nervioso con un ganglio por ventosa; tres corazones en el manto (dos branquiales y uno sistémico), ninguno en los brazos, a ${CORAZONES_KRAKEN.latidosMin.value} latidos por minuto`, real(`${NERVIOS_KRAKEN.cordon.source}; ${CORAZONES_KRAKEN.branquiales.source}; ${CORAZONES_KRAKEN.latidosMin.source}`)),
+    med(`sus brazos, un hidrostato muscular de fibras ${MUSCULO_KRAKEN.fibras.value.join(", ")}`, real(MUSCULO_KRAKEN.hidrostato.source)),
     med(`su historia, la de la leyenda: ${LEYENDA_KRAKEN.bajio}; ${LEYENDA_KRAKEN.remolino}`, real(LEYENDA_KRAKEN.source)),
     med(`fase 2 (D151, apagada: ${ARMADURA_KRAKEN.activa ? "encendida" : "aún no se dibuja"}): placas de armadura sobre el manto, ${ARMADURA_KRAKEN.filas} filas de ${ARMADURA_KRAKEN.porFila}`, supuesto("nuestro: domain/kraken.ts placasArmadura")),
   ],

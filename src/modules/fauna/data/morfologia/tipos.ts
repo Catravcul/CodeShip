@@ -179,6 +179,8 @@ export interface Morfologia {
   readonly santuario: 1 | 2 | 3;
   /** Dónde vive en el santuario («nave», «fuera», «mar»…). */
   readonly donde: string;
+  /** Sin boca (ficción: el kraken, D164): «comer» no mueve boca alguna. */
+  readonly sinBoca?: true;
   readonly plan: Plan;
   /** Largo del cuerpo (m): L. */
   readonly largo: Dato<number>;

@@ -1,127 +1,211 @@
 import * as THREE from "three";
-import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORONA, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnNave, placasArmadura, type Elipsoide, type Esfera, type KrakenEnNave, type P3, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { KRAKEN } from "@modules/fauna/data/morfologia/santuario2-protector";
 
 /**
- * THE KRAKEN DRAWN IN THE SHIP OF THE 2 (T115, D150; docs/design/emblemas-y-protectores.md): a giant octopus clinging to
- * the upper dome. Its body and arms come every frame from domain/kraken.ts `krakenEnNave` (the same shape the tests
- * check: inside the sphere, over the planets, off the axis and the hatch): its huge mantle and head as smooth ellipsoids
- * of rough grey-blue skin (a mottled texture with a bump: papillae), its amber eyes glowing, and its fourteen arms as
- * tubes along their joints, waving, exploring the wall and curling their tips, with two rows of pale suckers on the
- * curl's inner side. Its skin changes colour with what it does (Hanlon 2007): grey-blue on guard, pale letting the crab
- * by, dark and bumpy lying in wait at night. Its siphon pulses as it breathes and jets as it crawls. Phase 2 (D151): its
- * armour plates, only with `ARMADURA_KRAKEN.activa`. Its palette, the morphology library's (santuario2-protector.ts).
+ * THE KRAKEN DRAWN IN THE SHIP OF THE 2 (T115, D150; D164–D166, T124; docs/design/emblemas-y-protectores.md): a giant
+ * octopus swimming its round through the whole ship, mantle first and its fourteen arms trailing. Its body and arms come
+ * every frame from domain/kraken.ts `krakenEnRonda` (the same shape the tests check against the ship): its huge mantle and
+ * head as ellipsoids of rough grey-blue skin, its amber eyes glowing, no mouth (D164: its arms, thick and long, close over
+ * its head's base, with the web between them), and its arms as tubes along their joints with two rows of pale suckers on
+ * their inner side. D165: its muscle marked on the skin (the arms' longitudinal, transverse and oblique fibres; the
+ * mantle's circular ones), the nerve cord of each arm with a ganglion per sucker glowing through its skin, and its three
+ * hearts beating in its mantle, glowing through it (their glow drawn on the skin between them and the eye). Its skin
+ * changes colour with what it does (Hanlon 2007). Phase 2 (D151): its armour plates, only with `ARMADURA_KRAKEN.activa`.
  */
-const RADIAL = 10;
+const RADIAL = 12;
 /** Rings per arm: its joints and a ring between each two. */
 const ANILLOS = 2 * PIEZAS_BRAZO + 1;
 /** Its skin's colour by task (ours, from the octopus' displays: Hanlon 2007). */
 const PIEL: Record<TareaKraken, { color: number; bump: number }> = {
-  guarda: { color: 0x8c9399, bump: 1.6 },
-  "deja-pasar": { color: 0xc2c8cc, bump: 0.8 },
-  ronda: { color: 0x959ca2, bump: 1.3 },
-  acecha: { color: 0x50565c, bump: 3.2 },
+  guarda: { color: 0x8c9399, bump: 2.2 },
+  "deja-pasar": { color: 0xc2c8cc, bump: 1.4 },
+  ronda: { color: 0x959ca2, bump: 2 },
+  acecha: { color: 0x50565c, bump: 3.6 },
 };
+/** The nerves' and the hearts' glow (ours, D165). */
+const NERVIO = 0x6fe4ff;
+const CORAZON = 0xff3b4a;
 
-/** A mottled skin (ours): light grey with darker blotches and small pale bumps, for its colour and its bump map. */
-function textura(): THREE.CanvasTexture | null {
+const lienzo = (w: number, h: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D } | null => {
   if (typeof document === "undefined") return null;
   const c = document.createElement("canvas");
-  c.width = c.height = 256;
+  c.width = w;
+  c.height = h;
   const g = c.getContext("2d");
-  if (!g) return null;
-  g.fillStyle = "#b4bcc4";
-  g.fillRect(0, 0, 256, 256);
-  let s = 7;
-  const rnd = (): number => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * 256;
-    const y = rnd() * 256;
-    const r = 6 + rnd() * 22;
-    g.fillStyle = `rgba(70,80,92,${0.18 + rnd() * 0.3})`;
-    g.beginPath();
-    g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * 3, 0, Math.PI * 2);
-    g.fill();
-  }
-  for (let i = 0; i < 900; i++) {
-    const x = rnd() * 256;
-    const y = rnd() * 256;
-    g.fillStyle = `rgba(235,240,245,${0.25 + rnd() * 0.4})`;
-    g.beginPath();
-    g.arc(x, y, 0.8 + rnd() * 2.2, 0, Math.PI * 2);
-    g.fill();
-  }
+  return g ? { c, g } : null;
+};
+const tex = (c: HTMLCanvasElement, srgb = true): THREE.CanvasTexture => {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
+};
+
+/**
+ * Its skin with its muscle (ours, D165, on the real arrangement: Kier and Stella 2007): mottled grey with pale bumps
+ * (papillae) over bands of fibres. `brazo`: along the arm (v), the longitudinal fibres; across (u), the transverse ones;
+ * and the oblique ones in two helices. The mantle: the circular fibres round its long axis.
+ */
+function texturaMusculo(brazo: boolean): THREE.CanvasTexture | null {
+  const L = lienzo(256, 256);
+  if (!L) return null;
+  const { c, g } = L;
+  g.fillStyle = "#b4bcc4";
+  g.fillRect(0, 0, 256, 256);
+  let s = brazo ? 11 : 7;
+  const rnd = (): number => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const banda = (x0: number, y0: number, x1: number, y1: number, w: number, a: number): void => {
+    g.strokeStyle = `rgba(60,68,80,${a})`;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+  };
+  if (brazo) {
+    // Longitudinal (along v), transverse (along u), oblique both ways (wrapping).
+    for (let x = 0; x < 256; x += 16) banda(x + 4, 0, x + 4, 256, 5, 0.32);
+    for (let y = 0; y < 256; y += 22) banda(0, y, 256, y, 4, 0.22);
+    for (let k = -256; k < 512; k += 36) {
+      banda(k, 0, k + 256, 256, 2.5, 0.2);
+      banda(k + 256, 0, k, 256, 2.5, 0.2);
+    }
+  } else {
+    // The mantle's circular fibres (constant v rings round its long axis) and the radial ones between them.
+    for (let y = 0; y < 256; y += 8) banda(0, y + (y % 16 ? 2 : 0), 256, y, 2.5, 0.14);
+    for (let x = 0; x < 256; x += 32) banda(x, 0, x, 256, 1.2, 0.08);
+  }
+  for (let i = 0; i < 70; i++) {
+    g.fillStyle = `rgba(70,80,92,${0.15 + rnd() * 0.25})`;
+    g.beginPath();
+    g.ellipse(rnd() * 256, rnd() * 256, 6 + rnd() * 18, 5 + rnd() * 12, rnd() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let i = 0; i < 700; i++) {
+    g.fillStyle = `rgba(235,240,245,${0.25 + rnd() * 0.4})`;
+    g.beginPath();
+    g.arc(rnd() * 256, rnd() * 256, 0.8 + rnd() * 2, 0, Math.PI * 2);
+    g.fill();
+  }
+  return tex(c);
 }
 
-const v3 = (p: P3): THREE.Vector3 => new THREE.Vector3(p.x, p.y, p.z);
+/**
+ * The nerve cord and its ganglia, one period a piece (ours, D165): the cord's line down the arm and a ganglion over each
+ * of its two suckers, glowing; on the inner side (u 0, where they are) and on the outer one (u 0,5: seen through the skin).
+ */
+function texturaNervios(): THREE.CanvasTexture | null {
+  // 512 px round the arm (~750 m at its root) by 64 along a piece (~72 m): about the same metres a pixel both ways.
+  const L = lienzo(512, 64);
+  if (!L) return null;
+  const { c, g } = L;
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 512, 64);
+  for (const u of [0, 256, 512]) {
+    const cord = g.createLinearGradient(u - 6, 0, u + 6, 0);
+    cord.addColorStop(0, "rgba(255,255,255,0)");
+    cord.addColorStop(0.5, "rgba(255,255,255,0.75)");
+    cord.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = cord;
+    g.fillRect(u - 6, 0, 12, 64);
+    for (const v of [16, 48]) {
+      const r = g.createRadialGradient(u, v, 0, u, v, 13);
+      r.addColorStop(0, "rgba(255,255,255,1)");
+      r.addColorStop(0.5, "rgba(255,255,255,0.8)");
+      r.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = r;
+      g.beginPath();
+      g.arc(u, v, 13, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  return tex(c, false);
+}
+
+/** A soft round glow (the hearts seen through the skin). */
+function texturaBrillo(): THREE.CanvasTexture | null {
+  const L = lienzo(64, 64);
+  if (!L) return null;
+  const { c, g } = L;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.35, "rgba(255,255,255,0.6)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+const v3 = (p: P3, out = new THREE.Vector3()): THREE.Vector3 => out.set(p.x, p.y, p.z);
 
 export class KrakenS2 {
-  /** At the sphere's middle; it turns round +y as it crawls round the dome. */
+  /** In the world's frame (its round is in world metres). */
   readonly root = new THREE.Group();
-  private readonly E0: Esfera;
   private readonly piel: THREE.MeshStandardMaterial;
+  private readonly pielBrazo: THREE.MeshStandardMaterial;
   private readonly manto: THREE.Mesh;
   private readonly cabeza: THREE.Mesh;
+  private readonly corona: THREE.Mesh;
   private readonly sifon: THREE.Mesh;
   private readonly brazos: THREE.Mesh[] = [];
   private readonly ventosas: THREE.InstancedMesh;
-  private readonly ojos: THREE.MeshStandardMaterial;
+  private readonly ojos: THREE.Group[] = [];
+  private readonly ojoMat: THREE.MeshStandardMaterial;
+  private readonly corazones: { readonly m: THREE.Mesh; readonly brillo: THREE.Sprite; readonly fase: number }[] = [];
+  private readonly placas?: THREE.InstancedMesh;
   private readonly color = new THREE.Color();
   private K: KrakenEnNave;
   private vivo = 0.35;
 
-  constructor(E: Esfera, private readonly yaw0: number) {
+  constructor(private readonly R: RondaKraken, s0: number) {
     this.root.name = "kraken";
-    this.root.position.set(E.x, E.y, E.z);
-    this.E0 = { x: 0, y: 0, z: 0, r: E.r };
-    this.K = krakenEnNave(this.E0, yaw0, 0, this.vivo);
-    const tex = textura();
-    if (tex) tex.repeat.set(3, 3);
-    // D2 (pendientes.md: «la luz azul de la nave tiñe al kraken de verde»): the ship's water fog (0x3f9db5) turned its
-    // grey skin green at its distance; its materials keep their own colours (the water's veil still covers the screen).
-    this.piel = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.piel, roughness: 0.78, metalness: 0.05, ...(tex ? { map: tex, bumpMap: tex, bumpScale: PIEL.guarda.bump } : {}) });
-    this.manto = this.elipsoide(this.K.manto, 64, 44);
-    this.cabeza = this.elipsoide(this.K.cabeza, 48, 32);
-    // The crown under the head, where the arms meet (a flat cushion over the mouth).
-    const rc = CORONA.raiz * TALLA_KRAKEN.manto.largo + TALLA_KRAKEN.brazo.grosor * 0.8;
-    const corona: Elipsoide = { c: this.K.boca, ejes: this.K.cabeza.ejes, semi: [rc, rc, TALLA_KRAKEN.brazo.grosor * 0.7] };
-    this.elipsoide(corona, 32, 16);
+    this.K = krakenEnRonda(R, s0, 0, this.vivo);
+    const tm = texturaMusculo(false);
+    if (tm) tm.repeat.set(4, 3);
+    const tb = texturaMusculo(true);
+    if (tb) tb.repeat.set(1, 0.5);
+    const tn = texturaNervios();
+    // D2 (pendientes.md: «la luz azul de la nave tiñe al kraken de verde»): its materials keep their own colours (fog off).
+    this.piel = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.piel, roughness: 0.78, metalness: 0.05, ...(tm ? { map: tm, bumpMap: tm, bumpScale: PIEL.guarda.bump } : {}) });
+    this.pielBrazo = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.piel, roughness: 0.72, metalness: 0.05, emissive: NERVIO, emissiveIntensity: 1.1, ...(tb ? { map: tb, bumpMap: tb, bumpScale: PIEL.guarda.bump } : {}), ...(tn ? { emissiveMap: tn } : {}) });
+    this.manto = this.elipsoide(64, 44);
+    this.cabeza = this.elipsoide(48, 32);
+    // The crown at the head's base, where the arms meet: the web between them, closed (no mouth nor beak, D164).
+    this.corona = this.elipsoide(32, 16);
     // Its eyes: amber, glowing (Berón's picture), each with its slit pupil and a fold of skin over it.
-    this.ojos = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
+    this.ojoMat = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
     const pupila = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.pupila, roughness: 0.4 });
-    const c = v3(this.K.cabeza.c);
-    for (const o of this.K.ojos) {
-      const P = v3(o);
-      // It looks ahead (towards the ship's middle) and a little to its side.
-      const lado = P.clone().sub(c).projectOnVector(v3(this.K.cabeza.ejes[0])).normalize();
-      const fuera = v3(this.K.cabeza.ejes[2]).add(lado.multiplyScalar(0.6)).normalize();
-      const ojo = new THREE.Mesh(new THREE.SphereGeometry(this.K.ojoR, 32, 20), this.ojos);
-      ojo.position.copy(P);
-      // Its slit pupil lies across (real: the octopus' pupil is a horizontal bar), along the head's width.
-      const ancho = v3(this.K.cabeza.ejes[0]).projectOnPlane(fuera).normalize();
-      ojo.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ancho, new THREE.Vector3().crossVectors(fuera, ancho), fuera));
+    const r = this.K.ojoR;
+    for (let i = 0; i < 2; i++) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), this.ojoMat));
       const pu = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), pupila);
-      pu.scale.set(this.K.ojoR * 0.62, this.K.ojoR * 0.16, this.K.ojoR * 0.12);
-      pu.position.set(0, 0, this.K.ojoR * 0.96);
-      ojo.add(pu);
+      pu.scale.set(r * 0.62, r * 0.16, r * 0.12);
+      pu.position.set(0, 0, r * 0.96);
+      g.add(pu);
       const parpado = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.piel);
-      parpado.scale.set(this.K.ojoR * 1.18, this.K.ojoR * 1.18, this.K.ojoR * 0.9);
+      parpado.scale.set(r * 1.18, r * 1.18, r * 0.9);
       parpado.rotation.x = -0.35;
-      ojo.add(parpado);
-      this.root.add(ojo);
+      g.add(parpado);
+      this.ojos.push(g);
+      this.root.add(g);
     }
-    // Its siphon: a short tube at the head's side, under one eye (real: the funnel), pulsing.
-    const [ex, ey, ez] = this.K.cabeza.ejes;
-    const sp = c.clone().addScaledVector(v3(ex), this.K.cabeza.semi[0] * 0.55).addScaledVector(v3(ey), -this.K.cabeza.semi[1] * 0.35).addScaledVector(v3(ez), this.K.cabeza.semi[2] * 0.55);
+    // Its siphon: a short tube on its belly where head and mantle meet, pointing back along its arms (it jets that way).
     this.sifon = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1, 2, 18, 1, true), this.piel);
-    this.sifon.scale.setScalar(TALLA_KRAKEN.brazo.grosor * 0.55);
-    this.sifon.position.copy(sp);
-    this.sifon.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v3(ex).add(v3(ez)).normalize());
     this.root.add(this.sifon);
+    // Its three hearts (D165): red, beating, inside its mantle; their glow on the skin towards whoever looks.
+    const bt = texturaBrillo();
+    const corMat = new THREE.MeshStandardMaterial({ fog: false, color: CORAZON, emissive: CORAZON, emissiveIntensity: 2 });
+    for (const [i, c] of this.K.corazones.entries()) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), corMat);
+      m.name = `kraken-corazon-${c.id}`;
+      const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, color: CORAZON, map: bt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      brillo.name = `kraken-latido-${c.id}`;
+      // The branchial hearts beat a moment before the systemic one (Wells 1979).
+      this.corazones.push({ m, brillo, fase: i < 2 ? 0 : 0.18 });
+      this.root.add(m, brillo);
+    }
     // The arms: a tube each, rebuilt in place every frame.
     for (let k = 0; k < BRAZOS_KRAKEN; k++) {
       const g = new THREE.BufferGeometry();
@@ -132,8 +216,9 @@ export class KrakenS2 {
       const idx: number[] = [];
       for (let i = 0; i < ANILLOS; i++)
         for (let j = 0; j <= RADIAL; j++) {
+          // u round it (0: its inner side, the suckers), v one a piece (the nerves' period).
           uv[2 * (i * (RADIAL + 1) + j)] = j / RADIAL;
-          uv[2 * (i * (RADIAL + 1) + j) + 1] = (i / ANILLOS) * 12;
+          uv[2 * (i * (RADIAL + 1) + j) + 1] = i / 2;
           if (i + 1 < ANILLOS && j < RADIAL) {
             const a = i * (RADIAL + 1) + j;
             const b = a + RADIAL + 1;
@@ -142,7 +227,7 @@ export class KrakenS2 {
         }
       g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
       g.setIndex(idx);
-      const m = new THREE.Mesh(g, this.piel);
+      const m = new THREE.Mesh(g, this.pielBrazo);
       m.frustumCulled = false;
       m.name = `kraken-brazo-${k}`;
       this.brazos.push(m);
@@ -154,40 +239,37 @@ export class KrakenS2 {
     this.root.add(this.ventosas);
     // Phase 2 (D151): its armour plates, only when turned on.
     if (ARMADURA_KRAKEN.activa) {
-      const placas = placasArmadura(this.K);
-      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ fog: false, color: 0x6a6f74, roughness: 0.45, metalness: 0.6 }), placas.length);
-      const mm = new THREE.Matrix4();
-      placas.forEach((p, i) => im.setMatrixAt(i, mm.compose(v3(p.c), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(p.n)), new THREE.Vector3(...p.semi))));
-      this.root.add(im);
+      this.placas = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ fog: false, color: 0x6a6f74, roughness: 0.45, metalness: 0.6 }), ARMADURA_KRAKEN.filas * ARMADURA_KRAKEN.porFila);
+      this.root.add(this.placas);
     }
-    this.pintaBrazos();
+    this.pinta(0, false, undefined);
   }
 
-  private elipsoide(e: Elipsoide, w: number, h: number): THREE.Mesh {
+  private elipsoide(w: number, h: number): THREE.Mesh {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, w, h), this.piel);
     m.matrixAutoUpdate = false;
-    m.matrix.makeBasis(v3(e.ejes[0]), v3(e.ejes[1]), v3(e.ejes[2])).scale(new THREE.Vector3(...e.semi)).setPosition(e.c.x, e.c.y, e.c.z);
-    m.userData.base = m.matrix.clone();
+    m.frustumCulled = false;
     this.root.add(m);
     return m;
   }
+  private pon(m: THREE.Mesh, e: Elipsoide, k: readonly [number, number, number] = [1, 1, 1]): void {
+    m.matrix.makeBasis(v3(e.ejes[0]), v3(e.ejes[1]), v3(e.ejes[2])).scale(this.s.set(e.semi[0] * k[0], e.semi[1] * k[1], e.semi[2] * k[2])).setPosition(e.c.x, e.c.y, e.c.z);
+    m.matrixWorldNeedsUpdate = true;
+  }
 
-  /** Each frame: its heading (crawling round the dome), its arms, its skin, its breath and its siphon. */
-  update(dt: number, t: number, yaw: number, que: TareaKraken, vivo: number, chorro: boolean): void {
-    this.root.rotation.y = -(yaw - this.yaw0);
+  /** Each frame: where it is on its round (`s`, m), its arms, its skin, its breath, its siphon and its hearts. */
+  update(dt: number, t: number, s: number, que: TareaKraken, vivo: number, chorro: boolean, ojo?: THREE.Vector3): void {
     this.vivo += (vivo - this.vivo) * Math.min(1, dt * 0.5);
-    this.K = krakenEnNave(this.E0, this.yaw0, t, this.vivo);
-    this.pintaBrazos();
+    this.K = krakenEnRonda(this.R, s, t, this.vivo);
     const P = PIEL[que];
     this.piel.color.lerp(this.color.setHex(P.color), Math.min(1, dt * 0.6));
+    this.pielBrazo.color.copy(this.piel.color);
     this.piel.bumpScale += (P.bump - this.piel.bumpScale) * Math.min(1, dt * 0.6);
-    this.ojos.emissiveIntensity = que === "acecha" ? 0.9 : 1.5;
-    // It breathes (its mantle swells and shrinks a little, never past its size) and jets.
-    const resp = chorro ? 0.9 : 0.975 + 0.025 * Math.sin(t * 0.6);
-    const base = this.manto.userData.base as THREE.Matrix4;
-    const c = this.K.manto.c;
-    this.manto.matrix.copy(base).setPosition(0, 0, 0).multiply(new THREE.Matrix4().makeScale(resp, 1, resp)).setPosition(c.x, c.y, c.z);
-    this.sifon.scale.setScalar(TALLA_KRAKEN.brazo.grosor * (chorro ? 0.75 : 0.55 + 0.03 * Math.sin(t * 0.6)));
+    this.pielBrazo.bumpScale = this.piel.bumpScale;
+    this.ojoMat.emissiveIntensity = que === "acecha" ? 0.9 : 1.5;
+    // Its nerves glow brighter while it moves (its arms at work), dimmer lying in wait.
+    this.pielBrazo.emissiveIntensity = (que === "acecha" ? 0.6 : 1.1) * (0.85 + 0.15 * Math.sin(t * 2.3));
+    this.pinta(t, chorro, ojo);
   }
 
   private readonly a = new THREE.Vector3();
@@ -200,6 +282,64 @@ export class KrakenS2 {
   private readonly m = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly s = new THREE.Vector3();
+  private readonly w = new THREE.Vector3();
+
+  private pinta(t: number, chorro: boolean, ojo: THREE.Vector3 | undefined): void {
+    const K = this.K;
+    // It breathes (its mantle swells and shrinks a little, never past its size) and jets.
+    const resp = chorro ? 0.9 : 0.975 + 0.025 * Math.sin(t * 0.6);
+    this.pon(this.manto, K.manto, [resp, 1, resp]);
+    this.pon(this.cabeza, K.cabeza);
+    const h = K.cabeza;
+    this.pon(this.corona, { c: K.corona, ejes: h.ejes, semi: [h.semi[0] * 0.97, TALLA_KRAKEN.brazo.grosor * 0.35, h.semi[2] * 0.97] });
+    // Its eyes look out to its side and a little ahead.
+    const [ex, ey, ez] = h.ejes;
+    const c = v3(h.c, this.a);
+    K.ojos.forEach((o, i) => {
+      const P = v3(o, this.p);
+      const lado = this.f.copy(P).sub(c).projectOnVector(v3(ex, this.w)).normalize();
+      const fuera = lado.clone().multiplyScalar(0.8).add(v3(ey, this.w).multiplyScalar(0.35)).add(v3(ez, this.w).multiplyScalar(0.3)).normalize();
+      const ancho = v3(ey, this.w).projectOnPlane(fuera).normalize();
+      const g = this.ojos[i]!;
+      g.position.copy(P);
+      g.quaternion.setFromRotationMatrix(this.m.makeBasis(ancho, this.s.crossVectors(fuera, ancho), fuera));
+    });
+    // Its siphon, on its belly where head and mantle meet.
+    const M = K.manto;
+    const sp = v3(M.c, this.p).addScaledVector(v3(M.ejes[1], this.w), -M.semi[1] * 0.75).addScaledVector(v3(M.ejes[2], this.w), -M.semi[2] * 0.7);
+    this.sifon.position.copy(sp);
+    this.sifon.quaternion.setFromUnitVectors(this.f.set(0, 1, 0), v3(M.ejes[1], this.w).multiplyScalar(-1).addScaledVector(v3(M.ejes[2], this.b), -0.4).normalize());
+    this.sifon.scale.setScalar(TALLA_KRAKEN.brazo.grosor * (chorro ? 0.6 : 0.42 + 0.02 * Math.sin(t * 0.6)));
+    // Its hearts beat (Wells 1979: ~45 a minute) and their glow shows on the skin between them and the eye.
+    const hz = CORAZONES_KRAKEN.latidosMin.value / 60;
+    K.corazones.forEach((h0, i) => {
+      const H = this.corazones[i]!;
+      const u = (t * hz + H.fase) % 1;
+      const latido = u < 0.2 ? Math.sin((Math.PI * u) / 0.2) : 0;
+      H.m.position.set(h0.c.x, h0.c.y, h0.c.z);
+      H.m.scale.setScalar(h0.r * (1 + 0.25 * latido));
+      const piel = this.pielHacia(M, h0.c, ojo);
+      H.brillo.position.copy(piel);
+      H.brillo.scale.setScalar(h0.r * (3.2 + 1.4 * latido));
+      H.brillo.material.opacity = 0.55 + 0.45 * latido;
+    });
+    if (this.placas) placasArmadura(K).forEach((p, i) => this.placas!.setMatrixAt(i, this.m.compose(v3(p.c, this.p), this.q.setFromUnitVectors(this.f.set(0, 0, 1), v3(p.n, this.w)), this.s.set(...p.semi))));
+    this.pintaBrazos();
+  }
+
+  /** Where the line from `c` (inside the ellipsoid) to the eye leaves its skin (a hair out); its belly if no eye. */
+  private pielHacia(e: Elipsoide, c: P3, ojo: THREE.Vector3 | undefined): THREE.Vector3 {
+    const ax = e.ejes;
+    const loc = (x: number, y: number, z: number): [number, number, number] => [0, 1, 2].map((k) => (x * ax[k]!.x + y * ax[k]!.y + z * ax[k]!.z) / e.semi[k]!) as [number, number, number];
+    const o = loc(c.x - e.c.x, c.y - e.c.y, c.z - e.c.z);
+    const dw = ojo ? { x: ojo.x - c.x, y: ojo.y - c.y, z: ojo.z - c.z } : { x: -ax[2].x, y: -ax[2].y, z: -ax[2].z };
+    const d = loc(dw.x, dw.y, dw.z);
+    const A = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const Bq = 2 * (o[0] * d[0] + o[1] * d[1] + o[2] * d[2]);
+    const C = o[0] * o[0] + o[1] * o[1] + o[2] * o[2] - 1.02 * 1.02;
+    const k = A > 0 && C < 0 ? (-Bq + Math.sqrt(Bq * Bq - 4 * A * C)) / (2 * A) : 0;
+    return this.N.set(c.x + dw.x * k, c.y + dw.y * k, c.z + dw.z * k);
+  }
 
   /** Lays each arm's tube along its joints (a ring at each joint and one between, Catmull-Rom) and its suckers. */
   private pintaBrazos(): void {
@@ -210,17 +350,8 @@ export class KrakenS2 {
       const g = this.brazos[k]!.geometry;
       const pos = g.getAttribute("position") as THREE.BufferAttribute;
       const nor = g.getAttribute("normal") as THREE.BufferAttribute;
-      const pt = (i: number, out: THREE.Vector3): THREE.Vector3 => {
-        const c = J[Math.max(0, Math.min(J.length - 1, i))]!;
-        return out.set(c.x, c.y, c.z);
-      };
-      // Which side its tip curls to (its suckers go on the inner side of the curl).
+      const pt = (i: number, out: THREE.Vector3): THREE.Vector3 => v3(J[Math.max(0, Math.min(J.length - 1, i))]!, out);
       const ult = J.length - 1;
-      pt(ult - 6, this.a);
-      pt(ult - 3, this.b);
-      pt(ult, this.p);
-      const fu = K.fuera[k]![ult]!;
-      const giro = Math.sign(this.b.clone().sub(this.a).cross(this.p.clone().sub(this.b)).dot(this.f.set(fu.x, fu.y, fu.z))) || 1;
       for (let r = 0; r < ANILLOS; r++) {
         const i = r >> 1;
         const mid = r & 1;
@@ -236,34 +367,36 @@ export class KrakenS2 {
         pt(Math.min(ult, i + 1), this.b);
         pt(Math.min(ult - 1, i - 1 + mid), this.a);
         this.T.copy(this.b).sub(this.a).normalize();
-        const fw = K.fuera[k]![Math.min(ult, i)]!;
-        this.f.set(fw.x, fw.y, fw.z);
-        // N: the wall's outward way, square to the arm; B: across the arm, along the wall.
+        v3(K.oral[k]![Math.min(ult, i)]!, this.f);
+        // N: its inner side (the suckers), square to the arm; B: across it.
         this.N.copy(this.f).addScaledVector(this.T, -this.f.dot(this.T)).normalize();
-        this.B.crossVectors(this.T, this.N).normalize();
+        // (B = N × T: the tube's faces turned outwards.)
+        this.B.crossVectors(this.N, this.T).normalize();
         const s = r / (ANILLOS - 1);
         const gi = K.grosor[Math.min(PIEZAS_BRAZO - 1, i)]!;
-        const rad = r === ANILLOS - 1 ? gi * 0.18 : (gi / 2) * (1 - 0.06 * mid) * (1 - 0.15 * s);
+        // Muscle (D165): each piece bulges a little between its joints.
+        const rad = r === ANILLOS - 1 ? gi * 0.18 : (gi / 2) * (1 + 0.07 * mid) * (1 - 0.15 * s);
         for (let j = 0; j <= RADIAL; j++) {
           const th = (j / RADIAL) * Math.PI * 2;
           const cx = Math.cos(th);
           const sy = Math.sin(th);
-          // A little flat against the wall, as an arm that clings.
-          const ox = this.N.x * cx * 0.85 + this.B.x * sy;
-          const oy = this.N.y * cx * 0.85 + this.B.y * sy;
-          const oz = this.N.z * cx * 0.85 + this.B.z * sy;
+          // A little flat on its inner side, where its suckers are.
+          const fl = cx > 0 ? 0.85 : 1;
+          const ox = this.N.x * cx * fl + this.B.x * sy;
+          const oy = this.N.y * cx * fl + this.B.y * sy;
+          const oz = this.N.z * cx * fl + this.B.z * sy;
           const v = r * (RADIAL + 1) + j;
           pos.setXYZ(v, this.p.x + ox * rad, this.p.y + oy * rad, this.p.z + oz * rad);
           nor.setXYZ(v, this.N.x * cx + this.B.x * sy, this.N.y * cx + this.B.y * sy, this.N.z * cx + this.B.z * sy);
         }
-        // Two suckers a piece, on the curl's inner side, turned a little to the wall (it clings with them).
+        // Two suckers a piece, in two rows on its inner side.
         if (mid && i < PIEZAS_BRAZO) {
-          for (const lado of [0.35, 0.75]) {
-            const sr = rad * (0.36 - 0.06 * lado);
-            this.s.copy(this.B).multiplyScalar(giro * 0.82).addScaledVector(this.N, lado > 0.5 ? 0.1 : -0.55).normalize();
-            const at = this.a.copy(this.p).addScaledVector(this.T, (lado - 0.5) * gi * 0.9).addScaledVector(this.s, rad * 0.8);
+          for (const lado of [-1, 1]) {
+            const sr = rad * 0.3;
+            this.s.copy(this.N).addScaledVector(this.B, lado * 0.45).normalize();
+            const at = this.w.copy(this.p).addScaledVector(this.T, lado * gi * 0.2).addScaledVector(this.s, rad * 0.86);
             this.q.setFromUnitVectors(z, this.s);
-            this.m.compose(at, this.q, this.b.set(sr, sr, sr * 1.3));
+            this.m.compose(at, this.q, this.a.set(sr, sr, sr * 1.3));
             this.ventosas.setMatrixAt(n++, this.m);
           }
         }
@@ -274,11 +407,11 @@ export class KrakenS2 {
     });
     this.ventosas.count = n;
     this.ventosas.instanceMatrix.needsUpdate = true;
+    if (this.placas) this.placas.instanceMatrix.needsUpdate = true;
   }
 
   /** Its head's middle now (the live checks), in the world. */
   cabezaEn(out: THREE.Vector3): THREE.Vector3 {
-    this.root.updateMatrixWorld();
-    return out.copy(v3(this.K.cabeza.c)).applyMatrix4(this.root.matrixWorld);
+    return v3(this.K.cabeza.c, out);
   }
 }

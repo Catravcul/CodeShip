@@ -1,6 +1,7 @@
 import { escalaAnaconda, tamanoAnaconda, type TamanoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
+import { fact } from "../data/sources";
 
 /**
  * THE PROTECTOR OF SANCTUARY 2: THE KRAKEN, A GIANT OCTOPUS OF HUGE HEAD (D150, D151, T115; before, D133–D134, T103;
@@ -19,16 +20,15 @@ import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
  * - grey-blue rough skin that changes colour and texture (Hanlon 2007), amber eyes that glow.
  * The legend stays as its story (Pontoppidan 1755: the sea monster of the Norwegian fishermen, «LEYENDA_KRAKEN»).
  *
- * Its size (D134, kept): as long as the anaconda of the 1 as she is in the game (3 569 m, 161 m thick): mantle, head and
- * arm, her length; an arm at its root, her thickness.
+ * Its size (D134, kept; D164): as long as the anaconda of the 1 as she is in the game (3 569 m): mantle, head and arm,
+ * her length; since D164 no mouth (its arms close all over its head's base), its arms twice as thick and 1,6 times as long
+ * for its body as before, the whole rescaled to her length.
  *
- * Where it lives (ours, T115): clinging to the upper dome of the ship of the 2 (3 075 m, ×3 since D146) like an octopus on
- * the roof of its den, its arms spread over the wall, its head and mantle bulging inwards, its eyes on the ship's middle
- * and the black hole; never on the axis (the crab's way to the top hatch) nor near the hatch, and all of it above the
- * planets' plane (the floors' bubbles, the Sun and the planets, the gates). Its guard: while a horseshoe crab grows in the
- * black hole it lies still and watches; while the crab swims out it keeps still and lets it by (up the axis); with the
- * cradle empty, by day it crawls slowly round the dome (round the hatch, by its arms and with pulses of its siphon's jet)
- * and by night it lies in wait, dark and still. Pure.
+ * Where it goes (D166, T124; before, T115, it clung to the dome): it swims a round through the WHOLE ship (data/
+ * ronda-kraken.ts), mantle first and its arms trailing: over the planets' plane, by every floors' bubble, the Sun, the
+ * gates and the black hole (the emblem's cradle), clear of all of them and of the crab's way up the axis. While the crab
+ * swims out it stops where it is and lets it by; by night it lies in wait, still. Its brains and hearts (D165) glow
+ * through its skin: a nerve cord down each arm with a ganglion per sucker, and its three hearts in its mantle. Pure.
  */
 export const FUENTES_KRAKEN = {
   pontoppidan: "Pontoppidan, E. 1755, The Natural History of Norway, Londres: A. Linde, parte II, cap. VIII («Of certain Sea-Monsters», el kraken), https://archive.org/details/naturalhistoryNc1Pont",
@@ -66,6 +66,17 @@ export const MENTE_PULPO = {
   label: "real",
 } as const;
 
+/** D165's sources (real). */
+export const FUENTES_KRAKEN_D165 = {
+  hochner: FUENTES_KRAKEN.hochner,
+  cerebro: FUENTES_KRAKEN.cerebro,
+  young: "Young, J. Z. 1963, The number and sizes of nerve cells in Octopus, Proceedings of the Zoological Society of London 140: 229–254, https://doi.org/10.1111/j.1469-7998.1963.tb01862.x",
+  wellsSmith: "Wells, M. J. y Smith, P. J. S. 1987, The performance of the octopus circulatory system: a triumph of engineering over design, Experientia 43: 487–499, https://doi.org/10.1007/BF02143577 (dos corazones branquiales y uno sistémico, en el manto)",
+  wells1979: "Wells, M. J. 1979, The heartbeat of Octopus vulgaris, Journal of Experimental Biology 78: 87–104, https://doi.org/10.1242/jeb.78.1.87 (40–50 latidos por minuto, ~500 g, 22 °C)",
+  kierSmith: "Kier, W. M. y Smith, K. K. 1985, Tongues, tentacles and trunks: the biomechanics of movement in muscular-hydrostats, Zoological Journal of the Linnean Society 83: 307–324, https://doi.org/10.1111/j.1096-3642.1985.tb01178.x",
+  kierStella: "Kier, W. M. y Stella, M. P. 2007, The arrangement and function of octopus arm musculature and connective tissue, Journal of Morphology 268: 831–843, https://doi.org/10.1002/jmor.10548 (fibras longitudinales, transversales y oblicuas alrededor del cordón nervioso)",
+} as const;
+
 /** The anaconda of the 1 as she is in the game (s1-anaconda.ts: her head as wide as the grown octopus'): the reference. */
 export const ANACONDA_JUEGO: TamanoAnaconda = tamanoAnaconda(escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO));
 
@@ -73,16 +84,24 @@ export const ANACONDA_JUEGO: TamanoAnaconda = tamanoAnaconda(escalaAnaconda(prop
 export const BRAZOS_KRAKEN = 14;
 /** The real octopus' arms, in mantle lengths (pulpo.ts, Jereb et al. 2016: ~3). */
 export const BRAZO_PULPO_REAL = proporciones(DIAS.adulto).brazo;
-/** Its head (mantle) for its arms, against the real octopus' (ficción, ours: twice, its intellect). */
-export const CABEZA_KRAKEN = 2;
+/** T115's kraken (D150), what D164 changes: arms of 1,5 mantles, as thick at their root as the anaconda; its head 0,3 L long. */
+export const KRAKEN_T115 = { brazo: BRAZO_PULPO_REAL / 2, cabezaLargo: 0.3 } as const;
+/**
+ * D164 (Berón, 2026-12-15: «sin boca… los brazos ocupan toda la base… el doble de anchos y 1,6 veces más largos»): its arms,
+ * for the same body, twice as thick and 1,6 times as long as T115's; then all of it rescaled to the anaconda's length (its
+ * proportions change, not its length). Ficción, ours.
+ */
+export const D164 = { ancho: 2, largo: 1.6 } as const;
 /** Its proportions in mantle lengths (ML; ours, from the real octopus: mantle 0,6 ML wide, head 0,5 — the kraken's, rounder). */
 export const PROPORCION_KRAKEN = {
-  brazo: BRAZO_PULPO_REAL / CABEZA_KRAKEN,
+  brazo: D164.largo * KRAKEN_T115.brazo,
   manto: { ancho: 0.8, hondo: 0.6 },
-  cabeza: { largo: 0.3, ancho: 0.62, hondo: 0.48 },
+  cabeza: { largo: KRAKEN_T115.cabezaLargo, ancho: 0.62, hondo: 0.48 },
   /** Its eyes' diameter (real adult: 0,12 ML, pulpo.ts). */
   ojo: proporciones(DIAS.adulto).ojo,
 } as const;
+/** Its head (mantle) for its arms, against the real octopus' (ficción: still bigger than a real one's for its arms). */
+export const CABEZA_KRAKEN = BRAZO_PULPO_REAL / PROPORCION_KRAKEN.brazo;
 /** Pieces of each arm and how much it thins to the tip (ours). */
 export const PIEZAS_BRAZO = 32;
 export const AFILA_BRAZO = 0.86;
@@ -95,14 +114,20 @@ export interface TallaKraken {
   readonly total: number;
 }
 
-/** THE RULE (D134, T115): mantle, head and arm, the reference's length; an arm at its root, its thickness. */
+/** T115's mantle length for a reference length (its arms 1,5 ML, its head 0,3). */
+const mantoT115 = (largo: number): number => largo / (1 + KRAKEN_T115.cabezaLargo + KRAKEN_T115.brazo);
+
+/**
+ * THE RULE (D134, T115; D164): mantle, head and arm, the reference's length; an arm at its root, `D164.ancho` times as thick
+ * for its body as T115's (which was as thick as the reference).
+ */
 export function tallaKraken(ref: { readonly largo: number; readonly grosor: number } = ANACONDA_JUEGO): TallaKraken {
   const P = PROPORCION_KRAKEN;
   const ml = ref.largo / (1 + P.cabeza.largo + P.brazo);
   return {
     manto: { largo: ml, ancho: P.manto.ancho * ml, hondo: P.manto.hondo * ml },
     cabeza: { largo: P.cabeza.largo * ml, ancho: P.cabeza.ancho * ml, hondo: P.cabeza.hondo * ml },
-    brazo: { largo: P.brazo * ml, grosor: ref.grosor },
+    brazo: { largo: P.brazo * ml, grosor: D164.ancho * ref.grosor * (ml / mantoT115(ref.largo)) },
     ojo: P.ojo * ml,
     total: ref.largo,
   };
@@ -119,10 +144,53 @@ export const FORMA_KRAKEN = {
   brazo: PROPORCION_KRAKEN.brazo,
   grosor: TALLA_KRAKEN.brazo.grosor / TALLA_KRAKEN.manto.largo,
   ojo: PROPORCION_KRAKEN.ojo,
+  /** D164: no mouth nor beak (its arms close over the head's base). */
+  boca: false,
 } as const;
+
+/**
+ * ITS ARMS' CROWN (D164): the ring of their roots, in L, so that the arms, side by side all round with no gap (`libre` 0°),
+ * fill the head's whole base out to its rim; the middle, where a mouth would be, is closed by the web between them (real:
+ * the octopus' interbrachial web; here it covers all, ficción).
+ */
+export const CORONA = { raiz: PROPORCION_KRAKEN.cabeza.ancho / 2 - FORMA_KRAKEN.grosor / 2, libre: 0, cerrada: true } as const;
 
 /** Piece i's thickness, in L (thinning to the tip). */
 export const grosorPieza = (i: number): number => FORMA_KRAKEN.grosor * (1 - (AFILA_BRAZO * i) / (PIEZAS_BRAZO - 1));
+
+/** Each arm's angle round its crown (rad), evenly all round (D164: a closed crown). */
+export const anguloBrazo = (k: number): number => (2 * Math.PI * k) / BRAZOS_KRAKEN + (CORONA.libre * Math.PI) / 180;
+
+/**
+ * D165 (Berón, 2026-12-15: «¿los tentáculos llevan cerebros y corazones?»): what is real and what we add.
+ * - BRAINS, in part: two thirds of its ~500 million neurons are in its arms; each arm has an axial nerve cord down its
+ *   middle with a ganglion over each sucker, that moves the arm without the central brain (real).
+ * - HEARTS, not in its arms: three in its mantle, two branchial ones at the gills' bases and a systemic one between them
+ *   (real); they beat at ~40–50 a minute in a 0,5 kg octopus at 22 °C (real, Wells 1979).
+ * - MUSCLE: its arms are a muscular hydrostat (no bones: muscle that keeps its volume), with longitudinal, transverse and
+ *   oblique fibres round the nerve cord (real); the mantle, circular fibres (real).
+ * That the cords, the ganglia and the hearts glow through its skin is ours.
+ */
+export const NERVIOS_KRAKEN = {
+  cordon: fact("un cordón nervioso axial por el centro de cada brazo, con un ganglio sobre cada ventosa, que mueve el brazo sin el cerebro central", "real", `${FUENTES_KRAKEN_D165.hochner}; ${FUENTES_KRAKEN_D165.young}`),
+  enBrazos: fact(2 / 3, "real", `${FUENTES_KRAKEN_D165.hochner}; ${FUENTES_KRAKEN_D165.cerebro}`, "dos tercios de sus ~500 millones de neuronas"),
+  /** Ganglia drawn per arm: one per sucker (two rows, one sucker each side of every piece). */
+  gangliosPorBrazo: fact(2 * PIEZAS_BRAZO, "ficcion", "nuestro: una por ventosa dibujada (el real tiene ~240 ventosas por brazo)", "uno por ventosa, real"),
+  brillan: fact(true, "ficcion", "nuestro (D165): brillan a través de la piel"),
+} as const;
+export const CORAZONES_KRAKEN = {
+  branquiales: fact(2, "real", `${FUENTES_KRAKEN_D165.wellsSmith}; ${FUENTES_KRAKEN_D165.cerebro}`, "uno en la base de cada branquia: bombean la sangre por las branquias"),
+  sistemico: fact(1, "real", `${FUENTES_KRAKEN_D165.wellsSmith}`, "entre los dos: la manda al cuerpo"),
+  enBrazos: fact(0, "real", `${FUENTES_KRAKEN_D165.wellsSmith}`, "ninguno en los brazos"),
+  latidosMin: fact(45, "real", FUENTES_KRAKEN_D165.wells1979, "40–50 por minuto, pulpo de ~500 g a 22 °C"),
+  brillan: fact(true, "ficcion", "nuestro (D165): laten y brillan a través de la piel del manto"),
+} as const;
+export const MUSCULO_KRAKEN = {
+  hidrostato: fact("sus brazos son un hidrostato muscular: sin huesos, músculo que guarda su volumen; al contraer las fibras transversales el brazo se alarga, las longitudinales lo acortan y lo doblan, las oblicuas lo tuercen", "real", `${FUENTES_KRAKEN_D165.kierSmith}; ${FUENTES_KRAKEN_D165.kierStella}`),
+  fibras: fact(["longitudinales", "transversales", "oblicuas"] as const, "real", FUENTES_KRAKEN_D165.kierStella),
+  manto: fact("el manto, de fibras circulares que lo cierran para el chorro", "real", FUENTES_KRAKEN.wells),
+  marcado: fact(true, "ficcion", "nuestro (D165): las fibras se marcan en la piel de los brazos y el manto"),
+} as const;
 
 export interface P3 {
   readonly x: number;
@@ -140,132 +208,235 @@ export interface Elipsoide {
 }
 
 /**
- * ITS PLACE IN THE SHIP (ours, T115): the middle of its arms' crown on the dome `polarBoca`° from the top pole, `pared` m
- * off the wall; its head over the crown and its mantle on, towards the pole; nothing of it under `suelo` m over the
- * sphere's middle (the planets' plane and their orbits reach ~750 m over it) nor nearer the axis than `eje` m.
+ * THE CRAB'S WAY in the upper half (T120; kept by D166): up the axis to the top hatch. The kraken keeps out of the
+ * column of `eje` m round the axis over `suelo` m above the sphere's middle (data/criadero-limulo.ts routes the crab
+ * into it).
  */
-export const NAVE_KRAKEN = { polarBoca: 40, pared: 30, suelo: 900, eje: 250 } as const;
-/** Its arms' crown: the ring of their roots, in L (ours) and the arc (°) left free over the head and mantle. */
-export const CORONA = { raiz: 0.17, libre: 70 } as const;
-
-/** Its heights in a sphere of radius `r`, m over its middle: its mantle's middle and its arms' crown. */
-export const alturasKraken = (r: number, T: TallaKraken = TALLA_KRAKEN): { readonly mantoY: number; readonly bocaY: number } => {
-  const pc = (NAVE_KRAKEN.polarBoca * Math.PI) / 180;
-  const pm = pc - posManto(T) / r;
-  return { mantoY: (r - NAVE_KRAKEN.pared - T.manto.hondo / 2) * Math.cos(pm), bocaY: (r - NAVE_KRAKEN.pared) * Math.cos(pc) };
-};
-/** How far, along the wall, its mantle's middle is from its crown (m): the head, then the mantle (overlapping 15 %). */
-const posManto = (T: TallaKraken): number => 0.85 * (T.cabeza.largo / 2 + T.manto.largo / 2);
-
-/** Each arm's angle on the wall (rad, from the pole's way, towards its east), all round but over its head (ours). */
-export const anguloBrazo = (k: number): number => {
-  const l = (CORONA.libre * Math.PI) / 180;
-  return l + ((2 * Math.PI - 2 * l) * k) / (BRAZOS_KRAKEN - 1);
-};
+export const NAVE_KRAKEN = { suelo: 900, eje: 250 } as const;
 
 /**
- * How it moves (ours, from the octopus' own way, Wells 1978; Hochner 2012): each arm bends away from the low wall, waves
- * a little (a wave down it), explores with its tip (a slow sweep of its own) and curls it. `vivo` 0–1: how much it moves
- * (0, still).
+ * How it moves (ours, from the octopus' own way, Wells 1978; Hochner 2012): it swims mantle first, its arms trailing
+ * behind it; from their closed crown they open a little (`abre`, L, by half their length: each arm seen apart) and trail
+ * on; they wave (a wave down them) and each explores with its tip (a slow sweep of its own). `vivo` 0–1: how much they
+ * move (0, still).
  */
-export const MUEVE_KRAKEN = { ola: 0.22, olaM: 760, olaS: 14, explora: 0.28, exploraS: 90, rizo: 1.35 * Math.PI, rizoDesde: 0.66, alza: 0.9 } as const;
+export const MUEVE_KRAKEN = { ola: 0.04, olaM: 700, olaS: 12, explora: 0.05, exploraS: 80, abre: 0.2 } as const;
+/** How far from its round's line each arm is at x (0–1 of its length), with no wave: out from its crown, then on. */
+const rhoBrazo = (x: number, raiz: number, ml: number): number => {
+  const u = Math.min(1, x / 0.5);
+  return raiz + MUEVE_KRAKEN.abre * ml * u * u * (3 - 2 * u);
+};
 
 export interface KrakenEnNave {
-  /** Its crown's middle, and its heading (the azimuth where it clings, from +x towards +z, as data/esfera.ts). */
-  readonly boca: P3;
-  readonly yaw: number;
+  /** Its crown's middle (the base of its head, where its arms meet: no mouth, D164). */
+  readonly corona: P3;
+  /** Where it swims to (unit), and its back (unit; away from the ship's middle). */
+  readonly rumbo: P3;
+  readonly dorso: P3;
+  /** Its axes: across, along (head to mantle's tip: it swims this way) and its back. */
   readonly manto: Elipsoide;
   readonly cabeza: Elipsoide;
-  /** Its eyes' middles and radius (they look at the ship's middle). */
+  /** Its eyes' middles and radius. */
   readonly ojos: readonly [P3, P3];
   readonly ojoR: number;
   /** Each arm's joints, root first and tip last (PIEZAS_BRAZO + 1 points, one piece apart). */
   readonly brazos: readonly (readonly P3[])[];
   /** Each piece's thickness, m. */
   readonly grosor: readonly number[];
-  /** The wall's outward normal at each joint (its suckers face it: it clings). */
-  readonly fuera: readonly (readonly P3[])[];
+  /** Where each joint's suckers face (unit; the arm's oral side, into the bundle). */
+  readonly oral: readonly (readonly P3[])[];
+  /** Its three hearts (D165): the branchial ones and the systemic one, in its mantle, and their radius (m). */
+  readonly corazones: readonly { readonly id: "branquial-izq" | "branquial-der" | "sistemico"; readonly c: P3; readonly r: number }[];
 }
 
 const add = (a: P3, b: P3, k = 1): P3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
+const sub = (a: P3, b: P3): P3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const sc = (a: P3, k: number): P3 => ({ x: a.x * k, y: a.y * k, z: a.z * k });
-const norm = (a: P3): P3 => sc(a, 1 / (Math.hypot(a.x, a.y, a.z) || 1));
+const len = (a: P3): number => Math.hypot(a.x, a.y, a.z);
+const norm = (a: P3): P3 => sc(a, 1 / (len(a) || 1));
+const cross = (a: P3, b: P3): P3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const dot = (a: P3, b: P3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const lerp = (a: P3, b: P3, f: number): P3 => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f });
+/** v turned round the unit axis u by angle a. */
+const gira = (v: P3, u: P3, a: number): P3 => add(add(sc(v, Math.cos(a)), cross(u, v), Math.sin(a)), u, dot(u, v) * (1 - Math.cos(a)));
 
-/** The frame on the sphere at polar angle `p` and azimuth `a`: outward, towards the pole and east (round +y). */
-function marco(p: number, a: number): { fuera: P3; norte: P3; este: P3 } {
-  return {
-    fuera: { x: Math.sin(p) * Math.cos(a), y: Math.cos(p), z: Math.sin(p) * Math.sin(a) },
-    norte: { x: -Math.cos(p) * Math.cos(a), y: Math.sin(p), z: -Math.cos(p) * Math.sin(a) },
-    este: { x: -Math.sin(a), y: 0, z: Math.cos(a) },
-  };
+/**
+ * ITS ROUND (D166): a closed smooth way through the ship (Catmull-Rom through its waypoints), every `paso` m, with its
+ * frame at each point: where it goes, its back (away from the ship's middle, carried along without twisting) and across.
+ */
+export interface RondaKraken {
+  readonly centro: P3;
+  readonly paso: number;
+  /** Its length, m. */
+  readonly largo: number;
+  readonly p: readonly P3[];
+  readonly t: readonly P3[];
+  readonly a: readonly P3[];
+  readonly b: readonly P3[];
 }
 
-/** A point on the wall (u m east, v m north of the crown's foot along the wall, as a map), `h` m in from it. */
-function enPared(E: Esfera, yaw: number, u: number, v: number, h: number): { p: P3; fuera: P3 } {
-  const pc = (NAVE_KRAKEN.polarBoca * Math.PI) / 180;
-  const M = marco(pc, yaw);
-  const d = Math.hypot(u, v);
-  const a = d / E.r;
-  const t = d > 0 ? norm(add(sc(M.este, u), M.norte, v)) : M.norte;
-  const f = add(sc(M.fuera, Math.cos(a)), t, Math.sin(a));
-  return { p: add(E, f, E.r - h), fuera: f };
+export function rondaCerrada(way: readonly P3[], centro: P3, paso = 20): RondaKraken {
+  const n = way.length;
+  const P = (i: number): P3 => way[((i % n) + n) % n]!;
+  // Centripetal Catmull-Rom (no cusps nor loops), densely.
+  const denso: P3[] = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = P(i - 1);
+    const p1 = P(i);
+    const p2 = P(i + 1);
+    const p3 = P(i + 2);
+    const t1 = Math.sqrt(len(sub(p1, p0))) || 1e-6;
+    const t2 = t1 + (Math.sqrt(len(sub(p2, p1))) || 1e-6);
+    const t3 = t2 + (Math.sqrt(len(sub(p3, p2))) || 1e-6);
+    const m = 80;
+    for (let k = 0; k < m; k++) {
+      const u = t1 + ((t2 - t1) * k) / m;
+      const A1 = add(sc(p0, (t1 - u) / t1), p1, u / t1);
+      const A2 = add(sc(p1, (t2 - u) / (t2 - t1)), p2, (u - t1) / (t2 - t1));
+      const A3 = add(sc(p2, (t3 - u) / (t3 - t2)), p3, (u - t2) / (t3 - t2));
+      const B1 = add(sc(A1, (t2 - u) / t2), A2, u / t2);
+      const B2 = add(sc(A2, (t3 - u) / (t3 - t1)), A3, (u - t1) / (t3 - t1));
+      denso.push(add(sc(B1, (t2 - u) / (t2 - t1)), B2, (u - t1) / (t2 - t1)));
+    }
+  }
+  denso.push(denso[0]!);
+  // Every `paso` m along it.
+  const acc = [0];
+  for (let i = 1; i < denso.length; i++) acc.push(acc[i - 1]! + len(sub(denso[i]!, denso[i - 1]!)));
+  const total = acc[acc.length - 1]!;
+  const N = Math.max(8, Math.round(total / paso));
+  const d = total / N;
+  const p: P3[] = [];
+  let j = 1;
+  for (let i = 0; i < N; i++) {
+    const s = i * d;
+    while (j < acc.length - 1 && acc[j]! < s) j++;
+    const f = (s - acc[j - 1]!) / (acc[j]! - acc[j - 1]! || 1);
+    p.push(lerp(denso[j - 1]!, denso[j]!, f));
+  }
+  const t = p.map((_, i) => norm(sub(p[(i + 1) % N]!, p[(i - 1 + N) % N]!)));
+  // Its back: away from the middle at the start, then carried along (each the one before, square to the new heading),
+  // and the twist left at the end spread over the round so it closes.
+  const fuera = (i: number): P3 => {
+    const r = sub(p[i]!, centro);
+    return norm(sub(r, sc(t[i]!, dot(r, t[i]!))));
+  };
+  const a: P3[] = [fuera(0)];
+  for (let i = 1; i <= N; i++) {
+    const ti = t[i % N]!;
+    const prev = a[i - 1]!;
+    a.push(norm(sub(prev, sc(ti, dot(prev, ti)))));
+  }
+  const fin = a[N]!;
+  const giro = Math.atan2(dot(cross(fin, a[0]!), t[0]!), dot(fin, a[0]!));
+  const aa = a.slice(0, N).map((v, i) => norm(gira(v, t[i]!, (giro * i) / N)));
+  // Kept turned towards «away from the middle» (its back to the wall, its belly to the ship's middle) where that is clear.
+  const af = aa.map((v, i) => {
+    const r = sub(p[i]!, centro);
+    const q = sub(r, sc(t[i]!, dot(r, t[i]!)));
+    const w = len(q) / (len(r) || 1);
+    return w > 0.3 ? norm(add(sc(v, 1 - w), norm(q), w)) : v;
+  });
+  // (Smoothed a little, so its back never swings fast.)
+  const suave = af.map((_, i) => {
+    let acc2: P3 = { x: 0, y: 0, z: 0 };
+    for (let k = -6; k <= 6; k++) acc2 = add(acc2, af[(i + k + N) % N]!);
+    const ti = t[i]!;
+    return norm(sub(acc2, sc(ti, dot(acc2, ti))));
+  });
+  const b = suave.map((v, i) => norm(cross(t[i]!, v)));
+  return { centro, paso: d, largo: total, p, t, a: suave, b };
 }
 
-/** Where it clings in the sphere E at azimuth `yaw`, at time `t` (s), moving `vivo` (0–1): its body and its arms. */
-export function krakenEnNave(E: Esfera, yaw: number, t = 0, vivo = 1, T: TallaKraken = TALLA_KRAKEN): KrakenEnNave {
-  const pc = (NAVE_KRAKEN.polarBoca * Math.PI) / 180;
-  const pa = NAVE_KRAKEN.pared;
-  const boca = enPared(E, yaw, 0, 0, pa + T.brazo.grosor / 2).p;
-  const cuerpo = (v: number, s: { ancho: number; hondo: number; largo: number }): Elipsoide => {
-    const p = pc - v / E.r;
-    const M = marco(p, yaw);
-    return { c: add(E, M.fuera, E.r - pa - s.hondo / 2), ejes: [M.este, M.norte, sc(M.fuera, -1)], semi: [s.ancho / 2, s.largo / 2, s.hondo / 2] };
+/** Where on its round at `s` m (wrapping round): the point and its frame. */
+export function enRonda(R: RondaKraken, s: number): { p: P3; t: P3; a: P3; b: P3 } {
+  const N = R.p.length;
+  const u = ((((s / R.paso) % N) + N) % N);
+  const i = Math.floor(u);
+  const f = u - i;
+  const k = (i + 1) % N;
+  const t = norm(lerp(R.t[i]!, R.t[k]!, f));
+  const a0 = lerp(R.a[i]!, R.a[k]!, f);
+  const a = norm(sub(a0, sc(t, dot(a0, t))));
+  return { p: lerp(R.p[i]!, R.p[k]!, f), t, a, b: norm(cross(t, a)) };
+}
+
+/** How far, along its way, its mantle's middle is from its head's (m): overlapping 15 %. */
+const posManto = (T: TallaKraken): number => 0.85 * (T.cabeza.largo / 2 + T.manto.largo / 2);
+
+/** The farthest any of it gets from the line of its round (m): its mantle's half width, or an arm at its widest. */
+export function radioKraken(T: TallaKraken = TALLA_KRAKEN): number {
+  const ml = T.manto.largo;
+  const M = MUEVE_KRAKEN;
+  let brazo = 0;
+  for (let i = 0; i <= 40; i++) brazo = Math.max(brazo, rhoBrazo(i / 40, CORONA.raiz * ml, ml) + (grosorPieza((i / 40) * (PIEZAS_BRAZO - 1)) * ml) / 2);
+  brazo += (M.ola + M.explora) * ml;
+  return Math.max(T.manto.ancho / 2, T.manto.hondo / 2, T.cabeza.ancho / 2, brazo);
+}
+
+/**
+ * ITS BODY at `s` m along its round, at time `t` (s), moving `vivo` (0–1): mantle first (it swims to `s`), its head
+ * behind, its arms' crown at the head's base and its arms trailing along the round behind it.
+ */
+export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: TallaKraken = TALLA_KRAKEN): KrakenEnNave {
+  const ml = T.manto.largo;
+  const cuerpo = (d: number, e: { ancho: number; hondo: number; largo: number }): Elipsoide => {
+    const f = enRonda(R, s - d);
+    return { c: f.p, ejes: [f.b, f.t, f.a], semi: [e.ancho / 2, e.largo / 2, e.hondo / 2] };
   };
-  const cabeza = cuerpo(0, T.cabeza);
-  const manto = cuerpo(posManto(T), T.manto);
-  // Its eyes: on the head's sides, a little to the front (inwards) and up (ours: they look at the ship's middle).
+  const dManto = ml / 2;
+  const manto = cuerpo(dManto, T.manto);
+  const cabeza = cuerpo(dManto + posManto(T), T.cabeza);
+  const sc0 = s - dManto - posManto(T) - T.cabeza.largo / 2;
+  const fc = enRonda(R, sc0);
+  // Its eyes: on the head's sides, a little up (its back) and forward.
   const [ex, ey, ez] = cabeza.ejes;
-  const ojos = ([-1, 1] as const).map((s) => add(add(add(cabeza.c, ex, s * cabeza.semi[0] * 0.62), ey, cabeza.semi[1] * 0.3), ez, cabeza.semi[2] * 0.72)) as unknown as [P3, P3];
+  const ojos = ([-1, 1] as const).map((k) => add(add(add(cabeza.c, ex, k * cabeza.semi[0] * 0.62), ey, cabeza.semi[1] * 0.3), ez, cabeza.semi[2] * 0.72)) as unknown as [P3, P3];
+  // Its hearts (D165, real places): the branchial ones at the gills' bases, on its sides towards its head, and the
+  // systemic one between them, all on its belly's side of its mantle.
+  const [mx, my, mz] = manto.ejes;
+  const hr = T.manto.ancho * 0.07;
+  const enManto = (x: number, y: number, z: number): P3 => add(add(add(manto.c, mx, x * manto.semi[0]), my, y * manto.semi[1]), mz, z * manto.semi[2]);
+  const corazones = [
+    { id: "branquial-izq" as const, c: enManto(-0.42, -0.45, -0.5), r: hr },
+    { id: "branquial-der" as const, c: enManto(0.42, -0.45, -0.5), r: hr },
+    { id: "sistemico" as const, c: enManto(0, -0.3, -0.55), r: hr * 1.3 },
+  ];
   const L = T.brazo.largo;
-  const rad = (s: number): number => (T.brazo.grosor / 2) * (1 - AFILA_BRAZO * Math.min(1, s / L));
   const l = L / PIEZAS_BRAZO;
   const Mv = MUEVE_KRAKEN;
+  const raiz = CORONA.raiz * ml;
+  const n = 220;
+  const ds = (1.25 * L) / n;
+  const marcos = Array.from({ length: n + 1 }, (_, j) => enRonda(R, sc0 - j * ds));
   const brazos: P3[][] = [];
-  const fuera: P3[][] = [];
+  const oral: P3[][] = [];
   for (let k = 0; k < BRAZOS_KRAKEN; k++) {
-    const al = anguloBrazo(k);
-    // Bend away from the low wall, to its side (east or west), more the further south it starts.
-    const lado = Math.sin(al) >= 0 ? 1 : -1;
-    const destino = lado > 0 ? Math.PI / 2 : (3 * Math.PI) / 2;
-    const dobla = 0.95 * (destino - al);
-    const rizo = (k % 2 ? 1 : -1) * Mv.rizo;
-    const N = 200;
-    const ds = L / N;
-    let u = Math.sin(al) * CORONA.raiz * T.manto.largo;
-    let v = Math.cos(al) * CORONA.raiz * T.manto.largo;
+    const th = anguloBrazo(k);
+    const explora = vivo * Mv.explora * ml * Math.sin((2 * Math.PI * t) / Mv.exploraS + 1.7 * k);
     const linea: P3[] = [];
-    const normales: P3[] = [];
-    const explora = vivo * Mv.explora * Math.sin((2 * Math.PI * t) / Mv.exploraS + 1.7 * k);
-    for (let j = 0; j <= N; j++) {
-      const s = j * ds;
-      const x = s / L;
-      const enRizo = Math.max(0, (x - Mv.rizoDesde) / (1 - Mv.rizoDesde));
-      const ola = vivo * Mv.ola * x * Math.sin((2 * Math.PI * s) / Mv.olaM - (2 * Math.PI * t) / Mv.olaS + 1.3 * k);
-      const psi = al + dobla * x + explora * x * x + rizo * enRizo * enRizo + ola;
-      // Its tip rises off the wall as it curls (ours: «explora»).
-      const h = pa + rad(s) + Mv.alza * T.brazo.grosor * enRizo * enRizo;
-      const w = enPared(E, yaw, u, v, h);
-      linea.push(w.p);
-      normales.push(w.fuera);
-      u += Math.sin(psi) * ds;
-      v += Math.cos(psi) * ds;
+    for (let j = 0; j <= n; j++) {
+      const d = j * ds;
+      const x = Math.min(1, d / L);
+      const f = marcos[j]!;
+      const radial = add(sc(f.a, Math.cos(th)), f.b, Math.sin(th));
+      const lado = add(sc(f.a, -Math.sin(th)), f.b, Math.cos(th));
+      const ola = vivo * Mv.ola * ml * x * Math.sin((2 * Math.PI * d) / Mv.olaM - (2 * Math.PI * t) / Mv.olaS + 1.3 * k);
+      const rho = rhoBrazo(x, raiz, ml) + explora * x * x;
+      linea.push(add(add(f.p, radial, rho), lado, ola));
     }
     const cadena = caminar(linea, l, PIEZAS_BRAZO);
     brazos.push(cadena);
-    fuera.push(cadena.map((p) => norm({ x: p.x - E.x, y: p.y - E.y, z: p.z - E.z })));
+    // Its suckers face into the bundle (towards the line of its round).
+    oral.push(cadena.map((q, i) => {
+      const f = marcos[Math.min(n, Math.round((i * l) / ds))]!;
+      const w = sub(f.p, q);
+      const v = sub(w, sc(f.t, dot(w, f.t)));
+      return len(v) > 1e-6 ? norm(v) : sc(add(sc(f.a, Math.cos(th)), f.b, Math.sin(th)), -1);
+    }));
   }
-  const grosor = Array.from({ length: PIEZAS_BRAZO }, (_, i) => grosorPieza(i) * escalaKraken(T));
-  return { boca, yaw, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, fuera };
+  const grosor = Array.from({ length: PIEZAS_BRAZO }, (_, i) => grosorPieza(i) * ml);
+  return { corona: fc.p, rumbo: enRonda(R, s).t, dorso: enRonda(R, s).a, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, oral, corazones };
 }
 
 /** `n` pieces of length `l` from the polyline's first point, each ending on the polyline (a chain laid along it). */
@@ -305,7 +476,6 @@ const segDist = (p: P3, a: P3, b: P3): number => {
   const t = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / L2)) : 0;
   return Math.hypot(p.x - a.x - d.x * t, p.y - a.y - d.y * t, p.z - a.z - d.z * t);
 };
-const dot = (a: P3, b: P3): number => a.x * b.x + a.y * b.y + a.z * b.z;
 
 /** How far a point is from an ellipsoid (m; under 0, inside): along the ray from its middle (a slight overestimate off its axes). */
 export function distanciaElipsoide(p: P3, e: Elipsoide): number {
@@ -324,8 +494,8 @@ export function distanciaAlKraken(p: P3, K: KrakenEnNave): number {
 }
 
 /**
- * THE CRAB'S WAY OUT past it (ours, T115): straight up the axis from the cradle `desde` to the hatch `hasta` (the kraken
- * clings to the dome away from the axis and lets it by). Checked in kraken.test.ts and emblema-s2.test.ts.
+ * THE CRAB'S WAY OUT past it (ours, T115): straight up the axis from the cradle `desde` to the hatch `hasta` (its round
+ * keeps out of the axis' column, D166, and it stops while the crab goes). Checked in kraken.test.ts and emblema-s2.test.ts.
  */
 export function salidaCangrejo(E: Esfera, _yaw: number, desde: P3, hasta: P3): P3[] {
   return [desde, { x: E.x, y: desde.y, z: E.z }, { x: E.x, y: hasta.y, z: E.z }, hasta];
@@ -337,37 +507,38 @@ export interface TramoKraken {
   readonly label: string;
   /** How much its arms move (0–1). */
   readonly vivo: number;
+  /** Whether it swims its round (D166) or keeps still where it is. */
+  readonly nada: boolean;
 }
-/** Its hours (ours): by day it crawls round the dome, by night it lies in wait (the octopus' quiet sleep, Medeiros et al. 2021). */
+/** Its hours (ours): by day it swims its round, by night it lies in wait (the octopus' quiet sleep, Medeiros et al. 2021). */
 export const NOCHE_KRAKEN = { desde: 20, hasta: 6 } as const;
 
 /** What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`). */
 export function tramoKraken(hour: number, cuna: boolean, sale = false): TramoKraken {
-  if (sale) return { que: "deja-pasar", vivo: 0.2, label: "Deja pasar al cangrejo herradura que sale: agarrado a la cúpula, quieto y pálido, lo sigue con los ojos mientras sube por el eje hasta la compuerta de arriba" };
-  if (cuna) return { que: "guarda", vivo: 0.35, label: "Guarda la cuna del emblema: agarrado a la cúpula como un pulpo en el techo de su guarida, con sus ojos ámbar en el agujero negro donde se gesta un cangrejo herradura; las puntas de sus brazos tantean la pared" };
+  if (sale) return { que: "deja-pasar", vivo: 0.2, nada: false, label: "Deja pasar al cangrejo herradura que sale: se para donde está, lejos del eje, quieto y pálido, y lo sigue con los ojos mientras sube hasta la compuerta de arriba" };
+  if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: "Guarda la cuna del emblema y toda la nave: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura" };
   const h = ((hour % 24) + 24) % 24;
-  if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, label: "De noche, al acecho: quieto, oscuro y con la piel erizada en papilas, como la roca de la cúpula (el camuflaje del pulpo)" };
-  return { que: "ronda", vivo: 1, label: "Ronda la compuerta de arriba: repta por la cúpula con sus catorce brazos, que exploran la pared con las puntas, y a ratos se impulsa con un chorro del sifón" };
+  if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo)" };
+  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave: nada con el manto por delante y los catorce brazos detrás, por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos se impulsa con un chorro del sifón" };
 }
 
-/** How fast it crawls round the dome by day (ours: its crown at ~4 m/s, with a jet of its siphon every 30 s, up to ~16 m/s). */
-export const VEL_KRAKEN = 4;
-export const CHORRO_KRAKEN = { cadaS: 30, dura: 0.2, vel: 16 } as const;
-/** Its speed at time t (s): crawling, and a jet now and then. */
+/** How fast it swims its round (ours: ~8 m/s, with a jet of its siphon every 30 s, up to ~20 m/s). */
+export const VEL_KRAKEN = 8;
+export const CHORRO_KRAKEN = { cadaS: 30, dura: 0.2, vel: 20 } as const;
+/** Its speed at time t (s): swimming, and a jet now and then. */
 export const velKraken = (t: number): number => {
   const f = (((t % CHORRO_KRAKEN.cadaS) + CHORRO_KRAKEN.cadaS) % CHORRO_KRAKEN.cadaS) / CHORRO_KRAKEN.cadaS;
   return f < CHORRO_KRAKEN.dura ? VEL_KRAKEN + (CHORRO_KRAKEN.vel - VEL_KRAKEN) * Math.sin((Math.PI * f) / CHORRO_KRAKEN.dura) : VEL_KRAKEN;
 };
 /** Whether its siphon jets at time t. */
 export const chorroKraken = (t: number): boolean => velKraken(t) > VEL_KRAKEN + 1e-9;
-/** Its turn round the axis in dt at time t (rad). */
-export const giroKraken = (dt: number, E: Esfera, t = 0): number =>
-  (velKraken(t) * dt) / ((E.r - NAVE_KRAKEN.pared) * Math.sin((NAVE_KRAKEN.polarBoca * Math.PI) / 180));
+/** How far along its round it swims in dt at time t (m). */
+export const avanceKraken = (dt: number, t = 0): number => velKraken(t) * dt;
 
 /**
- * PHASE 2 (D151, prepared, OFF): armour plates over its head and mantle (Berón: «placas encima que harían de armadura»).
- * Ours: rows of overlapping plates on the mantle's outer face, like scales laid from the head back. While `activa` is
- * false nothing is drawn; the plates are worked out and checked (kraken.test.ts) so turning it on is one switch.
+ * PHASE 2 (D151, prepared, OFF): armour plates over its mantle (Berón: «placas encima que harían de armadura»). Ours: rows
+ * of overlapping plates on the mantle's back, like scales laid from the head back. While `activa` is false nothing is
+ * drawn; the plates are worked out and checked (kraken.test.ts) so turning it on is one switch.
  */
 export const ARMADURA_KRAKEN = { activa: false, filas: 5, porFila: 7, grosor: 18, cubre: 0.8 } as const;
 export interface Placa {
@@ -377,12 +548,12 @@ export interface Placa {
   /** Its half sizes, m: across, along, thick. */
   readonly semi: readonly [number, number, number];
 }
-/** The plates of its armour (phase 2) on its mantle, laid over its outer half. */
+/** The plates of its armour (phase 2) on its mantle, laid over its back. */
 export function placasArmadura(K: KrakenEnNave, A: { readonly filas: number; readonly porFila: number; readonly grosor: number; readonly cubre: number } = ARMADURA_KRAKEN): Placa[] {
   const e = K.manto;
   const out: Placa[] = [];
   for (let f = 0; f < A.filas; f++) {
-    // Rows from the head end to the tip (the mantle's own −y to +y), over its inner face (its +z: towards the ship's middle).
+    // Rows from the head end to the tip (the mantle's own −y to +y), over its back (its +z).
     const b = -A.cubre + (2 * A.cubre * (f + 0.5)) / A.filas;
     for (let i = 0; i < A.porFila; i++) {
       const a = (-0.4 + (0.8 * (i + 0.5)) / A.porFila) * Math.PI;
@@ -403,8 +574,8 @@ export function placasArmadura(K: KrakenEnNave, A: { readonly filas: number; rea
  * - `bolasKraken`: balls that cover all of it (each arm, two pieces a ball; its head and mantle, a ball as wide as their
  *   longest half), for whoever keeps out of balls (the fauna, application/fauna-abisal.ts `aire`). Conservative.
  * - `esquivaKraken`: a way (the maestros' and her flights, as polylines) bent so that it never comes within `margen` m
- *   of it: a stretch that would cross it goes down under it (all of it is over its lowest point, `bajoKraken`), across
- *   and up again; from among its arms, out towards the ship's middle first. Nuestro. Checked in kraken.test.ts.
+ *   of it (D166: it swims all over the ship, so round it by the first free detour, the shortest), and, given `libre`,
+ *   clear of the rest too. Nuestro. Checked in kraken.test.ts.
  */
 export interface BolaKraken {
   readonly x: number;
@@ -425,61 +596,64 @@ export function bolasKraken(K: KrakenEnNave, margen = 0): BolaKraken[] {
   return out;
 }
 
-const BAJO = new WeakMap<KrakenEnNave, number>();
-/** The height (y) under which nothing of it is: its lowest point, less its thickness. */
-export function bajoKraken(K: KrakenEnNave): number {
-  let y = BAJO.get(K);
-  if (y === undefined) {
-    y = Infinity;
-    for (const b of bolasKraken(K)) y = Math.min(y, b.y - b.r);
-    BAJO.set(K, y);
+const ENVUELVE = new WeakMap<KrakenEnNave, BolaKraken>();
+/** A ball round all of it. */
+export function envuelveKraken(K: KrakenEnNave): BolaKraken {
+  let e = ENVUELVE.get(K);
+  if (!e) {
+    const B = bolasKraken(K);
+    const c = sc(B.reduce<P3>((s, b) => add(s, b), { x: 0, y: 0, z: 0 }), 1 / B.length);
+    e = { ...c, r: Math.max(...B.map((b) => len(sub(b, c)) + b.r)) };
+    ENVUELVE.set(K, e);
   }
-  return y;
+  return e;
 }
 
 /** Does the segment a→b come within `margen` m of it? (Sampled every ~`margen` / 2 m, at least every 10 m.) */
 export function cruzaKraken(a: P3, b: P3, K: KrakenEnNave, margen: number): boolean {
-  // All of it under it: free.
-  const bajo = bajoKraken(K) - margen;
-  if (a.y < bajo && b.y < bajo) return false;
+  // Nowhere near the ball round all of it: free.
+  const e = envuelveKraken(K);
+  if (segDist(e, a, b) > e.r + margen) return false;
   const L = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
   const n = Math.max(1, Math.ceil(L / Math.max(10, margen / 2)));
   for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t };
+    const p = lerp(a, b, i / n);
     if (distanciaAlKraken(p, K) < margen) return true;
   }
   return false;
 }
 
-/** Margin kept from it by the ways (m; ours: a little over an arm's thickness at its root). */
+/** Margin kept from it by the ways (m; ours: a little over half an arm's thickness at its root). */
 export const MARGEN_KRAKEN = 60;
 
-/** A way out of its reach from `p` (inside the sphere E): straight down under it or, from among its arms, out first. */
-function bajoDe(p: P3, E: Esfera, K: KrakenEnNave, y: number, margen: number): P3[] {
-  if (p.y <= y) return [p];
-  const abajo = { x: p.x, y, z: p.z };
-  if (!cruzaKraken(p, abajo, K, margen)) return [p, abajo];
-  // Out first: towards the ship's middle, or across and down (the first free, shortest first), then down.
-  const dentro = (q: P3): boolean => Math.hypot(q.x - E.x, q.y - E.y, q.z - E.z) < E.r - margen;
-  const mid = norm({ x: E.x - p.x, y: E.y - p.y, z: E.z - p.z });
-  const dirs: P3[] = [mid];
-  for (let k = 0; k < 12; k++) for (const dy of [0, -0.6]) dirs.push(norm({ x: Math.cos((k * Math.PI) / 6), y: dy, z: Math.sin((k * Math.PI) / 6) }));
-  for (const d of [150, 300, 600, 1000, 1500])
-    for (const u of dirs) {
-      const q = add(p, u, d);
-      if (!dentro(q) || cruzaKraken(p, q, K, margen)) continue;
-      if (q.y <= y) return [p, q];
-      const qb = { x: q.x, y, z: q.z };
-      if (!cruzaKraken(q, qb, K, margen)) return [p, q, qb];
-    }
-  return [p, abajo];
-}
-
-/** The way `pts` bent round it (see above): the same ends, no stretch within `margen` m of it. */
-export function esquivaKraken<T extends P3>(pts: readonly T[], E: Esfera, K: KrakenEnNave, margen: number = MARGEN_KRAKEN): P3[] {
+/** The way `pts` bent round it (see above): the same ends, no stretch within `margen` m of it (nor through what `libre` refuses). */
+export function esquivaKraken<T extends P3>(pts: readonly T[], E: Esfera, K: KrakenEnNave, margen: number = MARGEN_KRAKEN, libre: (a: P3, b: P3) => boolean = () => true): P3[] {
   if (pts.length < 2) return [...pts];
-  const y = bajoKraken(K) - margen;
+  const dentro = (q: P3): boolean => len(sub(q, E)) < E.r - margen;
+  const ok = (a: P3, b: P3): boolean => !cruzaKraken(a, b, K, margen) && libre(a, b);
+  const dirs: P3[] = [];
+  // Directions all round (a Fibonacci sphere).
+  for (let i = 0; i < 40; i++) {
+    const y = 1 - (2 * (i + 0.5)) / 40;
+    const r = Math.sqrt(1 - y * y);
+    const f = i * 2.399963;
+    dirs.push({ x: Math.cos(f) * r, y, z: Math.sin(f) * r });
+  }
+  const rodeo = (a: P3, b: P3): P3[] | undefined => {
+    const m = lerp(a, b, 0.5);
+    let best: { w: P3[]; d: number } | undefined;
+    // The nearest ring of points aside that has one free, and of it the shortest.
+    for (const D of [400, 800, 1300, 2000, 2800]) {
+      for (const u of dirs) {
+        const q = add(m, u, D);
+        if (!dentro(q) || !ok(a, q) || !ok(q, b)) continue;
+        const d = len(sub(q, a)) + len(sub(b, q));
+        if (!best || d < best.d) best = { w: [q], d };
+      }
+      if (best) return best.w;
+    }
+    return undefined;
+  };
   const out: P3[] = [pts[0]!];
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1]!;
@@ -488,9 +662,24 @@ export function esquivaKraken<T extends P3>(pts: readonly T[], E: Esfera, K: Kra
       out.push(b);
       continue;
     }
-    const ida = bajoDe(a, E, K, y, margen);
-    const vuelta = bajoDe(b, E, K, y, margen).reverse();
-    out.push(...ida.slice(1), ...vuelta);
+    // One point aside; if none, out of its reach first (from each end), then one point aside between.
+    const w = rodeo(a, b);
+    if (w) {
+      out.push(...w, b);
+      continue;
+    }
+    const sal = (p: P3): P3 | undefined => {
+      for (const D of [150, 300, 600, 1000])
+        for (const u of dirs) {
+          const q = add(p, u, D);
+          if (dentro(q) && ok(p, q) && distanciaAlKraken(q, K) > 2 * margen) return q;
+        }
+      return undefined;
+    };
+    const qa = sal(a) ?? a;
+    const qb = sal(b) ?? b;
+    const medio = ok(qa, qb) ? [] : (rodeo(qa, qb) ?? []);
+    out.push(...(qa !== a ? [qa] : []), ...medio, ...(qb !== b ? [qb] : []), b);
   }
   return out;
 }

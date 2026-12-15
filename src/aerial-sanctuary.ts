@@ -919,7 +919,7 @@ function personasDelMapa(): AreaPerson[] {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
     }
-    if (p.id === PROTECTOR_S2 && emblemaS2) return { desc: `${claseDe(p)} · ${emblemaS2.krakenHace}, agarrado a la cúpula sobre la compuerta de arriba`, at: mapPoint(emblemaS2.last.krakenAt, "entrenamiento") };
+    if (p.id === PROTECTOR_S2 && emblemaS2) return { desc: `${claseDe(p)} · ${emblemaS2.krakenHace}, de ronda por toda la nave`, at: mapPoint(emblemaS2.last.krakenAt, "entrenamiento") };
     if (p.id === EMBLEMA_ANIMAL_S2 && emblemaS2) {
       const l = emblemaS2.last;
       return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
@@ -2857,6 +2857,8 @@ function frameFree(dt: number): void {
   const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
+  // D1 (pendientes.md): in the 2, swimming (not only flying) never goes through the kraken's body either.
+  if (emblemaS2 && body.motion === "agua") body = emblemaS2.fueraDelKraken(body);
   // (D76, T67: the sea is water again: falling into it she swims, as on the other levels. T62 had cast «Volar» by itself
   // on touching its sea of clouds.)
 }

@@ -179,6 +179,8 @@ export interface P3 {
 }
 
 /** A point of her ring at angle a (rad), at height y. */
+/** How fast she swims, m/s (ficción: her size; a lap of her way round the trees in under five minutes). */
+export const NADA_ANACONDA = 20;
 export const enAnillo = (a: number, ring: { x: number; z: number; r: number }, y: number): P3 => ({ x: ring.x + Math.cos(a) * ring.r, y, z: ring.z + Math.sin(a) * ring.r });
 
 // ——— Round the tree-buildings (T47) ———

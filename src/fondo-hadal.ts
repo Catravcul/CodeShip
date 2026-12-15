@@ -3,7 +3,10 @@ import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
-import { EMBLEMA_HADAL, ESPECIES_HADAL, FOSA, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { EMBLEMA_HADAL, ESPECIES_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { TIPOS_TERRENO, alturaFosa, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
+import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
+import { ESCULTURA_LIMULO } from "@modules/fauna/data/morfologia/esculturas-limulo";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -61,8 +64,22 @@ const FPS = 8;
 const CICLO = 4;
 /** Días de juego por segundo (nuestro: un día cada 40 minutos, como la nave). */
 const DIA_POR_S = 1 / 2400;
+/** J1: cada capa de las olas internas, una rejilla de partículas de 110 m alrededor de ella (nuestro). */
+const OLA_LADO = 56;
+const OLA_ANCHO = 110;
+const OLA_PASO = OLA_ANCHO / OLA_LADO;
 
 const fmt = (n: number): string => Math.round(n).toLocaleString("es-ES");
+
+/** J1: el color de cada tipo de terreno (nuestro: el sedimento pardo grisáceo, la roca basáltica casi negra). */
+const COLOR_TERRENO: Record<TipoTerreno, readonly [number, number, number]> = {
+  llanura: [0.3, 0.28, 0.24],
+  "pared-escalonada": [0.24, 0.22, 0.19],
+  pared: [0.2, 0.19, 0.17],
+  derrubios: [0.17, 0.16, 0.15],
+  deslizamiento: [0.11, 0.1, 0.1],
+  afloramiento: [0.09, 0.09, 0.09],
+};
 
 /** Where the adult emblem lies (data/fondo-hadal.ts, T108: also a place of the ship's Mapa). */
 export { EMBLEMA_HADAL };
@@ -71,16 +88,8 @@ export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCo
   return new FondoHadal(host, c);
 }
 
-/** Una altura suave del fondo y las paredes: el fondo plano de la cuenca y las paredes que suben a los lados. */
-export function alturaFosa(x: number, z: number): number {
-  const az = Math.abs(z);
-  const borde = FOSA.fondoHalfZ;
-  const pared = az <= borde ? 0 : Math.min(1, (az - borde) / 420) ** 1.3 * FOSA.paredAlto;
-  const ax = Math.abs(x);
-  const fin = ax <= FOSA.fondoHalfX ? 0 : Math.min(1, (ax - FOSA.fondoHalfX) / 300) ** 1.5 * FOSA.paredAlto * 0.6;
-  const ruido = Math.sin(x * 0.05) * Math.cos(z * 0.07) * 0.6 + Math.sin(x * 0.17 + z * 0.11) * 0.25;
-  return pared + fin + ruido * (0.3 + pared / 40);
-}
+/** J1 (T132): el relieve, con los tipos de terreno de una fosa (domain/terreno-fosa.ts); aquí, para quien lo importaba. */
+export { alturaFosa };
 
 /** T117 (D158): un disco suave (el centro opaco, el borde transparente): cada punto se ve redondo, no un cuadrado. */
 let disco: THREE.CanvasTexture | undefined;
@@ -143,6 +152,10 @@ class FondoHadal implements EscenaCompuerta {
   private readonly nieve: THREE.Points;
   private readonly lava: THREE.MeshBasicMaterial[] = [];
   private readonly lavaLuz: THREE.PointLight;
+  /** J1: la columna del volcán (burbujas y ceniza) y las capas de las olas internas. */
+  private burbujas?: THREE.Points;
+  private ceniza?: THREE.Points;
+  private readonly olas: THREE.Points[] = [];
   private readonly chimLuz: THREE.PointLight[] = [];
   private yaw = Math.PI;
   private pitch = -0.15;
@@ -183,7 +196,9 @@ class FondoHadal implements EscenaCompuerta {
   /** T128 (B3): the blobfish's womb, its nest on the floor beside the adult (s2-nido-borron.ts). */
   readonly nidoBorron = new NidoBorron(alturaFosa);
   /** D9 (T128): the adult horseshoe crab and what it is doing (domain/limulo-fondo.ts). */
-  private limulo?: { readonly f: FiguraMorfologica; readonly L: number; readonly alto: number; estado?: EstadoLimuloFondo };
+  private limulo?: { readonly f: FiguraMorfologica; readonly L: number; readonly alto: number; readonly cuerpo: CuerpoEsculpido; estado?: EstadoLimuloFondo };
+  /** J1: whether the toast explaining the giant crab was shown. */
+  private limuloExplicado = false;
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista; readonly nidoBorron: NidoBorron; readonly limulo: () => EstadoLimuloFondo | undefined };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
@@ -194,7 +209,7 @@ class FondoHadal implements EscenaCompuerta {
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.pleno);
-    s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
+    s.add(this.fondo(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo(), this.emblema());
     s.add(this.guardian.root, this.borron.root, this.nidoBorron.root);
     {
       const R = this.guardian.ronda;
@@ -255,6 +270,7 @@ class FondoHadal implements EscenaCompuerta {
     this.nieve = new THREE.Points(gn, puntosRedondos({ color: 0xb8c4cc, size: 0.02, opacity: 0.8 }, 3 * dpr));
     this.nieve.frustumCulled = false;
     s.add(this.nieve);
+    this.capasOlas(dpr);
     this.montarUi();
     // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
     // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
@@ -278,7 +294,7 @@ class FondoHadal implements EscenaCompuerta {
   private fondo(): THREE.Mesh {
     const W = 2 * (FOSA.fondoHalfX + 360);
     const D = 2 * (FOSA.fondoHalfZ + 440);
-    const g = new THREE.PlaneGeometry(W, D, 220, 120);
+    const g = new THREE.PlaneGeometry(W, D, 220, 180);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const col = new Float32Array(pos.count * 3);
@@ -287,10 +303,11 @@ class FondoHadal implements EscenaCompuerta {
       const z = pos.getZ(i);
       const y = alturaFosa(x, z);
       pos.setY(i, y);
-      // Sedimento gris pardo en el fondo; roca oscura en las paredes.
-      const k = Math.min(1, y / 30);
+      // J1 (T132): el color de su tipo de terreno (domain/terreno-fosa.ts): el sedimento claro del eje y de las terrazas,
+      // la roca oscura de los escarpes, la cicatriz y los afloramientos, los derrubios entre los dos.
       const n = 0.85 + 0.15 * Math.sin(x * 0.3 + z * 0.23);
-      col.set([(0.3 - 0.14 * k) * n, (0.28 - 0.13 * k) * n, (0.24 - 0.11 * k) * n], i * 3);
+      const c = COLOR_TERRENO[tipoTerreno(x, z)];
+      col.set([c[0] * n, c[1] * n, c[2] * n], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
@@ -369,18 +386,61 @@ class FondoHadal implements EscenaCompuerta {
     return g;
   }
 
-  /** El volcán en la pared del arco, con lava al rojo que sale de su boca y se apaga en almohadillas (West Mata 2009). */
+  /**
+   * J1 (T132, D170): el volcán submarino del arco, como West Mata (data/fondo-hadal.ts `VOLCAN_SUBMARINO`): un cono de
+   * lava almohadillada (cientos de almohadas de basalto oscuro), una colada al rojo que baja de la boca por la ladera
+   * que mira a la fosa, la boca encendida, piedra pómez clara y derrubios en su falda, y la columna de burbujas y de
+   * ceniza que sube de la boca (se mueven en `frame`).
+   */
   private volcan(): { g: THREE.Group; luz: THREE.PointLight } {
     const g = new THREE.Group();
     g.name = "fosa-volcan";
     const V = FOSA.volcan;
+    const VS = VOLCAN_SUBMARINO;
     const y0 = alturaFosa(V.x, V.z) - 10;
-    const cono = new THREE.Mesh(new THREE.ConeGeometry(V.r, V.alto, 18, 6, true), new THREE.MeshStandardMaterial({ color: 0x1c1a1a, emissive: 0x1a0400, roughness: 1, flatShading: true, fog: false }));
-    cono.position.set(V.x, y0 + V.alto / 2, V.z);
-    g.add(cono);
     const cima = y0 + V.alto;
-    // La lava: almohadillas que brillan rojas y naranjas en la boca y por la ladera hacia la fosa.
-    // Por la ladera que mira a la fosa (+z), como un río de almohadillas.
+    const h01 = (i: number, k: number): number => {
+      const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    // The cone: dark basalt, lumpy (a low cone whose surface is the pillows themselves).
+    const cg = new THREE.ConeGeometry(V.r, V.alto, 36, 10, true);
+    {
+      const p = cg.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const k = 1 + 0.05 * Math.sin(p.getX(i) * 0.3) * Math.cos(p.getZ(i) * 0.27) + 0.04 * Math.sin(p.getY(i) * 0.5 + p.getX(i) * 0.1);
+        p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);
+      }
+      cg.computeVertexNormals();
+    }
+    const basalto = new THREE.MeshStandardMaterial({ color: 0x1d1b1a, emissive: 0x2a0700, roughness: 1, flatShading: true });
+    const cono = new THREE.Mesh(cg, basalto);
+    cono.position.set(V.x, y0 + V.alto / 2, V.z);
+    cono.name = "volcan-cono";
+    g.add(cono);
+    // The pillow lava: squashed rounded pillows all over the cone, in tubes down the slope (Resing et al. 2011).
+    const almohada = new THREE.SphereGeometry(1, 9, 6);
+    const pm = new THREE.InstancedMesh(almohada, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0x240500 }), VS.nAlmohadas);
+    pm.name = "volcan-almohadillas";
+    const M = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const col = new THREE.Color();
+    for (let i = 0; i < VS.nAlmohadas; i++) {
+      const u = 0.05 + 0.93 * h01(i, 1);
+      const a = 2 * Math.PI * h01(i, 2);
+      const rho = V.r * u + 1.2;
+      const y = cima - u * V.alto + 0.6;
+      const L = 4.5 + 4 * h01(i, 3);
+      // Each pillow lies down the slope (longer than wide), its skin glassy and cracked.
+      e.set(0.4 * (h01(i, 5) - 0.5), -a, Math.atan2(V.alto, V.r));
+      q.setFromEuler(e);
+      M.compose(new THREE.Vector3(V.x + Math.cos(a) * rho, y, V.z + Math.sin(a) * rho), q, new THREE.Vector3(L * 0.55, L, L * 0.6));
+      pm.setMatrixAt(i, M);
+      pm.setColorAt(i, col.setHSL(0.06, 0.1, 0.05 + 0.04 * h01(i, 4)));
+    }
+    g.add(pm);
+    // The flow: glowing pillows from the vent down the slope that faces the trench, cooling to red as they go.
     for (let i = 0; i < 40; i++) {
       const u = i / 40;
       const a = 0.35 + Math.sin(i * 2.3) * 0.22;
@@ -394,10 +454,86 @@ class FondoHadal implements EscenaCompuerta {
       p.position.set(V.x + Math.sin(a) * rho, y, V.z + Math.cos(a) * rho);
       g.add(p);
     }
+    // The vent, glowing in its crater.
+    const boca = new THREE.Mesh(new THREE.CircleGeometry(5, 20), new THREE.MeshBasicMaterial({ color: 0xff6a18, fog: false }));
+    boca.rotation.x = -Math.PI / 2;
+    boca.position.set(V.x, cima - 0.5, V.z);
+    boca.name = "volcan-boca";
+    this.lava.push(boca.material as THREE.MeshBasicMaterial);
+    g.add(boca);
+    // Pumice (pale, light, angular) and debris on its skirt (Carey et al. 2018).
+    const pom = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), VS.nPomez);
+    pom.name = "volcan-pomez";
+    for (let i = 0; i < VS.nPomez; i++) {
+      const a = 2 * Math.PI * h01(i, 7);
+      const rho = V.r * (0.85 + 0.45 * h01(i, 8));
+      const x = V.x + Math.cos(a) * rho;
+      const z = V.z + Math.sin(a) * rho;
+      const sz = 0.5 + 1.8 * h01(i, 9) ** 2;
+      e.set(h01(i, 10) * 3, h01(i, 11) * 3, 0);
+      M.compose(new THREE.Vector3(x, alturaFosa(x, z) + sz * 0.3, z), q.setFromEuler(e), new THREE.Vector3(sz, sz * 0.7, sz));
+      pom.setMatrixAt(i, M);
+      pom.setColorAt(i, h01(i, 12) < 0.6 ? col.setHSL(0.1, 0.08, 0.55 + 0.15 * h01(i, 13)) : col.setHSL(0.05, 0.05, 0.12));
+    }
+    g.add(pom);
+    // The column over the vent: gas bubbles rising fast and ash rising slowly and spreading (moved in `frame`).
+    const dpr = this.host.renderer.getPixelRatio();
+    const burbujas = new Float32Array(VS.nBurbujas * 3);
+    const bCol = new Float32Array(VS.nBurbujas * 3);
+    for (let i = 0; i < VS.nBurbujas; i++) burbujas.set([V.x, cima + VS.columnaM * h01(i, 14), V.z], i * 3);
+    const gb = new THREE.BufferGeometry();
+    gb.setAttribute("position", new THREE.BufferAttribute(burbujas, 3));
+    gb.setAttribute("color", new THREE.BufferAttribute(bCol, 3));
+    this.burbujas = new THREE.Points(gb, puntosRedondos({ size: 0.9, vertexColors: true, blending: THREE.AdditiveBlending, fog: false }, 6 * dpr));
+    this.burbujas.name = "volcan-burbujas";
+    this.burbujas.frustumCulled = false;
+    g.add(this.burbujas);
+    const ceniza = new Float32Array(VS.nCeniza * 3);
+    const cCol = new Float32Array(VS.nCeniza * 3);
+    for (let i = 0; i < VS.nCeniza; i++) ceniza.set([V.x, cima + VS.columnaM * h01(i, 15), V.z], i * 3);
+    const gc = new THREE.BufferGeometry();
+    gc.setAttribute("position", new THREE.BufferAttribute(ceniza, 3));
+    gc.setAttribute("color", new THREE.BufferAttribute(cCol, 3));
+    this.ceniza = new THREE.Points(gc, puntosRedondos({ size: 4, vertexColors: true, opacity: 0.85, fog: false }, 14 * dpr));
+    this.ceniza.name = "volcan-ceniza";
+    this.ceniza.frustumCulled = false;
+    g.add(this.ceniza);
+    this.columna(0);
     const luz = new THREE.PointLight(0xff3008, 3000, 220, 1.2);
     luz.position.set(V.x, cima + 6, V.z);
     g.add(luz);
     return { g, luz };
+  }
+
+  /**
+   * J1: la columna del volcán en el segundo t: las burbujas suben deprisa (~2 m/s, oscilando) y se abren poco; la ceniza
+   * sube despacio y se abre en penacho, arrastrada por la corriente. Su color, el brillo de la lava desde abajo, que se
+   * apaga al subir (nuestro: en la oscuridad solo se ven donde las alumbra la boca).
+   */
+  private columna(t: number): void {
+    const V = FOSA.volcan;
+    const VS = VOLCAN_SUBMARINO;
+    const cima = alturaFosa(V.x, V.z) - 10 + V.alto;
+    const H = VS.columnaM;
+    for (const [pts, n, vel, abre, brillo] of [
+      [this.burbujas, VS.nBurbujas, 2.2, 0.12, [1, 0.62, 0.35]],
+      [this.ceniza, VS.nCeniza, 0.7, 0.45, [0.42, 0.2, 0.12]],
+    ] as const) {
+      if (!pts) continue;
+      const p = pts.geometry.getAttribute("position") as THREE.BufferAttribute;
+      const c = pts.geometry.getAttribute("color") as THREE.BufferAttribute;
+      for (let i = 0; i < n; i++) {
+        const f = (i * 0.618034) % 1;
+        const h = (f * H + vel * t * (0.8 + 0.4 * ((i * 0.37) % 1))) % H;
+        const r = 2 + abre * h * (0.4 + 0.6 * ((i * 0.7548) % 1));
+        const a = i * 2.399963 + 0.3 * Math.sin(t * 1.3 + i);
+        p.setXYZ(i, V.x + Math.cos(a) * r + 0.18 * h * abre, cima + h, V.z + Math.sin(a) * r);
+        const k = Math.exp(-h / (H * 0.35));
+        c.setXYZ(i, brillo[0] * k + 0.02, brillo[1] * k + 0.02, brillo[2] * k + 0.02);
+      }
+      p.needsUpdate = true;
+      c.needsUpdate = true;
+    }
   }
 
   /** Los xenofióforos: protistas gigantes, bultos frágiles sobre el sedimento. */
@@ -408,7 +544,8 @@ class FondoHadal implements EscenaCompuerta {
     const s = XENOFIOFOROS.tamM.value * 2;
     for (let i = 0; i < n; i++) {
       const a = i * 2.399963;
-      const r = 8 + 110 * Math.sqrt((i * 0.618034) % 1);
+      // J1 (D170: visibles): en el sedimento alrededor de la compuerta, a la luz de sus lámparas (antes, hasta 118 m).
+      const r = FOSA.compuerta.r + 5 + 40 * Math.sqrt((i * 0.618034) % 1);
       const x = Math.sin(a) * r;
       const z = Math.cos(a) * r * 0.8;
       M.compose(new THREE.Vector3(x, alturaFosa(x, z) + s * 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 0.7, 0)), new THREE.Vector3(s, s * 0.6, s));
@@ -421,7 +558,7 @@ class FondoHadal implements EscenaCompuerta {
   /** La carroña que cayó: un pez muerto en el sedimento, donde acuden los anfípodos. */
   /**
    * T101 (D130): el emblema del 2, el cangrejo herradura adulto, a la escala común de los emblemas (×776: 466 m), medio
-   * enterrado en el sedimento contra la pared del antearco, la cabeza hacia la compuerta (salió por ella de la nave).
+   * enterrado en el sedimento contra la pared exterior, la cabeza hacia la compuerta (salió por ella de la nave).
    */
   private emblema(): THREE.Object3D {
     const f = new FiguraMorfologica(morfologia("limulus")!);
@@ -434,9 +571,11 @@ class FondoHadal implements EscenaCompuerta {
     f.root.rotation.y = Math.PI / 2;
     f.aplicar(pose(f.m, "calma", 0));
     f.root.name = "emblema-limulo-adulto";
+    // J1 (D170: «un cubo gigante sobre la compuerta»): its real shape, not its skeleton's blocks (esculturas-limulo.ts).
+    const cuerpo = new CuerpoEsculpido(f, ESCULTURA_LIMULO);
     // Its height (m), to turn it over about its middle when it swims upside down.
     const alto = new THREE.Box3().setFromObject(f.root).getSize(new THREE.Vector3()).y;
-    this.limulo = { f, L, alto };
+    this.limulo = { f, L, alto, cuerpo };
     this.moverLimulo();
     return f.root;
   }
@@ -452,17 +591,113 @@ class FondoHadal implements EscenaCompuerta {
     l.f.root.position.set(e.x, y, e.z);
     l.f.root.rotation.set(0, e.rumbo, e.vuelta);
     l.f.animar(e.gesto, this.t, e.acto === "nadar" ? 1.6 : 1);
+    l.cuerpo.update();
   }
 
-  private carrona(): THREE.Mesh {
-    const g = new THREE.CapsuleGeometry(0.5, 2.6, 4, 10);
-    g.rotateZ(Math.PI / 2);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9a8a88, roughness: 0.8 }));
-    m.scale.set(1, 0.7, 0.9);
-    m.position.set(FOSA.carrona.x, alturaFosa(FOSA.carrona.x, FOSA.carrona.z) + 0.3, FOSA.carrona.z);
-    m.name = "fosa-carrona";
+  /**
+   * J1 (T132): los bloques de roca de la lengua de derrubios y de los afloramientos (domain/terreno-fosa.ts): basalto
+   * oscuro y anguloso, medio hundido en el sedimento.
+   */
+  private rocas(): THREE.InstancedMesh {
+    const puntos: { x: number; z: number; s: number }[] = [];
+    for (let i = 0; puntos.length < 220 && i < 20000; i++) {
+      const x = -560 + 1120 * ((i * 0.618034) % 1);
+      const z = -420 + 840 * ((i * 0.7548777) % 1);
+      const t = tipoTerreno(x, z);
+      if (t === "derrubios" || t === "afloramiento" || t === "deslizamiento") puntos.push({ x, z, s: (t === "derrubios" ? 1.5 : 3) + 4 * ((i * 0.5698403) % 1) });
+    }
+    const m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x1a1918, roughness: 0.95, flatShading: true }), puntos.length);
+    const M = new THREE.Matrix4();
+    puntos.forEach((p, i) => {
+      M.compose(new THREE.Vector3(p.x, alturaFosa(p.x, p.z) + p.s * 0.2, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 1.7, i * 0.3)), new THREE.Vector3(p.s * 1.3, p.s * 0.7, p.s));
+      m.setMatrixAt(i, M);
+    });
+    m.name = "fosa-rocas";
     return m;
   }
+
+  /**
+   * J1 (D170: la fauna visible): el módulo de cebo de Five Deeps (data/fondo-hadal.ts `MODULO_CEBO`): un trípode con
+   * su flotador amarillo arriba, la cámara y sus focos mirando abajo, y la caja de cebo en el sedimento; su luz alumbra
+   * la carroña y los carroñeros que acuden.
+   */
+  private moduloCebo(): THREE.Group {
+    const g = new THREE.Group();
+    g.name = "fosa-modulo-cebo";
+    const C = MODULO_CEBO;
+    const acero = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, metalness: 0.6, roughness: 0.4 });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const pata = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, C.alto * 1.08, 6), acero);
+      pata.position.set(Math.cos(a) * 0.55, C.alto / 2, Math.sin(a) * 0.55);
+      pata.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25);
+      g.add(pata);
+    }
+    const flotador = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), new THREE.MeshStandardMaterial({ color: 0xf0c020, roughness: 0.5 }));
+    flotador.position.y = C.alto + 0.3;
+    g.add(flotador);
+    const camara = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 12), new THREE.MeshStandardMaterial({ color: 0x30343a, metalness: 0.5, roughness: 0.4 }));
+    camara.position.y = C.alto - 0.2;
+    g.add(camara);
+    const led = new THREE.MeshBasicMaterial({ color: 0xeef4ff });
+    for (const sx of [-0.22, 0.22]) {
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 10), led);
+      l.position.set(sx, C.alto - 0.45, 0);
+      g.add(l);
+    }
+    const caja = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.4), new THREE.MeshStandardMaterial({ color: 0x3a6a8a, roughness: 0.7, wireframe: true }));
+    caja.position.y = 0.13;
+    g.add(caja);
+    const luz = new THREE.PointLight(0xe8f0ff, 40, C.luzM, 1.1);
+    luz.position.y = C.alto - 0.5;
+    g.add(luz);
+    g.position.set(C.x, alturaFosa(C.x, C.z), C.z);
+    return g;
+  }
+
+  /**
+   * J1 (D170): las olas internas (domain/olas-internas.ts): una lámina de partículas por cada límite entre aguas de
+   * distinta densidad, alrededor de ella, que sube y baja con la ola (se mueve en `frame`).
+   */
+  private capasOlas(dpr: number): void {
+    const n = OLA_LADO * OLA_LADO;
+    for (const c of CAPAS_OLAS) {
+      const pos = new Float32Array(n * 3);
+      const j = (i: number, k: number): number => {
+        const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return v - Math.floor(v);
+      };
+      for (let i = 0; i < n; i++) pos.set([((i % OLA_LADO) + j(i, 1)) * OLA_PASO - OLA_ANCHO / 2, c.alturaM, (Math.floor(i / OLA_LADO) + j(i, 2)) * OLA_PASO - OLA_ANCHO / 2], i * 3);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const p = new THREE.Points(g, puntosRedondos({ color: 0xd4dee2, size: 0.3, opacity: 0.85 }, 5 * dpr));
+      p.frustumCulled = false;
+      p.name = `ola-interna-${c.id}`;
+      this.olas.push(p);
+      this.scene.add(p);
+    }
+  }
+
+  /** La carroña que cayó: un pez muerto (J1: con su cola), gris y pálido, de lado en el sedimento. */
+  private carrona(): THREE.Group {
+    const gr = new THREE.Group();
+    const piel = new THREE.MeshStandardMaterial({ color: 0x8c8682, roughness: 0.8 });
+    const g = new THREE.CapsuleGeometry(0.5, 2.6, 4, 10);
+    g.rotateZ(Math.PI / 2);
+    const m = new THREE.Mesh(g, piel);
+    m.scale.set(1, 0.7, 0.45);
+    gr.add(m);
+    const cola = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 3), piel);
+    cola.rotation.set(0, 0, Math.PI / 2);
+    cola.scale.set(1, 1, 0.2);
+    cola.position.x = -2.1;
+    gr.add(cola);
+    gr.position.set(FOSA.carrona.x, alturaFosa(FOSA.carrona.x, FOSA.carrona.z) + 0.3, FOSA.carrona.z);
+    gr.rotation.y = 0.6;
+    gr.name = "fosa-carrona";
+    return gr;
+  }
+
 
   // ── La interfaz ──
   private montarUi(): void {
@@ -494,10 +729,14 @@ class FondoHadal implements EscenaCompuerta {
 <small>${FOSA.profundidad.source}</small>
 <p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
 <p><b>Ver a nado.</b> «Luz» sale de tus ojos: dos conos hacia donde miras, como los focos del submarino (×1, 60 m; ficción); sus ranges, la intensidad y el alcance. «Ecovisión» ve por eco, como el cachalote (su clic, ~${fmt(ECO.cachalote.value)} dB, el sonido más fuerte de un animal) y el delfín (ve una esfera de 7,6 cm a ~${fmt(ECO.delfin.value)} m): el sonido va a ~${fmt(ECO.sonidoAgua.value)} m/s en el agua y vuelve antes de lo cercano; cada pulso enciende el fondo (sus curvas de nivel, cada 10 m) y los animales (ámbar) al volver su eco (real la ecolocalización; ficción el hechizo; nuestro lo que se ve y su lentitud). El calor no sirve: el agua absorbe el infrarrojo en centímetros.</p>
-<p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña.</p><ul>${fauna}</ul>
-<p><b>El emblema del santuario 2.</b> Contra la pared del antearco, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): se gestó en el agujero negro de la nave, creció muda a muda en su criadero del fondo de la nave y salió por esta compuerta ya crecido, como los adultos de verdad dejan sus aguas de cría por mar abierto; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
+<p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña. Delante de la compuerta, el módulo de cebo de la expedición (como los de Five Deeps, que filmaron esta fauna) alumbra la carroña y los carroñeros que acuden; las holoturias pastan el sedimento alrededor de la compuerta.</p><ul>${fauna}</ul>
+<p><b>Sin plantas.</b> Sin luz no hay fotosíntesis: la «flora» del fondo son los tapetes de bacterias de las chimeneas y los xenofióforos (protistas gigantes) sobre el sedimento.</p>
+<p><b>El terreno</b> (real; la forma, nuestra):</p><ul>${TIPOS_TERRENO.map((t) => `<li><b>${t.nombre}</b>: ${t.que}.</li>`).join("")}</ul>
+<p><b>El volcán</b>, como West Mata (2009), el primero que se vio en erupción en el fondo: un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
+<p><b>Las olas internas.</b> Donde un agua más densa queda bajo otra (aquí, el agua antártica de fondo), su límite ondula: olas lentas de decenas de metros. Se ven en las láminas de partículas (${CAPAS_OLAS.map((c) => `${c.nombre.toLowerCase()}, a ~${fmt(c.alturaM)} m`).join("; ")}) que suben y bajan; de verdad tardan una o dos horas, aquí ${OLAS_INTERNAS.rapidez} veces más deprisa.</p>
+<p><b>El emblema del santuario 2.</b> Contra la pared exterior, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): se gestó en el agujero negro de la nave, creció muda a muda en su criadero del fondo de la nave y salió por esta compuerta ya crecido, como los adultos de verdad dejan sus aguas de cría por mar abierto; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
-<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FOSA.source}</small></p>` };
+<p><small>${TIPOS_TERRENO[0]!.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FOSA.source}</small></p>` };
   }
 
 
@@ -640,6 +879,23 @@ class FondoHadal implements EscenaCompuerta {
       na.setXYZ(i, x, y, z);
     }
     na.needsUpdate = true;
+    // J1: las olas internas: cada lámina, alrededor de ella, a la altura de su límite en ese punto y ese segundo.
+    CAPAS_OLAS.forEach((c, k) => {
+      const oa = this.olas[k]!.geometry.getAttribute("position") as THREE.BufferAttribute;
+      for (let i = 0; i < oa.count; i++) {
+        let x = oa.getX(i);
+        let z = oa.getZ(i);
+        if (x - sub.position.x > OLA_ANCHO / 2) x -= OLA_ANCHO;
+        else if (sub.position.x - x > OLA_ANCHO / 2) x += OLA_ANCHO;
+        if (z - sub.position.z > OLA_ANCHO / 2) z -= OLA_ANCHO;
+        else if (sub.position.z - z > OLA_ANCHO / 2) z += OLA_ANCHO;
+        // Cada partícula, un poco por encima o por debajo del límite (la capa tiene grosor), y nunca bajo el fondo.
+        const y = Math.max(alturaFosa(x, z) + 1, alturaCapa(c, x, z, this.t) + 2.5 * (((i * 0.5698403) % 1) - 0.5));
+        oa.setXYZ(i, x, y, z);
+      }
+      oa.needsUpdate = true;
+    });
+    this.columna(this.t);
     // La lava late; las chimeneas parpadean apenas.
     const k = 0.75 + 0.25 * Math.sin(this.t * 1.7) * Math.sin(this.t * 0.6 + 1);
     this.lavaLuz.intensity = 120 * k;
@@ -651,6 +907,12 @@ class FondoHadal implements EscenaCompuerta {
     this.borron.animar(this.t);
     this.nidoBorron.update(this.t);
     this.moverLimulo();
+    // J1 (D170): what the giant shape is, the first time she comes near it.
+    const lim = this.limulo;
+    if (lim && !this.limuloExplicado && lim.estado && Math.hypot(sub.position.x - lim.estado.x, sub.position.z - lim.estado.z) < 0.5 * lim.L + 20) {
+      this.limuloExplicado = true;
+      this.say(`Eso enorme es el emblema del santuario 2: el cangrejo herradura adulto, ${fmt(lim.L)} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas; ficción). Ara el sedimento contra la pared exterior.`, 8);
+    }
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;

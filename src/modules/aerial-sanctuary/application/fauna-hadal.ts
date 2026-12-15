@@ -18,7 +18,8 @@ export const REPONER_DIAS = 0.5;
 const CRECER_DIAS = 1;
 /** Dónde viven: alrededor de la carroña los carroñeros; las holoturias por la cuenca (m, nuestro). */
 const CASA_CARRONA = 12;
-const CASA_FONDO = 120;
+/** J1 (D170: la fauna visible): las holoturias, por el sedimento alrededor de la compuerta (antes 120 m: no se veían). */
+const CASA_FONDO = 45;
 
 interface Bicho {
   readonly n: number;

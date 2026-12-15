@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- H5 (2026-12-15): en la planta nuclear se vuela: A sube, X baja; cavernas y galería 1,5 veces más altas.
 - H4 (2026-12-15): ajuste «Fondo iluminado» en la portada y en Ajustes: la fosa del 2 con luz plena para revisarla.
 - H1–H3 (2026-12-15): el Mapa del 2 y el 3, solo lugares de interés (de 120 a 61 en el 3), todos con teletransporte, chips por actividad y dos de Personajes.
 - A7 (2026-12-15): una portada por área con su guardián: el 1, la nave, la planta y el fondo del 2 (Ichthyotitan nuevo), el reino y la isla del 3 (Quetzalcoatlus nuevo); dibujos rehechos al estado actual; se ven al empezar, al cambiar de zona del 3 y al cruzar las compuertas del 2.

@@ -84,3 +84,8 @@ desde lejos.
 
 ![El puente sobre la piscina del TRIGA, con el brillo Cherenkov abajo](../screenshots/t97-planta-triga-puente.jpg)
 ![Reto del arranque: la piscina vista desde arriba con la hoja del reto](../screenshots/t97-planta-reto-arranque.jpg)
+
+## Volar dentro (H5, 2026-12-15)
+
+A sube y X baja con el control de la gravedad, hasta 2 m bajo la bóveda; pasa por encima de las máquinas y se posa en ellas.
+Para que se vea amplio, las salas son 1,5 veces más altas que en §25: cavernas 18 m + 7 m de bóveda, galería y acceso 9 + 3 m (nuestro).

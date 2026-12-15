@@ -74,7 +74,10 @@ export interface SalaPN {
   readonly x1: number;
   readonly z0: number;
   readonly z1: number;
-  /** Its walls' height; the vault rises `boveda` over them. */
+  /**
+   * Its walls' height; the vault rises `boveda` over them. H5 (Berón 2026-12-15: «quizás se debe agregar altura para que
+   * se vea más amplio»): 1,5 veces la de §25 (cavernas 18 + 7 m, galería y acceso 9 + 3 m), para volar dentro (nuestro).
+   */
   readonly alto: number;
   readonly boveda: number;
   readonly que: string;
@@ -88,12 +91,12 @@ export interface SalaPN {
  */
 export const SALAS_PN: readonly SalaPN[] = [
   { id: "esclusa", nombre: "Esclusa de la compuerta", x0: -12, x1: 0, z0: -4, z1: 4, alto: 8, boveda: 0, que: "La compuerta de la nave: se vacía el agua de la nave y se abre la de la planta, en seco", reality: "ficcion", source: "nuestro (D124): una esclusa de agua como la de la compuerta de arriba" },
-  { id: "acceso", nombre: "Acceso y control radiológico", x0: 0, x1: 24, z0: -10, z1: 10, alto: 6, boveda: 2, que: "La taquilla de dosímetros, la frontera de la zona controlada y los dos portales de contaminación de la salida", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.portal}` },
-  { id: "galeria", nombre: "Galería de las cavernas", x0: 24, x1: 124, z0: -4, z1: 4, alto: 6, boveda: 2, que: "El paso de 8 m entre las dos filas de cavernas", reality: "real", source: FUENTES_PN.cs25 },
-  { id: "central", nombre: "Central Nuclear", x0: 24, x1: 70, z0: 4, z1: 34, alto: 12, boveda: 5, que: "La sala de control, el pozo del microrreactor eVinci (5 MWe), la conversión de potencia y la calefacción", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.evinci}` },
-  { id: "servicios", nombre: "Central: electricidad y emergencias", x0: 78, x1: 124, z0: 4, z1: 34, alto: 12, boveda: 5, que: "La subestación, los diésel de emergencia, el almacén en seco del combustible gastado, la ventilación filtrada y el centro de emergencias", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.cask}` },
-  { id: "atomica", nombre: "Planta Atómica: el reactor TRIGA", x0: 24, x1: 70, z0: -34, z1: -4, alto: 12, boveda: 5, que: "El TRIGA de 1 MW en su piscina de 7,3 m, el puente, la consola, el conejo neumático, la purificación y el primario", reality: "real", source: `${FUENTES_PN.atomica}; ${FUENTES_PN.triga}; ${FUENTES_PN.psu}` },
-  { id: "ciclotron", nombre: "Planta Atómica: ciclotrón y sala de física", x0: 78, x1: 124, z0: -34, z1: -4, alto: 12, boveda: 5, que: "El ciclotrón autoblindado con su celda caliente de FDG; la sala de física con el péndulo de Foucault, que sube 67 m por un pozo en la roca", reality: "real", source: `${FUENTES_PN.pettrace}; ${FUENTES_PN.foucault}` },
+  { id: "acceso", nombre: "Acceso y control radiológico", x0: 0, x1: 24, z0: -10, z1: 10, alto: 9, boveda: 3, que: "La taquilla de dosímetros, la frontera de la zona controlada y los dos portales de contaminación de la salida", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.portal}` },
+  { id: "galeria", nombre: "Galería de las cavernas", x0: 24, x1: 124, z0: -4, z1: 4, alto: 9, boveda: 3, que: "El paso de 8 m entre las dos filas de cavernas", reality: "real", source: FUENTES_PN.cs25 },
+  { id: "central", nombre: "Central Nuclear", x0: 24, x1: 70, z0: 4, z1: 34, alto: 18, boveda: 7, que: "La sala de control, el pozo del microrreactor eVinci (5 MWe), la conversión de potencia y la calefacción", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.evinci}` },
+  { id: "servicios", nombre: "Central: electricidad y emergencias", x0: 78, x1: 124, z0: 4, z1: 34, alto: 18, boveda: 7, que: "La subestación, los diésel de emergencia, el almacén en seco del combustible gastado, la ventilación filtrada y el centro de emergencias", reality: "real", source: `${FUENTES_PN.cs25}; ${FUENTES_PN.cask}` },
+  { id: "atomica", nombre: "Planta Atómica: el reactor TRIGA", x0: 24, x1: 70, z0: -34, z1: -4, alto: 18, boveda: 7, que: "El TRIGA de 1 MW en su piscina de 7,3 m, el puente, la consola, el conejo neumático, la purificación y el primario", reality: "real", source: `${FUENTES_PN.atomica}; ${FUENTES_PN.triga}; ${FUENTES_PN.psu}` },
+  { id: "ciclotron", nombre: "Planta Atómica: ciclotrón y sala de física", x0: 78, x1: 124, z0: -34, z1: -4, alto: 18, boveda: 7, que: "El ciclotrón autoblindado con su celda caliente de FDG; la sala de física con el péndulo de Foucault, que sube 67 m por un pozo en la roca", reality: "real", source: `${FUENTES_PN.pettrace}; ${FUENTES_PN.foucault}` },
 ];
 
 /** The doorways between spaces: at x (or z) from–to, in the wall `muro` of `sala` ("n", "s", "e", "o"). */

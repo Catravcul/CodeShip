@@ -43,6 +43,8 @@ interface Rect {
   x1: number;
   z0: number;
   z1: number;
+  /** H5: its top, m (a machine she can fly over); none = up to the rock (walls, columns). */
+  h?: number;
 }
 const dentro = (r: Rect, x: number, z: number, m = 0) => x >= r.x0 + m && x <= r.x1 - m && z >= r.z0 + m && z <= r.z1 - m;
 const huella = (e: { x: number; z: number; w: number; d: number }): Rect => ({ x0: e.x - e.w / 2, x1: e.x + e.w / 2, z0: e.z - e.d / 2, z1: e.z + e.d / 2 });
@@ -92,6 +94,9 @@ function gunitar(g: THREE.BufferGeometry, normal: (i: number) => THREE.Vector3):
 class PlantaNuclear implements EscenaCompuerta {
   readonly scene = new THREE.Scene();
   private readonly suelos: Rect[] = [];
+  /** H5: flying: A up (1), X down (−1); her height over the floor, m. */
+  private sube = 0;
+  private vuelo = 0;
   private readonly solidos: Rect[] = [];
   private readonly partes: PartesPN;
   private readonly yo = personFigure("Doménica");
@@ -138,11 +143,11 @@ class PlantaNuclear implements EscenaCompuerta {
     const m = modelosPN();
     this.partes = m.partes;
     s.add(m.root);
-    for (const e of EQUIPOS_PN) if (!e.pasa && e.id !== "piscina-triga") this.solidos.push(huella(e));
+    for (const e of EQUIPOS_PN) if (!e.pasa && e.id !== "piscina-triga") this.solidos.push({ ...huella(e), h: e.h });
     // The pool is solid but for its bridge, which one walks onto (its deck 1 m up: domain of `alturaSuelo`).
     const pis = huella(equipoPN("piscina-triga")!);
     const pu = huella(equipoPN("puente-triga")!);
-    this.solidos.push({ ...pis, x1: pu.x0 }, { ...pis, x0: pu.x1 });
+    this.solidos.push({ ...pis, x1: pu.x0, h: 1.2 }, { ...pis, x0: pu.x1, h: 1.2 });
     this.paredesSalaControl();
     for (const id of ["irosene", "lizmibet"]) this.ponerPersona(id);
     this.yo.root.scale.setScalar(1.6 / 1.6);
@@ -152,6 +157,12 @@ class PlantaNuclear implements EscenaCompuerta {
     // `ir`), Vista, Ajustes, the zoom and the gears. Its own guide and plan, on the HUD (and on «+»/«−» with no ship).
     host.mando(this, {
       medio: "suelo",
+      // H5 (Berón 2026-12-15: «no he podido subir ni bajar volando dentro de la planta»): A sube y X baja, con el
+      // control de la gravedad de la nave, hasta 2 m bajo la bóveda (nuestro).
+      moves: [
+        { letter: "A", label: "Subir", hold: true, key: "Space", run: (on: boolean) => void (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
+        { letter: "X", label: "Bajar", hold: true, key: "KeyC", run: (on: boolean) => void (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
+      ],
       plus: { label: "Guía", open: () => this.verGuia() },
       areas: () => this.verMapa(),
       paused: () => !!this.reto,
@@ -806,8 +817,10 @@ class PlantaNuclear implements EscenaCompuerta {
         this.fase += (Math.hypot(vx, vz) * dt) / 0.35;
         this.yo.walk(this.fase, 1);
       } else this.yo.walk(this.fase, 0);
+      // H5: up and down, between the floor and 2 m under the vault (5 m/s, more in the gears above).
+      if (this.sube) this.vuelo = Math.max(this.encima(), Math.min(this.techoEn(this.x, this.z) - 2 - OJOS - this.alturaSuelo(this.x, this.z), this.vuelo + this.sube * 5 * this.host.ritmo("suelo") * dt));
       const cp = Math.cos(this.pitch);
-      const sy = this.alturaSuelo(this.x, this.z);
+      const sy = this.alturaSuelo(this.x, this.z) + this.vuelo;
       // T119 (D157): the ship's view: first person (her eyes; her body hidden) or third (behind her).
       const tercera = this.host.terceraPersona();
       this.yo.root.visible = tercera;
@@ -824,7 +837,7 @@ class PlantaNuclear implements EscenaCompuerta {
       cam.position.lerp(this.reto.desde, Math.min(1, dt * 3));
       cam.lookAt(this.reto.mira);
     }
-    this.yo.root.position.set(this.x, this.alturaSuelo(this.x, this.z), this.z);
+    this.yo.root.position.set(this.x, this.alturaSuelo(this.x, this.z) + this.vuelo, this.z);
     this.yo.root.rotation.y = this.rumbo;
     this.yo.update(dt, 6);
     this.animar(dt);
@@ -837,6 +850,19 @@ class PlantaNuclear implements EscenaCompuerta {
     }
   }
 
+  /** H5: the top of the machine she flies over (she lands on it, never goes into it); 0 over the floor. */
+  private encima(): number {
+    let h = 0;
+    for (const r of this.solidos) if (r.h !== undefined && this.vuelo >= r.h && dentro(r, this.x, this.z, -R_CUERPO)) h = Math.max(h, r.h);
+    return h;
+  }
+
+  /** H5: the rock over (x, z): the vault of her room (the lock's roof, 8 m). */
+  private techoEn(x: number, z: number): number {
+    const s = SALAS_PN.find((q) => q.id !== "esclusa" && dentro(q, x, z));
+    return s ? techo(s, x, z) : 8;
+  }
+
   /** The floor under (x, z): the TRIGA's bridge deck is 1,1 m up. */
   alturaSuelo(x: number, z: number): number {
     return dentro(huella(equipoPN("puente-triga")!), x, z) ? 1.1 : 0;
@@ -844,7 +870,7 @@ class PlantaNuclear implements EscenaCompuerta {
 
   /** She moves by (dx, dz): on the floors, round the solids (each axis on its own, so she slides along a wall). */
   private mover(dx: number, dz: number, auto: boolean): void {
-    const libre = (x: number, z: number) => this.suelos.some((r) => dentro(r, x, z, R_CUERPO * 0.5)) && !this.solidos.some((r) => x > r.x0 - R_CUERPO && x < r.x1 + R_CUERPO && z > r.z0 - R_CUERPO && z < r.z1 + R_CUERPO);
+    const libre = (x: number, z: number) => this.suelos.some((r) => dentro(r, x, z, R_CUERPO * 0.5)) && !this.solidos.some((r) => (r.h === undefined || this.vuelo < r.h - 0.05) && x > r.x0 - R_CUERPO && x < r.x1 + R_CUERPO && z > r.z0 - R_CUERPO && z < r.z1 + R_CUERPO);
     if (auto && !libre(this.x + dx, this.z + dz)) {
       // On her way, past a corner: straight on.
       this.x += dx;

@@ -28,13 +28,33 @@ async function goArea(j, id, title) {
   const all = '.areas-window [data-scope-kind=""][data-scope-id=""]';
   if (await j.page.locator(all).count()) await j.tap(all, "Todo: la isla");
   await j.tap(".areas-window .ar-view", "Volver al mapa");
-  await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);
-  const ok = await j.tap(`.areas-window [data-area="${id}"]`, `Ir: ${title}`);
   // D110 (T88): an area in the other zone of the 3 (the kingdom or the island) reloads the page through the cloud layer.
   const mode = () => j.page.evaluate(() => window.codeshipS3?.mode ?? null).catch(() => null);
-  await j.page.waitForTimeout(800);
-  for (let i = 0; i < 240 && (await mode()) !== "libre"; i++) await j.page.waitForTimeout(500);
-  await j.page.waitForTimeout(1200);
+  const settle = async () => {
+    await j.page.waitForTimeout(800);
+    for (let i = 0; i < 240 && (await mode()) !== "libre"; i++) await j.page.waitForTimeout(500);
+    await j.page.waitForTimeout(1200);
+  };
+  // H1–H3 (2026-12-15): the Mapa lists the places of interest of her zone, and each zone as a row: a place that is not
+  // listed (the research station) is reached through its zone's row and then, «Ir» being a teleport here, at its point.
+  if (!(await j.page.locator(`.areas-window [data-pick="${id}"]`).count())) {
+    const zona = ["bioma", "glaciar"].includes(island) ? "isla" : "reino";
+    let ok = true;
+    if ((await j.page.evaluate(() => window.codeshipS3.zona)) !== zona) {
+      await j.tap(`.areas-window [data-pick="zona:${zona}"]`, `${zona === "isla" ? "La isla" : "El reino"} en el mapa`);
+      ok = await j.tap(`.areas-window [data-area="zona:${zona}"]`, `Ir: ${zona === "isla" ? "la isla" : "el reino"}`);
+      await settle();
+    } else await j.tap(".areas-window .x", "Cerrar el mapa");
+    const at = await j.page.evaluate((a) => {
+      const c = window.codeshipS3;
+      return c.placeAt(c.layout.areas.find((q) => q.id === a).point);
+    }, id);
+    await settle();
+    return ok && at && (await mode()) === "libre";
+  }
+  await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);
+  const ok = await j.tap(`.areas-window [data-area="${id}"]`, `Ir: ${title}`);
+  await settle();
   return ok && (await mode()) === "libre";
 }
 

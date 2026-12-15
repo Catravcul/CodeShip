@@ -6,8 +6,10 @@
 
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 
-- [ ] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
-  una fosa, olas internas, fauna y flora del fondo visibles.
+- [x] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
+  una fosa, olas internas, fauna y flora del fondo visibles. Hecho: el «cubo» era el cangrejo herradura adulto en
+  bloques (esculpido y apartado de la compuerta); terreno (domain/terreno-fosa.ts), volcán West Mata, olas internas
+  (domain/olas-internas.ts), módulo de cebo con la carroña y la fauna delante de la compuerta ([santuario2.md](design/santuario2.md)).
 - [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
 - [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
   humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.

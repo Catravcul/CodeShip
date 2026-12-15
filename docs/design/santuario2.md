@@ -225,7 +225,8 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
 
 ### El fondo de la fosa (la escena)
 
-Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados. Ella pilota
+Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados (desde J1,
+con los tipos de terreno de una fosa: ver «El fondo, realista»). Ella pilota
 el Limiting Factor (o, desde T105, **va a nado**, con el submarino amarrado junto a la compuerta: la misma figura de la
 nave nadando, con la física de nado de la nave desde T117; la cámara a 5 m; su «Luz» (D10: dos conos desde sus ojos, como los focos del submarino; y la «Ecovisión», ver por eco: [grimorio.md](grimorio.md) §Luz de los ojos y Ecovisión) alumbra el sedimento y en la esquina
 están sus hechizos): «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
@@ -262,7 +263,7 @@ compuerta»):
 | Los focos | Dos conos de luz con su dispersión en el agua, que se apaga a ~40–60 m; la nieve marina brilla en ellos | real: los diez LED del Limiting Factor; el alcance, nuestro |
 | Bioluminiscencia | El plancton se enciende azul al rozarlo el submarino y se apaga en un segundo | real: Martini y Haddock 2017 (el 76 % de los animales del agua profunda dan luz) |
 | Las chimeneas | Tres chimeneas oscuras con su tapete blanco y un brillo rojo débil en la boca | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
-| El volcán | En la pared del arco, lava al rojo que baja en almohadillas y late | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
+| El volcán | En la pared del arco: cono de lava almohadillada, colada al rojo que late, pómez, columna de burbujas y ceniza (J1) | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
 | Infrarrojo | Nada | real: el agua lo absorbe en centímetros |
 | Xenofióforos | Bultos sobre el sedimento | real: protistas gigantes (no animales), hasta 20 cm |
 
@@ -289,6 +290,43 @@ carroña; «Volver» junto a la compuerta trae de vuelta por la esclusa.
 
 ![El volcán de la fosa: la lava al rojo en la oscuridad](../screenshots/t96-fosa-volcan.jpg)
 ![Las chimeneas con su brillo débil, en los focos del Limiting Factor](../screenshots/t96-fosa-chimeneas.jpg)
+
+### El fondo, realista (J1, T132, D170; 2026-12-15)
+
+Berón: «fuera lo que no tenga base real; el volcán como uno submarino real; el terreno con los tipos propios de una fosa;
+las olas internas; la fauna y la flora del fondo visibles».
+
+- **El «cubo gigante» sobre la compuerta** era el **cangrejo herradura adulto** (el emblema, ×776: 466 m de largo y ~290 de
+  ancho) dibujado con los bloques de su esqueleto, con la cabeza y el costado encima de la compuerta. Se queda (es el
+  emblema, D130, ficción) pero **se ve como lo que es**: esculpido (`fauna/data/morfologia/esculturas-limulo.ts`, con su
+  prueba: caparazón en herradura abombado, bisagra, opistosoma más estrecho, telson en punta, dos ojos; también en la
+  galería) y apartado a la primera terraza de la pared exterior (`EMBLEMA_HADAL` −330, 160): su costado a ≥ 155 m y su
+  cabeza a ≥ 80 m de la compuerta siempre (`limulo-fondo.test.ts`). Al acercarse, un aviso dice qué es.
+- **El terreno** (`domain/terreno-fosa.ts`, `alturaFosa` y `tipoTerreno`, con prueba; Stewart y Jamieson 2018): la
+  **llanura de sedimento** del eje (plana alrededor de la compuerta); la **pared exterior en cinco escalones** de fallas
+  normales (terrazas y escarpes de roca); la **pared interior** con la **cicatriz de un deslizamiento** (x ≈ 150) y su
+  **lengua de derrubios** sobre el eje, con bloques de roca; **afloramientos** donde la pared es empinada. Cada tipo, su
+  color (sedimento claro, roca casi negra) y su párrafo en la Guía. Las chimeneas y la carroña siguen.
+- **El volcán, como West Mata** (`VOLCAN_SUBMARINO`, Resing et al. 2011; Carey et al. 2018): un cono de basalto cubierto
+  de **almohadas de lava** (420 instancias), la **colada** al rojo desde la boca encendida, **piedra pómez** clara y
+  derrubios en su falda y la **columna de burbujas** (deprisa) **y de ceniza** (despacio, en penacho), alumbradas desde
+  abajo por la lava y apagándose al subir.
+- **Las olas internas** (`domain/olas-internas.ts`, con prueba; van Haren 2020): tres láminas de partículas (el techo
+  de la capa nefeloide a ~18 m, el agua antártica de fondo a ~55 m, la marea interna a ~120 m) alrededor de ella que
+  suben y bajan con su ola (4, 9 y 16 m); de verdad una o dos horas por ola, aquí ×60. Nadando entre dos se ve una
+  lámina ondulando debajo.
+- **La fauna y la «flora» visibles** (sin cambiar tallas: lo hace J4): la **carroña delante de la compuerta** (a 30 m,
+  donde se mira al salir) con el **módulo de cebo** de la expedición (`MODULO_CEBO`: trípode, flotador amarillo, cámara,
+  focos y caja de cebo; los de Five Deeps filmaron esta fauna, Jamieson et al. 2021), cuya luz (16 m) alumbra a los
+  anfípodos y al pez caracol; las holoturias pastan a ≤ 45 m de la compuerta (antes 120 m) y los xenofióforos, a la luz
+  de sus lámparas. Plantas no hay (sin luz no hay fotosíntesis): lo dice la Guía; la «flora» son los tapetes de las
+  chimeneas y los xenofióforos.
+- En vivo (iPhone 13, a oscuras salvo donde se dice): al salir, el módulo de cebo con los anfípodos rojos y la carroña;
+  el volcán con su colada y su columna de lejos; con «Fondo iluminado», el cangrejo esculpido sobre los escalones.
+
+![El módulo de cebo delante de la compuerta, con la carroña y los anfípodos](../screenshots/j1-fondo-cebo-fauna.jpg)
+![El volcán: la colada al rojo y la columna de burbujas y ceniza](../screenshots/j1-fondo-volcan.jpg)
+![El cangrejo herradura esculpido sobre la pared escalonada (Fondo iluminado)](../screenshots/j1-fondo-limulo-escalones.jpg)
 
 ### En vivo (T129, 2026-12-15)
 

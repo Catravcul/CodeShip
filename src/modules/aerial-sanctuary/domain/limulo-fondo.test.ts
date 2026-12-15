@@ -107,16 +107,24 @@ describe("D9: las conductas del cangrejo herradura adulto del fondo", () => {
     expect(limuloEn(t0 + end.s - 1e-6).vuelta).toBeLessThan(0.01);
   });
 
-  it("en el fondo, la cabeza lejos de la compuerta (≥ 40 m) y la cola al pie de la pared del oeste", () => {
+  it("J1 (D170, «un cubo gigante sobre la compuerta»): en el fondo, nada de él sobre la compuerta, la cabeza a ≥ 80 m y la cola al pie de la pared del oeste", () => {
     pasos(3000, (t) => {
       const e = limuloEn(t);
       if (e.alto > 0) return;
       const cx = e.x + 0.5 * L * Math.sin(e.rumbo);
       const cz = e.z + 0.5 * L * Math.cos(e.rumbo);
-      expect(Math.hypot(cx, cz)).toBeGreaterThanOrEqual(40);
+      expect(Math.hypot(cx, cz)).toBeGreaterThanOrEqual(80);
+      // Its body (the carapace, 0,62 L wide) never reaches over the hatch (r 11 m, at 0,0): from its axis, more than half
+      // its width and the hatch's radius.
+      const ux = Math.sin(e.rumbo);
+      const uz = Math.cos(e.rumbo);
+      const along = Math.max(-0.5 * L, Math.min(0.5 * L, -e.x * ux - e.z * uz));
+      const d = Math.hypot(e.x + along * ux, e.z + along * uz);
+      expect(d).toBeGreaterThan(0.31 * L + 11);
       // La cola, como mucho al pie de la pared del oeste (la cuenca acaba en x = −420; la pared sube despacio).
-      expect(e.x - 0.5 * L * Math.sin(e.rumbo)).toBeGreaterThan(-470);
-      expect(Math.abs(e.z)).toBeLessThan(140);
+      expect(e.x - 0.5 * L * Math.sin(e.rumbo)).toBeGreaterThan(-620);
+      // Contra la pared exterior, en su primera terraza (J1).
+      expect(Math.abs(e.z)).toBeLessThan(200);
     });
   });
 });

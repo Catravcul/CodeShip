@@ -128,7 +128,8 @@
   (collapsible) la descripción larga (como las de la Guía de la planta). La misma en todos los santuarios y sus áreas.
   En parte: cada fila con su icono por categoría y la línea larga tras «más» plegable (en todas las ventanas que
   comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa; planos de los lugares
-  de sus datos e imagen de los personajes en la fila en el 1, el 2 y el 3 (H7, T127). Falta: los planos de las naves
+  de sus datos e imagen de los personajes en la fila en el 1, el 2 y el 3 (H7, T127); los planos también en el mapa de
+  arriba, en el suelo de cada lugar (Berón 2026-12-15, `planoEnCaja`). Falta: los planos de las naves
   (el 6) de sus datos (hoy el genérico de su categoría).
 - [x] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
@@ -357,3 +358,26 @@ altura).
   como su materia prima ([recepcion-s6.md](design/recepcion-s6.md) §La fábrica).
 - La lista de piezas de un pedido de `ComponentImports` sigue sin recuperarse desde el 3 (solo su nombre y su encargo).
 - El 6 no dice aún en su ventana de envíos que un pedido está «en la fábrica del reino» (el 3 sí, en sus máquinas).
+
+## K. Sueltos de los relevos archivados (2026-12-15, sin decidir orden)
+
+Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.md](relevos-archivo.md)); entre paréntesis, la tarea de origen.
+
+- [ ] El giro del sistema solar del 2 vuelve a 0 al cargar: `centro.t` no se guarda (T131).
+- [ ] Volar, la talla y la forma no se guardan en la partida (T54).
+- [ ] Con forma de insecto, el paso y los choques siguen siendo los del cuerpo humano; las alas atraviesan paredes (T54, T79).
+- [ ] Las formas de las entrenadoras no se inclinan y cuestan ~100 llamadas cada una (solo 5 a menos de 70 m) (T85).
+- [ ] En el pulpo y las medusas, la cabeza humana sustituye la cabeza o la campana y se lee rara (T85).
+- [ ] Clase de elementales (`s3-clase.ts`): las personas van en su figura de siempre y vuelven volando a su velocidad (T53, T85).
+- [ ] Doménica flota 8 cm de pie fuera de la iniciación (T13).
+- [ ] La mesa de campo del 3 sigue con los métodos de los insectos, no los de Galápagos; el clima usa valores redondeados (T81).
+- [ ] Los maestros del 2 duermen a talla gigante (~57 m) en los rellanos: comprobar que caben (T72, T75).
+- [ ] Las figuras suben el tronco en horizontal y los animales salen por su techo atravesándolo (T28, T41).
+- [ ] El tiempo no cambia (sin días cubiertos ni ventisca) y dentro de una nube no hay niebla (T29).
+- [ ] Probar la profundidad en el iPhone de Berón (`?prueba`, `?profundidad=log`) (T17, T32).
+- [ ] Los brazos de luz miran hacia `walk.facing`, no a la criatura; las entrenadoras no usan Volar (T48).
+- [ ] Los hechizos no ayudan en el reto de su puesto y un elemental no toca nada (T21, T31).
+- [ ] En el duelo del hielo, el aviso del ataque tapa el cuerpo de Doménica (T34).
+- [ ] `tools/rendimiento-nave.mjs` entra por el 3 (`data-pick="aereo"`), que ya no construye la nave: debe entrar por el 2; el agua (T60) y el giro (T131) están sin medir.
+- [ ] `src/sanctuary-one.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
+- [ ] `tools/fusionar-docs.py` no reconoce las filas `| Tnn |` de los planes desde el 14 ni resuelve `pendientes.md` ([agentes.md](agentes.md)).

@@ -36,7 +36,8 @@ export const LUZ_HADAL = {
 
 /**
  * El sitio (nuestro, con lo real): el fondo plano de una cuenca del eje de la fosa (y = 0), alargada a lo largo de x;
- * las paredes suben a los lados (la del arco, al oeste, con su volcán; la del antearco, al este). Medidas de la escena, m.
+ * las paredes suben a los lados (−z, la interior, la del arco, con su volcán y un deslizamiento; +z, la exterior, en
+ * escalones: domain/terreno-fosa.ts, J1). Medidas de la escena, m.
  */
 export const FOSA = {
   profundidad: FONDO_MARINO.marM,
@@ -57,14 +58,55 @@ export const FOSA = {
   ],
   /** El volcán, en la pared del arco (nuestro de sitio: el arco de las Sandwich del Sur es volcánico, Protector Shoal 1962). */
   volcan: { x: -230, z: -150, alto: 90, r: 120 },
-  /** La carroña que cae (un pez muerto): donde se juntan los carroñeros. */
-  carrona: { x: 40, z: -30 },
+  /**
+   * La carroña que cae (un pez muerto): donde se juntan los carroñeros. J1 (D170: «la fauna visible»): delante de la
+   * compuerta (a 30 m, donde se mira al salir), junto al módulo de cebo que la alumbra (`MODULO_CEBO`).
+   */
+  carrona: { x: 0, z: 30 },
   reality: "ficcion" as Reality,
   source: `nuestro (D123): el sitio; ${FUENTES_S2.factorian}; ${JAMIESON}; chimeneas: Rogers et al. 2012, PLoS Biology 10: e1001234 (dorsal de Escocia del Este); volcán: ${W("South_Sandwich_Islands")} (arco volcánico, Protector Shoal 1962)`,
 } as const;
 
-/** Where the adult emblem lies (nuestro: clear of the hatch, the volcano and the vents; its head 3 m short of the hatch's x). */
-export const EMBLEMA_HADAL = { x: 3 - 0.5 * 0.6 * ESCALA_EMBLEMA, z: 110 } as const;
+/**
+ * Where the adult emblem lies (nuestro). J1 (D170, Berón: «un cubo gigante sobre la compuerta»): it was its 466 m body,
+ * drawn as blocks, whose head and flank reached over the hatch; now sculpted (esculturas-limulo.ts) and moved west and
+ * onto the outer wall's first terrace: its flank 155 m or more from the hatch, its head ~170 m, clear of the volcano.
+ */
+export const EMBLEMA_HADAL = { x: -330, z: 160 } as const;
+
+/**
+ * J1 (D170): el módulo de cebo de la expedición (real: Five Deeps bajó a esta fosa módulos con cebo, cámaras y luces,
+ * los que filmaron su fauna: Jamieson et al. 2021): un trípode con su caja de cebo junto a la carroña, sus focos
+ * alumbran a los carroñeros que acuden (si no, en la oscuridad no se verían).
+ */
+export const MODULO_CEBO = {
+  x: FOSA.carrona.x + 5,
+  z: FOSA.carrona.z + 4,
+  alto: 2.2,
+  /** El alcance de su luz en el agua (m; nuestro). */
+  luzM: 16,
+  reality: "real" as Reality,
+  source: `${JAMIESON} (cámaras con cebo en módulos que se dejan caer al fondo y suben solos); la forma y la luz, nuestras`,
+} as const;
+
+/**
+ * J1 (D170: «el volcán como uno submarino real»): el volcán del arco, como West Mata (Lau, 2009), el primero que se vio
+ * entrar en erupción en el fondo: un cono de lava almohadillada (la lava que sale bajo el agua se enfría en «almohadas»),
+ * coladas al rojo por una ladera, piedra pómez y derrubios en su falda, y desde la boca una columna de burbujas (gas:
+ * vapor, CO₂, SO₂) y de ceniza que sube. Lo real con su fuente; el tamaño y el sitio, nuestros.
+ */
+export const VOLCAN_SUBMARINO = {
+  almohadillas: { reality: "real" as Reality, source: "Resing et al. 2011, Nature Geoscience 4: 799–806 (West Mata: almohadillas de boninita al rojo, explosiones de gas y lava); Wikipedia, https://en.wikipedia.org/wiki/Pillow_lava" },
+  pomez: { reality: "real" as Reality, source: "Carey et al. 2018, Science Advances 4: e1701121 (Havre 2012: pómez y derrubios en las laderas de un volcán submarino); Wikipedia, https://en.wikipedia.org/wiki/Pumice" },
+  columna: { reality: "real" as Reality, source: "Resing et al. 2011 (columnas de burbujas y de ceniza sobre la boca de West Mata, filmadas por el Jason); NOAA Ocean Explorer, West Mata 2009" },
+  /** Las almohadas del cono y de las coladas; las burbujas y la ceniza de la columna (nuestro: lo que cabe en un móvil). */
+  nAlmohadas: 420,
+  nPomez: 160,
+  nBurbujas: 260,
+  nCeniza: 340,
+  /** Lo que sube la columna sobre la boca (m; nuestro). */
+  columnaM: 150,
+} as const;
 
 /**
  * B4 (D163): where one looks up at the floor's guardian, the Ichthyotitan (data/ichthyotitan.ts), rounding the basin
@@ -95,13 +137,13 @@ export function sitiosFondo(): readonly SitioFondo[] {
   return [
     { id: "compuerta", nombre: "La compuerta del fondo", que: `La salida de la esclusa de la nave en el sedimento del fondo de la fosa, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m y ~${Math.round(presionBar(FONDO_MARINO.marM.value))} bar: por ella se vuelve a la nave`, x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r, reality: "ficcion" },
     { id: "limiting-factor", nombre: "El submarino: el DSV Limiting Factor", que: `El sumergible de la esclusa (${LIMITING_FACTOR.largo.toLocaleString("es-ES")} × ${LIMITING_FACTOR.ancho.toLocaleString("es-ES")} m), el que bajó a esta fosa en 2019: amarrado junto a la compuerta cuando se sale a nado`, x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 6, reality: "real" },
-    { id: "emblema", nombre: "El emblema: el cangrejo herradura adulto", que: "El cangrejo herradura del 2 (Limulus polyphemus), adulto, a la escala de los emblemas, contra la pared del antearco: ara el sedimento buscando almejas, las tritura con las patas, se entierra y descansa, para dar la vuelta nada boca arriba por encima de las paredes y, posado boca arriba, se endereza haciendo palanca con el telson (D9). Se gestó en el agujero negro de la nave, creció en su criadero y salió ya crecido por la compuerta", x: EMBLEMA_HADAL.x, z: EMBLEMA_HADAL.z, r: Math.round(0.35 * ESCALA_EMBLEMA), reality: "ficcion" },
+    { id: "emblema", nombre: "El emblema: el cangrejo herradura adulto", que: "El cangrejo herradura del 2 (Limulus polyphemus), adulto, a la escala de los emblemas, contra la pared exterior: ara el sedimento buscando almejas, las tritura con las patas, se entierra y descansa, para dar la vuelta nada boca arriba por encima de las paredes y, posado boca arriba, se endereza haciendo palanca con el telson (D9). Se gestó en el agujero negro de la nave, creció en su criadero y salió ya crecido por la compuerta. En su tiempo libre (de 20:00 a 21:30) no está aquí: hace la ronda de la nave en la estela del kraken, de aprendiz (D172)", x: EMBLEMA_HADAL.x, z: EMBLEMA_HADAL.z, r: Math.round(0.35 * ESCALA_EMBLEMA), reality: "ficcion" },
     { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
-    { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, con la lava al rojo vivo que sale y se apaga en el agua (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
-    { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento, donde acuden los carroñeros; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
+    { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, como West Mata: un cono de lava almohadillada, una colada al rojo vivo que se apaga en el agua, piedra pómez y derrubios en su falda y una columna de burbujas y ceniza sobre la boca (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
+    { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento delante de la compuerta, donde acuden los carroñeros, alumbrado por el módulo de cebo de la expedición; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
     { id: "borron", nombre: "El emblema del fondo: el pez borrón", que: "Psychrolutes marcidus, adulto, a la escala de los emblemas (30 cm reales: ~233 m), flotando sobre el sedimento junto a su nido: miles de huevos rosados (~3 m) de donde salen nadando las larvas y crece fuera la del emblema (T128). Su agua de verdad está a 600–1 200 m (aquí, licencia); «el animal más feo» solo fuera de ella, cuando su carne gelatinosa se deshace sin la presión; amenazado por la pesca de arrastre", x: BORRON_FONDO.x, z: BORRON_FONDO.z, r: BORRON_FONDO.r, reality: "ficcion" },
     { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Desde aquí, mirando arriba", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
-    { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta`, x: -40, z: 40, r: 60, reality: "real" },
+    { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta, a la luz de sus lámparas`, x: -25, z: 18, r: 30, reality: "real" },
   ];
 }
 
@@ -198,11 +240,8 @@ export function faunaHadalPlan(k = ABISALES_POR_PERSONA.value, personas = RESIDE
   return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_HADAL.map((e) => e.id), HADAL_POPULATION).counts;
 }
 
-/** Al doble (reglas.md §6.3), con el tope de 20 m. */
-export const escalaHadal = (id: string): number => {
-  const e = especieHadal(id);
-  return e ? Math.min(FUERA_S2.animales, FUERA_S2.animalMaxM / e.largo.value) : 1;
-};
+/** Al doble (reglas.md §6.3), sin tope (D175). */
+export const escalaHadal = (id: string): number => (especieHadal(id) ? FUERA_S2.animales : 1);
 export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? 0) * escalaHadal(id);
 
 export function rasgosHadal(e: EspecieHadal): Traits {

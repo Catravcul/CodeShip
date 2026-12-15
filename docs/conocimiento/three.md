@@ -41,6 +41,17 @@
   ~1 400 bultos en una malla, [dragon.md](../design/dragon.md)).
 - **Dónde:** `asteroid-field.ts`, `asteroid-mesh.ts`, `interior/farm-deck.ts`, `interior/zero-g-body.ts`.
 
+### Una lámina de puntos vista de canto no se ve si no es densa
+
+- **Síntoma:** las olas internas del fondo (J1), una rejilla de 34 × 34 puntos de 9 cm en 150 m, no se veían: puntos
+  sueltos sin forma de lámina, sobre todo con la niebla exponencial.
+- **Medido:** 2026-12-15, Playwright iPhone 13 con SwiftShader (`src/fondo-hadal.ts` `capasOlas`): coloreados de rojo y
+  de 1,5 m se veían en su sitio; la lámina se lee con ~2 m entre puntos (56 × 56 en 110 m), 0,3 m de tamaño con
+  `sizeAttenuation` y tope de 5 px, y la rejilla desordenada con un hash por punto (con `i·φ mod 1` se ven filas).
+- **Cómo se evita:** para enseñar una superficie con partículas, densidad alta cerca de la cámara (una rejilla que la
+  sigue, como la nieve marina) en vez de pocas repartidas lejos.
+- **Dónde:** `src/fondo-hadal.ts` (`OLA_LADO`, `OLA_ANCHO`).
+
 ### Lo quieto, fundido por material: una llamada por material, no por pieza
 
 - **Síntoma:** cientos de llamadas de dibujo en una sala con muebles o bastidores hechos de muchas cajas.

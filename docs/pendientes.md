@@ -6,15 +6,30 @@
 
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 
-- [ ] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
-  una fosa, olas internas, fauna y flora del fondo visibles.
-- [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
-- [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
+- [x] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
+  una fosa, olas internas, fauna y flora del fondo visibles. Hecho: el «cubo» era el cangrejo herradura adulto en
+  bloques (esculpido y apartado de la compuerta); terreno (domain/terreno-fosa.ts), volcán West Mata, olas internas
+  (domain/olas-internas.ts), módulo de cebo con la carroña y la fauna delante de la compuerta ([santuario2.md](design/santuario2.md)).
+- [x] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
+  Hecho: nada de cara (brazos juntos delante, ojos hacia donde va con `miradaKraken`, manto detrás) a ~30 m/s; prueba en `domain/kraken.test.ts` (D171).
+- [x] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
   humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
-- [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
-  visible.
-- [ ] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
-  con la escena y vigilados por una prueba común (D176).
+  Hecho: registro `APRENDICES` en `fauna/application/guardias.ts` (uno por emblema de «Personajes» en forma animal; su
+  tiempo libre, de su jornada) y prueba común en `guardias.test.ts` (cerca, sin tocar al protector ni nada, moviéndose);
+  en la nave del 2, de 20:00 a 21:30, el cangrejo adulto nada en la estela del kraken (`aprendizDelKraken`) y su forma
+  humana se queda en su aposento (y el adulto del fondo no está allí mientras).
+- [ ] **J3b** · T133 · Dibujar en escena a los aprendices del 1 (cerdo y anaconda), del fondo (pez borrón e Ichthyotitan),
+  del reino (abeja y dragón) y de la isla (paloma y Quetzalcoatlus): hoy solo los exige la prueba común.
+- [x] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
+  visible. Hecho: sin tope de 20 m (el 1, el 2 abisal, el fondo de la fosa, la isla del 3) y la prueba común
+  `fauna/application/tallas-base.test.ts` (registro por `LevelId`); la ballena del 1 (30 m) ya no cabe por el tronco: espera
+  junto a su base. La fauna de la isla se dibuja y se ve de cerca, pero es escasa y oscura: H58, para Berón.
+- [x] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
+  con la escena y vigilados por una prueba común (D176). Hecho: módulo `catalogos/` con los catálogos de siete áreas (1; 2 nave
+  y fondo; 3 reino e isla; 6; 8: 348 entradas), lo que registra cada escena desde sus datos (`en-escena.ts`) y la prueba común
+  `catalogos.test.ts` (falta, sobra, sin fuente, sin enlace o sin etiqueta); la fuente y el enlace de cada especie salen de sus
+  datos (`fichas.ts`). Genera [design/catalogos.md](design/catalogos.md); regla §1.9. Queda: los objetos del 1 (`MODELS`, 517
+  de 560 sin enlace) y los del reino del 3.
 - [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).
 
 ## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)

@@ -14,6 +14,7 @@ Reglas de edificios y pisos, indexadas: [edificios-y-pisos.md](edificios-y-pisos
 6. **Cada santuario recrea el bioma de un elemento** (Berón, 2026-11-20), con especies reales de una sola región que viven juntas, cada dato con fuente: 1 terrestre, 2 acuático, 3 aire y alturas ([bioma-s3.md](bioma-s3.md): Galápagos, Santa Cruz, en la Isla de las alturas desde T81; los insectos gigantes de la nave siguen siendo de Gilgit-Baltistán), 4 subterráneo, 5 nucleico, 6 espacial.
 7. **Cada objeto 3D pasa la revisión de realismo** (Berón, 2026-11-22), regla de creación: se hace desde su fuente (producto, norma o el código de Cold Sanctuary, citada en el modelo), con sus piezas (patas, tablero, pantalla…), al menos tres colores y nada en el aire. `sanctuary-one/data/realismo.ts` le da un puntaje de 100 (fuente 25, forma 35, color 20, apoyo 20) y `realismo.test.ts` pide 80 y ninguna pieza flotando en todo lo de los pisos de hoy; ningún cubo suelto salvo suelos y alfombras. Los huecos de menos de 15 cm se asientan solos y lo que sigue en el aire recibe una escuadra o un poste (`braced`). La lista de `PENDIENTES` empezó con 80 y está vacía desde el 2026-11-22 (`models/rehechos.ts`): un modelo nuevo se hace ya por encima de 80.
 8. **Cada animal tiene su catálogo propio obligatorio** (Berón, 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe cumplir con su catálogo propio obligatorio»): toda especie que aparece en una escena está en la librería de morfología y tiene en la galería cinco conductas o más de cuatro categorías o más, fieles a su etograma real y con fuente; lo prueba `fauna/data/morfologia/especies-en-escena.test.ts` (y las fuentes de cada conducta, `conductas.test.ts`; [morfologia.md](morfologia.md) §T38).
+9. **Los catálogos de cada santuario se respetan** (Berón, 2026-12-15, D176): toda especie, personaje, sitio u objeto que sale en la escena de un santuario (o de un área suya) tiene su entrada en el catálogo del área con su fuente, su enlace y su etiqueta, y el catálogo no lista lo que ya no sale. Lo vigila una prueba común, `catalogos/data/catalogos.test.ts`, que compara el catálogo (`catalogos.ts`) con lo que la escena registra desde sus datos (`en-escena.ts`); lo nuevo solo necesita su entrada ([catalogos.md](catalogos.md), generado).
 
 ## 2. Espacios y exploración
 
@@ -106,7 +107,10 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    ajuste propio, «Insectos gigantes por persona» (1 por defecto: uno de cada especie).
 3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): fuera de los edificios y
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
-   cada planta viva se dibuja ×2, con un **tope de 20 m** para los animales (el más grande crece hasta donde cabe). La
+   cada planta viva se dibuja **al menos ×2, sin tope** (D175, Berón 2026-12-15; hasta entonces, 20 m: la ballena del 1
+   mide ahora 30 m y por eso ya no sube por el agua de los troncos, espera junto a su base). Lo vigila **una prueba común
+   para todas las áreas** (D173, T134: `fauna/application/tallas-base.ts` + `.test.ts`, un registro por `LevelId` con cada
+   área de fauna de base; las especies salen de las listas de su escena, así que las futuras entran solas). La
    biología sigue real (masas, raciones, días): solo crecen el dibujo y las distancias que trae, y quién caza a quién no
    cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así; los del 2, gigantes de 2 a 60 m),
    ni lo que hay en los pisos.

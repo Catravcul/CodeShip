@@ -46,7 +46,7 @@ export interface Overrides {
    * D82: what lives OUTSIDE the tree-buildings (the sea, the caps, the island, the icebergs; not the floors nor the water
    * trunks): the scale of its animals and of its living flora (`flora`: model ids), on top of the other rules.
    */
-  readonly fuera?: { readonly animales?: number; /** No animal grows past this length (m): the whale would not fit up the trunks' water. */ readonly animalMaxM?: number; readonly flora?: number; readonly floraModelos?: readonly string[] };
+  readonly fuera?: { readonly animales?: number; readonly flora?: number; readonly floraModelos?: readonly string[] };
 }
 
 /** The rules in force (ballet and dojo are finished: Berón 2026-11-19, everything done to review). */
@@ -59,8 +59,20 @@ export const OVERRIDES: Overrides = {
   personas: {},
   // D82 (Berón 2026-12-11 08:24: «puedes duplicar el tamaño de todos los animales, pues ahora mismo están todos a escala
   // no? Y lo mismo con la flora»): outside, every animal and every living plant twice its real size.
-  fuera: { animales: 2, animalMaxM: 20, flora: 2, floraModelos: ["tundra-algodon", "tundra-dryas", "tundra-sauce", "tundra-musgo", "liquen-viento", "abedul-isla"] },
+  // D175 (Berón 2026-12-15 14:53): no cap (until then, 20 m): the humpback whale, 15 m real, swims with 30 m.
+  fuera: { animales: 2, flora: 2, floraModelos: ["tundra-algodon", "tundra-dryas", "tundra-sauce", "tundra-musgo", "liquen-viento", "abedul-isla"] },
 };
+
+/**
+ * D82, D87, D175: the outdoor scale of a model placed outside (layout.ts `place`): every animal ×`animales`, the living
+ * flora (`floraModelos`) ×`flora`, anything else ×1; on top of its `escala`. No cap since D175 (it was 20 m).
+ */
+export function escalaFuera(d: Pick<ModelDef, "id" | "category">, o: Overrides = OVERRIDES): number {
+  const f = o.fuera;
+  if (!f) return 1;
+  if (d.category === "animal") return f.animales ?? 1;
+  return f.floraModelos?.includes(d.id) ? (f.flora ?? 1) : 1;
+}
 
 /** The rule for one model on one floor (`piso` = area id «tower:piso-n», `edificio` = tower id), merged field by field. */
 export function resolve(d: ModelDef, where: { edificio?: string; piso?: string } = {}, o: Overrides = OVERRIDES): Override {

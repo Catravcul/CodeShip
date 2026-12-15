@@ -412,11 +412,13 @@ export class Maestros {
       return { key: `refugio|${ref.x}|${ref.z}`, at: ref, yaw: 0, rama: true, label: `${de}: desalojado por el lanzamiento, lejos de la torre (la regla de distancia)`, tarea: fijo("volar"), mueve: (e) => mov(e) };
     }
     // T77 (D98): duerme y descansa en su cama de la Residencia, a talla humana (entra como en su puesto).
-    // T101: el emblema pasa también su tiempo libre en su aposento (su forma de especie vive en el fondo de la fosa).
     const cama = tr.que === "dormir" || tr.que === "descanso" || (tr.que === "libre" && p.def.emblema) ? this.camaEn?.(p.def.id) : undefined;
+    // D172 (T133): in its free time the emblem is its protector's apprentice: it goes to its room's door, leaves its human
+    // form there (it is not seen) and, in its adult crab's body, swims the kraken's round in its wake (s2-emblema.ts).
+    if (cama && tr.que === "libre") return { key: "aprendiz", at: cama.entrada, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, oculto: true, label: `${de}: en su tiempo libre deja su forma humana en su aposento y, en su forma de cangrejo adulto, hace la ronda de aprendiz con el kraken`, tarea: fijo("descansar") };
     if (cama) {
       const duerme = tr.que === "dormir";
-      const hace = duerme ? "duerme en su cama de la Residencia, a talla humana" : tr.que === "libre" ? "en su tiempo libre descansa en su aposento de la Residencia (de adulto, su cuerpo de cangrejo no cabe en la nave)" : "descansa en su cama de la Residencia antes de dormir";
+      const hace = duerme ? "duerme en su cama de la Residencia, a talla humana" : "descansa en su cama de la Residencia antes de dormir";
       return { key: `cama|${tr.que}`, at: cama.spot, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, ...(cama.via ? { via: cama.via } : {}), ...(cama.talla ? { talla: cama.talla } : {}), label: `${de}: ${hace}`, tarea: fijo(duerme ? "dormir" : "descansar") };
     }
     switch (tr.que) {

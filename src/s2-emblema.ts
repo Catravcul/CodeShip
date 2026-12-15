@@ -1,12 +1,16 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { LIBRE_APRENDIZ_S2, lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { criaderoLimulo, salidaLimulo, type CriaderoLimulo, type SalidaLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { avanceKraken, bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, krakenEnRonda, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { aprendizDelKraken, estelaKraken, avanceKraken, bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, krakenEnRonda, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
+import { JORNADA_MAESTRO } from "@modules/aerial-sanctuary/data/maestros";
+import { PASO_ARRIBA } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { enTiempoLibre, franjaLibre } from "@modules/fauna/domain/guardia";
 import { RONDA_KRAKEN, rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
 import { libreDelSistemaSolar } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
@@ -17,6 +21,8 @@ import { REPASO_LIMULO_TOTAL_S } from "@modules/cinematicas/data/cinematicas";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { Cine } from "./ui/cinematica";
 import { KrakenS2 } from "./s2-kraken";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { ESCULTURA_LIMULO } from "@modules/fauna/data/morfologia/esculturas-limulo";
 
 type P3 = { x: number; y: number; z: number };
 
@@ -30,10 +36,14 @@ type P3 = { x: number; y: number; z: number };
  * next molt would not fit) it leaves for the deep, by the top hatch. Its cinematic (as the pig's, D104): the review of
  * its prenatal stages, then its birth and its swim out; it plays when she first enters the black hole and at each
  * hatching. The kraken (domain/kraken.ts, T115: a giant octopus of huge head, as long as the anaconda; drawn by
- * s2-kraken.ts; D166) swims its round through the whole ship, mantle first; it guards while an egg grows in the black
+ * s2-kraken.ts; D166) swims its round through the whole ship, face first (D171); it guards while an egg grows in the black
  * hole and by day (with a jet of its siphon now and then), stops to let the crab by when one goes up the axis to the
  * top hatch and lies in wait by night. Its human form lives with the maestros (s3-biome.ts).
+ * D172 (T133): in the emblem's free time (its jornada's «libre», the same stretch as the common register's,
+ * fauna/application/guardias.ts) its human form leaves itself in its room and its adult crab's body (466 m) swims the
+ * kraken's round in its wake, its apprentice (domain/kraken.ts aprendizDelKraken); the kraken swims its round meanwhile.
  */
+export { LIBRE_APRENDIZ_S2 };
 export class S2Emblema {
   readonly root = new THREE.Group();
   /** The clock (domain/limulo.ts): starts with an egg. */
@@ -42,6 +52,11 @@ export class S2Emblema {
   private readonly cria: CriaderoLimulo;
   private readonly crab: FiguraMorfologica;
   private readonly crabTelson?: THREE.Object3D;
+  /** D172: the adult emblem, its apprentice in the kraken's wake in its free time. */
+  private readonly aprendiz: FiguraMorfologica;
+  /** J1 (D170): its real shape, not its skeleton's blocks (esculturas-limulo.ts). */
+  private readonly aprendizCuerpo: CuerpoEsculpido;
+  private estelaLista = false;
   /** The egg (the chorion, green), its cells, the germ disc and band, the split chorion, the yolk, the clear capsule. */
   private readonly huevo: THREE.Mesh;
   private readonly celulas: THREE.Mesh;
@@ -82,7 +97,7 @@ export class S2Emblema {
   private t = 0;
   cineLibre: () => boolean = () => true;
   /** The last frame's state (the live checks). */
-  last: { etapa?: string; lugar: LugarLimulo; largo: number; sale?: number; kraken: TareaKraken; krakenAt: P3; crabAt: P3; criadero: P3 & { r: number } } = { lugar: "vientre", largo: 0, kraken: "guarda", krakenAt: { x: 0, y: 0, z: 0 }, crabAt: { x: 0, y: 0, z: 0 }, criadero: { x: 0, y: 0, z: 0, r: 0 } };
+  last: { etapa?: string; lugar: LugarLimulo; largo: number; sale?: number; kraken: TareaKraken; krakenAt: P3; crabAt: P3; criadero: P3 & { r: number }; aprendiz?: P3 } = { lugar: "vientre", largo: 0, kraken: "guarda", krakenAt: { x: 0, y: 0, z: 0 }, crabAt: { x: 0, y: 0, z: 0 }, criadero: { x: 0, y: 0, z: 0, r: 0 } };
 
   constructor(parent: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.root.name = "emblema-s2";
@@ -93,6 +108,12 @@ export class S2Emblema {
     this.crab = new FiguraMorfologica(lim);
     this.crabTelson = this.crab.nodo("telson");
     this.root.add(this.crab.root);
+    this.aprendiz = new FiguraMorfologica(lim);
+    this.aprendiz.root.name = "emblema-s2-aprendiz";
+    this.aprendiz.root.scale.setScalar(adultoLimulo());
+    this.aprendiz.root.visible = false;
+    this.aprendizCuerpo = new CuerpoEsculpido(this.aprendiz, ESCULTURA_LIMULO);
+    this.root.add(this.aprendiz.root);
     // The egg (real: green to yellow-green, ~2 mm, opaque with yolk under its chorion).
     const verde = new THREE.MeshStandardMaterial({ color: 0x8aa83a, roughness: 0.45, emissive: 0x1c280a });
     const clara = new THREE.MeshStandardMaterial({ color: 0xe4f4ee, roughness: 0.08, transparent: true, opacity: 0.22, depthWrite: false });
@@ -162,6 +183,11 @@ export class S2Emblema {
     parent.add(this.root);
     // Its way out (T120): worked out a little after loading (~0,4 s of A*), not in the first frames.
     setTimeout(() => this.salidaLibre(), 4000);
+    // D172: its apprentice's wake along the kraken's round (~0,3 s), worked out a little later too.
+    setTimeout(() => {
+      estelaKraken(this.ronda, adultoLimulo(), PASO_ARRIBA.anchoParte * adultoLimulo());
+      this.estelaLista = true;
+    }, 6000);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa hud-aviso hidden";
     this.tag.setAttribute("role", "status");
@@ -246,26 +272,31 @@ export class S2Emblema {
     // The kraken (D166): swims its round through the whole ship by day and while an egg grows in the black hole; stops
     // where it is to let the crab by when it goes up to the top hatch, and by night.
     const porArriba = ahora.lugar === "se-va" || (ahora.lugar === "nace" && CRIANZA_LIMULO.donde === "fondo");
-    const tr = tramoKraken(hour, ahora.lugar === "vientre", porArriba);
+    const conAprendiz = enTiempoLibre(hour, LIBRE_APRENDIZ_S2);
+    const tr = tramoKraken(hour, ahora.lugar === "vientre", porArriba, conAprendiz);
     this.krakenQue = tr.que;
     const chorro = tr.nada && chorroKraken(this.t);
     if (tr.nada) this.krakenS = (this.krakenS + avanceKraken(dt, this.t)) % this.ronda.largo;
     this.kraken.update(dt, this.t, this.krakenS, tr.que, tr.vivo, chorro, camera.position);
     this.krakenVivo = tr.vivo;
+    // (Its wake's table is worked out off the first frames: until then it is not drawn.)
+    const apr = conAprendiz && this.estelaLista ? this.pintaAprendiz(tr.nada) : undefined;
+    if (!apr) this.aprendiz.root.visible = false;
     const cab = this.kraken.cabezaEn(this.krakenCabeza);
     const lomo = { x: cab.x, y: cab.y, z: cab.z };
     const p = this.crab.root.position;
     const cr = this.cria;
-    this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), lugar: ahora.lugar, largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: lomo, crabAt: ahora.lugar === "vientre" ? { x: C.x, y: C.y, z: C.z } : { x: p.x, y: p.y, z: p.z }, criadero: { ...cr.suelo, r: cr.r } };
+    this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), lugar: ahora.lugar, largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: lomo, crabAt: ahora.lugar === "vientre" ? { x: C.x, y: C.y, z: C.z } : { x: p.x, y: p.y, z: p.z }, criadero: { ...cr.suelo, r: cr.r }, ...(apr ? { aprendiz: apr } : {}) };
     // The label: by the black hole or by the crab, its phase; by the kraken, what it does.
     const cam = camera.position;
     const cerca = Math.hypot(cam.x - C.x, cam.y - C.y, cam.z - C.z) < AGUJERO + 120;
     const junto = ahora.lugar !== "vientre" && ahora.lugar !== "ninguno" && Math.hypot(cam.x - p.x, cam.y - p.y, cam.z - p.z) < Math.max(150, ahora.largo * 3);
+    const conEl = !!apr && Math.hypot(cam.x - apr.x, cam.y - apr.y, cam.z - apr.z) < adultoLimulo() * 4;
     const enCria = Math.hypot(cam.x - cr.suelo.x, cam.y - cr.suelo.y, cam.z - cr.suelo.z) < cr.r * 1.5 + 60;
     // In the upper half, under it or among its arms.
     const arriba = cam.y - S.esfera.y > 900 && Math.hypot(cam.x - S.esfera.x, cam.y - S.esfera.y, cam.z - S.esfera.z) < S.esfera.r;
     const vacio = ahora.lugar === "vientre" ? `${ahora.label} · su criadero, vacío: el anterior ya se fue a lo hondo` : ahora.label;
-    const text = cerca || junto ? `El emblema, el cangrejo herradura · ${ahora.label}` : enCria ? `El criadero del cangrejo herradura · ${vacio}` : arriba ? `El kraken, protector del santuario · ${tr.label}` : "";
+    const text = conEl ? `El emblema, el cangrejo herradura adulto · aprendiz del kraken: en su tiempo libre (${horas(LIBRE_APRENDIZ_S2.desde)}–${horas(LIBRE_APRENDIZ_S2.hasta)} h) hace la ronda con él, en su estela` : cerca || junto ? `El emblema, el cangrejo herradura · ${ahora.label}` : enCria ? `El criadero del cangrejo herradura · ${vacio}` : arriba ? `El kraken, protector del santuario · ${tr.label}` : "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);
   }
@@ -370,6 +401,25 @@ export class S2Emblema {
     this.crab.aplicar(pose(this.crab.m, a.u < 1 ? "andar" : "calma", this.t, 0.5));
   }
 
+  /**
+   * D172: the adult emblem in the kraken's wake (its head towards it, its back to the wall as the kraken's), swimming
+   * while the kraken swims; hidden outside its free time. Where it is.
+   */
+  private pintaAprendiz(nada: boolean): P3 {
+    const L = adultoLimulo();
+    const A = aprendizDelKraken(this.ronda, this.krakenS, L, PASO_ARRIBA.anchoParte * L);
+    const f = this.aprendiz.root;
+    f.visible = true;
+    const z = new THREE.Vector3(A.rumbo.x, A.rumbo.y, A.rumbo.z);
+    const y = new THREE.Vector3(A.dorso.x, A.dorso.y, A.dorso.z);
+    const x = new THREE.Vector3().crossVectors(y, z).normalize();
+    f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    f.position.set(A.c.x, A.c.y, A.c.z);
+    this.aprendiz.aplicar(pose(this.aprendiz.m, nada ? "nadar" : "calma", this.t, nada ? 0.9 : 0.3));
+    this.aprendizCuerpo.update();
+    return A.c;
+  }
+
   /** Its way out (T120), worked out once. */
   private salidaLibre(): SalidaLimulo {
     return (this.sale ??= salidaLimulo(this.L, this.cria));
@@ -445,6 +495,12 @@ export class S2Emblema {
     return this.krakenQue;
   }
 }
+
+/** «20:00», «21:30». */
+const horas = (h: number): string => {
+  const m = Math.round(h * 60);
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+};
 
 /** How often the kraken's body is worked out again for the others (s). */
 const CADA_KRAKEN = 0.5;

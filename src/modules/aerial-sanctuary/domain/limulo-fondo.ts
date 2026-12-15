@@ -43,13 +43,13 @@ export const CICLO_LIMULO_S = ETOGRAMA_LIMULO_FONDO.reduce((s, a) => s + a.s, 0)
 
 const TIEMPO_ARANDO = ETOGRAMA_LIMULO_FONDO.filter((a) => a.id === "arar").reduce((s, a) => s + a.s, 0);
 /**
- * Su recorrido (nuestro): dónde empieza a arar (contra la pared del antearco, la cola al pie de la del oeste), hacia el
+ * Su recorrido (nuestro): dónde empieza a arar (contra la pared exterior, la cola al pie de la del oeste), hacia el
  * este; su paso arando (~5 cm/s reales, supuesto, ×√776 por la semejanza de Froude: ~1,35 m/s); cuánto se hunde
  * andando y enterrado (en largos), lo que sube nadando (m, sobre las paredes que tiene al lado) y el radio de su vuelta.
  */
 export const RECORRIDO_LIMULO = {
   largo: adultoLimulo(),
-  x0: -235,
+  x0: EMBLEMA_HADAL.x,
   z0: EMBLEMA_HADAL.z,
   rumbo0: Math.PI / 2,
   velocidad: 1.35,

@@ -218,16 +218,15 @@ export const GALAPAGOS_CLIMATE: ClimateSpec = {
  * D87 (Berón 2026-12-11: «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los
  * sanctuarys»): OUTSIDE (the Isla de las alturas: its real fauna and its drawn flora; not the maestros of the hall, nor
  * the floors in the clouds), every animal and every plant twice its real size, as sanctuary 1's `fuera` (T70, D82,
- * sanctuary-one/data/overrides.ts) with its same cap: no animal drawn longer than 20 m. The biology stays real (masses,
- * rations, days); only the drawing, and the distances it brings, grow. docs/design/reglas.md §6.
+ * sanctuary-one/data/overrides.ts), with no cap (D175, Berón 2026-12-15: «sin tope de 20 m»). The biology stays real
+ * (masses, rations, days); only the drawing, and the distances it brings, grow. docs/design/reglas.md §6.
  */
-export const FUERA_S3 = { animales: 2, animalMaxM: 20, flora: 2 } as const;
+export const FUERA_S3 = { animales: 2, flora: 2 } as const;
+
+/** The draw scale outside: ×2 for every animal, the largest too. */
+export const REAL_DRAW_SCALE: number = FUERA_S3.animales;
 
 const ANIMALS_REAL = REAL_SPECIES.filter((s): s is AnimalSpec => s.kind === "animal");
-/** The largest real body outside (m: wingspan, length or height, whichever is largest). */
-const LARGEST_REAL_M = Math.max(...ANIMALS_REAL.map((s) => Math.max(s.size.x, s.size.y, s.size.z)));
-/** The draw scale outside: ×2, unless the largest would pass the cap (then as much as fits under it). */
-export const REAL_DRAW_SCALE = Math.min(FUERA_S3.animales, FUERA_S3.animalMaxM / LARGEST_REAL_M);
 
 /**
  * THE RULE OF ANIMALS PER PERSON OUTSIDE (D87: «la regla de animales por persona», for every sanctuary; the same as

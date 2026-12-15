@@ -158,7 +158,8 @@ cangrejo cuando se va a lo hondo por la compuerta de arriba, y si no ronda de d�
 
 **Su forma humana** (`data/maestros.ts` `EMBLEMA_S2`, `LIMULUS_HUMANO`): va en el plan de los maestros del 2, detrás de
 ellos, **sin contar entre ellos**; vive como ellos (duerme en su cama de la Residencia, come en el comedor, va a las
-áreas de la rotación), pero **aprende** en el aula y nunca guía el yoga; su tiempo libre lo pasa en su aposento. Nuestro:
+áreas de la rotación), pero **aprende** en el aula y nunca guía el yoga; en su tiempo libre la deja en su aposento y
+ronda con el kraken, de aprendiz (D172, abajo). Nuestro:
 está ya nacido (el primero de su puesta); los que se gestan en el agujero negro son sus hermanos. Su ficha: el Mapa (el
 área del emblema) y su etiqueta cerca de él.
 
@@ -226,8 +227,11 @@ pulpo para sus brazos (`CABEZA_KRAKEN` = 3 / 2,4 = 1,25). En la librería de mor
 
 **Dónde va: su ronda por toda la nave (D166, T124; antes, T115, agarrado a la cúpula)** (`data/ronda-kraken.ts`
 `RONDA_KRAKEN`, `rondaKraken`; `domain/kraken.ts` `rondaCerrada`, `krakenEnRonda`). Nada una ronda cerrada de **~24 km**
-(curva suave por 15 puntos), **con el manto por delante** y los brazos detrás, que salen de su corona cerrada, se abren
-un poco hasta media longitud (se ve cada uno) y siguen la ronda: junto a la compuerta de la planta, sobre Neptuno y
+(curva suave por 15 puntos), **de cara** desde D171 (Berón 2026-12-15: «mira hacia donde nada»; antes, con el manto
+por delante): los brazos juntos por delante, que salen de su corona cerrada y se cierran en un haz (como el calamar que
+nada con los brazos por delante, Bartol et al. 2001), la cabeza con los ojos mirando hacia donde va (`miradaKraken`) y el
+manto detrás; nada a **~30 m/s** (antes 8: no se le veía moverse), su ronda en ~13 min, con un chorro del sifón cada 30 s
+hasta ~75 m/s. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
 Marte, sube junto a la compuerta de arriba, sobre Saturno y la Tierra, cruza el plano de los planetas entre la Tierra
 y Urano, baja hasta el agujero negro (la cuna del emblema), vuelve a subir por Urano, sobre Venus, junto a las
 compuertas del sur, sobre Júpiter y Mercurio. Su lomo mira a la pared y su vientre (los corazones) al centro de la nave.
@@ -239,12 +243,12 @@ por el que el cangrejo crecido se va (`salidaLimulo`), esté donde esté de su r
 libre de él.
 
 **Cómo se mueve y cómo guarda** (`tramoKraken`, `MUEVE_KRAKEN`, `velKraken`; dibujo en `src/s2-kraken.ts`): nada a
-**~8 m/s** (una vuelta, ~50 min) y cada 30 s se impulsa con un **chorro del sifón** (hasta ~20 m/s; el manto se
+**~30 m/s** (D171; una vuelta, ~13 min) y cada 30 s se impulsa con un **chorro del sifón** (hasta ~75 m/s; el manto se
 contrae); sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
 - **guarda** (crece un cangrejo en el agujero negro): nada su ronda, que pasa por la cuna;
 - **ronda** (de día, cuna vacía): nada su ronda;
 - **deja pasar** (el cangrejo sube por el eje): **se para donde está**, pálido; su ronda nunca le cierra el paso;
-- **acecha** (20–6 h): quieto donde está, **oscuro** y con la piel **erizada en papilas**, los ojos y los nervios más
+- **acecha** (20–6 h, salvo de 20 a 21:30 mientras lleva a su aprendiz, D172): quieto donde está, **oscuro** y con la piel **erizada en papilas**, los ojos y los nervios más
   apagados.
 
 ### Fase 2: su armadura de placas (D151, preparada y apagada)
@@ -278,6 +282,47 @@ un santuario nuevo, como el 8, no compila sin su entrada) y falla si alguno no t
 cerca de todo lo que guarda** (a menos de su `cerca`: su largo, o un cuarto en el kraken; nunca más de `CERCA_MAXIMA`) y
 que **no atraviese nada** (`choca`). La anaconda nada su anillo a `NADA_ANACONDA` (20 m/s, ahora en
 `domain/anaconda.ts`); los de ronda en círculo, con su `planRonda` (lo que rodean, medido en el plano a su altura).
+
+## Los emblemas, aprendices de su protector (D172, T133)
+
+> Berón, 2026-12-15 14:40: «los emblemas hacen guardia, de aprendices»: cada emblema adulto, en su tiempo libre, merodea
+> con su protector y hace su ronda junto a él; el resto del día sigue su jornada humana dentro del santuario.
+
+![T133 en vivo (iPhone 13), a las 20:13 en la nave del 2: el cangrejo herradura adulto (a la izquierda) nada detrás del manto del kraken, con su rótulo de aprendiz](../screenshots/t133-aprendiz-kraken.jpg)
+
+**Qué es un «emblema adulto» (nuestro).** El emblema en su **forma animal** (su fila de «Personajes» de clase «emblema»,
+forma «animal»: hoy una por área) a su **talla de adulto** (×776). Su forma humana vive su jornada como hasta ahora. Su
+**tiempo libre** es el tramo de esa jornada que tiene para sí, leído de la jornada misma (`franjaLibre`), nunca a mano:
+
+| Área | Emblema (adulto) | Protector | Su tiempo libre (de su jornada) |
+| --- | --- | --- | --- |
+| 1 | el cerdo (1 242 m) | la anaconda | 13–17 h, «nada libre por el mar» (`JORNADA_CERDO`) |
+| 2 · nave | el cangrejo herradura (466 m) | el kraken | 20–21:30 h, «libre» (`JORNADA_MAESTRO`: vive como los maestros) |
+| 2 · fondo | el pez borrón (233 m) | el Ichthyotitan | 20–21:30 h (aún sin jornada propia: la de los maestros) |
+| 3 · reino | la abeja (8,3 m) | el dragón | 18–19 h, «descansar» (`JORNADA_ABEJA`) |
+| 3 · isla | la paloma bravía (256 m) | el Quetzalcoatlus | 20–21:30 h (aún sin jornada propia: la de los maestros) |
+
+**En su estela** (`fauna/domain/guardia.ts` `enEstela`, puro): sigue la línea por la que nada o vuela su protector
+(`Guardia.linea`), una distancia fija detrás medida a lo largo de ella (así guarda su sitio aunque el protector cambie de
+velocidad): detrás de lo último de su cuerpo, más `MARGEN_APRENDIZ` (30 m) y su medio largo; si es más ancho que el
+protector y algo le estorba, se aparta a un lado lo justo (el cerdo, 100 m). El kraken tiene la suya (`domain/kraken.ts`
+`aprendizDelKraken`, la misma en la prueba y en la escena): por la línea de su ronda, 60 m detrás de su manto; donde la
+ronda se curva y su cuerpo no va por ella, más atrás, pasado el último sitio donde lo tocaría (`estelaKraken`, calculada
+una vez), y suavizado para que su distancia cambie despacio (su velocidad, entre la mitad y vez y media la del kraken).
+
+**La prueba común** (`fauna/application/guardias.test.ts`, registro `APRENDICES`): recorre los emblemas en forma animal de
+los censos de **todos** los santuarios y falla si alguno no tiene su aprendizaje (un emblema futuro también); cada uno con
+un protector de «Personajes» (uno por protector), su tiempo libre en su jornada (y el resto del día, su jornada) y, en un
+ciclo de su protector (`revisaAprendiz`): que se mueva más de 1 km, que nunca esté a menos de 30 m de él ni a más de
+`JUNTO_MAXIMO` (1,5 km, piel a piel) y que no atraviese nada de lo que el protector no atraviesa.
+
+**En la nave del 2** (`src/s2-emblema.ts`): de 20:00 a 21:30 la forma humana del cangrejo va a la puerta de su aposento y
+allí la deja (no se ve: `maestros.ts`, `oculto`); el cangrejo adulto nada en la estela del kraken (pose «nadar»; quieto si
+el kraken se para a dejar pasar al que se va), y el kraken hace su ronda aunque sea de noche (`tramoKraken(…, aprendiz)`);
+a las 21:30 el cangrejo deja de verse y su forma humana sale de su aposento a descansar. Su rótulo y su fila de
+«Personajes» lo dicen. Licencia (nuestro): aparece y se va en la estela, sin nadar desde ni hasta su aposento (su tiempo
+libre son 90 s reales; el kraken da su vuelta en 13 min). **Queda**: dibujarlo en las demás áreas (hoy, solo la prueba) y
+la evolución de los emblemas (J5, Berón).
 
 ## Los guardianes de la segunda parte (D163, B2 y B4)
 
@@ -416,7 +461,7 @@ fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),
 `data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `data/criadero-limulo.ts`
 (su criadero), `fauna/domain/vientre.ts` y `vientres.test.ts` (la regla de los vientres, D145), `src/s2-emblema.ts`
-(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores), `src/fondo-hadal.ts` (el adulto) y `domain/limulo-fondo.ts` (sus conductas, D9), `cinematicas/data/cinematicas.ts`
+(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores y sus aprendices, D172), `src/fondo-hadal.ts` (el adulto) y `domain/limulo-fondo.ts` (sus conductas, D9), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale

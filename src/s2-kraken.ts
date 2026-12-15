@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, miradaKraken, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { KRAKEN } from "@modules/fauna/data/morfologia/santuario2-protector";
 
 /**
  * THE KRAKEN DRAWN IN THE SHIP OF THE 2 (T115, D150; D164–D166, T124; docs/design/emblemas-y-protectores.md): a giant
- * octopus swimming its round through the whole ship, mantle first and its fourteen arms trailing. Its body and arms come
+ * octopus swimming its round through the whole ship, face first (D171), its fourteen arms bundled ahead and its eyes looking where it goes. Its body and arms come
  * every frame from domain/kraken.ts `krakenEnRonda` (the same shape the tests check against the ship): its huge mantle and
  * head as ellipsoids of rough grey-blue skin, its amber eyes glowing, no mouth (D164: its arms, thick and long, close over
  * its head's base, with the web between them), and its arms as tubes along their joints with two rows of pale suckers on
@@ -292,21 +292,20 @@ export class KrakenS2 {
     this.pon(this.cabeza, K.cabeza);
     const h = K.cabeza;
     this.pon(this.corona, { c: K.corona, ejes: h.ejes, semi: [h.semi[0] * 0.97, TALLA_KRAKEN.brazo.grosor * 0.35, h.semi[2] * 0.97] });
-    // Its eyes look out to its side and a little ahead.
-    const [ex, ey, ez] = h.ejes;
-    const c = v3(h.c, this.a);
+    // Its eyes look ahead, where it swims (D171, miradaKraken).
+    const [, , ez] = h.ejes;
+    const mira = miradaKraken(K);
     K.ojos.forEach((o, i) => {
       const P = v3(o, this.p);
-      const lado = this.f.copy(P).sub(c).projectOnVector(v3(ex, this.w)).normalize();
-      const fuera = lado.clone().multiplyScalar(0.8).add(v3(ey, this.w).multiplyScalar(0.35)).add(v3(ez, this.w).multiplyScalar(0.3)).normalize();
-      const ancho = v3(ey, this.w).projectOnPlane(fuera).normalize();
+      const fuera = v3(mira[i]!, this.f).clone();
+      const ancho = v3(ez, this.w).projectOnPlane(fuera).normalize();
       const g = this.ojos[i]!;
       g.position.copy(P);
       g.quaternion.setFromRotationMatrix(this.m.makeBasis(ancho, this.s.crossVectors(fuera, ancho), fuera));
     });
-    // Its siphon, on its belly where head and mantle meet.
+    // Its siphon, on its belly where head and mantle meet (bent back: it jets behind it, D171).
     const M = K.manto;
-    const sp = v3(M.c, this.p).addScaledVector(v3(M.ejes[1], this.w), -M.semi[1] * 0.75).addScaledVector(v3(M.ejes[2], this.w), -M.semi[2] * 0.7);
+    const sp = v3(M.c, this.p).addScaledVector(v3(M.ejes[1], this.w), M.semi[1] * 0.75).addScaledVector(v3(M.ejes[2], this.w), -M.semi[2] * 0.7);
     this.sifon.position.copy(sp);
     this.sifon.quaternion.setFromUnitVectors(this.f.set(0, 1, 0), v3(M.ejes[1], this.w).multiplyScalar(-1).addScaledVector(v3(M.ejes[2], this.b), -0.4).normalize());
     this.sifon.scale.setScalar(TALLA_KRAKEN.brazo.grosor * (chorro ? 0.6 : 0.42 + 0.02 * Math.sin(t * 0.6)));

@@ -1,0 +1,157 @@
+import type { LevelId } from "@modules/levels/data/levels";
+import type { EnEscena } from "../domain/catalogo";
+import { MODELS } from "@modules/sanctuary-one/data/catalog";
+import { LOBES, SPECIES_MODEL, TOWERS } from "@modules/sanctuary-one/data/site";
+import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
+import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
+import { censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
+import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
+import { ESPECIES_S2 } from "@modules/aerial-sanctuary/data/fauna-s2";
+import { ESPECIES_HADAL, sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
+import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
+import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
+import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
+import { CAPAS_SOL } from "@modules/sol/data/capas";
+import { DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
+
+/**
+ * LO QUE SALE EN LA ESCENA DE CADA SANTUARIO, POR ÁREAS (D176, T135; docs/design/catalogos.md), sacado de los mismos
+ * registros que lee su escena (nunca de Three.js, nunca a mano): sus especies, objetos, sitios y personajes. Lo que se añada
+ * a esos registros aparece aquí solo, y la prueba común (`catalogos.test.ts`) pide su entrada en el catálogo del área.
+ */
+export type AreaCatalogo = "s1" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+
+export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
+  s1: "Santuario 1 (terrestre)",
+  "s2-nave": "Santuario 2: la nave",
+  "s2-fondo": "Santuario 2: el fondo de la fosa",
+  "s3-reino": "Santuario 3: el reino de las nubes",
+  "s3-isla": "Santuario 3: la Isla de las alturas",
+  s6: "Santuario 6 (espacio): la estación y la nave",
+  s8: "Santuario 8: el Sol",
+};
+
+/**
+ * Las áreas de cada nivel: un nivel nuevo no compila sin su fila (como `CENSOS` de fauna/application/guardias.ts); un
+ * nivel sin escena aún, sin áreas.
+ */
+export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> = {
+  terrestre: ["s1"],
+  marino: ["s2-nave", "s2-fondo"],
+  aereo: ["s3-reino", "s3-isla"],
+  subterraneo: [],
+  nucleo: [],
+  espacio: ["s6"],
+  sol: ["s8"],
+};
+
+/** Las crías del catálogo de modelos del 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
+export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", "cria-foca": "foca", "polluelo-pinguino": "pinguino", "cachorro-malamute": "malamute" };
+
+/** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y la anaconda del globo. */
+export const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"] as const;
+
+/** Los personajes de la fosa y de la isla (las segundas partes, D163): salen allí, no en la nave ni en el reino. */
+const DE_FONDO = new Set([EMBLEMA_FONDO_S2, GUARDIAN_FONDO_S2]);
+const DE_ISLA = new Set([EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3]);
+
+const lista = () => {
+  const out = new Map<string, EnEscena>();
+  const add = (tipo: EnEscena["tipo"], id: string, donde: string) => {
+    if (!out.has(`${tipo}:${id}`)) out.set(`${tipo}:${id}`, { tipo, id, donde });
+  };
+  return { add, all: () => [...out.values()] };
+};
+
+function s1(): EnEscena[] {
+  const l = lista();
+  for (const m of MODELS.filter((x) => x.category === "animal")) l.add("especie", CRIA_DE[m.id] ?? m.id, `el catálogo de modelos (${m.id})`);
+  for (const id of Object.values(SPECIES_MODEL)) l.add("especie", id, "la fauna del mar, los casquetes y los icebergs");
+  for (const id of COLOSALES_S1) l.add("especie", id, "el globo, el mar y la isla de tierra");
+  for (const p of PODEROSOS) l.add("especie", p.morf, `poderoso ${p.id}`);
+  for (const m of MAESTROS_S1) l.add("especie", m.id, "maestro");
+  for (const p of censoS1()) l.add("personaje", p.id, `Personajes (${p.clase})`);
+  for (const t of TOWERS) l.add("sitio", t.id, "edificio-árbol");
+  for (const c of new Set(LOBES.map((x) => x.name.split(":")[0]!))) l.add("sitio", `casquete:${c}`, "casquete");
+  return l.all();
+}
+
+function s2Nave(): EnEscena[] {
+  const l = lista();
+  for (const m of MAESTROS_S2) l.add("especie", m.id, "maestro");
+  l.add("especie", EMBLEMA_S2.id, "emblema (nace en el agujero negro y crece en su criadero)");
+  l.add("especie", "kraken", "protector");
+  for (const e of ESPECIES_S2) l.add("especie", e.id, "fauna abisal de la nave");
+  for (const p of censoS2().filter((x) => !DE_FONDO.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
+  for (const c of CUERPOS) l.add("sitio", c.id, "el sistema solar de la nave");
+  l.add("sitio", "agujero-negro", "el polo de abajo de la nave");
+  for (const g of COMPUERTAS_S2) l.add("objeto", g.id, "compuerta de la nave");
+  return l.all();
+}
+
+function s2Fondo(): EnEscena[] {
+  const l = lista();
+  for (const e of ESPECIES_HADAL) l.add("especie", e.id, "fauna hadal");
+  l.add("especie", "xenofioforos", "el campo de xenofióforos");
+  l.add("especie", EMBLEMA_S2.id, "el emblema adulto");
+  for (const p of censoS2().filter((x) => DE_FONDO.has(x.id))) {
+    l.add("especie", p.registro, p.clase);
+    l.add("personaje", p.id, `Personajes (${p.clase})`);
+  }
+  for (const s of sitiosFondo()) l.add("sitio", s.id, "el Mapa del fondo");
+  return l.all();
+}
+
+function s3Reino(): EnEscena[] {
+  const l = lista();
+  for (const m of MAESTROS) l.add("especie", m.id, "maestro");
+  for (const e of ENCARGADOS) l.add("especie", e.id, "encargado");
+  l.add("especie", "dragon", "protector");
+  for (const p of censoS3().filter((x) => !DE_ISLA.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
+  for (const i of buildLayout(1, "nubes").islands.filter((x) => x.id !== "bioma")) l.add("sitio", i.id, "isla del reino");
+  return l.all();
+}
+
+function s3Isla(): EnEscena[] {
+  const l = lista();
+  for (const s of REAL_SPECIES) l.add("especie", s.id, s.kind === "animal" ? "fauna de la isla" : "flora de la isla");
+  for (const p of censoS3().filter((x) => DE_ISLA.has(x.id))) {
+    l.add("especie", p.registro, p.clase);
+    l.add("personaje", p.id, `Personajes (${p.clase})`);
+  }
+  l.add("sitio", "bioma", "la isla");
+  return l.all();
+}
+
+function s6(): EnEscena[] {
+  const l = lista();
+  // Lo que se adopta en el catálogo del portátil (catalogo-especies.md): sale en la estación o en la nave al llegar.
+  for (const e of SPECIES_CATALOG) l.add("especie", e.id, "el catálogo de especies de a bordo");
+  return l.all();
+}
+
+function s8(): EnEscena[] {
+  const l = lista();
+  l.add("especie", "ofanim", "los grupos de ofanim y Doménica");
+  l.add("personaje", DOMENICA_ID, "Doménica, ofan");
+  for (const g of GRUPOS) for (const m of g.miembros) l.add("personaje", m.id, `el grupo ${g.id}`);
+  for (const c of CAPAS_SOL) l.add("sitio", `capa:${c.id}`, "las capas del Sol (la misión al núcleo)");
+  for (const m of MANCHAS) l.add("sitio", m.id, "la fotosfera");
+  l.add("sitio", PUNTO_DESCENSO.id, "la mancha grande");
+  for (const e of EDIFICIOS) l.add("objeto", e.id, "edificio de plasma");
+  return l.all();
+}
+
+export const EN_ESCENA: Readonly<Record<AreaCatalogo, () => EnEscena[]>> = {
+  s1,
+  "s2-nave": s2Nave,
+  "s2-fondo": s2Fondo,
+  "s3-reino": s3Reino,
+  "s3-isla": s3Isla,
+  s6,
+  s8,
+};

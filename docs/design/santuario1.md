@@ -480,7 +480,9 @@ agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar
   árbol, va hasta su base, baja bajo el casco (a −10 m: el casco cala 3 m), sube por el eje del tronco y llega a su sitio
   en la cima bajo el agua. Come cuatro minutos y vuelve por el mismo camino. En el mar bucea, sale a respirar y salta
   como antes (T28: `BUCEO`, con sus tiempos reales). Al menos el 60 % de su camino por el mar va a menos de 40 m del
-  hielo; ni un metro por el hielo ni por el globo (`viajes.test.ts`, metro a metro).
+  hielo; ni un metro por el hielo ni por el globo (`viajes.test.ts`, metro a metro). **D175 (T134)**: la ballena, ×2 sin
+  tope (30 m), no cabe por el tronco (30 m de ancho): llega por las orillas hasta la base de su árbol y espera allí, en el
+  mar (`cabeEnTronco`); sin comida en la cima.
 - **La cima bajo el agua** (`CIMA_AGUA`): el agua del tronco llega a medio metro del techo (`layout.ts`, desde T28), así
   que la cima de cada edificio-árbol ya era agua: una sala de 30 × 30 m bajo el techo (y bajo la cima de castillos donde
   la hay). No hizo falta construir nada. Su mejor comida flota a 7 m bajo la superficie, bajo el vientre de quien la come

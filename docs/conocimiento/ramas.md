@@ -43,3 +43,15 @@ entrada siguiente. La regla del fichero de pegamento sigue valiendo.)
   paquetes de nivel y nadie vio B-01 hasta los CV).
 - **Cómo se evita:** el paso «antes de fusionar» de [docs/qa/README.md](../qa/README.md).
 - **Dónde:** `c93f1cd` (fusión de `viajes-retos`), B-01.
+
+### Una prueba común de registros falla al fusionar lo nuevo de otra rama, y eso es lo que se quiere
+
+- **Síntoma:** tras fusionar una rama que añade una especie, un sitio o un personaje, falla una prueba común que esa rama
+  no tocó (`catalogos.test.ts`, `especies-en-escena.test.ts`, `guardias.test.ts`, `personajes.test.ts`).
+- **Medido (código):** 2026-12-15, T135: `catalogos/data/en-escena.ts` lee los mismos registros que la escena
+  (`ESPECIES_HADAL`, `sitiosFondo()`, los censos…), así que lo que añade otra rama en paralelo (J1, el fondo) aparece allí
+  solo y pide su entrada en `catalogos.ts`, que esa rama no conocía.
+- **Cómo se evita:** al fusionar, correr las pruebas comunes además de las de lo tocado y añadir la entrada que piden (una
+  especie: su id en la lista de su área; un sitio del fondo: su fila en `FONDO_FUENTE`). Diseñar estas pruebas para que lo
+  nuevo solo necesite una línea: la fuente y el enlace salen de sus datos (`fichas.ts`), y el documento se genera.
+- **Dónde:** [design/catalogos.md](../design/catalogos.md), reglas.md §1.9.

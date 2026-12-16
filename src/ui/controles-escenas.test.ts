@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
  * que se agreguen a menos que se marquen explícitamente como excepción)»). Cada mando del juego (`GamePad.use` o el de
  * la compuerta, `pad.use`) tiene su fila en `ESCENAS`, y en él **todos** los controles globales de `GLOBALES`, salvo los
  * que su fila marque como excepción, con el porqué. Un control global nuevo se añade a `GLOBALES` y entonces lo exige a
- * todos; un mando nuevo no pasa sin su fila; una excepción que ya no hace falta (el mando lo tiene) también falla.
+ * todos; un mando nuevo no pasa sin su fila; una excepción que ya no hace falta (el mando lo tiene) también falla, y una
+ * excepción solo entra si la marca Berón (con su cita): hoy no hay ninguna.
  */
 const GLOBALES = {
   zoom: { nombre: "Acercar y Alejar (la cruceta)", en: /\bzoom: / },
@@ -27,21 +28,21 @@ interface Escena {
   readonly compartido?: true;
   /** Los toma del mando de otra escena (la nave del 3 tras sus compuertas): su clave en `ESCENAS`. */
   readonly hereda?: string;
-  /** Lo que no tiene a propósito, con el porqué (Berón: «a menos que se marquen explícitamente como excepción»). */
+  /** Lo que no tiene a propósito, solo si Berón lo marca (cita sus palabras y su fecha): «a menos que se marquen
+   * explícitamente como excepción»; 2026-12-16 11:12: «hasta ahora no he planteado ninguna excepción». */
   readonly excepciones?: Partial<Record<Control, string>>;
 }
-const DUELO = { tareas: "un duelo por turnos ocupa la pantalla: se sale con Cerrar", mapa: "un duelo por turnos: no se va a otro sitio a media partida", vista: "un duelo por turnos: la cámara es la del duelo", ajustes: "un duelo por turnos: los ajustes, al cerrarlo", marchas: "un duelo por turnos: no se anda" } as const;
 const ESCENAS: Readonly<Record<string, Escena>> = {
   "src/sanctuary-one.ts:\"santuario-1\"": { que: "El santuario 1 (el hielo)" },
-  "src/sanctuary-one.ts:\"s1-segunda-area\"": { que: "La segunda área del 1 (la sabana del Serengeti)", excepciones: { vista: "sin figura suya: la sabana se ve solo en primera persona (su figura no se carga allí)" } },
+  "src/sanctuary-one.ts:\"s1-segunda-area\"": { que: "La segunda área del 1 (la sabana del Serengeti)" },
   "src/aerial-sanctuary.ts:\"santuario-3\"": { que: "El santuario 3 (y el 2, el mismo mando)" },
   "src/compuerta-host.ts:quien": { que: "Lo de tras una compuerta (el fondo de la fosa, la central)", hereda: "src/aerial-sanctuary.ts:\"santuario-3\"" },
   "src/santuario-sol.ts:\"santuario-8\"": { que: "El santuario 8 (el Sol)" },
-  "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3", excepciones: DUELO },
-  "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1", excepciones: DUELO },
-  "src/walk-room.ts:this": { que: "Dentro de la nave", compartido: true, excepciones: { marchas: "0 g: no se corre ni se salta, se impulsa con las flechas (reglas §2.6)" } },
-  "src/station-interior.ts:this": { que: "Dentro de la estación", compartido: true, excepciones: { marchas: "0 g: no se corre ni se salta, se impulsa con las flechas (reglas §2.6)" } },
-  "src/microcosmos-academia.ts:this": { que: "El microcosmos (la máquina de simulación)", excepciones: { mapa: "el Mapa es el del santuario: dentro de la simulación se sale por su portal (sus sitios, en Misiones)" } },
+  "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3" },
+  "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1" },
+  "src/walk-room.ts:this": { que: "Dentro de la nave", compartido: true },
+  "src/station-interior.ts:this": { que: "Dentro de la estación", compartido: true },
+  "src/microcosmos-academia.ts:this": { que: "El microcosmos (la máquina de simulación)" },
 };
 
 type Fs = { readdirSync(d: string): string[]; readFileSync(p: string, e: string): string; statSync(p: string): { isDirectory(): boolean } };
@@ -111,7 +112,7 @@ describe("la guarda de los controles: cada mando con todos los controles globale
         const porque = e.excepciones?.[c];
         if (porque === undefined && !tiene) faltas.push(`${e.que} (${k}): le falta ${g.nombre}`);
         if (porque !== undefined && tiene) faltas.push(`${e.que}: ya tiene ${g.nombre}; quita su excepción`);
-        if (porque !== undefined && (porque.length < 20 || /^pendiente/.test(porque))) faltas.push(`${k}: la excepción de ${c} tiene que decir por qué`);
+        if (porque !== undefined && !/Berón \d{4}-\d{2}-\d{2}: «/.test(porque)) faltas.push(`${k}: la excepción de ${c} solo vale si la marca Berón (cita: «Berón AAAA-MM-DD: «…»»)`);
       }
     }
     expect(faltas).toEqual([]);

@@ -56,8 +56,8 @@ describe("la anaconda en la escena (T40)", () => {
     const cabeza = a.figura.root;
     const z = new THREE.Vector3(0, 0, 1).applyQuaternion(cabeza.quaternion);
     expect(Math.abs(z.y)).toBeLessThan(0.18);
-    // In the water, at the nozzle's foot (never up it).
-    expect(cabeza.position.y).toBeLessThan(GLOBE.neckTop);
+    // In the water under the floating sphere (never up to it).
+    expect(cabeza.position.y).toBeLessThan(WATER_Y + 6);
     expect(Math.hypot(a.cabeza.x - GLOBE.x, a.cabeza.z - GLOBE.z)).toBeLessThan(250);
     // (Her head, level in the water, has its eyes and nostrils out of it, as on her ring.)
     const fuera = vertices(root.getObjectByName("anaconda-cuerpo")!).filter((v) => !wet(v) && v.y > WATER_Y + LOMO + 0.2);

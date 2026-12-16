@@ -320,13 +320,13 @@ export const VIENTRE_PANGOLIN: VientreEmblema = {
 const fase = (id: string, desde: number, hasta: number, lugar: FaseEmblema2["lugar"], nombre: string, que: string, reality: FaseEmblema2["reality"], source: string): FaseEmblema2 => ({ id, desde, hasta, lugar, nombre, que, reality, source });
 const mm = (m: number): string => `${Math.round(m * ESCALA_EMBLEMA)} m`;
 
-/** K7: its phases at ×776 (in its mother in the burrow; the young ~116 m at birth, grown 388 m). */
+/** K7: its phases at ×776 (O3: in its sphere, before in its mother in the burrow; the young ~116 m at birth, grown 388 m). */
 export const FASES_PANGOLIN: readonly FaseEmblema2[] = [
-  fase("gesta", 0, GEST - 2, "vientre", "Se gesta en la madriguera", `Su madre, en la madriguera: gesta ~139 días; la cría crece en ella hasta ~${mm(PANGOLIN_REAL.criaM.value)}`, "real", PAN),
+  fase("gesta", 0, GEST - 2, "vientre", "Se gesta en su esfera", `O3: en su esfera translúcida, sobre el suelo de la sabana, crece ~139 días (lo que gesta su madre, real) hasta ~${mm(PANGOLIN_REAL.criaM.value)}`, "ficcion", `${PAN}; la esfera, O3 (Berón 2026-12-16)`),
   fase("parto", GEST - 2, GEST, "vientre", "El parto", "Nace una sola cría, con las escamas blandas y claras, que se endurecen en días", "real", `${PAN}; ${W("Ground_pangolin")}`),
-  fase("sale", GEST, GEST + SALIR_D, "saliendo", "Sale hacia el deinoterio", `La cría (~${mm(PANGOLIN_REAL.criaM.value)}) sale de la madriguera hacia el deinoterio, que la espera (D145, K2: de verdad sale a las 2–4 semanas, montada en la cola de su madre)`, "ficcion", "D145 y K2 (Berón 2026-12-14 y 12-15)"),
-  fase("crece", GEST + SALIR_D, GEST + SALIR_D + ADULTO, "fuera", "Crece con el deinoterio", `Bajo el vientre del deinoterio, entre sus patas, crece hasta los ${mm(PANGOLIN_REAL.largoM.value)} del adulto en ~un año`, "ficcion", `${PANGOLIN_REAL.adultoD.source}; con el deinoterio, ficción (K2)`),
-  fase("adulto", GEST + SALIR_D + ADULTO, VIENTRE_PANGOLIN.fin, "fuera", "Adulto", "Ya adulto, sigue al deinoterio; la madre vuelve a criar en la madriguera", "real", PANGOLIN_REAL.camada.source),
+  fase("sale", GEST, GEST + SALIR_D, "saliendo", "Sale hacia el deinoterio", `La cría (~${mm(PANGOLIN_REAL.criaM.value)}) sale de su esfera hacia el deinoterio, que la espera (D145, K2: de verdad sale a las 2–4 semanas, montada en la cola de su madre)`, "ficcion", "D145 y K2 (Berón 2026-12-14 y 12-15)"),
+  fase("crece", GEST + SALIR_D, GEST + SALIR_D + ADULTO, "fuera", "Crece con el deinoterio", `En la estela del deinoterio, jugando a sus lados (O1, O2), crece hasta los ${mm(PANGOLIN_REAL.largoM.value)} del adulto en ~un año`, "ficcion", `${PANGOLIN_REAL.adultoD.source}; con el deinoterio, ficción (K2)`),
+  fase("adulto", GEST + SALIR_D + ADULTO, VIENTRE_PANGOLIN.fin, "fuera", "Adulto", "Ya adulto, sigue al deinoterio en su estela; luego se forma la esfera siguiente", "ficcion", `${PANGOLIN_REAL.camada.source}; la esfera, O3`),
 ];
 /** K7: the pace of its clock in the scene (~2 min a cycle; the birth slow, so it is seen). */
 export const RELOJ_PANGOLIN: readonly TramoReloj[] = [

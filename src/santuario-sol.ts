@@ -650,7 +650,7 @@ function frame(now: number): void {
     requestAnimationFrame(() => doneLoading());
     // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
     let entro = false;
-    entrarEnLugarInicial("sol", (id) => {
+    entrarEnLugarInicial("sol", settings, (id) => {
       entro = true;
       ir(id);
     });

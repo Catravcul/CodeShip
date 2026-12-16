@@ -1,6 +1,5 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import type { LugarInicio } from "@modules/levels/domain/level";
-import { settings } from "./settings-store";
 
 /**
  * ENTRAR EN UN LUGAR DESDE EL MAPA DEL MUNDO (Berón 2026-12-16: «al hacer clic muestra las áreas, así es posible entrar
@@ -15,12 +14,17 @@ export function fijarLugarInicial(nivel: LevelId, id: string): void {
   pendiente = { nivel, id };
 }
 
-/** The scene of `nivel`, on its first frame: «Ir» to the chosen place, once, by teleport. */
-export function entrarEnLugarInicial(nivel: LevelId, ir: (id: string) => void): void {
+/**
+ * The scene of `nivel`, on its first frame: «Ir» to the chosen place, once, by teleport (`ajustes`: the scene's settings
+ * store). Revisión O11: the store comes from the scene, not imported here: boot.ts imports this module, and the store
+ * read at boot kept the settings from before the start screen (its «Fondo iluminado», the grimorio magnate, a kept
+ * game's settings restored on «Continuar»).
+ */
+export function entrarEnLugarInicial(nivel: LevelId, ajustes: { deUnSalto(fn: () => void): void }, ir: (id: string) => void): void {
   const p = pendiente;
   if (!p || p.nivel !== nivel) return;
   pendiente = undefined;
-  settings.deUnSalto(() => ir(p.id));
+  ajustes.deUnSalto(() => ir(p.id));
 }
 
 /** The places of a sanctuary to start in (loaded when it is tapped: each one builds its plan). None: it has no places yet. */

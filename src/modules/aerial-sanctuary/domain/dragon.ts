@@ -221,7 +221,8 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   // O10: its bursts and lulls (`trote`): ahead of and behind its even pace, so much a while.
   const TS = B?.troteS ?? 20;
   const adelanta = B?.trote ? (w * B.trote * r.velocidad * TS * Math.sin((2 * Math.PI * u) / TS)) / (2 * Math.PI) : 0;
-  const az = r.azInicio + (recorrido(r, Math.max(0, t)) + adelanta) / r.radio;
+  // (Before its clock's start too: it was already on its round, so its line can be followed back from any time.)
+  const az = r.azInicio + (recorrido(r, t) + adelanta) / r.radio;
   const c = Math.cos(az);
   const s = Math.sin(az);
   // Up to the rest's height and back down, smoothly, inside the rest's first and last moments.

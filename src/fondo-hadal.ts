@@ -190,6 +190,8 @@ class FondoHadal implements EscenaCompuerta {
       f.root.position.set(p.x, p.y, p.z);
       f.root.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
       f.animar("nadar", t);
+      // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
+      f.root.position.y = p.y - f.altura;
       cuerpo.update();
     };
     return { f, root: f.root, cuerpo, animar };
@@ -337,7 +339,8 @@ class FondoHadal implements EscenaCompuerta {
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» sale de tus ojos y «Ecovisión» ve por eco (en los hechizos, con sus ranges). Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
-    if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
+    // Revisión O11: by teleport if it was so when she chose it (the world map's «Entrar»: only for that moment).
+    if (this.hacia && !this.teletransporte(host.salto)) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
     this.debug = { fondo: this, vida: this.vida, guardian: this.guardian, nidoBorron: this.nidoBorron };
   }
 
@@ -1131,9 +1134,9 @@ class FondoHadal implements EscenaCompuerta {
    * A4 (Berón 2026-12-14: «se teletransportaban en la entrada»): by teleport, the Mapa's place is reached at once, at its
    * edge on her side, facing it; otherwise she heads there by herself (`hacia`).
    */
-  private teletransporte(): boolean {
+  private teletransporte(salto: boolean = settings.value.taskTravel === "teletransporte"): boolean {
     const q = this.hacia;
-    if (!q || settings.value.taskTravel !== "teletransporte") return false;
+    if (!q || !salto) return false;
     const yo = (this.host.aNado ? this.nadadora : this.sub.group).position;
     if (q.id === "guardian") {
       // Berón 2026-12-16: right under its belly, wherever it swims now, looking up at it.
@@ -1144,7 +1147,9 @@ class FondoHadal implements EscenaCompuerta {
       return true;
     }
     if (q.id === "borron") {
-      // O9: beside the blobfish, wherever it swims now with its guardian, looking at it.
+      // O9: beside the blobfish, wherever it swims now with its guardian, looking at it. (Revisión O11: placed first: on
+      // arriving, before its first frame, it was still at the origin and she was left far from it.)
+      this.borron.animar(this.t);
       const b = this.borron.root.position;
       const r = 0.6 * PAREJAS[EMBLEMA_FONDO_S2]!.adulto;
       const ex = yo.x - b.x;

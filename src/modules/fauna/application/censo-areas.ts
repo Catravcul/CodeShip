@@ -28,7 +28,8 @@ const sum = (m: ReadonlyMap<string, number>): number => [...m.values()].reduce((
  */
 export const CENSO_AREAS: Readonly<Record<string, (() => CensoArea) | { readonly pendiente: string }>> = {
   "s1:fuera": () => ({ personas: STAFF.length + 1, k: ANIMALS_PER_PERSON_S1, animales: sum(plan(STAFF.length + 1, ANIMALS_PER_PERSON_S1)) }),
-  "s1:sabana": { pendiente: `K7, la sabana del Serengeti: ${AREA2_S1.fauna.reduce((a, f) => a + f.n, 0)} animales fijos por sitio, sin contar personas (con las ${STAFF.length + 1} del 1 y K 5 serían ${5 * (STAFF.length + 1)}): por decidir con Berón` },
+  // Berón 2026-12-16 («puedes subirla»): la sabana cumple la misma regla que el resto del 1, con sus personas y su K.
+  "s1:sabana": () => ({ personas: STAFF.length + 1, k: ANIMALS_PER_PERSON_S1, animales: AREA2_S1.fauna.reduce((a, f) => a + f.n, 0) }),
   "s2:abisal": () => ({ personas: personasS2(), k: ABISALES_POR_PERSONA.value, animales: sum(faunaS2Plan()) }),
   // El fondo: los que se mueven (la cadena) y el bosque fijo (esponjas, lirios, plumas de mar y corales).
   "s2:fondo-fosa": () => ({ personas: PERSONAS_FONDO.value, k: ABISALES_POR_PERSONA.value, animales: sum(faunaHadalPlan()) + FIJOS_HADAL.reduce((a, f) => a + nFijoHadal(f), 0) }),

@@ -725,8 +725,9 @@ esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta 
 decrecer mucho su tamaño y tenemos más área para que el ártico quede a detalle».
 
 **La esfera** (`data/globo.ts`; el cálculo, en [cerdo-gigante.md](cerdo-gigante.md)): r 203 m (406 m; el globo, 560 m
-con su base, que llenaba 6/10 del mar del medio), posada sobre la polinia con el fondo 16 m bajo el agua. Su boca en el
-mar (~114 m) es lo único que ocupa del mar; el resto es del Ártico.
+con su base, que llenaba 6/10 del mar del medio), que **flota en el aire** sobre la polinia, con el fondo 48 m sobre el agua
+(Berón 2026-12-16: «flota»; antes, posada con el fondo 16 m bajo el agua): el lechón baja nadando por el eje, sale por el
+fondo y cae al mar, donde lo espera la anaconda; a la esfera se llega volando. No ocupa nada del mar: todo es del Ártico.
 
 | Qué | Real (fuente) | En el juego |
 | --- | --- | --- |

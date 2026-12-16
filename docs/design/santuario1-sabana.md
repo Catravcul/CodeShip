@@ -38,15 +38,20 @@ primera persona (6 m/s, nuestro: mide 15 km). Mientras está allí, el hielo esp
 
 **La fauna de base, al doble** (reglas §6.3; prueba común `tallas-base`, área `s1:sabana`), once especies nuevas en la
 librería (`fauna/data/morfologia/santuario1-sabana.ts`, con cinco conductas cada una: `conductas-sabana.ts`): **ñu**
-(40) y **cebra** (16) en la migración, **gacela de Thomson** y **guepardo** en la llanura, **leones** en los kopjes,
+(70) y **cebra** (30) en la migración, **gacela de Thomson** (22) y **guepardo** en la llanura, **leones** en los kopjes,
 **hienas** en su madriguera, **elefantes** y **jirafas** en las acacias, **búfalos** en la charca, **hipopótamos** en la
-poza y **cocodrilos del Nilo** en el vado.
+poza y **cocodrilos del Nilo** en el vado. **171 animales** (Berón 2026-12-16: «puedes subirla»): cumple el mínimo de
+animales por persona del 1 (5 × 34 = 170; prueba común `censo-areas`); se suben sobre todo los herbívoros de la
+migración y la llanura, como en el Serengeti real, y los depredadores siguen igual.
 
 **La gran migración** (`MIGRACION`; real: ~1,3 millones de ñus con cebras y gacelas, en el sentido de las agujas del
 reloj siguiendo las lluvias): los ñus y las cebras andan en manada un camino cerrado — la parición en las llanuras del
 sur (enero–marzo), el oeste (el Grumeti), el cruce del río en agosto (nadan; los cocodrilos esperan en el vado), el
 otro lado, el segundo cruce y la vuelta al sur con las lluvias cortas —; la línea de arriba dice el mes. Un año en una
-hora (licencia). El Mapa tiene «La gran migración»: lleva a la cabeza de la manada.
+hora (licencia). El Mapa tiene «La gran migración»: lleva a la cabeza de la manada. Desde el 2026-12-16 (Berón: «no veo
+las marchas en la sabana») es **una marcha apretada**: 90 m de ancho y el 2 % del camino (~7 m entre ñus, ~16 entre
+cebras, intercaladas); antes, 140 m y el 5 %, un animal cada ~60 m, un rosario por la llanura que no parecía una marcha
+(prueba: `segunda-area.test.ts`, «la migración…»).
 
 **Los tratos con ella (K4)** (`TRATOS` en `sabana-serengeti.ts`, sobre `fauna/domain/ataque-humano.ts`, con fuente):
 la **leona** con cachorros gruñe y carga, y con hambre acecha (Packer et al. 2005, *Nature* 436: 927: los leones de

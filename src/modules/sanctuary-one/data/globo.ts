@@ -8,15 +8,17 @@ import { SACO } from "../domain/cerdo";
  * mucho su tamaño y tenemos más área para que el ártico quede a detalle»). Until K9 it was the whales' globe: a body of
  * water rising out of the middle sea (its foot 6/10 of that sea at the water, Berón 2026-11-22), narrowing to a nozzle
  * and opening in a sphere of 560 m (T40, D29) made for the grown octopus (gone to sanctuary 2, T63) and the anaconda's
- * head (no more, K2). Now only the sphere is left, as small as the pig needs until it is born, resting on the sea (ours:
- * «flotante», a drop of water floating on the sea, its bottom one layer under the surface, so the newborn swims straight
- * down out of it into the sea and the anaconda waits for it there). Ficción: water standing in a sphere (Cold
- * Sanctuary's magic). Pixelated, as since 2026-11-22: whole cells and layers of 16 m.
+ * head (no more, K2). Now only the sphere is left, as small as the pig needs until it is born, floating in the air over
+ * the polynya (Berón 2026-12-16 08:18: «flota»; K9 had it resting on the sea): its bottom `ESFERA_ALTO` over the water,
+ * so the newborn swims down out of it and drops into the sea, where the anaconda waits for it. Ficción: water standing
+ * in a sphere in the air (Cold Sanctuary's magic). Pixelated, as since 2026-11-22: whole cells and layers of 16 m.
  */
 export const GLOBE_CELL = 16;
 export const GLOBE_LAYER = 16;
-/** Its bottom under the sea surface (one layer: one body with the sea), m. */
-export const GLOBE_FOOT_Y = -GLOBE_LAYER;
+/** How high its bottom floats over the sea (ours: three layers, a gap seen from afar, ~¼ of its radius), m. */
+export const ESFERA_ALTO = 3 * GLOBE_LAYER;
+/** Its bottom: `ESFERA_ALTO` over the sea surface (whole layers), m. */
+export const GLOBE_FOOT_Y = ESFERA_ALTO;
 /**
  * The water left round the sac (ours): so the sac floats in water seen through the sphere's skin and the cinematic's
  * camera (D104, `radioVista`) has room to frame it from inside, m.
@@ -55,7 +57,7 @@ export interface Globe {
   readonly across: number;
   /** The octopus hatchling's length (domain/pulpo.ts), for its code kept unhooked since T63 (layout.ts embryoBox), m. */
   readonly embryo: number;
-  /** Where the sphere meets the sea (its way out to it) and how wide that is, m. */
+  /** The sphere's bottom (its way out, down to the sea under it) and how wide its lowest layer is, m. */
   readonly neckTop: number;
   readonly neckWide: number;
   /** The sphere's centre (kept for the octopus' code, unhooked since T63), m. */
@@ -97,7 +99,7 @@ export interface Cuerpo {
   readonly across: number;
 }
 
-/** The sphere with its bottom at `fondo` (K9: one layer under the sea surface). */
+/** The sphere with its bottom at `fondo` (floating `ESFERA_ALTO` over the sea). */
 export function cuerpoEsfera(fondo = GLOBE_FOOT_Y, r: number = ESFERA.r): Cuerpo {
   const centro = fondo + r;
   const dentro = (dx: number, y: number, dz: number): boolean => Math.hypot(dx, y - centro, dz) <= r;
@@ -156,7 +158,7 @@ export function buildGlobe(): Globe {
     layers.push({ y0, y1: y0 + GLOBE_LAYER, cells });
     top = y0 + GLOBE_LAYER;
   }
-  // Where it meets the sea: its lowest layer (under the surface), as wide as its cells.
+  // Its bottom: its lowest layer, as wide as its cells.
   const boca = layers[0]!.cells.size;
   const huevo = { x, y: body.centro, z };
   return {
@@ -168,7 +170,7 @@ export function buildGlobe(): Globe {
     z,
     across: body.across,
     embryo: RECIEN_NACIDO_M,
-    neckTop: WATER_Y,
+    neckTop: body.fondo,
     neckWide: 2 * Math.sqrt((boca * GLOBE_CELL * GLOBE_CELL) / Math.PI),
     duermeY: body.centro,
     centroY: body.centro,

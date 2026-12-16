@@ -469,7 +469,7 @@ export class AnacondaVista {
   private lomoEn(s: number, t: number): P3 {
     const p = this.punto(s);
     if (this.modo !== "asomada" && this.modo !== "entra" && this.modo !== "sale") return p;
-    const alto = (p.y - GLOBE.neckTop) / (GLOBE.centroY - GLOBE.neckTop);
+    const alto = (p.y - WATER_Y) / (GLOBE.centroY - WATER_Y);
     if (alto <= 0) return p;
     // Across the way she came in (the channel's radius): the same for all her neck (T47: it was square to her way where
     // her way leaned, and to the way she came where it stood upright, so in her S, which leans back and forth, it flipped
@@ -583,7 +583,7 @@ export class AnacondaVista {
     // (T47: also in the nozzle, where it used to tilt up to upright to fit; now her neck rears up behind the nozzle's axis
     // (EJE), so her head, level, fits in it; tilting it there, as her neck turned up, put her eyes out of the water.)
     // Below the sphere, level (pitched up, her eyes rose out of the water where her neck turns up).
-    const tope = nuca.y < GLOBE.neckTop ? 0 : CABECEO;
+    const tope = nuca.y < WATER_Y ? 0 : CABECEO;
     if (Math.abs(z.y) > Math.sin(tope) + 1e-9) {
       let hx = z.x;
       let hz = z.z;

@@ -99,8 +99,8 @@
   el volcán), repartidos por la compuerta y los sitios del Mapa (`CASAS_HADAL`, `application/fondo-rico.ts`). Los que
   dan luz (Enypniastes, plumas de mar y coral bambú reales; ofiura y poliqueto, licencia) laten tenues y se encienden al
   rozarlos. Morfología y cinco conductas cada una, catálogos, tallas ×2 y una **prueba común del mínimo de animales por
-  persona** para todas las áreas (`fauna/application/censo-areas.ts`; la sabana del 1 queda pendiente: 107 animales sin
-  contar personas). [Captura](screenshots/k10-fondo-rico.jpg). El santuario 1 no tiene fondo marino visitable.
+  persona** para todas las áreas (`fauna/application/censo-areas.ts`). Berón (08:18): el ×3, «vale»; la sabana, «puedes
+  subirla»: de 107 a 171 (5 × 34 = 170), y la migración en una marcha apretada («no veo las marchas en la sabana»). [Captura](screenshots/k10-fondo-rico.jpg). El santuario 1 no tiene fondo marino visitable.
 - [x] **K8** · (Berón 2026-12-16) El polo del 1 en una sola región (la de más especies); las otras, guardadas: «nos
   quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que se creen nuevos
   biomas a futuro».
@@ -125,8 +125,8 @@
   bloques con líquenes, suelo poligonal, canchales y un río trenzado (`models/artico.ts`, cada uno con fuente). Los dos
   icebergs, **islas de hielo de Petermann** (5–5,5 m fuera del agua, con sus costillas; WMO). +15 llamadas, mismos
   triángulos ([santuario1.md](design/santuario1.md#el-ártico-al-detalle-k9),
-  [captura](screenshots/k9-esfera-banquisa-s1.jpg)). Para Berón: ¿la esfera posada en el mar o en el aire?; la banquisa
-  es abierta de verano (~3/10).
+  [captura](screenshots/k9-esfera-banquisa-s1.jpg)). La esfera, **flotando en el aire**, 48 m sobre el mar (Berón 08:18:
+  «flota»; el lechón cae al mar al salir). La banquisa es abierta de verano (~3/10).
 - [x] **K6** · (Berón 2026-12-15 22:47) El área polar del 1 **sin la isla, con hielo polar realista**: «de sanctuary1 se
   retiraría la isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible» (la segunda área,
   un bioma de tierra, la hace otro hilo).

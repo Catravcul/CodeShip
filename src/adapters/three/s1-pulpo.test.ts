@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { buildS1Layout } from "@modules/sanctuary-one/data/layout";
-import { GLOBE, GLOBE_CELL, GLOBE_FOOT_Y } from "@modules/sanctuary-one/data/globo";
+import { GLOBE, GLOBE_CELL, GLOBE_LAYER } from "@modules/sanctuary-one/data/globo";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { LECCIONES } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { ENVOLTURA } from "@modules/sanctuary-one/domain/pulpo-miembro";
@@ -73,7 +73,7 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
     mira(21, 90);
     const at = vivos.figura(1)!.root.position;
     expect(Math.hypot(at.x - GLOBE.x, at.z - GLOBE.z)).toBeLessThan(2);
-    expect(at.y).toBeLessThan(WATER_Y + GLOBE_FOOT_Y);
+    expect(at.y).toBeLessThan(WATER_Y - GLOBE_LAYER);
     // At 6.5 h, on watch: down the nozzle and out to the sea.
     mira(6.5, 90);
     expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y - ML_ADULTO);
@@ -92,6 +92,6 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
     expect(visto.aDormir).toBe(true);
     expect(visto.distancia).toBeLessThan(2);
     for (let s = 0; s < 60; s += 0.1) vivos.update(0.1, s, [adulto], 21, 400, undefined, true);
-    expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y + GLOBE_FOOT_Y);
+    expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y - GLOBE_LAYER);
   });
 });

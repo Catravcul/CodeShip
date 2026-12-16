@@ -11,7 +11,7 @@ import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { ESPECIES_S2 } from "@modules/aerial-sanctuary/data/fauna-s2";
-import { ESPECIES_HADAL, sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL, sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
@@ -113,6 +113,7 @@ function s2Nave(): EnEscena[] {
 function s2Fondo(): EnEscena[] {
   const l = lista();
   for (const e of ESPECIES_HADAL) l.add("especie", e.id, "fauna hadal");
+  for (const f of FIJOS_HADAL) l.add("especie", f.id, "el bosque fijo del fondo (K10)");
   l.add("especie", "xenofioforos", "el campo de xenofióforos");
   for (const p of censoS2().filter((x) => DE_FONDO.has(x.id))) {
     l.add("especie", p.registro, p.clase);

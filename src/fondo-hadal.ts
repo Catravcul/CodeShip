@@ -3,7 +3,8 @@ import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
-import { ESPECIES_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, especieHadal, faunaHadalPlan, fijoHadal, largoDibujoHadal, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { colocarFijosHadal, type FijoColocado } from "@modules/aerial-sanctuary/application/fondo-rico";
 import { TIPOS_TERRENO, alturaFosa, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
@@ -57,6 +58,13 @@ const PLANCTON = 420;
 const NIEVE = 900;
 const CUBO = 36;
 const NUEVAS = 2;
+/** K10: la fauna que se mueve se dibuja hasta aquí de la cámara (m, más 40 largos): más lejos, la oscuridad y la niebla la tapan. */
+const VER_FAUNA_M = 70;
+/** K10: el destello de los que dan luz al rozarlos: a qué distancia de ella (m) y cuánto dura (s). */
+const ROCE_M = 7;
+const DESTELLO_S = 2.5;
+/** K10: los animales más cercanos que se dan a la Ecovisión (pinta 80; el resto, para el emblema y el guardián). */
+const ECO_CERCA = 72;
 const FPS = 8;
 const CICLO = 4;
 /** Días de juego por segundo (nuestro: un día cada 40 minutos, como la nave). */
@@ -145,6 +153,13 @@ class FondoHadal implements EscenaCompuerta {
   private hechizosKey = "";
   private readonly vida = new FaunaHadal(faunaHadalPlan());
   private readonly pool: PoolMorfologico;
+  /** K10: el bosque fijo del fondo (esponjas, lirios y plumas de mar, corales), dibujado una vez. */
+  private readonly fijos: readonly FijoColocado[] = colocarFijosHadal();
+  private readonly poolFijos: PoolMorfologico;
+  /** K10: la luz de los que dan luz (bioluminiscencia real o licencia, data/fondo-hadal.ts `brilla`). */
+  private readonly destellos: THREE.Points;
+  private readonly destello: Float32Array;
+  private readonly luminosos: { readonly fijo?: FijoColocado; readonly especie: string; readonly color: THREE.Color; readonly alto: number }[] = [];
   private readonly morf = new Map<string, Morfologia>();
   private readonly ui = document.createElement("div");
   private readonly hud = document.createElement("div");
@@ -240,14 +255,49 @@ class FondoHadal implements EscenaCompuerta {
       s.add(this.nadadora);
     }
     let n = 0;
+    let alas = 0;
     const plan = faunaHadalPlan();
     for (const e of ESPECIES_HADAL) {
       const m = morfologia(e.id)!;
       this.morf.set(e.id, m);
       n += m.esqueleto.length * (plan.get(e.id) ?? 0);
+      // K10: los bloques translúcidos (los velos de Enypniastes), también a la medida del plan.
+      alas += m.esqueleto.filter((h) => h.translucido).length * (plan.get(e.id) ?? 0);
     }
-    this.pool = new PoolMorfologico("fauna-hadal", n + 8, 16);
+    this.pool = new PoolMorfologico("fauna-hadal", n + 8, alas + 16);
     s.add(this.pool.opacos, this.pool.alas);
+    // K10: el bosque fijo, quieto: sus bloques se ponen una vez (dos llamadas de dibujo).
+    let nf = 0;
+    let af = 0;
+    for (const f of FIJOS_HADAL) {
+      const m = morfologia(f.id)!;
+      this.morf.set(f.id, m);
+      nf += m.esqueleto.length * nFijoHadal(f);
+      af += m.esqueleto.filter((h) => h.translucido).length * nFijoHadal(f);
+    }
+    this.poolFijos = new PoolMorfologico("fondo-fijos", nf + 8, af + 8);
+    this.poolFijos.empezar(undefined, 0);
+    for (const q of this.fijos) {
+      const m = this.morf.get(q.id)!;
+      this.poolFijos.ponerPose(m, `${q.id}|calma|0`, () => pose(m, "calma", 0), q.x, q.y, q.z, q.yaw, largoDibujoHadal(q.id) * q.talla);
+    }
+    this.poolFijos.terminar();
+    s.add(this.poolFijos.opacos, this.poolFijos.alas);
+    // K10: la luz de los animales: un punto por cada uno que da luz, tenue, que se enciende al rozarlo.
+    for (const q of this.fijos) {
+      const f = fijoHadal(q.id)!;
+      if (f.brilla !== undefined) this.luminosos.push({ fijo: q, especie: q.id, color: new THREE.Color(f.brilla), alto: largoDibujoHadal(q.id) * q.talla * 0.9 });
+    }
+    for (const e of ESPECIES_HADAL) if (e.brilla !== undefined) for (let i = 0; i < (plan.get(e.id) ?? 0); i++) this.luminosos.push({ especie: e.id, color: new THREE.Color(e.brilla), alto: largoDibujoHadal(e.id) * 0.4 });
+    const nl = this.luminosos.length;
+    const gl = new THREE.BufferGeometry();
+    gl.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nl * 3), 3));
+    gl.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nl * 3), 3));
+    this.destello = new Float32Array(nl);
+    this.destellos = new THREE.Points(gl, puntosRedondos({ size: 0.7, vertexColors: true, blending: THREE.AdditiveBlending }, 16 * host.renderer.getPixelRatio()));
+    this.destellos.frustumCulled = false;
+    this.destellos.name = "fondo-bioluminiscencia";
+    s.add(this.destellos);
     // El plancton que se enciende al rozarlo (bioluminiscencia: Martini y Haddock 2017).
     const pp = new Float32Array(PLANCTON * 3);
     for (let i = 0; i < PLANCTON; i++) pp.set([(((i * 0.618034) % 1) - 0.5) * CUBO, ((i * 0.7548777) % 1) * CUBO * 0.6, (((i * 0.5698403) % 1) - 0.5) * CUBO], i * 3);
@@ -694,7 +744,8 @@ class FondoHadal implements EscenaCompuerta {
 <p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
 <p><b>Ver a nado.</b> «Luz» sale de tus ojos: dos conos hacia donde miras, como los focos del submarino (×1, 60 m; ficción); sus ranges, la intensidad y el alcance. «Ecovisión» ve por eco, como el cachalote (su clic, ~${fmt(ECO.cachalote.value)} dB, el sonido más fuerte de un animal) y el delfín (ve una esfera de 7,6 cm a ~${fmt(ECO.delfin.value)} m): el sonido va a ~${fmt(ECO.sonidoAgua.value)} m/s en el agua y vuelve antes de lo cercano; cada pulso enciende el fondo (sus curvas de nivel, cada 10 m) y los animales (ámbar) al volver su eco (real la ecolocalización; ficción el hechizo; nuestro lo que se ve y su lentitud). El calor no sirve: el agua absorbe el infrarrojo en centímetros.</p>
 <p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña. Delante de la compuerta, el módulo de cebo de la expedición (como los de Five Deeps, que filmaron esta fauna) alumbra la carroña y los carroñeros que acuden; las holoturias pastan el sedimento alrededor de la compuerta.</p><ul>${fauna}</ul>
-<p><b>Sin plantas.</b> Sin luz no hay fotosíntesis: la «flora» del fondo son los tapetes de bacterias de las chimeneas y los xenofióforos (protistas gigantes) sobre el sedimento.</p>
+<p><b>Sin plantas.</b> Sin luz no hay fotosíntesis: la «flora» del fondo son los tapetes de bacterias de las chimeneas, los xenofióforos (protistas gigantes) sobre el sedimento y el bosque de animales fijos: ${FIJOS_HADAL.map((f) => f.nombre.replace(/^una? /, "")).join(", ")}.</p>
+<p><b>Un fondo cuidado.</b> Los residentes del santuario lo cuidan: tiene el triple de fauna que la regla de animales por persona y más especies que una fosa salvaje (las que no se han visto en esta fosa son de su profundidad o del océano Austral: licencia). Los puntos de luz azul verdosa son los animales que dan luz: se encienden al rozarlos.</p>
 <p><b>El terreno</b> (real; la forma, nuestra):</p><ul>${TIPOS_TERRENO.map((t) => `<li><b>${t.nombre}</b>: ${t.que}.</li>`).join("")}</ul>
 <p><b>El volcán</b>, como West Mata (2009), el primero que se vio en erupción en el fondo: un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
 <p><b>Las olas internas.</b> Donde un agua más densa queda bajo otra (aquí, el agua antártica de fondo), su límite ondula: olas lentas de decenas de metros. Se ven en las láminas de partículas (${CAPAS_OLAS.map((c) => `${c.nombre.toLowerCase()}, a ~${fmt(c.alturaM)} m`).join("; ")}) que suben y bajan; de verdad tardan una o dos horas, aquí ${OLAS_INTERNAS.rapidez} veces más deprisa.</p>
@@ -870,7 +921,10 @@ class FondoHadal implements EscenaCompuerta {
     this.borron.animar(this.t);
     this.nidoBorron.update(this.t);
     this.pool.empezar(cam.position, 0);
-    for (const q of this.vida.nadadores()) {
+    const nadadores = this.vida.nadadores();
+    for (const q of nadadores) {
+      // K10: solo los que están a la vista (lejos, la oscuridad y la niebla los tapan; así caben los 180).
+      if (Math.hypot(q.x - cam.position.x, q.z - cam.position.z) > VER_FAUNA_M + 40 * largoDibujoHadal(q.especie)) continue;
       const m = this.morf.get(q.especie)!;
       const tq = Math.round(((q.tt % CICLO) / CICLO) * FPS * CICLO) / FPS;
       let key = `${q.especie}|${q.gesto}|${tq}`;
@@ -879,6 +933,7 @@ class FondoHadal implements EscenaCompuerta {
       this.pool.ponerPose(m, key, () => pose(m, q.gesto, tq), q.x, y, q.z, q.yaw, m.largo.valor * escalaHadal(q.especie) * q.talla);
     }
     this.pool.terminar();
+    this.brillar(dt, nadadores, sub.position);
     // El HUD: la profundidad, la presión y la compuerta.
     const prof = FOSA.profundidad.value - sub.position.y;
     const dg = Math.hypot(sub.position.x - FOSA.compuerta.x, sub.position.z - FOSA.compuerta.z);
@@ -894,12 +949,56 @@ class FondoHadal implements EscenaCompuerta {
     }
   }
 
+  /**
+   * K10: la bioluminiscencia de los animales: cada uno que da luz, un punto tenue que late despacio; si ella pasa a menos
+   * de `ROCE_M` (o la estela del submarino), se enciende y se apaga en `DESTELLO_S` (la luz que dan al tocarlos: Johnsen
+   * et al. 2012; Wikipedia, Enypniastes). Una llamada de dibujo. Los lejanos también (sin cuerpo dibujado): a oscuras
+   * se ve su luz, no su cuerpo; la niebla la apaga con la distancia.
+   */
+  private brillar(dt: number, nadadores: readonly { readonly especie: string; readonly x: number; readonly y: number; readonly z: number }[], yo: THREE.Vector3): void {
+    const pa = this.destellos.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const ca = this.destellos.geometry.getAttribute("color") as THREE.BufferAttribute;
+    const vivos = new Map<string, { x: number; y: number; z: number }[]>();
+    for (const q of nadadores) if (especieHadal(q.especie)?.brilla !== undefined) (vivos.get(q.especie) ?? vivos.set(q.especie, []).get(q.especie)!).push(q);
+    const cuenta = new Map<string, number>();
+    this.luminosos.forEach((l, i) => {
+      let x: number, y: number, z: number;
+      if (l.fijo) [x, y, z] = [l.fijo.x, l.fijo.y + l.alto, l.fijo.z];
+      else {
+        const k = cuenta.get(l.especie) ?? 0;
+        cuenta.set(l.especie, k + 1);
+        const q = vivos.get(l.especie)?.[k];
+        if (!q) {
+          pa.setXYZ(i, 0, -1e4, 0);
+          return;
+        }
+        [x, y, z] = [q.x, q.y + alturaFosa(q.x, q.z) + l.alto, q.z];
+      }
+      pa.setXYZ(i, x, y, z);
+      const d = Math.hypot(x - yo.x, y - yo.y, z - yo.z);
+      let b = this.destello[i]! - dt / DESTELLO_S;
+      if (d < ROCE_M) b = 1;
+      this.destello[i] = Math.max(0, b);
+      const base = 0.18 + 0.1 * Math.sin(this.t * 0.9 + i * 1.7);
+      const v = Math.min(1, base + this.destello[i]!);
+      ca.setXYZ(i, l.color.r * v, l.color.g * v, l.color.b * v);
+    });
+    pa.needsUpdate = true;
+    ca.needsUpdate = true;
+  }
+
   /** D10: los animales del fondo para la Ecovisión: dónde están, su largo y hacia dónde apuntan. */
   private ecoSeres(): EcoBlanco[] {
     const vida: EcoBlanco[] = this.vida.nadadores().map((q) => {
       const m = this.morf.get(q.especie)!;
       return { x: q.x, y: q.y + alturaFosa(q.x, q.z), z: q.z, largo: m.largo.valor * escalaHadal(q.especie) * q.talla, yaw: q.yaw };
     });
+    // K10: el bosque fijo del fondo, también por su eco.
+    for (const q of this.fijos) vida.push({ x: q.x, y: q.y + 0.4 * largoDibujoHadal(q.id) * q.talla, z: q.z, largo: largoDibujoHadal(q.id) * q.talla, yaw: q.yaw });
+    // K10: con 180 que se mueven y el bosque fijo hay más de los que la Ecovisión pinta: los más cercanos a ella primero.
+    const yo = (this.host.aNado ? this.nadadora : this.sub.group).position;
+    vida.sort((a, b) => Math.hypot(a.x - yo.x, a.y - yo.y, a.z - yo.z) - Math.hypot(b.x - yo.x, b.y - yo.y, b.z - yo.z));
+    vida.length = Math.min(vida.length, ECO_CERCA);
     // H6 (Berón 2026-12-15: «no he visto que el eco coloque las luces en el emblema ni en el protector»): el pez borrón y el
     // Ichthyotitan, con el eco sobre su cuerpo entero (su malla).
     const p = new THREE.Vector3();

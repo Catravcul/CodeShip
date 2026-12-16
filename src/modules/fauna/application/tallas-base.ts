@@ -3,7 +3,7 @@ import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { OVERRIDES, escalaFuera, resolve } from "@modules/sanctuary-one/data/overrides";
 import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
-import { ESPECIES_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
 import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
 
@@ -68,7 +68,7 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
     {
       id: "s2:fondo-fosa",
       nombre: "el 2, el fondo de la fosa (fondo-hadal.ts)",
-      especies: () => ESPECIES_HADAL.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaHadal(e.id) })),
+      especies: () => [...ESPECIES_HADAL, ...FIJOS_HADAL].map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaHadal(e.id) })),
     },
   ],
   aereo: [

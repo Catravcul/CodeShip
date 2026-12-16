@@ -7,7 +7,7 @@ const ang = (a: { x: number; y: number; z: number }, b: { x: number; y: number; 
 
 describe("la mente por hilos (D167): varios pensamientos en paralelo, un hilo por anillo y otro por el ojo central", () => {
   it("un hilo por anillo más el central, cada uno con su tema y su ritmo", () => {
-    const f = crearOfan("x", 1, { anillos: 4 });
+    const f = crearOfan("x", 1);
     const m = menteDe(f, ["edificio", "memoria", "paciencia", "amistad", "valor"]);
     expect(m.hilos.length).toBe(5);
     expect(m.hilos[0]!.de).toBe("central");
@@ -15,10 +15,10 @@ describe("la mente por hilos (D167): varios pensamientos en paralelo, un hilo po
     expect(new Set(m.hilos.map((h) => h.periodo)).size).toBeGreaterThan(1);
   });
   it("todos los hilos piensan a la vez, cada uno lo suyo, y cambian a su ritmo", () => {
-    const m = menteDe(crearOfan("x", 1), ["edificio", "memoria", "paciencia", "amistad"]);
+    const m = menteDe(crearOfan("x", 1), ["edificio", "memoria", "paciencia", "amistad", "valor"]);
     const a = pensamientos(m, 0, FRASES);
-    expect(a.length).toBe(4);
-    expect(new Set(a.map((p) => p.texto)).size).toBe(4);
+    expect(a.length).toBe(5);
+    expect(new Set(a.map((p) => p.texto)).size).toBe(5);
     const b = pensamientos(m, 60, FRASES);
     expect(b.some((p, i) => p.texto !== a[i]!.texto)).toBe(true);
   });

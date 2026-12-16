@@ -107,7 +107,7 @@ let pos: PosVuelo = { x: INICIO.x, h: INICIO.h, z: INICIO.z };
 let yaw = INICIO.rumbo;
 let pitch = -0.1;
 let terceraPersona = true;
-let camDist = 13;
+let camDist = 14;
 let gear: Gear = 1;
 let subir: -1 | 0 | 1 = 0;
 let ruta: { readonly r: RutaVuelo; s: number; readonly que: string } | undefined;
@@ -121,7 +121,7 @@ let dentro: PosVuelo = { x: 0, h: 0, z: 0 };
 /** «Ir» de la guía dentro del Sol: baja (o sube) sola hasta esa profundidad y ese punto de la planta. */
 let bajarA: { readonly prof: number; readonly x: number; readonly z: number; readonly que: string } | undefined;
 let mision: EstadoMision = misionNueva();
-/** La transformación (la cinemática): cuánto lleva, s. */
+/** El lago la absorbe (la cinemática): cuánto lleva, s. */
 let trans: { t: number } | undefined;
 /** En la Tierra: dónde está y hacia dónde mira; la fase de su paso. */
 let enTierra = { x: 0, z: 0, rumbo: 0, paso: 0 };
@@ -380,10 +380,8 @@ function entrarEnPozo(): void {
   Cine.reproducir({
     id: "domenica-humana",
     foco: () => ({ x: POZO.x, y: fondo + 1.2, z: POZO.z }),
-    // Closer once she comes out human (1,62 m): her ofan was 3 m across.
-    get radioM() {
-      return trans && trans.t > 10 ? 1.3 : 2.6;
-    },
+    // Her ofan is the size of an elephant (~6 m across with its wings): the camera keeps it whole.
+    radioM: 9,
     alAcabar: () => llegarATierra(),
   });
 }
@@ -396,7 +394,7 @@ function llegarATierra(): void {
   pitch = -0.15;
   terceraPersona = true;
   interior.luz.visible = false;
-  say(`Estás en la Tierra, humana. ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta}. Abre «Misiones» para seguir.`, 7);
+  say(`(¿Esto son… manos?) Estás en la Tierra, ya humana. ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta}. Abre «Misiones» para seguir.`, 7);
 }
 /** Provisional (D168: lo que viene lo decidirá Berón): del punto de llegada, al juego humano de siempre, el santuario 1. */
 const DESDE_SOL_KEY = "codeship.desde-sol";
@@ -409,26 +407,28 @@ function seguirEnTierra(): void {
   location.reload();
 }
 
-/** La transformación, cada fotograma: el ofan baja y se encoge, un destello, y sale humana del lago. */
-function transformar(dt: number): void {
+/**
+ * El lago la absorbe, cada fotograma (Berón 2026-12-16: «no se transforma en humana en el lago estelar, al entrar es como
+ * que fuera absorbida por el lago y aparece directamente en el mundo humano con cuerpo humano»): baja hasta el lago, se
+ * hunde girando en él y se encoge hasta nada; el lago destella y, al acabar, aparece ya humana en la Tierra.
+ */
+function absorber(dt: number): void {
   if (!trans) return;
   trans.t += dt;
   const t = trans.t;
   const fondo = -DESCENSO.totalM;
-  const k = Math.min(1, t / 9);
-  dentro = { x: POZO.x, h: fondo + 3 + 3 * (1 - k), z: POZO.z };
-  const luzK = Math.max(0, 1 - Math.abs(t - 9.5) / 2.2);
+  const baja = Math.min(1, t / 4.5);
+  const hunde = Math.max(0, Math.min(1, (t - 4.5) / 4));
+  dentro = { x: POZO.x, h: fondo + 4 * (1 - baja) - 3.5 * hunde * hunde, z: POZO.z };
+  const luzK = Math.max(0, 1 - Math.abs(t - 9.5) / 2.5);
   interior.luz.visible = luzK > 0;
-  interior.luz.position.set(POZO.x, fondo + 1.5, POZO.z);
-  interior.luz.scale.setScalar(0.5 + 3 * luzK);
+  interior.luz.position.set(POZO.x, fondo + 0.5, POZO.z);
+  interior.luz.scale.setScalar(0.5 + 6 * luzK);
   (interior.luz.material as THREE.MeshBasicMaterial).opacity = luzK;
-  const h = Math.max(0, Math.min(1, (t - 9) / 6));
-  humanaG.visible = h > 0;
-  humanaG.position.set(POZO.x, fondo - 1.62 * (1 - h), POZO.z);
-  humanaG.scale.setScalar(0.4 + 0.6 * h);
-  humanaG.rotation.y = t * 0.15;
-  humana.update(dt);
+  humanaG.visible = false;
 }
+/** Cuánto queda de ella mientras el lago la absorbe (1: entera). */
+const restoAbsorbida = (): number => (trans ? Math.max(0, 1 - Math.max(0, trans.t - 4.5) / 4) : 1);
 
 // --- El bucle ---
 let reloj = 0;
@@ -475,7 +475,7 @@ function frame(now: number): void {
     humana.walk(enTierra.paso, !parado ? amt : 0);
     humana.update(dt);
   } else if (modo === "interior") {
-    if (trans) transformar(dt);
+    if (trans) absorber(dt);
     else if (bajarA) {
       // The guide's «Ir»: straight to that depth (27 m/s, the ×9 gear), drifting to the point of the plan.
       const dh = -bajarA.prof - dentro.h;
@@ -520,9 +520,9 @@ function frame(now: number): void {
   if (modo === "fotosfera") enMundo(pos.x, pos.h, pos.z, yoMundo);
   else if (modo === "interior") yoMundo.set(dentro.x, dentro.h, dentro.z);
   else yoMundo.set(enTierra.x, 1.25, enTierra.z);
-  // T126: in the transformation her rings close on her eye and she shrinks to nothing.
-  const escala = trans ? Math.max(0, 1 - trans.t / 9) : 1;
-  poses[YO] = { x: yoMundo.x, y: yoMundo.y, z: yoMundo.z, rumbo: yaw, escala };
+  // T126: the lake swallows her, spinning, to nothing. Her front (+z of her model) faces where she looks.
+  const escala = restoAbsorbida();
+  poses[YO] = { x: yoMundo.x, y: yoMundo.y, z: yoMundo.z, rumbo: yaw + Math.PI + (trans ? trans.t * trans.t * 0.12 : 0), escala };
   // In first person the camera is her central eye: she sees out, all round, without her own rings in the way.
   ofanim.ocultar(YO, (!terceraPersona && !Cine.activa()) || modo === "tierra" || escala <= 0.01);
   // Inside the Sun and on Earth the others stay on the photosphere, far above: not drawn.
@@ -566,7 +566,7 @@ function frame(now: number): void {
     const w = window.innerWidth, h = window.innerHeight;
     const hablan = MIEMBROS.filter((m) => m.g === g).map((m) => {
       const p = posDe(m, reloj);
-      return { id: m.f.id, pos: p, mente: m.mente, hilos: motor(m.f, { temperaturaK: temperaturaEn(p.x, p.z) }).hilos, r: m.f.anillos[0]!.radio };
+      return { id: m.f.id, pos: p, mente: m.mente, hilos: motor(m.f, { temperaturaK: temperaturaEn(p.x, p.z) }).hilos, r: m.f.aro.radio };
     });
     const invitado = lejos < 45 ? { id: DOMENICA_ID, pos: { x: pos.x, y: pos.h, z: pos.z } } : undefined;
     const px = (v: THREE.Vector3) => ({ x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h });
@@ -674,5 +674,9 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
       return trans?.t ?? -1;
     },
     grupos: GRUPOS.map((g) => ({ id: g.id, ...g.centro })),
+    /** Dónde está cada miembro ahora y el centro de su corro (hacia donde mira su frente). */
+    get miembros() {
+      return MIEMBROS.map((m) => ({ id: m.f.id, ...posDe(m, reloj), centro: m.g.centro }));
+    },
     marchas: GEARS,
   };

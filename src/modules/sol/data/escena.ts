@@ -1,6 +1,6 @@
 import { FUENTE, dato, type Dato } from "./fuentes";
 import { PROTUBERANCIA, RADIO_SOL_KM } from "./capas";
-import { crearOfan, type Ofan, type Vec3 } from "../domain/ofan";
+import { crearOfan, medidas, type Ofan, type Vec3 } from "../domain/ofan";
 import type { Edificio } from "../domain/edificio";
 import type { TemaId } from "../domain/hilos";
 import type { LimitesVuelo, PosVuelo } from "../domain/vuelo";
@@ -97,7 +97,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
     nombre: "Los constructores",
     centro: { x: 300, h: 60, z: 110 },
     radio: 16,
-    temas: ["edificio", "razonamiento", "paciencia", "amistad"],
+    temas: ["edificio", "razonamiento", "paciencia", "amistad", "constancia"],
     miembros: [
       { id: "Zohar", iris: 0xffb03a, oficio: "levanta arcos" },
       { id: "Ardén", iris: 0xff6a3a, oficio: "levanta arcos" },
@@ -110,7 +110,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
     nombre: "Los guardianes de la memoria",
     centro: { x: -150, h: 45, z: -220 },
     radio: 14,
-    temas: ["memoria", "constancia", "compasion"],
+    temas: ["memoria", "constancia", "compasion", "paciencia", "amistad"],
     miembros: [
       { id: "Nogah", iris: 0x6aa8ff, oficio: "guarda lo visto" },
       { id: "Ilún", iris: 0x9be36a, oficio: "guarda lo visto" },
@@ -122,7 +122,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
     nombre: "La clase de quarks",
     centro: { x: 470, h: 40, z: -110 },
     radio: 18,
-    temas: ["razonamiento", "valor", "paciencia", "memoria"],
+    temas: ["razonamiento", "valor", "paciencia", "memoria", "edificio"],
     miembros: [
       { id: "Helia", iris: 0xffd27a, oficio: "maestra de quarks" },
       { id: "Fotia", iris: 0x5ae0ff, oficio: "aprende" },
@@ -136,7 +136,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
     nombre: "Los de la acogida",
     centro: { x: -380, h: 35, z: 20 },
     radio: 13,
-    temas: ["amistad", "compasion", "autocuidado"],
+    temas: ["amistad", "compasion", "autocuidado", "memoria", "valor"],
     miembros: [
       { id: "Amarí", iris: 0xffa0d0, oficio: "recibe a los que llegan" },
       { id: "Orén", iris: 0xfff06a, oficio: "recibe a los que llegan" },
@@ -148,7 +148,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
     nombre: "Los que descansan en la mancha",
     centro: { x: -240, h: 30, z: 320 },
     radio: 12,
-    temas: ["autocuidado", "valor", "constancia"],
+    temas: ["autocuidado", "valor", "constancia", "razonamiento", "compasion"],
     miembros: [
       { id: "Eloén", iris: 0xb0ff7a, oficio: "vigila la mancha grande" },
       { id: "Kaelo", iris: 0xff9a5a, oficio: "sueña con el núcleo" },
@@ -160,18 +160,18 @@ export const GRUPOS: readonly GrupoOfanim[] = [
 /** Doménica era un ser del Sol (D168): su ofan, con el iris lavanda de su pelo. */
 export const DOMENICA_ID = "Doménica";
 export const DOMENICA_IRIS = 0xb49cff;
-export const DOMENICA_OFAN: Ofan = crearOfan(DOMENICA_ID, DOMENICA_IRIS, { talla: 3, anillos: 3, semilla: 0.81 });
+export const DOMENICA_OFAN: Ofan = crearOfan(DOMENICA_ID, DOMENICA_IRIS, { talla: 1.7 });
 /** Donde empieza: delante del Arco de la Acogida, mirando a la Cúpula. */
 export const INICIO: PosVuelo & { readonly rumbo: number } = { x: -330, h: 40, z: -60, rumbo: -Math.PI / 2 - 0.25 };
 
-/** Los límites del vuelo de la escena. */
-export const LIMITES: LimitesVuelo = { radio: PARCHE_R - 30, alturaMin: 5, alturaMax: 520, cuerpo: 3 };
+/** Los límites del vuelo de la escena; su cuerpo, hasta la punta de sus alas de fuego. */
+export const LIMITES: LimitesVuelo = { radio: PARCHE_R - 30, alturaMin: 5, alturaMax: 520, cuerpo: Math.max(medidas(DOMENICA_OFAN).ancho, medidas(DOMENICA_OFAN).alto) / 2 };
 
-/** El ofan de cada miembro de un grupo (talla y anillos varían un poco, cada uno el suyo). */
+/** El ofan de cada miembro de un grupo (la talla varía un poco, cada uno la suya: de elefante, 3,2–3,8 m de aro). */
 export function ofanDe(g: GrupoOfanim, i: number): Ofan {
   const m = g.miembros[i]!;
   const s = ((i + 1) * 0.618 + g.id.length * 0.13) % 1;
-  return crearOfan(m.id, m.iris, { talla: 2.6 + 0.8 * s, anillos: 3, ojosPorCara: 9 + (i % 3), semilla: s });
+  return crearOfan(m.id, m.iris, { talla: 1.6 + 0.3 * s });
 }
 
 /** Dónde flota el miembro `i` de un grupo en el instante `t`: en corro, girando despacio y subiendo y bajando. */

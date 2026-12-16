@@ -127,8 +127,8 @@ export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label:
 /** When a young one grows in the globe (since D80 the pig's sac; before, the octopus egg) or its newborn leaves it, she waits outside. */
 export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
 
-/** K2: going to receive the newborn pig at the foot of the globe's nozzle (day or night). */
-export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal hasta el pie de la boquilla del globo y lo espera allí, en el agua; será lo primero que vea, y luego irá con ella en su guardia" };
+/** K2: going to receive the newborn pig under the floating sphere (K9; the foot of the globe's nozzle until then), day or night. */
+export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal hasta el pie de la esfera de agua y lo espera allí, en el mar; será lo primero que vea, y luego irá con ella en su guardia" };
 /**
  * How long before the birth she sets off to receive it (s; nuestro): a lap of her ring at `NADA_ANACONDA` (~5 min) and
  * her way in by the channel (~1,5 min), so she is there wherever she was.

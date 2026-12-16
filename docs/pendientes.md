@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## L. Ronda de Berón 2026-12-16 05:35 (los ofanim y el Sol)
+
+- [x] **L1** · Los ofanim como la imagen que mandó Berón (fase 1: «idéntico, las alas serían de fuego y los anillos
+  serían estáticos»), a tamaño de elefante: ojo central en su cuenca, cuatro órbitas en estrella de ocho puntas, el aro,
+  ojos en medio de las bandas y a detalle, ocho alas de fuego ([santuario8-sol.md §2](design/santuario8-sol.md)).
+  [Captura](screenshots/s8-ofan-fase1.jpg), [de cerca](screenshots/s8-ofan-fase1-cerca.jpg).
+- [x] **L2** · Doménica no se transforma en el lago estelar: el lago la absorbe y aparece ya humana en la Tierra (§9).
+- [ ] **L3** · Fase 2 de los ofanim: que las órbitas se muevan (el aro como una cuerda de saltar), si Berón lo pide.
+- [ ] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
+  AR 13664 de mayo de 2024), con los ofanim a tamaño de elefante. Los edificios de los ofanim quedan pendientes.
+
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
 
 - [x] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta
@@ -68,6 +79,21 @@
   de Brünnich, la gaviota marfil y la beluga (morfología, galería de conductas y datos con fuente). Comidas marinas
   árticas. [Captura](screenshots/k8-polo-artico-s1.jpg). Para Berón: el recinto de pingüinos del edificio (de Cold
   Sanctuary) sigue; el emperador no tiene par; el iceberg conserva las medidas de un tabular antártico.
+- [x] **K9** · (Berón 2026-12-16 04:17) El Ártico del 1 al detalle; el globo de agua, una esfera pequeña: «el globo de
+  agua se retira y en su lugar se deja una esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta
+  nacer… tenemos más área para que el ártico quede a detalle».
+  Hecho: la **esfera de agua flotante** (`data/globo.ts`) mide lo que la bolsa del cerdo (326 m = 1,5 × el recién
+  nacido de 217 m) + una celda + 24 m de agua: **r 203 m (406 m; el globo, 560 m y su base, 6/10 del mar)**; flota sobre
+  la polinia con el fondo una capa bajo el agua: el lechón baja por el eje al mar y la anaconda lo espera al pie de la
+  esfera (sin boquilla; `RECIBE_LECHON`, la guardia y las parejas igual). El mar libre es ahora la **polinia y su
+  banquisa** (`data/banquisa.ts`): témpanos de un año con crestas de presión y charcos, plurianuales, placas, nilas,
+  brash y panqueques al borde de la polinia, con la grieta de costa y los canales de la anaconda abiertos. La lengua de
+  Petermann con ríos y lagos de fusión, un rift y morrenas laterales; la costa de Ellesmere con amapolas árticas,
+  bloques con líquenes, suelo poligonal, canchales y un río trenzado (`models/artico.ts`, cada uno con fuente). Los dos
+  icebergs, **islas de hielo de Petermann** (5–5,5 m fuera del agua, con sus costillas; WMO). +15 llamadas, mismos
+  triángulos ([santuario1.md](design/santuario1.md#el-ártico-al-detalle-k9),
+  [captura](screenshots/k9-esfera-banquisa-s1.jpg)). Para Berón: ¿la esfera posada en el mar o en el aire?; la banquisa
+  es abierta de verano (~3/10).
 - [x] **K6** · (Berón 2026-12-15 22:47) El área polar del 1 **sin la isla, con hielo polar realista**: «de sanctuary1 se
   retiraría la isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible» (la segunda área,
   un bioma de tierra, la hace otro hilo).

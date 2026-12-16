@@ -3566,7 +3566,7 @@ function frame(now: number): void {
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   relojDragon = clock;
-  if (abeja) abeja.sigueA = siguiendo.activo ? Number(/^Abeja n\.º (\d+)$/.exec(siguiendo.label ?? "")?.[1] ?? NaN) : undefined;
+  if (abeja) abeja.sigueA = siguiendo.activo ? Number(/^(?:la )?abeja n\.º (\d+)/i.exec(siguiendo.label ?? "")?.[1] ?? NaN) : undefined;
   abeja?.update(dt, days, hour(), body, camera);
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });

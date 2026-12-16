@@ -12,8 +12,12 @@ cada animal y packs/rebaños que pedí».
 
 - [x] **N1** · Las marchas de velocidad en la sabana (L y R, las del hielo: `ritmoArea2`) y la **guarda de los
   controles** (`src/ui/controles-escenas.test.ts`): cada mando del juego, con sus marchas y su grimorio o el porqué.
-  Pendientes para Berón: el grimorio en el Sol, dentro de la nave y la estación y en el microcosmos; las marchas en el
-  microcosmos.
+  Berón (10:31): «los controles son globales (marchas, mapa, tareas, grimorio, etc y futuros controles que se agreguen
+  a menos que se marquen explícitamente como excepción)».
+- [x] **N3** · Los controles globales en todos los mandos: la guarda exige los siete (`GLOBALES`) a cada mando salvo
+  excepción con su porqué. Puestos: el grimorio en el Sol, la nave y la estación (sin el magnate también) y el
+  microcosmos; las marchas en el microcosmos (en vez de B «Correr»). Excepciones: la Vista en la sabana (sin figura,
+  primera persona), el Mapa en el microcosmos (se sale por el portal), las marchas en 0 g (reglas §2.6) y los duelos.
 - [x] **N2** · La revisión de cada especie y de cada grupo (solitario, pareja, familia, manada, rebaño, banco, colonia):
   su grupo real, con fuente, y cómo va en escena, con su guarda ([fauna-grupos.md](design/fauna-grupos.md),
   `fauna/application/grupos-escena.test.ts`). Arreglado: los osos (6 en una osera → tres osas con su osezno), las

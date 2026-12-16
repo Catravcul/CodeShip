@@ -20,6 +20,8 @@ export interface MicroHostSetup {
   reward(r: Reward): string;
   /** The settings (the pad's home button). */
   openSettings(): void;
+  /** Berón 2026-12-16 («los controles son globales»): her grimorio inside too, the sanctuary's own. */
+  readonly grimorio?: MicroScene["grimorio"];
   /** Called with the microcosm just opened (or undefined once she is out): the sanctuary hides its HUD and waits. */
   changed?(m: AcademiaMicro | undefined): void;
   /** She is back, through its portal: which one she left and whether she lived its story to the end. */
@@ -64,6 +66,7 @@ export class MicroHost {
         reward: (r) => s.reward(r),
         exit: () => this.leave(),
         openSettings: () => s.openSettings(),
+        ...(s.grimorio ? { grimorio: s.grimorio } : {}),
         enter: (next) => void this.enter(next),
       },
       datos,

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { WATER_Y } from "./site";
-import { ESFERA, ESFERA_ALTO, GLOBE, GLOBE_CELL, MARGEN_AGUA, marCentral } from "./globo";
+import { ESFERA, ESFERA_ALTO, GLOBE, GLOBE_CELL, GLOBE_LAYER, MARGEN_AGUA, marCentral } from "./globo";
 import { RECIEN_NACIDO_M, SACO, cerdoAt, LIFE } from "../domain/cerdo";
 import { rutaHilo } from "../domain/cerdo-feto";
-import { asomarse, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
+import { asomarse, bajadaPorElLomo, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { ML_ADULTO } from "../domain/pulpo";
+import { buildS1Layout } from "./layout";
+import { model } from "./catalog";
 
 /**
  * K9 (Berón 2026-12-16 04:17: «el globo de agua se retira y en su lugar se deja una esfera de agua flotante con el tamaño
@@ -46,6 +48,13 @@ describe("K9: la esfera de agua flotante, del tamaño del cerdo hasta nacer", ()
     expect(h.y).toBeCloseTo(GLOBE.centroY, 6);
   });
 
+  it("se ve por encima de cualquier edificio-árbol (Berón 2026-12-16 13:31: «sube el globo de agua, que se vea por encima de cualquier edificio-arbol»): su fondo, más de una capa sobre lo más alto de todos", () => {
+    const L = buildS1Layout(1);
+    const alto = Math.max(...L.towers.flatMap((t) => t.frame.map((s) => s.y1)), ...L.walls.map((s) => s.y1), ...L.instances.filter((i) => L.towers.some((t) => Math.hypot(i.x - t.x, i.z - t.z) < 120)).map((i) => i.y + model(i.model).size.y * (i.scale ?? 1)));
+    expect(alto).toBeGreaterThan(100);
+    expect(GLOBE.layers[0]!.y0 - alto).toBeGreaterThan(GLOBE_LAYER);
+  });
+
   it("flota en el aire sobre el mar (Berón 2026-12-16: «flota»): su fondo, ESFERA_ALTO sobre el agua; nada de boquilla ni de base", () => {
     expect(GLOBE.layers[0]!.y0).toBe(ESFERA_ALTO);
     expect(ESFERA_ALTO - WATER_Y).toBeGreaterThan(2 * GLOBE_CELL);
@@ -77,17 +86,23 @@ describe("K9: la esfera de agua flotante, del tamaño del cerdo hasta nacer", ()
     }
   });
 
-  it("la anaconda lo espera en el mar al pie de la esfera (K2): su camino de entrada, cortado donde empezaría a subir, acaba bajo ella", () => {
+  it("la anaconda lo espera alzada bajo la esfera (Berón 2026-12-16 13:31: «se colocaría bajo el globo para que el cerdo se pose sobre ella y así pueda bajar»): su cabeza bajo el fondo, sin entrar, y su lomo baja de allí al mar", () => {
     const esc = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
     const t = tamanoAnaconda(esc);
     const y = WATER_Y + 1;
     const a = Math.atan2(GLOBE.z, GLOBE.x) + 0.3;
-    const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, GLOBE.centroY, t.cabezaLargo, 2, 200, 42, 160, 55, 130);
-    const i = camino.findIndex((p) => p.y > y + 0.5);
-    const pie = camino[Math.max(1, i - 1)]!;
-    expect(pie.y).toBeLessThanOrEqual(y + 0.5);
-    // Her head is in the water under the sphere's edge, where the newborn comes down.
-    expect(Math.hypot(pie.x - GLOBE.x, pie.z - GLOBE.z)).toBeLessThan(GLOBE.neckWide / 2 + 40);
+    const fondo = GLOBE.layers[0]!.y0;
+    const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, fondo - 8, t.cabezaLargo, 2, 200, 42, 160, 55, 130);
+    // Long enough to rear that high, and never into the sphere.
+    expect(t.largo).toBeGreaterThan(3 * fondo);
+    expect(Math.max(...camino.map((p) => p.y))).toBeLessThan(fondo);
+    // Her back from the snout towards her tail, as the scene keeps it (lomoAhora).
+    const lomo = [...camino].reverse().map((p, k) => ({ ...p, s: 2 * k }));
+    const b = bajadaPorElLomo(lomo, GLOBE.huevo, y, ESFERA.r);
+    // The newborn lands on her right under the sphere's axis, close under its bottom, and walks down to the sea.
+    expect(Math.hypot(b[0]!.x - GLOBE.x, b[0]!.z - GLOBE.z)).toBeLessThan(ESFERA.r / 2);
+    expect(fondo - b[0]!.y).toBeLessThan(GLOBE_LAYER);
+    expect(b[b.length - 1]!.y).toBeLessThanOrEqual(y);
   });
 
   it("deja libre casi todo el mar del medio para el Ártico (K9: la polinia y su banquisa)", () => {

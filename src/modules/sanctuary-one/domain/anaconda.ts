@@ -128,7 +128,7 @@ export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label:
 export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
 
 /** K2: going to receive the newborn pig under the floating sphere (K9; the foot of the globe's nozzle until then), day or night. */
-export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal hasta el pie de la esfera de agua y lo espera allí, en el mar; será lo primero que vea, y luego irá con ella en su guardia" };
+export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal, se alza bajo la esfera de agua y lo espera allí, para que se pose en su cabeza y baje por su lomo al mar; será lo primero que vea, y luego irá con ella en su guardia" };
 /**
  * How long before the birth she sets off to receive it (s; nuestro): a lap of her ring at `NADA_ANACONDA` (~5 min) and
  * her way in by the channel (~1,5 min), so she is there wherever she was.
@@ -487,4 +487,49 @@ export function bailaCobra(t: number, s: number, alto: number, cabeza: number, g
   // The swing runs down her neck: a quarter beat later every 20 head-lengths behind her snout.
   const fase = w * t - (s / (20 * cabeza)) * (Math.PI / 2);
   return { lado: k * BAILE_COBRA.lado * Math.sin(fase), arriba: k * BAILE_COBRA.alza * Math.sin(2 * fase), frente: k * BAILE_COBRA.avance * Math.sin(2 * fase) };
+}
+
+/**
+ * Her back as the newborn pig's way down (Berón 2026-12-16 13:31: «la anaconda se colocaría bajo el globo para que el
+ * cerdo se pose sobre ella y así pueda bajar»): from the highest point of her back under the sphere (within `radio` of
+ * its axis `eje`; of those, the nearest the axis), towards
+ * her tail, down to the water's level `aguaY` (where she lies in the sea). Empty if she is not there.
+ */
+export function bajadaPorElLomo(lomo: readonly PuntoLomo[], eje: { readonly x: number; readonly z: number }, aguaY: number, radio = Infinity): P3[] {
+  if (lomo.length === 0) return [];
+  // Where it lands: the highest of her back under the sphere (within `radio` of its axis), the nearest the axis of those.
+  const d = (p: P3): number => Math.hypot(p.x - eje.x, p.z - eje.z);
+  let i0 = -1;
+  for (let i = 0; i < lomo.length; i++) {
+    const p = lomo[i]!;
+    if (d(p) > radio) continue;
+    const q = lomo[i0];
+    if (!q || p.y > q.y + 0.5 || (Math.abs(p.y - q.y) <= 0.5 && d(p) < d(q))) i0 = i;
+  }
+  if (i0 < 0) return [];
+  const out: P3[] = [];
+  for (let i = i0; i < lomo.length; i++) {
+    const p = lomo[i]!;
+    out.push({ x: p.x, y: Math.max(aguaY, p.y), z: p.z });
+    if (p.y <= aguaY) break;
+  }
+  return out;
+}
+
+/** The point at fraction `u` (0..1) of a way's length. */
+export function enLaBajada(camino: readonly P3[], u: number): P3 {
+  if (camino.length === 0) return { x: 0, y: 0, z: 0 };
+  const largos = camino.slice(1).map((p, i) => Math.hypot(p.x - camino[i]!.x, p.y - camino[i]!.y, p.z - camino[i]!.z));
+  let resta = Math.max(0, Math.min(1, u)) * largos.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < largos.length; i++) {
+    const l = largos[i]!;
+    if (resta <= l || i === largos.length - 1) {
+      const k = l > 0 ? Math.min(1, resta / l) : 1;
+      const a = camino[i]!;
+      const b = camino[i + 1]!;
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
+    }
+    resta -= l;
+  }
+  return { ...camino[camino.length - 1]! };
 }

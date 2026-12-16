@@ -10,13 +10,18 @@ import { SACO } from "../domain/cerdo";
  * and opening in a sphere of 560 m (T40, D29) made for the grown octopus (gone to sanctuary 2, T63) and the anaconda's
  * head (no more, K2). Now only the sphere is left, as small as the pig needs until it is born, floating in the air over
  * the polynya (Berón 2026-12-16 08:18: «flota»; K9 had it resting on the sea): its bottom `ESFERA_ALTO` over the water,
- * so the newborn swims down out of it and drops into the sea, where the anaconda waits for it. Ficción: water standing
+ * so the newborn swims down out of it onto the anaconda, reared up under it, and down her back to the sea. Ficción: water standing
  * in a sphere in the air (Cold Sanctuary's magic). Pixelated, as since 2026-11-22: whole cells and layers of 16 m.
  */
 export const GLOBE_CELL = 16;
 export const GLOBE_LAYER = 16;
-/** How high its bottom floats over the sea (ours: three layers, a gap seen from afar, ~¼ of its radius), m. */
-export const ESFERA_ALTO = 3 * GLOBE_LAYER;
+/**
+ * How high its bottom floats over the sea, m: over every tree-building (Berón 2026-12-16 13:31: «sube el globo de agua,
+ * que se vea por encima de cualquier edificio-arbol»; the highest, the carpet station on top of «servicios», ~133 m), by
+ * more than a layer: ten layers, 160 m (it was three, 48 m). The anaconda rears up under it for the newborn to come
+ * down her back (`bajadaPorElLomo`, domain/anaconda.ts).
+ */
+export const ESFERA_ALTO = 10 * GLOBE_LAYER;
 /** Its bottom: `ESFERA_ALTO` over the sea surface (whole layers), m. */
 export const GLOBE_FOOT_Y = ESFERA_ALTO;
 /**

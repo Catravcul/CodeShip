@@ -150,6 +150,14 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
   },
 };
 
+const HECHAS = new Map<string, Guardia>();
+/** A protector's guard, built once (it builds its sanctuary's layout: in a scene, once is enough). */
+export function guardiaDe(protector: string): Guardia {
+  let g = HECHAS.get(protector);
+  if (!g) HECHAS.set(protector, (g = GUARDIAS[protector]!()));
+  return g;
+}
+
 /** Every emblem of every sanctuary's «Personajes» in its animal form: one per area (D172, «por ahora un emblema por área»). */
 export const emblemasAdultos = (): Personaje[] => Object.values(CENSOS).flatMap((c) => (c ? c() : [])).filter((p) => p.clase === "emblema" && p.forma === "animal");
 
@@ -233,7 +241,7 @@ export const jugando = (cuerpo: (t: number) => readonly Bola[], largo: number, r
 /** Its round in its protector's wake over its guard's cycle at `largo` m (its protector's own wake, or `enEstela`), at play (O2); `atras` m farther back (K2: one behind another). */
 export function aprendizDe(emblema: string, largo: number = PAREJAS[emblema]!.adulto, atras = 0): Aprendiz {
   const e = PAREJAS[emblema]!;
-  const g = GUARDIAS[e.protector]!();
+  const g = guardiaDe(e.protector);
   const ancho = e.ancho * largo;
   // (Its play's reach farther back, so turning it still keeps clear of its protector.)
   const juega = e.juega ?? JUEGO.radio;

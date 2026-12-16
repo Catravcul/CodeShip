@@ -773,11 +773,13 @@ del 2):
 
 - **En escalada** (`ProteccionViva`): pasada la calma, una banda de **aviso** (300 m en el hielo, 250 en la sabana) que
   la mece (la cámara se balancea) y la empuja hasta 0,6 m/s (menos que andar, 1,6: se nota y se sigue); luego una banda
-  (500 m) que empuja cada vez más y la devuelve (hasta 80 m/s, más que volar a ×9). Cada paso, un **mensaje en la
+  (500 m) que empuja cada vez más y la devuelve (80 m/s al 90 % de la banda y, O17, sin tope después: nunca se llega al límite). Cada paso, un **mensaje en la
   esquina** («es el piteraq, la protección del santuario… Los animales no pasan de aquí»). Empuja por el mundo andable
   (nunca dentro de un sólido) y, volando, su vuelo.
-- **Se ve**: los anillos de columnas que giran (nieve blanca en el hielo, polvo ocre en la sabana) y la corriente de
-  motas alrededor de ella, cada vez más densa (`adapters/three/proteccion-escena.ts` sobre `fondo-torbellinos.ts`).
+- **Se ve** (O17, la tormenta del borde: ver
+  [emblemas-y-protectores.md](emblemas-y-protectores.md#o17-2026-12-16-la-tormenta-del-borde-filtro-de-cámara-y-empuje-que-nunca-deja-llegar)):
+  la pantalla se llena de ventisca (nieve en el hielo) o del polvo del haboob (la sabana), y la corriente de motas
+  alrededor de ella; las columnas que giraban, fuera («se ve irreal»).
 - **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): la calma del hielo llega a 1 400 m (la anaconda en
   su recorrido, lo más lejano, a ~1 210 m con la S de su baile, O10; la fauna en una hora de vida con sus viajes, todo lo construido); la de la
   sabana, a 6 650 m (el deinoterio, 5 576; Moru, 6 555; todos los sitios y la migración); el tope de la sabana, dentro de

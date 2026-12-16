@@ -137,6 +137,8 @@ if (QUE === "s1-sabana") {
     golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura),
     seDefiende: () => grimorio.defendiendo(),
   });
+  // Live checks (tools, Playwright): the savanna's scene by hand.
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipSabana: unknown }).codeshipSabana = a;
   const avatar = personFigure("Doménica");
   avatar.root.scale.setScalar(0.92);
   const rig = new THREE.Group();

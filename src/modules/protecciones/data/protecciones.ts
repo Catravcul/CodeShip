@@ -25,6 +25,20 @@ export interface PaletaProteccion {
   readonly chispa: readonly [number, number, number];
 }
 
+/**
+ * O17: cómo se ve su tormenta en el filtro de cámara (`adapters/three/tormenta-pantalla.ts`): las vetas que corren con
+ * el viento y el velo que acaba casi tapándolo todo (RGB 0–1), lo que caen mientras corren (la nieve cae, el polvo
+ * apenas), lo deprisa que corren (pantallas por segundo, a todo) y lo largas que son (fracción de la pantalla).
+ */
+export interface TormentaVista {
+  readonly tipo: "nieve" | "arena" | "lluvia" | "nube" | "turbidez";
+  readonly vetas: readonly [number, number, number];
+  readonly velo: readonly [number, number, number];
+  readonly caida: number;
+  readonly rapidez: number;
+  readonly largo: number;
+}
+
 export interface Proteccion {
   /** La escena o área (`hielo`, `sabana`, `fondo`, `nave`, `reino`, `isla`, o el santuario aún sin construir). */
   readonly id: string;
@@ -42,6 +56,8 @@ export interface Proteccion {
   readonly barrera?: BarreraEsferica;
   readonly textos?: TextosProteccion;
   readonly paleta?: PaletaProteccion;
+  /** O17: su tormenta en la pantalla (las que tienen borde que se ve). */
+  readonly tormenta?: TormentaVista;
 }
 
 const exagerado = (que: string): Fact<string> =>
@@ -84,17 +100,19 @@ const HIELO: Proteccion = {
     fact("el piteraq: el viento catabático que baja del casquete de Groenlandia, de 50 a 80 m/s (el de Tasiilaq de 1970, ~90 m/s)", "real", `${W("Piteraq")}; ${W("Katabatic_wind")}`),
     fact("el viento encauzado por el estrecho de Nares: chorros de bajo nivel a lo largo del canal", "real", "Samelson y Barbour 2008, «Low-level jets, orographic effects, and extreme events in Nares Strait», Monthly Weather Review 136: 4746–4759"),
     fact("remolinos de nieve (snow devils): torbellinos como los de polvo, de nieve levantada", "real", W("Dust_devil")),
+    fact("la ventisca (blizzard) y el «whiteout»: nieve soplada que baja la visibilidad a menos de 400 m, hasta no ver el horizonte ni el suelo", "real", `${W("Blizzard")}; ${W("Whiteout_(weather)")}`),
     exagerado("el viento"),
   ],
   limite: LIMITE_HIELO,
   textos: {
     lado: {
-      1: "La nieve empieza a correr y a girar a tu alrededor: es el piteraq, la protección del santuario, un viento que baja del hielo y crece si sigues. Los animales no pasan de aquí.",
-      2: "La ventisca te empuja de vuelta hacia el santuario, cada vez más.",
-      3: "El piteraq te devuelve: más allá no se pasa (la protección del santuario).",
+      1: "Piteraq: la nieve empieza a correr (la protección del santuario; los animales no pasan de aquí).",
+      2: "Ventisca: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Ventisca cerrada: más allá no se pasa.",
     },
   },
   paleta: { polvo: [0.93, 0.96, 1], chispa: [0.7, 0.85, 1] },
+  tormenta: { tipo: "nieve", vetas: [1, 1, 1], velo: [0.88, 0.91, 0.95], caida: 0.35, rapidez: 1.8, largo: 0.16 },
 };
 
 // ── El santuario 1, la sabana: los remolinos de polvo y el haboob ─────────────────────────────────────────────────────
@@ -130,17 +148,19 @@ const SABANA: Proteccion = {
   fenomenos: [
     fact("remolinos de polvo: de menos de 1 m a 90 m de ancho y de pocos metros a más de 1 km de alto, con vientos de ~20 m/s (los grandes, más de 27 m/s)", "real", W("Dust_devil")),
     fact("el haboob: el muro de polvo que levanta la corriente descendente de una tormenta", "real", W("Haboob")),
+    fact("dentro del haboob la visibilidad cae a casi cero y el aire se vuelve del color del suelo levantado (pardo rojizo u ocre)", "real", `${W("Haboob")}; ${W("Dust_storm")}`),
     exagerado("los remolinos y el muro de polvo"),
   ],
   limite: LIMITE_SABANA,
   textos: {
     lado: {
-      1: "El polvo empieza a girar en remolinos a tu alrededor: es la protección del santuario, un viento que crece si sigues. Los animales no pasan de aquí.",
-      2: "El muro de polvo te empuja de vuelta hacia la sabana, cada vez más.",
-      3: "La tormenta de polvo te devuelve: más allá no se pasa (la protección del santuario).",
+      1: "Polvo: el viento se levanta (la protección del santuario; los animales no pasan de aquí).",
+      2: "Tormenta de arena: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Haboob: más allá no se pasa.",
     },
   },
   paleta: { polvo: [0.74, 0.56, 0.36], chispa: [0.95, 0.82, 0.55] },
+  tormenta: { tipo: "arena", vetas: [0.86, 0.68, 0.46], velo: [0.6, 0.42, 0.26], caida: 0.06, rapidez: 1.4, largo: 0.2 },
 };
 
 // ── El santuario 2: el fondo (O7) y la nave ───────────────────────────────────────────────────────────────────────────
@@ -163,6 +183,7 @@ const FONDO: Proteccion = {
     },
   },
   paleta: { polvo: [0.42, 0.4, 0.34], chispa: [0.35, 0.8, 1] },
+  tormenta: { tipo: "turbidez", vetas: [0.46, 0.44, 0.36], velo: [0.16, 0.18, 0.16], caida: 0.03, rapidez: 0.35, largo: 0.08 },
 };
 
 const NAVE: Proteccion = {
@@ -213,12 +234,13 @@ const REINO: Proteccion = {
   limite: LIMITE_REINO,
   textos: {
     lado: {
-      1: "El aire empieza a sacudirte y el hielo gira a tu alrededor: es el borde de la membrana del reino, la protección del santuario, que crece si sigues. Los animales no pasan de aquí.",
-      2: "El viento de la estratosfera te empuja de vuelta hacia los pisos, cada vez más.",
-      3: "La corriente de la membrana te devuelve: más allá no se pasa (la protección del santuario).",
+      1: "Viento de la membrana: el aire empieza a sacudirte (la protección del santuario; los animales no pasan de aquí).",
+      2: "Ráfagas de cristales de hielo: te empujan de vuelta, más cuanto más te acercas.",
+      3: "Borde de la membrana: más allá no se pasa.",
     },
   },
   paleta: { polvo: [0.86, 0.92, 1], chispa: [1, 0.9, 0.98] },
+  tormenta: { tipo: "nube", vetas: [0.98, 0.98, 1], velo: [0.84, 0.89, 0.96], caida: 0.04, rapidez: 1.5, largo: 0.22 },
 };
 
 /**
@@ -254,12 +276,13 @@ const ISLA: Proteccion = {
   limite: LIMITE_ISLA,
   textos: {
     lado: {
-      1: "El mar se encrespa y el agua gira en trombas: es la protección del santuario, un viento que crece si sigues. Los animales no pasan de aquí.",
-      2: "Las trombas y su viento te empujan de vuelta hacia la isla, cada vez más.",
-      3: "El viento de las trombas te devuelve: más allá no se pasa (la protección del santuario).",
+      1: "Trombas: el mar se encrespa (la protección del santuario; los animales no pasan de aquí).",
+      2: "Aguacero de las trombas: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Muro de agua: más allá no se pasa.",
     },
   },
   paleta: { polvo: [0.85, 0.92, 0.95], chispa: [0.55, 0.8, 0.95] },
+  tormenta: { tipo: "lluvia", vetas: [0.86, 0.91, 0.96], velo: [0.55, 0.62, 0.68], caida: 0.7, rapidez: 2.2, largo: 0.2 },
 };
 
 // ── Los santuarios aún sin construir: la propuesta, con su porqué ─────────────────────────────────────────────────────
@@ -311,15 +334,15 @@ const PROPUESTAS: readonly Proteccion[] = [
 export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, FONDO, NAVE, REINO, ISLA, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
-export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion } {
+export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {
   const p = PROTECCIONES_SANTUARIOS.find((q) => q.id === id);
-  if (!p?.limite || !p.textos || !p.paleta) throw new Error(`Sin protección hecha: ${id}`);
-  return p as Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion };
+  if (!p?.limite || !p.textos || !p.paleta || !p.tormenta) throw new Error(`Sin protección hecha: ${id}`);
+  return p as Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista };
 }
 
 /** O13: la de un área con esfera (`fondo`). */
-export function barreraDe(id: string): Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion } {
+export function barreraDe(id: string): Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {
   const p = PROTECCIONES_SANTUARIOS.find((q) => q.id === id);
-  if (!p?.barrera || !p.textos || !p.paleta) throw new Error(`Sin barrera esférica: ${id}`);
-  return p as Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion };
+  if (!p?.barrera || !p.textos || !p.paleta || !p.tormenta) throw new Error(`Sin barrera esférica: ${id}`);
+  return p as Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista };
 }

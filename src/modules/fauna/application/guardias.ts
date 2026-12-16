@@ -18,7 +18,7 @@ import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanct
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
-import { LOMO, NADA_ANACONDA, anilloDesde } from "@modules/sanctuary-one/domain/anaconda";
+import { LOMO, NADA_ANACONDA, anilloBailando } from "@modules/sanctuary-one/domain/anaconda";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
@@ -72,7 +72,7 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
   };
 }
 
-/** THE ANACONDA (the 1): round the caps, out beyond the tree-buildings and the icebergs (data/site.ts RECORRIDO_ANACONDA). */
+/** THE ANACONDA (the 1): round the caps, out beyond the tree-buildings and the icebergs (data/site.ts RECORRIDO_ANACONDA), dancing (O10). */
 function guardiaAnaconda(): Guardia {
   const ring = RECORRIDO_ANACONDA;
   const T = ANACONDA_JUEGO;
@@ -96,9 +96,10 @@ function guardiaAnaconda(): Guardia {
     protector: PROTECTOR_S1.id,
     donde: "los casquetes (alrededor de ellos y de los edificios-árbol)",
     cicloS: (2 * Math.PI * ring.r) / NADA_ANACONDA,
+    // O10: her body as she dances on her ring (her S and her head raised now and then; domain/anaconda.ts), as in her scene.
     cuerpo: (t) => {
       const a = a0 + (NADA_ANACONDA * t) / ring.r;
-      return anilloDesde(a - T.largo / ring.r, ring, y, T.largo, T.grosor / 2).map((p) => ({ ...p, r: T.grosor / 2 }));
+      return anilloBailando(a, ring, y, T.largo, T.grosor / 2, T.cabezaLargo).map((p) => ({ ...p, r: T.grosor / 2 }));
     },
     guarda,
     cerca: T.largo,

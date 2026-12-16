@@ -128,7 +128,7 @@ export function piesDeino(fase: number): Record<string, { x: number; z: number; 
  * the knee forward), nearly straight in stance: columnar legs; the body vaults over them and dips where a leg would be
  * short (no foot hangs in the air).
  */
-export function poseDeinoterio(fase: number, t: number, suelo: Readonly<Record<string, number>> = {}, ramonea = 0): Pose {
+export function poseDeinoterio(fase: number, t: number, suelo: Readonly<Record<string, number>> = {}, ramonea = 0, alza = 0): Pose {
   const giro: Record<string, V3> = {};
   const pies = piesDeino(fase);
   const phi = TAU * fase;
@@ -193,11 +193,13 @@ export function poseDeinoterio(fase: number, t: number, suelo: Readonly<Record<s
   }
   // The head nods twice a stride, swings a little side to side; the trunk swings like a pendulum behind it.
   const baja = ramonea;
-  giro["cuello"] = [0.03 * Math.sin(2 * phi - 0.8) + 0.22 * baja, 0.04 * Math.sin(phi), 0];
-  giro["craneo"] = [0.02 * Math.sin(2 * phi - 1.2) + 0.12 * baja, 0.03 * Math.sin(phi - 0.5), 0];
+  // O10: dancing on its round it now and then raises its head and curls its trunk up and forward, swinging it (`alza`, 0–1).
+  giro["cuello"] = [0.03 * Math.sin(2 * phi - 0.8) + 0.22 * baja - 0.18 * alza, 0.04 * Math.sin(phi), 0];
+  giro["craneo"] = [0.02 * Math.sin(2 * phi - 1.2) + 0.12 * baja - 0.12 * alza, 0.03 * Math.sin(phi - 0.5), 0];
   for (let i = 0; i < 4; i++) {
     const come = baja * (i === 3 ? -0.35 + 0.25 * Math.sin(TAU * 0.4 * t) : -0.1);
-    giro[`trompa-${i}`] = [0.05 * Math.sin(phi - 1 - 0.5 * i) + come, 0.12 * Math.sin(phi - 1.2 - 0.6 * i), 0];
+    const sube = -alza * (0.45 + 0.1 * i);
+    giro[`trompa-${i}`] = [0.05 * Math.sin(phi - 1 - 0.5 * i) + come + sube, 0.12 * Math.sin(phi - 1.2 - 0.6 * i) + 0.15 * alza * Math.sin(TAU * 0.5 * t - 0.5 * i), 0];
   }
   // Its ears fan slowly (they cool it in the heat: as elephants') and flick with each step.
   const abanico = 0.18 * Math.sin(TAU * 0.22 * t) + 0.05 * Math.sin(2 * phi);

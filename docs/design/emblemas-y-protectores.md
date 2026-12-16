@@ -541,6 +541,27 @@ pasarán en su forma animal jugando con el guardián de su área».
   `giroS` s), suaves al empezar y acabar la ronda. Dragón: `baileDe(largo)` (olas de 8 % de su largo, barridas de 15 %,
   un tonel por minuto); Quetzalcoatlus: olas de 2 % y sin toneles (las alas tocarían las nubes); Ichthyotitan: olas de
   60 m, sin barridas ni toneles (su cuenca y las paredes no dejan más). La guarda de cada protector lo comprueba.
+- **Bailes mientras recorren** (O10, Berón 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario, no
+  es un baile estático en un lugar»; nuestro, cada uno a su modo realista): todos bailan a lo largo de su ronda, y la
+  guardia registrada de cada uno (`guardias.ts`) lleva su baile, así que la prueba común comprueba que bailando no
+  atraviesa nada y su emblema sigue en su estela.
+  - *Anaconda* (`domain/anaconda.ts` `BAILE_ANACONDA`, `ondulaAnaconda`, `alzaAnaconda`, `anilloBailando`): nada por
+    ondulación lateral (real: la serpiente se desliza por la S que traza), su S ancha y lenta, 5 olas por vuelta y hasta
+    180 m **hacia fuera** de su anillo (dentro, los árboles y los icebergs a ras); su cuerpo se mide por ese camino
+    (`estiraAnaconda`: tan larga como es). Cuatro veces por vuelta alza la cabeza una cabeza de alto, a nivel (D28), el
+    cuello subiendo en cuatro cabezas; al dejar el anillo (canal, orilla) la S se apaga en 200 m y la cabeza se
+    zambulle en 1 s. Escena: `s1-anaconda.ts` `caminoBailando`.
+  - *Kraken* (`domain/kraken.ts`): cada 40 s una voltereta entera alrededor de la línea de su ronda en 8 s
+    (`VOLTERETA_KRAKEN`), del manto a los brazos (el giro corre por él a 600 m/s); girando alrededor de su línea nada
+    de él se aleja de ella (su ronda ya le deja sitio). Solo nadando (quieto o acechando, no). Su chorro cambia de ritmo
+    (`relojPulso`: pulsos de ~4 a ~11 s en un ciclo de 55 s; su velocidad media no cambia).
+  - *Deinoterio* (`segunda-area.ts` `rondaGigante`): a pie, sin olas: se abre hacia fuera y vuelve (20 % de su largo,
+    4 por vuelta), trota y afloja (± 40 % cada 16 s; sus patas, por lo andado) y cada 45 s alza la cabeza y la trompa
+    9 s, balanceándola (`trompaAlzada`, `poseDeinoterio(…, alza)`).
+  - *Dragón, Quetzalcoatlus, Ichthyotitan* (`BaileRonda`): todos con trote (`trote`, ± 35 % cada 20 s). Dragón, olas de
+    12 % de su largo; Quetzalcoatlus, olas de 6 % solo hacia abajo (`olaSolo`: el ala alabeada casi toca las nubes);
+    Ichthyotitan, olas de 12 % solo hacia arriba (debajo, las paredes) y sin barridas (alrededor de su cuenca pequeña su
+    cría se quedaría lejos).
 - **Juego** (O2, nuestro): el emblema gira en espiral alrededor de su sitio en la estela (`JUEGO`: una vuelta cada 24 s,
   a 0,6 de su largo; a los lados y por encima y debajo; por tierra solo a los lados), un poco más atrás para no tocarlo.
   El cerdo no (va en fila tras la anaconda) y el cangrejo apenas (0,08: la nave está llena).

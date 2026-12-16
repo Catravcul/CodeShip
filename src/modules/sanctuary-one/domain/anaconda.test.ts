@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   ADULTA,
+  BAILE_ANACONDA,
+  alzaAnaconda,
+  anilloBailando,
+  ondulaAnaconda,
   CERCA_GLOBO,
   DIBUJO,
   JORNADA_ANACONDA,
@@ -391,5 +395,54 @@ describe("baile de cobra en el globo (D83)", () => {
     const q = BAILE_COBRA.periodo / 4;
     expect(bailaCobra(q, 200, 1, 10, 1).lado).toBeCloseTo(0, 6);
     expect(BAILE_COBRA.fuente).toMatch(/Snake_charming/);
+  });
+});
+
+/**
+ * O10 (Berón 2026-12-16: «sus guardias deberían ser como bailes»; 19:18: «el baile es mientras se mueven por el mapa
+ * rodeando al santuario, no es un baile estático»): SHE DANCES AS SHE SWIMS HER RING: her body in a wide S (her way
+ * waves outward, never in: inside are the trees and the icebergs) and now and then she raises her head, level.
+ */
+describe("O10: la anaconda baila mientras recorre su anillo", () => {
+  const ring = { x: 0, z: 0, r: 950 };
+  const B = BAILE_ANACONDA;
+  it("su camino ondula en S hacia fuera, tan ancho como pide, y se cierra en la vuelta", () => {
+    const ds: number[] = [];
+    for (let w = 0; w < 2 * Math.PI * ring.r; w += 5) ds.push(ondulaAnaconda(w, ring.r));
+    expect(Math.min(...ds)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ds)).toBeCloseTo(B.lado, 0);
+    expect(ondulaAnaconda(0, ring.r)).toBeCloseTo(ondulaAnaconda(2 * Math.PI * ring.r, ring.r), 6);
+    // Its S: several waves a lap.
+    let cambios = 0;
+    for (let i = 1; i < ds.length; i++) if (ds[i - 1]! < B.lado / 2 !== ds[i]! < B.lado / 2) cambios++;
+    expect(cambios).toBeGreaterThanOrEqual(2 * B.ondas - 1);
+  });
+  it("su cuerpo en el anillo, bailando: en S, sin estirarse de más, y la cabeza alzada a ratos, a nivel", () => {
+    const largo = 3600;
+    const cab = 100;
+    let alzada = 0;
+    let quieta = 0;
+    for (let k = 0; k < 200; k++) {
+      const a = (k / 200) * 2 * Math.PI;
+      const P = anilloBailando(a, ring, 0, largo, 4, cab);
+      // Tail first, her snout last (as anilloDesde).
+      const h = P[P.length - 1]!;
+      expect(Math.cos(Math.atan2(h.z, h.x) - a)).toBeGreaterThan(Math.cos(4 / ring.r));
+      let l = 0;
+      for (let i = 1; i < P.length; i++) l += Math.hypot(P[i]!.x - P[i - 1]!.x, P[i]!.z - P[i - 1]!.z);
+      expect(l / largo).toBeLessThan(1.06);
+      expect(l / largo).toBeGreaterThan(0.94);
+      for (const p of P) expect(Math.hypot(p.x, p.z)).toBeGreaterThanOrEqual(ring.r - 1e-6);
+      const y = alzaAnaconda(a * ring.r, 0, ring.r, cab);
+      expect(h.y).toBeCloseTo(y, 6);
+      // Her head level: its snout and nape as high.
+      expect(alzaAnaconda(a * ring.r, cab, ring.r, cab)).toBeCloseTo(y, 6);
+      // Her body behind her neck, down in the water.
+      expect(alzaAnaconda(a * ring.r, B.cuello * cab + 1, ring.r, cab)).toBe(0);
+      if (y > 0.9 * B.alza * cab) alzada++;
+      if (y === 0) quieta++;
+    }
+    expect(alzada, "alza la cabeza").toBeGreaterThan(0);
+    expect(quieta, "a ratos").toBeGreaterThan(alzada);
   });
 });

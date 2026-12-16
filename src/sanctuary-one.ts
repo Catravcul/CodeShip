@@ -13,7 +13,7 @@ import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as larg
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
+import { bajadaPorElLomo, LOMO, tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
 import { GUARDIAS, PAREJAS } from "@modules/fauna/application/guardias";
 import { MARGEN_APRENDIZ, enEstela, type Bola } from "@modules/fauna/domain/guardia";
 import { EMBLEMA_S1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
@@ -23,7 +23,7 @@ import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
-import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
+import { ESFERA, GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
@@ -2305,6 +2305,8 @@ function frame(now: number): void {
   }
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
+  // Berón 2026-12-16 13:31: the newborn comes down the anaconda's back, reared up under the sphere.
+  pigs.bajada = anacondaVista.recibe === "espera" ? bajadaPorElLomo(anacondaVista.lomoAhora, GLOBE.huevo, WATER_Y + LOMO, ESFERA.r) : [];
   pigs.update(dt, performance.now() / 1000, repaso ? kRepaso(repasoS) : CERDO.k, gigantesAhora, hour, camera);
   // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
   const minutosCerdo = Number(settings.value.cerdoMinutes);

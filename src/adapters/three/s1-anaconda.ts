@@ -106,11 +106,8 @@ const GLACIAR = (() => {
   const meta = ((CAP_RING["Glaciar"]?.a ?? 210) * Math.PI) / 180;
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
-/** K2: her way in to the sphere cut where it starts to rise (K9: under the floating sphere, her back still at the water's level `y`). */
-const hastaElPie = (via: readonly P3[], y: number): P3[] => {
-  const i = via.findIndex((p) => p.y > y + 0.5);
-  return via.slice(0, i < 0 ? via.length : Math.max(2, i));
-};
+/** How far under the floating sphere's bottom her back stays while she waits for the newborn (half a layer), m. */
+const BAJO_ESFERA = 8;
 /** Her head's pitch at most (rad): about level whatever her neck does. */
 const CABECEO = 0.3;
 /**
@@ -401,10 +398,11 @@ export class AnacondaVista {
           this.camino.length = Math.ceil(this.h) + 1;
           this.junta = this.camino.length - 1;
           const a = angulo(this.camino[this.junta]!) + ANTES;
-          const sube = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), GLOBE.centroY + this.hh / 2, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : [];
-          // K2: to receive the newborn, the same way in by the channel but only to the foot of the nozzle, in the water
-          // (where it starts to rise up it): her head level there, waiting for the piglet that comes down.
-          const via = tarea === "recibe" ? hastaElPie(sube, this.yLomo()) : tarea === "globo" ? sube : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
+          // K2, and Berón 2026-12-16 13:31 («la anaconda se colocaría bajo el globo para que el cerdo se pose sobre ella y
+          // así pueda bajar»): to receive the newborn she rears up the same way, but only until her back is right under
+          // the sphere's bottom (BAJO_ESFERA): the piglet comes out of it onto her head and down her back to the sea.
+          const alto = tarea === "recibe" ? GLOBE.layers[0]!.y0 - BAJO_ESFERA : GLOBE.centroY + this.hh / 2;
+          const via = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
           this.camino.push(...via.slice(1));
           this.modo = tarea === "dormir" ? "orilla" : "entra";
           this.por = tarea;

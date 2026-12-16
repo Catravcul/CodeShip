@@ -1,5 +1,13 @@
 # El cerdo gigante (santuario 1)
 
+> **K11 (2026-12-16 13:31): la esfera, sobre todos los árboles, y el lechón baja por la anaconda.** Berón: «sube el globo
+> de agua, que se vea por encima de cualquier edificio-arbol; la anaconda se colocaría bajo el globo para que el cerdo se
+> pose sobre ella y así pueda bajar». El fondo de la esfera, a 160 m (`ESFERA_ALTO`, diez capas; lo más alto de los
+> árboles, la estación de alfombras de «servicios», ~133 m). Para recibirlo, la anaconda se alza por el canal como hacía
+> en el globo, pero solo hasta dejar el lomo 8 m bajo el fondo (`BAJO_ESFERA`, s1-anaconda.ts). Al nacer, el lechón baja
+> por el eje hasta su cabeza (el 30 % de su salida) y luego baja andando por su lomo hasta el mar
+> (`bajadaPorElLomo`, `enLaBajada`, domain/anaconda.ts). Pruebas: `data/globo.test.ts`, `domain/bajada-lechon.test.ts`.
+
 > **K9 (2026-12-16 04:17): nace en una esfera de agua flotante, no en el globo.** Berón: «el globo de agua se retira y en
 > su lugar se deja una esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer». El cálculo
 > (`data/globo.ts` `ESFERA`): lo más grande del cerdo antes de nacer es su bolsa, 1,5 × 1 del recién nacido (`SACO`:

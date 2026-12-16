@@ -134,7 +134,7 @@ export function sitiosFondo(): readonly SitioFondo[] {
     { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, como West Mata: un cono de lava almohadillada, una colada al rojo vivo que se apaga en el agua, piedra pómez y derrubios en su falda y una columna de burbujas y ceniza sobre la boca (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
     { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento delante de la compuerta, donde acuden los carroñeros, alumbrado por el módulo de cebo de la expedición; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
     { id: "borron", nombre: "El emblema del fondo: el pez borrón", que: "Psychrolutes marcidus, adulto, a la escala de los emblemas (30 cm reales: ~233 m), flotando sobre el sedimento junto a su nido: miles de huevos rosados (~3 m) de donde salen nadando las larvas y crece fuera la del emblema (T128). Su agua de verdad está a 600–1 200 m (aquí, licencia); «el animal más feo» solo fuera de ella, cuando su carne gelatinosa se deshace sin la presión; amenazado por la pesca de arrastre", x: BORRON_FONDO.x, z: BORRON_FONDO.z, r: BORRON_FONDO.r, reality: "ficcion" },
-    { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Desde aquí, mirando arriba", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
+    { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Ronda dentro del sitio que se nada: el Mapa te lleva bajo su vientre, donde esté, para tocarlo", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
     { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta, a la luz de sus lámparas`, x: -25, z: 18, r: 30, reality: "real" },
   ];
 }
@@ -272,12 +272,14 @@ export const CASAS_HADAL: Readonly<Record<CasaHadal, { readonly x: number; reado
   "pared-interior": { x: 0, z: -FOSA.fondoHalfZ - 60, r: 60 },
   derrubios: { x: 150, z: -125, r: 30 },
 };
-/** Lo que se deja libre (m, en el plano): la boca de la compuerta, la carroña, el módulo de cebo, el submarino amarrado, las chimeneas y la boca del volcán. */
+/** Lo que se deja libre (m, en el plano): la boca de la compuerta y sus hojas, la carroña, el módulo de cebo, el submarino amarrado, las chimeneas y la boca del volcán. */
 export const LIBRES_FONDO: readonly { readonly x: number; readonly z: number; readonly r: number }[] = [
   { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r + 3 },
   { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 4 },
   { x: FOSA.carrona.x + 5, z: FOSA.carrona.z + 4, r: 3 },
   { x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 7 },
+  // Las dos hojas de la compuerta, abiertas a los lados (domain/terreno-fosa.ts COMPUERTA_LOSA: 1,9 radios): nada encima.
+  ...[-1, 1].map((s) => ({ x: FOSA.compuerta.x + s * FOSA.compuerta.r * 1.9, z: FOSA.compuerta.z, r: FOSA.compuerta.r + 0.5 })),
   // Las chimeneas (su montículo y su tapete) y la boca del volcán.
   ...FOSA.chimeneas.map((c) => ({ x: c.x, z: c.z, r: 4 + c.alto * 0.3 })),
   { x: FOSA.volcan.x, z: FOSA.volcan.z, r: 20 },
@@ -312,9 +314,17 @@ export const FIJOS_HADAL: readonly FijoHadal[] = [
 export const fijoHadal = (id: string): FijoHadal | undefined => FIJOS_HADAL.find((f) => f.id === id);
 export const nFijoHadal = (f: FijoHadal): number => Object.values(f.n).reduce((a: number, b) => a + (b ?? 0), 0);
 
-/** Al doble (reglas.md §6.3), sin tope (D175). */
-export const escalaHadal = (id: string): number => (especieHadal(id) || fijoHadal(id) ? FUERA_S2.animales : 1);
-export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? fijoHadal(id)?.largo.value ?? 0) * escalaHadal(id);
+/**
+ * LA FLORA DEL FONDO (Berón 2026-12-16 13:31: «la regla de doble tamaño también se debe aplicar a la flora»): sin luz no
+ * hay plantas; lo que hace de flora sobre el sedimento son los xenofióforos (protistas gigantes) y el bosque fijo
+ * (animales sésiles, `FIJOS_HADAL`). Los xenofióforos, al doble como la flora del 2 (`FUERA_S2.flora`).
+ */
+export const FLORA_HADAL = [{ id: "xenofioforos", nombre: "los xenofióforos", largo: XENOFIOFOROS.tamM }] as const;
+export const esFloraHadal = (id: string): boolean => FLORA_HADAL.some((f) => f.id === id);
+
+/** Al doble (reglas.md §6.3), sin tope (D175): la fauna, el bosque fijo y la flora. */
+export const escalaHadal = (id: string): number => (especieHadal(id) || fijoHadal(id) ? FUERA_S2.animales : esFloraHadal(id) ? FUERA_S2.flora : 1);
+export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? fijoHadal(id)?.largo.value ?? FLORA_HADAL.find((f) => f.id === id)?.largo.value ?? 0) * escalaHadal(id);
 
 export function rasgosHadal(e: EspecieHadal): Traits {
   const L = largoDibujoHadal(e.id);

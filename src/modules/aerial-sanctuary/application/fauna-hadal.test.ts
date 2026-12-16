@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FaunaHadal } from "./fauna-hadal";
+import { apoyoDe } from "./fondo-rico";
 import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, escalaHadal, faunaHadalPlan, largoDibujoHadal } from "../data/fondo-hadal";
 
 describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva con el Ecosystem compartido (reglas.md §6)", () => {
@@ -36,7 +37,8 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     for (const n of f.nadadores()) {
       expect(Math.abs(n.x), n.id).toBeLessThanOrEqual(FOSA.fondoHalfX + 1e-6);
       expect(Math.abs(n.z), n.id).toBeLessThanOrEqual(FOSA.fondoHalfZ + 1e-6);
-      expect(n.y, n.id).toBeGreaterThanOrEqual(0);
+      // `y` is over the ground: the body's lowest point never under it (Berón 2026-12-16; its own test: fondo-rico.test.ts).
+      expect(n.y + apoyoDe(n.especie).pie * largoDibujoHadal(n.especie) * n.talla, n.id).toBeGreaterThanOrEqual(-1e-9);
     }
     // La carroña la encuentran los carroñeros: se come algo de lo que cae.
     expect(f.comido.carrona).toBeGreaterThan(0);

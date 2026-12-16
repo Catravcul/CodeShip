@@ -4,7 +4,7 @@ import { sexOf } from "@modules/fauna/domain/mating";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { ALIMENTOS_HADAL, CASAS_HADAL, ESPECIES_HADAL, FOSA, especieHadal, faunaHadalPlan, largoDibujoHadal, rasgosHadal, type AlimentoHadal, type EspecieHadal } from "../data/fondo-hadal";
 import type { Nadador } from "./fauna-abisal";
-import { puntoEnCasa } from "./fondo-rico";
+import { apoyoDe, puntoEnCasa } from "./fondo-rico";
 
 /**
  * LA FAUNA HADAL VIVA (D123, T96; data/fondo-hadal.ts; docs/design/santuario2.md «El fondo de la fosa»). Como la abisal de
@@ -187,7 +187,12 @@ export class FaunaHadal {
       const d = b.intent?.doing;
       const mueve: GestoId = b.e.modo === "fondo" ? "andar" : "nadar";
       const gesto: GestoId = d === "devorar" || d === "comer" ? "comer" : d === "descansar" ? "calma" : mueve;
-      out.push({ id: b.id, especie: b.e.id, x: b.x, y: b.y, z: b.z, yaw: b.yaw, gesto, tt: b.tt, talla: this.talla(b), hace: b.intent?.verb ?? "" });
+      const talla = this.talla(b);
+      // Berón 2026-12-16 (nothing floating, nothing buried): `y` over the ground (domain/terreno-fosa.ts `sueloFondo`)
+      // puts the lowest point of the body at its height: a crawler on the ground, a swimmer never under it.
+      const piso = -apoyoDe(b.e.id).pie * largoDibujoHadal(b.e.id) * talla;
+      const y = b.e.modo === "fondo" ? piso : Math.max(piso, b.y);
+      out.push({ id: b.id, especie: b.e.id, x: b.x, y, z: b.z, yaw: b.yaw, gesto, tt: b.tt, talla, hace: b.intent?.verb ?? "" });
     }
     return out;
   }

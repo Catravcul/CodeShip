@@ -12,6 +12,8 @@ import { vaiven } from "@modules/protecciones/application/proteccion-viva";
 import { BarreraViva, type PasoBarrera } from "@modules/protecciones/application/barrera-viva";
 import { barreraDe } from "@modules/protecciones/data/protecciones";
 import { CorrienteVista } from "./adapters/three/fondo-torbellinos";
+import { CAPA_TORMENTA, TormentaPantalla } from "./adapters/three/tormenta-pantalla";
+import { filtroTormenta } from "@modules/protecciones/domain/tormenta-borde";
 import { BarreraVista } from "./adapters/three/fondo-barrera";
 import { puntosRedondos } from "./adapters/three/puntos-redondos";
 import { CampoChimeneas } from "./adapters/three/fondo-chimeneas";
@@ -160,6 +162,8 @@ class FondoHadal implements EscenaCompuerta {
   private readonly olas: THREE.Points[] = [];
   /** O7: la corriente de sedimento y plancton alrededor de ella en cuanto la barrera la mece. */
   private corriente!: CorrienteVista;
+  /** O17: la turbidez de la barrera en la pantalla (el filtro común de las tormentas del borde). */
+  private turbia!: TormentaPantalla;
   /** O13: la barrera esférica, dibujada (la pared de agua turbia que no deja ver lo de detrás). */
   private barreraVista!: BarreraVista;
   /** O13: la barrera en vivo (sus textos, en protecciones/data/protecciones.ts «fondo»): la usa también `NadoFondo`. */
@@ -340,6 +344,7 @@ class FondoHadal implements EscenaCompuerta {
     // O7: la corriente alrededor de ella (`estela`) en cuanto la mece. O13: sin las columnas de los torbellinos.
     this.corriente = new CorrienteVista(sueloFondo, puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr), barreraDe("fondo").paleta);
     s.add(this.corriente.estela);
+    this.turbia = new TormentaPantalla(s, barreraDe("fondo").tormenta, "fondo");
     this.montarUi();
     // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
     // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
@@ -1012,6 +1017,10 @@ class FondoHadal implements EscenaCompuerta {
     // said once in the corner as she enters it.
     this.barreraVista.update(this.barrera.t, this.mece, sub.position);
     this.corriente.corriente(dt, sub.position, this.mece, prot.empuje);
+    // O17: its turbid water closes in on the screen as it rocks her (the same filter as the ring storms).
+    const camT = this.host.camera as THREE.PerspectiveCamera;
+    camT.layers.enable(CAPA_TORMENTA);
+    this.turbia.update(dt, filtroTormenta(0.8 * this.mece, prot.empuje, this.yaw, barreraDe("fondo").tormenta.caida), camT.aspect);
     if (prot.aviso) this.decirEnLaEsquina(prot.aviso, 6);
     const toca = distanciaAlGuardian(this.t, sub.position, this.guardian.ronda) < 6;
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);

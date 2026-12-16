@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dentroDelTope, empujeBorde, nivelBorde, radial, radioTope, radioTorbellinos, torbellinosCerca, alcanceBorde, type LimiteNatural } from "./limite-escalonado";
+import { radioNunca, dentroDelTope, empujeBorde, nivelBorde, radial, radioTope, radioTorbellinos, torbellinosCerca, alcanceBorde, type LimiteNatural } from "./limite-escalonado";
 
 /**
  * O7b (Berón 2026-12-16: «cada sanctuary debe tener su protección natural/artificial… van en escalada»; los sistemas,
@@ -42,7 +42,7 @@ describe("O7b: el límite escalonado, común a todas las protecciones", () => {
     // The top: inside its contour, wherever.
     for (const [x, z] of [[5000, 0], [3000, 3000], [-4000, 1000]] as const) {
       const q = dentroDelTope(Q, x, 0, z);
-      expect(radial(Q, q.x, q.z).r).toBeCloseTo(radioTope(Q), 3);
+      expect(radial(Q, q.x, q.z).r).toBeCloseTo(radioNunca(Q), 3);
     }
     // Its columns stand on its contour.
     const cs = torbellinosCerca(Q, d * 1.25, d * 1.25, 400);

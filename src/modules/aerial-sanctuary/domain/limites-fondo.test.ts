@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alcanceBorde, dentroDelTope, empujeBorde, intensidadBorde, mecerBorde, nivelBorde, radioTope, radioTorbellinos, techoOla, techoTope, torbellinosCerca, type LimiteNatural } from "./limites-fondo";
+import { B_TOPE, alcanceBorde, dentroDelTope, radioNunca, empujeBorde, intensidadBorde, mecerBorde, nivelBorde, radioTope, radioTorbellinos, techoOla, techoTope, torbellinosCerca, type LimiteNatural } from "./limites-fondo";
 
 /**
  * Berón 2026-12-16 13:31: «en el fondo marino veo que hay una limitación de hasta donde se puede llegar pero rompe el
@@ -19,14 +19,15 @@ describe("los límites naturales del fondo (la corriente de los torbellinos y la
 
   it("de lado: empuja hacia dentro, crece suave desde cero (sin corte seco) y en el tope supera a todo lo que nada", () => {
     let antes = L.empujeAvisoMs;
-    for (let d = 0; d <= L.bandaLateral; d += 5) {
+    // O17: up to the top's B_TOPE of the band (beyond, it grows without bound: never reached).
+    for (let d = 0; d <= B_TOPE * L.bandaLateral + 1e-9; d += L.bandaLateral / 200) {
       const p = { x: L.centro.x + radioTorbellinos(L) + d, z: L.centro.z };
       const e = empujeBorde(L, p.x, 10, p.z);
       expect(e.x, `d ${d}`).toBeLessThanOrEqual(0);
       const v = Math.abs(e.x);
       expect(v, `d ${d}`).toBeGreaterThanOrEqual(antes);
-      // Never a jump: 5 m further, at most 5 % of the top more.
-      expect(v - antes, `d ${d}`).toBeLessThan(0.05 * L.empujeTopeMs);
+      // Never a jump: half a % of the band further, at most 8 % of the top more (O17: steeper near the end).
+      expect(v - antes, `d ${d}`).toBeLessThan(0.08 * L.empujeTopeMs);
       antes = v;
     }
     expect(antes).toBeCloseTo(L.empujeTopeMs, 6);
@@ -47,7 +48,9 @@ describe("los límites naturales del fondo (la corriente de los torbellinos y la
     const b = empujeBorde(L, 0, techoOla(L) + 120, 0).y;
     expect(a).toBeLessThan(0);
     expect(b).toBeLessThan(a);
-    expect(empujeBorde(L, 0, techoTope(L), 0).y).toBeCloseTo(-L.empujeTopeMs, 6);
+    // O17: `empujeTopeMs` at B_TOPE of the band; beyond, it grows without bound.
+    expect(empujeBorde(L, 0, techoOla(L) + B_TOPE * L.bandaTecho, 0).y).toBeCloseTo(-L.empujeTopeMs, 6);
+    expect(empujeBorde(L, 0, techoTope(L), 0).y).toBeLessThan(-100 * L.empujeTopeMs);
     expect(intensidadBorde(L, 0, L.techoCalma + (L.bandaAviso + L.bandaTecho) / 2, 0)).toBeCloseTo(0.5, 6);
   });
 
@@ -64,7 +67,11 @@ describe("los límites naturales del fondo (la corriente de los torbellinos y la
       antes = a;
     }
     expect(alcanceBorde(L, 0)).toEqual({ radio: L.radioCalma, techo: L.techoCalma });
-    expect(alcanceBorde(L, 1e6)).toEqual({ radio: radioTope(L), techo: techoTope(L) });
+    // O17: however fast, never the end of the band.
+    const rapido = alcanceBorde(L, 1e6);
+    expect(rapido.radio).toBeLessThan(radioTope(L));
+    expect(rapido.techo).toBeLessThan(techoTope(L));
+    expect(rapido.radio).toBeGreaterThan(radioTorbellinos(L) + 0.99 * L.bandaLateral);
   });
 
   it("nadando hacia fuera a cualquier marcha se para antes del tope: se frena poco a poco, sin chocar", () => {
@@ -118,8 +125,9 @@ describe("los límites naturales del fondo (la corriente de los torbellinos y la
 
   it("el tope, por si acaso: nada pasa de él (a donde no se llega nadando)", () => {
     const q = dentroDelTope(L, L.centro.x + 5000, 5000, L.centro.z);
-    expect(r(q)).toBeCloseTo(radioTope(L), 6);
-    expect(q.y).toBe(techoTope(L));
+    expect(r(q)).toBeCloseTo(radioNunca(L), 6);
+    expect(r(q)).toBeLessThan(radioTope(L));
+    expect(q.y).toBeCloseTo(techoOla(L) + 0.98 * L.bandaTecho, 6);
     expect(dentroDelTope(L, 3, 4, 5)).toEqual({ x: 3, y: 4, z: 5 });
   });
 

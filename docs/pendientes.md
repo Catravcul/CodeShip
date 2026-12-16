@@ -109,6 +109,13 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   volteretas…) sobre `EXPRESIONES`, con su fuente; y que los demás guardianes (no solo el Ichthyotitan) usen
   `juegoEn` en el cuerpo (la reverencia y la carrera del perro).
 
+- [x] **O17** · Tormentas de borde (filtro de cámara + empuje que nunca deja llegar) (Berón 21:41: «la ventisca… se ve
+  irreal… un filtro de cámara… mientras más cerca del límite más fuerte el empuje… nunca pueda llegar a los límites»):
+  empuje sin tope (`limite-escalonado.ts` `B_TOPE`), rachas, y la tormenta en la pantalla (`tormenta-pantalla.ts`) en el
+  hielo, la sabana, el reino, la isla y (su turbidez) el fondo; fuera las columnas; guarda `src/tormentas-de-borde.test.ts`
+  ([emblemas-y-protectores.md](design/emblemas-y-protectores.md#o17-2026-12-16-la-tormenta-del-borde-filtro-de-cámara-y-empuje-que-nunca-deja-llegar);
+  capturas `docs/screenshots/ventisca-*.jpg`, `arena-*.jpg`). Falta: ver en vivo el reino y la isla.
+
 - [x] **O13** · La barrera esférica del fondo (Berón 21:07: «en mi mente el fondo marino se parecería a la nave… unos
   límites como si estuviera en una esfera… como si estuviera lleno de nubes que chocan y fusionan entre sí… me manda a
   volar a gran velocidad… también ocultaría lo que hay al otro lado»): fuera el anillo de torbellinos y la lámina de

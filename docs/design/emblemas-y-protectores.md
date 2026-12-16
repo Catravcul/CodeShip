@@ -626,3 +626,36 @@ modelos: el delfín y el perro (corre feliz de un lado a otro, da vueltas, la re
   volteretas del kraken, la cabeza alzada de la anaconda, la trompa del deinoterio); la reverencia y la carrera del perro
   en todos, fase 2 (O15).
 - **Fase 2** (O15): la personalidad de cada especie (el gato ronronea, se acerca despacio y se frota…).
+
+## O17 (2026-12-16): la tormenta del borde, filtro de cámara y empuje que nunca deja llegar
+
+Berón (21:41), de la ventisca del hielo: «también se ve irreal… mucha nieve a gran velocidad cubriendo toda el área…
+quizás un filtro de cámara: aunque no haya una barrera 3D, a medida que se acerca a los límites la pantalla se va
+llenando de nieve violenta y el personaje es empujado… mientras más cerca del límite más fuerte el empuje, de modo que
+no importa qué tan rápido vaya el personaje nunca pueda llegar a los límites». Su referencia: vetas blancas diagonales,
+muy deprisa, que apenas dejan ver los árboles. Una sola implementación para todos (`modules/protecciones`):
+
+- **El empuje nunca deja llegar** (`domain/limite-escalonado.ts`): en la banda, `b²/(1 − b)` (b, lo entrado en ella):
+  80 m/s al 90 % (`B_TOPE`) y sin tope después; a cualquier marcha se para antes (`alcanceBorde`), también la más rápida
+  del juego (×9 con Impulso ×1,8 y la talla colosal) y 5 000 m/s, con fotogramas de 1/60 o 1/10 s
+  (`application/proteccion-viva.test.ts`). Por si acaso, nunca más allá del 98 % de la banda (`radioNunca`) y un
+  fotograma largo no la lanza más allá de la calma.
+- **Rachas** (`domain/tormenta-borde.ts` `racha`, `conRacha`): el viento se tuerce hasta ±0,85 rad (menos de 90°:
+  siempre hacia dentro) y se refuerza o afloja (0,75–1,25).
+- **El filtro de cámara** (`adapters/three/tormenta-pantalla.ts`): un cuadro a pantalla completa (una llamada de dibujo,
+  sin texturas; invisible en la calma, en su capa 7 para que no salga en los reflejos): vetas en tres capas que corren
+  con el viento visto desde la cámara (`filtroTormenta`: de lado cruzan en diagonal; de cara salen del centro) y el velo
+  del color de la tormenta, que tapa nada en la calma, 30 % al acabar el aviso y 97 % a donde llega lo más rápido
+  (`tapaTormenta`); entra y se va suave (`ProteccionViva.tapa`, ~1 s al salir).
+- **Cada uno su tormenta** (`data/protecciones.ts` `tormenta`): el hielo, **nieve** (la ventisca y el «whiteout»: real,
+  Wikipedia, Blizzard y Whiteout); la sabana, **arena** pardo-ocre (el haboob, que deja la visibilidad a casi cero: real,
+  Wikipedia, Haboob); la isla, **aguacero** gris de las trombas; el reino, **nube** de cristales; el fondo del 2 guarda
+  su esfera y le añade su **turbidez** en la pantalla (`fondo-hadal.ts`). Las palabras de la esquina, cortas y por zona
+  («Piteraq», «Ventisca», «Ventisca cerrada»; «Polvo», «Tormenta de arena», «Haboob»…). La intensidad y que lo tape todo,
+  ficción nuestra.
+- **Fuera**: las columnas de remolinos (`TorbellinosVista`), «irreales»; queda la corriente de motas a su alrededor
+  (`CorrienteVista`), barata y con profundidad.
+- **Guarda**: `src/tormentas-de-borde.test.ts` (cada protección hecha, con su tormenta y su escena que la monta).
+- Capturas (iPhone 13): `docs/screenshots/ventisca-medio.jpg`, `ventisca-maximo.jpg`, `arena-medio.jpg`,
+  `arena-maximo.jpg`.
+

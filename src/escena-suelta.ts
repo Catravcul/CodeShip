@@ -278,6 +278,8 @@ if (QUE === "s1-sabana") {
     // Out through its gate: to the ship, in its page, in front of that gate.
     back: () => aLaNave(),
   });
+  // Test hook (dev or ?prueba): the scene behind its gate (O16: the trench floor's hatch button, live).
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipSuelta: unknown }).codeshipSuelta = { host };
   frameEscena = (dt) => {
     host.frame(dt);
     grimorio.pasaElTiempo(dt);

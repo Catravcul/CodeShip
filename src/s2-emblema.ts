@@ -3,10 +3,11 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { ANCHO_LIMULO, CICLO_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, adultoLimulo, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
-import { TALLA_KRAKEN, VEL_KRAKEN, aprendizDelKraken, avanceKraken, bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, krakenEnRonda, tramoKraken, type BolaKraken, type KrakenEnNave, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { TALLA_KRAKEN, VEL_KRAKEN, avanceKraken, bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, krakenEnRonda, tramoKraken, type BolaKraken, type KrakenEnNave, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { RONDA_KRAKEN, recepcionKraken, rondaKraken, type RecepcionKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
 import { libreDelSistemaSolar } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { juntoAlKraken } from "@modules/fauna/application/guardias";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
 import { ritmoCine } from "@modules/cinematicas/domain/orbita";
@@ -29,7 +30,7 @@ type P3 = { x: number; y: number; z: number };
  * T115: a giant octopus of huge head, as long as the anaconda; drawn by s2-kraken.ts; D166), which swims its round
  * through the whole ship face first (D171), goes in its last lap before the hatching to the black hole and waits there
  * (data/ronda-kraken.ts recepcionKraken; the egg waits for it if it must): the trilobite larva swims out to it, its first
- * contact, and from then on goes in its wake (domain/kraken.ts aprendizDelKraken), growing molt by molt, and stays in the
+ * contact, and from then on goes with it (O16: at play ahead of its mantle, fauna/domain/guardia.ts alCostado), growing molt by molt, and stays in the
  * ship with it, grown (before: a nursery on the lower wall and, grown, out by the top hatch to the trench's floor).
  * While the next egg grows, the one before, grown, is still in its wake (licencia: one crab drawn). Its cinematic (as
  * the pig's, D104): the review of its prenatal stages, then its birth and its swim to the kraken; it plays when she
@@ -292,7 +293,7 @@ export class S2Emblema {
     const conEl = !!apr && Math.hypot(cam.x - apr.x, cam.y - apr.y, cam.z - apr.z) < Math.max(150, enEstela * 4);
     // In the upper half, under it or among its arms.
     const arriba = cam.y - S.esfera.y > 900 && Math.hypot(cam.x - S.esfera.x, cam.y - S.esfera.y, cam.z - S.esfera.z) < S.esfera.r;
-    const estela = ahora.lugar === "con-kraken" ? ahora.label : `Adulto, el anterior de su puesta: sigue con el kraken, en su estela, mientras se gesta otro en el agujero negro`;
+    const estela = ahora.lugar === "con-kraken" ? ahora.label : `Adulto, el anterior de su puesta: sigue con el kraken, jugando delante de su manto, mientras se gesta otro en el agujero negro`;
     const text = conEl ? `El emblema, el cangrejo herradura · ${estela}` : cerca || junto ? `El emblema, el cangrejo herradura · ${ahora.label}` : arriba ? `El kraken, protector del santuario · ${tr.label}` : "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);
@@ -380,27 +381,32 @@ export class S2Emblema {
   }
 
   /**
-   * K2: the crab in the kraken's wake at `L` m (its head towards it, its back to the wall as the kraken's), by the
-   * adult's wake (domain/kraken.ts aprendizDelKraken), swimming while the kraken swims, still behind it when it stops.
+   * O16 (Berón 2026-12-16 21:41: «los emblemas deben estar CERCA»): the crab of `L` m at play ahead of the kraken's
+   * mantle, by the kraken as the scene has it now (going to the cradle too: revisión O12a), on the side its pair keeps
+   * (fauna/application/guardias.ts `juntoAlKraken`, the one the scene test checks), kept off its arms; its back to the
+   * wall as the kraken's.
    */
   private pintaConKraken(L: number, nada: boolean): P3 {
     const A0 = adultoLimulo();
-    const A = aprendizDelKraken(this.ronda, this.krakenS, L, ANCHO_LIMULO * L, TALLA_KRAKEN, { largo: A0, ancho: ANCHO_LIMULO * A0 });
+    const K = krakenEnRonda(this.ronda, this.krakenS, this.t, this.krakenVivo);
+    const C = juntoAlKraken(K, L);
+    const m = C[1]!;
     const f = this.conKraken.root;
     f.visible = true;
     f.scale.setScalar(L);
-    const z = new THREE.Vector3(A.rumbo.x, A.rumbo.y, A.rumbo.z);
-    const y = new THREE.Vector3(A.dorso.x, A.dorso.y, A.dorso.z);
+    const z = new THREE.Vector3(C[0]!.x - C[2]!.x, C[0]!.y - C[2]!.y, C[0]!.z - C[2]!.z).normalize();
+    const y = new THREE.Vector3(K.dorso.x, K.dorso.y, K.dorso.z);
+    y.addScaledVector(z, -y.dot(z)).normalize();
     // B8: a young one swims upside down (real: the juveniles swim on their backs, beating their book gills); grown, the
     // right way up, as it walks the bottom.
     if (nada && L < A0 * 0.9) y.negate();
     const x = new THREE.Vector3().crossVectors(y, z).normalize();
     f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-    f.position.set(A.c.x, A.c.y, A.c.z);
+    f.position.set(m.x, m.y, m.z);
     this.conKraken.aplicar(pose(this.conKraken.m, nada ? "nadar" : "calma", this.t, nada ? 0.9 : 0.3));
     this.conKrakenCuerpo.update();
     this.conKrakenCara.update(this.t, nada ? "juego" : "alegria");
-    return A.c;
+    return { x: m.x, y: m.y, z: m.z };
   }
 
   /** T120: the kraken's body now, in world m (recomputed every `CADA_KRAKEN` s). */

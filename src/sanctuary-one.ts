@@ -18,7 +18,7 @@ import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { EMBLEMA_S1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
-import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
+import { AREA2_S1, SITIO_CRIA } from "@modules/sanctuary-one/data/segunda-area";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
@@ -615,7 +615,6 @@ function nodosArea2(): AreaMap["nodes"] {
 }
 /** «Personajes» → its places: the protector's (the moving place that is not the migration) and the womb's. */
 const sitioProtectorArea2 = (): string => AREA2_S1.sitios().find((q) => q.movil && q.id !== "migracion")?.id ?? AREA2_S1.llegada;
-const sitioVientreArea2 = (): string => AREA2_S1.sitios().find((q) => q.x === AREA2_S1.emblema.nido.x && q.z === AREA2_S1.emblema.nido.z)?.id ?? AREA2_S1.llegada;
 /** K7 (K5): the 1's second area open now, whether it is loading, and the place of it she chose last (declared early: goTo reads them). */
 let area2: SegundaAreaEscena | undefined;
 let yendoArea2 = false;
@@ -771,7 +770,8 @@ function personasS1(): AreaPerson[] {
 function goToPerson(name: string): void {
   dejarDuelo();
   // K7: the second area's two, there (by its protector, or by the emblem's womb).
-  if (name === GUARDIAN_AREA2_S1.id || name === EMBLEMA_AREA2_S1.id) return void enterArea2(name === GUARDIAN_AREA2_S1.id ? sitioProtectorArea2() : sitioVientreArea2());
+  // O16: to them where they are now, and with them until she moves the stick (s1-segunda-area.ts ir).
+  if (name === GUARDIAN_AREA2_S1.id || name === EMBLEMA_AREA2_S1.id) return void enterArea2(name === GUARDIAN_AREA2_S1.id ? sitioProtectorArea2() : SITIO_CRIA);
   if (yendoArea2) return say(`Cargando ${AREA2_S1.chip}…`, 2);
   leaveArea2();
   const p = people.find((q) => q.name === name);
@@ -784,12 +784,13 @@ function goToPerson(name: string): void {
     return undefined;
   };
   const q = donde();
-  if (settings.value.taskTravel === "teletransporte" && q) {
-    // A1 (T127): in front of them, where they are now, and by them until she moves the joystick (tasks/application/seguir.ts).
+  // O16 (Berón 2026-12-16 21:41): «Personajes» always teleports to them and keeps with them (before, only with teleport chosen).
+  if (q) {
+    // A1 (T127): in front of them, where they are now, and with them until she moves the joystick (tasks/application/seguir.ts).
     const label = p?.name ?? personasS1().find((r) => r.id === name)?.name ?? name;
     const ya = aparecerJunto(q);
-    siguiendo.empezar(label, donde);
-    say(ya ? `Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas` : `${label} va volando en su alfombra: apareces a su lado en cuanto se pose (si no te mueves)`, 5);
+    siguiendo.empezar(label, donde, ya ? body : undefined);
+    say(ya ? `Junto a ${label}: vas con él hasta que muevas el joystick` : `${label} va volando en su alfombra: apareces a su lado en cuanto se pose (si no te mueves)`, 5);
     return;
   }
   if (!p) {
@@ -834,10 +835,16 @@ function aparecerJunto(q: { x: number; y: number; z: number }): boolean {
 }
 /** A1: each frame, by them while she does not move; she leaves them by moving (or when a reto or a flight takes her). */
 function frameSiguiendo(dt: number): void {
-  if (!siguiendo.activo) return;
-  const mv = walker.move();
-  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!auto || !!challenge || poderosos.active || vuelo.flying || !!crownPlay.riding, body);
-  if (q) aparecerJunto(q);
+  if (siguiendo.activo) {
+    const mv = walker.move();
+    const p = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!auto || !!challenge || poderosos.active || vuelo.flying || !!crownPlay.riding, body);
+    // O16: with them, the same gap, where there is floor (or water) for her there; else, by them again.
+    const b = p?.en && !p.lejos ? placeAt(near(p.en.x, p.en.z), p.en.x, p.en.y + 0.5, p.en.z) : undefined;
+    if (p?.en && b && Math.abs(b.y - p.en.y) < 3 && !blocked(near(b.x, b.z), b.x, b.y, b.z)) body = b;
+    else if (p && (p.lejos || p.en) && aparecerJunto(p.q)) siguiendo.fijar(body);
+  }
+  // O16: the stick says she follows (moving it lets go).
+  walker.sigue(siguiendo.activo);
 }
 RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 

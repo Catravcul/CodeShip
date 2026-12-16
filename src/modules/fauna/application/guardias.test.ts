@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, recepcionDe } from "./guardias";
-import { CERCA_MAXIMA, JUNTO_MAXIMO, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, revisaAprendiz, revisaGuardia } from "../domain/guardia";
+import { CERCA_MAXIMA, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, juntoMaximo, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
 import { GUARDIAN_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
@@ -71,13 +71,14 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
         const r = revisaAprendiz(g, a);
         expect(r.recorre, `se mueve (${Math.round(largo)} m)`).toBeGreaterThan(MUEVE_MINIMO);
         expect(r.cerca, `no toca a su protector (${Math.round(largo)} m)`).toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
-        expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(JUNTO_MAXIMO);
+        // O16 (Berón 2026-12-16 21:41: «los emblemas deben estar CERCA»): a pocas tallas suyas de su piel (antes, ~1 km).
+        expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(juntoMaximo(largo));
         expect(r.choques, `lo que atraviesa (${Math.round(largo)} m)`).toEqual([]);
       }
       // Revisión O11 (en el navegador): también ciclos después (antes, pasado el primero, volvía a la línea del primero,
       // a kilómetros de su protector: el pez borrón, la paloma, la abeja y el pangolín se perdían en su escena).
       const tarde = revisaAprendiz(g, aprendizDe(p.id), 60, 3.4 * g.cicloS);
-      expect(tarde.lejos, "junto a él, ciclos después").toBeLessThanOrEqual(JUNTO_MAXIMO);
+      expect(tarde.lejos, "junto a él, ciclos después").toBeLessThanOrEqual(juntoMaximo(e.adulto));
       expect(tarde.cerca, "sin tocarlo, ciclos después").toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
     }, 240_000);
   }

@@ -260,6 +260,10 @@ Lo que ya tenían el 2 y el 3, ahora en el santuario 1 (`sanctuary-one/applicati
   no, donde está él (en el agua del tronco o del globo); y lo sigue hasta que mueve el joystick (o un reto, un vuelo o
   una ruta se la llevan). Mientras él vuela en su alfombra no hay dónde ponerse: se queda donde está (nunca cayendo) y
   aparece a su lado al posarse. También el cerdo del globo y la anaconda (su cabeza).
+- **O16, seguir de verdad**: «Personajes» lleva siempre junto a él y va con él cada fotograma con el mismo hueco
+  (`Seguimiento.frame` da `en`) hasta mover el joystick, que se pone ámbar con «Siguiendo»; en todas las escenas con Mapa
+  de personajes y tras las compuertas (guarda `src/seguir-escenas.test.ts`;
+  [emblemas-y-protectores.md](emblemas-y-protectores.md#o16-2026-12-16-cerca-de-su-guardián-y-con-él-desde-el-mapa)).
 - En vivo (iPhone 13): el Mapa del 1 con 27 lugares y sus chips (Exterior 7, Criaturas 1, Autocuidado 4, Producción y
   talleres 9, Entrenamiento 4, Estudio y ciencia 2, humanos 33, maestros y criaturas 16), 27 planos; «Ir» a
   Laboratorios deja en su piso; «Ir» a Nevaeh, a 5,7 m mirándola, y la siguió del restaurante por las ramas y el globo

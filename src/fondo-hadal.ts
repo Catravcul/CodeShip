@@ -38,6 +38,8 @@ import { EMBLEMA_FONDO_S2 } from "@modules/aerial-sanctuary/application/personaj
 import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { NidoBorron } from "./s2-nido-borron";
+import { Seguimiento } from "@modules/tasks/application/seguir";
+import { junto as juntoACompuerta } from "@modules/aerial-sanctuary/domain/boton-compuerta";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
@@ -61,7 +63,6 @@ const ATRAS = 14;
 const ARRIBA = 8;
 /** La cámara, un poco a su derecha: el submarino no tapa lo que alumbra. */
 const LADO_CAM = 3.5;
-const VOLVER_M = 22;
 /** T105: nadando, la cámara más cerca (detrás y encima) y su velocidad (nuestro: un buen nadador, ~1,5 m/s, ×2 por el hechizo). */
 const ATRAS_NADO = 5;
 const ARRIBA_NADO = 1.6;
@@ -832,6 +833,10 @@ class FondoHadal implements EscenaCompuerta {
     this.yaw += look.yaw;
     this.pitch = Math.max(-1.1, Math.min(0.9, this.pitch + look.pitch));
     const mv = w.move();
+    // A1, O16 (tasks/application/seguir.ts): with whom she follows (the blobfish, the guardian) until she moves the stick.
+    const sigo = this.siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!this.sube, this.yoAhora());
+    if (sigo?.en) this.poner(sigo.en.x, sigo.en.y, sigo.en.z);
+    w.sigue(this.siguiendo.activo);
     const nado = !!this.host.aNado;
     const sub = nado ? this.nadadora : this.sub.group;
     // T119: the submarine at the ship's gears too (a nado, `NadoFondo` takes them itself).
@@ -1037,7 +1042,8 @@ class FondoHadal implements EscenaCompuerta {
     const prof = FOSA.profundidad.value - sub.position.y;
     const dg = Math.hypot(sub.position.x - FOSA.compuerta.x, sub.position.z - FOSA.compuerta.z);
     this.hud.innerHTML = `<b>Fosa de las Sandwich del Sur</b><br>${fmt(prof)} m · ${fmt(presionBar(prof))} bar · ${FOSA.aguaC.toLocaleString("es-ES")} °C<br>${nado ? "A nado" : "DSV Limiting Factor"} · compuerta a ${fmt(dg)} m`;
-    const cerca = dg < VOLVER_M && sub.position.y < 30;
+    // O16: only within its radius of the hatch's mouth, in 3D (domain/boton-compuerta.ts; before, on the plan and < 30 m up).
+    const cerca = juntoACompuerta(sub.position, { x: FOSA.compuerta.x, y: alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z), z: FOSA.compuerta.z });
     if (cerca !== this.cerca) {
       this.cerca = cerca;
       RootMenu.interact(cerca ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
@@ -1141,6 +1147,7 @@ class FondoHadal implements EscenaCompuerta {
   dispose(): void {
     RootMenu.interact(undefined);
     this.host.walker.moveTag(undefined);
+    this.host.walker.sigue(false);
     this.luz.dispose();
     this.eco.dispose();
     this.ui.remove();
@@ -1157,7 +1164,8 @@ class FondoHadal implements EscenaCompuerta {
     const q = sitiosFondo().find((x) => x.id === sitio);
     if (!q) return false;
     this.hacia = q;
-    if (!this.teletransporte()) this.say(`Hacia: ${q.nombre}. Toca el joystick para nadar por tu cuenta.`, 4);
+    // O16: the blobfish and its guardian, always by teleport, and with them until she moves the stick.
+    if (!this.teletransporte(settings.value.taskTravel === "teletransporte" || q.id === "borron" || q.id === "guardian")) this.say(`Hacia: ${q.nombre}. Toca el joystick para nadar por tu cuenta.`, 4);
     return true;
   }
 
@@ -1174,7 +1182,9 @@ class FondoHadal implements EscenaCompuerta {
       const p = bajoElVientre(this.t, this.guardian.ronda);
       this.poner(p.x, p.y, p.z, this.yaw, 0.8);
       this.hacia = undefined;
-      this.say(`En: ${q.nombre}. Sube un poco y lo tocas.`, 5);
+      // O16: under its belly while it swims, until she moves the stick.
+      this.siguiendo.empezar(q.nombre, () => bajoElVientre(this.t, this.guardian.ronda), this.yoAhora());
+      this.say(`En: ${q.nombre}. Vas bajo su vientre hasta que muevas el joystick; sube un poco y lo tocas.`, 5);
       return true;
     }
     if (q.id === "borron") {
@@ -1190,7 +1200,9 @@ class FondoHadal implements EscenaCompuerta {
       const z = b.z + (ez / e) * r;
       this.poner(x, b.y, z, Math.atan2(-(b.x - x), -(b.z - z)));
       this.hacia = undefined;
-      this.say(`En: ${q.nombre}, que va con el Ichthyotitan jugando en su estela`, 5);
+      // O16: with it, the same gap, until she moves the stick.
+      this.siguiendo.empezar(q.nombre, () => ({ x: this.borron.root.position.x, y: this.borron.root.position.y, z: this.borron.root.position.z }), this.yoAhora());
+      this.say(`En: ${q.nombre}, que va con el Ichthyotitan, jugando a su lado: vas con él hasta que muevas el joystick`, 5);
       return true;
     }
     const dx = yo.x - q.x;
@@ -1218,6 +1230,14 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   /** Para las pruebas en vivo: pone el submarino (T105: o a ella, a nado) en (x, y, z) mirando `yaw`. */
+  /** Where she is now (swimming or in the submarine). */
+  private yoAhora(): { x: number; y: number; z: number } {
+    const p = (this.host.aNado ? this.nadadora : this.sub.group).position;
+    return { x: p.x, y: p.y, z: p.z };
+  }
+  /** A1, O16: whom she follows now (the Mapa's blobfish or guardian). */
+  private readonly siguiendo = new Seguimiento();
+
   poner(x: number, y: number, z: number, yaw = this.yaw, pitch = this.pitch): void {
     if (this.nado) {
       const b = this.nado.poner(x, y, z);

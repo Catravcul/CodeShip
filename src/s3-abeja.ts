@@ -134,6 +134,10 @@ export class S3Abeja {
   guia?: (i: number, largo: number) => { readonly x: number; readonly y: number; readonly z: number; readonly rumbo: number; readonly cabeceo: number } | undefined;
   /** T66: where each living bee is (the last frame), for the cinematic's camera once she has landed. */
   private ultimos: { n: number; x: number; y: number; z: number }[] = [];
+  /** O16: her sphere, where the next bee grows (in the kingdom: the Mapa's emblem before any is born), if she has one. */
+  get esferaCuna(): { readonly x: number; readonly y: number; readonly z: number; readonly r: number } | undefined {
+    return this.plan.cell.cuna?.tipo === "esfera" ? esferaAbeja(this.plan.cell.beeLength) : undefined;
+  }
   /** D153 (T116): where each living bee is now (the Mapa's «Personajes»). */
   get dondeAbejas(): readonly { readonly n: number; readonly x: number; readonly y: number; readonly z: number }[] {
     return this.ultimos;
@@ -197,7 +201,7 @@ export class S3Abeja {
       const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : reposoDeAbeja(this.plan.cell, 1));
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
       const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : this.plan.cell.cuna?.tipo === "esfera" ? "ha salido de su celda, ha atravesado su esfera blanquecina y se ha agarrado a ella por fuera" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), ${FORMA_HUMANA_EMBLEMAS ? "y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros" : "y va con el dragón, su guardián, jugando en su estela"}`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), ${FORMA_HUMANA_EMBLEMAS ? "y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros" : "y va con el dragón, su guardián, jugando a su lado, junto a su cabeza"}`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -209,7 +213,7 @@ export class S3Abeja {
     const estados = alive.map((a, i): EstadoAbeja => {
       const w = FORMA_HUMANA_EMBLEMAS ? undefined : this.guia?.(i, largo);
       if (!w) return this.jornada.paso(dt, a, hour, dia);
-      return { n: a.n, x: w.x, y: w.y, z: w.z, yaw: w.rumbo, pitch: -w.cabeceo, forma: "abeja", talla: largo, que: "bailar", label: "juega con el dragón, en su estela, en su guardia de las hélices", vuela: true, anda: false, tarea: "volar" };
+      return { n: a.n, x: w.x, y: w.y, z: w.z, yaw: w.rumbo, pitch: -w.cabeceo, forma: "abeja", talla: largo, que: "bailar", label: "juega con el dragón, a su lado, en su guardia de las hélices", vuela: true, anda: false, tarea: "volar" };
     });
     this.vivas.update(t, estados);
     this.ultimos = estados.map((s, i) => ({ n: alive[i]!.n, x: s.x, y: s.y, z: s.z }));

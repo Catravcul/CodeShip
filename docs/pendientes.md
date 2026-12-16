@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## L. Ronda de Berón 2026-12-16 05:35 (los ofanim y el Sol)
+
+- [x] **L1** · Los ofanim como la imagen que mandó Berón (fase 1: «idéntico, las alas serían de fuego y los anillos
+  serían estáticos»), a tamaño de elefante: ojo central en su cuenca, cuatro órbitas en estrella de ocho puntas, el aro,
+  ojos en medio de las bandas y a detalle, ocho alas de fuego ([santuario8-sol.md §2](design/santuario8-sol.md)).
+  [Captura](screenshots/s8-ofan-fase1.jpg), [de cerca](screenshots/s8-ofan-fase1-cerca.jpg).
+- [x] **L2** · Doménica no se transforma en el lago estelar: el lago la absorbe y aparece ya humana en la Tierra (§9).
+- [ ] **L3** · Fase 2 de los ofanim: que las órbitas se muevan (el aro como una cuerda de saltar), si Berón lo pide.
+- [ ] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
+  AR 13664 de mayo de 2024), con los ofanim a tamaño de elefante. Los edificios de los ofanim quedan pendientes.
+
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
 
 - [x] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta

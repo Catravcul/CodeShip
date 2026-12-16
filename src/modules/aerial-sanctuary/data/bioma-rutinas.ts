@@ -194,8 +194,9 @@ export const REAL_ROUTINES: Readonly<Record<string, Routine>> = {
     night: ROOST("duerme posado en un arbusto"),
     source: `${W("Medium ground finch")} (come semillas en el suelo y canta desde los arbustos); Grant y Grant 2002, Science 296`,
   },
+  // N2 (Berón 2026-12-16): the mockingbird, the frigatebird and the hawk live in groups (data/grupos-reales.ts): with theirs.
   cucuve: {
-    how: "vuela", hop: [10, 30], range: 90,
+    how: "vuela", hop: [10, 30], range: 90, herd: true,
     day: [b("comer", "suelo", "corre por el suelo buscando insectos", [10, 20], 3, { go: "vuela bajo a otro arbusto" }), b("posado", "planta", "canta desde lo alto de un arbusto", [6, 12], 1), b("comer", "planta", "picotea una flor de Opuntia", [6, 12], 1, { go: "vuela a una Opuntia" })],
     night: ROOST("duerme en un arbusto"),
     source: `${W("Galápagos mockingbird")} (corre por el suelo más que vuela; come insectos y las flores de Opuntia; canta desde lo alto de los arbustos)`,
@@ -207,13 +208,13 @@ export const REAL_ROUTINES: Readonly<Record<string, Routine>> = {
     source: `${W("Blue-footed booby")} (vuela sobre el mar buscando bancos de peces y se lanza en picado; anida en el suelo de la costa; el macho enseña las patas)`,
   },
   fragata: {
-    how: "vuela", hop: [80, 200], range: 450,
+    how: "vuela", hop: [80, 200], range: 450, herd: true,
     day: [b("termica", "aire", "planea sin batir las alas sobre la costa", [25, 45], 4, { alt: 60, go: "planea a otra corriente" }), b("patrulla", "aire", "persigue a un piquero para robarle el pescado", [8, 16], 1, { alt: 20 }), b("posado", "planta", "descansa en un manglar", [15, 30], 1, { go: "baja a posarse en un manglar" })],
     night: b("descansar", "planta", "duerme en el manglar", [60, 120], 1, { go: "vuela al manglar" }),
     source: `${W("Magnificent frigatebird")} (pasa días en el aire planeando sin batir las alas; roba la comida a otras aves; duerme y anida en los manglares y arbustos de la costa)`,
   },
   gavilan: {
-    how: "vuela", hop: [60, 160], range: 400,
+    how: "vuela", hop: [60, 160], range: 400, herd: true,
     day: [b("termica", "aire", "da vueltas sobre la ladera buscando lagartijas", [20, 40], 3, { alt: 50, go: "planea a otra ladera" }), b("vigilar", "roca", "otea desde una roca alta", [15, 30], 2, { go: "baja a posarse en una roca" })],
     night: b("descansar", "roca", "duerme en su risco", [60, 120], 1, { go: "vuela a su risco" }),
     source: `${W("Galápagos hawk")} (caza desde una percha alta o planeando; poco miedo a la gente)`,

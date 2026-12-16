@@ -321,3 +321,13 @@ export { aLinea } from "./linea";
 
 /** In the water: in a river's bed or a pool. */
 export const enAgua = (B: BiomaS1, x: number, z: number): boolean => B.altura(x, z) < B.aguaY;
+
+/**
+ * N2 (Berón 2026-12-16: «la revisión de cada animal y packs/rebaños»): how far from its group's middle each animal of a
+ * species lives, m: a herd, a pride, a family keeps together, a few body lengths apart (ours: 4 drawn lengths × √n, at
+ * most half its place); before, each one anywhere in its place (a gazelle «herd» over 600 m). In the water, the pool.
+ */
+export function radioGrupoArea(B: BiomaS1, f: FaunaArea, sitio: SitioArea): number {
+  if (f.agua) return 35;
+  return Math.min(sitio.r * 0.5, 4 * f.realM * B.fuera * Math.sqrt(f.n));
+}

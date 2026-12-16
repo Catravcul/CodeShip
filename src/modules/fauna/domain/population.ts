@@ -24,7 +24,7 @@ export const PER_HUMAN_GUARDADAS: Readonly<Record<string, number>> = { Seal: 0.6
 
 /** Family groups of each species in the scene (PopulationPlan.Groups). */
 export const GROUPS: Readonly<Record<string, number>> = {
-  Bear: 1, RingedSeal: 3, Whale: 2, Murre: 2, Orca: 1, IvoryGull: 1, Walrus: 2, Reindeer: 2, MuskOx: 1, ArcticHare: 2, ArcticFox: 1, Wolf: 1,
+  Bear: 3, RingedSeal: 3, Whale: 2, Murre: 2, Orca: 1, IvoryGull: 1, Walrus: 2, Reindeer: 2, MuskOx: 1, ArcticHare: 2, ArcticFox: 1, Wolf: 1,
 };
 
 const LEVEL: Readonly<Record<string, Trophic>> = {

@@ -1,5 +1,13 @@
 # El cerdo gigante (santuario 1)
 
+> **O8 (2026-12-16 17:37): la anaconda lo espera bajo el agua.** Berón: «¿es realista que el lechón sea más grande que el
+> ancho de la anaconda?… si ya están a escala entonces se cambia a que la anaconda espere bajo el agua y cuando el lechón
+> caiga le ayude a nadar y salir a la superficie jugando». Están a escala: el lechón mide ~28 cm al nacer y la anaconda
+> verde, ~21 cm de grosor (4,5 % de sus 4,6 m; `grosorRel`), así que sí es más largo que ella de ancha. Ahora entra por el
+> canal y espera con el lomo a 0,3 de su grosor bajo el agua (`viaSumergida`, `SUMERGIDA`, s1-anaconda.ts); el lechón
+> cae de la esfera al mar, se hunde un poco y sube jugando en una vuelta hasta flotar (s1-cerdo.ts). Fuera la bajada por
+> su lomo (K11). Sin forma humana (O4): va siempre gigante en su estela.
+
 > **K11 (2026-12-16 13:31): la esfera, sobre todos los árboles, y el lechón baja por la anaconda.** Berón: «sube el globo
 > de agua, que se vea por encima de cualquier edificio-arbol; la anaconda se colocaría bajo el globo para que el cerdo se
 > pose sobre ella y así pueda bajar». El fondo de la esfera, a 160 m (`ESFERA_ALTO`, diez capas; lo más alto de los

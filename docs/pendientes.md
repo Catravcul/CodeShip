@@ -12,6 +12,33 @@ suficientemente fuertes como para ser visibles además van en escalada de modo q
 movimiento y evita acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como
 protección del sanctuary, cada sanctuary debe tener su protección natural/artificial».
 
+Y sobre emblemas y guardianes: «el emblema del fondo marino no viaja con el guardián ¿tenemos un guard…? …en la isla y
+reino de nubes tampoco… sus guardias deberían ser como bailes… y juegan con los emblemas… Todos los emblemas deben nacer
+de esferas… retira [la forma humana y las jornadas]… si ya están a escala entonces se cambia a que la anaconda espere
+bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie jugando».
+
+- [x] **O1** · Los emblemas, en la estela de su guardián **en su escena** (antes solo en la prueba: el pez borrón y la
+  paloma estaban quietos y las abejas cumplían su jornada): todas las escenas los colocan con `enLaEstela`
+  (`fauna/application/guardias.ts`), la misma estela que vigila la prueba común; guarda nueva
+  `src/emblemas-en-escena.test.ts` (cada emblema de «Personajes», con su escena, y su escena usando esa estela).
+- [x] **O2** · Las guardias, bailes: el dragón, el Quetzalcoatlus y el Ichthyotitan suben y bajan en olas, se abren
+  hacia fuera y vuelven, y el dragón da toneles (`BaileRonda`, `domain/dragon.ts`; cada uno lo que su sitio deja: el
+  Ichthyotitan sobre las paredes de su cuenca, el Quetzalcoatlus bajo las nubes); los emblemas juegan a su alrededor,
+  en espiral en su estela (`JUEGO`, `jugando`; por tierra, a los lados). Falta: el baile de la anaconda, el kraken y el
+  deinoterio (sus rondas no son círculos; hoy van como antes).
+- [x] **O3** · Todos los emblemas nacen de esferas: el pez borrón (antes, un nido de huevos), la paloma (antes, un nido de
+  ramitas; el huevo, dentro de la esfera) y el pangolín (antes, una madriguera) con la esfera común
+  `src/adapters/three/esfera-vientre.ts`; el cerdo (esfera de agua), la abeja (esfera blanca) y el cangrejo (agujero
+  negro) ya lo hacían. Falta: sincronizar su nacimiento con el paso del guardián (hoy la cría nada hasta su estela).
+- [x] **O4** · Sin forma humana ni jornada para los emblemas (por ahora): un interruptor común
+  `FORMA_HUMANA_EMBLEMAS = false` (`fauna/domain/emblema.ts`); los cerdos siempre en su forma gigante tras la anaconda
+  y las abejas en la estela del dragón; su código queda detrás del interruptor por si vuelve.
+- [x] **O8** · El lechón y la anaconda (a escala: el lechón real mide ~28 cm y la anaconda ~21 cm de grosor, 4,5 % de sus
+  4,6 m; el lechón sí es más largo que ella de ancha): la anaconda lo espera **bajo el agua**, bajo la esfera, y al caer
+  el lechón al mar lo ayuda a subir a la superficie jugando, en una vuelta (`s1-anaconda.ts` `viaSumergida`,
+  `s1-cerdo.ts`); fuera la bajada por su lomo.
+- [ ] **O9** · Los emblemas juegan también con la protección de su santuario cuando la tenga (O7b); el Mapa y
+  «Personajes» llevan aún al sitio fijo del pez borrón y la paloma (su esfera), no a donde van ahora.
 - [x] **O5** · La fauna del fondo, visible: era de 5–70 cm dibujada con la cámara a 5 m; ahora cada animal, su doble más
   0,8 m (licencia) y repartidos por los sitios del Mapa; guarda en `fondo-rico.test.ts` «O5»
   ([santuario2.md](design/santuario2.md#el-fondo-vivo-y-a-escala-o5-o6-o7-2026-12-16)).

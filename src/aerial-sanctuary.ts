@@ -155,13 +155,14 @@ import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon"
 import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
 import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
 import { NidoPaloma } from "./s3-nido-paloma";
-import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_PALOMA_POSADA, GIROS_VUELO_QUETZAL, conGiros } from "@modules/fauna/data/morfologia/esculturas";
+import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
-import { pose } from "@modules/fauna/data/morfologia/gestos";
-import { NIDO_PALOMA, PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { NIDO_PALOMA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
+import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { EMBLEMA_ANIMAL_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
+import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
 import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
@@ -1207,10 +1208,13 @@ const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
 if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+// O1 (below, once the dragon is): the bees in the dragon's wake, on its clock.
+let relojDragon = 0;
 // D135 (T104): the 3's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all and rests
 // gliding. D152 (T116): in the kingdom, round the molinos' rotors at their height (data/dragon.ts rondaDragon), computed
 // from the molinos as built (D143's round on the island is gone). The camera sees out to it.
 const dragon = REINO_Z && molinos?.molinos ? new DragonVista(rondaDragon(L, molinos.molinos)) : undefined;
+if (dragon && abeja) abeja.guia = (i, largo) => poseDeBolas(enLaEstela(EMBLEMA_ANIMAL_S3, largo, i * (largo + MARGEN_APRENDIZ)).cuerpo(relojDragon));
 if (dragon) {
   outside.add(dragon.root);
   const R = dragon.ronda;
@@ -1226,24 +1230,22 @@ if (quetzal) {
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
-// B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m), standing by the island's
-// start (data/emblemas-segunda-parte.ts PALOMA_ISLA); its womb, the nest on the cornice beside it (T128, below).
+// B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m). O1 (Berón 2026-12-16:
+// «en la isla y reino de nubes tampoco he visto a los emblemas viajar junto al guardián»): it flies in the
+// Quetzalcoatlus' wake, playing round it, on the same clock (fauna/application/guardias.ts `enLaEstela`, the wake the
+// common test checks); its womb, the sphere on the cornice (T128, O3, below).
 const paloma = (() => {
-  const p = ISLA_Z ? byPoint.get(PALOMA_ISLA.punto) : undefined;
-  if (!p) return undefined;
+  if (!quetzal) return undefined;
   const f = new FiguraMorfologica(PALOMA_BRAVIA, { escala: ESCALA_EMBLEMA });
   f.root.name = "emblema-paloma-bravia";
-  const x = p.x + PALOMA_ISLA.dx;
-  const z = p.z + PALOMA_ISLA.dz;
-  f.root.position.set(x, Math.max(0, SUELO_ISLA(x, z) ?? p.y), z);
-  // Facing back up the slope, to the island's start.
-  f.root.rotation.y = Math.atan2(-PALOMA_ISLA.dx, -PALOMA_ISLA.dz);
   for (const m of f.mallas) m.castShadow = false;
   // B8: sculpted (data/morfologia/esculturas.ts): its plumage, the iridescent neck, the wing bars, red legs.
-  // Standing with its neck up and its head level (GIROS_PALOMA_POSADA), breathing and looking about (its «calma»).
   const cuerpo = new CuerpoEsculpido(f, ESCULTURA_PALOMA);
   const animar = (t: number): void => {
-    f.aplicar(conGiros(pose(PALOMA_BRAVIA, "calma", t), GIROS_PALOMA_POSADA), t);
+    const p = poseDeBolas(enLaEstela(EMBLEMA_ISLA_S3).cuerpo(t));
+    f.root.position.set(p.x, p.y, p.z);
+    f.root.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
+    f.animar("volar", t);
     cuerpo.update();
   };
   animar(0);
@@ -1261,7 +1263,7 @@ const nidoPaloma = (() => {
   const h = NIDO_PALOMA.roca.ancho / 2;
   const ys = [[0, 0], [h, h], [-h, h], [h, -h], [-h, -h]].map(([a, b]) => SUELO_ISLA(x + a!, z + b!) ?? p.y);
   const n = new NidoPaloma(new THREE.Vector3(x, Math.max(0, Math.min(...ys)), z), Math.atan2(-NIDO_PALOMA.dx, -NIDO_PALOMA.dz));
-  outside.add(n.root);
+  outside.add(n.root, n.libre);
   return n;
 })();
 // D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
@@ -3492,13 +3494,15 @@ function frame(now: number): void {
   consolaS2?.update(cuerpoPara(consolaS2.at), hour());
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
+  relojDragon = clock;
   abeja?.update(dt, days, hour(), body, camera);
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });
   dragon?.update(clock);
   quetzal?.update(clock);
   paloma?.animar(clock);
-  nidoPaloma?.update(clock);
+  // O1: the young one behind the grown one, in a row (K2), both in the guardian's wake.
+  nidoPaloma?.update(clock, PAREJAS[EMBLEMA_ISLA_S3]!.adulto + MARGEN_APRENDIZ);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.

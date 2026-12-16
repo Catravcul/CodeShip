@@ -170,6 +170,10 @@ export interface Pareja {
   readonly nace: number;
   readonly adulto: number;
   readonly ancho: number;
+  /** O2: how far it turns at play round its place in the wake (share of its length; default `JUEGO.radio`; 0, it only follows). */
+  readonly juega?: number;
+  /** O2: it goes on the ground (it plays to either side, never up). */
+  readonly suelo?: boolean;
 }
 
 /** The island's dove's nest (data/emblemas-segunda-parte.ts NIDO_PALOMA; as aerial-sanctuary.ts places it): its ledge. */
@@ -182,11 +186,11 @@ const nidoPaloma = (): P3 => {
 /** THE REGISTER OF PAIRS: one per emblem's animal row (the common test fails if one has none). */
 export const PAREJAS: Readonly<Record<string, Pareja>> = {
   // The 1: the pig, born in the water globe; it comes down its nozzle to the sea, where the anaconda waits for it.
-  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35 },
+  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35, juega: 0 },
   // K7: the 1's second area: the pangolin, born in its burrow; the deinothere comes by it and takes it along.
-  [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
+  [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true },
   // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it.
-  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO },
+  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO, juega: 0.08 },
   // The 2's floor: the blobfish, born in its nest on the sediment.
   [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, vientre: () => ({ x: NIDO_BORRON.x, y: alturaFosa(NIDO_BORRON.x, NIDO_BORRON.z), z: NIDO_BORRON.z }), nace: BORRON_REAL.larvaM.value * ESCALA_EMBLEMA, adulto: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5 },
   // The 3's kingdom: the bee, out of its sphere already grown (a bee is born an adult: pupa-abeja.md).
@@ -201,11 +205,66 @@ export const recepcionDe = (emblema: string): { readonly t: number; readonly d: 
   return recibe(GUARDIAS[e.protector]!(), e.vientre());
 };
 
-/** Its round in its protector's wake over its guard's cycle at `largo` m (its protector's own wake, or `enEstela`); `atras` m farther back (K2: one behind another). */
+/**
+ * O2 (Berón 2026-12-16 17:37: «juegan con los emblemas cuando se les unen»): AT PLAY. In its protector's wake it does not
+ * just trail behind: it corkscrews round its place there (`JUEGO`: a turn every `vueltaS` s, out to `radio` of its own
+ * length, to one side and over and under), as a young one plays about its mother; the protector's own dance
+ * (aerial-sanctuary/domain/dragon.ts BaileRonda) carries both. Nuestro.
+ */
+export const JUEGO = { vueltaS: 24, radio: 0.6 } as const;
+
+/** Its body `cuerpo` at play: the whole of it turned `JUEGO.radio × largo` round where it would be, side and up. */
+export const jugando = (cuerpo: (t: number) => readonly Bola[], largo: number, radio: number = JUEGO.radio, suelo = false) => (t: number): Bola[] => {
+  const B = cuerpo(t);
+  if (!radio) return [...B];
+  const a = B[0]!;
+  const z = B[B.length - 1]!;
+  const dx = a.x - z.x;
+  const dz = a.z - z.z;
+  const h = Math.hypot(dx, dz) || 1;
+  const f = (2 * Math.PI * t) / JUEGO.vueltaS;
+  const r = radio * largo;
+  const ox = (-dz / h) * Math.cos(f) * r;
+  const oz = (dx / h) * Math.cos(f) * r;
+  const oy = suelo ? 0 : Math.sin(f) * r;
+  return B.map((b) => ({ x: b.x + ox, y: b.y + oy, z: b.z + oz, r: b.r }));
+};
+
+/** Its round in its protector's wake over its guard's cycle at `largo` m (its protector's own wake, or `enEstela`), at play (O2); `atras` m farther back (K2: one behind another). */
 export function aprendizDe(emblema: string, largo: number = PAREJAS[emblema]!.adulto, atras = 0): Aprendiz {
   const e = PAREJAS[emblema]!;
   const g = GUARDIAS[e.protector]!();
   const ancho = e.ancho * largo;
-  const cuerpo = g.estela && !atras ? g.estela(largo, ancho) : enEstela(g, largo, ancho, undefined, undefined, atras).cuerpo;
-  return { emblema, protector: e.protector, largo, cuerpo };
+  // (Its play's reach farther back, so turning it still keeps clear of its protector.)
+  const juega = e.juega ?? JUEGO.radio;
+  const cuerpo = g.estela && !atras ? g.estela(largo, ancho) : enEstela(g, largo, ancho, undefined, undefined, atras + juega * largo).cuerpo;
+  return { emblema, protector: e.protector, largo, cuerpo: jugando(cuerpo, largo, juega, e.suelo) };
+}
+
+const ESTELAS = new Map<string, Aprendiz>();
+/**
+ * O1 (Berón 2026-12-16 17:37: «el emblema del fondo marino no viaja con el guardián… ¿tenemos un guard para asegurar que
+ * los emblemas sigan al guardián?»): AN EMBLEM IN ITS SCENE goes by this, the same wake the common test checks
+ * (`aprendizDe`), worked out once per size (to 2 % of its length: a growing one steps through them) and kept. The scene
+ * test `emblemas-en-escena.test.ts` fails if a scene places an emblem of `PAREJAS` without it.
+ */
+export function enLaEstela(emblema: string, largo: number = PAREJAS[emblema]!.adulto, atras = 0): Aprendiz {
+  const e = PAREJAS[emblema]!;
+  const paso = Math.max(1, 0.02 * e.adulto);
+  const L = Math.max(e.nace, Math.min(e.adulto, Math.round(largo / paso) * paso));
+  const k = `${emblema}|${L}|${Math.round(atras)}`;
+  let a = ESTELAS.get(k);
+  if (!a) ESTELAS.set(k, (a = aprendizDe(emblema, L, atras)));
+  return a;
+}
+
+/** Where a body of balls (head first) is and where it heads: its middle, its heading on the plan (rad, from +z towards +x) and its pitch (rad, + nose up). */
+export function poseDeBolas(B: readonly Bola[]): { readonly x: number; readonly y: number; readonly z: number; readonly rumbo: number; readonly cabeceo: number } {
+  const a = B[0]!;
+  const z = B[B.length - 1]!;
+  const m = B[Math.floor(B.length / 2)]!;
+  const dx = a.x - z.x;
+  const dy = a.y - z.y;
+  const dz = a.z - z.z;
+  return { x: m.x, y: m.y, z: m.z, rumbo: Math.atan2(dx, dz), cabeceo: Math.atan2(dy, Math.hypot(dx, dz) || 1) };
 }

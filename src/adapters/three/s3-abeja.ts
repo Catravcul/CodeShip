@@ -6,6 +6,8 @@ import { poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-
 import type { GestoId, Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { Pose } from "@modules/fauna/data/morfologia/gestos";
 import { FiguraMorfologica } from "./morfologia";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
+import { LARGO_ABEJA } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { HechizoEfectos } from "./hechizo-efecto";
 
 /**
@@ -25,6 +27,8 @@ interface Viva {
   readonly abeja: FiguraMorfologica;
   readonly humana: FiguraMorfologica;
   readonly basket: THREE.Object3D;
+  /** O14: her face (fauna/domain/expresion.ts). */
+  readonly cara: CaraExpresiva;
 }
 
 /** Poses of her human form, by task and rounded instant (a pose is worked out once). */
@@ -52,6 +56,7 @@ export class AbejasVivas {
     this.last = [...estados];
     for (const [n, v] of this.vivas)
       if (!estados.some((m) => m.n === n)) {
+        v.cara.dispose();
         v.abeja.dispose();
         v.humana.dispose();
         this.vivas.delete(n);
@@ -93,6 +98,8 @@ export class AbejasVivas {
       f.root.scale.setScalar(s.talla);
       v.basket.visible = s.que === "cargar";
       f.animar(this.gesto(s), t + s.n * 3);
+      // O14: glad; dancing or flying with the dragon, at play.
+      v.cara.update(t + s.n * 3, s.que === "bailar" || s.vuela ? "juego" : "alegria");
     }
     this.efectos.terminar();
   }
@@ -119,6 +126,6 @@ export class AbejasVivas {
     humana.root.name = "abeja-forma-humana";
     humana.root.visible = false;
     this.root.add(abeja.root, humana.root);
-    return { abeja, humana, basket };
+    return { abeja, humana, basket, cara: caraDeFigura(abeja, { largoM: LARGO_ABEJA, semilla: this.vivas.size * 1.7 }) };
   }
 }

@@ -41,6 +41,8 @@ import { NidoBorron } from "./s2-nido-borron";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura } from "./adapters/three/cara-expresiva";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
 import { LETRAS_NADO_FONDO, NadoFondo } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -192,6 +194,9 @@ class FondoHadal implements EscenaCompuerta {
     f.root.name = "emblema-pez-borron";
     // B8: sculpted as it is in its water (data/morfologia/esculturas.ts): big head, tadpole body, loose pink-grey skin.
     const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
+    // O14: its face (fauna/domain/expresion.ts), glowing a little as the guardian's does, at play while it plays.
+    const cara = caraDeFigura(f, { largoM: PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, escultura: ESCULTURA_BORRON, mallas: [cuerpo.root], linea: 0xffc8d8, brillo: 0xd07890, semilla: 2.1 });
+    let caraT = 0;
     const animar = (t: number): void => {
       const p = poseDeBolas(enLaEstela(EMBLEMA_FONDO_S2).cuerpo(t));
       f.root.position.set(p.x, p.y, p.z);
@@ -200,6 +205,8 @@ class FondoHadal implements EscenaCompuerta {
       // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
       f.root.position.y = p.y - f.altura;
       cuerpo.update();
+      cara.update(t, emocionDeRonda(this.guardian.estado.fase), Math.max(0, t - caraT));
+      caraT = t;
     };
     return { f, root: f.root, cuerpo, animar };
   })();

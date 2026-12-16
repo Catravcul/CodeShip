@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, miradaKraken, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { KRAKEN } from "@modules/fauna/data/morfologia/santuario2-protector";
+import { CaraExpresiva } from "./adapters/three/cara-expresiva";
 
 /**
  * THE KRAKEN DRAWN IN THE SHIP OF THE 2 (T115, D150; D164–D166, T124; docs/design/emblemas-y-protectores.md): a giant
@@ -145,6 +146,8 @@ export class KrakenS2 {
   /** In the world's frame (its round is in world metres). */
   readonly root = new THREE.Group();
   private readonly piel: THREE.MeshStandardMaterial;
+  /** O14: its face. */
+  readonly cara: CaraExpresiva;
   private readonly pielBrazo: THREE.MeshStandardMaterial;
   private readonly manto: THREE.Mesh;
   private readonly cabeza: THREE.Mesh;
@@ -183,6 +186,7 @@ export class KrakenS2 {
     this.ojoMat = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
     const pupila = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.pupila, roughness: 0.4 });
     const r = this.K.ojoR;
+    const marcos = new Map<string, THREE.Object3D>();
     for (let i = 0; i < 2; i++) {
       const g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), this.ojoMat));
@@ -196,7 +200,14 @@ export class KrakenS2 {
       g.add(parpado);
       this.ojos.push(g);
       this.root.add(g);
+      // O14: its face's frame on the eye: its +x out where the eye looks (the faces' convention, cara-expresiva.ts).
+      const marco = new THREE.Object3D();
+      marco.rotation.y = -Math.PI / 2;
+      g.add(marco);
+      marcos.set(`ojo-${i}`, marco);
     }
+    // O14: its face (fauna/domain/expresion.ts): only its eyes (no mouth to see, D164): lids that blink, smiling eyes.
+    this.cara = new CaraExpresiva((id) => marcos.get(id), { ojos: [0, 1].map((i) => ({ hueso: `ojo-${i}`, lado: 1 as const, r: [r, r, r] as const })) }, { largoM: TALLA_KRAKEN.total, piel: KRAKEN.paleta.piel ?? 0x506070, linea: 0xffd890, brillo: 0xd88a30 });
     // Its siphon: a short tube on its belly where head and mantle meet, pointing back along its arms (it jets that way).
     this.sifon = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1, 2, 18, 1, true), this.piel);
     this.root.add(this.sifon);
@@ -299,6 +310,7 @@ export class KrakenS2 {
     // Its jet's plume: up while it jets, fading as it glides.
     this.fuerza += ((chorro ? 1 : 0) - this.fuerza) * Math.min(1, dt * (chorro ? 6 : 2));
     this.pinta(t, chorro, ojo);
+    this.cara.update(t, que === "acecha" ? "calma" : que === "ronda" ? "juego" : "alegria", dt);
   }
 
   private readonly a = new THREE.Vector3();

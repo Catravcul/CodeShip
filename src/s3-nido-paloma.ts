@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
 import { PALOMA_BRAVIA } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_PALOMA, GIROS_PALOMA_POSADA, conGiros } from "@modules/fauna/data/morfologia/esculturas";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -60,8 +61,8 @@ export class NidoPaloma {
   private readonly esfera: EsferaVientre;
   /** O1: the young one's figures, in the scene's frame (the caller adds it beside `root`): out of its sphere it goes in its guardian's wake. */
   readonly libre = new THREE.Group();
-  private readonly pichon: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido };
-  private readonly joven: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido };
+  private readonly pichon: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido; cara: CaraExpresiva };
+  private readonly joven: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido; cara: CaraExpresiva };
   /** Where the nest and the ledge's front are (local, m). */
   private readonly enNido: THREE.Vector3;
   private readonly enRepisa: THREE.Vector3;
@@ -120,13 +121,15 @@ export class NidoPaloma {
     this.grieta.visible = false;
     this.huevo.add(this.grieta);
     // The squab (its down) and, half grown, the young dove (its plumage).
-    const figura = (esc: typeof ESCULTURA_PALOMA, nombre: string): { f: FiguraMorfologica; cuerpo: CuerpoEsculpido } => {
+    const figura = (esc: typeof ESCULTURA_PALOMA, nombre: string): { f: FiguraMorfologica; cuerpo: CuerpoEsculpido; cara: CaraExpresiva } => {
       const f = new FiguraMorfologica(PALOMA_BRAVIA, { escala: ESCALA_EMBLEMA });
       f.root.name = nombre;
       f.root.visible = false;
       for (const m of f.mallas) m.castShadow = false;
       this.libre.add(f.root);
-      return { f, cuerpo: new CuerpoEsculpido(f, esc) };
+      const cuerpo = new CuerpoEsculpido(f, esc);
+      // O14: its face (fauna/domain/expresion.ts).
+      return { f, cuerpo, cara: caraDeFigura(f, { largoM: PALOMA_BRAVIA.largo.valor * ESCALA_EMBLEMA, escultura: esc, mallas: [cuerpo.root], semilla: nombre.length }) };
     };
     this.pichon = figura(ESCULTURA_PICHON, "nido-paloma-pichon");
     this.joven = figura(ESCULTURA_PALOMA, "nido-paloma-joven");
@@ -172,6 +175,7 @@ export class NidoPaloma {
         fig.f.root.position.y -= e * fig.f.altura;
       }
       fig.cuerpo.update();
+      fig.cara.update(t, fase.id === "nace" ? "alegria" : "juego");
     }
   }
 }

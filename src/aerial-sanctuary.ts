@@ -2575,6 +2575,10 @@ const microHost = new MicroHost({
   sheet: SHEET,
   reward: (r) => applyReward(domenica, r),
   openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  // Berón 2026-12-16 («los controles son globales»): her grimorio inside the microcosm too (read when she enters).
+  get grimorio() {
+    return grimorio.pad();
+  },
   changed: (m) => {
     ui.style.display = m ? "none" : "";
     if (m) apartarNave();

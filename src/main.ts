@@ -1537,8 +1537,9 @@ RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", windo
 /**
  * T45 (D35): the grimorio magnate in space too. With the start screen's setting, the pad of every scene she moves in
  * (the Starship's decks, the station, the LM's cabin) has her grimorio with every spell that exists; each still asks for
- * its own: no sea for the elementals, no room to grow in a ship, and in zero g she already floats («Volar»). Without it
- * the ships have no grimorio (grimorio.md). Its effects are said, not drawn (each room is its own scene).
+ * its own: no sea for the elementals, no room to grow in a ship, and in zero g she already floats («Volar»). Since
+ * 2026-12-16 (controls are global) the pad has it without the setting too. Its effects are said, not drawn (each room is
+ * its own scene).
  */
 const sayEspacio = (t: string, sec = 4): void => {
   if (cabin.active) cabin.say(t, sec);
@@ -1556,7 +1557,7 @@ const grimorioEspacio = new GrimorioJugadora(new THREE.Group(), {
   magnate: () => settings.value.grimorioMagnate,
 });
 // T66 (D71): the magic energy in the HUD corner, when she carries the magnate grimorio aboard.
-CornerHud.magia = () => (settings.value.grimorioMagnate ? grimorioEspacio.g.lectura() : undefined);
+CornerHud.magia = () => grimorioEspacio.g.lectura();
 function sharePad(): void {
   GamePad.share({
     areas: () => areasWindow.open(),
@@ -1565,7 +1566,9 @@ function sharePad(): void {
       settingsFrom = "mando";
       settingsPanel.open("Botón de inicio del mando");
     },
-    ...(settings.value.grimorioMagnate ? { grimorio: grimorioEspacio.pad() } : {}),
+    // Berón 2026-12-16: «los controles son globales (marchas, mapa, tareas, grimorio…)»: her grimorio in every scene
+    // aboard too (with the magnate setting, every spell; without it, what she knows), as in the sanctuaries.
+    grimorio: grimorioEspacio.pad(),
   });
 }
 sharePad();

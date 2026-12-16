@@ -5,6 +5,7 @@ import { OfanimVista, type PoseOfan } from "./adapters/three/ofanim";
 import { SolRegion, aDibujo, enMundo } from "./adapters/three/sol-region";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { GamePad } from "./ui/game-pad";
+import { GrimorioJugadora } from "./grimorio-jugadora";
 import { gearMoves, showGears } from "./ui/gear-pad";
 import { AreasWindow } from "./ui/areas-window";
 import { SettingsPanel } from "./ui/settings-panel";
@@ -242,7 +243,20 @@ function marcha(dir: 1 | -1): void {
   showGears(pad, (t) => walker.moveTag(t), gear);
   say(`Marcha x${gear}: ${velocidadTexto(VUELO_MARCHAS[gear] ?? 30)} volando`, 2);
 }
+/**
+ * Berón 2026-12-16: «los controles son globales (marchas, mapa, tareas, grimorio…)»: her grimorio in the Sun too (the
+ * magnate setting, every spell). She already flies; its effects are said, not drawn (the Sun is drawn at its own scale).
+ */
+const grimorio = new GrimorioJugadora(new THREE.Group(), {
+  say,
+  estrecho: () => false,
+  libre: () => !(settingsPanel.visible || areasWindow.visible || guia.visible || Cine.activa()),
+  sinVuelo: "en el Sol ya vuelas como ofan: aquí no hace falta «Volar»",
+  sinEco: "en el Sol el eco se dice, no se dibuja: la luz del plasma lo borra",
+  magnate: () => settings.value.grimorioMagnate,
+});
 const pad = GamePad.use(root, "santuario-8", {
+  grimorio: grimorio.pad(),
   zoom: (dir) => walker.holdZoom(dir),
   areas: () => areasWindow.open(),
   plus: { label: "Misiones", open: () => (guia.visible ? guia.close() : abrirMisiones()) },
@@ -457,6 +471,7 @@ function frame(now: number): void {
   last = now;
   reloj += dt;
   resolucion.frame(now);
+  grimorio.frame(dt, { x: 0, y: 0, z: 0 });
   const parado = settingsPanel.visible || areasWindow.visible || guia.visible || Cine.activa();
 
   // Look.

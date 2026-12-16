@@ -1453,6 +1453,10 @@ const microHost = new MicroHost({
   sheet: SHEET,
   reward: (r) => applyReward(domenica, r),
   openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  // Berón 2026-12-16 («los controles son globales»): her grimorio inside the microcosm too (read when she enters).
+  get grimorio() {
+    return grimorio.pad();
+  },
   changed: (m) => {
     micro = m;
     if (m) ui.style.display = "none";
@@ -2174,6 +2178,8 @@ function frame(now: number): void {
     // (it used to stop here on a disposed microcosm: «se queda colgado», Berón 2026-11-28).
     const m = micro;
     m.frame(dt);
+    // Her spells' clock runs inside too (cooldowns, magic energy), as behind sanctuary 3's gates.
+    grimorio.pasaElTiempo(dt);
     if (micro === m) renderer.render(m.scene, camera);
     requestAnimationFrame(frame);
     return;

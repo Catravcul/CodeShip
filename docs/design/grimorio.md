@@ -375,8 +375,10 @@ enteros, con todas sus opciones (las 10 de Rastrear, las de Impulso, Cuidar y el
 el catálogo (suelto o en lista) está en `HECHIZOS`, los de los encargados, los poderosos y los elementales también, y
 **ningún archivo de `src` define un `Hechizo` fuera de `magia/data/hechizos.ts`**.
 
-En el espacio (`main.ts`) el grimorio solo sale con el magnate (las naves no tienen magia); sus efectos se dicen, no se
-dibujan (cada sala es su propia escena).
+En el espacio (`main.ts`) el grimorio va en el mando de cada escena (desde el 2026-12-16, Berón: «los controles son
+globales»; antes, solo con el magnate): con el magnate, todos los hechizos; sin él, los que conoce. Sus efectos se dicen,
+no se dibujan (cada sala es su propia escena). Igual en el Sol (`santuario-sol.ts`: ya vuela; sus efectos se dicen) y
+en el microcosmos (el grimorio del santuario que la lleva, `MicroHost.grimorio`; su reloj sigue corriendo dentro).
 
 ## Volar (T45; sencillo desde T48)
 

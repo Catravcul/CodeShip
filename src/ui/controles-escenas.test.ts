@@ -1,25 +1,47 @@
 import { describe, expect, it } from "vitest";
 
 /**
- * LA GUARDA DE LOS CONTROLES (Berón 2026-12-16: «no aparecían las marchas de velocidad… que no apareciera el grimorio ni
- * estas marchas cuando se creó me hace pensar que no hay un guard de los controles»). Cada sitio del juego que pone su
- * mando (`GamePad.use` o el mando de la compuerta, `pad.use`) está aquí con sus **marchas** (L y R, `gearMoves`) y su
- * **grimorio** (`grimorio:`): `true` si los tiene, o el porqué si no (un texto que se lee y se le pregunta a Berón si
- * empieza por «pendiente»). Un sitio nuevo con su mando no pasa sin su fila, y una fila que dice `true` falla si su
- * mando pierde las marchas o el grimorio (como la sabana al crearse, K7).
+ * LA GUARDA DE LOS CONTROLES (Berón 2026-12-16: «no aparecían las marchas de velocidad… me hace pensar que no hay un
+ * guard de los controles»; y 10:31: «los controles son globales (marchas, mapa, tareas, grimorio, etc y futuros controles
+ * que se agreguen a menos que se marquen explícitamente como excepción)»). Cada mando del juego (`GamePad.use` o el de
+ * la compuerta, `pad.use`) tiene su fila en `ESCENAS`, y en él **todos** los controles globales de `GLOBALES`, salvo los
+ * que su fila marque como excepción, con el porqué. Un control global nuevo se añade a `GLOBALES` y entonces lo exige a
+ * todos; un mando nuevo no pasa sin su fila; una excepción que ya no hace falta (el mando lo tiene) también falla.
  */
-type Tiene = true | string;
-const ESCENAS: Readonly<Record<string, { readonly que: string; readonly marchas: Tiene; readonly grimorio: Tiene }>> = {
-  "src/sanctuary-one.ts:\"santuario-1\"": { que: "El santuario 1 (el hielo)", marchas: true, grimorio: true },
-  "src/sanctuary-one.ts:\"s1-segunda-area\"": { que: "La segunda área del 1 (la sabana del Serengeti)", marchas: true, grimorio: true },
-  "src/aerial-sanctuary.ts:\"santuario-3\"": { que: "El santuario 3 (y el 2, el mismo mando)", marchas: true, grimorio: true },
-  "src/compuerta-host.ts:quien": { que: "Lo de tras una compuerta (el fondo de la fosa, la central)", marchas: true, grimorio: "el de la nave: `naveMando` pone los hechizos, Misiones y el Mapa encima del mando de la escena (`mandoDeEscena`, A5)" },
-  "src/santuario-sol.ts:\"santuario-8\"": { que: "El santuario 8 (el Sol)", marchas: true, grimorio: "pendiente: vuela con sus marchas; el grimorio aún no va al Sol (¿se lleva?)" },
-  "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3", marchas: "un duelo por turnos: no se anda", grimorio: "sus hechizos son las cartas del duelo" },
-  "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1", marchas: "un duelo por turnos: no se anda", grimorio: "sus hechizos son las cartas del duelo" },
-  "src/walk-room.ts:this": { que: "Dentro de la nave", marchas: "0 g: no se corre ni se salta (reglas §2.6)", grimorio: "pendiente: el grimorio no va dentro de la nave (¿se lleva?)" },
-  "src/station-interior.ts:this": { que: "Dentro de la estación", marchas: "0 g: no se corre ni se salta (reglas §2.6)", grimorio: "pendiente: el grimorio no va dentro de la estación (¿se lleva?)" },
-  "src/microcosmos-academia.ts:this": { que: "El microcosmos (la máquina de simulación)", marchas: "pendiente: anda con B (correr), sin marchas (¿se ponen?)", grimorio: "pendiente: la simulación no lleva el grimorio (¿se lleva?)" },
+const GLOBALES = {
+  zoom: { nombre: "Acercar y Alejar (la cruceta)", en: /\bzoom: / },
+  tareas: { nombre: "Tareas o Misiones (+)", en: /\bplus: / },
+  mapa: { nombre: "el Mapa (−)", en: /\bareas: / },
+  vista: { nombre: "la Vista (captura)", en: /\bview: / },
+  ajustes: { nombre: "los Ajustes (inicio)", en: /\bhome: / },
+  grimorio: { nombre: "el grimorio (Hechizos)", en: /\bgrimorio: / },
+  marchas: { nombre: "las marchas (L y R)", en: /gearMoves\(/ },
+} as const;
+type Control = keyof typeof GLOBALES;
+/** Los que la escena tras una compuerta toma del mando de la nave (`mandoDeEscena`, nado-fondo.ts). */
+const DE_LA_NAVE: readonly Control[] = ["grimorio", "tareas", "mapa", "ajustes"];
+
+interface Escena {
+  readonly que: string;
+  /** Sus controles también vienen de lo que comparte el juego (`GamePad.share` de main.ts: las naves y la estación). */
+  readonly compartido?: true;
+  /** Los toma del mando de otra escena (la nave del 3 tras sus compuertas): su clave en `ESCENAS`. */
+  readonly hereda?: string;
+  /** Lo que no tiene a propósito, con el porqué (Berón: «a menos que se marquen explícitamente como excepción»). */
+  readonly excepciones?: Partial<Record<Control, string>>;
+}
+const DUELO = { tareas: "un duelo por turnos ocupa la pantalla: se sale con Cerrar", mapa: "un duelo por turnos: no se va a otro sitio a media partida", vista: "un duelo por turnos: la cámara es la del duelo", ajustes: "un duelo por turnos: los ajustes, al cerrarlo", marchas: "un duelo por turnos: no se anda" } as const;
+const ESCENAS: Readonly<Record<string, Escena>> = {
+  "src/sanctuary-one.ts:\"santuario-1\"": { que: "El santuario 1 (el hielo)" },
+  "src/sanctuary-one.ts:\"s1-segunda-area\"": { que: "La segunda área del 1 (la sabana del Serengeti)", excepciones: { vista: "sin figura suya: la sabana se ve solo en primera persona (su figura no se carga allí)" } },
+  "src/aerial-sanctuary.ts:\"santuario-3\"": { que: "El santuario 3 (y el 2, el mismo mando)" },
+  "src/compuerta-host.ts:quien": { que: "Lo de tras una compuerta (el fondo de la fosa, la central)", hereda: "src/aerial-sanctuary.ts:\"santuario-3\"" },
+  "src/santuario-sol.ts:\"santuario-8\"": { que: "El santuario 8 (el Sol)" },
+  "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3", excepciones: DUELO },
+  "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1", excepciones: DUELO },
+  "src/walk-room.ts:this": { que: "Dentro de la nave", compartido: true, excepciones: { marchas: "0 g: no se corre ni se salta, se impulsa con las flechas (reglas §2.6)" } },
+  "src/station-interior.ts:this": { que: "Dentro de la estación", compartido: true, excepciones: { marchas: "0 g: no se corre ni se salta, se impulsa con las flechas (reglas §2.6)" } },
+  "src/microcosmos-academia.ts:this": { que: "El microcosmos (la máquina de simulación)", excepciones: { mapa: "el Mapa es el del santuario: dentro de la simulación se sale por su portal (sus sitios, en Misiones)" } },
 };
 
 type Fs = { readdirSync(d: string): string[]; readFileSync(p: string, e: string): string; statSync(p: string): { isDirectory(): boolean } };
@@ -68,23 +90,38 @@ async function mandos(): Promise<Map<string, string>> {
   return out;
 }
 
-describe("la guarda de los controles: cada mando con sus marchas y su grimorio, o el porqué", () => {
+describe("la guarda de los controles: cada mando con todos los controles globales, o la excepción con su porqué", () => {
   it("cada mando del juego tiene su fila, y no sobra ninguna", async () => {
     const m = await mandos();
-    for (const k of m.keys()) expect(ESCENAS[k], `${k}: añade su fila a ESCENAS (marchas y grimorio)`).toBeDefined();
+    for (const k of m.keys()) expect(ESCENAS[k], `${k}: añade su fila a ESCENAS`).toBeDefined();
     for (const k of Object.keys(ESCENAS)) expect([...m.keys()], k).toContain(k);
   });
 
-  it("lo que dice que tiene, lo tiene (L y R con `gearMoves`; el grimorio en su mando)", async () => {
+  it("cada mando tiene cada control global, salvo sus excepciones; y ninguna excepción sobra", async () => {
     const m = await mandos();
+    // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
+    const { readFileSync } = (await import("node:fs")) as { readFileSync(p: string, e: string): string };
+    const main = readFileSync("src/main.ts", "utf8");
+    const share = bloque(main, main.indexOf("GamePad.share(") + "GamePad.share".length);
+    const faltas: string[] = [];
     for (const [k, e] of Object.entries(ESCENAS)) {
-      const t = m.get(k) ?? "";
-      if (e.marchas === true) expect(t, `${k}: sin marchas`).toContain("gearMoves(");
-      if (e.grimorio === true) expect(t, `${k}: sin grimorio`).toMatch(/grimorio: /);
+      const propio = m.get(k) ?? "";
+      for (const [c, g] of Object.entries(GLOBALES) as [Control, (typeof GLOBALES)[Control]][]) {
+        const tiene = g.en.test(propio) || (!!e.compartido && g.en.test(share)) || (!!e.hereda && /mandoDeEscena\(/.test(propio) && DE_LA_NAVE.includes(c) && g.en.test(m.get(e.hereda) ?? ""));
+        const porque = e.excepciones?.[c];
+        if (porque === undefined && !tiene) faltas.push(`${e.que} (${k}): le falta ${g.nombre}`);
+        if (porque !== undefined && tiene) faltas.push(`${e.que}: ya tiene ${g.nombre}; quita su excepción`);
+        if (porque !== undefined && (porque.length < 20 || /^pendiente/.test(porque))) faltas.push(`${k}: la excepción de ${c} tiene que decir por qué`);
+      }
     }
+    expect(faltas).toEqual([]);
   });
 
-  it("cada falta dice por qué, con palabras", () => {
-    for (const [k, e] of Object.entries(ESCENAS)) for (const v of [e.marchas, e.grimorio]) if (v !== true) expect(v.length, k).toBeGreaterThan(15);
+  it("lo que comparte el juego (main.ts) lo comparte siempre, sin depender de un ajuste", async () => {
+    // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
+    const { readFileSync } = (await import("node:fs")) as { readFileSync(p: string, e: string): string };
+    const main = readFileSync("src/main.ts", "utf8");
+    const share = bloque(main, main.indexOf("GamePad.share(") + "GamePad.share".length);
+    expect(share).not.toMatch(/\? \{ grimorio/);
   });
 });

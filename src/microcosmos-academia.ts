@@ -29,6 +29,9 @@ import { poseOnFoot } from "./adapters/three/walk-look";
 import type { Walker } from "./adapters/input/walker";
 import type { DuelView, SessionText } from "./ui/duel-view";
 import { GamePad } from "./ui/game-pad";
+import { gearMoves, showMarcha } from "./ui/gear-pad";
+import type { PadGrimorio } from "./ui/spell-pad-model";
+import { Marchas, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { retoButton } from "./ui/interaction";
@@ -59,6 +62,8 @@ export interface MicroHost {
   openSettings(): void;
   /** Into another microcosm from this one (Plato's mind, the Republic), if the host can. */
   enter?(id: string): void;
+  /** Berón 2026-12-16 («los controles son globales»): her grimorio, the sanctuary's, on the pad here too. */
+  readonly grimorio?: PadGrimorio;
 }
 
 /** The microcosm open now (data/tipos.ts): set by the scene on entering. */
@@ -210,14 +215,39 @@ export class AcademiaMicro {
       // the portal.
       home: () => host.openSettings(),
       paused: () => !!this.challenge,
+      ...(host.grimorio ? { grimorio: host.grimorio } : {}),
       moves: [
         { letter: "X", label: "Trepar", key: "KeyC", run: () => this.walk.startClimb(this.body, this.yaw) || this.say("Nada que trepar delante", 2) },
-        { letter: "A", label: "Saltar", key: "Space", run: () => { const mv = host.walker.move(); this.walk.startJump(this.body, mv.forward !== 0 || mv.right !== 0, this.pad.isOn("B")); } },
-        { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: () => undefined },
+        { letter: "A", label: "Saltar", key: "Space", run: () => { const mv = host.walker.move(); this.walk.startJump(this.body, mv.forward !== 0 || mv.right !== 0, this.corre()); } },
+        // Berón 2026-12-16 («los controles son globales»): L and R, the gears of the sanctuaries (walking, running ×1…,
+        // swimming, the crawl), instead of B «Correr».
+        ...gearMoves((dir) => this.marcha(dir)),
       ],
     });
+    this.verMarcha();
     this.say(D.LLEGADA, 7);
     this.showCard(0);
+  }
+
+  /** The gears on foot and in the water (domain/gears.ts `Marchas`), as in the sanctuaries. */
+  private readonly marchas = new Marchas();
+  private medio(): MedioMarcha {
+    return this.body.motion === "agua" ? "agua" : "suelo";
+  }
+  private corre(): boolean {
+    return this.marchas.corre(this.medio());
+  }
+  private marcha(dir: 1 | -1): void {
+    const m = this.medio();
+    if (!this.marchas.shift(m, dir)) return;
+    if (m === "agua") this.walk.swimGear = this.marchas.gear("agua");
+    else this.walk.gear = this.marchas.gear("suelo");
+    this.say(`Marcha «${this.marchas.etiqueta(m)}»`, 2);
+    this.verMarcha();
+  }
+  private verMarcha(): void {
+    const m = this.medio();
+    showMarcha(this.pad, (t) => this.host.walker.moveTag(t), this.marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
   }
 
   private say(text: string, seconds = 4): void {
@@ -903,7 +933,7 @@ export class AcademiaMicro {
       if (!c.busy) {
         const mv = walker.move();
         moving = mv.forward !== 0 || mv.right !== 0;
-        this.body = this.walk.move(dt, this.body, { ...mv, yaw: this.yaw, pitch: this.pitch, run: this.pad.isOn("B") });
+        this.body = this.walk.move(dt, this.body, { ...mv, yaw: this.yaw, pitch: this.pitch, run: this.corre() });
       }
     }
     this.movePeople(dt);
@@ -953,7 +983,7 @@ export class AcademiaMicro {
       if (st.step >= 0) this.avatar.poseAngles(motion(st.her[st.step]!, this.clockH * 3600));
       else this.avatar.pose("stand");
     } else if (this.riding) this.avatar.pose("ride");
-    else poseOnFoot(this.avatar, this.walk, { body: this.body, moving, sprinting: moving && this.pad.isOn("B"), lotus: false, clock: this.clockH * 3600 }, dt);
+    else poseOnFoot(this.avatar, this.walk, { body: this.body, moving, sprinting: moving && this.corre(), lotus: false, clock: this.clockH * 3600 }, dt);
     this.avatar.update(dt);
     // The cut-away view: a building's roof is not drawn while she is in it.
     const x = this.body.x / K;

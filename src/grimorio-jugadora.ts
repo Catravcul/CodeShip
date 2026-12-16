@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, avisoSinEnergia, claveOpcion, ritmoDelCuerpo, type Hechizo, type LecturaEnergia, type NoSePuede } from "@modules/magia/domain/grimorio";
 import { TALLAS, TALLA_NATURAL, alElegirTalla, altoDeTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
 import { ajustesDe, alternarTodas, cuidarCuerpo, efectoDe, eleccionInicial, fijarPosicion, marcar, posicionDe, textoValor, todasMarcadas, type Ajustes, type CuerpoCuidable, type Eleccion } from "@modules/magia/domain/ajustes";
@@ -16,8 +16,9 @@ import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
-import { EcoVision } from "./adapters/three/eco-vision";
-import type { FormaEco } from "@modules/magia/domain/eco";
+import { blancoDeSer, EcoVision, type EcoBlanco, type SerConCuerpo } from "./adapters/three/eco-vision";
+import { alturaEco } from "@modules/magia/domain/eco-escena";
+import type { FormaEco, V3 } from "@modules/magia/domain/eco";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import { GamePad, type PadGrimorio } from "./ui/game-pad";
@@ -71,10 +72,32 @@ export interface GrimorioEntorno {
   estrecho(alto: number): boolean;
   /** ¿Puede lanzar ahora (andando, sin reto ni viaje)? */
   libre(): boolean;
-  /** T31: los seres de alrededor (integrantes y animales), para los hechizos de revelar. */
-  seres?(): readonly Ser[];
-  /** D10 (T129): las formas de alrededor que dan eco con la «Ecovisión» (la nave del 2: su pared, burbujas, esferas, pisos). */
-  ecoFormas?(): readonly FormaEco[];
+  /**
+   * T31: los seres de alrededor (integrantes y animales), para los hechizos de revelar. 2026-12-16: con su cuerpo 3D
+   * (`objeto`) y su largo real si los tiene, para que el eco caiga sobre ellos (docs/design/grimorio.md §Ecovisión en todas partes).
+   */
+  seres?(): readonly SerEnEscena[];
+  /**
+   * D10 (T129): las formas de alrededor que dan eco con la «Ecovisión» (la nave del 2: su pared, burbujas, esferas, pisos);
+   * desde el 2026-12-16 en toda escena (las cajas de lo construido a `alcanceM` de `o`: `cajasDeEco`). Una vez por pulso.
+   */
+  ecoFormas?(o: V3, alcanceM: number): readonly FormaEco[];
+  /**
+   * 2026-12-16: la altura que devuelve el eco del suelo en (x, z) desde la altura `y` (undefined: nada). Sin él, la del
+   * `mar` de la escena (`alturaEco`: su terreno, su hielo, sus pisos y nubes, lo alto de cada cosa y el agua).
+   */
+  ecoSuelo?(x: number, z: number, y: number): number | undefined;
+  /**
+   * 2026-12-16: cuerpos que solo ve el eco (no los marca revelar): los colosales, los protectores y emblemas de la escena
+   * (`cuerpoDeObjeto` de su raíz); se piden una vez por pulso.
+   */
+  ecoSeres?(): readonly (SerConCuerpo | undefined)[];
+  /** 2026-12-16: las mallas instanciadas que son cuerpos (los rebaños): el eco cae sobre cada copia (`EcoFuentes.cuerpos`). */
+  ecoCuerpos?(): readonly THREE.InstancedMesh[];
+  /** 2026-12-16: por qué aquí el eco no se ve (las naves del 6: cada sala es su escena); se dice al encenderla. */
+  readonly sinEco?: string;
+  /** 2026-12-16: sin figura (la sabana, en primera persona), su talla cambia igual: la escena sube sus ojos con `talla`. */
+  readonly tallaSinFigura?: boolean;
   /** T31: a dónde va su misión ahora, para el rumbo de la danza. */
   rumbo?(): { readonly x: number; readonly y: number; readonly z: number; readonly nombre: string } | undefined;
   /** T31: su cuerpo, para cuidarlo y para el ritmo de su energía mágica. */
@@ -141,6 +164,9 @@ const pct = (v: number) => `${Math.round(v * 100)} %`;
 const coma = (v: number, d = 0) => v.toFixed(d).replace(".", ",");
 const distancia = (d: number) => (d < 1000 ? `${Math.round(d)} m` : `${coma(d / 1000, 1)} km`);
 
+/** 2026-12-16: un ser de la escena para el grimorio: revelar lo marca; el eco cae sobre su cuerpo (`blancoDeSer`). */
+export type SerEnEscena = Ser & Omit<SerConCuerpo, "x" | "y" | "z" | "clase">;
+
 export class GrimorioJugadora {
   readonly g: Grimorio;
   readonly efectos: HechizoEfectos;
@@ -176,20 +202,46 @@ export class GrimorioJugadora {
   /** T82 (D107): lo que eligió en cada hechizo con opciones y ranges (se recuerda al cerrar y abrir el grimorio). */
   private readonly elecciones = new Map<string, Eleccion>();
 
+  /** 2026-12-16: todo lo que dibuja, en un grupo: se muda entero a otra escena (`cambiarEscena`: la sabana del 1). */
+  private readonly capa = new THREE.Group();
+  private e: GrimorioEntorno;
+
   constructor(
     scene: THREE.Object3D,
-    private readonly e: GrimorioEntorno,
+    e: GrimorioEntorno,
     guardado?: unknown,
   ) {
+    this.e = e;
     this.g = Grimorio.restore(guardado, HECHIZOS);
     this.g.magnate = e.magnate?.() ?? false;
-    this.efectos = new HechizoEfectos(scene);
-    this.marcas = new HechizoMarcas(scene);
-    this.elementales = new ElementalesVista(scene);
-    this.brazos = new BrazosDeLuz(scene, colorHechizo("seis-manos"));
-    this.luz = new LuzHechizo(scene);
-    this.eco = new EcoVision(scene);
+    this.capa.name = "grimorio-efectos";
+    scene.add(this.capa);
+    this.efectos = new HechizoEfectos(this.capa);
+    this.marcas = new HechizoMarcas(this.capa);
+    this.elementales = new ElementalesVista(this.capa);
+    this.brazos = new BrazosDeLuz(this.capa, colorHechizo("seis-manos"));
+    this.luz = new LuzHechizo(this.capa);
+    this.eco = new EcoVision(this.capa);
     if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", DOMENICA_LOOK));
+  }
+
+  /**
+   * 2026-12-16 (Berón: «he ido a la sabana y no podía utilizar hechizos»): el mismo grimorio (lo que sabe, su energía, lo
+   * activo) en otra escena con su entorno: sus efectos se dibujan allí. Volver es llamarlo con la escena y el entorno de antes.
+   */
+  cambiarEscena(scene: THREE.Object3D, e: GrimorioEntorno): void {
+    scene.add(this.capa);
+    this.e = e;
+  }
+
+  /** T54: su figura para el Cambio de forma, si la escena de ahora la tiene (la sabana no: va en primera persona). */
+  private get fig(): FormaFigura | undefined {
+    return this.e.figura ? this.formaFig : undefined;
+  }
+
+  /** ¿Puede cambiar de talla aquí? (con su figura, o la escena sube sus ojos: `tallaSinFigura`). */
+  private get conTalla(): boolean {
+    return !!this.fig || !!this.e.tallaSinFigura;
   }
 
   /** T54 (D49): ¿el hechizo «Volar» está activo? (vuela, o anda o nada con él: A la vuelve a subir). */
@@ -291,7 +343,7 @@ export class GrimorioJugadora {
   private ajustesDe(id: string): { readonly h: Hechizo; readonly a: Ajustes } | undefined {
     const h = this.g.def(id);
     if (!h || h.base || !this.g.conoce(h.id)) return undefined;
-    if (h.id === TALLA.id && !this.formaFig) return undefined;
+    if (h.id === TALLA.id && !this.conTalla) return undefined;
     const conocidas = h.opciones ? this.g.opcionesConocidas(h.id) : [];
     const especies = h.mundo?.tipo === "revelar" ? (this.e.seres?.() ?? []).filter((x) => x.clase === "animal").map((x) => x.especie ?? x.nombre) : [];
     const a = ajustesDe(h, conocidas, especies);
@@ -503,7 +555,7 @@ export class GrimorioJugadora {
         : ef?.tipo === "luz"
           ? `de tus ojos, dos conos de luz hacia donde miras (×${coma(ef.intensidad ?? 1, 2).replace(/,?0+$/, "")} la de los focos del submarino), hasta ${Math.round(ef.radioM)} m; sus ranges cambian al momento`
           : ef?.tipo === "eco"
-            ? `ves por eco hasta ${distancia(ef.alcanceM)}: cada pulso enciende el fondo y los animales al volver; sus ranges cambian al momento`
+            ? `ves por eco hasta ${distancia(ef.alcanceM)}: cada pulso enciende el suelo, lo construido y los seres al volver; sus ranges cambian al momento${this.e.sinEco ? ` (aquí no se ve: ${this.e.sinEco})` : ""}`
             : h.efecto;
     this.e.say(`«${h.nombre}»: ${texto}`, 4);
     this.refrescar();
@@ -580,7 +632,7 @@ export class GrimorioJugadora {
     if (!t && !libre) return false;
     const nombreT = t ? `la talla ${t.nombre.toLowerCase()}` : `${metros(altoDeTalla(id, ALTO_M))} de alto`;
     // T78 (D100): sin figura (las naves: cada sala es su escena) no hay talla que cambiar; antes pagaba y no se veía nada.
-    if (!this.formaFig) {
+    if (!this.conTalla) {
       this.e.say(`«${h.nombre}»: aquí tu talla no cambia (en las naves cada sala es su propia escena)`, 3);
       return false;
     }
@@ -616,8 +668,8 @@ export class GrimorioJugadora {
 
   /** T54 (D49): el Cambio de forma abre su selector con las formas posibles (la suya, humana, primero). */
   private abrirFormas(h: Hechizo): boolean {
-    if (!this.formaFig) {
-      this.e.say(`«${h.nombre}»: aquí tu forma no cambia (en las naves cada sala es su propia escena)`, 3);
+    if (!this.fig) {
+      this.e.say(`«${h.nombre}»: aquí tu forma no cambia (${this.e.tallaSinFigura ? "vas en primera persona: no hay figura que cambiar" : "en las naves cada sala es su propia escena"})`, 3);
       return false;
     }
     const sel = (this.selector ??= new SelectorFormas());
@@ -641,7 +693,7 @@ export class GrimorioJugadora {
       this.e.say(`«${h.nombre}»: ya tienes la forma ${id === HUMANA ? "humana" : `de ${nombreLargoDeForma(id).toLowerCase()}`}`, 2);
       return false;
     }
-    if (!this.formaFig) return false;
+    if (!this.fig) return false;
     if (a === "cancelar") {
       this.g.cancelar(h.id);
       this.empezar(h.id, h.duracionS);
@@ -750,7 +802,7 @@ export class GrimorioJugadora {
    */
   private opcionesPad(id: string): readonly PadOpcion[] | undefined {
     // T78 (D99): las formas van en grupos (data/formas.ts `GRUPOS_FORMA`): un nivel más del menú árbol del mando.
-    if (id === CAMBIO_DE_FORMA.id) return this.formaFig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id), aria: `Cambio de forma: ${o.etiqueta}${o.clase === "animal" ? ` (${nombreLargoDeForma(o.id)})` : ""}` })) : undefined;
+    if (id === CAMBIO_DE_FORMA.id) return this.fig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id), aria: `Cambio de forma: ${o.etiqueta}${o.clase === "animal" ? ` (${nombreLargoDeForma(o.id)})` : ""}` })) : undefined;
     if (id === TALLA.id && !this.formaFig) return undefined;
     // T82 (D107): los de ranges no abren este selector (sus botones y sus ranges: `padAjustes`).
     if (this.ajustesDe(id)) return undefined;
@@ -891,10 +943,27 @@ export class GrimorioJugadora {
     } else this.luz.update(false, p, 0, 0);
     const ecoOn = this.g.activo(ECOVISION.id);
     const ecoEf = ecoOn ? this.efectoActivo(ECOVISION.id) : undefined;
-    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => (q.clase === "persona" ? { x: q.x, y: q.y, z: q.z, largo: 1.7, humano: true } : { x: q.x, y: q.y + 0.5, z: q.z, largo: 1.2 })), ...(this.e.ecoFormas ? { formas: () => this.e.ecoFormas!() } : {}) });
+    // 2026-12-16 (Berón: «que funcione en todos lugares/plataformas y criaturas»): el suelo de la escena (el suyo, o el de su
+    // `mar`), sus formas, los seres sobre su cuerpo y los rebaños instanciados; todo se pide solo en cada pulso.
+    const ojos = { x: p.x, y: p.y + alto * 0.93, z: p.z };
+    let mar: Mar | undefined | null = null;
+    const ecoSuelo = this.e.ecoSuelo ? (x: number, z: number) => this.e.ecoSuelo!(x, z, ojos.y) : (x: number, z: number) => {
+      if (mar === null) mar = this.e.mar?.();
+      return mar ? alturaEco(mar, x, z, ojos.y) : undefined;
+    };
+    const conCuerpos = !!this.e.ecoCuerpos;
+    this.eco.update(dt, ecoOn, ojos, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, {
+      ...(this.e.ecoSuelo || this.e.mar ? { suelo: ecoSuelo } : {}),
+      seres: () => [...(this.e.seres?.() ?? []), ...(this.e.ecoSeres?.() ?? [])].flatMap((q): EcoBlanco[] => {
+        const b = q && blancoDeSer(q, conCuerpos);
+        return b ? [b] : [];
+      }),
+      ...(this.e.ecoFormas ? { formas: (o: V3, a: number) => this.e.ecoFormas!(o, a) } : {}),
+      ...(this.e.ecoCuerpos ? { cuerpos: () => this.e.ecoCuerpos!() } : {}),
+    });
     this.elementales.update(dt);
     // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
-    const f = this.formaFig;
+    const f = this.fig;
     if (f) {
       f.poner(this.forma);
       const en = this.e.cuerpoEn?.() ?? "suelo";

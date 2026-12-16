@@ -11,6 +11,10 @@ import { enEstela, RECIBE_MAXIMO, type Bola } from "@modules/fauna/domain/guardi
 import { faseEn, kDeReloj } from "@modules/fauna/domain/vientre";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
+import type { FormaEco } from "@modules/magia/domain/eco";
+import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
+import type { Mar } from "@modules/magia/domain/elementales";
+import type { SerConCuerpo } from "./adapters/three/eco-vision";
 import { AREA2_S1, cicloGigante, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
 
 /**
@@ -381,6 +385,76 @@ export class SegundaAreaEscena {
     return { x: p.x, y: p.y, z: p.z };
   }
 
+  // ── 2026-12-16: su grimorio aquí (Berón: «he ido a la sabana y no podía utilizar hechizos») ──
+  /** Su talla (el grimorio del 1 la pone cada fotograma): sus ojos suben con ella. */
+  talla = 1;
+  /** «Volar»: en el aire, a `alto` m sobre el suelo; A sube y X baja (mantener); al cancelarlo, baja hasta posarse. */
+  volando = false;
+  alto = 0;
+  subir = false;
+  bajar = false;
+  private posando = false;
+  /** Despega (el grimorio lo pide al lanzar «Volar»). */
+  despegar(): string | undefined {
+    this.volando = true;
+    this.posando = false;
+    this.alto = Math.max(this.alto, 2);
+    return undefined;
+  }
+  /** Baja hasta posarse en el suelo o el agua. */
+  aterrizar(): string | undefined {
+    this.posando = true;
+    return undefined;
+  }
+  private sueloAqui(x: number, z: number): number {
+    return Math.max(this.B.aguaY, this.alturaMalla(x, z));
+  }
+  /** Sus pies ahora (para el grimorio: sus efectos salen de aquí). */
+  pies(): { x: number; y: number; z: number } {
+    return { x: this.yo.x, y: this.sueloAqui(this.yo.x, this.yo.z) + this.alto, z: this.yo.z };
+  }
+  /** Hacia dónde mira (la cámara). */
+  mirada(): { rumbo: number; inclinacion: number } {
+    return { rumbo: this.yaw, inclinacion: this.pitch };
+  }
+  /** ¿Está en el agua (el río, las pozas)? */
+  enElAgua(): boolean {
+    return !this.volando && enAgua(this.B, this.yo.x, this.yo.z);
+  }
+  /** El mundo para los elementales y el eco: el terreno tal como se dibuja y el agua del río y las pozas. */
+  mar(): Mar {
+    const B = this.B;
+    return { agua: (x, z) => (enAgua(B, x, z) ? B.aguaY : undefined), suelo: (x, z) => this.alturaMalla(x, z) };
+  }
+  /** Los seres de aquí, con su cuerpo: la fauna de base (×2), el protector, el emblema y su cría. */
+  seres(): (SerConCuerpo & { nombre: string; especie?: string })[] {
+    const B = this.B;
+    const fig = (f: FiguraMorfologica, nombre: string, especie: string, largo: number) => {
+      const p = f.root.position;
+      return { x: p.x, y: p.y, z: p.z, clase: "animal" as const, nombre, especie, largo, yaw: f.root.rotation.y, objeto: f.root };
+    };
+    return [
+      ...this.fauna.map((a) => fig(a.f, a.especie, a.especie, morfologia(a.especie)!.largo.valor * B.fuera)),
+      fig(this.gigante, B.protector.personaje.nombre, B.protector.personaje.especie, tallaGigante(B).largo),
+      fig(this.madre, B.emblema.personaje.nombre, B.emblema.personaje.especie, B.emblema.largoM.value * ESCALA_EMBLEMA),
+      fig(this.cria, `${B.emblema.personaje.nombre} (cría)`, B.emblema.personaje.especie, this.cria.root.scale.x),
+    ];
+  }
+  /** Lo sólido que no es el terreno: los kopjes (una esfera cada uno) y los árboles (su copa y su tronco, una caja). */
+  private cajasEco?: CajaEco[];
+  private rocasEco?: FormaEco[];
+  formasEco(o: { x: number; y: number; z: number }, alcance: number): FormaEco[] {
+    const B = this.B;
+    const k = B.fuera;
+    this.rocasEco ??= B.rocas.map((r): FormaEco => ({ tipo: "esfera", x: r.x, y: this.alturaMalla(r.x, r.z) - 2, z: r.z, r: (0.65 * r.r + r.alto) / 2 }));
+    this.cajasEco ??= B.arboles().map((t) => {
+      const y = this.alturaMalla(t.x, t.z);
+      const w = t.copa * k;
+      return { x0: t.x - w, x1: t.x + w, y0: y, y1: y + t.alto * k + (t.forma === "parasol" ? t.copa * 0.22 * k : t.copa * 0.7 * k), z0: t.z - w, z1: t.z + w };
+    });
+    return [...this.rocasEco.filter((q) => q.tipo === "esfera" && Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) - q.r <= alcance), ...cajasDeEco(this.cajasEco, o, alcance)];
+  }
+
   /** What the HUD line says here. */
   linea(): string {
     const e = estadoDragon(this.R, this.t + this.ciclo);
@@ -407,7 +481,13 @@ export class SegundaAreaEscena {
     this.yo.x = Math.max(-lim, Math.min(lim, this.yo.x));
     this.yo.z = Math.max(-lim, Math.min(lim, this.yo.z));
     const cam = this.host.camera;
-    cam.position.set(this.yo.x, Math.max(B.aguaY, this.alturaMalla(this.yo.x, this.yo.z)) + OJOS_M, this.yo.z);
+    // 2026-12-16: «Volar» (A sube, X baja; al cancelarlo, baja hasta posarse) y la Talla (sus ojos suben con ella).
+    if (this.volando) {
+      const v = this.posando ? -12 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * 10 * Math.max(1, this.talla);
+      this.alto = Math.max(0, Math.min(3000, this.alto + v * dt));
+      if (this.posando && this.alto <= 0) this.volando = this.posando = false;
+    } else this.alto = 0;
+    cam.position.set(this.yo.x, this.sueloAqui(this.yo.x, this.yo.z) + OJOS_M * this.talla + this.alto, this.yo.z);
     cam.rotation.set(0, 0, 0);
     cam.rotation.order = "YXZ";
     cam.rotation.y = this.yaw;

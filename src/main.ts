@@ -1552,6 +1552,7 @@ const grimorioEspacio = new GrimorioJugadora(new THREE.Group(), {
   estrecho: () => true,
   libre: () => true,
   sinVuelo: "en ingravidez ya flotas: aquí no hace falta volar",
+  sinEco: "en las naves cada sala es su propia escena: sus efectos se dicen, no se dibujan",
   magnate: () => settings.value.grimorioMagnate,
 });
 // T66 (D71): the magic energy in the HUD corner, when she carries the magnate grimorio aboard.

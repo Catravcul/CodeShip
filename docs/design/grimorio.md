@@ -643,6 +643,42 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
   (`humano`), la silueta de un cuerpo de pie (cabeza, tronco, brazos y piernas), no una bola. Los cuerpos con malla van
   primero (los muchos peces no los dejan fuera).
 
+## Ecovisión en todas partes (2026-12-16)
+
+> «He ido a la sabana y no podía utilizar hechizos»; «he utilizado ecovisión en los casquetes y me ha parecido que los
+> animales no se llenaban de luces»; «he hecho eco en el reino de las nubes y no he visto que se pongan luces sobre el
+> dragón ni el terreno, ¿es posible arreglar el hechizo de eco para que funcione en todos lugares/plataformas y
+> criaturas?» (Berón, 2026-12-16)
+
+- **Qué estaba roto**: el grimorio pasaba al eco los seres como puntos de 1,2 m a 0,5 m del suelo, sin su malla (dentro de
+  un oso ×2 sus puntos quedaban tapados por él), sin suelo (solo el fondo del 2 lo daba) y las formas solo en la nave del
+  2; la sabana no tenía grimorio.
+- **El suelo** (`magia/domain/eco-escena.ts` `alturaEco`, con pruebas): sin cableado, el de su `mar` (el mismo de los
+  elementales: terreno, hielo, pisos, nubes andables, lo alto de cada cosa y el agua si está por debajo de ella; bajo el
+  agua, el fondo; en el vacío bajo el reino, nada). `GrimorioEntorno.ecoSuelo` lo cambia (la nave del 2: sin suelo).
+- **Las formas**: en toda escena, las cajas sólidas de alrededor (`cajasDeEco`, las 160 más cercanas a su alcance; cada
+  rayo las prueba todas); la sabana, sus kopjes (esferas) y sus árboles (cajas).
+- **Los seres sobre su cuerpo**: `GrimorioEntorno.seres` lleva su `objeto` y su largo real (`blancoDeSer`: con malla, sobre
+  ella; una persona, su silueta; un animal sin malla, el elipsoide de su largo con los pies en el suelo); `ecoSeres`, los
+  cuerpos que solo oye el eco (`cuerpoDeObjeto`: la anaconda, los cerdos, el dragón, el quetzal, la paloma, las abejas, el
+  kraken y el cangrejo); `ecoCuerpos`, las mallas instanciadas de los rebaños y del pool de esqueletos
+  (`muestrearInstancias`, `cuerposInstanciados`): cada copia a su alcance, un punto cada 0,3 m. Las mallas instanciadas
+  dentro de un cuerpo también (la nube del dragón son bolas): sin los puntos que caen dentro de otra bola (no se verían).
+  Un cuerpo mayor que dos veces el alcance toma 4× puntos y se queda con los más cercanos (su lado cercano se llena).
+- **Pegados al cuerpo**: cada punto de un ser con malla guarda su ancla (su malla, su copia, su punto local) y la sigue cada
+  fotograma mientras brilla (el dragón vuela a ~370 m/s batiendo alas de 3,9 km: su eco se quedaba en el aire).
+- **Se ve sobre lo claro**: los puntos se mezclan con su alfa (no sumando: un azul sumado a la nieve blanca no se veía).
+- **La sabana** (`s1-segunda-area.ts`, `sanctuary-one.ts` `entornoArea2`): el mismo grimorio del 1 se muda a su escena
+  (`GrimorioJugadora.cambiarEscena`: lo que sabe, su energía y lo activo siguen) con su mando de hechizos; «Volar» sube y
+  baja con A/X (mantener), la Talla sube sus ojos (`tallaSinFigura`: va en primera persona, sin Cambio de forma, y lo dice).
+- **Dónde no**: el 6 (las naves: cada sala es su escena) lo dice al encender el eco (`sinEco`); el 8 aún no tiene grimorio.
+- **La guarda** (`magia/data/eco-areas.ts` `ECO_AREAS`, `eco-areas.test.ts`): una fila por área del catálogo (`AREAS_DE_NIVEL`);
+  la prueba lee la escena de cada una y exige que dé suelo, formas y seres con cuerpo, y que el grimorio los pase.
+- **Rendimiento**: todo se pide una vez por pulso (cada 1,5–4,6 s); topes: 5 200 puntos de suelo, 4 600 rayos, 160 formas,
+  16 000 puntos de seres (7 000 de rebaños), 2 500 por cuerpo.
+
+![El eco en los casquetes (el hielo y un oso lleno de luces), en la sabana (con sus hechizos) y en el reino (sus pisos y el dragón)](../screenshots/eco-en-todas-partes.jpg)
+
 ## Los pasivos (T117, D155)
 
 > «el hechizo que te comenté para respirar bajo el agua o aguantar la presión son hechizos pasivos, quizás necesitamos

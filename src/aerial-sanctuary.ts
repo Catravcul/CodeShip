@@ -114,6 +114,8 @@ import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { cuerpoDeObjeto, cuerposInstanciados } from "./adapters/three/eco-vision";
+import { alturaEco, cajasDeEco } from "@modules/magia/domain/eco-escena";
 import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
 import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
@@ -2640,6 +2642,8 @@ function estrecho(alto: number): boolean {
   const over = (q: { x0: number; x1: number; z0: number; z1: number }) => body.x > q.x0 - r && body.x < q.x1 + r && body.z > q.z0 - r && body.z < q.z1 + r;
   return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
 }
+/** 2026-12-16: the ground the «Ecovisión» hears (the elementals' world: terrain, floors, clouds, the tops of things, water). */
+const marEco = marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall);
 const grimorio = new GrimorioJugadora(
   // D8: her spells are drawn where she is, in her coordinates (cuerpoG).
   cuerpoG,
@@ -2657,18 +2661,22 @@ const grimorio = new GrimorioJugadora(
     ],
     // D10 (T129): con la «Ecovisión», la nave del 2 da eco como el fondo: su pared (vista desde dentro), sus burbujas de
     // aire y las esferas del sistema solar (donde están ahora) y lo construido de alrededor (pisos, paredes).
-    ...(NIVEL === 2
-      ? {
-          ecoFormas: (): FormaEco[] => inHall(body.x, body.z)
-            ? [
-                { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
-                // D8: the bubbles where they are now (the ship's coordinates), in hers.
-                ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", ...(enMarco ? aMarco(b, giro()) : b), r: b.r })),
-                ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
-              ]
-            : [],
-        }
-      : {}),
+    // 2026-12-16 (Berón: «he hecho eco en el reino de las nubes y no he visto que se pongan luces sobre el dragón ni el
+    // terreno»): everywhere, the walls of what is built round her (her `mar` gives the ground: the island's terrain, the
+    // kingdom's clouds and floors, the tops of things), the herds on their bodies, and the protector, the guardian, the
+    // emblems and the bees on their meshes.
+    ecoFormas: (o, alcance): FormaEco[] => NIVEL === 2 && inHall(body.x, body.z)
+      ? [
+          { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
+          // D8: the bubbles where they are now (the ship's coordinates), in hers.
+          ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", ...(enMarco ? aMarco(b, giro()) : b), r: b.r })),
+          ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
+        ]
+      : cajasDeEco((enMarco ? WORLD_MARCO : WORLD_MUNDO).solids, o, alcance),
+    // In the 2's ship (no ground: its water fills the sphere) the eco comes from its shapes alone, as before (T129).
+    ecoSuelo: (x, z, y) => (NIVEL === 2 && inHall(body.x, body.z) ? undefined : alturaEco(marEco, x, z, y)),
+    ecoCuerpos: () => cuerposInstanciados(biome.view.root, faunaAbisal?.root),
+    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o) : undefined)),
     rumbo: () => {
       const t = tasks[missionStep()];
       const m = t && machineOfTask(t);
@@ -3693,6 +3701,10 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     },
     /** Fill her magic energy (live checks). */
     recargar: () => grimorio.g.recargar(1),
+    /** 2026-12-16: what the «Ecovisión» draws (its two pulses' points: live checks). */
+    get eco() {
+      return grimorio.eco;
+    },
     /** The sea under (x, z) for the elementals (its height, or undefined on land). */
     marEn: (x: number, z: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).agua(x, z),
     /** T48: what is solid under (x, y, z) for the elementals (they open on it and what falls rests on it). */
@@ -3814,6 +3826,13 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   flyKeys(up: boolean, down: boolean) {
     flyUp = up;
     flyDown = down;
+  },
+  /** Test hook (2026-12-16): flying (she must be in the air: «Volar» cast), held at (x, y, z) (the eco by the dragon). */
+  volarA(x: number, y: number, z: number) {
+    if (!vuelo.flying) return false;
+    vuelo.at = { x, y, z };
+    body = { ...body, x, y, z };
+    return true;
   },
   /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
   get micro() {

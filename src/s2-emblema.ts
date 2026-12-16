@@ -452,6 +452,11 @@ export class S2Emblema {
   }
 
   /** Where the kraken is along its round (m; the live checks can move it). */
+  /** 2026-12-16: los cuerpos que oye la «Ecovisión» (el kraken, el cangrejo y el que va con el kraken). */
+  get cuerposEco(): readonly THREE.Object3D[] {
+    return [this.kraken.root, this.crab.root, this.conKraken.root];
+  }
+
   get krakenEn(): number {
     return this.krakenS;
   }

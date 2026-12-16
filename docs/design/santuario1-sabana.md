@@ -56,6 +56,13 @@ Tanzania); la **elefanta** con cría abre las orejas y barrita, hace dos cargas 
 acorralada cocea; el ñu, la gacela y el guepardo huyen (el guepardo, con cariño, ronronea). Avisan en la esquina; el
 golpe va a la Salud de Doménica. Sin vínculo en la sabana todavía (el duelo amistoso es del hielo).
 
+**Sus hechizos (2026-12-16)** (Berón: «he ido a la sabana y no podía utilizar hechizos»): el grimorio del 1 va con ella
+(`GrimorioJugadora.cambiarEscena`; `entornoArea2` en `sanctuary-one.ts`), con su mando de hechizos como en el hielo:
+«Volar» (A sube, X baja, mantener; al cancelarlo baja hasta posarse), la Talla (sube sus ojos: va en primera persona), la
+Luz, la Ecovisión (el terreno, los kopjes y los árboles, y la fauna, el deinoterio, el pangolín y su cría sobre su cuerpo),
+Rastrear (la fauna) y los elementales (con el terreno y el agua del río y las pozas). Sin Cambio de forma: no hay figura
+(lo dice). [grimorio.md §Ecovisión en todas partes](grimorio.md#ecovisión-en-todas-partes-2026-12-16).
+
 ## El protector: el deinoterio
 
 **Por qué él** (nuestro, propuesto a Berón): un gigante **real y de la región** (como el Quetzalcoatlus y el

@@ -3,7 +3,7 @@ import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { wallWithGaps } from "@modules/aerial-sanctuary/domain/walk";
-import { BASE, CAP_DESC, CAP_NAME, DELFINES, LOBES, MAP_HALF, NESTS, SEA, junto, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, lobeRadius, type TowerSpec } from "./site";
+import { BASE, CAP_DESC, CAP_NAME, BELUGAS, LOBES, MAP_HALF, NESTS, SEA, junto, lobeAt, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, lobeRadius, type TowerSpec } from "./site";
 import { FLOOR_PLANS, type FloorPlan } from "./floors";
 import { FLOOR_SIZE } from "./floors/kit";
 import { GLOBE, layerBoxes } from "./globo";
@@ -182,11 +182,9 @@ function groundFloors(): Floor[] {
     for (let x = -MAP_HALF; x < MAP_HALF; x += CELL) {
       const cx = x + CELL / 2;
       const cz = z + CELL / 2;
-      let area: string | undefined;
-      LOBES.forEach((l, i) => {
-        if (area || l.r <= 0) return;
-        if (Math.hypot(cx - l.x, cz - l.z) <= lobeRadius(l, i, cx, cz)) area = `hielo:${capOf(l)}`;
-      });
+      // K8: the coast's cells are `hielo:Costa` too (the prefix is the caps' ground, whatever it is made of).
+      const lobe = lobeAt(cx, cz);
+      const area = lobe && `hielo:${capOf(lobe)}`;
       if (area !== run?.area) {
         flush(x);
         if (area) run = { x0: x, area };
@@ -878,7 +876,7 @@ export function embryoBox(): Solid {
  * The globe (data/globo.ts): its water layer by layer (boxes of its cells; one swims in it like in a trunk, up from the
  * sea) and its area. T41 (Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua»): no animal lives
  * in it any more; it is only for the octopus asleep, its egg or the anaconda's head, one at a time (T40). The marine
- * ones live in the sea by the shores (site.ts NESTS, DELFINES).
+ * ones live in the sea by the shores (site.ts NESTS, BELUGAS).
  */
 function aquarium(b: Built): void {
   const G = GLOBE;
@@ -886,14 +884,14 @@ function aquarium(b: Built): void {
   b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: en su centro crece el embrión del cerdo gigante en su bolsa, fase a fase, hasta que nace y baja nadando al mar (D80); cuando no hay bolsa, descansa en ella la cabeza la anaconda (el pulpo gigante se mudó al santuario 2: D66)`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
 }
 
-/** The dolphins' pods by the inner shores (site.ts DELFINES): at the surface, wandering their stretch of shore. */
-function dolphins(b: Built): void {
-  for (const p of DELFINES) {
+/** The belugas' pods by the inner shores (site.ts BELUGAS; K8, the dolphins' until then): at the surface, wandering their stretch of shore. */
+function belugas(b: Built): void {
+  for (const p of BELUGAS) {
     const c = junto(p.deg, p.off);
     for (let i = 0; i < p.n; i++) {
       const q = scatter(i, 6);
-      place(b, "delfin", c.x + q.x, WATER_Y - 0.6, c.z + q.z, i, "mar", {}, 1, `${p.name} ${i + 1}`, false);
-      wanders(b, "delfin", { x: c.x, z: c.z, r: 6, speed: 2.4, seed: b.instances.length * 23 + i });
+      place(b, "beluga", c.x + q.x, WATER_Y - 0.6, c.z + q.z, i, "mar", {}, 1, `${p.name} ${i + 1}`, false);
+      wanders(b, "beluga", { x: c.x, z: c.z, r: 6, speed: 2.4, seed: b.instances.length * 23 + i });
     }
   }
 }
@@ -953,19 +951,20 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
     b.areas.push({ id: `hielo:${cap}`, label: CAP_NAME[cap] ?? cap, desc: CAP_DESC[cap] ?? ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
-  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
+  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, belugas, focas anilladas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
-  dolphins(b);
+  belugas(b);
   for (const t of towers) buildTower(b, t, k);
   cutTrunkHoles(b);
   const carpets = stationsOf(b);
   // Up the trunks from the sea (Berón 2026-11-19: «los animales marinos pueden subir por los troncos»): in each trunk a
-  // seal and two penguins swim between its root under the ice and its top (ours: who and how many).
+  // seal and two penguins swim between its root under the ice and its top (ours: who and how many). K8: a ringed seal and
+  // two guillemots (the Arctic pairs of the Weddell seal and the Adélies).
   for (const tw of b.towers) {
     const top = tw.rootHeight - 2.5;
-    ["foca", "pinguino", "pinguino"].forEach((id, i) => {
+    ["foca-anillada", "arao", "arao"].forEach((id, i) => {
       place(b, id, tw.x, TRUNK_ROOT_Y + 2, tw.z, i, `${tw.id}:tronco`, {}, 1, undefined, false);
-      wanders(b, id, { x: tw.x, z: tw.z, r: 6, speed: id === "foca" ? 1.2 : 0.9, seed: b.instances.length * 17 + i * 5, climb: { y0: TRUNK_ROOT_Y + 2, y1: top } });
+      wanders(b, id, { x: tw.x, z: tw.z, r: 6, speed: id === "foca-anillada" ? 1.2 : 0.9, seed: b.instances.length * 17 + i * 5, climb: { y0: TRUNK_ROOT_Y + 2, y1: top } });
     });
   }
 
@@ -1009,16 +1008,17 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
       wanders(b, id, { x: n.x, z: n.z, r: n.radius, speed: (SPEED[d.shape] ?? 0.8) * Math.sqrt(life.scale), seed: b.instances.length * 31 + 7 });
     }
   }
-  // Snow petrels: one colony (no nest in Cold Sanctuary's list: it is ours) on the wild northern cap.
-  const pet = counts.get("SnowPetrel") ?? 0;
+  // Snow petrels: one colony (no nest in Cold Sanctuary's list: it is ours) on the wild northern cap. K8: ivory gulls
+  // (the snow petrel is kept for a future biome), which nest on nunataks too (Gilg et al. 2009, Polar Biol 32:1275).
+  const pet = counts.get("IvoryGull") ?? 0;
   const petrels = b.instances.length;
   const colony = onMovedCap(75, 170);
   for (let i = 0; i < pet; i++) {
     const p = scatter(i, 10);
-    const life = lifeOf("SnowPetrel", i, pet, petrels);
-    place(b, "petrel-niveo", colony.x + p.x, 0, colony.z + p.z, i, "fauna", {}, 1, life.name, false);
-    aged(b, "petrel-niveo", life);
-    wanders(b, "petrel-niveo", { x: colony.x, z: colony.z, r: 10, speed: SPEED.ave!, seed: b.instances.length * 31 + 7 });
+    const life = lifeOf("IvoryGull", i, pet, petrels);
+    place(b, "gaviota-marfil", colony.x + p.x, 0, colony.z + p.z, i, "fauna", {}, 1, life.name, false);
+    aged(b, "gaviota-marfil", life);
+    wanders(b, "gaviota-marfil", { x: colony.x, z: colony.z, r: 10, speed: SPEED.ave!, seed: b.instances.length * 31 + 7 });
   }
   // T28: on each tree's top, the favourite food of the species that come up to eat it (data/viajes.ts).
   for (const c of comederos(b.towers, b.instances)) place(b, c.model, c.x, c.y, c.z, c.rot, c.area, {}, 1, c.name, false);

@@ -22,9 +22,13 @@ import { VARADO, tabularBerg, toWorld, type BergPose } from "./iceberg";
  * - The land ones walk across their cap, the island and the next caps (swimming the channels, as all of them really
  *   can), swim to a tree-building's base, swim up its trunk of water (ficción: the sanctuary's magic water, as the
  *   people and the penguins do) and come out on its top, where their favourite food is left for them (real for each
- *   species), eat, and go home the same way. The snow petrels fly there.
- * - The grounded iceberg's Adélies go down its ramp, dive off the ice foot, swim a loop and come back up; its seals in
- *   the water haul out on the foot to rest and slide back.
+ *   species), eat, and go home the same way. The ivory gulls fly there (K8: the snow petrels until then).
+ * - The grounded iceberg's guillemots (K8; its Adélies until then) go down its ramp, dive off the ice foot, swim a loop
+ *   and come back up; its ringed seals in the water haul out on the foot to rest and slide back.
+ *
+ * K8 (Berón 2026-12-16): the polar area is Arctic. The entries of the ones kept for a future biome (fauna/data/
+ * morfologia/guardadas-polo.ts: the Weddell seal, the penguins, the snow petrel, the bottlenose dolphin) stay here with
+ * their sources, unused, and their Arctic pairs have theirs.
  */
 const ADW = (sp: string) => `Animal Diversity Web, ${sp}, https://animaldiversity.org/accounts/${sp.replace(/ /g, "_")}/`;
 const STELLWAGEN = "NOAA Stellwagen Bank NMS, «Whale behaviors», https://stellwagen.noaa.gov/visit/whalewatching/whale-behaviors.html";
@@ -45,9 +49,17 @@ export interface BuceoEspecie extends Respiracion {
 export const BUCEO: Readonly<Record<string, BuceoEspecie>> = {
   ballena: { buceoS: 300, superficieS: 45, saltaCada: 3, saltoS: 3, crucero: 2, hondoM: 8, saltoL: 0.35, fuente: `real: «most deep feeding dives last four to six minutes», salta (breach) y golpea con la cola y las aletas (${STELLWAGEN}); crucero ~7 km/h (${ADW("Megaptera novaeangliae")}). Supuesto: 45 s de soplos entre inmersiones y un salto de cada tres salidas` },
   orca: { buceoS: 50, superficieS: 3, saltaCada: 5, saltoS: 3, crucero: 2.8, hondoM: 6, saltoL: 0.4, fuente: "real: «most dives lasted less than a minute» y «only take one breath between each dive» (McRae et al. 2024, J Exp Biol; Smithsonian Magazine, 2024-05); saltan (Wikipedia, Orca). Supuesto: un salto de cada cinco salidas, crucero 10 km/h" },
+  morsa: { buceoS: 280, superficieS: 90, saltaCada: 0, saltoS: 3, crucero: 1.8, hondoM: 12, saltoL: 0, fuente: "real: inmersiones de 2,7 a 7,2 min con 1–2 min en superficie entre ellas (Jay et al. 2001, USGS, «Summer diving behavior of male walruses in Bristol Bay, Alaska»); no salta" },
+  // K8: the Arctic pairs.
+  "foca-anillada": { buceoS: 300, superficieS: 60, saltaCada: 0, saltoS: 3, crucero: 1.4, hondoM: 8, saltoL: 0, fuente: "real: inmersiones de unos 2–10 min y hasta ~40 min (NOAA Fisheries, «Ringed seal»: https://www.fisheries.noaa.gov/species/ringed-seal); no salta. Supuesto: 5 min en sus viajes" },
+  beluga: { buceoS: 120, superficieS: 10, saltaCada: 0, saltoS: 3, crucero: 2.5, hondoM: 5, saltoL: 0, fuente: "real: inmersiones de unos pocos minutos y hasta ~25 min; rara vez salta (NOAA Fisheries, «Beluga whale»: https://www.fisheries.noaa.gov/species/beluga-whale). Supuesto: 2 min en sus viajes" },
+  arao: { buceoS: 90, superficieS: 30, saltaCada: 0, saltoS: 1.5, crucero: 1.8, hondoM: 4, saltoL: 0, fuente: "real: inmersiones de 1–4 min (Gaston & Hipfner 2000, The Birds of North America 497); no salta del agua como el pingüino. Supuesto: 1,5 min en sus viajes" },
+};
+
+/** K8: how the marine ones kept for a future biome (guardadas-polo.ts) breathe and dive, with its source. */
+export const BUCEO_GUARDADAS: Readonly<Record<string, BuceoEspecie>> = {
   delfin: { buceoS: 25, superficieS: 2, saltaCada: 3, saltoS: 3, crucero: 3, hondoM: 4, saltoL: 0.6, fuente: "supuesto: inmersiones cortas de unos 20–40 s cuando viajan y saltos frecuentes al nadar rápido (Wikipedia, Common bottlenose dolphin)" },
   foca: { buceoS: 600, superficieS: 90, saltaCada: 0, saltoS: 3, crucero: 1.5, hondoM: 10, saltoL: 0, fuente: `real: aguanta hasta 45 min bajo el agua (Australian Antarctic Division, «Weddell seal»); no salta. Supuesto: inmersiones de 10 min en sus viajes` },
-  morsa: { buceoS: 280, superficieS: 90, saltaCada: 0, saltoS: 3, crucero: 1.8, hondoM: 12, saltoL: 0, fuente: "real: inmersiones de 2,7 a 7,2 min con 1–2 min en superficie entre ellas (Jay et al. 2001, USGS, «Summer diving behavior of male walruses in Bristol Bay, Alaska»); no salta" },
   pinguino: { buceoS: 70, superficieS: 8, saltaCada: 2, saltoS: 1.5, crucero: 2.2, hondoM: 3, saltoL: 1.5, fuente: `real: nada a 8 km/h (${ADW("Pygoscelis adeliae")}) y salta fuera del agua al viajar rápido («porpoising»: Ainley 2002, The Adélie Penguin). Supuesto: inmersiones de ~1 min` },
   "pinguino-emperador": { buceoS: 240, superficieS: 30, saltaCada: 0, saltoS: 1.5, crucero: 2.7, hondoM: 6, saltoL: 0, fuente: `real: nada a 9,7 km/h (${ADW("Aptenodytes forsteri")}); supuesto: inmersiones de 4 min en sus viajes (bucea hasta más de 20 min)` },
 };
@@ -70,6 +82,13 @@ export const COMIDA_FAVORITA: Readonly<Record<string, ComidaFavorita>> = {
   ArcticHare: { que: "ramas de sauce ártico", modelo: "comida-sauce", fuente: `real: ramonea sobre todo sauce ártico, Salix arctica (${ADW("Lepus arcticus")}; Klein & Bay 1994)` },
   ArcticFox: { que: "lemmings", modelo: "comida-lemmings", fuente: "real: su presa principal (Angerbjörn et al. 1999, J Anim Ecol 68:34)" },
   Wolf: { que: "carne de buey almizclero", modelo: "comida-carne", fuente: "real: los lobos árticos de Ellesmere viven de bueyes almizcleros y liebres (Mech 1995, Arctic 48:329)" },
+  // K8: the Arctic pairs.
+  Murre: { que: "bacalao polar", modelo: "comida-bacalao-polar", fuente: "real: Boreogadus saida, su presa principal en el Alto Ártico (Gaston & Hipfner 2000, The Birds of North America 497)" },
+  IvoryGull: { que: "bacalao polar", modelo: "comida-bacalao-polar", fuente: "real: peces pequeños, sobre todo bacalao polar, y carroña (Mallory et al. 2008, Ivory Gull, The Birds of North America)" },
+};
+
+/** K8: the favourite food of the land ones kept for a future biome (guardadas-polo.ts), with its source. */
+export const COMIDA_FAVORITA_GUARDADAS: Readonly<Record<string, ComidaFavorita>> = {
   Penguin: { que: "kril antártico", modelo: "comida-kril", fuente: `real: Euphausia superba, la base de su dieta (Ainley 2002, The Adélie Penguin; ${ADW("Pygoscelis adeliae")})` },
   EmperorPenguin: { que: "peces de plata antárticos", modelo: "comida-pescado", fuente: "real: Pleuragramma antarcticum, su presa principal (Cherel & Kooyman 1998, Mar Biol 130:335)" },
   SnowPetrel: { que: "kril antártico", modelo: "comida-kril", fuente: "real: kril y peces del borde del hielo (Ainley et al. 1984, AOU Ornithol Monogr 32)" },
@@ -86,6 +105,8 @@ export const VELOCIDADES: Readonly<Record<string, Velocidades & { readonly fuent
   Penguin: { andar: 0.6, nadar: 2.2, subir: 1.5, volar: 0, fuente: `real: nada a 8 km/h; en tierra anda o se desliza (${ADW("Pygoscelis adeliae")})` },
   EmperorPenguin: { andar: 0.5, nadar: 2.7, subir: 1.6, volar: 0, fuente: `real: nada a 9,7 km/h; marcha en fila (${ADW("Aptenodytes forsteri")})` },
   SnowPetrel: { andar: 0.4, nadar: 0.5, subir: 0.5, volar: 11, fuente: "supuesto: vuelo de crucero ~40 km/h" },
+  Murre: { andar: 0.4, nadar: 1.8, subir: 1.2, volar: 0, fuente: "real: anda torpe y nada y bucea muy bien (Gaston & Hipfner 2000); supuesto: de su colonia a la cima va nadando y subiendo por el tronco, como los demás" },
+  IvoryGull: { andar: 0.6, nadar: 0.5, subir: 0.5, volar: 10, fuente: "supuesto: vuelo de crucero ~35 km/h (Mallory et al. 2008: vuelo ligero, de charrán)" },
 };
 
 /** How often a family goes, how long it eats up there: once a sanctuary day (an hour), eating four minutes (ours). */
@@ -103,18 +124,26 @@ export const HORARIO_ICEBERG = { cadaS: 900, estanciaS: 300 } as const;
  * group `comida-favorita`), like the land ones' (T28).
  */
 export const COMIDA_MARINA: Readonly<Record<string, ComidaFavorita>> = {
+  // K8: the Arctic ones; the humpback's and the orca's, those of their Arctic populations.
+  ballena: { que: "kril ártico (Thysanoessa) y capelanes", modelo: "comida-kril-artico", fuente: "real: en el oeste de Groenlandia las jorobadas se juntan donde hay kril (Thysanoessa) y capelán (Laidre et al. 2010, «Spatial associations between large baleen whales and their prey in West Greenland», Mar Ecol Prog Ser 402:269)" },
+  orca: { que: "grasa de foca", modelo: "comida-grasa-foca", fuente: "real: en el Ártico canadiense las orcas cazan focas, narvales, belugas y ballenas de Groenlandia (Higdon et al. 2012, «Killer whales in the Canadian Arctic: distribution, prey items, group sizes and seasonality», Mar Mamm Sci 28:E93)" },
+  "foca-anillada": { que: "bacalao polar", modelo: "comida-banco-bacalao", fuente: "real: Boreogadus saida, su presa principal (Siegstad et al. 1998, «Diet of the ringed seal in Greenland», NAMMCO Sci Publ 1:229)" },
+  beluga: { que: "bacalao polar", modelo: "comida-banco-bacalao", fuente: "real: el bacalao polar y las gambas, su comida en el oeste de Groenlandia (Heide-Jørgensen & Teilmann 1994, Meddr Grønland Biosci 39:195)" },
+  morsa: { que: "almejas", modelo: "comida-almejas", fuente: "real: come sobre todo almejas del fondo (Mya, Serripes, Macoma) y les sorbe el pie y los sifones (Fay 1982, North American Fauna 74)" },
+};
+/** K8: the best food of the marine ones in the Antarctic area (kept with its source, for a future biome: guardadas-polo.ts). */
+export const COMIDA_MARINA_ANTARTICA: Readonly<Record<string, ComidaFavorita>> = {
   ballena: { que: "kril antártico", modelo: "comida-kril-enjambre", fuente: "real: las jorobadas del Antártico comen casi solo kril, Euphausia superba, y se juntan donde hay enjambres enormes (Nowacek et al. 2011, «Super-aggregations of krill and humpback whales in Wilhelmina Bay», PLoS ONE 6:e19173)" },
   orca: { que: "austromerluza antártica", modelo: "comida-austromerluza", fuente: "real: las orcas del tipo C del Antártico comen peces, sobre todo austromerluza antártica, Dissostichus mawsoni (Pitman & Ensor 2003, «Three forms of killer whales in Antarctic waters», J Cetacean Res Manage 5:131)" },
   delfin: { que: "peces y calamares", modelo: "comida-calamar", fuente: `real: el delfín mular come sobre todo peces y también calamares (${ADW("Tursiops truncatus")})` },
   foca: { que: "peces de plata antárticos", modelo: "comida-banco-plata", fuente: "real: el pez de plata, Pleuragramma antarcticum, es su presa principal en verano (Plötz 1986, «Summer diet of Weddell seals in the eastern and southern Weddell Sea», Polar Biol 6:97)" },
-  morsa: { que: "almejas", modelo: "comida-almejas", fuente: "real: come sobre todo almejas del fondo (Mya, Serripes, Macoma) y les sorbe el pie y los sifones (Fay 1982, North American Fauna 74)" },
 };
 
 /**
  * How far off the ice each one swims along the shores, m (ours: the small ones close in, the big ones further out,
  * where it is deeper; the whales and the orcas never closer than a body length and a half).
  */
-export const ORILLA_M: Readonly<Record<string, number>> = { ballena: 24, orca: 16, delfin: 12, foca: 6, morsa: 6 };
+export const ORILLA_M: Readonly<Record<string, number>> = { ballena: 24, orca: 16, beluga: 14, "foca-anillada": 6, morsa: 6, delfin: 12, foca: 6 };
 
 /**
  * The top under the water (T41): a tree's trunk is water up to half a metre under its roof (layout.ts: `trunkTop`), so
@@ -150,6 +179,8 @@ export const DEFENSAS_S1: Defensas = {
   ArcticFox: { verb: "ladra la alarma y se pone delante de sus cachorros", cria: "corre a la madriguera, detrás de su madre", alcanceM: 30, contraObservador: true },
   Wolf: { verb: "gruñe enseñando los dientes delante de sus lobeznos", cria: "se esconde detrás de su madre", alcanceM: 30, contraObservador: true },
   SnowPetrel: { verb: "escupe aceite a quien se acerca a su pollo", cria: "se agacha en la grieta", alcanceM: 6, contraObservador: true },
+  // K8: the ivory gull's (the guillemot does not defend its egg: it leaves the ledge or stays put).
+  IvoryGull: { verb: "chilla y se tira en picado contra quien se acerca a su nido", cria: "se agacha en el nido", alcanceM: 20, contraObservador: true },
 };
 
 /** Where each comes from (real), and the gallery's behaviour of it (fauna/data/morfologia, especie:conducta). */
@@ -163,13 +194,14 @@ export const DEFENSAS_FUENTES: Readonly<Record<string, { readonly fuente: string
   ArcticFox: { fuente: "real: los padres dan la alarma y los cachorros se meten en la madriguera (Audet et al. 2002, Mammalian Species 713)", conducta: "zorro-artico:defensa" },
   Wolf: { fuente: "real: la manada defiende la guarida de los lobeznos (Mech 1970, The Wolf)", conducta: "lobo-artico:defensa" },
   SnowPetrel: { fuente: "real: escupe aceite del estómago a quien se acerca al nido (Australian Antarctic Division, «Snow petrel»)", conducta: "petrel-niveo:aceite" },
+  IvoryGull: { fuente: "real: ataca en picado a los zorros y a la gente que se acercan a la colonia (Mallory et al. 2008, Ivory Gull, The Birds of North America)", conducta: "gaviota-marfil:defensa" },
 };
 /**
  * The Arctic hare's mother does not defend her leverets (real: they lie hidden alone and she comes to suckle them once a
  * day, Aniskowicz et al. 1990); the reindeer's flee in a herd with their calves (gallery `reno:defensa-lobos`), which
  * the ecosystem's fleeing already does; the seals and the orcas have nothing that threatens their young here.
  */
-export const SIN_DEFENSA = ["ArcticHare", "Reindeer", "Seal", "Orca"] as const;
+export const SIN_DEFENSA = ["ArcticHare", "Reindeer", "Seal", "Orca", "RingedSeal", "Murre"] as const;
 
 // ——— The ways ———
 
@@ -575,7 +607,7 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     const ejes = ids.map((id) => ({ x: byId.get(id)!.x, z: byId.get(id)!.z, half: byId.get(id)!.trunkHalf }));
     orden.forEach((it, i) => plan.set(it, { tipo: "mar", rutas, destinos: ids.map((id) => byId.get(id)!.building), horario, retraso: (i * 8) / b.crucero, puesto: i, buceo: b, comida: COMIDA_MARINA[m]!, superficie, ejes }));
   }
-  // The grounded iceberg: its Adélies dive in threes, its seals in the water haul out.
+  // The grounded iceberg: its guillemots (K8; the Adélies until then) dive in threes, its ringed seals in the water haul out.
   const at = varadoPose();
   if (at) {
     let n = 0;
@@ -583,12 +615,12 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     for (const it of instances) {
       if (!it.wander || !/iceberg varado/.test(it.name ?? "")) continue;
       const home = { x: it.wander.x, y: it.y, z: it.wander.z };
-      if (it.model === "pinguino") {
+      if (it.model === "arao") {
         const grupo = Math.floor(n / 3);
         const r = viaje(rutaIcebergPinguino(home, at, grupo % 2 ? 1 : -1), { andar: 0.6, nadar: 2.2, subir: 1, volar: 0 });
-        plan.set(it, { tipo: "iceberg", rutas: [r], destinos: ["el mar junto al iceberg"], horario: { cadaS: Math.max(HORARIO_ICEBERG.cadaS, r.duracion + 120), estanciaS: 0, vuelve: false, desfaseS: grupo * 211 }, retraso: (n % 3) * 4, puesto: n % 3, buceo: BUCEO.pinguino! });
+        plan.set(it, { tipo: "iceberg", rutas: [r], destinos: ["el mar junto al iceberg"], horario: { cadaS: Math.max(HORARIO_ICEBERG.cadaS, r.duracion + 120), estanciaS: 0, vuelve: false, desfaseS: grupo * 211 }, retraso: (n % 3) * 4, puesto: n % 3, buceo: BUCEO.arao! });
         n++;
-      } else if (it.model === "foca" && it.area === "mar") {
+      } else if (it.model === "foca-anillada" && it.area === "mar") {
         const r = viaje(rutaIcebergFoca(home, at, s), { andar: 0.4, nadar: 1.2, subir: 1, volar: 0 });
         plan.set(it, { tipo: "iceberg", rutas: [r], destinos: ["el pie de hielo del iceberg"], horario: { cadaS: HORARIO_ICEBERG.cadaS, estanciaS: HORARIO_ICEBERG.estanciaS, vuelve: true, desfaseS: 120 + s * 300 }, retraso: 0, puesto: 0 });
         s++;

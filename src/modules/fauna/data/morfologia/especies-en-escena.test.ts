@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MORFOLOGIAS, morfologia } from "./index";
+import { GUARDADAS_POLO_IDS, MORFOLOGIAS, morfologia } from "./index";
 import { conductasDe } from "./conductas-catalogo";
 import { SPECIES } from "@modules/aerial-sanctuary/data/bioma";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
@@ -28,7 +28,7 @@ import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 /** Las crías del catálogo del santuario 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
 const CRIA_DE: Readonly<Record<string, string>> = {
   osezno: "oso-polar",
-  "cria-foca": "foca",
+  "cria-foca": "foca-anillada",
   "polluelo-pinguino": "pinguino",
   "cachorro-malamute": "malamute",
 };
@@ -46,7 +46,7 @@ function especiesEnEscena(): Map<string, string> {
   const add = (id: string, donde: string) => {
     if (!out.has(id)) out.set(id, donde);
   };
-  for (const m of MODELS.filter((x) => x.category === "animal")) add(CRIA_DE[m.id] ?? m.id, `santuario 1, catálogo: ${m.id}`);
+  for (const m of MODELS.filter((x) => x.category === "animal" && !GUARDADAS_POLO_IDS.has(x.id))) add(CRIA_DE[m.id] ?? m.id, `santuario 1, catálogo: ${m.id}`);
   for (const id of Object.values(SPECIES_MODEL)) add(id, "santuario 1, fauna (y los icebergs)");
   for (const id of COLOSALES_S1) add(id, "santuario 1, el globo, el mar y la lengua del glaciar");
   for (const p of PODEROSOS) add(p.morf, `santuario 1, poderoso: ${p.id}`);
@@ -91,7 +91,7 @@ describe("D22: toda especie que aparece en una escena tiene su catálogo propio"
     }
     expect(fallos, fallos.join("\n")).toEqual([]);
     // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
-    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "pinguino", "petrel-niveo", "tortuga", "iguana-marina", "malamute"]) expect(todas.has(id), id).toBe(true);
+    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "foca-anillada", "gaviota-marfil", "arao", "beluga", "tortuga", "iguana-marina", "malamute"]) expect(todas.has(id), id).toBe(true);
   });
 
   it("las hembras con figura propia (las cabras del Karakórum, retiradas de la isla en T81) están en la librería y tienen sus conductas", () => {

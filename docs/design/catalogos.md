@@ -13,7 +13,7 @@ estos catálogos: los objetos del 1 (el catálogo de modelos, `MODELS`, con su f
 [santuario1.md](santuario1.md) §Catálogo) y el catálogo de adopción del 6 ([catalogo-especies.md](catalogo-especies.md)),
 que aquí se cruza por sus especies.
 
-## Santuario 1 (terrestre) (`s1`, 95)
+## Santuario 1 (terrestre) (`s1`, 96)
 
 ### Especies (34)
 
@@ -25,14 +25,14 @@ que aquí se cruza por sus especies.
 | Liebre ártica (Lepus arcticus) | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_hare: 43–70 cm; ADW (Animal Diversity Web), https://animaldiversity.org/accounts/Lepus_arcticus/: 480–600 mm | <https://en.wikipedia.org/wiki/Arctic_hare> |
 | Reno (Rangifer tarandus) | real | Wikipedia, https://en.wikipedia.org/wiki/Reindeer: los machos, 180–214 cm de largo y 159–182 kg | <https://en.wikipedia.org/wiki/Reindeer> |
 | Buey almizclero (Ovibos moschatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Muskox: las hembras, 135–200 cm; los machos, 200–250 cm | <https://en.wikipedia.org/wiki/Muskox> |
-| Foca de Weddell (Leptonychotes weddellii) | real | Wikipedia, https://en.wikipedia.org/wiki/Weddell_seal: miden unos 2,5–3,5 m y pesan 400–600 kg | <https://en.wikipedia.org/wiki/Weddell_seal> |
+| Foca anillada (Pusa hispida) | real | NOAA Fisheries, https://www.fisheries.noaa.gov/species/ringed-seal: miden hasta 1,5 m y pesan 50–70 kg; Wikipedia, https://en.wikipedia.org/wiki/Ringed_seal | <https://www.fisheries.noaa.gov/species/ringed-seal> |
 | Morsa (Odobenus rosmarus) | real | Wikipedia, https://en.wikipedia.org/wiki/Walrus: «Length typically ranges from 2.2 to 3.5 m»; la mayoría pesa 800–1 700 kg | <https://en.wikipedia.org/wiki/Walrus> |
 | Orca (Orcinus orca) | real | Wikipedia, https://en.wikipedia.org/wiki/Orca: los machos, de 6 a 8 m; NOAA Fisheries, https://www.fisheries.noaa.gov/species/killer-whale | <https://en.wikipedia.org/wiki/Orca> |
-| Delfín mular (Tursiops truncatus) | real | NOAA Fisheries, https://www.fisheries.noaa.gov/species/common-bottlenose-dolphin: 1,8–3,8 m | <https://www.fisheries.noaa.gov/species/common-bottlenose-dolphin> |
+| Beluga (Delphinapterus leucas) | real | NOAA Fisheries, https://www.fisheries.noaa.gov/species/beluga-whale: los machos, hasta 4,5–5,5 m; las hembras, algo menos; Wikipedia, https://en.wikipedia.org/wiki/Beluga_whale | <https://www.fisheries.noaa.gov/species/beluga-whale> |
 | Ballena jorobada (Megaptera novaeangliae) | real | Wikipedia, https://en.wikipedia.org/wiki/Humpback_whale: el adulto mide en general 14–15 m; NOAA Fisheries, https://www.fisheries.noaa.gov/species/humpback-whale | <https://en.wikipedia.org/wiki/Humpback_whale> |
+| Arao de Brünnich (Uria lomvia) | real | Wikipedia, https://en.wikipedia.org/wiki/Thick-billed_murre: 40–48 cm, envergadura de 64–75 cm y ~1 kg | <https://en.wikipedia.org/wiki/Thick-billed_murre> |
+| Gaviota marfil (Pagophila eburnea) | real | Wikipedia, https://en.wikipedia.org/wiki/Ivory_gull: 40–43 cm, envergadura de 108–120 cm y 450–700 g | <https://en.wikipedia.org/wiki/Ivory_gull> |
 | Pingüino de Adelia (Pygoscelis adeliae) | real | Wikipedia, https://en.wikipedia.org/wiki/Adélie_penguin: «measuring 70–73 cm in length», 3,8–8,2 kg | <https://en.wikipedia.org/wiki/Adélie_penguin> |
-| Pingüino emperador (Aptenodytes forsteri) | real | Wikipedia, https://en.wikipedia.org/wiki/Emperor_penguin: «Adult emperor penguins are 110–120 cm in length, averaging 115 cm» | <https://en.wikipedia.org/wiki/Emperor_penguin> |
-| Petrel níveo (Pagodroma nivea) | real | Wikipedia, https://en.wikipedia.org/wiki/Snow_petrel: 30–40 cm, envergadura de 75–95 cm | <https://en.wikipedia.org/wiki/Snow_petrel> |
 | Malamute de Alaska (Canis lupus familiaris) | real | nuestro, de AKC, Alaskan Malamute breed standard, https://www.akc.org/dog-breeds/alaskan-malamute/: alzada de 58–64 cm y el cuerpo algo más largo que alto | <https://www.akc.org/dog-breeds/alaskan-malamute/> |
 | Mosca de la fruta (Drosophila melanogaster) | real | Wikipedia, https://en.wikipedia.org/wiki/Drosophila_melanogaster: las hembras miden unos 2,5 mm | <https://en.wikipedia.org/wiki/Drosophila_melanogaster> |
 | Mosca común (Musca domestica) | real | https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf | <https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf> |
@@ -108,7 +108,7 @@ que aquí se cruza por sus especies.
 | El cerdo (emblema) | ficción | Codeship, docs/design/cerdo-gigante.md (su papel; su especie, Cerdo (Sus scrofa domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_pig: «adult pigs… body length of 0.9–1.8 m»; pesan 50–350 kg) | [cerdo-gigante.md](../design/cerdo-gigante.md) |
 | La anaconda (protectora) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Anaconda verde (la colosal del santuario 1) (Eunectes murinus): Wikipedia, Green anaconda, https://en.wikipedia.org/wiki/Green_anaconda: hembras ~4,… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
-### Sitios (12)
+### Sitios (13)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -123,7 +123,8 @@ que aquí se cruza por sus especies.
 | Casquete Este (retirado) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Oeste (salvaje) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Norte salvaje | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
-| La lengua del glaciar | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
+| La lengua del glaciar Petermann | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
+| La costa libre de hielo (Ellesmere) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 
 ## Santuario 1: la sabana del Serengeti (`s1-area2`, 27)
 

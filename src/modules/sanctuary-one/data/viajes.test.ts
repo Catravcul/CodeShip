@@ -12,7 +12,7 @@ const P = planViajes(L.instances, L.towers);
 const plans = (tipo: string) => [...P].filter(([, p]) => p.tipo === tipo);
 
 describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (D29, T41)", () => {
-  const MARINOS = ["ballena", "orca", "delfin", "foca", "morsa"];
+  const MARINOS = ["ballena", "orca", "beluga", "foca-anillada", "morsa"];
   // The globe's water, cell by cell (layout.ts makes its boxes of these cells).
   const enGlobo = (x: number, y: number, z: number) => GLOBE.layers.some((l) => l.y0 <= y && l.y1 >= y && l.cells.has(globeCell(x, z).join(",")));
   /** One of each family (its members share its ways). */
@@ -127,13 +127,13 @@ describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (
     expect(Object.keys(COMIDA_MARINA).sort()).toEqual([...MARINOS].sort());
   });
 
-  it("cada especie marina respira y bucea como la real, con su fuente; saltan la ballena, la orca, el delfín y el pingüino", () => {
+  it("cada especie marina respira y bucea como la real, con su fuente; saltan la ballena y la orca (K8: el delfín y el pingüino se guardaron)", () => {
     for (const [id, b] of Object.entries(BUCEO)) {
       expect(b.fuente, id).toMatch(/real|supuesto/);
       expect(b.buceoS).toBeGreaterThan(b.superficieS);
     }
     const saltan = Object.entries(BUCEO).filter(([, b]) => b.saltaCada > 0).map(([id]) => id).sort();
-    expect(saltan).toEqual(["ballena", "delfin", "orca", "pinguino"]);
+    expect(saltan).toEqual(["ballena", "orca"]);
   });
 });
 
@@ -151,7 +151,7 @@ describe("los terrestres viajan entre casquetes e isla y suben a la cima a por s
         expect(end.y).toBeCloseTo(t.rootHeight);
         const food = L.instances.find((q) => q.model === p.comida!.modelo && Math.hypot(q.x - end.x, q.z - end.z) < 0.01 && Math.abs(q.y - end.y) < 0.01);
         expect(food, `${it.name}: ${p.comida!.que} en ${t.building}`).toBeDefined();
-        if (it.life!.species === "SnowPetrel") continue;
+        if (it.life!.species === "IvoryGull") continue;
         // Walking only on land and ice; a long way (across caps); up its trunk swimming.
         for (const q of r.puntos.slice(1)) if (q.modo === "andar" && q.y === 0) expect(onLand(q.x, q.z) || L.towers.some((tw) => q.x >= tw.base.x0 && q.x <= tw.base.x1 && q.z >= tw.base.z0 && q.z <= tw.base.z1), `${it.name} anda sobre el agua`).toBe(true);
         expect(r.largo).toBeGreaterThan(400);
@@ -178,16 +178,16 @@ describe("los terrestres viajan entre casquetes e isla y suben a la cima a por s
 });
 
 describe("el iceberg varado, habitado y con rutinas (pendiente de T30)", () => {
-  it("sus pingüinos bajan la rampa, se tiran al agua y vuelven; sus focas salen a descansar al pie de hielo", () => {
+  it("sus araos bajan la rampa, se tiran al agua y vuelven; sus focas anilladas salen a descansar al pie de hielo (K8)", () => {
     const ib = plans("iceberg");
-    const pen = ib.filter(([it]) => it.model === "pinguino");
+    const pen = ib.filter(([it]) => it.model === "arao");
     expect(pen.length).toBeGreaterThan(8);
     for (const [, p] of pen) {
       const pts = p.rutas[0]!.puntos;
       expect(pts.some((q) => q.modo === "nadar")).toBe(true);
       expect(Math.max(...pts.map((q) => q.y)) - Math.min(...pts.map((q) => q.y))).toBeGreaterThan(30);
     }
-    expect(ib.filter(([it]) => it.model === "foca").length).toBe(2);
+    expect(ib.filter(([it]) => it.model === "foca-anillada").length).toBe(2);
   });
 });
 

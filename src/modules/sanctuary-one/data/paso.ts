@@ -31,7 +31,8 @@ export const NEEDED = { w: LARGEST_SUB.x + 2 * PASSAGE.beside, h: LARGEST_SUB.y 
  * especial… el que tiene la residencia? … al tener un piso en la cima más grande… el tronco más grande»). The marine
  * species that swim up the trunks to their top (viajes.ts COMIDA_MARINA; a test checks none is left out).
  */
-export const MARINOS_TRONCO = ["ballena", "orca", "delfin", "foca", "morsa"] as const;
+/** K8: the Arctic ones (the bottlenose dolphin and the Weddell seal are kept for a future biome: guardadas-polo.ts). */
+export const MARINOS_TRONCO = ["ballena", "orca", "beluga", "foca-anillada", "morsa"] as const;
 
 /**
  * Each of them grown, at its outdoor scale (D82, D175: ×2 with no cap), m, and the trunk side it needs (ours): its

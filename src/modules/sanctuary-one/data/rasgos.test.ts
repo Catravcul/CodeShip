@@ -20,15 +20,15 @@ describe("sanctuary 1's food chain, by stats", () => {
     expect(can("Wolf", "MuskOx")).toBe(false);
     expect(can("Wolf", "MuskOx", 1, false, 2)).toBe(true);
     expect(can("Wolf", "Reindeer")).toBe(true);
-    expect(can("Bear", "Seal", 1, true)).toBe(true);
+    expect(can("Bear", "RingedSeal", 1, true)).toBe(true);
     expect(can("Bear", "Walrus", 0.5, true)).toBe(true);
-    expect(can("Orca", "Seal", 1, true)).toBe(true);
-    expect(can("Orca", "Penguin", 1, true)).toBe(true);
-    expect(can("Orca", "Penguin", 1, false)).toBe(false);
+    expect(can("Orca", "RingedSeal", 1, true)).toBe(true);
+    expect(can("Orca", "RingedSeal", 1, false)).toBe(false);
     expect(can("Orca", "Whale", 1, true, 3)).toBe(false);
     expect(can("ArcticFox", "ArcticHare", 0.3)).toBe(true);
-    expect(can("Seal", "Penguin", 1, true)).toBe(false);
-    expect(can("Walrus", "Seal", 1, true)).toBe(false);
+    expect(can("ArcticFox", "Murre", 1)).toBe(true);
+    expect(can("RingedSeal", "Murre", 1, true)).toBe(false);
+    expect(can("Walrus", "RingedSeal", 1, true)).toBe(false);
   });
 
   it("the timid fear Doménica; the bear, the wolf pack and the orca do not", () => {

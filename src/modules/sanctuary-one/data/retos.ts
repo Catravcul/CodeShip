@@ -383,13 +383,14 @@ export const ANIMALES: Readonly<Record<string, AnimalCare>> = {
     mind: mind("pinguino", "la colonia", "guarda el turno", ["si (otro pingüino come) → espera", "avanza un paso", "come su pescado"]),
   },
   ave: {
-    feed: p("vigilar-petrel", "Vigilar la colonia de petreles", "alimentar-animal", "compania", "La colonia anida en el nunatak", [
+    // K8: the seabird colony (ivory gulls on the nunatak, guillemots on their ledges; the snow petrels' until then; the id stays).
+    feed: p("vigilar-petrel", "Vigilar la colonia de aves marinas", "alimentar-animal", "compania", "La colonia anida en el nunatak o en la cornisa", [
       "acércate solo hasta la distancia de seguridad",
       "cuenta los nidos ocupados con los prismáticos",
       "apunta huevos y pollos a la vista",
       "aléjate sin hacer ruido",
-    ], ["sube al nido para contar los huevos"], "SCAR, Code of Conduct for Wildlife Watching in the Antarctic (2021)"),
-    mind: mind("petrel", "los petreles", "avisa de la ventisca", ["si (cae la presión) → grita", "vuela hacia el santuario", "se refugia en el nunatak"]),
+    ], ["sube al nido para contar los huevos"], "AECO, Guidelines for visitors to the Arctic: aves (distancia, sin ruido); antes, SCAR, Code of Conduct for Wildlife Watching in the Antarctic (2021)"),
+    mind: mind("petrel", "las aves marinas", "avisa de la ventisca", ["si (cae la presión) → grita", "vuela hacia el santuario", "se refugia en su colonia"]),
   },
   cria: {
     feed: p("biberon-cria", "Dar el biberón a una cría", "alimentar-animal", "compania", "La pizarra de tomas dice que toca", [

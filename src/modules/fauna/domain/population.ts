@@ -11,18 +11,25 @@ export const ANIMALS_PER_HUMAN = 3;
 export const LEVEL_SHARE: Readonly<Record<Trophic, number>> = { presa: 0.7, meso: 0.22, apice: 0.08 };
 
 export const PER_HUMAN: Readonly<Record<string, number>> = {
-  Bear: 0.3, Penguin: 1.2, Seal: 0.6, Whale: 0.2, Orca: 0.1, Wolf: 0.3,
-  SnowPetrel: 0.55, Walrus: 0.3, EmperorPenguin: 0.8, Reindeer: 0.6, MuskOx: 0.3, ArcticHare: 0.5, ArcticFox: 0.2,
+  Bear: 0.3, Murre: 2, RingedSeal: 0.6, Whale: 0.2, Orca: 0.1, Wolf: 0.3,
+  IvoryGull: 0.55, Walrus: 0.3, Reindeer: 0.6, MuskOx: 0.3, ArcticHare: 0.5, ArcticFox: 0.2,
 };
+/**
+ * K8 (Berón 2026-12-16): sanctuary 1's polar area is Arctic. Cold Sanctuary's Antarctic ones are kept for a future biome
+ * (fauna/data/morfologia/guardadas-polo.ts) with their weights, out of the plan; their Arctic pairs take their place:
+ * the ringed seal the Weddell seal's (Seal), the Brünnich's guillemot both penguins' (Penguin 1,2 + EmperorPenguin
+ * 0,8), the ivory gull the snow petrel's (SnowPetrel).
+ */
+export const PER_HUMAN_GUARDADAS: Readonly<Record<string, number>> = { Seal: 0.6, Penguin: 1.2, EmperorPenguin: 0.8, SnowPetrel: 0.55 };
 
 /** Family groups of each species in the scene (PopulationPlan.Groups). */
 export const GROUPS: Readonly<Record<string, number>> = {
-  Bear: 1, Seal: 3, Whale: 2, Penguin: 2, Orca: 1, SnowPetrel: 1, Walrus: 2, EmperorPenguin: 2, Reindeer: 2, MuskOx: 1, ArcticHare: 2, ArcticFox: 1, Wolf: 1,
+  Bear: 1, RingedSeal: 3, Whale: 2, Murre: 2, Orca: 1, IvoryGull: 1, Walrus: 2, Reindeer: 2, MuskOx: 1, ArcticHare: 2, ArcticFox: 1, Wolf: 1,
 };
 
 const LEVEL: Readonly<Record<string, Trophic>> = {
-  Penguin: "presa", EmperorPenguin: "presa", SnowPetrel: "presa", Reindeer: "presa", MuskOx: "presa", ArcticHare: "presa",
-  Seal: "meso", Walrus: "meso", Whale: "meso", ArcticFox: "meso",
+  Murre: "presa", IvoryGull: "presa", Reindeer: "presa", MuskOx: "presa", ArcticHare: "presa",
+  RingedSeal: "meso", Walrus: "meso", Whale: "meso", ArcticFox: "meso",
   Bear: "apice", Wolf: "apice", Orca: "apice",
 };
 

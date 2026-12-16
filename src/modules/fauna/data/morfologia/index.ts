@@ -1,6 +1,8 @@
 import { INSECTOS_NAVE } from "./insectos-nave";
 import { ANIMALES_S1 } from "./santuario1";
 import { ANIMALES_S1_MAS } from "./santuario1-mas";
+import { ANIMALES_S1_ARTICO } from "./santuario1-artico";
+import { GUARDADAS_POLO } from "./guardadas-polo";
 import { FASES_INSECTO } from "./insecto-fases";
 import { PULPO } from "./pulpo";
 import { HEMBRAS_S3, MAMIFEROS_S3 } from "./santuario3-mamiferos";
@@ -23,7 +25,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, KRAKEN, DRAGON, ...EXPLOTADOS, ...FAUNA_SABANA_MORF];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, KRAKEN, DRAGON, ...EXPLOTADOS, ...FAUNA_SABANA_MORF];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en
@@ -31,6 +33,14 @@ export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES
  * forma (magia/data/formas.ts `SIN_FORMA`).
  */
 export const RETIRADAS_S3: ReadonlySet<string> = new Set([...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3].map((m) => m.id));
+
+/**
+ * K8 (Berón 2026-12-16): las especies del área polar del 1 que no son del Ártico, guardadas para un futuro bioma
+ * (`guardadas-polo.ts`, con su porqué y cómo vuelven). Como `RETIRADAS_S3`: siguen en la librería, pero no salen en la
+ * fauna del área ni son forma del cambio de forma.
+ */
+export const GUARDADAS_POLO_IDS: ReadonlySet<string> = new Set(GUARDADAS_POLO.map((g) => g.morf));
+export { GUARDADAS_POLO } from "./guardadas-polo";
 
 const POR_ID = new Map(MORFOLOGIAS.map((m) => [m.id, m]));
 export const morfologia = (id: string): Morfologia | undefined => POR_ID.get(id);

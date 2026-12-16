@@ -1,10 +1,13 @@
 # docs/testing.md «En el CI»: comprobaciones rápidas en un trabajo y los recorridos de experiencia repartidos en
 # trozos paralelos (antes, en serie, ~3 h por ejecución). El repo es público: los minutos de GitHub Actions no cuestan.
+# Solo corre en los PR hacia `main` (los de la rama paraguas `integracion`) y en `main`: los PR a `integracion` se
+# fusionan tras el revisor y las comprobaciones locales, sin CI (docs/agentes.md «Ramas y CI»).
 name: CI
 on:
   push:
-    branches: [develop, rehacer-threejs, integracion]
+    branches: [main]
   pull_request:
+    branches: [main]
 concurrency:
   # A newer commit to the same branch (or PR) cancels the older run.
   group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
@@ -16,8 +19,6 @@ env:
   TZ: UTC
 jobs:
   cambios:
-    # A PR whose head is `integracion` is already tested by the push to `integracion`.
-    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'integracion' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

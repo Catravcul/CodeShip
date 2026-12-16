@@ -1,0 +1,319 @@
+import { fact, type Fact } from "@modules/aerial-sanctuary/data/sources";
+import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
+import { FENOMENOS_BORDE, LIMITES_FONDO } from "@modules/aerial-sanctuary/data/limites-fondo";
+import type { LimiteNatural } from "../domain/limite-escalonado";
+import type { TextosProteccion } from "../application/proteccion-viva";
+
+/**
+ * LA PROTECCIÓN DE CADA SANTUARIO (O7, O7b; Berón 2026-12-16 17:37: «estás corrientes son artificiales y sirven como
+ * protección del sanctuary, cada sanctuary debe tener su protección natural/artificial… van en escalada de modo que
+ * alguien que se acerque va sintiendo el movimiento y evita acercarse más, de ese modo ningún animal es afectado»).
+ *
+ * Todas con el mismo límite escalonado (`domain/limite-escalonado.ts`) y el mismo dibujo (columnas que giran y la
+ * corriente alrededor de ella, `adapters/three/fondo-torbellinos.ts`, con la paleta de cada una): pasada la calma, una
+ * banda de aviso que la mece y la empuja suave (menos que su paso más lento: se nota y se puede seguir), luego una banda
+ * que empuja cada vez más y al final la devuelve (80 m/s: más que cualquier marcha, 72 m/s volando a ×9). Cada una,
+ * calculada para que quepa todo lo que vive dentro (su guardián en su ronda, su fauna): ningún animal entra en ella
+ * (`protecciones.test.ts`). Los fenómenos que imitan, reales con su fuente; su fuerza y su forma de anillo, nuestras.
+ */
+const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
+
+/** El color del polvo de sus columnas y de la corriente (RGB 0–1) y el de sus chispas (una de cada siete motas). */
+export interface PaletaProteccion {
+  readonly polvo: readonly [number, number, number];
+  readonly chispa: readonly [number, number, number];
+}
+
+export interface Proteccion {
+  /** La escena o área (`hielo`, `sabana`, `fondo`, `nave`, `reino`, `isla`, o el santuario aún sin construir). */
+  readonly id: string;
+  readonly santuario: 1 | 2 | 3 | 4 | 5 | 6 | 8;
+  readonly nombre: string;
+  readonly estado: "hecha" | "propuesta" | "no-hace-falta";
+  readonly tipo: "natural" | "artificial";
+  /** Qué es y cómo se ve. */
+  readonly que: string;
+  /** Por qué esa y no otra (el fenómeno del sitio). */
+  readonly porque: string;
+  readonly fenomenos: readonly Fact<string>[];
+  readonly limite?: LimiteNatural;
+  readonly textos?: TextosProteccion;
+  readonly paleta?: PaletaProteccion;
+}
+
+const exagerado = (que: string): Fact<string> =>
+  fact(`${que}: su fuerza (hasta 80 m/s), su anillo alrededor de todo y que crezca en escalada`, "ficcion", "nuestro (Berón 2026-12-16: «cada sanctuary debe tener su protección natural/artificial… van en escalada»)");
+
+/** Las bandas comunes (m/s): el aviso, menos que su paso más lento (1,6 m/s andando); el tope, más que cualquier marcha. */
+const AVISO_MS = 0.6;
+const TOPE_MS = 80;
+
+// ── El santuario 1, el hielo: el piteraq ──────────────────────────────────────────────────────────────────────────────
+
+/**
+ * El área polar del 1 (el estrecho de Nares): todo lo suyo cabe en 1 030 m del centro (la anaconda en su recorrido, el
+ * más lejano; la fauna, hasta 740 m; los suelos, 813 m): la calma, hasta 1 200 m. El mar llega a 4 km.
+ */
+export const LIMITE_HIELO: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 1200,
+  bandaAviso: 300,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 500,
+  techoCalma: Infinity,
+  bandaTecho: 0,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.35,
+  pasoTorbellino: 90,
+  anchoTorbellino: 14,
+};
+
+const HIELO: Proteccion = {
+  id: "hielo",
+  santuario: 1,
+  nombre: "El piteraq (el viento que baja del hielo)",
+  estado: "hecha",
+  tipo: "natural",
+  que: "pasado el hielo y el mar de las ballenas, la nieve empieza a correr a ras del suelo y a girar en remolinos de nieve; más allá, la ventisca del viento catabático empuja de vuelta hacia el santuario, en tierra, en el agua y en el aire",
+  porque: "el viento del Ártico de verdad: el aire frío y pesado que cae del casquete de Groenlandia por los fiordos (el piteraq) y se encauza por el estrecho de Nares",
+  fenomenos: [
+    fact("el piteraq: el viento catabático que baja del casquete de Groenlandia, de 50 a 80 m/s (el de Tasiilaq de 1970, ~90 m/s)", "real", `${W("Piteraq")}; ${W("Katabatic_wind")}`),
+    fact("el viento encauzado por el estrecho de Nares: chorros de bajo nivel a lo largo del canal", "real", "Samelson y Barbour 2008, «Low-level jets, orographic effects, and extreme events in Nares Strait», Monthly Weather Review 136: 4746–4759"),
+    fact("remolinos de nieve (snow devils): torbellinos como los de polvo, de nieve levantada", "real", W("Dust_devil")),
+    exagerado("el viento"),
+  ],
+  limite: LIMITE_HIELO,
+  textos: {
+    lado: {
+      1: "La nieve empieza a correr y a girar a tu alrededor: es el piteraq, la protección del santuario, un viento que baja del hielo y crece si sigues. Los animales no pasan de aquí.",
+      2: "La ventisca te empuja de vuelta hacia el santuario, cada vez más.",
+      3: "El piteraq te devuelve: más allá no se pasa (la protección del santuario).",
+    },
+  },
+  paleta: { polvo: [0.93, 0.96, 1], chispa: [0.7, 0.85, 1] },
+};
+
+// ── El santuario 1, la sabana: los remolinos de polvo y el haboob ─────────────────────────────────────────────────────
+
+/**
+ * La sabana (cuadrada, de 15 km): un cuadrado de esquinas redondas (forma 6) para que quepan los kopjes de Moru en su
+ * esquina (a 6 555 m en esa norma; el deinoterio, a 5 576 m): la calma, hasta 6 650 m; el tope, a 7 400 m, dentro del
+ * terreno (7 500 m).
+ */
+export const LIMITE_SABANA: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 6650,
+  bandaAviso: 250,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 500,
+  techoCalma: Infinity,
+  bandaTecho: 0,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.5,
+  pasoTorbellino: 140,
+  anchoTorbellino: 22,
+  forma: 6,
+};
+
+const SABANA: Proteccion = {
+  id: "sabana",
+  santuario: 1,
+  nombre: "Los remolinos de polvo y el haboob",
+  estado: "hecha",
+  tipo: "natural",
+  que: "en el borde de la sabana, remolinos de polvo cada vez más grandes y, detrás, el muro de polvo de una tormenta que empuja de vuelta",
+  porque: "lo que se ve en la sabana seca: las tolvaneras (remolinos de polvo) en las horas de calor y las tormentas de polvo de los frentes de tormenta; un río habría cortado la migración, y el viento no hiere a nadie",
+  fenomenos: [
+    fact("remolinos de polvo: de menos de 1 m a 90 m de ancho y de pocos metros a más de 1 km de alto, con vientos de ~20 m/s (los grandes, más de 27 m/s)", "real", W("Dust_devil")),
+    fact("el haboob: el muro de polvo que levanta la corriente descendente de una tormenta", "real", W("Haboob")),
+    exagerado("los remolinos y el muro de polvo"),
+  ],
+  limite: LIMITE_SABANA,
+  textos: {
+    lado: {
+      1: "El polvo empieza a girar en remolinos a tu alrededor: es la protección del santuario, un viento que crece si sigues. Los animales no pasan de aquí.",
+      2: "El muro de polvo te empuja de vuelta hacia la sabana, cada vez más.",
+      3: "La tormenta de polvo te devuelve: más allá no se pasa (la protección del santuario).",
+    },
+  },
+  paleta: { polvo: [0.74, 0.56, 0.36], chispa: [0.95, 0.82, 0.55] },
+};
+
+// ── El santuario 2: el fondo (O7) y la nave ───────────────────────────────────────────────────────────────────────────
+
+const FONDO: Proteccion = {
+  id: "fondo",
+  santuario: 2,
+  nombre: "La corriente del borde del fondo",
+  estado: "hecha",
+  tipo: "artificial",
+  que: "el fondo de la fosa: la corriente artificial del borde (torbellinos de lado y la gran ola interna arriba), en escalada",
+  porque: "Berón (O7): «estás corrientes son artificiales y sirven como protección del sanctuary»; imitan las tormentas bentónicas y las olas internas gigantes",
+  fenomenos: [FENOMENOS_BORDE.torbellinos, FENOMENOS_BORDE.olaGigante, FENOMENOS_BORDE.exagerado, FENOMENOS_BORDE.artificial],
+  limite: LIMITES_FONDO,
+  textos: {
+    lado: {
+      1: "El agua empieza a mecerte: es la protección del santuario, una corriente artificial (los torbellinos) que crece si sigues. Los animales no pasan de aquí.",
+      2: "Los torbellinos te empujan hacia dentro y de lado, cada vez más.",
+      3: "La corriente te devuelve: más allá no se pasa (la protección del santuario).",
+    },
+    arriba: {
+      1: "El agua empieza a mecerte: es la protección del santuario, una corriente artificial (la gran ola interna) que crece si sigues. Los animales no pasan de aquí.",
+      2: "La gran ola interna te empuja hacia abajo, cada vez más.",
+      3: "La gran ola interna te baja: más arriba no se pasa (la protección del santuario).",
+    },
+  },
+  paleta: { polvo: [0.5, 0.4, 0.28], chispa: [0.35, 0.8, 1] },
+};
+
+const NAVE: Proteccion = {
+  id: "nave",
+  santuario: 2,
+  nombre: "La montaña",
+  estado: "no-hace-falta",
+  tipo: "natural",
+  que: "la nave está dentro de la montaña, llena de agua: su casco la cierra y solo se sale por las compuertas (la de arriba lleva al fondo, que tiene la suya)",
+  porque: "no tiene borde abierto: nada que proteger más allá de su pared",
+  fenomenos: [],
+};
+
+// ── El santuario 3: el reino de las nubes y la isla ───────────────────────────────────────────────────────────────────
+
+/**
+ * El reino, a 40 km: alrededor del centro de los pisos, el dragón ronda hasta 7 585 m (su cuerpo entero): la calma, hasta
+ * 7 800 m. Sin techo (por debajo, la puerta a la isla).
+ */
+export const LIMITE_REINO: LimiteNatural = {
+  centro: { x: CENTRO_NUBES.x, z: CENTRO_NUBES.z },
+  radioCalma: 7800,
+  bandaAviso: 400,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 800,
+  techoCalma: Infinity,
+  bandaTecho: 0,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.6,
+  pasoTorbellino: 160,
+  anchoTorbellino: 30,
+};
+
+const REINO: Proteccion = {
+  id: "reino",
+  santuario: 3,
+  nombre: "El viento de la membrana",
+  estado: "hecha",
+  tipo: "artificial",
+  que: "en el borde de la membrana del reino, el viento de la estratosfera entra en remolinos de cristales de hielo que la sacuden (turbulencia) y, más allá, la corriente la devuelve",
+  porque: "el aire a 1 atm del reino es la membrana mágica de Cold Sanctuary (ficción): su borde es artificial; imita los vientos de la estratosfera tropical y la turbulencia en aire claro",
+  fenomenos: [
+    fact("los vientos zonales de la estratosfera tropical: la oscilación cuasi bienal, de hasta ~30 m/s (el este más fuerte medido a 30 hPa, 29,6 m/s)", "real", `${W("Quasi-biennial_oscillation")}; Baldwin et al. 2001, «The quasi-biennial oscillation», Reviews of Geophysics 39: 179–229`),
+    fact("la turbulencia en aire claro y las ondas de Kelvin-Helmholtz, donde dos capas de aire se cizallan", "real", `${W("Clear-air_turbulence")}; ${W("Kelvin–Helmholtz_instability")}`),
+    fact("el borde es artificial: la membrana del reino (su aire a 1 atm, ficción) que mueve el aire de fuera en escalada", "ficcion", "Cold Sanctuary (la membrana mágica); Berón 2026-12-16 (O7): las protecciones, naturales o artificiales"),
+    exagerado("el viento"),
+  ],
+  limite: LIMITE_REINO,
+  textos: {
+    lado: {
+      1: "El aire empieza a sacudirte y el hielo gira a tu alrededor: es el borde de la membrana del reino, la protección del santuario, que crece si sigues. Los animales no pasan de aquí.",
+      2: "El viento de la estratosfera te empuja de vuelta hacia los pisos, cada vez más.",
+      3: "La corriente de la membrana te devuelve: más allá no se pasa (la protección del santuario).",
+    },
+  },
+  paleta: { polvo: [0.86, 0.92, 1], chispa: [1, 0.9, 0.98] },
+};
+
+/**
+ * La isla: alrededor de su cumbre, el quetzalcoatlus ronda hasta 7 136 m: la calma, hasta 7 300 m; el tope, a 8 500 m (el
+ * mar del 3 llega hasta allí: `data/layout.ts` `SEA`).
+ */
+export const LIMITE_ISLA: LimiteNatural = {
+  centro: { x: CENTRO_NUBES.x, z: CENTRO_NUBES.z },
+  radioCalma: 7300,
+  bandaAviso: 400,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 800,
+  techoCalma: Infinity,
+  bandaTecho: 0,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.6,
+  pasoTorbellino: 150,
+  anchoTorbellino: 20,
+};
+
+const ISLA: Proteccion = {
+  id: "isla",
+  santuario: 3,
+  nombre: "Las trombas marinas",
+  estado: "hecha",
+  tipo: "natural",
+  que: "mar adentro, trombas marinas cada vez más grandes; la marejada y su viento la mecen y luego la devuelven hacia la isla, nadando o volando",
+  porque: "en el mar tropical, las trombas de buen tiempo son lo que de verdad se levanta del agua en columnas; el viento no hiere a nadie",
+  fenomenos: [
+    fact("trombas marinas de buen tiempo: columnas de agua pulverizada que duran menos de 20 minutos, con vientos de menos de 30 m/s", "real", W("Waterspout")),
+    exagerado("las trombas"),
+  ],
+  limite: LIMITE_ISLA,
+  textos: {
+    lado: {
+      1: "El mar se encrespa y el agua gira en trombas: es la protección del santuario, un viento que crece si sigues. Los animales no pasan de aquí.",
+      2: "Las trombas y su viento te empujan de vuelta hacia la isla, cada vez más.",
+      3: "El viento de las trombas te devuelve: más allá no se pasa (la protección del santuario).",
+    },
+  },
+  paleta: { polvo: [0.85, 0.92, 0.95], chispa: [0.55, 0.8, 0.95] },
+};
+
+// ── Los santuarios aún sin construir: la propuesta, con su porqué ─────────────────────────────────────────────────────
+
+const PROPUESTAS: readonly Proteccion[] = [
+  {
+    id: "subterraneo",
+    santuario: 4,
+    nombre: "El aliento de la roca",
+    estado: "propuesta",
+    tipo: "natural",
+    que: "fuera de las galerías del santuario, el aire de la roca se calienta y se carga de vapor: primero bochorno y niebla que se mueve, luego una corriente de aire caliente que empuja de vuelta",
+    porque: "es un descenso por roca cada vez más caliente: el gradiente geotérmico y las cuevas calientes y húmedas (Naica, ~45–58 °C y ~100 % de humedad) avisan solas; el aire en movimiento no hiere a nadie si se retira",
+    fenomenos: [fact("la cueva de los cristales de Naica: ~45–58 °C con humedad cercana al 100 %", "real", W("Cave_of_the_Crystals")), fact("el gradiente geotérmico, ~25–30 °C por km", "real", W("Geothermal_gradient"))],
+  },
+  {
+    id: "nucleo",
+    santuario: 5,
+    nombre: "Las plumas de la lava",
+    estado: "propuesta",
+    tipo: "natural",
+    que: "alrededor del castillo sobre el diamante, la lava empieza a hervir en burbujas y a levantar calor; más allá, plumas de convección que empujan de vuelta; en el mundo invertido, el viento del sol de plasma",
+    porque: "un castillo que flota en lava: la convección de la lava (sus plumas y su corriente) es su borde natural",
+    fenomenos: [fact("la convección del manto y las plumas", "real", `${W("Mantle_convection")}; ${W("Mantle_plume")}`)],
+  },
+  {
+    id: "espacio",
+    santuario: 6,
+    nombre: "El escudo de partículas de Bennu",
+    estado: "propuesta",
+    tipo: "artificial",
+    que: "lejos de la nodriza, la estación y los asteroides, una nube de partículas que choca suave con el traje (aviso) y luego los propulsores de la estación que la devuelven",
+    porque: "en órbita no hay viento: Bennu suelta partículas de verdad (las vio OSIRIS-REx); el empuje, de propulsores, es artificial",
+    fenomenos: [fact("Bennu expulsa partículas de su superficie", "real", "Lauretta et al. 2019, «Episodes of particle ejection from the surface of the active asteroid (101955) Bennu», Science 366: eaay3544")],
+  },
+  {
+    id: "sol",
+    santuario: 8,
+    nombre: "Los bucles magnéticos",
+    estado: "propuesta",
+    tipo: "natural",
+    que: "fuera de la región activa, el plasma empieza a fluir por los bucles del campo (aviso: tira de lado) y más allá los bucles la devuelven a lo largo de sus líneas",
+    porque: "en el Sol el plasma sigue las líneas del campo magnético: los bucles coronales son el borde natural de una región activa",
+    fenomenos: [fact("los bucles coronales: plasma atrapado a lo largo de las líneas del campo", "real", W("Coronal_loop"))],
+  },
+];
+
+/** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, FONDO, NAVE, REINO, ISLA, ...PROPUESTAS];
+
+/** La de un área (`hielo`, `sabana`, `fondo`, `reino`, `isla`). */
+export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion } {
+  const p = PROTECCIONES_SANTUARIOS.find((q) => q.id === id);
+  if (!p?.limite || !p.textos || !p.paleta) throw new Error(`Sin protección hecha: ${id}`);
+  return p as Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion };
+}

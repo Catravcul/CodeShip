@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { torbellinosCerca, type LimiteNatural, type Torbellino } from "@modules/aerial-sanctuary/domain/limites-fondo";
+import { torbellinosCerca, type LimiteNatural, type Torbellino } from "@modules/protecciones/domain/limite-escalonado";
+import type { PaletaProteccion } from "@modules/protecciones/data/protecciones";
 
 /**
  * LOS TORBELLINOS DEL BORDE DEL FONDO, dibujados (Berón 2026-12-16 13:31: «torbellinos y otros fenómenos naturales
@@ -13,6 +14,10 @@ import { torbellinosCerca, type LimiteNatural, type Torbellino } from "@modules/
  * fuertes como para ser visibles además van en escalada»): más columnas, más densas y vistas de más lejos; las del aviso,
  * pequeñas y lentas; y **la corriente** alrededor de ella (`estela`): sedimento y plancton arrastrados por el agua que la
  * empuja, que se ven en cuanto empieza a mecerla y cada vez más densos y rápidos.
+ *
+ * O7b: el mismo dibujo para la protección de cada santuario (protecciones/data/protecciones.ts), con su paleta: los
+ * remolinos de nieve del piteraq (el hielo del 1), los de polvo (la sabana), los de cristales de hielo (el reino del 3) y
+ * las trombas marinas (la isla).
  */
 const MAX_COLUMNAS = 10;
 const POR_COLUMNA = 900;
@@ -44,6 +49,9 @@ export class TorbellinosVista {
     private readonly suelo: (x: number, z: number) => number,
     material: THREE.PointsMaterial,
     materialEstela: THREE.PointsMaterial = material,
+    /** O7b: los colores de su protección (sin ella, los del fondo: sedimento pardo y plancton azul). */
+    private readonly paleta: PaletaProteccion = { polvo: [0.5, 0.4, 0.28], chispa: [0.35, 0.8, 1] },
+    nombre = "fondo",
   ) {
     const n = MAX_COLUMNAS * POR_COLUMNA;
     this.pos = new Float32Array(n * 3);
@@ -54,7 +62,7 @@ export class TorbellinosVista {
     g.setAttribute("color", new THREE.BufferAttribute(this.col, 4));
     this.points = new THREE.Points(g, material);
     this.points.frustumCulled = false;
-    this.points.name = "fondo-torbellinos";
+    this.points.name = `${nombre}-torbellinos`;
     this.epos = new Float32Array(ESTELA * 3);
     this.ecol = new Float32Array(ESTELA * 4);
     for (let i = 0; i < ESTELA; i++) this.epos.set([(h(i, 21) - 0.5) * ESTELA_M, (h(i, 22) - 0.5) * ESTELA_M * 0.5, (h(i, 23) - 0.5) * ESTELA_M], i * 3);
@@ -63,7 +71,7 @@ export class TorbellinosVista {
     ge.setAttribute("color", new THREE.BufferAttribute(this.ecol, 4));
     this.estela = new THREE.Points(ge, materialEstela);
     this.estela.frustumCulled = false;
-    this.estela.name = "fondo-corriente";
+    this.estela.name = `${nombre}-corriente`;
   }
 
   /**
@@ -96,8 +104,10 @@ export class TorbellinosVista {
       y = Math.max(y, this.suelo(x, z) + 0.3);
       this.epos.set([x, y, z], i * 3);
       const b = i < visibles ? (0.45 + 0.5 * h(i, 25)) * Math.min(1, 0.4 + mece) : 0;
-      if (i % 6 === 0) this.ecol.set([0.35, 0.8, 1, b], i * 4);
-      else this.ecol.set([0.5, 0.4, 0.28, b * 0.9], i * 4);
+      const [cr, cg, cb] = this.paleta.chispa;
+      const [pr, pg, pb] = this.paleta.polvo;
+      if (i % 6 === 0) this.ecol.set([cr, cg, cb, b], i * 4);
+      else this.ecol.set([pr, pg, pb, b * 0.9], i * 4);
     }
     this.estela.geometry.getAttribute("position").needsUpdate = true;
     this.estela.geometry.getAttribute("color").needsUpdate = true;
@@ -140,10 +150,14 @@ export class TorbellinosVista {
         const borde = Math.min(1, sube / 20, (2 * ALTO_VISTO - sube) / 20);
         if (j % 7 === 0) {
           const b = borde * Math.max(0, Math.sin(t * 3 + s)) ** 4;
-          this.col.set([0.35, 0.8, 1, b], i * 4);
+          const [cr, cg, cb] = this.paleta.chispa;
+          this.col.set([cr, cg, cb, b], i * 4);
         } else {
           const b = borde * (0.6 + 0.4 * h(s, 5)) * (0.7 + 0.3 * c.fuerza);
-          this.col.set([0.46 + 0.1 * h(s, 6), 0.37 + 0.08 * h(s, 6), 0.26, b], i * 4);
+          // Each mote a little lighter or darker than its dust (as the sediment's 0,46–0,56).
+          const k = 0.92 + 0.2 * h(s, 6);
+          const [pr, pg, pb] = this.paleta.polvo;
+          this.col.set([Math.min(1, pr * k), Math.min(1, pg * k), Math.min(1, pb * k), b], i * 4);
         }
       }
     }

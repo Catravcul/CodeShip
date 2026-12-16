@@ -122,6 +122,13 @@ export const RETIRADO_S3 = {
 export const areaRetirada = (id: string): boolean => RETIRADO_S3.areas.some((a) => id === a || id.startsWith(`${a}:`));
 
 /**
+ * O7b: on the island the sea reaches this far from the plan's middle (m; before, 4 km): out to its protection, the
+ * waterspouts (protecciones/data/protecciones.ts `LIMITE_ISLA`), so she always swims into them, never off the sea's
+ * edge. Only the island's world: the plan's sea (data/layout.ts) keeps its 4 km (the 2's hall is beyond it).
+ */
+export const MAR_ISLA_M = 11000;
+
+/**
  * The walk world of one zone: only what is in it (floors and waters by their area's zone or their place; solids by their
  * place), less what is gone (D118, D119). In the kingdom, no ground (the mountain is the island's), no sea, and under it
  * all a floor of the VOID (`reino:vacio`: the kingdom's membrane, FICCIÓN), `UMBRAL_ZONAS.fondoM` under the door's
@@ -131,7 +138,9 @@ export function mundoDeZona(w: WalkWorld, zona: ZonaS3, zonaArea: (area: string)
   const mid = (q: { x0: number; x1: number; z0: number; z1: number }, y: number) => ({ x: (q.x0 + q.x1) / 2, y, z: (q.z0 + q.z1) / 2 });
   const de = (area: string, p: { x: number; y: number; z: number }) => (zonaArea(area) ?? zonaDePunto(p, suelo)) === zona && !areaRetirada(area);
   const floors: Floor[] = w.floors.filter((f) => de(f.area, mid(f, f.y)));
-  const waters: Water[] = w.waters.filter((q) => (zona === "isla" ? q.id === "mar" || de(q.area, mid(q, q.yTop)) : q.id !== "mar" && de(q.area, mid(q, q.yTop))));
+  const waters: Water[] = w.waters
+    .filter((q) => (zona === "isla" ? q.id === "mar" || de(q.area, mid(q, q.yTop)) : q.id !== "mar" && de(q.area, mid(q, q.yTop))))
+    .map((q) => (q.id === "mar" ? { ...q, x0: Math.min(q.x0, -MAR_ISLA_M), x1: Math.max(q.x1, MAR_ISLA_M), z0: Math.min(q.z0, -MAR_ISLA_M), z1: Math.max(q.z1, MAR_ISLA_M) } : q));
   const solids: Solid[] = w.solids.filter((s) => zonaDePunto(mid(s, s.y1), suelo) === zona);
   if (zona === "isla") return { floors, waters, solids, ...(w.grounds ? { grounds: w.grounds } : {}) };
   const w2 = { floors, waters, solids };

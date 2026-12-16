@@ -86,8 +86,10 @@ export async function inicio(j) {
   j.check("el mapa dibuja los siete santuarios (el 8, el Sol, D167)", s0.nodes.length === 7, JSON.stringify(s0.nodes.map((n) => n.id)));
   // The «depth = danger» axis: space on top, then the air, the land, the sea, the rock and the core at the bottom.
   // The Sun (8, D167) sits beside space, off the axis.
-  const order = [...s0.nodes].filter((n) => n.id !== "sol").sort((a, b) => a.y - b.y).map((n) => n.id);
-  j.check("en el eje profundidad = peligro: el espacio arriba, luego el aéreo y el terrestre; el núcleo abajo del todo", order[0] === "espacio" && order[1] === "aereo" && order[order.length - 1] === "nucleo", order.join(" > "));
+  // Since the world map (2026-12-16) the map is the Earth with each sanctuary where it is; the depth = danger order
+  // is the cards' (from space at the top down to the core).
+  const order = s0.rows.map((r) => r.id).filter((id) => id !== "sol");
+  j.check("las tarjetas van por profundidad = peligro: el espacio arriba, luego el aéreo y el terrestre; el núcleo abajo del todo", order[0] === "espacio" && order[1] === "aereo" && order[order.length - 1] === "nucleo", order.join(" > "));
   // 2. The cards: one per sanctuary, with what it is and a 44 px button; 6 and 3 start.
   j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 7 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
   const row = (s, id) => s.rows.find((r) => r.id === id);
@@ -126,6 +128,8 @@ export async function inicio(j) {
   j.check("tocar el 3 en el mapa lo elige y su tarjeta se marca, con «Jugar» encendido", s5.picked === "aereo" && row(s5, "aereo")?.on && !row(s5, "aereo")?.off, JSON.stringify({ picked: s5.picked, air }));
   await capture(j, "girado", "Inicio: el mapa girado y el 3 elegido");
   // A tap on a later card does not pick it either (it is marked aria-disabled: a finger on it all the same).
+  // The open sanctuary shows only its own card: «Todos los santuarios» brings the rest back.
+  if (await p.locator(".start-screen [data-volver]").count()) await j.tap(".start-screen [data-volver]", "Volver a todos los santuarios");
   await j.tapAt(p.locator('.start-screen .mw-pick[data-pick="nucleo"]'));
   const s6 = await start(p);
   j.check("tocar la tarjeta de un santuario que viene más tarde no lo elige", s6.picked === "aereo" && !s6.game, s6.picked);

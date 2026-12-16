@@ -1029,6 +1029,8 @@ function personasDelMapa(): AreaPerson[] {
       if (!quetzal) return nodo && { desc: `${claseDe(p)} · en la isla, de ronda alrededor de las columnas de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${quetzal.estado.label}`, at: mapPoint(quetzal.estado.en, "entrenamiento") };
     }
+    // O9: the island's emblem, with its guardian (O1): where it is now.
+    if (p.id === EMBLEMA_ISLA_S3 && paloma) return { desc: `${claseDe(p)} · con el Quetzalcoatlus: va en su estela, jugando, en su guardia`, at: mapPoint(paloma.f.root.position, "entrenamiento") };
     if (p.id === PROTECTOR_S3) {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
@@ -1041,7 +1043,7 @@ function personasDelMapa(): AreaPerson[] {
       return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
     }
     const b = p.id.startsWith("abeja:") ? abeja?.dondeAbejas.find((q) => `abeja:${q.n}` === p.id) : undefined;
-    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, miembro del santuario`, at: mapPoint(b, "entrenamiento") };
+    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, con el dragón: va en su estela, jugando`, at: mapPoint(b, "entrenamiento") };
     if (nodo) return { desc: `${claseDe(p)} · ${p.clase === "humano" ? "en su turno, tras la compuerta" : nodo.label}`, at: nodo.centre };
     return undefined;
   };
@@ -1102,6 +1104,13 @@ function frameSiguiendo(dt: number): void {
 function goToTrainer(id: string): void {
   // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).
   const c = censoPersonajes().find((p) => p.id === id && p.area);
+  // O9: the island's dove goes with the Quetzalcoatlus (O1): to where she is now, kept by her.
+  if (id === EMBLEMA_ISLA_S3 && paloma) {
+    const at = () => paloma.f.root.position;
+    const p = nearestPoint(L.graph, at());
+    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento");
+    return;
+  }
   if (c?.area && !(c.id.startsWith("abeja:") && abeja?.dondeAbejas.some((q) => `abeja:${q.n}` === id))) {
     const n = areaMap().nodes.find((q) => q.id === c.area);
     if (n) return irAlNodo(n);

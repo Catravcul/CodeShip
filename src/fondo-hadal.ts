@@ -813,7 +813,14 @@ class FondoHadal implements EscenaCompuerta {
     let yendo = false;
     // Berón 2026-12-16 («no me puedo acercar a tocarlo»): the guardian's place is wherever it swims now, under its belly.
     // It swims faster than her «Ir»: she heads for where it will be when she gets there (its round is known).
-    const h: (SitioFondo & { readonly y?: number }) | undefined = this.hacia?.id === "guardian" ? { ...this.hacia, ...this.alcanceGuardian(sub.position, nado ? IR_NADO_MS : v * 3), r: 6 } : this.hacia;
+    // O9: the blobfish goes with the guardian (O1): to where it is now.
+    const borron = this.borron.root.position;
+    const h: (SitioFondo & { readonly y?: number }) | undefined =
+      this.hacia?.id === "guardian"
+        ? { ...this.hacia, ...this.alcanceGuardian(sub.position, nado ? IR_NADO_MS : v * 3), r: 6 }
+        : this.hacia?.id === "borron"
+          ? { ...this.hacia, x: borron.x, y: borron.y, z: borron.z, r: 0.6 * PAREJAS[EMBLEMA_FONDO_S2]!.adulto }
+          : this.hacia;
     if (h && (mv.forward || mv.right || this.sube)) this.hacia = undefined;
     else if (h) {
       const dx = h.x - sub.position.x;
@@ -1134,6 +1141,20 @@ class FondoHadal implements EscenaCompuerta {
       this.poner(p.x, p.y, p.z, this.yaw, 0.8);
       this.hacia = undefined;
       this.say(`En: ${q.nombre}. Sube un poco y lo tocas.`, 5);
+      return true;
+    }
+    if (q.id === "borron") {
+      // O9: beside the blobfish, wherever it swims now with its guardian, looking at it.
+      const b = this.borron.root.position;
+      const r = 0.6 * PAREJAS[EMBLEMA_FONDO_S2]!.adulto;
+      const ex = yo.x - b.x;
+      const ez = yo.z - b.z;
+      const e = Math.hypot(ex, ez) || 1;
+      const x = b.x + (ex / e) * r;
+      const z = b.z + (ez / e) * r;
+      this.poner(x, b.y, z, Math.atan2(-(b.x - x), -(b.z - z)));
+      this.hacia = undefined;
+      this.say(`En: ${q.nombre}, que va con el Ichthyotitan jugando en su estela`, 5);
       return true;
     }
     const dx = yo.x - q.x;

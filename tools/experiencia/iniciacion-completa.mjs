@@ -130,8 +130,8 @@ export async function iniciacionCompleta(j) {
   await j.setup("una partida del 2 con el permiso del cohete (los diez puestos del cuartel: PX-46 y PX-47)", () =>
     localStorage.setItem("codeship.partida.9", JSON.stringify({ format: 1, level: 2, savedAt: new Date().toISOString(), boardDay: 3, summary: { vehicle: "Santuario Marino", place: "Cuartel de entrenamiento" }, state: { posts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], permisoCohete: true } })),
   );
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  await j.tap('.start-screen .mw-pick[data-pick="reino"]', "Escenario: el reino de las nubes");
+  await j.tap('.start-screen .mw-go[data-go="reino"]', "Entrar: el reino de las nubes");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

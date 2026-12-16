@@ -55,8 +55,8 @@ async function hasta(j, escena, ms = 60000) {
 
 export async function s2Planta(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="marino"]', "Tarjeta: Santuario Marino");
-  await j.tap('.start-screen .mw-go[data-go="marino"]', "Jugar: Santuario Marino");
+  await j.tap('.start-screen .mw-pick[data-pick="nave"]', "Escenario: la nave del 2");
+  await j.tap('.start-screen .mw-go[data-go="nave"]', "Entrar: la nave del 2");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 180000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 120000 }).catch(() => {});
   await j.detectGpu();

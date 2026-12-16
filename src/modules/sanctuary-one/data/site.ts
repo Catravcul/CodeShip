@@ -23,6 +23,11 @@ export interface Lobe {
  * island («Isla:» lobes, its tundra) is now the tongue of an outlet glacier («Glaciar:», the same shapes and places), and
  * its «Sur:» land the fast ice frozen to it (docs/design/santuario1.md «El área polar»).
  */
+/**
+ * K8 (Berón 2026-12-16: «renos, bueyes y liebres sobre un glaciar no es real»): of the tongue's eight lobes, the four
+ * at its two sides are the ice-free coast of the fjord («Costa:», land with its tundra), and the four in the middle the
+ * glacier; they keep their places (`FRAME_DE`: the coast moves with the glacier as one cap).
+ */
 /** The lobes where Cold Sanctuary has them (its PolarLandscapeBuilder.Islands); `LOBES` is where they are here (MAP_PLAN). */
 export const LOBES_CS: readonly Lobe[] = [
   { name: "Norte:Cocina", x: 5, z: 95, r: 30 },
@@ -52,13 +57,13 @@ export const LOBES_CS: readonly Lobe[] = [
   { name: "Sur:Biologia", x: 92, z: -112, r: 26 },
   { name: "Sur:Central", x: 60, z: -162, r: 34 },
   { name: "Glaciar:Lengua", x: -168, z: -168, r: 66 },
-  { name: "Glaciar:Cabecera", x: -208, z: -118, r: 36 },
+  { name: "Costa:Pradera", x: -208, z: -118, r: 36 },
   { name: "Glaciar:Frente", x: -132, z: -118, r: 40 },
   { name: "Glaciar:Grietas", x: -88, z: -128, r: 40 },
   { name: "Glaciar:Morrena", x: -100, z: -200, r: 46 },
-  { name: "Glaciar:Nunatak", x: -214, z: -205, r: 30 },
-  { name: "Glaciar:Hielo_azul", x: -48, z: -172, r: 44 },
-  { name: "Glaciar:Afluente", x: 5, z: -176, r: 36 },
+  { name: "Costa:Lomas", x: -214, z: -205, r: 30 },
+  { name: "Costa:Delta", x: -48, z: -172, r: 44 },
+  { name: "Costa:Ladera", x: 5, z: -176, r: 36 },
 ];
 
 /**
@@ -130,12 +135,15 @@ export const BASE = { walk: 10, hull: 3 } as const;
  */
 export const TREE_RING_R: Readonly<Record<string, number>> = Object.fromEntries(Object.entries({ servicios: 371, entrenamiento: 388, ciencias: 408, produccion: 435, campos: 414, residencia: 379 }).map(([k, r]) => [k, r + CRECE_D82]));
 
-const capScale = (cap: string): number => (cap === "Sur" || cap === "Glaciar" ? CAP_SCALE.glaciar : CAP_SCALE.hielo);
+/** K8: the coast is laid on the ring with the glacier, as one cap (so nothing moves). */
+const FRAME_DE: Readonly<Record<string, string>> = { Costa: "Glaciar" };
+const frameOf = (cap: string): string => FRAME_DE[cap] ?? cap;
+const capScale = (cap: string): number => (cap === "Sur" || frameOf(cap) === "Glaciar" ? CAP_SCALE.glaciar : CAP_SCALE.hielo);
 /** A cap's frame on the ring: its Cold Sanctuary centre (by area), scale, turn, and the radius of its centre. */
 const CAP_FRAME: ReadonlyMap<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }> = (() => {
   const out = new Map<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }>();
-  for (const cap of new Set(LOBES_CS.map((l) => l.name.split(":")[0]!))) {
-    const ls = LOBES_CS.filter((l) => l.name.startsWith(`${cap}:`) && l.r > 0);
+  for (const cap of new Set(LOBES_CS.map((l) => frameOf(l.name.split(":")[0]!)))) {
+    const ls = LOBES_CS.filter((l) => frameOf(l.name.split(":")[0]!) === cap && l.r > 0);
     const w = ls.reduce((s, l) => s + l.r * l.r, 0) || 1;
     const cx = ls.reduce((s, l) => s + l.x * l.r * l.r, 0) / w;
     const cz = ls.reduce((s, l) => s + l.z * l.r * l.r, 0) / w;
@@ -152,7 +160,7 @@ const CAP_FRAME: ReadonlyMap<string, { cx: number; cz: number; s: number; cos: n
 })();
 /** A point of Cold Sanctuary's map on the cap `cap`, where it is here (scaled, turned and laid on the ring). */
 function onRing(cap: string, x: number, z: number): { x: number; z: number } {
-  const f = CAP_FRAME.get(cap)!;
+  const f = CAP_FRAME.get(frameOf(cap))!;
   const dx = (x - f.cx) * f.s;
   const dz = (z - f.cz) * f.s;
   const u = dx * f.cos - dz * f.sin;
@@ -186,7 +194,8 @@ export const CAP_NAME: Readonly<Record<string, string>> = {
   Norte: "Casquete Norte (la aldea)",
   Centro: "Casquete Centro (el hub)",
   Sur: "Casquete Sur (hielo fijo del glaciar)",
-  Glaciar: "La lengua del glaciar",
+  Glaciar: "La lengua del glaciar Petermann",
+  Costa: "La costa libre de hielo (Ellesmere)",
   BosqueOeste: "Casquete Oeste (salvaje)",
   BosqueNorte: "Casquete Norte salvaje",
   Este: "Casquete Este (retirado)",
@@ -195,12 +204,16 @@ export const CAP_NAME: Readonly<Record<string, string>> = {
 /** What the Mapa says of a cap, when its lobes' names would not say it (K6). */
 export const CAP_DESC: Readonly<Record<string, string>> = {
   Glaciar:
-    "La lengua flotante de un glaciar de desembocadura de la bahía de Terra Nova (mar de Ross): su frente de hielo que se desprende hacia la polinia, grietas, morrena central, nunatak con petreles y hielo azul",
-  Sur: "Hielo fijo pegado a la lengua del glaciar, con su grieta, por donde respiran las focas de Weddell",
+    "La lengua flotante del glaciar Petermann (noroeste de Groenlandia, estrecho de Nares): su frente de hielo que se desprende hacia el agua abierta, grietas, morrena central, nunatak con gaviotas marfil y hielo azul",
+  Costa:
+    "La tierra libre de hielo a los lados del fiordo, como la costa de Ellesmere enfrente (Quttinirpaaq): tundra de sauce ártico, dríadas y juncias, donde pastan renos, bueyes almizcleros y liebres y cazan lobos y zorros",
+  Sur: "Hielo fijo pegado a la lengua del glaciar, con su grieta, por donde respiran las focas anilladas",
 };
 
 /** The glacier tongue's lobes (K6; where Cold Sanctuary's land island was). */
 export const isGlacier = (l: Lobe): boolean => l.name.startsWith("Glaciar:");
+/** K8: the ice-free coast's lobes (land: tundra, no snow plate). */
+export const isCoast = (l: Lobe): boolean => l.name.startsWith("Costa:");
 export const capOf = (l: Lobe): string => l.name.split(":")[0]!;
 
 /** The shoreline wobble of Cold Sanctuary (IslandRadius): irregular, without joining caps. */
@@ -209,7 +222,10 @@ export function lobeRadius(l: Lobe, i: number, x: number, z: number): number {
   return l.r * (1 + 0.06 * Math.sin(a * 5 + i) + 0.03 * Math.sin(a * 11 + 2 * i));
 }
 
-/** Whether (x, z) is on a cap's ice or the glacier tongue. */
+/** The lobe whose ground (x, z) is: the first that holds it, as the ground's cells are given (layout.ts groundFloors). */
+export const lobeAt = (x: number, z: number): Lobe | undefined => LOBES.find((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) <= lobeRadius(l, i, x, z));
+
+/** Whether (x, z) is on a cap's ice, the glacier tongue or the coast. */
 export const onLand = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 
 /**
@@ -576,9 +592,11 @@ export const REORGANIZACION: readonly string[] = APLICADO.hecho;
 
 /**
  * The wild families (BuildWildlifePopulation): species, nest and spread. The land ones where Cold Sanctuary has them, on
- * their moved caps; the marine ones in the sea by the caps' inner shores (T41). K6: the land ones of the island are on the glacier
- * tongue now, where they were (docs/design/santuario1.md «El área polar»: real for the bear, the fox and the wolf; not for
- * the reindeer, the musk ox and the hare, which live on land: Berón decides where they go).
+ * their moved caps; the marine ones in the sea by the caps' inner shores (T41). K8 (Berón 2026-12-16): the polar area is
+ * Arctic; the land ones that do not live on a glacier (reindeer, musk oxen, hares, foxes and wolves) are on the ice-free
+ * coast at both sides of the tongue (`isCoast`); the bear stays on the tongue and the ice. Cold Sanctuary's Antarctic
+ * ones (Seal, Penguin, EmperorPenguin, SnowPetrel) are kept for a future biome (fauna/data/morfologia/guardadas-polo.ts)
+ * and their Arctic pairs take their nests: the ringed seal, the Brünnich's guillemot and the ivory gull.
  */
 export interface Nest {
   readonly species: string;
@@ -590,7 +608,6 @@ export interface Nest {
   readonly fijo?: number;
 }
 
-const EMPEROR = onMovedCap(50, -55);
 const land = (species: string, x: number, z: number, radius: number): Nest => ({ species, ...onMovedCap(x, z), radius, marine: false });
 /**
  * A marine family by the shore (T41, Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua y en su
@@ -599,57 +616,61 @@ const land = (species: string, x: number, z: number, radius: number): Nest => ({
  * or jumped there would be in it). Ours: where and how far; the test checks neither the ice nor the globe is in reach.
  */
 const shore = (species: string, deg: number, off: number, radius: number): Nest => ({ species, ...junto(deg, off), radius, marine: true });
-/** The lone wolf's territory (ours), on the glacier tongue (the land island until K6) between the reindeer and the musk oxen. */
-export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -150, -175, 14), fijo: 1 };
-/** The pods of bottlenose dolphins (no life cycle; ours), by the inner shores too: at `deg`, `n` of them. */
-export const DELFINES: readonly { readonly deg: number; readonly off: number; readonly n: number; readonly name: string }[] = [
-  { deg: 0, off: 20, n: 8, name: "Delfín de la orilla Este" },
-  { deg: 240, off: 32, n: 6, name: "Delfín de la orilla del glaciar" },
+/** The lone wolf's territory (ours), on the east coast (K8; on the glacier tongue until then) among the reindeer and the hares. */
+export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -13, -176, 14), fijo: 1 };
+/**
+ * The pods of belugas (no life cycle; ours), by the inner shores too: at `deg`, `n` of them. K8: they take the place of
+ * Cold Sanctuary's bottlenose dolphins (kept for a future biome: a temperate sea is not the Arctic's).
+ */
+export const BELUGAS: readonly { readonly deg: number; readonly off: number; readonly n: number; readonly name: string }[] = [
+  { deg: 0, off: 20, n: 8, name: "Beluga de la orilla Este" },
+  { deg: 240, off: 32, n: 6, name: "Beluga de la orilla del glaciar" },
 ];
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
   // Whales: two families, by the shores of Norte and the glacier tongue (D82: out of reach of the globe's wider foot) (T41: none lives in
   // the globe any more). D175: at ×2 with no cap (30 m) they live a little farther off the ice (26 and 46 m; were 20 and 40).
   shore("Whale", 95, 26, 4),
-  shore("Seal", 35, 12, 6),
-  shore("Seal", 180, 12, 6),
-  shore("Seal", 300, 12, 6),
+  shore("RingedSeal", 35, 12, 6),
+  shore("RingedSeal", 180, 12, 6),
+  shore("RingedSeal", 300, 12, 6),
   shore("Whale", 240, 46, 6),
-  land("Penguin", 60, -22, 6),
-  land("Penguin", 66, -19, 6),
+  // The guillemots where the Adélies were: a flock at the edge of the ice (Gaston & Hipfner 2000: in spring they gather
+  // by thousands at the floe edge before the colonies open).
+  land("Murre", 60, -22, 6),
+  land("Murre", 66, -19, 6),
   shore("Orca", 285, 30, 12),
   shore("Walrus", 75, 20, 6),
   shore("Walrus", 330, 14, 6),
-  { species: "EmperorPenguin", x: EMPEROR.x - 3, z: EMPEROR.z + 2, radius: 5, marine: false },
-  { species: "EmperorPenguin", x: EMPEROR.x + 3, z: EMPEROR.z - 2, radius: 5, marine: false },
-  land("Reindeer", -100, -148, 10),
-  land("Reindeer", -62, -150, 10),
-  land("MuskOx", -112, -205, 10),
-  land("ArcticHare", -205, -112, 8),
-  land("ArcticHare", -28, -178, 8),
-  land("ArcticFox", -118, -132, 6),
-  land("Wolf", -205, -190, 8),
+  // K8: on the ice-free coast (the west side: Pradera and Lomas; the east: Ladera and Delta), where each finds its food
+  // (sedge meadows and willows; their hunters after them). Where: ours, inside the coast's land (glaciar.test.ts).
+  land("Reindeer", -22, -158, 10),
+  land("Reindeer", 5, -185, 10),
+  land("MuskOx", -217, -100, 10),
+  land("ArcticHare", -226, -118, 8),
+  land("ArcticHare", 23, -170, 8),
+  land("ArcticFox", -31, -185, 6),
+  land("Wolf", -223, -223, 8),
   // T22 (Berón 18:31): a lone wolf, apart from the pack (young wolves leave theirs and roam alone until they find a mate
   // and found their own: Mech & Boitani 2003, Wolves, cap. 1). The friendly duel's weakest challenge (data/poderosos.ts).
   LOBO_SOLITARIO,
 ];
 export const NESTS_SOURCE = `${S.csFauna}; ${S.csTerritory}`;
 
-/** Cold Sanctuary's species → the catalogue's model. */
+/** Cold Sanctuary's species → the catalogue's model (K8: the Arctic ones; the kept ones, in guardadas-polo.ts). */
 export const SPECIES_MODEL: Readonly<Record<string, string>> = {
   Bear: "oso-polar",
   Whale: "ballena",
-  Seal: "foca",
-  Penguin: "pinguino",
+  RingedSeal: "foca-anillada",
+  Murre: "arao",
   Orca: "orca",
   Walrus: "morsa",
-  EmperorPenguin: "pinguino-emperador",
   Reindeer: "reno",
   MuskOx: "buey-almizclero",
   ArcticHare: "liebre-artica",
   ArcticFox: "zorro-artico",
   Wolf: "lobo-artico",
-  SnowPetrel: "petrel-niveo",
+  IvoryGull: "gaviota-marfil",
 };
 
 /** The staff in its fixed order (WorkdayDirector.Staff); «Player» is Kushal there, Doménica here. */

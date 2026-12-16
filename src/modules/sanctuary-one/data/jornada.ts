@@ -263,7 +263,7 @@ export function maestroPlaces(L: S1Layout, ms: readonly { readonly id: string; r
     const a = byFurnish.get(furnish)!;
     return spotAt(things.get(a.id) ?? [], n, a, "stand");
   };
-  const land = L.areas.filter((a) => a.id === "hielo:Glaciar");
+  const land = L.areas.filter((a) => a.id === "hielo:Costa");
   return ms.map((m, i) => {
     const p = prado(i);
     const area = land.reduce((b, a) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b), land[0]!);

@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-16
+- K8: **el polo del 1, en el Ártico** (la región con más especies: 11 frente a 7): la lengua del glaciar Petermann y, enfrente, la costa libre de hielo de Ellesmere con su tundra, donde ahora viven renos, bueyes almizcleros, liebres, lobos y zorros (y el tiempo libre de los maestros). La foca de Weddell, los pingüinos, el petrel níveo y el delfín se guardan para un bioma futuro (`GUARDADAS_POLO`); en su lugar, la foca anillada, el arao de Brünnich, la gaviota marfil y la beluga ([santuario1.md](docs/design/santuario1.md#el-área-polar-k6)).
+
 ## 2026-12-15
 - K7: **la segunda área del 1 es ahora la sabana del Serengeti** (sustituye a la tundra; nuestro, propuesto a Berón): llanuras, kopjes, acacias, el río con cocodrilos e hipopótamos, la charca; ñus, cebras, gacelas, elefantes, jirafas, búfalos, leones, hienas y guepardos al doble, y la gran migración que cruza el río; cada animal la trata como el real (avisa, carga, cocea). Su guardián, **el deinoterio** (3,6 km), ronda la sabana; su emblema, **el pangolín terrestre**, nace en su madriguera y va bajo el deinoterio. El bioma es datos: cambiarlo por la selva o la India es un archivo ([santuario1-sabana.md](docs/design/santuario1-sabana.md)).
 - K6: **el área polar del 1, sin la isla**: donde estaba la isla de tierra, la lengua flotante de un glaciar de la bahía de Terra Nova (mar de Ross) y su hielo fijo, con su frente de seracs que suelta témpanos hacia la polinia, grietas, morrena central, nunatak y hielo azul, cada uno con su fuente ([santuario1.md](docs/design/santuario1.md#el-área-polar-k6)).

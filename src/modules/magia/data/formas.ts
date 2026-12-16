@@ -1,5 +1,5 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
-import { MORFOLOGIAS, RETIRADAS_S3 } from "@modules/fauna/data/morfologia";
+import { GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3 } from "@modules/fauna/data/morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { vueloDe } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA, type Forma } from "../domain/formas";
@@ -110,6 +110,7 @@ export function SIN_FORMA(m: Morfologia): string | undefined {
   if (m.plan === "insecto-fase") return "una larva, pupa o ninfa: se toma la forma de su adulto";
   if (m.id.endsWith("-hembra")) return "la hembra de una especie que ya es forma";
   if (RETIRADAS_S3.has(m.id)) return "del Karakórum: ya no vive en ningún santuario (la isla del 3 es de Galápagos desde T81)";
+  if (GUARDADAS_POLO_IDS.has(m.id)) return "no es del Ártico: guardada para un futuro bioma (K8: el área polar del 1 es ártica desde 2026-12-16)";
   return undefined;
 }
 

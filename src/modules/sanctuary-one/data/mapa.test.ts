@@ -25,8 +25,8 @@ describe("el mapa en anillos", () => {
     for (const f of ground) expect(Math.hypot((f.x0 + f.x1) / 2 - SEA.x, (f.z0 + f.z1) / 2 - SEA.z), f.id).toBeGreaterThan(SEA.r);
   });
 
-  it("los casquetes no se tocan entre sí (el hielo fijo del Sur va pegado a la lengua del glaciar, K6)", () => {
-    const group = (c: string) => (c === "Sur" || c === "Glaciar" ? "Glaciar" : c);
+  it("los casquetes no se tocan entre sí (el hielo fijo del Sur va pegado a la lengua del glaciar, K6, y a su costa, K8)", () => {
+    const group = (c: string) => (c === "Sur" || c === "Glaciar" || c === "Costa" ? "Glaciar" : c);
     for (const a of live)
       for (const b of live) {
         if (group(capOf(a)) === group(capOf(b))) continue;
@@ -235,7 +235,9 @@ describe("el mapa en anillos", () => {
   });
   it("los casquetes y la isla, más grandes y cerca de los árboles (T27, D4 y D6): su orilla de fuera a CAPS_OUT, el hielo 1,69 veces su área de Cold Sanctuary", () => {
     const caps = new Map<string, number>();
-    for (const l of live) caps.set(capOf(l), Math.max(caps.get(capOf(l)) ?? 0, Math.hypot(l.x - SEA.x, l.z - SEA.z) + l.r));
+    // K8: the coast is laid on the ring with the glacier, as one cap.
+    const cap = (l: (typeof live)[number]) => (capOf(l) === "Costa" ? "Glaciar" : capOf(l));
+    for (const l of live) caps.set(cap(l), Math.max(caps.get(cap(l)) ?? 0, Math.hypot(l.x - SEA.x, l.z - SEA.z) + l.r));
     for (const [c, out] of caps) {
       expect(out, c).toBeLessThanOrEqual(CAPS_OUT + 0.01);
       expect(out, c).toBeGreaterThan(CAPS_OUT - 6);

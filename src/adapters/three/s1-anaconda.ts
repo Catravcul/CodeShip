@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLOBE, NECK_R } from "@modules/sanctuary-one/data/globo";
-import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, isGlacier, lobeRadius } from "@modules/sanctuary-one/data/site";
+import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, isCoast, isGlacier, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { CANALES } from "@modules/sanctuary-one/data/viajes";
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
@@ -46,8 +46,11 @@ const VIENTRE = new THREE.Color(ANACONDA.paleta["vientre"]!);
 /** Her way (T47, D37): the circle round the tree-buildings (data/site.ts). */
 const RING = RECORRIDO_ANACONDA;
 
-/** On the glacier tongue (K6: the land island until then), where she lays her head at night. */
-const enGlaciar = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && isGlacier(l) && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
+/**
+ * On the glacier tongue or its ice-free coast (K8; K6: the land island until then), where she lays her head at night:
+ * she stops at the first shore, ice or rock, and never swims through the coast's ground.
+ */
+const enGlaciar = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && (isGlacier(l) || isCoast(l)) && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 const enHielo = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 /** Her half-width `hondo` m under the top of her back (her thickest), m. */
 const medioA = (hondo: number): number => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PLANES_S1, miembrosCuadran } from "@modules/fauna/data/morfologia/plan-humano";
-import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M } from "./maestros";
+import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M, NUM_PRADOS } from "./maestros";
 import { WORK_FLOORS, TRAINING_FLOORS, cerdoPlaces, maestroPlaces, staffPlaces } from "./jornada";
-import { onLand } from "./site";
+import { isCoast, lobeAt, onLand } from "./site";
 import { buildS1Layout } from "./layout";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { conductasDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
@@ -44,7 +44,7 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       const p = plans[i]!;
       expect(L.areas.find((a) => a.id === p.tareas.area)?.furnish, m.id).toBe(m.trabajo);
       expect(L.areas.find((a) => a.id === p.comida.area)?.furnish, m.id).toBe("restaurante");
-      expect(p.libre.area, m.id).toBe("hielo:Glaciar");
+      expect(p.libre.area, m.id).toBe("hielo:Costa");
     });
   });
 
@@ -70,13 +70,21 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       for (let j = i + 1; j < camas.length; j++) expect(Math.hypot(camas[i]!.x - camas[j]!.x, camas[i]!.z - camas[j]!.z, camas[i]!.y - camas[j]!.y), `${i}–${j}`).toBeGreaterThan(0.8);
   });
 
-  it("gigantes (×40, de 4 a 24 m) en su sitio de la lengua del glaciar (K6), sobre el hielo y sin pisarse", () => {
+  it("gigantes (×40, de 4 a 24 m) en su sitio de la costa libre de hielo (K8), en su tierra y sin pisarse", () => {
     const ps = MAESTROS_S1.map((m, i) => ({ m, p: pradoDe(i), L: giganteM(m.id) }));
     for (const { m, p, L } of ps) {
       expect(L, m.id).toBeGreaterThanOrEqual(GIGANTE_MIN_M);
       expect(L, m.id).toBeLessThanOrEqual(GIGANTE_MAX_M);
       expect(onLand(p.x, p.z), m.id).toBe(true);
+      expect(isCoast(lobeAt(p.x, p.z)!), m.id).toBe(true);
+      // K8: the whole giant stands on the coast, not half on the glacier or in the sea.
+      for (let k = 0; k < 8; k++) {
+        const x = p.x + Math.cos((k * Math.PI) / 4) * (L / 2), z = p.z + Math.sin((k * Math.PI) / 4) * (L / 2);
+        const l = lobeAt(x, z);
+        expect(!!l && isCoast(l), `${m.id} borde ${k}`).toBe(true);
+      }
     }
+    expect(NUM_PRADOS()).toBeGreaterThanOrEqual(MAESTROS_S1.length);
     for (let i = 0; i < ps.length; i++)
       for (let j = i + 1; j < ps.length; j++) {
         const a = ps[i]!, b = ps[j]!;

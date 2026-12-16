@@ -20,9 +20,13 @@ línea en `aerial-sanctuary.ts`). Pruebas: `domain/energia-altura.test.ts`, `dom
   ramas a las puntas de frutales, base negra sobre el mar). Lo único nuevo del 1 es `TowerSpec.freeSide`: un lado sin
   pisos ni ramas, la **cara de la hélice** (la oeste, de donde sopla el chorro). Los pisos van en molinete por las otras
   tres caras (2 en los niveles impares, 1 en los pares).
-- **Sus pisos** (en el reino), planos del 1: «Mecánica del molino» (`mecanica`), «Obra del molino» (`construccion`) y el
-  «Garaje del submarino» (`garaje-submarino`: el submarino de obra sube las piezas por el tronco, ficción de Cold
-  Sanctuary). Tres por molino.
+- **Sus pisos** (en el reino): «Mecánica del molino» (`taller-molino`, 2026-12-16: el taller de la góndola, que entera no
+  cabe: la multiplicadora del tren semidirecto bajo un puente grúa de 20 t, el buje de 7,9 m, el rodamiento principal, un
+  rodamiento de pala de 5,2 m y los motorreductores; medidas del IEA 15 MW de referencia), «Obra del molino»
+  (`obra-molino`: la grúa y la minicargadora, las placas de acrílico del tronco, la plataforma de acceso a las palas y el
+  carro de fibra y resina para repararlas) y el «Garaje del submarino» (`garaje-submarino`: el submarino de obra sube las
+  piezas por el tronco, ficción de Cold Sanctuary). Tres por molino; planos en `sanctuary-one/data/floors/energia.ts`,
+  modelos en `models/energia.ts`.
 - **La sección del mecanismo** (en la isla, donde está la hélice): la góndola sale de la cara oeste (32 × 14 × 14 m,
   abierta por el norte para ver el tren), con el **tren semi-directo del Dongfang** (real: eje, multiplicadora y generador
   en una unidad; dibujados rodamiento, eje, multiplicadora y generador de imanes permanentes, el orden nuestro); dos

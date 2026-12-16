@@ -65,10 +65,17 @@ plataforma va junto a su etapa y cada fila mira a la pantalla); la regla de dist
 **La guarda** (`sanctuary-one/data/pisos-al-detalle.test.ts`, reglas §2.14, [edificios-y-pisos.md](edificios-y-pisos.md)
 E20): todos los pisos de todos los santuarios declaran en `floors/promesas.ts` lo que promete su descripción, trozo a
 trozo, y la prueba exige que esté en su plano y en la escena, con fuente y 80 puntos de realismo, sin el kit de otro uso y
-sin huecos de más de 6 m. Lo que sacó a la luz y queda pendiente (listas que solo bajan): los pisos «Mecánica del molino»
-y «Obra del molino» de los dos molinos de mantenimiento (prometen la góndola, los rodamientos y las palas, y tienen el
-taller y la obra del 1), los seis pisos con nombre de los árboles de la lanzadera y del parque en la nave del 2 (sin
-plano: entre ellos su Fábrica de cohetes, la del Electron) y 10 planos del 1 y del reino con huecos de 6,2 a 9,6 m.
+sin huecos de más de 6 m. Lo que sacó a la luz (10 pisos y 10 huecos) quedó hecho el mismo día y sus listas, a 0: los
+pisos de los molinos de mantenimiento con su taller de la góndola y su obra ([molinos-arbol.md](molinos-arbol.md)); los
+seis de los árboles de la nave del 2 con plano propio en su piso de 32 m (`floors/energia.ts`), amueblados en la escena
+con el catálogo del 1 (`muebleArbol` en `layout.ts`, fijos `modelo-s1`): la **Fábrica del Electron** (antes «Fábrica de
+cohetes»: la primera etapa bajo el puente grúa, la segunda con la Curie en su cuna, la carga en su cofia de 2,5 m en la
+sala limpia, como el hangar de Rocket Lab en el Launch Complex 1), su Control de misión (la pantalla al fondo y los doce
+puestos mirándola: la puerta del árbol es fija y su paso queda libre), el Garaje, el Control de energía (el muro del
+balance, los puestos del reparto y el radar de aves que para los molinos), el Garaje del parque y el Taller de paneles
+(simulador solar, palés de paneles, inversores y baterías); y los 10 planos con huecos, colocados a mano en su 40 × 40
+(`aMano`). El Taller de la lanzadera dice ya qué tiene (el tractor en su elevador, la grúa de motores, el banco, la
+soldadura y el compresor).
 
 ![La fábrica de cohetes: la primera etapa del Falcon 9 en sus cunas y la segunda unida a la Crew Dragon bajo el puente grúa](../screenshots/fabrica-cohetes-39a.jpg)
 

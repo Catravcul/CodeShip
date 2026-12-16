@@ -134,8 +134,8 @@ export const ESCALA_MOLINO = {
 
 const SOURCE = `${SRC.dongfang}; Cold Sanctuary, TreeSpec.cs (el edificio-árbol)`;
 const PISOS = [
-  { name: "Mecánica del molino", desc: "El taller de las máquinas: aquí se revisan las piezas de la góndola y los rodamientos de las palas", furnish: "mecanica" },
-  { name: "Obra del molino", desc: "Maquinaria, material y herramientas para la torre, el tronco y las palas", furnish: "construccion" },
+  { name: "Mecánica del molino", desc: "El taller de la góndola (entera no cabe: se bajan sus piezas): la multiplicadora del tren semidirecto bajo el puente grúa, el buje en su soporte, el rodamiento principal, un rodamiento de pala y los motorreductores de orientación y de paso", furnish: "taller-molino" },
+  { name: "Obra del molino", desc: "Maquinaria, material y herramientas del tronco y de las palas: la grúa, las placas de acrílico del tronco, la plataforma de acceso a las palas y la fibra y la resina para repararlas", furnish: "obra-molino" },
   { name: "Garaje del submarino", desc: "El submarino de obra sube las piezas del mar por el tronco de agua (ficción de Cold Sanctuary)", furnish: "garaje-submarino" },
 ];
 

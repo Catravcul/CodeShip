@@ -17,6 +17,8 @@ const BLUE = 0x2f5fa0;
 const F9 = "SpaceX, Falcon 9 (https://www.spacex.com/vehicles/falcon-9/): 70 m de alto y 3,7 m de diámetro; 9 Merlin en la primera etapa y 1 Merlin de vacío en la segunda; hoja técnica del Falcon 9 Full Thrust: primera etapa de 41,2 m, segunda de 13,8 m, cuatro patas de fibra de carbono y aletas de rejilla de titanio (https://handwiki.org/wiki/Engineering:Falcon_9)";
 const HIF = "Horizontal integration facility (https://en.wikipedia.org/wiki/Horizontal_integration_facility): en el hangar junto a la 39A caben 5 primeras etapas lado a lado; el de la SLC-40 mide 69 × 23 × 15 m; allí se montan las etapas tumbadas y se une la carga; AIAA, Falcon, «Production and Launch Operations»: las etapas se procesan en horizontal y el cohete se carga en el transportador-erector (https://www.aiaa.org/vehicle-guide/vehicles/falcon/production-and-launch-operations)";
 const DRAGON = "SpaceX, Dragon (https://www.spacex.com/vehicles/dragon/): 8,1 m de alto con el maletero y 4 m de diámetro; la Crew Dragon se une al Falcon 9 tumbada, en el hangar de la 39A";
+const ELECTRON = "Rocket Lab, Electron (https://www.rocketlabusa.com/launch/electron/): 18 m de alto y 1,2 m de diámetro, de fibra de carbono; 9 Rutherford en la primera etapa y uno de vacío en la segunda; cofia de 2,5 m; etapa de patada Curie";
+const ELECTRON_HANGAR = "Rocket Lab, Launch Complex 1 (https://www.rocketlabusa.com/launch/launch-sites/): el Electron se integra tumbado en el hangar, con la carga ya encapsulada en su cofia en la sala limpia, y sale a la rampa en su erector";
 const M = (id: string, label: string, color: number, parts: readonly Part[], src: string, cat: "maquina" | "mueble" = "maquina"): ModelDef => pz(id, cat, "cohetes", label, color, parts, "real", src);
 
 /** A horizontal cylinder along x as three crossed boxes (its round section), from x0 to x1, centre height cy. */
@@ -120,6 +122,25 @@ export const COHETES_MODELS: readonly ModelDef[] = [
     bar(-2.1, 3.5, -0.55, -3.9, 0.2, -0.55, 0.08, steel),
     C(-3.9, 0.1, 0, 0.3, 0.2, 1.2, rubber),
   ], "Plataforma de trabajo móvil de acceso a aeronaves y cohetes (EN 1004 / modelos comunes de 3,5 m); en el hangar se trabaja en el costado de las etapas desde plataformas así"),
+  // The Electron's hangar in the hall's launch tree (Berón 2026-12-16, E20): its second stage with the kick stage, and its
+  // payload under the fairing; the first stage is the composites floor's (models/fabrica.ts fab-electron-etapa).
+  M("cr-electron-etapa2", "Segunda etapa del Electron (2,4 m y 1,2 m, con su Rutherford de vacío) y la etapa de patada Curie, en su cuna", BLACK, [
+    ...[-1.0, 0.9].map((x) => C(x, 0.4, 0, 0.4, 0.8, 1.5, acc)),
+    ...tubo(-1.2, 1.2, 1.4, 1.2, BLACK),
+    C(-1.45, 1.4, 0, 0.5, 0.9, 0.9, SOOT),
+    C(-1.75, 1.4, 0, 0.1, 1.0, 1.0, copper),
+    C(1.45, 1.4, 0, 0.5, 1.1, 1.1, steel),
+    C(1.85, 1.4, 0, 0.3, 0.8, 0.8, white),
+    C(0.3, 2.02, 0, 0.6, 0.04, 0.3, red),
+  ], `${ELECTRON}; ${ELECTRON_HANGAR}`, "mueble"),
+  M("cr-electron-cofia", "Carga útil del Electron en su adaptador, con las dos mitades de la cofia (2,5 m) abiertas a su lado en sus carros, en la sala limpia", white, [
+    C(0, 0.1, 0, 3.6, 0.2, 2.6, iron),
+    C(0, 0.55, 0, 0.9, 0.7, 0.9, steel),
+    C(0, 1.25, 0, 0.8, 0.7, 0.8, 0xd9a420),
+    C(0, 1.25, -0.42, 0.6, 0.5, 0.04, 0x1b2a4a),
+    ...[-1, 1].flatMap((s) => [C(s * 1.35, 0.5, 0, 0.7, 0.8, 1.0, darkSteel), C(s * 1.35, 1.6, 0, 0.6, 2.4, 1.2, BLACK), C(s * 1.35, 2.85, 0, 0.4, 0.2, 0.6, BLACK)]),
+    C(0, 0.25, 1.2, 0.3, 0.3, 0.1, red),
+  ], `${ELECTRON}: cofia de 2,5 m × 1,2 m; ${ELECTRON_HANGAR}`, "mueble"),
   M("cr-pantalla-control", "Pantalla de 16 × 5 m del control de misión en su bastidor, con la cuenta atrás, la trayectoria y las cámaras del cohete", BLACK, [
     ...[-8, -2.7, 2.7, 8].flatMap((x) => [C(x, 0.1, 0, 0.6, 0.2, 1.4, iron), C(x, 3.6, 0.15, 0.25, 7.0, 0.25, darkSteel)]),
     C(0, 4.5, 0, 16.2, 5.2, 0.2, BLACK),

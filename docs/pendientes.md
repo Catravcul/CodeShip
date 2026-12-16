@@ -42,8 +42,9 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   kraken con volteretas y cambios de ritmo del chorro (`domain/kraken.ts` `VOLTERETA_KRAKEN`, `relojPulso`), el
   deinoterio abriéndose, trotando y alzando la trompa (`segunda-area.ts`, `trompaAlzada`); los tres de O2 con trote
   (`BaileRonda.trote`) y olas más altas (`olaSolo`). Sus guardias registradas llevan el baile (guardias.test.ts).
-- [ ] **O9** · Los emblemas juegan también con la protección de su santuario cuando la tenga (O7b); el Mapa y
-  «Personajes» llevan aún al sitio fijo del pez borrón y la paloma (su esfera), no a donde van ahora.
+- [ ] **O9** · Los emblemas juegan también con la protección de su santuario (O7b, ya hecha en el 1, el 2 y el 3): falta
+  el juego. Hecho: el Mapa y «Personajes» llevan a donde va ahora el pez borrón (`fondo-hadal.ts`, «Ir» y su fila) y la
+  paloma (`aerial-sanctuary.ts`, «Ir» la sigue como a las abejas); las abejas dicen que van con el dragón.
 - [x] **O5** · La fauna del fondo, visible: era de 5–70 cm dibujada con la cámara a 5 m; ahora cada animal, su doble más
   0,8 m (licencia) y repartidos por los sitios del Mapa; guarda en `fondo-rico.test.ts` «O5»
   ([santuario2.md](design/santuario2.md#el-fondo-vivo-y-a-escala-o5-o6-o7-2026-12-16)).

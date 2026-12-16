@@ -272,12 +272,15 @@ export const CASAS_HADAL: Readonly<Record<CasaHadal, { readonly x: number; reado
   "pared-interior": { x: 0, z: -FOSA.fondoHalfZ - 60, r: 60 },
   derrubios: { x: 150, z: -125, r: 30 },
 };
-/** Lo que se deja libre (m, en el plano): la boca de la compuerta, la carroña, el módulo de cebo y el submarino amarrado. */
+/** Lo que se deja libre (m, en el plano): la boca de la compuerta, la carroña, el módulo de cebo, el submarino amarrado, las chimeneas y la boca del volcán. */
 export const LIBRES_FONDO: readonly { readonly x: number; readonly z: number; readonly r: number }[] = [
   { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r + 3 },
   { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 4 },
   { x: FOSA.carrona.x + 5, z: FOSA.carrona.z + 4, r: 3 },
   { x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 7 },
+  // Las chimeneas (su montículo y su tapete) y la boca del volcán.
+  ...FOSA.chimeneas.map((c) => ({ x: c.x, z: c.z, r: 4 + c.alto * 0.3 })),
+  { x: FOSA.volcan.x, z: FOSA.volcan.z, r: 20 },
 ];
 
 /** Una especie fija (sésil): vive clavada en el sedimento o pegada a la roca; se dibuja quieta. */

@@ -353,7 +353,8 @@ cuidado por los miembros del santuario imagino que podría tener más riqueza de
   poliqueto, licencia) laten tenues y se encienden al pasar a menos de 7 m. Con «Luz», los focos o la Ecovisión (que
   también ve el bosque fijo) se ven sus cuerpos.
 - **Rendimiento**: el bosque fijo se pone una vez (dos llamadas de dibujo); la fauna que se mueve se dibuja solo a menos
-  de 70 m (más 40 largos) de la cámara; la luz, un `Points` (una llamada).
+  de 70 m (más 40 largos) de la cámara; la luz, un `Points` (una llamada; los lejanos se ven por su luz, como a oscuras).
+  La cadena con 180 decide en ~1,3 ms cada 0,25 s (60: ~0,4 ms; medido en Node), el `Ecosystem` compartido sin tocar.
 - **Prueba común** (`fauna/application/censo-areas.ts`): cada área de fauna de base (las del registro de tallas, también
   las futuras) tiene su censo con al menos K × personas; la sabana del 1, pendiente (107 animales por sitio, sin contar
   personas). ![El fondo junto a la compuerta](../screenshots/k10-fondo-rico.jpg)

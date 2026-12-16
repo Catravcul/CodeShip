@@ -9,6 +9,9 @@ import { alturaFosa, tipoTerreno } from "../domain/terreno-fosa";
  * en el sedimento de la llanura; los corales en la roca). Puro y siempre igual (la escena y las pruebas ven lo mismo).
  */
 
+/** El orden de las casas (para sembrar distinto en cada una). */
+const ORDEN_CASAS = Object.keys(CASAS_HADAL) as CasaHadal[];
+
 const libre = (x: number, z: number, margen = 0): boolean => LIBRES_FONDO.every((l) => Math.hypot(x - l.x, z - l.z) >= l.r + margen);
 
 /** Un punto de la casa `c` para el `i`-ésimo (sembrado), fuera de lo que se deja libre. */
@@ -45,7 +48,7 @@ export function colocarFijosHadal(): FijoColocado[] {
       const cualquiera = casa === "chimeneas" || casa === "volcan";
       let puestos = 0;
       for (let i = 0; puestos < n && i < 4000; i++) {
-        const s = fi * 100003 + i * 31 + casa.length * 977;
+        const s = fi * 100003 + i * 31 + ORDEN_CASAS.indexOf(casa) * 7907;
         const a = 2 * Math.PI * hash01(s, 11);
         const rho = k.r * Math.sqrt(hash01(s, 12));
         const x = k.x + Math.sin(a) * rho;

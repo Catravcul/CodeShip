@@ -950,7 +950,8 @@ class FondoHadal implements EscenaCompuerta {
   /**
    * K10: la bioluminiscencia de los animales: cada uno que da luz, un punto tenue que late despacio; si ella pasa a menos
    * de `ROCE_M` (o la estela del submarino), se enciende y se apaga en `DESTELLO_S` (la luz que dan al tocarlos: Johnsen
-   * et al. 2012; Wikipedia, Enypniastes). Una llamada de dibujo.
+   * et al. 2012; Wikipedia, Enypniastes). Una llamada de dibujo. Los lejanos también (sin cuerpo dibujado): a oscuras
+   * se ve su luz, no su cuerpo; la niebla la apaga con la distancia.
    */
   private brillar(dt: number, nadadores: readonly { readonly especie: string; readonly x: number; readonly y: number; readonly z: number }[], yo: THREE.Vector3): void {
     const pa = this.destellos.geometry.getAttribute("position") as THREE.BufferAttribute;

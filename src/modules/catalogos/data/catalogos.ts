@@ -16,7 +16,7 @@ import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { FUENTE } from "@modules/sol/data/fuentes";
-import { ALTURA_EDIFICIOS, DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, MANCHA_REAL, PUNTO_DESCENSO } from "@modules/sol/data/escena";
+import { DOMENICA_ID, GRUPOS, MANCHAS, MANCHA_REAL, PUNTO_DESCENSO } from "@modules/sol/data/escena";
 
 /**
  * LOS CATÁLOGOS DE CADA SANTUARIO (D176, T135; docs/design/catalogos.md, generado de aquí). Cada área lista, una a una, sus
@@ -174,6 +174,6 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...CAPAS_SOL.map((c) => entrada("sitio", `capa:${c.id}`, c.nombre, "real", c.desdeKm.fuente)),
     ...MANCHAS.map((m) => entrada("sitio", m.id, m.nombre, "real", MANCHA_REAL.tamanoKm.fuente)),
     entrada("sitio", PUNTO_DESCENSO.id, PUNTO_DESCENSO.nombre, "ficcion", FUENTE.mision, S8_DOC),
-    ...EDIFICIOS.map((e) => entrada("objeto", e.id, e.nombre, "ficcion", `Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: ${ALTURA_EDIFICIOS.fuente}`, S8_DOC)),
+    // L4: los edificios de plasma (D167), pendientes: fuera de la escena a escala real hasta rehacerlos.
   ],
 };

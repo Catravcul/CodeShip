@@ -464,7 +464,7 @@ que aquí se cruza por sus especies.
 | Bacterias nitrificantes del biofiltro | real | https://iss.jaxa.jp/en/kiboexp/pm/aqh | <https://iss.jaxa.jp/en/kiboexp/pm/aqh> |
 | Bacterias del hidrógeno (Cupriavidus necator y afines) | licencia | https://en.wikipedia.org/wiki/Solar_Foods | <https://en.wikipedia.org/wiki/Solar_Foods> |
 
-## Santuario 8: el Sol (`s8`, 37)
+## Santuario 8: el Sol (`s8`, 38)
 
 ### Especies (1)
 
@@ -496,7 +496,7 @@ que aquí se cruza por sus especies.
 | Kaelo (Los que descansan en la mancha: sueña con el núcleo) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Ninar (Los que descansan en la mancha: vigila la mancha grande) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 
-### Sitios (10)
+### Sitios (18)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -507,18 +507,14 @@ que aquí se cruza por sus especies.
 | La cromosfera | real | NASA MSFC, The Photosphere, https://solarscience.msfc.nasa.gov/surface.shtml | <https://solarscience.msfc.nasa.gov/surface.shtml> |
 | La región de transición | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La corona | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La mancha de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La segunda umbra de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra norte | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra sur | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La mancha grande | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
-| La mancha chica | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La mancha de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del oeste | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del centro | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | El punto de descenso | ficción | Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |
-
-### Objetos (7)
-
-| Qué | Etiqueta | Fuente | Enlace |
-| --- | --- | --- | --- |
-| La Cúpula de los Hilos | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Nave de la Memoria | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Torre del Núcleo | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| El Arco de la Acogida | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Escuela de los Quarks | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| Los Puentes de la Paciencia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Sala de la Constancia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |

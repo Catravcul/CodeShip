@@ -1,4 +1,4 @@
-import { ANILLO_ANACONDA, onLand } from "./site";
+import { ANILLO_ANACONDA, LOBES, lobeRadius, onLand } from "./site";
 import { GLOBE } from "./globo";
 import { landscape, type LandItem } from "./paisaje";
 import { BERGS, bergHalf } from "./iceberg";
@@ -78,20 +78,36 @@ export function aCanal(x: number, z: number): number {
 
 /** How far (x, z) is from the nearest ice or land (a cap, the glacier, the coast), m, up to `max`. */
 export function aOrilla(x: number, z: number, max = 80): number {
+  // Only the lobes within reach (a lobe's shore wobbles at most 9% out of its radius: site.ts lobeRadius); same answer as onLand, far cheaper.
+  const cerca: number[] = [];
+  LOBES.forEach((l, i) => {
+    if (l.r > 0 && Math.hypot(x - l.x, z - l.z) < l.r * 1.1 + max + 1) cerca.push(i);
+  });
+  if (cerca.length === 0) return max;
+  const tierra = (px: number, pz: number) => cerca.some((i) => Math.hypot(px - LOBES[i]!.x, pz - LOBES[i]!.z) < lobeRadius(LOBES[i]!, i, px, pz));
   for (let r = 0; r <= max; r += 2)
     for (let k = 0; k < 16; k++) {
       const a = (k * Math.PI) / 8;
-      if (onLand(x + Math.cos(a) * r, z + Math.sin(a) * r)) return r;
+      if (tierra(x + Math.cos(a) * r, z + Math.sin(a) * r)) return r;
     }
   return max;
 }
 
-/** Whether a floe of radius `r` at (x, z) is in the middle sea's pack: off the polynya, the flaw lead and the channels' leads. */
-const enBanda = (x: number, z: number, r: number): boolean =>
-  GLOBE.sea.has(`${Math.floor(x / 16)},${Math.floor(z / 16)}`) && Math.hypot(x - GLOBE.x, z - GLOBE.z) > BANQUISA.polinia + r && aCanal(x, z) > BANQUISA.canal + r && aOrilla(x, z, BANQUISA.lead + r + 2) > BANQUISA.lead + r;
+/** Whether a floe of radius `r` at (x, z) is in the middle sea's pack: off the polynya, the channels' leads, what already
+ * floats there (`libre`) and the flaw lead; the dear check (`aOrilla`, up to ~500 onLand calls) last. */
+const enBanda = (x: number, z: number, r: number, libre: (x: number, z: number, r: number) => boolean = () => true): boolean =>
+  GLOBE.sea.has(`${Math.floor(x / 16)},${Math.floor(z / 16)}`) && Math.hypot(x - GLOBE.x, z - GLOBE.z) > BANQUISA.polinia + r && aCanal(x, z) > BANQUISA.canal + r && libre(x, z, r) && aOrilla(x, z, BANQUISA.lead + r + 2) > BANQUISA.lead + r;
 
-/** The ice of the middle sea: floes, nilas, brash and pancakes (sea items: on the water, layout.ts). */
+let cache: readonly LandItem[] | null = null;
+
+/** The ice of the middle sea: floes, nilas, brash and pancakes (sea items: on the water, layout.ts). Deterministic, so
+ * worked out once (it costs ~tens of ms at load: buildS1Layout). */
 export function banquisa(): LandItem[] {
+  if (!cache) cache = hacerBanquisa();
+  return cache.map((q) => ({ ...q }));
+}
+
+function hacerBanquisa(): LandItem[] {
   const R = rng(7331);
   const out: LandItem[] = [];
   // What already floats there (the glacier front's bergy bits and growlers, the icebergs): the floes keep off it.
@@ -108,7 +124,7 @@ export function banquisa(): LandItem[] {
       const u = R(0, 1);
       // A tenth of the cells, a lead refrozen as nilas; the rest a floe: the kind drawn, or a smaller one where it does not fit.
       const quiere = u < 0.1 ? "nilas" : u < 0.1 + 0.9 * BANQUISA.plurianual ? "banquisa-plurianual" : u < 0.8 ? "banquisa-anual" : "banquisa-anual-grande";
-      const cabe = (id: string) => enBanda(x, z, RADIO_TEMPANO[id]!) && libre(x, z, RADIO_TEMPANO[id]!);
+      const cabe = (id: string) => enBanda(x, z, RADIO_TEMPANO[id]!, libre);
       const model = [quiere, ...(quiere === "nilas" ? [] : ["banquisa-plurianual", "banquisa-anual"])].find(cabe);
       if (!model) continue;
       puestos.push({ x, z, r: RADIO_TEMPANO[model]! });
@@ -121,7 +137,7 @@ export function banquisa(): LandItem[] {
     for (let j = -2 * span; j <= 2 * span; j++) {
       const x = GLOBE.x + (i * G) / 2 + R(-4, 4), z = GLOBE.z + (j * G) / 2 + R(-4, 4);
       const r = RADIO_TEMPANO["banquisa-placa"]!;
-      if (R(0, 1) < 0.15 || !enBanda(x, z, r) || !libre(x, z, r)) continue;
+      if (R(0, 1) < 0.15 || !enBanda(x, z, r, libre)) continue;
       puestos.push({ x, z, r });
       out.push({ model: "banquisa-placa", x, z, rot: Math.floor(R(0, 4)) * (Math.PI / 2), sea: true, name: "Placa de hielo de un año (ice cake)" });
     }
@@ -133,7 +149,7 @@ export function banquisa(): LandItem[] {
     const a = R(0, Math.PI * 2);
     const rb = RADIO_TEMPANO["hielo-brash"]!;
     const x = p.x + Math.cos(a) * (p.r + rb + 3), z = p.z + Math.sin(a) * (p.r + rb + 3);
-    if (enBanda(x, z, rb) && libre(x, z, rb)) {
+    if (enBanda(x, z, rb, libre)) {
       puestos.push({ x, z, r: RADIO_TEMPANO["hielo-brash"]! });
       nb++;
       out.push({ model: "hielo-brash", x, z, rot: R(0, 3), sea: true, name: "Hielo brash en una grieta (lead)" });

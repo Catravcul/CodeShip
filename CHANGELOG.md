@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-16
+- K9: **el globo de agua del 1 es ahora una esfera de agua flotante** del tamaño justo para la bolsa del cerdo (406 m; el globo medía 560 y su base llenaba el mar), y **el Ártico al detalle** en el sitio que dejó: la polinia y su banquisa (témpanos de un año y plurianuales, crestas de presión, nilas, brash, panqueques), ríos y lagos de fusión y un rift en la lengua de Petermann, amapolas, líquenes, canchales, suelo poligonal y un río trenzado en Ellesmere, y los icebergs como islas de hielo de Petermann ([santuario1.md](docs/design/santuario1.md#el-ártico-al-detalle-k9)).
 - **Ramas y CI**: `integracion` es la rama paraguas (todo lo revisado se fusiona ahí y se publica al momento en la web de pruebas); el CI con Playwright corre solo en el PR `integracion` → `main` y en `main`, y ese PR se fusiona con el CI en verde ([agentes.md](docs/agentes.md#ramas-y-ci)).
 - K8: **el polo del 1, en el Ártico** (la región con más especies: 11 frente a 7): la lengua del glaciar Petermann y, enfrente, la costa libre de hielo de Ellesmere con su tundra, donde ahora viven renos, bueyes almizcleros, liebres, lobos y zorros (y el tiempo libre de los maestros). La foca de Weddell, los pingüinos, el petrel níveo y el delfín se guardan para un bioma futuro (`GUARDADAS_POLO`); en su lugar, la foca anillada, el arao de Brünnich, la gaviota marfil y la beluga ([santuario1.md](docs/design/santuario1.md#el-área-polar-k6)).
 

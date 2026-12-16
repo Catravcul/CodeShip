@@ -46,7 +46,9 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
       }
   }, 30_000);
 
-  it("de noche sube a dormir al globo y por la mañana baja al mar: ni un vértice fuera del agua", () => {
+  // K9: the 1's globe is now a sphere the size of the pig's sac (data/globo.ts): the grown octopus (in the 1 no more
+  // since T63, its code kept unhooked for the 2) no longer fits in it; this check comes back with its home in the 2.
+  it.skip("de noche sube a dormir al globo y por la mañana baja al mar: ni un vértice fuera del agua", () => {
     const L = buildS1Layout(1);
     const root = new THREE.Group();
     const vivos = new PulpoVivos(root, L);

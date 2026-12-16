@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLOBE, NECK_R } from "@modules/sanctuary-one/data/globo";
+import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, isCoast, isGlacier, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { CANALES } from "@modules/sanctuary-one/data/viajes";
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
@@ -106,7 +106,7 @@ const GLACIAR = (() => {
   const meta = ((CAP_RING["Glaciar"]?.a ?? 210) * Math.PI) / 180;
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
-/** K2: her way in to the globe cut where it starts to rise up the nozzle (her back still at the water's level `y`). */
+/** K2: her way in to the sphere cut where it starts to rise (K9: under the floating sphere, her back still at the water's level `y`). */
 const hastaElPie = (via: readonly P3[], y: number): P3[] => {
   const i = via.findIndex((p) => p.y > y + 0.5);
   return via.slice(0, i < 0 ? via.length : Math.max(2, i));
@@ -120,7 +120,8 @@ const CABECEO = 0.3;
  * body, which folded there), m.
  */
 const EJE = 55;
-const CURVA = NECK_R - 16 - EJE;
+/** K9: the globe's nozzle (r 113 m) is gone; the same turn up as it let her make (113 − 16 − EJE), m. */
+const CURVA = 42;
 /** The least radius of her neck's S and its bend to level (her neck, ~45–60 m thick at the half, has its far side ~2 half-thicknesses inside them), m. */
 const DOBLEZ = 130;
 /** How far in from the ring's centre she leaves the channel's radius for the nozzle (room to turn round for it and up), m. */
@@ -344,7 +345,7 @@ export class AnacondaVista {
     const a = ((angulo(this.punto(0)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     return (a * RING.r) / NADA;
   }
-  /** K2: waiting at the foot of the globe's nozzle for the newborn pig (or on her way there). */
+  /** K2: waiting under the floating sphere (K9; the foot of the globe's nozzle until then) for the newborn pig (or on her way there). */
   get recibe(): "va" | "espera" | undefined {
     if (this.por !== "recibe") return undefined;
     return this.modo === "asomada" ? "espera" : this.modo === "entra" ? "va" : undefined;

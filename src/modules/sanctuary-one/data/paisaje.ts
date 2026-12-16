@@ -149,9 +149,46 @@ function coast(out: LandItem[], l: { name: string; x: number; z: number; r: numb
       }
     } else {
       out.push({ model: "tundra-musgo", x, z, rot: R(0, 3) });
-      const planta = kind === 1 || kind === 3 ? "tundra-sauce" : kind === 4 ? "tundra-saxifraga" : "tundra-dryas";
+      // K9: the arctic poppy too (where the mountain avens were one in three).
+      const planta = kind === 1 || kind === 3 ? "tundra-sauce" : kind === 4 ? "tundra-saxifraga" : kind === 2 ? "tundra-amapola" : "tundra-dryas";
       const px = x + R(-1, 1), pz = z + R(-1, 1);
-      if (onCoast(px, pz)) out.push({ model: planta, x: px, z: pz, rot: R(0, 3), name: planta === "tundra-sauce" ? "Sauce ártico" : planta === "tundra-saxifraga" ? "Saxífraga púrpura" : "Dríada de hoja entera" });
+      if (onCoast(px, pz)) out.push({ model: planta, x: px, z: pz, rot: R(0, 3), name: NOMBRE_PLANTA[planta] });
+    }
+  }
+  coastDetail(out, l, R);
+}
+
+const NOMBRE_PLANTA: Readonly<Record<string, string>> = { "tundra-sauce": "Sauce ártico", "tundra-saxifraga": "Saxífraga púrpura", "tundra-amapola": "Amapola ártica", "tundra-dryas": "Dríada de hoja entera" };
+
+/**
+ * K9 (Berón 2026-12-16 04:17: «el ártico… a detalle»): what else the coast of a High Arctic fjord has (models/artico.ts,
+ * each with its source): erratic boulders crusted with lichens, frost polygons on the flats, scree under the slopes
+ * («Ladera», «Lomas») and a braided meltwater stream across the delta down to the sea. Where and how many: ours.
+ */
+function coastDetail(out: LandItem[], l: { name: string; x: number; z: number; r: number }, R: (a: number, b: number) => number): void {
+  const part = l.name.split(":")[1]!;
+  const at = (a: number, f: number) => ({ x: l.x + Math.sin(a) * l.r * f, z: l.z + Math.cos(a) * l.r * f });
+  const ok = (p: { x: number; z: number }) => onCoast(p.x, p.z) && !nearTrunk(p.x, p.z);
+  for (let k = 0; k < 3; k++) {
+    const p = at(R(0, Math.PI * 2), R(0.2, 0.75));
+    if (ok(p)) out.push({ model: "roca-liquen", x: p.x, z: p.z, rot: R(0, 3), name: "Bloque errático con líquenes (Xanthoria y Rhizocarpon)" });
+  }
+  const pol = at(R(0, Math.PI * 2), R(0.1, 0.5));
+  if (ok(pol)) out.push({ model: "suelo-poligonal", x: pol.x, z: pol.z, rot: R(0, 3), name: "Suelo poligonal (cuñas de hielo en el permafrost)" });
+  // The scree under the slope: on the lobe's side away from the sea (the sanctuary's middle), facing it.
+  const d = Math.hypot(l.x, l.z) || 1;
+  const fuera = Math.atan2(l.x / d, l.z / d);
+  if (part === "Ladera" || part === "Lomas") {
+    for (const da of [-0.5, 0.5]) {
+      const p = at(fuera + da, 0.6);
+      if (ok(p)) out.push({ model: "canchal", x: p.x, z: p.z, rot: fuera + da + Math.PI, name: "Canchal al pie de la ladera" });
+    }
+  }
+  // The delta's braided stream: from the lobe's back down to its shore facing the middle sea, in reaches along the slope.
+  if (part === "Delta") {
+    for (let k = -2; k <= 2; k++) {
+      const p = { x: l.x - (l.x / d) * k * 17, z: l.z - (l.z / d) * k * 17 };
+      if (ok(p)) out.push({ model: "rio-fusion", x: p.x, z: p.z, rot: fuera + R(-0.15, 0.15), ...(k === 0 ? { name: "Río trenzado de deshielo que baja al mar" } : {}) });
     }
   }
 }
@@ -202,6 +239,37 @@ function glacier(out: LandItem[], l: { name: string; x: number; z: number; r: nu
     for (let k = -4; k <= 4; k++) {
       const x = l.x + ux * k * 7 + Math.sin(across) * R(-1, 1), z = l.z + uz * k * 7 + Math.cos(across) * R(-1, 1);
       if (free(x, z, 4)) out.push({ model: "morrena-central", x, z, rot: flowYaw + R(-0.2, 0.2), ...(k === 0 ? { name: "Morrena central" } : {}) });
+    }
+  }
+  // K9: Petermann's summer meltwater on the tongue (Macdonald et al. 2018): rivers along the flow in reaches, and lakes.
+  const hielo = (x: number, z: number, m: number) => free(x, z, m) && !onCoast(x, z);
+  if (part !== "Frente") {
+    for (const off of [-0.35, 0.3]) {
+      const c = { x: l.x + Math.sin(across) * l.r * off, z: l.z + Math.cos(across) * l.r * off };
+      for (let k = -1; k <= 1; k++) {
+        const x = c.x + ux * k * 21, z = c.z + uz * k * 21;
+        if (hielo(x, z, 12)) out.push({ model: "rio-supraglacial", x, z, rot: flowYaw + R(-0.08, 0.08), ...(k === 0 && off < 0 ? { name: "Río de fusión sobre la lengua del glaciar" } : {}) });
+      }
+    }
+    const lago = { x: l.x + ux * l.r * 0.3 + Math.sin(across) * R(-8, 8), z: l.z + uz * l.r * 0.3 + Math.cos(across) * R(-8, 8) };
+    if (hielo(lago.x, lago.z, 12)) out.push({ model: "lago-supraglacial", x: lago.x, z: lago.z, rot: R(0, 3), name: "Lago de fusión sobre la lengua" });
+  } else {
+    // A rift right across the front: where the next ice island will break off.
+    for (const k of [-1, 1]) {
+      const x = l.x - ux * l.r * 0.25 + Math.sin(across) * k * 20, z = l.z - uz * l.r * 0.25 + Math.cos(across) * k * 20;
+      if (hielo(x, z, 6)) out.push({ model: "grieta-rift", x, z, rot: across, ...(k < 0 ? { name: "Rift: aquí se desprenderá la próxima isla de hielo" } : {}) });
+    }
+  }
+  // Lateral moraines where the tongue runs along the coast: on the ice, just off the coast's ground.
+  for (const q of LOBES) {
+    if (q.r <= 0 || !isCoast(q)) continue;
+    const dq = Math.hypot(q.x - l.x, q.z - l.z);
+    if (dq > l.r + q.r - 4) continue;
+    const vx = (q.x - l.x) / dq, vz = (q.z - l.z) / dq;
+    for (const t of [-14, 0, 14]) {
+      const e = Math.max(0, Math.min(l.r - 6, dq - q.r - 4));
+      const x = l.x + vx * e - vz * t, z = l.z + vz * e + vx * t;
+      if (hielo(x, z, 3)) out.push({ model: "morrena-lateral", x, z, rot: Math.atan2(-vz, vx) + R(-0.2, 0.2), ...(t === 0 ? { name: "Morrena lateral junto a la costa" } : {}) });
     }
   }
   // Upstream, the nunatak (the peak of a mountain buried by the ice) and, downwind of it, the blue ice.

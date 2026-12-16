@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, CHORRO_KRAKEN, MODOS_KRAKEN, PULSO_KRAKEN, modoKraken, pulsoKraken, rondaCerrada, recibeEnRonda, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
+import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, CHORRO_KRAKEN, MODOS_KRAKEN, PULSO_KRAKEN, modoKraken, pulsoKraken, rondaCerrada, recibeEnRonda, VOLTERETA_KRAKEN, relojPulso, volteretaKraken, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
 
 // D146 (T110): the ship of the 2 is a sphere of 3 075 m. A round for the tests: a wavy loop round the axis, off it.
 const E = { x: 0, y: 0, z: 0, r: 3075 };
@@ -206,9 +206,14 @@ describe("T115, D166: su guardia, de pulpo", () => {
   });
   it("nada a pulsos del sifón y a ratos se impulsa con un chorro más fuerte", () => {
     // Between the strong jets, its speed pulses round VEL_KRAKEN: on average, VEL_KRAKEN.
+    // (O10: its rhythm changes over PULSO_KRAKEN.ritmoS: the mean over six of them, whole cycles of both.)
     let m = 0;
-    const n = 2400;
-    for (let i = 0; i < n; i++) m += velKraken(CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura + ((CHORRO_KRAKEN.cadaS * (1 - CHORRO_KRAKEN.dura)) * i) / n);
+    let n = 0;
+    for (let t = 0; t < 6 * PULSO_KRAKEN.ritmoS; t += 0.01) {
+      if ((t % CHORRO_KRAKEN.cadaS) / CHORRO_KRAKEN.cadaS < CHORRO_KRAKEN.dura) continue;
+      m += velKraken(t);
+      n++;
+    }
     expect(m / n).toBeCloseTo(VEL_KRAKEN, 0);
     const f = CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura;
     expect(velKraken(CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura * 0.5)).toBeGreaterThan(VEL_KRAKEN * 2);
@@ -358,8 +363,12 @@ describe("Berón 2026-12-16: se mueve como un pulpo de verdad (antes, D171, nada
     const planea = Array.from({ length: 50 }, (_, i) => t0 + (P * i) / 50).filter((t) => !pulsoKraken(t).expulsa);
     expect(Math.max(...empuja.map(velKraken))).toBeGreaterThan(Math.max(...planea.map(velKraken)));
     // Its mantle swells and shrinks with it, never past its size.
-    const lleno = krakenEnRonda(R2, 1000, t0 + P * (1 - PULSO_KRAKEN.expulsa) * 0.999, 1);
-    const vacio = krakenEnRonda(R2, 1000, t0 + P * 0.999, 1);
+    // (O10: its rhythm changes, so the fullest and emptiest moments of the next few pulses.)
+    const ts = Array.from({ length: 600 }, (_, i) => t0 + (3 * P * i) / 600);
+    const tLleno = ts.reduce((a, b) => (pulsoKraken(b).llena > pulsoKraken(a).llena ? b : a));
+    const tVacio = ts.reduce((a, b) => (pulsoKraken(b).llena < pulsoKraken(a).llena ? b : a));
+    const lleno = krakenEnRonda(R2, 1000, tLleno, 1);
+    const vacio = krakenEnRonda(R2, 1000, tVacio, 1);
     expect(lleno.llena).toBeGreaterThan(0.9);
     expect(vacio.llena).toBeLessThan(0.1);
     expect(vacio.manto.semi[0]).toBeLessThan(lleno.manto.semi[0] * 0.92);
@@ -455,5 +464,66 @@ describe("D172 (T133), K2: el cangrejo herradura, desde que nace, ronda en su es
     expect(r.s).toBeGreaterThanOrEqual(0);
     expect(r.s).toBeLessThan(R.largo);
     for (let s = 0; s < R.largo; s += 200) expect(distanciaAlKraken(cuna, krakenEnRonda(R, s, 0, 1))).toBeGreaterThanOrEqual(r.d - 1e-6);
+  });
+});
+
+/**
+ * O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario»): THE KRAKEN DANCES ON
+ * ITS ROUND: now and then it rolls right round its round's line (a somersault that runs from its mantle down its arms)
+ * and its jet's rhythm quickens and slows. Rolling round its line, nothing of it goes farther from it (its round keeps it
+ * clear of the ship).
+ */
+describe("O10: el kraken baila mientras recorre su ronda", () => {
+  const alLinea = (p: { x: number; y: number; z: number }) => Math.min(...R.p.map((q) => d3(p, q)));
+  const angDorso = (K: KrakenEnNave, s: number) => {
+    const f = enRonda(R, s - TALLA_KRAKEN.manto.largo / 2);
+    const a = K.manto.ejes[2];
+    return Math.atan2(a.x * f.b.x + a.y * f.b.y + a.z * f.b.z, a.x * f.a.x + a.y * f.a.y + a.z * f.a.z);
+  };
+  it("da volteretas: a ratos gira entero alrededor de la línea de su ronda, del manto a los brazos, y vuelve a nadar derecho", () => {
+    const V = VOLTERETA_KRAKEN;
+    expect(V.cadaS).toBeGreaterThan(V.dura);
+    expect(volteretaKraken(V.desde + V.dura + 1)).toBe(0);
+    expect(volteretaKraken(V.desde - 1)).toBe(0);
+    expect(volteretaKraken(V.desde + V.dura / 2)).toBeCloseTo(Math.PI, 5);
+    // Swimming as it rolls: its back goes right round (sampled through the roll), its arms after its mantle.
+    let s = 3000;
+    const vistos = new Set<number>();
+    for (let t = V.desde; t <= V.desde + V.dura; t += V.dura / 40) {
+      const K = krakenEnRonda(R, s, t, 1);
+      vistos.add(Math.round(((angDorso(K, s) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 4)) % 8);
+      s += 30 * (V.dura / 40);
+    }
+    expect(vistos.size, "todo alrededor").toBe(8);
+    // Between rolls it swims upright (its back away from the middle).
+    expect(Math.abs(angDorso(krakenEnRonda(R, 3000, V.desde + V.dura + 5, 1), 3000))).toBeLessThan(1e-6);
+    // Still, no rolls.
+    expect(Math.abs(angDorso(krakenEnRonda(R, 3000, V.desde + V.dura / 2, 0.12), 3000))).toBeLessThan(1e-6);
+    // Rolling, nothing of it farther from its round's line.
+    const rad = radioKraken();
+    for (const t of [V.desde + V.dura * 0.3, V.desde + V.dura * 0.5, V.desde + V.dura * 0.8]) {
+      const K = krakenEnRonda(R, 7777, t, 1);
+      for (const b of bolasKraken(K)) expect(alLinea(b)).toBeLessThan(rad + 25);
+    }
+  });
+  it("cambia el ritmo de su chorro: a ratos late más deprisa y a ratos más despacio, sin saltos", () => {
+    const P = PULSO_KRAKEN;
+    const chorros = (desde: number) => {
+      let n = 0;
+      let antes = pulsoKraken(desde).expulsa;
+      for (let t = desde; t < desde + 20; t += 0.05) {
+        const e = pulsoKraken(t).expulsa;
+        if (e && !antes) n++;
+        antes = e;
+      }
+      return n;
+    };
+    const ns = Array.from({ length: Math.ceil(P.ritmoS / 10) }, (_, i) => chorros(i * 10));
+    expect(Math.max(...ns) - Math.min(...ns), `${ns}`).toBeGreaterThanOrEqual(2);
+    // Its clock never goes back and the pulse never jumps.
+    for (let t = 0; t < 2 * P.ritmoS; t += 0.1) {
+      expect(relojPulso(t + 0.1)).toBeGreaterThan(relojPulso(t));
+      expect(Math.abs(pulsoKraken(t + 0.1).llena - pulsoKraken(t).llena)).toBeLessThan(0.2);
+    }
   });
 });

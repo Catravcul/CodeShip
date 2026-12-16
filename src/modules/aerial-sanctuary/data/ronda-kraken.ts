@@ -114,9 +114,11 @@ export function recepcionKraken(paso = 50): RecepcionKraken {
     const l = Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
     if (best && l >= best.l) continue;
     let libre = true;
-    for (let f = 0; f <= 1 && libre; f += 10 / Math.max(10, l)) {
+    for (let f = 0; f <= 1 && libre; f += Math.min(0.005, 10 / Math.max(10, l))) {
       const p = { x: a.x + (c.x - a.x) * f, y: a.y + (c.y - a.y) * f, z: a.z + (c.z - a.z) * f };
-      libre = distanciaAlKraken(p, K) > MARGEN_RECIBE && libreDelSistemaSolar(p, 2, 0);
+      // (Clear of the ship too, but in the black hole's reach where it comes out: O10, the kraken's rolls move its young's
+      // place in its wake, and one way out ran into the axis.)
+      libre = distanciaAlKraken(p, K) > MARGEN_RECIBE && libreDelSistemaSolar(p, 2, 0) && (libreEnNave(p, 2, 0) || Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) < AGUJERO_NEGRO.alcance);
     }
     if (libre) best = { s, d, cria: { x: c.x, y: c.y, z: c.z }, l };
   }

@@ -1,5 +1,5 @@
 import type { Fact } from "@modules/aerial-sanctuary/data/sources";
-import { estadoDragon, froude, planRonda, type EstadoDragon, type Obstaculo, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { baileDe, estadoDragon, froude, planRonda, type EstadoDragon, type Obstaculo, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { escalaProtector } from "@modules/fauna/domain/protector";
 import type { Bola, CosaGuardada, Guardia } from "@modules/fauna/domain/guardia";
 import type { FaseRango, LugarVientre, TramoReloj, VientreEmblema } from "@modules/fauna/domain/vientre";
@@ -239,7 +239,20 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
     donde: B.en,
     descansa: B.protector.descansa,
     verbos: { bate: "andando", planea: "andando" },
+    // O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario»; nuestro): on foot,
+    // its dance is a playful walk: it wanders out and back (a fifth of its length, four times a lap; never in, where
+    // what it guards is), trots and slows (± 40 % every 16 s) and now and then raises its trunk (`trompaAlzada`).
+    baile: baileDe(T.largo, { alto: 0, fuera: 0.2 * T.largo, ondas: 4, giros: 0, trote: 0.4, troteS: 16 }),
   });
+}
+
+/** O10: its trunk raised as it dances (nuestro): up for `dura` s every `cadaS` s of its round, rising and coming down smoothly. */
+export const TROMPA_BAILE = { cadaS: 45, dura: 9 } as const;
+/** How far its trunk is raised (0–1) in its state `e` (only on its round: so many seconds into it). */
+export function trompaAlzada(R: RondaDragon, e: EstadoDragon): number {
+  if (e.fase !== "ronda" || !R.baile) return 0;
+  const k = ((R.rondaS - e.quedaS) % TROMPA_BAILE.cadaS) / TROMPA_BAILE.dura;
+  return k >= 1 ? 0 : Math.min(1, 1.5 * Math.sin(Math.PI * k) ** 2);
 }
 
 /** A cycle of its guard (s): a lap at its slowest and its whole day. */
@@ -261,7 +274,9 @@ export function cuerpoGigante(B: BiomaS1, R: RondaDragon, e: EstadoDragon, t: nu
   const amplitud = e.fase === "ronda" ? 1 : 0.3;
   for (const [a, lado, k] of [[T.pies.delante, 1, 0], [-T.pies.detras, 1, 0.25], [T.pies.delante, -1, 0.5], [-T.pies.detras, -1, 0.75]] as const)
     out.push(at(a * L + paso * Math.sin(fase + 2 * Math.PI * k) * amplitud, lado * T.pies.lado * L, T.pies.r * L, T.pies.r * L));
-  out.push(at(T.trompa.delante * L, 0, T.trompa.alto * L, T.pies.r * L * 0.6));
+  // O10: its trunk's tip, raised as it dances (up and back towards its brow).
+  const alza = trompaAlzada(R, e);
+  out.push(at((T.trompa.delante - 0.1 * alza) * L, 0, (T.trompa.alto + 0.3 * alza) * L, T.pies.r * L * 0.6));
   return out;
 }
 

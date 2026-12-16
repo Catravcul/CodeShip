@@ -109,10 +109,25 @@ export interface BaileRonda {
   readonly ondas: number;
   readonly giros: number;
   readonly giroS: number;
+  /**
+   * O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario, no es un baile
+   * estático»): its pace changes as it goes, bursts and lulls (± `trote` of its speed, one each `troteS` s; under 1, so it
+   * never stops nor turns back). Nuestro; 0 or none, an even pace.
+   */
+  readonly trote?: number;
+  readonly troteS?: number;
+  /**
+   * O10: its waves only up from its round's height, or only down (the Ichthyotitan over its basin's walls, the
+   * Quetzalcoatlus under the clouds): so they can be as high as there is room on that side. None, both ways.
+   */
+  readonly olaSolo?: "arriba" | "abajo";
 }
 
-/** A dance in proportion to a guardian of `largo` m (nuestro): waves of 8 % of its length, sweeps out of 15 %, a roll a minute; or as `mas` says where its place is tighter. */
-export const baileDe = (largo: number, mas: Partial<BaileRonda> = {}): BaileRonda => ({ alto: 0.08 * largo, fuera: 0.15 * largo, ondas: 3, giros: 1, giroS: 60, ...mas });
+/**
+ * A dance in proportion to a guardian of `largo` m (nuestro): waves of 8 % of its length, sweeps out of 15 %, a roll a
+ * minute and (O10) its pace ± 35 % every 20 s; or as `mas` says where its place is tighter.
+ */
+export const baileDe = (largo: number, mas: Partial<BaileRonda> = {}): BaileRonda => ({ alto: 0.08 * largo, fuera: 0.15 * largo, ondas: 3, giros: 1, giroS: 60, trote: 0.35, troteS: 20, ...mas });
 
 export const DESCANSA_VOLANDO = "descansa: planea dormido en lo alto, como la fragata";
 
@@ -200,7 +215,13 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   const dia = r.rondaS + r.descansoS;
   const u = ((t % dia) + dia) % dia;
   const fase: FaseDragon = u < r.rondaS ? "ronda" : "descanso";
-  const az = r.azInicio + recorrido(r, Math.max(0, t)) / r.radio;
+  // O2/O10: its dance (`BaileRonda`), only on its round and fading in and out at its ends.
+  const B = r.baile;
+  const w = B && fase === "ronda" ? Math.min(suave(u / r.transicionS), suave((r.rondaS - u) / r.transicionS)) : 0;
+  // O10: its bursts and lulls (`trote`): ahead of and behind its even pace, so much a while.
+  const TS = B?.troteS ?? 20;
+  const adelanta = B?.trote ? (w * B.trote * r.velocidad * TS * Math.sin((2 * Math.PI * u) / TS)) / (2 * Math.PI) : 0;
+  const az = r.azInicio + (recorrido(r, Math.max(0, t)) + adelanta) / r.radio;
   const c = Math.cos(az);
   const s = Math.sin(az);
   // Up to the rest's height and back down, smoothly, inside the rest's first and last moments.
@@ -215,9 +236,6 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   // A gentle rise while it beats and sink while it glides (nuestro), a few tens of metres.
   const ola = fase === "ronda" ? 0.02 * r.ancho * Math.sin((2 * Math.PI * u) / ciclo) : 0;
   const v = fase === "ronda" ? r.velocidad : r.velocidadDescanso;
-  // O2: its dance (`BaileRonda`), only on its round and fading in and out at its ends.
-  const B = r.baile;
-  const w = B && fase === "ronda" ? Math.min(suave(u / r.transicionS), suave((r.rondaS - u) / r.transicionS)) : 0;
   const n2 = (B?.ondas ?? 0) + 1;
   const dr = B ? (w * B.fuera * (1 - Math.cos(n2 * az))) / 2 : 0;
   const ddr = B ? (w * B.fuera * n2 * Math.sin(n2 * az)) / 2 : 0;
@@ -226,7 +244,7 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   const tz = ddr * s + R * c;
   const th = Math.hypot(tx, tz) || 1;
   const rumbo = { x: tx / th, z: tz / th };
-  const dy = B ? w * B.alto * Math.sin(B.ondas * az) : 0;
+  const dy = !B ? 0 : B.olaSolo ? (B.olaSolo === "arriba" ? 1 : -1) * w * B.alto * (1 - Math.cos(B.ondas * az)) / 2 : w * B.alto * Math.sin(B.ondas * az);
   const kg = B ? ((u % B.giroS) + B.giroS) % B.giroS : 0;
   const rueda = B ? w * 2 * Math.PI * B.giros * suave(kg / (0.15 * B.giroS)) : 0;
   const alabeo = Math.min(r.alabeoMax, Math.atan((v * v) / (G * r.radio))) + rueda;

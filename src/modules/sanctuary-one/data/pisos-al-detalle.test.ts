@@ -9,7 +9,7 @@ import { MIN_SCORE, realism } from "./realismo";
 import { especsReino } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { columnasLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
 import { columnasTorre } from "@modules/aerial-sanctuary/data/recepcion-s6";
-import { PISOS_ARBOLES_NAVE } from "@modules/aerial-sanctuary/data/layout";
+import { PISOS_ARBOLES_NAVE, buildLayout } from "@modules/aerial-sanctuary/data/layout";
 
 /**
  * LA GUARDA DE LOS PISOS AL DETALLE (Berón 2026-12-16: «¿Tenemos un guarda que se asegure que cada piso/construcción se
@@ -27,8 +27,8 @@ const GRUPOS: readonly { readonly donde: string; readonly specs: readonly TowerS
 ];
 const PISOS: readonly Piso[] = [
   ...GRUPOS.flatMap((g) => g.specs.flatMap((t) => [...t.floors, ...(t.cima ? [t.cima] : [])].map((f) => ({ edificio: t.building, torre: t.id, ...f })))),
-  // The hall's trees (level 2), named floors without plans.
-  ...Object.values(PISOS_ARBOLES_NAVE).flatMap((t) => t.floors.map((name, i) => ({ edificio: t.building, name, desc: t.floorDesc[i] ?? "" }))),
+  // The hall's trees (level 2): their floors, with their plans (floors/energia.ts).
+  ...Object.values(PISOS_ARBOLES_NAVE).flatMap((t) => t.floors.map((name, i) => ({ edificio: t.building, name, desc: t.floorDesc[i] ?? "", ...(t.furnish[i] ? { furnish: t.furnish[i] } : {}) }))),
 ];
 const libre = (f: Piso) => !f.name || /^piso libre/i.test(f.name);
 const clave = (f: Piso) => `${f.edificio} · ${f.name}`;
@@ -80,8 +80,8 @@ describe("la guarda de los pisos al detalle (Berón 2026-12-16)", () => {
       expect(f, `${k}: ya no existe`).toBeDefined();
       expect(faltas(f!), `${k}: ya cumple, sácalo de PENDIENTES`).not.toEqual([]);
     }
-    // 10 el 2026-12-16; baja con cada piso que se hace al detalle, nunca sube.
-    expect(Object.keys(PENDIENTES).length).toBeLessThanOrEqual(10);
+    // 10 el 2026-12-16, vaciada el mismo día: no entra ninguno.
+    expect(Object.keys(PENDIENTES).length).toBe(0);
   });
   it("lo prometido está en la escena: cada pieza en su piso tal como se construye", () => {
     const mal: string[] = [];
@@ -96,6 +96,19 @@ describe("la guarda de los pisos al detalle (Berón 2026-12-16)", () => {
     }
     expect(mal).toEqual([]);
   }, 60000);
+  it("y en los árboles de la nave (nivel 2): cada pieza prometida en su piso, del catálogo del 1", () => {
+    const L = buildLayout(1, "nave");
+    const mal: string[] = [];
+    for (const t of Object.values(PISOS_ARBOLES_NAVE))
+      t.floors.forEach((name, i) => {
+        if (!t.furnish[i]) return;
+        const a = L.areas.find((q) => q.label.startsWith(`${name} (${t.building}`));
+        if (!a) return void mal.push(`${t.building} · ${name}: sin su área`);
+        const here = new Set(L.fixtures.filter((f) => f.area === a.id && f.kind === "modelo-s1").map((f) => f.text));
+        for (const q of PROMESAS[name] ?? []) if (piezas(q).length && !piezas(q).some((id) => here.has(id))) mal.push(`${t.building} · ${name}: «${q.dice}» no está en la escena`);
+      });
+    expect(mal).toEqual([]);
+  }, 60000);
   it("todo lo de los pisos de todos los santuarios tiene fuente, etiqueta y sus 80 puntos, sin nada en el aire", () => {
     const ids = [...new Set(USADOS.flatMap((id) => FLOOR_PLANS.get(id)!.items.map((i) => i.model)))];
     const low = ids.map((id) => ({ id, d: model(id), r: realism(model(id)) })).filter(({ d, r }) => r.score < MIN_SCORE || r.floating > 0 || d.source.length < 12 || !["real", "en-desarrollo", "licencia", "ficcion"].includes(d.reality));
@@ -107,8 +120,8 @@ describe("la guarda de los pisos al detalle (Berón 2026-12-16)", () => {
     const hueco = (id: string) => largestHole(FLOOR_PLANS.get(id)!, half);
     const mal = pisos.filter((id) => !(id in HUECOS_PENDIENTES)).map((id) => ({ id, h: hueco(id) })).filter(({ h }) => h.r > 6);
     expect(mal.map(({ id, h }) => `${id}: hueco de ${h.r.toFixed(1)} m en (${h.x}, ${h.z})`)).toEqual([]);
-    // The pending holes only go down: one that is filled leaves the list; 11 on 2026-12-16, never more.
+    // The pending holes: 10 on 2026-12-16, emptied the same day; none enters.
     expect(Object.keys(HUECOS_PENDIENTES).filter((id) => !pisos.includes(id) || hueco(id).r <= 6)).toEqual([]);
-    expect(Object.keys(HUECOS_PENDIENTES).length).toBeLessThanOrEqual(11);
+    expect(Object.keys(HUECOS_PENDIENTES).length).toBe(0);
   });
 });

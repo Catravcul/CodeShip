@@ -112,7 +112,7 @@ export const PISOS_LANZACOHETES: readonly (readonly { readonly name: string; rea
   ],
   [
     { name: "Fábrica de cohetes", desc: "Integración horizontal, como el hangar de SpaceX junto a la 39A (el de la SLC-40 mide 69 × 23 × 15 m): la primera etapa del Falcon 9 (41,2 m) en sus cunas, la segunda etapa unida a la Crew Dragon bajo el puente grúa, las plataformas de trabajo y las herramientas; el transportador-erector (tan largo como el cohete) espera fuera en la rampa", furnish: "fab-cohetes" },
-    { name: "Taller de la lanzadera", desc: "Taller de vehículos y máquinas de la plataforma", furnish: "mecanica" },
+    { name: "Taller de la lanzadera", desc: "Taller de vehículos y máquinas de la plataforma: el tractor en su elevador, la grúa de motores, el banco, la soldadura y el compresor", furnish: "mecanica" },
     PISOS_39A_RECEPCION.almacen,
   ],
 ];

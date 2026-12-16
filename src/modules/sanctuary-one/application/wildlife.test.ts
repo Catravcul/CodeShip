@@ -44,13 +44,13 @@ describe("the wild animals living", () => {
   });
 
   it("grows them day by day and, once old, leaves the place empty until a newborn comes in its season", () => {
-    const pup = animals.find((i) => i.life!.species === "Seal" && i.life!.mother !== undefined)!;
+    const pup = animals.find((i) => i.life!.species === "RingedSeal" && i.life!.mother !== undefined)!;
     const w = new Wildlife(L.instances, animals, 320);
     w.step(0.1, 0, 0);
     const s0 = w.get(pup)!.scale;
     w.step(0.1, 0.1, 30);
     expect(w.get(pup)!.scale).toBeGreaterThan(s0);
-    const c = LIFE_CYCLES.Seal!;
+    const c = LIFE_CYCLES.RingedSeal!;
     w.step(0.1, 0.2, pup.life!.born + lifespan(c) + 1);
     expect(w.get(pup)!.scale).toBe(0);
   });
@@ -99,9 +99,9 @@ describe("the food chain of sanctuary 1", () => {
   });
 
   it("in their season they court and mate, and the female carries a young", () => {
-    // Game day 0 is 1 November (year day 304): the Weddell seals' mating month.
+    // Game day 0 is 5 May (year day 124): the ringed seals' mating month (K8; until then the Weddell seals' November).
     // At the scene's pace (60 frames a second), with the clock running as in the game.
-    const w = new Wildlife(L.instances, animals, 304);
+    const w = new Wildlife(L.instances, animals, 124);
     for (let t = 0; t < 400 && !w.matings.length; t += 1 / 60) w.step(1 / 60, t, 1 + t / 3600);
     expect(w.matings.length).toBeGreaterThan(0);
     const m = w.matings[0]!;
@@ -170,7 +170,7 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
     expect(w.get(whale)!.y).toBeGreaterThan(2);
   });
 
-  it("T41: una orca sube por el agua del tronco y come austromerluza en la cima bajo el agua; sale a respirar bajo el techo y allí nunca salta", () => {
+  it("T41: una orca sube por el agua del tronco y come grasa de foca en la cima bajo el agua (K8: la orca del Ártico); sale a respirar bajo el techo y allí nunca salta", () => {
     const orca = animals.find((i) => i.life!.species === "Orca" && i.life!.mother === undefined)!;
     const p = P.get(orca)!;
     const r = p.rutas[0]!;
@@ -193,7 +193,7 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
       expect(a.haciendo).not.toBe("saltar");
       seen.add(a.label.replace(/^[^:]*: /, ""));
     }
-    expect([...seen].some((l) => /^come austromerluza antártica en la cima de .*, bajo el agua: su mejor comida/.test(l)), [...seen].join(" | ")).toBe(true);
+    expect([...seen].some((l) => /^come grasa de foca en la cima de .*, bajo el agua: su mejor comida/.test(l)), [...seen].join(" | ")).toBe(true);
     expect([...seen].some((l) => /^sale a respirar bajo el techo de /.test(l)), [...seen].join(" | ")).toBe(true);
     // And home again, by the shore.
     at(w, t0 + 2 * r.duracion + p.horario.estanciaS + 200, 1);

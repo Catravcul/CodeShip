@@ -23,10 +23,10 @@ describe("santuario 1: población (PopulationPlan de Cold Sanctuary)", () => {
     const c = plan(30);
     expect([...c.values()].reduce((a, n) => a + n, 0)).toBe(90);
     for (const [s, n] of c) expect(n, s).toBeGreaterThanOrEqual(s === "ArcticFox" ? 4 : 2);
-    expect(c.get("Penguin")!).toBeGreaterThan(c.get("Orca")!);
+    expect(c.get("Murre")!).toBeGreaterThan(c.get("Orca")!);
   });
   it("sin sitio para los mínimos, salen antes los depredadores del ápice", () => {
-    const r = allocate(5, ["Penguin", "Orca", "Seal"]);
+    const r = allocate(5, ["Murre", "Orca", "RingedSeal"]);
     expect(r.dropped[0]).toBe("Orca");
   });
   it("parte en familias como Split", () => expect(split(7, 3)).toEqual([3, 2, 2]));

@@ -405,7 +405,9 @@ export interface S1Scene {
  */
 export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number; readonly clear?: boolean }; readonly merge?: boolean } = {}): S1Scene {
   const root = new THREE.Group();
-  // The ground: ice caps and the glacier tongue (snow over blue ice, 2,3 m thick plates; K6: no land), merged by kind.
+  // The ground: ice caps and the glacier tongue (snow over blue ice, 2,3 m thick plates), merged by kind; K8: the
+  // ice-free coast at the tongue's sides, land (tundra over 3 m of rock and gravel).
+  const land: THREE.BufferGeometry[] = [];
   const ice: THREE.BufferGeometry[] = [];
   const snow: THREE.BufferGeometry[] = [];
   const decks: THREE.BufferGeometry[] = [];
@@ -415,7 +417,8 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   for (const f of L.world.floors) {
     // Sea ice floats with about a tenth above the water (density ~0,9): 2,3 m of ice under 25 cm of freeboard, the top
     // 30 cm of it snow (docs/design/santuario1.md §Casquetes).
-    if (f.area.startsWith("hielo:")) {
+    if (f.area === "hielo:Costa") land.push(box(f.x0, f.x1, -3, 0, f.z0, f.z1));
+    else if (f.area.startsWith("hielo:")) {
       snow.push(box(f.x0, f.x1, -0.3, 0, f.z0, f.z1));
       ice.push(box(f.x0, f.x1, -2.3, -0.3, f.z0, f.z1));
     }
@@ -436,6 +439,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   };
   add(snow, mat(0xf3f7fa, { roughness: 0.6 }), "nieve");
   add(ice, mat(0x9fcbe0, { roughness: 0.2 }), "hielo");
+  add(land, mat(0x7d7a62, { roughness: 0.9 }), "tierra");
   add(thresholds, mat(0x8fa2ad), "umbrales");
 
   add(baseDeck, mat(0x2a2d33, { roughness: 0.55, metalness: 0.2 }), "bases-cubierta");

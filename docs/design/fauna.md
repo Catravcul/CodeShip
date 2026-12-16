@@ -70,7 +70,9 @@ santuario 1 (`sanctuary-one/data/viajes.ts`, `application/wildlife.ts`); la faun
 y capturas: [santuario1.md](santuario1.md) §Lista del 2026-12-09 (noche). La mejor comida de cada marino (`COMIDA_MARINA`,
 real): la jorobada, kril antártico (Nowacek et al. 2011); la orca, austromerluza antártica (orcas del tipo C, Pitman &
 Ensor 2003); el delfín mular, peces y calamares (ADW); la foca de Weddell, peces de plata (Plötz 1986); la morsa,
-almejas (Fay 1982).
+almejas (Fay 1982). Desde K8 (el polo del 1 es ártico) esas son `COMIDA_MARINA_ANTARTICA`, guardadas: la jorobada
+come kril ártico y capelanes (Laidre et al. 2010), la orca grasa de foca (Higdon et al. 2012), la foca anillada y la
+beluga bacalao polar ([santuario1.md](santuario1.md#el-área-polar-k6)).
 
 ## Dónde reposa cada especie (T38, 2026-12-09)
 

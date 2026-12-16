@@ -51,10 +51,11 @@ const animalCare = (id: string): AnimalCare | undefined => {
   if (id === "lobo-artico") return ANIMALES.lobo;
   if (id === "zorro-artico") return ANIMALES.zorro;
   if (["liebre-artica", "reno", "buey-almizclero"].includes(id)) return ANIMALES.herbivoro;
-  if (id === "foca" || id === "morsa") return ANIMALES.foca;
-  if (id === "orca" || id === "ballena" || id === "delfin") return ANIMALES.cetaceo;
+  if (id === "foca" || id === "foca-anillada" || id === "morsa") return ANIMALES.foca;
+  if (id === "orca" || id === "ballena" || id === "delfin" || id === "beluga") return ANIMALES.cetaceo;
   if (id.startsWith("pinguino")) return ANIMALES.pinguino;
-  if (id === "petrel-niveo") return ANIMALES.ave;
+  // K8: the ivory gull and the guillemot (the petrel's and the penguins' Arctic pairs) are watched in their colonies.
+  if (id === "petrel-niveo" || id === "gaviota-marfil" || id === "arao") return ANIMALES.ave;
   if (["osezno", "cria-foca", "polluelo-pinguino", "cachorro-malamute"].includes(id)) return ANIMALES.cria;
   return undefined;
 };

@@ -20,6 +20,26 @@ En Claude (proyecto con coordinador) hay dos formas de trabajar en paralelo; se 
 - Dentro de un hilo, subagentes solo si su tarea se parte en trozos independientes por archivo; si no, lo hace él.
 - Antes de abrir el PR, cada hilo pasa el revisor (abajo).
 
+## Ramas y CI
+
+Acordado con Berón el 2026-12-16:
+
+| Rama | Qué es | Cómo se fusiona en ella | CI |
+| --- | --- | --- | --- |
+| `claude/…` y ramas de tema | Una tarea, desde `integracion` | — | No corre |
+| `integracion` | **Rama paraguas**: todo lo revisado; se publica en la web de pruebas en cada push (`pages.yml`, https://catravcul.github.io/CodeShip/) | PR de tema: **en cuanto pasa el revisor y las comprobaciones locales**, sin esperar al CI y sin pedir permiso | No corre |
+| `main` | Lo que pasó el CI | Solo el PR `integracion` → `main`, **con el CI en verde** (todos los trabajos `success` o `skipped`), sin pedir permiso | Corre en ese PR y en cada push a `main` (`ci.yml`) |
+
+- Hay **un PR abierto `integracion` → `main`** a la vez. Quien fusiona en `integracion` y no lo ve abierto, lo abre
+  (`gh api repos/Catravcul/CodeShip/pulls -f head=integracion -f base=main -f title="integracion → main" -f body=…`).
+  Cada push a `integracion` lo actualiza y cancela el CI anterior; se fusiona el último commit que sale en verde.
+- Comprobar el CI antes de fusionar en `main`:
+  `gh api "repos/Catravcul/CodeShip/commits/<sha de la cabeza del PR>/check-runs?per_page=100" --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`;
+  con todo `completed` y `success`/`skipped`, `gh api -X PUT repos/Catravcul/CodeShip/pulls/<n>/merge -f merge_method=merge -f sha=<ese sha>`
+  (con `sha`, GitHub no fusiona si entró otro commit). Nunca squash: `main` debe seguir siendo antecesora de `integracion`.
+- CI en rojo: se arregla con un PR de tema a `integracion` (no en `main`), y el PR a `main` vuelve a correr solo.
+- `master` es el código JS de 2021: no se toca.
+
 ## Cuándo repartir y cuándo no
 
 - Repartir ahorra tiempo, no tokens: cada agente relee el contexto desde cero.
@@ -37,7 +57,7 @@ En Claude (proyecto con coordinador) hay dos formas de trabajar en paralelo; se 
 - Un **puerto de vite** distinto por agente (5201, 5202…). Nunca `pkill` amplio: hay servidores de otros agentes; se para
   cada proceso por su id.
 - **Los PR se fusionan solos, sin pedir permiso a Berón** (Berón, 2026-12-15: «las PR se pueden mergear automáticamente pues salen después de un review»): en cuanto han pasado el revisor (`/code-review`, sin hallazgos o con ellos arreglados), no tienen choques y pasan las comprobaciones locales. Lo hace la sesión del hilo con su propio PR, o la principal con los de sus agentes.
-- **Fusiona** cada PR sin esperar al CI (~45 min; [testing.md «En el CI»](testing.md#en-el-ci)): en el worktree de la rama,
+- **Fusiona** cada PR a `integracion` sin esperar al CI (el CI solo corre hacia `main`: «Ramas y CI» arriba): en el worktree de la rama,
   `git fetch origin integracion && git merge FETCH_HEAD`. Los choques casi siempre son en `CHANGELOG.md`,
   `docs/pendientes.md` y el plan ([ramas.md](conocimiento/ramas.md)):
   - `python3 tools/fusionar-docs.py <Tid> <n.º PR>` resuelve `CHANGELOG.md` (los dos lados, una sola sección del día) y el

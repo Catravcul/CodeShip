@@ -64,6 +64,12 @@ export const BASE_MODELS: readonly ModelDef[] = [
   m("pinguino", "animal", "fauna-aves", "Pingüino de Adelia", 0.3, 0.7, 0.3, 0x1c1c22, "pinguino", "real", S.adelie),
   m("pinguino-emperador", "animal", "fauna-aves", "Pingüino emperador", 0.45, 1.15, 0.45, 0x22232a, "pinguino", "real", S.emperor),
   m("petrel-niveo", "animal", "fauna-aves", "Petrel níveo", 0.85, 0.2, 0.35, 0xfafafa, "ave", "real", S.snowPetrel),
+  // K8: the Arctic ones that stand in for those kept for a future biome (foca, pinguino, pinguino-emperador,
+  // petrel-niveo, delfin: fauna/data/morfologia/guardadas-polo.ts), which stay here but are not placed.
+  m("foca-anillada", "animal", "fauna-marina", "Foca anillada", 0.4, 0.35, 1.5, 0x4a4f55, "pinnipedo", "real", S.ringedSeal),
+  m("beluga", "animal", "fauna-marina", "Beluga", 1.0, 1.0, 4.5, 0xf0f0ea, "cetaceo", "real", S.beluga),
+  m("gaviota-marfil", "animal", "fauna-aves", "Gaviota marfil", 1.14, 0.22, 0.42, 0xfbfbf6, "ave", "real", S.ivoryGull),
+  m("arao", "animal", "fauna-aves", "Arao de Brünnich", 0.7, 0.35, 0.44, 0x15161a, "ave", "real", S.murre),
 
   // ── People: one model each, drawn as the cube figure (CubeFigure) at true height ──
   m("persona", "persona", "personal", "Persona del santuario", 0.45, 1.7, 0.3, 0xe0b48c, "figura", "real", S.human),

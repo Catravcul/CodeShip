@@ -70,7 +70,7 @@ const OSO: Conducta[] = [
     fuente: real(`${W("Polar_bear")}: «still-hunting» en los agujeros de respiración; ${PBI}: la madre enseña a las crías a cazar focas`), medio: "hielo", superficie: 0, duracion: 14,
     reparto: [
       actor("madre", "madre", [p(0, "alerta", [0, 0, -0.45], 0), p(1, "quieto"), p(7, "morder", [0, 0, -0.3]), p(9.5, "comer", [0, 0, 0.15])], HEMBRA),
-      actor("foca", "presa", [p(0, "nadar", [0, -0.6, 0], PI, { pitch: -1.3, visible: true }), p(6.5, undefined, [0, -0.15, 0]), p(7.5, "alerta"), p(8.5, "quieto", [0, 0, 0.35], PI, { pitch: 0 })], { especie: "foca", mide: 0.5, mideFuente: real(`${W("Ringed_seal")}: 1,1–1,6 m`), nombre: "foca anillada (con la figura de la de Weddell)" }),
+      actor("foca", "presa", [p(0, "nadar", [0, -0.6, 0], PI, { pitch: -1.3, visible: true }), p(6.5, undefined, [0, -0.15, 0]), p(7.5, "alerta"), p(8.5, "quieto", [0, 0, 0.35], PI, { pitch: 0 })], { especie: "foca-anillada", mide: 0.5, mideFuente: real(`${W("Ringed_seal")}: 1,1–1,6 m`), nombre: "foca anillada" }),
       cosa("agujero", "nido", "agujero-hielo", 0.3, fijo([0, 0, 0])),
       actor("cria-1", "cria", [p(0, "alerta", [-0.8, 0, -1.0], 0.7)], { mide: 0.5, nombre: "cría de un año" }),
       actor("cria-2", "cria", [p(0, "calma", [-1.0, 0, -0.6], 1.1), p(9.5, "andar", [-0.5, 0, -0.1])], { mide: 0.5, nombre: "cría de un año" }),

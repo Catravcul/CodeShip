@@ -91,15 +91,15 @@ describe("dónde están: fuera del anillo de los árboles, relativos a la isla y
   });
 });
 
-describe("habitado (fauna antártica que usa los icebergs)", () => {
+describe("habitado (fauna ártica que usa el hielo, K8)", () => {
   const L = buildS1Layout(1);
   for (const spec of BERGS) {
     const at = L.instances.find((q) => q.model === spec.id)!;
     const d = model(spec.id);
     const on = L.instances.filter((q) => model(q.model).category === "animal" && Math.abs(q.x - at.x) < d.size.x / 2 + 30 && Math.abs(q.z - at.z) < d.size.z / 2 + 30);
-    it(`${spec.name}: pingüinos, focas y petreles, la mayoría sobre el hielo y no en el agua`, () => {
+    it(`${spec.name}: araos, focas anilladas y gaviotas marfil (K8), la mayoría sobre el hielo y no en el agua`, () => {
       const kinds = new Set(on.map((q) => q.model));
-      for (const k of ["pinguino", "foca", "petrel-niveo"]) expect(kinds.has(k), k).toBe(true);
+      for (const k of ["arao", "foca-anillada", "gaviota-marfil"]) expect(kinds.has(k), k).toBe(true);
       expect(on.length).toBeGreaterThanOrEqual(20);
       const dry = on.filter((q) => q.y > WATER_Y + 0.1);
       expect(dry.length / on.length).toBeGreaterThan(0.75);

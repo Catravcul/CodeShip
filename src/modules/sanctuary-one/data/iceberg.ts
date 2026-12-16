@@ -252,13 +252,14 @@ export interface Dweller {
 }
 
 /**
- * Who lives on a berg (ours: how many and where; the species and their use of icebergs, real): Adélie penguins on its
- * top, on their way up the ramp and on the ice foot (NASA Earthdata, «In the zone»: «Adelie penguins walk across an
- * Antarctic iceberg»); a few emperors on top (they climb ice shelves by ramps, Fretwell et al. 2014); a flock of snow
- * petrels sitting on it (Australian Antarctic Division: «Flocks are characteristically seen sitting on icebergs»);
- * seals hauled out on the ice foot (NOAA Photo Library fish8428: «Crabeater seals rest on an iceberg»; ours is the
- * catalogue's Weddell seal) and two in the water by it. On the grounded one the colonies wander on the top and the foot;
- * on the drifting one all stay still and travel with it.
+ * Who lives on a berg (ours: how many and where; the species and their use of ice, real). K8 (Berón 2026-12-16: the
+ * polar area is Arctic, its tabular bergs the ice islands the Petermann Glacier calves, Falkner et al. 2011,
+ * Oceanography 24(3):26): Brünnich's guillemots on its top, on their way up the ramp and on the ice foot (they rest on
+ * floes and gather at the ice edge: Gaston & Hipfner 2000, The Birds of North America 497); a flock of ivory gulls
+ * sitting on it (they perch on icebergs: Mallory et al. 2008, The Birds of North America); ringed seals hauled out on
+ * the ice foot (they rest on the ice by the water: Kelly et al. 2010, Polar Biol 33:1095) and two in the water by it.
+ * Until K8, Adélies, emperors, snow petrels and Weddell seals (kept for a future biome: guardadas-polo.ts). On the
+ * grounded one the colonies wander on the top and the foot; on the drifting one all stay still and travel with it.
  */
 export function bergDwellers(s: BergSpec, at: BergPose): Dweller[] {
   const g = tabularBerg(s);
@@ -285,20 +286,20 @@ export function bergDwellers(s: BergSpec, at: BergPose): Dweller[] {
       put(model, label, p, y, i * 1.7, { r, speed: 0.4, seed: seed + i * 31 });
     }
   };
-  colony("pinguino", "Pingüino de Adelia", 10, g.north, 14, top, s.seed * 100);
-  colony("pinguino-emperador", "Pingüino emperador", 4, g.south, 8, top, s.seed * 100 + 50);
-  // The snow petrels' flock, sitting in a row on the east block, looking out to sea (+x).
-  for (let i = 0; i < 6; i++) put("petrel-niveo", "Petrel níveo", { x: g.east.x0 + 4 + i * 3, z: g.rampZ + (i % 2 ? 3 : -3) }, top, yawTo(1, 0));
-  // Three Adélies on their way up the ramp.
+  colony("arao", "Arao de Brünnich", 10, g.north, 14, top, s.seed * 100);
+  colony("arao", "Arao de Brünnich", 4, g.south, 8, top, s.seed * 100 + 50);
+  // The ivory gulls' flock, sitting in a row on the east block, looking out to sea (+x).
+  for (let i = 0; i < 6; i++) put("gaviota-marfil", "Gaviota marfil", { x: g.east.x0 + 4 + i * 3, z: g.rampZ + (i % 2 ? 3 : -3) }, top, yawTo(1, 0));
+  // Three guillemots on their way up the ramp.
   for (const k of [0.25, 0.5, 0.75]) {
     const i = Math.floor(g.steps * k);
-    put("pinguino", "Pingüino de Adelia subiendo", { x: g.rampX0 + (i + 0.5) * g.run, z: g.rampZ + (k - 0.5) * 6 }, y0 + 0.25 + (i + 1) * g.rise, yawTo(1, 0));
+    put("arao", "Arao de Brünnich subiendo", { x: g.rampX0 + (i + 0.5) * g.run, z: g.rampZ + (k - 0.5) * 6 }, y0 + 0.25 + (i + 1) * g.rise, yawTo(1, 0));
   }
-  // On the ice foot: Adélies about to dive and seals hauled out, looking to the water (−x).
+  // On the ice foot: guillemots about to dive and ringed seals hauled out, looking to the water (−x).
   const footC = mid(g.foot);
-  for (let i = 0; i < 4; i++) put("pinguino", "Pingüino de Adelia", s.walkable ? { x: footC.x, z: g.rampZ + 14 } : { x: footC.x + (i % 2 ? 2 : -2), z: g.rampZ + 12 + i * 1.5 }, y0 + 0.25, i * 1.3, { r: 4, speed: 0.4, seed: s.seed * 100 + 80 + i * 7 });
-  for (let i = 0; i < 3; i++) put("foca", "Foca de Weddell", { x: footC.x + (i - 1) * 2, z: g.rampZ - 12 - i * 6 }, y0 + 0.25, yawTo(-1, 0));
+  for (let i = 0; i < 4; i++) put("arao", "Arao de Brünnich", s.walkable ? { x: footC.x, z: g.rampZ + 14 } : { x: footC.x + (i % 2 ? 2 : -2), z: g.rampZ + 12 + i * 1.5 }, y0 + 0.25, i * 1.3, { r: 4, speed: 0.4, seed: s.seed * 100 + 80 + i * 7 });
+  for (let i = 0; i < 3; i++) put("foca-anillada", "Foca anillada", { x: footC.x + (i - 1) * 2, z: g.rampZ - 12 - i * 6 }, y0 + 0.25, yawTo(-1, 0));
   // Two seals in the water off the foot.
-  for (let i = 0; i < 2; i++) put("foca", "Foca de Weddell", { x: -s.length / 2 - 12, z: g.rampZ + (i ? 8 : -8) }, y0 - 0.6 * 0.4, yawTo(0, 1), { r: 5, speed: 0.7, seed: s.seed * 100 + 90 + i }, "mar");
+  for (let i = 0; i < 2; i++) put("foca-anillada", "Foca anillada", { x: -s.length / 2 - 12, z: g.rampZ + (i ? 8 : -8) }, y0 - 0.6 * 0.4, yawTo(0, 1), { r: 5, speed: 0.7, seed: s.seed * 100 + 90 + i }, "mar");
   return out;
 }

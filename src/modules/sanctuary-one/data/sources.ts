@@ -29,6 +29,11 @@ export const S1_SOURCES = {
   arcticFox: "Wikipedia, Zorro ártico: 46–68 cm (más cola de 30 cm), 25–30 cm a la cruz: https://en.wikipedia.org/wiki/Arctic_fox",
   arcticWolf: "Wikipedia, Lobo ártico: 1–1,8 m de largo y 64–79 cm a la cruz: https://en.wikipedia.org/wiki/Arctic_wolf",
   snowPetrel: "Wikipedia, Petrel níveo: 30–40 cm, envergadura de 75–95 cm: https://en.wikipedia.org/wiki/Snow_petrel",
+  // K8: los pares árticos de los que se guardaron (fauna/data/morfologia/guardadas-polo.ts).
+  ringedSeal: "NOAA Fisheries, Foca anillada: hasta 1,5 m y 50–70 kg: https://www.fisheries.noaa.gov/species/ringed-seal",
+  beluga: "NOAA Fisheries, Beluga: los machos hasta 4,5–5,5 m: https://www.fisheries.noaa.gov/species/beluga-whale",
+  ivoryGull: "Wikipedia, Gaviota marfil: 40–43 cm, envergadura de 108–120 cm: https://en.wikipedia.org/wiki/Ivory_gull",
+  murre: "Wikipedia, Arao de Brünnich: 40–48 cm, envergadura de 64–75 cm: https://en.wikipedia.org/wiki/Thick-billed_murre",
   human: "NCD-RisC (2016), estatura media de adultos: 1,60–1,78 m: https://ncdrisc.org/",
 } as const;
 

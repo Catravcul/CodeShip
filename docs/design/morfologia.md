@@ -21,6 +21,7 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/insectos-nave.ts` | los 17 insectos gigantes de la nave (santuario 3) |
 | `…/santuario1.ts` | ballena jorobada, orca, delfín mular, foca de Weddell, oso polar, petrel níveo |
 | `…/santuario1-mas.ts` | (T19a) morsa, lobo y zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de Adelia y emperador |
+| `…/santuario1-artico.ts` | (K8) foca anillada, beluga, gaviota marfil, arao de Brünnich: los pares árticos de los guardados (`guardadas-polo.ts`: foca de Weddell, pingüinos, petrel níveo y delfín mular, fuera de la escena con sus datos) |
 | `…/santuario3-mamiferos.ts`, `…/santuario3-aves.ts` | (T19b) los 18 del Karakórum que vivieron fuera del santuario 3 (y las hembras de las tres cabras); retirados en T81 (`RETIRADAS_S3`), su código se queda; sus piezas en `…/santuario3-comun.ts` |
 | `…/santuario3-galapagos.ts` | (T81) los 9 de Galápagos de fuera del santuario 3: la tortuga con su caparazón en capas, las tres de cuerpo de lagarto (`lagarto()`: cola en tramos, cresta, garras) y cinco aves con `aveS3`; sus conductas en `…/conductas-s3-galapagos.ts` |
 | `…/gestos-mas.ts` | (T19b) correr, planear, cernirse, trepar; las plumas que se abren, el patagio, la marmota erguida, el salto del zorro |
@@ -573,6 +574,7 @@ serían animaciones que incorporarían a más individuos, ¿no?».
 | `…/morfologia/conductas.ts` | el modelo: `Categoria` (crianza, defensa, caza, social, puesta y parto, sueño, nido y refugio, nacimiento, metamorfosis, alimentación), `Conducta` (descripción, fuente con etiqueta, medio, duración, momentos que se narran), `Actor` (papel, especie de la librería o `Forma` simple, tamaño), `Paso` (acción, sitio, rumbo, cabeceo, escala, visible) y `estadoActor` (interpola) |
 | `…/conductas-s1.ts`, `…/conductas-insectos.ts` | los datos: 43 conductas del santuario 1 y el pulpo, 92 de los 17 insectos |
 | `…/conductas-s1-mas.ts`, `…/conductas-s3-mamiferos.ts`, `…/conductas-s3-aves.ts` | T20: 48 de los ocho de T19a, 41 de los mamíferos y 52 de las aves de T19b |
+| `…/conductas-s1-artico.ts` | K8: las de la foca anillada, la beluga, la gaviota marfil y el arao |
 | `…/conductas-anaconda.ts`, `…/conductas-malamute.ts`, `…/serpiente.ts` | T38: las seis de la anaconda y las seis del malamute; los gestos y las acciones de la serpiente |
 | `…/especies-en-escena.test.ts` | T38 (D22): toda especie de una escena, con su catálogo propio |
 | `…/conductas-catalogo.ts` | `CONDUCTAS`, `conductasDe`, `conductaDe`, `enCategoria` (T20 añade aquí una línea por archivo nuevo) |

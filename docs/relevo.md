@@ -53,7 +53,7 @@ y relee el contexto, así que repartir ahorra tiempo, no tokens. Los comandos ex
    `../codeship-<rama>` y su puerto de vite.
 2. Cada agente trabaja solo en su worktree, corre solo las pruebas de lo suyo y abre su PR hacia `integracion`
    (no lo fusiona); escribe relevo si deja algo pendiente, cerrando antes sus procesos.
-3. La sesión principal fusiona cada PR tras comprobarlo en local (el CI tarda 4–5 h: no se espera); la web de pruebas
+3. La sesión principal fusiona cada PR tras comprobarlo en local (el CI solo corre en el PR `integracion` → `main`: no se espera; [agentes.md](agentes.md) «Ramas y CI»); la web de pruebas
    se publica sola (`.github/workflows/pages.yml`) y se revisa en vivo.
 4. Al fusionar, se borran el worktree y la rama: `git worktree remove --force ../codeship-<rama>` y
    `git branch -D <rama>` (ver el porqué en [agentes.md](agentes.md)).

@@ -52,6 +52,11 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   reno: A("pastar-rumiar", "líquenes, hierba y hojas", ADW("Rangifer tarandus")),
   "buey-almizclero": A("pastar-rumiar", "hierbas, juncias y sauces", ADW("Ovibos moschatus")),
   pinguino: A("perseguir-tragar", "kril antártico", ADW("Pygoscelis adeliae")),
+  // K8: los pares árticos (santuario1-artico.ts).
+  "foca-anillada": A("atrapar-tragar", "bacalao polar y otros peces pequeños, y crustáceos", real("Siegstad et al. 1998, NAMMCO Sci Publ 1:229 (dieta de la foca anillada en Groenlandia)")),
+  beluga: A("atrapar-tragar", "bacalao polar, calamares y gambas", real("Heide-Jørgensen & Teilmann 1994, Meddr Grønland Biosci 39:195")),
+  "gaviota-marfil": A("arrebatar-al-vuelo", "peces pequeños de la superficie y carroña (los restos que deja el oso polar)", real("Mallory et al. 2008, Ivory Gull, The Birds of North America")),
+  arao: A("perseguir-tragar", "bacalao polar y crustáceos que persigue buceando", real("Gaston & Hipfner 2000, Thick-billed Murre, The Birds of North America 497")),
   "pinguino-emperador": A("perseguir-tragar", "peces, calamares y kril", ADW("Aptenodytes forsteri")),
   malamute: A("desgarrar-presa", "carne (pienso y presas)", supuesto("perro: como el lobo, Mech y Boitani 2003")),
   anaconda: A("constrictor", "capibaras, caimanes, peces y aves; las traga enteras", ADW("Eunectes murinus")),

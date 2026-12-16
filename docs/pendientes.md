@@ -56,6 +56,8 @@ cada animal y packs/rebaños que pedí».
 - [ ] **L3** · Fase 2 de los ofanim: que las órbitas se muevan (el aro como una cuerda de saltar), si Berón lo pide.
 - [x] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
   AR 13664 de mayo de 2024), con los ofanim a tamaño de elefante. Los edificios de los ofanim quedan pendientes.
+- [x] **L5** · El Sol «se ve plano, como un suelo que se mueve»: relieve de los gránulos con el oscurecimiento hacia el
+  borde real, plasma que fluye y velos translúcidos a su altura (santuario8-sol.md §6).
 
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
 

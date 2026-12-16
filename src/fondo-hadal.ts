@@ -63,6 +63,8 @@ const VER_FAUNA_M = 70;
 /** K10: el destello de los que dan luz al rozarlos: a qué distancia de ella (m) y cuánto dura (s). */
 const ROCE_M = 7;
 const DESTELLO_S = 2.5;
+/** K10: los animales más cercanos que se dan a la Ecovisión (pinta 80; el resto, para el emblema y el guardián). */
+const ECO_CERCA = 72;
 const FPS = 8;
 const CICLO = 4;
 /** Días de juego por segundo (nuestro: un día cada 40 minutos, como la nave). */
@@ -993,6 +995,10 @@ class FondoHadal implements EscenaCompuerta {
     });
     // K10: el bosque fijo del fondo, también por su eco.
     for (const q of this.fijos) vida.push({ x: q.x, y: q.y + 0.4 * largoDibujoHadal(q.id) * q.talla, z: q.z, largo: largoDibujoHadal(q.id) * q.talla, yaw: q.yaw });
+    // K10: con 180 que se mueven y el bosque fijo hay más de los que la Ecovisión pinta: los más cercanos a ella primero.
+    const yo = (this.host.aNado ? this.nadadora : this.sub.group).position;
+    vida.sort((a, b) => Math.hypot(a.x - yo.x, a.y - yo.y, a.z - yo.z) - Math.hypot(b.x - yo.x, b.y - yo.y, b.z - yo.z));
+    vida.length = Math.min(vida.length, ECO_CERCA);
     // H6 (Berón 2026-12-15: «no he visto que el eco coloque las luces en el emblema ni en el protector»): el pez borrón y el
     // Ichthyotitan, con el eco sobre su cuerpo entero (su malla).
     const p = new THREE.Vector3();

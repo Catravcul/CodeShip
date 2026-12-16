@@ -340,7 +340,7 @@ cuidado por los miembros del santuario imagino que podría tener más riqueza de
   caracol se distinguía.
 - **La regla en el fondo** (reglas.md §6.2): el fondo no tiene residentes; lo cuidan los 12 de la nave
   (`PERSONAS_FONDO`), y por ser un fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia): **5 × 12 × 3 = 180** que se
-  mueven (`faunaHadalPlan`), más el **bosque fijo** (`FIJOS_HADAL`, 132), que hace de «flora» donde no hay plantas.
+  mueven (`faunaHadalPlan`), más el **bosque fijo** (`FIJOS_HADAL`, 141), que hace de «flora» donde no hay plantas.
 - **Más especies**: Bathycallisoma schellenbergi y las ofiuras, vistas en esta fosa (Jamieson et al. 2021); Enypniastes
   eximia (del océano Austral, a menos hondura), un poliqueto de escamas (Macellicephala) y un pez cusk (Bassozetus; un
   pariente, a 8 370 m en Puerto Rico), licencia. Fijos: Hyalonema, Bathycrinus y Umbellula en el sedimento;

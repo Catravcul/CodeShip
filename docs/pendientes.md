@@ -64,7 +64,7 @@
   módulo de cebo (16 m) y niebla: lo único que se distinguía era el pez caracol. Ahora: **K × 12 × 3 (el fondo cuidado,
   licencia) = 180** que se mueven, de **9 especies** (nuevas: el anfípodo Bathycallisoma y la ofiura, vistos en esta
   fosa; la holoturia nadadora Enypniastes, el poliqueto de escamas Macellicephala y el pez cusk Bassozetus, licencia), y
-  **el bosque fijo** de **132** (esponja de vidrio Hyalonema, lirio de mar Bathycrinus y pluma de mar Umbellula en el
+  **el bosque fijo** de **141** (esponja de vidrio Hyalonema, lirio de mar Bathycrinus y pluma de mar Umbellula en el
   sedimento; coral negro Bathypathes y coral bambú Keratoisis en la roca de las paredes, los derrubios, las chimeneas y
   el volcán), repartidos por la compuerta y los sitios del Mapa (`CASAS_HADAL`, `application/fondo-rico.ts`). Los que
   dan luz (Enypniastes, plumas de mar y coral bambú reales; ofiura y poliqueto, licencia) laten tenues y se encienden al

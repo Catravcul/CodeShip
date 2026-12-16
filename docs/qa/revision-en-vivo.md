@@ -5,7 +5,7 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 36 de 244.**
+**Revisado: 36 de 253.**
 
 ## Sistema (24/25)
 
@@ -163,7 +163,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Cuello: círculos | pendiente |  |
 | Hombros: arriba, atrás, abajo, delante | pendiente |  |
 
-## Piso del santuario 1 (1/81)
+## Piso del santuario 1 (1/90)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -247,6 +247,15 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | fab-motores | pendiente |  |
 | fab-compuestos | pendiente |  |
 | fab-ait | pendiente |  |
+| fab-cohetes | pendiente |  |
+| control-mision-39a | pendiente |  |
+| taller-molino | pendiente |  |
+| obra-molino | pendiente |  |
+| fab-electron | pendiente |  |
+| control-mision-arbol | pendiente |  |
+| garaje-submarino-arbol | pendiente |  |
+| control-energia | pendiente |  |
+| taller-paneles | pendiente |  |
 | residencia-cima | 2026-11-24 | Aposentos, aula, lectura, cocina, aseos y jardín de la cima |
 
 ## Microcosmos: edificio (3/4)

@@ -1,5 +1,8 @@
-import { firstPick, levelChoices, type Level, type LevelChoice } from "@modules/levels/domain/level";
-import { FIRST_LEVEL } from "@modules/levels/data/levels";
+import { firstPick, levelChoices, type Level, type LevelChoice, type LugarInicio } from "@modules/levels/domain/level";
+import { FIRST_LEVEL, type LevelId } from "@modules/levels/data/levels";
+import { iconoCategoria } from "@modules/tasks/application/areas";
+import TIERRA from "@modules/levels/data/tierra.json";
+import { lugaresDe } from "./lugar-inicio";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
@@ -28,8 +31,11 @@ export interface StartSaves {
   opened?(): number[];
 }
 
-/** What starts: a kept game, or a new one (`fresh`: chosen as «Jugar sin partida guardada»). */
-export type StartChoice = { readonly kind: "continuar"; readonly slot: SaveSlot } | { readonly kind: "nueva"; readonly fresh: boolean };
+/**
+ * What starts: a kept game, or a new one (`fresh`: chosen as «Jugar sin partida guardada»); `lugar`, the place chosen on
+ * the world map to start in (Berón 2026-12-16), else where the sanctuary starts.
+ */
+export type StartChoice = ({ readonly kind: "continuar"; readonly slot: SaveSlot } | { readonly kind: "nueva"; readonly fresh: boolean }) & { readonly lugar?: LugarInicio };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -38,14 +44,20 @@ const when = (iso: string) => {
 
 const overlaps = (a: Box, o: Box) => a.l < o.r && o.l < a.r && a.t < o.b && o.t < a.b;
 
-/** Half the height of the level axis, in map units (levels.ts `at`). */
-const AXIS_R = 3.8;
+/** The Earth's land (Natural Earth 1:110m via world-atlas, public domain; rounded to 1°): rings of lon, lat, lon, lat… */
+const LAND = TIERRA as readonly (readonly number[])[];
+/** The globe's radius in map units; the Sun (geo.r 1,9) and the orbit (1,45) set the zoom. */
+const VIEW_R = 2;
+const RAD = Math.PI / 180;
+/** A point at latitude, longitude (degrees) and `r` Earth radii, in the map's axes (y up). */
+const geoXyz = (lat: number, lon: number, r: number) => ({ x: r * Math.cos(lat * RAD) * Math.cos(lon * RAD), y: r * Math.sin(lat * RAD), z: -r * Math.cos(lat * RAD) * Math.sin(lon * RAD) });
 
 /**
- * The start screen (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md §5): the map window with the six
- * sanctuaries on Cold Sanctuary's «depth = danger» axis on top, and a card for each under it. It shows on every
- * load, before the game. Only 6 starts (with «Continuar» when there is a kept game); 3 shows its card, being
- * built; the others come later. No tree menu here: there is no game yet.
+ * The start screen (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md §5): the map window, before the game, on
+ * every load. Since 2026-12-16 (Berón: «ofrecerá el mapa del mundo con cada santuario y al hacer clic muestra las áreas,
+ * así es posible entrar directamente en un área desde el principio») its map is the WORLD: the Earth turning, each
+ * sanctuary where it is (on it, under it, above it, and the Sun beyond); a tap on one shows its card and its places,
+ * each with «Entrar». No tree menu here: there is no game yet.
  */
 export class StartScreen {
   private readonly win: MapWindow;
@@ -57,6 +69,10 @@ export class StartScreen {
   private latest: SaveSlot | undefined;
   /** The slot whose deletion is being confirmed (inside the window, never `window.confirm`). */
   private confirming: string | undefined;
+  /** The sanctuary whose places the list shows (tapped on the globe or its row); none: the list of sanctuaries. */
+  private abierto: string | undefined;
+  /** Each sanctuary's places, once loaded. */
+  private readonly lugares = new Map<string, readonly LugarInicio[] | "error">();
 
   constructor(
     root: HTMLElement,
@@ -67,10 +83,10 @@ export class StartScreen {
     this.sel = new MapSelection(() => this.choices);
     this.win = new MapWindow(root, {
       className: "start-screen",
-      label: "Codeship · elegir santuario",
+      label: "Codeship · el mapa del mundo",
       title: "Codeship",
-      canvasLabel: "Mapa de los santuarios: arriba el espacio, abajo el núcleo",
-      hint: "Arrastra para girar · toca un santuario",
+      canvasLabel: "El mapa del mundo: la Tierra con cada santuario encima, debajo o sobre ella, y el Sol",
+      hint: "Arrastra para girar la Tierra · toca un santuario",
       // Its settings are the saved games (Berón, 2026-11-18): the gear swaps the list for them, the list icon goes back.
       gear: { label: "Partidas guardadas", backLabel: "Volver a los santuarios", settingsClass: "ss-saves" },
       settings: (on) => {
@@ -78,13 +94,14 @@ export class StartScreen {
         if (on) this.renderSaves();
         else this.mark(false);
       },
-      view: { yaw: 0.5, elevation: 0.32, zoom: 1 },
-      limits: { turnPerPx: 0.01, minElevation: 0.05, minZoom: 0.6, maxZoom: 4 },
-      side: `<div class="nav-card ss-side"><p class="ss-intro">Elige santuario. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
+      // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
+      view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
+      limits: { turnPerPx: 0.01, minElevation: -1.45, minZoom: 0.6, maxZoom: 4 },
+      side: `<div class="nav-card ss-side"><p class="ss-intro">Toca un santuario para ver sus lugares y entrar en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
-        if (hit && this.sel.pick(hit.id)) this.mark(true);
+        if (hit && this.sel.pick(hit.id)) this.abrir(hit.id);
       },
       click: (t) => this.onClick(t),
     });
@@ -114,8 +131,54 @@ export class StartScreen {
         locked: c.locked,
       };
     });
-    this.list.innerHTML = optionsHtml(options, { cls: "ss" });
+    const abierto = this.abierto && options.find((o) => o.id === this.abierto);
+    if (!abierto) {
+      this.list.innerHTML = optionsHtml(options, { cls: "ss" });
+      markPicked(this.list, this.sel.picked);
+      return;
+    }
+    const level = this.levels.find((l) => l.id === abierto.id)!;
+    const back = `<button class="ss-volver" data-volver aria-label="Volver a todos los santuarios">‹ Todos los santuarios</button>`;
+    const donde = `<p class="ss-donde"><b aria-hidden="true">📍</b> ${esc(level.geo.donde)}</p>`;
+    this.list.innerHTML = `${back}${optionsHtml([abierto], { cls: "ss" })}${donde}<div class="ss-lugares">${this.lugaresHtml(abierto)}</div>`;
     markPicked(this.list, this.sel.picked);
+  }
+
+  /** The places of the open sanctuary, by chip, each with «Entrar» (or why not yet). */
+  private lugaresHtml(o: MapOption): string {
+    if (o.locked) return `<p class="ss-lugares-nota">Todavía no se puede entrar: ${esc(o.locked)}.</p>`;
+    const ls = this.lugares.get(o.id);
+    if (ls === undefined) return `<p class="ss-lugares-nota" role="status">Cargando sus lugares…</p>`;
+    if (ls === "error") return `<p class="ss-lugares-nota" role="alert">No se pudieron cargar sus lugares: entra con «${esc(o.action)}».</p>`;
+    if (!ls.length) return `<p class="ss-lugares-nota">Aún no tiene lugares en su Mapa: entra con «${esc(o.action)}».</p>`;
+    const grupos = new Map<string, LugarInicio[]>();
+    for (const l of ls) (grupos.get(l.category) ?? grupos.set(l.category, []).get(l.category)!).push(l);
+    const filas = (g: readonly LugarInicio[]) =>
+      optionsHtml(
+        g.map((l) => ({ id: l.id, name: l.label, desc: l.desc, icon: iconoCategoria(l.category), action: "Entrar", actionLabel: `Entrar en ${l.label}`, pickLabel: l.label })),
+        { cls: "ss-lugar", goAttr: "lugar" },
+      );
+    return `<h3 class="ss-lugares-titulo">Entrar en un lugar <small>${ls.length}</small></h3>${[...grupos]
+      .map(([c, g]) => `<details class="ss-grupo"><summary><i aria-hidden="true">${esc(iconoCategoria(c))}</i> ${esc(c || "Lugares")} <small>${g.length}</small></summary><div class="mw-list">${filas(g)}</div></details>`)
+      .join("")}`;
+  }
+
+  /** Show sanctuary `id`'s card and places (loading them the first time). */
+  private abrir(id: string): void {
+    this.abierto = id;
+    this.renderCards();
+    this.win.el.querySelector(".nav-side")?.scrollTo({ top: 0 });
+    this.win.draw();
+    if (this.lugares.has(id) || this.choices.find((c) => c.id === id)?.locked) return;
+    lugaresDe(id as LevelId).then(
+      (ls) => this.lugares.set(id, ls),
+      (e: unknown) => {
+        console.error("Lugares de", id, e);
+        this.lugares.set(id, "error");
+      },
+    ).finally(() => {
+      if (this.abierto === id && !this.win.settingsShown) this.renderCards();
+    });
   }
 
   /**
@@ -200,9 +263,27 @@ export class StartScreen {
       box?.querySelector<HTMLElement>("[data-fondo]")?.focus({ preventScroll: true });
       return;
     }
+    if (t.closest("[data-volver]")) {
+      this.abierto = undefined;
+      this.renderCards();
+      this.win.draw();
+      return;
+    }
+    const entrar = t.closest<HTMLElement>("[data-lugar]");
+    if (entrar && this.abierto) {
+      const level = this.levels.find((l) => l.id === this.abierto);
+      const ls = this.lugares.get(this.abierto);
+      const lugar = Array.isArray(ls) ? (ls as readonly LugarInicio[]).find((l) => l.id === entrar.dataset.lugar) : undefined;
+      if (!level || !lugar || this.choices.find((c) => c.id === level.id)?.locked) return;
+      // The newest kept game of this sanctuary that can be resumed (the list is newest first), else a new one.
+      const resume = this.saves.list().slots.find((s) => s.level === level.number && !this.saves.why(s));
+      this.play(level, resume ? { kind: "continuar", slot: resume, lugar } : { kind: "nueva", fresh: false, lugar });
+      return;
+    }
     const pick = t.closest<HTMLElement>("[data-pick]");
     if (pick) {
-      if (this.sel.pick(pick.dataset.pick)) this.mark(false);
+      const id = pick.dataset.pick;
+      if (id && this.levels.some((l) => l.id === id) && this.abierto !== id && this.sel.pick(id)) this.abrir(id);
       return;
     }
     const go = t.closest<HTMLElement>("[data-go]");
@@ -254,78 +335,118 @@ export class StartScreen {
   private draw(g: CanvasRenderingContext2D, w: number, h: number): void {
     this.screen = [];
     const view = this.win.view;
-    const s = ((0.4 * Math.min(w * 1.1, h)) / AXIS_R) * view.zoom;
-    const P = orbitProjector(view, s, w / 2, h * 0.47);
-    // The ground (sea level) as rings: the land's plane, with the axis through it.
-    g.lineWidth = 1;
-    for (const r of [1, 2, 3]) {
+    const s = ((0.46 * Math.min(w * 1.1, h)) / VIEW_R) * view.zoom;
+    const P = orbitProjector(view, s, w / 2, h * 0.5);
+    const R = s;
+    const c = P({ x: 0, y: 0, z: 0 });
+    // The sea: the globe's disc, see-through enough to show the sanctuaries under the ground (the 4 and the core).
+    const sea = g.createRadialGradient(c.x - R * 0.35, c.y - R * 0.35, R * 0.1, c.x, c.y, R);
+    sea.addColorStop(0, "#1d5a7acc");
+    sea.addColorStop(1, "#0a2738cc");
+    g.beginPath();
+    g.arc(c.x, c.y, R, 0, Math.PI * 2);
+    g.fillStyle = sea;
+    g.fill();
+    // The land, only its near side (a ring is cut where it turns behind the globe).
+    g.fillStyle = "#3f7d4f";
+    g.strokeStyle = "#9fe8c4aa";
+    g.lineWidth = 0.8;
+    for (const ring of LAND) {
+      let open = false;
       g.beginPath();
-      for (let i = 0; i <= 64; i++) {
-        const a = (i / 64) * Math.PI * 2;
-        const p = P({ x: Math.cos(a) * r, y: 0, z: Math.sin(a) * r });
-        if (i) g.lineTo(p.x, p.y);
+      let near = false;
+      for (let i = 0; i < ring.length; i += 2) {
+        let p: { x: number; y: number } = P(geoXyz(ring[i + 1]!, ring[i]!, 1));
+        // A point behind the globe goes to its rim, so the land's fill follows the edge of the Earth.
+        if ((p as MapPoint).depth < 0) {
+          const d = Math.hypot(p.x - c.x, p.y - c.y) || 1;
+          p = { x: c.x + ((p.x - c.x) * R) / d, y: c.y + ((p.y - c.y) * R) / d };
+        } else near = true;
+        if (open) g.lineTo(p.x, p.y);
         else g.moveTo(p.x, p.y);
+        open = true;
       }
-      g.strokeStyle = r === 3 ? "#9fe8c455" : "#7fdcff22";
-      g.setLineDash(r === 3 ? [] : [4, 6]);
+      if (!near) continue;
+      g.closePath();
+      g.fill();
       g.stroke();
     }
-    g.setLineDash([]);
-    // The «depth = danger» axis: from the core to space, its colour from calm to danger.
-    const top = P({ x: 0, y: AXIS_R, z: 0 });
-    const bottom = P({ x: 0, y: -AXIS_R, z: 0 });
-    const grad = g.createLinearGradient(top.x, top.y, bottom.x, bottom.y);
-    grad.addColorStop(0, "#7fdcff");
-    grad.addColorStop(0.5, "#9fe8c4");
-    grad.addColorStop(1, "#ff6b5a");
-    g.strokeStyle = grad;
-    g.lineWidth = 2;
+    // The parallels and meridians, faint, and the rim.
+    g.strokeStyle = "#7fdcff22";
+    g.lineWidth = 1;
+    for (let lat = -60; lat <= 60; lat += 30) this.geoLine(g, P, (t) => geoXyz(lat, t * 360 - 180, 1));
+    for (let lon = -180; lon < 180; lon += 30) this.geoLine(g, P, (t) => geoXyz(t * 180 - 90, lon, 1));
     g.beginPath();
-    g.moveTo(top.x, top.y);
-    g.lineTo(bottom.x, bottom.y);
+    g.arc(c.x, c.y, R, 0, Math.PI * 2);
+    g.strokeStyle = "#7fdcff66";
     g.stroke();
-    g.font = "11px ui-monospace, Menlo, monospace";
-    g.fillStyle = "#ff8a7a";
-    g.textAlign = "right";
+    // The orbit of the 6 round the Earth, and the launch from the 3 up to it.
+    const a3 = this.levels.find((l) => l.id === "aereo");
+    const a6 = this.levels.find((l) => l.id === "espacio");
+    if (a6) {
+      g.strokeStyle = "#58d6ff55";
+      g.setLineDash([3, 5]);
+      this.geoLine(g, P, (t) => geoXyz(0, t * 360 - 180, a6.geo.r), true);
+      if (a3) {
+        g.strokeStyle = "#ffd27f99";
+        const p = P(geoXyz(a3.geo.lat, a3.geo.lon, a3.geo.r));
+        const q = P(geoXyz(a6.geo.lat, a6.geo.lon, a6.geo.r));
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        g.lineTo(q.x, q.y);
+        g.stroke();
+      }
+      g.setLineDash([]);
+    }
     // The hint's corner is taken: no text over it.
     const hint = this.win.el.querySelector(".nav-hint")?.getBoundingClientRect();
     const box = this.win.canvas.getBoundingClientRect();
     const taken: Box[] = hint?.width ? [{ l: hint.left - box.left, r: hint.right - box.left, t: hint.top - box.top - 2, b: hint.bottom - box.top }] : [];
-    const danger: Box = { l: bottom.x - 8 - g.measureText("más peligro ▼").width, r: bottom.x - 8, t: bottom.y - 10, b: bottom.y + 3 };
-    if (!taken.some((o) => overlaps(danger, o))) {
-      g.fillText("más peligro ▼", bottom.x - 8, bottom.y);
-      taken.push(danger);
+    // Each sanctuary, far ones first; one behind the Earth is dimmed (its number still says it).
+    const nodes = this.levels.map((l, i) => {
+      const p = P(geoXyz(l.geo.lat, l.geo.lon, l.geo.r));
+      const d = Math.hypot(p.x - c.x, p.y - c.y);
+      const hidden = p.depth < 0 && d < R;
+      return { l, c: this.choices[i]!, p: { ...p, gy: p.y }, hidden };
+    }).sort((a, b) => a.p.depth - b.p.depth);
+    for (const { l, c: ch, p, hidden } of nodes) {
+      g.globalAlpha = hidden || l.geo.r < 1 ? 0.6 : 1;
+      if (l.id === "sol") this.drawSun(g, p);
+      this.drawNode(g, l, ch.locked, ch.selectable, p, l.id === this.sel.picked);
+      g.globalAlpha = 1;
     }
-    // The launch: from the air (3) up to space (6).
-    const byId = new Map(this.levels.map((l) => [l.id, l]));
-    const a3 = byId.get("aereo");
-    const a6 = byId.get("espacio");
-    if (a3 && a6) {
-      const p = P(a3.at);
-      const q = P(a6.at);
-      g.setLineDash([5, 5]);
-      g.strokeStyle = "#ffd27f99";
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.moveTo(p.x, p.y);
-      g.lineTo(q.x, q.y);
-      g.stroke();
-      g.setLineDash([]);
+    this.drawLabels(g, nodes.filter((n) => !n.hidden), taken);
+  }
+
+  /** A line on (or round) the globe, `at(t)` for t in 0..1; only its near side unless `all`. */
+  private geoLine(g: CanvasRenderingContext2D, P: (p: { x: number; y: number; z: number }) => MapPoint, at: (t: number) => { x: number; y: number; z: number }, all = false): void {
+    g.beginPath();
+    let open = false;
+    for (let i = 0; i <= 72; i++) {
+      const p = P(at(i / 72));
+      if (!all && p.depth < 0) {
+        open = false;
+        continue;
+      }
+      if (open) g.lineTo(p.x, p.y);
+      else g.moveTo(p.x, p.y);
+      open = true;
     }
-    // Each sanctuary on its stalk from the ground, far ones first.
-    const nodes = this.levels.map((l, i) => ({ l, c: this.choices[i]!, p: P(l.at) })).sort((a, b) => a.p.depth - b.p.depth);
-    for (const { l, c, p } of nodes) this.drawNode(g, l, c.locked, c.selectable, p, l.id === this.sel.picked);
-    this.drawLabels(g, nodes, taken);
+    g.stroke();
+  }
+
+  /** The Sun beyond the Earth: a glow round its node. */
+  private drawSun(g: CanvasRenderingContext2D, p: MapPoint): void {
+    const glow = g.createRadialGradient(p.x, p.y, 4, p.x, p.y, 34);
+    glow.addColorStop(0, "#ffe08acc");
+    glow.addColorStop(1, "#ff9a3c00");
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(p.x, p.y, 34, 0, Math.PI * 2);
+    g.fill();
   }
 
   private drawNode(g: CanvasRenderingContext2D, l: Level, locked: string | undefined, selectable: boolean, p: MapPoint, picked: boolean): void {
-    // The stalk to the ground, and its foot.
-    g.strokeStyle = "#ffffff33";
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(p.x, p.gy);
-    g.lineTo(p.x, p.y);
-    g.stroke();
     const r = l.state === "jugable" ? 11 : 9;
     const fill = l.state === "jugable" ? "#58d6ff" : l.state === "en-construccion" ? "#ffd27f" : "#5d6b73";
     g.beginPath();

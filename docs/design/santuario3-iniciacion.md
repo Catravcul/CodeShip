@@ -228,6 +228,26 @@ Los conceptos de código siguen [indice-de-estudio.md](../research/indice-de-est
 
 ## 5. Pantalla de inicio y mapa de niveles
 
+> **2026-12-16 (Berón 19:18), manda sobre lo de abajo**: el mapa de niveles es ahora el **mapa del mundo** (§5.4).
+
+### 5.4 El mapa del mundo (Berón 2026-12-16)
+
+«En lugar de ofrecer un mapa de santuarios y opciones para entrar, ofrecerá el mapa del mundo con cada santuario y al hacer
+clic muestra las áreas, así es posible entrar directamente en un área desde el principio.»
+
+- **El mapa** (`src/ui/start-screen.ts`): la Tierra, que el dedo gira (también por los polos), con la tierra firme de
+  Natural Earth 1:110m (world-atlas, dominio público; `levels/data/tierra.json`, redondeada a 1°). Cada santuario en su
+  sitio (`Level.geo`: latitud, longitud y radio en radios terrestres): el 1 en el noreste de Groenlandia (glaciar 79N), el 2
+  bajo la fosa de las Sandwich del Sur, el 3 sobre Galápagos, el 4 bajo el 1 y el 5 en el núcleo (nuestro, se ven a través
+  del mar), el 6 en órbita sobre el lanzacohetes del 3 y el Sol fuera, sin escala.
+- **Al tocar un santuario** (en el globo o su tarjeta), la lista muestra su tarjeta («Jugar» o «Continuar», como antes),
+  dónde está, y **sus lugares** por chips plegables, cada uno con «Entrar». Son los mismos del Mapa de su escena, de la
+  misma función: `lugaresInicioS1` (1), `lugaresInicioS23` (2 y 3, sobre `lugaresDelMapa`), `lugaresInicioSol` (8,
+  `NODOS_SOL`) y `lugaresInicioEspacio` (6: la Starship, la estación y el módulo). «‹ Todos los santuarios» vuelve.
+- **Entrar** (`src/ui/lugar-inicio.ts`): boot.ts deja el lugar antes de cargar la escena (en el 3, también su zona); en su
+  primer fotograma la escena hace el «Ir» de su Mapa con teletransporte (`settings.deUnSalto`, sin cambiar lo elegido). Con
+  una partida guardada de ese santuario, entra en ella; si no, una nueva.
+
 ### 5.1 Cómo se ve (móvil, 390 × 664)
 
 | Parte | Qué tiene |

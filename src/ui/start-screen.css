@@ -40,3 +40,16 @@
 .start-screen .ss-magnate em.off { color: #ffb347; }
 .start-screen .ss-magnate[aria-checked="true"] { border-color: #b57cff; background: #b57cff33; }
 .start-screen .ss-magnate:focus-visible { outline: 2px solid #7fdcff; outline-offset: 2px; }
+/* The world map (Berón 2026-12-16): a tapped sanctuary's card, where it is, and its places by chip, each with «Entrar». */
+.start-screen .ss-volver { align-self: flex-start; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 700; color: #e6f6ff; background: transparent; border: 1px solid #7fdcff88; border-radius: 10px; }
+.start-screen .ss-volver:focus-visible { outline: 2px solid #7fdcff; }
+.start-screen .ss-donde { margin: 2px 0; font-size: 12px; color: #c9e9f5; }
+.start-screen .ss-lugares { display: flex; flex-direction: column; gap: 6px; }
+.start-screen .ss-lugares-titulo { margin: 6px 0 0; font-size: 14px; color: #fff; }
+.start-screen .ss-lugares-titulo small, .start-screen .ss-grupo summary small { font-weight: 400; color: #9fc6d6; }
+.start-screen .ss-lugares-nota { margin: 4px 0; font-size: 12px; color: #9fc6d6; }
+.start-screen .ss-grupo { border: 1px solid #7fdcff33; border-radius: 10px; }
+.start-screen .ss-grupo summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; font-weight: 700; color: #e6f6ff; cursor: pointer; }
+.start-screen .ss-grupo[open] summary { border-bottom: 1px solid #7fdcff33; }
+.start-screen .ss-grupo .mw-list { padding: 6px; }
+.start-screen .mw-row.ss-lugar-row .mw-go { background: #ff9f1c; color: #1a0d00; }

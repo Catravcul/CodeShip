@@ -8,6 +8,7 @@ import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
 import { withMagnate } from "./ui/settings-magnate";
+import { fijarLugarInicial } from "./ui/lugar-inicio";
 
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
@@ -145,9 +146,15 @@ const start = new StartScreen(
       startSession({ slotId: choice.slot.id, resume: choice.slot });
     } else startSession({ slotId: book.newSlot(), resume: undefined });
     start.close();
+    // A place chosen on the world map (Berón 2026-12-16): the scene goes there on its first frame; the 3 loads its zone.
+    const lugar = choice.lugar;
+    if (lugar) {
+      fijarLugarInicial(level.id, lugar.id);
+      if (level.id === "aereo" && lugar.zona) fijarZonaEscena(lugar.zona, { como: "mapa", ...(lugar.punto ? { punto: lugar.punto } : {}) });
+    }
     // Every sanctuary its loading screen until its first frame (reglas.md §5.3: all sanctuaries equivalent).
     // A7: the cover of the area where she starts (the 3: the zone of her game, `?zona=` or the kingdom).
-    showLoading(level.id, document.body, level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined);
+    showLoading(level.id, document.body, level.id === "aereo" ? (lugar?.zona ?? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined)) : undefined);
     // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
     if (level.id === "marino") fijarNivelEscena(2);
     // The 8 (D167, T125): the Sun's photosphere, src/santuario-sol.ts.

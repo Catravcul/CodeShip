@@ -8,6 +8,8 @@ import { TRUNK_HALF } from "../data/paso";
 import { model } from "../data/catalog";
 import { chipInteres, type ChipInteres } from "@modules/aerial-sanctuary/domain/area-category";
 import type { PlanoCosa, PlanoHuella } from "@modules/tasks/application/plano";
+import type { LugarInicio } from "@modules/levels/domain/level";
+import { AREA2_S1 } from "../data/segunda-area";
 
 /**
  * EL MAPA Y LAS TAREAS DEL 1, SACADOS DE SU PLANO (T113, D141): la escena (src/sanctuary-one.ts) y la prueba
@@ -31,6 +33,26 @@ export const destinosS1 = (L: Pick<S1Layout, "areas">): Area[] => areasDelMapaS1
 
 /** H2: el chip de un lugar del 1, los mismos que en el 2 y el 3 (`chipInteres`, por su nombre). */
 export const chipS1 = (a: Pick<Area, "label">): ChipInteres => chipInteres(a.label);
+
+/** El nombre de un área en el Mapa: con su edificio, si no lo dice ya. */
+export const etiquetaS1 = (a: Pick<Area, "label" | "building">): string => (a.building && !a.label.includes(a.building) ? `${a.label} (${a.building})` : a.label);
+
+/** K7: los sitios de la segunda área del 1 llevan este prefijo en el Mapa («Ir» la carga). */
+export const AREA2_PREFIJO = "area2:";
+
+/** Un sitio de la segunda área en el Mapa: su id y su nombre (con el chip del área). */
+export const lugarArea2 = (q: { readonly id: string; readonly nombre: string }): { id: string; label: string } => ({ id: `${AREA2_PREFIJO}${q.id}`, label: `${q.nombre} (${AREA2_S1.chip})` });
+
+/**
+ * Los lugares del 1 para entrar desde el mapa del mundo (Berón 2026-12-16): los mismos del Mapa de la escena
+ * (`destinosS1` y los de la segunda área), con su chip.
+ */
+export function lugaresInicioS1(L: Pick<S1Layout, "areas">): LugarInicio[] {
+  return [
+    ...destinosS1(L).map((a) => ({ id: a.id, label: etiquetaS1(a), desc: a.desc, category: chipS1(a) })),
+    ...AREA2_S1.sitios().map((q) => ({ ...lugarArea2(q), desc: q.desc, category: AREA2_S1.chip })),
+  ];
+}
 
 /** Dónde deja «Ir» en un área (A2): tras su puerta en un piso o un anillo; si no tiene, su punto (el centro de un casquete, el agua). */
 export function llegadaS1(a: Area): Place {

@@ -96,7 +96,7 @@ export function fichaPaloma(b: FichaBuilder): void {
     desc:
       `El emblema de la isla del 3 (D163: cada santuario, dos partes, cada una con su emblema y su guardián; el reino tiene a la abeja). La paloma bravía (Columba livia): la primera ave domesticada (hace al menos ~${n0(P.domesticada.value)} años), mensajera, comida y, asilvestrada en las ciudades, plaga a la vez. ` +
       `A la escala de los emblemas (×${n0(ESCALA_EMBLEMA)}): ${n0(P.largoM.value * ESCALA_EMBLEMA)} m de largo; su huevo, ${n0(P.huevoM.value * ESCALA_EMBLEMA)} m, se incuba ${P.incubacionD.value} días y el pichón deja el nido a los ~${P.vuelaD.value}. ` +
-      `Vuela con su guardián, el Quetzalcoatlus, en su estela y jugando a su alrededor (O1, O2): «Ir» lleva junto a ella, donde vaya. Su vientre, en un risco de basalto ladera abajo de la llegada de la isla: una esfera translúcida en la cornisa, con su huevo dentro; el pichón nace, sale a la repisa y vuela hacia su guardián (T128, O3). El animal, real; su talla, ficción`,
+      `Vuela con su guardián, el Quetzalcoatlus, a su lado, junto a su cabeza, jugando (O1, O2, O16): «Ir» lleva junto a ella, donde vaya. Su vientre, en un risco de basalto ladera abajo de la llegada de la isla: una esfera translúcida en la cornisa, con su huevo dentro; el pichón nace, sale a la repisa y vuela hacia su guardián (T128, O3). El animal, real; su talla, ficción`,
     reality: "ficcion",
     centre: { x: p.x, y: p.y + 4, z: p.z },
     half: { x: 40, y: 4, z: 40 },

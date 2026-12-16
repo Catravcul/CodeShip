@@ -205,13 +205,10 @@ function irA(id: string): void {
   if (modo === "tierra") return say("Ya estás en la Tierra: el Sol queda lejos.", 3);
   if (modo === "interior") salirAFotosfera();
   const p = posDe(m, reloj);
-  if (settings.value.taskTravel === "teletransporte") {
-    junto(p);
-    siguiendo.empezar(id, () => posDe(m, reloj));
-    say(`Junto a ${id}`, 2);
-    return;
-  }
-  volarA({ x: p.x + 10, h: p.y + 3, z: p.z + 10 }, id);
+  // O16: «Personajes» always teleports to them and keeps with them until she moves the stick.
+  junto(p);
+  siguiendo.empezar(id, () => posDe(m, reloj), { x: pos.x, y: pos.h, z: pos.z });
+  say(`Junto a ${id}: vas con él hasta que muevas el joystick`, 3);
 }
 function volarA(dest: PosVuelo, que: string): void {
   if (modo === "tierra") return say("Ya estás en la Tierra: el Sol queda lejos.", 3);
@@ -477,8 +474,14 @@ function frame(now: number): void {
   const mv = walker.move();
   if (ruta && (mv.forward || mv.right || subir)) ruta = undefined;
   if (bajarA && (mv.forward || mv.right || subir)) bajarA = undefined;
-  const otraVez = modo === "fotosfera" ? siguiendo.frame(dt, !!(mv.forward || mv.right || subir), { x: pos.x, y: pos.h, z: pos.z }) : undefined;
-  if (otraVez) junto(otraVez);
+  // A1, O16: with whom she follows, the same gap, until she moves the stick (which says so meanwhile).
+  const sigo = modo === "fotosfera" ? siguiendo.frame(dt, !!(mv.forward || mv.right || subir), { x: pos.x, y: pos.h, z: pos.z }) : undefined;
+  if (sigo?.en && !sigo.lejos) pos = { ...pos, x: sigo.en.x, h: sigo.en.y, z: sigo.en.z };
+  else if (sigo?.lejos) {
+    junto(sigo.q);
+    siguiendo.fijar({ x: pos.x, y: pos.h, z: pos.z });
+  }
+  walker.sigue(siguiendo.activo);
   if (modo === "tierra") {
     // T126: on Earth, human: she walks (1,4 m/s, ×2 with the gears up) on the meadow of the provisional arrival point.
     const v = 1.4 * Math.min(2, gear) * dt;

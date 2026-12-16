@@ -137,6 +137,8 @@ if (QUE === "s1-sabana") {
     golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura),
     seDefiende: () => grimorio.defendiendo(),
   });
+  // Live checks (tools, Playwright): the savanna's scene by hand.
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipSabana: unknown }).codeshipSabana = a;
   const avatar = personFigure("Doménica");
   avatar.root.scale.setScalar(0.92);
   const rig = new THREE.Group();
@@ -278,6 +280,8 @@ if (QUE === "s1-sabana") {
     // Out through its gate: to the ship, in its page, in front of that gate.
     back: () => aLaNave(),
   });
+  // Test hook (dev or ?prueba): the scene behind its gate (O16: the trench floor's hatch button, live).
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipSuelta: unknown }).codeshipSuelta = { host };
   frameEscena = (dt) => {
     host.frame(dt);
     grimorio.pasaElTiempo(dt);

@@ -121,8 +121,28 @@ function entrado(L: LimiteNatural, x: number, y: number, z: number): Entrado {
   };
 }
 
-/** La corriente en una banda: suave y creciente en el aviso, luego hasta el tope (con el cuadrado: sin saltos). */
-const fuerza = (L: LimiteNatural, aviso: number, banda: number): number => L.empujeAvisoMs * aviso * aviso + (L.empujeTopeMs - L.empujeAvisoMs) * banda * banda;
+/**
+ * O17 (Berón 2026-12-16 21:41: «mientras más cerca del límite más fuerte el empuje, de modo que no importa qué tan rápido
+ * vaya el personaje nunca pueda llegar a los límites»): en la banda la corriente crece sin tope, b²/(1 − b): vale
+ * `empujeTopeMs` a `B_TOPE` de la banda (90 %) y se hace infinita en su final, así que a cualquier marcha (también la
+ * más rápida del juego con Impulso, o una que no exista aún) se para antes del límite (`alcanceBorde`).
+ */
+export const B_TOPE = 0.9;
+const K_ASINTOTA = (1 - B_TOPE) / (B_TOPE * B_TOPE);
+/** Finita en el mismo final (~120 veces `empujeTopeMs`): sin infinitos en las cuentas; tras `radioNunca` no se pasa. */
+const B_MAX = 0.999;
+const asintota = (b: number): number => {
+  const c = Math.min(b, B_MAX);
+  return (K_ASINTOTA * c * c) / (1 - c);
+};
+/** Lo que se ha entrado en la banda para que `asintota` valga `c` (la raíz de b² + k·b − k = 0, k = c / K): siempre < 1. */
+const enAsintota = (c: number): number => {
+  const k = c / K_ASINTOTA;
+  return k <= 0 ? 0 : Math.min(B_MAX, (2 * k) / (k + Math.sqrt(k * k + 4 * k)));
+};
+
+/** La corriente en una banda: suave y creciente en el aviso, luego sin tope (O17: sin saltos y nunca se llega al final). */
+const fuerza = (L: LimiteNatural, aviso: number, banda: number): number => L.empujeAvisoMs * aviso * aviso + (L.empujeTopeMs - L.empujeAvisoMs) * asintota(banda);
 
 /** Lo fuerte que es el borde aquí (0 tranquilo, 1 en el tope; el aviso y la banda, seguidos): para dibujarlo y avisar. */
 export function intensidadBorde(L: LimiteNatural, x: number, y: number, z: number): number {
@@ -169,18 +189,24 @@ export function alcanceBorde(L: LimiteNatural, v: number): { radio: number; tech
     const a = Math.sqrt(clamp01(v / Math.max(1e-9, L.empujeAvisoMs)));
     return { radio: L.radioCalma + a * L.bandaAviso, techo: L.techoCalma + a * L.bandaAviso };
   }
-  const k = Math.sqrt(clamp01((v - L.empujeAvisoMs) / (L.empujeTopeMs - L.empujeAvisoMs)));
+  const k = enAsintota((v - L.empujeAvisoMs) / (L.empujeTopeMs - L.empujeAvisoMs));
   return { radio: radioTorbellinos(L) + k * L.bandaLateral, techo: techoOla(L) + k * L.bandaTecho };
 }
 
-/** El tope, por si acaso (a él no se llega nadando: la corriente allí supera cualquier marcha). */
+/**
+ * Lo más lejos que se deja estar, por si un fotograma muy largo la sacara de la banda (O17: a él no se llega a ninguna
+ * marcha; queda dentro del límite, a 2 % de la banda).
+ */
+export const radioNunca = (L: LimiteNatural): number => radioTorbellinos(L) + 0.98 * L.bandaLateral;
+
+/** El tope, por si acaso (a él no se llega: la corriente crece sin límite antes). */
 export function dentroDelTope(L: LimiteNatural, x: number, y: number, z: number): V3 {
-  const R = radioTope(L);
+  const R = radioNunca(L);
   const dx = x - L.centro.x;
   const dz = z - L.centro.z;
   const { r } = radial(L, x, z);
   const k = r > R ? R / r : 1;
-  return { x: L.centro.x + dx * k, y: Math.min(techoTope(L), y), z: L.centro.z + dz * k };
+  return { x: L.centro.x + dx * k, y: Math.min(techoOla(L) + 0.98 * L.bandaTecho, y), z: L.centro.z + dz * k };
 }
 
 export interface Torbellino {

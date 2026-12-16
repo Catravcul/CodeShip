@@ -86,7 +86,7 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   y junto al pez borrón, en el centro de la cuenca; (6) «La paloma» del Mapa iba a una orilla fija: ahora a ella, fuera de
   sus alas; (7) los ajustes de la portada («Fondo iluminado», el grimorio magnate) y los de «Continuar» no llegaban a la
   escena (boot.ts leía los ajustes antes; guarda `src/boot-ajustes.test.ts`); (8) textos del pangolín aún en la madriguera.
-- [ ] **O12** · Lo que queda de la revisión O11: (a) el cangrejo se aleja del kraken (2–3 km) mientras el kraken va a la
+- [ ] **O12** · Lo que queda de la revisión O11 ((a) y (e), hechos en O16): (a) el cangrejo se aleja del kraken (2–3 km) mientras el kraken va a la
   cuna a recibir (su estela sigue la ronda, no al kraken fuera de ella); (b) «Entrar» en «El kraken» y en otros sitios
   móviles del 2 lleva a un punto fijo, no junto a él; (c) en la sabana, los primeros ~4 min el deinoterio descansa (anda
   despacio, sin baile): quien entra no ve el trote ni la trompa hasta entonces; (d) el Quetzalcoatlus vuela a ~660 m/s y
@@ -108,6 +108,29 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   reverencia, correr y volver, guardar la rama; el gato: ronronear, frotarse, la cola alta; el delfín: saltos y
   volteretas…) sobre `EXPRESIONES`, con su fuente; y que los demás guardianes (no solo el Ichthyotitan) usen
   `juegoEn` en el cuerpo (la reverencia y la carrera del perro).
+
+- [x] **O16** · Emblemas cerca, seguir en el Mapa, botón de la compuerta (Berón 21:41: «los emblemas deben estar CERCA…
+  seleccioné el emblema (la abeja) y me teletransportó al piso de la Residencia… lo SIGUE hasta que el jugador use el
+  stick… el botón… solo debe mostrarse en un radio de la escotilla»): (1) cada emblema juega **a su costado**, junto a la
+  cabeza de su guardián (`fauna/domain/guardia.ts` `alCostado`/`aSuCostado`, apartado de sus brazos; la abeja a ~30–45 m
+  de la piel del dragón, antes ~1 km; el cangrejo delante del manto del kraken tal como lo tiene su escena,
+  `juntoAlKraken`, también yendo a la cuna: O12a); el cerdo sigue en fila tras la anaconda (ya a 40–80 m); guardas
+  `guardias.test.ts` y `src/emblemas-en-escena.test.ts` (`juntoMaximo`: 2 márgenes + 1,5 tallas, en escena, de recién
+  nacido a adulto y ciclos después). (2) «Personajes» y las filas de emblema y guardián del Mapa llevan junto a él donde
+  está ahora y **van con él** (el mismo hueco, cada fotograma) hasta mover el joystick, que se pone ámbar con
+  «Siguiendo · mueve para soltar» (`tasks/application/seguir.ts` `Seguimiento` con `en`/`fijar`, `Walker.sigue`,
+  `VirtualStick.sigue`); en el 1, el 2/3, el Sol, el fondo y la sabana (guarda `src/seguir-escenas.test.ts`); «La abeja»
+  (emblema) va a la primera abeja viva, o a su esfera si no ha nacido (antes, al nodo de su pupa). (3) El botón de la
+  compuerta del fondo, solo a 22 m de su boca en 3D (`aerial-sanctuary/domain/boton-compuerta.ts`, prueba); en vivo no
+  salía en la barrera (capturas `docs/screenshots/cerca-*.jpg`). Falta: la sabana lleva a la cría por el Mapa del
+  hielo (su fila); el cerdo recién nacido nada hasta la anaconda como antes; en el reino, la línea de lugar de la esquina
+  sigue diciendo el área de donde salió (p. ej. «Residencia (cima)») mientras vuela junto a la abeja.
+- [x] **O17** · Tormentas de borde (filtro de cámara + empuje que nunca deja llegar) (Berón 21:41: «la ventisca… se ve
+  irreal… un filtro de cámara… mientras más cerca del límite más fuerte el empuje… nunca pueda llegar a los límites»):
+  empuje sin tope (`limite-escalonado.ts` `B_TOPE`), rachas, y la tormenta en la pantalla (`tormenta-pantalla.ts`) en el
+  hielo, la sabana, el reino, la isla y (su turbidez) el fondo; fuera las columnas; guarda `src/tormentas-de-borde.test.ts`
+  ([emblemas-y-protectores.md](design/emblemas-y-protectores.md#o17-2026-12-16-la-tormenta-del-borde-filtro-de-cámara-y-empuje-que-nunca-deja-llegar);
+  capturas `docs/screenshots/ventisca-*.jpg`, `arena-*.jpg`). Falta: ver en vivo el reino y la isla.
 
 - [x] **O13** · La barrera esférica del fondo (Berón 21:07: «en mi mente el fondo marino se parecería a la nave… unos
   límites como si estuviera en una esfera… como si estuviera lleno de nubes que chocan y fusionan entre sí… me manda a

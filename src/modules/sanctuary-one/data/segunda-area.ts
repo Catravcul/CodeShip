@@ -346,3 +346,6 @@ export function radioGrupoArea(B: BiomaS1, f: FaunaArea, sitio: SitioArea): numb
   if (f.agua) return 35;
   return Math.min(sitio.r * 0.5, 4 * f.realM * B.fuera * Math.sqrt(f.n));
 }
+
+/** O16: the Mapa's place «the emblem's young, where it is now» (sanctuary-one.ts goToPerson → s1-segunda-area.ts ir). */
+export const SITIO_CRIA = "emblema:cria";

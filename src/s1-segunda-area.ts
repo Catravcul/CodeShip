@@ -3,6 +3,7 @@ import { EsferaVientre } from "./adapters/three/esfera-vientre";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { enLaEstela } from "@modules/fauna/application/guardias";
 import type { Walker } from "./adapters/input/walker";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
@@ -22,7 +23,7 @@ import type { FormaEco } from "@modules/magia/domain/eco";
 import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
 import type { Mar } from "@modules/magia/domain/elementales";
 import type { SerConCuerpo } from "./adapters/three/eco-vision";
-import { AREA2_S1, cicloGigante, trompaAlzada, radioGrupoArea, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
+import { AREA2_S1, SITIO_CRIA, cicloGigante, trompaAlzada, radioGrupoArea, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
 
 /**
  * K7 (D163; antes K5, la tundra de Wrangel): LA SEGUNDA ÁREA DEL 1, la de `data/segunda-area.ts` (hoy la sabana del
@@ -364,8 +365,25 @@ export class SegundaAreaEscena {
     return { ...e.p, mes: e.mes };
   }
 
-  /** «Ir» from the Mapa: in front of the place (its edge), looking at it. */
+  /** A1, O16: whom she follows (the Mapa's protector or its young), on the plan. */
+  private readonly siguiendo = new Seguimiento();
+
+  /** «Ir» from the Mapa: in front of the place (its edge), looking at it; the protector and its young, with them. */
   ir(sitio: string): boolean {
+    this.siguiendo.parar();
+    if (sitio === SITIO_CRIA) {
+      // O16: beside the young, wherever it plays by its protector now, and with it until she moves the stick.
+      const c = this.dondeCria();
+      const r = 1.5 * this.B.emblema.largoM.value * ESCALA_EMBLEMA;
+      const d = Math.hypot(c.x, c.z) || 1;
+      this.yo.x = c.x - (c.x / d) * r;
+      this.yo.z = c.z - (c.z / d) * r;
+      this.yaw = Math.atan2(-(c.x - this.yo.x), -(c.z - this.yo.z));
+      this.pitch = 0.05;
+      this.siguiendo.empezar("la cría", () => ({ ...this.dondeCria(), y: 0 }), { x: this.yo.x, y: 0, z: this.yo.z });
+      this.host.say(`Junto al emblema, con su protector: vas con él hasta que muevas el joystick`, 5);
+      return true;
+    }
     const s = this.sitio(sitio);
     if (!s) return false;
     let c = { x: s.x, z: s.z };
@@ -397,7 +415,9 @@ export class SegundaAreaEscena {
     this.yo.z = c.z - u.z * (r + 60);
     this.yaw = Math.atan2(-(c.x - this.yo.x), -(c.z - this.yo.z));
     this.pitch = esProtector ? 0.3 : esNido ? 0.12 : 0.05;
-    this.host.say(`En: ${s.nombre}`, 4);
+    // O16: the protector, with it until she moves the stick.
+    if (esProtector) this.siguiendo.empezar(s.nombre, () => ({ ...this.dondeProtector(), y: 0 }), { x: this.yo.x, y: 0, z: this.yo.z });
+    this.host.say(esProtector ? `En: ${s.nombre}: vas con él hasta que muevas el joystick` : `En: ${s.nombre}`, 4);
     return true;
   }
 
@@ -518,6 +538,13 @@ export class SegundaAreaEscena {
     this.yaw += look.yaw;
     this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + look.pitch));
     const mv = w.move();
+    // A1, O16 (tasks/application/seguir.ts): with whom she follows, until she moves the stick (which says so meanwhile).
+    const sigo = this.siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0, { x: this.yo.x, y: 0, z: this.yo.z });
+    if (sigo?.en) {
+      this.yo.x = sigo.en.x;
+      this.yo.z = sigo.en.z;
+    }
+    w.sigue(this.siguiendo.activo);
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
     const ms = this.host.velocidad?.(this.volando ? "aire" : this.enElAgua() ? "agua" : "suelo") ?? PASO_MS;
@@ -748,6 +775,7 @@ export class SegundaAreaEscena {
   }
 
   dispose(): void {
+    this.host.walker.sigue(false);
     this.proteccion.dispose();
     this.host.camera.far = this.farAntes;
     this.host.camera.updateProjectionMatrix();

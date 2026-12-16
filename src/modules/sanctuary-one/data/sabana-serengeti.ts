@@ -326,7 +326,7 @@ export const FASES_PANGOLIN: readonly FaseEmblema2[] = [
   fase("parto", GEST - 2, GEST, "vientre", "El parto", "Nace una sola cría, con las escamas blandas y claras, que se endurecen en días", "real", `${PAN}; ${W("Ground_pangolin")}`),
   fase("sale", GEST, GEST + SALIR_D, "saliendo", "Sale hacia el deinoterio", `La cría (~${mm(PANGOLIN_REAL.criaM.value)}) sale de su esfera hacia el deinoterio, que la espera (D145, K2: de verdad sale a las 2–4 semanas, montada en la cola de su madre)`, "ficcion", "D145 y K2 (Berón 2026-12-14 y 12-15)"),
   fase("crece", GEST + SALIR_D, GEST + SALIR_D + ADULTO, "fuera", "Crece con el deinoterio", `En la estela del deinoterio, jugando a sus lados (O1, O2), crece hasta los ${mm(PANGOLIN_REAL.largoM.value)} del adulto en ~un año`, "ficcion", `${PANGOLIN_REAL.adultoD.source}; con el deinoterio, ficción (K2)`),
-  fase("adulto", GEST + SALIR_D + ADULTO, VIENTRE_PANGOLIN.fin, "fuera", "Adulto", "Ya adulto, sigue al deinoterio en su estela; luego se forma la esfera siguiente", "ficcion", `${PANGOLIN_REAL.camada.source}; la esfera, O3`),
+  fase("adulto", GEST + SALIR_D + ADULTO, VIENTRE_PANGOLIN.fin, "fuera", "Adulto", "Ya adulto, va con el deinoterio, a su lado junto a sus patas delanteras; luego se forma la esfera siguiente", "ficcion", `${PANGOLIN_REAL.camada.source}; la esfera, O3`),
 ];
 /** K7: the pace of its clock in the scene (~2 min a cycle; the birth slow, so it is seen). */
 export const RELOJ_PANGOLIN: readonly TramoReloj[] = [

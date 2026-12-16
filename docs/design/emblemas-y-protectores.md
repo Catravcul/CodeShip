@@ -626,3 +626,71 @@ modelos: el delfín y el perro (corre feliz de un lado a otro, da vueltas, la re
   volteretas del kraken, la cabeza alzada de la anaconda, la trompa del deinoterio); la reverencia y la carrera del perro
   en todos, fase 2 (O15).
 - **Fase 2** (O15): la personalidad de cada especie (el gato ronronea, se acerca despacio y se frota…).
+
+## O16 (2026-12-16): cerca de su guardián, y con él desde el Mapa
+
+Berón (21:41): «los emblemas deben estar CERCA… en el Mapa seleccioné el emblema (la abeja) y me teletransportó al piso
+de la Residencia y no vi a la abeja cerca… el jugador se teletransporta cerca del personaje y lo SIGUE hasta que use el
+stick… quizás el stick toma un color especial o muestra un icono o palabra en su centro… [en el fondo] el botón con el
+mensaje para abrir la escotilla… solo debe mostrarse en un radio de la escotilla».
+
+- **A su costado** (nuestro): ya no en la estela (detrás de la cola de un guardián de ~3,6 km: la abeja iba a ~1 km del
+  dragón, el pangolín a ~1,4 km del centro del deinoterio), sino junto a su cabeza (`fauna/domain/guardia.ts`
+  `alCostado`): a su izquierda, a nivel, a `MARGEN_APRENDIZ` (30 m) más su juego de la piel; si un brazo o el cuello
+  pasa, un poco más fuera por ese lado (lo justo, sin saltos). La cabeza es la bola más adelantada (en tierra, de las que
+  pisan: el pie delantero del deinoterio, porque su trompa sube y baja); el guardián en puntos (el dragón, el
+  Quetzalcoatlus, el Ichthyotitan) da su `grosor`. Cada pareja guarda su lado (`PAREJAS[…].costado`, hallado una vez con
+  `aSuCostado`: izquierda, derecha, encima, debajo o delante, el primero que no atraviesa nada): el pangolín, el pez
+  borrón, la abeja y la paloma a la izquierda; el cangrejo **delante del manto** (`porLaPrimera`: los brazos del kraken
+  barren todo alrededor), por el kraken tal como lo tiene su escena (`juntoAlKraken`; antes su estela seguía la ronda
+  aunque el kraken fuera a la cuna: O12a). El cerdo sigue en fila tras la anaconda (`enFila`: ya a 40–80 m de su piel).
+- **La guarda**: `juntoMaximo(largo)` = 2 × 30 m + 1,5 × su talla, de piel a piel (la abeja, 72 m; el pez borrón, 409 m),
+  en `guardias.test.ts` (cada talla, y ciclos después) y en `src/emblemas-en-escena.test.ts` (lo que coloca cada escena:
+  `enLaEstela`, y el cangrejo con el kraken en 24 puntos de su ronda).
+- **Seguir desde el Mapa** (`tasks/application/seguir.ts`): `Seguimiento` guarda el hueco con él al aparecer (`empezar(…,
+  yo)`, `fijar`) y cada fotograma da dónde va ella (`en`), así va con él aunque vuele a 300–600 m/s (antes solo volvía a
+  aparecer al alejarse 20 m: con el dragón, cada fotograma, y lejos); `lejos` si algo la deja atrás. Lo suelta mover el
+  joystick, que mientras tanto se pone ámbar y dice «Siguiendo · mueve para soltar» (`Walker.sigue` → `VirtualStick.sigue`,
+  `style.css` `.vs-sigue`). «Personajes» siempre lleva así (ya no solo con teletransporte elegido), en el 1, el 2/3, el
+  Sol, el fondo (el pez borrón y el Ichthyotitan, bajo su vientre) y la sabana (el deinoterio y la cría: `SITIO_CRIA`);
+  guarda `src/seguir-escenas.test.ts`. En el 2/3, el dragón, el Quetzalcoatlus, el kraken, el cangrejo, la abeja y la
+  paloma (sus filas y sus sitios del Mapa) van a ellos donde estén; a las abejas y la paloma se llega por su lado de
+  fuera, con su guardián detrás, a la vista. «La abeja» (emblema) va a la primera viva; sin ninguna, a su esfera.
+  (Ojo: la fila «La abeja · animal mágico» es la maestra insecto, en su forma humana, y va a su puesto.)
+- **El botón de la compuerta del fondo** (`aerial-sanctuary/domain/boton-compuerta.ts`): solo a 22 m de su boca, en 3D
+  (antes, en planta y por debajo de 30 m de altura); prueba que no sale en ningún punto de la barrera.
+
+![La abeja junto al dragón, siguiéndola](../screenshots/cerca-abeja-dragon.jpg)
+![En la barrera del fondo, sin el botón de la compuerta](../screenshots/cerca-fondo-barrera.jpg)
+## O17 (2026-12-16): la tormenta del borde, filtro de cámara y empuje que nunca deja llegar
+
+Berón (21:41), de la ventisca del hielo: «también se ve irreal… mucha nieve a gran velocidad cubriendo toda el área…
+quizás un filtro de cámara: aunque no haya una barrera 3D, a medida que se acerca a los límites la pantalla se va
+llenando de nieve violenta y el personaje es empujado… mientras más cerca del límite más fuerte el empuje, de modo que
+no importa qué tan rápido vaya el personaje nunca pueda llegar a los límites». Su referencia: vetas blancas diagonales,
+muy deprisa, que apenas dejan ver los árboles. Una sola implementación para todos (`modules/protecciones`):
+
+- **El empuje nunca deja llegar** (`domain/limite-escalonado.ts`): en la banda, `b²/(1 − b)` (b, lo entrado en ella):
+  80 m/s al 90 % (`B_TOPE`) y sin tope después; a cualquier marcha se para antes (`alcanceBorde`), también la más rápida
+  del juego (×9 con Impulso ×1,8 y la talla colosal) y 5 000 m/s, con fotogramas de 1/60 o 1/10 s
+  (`application/proteccion-viva.test.ts`). Por si acaso, nunca más allá del 98 % de la banda (`radioNunca`) y un
+  fotograma largo no la lanza más allá de la calma.
+- **Rachas** (`domain/tormenta-borde.ts` `racha`, `conRacha`): el viento se tuerce hasta ±0,85 rad (menos de 90°:
+  siempre hacia dentro) y se refuerza o afloja (0,75–1,25).
+- **El filtro de cámara** (`adapters/three/tormenta-pantalla.ts`): un cuadro a pantalla completa (una llamada de dibujo,
+  sin texturas; invisible en la calma, en su capa 7 para que no salga en los reflejos): vetas en tres capas que corren
+  con el viento visto desde la cámara (`filtroTormenta`: de lado cruzan en diagonal; de cara salen del centro) y el velo
+  del color de la tormenta, que tapa nada en la calma, 30 % al acabar el aviso y 97 % a donde llega lo más rápido
+  (`tapaTormenta`); entra y se va suave (`ProteccionViva.tapa`, ~1 s al salir).
+- **Cada uno su tormenta** (`data/protecciones.ts` `tormenta`): el hielo, **nieve** (la ventisca y el «whiteout»: real,
+  Wikipedia, Blizzard y Whiteout); la sabana, **arena** pardo-ocre (el haboob, que deja la visibilidad a casi cero: real,
+  Wikipedia, Haboob); la isla, **aguacero** gris de las trombas; el reino, **nube** de cristales; el fondo del 2 guarda
+  su esfera y le añade su **turbidez** en la pantalla (`fondo-hadal.ts`). Las palabras de la esquina, cortas y por zona
+  («Piteraq», «Ventisca», «Ventisca cerrada»; «Polvo», «Tormenta de arena», «Haboob»…). La intensidad y que lo tape todo,
+  ficción nuestra.
+- **Fuera**: las columnas de remolinos (`TorbellinosVista`), «irreales»; queda la corriente de motas a su alrededor
+  (`CorrienteVista`), barata y con profundidad.
+- **Guarda**: `src/tormentas-de-borde.test.ts` (cada protección hecha, con su tormenta y su escena que la monta).
+- Capturas (iPhone 13): `docs/screenshots/ventisca-medio.jpg`, `ventisca-maximo.jpg`, `arena-medio.jpg`,
+  `arena-maximo.jpg`.
+

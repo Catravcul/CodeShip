@@ -82,13 +82,18 @@ const _tam = new THREE.Vector3();
  * protector, un emblema) como ser del eco: su sitio, el centro de su caja en el mundo, y su largo, lo mayor de ella.
  * Undefined si no se ve. Se llama una vez por pulso.
  */
-export function cuerpoDeObjeto(objeto: THREE.Object3D, clase: "persona" | "animal" = "animal"): SerConCuerpo | undefined {
+export function cuerpoDeObjeto(objeto: THREE.Object3D, clase: "persona" | "animal" = "animal", marco?: THREE.Object3D): SerConCuerpo | undefined {
   if (!objeto.visible) return undefined;
   objeto.updateWorldMatrix(true, true);
   _caja.setFromObject(objeto);
   if (_caja.isEmpty()) return undefined;
   _caja.getCenter(_centro);
   _caja.getSize(_tam);
+  // Its centre in the eco's frame (where the pulse's origin is: the 2's turning ship, D8), not the world's.
+  if (marco) {
+    marco.updateWorldMatrix(true, false);
+    marco.worldToLocal(_centro);
+  }
   return { x: _centro.x, y: _centro.y, z: _centro.z, clase, largo: Math.max(_tam.x, _tam.y, _tam.z), objeto };
 }
 

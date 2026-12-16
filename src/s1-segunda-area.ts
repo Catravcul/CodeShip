@@ -576,6 +576,8 @@ export class SegundaAreaEscena {
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.fauna.forEach((a, id) => {
+        // A kill does nothing to her; nor anything while she flies (as on the ice: s1-tratos.ts).
+        if (this.volando || a.muerta !== undefined) return;
         if (Math.abs(a.p.x - this.yo.x) > CERCA_M || Math.abs(a.p.z - this.yo.z) > CERCA_M) return;
         // Hunger comes and goes (nuestro): the predators are hungry a part of the time.
         const hambre = 0.5 + 0.3 * Math.sin(this.t / 240 + a.fase);
@@ -605,8 +607,10 @@ export class SegundaAreaEscena {
           return;
         }
       }
-      const caza = !acc.get(id) && a.cazando && (a.cazando.speed > 0 || a.caza?.fase === "come") ? a.cazando : undefined;
-      const ac = acc.get(id) ?? (caza ? { fase: "caza", hacia: caza.hacia, speed: caza.speed, encara: caza.hacia ?? a.caza?.en ?? a.p } : undefined);
+      // Hunting: on the move, eating at its kill, or (the ambusher) still in wait.
+      const quieto = a.caza?.fase === "come" || (a.caza?.fase === "acecha" && this.B.caza?.[a.especie]?.modo === "embosca");
+      const caza = !acc.get(id) && a.cazando && (a.cazando.speed > 0 || quieto) ? a.cazando : undefined;
+      const ac = acc.get(id) ?? (caza ? { fase: "caza", hacia: caza.hacia, speed: caza.speed, encara: caza.hacia ?? a.caza?.en ?? { x: a.p.x + Math.sin(a.f.root.rotation.y), z: a.p.z + Math.cos(a.f.root.rotation.y) } } : undefined);
       const f = a.f.root;
       let gesto: GestoId = a.gesto;
       if (ac) {

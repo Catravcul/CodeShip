@@ -205,8 +205,9 @@ export class KrakenS2 {
     let alfa: THREE.CanvasTexture | undefined;
     if (gl) {
       const gr = gl.g.createLinearGradient(0, 0, 0, 64);
-      gr.addColorStop(0, "#000");
-      gr.addColorStop(1, "#fff");
+      // The siphon end samples the canvas's top row (uv.y = 1 with flipY): white there, clear at the far end.
+      gr.addColorStop(0, "#fff");
+      gr.addColorStop(1, "#000");
       gl.g.fillStyle = gr;
       gl.g.fillRect(0, 0, 4, 64);
       alfa = new THREE.CanvasTexture(gl.c);

@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-16
+- El kraken **se mueve como un pulpo real** (Berón: «¿es así como se mueve un pulpo?»): a chorro, con el manto por delante y los catorce brazos juntos arrastrados detrás, en estela; el manto se hincha al llenarse y se contrae al expulsar el chorro por el sifón (cada contracción, un empujón; luego planea); en las curvas cerradas gira el sifón y abre los brazos, y quieto solo respira; los ojos miran hacia donde va por fuera del manto. Fuentes: Huffard 2006, Anderson y DeMont 2000, Wells 1990, Levy et al. 2015 ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).
+
 ## 2026-12-15
 - K7: **la segunda área del 1 es ahora la sabana del Serengeti** (sustituye a la tundra; nuestro, propuesto a Berón): llanuras, kopjes, acacias, el río con cocodrilos e hipopótamos, la charca; ñus, cebras, gacelas, elefantes, jirafas, búfalos, leones, hienas y guepardos al doble, y la gran migración que cruza el río; cada animal la trata como el real (avisa, carga, cocea). Su guardián, **el deinoterio** (3,6 km), ronda la sabana; su emblema, **el pangolín terrestre**, nace en su madriguera y va bajo el deinoterio. El bioma es datos: cambiarlo por la selva o la India es un archivo ([santuario1-sabana.md](docs/design/santuario1-sabana.md)).
 - K6: **el área polar del 1, sin la isla**: donde estaba la isla de tierra, la lengua flotante de un glaciar de la bahía de Terra Nova (mar de Ross) y su hielo fijo, con su frente de seracs que suelta témpanos hacia la polinia, grietas, morrena central, nunatak y hielo azul, cada uno con su fuente ([santuario1.md](docs/design/santuario1.md#el-área-polar-k6)).

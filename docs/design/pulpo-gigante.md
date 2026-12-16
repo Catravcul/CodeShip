@@ -13,7 +13,10 @@
 > brazos, el doble de gruesos y 1,6 veces más largos, cubren la base de la cabeza), con sus **cerebros y corazones a la
 > vista** (en cada brazo el cordón nervioso con un ganglio por ventosa; en el manto los tres corazones latiendo, ninguno
 > en los brazos: real, Hochner 2012, Wells y Smith 1987, Wells 1979), su **músculo** marcado (hidrostato de fibras
-> longitudinales, transversales y oblicuas: Kier y Stella 2007) y su **ronda por toda la nave** (D166).
+> longitudinales, transversales y oblicuas: Kier y Stella 2007) y su **ronda por toda la nave** (D166). Desde el
+> 2026-12-16 **se mueve como un pulpo real**: a chorro, el manto por delante y los brazos juntos detrás, a pulsos del manto;
+> en las curvas cerradas gira el sifón; quieto, solo respira (antes, D171, nadaba de cara con los brazos delante):
+> [emblemas-y-protectores.md](emblemas-y-protectores.md) «Cómo se mueve: como un cefalópodo».
 
 Pedido de Berón (2026-11-29): «el pulpo… nace y comienza a retirar sus tentáculos hasta cubrir el área del globo, eso es
 incorrecto… siendo un recién nacido ya debería llegar a ocupar el porcentaje de área… una vez nacido, debería salir por

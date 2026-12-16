@@ -25,7 +25,8 @@ import { fact } from "../data/sources";
  * for its body as before, the whole rescaled to her length.
  *
  * Where it goes (D166, T124; before, T115, it clung to the dome): it swims a round through the WHOLE ship (data/
- * ronda-kraken.ts), face first since D171 (its arms bundled ahead, its eyes looking where it goes, its mantle last): over the planets' plane, by every floors' bubble, the Sun, the
+ * ronda-kraken.ts) as a real octopus jets (Berón 2026-12-16; before, D171, face first): its mantle first, its head behind
+ * it and its arms together trailing in its wake, its mantle pulsing (`MODOS_KRAKEN`): over the planets' plane, by every floors' bubble, the Sun, the
  * gates and the black hole (the emblem's cradle), clear of all of them and of the axis' column. K2: it receives the
  * crab at its birth by the black hole and takes it along in its wake; by night it lies in wait, still. Its brains and hearts (D165) glow
  * through its skin: a nerve cord down each arm with a ganglion per sucker, and its three hearts in its mantle. Pure.
@@ -43,7 +44,25 @@ export const FUENTES_KRAKEN = {
   wells: "Wells, M. J. 1978, Octopus: Physiology and Behaviour of an Advanced Invertebrate, Londres: Chapman & Hall (reptar con los brazos y el chorro del sifón)",
   medeiros: "Medeiros, S. L. de S. et al. 2021, Cyclic alternation of quiet and active sleep states in the octopus, iScience 24: 102223, https://doi.org/10.1016/j.isci.2021.102223",
   fao: "Jereb, Roper, Norman y Finn 2016, FAO Cephalopods of the World 3 (Octopus vulgaris: brazos de ~3 largos de manto)",
+  huffard2006: "Huffard, C. L. 2006, Locomotion by Abdopus aculeatus (Cephalopoda: Octopodidae): walking the line between primary and secondary defenses, Journal of Experimental Biology 209: 3697–3707, https://doi.org/10.1242/jeb.02435 (a chorro, el manto por delante y los brazos juntos detrás; reptar con los brazos; andar sobre dos)",
+  huffard2005: "Huffard, C. L., Boneka, F. y Full, R. J. 2005, Underwater bipedal locomotion by octopuses in disguise, Science 307: 1927, https://doi.org/10.1126/science.1109616",
+  levy2015: "Levy, G., Flash, T. y Hochner, B. 2015, Arm coordination in octopus crawling involves unique motor control strategies, Current Biology 25: 1195–1200, https://doi.org/10.1016/j.cub.2015.02.064 (repta empujando con los brazos, el cuerpo encima, en cualquier dirección sin girarlo)",
+  wells1990: "Wells, M. J. 1990, Oxygen extraction and jet propulsion in cephalopods, Canadian Journal of Zoology 68: 815–824, https://doi.org/10.1139/z90-117 (el manto toma agua y la expulsa por el sifón: respira y nada con el mismo bombeo)",
+  anderson2000: "Anderson, E. J. y DeMont, M. E. 2000, The mechanics of locomotion in the squid Loligo pealei: locomotory function and unsteady hydrodynamics of the jet and intramantle pressure, Journal of Experimental Biology 203: 2851–2863, https://doi.org/10.1242/jeb.203.18.2851 (cada ciclo: el manto se hincha y se llena, se contrae y expulsa el chorro; empuja al contraerse y planea al llenarse)",
+  bartol2001: "Bartol, I. K., Patterson, M. R. y Mann, R. 2001, Swimming mechanics and behavior of the shallow-water brief squid Lolliguncula brevis, Journal of Experimental Biology 204: 3655–3682, https://doi.org/10.1242/jeb.204.21.3655 (a poca velocidad maniobra girando el sifón y abriendo los brazos)",
 } as const;
+
+/**
+ * HOW A REAL OCTOPUS MOVES (real, cited; Berón 2026-12-16: «¿es así como se mueve un pulpo? Se debe recrear su movimiento
+ * realista»: before, D171, it swam face first with its arms together ahead, which no octopus does at speed).
+ */
+export const MODOS_KRAKEN = {
+  chorro: fact("a chorro, deprisa: el manto por delante y los brazos juntos arrastrados detrás, en estela; a pulsos: el manto se hincha al tomar agua y se contrae al expulsarla por el sifón (cada contracción, un empujón; luego planea)", "real", `${FUENTES_KRAKEN.huffard2006}; ${FUENTES_KRAKEN.anderson2000}; ${FUENTES_KRAKEN.wells1990}`),
+  sifon: fact("despacio y al girar: dirige el sifón hacia un lado o hacia delante y abre un poco los brazos, que hacen de timón y freno", "real", `${FUENTES_KRAKEN.bartol2001}; ${FUENTES_KRAKEN.wells}`),
+  repta: fact("sobre el fondo o una pared: repta con los brazos (las ventosas se agarran y empujan), el manto encima; también anda sobre dos brazos", "real", `${FUENTES_KRAKEN.levy2015}; ${FUENTES_KRAKEN.huffard2005}; ${FUENTES_KRAKEN.huffard2006}`),
+  quieto: fact("quieto, solo respira: el manto se hincha y se deshincha despacio, moviendo agua por las branquias", "real", `${FUENTES_KRAKEN.wells1990}; ${FUENTES_KRAKEN.medeiros}`),
+} as const;
+export type ModoKraken = "chorro" | "sifon" | "quieto";
 
 /** The legend (ficción, cited): what Pontoppidan wrote of it; now its story, not its shape. */
 export const LEYENDA_KRAKEN = {
@@ -215,20 +234,48 @@ export interface Elipsoide {
 export const NAVE_KRAKEN = { suelo: 900, eje: 250 } as const;
 
 /**
- * How it moves (ours, from the octopus' own way, Wells 1978; Hochner 2012). D171 (Berón 2026-12-15: «mira hacia donde
- * nada»): it swims face first, as a squid that swims arms first (Bartol, Patterson y Mann 2001, J. Exp. Biol. 204:
- * 3655–3682: Lolliguncula brevis swims both tail first and arms first), its arms ahead of it; from their closed crown
- * they close in further into a bundle (`junta`, L, the least of each arm from its round's line) and go on; they wave (a wave down them) and each explores with its tip (a slow sweep of its own). `vivo` 0–1: how much they
- * move (0, still).
+ * How it moves (ours, from the octopus' own way, `MODOS_KRAKEN`). Jetting, mantle first, its arms trail together in a
+ * bundle (`junta`, L, the least of each arm from its round's line): out of their closed crown, then in; between jets,
+ * while its mantle fills and it glides, they part a little (`abre`, L, nuestro) and close again with the push; turning
+ * (`sifon`), a little more (rudder and brake). They wave (a wave down them) and each explores with its tip (a slow sweep
+ * of its own). `vivo` 0–1: how much they move (0, still).
  */
-export const MUEVE_KRAKEN = { ola: 0.04, olaM: 700, olaS: 12, explora: 0.05, exploraS: 80, junta: 0.08 } as const;
-/** How far from its round's line each arm is at x (0–1 of its length), with no wave: out from its crown, then on. */
+export const MUEVE_KRAKEN = { ola: 0.04, olaM: 700, olaS: 12, explora: 0.05, exploraS: 80, junta: 0.08, abre: 0.05, abreGiro: 0.12 } as const;
+/** How far from its round's line each arm is at x (0–1 of its length), with no wave: out from its crown, then in, together. */
 const rhoBrazo = (x: number, raiz: number, ml: number): number => {
   const u = Math.min(1, x / 0.5);
-  // D171: swimming face first, its arms go ahead of it closed into a bundle (out of its crown, then in towards the
-  // line of its round, a third of its crown's width), as a squid's arms when it swims arms first.
   return Math.max(raiz * (1 - (2 / 3) * u * u * (3 - 2 * u)), MUEVE_KRAKEN.junta * ml);
 };
+/** How far they part at x (0–1 of the arm), per unit of opening: nothing at the root, most past the middle. */
+const abreBrazo = (x: number): number => Math.sin(Math.PI * Math.min(1, x * 0.8));
+
+/**
+ * ITS MANTLE'S PULSE (real cycle: `MODOS_KRAKEN.chorro`; its rhythm and sizes, nuestro, slowed for its 3,6 km): every
+ * `periodoS` s it fills (the mantle swells, slowly) and then, the last `expulsa` of the cycle, contracts and jets (fast).
+ * Its mantle's width and depth shrink `encoge` when empty; its speed (`velKraken`) is pushed `empuje` over its mean while
+ * it jets and glides under it while it fills (its mean, VEL_KRAKEN). Still, it only breathes (`respira`, of the pulse).
+ */
+export const PULSO_KRAKEN = { periodoS: 6, expulsa: 0.3, encoge: 0.14, empuje: 0.7, respira: 0.3, source: "nuestro: el ciclo real (llenar despacio, expulsar deprisa) a su escala" } as const;
+const suave = (u: number): number => u * u * (3 - 2 * u);
+/** Its mantle's pulse at time t: how full (0–1) and whether it jets now. */
+export function pulsoKraken(t: number): { readonly llena: number; readonly expulsa: boolean; readonly fase: number } {
+  const P = PULSO_KRAKEN;
+  const fase = (((t / P.periodoS) % 1) + 1) % 1;
+  const toma = 1 - P.expulsa;
+  if (fase < toma) return { llena: suave(fase / toma), expulsa: false, fase };
+  return { llena: 1 - suave((fase - toma) / P.expulsa), expulsa: true, fase };
+}
+/** Below this radius of its round's bend (m) it manoeuvres with its siphon; above `recto`, it jets (between, a blend). */
+export const GIRO_KRAKEN = { cerrado: 500, recto: 1100, source: "nuestro: sus curvas de menos de ~1 km, para su cuerpo de 3,6 km" } as const;
+/** How it moves now: still (vivo under 0,5: it breathes), manoeuvring with its siphon in a tight bend, or jetting. */
+export function modoKraken(vivo: number, radioCurva: number): ModoKraken {
+  if (vivo < 0.5) return "quieto";
+  return radioCurva < (GIRO_KRAKEN.cerrado + GIRO_KRAKEN.recto) / 2 ? "sifon" : "chorro";
+}
+/** How much it turns (0 straight, 1 tight) for its bend's radius. */
+const cuantoGira = (radioCurva: number): number => suave(Math.max(0, Math.min(1, (GIRO_KRAKEN.recto - radioCurva) / (GIRO_KRAKEN.recto - GIRO_KRAKEN.cerrado))));
+/** How much it jets (0 still, 1 swimming) for its `vivo`. */
+const cuantoNada = (vivo: number): number => suave(Math.max(0, Math.min(1, (vivo - 0.35) / 0.4)));
 
 export interface KrakenEnNave {
   /** Its crown's middle (the base of its head, where its arms meet: no mouth, D164). */
@@ -248,6 +295,12 @@ export interface KrakenEnNave {
   readonly grosor: readonly number[];
   /** Where each joint's suckers face (unit; the arm's oral side, into the bundle). */
   readonly oral: readonly (readonly P3[])[];
+  /** How it moves now (Berón 2026-12-16), how full its mantle is (0–1), where its siphon jets (unit) and towards where
+   * it turns (unit, towards its bend's middle; nothing on the straight). */
+  readonly modo: ModoKraken;
+  readonly llena: number;
+  readonly sifon: P3;
+  readonly giro: P3;
   /** Its three hearts (D165): the branchial ones and the systemic one, in its mantle, and their radius (m). */
   readonly corazones: readonly { readonly id: "branquial-izq" | "branquial-der" | "sistemico"; readonly c: P3; readonly r: number }[];
 }
@@ -372,48 +425,71 @@ export function radioKraken(T: TallaKraken = TALLA_KRAKEN): number {
   const ml = T.manto.largo;
   const M = MUEVE_KRAKEN;
   let brazo = 0;
-  for (let i = 0; i <= 40; i++) brazo = Math.max(brazo, rhoBrazo(i / 40, CORONA.raiz * ml, ml) + (grosorPieza((i / 40) * (PIEZAS_BRAZO - 1)) * ml) / 2);
+  for (let i = 0; i <= 40; i++) brazo = Math.max(brazo, rhoBrazo(i / 40, CORONA.raiz * ml, ml) + Math.max(M.abre, M.abreGiro) * ml * abreBrazo(i / 40) + (grosorPieza((i / 40) * (PIEZAS_BRAZO - 1)) * ml) / 2);
   brazo += (M.ola + M.explora) * ml;
   return Math.max(T.manto.ancho / 2, T.manto.hondo / 2, T.cabeza.ancho / 2, brazo);
 }
 
+/** Its round's bend at `s`: its radius (m) and towards its middle (unit; nothing on the straight). */
+function curvaEn(R: RondaKraken, s: number, d = 400): { readonly r: number; readonly hacia: P3 } {
+  const a = enRonda(R, s - d).t;
+  const b = enRonda(R, s + d).t;
+  const ang = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+  const h = sub(b, a);
+  return ang > 1e-6 ? { r: (2 * d) / ang, hacia: norm(h) } : { r: Infinity, hacia: { x: 0, y: 0, z: 0 } };
+}
+
 /**
- * ITS BODY at `s` m along its round, at time `t` (s), moving `vivo` (0–1): face first (D171): its arms bundled ahead,
- * their tips at `s`, their crown at the head's base, its head (its eyes looking ahead) and its mantle behind.
+ * ITS BODY at `s` m along its round, at time `t` (s), moving `vivo` (0–1), as a real octopus jets (Berón 2026-12-16,
+ * `MODOS_KRAKEN`): its mantle first, its tip at `s`, pulsing (`pulsoKraken`); its head behind (its eyes looking ahead, past
+ * its mantle), its arms' crown at the head's base and its arms together trailing along its round behind it. In a tight
+ * bend it manoeuvres (`modoKraken`): its siphon turned out of the bend, its arms a little apart.
  */
 export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: TallaKraken = TALLA_KRAKEN): KrakenEnNave {
   const ml = T.manto.largo;
-  const cuerpo = (d: number, e: { ancho: number; hondo: number; largo: number }): Elipsoide => {
+  const P = PULSO_KRAKEN;
+  const nadando = cuantoNada(vivo);
+  const pulso = pulsoKraken(t);
+  // Still, it only breathes (a slow, small pulse); swimming, its whole jet cycle.
+  const respira = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / (2.5 * P.periodoS));
+  const llena = nadando * pulso.llena + (1 - nadando) * (0.5 + P.respira * (respira - 0.5));
+  const hincha = 1 - P.encoge * (1 - llena);
+  const cuerpo = (d: number, e: { ancho: number; hondo: number; largo: number }, k = 1): Elipsoide => {
     const f = enRonda(R, s - d);
-    return { c: f.p, ejes: [f.b, f.t, f.a], semi: [e.ancho / 2, e.largo / 2, e.hondo / 2] };
+    return { c: f.p, ejes: [f.b, f.t, f.a], semi: [(k * e.ancho) / 2, e.largo / 2, (k * e.hondo) / 2] };
   };
-  // D171 (Berón 2026-12-15 14:40: «mira hacia donde nada»): face first. Its arms' tips at `s`, bundled ahead of it; its
-  // crown behind them, then its head (its eyes looking ahead) and its mantle last.
+  const dManto = ml / 2;
+  const manto = cuerpo(dManto, T.manto, hincha);
+  const cabeza = cuerpo(dManto + posManto(T), T.cabeza);
   const L = T.brazo.largo;
-  const sc0 = s - L;
-  const dCabeza = s - sc0 + T.cabeza.largo / 2;
-  const cabeza = cuerpo(dCabeza, T.cabeza);
-  const manto = cuerpo(dCabeza + posManto(T), T.manto);
+  const sc0 = s - dManto - posManto(T) - T.cabeza.largo / 2;
   const fc = enRonda(R, sc0);
-  // Its eyes: on the head's sides, a little up (its back) and forward (towards its crown: where it swims).
+  const curva = curvaEn(R, s - dManto);
+  const modo = modoKraken(vivo, curva.r);
+  const gira = nadando * cuantoGira(curva.r);
+  // Its eyes: on the head's sides, up (its back) and out, where they see past its mantle.
   const [ex, ey, ez] = cabeza.ejes;
-  const ojos = ([-1, 1] as const).map((k) => add(add(add(cabeza.c, ex, k * cabeza.semi[0] * 0.62), ey, cabeza.semi[1] * 0.3), ez, cabeza.semi[2] * 0.72)) as unknown as [P3, P3];
+  const ojos = ([-1, 1] as const).map((k) => add(add(add(cabeza.c, ex, k * cabeza.semi[0] * 0.7), ey, cabeza.semi[1] * 0.1), ez, cabeza.semi[2] * 0.68)) as unknown as [P3, P3];
   // Its hearts (D165, real places): the branchial ones at the gills' bases, on its sides towards its head, and the
   // systemic one between them, all on its belly's side of its mantle.
   const [mx, my, mz] = manto.ejes;
   const hr = T.manto.ancho * 0.07;
   const enManto = (x: number, y: number, z: number): P3 => add(add(add(manto.c, mx, x * manto.semi[0]), my, y * manto.semi[1]), mz, z * manto.semi[2]);
   const corazones = [
-    { id: "branquial-izq" as const, c: enManto(-0.42, 0.45, -0.5), r: hr },
-    { id: "branquial-der" as const, c: enManto(0.42, 0.45, -0.5), r: hr },
-    { id: "sistemico" as const, c: enManto(0, 0.3, -0.55), r: hr * 1.3 },
+    { id: "branquial-izq" as const, c: enManto(-0.42, -0.45, -0.5), r: hr },
+    { id: "branquial-der" as const, c: enManto(0.42, -0.45, -0.5), r: hr },
+    { id: "sistemico" as const, c: enManto(0, -0.3, -0.55), r: hr * 1.3 },
   ];
+  // Its siphon jets back, along its arms (it goes mantle first); in a bend, turned out of it (the jet pushes it in).
+  const sifon = norm(add(add(sc(fc.t, -1), curva.hacia, -1.4 * gira), fc.a, -0.15));
   const l = L / PIEZAS_BRAZO;
   const Mv = MUEVE_KRAKEN;
   const raiz = CORONA.raiz * ml;
   const n = 220;
   const ds = (1.25 * L) / n;
-  const marcos = Array.from({ length: n + 1 }, (_, j) => enRonda(R, sc0 + j * ds));
+  const marcos = Array.from({ length: n + 1 }, (_, j) => enRonda(R, sc0 - j * ds));
+  // Its arms part a little while its mantle fills and it glides, and close with the push; more in a bend.
+  const abre = vivo * (nadando * Mv.abre * llena * (1 - gira) + gira * Mv.abreGiro) * ml;
   const brazos: P3[][] = [];
   const oral: P3[][] = [];
   for (let k = 0; k < BRAZOS_KRAKEN; k++) {
@@ -427,7 +503,7 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
       const radial = add(sc(f.a, Math.cos(th)), f.b, Math.sin(th));
       const lado = add(sc(f.a, -Math.sin(th)), f.b, Math.cos(th));
       const ola = vivo * Mv.ola * ml * x * Math.sin((2 * Math.PI * d) / Mv.olaM - (2 * Math.PI * t) / Mv.olaS + 1.3 * k);
-      const rho = rhoBrazo(x, raiz, ml) + explora * x * x;
+      const rho = rhoBrazo(x, raiz, ml) + explora * x * x + abre * abreBrazo(x);
       linea.push(add(add(f.p, radial, rho), lado, ola));
     }
     const cadena = caminar(linea, l, PIEZAS_BRAZO);
@@ -441,18 +517,19 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
     }));
   }
   const grosor = Array.from({ length: PIEZAS_BRAZO }, (_, i) => grosorPieza(i) * ml);
-  return { corona: fc.p, rumbo: enRonda(R, s).t, dorso: enRonda(R, s).a, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, oral, corazones };
+  return { corona: fc.p, rumbo: enRonda(R, s).t, dorso: enRonda(R, s).a, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, oral, corazones, modo, llena, sifon, giro: sc(curva.hacia, gira) };
 }
 
 /**
- * D171: where each eye looks (unit): mostly ahead, where it swims, a little out to its side and up; never at the wall
- * behind its back. The drawing turns its eyes this way (s2-kraken.ts).
+ * Where each eye looks (unit; nuestro, on the real octopus' eyes, high on its head's sides, that turn to look where it
+ * goes): ahead, where it swims, out to its side so that its mantle (ahead of them) does not hide it, a little up; in a
+ * bend, into it. Never at the wall behind its back. The drawing turns its eyes this way (s2-kraken.ts).
  */
 export function miradaKraken(K: KrakenEnNave): [P3, P3] {
   const [ex] = K.cabeza.ejes;
   return K.ojos.map((o) => {
     const lado = sc(ex, Math.sign(dot(sub(o, K.cabeza.c), ex)) || 1);
-    return norm(add(add(sc(K.rumbo, 0.9), lado, 0.38), K.dorso, 0.12));
+    return norm(add(add(add(sc(K.rumbo, 0.8), lado, 0.55), K.dorso, 0.12), K.giro, 0.35));
   }) as [P3, P3];
 }
 
@@ -534,7 +611,7 @@ export function tramoKraken(hour: number, cuna: boolean, recibe?: "va" | "espera
   if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: "Guarda la cuna del emblema y toda la nave: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura, con el anterior, ya crecido, en su estela" };
   const h = ((hour % 24) + 24) % 24;
   if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo), con el cangrejo herradura quieto detrás" };
-  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave con el cangrejo herradura en su estela: nada de cara, mirando hacia donde va, con los catorce brazos juntos por delante y el manto detrás, por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos se impulsa con un chorro del sifón" };
+  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave con el cangrejo herradura en su estela: nada a chorro como un pulpo, con el manto por delante, que se hincha y se contrae a cada empujón, y los catorce brazos juntos detrás, en estela; en las curvas gira el sifón y abre los brazos; por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos da un chorro más fuerte" };
 }
 
 /**
@@ -553,7 +630,7 @@ export function recibeEnRonda(R: RondaKraken, punto: P3, paso = 50, T: TallaKrak
 /**
  * D172 (T133), K2: ITS YOUNG IN ITS WAKE. From its birth the 2's emblem, the horseshoe crab (`largo` × `ancho` m, from
  * the larva to the adult), swims the kraken's round behind it: on the line of its round, `ESTELA_KRAKEN.margen` m behind the end of its mantle
- * (its body, face first, lies along the line from its arms' tips at `s` back), its head towards it; where the round bends,
+ * (its body, mantle first, lies along the line from its mantle's tip at `s` back), its head towards it; where the round bends,
  * a little farther back, so it never comes nearer. The line is clear of
  * everything for the kraken's whole body (`radioKraken`, ronda-kraken.test.ts), so for the crab too. Nuestro.
  */
@@ -640,17 +717,23 @@ export function aprendizDelKraken(R: RondaKraken, s: number, largo: number, anch
 
 /**
  * How fast it swims its round (ours). D171 (Berón: «a una velocidad que se note»): ~30 m/s (before 8: a body of 3,6 km
- * hardly seemed to move), its round in ~13 min, with a jet of its siphon every 30 s, up to ~75 m/s.
+ * hardly seemed to move), its round in ~13 min, pulsing with its mantle (`PULSO_KRAKEN`) and a strong jet every 30 s, up to ~75 m/s.
  */
 export const VEL_KRAKEN = 30;
 export const CHORRO_KRAKEN = { cadaS: 30, dura: 0.2, vel: 75 } as const;
-/** Its speed at time t (s): swimming, and a jet now and then. */
+/** Its speed at time t (s): pulsing with its mantle (a push as it jets, gliding as it fills; mean VEL_KRAKEN), and a strong jet now and then. */
 export const velKraken = (t: number): number => {
+  const P = PULSO_KRAKEN;
+  const p = pulsoKraken(t);
+  // A bump while it jets (sin over its jet), the glide under the mean so that the mean stays VEL_KRAKEN.
+  const media = (2 / Math.PI) * P.expulsa;
+  const bump = p.expulsa ? Math.sin((Math.PI * (p.fase - (1 - P.expulsa))) / P.expulsa) : 0;
+  const base = VEL_KRAKEN * (1 + P.empuje * (bump - media));
   const f = (((t % CHORRO_KRAKEN.cadaS) + CHORRO_KRAKEN.cadaS) % CHORRO_KRAKEN.cadaS) / CHORRO_KRAKEN.cadaS;
-  return f < CHORRO_KRAKEN.dura ? VEL_KRAKEN + (CHORRO_KRAKEN.vel - VEL_KRAKEN) * Math.sin((Math.PI * f) / CHORRO_KRAKEN.dura) : VEL_KRAKEN;
+  return f < CHORRO_KRAKEN.dura ? base + (CHORRO_KRAKEN.vel - VEL_KRAKEN) * Math.sin((Math.PI * f) / CHORRO_KRAKEN.dura) : base;
 };
-/** Whether its siphon jets at time t. */
-export const chorroKraken = (t: number): boolean => velKraken(t) > VEL_KRAKEN + 1e-9;
+/** Whether its siphon jets at time t (its mantle contracting). */
+export const chorroKraken = (t: number): boolean => pulsoKraken(t).expulsa;
 /** How far along its round it swims in dt at time t (m). */
 export const avanceKraken = (dt: number, t = 0): number => velKraken(t) * dt;
 

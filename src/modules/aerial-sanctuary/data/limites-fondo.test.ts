@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BORDE_FONDO, FENOMENOS_BORDE, LIMITES_FONDO, OLA_TECHO, huecoGuardian } from "./limites-fondo";
+import { BORDE_FONDO, FENOMENOS_BORDE, LIMITES_FONDO, OLA_TECHO, PROTECCIONES_SANTUARIOS, huecoGuardian } from "./limites-fondo";
 import { TALLA_ICHTHYOTITAN, bajoElVientre, distanciaAlGuardian, rondaIchthyotitan } from "./ichthyotitan";
-import { alcanceBorde, intensidadBorde } from "../domain/limites-fondo";
+import { alcanceBorde, intensidadBorde, mecerBorde, techoTope } from "../domain/limites-fondo";
+import { FaunaHadal } from "../application/fauna-hadal";
+import { colocarFijosHadal, colocarXenofioforos } from "../application/fondo-rico";
+import { faunaHadalPlan } from "./fondo-hadal";
+import { sueloFondo } from "../domain/terreno-fosa";
 import { estadoDragon, puntosDragon } from "../domain/dragon";
 import { NADO_FONDO_MS } from "../application/nado-fondo";
 import { alturaFosa } from "../domain/terreno-fosa";
@@ -49,6 +53,40 @@ describe("el guardián, dentro del sitio que se nada (los límites naturales del
     expect(FENOMENOS_BORDE.olaGigante.source).toMatch(/Alford et al\. 2015/);
     expect(FENOMENOS_BORDE.exagerado.reality).toBe("ficcion");
     expect(OLA_TECHO.alturaM - OLA_TECHO.amplitudM).toBeGreaterThan(LIMITES_FONDO.techoCalma);
-    expect(OLA_TECHO.alturaM + OLA_TECHO.amplitudM).toBeLessThan(LIMITES_FONDO.techoCalma + LIMITES_FONDO.bandaTecho);
+    expect(OLA_TECHO.alturaM + OLA_TECHO.amplitudM).toBeLessThan(techoTope(LIMITES_FONDO));
+  });
+});
+
+/**
+ * O7 (Berón 2026-12-16 17:37): «van en escalada de modo que alguien que se acerque va sintiendo el movimiento y evita
+ * acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como protección del
+ * sanctuary, cada sanctuary debe tener su protección natural/artificial».
+ */
+describe("O7: la protección del santuario 2 (la corriente artificial del borde)", () => {
+  it("es artificial y es la protección del 2; cada santuario tendrá la suya (las demás, pendientes)", () => {
+    expect(FENOMENOS_BORDE.artificial.value).toMatch(/artificial/);
+    expect(FENOMENOS_BORDE.artificial.source).toMatch(/Berón 2026-12-16 17:37/);
+    const p2 = PROTECCIONES_SANTUARIOS.find((p) => p.santuario === 2)!;
+    expect(p2.estado).toBe("hecha");
+    for (const n of [1, 3, 4, 5, 6, 8]) expect(PROTECCIONES_SANTUARIOS.some((p) => p.santuario === n), `santuario ${n}`).toBe(true);
+  });
+
+  it("en escalada: se nota (la mece) antes de que la pare; quien nada despacio la cruza hasta los torbellinos", () => {
+    expect(BORDE_FONDO.empujeAvisoMs).toBeLessThan(NADO_FONDO_MS);
+    const L = LIMITES_FONDO;
+    expect(mecerBorde(L, L.centro.x + L.radioCalma + 30, 10, L.centro.z)).toBeGreaterThan(0);
+    expect(alcanceBorde(L, NADO_FONDO_MS).radio).toBeGreaterThan(L.radioCalma + L.bandaAviso);
+  });
+
+  it("ningún animal entra en ella: la fauna que se mueve (una hora de vida), el bosque fijo y los xenofióforos, en el agua tranquila", () => {
+    const L = LIMITES_FONDO;
+    const dentro = (x: number, y: number, z: number): boolean => Math.hypot(x - L.centro.x, z - L.centro.z) < L.radioCalma && y < L.techoCalma;
+    for (const q of [...colocarFijosHadal(), ...colocarXenofioforos()]) expect(dentro(q.x, q.y, q.z)).toBe(true);
+    const f = new FaunaHadal(faunaHadalPlan(), 2);
+    for (let s = 0; s < 3600; s += 1) {
+      f.paso(1, 1 / 2400, s);
+      if (s % 60 !== 0) continue;
+      for (const q of f.nadadores()) expect(dentro(q.x, q.y + sueloFondo(q.x, q.z), q.z), q.id).toBe(true);
+    }
   });
 });

@@ -2,7 +2,7 @@ import { hash01 } from "@modules/fauna/domain/roam";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
 import { bloquesMundo, marcos } from "@modules/fauna/data/morfologia/insecto-humano";
-import { CASAS_HADAL, FIJOS_HADAL, FOSA, LIBRES_FONDO, XENOFIOFOROS, largoDibujoHadal, type CasaHadal } from "../data/fondo-hadal";
+import { CASAS_HADAL, FIJOS_HADAL, FOSA, LIBRES_FONDO, XENOFIOFOROS, largoDibujoHadal, type CasaHadal, type SitioFondo } from "../data/fondo-hadal";
 import { sueloFondo, tipoTerreno } from "../domain/terreno-fosa";
 
 /**
@@ -135,4 +135,20 @@ export function colocarXenofioforos(): XenoColocado[] {
     out.push({ x, y: asentar(x, z, tam / 2), z, tam, yaw: i * 0.7 });
   }
   return out;
+}
+
+/** Donde aparece ella al salir a nado (src/fondo-hadal.ts): sobre la compuerta, 6 m delante de su boca. */
+export const llegadaFondo = (): { x: number; z: number } => ({ x: FOSA.compuerta.x, z: FOSA.compuerta.z + 6 });
+
+/**
+ * O5: donde la deja el «Ir» del Mapa yendo a un sitio desde la compuerta: en línea recta hacia él, al llegar a su borde
+ * (src/fondo-hadal.ts se para a `r + 4` m de su centro). Para la guarda de la fauna a la vista en cada sitio.
+ */
+export function llegadaSitio(s: Pick<SitioFondo, "x" | "z" | "r">, desde: { x: number; z: number } = llegadaFondo()): { x: number; z: number } {
+  const dx = s.x - desde.x;
+  const dz = s.z - desde.z;
+  const d = Math.hypot(dx, dz);
+  const para = s.r + 4;
+  if (d <= para) return { ...desde };
+  return { x: s.x - (dx / d) * para, z: s.z - (dz / d) * para };
 }

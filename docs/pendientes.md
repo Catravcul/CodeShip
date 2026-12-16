@@ -4,6 +4,26 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## O. Ronda de Berón 2026-12-16 17:37 (emblemas, guardianes y fondo)
+
+Berón (sobre el fondo marino del 2): «sigo sin ver fauna o quizás es muy pequeña para que la vea en el fondo marino?…
+las fosas termales y volcán están hechas a escala?… tampoco he visto los remolinos ni olas, se supone que deben ser lo
+suficientemente fuertes como para ser visibles además van en escalada de modo que alguien que se acerque va sintiendo el
+movimiento y evita acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como
+protección del sanctuary, cada sanctuary debe tener su protección natural/artificial».
+
+- [x] **O5** · La fauna del fondo, visible: era de 5–70 cm dibujada con la cámara a 5 m; ahora cada animal, su doble más
+  0,8 m (licencia) y repartidos por los sitios del Mapa; guarda en `fondo-rico.test.ts` «O5»
+  ([santuario2.md](design/santuario2.md#el-fondo-vivo-y-a-escala-o5-o6-o7-2026-12-16)).
+- [x] **O6** · Las chimeneas, un campo como E2 (2–15 m, real) con una torre de 40 m como Godzilla (licencia), humo negro,
+  tapetes y sin gusanos tubícolas (no los hay allí); el volcán, del tamaño del cono de Kemp (250 m × 1 km, real); guarda
+  `data/fondo-escala.test.ts`. Falta: el cangrejo yeti *Kiwa*, lapas y percebes de las fuentes como especies.
+- [x] **O7** · La protección (artificial) del santuario 2: aviso que la mece, torbellinos que empujan y la devuelven, la
+  corriente de sedimento visible alrededor de ella y la gran ola ondulando; ningún animal entra (guarda en
+  `data/limites-fondo.test.ts` «O7»).
+- [ ] **O7b** · La protección natural o artificial de cada uno de los demás santuarios (1, 3, 4, 5, 6 y 8):
+  `PROTECCIONES_SANTUARIOS`, hoy pendientes.
+
 ## N. Ronda de Berón 2026-12-16 09:33 (los controles y la revisión de cada animal y grupo)
 
 Berón: «no aparecían las marchas de velocidad que se aplican al movimiento… me hace pensar que no hay un guard de los

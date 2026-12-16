@@ -13,6 +13,11 @@ import type { CapaOla } from "../domain/olas-internas";
  * - De lado, **la tormenta del fondo**: un anillo de torbellinos que levantan el sedimento y encienden el plancton;
  *   su corriente la devuelve hacia dentro y la arrastra de lado.
  * - Arriba, **la gran ola interna**: una lámina de agua más densa que la baja.
+ *
+ * O7 (Berón 2026-12-16 17:37: «estás corrientes son artificiales y sirven como protección del sanctuary, cada sanctuary
+ * debe tener su protección natural/artificial»): es **la protección del santuario 2**, una corriente artificial que imita
+ * esos fenómenos y va en escalada (primero la mece, luego la empuja, al final la devuelve), para que quien se acerque se
+ * retire; ningún animal entra en ella.
  */
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 
@@ -32,7 +37,26 @@ export const FENOMENOS_BORDE = {
     "ficcion",
     "nuestro (Berón 2026-12-16: «fenómenos naturales exagerados para que hagan de verdaderos limitantes»)",
   ),
+  artificial: fact(
+    "la corriente es artificial: la protección del santuario 2, que crece en escalada para que quien se acerque se retire, sin que ningún animal entre en ella",
+    "ficcion",
+    "Berón 2026-12-16 17:37 (O7): «estás corrientes son artificiales y sirven como protección del sanctuary»; cómo se hace, nuestro (sin explicar aún)",
+  ),
 } as const;
+
+/**
+ * O7 (Berón 2026-12-16 17:37: «cada sanctuary debe tener su protección natural/artificial»): la de cada santuario. Hoy
+ * solo la del 2; las demás, pendientes (docs/pendientes.md), cada una con la suya cuando se haga.
+ */
+export const PROTECCIONES_SANTUARIOS: readonly { readonly santuario: number; readonly estado: "hecha" | "pendiente"; readonly que: string }[] = [
+  { santuario: 1, estado: "pendiente", que: "" },
+  { santuario: 2, estado: "hecha", que: "el fondo de la fosa: la corriente artificial del borde (torbellinos de lado y la gran ola interna arriba), en escalada" },
+  { santuario: 3, estado: "pendiente", que: "" },
+  { santuario: 4, estado: "pendiente", que: "" },
+  { santuario: 5, estado: "pendiente", que: "" },
+  { santuario: 6, estado: "pendiente", que: "" },
+  { santuario: 8, estado: "pendiente", que: "" },
+];
 
 /** Lo que ocupa el guardián en un día de su ronda: lo más lejos del centro y lo más alto (m). */
 export function huecoGuardian(R: RondaDragon = rondaIchthyotitan(), alto: number = TALLA_ICHTHYOTITAN.alto): { radio: number; techo: number } {
@@ -54,6 +78,9 @@ export function huecoGuardian(R: RondaDragon = rondaIchthyotitan(), alto: number
 export const BORDE_FONDO = {
   /** Agua tranquila más allá de lo que ocupa el guardián (m). */
   margen: 150,
+  /** O7: la banda de aviso (m) y lo que empuja al acabarla (m/s; menos que nadar despacio, 0,9: se nota sin parar). */
+  bandaAviso: 150,
+  empujeAvisoMs: 0.6,
   bandaLateral: 350,
   bandaTecho: 200,
   empujeTopeMs: 80,
@@ -69,6 +96,8 @@ function limites(): LimiteNatural {
   return {
     centro: R.centro,
     radioCalma: Math.ceil(h.radio + B.margen),
+    bandaAviso: B.bandaAviso,
+    empujeAvisoMs: B.empujeAvisoMs,
     bandaLateral: B.bandaLateral,
     techoCalma: Math.ceil(h.techo + B.margen),
     bandaTecho: B.bandaTecho,
@@ -81,14 +110,17 @@ function limites(): LimiteNatural {
 
 export const LIMITES_FONDO: LimiteNatural = limites();
 
-/** La gran ola interna que se ve arriba (una lámina como las de domain/olas-internas.ts), al empezar su banda. */
+/**
+ * La gran ola interna que se ve arriba (una lámina como las de domain/olas-internas.ts), en la banda de aviso: se la ve
+ * ondular mientras empieza a mecerla (O7: más corta, 320 m, para que en lo que se ve quepa una ola entera).
+ */
 export const OLA_TECHO: CapaOla = {
   id: "ola-gigante",
   nombre: "La gran ola interna",
-  alturaM: LIMITES_FONDO.techoCalma + 40,
+  alturaM: LIMITES_FONDO.techoCalma + Math.round(0.6 * BORDE_FONDO.bandaAviso),
   amplitudM: 30,
-  periodoS: 140,
-  longitudM: 700,
+  periodoS: 90,
+  longitudM: 320,
   rumbo: 0.7,
   reality: "ficcion",
   source: `${FENOMENOS_BORDE.olaGigante.source}; su sitio y su fuerza, ${FENOMENOS_BORDE.exagerado.source}`,

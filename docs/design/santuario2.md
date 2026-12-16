@@ -262,8 +262,8 @@ compuerta»):
 | Oscuridad total | Sin sol ni luz ambiente; niebla negra | real: por debajo de ~1 000 m no llega luz ([Aphotic zone](https://en.wikipedia.org/wiki/Aphotic_zone)) |
 | Los focos | Dos conos de luz con su dispersión en el agua, que se apaga a ~40–60 m; la nieve marina brilla en ellos | real: los diez LED del Limiting Factor; el alcance, nuestro |
 | Bioluminiscencia | El plancton se enciende azul al rozarlo el submarino y se apaga en un segundo | real: Martini y Haddock 2017 (el 76 % de los animales del agua profunda dan luz) |
-| Las chimeneas | Tres chimeneas oscuras con su tapete blanco y un brillo rojo débil en la boca | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
-| El volcán | En la pared del arco: cono de lava almohadillada, colada al rojo que late, pómez, columna de burbujas y ceniza (J1) | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
+| Las chimeneas | Un campo de chimeneas negras de 2 a 15 m y una torre de 40 m, con su humo negro, su halo de tapetes y un brillo rojo débil en la boca (O6, más abajo) | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
+| El volcán | Al oeste, contra la pared del arco, del tamaño del cono de Kemp (O6): cono de lava almohadillada, colada al rojo que late, pómez, columna de burbujas y ceniza (J1) | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
 | Infrarrojo | Nada | real: el agua lo absorbe en centímetros |
 | Xenofióforos | Bultos sobre el sedimento | real: protistas gigantes (no animales), hasta 20 cm |
 
@@ -409,6 +409,53 @@ cuidado por los miembros del santuario imagino que podría tener más riqueza de
   5,4 km de punta a punta de la nave, ~40 s (a la escala de la nave); en el fondo, nadando, la figura horizontal (1,5–1,7 m
   a lo largo, 0,4–0,6 m de alto) y el Mapa del fondo con teletransporte la deja al borde del sitio, mirándolo (A4).
   ![Kraken](../screenshots/t129-kraken-color.jpg)
+
+### El fondo vivo y a escala (O5, O6, O7; 2026-12-16)
+
+Berón (17:37): «sigo sin ver fauna o quizás es muy pequeña para que la vea en el fondo marino? Estoy en modo iluminado…
+las fosas termales y volcán están hechas a escala?… tampoco he visto los remolinos ni olas, se supone que deben ser lo
+suficientemente fuertes como para ser visibles además van en escalada de modo que alguien que se acerque va sintiendo el
+movimiento y evita acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como
+protección del sanctuary, cada sanctuary debe tener su protección natural/artificial».
+
+- **O5, por qué no se veía la fauna**: sus tallas reales son de 2,5 a 35 cm; al doble, de 5 a 70 cm, y la cámara va 5 m
+  detrás de ella: a 10–20 m un anfípodo eran 2–3 px (los 180 estaban, pero no se distinguían de la nieve marina). Además
+  los cuatro primeros (holoturia, dos anfípodos, pez caracol) vivían solo junto a la compuerta y la carroña, y en las
+  chimeneas, el volcán y el borrón había menos de diez. Ahora cada animal que se mueve se dibuja **a su doble más 0,8 m**
+  (`TALLA_VISIBLE_HADAL`, licencia; los grandes siguen más grandes; la biología, real); los cuatro primeros también viven
+  por los sitios del Mapa (`casas`), y la casa de la compuerta se ciñe a 30 m. Guarda (`application/fondo-rico.test.ts`
+  «O5»): donde llega ella, 30 animales o más de talla visible a menos de 25 m, de 6 especies, durante diez minutos y
+  moviéndose; en cada sitio del Mapa, donde la deja el «Ir» (`llegadaSitio`), 10 o más de 3 especies a menos de 30 m.
+  ![La llegada, con fondo iluminado](../screenshots/o5-fondo-fauna-visible.jpg)
+- **O6, las chimeneas a escala**: antes, tres de 14, 9 y 6 m. Ahora un campo de diez como **E2 de la dorsal de Escocia
+  del Este**, las fuentes de verdad de esta región (real: chimeneas de hasta 15 m, humo negro a 352,6 °C; Rogers et al.
+  2012, PLoS Biology 10: e1001234), de 2 a 15 m, alrededor de **una torre de 40 m como Godzilla** (licencia: la mayor
+  vista, frente a Oregón, 40 m antes de caer en 1996). Cada una con repisas, vetas de óxido, el brillo rojo débil de la
+  boca, **humo negro** que sube y se abre (sulfuros al tocar el agua fría), derrubios de sulfuro a su pie y un **halo de
+  tapetes de bacterias** (real, E2). **Sin gusanos tubícolas**: no los hay en estas fuentes (real: Rogers et al. 2012; ni
+  alvinélidos, mejillones ni gambas alvinocarídidas); lo que manda allí es el cangrejo yeti *Kiwa* (600/m²), lapas
+  peltospíridas y percebes *Vulcanolepas*: pendientes como especies (catálogo y cinco conductas cada una). El sitio a
+  7 434 m sigue siendo nuestro (las de verdad, a 2 400–2 600 m). `CHIMENEAS_HADAL`, `adapters/three/fondo-chimeneas.ts`.
+  ![El campo de chimeneas con la torre de 40 m](../screenshots/o6-chimeneas-escala.jpg)
+- **O6, el volcán a escala**: antes, un cono de 90 m de alto y 240 de ancho. Ahora **del tamaño del cono resurgente de
+  la caldera Kemp**, el volcán submarino de este mismo arco con fuentes hidrotermales (real: ~250 m de alto y ~1 km de
+  ancho; Kürzinger et al. 2023, G-cubed; Wikipedia, Kemp Caldera), alzado desde el fondo de la cuenca en su extremo oeste
+  (−560, −260), contra la pared del arco; su erupción, como West Mata (licencia: Kemp tiene fumarolas blancas de
+  103–202 °C, no lava). Almohadas tumbadas y aplastadas (1 400), colada de cara a la compuerta, pómez y una columna de
+  260 m. `VOLCAN_SUBMARINO.tamano`, `alturaVolcan` (desde `base`). Guarda: `data/fondo-escala.test.ts`.
+- **O7, la protección del santuario 2**: los torbellinos y la gran ola interna del borde (K11) son **una corriente
+  artificial** (`FENOMENOS_BORDE.artificial`, ficción; los fenómenos que imita, reales) que **va en escalada**
+  (`nivelBorde`, `mecerBorde`): pasada el agua tranquila, 150 m de **aviso** donde el agua la mece (la cámara y ella se
+  balancean) y la empuja suave (hasta 0,6 m/s, menos que nadar despacio: se nota y se puede seguir); luego **los
+  torbellinos** empujan hacia dentro y de lado cada vez más, y al final **la devuelven** (hasta 80 m/s); arriba, igual con
+  la gran ola. Cada paso, un aviso que dice que es la protección del santuario. **Se ve**: tres anillos de columnas (las
+  del aviso, pequeñas y lentas; las de dentro, cada vez más rápidas), de polvo de sedimento pardo y chispas de plancton,
+  más grandes y vistas de 420 m; y **la corriente alrededor de ella** (1 400 motas que corren con el agua, más densas y
+  rápidas cuanto más la mece); la gran ola, una lámina de 480 m con olas de 320 m que se ven ondular. **Ningún animal
+  entra**: la fauna (una hora de vida), el bosque fijo y los xenofióforos, todos en el agua tranquila
+  (`data/limites-fondo.test.ts` «O7»), y el guardián ronda dentro (K11).
+- **Cada santuario, su protección** (`PROTECCIONES_SANTUARIOS`): hoy solo la del 2; la del 1, 3, 4, 5, 6 y 8, pendientes
+  (docs/pendientes.md).
 
 ### Las esferas giran (D8, T131)
 

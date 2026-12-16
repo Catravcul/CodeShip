@@ -49,14 +49,30 @@ export const FOSA = {
   paredAlto: 260,
   /** La compuerta en el sedimento: donde sale el submarino (el centro). */
   compuerta: { x: 0, z: 0, r: 11 },
-  /** Las chimeneas: tres, al este (nuestro de sitio: las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012). */
+  /**
+   * O6 (Berón 2026-12-16 17:37: «las fosas termales y volcán están hechas a escala?»): un campo de chimeneas negras como
+   * el E2 de la dorsal de Escocia del Este, la fuente de verdad de esta región (Rogers et al. 2012: chimeneas de hasta
+   * 15 m, humo negro a 353 °C), alrededor de una torre de 40 m como Godzilla (licencia: la mayor que se ha visto, en el
+   * Pacífico; `CHIMENEAS_HADAL`). La primera, la torre (el sitio del Mapa). Antes: tres de 14, 9 y 6 m.
+   */
   chimeneas: [
-    { x: 150, z: 60, alto: 14 },
-    { x: 168, z: 78, alto: 9 },
-    { x: 140, z: 88, alto: 6 },
+    { x: 150, z: 62, alto: 40 },
+    { x: 168, z: 80, alto: 15 },
+    { x: 138, z: 88, alto: 12 },
+    { x: 180, z: 56, alto: 11 },
+    { x: 128, z: 66, alto: 9 },
+    { x: 158, z: 102, alto: 8 },
+    { x: 188, z: 92, alto: 6 },
+    { x: 122, z: 98, alto: 5 },
+    { x: 172, z: 38, alto: 3 },
+    { x: 140, z: 42, alto: 2 },
   ],
-  /** El volcán, en la pared del arco (nuestro de sitio: el arco de las Sandwich del Sur es volcánico, Protector Shoal 1962). */
-  volcan: { x: -230, z: -150, alto: 90, r: 120 },
+  /**
+   * O6: el volcán, a la escala del cono resurgente de la caldera Kemp, el volcán submarino de este mismo arco con fuentes
+   * hidrotermales (~250 m de alto y ~1 km de ancho: `VOLCAN_SUBMARINO.tamano`), alzado desde el fondo de la cuenca
+   * (`base`, m) en su extremo oeste, contra la pared del arco. Antes: 90 m de alto y 240 de ancho, en la pared.
+   */
+  volcan: { x: -560, z: -260, alto: 250, r: 500, base: 0 },
   /**
    * La carroña que cae (un pez muerto): donde se juntan los carroñeros. J1 (D170: «la fauna visible»): delante de la
    * compuerta (a 30 m, donde se mira al salir), junto al módulo de cebo que la alumbra (`MODULO_CEBO`).
@@ -89,16 +105,37 @@ export const MODULO_CEBO = {
  * vapor, CO₂, SO₂) y de ceniza que sube. Lo real con su fuente; el tamaño y el sitio, nuestros.
  */
 export const VOLCAN_SUBMARINO = {
+  /** O6: su tamaño, el del cono resurgente de la caldera Kemp (arco de las Sandwich del Sur; real). */
+  tamano: fact({ altoM: 250, anchoM: 1000 }, "real", "Kürzinger et al. 2023, «Seafloor investigations of the Kemp Caldera, the southernmost arc caldera», Geochemistry, Geophysics, Geosystems; Wikipedia, https://en.wikipedia.org/wiki/Kemp_Caldera (caldera de 8,6 × 6,5 km en el arco de las Sandwich del Sur, con un cono resurgente de ~1 km de ancho y ~250 m de alto y fumarolas blancas de 103–202 °C)"),
+  /** O6: que entre en erupción como West Mata es licencia (Kemp tiene fumarolas, no lava): lo real es de otro arco. */
+  erupcion: { reality: "licencia" as Reality, source: "la erupción, como West Mata (Resing et al. 2011, arco de Tonga); el cono, Kemp (este arco)" },
   almohadillas: { reality: "real" as Reality, source: "Resing et al. 2011, Nature Geoscience 4: 799–806 (West Mata: almohadillas de boninita al rojo, explosiones de gas y lava); Wikipedia, https://en.wikipedia.org/wiki/Pillow_lava" },
   pomez: { reality: "real" as Reality, source: "Carey et al. 2018, Science Advances 4: e1701121 (Havre 2012: pómez y derrubios en las laderas de un volcán submarino); Wikipedia, https://en.wikipedia.org/wiki/Pumice" },
   columna: { reality: "real" as Reality, source: "Resing et al. 2011 (columnas de burbujas y de ceniza sobre la boca de West Mata, filmadas por el Jason); NOAA Ocean Explorer, West Mata 2009" },
   /** Las almohadas del cono y de las coladas; las burbujas y la ceniza de la columna (nuestro: lo que cabe en un móvil). */
-  nAlmohadas: 420,
-  nPomez: 160,
-  nBurbujas: 260,
-  nCeniza: 340,
+  nAlmohadas: 1400,
+  nPomez: 420,
+  nBurbujas: 420,
+  nCeniza: 620,
   /** Lo que sube la columna sobre la boca (m; nuestro). */
-  columnaM: 150,
+  columnaM: 260,
+} as const;
+
+/**
+ * O6: el campo de chimeneas (`FOSA.chimeneas`) y lo que vive en él, con su fuente. Lo de esta región es la dorsal de
+ * Escocia del Este (E2 y E9, 2 400–2 600 m: Rogers et al. 2012); el sitio a 7 434 m, nuestro.
+ */
+export const CHIMENEAS_HADAL = {
+  /** Las chimeneas negras de E2, de hasta 15 m, con su humo negro a 352,6 °C (E9: 382,8 °C). */
+  alturaE2: fact(15, "real", "Rogers et al. 2012, «The discovery of new deep-sea hydrothermal vent communities in the Southern Ocean», PLoS Biology 10: e1001234 (E2: chimeneas de hasta 15 m que echan humo negro a 352,6 °C; E9, 382,8 °C)"),
+  /** La torre del campo: como Godzilla, la mayor chimenea vista (40 m antes de caer en 1996), en el Pacífico: licencia. */
+  torre: fact(40, "licencia", "Wikipedia, https://en.wikipedia.org/wiki/Hydrothermal_vent (Godzilla, frente a Oregón, llegó a 40 m antes de caer en 1996; algunas chimeneas pasan de 60 m); en esta región, licencia"),
+  /** El humo negro: los sulfuros que precipitan al tocar el agua fría; sube como un penacho (nuestro: lo que se dibuja). */
+  humo: fact(60, "real", "Rogers et al. 2012 (fluido claro que se vuelve humo negro al tocar el agua a ~0 °C); Wikipedia, https://en.wikipedia.org/wiki/Hydrothermal_vent; lo que sube el penacho dibujado (60 m), nuestro"),
+  /** Los tapetes de bacterias: un halo alrededor de la zona activa y sobre la roca de su borde (real, E2). */
+  tapetes: fact("halo de tapetes blancos alrededor de cada chimenea activa", "real", "Rogers et al. 2012 (tapetes de microbios en halo alrededor de la zona activa de E2 y sobre la roca de su borde)"),
+  /** Gusanos tubícolas: no hay en estas fuentes (real): no se ponen. */
+  gusanosTubicolas: fact(0, "real", "Rogers et al. 2012: en la dorsal de Escocia del Este no hay gusanos tubícolas siboglínidos, ni alvinélidos, mejillones batimodiolinos ni gambas alvinocarídidas; mandan el cangrejo yeti Kiwa (600 por m²), lapas peltospíridas y percebes Vulcanolepas"),
 } as const;
 
 /**
@@ -130,8 +167,8 @@ export function sitiosFondo(): readonly SitioFondo[] {
   return [
     { id: "compuerta", nombre: "La compuerta del fondo", que: `La salida de la esclusa de la nave en el sedimento del fondo de la fosa, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m y ~${Math.round(presionBar(FONDO_MARINO.marM.value))} bar: por ella se vuelve a la nave`, x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r, reality: "ficcion" },
     { id: "limiting-factor", nombre: "El submarino: el DSV Limiting Factor", que: `El sumergible de la esclusa (${LIMITING_FACTOR.largo.toLocaleString("es-ES")} × ${LIMITING_FACTOR.ancho.toLocaleString("es-ES")} m), el que bajó a esta fosa en 2019: amarrado junto a la compuerta cuando se sale a nado`, x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 6, reality: "real" },
-    { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
-    { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, como West Mata: un cono de lava almohadillada, una colada al rojo vivo que se apaga en el agua, piedra pómez y derrubios en su falda y una columna de burbujas y ceniza sobre la boca (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
+    { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `Un campo de ${FOSA.chimeneas.length} chimeneas negras como las de la dorsal de Escocia del Este (de 2 a ${CHIMENEAS_HADAL.alturaE2.value} m, real) alrededor de una torre de ${CHIMENEAS_HADAL.torre.value} m como Godzilla (licencia): humo negro de sulfuros, un brillo rojo débil en la boca (White et al. 2002) y un halo de tapetes de bacterias; sin gusanos tubícolas (no los hay en estas fuentes)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
+    { id: "volcan", nombre: "El volcán submarino", que: "Al oeste, contra la pared del arco, del tamaño del cono de la caldera Kemp de este arco (~250 m de alto y ~1 km de ancho); en erupción como West Mata (licencia): un cono de lava almohadillada, una colada al rojo vivo que se apaga en el agua, piedra pómez y derrubios en su falda y una columna de burbujas y ceniza sobre la boca (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
     { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento delante de la compuerta, donde acuden los carroñeros, alumbrado por el módulo de cebo de la expedición; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
     { id: "borron", nombre: "El emblema del fondo: el pez borrón", que: "Psychrolutes marcidus, adulto, a la escala de los emblemas (30 cm reales: ~233 m), flotando sobre el sedimento junto a su nido: miles de huevos rosados (~3 m) de donde salen nadando las larvas y crece fuera la del emblema (T128). Su agua de verdad está a 600–1 200 m (aquí, licencia); «el animal más feo» solo fuera de ella, cuando su carne gelatinosa se deshace sin la presión; amenazado por la pesca de arrastre", x: BORRON_FONDO.x, z: BORRON_FONDO.z, r: BORRON_FONDO.r, reality: "ficcion" },
     { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Ronda dentro del sitio que se nada: el Mapa te lleva bajo su vientre, donde esté, para tocarlo", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
@@ -196,10 +233,10 @@ export interface EspecieHadal {
  * Hirondellea gigas) ni la de Kermadec (Alicella gigantea).
  */
 export const ESPECIES_HADAL: readonly EspecieHadal[] = [
-  { id: "elpidia", nombre: "una holoturia Elpidia", nivel: "presa", peso: 3, modo: "fondo", largo: fact(0.06, "real", `${W("Elpidia")}: de 2 a 6 cm; ${JAMIESON}`), masaKg: 0.01, fuerza: 0.02, coraza: 0.1, armas: 0, crucero: 0.08, carrera: 0.15, come: ["nieve"], hambre: 1, racionKg: 0.0005, dieta: "traga el sedimento con la nieve marina fresca que se junta en las cuencas del eje (Jamieson et al. 2021)", luz: "no da luz (supuesto: no se ha visto en Elpidia)" },
-  { id: "hirondellea-dubia", nombre: "un anfípodo Hirondellea", nivel: "presa", peso: 4, modo: "nada", largo: fact(0.03, "real", `Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: ${W("Hirondellea_gigas")}); ${JAMIESON}`), masaKg: 0.0005, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega en enjambres de cientos a la carroña en minutos (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)" },
-  { id: "eurythenes-andhakarae", nombre: "un anfípodo gigante Eurythenes", nivel: "meso", peso: 1, modo: "nada", largo: fact(0.1, "real", `d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: ${W("Eurythenes")}); ${JAMIESON}`), masaKg: 0.01, fuerza: 0.1, coraza: 0.3, armas: 0.3, crucero: 0.6, carrera: 2, acierto: 0.3, caza: ["hirondellea-dubia", "elpidia"], come: ["carrona"], hambre: 0.5, racionKg: 0.001, dieta: "carroñero y cazador: en las trampas los anfípodos grandes se comen a los pequeños y a los animales lentos (supuesto: depredador oportunista)", luz: "no da luz (real)" },
-  { id: "pez-caracol-hadal", nombre: "un pez caracol hadal", nivel: "apice", peso: 0.5, modo: "nada", largo: fact(0.25, "real", `${JAMIESON} (tres especies de Liparidae aún sin nombre); el largo, el de su pariente de las Marianas, Pseudoliparis swirei, hasta 29 cm (Gerringer et al. 2017, Zootaxa 4358: 161–177)`), masaKg: 0.16, fuerza: 0.2, coraza: 0, armas: 0.4, crucero: 0.3, carrera: 1.2, acierto: 0.5, caza: ["hirondellea-dubia", "eurythenes-andhakarae"], hambre: 0.4, racionKg: 0.003, dieta: "caza anfípodos aspirándolos con la boca: el depredador de arriba del fondo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Gerringer et al. 2017)", luz: "no da luz (real)" },
+  { id: "elpidia", nombre: "una holoturia Elpidia", nivel: "presa", peso: 3, modo: "fondo", largo: fact(0.06, "real", `${W("Elpidia")}: de 2 a 6 cm; ${JAMIESON}`), masaKg: 0.01, fuerza: 0.02, coraza: 0.1, armas: 0, crucero: 0.08, carrera: 0.15, come: ["nieve"], hambre: 1, racionKg: 0.0005, dieta: "traga el sedimento con la nieve marina fresca que se junta en las cuencas del eje (Jamieson et al. 2021)", luz: "no da luz (supuesto: no se ha visto en Elpidia)", casas: ["compuerta", "xenofioforos", "chimeneas", "volcan", "borron", "compuerta"] },
+  { id: "hirondellea-dubia", nombre: "un anfípodo Hirondellea", nivel: "presa", peso: 4, modo: "nada", largo: fact(0.03, "real", `Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: ${W("Hirondellea_gigas")}); ${JAMIESON}`), masaKg: 0.0005, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega en enjambres de cientos a la carroña en minutos (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)", casas: ["carrona", "compuerta", "chimeneas", "volcan", "borron", "compuerta"] },
+  { id: "eurythenes-andhakarae", nombre: "un anfípodo gigante Eurythenes", nivel: "meso", peso: 1, modo: "nada", largo: fact(0.1, "real", `d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: ${W("Eurythenes")}); ${JAMIESON}`), masaKg: 0.01, fuerza: 0.1, coraza: 0.3, armas: 0.3, crucero: 0.6, carrera: 2, acierto: 0.3, caza: ["hirondellea-dubia", "elpidia"], come: ["carrona"], hambre: 0.5, racionKg: 0.001, dieta: "carroñero y cazador: en las trampas los anfípodos grandes se comen a los pequeños y a los animales lentos (supuesto: depredador oportunista)", luz: "no da luz (real)", casas: ["carrona", "chimeneas", "volcan", "borron", "compuerta"] },
+  { id: "pez-caracol-hadal", nombre: "un pez caracol hadal", nivel: "apice", peso: 0.5, modo: "nada", largo: fact(0.25, "real", `${JAMIESON} (tres especies de Liparidae aún sin nombre); el largo, el de su pariente de las Marianas, Pseudoliparis swirei, hasta 29 cm (Gerringer et al. 2017, Zootaxa 4358: 161–177)`), masaKg: 0.16, fuerza: 0.2, coraza: 0, armas: 0.4, crucero: 0.3, carrera: 1.2, acierto: 0.5, caza: ["hirondellea-dubia", "eurythenes-andhakarae"], hambre: 0.4, racionKg: 0.003, dieta: "caza anfípodos aspirándolos con la boca: el depredador de arriba del fondo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Gerringer et al. 2017)", luz: "no da luz (real)", casas: ["carrona", "chimeneas", "volcan", "borron", "compuerta"] },
   // K10 (Berón 2026-12-16: «un fondo marino cuidado por los miembros del santuario… más riqueza de flora y fauna de lo normal»):
   // más especies, las de esta fosa (Bathycallisoma, ofiuras) y, como licencia del fondo cuidado, de su profundidad o su región.
   { id: "bathycallisoma-schellenbergi", nombre: "un anfípodo Bathycallisoma", nivel: "presa", peso: 3, modo: "nada", largo: fact(0.025, "real", `${JAMIESON}; el largo, ~2,5 cm, supuesto de su familia (Scopelocheiridae)`), masaKg: 0.0004, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega con los demás anfípodos a la carroña (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)", casas: ["carrona", "compuerta"] },
@@ -262,12 +299,13 @@ export type CasaHadal = "compuerta" | "carrona" | "xenofioforos" | "chimeneas" |
  * cada una (las paredes «más someras» de la escena, del pie a unos 110 m de subida).
  */
 export const CASAS_HADAL: Readonly<Record<CasaHadal, { readonly x: number; readonly z: number; readonly r: number }>> = {
-  compuerta: { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: 45 },
+  compuerta: { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: 30 },
   carrona: { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 14 },
   xenofioforos: { x: -25, z: 18, r: 30 },
-  chimeneas: { x: FOSA.chimeneas[0].x + 6, z: FOSA.chimeneas[0].z + 14, r: 34 },
-  volcan: { x: FOSA.volcan.x + 40, z: FOSA.volcan.z + 55, r: 35 },
-  borron: { x: BORRON_FONDO.x - BORRON_FONDO.r - 15, z: BORRON_FONDO.z, r: 30 },
+  // O6: entre las chimeneas, del lado por donde se llega; el volcán, en su falda baja, donde el «Ir» la deja.
+  chimeneas: { x: FOSA.chimeneas[0].x - 10, z: FOSA.chimeneas[0].z, r: 30 },
+  volcan: { x: -120, z: -52, r: 30 },
+  borron: { x: BORRON_FONDO.x - BORRON_FONDO.r - 9, z: BORRON_FONDO.z + 12, r: 28 },
   "pared-exterior": { x: 0, z: FOSA.fondoHalfZ + 60, r: 60 },
   "pared-interior": { x: 0, z: -FOSA.fondoHalfZ - 60, r: 60 },
   derrubios: { x: 150, z: -125, r: 30 },
@@ -322,8 +360,21 @@ export const nFijoHadal = (f: FijoHadal): number => Object.values(f.n).reduce((a
 export const FLORA_HADAL = [{ id: "xenofioforos", nombre: "los xenofióforos", largo: XENOFIOFOROS.tamM }] as const;
 export const esFloraHadal = (id: string): boolean => FLORA_HADAL.some((f) => f.id === id);
 
-/** Al doble (reglas.md §6.3), sin tope (D175): la fauna, el bosque fijo y la flora. */
-export const escalaHadal = (id: string): number => (especieHadal(id) || fijoHadal(id) ? FUERA_S2.animales : esFloraHadal(id) ? FUERA_S2.flora : 1);
+/**
+ * O5 (Berón 2026-12-16 17:37: «sigo sin ver fauna o quizás es muy pequeña para que la vea… Estoy en modo iluminado»): la
+ * fauna que se mueve medía de 2,5 a 35 cm reales (al doble, de 5 a 70 cm) y la cámara va 5 m detrás de ella: a 10–20 m
+ * un anfípodo eran 2–3 px. Cada animal que se mueve se dibuja a su doble **más** esta talla (nunca menos de 0,8 m; los
+ * grandes, más grandes que los pequeños). La biología (masas, raciones) sigue la real: solo crecen el dibujo y las
+ * distancias que trae (reglas.md §6.3: «al menos ×2, sin tope»).
+ */
+export const TALLA_VISIBLE_HADAL = fact(0.8, "licencia", "Berón 2026-12-16 17:37 (O5): la fauna del fondo, visible desde la cámara (a 15 m, 0,8 m son ~40 px en un iPhone 13); el sumando, nuestro");
+
+/** Al doble (reglas.md §6.3), sin tope (D175): la fauna (más la talla visible, O5), el bosque fijo y la flora. */
+export const escalaHadal = (id: string): number => {
+  const e = especieHadal(id);
+  if (e) return FUERA_S2.animales + TALLA_VISIBLE_HADAL.value / e.largo.value;
+  return fijoHadal(id) ? FUERA_S2.animales : esFloraHadal(id) ? FUERA_S2.flora : 1;
+};
 export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? fijoHadal(id)?.largo.value ?? FLORA_HADAL.find((f) => f.id === id)?.largo.value ?? 0) * escalaHadal(id);
 
 export function rasgosHadal(e: EspecieHadal): Traits {

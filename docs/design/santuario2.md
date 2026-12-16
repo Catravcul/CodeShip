@@ -443,7 +443,7 @@ protección del sanctuary, cada sanctuary debe tener su protección natural/arti
   (−560, −260), contra la pared del arco; su erupción, como West Mata (licencia: Kemp tiene fumarolas blancas de
   103–202 °C, no lava). Almohadas tumbadas y aplastadas (1 400), colada de cara a la compuerta, pómez y una columna de
   260 m. `VOLCAN_SUBMARINO.tamano`, `alturaVolcan` (desde `base`). Guarda: `data/fondo-escala.test.ts`.
-- **O7, la protección del santuario 2**: los torbellinos y la gran ola interna del borde (K11) son **una corriente
+- **O7, la protección del santuario 2** (O13: hoy, una esfera; abajo): los torbellinos y la gran ola interna del borde (K11) son **una corriente
   artificial** (`FENOMENOS_BORDE.artificial`, ficción; los fenómenos que imita, reales) que **va en escalada**
   (`nivelBorde`, `mecerBorde`): pasada el agua tranquila, 150 m de **aviso** donde el agua la mece (la cámara y ella se
   balancean) y la empuja suave (hasta 0,6 m/s, menos que nadar despacio: se nota y se puede seguir); luego **los
@@ -459,6 +459,41 @@ protección del sanctuary, cada sanctuary debe tener su protección natural/arti
   limites-fondo.ts` solo lo reexporta) y su escalada y sus mensajes, los de todas (`ProteccionViva`, con sus textos en
   los datos); el dibujo (`fondo-torbellinos.ts`), con la paleta de cada una. **La nave del 2 no necesita protección**:
   está dentro de la montaña, su casco la cierra y solo se sale por las compuertas (la de arriba lleva a este fondo).
+
+### La barrera esférica del fondo (O13, 2026-12-16)
+
+Berón (21:07): «he subido y he atravesado las burbujas y vi el mensaje de que sería empujado, ¿es realista? En mi mente el
+fondo marino se parecería a la nave… unos límites como si estuviera en una esfera y dichos límites se verían parecido al
+cielo de sanctuary3 pero más animado, como si estuviera lleno de nubes que chocan y fusionan entre sí… al acercarme me
+vería arrastrado débilmente o expulsado, pero podría seguir y llegar a un punto en que la corriente es tan fuerte que me
+manda a volar a gran velocidad… también ocultaría lo que hay al otro lado». El «cuadrado de burbujas» era la lámina de la
+gran ola interna (480 m de partículas a 1,6 km de alto): fuera, con los anillos de columnas.
+
+- **Una esfera** (`protecciones/domain/barrera-esferica.ts`, con prueba): la misma distancia al centro da lo mismo de
+  lado, arriba o en diagonal. Centro y radio (`data/limites-fondo.ts` `esferaFondo`): la esfera mínima, centrada en el
+  eje de la ronda, que contiene todo el Ichthyotitan a cualquier hora (centro a 900 m sobre el fondo, 3 606 m), más
+  150 m: agua tranquila hasta 3 756 m. El fondo la corta por abajo; la pared sale del suelo por todos lados.
+- **Tres capas en escalada**: el **aviso** (150 m) la arrastra débilmente (≤ 0,6 m/s, menos que nadar despacio), sobre
+  todo a lo largo de la pared, y según el frente la expulsa o la deja ir un poco hacia fuera; la **expulsión** (300 m)
+  la echa hacia dentro con el cuadrado de lo entrado hasta 15 m/s (más que un maelstrom; a ×6, 12 m/s, se para; se
+  lucha y no se gana); la **capa que lanza** (60 m), a la que solo llega el crol a ×9 (18 m/s), la despide hacia dentro a
+  20 m/s (como la corriente de turbidez de Grand Banks) y el agua la frena en ~4 s (`BarreraViva`, `FRENO_S`); nunca se
+  pasa (`dentroDeLaBarrera`). Mensaje en la esquina al entrar en cada capa, sin tarjeta.
+- **Masas que chocan y se funden**: nueve celdas (remolinos) sobre la esfera, cada una deriva alrededor de su eje y su
+  fuerza late y cambia de signo (periodo 120 s); el flujo es tangente (función de corriente de campanas de von Mises) y
+  donde dos celdas de signo contrario se encuentran hay un frente. Así la dirección del arrastre cambia en el tiempo y de
+  un sitio a otro.
+- **Se ve** (`adapters/three/fondo-barrera.ts`): una pared opaca justo fuera de la capa que lanza (no deja ver lo de
+  detrás) y, de cerca (a menos de 600 m), un velo y una masa translúcidos; un shader por esfera, sin niebla, con nubes
+  de sedimento (fbm) llevadas por **el mismo flujo** que empuja (mapa de flujo de dos fases), frentes revueltos con
+  chispas de plancton y hebras de sedimento que corren con el agua; más viva cuanto más cerca. Alrededor de ella, la
+  corriente de motas de siempre (`CorrienteVista`).
+- **Real y nuestro** (`FENOMENOS_BARRERA`): corrientes de fondo de ~0,4 m/s (Hollister y McCave 1984) y la del Golfo
+  ~2,5 m/s; remolinos de submesoescala (1–10 km, McWilliams 2016) y mesoescala (Chelton et al. 2011) que se encuentran
+  en frentes; maelstroms de ~10 m/s (Saltstraumen, Moskstraumen); corrientes de turbidez de hasta ~19 m/s (Heezen y
+  Ewing 1952); capas nefeloides que no dejan ver. La esfera, las capas y su fuerza: ficción, nuestra.
+- **Ningún animal entra**: la fauna, el bosque fijo, los xenofióforos y todo el guardián, en la calma; cada sitio del
+  Mapa y el volcán entero, también (`data/limites-fondo.test.ts`).
 
 ### Las esferas giran (D8, T131)
 

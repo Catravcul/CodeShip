@@ -105,6 +105,10 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    Sanctuary (`plan`, personal + Doménica); el 3, fuera, con `realPlan` (`aerial-sanctuary/data/bioma-real.ts`: los
    entrenadores + Doménica; los pesos son los rebaños y bandadas que tenía la isla); sus 17 maestros insectos siguen su
    ajuste propio, «Insectos gigantes por persona» (1 por defecto: uno de cada especie).
+   El fondo de la fosa del 2 (K10, Berón 2026-12-16) no tiene residentes: cuentan los 12 que lo cuidan, y por ser un
+   fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia), más su bosque de animales fijos. Lo vigila **una prueba
+   común para todas las áreas** (`fauna/application/censo-areas.ts` + `.test.ts`: cada área del registro de tallas, con al
+   menos K × personas; las que no cumplen, `pendiente` con su porqué: hoy la sabana del 1).
 3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): fuera de los edificios y
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
    cada planta viva se dibuja **al menos ×2, sin tope** (D175, Berón 2026-12-15; hasta entonces, 20 m: la ballena del 1

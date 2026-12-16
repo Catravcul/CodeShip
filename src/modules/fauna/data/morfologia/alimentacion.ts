@@ -166,6 +166,17 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "hirondellea-dubia": A("masticar-mandibulas", "carroña y madera hundida", real("Kobayashi et al. 2012")),
   "eurythenes-andhakarae": A("masticar-mandibulas", "carroña", real("Weston et al. 2021")),
   "pez-caracol-hadal": A("succion", "anfípodos", real("Gerringer et al. 2017")),
+  // K10: el fondo cuidado, más rico (santuario2-hadal-rico.ts)
+  "bathycallisoma-schellenbergi": A("masticar-mandibulas", "carroña", real("Jamieson et al. 2021")),
+  "ofiura-hadal": A("depositivoro", "nieve marina y restos del sedimento", real("Wikipedia, Brittle star")),
+  enypniastes: A("depositivoro", "la capa de arriba del sedimento", real("Wikipedia, Enypniastes")),
+  macellicephala: A("masticar-mandibulas", "animales pequeños y carroña", real("Wikipedia, Polynoidae")),
+  bassozetus: A("succion", "gusanos, crustáceos y equinodermos pequeños", real("Wikipedia, Cusk-eel; Linley et al. 2016")),
+  hyalonema: A("filtrador-sesil", "bacterias y nieve marina fina", real("Wikipedia, Hexactinellid")),
+  bathycrinus: A("filtrador-sesil", "nieve marina que atrapan sus brazos", real("Wikipedia, Crinoid")),
+  umbellula: A("tentaculos-a-boca", "animales pequeños y nieve marina", real("Wikipedia, Umbellula")),
+  bathypathes: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Antipatharia")),
+  keratoisis: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Isididae")),
   kraken: A("brazos-pico", "lo que coge con los brazos (un pulpo gigante)", supuesto("como el pulpo: Mather 2008; el kraken es ficción")),
   // K7: la sabana del Serengeti, la segunda área del 1 (santuario1-sabana.ts)
   nu: A("pastar-rumiar", "hierba corta y tierna de las llanuras", ADW("Connochaetes taurinus")),

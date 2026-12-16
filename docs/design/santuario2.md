@@ -330,7 +330,34 @@ las olas internas; la fauna y la flora del fondo visibles».
 ![El volcán: la colada al rojo y la columna de burbujas y ceniza](../screenshots/j1-fondo-volcan.jpg)
 ![El cangrejo herradura esculpido sobre la pared escalonada (Fondo iluminado)](../screenshots/j1-fondo-limulo-escalones.jpg)
 
-### En vivo (T129, 2026-12-15)
+### El fondo cuidado (K10, 2026-12-16)
+
+Berón: «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo marino
+cuidado por los miembros del santuario imagino que podría tener más riqueza de flora y fauna de lo normal».
+
+- **Por qué se veía uno**: había 60 animales (5 × 12) de 4 especies de 3 a 25 cm (al doble, de 6 a 50 cm); los anfípodos
+  y el pez caracol, a 12–30 m de la carroña; todo a oscuras salvo los 16 m del módulo de cebo, con niebla. Solo el pez
+  caracol se distinguía.
+- **La regla en el fondo** (reglas.md §6.2): el fondo no tiene residentes; lo cuidan los 12 de la nave
+  (`PERSONAS_FONDO`), y por ser un fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia): **5 × 12 × 3 = 180** que se
+  mueven (`faunaHadalPlan`), más el **bosque fijo** (`FIJOS_HADAL`, 132), que hace de «flora» donde no hay plantas.
+- **Más especies**: Bathycallisoma schellenbergi y las ofiuras, vistas en esta fosa (Jamieson et al. 2021); Enypniastes
+  eximia (del océano Austral, a menos hondura), un poliqueto de escamas (Macellicephala) y un pez cusk (Bassozetus; un
+  pariente, a 8 370 m en Puerto Rico), licencia. Fijos: Hyalonema, Bathycrinus y Umbellula en el sedimento;
+  Bathypathes y Keratoisis en la roca. El pez cusk caza ofiuras, poliquetos, anfípodos y holoturias nadadoras; el
+  poliqueto, anfípodos.
+- **Dónde** (`CASAS_HADAL`, `application/fondo-rico.ts`): alrededor de la compuerta (por donde sale ella: más de 40
+  animales de 8 especies a menos de 40 m), la carroña, el campo de xenofióforos, las chimeneas, el pie del volcán, junto
+  al pez borrón, los derrubios y la parte baja de las paredes.
+- **La luz**: los que dan luz (Enypniastes, la pluma de mar y el coral bambú, reales: Johnsen et al. 2012; la ofiura y el
+  poliqueto, licencia) laten tenues y se encienden al pasar a menos de 7 m. Con «Luz», los focos o la Ecovisión (que
+  también ve el bosque fijo) se ven sus cuerpos.
+- **Rendimiento**: el bosque fijo se pone una vez (dos llamadas de dibujo); la fauna que se mueve se dibuja solo a menos
+  de 70 m (más 40 largos) de la cámara; la luz, un `Points` (una llamada).
+- **Prueba común** (`fauna/application/censo-areas.ts`): cada área de fauna de base (las del registro de tallas, también
+  las futuras) tiene su censo con al menos K × personas; la sabana del 1, pendiente (107 animales por sitio, sin contar
+  personas). ![El fondo junto a la compuerta](../screenshots/k10-fondo-rico.jpg)
+
 
 - **Recorrido PX-53** (`tools/experiencia/s2-planta.mjs`, D6): Mapa → una sala de la planta (cruza la compuerta, frente a su
   equipo) → otra sala por el Mapa de dentro → fuera por un sitio de la nave → delante de la compuerta (mirándola: `placeAtPoint`

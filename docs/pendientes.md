@@ -56,6 +56,21 @@
   `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
   bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
   sus conductas en la galería (§1.8).
+- [x] **K10** · (Berón 2026-12-16 04:17) El fondo marino con la regla de animales por persona y más riqueza (fondo
+  cuidado): «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo
+  marino cuidado por los miembros del santuario imagino que podría tener más riqueza de flora y fauna de lo normal».
+  Hecho: había 60 animales (5 × 12 residentes) de 4 especies diminutas (anfípodos de 3 y 10 cm, holoturias de 6 cm, el pez
+  caracol de 25 cm; al doble, de 6 a 50 cm), los carroñeros apiñados a 12 m de la carroña, a oscuras, con la luz del
+  módulo de cebo (16 m) y niebla: lo único que se distinguía era el pez caracol. Ahora: **K × 12 × 3 (el fondo cuidado,
+  licencia) = 180** que se mueven, de **9 especies** (nuevas: el anfípodo Bathycallisoma y la ofiura, vistos en esta
+  fosa; la holoturia nadadora Enypniastes, el poliqueto de escamas Macellicephala y el pez cusk Bassozetus, licencia), y
+  **el bosque fijo** de **132** (esponja de vidrio Hyalonema, lirio de mar Bathycrinus y pluma de mar Umbellula en el
+  sedimento; coral negro Bathypathes y coral bambú Keratoisis en la roca de las paredes, los derrubios, las chimeneas y
+  el volcán), repartidos por la compuerta y los sitios del Mapa (`CASAS_HADAL`, `application/fondo-rico.ts`). Los que
+  dan luz (Enypniastes, plumas de mar y coral bambú reales; ofiura y poliqueto, licencia) laten tenues y se encienden al
+  rozarlos. Morfología y cinco conductas cada una, catálogos, tallas ×2 y una **prueba común del mínimo de animales por
+  persona** para todas las áreas (`fauna/application/censo-areas.ts`; la sabana del 1 queda pendiente: 107 animales sin
+  contar personas). [Captura](screenshots/k10-fondo-rico.jpg). El santuario 1 no tiene fondo marino visitable.
 - [x] **K8** · (Berón 2026-12-16) El polo del 1 en una sola región (la de más especies); las otras, guardadas: «nos
   quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que se creen nuevos
   biomas a futuro».

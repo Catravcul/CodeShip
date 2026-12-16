@@ -99,6 +99,11 @@ export interface GiganteReal {
   readonly pasoMs: Fact;
   readonly paceMs: Fact;
   readonly zancadaM: Fact;
+  /**
+   * Its walk's clock, sped up (licencia; B8, Berón 2026-12-16: «no lo he visto moverse»): at the giants' size, time
+   * scaled by Froude a stride takes ~35 s; this many times faster it is seen walking.
+   */
+  readonly tiempoX?: Fact;
 }
 
 export interface Personaje2 {
@@ -205,6 +210,7 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
   const T = tallaGigante(B);
   const G = B.protector.real;
   const F = froude(escalaGigante(B));
+  const X = G.tiempoX?.value ?? 1;
   return planRonda({
     centro: { x: 0, z: 0 },
     obstaculos: obstaculosArea(B),
@@ -216,9 +222,9 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
     envergadura: T.ancho,
     ancho: T.ancho,
     azInicio: (R.azInicioDeg * Math.PI) / 180,
-    velocidad: G.pasoMs.value * F.velocidad,
-    velocidadDescanso: G.paceMs.value * F.velocidad,
-    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia,
+    velocidad: G.pasoMs.value * F.velocidad * X,
+    velocidadDescanso: G.paceMs.value * F.velocidad * X,
+    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia * X,
     aleteoAmp: 0,
     diedro: 0,
     aletazos: 1,

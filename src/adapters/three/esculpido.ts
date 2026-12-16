@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { indicesMembrana, indicesTubo, membranaEn, rigido, tuboEn, verticesMembrana, verticesTubo, type Ancla, type Escultura, type Lamina, type MaterialEscultura, type Membrana, type P3, type Tubo } from "@modules/fauna/domain/escultura";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FiguraMorfologica } from "./morfologia";
 
 /**
@@ -150,6 +151,39 @@ function textura(tipo: NonNullable<MaterialEscultura["textura"]>, def: MaterialE
       g.ellipse(r() * 256, r() * 256, 10 + r() * 30, 6 + r() * 14, r() * 3, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (tipo === "piel-arrugada") {
+    // A proboscidean's hide: deep creases round the body (across its length, v) crossed by a net of fine cracks.
+    for (let i = 0; i < 70; i++) {
+      const y0 = r() * 256;
+      g.strokeStyle = `rgba(95,85,78,${0.1 + r() * 0.16})`;
+      g.lineWidth = 0.6 + r() * 1.2;
+      g.beginPath();
+      g.moveTo(0, y0);
+      let x = 0;
+      let y = y0;
+      while (x < 256) {
+        x += 8 + r() * 14;
+        y += (r() - 0.5) * 7;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    for (let i = 0; i < 900; i++) {
+      const x = r() * 256;
+      const y = r() * 256;
+      g.strokeStyle = `rgba(120,110,100,${0.08 + r() * 0.14})`;
+      g.lineWidth = 0.5;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + (r() - 0.5) * 12, y + (r() - 0.5) * 12);
+      g.stroke();
+    }
+    for (let i = 0; i < 50; i++) {
+      g.fillStyle = `rgba(140,128,118,${0.1 + r() * 0.15})`;
+      g.beginPath();
+      g.ellipse(r() * 256, r() * 256, 10 + r() * 30, 6 + r() * 16, r() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
   } else if (tipo === "escamas-patas") {
     // The scutes across a bird's shank.
     for (let y = 0; y < 256; y += 10) {
@@ -225,10 +259,19 @@ export class CuerpoEsculpido {
     if (o.contorno) this.contornoColor.set(o.contorno.color).multiplyScalar(o.contorno.fuerza);
     fig.root.add(this.root);
     for (const b of fig.mallas) b.visible = false;
+    const grupos = new Map<string, { hueso: string; material: string; geos: THREE.BufferGeometry[] }>();
     for (const p of esc.piezas) {
       if (p.tipo === "tubo") this.tubo(p);
       else if (p.tipo === "membrana") this.membrana(p);
-      else if (p.tipo === "lamina") this.lamina(p);
+      else if (p.tipo === "lamina" && p.grupo) {
+        // Fused with the rest of its group on its bone (the scales): placed in the bone's frame once.
+        const k = `${p.grupo}|${p.hueso}|${p.material}`;
+        const g = grupos.get(k) ?? { hueso: p.hueso, material: p.material, geos: [] };
+        grupos.set(k, g);
+        const m = this.laminaMalla(p);
+        m.updateMatrix();
+        g.geos.push(m.geometry.applyMatrix4(m.matrix));
+      } else if (p.tipo === "lamina") this.lamina(p);
       else {
         const s = new THREE.Mesh(ESFERA, this.material(p.material, false));
         s.position.set(...p.en);
@@ -236,6 +279,15 @@ export class CuerpoEsculpido {
         this.colgar(s, p.hueso);
         this.triangulos += 2 * 20 * 13;
       }
+    }
+    for (const [k, g] of grupos) {
+      const geo = mergeGeometries(g.geos, false);
+      for (const q of g.geos) q.dispose();
+      if (!geo) continue;
+      const mesh = new THREE.Mesh(geo, this.material(g.material, false));
+      mesh.name = k;
+      this.triangulos += geo.index ? geo.index.count / 3 : geo.getAttribute("position").count / 3;
+      this.colgar(mesh, g.hueso);
     }
     this.update();
   }
@@ -339,9 +391,20 @@ export class CuerpoEsculpido {
   }
 
   private lamina(l: Lamina): void {
+    const mesh = this.laminaMalla(l);
+    const geo = mesh.geometry;
+    this.triangulos += geo.index ? geo.index.count / 3 : geo.getAttribute("position").count / 3;
+    this.colgar(mesh, l.hueso);
+  }
+
+  /** A plate's mesh, placed in its bone's frame (not hung yet). */
+  private laminaMalla(l: Lamina): THREE.Mesh {
     const sh = new THREE.Shape(l.contorno.map(([x, y]) => new THREE.Vector2(x, y)));
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: l.grosor * 0.4, bevelEnabled: true, bevelThickness: l.grosor * 0.3, bevelSize: l.grosor * 0.35, bevelSegments: 2, curveSegments: 2 });
-    geo.translate(0, 0, -l.grosor * 0.2);
+    const bisel = l.bisel ?? 2;
+    const geo = bisel
+      ? new THREE.ExtrudeGeometry(sh, { depth: l.grosor * 0.4, bevelEnabled: true, bevelThickness: l.grosor * 0.3, bevelSize: l.grosor * 0.35, bevelSegments: bisel, curveSegments: 2 })
+      : new THREE.ExtrudeGeometry(sh, { depth: l.grosor, bevelEnabled: false, curveSegments: 2 });
+    geo.translate(0, 0, bisel ? -l.grosor * 0.2 : -l.grosor / 2);
     // Its uv: along its outline's x (for a tail's band) and across.
     geo.computeBoundingBox();
     const bb = geo.boundingBox!;
@@ -356,8 +419,7 @@ export class CuerpoEsculpido {
     mesh.name = l.id;
     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
     mesh.position.set(...l.en);
-    this.triangulos += geo.index ? geo.index.count / 3 : p.count / 3;
-    this.colgar(mesh, l.hueso);
+    return mesh;
   }
 
   /** An anchor's point in the figure's root frame (L), from its bone's matrices up to the root. */

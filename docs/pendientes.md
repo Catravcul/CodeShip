@@ -54,7 +54,8 @@
   bozasi*, de Olduvai, a la talla de los protectores) y emblema **el pangolín terrestre** (el mamífero más traficado;
   nace en su madriguera, el deinoterio lo recibe y lo lleva bajo su vientre). La tundra, quitada (en git). Pruebas:
   `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
-  bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
+  bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico. Esculpidos y
+  andando (B8, 2026-12-16: el deinoterio pisa y anda su ronda; el pangolín con sus escamas, sobre dos patas).
   sus conductas en la galería (§1.8).
 - [x] **K8** · (Berón 2026-12-16) El polo del 1 en una sola región (la de más especies); las otras, guardadas: «nos
   quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que se creen nuevos

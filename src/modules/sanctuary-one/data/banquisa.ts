@@ -1,6 +1,7 @@
 import { ANILLO_ANACONDA, onLand } from "./site";
 import { GLOBE } from "./globo";
-import type { LandItem } from "./paisaje";
+import { landscape, type LandItem } from "./paisaje";
+import { BERGS, bergHalf } from "./iceberg";
 
 /**
  * THE POLYNYA AND ITS PACK ICE (K9, Berón 2026-12-16 04:17: «tenemos más área para que el ártico quede a detalle»): the
@@ -93,7 +94,10 @@ const enBanda = (x: number, z: number, r: number): boolean =>
 export function banquisa(): LandItem[] {
   const R = rng(7331);
   const out: LandItem[] = [];
-  const puestos: { x: number; z: number; r: number }[] = [];
+  // What already floats there (the glacier front's bergy bits and growlers, the icebergs): the floes keep off it.
+  const puestos: { x: number; z: number; r: number }[] = landscape()
+    .filter((q) => q.sea)
+    .map((q) => ({ x: q.x, z: q.z, r: q.model === "growler" ? 3 : q.model === "bergy-bit" ? 6 : bergHalf(BERGS.find((b) => b.id === q.model) ?? BERGS[0]!) }));
   const libre = (x: number, z: number, r: number) => puestos.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + r + 2);
   const S = BANQUISA.paso;
   const G = 0.75 * S;
@@ -109,7 +113,8 @@ export function banquisa(): LandItem[] {
       if (!model) continue;
       puestos.push({ x, z, r: RADIO_TEMPANO[model]! });
       const nombre = model === "nilas" ? "Nilas: una grieta de la banquisa helada de nuevo" : model === "banquisa-plurianual" ? "Témpano de hielo plurianual (del mar de Lincoln)" : "Témpano de hielo de un año, con su cresta de presión";
-      out.push({ model, x, z, rot: R(0, Math.PI * 2), sea: true, name: nombre });
+      // Turned in right angles only (as the icebergs): their decks are walk floors, boxes square to the map (layout.ts decksOf).
+      out.push({ model, x, z, rot: Math.floor(R(0, 4)) * (Math.PI / 2), sea: true, name: nombre });
     }
   // Between them, ice cakes (floes of less than 20 m, WMO) where a floe did not fit: the pack's leads, narrower.
   for (let i = -2 * span; i <= 2 * span; i++)
@@ -118,14 +123,19 @@ export function banquisa(): LandItem[] {
       const r = RADIO_TEMPANO["banquisa-placa"]!;
       if (R(0, 1) < 0.15 || !enBanda(x, z, r) || !libre(x, z, r)) continue;
       puestos.push({ x, z, r });
-      out.push({ model: "banquisa-placa", x, z, rot: R(0, Math.PI * 2), sea: true, name: "Placa de hielo de un año (ice cake)" });
+      out.push({ model: "banquisa-placa", x, z, rot: Math.floor(R(0, 4)) * (Math.PI / 2), sea: true, name: "Placa de hielo de un año (ice cake)" });
     }
   // Brash ice in the leads between the floes: by some of them, where the water is free.
-  for (const p of puestos.filter((_, k) => k % 5 === 2)) {
+  const tempanos = out.map((q) => ({ x: q.x, z: q.z, r: RADIO_TEMPANO[q.model]! }));
+  let nb = 0;
+  for (const p of tempanos) {
+    if (nb >= 8) break;
     const a = R(0, Math.PI * 2);
-    const x = p.x + Math.cos(a) * (p.r + 7), z = p.z + Math.sin(a) * (p.r + 7);
-    if (enBanda(x, z, 0) && libre(x, z, RADIO_TEMPANO["hielo-brash"]!)) {
+    const rb = RADIO_TEMPANO["hielo-brash"]!;
+    const x = p.x + Math.cos(a) * (p.r + rb + 3), z = p.z + Math.sin(a) * (p.r + rb + 3);
+    if (enBanda(x, z, rb) && libre(x, z, rb)) {
       puestos.push({ x, z, r: RADIO_TEMPANO["hielo-brash"]! });
+      nb++;
       out.push({ model: "hielo-brash", x, z, rot: R(0, 3), sea: true, name: "Hielo brash en una grieta (lead)" });
     }
   }

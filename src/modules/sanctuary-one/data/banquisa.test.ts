@@ -5,6 +5,7 @@ import { onLand } from "./site";
 import { CANALES } from "./viajes";
 import { buildS1Layout } from "./layout";
 import { model } from "./catalog";
+import { landscape } from "./paisaje";
 
 /** K9 (Berón 2026-12-16 04:17: «tenemos más área para que el ártico quede a detalle»): the middle sea, the polynya and its pack. */
 describe("K9: la polinia y su banquisa en el mar del medio", () => {
@@ -45,7 +46,11 @@ describe("K9: la polinia y su banquisa en el mar del medio", () => {
     expect(GLOBE.neckWide / 2).toBeLessThan(BANQUISA.polinia);
   });
 
-  it("los témpanos no se montan unos sobre otros y se pisan: sus losas son suelos a ras del agua", () => {
+  it("los témpanos no se montan unos sobre otros ni sobre lo que suelta el glaciar, y se pisan: sus losas son suelos a ras del agua, en ángulo recto", () => {
+    const sueltos = landscape().filter((q) => q.model === "growler" || q.model === "bergy-bit");
+    for (const q of B.filter((x) => x.model.startsWith("banquisa-")))
+      for (const g of sueltos) expect(Math.hypot(q.x - g.x, q.z - g.z), `${q.model} / ${g.model}`).toBeGreaterThan(RADIO_TEMPANO[q.model]! + 3);
+    for (const q of B.filter((x) => model(x.model).decks)) expect(Math.abs(Math.sin(2 * q.rot)), q.model).toBeLessThan(1e-9);
     for (let i = 0; i < B.length; i++)
       for (let j = i + 1; j < B.length; j++) {
         const a = B[i]!, b = B[j]!;

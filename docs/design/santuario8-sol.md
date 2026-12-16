@@ -5,12 +5,12 @@ hechiceros del nivel más alto: [hechiceros-avanzados.md](hechiceros-avanzados.m
 T126): bajar al centro del Sol, el pozo que parece el universo y la llegada a la Tierra como humana (§9). **La partida
 nueva empieza aquí**: la portada elige el 8 si no hay partida que continuar.
 
-Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/three/ofanim.ts` y `sol-plasma.ts`, burbujas
+Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/three/ofanim.ts` y `sol-region.ts`, burbujas
 `src/ui/burbujas.ts`, entrada `src/santuario-sol.ts` (nivel 8 de la portada, `levels.ts` id `sol`).
 Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-charla-grupo.png),
 [cúpula de plasma](../screenshots/s8-cupula-plasma.png), [mancha](../screenshots/s8-mancha.png),
 [umbra y acogida](../screenshots/s8-umbra-acogida.png), [el pozo, ya humana](../screenshots/s8-pozo-universo.jpg),
-[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg).
+[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg), [la región 13664](../screenshots/s8-region-13664.jpg).
 
 ## 1. Las capas del Sol (real, con fuente) — `data/capas.ts`
 
@@ -76,33 +76,43 @@ de una mancha (~3 700 K) ven ~la mitad: la línea de lugar lo dice («ves el 48 
   lugar y el mando (las que no caben esperan); solo habla en burbujas el grupo más cercano (< 140 m) y quien está en
   pantalla.
 
-## 5. Los edificios de plasma — `domain/edificio.ts`, `data/escena.ts`
+## 5. Los edificios de plasma (pendientes, L4) — `domain/edificio.ts`, `data/escena.ts`
 
-Hechiceros del nivel más alto (quarks y energía nuclear, ficción) que construyen como el Sol hace sus protuberancias:
-arcos de campo magnético que nacen de un polo y vuelven por el otro. **Se sostienen si β = n·k·T / (B²/2μ0) < 1** (real);
-sus edificios llevan el plasma de una protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: **cúpula** (arcos que se
-cruzan arriba), **nave** (arcada de arcos paralelos) y **torre** (arcos anidados, cada uno más alto). Siete:
-la Cúpula de los Hilos, la Nave de la Memoria, la Torre del Núcleo, el Arco de la Acogida, la Escuela de los Quarks, los
-Puentes de la Paciencia y la Sala de la Constancia. Nadie atraviesa su plasma (`apartarDeArcos`, también en el vuelo).
+**Fuera de la escena desde L4** (Berón: «las edificaciones de ophanim quedan pendientes»). Se guardan sus datos y la
+regla: hechiceros del nivel más alto (quarks y energía nuclear, ficción) que construyen como el Sol hace sus
+protuberancias, con arcos de campo magnético; **se sostienen si β = n·k·T / (B²/2μ0) < 1** (real), con el plasma de una
+protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: cúpula, nave y torre. Cuando vuelvan, a escala real
+(10 000–100 000 km).
 
-## 6. La escena — `src/santuario-sol.ts`
+## 6. La escena: la región activa 13664 a escala real (L4) — `data/region-activa.ts`, `adapters/three/sol-region.ts`
 
-- **Escala (licencia)**: 1 m = 25 km en planta (un gránulo de 40 m); el horizonte se curva con radio 3 600 m (~8 veces
-  más que a escala) para que se vea esfera; los edificios miden 90–380 m (las protuberancias reales, 400–4 000 m a esta
-  escala). Los ofanim (de elefante: 3,4 m de aro, ~6,5 m con las alas) no están a escala de la estrella (ficción; L4).
-- **Fotosfera**: shader de Voronoi con los bordes ondulados; cada gránulo nace, brilla y se apaga en 60 s (los ~20 min
-  reales, acelerados); calles oscuras; red de supergránulos; dos manchas con umbra (con puntos brillantes) y penumbra de
-  fibras radiales. Lejos se funde en bruma (sin moiré).
-- **Cromosfera** (velo rojo en el horizonte) y **corona** (cielo con serpentinas nacaradas).
-- **Grupos**: cinco (constructores, memoria, clase de quarks, acogida, los que descansan en la mancha), 18 ofanim que
-  flotan en corro.
-- **Doménica**, ofanim de iris lavanda, vuela con el **mando compartido** (`GamePad.use`): «Volar» (joystick) hacia donde
-  mira, **A** sube, **X** baja, **L/R** marchas ×1/×3/×6/×9, «−» **Mapa** (edificios, manchas, el punto de descenso, los
-  grupos y **Personajes**, con «Ir» volando por encima de lo que pisa la recta o de un salto si eligió teletransporte; la
-  guía «El Sol por capas» encima), captura la **Vista** (3.ª persona por defecto; en 1.ª la cámara es su ojo central y no
-  se ve a sí misma), inicio los **Ajustes**, «+» las **Misiones** (§9).
-- **Rendimiento**: ~8–13 llamadas de dibujo en total (los ofanim en 4 mallas instanciadas; un tubo fundido por
-  edificio), ~0,5 M triángulos; resolución dinámica.
+- **Qué región (real)**: la AR 13664 (mayo de 2024; NOAA SWPC): ~15 diámetros terrestres de ancho, la que dio la
+  tormenta geomagnética G5 del 10–11 de mayo y la fulguración **X5.8** del 11 de mayo. Diez manchas en metros reales
+  (`MANCHAS`: la cabeza, el par delta con su línea neutra, la grande de 9 000 km con umbra de 6 000, la cola y poros),
+  cada una con su polaridad. Todo en metros: 1 m del juego = 1 m del Sol.
+- **El Sol es blanco (real)**: su luz suma todos los colores (pico en el verde-azul) y se ve blanca desde el espacio; el
+  amarillo o el rojo son de la atmósfera de la Tierra al atardecer. La fotosfera se dibuja blanca (`COLOR_SOL`).
+- **Dibujo a escala**: origen flotante (el dibujo se mueve con Doménica) y dos pasadas: lo lejano (fotosfera, cielo,
+  espículas, bucles, lluvia, la columna guía) con su propia cámara de 500 m a 4·10⁹ m, y luego lo cercano (los ofanim).
+  La fotosfera es un disco que sigue a la cámara hasta el horizonte real; la curvatura es la del radio solar
+  (6,957·10⁸ m): a 60 000 km de altura el horizonte cae lo que caería de verdad.
+- **Fotosfera**: granulación blanca (gránulos de ~1 300 km, calles un poco más oscuras, vida acelerada a 2 min),
+  puntos brillantes de la red, manchas con umbra (puntos umbrales) y penumbra de filamentos; la **fulguración** enciende
+  dos cintas a los lados de la línea neutra del par delta y una arcada de 16 bucles (ciclo de 240 s, licencia).
+- **Espículas** (De Pontieu 2007, real): chorros de ~500 km de ancho y hasta ~10 000 km de alto sobre la red de
+  supergránulos, en la GPU (rejilla de 80×80 que sigue a la cámara), rojizas (H-alfa).
+- **Bucles coronales** (Reale 2014, real): tubos de 300–800 km de radio de la cabeza a la cola, tenues, en el
+  ultravioleta que ven los ojos de un ofan; se desvanecen cuando la cámara se mete entre ellos.
+- **Lluvia coronal** (Antolin y Rouppe van der Voort 2012, real): gotas de 310 × 710 km cayendo por los bucles a 70 km/s
+  (×20 en el dibujo para que se vea); se ocultan a menos de 5 000 km de la cámara.
+- **Grupos**: cinco (constructores, memoria, clase de quarks, acogida, los que descansan sobre la mancha grande), 18
+  ofanim a decenas de miles de km unos de otros, en corro; Doménica empieza junto a la acogida.
+- **Doménica** vuela con el **mando compartido** (`GamePad.use`): «Volar» hacia donde mira, **A** sube, **X** baja,
+  **L/R** marchas ×1/×3/×6/×9 = 30 m/s, 3 km/s, 60 km/s y 600 km/s (`VUELO_MARCHAS`, ficción; la vertical, 0,6×). Altura
+  entre 300 km y 150 000 km de la fotosfera. «−» **Mapa** (manchas, el punto de descenso, los grupos, «Toda la región
+  activa» y **Personajes**; «Ir» hace cualquier viaje en ~8 s), la **Vista** (3.ª o 1.ª persona), los **Ajustes** y
+  las **Misiones** (§9). Arriba dice la capa y la distancia a la fotosfera.
+- **Rendimiento**: ~12 llamadas de dibujo en total (región y ofanim), ~0,8 M triángulos; resolución dinámica.
 
 ## 7. El modelo del ofan — `adapters/three/ofanim.ts`
 
@@ -117,8 +127,8 @@ Capturas: [fase 1](../screenshots/s8-ofan-fase1.jpg), [de cerca](../screenshots/
 
 ## 8. Lo que usa la misión
 
-- `PUNTO_DESCENSO` (`data/escena.ts`): en el centro de la umbra de la mancha grande, libre de plasma (prueba); está en el
-  Mapa (categoría «Misión»).
+- `PUNTO_DESCENSO` (`data/escena.ts`): sobre el centro de la umbra de la mancha grande, a 300 km (prueba); se entra con X
+  a menos de 0,6 umbras de su centro. Está en el Mapa (categoría «Misión»).
 - `recorridoAlNucleo()` y `capaEn()` (`data/capas.ts`): las capas que se cruzan, con sus profundidades y números.
 - `motor(f, { temperaturaK, presionBar })`: lo que ve un ofan a cada temperatura y presión (bajando, en todas direcciones).
 - El gancho de pruebas `window.codeshipSol` (`poner`, `vista`, `ir`, `irA`, `pos`, `info`; y de la misión `mision`,

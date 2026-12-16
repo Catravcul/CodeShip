@@ -39,7 +39,7 @@ describe("D176: los catálogos de cada santuario están al día con su escena", 
     expect(tiene("s2-fondo", "sitio", "volcan")).toBe(true);
     expect(tiene("s3-reino", "especie", "dragon")).toBe(true);
     expect(tiene("s3-isla", "especie", "tortuga")).toBe(true);
-    expect(tiene("s8", "objeto", "torre-nucleo")).toBe(true);
+    expect(tiene("s8", "sitio", "delta-n")).toBe(true);
   });
 
   it("el documento está al día con los catálogos (CATALOGOS_ESCRIBIR=1 lo regenera)", () => {

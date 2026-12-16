@@ -12,7 +12,7 @@
   [Captura](screenshots/s8-ofan-fase1.jpg), [de cerca](screenshots/s8-ofan-fase1-cerca.jpg).
 - [x] **L2** · Doménica no se transforma en el lago estelar: el lago la absorbe y aparece ya humana en la Tierra (§9).
 - [ ] **L3** · Fase 2 de los ofanim: que las órbitas se muevan (el aro como una cuerda de saltar), si Berón lo pide.
-- [ ] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
+- [x] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
   AR 13664 de mayo de 2024), con los ofanim a tamaño de elefante. Los edificios de los ofanim quedan pendientes.
 
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)

@@ -18,7 +18,7 @@ import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
-import { DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
+import { DOMENICA_ID, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
 
 /**
  * LO QUE SALE EN LA ESCENA DE CADA SANTUARIO, POR ÁREAS (D176, T135; docs/design/catalogos.md), sacado de los mismos
@@ -159,7 +159,7 @@ function s8(): EnEscena[] {
   for (const c of CAPAS_SOL) l.add("sitio", `capa:${c.id}`, "las capas del Sol (la misión al núcleo)");
   for (const m of MANCHAS) l.add("sitio", m.id, "la fotosfera");
   l.add("sitio", PUNTO_DESCENSO.id, "la mancha grande");
-  for (const e of EDIFICIOS) l.add("objeto", e.id, "edificio de plasma");
+  // L4: los edificios de plasma, fuera de la escena a escala real hasta rehacerlos (pendientes); siguen en el catálogo.
   return l.all();
 }
 

@@ -17,6 +17,16 @@ export function fijarNivelEscena(n: NivelEscena): void {
 export const nivelEscena = (): NivelEscena => nivel;
 
 /**
+ * Back in the 2's ship from an escenario behind one of its gates loaded on its own (src/escena-suelta.ts, boot.ts): the
+ * way point she arrives at (in the water in front of the gate she came through), instead of the ship's start.
+ */
+let puntoNave: string | undefined;
+export function fijarPuntoNave(p: string): void {
+  puntoNave = p;
+}
+export const puntoNaveEscena = (): string | undefined => puntoNave;
+
+/**
  * WHICH ZONE OF THE 3 (D110, T88; Berón 2026-12-12: «el reino de las nubes… y la isla bajo las nubes… Dos escenas»): the
  * same scene loads the kingdom of the clouds (~40 km: the floors, the bee) or the island (at sea level), like the level.
  * Passing the door (the sea of clouds) saves the game and loads the page again into the other zone (boot.ts reads

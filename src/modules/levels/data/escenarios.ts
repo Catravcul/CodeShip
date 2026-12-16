@@ -1,0 +1,114 @@
+import type { LevelId } from "./levels";
+
+/**
+ * LOS ESCENARIOS (Berón 2026-12-16 21:07: «en mi mente cada sanctuary tiene varios escenarios, por ejemplo el de tierra
+ * tiene la sabana y el glaciar, el agua tiene el fondo marino y la nave… el de aire tiene el reino de nubes y la isla…
+ * en el mapa mundi mejor mostremos directamente los puntos… de cada escenario… solo la opción de ir a cualquier
+ * escenario»; «cada escenario debe ser independiente para cargarse directamente desde la portada de inicio»).
+ *
+ * Cada escenario es un punto del mapa del mundo y se carga solo (`carga`, boot.ts): el santuario de hielo, la nave del 2,
+ * el reino y la isla del 3, la órbita del 6 y el Sol, cada uno su página; la sabana, la planta y el fondo de la fosa, en
+ * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
+ * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
+ */
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+
+export interface Escenario {
+  /** Its area id, the same as its cover's. */
+  readonly id: string;
+  readonly nivel: LevelId;
+  readonly nombre: string;
+  /** A short line: what it is. */
+  readonly desc: string;
+  /** Where it is in words, and on the globe: degrees and Earth radii (1 the surface; heights exaggerated to be seen). */
+  readonly donde: string;
+  readonly geo: { readonly lat: number; readonly lon: number; readonly r: number };
+  readonly carga: CargaEscenario;
+}
+
+export const ESCENARIOS: readonly Escenario[] = [
+  {
+    id: "santuario",
+    nivel: "terrestre",
+    nombre: "El glaciar (santuario de hielo)",
+    desc: "Los casquetes, la lengua del glaciar, la laguna y los edificios-árbol de Cold Sanctuary.",
+    donde: "Noreste de Groenlandia, frente al glaciar 79N (docs/design/santuario1.md)",
+    geo: { lat: 79.5, lon: -22, r: 1 },
+    carga: "s1-hielo",
+  },
+  {
+    id: "sabana",
+    nivel: "terrestre",
+    nombre: "La sabana del Serengeti",
+    desc: "La segunda área del 1: la migración, los depredadores, el deinoterio que la ronda y la esfera del pangolín.",
+    donde: "El Serengeti, Tanzania (2,3° S, 34,8° E; UNESCO, sitio 156)",
+    geo: { lat: -2.3, lon: 34.8, r: 1 },
+    carga: "s1-sabana",
+  },
+  {
+    id: "nave",
+    nivel: "marino",
+    nombre: "La nave de agua",
+    desc: "La esfera llena de agua bajo el fondo, con el Sol y los planetas en sus burbujas y el kraken.",
+    donde: "Bajo el fondo de la fosa de las Sandwich del Sur, en la roca",
+    geo: { lat: -60.5, lon: -25, r: 0.93 },
+    carga: "s2-nave",
+  },
+  {
+    id: "planta",
+    nivel: "marino",
+    nombre: "La planta nuclear",
+    desc: "Las cavernas de la central, excavadas en la roca tras la compuerta de la nave.",
+    donde: "En la roca junto a la nave de agua (nuestro)",
+    geo: { lat: -58.5, lon: -29, r: 0.9 },
+    carga: "s2-planta",
+  },
+  {
+    id: "fondo",
+    nivel: "marino",
+    nombre: "El fondo de la fosa",
+    desc: "El fondo hadal a ~7 300 m: las chimeneas, el volcán, el pez borrón y el Ichthyotitan.",
+    donde: "La fosa de las Sandwich del Sur, lo más hondo del océano Austral (~8 265 m)",
+    geo: { lat: -60.5, lon: -25, r: 0.975 },
+    carga: "s2-fondo",
+  },
+  {
+    id: "reino",
+    nivel: "aereo",
+    nombre: "El reino de las nubes",
+    desc: "Los pisos de madera a 40 km, la esfera de la abeja, el dragón y el lanzacohetes.",
+    donde: "Sobre Galápagos, a ~40 km, por encima del mar de nubes",
+    geo: { lat: -0.6, lon: -90.5, r: 1.12 },
+    carga: "s3-reino",
+  },
+  {
+    id: "isla",
+    nivel: "aereo",
+    nombre: "La isla",
+    desc: "La isla de Galápagos bajo las nubes: los molinos-árbol, la caída de agua y el Quetzalcoatlus.",
+    donde: "Una isla de Galápagos, al nivel del mar",
+    geo: { lat: -0.6, lon: -90.5, r: 1 },
+    carga: "s3-isla",
+  },
+  {
+    id: "espacio",
+    nivel: "espacio",
+    nombre: "La órbita (Starship, estación y módulo)",
+    desc: "La nodriza Starship, la estación y el módulo lunar junto a Bennu, con los asteroides y sus mentes.",
+    donde: "En órbita, sobre el lanzacohetes del 3 (la distancia a Bennu, sin escala)",
+    geo: { lat: -0.6, lon: -90.5, r: 1.45 },
+    carga: "s6",
+  },
+  {
+    id: "fotosfera",
+    nivel: "sol",
+    nombre: "La fotosfera del Sol",
+    desc: "La civilización de plasma de los ofanim sobre la región activa 13664; la primera misión baja al núcleo.",
+    donde: "El Sol (su distancia, sin escala)",
+    geo: { lat: 35, lon: -150, r: 1.9 },
+    carga: "s8",
+  },
+];
+
+/** The escenario of an id. */
+export const escenario = (id: string | undefined): Escenario | undefined => ESCENARIOS.find((e) => e.id === id);

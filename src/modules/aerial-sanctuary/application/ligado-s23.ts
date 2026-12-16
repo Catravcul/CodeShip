@@ -3,9 +3,7 @@ import { CASQUETE_DE_COLUMNA } from "../data/columnas-reino";
 import type { Hecho, Ligado, RetoLigado, TareaLigada } from "@modules/tasks/application/ligado";
 import type { AreaDef, MachineDef, S3Layout } from "../data/layout";
 import { areasDelMapa, escenaS2 } from "../domain/mapa-nivel";
-import { RETIRADO_S3, areaRetirada, zonaDeArea } from "../data/reino-nubes";
-import { chipInteres } from "../domain/area-category";
-import type { LugarInicio } from "@modules/levels/domain/level";
+import { RETIRADO_S3, areaRetirada } from "../data/reino-nubes";
 import { COMPUERTAS_S2, type DestinoCompuerta } from "../data/compuertas";
 import { PUNTO_COMPUERTA_PLANTA } from "../data/planta-s2";
 import { EQUIPOS_PN, RETOS_PN, SALAS_PN } from "../data/planta-nuclear";
@@ -41,14 +39,6 @@ export function mapaDelNivel(L: Pick<S3Layout, "areas">, nivel: 2 | 3, enNave: E
 export function lugaresDelMapa(L: Pick<S3Layout, "areas" | "machines">, nivel: 2 | 3, enNave: EnNave): AreaDef[] {
   const destinos = destinosTeletransporte(L, nivel, enNave);
   return mapaDelNivel(L, nivel, enNave).filter((a) => destinos.has(a.id));
-}
-
-/**
- * Los lugares del 2 o del 3 para entrar desde el mapa del mundo (Berón 2026-12-16), con su chip; en el 3, con su zona
- * (`suelo`: la altura de la isla en x, z) y su punto, para cargar esa zona desde el principio.
- */
-export function lugaresInicioS23(L: Pick<S3Layout, "areas" | "machines">, nivel: 2 | 3, enNave: EnNave, suelo: (x: number, z: number) => number | undefined): LugarInicio[] {
-  return lugaresDelMapa(L, nivel, enNave).map((a) => ({ id: a.id, label: a.label, desc: a.desc, category: chipInteres(a.label), ...(nivel === 3 ? { zona: zonaDeArea(a, suelo), punto: a.point } : {}) }));
 }
 
 /** Si una máquina sigue en el santuario `nivel` (en el 3 no están los mapas del helicóptero ni el Il-76: D118, D119). */

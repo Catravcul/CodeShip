@@ -40,7 +40,6 @@ import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { doneLoading, showLoading } from "./ui/loading-screen";
-import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { Walker } from "./adapters/input/walker";
@@ -72,6 +71,7 @@ import { applyReward, procedureReto, retoTag, retosFor, type Reto } from "@modul
 import { retosWord } from "@modules/chores/domain/palabra";
 import { nearest, type Reachable } from "@modules/sanctuary-one/domain/reach";
 import { CrewMember } from "@modules/crew/domain/crew-member";
+import { PASO_HIELO, ritmoSabana } from "@modules/sanctuary-one/application/ritmo-sabana";
 import { CornerHud, cornerHud } from "./ui/corner-hud";
 import { Cine } from "./ui/cinematica";
 import { ritmoCine } from "@modules/cinematicas/domain/orbita";
@@ -554,8 +554,8 @@ let flying = false;
 const EYE_M = 1.45;
 /** Swimming at the surface, her eyes this far over the water (m). */
 const EYE_OVER_WATER_M = 0.3;
-const WALK_MS = 1.6;
-const SWIM_MS = 2.2;
+const WALK_MS = PASO_HIELO.andar;
+const SWIM_MS = PASO_HIELO.nadar;
 let body: Body = placeAt(near(L.start.x, L.start.z), L.start.x, L.start.y + 0.01, L.start.z)!;
 let yaw = L.start.yaw;
 /**
@@ -2142,9 +2142,7 @@ function animaArea2(metros: number, dt: number, volando: boolean): void {
 const medioArea2 = (a: SegundaAreaEscena): "suelo" | "agua" | "aire" => (a.volando ? "aire" : a.enElAgua() ? "agua" : "suelo");
 /** Her pace in the second area (m/s): the ice's own, gear for gear (walking, running, swimming, the crawl, flying). */
 function ritmoArea2(m: "suelo" | "agua" | "aire"): number {
-  if (m === "aire") return VUELO.flyMs * vuelo.gear;
-  if (m === "agua") return SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * marchas.gear("agua");
-  return marchas.corre("suelo") ? runGearMs(SPRINT_MS, marchas.gear("suelo")) : WALK_MS;
+  return ritmoSabana(m, marchas, vuelo.gear);
 }
 /** L / R in the second area: a gear down or up where she is, said and shown as on the ice. */
 function marchaArea2(a: SegundaAreaEscena, dir: 1 | -1): void {
@@ -2247,8 +2245,6 @@ function frame(now: number): void {
     loaded = true;
     // The first frame is about to be drawn: the loading screen goes (ui/loading-screen.ts).
     requestAnimationFrame(() => doneLoading());
-    // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
-    entrarEnLugarInicial("terrestre", settings, goTo);
   }
   // Going into the simulation machine: her way in and the orbiting camera, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar)) {

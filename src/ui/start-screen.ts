@@ -1,8 +1,7 @@
-import { firstPick, levelChoices, type Level, type LevelChoice, type LugarInicio } from "@modules/levels/domain/level";
-import { FIRST_LEVEL, type LevelId } from "@modules/levels/data/levels";
-import { iconoCategoria } from "@modules/tasks/application/areas";
+import { firstPick, levelChoices, type Level, type LevelChoice } from "@modules/levels/domain/level";
+import { FIRST_LEVEL } from "@modules/levels/data/levels";
+import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
 import TIERRA from "@modules/levels/data/tierra.json";
-import { lugaresDe } from "./lugar-inicio";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
@@ -32,10 +31,10 @@ export interface StartSaves {
 }
 
 /**
- * What starts: a kept game, or a new one (`fresh`: chosen as «Jugar sin partida guardada»); `lugar`, the place chosen on
- * the world map to start in (Berón 2026-12-16), else where the sanctuary starts.
+ * What starts: a kept game, or a new one (`fresh`: chosen as «Jugar sin partida guardada»); `escenario`, the one chosen
+ * on the world map (Berón 2026-12-16 21:07: «solo la opción de ir a cualquier escenario»), else where the level starts.
  */
-export type StartChoice = ({ readonly kind: "continuar"; readonly slot: SaveSlot } | { readonly kind: "nueva"; readonly fresh: boolean }) & { readonly lugar?: LugarInicio };
+export type StartChoice = ({ readonly kind: "continuar"; readonly slot: SaveSlot } | { readonly kind: "nueva"; readonly fresh: boolean }) & { readonly escenario?: Escenario };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -49,46 +48,46 @@ const LAND = TIERRA as readonly (readonly number[])[];
 /** The globe's radius in map units; the Sun (geo.r 1,9) and the orbit (1,45) set the zoom. */
 const VIEW_R = 2;
 const RAD = Math.PI / 180;
+/** An escenario's name on the globe: without its brackets («El glaciar», «La órbita»). */
+const corto = (nombre: string) => nombre.replace(/\s*\(.*\)$/, "");
 /** A point at latitude, longitude (degrees) and `r` Earth radii, in the map's axes (y up). */
 const geoXyz = (lat: number, lon: number, r: number) => ({ x: r * Math.cos(lat * RAD) * Math.cos(lon * RAD), y: r * Math.sin(lat * RAD), z: -r * Math.cos(lat * RAD) * Math.sin(lon * RAD) });
 
 /**
  * The start screen (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md §5): the map window, before the game, on
- * every load. Since 2026-12-16 (Berón: «ofrecerá el mapa del mundo con cada santuario y al hacer clic muestra las áreas,
- * así es posible entrar directamente en un área desde el principio») its map is the WORLD: the Earth turning, each
- * sanctuary where it is (on it, under it, above it, and the Sun beyond); a tap on one shows its card and its places,
- * each with «Entrar». No tree menu here: there is no game yet.
+ * every load. Since 2026-12-16 its map is the WORLD (Berón: «ofrecerá el mapa del mundo con cada santuario») with a
+ * point for each ESCENARIO (21:07: «mostremos directamente los puntos… de cada escenario… solo la opción de ir a
+ * cualquier escenario»; levels/data/escenarios.ts): the Earth turning, each one where it is (on it, under it, above it,
+ * and the Sun beyond), and the list of them by sanctuary, each with «Entrar» (or «Continuar» with a kept game of its
+ * sanctuary). The sanctuaries not built yet (4, 5) are dimmed points. No tree menu here: there is no game yet.
  */
 export class StartScreen {
   private readonly win: MapWindow;
   private readonly list: HTMLElement;
   private choices: readonly LevelChoice[] = [];
+  /** What can be picked: each escenario (as its level allows) and the levels with no escenario yet (4, 5), locked. */
+  private puntos: readonly { readonly id: string; readonly selectable: boolean; readonly locked?: string }[] = [];
   private readonly sel: MapSelection;
   private screen: { id: string; x: number; y: number }[] = [];
   /** The kept game «Continuar» resumes: the newest one that can be resumed. */
   private latest: SaveSlot | undefined;
   /** The slot whose deletion is being confirmed (inside the window, never `window.confirm`). */
   private confirming: string | undefined;
-  /** The sanctuary whose places the list shows (tapped on the globe or its row); none: the list of sanctuaries. */
-  private abierto: string | undefined;
-  /** Each sanctuary's places, once loaded. */
-  private readonly lugares = new Map<string, readonly LugarInicio[] | "error">();
-
   constructor(
     root: HTMLElement,
     private readonly levels: readonly Level[],
     private readonly saves: StartSaves,
     private readonly play: (level: Level, choice: StartChoice) => void,
   ) {
-    this.sel = new MapSelection(() => this.choices);
+    this.sel = new MapSelection(() => this.puntos);
     this.win = new MapWindow(root, {
       className: "start-screen",
       label: "Codeship · el mapa del mundo",
       title: "Codeship",
       canvasLabel: "El mapa del mundo: la Tierra con cada santuario encima, debajo o sobre ella, y el Sol",
-      hint: "Arrastra para girar la Tierra · toca un santuario",
+      hint: "Arrastra para girar la Tierra · toca un escenario",
       // Its settings are the saved games (Berón, 2026-11-18): the gear swaps the list for them, the list icon goes back.
-      gear: { label: "Partidas guardadas", backLabel: "Volver a los santuarios", settingsClass: "ss-saves" },
+      gear: { label: "Partidas guardadas", backLabel: "Volver a los escenarios", settingsClass: "ss-saves" },
       settings: (on) => {
         this.confirming = undefined;
         if (on) this.renderSaves();
@@ -97,97 +96,56 @@ export class StartScreen {
       // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
       view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
       limits: { turnPerPx: 0.01, minElevation: -1.45, minZoom: 0.6, maxZoom: 4 },
-      side: `<div class="nav-card ss-side"><p class="ss-intro">Toca un santuario para ver sus lugares y entrar en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
+      side: `<div class="nav-card ss-side"><p class="ss-intro">Cada punto es un escenario: entra en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
-        if (hit && this.sel.pick(hit.id)) this.abrir(hit.id);
+        if (hit && this.sel.pick(hit.id)) this.mark(true);
       },
       click: (t) => this.onClick(t),
     });
     this.list = this.win.el.querySelector(".ss-list")!;
     this.renderCards();
-    // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level, «Continuar»).
-    this.sel.pick(firstPick(this.levels, this.choices, FIRST_LEVEL));
+    // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level, «Continuar»): its first escenario.
+    const first = firstPick(this.levels, this.choices, FIRST_LEVEL);
+    this.sel.pick(ESCENARIOS.find((e) => e.nivel === first)?.id ?? first);
     window.addEventListener("resize", this.onResize);
   }
 
-  /** The open sanctuary's card, as last drawn (its places fill in when they load). */
-  private abiertoOpt?: MapOption;
+  /** The level of a point: an escenario's, or the level itself (4, 5). */
+  private levelOf(id: string | undefined): Level | undefined {
+    const e = escenario(id);
+    return this.levels.find((l) => l.id === (e ? e.nivel : id));
+  }
 
-  /** The level cards, with «Continuar» on the level of the newest kept game that can be resumed. */
+  /**
+   * The escenarios by sanctuary, from space at the top down to the core, each with «Entrar» («Continuar» on the
+   * sanctuary of the newest kept game that can be resumed); a sanctuary with none yet, its locked row.
+   */
   private renderCards(): void {
     this.latest = this.saves.list().slots.find((s) => !this.saves.why(s));
     this.choices = levelChoices(this.levels, this.latest, this.saves.opened?.() ?? []);
-    // The cards in the map's order, from space at the top down to the core: the playable one first.
-    const options: MapOption[] = [...this.levels].sort((a, b) => b.at.y - a.at.y).map((l) => {
-      const c = this.choices.find((x) => x.id === l.id)!;
-      return {
-        id: l.id,
-        name: `${l.number} · ${l.name}`,
-        sub: `Peligro ${l.danger} · ${l.topology}`,
-        desc: l.desc,
-        action: c.action,
-        actionLabel: `${c.action}: ${l.name}${c.locked ? ` (${c.locked})` : ""}`,
-        pickLabel: `Ver ${l.name} en el mapa`,
-        selectable: c.selectable,
-        locked: c.locked,
-      };
-    });
-    const abierto = this.abierto && options.find((o) => o.id === this.abierto);
-    this.abiertoOpt = abierto || undefined;
-    if (!abierto) {
-      this.list.innerHTML = optionsHtml(options, { cls: "ss" });
-      markPicked(this.list, this.sel.picked);
-      return;
-    }
-    const level = this.levels.find((l) => l.id === abierto.id)!;
-    const back = `<button class="ss-volver" data-volver aria-label="Volver a todos los santuarios">‹ Todos los santuarios</button>`;
-    const donde = `<p class="ss-donde"><b aria-hidden="true">📍</b> ${esc(level.geo.donde)}</p>`;
-    this.list.innerHTML = `${back}${optionsHtml([abierto], { cls: "ss" })}${donde}<div class="ss-lugares">${this.lugaresHtml(abierto)}</div>`;
+    const puntos: { id: string; selectable: boolean; locked?: string }[] = [];
+    const html = [...this.levels]
+      .sort((a, b) => b.at.y - a.at.y)
+      .map((l) => {
+        const c = this.choices.find((x) => x.id === l.id)!;
+        const es = ESCENARIOS.filter((e) => e.nivel === l.id);
+        const lock = c.locked ? { locked: c.locked } : {};
+        const options: MapOption[] = es.length
+          ? es.map((e) => {
+              puntos.push({ id: e.id, selectable: c.selectable, ...lock });
+              const action = c.action === "Continuar" ? "Continuar" : "Entrar";
+              return { id: e.id, name: e.nombre, sub: e.donde, desc: e.desc, action, actionLabel: `${action}: ${e.nombre}${c.locked ? ` (${c.locked})` : ""}`, pickLabel: `Ver ${e.nombre} en el mapa`, selectable: c.selectable, ...lock };
+            })
+          : (puntos.push({ id: l.id, selectable: c.selectable, ...lock }),
+            [{ id: l.id, name: l.name, sub: l.geo.donde, desc: l.desc, action: "Entrar", actionLabel: `Entrar: ${l.name}${c.locked ? ` (${c.locked})` : ""}`, pickLabel: `Ver ${l.name} en el mapa`, selectable: c.selectable, ...lock }]);
+        return `<h3 class="ss-nivel">${l.number} · ${esc(l.name)} <small>Peligro ${esc(l.danger)}</small></h3>${optionsHtml(options, { cls: "ss" })}`;
+      })
+      .join("");
+    this.puntos = puntos;
+    this.list.innerHTML = html;
     markPicked(this.list, this.sel.picked);
-  }
-
-  /** The places of the open sanctuary, by chip, each with «Entrar» (or why not yet). */
-  private lugaresHtml(o: MapOption): string {
-    if (o.locked) return `<p class="ss-lugares-nota">Todavía no se puede entrar: ${esc(o.locked)}.</p>`;
-    const ls = this.lugares.get(o.id);
-    if (ls === undefined) return `<p class="ss-lugares-nota" role="status">Cargando sus lugares…</p>`;
-    if (ls === "error") return `<p class="ss-lugares-nota" role="alert">No se pudieron cargar sus lugares: entra con «${esc(o.action)}».</p>`;
-    if (!ls.length) return `<p class="ss-lugares-nota">Aún no tiene lugares en su Mapa: entra con «${esc(o.action)}».</p>`;
-    const grupos = new Map<string, LugarInicio[]>();
-    for (const l of ls) (grupos.get(l.category) ?? grupos.set(l.category, []).get(l.category)!).push(l);
-    const filas = (g: readonly LugarInicio[]) =>
-      optionsHtml(
-        g.map((l) => ({ id: l.id, name: l.label, desc: l.desc, icon: iconoCategoria(l.category), action: "Entrar", actionLabel: `Entrar en ${l.label}`, pickLabel: l.label })),
-        { cls: "ss-lugar", goAttr: "lugar" },
-      );
-    return `<h3 class="ss-lugares-titulo">Entrar en un lugar <small>${ls.length}</small></h3>${[...grupos]
-      .map(([c, g]) => `<details class="ss-grupo"><summary><i aria-hidden="true">${esc(iconoCategoria(c))}</i> ${esc(c || "Lugares")} <small>${g.length}</small></summary><div class="mw-list">${filas(g)}</div></details>`)
-      .join("")}`;
-  }
-
-  /** Show sanctuary `id`'s card and places (loading them the first time). */
-  private abrir(id: string): void {
-    this.abierto = id;
-    this.renderCards();
-    this.win.el.querySelector(".nav-side")?.scrollTo({ top: 0 });
-    this.win.draw();
-    if (this.lugares.has(id) || this.choices.find((c) => c.id === id)?.locked) return;
-    lugaresDe(id as LevelId).then(
-      (ls) => this.lugares.set(id, ls),
-      (e: unknown) => {
-        console.error("Lugares de", id, e);
-        this.lugares.set(id, "error");
-      },
-    ).finally(() => {
-      if (this.abierto !== id || this.win.settingsShown) return;
-      // Only the places change: the card, its «Jugar» and the scroll stay put under the finger.
-      const box = this.list.querySelector<HTMLElement>(".ss-lugares");
-      const o = box && this.abiertoOpt;
-      if (box && o) box.innerHTML = this.lugaresHtml(o);
-      else this.renderCards();
-    });
   }
 
   /**
@@ -222,11 +180,11 @@ export class StartScreen {
     box.innerHTML = `<h2 class="ss-saves-title">Partidas guardadas</h2><p class="ss-saves-help">Se guarda sola cada minuto, al llegar a un sitio, al acabar un reto, al despertar y al salir del juego.</p><div class="mw-list ss-saves-list">${[...rows, ...broken].join("") || `<p class="ss-saves-none">Todavía no hay ninguna partida guardada en este dispositivo.</p>`}</div><button class="ss-fresh" data-fresh${fresh ? "" : " disabled"}>Jugar sin partida guardada</button><small class="ss-fresh-help">${freshHelp}</small>`;
   }
 
-  /** The level a new game starts: the one picked, if it can be played; else the first that can. */
+  /** The level a new game starts: the picked escenario's, if it can be played; else the first that can. */
   private freshLevel(): Level | undefined {
-    const ok = (id: string | undefined) => this.choices.some((c) => c.id === id && !c.locked);
-    const id = ok(this.sel.picked) ? this.sel.picked : this.choices.find((c) => !c.locked)?.id;
-    return this.levels.find((l) => l.id === id);
+    const picked = this.levelOf(this.sel.picked);
+    if (picked && this.choices.some((c) => c.id === picked.id && !c.locked)) return picked;
+    return this.levels.find((l) => l.id === this.choices.find((c) => !c.locked)?.id);
   }
 
   private readonly onResize = () => this.win.visible && this.win.draw();
@@ -272,36 +230,19 @@ export class StartScreen {
       box?.querySelector<HTMLElement>("[data-fondo]")?.focus({ preventScroll: true });
       return;
     }
-    if (t.closest("[data-volver]")) {
-      this.abierto = undefined;
-      this.renderCards();
-      this.win.draw();
-      return;
-    }
-    const entrar = t.closest<HTMLElement>("[data-lugar]");
-    if (entrar && this.abierto) {
-      const level = this.levels.find((l) => l.id === this.abierto);
-      const ls = this.lugares.get(this.abierto);
-      const lugar = Array.isArray(ls) ? (ls as readonly LugarInicio[]).find((l) => l.id === entrar.dataset.lugar) : undefined;
-      if (!level || !lugar || this.choices.find((c) => c.id === level.id)?.locked) return;
-      // The newest kept game of this sanctuary that can be resumed (the list is newest first), else a new one.
-      const resume = this.saves.list().slots.find((s) => s.level === level.number && !this.saves.why(s));
-      this.play(level, resume ? { kind: "continuar", slot: resume, lugar } : { kind: "nueva", fresh: false, lugar });
-      return;
-    }
     const pick = t.closest<HTMLElement>("[data-pick]");
     if (pick) {
-      const id = pick.dataset.pick;
-      if (id && this.levels.some((l) => l.id === id) && this.abierto !== id && this.sel.pick(id)) this.abrir(id);
+      if (this.sel.pick(pick.dataset.pick)) this.mark(false);
       return;
     }
     const go = t.closest<HTMLElement>("[data-go]");
     if (!go) return;
     const r = this.sel.act(go.dataset.go);
-    const level = r.ok ? this.levels.find((l) => l.id === r.id) : undefined;
-    if (!level) return;
+    const level = r.ok ? this.levelOf(r.id) : undefined;
+    if (!r.ok || !level) return;
+    const e = escenario(r.id);
     const resume = this.latest && this.latest.level === level.number ? this.latest : undefined;
-    this.play(level, resume ? { kind: "continuar", slot: resume } : { kind: "nueva", fresh: false });
+    this.play(level, resume ? { kind: "continuar", slot: resume, ...(e ? { escenario: e } : {}) } : { kind: "nueva", fresh: false, ...(e ? { escenario: e } : {}) });
   }
 
   private onSavesClick(t: HTMLElement): void {
@@ -322,7 +263,8 @@ export class StartScreen {
     } else if (d.delNo !== undefined) this.confirming = undefined;
     else if (d.fresh !== undefined) {
       const level = this.freshLevel();
-      if (level) this.play(level, { kind: "nueva", fresh: true });
+      const e = escenario(this.sel.picked);
+      if (level) this.play(level, { kind: "nueva", fresh: true, ...(e && e.nivel === level.id ? { escenario: e } : {}) });
       return;
     } else return;
     this.renderSaves();
@@ -412,16 +354,53 @@ export class StartScreen {
     const box = this.win.canvas.getBoundingClientRect();
     const taken: Box[] = hint?.width ? [{ l: hint.left - box.left, r: hint.right - box.left, t: hint.top - box.top - 2, b: hint.bottom - box.top }] : [];
     // Each sanctuary, far ones first; one behind the Earth is dimmed (its number still says it).
-    const nodes = this.levels.map((l, i) => {
-      const p = P(geoXyz(l.geo.lat, l.geo.lon, l.geo.r));
-      const d = Math.hypot(p.x - c.x, p.y - c.y);
-      const hidden = p.depth < 0 && d < R;
-      return { l, c: this.choices[i]!, p: { ...p, gy: p.y }, hidden };
-    }).sort((a, b) => a.p.depth - b.p.depth);
-    for (const { l, c: ch, p, hidden } of nodes) {
-      g.globalAlpha = hidden || l.geo.r < 1 ? 0.6 : 1;
-      if (l.id === "sol") this.drawSun(g, p);
-      this.drawNode(g, l, ch.locked, ch.selectable, p, l.id === this.sel.picked);
+    // Each escenario's point (and the levels with none yet: 4, 5), far ones first.
+    const nodes = this.puntos
+      .map((q) => {
+        const e = escenario(q.id);
+        const l = this.levelOf(q.id)!;
+        const geo = e?.geo ?? l.geo;
+        const p = P(geoXyz(geo.lat, geo.lon, geo.r));
+        const hidden = p.depth < 0 && Math.hypot(p.x - c.x, p.y - c.y) < R;
+        return { id: q.id, l, nombre: e ? corto(e.nombre) : l.name.replace(/^Santuario /, ""), r: geo.r, c: this.choices.find((x) => x.id === l.id)!, p: { ...p, gy: p.y }, hidden };
+      })
+      .sort((a, b) => a.p.depth - b.p.depth);
+    // The escenarios of one sanctuary sit close (the ship under the trench floor, the kingdom over the island): pushed
+    // apart on the screen to be tapped, each with a thin line to where it really is.
+    const real = new Map(nodes.map((n) => [n.id, { x: n.p.x, y: n.p.y }]));
+    const visibles = nodes.filter((n) => !n.hidden);
+    for (let it = 0; it < 12; it++)
+      for (let i = 0; i < visibles.length; i++)
+        for (let j = i + 1; j < visibles.length; j++) {
+          const A = visibles[i]!.p;
+          const B = visibles[j]!.p;
+          const dx = B.x - A.x || 0.5 - (i % 2);
+          const dy = B.y - A.y || 0.5;
+          const d = Math.hypot(dx, dy);
+          const min = 30;
+          if (d >= min) continue;
+          const k = (min - d) / 2 / d;
+          visibles[i]!.p = { ...A, x: A.x - dx * k, y: A.y - dy * k };
+          visibles[j]!.p = { ...B, x: B.x + dx * k, y: B.y + dy * k };
+        }
+    g.strokeStyle = "#e6f6ff66";
+    g.lineWidth = 1;
+    for (const n of visibles) {
+      const q = real.get(n.id)!;
+      if (Math.hypot(q.x - n.p.x, q.y - n.p.y) < 2) continue;
+      g.beginPath();
+      g.moveTo(q.x, q.y);
+      g.lineTo(n.p.x, n.p.y);
+      g.stroke();
+      g.beginPath();
+      g.arc(q.x, q.y, 2, 0, Math.PI * 2);
+      g.fillStyle = "#e6f6ff99";
+      g.fill();
+    }
+    for (const n of nodes) {
+      g.globalAlpha = n.hidden || n.r < 1 ? 0.6 : 1;
+      if (n.id === "fotosfera") this.drawSun(g, n.p);
+      this.drawNode(g, n.id, n.l, n.c.locked, n.c.selectable, n.p, n.id === this.sel.picked);
       g.globalAlpha = 1;
     }
     this.drawLabels(g, nodes.filter((n) => !n.hidden), taken);
@@ -455,11 +434,11 @@ export class StartScreen {
     g.fill();
   }
 
-  private drawNode(g: CanvasRenderingContext2D, l: Level, locked: string | undefined, selectable: boolean, p: MapPoint, picked: boolean): void {
+  private drawNode(g: CanvasRenderingContext2D, id: string, l: Level, locked: string | undefined, selectable: boolean, p: MapPoint, picked: boolean): void {
     const r = l.state === "jugable" ? 11 : 9;
     const fill = l.state === "jugable" ? "#58d6ff" : l.state === "en-construccion" ? "#ffd27f" : "#5d6b73";
     g.beginPath();
-    if (l.id === "espacio") {
+    if (id === "espacio") {
       // Space: a ring for the orbit round its node.
       g.ellipse(p.x, p.y, r + 7, (r + 7) * 0.4, -0.3, 0, Math.PI * 2);
       g.strokeStyle = "#58d6ff88";
@@ -501,24 +480,27 @@ export class StartScreen {
     g.fillText(String(l.number), p.x, p.y + 0.5);
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
-    this.screen.push({ id: l.id, x: p.x, y: p.y });
+    this.screen.push({ id, x: p.x, y: p.y });
   }
 
   /**
    * The names beside the nodes: the picked one first, then the playable one, then the nearest; a name that would
    * cover one already written, or the hint, is left out (its node's number and its card still say it).
    */
-  private drawLabels(g: CanvasRenderingContext2D, nodes: readonly { l: Level; c: LevelChoice; p: MapPoint }[], taken: Box[]): void {
-    const rank = (n: { l: Level }) => (n.l.id === this.sel.picked ? 2 : n.l.state === "jugable" ? 1 : 0);
+  private drawLabels(g: CanvasRenderingContext2D, nodes: readonly { id: string; l: Level; nombre: string; c: LevelChoice; p: MapPoint }[], taken: Box[]): void {
+    const rank = (n: { id: string; l: Level }) => (n.id === this.sel.picked ? 2 : n.l.state === "jugable" ? 1 : 0);
     g.textBaseline = "middle";
     g.textAlign = "left";
     for (const n of [...nodes].sort((a, b) => rank(b) - rank(a) || b.p.depth - a.p.depth)) {
-      const picked = n.l.id === this.sel.picked;
+      const picked = n.id === this.sel.picked;
       const r = n.l.state === "jugable" ? 11 : 9;
-      const text = n.l.name.replace(/^Santuario /, "");
+      const text = n.nombre;
       g.font = `${picked ? "700 " : ""}12px system-ui, sans-serif`;
-      const x = n.p.x + r + 8;
-      const box = { l: x - 2, r: x + g.measureText(text).width + 2, t: n.p.y - 8, b: n.p.y + 8 };
+      const wText = g.measureText(text).width;
+      // On its left if it would go past the canvas' right edge.
+      const izq = n.p.x + r + 8 + wText > this.win.canvas.clientWidth - 4;
+      const x = izq ? n.p.x - r - 8 - wText : n.p.x + r + 8;
+      const box = { l: x - 2, r: x + wText + 2, t: n.p.y - 8, b: n.p.y + 8 };
       if (taken.some((o) => overlaps(box, o))) continue;
       taken.push(box);
       g.lineWidth = 3;

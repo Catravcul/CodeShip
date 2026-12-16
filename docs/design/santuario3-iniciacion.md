@@ -240,13 +240,19 @@ clic muestra las áreas, así es posible entrar directamente en un área desde e
   sitio (`Level.geo`: latitud, longitud y radio en radios terrestres): el 1 en el noreste de Groenlandia (glaciar 79N), el 2
   bajo la fosa de las Sandwich del Sur, el 3 sobre Galápagos, el 4 bajo el 1 y el 5 en el núcleo (nuestro, se ven a través
   del mar), el 6 en órbita sobre el lanzacohetes del 3 y el Sol fuera, sin escala.
-- **Al tocar un santuario** (en el globo o su tarjeta), la lista muestra su tarjeta («Jugar» o «Continuar», como antes),
-  dónde está, y **sus lugares** por chips plegables, cada uno con «Entrar». Son los mismos del Mapa de su escena, de la
-  misma función: `lugaresInicioS1` (1), `lugaresInicioS23` (2 y 3, sobre `lugaresDelMapa`), `lugaresInicioSol` (8,
-  `NODOS_SOL`) y `lugaresInicioEspacio` (6: la Starship, la estación y el módulo). «‹ Todos los santuarios» vuelve.
-- **Entrar** (`src/ui/lugar-inicio.ts`): boot.ts deja el lugar antes de cargar la escena (en el 3, también su zona); en su
-  primer fotograma la escena hace el «Ir» de su Mapa con teletransporte (`settings.deUnSalto`, sin cambiar lo elegido). Con
-  una partida guardada de ese santuario, entra en ella; si no, una nueva.
+- **Un punto por escenario** (Berón 21:07, manda sobre la lista de lugares de las 19:18: «cada sanctuary tiene varios
+  escenarios… mostremos directamente los puntos… de cada escenario… solo la opción de ir a cualquier escenario»):
+  `levels/data/escenarios.ts` `ESCENARIOS`, los mismos que las portadas (`PORTADAS`, prueba `ui/escenarios.test.ts`): el
+  glaciar y la sabana (1), la nave de agua, la planta nuclear y el fondo de la fosa (2), el reino y la isla (3), la órbita
+  (6) y la fotosfera (8); el 4 y el 5, puntos apagados. Los de un mismo santuario se separan en la pantalla, con una línea
+  a su sitio. La lista, por santuario, con «Entrar» («Continuar» con una partida de ese santuario).
+- **Cada escenario se carga solo** («cada escenario debe ser independiente para cargarse directamente desde la portada»):
+  boot.ts `cargarEscenario`. El hielo, la nave, el reino o la isla, la órbita y el Sol, su página como siempre; la sabana,
+  la planta y el fondo, en `src/escena-suelta.ts`, que los abre sin cargar el hielo ni la nave: las mismas escenas (la del 2
+  con el mismo `CompuertaHost`), con todos los controles globales, el grimorio, la hoja de retos (`ui/reto-hoja.ts`,
+  compartida con la nave) y un Mapa con sus sitios y los otros escenarios de su santuario. Salir por la compuerta o ir a
+  otro escenario carga el suyo con la misma ranura (`escena-suelta-estado.ts`; a la nave, delante de esa compuerta). Dentro
+  de su santuario se sigue pasando de uno a otro como antes (la compuerta, el Mapa del hielo).
 
 ### 5.1 Cómo se ve (móvil, 390 × 664)
 

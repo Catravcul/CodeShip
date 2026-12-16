@@ -90,20 +90,3 @@ export function firstPick(levels: readonly Level[], choices: readonly LevelChoic
   if (ok(first)) return first;
   return [...levels].sort((a, b) => b.at.y - a.at.y).find((l) => ok(l.id))?.id;
 }
-
-/**
- * A place of a sanctuary one can start the game in, straight from the world map (Berón 2026-12-16: «al hacer clic
- * muestra las áreas, así es posible entrar directamente en un área desde el principio»): the same places as the
- * sanctuary's own Mapa (its id is the Mapa's), with what the start screen needs to load its zone.
- */
-export interface LugarInicio {
-  readonly id: string;
-  readonly label: string;
-  readonly desc: string;
-  /** Its chip of the Mapa («Pisos», «Animales»…), which gives its icon. */
-  readonly category: string;
-  /** The 3: the zone it is in (the kingdom of the clouds or the island), loaded from the start. */
-  readonly zona?: "reino" | "isla";
-  /** The 3: its way point, where she appears in her zone. */
-  readonly punto?: string;
-}

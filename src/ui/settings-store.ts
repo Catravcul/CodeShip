@@ -56,20 +56,6 @@ class SettingsStore {
     this.apply();
   }
 
-  /**
-   * Run `fn` as if «Teletransporte» were chosen, without changing the stored choice (entering a place straight from the
-   * world map, Berón 2026-12-16: she appears there, whatever the player chose for «Ir»).
-   */
-  deUnSalto(fn: () => void): void {
-    const was = this.s.taskTravel;
-    this.s = { ...this.s, taskTravel: "teletransporte" };
-    try {
-      fn();
-    } finally {
-      this.s = { ...this.s, taskTravel: was };
-    }
-  }
-
   /** The settings as stored (a saved game keeps them: docs/design/partidas.md). */
   serialized(): string {
     return serializeSettings(this.value);

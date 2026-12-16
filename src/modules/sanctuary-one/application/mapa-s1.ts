@@ -8,7 +8,6 @@ import { TRUNK_HALF } from "../data/paso";
 import { model } from "../data/catalog";
 import { chipInteres, type ChipInteres } from "@modules/aerial-sanctuary/domain/area-category";
 import type { PlanoCosa, PlanoHuella } from "@modules/tasks/application/plano";
-import type { LugarInicio } from "@modules/levels/domain/level";
 import { AREA2_S1 } from "../data/segunda-area";
 
 /**
@@ -42,17 +41,6 @@ export const AREA2_PREFIJO = "area2:";
 
 /** Un sitio de la segunda área en el Mapa: su id y su nombre (con el chip del área). */
 export const lugarArea2 = (q: { readonly id: string; readonly nombre: string }): { id: string; label: string } => ({ id: `${AREA2_PREFIJO}${q.id}`, label: `${q.nombre} (${AREA2_S1.chip})` });
-
-/**
- * Los lugares del 1 para entrar desde el mapa del mundo (Berón 2026-12-16): los mismos del Mapa de la escena
- * (`destinosS1` y los de la segunda área), con su chip.
- */
-export function lugaresInicioS1(L: Pick<S1Layout, "areas">): LugarInicio[] {
-  return [
-    ...destinosS1(L).map((a) => ({ id: a.id, label: etiquetaS1(a), desc: a.desc, category: chipS1(a) })),
-    ...AREA2_S1.sitios().map((q) => ({ ...lugarArea2(q), desc: q.desc, category: AREA2_S1.chip })),
-  ];
-}
 
 /** Dónde deja «Ir» en un área (A2): tras su puerta en un piso o un anillo; si no tiene, su punto (el centro de un casquete, el agua). */
 export function llegadaS1(a: Area): Place {

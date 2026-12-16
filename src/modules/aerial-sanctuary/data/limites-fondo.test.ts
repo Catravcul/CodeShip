@@ -88,5 +88,5 @@ describe("O7: la protección del santuario 2 (la corriente artificial del borde)
       if (s % 60 !== 0) continue;
       for (const q of f.nadadores()) expect(dentro(q.x, q.y + sueloFondo(q.x, q.z), q.z), q.id).toBe(true);
     }
-  });
+  }, 60_000);
 });

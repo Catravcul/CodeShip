@@ -122,14 +122,15 @@ export function tipoTerreno(x: number, z: number): TipoTerreno {
 export const defTerreno = (id: TipoTerreno): DefTerreno => TIPOS_TERRENO.find((t) => t.id === id)!;
 
 /**
- * El cono del volcán (src/fondo-hadal.ts lo dibuja con esto): un cono de basalto con la base 10 m bajo el terreno de su
- * centro, para que asiente en la pared (m; −∞ fuera de él).
+ * El cono del volcán (src/fondo-hadal.ts lo dibuja con esto): un cono de basalto que se alza `alto` m desde `base` (el
+ * fondo de la cuenca) con `r` m de radio (O6: el tamaño del cono de Kemp); contra la pared, la pared sobresale de él
+ * (m; −∞ fuera de él).
  */
 export function alturaVolcan(x: number, z: number): number {
   const V = FOSA.volcan;
   const d = Math.hypot(x - V.x, z - V.z);
   if (d >= V.r) return -Infinity;
-  return alturaFosa(V.x, V.z) - 10 + V.alto * (1 - d / V.r);
+  return V.base + V.alto * (1 - d / V.r);
 }
 
 /** La compuerta (src/fondo-hadal.ts `compuerta`): su losa de hormigón con la boca y sus dos hojas abiertas a los lados. */

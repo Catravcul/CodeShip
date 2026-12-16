@@ -3,12 +3,13 @@ import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
-import { ESPECIES_HADAL, FIJOS_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, escalaHadal, especieHadal, faunaHadalPlan, fijoHadal, largoDibujoHadal, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
-import { colocarFijosHadal, colocarXenofioforos, type FijoColocado } from "@modules/aerial-sanctuary/application/fondo-rico";
+import { CHIMENEAS_HADAL, ESPECIES_HADAL, FIJOS_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, escalaHadal, especieHadal, faunaHadalPlan, fijoHadal, largoDibujoHadal, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { colocarFijosHadal, colocarXenofioforos, llegadaFondo, type FijoColocado } from "@modules/aerial-sanctuary/application/fondo-rico";
 import { TIPOS_TERRENO, alturaFosa, alturaVolcan, sueloFondo, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { FENOMENOS_BORDE, LIMITES_FONDO, OLA_TECHO } from "@modules/aerial-sanctuary/data/limites-fondo";
-import { dentroDelTope, empujeBorde, intensidadBorde, radioTope } from "@modules/aerial-sanctuary/domain/limites-fondo";
+import { dentroDelTope, empujeBorde, mecerBorde, nivelBorde, radioTope, type NivelBorde } from "@modules/aerial-sanctuary/domain/limites-fondo";
 import { TorbellinosVista } from "./adapters/three/fondo-torbellinos";
+import { CampoChimeneas } from "./adapters/three/fondo-chimeneas";
 import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -75,9 +76,10 @@ const DIA_POR_S = 1 / 2400;
 /** J1: cada capa de las olas internas, una rejilla de partículas de 110 m alrededor de ella (nuestro). */
 const OLA_LADO = 56;
 const OLA_ANCHO = 110;
-const OLA_PASO = OLA_ANCHO / OLA_LADO;
 /** Las láminas que se dibujan: las tres olas internas (J1) y, arriba, la gran ola interna del borde (Berón 2026-12-16). */
 const CAPAS_VISTAS = [...CAPAS_OLAS, OLA_TECHO] as const;
+/** O7: la gran ola, una lámina más ancha (480 m) para que se vea ondular entera (una ola de 320 m); las de J1, 110 m. */
+const rejillaOla = (c: (typeof CAPAS_VISTAS)[number]): { lado: number; ancho: number } => (c === OLA_TECHO ? { lado: 110, ancho: 480 } : { lado: OLA_LADO, ancho: OLA_ANCHO });
 /** La meseta de fuera de la fosa: celdas de 40 m alineadas con el borde de la malla fina (nuestro). */
 const MESETA_PASO = 40;
 
@@ -177,9 +179,14 @@ class FondoHadal implements EscenaCompuerta {
   private readonly olas: THREE.Points[] = [];
   /** Berón 2026-12-16: los torbellinos del borde y si ya se avisó de ellos (o de la gran ola, o de tocar al guardián). */
   private torbellinos!: TorbellinosVista;
-  private avisoBorde = false;
+  /** O7: el último nivel de la escalada que se avisó (0 en la calma). */
+  private avisoBorde: NivelBorde = 0;
+  /** O7: lo que la mece ahora la corriente del borde (0–1, suavizado). */
+  private mece = 0;
   private avisoGuardian = false;
   private readonly chimLuz: THREE.PointLight[] = [];
+  /** O6: el campo de chimeneas (su humo se mueve en `frame`). */
+  private campoChimeneas?: CampoChimeneas;
   private yaw = Math.PI;
   private pitch = -0.15;
   private sube = 0;
@@ -253,7 +260,7 @@ class FondoHadal implements EscenaCompuerta {
       this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
       this.nadadora.name = "nadadora";
       this.nadadora.add(this.yo.root);
-      this.nado = new NadoFondo(sueloFondo, FOSA.compuerta.x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, FOSA.compuerta.z + 6, this.yaw, host.marchas);
+      this.nado = new NadoFondo(sueloFondo, llegadaFondo().x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, llegadaFondo().z, this.yaw, host.marchas);
       this.nadadora.position.set(this.nado.body.x, this.nado.body.y, this.nado.body.z);
       this.prev.copy(this.nadadora.position);
       this.pitch = -0.25;
@@ -327,8 +334,9 @@ class FondoHadal implements EscenaCompuerta {
     s.add(this.nieve);
     this.capasOlas(dpr);
     // Berón 2026-12-16: los torbellinos del borde (data/limites-fondo.ts), en vez de una pared.
-    this.torbellinos = new TorbellinosVista(LIMITES_FONDO, sueloFondo, puntosRedondos({ size: 1.4, vertexColors: true, blending: THREE.AdditiveBlending }, 14 * dpr));
-    s.add(this.torbellinos.points);
+    // O7: más grandes y vistos de más lejos; y la corriente alrededor de ella (`estela`) en cuanto la mece.
+    this.torbellinos = new TorbellinosVista(LIMITES_FONDO, sueloFondo, puntosRedondos({ size: 2.6, vertexColors: true }, 24 * dpr), puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr));
+    s.add(this.torbellinos.points, this.torbellinos.estela);
     this.montarUi();
     // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
     // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
@@ -456,36 +464,15 @@ class FondoHadal implements EscenaCompuerta {
     return g;
   }
 
-  /** Las chimeneas: oscuras, con su tapete blanco de bacterias y un brillo rojo débil en la boca (White et al. 2002). */
+  /**
+   * Las chimeneas (O6): un campo de chimeneas negras a escala real, con su humo negro, sus repisas, su brillo rojo débil
+   * en la boca (White et al. 2002) y el halo de tapetes de bacterias (adapters/three/fondo-chimeneas.ts).
+   */
   private chimeneas(): THREE.Group {
-    const g = new THREE.Group();
-    g.name = "fosa-chimeneas";
-    const roca = new THREE.MeshStandardMaterial({ color: 0x2c2824, roughness: 0.95 });
-    const tapete = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 1 });
-    const boca = new THREE.MeshBasicMaterial({ color: 0x5a1606, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-    const humo = new THREE.MeshBasicMaterial({ color: 0x0c0c0c, transparent: true, opacity: 0.45, depthWrite: false });
-    for (const ch of FOSA.chimeneas) {
-      const y0 = alturaFosa(ch.x, ch.z);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 2.2, ch.alto, 8), roca);
-      m.position.set(ch.x, y0 + ch.alto / 2, ch.z);
-      g.add(m);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), boca);
-      b.position.set(ch.x, y0 + ch.alto + 0.2, ch.z);
-      g.add(b);
-      const l = new THREE.PointLight(0xff3a10, 0.8, 9, 2);
-      l.position.copy(b.position);
-      g.add(l);
-      this.chimLuz.push(l);
-      const p = new THREE.Mesh(new THREE.ConeGeometry(3, 18, 8, 1, true), humo);
-      p.rotation.x = Math.PI;
-      p.position.set(ch.x, y0 + ch.alto + 9, ch.z);
-      g.add(p);
-      const t = new THREE.Mesh(new THREE.CircleGeometry(9, 16), tapete);
-      t.rotation.x = -Math.PI / 2;
-      t.position.set(ch.x, y0 + 0.15, ch.z);
-      g.add(t);
-    }
-    return g;
+    const dpr = this.host.renderer.getPixelRatio();
+    this.campoChimeneas = new CampoChimeneas(FOSA.chimeneas, sueloFondo, puntosRedondos({ size: 1.6, vertexColors: true, opacity: 0.8 }, 22 * dpr));
+    this.chimLuz.push(...this.campoChimeneas.luces);
+    return this.campoChimeneas.root;
   }
 
   /**
@@ -499,14 +486,15 @@ class FondoHadal implements EscenaCompuerta {
     g.name = "fosa-volcan";
     const V = FOSA.volcan;
     const VS = VOLCAN_SUBMARINO;
-    const y0 = alturaFosa(V.x, V.z) - 10;
+    // O6: from the basin's floor (`base`), at the size of Kemp's cone (250 m × 1 km).
+    const y0 = V.base;
     const cima = y0 + V.alto;
     const h01 = (i: number, k: number): number => {
       const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
       return v - Math.floor(v);
     };
     // The cone: dark basalt, lumpy (a low cone whose surface is the pillows themselves).
-    const cg = new THREE.ConeGeometry(V.r, V.alto, 36, 10, true);
+    const cg = new THREE.ConeGeometry(V.r, V.alto, 64, 24, true);
     {
       // Berón 2026-12-16 (nothing buried): its surface is the one the fauna and the forest stand on
       // (domain/terreno-fosa.ts `alturaVolcan`, part of `sueloFondo`); the pillows make it lumpy.
@@ -538,31 +526,32 @@ class FondoHadal implements EscenaCompuerta {
       const a = 2 * Math.PI * h01(i, 2);
       const rho = V.r * u + 1.2;
       const y = cima - u * V.alto + 0.6;
-      const L = 4.5 + 4 * h01(i, 3);
+      const L = 6 + 7 * h01(i, 3);
       // Each pillow lies down the slope (longer than wide), its skin glassy and cracked.
       e.set(0.4 * (h01(i, 5) - 0.5), -a, Math.atan2(V.alto, V.r));
       q.setFromEuler(e);
-      M.compose(new THREE.Vector3(V.x + Math.cos(a) * rho, y, V.z + Math.sin(a) * rho), q, new THREE.Vector3(L * 0.55, L, L * 0.6));
+      // O6: squashed and half sunk in the slope (pillows lie down, they don't stand).
+      M.compose(new THREE.Vector3(V.x + Math.cos(a) * rho, y - 0.9 - L * 0.1, V.z + Math.sin(a) * rho), q, new THREE.Vector3(L, L * 0.42, L * 0.7));
       pm.setMatrixAt(i, M);
       pm.setColorAt(i, col.setHSL(0.06, 0.1, 0.05 + 0.04 * h01(i, 4)));
     }
     g.add(pm);
-    // The flow: glowing pillows from the vent down the slope that faces the trench, cooling to red as they go.
-    for (let i = 0; i < 40; i++) {
-      const u = i / 40;
-      const a = 0.35 + Math.sin(i * 2.3) * 0.22;
+    // The flow: glowing pillows from the vent down the slope that faces the hatch (O6), cooling to red as they go.
+    for (let i = 0; i < 90; i++) {
+      const u = i / 90;
+      const a = 1.1 + Math.sin(i * 2.3) * 0.12;
       const y = cima - 1 - u * V.alto * 0.75;
       const rho = (V.r * (cima - y)) / V.alto + 1;
       // Sin niebla: su luz se ve de lejos en el agua negra (la del agua la apaga despacio; nuestro, para encontrarlo).
       const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(0.02 + 0.05 * ((i * 0.37) % 1), 1, 0.45 - 0.25 * u), fog: false });
       this.lava.push(mat);
-      const p = new THREE.Mesh(new THREE.SphereGeometry(3.2 - u * 1.4, 10, 8), mat);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(7 - u * 3.5, 10, 8), mat);
       p.scale.y = 0.55;
       p.position.set(V.x + Math.sin(a) * rho, y, V.z + Math.cos(a) * rho);
       g.add(p);
     }
     // The vent, glowing in its crater.
-    const boca = new THREE.Mesh(new THREE.CircleGeometry(5, 20), new THREE.MeshBasicMaterial({ color: 0xff6a18, fog: false }));
+    const boca = new THREE.Mesh(new THREE.CircleGeometry(12, 24), new THREE.MeshBasicMaterial({ color: 0xff6a18, fog: false }));
     boca.rotation.x = -Math.PI / 2;
     boca.position.set(V.x, cima - 0.5, V.z);
     boca.name = "volcan-boca";
@@ -576,9 +565,9 @@ class FondoHadal implements EscenaCompuerta {
       const rho = V.r * (0.85 + 0.45 * h01(i, 8));
       const x = V.x + Math.cos(a) * rho;
       const z = V.z + Math.sin(a) * rho;
-      const sz = 0.5 + 1.8 * h01(i, 9) ** 2;
+      const sz = 0.8 + 3.5 * h01(i, 9) ** 2;
       e.set(h01(i, 10) * 3, h01(i, 11) * 3, 0);
-      M.compose(new THREE.Vector3(x, alturaFosa(x, z) + sz * 0.3, z), q.setFromEuler(e), new THREE.Vector3(sz, sz * 0.7, sz));
+      M.compose(new THREE.Vector3(x, sueloFondo(x, z) + sz * 0.3, z), q.setFromEuler(e), new THREE.Vector3(sz, sz * 0.7, sz));
       pom.setMatrixAt(i, M);
       pom.setColorAt(i, h01(i, 12) < 0.6 ? col.setHSL(0.1, 0.08, 0.55 + 0.15 * h01(i, 13)) : col.setHSL(0.05, 0.05, 0.12));
     }
@@ -606,7 +595,7 @@ class FondoHadal implements EscenaCompuerta {
     this.ceniza.frustumCulled = false;
     g.add(this.ceniza);
     this.columna(0);
-    const luz = new THREE.PointLight(0xff3008, 3000, 220, 1.2);
+    const luz = new THREE.PointLight(0xff3008, 3000, 600, 1.2);
     luz.position.set(V.x, cima + 6, V.z);
     g.add(luz);
     return { g, luz };
@@ -620,7 +609,7 @@ class FondoHadal implements EscenaCompuerta {
   private columna(t: number): void {
     const V = FOSA.volcan;
     const VS = VOLCAN_SUBMARINO;
-    const cima = alturaFosa(V.x, V.z) - 10 + V.alto;
+    const cima = V.base + V.alto;
     const H = VS.columnaM;
     for (const [pts, n, vel, abre, brillo] of [
       [this.burbujas, VS.nBurbujas, 2.2, 0.12, [1, 0.62, 0.35]],
@@ -632,7 +621,7 @@ class FondoHadal implements EscenaCompuerta {
       for (let i = 0; i < n; i++) {
         const f = (i * 0.618034) % 1;
         const h = (f * H + vel * t * (0.8 + 0.4 * ((i * 0.37) % 1))) % H;
-        const r = 2 + abre * h * (0.4 + 0.6 * ((i * 0.7548) % 1));
+        const r = 5 + abre * h * (0.4 + 0.6 * ((i * 0.7548) % 1));
         const a = i * 2.399963 + 0.3 * Math.sin(t * 1.3 + i);
         p.setXYZ(i, V.x + Math.cos(a) * r + 0.18 * h * abre, cima + h, V.z + Math.sin(a) * r);
         const k = Math.exp(-h / (H * 0.35));
@@ -725,18 +714,20 @@ class FondoHadal implements EscenaCompuerta {
    * distinta densidad, alrededor de ella, que sube y baja con la ola (se mueve en `frame`).
    */
   private capasOlas(dpr: number): void {
-    const n = OLA_LADO * OLA_LADO;
     for (const c of CAPAS_VISTAS) {
+      const { lado, ancho } = rejillaOla(c);
+      const n = lado * lado;
+      const paso = ancho / lado;
       const pos = new Float32Array(n * 3);
       const j = (i: number, k: number): number => {
         const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         return v - Math.floor(v);
       };
-      for (let i = 0; i < n; i++) pos.set([((i % OLA_LADO) + j(i, 1)) * OLA_PASO - OLA_ANCHO / 2, c.alturaM, (Math.floor(i / OLA_LADO) + j(i, 2)) * OLA_PASO - OLA_ANCHO / 2], i * 3);
+      for (let i = 0; i < n; i++) pos.set([((i % lado) + j(i, 1)) * paso - ancho / 2, c.alturaM, (Math.floor(i / lado) + j(i, 2)) * paso - ancho / 2], i * 3);
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       // The giant wave of the edge, denser-looking and bluer (Berón 2026-12-16: a natural limit you can see).
-      const p = new THREE.Points(g, c === OLA_TECHO ? puntosRedondos({ color: 0x9cc8e8, size: 0.6, opacity: 0.95 }, 8 * dpr) : puntosRedondos({ color: 0xd4dee2, size: 0.3, opacity: 0.85 }, 5 * dpr));
+      const p = new THREE.Points(g, c === OLA_TECHO ? puntosRedondos({ color: 0xa8d4f0, size: 3, opacity: 0.95 }, 12 * dpr) : puntosRedondos({ color: 0xd4dee2, size: 0.3, opacity: 0.85 }, 5 * dpr));
       p.frustumCulled = false;
       p.name = `ola-interna-${c.id}`;
       this.olas.push(p);
@@ -799,11 +790,12 @@ class FondoHadal implements EscenaCompuerta {
 <p><b>Sin plantas.</b> Sin luz no hay fotosíntesis: la «flora» del fondo son los tapetes de bacterias de las chimeneas, los xenofióforos (protistas gigantes) sobre el sedimento y el bosque de animales fijos: ${FIJOS_HADAL.map((f) => f.nombre.replace(/^una? /, "")).join(", ")}.</p>
 <p><b>Un fondo cuidado.</b> Los residentes del santuario lo cuidan: tiene el triple de fauna que la regla de animales por persona y más especies que una fosa salvaje (las que no se han visto en esta fosa son de su profundidad o del océano Austral: licencia). Los puntos de luz azul verdosa son los animales que dan luz: se encienden al rozarlos.</p>
 <p><b>El terreno</b> (real; la forma, nuestra):</p><ul>${TIPOS_TERRENO.map((t) => `<li><b>${t.nombre}</b>: ${t.que}.</li>`).join("")}</ul>
-<p><b>El volcán</b>, como West Mata (2009), el primero que se vio en erupción en el fondo: un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
+<p><b>Las chimeneas</b>, a escala real: un campo como el E2 de la dorsal de Escocia del Este (chimeneas de 2 a ${CHIMENEAS_HADAL.alturaE2.value} m, humo negro a ~350 °C; real) alrededor de una torre de ${CHIMENEAS_HADAL.torre.value} m como Godzilla (la mayor vista, en el Pacífico: licencia). El humo negro son sulfuros que precipitan al tocar el agua fría; a su pie, derrubios de sulfuro y un halo de tapetes de bacterias. Gusanos tubícolas no hay: en estas fuentes no se han visto (mandan el cangrejo yeti Kiwa, lapas y percebes).</p>
+<p><b>El volcán</b>, del tamaño del cono de la caldera Kemp de este mismo arco (~${fmt(VOLCAN_SUBMARINO.tamano.value.altoM)} m de alto y ~${fmt(VOLCAN_SUBMARINO.tamano.value.anchoM)} m de ancho; real), en erupción como West Mata (2009), el primero que se vio en erupción en el fondo (licencia aquí): un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
 <p><b>Las olas internas.</b> Donde un agua más densa queda bajo otra (aquí, el agua antártica de fondo), su límite ondula: olas lentas de decenas de metros. Se ven en las láminas de partículas (${CAPAS_OLAS.map((c) => `${c.nombre.toLowerCase()}, a ~${fmt(c.alturaM)} m`).join("; ")}) que suben y bajan; de verdad tardan una o dos horas, aquí ${OLAS_INTERNAS.rapidez} veces más deprisa.</p>
-<p><b>Hasta dónde se nada.</b> No hay paredes: en el borde, un anillo de torbellinos levanta el sedimento y enciende el plancton, y su corriente te devuelve hacia dentro y te arrastra de lado; arriba, la gran ola interna te baja. Cuanto más entras, más fuerte; a tu marcha te paras donde la corriente te iguala. Todo el guardián ronda dentro, en agua tranquila: el Mapa te lleva bajo su vientre. Los fenómenos son reales (${FENOMENOS_BORDE.torbellinos.value}; ${FENOMENOS_BORDE.olaGigante.value}); su fuerza y su anillo, ficción.</p>
+<p><b>Hasta dónde se nada: la protección del santuario.</b> No hay paredes: en el borde, una corriente artificial (la protección del santuario 2) imita un anillo de torbellinos que levanta el sedimento y enciende el plancton, y arriba la gran ola interna. Va en escalada: primero el agua te mece y te empuja suave, luego los torbellinos te empujan hacia dentro y de lado, y al final te devuelven; arriba, la ola te baja. Los animales nunca entran en ella. Cuanto más entras, más fuerte; a tu marcha te paras donde la corriente te iguala. Todo el guardián ronda dentro, en agua tranquila: el Mapa te lleva bajo su vientre. Los fenómenos son reales (${FENOMENOS_BORDE.torbellinos.value}; ${FENOMENOS_BORDE.olaGigante.value}); su fuerza y su anillo, ficción.</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales, dibujados al doble como toda la flora y la fauna de fuera. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
-<p><small>${TIPOS_TERRENO[0]!.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FENOMENOS_BORDE.torbellinos.source}<br>${FENOMENOS_BORDE.olaGigante.source}<br>${FOSA.source}</small></p>` };
+<p><small>${TIPOS_TERRENO[0]!.source}<br>${CHIMENEAS_HADAL.alturaE2.source}<br>${CHIMENEAS_HADAL.torre.source}<br>${CHIMENEAS_HADAL.gusanosTubicolas.source}<br>${VOLCAN_SUBMARINO.tamano.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FENOMENOS_BORDE.torbellinos.source}<br>${FENOMENOS_BORDE.olaGigante.source}<br>${FOSA.source}</small></p>` };
   }
 
 
@@ -916,6 +908,18 @@ class FondoHadal implements EscenaCompuerta {
     cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
     const o = this.primera ? cam.position : sub.position;
     cam.lookAt(o.x + fx * 24 * cp, o.y + Math.sin(this.pitch) * 24, o.z + fz * 24 * cp);
+    // O7: the edge's current rocks her and the camera, more and more as she goes in (it eases in and out: no jolt).
+    const objetivo = mecerBorde(LIMITES_FONDO, sub.position.x, sub.position.y, sub.position.z);
+    this.mece += (objetivo - this.mece) * Math.min(1, dt * 1.5);
+    if (this.mece > 1e-3) {
+      const m = this.mece;
+      const ola = Math.sin(this.t * 1.1) + 0.5 * Math.sin(this.t * 2.3 + 1);
+      cam.position.x += -fz * 1.2 * m * ola;
+      cam.position.z += fx * 1.2 * m * ola;
+      cam.position.y += 0.8 * m * Math.sin(this.t * 1.7 + 0.5);
+      cam.rotateZ(0.16 * m * Math.sin(this.t * 0.9));
+    }
+    if (nado) this.nadadora.rotation.z = 0.25 * this.mece * Math.sin(this.t * 1.3);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
     const pa = this.plancton.geometry.getAttribute("position") as THREE.BufferAttribute;
     const ca = this.plancton.geometry.getAttribute("color") as THREE.BufferAttribute;
@@ -956,6 +960,7 @@ class FondoHadal implements EscenaCompuerta {
     na.needsUpdate = true;
     // J1: las olas internas: cada lámina, alrededor de ella, a la altura de su límite en ese punto y ese segundo.
     CAPAS_VISTAS.forEach((c, k) => {
+      const OLA_ANCHO = rejillaOla(c).ancho;
       const oa = this.olas[k]!.geometry.getAttribute("position") as THREE.BufferAttribute;
       for (let i = 0; i < oa.count; i++) {
         let x = oa.getX(i);
@@ -974,19 +979,29 @@ class FondoHadal implements EscenaCompuerta {
     // La lava late; las chimeneas parpadean apenas.
     const k = 0.75 + 0.25 * Math.sin(this.t * 1.7) * Math.sin(this.t * 0.6 + 1);
     this.lavaLuz.intensity = 120 * k;
-    this.lava.forEach((m, i) => m.color.setHSL(0.02 + 0.04 * ((i * 0.37) % 1), 1, (0.34 + 0.16 * Math.sin(this.t * 2 + i)) * (1 - i / 70)));
-    this.chimLuz.forEach((l, i) => (l.intensity = 0.7 + 0.2 * Math.sin(this.t * 5 + i * 2)));
+    this.lava.forEach((m, i) => m.color.setHSL(0.02 + 0.04 * ((i * 0.37) % 1), 1, (0.34 + 0.16 * Math.sin(this.t * 2 + i)) * (1 - i / 150)));
+    this.chimLuz.forEach((l, i) => (l.intensity = (0.8 + 0.2 * Math.sin(this.t * 5 + i * 2)) * ((l.userData.base as number | undefined) ?? 1)));
+    this.campoChimeneas?.update(this.t);
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
     // Berón 2026-12-16: the edge (whirlpools and the giant wave) and touching the guardian.
     this.torbellinos.update(this.t, sub.position);
-    const borde = intensidadBorde(LIMITES_FONDO, sub.position.x, sub.position.y, sub.position.z);
-    if (borde > 0.03 && !this.avisoBorde) {
-      this.avisoBorde = true;
-      const arriba = sub.position.y > LIMITES_FONDO.techoCalma;
-      this.say(arriba ? "La gran ola interna te baja: más arriba no se pasa (olas internas reales, aquí exageradas)." : "Los torbellinos del borde te devuelven: más allá no se pasa (remolinos del fondo reales, aquí exagerados).", 5);
-    } else if (borde === 0) this.avisoBorde = false;
+    // O7: the sanctuary's protection, in escalation: it rocks her, then pushes, then turns her back; each step said once.
+    const P = sub.position;
+    this.torbellinos.corriente(dt, P, this.mece, empujeBorde(LIMITES_FONDO, P.x, P.y, P.z));
+    const nivel = nivelBorde(LIMITES_FONDO, P.x, P.y, P.z);
+    if (nivel > this.avisoBorde) {
+      const arriba = P.y > LIMITES_FONDO.techoCalma;
+      const que = arriba ? "la gran ola interna" : "los torbellinos";
+      const textos: Record<1 | 2 | 3, string> = {
+        1: `El agua empieza a mecerte: es la protección del santuario, una corriente artificial (${que}) que crece si sigues. Los animales no pasan de aquí.`,
+        2: arriba ? "La gran ola interna te empuja hacia abajo, cada vez más." : "Los torbellinos te empujan hacia dentro y de lado, cada vez más.",
+        3: arriba ? "La gran ola interna te baja: más arriba no se pasa (la protección del santuario)." : "La corriente te devuelve: más allá no se pasa (la protección del santuario).",
+      };
+      this.say(textos[nivel as 1 | 2 | 3], 5);
+    }
+    if (nivel === 0 || nivel > this.avisoBorde) this.avisoBorde = nivel;
     const toca = distanciaAlGuardian(this.t, sub.position, this.guardian.ronda) < 6;
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);
     this.avisoGuardian = toca;

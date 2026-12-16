@@ -72,7 +72,7 @@ describe("el suelo de lo que se posa (Berón 2026-12-16: ni flotando ni enterrad
   it("el suelo es el terreno, salvo sobre el volcán (su cono) y la compuerta (su losa y sus hojas)", () => {
     expect(sueloFondo(300, 40)).toBe(alturaFosa(300, 40));
     const V = FOSA.volcan;
-    expect(sueloFondo(V.x, V.z)).toBeCloseTo(alturaFosa(V.x, V.z) - 10 + V.alto, 6);
+    expect(sueloFondo(V.x, V.z)).toBeCloseTo(Math.max(alturaFosa(V.x, V.z), V.base + V.alto), 6);
     expect(sueloFondo(V.x + V.r * 0.5, V.z)).toBeGreaterThan(alturaFosa(V.x + V.r * 0.5, V.z) + 20);
     expect(alturaVolcan(V.x + V.r + 1, V.z)).toBe(-Infinity);
     const C = FOSA.compuerta;

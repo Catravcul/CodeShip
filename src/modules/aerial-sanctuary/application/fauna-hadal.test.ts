@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FaunaHadal } from "./fauna-hadal";
 import { apoyoDe } from "./fondo-rico";
-import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, escalaHadal, faunaHadalPlan, largoDibujoHadal } from "../data/fondo-hadal";
+import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, TALLA_VISIBLE_HADAL, escalaHadal, faunaHadalPlan, largoDibujoHadal } from "../data/fondo-hadal";
 
 describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva con el Ecosystem compartido (reglas.md §6)", () => {
   it("§6.1 su cadena: la nieve y la carroña de arriba → holoturias y anfípodos → el anfípodo gigante → el pez caracol; cada cazador caza a alguien de aquí y cada presa tiene quien la cace", () => {
@@ -22,8 +22,9 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     expect([...plan.values()].reduce((a, b) => a + b, 0)).toBe(180);
     for (const e of ESPECIES_HADAL) expect(plan.get(e.id)!, e.id).toBeGreaterThanOrEqual(2);
     for (const e of ESPECIES_HADAL) {
-      expect(escalaHadal(e.id)).toBe(2);
-      expect(largoDibujoHadal(e.id)).toBeCloseTo(e.largo.value * 2, 9);
+      // O5: su doble más la talla visible (licencia: nunca menos de 0,8 m), así que siempre más del doble.
+      expect(escalaHadal(e.id)).toBeGreaterThanOrEqual(2);
+      expect(largoDibujoHadal(e.id)).toBeCloseTo(e.largo.value * 2 + TALLA_VISIBLE_HADAL.value, 9);
     }
   });
 

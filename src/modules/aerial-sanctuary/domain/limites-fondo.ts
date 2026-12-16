@@ -9,6 +9,12 @@
  *
  * Los fenómenos (remolinos que llegan al fondo, tormentas bentónicas, olas internas gigantes) son reales; su fuerza y
  * su forma de anillo, ficción (data/limites-fondo.ts, con sus fuentes).
+ *
+ * O7 (Berón 2026-12-16 17:37: «van en escalada de modo que alguien que se acerque va sintiendo el movimiento y evita
+ * acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como protección del
+ * sanctuary»): es **la protección del santuario 2**, una corriente artificial, y va en escalada: antes de los torbellinos,
+ * una banda de aviso donde el agua empieza a mecerla y a empujarla suave (menos que su paso más lento: se puede seguir);
+ * luego los torbellinos, que empujan cada vez más hasta devolverla. Ningún animal entra en ella (data/limites-fondo.test.ts).
  */
 
 export interface LimiteNatural {
@@ -16,6 +22,10 @@ export interface LimiteNatural {
   readonly centro: { readonly x: number; readonly z: number };
   /** Hasta aquí, agua tranquila (m desde el centro, en el plano). */
   readonly radioCalma: number;
+  /** O7: la banda de aviso, tras la calma (de lado y arriba): el agua la mece y la empuja suave (m). */
+  readonly bandaAviso: number;
+  /** O7: lo que empuja al acabar la banda de aviso (m/s): menos que el paso más lento, para que se note sin parar. */
+  readonly empujeAvisoMs: number;
   /** La banda de los torbellinos: de la calma al tope (m). */
   readonly bandaLateral: number;
   /** Por debajo, agua tranquila (m sobre el eje de la fosa). */
@@ -39,27 +49,70 @@ export interface V3 {
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
-export const radioTope = (L: LimiteNatural): number => L.radioCalma + L.bandaLateral;
-export const techoTope = (L: LimiteNatural): number => L.techoCalma + L.bandaTecho;
+/** Donde empiezan los torbellinos (de lado) y la gran ola (arriba): pasada la banda de aviso. */
+export const radioTorbellinos = (L: LimiteNatural): number => L.radioCalma + L.bandaAviso;
+export const techoOla = (L: LimiteNatural): number => L.techoCalma + L.bandaAviso;
+export const radioTope = (L: LimiteNatural): number => radioTorbellinos(L) + L.bandaLateral;
+export const techoTope = (L: LimiteNatural): number => techoOla(L) + L.bandaTecho;
 
-/** Cuánto se ha entrado en cada banda (0 en la calma, 1 en el tope). */
-function entrado(L: LimiteNatural, x: number, y: number, z: number): { lado: number; techo: number; r: number } {
-  const r = Math.hypot(x - L.centro.x, z - L.centro.z);
-  return { lado: clamp01((r - L.radioCalma) / L.bandaLateral), techo: clamp01((y - L.techoCalma) / L.bandaTecho), r };
+interface Entrado {
+  /** Cuánto se ha entrado en la banda de aviso (0–1) y en la de los torbellinos o la ola (0–1), de lado y arriba. */
+  readonly avisoLado: number;
+  readonly lado: number;
+  readonly avisoTecho: number;
+  readonly techo: number;
+  readonly r: number;
 }
 
-/** Lo fuerte que es el borde aquí (0 tranquilo, 1 en el tope): para dibujarlo y avisar. */
+function entrado(L: LimiteNatural, x: number, y: number, z: number): Entrado {
+  const r = Math.hypot(x - L.centro.x, z - L.centro.z);
+  const av = Math.max(1e-9, L.bandaAviso);
+  return {
+    avisoLado: clamp01((r - L.radioCalma) / av),
+    lado: clamp01((r - radioTorbellinos(L)) / L.bandaLateral),
+    avisoTecho: clamp01((y - L.techoCalma) / av),
+    techo: clamp01((y - techoOla(L)) / L.bandaTecho),
+    r,
+  };
+}
+
+/** La corriente en una banda: suave y creciente en el aviso, luego hasta el tope (con el cuadrado: sin saltos). */
+const fuerza = (L: LimiteNatural, aviso: number, banda: number): number => L.empujeAvisoMs * aviso * aviso + (L.empujeTopeMs - L.empujeAvisoMs) * banda * banda;
+
+/** Lo fuerte que es el borde aquí (0 tranquilo, 1 en el tope; el aviso y la banda, seguidos): para dibujarlo y avisar. */
 export function intensidadBorde(L: LimiteNatural, x: number, y: number, z: number): number {
+  const r = Math.hypot(x - L.centro.x, z - L.centro.z);
+  const lado = clamp01((r - L.radioCalma) / (L.bandaAviso + L.bandaLateral));
+  const techo = clamp01((y - L.techoCalma) / (L.bandaAviso + L.bandaTecho));
+  return Math.max(lado, techo);
+}
+
+/** O7: la escalada del borde: 0 calma, 1 se nota (el aviso: la mece), 2 empuja (los torbellinos), 3 la devuelve. */
+export type NivelBorde = 0 | 1 | 2 | 3;
+export function nivelBorde(L: LimiteNatural, x: number, y: number, z: number): NivelBorde {
   const e = entrado(L, x, y, z);
-  return Math.max(e.lado, e.techo);
+  const banda = Math.max(e.lado, e.techo);
+  if (banda >= 0.3) return 3;
+  if (banda > 0) return 2;
+  return e.avisoLado > 0 || e.avisoTecho > 0 ? 1 : 0;
+}
+
+/**
+ * O7: lo que la mece la corriente (0–1): crece desde el borde de la calma (hasta 0,35 al acabar el aviso) y sigue
+ * creciendo en los torbellinos (hasta 1 en el tope). La escena lo convierte en vaivén de la cámara y de ella.
+ */
+export function mecerBorde(L: LimiteNatural, x: number, y: number, z: number): number {
+  const e = entrado(L, x, y, z);
+  const una = (aviso: number, banda: number): number => (banda > 0 ? 0.35 + 0.65 * Math.sqrt(banda) : 0.35 * aviso);
+  return Math.max(una(e.avisoLado, e.lado), una(e.avisoTecho, e.techo));
 }
 
 /** La corriente del borde en (x, y, z), m/s: hacia dentro y de lado (los torbellinos) y hacia abajo (la ola). */
 export function empujeBorde(L: LimiteNatural, x: number, y: number, z: number): V3 {
   const e = entrado(L, x, y, z);
-  const vy = e.techo > 0 ? -L.empujeTopeMs * e.techo * e.techo : 0;
-  if (e.lado <= 0 || e.r <= 0) return { x: 0, y: vy, z: 0 };
-  const v = L.empujeTopeMs * e.lado * e.lado;
+  const vy = e.avisoTecho > 0 ? -fuerza(L, e.avisoTecho, e.techo) : 0;
+  if (e.avisoLado <= 0 || e.r <= 0) return { x: 0, y: vy, z: 0 };
+  const v = fuerza(L, e.avisoLado, e.lado);
   const ux = (x - L.centro.x) / e.r;
   const uz = (z - L.centro.z) / e.r;
   // Inward, and sideways (anticlockwise seen from above) by `giro`.
@@ -68,8 +121,12 @@ export function empujeBorde(L: LimiteNatural, x: number, y: number, z: number): 
 
 /** Hasta dónde llega quien nada a `v` m/s: donde la corriente hacia dentro (o hacia abajo) vale `v`. */
 export function alcanceBorde(L: LimiteNatural, v: number): { radio: number; techo: number } {
-  const k = Math.sqrt(clamp01(v / L.empujeTopeMs));
-  return { radio: L.radioCalma + k * L.bandaLateral, techo: L.techoCalma + k * L.bandaTecho };
+  if (v <= L.empujeAvisoMs) {
+    const a = Math.sqrt(clamp01(v / Math.max(1e-9, L.empujeAvisoMs)));
+    return { radio: L.radioCalma + a * L.bandaAviso, techo: L.techoCalma + a * L.bandaAviso };
+  }
+  const k = Math.sqrt(clamp01((v - L.empujeAvisoMs) / (L.empujeTopeMs - L.empujeAvisoMs)));
+  return { radio: radioTorbellinos(L) + k * L.bandaLateral, techo: techoOla(L) + k * L.bandaTecho };
 }
 
 /** El tope, por si acaso (a él no se llega nadando: la corriente allí supera cualquier marcha). */
@@ -90,30 +147,36 @@ export interface Torbellino {
   readonly sentido: 1 | -1;
   /** Un número suyo, siempre el mismo (para sembrar sus partículas). */
   readonly id: number;
+  /** O7: su fuerza (0–1): los del aviso, pequeños y lentos; los de la banda, cada vez más. */
+  readonly fuerza: number;
 }
 
 /**
- * Los torbellinos que se ven cerca de (x, z): dos anillos de columnas dentro de la banda (uno al empezar a notar la
- * corriente y otro más adentro, a medio paso), las de un anillo girando al revés que las del otro.
+ * Los torbellinos que se ven cerca de (x, z): tres anillos de columnas (O7, en escalada): uno de remolinos pequeños en
+ * medio del aviso, otro al empezar la banda (a donde llega quien nada despacio) y otro más adentro, cada uno a medio paso
+ * del anterior y girando al revés que él.
  */
 export function torbellinosCerca(L: LimiteNatural, x: number, z: number, radio: number): Torbellino[] {
   const out: Torbellino[] = [];
-  const anillos = [L.radioCalma + 0.2 * L.bandaLateral, L.radioCalma + 0.6 * L.bandaLateral];
+  const R0 = radioTorbellinos(L);
+  const anillos = [L.radioCalma + 0.5 * L.bandaAviso, R0 + 0.1 * L.bandaLateral, R0 + 0.4 * L.bandaLateral];
+  const fuerzas = [0.25, 0.6, 1];
   const r0 = Math.hypot(x - L.centro.x, z - L.centro.z);
   const a0 = Math.atan2(z - L.centro.z, x - L.centro.x);
   anillos.forEach((R, k) => {
     if (Math.abs(r0 - R) > radio) return;
     const n = Math.max(6, Math.round((2 * Math.PI * R) / L.pasoTorbellino));
     const paso = (2 * Math.PI) / n;
-    const media = k * 0.5;
+    const media = (k % 2) * 0.5;
     const i0 = Math.round(a0 / paso - media);
     const span = Math.ceil(radio / (R * paso)) + 1;
     for (let i = i0 - span; i <= i0 + span; i++) {
       const a = (i + media) * paso;
       const t = { x: L.centro.x + R * Math.cos(a), z: L.centro.z + R * Math.sin(a) };
       if (Math.hypot(t.x - x, t.z - z) > radio) continue;
-      const id = (((i % n) + n) % n) * 2 + k;
-      out.push({ ...t, r: L.anchoTorbellino * (0.8 + 0.4 * (((id * 0.618034) % 1) + 0)), sentido: k === 0 ? 1 : -1, id });
+      const id = (((i % n) + n) % n) * 3 + k;
+      const f = fuerzas[k]!;
+      out.push({ ...t, r: L.anchoTorbellino * (0.5 + 0.5 * f) * (0.8 + 0.4 * ((id * 0.618034) % 1)), sentido: k % 2 === 0 ? 1 : -1, id, fuerza: f });
     }
   });
   return out;

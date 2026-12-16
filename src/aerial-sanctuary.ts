@@ -979,6 +979,7 @@ const areasWindow = new AreasWindow(root, {
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {
+  dejarDuelo();
   // T117 (D154): behind a gate, a place of the same scene is reached there; any other, back through the gate first.
   const abierta = compuertaHost.gate;
   if (abierta) {
@@ -1075,6 +1076,7 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
   walk.facing = yaw;
 }
 function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId): void {
+  dejarDuelo();
   const q = donde();
   if (settings.value.taskTravel === "teletransporte" && q) {
     fade();
@@ -1453,6 +1455,7 @@ function walkTo(target: string, label: string, then?: () => void): boolean {
 
 /** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
 function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
+  dejarDuelo();
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
   const there = byPoint.get(point);
   if (NIVEL === 2 && there && !inHall(there.x, there.z)) return say(`${label} está en el santuario 3 (las islas): el 2 es la nave`, 5);
@@ -1955,17 +1958,20 @@ function encargadoFig(e: Encargado, aparece: boolean): EncargadoFigura {
 }
 // --- The friendly duel (T21, Berón 16:30; docs/design/duelo-amistoso.md) -------------------------------------------
 const dueloView = new DueloView(root);
-/** Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. */
-const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
+/**
+ * Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. 2026-12-16 (Berón:
+ * «los controles son globales… sin excepciones»): L and R are the gears here too, so Broma and Alabar went to ZL and ZR,
+ * and «Premio» to the duel's screen, under its bars (ui/duelo-view.ts; key G).
+ */
+const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "ZL" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
   { letter: "B", label: "Bloquear", aria: "Bloquear el golpe (los hechizos no se bloquean)", key: "KeyB", a: "bloquear" },
   { letter: "left", label: "Esquivar", aria: "Esquivar hacia la izquierda", key: "ArrowLeft", a: "esquivar-izquierda" },
   { letter: "right", label: "Esquivar", aria: "Esquivar hacia la derecha", key: "ArrowRight", a: "esquivar-derecha" },
   { letter: "A", label: "Recibir", aria: "Recibir el ataque a propósito, para que atine y no se frustre", key: "Space", a: "recibir" },
   { letter: "Y", label: "Caricia", aria: "Una caricia", key: "KeyE", a: "caricia" },
   { letter: "X", label: "Jugar", aria: "Jugar: moverle la mano para que la cace", key: "KeyC", a: "juego" },
-  { letter: "L", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
-  { letter: "R", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
-  { letter: "ZR", label: "Premio", aria: "Darle un premio comestible", key: "KeyG", a: "premio" },
+  { letter: "ZL", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
+  { letter: "ZR", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
 ];
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 function startDuelo(m: MachineDef): void {
@@ -1999,12 +2005,29 @@ function startDuelo(m: MachineDef): void {
   dueloView.open();
   dueloView.onSalir = () => endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
   dueloView.onFin = () => endDuelo();
+  dueloView.onPremio = () => duelAct("premio");
+  dueloView.onFoco = undefined;
   GamePad.use(root, "duelo-amistoso", {
     zoom: (dir) => walker.holdZoom(dir),
-    moves: DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+    // The global controls (Berón 2026-12-16: «los controles son globales… sin excepciones»): the sanctuary's Tareas, Mapa
+    // and settings on top of the duel («Ir» leaves it first: `dejarDuelo`); the Vista, the camera to the other side.
+    plus: { label: "Tareas", open: () => openTareas() },
+    areas: () => areasWindow.open(),
+    home: () => padSetup.home?.(),
+    view: () => void (yaw += Math.PI),
+    moves: [
+      ...DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+      // The sanctuary's gears on L and R (ui/gear-pad.ts), the same as on its own pad.
+      ...gearMoves((dir) => shiftGear(dir)),
+    ],
     // T31: her spells play too (magia/domain/efectos.ts EfectoDuelo), paid with her magic energy.
     grimorio: grimorio.padDuelo((ef, h) => duelSpell(ef, h.nombre)),
   });
+  muestraMarchas();
+}
+/** «Ir» (the Mapa, Tareas) during a friendly duel: it ends first, cleanly, as when she leaves it with its ×. */
+function dejarDuelo(): void {
+  if (mode.kind === "duelo") endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
 }
 /** T31: a spell in the duel (duelo-amistoso/domain/duelo.ts `hechizo`): its effect, and her dodge if it dodged for her. */
 function duelSpell(ef: EfectoDuelo, nombre: string): void {
@@ -2797,7 +2820,15 @@ function shiftGear(dir: 1 | -1): void {
     }
   }
   flyPadKey = "";
-  refreshPad();
+  // In a duel only L and R are the gears' (its A, X and ZR are its own).
+  if (mode.kind === "duelo") muestraMarchas();
+  else refreshPad();
+}
+/** The gear now on L and R and over the stick (flying, the flight's). */
+function muestraMarchas(): void {
+  if (vuelo.flying) return showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
+  const m = medioMarcha();
+  showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
 }
 /**
  * A, X and B change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar» (T56,

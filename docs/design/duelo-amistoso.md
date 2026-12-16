@@ -55,7 +55,7 @@ Berón, 18:02: «no es posible retar a un individuo sino que entra toda la manad
 energía y los premios (3 + uno por miembro). **Ritmos desfasados** (cada uno empieza tras su parte del ritmo);
 **coordinación** (un ataque `coordinado` arrastra a los libres: la ola de las orcas, la carrera en tropel de los lobos; una
 sola respuesta vale para todos los que llegan con él); la **defensa** va contra lo que llega antes; el **cariño**, a uno u
-otro: al elegido (en el santuario 1, ZL «A quién», con un aro rosa encima) o, sin elegir, al que más lo necesita (el más
+otro: al elegido (en el santuario 1, el botón «A quién» bajo las barras o la tecla Z, con un aro rosa encima) o, sin elegir, al que más lo necesita (el más
 frustrado si pasa de 0,5; si no, el menos vinculado). Gana cuando **todos** están vinculados; si uno se frustra, se va el
 juego. La pantalla enseña «vinculados n/m» y a quién va tu cariño. Prueba: `grupo.test.ts`.
 
@@ -69,7 +69,7 @@ cada hechizo): **presagio** (los tres siguientes ataques avisan ×1,6), **escudo
 luz que caza) y **aliento**. Se lanzan en cualquier momento, también con un ataque en el aire; los paga la energía mágica
 del grimorio y su enfriamiento, no la del duelo; el mismo seguido vale la mitad cada vez: la magia ayuda, pero se gana
 jugando. En un grupo, presagio y escudo valen contra todos; esquivar, contra lo que llega antes; calma, vínculo y descarga
-van al elegido (ZL) o al que más lo necesita. La pantalla dice «Hechizo «Eco de orca»: ves venir sus ataques…» y una línea
+van al elegido («A quién») o al que más lo necesita. La pantalla dice «Hechizo «Eco de orca»: ves venir sus ataques…» y una línea
 violeta con lo que dura («✦ presagio 3 · escudo 2»). Prueba: `duelo.test.ts` y `grupo.test.ts` («los hechizos…»).
 
 ## La pantalla y el mando (`src/ui/duelo-view.ts`)
@@ -86,10 +86,19 @@ y una barra con el tiempo que queda. Al acabar, el resultado con «Continuar»; 
 | A | Recibir a propósito |
 | Y | Caricia |
 | X | Jugar (moverle la mano) |
-| L | Broma |
-| R | Alabar |
-| ZR | Premio |
-| ZL | A quién (en un grupo) |
+| ZL | Broma |
+| ZR | Alabar |
+| «Premio (n)», bajo las barras (tecla G) | Premio |
+| «A quién: …», bajo las barras (tecla Z) | A quién va tu cariño (en un grupo, santuario 1) |
+
+**Los controles globales, también en el duelo** (Berón 2026-12-16: «los controles son globales (marchas, mapa, tareas,
+grimorio, etc.)… sin excepciones»; la guarda, `src/ui/controles-escenas.test.ts`): la cruceta ↑/↓ acerca y aleja, «+» las
+Tareas del santuario y «−» su Mapa (se abren encima del duelo; su «Ir» deja antes el duelo como la ×: `dejarDuelo`),
+captura la **Vista** (la cámara del duelo pasa al otro lado de los dos), inicio los Ajustes, el conmutador del grimorio y
+**L y R las marchas** del santuario (`gearMoves`, la misma función que en su mando: `cambiaMarcha` del 1, `shiftGear` del
+3; en el duelo solo cambian las palabras de L y R, no A, X ni ZR). Por eso Broma y Alabar pasaron de L y R a ZL y ZR, y
+Premio y «A quién», que ya no caben en el mando, a dos botones de 44 px bajo las barras de la pantalla del duelo. Mientras
+está abierta una ventana, el duelo sigue corriendo.
 
 **Las animaciones** (santuario 3): frente a frente a 2,4 m, la cámara de lado (el mando de la cámara gira alrededor). El
 insecto-humano carga cada ataque con su gesto (`coger`, `virabhadrasana-1`, `volar`, `senalar`…) y se lanza hacia ella al

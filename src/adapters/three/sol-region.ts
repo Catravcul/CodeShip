@@ -46,6 +46,27 @@ vec3 worley(vec2 p, float t) {
   }
   return vec3(d1, d2, id);
 }
+// The same Worley, also giving the vector from the nearest cell's point to p (for the domes' slope).
+vec3 worleyV(vec2 p, float t, out vec2 nv) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  float d1 = 9.0, d2 = 9.0, id = 0.0;
+  nv = vec2(0.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y));
+    vec2 o = h2(i + g);
+    o = 0.5 + 0.38 * sin(t * 0.35 + 6.2831 * o);
+    vec2 r = f - g - o;
+    float d = length(r);
+    if (d < d1) { d2 = d1; d1 = d; id = h1(i + g); nv = r; } else if (d < d2) d2 = d;
+  }
+  return vec3(d1, d2, id);
+}
+float fbm(vec2 p) {
+  float a = 0.5, v = 0.0;
+  for (int i = 0; i < 4; i++) { v += a * ruido(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+  return v;
+}
 uniform float uR;
 float caida(float d) { return d * d / (uR + sqrt(max(0.0, uR * uR - d * d))); }
 `;
@@ -77,6 +98,7 @@ uniform float uLife;
 uniform vec4 uSpots[${N_MANCHAS}];
 uniform vec4 uRib;
 uniform vec3 uFl;
+uniform float uRelieve;
 varying vec2 vXZ;
 varying vec3 vR;
 void main() {
@@ -85,22 +107,68 @@ void main() {
   float px = length(fwidth(p));
   float detail = 1.0 - smoothstep(0.06, 0.45, px);
   vec2 q = p + 0.22 * vec2(sin(p.y * 2.3 + uT * 0.035), cos(p.x * 2.1 - uT * 0.03));
-  vec3 w = worley(q, uT * 0.5);
+  // Curved, wobbling edges (real granules are not polygons).
+  q += 0.3 * detail * (vec2(fbm(p * 1.7 + uT * 0.01), fbm(p * 1.7 + 7.3 - uT * 0.012)) - 0.5);
+  vec2 nv;
+  vec3 w = worleyV(q, uT * 0.5, nv);
   float age = fract(uT / uLife + w.z);
   float b = 0.93 + 0.07 * sin(age * 3.14159) * (0.7 + 0.3 * w.z);
   float centre = mix(1.0, 0.92, smoothstep(0.0, 0.9, w.x));
-  float lw = 0.08 + 0.08 * h1(floor(q * 0.7)) + px;
-  float lane = smoothstep(0.0, lw, w.y - w.x);
+  float lw = 0.2 + 0.12 * h1(floor(q * 0.7)) + px;
+  float lane = pow(smoothstep(-0.04, lw * 1.4, w.y - w.x + 0.05 * (ruido(q * 9.0 + uT * 0.05) - 0.5)), 0.6);
   vec3 w2 = worley(q * 3.3, uT * 0.8);
   float fine = 0.95 + 0.05 * smoothstep(0.0, 0.3, w2.y - w2.x);
   // The active region's plage: round the spots the lanes carry bright magnetic points.
   float plage = 0.0;
   for (int k = 0; k < ${N_MANCHAS}; k++) plage = max(plage, 1.0 - smoothstep(uSpots[k].w * 1.2, uSpots[k].w * 3.0, length(vXZ - uSpots[k].xy)));
   float bp = (1.0 - lane) * step(0.86, h1(floor(q * 5.0))) * plage * detail;
-  float I = mix(0.8, b * centre, lane) * mix(1.0, fine, detail) + 0.15 * bp;
+  float I = mix(0.78, b * centre, lane) * mix(1.0, fine, detail) + 0.15 * bp;
+  // Inside each granule the plasma flows out from its centre to its edges (real, ~1–2 km/s): a stirred texture carried
+  // outwards. Two phases half a cycle apart, crossfaded, so it flows without ever jumping back (a flow map).
+  // Only where it can be seen (the branch spares the far pixels; no derivatives inside it).
+  float px2 = 13.0 * px;
+  float cercaF = 1.0 - smoothstep(0.05, 0.3, px2);
+  if (detail > 0.01) {
+    float ph = uT * 0.05 + w.z;
+    float fa = fract(ph), fb = fract(ph + 0.5);
+    float wa = 1.0 - abs(1.0 - 2.0 * fa);
+    vec2 la = q * 4.0 - nv * 2.0 * fa, lb = q * 4.0 - nv * 2.0 * fb + 3.7;
+    float ta = fbm(la + 0.8 * vec2(ruido(la * 0.7 + uT * 0.08), ruido(la * 0.7 - uT * 0.06)));
+    float tb = fbm(lb + 0.8 * vec2(ruido(lb * 0.7 + uT * 0.08), ruido(lb * 0.7 - uT * 0.06)));
+    float tur = mix(tb, ta, wa);
+    I *= mix(1.0, 0.88 + 0.22 * tur, detail);
+    // Close up, the turbulence of the plasma (licencia: the scale of the eddies is below what telescopes resolve): bright
+    // twisting threads that break and re-form, fading as they get smaller than a pixel.
+    if (cercaF > 0.01) {
+      vec2 fq = q * 13.0 + 1.5 * vec2(tur, ruido(q * 7.0 + uT * 0.1)) + uT * vec2(0.05, -0.04);
+      float hilo = pow(1.0 - abs(2.0 * fbm(fq + uT * 0.12) - 1.0), 6.0) * cercaF;
+      I += 0.22 * hilo * lane;
+      I *= 1.0 - 0.18 * cercaF * smoothstep(0.35, 0.65, ruido(fq * 0.5 - uT * 0.05));
+    }
+  }
+  // RELIEF (licencia in its height): the granules are domes of rising plasma, the lanes sink between them. The plasma
+  // shines by itself, so there is no light to cast shade: what shapes it is the real limb darkening, I(mu) = I0 (0.4 +
+  // 0.6 mu) (Eddington): a slope seen edge-on shows higher, cooler gas and looks darker and redder.
+  // A round dome, h = 1 - (F1 / 0.9)^2: its slope, exactly, from the vector to the granule's centre (no screen
+  // derivatives, which come out blocky on some GPUs); flat on top, steepest where it sinks into the lane.
+  float x1 = clamp(w.x / 0.9, 0.0, 1.0);
+  float dh = 2.0 * x1 / 0.9;
+  vec2 grad = -dh * nv / max(w.x, 1e-4) / uCell * uRelieve * detail;
+  vec3 nrm = normalize(vec3(-grad.x, 1.0, -grad.y));
+  vec3 vista = normalize(cameraPosition - vR);
+  float mu = clamp(dot(nrm, vista), 0.0, 1.0);
+  float limbo = 0.4 + 0.6 * mu;
+  I *= mix(1.0, limbo / (0.4 + 0.6 * clamp(vista.y, 0.0, 1.0)), detail) ;
   // White: the hot granules a touch bluer-white, the cooler lanes a touch warmer (5 772 K is white).
-  vec3 c = mix(vec3(1.0, 0.92, 0.82), vec3(1.0, 0.995, 0.985), lane) * I * 0.96;
+  vec3 c = mix(vec3(1.0, 0.9, 0.78), vec3(1.0, 0.995, 0.985), lane) * I * 0.96;
+  // It shines: 5 772 K is blinding white (the screen cannot show more; the lanes keep the warmth).
+  c = min(c * 1.12, vec3(1.0));
   c = mix(vec3(0.93, 0.91, 0.88), c, detail);
+  // Far off, the whole surface is seen edge-on: the same law darkens and warms it toward the horizon.
+  float muG = clamp(vista.y, 0.0, 1.0);
+  c *= mix(vec3(1.0, 0.78, 0.55), vec3(1.0), 0.4 + 0.6 * pow(muG, 0.6));
+  // Its own glow: the hottest granule tops burn past white.
+  c += vec3(0.1, 0.09, 0.07) * lane * (1.0 - smoothstep(0.0, 0.5, w.x)) * detail;
   // The spots: the darkest of them wins.
   float dark = 1.0;
   vec3 spot = c;
@@ -136,6 +204,77 @@ void main() {
   float rib = exp(-kR * kR) * lm * (0.55 + 0.45 * ruido(vec2(along / 9.0e5 + uT * 0.4, sign(perp))));
   c = mix(c, vec3(1.15, 1.15, 1.2), clamp(rib * uFl.x, 0.0, 1.0));
   gl_FragColor = vec4(c, 1.0);
+}`;
+
+/**
+ * THE PLASMA ABOVE THE SURFACE: thin veils of gas at several heights, each moving on its own, so that flying over them
+ * shows depth (parallax) instead of a floor. `uH` is the veil's height over the photosphere (m).
+ * - Low, the hot mist of the photosphere's top (additive, white-gold), stirred fast: the surface "boils".
+ * - Higher, the chromosphere's fibrils (H-alfa, real: dark threads of cooler gas over the bright disc, and pink ones),
+ *   combed along the magnetic field that goes from spot to spot.
+ */
+const VELO_VERT = /* glsl */ `
+${RUIDO}
+uniform vec2 uCamXZ;
+uniform vec2 uOff;
+uniform float uOy;
+uniform float uRadio;
+uniform float uH;
+varying vec2 vXZ;
+varying vec3 vR;
+varying float vRim;
+void main() {
+  vRim = length(position.xz);
+  vec2 local = position.xz * uRadio;
+  vec2 w = uCamXZ + local;
+  vXZ = w;
+  vec3 r = vec3(uOff.x + local.x, uH - caida(length(w)) - uOy, uOff.y + local.y);
+  vR = r;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(r, 1.0);
+}`;
+
+const VELO_FRAG = /* glsl */ `
+${RUIDO}
+uniform float uT;
+uniform float uEsc;
+uniform float uVel;
+uniform float uAlfa;
+uniform float uFibras;
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform float uCerca;
+uniform vec4 uSpots[${N_MANCHAS}];
+varying vec2 vXZ;
+varying vec3 vR;
+varying float vRim;
+void main() {
+  vec2 p = vXZ / uEsc;
+  float px = length(fwidth(p));
+  float detail = 1.0 - smoothstep(0.08, 0.6, px);
+  // The field's direction: radial from the nearest spot (the fibrils comb out of the penumbra), swirled elsewhere.
+  vec2 dir = vec2(cos(ruido(p * 0.15) * 6.2831), sin(ruido(p * 0.15) * 6.2831));
+  float pull = 0.0;
+  for (int k = 0; k < ${N_MANCHAS}; k++) {
+    vec2 d = vXZ - uSpots[k].xy;
+    float g = 1.0 - smoothstep(uSpots[k].w, uSpots[k].w * 4.0, length(d));
+    if (g > pull) {
+      pull = g;
+      vec2 m = mix(dir, d / max(length(d), 1.0), g);
+      float lm = length(m);
+      if (lm > 1e-4) dir = m / lm;
+    }
+  }
+  vec2 perp = vec2(-dir.y, dir.x);
+  // Stretched along the field when it is a veil of fibrils.
+  vec2 q = mix(p, vec2(dot(p, dir) * 0.25, dot(p, perp) * 2.2), uFibras);
+  vec2 warp = vec2(fbm(q + uT * uVel * vec2(0.7, -0.4)), fbm(q * 1.3 - uT * uVel * vec2(-0.5, 0.8)));
+  float f = fbm(q * 1.7 + 2.5 * warp + uT * uVel * 0.3);
+  float m = smoothstep(0.42, 0.78, f);
+  // Never a sheet in front of the eyes: it fades when the camera is within its height, and with the distance of a
+  // pixel's footprint (the far veils merge into an even glow).
+  float a = uAlfa * mix(0.45, m, detail) * uCerca * (1.0 - smoothstep(0.75, 1.0, vRim));
+  vec3 c = mix(uColA, uColB, smoothstep(0.5, 0.9, f + 0.15 * warp.x));
+  gl_FragColor = vec4(c, a);
 }`;
 
 const CIELO_VERT = /* glsl */ `
@@ -281,11 +420,23 @@ const pieEn = (m: Mancha, n: number) => {
   return { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r };
 };
 
+/**
+ * Los velos de plasma (licencia en su forma; alturas reales): la bruma caliente del techo de la fotosfera (~100–300 km,
+ * donde se forma la luz que vemos) y las fibrillas de la cromosfera (~1 500–3 000 km, H-alfa; FUENTE.fibrillas). El relieve
+ * y el oscurecimiento hacia el borde de la fotosfera: FUENTE.relieveGranulos y FUENTE.oscurecimientoBorde.
+ */
+const VELOS = [
+  { h: 120_000, grosor: 100_000, escala: 2_600_000, velocidad: 0.05, alfa: 0.4, fibras: 0, suma: true, colA: [0.55, 0.42, 0.25], colB: [1.0, 0.92, 0.75] },
+  { h: 1_800_000, grosor: 900_000, escala: 7_000_000, velocidad: 0.015, alfa: 0.38, fibras: 1, suma: false, colA: [0.32, 0.1, 0.08], colB: [1.0, 0.5, 0.55] },
+  { h: 3_500_000, grosor: 1_500_000, escala: 16_000_000, velocidad: 0.008, alfa: 0.18, fibras: 0.6, suma: true, colA: [0.4, 0.12, 0.16], colB: [1.0, 0.55, 0.6] },
+] as const;
+
 export class SolRegion {
   readonly root = new THREE.Group();
   private readonly t = { value: 0 };
   private readonly foto: THREE.Mesh;
   private readonly fotoU: Record<string, THREE.IUniform>;
+  private readonly velos: { mesh: THREE.Mesh; u: Record<string, THREE.IUniform>; h: number; grosor: number }[] = [];
   private readonly cielo: THREE.Mesh;
   private readonly cieloU: Record<string, THREE.IUniform>;
   private readonly espiculas: THREE.InstancedMesh;
@@ -334,9 +485,38 @@ export class SolRegion {
       uRadio: { value: 1e7 },
       uRib: { value: new THREE.Vector4(LINEA_NEUTRA.x, LINEA_NEUTRA.z, LINEA_NEUTRA.dir.x, LINEA_NEUTRA.dir.z) },
       uFl: { value: new THREE.Vector3(0, 0, LINEA_NEUTRA.medioLargo) },
+      // How high a granule's dome stands over its lanes (m); the real step is ~100–200 km, drawn a little more.
+      uRelieve: { value: 120_000 },
     };
     this.foto = new THREE.Mesh(disco, new THREE.ShaderMaterial({ vertexShader: FOTO_VERT, fragmentShader: FOTO_FRAG, uniforms: this.fotoU }));
     this.foto.frustumCulled = false;
+    // The veils over the surface (heights and colours in VELOS).
+    for (const v of VELOS) {
+      const u: Record<string, THREE.IUniform> = {
+        uR,
+        uT: this.t,
+        uSpots: spots,
+        uCamXZ: this.fotoU.uCamXZ!,
+        uOff: this.fotoU.uOff!,
+        uOy: this.fotoU.uOy!,
+        uRadio: { value: 1e7 },
+        uH: { value: v.h },
+        uEsc: { value: v.escala },
+        uVel: { value: v.velocidad },
+        uAlfa: { value: v.alfa },
+        uFibras: { value: v.fibras },
+        uColA: { value: new THREE.Color(...v.colA) },
+        uColB: { value: new THREE.Color(...v.colB) },
+        uCerca: { value: 1 },
+      };
+      const mesh = new THREE.Mesh(
+        disco,
+        new THREE.ShaderMaterial({ vertexShader: VELO_VERT, fragmentShader: VELO_FRAG, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: v.suma ? THREE.AdditiveBlending : THREE.NormalBlending }),
+      );
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 1;
+      this.velos.push({ mesh, u, h: v.h, grosor: v.grosor });
+    }
 
     this.cieloU = { uT: this.t, uDip: { value: 0 } };
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: CIELO_VERT, fragmentShader: CIELO_FRAG, uniforms: this.cieloU, side: THREE.BackSide, depthWrite: false }));
@@ -408,7 +588,7 @@ export class SolRegion {
     this.lluvia = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff7a92, transparent: true, opacity: 0.9, depthWrite: false }), this.curvasLluvia.length * 6);
     this.lluvia.frustumCulled = false;
     this.lluvia.renderOrder = 6;
-    this.root.add(this.cielo, this.foto, this.espiculas, this.bucles, this.lluvia);
+    this.root.add(this.cielo, this.foto, ...this.velos.map((v) => v.mesh), this.espiculas, this.bucles, this.lluvia);
   }
 
   /**
@@ -433,6 +613,15 @@ export class SolRegion {
     (this.fotoU.uCamXZ!.value as THREE.Vector2).set(cam.x, cam.z);
     (this.fotoU.uOff!.value as THREE.Vector2).set(cam.x - origen.x, cam.z - origen.z);
     this.fotoU.uOy!.value = origen.y;
+    // A veil fades as the camera crosses it, and from high up (where it would only veil the view).
+    const alto0 = 1 - 0.7 * Math.min(1, Math.max(0, (cam.h - 1e7) / 4e7));
+    for (const v of this.velos) {
+      // Only from above (from below it would be a ceiling with an edge); its disc reaches its own horizon.
+      v.mesh.visible = cam.h > v.h;
+      const sobre = Math.max(1000, cam.h - v.h);
+      v.u.uRadio!.value = Math.min(3e9, Math.sqrt(2 * R * sobre + sobre * sobre) * 1.15 + 5e6);
+      v.u.uCerca!.value = Math.min(1, (cam.h - v.h) / v.grosor) * alto0;
+    }
     // The sky round the camera; the horizon dips below level by acos(R / (R + h)).
     this.cielo.position.copy(camDibujo);
     this.cielo.scale.setScalar(2e9);
@@ -470,6 +659,7 @@ export class SolRegion {
   }
 
   dispose(): void {
+    for (const v of this.velos) (v.mesh.material as THREE.Material).dispose();
     for (const m of [this.foto, this.cielo, this.espiculas, this.bucles, this.lluvia]) {
       m.geometry.dispose();
       (m.material as THREE.Material).dispose();

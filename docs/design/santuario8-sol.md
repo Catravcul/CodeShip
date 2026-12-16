@@ -10,7 +10,7 @@ Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/th
 Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-charla-grupo.png),
 [cúpula de plasma](../screenshots/s8-cupula-plasma.png), [mancha](../screenshots/s8-mancha.png),
 [umbra y acogida](../screenshots/s8-umbra-acogida.png), [el pozo, ya humana](../screenshots/s8-pozo-universo.jpg),
-[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg), [la región 13664](../screenshots/s8-region-13664.jpg).
+[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg), [la región 13664](../screenshots/s8-region-13664.jpg), [la fotosfera como plasma](../screenshots/s8-fotosfera-plasma.jpg).
 
 ## 1. Las capas del Sol (real, con fuente) — `data/capas.ts`
 
@@ -96,9 +96,20 @@ protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: cúpula, nave
   espículas, bucles, lluvia, la columna guía) con su propia cámara de 500 m a 4·10⁹ m, y luego lo cercano (los ofanim).
   La fotosfera es un disco que sigue a la cámara hasta el horizonte real; la curvatura es la del radio solar
   (6,957·10⁸ m): a 60 000 km de altura el horizonte cae lo que caería de verdad.
-- **Fotosfera**: granulación blanca (gránulos de ~1 300 km, calles un poco más oscuras, vida acelerada a 2 min),
-  puntos brillantes de la red, manchas con umbra (puntos umbrales) y penumbra de filamentos; la **fulguración** enciende
-  dos cintas a los lados de la línea neutra del par delta y una arcada de 16 bucles (ciclo de 240 s, licencia).
+- **Fotosfera** (L5, Berón: «se ve plana, como un suelo»): granulación blanca (gránulos de ~1 300 km con los bordes
+  curvos que ondulan, calles más templadas, vida acelerada a 2 min), puntos brillantes de la red, manchas con umbra
+  (puntos umbrales) y penumbra de filamentos; la **fulguración** enciende dos cintas a los lados de la línea neutra del
+  par delta y una arcada de 16 bucles (ciclo de 240 s, licencia). Para que se vea plasma y no suelo:
+  - **Relieve**: cada gránulo es una cúpula que se hunde en sus calles (120 km en el dibujo; real ~100–200 km,
+    `FUENTE.relieveGranulos`). Como el plasma brilla solo, no hay sombra: lo que le da forma es el **oscurecimiento
+    hacia el borde** real, I(μ) = I₀ (0,4 + 0,6 μ) (`FUENTE.oscurecimientoBorde`): una ladera vista de canto se ve
+    más oscura y cálida, y por lo mismo toda la fotosfera se oscurece y enrojece hacia el horizonte.
+  - **Flujo**: dentro de cada gránulo el plasma sale del centro hacia el borde, con una textura que se mueve; de cerca,
+    hilos brillantes de turbulencia que se rompen y se rehacen (licencia: por debajo de lo que resuelven los telescopios).
+  - **Velos** (`VELOS`): tres capas translúcidas a su altura, cada una con su movimiento, que dan profundidad al volar
+    (paralaje): la bruma caliente del techo de la fotosfera a 120 km, las fibrillas H-alfa de la cromosfera a 1 800 km
+    peinadas por el campo desde las manchas (`FUENTE.fibrillas`) y un velo rosado a 3 500 km. Se ven desde encima (cada
+    una con su disco hasta su horizonte, borde difuminado), se desvanecen al cruzarlas y desde muy alto.
 - **Espículas** (De Pontieu 2007, real): chorros de ~500 km de ancho y hasta ~10 000 km de alto sobre la red de
   supergránulos, en la GPU (rejilla de 80×80 que sigue a la cámara), rojizas (H-alfa).
 - **Bucles coronales** (Reale 2014, real): tubos de 300–800 km de radio de la cabeza a la cola, tenues, en el

@@ -10,6 +10,11 @@
   el mapa del mundo con cada santuario y al hacer clic muestra las áreas, así es posible entrar directamente en un área
   desde el principio»): la Tierra que se gira con cada santuario en su sitio y sus lugares con «Entrar»
   ([santuario3-iniciacion.md §5.4](design/santuario3-iniciacion.md#54-el-mapa-del-mundo-berón-2026-12-16)).
+- [x] P4. **Un punto por escenario y cada uno se carga solo** (21:07: «mostremos directamente los puntos… de cada
+  escenario»; «cada escenario debe ser independiente»): la sabana, la planta y el fondo de la fosa ya no cargan antes su
+  santuario ([santuario3-iniciacion.md §5.4](design/santuario3-iniciacion.md#54-el-mapa-del-mundo-berón-2026-12-16)).
+- [ ] P5. La sabana, la planta y el fondo cargados solos aún no guardan la partida (al salir, la ranura sigue como estaba);
+  sus «Tareas» dicen dónde están las del santuario.
 - [ ] P3b. El 4 y el 5 no tienen sitio en Cold Sanctuary: el 4 va bajo el 1 y el 5 en el núcleo (nuestro); el 6 y el Sol, sin escala.
 
 ## O. Ronda de Berón 2026-12-16 17:37 (emblemas, guardianes y fondo)

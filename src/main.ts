@@ -136,8 +136,6 @@ import { TripWindow } from "./ui/trip-window";
 import { AreasWindow } from "./ui/areas-window";
 import { MachinePanel } from "./ui/machine-panel";
 import { interiorAreas, landerAreas, starshipAreas, type AreaMap, type AreaNode } from "@modules/tasks/application/areas";
-import { lugarEspacio } from "@modules/tasks/application/lugares-espacio";
-import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { shipPointOf, stationPointOf } from "@modules/tasks/application/journey-world";
 import { LANDER_CABIN } from "@modules/lander-cabin/data/cabin";
 import { TripPreview, type PreviewSubject } from "./adapters/three/trip-preview";
@@ -1723,13 +1721,6 @@ renderer.setAnimationLoop((now) => {
     // Load time to the first interactive frame (read by the experience suite).
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
-    // A place chosen on the world map of the start screen (Berón 2026-12-16): the Mapa's «Ir» there, by teleport.
-    entrarEnLugarInicial("espacio", settings, (id) => {
-      const l = lugarEspacio(id);
-      const m = l && areaMap(l.vehiculo);
-      const n = m?.nodes.find((q) => q.id === l?.nodo);
-      if (m && n) goToArea(n, m);
-    });
   }
   if (frameStats) {
     frameStats.calls = renderer.info.render.calls;

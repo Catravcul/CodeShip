@@ -12,7 +12,6 @@ import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
 import { cornerHud } from "./ui/corner-hud";
 import { doneLoading } from "./ui/loading-screen";
-import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { Burbujas, repartir, type BurbujaEnPantalla } from "./ui/burbujas";
 import { GEARS, gearShift, type Gear } from "@modules/aerial-sanctuary/domain/gears";
 import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
@@ -649,12 +648,7 @@ function frame(now: number): void {
     first = false;
     requestAnimationFrame(() => doneLoading());
     // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
-    let entro = false;
-    entrarEnLugarInicial("sol", settings, (id) => {
-      entro = true;
-      ir(id);
-    });
-    if (!entro) say("Eres Doménica, una ofanim. Tu primera misión: bajar al centro del Sol (abre «Misiones»). Vuela con «Volar»; A sube, X baja.", 7);
+    say("Eres Doménica, una ofanim. Tu primera misión: bajar al centro del Sol (abre «Misiones»). Vuela con «Volar»; A sube, X baja.", 7);
   }
 }
 requestAnimationFrame(frame);

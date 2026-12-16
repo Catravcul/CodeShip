@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
-import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
@@ -55,7 +54,7 @@ import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
 import { aBordo, aMarco, alCruzar, deMarco, sentidoAMarco, sentidoDeMarco } from "@modules/aerial-sanctuary/domain/marco-giro";
 import type { FormaEco } from "@modules/magia/domain/eco";
 import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
-import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
+import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, MAR_ISLA_M, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
 import { ECOVISION, VOLAR } from "@modules/magia/data/hechizos";
@@ -84,8 +83,7 @@ import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep 
 import { BLOQUES_JORNADA, estadoBloque, puestosDeTurno, type QueJornada } from "@modules/aerial-sanctuary/domain/jornada";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox, stepStates } from "@modules/missions/domain/guia";
-import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
-import type { Answer } from "@modules/mind-duel/domain/exercise";
+import type { Chore } from "@modules/chores/domain/chore";
 import { personOf, type AreaMap, type AreaNode, type AreaPerson, type AreaScope } from "@modules/tasks/application/areas";
 import type { Task } from "@modules/tasks/application/task-list";
 import { AutoSave } from "@modules/saves/application/auto-save";
@@ -133,8 +131,8 @@ import { settings } from "./ui/settings-store";
 import { wholePlace } from "./ui/task-settings";
 import { IslandNavWindow, flightMode, type IslandChoice } from "./ui/island-nav";
 import { DuelView, type SessionText } from "./ui/duel-view";
-import { TraceView, openTraceChallenge } from "./ui/trace-view";
-import { compoundForChore } from "@modules/aerial-sanctuary/data/retos-trazos";
+import { TraceView } from "./ui/trace-view";
+import { abrirRetoHoja } from "./ui/reto-hoja";
 import { RcsPad } from "./ui/rcs-pad";
 import { S3Stage } from "./adapters/three/s3-stage";
 import { focusReto, framePair, roomAlong, roomiestYaw, sheetLens } from "./adapters/three/interior/reto-focus";
@@ -548,7 +546,8 @@ function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
   return g;
 }
 // D110 (T88): in the 3, each zone's arrival (the door's, the Mapa's point, or a new game's: the kingdom's campus).
-const startPoint = byPoint.get(NIVEL === 2 ? (L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : ZONA ? (llegadaEscena()?.punto ?? LLEGADA[ZONA]) : L.start) ?? byPoint.get(L.start)!;
+// Back from an escenario behind a gate (boot.ts, src/escena-suelta.ts): in front of that gate.
+const startPoint = byPoint.get(NIVEL === 2 ? (puntoNaveEscena() ?? L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : ZONA ? (llegadaEscena()?.punto ?? LLEGADA[ZONA]) : L.start) ?? byPoint.get(L.start)!;
 enMarco = GIRA && !!aBordo(startPoint);
 let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
 let yaw = Math.PI;
@@ -1886,50 +1885,7 @@ function showCraftOnPad(leg: Leg): void {
  * `done(ok)` when it closes.
  */
 function openChallenge(chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void): void {
-  const compound = compoundForChore(chore.id);
-  if (compound) return openTraceChallenge(trace, chore, compound, beat, done);
-  const run = new ChoreRun(chore);
-  const seen = new Map<number, number>();
-  duel.onClose = () => {
-    duel.onClose = undefined;
-    duel.onRightPick = undefined;
-    done(run.status === "done");
-  };
-  duel.show(
-    {
-      get current() {
-        return run.current;
-      },
-      get progress() {
-        return run.step;
-      },
-      goal: run.steps,
-      get lives() {
-        return run.mistakesLeft;
-      },
-      maxLives: run.maxMistakes,
-    },
-    { ...SHEET, title: chore.title },
-    (ans: Answer) => {
-      const index = run.step;
-      const ok = run.submit(ans);
-      if (ok) {
-        // The parts of an order not yet seen step by step, then the rest.
-        const ex = chore.exercises[index]!;
-        const parts = ex.kind === "order" ? ex.solution.length : 1;
-        for (let p = seen.get(index) ?? 0; p < parts; p++) beat(index, p);
-        seen.set(index, parts);
-      }
-      return { ok };
-    },
-  );
-  duel.onRightPick = (id, slot) => {
-    const index = run.step;
-    if (run.current?.id !== id) return;
-    const from = seen.get(index) ?? 0;
-    for (let p = from; p <= slot; p++) beat(index, p);
-    seen.set(index, Math.max(from, slot + 1));
-  };
+  abrirRetoHoja({ duel, trace, sheet: SHEET }, chore, beat, done);
 }
 
 // --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
@@ -2909,7 +2865,7 @@ if (session.resume) {
   // D112: through the door she arrives at the zone's arrival (startPoint), not where the save had her.
   // D8: the system starts its turn again with the game (centro.t 0): the frame's and the ship's coordinates are one.
   enMarco = GIRA && !!aBordo(s.at);
-  const b = llegadaEscena() ? undefined : placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
+  const b = llegadaEscena() || puntoNaveEscena() ? undefined : placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
   if (b) body = b;
   if (typeof s.yaw === "number") yaw = s.yaw;
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.vehicle} · ${session.resume.summary.place}`, 5);
@@ -3610,11 +3566,6 @@ function frame(now: number): void {
   if (firstFrame) {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
-    // A place chosen on the world map of the start screen (Berón 2026-12-16): the Mapa's «Ir» there, by teleport.
-    entrarEnLugarInicial(NIVEL === 2 ? "marino" : "aereo", settings, (id) => {
-      const n = areaMap().nodes.find((q) => q.id === id);
-      if (n) irAlNodo(n);
-    });
     dynRes.pause(now, 5);
   }
   if (!leaving) requestAnimationFrame(frame);

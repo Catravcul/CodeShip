@@ -38,6 +38,7 @@ const ESCENAS: Readonly<Record<string, Escena>> = {
   "src/aerial-sanctuary.ts:\"santuario-3\"": { que: "El santuario 3 (y el 2, el mismo mando)" },
   "src/compuerta-host.ts:quien": { que: "Lo de tras una compuerta (el fondo de la fosa, la central)", hereda: "src/aerial-sanctuary.ts:\"santuario-3\"" },
   "src/santuario-sol.ts:\"santuario-8\"": { que: "El santuario 8 (el Sol)" },
+  "src/escena-suelta.ts:\"escena-suelta\"": { que: "La sabana cargada sola desde el mapa del mundo" },
   "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3" },
   "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1" },
   "src/walk-room.ts:this": { que: "Dentro de la nave", compartido: true },

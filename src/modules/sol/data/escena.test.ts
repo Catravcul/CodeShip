@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { temperaturaEn, DOMENICA_OFAN, EDIFICIOS, GRUPOS, INICIO, LIMITES, MANCHAS, PARCHE_R, PUNTO_DESCENSO, caida, ofanDe, posMiembro } from "./escena";
 import { FRASES } from "./frases";
-import { faltasOfan } from "../domain/ofan";
+import { faltasOfan, medidas } from "../domain/ofan";
 import { arcosDe, distanciaArcos, huella, seSostiene } from "../domain/edificio";
 import { motor } from "../domain/motor";
+import { menteDe } from "../domain/hilos";
 
 const todos = EDIFICIOS.flatMap(arcosDe);
 
@@ -20,6 +21,11 @@ describe("la escena del santuario 8 (D167): inventario y reglas", () => {
     for (const g of GRUPOS) {
       expect(g.miembros.length).toBeGreaterThanOrEqual(3);
       for (const t of g.temas) expect(FRASES[t].length).toBeGreaterThan(2);
+      // One thread per ring and the central one, each with its own topic (domain/hilos.ts): enough topics for all.
+      g.miembros.forEach((_, i) => {
+        const temas = menteDe(ofanDe(g, i), g.temas, i).hilos.map((h) => h.tema);
+        expect(new Set(temas).size, `${g.id}/${i}`).toBe(temas.length);
+      });
     }
   });
   it("cada edificio se sostiene (beta < 1), cabe en el trozo y no pisa a otro ni al punto de descenso", () => {
@@ -43,7 +49,7 @@ describe("la escena del santuario 8 (D167): inventario y reglas", () => {
       for (let t = 0; t < 120; t += 7)
         g.miembros.forEach((_, i) => {
           const p = posMiembro(g, i, t);
-          expect(distanciaArcos(p, todos), g.id).toBeGreaterThan(ofanDe(g, i).anillos[0]!.radio + 2);
+          expect(distanciaArcos(p, todos), g.id).toBeGreaterThan(Math.max(medidas(ofanDe(g, i)).ancho, medidas(ofanDe(g, i)).alto) / 2 + 1);
           expect(p.y).toBeGreaterThan(LIMITES.alturaMin + 3);
           expect(Math.hypot(p.x, p.z)).toBeLessThan(LIMITES.radio);
         });

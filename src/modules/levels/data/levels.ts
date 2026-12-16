@@ -93,7 +93,7 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     name: "Santuario Sol",
     danger: "el del plasma: no hay suelo",
     topology: "sobre la fotosfera, en vuelo",
-    desc: "El Sol: una civilización de plasma sobre la fotosfera, con sus gránulos, sus manchas y sus edificios de plasma sostenidos por el campo magnético. Sus seres son ofanim (un ojo central sin párpado y anillos de ojos que giran) y piensan por hilos; Doménica es una de ellos. La primera misión del juego: bajar al núcleo del Sol.",
+    desc: "El Sol: una civilización de plasma sobre la fotosfera, con sus gránulos, sus manchas y sus edificios de plasma sostenidos por el campo magnético. Sus seres son ofanim, del tamaño de un elefante (un ojo central sin párpado, cuatro órbitas y un aro llenos de ojos y ocho alas de fuego) y piensan por hilos; Doménica es una de ellos. La primera misión del juego: bajar al núcleo del Sol.",
     at: { x: -2.3, y: 3.2, z: -1.1 },
     state: "jugable",
     reality: "ficcion",

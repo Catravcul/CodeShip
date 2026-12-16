@@ -2073,7 +2073,7 @@ async function enterArea2(destino?: string): Promise<void> {
     if (micro || simTanks.active || challenge) return micro ? undefined : say(`${AREA2_S1.nombre} espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa`, 4);
     camera.up.set(0, 1, 0);
     const d = destinoArea2;
-    area2 = m.crearSegundaArea({ renderer, camera, walker, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
+    area2 = m.crearSegundaArea({ renderer, camera, walker, say, velocidad: ritmoArea2, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the second area.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");
@@ -2091,12 +2091,38 @@ async function enterArea2(destino?: string): Promise<void> {
       moves: [
         { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (a2.volando ? void (a2.subir = on) : on && grimorio.vuela ? void a2.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
         { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (a2.bajar = on) },
+        // 2026-12-16 (Berón: «no aparecían las marchas de velocidad»): L and R, the same gears as on the ice.
+        ...gearMoves((dir) => marchaArea2(a2, dir)),
       ],
     });
+    marchasArea2(a2);
   } finally {
     yendoArea2 = false;
     setTimeout(() => doneLoading(), Math.max(0, PORTADA_MIN_MS - (performance.now() - t0)));
   }
+}
+/** 2026-12-16: where she is in the second area, for the gears: on foot, in the water or flying. */
+const medioArea2 = (a: SegundaAreaEscena): "suelo" | "agua" | "aire" => (a.volando ? "aire" : a.enElAgua() ? "agua" : "suelo");
+/** Her pace in the second area (m/s): the ice's own, gear for gear (walking, running, swimming, the crawl, flying). */
+function ritmoArea2(m: "suelo" | "agua" | "aire"): number {
+  if (m === "aire") return VUELO.flyMs * vuelo.gear;
+  if (m === "agua") return SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * marchas.gear("agua");
+  return marchas.corre("suelo") ? runGearMs(SPRINT_MS, marchas.gear("suelo")) : WALK_MS;
+}
+/** L / R in the second area: a gear down or up where she is, said and shown as on the ice. */
+function marchaArea2(a: SegundaAreaEscena, dir: 1 | -1): void {
+  const m = medioArea2(a);
+  if (m === "aire") {
+    const was = vuelo.gear;
+    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${ritmoArea2("aire").toFixed(0)} m/s volando`, 2);
+  } else if (marchas.shift(m, dir)) say(`Marcha «${marchas.etiqueta(m)}»: ${ritmoArea2(m).toFixed(1).replace(".", ",")} m/s ${m === "agua" ? "nadando" : marchas.corre("suelo") ? "corriendo" : "andando"}`, 2);
+  marchasArea2(a);
+}
+/** The gear on L, R and over the stick in the second area. */
+function marchasArea2(a: SegundaAreaEscena): void {
+  const m = medioArea2(a);
+  if (m === "aire") showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
+  else showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
 }
 /** 2026-12-16: the grimorio's world in the second area (its ground, water, beings and solids; flying and size its own). */
 function entornoArea2(a: SegundaAreaEscena): GrimorioEntorno {

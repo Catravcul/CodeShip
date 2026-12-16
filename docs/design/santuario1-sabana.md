@@ -53,6 +53,11 @@ las marchas en la sabana») es **una marcha apretada**: 90 m de ancho y el 2 % d
 cebras, intercaladas); antes, 140 m y el 5 %, un animal cada ~60 m, un rosario por la llanura que no parecía una marcha
 (prueba: `segunda-area.test.ts`, «la migración…»).
 
+**Sus controles** (2026-12-16, Berón: «no aparecían las marchas de velocidad»): el mando de la sabana lleva las mismas
+marchas que el hielo en L y R (`gearMoves`: a pie, andar 1,6 m/s y correr ×1…; en el agua, nadar y el crol; volando, las
+del vuelo), con su etiqueta sobre el joystick (`ritmoArea2` en `sanctuary-one.ts`; antes iba a 6 m/s fijos), y el
+grimorio. La guarda de los controles (`src/ui/controles-escenas.test.ts`) lo vigila en cada mando del juego.
+
 **Los tratos con ella (K4)** (`TRATOS` en `sabana-serengeti.ts`, sobre `fauna/domain/ataque-humano.ts`, con fuente):
 la **leona** con cachorros gruñe y carga, y con hambre acecha (Packer et al. 2005, *Nature* 436: 927: los leones de
 Tanzania); la **elefanta** con cría abre las orejas y barrita, hace dos cargas de farol y luego empuja (Moss 1988); el

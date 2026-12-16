@@ -267,6 +267,7 @@ export const DEINOTERIO_REAL = {
   pasoMs: fact(1.4, "real", "Hutchinson et al. 2006, «Locomotion in Asian and African elephants», J. Exp. Biol. 209: 3812 (andan cómodos a ~1–2 m/s)", "nuestro: 1,4 m/s para el deinoterio"),
   paceMs: fact(0.3, "ficcion", "nuestro: ramonea andando despacio"),
   zancadaM: fact(2.2, "ficcion", "nuestro: de su alzada, algo más que la de un elefante (patas largas de andarín, Christiansen 2004)"),
+  tiempoX: fact(5, "licencia", "nuestro (B8, Berón 2026-12-16: «no lo he visto moverse»): a su talla (×510) un paso tarda ~35 s con el tiempo de Froude; su andar va 5 veces más deprisa (un paso cada ~7 s, ~160 m/s) para que se le vea andar"),
   hastaAnos: fact(1000000, "real", `${DEINO}: D. bozasi, el último, hasta hace ~1 millón de años (formación de Kanjera, Kenia); en Olduvai, Tanzania`),
 } as const;
 

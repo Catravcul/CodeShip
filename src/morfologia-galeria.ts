@@ -4,13 +4,14 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { EscenaConducta } from "./adapters/three/morfologia-escena";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
+import { poseDeinoterio, posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { MORFOLOGIAS, PENDIENTES } from "@modules/fauna/data/morfologia";
 import { GESTO_NOMBRE, type GestoId, type Morfologia, type Plan } from "@modules/fauna/data/morfologia/tipos";
 import { CATEGORIA, CATEGORIAS, FORMAS_MINIMAS, type Categoria, type Conducta } from "@modules/fauna/data/morfologia/conductas";
 import { conductaDe, conductasDe, enCategoria } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
 import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana";
-import { PALOMA_BRAVIA, PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
+import { DEINOTERIO, PALOMA_BRAVIA, PANGOLIN, PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { humanoEnForma } from "@modules/fauna/data/morfologia/humano-en-forma";
 import { rasgosDe } from "./adapters/three/forma-figura";
@@ -32,7 +33,7 @@ import { rasgosDe } from "./adapters/three/forma-figura";
  */
 const q = new URLSearchParams(location.search);
 // T128: and the second parts' emblems (guardianes.ts), with their human form.
-const TODAS = [...MORFOLOGIAS, PALOMA_BRAVIA, PEZ_BORRON].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
+const TODAS = [...MORFOLOGIAS, PALOMA_BRAVIA, PEZ_BORRON, DEINOTERIO, PANGOLIN].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
 const filtro: { s: 0 | 1 | 2 | 3; plan: Plan | ""; cat: Categoria | "" } = {
   s: q.get("s") === "1" ? 1 : q.get("s") === "2" ? 2 : q.get("s") === "3" ? 3 : 0,
   plan: (q.get("plan") as Plan) || "",
@@ -474,6 +475,10 @@ renderer.setAnimationLoop(() => {
     if (r !== momento) rotulo.firstElementChild!.textContent = momento = r;
   } else {
     if (fig && humano) fig.aplicar(poseTarea(fig.m, tarea, t));
+    // B8: the savanna's guardian and emblem walk their own way (esculturas-sabana.ts): the giant's lateral walk, the
+    // pangolin on its hind legs (and standing up to sniff, calm).
+    else if (fig?.m.id === "deinoterio" && (gesto === "andar" || gesto === "comer")) fig.aplicar(poseDeinoterio(t * 0.6, t, {}, gesto === "comer" ? 1 : 0), t);
+    else if (fig?.m.id === "pangolin-terrestre" && (gesto === "andar" || gesto === "calma")) fig.aplicar(posePangolin(gesto === "andar" ? t * 1.4 : 0, t, gesto === "calma" ? 1 : 0), t);
     else fig?.animar(gesto, t);
     esculpido?.update();
     mira.y += ((humano ? alto * 0.5 : centroY) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);

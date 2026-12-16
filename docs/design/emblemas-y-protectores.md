@@ -440,6 +440,23 @@ Triángulos: 3 800–5 500 cada uno (la prueba pide ≤ 8 000); no hizo falta LO
 `docs/screenshots/b1-paloma-bravia-isla.jpg`, `b2-quetzalcoatlus-isla.jpg`, `b4-ichthyotitan-fondo.jpg` (en vivo, de cerca y
 de lejos) y `b3-pez-borron.jpg` (aparte, iluminado: en la fosa casi no se ve).
 
+**B8 (2026-12-16), el cangrejo herradura, no una mantarraya.** Berón: «el emblema de la nave me ha parecido que se veía
+más bien como una mantarraya». Su escultura (`esculturas-limulo.ts`, J1) era una sola cúpula que se afilaba atrás, sin
+nada debajo. Ahora, con su anatomía (Shuster, Barlow y Brockmann 2003; Battelle 2006): el **prosoma en herradura**
+(redondo delante, lo más ancho atrás, el borde de la bisagra recto), su quilla con una espinita, las crestas con los
+**dos ojos compuestos** laterales y los **dos ocelos** delante de la quilla, las **espinas genales**; la bisagra y el
+**opistosoma** más estrecho y hexagonal con sus **seis espinas móviles por lado** (cada una en su hueso), las fijas entre
+ellas y las tres del medio; el **telson**, una espina tan larga como el cuerpo; y **debajo**: los quelíceros, **cinco
+pares de patas** plegadas bajo el prosoma (cuatro con pinza, las empujadoras con su flabelo) y **cinco pares de
+branquias en libro** que laten al nadar. Su ancho, el real (0,45 de su largo, `ANCHO_LIMULO`). La larva y el joven
+también van esculpidos (`s2-emblema.ts`): **el joven nada boca arriba** (real) y crecido va del derecho, como anda por el
+fondo. ~6 800 triángulos (prueba ≤ 7 000). Nuestro: las patas no se mueven con el gesto (dibujadas en el prosoma: el giro
+de la coxa las sacaba por el caparazón). Captura: `docs/screenshots/b8-deinoterio-pangolin-limulo.jpg` (abajo a la
+derecha, en la galería: por arriba y por debajo).
+
+**Los tubos ya no se retuercen** (B8): cada anillo lleva el lado del anterior (transporte paralelo); antes, donde un tubo
+se ponía vertical (una pata) el lado cambiaba de referencia y el tubo se estrangulaba, como roto por las rodillas.
+
 ## El maestro que entra: el gusano de Pompeya
 
 El cangrejo herradura deja su sitio de maestro; para no bajar de 14 entra **el gusano de Pompeya** (*Alvinella

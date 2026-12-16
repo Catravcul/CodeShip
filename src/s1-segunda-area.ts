@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
+import { ZANCADA_DEINO_L, ZANCADA_PAN_L, piesDeino, poseDeinoterio, posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
@@ -70,6 +73,13 @@ export class SegundaAreaEscena {
   /** The mother in her womb, and the emblem's young (or the one before it, grown) with the protector. */
   private readonly madre: FiguraMorfologica;
   private readonly cria: FiguraMorfologica;
+  /** B8: their sculpted bodies (esculturas-sabana.ts), over their skeletons. */
+  private readonly esculpidos: CuerpoEsculpido[] = [];
+  /** B8: how far the protector and the young have walked, in strides (their feet stay put on the ground), and how much the protector browses. */
+  private pasoGigante = 0;
+  private pasoCria = 0;
+  private criaAntes: { x: number; z: number } | null = null;
+  private ramonea = 0;
   private readonly fauna: Animal[] = [];
   private readonly estelas = new Map<number, (t: number) => Bola[]>();
   private readonly tratos: TratosHumano;
@@ -104,6 +114,11 @@ export class SegundaAreaEscena {
     this.madre = new FiguraMorfologica(em, { escala: ESCALA_EMBLEMA });
     this.cria = new FiguraMorfologica(em, { escala: ESCALA_EMBLEMA });
     s.add(this.gigante.root, this.madre.root, this.cria.root);
+    // B8: sculpted, not blocks (the giant casts no shadow: a 3,6 km caster washes the shadow map).
+    for (const f of [this.gigante, this.madre, this.cria]) {
+      const esc = ESCULTURAS_GALERIA[f.m.id];
+      if (esc) this.esculpidos.push(new CuerpoEsculpido(f, esc, { sombras: false }));
+    }
     this.poblar();
     this.tratos = new TratosHumano(B.tratos, B.nombres, undefined, (sp, p) => (B.fauna.find((f) => f.id === sp)?.agua ? enAgua(B, p.x, p.z) : !enAgua(B, p.x, p.z)));
     // The wakes of its young, from its birth to grown (while the cover is up).
@@ -398,12 +413,27 @@ export class SegundaAreaEscena {
     cam.rotation.y = this.yaw;
     cam.rotation.x = this.pitch;
 
-    // The protector on its round (its feet on the ground: the figure stands on its root).
+    // The protector on its round. B8: the deinotherium walks it (esculturas-sabana.ts): its legs' phase is what it has
+    // walked over its stride (no foot slides), each foot on the ground under it, browsing as it rests.
     const e = estadoDragon(this.R, this.t + this.ciclo);
     const g = this.gigante.root;
-    g.position.set(e.en.x, this.alturaMalla(e.en.x, e.en.z), e.en.z);
-    g.rotation.y = Math.atan2(e.rumbo.x, e.rumbo.z);
-    this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
+    const yaw = Math.atan2(e.rumbo.x, e.rumbo.z);
+    const y0 = this.alturaMalla(e.en.x, e.en.z);
+    g.position.set(e.en.x, y0, e.en.z);
+    g.rotation.y = yaw;
+    if (this.gigante.m.id === "deinoterio") {
+      const k = g.scale.x;
+      this.pasoGigante = ((e.az - this.R.azInicio) * this.R.radio) / (ZANCADA_DEINO_L * k);
+      this.ramonea += ((e.fase === "ronda" ? 0 : 1) - this.ramonea) * Math.min(1, dt / 8);
+      const suelo: Record<string, number> = {};
+      const [c, sn] = [Math.cos(yaw), Math.sin(yaw)];
+      for (const [id, f] of Object.entries(piesDeino(this.pasoGigante))) {
+        const x = e.en.x + (f.x * c + f.z * sn) * k;
+        const z = e.en.z + (-f.x * sn + f.z * c) * k;
+        suelo[id] = (this.alturaMalla(x, z) - y0) / k;
+      }
+      this.gigante.aplicar(poseDeinoterio(this.pasoGigante, this.t, suelo, this.ramonea), this.t);
+    } else this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
 
     // The womb's clock: held just before the birth while the protector is away (K2: it is born with it there).
     const E = B.emblema;
@@ -417,7 +447,9 @@ export class SegundaAreaEscena {
     const boca = { x: N.x + Math.sin(N.bocaRad) * N.r * 0.75, z: N.z + Math.cos(N.bocaRad) * N.r * 0.75 };
     this.madre.root.position.set(boca.x, this.alturaMalla(boca.x, boca.z), boca.z);
     this.madre.root.rotation.y = N.bocaRad;
-    this.madre.animar("calma", this.t);
+    // B8: she stands up on her legs and tail at the burrow's mouth, sniffing the air.
+    if (this.madre.m.id === "pangolin-terrestre") this.madre.aplicar(posePangolin(0, this.t, 1), this.t);
+    else this.madre.animar("calma", this.t);
     const largo = v.lugar === "vientre" ? E.largoM.value * ESCALA_EMBLEMA : v.largo;
     // Before its birth the one before it (grown) goes with the protector (licencia, as the 2's crab).
     const b = this.estela(largo)(this.t);
@@ -432,7 +464,13 @@ export class SegundaAreaEscena {
     c.position.set(p.x, this.alturaMalla(p.x, p.z), p.z);
     const head = b[0]!;
     c.rotation.y = Math.atan2(head.x - centro.x, head.z - centro.z);
-    this.cria.animar("andar", this.t);
+    // B8: the young walks on its hind legs, its stride from what it has walked.
+    if (this.cria.m.id === "pangolin-terrestre") {
+      if (this.criaAntes) this.pasoCria += Math.hypot(p.x - this.criaAntes.x, p.z - this.criaAntes.z) / (ZANCADA_PAN_L * largo);
+      this.criaAntes = { x: p.x, z: p.z };
+      this.cria.aplicar(posePangolin(this.pasoCria, this.t), this.t);
+    } else this.cria.animar("andar", this.t);
+    for (const q of this.esculpidos) q.update();
 
     this.animales(dt);
   }

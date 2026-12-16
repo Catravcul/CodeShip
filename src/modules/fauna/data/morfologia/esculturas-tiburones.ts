@@ -1,6 +1,7 @@
 import { contornoAleta, type Ancla, type Escultura, type Esfera, type Lamina, type P2, type P3, type Pieza, type Seccion, type Tubo } from "../../domain/escultura";
 import { SOMNIOSUS_HUMANO } from "./criatura-humana";
 import { ESCULTURAS } from "./esculturas";
+import { ESCULTURA_DEINOTERIO, ESCULTURA_PANGOLIN } from "./esculturas-sabana";
 import { ESCULTURA_LIMULO } from "./esculturas-limulo";
 import type { Hueso, Morfologia } from "./tipos";
 
@@ -191,4 +192,7 @@ export const ESCULTURAS_GALERIA: Readonly<Record<string, Escultura>> = {
   [SOMNIOSUS_HUMANO.id]: ESCULTURA_SOMNIOSUS_HUMANO,
   // J1 (D170): el cangrejo herradura (esculturas-limulo.ts).
   limulus: ESCULTURA_LIMULO,
+  // B8 (2026-12-16): el deinoterio y el pangolín terrestre de la sabana (esculturas-sabana.ts).
+  deinoterio: ESCULTURA_DEINOTERIO,
+  "pangolin-terrestre": ESCULTURA_PANGOLIN,
 };

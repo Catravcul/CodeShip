@@ -7,8 +7,11 @@ import { CHIMENEAS_HADAL, ESPECIES_HADAL, FIJOS_HADAL, FOSA, MODULO_CEBO, VOLCAN
 import { colocarFijosHadal, colocarXenofioforos, llegadaFondo, type FijoColocado } from "@modules/aerial-sanctuary/application/fondo-rico";
 import { TIPOS_TERRENO, alturaFosa, alturaVolcan, sueloFondo, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { FENOMENOS_BORDE, LIMITES_FONDO, OLA_TECHO } from "@modules/aerial-sanctuary/data/limites-fondo";
-import { dentroDelTope, empujeBorde, mecerBorde, nivelBorde, radioTope, type NivelBorde } from "@modules/aerial-sanctuary/domain/limites-fondo";
+import { dentroDelTope, empujeBorde, radioTope } from "@modules/aerial-sanctuary/domain/limites-fondo";
+import { ProteccionViva, vaiven } from "@modules/protecciones/application/proteccion-viva";
+import { proteccion } from "@modules/protecciones/data/protecciones";
 import { TorbellinosVista } from "./adapters/three/fondo-torbellinos";
+import { puntosRedondos } from "./adapters/three/puntos-redondos";
 import { CampoChimeneas } from "./adapters/three/fondo-chimeneas";
 import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
@@ -107,35 +110,6 @@ export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCo
 /** J1 (T132): el relieve, con los tipos de terreno de una fosa (domain/terreno-fosa.ts); aquí, para quien lo importaba. */
 export { alturaFosa };
 
-/** T117 (D158): un disco suave (el centro opaco, el borde transparente): cada punto se ve redondo, no un cuadrado. */
-let disco: THREE.CanvasTexture | undefined;
-function texturaDisco(): THREE.CanvasTexture {
-  if (disco) return disco;
-  const c = document.createElement("canvas");
-  c.width = c.height = 32;
-  const x = c.getContext("2d")!;
-  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.45, "rgba(255,255,255,0.85)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
-  disco = new THREE.CanvasTexture(c);
-  return disco;
-}
-/**
- * T117 (D158): las motas (el plancton, la nieve marina) como puntos redondos con atenuación por distancia
- * (`sizeAttenuation`: `size` en metros) y, cerca de la cámara, nunca más de `maxPx` píxeles.
- */
-export function puntosRedondos(o: THREE.PointsMaterialParameters, maxPx: number): THREE.PointsMaterial {
-  const m = new THREE.PointsMaterial({ ...o, map: texturaDisco(), transparent: true, depthWrite: false, sizeAttenuation: true, alphaTest: 0.02 });
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.maxPx = { value: maxPx };
-    sh.vertexShader = sh.vertexShader.replace("uniform float size;", "uniform float size;\nuniform float maxPx;").replace("#include <fog_vertex>", "#include <fog_vertex>\n\tgl_PointSize = min(gl_PointSize, maxPx);");
-  };
-  return m;
-}
-
 class FondoHadal implements EscenaCompuerta {
   readonly scene = new THREE.Scene();
   private readonly sub: ReturnType<typeof limitingFactor>;
@@ -182,7 +156,8 @@ class FondoHadal implements EscenaCompuerta {
   /** Berón 2026-12-16: los torbellinos del borde y si ya se avisó de ellos (o de la gran ola, o de tocar al guardián). */
   private torbellinos!: TorbellinosVista;
   /** O7: el último nivel de la escalada que se avisó (0 en la calma). */
-  private avisoBorde: NivelBorde = 0;
+  /** O7b: la escalada de la protección (sus textos, en protecciones/data/protecciones.ts «fondo»). */
+  private readonly proteccion = new ProteccionViva(proteccion("fondo").limite, proteccion("fondo").textos);
   /** O7: lo que la mece ahora la corriente del borde (0–1, suavizado). */
   private mece = 0;
   private avisoGuardian = false;
@@ -345,7 +320,7 @@ class FondoHadal implements EscenaCompuerta {
     this.capasOlas(dpr);
     // Berón 2026-12-16: los torbellinos del borde (data/limites-fondo.ts), en vez de una pared.
     // O7: más grandes y vistos de más lejos; y la corriente alrededor de ella (`estela`) en cuanto la mece.
-    this.torbellinos = new TorbellinosVista(LIMITES_FONDO, sueloFondo, puntosRedondos({ size: 2.6, vertexColors: true }, 24 * dpr), puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr));
+    this.torbellinos = new TorbellinosVista(proteccion("fondo").limite, sueloFondo, puntosRedondos({ size: 2.6, vertexColors: true }, 24 * dpr), puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr));
     s.add(this.torbellinos.points, this.torbellinos.estela);
     this.montarUi();
     // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
@@ -919,15 +894,15 @@ class FondoHadal implements EscenaCompuerta {
     const o = this.primera ? cam.position : sub.position;
     cam.lookAt(o.x + fx * 24 * cp, o.y + Math.sin(this.pitch) * 24, o.z + fz * 24 * cp);
     // O7: the edge's current rocks her and the camera, more and more as she goes in (it eases in and out: no jolt).
-    const objetivo = mecerBorde(LIMITES_FONDO, sub.position.x, sub.position.y, sub.position.z);
-    this.mece += (objetivo - this.mece) * Math.min(1, dt * 1.5);
+    // O7b: the same escalation and sway as every sanctuary's protection (protecciones/application/proteccion-viva.ts).
+    const prot = this.proteccion.paso(dt, sub.position);
+    this.mece = prot.mece;
     if (this.mece > 1e-3) {
-      const m = this.mece;
-      const ola = Math.sin(this.t * 1.1) + 0.5 * Math.sin(this.t * 2.3 + 1);
-      cam.position.x += -fz * 1.2 * m * ola;
-      cam.position.z += fx * 1.2 * m * ola;
-      cam.position.y += 0.8 * m * Math.sin(this.t * 1.7 + 0.5);
-      cam.rotateZ(0.16 * m * Math.sin(this.t * 0.9));
+      const v = vaiven(this.mece, this.t);
+      cam.position.x += -fz * v.lado;
+      cam.position.z += fx * v.lado;
+      cam.position.y += v.arriba;
+      cam.rotateZ(v.giro);
     }
     if (nado) this.nadadora.rotation.z = 0.25 * this.mece * Math.sin(this.t * 1.3);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
@@ -999,19 +974,8 @@ class FondoHadal implements EscenaCompuerta {
     this.torbellinos.update(this.t, sub.position);
     // O7: the sanctuary's protection, in escalation: it rocks her, then pushes, then turns her back; each step said once.
     const P = sub.position;
-    this.torbellinos.corriente(dt, P, this.mece, empujeBorde(LIMITES_FONDO, P.x, P.y, P.z));
-    const nivel = nivelBorde(LIMITES_FONDO, P.x, P.y, P.z);
-    if (nivel > this.avisoBorde) {
-      const arriba = P.y > LIMITES_FONDO.techoCalma;
-      const que = arriba ? "la gran ola interna" : "los torbellinos";
-      const textos: Record<1 | 2 | 3, string> = {
-        1: `El agua empieza a mecerte: es la protección del santuario, una corriente artificial (${que}) que crece si sigues. Los animales no pasan de aquí.`,
-        2: arriba ? "La gran ola interna te empuja hacia abajo, cada vez más." : "Los torbellinos te empujan hacia dentro y de lado, cada vez más.",
-        3: arriba ? "La gran ola interna te baja: más arriba no se pasa (la protección del santuario)." : "La corriente te devuelve: más allá no se pasa (la protección del santuario).",
-      };
-      this.say(textos[nivel as 1 | 2 | 3], 5);
-    }
-    if (nivel === 0 || nivel > this.avisoBorde) this.avisoBorde = nivel;
+    this.torbellinos.corriente(dt, P, this.mece, prot.empuje);
+    if (prot.aviso) this.say(prot.aviso, 5);
     const toca = distanciaAlGuardian(this.t, sub.position, this.guardian.ronda) < 6;
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);
     this.avisoGuardian = toca;

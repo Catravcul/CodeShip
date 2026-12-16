@@ -454,8 +454,11 @@ protección del sanctuary, cada sanctuary debe tener su protección natural/arti
   rápidas cuanto más la mece); la gran ola, una lámina de 480 m con olas de 320 m que se ven ondular. **Ningún animal
   entra**: la fauna (una hora de vida), el bosque fijo y los xenofióforos, todos en el agua tranquila
   (`data/limites-fondo.test.ts` «O7»), y el guardián ronda dentro (K11).
-- **Cada santuario, su protección** (`PROTECCIONES_SANTUARIOS`): hoy solo la del 2; la del 1, 3, 4, 5, 6 y 8, pendientes
-  (docs/pendientes.md).
+- **Cada santuario, su protección** (O7b, `protecciones/data/protecciones.ts` `PROTECCIONES_SANTUARIOS`): el límite de
+  este fondo es hoy el **límite escalonado común** (`protecciones/domain/limite-escalonado.ts`; `aerial-sanctuary/domain/
+  limites-fondo.ts` solo lo reexporta) y su escalada y sus mensajes, los de todas (`ProteccionViva`, con sus textos en
+  los datos); el dibujo (`fondo-torbellinos.ts`), con la paleta de cada una. **La nave del 2 no necesita protección**:
+  está dentro de la montaña, su casco la cierra y solo se sale por las compuertas (la de arriba lleva a este fondo).
 
 ### Las esferas giran (D8, T131)
 

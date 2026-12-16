@@ -29,7 +29,8 @@ import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alf
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
 import { personRule } from "@modules/sanctuary-one/data/overrides";
-import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aerial-sanctuary/domain/walk";
+import { blocked, placeAt, step, waterAt, type Body, type Floor } from "@modules/aerial-sanctuary/domain/walk";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { S1_DAY_REAL_S, S1_START_HOUR, activityAt, along, drift, flightSpeed, hash01, route, shuttle, wanderAt, type Activity, type Route } from "@modules/sanctuary-one/domain/motion";
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
@@ -2256,7 +2257,12 @@ function frame(now: number): void {
     grimorio.frame(dt, body);
     // T54: «Volar» on or off changes A on her feet («Subir» or «Saltar»): the pad follows it (only when it changes).
     if (!challenge && !poderosos.active) refreshFlyPad();
-    if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
+    if (!steps.frame(dt, camera, rig, avatar)) {
+      updateCamera(dt);
+      // O7b: the piteraq rocks the camera as it rocks her.
+      piteraq.mecer(camera, yaw);
+    }
+    frameProteccion(dt);
   }
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
@@ -2323,6 +2329,28 @@ function frame(now: number): void {
   }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
+}
+/**
+ * O7b: THE ICE'S PROTECTION, the piteraq (protecciones/data/protecciones.ts «hielo»): past the ice and the whales' sea,
+ * snow devils and a katabatic wind that grows step by step and blows her back (on foot, swimming or flying); its corner
+ * message at each step. No animal goes there (protecciones.test.ts).
+ */
+const piteraq = new ProteccionEscena("hielo", scene, () => WATER_Y, renderer.getPixelRatio(), (t, sec) => say(t, sec));
+function frameProteccion(dt: number): void {
+  if (challenge || simTanks.active || crownPlay.riding) return;
+  const r = piteraq.frame(dt, body);
+  if (r.nivel === 0) return;
+  const q = piteraq.empujar(body, dt);
+  if (vuelo.flying) {
+    vuelo.at = { ...vuelo.at, x: q.x, z: q.z };
+    body = { ...body, x: q.x, z: q.z };
+    return;
+  }
+  // On foot or swimming: through the walk world (never into a solid), in steps of at most 0,6 m.
+  const dx = q.x - body.x;
+  const dz = q.z - body.z;
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.6));
+  for (let k = 0; k < n; k++) body = step(near(body.x, body.z), body, { dx: dx / n, dz: dz / n });
 }
 let frameNo = 0;
 window.addEventListener("resize", () => {

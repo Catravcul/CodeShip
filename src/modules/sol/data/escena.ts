@@ -160,18 +160,18 @@ export const GRUPOS: readonly GrupoOfanim[] = [
 /** Doménica era un ser del Sol (D168): su ofan, con el iris lavanda de su pelo. */
 export const DOMENICA_ID = "Doménica";
 export const DOMENICA_IRIS = 0xb49cff;
-export const DOMENICA_OFAN: Ofan = crearOfan(DOMENICA_ID, DOMENICA_IRIS, { talla: 3, anillos: 3, semilla: 0.81 });
+export const DOMENICA_OFAN: Ofan = crearOfan(DOMENICA_ID, DOMENICA_IRIS, { talla: 1.7 });
 /** Donde empieza: delante del Arco de la Acogida, mirando a la Cúpula. */
 export const INICIO: PosVuelo & { readonly rumbo: number } = { x: -330, h: 40, z: -60, rumbo: -Math.PI / 2 - 0.25 };
 
 /** Los límites del vuelo de la escena. */
-export const LIMITES: LimitesVuelo = { radio: PARCHE_R - 30, alturaMin: 5, alturaMax: 520, cuerpo: 3 };
+export const LIMITES: LimitesVuelo = { radio: PARCHE_R - 30, alturaMin: 5, alturaMax: 520, cuerpo: 3.2 };
 
-/** El ofan de cada miembro de un grupo (talla y anillos varían un poco, cada uno el suyo). */
+/** El ofan de cada miembro de un grupo (la talla varía un poco, cada uno la suya: de elefante, 3,2–3,8 m de aro). */
 export function ofanDe(g: GrupoOfanim, i: number): Ofan {
   const m = g.miembros[i]!;
   const s = ((i + 1) * 0.618 + g.id.length * 0.13) % 1;
-  return crearOfan(m.id, m.iris, { talla: 2.6 + 0.8 * s, anillos: 3, ojosPorCara: 9 + (i % 3), semilla: s });
+  return crearOfan(m.id, m.iris, { talla: 1.6 + 0.3 * s });
 }
 
 /** Dónde flota el miembro `i` de un grupo en el instante `t`: en corro, girando despacio y subiendo y bajando. */

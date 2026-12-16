@@ -43,7 +43,7 @@ describe("la escena del santuario 8 (D167): inventario y reglas", () => {
       for (let t = 0; t < 120; t += 7)
         g.miembros.forEach((_, i) => {
           const p = posMiembro(g, i, t);
-          expect(distanciaArcos(p, todos), g.id).toBeGreaterThan(ofanDe(g, i).anillos[0]!.radio + 2);
+          expect(distanciaArcos(p, todos), g.id).toBeGreaterThan(ofanDe(g, i).aro.radio + 2);
           expect(p.y).toBeGreaterThan(LIMITES.alturaMin + 3);
           expect(Math.hypot(p.x, p.z)).toBeLessThan(LIMITES.radio);
         });

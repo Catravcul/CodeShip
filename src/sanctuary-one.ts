@@ -516,7 +516,11 @@ const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, ri
     return w && { top: w.yTop, bottom: w.yBottom };
   },
   zoom: (dir) => walker.holdZoom(dir),
-  backToPad: () => GamePad.use(root, "santuario-1", padSetup),
+  // Its own pad again, and A, X and the gears' words on L and R as they are now (refreshFlyPad, next frame).
+  backToPad: () => {
+    GamePad.use(root, "santuario-1", padSetup);
+    flyPadKey = "";
+  },
   mark: () => autoSave.mark("reto"),
   aprender: (quien) => {
     const h = hechizoQueEnsena(quien);
@@ -526,7 +530,19 @@ const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, ri
   },
   // T31: her spells play in the duel too.
   grimorio: (aplicar) => grimorio.padDuelo(aplicar),
+  // 2026-12-16 (Berón: «los controles son globales… sin excepciones»): the sanctuary's own Tareas, Mapa, settings and gears.
+  globales: {
+    plus: { label: "Tareas", open: () => openTareas() },
+    areas: () => areasWindow.open(),
+    home: () => padSetup.home?.(),
+    marcha: (dir) => cambiaMarcha(dir),
+    muestraMarchas: () => muestraMarchas(),
+  },
 });
+/** «Ir» (the Mapa, Tareas) during a friendly duel: it ends first, cleanly, as when she leaves it with its ×. */
+function dejarDuelo(): void {
+  if (poderosos.active) poderosos.end("Duelo dejado: se puede volver a jugar cuando quieras");
+}
 const myCarpet = carpetMesh(0x2f7f8f);
 rig.add(myCarpet);
 /** Flying on a carpet now («Ir» between floors and buildings). */
@@ -647,6 +663,7 @@ let auto: { way: Route; s: number; to: Place } | undefined;
 /** The carpet's heading while flying (its own, not the camera's). */
 let rideYaw = 0;
 function goTo(id: string): void {
+  dejarDuelo();
   // K7: a place of the second area loads it (or, in it, goes there); a place of the ice, from there, brings her back.
   if (id.startsWith(AREA2_PREFIJO)) return void enterArea2(id.slice(AREA2_PREFIJO.length));
   // While the second area loads (its cover is up), a place of the ice waits: it opens, and from it the Mapa brings her back.
@@ -751,6 +768,7 @@ function personasS1(): AreaPerson[] {
   return personajesDe(censoS1(cerdos.map((c) => c.n)), ahora, () => ({ x: a0?.x ?? 0, y: a0?.y ?? 0, z: a0?.z ?? 0 }));
 }
 function goToPerson(name: string): void {
+  dejarDuelo();
   // K7: the second area's two, there (by its protector, or by the emblem's womb).
   if (name === GUARDIAN_AREA2_S1.id || name === EMBLEMA_AREA2_S1.id) return void enterArea2(name === GUARDIAN_AREA2_S1.id ? sitioProtectorArea2() : sitioVientreArea2());
   if (yendoArea2) return say(`Cargando ${AREA2_S1.chip}…`, 2);
@@ -865,6 +883,7 @@ const hourText = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 
 /** The mission she is walking to: its challenge opens when she arrives. */
 let missionGoing: Mission | undefined;
 function doMission(ms: Mission): void {
+  dejarDuelo();
   // K7: while the second area loads (its cover is up) nothing of the ice starts.
   if (yendoArea2) return say(`Cargando ${AREA2_S1.chip}…`, 2);
   const at = missionAt.get(ms.id)!;
@@ -993,6 +1012,7 @@ function openJornada(): void {
 }
 /** Next to one of the powerful ones (the missions window's «Ir»): on the ice beside the land ones, swimming beside the sea ones. */
 function irPoderoso(w: { x: number; y: number; z: number } | undefined): void {
+  dejarDuelo();
   if (!w) return say("No está cerca ahora", 3);
   // The walk index looks round the height asked (she may be up a tree).
   nearY = w.y;
@@ -1798,24 +1818,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     },
     // T74 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are always the gears (the first on foot is walking, in
     // the water swimming; then running / the fast crawl × x1…x9; in the air, the flight's: domain/gears.ts Marchas).
-    ...gearMoves((dir) => {
-      if (vuelo.flying) {
-        const was = vuelo.gear;
-        if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear).toFixed(0)} m/s volando`, 2);
-        flyPadKey = "";
-        return refreshFlyPad();
-      }
-      const m = medioMarcha();
-      if (!marchas.shift(m, dir)) return;
-      if (m === "agua") {
-        walk.swimGear = marchas.gear("agua");
-        say(`Marcha «${marchas.etiqueta("agua")}»: ${(SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
-      } else {
-        walk.gear = marchas.gear("suelo");
-        say(`Marcha «${marchas.etiqueta("suelo")}»${marchas.corre("suelo") ? `: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo` : ""}`, 2);
-      }
-      showRunGears();
-    }),
+    ...gearMoves((dir) => cambiaMarcha(dir)),
     // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
     // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
   ],
@@ -1823,6 +1826,31 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   grimorio: grimorio.pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
+/** L and R (T74): a gear up or down, flying, on foot or swimming; the same on this pad and on the duel's (s1-poderosos.ts). */
+function cambiaMarcha(dir: 1 | -1): void {
+  if (vuelo.flying) {
+    const was = vuelo.gear;
+    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear).toFixed(0)} m/s volando`, 2);
+    flyPadKey = "";
+    // In a duel only L and R are the gears' (its A, X and ZR are its own).
+    return poderosos.active ? muestraMarchas() : refreshFlyPad();
+  }
+  const m = medioMarcha();
+  if (!marchas.shift(m, dir)) return;
+  if (m === "agua") {
+    walk.swimGear = marchas.gear("agua");
+    say(`Marcha «${marchas.etiqueta("agua")}»: ${(SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+  } else {
+    walk.gear = marchas.gear("suelo");
+    say(`Marcha «${marchas.etiqueta("suelo")}»${marchas.corre("suelo") ? `: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo` : ""}`, 2);
+  }
+  showRunGears();
+}
+/** The gear now on L and R and over the stick (flying, the flight's). */
+function muestraMarchas(): void {
+  if (vuelo.flying) showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
+  else showRunGears();
+}
 /** T74: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
 const marchas = new Marchas();
 const medioMarcha = (): MedioMarcha => (body.motion === "agua" ? "agua" : "suelo");

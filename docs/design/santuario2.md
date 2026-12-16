@@ -246,7 +246,7 @@ compuerta»):
   y X baja; L y R las **marchas del agua** de la nave (nadar, crol, x3, x6, x9; también el submarino). La Guía pasa a un botón del HUD, arriba a la derecha.
 - **La misma física de nado** (`NadoFondo`, sobre `application/free-walk.ts`): «Moverse» la lleva hacia donde mira y
   mirar arriba o abajo la sube o la baja, a 0,9 m/s por la marcha; A y X en vertical a su paso. El agua es una columna
-  del sedimento al **techo de la escena**, 300 m sobre el fondo (las paredes, 260 m, y 40 m más: **nuestro**; la
+  del sedimento hasta la gran ola interna del borde (K11; antes, un techo seco a 300 m: **nuestro**; la
   superficie real está 7 434 m arriba).
 - **El Mapa dentro**: sus sitios del fondo (`fondo-hadal:…`) llevan allí sin salir (`EscenaCompuerta.ir`); cualquier
   otro sitio vuelve antes por la compuerta y sigue desde la nave (`irConCompuertaAbierta`, domain/mapa-nivel.ts, con su
@@ -329,6 +329,44 @@ las olas internas; la fauna y la flora del fondo visibles».
 ![El módulo de cebo delante de la compuerta, con la carroña y los anfípodos](../screenshots/j1-fondo-cebo-fauna.jpg)
 ![El volcán: la colada al rojo y la columna de burbujas y ceniza](../screenshots/j1-fondo-volcan.jpg)
 ![El cangrejo herradura esculpido sobre la pared escalonada (Fondo iluminado)](../screenshots/j1-fondo-limulo-escalones.jpg)
+
+### Los límites naturales y el guardián al alcance (K11, 2026-12-16)
+
+Berón (13:31): «en el fondo marino veo que hay una limitación de hasta donde se puede llegar pero rompe el diseño, se ve
+irreal, quizás… las olas submarinas que dijimos o torbellinos y otros fenómenos naturales exagerados para que hagan de
+verdaderos limitantes… me ha dado la impresión de que el guardián estaba fuera del área permitida y por eso no me puedo
+acercar a tocarlo?; la regla de doble tamaño también se debe aplicar a la flora… que la flora y fauna se encuentre sobre»
+el suelo.
+
+- **Lo que había**: un rectángulo de 1 240 × 680 m (el fondo y 200 m de paredes) con el techo a 300 m, cortado en seco
+  (`BORDE_FONDO`, `TECHO_FONDO_M`). El guardián ronda a 1 714 m del centro y a 678 m de alto (su cuerpo de 3,6 km llega a
+  2,9 km): **siempre estaba fuera**.
+- **El sitio, calculado del guardián** (`data/limites-fondo.ts`, `huecoGuardian`): un círculo con todo él dentro (cabeza,
+  cola y aletas, a cualquier hora) y 150 m de agua tranquila más: hoy 3 267 m de radio y 1 246 m de alto. Si su ronda se
+  abre, el sitio también. Fuera de la malla fina de la fosa, la **meseta** sobre sus paredes (celdas de 40 m); las
+  cabeceras de la cuenca ya no suben por encima de las paredes (`alturaFosa`, para que no corte al guardián).
+- **Los límites, naturales** (`domain/limites-fondo.ts`, con prueba): de lado, **un anillo de torbellinos** (dos filas de
+  columnas que giran al revés, de sedimento levantado y chispas de plancton, `adapters/three/fondo-torbellinos.ts`); arriba,
+  **la gran ola interna** (una lámina azul como las de J1, `OLA_TECHO`). Su corriente empieza en cero y crece con el
+  cuadrado de lo entrado en la banda (350 m de lado, 200 arriba) hasta 80 m/s; los torbellinos además arrastran de lado
+  (×0,6). Quien nada a v se para donde la corriente vale v: a paso tranquilo, unos 37 m dentro; a x9, unos 165 m; ni pared
+  ni rebote. El tope, por si acaso, donde ninguna marcha llega. Vale también para el submarino. Al entrar, un aviso
+  dice qué es. Etiquetas: los fenómenos, **reales** (tormentas bentónicas: Hollister y McCave 1984; olas internas de
+  ~170 m: Alford et al. 2015); su fuerza, el anillo y la ola fija, **ficción** (`FENOMENOS_BORDE`).
+- **Tocar al guardián**: el Mapa («El guardián») lleva **bajo su vientre**, donde esté (yendo, a donde estará al llegar:
+  nada más deprisa que el «Ir»; por teletransporte, al momento); a menos de 6 m de su tronco un aviso dice que se le
+  toca (`bajoElVientre`, `distanciaAlGuardian`). Prueba: `data/limites-fondo.test.ts`.
+- **La flora al doble** (reglas.md §6.3): los xenofióforos entran en la guarda de tallas como flora (`FLORA_HADAL`,
+  `FUERA_S2.flora`), dibujados de 1 a 1,35 × el doble; el bosque fijo, de 1 a 1,4 × el doble (antes 0,7–1,15: los
+  pequeños quedaban por debajo del doble).
+- **Sobre el suelo, ni flotando ni enterrados** (`sueloFondo`: el terreno, el cono del volcán y la losa de la compuerta
+  con sus hojas): cada fijo con lo más bajo de su figura en lo más bajo bajo su base (`asentar`; en los escarpes, el lado
+  de arriba clavado como una raíz, ≤ 15 %); antes, los corales del volcán quedaban dentro de su cono y los del fondo
+  flotaban 1–2 cm. Los xenofióforos, cúpulas con la base en el suelo (antes, medio hundidos), ninguno en la losa ni en
+  las hojas. La fauna que anda, a ras; la que nada, nunca bajo el suelo (`apoyoDe`, de su figura). El cono del volcán
+  se dibuja con la misma función. Prueba: `application/fondo-rico.test.ts`.
+- En vivo (iPhone 13): nadando hacia fuera, la corriente la frena poco a poco y sale el aviso; las columnas de sedimento
+  girando cerca del borde; la lámina de la gran ola arriba; bajo el vientre del guardián, su piel alumbrada por su «Luz».
 
 ### El fondo cuidado (K10, 2026-12-16)
 

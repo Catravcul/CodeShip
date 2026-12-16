@@ -110,6 +110,17 @@ cada animal y packs/rebaños que pedí».
   bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico. Esculpidos y
   andando (B8, 2026-12-16: el deinoterio pisa y anda su ronda; el pangolín con sus escamas, sobre dos patas).
   sus conductas en la galería (§1.8).
+- [x] **K11** · (Berón 2026-12-16 13:31) Los límites del fondo marino, el guardián al alcance y la flora al doble y
+  posada: «hay una limitación de hasta donde se puede llegar pero rompe el diseño, se ve irreal… olas submarinas o
+  torbellinos… el guardián estaba fuera del área permitida… la regla de doble tamaño también se debe aplicar a la
+  flora… que la flora y fauna se encuentre sobre» el suelo. Hecho: fuera el rectángulo de 1 240 × 680 m y el techo de
+  300 m (el guardián rondaba a 1,7 km y 678 m de alto: siempre fuera); el sitio es un círculo calculado de la ronda del
+  guardián (todo él en agua tranquila) con un anillo de **torbellinos** (de lado) y **la gran ola interna** (arriba) cuya
+  corriente crece suave y la devuelve (`domain/limites-fondo.ts`, `data/limites-fondo.ts`); el Mapa lleva bajo su vientre
+  y al tocarlo lo dice. Los xenofióforos, flora al doble en la guarda de tallas; el bosque fijo, de 1 a 1,4 × el doble
+  (antes 0,7); todo asentado en `sueloFondo` (terreno, cono del volcán y losa de la compuerta: antes había corales
+  dentro del volcán). Pruebas: `limites-fondo.test.ts` (dominio y datos), `nado-fondo.test.ts`, `fondo-rico.test.ts`,
+  `terreno-fosa.test.ts` ([santuario2.md](design/santuario2.md#los-límites-naturales-y-el-guardián-al-alcance-k11-2026-12-16)).
 - [x] **K10** · (Berón 2026-12-16 04:17) El fondo marino con la regla de animales por persona y más riqueza (fondo
   cuidado): «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo
   marino cuidado por los miembros del santuario imagino que podría tener más riqueza de flora y fauna de lo normal».

@@ -93,7 +93,11 @@ export class NadoFondo {
    * la expulsa o la lanza de vuelta; nunca bajo el sedimento.
    */
   paso(dt: number, m: MandoNado): Body {
-    if (!(dt > 0)) return this.body;
+    if (!(dt > 0)) {
+      // No step, no barrier step: the scene must not repeat the last one (its corner message).
+      this.ultimo = undefined;
+      return this.body;
+    }
     this.walk.swimGear = this.marchas.gear("agua");
     let b = this.walk.move(dt, this.body, { forward: m.forward, right: m.right, yaw: m.yaw, pitch: m.pitch, run: this.marchas.corre("agua") });
     if (m.sube) b = { ...b, y: b.y + Math.sign(m.sube) * this.velocidad * dt };

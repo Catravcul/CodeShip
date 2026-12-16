@@ -1,5 +1,16 @@
 # El cerdo gigante (santuario 1)
 
+> **K9 (2026-12-16 04:17): nace en una esfera de agua flotante, no en el globo.** Berón: «el globo de agua se retira y en
+> su lugar se deja una esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer». El cálculo
+> (`data/globo.ts` `ESFERA`): lo más grande del cerdo antes de nacer es su bolsa, 1,5 × 1 del recién nacido (`SACO`:
+> 326 × 217 m; el lechón, 0,28 m × 776 = 217 m; el hilo de los días 12–16 y el feto enroscado caben en ella). Radio =
+> media bolsa (163 m) + una celda de 16 m (la piel pixelada puede quedar una celda dentro) + 24 m de agua alrededor
+> (`MARGEN_AGUA`, nuestro: la bolsa se ve flotando en agua y la cámara de la cinemática cabe) = **203 m, 406 m de ancho**
+> (el globo: 560 m, más su base, que llenaba 6/10 del mar). Flota posada sobre la polinia, con el fondo una capa (16 m)
+> bajo el agua: sin boquilla, el lechón baja nadando por el eje directo al mar y **la anaconda lo espera allí, al pie de
+> la esfera** (su camino de entrada, cortado donde empezaría a subir; `RECIBE_LECHON`, su guardia y `PAREJAS` no
+> cambian). Pruebas: `data/globo.test.ts`, `data/emblema.test.ts`. Donde abajo diga «globo» o «boquilla», ya es la esfera.
+
 > **K6 (2026-12-15 22:47): ya no hay isla de tierra.** Berón: «de sanctuary1 se retiraría la isla y en su lugar lo ideal
 > sería recrear glaciares». Donde estaba, la lengua de un glaciar del mar de Ross ([santuario1.md](santuario1.md#el-área-polar-k6)).
 > Al cerdo no le cambia nada: desde D85/D93 nace en el globo, nada en el mar y no tenía nido ni robledal en la isla. Un

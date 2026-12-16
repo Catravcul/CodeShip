@@ -16,7 +16,7 @@ const IB = (what: string) => `Cold Sanctuary, Assets/Editor/SampleSceneBuilder.I
  */
 function berg(s: BergSpec, where: string): ModelDef {
   const g = tabularBerg(s);
-  const d = pz(s.id, "terreno", "icebergs", `${s.name}: tabular de ${s.length} × ${s.width} m, ${s.freeboard} m fuera del agua, pie de hielo y rampa de nieve`, BERG_FACTS.colors.pared, g.parts, "real", IB(where));
+  const d = pz(s.id, "terreno", "icebergs", `${s.name}: isla de hielo de ${s.length} × ${s.width} m, ${s.freeboard} m fuera del agua, con sus costillas, pie de hielo y rampa de nieve`, BERG_FACTS.colors.pared, g.parts, "real", IB(where));
   return s.walkable ? { ...d, decks: g.decks.map((q) => ({ x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, w: q.x1 - q.x0, d: q.z1 - q.z0, y: q.y })) } : d;
 }
 

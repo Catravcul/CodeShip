@@ -13,7 +13,7 @@ import { ojosDe, type Ofan } from "./ofan";
 export const STEFAN_BOLTZMANN = 5.670374419e-8;
 
 /** Lo que cuesta recrear todas las direcciones a la vez, W (ficción). */
-export const POTENCIA_VISION_W = 7.5e7;
+export const POTENCIA_VISION_W = 5e7;
 
 /** Lo que tiene alrededor. */
 export interface Entorno {

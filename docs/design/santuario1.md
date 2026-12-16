@@ -707,7 +707,7 @@ marca con los seracs) y cala lo mismo que ellos; las cuentas y los sitios de cad
 de la lengua (vuelve solo a la costa, K8) y los 6 abedules (`abedul-isla`).
 
 **Lo que vivía en la isla, recolocado** (para Berón):
-- La **anaconda** duerme con la cabeza en la orilla del glaciar (antes, la de la isla).
+- La **anaconda** duerme con la cabeza en la primera orilla que encuentra, el glaciar o su costa (K8; antes, la de la isla).
 - El **cerdo**: ya no tenía nido ni robledal en la isla (D85/D93: nace en el globo y nada en el mar); nada que mover.
 - Los **maestros** (K8): su tiempo libre, en su forma gigante, en prados de la costa (`hielo:Costa`, `PRADOS` de
   `maestros.ts`), no sobre el glaciar.

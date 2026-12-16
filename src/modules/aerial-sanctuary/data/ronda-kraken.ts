@@ -8,7 +8,7 @@ import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 /**
  * THE KRAKEN'S ROUND THROUGH THE WHOLE SHIP (D166, T124; docs/design/emblemas-y-protectores.md). Berón, 2026-12-15:
  * «todos los protectores hacen guardia… el kraken toda la nave, no solo la cúpula». It swims a closed way (its waypoints,
- * m from the sphere's middle; nuestro), face first (D171): by the plant's gate on the equator, over Neptune, Mars, up by the
+ * m from the sphere's middle; nuestro), mantle first (Berón 2026-12-16; D171 had it face first): by the plant's gate on the equator, over Neptune, Mars, up by the
  * top hatch, over Saturn and the Earth, down across the planets' plane between the Earth and Uranus to the black hole (the
  * emblem's cradle, at the lower pole), up again past Uranus, over Venus, by the south gates, over Jupiter and Mercury and
  * back. Each waypoint passes near something it guards; the way between them keeps its whole body (`radioKraken`) clear of

@@ -85,8 +85,9 @@ for (const k of [1, 1.5]) {
         for (let j = i + 1; j < solidOnes.length; j++) if (overlap(a, boxOf(solidOnes[j]!))) bad.push(`${solidOnes[i]!.name} × ${solidOnes[j]!.name} en (${a.x0.toFixed(1)}, ${a.z0.toFixed(1)})`);
         for (const s of others) if (overlap(a, s)) bad.push(`${solidOnes[i]!.name} × pared/mueble en (${s.x0.toFixed(1)}, ${s.z0.toFixed(1)})`);
       }
-      // What stands free but is not solid (a raft, the step, a chamber's shell) does not run into walls either.
-      for (const f of F.filter((q) => !q.solid && !q.mounted && !["pavimento", "caja", "barandilla", "escalon", "capsula-orion", "hiperbarica", "luz-pista", "rotulo-suelo", "pilote"].includes(q.kind))) for (const s of others) if (overlap(boxOf(f), s)) bad.push(`${f.name} × pared en (${s.x0.toFixed(1)}, ${s.z0.toFixed(1)})`);
+      // What stands free but is not solid (a raft, the step, a chamber's shell) does not run into walls either (sanctuary 1's
+      // models on the hall's trees' floors, «modelo-s1», are left out: their walk solids are their own pieces).
+      for (const f of F.filter((q) => !q.solid && !q.mounted && !["pavimento", "caja", "barandilla", "escalon", "capsula-orion", "hiperbarica", "luz-pista", "rotulo-suelo", "pilote", "modelo-s1"].includes(q.kind))) for (const s of others) if (overlap(boxOf(f), s)) bad.push(`${f.name} × pared en (${s.x0.toFixed(1)}, ${s.z0.toFixed(1)})`);
       expect(bad).toEqual([]);
     });
 

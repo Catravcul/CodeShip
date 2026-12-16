@@ -54,7 +54,14 @@ Tanzania); la **elefanta** con cría abre las orejas y barrita, hace dos cargas 
 **búfalo** acorralado carga sin farol; el **hipopótamo** ataca a quien se le acerca (en tierra y en el agua); el
 **cocodrilo** acecha en el agua; la **hiena** defiende su madriguera; la **jirafa** cocea por su cría; la **cebra**
 acorralada cocea; el ñu, la gacela y el guepardo huyen (el guepardo, con cariño, ronronea). Avisan en la esquina; el
-golpe va a la Salud de Doménica. Sin vínculo en la sabana todavía (el duelo amistoso es del hielo).
+golpe va a la Salud de Doménica. Sin vínculo en la sabana todavía (el duelo amistoso es del hielo). Desde el 2026-12-16 el ataque **sigue** al alcanzarla (la leona la sujeta por el cuello, el búfalo vuelve a cornearla y pisotearla) hasta que planta cara con un hechizo, se queda quieta ante una madre o se zafa, y luego la vigila; y los **depredadores cazan** ñus, cebras y gacelas (león, guepardo, hiena, cocodrilo: `CAZA`, [fauna.md](fauna.md#el-ataque-sigue-al-alcanzarla-y-los-depredadores-cazan-a-los-otros-2026-12-16)).
+
+**Sus hechizos (2026-12-16)** (Berón: «he ido a la sabana y no podía utilizar hechizos»): el grimorio del 1 va con ella
+(`GrimorioJugadora.cambiarEscena`; `entornoArea2` en `sanctuary-one.ts`), con su mando de hechizos como en el hielo:
+«Volar» (A sube, X baja, mantener; al cancelarlo baja hasta posarse), la Talla (sube sus ojos: va en primera persona), la
+Luz, la Ecovisión (el terreno, los kopjes y los árboles, y la fauna, el deinoterio, el pangolín y su cría sobre su cuerpo),
+Rastrear (la fauna) y los elementales (con el terreno y el agua del río y las pozas). Sin Cambio de forma: no hay figura
+(lo dice). [grimorio.md §Ecovisión en todas partes](grimorio.md#ecovisión-en-todas-partes-2026-12-16).
 
 ## El protector: el deinoterio
 
@@ -67,11 +74,51 @@ gigante, menos conocido).
 
 `DEINOTERIO_REAL` (con fuentes): ~3,6 m a la cruz y ~9 t (Larramendi 2016); su largo, 7 m, nuestro (de su alzada).
 Figura `DEINOTERIO` (`fauna/data/morfologia/guardianes.ts`: patas largas de andarín, cabeza baja y larga, trompa corta,
-colmillos en gancho, sin pelo). Talla de los protectores: 3,57 km (×510). **Ronda** la sabana andando
+colmillos en gancho, sin pelo), esculpida (abajo). Talla de los protectores: 3,57 km (×510). **Ronda** la sabana andando
 (`rondaGigante`, la `planRonda` del dragón a ras de suelo) alrededor de todo lo que hay dentro (la llegada, las
 llanuras, los kopjes, las acacias, la charca, la madriguera de las hienas, el vado y la poza, y, lo más lejano, la
 madriguera del pangolín, por la que pasa en cada vuelta); deja fuera los kopjes de Moru. Vadea el río dos veces por
 vuelta (licencia).
+
+### Esculpido y andando de verdad (B8, 2026-12-16)
+
+> Berón, 2026-12-16: «¿el protector y emblema se han creado a detalle? El protector parece raro y flotar y no lo he
+> visto moverse … se debe crear a detalle».
+
+![B8 en vivo (iPhone 13): el deinoterio andando su ronda, dos momentos de su paso; un pie que apoya y otro en el aire; el
+pangolín joven andando sobre las patas de atrás; la madre erguida a la boca de la madriguera; el pangolín en la galería;
+el cangrejo herradura por arriba y por debajo](../screenshots/b8-deinoterio-pangolin-limulo.jpg)
+
+`fauna/data/morfologia/esculturas-sabana.ts` (prueba `esculturas-sabana.test.ts`), sobre la escultura común
+(`domain/escultura.ts`, B8) y su esqueleto de `guardianes.ts`, que ahora tiene sus **proporciones reales**: 3,6 m a la cruz
+de sus 7 m (antes, 4,9: el cuerpo de bloques era alto y largo), las patas largas y columnares (el antebrazo largo),
+el cráneo bajo, largo y plano, la mandíbula larga con la sínfisis doblada abajo.
+
+- **La escultura** (`ESCULTURA_DEINOTERIO`): el cuerpo de barril con la cruz más alta que la grupa, el cuello corto, el
+  cráneo bajo, la **trompa corta y gruesa** (debatida: «en desarrollo», Markov, Spassov y Simeonov 2001; la abertura
+  nasal grande pide una trompa musculosa), la mandíbula y los **dos colmillos solo abajo, curvados hacia abajo y atrás**
+  (Harris 1976), las orejas (nuestro: no se conservan; menores que las del elefante africano), las cuatro patas columnares
+  con su **suela** y sus **uñas** (5 delante, 4 detrás), la cola con su borla; piel gris parda **arrugada** (textura nueva
+  `piel-arrugada`). Fuentes en `fuentes`.
+- **Anda** (`poseDeinoterio`): **paso lateral** de los proboscídeos (trasera y delantera de un lado, luego del otro; sin
+  fase en el aire; Hutchinson et al. 2006), factor de apoyo 0,65; cada pata alcanza su pie con sus dos huesos largos (el
+  codo se dobla atrás, la rodilla adelante), casi recta al apoyar; en el aire la muñeca se pliega y enseña la suela. **La
+  fase sale de lo andado** (su recorrido por la ronda entre su zancada), así **ningún pie resbala**; **cada pie pisa la
+  altura del terreno que tiene debajo** (la escena mide `alturaMalla` bajo los cuatro pies) y el cuerpo baja donde una
+  pata no llegaría: **no flota**. Balancea la cabeza, la trompa (péndulo), las orejas (se abanica) y la cola; en su
+  descanso baja la cabeza y ramonea con la trompa. Prueba: los pies que apoyan, en el suelo (con terreno desigual) y quietos.
+- **Se le ve andar** (`DEINOTERIO_REAL.tiempoX`, licencia): a su talla (×510) un paso tarda ~35 s con el tiempo de
+  Froude; su ronda va **5 veces más deprisa** (un paso cada ~7 s, ~160 m/s). `rondaGigante` lo lee de `GiganteReal.tiempoX`.
+
+El pangolín (`ESCULTURA_PANGOLIN`, `posePangolin`): el cuerpo y la cola larga y ancha en un tubo, la **cabeza pequeña y
+cónica con el hocico largo**, los ojos pequeños, **~250 escamas de queratina** solapadas en filas alternas por el lomo, los
+costados, **la cola (también por debajo)** y el lado de fuera de las patas, con el borde libre hacia la cola y algo
+levantado (como una piña); **sin escamas en el vientre** ni la cara (piel con pelo ralo); **tres garras grandes y curvas en
+cada mano** (la del medio, la mayor) y dos menores. Las escamas son láminas **fusionadas por hueso** (`Lamina.grupo`: una
+malla por hueso, ~20 en todo el animal; sin bisel, ~24 triángulos cada una; ~10 000 triángulos el pangolín, ~14 000 el deinoterio). **Anda sobre
+las patas de atrás** (real: Kingdon 2015), inclinado ~30°, las manos recogidas bajo el pecho y la cola de contrapeso sin
+tocar el suelo; su zancada también sale de lo andado. La madre, a la boca de la madriguera, **se yergue sobre las patas y
+la cola** a olfatear. En la galería (`?morfologia=deinoterio`, `pangolin-terrestre`) andan igual.
 
 ## El emblema: el pangolín terrestre
 
@@ -97,4 +144,4 @@ y `loading-guardians.test.ts`.
 - La forma humana del pangolín y su miembro en la jornada; el vínculo con la fauna de la sabana (hoy, 0).
 - Leopardo, rinoceronte negro, perro salvaje, avestruz, buitres y marabús (no están en la librería).
 - Un paso físico entre las dos áreas (hoy, el Mapa) y guardar la partida dentro (hoy vuelve al hielo).
-- Esculpir el deinoterio y el pangolín (B8); la cría montada en la cola de su madre, si Berón la quiere.
+- La cría montada en la cola de su madre, si Berón la quiere.

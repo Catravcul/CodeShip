@@ -18,7 +18,9 @@ import { CAMPUS_ROOMS } from "./campus";
 import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
 import { MOLINOS_REINO, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_MOLINOS_M, centroEstructura, centroPista, sitioMolino, type NubeEstructuraId } from "./pisos-nube";
 import { ESCALA_MOLINO, MOLINO, POTENCIA_REINO_KW, buildMolinos } from "./molinos-arbol";
-import type { TowersLayout } from "@modules/sanctuary-one/data/layout";
+import { solidsOf, type TowersLayout } from "@modules/sanctuary-one/data/layout";
+import { FLOOR_PLANS } from "@modules/sanctuary-one/data/floors";
+import { model as modeloS1 } from "@modules/sanctuary-one/data/catalog";
 import { arbolesCasquetes, columnasCasquetes } from "./columnas-reino";
 import { HIDRAULICA, PELTON } from "./hidraulica-s3";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
@@ -400,6 +402,8 @@ interface TreeSpec {
   /** Names of the floors: level 1 sides a, c; level 2 sides b, d. */
   readonly floors: readonly [string, string, string, string];
   readonly floorDesc: readonly [string, string, string, string];
+  /** The plan of each floor (sanctuary-one/data/floors, by id), as `floors`: furnished with sanctuary 1's catalogue. */
+  readonly furnish?: readonly (string | undefined)[];
   readonly tip: string;
   /** A machine on some floors (by index, as `floors`): a training post there. */
   readonly floorMachines?: readonly (Omit<MachineDef, "island" | "area" | "x" | "y" | "z" | "point"> | undefined)[];
@@ -411,6 +415,25 @@ interface TreeSpec {
 
 const CAB = 1.2;
 const WALK = 0.6;
+
+/**
+ * A floor of the hall's trees furnished with its plan (sanctuary-one/data/floors/energia.ts, Berón 2026-12-16; the guard
+ * of the floors in detail): each thing a fixture of sanctuary 1's model at its true size, on the floor's frame (x along
+ * the trunk's face, z away from it, as sanctuary 1's floors), with its walk solids. The floor finish is the floor's own.
+ */
+function muebleArbol(b: Builder, plan: string, s: number, c: { x: number; z: number }, y: number, area: string): void {
+  const fp = FLOOR_PLANS.get(plan);
+  if (!fp) throw new Error(`Plano desconocido: ${plan}`);
+  for (const it of fp.items) {
+    if (it.model === "prod-suelo") continue;
+    const d = modeloS1(it.model);
+    const p = side(s, it.x, it.z);
+    const rot = (s * Math.PI) / 2 + (it.rot ?? 0);
+    const q = (((Math.round(rot / (Math.PI / 2)) % 4) + 4) % 4) as 0 | 1 | 2 | 3;
+    const x = c.x + p.x, z = c.z + p.z, yy = y + (it.y ?? 0);
+    b.fixture({ kind: "modelo-s1", x, y: yy, z, w: d.size.x, d: d.size.z, h: d.size.y, rot: q, area, reality: d.reality, source: d.source, name: it.name ?? d.label, solid: false, mounted: false, text: it.model }, d.size.y > 0.3 ? solidsOf(d, x, yy, z, (q * Math.PI) / 2) : []);
+  }
+}
 
 function buildTree(b: Builder, t: TreeSpec): { roofY: number; crownY?: number; shape: TreeShape } {
   const WH = TREE.waterHalf.value;
@@ -499,6 +522,8 @@ function buildTree(b: Builder, t: TreeSpec): { roofY: number; crownY?: number; s
         const mp = side(s, door.x - 4, OH + FS / 2);
         b.machine({ ...fm, island: t.island, area, x: o.x + mp.x, y, z: o.z + mp.z }, centre);
       }
+      const plan = t.furnish?.[floorIdx - 1];
+      if (plan) muebleArbol(b, plan, s, { x: o.x + side(s, -OH + FS / 2, OH + FS / 2).x, z: o.z + side(s, -OH + FS / 2, OH + FS / 2).z }, y, area);
       b.area({ id: area, island: t.island, label: `${name} (${t.building}, nivel ${l})`, desc, reality: "ficcion", centre: { x: (rect.x0 + rect.x1) / 2, y: y + 3, z: (rect.z0 + rect.z1) / 2 }, half: { x: (rect.x1 - rect.x0) / 2, y: 3, z: (rect.z1 - rect.z0) / 2 }, point: centre });
     }
     // Branches: a square water tube out of the face that turns right to the tip's column; the tip is a field on top.
@@ -1077,6 +1102,16 @@ export function roomSize(id: string, k: number): RoomSize {
 }
 
 /**
+ * The floors of the launch pad's and the energy park's trees in the hall (level 2, `nave`; on the clouds, D74, they are
+ * dismantled), by name, description and plan (sanctuary-one/data/floors/energia.ts, Berón 2026-12-16): each furnished with
+ * sanctuary 1's catalogue on its floor (`muebleArbol`; the guard of the floors in detail, pisos-al-detalle.test.ts).
+ */
+export const PISOS_ARBOLES_NAVE = {
+  "lanzadera-arbol": { building: "Lanzadera de cohetes", floors: ["Fábrica del Electron", "Control de misión", "Garaje de la lanzadera", "Piso libre"], floorDesc: ["Integración horizontal, como el hangar de Rocket Lab en el Launch Complex 1: la primera etapa del Electron bajo el puente grúa, la segunda en su cuna, la carga útil en su cofia en la sala limpia y las plataformas de trabajo", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del lanzamiento del Electron; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde la isla de entrenamiento (puesto 10)", "Plaza del submarino de obra: sube las etapas por el tronco de agua (ficción de Cold Sanctuary)", "Un piso del árbol todavía sin uso"], furnish: ["fab-electron", "control-mision-arbol", "garaje-submarino-arbol", undefined] },
+  "parque-arbol": { building: "Parque Energético", floors: ["Control de energía", "Garaje del parque", "Taller de paneles", "Piso libre"], floorDesc: ["Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", "Plaza del submarino de obra: trae las mesas y las palas (ficción de Cold Sanctuary)", "El taller de los paneles solares: el simulador solar que mide cada panel, los palés de paneles nuevos, los inversores y las baterías de repuesto", "Un piso del árbol todavía sin uso"], furnish: ["control-energia", "garaje-submarino-arbol", "taller-paneles", undefined] },
+} as const;
+
+/**
  * The whole sanctuary at drawing scale `k` (1 or 1,5: the presentation layer). `escena` (D61, D62): the floors in the
  * hall's glass spheres («nave», the hall that goes to sanctuary 2) or each on its own cloud in the sky («nubes», the 3).
  */
@@ -1180,7 +1215,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const lMid = b.point("lanzadera:camino", L.x + 20, 0, L.z - 18);
   b.link(lHeliPt, lMid, lGround);
   b.link(lAnden, lMid);
-  if (!nubes) buildTree(b, { id: "lanzadera-arbol", island: "lanzadera", building: "Lanzadera de cohetes", site: L, firstY: launchFirst, floors: ["Fábrica de cohetes", "Control de misión", "Garaje de la lanzadera", "Piso libre"], floorDesc: ["Etapas del Electron en sus cunas, la carga útil y el puente grúa (integración horizontal, real)", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del Electron; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde la isla de entrenamiento (puesto 10)", "Plaza del submarino de obra: trae las etapas por el fondo abierto del tronco (ficción de Cold Sanctuary)", "Un piso del árbol todavía sin uso"], tip: "Mirador de la punta", floorMachines: [undefined, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos del árbol; el lanzamiento se sigue desde el control de misión de la isla de entrenamiento (puesto 10)" }], crownRise: CROWN.padRiseM.value, groundLink: lGround });
+  if (!nubes) buildTree(b, { id: "lanzadera-arbol", island: "lanzadera", building: "Lanzadera de cohetes", site: L, firstY: launchFirst, floors: [...PISOS_ARBOLES_NAVE["lanzadera-arbol"].floors], floorDesc: [...PISOS_ARBOLES_NAVE["lanzadera-arbol"].floorDesc], furnish: PISOS_ARBOLES_NAVE["lanzadera-arbol"].furnish, tip: "Mirador de la punta", floorMachines: [undefined, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos del árbol; el lanzamiento se sigue desde el control de misión de la isla de entrenamiento (puesto 10)" }], crownRise: CROWN.padRiseM.value, groundLink: lGround });
   if (nubes) b.link(buildCrownPad(b, "lanzadera", "lanzadera-arbol", L, 0), lMid);
   let crownY = nubes ? 0 : launchFirst + TREE.levelGap.value + TREE.tipRise.value + TREE.ringH.value + 7 + CROWN.padRiseM.value;
   b.area({ id: "lanzadera:casquete", island: "lanzadera", label: "Casquete de la lanzadera", desc: "El casquete artificial de 110 × 110 m con su pretil, los depósitos de LOX y RP-1 al aire, el polvorín, el helipuerto y el andén de las alfombras", reality: "ficcion", centre: { x: L.x, y: 1, z: L.z }, half: { x: LH, y: 1, z: LH }, point: lAnden });
@@ -1211,7 +1246,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const eMid = b.point("parque:camino", E.x + 40, 0, E.z - 18);
   const eMid2 = b.point("parque:camino2", E.x + 40, 0, E.z + 30);
   b.link(eAnden, eMid2, eMid, eGround);
-  if (!nubes) buildTree(b, { id: "parque-arbol", island: "parque", building: "Parque Energético", site: E, firstY: TREE.energyFirstY.value, floors: ["Control de energía", "Garaje del parque", "Taller de paneles", "Piso libre"], floorDesc: ["Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", "Plaza del submarino de obra: trae las mesas y las palas (ficción de Cold Sanctuary)", "Bancos de los paneles y los repuestos", "Un piso del árbol todavía sin uso"], tip: "Mirador de fauna", floorMachines: [{ id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, marea, baterías y las paradas por aves" }], groundLink: eGround });
+  if (!nubes) buildTree(b, { id: "parque-arbol", island: "parque", building: "Parque Energético", site: E, firstY: TREE.energyFirstY.value, floors: [...PISOS_ARBOLES_NAVE["parque-arbol"].floors], floorDesc: [...PISOS_ARBOLES_NAVE["parque-arbol"].floorDesc], furnish: PISOS_ARBOLES_NAVE["parque-arbol"].furnish, tip: "Mirador de fauna", floorMachines: [{ id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, marea, baterías y las paradas por aves" }], groundLink: eGround });
   b.area({ id: "parque:casquete", island: "parque", label: "Casquete del parque energético", desc: nubes ? "240 × 240 m: el campo solar y el almacén de baterías; el viento lo dan los molinos-árbol, cuya hélice gira en la corriente en chorro (10 km)" : "240 × 240 m: el campo solar, tres aerogeneradores E-33 en las esquinas, la mareal piloto y el almacén de baterías", reality: "ficcion", centre: { x: E.x, y: 1, z: E.z }, half: { x: EH, y: 1, z: EH }, point: eAnden });
   b.machine({ id: "nav-parque", kind: "navegacion", island: "parque", area: "parque:casquete", label: "Máquina de navegación", what: "El mapa de las islas: alfombra al muelle o a la lanzadera", x: E.x + EH - 12, y: 0, z: E.z + 35 }, eAnden);
   b.block("kiosco", { ...around(E.x + EH - 9.8, E.z + 35, 0.5), y0: 0, y1: 1.3 });

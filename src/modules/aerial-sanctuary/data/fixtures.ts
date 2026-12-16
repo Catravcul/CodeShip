@@ -124,7 +124,9 @@ export type FixtureKind =
   | "torno"
   | "fresadora"
   | "pupitre"
-  | "sillon-dental";
+  | "sillon-dental"
+  /** A model of sanctuary 1's catalogue (its id in `text`): the furniture of the hall's trees' floors (layout.ts). */
+  | "modelo-s1";
 
 export interface PlacedFixture {
   readonly kind: FixtureKind;
@@ -212,6 +214,7 @@ const CAT: Readonly<Record<FixtureKind, Spec>> = {
   sofa: { w: 2.2, d: 0.9, h: 0.85, name: "Sofá de la sala común", reality: "real", source: CAMPUS_SRC.crewQuarters },
   guantera: { w: 1.6, d: 0.9, h: 1.9, name: "Guantera de nitrógeno", reality: "real", source: CAMPUS_SRC.glovebox, mounted: true },
   "camara-cultivo": { w: 1.2, d: 0.6, h: 1.8, name: "Cámara de cultivo (como Veggie)", reality: "real", source: CAMPUS_SRC.veggie, mounted: true },
+  "modelo-s1": { w: 1, d: 1, h: 1, name: "Pieza del catálogo del santuario 1", reality: "real", source: "sanctuary-one/data/catalog.ts: cada pieza lleva la fuente y la etiqueta de su modelo", solid: false },
   "estante-cultivo": { w: 1.8, d: 0.6, h: 2.0, name: "Estantería de cultivo con luz LED", reality: "real", source: CAMPUS_SRC.veggie },
   colmena: { w: 0.9, d: 0.4, h: 1.1, name: "Colmena de observación con ventana", reality: "real", source: CAMPUS_SRC.bees, mounted: true },
   insectario: { w: 1.6, d: 0.6, h: 1.8, name: "Insectario: cajas ventiladas con viales de moscas", reality: "real", source: CAMPUS_SRC.flyLab, mounted: true },

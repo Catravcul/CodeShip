@@ -221,23 +221,48 @@ pulpo para sus brazos (`CABEZA_KRAKEN` = 3 / 2,4 = 1,25). En la librería de mor
 
 **Dónde va: su ronda por toda la nave (D166, T124; antes, T115, agarrado a la cúpula)** (`data/ronda-kraken.ts`
 `RONDA_KRAKEN`, `rondaKraken`; `domain/kraken.ts` `rondaCerrada`, `krakenEnRonda`). Nada una ronda cerrada de **~24 km**
-(curva suave por 15 puntos), **de cara** desde D171 (Berón 2026-12-15: «mira hacia donde nada»; antes, con el manto
-por delante): los brazos juntos por delante, que salen de su corona cerrada y se cierran en un haz (como el calamar que
-nada con los brazos por delante, Bartol et al. 2001), la cabeza con los ojos mirando hacia donde va (`miradaKraken`) y el
-manto detrás; nada a **~30 m/s** (antes 8: no se le veía moverse), su ronda en ~13 min, con un chorro del sifón cada 30 s
-hasta ~75 m/s. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
+(curva suave por 15 puntos), **a chorro, como un pulpo de verdad** (Berón 2026-12-16; ver «Cómo se mueve» abajo): el
+manto por delante, la cabeza detrás y los catorce brazos juntos arrastrados detrás, en estela. Antes, D171, nadaba de
+cara con los brazos juntos por delante: ningún pulpo lo hace deprisa. Nada a **~30 m/s** de media (antes 8: no se le veía
+moverse), su ronda en ~13 min. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
 Marte, sube junto a la compuerta de arriba, sobre Saturno y la Tierra, cruza el plano de los planetas entre la Tierra
 y Urano, baja hasta el agujero negro (la cuna del emblema), vuelve a subir por Urano, sobre Venus, junto a las
 compuertas del sur, sobre Júpiter y Mercurio. Su lomo mira a la pared y su vientre (los corazones) al centro de la nave.
-Todo su cuerpo cabe en `radioKraken` (~530 m) alrededor de la línea; `ronda-kraken.test.ts` lo comprueba con la nave
+Todo su cuerpo cabe en `radioKraken` (~390 m) alrededor de la línea; `ronda-kraken.test.ts` lo comprueba con la nave
 real: pasa a menos de **un cuarto de su largo** (892 m) de cada burbuja de pisos (el Sol y los 8 planetas), de las
 compuertas y de la cuna, y **no atraviesa nada** (la pared, el Sol y los planetas, el agujero negro, las compuertas y sus
 túneles) con 30 m de margen; nunca entra en la columna del eje (`NAVE_KRAKEN`), esté donde esté de su ronda. Su mirador del Mapa (en el eje) queda
 libre de él.
 
-**Cómo se mueve y cómo guarda** (`tramoKraken`, `MUEVE_KRAKEN`, `velKraken`; dibujo en `src/s2-kraken.ts`): nada a
-**~30 m/s** (D171; una vuelta, ~13 min) y cada 30 s se impulsa con un **chorro del sifón** (hasta ~75 m/s; el manto se
-contrae); sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
+**Cómo se mueve: como un cefalópodo (Berón 2026-12-16: «nadaba con los tentáculos por delante juntos, ¿es así como se
+mueve un pulpo? Se debe recrear su movimiento realista»)** (`MODOS_KRAKEN`, `modoKraken`, `pulsoKraken`, `PULSO_KRAKEN`,
+`GIRO_KRAKEN`, `krakenEnRonda`, `miradaKraken`, `velKraken` en `domain/kraken.ts`; dibujo en `src/s2-kraken.ts`; pruebas
+en `kraken.test.ts`, «se mueve como un pulpo de verdad»).
+
+![En vivo (iPhone 13, de lado): arriba, lleno de agua, el manto hinchado mientras planea; abajo, se contrae y el chorro sale por el sifón hacia atrás; el manto por delante y los catorce brazos juntos detrás, en estela](../screenshots/kraken-chorro-manto-delante.jpg)
+
+- **Real** (con fuente en `MODOS_KRAKEN`): un pulpo deprisa va **a chorro**: el **manto por delante** y los **brazos
+  juntos arrastrados detrás**, en estela (Huffard 2006, *Abdopus aculeatus*). A pulsos: el manto **se hincha al tomar
+  agua** y **se contrae al expulsarla por el sifón**; cada contracción es un empujón y luego planea mientras se llena
+  (Anderson y DeMont 2000; Wells 1990: respira y nada con el mismo bombeo). Despacio o al girar **dirige el sifón** y
+  abre los brazos, que hacen de timón (Bartol et al. 2001; Wells 1978). Sobre el fondo o una pared **repta** con los
+  brazos, el manto encima (Levy et al. 2015), y hasta anda sobre dos (Huffard et al. 2005). Quieto, solo respira.
+- **Cómo lo elige el kraken** (`modoKraken`): nadando por lo recto, **chorro**; en las curvas cerradas de su ronda
+  (radio de menos de ~800 m, `GIRO_KRAKEN`), **sifón**: el sifón girado hacia fuera de la curva (el chorro lo empuja hacia
+  dentro), los brazos algo abiertos y los ojos hacia dentro de la curva; quieto (recibe, acecha), solo **respira**: el manto
+  se hincha y deshincha despacio, sin chorros. **Reptar no se usa en la nave**: su ronda pasa siempre a más de su radio
+  de toda superficie (pared, burbujas, compuertas; `ronda-kraken.test.ts`); para que repte haría falta llevarlo a una
+  superficie (por ejemplo, de noche a una pared libre de compuertas, como en T115): propuesta para Berón.
+- **Nuestro**: el ritmo a su escala (`PULSO_KRAKEN`: un ciclo cada 6 s, el 70 % llenándose despacio y el 30 % expulsando
+  deprisa; el manto encoge un 14 % al vaciarse y nunca pasa de su talla); la velocidad late con él (empuja al contraerse
+  y planea al llenarse; media, `VEL_KRAKEN`) y cada 30 s da un chorro más fuerte (hasta ~75 m/s); los brazos se separan un
+  poco al planear y se juntan con el empujón; el chorro se ve como un penacho claro que sale del sifón. Los ojos, altos a
+  los lados de la cabeza, miran hacia delante **por fuera del manto** (la prueba comprueba que el manto no les tapa la
+  vista) y nunca a la pared de su espalda.
+- El cangrejo herradura sigue en su estela, ahora detrás de las puntas de los brazos (`aprendizDelKraken` no cambia: el
+  cuerpo ocupa el mismo tramo de ronda), y lo recibe junto al agujero negro como antes (`recepcionKraken`).
+
+**Cómo guarda**: sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
 - **guarda** (crece un cangrejo en el agujero negro): nada su ronda, que pasa por la cuna;
 - **ronda** (de día, cuna vacía): nada su ronda;
 - **recibe** (K2: el cangrejo va a nacer): nada su ronda hasta el sitio donde lo recibe y lo espera **quieto**, pálido;
@@ -439,6 +464,23 @@ en los vértices. Tallas, rondas y escalas, las mismas (la figura no cambia de e
 Triángulos: 3 800–5 500 cada uno (la prueba pide ≤ 8 000); no hizo falta LOD. Capturas:
 `docs/screenshots/b1-paloma-bravia-isla.jpg`, `b2-quetzalcoatlus-isla.jpg`, `b4-ichthyotitan-fondo.jpg` (en vivo, de cerca y
 de lejos) y `b3-pez-borron.jpg` (aparte, iluminado: en la fosa casi no se ve).
+
+**B8 (2026-12-16), el cangrejo herradura, no una mantarraya.** Berón: «el emblema de la nave me ha parecido que se veía
+más bien como una mantarraya». Su escultura (`esculturas-limulo.ts`, J1) era una sola cúpula que se afilaba atrás, sin
+nada debajo. Ahora, con su anatomía (Shuster, Barlow y Brockmann 2003; Battelle 2006): el **prosoma en herradura**
+(redondo delante, lo más ancho atrás, el borde de la bisagra recto), su quilla con una espinita, las crestas con los
+**dos ojos compuestos** laterales y los **dos ocelos** delante de la quilla, las **espinas genales**; la bisagra y el
+**opistosoma** más estrecho y hexagonal con sus **seis espinas móviles por lado** (cada una en su hueso), las fijas entre
+ellas y las tres del medio; el **telson**, una espina tan larga como el cuerpo; y **debajo**: los quelíceros, **cinco
+pares de patas** plegadas bajo el prosoma (cuatro con pinza, las empujadoras con su flabelo) y **cinco pares de
+branquias en libro** que laten al nadar. Su ancho, el real (0,45 de su largo, `ANCHO_LIMULO`). La larva y el joven
+también van esculpidos (`s2-emblema.ts`): **el joven nada boca arriba** (real) y crecido va del derecho, como anda por el
+fondo. ~6 800 triángulos (prueba ≤ 7 000). Nuestro: las patas no se mueven con el gesto (dibujadas en el prosoma: el giro
+de la coxa las sacaba por el caparazón). Captura: `docs/screenshots/b8-deinoterio-pangolin-limulo.jpg` (abajo a la
+derecha, en la galería: por arriba y por debajo).
+
+**Los tubos ya no se retuercen** (B8): cada anillo lleva el lado del anterior (transporte paralelo); antes, donde un tubo
+se ponía vertical (una pata) el lado cambiaba de referencia y el tubo se estrangulaba, como roto por las rodillas.
 
 ## El maestro que entra: el gusano de Pompeya
 

@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
+import { ZANCADA_DEINO_L, ZANCADA_PAN_L, piesDeino, poseDeinoterio, posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
@@ -8,6 +11,11 @@ import { enEstela, RECIBE_MAXIMO, type Bola } from "@modules/fauna/domain/guardi
 import { faseEn, kDeReloj } from "@modules/fauna/domain/vientre";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
+import { inicioCaza, pasoCaza, type EstadoCaza, type PasoCaza, type PresaCerca } from "@modules/fauna/domain/caza";
+import type { FormaEco } from "@modules/magia/domain/eco";
+import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
+import type { Mar } from "@modules/magia/domain/elementales";
+import type { SerConCuerpo } from "./adapters/three/eco-vision";
 import { AREA2_S1, cicloGigante, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
 
 /**
@@ -26,6 +34,8 @@ export interface AreaHost {
   say(texto: string, s?: number): void;
   /** A blow of an animal to her health (K4; the 1's Doménica). */
   golpe?(g: Golpe): void;
+  /** 2026-12-16: ¿planta cara ahora (un hechizo contra lo de delante)? Un depredador suelta a quien se defiende. */
+  seDefiende?(): boolean;
   /** The place she goes to from the Mapa (a site id), if any. */
   readonly destino?: string;
 }
@@ -55,7 +65,16 @@ interface Animal {
   p: { x: number; z: number };
   readonly madre: boolean;
   readonly fase: number;
+  /** 2026-12-16: its hunt, if it is a predator (fauna/domain/caza.ts), and what it does in it now. */
+  caza?: EstadoCaza;
+  cazando?: PasoCaza;
+  /** Brought down by a predator at this time (s): it lies there, then the herd has it again (licencia: the census holds). */
+  muerta?: number;
 }
+
+/** A kill lies this long before it is gone, and its kind is back to its number after this, s (licencia). */
+const CARRONA_S = 200;
+const REAPARECE_S = 400;
 
 /** The ground mesh's cells a side (its triangles' corners are at the exact height; `alturaMalla` in between). */
 const SUELO_CELDAS = 240;
@@ -70,6 +89,13 @@ export class SegundaAreaEscena {
   /** The mother in her womb, and the emblem's young (or the one before it, grown) with the protector. */
   private readonly madre: FiguraMorfologica;
   private readonly cria: FiguraMorfologica;
+  /** B8: their sculpted bodies (esculturas-sabana.ts), over their skeletons. */
+  private readonly esculpidos: CuerpoEsculpido[] = [];
+  /** B8: how far the protector and the young have walked, in strides (their feet stay put on the ground), and how much the protector browses. */
+  private pasoGigante = 0;
+  private pasoCria = 0;
+  private criaAntes: { x: number; z: number } | null = null;
+  private ramonea = 0;
   private readonly fauna: Animal[] = [];
   private readonly estelas = new Map<number, (t: number) => Bola[]>();
   private readonly tratos: TratosHumano;
@@ -104,6 +130,11 @@ export class SegundaAreaEscena {
     this.madre = new FiguraMorfologica(em, { escala: ESCALA_EMBLEMA });
     this.cria = new FiguraMorfologica(em, { escala: ESCALA_EMBLEMA });
     s.add(this.gigante.root, this.madre.root, this.cria.root);
+    // B8: sculpted, not blocks (the giant casts no shadow: a 3,6 km caster washes the shadow map).
+    for (const f of [this.gigante, this.madre, this.cria]) {
+      const esc = ESCULTURAS_GALERIA[f.m.id];
+      if (esc) this.esculpidos.push(new CuerpoEsculpido(f, esc, { sombras: false }));
+    }
     this.poblar();
     this.tratos = new TratosHumano(B.tratos, B.nombres, undefined, (sp, p) => (B.fauna.find((f) => f.id === sp)?.agua ? enAgua(B, p.x, p.z) : !enAgua(B, p.x, p.z)));
     // The wakes of its young, from its birth to grown (while the cover is up).
@@ -366,6 +397,76 @@ export class SegundaAreaEscena {
     return { x: p.x, y: p.y, z: p.z };
   }
 
+  // ── 2026-12-16: su grimorio aquí (Berón: «he ido a la sabana y no podía utilizar hechizos») ──
+  /** Su talla (el grimorio del 1 la pone cada fotograma): sus ojos suben con ella. */
+  talla = 1;
+  /** «Volar»: en el aire, a `alto` m sobre el suelo; A sube y X baja (mantener); al cancelarlo, baja hasta posarse. */
+  volando = false;
+  alto = 0;
+  subir = false;
+  bajar = false;
+  private posando = false;
+  /** Despega (el grimorio lo pide al lanzar «Volar»). */
+  despegar(): string | undefined {
+    this.volando = true;
+    this.posando = false;
+    this.alto = Math.max(this.alto, 2);
+    return undefined;
+  }
+  /** Baja hasta posarse en el suelo o el agua. */
+  aterrizar(): string | undefined {
+    this.posando = true;
+    return undefined;
+  }
+  private sueloAqui(x: number, z: number): number {
+    return Math.max(this.B.aguaY, this.alturaMalla(x, z));
+  }
+  /** Sus pies ahora (para el grimorio: sus efectos salen de aquí). */
+  pies(): { x: number; y: number; z: number } {
+    return { x: this.yo.x, y: this.sueloAqui(this.yo.x, this.yo.z) + this.alto, z: this.yo.z };
+  }
+  /** Hacia dónde mira (la cámara). */
+  mirada(): { rumbo: number; inclinacion: number } {
+    return { rumbo: this.yaw, inclinacion: this.pitch };
+  }
+  /** ¿Está en el agua (el río, las pozas)? */
+  enElAgua(): boolean {
+    return !this.volando && enAgua(this.B, this.yo.x, this.yo.z);
+  }
+  /** El mundo para los elementales y el eco: el terreno tal como se dibuja y el agua del río y las pozas. */
+  mar(): Mar {
+    const B = this.B;
+    return { agua: (x, z) => (enAgua(B, x, z) ? B.aguaY : undefined), suelo: (x, z) => this.alturaMalla(x, z) };
+  }
+  /** Los seres de aquí, con su cuerpo: la fauna de base (×2), el protector, el emblema y su cría. */
+  seres(): (SerConCuerpo & { nombre: string; especie?: string })[] {
+    const B = this.B;
+    const fig = (f: FiguraMorfologica, nombre: string, especie: string, largo: number) => {
+      const p = f.root.position;
+      return { x: p.x, y: p.y, z: p.z, clase: "animal" as const, nombre, especie, largo, yaw: f.root.rotation.y, objeto: f.root };
+    };
+    return [
+      ...this.fauna.map((a) => fig(a.f, a.especie, a.especie, morfologia(a.especie)!.largo.valor * B.fuera)),
+      fig(this.gigante, B.protector.personaje.nombre, B.protector.personaje.especie, tallaGigante(B).largo),
+      fig(this.madre, B.emblema.personaje.nombre, B.emblema.personaje.especie, B.emblema.largoM.value * ESCALA_EMBLEMA),
+      fig(this.cria, `${B.emblema.personaje.nombre} (cría)`, B.emblema.personaje.especie, this.cria.root.scale.x),
+    ];
+  }
+  /** Lo sólido que no es el terreno: los kopjes (una esfera cada uno) y los árboles (su copa y su tronco, una caja). */
+  private cajasEco?: CajaEco[];
+  private rocasEco?: FormaEco[];
+  formasEco(o: { x: number; y: number; z: number }, alcance: number): FormaEco[] {
+    const B = this.B;
+    const k = B.fuera;
+    this.rocasEco ??= B.rocas.map((r): FormaEco => ({ tipo: "esfera", x: r.x, y: this.alturaMalla(r.x, r.z) - 2, z: r.z, r: (0.65 * r.r + r.alto) / 2 }));
+    this.cajasEco ??= B.arboles().map((t) => {
+      const y = this.alturaMalla(t.x, t.z);
+      const w = t.copa * k;
+      return { x0: t.x - w, x1: t.x + w, y0: y, y1: y + t.alto * k + (t.forma === "parasol" ? t.copa * 0.22 * k : t.copa * 0.7 * k), z0: t.z - w, z1: t.z + w };
+    });
+    return [...this.rocasEco.filter((q) => q.tipo === "esfera" && Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) - q.r <= alcance), ...cajasDeEco(this.cajasEco, o, alcance)];
+  }
+
   /** What the HUD line says here. */
   linea(): string {
     const e = estadoDragon(this.R, this.t + this.ciclo);
@@ -392,18 +493,39 @@ export class SegundaAreaEscena {
     this.yo.x = Math.max(-lim, Math.min(lim, this.yo.x));
     this.yo.z = Math.max(-lim, Math.min(lim, this.yo.z));
     const cam = this.host.camera;
-    cam.position.set(this.yo.x, Math.max(B.aguaY, this.alturaMalla(this.yo.x, this.yo.z)) + OJOS_M, this.yo.z);
+    // 2026-12-16: «Volar» (A sube, X baja; al cancelarlo, baja hasta posarse) y la Talla (sus ojos suben con ella).
+    if (this.volando) {
+      const v = this.posando ? -12 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * 10 * Math.max(1, this.talla);
+      this.alto = Math.max(0, Math.min(3000, this.alto + v * dt));
+      if (this.posando && this.alto <= 0) this.volando = this.posando = false;
+    } else this.alto = 0;
+    cam.position.set(this.yo.x, this.sueloAqui(this.yo.x, this.yo.z) + OJOS_M * this.talla + this.alto, this.yo.z);
     cam.rotation.set(0, 0, 0);
     cam.rotation.order = "YXZ";
     cam.rotation.y = this.yaw;
     cam.rotation.x = this.pitch;
 
-    // The protector on its round (its feet on the ground: the figure stands on its root).
+    // The protector on its round. B8: the deinotherium walks it (esculturas-sabana.ts): its legs' phase is what it has
+    // walked over its stride (no foot slides), each foot on the ground under it, browsing as it rests.
     const e = estadoDragon(this.R, this.t + this.ciclo);
     const g = this.gigante.root;
-    g.position.set(e.en.x, this.alturaMalla(e.en.x, e.en.z), e.en.z);
-    g.rotation.y = Math.atan2(e.rumbo.x, e.rumbo.z);
-    this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
+    const yaw = Math.atan2(e.rumbo.x, e.rumbo.z);
+    const y0 = this.alturaMalla(e.en.x, e.en.z);
+    g.position.set(e.en.x, y0, e.en.z);
+    g.rotation.y = yaw;
+    if (this.gigante.m.id === "deinoterio") {
+      const k = g.scale.x;
+      this.pasoGigante = ((e.az - this.R.azInicio) * this.R.radio) / (ZANCADA_DEINO_L * k);
+      this.ramonea += ((e.fase === "ronda" ? 0 : 1) - this.ramonea) * Math.min(1, dt / 8);
+      const suelo: Record<string, number> = {};
+      const [c, sn] = [Math.cos(yaw), Math.sin(yaw)];
+      for (const [id, f] of Object.entries(piesDeino(this.pasoGigante))) {
+        const x = e.en.x + (f.x * c + f.z * sn) * k;
+        const z = e.en.z + (-f.x * sn + f.z * c) * k;
+        suelo[id] = (this.alturaMalla(x, z) - y0) / k;
+      }
+      this.gigante.aplicar(poseDeinoterio(this.pasoGigante, this.t, suelo, this.ramonea), this.t);
+    } else this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
 
     // The womb's clock: held just before the birth while the protector is away (K2: it is born with it there).
     const E = B.emblema;
@@ -417,7 +539,9 @@ export class SegundaAreaEscena {
     const boca = { x: N.x + Math.sin(N.bocaRad) * N.r * 0.75, z: N.z + Math.cos(N.bocaRad) * N.r * 0.75 };
     this.madre.root.position.set(boca.x, this.alturaMalla(boca.x, boca.z), boca.z);
     this.madre.root.rotation.y = N.bocaRad;
-    this.madre.animar("calma", this.t);
+    // B8: she stands up on her legs and tail at the burrow's mouth, sniffing the air.
+    if (this.madre.m.id === "pangolin-terrestre") this.madre.aplicar(posePangolin(0, this.t, 1), this.t);
+    else this.madre.animar("calma", this.t);
     const largo = v.lugar === "vientre" ? E.largoM.value * ESCALA_EMBLEMA : v.largo;
     // Before its birth the one before it (grown) goes with the protector (licencia, as the 2's crab).
     const b = this.estela(largo)(this.t);
@@ -432,7 +556,13 @@ export class SegundaAreaEscena {
     c.position.set(p.x, this.alturaMalla(p.x, p.z), p.z);
     const head = b[0]!;
     c.rotation.y = Math.atan2(head.x - centro.x, head.z - centro.z);
-    this.cria.animar("andar", this.t);
+    // B8: the young walks on its hind legs, its stride from what it has walked.
+    if (this.cria.m.id === "pangolin-terrestre") {
+      if (this.criaAntes) this.pasoCria += Math.hypot(p.x - this.criaAntes.x, p.z - this.criaAntes.z) / (ZANCADA_PAN_L * largo);
+      this.criaAntes = { x: p.x, z: p.z };
+      this.cria.aplicar(posePangolin(this.pasoCria, this.t), this.t);
+    } else this.cria.animar("andar", this.t);
+    for (const q of this.esculpidos) q.update();
 
     this.animales(dt);
   }
@@ -446,12 +576,14 @@ export class SegundaAreaEscena {
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.fauna.forEach((a, id) => {
+        // A kill does nothing to her; nor anything while she flies (as on the ice: s1-tratos.ts).
+        if (this.volando || a.muerta !== undefined) return;
         if (Math.abs(a.p.x - this.yo.x) > CERCA_M || Math.abs(a.p.z - this.yo.z) > CERCA_M) return;
         // Hunger comes and goes (nuestro): the predators are hungry a part of the time.
         const hambre = 0.5 + 0.3 * Math.sin(this.t / 240 + a.fase);
         near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: B.fuera, vinculo: 0, conCrias: a.madre, hambre, radio: (morfologia(a.especie)!.largo.valor * B.fuera) / 2 });
       });
-      const r = this.tratos.paso(this.tratosT, { x: this.yo.x, z: this.yo.z, medio: enAgua(B, this.yo.x, this.yo.z) ? "agua" : "tierra" }, near);
+      const r = this.tratos.paso(this.tratosT, { x: this.yo.x, z: this.yo.z, medio: enAgua(B, this.yo.x, this.yo.z) ? "agua" : "tierra", seDefiende: this.host.seDefiende?.() ?? false }, near);
       this.tratosT = 0;
       acciones = r.acciones;
       this.ultimas = r.acciones;
@@ -461,8 +593,24 @@ export class SegundaAreaEscena {
       this.avisoAntes = r.aviso ?? "";
     }
     const acc = acciones ?? this.ultimas;
+    if (acciones) this.cazas(TRATOS_S, acc);
     this.fauna.forEach((a, id) => {
-      const ac = acc.get(id);
+      // A kill lies on its side; after a while it is gone, and later its herd has it again.
+      if (a.muerta !== undefined) {
+        const desde = this.t - a.muerta;
+        if (desde > REAPARECE_S) {
+          a.muerta = undefined;
+          a.f.root.visible = true;
+          a.f.root.rotation.z = 0;
+        } else {
+          a.f.root.visible = desde < CARRONA_S;
+          return;
+        }
+      }
+      // Hunting: on the move, eating at its kill, or (the ambusher) still in wait.
+      const quieto = a.caza?.fase === "come" || (a.caza?.fase === "acecha" && this.B.caza?.[a.especie]?.modo === "embosca");
+      const caza = !acc.get(id) && a.cazando && (a.cazando.speed > 0 || quieto) ? a.cazando : undefined;
+      const ac = acc.get(id) ?? (caza ? { fase: "caza", hacia: caza.hacia, speed: caza.speed, encara: caza.hacia ?? a.caza?.en ?? { x: a.p.x + Math.sin(a.f.root.rotation.y), z: a.p.z + Math.cos(a.f.root.rotation.y) } } : undefined);
       const f = a.f.root;
       let gesto: GestoId = a.gesto;
       if (ac) {
@@ -475,7 +623,7 @@ export class SegundaAreaEscena {
           a.p = { x: a.p.x + (dx / d) * paso, z: a.p.z + (dz / d) * paso };
           f.rotation.y = Math.atan2(dx, dz);
         } else f.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
-        gesto = ac.fase === "amenaza" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : "andar";
+        gesto = ac.fase === "caza" ? (a.caza?.fase === "come" ? "comer" : a.caza?.fase === "persigue" ? "correr" : "andar") : ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : "andar";
         // When it lets her be, it wanders on from here.
         a.c = { x: a.p.x - a.r * Math.cos(a.a), z: a.p.z - a.r * Math.sin(a.a) };
       } else if (a.migra && M) {
@@ -498,6 +646,42 @@ export class SegundaAreaEscena {
     });
   }
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
+
+  /**
+   * 2026-12-16 (Berón: los animales «pueden cazarse entre ellos»): each predator of the area (`B.caza`) hunts its prey
+   * near it when hungry (the same hunger that comes and goes as with her): it stalks or waits, rushes, chases and brings
+   * it down or gives up (fauna/domain/caza.ts); one busy with her (`tratos`) does not hunt.
+   */
+  private cazas(dt: number, tratos: ReadonlyMap<number, unknown>): void {
+    const C = this.B.caza;
+    if (!C) return;
+    const vivas: PresaCerca[] = [];
+    this.fauna.forEach((a, id) => {
+      if (a.muerta === undefined) vivas.push({ id, especie: a.especie, x: a.p.x, z: a.p.z });
+    });
+    this.fauna.forEach((a, id) => {
+      const c = C[a.especie];
+      if (!c || a.muerta !== undefined || tratos.has(id)) return;
+      const hambre = 0.5 + 0.3 * Math.sin(this.t / 240 + a.fase);
+      const lejos = c.veM * this.B.fuera * 1.3;
+      const cerca = vivas.filter((q) => q.id !== id && Math.abs(q.x - a.p.x) < lejos && Math.abs(q.z - a.p.z) < lejos);
+      const r = pasoCaza(a.caza ?? inicioCaza(), c, a.p, cerca, hambre, dt, Math.random(), this.B.fuera);
+      a.caza = r.estado;
+      a.cazando = r;
+      if (r.mata !== undefined) {
+        const presa = this.fauna[r.mata]!;
+        presa.muerta = this.t;
+        presa.f.root.rotation.z = Math.PI / 2;
+        if (Math.hypot(a.p.x - this.yo.x, a.p.z - this.yo.z) < 600) {
+          const n = (k: string) => (this.B.nombres[k] ?? k).replace(/^una /, "la ").replace(/^un /, "el ");
+          const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+          this.host.say(`${cap(n(a.especie))} ha cazado ${(this.B.nombres[presa.especie] ?? presa.especie)}`, 4);
+        }
+      }
+      // When it is done, it wanders on from where it is.
+      if (r.estado.fase === "busca" || r.estado.fase === "descansa") a.c = { x: a.p.x - a.r * Math.cos(a.a), z: a.p.z - a.r * Math.sin(a.a) };
+    });
+  }
 
   dispose(): void {
     this.host.camera.far = this.farAntes;

@@ -1,4 +1,4 @@
-import { inicio, pasoTrato, textoAviso, RETIRADA_S, SALIDA, type DanoHumano, type EstadoTrato, type Fase, type TratoHumano } from "../domain/ataque-humano";
+import { acosoDe, inicio, pasoTrato, textoAtaque, textoAviso, RETIRADA_S, SALIDA, type DanoHumano, type EstadoTrato, type Fase, type TratoHumano } from "../domain/ataque-humano";
 
 /**
  * THE ANIMALS AND A PERSON, IN A SCENE (K4; fauna/domain/ataque-humano.ts). Shared by every sanctuary: each passes
@@ -26,6 +26,8 @@ export interface Ella {
   readonly x: number;
   readonly z: number;
   readonly medio: "tierra" | "agua";
+  /** She fights back now (a spell cast at it in the last seconds: the scene's grimorio). */
+  readonly seDefiende?: boolean;
 }
 
 /** What the scene does with one animal now. */
@@ -57,6 +59,8 @@ export interface PasoTratos {
   readonly golpes: readonly Golpe[];
 }
 
+/** She lies still under this speed, m/s. */
+const QUIETA_MS = 0.3;
 /** It draws off from her this long after a blow, s (then the ecosystem has it again). */
 const RETIRA_S = 8;
 
@@ -66,6 +70,8 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export class TratosHumano {
   private readonly estados = new Map<number, EstadoTrato>();
+  /** Where she was last step: she lies still if she barely moves (the defenders let go of her). */
+  private antes?: { readonly x: number; readonly z: number };
 
   constructor(
     private readonly tratos: Readonly<Record<string, TratoHumano>>,
@@ -98,18 +104,26 @@ export class TratosHumano {
     const golpes: Golpe[] = [];
     let aviso: { texto: string; d: number } | undefined;
     const vistos = new Set<number>();
+    const quieta = !!this.antes && dt > 0 && Math.hypot(ella.x - this.antes.x, ella.z - this.antes.z) / dt < QUIETA_MS;
+    this.antes = { x: ella.x, z: ella.z };
     for (const a of animales) {
       const t = this.tratos[a.especie];
       if (!t) continue;
       vistos.add(a.id);
       const dist = Math.hypot(a.x - ella.x, a.z - ella.z);
       const e0 = this.estados.get(a.id) ?? inicio(t);
-      const r = pasoTrato(e0, t, { dist, escala: a.escala, medio: ella.medio, vinculo: a.vinculo, conCrias: a.conCrias, hambre: a.hambre, acorralado: a.acorralado }, dt);
+      const r = pasoTrato(e0, t, { dist, escala: a.escala, medio: ella.medio, vinculo: a.vinculo, conCrias: a.conCrias, hambre: a.hambre, acorralado: a.acorralado, quieta, seDefiende: ella.seDefiende }, dt);
       const e = r.estado;
       this.estados.set(a.id, e);
       const el = definido(this.nombres[a.especie] ?? a.especie);
       for (const ev of r.eventos) {
-        if (ev.tipo === "farol") mensajes.push(`${cap(el)} carga… y se para a unos metros: era un farol. Aléjate ya`);
+        if (ev.tipo === "golpe" && ev.sigue) {
+          const causa = `${cap(el)} ${acosoDe(t).como}`;
+          golpes.push({ dano: ev.dano, causa });
+          mensajes.push(causa);
+        } else if (ev.tipo === "suelta") mensajes.push(ev.por === "defensa" ? `Le plantas cara: ${el} te suelta y se va` : ev.por === "quieta" ? `Te quedas quieta: ${el} deja de verte como amenaza y te suelta` : ev.por === "escapa" ? `Te zafas de ${el}` : `${cap(el)} te suelta`);
+        else if (ev.tipo === "vigila") mensajes.push(`${cap(el)} se queda vigilándote de cerca: no te acerques`);
+        else if (ev.tipo === "farol") mensajes.push(`${cap(el)} carga… y se para a unos metros: era un farol. Aléjate ya`);
         else if (ev.tipo === "golpe") {
           const causa = `${cap(el)} ${t.ataque}`;
           golpes.push({ dano: ev.dano, causa });
@@ -123,7 +137,17 @@ export class TratosHumano {
         const k = dist > 1e-6 ? Math.max(0, dist - m * a.escala - (a.radio ?? 0)) / dist : 0;
         return { x: a.x + (ella.x - a.x) * k, z: a.z + (ella.z - a.z) * k };
       };
-      if ((e.fase === "amenaza" || e.fase === "carga") && e.motivo) {
+      if (e.fase === "ataca" && e.motivo) {
+        // On her: it keeps at her (the scene holds it at her side), and the corner says what to do.
+        const texto = textoAtaque(t, e.motivo, el);
+        if (!aviso || dist < aviso.d) aviso = { texto, d: -1 };
+        acciones.set(a.id, { fase: e.fase, haciendo: "atacar-humano", verb: acosoDe(t).como, hacia: junto(0.3), speed: t.cargaMs * a.escala, encara });
+      } else if (e.fase === "vigila") {
+        // It stands guard a few of its lengths off, facing her.
+        if (!aviso || dist < aviso.d) aviso = { texto: `${cap(el)} te vigila de cerca: aléjate despacio, sin correr`, d: dist };
+        const k = dist > 1e-6 ? Math.max(0, (t.ataqueM * 0.6 * a.escala) - dist) / dist : 0;
+        acciones.set(a.id, { fase: e.fase, haciendo: "amenazar-humano", verb: "se queda vigilándote", hacia: { x: a.x + (a.x - ella.x) * k, z: a.z + (a.z - ella.z) * k }, speed: t.cargaMs * 0.2 * a.escala, encara });
+      } else if ((e.fase === "amenaza" || e.fase === "carga") && e.motivo) {
         const texto = textoAviso(t, e.motivo, el, this.vincular(a.especie));
         if (!aviso || dist < aviso.d) aviso = { texto, d: dist };
         // Warning, it stands facing her; a predator stalks her, slowly.

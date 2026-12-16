@@ -46,6 +46,8 @@ export class S2Emblema {
   private readonly conKraken: FiguraMorfologica;
   /** J1 (D170): its real shape, not its skeleton's blocks (esculturas-limulo.ts). */
   private readonly conKrakenCuerpo: CuerpoEsculpido;
+  /** B8: the young, sculpted too (it swims upside down: its legs and book gills show). */
+  private readonly crabCuerpo: CuerpoEsculpido;
   /** K2: where the kraken receives the newborn (worked out a little after loading; until then no crab follows it). */
   private recep?: RecepcionKraken;
   private recibe?: "va" | "espera";
@@ -92,6 +94,7 @@ export class S2Emblema {
     const lim = morfologia("limulus")!;
     this.crab = new FiguraMorfologica(lim);
     this.crabTelson = this.crab.nodo("telson");
+    this.crabCuerpo = new CuerpoEsculpido(this.crab, ESCULTURA_LIMULO);
     this.root.add(this.crab.root);
     this.conKraken = new FiguraMorfologica(lim);
     this.conKraken.root.name = "emblema-s2-con-kraken";
@@ -345,6 +348,7 @@ export class S2Emblema {
       // Stage 21: it turns inside (real: «very active inside its covering»).
       this.crab.root.rotation.set(0, d === "eclosion" ? this.t * 0.9 : 0.4, 0);
       this.crab.aplicar(pose(this.crab.m, d === "eclosion" ? "nadar" : "calma", this.t, d === "eclosion" ? 1 : 0.3));
+      this.crabCuerpo.update();
       if (this.crabTelson) this.crabTelson.scale.setScalar(0.12);
       return;
     }
@@ -364,6 +368,7 @@ export class S2Emblema {
     this.crab.root.quaternion.identity();
     this.crab.root.rotation.set(0, w.yaw, Math.PI);
     this.crab.aplicar(pose(this.crab.m, "nadar", this.t, 0.8));
+    this.crabCuerpo.update();
   }
 
   /**
@@ -378,6 +383,9 @@ export class S2Emblema {
     f.scale.setScalar(L);
     const z = new THREE.Vector3(A.rumbo.x, A.rumbo.y, A.rumbo.z);
     const y = new THREE.Vector3(A.dorso.x, A.dorso.y, A.dorso.z);
+    // B8: a young one swims upside down (real: the juveniles swim on their backs, beating their book gills); grown, the
+    // right way up, as it walks the bottom.
+    if (nada && L < A0 * 0.9) y.negate();
     const x = new THREE.Vector3().crossVectors(y, z).normalize();
     f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
     f.position.set(A.c.x, A.c.y, A.c.z);
@@ -444,6 +452,11 @@ export class S2Emblema {
   }
 
   /** Where the kraken is along its round (m; the live checks can move it). */
+  /** 2026-12-16: los cuerpos que oye la «Ecovisión» (el kraken, el cangrejo y el que va con el kraken). */
+  get cuerposEco(): readonly THREE.Object3D[] {
+    return [this.kraken.root, this.crab.root, this.conKraken.root];
+  }
+
   get krakenEn(): number {
     return this.krakenS;
   }

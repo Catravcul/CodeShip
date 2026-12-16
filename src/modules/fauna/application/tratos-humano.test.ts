@@ -85,3 +85,32 @@ describe("los animales y una persona en la escena (K4)", () => {
     expect(definido("Doménica")).toBe("Doménica");
   });
 });
+
+describe("el ataque sigue en la escena (2026-12-16)", () => {
+  const OSO: TratoHumano = { ...OSA, acoso: { golpes: 3, cadenciaS: 1, como: "te muerde el cuello", despues: "vigila", vigilaS: 10 } };
+  it("hambriento y encima de ella: la sujeta (la escena lo pega a ella), la esquina dice que se defienda y cada mordisco va a su salud", () => {
+    const t = new TratosHumano({ Bear: OSO }, { Bear: "un oso polar" });
+    const golpes: string[] = [];
+    let atacando = false;
+    let texto = "";
+    for (let k = 0; k < 40; k++) {
+      const r = t.paso(0.25, { ...ELLA, x: k * 0.01 }, [osa({ x: 2, conCrias: false, hambre: 0.9 })]);
+      golpes.push(...r.golpes.map((g) => g.causa));
+      const a = r.acciones.get(7);
+      if (a?.fase === "ataca") {
+        atacando = true;
+        texto = r.aviso ?? "";
+        expect(a.haciendo).toBe("atacar-humano");
+      }
+    }
+    expect(atacando).toBe(true);
+    expect(texto).toMatch(/Defiéndete/);
+    expect(golpes.filter((g) => g.includes("te muerde el cuello")).length).toBeGreaterThanOrEqual(2);
+  });
+  it("si se defiende con un hechizo, la suelta", () => {
+    const t = new TratosHumano({ Bear: OSO }, { Bear: "un oso polar" });
+    const msgs: string[] = [];
+    for (let k = 0; k < 40; k++) msgs.push(...t.paso(0.25, { ...ELLA, x: k * 0.01, seDefiende: k > 6 }, [osa({ x: 2, conCrias: false, hambre: 0.9 })]).mensajes);
+    expect(msgs.some((m) => m.startsWith("Le plantas cara"))).toBe(true);
+  });
+});

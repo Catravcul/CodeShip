@@ -3,6 +3,7 @@ import { estadoDragon, froude, planRonda, type EstadoDragon, type Obstaculo, typ
 import { escalaProtector } from "@modules/fauna/domain/protector";
 import type { Bola, CosaGuardada, Guardia } from "@modules/fauna/domain/guardia";
 import type { FaseRango, LugarVientre, TramoReloj, VientreEmblema } from "@modules/fauna/domain/vientre";
+import type { Caza } from "@modules/fauna/domain/caza";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 import type { Reality } from "@core/reality";
 import { SABANA_SERENGETI } from "./sabana-serengeti";
@@ -99,6 +100,11 @@ export interface GiganteReal {
   readonly pasoMs: Fact;
   readonly paceMs: Fact;
   readonly zancadaM: Fact;
+  /**
+   * Its walk's clock, sped up (licencia; B8, Berón 2026-12-16: «no lo he visto moverse»): at the giants' size, time
+   * scaled by Froude a stride takes ~35 s; this many times faster it is seen walking.
+   */
+  readonly tiempoX?: Fact;
 }
 
 export interface Personaje2 {
@@ -142,6 +148,8 @@ export interface BiomaS1 {
   readonly fuera: number;
   readonly migracion?: Migracion;
   readonly tratos: Readonly<Record<string, TratoHumano>>;
+  /** 2026-12-16: how its predators hunt the other animals (fauna/domain/caza.ts), by species. */
+  readonly caza?: Readonly<Record<string, Caza>>;
   /** «un león»: for the warnings. */
   readonly nombres: Readonly<Record<string, string>>;
   readonly protector: {
@@ -205,6 +213,7 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
   const T = tallaGigante(B);
   const G = B.protector.real;
   const F = froude(escalaGigante(B));
+  const X = G.tiempoX?.value ?? 1;
   return planRonda({
     centro: { x: 0, z: 0 },
     obstaculos: obstaculosArea(B),
@@ -216,9 +225,9 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
     envergadura: T.ancho,
     ancho: T.ancho,
     azInicio: (R.azInicioDeg * Math.PI) / 180,
-    velocidad: G.pasoMs.value * F.velocidad,
-    velocidadDescanso: G.paceMs.value * F.velocidad,
-    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia,
+    velocidad: G.pasoMs.value * F.velocidad * X,
+    velocidadDescanso: G.paceMs.value * F.velocidad * X,
+    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia * X,
     aleteoAmp: 0,
     diedro: 0,
     aletazos: 1,

@@ -4,6 +4,24 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## M. Ronda de Berón 2026-12-16 03:58 (prueba en vivo: fauna, eco, modelos, pisos)
+
+- [x] **M1** · En la sabana no se podían usar hechizos: el grimorio del 1 va también a la sabana (`s1-segunda-area.ts`).
+- [x] **M2** · Los ataques, realistas (leones y búfalo «atacaban y se iban»): el acoso de cada especie, plantar cara y
+  quedarse quieta, la vigilancia; los osos polares cazan y atacan si se les sorprende ([fauna.md](design/fauna.md)).
+- [x] **M3** · Revisión de conducta de todos los animales: guarda `fauna/data/tratos-realistas.test.ts`; la caza entre
+  animales en la sabana (`fauna/domain/caza.ts`).
+- [x] **M4** · La Ecovisión en todos los lugares, plataformas y criaturas (casquetes, reino de las nubes con el dragón,
+  sabana): guarda `magia/data/eco-areas.test.ts` ([grimorio.md](design/grimorio.md)).
+- [x] **M5** · El protector (deinoterio) pisa y anda, esculpido al detalle; el pangolín y el cangrejo herradura (que
+  parecía una mantarraya), esculpidos ([santuario1-sabana.md](design/santuario1-sabana.md)).
+- [x] **M6** · El kraken nada como un pulpo: a chorro, con el manto delante y los brazos detrás. Falta: reptar por una
+  superficie (su ronda no pasa junto a ninguna; propuesta en [pulpo-gigante.md](design/pulpo-gigante.md)).
+- [x] **M7** · La fábrica de cohetes, al detalle (la de la 39A y la del Electron) y la guarda de pisos al detalle
+  (`sanctuary-one/data/pisos-al-detalle.test.ts`, reglas.md §2.14), con todos los pisos al detalle y el catálogo limpio
+  (`catalogo-limpio.test.ts`). Falta: las descripciones vagas de `site.ts` («Construcción», «Hospital veterinario»,
+  «Informática») y decidir qué hacer con los acabados de suelo que no salen en escena.
+
 ## L. Ronda de Berón 2026-12-16 05:35 (los ofanim y el Sol)
 
 - [x] **L1** · Los ofanim como la imagen que mandó Berón (fase 1: «idéntico, las alas serían de fuego y los anillos
@@ -65,7 +83,8 @@
   bozasi*, de Olduvai, a la talla de los protectores) y emblema **el pangolín terrestre** (el mamífero más traficado;
   nace en su madriguera, el deinoterio lo recibe y lo lleva bajo su vientre). La tundra, quitada (en git). Pruebas:
   `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
-  bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
+  bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico. Esculpidos y
+  andando (B8, 2026-12-16: el deinoterio pisa y anda su ronda; el pangolín con sus escamas, sobre dos patas).
   sus conductas en la galería (§1.8).
 - [x] **K10** · (Berón 2026-12-16 04:17) El fondo marino con la regla de animales por persona y más riqueza (fondo
   cuidado): «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo

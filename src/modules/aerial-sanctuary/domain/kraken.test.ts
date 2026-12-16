@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, rondaCerrada, recibeEnRonda, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
+import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, CHORRO_KRAKEN, MODOS_KRAKEN, PULSO_KRAKEN, modoKraken, pulsoKraken, rondaCerrada, recibeEnRonda, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
 
 // D146 (T110): the ship of the 2 is a sphere of 3 075 m. A round for the tests: a wavy loop round the axis, off it.
 const E = { x: 0, y: 0, z: 0, r: 3075 };
@@ -141,23 +141,24 @@ describe("D166: nada su ronda con el manto por delante y los brazos detrás", ()
         for (const { p, r } of muestras(K)) expect(alLinea(p) + r).toBeLessThan(rad + 25);
       });
     }
-  it("el manto delante, la cabeza detrás y los brazos detrás de la cabeza, desde su corona", () => {
-    const K = krakenEnRonda(R, 5000, 0, 1);
-    const f = enRonda(R, 5000);
-    const delante = (p: { x: number; y: number; z: number }) => (p.x - f.p.x) * f.t.x + (p.y - f.p.y) * f.t.y + (p.z - f.p.z) * f.t.z;
-    expect(delante(K.manto.c)).toBeGreaterThan(delante(K.cabeza.c));
-    expect(delante(K.cabeza.c)).toBeGreaterThan(delante(K.corona));
+  it("el manto delante, la cabeza detrás y los brazos detrás de la cabeza, desde su corona (por su ronda)", () => {
+    const s0 = 5000;
+    const K = krakenEnRonda(R, s0, 0, 1);
+    /** How far behind `s0` along its round a point is (m, by arc). */
+    const sDe = (p: { x: number; y: number; z: number }) => R.p.reduce((best, q, i) => (d3(p, q) < d3(p, R.p[best]!) ? i : best), 0) * R.paso;
+    const detras = (p: { x: number; y: number; z: number }) => (((s0 - sDe(p)) % R.largo) + R.largo) % R.largo;
+    expect(detras(K.manto.c)).toBeLessThan(detras(K.cabeza.c));
+    expect(detras(K.cabeza.c)).toBeLessThan(detras(K.corona));
     for (const b of K.brazos) {
       expect(d3(b[0]!, K.corona)).toBeLessThan(TALLA_KRAKEN.cabeza.ancho / 2);
-      // Its tip, well behind along the round (by arc).
-      const sDe = (p: { x: number; y: number; z: number }) => R.p.reduce((best, q, i) => (d3(p, q) < d3(p, R.p[best]!) ? i : best), 0) * R.paso;
-      expect((((sDe(K.corona) - sDe(b[b.length - 1]!)) % R.largo) + R.largo) % R.largo).toBeGreaterThan(TALLA_KRAKEN.brazo.largo * 0.7);
+      // Its tip, well behind its crown along the round (by arc).
+      expect(detras(b[b.length - 1]!) - detras(K.corona)).toBeGreaterThan(TALLA_KRAKEN.brazo.largo * 0.7);
     }
     // Its suckers face into the bundle.
     for (const [k, b] of K.brazos.entries()) {
       const i = 10;
       const o = K.oral[k]![i]!;
-      const g = enRonda(R, 5000 - 1500);
+      const g = enRonda(R, sDe(b[i]!));
       expect((g.p.x - b[i]!.x) * o.x + (g.p.y - b[i]!.y) * o.y + (g.p.z - b[i]!.z) * o.z).toBeGreaterThan(-50);
     }
   });
@@ -200,12 +201,19 @@ describe("T115, D166: su guardia, de pulpo", () => {
     expect(tramoKraken(2, false).que).toBe("acecha");
     expect(tramoKraken(12, false).vivo).toBeGreaterThan(tramoKraken(2, false).vivo);
     expect(tramoKraken(12, false).label).toMatch(/toda la nave/);
+    expect(tramoKraken(12, false).label).toMatch(/manto por delante/);
+    expect(tramoKraken(12, false).label).not.toMatch(/de cara|juntos por delante/);
   });
-  it("nada y a ratos se impulsa con un chorro del sifón", () => {
-    expect(velKraken(10)).toBe(VEL_KRAKEN);
-    expect(chorroKraken(10)).toBe(false);
-    expect(chorroKraken(3)).toBe(true);
-    expect(velKraken(3)).toBeGreaterThan(VEL_KRAKEN * 2);
+  it("nada a pulsos del sifón y a ratos se impulsa con un chorro más fuerte", () => {
+    // Between the strong jets, its speed pulses round VEL_KRAKEN: on average, VEL_KRAKEN.
+    let m = 0;
+    const n = 2400;
+    for (let i = 0; i < n; i++) m += velKraken(CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura + ((CHORRO_KRAKEN.cadaS * (1 - CHORRO_KRAKEN.dura)) * i) / n);
+    expect(m / n).toBeCloseTo(VEL_KRAKEN, 0);
+    const f = CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura;
+    expect(velKraken(CHORRO_KRAKEN.cadaS * CHORRO_KRAKEN.dura * 0.5)).toBeGreaterThan(VEL_KRAKEN * 2);
+    // It jets while its mantle contracts (and only then).
+    for (let t = f; t < f + 2 * PULSO_KRAKEN.periodoS; t += 0.1) expect(chorroKraken(t)).toBe(pulsoKraken(t).expulsa);
   });
 });
 
@@ -281,29 +289,118 @@ describe("D1: no se atraviesa al kraken volando", () => {
   });
 });
 
-describe("D171 (T133): nada de cara, mirando hacia donde va, y deprisa", () => {
+describe("Berón 2026-12-16: se mueve como un pulpo de verdad (antes, D171, nadaba de cara con los brazos juntos delante)", () => {
   const E2 = { x: 0, y: 0, z: 0 };
+  // A gentle round (its bends of ~2 km: it jets) and a tight one (bends of a few hundred m: it manoeuvres).
   const R2 = rondaCerrada([{ x: 2000, y: 0, z: 0 }, { x: 0, y: 300, z: 2000 }, { x: -2000, y: 0, z: 0 }, { x: 0, y: -300, z: -2000 }], E2);
+  const R3 = rondaCerrada(Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * 2 * Math.PI;
+    const r = i % 2 ? 1500 : 2300;
+    return { x: r * Math.cos(a), y: 0, z: r * Math.sin(a) };
+  }), E2);
   const dotp = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => a.x * b.x + a.y * b.y + a.z * b.z;
   const menos = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-  it("por delante, los brazos juntos; detrás, la cabeza y el manto el último", () => {
+  const ml = TALLA_KRAKEN.manto.largo;
+  /** How far behind `s0` along the round `Rx` a point is (m, by arc). */
+  const detras = (Rx: typeof R2, s0: number, p: { x: number; y: number; z: number }) => {
+    const i = Rx.p.reduce((best, q, j) => (d3(p, q) < d3(p, Rx.p[best]!) ? j : best), 0);
+    return (((s0 - i * Rx.paso) % Rx.largo) + Rx.largo) % Rx.largo;
+  };
+  it("las fuentes reales de cómo se mueve, citadas", () => {
+    for (const m of Object.values(MODOS_KRAKEN)) {
+      expect(m.reality).toBe("real");
+      expect(m.source).toMatch(/\d{4}/);
+    }
+    expect(MODOS_KRAKEN.chorro.source).toMatch(/Huffard/);
+    expect(MODOS_KRAKEN.chorro.source).toMatch(/Anderson/);
+    expect(MODOS_KRAKEN.repta.source).toMatch(/Levy|Huffard/);
+  });
+  it("a chorro: el manto por delante, luego la cabeza y los brazos juntos arrastrados detrás, en estela", () => {
     for (const s of [0, 3000, 7000]) {
-      const K = krakenEnRonda(R2, s);
+      const K = krakenEnRonda(R2, s, 7, 1);
+      expect(K.modo).toBe("chorro");
       const r = K.rumbo;
-      const puntas = K.brazos.map((b) => b[b.length - 1]!);
-      for (const p of puntas) expect(dotp(menos(p, K.cabeza.c), r)).toBeGreaterThan(0);
-      expect(dotp(menos(K.corona, K.cabeza.c), r)).toBeGreaterThan(0);
-      expect(dotp(menos(K.cabeza.c, K.manto.c), r)).toBeGreaterThan(0);
+      expect(dotp(menos(K.manto.c, K.cabeza.c), r)).toBeGreaterThan(0);
+      expect(dotp(menos(K.cabeza.c, K.corona), r)).toBeGreaterThan(0);
+      // Its arms' tips, together, at the end of its body (along its round), near the line: its wake.
+      const cola = enRonda(R2, s - largoEnRonda()).p;
+      for (const b of K.brazos) {
+        const p = b[b.length - 1]!;
+        expect(detras(R2, s, p) - detras(R2, s, K.corona)).toBeGreaterThan(TALLA_KRAKEN.brazo.largo * 0.7);
+        expect(d3(p, cola)).toBeLessThan(0.45 * ml);
+      }
     }
   });
-  it("sus ojos miran hacia donde nada, no a la pared de su espalda", () => {
-    for (let s = 0; s < R2.largo; s += 500) {
-      const K = krakenEnRonda(R2, s);
-      for (const m of miradaKraken(K)) {
-        expect(dotp(m, K.rumbo)).toBeGreaterThan(0.8);
-        expect(dotp(m, K.dorso)).toBeLessThan(0.3);
+  it("el manto late: se hincha despacio al tomar agua y se contrae deprisa al expulsarla; con cada contracción, un empujón, y luego planea", () => {
+    const P = PULSO_KRAKEN.periodoS;
+    const t0 = 102 * P; // (between two strong jets)
+    let antes = pulsoKraken(t0);
+    let toma = 0;
+    let expulsa = 0;
+    for (let i = 1; i <= 200; i++) {
+      const t = t0 + (P * i) / 200;
+      const p = pulsoKraken(t);
+      if (p.expulsa) {
+        expulsa++;
+        if (antes.expulsa) expect(p.llena).toBeLessThanOrEqual(antes.llena + 1e-9);
+      } else {
+        toma++;
+        if (!antes.expulsa) expect(p.llena).toBeGreaterThanOrEqual(antes.llena - 1e-9);
       }
-      for (const o of K.ojos) expect(dotp(menos(o, K.cabeza.c), K.cabeza.ejes[1])).toBeGreaterThan(0);
+      expect(p.llena).toBeGreaterThanOrEqual(0);
+      expect(p.llena).toBeLessThanOrEqual(1);
+      antes = p;
+    }
+    expect(expulsa).toBeGreaterThan(0);
+    expect(expulsa).toBeLessThan(toma);
+    // The push while it contracts, faster than its glide.
+    const empuja = Array.from({ length: 50 }, (_, i) => t0 + (P * i) / 50).filter((t) => pulsoKraken(t).expulsa);
+    const planea = Array.from({ length: 50 }, (_, i) => t0 + (P * i) / 50).filter((t) => !pulsoKraken(t).expulsa);
+    expect(Math.max(...empuja.map(velKraken))).toBeGreaterThan(Math.max(...planea.map(velKraken)));
+    // Its mantle swells and shrinks with it, never past its size.
+    const lleno = krakenEnRonda(R2, 1000, t0 + P * (1 - PULSO_KRAKEN.expulsa) * 0.999, 1);
+    const vacio = krakenEnRonda(R2, 1000, t0 + P * 0.999, 1);
+    expect(lleno.llena).toBeGreaterThan(0.9);
+    expect(vacio.llena).toBeLessThan(0.1);
+    expect(vacio.manto.semi[0]).toBeLessThan(lleno.manto.semi[0] * 0.92);
+    expect(lleno.manto.semi[0]).toBeLessThanOrEqual(TALLA_KRAKEN.manto.ancho / 2 + 1e-6);
+  });
+  it("elige cómo moverse: a chorro deprisa por lo recto, maniobra con el sifón en las curvas cerradas, quieto solo respira", () => {
+    expect(modoKraken(1, 5000)).toBe("chorro");
+    expect(modoKraken(1, 300)).toBe("sifon");
+    expect(modoKraken(0.12, 300)).toBe("quieto");
+    expect(modoKraken(0.35, 5000)).toBe("quieto");
+    // Still, its mantle only breathes (no jets).
+    const q = [0, 1, 2, 3, 4, 5].map((t) => krakenEnRonda(R2, 1000, t, 0.12));
+    for (const K of q) expect(K.modo).toBe("quieto");
+    const ll = q.map((K) => K.llena);
+    expect(Math.max(...ll) - Math.min(...ll)).toBeLessThan(0.5);
+  });
+  it("en una curva cerrada gira el sifón hacia fuera (el chorro lo empuja hacia dentro) y mira hacia dentro de la curva", () => {
+    let vistas = 0;
+    for (let s = 0; s < R3.largo; s += 250) {
+      const K = krakenEnRonda(R3, s, 7, 1);
+      if (K.modo !== "sifon") continue;
+      vistas++;
+      expect(dotp(K.sifon, K.giro)).toBeLessThan(0);
+      const m = miradaKraken(K);
+      expect(dotp(m[0], K.giro) + dotp(m[1], K.giro)).toBeGreaterThan(0);
+    }
+    expect(vistas).toBeGreaterThan(3);
+    // Jetting, its siphon points back, along its arms.
+    const K = krakenEnRonda(R2, 3000, 7, 1);
+    const eje = menos(K.manto.c, K.corona);
+    expect(dotp(K.sifon, eje) / Math.hypot(eje.x, eje.y, eje.z)).toBeLessThan(-0.9);
+  });
+  it("sus ojos miran hacia donde va, por el lado del manto (no se lo tapa), y nunca a la pared de su espalda", () => {
+    for (let s = 0; s < R2.largo; s += 500) {
+      const K = krakenEnRonda(R2, s, 7, 1);
+      for (const [i, m] of miradaKraken(K).entries()) {
+        expect(dotp(m, K.rumbo)).toBeGreaterThan(0.6);
+        expect(dotp(m, K.dorso)).toBeLessThan(0.4);
+        const o = K.ojos[i]!;
+        for (let d = K.ojoR * 1.2; d < 3000; d += 25) expect(distanciaElipsoide({ x: o.x + m.x * d, y: o.y + m.y * d, z: o.z + m.z * d }, K.manto), `s ${s} d ${d}`).toBeGreaterThan(0);
+      }
     }
   });
   it("se le ve moverse: al menos 25 m/s (su ronda de ~24 km en menos de 20 min)", () => {

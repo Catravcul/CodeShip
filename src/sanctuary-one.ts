@@ -91,7 +91,9 @@ import { GamePad } from "./ui/game-pad";
 import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
 import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
-import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { GrimorioJugadora, marDeMundo, type GrimorioEntorno } from "./grimorio-jugadora";
+import { cuerpoDeObjeto } from "./adapters/three/eco-vision";
+import { cajasDeEco } from "@modules/magia/domain/eco-escena";
 import { VUELO, VueloLibre, mundoVuelo } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { chooseReto, offerReto } from "./ui/interaction";
@@ -467,7 +469,7 @@ function moveIceberg(): void {
 function moveAnimals(dt: number): void {
   wildT += dt;
   // K4 (s1-tratos.ts): how each wild animal treats her now (warns, charges, plays), before they move.
-  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying);
+  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying, grimorio.defendiendo());
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();
@@ -1708,15 +1710,19 @@ const settingsPanel = new SettingsPanel(root);
 settingsPanel.addRow({ id: "s1-inicio", label: "Pantalla de inicio", help: "Vuelve a la pantalla de inicio para elegir otro santuario o partida (el santuario 1 empieza de nuevo al volver)", value: () => "Ir", next: () => location.reload() });
 settingsPanel.onClose = () => avatar.pose("stand");
 /** Her grimorio (T23): in sanctuary 1 she does not grow (`estrecho`); the powerful ones teach her their spells (T22). */
-const grimorio = new GrimorioJugadora(
-  scene,
-  {
+/**
+ * 2026-12-16 (Berón: «he utilizado ecovisión en los casquetes y me ha parecido que los animales no se llenaban de luces»):
+ * what the «Ecovisión» hears here: the ice, the caps, the glacier and the floors (her `mar`), the walls of what is built,
+ * the people on their figures, every herd copy on its body (and the near ones on their skeleton's blocks), and the colossi.
+ */
+const ecoCuerposS1 = [...world.herds.flatMap((h) => h.meshes), world.pool.opacos, world.pool.alas];
+const entornoS1: GrimorioEntorno = {
     say,
     estrecho: () => true,
     libre: () => !challenge && !poderosos.active,
     // T31 (D10, the spells do something): the staff and the animals round her, her mission, her body and the sea.
     seres: () => [
-      ...people.map((q) => ({ x: q.g.position.x, y: q.g.position.y, z: q.g.position.z, nombre: q.name, clase: "persona" as const })),
+      ...people.map((q) => ({ x: q.g.position.x, y: q.g.position.y, z: q.g.position.z, nombre: q.name, clase: "persona" as const, objeto: q.g, largo: 1.7 })),
       ...world.animals.flatMap((a) => {
         const n = wild.get(a.it);
         return n ? [{ x: n.x, y: n.y, z: n.z, nombre: (a.it.name ?? a.it.model).replace(/ \d+$/, ""), clase: "animal" as const }] : [];
@@ -1735,6 +1741,9 @@ const grimorio = new GrimorioJugadora(
     cuerpo: domenica,
     nivelDelMar: WATER_Y,
     mar: () => marDeMundo(near, WATER_Y),
+    ecoFormas: (o, alcance) => cajasDeEco(bergSolid ? [...L.world.solids, bergSolid] : L.world.solids, o, alcance),
+    ecoCuerpos: () => ecoCuerposS1,
+    ecoSeres: () => [cuerpoDeObjeto(anacondaVista.figura.root), cuerpoDeObjeto(pigs.g)],
     cuerpoMira: () => walk.facing,
     trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
@@ -1746,9 +1755,8 @@ const grimorio = new GrimorioJugadora(
     cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
     volando: () => vuelo.flying,
     cae: () => walk.falling,
-  },
-  (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
-);
+};
+const grimorio = new GrimorioJugadora(scene, entornoS1, (playSession().resume?.state as TerrestreState | undefined)?.grimorio);
 // T66 (D71): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
 CornerHud.magia = () => grimorio.g.lectura();
 grimorio.g.alAprender = () => autoSave.mark("reto");
@@ -2065,20 +2073,64 @@ async function enterArea2(destino?: string): Promise<void> {
     if (micro || simTanks.active || challenge) return micro ? undefined : say(`${AREA2_S1.nombre} espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa`, 4);
     camera.up.set(0, 1, 0);
     const d = destinoArea2;
-    area2 = m.crearSegundaArea({ renderer, camera, walker, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), ...(d ? { destino: d } : {}) });
+    area2 = m.crearSegundaArea({ renderer, camera, walker, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the second area.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");
-    GamePad.use(root, "s1-segunda-area", { zoom: (dir) => walker.holdZoom(dir), areas: () => areasWindow.open(), home: padSetup.home, ...(padSetup.plus ? { plus: padSetup.plus } : {}) });
+    // 2026-12-16 (Berón: «he ido a la sabana y no podía utilizar hechizos»): her grimorio comes with her (the same one:
+    // what she knows, her energy, what is on), its effects drawn in the area, and its spells on the pad as on the ice;
+    // A «Subir» and X «Bajar» (held) while «Volar» is on.
+    const a2 = area2;
+    grimorio.cambiarEscena(a2.scene, entornoArea2(a2));
+    GamePad.use(root, "s1-segunda-area", {
+      grimorio: grimorio.pad(),
+      zoom: (dir) => walker.holdZoom(dir),
+      areas: () => areasWindow.open(),
+      home: padSetup.home,
+      ...(padSetup.plus ? { plus: padSetup.plus } : {}),
+      moves: [
+        { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (a2.volando ? void (a2.subir = on) : on && grimorio.vuela ? void a2.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
+        { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (a2.bajar = on) },
+      ],
+    });
   } finally {
     yendoArea2 = false;
     setTimeout(() => doneLoading(), Math.max(0, PORTADA_MIN_MS - (performance.now() - t0)));
   }
 }
+/** 2026-12-16: the grimorio's world in the second area (its ground, water, beings and solids; flying and size its own). */
+function entornoArea2(a: SegundaAreaEscena): GrimorioEntorno {
+  return {
+    say,
+    estrecho: () => false,
+    libre: () => !challenge,
+    seres: () => a.seres(),
+    mar: () => a.mar(),
+    ecoFormas: (o, alcance) => a.formasEco(o, alcance),
+    cuerpo: domenica,
+    nivelDelMar: a.B.aguaY,
+    cuerpoMira: () => a.mirada().rumbo,
+    mirada: () => a.mirada(),
+    primera: () => true,
+    volar: {
+      accion: () => alLanzarVolar({ volando: a.volando }),
+      hacer: (q) => {
+        const no = q === "despegar" ? a.despegar() : a.aterrizar();
+        if (q === "despegar") GamePad.grimorio(false);
+        return no;
+      },
+    },
+    magnate: () => settings.value.grimorioMagnate,
+    tallaSinFigura: true,
+    cuerpoEn: () => (a.volando ? "aire" : a.enElAgua() ? "agua" : "suelo"),
+    volando: () => a.volando,
+  };
+}
 function leaveArea2(): void {
   const t = area2;
   if (!t) return;
   area2 = undefined;
+  grimorio.cambiarEscena(scene, entornoS1);
   t.dispose();
   // A7: the ice's cover for a moment, as she comes back.
   showLoading("terrestre", document.body, "santuario");
@@ -2103,7 +2155,9 @@ function frame(now: number): void {
   // K7: in the second area: only it moves and is drawn; the ice waits as it was.
   if (area2) {
     const t = area2;
+    t.talla = grimorio.talla;
     t.frame(dt);
+    if (area2 === t) grimorio.frame(dt, t.pies());
     if (area2 === t) {
       renderer.render(t.scene, camera);
       const l = t.linea();

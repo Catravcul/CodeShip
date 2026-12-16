@@ -69,6 +69,13 @@ export interface Lamina {
   /** Its thickness (L). */
   readonly grosor: number;
   readonly material: string;
+  /** Its edge's bevel segments (2 by default; 0: a plain extruded plate, the lightest: a pangolin's scales). */
+  readonly bisel?: number;
+  /**
+   * Plates of the same group, bone and material are drawn as ONE mesh (their geometries fused once, in the bone's
+   * frame): the hundreds of scales of a pangolin cost a draw call per bone, not one each (rendimiento-nave.md).
+   */
+  readonly grupo?: string;
 }
 
 export interface Esfera {
@@ -98,7 +105,7 @@ export interface MaterialEscultura {
   readonly vientre?: number;
   readonly rugosidad: number;
   /** Its skin's pattern (adapters/three/esculpido.ts draws each): pycnofibres, smooth skin, feathers, loose skin… */
-  readonly textura?: "picnofibras" | "piel-lisa" | "plumas" | "piel-suelta" | "queratina" | "membrana" | "escamas-patas";
+  readonly textura?: "picnofibras" | "piel-lisa" | "plumas" | "piel-suelta" | "queratina" | "membrana" | "escamas-patas" | "piel-arrugada";
   /** Thin-film iridescence (the rock dove's neck: Yin et al. 2006). */
   readonly iridiscencia?: number;
   readonly brillo?: number;
@@ -241,10 +248,15 @@ export function tuboEn(t: Tubo, camino: readonly P3[], pos: Float32Array | numbe
     const tan = norm(sub(c[Math.min(t.anillos - 1, i + 1)]!, c[Math.max(0, i - 1)]!));
     const ref = Math.abs(dot(tan, ARRIBA)) > 0.92 ? DELANTE : ARRIBA;
     let l = cross(tan, ref);
-    // Keep its side turning smoothly (no flip where the reference changes).
+    // Past the first ring its side is carried along (parallel transport: the last ring's side, square to this tangent),
+    // so a tube that turns vertical (a leg) does not twist where the reference changes (B8: the legs looked broken).
+    if (i > 0) {
+      const k = dot(lado, tan);
+      const pt: [number, number, number] = [lado[0] - tan[0] * k, lado[1] - tan[1] * k, lado[2] - tan[2] * k];
+      if (len(pt) > 1e-6) l = pt;
+    }
     if (len(l) < 1e-6) l = [...lado];
     l = norm(l);
-    if (i > 0 && dot(l, lado) < 0 && ref === DELANTE) l = [-l[0], -l[1], -l[2]];
     lado = l;
     const up = norm(cross(l, tan));
     const u = i / (t.anillos - 1);
@@ -398,7 +410,7 @@ export function triangulos(e: Escultura): number {
   for (const p of e.piezas) {
     if (p.tipo === "tubo") n += 2 * (p.anillos - 1) * p.radial;
     else if (p.tipo === "membrana") n += 2 * p.columnas * p.filas;
-    else if (p.tipo === "lamina") n += 2 * (p.contorno.length - 2) + 2 * p.contorno.length * 3;
+    else if (p.tipo === "lamina") n += 2 * (p.contorno.length - 2) + 2 * p.contorno.length * (p.bisel === 0 ? 1 : 3);
     else n += 2 * 16 * 10;
   }
   return n;

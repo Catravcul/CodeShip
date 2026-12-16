@@ -112,6 +112,9 @@ export class StartScreen {
     window.addEventListener("resize", this.onResize);
   }
 
+  /** The open sanctuary's card, as last drawn (its places fill in when they load). */
+  private abiertoOpt?: MapOption;
+
   /** The level cards, with «Continuar» on the level of the newest kept game that can be resumed. */
   private renderCards(): void {
     this.latest = this.saves.list().slots.find((s) => !this.saves.why(s));
@@ -132,6 +135,7 @@ export class StartScreen {
       };
     });
     const abierto = this.abierto && options.find((o) => o.id === this.abierto);
+    this.abiertoOpt = abierto || undefined;
     if (!abierto) {
       this.list.innerHTML = optionsHtml(options, { cls: "ss" });
       markPicked(this.list, this.sel.picked);
@@ -177,7 +181,12 @@ export class StartScreen {
         this.lugares.set(id, "error");
       },
     ).finally(() => {
-      if (this.abierto === id && !this.win.settingsShown) this.renderCards();
+      if (this.abierto !== id || this.win.settingsShown) return;
+      // Only the places change: the card, its «Jugar» and the scroll stay put under the finger.
+      const box = this.list.querySelector<HTMLElement>(".ss-lugares");
+      const o = box && this.abiertoOpt;
+      if (box && o) box.innerHTML = this.lugaresHtml(o);
+      else this.renderCards();
     });
   }
 

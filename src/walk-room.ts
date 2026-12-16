@@ -15,6 +15,8 @@ import { ICON } from "./ui/icons";
 import { settings } from "./ui/settings-store";
 import { orbitAround } from "./adapters/three/orbit-around";
 import "./ui/lander-cabin.css";
+import { gearMoves, showGears } from "./ui/gear-pad";
+import { gearShift, type Gear } from "@modules/aerial-sanctuary/domain/gears";
 import { cornerHud } from "./ui/corner-hud";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -119,7 +121,10 @@ export abstract class WalkRoom<Id extends string> {
   private readonly walls: THREE.Object3D[] = [];
   private readonly hidden: THREE.Object3D[] = [];
   private readonly ray = new THREE.Raycaster();
-  private walkTo: { id: Id; path: FloorPoint[]; then?: () => void; hops?: RoomHop[]; hop?: number; t?: number } | null = null;
+  /** A trip to a machine; in 0 g, hop by hop, each at the gear she had when she pushed off (`gear`). */
+  private walkTo: { id: Id; path: FloorPoint[]; then?: () => void; hops?: RoomHop[]; hop?: number; t?: number; gear?: Gear } | null = null;
+  /** Her gear (L / R; Berón 2026-12-16: «las marchas son para cualquier movimiento»): × the speed of her hops (0 g) or her pace. */
+  private gear: Gear = 1;
   /** What her body does in the hop under way (0 g), for the pose and for checks. */
   hopPhase: "aim" | "push" | "glide" | "catch" | undefined;
   private machineKey = "";
@@ -299,8 +304,25 @@ export abstract class WalkRoom<Id extends string> {
     document.body.classList.toggle("in-zero-g-room", !!this.opts.zeroG);
     // The Switch pad (ui/game-pad.ts), as in the sanctuaries: zoom, + Tareas, − Áreas, capture Vista, home Ajustes. In
     // 0 g (the LM in space, posado on an asteroid too: reglas.md §2.6) there is no running nor jumping: A, B, X faded.
-    GamePad.use(this.root, this, { zoom: (dir) => this.walker.holdZoom(dir), plus: { label: "Tareas", open: () => this.openTasks() }, view: () => this.viewBtn.click(), paused: () => this.busy() });
+    // L and R are her gears, as everywhere (x1 the real pace, then x3, x6, x9: gravity/domain/iva.ts `inGear`), over the stick.
+    const pad = GamePad.use(this.root, this, {
+      zoom: (dir) => this.walker.holdZoom(dir),
+      plus: { label: "Tareas", open: () => this.openTasks() },
+      view: () => this.viewBtn.click(),
+      paused: () => this.busy(),
+      moves: gearMoves((dir) => this.shiftGear(dir)),
+    });
+    showGears(pad, (t) => this.walker.moveTag(t), this.gear, this.opts.zeroG ? "impulso" : "paso");
     this.resize();
+  }
+
+  /** L / R: one gear down or up; her next hop goes at it (the one under way keeps its speed). */
+  private shiftGear(dir: 1 | -1): void {
+    this.gear = gearShift(this.gear, dir);
+    const pad = GamePad.pad;
+    if (pad) showGears(pad, (t) => this.walker.moveTag(t), this.gear, this.opts.zeroG ? "impulso" : "paso");
+    const what = this.opts.zeroG ? "impulsos" : "pasos";
+    this.say(this.gear === 1 ? `Marcha x1: ${what} a paso real` : `Marcha x${this.gear}: ${what} ${this.gear} veces más rápidos`, 2);
   }
 
   exit(): void {
@@ -467,7 +489,7 @@ export abstract class WalkRoom<Id extends string> {
       this.orbitPitch = Math.max(-0.5, Math.min(0.6, this.orbitPitch + look.pitch));
     }
     let moving = false;
-    const speed = this.opts.speedMs;
+    const speed = this.opts.speedMs * this.gear;
     this.hopPhase = undefined;
     const w = this.walkTo;
     if (w?.hops && !busy) {
@@ -481,8 +503,10 @@ export abstract class WalkRoom<Id extends string> {
         this.face(s.look);
         w.then?.();
       } else {
+        // The gear counts from her next push: a hop under way keeps its speed (no jump when she shifts mid-air).
+        if (w.t === 0 || w.gear === undefined) w.gear = this.gear;
         w.t! += dt;
-        const at = roomHopAt(h, w.t!, w.hop === 0);
+        const at = roomHopAt(h, w.t!, w.hop === 0, w.gear);
         this.pos = at.at;
         this.hopPhase = at.phase;
         this.yaw = Math.atan2(-(h.to.x - h.from.x), -(h.to.z - h.from.z)) + this.walkLook;

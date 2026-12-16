@@ -1,5 +1,6 @@
 import type { FloorPoint } from "@modules/lander-cabin/domain/cabin";
 import { HOP, hopSpeed } from "./hops";
+import { inGear } from "./iva";
 
 /** One hop across a small 0 g room (Starship's flight deck): from one handhold to the next. */
 export interface RoomHop {
@@ -33,28 +34,32 @@ export function roomHops(from: FloorPoint, path: readonly FloorPoint[]): RoomHop
   return out;
 }
 
-/** Seconds of one hop: push, glide and catch at the hop's speed (as gravity/domain/hops.ts `hopSeconds`). */
-export function roomHopSeconds(lengthM: number, first: boolean): number {
-  const v = hopSpeed(lengthM);
+/**
+ * Seconds of one hop: push, glide and catch at the hop's speed (as gravity/domain/hops.ts `hopSeconds`), × her gear
+ * (L / R on the pad, iva.ts `inGear`: x1 the real pace).
+ */
+export function roomHopSeconds(lengthM: number, first: boolean, gear = 1): number {
+  const v = inGear(hopSpeed(lengthM), gear);
   const k = Math.min(1, lengthM / (HOP.pushM + HOP.catchM));
   const push = HOP.pushM * k;
   const ctch = HOP.catchM * k;
   return (first ? HOP.aimS : 0) + (2 * push) / v + Math.max(0, lengthM - push - ctch) / v + (2 * ctch) / v;
 }
 
-/** Seconds of a chain of hops (the aim only before the first). */
-export function roomHopsSeconds(hops: readonly RoomHop[]): number {
-  return hops.reduce((s, h, i) => s + roomHopSeconds(h.lengthM, i === 0), 0);
+/** Seconds of a chain of hops (the aim only before the first), in gear `gear`. */
+export function roomHopsSeconds(hops: readonly RoomHop[], gear = 1): number {
+  return hops.reduce((s, h, i) => s + roomHopSeconds(h.lengthM, i === 0, gear), 0);
 }
 
 /**
  * Where she is `t` seconds into a hop, and what her body does: «push» off the handhold, «glide», «catch» the next.
- * Speeds up over the push stroke, glides at the hop's speed and slows over the catch (the same profile as the station's).
+ * Speeds up over the push stroke, glides at the hop's speed (× her gear) and slows over the catch (the same profile as
+ * the station's).
  */
-export function roomHopAt(h: RoomHop, t: number, first: boolean): { at: FloorPoint; phase: "aim" | "push" | "glide" | "catch"; done: boolean } {
+export function roomHopAt(h: RoomHop, t: number, first: boolean, gear = 1): { at: FloorPoint; phase: "aim" | "push" | "glide" | "catch"; done: boolean } {
   const aim = first ? HOP.aimS : 0;
   if (t < aim) return { at: h.from, phase: "aim", done: false };
-  const v = hopSpeed(h.lengthM);
+  const v = inGear(hopSpeed(h.lengthM), gear);
   const k = Math.min(1, h.lengthM / (HOP.pushM + HOP.catchM));
   const push = HOP.pushM * k;
   const ctch = HOP.catchM * k;

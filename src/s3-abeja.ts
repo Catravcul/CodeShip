@@ -1,3 +1,4 @@
+import { JUNTO_M } from "@modules/tasks/application/seguir";
 import * as THREE from "three";
 import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
@@ -133,6 +134,8 @@ export class S3Abeja {
    */
   guia?: (i: number, largo: number) => { readonly x: number; readonly y: number; readonly z: number; readonly rumbo: number; readonly cabeceo: number } | undefined;
   /** T66: where each living bee is (the last frame), for the cinematic's camera once she has landed. */
+  /** O16: the bee she follows from «Personajes» (its number), set by the scene each frame. */
+  sigueA: number | undefined;
   private ultimos: { n: number; x: number; y: number; z: number }[] = [];
   /** O16: her sphere, where the next bee grows (in the kingdom: the Mapa's emblem before any is born), if she has one. */
   get esferaCuna(): { readonly x: number; readonly y: number; readonly z: number; readonly r: number } | undefined {
@@ -216,13 +219,19 @@ export class S3Abeja {
       return { n: a.n, x: w.x, y: w.y, z: w.z, yaw: w.rumbo, pitch: -w.cabeceo, forma: "abeja", talla: largo, que: "bailar", label: "juega con el dragón, a su lado, en su guardia de las hélices", vuela: true, anda: false, tarea: "volar" };
     });
     this.vivas.update(t, estados);
+    const antes = this.ultimos;
     this.ultimos = estados.map((s, i) => ({ n: alive[i]!.n, x: s.x, y: s.y, z: s.z }));
-    // The bee she is near (as a bee, within her length and a half; small and human, within 5 m), if any.
+    // The bee she is near (as a bee, within her length and a half; small and human, within 5 m), if any. Flying by the
+    // dragon at hundreds of m/s she moves several lengths a frame: near where she is or where she was a frame ago
+    // (PX-51: following her, she was always a frame ahead).
     let near: { s: EstadoAbeja; a: AbejaMiembro; d: number } | undefined;
     estados.forEach((s, i) => {
-      const d = Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z);
-      const cerca = s.forma === "humana" ? 5 : 1.5 * this.plan.cell.beeLength;
-      if (d < cerca && (!near || d < near.d)) near = { s, a: alive[i]!, d };
+      const b = antes.find((u) => u.n === alive[i]!.n);
+      const d = Math.min(Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z), b ? Math.hypot(b.x - body.x, b.y - body.y, b.z - body.z) : Infinity);
+      // O16: also where «Personajes» leaves her, beside the bee (`JUNTO_M`), so her card opens while she follows her.
+      const cerca = s.forma === "humana" ? 5 : Math.max(1.5 * this.plan.cell.beeLength, this.plan.cell.beeLength / 2 + 2 * JUNTO_M);
+      // O16: the bee she follows from «Personajes» counts as near (beside her, with her guardian in view: PX-51).
+      if ((d < cerca || this.sigueA === alive[i]!.n) && (!near || d < near.d)) near = { s, a: alive[i]!, d };
     });
     this.near = near;
     // Under the comb or near it: the brood cell's stage and the bee by her.

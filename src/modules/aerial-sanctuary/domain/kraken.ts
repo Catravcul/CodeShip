@@ -720,16 +720,30 @@ export function estelaKraken(R: RondaKraken, largo: number, ancho: number, T: Ta
     // Revisión O11: its body as it swims and through a whole somersault (O10: rolling, its arms sweep round its line),
     // so its young keeps clear of it whenever it rolls (before, only at one moment: its arms went through it).
     const Bs = rollos.map((t) => envolver(bolasKraken(krakenEnRonda(R, s, t ?? s / VEL_KRAKEN, 1, T), 20)));
-    const libre = (x: number): boolean => [-1, 0, 1].every((k) => {
-      const p = enRonda(R, s - base - x - k * (largo / 2 - r)).p;
-      // A whole body's balls skipped at once when the point is clear of the sphere round them all (same answer, cheaper).
-      return Bs.every(({ c, R: Rb, B }) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) - r - Rb >= m
-        || B.every((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - r - q.r >= m));
-    });
+    // How much room the young has at `x` (m beyond the margin; < 0: it would touch). A whole body's balls skipped at
+    // once when the point is clear of the sphere round them all (same answer, cheaper).
+    const holgura = (x: number): number => {
+      let h = Infinity;
+      for (const k of [-1, 0, 1]) {
+        const p = enRonda(R, s - base - x - k * (largo / 2 - r)).p;
+        for (const { c, R: Rb, B } of Bs) {
+          const lejos = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) - r - Rb - m;
+          if (lejos >= h) continue;
+          for (const q of B) h = Math.min(h, Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - r - q.r - m);
+        }
+      }
+      return h;
+    };
     // Past the last place where it would touch (where the round curls back, a gap just behind the mantle may be free
-    // and the stretch beyond it not: going from one to the other it would cross the body).
+    // and the stretch beyond it not: going from one to the other it would cross the body). Each 10 m step along the
+    // round moves its points at most 10 m, so with `h` m of room the next ⌊h/10⌋ steps are free without looking.
     let x = 3000;
-    while (x > 0 && libre(x - 10)) x -= 10;
+    while (x > 0) {
+      const h = holgura(x - 10);
+      if (h < 0) break;
+      x -= 10 * Math.max(1, Math.floor(h / 10) + 1);
+    }
+    x = Math.max(x, 0);
     req.push(x);
   }
   // Its envelope: never under what is needed, and changing at most PENDIENTE_ESTELA m per m (round the loop, twice).

@@ -986,6 +986,7 @@ const areasWindow = new AreasWindow(root, {
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {
+  siguiendo.parar();
   dejarDuelo();
   // T117 (D154): behind a gate, a place of the same scene is reached there; any other, back through the gate first.
   const abierta = compuertaHost.gate;
@@ -1541,6 +1542,8 @@ function walkTo(target: string, label: string, then?: () => void): boolean {
 
 /** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
 function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
+  // O16: going somewhere else (the Mapa, Tareas) ends following someone (or it would pull her back to them).
+  siguiendo.parar();
   dejarDuelo();
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
   const there = byPoint.get(point);
@@ -3563,6 +3566,7 @@ function frame(now: number): void {
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   relojDragon = clock;
+  if (abeja) abeja.sigueA = siguiendo.activo ? Number(/^Abeja n\.º (\d+)$/.exec(siguiendo.label ?? "")?.[1] ?? NaN) : undefined;
   abeja?.update(dt, days, hour(), body, camera);
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });

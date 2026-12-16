@@ -253,13 +253,16 @@ class FondoHadal implements EscenaCompuerta {
       s.add(this.nadadora);
     }
     let n = 0;
+    let alas = 0;
     const plan = faunaHadalPlan();
     for (const e of ESPECIES_HADAL) {
       const m = morfologia(e.id)!;
       this.morf.set(e.id, m);
       n += m.esqueleto.length * (plan.get(e.id) ?? 0);
+      // K10: los bloques translúcidos (los velos de Enypniastes), también a la medida del plan.
+      alas += m.esqueleto.filter((h) => h.translucido).length * (plan.get(e.id) ?? 0);
     }
-    this.pool = new PoolMorfologico("fauna-hadal", n + 8, 16);
+    this.pool = new PoolMorfologico("fauna-hadal", n + 8, alas + 16);
     s.add(this.pool.opacos, this.pool.alas);
     // K10: el bosque fijo, quieto: sus bloques se ponen una vez (dos llamadas de dibujo).
     let nf = 0;

@@ -96,7 +96,8 @@ export function rondaIchthyotitan(): RondaDragon {
     alabeoMax: 0.1,
     // O2/O10: its guard, a dance (domain/dragon.ts BaileRonda): its waves only up (under it, the walls), 12 % of its
     // length, and its pace in bursts; no sweeps (round its small basin its young, in its wake, would fall too far behind).
-    baile: baileDe(TALLA_ICHTHYOTITAN.largo, { alto: 0.12 * TALLA_ICHTHYOTITAN.largo, olaSolo: "arriba", fuera: 0, ondas: 5, giros: 0 }),
+    // O14 (Berón 21:07: «no parecía divertirse»): on its crests, a roll with its flippers tucked and, on the next, a bow.
+    baile: baileDe(TALLA_ICHTHYOTITAN.largo, { alto: 0.12 * TALLA_ICHTHYOTITAN.largo, olaSolo: "arriba", fuera: 0, ondas: 8, giros: 0, crestas: { giro: true, reverencia: 0.12 } }),
     donde: "de la cuenca del fondo",
     descansa: "descansa: deriva despacio, más arriba, sin coletazos",
     verbos: { bate: "a coletazos", planea: "deslizándose" },

@@ -159,6 +159,8 @@ import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/gu
 import { NidoPaloma } from "./s3-nido-paloma";
 import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura } from "./adapters/three/cara-expresiva";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
 import { NIDO_PALOMA, PALOMA_AREA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
@@ -1263,6 +1265,9 @@ const paloma = (() => {
   for (const m of f.mallas) m.castShadow = false;
   // B8: sculpted (data/morfologia/esculturas.ts): its plumage, the iridescent neck, the wing bars, red legs.
   const cuerpo = new CuerpoEsculpido(f, ESCULTURA_PALOMA);
+  // O14: its face (fauna/domain/expresion.ts), at play while its guardian plays.
+  const cara = caraDeFigura(f, { largoM: PALOMA_BRAVIA.largo.valor * ESCALA_EMBLEMA, escultura: ESCULTURA_PALOMA, mallas: [cuerpo.root], semilla: 1.1 });
+  let caraT = 0;
   const animar = (t: number): void => {
     const p = poseDeBolas(enLaEstela(EMBLEMA_ISLA_S3).cuerpo(t));
     f.root.position.set(p.x, p.y, p.z);
@@ -1271,6 +1276,8 @@ const paloma = (() => {
     // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
     f.root.position.y = p.y - f.altura;
     cuerpo.update();
+    cara.update(t, emocionDeRonda(quetzal.estado.fase), Math.max(0, t - caraT));
+    caraT = t;
   };
   animar(0);
   outside.add(f.root);

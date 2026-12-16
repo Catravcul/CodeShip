@@ -91,6 +91,18 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   centro del deinoterio; (f) el nacimiento no espera al paso del guardián (O3: la cría nada 2,5 km hasta su estela);
   (g) un 404 en cada carga (un recurso sin nombre; quizá el icono); (h) el cerdo recién nacido en fila tras la anaconda
   no se llegó a ver en el navegador (ella aún volvía a su anillo); la estela lo cumple (`guardias.test.ts`, 72 m).
+- [x] **O14** · Caras felices y baile juguetón (Berón 21:07: «no he visto que guardián baile, no parecía divertirse…
+  darle más expresión a las caras… quizás con un tipo de sonrisa»; el delfín y el perro): la expresión común
+  (`fauna/domain/expresion.ts`: calma, alegría y juego → comisuras, boca abierta relajada, ojos que sonríen, parpadeo;
+  la cola, la reverencia de juego y la vuelta; fuentes reales y lo nuestro) y una sola cara dibujada para los doce
+  (`adapters/three/cara-expresiva.ts`, de sus propios huesos y sobre su piel; el kraken, solo los ojos); el
+  Ichthyotitan da vueltas enteras con las aletas recogidas y hace la reverencia en las crestas de sus olas, menea la cola
+  y sonríe brillando en lo oscuro ([emblemas-y-protectores.md](design/emblemas-y-protectores.md#o14-caras-felices-y-baile-juguetón-2026-12-16)).
+- [ ] **O15** · Fase 2: la personalidad de cada especie (Berón 21:07: «el gato muestra su felicidad de otra manera,
+  ronroneando y acercándose lentamente y frotándose»): una tabla por especie de cómo muestra cada emoción (el perro: la
+  reverencia, correr y volver, guardar la rama; el gato: ronronear, frotarse, la cola alta; el delfín: saltos y
+  volteretas…) sobre `EXPRESIONES`, con su fuente; y que los demás guardianes (no solo el Ichthyotitan) usen
+  `juegoEn` en el cuerpo (la reverencia y la carrera del perro).
 
 ## N. Ronda de Berón 2026-12-16 09:33 (los controles y la revisión de cada animal y grupo)
 

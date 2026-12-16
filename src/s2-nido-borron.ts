@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
 import { EsferaVientre } from "./adapters/three/esfera-vientre";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
@@ -24,7 +25,7 @@ export class NidoBorron {
   fase: FaseNido = FASES_BORRON[0]!;
   k = 0;
   private readonly esfera: EsferaVientre;
-  private readonly cria: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido };
+  private readonly cria: { f: FiguraMorfologica; cuerpo: CuerpoEsculpido; cara: CaraExpresiva };
   /** Where the sphere floats (scene, m). */
   private readonly centro: THREE.Vector3;
 
@@ -38,7 +39,9 @@ export class NidoBorron {
     // The emblem's own: inside the sphere it grows; out of it, it goes with its guardian (its figure, sculpted as the adult).
     const f = new FiguraMorfologica(PEZ_BORRON, { escala: ESCALA_EMBLEMA });
     f.root.name = "nido-borron-cria";
-    this.cria = { f, cuerpo: new CuerpoEsculpido(f, ESCULTURA_BORRON) };
+    const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
+    // O14: its face (fauna/domain/expresion.ts), as the grown one's.
+    this.cria = { f, cuerpo, cara: caraDeFigura(f, { largoM: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, escultura: ESCULTURA_BORRON, mallas: [cuerpo.root], linea: 0xffc8d8, brillo: 0xd07890, semilla: 3.4 }) };
     this.root.add(f.root);
   }
 
@@ -57,7 +60,7 @@ export class NidoBorron {
     const dentro = fase.id === "huevos" || fase.id === "eclosion";
     // The sphere: whole while it grows inside, opening as it leaves, gone while it grows outside (the next one forms at the cycle's start).
     this.esfera.update(t, dentro ? 0 : fase.id === "sale" ? u : 1);
-    const { f, cuerpo } = this.cria;
+    const { f, cuerpo, cara } = this.cria;
     // Its length: inside, from the egg up to the larva; then its own (`larvasBorron`).
     const largo = dentro ? larva * (fase.id === "huevos" ? 0.35 + 0.55 * u : 0.9 + 0.1 * u) : Math.max(larva, lv.largo);
     f.root.scale.setScalar(largo);
@@ -67,6 +70,7 @@ export class NidoBorron {
       f.root.rotation.set(0, 0.1 * t, fase.id === "eclosion" ? 0.25 * Math.sin(t * 6) : 0);
       f.animar(fase.id === "eclosion" ? "nadar" : "calma", t);
       cuerpo.update();
+      cara.update(t, fase.id === "eclosion" ? "alegria" : "calma");
       return;
     }
     // O1: out of the sphere, in its guardian's wake (behind the grown emblem), at play.
@@ -77,5 +81,6 @@ export class NidoBorron {
     f.root.rotation.set(-p.cabeceo, s < 1 ? Math.atan2(p.x - this.centro.x, p.z - this.centro.z) : p.rumbo, 0, "YXZ");
     f.animar("nadar", t);
     cuerpo.update();
+    cara.update(t, "juego");
   }
 }

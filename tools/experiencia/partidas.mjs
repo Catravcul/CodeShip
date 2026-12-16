@@ -107,10 +107,10 @@ export async function partidas(j) {
   j.check("la pantalla de inicio tiene el engranaje de las partidas guardadas, de 44 px", !!gearBox && gearBox.width >= 44 && gearBox.height >= 44, JSON.stringify(gearBox));
   await j.tap(".start-screen .mw-gear", "⚙︎ Partidas guardadas");
   const s0 = await saves(p);
-  j.check("el engranaje cambia la lista por las partidas guardadas y pasa a icono de lista («Volver a los santuarios»)", !!s0 && s0.gear === "Volver a los santuarios", JSON.stringify(s0?.gear));
+  j.check("el engranaje cambia la lista por las partidas guardadas y pasa a icono de lista («Volver a los escenarios»)", !!s0 && s0.gear === "Volver a los escenarios", JSON.stringify(s0?.gear));
   j.check("sin partidas: lo dice, y ofrece «Jugar sin partida guardada» (44 px)", !!s0 && /Todavía no hay ninguna partida guardada/.test(s0.none) && s0.fresh && s0.fresh.h >= 44 && !s0.fresh.off && /ranura 1/.test(s0.freshHelp), JSON.stringify(s0));
   await capture(j, "vacia", "Partidas guardadas, sin ninguna");
-  await j.tap('.start-screen .mw-gear[aria-label="Volver a los santuarios"]', "Volver a los santuarios");
+  await j.tap('.start-screen .mw-gear[aria-label="Volver a los escenarios"]', "Volver a los escenarios");
 
   // 2. Play: «Jugar» on 6, then from the LM's seat into the cabin and through the docking hatch into the Starship.
   await enterGame(p);
@@ -182,7 +182,7 @@ export async function partidas(j) {
   await j.tap('.start-screen [data-del="3"]', "Borrar la ranura dañada");
   await j.tap('.start-screen [data-del-yes="3"]', "Sí, borrar");
   const s4 = await saves(p);
-  j.check("borradas, no queda ninguna y el 6 vuelve a decir «Jugar»", !!s4 && s4.rows.length === 0 && /Todavía no hay/.test(s4.none) && s4.card === "Jugar", JSON.stringify(s4));
+  j.check("borradas, no queda ninguna y el espacio vuelve a decir «Entrar»", !!s4 && s4.rows.length === 0 && /Todavía no hay/.test(s4.none) && s4.card === "Entrar", JSON.stringify(s4));
   j.check("ni un diálogo del navegador en todo el borrado", dialogs.length === 0, dialogs.join(" | "));
   const left = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("codeship.partida")));
   j.check("y ya no están en el almacenamiento", left.length === 0, left.join(", "));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOSA } from "../data/fondo-hadal";
-import { RELIEVE, TIPOS_TERRENO, alturaFosa, escalonado, tipoTerreno, type TipoTerreno } from "./terreno-fosa";
+import { COMPUERTA_LOSA, RELIEVE, TIPOS_TERRENO, alturaFosa, alturaVolcan, escalonado, sueloFondo, tipoTerreno, type TipoTerreno } from "./terreno-fosa";
 
 /** J1 (T132, D170): el relieve de la fosa, con los tipos de terreno de una fosa de verdad (Stewart y Jamieson 2018). */
 describe("J1: el terreno de la fosa", () => {
@@ -60,5 +60,23 @@ describe("J1: el terreno de la fosa", () => {
         expect(Math.abs(alturaFosa(x, z + 1) - alturaFosa(x, z))).toBeLessThan(4);
         expect(Math.abs(alturaFosa(x + 1, z) - alturaFosa(x, z))).toBeLessThan(4);
       }
+  });
+});
+
+describe("el suelo de lo que se posa (Berón 2026-12-16: ni flotando ni enterrado)", () => {
+  it("más allá de las paredes, una meseta: nada sube por encima de ellas (donde ronda el guardián)", () => {
+    for (let x = -3600; x <= 3600; x += 37)
+      for (let z = -3600; z <= 3600; z += 41) expect(alturaFosa(x, z), `${x},${z}`).toBeLessThan(FOSA.paredAlto + 8);
+  });
+
+  it("el suelo es el terreno, salvo sobre el volcán (su cono) y la compuerta (su losa y sus hojas)", () => {
+    expect(sueloFondo(300, 40)).toBe(alturaFosa(300, 40));
+    const V = FOSA.volcan;
+    expect(sueloFondo(V.x, V.z)).toBeCloseTo(alturaFosa(V.x, V.z) - 10 + V.alto, 6);
+    expect(sueloFondo(V.x + V.r * 0.5, V.z)).toBeGreaterThan(alturaFosa(V.x + V.r * 0.5, V.z) + 20);
+    expect(alturaVolcan(V.x + V.r + 1, V.z)).toBe(-Infinity);
+    const C = FOSA.compuerta;
+    expect(sueloFondo(C.x, C.z)).toBeCloseTo(alturaFosa(C.x, C.z) + COMPUERTA_LOSA.losaM, 6);
+    expect(sueloFondo(C.x + C.r * COMPUERTA_LOSA.hojasX, C.z)).toBeCloseTo(alturaFosa(C.x, C.z) + COMPUERTA_LOSA.hojasM, 6);
   });
 });

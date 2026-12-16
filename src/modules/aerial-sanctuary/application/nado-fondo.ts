@@ -2,7 +2,8 @@ import { FreeWalk } from "./free-walk";
 import { Marchas } from "../domain/gears";
 import type { Body, WalkWorld } from "../domain/walk";
 import { ACCELERATE_X } from "@modules/sanctuary-one/domain/effort";
-import { FOSA } from "../data/fondo-hadal";
+import { LIMITES_FONDO } from "../data/limites-fondo";
+import { dentroDelTope, empujeBorde, radioTope, techoTope, type LimiteNatural } from "../domain/limites-fondo";
 
 /**
  * NADAR EN EL FONDO DE LA FOSA COMO EN LA NAVE (T117, D154; Berón 2026-12-14: «he entrado en el fondo marino y me ha
@@ -12,25 +13,26 @@ import { FOSA } from "../data/fondo-hadal";
  * además, A sube y X baja en vertical, a su paso de ahora. El agua es una sola columna, del sedimento al techo de la
  * escena; el sedimento y las paredes (la altura de la fosa, `suelo`) la paran por abajo.
  *
- * Nuestro: el techo de la escena, `TECHO_FONDO_M` sobre el fondo (las paredes de la fosa, 260 m, y 40 m de agua sobre
- * ellas): la superficie de verdad está 7 434 m más arriba y no se dibuja.
+ * Los bordes (Berón 2026-12-16 13:31: «rompe el diseño, se ve irreal… fenómenos naturales exagerados para que hagan de
+ * verdaderos limitantes»): ya no hay rectángulo ni techo seco. La corriente de los torbellinos (de lado) y la gran ola
+ * interna (arriba) la empujan de vuelta, más cuanto más entra (domain/limites-fondo.ts, data/limites-fondo.ts); el
+ * tope, por si acaso, queda donde ninguna marcha llega.
  */
 
 /** El nado en la nave (src/aerial-sanctuary.ts `SWIM_MS`): 0,9 m/s, un nadador tranquilo (real, effort.ts). */
 export const NADO_FONDO_MS = 0.9;
-/** El techo de la escena, m sobre el datum del fondo (nuestro). */
-export const TECHO_FONDO_M = FOSA.paredAlto + 40;
+/** El tope de arriba (m sobre el datum del fondo): donde la gran ola interna vale más que cualquier marcha. */
+export const TECHO_FONDO_M = techoTope(LIMITES_FONDO);
 /** Lo que su cuerpo deja entre los pies y el sedimento, m. */
 export const SOBRE_SUELO_M = 0.4;
-/** El borde del sitio que se recorre, m desde el centro (el fondo y 200 m de paredes a cada lado). */
-export const BORDE_FONDO = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 } as const;
 
-/** El agua del fondo: una sola columna, del sedimento (bajo el datum, por las hondonadas) al techo. */
-export function mundoFondo(): WalkWorld {
+/** El agua del fondo: una sola columna, del sedimento (bajo el datum, por las hondonadas) al tope. */
+export function mundoFondo(L: LimiteNatural = LIMITES_FONDO): WalkWorld {
+  const R = radioTope(L) + 50;
   return {
     floors: [],
     solids: [],
-    waters: [{ id: "fosa-agua", x0: -BORDE_FONDO.x - 50, x1: BORDE_FONDO.x + 50, z0: -BORDE_FONDO.z - 50, z1: BORDE_FONDO.z + 50, yBottom: -20, yTop: TECHO_FONDO_M + 2, area: "fondo", open: true }],
+    waters: [{ id: "fosa-agua", x0: L.centro.x - R, x1: L.centro.x + R, z0: L.centro.z - R, z1: L.centro.z + R, yBottom: -20, yTop: techoTope(L) + 2, area: "fondo", open: true }],
   };
 }
 
@@ -58,8 +60,10 @@ export class NadoFondo {
     yaw = 0,
     /** Las marchas (T119: las de la nave, que L y R del mando cambian también tras la compuerta). */
     readonly marchas = new Marchas(),
+    /** Los bordes naturales del sitio (los torbellinos y la gran ola). */
+    readonly limite: LimiteNatural = LIMITES_FONDO,
   ) {
-    const w = mundoFondo();
+    const w = mundoFondo(limite);
     this.walk = new FreeWalk(() => w, { walk: NADO_FONDO_MS, swim: NADO_FONDO_MS }, yaw);
     this.body = this.dentro({ x, y, z, motion: "agua", area: "fondo" });
   }
@@ -81,12 +85,17 @@ export class NadoFondo {
     return true;
   }
 
-  /** Un paso: el joystick (la física de nado de la nave), A/X en vertical; nunca bajo el sedimento ni sobre el techo. */
+  /**
+   * Un paso: el joystick (la física de nado de la nave), A/X en vertical y la corriente de los bordes, que la devuelve;
+   * nunca bajo el sedimento.
+   */
   paso(dt: number, m: MandoNado): Body {
     if (!(dt > 0)) return this.body;
     this.walk.swimGear = this.marchas.gear("agua");
     let b = this.walk.move(dt, this.body, { forward: m.forward, right: m.right, yaw: m.yaw, pitch: m.pitch, run: this.marchas.corre("agua") });
     if (m.sube) b = { ...b, y: b.y + Math.sign(m.sube) * this.velocidad * dt };
+    const e = empujeBorde(this.limite, b.x, b.y, b.z);
+    b = { ...b, x: b.x + e.x * dt, y: b.y + e.y * dt, z: b.z + e.z * dt };
     this.body = this.dentro(b);
     return this.body;
   }
@@ -103,10 +112,9 @@ export class NadoFondo {
   }
 
   private dentro(b: Body): Body {
-    const x = Math.max(-BORDE_FONDO.x, Math.min(BORDE_FONDO.x, b.x));
-    const z = Math.max(-BORDE_FONDO.z, Math.min(BORDE_FONDO.z, b.z));
-    const y = Math.max(this.suelo(x, z) + SOBRE_SUELO_M, Math.min(TECHO_FONDO_M, b.y));
-    return { ...b, x, y, z, motion: "agua" };
+    const q = dentroDelTope(this.limite, b.x, b.y, b.z);
+    const y = Math.max(this.suelo(q.x, q.z) + SOBRE_SUELO_M, q.y);
+    return { ...b, x: q.x, y, z: q.z, motion: "agua" };
   }
 }
 

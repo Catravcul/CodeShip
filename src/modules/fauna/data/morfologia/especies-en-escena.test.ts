@@ -9,7 +9,7 @@ import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/l
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { FAUNA_ABISAL } from "./santuario2";
 import { FAUNA_HADAL } from "./santuario2-hadal";
-import { ESPECIES_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
@@ -63,6 +63,8 @@ function especiesEnEscena(): Map<string, string> {
   // T96 (D123): la fauna hadal del fondo de la fosa (la escena de la compuerta de arriba).
   for (const e of ESPECIES_HADAL) add(e.id, "santuario 2, fondo de la fosa");
   for (const id of FAUNA_HADAL) add(id, "santuario 2, fondo de la fosa");
+  // K10: el bosque fijo del fondo (esponjas, lirios y plumas de mar, corales).
+  for (const f of FIJOS_HADAL) add(f.id, "santuario 2, fondo de la fosa (fijo)");
   for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
   // T101 (D129, D130): el emblema del 2 (el cangrejo herradura, en el agujero negro y en el fondo de la fosa) y su protector, el kraken.
   for (const id of ["limulus", "kraken"]) add(id, "santuario 2, emblema y protector");

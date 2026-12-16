@@ -181,6 +181,10 @@ export interface EspecieHadal {
   readonly dieta: string;
   /** Da luz (bioluminiscencia) o no, con su fuente. */
   readonly luz: string;
+  /** K10: dónde vive (ids de `CASAS_HADAL`, los sitios del Mapa y los suyos); sin ellas, como en J1 (la carroña o la compuerta). */
+  readonly casas?: readonly CasaHadal[];
+  /** K10: el color de su luz, si da luz (se dibuja: un destello que se enciende al rozarlo). */
+  readonly brilla?: number;
 }
 
 /**
@@ -196,6 +200,13 @@ export const ESPECIES_HADAL: readonly EspecieHadal[] = [
   { id: "hirondellea-dubia", nombre: "un anfípodo Hirondellea", nivel: "presa", peso: 4, modo: "nada", largo: fact(0.03, "real", `Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: ${W("Hirondellea_gigas")}); ${JAMIESON}`), masaKg: 0.0005, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega en enjambres de cientos a la carroña en minutos (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)" },
   { id: "eurythenes-andhakarae", nombre: "un anfípodo gigante Eurythenes", nivel: "meso", peso: 1, modo: "nada", largo: fact(0.1, "real", `d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: ${W("Eurythenes")}); ${JAMIESON}`), masaKg: 0.01, fuerza: 0.1, coraza: 0.3, armas: 0.3, crucero: 0.6, carrera: 2, acierto: 0.3, caza: ["hirondellea-dubia", "elpidia"], come: ["carrona"], hambre: 0.5, racionKg: 0.001, dieta: "carroñero y cazador: en las trampas los anfípodos grandes se comen a los pequeños y a los animales lentos (supuesto: depredador oportunista)", luz: "no da luz (real)" },
   { id: "pez-caracol-hadal", nombre: "un pez caracol hadal", nivel: "apice", peso: 0.5, modo: "nada", largo: fact(0.25, "real", `${JAMIESON} (tres especies de Liparidae aún sin nombre); el largo, el de su pariente de las Marianas, Pseudoliparis swirei, hasta 29 cm (Gerringer et al. 2017, Zootaxa 4358: 161–177)`), masaKg: 0.16, fuerza: 0.2, coraza: 0, armas: 0.4, crucero: 0.3, carrera: 1.2, acierto: 0.5, caza: ["hirondellea-dubia", "eurythenes-andhakarae"], hambre: 0.4, racionKg: 0.003, dieta: "caza anfípodos aspirándolos con la boca: el depredador de arriba del fondo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Gerringer et al. 2017)", luz: "no da luz (real)" },
+  // K10 (Berón 2026-12-16: «un fondo marino cuidado por los miembros del santuario… más riqueza de flora y fauna de lo normal»):
+  // más especies, las de esta fosa (Bathycallisoma, ofiuras) y, como licencia del fondo cuidado, de su profundidad o su región.
+  { id: "bathycallisoma-schellenbergi", nombre: "un anfípodo Bathycallisoma", nivel: "presa", peso: 3, modo: "nada", largo: fact(0.025, "real", `${JAMIESON}; el largo, ~2,5 cm, supuesto de su familia (Scopelocheiridae)`), masaKg: 0.0004, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega con los demás anfípodos a la carroña (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)", casas: ["carrona", "compuerta"] },
+  { id: "ofiura-hadal", nombre: "una ofiura hadal", nivel: "presa", peso: 3, modo: "fondo", largo: fact(0.12, "real", `${JAMIESON} (ofiuras en las cuencas del eje); ~12 cm de brazo a brazo, supuesto (${W("Brittle_star")})`), masaKg: 0.01, fuerza: 0.02, coraza: 0.3, armas: 0, crucero: 0.15, carrera: 0.4, come: ["nieve", "carrona"], hambre: 1, racionKg: 0.0004, dieta: "recoge con los brazos la nieve marina del sedimento y restos de carroña", luz: "licencia: muchas ofiuras dan luz verde al tocarlas (Mallefet et al. 2004); la hadal, no medida", brilla: 0x50ffa0, casas: ["compuerta", "xenofioforos", "carrona", "chimeneas", "borron"] },
+  { id: "enypniastes", nombre: "una holoturia nadadora Enypniastes", nivel: "presa", peso: 1.5, modo: "nada", largo: fact(0.25, "licencia", `${W("Enypniastes")} (hasta ~25 cm, del océano Austral; vive de ~500 a más de 5 000 m: aquí, a 8 000 m, licencia del fondo cuidado)`), masaKg: 0.1, fuerza: 0.02, coraza: 0.05, armas: 0, crucero: 0.12, carrera: 0.4, come: ["nieve"], hambre: 1, racionKg: 0.002, dieta: "nada a un metro del fondo, se posa y traga la capa de arriba del sedimento", luz: "da luz (real): su piel brilla en azul verdoso al tocarla, y la suelta pegada al atacante (Wikipedia, Enypniastes)", brilla: 0x60e0ff, casas: ["compuerta", "xenofioforos", "chimeneas", "volcan", "borron"] },
+  { id: "macellicephala", nombre: "un poliqueto de escamas Macellicephala", nivel: "meso", peso: 1, modo: "fondo", largo: fact(0.05, "licencia", `~5 cm, del género (${W("Polynoidae")}); los polinoides viven en todas las fosas (Jamieson 2015, The Hadal Zone)`), masaKg: 0.002, fuerza: 0.05, coraza: 0.3, armas: 0.3, crucero: 0.3, carrera: 1, acierto: 0.3, caza: ["bathycallisoma-schellenbergi", "hirondellea-dubia"], come: ["carrona"], hambre: 0.6, racionKg: 0.0003, dieta: "caza animales pequeños sacando de golpe la faringe con mandíbulas, y come carroña (Wikipedia, Polynoidae)", luz: "licencia: las escamas de muchos polinoides dan destellos (Wikipedia, Polynoidae); la de esta, no medida", brilla: 0x80c8ff, casas: ["carrona", "compuerta", "xenofioforos"] },
+  { id: "bassozetus", nombre: "un pez cusk Bassozetus", nivel: "apice", peso: 0.5, modo: "nada", largo: fact(0.35, "licencia", `${W("Bassozetus")} (de 20 a 60 cm); los ofídidos llegan a lo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Abyssobrotula galatheae, 8 370 m en Puerto Rico); en esta fosa no se filmó: licencia del fondo cuidado`), masaKg: 0.3, fuerza: 0.25, coraza: 0, armas: 0.4, crucero: 0.25, carrera: 1, acierto: 0.45, caza: ["ofiura-hadal", "bathycallisoma-schellenbergi", "macellicephala", "enypniastes"], hambre: 0.4, racionKg: 0.004, dieta: "caza lo que vive sobre el sedimento: gusanos, crustáceos y equinodermos pequeños (Wikipedia, Cusk-eel)", luz: "no da luz (real)", casas: ["compuerta", "carrona", "chimeneas", "volcan", "borron"] },
 ];
 export const especieHadal = (id: string): EspecieHadal | undefined => ESPECIES_HADAL.find((e) => e.id === id);
 
@@ -223,18 +234,87 @@ export const ALIMENTOS_HADAL: readonly AlimentoHadalDef[] = [
   { id: "carrona", nombre: "la carroña que cae", kg0: 0.5, maxKg: 20, llega: 0.4, pierde: 0.2, fuente: "real: los peces y calamares muertos que caen sostienen a los carroñeros hadales (Jamieson 2015); su ritmo, nuestro" },
 ];
 
-/** La regla de animales por persona (reglas.md §6.2): los 12 residentes del 2 × K (el mismo ajuste). */
+/**
+ * La regla de animales por persona (reglas.md §6.2) en el fondo: el fondo no tiene residentes propios; lo cuidan los 12
+ * residentes del 2 (K10: sus personas son las de la nave, `RESIDENTES_S2`), × K (el mismo ajuste) y × el fondo cuidado.
+ */
+export const PERSONAS_FONDO = { value: RESIDENTES_S2.value, reality: "ficcion" as Reality, source: "K10 (nuestro): el fondo no tiene residentes; lo cuidan los 12 residentes del 2 (RESIDENTES_S2)" } as const;
+/**
+ * K10 (Berón 2026-12-16: «al ser un fondo marino cuidado por los miembros del santuario imagino que podría tener más
+ * riqueza de flora y fauna de lo normal»): el fondo cuidado lleva el triple de K × personas (licencia: un santuario).
+ */
+export const CUIDADO_FONDO = fact(3, "licencia", "Berón 2026-12-16 (K10): el fondo, cuidado por los miembros del santuario, más rico que el natural; el ×3, nuestro");
 export const HADAL_POPULATION: PopulationTable = {
   perHuman: Object.fromEntries(ESPECIES_HADAL.map((e) => [e.id, e.peso])),
   level: Object.fromEntries(ESPECIES_HADAL.map((e) => [e.id, e.nivel])),
 };
-export function faunaHadalPlan(k = ABISALES_POR_PERSONA.value, personas = RESIDENTES_S2.value): Map<string, number> {
-  return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_HADAL.map((e) => e.id), HADAL_POPULATION).counts;
+export function faunaHadalPlan(k = ABISALES_POR_PERSONA.value, personas = PERSONAS_FONDO.value, cuidado = CUIDADO_FONDO.value): Map<string, number> {
+  return allocate(Math.max(0, Math.round(k * personas * cuidado)), ESPECIES_HADAL.map((e) => e.id), HADAL_POPULATION).counts;
 }
 
+// ── K10: dónde vive cada uno y el bosque del fondo (las especies fijas) ─────────────────────────────────────────────
+
+/** Los sitios donde vive la fauna: los del Mapa (`sitiosFondo`) con fauna, y la roca (las paredes y los derrubios). */
+export type CasaHadal = "compuerta" | "carrona" | "xenofioforos" | "chimeneas" | "volcan" | "borron" | "pared-exterior" | "pared-interior" | "derrubios";
+/**
+ * Su centro y su radio (m, en el plano; nuestro). La compuerta: alrededor de su boca (donde sale ella). El volcán y el
+ * pez borrón, a su pie (el volcán sube por la pared; el borrón flota sobre el sedimento). Las paredes: la banda baja de
+ * cada una (las paredes «más someras» de la escena, del pie a unos 110 m de subida).
+ */
+export const CASAS_HADAL: Readonly<Record<CasaHadal, { readonly x: number; readonly z: number; readonly r: number }>> = {
+  compuerta: { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: 45 },
+  carrona: { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 14 },
+  xenofioforos: { x: -25, z: 18, r: 30 },
+  chimeneas: { x: FOSA.chimeneas[0].x + 6, z: FOSA.chimeneas[0].z + 14, r: 34 },
+  volcan: { x: FOSA.volcan.x + 40, z: FOSA.volcan.z + 55, r: 35 },
+  borron: { x: BORRON_FONDO.x - BORRON_FONDO.r - 15, z: BORRON_FONDO.z, r: 30 },
+  "pared-exterior": { x: 0, z: FOSA.fondoHalfZ + 60, r: 60 },
+  "pared-interior": { x: 0, z: -FOSA.fondoHalfZ - 60, r: 60 },
+  derrubios: { x: 150, z: -125, r: 30 },
+};
+/** Lo que se deja libre (m, en el plano): la boca de la compuerta, la carroña, el módulo de cebo, el submarino amarrado, las chimeneas y la boca del volcán. */
+export const LIBRES_FONDO: readonly { readonly x: number; readonly z: number; readonly r: number }[] = [
+  { x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r + 3 },
+  { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 4 },
+  { x: FOSA.carrona.x + 5, z: FOSA.carrona.z + 4, r: 3 },
+  { x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 7 },
+  // Las chimeneas (su montículo y su tapete) y la boca del volcán.
+  ...FOSA.chimeneas.map((c) => ({ x: c.x, z: c.z, r: 4 + c.alto * 0.3 })),
+  { x: FOSA.volcan.x, z: FOSA.volcan.z, r: 20 },
+];
+
+/** Una especie fija (sésil): vive clavada en el sedimento o pegada a la roca; se dibuja quieta. */
+export interface FijoHadal {
+  readonly id: string;
+  readonly nombre: string;
+  readonly largo: Fact<number>;
+  /** Sobre qué vive: el sedimento blando o la roca (paredes, derrubios, la falda del volcán, las chimeneas). */
+  readonly suelo: "sedimento" | "roca";
+  /** Cuántos en cada sitio (licencia: el fondo cuidado). */
+  readonly n: Readonly<Partial<Record<CasaHadal, number>>>;
+  readonly dieta: string;
+  readonly luz: string;
+  readonly brilla?: number;
+}
+
+/**
+ * K10: EL BOSQUE DEL FONDO: los animales fijos que hacen de «flora» donde no hay plantas (sin luz no hay fotosíntesis):
+ * esponjas de vidrio, lirios de mar y plumas de mar en el sedimento; corales negros y bambú en la roca. Cuántos, nuestro
+ * (licencia del fondo cuidado: más que en una fosa salvaje); la forma y la vida, reales (santuario2-hadal-rico.ts).
+ */
+export const FIJOS_HADAL: readonly FijoHadal[] = [
+  { id: "hyalonema", nombre: "una esponja de vidrio Hyalonema", largo: fact(0.5, "licencia", `${W("Hyalonema")} (el cuerpo sobre su manojo de espículas, hasta medio metro); las esponjas de vidrio pasan de 6 000 m: aquí, licencia`), suelo: "sedimento", n: { compuerta: 10, xenofioforos: 6, borron: 4, chimeneas: 4 }, dieta: "filtra bacterias y nieve marina fina", luz: "no da luz (real)" },
+  { id: "bathycrinus", nombre: "un lirio de mar Bathycrinus", largo: fact(0.4, "real", `${W("Bathycrinus")} (crinoideos con tallo de las fosas, hasta más de 9 000 m); ~40 cm, supuesto`), suelo: "sedimento", n: { compuerta: 12, xenofioforos: 8, carrona: 4, volcan: 6 }, dieta: "atrapa la nieve marina con sus brazos en abanico", luz: "no da luz (real)" },
+  { id: "umbellula", nombre: "una pluma de mar Umbellula", largo: fact(1.2, "licencia", `${W("Umbellula")} (de los mares de la Antártida, a más de 6 000 m: aquí, licencia); 1,2 m, supuesto`), suelo: "sedimento", n: { compuerta: 8, xenofioforos: 4, borron: 4, chimeneas: 3, volcan: 3 }, dieta: "sus pólipos atrapan animales pequeños y nieve marina", luz: "da luz (real): las plumas de mar dan luz azul verdosa al tocarlas (Johnsen et al. 2012)", brilla: 0x70e8ff },
+  { id: "bathypathes", nombre: "un coral negro Bathypathes", largo: fact(0.8, "licencia", `${W("Antipatharia")} (los corales negros llegan a ~8 600 m); 80 cm, supuesto; en esta fosa, licencia`), suelo: "roca", n: { derrubios: 8, "pared-exterior": 10, "pared-interior": 8, chimeneas: 4, volcan: 4 }, dieta: "sus pólipos atrapan plancton y nieve marina", luz: "no da luz (supuesto)" },
+  { id: "keratoisis", nombre: "un coral bambú Keratoisis", largo: fact(1, "licencia", `${W("Isididae")} (corales bambú de los montes submarinos del océano Austral); 1 m, supuesto; en esta fosa, licencia`), suelo: "roca", n: { derrubios: 6, "pared-exterior": 10, "pared-interior": 8, volcan: 4, chimeneas: 3 }, dieta: "sus pólipos atrapan plancton y nieve marina", luz: "da luz (real): los corales del fondo como él dan luz azul verdosa al tocarlos (Johnsen et al. 2012)", brilla: 0x50f0c8 },
+];
+export const fijoHadal = (id: string): FijoHadal | undefined => FIJOS_HADAL.find((f) => f.id === id);
+export const nFijoHadal = (f: FijoHadal): number => Object.values(f.n).reduce((a: number, b) => a + (b ?? 0), 0);
+
 /** Al doble (reglas.md §6.3), sin tope (D175). */
-export const escalaHadal = (id: string): number => (especieHadal(id) ? FUERA_S2.animales : 1);
-export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? 0) * escalaHadal(id);
+export const escalaHadal = (id: string): number => (especieHadal(id) || fijoHadal(id) ? FUERA_S2.animales : 1);
+export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? fijoHadal(id)?.largo.value ?? 0) * escalaHadal(id);
 
 export function rasgosHadal(e: EspecieHadal): Traits {
   const L = largoDibujoHadal(e.id);

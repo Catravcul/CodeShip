@@ -28,18 +28,34 @@ Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-c
 Fuentes en `data/fuentes.ts`. `capaEn(r)` da la capa de un radio y `recorridoAlNucleo()` los tramos de la superficie al
 centro (para T126).
 
-## 2. El ofan (diseño nuestro sobre la tradición) — `domain/ofan.ts`
+## 2. El ofan (fase 1: la imagen de Berón) — `domain/ofan.ts`
 
-- **Ojo central**: una esfera entera, **sin párpado** (`parpado: false`).
-- **Anillos** (2–4; en la escena, 3) que giran cada uno sobre su eje: **ruedas dentro de ruedas**. Los ejes se cruzan
-  (≥ 30°: entrelazados) y cada anillo es más pequeño que el de fuera por más de su grosor y sus ojos, así giran
-  cruzados sin tocarse (como un giroscopio). **Sin alas** (`alas: 0`).
-- **Ojos de los anillos**: por cada sitio, uno en la cara de dentro que mira al ojo central y otro en la de fuera que
-  mira afuera (la mitad y la mitad).
+Berón, 2026-12-16: «créalo tal cual aparece en la imagen, idéntico, las alas serían de fuego y los anillos serían
+estáticos», y «a tamaño de elefante». La imagen: un ojo grande en el centro, bandas llenas de ojos que se cruzan como
+órbitas, un aro que las envuelve y alas alrededor. Lo que pidió además: más anillos, como órbitas cuyas puntas forman una
+estrella de ocho puntas, los ojos **en medio** de los anillos (no encima) y que el ofan tenga frente y espalda.
+Cambia lo de D167: ahora tiene alas (de fuego) y los anillos no giran.
+
+- **Ojo central**: una esfera entera en su **cuenca almendrada** de piel (la abertura no se cierra: sin párpado).
+- **Cuatro anillos-órbita**: bandas planas elípticas con los ejes mayores a 0°, 45°, 90° y 135° en el plano del frente:
+  sus ocho puntas forman la **estrella de ocho puntas** (`puntasEstrella`). Cada una se inclina sobre su eje mayor y se
+  adelanta o se atrasa un poco: se cruzan en 3D sin cortarse (en el cruce, sus líneas medias a casi un ancho de banda) y
+  sin tapar la cuenca del ojo central (el frente queda libre). Medidas buscadas por ordenador, en `FORMA`.
+- **El aro**: una banda circular de cara al frente que envuelve las órbitas.
+- **Ocho alas de fuego** detrás del aro, como en la imagen: dos arriba, dos a cada lado (arriba y abajo) y dos abajo;
+  cada una, un abanico de nueve plumas de llama con dos ojos.
+- **Los ojos**: en medio de la banda (la banda pasa por su mitad; asoman por una abertura almendrada con su reborde) y con
+  **un iris en cada polo**: miran por delante y por detrás. 14 + 13 + 12 + 14 en las órbitas, 28 en el aro, 16 en las alas
+  y el central: 98.
 - **Cada ojo** es independiente (`nervios: 0`) y es una esfera completa de **tres capas concéntricas**: núcleo negro
   (radio 0,4, lo absorbe todo, como un agujero negro), iris de color (0,72) y capa blanca (1). Todos los iris de un
   individuo tienen su color: así se ve que es uno.
-- `faltasOfan(f)` lo comprueba para todo ofan de la escena, Doménica incluida (`data/escena.test.ts`).
+- **Tamaño de elefante** (`ELEFANTE`, real: Larramendi 2016; Wikipedia): el aro mide la alzada de un elefante africano
+  (3,4 m, talla 1,7) y con las alas, su largo (~6,5 m). Los miembros, de 3,2 a 3,8 m de aro.
+- `faltasOfan(f)` lo comprueba para todo ofan de la escena, Doménica incluida (`data/escena.test.ts`): cuatro órbitas en
+  estrella, dentro del aro, sin tocar el ojo central ni taparle el frente, sin chocar entre ellas, quietas, ocho alas,
+  talla de elefante y los ojos.
+- Queda (fase 2, L3): que las órbitas se muevan y el aro gire como una cuerda de saltar, si Berón lo pide.
 
 ## 3. El motor — `domain/motor.ts`
 
@@ -73,7 +89,7 @@ Puentes de la Paciencia y la Sala de la Constancia. Nadie atraviesa su plasma (`
 
 - **Escala (licencia)**: 1 m = 25 km en planta (un gránulo de 40 m); el horizonte se curva con radio 3 600 m (~8 veces
   más que a escala) para que se vea esfera; los edificios miden 90–380 m (las protuberancias reales, 400–4 000 m a esta
-  escala). Los ofanim (~3 m) no están a escala de la estrella (ficción).
+  escala). Los ofanim (de elefante: 3,4 m de aro, ~6,5 m con las alas) no están a escala de la estrella (ficción; L4).
 - **Fotosfera**: shader de Voronoi con los bordes ondulados; cada gránulo nace, brilla y se apaga en 60 s (los ~20 min
   reales, acelerados); calles oscuras; red de supergránulos; dos manchas con umbra (con puntos brillantes) y penumbra de
   fibras radiales. Lejos se funde en bruma (sin moiré).
@@ -85,14 +101,19 @@ Puentes de la Paciencia y la Sala de la Constancia. Nadie atraviesa su plasma (`
   grupos y **Personajes**, con «Ir» volando por encima de lo que pisa la recta o de un salto si eligió teletransporte; la
   guía «El Sol por capas» encima), captura la **Vista** (3.ª persona por defecto; en 1.ª la cámara es su ojo central y no
   se ve a sí misma), inicio los **Ajustes**, «+» las **Misiones** (§9).
-- **Rendimiento**: 10–13 llamadas de dibujo en total (anillos, 3 capas de ojos centrales y 3 de ojos de anillo
-  instanciadas; un tubo fundido por edificio), ~0,4 M triángulos; resolución dinámica.
+- **Rendimiento**: ~8–13 llamadas de dibujo en total (los ofanim en 4 mallas instanciadas; un tubo fundido por
+  edificio), ~0,5 M triángulos; resolución dinámica.
 
 ## 7. El modelo del ofan — `adapters/three/ofanim.ts`
 
-Anillos de oro pálido iluminados desde abajo (la luz viene de la fotosfera). Las capas del ojo se leen por translucidez:
-la blanca deja ver el iris en el centro y brilla en el borde (fresnel); el iris deja ver el núcleo negro, que solo deja un
-hilo de luz en su borde. Diseño original: no copia ninguna obra.
+Cuatro mallas instanciadas para todos (las bandas con la cuenca, las alas, los ojos centrales y los demás ojos): 8
+llamadas de dibujo en toda la escena. Las bandas, de oro viejo con su borde oscuro, una abertura almendrada por ojo y el
+reborde claro alrededor. Los ojos: la capa blanca (marfil, con venitas hacia el iris) se abre en la córnea, que deja ver
+el iris hundido con paralaje, con sus fibras, su collarete y su anillo oscuro; el iris se abre en la pupila, el núcleo
+negro, que solo deja un hilo de luz en su borde; brillo húmedo en la córnea. Las alas: plumas de llama cuyo fuego corre
+de la raíz a la punta, blanco y amarillo en el corazón, naranja y rojo en el borde. La luz viene de abajo (la fotosfera).
+Doménica mira con su frente hacia donde vuela (en 3.ª persona se le ve la espalda: los iris de detrás).
+Capturas: [fase 1](../screenshots/s8-ofan-fase1.jpg), [de cerca](../screenshots/s8-ofan-fase1-cerca.jpg).
 
 ## 8. Lo que usa la misión
 
@@ -140,9 +161,10 @@ transformada en humana.»
 - **El pozo** (ficción nuestra): en el centro mismo, un lago de 22 m con un borde de plasma blanco; su superficie es una
   ventana: según desde dónde se mire se ven estrellas, nebulosas violetas y azules y galaxias espirales, como un cielo
   infinito bajo ella.
-- **La transformación** (cinemática de cámara `domenica-humana`, 18 s, con «Saltar»; [cinematicas.md](cinematicas.md)):
-  la ofanim baja sobre el lago y sus anillos se cierran sobre su ojo hasta desaparecer; un destello; Doménica sale del lago
-  humana (su figura de siempre). La Magnate narra; Doménica piensa «(¿Esto son… manos?)».
+- **El lago la absorbe** (cinemática de cámara `domenica-humana`, 13 s, con «Saltar»; [cinematicas.md](cinematicas.md)).
+  Berón, 2026-12-16: «domenica no se transforma en humana en el lago estelar, al entrar es como que fuera absorbida por el
+  lago y aparece directamente en el mundo humano con cuerpo humano». La ofanim baja hasta el lago y se hunde en él girando
+  hasta desaparecer; el lago destella. Al acabar aparece ya humana en la Tierra y piensa «(¿Esto son… manos?)».
 - **La llegada a la Tierra (provisional)**: un prado bajo cielo azul con un cartel «Punto de llegada provisional · por
   definir (Berón)» (`LLEGADA_TIERRA`). Anda con el joystick. En «Misiones» la misión sale hecha y queda un paso
   **«Sigue en el santuario 1, ya humana» (provisional)**: «Ir» empieza una partida nueva del 1 (`boot.ts` `goFromSun`), el

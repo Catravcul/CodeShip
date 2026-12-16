@@ -15,10 +15,10 @@ import { WalkIndex } from "./walk-index";
  * hazlo como un iceberg real y habítalo». The cause was both: a 24–30 m wall all round with no way up (no ramp, no
  * floor on top, only a solid) and its four visitors floating still in the water beside it.
  */
-describe("el iceberg tabular real (D9)", () => {
+describe("el iceberg real (D9; desde K9, una isla de hielo de Petermann)", () => {
   for (const spec of BERGS) {
     const g = tabularBerg(spec);
-    it(`${spec.name}: francobordo de 30–50 m, más de 5 veces más largo que alto y paredes verticales`, () => {
+    it(`${spec.name}: isla de hielo de Petermann (K9): ~5 m fuera del agua, mucho más larga que alta y con paredes verticales`, () => {
       expect(spec.freeboard).toBeGreaterThanOrEqual(BERG_FACTS.freeboard[0]);
       expect(spec.freeboard).toBeLessThanOrEqual(BERG_FACTS.freeboard[1]);
       expect(spec.length / spec.freeboard).toBeGreaterThan(BERG_FACTS.lengthToHeight);
@@ -105,7 +105,8 @@ describe("habitado (fauna ártica que usa el hielo, K8)", () => {
       expect(dry.length / on.length).toBeGreaterThan(0.75);
       // Up on its top, and some on their way up the ramp.
       expect(on.filter((q) => q.y >= at.y + spec.freeboard - 0.01).length).toBeGreaterThanOrEqual(10);
-      expect(on.filter((q) => q.y > at.y + 2 && q.y < at.y + spec.freeboard - 1).length).toBeGreaterThanOrEqual(2);
+      // K9: on the ice island's 5 m, «on their way up» is between its foot and its top.
+      expect(on.filter((q) => q.y > at.y + 1 && q.y < at.y + spec.freeboard - 0.3).length).toBeGreaterThanOrEqual(2);
     });
     it(`${spec.name}: cada uno pisa el hielo (ningún animal en el aire ni dentro de la pared)`, () => {
       const g = tabularBerg(spec);

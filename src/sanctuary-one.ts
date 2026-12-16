@@ -743,7 +743,7 @@ function personasS1(): AreaPerson[] {
     }
     if (c.id === EMBLEMA_S1.id) {
       const e = pigs.sacoEn;
-      return { desc: `${claseDe(c)} · en el globo de agua: ${cerdoStage(CERDO.k).label}`, at: { x: e.x, y: e.y, z: e.z } };
+      return { desc: `${claseDe(c)} · en la esfera de agua: ${cerdoStage(CERDO.k).label}`, at: { x: e.x, y: e.y, z: e.z } };
     }
     return undefined;
   };
@@ -2220,7 +2220,7 @@ function frame(now: number): void {
     const n = cerdos.length + 1;
     cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
     personaCerdo(n);
-    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando de la esfera de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);

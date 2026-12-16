@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## L. Ronda de Berón 2026-12-16 05:35 (los ofanim y el Sol)
+
+- [x] **L1** · Los ofanim como la imagen que mandó Berón (fase 1: «idéntico, las alas serían de fuego y los anillos
+  serían estáticos»), a tamaño de elefante: ojo central en su cuenca, cuatro órbitas en estrella de ocho puntas, el aro,
+  ojos en medio de las bandas y a detalle, ocho alas de fuego ([santuario8-sol.md §2](design/santuario8-sol.md)).
+  [Captura](screenshots/s8-ofan-fase1.jpg), [de cerca](screenshots/s8-ofan-fase1-cerca.jpg).
+- [x] **L2** · Doménica no se transforma en el lago estelar: el lago la absorbe y aparece ya humana en la Tierra (§9).
+- [ ] **L3** · Fase 2 de los ofanim: que las órbitas se muevan (el aro como una cuerda de saltar), si Berón lo pide.
+- [ ] **L4** · Un área del Sol a escala real y a detalle (blanco de verdad; una región activa estudiada, p. ej. la
+  AR 13664 de mayo de 2024), con los ofanim a tamaño de elefante. Los edificios de los ofanim quedan pendientes.
+
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
 
 - [x] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta
@@ -57,6 +68,21 @@
   bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico. Esculpidos y
   andando (B8, 2026-12-16: el deinoterio pisa y anda su ronda; el pangolín con sus escamas, sobre dos patas).
   sus conductas en la galería (§1.8).
+- [x] **K10** · (Berón 2026-12-16 04:17) El fondo marino con la regla de animales por persona y más riqueza (fondo
+  cuidado): «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo
+  marino cuidado por los miembros del santuario imagino que podría tener más riqueza de flora y fauna de lo normal».
+  Hecho: había 60 animales (5 × 12 residentes) de 4 especies diminutas (anfípodos de 3 y 10 cm, holoturias de 6 cm, el pez
+  caracol de 25 cm; al doble, de 6 a 50 cm), los carroñeros apiñados a 12 m de la carroña, a oscuras, con la luz del
+  módulo de cebo (16 m) y niebla: lo único que se distinguía era el pez caracol. Ahora: **K × 12 × 3 (el fondo cuidado,
+  licencia) = 180** que se mueven, de **9 especies** (nuevas: el anfípodo Bathycallisoma y la ofiura, vistos en esta
+  fosa; la holoturia nadadora Enypniastes, el poliqueto de escamas Macellicephala y el pez cusk Bassozetus, licencia), y
+  **el bosque fijo** de **141** (esponja de vidrio Hyalonema, lirio de mar Bathycrinus y pluma de mar Umbellula en el
+  sedimento; coral negro Bathypathes y coral bambú Keratoisis en la roca de las paredes, los derrubios, las chimeneas y
+  el volcán), repartidos por la compuerta y los sitios del Mapa (`CASAS_HADAL`, `application/fondo-rico.ts`). Los que
+  dan luz (Enypniastes, plumas de mar y coral bambú reales; ofiura y poliqueto, licencia) laten tenues y se encienden al
+  rozarlos. Morfología y cinco conductas cada una, catálogos, tallas ×2 y una **prueba común del mínimo de animales por
+  persona** para todas las áreas (`fauna/application/censo-areas.ts`; la sabana del 1 queda pendiente: 107 animales sin
+  contar personas). [Captura](screenshots/k10-fondo-rico.jpg). El santuario 1 no tiene fondo marino visitable.
 - [x] **K8** · (Berón 2026-12-16) El polo del 1 en una sola región (la de más especies); las otras, guardadas: «nos
   quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que se creen nuevos
   biomas a futuro».
@@ -68,6 +94,21 @@
   de Brünnich, la gaviota marfil y la beluga (morfología, galería de conductas y datos con fuente). Comidas marinas
   árticas. [Captura](screenshots/k8-polo-artico-s1.jpg). Para Berón: el recinto de pingüinos del edificio (de Cold
   Sanctuary) sigue; el emperador no tiene par; el iceberg conserva las medidas de un tabular antártico.
+- [x] **K9** · (Berón 2026-12-16 04:17) El Ártico del 1 al detalle; el globo de agua, una esfera pequeña: «el globo de
+  agua se retira y en su lugar se deja una esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta
+  nacer… tenemos más área para que el ártico quede a detalle».
+  Hecho: la **esfera de agua flotante** (`data/globo.ts`) mide lo que la bolsa del cerdo (326 m = 1,5 × el recién
+  nacido de 217 m) + una celda + 24 m de agua: **r 203 m (406 m; el globo, 560 m y su base, 6/10 del mar)**; flota sobre
+  la polinia con el fondo una capa bajo el agua: el lechón baja por el eje al mar y la anaconda lo espera al pie de la
+  esfera (sin boquilla; `RECIBE_LECHON`, la guardia y las parejas igual). El mar libre es ahora la **polinia y su
+  banquisa** (`data/banquisa.ts`): témpanos de un año con crestas de presión y charcos, plurianuales, placas, nilas,
+  brash y panqueques al borde de la polinia, con la grieta de costa y los canales de la anaconda abiertos. La lengua de
+  Petermann con ríos y lagos de fusión, un rift y morrenas laterales; la costa de Ellesmere con amapolas árticas,
+  bloques con líquenes, suelo poligonal, canchales y un río trenzado (`models/artico.ts`, cada uno con fuente). Los dos
+  icebergs, **islas de hielo de Petermann** (5–5,5 m fuera del agua, con sus costillas; WMO). +15 llamadas, mismos
+  triángulos ([santuario1.md](design/santuario1.md#el-ártico-al-detalle-k9),
+  [captura](screenshots/k9-esfera-banquisa-s1.jpg)). Para Berón: ¿la esfera posada en el mar o en el aire?; la banquisa
+  es abierta de verano (~3/10).
 - [x] **K6** · (Berón 2026-12-15 22:47) El área polar del 1 **sin la isla, con hielo polar realista**: «de sanctuary1 se
   retiraría la isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible» (la segunda área,
   un bioma de tierra, la hace otro hilo).

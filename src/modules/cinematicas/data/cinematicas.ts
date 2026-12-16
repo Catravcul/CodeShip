@@ -64,8 +64,8 @@ export const CINEMATICAS = {
     duracionS: REPASO_S + 16,
     dialogo: [
       ...lineasRepaso().map((l) => ({ quien: NARRADORA, texto: l.texto, en: l.en })),
-      { quien: NARRADORA, texto: "En el globo de agua ha crecido el embrión de un cerdo gigante. Se rompe la bolsa.", en: REPASO_S + 0.6 },
-      { quien: JUGADORA, texto: "¡Está bajando por la boquilla hacia el mar!", en: REPASO_S + 5.5, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "En la esfera de agua ha crecido el embrión de un cerdo gigante. Se rompe la bolsa.", en: REPASO_S + 0.6 },
+      { quien: JUGADORA, texto: "¡Está bajando de la esfera hacia el mar!", en: REPASO_S + 5.5, expresion: "sorpresa" },
       { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: REPASO_S + 10.5, expresion: "sonrisa" },
     ],
   },
@@ -87,17 +87,16 @@ export const CINEMATICAS = {
     ],
   },
   // T126 (D168): la primera misión de Codeship acaba en el centro del Sol: Doménica, una ofanim, entra en el pozo que parece
-  // el universo; sus anillos se cierran sobre su ojo, todo se vuelve luz y sale humana. La 2.ª parte (la llegada a la
-  // Tierra) la dibuja la escena; el lugar está por definir (Berón).
+  // el universo y el lago la absorbe entera (Berón 2026-12-16: no se transforma en el lago); aparece ya humana en la
+  // Tierra, que dibuja la escena (el lugar, por definir: Berón).
   "domenica-humana": {
     id: "domenica-humana",
-    titulo: "Doménica entra en el pozo que parece el universo y se vuelve humana",
-    duracionS: 18,
+    titulo: "El lago que parece el universo absorbe a Doménica",
+    duracionS: 13,
     dialogo: [
       { quien: NARRADORA, texto: "En el centro del Sol, a quince millones de grados, hay un lago quieto. Dentro brillan estrellas y galaxias.", en: 0.6 },
-      { quien: NARRADORA, texto: "Doménica entra. Sus anillos se cierran sobre su ojo; sus ojos se apagan uno a uno.", en: 5.5 },
-      { quien: NARRADORA, texto: "Ya no ve en todas direcciones: ve solo hacia delante. Y siente algo nuevo: el peso.", en: 10.5 },
-      { quien: JUGADORA, texto: "(¿Esto son… manos?)", en: 14.5, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "Doménica lo toca y el lago la absorbe entera: sus anillos, sus alas de fuego y todos sus ojos.", en: 4.8 },
+      { quien: NARRADORA, texto: "Al otro lado no hay plasma. Hay aire, suelo y peso. Y Doménica ya tiene un cuerpo humano.", en: 9.2 },
     ],
   },
 } as const satisfies Record<string, CinematicaDef>;

@@ -10,7 +10,7 @@ Reglas: [design/reglas.md](design/reglas.md) (§ = sección); decisiones Dn: los
 | --- | --- | --- | --- |
 | Un animal en cualquier escena | Su figura en la librería de morfología (`fauna/data/morfologia/`, `MORFOLOGIAS` de `index.ts`) y cinco conductas o más de cuatro categorías, con fuente (`conductas-*.ts`, reunidas en `conductas-catalogo.ts`); un sitio nuevo de fauna, también en la lista de `especies-en-escena.test.ts` | `fauna/data/morfologia/especies-en-escena.test.ts`, `conductas.test.ts`, `morfologia.test.ts`, `alimentacion.test.ts` | §1.8, D22 |
 | Fauna o flora de fuera del 3 (Galápagos) | `aerial-sanctuary/data/bioma-real.ts` (`REAL_SPECIES`, con fuente) | `aerial-sanctuary/data/bioma-galapagos.test.ts`, `aerial-sanctuary/data/reglas-santuario.test.ts`, `aerial-sanctuary/application/biome-routine.test.ts` | §1.6, §6, D87 |
-| Fauna del 2 (abisal o del fondo) | `aerial-sanctuary/data/fauna-s2.ts`, `aerial-sanctuary/data/fondo-hadal.ts` | `aerial-sanctuary/data/reglas-s2.test.ts`, `aerial-sanctuary/application/fauna-abisal.test.ts`, `aerial-sanctuary/application/fauna-hadal.test.ts` | §6 |
+| Fauna del 2 (abisal o del fondo) | `aerial-sanctuary/data/fauna-s2.ts`, `aerial-sanctuary/data/fondo-hadal.ts` (`ESPECIES_HADAL`, `FIJOS_HADAL`, `CASAS_HADAL`) | `aerial-sanctuary/data/reglas-s2.test.ts`, `aerial-sanctuary/application/fauna-abisal.test.ts`, `aerial-sanctuary/application/fauna-hadal.test.ts`, `aerial-sanctuary/application/fondo-rico.test.ts` (dónde vive y que se vea) | §6 |
 | Fauna del 1 | `sanctuary-one/data/rasgos.ts`, `ciclos-de-vida.ts`, `etograma.ts`; `SPECIES_MODEL` de `site.ts` | `sanctuary-one/data/reglas-santuario.test.ts` | §6 |
 | Un objeto 3D del santuario 1 | Su modelo en `sanctuary-one/data/models/` (en `catalog.ts`: fuente, etiqueta y tamaño reales) | `sanctuary-one/data/realismo.test.ts`, `sanctuary-one/data/layout.test.ts` | §1.1, §1.7 |
 | Un piso o un edificio-árbol | `sanctuary-one/data/floors/`, `sanctuary-one/data/site.ts` (sus marcas de organización) | `sanctuary-one/data/reglas.test.ts`, `caidas.test.ts`, `mapa.test.ts`, `sanctuary-one/domain/organizacion.test.ts` | §2.7–2.13 |
@@ -30,6 +30,7 @@ Reglas: [design/reglas.md](design/reglas.md) (§ = sección); decisiones Dn: los
 | Un caso de QA (un ID en un título de prueba) | [qa/casos.md](qa/casos.md) y [qa/registro.md](qa/registro.md) | `npm run qa:check` (`scripts/qa-check.mjs`) | [qa/README.md](qa/README.md) |
 | Un emblema (de aprendiz de guardia) | En curso (ronda J, T133) | En curso (ronda J): la guarda de guardias lo exigirá a todo emblema | D172 |
 | Fauna o flora de base en cualquier área | En curso (ronda J, T134) | En curso (ronda J): una prueba común del ×2 sin tope | §6.3, D173, D175 |
+| Un área con fauna de base (o fauna nueva en una) | Su censo en `fauna/application/censo-areas.ts` (`CENSO_AREAS`: personas, K y animales) | `fauna/application/censo-areas.test.ts` (al menos K × personas en cada área) | §6.2, K10 |
 | Cualquier cosa que salga en escena (especie, objeto, sitio, personaje) | En curso (ronda J, T135): los catálogos de cada santuario, con fuente, enlace y etiqueta | En curso (ronda J): una prueba común de catálogos | D176 |
 
 Un dato real suelto no tiene guarda común: lleva su fuente y su etiqueta (`fact()` de `aerial-sanctuary/data/sources.ts`,

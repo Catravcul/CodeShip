@@ -112,6 +112,13 @@ const modo = (p) =>
     libres: [...document.querySelectorAll(".switch-pad .hz-libre")].length,
     toggle: document.querySelector(".ap-toggle")?.textContent ?? "",
   }));
+/** T82 (D107): a spell's settings level (its option buttons, the ones marked, its ranges). */
+const ajustesSel = (p) =>
+  p.evaluate(() => {
+    const el = document.querySelector('.switch-pad .hz[data-nivel="ajustes"]');
+    const bs = [...(el?.querySelectorAll(".hz-aj") ?? [])];
+    return { open: !!el?.checkVisibility(), formas: bs.map((b) => b.dataset.v), ahora: bs.filter((b) => b.classList.contains("on")).map((b) => b.dataset.v), ranges: document.querySelectorAll('.switch-pad input[type="range"]').length };
+  });
 /** T55: the selector of the spells mode (the forms of «Cambio de forma»). */
 const selector = (p) =>
   p.evaluate(() => {
@@ -181,7 +188,7 @@ export async function hechizos(j) {
   await j.stick(".vstick.s3-move", 0, 45, 1500);
   await p.waitForTimeout(400);
   // T54 (D49: «no deja de volar ni aunque toque suelo»): X held all the way down, she touches the floor and keeps flying.
-  await j.hold(S("X"), 4500);
+  await j.hold(S("X"), 7000);
   await p.waitForTimeout(400);
   s = await state(p);
   // What is under her (the floor, or the top of something she flies over).
@@ -199,20 +206,18 @@ export async function hechizos(j) {
   await abrirCon(j, "Talla");
   await j.tap(spell("Talla"), "Hechizo «Talla»");
   await p.waitForTimeout(300);
-  const tallas = await selector(p);
-  j.check("T56 (D52): «Talla» abre su selector de tallas: Insecto, Humana (la suya, marcada), Gigante y Colosal", tallas.open && tallas.formas.join() === "insecto,humana,gigante,colosal" && tallas.ahora === "humana", JSON.stringify(tallas));
-  await capture(j, "selector-tallas", "El selector de tallas");
-  await j.tap('.switch-pad .hz-op[data-v="gigante"]', "Talla: Gigante");
-  await j.tap(".ap-toggle", "Mover");
+  // T82 (D107): la Talla es un hechizo con ajustes: un botón por talla (marca la de ahora), el range del alto y «ejecutar».
+  const tallas = await ajustesSel(p);
+  j.check("T56 (D52), T82 (D107): «Talla» abre sus ajustes: Insecto, Humana (la suya), Gigante y Colosal, con el range del alto", tallas.open && [...tallas.formas].sort().join() === "colosal,gigante,humana,insecto" && tallas.ranges > 0, JSON.stringify(tallas));
+  await capture(j, "selector-tallas", "Los ajustes de la Talla");
+  await j.tap('.switch-pad .hz-aj[data-v="gigante"]', "Talla: Gigante");
+  await j.tap(".switch-pad .hz-ejecutar", "Talla: ejecutar");
+  if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(2000);
   s = await state(p);
-  const lt = await spellLabel(j, "Gigante");
-  j.check("T54, T56: «Gigante» la crece (4,4 m, ×2,75) y queda activa, marcada en el grimorio («✓ Gigante»)", s.talla > 2.7 && s.activos.includes("talla") && /«✓ Gigante»/.test(lt), `talla ${s.talla} · ${lt.slice(0, 60)}`);
-  await j.tap(".ap-toggle", "Hechizos");
-  await abrirCon(j, "Gigante");
-  await j.tap(spell("Gigante"), "Hechizo «✓ Gigante» (la Talla)");
-  await j.tap('.switch-pad .hz-op[data-v="humana"]', "Talla: Humana (la suya)");
-  await j.tap(".ap-toggle", "Mover");
+  j.check("T54, T56: «Gigante» la crece (4,4 m, ×2,75) y queda activa", s.talla > 2.7 && s.activos.includes("talla"), `talla ${s.talla} · ${s.activos}`);
+  // Activa, su botón lleva el nombre de la talla tomada («✓ Gigante»).
+  await cast(j, "Gigante", "humana");
   await p.waitForTimeout(2000);
   s = await state(p);
   j.check("elegir «Humana» la cancela: vuelve a su tamaño", s.talla === 1 && !s.activos.includes("talla"), `talla ${s.talla} · ${s.activos}`);
@@ -335,8 +340,8 @@ export async function hechizos(j) {
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-volver"))); i++) await j.tap(".switch-pad .hz-volver", "Volver");
   let m5 = await modo(p);
   j.check(
-    "T74: «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los cuatro catálogos en los primeros casilleros (sin «Todos» ni área propia) y los demás, libres",
-    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length === 0 && m5.filters.join() === "estado,mundo,cuerpo,elementos" && m5.libres >= 6 && /Mover/.test(m5.toggle),
+    "T74: «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los catálogos (T116: con «Pasivos») en los primeros casilleros (sin «Todos» ni área propia) y los demás, libres",
+    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length === 0 && m5.filters.join() === "estado,pasivos,mundo,cuerpo,elementos" && m5.libres >= 6 && /Mover/.test(m5.toggle),
     JSON.stringify(m5),
   );
   await capture(j, "modo-hechizos", "El modo «hechizos»");
@@ -377,14 +382,16 @@ export async function hechizos(j) {
   const en0 = await p.evaluate(() => ({ t: document.querySelector(".hud-magia")?.textContent ?? "", v: +(document.querySelector(".hud-magia")?.getAttribute("aria-valuenow") ?? -1) }));
   await j.tap(spell("Rastrear"), "Hechizo «Rastrear»");
   await p.waitForTimeout(300);
-  const ras = await selector(p);
-  j.check("«Rastrear» abre su selector con su opción de cada especie: el eco (todos, 150 m) y los bigotes (animales, 30 m)", ras.open && ras.formas.join() === "bigotes,eco", JSON.stringify(ras));
-  await capture(j, "selector-rastrear", "El selector de «Rastrear»");
-  await j.tap('.switch-pad .hz-op[data-v="eco"]', "Rastrear: Eco");
+  // T82 (D107): sus ajustes: a quién rastrea (personas y cada especie de alrededor), «Todas», el range y «ejecutar».
+  const ras = await ajustesSel(p);
+  j.check("T82 (D107): «Rastrear» abre sus ajustes: personas y cada especie de alrededor, con su range", ras.open && ras.formas.includes("personas") && ras.formas.some((f) => f.startsWith("animal:")) && ras.ranges > 0, JSON.stringify(ras).slice(0, 200));
+  await capture(j, "selector-rastrear", "Los ajustes de «Rastrear»");
+  if (!(await p.evaluate(() => !!document.querySelector(".switch-pad .hz-todas.on")))) await j.tap(".switch-pad .hz-todas", "Todas");
+  await j.tap(".switch-pad .hz-ejecutar", "Rastrear: ejecutar");
   await p.waitForTimeout(400);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
   const en1 = await p.evaluate(() => ({ t: document.querySelector(".hud-magia")?.textContent ?? "", v: +(document.querySelector(".hud-magia")?.getAttribute("aria-valuenow") ?? -1), cd: document.querySelector('.switch-pad .hz-btn[data-v="rastrear"] .ap-cd')?.textContent ?? "" }));
-  j.check("lanza «Rastrear · Eco de orca»; T66 (D71): la línea «Magia» de la esquina baja un 30 % y su botón se enfría con sus segundos", /Rastrear · Eco de orca/.test(said) && /Magia/.test(en0.t) && en0.v - en1.v >= 25 && +en1.cd > 0, `${said.slice(0, 60)} · ${en0.v} → ${en1.v} % · ${en1.cd} s`);
+  j.check("lanza «Rastrear»; T66 (D71): la línea «Magia» de la esquina baja un 30 % y su botón se enfría con sus segundos", /Rastrear/.test(said) && /Magia/.test(en0.t) && en0.v - en1.v >= 25 && +en1.cd > 0, `${said.slice(0, 60)} · ${en0.v} → ${en1.v} % · ${en1.cd} s`);
   await capture(j, "energia-enfriando", "La energía mágica y «Rastrear» enfriándose");
   await p.waitForTimeout(3000);
   const en2 = await p.evaluate(() => ({ t: document.querySelector(".hud-magia")?.textContent ?? "", v: +(document.querySelector(".hud-magia")?.getAttribute("aria-valuenow") ?? -1) }));

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { S1Layout } from "@modules/sanctuary-one/data/layout";
-import { GLOBE } from "@modules/sanctuary-one/data/globo";
+import { GLOBE, GLOBE_FOOT_Y } from "@modules/sanctuary-one/data/globo";
 import { SEA, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { arbolDeTurno, edad, enGlobo, hondo, inclinacion, meta, rutaGlobo, tramoPulpo, type GloboPaso, type Punto, type PulpoMiembro, type TareaPulpo } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
@@ -76,8 +76,9 @@ export class PulpoVivos {
     const near = { x: GLOBE.x + this.span * 0.45, z: GLOBE.z + this.span * 0.1 };
     switch (t.que) {
       case "dormir":
-        // In the globe, on its axis, curled up: its arms in the globe's head, its mantle up in the globe's (T39).
-        return { x: GLOBE.x, y: GLOBE.duermeY, z: GLOBE.z, que: t.que };
+        // K9: the globe is now only the pig's sphere (data/globo.ts): it sleeps in its den in the sea right under it, on
+        // the sphere's axis, curled up below the sphere's foot (before, T39, inside the globe).
+        return { x: GLOBE.x, y: WATER_Y + GLOBE_FOOT_Y - 3 * ml, z: GLOBE.z, que: t.que };
       case "aprender":
       case "comer":
         return { ...near, y: hover, que: t.que };

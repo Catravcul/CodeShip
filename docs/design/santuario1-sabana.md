@@ -157,3 +157,8 @@ y `loading-guardians.test.ts`.
 - Leopardo, rinoceronte negro, perro salvaje, avestruz, buitres y marabús (no están en la librería).
 - Un paso físico entre las dos áreas (hoy, el Mapa) y guardar la partida dentro (hoy vuelve al hielo).
 - La cría montada en la cola de su madre, si Berón la quiere.
+
+## La protección (O7b, 2026-12-16)
+
+Remolinos de polvo y el haboob: la protección natural de la sabana, en escalada, en vez de la pared invisible de su
+borde. Todo en [santuario1.md](santuario1.md#la-protección-del-santuario-o7b).

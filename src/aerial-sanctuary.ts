@@ -3655,6 +3655,19 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   get body() {
     return body;
   },
+  /** O7b: the zone's protection (its escalation, its columns) and putting her somewhere to feel it. */
+  proteccion: proteccionZona,
+  ponerEn(x: number, y: number, z: number) {
+    endFlight();
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    else {
+      // Nothing to stand or swim on there (the kingdom's sky): flying, as the Mapa leaves her.
+      body = { ...body, x, y, z, motion: "gravedad" };
+      grimorio.activarEstados([VOLAR.id], true);
+      vuelo.takeOff(body, yaw);
+    }
+  },
   get yaw() {
     return yaw;
   },

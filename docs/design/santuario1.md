@@ -759,6 +759,30 @@ los mismos triángulos (`tools/rendimiento-s1.mjs`, 2026-12-16: 345 llamadas y 4
 
 ![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
 
+## La protección del santuario (O7b)
+
+Berón (2026-12-16 17:37): «cada sanctuary debe tener su protección natural/artificial… van en escalada de modo que
+alguien que se acerque va sintiendo el movimiento y evita acercarse más, de ese modo ningún animal es afectado». La del
+1 es **natural**, con el límite escalonado común de todos los santuarios (`modules/protecciones`, el mismo del fondo
+del 2):
+
+| Área | Protección | Real (fuente) | Nuestro |
+| --- | --- | --- | --- |
+| El hielo (estrecho de Nares) | **El piteraq**: la nieve empieza a correr y a girar en remolinos de nieve; luego la ventisca empuja de vuelta, en tierra, en el agua y en el aire | El piteraq, viento catabático que baja del casquete de Groenlandia, 50–80 m/s (Tasiilaq 1970, ~90 m/s; Wikipedia, Piteraq); el viento encauzado por Nares (Samelson y Barbour 2008, *Mon. Wea. Rev.* 136:4746); remolinos de nieve (Wikipedia, Dust devil) | Su anillo y su fuerza (hasta 80 m/s) |
+| La sabana | **Remolinos de polvo y el haboob**: tolvaneras cada vez más grandes y, detrás, el muro de polvo; sustituye a la pared invisible de su borde | Remolinos de polvo de hasta 90 m de ancho y más de 1 km de alto (Wikipedia, Dust devil); el haboob (Wikipedia, Haboob). Un río habría cortado la migración | Su anillo (un cuadrado de esquinas redondas, forma 6, para que quepan los kopjes de Moru) y su fuerza |
+
+- **En escalada** (`ProteccionViva`): pasada la calma, una banda de **aviso** (300 m en el hielo, 250 en la sabana) que
+  la mece (la cámara se balancea) y la empuja hasta 0,6 m/s (menos que andar, 1,6: se nota y se sigue); luego una banda
+  (500 m) que empuja cada vez más y la devuelve (hasta 80 m/s, más que volar a ×9). Cada paso, un **mensaje en la
+  esquina** («es el piteraq, la protección del santuario… Los animales no pasan de aquí»). Empuja por el mundo andable
+  (nunca dentro de un sólido) y, volando, su vuelo.
+- **Se ve**: los anillos de columnas que giran (nieve blanca en el hielo, polvo ocre en la sabana) y la corriente de
+  motas alrededor de ella, cada vez más densa (`adapters/three/proteccion-escena.ts` sobre `fondo-torbellinos.ts`).
+- **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): la calma del hielo llega a 1 200 m (la anaconda en
+  su recorrido, lo más lejano, a 1 030 m; la fauna en una hora de vida con sus viajes, todo lo construido); la de la
+  sabana, a 6 650 m (el deinoterio, 5 576; Moru, 6 555; todos los sitios y la migración); el tope de la sabana, dentro de
+  su terreno.
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción

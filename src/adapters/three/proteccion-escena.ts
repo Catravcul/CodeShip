@@ -30,7 +30,7 @@ export class ProteccionEscena {
     const p = proteccion(id);
     this.datos = p;
     this.viva = new ProteccionViva(p.limite, p.textos);
-    this.vista = new TorbellinosVista(p.limite, suelo, puntosRedondos({ size: 2.2, vertexColors: true }, 22 * dpr), puntosRedondos({ size: 0.4, vertexColors: true }, 9 * dpr), p.paleta, id);
+    this.vista = new TorbellinosVista(p.limite, suelo, puntosRedondos({ size: 3.2, vertexColors: true }, 26 * dpr), puntosRedondos({ size: 0.5, vertexColors: true }, 10 * dpr), p.paleta, id);
     parent.add(this.vista.points, this.vista.estela);
   }
 

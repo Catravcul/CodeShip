@@ -203,7 +203,24 @@ export class CerdoVivos {
     const mar = -largo * 0.32;
     const b = this.bajada;
     if (p.curl > 0.5) fig.root.position.set(GLOBE.huevo.x, this.saco.position.y - largo * 0.25, GLOBE.huevo.z);
-    else if (b.length < 2) fig.root.position.set(GLOBE.huevo.x, this.saco.position.y + (mar - this.saco.position.y) * p.sale, GLOBE.huevo.z);
+    else if (b.length < 2) {
+      // O8 (Berón 2026-12-16 17:37: «que la anaconda espere bajo el agua y cuando el lechón caiga le ayude a nadar y salir a
+      // la superficie jugando»): it falls from the sphere into the sea and under it (`CAE`: the first share of its way);
+      // then, nudged up by her head from below, it comes up in a playful turn round the axis and floats at the surface.
+      const CAE = 0.55;
+      const hondo = mar - 0.6 * largo;
+      if (p.sale < CAE) {
+        const u = p.sale / CAE;
+        const y = this.saco.position.y + (hondo - this.saco.position.y) * u * u;
+        fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);
+      } else {
+        const u = (p.sale - CAE) / (1 - CAE);
+        const s = u * u * (3 - 2 * u);
+        const giro = 2 * Math.PI * u;
+        const r = 0.5 * largo * Math.sin(Math.PI * u);
+        fig.root.position.set(GLOBE.huevo.x + Math.cos(giro) * r, hondo + (mar - hondo) * s, GLOBE.huevo.z + Math.sin(giro) * r);
+      }
+    }
     else if (p.sale < SALE_ESFERA) {
       const u = p.sale / SALE_ESFERA;
       const a = b[0]!;

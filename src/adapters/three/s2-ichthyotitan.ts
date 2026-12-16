@@ -49,7 +49,8 @@ export class IchthyotitanVista {
     this.fig.aplicar(poseNadoIchthyotitan(ICHTHYOTITAN, fase, e.aleteando ? 1 : 0.25), t);
     this.cuerpo.update();
     this.root.position.set(e.en.x, e.en.y, e.en.z);
-    this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), 0);
+    // O2: its dance's rolls (domain/dragon.ts BaileRonda).
+    this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
     // The plankton flares when it beats and fades as it coasts (nuestro).
     this.cuerpo.contornoColor.set(PLANCTON).multiplyScalar(e.aleteando ? BRILLO.bate : BRILLO.desliza);
   }

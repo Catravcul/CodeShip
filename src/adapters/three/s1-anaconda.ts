@@ -107,7 +107,21 @@ const GLACIAR = (() => {
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
 /** How far under the floating sphere's bottom her back stays while she waits for the newborn (half a layer), m. */
-const BAJO_ESFERA = 8;
+/**
+ * O8: her way in to wait under the water: the way she would rear up by (`asomarse`), but only its level part, along the
+ * channel to under the sphere's axis (up to where it starts to rise), going down `hondo` m smoothly over its second half.
+ */
+function viaSumergida(via: readonly P3[], y: number, hondo: number): P3[] {
+  const fin = via.findIndex((q) => q.y > y + 0.5);
+  const llano = via.slice(0, fin < 0 ? via.length : fin);
+  const n = llano.length;
+  return llano.map((q, i) => {
+    const u = Math.max(0, Math.min(1, (i / Math.max(1, n - 1) - 0.5) * 2));
+    return { ...q, y: q.y - hondo * u * u * (3 - 2 * u) };
+  });
+}
+/** O8: how deep under the water she waits for the newborn piglet (share of her girth her back goes under; nuestro). */
+const SUMERGIDA = 0.3;
 /** Her head's pitch at most (rad): about level whatever her neck does. */
 const CABECEO = 0.3;
 /**
@@ -398,11 +412,17 @@ export class AnacondaVista {
           this.camino.length = Math.ceil(this.h) + 1;
           this.junta = this.camino.length - 1;
           const a = angulo(this.camino[this.junta]!) + ANTES;
-          // K2, and Berón 2026-12-16 13:31 («la anaconda se colocaría bajo el globo para que el cerdo se pose sobre ella y
-          // así pueda bajar»): to receive the newborn she rears up the same way, but only until her back is right under
-          // the sphere's bottom (BAJO_ESFERA): the piglet comes out of it onto her head and down her back to the sea.
-          const alto = tarea === "recibe" ? GLOBE.layers[0]!.y0 - BAJO_ESFERA : GLOBE.centroY + this.hh / 2;
-          const via = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
+          const alto = GLOBE.centroY + this.hh / 2;
+          // O8 (Berón 2026-12-16 17:37: «que la anaconda espere bajo el agua y cuando el lechón caiga le ayude a nadar y salir
+          // a la superficie jugando»; before, K11, she reared up under the sphere for it to come down her back): she
+          // swims in by the channel to under the sphere's axis and waits there under the water (`SUMERGIDA`), going down
+          // little by little along the way in.
+          const via =
+            tarea === "recibe"
+              ? viaSumergida(asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ), this.yLomo(), SUMERGIDA * this.tam.grosor)
+              : tarea !== "dormir"
+                ? asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ)
+                : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
           this.camino.push(...via.slice(1));
           this.modo = tarea === "dormir" ? "orilla" : "entra";
           this.por = tarea;

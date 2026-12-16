@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { EsferaVientre } from "./adapters/three/esfera-vientre";
+import { enLaEstela } from "@modules/fauna/application/guardias";
 import type { Walker } from "./adapters/input/walker";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
@@ -7,7 +9,8 @@ import { ZANCADA_DEINO_L, ZANCADA_PAN_L, piesDeino, poseDeinoterio, posePangolin
 import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { enEstela, RECIBE_MAXIMO, type Bola } from "@modules/fauna/domain/guardia";
+import { RECIBE_MAXIMO, type Bola } from "@modules/fauna/domain/guardia";
+import { EMBLEMA_AREA2_S1 } from "@modules/sanctuary-one/application/personajes";
 import { faseEn, kDeReloj } from "@modules/fauna/domain/vientre";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
@@ -92,6 +95,8 @@ export class SegundaAreaEscena {
   private readonly guardia = guardiaGigante(this.B, this.B.protector.personaje.id);
   private readonly gigante: FiguraMorfologica;
   /** The mother in her womb, and the emblem's young (or the one before it, grown) with the protector. */
+  /** O3: the womb sphere (see `nido`). */
+  private esferaNido?: EsferaVientre;
   private readonly madre: FiguraMorfologica;
   private readonly cria: FiguraMorfologica;
   /** B8: their sculpted bodies (esculturas-sabana.ts), over their skeletons. */
@@ -146,7 +151,8 @@ export class SegundaAreaEscena {
     const nace = B.emblema.criaM.value * ESCALA_EMBLEMA;
     const adulto = B.emblema.largoM.value * ESCALA_EMBLEMA;
     for (let k = nace; ; k = Math.min(adulto, k + PASO_ESTELA_M)) {
-      this.estelas.set(k, enEstela(this.guardia, k, 0.4 * k).cuerpo);
+      // O1/O2: the wake the common test checks (fauna/application/guardias.ts `enLaEstela`), at play.
+      this.estelas.set(k, (t) => [...enLaEstela(EMBLEMA_AREA2_S1.id, k).cuerpo(t)]);
       if (k >= adulto) break;
     }
     const ll = this.sitio(B.llegada)!;
@@ -276,21 +282,19 @@ export class SegundaAreaEscena {
     return [tronco, copas];
   }
 
-  /** The emblem's womb: a mound of earth with its dark mouth turned to where the protector passes. */
+  /**
+   * The emblem's womb. O3 (Berón 2026-12-16: «Todos los emblemas deben nacer de esferas, donde se desarrollan»): a
+   * translucent sphere resting on the ground (adapters/three/esfera-vientre.ts; before, a burrow's mound), the young
+   * one growing inside; at its birth it opens and the protector, its mother (K2), takes it along.
+   */
   private nido(): THREE.Group {
     const N = this.B.emblema.nido;
     const g = new THREE.Group();
     g.name = `vientre-${this.B.id}`;
-    g.position.set(N.x, this.alturaMalla(N.x, N.z), N.z);
-    const monte = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: N.color, roughness: 1 }));
-    monte.scale.set(N.r, N.alto, N.r);
-    g.add(monte);
-    const boca = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshStandardMaterial({ color: 0x1a120a, roughness: 1, side: THREE.DoubleSide }));
-    boca.scale.set(N.alto * 0.9, N.alto * 0.55, 1);
-    boca.position.set(Math.sin(N.bocaRad) * N.r * 0.72, N.alto * 0.4, Math.cos(N.bocaRad) * N.r * 0.72);
-    boca.rotation.y = N.bocaRad;
-    boca.name = "boca-vientre";
-    g.add(boca);
+    const r = Math.max(N.r, N.alto);
+    g.position.set(N.x, this.alturaMalla(N.x, N.z) + r, N.z);
+    this.esferaNido = new EsferaVientre(r, 0xf6ead0, "esfera-vientre");
+    g.add(this.esferaNido.root);
     return g;
   }
 
@@ -568,6 +572,9 @@ export class SegundaAreaEscena {
     const N = E.nido;
     // The mother at the womb's mouth, always; the young, from its birth, out to the protector and with it.
     const boca = { x: N.x + Math.sin(N.bocaRad) * N.r * 0.75, z: N.z + Math.cos(N.bocaRad) * N.r * 0.75 };
+    // O3: its sphere, whole while it grows inside, opening as it is born; O3/K2: no mother of its kind there (the protector mothers it).
+    this.esferaNido?.update(this.t, v.lugar === "vientre" ? 0 : v.lugar === "saliendo" ? Math.max(0, Math.min(1, this.k - E.naceK)) : 1);
+    this.madre.root.visible = false;
     this.madre.root.position.set(boca.x, this.alturaMalla(boca.x, boca.z), boca.z);
     this.madre.root.rotation.y = N.bocaRad;
     // B8: she stands up on her legs and tail at the burrow's mouth, sniffing the air.

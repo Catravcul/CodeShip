@@ -13,9 +13,10 @@ import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as larg
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { bajadaPorElLomo, LOMO, tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
-import { GUARDIAS, PAREJAS } from "@modules/fauna/application/guardias";
-import { MARGEN_APRENDIZ, enEstela, type Bola } from "@modules/fauna/domain/guardia";
+import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
+import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
+import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
+import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { EMBLEMA_S1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
@@ -23,7 +24,7 @@ import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
-import { ESFERA, GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
+import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
@@ -1159,18 +1160,10 @@ function actoCerdo(n: number): Activity {
  * register has it (fauna/application/guardias.ts), and each pig's place in her wake there, by its length and its place
  * in the row (the oldest first; each one behind the one before), worked out once per size (in steps of 25 m).
  */
-const GUARDIA_ANACONDA = GUARDIAS[PAREJAS[EMBLEMA_S1.id]!.protector]!();
-const ESTELAS_CERDO = new Map<string, (t: number) => Bola[]>();
 function enSuEstela(largo: number, atras: number, t: number): { x: number; z: number; yaw: number } {
-  const L = Math.max(25, Math.round(largo / 25) * 25);
-  const A = Math.round(atras / 25) * 25;
-  const k = `${L}|${A}`;
-  let c = ESTELAS_CERDO.get(k);
-  if (!c) ESTELAS_CERDO.set(k, (c = enEstela(GUARDIA_ANACONDA, L, PAREJAS[EMBLEMA_S1.id]!.ancho * L, undefined, undefined, A).cuerpo));
-  const B = c(t);
-  const h = B[0]!;
-  const z = B[B.length - 1]!;
-  return { x: (h.x + z.x) / 2, z: (h.z + z.z) / 2, yaw: Math.atan2(h.x - z.x, h.z - z.z) };
+  // O1: the wake the common test checks (fauna/application/guardias.ts `enLaEstela`).
+  const p = poseDeBolas(enLaEstela(EMBLEMA_S1.id, largo, Math.round(atras / 25) * 25).cuerpo(t));
+  return { x: p.x, z: p.z, yaw: p.rumbo };
 }
 /** Her guard's clock the last time she swam her ring (K2: off it, in the channel or at the shore, the pigs wait behind). */
 let tAnaconda = 0;
@@ -1193,7 +1186,8 @@ function gigantes(): Map<number, GiganteAhora> {
     }
     const largo = largoCerdo(c, ahora);
     const que = tramoCerdo(c, LECCIONES_CERDO, hour).que;
-    const mar = formaCerdo(que) === "gigante" && !p.way && p.wait <= 0;
+    // O4: no human form for now (FORMA_HUMANA_EMBLEMAS): always its giant one, in the anaconda's wake.
+    const mar = !FORMA_HUMANA_EMBLEMAS || (formaCerdo(que) === "gigante" && !p.way && p.wait <= 0);
     if (!mar) {
       p.cerdo.mar = undefined;
       out.set(c.n, { visible: false, x: 0, z: 0, yaw: 0, largo, accion: "nadar" });
@@ -2301,12 +2295,13 @@ function frame(now: number): void {
     const n = cerdos.length + 1;
     cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
     personaCerdo(n);
-    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando de la esfera de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando de la esfera de agua al mar. ${FORMA_HUMANA_EMBLEMAS ? "Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico" : "La anaconda lo ha recibido bajo el agua y lo ha ayudado a subir a la superficie jugando; desde ahora nada en su estela, en su forma de cerdo, jugando con ella en su guardia"}`, 12);
   }
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
   // Berón 2026-12-16 13:31: the newborn comes down the anaconda's back, reared up under the sphere.
-  pigs.bajada = anacondaVista.recibe === "espera" ? bajadaPorElLomo(anacondaVista.lomoAhora, GLOBE.huevo, WATER_Y + LOMO, ESFERA.r) : [];
+  // O8: no way down her back any more: the newborn falls into the sea and she, waiting under the water, helps it up (s1-cerdo.ts).
+  pigs.bajada = [];
   pigs.update(dt, performance.now() / 1000, repaso ? kRepaso(repasoS) : CERDO.k, gigantesAhora, hour, camera);
   // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
   const minutosCerdo = Number(settings.value.cerdoMinutes);

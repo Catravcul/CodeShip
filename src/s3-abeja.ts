@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { PUPA_AREA, PUPA_POINT, esferaAbeja, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { AGUJERO_NEGRO } from "@modules/aerial-sanctuary/data/centro-galactico";
@@ -125,6 +126,12 @@ export class S3Abeja {
     ui.appendChild(this.card);
   }
 
+  /**
+   * O1 (Berón 2026-12-16: «en la isla y reino de nubes tampoco he visto a los emblemas viajar junto al guardián»): where
+   * the `i`-th living bee goes now, in her guardian's wake (the scene says it: fauna/application/guardias.ts
+   * `enLaEstela`, on the dragon's clock); without it, her jornada.
+   */
+  guia?: (i: number, largo: number) => { readonly x: number; readonly y: number; readonly z: number; readonly rumbo: number; readonly cabeceo: number } | undefined;
   /** T66: where each living bee is (the last frame), for the cinematic's camera once she has landed. */
   private ultimos: { n: number; x: number; y: number; z: number }[] = [];
   /** D153 (T116): where each living bee is now (the Mapa's «Personajes»). */
@@ -190,14 +197,20 @@ export class S3Abeja {
       const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : reposoDeAbeja(this.plan.cell, 1));
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
       const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : this.plan.cell.cuna?.tipo === "esfera" ? "ha salido de su celda, ha atravesado su esfera blanquecina y se ha agarrado a ella por fuera" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), ${FORMA_HUMANA_EMBLEMAS ? "y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros" : "y va con el dragón, su guardián, jugando en su estela"}`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
     const alive = this.abejas.filter((a) => vivaAbeja(a, days));
     for (const a of this.abejas) if (!alive.includes(a)) this.jornada.quitar(a.n);
     const dia = diaDelReloj(days);
-    const estados = alive.map((a) => this.jornada.paso(dt, a, hour, dia));
+    // O4 (FORMA_HUMANA_EMBLEMAS off): no jornada nor human form; O1: each in her guardian's wake (the dragon's), playing, one behind another.
+    const largo = this.plan.cell.beeLength;
+    const estados = alive.map((a, i): EstadoAbeja => {
+      const w = FORMA_HUMANA_EMBLEMAS ? undefined : this.guia?.(i, largo);
+      if (!w) return this.jornada.paso(dt, a, hour, dia);
+      return { n: a.n, x: w.x, y: w.y, z: w.z, yaw: w.rumbo, pitch: -w.cabeceo, forma: "abeja", talla: largo, que: "bailar", label: "juega con el dragón, en su estela, en su guardia de las hélices", vuela: true, anda: false, tarea: "volar" };
+    });
     this.vivas.update(t, estados);
     this.ultimos = estados.map((s, i) => ({ n: alive[i]!.n, x: s.x, y: s.y, z: s.z }));
     // The bee she is near (as a bee, within her length and a half; small and human, within 5 m), if any.

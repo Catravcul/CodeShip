@@ -1,4 +1,5 @@
 import type { Personaje } from "@modules/tasks/application/personajes";
+import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import { STAFF } from "../data/site";
 import { MAESTROS_S1 } from "../data/maestros";
 import { personRule } from "../data/overrides";
@@ -25,7 +26,7 @@ export function censoS1(cerdos: readonly number[] = [], staff: readonly string[]
     ...staff.filter((n) => !personRule(n).oculto).map((n): Personaje => ({ id: n, nombre: n, clase: "humano", registro: n })),
     ...MAESTROS_S1.map((m): Personaje => ({ id: m.nombre, nombre: m.nombre, clase: "maestro", forma: "humana", registro: m.id })),
     { id: EMBLEMA_S1.id, nombre: EMBLEMA_S1.nombre, clase: "emblema", forma: "animal", registro: EMBLEMA_S1.especie },
-    ...cerdos.map((n): Personaje => ({ id: nombreCerdo(n), nombre: nombreCerdo(n), clase: "emblema", forma: "humana", registro: EMBLEMA_S1.especie })),
+    ...cerdos.map((n): Personaje => ({ id: nombreCerdo(n), nombre: nombreCerdo(n), clase: "emblema", ...(FORMA_HUMANA_EMBLEMAS ? { forma: "humana" as const } : {}), registro: EMBLEMA_S1.especie })),
     { id: PROTECTOR_S1.id, nombre: PROTECTOR_S1.nombre, clase: "protector", registro: PROTECTOR_S1.especie },
     { id: EMBLEMA_AREA2_S1.id, nombre: EMBLEMA_AREA2_S1.nombre, clase: "emblema", forma: "animal", registro: EMBLEMA_AREA2_S1.especie },
     { id: GUARDIAN_AREA2_S1.id, nombre: GUARDIAN_AREA2_S1.nombre, clase: "protector", registro: GUARDIAN_AREA2_S1.especie },

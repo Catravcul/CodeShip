@@ -523,3 +523,29 @@ fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale
 (hoy ya está).
+
+
+## O (2026-12-16): con su guardián, bailando y nacidos de esferas
+
+Berón (17:37): «el emblema del fondo marino no viaja con el guardián… ¿tenemos un guard?… los guardianes son las
+criaturas hechiceras de más alto nivel… muy amigables y juguetonas… sus guardias deberían ser como bailes… y juegan con
+los emblemas cuando se les unen… Todos los emblemas deben nacer de esferas… [sin forma humana ni jornadas] de momento
+pasarán en su forma animal jugando con el guardián de su área».
+
+- **En la escena, en su estela** (O1): cada escena coloca a su emblema con `enLaEstela` (`fauna/application/guardias.ts`,
+  la estela que vigila `guardias.test.ts`, guardada por talla); `src/emblemas-en-escena.test.ts` exige a cada emblema de
+  «Personajes» su escena y que esta use esa estela. Antes el pez borrón y la paloma adultos estaban quietos junto a su
+  nido y las abejas cumplían su jornada.
+- **Bailes** (O2, nuestro): `BaileRonda` en `aerial-sanctuary/domain/dragon.ts`: olas arriba y abajo (`alto`, `ondas`
+  por vuelta), barridas hacia fuera (`fuera`; nunca hacia dentro, donde está lo que guarda) y toneles (`giros` cada
+  `giroS` s), suaves al empezar y acabar la ronda. Dragón: `baileDe(largo)` (olas de 8 % de su largo, barridas de 15 %,
+  un tonel por minuto); Quetzalcoatlus: olas de 2 % y sin toneles (las alas tocarían las nubes); Ichthyotitan: olas de
+  60 m, sin barridas ni toneles (su cuenca y las paredes no dejan más). La guarda de cada protector lo comprueba.
+- **Juego** (O2, nuestro): el emblema gira en espiral alrededor de su sitio en la estela (`JUEGO`: una vuelta cada 24 s,
+  a 0,6 de su largo; a los lados y por encima y debajo; por tierra solo a los lados), un poco más atrás para no tocarlo.
+  El cerdo no (va en fila tras la anaconda) y el cangrejo apenas (0,08: la nave está llena).
+- **Esferas** (O3): `src/adapters/three/esfera-vientre.ts`, común: membrana translúcida que respira y brilla un poco;
+  al nacer se abre y se desvanece. Pez borrón (40 m de radio, sobre el sedimento), paloma (70 m, en el hueco de la
+  cornisa, con el huevo dentro) y pangolín (sobre el suelo de la sabana; la madre pangolín ya no está: le hace de madre
+  el deinoterio, K2).
+- **Sin forma humana ni jornada** (O4): `FORMA_HUMANA_EMBLEMAS = false` en `fauna/domain/emblema.ts`.

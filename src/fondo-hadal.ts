@@ -29,7 +29,9 @@ import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { bajoElVientre, distanciaAlGuardian, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
-import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { EMBLEMA_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
+import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
+import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { NidoBorron } from "./s2-nido-borron";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
@@ -198,16 +200,24 @@ class FondoHadal implements EscenaCompuerta {
   private hacia?: SitioFondo;
   /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
   readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
-  /** B3 (D163): the floor's emblem, the blobfish, grown up at the emblems' scale (×776: 233 m), hovering over the sediment. */
+  /**
+   * B3 (D163): the floor's emblem, the blobfish, grown up at the emblems' scale (×776: 233 m). O1 (Berón 2026-12-16: «el
+   * emblema del fondo marino no viaja con el guardián»): it goes in the Ichthyotitan's wake, playing round it, on the same
+   * clock (fauna/application/guardias.ts `enLaEstela`, the wake the common test checks).
+   */
   private readonly borron = (() => {
     const f = new FiguraMorfologica(PEZ_BORRON, { escala: ESCALA_EMBLEMA });
-    const { x, z } = BORRON_FONDO;
-    f.root.position.set(x, alturaFosa(x, z) + 0.05 * PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, z);
-    f.root.rotation.y = -Math.PI / 2;
     f.root.name = "emblema-pez-borron";
     // B8: sculpted as it is in its water (data/morfologia/esculturas.ts): big head, tadpole body, loose pink-grey skin.
     const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
-    return { f, root: f.root, cuerpo, animar: (t: number) => (f.animar("calma", t), cuerpo.update()) };
+    const animar = (t: number): void => {
+      const p = poseDeBolas(enLaEstela(EMBLEMA_FONDO_S2).cuerpo(t));
+      f.root.position.set(p.x, p.y, p.z);
+      f.root.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
+      f.animar("nadar", t);
+      cuerpo.update();
+    };
+    return { f, root: f.root, cuerpo, animar };
   })();
   /**
    * H4 (ajuste «Fondo iluminado», de la portada): luz plena para revisar el fondo; sin ella, la oscuridad real.
@@ -1006,7 +1016,8 @@ class FondoHadal implements EscenaCompuerta {
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);
     this.avisoGuardian = toca;
     this.borron.animar(this.t);
-    this.nidoBorron.update(this.t);
+    // O1: the young one goes behind the grown one, in a row (K2), both in the guardian's wake.
+    this.nidoBorron.update(this.t, PAREJAS[EMBLEMA_FONDO_S2]!.adulto + MARGEN_APRENDIZ);
     this.pool.empezar(cam.position, 0);
     const nadadores = this.vida.nadadores();
     for (const q of nadadores) {

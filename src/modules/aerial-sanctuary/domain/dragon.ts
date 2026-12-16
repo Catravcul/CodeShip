@@ -92,7 +92,27 @@ export interface RondaDragon {
   readonly descansa: string;
   /** What it does beating and coasting (default: «batiendo las alas», «planeando»; a swimmer, its own). */
   readonly verbos: { readonly bate: string; readonly planea: string };
+  /** O2 (Berón 2026-12-16 17:37): its guard as a dance (`BaileRonda`); without it, the plain circle. */
+  readonly baile?: BaileRonda;
 }
+
+/**
+ * O2 (Berón 2026-12-16 17:37: «los guardianes son las criaturas hechiceras de más alto nivel… muy amigables y juguetonas…
+ * sus guardias deberían ser como bailes, donde se mueven por el área… llenas de vivacidad»): ITS GUARD AS A DANCE
+ * (nuestro). On its round it climbs and dives in waves (`alto` m, `ondas` a lap), sweeps outward and back (`fuera` m,
+ * never inward: inside its circle stands what it guards) and now and then rolls right round (`giros` barrel rolls every
+ * `giroS` s), fading in and out at its round's ends. Resting it only glides.
+ */
+export interface BaileRonda {
+  readonly alto: number;
+  readonly fuera: number;
+  readonly ondas: number;
+  readonly giros: number;
+  readonly giroS: number;
+}
+
+/** A dance in proportion to a guardian of `largo` m (nuestro): waves of 8 % of its length, sweeps out of 15 %, a roll a minute; or as `mas` says where its place is tighter. */
+export const baileDe = (largo: number, mas: Partial<BaileRonda> = {}): BaileRonda => ({ alto: 0.08 * largo, fuera: 0.15 * largo, ondas: 3, giros: 1, giroS: 60, ...mas });
 
 export const DESCANSA_VOLANDO = "descansa: planea dormido en lo alto, como la fragata";
 
@@ -124,6 +144,7 @@ export interface PlanRonda {
   /** What its label says resting (default: it glides asleep, like the frigatebird). */
   readonly descansa?: string;
   readonly verbos?: { readonly bate: string; readonly planea: string };
+  readonly baile?: BaileRonda;
 }
 
 /**
@@ -194,7 +215,21 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   // A gentle rise while it beats and sink while it glides (nuestro), a few tens of metres.
   const ola = fase === "ronda" ? 0.02 * r.ancho * Math.sin((2 * Math.PI * u) / ciclo) : 0;
   const v = fase === "ronda" ? r.velocidad : r.velocidadDescanso;
-  const alabeo = Math.min(r.alabeoMax, Math.atan((v * v) / (G * r.radio)));
+  // O2: its dance (`BaileRonda`), only on its round and fading in and out at its ends.
+  const B = r.baile;
+  const w = B && fase === "ronda" ? Math.min(suave(u / r.transicionS), suave((r.rondaS - u) / r.transicionS)) : 0;
+  const n2 = (B?.ondas ?? 0) + 1;
+  const dr = B ? (w * B.fuera * (1 - Math.cos(n2 * az))) / 2 : 0;
+  const ddr = B ? (w * B.fuera * n2 * Math.sin(n2 * az)) / 2 : 0;
+  const R = r.radio + dr;
+  const tx = ddr * c - R * s;
+  const tz = ddr * s + R * c;
+  const th = Math.hypot(tx, tz) || 1;
+  const rumbo = { x: tx / th, z: tz / th };
+  const dy = B ? w * B.alto * Math.sin(B.ondas * az) : 0;
+  const kg = B ? ((u % B.giroS) + B.giroS) % B.giroS : 0;
+  const rueda = B ? w * 2 * Math.PI * B.giros * suave(kg / (0.15 * B.giroS)) : 0;
+  const alabeo = Math.min(r.alabeoMax, Math.atan((v * v) / (G * r.radio))) + rueda;
   const quedaS = fase === "ronda" ? r.rondaS - u : dia - u;
   const label =
     fase === "descanso"
@@ -205,9 +240,9 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   return {
     fase,
     aleteando,
-    en: { x: r.centro.x + r.radio * c, y: r.altura + (r.alturaDescanso - r.altura) * sube + ola, z: r.centro.z + r.radio * s },
-    rumbo: { x: -s, z: c },
-    fuera: { x: c, z: s },
+    en: { x: r.centro.x + R * c, y: r.altura + (r.alturaDescanso - r.altura) * sube + ola + dy, z: r.centro.z + R * s },
+    rumbo,
+    fuera: { x: rumbo.z, z: -rumbo.x },
     alabeo,
     alas,
     az,

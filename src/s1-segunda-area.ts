@@ -5,6 +5,8 @@ import { enLaEstela } from "@modules/fauna/application/guardias";
 import type { Walker } from "./adapters/input/walker";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
 import { ZANCADA_DEINO_L, ZANCADA_PAN_L, piesDeino, poseDeinoterio, posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
@@ -102,6 +104,8 @@ export class SegundaAreaEscena {
   private readonly cria: FiguraMorfologica;
   /** B8: their sculpted bodies (esculturas-sabana.ts), over their skeletons. */
   private readonly esculpidos: CuerpoEsculpido[] = [];
+  /** O14: the faces of the protector and its young. */
+  private readonly caras = new Map<FiguraMorfologica, CaraExpresiva>();
   /** B8: how far the protector and the young have walked, in strides (their feet stay put on the ground), and how much the protector browses. */
   private pasoGigante = 0;
   private pasoCria = 0;
@@ -149,7 +153,10 @@ export class SegundaAreaEscena {
     // B8: sculpted, not blocks (the giant casts no shadow: a 3,6 km caster washes the shadow map).
     for (const f of [this.gigante, this.madre, this.cria]) {
       const esc = ESCULTURAS_GALERIA[f.m.id];
-      if (esc) this.esculpidos.push(new CuerpoEsculpido(f, esc, { sombras: false }));
+      const cuerpo = esc ? new CuerpoEsculpido(f, esc, { sombras: false }) : undefined;
+      if (cuerpo) this.esculpidos.push(cuerpo);
+      // O14: the protector's and its young's faces (fauna/domain/expresion.ts).
+      if (f !== this.madre) this.caras.set(f, caraDeFigura(f, { largoM: f === this.gigante ? B.protector.real.largoM.value * escalaGigante(B) : B.emblema.largoM.value * ESCALA_EMBLEMA, ...(esc && cuerpo ? { escultura: esc, mallas: [cuerpo.root] } : {}), semilla: f === this.cria ? 1.3 : 0 }));
     }
     this.poblar();
     this.proteccion = new ProteccionEscena(B.id, s, (x, z) => this.sueloAqui(x, z), host.renderer.getPixelRatio(), (t, sec) => host.say(t, sec));
@@ -617,6 +624,9 @@ export class SegundaAreaEscena {
       this.cria.aplicar(posePangolin(this.pasoCria, this.t), this.t);
     } else this.cria.animar("andar", this.t);
     for (const q of this.esculpidos) q.update();
+    // O14: the protector at play on its round (calm browsing), its young at play by it.
+    this.caras.get(this.gigante)?.update(this.t, emocionDeRonda(e.fase), dt);
+    this.caras.get(this.cria)?.update(this.t, "juego", dt);
 
     this.animales(dt);
   }

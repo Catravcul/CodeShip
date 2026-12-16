@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROTECCIONES_SANTUARIOS, proteccion } from "./protecciones";
+import { PROTECCIONES_SANTUARIOS, barreraDe, proteccion } from "./protecciones";
 import { radial, radioTope, alcanceBorde, nivelBorde, type LimiteNatural } from "../domain/limite-escalonado";
 import { guardiaDe } from "@modules/fauna/application/guardias";
 import { GUARDIAN_AREA2_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
@@ -32,11 +32,19 @@ describe("O7b: la protección de cada santuario", () => {
     expect(hechas).toEqual(["hielo", "sabana", "fondo", "reino", "isla"]);
     // What is made says, in its corner messages, that it is the sanctuary's protection; what is exaggerated, ficción.
     for (const id of hechas) {
-      const p = proteccion(id);
+      const p = id === "fondo" ? barreraDe(id) : proteccion(id);
       expect(p.textos.lado[1], id).toMatch(/protección del santuario|la protección/);
       expect(p.textos.lado[1], id).toMatch(/animales no pasan/);
       expect(p.fenomenos.some((f) => f.reality === "ficcion"), id).toBe(true);
     }
+  });
+
+  it("O13: la del fondo del 2, una esfera (ni anillo ni techo: nada de «un cuadrado de burbujas»), con un mensaje por zona", () => {
+    const p = barreraDe("fondo");
+    expect(p.limite).toBeUndefined();
+    expect(p.textos.arriba).toBeUndefined();
+    expect(p.textos.lado[3]).toMatch(/lanza/);
+    expect(() => proteccion("fondo")).toThrow();
   });
 
   it("en escalada: el aviso empuja menos que su paso más lento (se nota y se sigue) y el tope, más que cualquier marcha", () => {

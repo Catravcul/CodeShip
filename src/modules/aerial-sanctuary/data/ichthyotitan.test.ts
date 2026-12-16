@@ -71,4 +71,32 @@ describe("B4 (D163): el Ichthyotitan, guardián del fondo de la fosa del 2", () 
     expect(s.nombre).toMatch(/Ichthyotitan/);
     expect(s.reality).toBe("ficcion");
   });
+
+  it("O14: juega en su ronda: en las crestas da vueltas enteras (las aletas recogidas) y hace la reverencia, varias por ronda", () => {
+    const R = rondaIchthyotitan();
+    let vueltas = 0;
+    let reverencias = 0;
+    let antes = estadoDragon(R, 0);
+    for (let t = 1; t < R.rondaS; t += 1) {
+      const e = estadoDragon(R, t);
+      if (e.alabeo > Math.PI && antes.alabeo <= Math.PI) {
+        vueltas++;
+        expect(e.pliegue, `t ${t}`).toBeGreaterThan(0.9);
+      }
+      if (e.cabeceo < -0.1 && antes.cabeceo >= -0.1) reverencias++;
+      antes = e;
+    }
+    expect(vueltas).toBeGreaterThanOrEqual(2);
+    expect(reverencias).toBeGreaterThanOrEqual(2);
+    // Rolling it never hangs a flipper into its walls, whenever (also as its waves fade in and out, days on).
+    for (let t = 0; t < 3 * (R.rondaS + R.descansoS); t += 1) {
+      const P = puntosDragon(R, estadoDragon(R, t));
+      for (const q of P.slice(13)) expect(q.y, `t ${t}`).toBeGreaterThan(FOSA.paredAlto + RONDA_ICHTHYOTITAN.sobreParedes);
+      for (const q of P.slice(0, 13)) expect(q.y - TALLA_ICHTHYOTITAN.alto / 2, `t ${t}`).toBeGreaterThan(FOSA.paredAlto + RONDA_ICHTHYOTITAN.sobreParedes / 2);
+    }
+    // Resting, neither.
+    const d = estadoDragon(R, R.rondaS + R.descansoS / 2);
+    expect(d.cabeceo).toBe(0);
+    expect(d.pliegue).toBe(0);
+  });
 });

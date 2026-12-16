@@ -15,6 +15,7 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { Cine } from "./ui/cinematica";
 import { KrakenS2 } from "./s2-kraken";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
 import { ESCULTURA_LIMULO } from "@modules/fauna/data/morfologia/esculturas-limulo";
 
 type P3 = { x: number; y: number; z: number };
@@ -48,6 +49,8 @@ export class S2Emblema {
   private readonly conKrakenCuerpo: CuerpoEsculpido;
   /** B8: the young, sculpted too (it swims upside down: its legs and book gills show). */
   private readonly crabCuerpo: CuerpoEsculpido;
+  private readonly crabCara: CaraExpresiva;
+  private readonly conKrakenCara: CaraExpresiva;
   /** K2: where the kraken receives the newborn (worked out a little after loading; until then no crab follows it). */
   private recep?: RecepcionKraken;
   private recibe?: "va" | "espera";
@@ -101,6 +104,9 @@ export class S2Emblema {
     this.conKraken.root.scale.setScalar(adultoLimulo());
     this.conKraken.root.visible = false;
     this.conKrakenCuerpo = new CuerpoEsculpido(this.conKraken, ESCULTURA_LIMULO);
+    // O14: their faces (its eyes: no mouth on top; fauna/domain/expresion.ts).
+    this.crabCara = caraDeFigura(this.crab, { largoM: adultoLimulo(), escultura: ESCULTURA_LIMULO, mallas: [this.crabCuerpo.root] });
+    this.conKrakenCara = caraDeFigura(this.conKraken, { largoM: adultoLimulo(), escultura: ESCULTURA_LIMULO, mallas: [this.conKrakenCuerpo.root], semilla: 0.9 });
     this.root.add(this.conKraken.root);
     // The egg (real: green to yellow-green, ~2 mm, opaque with yolk under its chorion).
     const verde = new THREE.MeshStandardMaterial({ color: 0x8aa83a, roughness: 0.45, emissive: 0x1c280a });
@@ -349,6 +355,7 @@ export class S2Emblema {
       this.crab.root.rotation.set(0, d === "eclosion" ? this.t * 0.9 : 0.4, 0);
       this.crab.aplicar(pose(this.crab.m, d === "eclosion" ? "nadar" : "calma", this.t, d === "eclosion" ? 1 : 0.3));
       this.crabCuerpo.update();
+      this.crabCara.update(this.t, d === "eclosion" ? "alegria" : "calma");
       if (this.crabTelson) this.crabTelson.scale.setScalar(0.12);
       return;
     }
@@ -369,6 +376,7 @@ export class S2Emblema {
     this.crab.root.rotation.set(0, w.yaw, Math.PI);
     this.crab.aplicar(pose(this.crab.m, "nadar", this.t, 0.8));
     this.crabCuerpo.update();
+    this.crabCara.update(this.t, "alegria");
   }
 
   /**
@@ -391,6 +399,7 @@ export class S2Emblema {
     f.position.set(A.c.x, A.c.y, A.c.z);
     this.conKraken.aplicar(pose(this.conKraken.m, nada ? "nadar" : "calma", this.t, nada ? 0.9 : 0.3));
     this.conKrakenCuerpo.update();
+    this.conKrakenCara.update(this.t, nada ? "juego" : "alegria");
     return A.c;
   }
 

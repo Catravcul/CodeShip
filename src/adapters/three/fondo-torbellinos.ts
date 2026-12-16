@@ -33,43 +33,28 @@ const h = (i: number, k: number): number => {
   return v - Math.floor(v);
 };
 
-export class TorbellinosVista {
-  readonly points: THREE.Points;
-  private readonly pos: Float32Array;
-  private readonly col: Float32Array;
-  private cerca: Torbellino[] = [];
-  private desde = { x: Infinity, z: Infinity };
-  /** O7: la corriente que se ve alrededor de ella (una llamada más). */
+/**
+ * O7: la corriente alrededor de ella (sedimento y plancton arrastrados por el agua que la empuja), sola: la usan las
+ * columnas de abajo y, O13, la barrera esférica del fondo (que ya no tiene columnas). Una llamada de dibujo.
+ */
+export class CorrienteVista {
   readonly estela: THREE.Points;
   private readonly epos: Float32Array;
   private readonly ecol: Float32Array;
 
   constructor(
-    private readonly L: LimiteNatural,
     private readonly suelo: (x: number, z: number) => number,
     material: THREE.PointsMaterial,
-    materialEstela: THREE.PointsMaterial = material,
-    /** O7b: los colores de su protección (sin ella, los del fondo: sedimento pardo y plancton azul). */
     private readonly paleta: PaletaProteccion = { polvo: [0.5, 0.4, 0.28], chispa: [0.35, 0.8, 1] },
     nombre = "fondo",
   ) {
-    const n = MAX_COLUMNAS * POR_COLUMNA;
-    this.pos = new Float32Array(n * 3);
-    // RGBA: each mote fades by its alpha (normal blending: brown dust that reads on the pale sediment too).
-    this.col = new Float32Array(n * 4);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
-    g.setAttribute("color", new THREE.BufferAttribute(this.col, 4));
-    this.points = new THREE.Points(g, material);
-    this.points.frustumCulled = false;
-    this.points.name = `${nombre}-torbellinos`;
     this.epos = new Float32Array(ESTELA * 3);
     this.ecol = new Float32Array(ESTELA * 4);
     for (let i = 0; i < ESTELA; i++) this.epos.set([(h(i, 21) - 0.5) * ESTELA_M, (h(i, 22) - 0.5) * ESTELA_M * 0.5, (h(i, 23) - 0.5) * ESTELA_M], i * 3);
     const ge = new THREE.BufferGeometry();
     ge.setAttribute("position", new THREE.BufferAttribute(this.epos, 3));
     ge.setAttribute("color", new THREE.BufferAttribute(this.ecol, 4));
-    this.estela = new THREE.Points(ge, materialEstela);
+    this.estela = new THREE.Points(ge, material);
     this.estela.frustumCulled = false;
     this.estela.name = `${nombre}-corriente`;
   }
@@ -111,6 +96,47 @@ export class TorbellinosVista {
     }
     this.estela.geometry.getAttribute("position").needsUpdate = true;
     this.estela.geometry.getAttribute("color").needsUpdate = true;
+  }
+
+}
+
+export class TorbellinosVista {
+  readonly points: THREE.Points;
+  private readonly pos: Float32Array;
+  private readonly col: Float32Array;
+  private cerca: Torbellino[] = [];
+  private desde = { x: Infinity, z: Infinity };
+  /** O7: la corriente que se ve alrededor de ella (una llamada más). */
+  private readonly c: CorrienteVista;
+  get estela(): THREE.Points {
+    return this.c.estela;
+  }
+
+  constructor(
+    private readonly L: LimiteNatural,
+    private readonly suelo: (x: number, z: number) => number,
+    material: THREE.PointsMaterial,
+    materialEstela: THREE.PointsMaterial = material,
+    /** O7b: los colores de su protección (sin ella, los del fondo: sedimento pardo y plancton azul). */
+    private readonly paleta: PaletaProteccion = { polvo: [0.5, 0.4, 0.28], chispa: [0.35, 0.8, 1] },
+    nombre = "fondo",
+  ) {
+    const n = MAX_COLUMNAS * POR_COLUMNA;
+    this.pos = new Float32Array(n * 3);
+    // RGBA: each mote fades by its alpha (normal blending: brown dust that reads on the pale sediment too).
+    this.col = new Float32Array(n * 4);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(this.col, 4));
+    this.points = new THREE.Points(g, material);
+    this.points.frustumCulled = false;
+    this.points.name = `${nombre}-torbellinos`;
+    this.c = new CorrienteVista(suelo, materialEstela, paleta, nombre);
+  }
+
+  /** O7: la corriente alrededor de ella (`CorrienteVista`). */
+  corriente(dt: number, yo: { x: number; y: number; z: number }, mece: number, flujo: { x: number; y: number; z: number }): void {
+    this.c.corriente(dt, yo, mece, flujo);
   }
 
   /** Las columnas a la vista ahora (para las pruebas en vivo). */

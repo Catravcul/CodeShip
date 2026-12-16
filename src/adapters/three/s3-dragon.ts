@@ -7,6 +7,8 @@ import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { Escultura } from "@modules/fauna/domain/escultura";
 import { CuerpoEsculpido } from "./esculpido";
 import { conGiros } from "@modules/fauna/data/morfologia/esculturas";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /** B2 (D163): another flier on the same round and the same wings (the island's Quetzalcoatlus): its body, scale and name. */
 export interface OpcionesVolador {
@@ -35,6 +37,9 @@ export class DragonVista {
   estado: EstadoDragon;
   /** B8: its sculpted body, if it has one. */
   readonly esculpido: CuerpoEsculpido | undefined;
+  /** O14: its face (fauna/domain/expresion.ts): at play on its round, calm resting. */
+  readonly cara: CaraExpresiva;
+  private ultimo = 0;
   /** Its cloud body (the flash now, for the live checks). */
   get nube() {
     return this.fig.nube;
@@ -61,6 +66,7 @@ export class DragonVista {
     this.fig.root.position.copy(this.raiz).multiplyScalar(-1);
     this.esculpido = o.escultura ? new CuerpoEsculpido(this.fig, o.escultura) : undefined;
     this.estado = estadoDragon(ronda, 0);
+    this.cara = caraDeFigura(this.fig, { largoM: ronda.largo, ...(o.escultura ? { escultura: o.escultura, mallas: [this.esculpido!.root] } : {}) });
   }
 
   /** Each frame, at the scene's clock (s). */
@@ -71,8 +77,10 @@ export class DragonVista {
     const conBoca = this.o.boca === undefined ? p : { ...p, giro: { ...p.giro, mandibula: [this.o.boca, 0, 0] as [number, number, number] } };
     this.fig.aplicar(this.o.giros ? conGiros(conBoca, this.o.giros) : conBoca, clock);
     this.esculpido?.update();
+    this.cara.update(clock, emocionDeRonda(e.fase), Math.max(0, clock - this.ultimo));
+    this.ultimo = clock;
     this.root.position.set(e.en.x, e.en.y, e.en.z);
-    // Facing its way; its right (outward) side up in the turn round the middle.
-    this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
+    // Facing its way; its right (outward) side up in the turn round the middle (O14: and its bows, if it makes them).
+    this.root.rotation.set(-e.cabeceo, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
   }
 }

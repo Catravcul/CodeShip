@@ -581,3 +581,48 @@ pasarán en su forma animal jugando con el guardián de su área».
   cornisa, con el huevo dentro) y pangolín (sobre el suelo de la sabana; la madre pangolín ya no está: le hace de madre
   el deinoterio, K2).
 - **Sin forma humana ni jornada** (O4): `FORMA_HUMANA_EMBLEMAS = false` en `fauna/domain/emblema.ts`.
+
+## O14 (2026-12-16): caras felices y baile juguetón
+
+Berón (21:07): «he ido al fondo marino y no he visto que guardián baile, no parecía divertirse, quizás deberíamos darle
+más expresión a las caras de los guardianes y emblemas para poder reconocer lo que sienten… con un tipo de sonrisa». Sus
+modelos: el delfín y el perro (corre feliz de un lado a otro, da vueltas, la reverencia de juego y vuelve a ella).
+
+![El Ichthyotitan sonriendo en la fosa: la comisura que sube tras el ojo, la boca abierta y el ojo que sonríe](../screenshots/caras-ichthyotitan-sonrisa.jpg)
+![El Ichthyotitan a mitad de una vuelta, de lado, con las aletas recogidas](../screenshots/caras-ichthyotitan-vuelta.jpg)
+
+- **La expresión común** (`fauna/domain/expresion.ts`, pura, `expresion.test.ts`): cada emoción (`calma`, `alegria`,
+  `juego`) da su cara (comisura, boca abierta, ojos que sonríen, ceja, ritmo de parpadeo; `caraEn`, `mezclaCara`) y las
+  señales del cuerpo que juega (`juegoEn`: la cola, la reverencia, la vuelta). Un guardián en su ronda juega; descansando,
+  calma (`emocionDeRonda`). La cara de un gigante se exagera con su talla (`exageraCara`: ×1 hasta 10 m, ×2,3 a 3,6 km,
+  nunca más de ×3). Dónde va la cara sale de sus huesos (`anclasCara`: los `ojo-*`; la boca a cada lado de la
+  `mandibula`, de la punta a la comisura, o de frente entre las dos mandíbulas de un insecto).
+
+  | Lo que hace | Etiqueta | Fuente |
+  | --- | --- | --- |
+  | La «sonrisa» del delfín: la línea de su boca sube hacia atrás (anatómica, no una emoción) | real | Wikipedia (delfín mular); Kuczaj y Eskelinen 2014 |
+  | La reverencia de juego del perro, que invita a jugar y se repite | real | Bekoff 1977 (*Science* 197); Bekoff 1995 (*Behaviour* 132) |
+  | La cara de juego: la boca abierta y relajada | real | van Hooff 1972; Fox 1970 (*Behaviour* 36) |
+  | Contento, el perro menea la cola más hacia la derecha | real | Quaranta, Siniscalchi y Vallortigara 2007 (*Curr. Biol.* 17) |
+  | La sonrisa que llega a los ojos (mejillas que suben) | real | Ekman, Davidson y Friesen 1990; DogFACS (Waller et al. 2013) |
+  | Las carreras locas y las vueltas del perro contento («zoomies») | real | Wikipedia |
+  | Los números de cada emoción, la exageración y que un ictiosaurio o un pez sonría | nuestro | — |
+
+- **Una sola cara para todos** (`adapters/three/cara-expresiva.ts`, `caraDeFigura`; prueba
+  `cara-expresiva.test.ts`): en sus propios huesos, a cada lado de la mandíbula una línea de boca (labio de arriba y de
+  abajo) que con la sonrisa se curva hacia arriba tras la comisura (como el delfín) y al jugar se abre por delante; en
+  cada ojo un párpado que parpadea, una mejilla que sube y el «∩» del ojo que sonríe. Las líneas se pegan a su piel (un
+  rayo desde fuera, una vez, contra la escultura o sus bloques). Donde está oscuro (la fosa) las líneas brillan como su
+  plancton. Los doce: anaconda, cerdo, deinoterio, pangolín, kraken (solo los ojos: no se le ve boca, D164), cangrejo
+  herradura (solo los ojos: su boca está debajo), Ichthyotitan, pez borrón, dragón, abejas, Quetzalcoatlus y paloma.
+  Los emblemas juegan en la estela de su guardián (`juego`); recién nacidos, alegría; dentro de su esfera, calma.
+- **El baile del Ichthyotitan, juguetón** (`BaileRonda.crestas`, `domain/dragon.ts`; nuestro): sus olas, 8 por vuelta (antes
+  5); en una cresta sí y otra no da una **vuelta entera** sobre su eje con las aletas de delante recogidas a los lados
+  (`pliegue`: su alcance baja a un quinto, así cabe sobre las paredes aun sin la ola), y en las otras, pasada la cresta,
+  la **reverencia**: la cabeza baja y la cola sube 0,12 rad (`cabeceo`; lo que deja el techo de la calma). Su cola menea
+  sobre el nado (la del perro, a su talla por Froude: un meneo cada ~15 s). La guardia lo comprueba: `puntosDragon`
+  lleva el cabeceo y el pliegue, y `ichthyotitan.test.ts` pide vueltas y reverencias en cada ronda y ninguna aleta ni
+  vientre contra las paredes en tres días. Los demás guardianes ya tenían su golpe juguetón (los toneles del dragón, las
+  volteretas del kraken, la cabeza alzada de la anaconda, la trompa del deinoterio); la reverencia y la carrera del perro
+  en todos, fase 2 (O15).
+- **Fase 2** (O15): la personalidad de cada especie (el gato ronronea, se acerca despacio y se frota…).

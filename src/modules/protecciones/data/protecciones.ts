@@ -1,7 +1,8 @@
 import { fact, type Fact } from "@modules/aerial-sanctuary/data/sources";
 import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
-import { FENOMENOS_BORDE, LIMITES_FONDO } from "@modules/aerial-sanctuary/data/limites-fondo";
+import { BARRERA_FONDO, FENOMENOS_BARRERA, FENOMENOS_BORDE } from "@modules/aerial-sanctuary/data/limites-fondo";
 import type { LimiteNatural } from "../domain/limite-escalonado";
+import type { BarreraEsferica } from "../domain/barrera-esferica";
 import type { TextosProteccion } from "../application/proteccion-viva";
 
 /**
@@ -37,6 +38,8 @@ export interface Proteccion {
   readonly porque: string;
   readonly fenomenos: readonly Fact<string>[];
   readonly limite?: LimiteNatural;
+  /** O13: en vez del anillo, una esfera (el fondo del 2: `domain/barrera-esferica.ts`). */
+  readonly barrera?: BarreraEsferica;
   readonly textos?: TextosProteccion;
   readonly paleta?: PaletaProteccion;
 }
@@ -145,26 +148,21 @@ const SABANA: Proteccion = {
 const FONDO: Proteccion = {
   id: "fondo",
   santuario: 2,
-  nombre: "La corriente del borde del fondo",
+  nombre: "La barrera de agua del fondo",
   estado: "hecha",
   tipo: "artificial",
-  que: "el fondo de la fosa: la corriente artificial del borde (torbellinos de lado y la gran ola interna arriba), en escalada",
-  porque: "Berón (O7): «estás corrientes son artificiales y sirven como protección del sanctuary»; imitan las tormentas bentónicas y las olas internas gigantes",
-  fenomenos: [FENOMENOS_BORDE.torbellinos, FENOMENOS_BORDE.olaGigante, FENOMENOS_BORDE.exagerado, FENOMENOS_BORDE.artificial],
-  limite: LIMITES_FONDO,
+  que: "el fondo de la fosa dentro de una esfera de agua turbia, como la nave (O13): masas de agua que chocan y se funden y cambian hacia dónde empujan; arrastran, expulsan y, en su capa de fuera, lanzan de vuelta; no dejan ver lo que hay al otro lado",
+  porque: "Berón (O7): «estás corrientes son artificiales y sirven como protección del sanctuary»; (O13): «unos límites como si estuviera en una esfera… nubes que chocan y fusionan entre sí»; imitan remolinos, frentes, maelstroms y corrientes de turbidez",
+  fenomenos: [FENOMENOS_BARRERA.corrientes, FENOMENOS_BARRERA.remolinos, FENOMENOS_BARRERA.maelstrom, FENOMENOS_BARRERA.turbidez, FENOMENOS_BARRERA.turbia, FENOMENOS_BARRERA.esfera, FENOMENOS_BORDE.artificial],
+  barrera: BARRERA_FONDO,
   textos: {
     lado: {
-      1: "El agua empieza a mecerte: es la protección del santuario, una corriente artificial (los torbellinos) que crece si sigues. Los animales no pasan de aquí.",
-      2: "Los torbellinos te empujan hacia dentro y de lado, cada vez más.",
-      3: "La corriente te devuelve: más allá no se pasa (la protección del santuario).",
-    },
-    arriba: {
-      1: "El agua empieza a mecerte: es la protección del santuario, una corriente artificial (la gran ola interna) que crece si sigues. Los animales no pasan de aquí.",
-      2: "La gran ola interna te empuja hacia abajo, cada vez más.",
-      3: "La gran ola interna te baja: más arriba no se pasa (la protección del santuario).",
+      1: "El agua turbia te arrastra débilmente, hacia un lado y hacia otro: es la protección del santuario, una barrera de agua artificial que crece si sigues. Los animales no pasan de aquí.",
+      2: "La corriente te expulsa hacia dentro, cada vez más fuerte: se puede luchar, pero no ganar.",
+      3: "¡La barrera te lanza de vuelta a toda velocidad! Más allá no se pasa (la protección del santuario).",
     },
   },
-  paleta: { polvo: [0.5, 0.4, 0.28], chispa: [0.35, 0.8, 1] },
+  paleta: { polvo: [0.42, 0.4, 0.34], chispa: [0.35, 0.8, 1] },
 };
 
 const NAVE: Proteccion = {
@@ -312,9 +310,16 @@ const PROPUESTAS: readonly Proteccion[] = [
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
 export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, FONDO, NAVE, REINO, ISLA, ...PROPUESTAS];
 
-/** La de un área (`hielo`, `sabana`, `fondo`, `reino`, `isla`). */
+/** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion } {
   const p = PROTECCIONES_SANTUARIOS.find((q) => q.id === id);
   if (!p?.limite || !p.textos || !p.paleta) throw new Error(`Sin protección hecha: ${id}`);
   return p as Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion };
+}
+
+/** O13: la de un área con esfera (`fondo`). */
+export function barreraDe(id: string): Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion } {
+  const p = PROTECCIONES_SANTUARIOS.find((q) => q.id === id);
+  if (!p?.barrera || !p.textos || !p.paleta) throw new Error(`Sin barrera esférica: ${id}`);
+  return p as Proteccion & { readonly barrera: BarreraEsferica; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion };
 }

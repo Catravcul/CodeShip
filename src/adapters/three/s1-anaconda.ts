@@ -13,6 +13,7 @@ import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Floor } from "@modules/aerial-sanctuary/domain/walk";
 import { FiguraMorfologica } from "./morfologia";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /**
  * The anaconda of sanctuary 1 (domain/anaconda.ts): there before the octopus, grown up (T39, D26), her head as wide as
@@ -259,6 +260,9 @@ const delante = (a: number, b: number): number => (((b - a) % (2 * Math.PI)) + 2
 
 export class AnacondaVista {
   private readonly fig: FiguraMorfologica;
+  /** O14: her face (fauna/domain/expresion.ts): at play dancing on her ring, glad otherwise. */
+  private readonly cara: CaraExpresiva;
+  private caraT = 0;
   private readonly tubo: THREE.Mesh;
   private readonly pos: Float32Array;
   /** Her head's way: points PASO m apart (the line of the top of her back); her snout at `h` (an index), her body behind it. */
@@ -298,6 +302,7 @@ export class AnacondaVista {
     // Her head under the water too, seen through it as her body is (its own materials: the library shares them).
     for (const m of this.fig.mallas) if (m.visible) m.material = bajoElAgua((m.material as THREE.MeshStandardMaterial).clone());
     root.add(this.fig.root);
+    this.cara = caraDeFigura(this.fig, { largoM: this.tam.largo });
     // Her body: rings from her nape to her tail.
     this.nAnillos = Math.ceil((this.tam.largo - this.hl) / ANILLO_M) + 1;
     const n = this.nAnillos;
@@ -690,5 +695,7 @@ export class AnacondaVista {
     fig.root.scale.setScalar(L);
     // Her tongue flicks now and then; her jaw stays shut.
     fig.aplicar({ giro: { lengua: [0, 0.2 * Math.sin(t * 9), 0] }, escala: { lengua: [1, 1, Math.sin(t * 0.7) > 0.6 ? 1 : 0.05] }, cuerpo: { y: 0, pitch: 0, roll: 0 } });
+    this.cara.update(t, this.modo === "anillo" ? "juego" : "alegria", Math.max(0, t - this.caraT));
+    this.caraT = t;
   }
 }

@@ -10,6 +10,7 @@ import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { enLaBajada, type P3 } from "@modules/sanctuary-one/domain/anaconda";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { FiguraMorfologica } from "./morfologia";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /**
  * THE GIANT PIG IN SANCTUARY 1 (T63, D67, D80, D85, D93; docs/design/cerdo-gigante.md): its embryo in the amniotic sac
@@ -68,7 +69,7 @@ export class CerdoVivos {
   /** D127: the newborn's umbilical cord, hanging from its belly. */
   private readonly cordon: THREE.Mesh;
   private readonly m4 = new THREE.Matrix4();
-  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean; forma: number }>();
+  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean; forma: number; cara: CaraExpresiva | undefined; caraT: number }>();
   private readonly cam = new THREE.Vector3();
   private readonly caja = new THREE.Box3();
   private readonly tmp = new THREE.Vector3();
@@ -141,14 +142,14 @@ export class CerdoVivos {
     camera.getWorldPosition(this.cam);
     const cerca = (p: THREE.Vector3) => p.distanceTo(this.cam) < LEJOS;
     this.embrionEn(k, t);
-    for (const [n, v] of this.gigantes) if (!vivos.has(n)) (v.fig.dispose(), this.gigantes.delete(n));
+    for (const [n, v] of this.gigantes) if (!vivos.has(n)) (v.cara?.dispose(), v.fig.dispose(), this.gigantes.delete(n));
     for (const [n, a] of vivos) {
       let v = this.gigantes.get(n);
       if (!v) {
         const fig = new FiguraMorfologica(CERDO);
         fig.root.name = `cerdo-gigante-${n}`;
         this.g.add(fig.root);
-        v = { fig, cambio: 1, visto: false, forma: -1 };
+        v = { fig, cambio: 1, visto: false, forma: -1, cara: undefined, caraT: t };
         this.gigantes.set(n, v);
       }
       // Its form changes with the spell: the giant grows from small in a second and a half (as the masters').
@@ -160,13 +161,22 @@ export class CerdoVivos {
       const e = 0.05 + 0.95 * (1 - (1 - v.cambio) ** 3);
       v.fig.root.scale.setScalar(a.largo * e);
       // D127: a piglet keeps its newborn's proportions (big head, long legs), growing into the grown pig's.
-      const t = Math.round(Math.min(1, Math.max(0, (a.largo - RECIEN_NACIDO_M) / (ADULTO_M - RECIEN_NACIDO_M))) * 50) / 50;
-      if (t !== v.forma) (v.forma = t), v.fig.remodelar(esqueletoFeto(CERDO.esqueleto, formaCria(t)));
+      const f = Math.round(Math.min(1, Math.max(0, (a.largo - RECIEN_NACIDO_M) / (ADULTO_M - RECIEN_NACIDO_M))) * 50) / 50;
+      if (f !== v.forma) {
+        v.forma = f;
+        v.fig.remodelar(esqueletoFeto(CERDO.esqueleto, formaCria(f)));
+        // O14: its face on its head as it is now.
+        v.cara?.dispose();
+        v.cara = caraDeFigura(v.fig, { largoM: a.largo, semilla: n });
+      }
       // Swimming: its back out of the water (pigs swim well; real), the rest under it.
       v.fig.root.position.set(a.x, WATER_Y - a.largo * e * 0.32, a.z);
       v.fig.root.rotation.y = a.yaw;
       // Giant, it is seen from afar: its pose always (it is one figure).
       v.fig.aplicar(poseAccion(CERDO, a.accion, t + n));
+      // O14: glad, at play following the anaconda (its emblem's game, fauna/domain/expresion.ts).
+      v.cara?.update(t, "juego", Math.max(0, t - v.caraT));
+      v.caraT = t;
     }
   }
 

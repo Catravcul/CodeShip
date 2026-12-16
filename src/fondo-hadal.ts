@@ -6,11 +6,13 @@ import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
 import { CHIMENEAS_HADAL, ESPECIES_HADAL, FIJOS_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, escalaHadal, especieHadal, faunaHadalPlan, fijoHadal, largoDibujoHadal, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { colocarFijosHadal, colocarXenofioforos, llegadaFondo, type FijoColocado } from "@modules/aerial-sanctuary/application/fondo-rico";
 import { TIPOS_TERRENO, alturaFosa, alturaVolcan, sueloFondo, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
-import { FENOMENOS_BORDE, LIMITES_FONDO, OLA_TECHO } from "@modules/aerial-sanctuary/data/limites-fondo";
-import { dentroDelTope, empujeBorde, radioTope } from "@modules/aerial-sanctuary/domain/limites-fondo";
-import { ProteccionViva, vaiven } from "@modules/protecciones/application/proteccion-viva";
-import { proteccion } from "@modules/protecciones/data/protecciones";
-import { TorbellinosVista } from "./adapters/three/fondo-torbellinos";
+import { FENOMENOS_BARRERA } from "@modules/aerial-sanctuary/data/limites-fondo";
+import { radioTopeBarrera } from "@modules/protecciones/domain/barrera-esferica";
+import { vaiven } from "@modules/protecciones/application/proteccion-viva";
+import { BarreraViva, type PasoBarrera } from "@modules/protecciones/application/barrera-viva";
+import { barreraDe } from "@modules/protecciones/data/protecciones";
+import { CorrienteVista } from "./adapters/three/fondo-torbellinos";
+import { BarreraVista } from "./adapters/three/fondo-barrera";
 import { puntosRedondos } from "./adapters/three/puntos-redondos";
 import { CampoChimeneas } from "./adapters/three/fondo-chimeneas";
 import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
@@ -39,6 +41,8 @@ import { NidoBorron } from "./s2-nido-borron";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { caraDeFigura } from "./adapters/three/cara-expresiva";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
 import { LETRAS_NADO_FONDO, NadoFondo } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -81,10 +85,11 @@ const DIA_POR_S = 1 / 2400;
 /** J1: cada capa de las olas internas, una rejilla de partículas de 110 m alrededor de ella (nuestro). */
 const OLA_LADO = 56;
 const OLA_ANCHO = 110;
-/** Las láminas que se dibujan: las tres olas internas (J1) y, arriba, la gran ola interna del borde (Berón 2026-12-16). */
-const CAPAS_VISTAS = [...CAPAS_OLAS, OLA_TECHO] as const;
-/** O7: la gran ola, una lámina más ancha (480 m) para que se vea ondular entera (una ola de 320 m); las de J1, 110 m. */
-const rejillaOla = (c: (typeof CAPAS_VISTAS)[number]): { lado: number; ancho: number } => (c === OLA_TECHO ? { lado: 110, ancho: 480 } : { lado: OLA_LADO, ancho: OLA_ANCHO });
+/**
+ * Las láminas que se dibujan: las tres olas internas (J1). O13: fuera la de la gran ola del borde (desde arriba se veía
+ * «un cuadrado de burbujas»): el borde es ahora la barrera esférica.
+ */
+const CAPAS_VISTAS = CAPAS_OLAS;
 /** La meseta de fuera de la fosa: celdas de 40 m alineadas con el borde de la malla fina (nuestro). */
 const MESETA_PASO = 40;
 
@@ -153,11 +158,12 @@ class FondoHadal implements EscenaCompuerta {
   private burbujas?: THREE.Points;
   private ceniza?: THREE.Points;
   private readonly olas: THREE.Points[] = [];
-  /** Berón 2026-12-16: los torbellinos del borde y si ya se avisó de ellos (o de la gran ola, o de tocar al guardián). */
-  private torbellinos!: TorbellinosVista;
-  /** O7: el último nivel de la escalada que se avisó (0 en la calma). */
-  /** O7b: la escalada de la protección (sus textos, en protecciones/data/protecciones.ts «fondo»). */
-  private readonly proteccion = new ProteccionViva(proteccion("fondo").limite, proteccion("fondo").textos);
+  /** O7: la corriente de sedimento y plancton alrededor de ella en cuanto la barrera la mece. */
+  private corriente!: CorrienteVista;
+  /** O13: la barrera esférica, dibujada (la pared de agua turbia que no deja ver lo de detrás). */
+  private barreraVista!: BarreraVista;
+  /** O13: la barrera en vivo (sus textos, en protecciones/data/protecciones.ts «fondo»): la usa también `NadoFondo`. */
+  private readonly barrera = new BarreraViva(barreraDe("fondo").barrera, barreraDe("fondo").textos);
   /** O7: lo que la mece ahora la corriente del borde (0–1, suavizado). */
   private mece = 0;
   private avisoGuardian = false;
@@ -168,6 +174,9 @@ class FondoHadal implements EscenaCompuerta {
   private pitch = -0.15;
   private sube = 0;
   private toastS = 0;
+  /** O13: los mensajes de la barrera, en la esquina (palabras sin fondo, como el HUD de la esquina: ui/corner-hud.ts). */
+  private readonly esquina = document.createElement("div");
+  private esquinaS = 0;
   private t = 0;
   private cerca = false;
   private prev = new THREE.Vector3();
@@ -185,6 +194,9 @@ class FondoHadal implements EscenaCompuerta {
     f.root.name = "emblema-pez-borron";
     // B8: sculpted as it is in its water (data/morfologia/esculturas.ts): big head, tadpole body, loose pink-grey skin.
     const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
+    // O14: its face (fauna/domain/expresion.ts), glowing a little as the guardian's does, at play while it plays.
+    const cara = caraDeFigura(f, { largoM: PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, escultura: ESCULTURA_BORRON, mallas: [cuerpo.root], linea: 0xffc8d8, brillo: 0xd07890, semilla: 2.1 });
+    let caraT = 0;
     const animar = (t: number): void => {
       const p = poseDeBolas(enLaEstela(EMBLEMA_FONDO_S2).cuerpo(t));
       f.root.position.set(p.x, p.y, p.z);
@@ -193,6 +205,8 @@ class FondoHadal implements EscenaCompuerta {
       // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
       f.root.position.y = p.y - f.altura;
       cuerpo.update();
+      cara.update(t, emocionDeRonda(this.guardian.estado.fase), Math.max(0, t - caraT));
+      caraT = t;
     };
     return { f, root: f.root, cuerpo, animar };
   })();
@@ -225,9 +239,12 @@ class FondoHadal implements EscenaCompuerta {
     s.add(this.pleno);
     s.add(this.fondo(), this.meseta(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo());
     s.add(this.guardian.root, this.borron.root, this.nidoBorron.root);
+    this.barreraVista = new BarreraVista(this.barrera.barrera, barreraDe("fondo").paleta);
+    s.add(this.barreraVista.root);
     {
+      // O13: the barrier's wall seen from anywhere inside, even from its far side.
       const R = this.guardian.ronda;
-      host.camera.far = Math.max(host.camera.far, R.radio + R.largo + 1000);
+      host.camera.far = Math.max(host.camera.far, R.radio + R.largo + 1000, this.barreraVista.alcance);
       host.camera.updateProjectionMatrix();
     }
     const v = this.volcan();
@@ -247,7 +264,7 @@ class FondoHadal implements EscenaCompuerta {
       this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
       this.nadadora.name = "nadadora";
       this.nadadora.add(this.yo.root);
-      this.nado = new NadoFondo(sueloFondo, llegadaFondo().x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, llegadaFondo().z, this.yaw, host.marchas);
+      this.nado = new NadoFondo(sueloFondo, llegadaFondo().x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, llegadaFondo().z, this.yaw, host.marchas, this.barrera);
       this.nadadora.position.set(this.nado.body.x, this.nado.body.y, this.nado.body.z);
       this.prev.copy(this.nadadora.position);
       this.pitch = -0.25;
@@ -320,10 +337,9 @@ class FondoHadal implements EscenaCompuerta {
     this.nieve.frustumCulled = false;
     s.add(this.nieve);
     this.capasOlas(dpr);
-    // Berón 2026-12-16: los torbellinos del borde (data/limites-fondo.ts), en vez de una pared.
-    // O7: más grandes y vistos de más lejos; y la corriente alrededor de ella (`estela`) en cuanto la mece.
-    this.torbellinos = new TorbellinosVista(proteccion("fondo").limite, sueloFondo, puntosRedondos({ size: 2.6, vertexColors: true }, 24 * dpr), puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr));
-    s.add(this.torbellinos.points, this.torbellinos.estela);
+    // O7: la corriente alrededor de ella (`estela`) en cuanto la mece. O13: sin las columnas de los torbellinos.
+    this.corriente = new CorrienteVista(sueloFondo, puntosRedondos({ size: 0.45, vertexColors: true }, 10 * dpr), barreraDe("fondo").paleta);
+    s.add(this.corriente.estela);
     this.montarUi();
     // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
     // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
@@ -371,14 +387,14 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   /**
-   * Berón 2026-12-16 («no me puedo acercar a tocarlo»): el sitio llega hasta los torbellinos del borde, más allá del
+   * Berón 2026-12-16 («no me puedo acercar a tocarlo»): el sitio llega hasta la barrera del borde (O13: su esfera), más allá del
    * guardián. Fuera de la malla fina de la fosa, la meseta que hay sobre sus paredes, en celdas de 40 m (alineadas con
    * el borde de la malla fina) hasta pasado el tope; las de dentro de la malla fina no se ponen.
    */
   private meseta(): THREE.Mesh {
     const hx = FOSA.fondoHalfX + 360;
     const hz = FOSA.fondoHalfZ + 440;
-    const R = radioTope(LIMITES_FONDO) + 120;
+    const R = radioTopeBarrera(this.barrera.barrera) + 120;
     const n = Math.ceil((R + 20) / MESETA_PASO);
     const lado = 2 * n + 1;
     const xs: number[] = [];
@@ -703,7 +719,8 @@ class FondoHadal implements EscenaCompuerta {
    */
   private capasOlas(dpr: number): void {
     for (const c of CAPAS_VISTAS) {
-      const { lado, ancho } = rejillaOla(c);
+      const lado = OLA_LADO;
+      const ancho = OLA_ANCHO;
       const n = lado * lado;
       const paso = ancho / lado;
       const pos = new Float32Array(n * 3);
@@ -715,7 +732,7 @@ class FondoHadal implements EscenaCompuerta {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       // The giant wave of the edge, denser-looking and bluer (Berón 2026-12-16: a natural limit you can see).
-      const p = new THREE.Points(g, c === OLA_TECHO ? puntosRedondos({ color: 0xa8d4f0, size: 3, opacity: 0.95 }, 12 * dpr) : puntosRedondos({ color: 0xd4dee2, size: 0.3, opacity: 0.85 }, 5 * dpr));
+      const p = new THREE.Points(g, puntosRedondos({ color: 0xd4dee2, size: 0.3, opacity: 0.85 }, 5 * dpr));
       p.frustumCulled = false;
       p.name = `ola-interna-${c.id}`;
       this.olas.push(p);
@@ -756,8 +773,17 @@ class FondoHadal implements EscenaCompuerta {
     this.hechizosEl.className = "fondo-hadal-hechizos";
     this.hechizosEl.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;gap:4px;font-size:12px";
     // A5 (Berón 2026-12-14): no button of its own; its guide is on top of the ship's Mapa («−»).
-    u.append(this.hud, this.hechizosEl, this.toast, this.hoja);
+    this.esquina.className = "fondo-hadal-esquina";
+    this.esquina.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 124px);max-width:62%;font-size:12px;line-height:1.3;text-shadow:0 1px 2px #000,0 0 6px #000;opacity:0;transition:opacity .4s";
+    u.append(this.hud, this.hechizosEl, this.esquina, this.toast, this.hoja);
     this.host.root.appendChild(u);
+  }
+
+  /** O13: un mensaje de la barrera en la esquina (sin tarjeta), `s` segundos. */
+  private decirEnLaEsquina(t: string, s = 6): void {
+    this.esquina.textContent = t;
+    this.esquina.style.opacity = "1";
+    this.esquinaS = s;
   }
 
   private say(t: string, s = 4): void {
@@ -781,9 +807,9 @@ class FondoHadal implements EscenaCompuerta {
 <p><b>Las chimeneas</b>, a escala real: un campo como el E2 de la dorsal de Escocia del Este (chimeneas de 2 a ${CHIMENEAS_HADAL.alturaE2.value} m, humo negro a ~350 °C; real) alrededor de una torre de ${CHIMENEAS_HADAL.torre.value} m como Godzilla (la mayor vista, en el Pacífico: licencia). El humo negro son sulfuros que precipitan al tocar el agua fría; a su pie, derrubios de sulfuro y un halo de tapetes de bacterias. Gusanos tubícolas no hay: en estas fuentes no se han visto (mandan el cangrejo yeti Kiwa, lapas y percebes).</p>
 <p><b>El volcán</b>, del tamaño del cono de la caldera Kemp de este mismo arco (~${fmt(VOLCAN_SUBMARINO.tamano.value.altoM)} m de alto y ~${fmt(VOLCAN_SUBMARINO.tamano.value.anchoM)} m de ancho; real), en erupción como West Mata (2009), el primero que se vio en erupción en el fondo (licencia aquí): un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
 <p><b>Las olas internas.</b> Donde un agua más densa queda bajo otra (aquí, el agua antártica de fondo), su límite ondula: olas lentas de decenas de metros. Se ven en las láminas de partículas (${CAPAS_OLAS.map((c) => `${c.nombre.toLowerCase()}, a ~${fmt(c.alturaM)} m`).join("; ")}) que suben y bajan; de verdad tardan una o dos horas, aquí ${OLAS_INTERNAS.rapidez} veces más deprisa.</p>
-<p><b>Hasta dónde se nada: la protección del santuario.</b> No hay paredes: en el borde, una corriente artificial (la protección del santuario 2) imita un anillo de torbellinos que levanta el sedimento y enciende el plancton, y arriba la gran ola interna. Va en escalada: primero el agua te mece y te empuja suave, luego los torbellinos te empujan hacia dentro y de lado, y al final te devuelven; arriba, la ola te baja. Los animales nunca entran en ella. Cuanto más entras, más fuerte; a tu marcha te paras donde la corriente te iguala. Todo el guardián ronda dentro, en agua tranquila: el Mapa te lleva bajo su vientre. Los fenómenos son reales (${FENOMENOS_BORDE.torbellinos.value}; ${FENOMENOS_BORDE.olaGigante.value}); su fuerza y su anillo, ficción.</p>
+<p><b>Hasta dónde se nada: la protección del santuario.</b> Como la nave, el fondo está dentro de una esfera: una barrera de agua turbia, artificial (la protección del santuario 2), hecha de masas de agua que chocan y se funden y cambian hacia dónde empujan. Va en escalada: primero te arrastra débilmente, hacia un lado u otro; luego te expulsa hacia dentro, cada vez más (a tu marcha te paras donde te iguala: se lucha, pero no se gana); y si llegas a su capa de fuera te lanza de vuelta a toda velocidad. No deja ver lo que hay al otro lado, y los animales nunca entran en ella. Todo el guardián ronda dentro, en agua tranquila: el Mapa te lleva bajo su vientre. Lo que imita es real (${FENOMENOS_BARRERA.remolinos.value}; ${FENOMENOS_BARRERA.maelstrom.value}; ${FENOMENOS_BARRERA.turbidez.value}); la esfera y su fuerza, ficción.</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales, dibujados al doble como toda la flora y la fauna de fuera. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
-<p><small>${TIPOS_TERRENO[0]!.source}<br>${CHIMENEAS_HADAL.alturaE2.source}<br>${CHIMENEAS_HADAL.torre.source}<br>${CHIMENEAS_HADAL.gusanosTubicolas.source}<br>${VOLCAN_SUBMARINO.tamano.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FENOMENOS_BORDE.torbellinos.source}<br>${FENOMENOS_BORDE.olaGigante.source}<br>${FOSA.source}</small></p>` };
+<p><small>${TIPOS_TERRENO[0]!.source}<br>${CHIMENEAS_HADAL.alturaE2.source}<br>${CHIMENEAS_HADAL.torre.source}<br>${CHIMENEAS_HADAL.gusanosTubicolas.source}<br>${VOLCAN_SUBMARINO.tamano.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FENOMENOS_BARRERA.remolinos.source}<br>${FENOMENOS_BARRERA.maelstrom.source}<br>${FENOMENOS_BARRERA.turbidez.source}<br>${FOSA.source}</small></p>` };
   }
 
 
@@ -842,9 +868,12 @@ class FondoHadal implements EscenaCompuerta {
     }
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
+    // O13: what the barrier did this frame (swimming, `NadoFondo` steps it; otherwise, here).
+    let prot: PasoBarrera | undefined;
     if (this.nado && !yendo) {
       // T117 (D154): a nado, la física de nado de la nave (mirar arriba o abajo la sube o la baja), A/X en vertical.
       const b = this.nado.paso(dt, { forward: mv.forward, right: mv.right, yaw: this.yaw, pitch: this.pitch, sube: this.sube });
+      prot = this.nado.ultimo;
       sub.position.set(b.x, b.y, b.z);
     } else if (this.nado) {
       const p = this.nado.body;
@@ -860,11 +889,12 @@ class FondoHadal implements EscenaCompuerta {
       sub.position.z += (fz * adelante + fx * mv.right) * v * dt;
       sub.position.y += this.sube * v * 0.6 * dt;
       if (h?.y !== undefined) sub.position.y += Math.sign(h.y - sub.position.y) * Math.min(Math.abs(h.y - sub.position.y), v * dt);
-      // Berón 2026-12-16: no box: the edge's whirlpools and the giant internal wave push the submarine back too.
-      const e = empujeBorde(LIMITES_FONDO, sub.position.x, sub.position.y, sub.position.z);
-      const q = dentroDelTope(LIMITES_FONDO, sub.position.x + e.x * dt, sub.position.y + e.y * dt, sub.position.z + e.z * dt);
+      // O13: no box: the spherical barrier drags, expels and flings the submarine too.
+      prot = this.barrera.paso(dt, sub.position);
+      const q = this.barrera.llevar(sub.position, prot.empuje, dt);
       sub.position.set(q.x, Math.max(sueloFondo(q.x, q.z) + 0.2, q.y), q.z);
     }
+    prot ??= this.barrera.paso(dt, sub.position);
     // La figura mira a +z con rumbo 0; el submarino, a −z.
     sub.rotation.y = nado ? this.yaw + Math.PI : this.yaw;
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
@@ -904,8 +934,7 @@ class FondoHadal implements EscenaCompuerta {
     const o = this.primera ? cam.position : sub.position;
     cam.lookAt(o.x + fx * 24 * cp, o.y + Math.sin(this.pitch) * 24, o.z + fz * 24 * cp);
     // O7: the edge's current rocks her and the camera, more and more as she goes in (it eases in and out: no jolt).
-    // O7b: the same escalation and sway as every sanctuary's protection (protecciones/application/proteccion-viva.ts).
-    const prot = this.proteccion.paso(dt, sub.position);
+    // O7b: the same sway as every sanctuary's protection (protecciones/application/proteccion-viva.ts).
     this.mece = prot.mece;
     if (this.mece > 1e-3) {
       const v = vaiven(this.mece, this.t);
@@ -955,7 +984,6 @@ class FondoHadal implements EscenaCompuerta {
     na.needsUpdate = true;
     // J1: las olas internas: cada lámina, alrededor de ella, a la altura de su límite en ese punto y ese segundo.
     CAPAS_VISTAS.forEach((c, k) => {
-      const OLA_ANCHO = rejillaOla(c).ancho;
       const oa = this.olas[k]!.geometry.getAttribute("position") as THREE.BufferAttribute;
       for (let i = 0; i < oa.count; i++) {
         let x = oa.getX(i);
@@ -980,12 +1008,11 @@ class FondoHadal implements EscenaCompuerta {
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
-    // Berón 2026-12-16: the edge (whirlpools and the giant wave) and touching the guardian.
-    this.torbellinos.update(this.t, sub.position);
-    // O7: the sanctuary's protection, in escalation: it rocks her, then pushes, then turns her back; each step said once.
-    const P = sub.position;
-    this.torbellinos.corriente(dt, P, this.mece, prot.empuje);
-    if (prot.aviso) this.say(prot.aviso, 5);
+    // O13: the barrier's wall (its water masses, with the same clock as its push) and the current round her; each zone
+    // said once in the corner as she enters it.
+    this.barreraVista.update(this.barrera.t, this.mece, sub.position);
+    this.corriente.corriente(dt, sub.position, this.mece, prot.empuje);
+    if (prot.aviso) this.decirEnLaEsquina(prot.aviso, 6);
     const toca = distanciaAlGuardian(this.t, sub.position, this.guardian.ronda) < 6;
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);
     this.avisoGuardian = toca;
@@ -1014,6 +1041,10 @@ class FondoHadal implements EscenaCompuerta {
     if (cerca !== this.cerca) {
       this.cerca = cerca;
       RootMenu.interact(cerca ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+    }
+    if (this.esquinaS > 0) {
+      this.esquinaS -= dt;
+      if (this.esquinaS <= 0) this.esquina.style.opacity = "0";
     }
     if (this.toastS > 0) {
       this.toastS -= dt;

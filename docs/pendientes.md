@@ -18,6 +18,10 @@ cada animal y packs/rebaños que pedí».
   excepción con su porqué. Puestos: el grimorio en el Sol, la nave y la estación (sin el magnate también) y el
   microcosmos; las marchas en el microcosmos (en vez de B «Correr»). Excepciones: la Vista en la sabana (sin figura,
   primera persona), el Mapa en el microcosmos (se sale por el portal), las marchas en 0 g (reglas §2.6) y los duelos.
+- [x] **N4** · Sin excepciones (Berón 11:12: «hasta ahora no he planteado ninguna excepción… las marchas son para
+  cualquier movimiento… los duelos… también son globales»): la Vista en la sabana (tercera persona, la misma figura),
+  las marchas en 0 g (nave y estación), el Mapa en el microcosmos y los siete controles en los dos duelos. La guarda
+  solo admite una excepción si la marca Berón, con su cita.
 - [x] **N2** · La revisión de cada especie y de cada grupo (solitario, pareja, familia, manada, rebaño, banco, colonia):
   su grupo real, con fuente, y cómo va en escena, con su guarda ([fauna-grupos.md](design/fauna-grupos.md),
   `fauna/application/grupos-escena.test.ts`). Arreglado: los osos (6 en una osera → tres osas con su osezno), las

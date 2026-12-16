@@ -25,7 +25,9 @@ como `sabana-serengeti.ts` (con sus especies en la librería de morfología y su
 Un trozo aparte (`import()`, como los microcosmos): el **Mapa del 1** tiene sus sitios en el chip «Sabana del
 Serengeti»; «Ir» a uno carga la sabana con su **portada** (el deinoterio sobre el marco) y la deja allí; «Ir» a
 cualquier lugar del santuario de hielo la trae de vuelta. «Personajes» lleva al deinoterio y al pangolín. Se anda en
-primera persona (6 m/s, nuestro: mide 15 km). Mientras está allí, el hielo espera como estaba.
+primera persona (6 m/s, nuestro: mide 15 km), o en tercera con la Vista (la captura o V, Berón 2026-12-16: «que en
+la sabana no hayan vistas es un error»): la misma figura del hielo, detrás de ella a su distancia, andando, corriendo
+o volando con su animación. Mientras está allí, el hielo espera como estaba.
 
 | Lo que hay | Real | Fuente |
 | --- | --- | --- |

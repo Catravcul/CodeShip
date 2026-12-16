@@ -218,6 +218,26 @@ El recorrido PX-02 la cruza solo con toques visibles (etiqueta del lanzador, su 
 - `src/adapters/three/interior/hop-control.ts` (saltos encadenados, rutas, trepar), `zones.ts` (etiquetas, toques, botones), `spoke.ts` (lanzadores y redes), `zero-g-body.ts` (escaleras).
 - Pruebas: `hops.test.ts`, `spine.test.ts` (ING-05 a ING-08). Recorrido PX-02.
 
+## Las marchas en 0 g (2026-12-16)
+
+Berón: «las marchas son para cualquier movimiento, nado, caminar, volar, etc.» (sin excepciones). Dentro de la nave
+(el puente y la cabina del LM, `walk-room.ts`) y de la estación (`station-interior.ts`) el mando tiene **L «Marcha −»
+y R «Marcha +»** (`gearMoves`, teclas `[` `]`) y la marcha escrita sobre el joystick (`showGears`, «x1»… «x9»). Es la
+escalera de siempre (`GEARS`: x1, x3, x6, x9; `gearShift`). No es correr ni saltar (reglas §2.6): multiplica la
+velocidad de **sus propios movimientos** en 0 g (`iva.ts` `inGear`, `IvaIntent.gear`):
+
+| Movimiento | x1 (real) | x3 | x9 |
+| --- | --- | --- | --- |
+| Planeo de un salto (flechas o «Ir») | 0,6–1,2 m/s (`hopSpeed`) | 1,8–3,6 m/s | 5,4–10,8 m/s |
+| Impulso libre suave / fuerte | 0,5 / 1,0 m/s | 1,5 / 3,0 m/s | 4,5 / 9,0 m/s |
+| Mano a mano / escalera | 0,3 / 0,6 m/s | 0,9 / 1,8 m/s | 2,7 / 5,4 m/s |
+| Saltos del puente y del LM (`roomHopAt`) | 0,6–1,2 m/s | ×3 | ×9 |
+
+x1 es el ritmo real (Skylab, Mir: arriba); las demás son ficción, como en tierra y en el aire. La pausa de apuntar
+(0,25 s) no cambia, y **el lanzador** de la espina va a su velocidad (es un muelle, no ella). Un salto en curso termina a
+la marcha con que empezó: la nueva vale desde el siguiente impulso. Pruebas: `iva.test.ts` y `room-hops.test.ts`
+(«las marchas en 0 g»).
+
 ## Fase B (más detallada)
 
 ### Ya hecho (dentro del mismo dominio)

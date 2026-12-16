@@ -356,8 +356,8 @@ cuidado por los miembros del santuario imagino que podría tener más riqueza de
   de 70 m (más 40 largos) de la cámara; la luz, un `Points` (una llamada; los lejanos se ven por su luz, como a oscuras).
   La cadena con 180 decide en ~1,3 ms cada 0,25 s (60: ~0,4 ms; medido en Node), el `Ecosystem` compartido sin tocar.
 - **Prueba común** (`fauna/application/censo-areas.ts`): cada área de fauna de base (las del registro de tallas, también
-  las futuras) tiene su censo con al menos K × personas; la sabana del 1, pendiente (107 animales por sitio, sin contar
-  personas). ![El fondo junto a la compuerta](../screenshots/k10-fondo-rico.jpg)
+  las futuras) tiene su censo con al menos K × personas; la sabana del 1, desde el 2026-12-16 con 171 (antes 107). El
+  ×3 del fondo cuidado, aceptado por Berón (2026-12-16 08:18: «vale»). ![El fondo junto a la compuerta](../screenshots/k10-fondo-rico.jpg)
 
 
 - **Recorrido PX-53** (`tools/experiencia/s2-planta.mjs`, D6): Mapa → una sala de la planta (cruza la compuerta, frente a su

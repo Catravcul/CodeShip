@@ -190,8 +190,9 @@ export class CerdoVivos {
       // A glow of its own, so it is seen in the globe's dark water through the sac (D104).
       m.emissive.set(0x3a2420).multiplyScalar(0.6 + 0.6 * p.palido);
     }
-    // Curled in the sac, lying on its side; born (D80), it swims down the globe's nozzle, on its axis, to the sea's
-    // surface under it (its back out of the water), and from there it swims on (its giant form, update).
+    // Curled in the sac, lying on its side; born (D80), it swims down the sphere, on its axis, out of its bottom and
+    // drops through the air to the sea's surface under it (the sphere floats, Berón 2026-12-16: its back out of the
+    // water), and from there it swims on (its giant form, update).
     const mar = -largo * 0.32;
     const y = p.curl > 0.5 ? this.saco.position.y - largo * 0.25 : this.saco.position.y + (mar - this.saco.position.y) * p.sale;
     fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);

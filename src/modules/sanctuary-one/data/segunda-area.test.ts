@@ -86,6 +86,8 @@ describe(`K7: la segunda área del 1 (${B.nombre})`, () => {
     }
     expect(meses.size).toBe(M.camino.length);
     for (const f of B.fauna.filter((q) => q.migra)) expect(f.sitio, f.id).toBe("migracion");
+    // Berón 2026-12-16 («no veo las marchas»): la marcha se ve como tal, apretada: un animal cada pocos metros.
+    for (const f of B.fauna.filter((q) => q.migra)) expect((largoCamino(M) * M.largo) / f.n, f.id).toBeLessThan(20);
   });
 
   it("los tratos con ella (K4): los que atacan avisan antes, nadie manda a la cama de un golpe, todos con fuente", () => {

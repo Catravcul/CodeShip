@@ -7,7 +7,7 @@ import { model } from "./catalog";
 import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, RECORRIDO_ANACONDA, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
 import { DERIVA, VARADO, bergSolids } from "./iceberg";
 import { DRIFT } from "./paisaje";
-import { ESFERA, GLOBE, GLOBE_CELL, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
+import { ESFERA, ESFERA_ALTO, GLOBE, GLOBE_CELL, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { EGG, ML_ADULTO, RECIEN_NACIDO_M, span } from "../domain/pulpo";
 import { LOMO, anchoA, cabeHolgada, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
@@ -68,7 +68,7 @@ describe("el mapa en anillos", () => {
     }
   });
 
-  it("K9: la esfera flota en el mar entre los casquetes; ese mar queda libre (la polinia y su banquisa)", () => {
+  it("K9: la esfera flota en el aire sobre el mar entre los casquetes; ese mar queda libre (la polinia y su banquisa)", () => {
     // The sea between the caps: open water, never on a cap.
     expect(GLOBE.seaArea).toBeGreaterThan(Math.PI * 120 * 120);
     for (const c of GLOBE.sea) {
@@ -77,11 +77,15 @@ describe("el mapa en anillos", () => {
       const z = (j + 0.5) * GLOBE_CELL;
       for (const [n, l] of LOBES.entries()) if (l.r > 0) expect(Math.hypot(x - l.x, z - l.z), `${c} / ${l.name}`).toBeGreaterThan(lobeRadius(l, n, x, z));
     }
-    // At the water: a small mouth inside that sea (the globe's foot was 6/10 of it until K9); one body with the sea.
-    const foot = GLOBE.layers.find((l) => l.y0 <= WATER_Y && l.y1 > WATER_Y)!;
+    // Berón 2026-12-16 («flota»): in the air, its bottom ESFERA_ALTO over the water, right over that sea (its lowest
+    // layer, small against it: the globe's foot was 6/10 of it until K9).
+    const foot = GLOBE.layers[0]!;
+    expect(foot.y0).toBe(ESFERA_ALTO);
+    expect(foot.y0 - WATER_Y).toBeGreaterThan(2 * GLOBE_CELL);
     expect((foot.cells.size * GLOBE_CELL * GLOBE_CELL) / GLOBE.seaArea).toBeLessThan(0.15);
     for (const c of foot.cells) expect(GLOBE.sea.has(c), c).toBe(true);
-    expect(GLOBE.layers[0]!.y0).toBeLessThan(WATER_Y);
+    // Between the sea and its bottom, air: no water there.
+    expect(globeDepth(GLOBE.x, (WATER_Y + ESFERA_ALTO) / 2, GLOBE.z)).toBe(0);
   });
 
   it("K9: una esfera sola, sin boquilla, que se abre y se cierra como una esfera del tamaño del cerdo hasta nacer", () => {
@@ -150,7 +154,7 @@ describe("el mapa en anillos", () => {
     expect(wet(G.huevo.x, G.huevo.y, G.huevo.z)).toBe(true);
   });
 
-  it("el agua del globo son sus celdas, capa a capa (se nada en ella desde el mar hasta arriba)", () => {
+  it("el agua del globo son sus celdas, capa a capa (se nada en ella desde su fondo hasta arriba)", () => {
     const water = L.world.waters.filter((w) => w.area === AQUARIUM_AREA);
     for (const l of GLOBE.layers) {
       const boxes = water.filter((w) => w.yBottom === l.y0);
@@ -158,8 +162,8 @@ describe("el mapa en anillos", () => {
       expect(sum, String(l.y0)).toBeCloseTo(l.cells.size * GLOBE_CELL * GLOBE_CELL);
       expect(layerBoxes(l).length, String(l.y0)).toBe(boxes.length);
     }
-    // Straight up its middle there is water all the way to the top.
-    for (let y = 0; y < GLOBE.topY - GLOBE_CELL; y += 4) expect(water.some((w) => w.yBottom <= y && w.yTop > y && GLOBE.x > w.x0 && GLOBE.x < w.x1 && GLOBE.z > w.z0 && GLOBE.z < w.z1), String(y)).toBe(true);
+    // Straight up its middle there is water all the way to the top (from its bottom: it floats, Berón 2026-12-16).
+    for (let y = ESFERA_ALTO; y < GLOBE.topY - GLOBE_CELL; y += 4) expect(water.some((w) => w.yBottom <= y && w.yTop > y && GLOBE.x > w.x0 && GLOBE.x < w.x1 && GLOBE.z > w.z0 && GLOBE.z < w.z1), String(y)).toBe(true);
     expect(globeTopAt(GLOBE.x, GLOBE.z)).toBeCloseTo(GLOBE.topY, -1);
   });
 
@@ -209,12 +213,12 @@ describe("el mapa en anillos", () => {
     // Near its top, shallow.
     expect(globeDepth(GLOBE.x, GLOBE.topY - 4, GLOBE.z)).toBeLessThanOrEqual(8);
   });
-  it("se nada desde el mar hasta dentro del globo, mirando arriba (Berón 2026-11-22: «en el globo de agua no puedo nadar»)", () => {
+  it("se nada desde su fondo hasta arriba del globo, mirando arriba (Berón 2026-11-22: «en el globo de agua no puedo nadar»; 2026-12-16: flota, se llega volando)", () => {
     const L = buildS1Layout(1);
     const ix = new WalkIndex(L.world);
-    let y = -3;
+    let y = ESFERA_ALTO + 3;
     const w = new FreeWalk((x, z) => ix.near(x, z, y), { walk: 1.6, swim: 1.2 }, 0);
-    let b: Body = { x: GLOBE.x + 4, y: -3, z: GLOBE.z + 4, motion: "agua", area: AQUARIUM_AREA };
+    let b: Body = { x: GLOBE.x + 4, y, z: GLOBE.z + 4, motion: "agua", area: AQUARIUM_AREA };
     for (let t = 0; t < 60; t += 0.1) {
       const c = w.carry(0.1, b);
       b = c.body;
@@ -222,7 +226,7 @@ describe("el mapa en anillos", () => {
       if (!c.busy) b = w.move(0.1, b, { forward: 1, right: 0, yaw: 0, pitch: 1.4, run: true });
     }
     expect(b.motion).toBe("agua");
-    expect(b.y).toBeGreaterThan(100);
+    expect(b.y).toBeGreaterThan(ESFERA_ALTO + 100);
   });
   it("los casquetes y la isla, más grandes y cerca de los árboles (T27, D4 y D6): su orilla de fuera a CAPS_OUT, el hielo 1,69 veces su área de Cold Sanctuary", () => {
     const caps = new Map<string, number>();

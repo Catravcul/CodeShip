@@ -26,9 +26,9 @@ describe("K10: el mínimo de animales por persona, en cada área de fauna de bas
     });
   }
 
-  it("las pendientes dicen por qué (y se le preguntan a Berón): hoy, solo la sabana", () => {
+  it("las pendientes dicen por qué (y se le preguntan a Berón): hoy, ninguna", () => {
     const pend = Object.entries(CENSO_AREAS).filter(([, c]) => typeof c !== "function");
-    expect(pend.map(([id]) => id)).toEqual(["s1:sabana"]);
+    expect(pend.map(([id]) => id)).toEqual([]);
     for (const [, c] of pend) expect((c as { pendiente: string }).pendiente.length).toBeGreaterThan(20);
   });
 });

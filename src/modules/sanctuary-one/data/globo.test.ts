@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WATER_Y } from "./site";
-import { ESFERA, GLOBE, GLOBE_CELL, MARGEN_AGUA, marCentral } from "./globo";
+import { ESFERA, ESFERA_ALTO, GLOBE, GLOBE_CELL, MARGEN_AGUA, marCentral } from "./globo";
 import { RECIEN_NACIDO_M, SACO, cerdoAt, LIFE } from "../domain/cerdo";
 import { rutaHilo } from "../domain/cerdo-feto";
 import { asomarse, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
@@ -46,11 +46,12 @@ describe("K9: la esfera de agua flotante, del tamaño del cerdo hasta nacer", ()
     expect(h.y).toBeCloseTo(GLOBE.centroY, 6);
   });
 
-  it("flota sobre el mar: su fondo, una capa bajo la superficie (una sola agua con el mar); nada de boquilla ni de base", () => {
-    expect(GLOBE.layers[0]!.y0).toBeLessThan(WATER_Y);
-    expect(GLOBE.layers[0]!.y1).toBeGreaterThan(WATER_Y);
+  it("flota en el aire sobre el mar (Berón 2026-12-16: «flota»): su fondo, ESFERA_ALTO sobre el agua; nada de boquilla ni de base", () => {
+    expect(GLOBE.layers[0]!.y0).toBe(ESFERA_ALTO);
+    expect(ESFERA_ALTO - WATER_Y).toBeGreaterThan(2 * GLOBE_CELL);
+    expect(GLOBE.neckTop).toBe(GLOBE.layers[0]!.y0);
     for (let n = 1; n < GLOBE.layers.length; n++) expect(GLOBE.layers[n]!.y0).toBe(GLOBE.layers[n - 1]!.y1);
-    // Where it meets the sea, a small round mouth (the globe's foot was 6/10 of the middle sea).
+    // Its bottom, a small round disc over the sea (the globe's foot was 6/10 of the middle sea).
     const boca = GLOBE.layers[0]!.cells.size * GLOBE_CELL * GLOBE_CELL;
     expect(boca / GLOBE.seaArea).toBeLessThan(0.15);
     // Every layer is the sphere's own disc (no foot, no nozzle).
@@ -63,14 +64,16 @@ describe("K9: la esfera de agua flotante, del tamaño del cerdo hasta nacer", ()
     }
   });
 
-  it("al nacer, el lechón (217 m) baja nadando por el eje desde la bolsa hasta el mar sin salir del agua", () => {
+  it("al nacer, el lechón (217 m) baja nadando por el eje desde la bolsa, sale por el fondo y cae al mar (sin agua solo en el hueco de aire)", () => {
     const largo = RECIEN_NACIDO_M;
     const mar = -largo * 0.32;
     for (let k = LIFE.out; k <= LIFE.gone; k += 0.004) {
       const s = cerdoAt(k).sale;
       const y = GLOBE.huevo.y + (mar - GLOBE.huevo.y) * s;
       // Its body round the axis: half its length up and down, a sixth across (s1-cerdo.ts: head down as it dives).
-      expect(fuera([[GLOBE.x, y + largo / 2, GLOBE.z], [GLOBE.x, y - largo / 2, GLOBE.z], [GLOBE.x + largo / 6, y, GLOBE.z], [GLOBE.x, y, GLOBE.z - largo / 6]]), String(k)).toEqual([]);
+      const pts = [[GLOBE.x, y + largo / 2, GLOBE.z], [GLOBE.x, y - largo / 2, GLOBE.z], [GLOBE.x + largo / 6, y, GLOBE.z], [GLOBE.x, y, GLOBE.z - largo / 6]] as const;
+      // Over the sphere's bottom, in its water; under the sea surface, in the sea; between them, the air it drops through.
+      expect(fuera(pts.filter(([, py]) => py >= GLOBE.neckTop || py <= WATER_Y)), String(k)).toEqual([]);
     }
   });
 

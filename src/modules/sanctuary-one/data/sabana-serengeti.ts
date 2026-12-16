@@ -175,8 +175,9 @@ const MIGRACION: Migracion = {
     { x: 3000, z: 300, mes: "diciembre: llegan a las llanuras" },
   ],
   vueltaS: 3600,
-  ancho: 140,
-  largo: 0.05,
+  // Berón 2026-12-16 («no veo las marchas»): una marcha apretada, de varias filas, no un rosario por la llanura.
+  ancho: 90,
+  largo: 0.02,
   reality: "licencia",
   source: `${SERENGETI.migracion.source}; ${W("Serengeti")}; el camino en nuestro trozo y su velocidad (un año en una hora), licencia`,
 };
@@ -185,16 +186,16 @@ const MIGRACION: Migracion = {
 
 export const FUERA_SABANA = 2;
 const FAUNA: readonly FaunaArea[] = [
-  { id: "nu", sitio: "migracion", n: 40, realM: 2, migra: true, source: SERENGETI.migracion.source },
-  { id: "cebra", sitio: "migracion", n: 16, realM: 2.3, migra: true, source: SERENGETI.migracion.source },
-  { id: "gacela-thomson", sitio: "llanura", n: 10, realM: 0.95, source: W("Thomson's_gazelle") },
+  { id: "nu", sitio: "migracion", n: 70, realM: 2, migra: true, source: SERENGETI.migracion.source },
+  { id: "cebra", sitio: "migracion", n: 30, realM: 2.3, migra: true, source: SERENGETI.migracion.source },
+  { id: "gacela-thomson", sitio: "llanura", n: 22, realM: 0.95, source: W("Thomson's_gazelle") },
   { id: "guepardo", sitio: "llanura", n: 2, realM: 1.25, source: `${W("Cheetah")}; Caro 1994, «Cheetahs of the Serengeti Plains»` },
   { id: "leon", sitio: "kopjes", n: 5, realM: 1.95, source: `${W("Lion")}; Packer 2023` },
   { id: "hiena-manchada", sitio: "hienas", n: 5, realM: 1.3, source: W("Spotted_hyena") },
-  { id: "elefante-africano", sitio: "acacias", n: 5, realM: 6.5, source: W("African_bush_elephant") },
-  { id: "jirafa", sitio: "acacias", n: 5, realM: 4.3, source: W("Masai_giraffe") },
-  { id: "bufalo-cafre", sitio: "charca", n: 8, realM: 2.8, source: W("African_buffalo") },
-  { id: "hipopotamo", sitio: "hipopotamos", n: 6, realM: 3.5, agua: true, source: W("Hippopotamus") },
+  { id: "elefante-africano", sitio: "acacias", n: 6, realM: 6.5, source: W("African_bush_elephant") },
+  { id: "jirafa", sitio: "acacias", n: 6, realM: 4.3, source: W("Masai_giraffe") },
+  { id: "bufalo-cafre", sitio: "charca", n: 12, realM: 2.8, source: W("African_buffalo") },
+  { id: "hipopotamo", sitio: "hipopotamos", n: 8, realM: 3.5, agua: true, source: W("Hippopotamus") },
   { id: "cocodrilo-nilo", sitio: "vado", n: 5, realM: 2.2, agua: true, source: `${W("Nile_crocodile")}; ${W("Mara_River")}` },
 ];
 

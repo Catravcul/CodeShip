@@ -4,6 +4,19 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## N. Ronda de Berón 2026-12-16 09:33 (los controles y la revisión de cada animal y grupo)
+
+Berón: «no aparecían las marchas de velocidad que se aplican al movimiento… me hace pensar que no hay un guard de los
+controles? Y que las marchas de animales se tuvieran que solucionar me hace pensar que no se ha realizado la revisión de
+cada animal y packs/rebaños que pedí».
+
+- [x] **N1** · Las marchas de velocidad en la sabana (L y R, las del hielo: `ritmoArea2`) y la **guarda de los
+  controles** (`src/ui/controles-escenas.test.ts`): cada mando del juego, con sus marchas y su grimorio o el porqué.
+  Pendientes para Berón: el grimorio en el Sol, dentro de la nave y la estación y en el microcosmos; las marchas en el
+  microcosmos.
+- [ ] **N2** · La revisión de cada especie y de cada grupo (solitario, pareja, familia, manada, rebaño, banco, colonia):
+  su grupo real, con fuente, y cómo va en escena, con su guarda.
+
 ## M. Ronda de Berón 2026-12-16 03:58 (prueba en vivo: fauna, eco, modelos, pisos)
 
 - [x] **M1** · En la sabana no se podían usar hechizos: el grimorio del 1 va también a la sabana (`s1-segunda-area.ts`).

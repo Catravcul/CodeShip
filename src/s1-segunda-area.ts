@@ -38,9 +38,14 @@ export interface AreaHost {
   seDefiende?(): boolean;
   /** The place she goes to from the Mapa (a site id), if any. */
   readonly destino?: string;
+  /**
+   * 2026-12-16 (Berón: «no aparecían las marchas de velocidad»): her pace here, m/s, from the 1's gears (on foot, in the
+   * water and flying: domain/gears.ts `Marchas`, the flight's own), as on the ice. Without it, `PASO_MS`.
+   */
+  velocidad?(medio: "suelo" | "agua" | "aire"): number;
 }
 
-/** Her eyes over the ground (m) and her pace (m/s: a run, nuestro; the area is wide and the Mapa takes her to each place). */
+/** Her eyes over the ground (m) and her pace without the host's gears (m/s: a run, nuestro). */
 const OJOS_M = 1.65;
 const PASO_MS = 6;
 /** The young's wake is worked out every so many metres of its growth (nuestro). */
@@ -487,8 +492,9 @@ export class SegundaAreaEscena {
     const mv = w.move();
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
-    this.yo.x += (fx * mv.forward - fz * mv.right) * PASO_MS * dt;
-    this.yo.z += (fz * mv.forward + fx * mv.right) * PASO_MS * dt;
+    const ms = this.host.velocidad?.(this.volando ? "aire" : this.enElAgua() ? "agua" : "suelo") ?? PASO_MS;
+    this.yo.x += (fx * mv.forward - fz * mv.right) * ms * dt;
+    this.yo.z += (fz * mv.forward + fx * mv.right) * ms * dt;
     const lim = B.half - 50;
     this.yo.x = Math.max(-lim, Math.min(lim, this.yo.x));
     this.yo.z = Math.max(-lim, Math.min(lim, this.yo.z));

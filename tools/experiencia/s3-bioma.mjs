@@ -154,9 +154,10 @@ export async function s3Bioma(j) {
   j.check("la etiqueta sigue la etapa de la abeja", /La abeja, (dentro de su nube|en su esfera) · \S|Su nube · otra abeja|Abeja n\.º \d+: \S/.test(tag), tag);
   await capture(j, "pupa", "La nube de la abeja con la pupa");
 
-  // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
-  // with no lessons; she does a member's jornada: at a post (they rotate), in her human form, 1,85 m like the maestros (D41; the maestros' spell
-  // of human form). Near her, the orange button shows her card with her grimorio.
+  // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3.
+  // O1/O4 (Berón 2026-12-16 17:37: «retira [la forma humana y las jornadas], de momento pasarán en su forma animal jugando
+  // con el guardián de su área»): no jornada nor human form; she flies in the dragon's wake, playing. Near her, the orange
+  // button shows her card with her grimorio (she flies fast: the run keeps her beside her while it opens it).
   await p.evaluate(() => {
     const c = window.codeshipS3;
     c.abeja.abejas = [{ n: 1, nacido: 0 }];
@@ -164,27 +165,24 @@ export async function s3Bioma(j) {
   });
   await p.waitForTimeout(1500);
   const ab = await p.evaluate(() => window.codeshipS3.abeja.vivas.last[0]);
-  j.check("D34, D41: la abeja, hechicera de nivel 3, cumple su jornada sin lecciones: en su puesto, en su forma humana, a 1,85 m como los maestros", ab?.forma === "humana" && ab.que === "puesto" && Math.abs(ab.talla - 1.85) < 1e-6 && /puesto \d+/.test(ab.label), JSON.stringify(ab));
+  j.check("O1, O4: la abeja, hechicera de nivel 3, en su forma de abeja, vuela en la estela del dragón jugando (sin jornada ni forma humana)", ab?.forma === "abeja" && ab.que === "bailar" && ab.vuela && /dragón/.test(ab.label), JSON.stringify(ab));
   await p.evaluate(() => {
     const c = window.codeshipS3;
-    const s = c.abeja.vivas.last[0];
-    // D119: her post 13 is the suits' room, whose machine also takes the orange button: stand on her far side from it.
-    const m = c.layout.machines.find((q) => q.id === "trajes-puesto");
-    const dx = m ? s.x - m.x : Math.sin(s.yaw);
-    const dz = m ? s.z - m.z : Math.cos(s.yaw);
-    const L = Math.hypot(dx, dz) || 1;
-    c.putAt(s.x + (dx / L) * 2, s.y + 0.05, s.z + (dz / L) * 2);
-    c.look(Math.atan2(dx, dz), -0.2);
+    window.__sigueAbeja = setInterval(() => {
+      const s = c.abeja.vivas.last[0];
+      if (s) c.putAt(s.x, s.y + 0.6 * s.talla, s.z);
+    }, 30);
   });
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(300);
   await j.showPanel(".s3-abeja-card");
   const ac = await p.evaluate(() => {
     const el = document.querySelector(".s3-abeja-card");
     return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
   });
   j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con sus hechizos enteros (el cambio de forma incluido, T54; T56: 10, Rastrear y el Elemental con todas sus opciones)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 10 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("elemental") && ac.spells.includes("rastrear"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
-  await capture(j, "abeja-hechicera", "La abeja hechicera en su puesto, con su grimorio");
+  await capture(j, "abeja-hechicera", "La abeja hechicera con el dragón, con su grimorio");
   await j.tapInteraction("Cerrar la tarjeta de la abeja");
+  await p.evaluate(() => clearInterval(window.__sigueAbeja));
   const foot = "entrenamiento:pupa";
 
   // EXPERIENCIA_TRAMO=pupa-tablones: only the pupa and the two census boards (a short run while they change).

@@ -48,6 +48,23 @@ export class VirtualStick {
     if (t.textContent !== text) t.textContent = text;
   }
 
+  /**
+   * O16: while she follows someone (the Mapa's «Personajes», tasks/application/seguir.ts): the stick in another colour
+   * and a word in its middle (`texto`, and `ayuda` under it: move it to let go). Undefined takes it away.
+   */
+  sigue(texto: string | undefined, ayuda = ""): void {
+    let t = this.el.querySelector<HTMLElement>(".vs-sigue-txt");
+    this.el.classList.toggle("vs-sigue", !!texto);
+    if (!texto) return void t?.remove();
+    if (!t) {
+      t = document.createElement("b");
+      t.className = "vs-sigue-txt";
+      this.el.appendChild(t);
+    }
+    const html = `${texto}${ayuda ? `<small>${ayuda}</small>` : ""}`;
+    if (t.innerHTML !== html) t.innerHTML = html;
+  }
+
   /** True while a finger or the mouse holds it. */
   get held(): boolean {
     return this.id !== null;

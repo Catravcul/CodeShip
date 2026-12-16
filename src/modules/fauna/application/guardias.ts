@@ -1,6 +1,6 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import type { Personaje } from "@modules/tasks/application/personajes";
-import { enEstela, recibe, type Aprendiz, type Bola, type CosaGuardada, type Guardia } from "../domain/guardia";
+import { alCostado, aSuCostado, enEstela, recibe, type Aprendiz, type Bola, type CosaGuardada, type Costado, type Guardia } from "../domain/guardia";
 import { ESCALA_EMBLEMA } from "../domain/emblema";
 import { EMBLEMA_S1 } from "@modules/sanctuary-one/application/personajes";
 import { ADULTO_M as CERDO_ADULTO, RECIEN_NACIDO_M as CERDO_NACE } from "@modules/sanctuary-one/domain/cerdo";
@@ -25,7 +25,7 @@ import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { COMPUERTAS_S2, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import { guardaKraken, libreEnNave, rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
-import { ANACONDA_JUEGO, TALLA_KRAKEN, VEL_KRAKEN, aprendizDelKraken, bolasKraken, enRonda, krakenEnRonda } from "@modules/aerial-sanctuary/domain/kraken";
+import { ANACONDA_JUEGO, TALLA_KRAKEN, VEL_KRAKEN, aprendizDelKraken, bolasKraken, enRonda, krakenEnRonda, type KrakenEnNave } from "@modules/aerial-sanctuary/domain/kraken";
 import { obstaculosFondo, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { obstaculosReino, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
 import { obstaculosIsla, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
@@ -70,6 +70,8 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
     cerca: R.largo,
     choca: (b) => obs.find((o) => Math.hypot(b.x - o.x, b.z - o.z) < o.r + b.r)?.id,
     linea: (t) => estadoDragon(R, t).en,
+    // O16: its body is a line of points: its young keeps clear of its half width.
+    grosor: R.ancho / 2,
   };
 }
 
@@ -184,6 +186,18 @@ export interface Pareja {
   readonly juega?: number;
   /** O2: it goes on the ground (it plays to either side, never up). */
   readonly suelo?: boolean;
+  /**
+   * O16: it goes in its protector's wake (`enEstela`), not at its side: the 1's pigs, in a row behind the anaconda,
+   * already ~40–80 m from her skin (and she waits for them under the water: O8).
+   */
+  readonly enFila?: boolean;
+  /** O16: it plays by its protector's first ball, not by the one ahead (the kraken's mantle: its arms sweep all round). */
+  readonly porLaPrimera?: boolean;
+  /**
+   * O16: where by its head it plays (`aSuCostado`, the first clean of its left, right, over, under and ahead, found once
+   * here: its scene does not search it; the common test checks it keeps clear and close at every size).
+   */
+  readonly costado?: Costado;
 }
 
 /** The island's dove's nest (data/emblemas-segunda-parte.ts NIDO_PALOMA; as aerial-sanctuary.ts places it): its ledge. */
@@ -196,17 +210,18 @@ const nidoPaloma = (): P3 => {
 /** THE REGISTER OF PAIRS: one per emblem's animal row (the common test fails if one has none). */
 export const PAREJAS: Readonly<Record<string, Pareja>> = {
   // The 1: the pig, born in the water globe; it comes down its nozzle to the sea, where the anaconda waits for it.
-  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35, juega: 0 },
+  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35, juega: 0, enFila: true },
   // K7: the 1's second area: the pangolin, born in its burrow; the deinothere comes by it and takes it along.
-  [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true },
-  // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it.
-  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO, juega: 0.08 },
+  [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true, costado: { lado: 1, mas: 0 } },
+  // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it. O16: it plays ahead of its mantle
+  // (the kraken swims mantle first, its arms sweeping behind and round).
+  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO, juega: 0.08, porLaPrimera: true, costado: { lado: 0, mas: 0 } },
   // The 2's floor: the blobfish, born in its nest on the sediment.
-  [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, vientre: () => ({ x: NIDO_BORRON.x, y: alturaFosa(NIDO_BORRON.x, NIDO_BORRON.z), z: NIDO_BORRON.z }), nace: BORRON_REAL.larvaM.value * ESCALA_EMBLEMA, adulto: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5 },
+  [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, vientre: () => ({ x: NIDO_BORRON.x, y: alturaFosa(NIDO_BORRON.x, NIDO_BORRON.z), z: NIDO_BORRON.z }), nace: BORRON_REAL.larvaM.value * ESCALA_EMBLEMA, adulto: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5, costado: { lado: 1, mas: 0 } },
   // The 3's kingdom: the bee, out of its sphere already grown (a bee is born an adult: pupa-abeja.md).
-  [EMBLEMA_ANIMAL_S3]: { protector: PROTECTOR_S3, vientre: () => esferaAbeja(), nace: LARGO_ABEJA, adulto: LARGO_ABEJA, ancho: 0.35 },
+  [EMBLEMA_ANIMAL_S3]: { protector: PROTECTOR_S3, vientre: () => esferaAbeja(), nace: LARGO_ABEJA, adulto: LARGO_ABEJA, ancho: 0.35, costado: { lado: 1, mas: 0 } },
   // The 3's island: the rock dove, born in its nest on a cornice.
-  [EMBLEMA_ISLA_S3]: { protector: GUARDIAN_ISLA_S3, vientre: nidoPaloma, nace: PALOMA_REAL.pichonM.value * ESCALA_EMBLEMA, adulto: PALOMA_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
+  [EMBLEMA_ISLA_S3]: { protector: GUARDIAN_ISLA_S3, vientre: nidoPaloma, nace: PALOMA_REAL.pichonM.value * ESCALA_EMBLEMA, adulto: PALOMA_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, costado: { lado: 1, mas: 0 } },
 };
 
 /** K2: where (when in its guard's cycle) its protector receives it, and how near its womb it comes then. */
@@ -247,6 +262,12 @@ export function aprendizDe(emblema: string, largo: number = PAREJAS[emblema]!.ad
   const ancho = e.ancho * largo;
   // (Its play's reach farther back, so turning it still keeps clear of its protector.)
   const juega = e.juega ?? JUEGO.radio;
+  // O16 (Berón 2026-12-16 21:41: «los emblemas deben estar CERCA»): at its protector's side, by its head, playing; the
+  // pigs alone in its wake (`enFila`).
+  if (!e.enFila) {
+    const c = aSuCostado(g, largo, ancho, juega * largo, atras, e.suelo, e.porLaPrimera, undefined, e.costado);
+    return { emblema, protector: e.protector, largo, cuerpo: jugando(c.cuerpo, largo, juega, e.suelo), costado: c.costado };
+  }
   const cuerpo = g.estela && !atras ? g.estela(largo, ancho) : enEstela(g, largo, ancho, undefined, undefined, atras + juega * largo).cuerpo;
   return { emblema, protector: e.protector, largo, cuerpo: jugando(cuerpo, largo, juega, e.suelo) };
 }
@@ -266,6 +287,17 @@ export function enLaEstela(emblema: string, largo: number = PAREJAS[emblema]!.ad
   let a = ESTELAS.get(k);
   if (!a) ESTELAS.set(k, (a = aprendizDe(emblema, L, atras)));
   return a;
+}
+
+/**
+ * O16: the 2's crab of `largo` m by the kraken as its scene has it now (`K`: domain/kraken.ts krakenEnRonda, going to
+ * the cradle too), on its pair's side (ahead of its mantle) and off its arms (`alCostado`); head first. The scene
+ * (s2-emblema.ts) and the scene test (emblemas-en-escena.test.ts) both go by this.
+ */
+export function juntoAlKraken(K: KrakenEnNave, largo: number): Bola[] {
+  const e = PAREJAS[EMBLEMA_ANIMAL_S2]!;
+  const B = bolasKraken(K);
+  return alCostado(B[0]!, K.rumbo, B[0]!.r, largo, e.ancho * largo, e.costado ?? { lado: 0, mas: 0 }, (e.juega ?? 0) * largo, 0, 3, undefined, B);
 }
 
 /** Where a body of balls (head first) is and where it heads: its middle, its heading on the plan (rad, from +z towards +x) and its pitch (rad, + nose up). */

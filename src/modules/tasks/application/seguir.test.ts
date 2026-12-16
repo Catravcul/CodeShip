@@ -26,17 +26,40 @@ describe("A1: «Ir» a un personaje con teletransporte (el 1, el 2 y el 3)", () 
     }
   });
 
-  it("lo sigue mientras no se mueva: si se aleja, vuelve a aparecer a su lado", () => {
+  it("sin hueco aún: vuelve a aparecer a su lado si se aleja", () => {
     let q = { x: 0, y: 0, z: 0 };
     const s = new Seguimiento();
     s.empezar("Nevaeh", () => q);
     expect(s.activo).toBe(true);
     expect(s.label).toBe("Nevaeh");
     const yo = { x: 4, y: 0, z: 4 };
-    expect(s.frame(0.1, false, yo)).toBeUndefined();
+    expect(s.frame(0.1, false, yo)).toEqual({ q, en: undefined, lejos: false });
     q = { x: SEGUIR_LEJOS_M + 10, y: 0, z: 0 };
-    expect(s.frame(0.1, false, yo)).toEqual(q);
+    expect(s.frame(0.1, false, yo)?.lejos).toBe(true);
     expect(s.activo).toBe(true);
+  });
+
+  it("O16: con su hueco, va con él cada fotograma, aunque vuele a cientos de m/s, hasta que ella mueva el joystick", () => {
+    let q = { x: 1000, y: 600, z: 0 };
+    const s = new Seguimiento();
+    s.empezar("La abeja", () => q, { x: 1040, y: 600, z: 10 });
+    let yo = { x: 1040, y: 600, z: 10 };
+    for (let i = 1; i <= 10; i++) {
+      // 450 m/s a 30 fotogramas/s: 15 m cada uno.
+      q = { x: 1000 + 15 * i, y: 600 + i, z: 0 };
+      const p = s.frame(1 / 30, false, yo)!;
+      expect(p.en).toEqual({ x: q.x + 40, y: q.y, z: 10 });
+      expect(p.lejos).toBe(false);
+      yo = p.en!;
+    }
+    // Si algo la deja atrás (un muro), está lejos: la escena la pone a su lado otra vez y fija el hueco.
+    q = { x: 5000, y: 600, z: 0 };
+    expect(s.frame(1 / 30, false, yo)!.lejos).toBe(true);
+    s.fijar({ x: 5004, y: 600, z: 4 });
+    expect(s.frame(1 / 30, false, { x: 5004, y: 600, z: 4 })!.en).toEqual({ x: 5004, y: 600, z: 4 });
+    // El joystick lo suelta.
+    expect(s.frame(1 / 30, true, yo)).toBeUndefined();
+    expect(s.activo).toBe(false);
   });
 
   it("lo deja al mover el joystick, o si ya no se sabe dónde está", () => {

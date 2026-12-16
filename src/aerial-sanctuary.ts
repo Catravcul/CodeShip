@@ -123,7 +123,7 @@ import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { chipInteres, s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
-import { puntoJunto, Seguimiento } from "@modules/tasks/application/seguir";
+import { JUNTO_M, puntoJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { AreasWindow } from "./ui/areas-window";
 import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
@@ -152,7 +152,9 @@ import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
-import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { ESCALA_QUETZAL, QUETZAL_AREA, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { KRAKEN_AREA } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { PUPA_AREA } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
 import { NidoPaloma } from "./s3-nido-paloma";
 import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
@@ -997,6 +999,9 @@ function irAlNodo(n: AreaNode): void {
   if (t) return irTrasCompuerta(n.label, t);
   // Revisión O11: the dove's place is the dove, wherever she flies with her guardian (as «Personajes», O9).
   if (n.id === PALOMA_AREA && paloma) return goToTrainer(EMBLEMA_ISLA_S3);
+  // O16: the guardians' places are the guardians, wherever they fly or swim now (and the bee's, the bee with hers).
+  const g = n.id === DRAGON_AREA ? PROTECTOR_S3 : n.id === QUETZAL_AREA ? GUARDIAN_ISLA_S3 : n.id === KRAKEN_AREA ? PROTECTOR_S2 : n.id === PUPA_AREA ? EMBLEMA_ANIMAL_S3 : undefined;
+  if (g && movilDe(g)) return goToTrainer(g);
   goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
 }
 /** D153 (T116): the census of «Personajes» of this sanctuary (the bees born so far, in the 3). */
@@ -1033,7 +1038,7 @@ function personasDelMapa(): AreaPerson[] {
       return { desc: `${claseDe(p)} · ${quetzal.estado.label}`, at: mapPoint(quetzal.estado.en, "entrenamiento") };
     }
     // O9: the island's emblem, with its guardian (O1): where it is now.
-    if (p.id === EMBLEMA_ISLA_S3 && paloma) return { desc: `${claseDe(p)} · con el Quetzalcoatlus: va en su estela, jugando, en su guardia`, at: mapPoint(paloma.f.root.position, "entrenamiento") };
+    if (p.id === EMBLEMA_ISLA_S3 && paloma) return { desc: `${claseDe(p)} · con el Quetzalcoatlus: juega a su lado, junto a su cabeza, en su guardia`, at: mapPoint(paloma.f.root.position, "entrenamiento") };
     if (p.id === PROTECTOR_S3) {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
@@ -1042,11 +1047,11 @@ function personasDelMapa(): AreaPerson[] {
     if (p.id === EMBLEMA_ANIMAL_S2 && emblemaS2) {
       const l = emblemaS2.last;
       // K2: from its birth it goes with the kraken, in its wake (while an egg grows, the one before, grown).
-      if (l.conKraken) return { desc: `${claseDe(p)} · ${l.lugar === "vientre" ? "adulto" : (l.etapa ?? l.lugar)}, con el kraken: va en su estela, en su guardia`, at: mapPoint(l.conKraken, "entrenamiento") };
+      if (l.conKraken) return { desc: `${claseDe(p)} · ${l.lugar === "vientre" ? "adulto" : (l.etapa ?? l.lugar)}, con el kraken: juega delante de su manto, en su guardia`, at: mapPoint(l.conKraken, "entrenamiento") };
       return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
     }
     const b = p.id.startsWith("abeja:") ? abeja?.dondeAbejas.find((q) => `abeja:${q.n}` === p.id) : undefined;
-    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, con el dragón: va en su estela, jugando`, at: mapPoint(b, "entrenamiento") };
+    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, con el dragón: juega a su lado, junto a su cabeza`, at: mapPoint(b, "entrenamiento") };
     if (nodo) return { desc: `${claseDe(p)} · ${p.clase === "humano" ? "en su turno, tras la compuerta" : nodo.label}`, at: nodo.centre };
     return undefined;
   };
@@ -1068,11 +1073,20 @@ function personasDelMapa(): AreaPerson[] {
 const siguiendo = new Seguimiento();
 /** Revisión O11: how far from the middle of whom she follows she appears beyond `puntoJunto` (m): the dove is 256 m long. */
 let juntoR = 0;
+/** O16: whom she follows lives in the ship's (the world's) coordinates, not the turning frame (the kraken and its crab). */
+let juntoMundo = false;
+/** O16: the guardian's head of the emblem she goes to, if it is one: she appears on the emblem's far side from it. */
+let juntoGuardian: (() => P3s | undefined) | undefined;
+/** O16: a guardian's head now (its body's line ahead of its middle: domain/dragon.ts puntosDragon). */
+const cabezaDe = (d: DragonVista | undefined) => (): P3s | undefined => (d ? { x: d.estado.en.x + d.estado.rumbo.x * 0.35 * d.ronda.largo, y: d.estado.en.y, z: d.estado.en.z + d.estado.rumbo.z * 0.35 * d.ronda.largo } : undefined);
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
   // T129 (A1 en vivo): `puntoJunto` da el rumbo del 1 (de +z hacia +x); aquí adelante es (−sin, −cos): mirándolo.
   // D8: the masters and the trainers live in the turning frame.
-  ponerseEn(GIRA);
-  const j = puntoJunto(q);
+  ponerseEn(GIRA && !juntoMundo);
+  // O16: by an emblem, on its far side from its guardian's head: looking at it, its guardian behind it, both in view.
+  const g = juntoGuardian?.();
+  const gd = g ? Math.hypot(q.x - g.x, q.z - g.z) : 0;
+  const j = g && gd > 1 ? { x: q.x + ((q.x - g.x) / gd) * JUNTO_M, z: q.z + ((q.z - g.z) / gd) * JUNTO_M } : puntoJunto(q);
   const dj = Math.hypot(j.x - q.x, j.z - q.z) || 1;
   const x = q.x + ((j.x - q.x) * (dj + juntoR)) / dj;
   const z = q.z + ((j.z - q.z) * (dj + juntoR)) / dj;
@@ -1089,28 +1103,68 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
   yaw = mira;
   walk.facing = yaw;
 }
-function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId, lejos = 0): void {
+function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId, lejos = 0, mundo = false, guardian?: () => P3s | undefined): void {
   dejarDuelo();
   juntoR = lejos;
+  juntoMundo = mundo;
+  juntoGuardian = guardian;
   const q = donde();
-  if (settings.value.taskTravel === "teletransporte" && q) {
+  // O16 (Berón 2026-12-16 21:41: «se teletransporta cerca del personaje y lo SIGUE hasta que el jugador use el stick»):
+  // «Personajes» always teleports to them, where they are now, and keeps with them (before, only with teleport chosen).
+  if (q) {
     fade();
     aparecerJunto(q);
     pitch = 0;
-    siguiendo.empezar(label, donde);
+    siguiendo.empezar(label, donde, dondeSigo());
     refreshPad();
-    return say(`Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas`, 5);
+    return say(`Junto a ${label}: vas con él hasta que muevas el joystick`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }
-/** A1: each frame, by them while she does not move; she leaves them by moving (tasks/application/seguir.ts, shared with the 1). */
+/** O16: where she is, in the coordinates of whom she follows. */
+const dondeSigo = (): P3s => ({ ...body, ...(juntoMundo ? enElMundo() : enElMarco()) });
+/**
+ * A1, O16: each frame, with them while she does not move (the same gap, however fast they go); she leaves them by moving
+ * the stick, which says so meanwhile (tasks/application/seguir.ts, shared with the 1 and the Sun).
+ */
 function frameSiguiendo(dt: number): void {
-  if (!siguiendo.activo) return;
-  const mv = walker.move();
-  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", { ...body, ...enElMarco() });
-  if (q) aparecerJunto(q);
+  if (siguiendo.activo) {
+    const mv = walker.move();
+    const p = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", dondeSigo());
+    if (p?.en && !p.lejos) {
+      ponerseEn(GIRA && !juntoMundo);
+      body = { ...body, x: p.en.x, y: p.en.y, z: p.en.z };
+    } else if (p?.lejos) {
+      aparecerJunto(p.q);
+      siguiendo.fijar(dondeSigo());
+    }
+  }
+  walker.sigue(siguiendo.activo);
+}
+/**
+ * O16 (Berón 2026-12-16 21:41: «en el Mapa seleccioné el emblema (la abeja) y me teletransportó al piso de la
+ * Residencia»): the emblems and the guardians that move, where they are now (and how far beyond `puntoJunto` she
+ * appears: out of their wings or arms), to go to them and with them; the emblem's row, its first living one.
+ */
+function movilDe(id: string): { label: string; donde: () => P3s | undefined; lejos: number; mundo?: boolean; guardian?: () => P3s | undefined } | undefined {
+  const bee = (n?: number) => () => (n === undefined ? abeja?.dondeAbejas[0] : abeja?.dondeAbejas.find((r) => r.n === n));
+  if (id === EMBLEMA_ANIMAL_S3 && abeja?.dondeAbejas.length) return { label: `La abeja n.º ${abeja.dondeAbejas[0]!.n}`, donde: bee(), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
+  // (None born yet: by her sphere, where she grows; born, she goes with the dragon.)
+  const cuna = abeja?.esferaCuna;
+  if (id === EMBLEMA_ANIMAL_S3 && cuna && !abeja?.dondeAbejas.length) return { label: "La esfera de la abeja (aún no ha nacido; al nacer va con el dragón)", donde: () => cuna, lejos: cuna.r + 6 };
+  if (id.startsWith("abeja:") && abeja?.dondeAbejas.some((r) => `abeja:${r.n}` === id)) return { label: `Abeja n.º ${id.slice(6)}`, donde: bee(Number(id.slice(6))), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
+  if (id === PROTECTOR_S3 && dragon) return { label: "El dragón", donde: () => dragon.estado.en, lejos: dragon.ronda.envergadura / 2 + 60 };
+  if (id === GUARDIAN_ISLA_S3 && quetzal) return { label: "El Quetzalcoatlus", donde: () => quetzal.estado.en, lejos: quetzal.ronda.envergadura / 2 + 60 };
+  if (id === PROTECTOR_S2 && emblemaS2) return { label: "El kraken", donde: () => emblemaS2.last.krakenAt, lejos: 600, mundo: true };
+  if (id === EMBLEMA_ANIMAL_S2 && emblemaS2?.last.conKraken) return { label: "El cangrejo herradura", donde: () => emblemaS2.last.conKraken, lejos: 1.5 * PAREJAS[EMBLEMA_ANIMAL_S2]!.adulto, mundo: true };
+  return undefined;
 }
 function goToTrainer(id: string): void {
+  const m = movilDe(id);
+  if (m) {
+    const q = m.donde();
+    return irAPersonaje(m.label, m.donde, q && nearestPoint(L.graph, q)?.id, "entrenamiento", m.lejos, m.mundo, m.guardian);
+  }
   // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).
   const c = censoPersonajes().find((p) => p.id === id && p.area);
   // O9: the island's dove goes with the Quetzalcoatlus (O1): to where she is now, kept by her.
@@ -1119,7 +1173,7 @@ function goToTrainer(id: string): void {
     const at = () => ({ x: paloma.f.root.position.x, y: paloma.f.root.position.y + paloma.f.altura, z: paloma.f.root.position.z });
     const p = nearestPoint(L.graph, at());
     // (Outside her wings: 62–72 cm of wingspan for 33 cm of length, ×776: ~500 m.)
-    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento", 1.5 * PAREJAS[EMBLEMA_ISLA_S3]!.adulto);
+    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento", 1.5 * PAREJAS[EMBLEMA_ISLA_S3]!.adulto, false, cabezaDe(quetzal));
     return;
   }
   if (c?.area && !(c.id.startsWith("abeja:") && abeja?.dondeAbejas.some((q) => `abeja:${q.n}` === id))) {
@@ -3616,6 +3670,11 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
   quetzal,
   paloma,
+  // O16: «Personajes» → «Ir» by id, and whom she follows now.
+  goToTrainer,
+  get siguiendo() {
+    return siguiendo.label;
+  },
   nidoPaloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.

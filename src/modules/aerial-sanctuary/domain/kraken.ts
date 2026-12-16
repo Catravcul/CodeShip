@@ -644,7 +644,7 @@ export function tramoKraken(hour: number, cuna: boolean, recibe?: "va" | "espera
   if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: "Guarda la cuna del emblema y toda la nave: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura, con el anterior, ya crecido, en su estela" };
   const h = ((hour % 24) + 24) % 24;
   if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo), con el cangrejo herradura quieto detrás" };
-  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave con el cangrejo herradura en su estela: nada a chorro como un pulpo, con el manto por delante, que se hincha y se contrae a cada empujón, y los catorce brazos juntos detrás, en estela; en las curvas gira el sifón y abre los brazos; por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos da un chorro más fuerte" };
+  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave con el cangrejo herradura jugando delante de su manto: nada a chorro como un pulpo, con el manto por delante, que se hincha y se contrae a cada empujón, y los catorce brazos juntos detrás, en estela; en las curvas gira el sifón y abre los brazos; por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos da un chorro más fuerte" };
 }
 
 /**

@@ -32,6 +32,11 @@ los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo
 En el santuario 1 un sitio vacío (muerto de viejo o cazado) solo se llena en la época de partos si una hembra de su
 especie se apareó y lleva la cría; si no, espera otra temporada.
 
+## El grupo de cada especie (N2, 2026-12-16)
+
+Solitario, familia, manada, rebaño, banco o colonia, de cuántos: el real de cada especie de base, con fuente, y cómo lo
+pone su escena, especie por especie, en [fauna-grupos.md](fauna-grupos.md) (guarda `fauna/application/grupos-escena.test.ts`).
+
 ## Las madres defienden a sus crías (T28, 2026-12-08)
 
 Berón (D10): «que las madres defiendan a sus crías». `domain/defensa.ts` y, opcional, el último argumento de

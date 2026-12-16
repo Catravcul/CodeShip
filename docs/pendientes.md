@@ -14,8 +14,11 @@ cada animal y packs/rebaños que pedí».
   controles** (`src/ui/controles-escenas.test.ts`): cada mando del juego, con sus marchas y su grimorio o el porqué.
   Pendientes para Berón: el grimorio en el Sol, dentro de la nave y la estación y en el microcosmos; las marchas en el
   microcosmos.
-- [ ] **N2** · La revisión de cada especie y de cada grupo (solitario, pareja, familia, manada, rebaño, banco, colonia):
-  su grupo real, con fuente, y cómo va en escena, con su guarda.
+- [x] **N2** · La revisión de cada especie y de cada grupo (solitario, pareja, familia, manada, rebaño, banco, colonia):
+  su grupo real, con fuente, y cómo va en escena, con su guarda ([fauna-grupos.md](design/fauna-grupos.md),
+  `fauna/application/grupos-escena.test.ts`). Arreglado: los osos (6 en una osera → tres osas con su osezno), las
+  gacelas, los elefantes y las jirafas de la sabana (repartidos por su sitio → juntos), y la fragata, el cucuve y el
+  gavilán del 3 (cada uno por su lado → con los suyos).
 
 ## M. Ronda de Berón 2026-12-16 03:58 (prueba en vivo: fauna, eco, modelos, pisos)
 

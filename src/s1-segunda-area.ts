@@ -16,7 +16,7 @@ import type { FormaEco } from "@modules/magia/domain/eco";
 import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
 import type { Mar } from "@modules/magia/domain/elementales";
 import type { SerConCuerpo } from "./adapters/three/eco-vision";
-import { AREA2_S1, cicloGigante, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
+import { AREA2_S1, cicloGigante, radioGrupoArea, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
 
 /**
  * K7 (D163; antes K5, la tundra de Wrangel): LA SEGUNDA ÁREA DEL 1, la de `data/segunda-area.ts` (hoy la sabana del
@@ -305,12 +305,16 @@ export class SegundaAreaEscena {
       const s = sitios.get(e.sitio);
       if (!m || !s) continue;
       const tieneCrias = B.tratos[e.id]?.motivos.includes("crias") ?? false;
+      // N2: the group together, round its middle in its place (radioGrupoArea).
+      const R = radioGrupoArea(B, e, s);
       for (let i = 0; i < e.n; i++) {
         const f = new FiguraMorfologica(m, { escala: B.fuera });
         f.root.name = `${B.id}-${e.id}-${i}`;
         this.scene.add(f.root);
-        const r = e.agua ? 10 + azar() * 25 : 6 + azar() * s.r * 0.25;
-        let c = { x: s.x + (azar() - 0.5) * (e.agua ? 60 : s.r), z: s.z + (azar() - 0.5) * (e.agua ? 60 : s.r) };
+        const r = e.agua ? 10 + azar() * 25 : 3 + azar() * R * 0.5;
+        const ra = R * Math.sqrt(azar());
+        const aa = azar() * 6.28;
+        let c = { x: s.x + ra * Math.cos(aa), z: s.z + ra * Math.sin(aa) };
         if (!e.agua) c = this.enSeco(c, r, s);
         const a = azar() * 6.28;
         this.fauna.push({ f, especie: e.id, k: i, agua: !!e.agua, migra: !!e.migra, c, r, a, v: (0.15 + azar() * 0.2) * (azar() < 0.5 ? 1 : -1), gesto: e.agua ? "nadar" : azar() < 0.45 ? "comer" : "andar", p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) }, madre: tieneCrias && i % 3 === 0, fase: azar() * 6.28 });

@@ -12,11 +12,13 @@ import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
 import { cornerHud } from "./ui/corner-hud";
 import { doneLoading } from "./ui/loading-screen";
+import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { Burbujas, repartir, type BurbujaEnPantalla } from "./ui/burbujas";
 import { GEARS, gearShift, type Gear } from "@modules/aerial-sanctuary/domain/gears";
 import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
 import { DOMENICA_ID, DOMENICA_IRIS, DOMENICA_OFAN, GRUPOS, INICIO, LIMITES, MANCHAS, PUNTO_DESCENSO, ofanDe, posMiembro, temperaturaEn, type GrupoOfanim } from "@modules/sol/data/escena";
 import { AR13664, VUELO_MARCHAS } from "@modules/sol/data/region-activa";
+import { NODOS_SOL } from "@modules/sol/application/mapa-sol";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { FRASES } from "@modules/sol/data/frases";
 import { puntosJunto, Seguimiento } from "@modules/tasks/application/seguir";
@@ -156,13 +158,7 @@ function say(text: string, s = 4): void {
 const burbujas = new Burbujas(root);
 
 // --- El Mapa: los edificios, las manchas, el punto de descenso y los grupos; «Personajes»: todos los ofanim ---
-const box = (x: number, h: number, z: number, r: number, alto: number) => ({ centre: { x, y: h, z }, half: { x: r, y: alto / 2, z: r } });
-const KM = 1000;
-const NODOS: readonly (AreaNode & { readonly llegar: PosVuelo })[] = [
-  ...MANCHAS.map((m) => ({ id: m.id, label: m.nombre, desc: `Una mancha de ${AR13664.nombre}: el campo magnético frena la convección y la superficie se enfría (~3 700 K en la umbra). Umbra de ${Math.round((2 * m.umbra) / KM).toLocaleString("es")} km.`, goal: m.id, fixture: m.id, ...box(m.x, 1, m.z, m.penumbra, 2), category: "Manchas", llegar: { x: m.x, h: m.penumbra * 0.8, z: m.z + m.penumbra * 1.2 } })),
-  { id: PUNTO_DESCENSO.id, label: PUNTO_DESCENSO.nombre, desc: "En el centro de la umbra de la mancha grande: por aquí se baja hacia el núcleo (la primera misión: abre «Misiones»).", goal: PUNTO_DESCENSO.id, fixture: PUNTO_DESCENSO.id, ...box(PUNTO_DESCENSO.x, 10, PUNTO_DESCENSO.z, 3000 * KM, 20), category: "Misión", llegar: { x: PUNTO_DESCENSO.x, h: PUNTO_DESCENSO.h + 100 * KM, z: PUNTO_DESCENSO.z + 3000 * KM } },
-  ...GRUPOS.map((g) => ({ id: `grupo:${g.id}`, label: g.nombre, desc: `${g.miembros.map((m) => m.id).join(", ")}: charlan de ${g.temas.join(", ")}. A ${Math.round(g.centro.h / KM).toLocaleString("es")} km sobre la fotosfera.`, goal: g.id, fixture: g.id, ...box(g.centro.x, g.centro.h, g.centro.z, 2500 * KM, 8), category: "Grupos", llegar: { x: g.centro.x, h: g.centro.h + 4, z: g.centro.z + g.radio + 14 } })),
-];
+const NODOS = NODOS_SOL;
 const MAPA: AreaMap = { vehicle: "santuario-8", nodes: NODOS, links: [] };
 const areasWindow = new AreasWindow(root, {
   here: () => "santuario-8",
@@ -652,7 +648,13 @@ function frame(now: number): void {
   if (first) {
     first = false;
     requestAnimationFrame(() => doneLoading());
-    say("Eres Doménica, una ofanim. Tu primera misión: bajar al centro del Sol (abre «Misiones»). Vuela con «Volar»; A sube, X baja.", 7);
+    // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
+    let entro = false;
+    entrarEnLugarInicial("sol", (id) => {
+      entro = true;
+      ir(id);
+    });
+    if (!entro) say("Eres Doménica, una ofanim. Tu primera misión: bajar al centro del Sol (abre «Misiones»). Vuela con «Volar»; A sube, X baja.", 7);
   }
 }
 requestAnimationFrame(frame);

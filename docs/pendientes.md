@@ -4,6 +4,14 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## P. Ronda de Berón 2026-12-16 19:18: la entrada del juego
+
+- [x] P3. **La entrada, el mapa del mundo** («en lugar de ofrecer un mapa de santuarios y opciones para entrar, ofrecerá
+  el mapa del mundo con cada santuario y al hacer clic muestra las áreas, así es posible entrar directamente en un área
+  desde el principio»): la Tierra que se gira con cada santuario en su sitio y sus lugares con «Entrar»
+  ([santuario3-iniciacion.md §5.4](design/santuario3-iniciacion.md#54-el-mapa-del-mundo-berón-2026-12-16)).
+- [ ] P3b. El 4 y el 5 no tienen sitio en Cold Sanctuary: el 4 va bajo el 1 y el 5 en el núcleo (nuestro); el 6 y el Sol, sin escala.
+
 ## O. Ronda de Berón 2026-12-16 17:37 (emblemas, guardianes y fondo)
 
 Berón (sobre el fondo marino del 2): «sigo sin ver fauna o quizás es muy pequeña para que la vea en el fondo marino?…

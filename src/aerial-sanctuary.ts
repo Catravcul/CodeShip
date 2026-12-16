@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
+import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
@@ -15,7 +16,7 @@ import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/
 import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel } from "@modules/aerial-sanctuary/application/initiation";
 import { planosS23 } from "@modules/aerial-sanctuary/application/planos-s23";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
-import { destinosTeletransporte, mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
+import { destinosTeletransporte, lugaresDelMapa, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
 import { distanciaAlcance } from "@modules/aerial-sanctuary/domain/alcance";
 import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
 import { S2NblAgua } from "./adapters/three/s2-nbl-agua";
@@ -931,7 +932,7 @@ function areaMap(): AreaMap {
     // T113 (D141): the Mapa the binding test checks (application/ligado-s23.ts mapaDelNivel).
     // H2 (Berón 2026-12-15): only the places of interest (floors, rooms with something to do, the creatures, the plant
     // and the trench floor; no trunks nor bare decks), each in the chip of what one does there.
-    const areas = mapaDelNivel(L, NIVEL, inHall).filter((a) => a.island === isl.id && destinosTele.has(a.id));
+    const areas = lugaresDelMapa(L, NIVEL, inHall).filter((a) => a.island === isl.id);
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -3555,6 +3556,11 @@ function frame(now: number): void {
   if (firstFrame) {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
+    // A place chosen on the world map of the start screen (Berón 2026-12-16): the Mapa's «Ir» there, by teleport.
+    entrarEnLugarInicial(NIVEL === 2 ? "marino" : "aereo", (id) => {
+      const n = areaMap().nodes.find((q) => q.id === id);
+      if (n) irAlNodo(n);
+    });
     dynRes.pause(now, 5);
   }
   if (!leaving) requestAnimationFrame(frame);

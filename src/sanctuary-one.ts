@@ -39,6 +39,7 @@ import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { doneLoading, showLoading } from "./ui/loading-screen";
+import { entrarEnLugarInicial } from "./ui/lugar-inicio";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { Walker } from "./adapters/input/walker";
@@ -60,7 +61,7 @@ import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
 import { MISSIONS, type Mission } from "@modules/sanctuary-one/data/misiones";
-import { cajaDeArea, chipS1, destinosS1, llegadaS1, planosS1, sitioDeIniciacion, sitioDeMision } from "@modules/sanctuary-one/application/mapa-s1";
+import { AREA2_PREFIJO, cajaDeArea, chipS1, destinosS1, etiquetaS1, llegadaS1, lugarArea2, planosS1, sitioDeIniciacion, sitioDeMision } from "@modules/sanctuary-one/application/mapa-s1";
 import { puntosJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { missionState, rosterOf } from "@modules/sanctuary-one/domain/workday-missions";
 import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
@@ -601,8 +602,7 @@ const areaBox = (a: (typeof L.areas)[number]) => cajaDeArea(L, a);
 function nodosArea2(): AreaMap["nodes"] {
   const tierra = goable.find((a) => a.id === "hielo:Glaciar") ?? goable[0]!;
   return AREA2_S1.sitios().map((q, i) => ({
-    id: `${AREA2_PREFIJO}${q.id}`,
-    label: `${q.nombre} (${AREA2_S1.chip})`,
+    ...lugarArea2(q),
     desc: q.desc,
     goal: `${AREA2_PREFIJO}${q.id}`,
     fixture: `${AREA2_PREFIJO}${q.id}`,
@@ -612,7 +612,6 @@ function nodosArea2(): AreaMap["nodes"] {
     scope: { casquete: capAt(tierra.x, tierra.z) },
   }));
 }
-const AREA2_PREFIJO = "area2:";
 /** «Personajes» → its places: the protector's (the moving place that is not the migration) and the womb's. */
 const sitioProtectorArea2 = (): string => AREA2_S1.sitios().find((q) => q.movil && q.id !== "migracion")?.id ?? AREA2_S1.llegada;
 const sitioVientreArea2 = (): string => AREA2_S1.sitios().find((q) => q.x === AREA2_S1.emblema.nido.x && q.z === AREA2_S1.emblema.nido.z)?.id ?? AREA2_S1.llegada;
@@ -630,7 +629,7 @@ const s1Map: AreaMap = {
   vehicle: "santuario-1",
   nodes: [...goable.map((a) => ({
     id: a.id,
-    label: a.building && !a.label.includes(a.building) ? `${a.label} (${a.building})` : a.label,
+    label: etiquetaS1(a),
     desc: a.desc,
     goal: a.id,
     fixture: a.id,
@@ -2247,6 +2246,8 @@ function frame(now: number): void {
     loaded = true;
     // The first frame is about to be drawn: the loading screen goes (ui/loading-screen.ts).
     requestAnimationFrame(() => doneLoading());
+    // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
+    entrarEnLugarInicial("terrestre", goTo);
   }
   // Going into the simulation machine: her way in and the orbiting camera, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar)) {

@@ -19,6 +19,12 @@ export interface Level {
    * the sea, the rock and the core), `x` and `z` spread the nodes so they do not hide each other.
    */
   readonly at: { readonly x: number; readonly y: number; readonly z: number };
+  /**
+   * Where it is on the world map of the start screen (Berón 2026-12-16: «el mapa del mundo con cada santuario»): its
+   * latitude and longitude in degrees, and `r` its distance from the Earth's centre in Earth radii (1 the surface; less,
+   * under it; more, above it, the heights exaggerated so they can be seen). `donde` says it in words.
+   */
+  readonly geo: { readonly lat: number; readonly lon: number; readonly r: number; readonly donde: string };
   /** `jugable`: it starts; `en-construccion`: it is being built (its card says what); `proximamente`: later. */
   readonly state: "jugable" | "en-construccion" | "proximamente";
   /** What its card says while it cannot be played. */
@@ -83,4 +89,21 @@ export function firstPick(levels: readonly Level[], choices: readonly LevelChoic
   const ok = (id: string | undefined) => choices.some((c) => c.id === id && !c.locked);
   if (ok(first)) return first;
   return [...levels].sort((a, b) => b.at.y - a.at.y).find((l) => ok(l.id))?.id;
+}
+
+/**
+ * A place of a sanctuary one can start the game in, straight from the world map (Berón 2026-12-16: «al hacer clic
+ * muestra las áreas, así es posible entrar directamente en un área desde el principio»): the same places as the
+ * sanctuary's own Mapa (its id is the Mapa's), with what the start screen needs to load its zone.
+ */
+export interface LugarInicio {
+  readonly id: string;
+  readonly label: string;
+  readonly desc: string;
+  /** Its chip of the Mapa («Pisos», «Animales»…), which gives its icon. */
+  readonly category: string;
+  /** The 3: the zone it is in (the kingdom of the clouds or the island), loaded from the start. */
+  readonly zona?: "reino" | "isla";
+  /** The 3: its way point, where she appears in her zone. */
+  readonly punto?: string;
 }

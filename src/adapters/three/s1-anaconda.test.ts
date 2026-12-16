@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { GLOBE, GLOBE_CELL } from "@modules/sanctuary-one/data/globo";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
-import { LOMO } from "@modules/sanctuary-one/domain/anaconda";
+import { BAILE_ANACONDA, LOMO } from "@modules/sanctuary-one/domain/anaconda";
 import { AnacondaVista } from "./s1-anaconda";
 
 /**
@@ -116,8 +116,12 @@ describe("la anaconda en la escena (T40)", () => {
     corre(a, 19, 5);
     const R = RECORRIDO_ANACONDA;
     const lomo = a.lomoAhora;
-    // On her circle, round the trees, her head and her tail far apart (more than a quarter of the circle between them).
-    for (const p of lomo) expect(Math.abs(Math.hypot(p.x - R.x, p.z - R.z) - R.r)).toBeLessThan(1);
+    // On her circle (O10: in her S, out of it, never in), round the trees, her head and her tail far apart (more than a
+    // quarter of the circle between them).
+    for (const p of lomo) {
+      expect(Math.hypot(p.x - R.x, p.z - R.z)).toBeGreaterThan(R.r - 1);
+      expect(Math.hypot(p.x - R.x, p.z - R.z)).toBeLessThan(R.r + BAILE_ANACONDA.lado + 1);
+    }
     const cola = lomo[lomo.length - 1]!;
     expect(Math.hypot(a.cabeza.x - cola.x, a.cabeza.z - cola.z)).toBeGreaterThan(R.r * 1.4);
     const lejos = (q: AnacondaVista) => {
@@ -173,5 +177,34 @@ describe("la anaconda en la escena (T40)", () => {
       expect(pliegue, `${a.estado} ${s.toFixed(1)}`).toBeGreaterThan(0.5);
     }
     expect(visto).toBeGreaterThan(5);
+  });
+
+  it("O10: baila mientras hace su guardia: su cuerpo en S por fuera de su anillo, tan larga como es, y a ratos alza la cabeza, a nivel", { timeout: 120000 }, () => {
+    const a = new AnacondaVista(new THREE.Group());
+    const R = RECORRIDO_ANACONDA;
+    let fuera = 0;
+    let alzada = 0;
+    let baja = 0;
+    for (let s = 0; s < 320; s += 0.5) {
+      a.update(0.5, s, 12, [], false);
+      expect(a.estado).toBe("anillo");
+      const lomo = a.lomoAhora;
+      for (const p of lomo) fuera = Math.max(fuera, Math.hypot(p.x - R.x, p.z - R.z) - R.r);
+      let l = 0;
+      for (let i = 1; i < lomo.length; i++) l += Math.hypot(lomo[i]!.x - lomo[i - 1]!.x, lomo[i]!.y - lomo[i - 1]!.y, lomo[i]!.z - lomo[i - 1]!.z);
+      expect(l / a.tam.largo, `${s}`).toBeGreaterThan(0.97);
+      expect(l / a.tam.largo, `${s}`).toBeLessThan(1.03);
+      if (a.alzada > 0.9 * BAILE_ANACONDA.alza * a.tam.cabezaLargo) {
+        alzada++;
+        // Her head level (D28: never looking up), out of the water.
+        const z = new THREE.Vector3(0, 0, 1).applyQuaternion(a.figura.root.quaternion);
+        expect(Math.abs(z.y)).toBeLessThan(0.31);
+        expect(a.figura.root.position.y).toBeGreaterThan(WATER_Y + 0.5 * a.tam.cabezaLargo);
+      }
+      if (a.alzada === 0) baja++;
+    }
+    expect(fuera, "en S, hacia fuera").toBeGreaterThan(0.9 * BAILE_ANACONDA.lado);
+    expect(alzada, "alza la cabeza").toBeGreaterThan(0);
+    expect(baja, "a ratos").toBeGreaterThan(alzada);
   });
 });

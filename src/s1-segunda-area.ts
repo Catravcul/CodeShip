@@ -19,7 +19,7 @@ import type { FormaEco } from "@modules/magia/domain/eco";
 import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
 import type { Mar } from "@modules/magia/domain/elementales";
 import type { SerConCuerpo } from "./adapters/three/eco-vision";
-import { AREA2_S1, cicloGigante, radioGrupoArea, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
+import { AREA2_S1, cicloGigante, trompaAlzada, radioGrupoArea, enAgua, enCamino, escalaGigante, guardiaGigante, rondaGigante, tallaGigante, vientreArea, type BiomaS1, type SitioArea } from "@modules/sanctuary-one/data/segunda-area";
 
 /**
  * K7 (D163; antes K5, la tundra de Wrangel): LA SEGUNDA ÁREA DEL 1, la de `data/segunda-area.ts` (hoy la sabana del
@@ -559,7 +559,7 @@ export class SegundaAreaEscena {
         const z = e.en.z + (-f.x * sn + f.z * c) * k;
         suelo[id] = (this.alturaMalla(x, z) - y0) / k;
       }
-      this.gigante.aplicar(poseDeinoterio(this.pasoGigante, this.t, suelo, this.ramonea), this.t);
+      this.gigante.aplicar(poseDeinoterio(this.pasoGigante, this.t, suelo, this.ramonea, trompaAlzada(this.R, e)), this.t);
     } else this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
 
     // The womb's clock: held just before the birth while the protector is away (K2: it is born with it there).

@@ -112,7 +112,7 @@ protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: cúpula, nave
   entre 300 km y 150 000 km de la fotosfera. «−» **Mapa** (manchas, el punto de descenso, los grupos, «Toda la región
   activa» y **Personajes**; «Ir» hace cualquier viaje en ~8 s), la **Vista** (3.ª o 1.ª persona), los **Ajustes** y
   las **Misiones** (§9). Arriba dice la capa y la distancia a la fotosfera.
-- **Rendimiento**: 4 llamadas de dibujo de la región más las de los ofanim, ~0,44 M triángulos; resolución dinámica.
+- **Rendimiento**: ~12 llamadas de dibujo en total (región y ofanim), ~0,8 M triángulos; resolución dinámica.
 
 ## 7. El modelo del ofan — `adapters/three/ofanim.ts`
 

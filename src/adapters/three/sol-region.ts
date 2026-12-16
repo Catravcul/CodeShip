@@ -132,7 +132,8 @@ void main() {
   float perp = dot(rel, vec2(-uRib.w, uRib.z));
   float lm = 1.0 - smoothstep(uFl.z * 0.6, uFl.z, abs(along));
   float wR = 350000.0 + 0.08 * uFl.y;
-  float rib = exp(-pow((abs(perp) - uFl.y - 200000.0 * sin(along / 2.0e6)) / wR, 2.0)) * lm * (0.55 + 0.45 * ruido(vec2(along / 9.0e5 + uT * 0.4, sign(perp))));
+  float kR = (abs(perp) - uFl.y - 200000.0 * sin(along / 2.0e6)) / wR;
+  float rib = exp(-kR * kR) * lm * (0.55 + 0.45 * ruido(vec2(along / 9.0e5 + uT * 0.4, sign(perp))));
   c = mix(c, vec3(1.15, 1.15, 1.2), clamp(rib * uFl.x, 0.0, 1.0));
   gl_FragColor = vec4(c, 1.0);
 }`;

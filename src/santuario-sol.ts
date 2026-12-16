@@ -75,6 +75,7 @@ lejos.add(region.root);
 const camLejos = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 500, 4e9);
 camLejos.rotation.order = "YXZ";
 renderer.autoClear = false;
+renderer.info.autoReset = false; // two passes a frame: the counts are reset once, before both.
 /** El origen de las coordenadas de dibujo (mundo, m): va con ella en la fotosfera, para que nada tiemble. */
 const origen = new THREE.Vector3();
 // T126: the inside of the Sun (the layers' veils at the tachocline and the core's edge), the well, and the Earth.
@@ -158,7 +159,7 @@ const box = (x: number, h: number, z: number, r: number, alto: number) => ({ cen
 const KM = 1000;
 const NODOS: readonly (AreaNode & { readonly llegar: PosVuelo })[] = [
   ...MANCHAS.map((m) => ({ id: m.id, label: m.nombre, desc: `Una mancha de ${AR13664.nombre}: el campo magnético frena la convección y la superficie se enfría (~3 700 K en la umbra). Umbra de ${Math.round((2 * m.umbra) / KM).toLocaleString("es")} km.`, goal: m.id, fixture: m.id, ...box(m.x, 1, m.z, m.penumbra, 2), category: "Manchas", llegar: { x: m.x, h: m.penumbra * 0.8, z: m.z + m.penumbra * 1.2 } })),
-  { id: PUNTO_DESCENSO.id, label: PUNTO_DESCENSO.nombre, desc: "En el centro de la umbra de la mancha grande: por aquí se baja hacia el núcleo (la primera misión: abre «Misiones»).", goal: PUNTO_DESCENSO.id, fixture: PUNTO_DESCENSO.id, ...box(PUNTO_DESCENSO.x, 10, PUNTO_DESCENSO.z, 3000 * KM, 20), category: "Misión", llegar: { x: PUNTO_DESCENSO.x, h: PUNTO_DESCENSO.h + 200 * KM, z: PUNTO_DESCENSO.z + 3000 * KM } },
+  { id: PUNTO_DESCENSO.id, label: PUNTO_DESCENSO.nombre, desc: "En el centro de la umbra de la mancha grande: por aquí se baja hacia el núcleo (la primera misión: abre «Misiones»).", goal: PUNTO_DESCENSO.id, fixture: PUNTO_DESCENSO.id, ...box(PUNTO_DESCENSO.x, 10, PUNTO_DESCENSO.z, 3000 * KM, 20), category: "Misión", llegar: { x: PUNTO_DESCENSO.x, h: PUNTO_DESCENSO.h + 100 * KM, z: PUNTO_DESCENSO.z + 3000 * KM } },
   ...GRUPOS.map((g) => ({ id: `grupo:${g.id}`, label: g.nombre, desc: `${g.miembros.map((m) => m.id).join(", ")}: charlan de ${g.temas.join(", ")}. A ${Math.round(g.centro.h / KM).toLocaleString("es")} km sobre la fotosfera.`, goal: g.id, fixture: g.id, ...box(g.centro.x, g.centro.h, g.centro.z, 2500 * KM, 8), category: "Grupos", llegar: { x: g.centro.x, h: g.centro.h + 4, z: g.centro.z + g.radio + 14 } })),
 ];
 const MAPA: AreaMap = { vehicle: "santuario-8", nodes: NODOS, links: [] };
@@ -619,6 +620,7 @@ function frame(now: number): void {
   } else whereEl.textContent = `La Tierra · ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta} · Doménica, ya humana`;
   if (toastFor > 0 && (toastFor -= dt) <= 0) toast.classList.remove("on");
 
+  renderer.info.reset();
   renderer.clear();
   if (modo === "fotosfera") {
     // First the Sun, far away, with its own near and far planes (km); then, on a clean depth, the ofanim near her.

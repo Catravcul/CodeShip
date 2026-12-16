@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, recepcionDe } from "./guardias";
 import { CERCA_MAXIMA, JUNTO_MAXIMO, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
+import { GUARDIAN_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
+import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 
 /**
  * D166 (T124), Berón 2026-12-15: «todos los protectores hacen guardia». ONE TEST for every protector of «Personajes» of
@@ -71,6 +74,11 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
         expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(JUNTO_MAXIMO);
         expect(r.choques, `lo que atraviesa (${Math.round(largo)} m)`).toEqual([]);
       }
+      // Revisión O11 (en el navegador): también ciclos después (antes, pasado el primero, volvía a la línea del primero,
+      // a kilómetros de su protector: el pez borrón, la paloma, la abeja y el pangolín se perdían en su escena).
+      const tarde = revisaAprendiz(g, aprendizDe(p.id), 60, 3.4 * g.cicloS);
+      expect(tarde.lejos, "junto a él, ciclos después").toBeLessThanOrEqual(JUNTO_MAXIMO);
+      expect(tarde.cerca, "sin tocarlo, ciclos después").toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
     }, 240_000);
   }
   it("una fila de crías (los cerdos tras la anaconda): la segunda y la tercera, más atrás, tampoco la tocan ni atraviesan nada", () => {
@@ -85,4 +93,16 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
       expect(r.choques, `la ${fila + 1}.ª no atraviesa nada`).toEqual([]);
     }
   }, 240_000);
+});
+
+describe("Revisión O11: la guardia, al reloj de su escena", () => {
+  it("el Ichthyotitan de la guardia está donde lo dibuja el fondo (estadoDragon al mismo t), así su emblema va tras él", () => {
+    const g = GUARDIAS[GUARDIAN_FONDO_S2]!();
+    const R = rondaIchthyotitan();
+    for (const t of [0, 7, 400, 2 * g.cicloS + 13]) {
+      const a = g.linea!(t);
+      const b = estadoDragon(R, t).en;
+      expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `t = ${t}`).toBeLessThan(1e-6);
+    }
+  });
 });

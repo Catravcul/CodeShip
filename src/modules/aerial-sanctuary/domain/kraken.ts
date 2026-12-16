@@ -667,7 +667,7 @@ export function recibeEnRonda(R: RondaKraken, punto: P3, paso = 50, T: TallaKrak
  * a little farther back, so it never comes nearer. The line is clear of
  * everything for the kraken's whole body (`radioKraken`, ronda-kraken.test.ts), so for the crab too. Nuestro.
  */
-export const ESTELA_KRAKEN = { margen: 60, source: "nuestro (D172): detrás del manto, por la línea de su ronda" } as const;
+export const ESTELA_KRAKEN = { margen: 100, source: "nuestro (D172): detrás del manto, por la línea de su ronda; O11, 40 m más por el juego de su cría a su alrededor (O2: 0,08 de su largo)" } as const;
 /** How far its body reaches back along its round from its arms' tips (m). */
 export const largoEnRonda = (T: TallaKraken = TALLA_KRAKEN): number => T.brazo.largo + T.cabeza.largo / 2 + posManto(T) + T.manto.largo / 2;
 export interface AprendizKraken {
@@ -704,12 +704,18 @@ export function estelaKraken(R: RondaKraken, largo: number, ancho: number, T: Ta
   const N = Math.max(8, Math.round(R.largo / paso));
   const d = R.largo / N;
   const req: number[] = [];
+  // The moments of a somersault, from its start at the tip until it has run down to its arms' tips (s), and one without.
+  const V = VOLTERETA_KRAKEN;
+  const rollos: (number | undefined)[] = [undefined];
+  for (let k = 0; k <= V.dura + T.total / V.corre; k += 0.5) rollos.push(V.desde + k);
   for (let i = 0; i < N; i++) {
     const s = i * d;
-    const B = bolasKraken(krakenEnRonda(R, s, s / VEL_KRAKEN, 1, T), 20);
+    // Revisión O11: its body as it swims and through a whole somersault (O10: rolling, its arms sweep round its line),
+    // so its young keeps clear of it whenever it rolls (before, only at one moment: its arms went through it).
+    const Bs = rollos.map((t) => bolasKraken(krakenEnRonda(R, s, t ?? s / VEL_KRAKEN, 1, T), 20));
     const libre = (x: number): boolean => [-1, 0, 1].every((k) => {
       const p = enRonda(R, s - base - x - k * (largo / 2 - r)).p;
-      return B.every((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - r - q.r >= m);
+      return Bs.every((B) => B.every((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - r - q.r >= m));
     });
     // Past the last place where it would touch (where the round curls back, a gap just behind the mantle may be free
     // and the stretch beyond it not: going from one to the other it would cross the body).

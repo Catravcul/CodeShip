@@ -2248,7 +2248,7 @@ function frame(now: number): void {
     // The first frame is about to be drawn: the loading screen goes (ui/loading-screen.ts).
     requestAnimationFrame(() => doneLoading());
     // A place chosen on the world map of the start screen (Berón 2026-12-16): «Ir» there, by teleport.
-    entrarEnLugarInicial("terrestre", goTo);
+    entrarEnLugarInicial("terrestre", settings, goTo);
   }
   // Going into the simulation machine: her way in and the orbiting camera, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar)) {

@@ -67,6 +67,30 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   la membrana (reino del 3) y las trombas marinas (isla); la nave del 2 no lo necesita; el 4, 5, 6 y 8, propuesta con su
   porqué en `PROTECCIONES_SANTUARIOS`; guarda `protecciones/data/protecciones.test.ts`. Falta: hacerlas al construir el
   4, 5 y 8 (y la del 6 en órbita) y que los emblemas jueguen con ellas (O9).
+- [x] **O11** · Revisión en el navegador (iPhone 13, Chrome + SwiftShader; capturas `docs/screenshots/o-revision-*.jpg`).
+  Visto bien: la esfera del pez borrón con la cría, que sale y nada hacia el guardián; el Ichthyotitan sube y baja en olas
+  mientras recorre; la fauna del fondo; los torbellinos del borde y su aviso; la esfera de la paloma en la cornisa con el
+  huevo y el pichón que sale; el dragón con olas (448–745 m) y toneles, y una abeja nacida en su estela; la anaconda en S
+  (su cabeza de 963 a 1 109 m del centro) y alzando la cabeza; el lechón nace, la anaconda lo espera bajo el agua (−48 m)
+  bajo la esfera y él cae al mar y sube; la esfera del pangolín sin madre ni madriguera; el deinoterio trotando (97–249
+  m/s) con el pangolín detrás; los toques no dan errores de página. Arreglado: (1) pasado el primer ciclo de su guardián
+  los emblemas volvían a la línea del primero, a kilómetros (`enEstela`: `estelaViva`); (2) la guardia en ronda iba un ciclo
+  por delante de su escena: el pez borrón seguía a un Ichthyotitan en el otro lado de la cuenca; (3) los brazos del kraken
+  atravesaban al cangrejo en sus volteretas; (4) la paloma volaba ~300 m por encima de su sitio (el «volar» de la galería);
+  (5) «Entrar» del mapa del mundo en un sitio del fondo dejaba en la compuerta (el salto acababa antes de abrir la escena)
+  y junto al pez borrón, en el centro de la cuenca; (6) «La paloma» del Mapa iba a una orilla fija: ahora a ella, fuera de
+  sus alas; (7) los ajustes de la portada («Fondo iluminado», el grimorio magnate) y los de «Continuar» no llegaban a la
+  escena (boot.ts leía los ajustes antes; guarda `src/boot-ajustes.test.ts`); (8) textos del pangolín aún en la madriguera.
+- [ ] **O12** · Lo que queda de la revisión O11: (a) el cangrejo se aleja del kraken (2–3 km) mientras el kraken va a la
+  cuna a recibir (su estela sigue la ronda, no al kraken fuera de ella); (b) «Entrar» en «El kraken» y en otros sitios
+  móviles del 2 lleva a un punto fijo, no junto a él; (c) en la sabana, los primeros ~4 min el deinoterio descansa (anda
+  despacio, sin baile): quien entra no ve el trote ni la trompa hasta entonces; (d) el Quetzalcoatlus vuela a ~660 m/s y
+  el dragón a ~460 m/s (en la estela, la paloma y la abeja igual): ¿la velocidad que quiere Berón?; en el emulador
+  (2–5 fotogramas/s) «Ir» a la paloma no llega a verla, en un móvil debería; (e) los emblemas van lejos para su talla:
+  la abeja (8 m) a ~1 km tras el dragón, el pez borrón a ~400 m de la piel del Ichthyotitan, el pangolín a ~1,4 km del
+  centro del deinoterio; (f) el nacimiento no espera al paso del guardián (O3: la cría nada 2,5 km hasta su estela);
+  (g) un 404 en cada carga (un recurso sin nombre; quizá el icono); (h) el cerdo recién nacido en fila tras la anaconda
+  no se llegó a ver en el navegador (ella aún volvía a su anillo); la estela lo cumple (`guardias.test.ts`, 72 m).
 
 ## N. Ronda de Berón 2026-12-16 09:33 (los controles y la revisión de cada animal y grupo)
 

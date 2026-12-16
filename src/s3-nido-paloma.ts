@@ -168,6 +168,8 @@ export class NidoPaloma {
         fig.f.root.position.set(at.x + (w.x - at.x) * e, at.y + (w.y - at.y) * e, at.z + (w.z - at.z) * e);
         fig.f.root.rotation.set(-w.cabeceo * e, e < 1 ? Math.atan2(w.x - at.x, w.z - at.z) : w.rumbo, 0, "YXZ");
         fig.f.animar("volar", t);
+        // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
+        fig.f.root.position.y -= e * fig.f.altura;
       }
       fig.cuerpo.update();
     }

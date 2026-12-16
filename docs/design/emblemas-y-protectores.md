@@ -565,6 +565,17 @@ pasarán en su forma animal jugando con el guardián de su área».
 - **Juego** (O2, nuestro): el emblema gira en espiral alrededor de su sitio en la estela (`JUEGO`: una vuelta cada 24 s,
   a 0,6 de su largo; a los lados y por encima y debajo; por tierra solo a los lados), un poco más atrás para no tocarlo.
   El cerdo no (va en fila tras la anaconda) y el cangrejo apenas (0,08: la nave está llena).
+- **La estela, siempre y al reloj de su escena** (O11, revisión en el navegador): la estela (`domain/guardia.ts` `enEstela`)
+  muestreaba un ciclo y volvía a él (`t mod ciclo`); como la ronda del dragón, del Quetzalcoatlus, del Ichthyotitan y del
+  deinoterio no se repite en su ciclo, pasado el primero el emblema volvía a la línea de entonces, a kilómetros de su
+  guardián. Ahora una línea que no se repite se recorre hacia atrás desde el mismo `t` (`estelaViva`); la que se repite
+  (la anaconda) sigue con su ciclo. Y la guardia en ronda va al reloj de su escena (`estadoDragon(R, t)`, antes un ciclo
+  por delante: el Ichthyotitan dibujado y el que seguía el pez borrón estaban en lados opuestos de la cuenca); antes de
+  t = 0 ya estaba en su ronda. El kraken: su estela deja sitio a sus volteretas enteras y al juego de su cría
+  (`ESTELA_KRAKEN.margen` 100 m). La guarda común lo mira también ciclos después (`guardias.test.ts`).
+- **El cuerpo, en su punto** (O11): el gesto «volar» de la galería alza el cuerpo 1,2 largos sobre el suelo; en la estela
+  la paloma (y el pichón, y el pez borrón) se baja eso (`FiguraMorfologica.altura`): iba ~300 m por encima de su sitio.
+  «Ir» a la paloma (Mapa y «Personajes») lleva junto a su cuerpo, fuera de sus alas (1,5 de su largo).
 - **Esferas** (O3): `src/adapters/three/esfera-vientre.ts`, común: membrana translúcida que respira y brilla un poco;
   al nacer se abre y se desvanece. Pez borrón (40 m de radio, sobre el sedimento), paloma (70 m, en el hueco de la
   cornisa, con el huevo dentro) y pangolín (sobre el suelo de la sabana; la madre pangolín ya no está: le hace de madre

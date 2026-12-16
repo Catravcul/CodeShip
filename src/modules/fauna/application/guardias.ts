@@ -62,13 +62,14 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
     protector,
     donde,
     cicloS,
-    // (Its clock from one cycle on: so its line also is where it was a cycle before, which its apprentice follows, D172.)
-    cuerpo: (t) => puntosDragon(R, estadoDragon(R, t + cicloS)).map((p) => ({ ...p, r: 0 })),
+    // (On its scene's clock: the scene draws it at `estadoDragon(R, t)`, and its emblem, in its wake, at the same `t`;
+    // before t = 0 it was already on its round. Revisión O11: before, a cycle ahead, kilometres from its emblem.)
+    cuerpo: (t) => puntosDragon(R, estadoDragon(R, t)).map((p) => ({ ...p, r: 0 })),
     // Each thing it rounds, at its round's height (its round is level: how near, on the plan).
     guarda: guarda.map((o): CosaGuardada => ({ id: o.id, c: { x: o.x, y: R.altura, z: o.z }, r: o.r })),
     cerca: R.largo,
     choca: (b) => obs.find((o) => Math.hypot(b.x - o.x, b.z - o.z) < o.r + b.r)?.id,
-    linea: (t) => estadoDragon(R, t + cicloS).en,
+    linea: (t) => estadoDragon(R, t).en,
   };
 }
 

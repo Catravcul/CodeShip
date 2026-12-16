@@ -159,7 +159,7 @@ import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/gu
 import { NidoPaloma } from "./s3-nido-paloma";
 import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
-import { NIDO_PALOMA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { NIDO_PALOMA, PALOMA_AREA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
@@ -994,6 +994,8 @@ function irAlNodo(n: AreaNode): void {
   // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
   const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
   if (t) return irTrasCompuerta(n.label, t);
+  // Revisión O11: the dove's place is the dove, wherever she flies with her guardian (as «Personajes», O9).
+  if (n.id === PALOMA_AREA && paloma) return goToTrainer(EMBLEMA_ISLA_S3);
   goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
 }
 /** D153 (T116): the census of «Personajes» of this sanctuary (the bees born so far, in the 3). */
@@ -1063,11 +1065,16 @@ function personasDelMapa(): AreaPerson[] {
  * they are now (flying if there is no floor there), and keeps by them while they move until she moves the joystick.
  */
 const siguiendo = new Seguimiento();
+/** Revisión O11: how far from the middle of whom she follows she appears beyond `puntoJunto` (m): the dove is 256 m long. */
+let juntoR = 0;
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
   // T129 (A1 en vivo): `puntoJunto` da el rumbo del 1 (de +z hacia +x); aquí adelante es (−sin, −cos): mirándolo.
   // D8: the masters and the trainers live in the turning frame.
   ponerseEn(GIRA);
-  const { x, z } = puntoJunto(q);
+  const j = puntoJunto(q);
+  const dj = Math.hypot(j.x - q.x, j.z - q.z) || 1;
+  const x = q.x + ((j.x - q.x) * (dj + juntoR)) / dj;
+  const z = q.z + ((j.z - q.z) * (dj + juntoR)) / dj;
   const mira = Math.atan2(-(q.x - x), -(q.z - z));
   const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
   mode = { kind: "libre" };
@@ -1081,8 +1088,9 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
   yaw = mira;
   walk.facing = yaw;
 }
-function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId): void {
+function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId, lejos = 0): void {
   dejarDuelo();
+  juntoR = lejos;
   const q = donde();
   if (settings.value.taskTravel === "teletransporte" && q) {
     fade();
@@ -1106,9 +1114,11 @@ function goToTrainer(id: string): void {
   const c = censoPersonajes().find((p) => p.id === id && p.area);
   // O9: the island's dove goes with the Quetzalcoatlus (O1): to where she is now, kept by her.
   if (id === EMBLEMA_ISLA_S3 && paloma) {
-    const at = () => paloma.f.root.position;
+    // (Her body, not her figure's root, which goes under it by its gesture's lift: Revisión O11.)
+    const at = () => ({ x: paloma.f.root.position.x, y: paloma.f.root.position.y + paloma.f.altura, z: paloma.f.root.position.z });
     const p = nearestPoint(L.graph, at());
-    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento");
+    // (Outside her wings: 62–72 cm of wingspan for 33 cm of length, ×776: ~500 m.)
+    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento", 1.5 * PAREJAS[EMBLEMA_ISLA_S3]!.adulto);
     return;
   }
   if (c?.area && !(c.id.startsWith("abeja:") && abeja?.dondeAbejas.some((q) => `abeja:${q.n}` === id))) {
@@ -1258,6 +1268,8 @@ const paloma = (() => {
     f.root.position.set(p.x, p.y, p.z);
     f.root.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
     f.animar("volar", t);
+    // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
+    f.root.position.y = p.y - f.altura;
     cuerpo.update();
   };
   animar(0);
@@ -1644,9 +1656,10 @@ function startEsclusa(destino?: string): void {
   fade();
   // D124 (T96): no tunnel: past the outer gate, the trench's own scene (src/fondo-hadal.ts, through src/compuerta-host.ts).
   void compuertaHost.load(COMPUERTA_ARRIBA);
+  const salto = settings.value.taskTravel === "teletransporte";
   ride(true, () => {
     say("Cruzando la compuerta…", 2);
-    void compuertaHost.enter(COMPUERTA_ARRIBA, { destino });
+    void compuertaHost.enter(COMPUERTA_ARRIBA, { destino, salto });
   });
 }
 /**
@@ -1676,7 +1689,7 @@ function salirNadando(destino?: string): boolean {
   // T117 (D155): Abismo is passive (learnt, on for ever): only the active ones (the Light) are cast.
   const lanza = faltan.filter((id) => !grimorio.g.def(id)?.pasivo);
   say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${lanza.length ? `Lanzas ${nombres(lanza)}: ` : "Con «Abismo» (pasivo) y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
-  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino });
+  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino, salto: settings.value.taskTravel === "teletransporte" });
   return true;
 }
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
@@ -1687,7 +1700,7 @@ const COMPUERTA_PLANTA_ID = "compuerta-planta";
 function cruzarCompuertaPlanta(destino?: string): void {
   fade();
   say("La esclusa de la compuerta se cierra y se vacía…", 2);
-  void compuertaHost.enter(COMPUERTA_PLANTA_ID, { destino });
+  void compuertaHost.enter(COMPUERTA_PLANTA_ID, { destino, salto: settings.value.taskTravel === "teletransporte" });
 }
 /**
  * T108 (D138): «Ir» from the Mapa to a place behind a gate: to the gate (flying, or teleported if she chose it), through
@@ -3598,7 +3611,7 @@ function frame(now: number): void {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
     // A place chosen on the world map of the start screen (Berón 2026-12-16): the Mapa's «Ir» there, by teleport.
-    entrarEnLugarInicial(NIVEL === 2 ? "marino" : "aereo", (id) => {
+    entrarEnLugarInicial(NIVEL === 2 ? "marino" : "aereo", settings, (id) => {
       const n = areaMap().nodes.find((q) => q.id === id);
       if (n) irAlNodo(n);
     });

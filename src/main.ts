@@ -1724,7 +1724,7 @@ renderer.setAnimationLoop((now) => {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
     // A place chosen on the world map of the start screen (Berón 2026-12-16): the Mapa's «Ir» there, by teleport.
-    entrarEnLugarInicial("espacio", (id) => {
+    entrarEnLugarInicial("espacio", settings, (id) => {
       const l = lugarEspacio(id);
       const m = l && areaMap(l.vehiculo);
       const n = m?.nodes.find((q) => q.id === l?.nodo);

@@ -234,7 +234,46 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
     if (D + 50 > acc[acc.length - 1]! / 4) break;
     D += 50;
   }
-  return { detras: D, lado, cuerpo: cuerpoCon(D, lado) };
+  // Revisión O11: a line that does not repeat each cycle (a round whose lap is not its cycle, as the dragon's) is walked
+  // back from `t` itself, so after the first cycle it still goes behind its protector (before, it went back to the
+  // first cycle's line, kilometres from it). One that repeats keeps the sampled cycle (cheaper: the anaconda's ring).
+  const repite = [0, T / 3, (2 * T) / 3].every((t) => dist(lin(t), lin(t + T)) < 1);
+  return { detras: D, lado, cuerpo: repite ? cuerpoCon(D, lado) : estelaViva(lin, T / n, 2 * n, largo, r, bolas, D, lado) };
+}
+
+/**
+ * The apprentice's body at any `t`, the protector's line walked back from `t` in steps of `dt` s (at most `pasos`):
+ * its balls `D` m behind along it (the first, towards the protector, half its length nearer), `lado` m to one side.
+ */
+function estelaViva(lin: (t: number) => P, dt: number, pasos: number, largo: number, r: number, bolas: number, D: number, lado: number): (t: number) => Bola[] {
+  return (t) => {
+    const lejos = D + largo / 2;
+    const loc: P[] = [lin(t)];
+    const acc = [0];
+    for (let i = 1; i <= pasos && acc[i - 1]! < lejos; i++) {
+      const q = lin(t - dt * i);
+      acc.push(acc[i - 1]! + dist(q, loc[i - 1]!));
+      loc.push(q);
+    }
+    const out: Bola[] = [];
+    for (let k = 0; k < bolas; k++) {
+      const off = bolas > 1 ? (largo / 2 - r) * (1 - (2 * k) / (bolas - 1)) : 0;
+      const s = Math.min(Math.max(0, D - off), acc[acc.length - 1]!);
+      let j = 0;
+      while (j < acc.length - 2 && acc[j + 1]! < s) j++;
+      const A = loc[j]!;
+      const B = loc[Math.min(j + 1, loc.length - 1)]!;
+      const l = acc[Math.min(j + 1, acc.length - 1)]! - acc[j]!;
+      const f = l > 0 ? (s - acc[j]!) / l : 0;
+      const p = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, z: A.z + (B.z - A.z) * f };
+      // Where it goes: from the older point to the newer.
+      const dx = A.x - B.x;
+      const dz = A.z - B.z;
+      const h = Math.hypot(dx, dz) || 1;
+      out.push({ x: p.x - (dz / h) * lado, y: p.y, z: p.z + (dx / h) * lado, r });
+    }
+    return out;
+  };
 }
 
 export interface RevisionAprendiz {
@@ -246,14 +285,14 @@ export interface RevisionAprendiz {
   /** What it went through (the protector's things, or the protector itself) and when. */
   readonly choques: readonly { readonly que: string; readonly t: number }[];
 }
-/** Its round with its protector over one guard cycle, sampled `n` times. */
-export function revisaAprendiz(g: Guardia, a: Aprendiz, n = 240): RevisionAprendiz {
+/** Its round with its protector over one guard cycle, sampled `n` times (from second `desde`: a later cycle). */
+export function revisaAprendiz(g: Guardia, a: Aprendiz, n = 240, desde = 0): RevisionAprendiz {
   const middles: P[] = [];
   const choques: { que: string; t: number }[] = [];
   let cerca = Infinity;
   let lejos = 0;
   for (let i = 0; i < n; i++) {
-    const t = (g.cicloS * i) / n;
+    const t = desde + (g.cicloS * i) / n;
     const A = a.cuerpo(t);
     const B = g.cuerpo(t);
     if (!A.length || !B.length) continue;

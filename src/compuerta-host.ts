@@ -49,6 +49,11 @@ export interface CompuertaEscenaHost {
   readonly aNado?: boolean;
   /** T108 (D138): the place she was going to from the ship's Mapa (a room of the plant, a place of the trench floor). */
   readonly destino?: string;
+  /**
+   * Revisión O11: whether she goes to `destino` by teleport, as it was when she chose it (the world map's «Entrar» is by
+   * teleport only for that moment: the scene opens later, after its `import()`).
+   */
+  readonly salto?: boolean;
   /** T105: her state spells on now (id and name), for the scene's corner; D10: and their effect with their ranges now. */
   hechizosActivos?(): readonly { readonly id: string; readonly nombre: string; readonly efecto?: EfectoMundo }[];
   /**
@@ -149,7 +154,7 @@ export class CompuertaHost {
   }
 
   /** Cruza la compuerta `id`: abre su escena (T105: `aNado`, nadando en vez de en el submarino). */
-  async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string } = {}): Promise<boolean> {
+  async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string; readonly salto?: boolean } = {}): Promise<boolean> {
     const c = compuerta(id);
     if (c) this.setup.cargando?.(c);
     const m = c && (await this.load(id));
@@ -160,7 +165,7 @@ export class CompuertaHost {
     this.cerrarAbierta();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), ...(o.salto !== undefined ? { salto: o.salto } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     s.cargado?.();

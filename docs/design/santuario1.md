@@ -718,6 +718,44 @@ de la lengua (vuelve solo a la costa, K8) y los 6 abedules (`abedul-isla`).
 
 ![El área polar del 1 en el Ártico (K8, iPhone 13): la costa libre de hielo con su tundra, el glaciar detrás](../screenshots/k8-polo-artico-s1.jpg)
 
+## El Ártico al detalle (K9)
+
+Berón (2026-12-16 04:17): «Se puede recrear el ártico a detalle, el globo de agua se retira y en su lugar se deja una
+esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer, imagino que con eso se puede
+decrecer mucho su tamaño y tenemos más área para que el ártico quede a detalle».
+
+**La esfera** (`data/globo.ts`; el cálculo, en [cerdo-gigante.md](cerdo-gigante.md)): r 203 m (406 m; el globo, 560 m
+con su base, que llenaba 6/10 del mar del medio), posada sobre la polinia con el fondo 16 m bajo el agua. Su boca en el
+mar (~114 m) es lo único que ocupa del mar; el resto es del Ártico.
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| La polinia | Agua abierta rodeada de hielo, como el North Water (Pikialasorsuaq) al sur del estrecho (Barber et al. 2001, *Atmos.-Ocean* 39:343) | El mar del medio, 97 m alrededor del eje de la esfera, sin hielo (`BANQUISA.polinia`); en su borde, **hielo en panqueques** (discos de 0,3–3 m con el borde alzado, WMO) |
+| La banquisa | Hielo marino a la deriva; en el estrecho de Nares, de un año (0,3–2 m) y plurianual del mar de Lincoln (3 m o más, montículos redondeados, charcos drenados azules) (WMO; Kwok 2005, *GRL* 32:L24502) | `data/banquisa.ts`: témpanos pequeños de un año (20–40 m) y plurianuales (~34 m), placas de menos de 20 m (*ice cakes*), todos pisables (sus losas son suelos a ras del agua: ~0,2 m fuera, 0,4 los plurianuales) |
+| Crestas de presión | El hielo que choca se rompe y se apila en una vela de 1–2 m (Timco y Burden 1997, *Cold Reg. Sci. Technol.* 26:65) | Una cresta de bloques rotos en dos filas sobre cada témpano de un año (hasta 1,5–1,9 m) |
+| Leads | Aberturas en la banquisa; al helarse, **nilas** (costra oscura de hasta 10 cm); entre los témpanos, **brash** (fragmentos de menos de 2 m) (WMO) | El agua entre los témpanos; nilas en algunas, brash junto a otras. La **grieta de costa** (*flaw lead*, 26 m) junto al hielo fijo y las orillas, y un lead abierto por cada canal hasta el anillo (la anaconda entra por uno a recibir al cerdo; los marinos salen por ellos) |
+| Charcos de fusión | En verano, sobre el hielo de un año (NSIDC, «melt ponds») | Azul claro sobre los témpanos |
+| Ríos y lagos de fusión de Petermann | Ríos que corren a lo largo del flujo y lagos que se llenan cada verano en la lengua flotante (Macdonald, Banwell y MacAyeal 2018, *Ann. Glaciol.* 59(76):56) | `rio-supraglacial` en tramos a lo largo del flujo y un `lago-supraglacial` por lóbulo, menos en el frente |
+| Rift | La fractura que cruza la lengua antes de soltar una isla de hielo (2010: 253 km²; 2012; Falkner et al. 2011; Münchow et al. 2014) | `grieta-rift` de través en el lóbulo «Frente» |
+| Morrenas laterales | Derrubios de las laderas que el glaciar lleva por su borde (Benn y Evans 2010) | `morrena-lateral` donde la lengua toca la costa |
+| Flora de Ellesmere | Sauce ártico, saxífraga púrpura, dríada, algodón, musgos y **amapola ártica** (*Papaver radicatum*) (Parks Canada, Quttinirpaaq) | La amapola ocupa uno de cada tres sitios de la dríada (al doble, como la flora de base) |
+| Rocas y líquenes | Bloques erráticos con *Xanthoria elegans* (naranja) y *Rhizocarpon geographicum* (Parks Canada) | `roca-liquen`, tres por lóbulo de costa |
+| Laderas | Canchales al pie de las laderas de los fiordos (French 2007) | `canchal` en «Ladera» y «Lomas», mirando al mar |
+| Ríos de deshielo | Ríos trenzados sobre llanuras de grava (sandur) | `rio-fusion`: cinco tramos por el «Delta» hasta el mar |
+| Suelo poligonal | Polígonos de cuñas de hielo en el permafrost (French 2007) | `suelo-poligonal`, uno por lóbulo |
+| Icebergs | Las islas de hielo de Petermann: ~5 m fuera del agua, 30–50 m de grosor, superficie en costillas (WMO, «ice island»); se rompen en trozos al bajar por Nares (Crawford et al. 2018) | Los dos icebergs: 5,5 m (varado, toca el fondo de 40 m) y 5 m (a la deriva), con sus costillas azules cada 14 m; antes, tabulares antárticos de 30–32 m |
+
+**Simplificaciones**: la banquisa es abierta (~3/10 del mar libre; en verano real, 0–10/10 según el viento); los
+témpanos no derivan; las ballenas y la anaconda pasan bajo ellos donde no hay lead (las reales respiran en los leads);
+los tamaños de las islas de hielo son los de un trozo, no los de una entera (kilómetros). Coste: +15 llamadas de dibujo y
+los mismos triángulos (`tools/rendimiento-s1.mjs`, 2026-12-16: 345 llamadas y 444 000 triángulos en el mapa alto);
+3 392 instancias del presupuesto de 3 500 (+122: 74 del hielo marino, el resto de la lengua y la costa; `rendimiento.test.ts`). Pruebas: `globo.test.ts`, `banquisa.test.ts`,
+`glaciar.test.ts`, `iceberg.test.ts`, `mapa.test.ts`.
+
+![K9 (iPhone 13): la esfera de agua con el cerdo a punto de nacer, sobre la polinia y su banquisa; a la izquierda, la lengua de Petermann y la costa](../screenshots/k9-esfera-banquisa-s1.jpg)
+
+![K9 (iPhone 13): témpanos de un año con sus crestas de presión y charcos de fusión](../screenshots/k9-tempanos-s1.jpg)
+
 ![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
 
 ## Casquetes
@@ -756,7 +794,7 @@ Ahora (`data/iceberg.ts`, con pruebas en `iceberg.test.ts`):
 | Forma | Cima casi plana, paredes verticales, bandas horizontales, largo/alto > 5:1 ([SSEC](https://www.ssec.wisc.edu/sose/tutor/iceberg/define.html)) | 15 bloques partidos con el borde dentado, tres bandas por bloque que buzan un poco, casquete de neviza de 3–6 m, 6 grietas en la cima |
 | Color | Blanco por la nieve con burbujas; azul el hielo sin ellas, en la línea del agua y bajo ella ([NOAA](https://oceanservice.noaa.gov/facts/iceberg-color.html)) | Nieve blanca arriba, pared blanco-azulada, bandas azules, franja azul de ola, azul hondo bajo el agua, grietas azul oscuro |
 | Camino arriba | Los emperadores suben a la barrera por «una rampa de hielo poco empinada», arroyos de hielo que entallan el acantilado y ventisqueros pegados a él ([Fretwell et al. 2014](https://doi.org/10.1371/journal.pone.0085285)) | Pie de hielo junto al agua (25 cm fuera: se sale nadando) y una rampa de nieve de ~17° por un arroyo de 18–20 m de ancho hasta la cima |
-| Fauna (K8) | Los araos de Brünnich y las gaviotas marfil se posan en el hielo y bucean en su borde (AECO; Gaston y Hipfner 2000); las focas anilladas descansan en el hielo (Smith y Stirling 1975); los icebergs atraen aves y kril (Smith et al. 2007, *Science*) | Por iceberg: colonias de araos en la cima (10 + 4), 6 gaviotas marfil posadas, araos en la rampa y el pie, focas anilladas en el pie y en el agua (las cuentas son nuestras). Las medidas siguen siendo las de un tabular antártico (simplificación: las islas de hielo de Petermann tienen ~50 m de grosor) |
+| Fauna (K8) | Los araos de Brünnich y las gaviotas marfil se posan en el hielo y bucean en su borde (AECO; Gaston y Hipfner 2000); las focas anilladas descansan en el hielo (Smith y Stirling 1975); los icebergs atraen aves y kril (Smith et al. 2007, *Science*) | Por iceberg: colonias de araos en la cima (10 + 4), 6 gaviotas marfil posadas, araos en la rampa y el pie, focas anilladas en el pie y en el agua (las cuentas son nuestras). Desde K9 son islas de hielo de Petermann: 5,5 y 5 m fuera del agua, con sus costillas ([El Ártico al detalle](#el-ártico-al-detalle-k9)); lo de arriba sobre 30–50 m de francobordo es de antes |
 
 El **varado** se recorre: sus cubiertas son suelos (`decks` del modelo) y sus paredes sólidos con el arroyo abierto;
 Doménica sale del agua al pie de hielo y sube andando (lo prueba `iceberg.test.ts`). Sus colonias merodean por la cima y

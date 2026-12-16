@@ -58,9 +58,9 @@ export const STAGES: readonly CerdoStage[] = [
   { at: k(52), dia: 52, label: "Las pezuñas, el disco del hocico y las orejas; se mueve" },
   { at: k(80), dia: 80, label: "21 cm; crece deprisa: gana dos tercios de su peso en el último mes" },
   { at: k(95), dia: 95, label: "Formado del todo, con pelo fino; guarda energía para nacer" },
-  { at: 1, dia: 114, label: "Parto: nace el lechón (~1,4 kg y ~28 cm), con los ojos abiertos; se rompe la bolsa en el globo" },
-  { at: 1.03, dia: 114, label: "El lechón baja nadando por la boquilla del globo al mar y nada por el mar" },
-  { at: 1.1, dia: 114, label: "El globo, sin bolsa: la siguiente, dentro de una hora" },
+  { at: 1, dia: 114, label: "Parto: nace el lechón (~1,4 kg y ~28 cm), con los ojos abiertos; se rompe la bolsa en la esfera de agua" },
+  { at: 1.03, dia: 114, label: "El lechón baja nadando de la esfera de agua al mar y nada por el mar" },
+  { at: 1.1, dia: 114, label: "La esfera, sin bolsa: la siguiente, dentro de una hora" },
 ];
 
 /** After birth: out of the sac (k 1 → OUT), swimming down the globe's nozzle into the sea (→ GONE). */
@@ -72,7 +72,7 @@ export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_MINUT
 /**
  * Its size (ficción, D67: the giant pig; D85: at the anaconda's scale, `ESCALA_EMBLEMA`): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
  * library's `CERDO_L`); a newborn piglet ~1,1–1,5 kg and ~28 cm crown–rump (`RECIEN_NACIDO_REAL`, Wikipedia, Domestic pig; UNSW: 900–1600 g). So
- * here ~217 m at birth and ~1,2 km grown up; its sac, 326 m, in the globe (560 m).
+ * here ~217 m at birth and ~1,2 km grown up; its sac, 326 m, in the floating water sphere sized for it (K9: 406 m; the globe's was 560).
  */
 export const ESCALA = ESCALA_EMBLEMA;
 export const RECIEN_NACIDO_REAL = 0.28;
@@ -166,8 +166,8 @@ export function nextIn(kk: number, minutes: number): number | undefined {
 export const VIENTRE_CERDO: VientreEmblema = {
   santuario: 1,
   emblema: "el cerdo",
-  vientre: "el globo de agua",
-  nacer: "el parto (día 114 de gestación): se rompe la bolsa y el lechón sale del globo por su boquilla al mar",
+  vientre: "la esfera de agua",
+  nacer: "el parto (día 114 de gestación): se rompe la bolsa y el lechón baja nadando de la esfera al mar",
   fin: LIFE.gone + 0.05,
   en: (kk) => (kk < 1 ? { prenatal: true, lugar: "vientre", largo: largoReal(kk * GESTACION_DIAS) * ESCALA } : kk < LIFE.gone ? { prenatal: false, lugar: "saliendo", largo: RECIEN_NACIDO_M } : { prenatal: false, lugar: "ninguno", largo: 0 }),
 };

@@ -64,8 +64,8 @@ export const CINEMATICAS = {
     duracionS: REPASO_S + 16,
     dialogo: [
       ...lineasRepaso().map((l) => ({ quien: NARRADORA, texto: l.texto, en: l.en })),
-      { quien: NARRADORA, texto: "En el globo de agua ha crecido el embrión de un cerdo gigante. Se rompe la bolsa.", en: REPASO_S + 0.6 },
-      { quien: JUGADORA, texto: "¡Está bajando por la boquilla hacia el mar!", en: REPASO_S + 5.5, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "En la esfera de agua ha crecido el embrión de un cerdo gigante. Se rompe la bolsa.", en: REPASO_S + 0.6 },
+      { quien: JUGADORA, texto: "¡Está bajando de la esfera hacia el mar!", en: REPASO_S + 5.5, expresion: "sorpresa" },
       { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: REPASO_S + 10.5, expresion: "sonrisa" },
     ],
   },

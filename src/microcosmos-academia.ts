@@ -40,6 +40,9 @@ import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { cornerHud } from "./ui/corner-hud";
 import { stepStates } from "@modules/missions/domain/guia";
 import { portalReach, type PortalReach } from "@modules/microcosmos/domain/portal";
+import { mapaMicrocosmos, sitioEn, type SitioMapa } from "@modules/microcosmos/application/mapa";
+import { AreasWindow } from "./ui/areas-window";
+import { settings } from "./ui/settings-store";
 
 /**
  * The first microcosm (docs/design/microcosmos.md): Plato's Academy on a summer day of 360 a. C., entered from the
@@ -113,6 +116,31 @@ const hash = (i: number, k: number) => {
 };
 const TRAIN = ["uchikomi", "derribo", "golpear", "sombra", "salto"] as const;
 
+/**
+ * The Mapa («−», Berón 2026-12-16: «los controles son globales»): the common window (ui/areas-window.ts), one per host
+ * root (it has no dispose: a scene is made on each entry), showing the places of the microcosm open now.
+ */
+let activa: AcademiaMicro | undefined;
+const ventanas = new WeakMap<HTMLElement, AreasWindow>();
+function ventanaMapa(root: HTMLElement): AreasWindow {
+  let w = ventanas.get(root);
+  if (!w) {
+    w = new AreasWindow(root, {
+      here: () => "santuario-1",
+      map: () => activa?.mapa.map,
+      get whole() {
+        return activa?.datos.nombre ?? "El microcosmos";
+      },
+      view: { yaw: 0.6, elevation: 0.9, zoom: 1 },
+      at: () => activa?.dondeEsta(),
+      go: (n) => activa?.ir(n.id),
+      empty: "Este microcosmos no tiene sitios en el mapa.",
+    });
+    ventanas.set(root, w);
+  }
+  return w;
+}
+
 export class AcademiaMicro {
   readonly scene = new THREE.Scene();
   /** Her walk world: built in the constructor, once her microcosm is set (a field initialiser ran before it). */
@@ -162,6 +190,10 @@ export class AcademiaMicro {
   private readonly pad: ReturnType<typeof GamePad.use>;
   private disposed = false;
   readonly datos: MicroDatos;
+  /** Its places for the Mapa (application/mapa.ts), each with where to go. */
+  readonly mapa: ReturnType<typeof mapaMicrocosmos>;
+  /** «Ir» by the real way (Viaje): the place the beam and the arrow point at until she gets there. */
+  private destino?: SitioMapa;
   /** Her story here lived to its end. */
   get terminada(): boolean {
     return this.story.step >= D.HISTORIA.length;
@@ -172,6 +204,7 @@ export class AcademiaMicro {
     usarMicrocosmos(datos);
     this.world = academiaWorld(true, datos);
     this.datos = datos;
+    this.mapa = mapaMicrocosmos(datos);
     const s = this.scene;
     s.background = new THREE.Color(D.CIELO);
     s.fog = new THREE.Fog(D.CIELO, 300, 1400);
@@ -210,6 +243,8 @@ export class AcademiaMicro {
     this.pad = GamePad.use(host.root, this, {
       zoom: (dir) => host.walker.holdZoom(dir),
       plus: { label: "Misiones", open: () => this.openMissions() },
+      // The Mapa: the microcosm's places, «Ir» to each (Berón 2026-12-16: «los controles son globales»).
+      areas: () => this.openMapa(),
       view: () => (this.thirdPerson = !this.thirdPerson),
       // Settings, as in sanctuary 1 (Berón 2026-11-24: «el botón de ajustes… me ha enviado de vuelta»); the way out is
       // the portal.
@@ -797,9 +832,34 @@ export class AcademiaMicro {
       extra: [{ label: "🌀 Volver al santuario por el portal", dark: true, run: () => this.leave() }],
       onGo: (i) => {
         const l = lugar(D.HISTORIA[i]!.at);
+        this.destino = undefined;
         this.teleport(l.x + 1.2, l.z + 1.2);
       },
     });
+  }
+
+  private openMapa(): void {
+    if (this.challenge) return;
+    activa = this;
+    ventanaMapa(this.host.root).open();
+  }
+  /** The Mapa's place she is at now. */
+  dondeEsta(): string | undefined {
+    return sitioEn(D, this.mapa.sitios, this.body.x / K, this.body.z / K);
+  }
+  /** «Ir» from the Mapa: there at once (Teletransporte), or the beam and the arrow show her the way (Viaje). */
+  ir(id: string): void {
+    const s = this.mapa.sitios.find((q) => q.id === id);
+    if (!s || this.challenge || this.disposed) return;
+    if (this.riding) this.getOff();
+    if (settings.value.taskTravel === "teletransporte") {
+      this.destino = undefined;
+      this.teleport(s.llegar.x, s.llegar.z);
+      this.say(s.label, 3);
+    } else {
+      this.destino = s;
+      this.say(`Hacia ${s.label}: sigue la flecha`, 4);
+    }
   }
 
   private ride(): void {
@@ -1003,10 +1063,15 @@ export class AcademiaMicro {
     // The way to the current step: the beam over its place and the arrow with the distance.
     const cur = D.HISTORIA[this.story.step];
     const there = !cur || this.story.there || estaEn(cur.at, this.body.x / K, this.body.z / K);
-    const goal = cur && !there ? lugar(cur.at) : undefined;
+    // «Ir» by the Mapa (Viaje) points the way there first, until she arrives.
+    if (this.destino && Math.hypot(x - this.destino.llegar.x, z - this.destino.llegar.z) < 3) {
+      this.say(`Has llegado: ${this.destino.label}`, 3);
+      this.destino = undefined;
+    }
+    const goal = this.destino ? this.destino.llegar : cur && !there ? lugar(cur.at) : undefined;
     this.beacon.update(dt, goal ? { x: goal.x * K, y: this.floorY(goal.x, goal.z), z: goal.z * K } : undefined);
     // Relative to where the camera looks (screen up = ahead).
-    this.arrow.point(this.body, goal && !st ? { x: goal.x * K, z: goal.z * K } : undefined, this.yaw, cur?.icon ?? "", K);
+    this.arrow.point(this.body, goal && !st ? { x: goal.x * K, z: goal.z * K } : undefined, this.yaw, this.destino ? "📍" : (cur?.icon ?? ""), K);
     if (this.cardFor > 0 && (this.cardFor -= dt) <= 0) this.cardEl.classList.remove("on");
     const tt = this.clockH * 3600;
     for (const f of this.flames) f.scale.set(1 + Math.sin(tt * 9) * 0.08, 1 + Math.sin(tt * 13) * 0.15, 1 + Math.cos(tt * 11) * 0.08);
@@ -1053,6 +1118,10 @@ export class AcademiaMicro {
     if (this.challenge) this.host.duel.interrupt();
     RootMenu.interact(undefined);
     GamePad.release(this);
+    if (activa === this) {
+      ventanas.get(this.host.root)?.close();
+      activa = undefined;
+    }
     this.ui.remove();
     this.missions.dispose();
     this.arrow.dispose();

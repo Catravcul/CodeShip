@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { buildS1Layout } from "@modules/sanctuary-one/data/layout";
-import { GLOBE, GLOBE_CELL } from "@modules/sanctuary-one/data/globo";
+import { GLOBE, GLOBE_CELL, GLOBE_FOOT_Y } from "@modules/sanctuary-one/data/globo";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { LECCIONES } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { ENVOLTURA } from "@modules/sanctuary-one/domain/pulpo-miembro";
@@ -46,9 +46,8 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
       }
   }, 30_000);
 
-  // K9: the 1's globe is now a sphere the size of the pig's sac (data/globo.ts): the grown octopus (in the 1 no more
-  // since T63, its code kept unhooked for the 2) no longer fits in it; this check comes back with its home in the 2.
-  it.skip("de noche sube a dormir al globo y por la mañana baja al mar: ni un vértice fuera del agua", () => {
+  // K9: the 1's globe is now a sphere the size of the pig's sac (data/globo.ts): it sleeps in its den in the sea under it.
+  it("de noche duerme en su guarida bajo la esfera y por la mañana sale al mar: ni un vértice fuera del agua", () => {
     const L = buildS1Layout(1);
     const root = new THREE.Group();
     const vivos = new PulpoVivos(root, L);
@@ -74,14 +73,14 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
     mira(21, 90);
     const at = vivos.figura(1)!.root.position;
     expect(Math.hypot(at.x - GLOBE.x, at.z - GLOBE.z)).toBeLessThan(2);
-    expect(at.y).toBeCloseTo(GLOBE.duermeY, -1);
+    expect(at.y).toBeLessThan(WATER_Y + GLOBE_FOOT_Y);
     // At 6.5 h, on watch: down the nozzle and out to the sea.
     mira(6.5, 90);
     expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y - ML_ADULTO);
     expect(peor, donde).toBe(0);
   }, 30_000);
 
-  it("espera bajo la boquilla mientras la anaconda tiene la cabeza en el globo (D27)", () => {
+  it("duerme en su guarida bajo la esfera, esté o no la anaconda cerca (K2: ya no mete la cabeza; K9: la esfera es del cerdo)", () => {
     const L = buildS1Layout(1);
     const vivos = new PulpoVivos(new THREE.Group(), L);
     const adulto = { n: 1, nacido: 70, lecciones: LECCIONES.map((l) => l.id) };
@@ -93,6 +92,6 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
     expect(visto.aDormir).toBe(true);
     expect(visto.distancia).toBeLessThan(2);
     for (let s = 0; s < 60; s += 0.1) vivos.update(0.1, s, [adulto], 21, 400, undefined, true);
-    expect(vivos.figura(1)!.root.position.y).toBeCloseTo(GLOBE.duermeY, -1);
+    expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y + GLOBE_FOOT_Y);
   });
 });

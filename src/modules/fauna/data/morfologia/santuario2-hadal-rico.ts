@@ -93,7 +93,7 @@ function esqueletoEnypniastes(): Hueso[] {
   return hs;
 }
 export const ENYPNIASTES = hadal(ficha({
-  id: "enypniastes", nombre: "Holoturia nadadora Enypniastes", latin: "Enypniastes eximia", maestro: false,
+  id: "enypniastes", nombre: "Enypniastes (holoturia nadadora)", latin: "Enypniastes eximia", maestro: false,
   largo: dato(0.25, real(`${W("Enypniastes")} (hasta ~25 cm; filmada en el océano Austral, frente a la Antártida Oriental, por la Australian Antarctic Division, 2018)`)),
   esqueleto: esqueletoEnypniastes(),
   paleta: { piel: 0xd8586a, velo: 0xe88a98, boca: 0x8a2a3a, luz: 0x60e0ff },
@@ -150,7 +150,7 @@ function esqueletoCusk(): Hueso[] {
   return hs;
 }
 export const BASSOZETUS = hadal(ficha({
-  id: "bassozetus", nombre: "Pez cusk Bassozetus", latin: "Bassozetus sp. (Ophidiidae)", maestro: false,
+  id: "bassozetus", nombre: "Bassozetus (pez cusk)", latin: "Bassozetus sp. (Ophidiidae)", maestro: false,
   largo: dato(0.35, real(`${W("Bassozetus")} (de 20 a 60 cm según la especie); Linley et al. 2016, Deep-Sea Research I 114: 99–110 (ofídidos en lo hadal)`)),
   esqueleto: esqueletoCusk(),
   paleta: { piel: 0xc8b8a0, aleta: 0xb0a088, ojo: 0x202028 },
@@ -182,7 +182,7 @@ function esqueletoHyalonema(): Hueso[] {
   return hs;
 }
 export const HYALONEMA = hadal(ficha({
-  id: "hyalonema", nombre: "Esponja de vidrio Hyalonema", latin: "Hyalonema sp.", maestro: false,
+  id: "hyalonema", nombre: "Hyalonema (esponja de vidrio)", latin: "Hyalonema sp.", maestro: false,
   largo: dato(0.5, real(`${W("Hyalonema")} (el cuerpo de unos 10–20 cm sobre su manojo de espículas, de hasta medio metro)`)),
   esqueleto: esqueletoHyalonema(),
   paleta: { vidrio: 0xe8f0ec, esponja: 0xe0d4b8, poro: 0x9a8a6a },
@@ -276,7 +276,7 @@ function esqueletoBathypathes(): Hueso[] {
   return hs;
 }
 export const BATHYPATHES = hadal(ficha({
-  id: "bathypathes", nombre: "Coral negro Bathypathes", latin: "Bathypathes sp. (Antipatharia)", maestro: false,
+  id: "bathypathes", nombre: "Bathypathes (coral negro)", latin: "Bathypathes sp. (Antipatharia)", maestro: false,
   largo: dato(0.8, real(`${W("Antipatharia")} (los corales negros llegan hasta ~8 600 m); el alto, 80 cm, supuesto`)),
   esqueleto: esqueletoBathypathes(),
   paleta: { eje: 0x2a2420, polipo: 0xe8e0d4 },
@@ -308,7 +308,7 @@ function esqueletoKeratoisis(): Hueso[] {
   return hs;
 }
 export const KERATOISIS = hadal(ficha({
-  id: "keratoisis", nombre: "Coral bambú Keratoisis", latin: "Keratoisis sp. (Isididae)", maestro: false,
+  id: "keratoisis", nombre: "Keratoisis (coral bambú)", latin: "Keratoisis sp. (Isididae)", maestro: false,
   largo: dato(1, real(`${W("Isididae")} (los corales bambú, de hasta unos metros); el alto, 1 m, supuesto`)),
   esqueleto: esqueletoKeratoisis(),
   paleta: { "caña": 0xf0ece0, nudo: 0x3a2c22, polipo: 0xf4e0d0, luz: 0x50f0c8 },

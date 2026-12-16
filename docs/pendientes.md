@@ -53,8 +53,11 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
 - [x] **O7** · La protección (artificial) del santuario 2: aviso que la mece, torbellinos que empujan y la devuelven, la
   corriente de sedimento visible alrededor de ella y la gran ola ondulando; ningún animal entra (guarda en
   `data/limites-fondo.test.ts` «O7»).
-- [ ] **O7b** · La protección natural o artificial de cada uno de los demás santuarios (1, 3, 4, 5, 6 y 8):
-  `PROTECCIONES_SANTUARIOS`, hoy pendientes.
+- [x] **O7b** · La protección natural o artificial de cada uno de los demás santuarios (1, 3, 4, 5, 6 y 8): un límite
+  escalonado común (`modules/protecciones`); el piteraq (hielo del 1), remolinos de polvo y haboob (sabana), el viento de
+  la membrana (reino del 3) y las trombas marinas (isla); la nave del 2 no lo necesita; el 4, 5, 6 y 8, propuesta con su
+  porqué en `PROTECCIONES_SANTUARIOS`; guarda `protecciones/data/protecciones.test.ts`. Falta: hacerlas al construir el
+  4, 5 y 8 (y la del 6 en órbita) y que los emblemas jueguen con ellas (O9).
 
 ## N. Ronda de Berón 2026-12-16 09:33 (los controles y la revisión de cada animal y grupo)
 

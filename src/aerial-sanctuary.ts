@@ -34,6 +34,7 @@ import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/applicati
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
 import { montarMolinos } from "./s3-molinos";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
@@ -54,7 +55,7 @@ import { aBordo, aMarco, alCruzar, deMarco, sentidoAMarco, sentidoDeMarco } from
 import type { FormaEco } from "@modules/magia/domain/eco";
 import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
-import { CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
+import { CAPA_ISLA, LLEGADA, MAR_ISLA_M, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
 import { ECOVISION, VOLAR } from "@modules/magia/data/hechizos";
 import { CieloReino, HORIZONTE_ISLA, capaNubesIsla } from "./adapters/three/reino-cielo";
@@ -305,7 +306,8 @@ const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1
 const columnasWaters = new Set(L.columnas?.world.waters.map((w) => w.id) ?? []);
 const watersOut = L.world.waters.filter((w) => !columnasWaters.has(w.id) && (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(L.recepcion && delaTorreStarship(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
-const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
+// O7b: on the island, the sea out to its protection (data/reino-nubes.ts MAR_ISLA_M), and a little more.
+const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)), ISLA_Z ? MAR_ISLA_M + 500 : 4500);
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
 outside.add(seaMesh, buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0) && enZona(fMid(q, q.y1)))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z) && enZona(f))));
 // D111: the kingdom has no sea round it (the real one is 40 km below, under the sea of clouds: reino-cielo.ts).
@@ -3422,6 +3424,29 @@ if (frameStats) {
 }
 let firstFrame = true;
 let last = performance.now();
+/**
+ * O7b: THE 3'S PROTECTION in each zone (protecciones/data/protecciones.ts): in the kingdom, the membrane's wind (eddies of
+ * ice crystals, artificial); on the island, the waterspouts out at sea (natural). In escalation: it rocks her, pushes,
+ * then blows her back (on foot, swimming or flying), with its corner message at each step; no animal goes there.
+ */
+const proteccionZona = ZONA ? new ProteccionEscena(ZONA, outside, REINO_Z ? () => UMBRAL - 150 : (x, z) => Math.max(SEA_Y, SUELO_ISLA(x, z) ?? SEA_Y), renderer.getPixelRatio(), (t, sec) => say(t, sec)) : undefined;
+function frameProteccion(dt: number): void {
+  if (!proteccionZona || mode.kind !== "libre") return;
+  const r = proteccionZona.frame(dt, body);
+  if (r.nivel === 0) return;
+  const q = proteccionZona.empujar(body, dt);
+  if (vuelo.flying) {
+    vuelo.at = { ...vuelo.at, x: q.x, z: q.z };
+    body = { ...body, x: q.x, z: q.z };
+    return;
+  }
+  // On foot or swimming: through the walk world (never into a solid), in steps of at most 0,6 m.
+  const dx = q.x - body.x;
+  const dz = q.z - body.z;
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.6));
+  for (let k = 0; k < n; k++) body = step(worldAt(body.x, body.z), body, { dx: dx / n, dz: dz / n });
+}
+
 function frame(now: number): void {
   // rAF can hand a time a little before the first `last`: never a negative step.
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
@@ -3464,7 +3489,10 @@ function frame(now: number): void {
       endPost = undefined;
       e();
     }
-  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) frameFree(dt);
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) {
+    frameFree(dt);
+    frameProteccion(dt);
+  }
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
@@ -3508,7 +3536,11 @@ function frame(now: number): void {
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   // D8: the camera is placed in her coordinates (as it was left the last frame), then drawn in the ship's.
   camaraEnCuerpo();
-  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) {
+    updateCamera(dt);
+    // O7b: the zone's protection rocks the camera as it rocks her.
+    proteccionZona?.mecer(camera, yaw);
+  }
   camaraAlMundo();
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
@@ -3622,6 +3654,19 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   islandChoices,
   get body() {
     return body;
+  },
+  /** O7b: the zone's protection (its escalation, its columns) and putting her somewhere to feel it. */
+  proteccion: proteccionZona,
+  ponerEn(x: number, y: number, z: number) {
+    endFlight();
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    else {
+      // Nothing to stand or swim on there (the kingdom's sky): flying, as the Mapa leaves her.
+      body = { ...body, x, y, z, motion: "gravedad" };
+      grimorio.activarEstados([VOLAR.id], true);
+      vuelo.takeOff(body, yaw);
+    }
   },
   get yaw() {
     return yaw;

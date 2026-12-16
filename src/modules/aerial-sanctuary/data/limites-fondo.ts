@@ -44,19 +44,7 @@ export const FENOMENOS_BORDE = {
   ),
 } as const;
 
-/**
- * O7 (Berón 2026-12-16 17:37: «cada sanctuary debe tener su protección natural/artificial»): la de cada santuario. Hoy
- * solo la del 2; las demás, pendientes (docs/pendientes.md), cada una con la suya cuando se haga.
- */
-export const PROTECCIONES_SANTUARIOS: readonly { readonly santuario: number; readonly estado: "hecha" | "pendiente"; readonly que: string }[] = [
-  { santuario: 1, estado: "pendiente", que: "" },
-  { santuario: 2, estado: "hecha", que: "el fondo de la fosa: la corriente artificial del borde (torbellinos de lado y la gran ola interna arriba), en escalada" },
-  { santuario: 3, estado: "pendiente", que: "" },
-  { santuario: 4, estado: "pendiente", que: "" },
-  { santuario: 5, estado: "pendiente", que: "" },
-  { santuario: 6, estado: "pendiente", que: "" },
-  { santuario: 8, estado: "pendiente", que: "" },
-];
+/** O7b: la protección de cada santuario (esta, la del 2, y las demás): `protecciones/data/protecciones.ts`. */
 
 /** Lo que ocupa el guardián en un día de su ronda: lo más lejos del centro y lo más alto (m). */
 export function huecoGuardian(R: RondaDragon = rondaIchthyotitan(), alto: number = TALLA_ICHTHYOTITAN.alto): { radio: number; techo: number } {

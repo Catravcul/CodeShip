@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { EsferaVientre } from "./adapters/three/esfera-vientre";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { enLaEstela } from "@modules/fauna/application/guardias";
 import type { Walker } from "./adapters/input/walker";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
@@ -122,6 +123,11 @@ export class SegundaAreaEscena {
   private readonly farAntes: number;
   private readonly propios: THREE.Object3D[];
   readonly debug: Record<string, unknown>;
+  /**
+   * O7b: its protection (protecciones/data/protecciones.ts, by the biome's id: the savanna's dust devils and haboob):
+   * instead of the invisible wall it had at its edge.
+   */
+  private readonly proteccion: ProteccionEscena;
 
   constructor(private readonly host: AreaHost) {
     const B = this.B;
@@ -146,6 +152,7 @@ export class SegundaAreaEscena {
       if (esc) this.esculpidos.push(new CuerpoEsculpido(f, esc, { sombras: false }));
     }
     this.poblar();
+    this.proteccion = new ProteccionEscena(B.id, s, (x, z) => this.sueloAqui(x, z), host.renderer.getPixelRatio(), (t, sec) => host.say(t, sec));
     this.tratos = new TratosHumano(B.tratos, B.nombres, undefined, (sp, p) => (B.fauna.find((f) => f.id === sp)?.agua ? enAgua(B, p.x, p.z) : !enAgua(B, p.x, p.z)));
     // The wakes of its young, from its birth to grown (while the cover is up).
     const nace = B.emblema.criaM.value * ESCALA_EMBLEMA;
@@ -166,7 +173,7 @@ export class SegundaAreaEscena {
     host.camera.updateProjectionMatrix();
     if (host.destino) this.ir(host.destino);
     host.say(B.bienvenida, 9);
-    this.debug = { area: this, R: this.R, guardia: this.guardia, gigante: this.gigante, cria: this.cria, madre: this.madre, fauna: this.fauna };
+    this.debug = { area: this, proteccion: this.proteccion, R: this.R, guardia: this.guardia, gigante: this.gigante, cria: this.cria, madre: this.madre, fauna: this.fauna };
   }
 
   private sitio(id: string): SitioArea | undefined {
@@ -510,6 +517,14 @@ export class SegundaAreaEscena {
     const antes = { x: this.yo.x, z: this.yo.z };
     this.yo.x += (fx * mv.forward - fz * mv.right) * ms * dt;
     this.yo.z += (fz * mv.forward + fx * mv.right) * ms * dt;
+    // O7b: its protection pushes her back in escalation (no wall); the terrain's edge, only as a last safety (its top
+    // is inside it: protecciones.test.ts).
+    const pie = { x: this.yo.x, y: this.sueloAqui(this.yo.x, this.yo.z) + this.alto, z: this.yo.z };
+    if (this.proteccion.frame(dt, pie).nivel > 0) {
+      const q = this.proteccion.empujar(pie, dt);
+      this.yo.x = q.x;
+      this.yo.z = q.z;
+    }
     const lim = B.half - 50;
     this.yo.x = Math.max(-lim, Math.min(lim, this.yo.x));
     this.yo.z = Math.max(-lim, Math.min(lim, this.yo.z));
@@ -539,6 +554,7 @@ export class SegundaAreaEscena {
       cam.lookAt(this.yo.x, ojo - 0.2 * Math.min(1, this.talla), this.yo.z);
       T3.anima(Math.hypot(this.yo.x - antes.x, this.yo.z - antes.z), dt, this.volando);
     }
+    this.proteccion.mecer(cam, this.yaw);
 
     // The protector on its round. B8: the deinotherium walks it (esculturas-sabana.ts): its legs' phase is what it has
     // walked over its stride (no foot slides), each foot on the ground under it, browsing as it rests.
@@ -722,6 +738,7 @@ export class SegundaAreaEscena {
   }
 
   dispose(): void {
+    this.proteccion.dispose();
     this.host.camera.far = this.farAntes;
     this.host.camera.updateProjectionMatrix();
     // Only its own meshes (the figures share their blocks with the 1's: FiguraMorfologica.dispose lets go of theirs).

@@ -778,8 +778,8 @@ del 2):
   (nunca dentro de un sólido) y, volando, su vuelo.
 - **Se ve**: los anillos de columnas que giran (nieve blanca en el hielo, polvo ocre en la sabana) y la corriente de
   motas alrededor de ella, cada vez más densa (`adapters/three/proteccion-escena.ts` sobre `fondo-torbellinos.ts`).
-- **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): la calma del hielo llega a 1 200 m (la anaconda en
-  su recorrido, lo más lejano, a 1 030 m; la fauna en una hora de vida con sus viajes, todo lo construido); la de la
+- **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): la calma del hielo llega a 1 400 m (la anaconda en
+  su recorrido, lo más lejano, a ~1 210 m con la S de su baile, O10; la fauna en una hora de vida con sus viajes, todo lo construido); la de la
   sabana, a 6 650 m (el deinoterio, 5 576; Moru, 6 555; todos los sitios y la migración); el tope de la sabana, dentro de
   su terreno.
 

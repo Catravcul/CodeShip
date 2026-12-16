@@ -170,8 +170,8 @@ export function rondaDragon(L: S3Layout, molinos: Molinos): RondaDragon {
     descansoS: R.descansoS,
     transicionS: R.transicionS,
     alabeoMax: R.alabeoMax,
-    // O2: its guard, a dance (domain/dragon.ts BaileRonda).
-    baile: baileDe(TALLA_DRAGON.largo),
+    // O2/O10: its guard, a dance (domain/dragon.ts BaileRonda): waves of 12 % of its length, sweeps, rolls and bursts.
+    baile: baileDe(TALLA_DRAGON.largo, { alto: 0.12 * TALLA_DRAGON.largo }),
     donde: "de las hélices de los molinos",
   });
 }

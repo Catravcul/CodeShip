@@ -255,16 +255,38 @@ const abreBrazo = (x: number): number => Math.sin(Math.PI * Math.min(1, x * 0.8)
  * Its mantle's width and depth shrink `encoge` when empty; its speed (`velKraken`) is pushed `empuje` over its mean while
  * it jets and glides under it while it fills (its mean, VEL_KRAKEN). Still, it only breathes (`respira`, of the pulse).
  */
-export const PULSO_KRAKEN = { periodoS: 6, expulsa: 0.3, encoge: 0.14, empuje: 0.7, respira: 0.3, source: "nuestro: el ciclo real (llenar despacio, expulsar deprisa) a su escala" } as const;
+export const PULSO_KRAKEN = { periodoS: 6, expulsa: 0.3, encoge: 0.14, empuje: 0.7, respira: 0.3, ritmo: 0.45, ritmoS: 55, source: "nuestro: el ciclo real (llenar despacio, expulsar deprisa) a su escala; O10, su ritmo cambia" } as const;
 const suave = (u: number): number => u * u * (3 - 2 * u);
+/**
+ * O10 (Berón 2026-12-16 19:18: its guard, a dance as it goes): ITS JET'S RHYTHM CHANGES. Its pulse runs on its own clock,
+ * faster and slower by `ritmo` over `ritmoS` s (its pulses from ~4 s to ~11 s apart; nuestro): it never goes back.
+ */
+export const relojPulso = (t: number): number => {
+  const P = PULSO_KRAKEN;
+  return t - ((P.ritmo * P.ritmoS) / (2 * Math.PI)) * Math.sin((2 * Math.PI * t) / P.ritmoS);
+};
 /** Its mantle's pulse at time t: how full (0–1) and whether it jets now. */
 export function pulsoKraken(t: number): { readonly llena: number; readonly expulsa: boolean; readonly fase: number } {
   const P = PULSO_KRAKEN;
-  const fase = (((t / P.periodoS) % 1) + 1) % 1;
+  const fase = (((relojPulso(t) / P.periodoS) % 1) + 1) % 1;
   const toma = 1 - P.expulsa;
   if (fase < toma) return { llena: suave(fase / toma), expulsa: false, fase };
   return { llena: 1 - suave((fase - toma) / P.expulsa), expulsa: true, fase };
 }
+/**
+ * O10 (Berón 2026-12-16: «muy amigables y juguetonas… sus guardias deberían ser como bailes»; 19:18: «mientras se mueven
+ * por el mapa»): ITS SOMERSAULTS. Swimming, every `cadaS` s it rolls right round its round's line over `dura` s, its
+ * mantle first and the roll running down its head and arms at `corre` m/s (they follow it a few seconds later, as an
+ * octopus' trailing arms do). Rolling round its line, no part of it goes any farther from it. Nuestro.
+ */
+export const VOLTERETA_KRAKEN = { cadaS: 40, dura: 8, desde: 15, corre: 600, source: "nuestro (O10): sus volteretas en su ronda" } as const;
+/** How far round it has rolled (rad, 0–2π) at time t (rolling from `desde` s of each `cadaS`). */
+export function volteretaKraken(t: number): number {
+  const V = VOLTERETA_KRAKEN;
+  const k = ((((t - V.desde) % V.cadaS) + V.cadaS) % V.cadaS) / V.dura;
+  return k >= 1 ? 0 : 2 * Math.PI * suave(k);
+}
+
 /** Below this radius of its round's bend (m) it manoeuvres with its siphon; above `recto`, it jets (between, a blend). */
 export const GIRO_KRAKEN = { cerrado: 500, recto: 1100, source: "nuestro: sus curvas de menos de ~1 km, para su cuerpo de 3,6 km" } as const;
 /** How it moves now: still (vivo under 0,5: it breathes), manoeuvring with its siphon in a tight bend, or jetting. */
@@ -315,6 +337,8 @@ const dot = (a: P3, b: P3): number => a.x * b.x + a.y * b.y + a.z * b.z;
 const lerp = (a: P3, b: P3, f: number): P3 => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f });
 /** v turned round the unit axis u by angle a. */
 const gira = (v: P3, u: P3, a: number): P3 => add(add(sc(v, Math.cos(a)), cross(u, v), Math.sin(a)), u, dot(u, v) * (1 - Math.cos(a)));
+/** (The same, by another name where `gira` is its bend.) */
+const rota = gira;
 
 /**
  * ITS ROUND (D166): a closed smooth way through the ship (Catmull-Rom through its waypoints), every `paso` m, with its
@@ -454,8 +478,17 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
   const respira = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / (2.5 * P.periodoS));
   const llena = nadando * pulso.llena + (1 - nadando) * (0.5 + P.respira * (respira - 0.5));
   const hincha = 1 - P.encoge * (1 - llena);
+  // O10: its frames rolled with its somersault (swimming; still, it does not roll), the roll running down it from its tip.
+  const rueda = nadando > 0.99;
+  const marco = (sx: number): { p: P3; t: P3; a: P3; b: P3 } => {
+    const f = enRonda(R, sx);
+    const g = rueda ? volteretaKraken(t - (s - sx) / VOLTERETA_KRAKEN.corre) : 0;
+    if (!g) return f;
+    const a = norm(rota(f.a, f.t, g));
+    return { p: f.p, t: f.t, a, b: norm(cross(f.t, a)) };
+  };
   const cuerpo = (d: number, e: { ancho: number; hondo: number; largo: number }, k = 1): Elipsoide => {
-    const f = enRonda(R, s - d);
+    const f = marco(s - d);
     return { c: f.p, ejes: [f.b, f.t, f.a], semi: [(k * e.ancho) / 2, e.largo / 2, (k * e.hondo) / 2] };
   };
   const dManto = ml / 2;
@@ -463,7 +496,7 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
   const cabeza = cuerpo(dManto + posManto(T), T.cabeza);
   const L = T.brazo.largo;
   const sc0 = s - dManto - posManto(T) - T.cabeza.largo / 2;
-  const fc = enRonda(R, sc0);
+  const fc = marco(sc0);
   const curva = curvaEn(R, s - dManto);
   const modo = modoKraken(vivo, curva.r);
   const gira = nadando * cuantoGira(curva.r);
@@ -487,7 +520,7 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
   const raiz = CORONA.raiz * ml;
   const n = 220;
   const ds = (1.25 * L) / n;
-  const marcos = Array.from({ length: n + 1 }, (_, j) => enRonda(R, sc0 - j * ds));
+  const marcos = Array.from({ length: n + 1 }, (_, j) => marco(sc0 - j * ds));
   // Its arms part a little while its mantle fills and it glides, and close with the push; more in a bend.
   const abre = vivo * (nadando * Mv.abre * llena * (1 - gira) + gira * Mv.abreGiro) * ml;
   const brazos: P3[][] = [];
@@ -517,7 +550,7 @@ export function krakenEnRonda(R: RondaKraken, s: number, t = 0, vivo = 1, T: Tal
     }));
   }
   const grosor = Array.from({ length: PIEZAS_BRAZO }, (_, i) => grosorPieza(i) * ml);
-  return { corona: fc.p, rumbo: enRonda(R, s).t, dorso: enRonda(R, s).a, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, oral, corazones, modo, llena, sifon, giro: sc(curva.hacia, gira) };
+  return { corona: fc.p, rumbo: enRonda(R, s).t, dorso: marco(s).a, manto, cabeza, ojos, ojoR: T.ojo / 2, brazos, grosor, oral, corazones, modo, llena, sifon, giro: sc(curva.hacia, gira) };
 }
 
 /**

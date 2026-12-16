@@ -51,12 +51,13 @@ const TOPE_MS = 80;
 // ── El santuario 1, el hielo: el piteraq ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * El área polar del 1 (el estrecho de Nares): todo lo suyo cabe en 1 030 m del centro (la anaconda en su recorrido, el
- * más lejano; la fauna, hasta 740 m; los suelos, 813 m): la calma, hasta 1 200 m. El mar llega a 4 km.
+ * El área polar del 1 (el estrecho de Nares): todo lo suyo cabe en ~1 210 m del centro (la anaconda en su recorrido,
+ * el más lejano, con la S de su baile hacia fuera, O10; la fauna, hasta 740 m; los suelos, 813 m): la calma, hasta
+ * 1 400 m. El mar llega a 4 km.
  */
 export const LIMITE_HIELO: LimiteNatural = {
   centro: { x: 0, z: 0 },
-  radioCalma: 1200,
+  radioCalma: 1400,
   bandaAviso: 300,
   empujeAvisoMs: AVISO_MS,
   bandaLateral: 500,

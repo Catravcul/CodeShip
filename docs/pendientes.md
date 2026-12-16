@@ -24,8 +24,8 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
 - [x] **O2** · Las guardias, bailes: el dragón, el Quetzalcoatlus y el Ichthyotitan suben y bajan en olas, se abren
   hacia fuera y vuelven, y el dragón da toneles (`BaileRonda`, `domain/dragon.ts`; cada uno lo que su sitio deja: el
   Ichthyotitan sobre las paredes de su cuenca, el Quetzalcoatlus bajo las nubes); los emblemas juegan a su alrededor,
-  en espiral en su estela (`JUEGO`, `jugando`; por tierra, a los lados). Falta: el baile de la anaconda, el kraken y el
-  deinoterio (sus rondas no son círculos; hoy van como antes).
+  en espiral en su estela (`JUEGO`, `jugando`; por tierra, a los lados). El baile de la anaconda, el kraken y el
+  deinoterio, en O10.
 - [x] **O3** · Todos los emblemas nacen de esferas: el pez borrón (antes, un nido de huevos), la paloma (antes, un nido de
   ramitas; el huevo, dentro de la esfera) y el pangolín (antes, una madriguera) con la esfera común
   `src/adapters/three/esfera-vientre.ts`; el cerdo (esfera de agua), la abeja (esfera blanca) y el cangrejo (agujero
@@ -37,6 +37,11 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   4,6 m; el lechón sí es más largo que ella de ancha): la anaconda lo espera **bajo el agua**, bajo la esfera, y al caer
   el lechón al mar lo ayuda a subir a la superficie jugando, en una vuelta (`s1-anaconda.ts` `viaSumergida`,
   `s1-cerdo.ts`); fuera la bajada por su lomo.
+- [x] **O10** · Los guardianes bailan **mientras recorren** su ronda (Berón 19:18: «no es un baile estático»): la anaconda
+  en S por fuera de su anillo y alzando la cabeza a ratos (`domain/anaconda.ts` `BAILE_ANACONDA`, `anilloBailando`), el
+  kraken con volteretas y cambios de ritmo del chorro (`domain/kraken.ts` `VOLTERETA_KRAKEN`, `relojPulso`), el
+  deinoterio abriéndose, trotando y alzando la trompa (`segunda-area.ts`, `trompaAlzada`); los tres de O2 con trote
+  (`BaileRonda.trote`) y olas más altas (`olaSolo`). Sus guardias registradas llevan el baile (guardias.test.ts).
 - [ ] **O9** · Los emblemas juegan también con la protección de su santuario cuando la tenga (O7b); el Mapa y
   «Personajes» llevan aún al sitio fijo del pez borrón y la paloma (su esfera), no a donde van ahora.
 - [x] **O5** · La fauna del fondo, visible: era de 5–70 cm dibujada con la cámara a 5 m; ahora cada animal, su doble más

@@ -7,7 +7,7 @@ import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
 import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
-import { BAILE_COBRA, DIBUJO, LOMO, NADA_ANACONDA, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { BAILE_COBRA, DIBUJO, LOMO, NADA_ANACONDA, aOrilla, alzaAnaconda, anchoA, anilloDesde, ondulaAnaconda, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { ANACONDA, CABEZA_ANCHO, esqueletoAnaconda, grosorEn, proporcionesAnaconda } from "@modules/fauna/data/morfologia/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
@@ -45,6 +45,11 @@ const MANCHA = new THREE.Color(ANACONDA.paleta["mancha"]!);
 const VIENTRE = new THREE.Color(ANACONDA.paleta["vientre"]!);
 /** Her way (T47, D37): the circle round the tree-buildings (data/site.ts). */
 const RING = RECORRIDO_ANACONDA;
+/** O10: how far off her ring (m) her S fades out (into a channel or to the shore), and how much more of her way than her length her body may take up (her S). */
+const SALE = 200;
+const ATRAS = 1.25;
+/** O10: how fast she ducks her raised head as she leaves her ring (s). */
+const ZAMBULLE_S = 1;
 
 /**
  * On the glacier tongue or its ice-free coast (K8; K6: the land island until then), where she lays her head at night:
@@ -266,6 +271,9 @@ export class AnacondaVista {
   private junta = 0;
   /** How far into her cobra dance she is (D83), 0..1. */
   private baile = 0;
+  /** O10: how far into raising her head on her ring she is (0..1: she ducks it as she leaves her ring), and its raise now (m). */
+  private alzaGanas = 1;
+  private alzaAhora = 0;
   /** Her back now and a frame ago (points every PASO m from her snout), for floors and riding. */
   private lomo: PuntoLomo[] = [];
   private lomoAntes: PuntoLomo[] = [];
@@ -326,7 +334,8 @@ export class AnacondaVista {
     this.tubo.frustumCulled = false;
     root.add(this.tubo);
     // On her ring from the start, her head just past the globe's side.
-    const m = Math.ceil(this.tam.largo / PASO) + 4;
+    // (O10: her way waves, so her body takes up more of it than her length: `ATRAS`.)
+    const m = Math.ceil((ATRAS * this.tam.largo) / PASO) + 4;
     const a = Math.atan2(GLOBE.z - RING.z, GLOBE.x - RING.x) + 0.6;
     this.camino = anilloDesde(a - (m * PASO) / RING.r, RING, this.yLomo(), m * PASO + 200, PASO);
     this.h = m;
@@ -338,7 +347,11 @@ export class AnacondaVista {
   }
   /** Her snout (the top of her head), world m. */
   get cabeza(): P3 {
-    return this.punto(0);
+    return this.lomo[0] ?? this.punto(0);
+  }
+  /** O10: how high she has raised her head dancing on her ring now (m; 0, level in the water). */
+  get alzada(): number {
+    return this.alzaAhora;
   }
   get estado(): Modo {
     return this.modo;
@@ -384,6 +397,8 @@ export class AnacondaVista {
     const tarea = usoGlobo(hour, pulpos, huevo, parto);
     this.mueve(dt, tarea);
     this.baile = this.modo === "asomada" && this.por === "globo" ? Math.min(1, this.baile + dt / BAILE_COBRA.llegada) : Math.max(0, this.baile - dt / BAILE_COBRA.llegada);
+    // (Leaving her ring she ducks her raised head back into the water at once: on her way in, only her back shows.)
+    this.alzaGanas = this.modo === "anillo" ? Math.min(1, this.alzaGanas + dt / BAILE_COBRA.llegada) : Math.max(0, this.alzaGanas - dt / ZAMBULLE_S);
     this.dibuja(t);
   }
 
@@ -460,7 +475,7 @@ export class AnacondaVista {
         break;
     }
     // Forget the way far behind her tail.
-    const keep = Math.ceil(this.tam.largo / PASO) + 8;
+    const keep = Math.ceil((ATRAS * this.tam.largo) / PASO) + 8;
     const drop = Math.floor(this.h) - keep;
     if (drop > 50 && this.modo === "anillo") {
       this.camino.splice(0, drop);
@@ -480,12 +495,62 @@ export class AnacondaVista {
   }
 
   /**
-   * Her back's line dancing in the globe like a cobra (D28: «como una serpiente que baila»; D83: «debería bailar como una
-   * cobra… por sí misma», domain `bailaCobra`): her raised neck sways from side to side, more towards the head, and her
-   * head traces an eight; elsewhere still (her body lies in her ring).
+   * O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario»): HER WAY AS SHE
+   * DANCES on her ring (domain/anaconda.ts `ondulaAnaconda`, `alzaAnaconda`, as her guard's body): each point of her way
+   * on her ring out in her S (fading off it within `SALE` m, where she goes in by a channel or to the shore) and her head
+   * raised now and then; her body is measured along this way, so she is as long as ever. Points from her snout back.
    */
-  private lomoEn(s: number, t: number): P3 {
-    const p = this.punto(s);
+  private caminoBailando(): { readonly q: P3[]; readonly acc: number[]; i: number } {
+    const R = RING.r;
+    const cab = this.punto(0);
+    const wCab = angulo(cab) * R;
+    const ganas = this.alzaGanas;
+    const alza = (s: number): number => ganas * alzaAnaconda(wCab, s, R, this.hl);
+    const baila = (p: P3, s: number): P3 => {
+      const rho = Math.hypot(p.x - RING.x, p.z - RING.z);
+      const k = 1 - Math.min(1, Math.abs(rho - R) / SALE);
+      const d = k * k * (3 - 2 * k) * ondulaAnaconda(angulo(p) * R, R);
+      const ux = (p.x - RING.x) / (rho || 1);
+      const uz = (p.z - RING.z) / (rho || 1);
+      return { x: p.x + ux * d, y: p.y + alza(s), z: p.z + uz * d };
+    };
+    this.alzaAhora = alza(0);
+    const q: P3[] = [baila(cab, 0)];
+    const acc = [0];
+    let s = 0;
+    let antes = cab;
+    for (let i = Math.min(this.camino.length - 1, Math.floor(this.h)); i >= 0; i--) {
+      const p = this.camino[i]!;
+      s += Math.hypot(p.x - antes.x, p.y - antes.y, p.z - antes.z);
+      antes = p;
+      const b = baila(p, s);
+      const u = q[q.length - 1]!;
+      const l = Math.hypot(b.x - u.x, b.y - u.y, b.z - u.z);
+      if (l < 1e-6) continue;
+      q.push(b);
+      acc.push(acc[acc.length - 1]! + l);
+      if (acc[acc.length - 1]! > this.tam.largo + PASO) break;
+    }
+    return { q, acc, i: 0 };
+  }
+
+  /**
+   * Her back's line `s` m behind her snout along her way as she dances (`caminoBailando`), and dancing in the globe like
+   * a cobra (D28: «como una serpiente que baila»; D83: «debería bailar como una cobra… por sí misma», domain
+   * `bailaCobra`): her raised neck sways from side to side, more towards the head, and her head traces an eight. (`via`,
+   * her way this frame; asked from her snout back.)
+   */
+  private lomoEn(s: number, t: number, via: { readonly q: P3[]; readonly acc: number[]; i: number }): P3 {
+    const { q, acc } = via;
+    // (Walked from where the last one was: her points come from her snout back.)
+    let i = acc[via.i]! <= s ? via.i : 0;
+    while (i < acc.length - 2 && acc[i + 1]! < s) i++;
+    via.i = i;
+    const l = acc[i + 1] !== undefined ? acc[i + 1]! - acc[i]! : 0;
+    const f = l > 0 ? Math.max(0, Math.min(1, (s - acc[i]!) / l)) : 0;
+    const a = q[i]!;
+    const b = q[i + 1] ?? a;
+    const p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f };
     if (this.modo !== "asomada" && this.modo !== "entra" && this.modo !== "sale") return p;
     const alto = (p.y - WATER_Y) / (GLOBE.centroY - WATER_Y);
     if (alto <= 0) return p;
@@ -494,8 +559,8 @@ export class AnacondaVista {
     // from one ring to the next and her neck kinked, here and there, now and then).
     const fx = -Math.sin(CANAL);
     const fz = Math.cos(CANAL);
-    const b = bailaCobra(t, s, alto, this.hl, this.baile);
-    return { x: p.x + fx * b.lado - Math.cos(CANAL) * b.frente, y: p.y + b.arriba, z: p.z + fz * b.lado - Math.sin(CANAL) * b.frente };
+    const c = bailaCobra(t, s, alto, this.hl, this.baile);
+    return { x: p.x + fx * c.lado - Math.cos(CANAL) * c.frente, y: p.y + c.arriba, z: p.z + fz * c.lado - Math.sin(CANAL) * c.frente };
   }
 
   /** Her body along her way: the tube's rings round her back's line, and her head at its front. */
@@ -504,7 +569,8 @@ export class AnacondaVista {
     // Her back's line every PASO m (for the floors and the ride), and the centre of her body under it.
     this.lomoAntes = this.lomo;
     const lomo: PuntoLomo[] = [];
-    for (let s = 0; s <= L; s += PASO) lomo.push({ ...this.lomoEn(s, t), s });
+    const via = this.caminoBailando();
+    for (let s = 0; s <= L; s += PASO) lomo.push({ ...this.lomoEn(s, t, via), s });
     this.lomo = lomo;
     const at = (s: number): P3 => {
       const i = Math.min(lomo.length - 2, Math.floor(s / PASO));

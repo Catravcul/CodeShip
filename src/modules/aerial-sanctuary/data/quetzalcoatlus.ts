@@ -109,8 +109,9 @@ export function rondaQuetzal(M: Molinos): RondaDragon {
     descansoS: R.descansoS,
     transicionS: R.transicionS,
     alabeoMax: R.alabeoMax,
-    // O2: its guard, a dance (domain/dragon.ts BaileRonda).
-    baile: baileDe(TALLA_QUETZAL.largo, { alto: 0.02 * TALLA_QUETZAL.largo, giros: 0 }),
+    // O2/O10: its guard, a dance (domain/dragon.ts BaileRonda): its waves only down (its banked wingtip all but touches
+    // the clouds), no rolls, and its pace in bursts.
+    baile: baileDe(TALLA_QUETZAL.largo, { alto: 0.06 * TALLA_QUETZAL.largo, olaSolo: "abajo", giros: 0 }),
     donde: "de las columnas de los molinos",
   });
 }

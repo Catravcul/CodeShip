@@ -56,6 +56,17 @@
   `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
   bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
   sus conductas en la galería (§1.8).
+- [x] **K8** · (Berón 2026-12-16) El polo del 1 en una sola región (la de más especies); las otras, guardadas: «nos
+  quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que se creen nuevos
+  biomas a futuro».
+  Hecho: cuenta Ártico 11, Antártida 7, las dos 2, ninguna 1 ([santuario1.md](design/santuario1.md#el-área-polar-k6)).
+  El área es ahora el **estrecho de Nares**: la lengua del glaciar Petermann (4 lóbulos `Glaciar:`) y la costa libre de
+  hielo de Ellesmere (4 lóbulos `Costa:`, área `hielo:Costa`, tierra con tundra), donde están los nidos de renos,
+  bueyes, liebres, lobos y zorros y los prados de los maestros. Guardados en `GUARDADAS_POLO` (foca de Weddell,
+  pingüinos de Adelia y emperador, petrel níveo, delfín mular), con sus datos; sustituidos por la foca anillada, el arao
+  de Brünnich, la gaviota marfil y la beluga (morfología, galería de conductas y datos con fuente). Comidas marinas
+  árticas. [Captura](screenshots/k8-polo-artico-s1.jpg). Para Berón: el recinto de pingüinos del edificio (de Cold
+  Sanctuary) sigue; el emperador no tiene par; el iceberg conserva las medidas de un tabular antártico.
 - [x] **K6** · (Berón 2026-12-15 22:47) El área polar del 1 **sin la isla, con hielo polar realista**: «de sanctuary1 se
   retiraría la isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible» (la segunda área,
   un bioma de tierra, la hace otro hilo).

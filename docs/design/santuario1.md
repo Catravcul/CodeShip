@@ -504,7 +504,9 @@ agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar
   *Euphausia superba*: Nowacek et al. 2011, PLoS ONE 6:e19173); la orca, **austromerluza antártica** (*Dissostichus
   mawsoni*, la de las orcas del tipo C: Pitman & Ensor 2003, J Cetacean Res Manage 5:131); el delfín mular, **peces y
   calamares** (ADW, *Tursiops truncatus*); la foca de Weddell, **peces de plata** (*Pleuragramma antarcticum*, su presa
-  principal en verano: Plötz 1986, Polar Biol 6:97); la morsa, **almejas** (*Mya*, *Serripes*, *Macoma*: Fay 1982).
+  principal en verano: Plötz 1986, Polar Biol 6:97); la morsa, **almejas** (*Mya*, *Serripes*, *Macoma*: Fay 1982). Desde K8 (Ártico) es `COMIDA_MARINA_ANTARTICA`,
+  guardada; ahora la jorobada come kril ártico y capelanes, la orca grasa de foca, la foca anillada y la beluga bacalao
+  polar ([§El área polar](#el-área-polar-k6)).
 - **Quién cabe por el tronco** (K3, reglas §2.12): cada marino con su largo de través + 2 m a cada extremo y dos de lado a
   lado con 2 m de margen. Los troncos normales, 30 m (`TRUNK_HALF`): orca (16 m), delfín, foca y morsa; el de la cima,
   34 m (`CROWN_TRUNK_HALF`): también la jorobada ×2 (30 m). Antes de D175: la jorobada
@@ -653,47 +655,68 @@ representativa de la tierra… Entonces de sanctuary1 se retiraría la isla y en
 o casquetes o lo que sea que haya en los polos, lo más realista posible». La segunda área (un bioma de tierra) la hace
 otro hilo; aquí, el área polar.
 
-**Región: la bahía de Terra Nova, en el mar de Ross (Antártida)** (nuestro). Por qué: el hielo y el mar del 1 ya eran
-antárticos (icebergs tabulares, nubes de la costa antártica, viento catabático, pingüinos de Adelia y emperador, foca de
-Weddell, petrel níveo, orcas del tipo C que comen austromerluza, peces de plata, kril), y allí está todo junto: la
-lengua flotante del glaciar David (la Drygalski), la polinia que el viento catabático mantiene abierta (Bromwich y Kurtz
-1984, *J. Geophys. Res.* 89:3561), la colonia de emperadores del cabo Washington, Adelias en la isla Inexpressible,
-focas de Weddell en el hielo fijo y nunataks donde cría el petrel níveo.
+**Región (K8, 2026-12-16): el estrecho de Nares, Alto Ártico** (antes, K6: la bahía de Terra Nova, Antártida). Berón
+(2026-12-16): «nos quedamos con el que tenga más animales, los que no vayan se guardan, pues existe la posibilidad de que
+se creen nuevos biomas a futuro». Ganó el Ártico (cuenta abajo). En el juego: la **lengua flotante del glaciar
+Petermann** (noroeste de Groenlandia, ~48 km desde 2012; Münchow et al. 2014, *J. Glaciol.* 60:489; suelta islas de
+hielo tabulares, Falkner et al. 2011, *Oceanography* 24(3)) y, enfrente, una **costa libre de hielo** como la de
+Ellesmere (parque nacional Quttinirpaaq, lago Hazen y Fort Conger; Parks Canada) con caribúes de Peary, bueyes
+almizcleros, liebres, lobos y zorros árticos. Se eligió frente al glaciar 79N del noreste de Groenlandia porque allí el
+caribú se extinguió hacia 1900. **Simplificación**: entre los dos los separa la cuenca de Hall (~50 km), aquí juntos; la
+polinia del North Water queda al sur del estrecho.
+
+**La cuenta (K8).** Todas las especies del área polar del 1 (tierra, hielo, mar y aire; fauna, ciclos, catálogos,
+comidas y plantas), por región real:
+
+| Región | Especies | Cuántas |
+| --- | --- | --- |
+| Solo Ártico | oso polar, morsa, reno (caribú), buey almizclero, liebre ártica, zorro ártico, lobo ártico; lemmings, almejas (*Mya*, *Serripes*, *Macoma*), sauce ártico, liquen de reno (*Cladonia*) | **11** |
+| Solo Antártida | foca de Weddell, pingüino de Adelia, pingüino emperador, petrel níveo; kril antártico (*Euphausia superba*), pez de plata (*Pleuragramma*), austromerluza (*Dissostichus mawsoni*) | 7 |
+| Las dos | ballena jorobada, orca | 2 |
+| Ninguna (templada) | delfín mular | 1 |
+
+Fuentes de las áreas: las fichas del catálogo de cada una (NOAA, AAD, IUCN, Parks Canada) y Wikipedia de cada especie.
+
+**Lo guardado** (`fauna/data/morfologia/guardadas-polo.ts`, `GUARDADAS_POLO`): la foca de Weddell, los pingüinos de
+Adelia y emperador, el petrel níveo (Antártida) y el delfín mular (templado) salen de la escena, del catálogo del área,
+del plan y de las formas; sus morfologías, conductas, rasgos, ciclos, tratos y comidas (`COMIDA_MARINA_ANTARTICA`,
+`COMIDA_FAVORITA_GUARDADAS`, `BUCEO_GUARDADAS`, `PER_HUMAN_GUARDADAS`) se quedan. **Cómo vuelven**: un bioma antártico (o
+templado) nuevo los pone en su `NESTS`/catálogo y los quita de `GUARDADAS_POLO`; las pruebas (`glaciar.test.ts`,
+`especies-en-escena.test.ts`, `formas.test.ts`) se ajustan solas a la lista.
+
+**Sus pares árticos** (morfología, galería de conductas, rasgos, ciclo, etograma, trato y comida, cada uno con su fuente):
+la foca de Weddell → **foca anillada** (*Pusa hispida*, guaridas en la nieve y respiraderos; presa del oso), el petrel
+níveo → **gaviota marfil** (*Pagophila eburnea*, cría en nunataks y come carroña del oso), los pingüinos → **arao de
+Brünnich** (*Uria lomvia*, cornisas y buceo), el delfín → **beluga** (*Delphinapterus leucas*). El emperador no tiene par.
+La jorobada come kril ártico (*Thysanoessa*) y capelanes (Laidre et al. 2010); la orca, focas anilladas y morsas (Higdon
+et al. 2012); al norte del estrecho la jorobada es rara (simplificación).
 
 | Qué | Real (fuente) | En el juego |
 | --- | --- | --- |
-| La isla de tierra («Isla:») | Un glaciar de desembocadura que sigue flotando sobre el mar forma una lengua de hielo (Drygalski: ~70 km) | La **lengua del glaciar** (`Glaciar:`, `CAP_DESC`): los mismos lóbulos y sitios (Lengua, Cabecera, Frente, Grietas, Morrena, Nunatak, Hielo azul, Afluente). Fluye de fuera del mapa (el manto de hielo) hacia el mar del medio |
-| La tierra del Sur («Sur:») | Hielo fijo (*fast ice*) pegado a la costa o a una lengua de glaciar; las focas de Weddell respiran por sus grietas (Stirling 1969, *Ecology* 50:573) | **Hielo fijo** («Casquete Sur»), con sastrugi y montículos; la **grieta de marea** donde toca la lengua |
-| El mar del medio | La polinia de Terra Nova: agua abierta todo el invierno por el viento catabático | El mar de las ballenas, sin hielo (ya lo era): ahora es la polinia hacia la que mira el frente |
+| La isla de tierra («Isla:») | Un glaciar de desembocadura que sigue flotando sobre el mar forma una lengua de hielo (Petermann: ~48 km) y, enfrente, costa sin hielo con tundra (Ellesmere) | Cuatro lóbulos son la **lengua del glaciar** (`Glaciar:` Lengua, Cabecera, Frente, Grietas; con morrena, nunatak y hielo azul) y cuatro la **costa libre de hielo** (`Costa:` Pradera, Lomas, Delta, Ladera; `isCoast`, área `hielo:Costa`): tierra con musgo, sauce ártico, dríada, saxifraga, charcas y algodón ártico (Parks Canada). Misma forma (`FRAME_DE`) |
+| La tierra del Sur («Sur:») | Hielo fijo (*fast ice*) pegado a la costa o a una lengua de glaciar; las focas anilladas mantienen sus respiraderos y guaridas en él (Smith y Stirling 1975, *Can. J. Zool.* 53:1297) | **Hielo fijo** («Casquete Sur»), con sastrugi y montículos; la **grieta de marea** donde toca la lengua |
+| El mar del medio | El estrecho de Nares y sus polinias (North Water, al sur) | El mar de las ballenas, sin hielo: jorobadas, orcas, belugas, focas anilladas y morsas |
 | Frente del glaciar | Seracs (bloques entre grietas que se cruzan) y témpanos que se desprenden: *bergy bits* (1–5 m fuera del agua) y *growlers* (< 1 m) (Cuffey y Paterson 2010; WMO Sea-Ice Nomenclature) | Una fila de `serac` en la orilla que mira al medio y en el agua, delante, `bergy-bit` y `growler` |
 | Grietas | Transversales al flujo donde el hielo se estira (Cuffey y Paterson 2010; Colgan et al. 2016) | `grieta-glaciar` de través, en escalones; más en el lóbulo «Grietas». Se pisan sin caer (simplificación) |
 | Morrena central | Las laterales de dos corrientes de hielo que se juntan bajan juntas por el medio (Benn y Evans 2010) | `morrena-central` a lo largo del flujo en «Morrena» y «Afluente» |
-| Nunatak y hielo azul | La cima de un monte que asoma del hielo (nidos del petrel níveo, AAD); a sotavento, el viento barre la nieve y deja hielo azul (Bintanja 1999, *Rev. Geophys.* 37:337) | `nunatak-glaciar` (12 m) arriba del flujo y `hielo-azul` a sotavento |
-| Sastrugi | En los glaciares antárticos también | Cada 24 m en la lengua y el hielo fijo (cada 12 en los casquetes; por el presupuesto de dibujo) |
+| Nunatak y hielo azul | La cima de un monte que asoma del hielo (nidos de la gaviota marfil en nunataks, AECO); a sotavento, el viento barre la nieve y deja hielo azul (Bintanja 1999, *Rev. Geophys.* 37:337) | `nunatak-glaciar` (12 m) arriba del flujo y `hielo-azul` a sotavento |
+| Sastrugi | En los glaciares polares también | Cada 24 m en la lengua y el hielo fijo (cada 12 en los casquetes; por el presupuesto de dibujo) |
 
 **Simplificaciones**: la lengua se pisa a 25 cm del agua como los casquetes (una real asoma 10–50 m: el frente se
 marca con los seracs) y cala lo mismo que ellos; las cuentas y los sitios de cada cosa son nuestros. Fuera la tundra
-(musgo, sauce, dríada, algodón, charcas) y los 6 abedules (`abedul-isla`).
+de la lengua (vuelve solo a la costa, K8) y los 6 abedules (`abedul-isla`).
 
-**Lo que vivía en la isla, recolocado** (en el mismo sitio, ahora sobre el hielo; para Berón):
+**Lo que vivía en la isla, recolocado** (para Berón):
 - La **anaconda** duerme con la cabeza en la orilla del glaciar (antes, la de la isla).
 - El **cerdo**: ya no tenía nido ni robledal en la isla (D85/D93: nace en el globo y nada en el mar); nada que mover.
-- Los **maestros**: su tiempo libre, en su forma gigante, en los lóbulos de la lengua (área `hielo:Glaciar`). Un animal
-  de granja en un glaciar no es real: ¿su tiempo libre en la segunda área, la de tierra?
-- Los **animales de tierra** (oso, zorro, lobos, renos, bueyes almizcleros, liebres) siguen en sus nidos, ahora sobre la
-  lengua. Real para el oso, el zorro y el lobo (cazan por el hielo marino), no para renos, bueyes y liebres, que viven
-  en tierra.
-- El **Mapa**: las áreas `hielo:Glaciar` («La lengua del glaciar») y `hielo:Sur`; los sitios de la segunda área se
-  marcan junto a la lengua (antes, junto a la isla).
+- Los **maestros** (K8): su tiempo libre, en su forma gigante, en prados de la costa (`hielo:Costa`, `PRADOS` de
+  `maestros.ts`), no sobre el glaciar.
+- Los **animales de tierra** (K8): renos, bueyes almizcleros, liebres, lobos y zorros tienen sus nidos enteros en la
+  costa libre de hielo (lo prueba `glaciar.test.ts`); el oso y el zorro salen también al hielo (cazan focas).
+- El **Mapa**: las áreas `hielo:Glaciar` («La lengua del glaciar Petermann»), `hielo:Costa` («La costa libre de hielo
+  (Ellesmere)») y `hielo:Sur`.
 
-**La mezcla Ártico/Antártida (para Berón).** El oso polar, la morsa, el reno, el buey almizclero, la liebre ártica, el
-zorro ártico y el lobo ártico son del Ártico; los pingüinos, la foca de Weddell y el petrel níveo, de la Antártida (la
-jorobada y la orca, de los dos). Sin inventar, dos salidas: (1) el área polar se queda antártica (mar de Ross) y los
-árticos de tierra (reno, buey, liebre y sus cazadores) van a un área ártica de tierra; el oso y la morsa no tienen pareja
-antártica; o (2) el área pasa al Ártico (noreste de Groenlandia: la lengua del glaciar 79N, la polinia del Northeast
-Water, osos, morsas, bueyes, lobos, liebres y zorros) y los antárticos se cambian por sus pares reales: la foca de
-Weddell por la foca anillada, el petrel níveo por la gaviota marfil, los pingüinos por el arao de Brünnich (el emperador
-no tiene par).
+![El área polar del 1 en el Ártico (K8, iPhone 13): la costa libre de hielo con su tundra, el glaciar detrás](../screenshots/k8-polo-artico-s1.jpg)
 
 ![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
 
@@ -733,11 +756,11 @@ Ahora (`data/iceberg.ts`, con pruebas en `iceberg.test.ts`):
 | Forma | Cima casi plana, paredes verticales, bandas horizontales, largo/alto > 5:1 ([SSEC](https://www.ssec.wisc.edu/sose/tutor/iceberg/define.html)) | 15 bloques partidos con el borde dentado, tres bandas por bloque que buzan un poco, casquete de neviza de 3–6 m, 6 grietas en la cima |
 | Color | Blanco por la nieve con burbujas; azul el hielo sin ellas, en la línea del agua y bajo ella ([NOAA](https://oceanservice.noaa.gov/facts/iceberg-color.html)) | Nieve blanca arriba, pared blanco-azulada, bandas azules, franja azul de ola, azul hondo bajo el agua, grietas azul oscuro |
 | Camino arriba | Los emperadores suben a la barrera por «una rampa de hielo poco empinada», arroyos de hielo que entallan el acantilado y ventisqueros pegados a él ([Fretwell et al. 2014](https://doi.org/10.1371/journal.pone.0085285)) | Pie de hielo junto al agua (25 cm fuera: se sale nadando) y una rampa de nieve de ~17° por un arroyo de 18–20 m de ancho hasta la cima |
-| Fauna | Pingüinos de Adelia andando por un iceberg (NASA Earthdata, «In the zone»); bandadas de petrel níveo «posadas en icebergs» ([AAD](https://www.antarctica.gov.au/about-antarctica/animals/flying-birds/petrels-and-shearwaters/snow-petrel/)); focas descansando en un iceberg (NOAA Photo Library fish8428, cangrejeras); los icebergs atraen aves y krill a más de 3 km (Smith et al. 2007, *Science*) | Por iceberg: 10 Adelias y 4 emperadores en la cima, 6 petreles níveos posados, 3 Adelias subiendo la rampa, 4 en el pie de hielo, 3 focas de Weddell tumbadas en él y 2 en el agua (las cuentas son nuestras; la foca es la de Weddell del catálogo) |
+| Fauna (K8) | Los araos de Brünnich y las gaviotas marfil se posan en el hielo y bucean en su borde (AECO; Gaston y Hipfner 2000); las focas anilladas descansan en el hielo (Smith y Stirling 1975); los icebergs atraen aves y kril (Smith et al. 2007, *Science*) | Por iceberg: colonias de araos en la cima (10 + 4), 6 gaviotas marfil posadas, araos en la rampa y el pie, focas anilladas en el pie y en el agua (las cuentas son nuestras). Las medidas siguen siendo las de un tabular antártico (simplificación: las islas de hielo de Petermann tienen ~50 m de grosor) |
 
 El **varado** se recorre: sus cubiertas son suelos (`decks` del modelo) y sus paredes sólidos con el arroyo abierto;
 Doménica sale del agua al pie de hielo y sube andando (lo prueba `iceberg.test.ts`). Sus colonias merodean por la cima y
-el pie (sin ciclo de vida: no entran en la caza); desde T28 sus Adelias bajan la rampa y se tiran al agua y sus focas
+el pie (sin ciclo de vida: no entran en la caza); desde T28 sus aves (ahora araos) bajan la rampa y se tiran al agua y sus focas
 salen a descansar al pie de hielo (lista del 2026-12-08, T28). El **de la deriva** no se pisa (sus suelos tendrían que moverse con
 él); sus animales van quietos encima y viajan con él. Los dos están fuera del anillo de los árboles a la distancia que
 deja 40 m a cada tronco y 30 m a cada casquete (`clearRadius`): si la isla o los casquetes se mueven o crecen, los

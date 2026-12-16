@@ -106,6 +106,30 @@ export const ETHOGRAMS: Readonly<Record<string, SpeciesEthogram>> = {
     ],
     young: a("espera en la madriguera a que vuelva la manada", "quieto", 1, 60, "Mech 1995 (los lobeznos se quedan en la madriguera las primeras semanas)"),
   },
+  // K8: the Arctic pairs (the ones above for Seal, Penguin, EmperorPenguin and SnowPetrel are kept for a future biome).
+  RingedSeal: {
+    acts: [
+      a("sale a descansar al hielo junto a su agujero", "quieto", 0.6, 90, "Kelly et al. 2010, Polar Biol 33:1095 (haul-out en la muda)"),
+      a("respira y raspa su respiradero con las garras", "quieto", 0.4, 15, "Smith & Stirling 1975, Can J Zool 53:1297"),
+      a("nada buscando bacalao polar", "pasear", 0.3, 30, "Siegstad et al. 1998, NAMMCO Sci Publ 1:229"),
+    ],
+    young: FOLLOW("no se separa de su madre, que la amamanta", "Hammill et al. 1991, Can J Fish Aquat Sci 48:2471 (lactancia de ~39 días)"),
+  },
+  Murre: {
+    acts: [
+      a("se apiña con la colonia en el borde del hielo", "apinarse", 0.5, 40, "Gaston & Hipfner 2000, The Birds of North America 497 (bandadas en el borde del hielo en primavera)"),
+      a("se acicala", "quieto", 0.3, 25, "Gaston & Hipfner 2000"),
+      a("camina en fila hasta el agua", "pasear", 0.2, 30, "Gaston & Hipfner 2000"),
+    ],
+    young: a("espera en la cornisa a que vuelvan sus padres con un pez", "quieto", 1, 60, "Gaston & Hipfner 2000 (el pollo, en la cornisa 3 semanas)"),
+  },
+  IvoryGull: {
+    acts: [
+      a("descansa en el nunatak", "quieto", 0.5, 40, "Gilg et al. 2009, Polar Biol 32:1275 (colonias en nunataks)"),
+      a("vuela sobre el hielo buscando carroña", "patrullar", 0.5, 20, "Mallory et al. 2008, The Birds of North America (sigue a los osos)"),
+    ],
+    young: a("espera en el nido", "quieto", 1, 60, "Mallory et al. 2008 (vuela a las 5 semanas)"),
+  },
   SnowPetrel: {
     acts: [
       a("descansa en su grieta de roca", "quieto", 0.5, 40, "Brown 1966, Ibis 108:157 (nidos en grietas)"),
@@ -129,6 +153,9 @@ export const CORTEJOS: Readonly<Record<string, { readonly verb: string; readonly
   Reindeer: { verb: "el macho en celo brama y persigue a la hembra", source: "Espmark 1964, Behaviour 23 (celo del reno)" },
   MuskOx: { verb: "el macho en celo ruge y sigue a la hembra rozándola", source: "Tener 1965, Muskoxen in Canada; Gray 1987" },
   ArcticHare: { verb: "el macho la persigue y ella lo rechaza a manotazos", source: "Aniskowicz et al. 1990, Can Field-Nat 104:470 (persecuciones y «boxeo»)" },
+  RingedSeal: { verb: "el macho huele fuerte (tiggak) y ronda a la hembra bajo el hielo", source: "Ryg et al. 1992, Can J Zool 70:1517 (el olor del macho en celo)" },
+  Murre: { verb: "la pareja se acicala el cuello y se hace reverencias en la cornisa", source: "Gaston & Hipfner 2000, The Birds of North America 497" },
+  IvoryGull: { verb: "el macho le ofrece comida a la hembra y se llaman", source: "Mallory et al. 2008, The Birds of North America" },
   SnowPetrel: { verb: "la pareja se saluda en la grieta con reverencias y llamadas", source: "Brown 1966, Ibis 108:157" },
 };
 
@@ -146,5 +173,8 @@ export const RIVALIDADES: Readonly<Record<string, { readonly verb: string; reado
   Reindeer: { verb: "choca las cuernas con otro macho", source: "Espmark 1964, Behaviour 23; Kojola 1991 (combates de cuernas en el celo)" },
   MuskOx: { verb: "carga contra otro macho y chocan las cabezas", source: "Wilkinson & Shank 1976, Anim Behav 24:756 (choques a 50 km/h)" },
   ArcticHare: { verb: "boxea con otro macho de pie", source: "Aniskowicz et al. 1990, Can Field-Nat 104:470" },
+  RingedSeal: { verb: "pelea con otro macho bajo el hielo y lo muerde", source: "Smith 1987, Can Bull Fish Aquat Sci 216 (heridas de los machos en la época de cría)" },
+  Murre: { verb: "picotea al vecino que pisa su palmo de cornisa", source: "Gaston & Hipfner 2000, The Birds of North America 497" },
+  IvoryGull: { verb: "le grita y le persigue en vuelo por el sitio del nido", source: "Mallory et al. 2008, The Birds of North America" },
   SnowPetrel: { verb: "riñe con otro macho a la entrada de la grieta y le escupe aceite", source: "Brown 1966, Ibis 108:157 (escupen aceite estomacal en defensa del nido)" },
 };

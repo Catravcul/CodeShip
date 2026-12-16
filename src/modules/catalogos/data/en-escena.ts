@@ -1,6 +1,7 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import type { EnEscena } from "../domain/catalogo";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
+import { GUARDADAS_POLO_IDS } from "@modules/fauna/data/morfologia";
 import { LOBES, SPECIES_MODEL, TOWERS } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
@@ -52,7 +53,7 @@ export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> 
 };
 
 /** Las crías del catálogo de modelos del 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
-export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", "cria-foca": "foca", "polluelo-pinguino": "pinguino", "cachorro-malamute": "malamute" };
+export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", "cria-foca": "foca-anillada", "polluelo-pinguino": "pinguino", "cachorro-malamute": "malamute" };
 
 /** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y la anaconda del globo. */
 export const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"] as const;
@@ -72,7 +73,8 @@ const lista = () => {
 
 function s1(): EnEscena[] {
   const l = lista();
-  for (const m of MODELS.filter((x) => x.category === "animal")) l.add("especie", CRIA_DE[m.id] ?? m.id, `el catálogo de modelos (${m.id})`);
+  // K8: the ones kept for a future biome are in the models' catalogue but not in the scene (guardadas-polo.ts).
+  for (const m of MODELS.filter((x) => x.category === "animal" && !GUARDADAS_POLO_IDS.has(x.id))) l.add("especie", CRIA_DE[m.id] ?? m.id, `el catálogo de modelos (${m.id})`);
   for (const id of Object.values(SPECIES_MODEL)) l.add("especie", id, "la fauna del mar, los casquetes y los icebergs");
   for (const id of COLOSALES_S1) l.add("especie", id, "el globo, el mar y la lengua del glaciar");
   for (const p of PODEROSOS) l.add("especie", p.morf, `poderoso ${p.id}`);

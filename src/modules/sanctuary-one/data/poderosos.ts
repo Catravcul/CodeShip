@@ -237,7 +237,7 @@ const loboSolitario: Poderoso = {
 
 const ORCAS: Grupo = {
   n: 5,
-  fuente: "Pitman & Durban 2012, Mar Mamm Sci 28:16 (las orcas de los témpanos antárticos, tipo B, cazan focas en grupo: hasta siete nadan juntas hacia el témpano para levantar la ola); en el santuario, 5 (fauna/domain/population.ts, su grupo mínimo)",
+  fuente: "Pitman & Durban 2012, Mar Mamm Sci 28:16 (las orcas de los témpanos antárticos, tipo B, cazan focas en grupo: hasta siete nadan juntas hacia el témpano para levantar la ola); en el Ártico canadiense, grupos de 2 a más de 10 que cazan focas y narvales (Higdon et al. 2012, Mar Mamm Sci 28:E93; K8: el área es ártica); en el santuario, 5 (fauna/domain/population.ts, su grupo mínimo)",
   coordinacion: TRAITS.Orca!.packFactor,
   como: "cazan coordinadas: nadan en fila y levantan la ola a la vez",
 };

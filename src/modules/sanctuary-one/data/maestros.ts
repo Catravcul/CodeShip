@@ -1,4 +1,4 @@
-import { LOBES } from "./site";
+import { LOBES, isCoast, lobeAt } from "./site";
 import type { TRAINING_FLOORS, WORK_FLOORS } from "./jornada";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { Reality } from "@core/reality";
@@ -15,7 +15,7 @@ import type { Reality } from "@core/reality";
  * por el hechizo de **Cambio de forma** (como los insectos del 3 y las criaturas del 2): de día, en forma humana y a
  * talla humana, hacen la jornada del santuario 1 como los demás integrantes (desayuno, entrenamiento, tareas en su piso,
  * comida, tiempo libre y sueño: domain/motion.ts WORKDAY); duermen en su cama de la Residencia en forma humana (T77,
- * D98); su tiempo libre, en su forma de animal y gigantes, en la lengua del glaciar (K6; hasta entonces, la isla de tierra: «la isla de los maestros»). Cada uno enseña su hechizo (una opción de Rastrear,
+ * D98); su tiempo libre, en su forma de animal y gigantes, en la costa libre de hielo junto a la lengua del glaciar (K8; hasta K6, la isla de tierra: «la isla de los maestros»). Cada uno enseña su hechizo (una opción de Rastrear,
  * Impulso o Cuidar: magia/data/hechizos.ts, D53 el mínimo de hechizos).
  *
  * El cerdo es la criatura emblema (nace en el globo, D80: domain/cerdo.ts) y no está aquí; la gallina sí (D81: «en el 1
@@ -193,14 +193,29 @@ export function giganteM(id: string): number {
 }
 
 /**
- * Dónde pasa su tiempo libre, en su forma de animal: la lengua del glaciar (K6: donde estaba la isla de tierra; sus
- * lóbulos, menos la Lengua), dos por lóbulo, a un lado y otro de su centro (nuestro). Que un animal de granja pase el día
- * en un glaciar no es real: pendiente de Berón (¿su tiempo libre en la segunda área, la de tierra?). T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
+ * Dónde pasa su tiempo libre, en su forma de animal: K8 (Berón 2026-12-16: «renos, bueyes y liebres sobre un glaciar no
+ * es real»), en la costa libre de hielo a los lados de la lengua del glaciar (su tundra; hasta K8, los lóbulos de la
+ * lengua; hasta K6, la isla de tierra). Sus sitios, nuestros: los de la costa que tienen tierra alrededor (`PRADO_R`),
+ * a `PRADO_SEP` m unos de otros, en orden fijo. T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
  */
-const PRADOS = ["Glaciar:Cabecera", "Glaciar:Frente", "Glaciar:Grietas", "Glaciar:Morrena", "Glaciar:Nunatak", "Glaciar:Hielo_azul", "Glaciar:Afluente"];
+const PRADO_R = 6;
+const PRADO_SEP = 18;
+const PRADOS: readonly { readonly x: number; readonly z: number }[] = (() => {
+  const enCosta = (x: number, z: number) => {
+    const l = lobeAt(x, z);
+    return !!l && isCoast(l);
+  };
+  const out: { x: number; z: number }[] = [];
+  for (const c of LOBES.filter((l) => l.r > 0 && isCoast(l)))
+    for (let dx = -c.r; dx <= c.r; dx += 3)
+      for (let dz = -c.r; dz <= c.r; dz += 3) {
+        const x = c.x + dx, z = c.z + dz;
+        if (!enCosta(x, z) || [0, 1, 2, 3, 4, 5, 6, 7].some((k) => !enCosta(x + Math.cos((k * Math.PI) / 4) * PRADO_R, z + Math.sin((k * Math.PI) / 4) * PRADO_R))) continue;
+        if (out.every((q) => Math.hypot(q.x - x, q.z - z) >= PRADO_SEP)) out.push({ x, z });
+      }
+  return out;
+})();
 export function pradoDe(i: number): { x: number; z: number; yaw: number } {
-  const l = LOBES.find((q) => q.name === PRADOS[Math.floor(i / 2) % PRADOS.length])!;
-  const s = i % 2 ? 1 : -1;
-  const a = 0.7 + i * 0.9;
-  return { x: l.x + s * Math.cos(a) * l.r * 0.42, z: l.z + s * Math.sin(a) * l.r * 0.42, yaw: a + (s > 0 ? Math.PI : 0) };
+  const p = PRADOS[i % PRADOS.length]!;
+  return { x: p.x, z: p.z, yaw: 0.7 + i * 0.9 };
 }

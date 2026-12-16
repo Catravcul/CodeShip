@@ -30,6 +30,10 @@ export const CONDUCTAS_EN_ESCENA: Readonly<Record<string, Readonly<Record<string
   "lobo-artico": { defender: e("amenaza", "lobo-artico:defensa"), descansar: e("dormir", "lobo-artico:dormir"), "amenazar-humano": e("amenaza", "lobo-artico:defensa"), "carino-humano": e("dormir", "lobo-artico:dormir") },
   "petrel-niveo": { defender: e("escupir", "petrel-niveo:aceite"), "amenazar-humano": e("escupir", "petrel-niveo:aceite"), rivalizar: e("escupir", "petrel-niveo:aceite") },
   foca: { descansar: e("dormir", "foca:dormir"), "carino-humano": e("dormir", "foca:dormir") },
+  // K8: the Arctic pairs of the ones kept for a future biome (the entries above for them stay).
+  "foca-anillada": { descansar: e("dormir", "foca-anillada:sol"), "carino-humano": e("dormir", "foca-anillada:sol") },
+  "gaviota-marfil": { defender: e("amenaza", "gaviota-marfil:defensa"), "amenazar-humano": e("amenaza", "gaviota-marfil:defensa") },
+  arao: { descansar: e("dormir", "arao:borde-hielo") },
 };
 
 /** Its actions by what it does, for `accionDeConducta`. */

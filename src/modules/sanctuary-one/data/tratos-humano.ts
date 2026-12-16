@@ -133,5 +133,23 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
   Reindeer: { sinMotivo: "huye", motivos: [], medios: ["tierra"], avisoM: 60, ataqueM: 5, avisoS: 5, cargaMs: 22, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, carino: "te come liquen de la mano", fuente: `${ADW} (Rangifer tarandus: huye de la gente en piña)`, reality: "real" },
   ArcticHare: { sinMotivo: "huye", motivos: [], medios: ["tierra"], avisoM: 30, ataqueM: 1, avisoS: 5, cargaMs: 18, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, fuente: `${ADW} (Lepus arcticus: huye a saltos)`, reality: "real" },
   Seal: { sinMotivo: "tolera", motivos: [], medios: ["tierra", "agua"], avisoM: 10, ataqueM: 1, avisoS: 5, cargaMs: 3, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, carino: "se queda dormitando a tu lado", fuente: "Kooyman 1981, Weddell Seal: Consummate Diver (no teme a la gente en el hielo y deja que se acerquen)", reality: "real" },
+  // K8: the Arctic pairs (Seal, Penguin, EmperorPenguin and SnowPetrel above are kept for a future biome).
+  RingedSeal: { sinMotivo: "huye", motivos: [], medios: ["tierra", "agua"], avisoM: 30, ataqueM: 1, avisoS: 5, cargaMs: 3, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, carino: "asoma la cabeza en su agujero y te mira", fuente: "Kelly et al. 2010, Polar Biol 33:1095 (muy recelosa en el hielo: cazada por osos y por la gente, se tira al agua al menor ruido)", reality: "real" },
+  Murre: { sinMotivo: "huye", motivos: [], medios: ["tierra"], avisoM: 10, ataqueM: 1, avisoS: 5, cargaMs: 1.5, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, fuente: "Gaston & Hipfner 2000, The Birds of North America 497 (en la cornisa se apartan o se tiran al mar; no atacan a la gente)", reality: "real" },
+  IvoryGull: {
+    sinMotivo: "tolera",
+    motivos: ["crias"],
+    medios: ["tierra"],
+    avisoM: 20,
+    ataqueM: 2,
+    avisoS: 4,
+    cargaMs: 6,
+    faroles: 1,
+    aviso: "chilla y vuela en círculos sobre ti",
+    ataque: "se tira en picado y te da con las patas en la cabeza",
+    dano: { kind: "contusion", severidad: 0.02 },
+    fuente: "Mallory et al. 2008, Ivory Gull, The Birds of North America (muy confiada con la gente; ataca en picado a quien se acerca a la colonia)",
+    reality: "real",
+  },
   Orca: { sinMotivo: "tolera", motivos: [], medios: ["agua"], avisoM: 100, ataqueM: 10, avisoS: 5, cargaMs: 15, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, juego: "se asoma y salta a tu lado", carino: "nada despacio a tu lado y te roza", fuente: "NOAA Fisheries, Killer whale (no hay ataques documentados de orcas libres a personas): https://www.fisheries.noaa.gov/species/killer-whale", reality: "real" },
 };

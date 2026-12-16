@@ -236,8 +236,8 @@ export async function s3Iniciacion2(j) {
   const p = j.page;
   padChecked.clear();
   // D119 (T95): the training's posts are the 2's cuartel.
-  await j.tap('.start-screen .mw-pick[data-pick="marino"]', "Tarjeta: Santuario Marino");
-  await j.tap('.start-screen .mw-go[data-go="marino"]', "Jugar: Santuario Marino");
+  await j.tap('.start-screen .mw-pick[data-pick="nave"]', "Escenario: la nave del 2");
+  await j.tap('.start-screen .mw-go[data-go="nave"]', "Entrar: la nave del 2");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

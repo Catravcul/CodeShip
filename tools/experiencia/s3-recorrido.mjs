@@ -99,8 +99,8 @@ async function track(j, ok, ms, maxMs) {
 export async function s3Recorrido(j) {
   const p = j.page;
   // 1. The start screen: «Jugar» on 3.
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  await j.tap('.start-screen .mw-pick[data-pick="reino"]', "Escenario: el reino de las nubes");
+  await j.tap('.start-screen .mw-go[data-go="reino"]', "Entrar: el reino de las nubes");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

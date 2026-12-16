@@ -108,8 +108,8 @@ protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: cúpula, nave
     hilos brillantes de turbulencia que se rompen y se rehacen (licencia: por debajo de lo que resuelven los telescopios).
   - **Velos** (`VELOS`): tres capas translúcidas a su altura, cada una con su movimiento, que dan profundidad al volar
     (paralaje): la bruma caliente del techo de la fotosfera a 120 km, las fibrillas H-alfa de la cromosfera a 1 800 km
-    peinadas por el campo desde las manchas (`FUENTE.fibrillas`) y un velo rosado a 3 500 km. Se desvanecen al
-    cruzarlas y desde muy alto.
+    peinadas por el campo desde las manchas (`FUENTE.fibrillas`) y un velo rosado a 3 500 km. Se ven desde encima (cada
+    una con su disco hasta su horizonte, borde difuminado), se desvanecen al cruzarlas y desde muy alto.
 - **Espículas** (De Pontieu 2007, real): chorros de ~500 km de ancho y hasta ~10 000 km de alto sobre la red de
   supergránulos, en la GPU (rejilla de 80×80 que sigue a la cámara), rojizas (H-alfa).
 - **Bucles coronales** (Reale 2014, real): tubos de 300–800 km de radio de la cabeza a la cola, tenues, en el

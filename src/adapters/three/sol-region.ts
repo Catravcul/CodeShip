@@ -123,17 +123,29 @@ void main() {
   for (int k = 0; k < ${N_MANCHAS}; k++) plage = max(plage, 1.0 - smoothstep(uSpots[k].w * 1.2, uSpots[k].w * 3.0, length(vXZ - uSpots[k].xy)));
   float bp = (1.0 - lane) * step(0.86, h1(floor(q * 5.0))) * plage * detail;
   float I = mix(0.78, b * centre, lane) * mix(1.0, fine, detail) + 0.15 * bp;
-  // Inside each granule the plasma flows out from its centre to its edges (real, ~1–2 km/s): a moving, stirred texture.
-  vec2 fl = q * 4.0 - nv * 2.0 * fract(uT * 0.05 + w.z);
-  float tur = fbm(fl + vec2(fbm(fl * 0.7 + uT * 0.08), fbm(fl * 0.7 - uT * 0.06)));
-  I *= mix(1.0, 0.88 + 0.22 * tur, detail);
-  // Close up, the turbulence of the plasma (licencia: the scale of the eddies is below what telescopes resolve): bright
-  // twisting threads that break and re-form, fading as they get smaller than a pixel.
-  vec2 fq = q * 13.0 + 1.5 * vec2(tur, fbm(fl * 1.9 + uT * 0.1)) - nv * 3.0 * fract(uT * 0.05 + w.z);
-  float px2 = length(fwidth(fq));
-  float hilo = pow(1.0 - abs(2.0 * fbm(fq + uT * 0.12) - 1.0), 6.0) * (1.0 - smoothstep(0.05, 0.3, px2));
-  I += 0.22 * hilo * lane;
-  I *= 1.0 - 0.18 * (1.0 - smoothstep(0.05, 0.3, px2)) * smoothstep(0.35, 0.65, fbm(fq * 0.5 - uT * 0.05));
+  // Inside each granule the plasma flows out from its centre to its edges (real, ~1–2 km/s): a stirred texture carried
+  // outwards. Two phases half a cycle apart, crossfaded, so it flows without ever jumping back (a flow map).
+  // Only where it can be seen (the branch spares the far pixels; no derivatives inside it).
+  float px2 = 13.0 * px;
+  float cercaF = 1.0 - smoothstep(0.05, 0.3, px2);
+  if (detail > 0.01) {
+    float ph = uT * 0.05 + w.z;
+    float fa = fract(ph), fb = fract(ph + 0.5);
+    float wa = 1.0 - abs(1.0 - 2.0 * fa);
+    vec2 la = q * 4.0 - nv * 2.0 * fa, lb = q * 4.0 - nv * 2.0 * fb + 3.7;
+    float ta = fbm(la + 0.8 * vec2(ruido(la * 0.7 + uT * 0.08), ruido(la * 0.7 - uT * 0.06)));
+    float tb = fbm(lb + 0.8 * vec2(ruido(lb * 0.7 + uT * 0.08), ruido(lb * 0.7 - uT * 0.06)));
+    float tur = mix(tb, ta, wa);
+    I *= mix(1.0, 0.88 + 0.22 * tur, detail);
+    // Close up, the turbulence of the plasma (licencia: the scale of the eddies is below what telescopes resolve): bright
+    // twisting threads that break and re-form, fading as they get smaller than a pixel.
+    if (cercaF > 0.01) {
+      vec2 fq = q * 13.0 + 1.5 * vec2(tur, ruido(q * 7.0 + uT * 0.1)) + uT * vec2(0.05, -0.04);
+      float hilo = pow(1.0 - abs(2.0 * fbm(fq + uT * 0.12) - 1.0), 6.0) * cercaF;
+      I += 0.22 * hilo * lane;
+      I *= 1.0 - 0.18 * cercaF * smoothstep(0.35, 0.65, ruido(fq * 0.5 - uT * 0.05));
+    }
+  }
   // RELIEF (licencia in its height): the granules are domes of rising plasma, the lanes sink between them. The plasma
   // shines by itself, so there is no light to cast shade: what shapes it is the real limb darkening, I(mu) = I0 (0.4 +
   // 0.6 mu) (Eddington): a slope seen edge-on shows higher, cooler gas and looks darker and redder.
@@ -210,7 +222,9 @@ uniform float uRadio;
 uniform float uH;
 varying vec2 vXZ;
 varying vec3 vR;
+varying float vRim;
 void main() {
+  vRim = length(position.xz);
   vec2 local = position.xz * uRadio;
   vec2 w = uCamXZ + local;
   vXZ = w;
@@ -232,6 +246,7 @@ uniform float uCerca;
 uniform vec4 uSpots[${N_MANCHAS}];
 varying vec2 vXZ;
 varying vec3 vR;
+varying float vRim;
 void main() {
   vec2 p = vXZ / uEsc;
   float px = length(fwidth(p));
@@ -242,7 +257,12 @@ void main() {
   for (int k = 0; k < ${N_MANCHAS}; k++) {
     vec2 d = vXZ - uSpots[k].xy;
     float g = 1.0 - smoothstep(uSpots[k].w, uSpots[k].w * 4.0, length(d));
-    if (g > pull) { pull = g; dir = normalize(mix(dir, normalize(d), g)); }
+    if (g > pull) {
+      pull = g;
+      vec2 m = mix(dir, d / max(length(d), 1.0), g);
+      float lm = length(m);
+      if (lm > 1e-4) dir = m / lm;
+    }
   }
   vec2 perp = vec2(-dir.y, dir.x);
   // Stretched along the field when it is a veil of fibrils.
@@ -252,7 +272,7 @@ void main() {
   float m = smoothstep(0.42, 0.78, f);
   // Never a sheet in front of the eyes: it fades when the camera is within its height, and with the distance of a
   // pixel's footprint (the far veils merge into an even glow).
-  float a = uAlfa * mix(0.45, m, detail) * uCerca;
+  float a = uAlfa * mix(0.45, m, detail) * uCerca * (1.0 - smoothstep(0.75, 1.0, vRim));
   vec3 c = mix(uColA, uColB, smoothstep(0.5, 0.9, f + 0.15 * warp.x));
   gl_FragColor = vec4(c, a);
 }`;
@@ -479,7 +499,7 @@ export class SolRegion {
         uCamXZ: this.fotoU.uCamXZ!,
         uOff: this.fotoU.uOff!,
         uOy: this.fotoU.uOy!,
-        uRadio: this.fotoU.uRadio!,
+        uRadio: { value: 1e7 },
         uH: { value: v.h },
         uEsc: { value: v.escala },
         uVel: { value: v.velocidad },
@@ -595,7 +615,13 @@ export class SolRegion {
     this.fotoU.uOy!.value = origen.y;
     // A veil fades as the camera crosses it, and from high up (where it would only veil the view).
     const alto0 = 1 - 0.7 * Math.min(1, Math.max(0, (cam.h - 1e7) / 4e7));
-    for (const v of this.velos) v.u.uCerca!.value = Math.min(1, Math.abs(cam.h - v.h) / v.grosor) * alto0;
+    for (const v of this.velos) {
+      // Only from above (from below it would be a ceiling with an edge); its disc reaches its own horizon.
+      v.mesh.visible = cam.h > v.h;
+      const sobre = Math.max(1000, cam.h - v.h);
+      v.u.uRadio!.value = Math.min(3e9, Math.sqrt(2 * R * sobre + sobre * sobre) * 1.15 + 5e6);
+      v.u.uCerca!.value = Math.min(1, (cam.h - v.h) / v.grosor) * alto0;
+    }
     // The sky round the camera; the horizon dips below level by acos(R / (R + h)).
     this.cielo.position.copy(camDibujo);
     this.cielo.scale.setScalar(2e9);

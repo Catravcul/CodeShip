@@ -409,6 +409,12 @@ export class SegundaAreaEscena {
   // ── 2026-12-16: su grimorio aquí (Berón: «he ido a la sabana y no podía utilizar hechizos») ──
   /** Su talla (el grimorio del 1 la pone cada fotograma): sus ojos suben con ella. */
   talla = 1;
+  /**
+   * Berón 2026-12-16 («que en la sabana no hayan vistas es un error… es parte de los controles globales»): her view from
+   * behind (the 1's Vista): her own figure (the ice's), set by the host each frame while the third person is on; `dist`,
+   * the camera's distance (× her size); `anima`, her figure's stride (metres walked this frame) and whether she flies.
+   */
+  tercera?: { readonly figura: THREE.Object3D; readonly dist: number; anima(metros: number, dt: number, volando: boolean): void };
   /** «Volar»: en el aire, a `alto` m sobre el suelo; A sube y X baja (mantener); al cancelarlo, baja hasta posarse. */
   volando = false;
   alto = 0;
@@ -497,6 +503,7 @@ export class SegundaAreaEscena {
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
     const ms = this.host.velocidad?.(this.volando ? "aire" : this.enElAgua() ? "agua" : "suelo") ?? PASO_MS;
+    const antes = { x: this.yo.x, z: this.yo.z };
     this.yo.x += (fx * mv.forward - fz * mv.right) * ms * dt;
     this.yo.z += (fz * mv.forward + fx * mv.right) * ms * dt;
     const lim = B.half - 50;
@@ -514,6 +521,20 @@ export class SegundaAreaEscena {
     cam.rotation.order = "YXZ";
     cam.rotation.y = this.yaw;
     cam.rotation.x = this.pitch;
+    // The Vista from behind: her figure at her feet, facing where she looks, and the camera back and a little up.
+    const T3 = this.tercera;
+    if (T3) {
+      const pies = this.sueloAqui(this.yo.x, this.yo.z) + this.alto;
+      const fig = T3.figura;
+      fig.visible = true;
+      fig.position.set(this.yo.x, pies, this.yo.z);
+      fig.rotation.set(0, this.yaw + Math.PI, 0);
+      const ojo = pies + OJOS_M * this.talla;
+      const d = T3.dist * this.talla;
+      cam.position.set(this.yo.x + Math.sin(this.yaw) * d * Math.cos(this.pitch), ojo + 0.4 * Math.min(1, this.talla) - Math.sin(this.pitch) * d, this.yo.z + Math.cos(this.yaw) * d * Math.cos(this.pitch));
+      cam.lookAt(this.yo.x, ojo - 0.2 * Math.min(1, this.talla), this.yo.z);
+      T3.anima(Math.hypot(this.yo.x - antes.x, this.yo.z - antes.z), dt, this.volando);
+    }
 
     // The protector on its round. B8: the deinotherium walks it (esculturas-sabana.ts): its legs' phase is what it has
     // walked over its stride (no foot slides), each foot on the ground under it, browsing as it rests.

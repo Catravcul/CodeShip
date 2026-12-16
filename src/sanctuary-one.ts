@@ -2091,6 +2091,8 @@ async function enterArea2(destino?: string): Promise<void> {
       zoom: (dir) => walker.holdZoom(dir),
       areas: () => areasWindow.open(),
       home: padSetup.home,
+      // Berón 2026-12-16: the Vista is a global control, in the savanna too (her figure from behind).
+      view: () => toggleView(),
       ...(padSetup.plus ? { plus: padSetup.plus } : {}),
       moves: [
         { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (a2.volando ? void (a2.subir = on) : on && grimorio.vuela ? void a2.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
@@ -2104,6 +2106,15 @@ async function enterArea2(destino?: string): Promise<void> {
     yendoArea2 = false;
     setTimeout(() => doneLoading(), Math.max(0, PORTADA_MIN_MS - (performance.now() - t0)));
   }
+}
+/** Her figure's stride in the second area (the Vista from behind): walking, running at a gear, or flying. */
+let pasoArea2 = 0;
+function animaArea2(metros: number, dt: number, volando: boolean): void {
+  pasoArea2 += Math.min(metros * (marchas.corre("suelo") ? 2.2 : 3), 2 * Math.PI * 4.5 * dt);
+  if (volando) avatar.fly(wildT * (metros > 0 ? 3 : 2.5), metros > 0, { climb: 0, superhero: false });
+  else if (metros > 0 && marchas.corre("suelo")) avatar.run(pasoArea2);
+  else avatar.walk(pasoArea2, metros > 0 ? 1 : 0);
+  avatar.update(dt, volando || marchas.corre("suelo") ? 16 : 3);
 }
 /** 2026-12-16: where she is in the second area, for the gears: on foot, in the water or flying. */
 const medioArea2 = (a: SegundaAreaEscena): "suelo" | "agua" | "aire" => (a.volando ? "aire" : a.enElAgua() ? "agua" : "suelo");
@@ -2161,6 +2172,8 @@ function leaveArea2(): void {
   if (!t) return;
   area2 = undefined;
   grimorio.cambiarEscena(scene, entornoS1);
+  // Her figure back on the ice (the Vista from behind took it to the area).
+  scene.add(rig);
   t.dispose();
   // A7: the ice's cover for a moment, as she comes back.
   showLoading("terrestre", document.body, "santuario");
@@ -2188,6 +2201,14 @@ function frame(now: number): void {
   if (area2) {
     const t = area2;
     t.talla = grimorio.talla;
+    // Berón 2026-12-16: the Vista in the second area too (her figure, the ice's, from behind; V or the pad's Vista).
+    if (thirdPerson) {
+      if (rig.parent !== t.scene) t.scene.add(rig);
+      t.tercera = { figura: rig, dist: camDist, anima: animaArea2 };
+    } else {
+      t.tercera = undefined;
+      rig.visible = false;
+    }
     t.frame(dt);
     if (area2 === t) grimorio.frame(dt, t.pies());
     if (area2 === t) {

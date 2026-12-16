@@ -70,7 +70,7 @@ const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNo
 const S2_MAESTROS = ["pulpo", "hydra", "coscinasterias", "turritopsis", "tardigrado", "rotifero", "alvinella", "monorhaphis", "arctica", "somniosus", "lamellibrachia", "nautilo", "celacanto", "hallucigenia"];
 const S2_FAUNA = ["gamba-hidrotermal", "cerdito-de-mar", "pez-linterna", "calamar-vampiro", "isopodo-gigante", "medusa-atolla", "pulpo-dumbo", "pez-vibora", "rape-abisal", "tiburon-duende"];
 const S2_CUERPOS = ["sol", "mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"];
-const FONDO_ESPECIES = ["elpidia", "hirondellea-dubia", "eurythenes-andhakarae", "pez-caracol-hadal"];
+const FONDO_ESPECIES = ["elpidia", "hirondellea-dubia", "eurythenes-andhakarae", "pez-caracol-hadal", "bathycallisoma-schellenbergi", "ofiura-hadal", "enypniastes", "macellicephala", "bassozetus", "hyalonema", "bathycrinus", "umbellula", "bathypathes", "keratoisis"];
 /** Jamieson et al. 2021 (la fauna de esta fosa), como lo cita la ficha del pez caracol hadal. */
 const JAMIESON_2021 = fichaEspecie("pez-caracol-hadal")?.fuente ?? "";
 const FONDO_DOC = "docs/design/santuario2.md";

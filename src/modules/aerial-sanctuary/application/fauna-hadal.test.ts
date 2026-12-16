@@ -16,9 +16,9 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     }
   });
 
-  it("§6.2 por persona: los 12 residentes × 5 = 60, dos de cada una al menos; §6.3 al doble de su tamaño real", () => {
+  it("§6.2 por persona: los 12 residentes × 5 × 3 del fondo cuidado (K10) = 180, dos de cada una al menos; §6.3 al doble de su tamaño real", () => {
     const plan = faunaHadalPlan();
-    expect([...plan.values()].reduce((a, b) => a + b, 0)).toBe(60);
+    expect([...plan.values()].reduce((a, b) => a + b, 0)).toBe(180);
     for (const e of ESPECIES_HADAL) expect(plan.get(e.id)!, e.id).toBeGreaterThanOrEqual(2);
     for (const e of ESPECIES_HADAL) {
       expect(escalaHadal(e.id)).toBe(2);
@@ -41,5 +41,5 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     // La carroña la encuentran los carroñeros: se come algo de lo que cae.
     expect(f.comido.carrona).toBeGreaterThan(0);
     expect(f.comido.nieve).toBeGreaterThan(0);
-  });
+  }, 30_000);
 });

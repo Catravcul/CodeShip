@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLANES_S1, miembrosCuadran } from "@modules/fauna/data/morfologia/plan-humano";
-import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M } from "./maestros";
+import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M, NUM_PRADOS } from "./maestros";
 import { WORK_FLOORS, TRAINING_FLOORS, cerdoPlaces, maestroPlaces, staffPlaces } from "./jornada";
 import { isCoast, lobeAt, onLand } from "./site";
 import { buildS1Layout } from "./layout";
@@ -77,7 +77,14 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       expect(L, m.id).toBeLessThanOrEqual(GIGANTE_MAX_M);
       expect(onLand(p.x, p.z), m.id).toBe(true);
       expect(isCoast(lobeAt(p.x, p.z)!), m.id).toBe(true);
+      // K8: the whole giant stands on the coast, not half on the glacier or in the sea.
+      for (let k = 0; k < 8; k++) {
+        const x = p.x + Math.cos((k * Math.PI) / 4) * (L / 2), z = p.z + Math.sin((k * Math.PI) / 4) * (L / 2);
+        const l = lobeAt(x, z);
+        expect(!!l && isCoast(l), `${m.id} borde ${k}`).toBe(true);
+      }
     }
+    expect(NUM_PRADOS()).toBeGreaterThanOrEqual(MAESTROS_S1.length);
     for (let i = 0; i < ps.length; i++)
       for (let j = i + 1; j < ps.length; j++) {
         const a = ps[i]!, b = ps[j]!;

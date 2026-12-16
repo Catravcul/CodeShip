@@ -195,11 +195,14 @@ export function giganteM(id: string): number {
 /**
  * Dónde pasa su tiempo libre, en su forma de animal: K8 (Berón 2026-12-16: «renos, bueyes y liebres sobre un glaciar no
  * es real»), en la costa libre de hielo a los lados de la lengua del glaciar (su tundra; hasta K8, los lóbulos de la
- * lengua; hasta K6, la isla de tierra). Sus sitios, nuestros: los de la costa que tienen tierra alrededor (`PRADO_R`),
- * a `PRADO_SEP` m unos de otros, en orden fijo. T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
+ * lengua; hasta K6, la isla de tierra). Sus sitios, nuestros: los de la costa con tierra alrededor para el gigante
+ * mayor (`PRADO_R`: medio `GIGANTE_MAX_M` y 1 m), a `PRADO_SEP` m unos de otros (uno de cada, sin compartir: lo
+ * prueba maestros.test.ts), en orden fijo. T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
  */
-const PRADO_R = 6;
-const PRADO_SEP = 18;
+const PRADO_R = GIGANTE_MAX_M / 2 + 1;
+const PRADO_SEP = GIGANTE_MAX_M;
+/** Cuántos sitios hay en la costa (≥ los maestros). */
+export const NUM_PRADOS = (): number => PRADOS.length;
 const PRADOS: readonly { readonly x: number; readonly z: number }[] = (() => {
   const enCosta = (x: number, z: number) => {
     const l = lobeAt(x, z);

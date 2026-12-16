@@ -469,7 +469,7 @@ function moveIceberg(): void {
 function moveAnimals(dt: number): void {
   wildT += dt;
   // K4 (s1-tratos.ts): how each wild animal treats her now (warns, charges, plays), before they move.
-  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying);
+  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying, grimorio.defendiendo());
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();
@@ -2073,7 +2073,7 @@ async function enterArea2(destino?: string): Promise<void> {
     if (micro || simTanks.active || challenge) return micro ? undefined : say(`${AREA2_S1.nombre} espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa`, 4);
     camera.up.set(0, 1, 0);
     const d = destinoArea2;
-    area2 = m.crearSegundaArea({ renderer, camera, walker, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), ...(d ? { destino: d } : {}) });
+    area2 = m.crearSegundaArea({ renderer, camera, walker, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the second area.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");

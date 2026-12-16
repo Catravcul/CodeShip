@@ -189,6 +189,8 @@ export class GrimorioJugadora {
   private crece: { t: number; dur: number; from: number } | undefined;
   private lanzando: { id: string; t: number; dur: number } | undefined;
   private reloj = 0;
+  /** 2026-12-16: cuándo lanzó por última vez algo contra lo de delante (un elemental): planta cara. */
+  private defensaT = -1e9;
   private visto: { s: Ser & { d: number }; col: number }[] = [];
   private miraSeres = 0;
   private pies = { x: 0, y: 0, z: 0 };
@@ -499,6 +501,7 @@ export class GrimorioJugadora {
     if (!r.ok) return this.no(h, r.por);
     const mar = this.e.mar?.();
     const base = this.lanzador();
+    this.defensaT = this.reloj;
     els.forEach((el, i) => {
       const l = { ...base, rumbo: base.rumbo + (i - (els.length - 1) / 2) * 0.14 };
       this.elementales.lanzar(l, el, { ...(mar ? { mar } : {}), ajuste: { ...(ef.intensidad ? { intensidad: ef.intensidad } : {}), ...(ef.alcanceM ? { alcanceM: ef.alcanceM } : {}) } });
@@ -518,6 +521,7 @@ export class GrimorioJugadora {
     const mar = this.e.mar?.();
     const r = this.elementales.lanzar(this.lanzador(), h.mundo.elemento, { ...(mar ? { mar } : {}), grimorio: this.g });
     if (!r.ok) return this.no(h, r.por);
+    this.defensaT = this.reloj;
     this.empezar(h.id, h.duracionS);
     this.e.say(`«${h.nombre}»: ${r.vivo.def.como}${r.vivo.choca ? " contra lo que tiene delante" : ""}`, 3);
     return true;
@@ -988,6 +992,14 @@ export class GrimorioJugadora {
     const to = this.activos.rumbo ? this.e.rumbo?.() : undefined;
     if (to) this.marcas.rumboA(p, to, this.reloj);
     this.marcas.terminar();
+  }
+
+  /**
+   * 2026-12-16 (los ataques realistas, fauna/domain/ataque-humano.ts `seDefiende`): ¿ha plantado cara en los últimos
+   * `s` segundos (un elemental lanzado contra lo de delante)? Un depredador suelta a la presa que se defiende.
+   */
+  defendiendo(s = 3): boolean {
+    return this.reloj - this.defensaT <= s;
   }
 
   /** Aprende un hechizo (el que le enseña un insecto al vincularse); true si es nuevo. */

@@ -1,6 +1,7 @@
 import { fact } from "@modules/aerial-sanctuary/data/sources";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import type { TramoReloj, VientreEmblema } from "@modules/fauna/domain/vientre";
+import type { Caza } from "@modules/fauna/domain/caza";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 import { aLinea } from "./linea";
 import type { AguaArea, ArbolArea, BiomaS1, FaseEmblema2, FaunaArea, Migracion, RocaArea, SitioArea } from "./segunda-area";
@@ -206,48 +207,56 @@ const TRATOS: Readonly<Record<string, TratoHumano>> = {
     aviso: "gruñe con las orejas hacia atrás y sacude la cola", acecho: "se agacha en la hierba y avanza sin quitarte la vista",
     ataque: "salta y te derriba de un zarpazo", dano: { kind: "herida", severidad: 0.55, mordedura: true },
     juego: "se revuelca a tu lado y te da topetazos con la cabeza", carino: "frota su cabeza contra la tuya, el saludo de las leonas",
-    fuente: `${PACKER}; ${W("Lion")} (las leonas con cachorros cargan; el saludo de frotar la cabeza); distancias, licencia`, reality: "real",
+    acoso: { golpes: 6, cadenciaS: 2.5, como: "te sujeta por el cuello con los colmillos y no te suelta", despues: "vigila", vigilaS: 60 },
+    fuente: `${PACKER}; ${W("Lion")} (las leonas con cachorros cargan; el saludo de frotar la cabeza); distancias, licencia; Schaller 1972, «The Serengeti Lion» (derriba a la presa y la mata por asfixia mordiendo el cuello o el hocico; luego se queda junto a ella y la defiende)`, reality: "real",
   },
   "elefante-africano": {
     sinMotivo: "tolera", motivos: ["crias", "invadido"], medios: ["tierra", "agua"], avisoM: 60, ataqueM: 20, avisoS: 8, cargaMs: 11, faroles: 2,
     aviso: "abre las orejas, alza la cabeza y la trompa y barrita", ataque: "carga y te empuja con la trompa",
     dano: { kind: "contusion", severidad: 0.5 }, juego: "te echa agua y polvo con la trompa", carino: "te toca la cara con la punta de la trompa",
-    fuente: `Moss 1988, «Elephant Memories» (las cargas de farol de las matriarcas: orejas abiertas, cabeza alta, se paran a pocos metros); ${W("African_bush_elephant")}; distancias, licencia`, reality: "real",
+    acoso: { golpes: 3, cadenciaS: 3, como: "te pisotea y te aplasta con la frente", despues: "vigila", vigilaS: 40 },
+    fuente: `Moss 1988, «Elephant Memories» (las cargas de farol de las matriarcas: orejas abiertas, cabeza alta, se paran a pocos metros); ${W("African_bush_elephant")}; distancias, licencia; Lahiri-Choudhury 1991 y KWS (la carga de verdad acaba pisoteando y arrodillándose sobre la persona; luego se queda vigilando junto a su cría)`, reality: "real",
   },
   "bufalo-cafre": {
     sinMotivo: "huye", motivos: ["acorralado", "crias", "invadido"], medios: ["tierra", "agua"], avisoM: 40, ataqueM: 15, avisoS: 4, cargaMs: 15, faroles: 0,
     aviso: "alza la cabeza, te mira fijo y resopla", ataque: "baja los cuernos y embiste", dano: { kind: "contusion", severidad: 0.55 },
     carino: "rumia tranquilo a tu lado",
-    fuente: `${W("African_buffalo")} (la «muerte negra»: carga sin farol si se siente acorralado o herido); ${W("Cape_buffalo")}; distancias, licencia`, reality: "real",
+    acoso: { golpes: 5, cadenciaS: 3, como: "vuelve y te cornea y te pisotea en el suelo", despues: "vigila", vigilaS: 45 },
+    fuente: `${W("African_buffalo")} (la «muerte negra»: carga sin farol si se siente acorralado o herido); ${W("Cape_buffalo")}; distancias, licencia; Sinclair 1977, «The African Buffalo» (el búfalo vuelve sobre quien derriba, lo cornea, lo lanza y lo pisotea; a veces da un rodeo y espera)`, reality: "real",
   },
   hipopotamo: {
     sinMotivo: "huye", motivos: ["invadido", "crias"], medios: ["tierra", "agua"], avisoM: 50, ataqueM: 15, avisoS: 5, cargaMs: 8, faroles: 1,
     aviso: "abre la boca enseñando los caninos y gruñe", ataque: "se lanza contra ti y te muerde", dano: { kind: "herida", severidad: 0.55, mordedura: true },
     carino: "se queda flotando a tu lado con los ojos fuera del agua",
-    fuente: `${W("Hippopotamus")} (de los animales más peligrosos de África: defiende su tramo de río y ataca a quien se pone entre él y el agua); distancias, licencia`, reality: "real",
+    acoso: { golpes: 3, cadenciaS: 2, como: "te vuelve a morder y te sacude", despues: "vigila", vigilaS: 30 },
+    fuente: `${W("Hippopotamus")} (de los animales más peligrosos de África: defiende su tramo de río y ataca a quien se pone entre él y el agua); distancias, licencia; Eltringham 1999, «The Hippos» (muerde varias veces y se queda en su tramo de río)`, reality: "real",
   },
   "cocodrilo-nilo": {
     sinMotivo: "tolera", motivos: ["presa", "crias"], medios: ["agua"], avisoM: 15, ataqueM: 5, avisoS: 3, cargaMs: 8, faroles: 0,
     aviso: "sisea con la boca abierta sobre su nido", acecho: "se hunde y solo asoman sus ojos, que se acercan sin ruido",
     ataque: "salta del agua y te muerde", dano: { kind: "herida", severidad: 0.55, mordedura: true },
-    fuente: `${W("Nile_crocodile")} (caza en el agua todo lo que se acerca a la orilla, personas incluidas; la madre defiende el nido); distancias, licencia`, reality: "real",
+    acoso: { golpes: 5, cadenciaS: 2, como: "te sujeta con las mandíbulas, te arrastra al agua y gira sobre sí mismo", despues: "vigila", vigilaS: 60 }, hambrePresa: 0.4,
+    fuente: `${W("Nile_crocodile")} (caza en el agua todo lo que se acerca a la orilla, personas incluidas; la madre defiende el nido); distancias, licencia; Pooley y Gans 1976, Scientific American 234 (sujeta, arrastra al agua y hace el giro de la muerte)`, reality: "real",
   },
   "hiena-manchada": {
     sinMotivo: "huye", motivos: ["crias", "acorralado"], medios: ["tierra"], avisoM: 20, ataqueM: 6, avisoS: 5, cargaMs: 16, faroles: 1,
     aviso: "eriza el lomo, alza la cola y gruñe delante de su madriguera", ataque: "se abalanza y te muerde la pierna",
     dano: { kind: "herida", severidad: 0.4, mordedura: true }, carino: "te olfatea y levanta una pata, su saludo",
-    fuente: `${W("Spotted_hyena")}; Kruuk 1972, «The Spotted Hyena» (huye de la gente de día; defiende la madriguera); distancias, licencia`, reality: "real",
+    acoso: { golpes: 2, cadenciaS: 2, como: "te muerde otra vez y tira de ti", despues: "vigila", vigilaS: 20 },
+    fuente: `${W("Spotted_hyena")}; Kruuk 1972, «The Spotted Hyena» (huye de la gente de día; defiende la madriguera); distancias, licencia; Kruuk 1972 (muerde y tira; vuelve a la madriguera)`, reality: "real",
   },
   jirafa: {
     sinMotivo: "huye", motivos: ["crias"], medios: ["tierra"], avisoM: 25, ataqueM: 5, avisoS: 5, cargaMs: 10, faroles: 0,
     aviso: "se planta sobre su cría y patea el suelo", ataque: "te da una coz con la pata de delante", dano: { kind: "contusion", severidad: 0.5 },
     carino: "baja la cabeza y te olfatea el pelo",
-    fuente: `${W("Giraffe")} (la madre defiende a su cría a coces, que pueden matar a un león); distancias, licencia`, reality: "real",
+    acoso: { golpes: 3, cadenciaS: 2.5, como: "te da otra coz con las patas de delante", despues: "vigila", vigilaS: 30 },
+    fuente: `${W("Giraffe")} (la madre defiende a su cría a coces, que pueden matar a un león); distancias, licencia; Dagg 2014, «Giraffe: Biology, Behaviour and Conservation» (la madre cocea una y otra vez y se queda sobre su cría)`, reality: "real",
   },
   cebra: {
     sinMotivo: "huye", motivos: ["acorralado"], medios: ["tierra"], avisoM: 10, ataqueM: 3, avisoS: 4, cargaMs: 14, faroles: 0,
     aviso: "echa las orejas atrás y enseña los dientes", ataque: "te cocea", dano: { kind: "contusion", severidad: 0.4 },
-    fuente: `${W("Plains_zebra")} (muerde y cocea si la acorralan; por eso nunca se ha domesticado); distancias, licencia`, reality: "real",
+    acoso: { golpes: 2, cadenciaS: 2, como: "te muerde y te vuelve a cocear", despues: "se-marcha" },
+    fuente: `${W("Plains_zebra")} (muerde y cocea si la acorralan; por eso nunca se ha domesticado); distancias, licencia; Estes 1991, «The Behavior Guide to African Mammals» (muerde y cocea y se va con su manada)`, reality: "real",
   },
   nu: { sinMotivo: "huye", motivos: [], medios: ["tierra"], avisoM: 80, ataqueM: 5, avisoS: 5, cargaMs: 22, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, fuente: `${W("Blue_wildebeest")} (huye en manada)`, reality: "real" },
   "gacela-thomson": { sinMotivo: "huye", motivos: [], medios: ["tierra"], avisoM: 60, ataqueM: 2, avisoS: 5, cargaMs: 25, faroles: 0, aviso: "", ataque: "", dano: { kind: "contusion", severidad: 0 }, fuente: `${W("Thomson's_gazelle")} (huye a saltos)`, reality: "real" },
@@ -328,6 +337,31 @@ export const RELOJ_PANGOLIN: readonly TramoReloj[] = [
 
 // ── El bioma ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// ── Cómo cazan sus depredadores a los otros animales (2026-12-16; fauna/domain/caza.ts) ────────────────────────────
+
+const CAZA: Readonly<Record<string, Caza>> = {
+  leon: {
+    presas: ["nu", "cebra", "bufalo-cafre", "gacela-thomson"], veM: 800, modo: "acecha", acechoMs: 1, arrancaM: 30, carreraMs: 16, carreraS: 12, exito: 0.26, comeS: 180, descansaS: 90,
+    fuente: "Schaller 1972, «The Serengeti Lion» (acecha agachada hasta unos 30 m y arranca; carreras cortas de menos de 200 m); Scheel 1993, Behavioral Ecology 4:90 (~26 % de éxito en el Serengeti); el tiempo de comer y descansar, licencia",
+    reality: "real",
+  },
+  guepardo: {
+    presas: ["gacela-thomson"], veM: 600, modo: "acecha", acechoMs: 1.5, arrancaM: 60, carreraMs: 28, carreraS: 20, exito: 0.5, comeS: 90, descansaS: 120,
+    fuente: "Caro 1994, «Cheetahs of the Serengeti Plains» (acecha hasta unos 60 m; la carrera, unos 200–300 m en menos de 20 s, de hasta 29 m/s; cerca de la mitad acaban en caza); el resto, licencia",
+    reality: "real",
+  },
+  "hiena-manchada": {
+    presas: ["nu", "cebra", "gacela-thomson"], veM: 1000, modo: "acecha", acechoMs: 2, arrancaM: 120, carreraMs: 15, carreraS: 90, exito: 0.35, comeS: 60, descansaS: 60,
+    fuente: "Kruuk 1972, «The Spotted Hyena» (no acecha: se acerca al trote y persigue ñus y cebras kilómetros a ~60 km/h); Holekamp et al. 1997, J Zool 242:1 (~35 % de éxito); el resto, licencia",
+    reality: "real",
+  },
+  "cocodrilo-nilo": {
+    presas: ["nu", "cebra", "gacela-thomson"], veM: 60, modo: "embosca", acechoMs: 0, arrancaM: 6, carreraMs: 12, carreraS: 1.5, exito: 0.3, comeS: 240, descansaS: 120,
+    fuente: "Pooley y Gans 1976, Scientific American 234 (espera sumergido en el vado y se lanza a lo que bebe o cruza); el éxito, nuestro (licencia)",
+    reality: "real",
+  },
+};
+
 export const SABANA_SERENGETI: BiomaS1 = {
   id: "sabana",
   nombre: "La sabana del Serengeti",
@@ -348,6 +382,7 @@ export const SABANA_SERENGETI: BiomaS1 = {
   fuera: FUERA_SABANA,
   migracion: MIGRACION,
   tratos: TRATOS,
+  caza: CAZA,
   nombres: NOMBRES,
   protector: {
     personaje: { id: "protector:deinoterio", nombre: "El deinoterio (guardián de la sabana)", especie: "deinoterio" },

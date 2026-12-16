@@ -17,22 +17,22 @@ export interface EnEscena {
 const e = (accion: AccionEscena, conducta: string): EnEscena => ({ accion, conducta });
 
 export const CONDUCTAS_EN_ESCENA: Readonly<Record<string, Readonly<Record<string, EnEscena>>>> = {
-  "oso-polar": { defender: e("amenaza", "oso-polar:defensa"), "amenazar-humano": e("amenaza", "oso-polar:defensa"), "jugar-humano": e("luchar", "oso-polar:lucha-juego"), "carino-humano": e("dormir", "oso-polar:dormir"), rivalizar: e("luchar", "oso-polar:lucha-juego"), descansar: e("dormir", "oso-polar:dormir") },
-  "buey-almizclero": { defender: e("embestir", "buey-almizclero:circulo"), "amenazar-humano": e("embestir", "buey-almizclero:circulo"), rivalizar: e("embestir", "buey-almizclero:embestida") },
+  "oso-polar": { defender: e("amenaza", "oso-polar:defensa"), "atacar-humano": e("luchar", "oso-polar:lucha-juego"), "amenazar-humano": e("amenaza", "oso-polar:defensa"), "jugar-humano": e("luchar", "oso-polar:lucha-juego"), "carino-humano": e("dormir", "oso-polar:dormir"), rivalizar: e("luchar", "oso-polar:lucha-juego"), descansar: e("dormir", "oso-polar:dormir") },
+  "buey-almizclero": { defender: e("embestir", "buey-almizclero:circulo"), "atacar-humano": e("embestir", "buey-almizclero:embestida"), "amenazar-humano": e("embestir", "buey-almizclero:circulo"), rivalizar: e("embestir", "buey-almizclero:embestida") },
   reno: { rivalizar: e("embestir", "reno:celo") },
   "liebre-artica": { rivalizar: e("luchar", "liebre-artica:boxeo"), cortejar: e("luchar", "liebre-artica:boxeo") },
-  morsa: { defender: e("amenaza", "morsa:defensa-oso"), "amenazar-humano": e("amenaza", "morsa:defensa-oso"), rivalizar: e("embestir", "morsa:pelea-colmillos") },
-  ballena: { defender: e("coletazo", "ballena:defensa"), "amenazar-humano": e("coletazo", "ballena:defensa"), "jugar-humano": e("saltar", "ballena:salto"), saltar: e("saltar", "ballena:salto") },
+  morsa: { defender: e("amenaza", "morsa:defensa-oso"), "atacar-humano": e("embestir", "morsa:pelea-colmillos"), "amenazar-humano": e("amenaza", "morsa:defensa-oso"), rivalizar: e("embestir", "morsa:pelea-colmillos") },
+  ballena: { defender: e("coletazo", "ballena:defensa"), "atacar-humano": e("coletazo", "ballena:defensa"), "amenazar-humano": e("coletazo", "ballena:defensa"), "jugar-humano": e("saltar", "ballena:salto"), saltar: e("saltar", "ballena:salto") },
   orca: { saltar: e("saltar", "orca:asomarse"), "jugar-humano": e("saltar", "orca:asomarse") },
-  pinguino: { defender: e("amenaza", "pinguino:guarderia"), "amenazar-humano": e("amenaza", "pinguino:guarderia"), cortejar: e("erguido", "pinguino:extasis") },
+  pinguino: { defender: e("amenaza", "pinguino:guarderia"), "atacar-humano": e("amenaza", "pinguino:guarderia"), "amenazar-humano": e("amenaza", "pinguino:guarderia"), cortejar: e("erguido", "pinguino:extasis") },
   "pinguino-emperador": { defender: e("alerta", "pinguino-emperador:incubar-pies") },
   "zorro-artico": { defender: e("amenaza", "zorro-artico:defensa"), descansar: e("dormir", "zorro-artico:dormir"), "carino-humano": e("dormir", "zorro-artico:dormir") },
-  "lobo-artico": { defender: e("amenaza", "lobo-artico:defensa"), descansar: e("dormir", "lobo-artico:dormir"), "amenazar-humano": e("amenaza", "lobo-artico:defensa"), "carino-humano": e("dormir", "lobo-artico:dormir") },
-  "petrel-niveo": { defender: e("escupir", "petrel-niveo:aceite"), "amenazar-humano": e("escupir", "petrel-niveo:aceite"), rivalizar: e("escupir", "petrel-niveo:aceite") },
+  "lobo-artico": { defender: e("amenaza", "lobo-artico:defensa"), descansar: e("dormir", "lobo-artico:dormir"), "atacar-humano": e("amenaza", "lobo-artico:defensa"), "amenazar-humano": e("amenaza", "lobo-artico:defensa"), "carino-humano": e("dormir", "lobo-artico:dormir") },
+  "petrel-niveo": { defender: e("escupir", "petrel-niveo:aceite"), "atacar-humano": e("escupir", "petrel-niveo:aceite"), "amenazar-humano": e("escupir", "petrel-niveo:aceite"), rivalizar: e("escupir", "petrel-niveo:aceite") },
   foca: { descansar: e("dormir", "foca:dormir"), "carino-humano": e("dormir", "foca:dormir") },
   // K8: the Arctic pairs of the ones kept for a future biome (the entries above for them stay).
   "foca-anillada": { descansar: e("dormir", "foca-anillada:sol"), "carino-humano": e("dormir", "foca-anillada:sol") },
-  "gaviota-marfil": { defender: e("amenaza", "gaviota-marfil:defensa"), "amenazar-humano": e("amenaza", "gaviota-marfil:defensa") },
+  "gaviota-marfil": { defender: e("amenaza", "gaviota-marfil:defensa"), "atacar-humano": e("amenaza", "gaviota-marfil:defensa"), "amenazar-humano": e("amenaza", "gaviota-marfil:defensa") },
   arao: { descansar: e("dormir", "arao:borde-hielo") },
 };
 

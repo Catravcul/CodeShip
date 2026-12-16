@@ -65,7 +65,7 @@ export class TratosS1 {
   }
 
   /** Each frame before the animals move; `quieto`: a challenge or a duel is on (nobody attacks then). */
-  frame(dt: number, body: Body, quieto: boolean): void {
+  frame(dt: number, body: Body, quieto: boolean, seDefiende = false): void {
     if (quieto) {
       this.t.calma();
       this.wild.tratos = new Map();
@@ -84,7 +84,7 @@ export class TratosS1 {
       byId.set(id, it);
       near.push({ id, especie: sp, x: a.x, z: a.z, escala, vinculo: this.vinculo(sp), conCrias: this.wild.conCrias(it), hambre: this.wild.needsOf(it)?.hunger, radio: (model(it.model).size.z * a.scale) / 2 });
     }
-    const r = this.t.paso(dt, { x: body.x, z: body.z, medio: body.motion === "agua" ? "agua" : "tierra" }, near);
+    const r = this.t.paso(dt, { x: body.x, z: body.z, medio: body.motion === "agua" ? "agua" : "tierra", seDefiende }, near);
     this.ultimo = r;
     const tratos = new Map<Instance, TratoAhora>();
     for (const [id, acc] of r.acciones) tratos.set(byId.get(id)!, acc);

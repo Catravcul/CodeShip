@@ -11,6 +11,7 @@ import { enEstela, RECIBE_MAXIMO, type Bola } from "@modules/fauna/domain/guardi
 import { faseEn, kDeReloj } from "@modules/fauna/domain/vientre";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
+import { inicioCaza, pasoCaza, type EstadoCaza, type PasoCaza, type PresaCerca } from "@modules/fauna/domain/caza";
 import type { FormaEco } from "@modules/magia/domain/eco";
 import { cajasDeEco, type CajaEco } from "@modules/magia/domain/eco-escena";
 import type { Mar } from "@modules/magia/domain/elementales";
@@ -33,6 +34,8 @@ export interface AreaHost {
   say(texto: string, s?: number): void;
   /** A blow of an animal to her health (K4; the 1's Doménica). */
   golpe?(g: Golpe): void;
+  /** 2026-12-16: ¿planta cara ahora (un hechizo contra lo de delante)? Un depredador suelta a quien se defiende. */
+  seDefiende?(): boolean;
   /** The place she goes to from the Mapa (a site id), if any. */
   readonly destino?: string;
 }
@@ -62,7 +65,16 @@ interface Animal {
   p: { x: number; z: number };
   readonly madre: boolean;
   readonly fase: number;
+  /** 2026-12-16: its hunt, if it is a predator (fauna/domain/caza.ts), and what it does in it now. */
+  caza?: EstadoCaza;
+  cazando?: PasoCaza;
+  /** Brought down by a predator at this time (s): it lies there, then the herd has it again (licencia: the census holds). */
+  muerta?: number;
 }
+
+/** A kill lies this long before it is gone, and its kind is back to its number after this, s (licencia). */
+const CARRONA_S = 200;
+const REAPARECE_S = 400;
 
 /** The ground mesh's cells a side (its triangles' corners are at the exact height; `alturaMalla` in between). */
 const SUELO_CELDAS = 240;
@@ -569,7 +581,7 @@ export class SegundaAreaEscena {
         const hambre = 0.5 + 0.3 * Math.sin(this.t / 240 + a.fase);
         near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: B.fuera, vinculo: 0, conCrias: a.madre, hambre, radio: (morfologia(a.especie)!.largo.valor * B.fuera) / 2 });
       });
-      const r = this.tratos.paso(this.tratosT, { x: this.yo.x, z: this.yo.z, medio: enAgua(B, this.yo.x, this.yo.z) ? "agua" : "tierra" }, near);
+      const r = this.tratos.paso(this.tratosT, { x: this.yo.x, z: this.yo.z, medio: enAgua(B, this.yo.x, this.yo.z) ? "agua" : "tierra", seDefiende: this.host.seDefiende?.() ?? false }, near);
       this.tratosT = 0;
       acciones = r.acciones;
       this.ultimas = r.acciones;
@@ -579,8 +591,22 @@ export class SegundaAreaEscena {
       this.avisoAntes = r.aviso ?? "";
     }
     const acc = acciones ?? this.ultimas;
+    if (acciones) this.cazas(TRATOS_S, acc);
     this.fauna.forEach((a, id) => {
-      const ac = acc.get(id);
+      // A kill lies on its side; after a while it is gone, and later its herd has it again.
+      if (a.muerta !== undefined) {
+        const desde = this.t - a.muerta;
+        if (desde > REAPARECE_S) {
+          a.muerta = undefined;
+          a.f.root.visible = true;
+          a.f.root.rotation.z = 0;
+        } else {
+          a.f.root.visible = desde < CARRONA_S;
+          return;
+        }
+      }
+      const caza = !acc.get(id) && a.cazando && (a.cazando.speed > 0 || a.caza?.fase === "come") ? a.cazando : undefined;
+      const ac = acc.get(id) ?? (caza ? { fase: "caza", hacia: caza.hacia, speed: caza.speed, encara: caza.hacia ?? a.caza?.en ?? a.p } : undefined);
       const f = a.f.root;
       let gesto: GestoId = a.gesto;
       if (ac) {
@@ -593,7 +619,7 @@ export class SegundaAreaEscena {
           a.p = { x: a.p.x + (dx / d) * paso, z: a.p.z + (dz / d) * paso };
           f.rotation.y = Math.atan2(dx, dz);
         } else f.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
-        gesto = ac.fase === "amenaza" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : "andar";
+        gesto = ac.fase === "caza" ? (a.caza?.fase === "come" ? "comer" : a.caza?.fase === "persigue" ? "correr" : "andar") : ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : "andar";
         // When it lets her be, it wanders on from here.
         a.c = { x: a.p.x - a.r * Math.cos(a.a), z: a.p.z - a.r * Math.sin(a.a) };
       } else if (a.migra && M) {
@@ -616,6 +642,42 @@ export class SegundaAreaEscena {
     });
   }
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
+
+  /**
+   * 2026-12-16 (Berón: los animales «pueden cazarse entre ellos»): each predator of the area (`B.caza`) hunts its prey
+   * near it when hungry (the same hunger that comes and goes as with her): it stalks or waits, rushes, chases and brings
+   * it down or gives up (fauna/domain/caza.ts); one busy with her (`tratos`) does not hunt.
+   */
+  private cazas(dt: number, tratos: ReadonlyMap<number, unknown>): void {
+    const C = this.B.caza;
+    if (!C) return;
+    const vivas: PresaCerca[] = [];
+    this.fauna.forEach((a, id) => {
+      if (a.muerta === undefined) vivas.push({ id, especie: a.especie, x: a.p.x, z: a.p.z });
+    });
+    this.fauna.forEach((a, id) => {
+      const c = C[a.especie];
+      if (!c || a.muerta !== undefined || tratos.has(id)) return;
+      const hambre = 0.5 + 0.3 * Math.sin(this.t / 240 + a.fase);
+      const lejos = c.veM * this.B.fuera * 1.3;
+      const cerca = vivas.filter((q) => q.id !== id && Math.abs(q.x - a.p.x) < lejos && Math.abs(q.z - a.p.z) < lejos);
+      const r = pasoCaza(a.caza ?? inicioCaza(), c, a.p, cerca, hambre, dt, Math.random(), this.B.fuera);
+      a.caza = r.estado;
+      a.cazando = r;
+      if (r.mata !== undefined) {
+        const presa = this.fauna[r.mata]!;
+        presa.muerta = this.t;
+        presa.f.root.rotation.z = Math.PI / 2;
+        if (Math.hypot(a.p.x - this.yo.x, a.p.z - this.yo.z) < 600) {
+          const n = (k: string) => (this.B.nombres[k] ?? k).replace(/^una /, "la ").replace(/^un /, "el ");
+          const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+          this.host.say(`${cap(n(a.especie))} ha cazado ${(this.B.nombres[presa.especie] ?? presa.especie)}`, 4);
+        }
+      }
+      // When it is done, it wanders on from where it is.
+      if (r.estado.fase === "busca" || r.estado.fase === "descansa") a.c = { x: a.p.x - a.r * Math.cos(a.a), z: a.p.z - a.r * Math.sin(a.a) };
+    });
+  }
 
   dispose(): void {
     this.host.camera.far = this.farAntes;

@@ -54,7 +54,7 @@ Tanzania); la **elefanta** con cría abre las orejas y barrita, hace dos cargas 
 **búfalo** acorralado carga sin farol; el **hipopótamo** ataca a quien se le acerca (en tierra y en el agua); el
 **cocodrilo** acecha en el agua; la **hiena** defiende su madriguera; la **jirafa** cocea por su cría; la **cebra**
 acorralada cocea; el ñu, la gacela y el guepardo huyen (el guepardo, con cariño, ronronea). Avisan en la esquina; el
-golpe va a la Salud de Doménica. Sin vínculo en la sabana todavía (el duelo amistoso es del hielo).
+golpe va a la Salud de Doménica. Sin vínculo en la sabana todavía (el duelo amistoso es del hielo). Desde el 2026-12-16 el ataque **sigue** al alcanzarla (la leona la sujeta por el cuello, el búfalo vuelve a cornearla y pisotearla) hasta que planta cara con un hechizo, se queda quieta ante una madre o se zafa, y luego la vigila; y los **depredadores cazan** ñus, cebras y gacelas (león, guepardo, hiena, cocodrilo: `CAZA`, [fauna.md](fauna.md#el-ataque-sigue-al-alcanzarla-y-los-depredadores-cazan-a-los-otros-2026-12-16)).
 
 **Sus hechizos (2026-12-16)** (Berón: «he ido a la sabana y no podía utilizar hechizos»): el grimorio del 1 va con ella
 (`GrimorioJugadora.cambiarEscena`; `entornoArea2` en `sanctuary-one.ts`), con su mando de hechizos como en el hielo:

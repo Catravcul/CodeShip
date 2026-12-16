@@ -214,8 +214,9 @@ const start = new StartScreen(
     // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
     const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
     const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
-    // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door).
-    if (e) cargarEscenario(e, { seguir: e.id === z });
+    // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
+    // starts at its own start (the campus), not at the Mapa's arrival.
+    if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });
   },
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).

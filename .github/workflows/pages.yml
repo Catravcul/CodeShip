@@ -1,5 +1,5 @@
 # Publica la web de pruebas (https://catravcul.github.io/CodeShip/) con cada cambio en `integracion`
-# (CLAUDE.md: `npx vite build --base=./` → rama `gh-pages`), sin tener que construirla en un PC.
+# (la rama paraguas; CLAUDE.md: `npx vite build --base=./` → rama `gh-pages`), sin esperar al CI, que solo corre hacia `main`.
 name: Web de pruebas
 on:
   push:

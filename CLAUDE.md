@@ -14,13 +14,15 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 
 ## Cómo se trabaja aquí
 
-- Rama por tema desde `integracion`; se fusiona en `integracion` y se publica en la web de pruebas
-  (`npx vite build --base=./` → rama `gh-pages`, https://catravcul.github.io/CodeShip/; lo hace solo
+- Rama por tema desde `integracion` (la rama paraguas); se fusiona en `integracion` sin esperar al CI y se publica en
+  la web de pruebas (`npx vite build --base=./` → rama `gh-pages`, https://catravcul.github.io/CodeShip/; lo hace solo
   `.github/workflows/pages.yml` en cada push a `integracion`). Solo Berón la usa: siempre lo último.
+- El CI (Playwright en vivo) corre solo en el PR `integracion` → `main` y en `main`; ese PR se fusiona solo con el CI
+  en verde ([docs/agentes.md](docs/agentes.md) «Ramas y CI»).
 - TDD en `domain/` y `application/`; cada dato real con fuente y etiqueta (real, en desarrollo, licencia, ficción).
 - Correr solo las pruebas de lo tocado; `npx tsc --noEmit` y `npm run lint:arch` antes de publicar.
 - Antes de abrir un PR, correr el revisor (`/code-review` sobre la rama) y arreglar lo que encuentre. Con el revisor pasado,
-  sin choques y con las comprobaciones locales en verde, el PR se fusiona solo, sin pedir permiso ([docs/agentes.md](docs/agentes.md)).
+  sin choques y con las comprobaciones locales en verde, el PR a `integracion` se fusiona solo, sin pedir permiso ([docs/agentes.md](docs/agentes.md)).
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y

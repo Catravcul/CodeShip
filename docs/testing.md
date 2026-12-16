@@ -69,8 +69,10 @@ Variables: `EXPERIENCIA_SIN_REGISTRO=1` (no escribe en `docs/qa/`), `EXPERIENCIA
 con un tope de 60 min cada uno. `tools/experiencia/reparto.mjs <trozo> <trozos>` reparte los recorridos (el más largo
 primero, al trozo menos cargado) con los segundos de cada uno en el runner, `duraciones-ci.json`; un recorrido nuevo
 cuenta la mediana hasta que se apunte su tiempo. Antes iban en serie, unas 3 h (PX-47 solo, ~40 min; PX-46, ~28 min).
-Un PR cuya rama es `integracion` no se prueba (ya lo prueba su push) y un commit nuevo cancela la ejecución anterior de
-su rama. El repo es público: los minutos de Actions no cuestan.
+Solo corre en los PR hacia `main` (el de la rama paraguas `integracion`) y en cada push a `main`; los PR de tema a
+`integracion` no lo lanzan (se fusionan con el revisor y las pruebas locales). Un commit nuevo en `integracion` cancela
+la ejecución anterior de su PR a `main`. El repo es público: los minutos de Actions no cuestan. Reglas de fusión, en
+[agentes.md](agentes.md) «Ramas y CI».
 
 ### Rendimiento
 

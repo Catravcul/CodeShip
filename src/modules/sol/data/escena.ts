@@ -1,50 +1,37 @@
 import { FUENTE, dato, type Dato } from "./fuentes";
 import { PROTUBERANCIA, RADIO_SOL_KM } from "./capas";
+import { MANCHAS } from "./region-activa";
 import { crearOfan, medidas, type Ofan, type Vec3 } from "../domain/ofan";
 import type { Edificio } from "../domain/edificio";
 import type { TemaId } from "../domain/hilos";
 import type { LimitesVuelo, PosVuelo } from "../domain/vuelo";
 
 /**
- * LA ESCENA DEL SANTUARIO 8 (D167; docs/design/santuario8-sol.md §6): un trozo de fotosfera con su horizonte curvo, sus
- * gránulos, dos manchas, los edificios de plasma y los grupos de ofanim que charlan. Metros de la escena; x, z en planta
- * y la altura sobre la fotosfera. La escala es una licencia (la estrella entera no cabe): se dice aquí.
+ * LA ESCENA DEL SANTUARIO 8 (D167; L4; docs/design/santuario8-sol.md §6): un área del Sol a escala real, la región activa
+ * 13664 (data/region-activa.ts), con su horizonte curvo de verdad, sus gránulos, sus manchas y los grupos de ofanim que
+ * charlan. Metros reales; x, z en planta (el centro de la región en 0, 0) y la altura sobre la fotosfera.
  */
 
-/** Km reales por metro de la escena, en planta: un gránulo (~1 000 km) se dibuja de 40 m. */
-export const KM_POR_M: Dato = dato(25, "licencia", FUENTE.granulos, "un gránulo real de ~1 000 km se dibuja de 40 m");
-
-/** Tamaño de un gránulo y cuánto vive (reales) y cómo se dibuja (la vida, acelerada ×20 para que se vea). */
+/** Tamaño de un gránulo y cuánto vive (reales) y cómo se dibuja (la vida, acelerada ×10 para que se vea). */
 export const GRANULO = {
   anchoKm: dato(1000, "real", FUENTE.granulos),
   vidaS: dato(20 * 60, "real", FUENTE.granulos, "unos 20 minutos"),
   velocidadKmS: dato(7, "real", FUENTE.granulos, "más de 7 km/s dentro"),
-  anchoM: 1000 / 25,
-  /** Vida dibujada: 60 s (licencia, ×20 más rápido). */
-  vidaDibujoS: 60,
+  anchoM: 1_300_000,
+  /** Vida dibujada: 120 s (licencia, ×10 más rápido). */
+  vidaDibujoS: 120,
 } as const;
 
-/** El radio del trozo de fotosfera donde se vuela, m (22 500 km reales). */
-export const PARCHE_R = 900;
+/** El radio del área donde se vuela, m: la región entera (~190 000 km de ancho) y su borde. */
+export const REGION_R = 120_000_000;
 
-/**
- * El radio con que se curva el horizonte, m. A escala sería R☉ / 25 km = ~27 800 m (casi plano); se curva ~8 veces más
- * para que se vea que es una esfera (licencia).
- */
-export const RADIO_CURVA: Dato = dato(3600, "licencia", FUENTE.codeship, `a escala serían ${Math.round(RADIO_SOL_KM.valor / 25)} m`);
+/** El radio del Sol, m (real): con él se curva el horizonte, sin licencia. */
+export const RADIO_CURVA: Dato = dato(RADIO_SOL_KM.valor * 1000, "real", RADIO_SOL_KM.fuente);
 
-/** Cuánto baja la fotosfera dibujada a `d` m del centro del trozo (la curva). */
-export const caida = (d: number): number => RADIO_CURVA.valor - Math.sqrt(Math.max(0, RADIO_CURVA.valor ** 2 - d * d));
+/** Cuánto baja la fotosfera a `d` m del centro de la región (la esfera; la fórmula estable para d ≪ R). */
+export const caida = (d: number): number => (d * d) / (RADIO_CURVA.valor + Math.sqrt(Math.max(0, RADIO_CURVA.valor ** 2 - d * d)));
 
-export interface Mancha {
-  readonly id: string;
-  readonly nombre: string;
-  readonly x: number;
-  readonly z: number;
-  /** Radios de la umbra (el centro oscuro) y de la penumbra (las fibras de alrededor), m. */
-  readonly umbra: number;
-  readonly penumbra: number;
-}
+export { MANCHAS, type Mancha } from "./region-activa";
 
 /** Las manchas: de 1 600 a 160 900 km (NASA), con la umbra a ~3 700 K (MSFC). */
 export const MANCHA_REAL = {
@@ -53,23 +40,24 @@ export const MANCHA_REAL = {
   vida: dato("de días a semanas", "real", FUENTE.granulos),
 } as const;
 
-export const MANCHAS: readonly Mancha[] = [
-  { id: "mancha-grande", nombre: "La mancha grande", x: -320, z: 260, umbra: 150, penumbra: 290 },
-  { id: "mancha-chica", nombre: "La mancha chica", x: 430, z: -400, umbra: 55, penumbra: 115 },
-];
+const grande = MANCHAS.find((q) => q.id === "grande")!;
 
 /**
  * EL PUNTO DE DESCENSO (para la misión al núcleo, T126): en el centro de la umbra de la mancha grande, la parte más fría
- * y oscura de la superficie (ficción: por ahí se baja). Libre de edificios.
+ * y oscura de la superficie (ficción: por ahí se baja), a 300 km sobre ella.
  */
-export const PUNTO_DESCENSO: PosVuelo & { readonly id: string; readonly nombre: string } = { id: "descenso", nombre: "El punto de descenso", x: -320, h: 6, z: 260 };
+export const PUNTO_DESCENSO: PosVuelo & { readonly id: string; readonly nombre: string } = { id: "descenso", nombre: "El punto de descenso", x: grande.x, h: 300_000, z: grande.z };
 
 /** El plasma de un edificio: el de una protuberancia quieta (Labrosse 2010) con su campo (Mackay 2010). */
 const plasma = (campoG: number) => ({ densidadM3: 1e16, temperaturaK: 8000, campoG });
 
 /** La altura dibujada de un edificio: las protuberancias reales suben 10 000–100 000 km; aquí 90–380 m (licencia). */
-export const ALTURA_EDIFICIOS = dato([90, 380] as const, "licencia", PROTUBERANCIA.alturaKm.fuente, "a 25 km/m serían 400–4 000 m");
+export const ALTURA_EDIFICIOS = dato([90, 380] as const, "licencia", PROTUBERANCIA.alturaKm.fuente, "del dibujo anterior, a 25 km/m");
 
+/**
+ * LOS EDIFICIOS DE PLASMA (D167): pendientes (Berón 2026-12-16: «las edificaciones de ophanim quedan pendientes»): fuera de
+ * la escena a escala real hasta rehacerlos; sus datos y su regla (β < 1) siguen aquí.
+ */
 export const EDIFICIOS: readonly Edificio[] = [
   { id: "cupula-hilos", nombre: "La Cúpula de los Hilos", uso: "Donde los grupos se juntan a pensar a la vez", centro: { x: 140, z: 70 }, forma: "cupula", radio: 105, altura: 170, arcos: 6, rumbo: 0.2, plasma: plasma(12) },
   { id: "nave-memoria", nombre: "La Nave de la Memoria", uso: "El archivo de todo lo que sus ojos han visto", centro: { x: -40, z: -300 }, forma: "nave", radio: 55, altura: 115, arcos: 7, rumbo: 0.4, plasma: plasma(8) },
@@ -95,7 +83,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
   {
     id: "constructores",
     nombre: "Los constructores",
-    centro: { x: 300, h: 60, z: 110 },
+    centro: { x: 14_000_000, h: 2_500_000, z: 13_000_000 },
     radio: 16,
     temas: ["edificio", "razonamiento", "paciencia", "amistad", "constancia"],
     miembros: [
@@ -108,7 +96,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
   {
     id: "memoria",
     nombre: "Los guardianes de la memoria",
-    centro: { x: -150, h: 45, z: -220 },
+    centro: { x: -20_000_000, h: 1_500_000, z: -26_000_000 },
     radio: 14,
     temas: ["memoria", "constancia", "compasion", "paciencia", "amistad"],
     miembros: [
@@ -120,7 +108,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
   {
     id: "escuela",
     nombre: "La clase de quarks",
-    centro: { x: 470, h: 40, z: -110 },
+    centro: { x: 40_000_000, h: 2_000_000, z: -21_000_000 },
     radio: 18,
     temas: ["razonamiento", "valor", "paciencia", "memoria", "edificio"],
     miembros: [
@@ -134,7 +122,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
   {
     id: "acogida",
     nombre: "Los de la acogida",
-    centro: { x: -380, h: 35, z: 20 },
+    centro: { x: -34_000_000, h: 1_200_000, z: 26_000_000 },
     radio: 13,
     temas: ["amistad", "compasion", "autocuidado", "memoria", "valor"],
     miembros: [
@@ -146,7 +134,7 @@ export const GRUPOS: readonly GrupoOfanim[] = [
   {
     id: "mancha",
     nombre: "Los que descansan en la mancha",
-    centro: { x: -240, h: 30, z: 320 },
+    centro: { x: -52_000_000, h: 900_000, z: 9_000_000 },
     radio: 12,
     temas: ["autocuidado", "valor", "constancia", "razonamiento", "compasion"],
     miembros: [
@@ -161,11 +149,11 @@ export const GRUPOS: readonly GrupoOfanim[] = [
 export const DOMENICA_ID = "Doménica";
 export const DOMENICA_IRIS = 0xb49cff;
 export const DOMENICA_OFAN: Ofan = crearOfan(DOMENICA_ID, DOMENICA_IRIS, { talla: 1.7 });
-/** Donde empieza: delante del Arco de la Acogida, mirando a la Cúpula. */
-export const INICIO: PosVuelo & { readonly rumbo: number } = { x: -330, h: 40, z: -60, rumbo: -Math.PI / 2 - 0.25 };
+/** Donde empieza: junto a los de la acogida, a 1 200 km sobre la fotosfera, mirándolos. */
+export const INICIO: PosVuelo & { readonly rumbo: number } = { x: -34_000_000 + 40, h: 1_200_000, z: 26_000_000 + 12, rumbo: Math.atan2(40, 12) };
 
 /** Los límites del vuelo de la escena; su cuerpo, hasta la punta de sus alas de fuego. */
-export const LIMITES: LimitesVuelo = { radio: PARCHE_R - 30, alturaMin: 5, alturaMax: 520, cuerpo: Math.max(medidas(DOMENICA_OFAN).ancho, medidas(DOMENICA_OFAN).alto) / 2 };
+export const LIMITES: LimitesVuelo = { radio: REGION_R, alturaMin: 300_000, alturaMax: 150_000_000, cuerpo: Math.max(medidas(DOMENICA_OFAN).ancho, medidas(DOMENICA_OFAN).alto) / 2 };
 
 /** El ofan de cada miembro de un grupo (la talla varía un poco, cada uno la suya: de elefante, 3,2–3,8 m de aro). */
 export function ofanDe(g: GrupoOfanim, i: number): Ofan {

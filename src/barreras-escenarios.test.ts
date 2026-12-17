@@ -18,6 +18,7 @@ const MONTADA: Readonly<Record<string, { archivo: string; usa: RegExp }>> = {
   hielo: { archivo: "src/sanctuary-one.ts", usa: /ProteccionEscena|proteccion\("hielo"\)/ },
   sabana: { archivo: "src/s1-segunda-area.ts", usa: /new ProteccionEscena\(/ },
   selva: { archivo: "src/selva.ts", usa: /LIMITE_SELVA/ },
+  polo: { archivo: "src/polo.ts", usa: /LIMITE_POLO/ },
   fondo: { archivo: "src/fondo-hadal.ts", usa: /barreraDe\("fondo"\)/ },
   reino: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(/ },
   isla: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(/ },

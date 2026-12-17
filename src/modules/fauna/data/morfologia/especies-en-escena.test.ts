@@ -16,6 +16,7 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
+import { FAUNA_POLO } from "@modules/polo/data/hinlopen";
 
 /**
  * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
@@ -75,6 +76,8 @@ function especiesEnEscena(): Map<string, string> {
   add("wendigo", "santuario 1, guardián del glaciar");
   // Berón 2026-12-17: la selva amazónica del 1 (la várzea de Mamirauá) y su fauna real.
   for (const f of FAUNA_SELVA) add(f.id, "selva amazónica");
+  // Berón 2026-12-17: el polo del 1 (el estrecho de Hinlopen) y su fauna real.
+  for (const f of FAUNA_POLO) add(f.id, "polo");
   return out;
 }
 

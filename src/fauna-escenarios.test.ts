@@ -3,6 +3,8 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { conductasDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
 import { TRATOS_SELVA } from "@modules/selva/data/tratos-selva";
+import { FAUNA_POLO } from "@modules/polo/data/hinlopen";
+import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 
@@ -26,6 +28,7 @@ interface FaunaEscenario {
 
 const ESCENARIOS_FAUNA: Readonly<Record<string, FaunaEscenario>> = {
   selva: { especies: FAUNA_SELVA.map((f) => f.id), escena: "src/selva-fauna.ts", usa: "FAUNA_SELVA", tratos: TRATOS_SELVA },
+  polo: { especies: FAUNA_POLO.map((f) => f.id), escena: "src/polo-fauna.ts", usa: "FAUNA_POLO", tratos: TRATOS_POLO },
   sabana: { especies: [...new Set(AREA2_S1.fauna.map((f) => f.id))], escena: "src/s1-segunda-area.ts", usa: "AREA2_S1", tratos: AREA2_S1.tratos },
 };
 

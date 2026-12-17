@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -53,6 +53,15 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "Reserva Mamirauá, entre el Solimões y el Japurá, Amazonas, Brasil (2,3° S, 65,7° O; sitio Ramsar 623)",
     geo: { lat: -2.27, lon: -65.68, r: 1 },
     carga: "s1-selva",
+  },
+  {
+    id: "polo",
+    nivel: "terrestre",
+    nombre: "El polo (estrecho de Hinlopen)",
+    desc: "El hielo a la deriva entre Spitsbergen y Nordaustlandet: témpanos, la banquisa con sus charcas, los icebergs azules, el acantilado de aves de Alkefjellet, el frente de Austfonna y la playa de las morsas.",
+    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
+    geo: { lat: 79.8, lon: 18.9, r: 1 },
+    carga: "s1-polo",
   },
   {
     id: "nave",

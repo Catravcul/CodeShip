@@ -202,7 +202,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
     paused: () => e.ocupada() || settingsPanel.visible || !!ventanaFauna?.visible,
     ...(ventanaFauna ? { extra: { label: "Fauna", icon: "🐾", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", press: () => ventanaFauna.open() } } : {}),
     moves: [
-      { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void P.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
+      { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void ((no?: string) => no && say(no, 2))(P.despegar()) : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
       { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (P.bajar = on) },
       ...gearMoves((dir) => {
         const md = medio();

@@ -120,6 +120,8 @@ describe("alcanzaEnAltura: volando fuera de su alcance no la atacan (Berón 2026
   it("un oso no alcanza a quien vuela por encima de lo que se alza", () => {
     expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: true })).toBe(false);
     expect(alcanzaEnAltura({ ...oso, ellaY: 3, ellaVuela: true })).toBe(true);
+    // Flying far below it (under a ledge), it does not reach down either.
+    expect(alcanzaEnAltura({ ...oso, animalY: 40, ellaY: 10, ellaVuela: true })).toBe(false);
   });
   it("a pie, la banda de siempre; un ave que vuela la alcanza en el aire", () => {
     expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: false })).toBe(true);

@@ -52,7 +52,7 @@ export interface Accion {
  */
 export function alcanzaEnAltura(o: { readonly ellaY: number; readonly ellaVuela: boolean; readonly animalY: number; readonly largoM: number; readonly animalVuela: boolean; readonly escala: number }): boolean {
   const dy = o.ellaY - o.animalY;
-  if (o.ellaVuela && !o.animalVuela) return dy <= Math.max(2, o.largoM * 0.7);
+  if (o.ellaVuela && !o.animalVuela) return dy >= -6 * o.escala && dy <= Math.max(2, o.largoM * 0.7);
   return Math.abs(dy) <= 6 * o.escala;
 }
 

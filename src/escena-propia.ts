@@ -128,6 +128,7 @@ export class Paseo {
   }
 
   despegar(): string | undefined {
+    if (this.derribada > 0) return "Estás en el suelo: levántate antes de volar";
     this.volando = true;
     this.posando = false;
     this.y += 0.6;

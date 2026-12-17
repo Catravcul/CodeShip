@@ -8,7 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { hogaresPolo, marAbierto } from "@modules/polo/domain/hogares";
+import { dondeFuera, hogaresPolo, marAbierto, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
@@ -18,9 +18,27 @@ import { hogaresPolo, marAbierto } from "@modules/polo/domain/hogares";
  * tratos-humano.ts con polo/data/tratos-polo.ts (la osa con oseznos acecha y ataca de verdad).
  */
 export const FUERA = 2;
+
+/** One animal in the Fauna window. */
+export interface FichaAnimal {
+  readonly id: string;
+  readonly especie: string;
+  readonly rol: string;
+  readonly x: number;
+  readonly z: number;
+  /** At home, or its father away: near it or roaming. */
+  readonly donde: "casa" | "cerca" | "nomada";
+  /** Drawn now (its home in her window, or a nomad). */
+  readonly vivo: boolean;
+}
 const TRATOS_S = 0.25;
 
 interface Animal {
+  /** Stable while it lives: `<kind>:<n>` for the family at home, `<kind>:padre` for the father away. */
+  readonly id: string;
+  readonly rol: string;
+  /** A father away (phase 2): his spot or his loop. */
+  readonly fuera?: Fuera;
   readonly f: FiguraMorfologica;
   readonly especie: string;
   readonly medio: MedioPolo;
@@ -82,14 +100,30 @@ export class FaunaPolo {
    * section only decides which are drawn; nobody is placed anywhere else.
    */
   poner(_s: SeccionPolo, v: Ventana, _cerca?: { readonly x: number; readonly z: number }): void {
+    // The nomads stay (they go round the whole polo); the rest are the window's.
     for (const a of this.animales) {
+      if (a.fuera?.modo === "nomada") continue;
       this.root.remove(a.f.root);
       a.f.dispose();
     }
-    this.animales = [];
+    this.animales = this.animales.filter((a) => a.fuera?.modo === "nomada");
     this.tratos.calma();
     const est = this.o.estacion();
     for (const h of hogaresPolo()) {
+      // Phase 2: the father away. A nomad, once and for good; one by the home, with the window.
+      for (const fu of h.fuera) {
+        const id = `${h.especie}:padre`;
+        if (fu.modo === "nomada" ? this.animales.some((a) => a.id === id) : !dentro(v, fu.x, fu.z)) continue;
+        const m = morfologia(h.especie);
+        if (!m) continue;
+        const f = new FiguraMorfologica(m, { escala: FUERA * fu.escala });
+        const medio = this.medioDe(h.especie);
+        const p = dondeFuera(fu, this.t / 60);
+        // The walrus bulls lie on the beach; the seal male by his hole; the reindeer bull grazes round his spot.
+        const r = fu.modo === "cerca" && h.especie === "reno" ? 6 : 0.01;
+        this.animales.push({ id, rol: fu.rol, fuera: fu, f, especie: h.especie, medio, largo: m.largo.valor * FUERA * fu.escala, c: { x: p.x, z: p.z }, r, a: 0, v: r > 1 ? 0.3 : 0, p: { x: p.x + r, z: p.z } });
+        this.root.add(f.root);
+      }
       if (!dentro(v, h.x, h.z)) continue;
       const m = morfologia(h.especie);
       if (!m) continue;
@@ -100,9 +134,9 @@ export class FaunaPolo {
         const largo = m.largo.valor * FUERA * mi.escala;
         const cria = mi.escala < 1;
         const sp = h.especie;
-        const push = (a: Omit<Animal, "f" | "especie" | "largo" | "p"> & { p?: { x: number; z: number } }) => {
+        const push = (a: Omit<Animal, "f" | "especie" | "largo" | "p" | "id" | "rol"> & { p?: { x: number; z: number } }) => {
           const p = a.p ?? { x: a.c.x + a.r * Math.cos(a.a), z: a.c.z + a.r * Math.sin(a.a) };
-          this.animales.push({ f, especie: sp, largo, ...a, p });
+          this.animales.push({ id: `${sp}:${i}`, rol: mi.rol, f, especie: sp, largo, ...a, p });
           this.root.add(f.root);
         };
         if (sp === "arao" && medio === "acantilado") {
@@ -156,6 +190,34 @@ export class FaunaPolo {
     }
   }
 
+  /**
+   * The Fauna window (ui/fauna-window.ts): every member of every family, where it is now; those not drawn (their home
+   * out of the window) at their home or their father's spot.
+   */
+  lista(): FichaAnimal[] {
+    const out: FichaAnimal[] = [];
+    for (const h of hogaresPolo()) {
+      h.miembros.forEach((mi, i) => {
+        const a = this.animales.find((q) => q.id === `${h.especie}:${i}`);
+        out.push({ id: `${h.especie}:${i}`, especie: h.especie, rol: mi.rol, x: a?.p.x ?? h.x, z: a?.p.z ?? h.z, donde: "casa", vivo: !!a });
+      });
+      for (const fu of h.fuera) {
+        const a = this.animales.find((q) => q.id === `${h.especie}:padre`);
+        const p = a?.p ?? dondeFuera(fu, this.t / 60);
+        out.push({ id: `${h.especie}:padre`, especie: h.especie, rol: fu.rol, x: p.x, z: p.z, donde: fu.modo, vivo: !!a });
+      }
+    }
+    return out;
+  }
+
+  /** Where one of them is now (following it), drawn or not. */
+  posDe(id: string): { x: number; y: number; z: number } | undefined {
+    const a = this.animales.find((q) => q.id === id);
+    if (a) return { x: a.p.x, y: a.f.root.position.y, z: a.p.z };
+    const f = this.lista().find((q) => q.id === id);
+    return f ? { x: f.x, y: 0, z: f.z } : undefined;
+  }
+
   /** Who is here (the grimorio's revealing spells and the echo). */
   seres(): { nombre: string; clase: "animal"; especie: string; x: number; y: number; z: number; objeto: THREE.Object3D; largoM: number }[] {
     return this.animales.map((a) => ({ nombre: FAUNA_POLO.find((f) => f.id === a.especie)?.nombre ?? a.especie, clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
@@ -202,6 +264,11 @@ export class FaunaPolo {
         } else g.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
         gesto = ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? (a.medio === "agua" ? "nadar" : a.medio === "aire" ? "volar" : "correr") : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : gesto;
         a.c = { x: a.p.x - a.r * Math.cos(a.a), z: a.p.z - a.r * Math.sin(a.a) };
+      } else if (a.fuera?.modo === "nomada") {
+        // A nomad father on his loop (hogares.ts dondeFuera), facing the way he goes.
+        const antes = a.p;
+        a.p = dondeFuera(a.fuera, this.t / 60);
+        g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
       } else if (a.medio === "acantilado") {
         // On its ledge: it stands, preens, bows to its mate (the library's gestures), facing the sea.
         g.rotation.y = Math.PI / 2;

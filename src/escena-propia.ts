@@ -53,6 +53,26 @@ export interface EscenaPropia {
   readonly paseo: Paseo;
   /** The beings about her (the revealing spells, the echo). */
   seres?(): readonly SerEnEscena[];
+  /** Its fauna's own window (the polo, Berón 2026-12-17 15:44): homes and animals on a map, to go to or follow. */
+  vistaFauna?(): VistaFauna;
+  /** She is following someone (the stick says so: walker.sigue). */
+  siguiendo?(): boolean;
+}
+
+/** What the Fauna window shows and does (ui/fauna-window.ts). Coordinates: x east, z south, m. */
+export interface VistaFauna {
+  readonly titulo: string;
+  /** The escenario's radius (its barrier), m. */
+  readonly radio: number;
+  /** The ground's colour at a point (the map's background). */
+  fondo(x: number, z: number): string;
+  hogares(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly nombre: string; readonly desc: string; readonly padre: string; readonly caben: number; readonly x: number; readonly z: number }[];
+  animales(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly rol: string; readonly donde: "casa" | "cerca" | "nomada"; readonly x: number; readonly z: number }[];
+  ella(): { readonly x: number; readonly z: number };
+  /** Take her to a home (`hogar:<kind>`) or by an animal (its id), at a safe distance. */
+  ir(id: string): void;
+  /** Take her by it and follow it until she moves the stick. */
+  seguir(id: string): void;
 }
 
 /** Where she can be: the floor's height under a point (undefined: not there: a wall, a gap) and the water's top, if any. */

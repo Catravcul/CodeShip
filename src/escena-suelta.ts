@@ -187,6 +187,8 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
     (id) => e.ir(id),
     otros,
   );
+  // Its fauna's own window and button (the polo, Berón 2026-12-17 15:44): ▶ on the left D-pad, F on the keyboard.
+  const ventanaFauna = e.vistaFauna ? new (await import("./ui/fauna-window")).FaunaWindow(root, () => e.vistaFauna!()) : undefined;
   const pad = GamePad.use(root, "escena-suelta", {
     grimorio: grimorio.pad(),
     zoom: (dir) => walker.holdZoom(dir),
@@ -197,8 +199,9 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
     },
     home: ajustes,
-    paused: () => e.ocupada() || settingsPanel.visible,
+    paused: () => e.ocupada() || settingsPanel.visible || !!ventanaFauna?.visible,
     moves: [
+      ...(ventanaFauna ? [{ letter: "right" as const, label: "Fauna", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", run: (on: boolean) => void (on && ventanaFauna.open()) }] : []),
       { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void P.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
       { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (P.bajar = on) },
       ...gearMoves((dir) => {
@@ -229,6 +232,8 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
       mostrar();
     }
     grimorio.frame(dt, e.pies());
+    // O16: the stick says she is following (the Fauna window's «Seguir»).
+    if (e.siguiendo) walker.sigue(e.siguiendo());
     renderer.render(e.scene, camera);
     // The orange button: what is at hand (a door, the cage's challenge).
     const a = ocupada ? undefined : e.aqui();

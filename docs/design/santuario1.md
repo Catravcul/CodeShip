@@ -956,6 +956,10 @@ sin globo y con el lago como mar (`{ globe: false, sea }`). `carpetStations(w, s
 
 ## El Wendigo, guardián del glaciar (Berón 2026-12-17 10:20)
 
+> **Retirado como gigante (Berón 2026-12-17 21:03)**: ahora es un **héroe de 3 m** que anda por el casquete de los osos
+> ([macrocosmos.md](macrocosmos.md) §6); la anaconda vuelve a recibir al cerdo (`GUARDIAN_DE_EMBLEMA_S1 = "anaconda"`).
+> Lo de abajo describe la opción `wendigo` del cambio (el gigante), que queda en el código sin usarse.
+
 «Wendigo será el guardián… respetar la escala de la anaconda… puede también volar… agrégale una cola». Ficción (el
 folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, melena negra, piel rojiza y demacrada con
 costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide

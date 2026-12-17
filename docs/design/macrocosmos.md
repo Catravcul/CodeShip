@@ -1,0 +1,111 @@
+# Macrocosmos: la guerra amistosa de estrategia
+
+> Berón, 2026-12-17 21:03: «este juego tendrá el microcosmos, el mesocosmos y el macrocosmos, y en el macrocosmos será
+> como warcraft, se vuelve un juego en que se debe construir un ejército y derrumbar al contrincante… esas guerras se
+> realizarían en modo juego de modo que con hechizos dejan al contrincante sin energía de forma amigable y les destruyen
+> las edificaciones, por eso después de cada guerra se podrían tener que reconstruir todas las edificaciones… los
+> animales de la fauna adoptarían formas humanas y harían de guerreros nivel 1, los maestros serían guerreros de nivel 2,
+> los emblemas serían nivel 3, los guardianes y barreras nivel 4 y los héroes nivel 5, los héroes no son gigantes y
+> resaltan por su compleja apariencia».
+
+Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold-sanctuary/sistemas/world-topology-and-planes.md) §1 y §4):
+**microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario
+a pie, lo que ya se juega) y **macrocosmos** (desde arriba, como dueño: construir, recolectar, reclutar y guerrear entre
+santuarios). Este documento es el diseño del macrocosmos en CodeShip; los datos y las reglas puras ya están en código
+(`src/modules/macrocosmos/`, con pruebas). La vista RTS (cámara desde arriba, selección de unidades) es la fase 2.
+
+## 1. Lo que se investigó del género (Warcraft III)
+
+Se toma solo la **forma del juego** (mecánicas generales del género RTS). No se copian nombres, razas, unidades, arte ni
+números: todo lo de abajo es nuestro.
+
+| Mecánica de Warcraft III | Cómo funciona allí | Fuente |
+|---|---|---|
+| Recursos | Oro (minas) y madera (árboles), recogidos por trabajadores; con ellos se construye y se recluta | [StrategyWiki: Gameplay](https://StrategyWiki.org/wiki/Warcraft_III:_Reign_of_Chaos/Gameplay), [Battle.net: recursos](https://classic.battle.net/war3/basics/resources.shtml) |
+| Comida y manutención | Cada unidad ocupa comida (tope 100, la dan granjas o similares); con 0–50 se cobra el 100 % del oro, con 51–80 el 70 % y con 81–100 el 40 %: un ejército grande frena la economía | [Battle.net: Upkeep](https://classic.battle.net/war3/basics/upkeep.shtml) |
+| Edificio principal por grados | El ayuntamiento sube de grado (3 grados) y cada grado desbloquea edificios, unidades y mejoras; las criaturas más fuertes (dragones, grifos, gigantes de roca) piden el último grado y sus investigaciones | [warcraft.wiki.gg: evolution guide](https://warcraft.wiki.gg:443/wiki/Warcraft_III_evolution_guide), [Liquipedia](https://liquipedia.net/warcraft/Definitions) |
+| Edificios de producción | Cada tipo de unidad sale de su edificio, con su precio y su comida | ídem |
+| Héroes | Como mucho 3; el primero solo cuesta comida, los siguientes también oro y madera; suben de nivel (hasta 10) con experiencia, llevan 6 objetos y se reviven en su altar | [warcraft.wiki.gg: Hero](https://warcraft.wiki.gg:443/wiki/Hero_unit), [Battle.net: héroes](https://classic.hiveworkshop.com/war3/basics/heroes.shtml) |
+| Criaturas neutrales | Monstruos por el mapa que dan experiencia y objetos | [Liquipedia](https://liquipedia.net/warcraft/Definitions) |
+
+## 2. Nuestra versión: la guerra es un juego
+
+- **Nadie se hace daño.** Los hechizos son **soplos amistosos** que gastan la **energía** del rival (como el duelo
+  amistoso, [duelo-amistoso.md](duelo-amistoso.md)): a cero, se tumba riendo y **se rinde**; vuelve a su edificio a
+  **descansar** (`reposoS` de su nivel; la mitad si el bando tiene hospital) y luego vuelve a la partida.
+- **Los edificios sí caen**: los hechizos fuertes gastan su **solidez**; a cero, el edificio emana luz y un agujero negro
+  lo absorbe (canon §4 de Cold Sanctuary). Repararlo a tiempo lo salva.
+- **Tras la guerra, se reconstruye**: cada edificio absorbido es una misión de reconstrucción, el edificio principal
+  primero (`reconstruccion`). Los edificios nuevos pueden salir más modernos (avance de época, canon §4).
+- Gana quien deja al otro sin edificio principal (fase 2: también por territorio y por acuerdos).
+
+## 3. Recursos
+
+| Recurso | Qué es | De dónde sale |
+|---|---|---|
+| **Energía** | La moneda: hechizos, reclutar, construir | Huerto solar (plantas y sol) |
+| **Materiales** | Madera y piedra | Taller |
+| **Sustento** | El tope del ejército (cada guerrero ocupa sustento mientras vive) | Campos de cosecha y el edificio del santuario |
+
+**Manutención** (nuestros números): tope 120; con ≤ 60 de sustento usado se cobra el 100 % de la energía, con 61–90 el
+70 %, con 91–120 el 45 %. `SUSTENTO` en `data/ejercito.ts`.
+
+## 4. Los cinco niveles de guerreros (Berón)
+
+| Nivel | Quiénes | Edificio | Pide | Tope |
+|---|---|---|---|---|
+| 1 | La **fauna** del santuario en **forma humana** | Acogida de animales (ala de perros, ala de gatos) | grado 1 | sustento |
+| 2 | Los **maestros** | Escuela de maestros | grado 2 + avance 1 | sustento |
+| 3 | Los **emblemas** (nacen de su esfera, en forma animal) | Vivero de esferas | grado 3 + avance 2 | sustento |
+| 4 | El **guardián** (criatura dracónica o dinosaurio) y su **barrera** natural o artificial | Núcleo del guardián | grado 3 + avance 3 | 1 |
+| 5 | Los **héroes**: no gigantes, de apariencia compleja | Salón del grimorio (ahí descansan y vuelven) | 1.º grado 1 (solo sustento), 2.º grado 2, 3.º grado 3 | 3 |
+
+Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
+golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
+tope, sustento, energía o materiales).
+
+**Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
+montaña, de la lava, del agua…). Fase 2.
+
+**Héroes**: el primero es **el Wendigo** (abajo). Los siguientes, por diseñar con Berón (uno por santuario, de
+apariencia compleja; subirán de nivel con experiencia del duelo amistoso).
+
+## 5. Los edificios (la base: el edificio del santuario 8)
+
+El edificio autosustentable del santuario 8 (otro hilo lo construye) es la base: cada sala es una estructura del
+macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
+
+| Edificio | Papel | Da | Sala del edificio 8 |
+|---|---|---|---|
+| Edificio del santuario | principal | grados 1→2→3, sustento | el exterior |
+| Campos de cosecha | recurso | sustento | campos para cosechar |
+| Huerto solar | recurso | energía | — |
+| Taller | recurso | materiales, reparaciones | — |
+| Acogida de animales | tropa | nivel 1 | acogida de perros y de gatos |
+| Escuela de maestros | tropa | nivel 2 | — |
+| Vivero de esferas | tropa | nivel 3 | — |
+| Núcleo del guardián | defensa | nivel 4 | — |
+| Salón del grimorio | tropa | nivel 5 (héroes) | residencia (un aposento por residente) |
+| Sala de avances | avance | avances 1→2→3 | — |
+| Hospital | apoyo | los rendidos descansan la mitad | hospital |
+| Gimnasio | apoyo | +energía de las tropas | gimnasio |
+| Sala de yoga | apoyo | soplos más fuertes | yoga |
+
+## 6. El Wendigo, héroe de 3 m (hecho)
+
+Berón 21:03: «el wendigo dejará de ser un gigante y pasará a ser 3 m de alto y pasa a ser héroe». El mismo cuerpo
+esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `sanctuary-one/data/wendigo.ts`):
+
+- **Glaciar del 1**: anda su ronda (30 m de radio) por el casquete de los osos y a ratos vuela bajo con el grimorio.
+  Ya no recibe al cerdo: **la anaconda vuelve a ser la guardiana** que lo recibe (`GUARDIAN_DE_EMBLEMA_S1 = "anaconda"`,
+  una línea). La opción `wendigo` del cambio sigue en el código, pero es la del gigante retirado.
+- **Polo**: anda una ronda corta por la banquisa junto a donde ella llega; el Mapa («Personajes») la lleva a su lado.
+  **El guardián del polo queda pendiente** (dracónico o dinosaurio, con la ventisca como barrera).
+- Su catálogo: «Duelo amistoso con otro Wendigo» sustituye a «Recoge al cerdo».
+
+## 7. Fase 2 (pendiente)
+
+- Vista del macrocosmos: el mapa de los santuarios contiguos desde arriba, casi 2D, con paredes invisibles (canon §5).
+- Trabajadores asignados a los edificios (aporte activo además del pasivo, canon §4).
+- La primera guerra guionizada (canon §6) y la IA del bando rival.
+- Los héroes 2 y 3, los guardianes de cada escenario (el del polo) y los gigantes elementales.

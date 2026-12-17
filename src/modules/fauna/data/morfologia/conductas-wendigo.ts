@@ -2,7 +2,7 @@ import { actor, cosa, momentos, p, type Conducta } from "./conductas";
 import { supuesto } from "./tipos";
 
 /**
- * LAS CONDUCTAS DEL WENDIGO, GUARDIÁN DEL GLACIAR DEL 1 (R5, R9; reglas.md §1.8, D22: su catálogo propio obligatorio;
+ * LAS CONDUCTAS DEL WENDIGO, HÉROE DEL 1 (R5, R9; héroe de 3 m desde Berón 2026-12-17 21:03, ya no recoge al cerdo; reglas.md §1.8, D22: su catálogo propio obligatorio;
  * `wendigo.ts`). El Wendigo es ficción: cada conducta sale de los relatos (Wikipedia, «Wendigo») o es su papel de
  * guardián en el santuario (nuestro), y lo dice su fuente. Medidas en largos suyos (L = 1,6 m, encorvado).
  */
@@ -11,21 +11,21 @@ const PI = Math.PI;
 
 export const CONDUCTAS_WENDIGO: readonly Conducta[] = [
   {
-    id: "ronda", especie: "wendigo", categoria: "defensa", tambien: ["social"], nombre: "Anda su guardia por el mar",
-    describe: "Encorvado, con los brazos larguísimos colgando y balanceándose, da la vuelta al santuario por el mar, fuera de los edificios-árbol; los cerdos nadan tras sus talones.",
-    fuente: supuesto("nuestro (R9, Berón 2026-12-17: el guardián del glaciar hace la guardia de la anaconda); su andar, el de los relatos: un gigante que vaga por la nieve"), medio: "tierra", duracion: 12,
+    id: "ronda", especie: "wendigo", categoria: "defensa", tambien: ["social"], nombre: "Anda su ronda por el hielo",
+    describe: "Encorvado, con los brazos larguísimos colgando y balanceándose, da su ronda de héroe (3 m) por el casquete de los osos; en el polo, por la banquisa.",
+    fuente: supuesto("nuestro (Berón 2026-12-17 21:03: ya no es gigante ni guardián, es héroe de 3 m); su andar, el de los relatos: un gigante que vaga por la nieve"), medio: "tierra", duracion: 12,
     reparto: [actor("wendigo", "adulto", [p(0, "andar", [-2, 0, 0], PI / 2), p(6, undefined, [0, 0, 0]), p(12, undefined, [2, 0, 0])])],
     momentos: momentos([[0, "Sale a su ronda"], [6, "Rodea los casquetes por fuera"]]),
   },
   {
-    id: "recibe", especie: "wendigo", categoria: "crianza", tambien: ["nacimiento"], nombre: "Recoge al cerdo que nace",
-    describe: "Cuando el cerdo de la esfera de agua va a nacer, va a su sitio junto a ella, hinca una rodilla y tiende la mano bajo la esfera; recoge al recién nacido, lo deja en el mar y desde entonces lo lleva en su guardia.",
-    fuente: supuesto("nuestro (R9, Berón 2026-12-17 11:25: «el nuevo guardián sería quien recoge al emblema»)"), medio: "tierra", duracion: 12,
+    id: "juega", especie: "wendigo", categoria: "social", nombre: "Duelo amistoso con otro Wendigo",
+    describe: "Héroe del 1 (nivel 5 del macrocosmos): frente al Wendigo del bando contrario finta, esquiva y le lanza un soplo helado que no hace daño, solo le gasta la energía; el que se queda sin ella se tumba, riendo, y se rinde.",
+    fuente: supuesto("nuestro (Berón 2026-12-17 21:03: los héroes del macrocosmos; las guerras son en modo juego, con hechizos que dejan sin energía de forma amigable; docs/design/macrocosmos.md)"), medio: "tierra", duracion: 12,
     reparto: [
-      actor("wendigo", "adulto", [p(0, "andar", [-1, 0, 0], PI / 2), p(4, "alerta", [0, 0, 0]), p(6, "erguido"), p(10, "calma")]),
-      actor("lechon", "cria", [p(0, "quieto", [0.3, 1.2, 0.4], 0, { visible: false }), p(7, "andar", [0.3, 0, 0.5], 0, { visible: true }), p(10, "andar", [0, 0, -0.5], PI)], { especie: "cerdo", mide: 0.06, nombre: "el cerdo recién nacido", mideFuente: supuesto("nuestro: el lechón (217 m) junto al Wendigo encorvado (L a la escala de guardián)") }),
+      actor("wendigo", "adulto", [p(0, "alerta", [-1, 0, 0], PI / 2), p(4, "correr", [-0.5, 0, 0.5]), p(8, "calma", [-0.5, 0, 0])]),
+      actor("rival", "adulto", [p(0, "alerta", [1, 0, 0], -PI / 2), p(4, "correr", [0.5, 0, -0.5]), p(8, "tumbado", [0.6, 0, 0])], { nombre: "el Wendigo del otro bando" }),
     ],
-    momentos: momentos([[0, "Va a la esfera"], [4, "Se para junto a ella"], [6, "Hinca la rodilla y tiende la mano"], [10, "Deja al cerdo en el mar"]]),
+    momentos: momentos([[0, "Se miden"], [4, "Fintas y soplos helados"], [8, "El rival se tumba y se rinde"]]),
   },
   {
     id: "ventisca", especie: "wendigo", categoria: "defensa", nombre: "Llega con la ventisca",

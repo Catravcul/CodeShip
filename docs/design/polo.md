@@ -25,7 +25,7 @@ medio, el hielo a la deriva. Fuentes y cifras: `modules/polo/data/hinlopen.ts` (
 | El dibujo | `src/adapters/three/polo-arte.ts` |
 | La escena y la fauna | `src/polo.ts`, `src/polo-fauna.ts` |
 | La barrera: la ventisca (la tormenta de borde del hielo, con techo) | `protecciones.ts` `LIMITE_POLO`, `ProteccionEscena("polo")` |
-| El guardián: el Wendigo, su ronda fuera de la ventisca | `modules/polo/domain/guardian.ts`, `adapters/three/wendigo.ts` |
+| El Wendigo, héroe de 3 m (Berón 21:03; antes guardián gigante): su ronda corta en la banquisa; el guardián del polo, pendiente | `modules/polo/domain/guardian.ts`, `adapters/three/wendigo.ts` |
 
 Lo que se ve es lo que se pisa: témpanos y banquisa se andan, los icebergs y los acantilados son paredes (se suben
 volando), bajo el arco del iceberg pasa el mar.
@@ -163,7 +163,7 @@ cosa». Se había puesto el whiteout con la mecánica de la selva (caminar en c�
   banda 40 m). Con **techo** (calma hasta 450 m, banda 120 m): una esfera también hacia arriba. Con ella llega el
   whiteout (la niebla blanca sigue a lo que tapa la ventisca). El viento no la mete en una pared. Fuentes: Blizzard,
   Blowing snow, vientos catabáticos de Austfonna (Skeie y Grønås 2000).
-- **El guardián**: el Wendigo del 1 (el mismo cuerpo, ×776, ~3,6 km) anda su ronda de 1 150 m alrededor del polo,
+- **El guardián** (retirado 21:03: el Wendigo es ahora un héroe de 3 m, [macrocosmos.md](macrocosmos.md) §6): el Wendigo del 1 (el mismo cuerpo, ×776, ~3,6 km) anda su ronda de 1 150 m alrededor del polo,
   fuera de la ventisca, y vuela con el grimorio como en el glaciar (`Wendigo` acepta ahora su `ruta`). En el Mapa,
   Personajes, «El Wendigo (guardián)»: lleva volando al otro lado del polo, mirándolo. Prueba: `polo/domain/guardian.test.ts`.
 

@@ -16,7 +16,8 @@ import { FaunaPolo } from "./polo-fauna";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { Wendigo } from "./adapters/three/wendigo";
-import { ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
+import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import {
   Cascadas,
@@ -164,9 +165,9 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     ventisca.mecer(o.camera, paseo.yaw);
   }
 
-  // --- The 1's guardian (Berón 17:34: «en el polo agrega al guardián»): the Wendigo at its guardian size, walking its
-  // round outside the ventisca and flying now and then with the magnate's grimorio (modules/polo/domain/guardian.ts). ---
-  const guardian = new Wendigo(ESCALA_ANACONDA, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo);
+  // --- The Wendigo, now a 3 m HERO (Berón 21:03; before, 17:34, the 1's giant guardian outside the ventisca): its short
+  // round on the pack near where she arrives, flying low now and then with the grimorio (modules/polo/domain/guardian.ts). ---
+  const guardian = new Wendigo(ESCALA_HEROE_WENDIGO, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo, { vueloM: HEROE_WENDIGO.vueloM.value, zancadaS: ZANCADA_HEROE_S });
   scene.add(guardian.root);
 
   // The cold water (Giesbrecht's 1-10-1: a minute of cold shock, ten of useful movement, an hour to lose consciousness).
@@ -186,7 +187,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
-    { id: "guardian", label: "El Wendigo (guardián)", desc: "El guardián del 1 a su tamaño (~3,6 km): anda su ronda fuera de la ventisca y vuela con el grimorio de la magnate", x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
+    { id: "guardian", label: "El Wendigo (héroe)", desc: "Héroe de 3 m (ya no es gigante): anda su ronda por la banquisa y vuela bajo con el grimorio de la magnate", x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
     { id: "hora:tarde", label: "Ir a la tarde (18:00)", desc: "El sol rasante del atardecer polar", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -224,6 +225,8 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       }
       agua.frame(t);
       guardian.frame(dt);
+      // On the ground under it (the pack is not flat everywhere).
+      guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
       cascadas.frame(t);
       calving.frame(dt);
       // Calving: now and then a block falls from the front (heard far: a crack like a gunshot, then the splash).
@@ -279,15 +282,9 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
         // Below the nunatak's nests, on the glacier.
         paseo.poner(640, -60, Math.atan2(640 - 612, -60 + 105));
       } else if (id === "guardian") {
-        // Across the polo from it, facing it: ~1,7 km away it fits (nearly) whole; it is ~3,6 km tall, it walks on.
+        // A few metres from the hero, facing it (it is 3 m tall).
         const g = guardian.pos;
-        const a = Math.atan2(g.z - RONDA_POLO.z, g.x - RONDA_POLO.x);
-        ponerJunto(RONDA_POLO.x - Math.cos(a) * 560, RONDA_POLO.z - Math.sin(a) * 560, 0);
-        // Up in the air, over whatever ice wall is in the way, to see it whole.
-        paseo.volando = true;
-        paseo.y = 160;
-        paseo.yaw = Math.atan2(-(g.x - paseo.x), -(g.z - paseo.z));
-        paseo.pitch = 0.5;
+        ponerJunto(g.x, g.z, 7);
       } else if (id === "torellneset") {
         paseo.poner(TORELLNESET.x - 90, TORELLNESET.z - 20, -Math.PI / 2 - 0.2);
       } else {

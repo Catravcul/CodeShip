@@ -80,6 +80,8 @@ export class Wendigo {
     private readonly mano = { x: 0, z: 0 },
     /** Where its guard takes it at its clock (default: the glacier's ring; the polo gives its own, outside the ventisca). */
     private readonly ruta: (t: number) => { x: number; z: number; rumbo: number } = dondeWendigo,
+    /** The hero (Berón 21:03, 3 m): how high it flies (m) and one stride's time (s); default, the giant guardian's. */
+    private readonly paso_: { readonly vueloM: number; readonly zancadaS: number } = { vueloM: WENDIGO.vueloM.value, zancadaS: ZANCADA_S },
   ) {
     this.root.name = "wendigo";
     const piel = mat(0x5b4444, { roughness: 0.75 });
@@ -381,7 +383,7 @@ export class Wendigo {
     this.recoge += Math.max(-dt / 6, Math.min(dt / 6, (this.guardia.modo === "espera" ? 1 : 0) - this.recoge));
     const vuelo = this.vuelo;
     const rec = this.recoge;
-    const h = vuelo * (WENDIGO.vueloM.value + alto * 0.3) - rec * alto * 0.12;
+    const h = vuelo * (this.paso_.vueloM + alto * 0.3) - rec * alto * 0.12;
     const d = this.ruta(this.guardia.t);
     this.pos.set(d.x, h, d.z);
     this.root.position.copy(this.pos);
@@ -390,7 +392,7 @@ export class Wendigo {
     let dy = aMano - d.rumbo;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     this.root.rotation.y = d.rumbo + dy * rec;
-    if (anda > 0) this.paso += (anda / ZANCADA_S) * tau;
+    if (anda > 0) this.paso += (anda / this.paso_.zancadaS) * tau;
     const paso = this.paso;
     const respira = Math.sin(t * 0.6) * 0.02;
     // Walking: hunched, arms hanging low and swinging; flying: leaning into the flight, arms back, legs trailing.

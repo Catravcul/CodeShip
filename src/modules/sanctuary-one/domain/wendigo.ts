@@ -1,4 +1,4 @@
-import { WENDIGO } from "../data/wendigo";
+import { HEROE_WENDIGO, WENDIGO } from "../data/wendigo";
 import { RECORRIDO_ANACONDA, WATER_Y } from "../data/site";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 
@@ -76,4 +76,17 @@ export function pasoWendigo(e: EstadoWendigo, dt: number, parto: boolean, tRecib
   const falta = (((tRecibe - e.t) % CICLO_WENDIGO) + CICLO_WENDIGO) % CICLO_WENDIGO;
   if (falta <= dt) return { t: e.t + falta, modo: "espera" };
   return { t: e.t + dt, modo: "va" };
+}
+
+/** The hero (data/wendigo.ts HEROE_WENDIGO, Berón 21:03): 3 m tall, the sculpted 4,6 m body scaled by this. */
+export const ALTO_HEROE_WENDIGO = HEROE_WENDIGO.altoM.value;
+export const ESCALA_HEROE_WENDIGO = ALTO_HEROE_WENDIGO / WENDIGO.altoM.value;
+/** One stride's time (s) of the hero: 0,45 of its height at its pace. */
+export const ZANCADA_HEROE_S = (0.45 * ALTO_HEROE_WENDIGO) / HEROE_WENDIGO.pasoMs.value;
+
+/** Where the hero stands on its round on the ice at its clock t (s), anticlockwise, and where it faces. */
+export function dondeHeroeWendigo(t: number): { readonly x: number; readonly z: number; readonly rumbo: number } {
+  const R = HEROE_WENDIGO.ronda.value;
+  const a = (HEROE_WENDIGO.pasoMs.value * t) / R.r;
+  return { x: R.x + Math.cos(a) * R.r, z: R.z + Math.sin(a) * R.r, rumbo: Math.atan2(-Math.sin(a), Math.cos(a)) };
 }

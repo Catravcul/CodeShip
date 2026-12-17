@@ -4,6 +4,16 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## M. Macrocosmos (Berón 2026-12-17 21:03, [design/macrocosmos.md](design/macrocosmos.md))
+
+- [x] M1. El Wendigo deja de ser gigante: **héroe de 3 m** en el glaciar (casquete de los osos) y en el polo; la anaconda
+  vuelve a recibir al cerdo.
+- [x] M2. Diseño del macrocosmos (guerra amistosa estilo RTS, 5 niveles, recursos, manutención, edificios) y sus datos
+  y reglas con pruebas (`src/modules/macrocosmos/`).
+- [ ] M3. Vista del macrocosmos desde arriba y la primera guerra jugable (fase 2).
+- [ ] M4. Guardián propio del polo (dracónico o dinosaurio) y gigantes elementales por santuario.
+- [ ] M5. Héroes 2 y 3 (por diseñar con Berón).
+
 ## R. Ronda de Berón 2026-12-17 09:37 (arreglos) y 10:20 (Wendigo)
 
 - [x] R1. **Ring**: gradas que suben hacia fuera con pasillo a la puerta del restaurante (marco iluminado «RESTAURANTE»),

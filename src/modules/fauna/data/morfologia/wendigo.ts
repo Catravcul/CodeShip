@@ -16,9 +16,9 @@ const COLA = [0.22, 0.2, 0.18, 0.16, 0.14, 0.12];
 
 const BASE = cuadrupedo({
   id: "wendigo",
-  nombre: "Wendigo (guardián del glaciar; ficción)",
+  nombre: "Wendigo (héroe del 1; ficción)",
   latin: "Wendigo (ficción, del folclore algonquino)",
-  donde: "el mar alrededor del santuario de hielo (guardián)",
+  donde: "el casquete de los osos del santuario de hielo y la banquisa del polo (héroe)",
   largo: dato(1.6, supuesto("nuestro: 1,6 m del hocico a la cadera, encorvado; 4,6 m de pie, el largo de la anaconda adulta (sanctuary-one/data/wendigo.ts)")),
   cabeza: { craneo: { l: 0.16, w: 0.12, h: 0.12 }, hocico: { l: 0.14, w: 0.07, h: 0.06 }, mandibula: { l: 0.2, w: 0.07, h: 0.03 }, ojo: 0.022, ojoEn: [0.75, 0.35, 0.5] },
   cuello: { l: 0.22, w: 0.09, h: 0.1 },
@@ -48,7 +48,7 @@ const BASE = cuadrupedo({
     med("gigante demacrado del invierno: la piel tensa sobre los huesos, los labios comidos, los ojos hundidos; en algunos relatos, con cornamenta de ciervo", real(`${WE}; Johnston 1990, «Ojibway Heritage» (Basil Johnston), cap. «Windigo»`)),
     med("cráneo de ciervo con cornamenta ancha de muchas puntas, crin negra, piel gris rojiza con las costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído", supuesto("la imagen de Berón (2026-12-17)")),
     med("la cola larga y fina con un mechón al final", supuesto("Berón 2026-12-17: «agrégale una cola»")),
-    med("de pie mide 4,6 m, el largo de la anaconda adulta: a la escala de guardián (×776), 3,6 km", supuesto("nuestro: Berón 2026-12-17, «respetar la escala de la anaconda»")),
+    med("héroe: de pie mide 3 m (en escena, el cuerpo esculpido de 4,6 m dibujado a 3 m); ya no es gigante", supuesto("Berón 2026-12-17 21:03: «dejará de ser un gigante y pasará a ser 3 m de alto y pasa a ser héroe»")),
     med("las patas digitígradas (anda sobre los dedos, el talón alto), como los ciervos y los lobos", real(W("Digitigrade"))),
     med("columna en bloques; cara de cubos", BLOQUES),
     med("proporciones del cuerpo", PROP),
@@ -65,6 +65,6 @@ export const WENDIGO_MORF: Morfologia = {
       { id: "taparrabos", padre: "columna-1", rol: "adorno", en: [0, -0.08, -0.05], tam: [0.14, 0.14, 0.02], color: "tela" },
     ],
   }),
-  // (The 1's guardian, drawn big by adapters/three/wendigo.ts, not by the 1's catalogue of models.)
+  // (The 1's hero, drawn at 3 m by adapters/three/wendigo.ts, not by the 1's catalogue of models.)
   santuario: 1,
 };

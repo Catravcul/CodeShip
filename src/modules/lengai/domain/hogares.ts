@@ -1,5 +1,7 @@
 import { FUENTES_LENGAI } from "../data/lengai";
-import { KOPJES, MADRIGUERA, TERMITEROS, type Lugar } from "./terreno";
+import { CHARCA, KOPJES, MADRIGUERA, TERMITEROS, type Lugar } from "./terreno";
+import type { Fuera } from "@modules/polo/domain/hogares";
+export { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * UNA FAMILIA POR ESPECIE, CADA UNA EN SU HOGAR (Berón 2026-12-17: «nos quedamos con un solo pack o familia por especie de
@@ -7,7 +9,7 @@ import { KOPJES, MADRIGUERA, TERMITEROS, type Lugar } from "./terreno";
  * van las crías) y UN hogar, el sitio donde vive o cría, construido antes que el animal (adapters/three/lengai-arte.ts):
  *
  * - león: la manada en la grieta del kopje grande de Gol (el macho, la leona y sus tres cachorros);
- * - guepardo: la madre con tres cachorros escondidos en la hierba alta junto a su termitero-atalaya;
+ * - guepardo: la madre con cuatro cachorros escondidos en la hierba alta junto a su termitero-atalaya;
  * - hiena manchada: la matriarca, una hija joven y dos crías en la madriguera comunal;
  * - elefante: la familia de la matriarca entre la charca y el baobab;
  * - hipopótamo: la madre y su cría en lo hondo de la charca;
@@ -41,6 +43,12 @@ export interface Hogar {
   readonly miembros: readonly Miembro[];
   /** Where the father is (in its kind) when he is not in `miembros`. */
   readonly padre: string;
+  /**
+   * The father away from home, drawn where he is (Berón 2026-12-17 21:03: «algunas familias no tenían padre»): `cerca`,
+   * his own spot by it, or `nomada`, a loop he keeps going round (the polo's phase 2, polo/domain/hogares.ts). Empty
+   * when he lives at home (the lion, the zebra stallion).
+   */
+  readonly fuera: readonly Fuera[];
   /** The home's radius, m, and the room each member needs in it, m² (×2 like them; ours). */
   readonly areaM: number;
   readonly m2PorMiembro: number;
@@ -85,6 +93,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cachorra", escala: 0.28 },
     ],
     padre: "El macho vive con la manada y la defiende de otros machos; descansa con ella en el kopje (la leona caza)",
+    fuera: [],
     areaM: 26,
     m2PorMiembro: 60,
     manada: sola("la manada de Gol", "Los leones viven en manadas de hembras emparentadas con sus cachorros y uno a tres machos."),
@@ -103,8 +112,10 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cachorro", escala: 0.32 },
       { rol: "cachorro", escala: 0.3 },
       { rol: "cachorra", escala: 0.3 },
+      { rol: "cachorra", escala: 0.28 },
     ],
     padre: "Los machos viven aparte, solos o en coalición con sus hermanos; no crían a los cachorros",
+    fuera: [{ rol: "padre", escala: 1.05, modo: "cerca", x: TERMITEROS[1]!.x + 10, z: TERMITEROS[1]!.z + 10, desc: "Con su hermano, en su coalición, sobre el termitero de la llanura (marcan su territorio)", grupo: [{ rol: "su hermano", escala: 1 }] }],
     areaM: 18,
     m2PorMiembro: 40,
     manada: sola("la madre y sus cachorros", "La hembra de guepardo cría sola: sus cachorros se quedan con ella ~18 meses."),
@@ -125,6 +136,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cría", escala: 0.3 },
     ],
     padre: "En el clan mandan las hembras; los machos, de rango bajo, no cuidan a las crías",
+    fuera: [{ rol: "padre", escala: 0.9, modo: "cerca", x: MADRIGUERA.x + 30, z: MADRIGUERA.z - 35, desc: "Un macho del clan, de rango bajo, a distancia de la madriguera" }],
     areaM: MADRIGUERA.r + 12,
     m2PorMiembro: 60,
     manada: sola("el clan", "Las hienas manchadas viven en clanes de hasta decenas con una matriarca y una madriguera común."),
@@ -145,6 +157,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cría", escala: 0.3 },
     ],
     padre: "Los machos dejan la familia a los ~14 años y viven solos o en grupos de solteros; vuelven solo para aparearse",
+    fuera: [{ rol: "padre", escala: 1.2, modo: "nomada", x: 260, z: 60, ruta: { r: 170, vueltaMin: 30 }, desc: "Un toro solitario que recorre la llanura y baja a la charca a beber", grupo: [{ rol: "un toro joven", escala: 1 }] }],
     areaM: 45,
     m2PorMiembro: 300,
     manada: sola("la familia de la matriarca", "Las elefantas viven en familias de madres, hijas y crías que guía la más vieja."),
@@ -163,6 +176,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cría", escala: 0.25 },
     ],
     padre: "El macho dominante guarda su tramo de agua con las hembras; aquí, en la otra punta de la charca (no hay sitio para dos)",
+    fuera: [{ rol: "padre", escala: 1.15, modo: "cerca", x: CHARCA.x + 40, z: CHARCA.z + 20, desc: "El macho dominante, en la otra punta de la charca: su tramo de agua" }],
     areaM: 22,
     m2PorMiembro: 120,
     manada: sola("la madre y su cría", "Los hipopótamos viven en grupos de hembras con crías y un macho que guarda el agua."),
@@ -182,6 +196,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cría", escala: 0.4 },
     ],
     padre: "Los machos van de grupo en grupo buscando hembras; no crían",
+    fuera: [{ rol: "padre", escala: 1.15, modo: "nomada", x: -190, z: 210, ruta: { r: 130, vueltaMin: 25 }, desc: "Va de grupo en grupo de hembras entre las acacias y la hierba alta" }],
     areaM: 60,
     m2PorMiembro: 300,
     manada: sola("la madre, su cría y su hija del año anterior", "Las jirafas forman grupos sueltos; la madre se queda con su cría ~15 meses."),
@@ -201,6 +216,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "ternero", escala: 0.32 },
     ],
     padre: "El macho guarda su parcela en la parición y en la migración va con los demás machos; no cría",
+    fuera: [{ rol: "padre", escala: 1.1, modo: "cerca", x: 260, z: -430, desc: "El toro en su parcela de la llanura, que marca y defiende" }],
     areaM: 40,
     m2PorMiembro: 150,
     manada: sola("la madre, su ternero y su añojo", "Los ñus migran en manadas de miles; el ternero sigue a su madre a los minutos de nacer."),
@@ -221,6 +237,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "potro", escala: 0.4 },
     ],
     padre: "El semental vive con su harén toda la vida y lo defiende a coces y mordiscos",
+    fuera: [],
     areaM: 40,
     m2PorMiembro: 150,
     manada: sola("el harén del semental", "La cebra de llanura vive en harenes estables de un macho con varias hembras y sus potros."),
@@ -239,6 +256,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "cervatillo", escala: 0.35 },
     ],
     padre: "El macho guarda su territorio y lo marca; no cría",
+    fuera: [{ rol: "padre", escala: 1.1, modo: "cerca", x: 100, z: -350, desc: "El macho en su territorio de hierba corta, que marca con estiércol" }],
     areaM: 20,
     m2PorMiembro: 40,
     manada: sola("la madre y su cervatillo", "Las gacelas forman grupos de hembras; el cervatillo se esconde tumbado sus primeras semanas."),
@@ -258,6 +276,7 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
       { rol: "ternero", escala: 0.33 },
     ],
     padre: "Los toros viejos van aparte, en grupos de solteros junto al barro; los jóvenes, con la manada",
+    fuera: [{ rol: "padre", escala: 1.1, modo: "cerca", x: 205, z: 230, desc: "Con los toros viejos, junto al barro de la charca", grupo: [{ rol: "toro viejo", escala: 1.05 }, { rol: "toro viejo", escala: 1 }] }],
     areaM: 40,
     m2PorMiembro: 200,
     manada: sola("la vaca, su ternero y su añojo", "Los búfalos viven en manadas de cientos de vacas con sus crías y los toros."),
@@ -266,6 +285,26 @@ export const HOGARES_LENGAI: readonly Hogar[] = [
     fuente: W("African_buffalo"),
   },
 ];
+
+/**
+ * LAS CRÍAS DE CADA FAMILIA (Berón 2026-12-17 21:06: «se debe seguir el número medio redondeado de crías que suelen
+ * tener normalmente»): la camada media real de cada especie; la familia lleva esa media redondeada de crías (prueba).
+ */
+export const CAMADA_LENGAI: Readonly<Record<string, { readonly media: number; readonly fuente: string }>> = {
+  leon: { media: 2.75, fuente: "2,5–3 cachorros (Packer y Pusey 1995; San Diego Zoo, ielc.libguides.com/sdzg/factsheets/lions/reproduction)" },
+  guepardo: { media: 3.5, fuente: "3–4 cachorros, lo más frecuente (San Diego Zoo, ielc.libguides.com/sdzg/factsheets/cheetah/reproduction)" },
+  "hiena-manchada": { media: 2, fuente: W("Spotted_hyena") + " (camada de normalmente dos)" },
+  "elefante-africano": { media: 1, fuente: W("African_bush_elephant") + " (una cría; gemelos, raros)" },
+  hipopotamo: { media: 1, fuente: W("Hippopotamus") },
+  jirafa: { media: 1, fuente: W("Masai_giraffe") },
+  nu: { media: 1, fuente: W("Blue_wildebeest") },
+  cebra: { media: 1, fuente: W("Plains_zebra") },
+  "gacela-thomson": { media: 1, fuente: W("Thomson%27s_gazelle") },
+  "bufalo-cafre": { media: 1, fuente: W("African_buffalo") },
+};
+
+/** The young of a family: the members named as a cub, calf, foal or fawn. */
+export const esCria = (rol: string): boolean => /cachorr|cría|ternero|potro|cervatillo|osezn|pollo/.test(rol);
 
 /** How many members the home holds (its area over the room each needs). */
 export function capacidad(h: Hogar): { readonly caben: number; readonly hay: number } {

@@ -49,18 +49,21 @@ casi a las 6 y a las 18; el disco del sol se ve grande y rojo en el horizonte.
 
 ## Una familia por especie, en su hogar (2026-12-17)
 
-| Animal | Familia | Hogar (construido) |
-|---|---|---|
-| León | macho, leona, tres cachorros | la grieta entre bloques del kopje grande de Gol |
-| Guepardo | madre y tres cachorros | escondite aplastado en la hierba alta junto a su termitero-atalaya |
-| Hiena manchada | matriarca, hija joven, dos crías | la madriguera comunal: montículo con seis bocas y huesos |
-| Elefante | matriarca, hija, joven, cría | entre la charca (baño de barro) y el baobab (corteza arrancada) |
-| Hipopótamo | madre y cría | lo hondo de la charca |
-| Jirafa | madre, joven, cría | el bosque de acacias |
-| Ñu | madre, añojo, ternero | la llanura de hierba corta |
-| Cebra | semental, dos yeguas, potro | la llanura |
-| Gacela de Thomson | madre y cervatillo | la hierba más corta |
-| Búfalo | vaca, añojo, ternero | la hierba alta junto al agua |
+Crías = la camada media real redondeada (Berón 2026-12-17 21:06; `CAMADA_LENGAI` con fuentes). El padre, en casa o
+dibujado donde vive (`fuera`: cerca o nómada, como en el polo; Berón 21:03: «algunas familias no tenían padre»).
+
+| Animal | Familia | Padre | Hogar (construido) |
+|---|---|---|---|
+| León | macho, leona, 3 cachorros (media 2,5–3) | en casa | la grieta entre bloques del kopje grande de Gol |
+| Guepardo | madre y 4 cachorros (media 3,5) | cerca: con su hermano en el termitero de la llanura | escondite aplastado en la hierba alta junto a su termitero-atalaya |
+| Hiena manchada | matriarca, hija joven, 2 crías | cerca: macho de rango bajo junto a la madriguera | la madriguera comunal: montículo con seis bocas y huesos |
+| Elefante | matriarca, hija, joven, 1 cría | nómada: toro con un toro joven, por la llanura y la charca | entre la charca (baño de barro) y el baobab (corteza arrancada) |
+| Hipopótamo | madre y 1 cría | cerca: el macho en la otra punta de la charca | lo hondo de la charca |
+| Jirafa | madre, joven, 1 cría | nómada: de grupo en grupo entre acacias y hierba alta | el bosque de acacias |
+| Ñu | madre, añojo, 1 ternero | cerca: el toro en su parcela | la llanura de hierba corta |
+| Cebra | semental, dos yeguas, 1 potro | en casa | la llanura |
+| Gacela de Thomson | madre y 1 cervatillo | cerca: el macho en su territorio | la hierba más corta |
+| Búfalo | vaca, añojo, 1 ternero | cerca: con dos toros viejos junto al barro | la hierba alta junto al agua |
 
 `hogares.test.ts`: cada especie con un hogar dentro de la barrera y en su sitio (también cada miembro), la familia cabe y
 la seguridad de su especie (lejos de sus depredadores, sin escondites alrededor para las presas, cerca del agua para
@@ -68,7 +71,7 @@ quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y l
 
 ## Pendiente (siguientes rondas de la receta)
 
-- Fase 3: padres fuera (leones nómadas, coaliciones de guepardos, toros de búfalo, machos de elefante) y manadas.
+- Manadas (varias familias por especie), cuando Berón lo pida.
 - Más especies de sus hogares propios (damán y klipspringer en los kopjes, avestruz, facóquero en su madriguera,
   buitres en las acacias); necesitan su morfología en la librería.
 

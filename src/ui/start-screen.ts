@@ -6,7 +6,9 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapPoint } from "./map-window-model";
-import { fondoOn, libresOn, magnateOn, magnateRowHtml, setFondo, setLibres, setMagnate } from "./settings-magnate";
+import { portadaClick, portadaRowsHtml } from "./settings-magnate";
+import { onFullscreenChange, startFullscreen } from "./pantalla-completa";
+import { ICON } from "./icons";
 import "./start-screen.css";
 
 interface Box {
@@ -86,17 +88,20 @@ export class StartScreen {
       title: "Codeship",
       canvasLabel: "El mapa del mundo: la Tierra con cada santuario encima, debajo o sobre ella, y el Sol",
       hint: "Arrastra para girar la Tierra · toca un escenario",
-      // Its settings are the saved games (Berón, 2026-11-18): the gear swaps the list for them, the list icon goes back.
-      gear: { label: "Partidas guardadas", backLabel: "Volver a los escenarios", settingsClass: "ss-saves" },
+      // Berón 2026-12-17: the gear opens the start screen's settings (pantalla completa, grimorio magnate, fondo
+      // iluminado, misiones libres…); the saved games (2026-11-18) have their own button under it. The one shown
+      // turns into the list icon that goes back.
+      gear: { label: "Ajustes", backLabel: "Volver a los escenarios", settingsClass: "ss-saves" },
+      toolsAfter: `<button class="ss-partidas" data-partidas aria-label="Partidas guardadas" title="Partidas guardadas">${ICON.partidas}</button>`,
       settings: (on) => {
         this.confirming = undefined;
-        if (on) this.renderSaves();
-        else this.mark(false);
+        if (on) this.showPanel("ajustes");
+        else this.backToMap();
       },
       // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
       view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
       limits: { turnPerPx: 0.01, minElevation: -1.45, minZoom: 0.6, maxZoom: 4 },
-      side: `<div class="nav-card ss-side"><p class="ss-intro">Cada punto es un escenario: entra en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
+      side: `<div class="nav-card ss-side"><p class="ss-intro">Cada punto es un escenario: entra en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
@@ -105,6 +110,25 @@ export class StartScreen {
       click: (t) => this.onClick(t),
     });
     this.list = this.win.el.querySelector(".ss-list")!;
+    // The saved games' button (under the gear), and the gear while they are shown, swap the panels themselves.
+    this.win.el.addEventListener(
+      "click",
+      (e) => {
+        const t = e.target as HTMLElement;
+        const toSaves = t.closest("[data-partidas]");
+        const gearFromSaves = this.panel === "partidas" && t.closest("[data-view]");
+        if (!toSaves && !gearFromSaves) return;
+        e.stopPropagation();
+        this.confirming = undefined;
+        if (gearFromSaves) this.showPanel("ajustes");
+        else if (this.panel === "partidas") this.backToMap();
+        else this.showPanel("partidas");
+        t.closest<HTMLElement>("button")?.focus({ preventScroll: true });
+      },
+      true,
+    );
+    startFullscreen();
+    onFullscreenChange(() => this.panel === "ajustes" && this.renderAjustes());
     this.renderCards();
     // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level, «Continuar»): its first escenario.
     const first = firstPick(this.levels, this.choices, FIRST_LEVEL);
@@ -212,32 +236,50 @@ export class StartScreen {
     this.win.el.remove();
   }
 
+  /** Which panel the gear's place shows: the start screen's settings, the saved games, or none (the map). */
+  private panel: "ajustes" | "partidas" | undefined;
+
+  private showPanel(p: "ajustes" | "partidas"): void {
+    this.panel = p;
+    if (!this.win.settingsShown) this.win.showSettings(true);
+    const set = (sel: string, icon: string, label: string) => {
+      const b = this.win.el.querySelector<HTMLElement>(sel)!;
+      b.innerHTML = icon;
+      b.setAttribute("aria-label", label);
+      b.title = label;
+    };
+    set("[data-view]", p === "ajustes" ? ICON.tasks : ICON.gear, p === "ajustes" ? "Volver a los escenarios" : "Ajustes");
+    set("[data-partidas]", p === "partidas" ? ICON.tasks : ICON.partidas, p === "partidas" ? "Volver a los escenarios" : "Partidas guardadas");
+    this.win.settingsBox?.classList.toggle("ss-ajustes", p === "ajustes");
+    if (p === "ajustes") this.renderAjustes();
+    else this.renderSaves();
+  }
+
+  private backToMap(): void {
+    this.panel = undefined;
+    if (this.win.settingsShown) this.win.showSettings(false);
+    const b = this.win.el.querySelector<HTMLElement>("[data-partidas]")!;
+    b.innerHTML = ICON.partidas;
+    b.setAttribute("aria-label", "Partidas guardadas");
+    b.title = "Partidas guardadas";
+    this.mark(false);
+  }
+
+  private renderAjustes(): void {
+    const box = this.win.settingsBox;
+    if (box) box.innerHTML = portadaRowsHtml();
+  }
+
   private onClick(t: HTMLElement): void {
+    if (this.panel === "ajustes") {
+      void portadaClick(t).then((attr) => {
+        if (!attr) return;
+        this.renderAjustes();
+        this.win.settingsBox?.querySelector<HTMLElement>(`[data-${attr}]`)?.focus({ preventScroll: true });
+      });
+      return;
+    }
     if (this.win.settingsShown) return this.onSavesClick(t);
-    // D35: the grimorio magnate, a setting of the start screen (kept in this browser; every sanctuary and space read it).
-    if (t.closest("[data-magnate]")) {
-      setMagnate(!magnateOn());
-      const box = this.win.el.querySelector(".ss-magnate-box");
-      if (box) box.innerHTML = magnateRowHtml();
-      box?.querySelector<HTMLElement>("[data-magnate]")?.focus({ preventScroll: true });
-      return;
-    }
-    // H4: «Fondo iluminado», the same kind of switch (the S2 seabed lit to check it).
-    if (t.closest("[data-fondo]")) {
-      setFondo(!fondoOn());
-      const box = this.win.el.querySelector(".ss-magnate-box");
-      if (box) box.innerHTML = magnateRowHtml();
-      box?.querySelector<HTMLElement>("[data-fondo]")?.focus({ preventScroll: true });
-      return;
-    }
-    // «Misiones libres» (Berón 2026-12-17): the story missions in any order.
-    if (t.closest("[data-libres]")) {
-      setLibres(!libresOn());
-      const box = this.win.el.querySelector(".ss-magnate-box");
-      if (box) box.innerHTML = magnateRowHtml();
-      box?.querySelector<HTMLElement>("[data-libres]")?.focus({ preventScroll: true });
-      return;
-    }
     const pick = t.closest<HTMLElement>("[data-pick]");
     if (pick) {
       if (this.sel.pick(pick.dataset.pick)) this.mark(false);
@@ -280,9 +322,9 @@ export class StartScreen {
     this.win.settingsBox?.querySelector<HTMLElement>(this.confirming ? "[data-del-no]" : ".ss-fresh")?.focus({ preventScroll: true });
   }
 
-  /** The saved games are shown (the gear's settings). */
+  /** The saved games are shown (the button under the gear). */
   get savesShown(): boolean {
-    return this.win.settingsShown;
+    return this.panel === "partidas";
   }
 
   private mark(scroll: boolean): void {

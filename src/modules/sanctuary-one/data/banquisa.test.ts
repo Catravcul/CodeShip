@@ -13,11 +13,12 @@ describe("K9: la polinia y su banquisa en el mar del medio", () => {
   const de = (id: string) => B.filter((q) => q.model === id);
 
   it("tiene lo de una banquisa de verano real: témpanos de un año y plurianuales, placas, nilas, brash y panqueques al borde de la polinia", () => {
-    // (Fewer since the massif of the middle took the north-west of the middle sea, Berón 2026-12-17.)
-    expect(de("banquisa-anual").length + de("banquisa-anual-grande").length).toBeGreaterThan(6);
-    expect(de("banquisa-plurianual").length).toBeGreaterThan(1);
-    expect(de("banquisa-placa").length).toBeGreaterThan(20);
-    for (const id of ["nilas", "hielo-brash", "hielo-panqueque"]) expect(de(id).length, id).toBeGreaterThan(2);
+    // (Fewer since the mountains of the middle took its west and south-west, Berón 2026-12-17, R13: the pack keeps its
+    // north and east, between the leads.)
+    expect(de("banquisa-anual").length + de("banquisa-anual-grande").length + de("banquisa-plurianual").length).toBeGreaterThan(3);
+    expect(de("banquisa-placa").length).toBeGreaterThan(8);
+    for (const id of ["hielo-brash", "hielo-panqueque"]) expect(de(id).length, id).toBeGreaterThan(2);
+    expect(de("nilas").length).toBeGreaterThan(0);
     for (const id of Object.keys(RADIO_TEMPANO)) {
       expect(model(id).reality, id).toBe("real");
       expect(model(id).source, id).toMatch(/WMO/);
@@ -59,7 +60,7 @@ describe("K9: la polinia y su banquisa en el mar del medio", () => {
       }
     const L = buildS1Layout(1);
     const suelos = L.world.floors.filter((f) => f.id.startsWith("cubierta:banquisa-"));
-    expect(suelos.length).toBeGreaterThan(40);
+    expect(suelos.length).toBeGreaterThan(20);
     for (const f of suelos) {
       expect(f.y).toBeGreaterThan(-0.25);
       expect(f.y).toBeLessThan(0.3);

@@ -24,9 +24,12 @@
   aún cajas, la base de los montes cae al agua como pared.
 - [x] R12. **El polo de nuevo, primer paso** (Berón 11:25): los casquetes por su contorno real con borde esculpido (fuera
   las cajas planas), hummocks y sastrugi esculpidos, y el macizo de Svalbard en el mar del medio, que se pisa.
-- [ ] R13. **El polo de nuevo, segundo paso**: recolocar sobre el polo nuevo los edificios-casa, los edificios-árbol y la
-  esfera de agua (hoy siguen donde estaban; mover `LOBES`/`TOWERS`/`GLOBE` arrastra las pruebas de mapa, caídas, viajes y
-  banquisa); quizá un macizo mayor en el centro mismo con todo alrededor.
+- [x] R13. **El polo de nuevo, segundo paso**: las montañas del centro mayores y como las fotos (picos de Spitsbergen al
+  oeste de la esfera, en el agua que dejan libre la polinia, las vías y los marinos) con todo alrededor. Los edificios-árbol
+  (con su base negra, decisión del 2026-11-21) y la esfera se quedan donde estaban: ya rodean a las montañas, no flotan ni
+  se hunden y sus vías siguen libres (`macizo.test.ts`). Si Berón los quiere sobre los casquetes, es otra ronda.
+- [ ] R14. Recolocar los edificios-árbol, las casas y el globo de agua sobre los casquetes del polo nuevo (Berón 11:25:
+  «primero se recrea el polo y luego se posicionan»). Moverlos rompe rutas del personal, retos y Mapa: hacerlo con todas sus vías.
 - [ ] R11. Secciones en los demás escenarios (con Q6): sabana, isla y reino como la selva.
 
 ## Q. Ronda de Berón 2026-12-17 08:27: la selva, el ring y el restaurante

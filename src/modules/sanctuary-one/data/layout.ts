@@ -1,5 +1,5 @@
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
-import { MACIZO, alturaMacizo, sueloMacizo, solidosMacizo } from "./macizo";
+import { MACIZO, alturaMacizo, entradaMacizo, sueloMacizo, solidosMacizo } from "./macizo";
 import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -956,9 +956,10 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
     b.areas.push({ id: `hielo:${cap}`, label: CAP_NAME[cap] ?? cap, desc: CAP_DESC[cap] ?? ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
-  // Berón 2026-12-17: the photos' mountain in the middle (macizo.ts): a ground (its top and ledges) over boxes (its cliffs).
+  // Berón 2026-12-17: the photos' mountains in the middle (macizo.ts): a ground (its strandflat, ledges, tops) over boxes (its faces).
   b.solids.push(...solidosMacizo().map((q) => ({ ...q, y0: q.y0 + WATER_Y, y1: q.y1 + WATER_Y })));
-  b.areas.push({ id: MACIZO_AREA, label: "El macizo del centro", desc: "Un monte de Svalbard en medio del mar: cima plana, repisas nevadas entre acantilados de roca oscura y un glaciar que baja en seracs hasta un frente de hielo azul. Se sube volando", x: MACIZO.x, y: (alturaMacizo(MACIZO.x, MACIZO.z) ?? 0) + WATER_Y, z: MACIZO.z, detail: "completo", entry: { x: MACIZO.x, z: MACIZO.z, yaw: 0 } });
+  const entrada = entradaMacizo();
+  b.areas.push({ id: MACIZO_AREA, label: "Las montañas del centro", desc: "Picos y crestas de Spitsbergen alrededor de la esfera, al oeste: roca oscura en capas con nieve en las repisas y en los corredores, un llano costero nevado al pie y un glaciar que baja en seracs hasta un frente de hielo azul en la polinia. El llano y las repisas se pisan; a las cumbres se sube volando", x: entrada.x, y: (alturaMacizo(entrada.x, entrada.z) ?? 0) + WATER_Y, z: entrada.z, detail: "completo", entry: { x: entrada.x, z: entrada.z, yaw: 0 } });
   b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, belugas, focas anilladas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
   belugas(b);

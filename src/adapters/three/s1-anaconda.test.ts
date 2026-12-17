@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { GLOBE, GLOBE_CELL } from "@modules/sanctuary-one/data/globo";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { BAILE_ANACONDA, LOMO } from "@modules/sanctuary-one/domain/anaconda";
-import { AnacondaVista } from "./s1-anaconda";
+import { MACIZO, alturaMacizo } from "@modules/sanctuary-one/data/macizo";
+import { AnacondaVista, CANAL } from "./s1-anaconda";
 
 /**
  * T40 (Berón 2026-12-09, D28–D30): the anaconda in the scene, her real figure: her head level in the globe (never up),
@@ -206,5 +207,19 @@ describe("la anaconda en la escena (T40)", () => {
     expect(fuera, "en S, hacia fuera").toBeGreaterThan(0.9 * BAILE_ANACONDA.lado);
     expect(alzada, "alza la cabeza").toBeGreaterThan(0);
     expect(baja, "a ratos").toBeGreaterThan(alzada);
+  });
+});
+
+describe("R13: su vía a la esfera queda abierta entre las montañas del centro", () => {
+  it("su canal no es el que cierran las montañas, y de él a la esfera no hay roca", () => {
+    const deg = (CANAL * 180) / Math.PI;
+    for (const c of MACIZO.cierra) expect(Math.abs(c - deg)).toBeGreaterThan(1);
+    const ix = Math.cos(CANAL) * 200, iz = Math.sin(CANAL) * 200;
+    for (let t = 0; t <= 1; t += 0.01)
+      for (const off of [-20, 0, 20]) {
+        const x = ix + (GLOBE.x - ix) * t, z = iz + (GLOBE.z - iz) * t;
+        const l = Math.hypot(GLOBE.x - ix, GLOBE.z - iz);
+        expect(alturaMacizo(x - ((GLOBE.z - iz) / l) * off, z + ((GLOBE.x - ix) / l) * off)).toBeUndefined();
+      }
   });
 });

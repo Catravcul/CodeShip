@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ALCANCE_MACIZO, MACIZO, alturaMacizo, esGlaciar, pendienteMacizo } from "@modules/sanctuary-one/data/macizo";
+import { MACIZO, rejillaMacizo } from "@modules/sanctuary-one/data/macizo";
 import { ICE_FACTS } from "@modules/sanctuary-one/data/hielo-glaciar";
 import { LOBES, WATER_Y, capOf, isCoast, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { hash, lump, noise3, paintIce } from "./s1-hielo";
@@ -9,8 +9,9 @@ import { hash, lump, noise3, paintIce } from "./s1-hielo";
  * THE POLE FROM ZERO (Berón 2026-12-17 11:25: «en el glacial pedí que se reconstruyera de 0, pero parece que se han
  * conservado casquetes y se ven planos o irreales en comparación a las nuevas estructuras… se puede proceder a poner en
  * el centro las estructuras de las imágenes como las montañas»; docs/design/santuario1.md «El polo de nuevo»):
- * - the massif of the middle (data/macizo.ts): a Svalbard plateau mountain of dark layered rock, snow on its ledges and
- *   top, and its glacier coming down in seracs to a calving front of blue ice; faceted, one draw call;
+ * - the mountains of the middle (data/macizo.ts): Spitsbergen's peaks and ridges round the sphere's west, dark layered
+ *   rock with snow on its ledges and in its couloirs, a strandflat at their foot, and a glacier coming down in an icefall
+ *   to a calving front of blue ice at the polynya; faceted, one draw call;
  * - the caps redrawn: no more stacks of 5 m boxes with a stepped edge, but their real outline (marching squares over
  *   their lobes) with a sculpted edge: a snow cornice, the wave-cut notch at the waterline and the blue ice foot under
  *   the water, and a rim of broken ice (pressure ridges) along it; the coast, the same with a rock and gravel edge;
@@ -31,40 +32,47 @@ const SUBMARINO = new THREE.Color(0x1d5f73);
 // --- The massif ----------------------------------------------------------------------------------------------------
 
 /**
- * Its surface as faceted triangles (a polar grid round its centre): the walkable heights of data/macizo.ts, the cliffs
- * roughened (never the ledges: where she stands is where she is drawn), and straight down into the sea where it ends.
+ * Its surface as faceted triangles over its grid (data/macizo.ts `rejillaMacizo`, split as `alturaMacizo` reads it):
+ * where she stands is where she is drawn; only its faces too steep to stand on are roughened (broken rock, seracs), and
+ * at its coast each cell drops straight into the sea, to its foot 40 m down (its sea cliffs, the glacier's front).
+ * Coloured by what a Svalbard mountain shows: snow on what faces up (its ledges, its strandflat, its tops), dark rock
+ * in layers on its faces with snow caught in its couloirs (where the slope is hollow), blue ice in the icefall and the
+ * front, crevasses across the glacier's flow.
  */
 export function macizoGeometry(): THREE.BufferGeometry {
-  const N = 220;
-  const R = ALCANCE_MACIZO + 3;
-  const dr = 1.6;
-  const M = Math.ceil(R / dr);
-  const pts: { x: number; y: number; z: number; ice: boolean }[][] = [];
-  for (let j = 0; j <= M; j++) {
-    const r = j * dr;
-    const row: { x: number; y: number; z: number; ice: boolean }[] = [];
-    for (let i = 0; i < N; i++) {
-      const a = ((i + (j % 2) * 0.5) / N) * Math.PI * 2;
-      let x = MACIZO.x + Math.cos(a) * r;
-      let z = MACIZO.z + Math.sin(a) * r;
-      const h = alturaMacizo(x, z);
-      const ice = esGlaciar(x, z);
-      let y = h === undefined ? -MACIZO.hondo : h;
-      // Rough rock and broken seracs on what is too steep to stand on.
-      if (h !== undefined && pendienteMacizo(x, z) > 1.1) {
-        const n = noise3(x * 0.25, y * 0.25, z * 0.25, ice ? 71 : 73) - 0.5;
-        y += n * (ice ? 3 : 2.4);
-        x += (noise3(x * 0.2 + 9, y * 0.2, z * 0.2, 75) - 0.5) * 2.2;
-        z += (noise3(x * 0.2, y * 0.2 + 9, z * 0.2, 77) - 0.5) * 2.2;
-      }
-      row.push({ x, y, z, ice });
+  const R = rejillaMacizo();
+  const { nx, nz, paso: P } = R;
+  const at = (i: number, j: number): number => (i < 0 || j < 0 || i >= nx || j >= nz ? NaN : R.h[j * nx + i]!);
+  const ice = (i: number, j: number): boolean => R.hielo[j * nx + i] === 1;
+  // Per node: where it is drawn (roughened if steep), whether it is ice, how hollow it lies (+: a couloir) and how much
+  // snow it holds (by its smooth slope, so the snow lies in coherent patches and streaks, not face by face).
+  const node = (i: number, j: number): { x: number; y: number; z: number; ice: boolean; hueco: number; nieve: number; mar: boolean } => {
+    let x = R.x0 + i * P, z = R.z0 + j * P;
+    const h = at(i, j);
+    if (Number.isNaN(h)) return { x, y: -MACIZO.hondo * 0.35, z, ice: false, hueco: 0, nieve: 0, mar: true };
+    const n = (a: number, b: number) => (Number.isNaN(at(a, b)) ? h - 3 : at(a, b));
+    const gx = (n(i + 1, j) - n(i - 1, j)) / (2 * P), gz = (n(i, j + 1) - n(i, j - 1)) / (2 * P);
+    const gx2 = (n(i + 2, j) - n(i - 2, j)) / (4 * P), gz2 = (n(i, j + 2) - n(i, j - 2)) / (4 * P);
+    const hueco = (n(i + 2, j) + n(i - 2, j) + n(i, j + 2) + n(i, j - 2)) / 4 - h;
+    const ny = 1 / Math.sqrt(1 + (gx2 * gx2 + gz2 * gz2) * 0.7 + (gx * gx + gz * gz) * 0.3);
+    const nieve = ny - 0.65 + Math.min(0.16, h / 600) + Math.max(0, hueco) * 0.06 + (noise3(x * 0.045, h * 0.03, z * 0.045, 19) - 0.5) * 0.22;
+    let y = h;
+    if (Math.hypot(gx, gz) > 0.62) {
+      const k = Math.min(1, (Math.hypot(gx, gz) - 0.62) * 1.5);
+      y += (noise3(x * 0.3, h * 0.3, z * 0.3, 73) - 0.5) * 3.2 * k;
+      x += (noise3(x * 0.25 + 9, h * 0.2, z * 0.25, 75) - 0.5) * 2.4 * k;
+      z += (noise3(x * 0.25, h * 0.2 + 9, z * 0.25, 77) - 0.5) * 2.4 * k;
     }
-    pts.push(row);
-  }
+    return { x, y, z, ice: ice(i, j), hueco, nieve, mar: false };
+  };
+  const nodes: ReturnType<typeof node>[] = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) nodes.push(node(i, j));
+  const N = (i: number, j: number) => nodes[j * nx + i]!;
   const pos: number[] = [];
   const cols: number[] = [];
   const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), nn = new THREE.Vector3();
-  const face = (a: (typeof pts)[0][0], b: (typeof pts)[0][0], c: (typeof pts)[0][0]) => {
+  const CAPA_OSCURA = new THREE.Color(0x2b2724), CAPA_PARDA = new THREE.Color(0x4d3f35), GRIETA = new THREE.Color(0x5aa8cc);
+  const face = (a: (typeof nodes)[0], b: (typeof nodes)[0], c: (typeof nodes)[0]) => {
     e1.set(b.x - a.x, b.y - a.y, b.z - a.z);
     e2.set(c.x - a.x, c.y - a.y, c.z - a.z);
     nn.crossVectors(e1, e2).normalize();
@@ -72,30 +80,35 @@ export function macizoGeometry(): THREE.BufferGeometry {
       [b, c] = [c, b];
       nn.negate();
     }
-    const y = (a.y + b.y + c.y) / 3;
-    const ice = [a, b, c].filter((q) => q.ice).length >= 2;
-    const jit = (hash(Math.round(a.x), Math.round(y * 2), Math.round(a.z), 9) - 0.5) * 0.06;
-    if (y < -0.4) tmp.copy(ice ? HIELO_HONDO : ROCA).lerp(ice ? new THREE.Color(0x0d3341) : SUBMARINO, Math.min(1, -y / 25));
-    else if (ice) {
-      // The glacier: snow where it is gentle, with its crevasses across the flow (blue); its seracs and front, blue ice
-      // in steps, white on what faces up.
-      const r = Math.hypot(a.x - MACIZO.x, a.z - MACIZO.z);
-      const grieta = Math.sin(r * 0.55 + noise3(a.x * 0.1, 0, a.z * 0.1, 3) * 4) > 0.82;
-      if (nn.y > 0.8) tmp.copy(grieta ? HIELO_AZUL : NIEVE).lerp(NIEVE_SOMBRA, grieta ? 0 : 0.15);
-      else if (nn.y > 0.45) tmp.copy(NIEVE_SOMBRA).lerp(HIELO_AZUL, 0.5);
-      else tmp.copy(HIELO_AZUL).lerp(HIELO_HONDO, Math.min(1, (1 - y / MACIZO.glaciar.alto) * 0.4 + (hash(Math.round(y * 1.5), 0, 0, 5) - 0.5) * 0.3));
-    } else if (nn.y > 0.82) tmp.copy(NIEVE).lerp(NIEVE_SOMBRA, (1 - nn.y) * 2);
-    else if (nn.y > 0.6) tmp.copy(ROCA_CLARA).lerp(NIEVE, (nn.y - 0.6) * 3.5);
+    const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3;
+    const isIce = [a, b, c].filter((q) => q.ice).length >= 2;
+    const hueco = (a.hueco + b.hueco + c.hueco) / 3;
+    const jit = (hash(Math.round(x), Math.round(y * 2), Math.round(z), 9) - 0.5) * 0.06;
+    const n1 = noise3(x * 0.07, y * 0.05, z * 0.07, 19);
+    const nieve = (a.nieve + b.nieve + c.nieve) / 3;
+    const costa = a.mar || b.mar || c.mar;
+    if (costa && !isIce && Math.max(a.y, b.y, c.y) < 9) {
+      // The coast: an ice foot frozen to the strandflat's edge (white over the water, turquoise under it), as the caps'.
+      tmp.copy(y > 0 ? NIEVE_SOMBRA : HIELO_AZUL).lerp(SUBMARINO, Math.min(0.8, Math.max(0, -y / 10)));
+    } else if (y < -0.4) tmp.copy(isIce ? HIELO_HONDO : ROCA).lerp(isIce ? new THREE.Color(0x0d3341) : SUBMARINO, Math.min(1, -y / 20));
+    else if (isIce) {
+      // The glacier: snow where it is gentle, crevasses across its flow (blue); its icefall and front, blue ice in steps.
+      const along = (x - MACIZO.glaciar.a.x) * 0.6 + (z - MACIZO.glaciar.a.z) * 0.8;
+      const grieta = Math.sin(along * 0.5 + noise3(x * 0.1, 0, z * 0.1, 3) * 4) > 0.8;
+      if (nn.y > 0.8) tmp.copy(grieta ? GRIETA : NIEVE).lerp(NIEVE_SOMBRA, grieta ? 0 : 0.2 * n1);
+      else if (nn.y > 0.5) tmp.copy(NIEVE_SOMBRA).lerp(HIELO_AZUL, grieta ? 0.8 : 0.45);
+      else tmp.copy(HIELO_AZUL).lerp(HIELO_HONDO, Math.min(1, 0.25 + (hash(Math.round(y * 1.2), 0, 0, 5) - 0.5) * 0.4 + (y < 6 ? 0.2 : 0)));
+    } else if (nieve > 0.1) tmp.copy(NIEVE).lerp(NIEVE_SOMBRA, Math.min(1, (1 - nn.y) * 1.6 + (y < 4 ? 0.2 : 0)));
     else {
-      // The layers: bands of darker and lighter rock, with snow caught on the steps of each; and the gullies down the
-      // cliffs, white with the snow that slides into them (the photo's streaks).
-      const capa = Math.floor(y / 3.2 + noise3(a.x * 0.03, 0, a.z * 0.03, 11) * 0.8);
-      tmp.copy(capa % 2 ? ROCA : ROCA_CLARA);
-      if (capa % 5 === 0) tmp.lerp(new THREE.Color(0x5a4a3e), 0.5);
-      const ang = Math.atan2(a.z - MACIZO.z, a.x - MACIZO.x);
-      const canal = noise3(Math.cos(ang) * 9, y * 0.02, Math.sin(ang) * 9, 13);
-      if (canal > 0.62) tmp.lerp(NIEVE_SOMBRA, Math.min(0.9, (canal - 0.62) * 5));
-      if (nn.y > 0.35) tmp.lerp(NIEVE, (nn.y - 0.35) * 1.2);
+      // The rock's layers (flat-lying beds: darker and lighter bands, now and then a brown one).
+      const capa = Math.floor(y / 4.5 + noise3(x * 0.02, 0, z * 0.02, 11) * 1.2);
+      tmp.copy(capa % 2 ? CAPA_OSCURA : ROCA_CLARA);
+      if (capa % 5 === 0) tmp.lerp(CAPA_PARDA, 0.6);
+      // The couloirs: snow in the hollows down the faces (the photos' white streaks); a dusting near the snow's edge.
+      if (hueco > 0.6) tmp.lerp(NIEVE_SOMBRA, Math.min(0.92, (hueco - 0.6) * 0.5));
+      const canal = noise3(x * 0.11, y * 0.012, z * 0.11, 13);
+      if (canal > 0.6) tmp.lerp(NIEVE_SOMBRA, Math.min(0.9, (canal - 0.6) * 4));
+      if (nieve > -0.06) tmp.lerp(NIEVE_SOMBRA, (nieve + 0.06) * 5);
     }
     tmp.offsetHSL(0, 0, jit);
     for (const q of [a, b, c]) {
@@ -103,16 +116,13 @@ export function macizoGeometry(): THREE.BufferGeometry {
       cols.push(tmp.r, tmp.g, tmp.b);
     }
   };
-  // The top: a fan round the centre.
-  const c0 = { x: MACIZO.x, y: alturaMacizo(MACIZO.x, MACIZO.z) ?? 0, z: MACIZO.z, ice: false };
-  for (let i = 0; i < N; i++) face(c0, pts[1]![i]!, pts[1]![(i + 1) % N]!);
-  for (let j = 1; j < M; j++)
-    for (let i = 0; i < N; i++) {
-      const i2 = (i + 1) % N;
-      // (Odd rows are offset by half a step: triangles that alternate, like the mountains round the fjord.)
-      const A = pts[j]![i]!, B = pts[j]![i2]!, C = pts[j + 1]![i]!, D = pts[j + 1]![i2]!;
-      face(A, C, B);
-      face(B, C, D);
+  for (let j = 0; j + 1 < nz; j++)
+    for (let i = 0; i + 1 < nx; i++) {
+      const A = N(i, j), B = N(i + 1, j), C = N(i, j + 1), D = N(i + 1, j + 1);
+      const land = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)].filter((h) => !Number.isNaN(h)).length;
+      if (!land) continue;
+      face(A, B, C);
+      face(D, C, B);
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

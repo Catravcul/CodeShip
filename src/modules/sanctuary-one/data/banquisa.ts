@@ -1,8 +1,9 @@
-import { ANILLO_ANACONDA, LOBES, lobeRadius, onLand } from "./site";
+import { LOBES, lobeRadius, onLand } from "./site";
+import { CANALES_BANQUISA, POLINIA, aCanal } from "./canales";
 import { GLOBE } from "./globo";
 import { landscape, type LandItem } from "./paisaje";
 import { BERGS, bergHalf } from "./iceberg";
-import { ALCANCE_MACIZO, MACIZO } from "./macizo";
+import { tocaMacizo } from "./macizo";
 
 /**
  * THE POLYNYA AND ITS PACK ICE (K9, Berón 2026-12-16 04:17: «tenemos más área para que el ártico quede a detalle»): the
@@ -15,9 +16,11 @@ import { ALCANCE_MACIZO, MACIZO } from "./macizo";
  * ring stay open: the anaconda comes in by one of them to receive the pig (K2) and the marine ones go out by them to
  * the trees (viajes.ts). Ours: where, how many, how wide (deterministic); the kinds of ice and their sizes, real.
  */
+export { CANALES_BANQUISA, aCanal };
+
 export const BANQUISA = {
   /** The polynya's radius round the sphere's axis: its mouth on the sea plus open water round it, m. */
-  polinia: GLOBE.neckWide / 2 + 40,
+  polinia: POLINIA,
   /** The flaw lead between the pack and the fast ice or the shore, m. */
   lead: 26,
   /** Half the width of the open lead along each channel out to the ring, m: the anaconda's body is 43 m wide at the floes' depth (3 m; site.ts ANILLO_ANACONDA), and 10 m to spare. */
@@ -37,44 +40,6 @@ function rng(seed: number): (a: number, b: number) => number {
     s = (s * 1664525 + 1013904223) >>> 0;
     return a + ((s >>> 8) / 0x1000000) * (b - a);
   };
-}
-
-/** The channels between the caps open to the ring (as viajes.ts CANALES): their middle angles, rad. */
-export const CANALES_BANQUISA: readonly number[] = (() => {
-  const free: number[] = [];
-  for (let a = 0; a < 360; a += 1) {
-    const r = (a * Math.PI) / 180;
-    let ok = true;
-    for (let d = 0; d <= ANILLO_ANACONDA.r && ok; d += 2) if (onLand(ANILLO_ANACONDA.x + d * Math.cos(r), ANILLO_ANACONDA.z + d * Math.sin(r))) ok = false;
-    if (ok) free.push(a);
-  }
-  const groups: number[][] = [];
-  for (const a of free) {
-    const g = groups[groups.length - 1];
-    if (g && a - g[g.length - 1]! <= 1) g.push(a);
-    else groups.push([a]);
-  }
-  return groups.map((g) => (((g[0]! + g[g.length - 1]!) / 2) * Math.PI) / 180);
-})();
-
-/** How far in from the ring's centre the anaconda leaves the channel's radius for the sphere (s1-anaconda.ts ADENTRO), m. */
-const ADENTRO = 200;
-
-/** How far (x, z) is from the open lead of the nearest channel (the ray from the ring's centre and its way to the sphere), m. */
-export function aCanal(x: number, z: number): number {
-  let best = Infinity;
-  const seg = (ax: number, az: number, bx: number, bz: number) => {
-    const dx = bx - ax, dz = bz - az;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    return Math.hypot(x - ax - dx * t, z - az - dz * t);
-  };
-  for (const a of CANALES_BANQUISA) {
-    const fx = ANILLO_ANACONDA.x + Math.cos(a) * ANILLO_ANACONDA.r, fz = ANILLO_ANACONDA.z + Math.sin(a) * ANILLO_ANACONDA.r;
-    // Along the channel in to `ADENTRO` from the ring's centre, and from there to the sphere's axis (her way, s1-anaconda.ts).
-    const ix = ANILLO_ANACONDA.x + Math.cos(a) * ADENTRO, iz = ANILLO_ANACONDA.z + Math.sin(a) * ADENTRO;
-    best = Math.min(best, seg(fx, fz, ix, iz), seg(ix, iz, GLOBE.x, GLOBE.z));
-  }
-  return best;
 }
 
 /** How far (x, z) is from the nearest ice or land (a cap, the glacier, the coast), m, up to `max`. */
@@ -115,9 +80,8 @@ function hacerBanquisa(): LandItem[] {
   const puestos: { x: number; z: number; r: number }[] = landscape()
     .filter((q) => q.sea)
     .map((q) => ({ x: q.x, z: q.z, r: q.model === "growler" ? 3 : q.model === "bergy-bit" ? 6 : bergHalf(BERGS.find((b) => b.id === q.model) ?? BERGS[0]!) }));
-  // The massif of the middle (macizo.ts, Berón 2026-12-17): no pack ice under the mountain.
-  puestos.push({ x: MACIZO.x, z: MACIZO.z, r: ALCANCE_MACIZO });
-  const libre = (x: number, z: number, r: number) => puestos.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + r + 2);
+  // The mountains of the middle (macizo.ts, Berón 2026-12-17): no pack ice on them.
+  const libre = (x: number, z: number, r: number) => puestos.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + r + 2) && !tocaMacizo(x, z, r);
   const S = BANQUISA.paso;
   const G = 0.75 * S;
   const span = Math.ceil(300 / (0.75 * S));

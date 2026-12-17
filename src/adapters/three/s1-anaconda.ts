@@ -82,7 +82,7 @@ const MARGEN = 20;
  * The channel between the caps she goes in by: of those whose way in from her circle is clear of the trees and the
  * icebergs, the widest (its narrowest free width, measured across it).
  */
-const CANAL = (() => {
+export const CANAL = (() => {
   let best = CANALES[0] ?? 0;
   let ancho = -1;
   for (const c of CANALES) {

@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -44,6 +44,15 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "El Serengeti, Tanzania (2,3° S, 34,8° E; UNESCO, sitio 156)",
     geo: { lat: -2.3, lon: 34.8, r: 1 },
     carga: "s1-sabana",
+  },
+  {
+    id: "selva",
+    nivel: "terrestre",
+    nombre: "La selva amazónica (Mamirauá)",
+    desc: "La várzea: el bosque que se inunda 10-12 m cada año, el río de aguas blancas, el lago con las victorias regias y la anaconda.",
+    donde: "Reserva Mamirauá, entre el Solimões y el Japurá, Amazonas, Brasil (2,3° S, 65,7° O; sitio Ramsar 623)",
+    geo: { lat: -2.27, lon: -65.68, r: 1 },
+    carga: "s1-selva",
   },
   {
     id: "nave",
@@ -107,6 +116,15 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "El Sol (su distancia, sin escala)",
     geo: { lat: 35, lon: -150, r: 1.9 },
     carga: "s8",
+  },
+  {
+    id: "ring",
+    nivel: "sol",
+    nombre: "El edificio del ring",
+    desc: "Donde Doménica despierta del sueño del Sol: la arena con el octágono de MMA y, tras su puerta, el restaurante con la cocina en el centro.",
+    donde: "En una ciudad de la Tierra (por definir, Berón); su punto, provisional, en Manaos",
+    geo: { lat: -3.1, lon: -60.0, r: 1 },
+    carga: "edificio-ring",
   },
 ];
 

@@ -1,0 +1,36 @@
+# La selva amazónica del santuario 1 (Mamirauá)
+
+Berón, 2026-12-17: «a sanctuary1 se le debe agregar la selva amazónica y la anaconda se mudaría allí… recrear un lugar
+real… muchísima vegetación y ríos y humedad y sol».
+
+## El lugar elegido
+
+**Reserva de Desarrollo Sostenible Mamirauá** (Amazonas, Brasil; 2°16′ S, 65°41′ O): la várzea (bosque que se inunda)
+mejor estudiada del Amazonas, con el Instituto Mamirauá investigando allí desde 1990 y sitio Ramsar 623. Tiene todo lo
+pedido: el Solimões y el Japurá, lagos, bosque, sol y aire húmedo, y su rasgo único: **el agua sube 10–12 m cada año**
+(ficha Ramsar), lo que marca cada tronco. Fuentes en `modules/selva/data/mamiraua.ts`.
+
+Otras candidatas: la Reserva Ducke (Manaos), con la flora mejor catalogada (pero tierra firme, sin grandes ríos ni lagos
+con victorias regias), y Tambopata/Manu en Perú. Mamirauá gana por agua, anaconda y lagos.
+
+## Qué hay (`src/selva.ts`, dominio `modules/selva/domain/varzea.ts`)
+
+400 × 400 m (la disposición de cada parte es nuestra; las formas, de las fuentes):
+
+- El **paraná** de aguas blancas (café con leche por el sedimento andino) en meandro, con praderas flotantes de capim.
+- El **lago de várzea**, oscuro y quieto, con **victorias regias** (hoja con borde rojizo vuelto hacia arriba, flores
+  blancas y rosas).
+- El **dique natural** (restinga alta) junto al canal, más alto y seco, y el **chavascal** bajo hacia el lago.
+- El bosque por capas: **sumaúmas** emergentes (~50 m, con contrafuertes), el dosel de la várzea alta (~28 m),
+  **embaúbas** (Cecropia) pioneras en las orillas, **açaí** en matas de varios tallos y **murumuru**, árboles jóvenes del
+  estrato medio, sotobosque con heliconias, lianas.
+- **La marca de la crecida** en cada tronco (la banda de barro hasta el agua alta del año).
+- Neblina (niebla exponencial verdosa) y sol tropical.
+- **La anaconda**: nada despacio por el lago con el lomo y los ojos fuera.
+
+## La anaconda (decisión pendiente, Berón)
+
+La anaconda protectora del glaciar mide 3,5 km y 160 m de grosor (su escala de guardiana): no cabe en un bosque de 30 m.
+Aquí nada una anaconda verde de 9,2 m (4,6 m real × 2, la regla de fauna exterior). En el glaciar sigue la guardiana,
+porque el nacimiento del lechón (emblema) depende de ella. Por decidir: si la guardiana entera se muda (podría nadar el
+Solimões real, de 1–3 km de ancho) y si el lechón y su esfera de agua se mudan con ella (docs/pendientes.md Q4).

@@ -9,7 +9,7 @@ import type { MicroDatos } from "@modules/microcosmos/data/tipos";
 import { PASOS_DIALOGO } from "@modules/microcosmos/data/retos-academia";
 import { academiaWorld, estaEn, K, lugar, ruta, stairRects, usarMicrocosmos, zonaAt, zonaLabel } from "@modules/microcosmos/application/mundo";
 import { Batch, doric, drawThing, drawWall, M, roofOf } from "./adapters/three/academia-art";
-import { acabada, avanzar, START, type EstadoHistoria } from "@modules/microcosmos/domain/historia";
+import { abiertos, acabada, avanzar, START, type EstadoHistoria } from "@modules/microcosmos/domain/historia";
 import { ageAt, lineAt, papelPorEdad, spanOf, tallaPorEdad, tramoAt, type Papel, type Quehacer, type Vida } from "@modules/microcosmos/domain/vida";
 import { procedureReto, type Reto } from "@modules/sanctuary-one/application/challenges";
 import type { Procedure, Reward } from "@modules/sanctuary-one/data/retos";
@@ -736,9 +736,19 @@ export class AcademiaMicro {
   // --- Her, the story and its challenges --------------------------------------------------------------------------
   private storyTick(): void {
     if (this.challenge) return;
-    const step = D.HISTORIA[this.story.step];
     const x = this.body.x / K;
     const z = this.body.z / K;
+    // «Misiones libres» (Berón 2026-12-17): any step not done, by its place.
+    const libre = settings.value.misionesLibres;
+    if (libre) {
+      const before = this.story;
+      const at = abiertos(D.HISTORIA, this.story).find((i) => estaEn(D.HISTORIA[i]!.at, x, z));
+      const aqui = this.story.aqui;
+      if (aqui !== undefined && this.story.there && !estaEn(D.HISTORIA[aqui]!.at, x, z)) this.story = avanzar(D.HISTORIA, this.story, { kind: "sale", at: D.HISTORIA[aqui]!.at }, true);
+      if (at !== undefined && !this.story.there) this.story = avanzar(D.HISTORIA, this.story, { kind: "llega", at: D.HISTORIA[at]!.at }, true);
+      if ((this.story.hechos?.length ?? 0) !== (before.hechos?.length ?? 0)) this.stepDone();
+    }
+    const step = libre ? undefined : D.HISTORIA[this.story.step];
     if (step) {
       const here = estaEn(step.at, x, z);
       const before = this.story;
@@ -747,7 +757,7 @@ export class AcademiaMicro {
       if (this.story.step !== before.step) this.stepDone();
     }
     // The orange button: the step's challenge where it is, or the cart when it is at hand.
-    const cur = D.HISTORIA[this.story.step];
+    const cur = D.HISTORIA[libre && this.story.there && this.story.aqui !== undefined ? this.story.aqui : this.story.step];
     const cartNear = !this.riding && Math.hypot(this.cart.position.x - this.body.x, this.cart.position.z - this.body.z) < 3.2 * K;
     // …or a talk with whoever of the story's people is at hand (their dialogue, a challenge too).
     const talk = cartNear ? undefined : this.people.find((p) => D.DIALOGOS[p.id] && p.g.visible && Math.hypot(p.g.position.x - this.body.x, p.g.position.z - this.body.z) < 2.2 * K);
@@ -823,7 +833,8 @@ export class AcademiaMicro {
     }
     for (const e of D.EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(planLabel((e.x0 + e.x1) / 2, e.z0 - 2, e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]!, 1));
     parts.push(`<circle cx="${D.PORTAL.x}" cy="${D.PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/>${planLabel(D.PORTAL.x, D.PORTAL.z - 8, "Portal", 1)}`);
-    const states = stepStates(D.HISTORIA.length, this.story.step);
+    const libres = settings.value.misionesLibres ? new Set(abiertos(D.HISTORIA, this.story)) : undefined;
+    const states = libres ? D.HISTORIA.map((_, i) => (libres.has(i) ? ("now" as const) : ("done" as const))) : stepStates(D.HISTORIA.length, this.story.step);
     this.missions.open({
       title: `Misiones · ${D.FECHA.label}`,
       plan: { box: { x: -D.HALF, z: -D.HALF, w: D.HALF * 2, h: D.HALF * 2 }, ground: "#cdbb8e", svg: parts.join("") },
@@ -870,17 +881,18 @@ export class AcademiaMicro {
   }
 
   private openReto(id: string): void {
-    const withId = D.HISTORIA[this.story.step]?.with;
+    const libre = settings.value.misionesLibres;
+    const withId = D.HISTORIA[libre && this.story.aqui !== undefined ? this.story.aqui : this.story.step]?.with;
     const partner = this.people.find((p) => p.id === withId && !p.way && p.g.position.distanceTo(this.rig.position) < 14);
     if (partner) this.talking = partner;
     this.open(
       D.RETOS[id]!,
       (ok, r) => {
         this.talking = undefined;
-        const before = this.story.step;
-        this.story = avanzar(D.HISTORIA, this.story, { kind: "reto", id, ok });
+        const before = this.story;
+        this.story = avanzar(D.HISTORIA, this.story, { kind: "reto", id, ok }, libre);
         if (ok) this.say(`${r.chore.title}: hecho. ${this.host.reward(r.reward)}`, 5);
-        if (this.story.step !== before) this.stepDone();
+        if (this.story.step !== before.step || (this.story.hechos?.length ?? 0) !== (before.hechos?.length ?? 0)) this.stepDone();
       },
       partner,
     );

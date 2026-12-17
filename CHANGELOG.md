@@ -3,6 +3,12 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-17
+- **La selva amazónica del 1, Mamirauá** (Berón: «la selva amazónica y la anaconda se mudaría allí… un lugar real»): la várzea con el paraná de aguas blancas, el lago con victorias regias, sumaúmas, dosel, embaúbas, açaí, murumuru, lianas, la marca de la crecida de 10–12 m en los troncos, neblina y sol; la anaconda nada en el lago. Escenario propio del mapa del mundo. [selva-amazonica.md](docs/design/selva-amazonica.md)
+- **El edificio del ring y el restaurante, por compartimentos** (Berón: «un compartimento será el ring y otro el restaurante… por una puerta»): el octágono de MMA a tamaño real con su público, jueces y focos; tras la puerta, el restaurante con la barra-cocina en el centro. [ring-combate.md](docs/design/ring-combate.md)
+- **Del lago estelar al ring, y el reto de posturas** (Berón: «se colocaría sobre domenica una silueta… flechas en los ejes… el codo se tendría que doblar»): el lago era un sueño; despierta en un mata leão, se zafa, devuelve golpes, campana; el asalto 2 es su primera misión: mover 6 puntos de su cuerpo con flechas (los huesos siguen por IK) hasta encajar en la silueta; luego saluda a Kushal. [ring-combate.md](docs/design/ring-combate.md)
+- **Misiones libres** (Berón: «misiones-libres en modo "on" no existe orden»): interruptor de la portada; la iniciación del glaciar y las historias del microcosmos se hacen en cualquier orden, con un punto luminoso en cada paso abierto.
+
 ## 2026-12-16
 - **La tarjeta de la abeja, siguiéndola desde «Personajes»** (PX-51): la abeja que sigues cuenta como cerca (su tarjeta se abre con el botón naranja); ir a otro sitio por el Mapa o Tareas deja de seguirla; la estela del kraken, 5× más barata (misma respuesta; CI pasaba de 60 s).
 - **Los emblemas, cerca de su guardián; el Mapa te deja con ellos** (O16; Berón: «los emblemas deben estar CERCA… lo SIGUE hasta que el jugador use el stick»): cada emblema juega junto a la cabeza de su guardián (la abeja a ~40 m del dragón, antes ~1 km; el cangrejo delante del manto del kraken); «Personajes» y las filas de guardián y emblema del Mapa llevan junto a él y vas con él hasta que mueves el joystick, que se pone ámbar con «Siguiendo»; «La abeja» ya no lleva a la Residencia; el botón de la compuerta del fondo, solo junto a ella ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md#o16-2026-12-16-cerca-de-su-guardián-y-con-él-desde-el-mapa)).

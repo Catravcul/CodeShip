@@ -39,6 +39,8 @@ export interface PoseAngles {
   elbow: [number, number]; // − bends the forearm forward
   hip: [number, number]; // − leg forward, + leg back
   knee: [number, number]; // + bends the knee
+  /** Optional: the leg opened out (+ left, − right; the fight's stances, modules/combate). */
+  hipZ?: [number, number];
 }
 
 const STAND: PoseAngles = { rootY: 0.95, rootX: 0, torso: 0, headX: 0, headY: 0, headZ: 0, shoulderX: [0, 0], shoulderZ: [0.08, -0.08], elbow: [0, 0], hip: [0, 0], knee: [0, 0] };
@@ -575,6 +577,8 @@ export class CubeFigure {
     c.headY = lerp(c.headY, t.headY);
     c.headZ = lerp(c.headZ, t.headZ);
     for (const key of ["shoulderX", "shoulderZ", "elbow", "hip", "knee"] as const) for (const i of [0, 1] as const) c[key][i] = lerp(c[key][i], t[key][i]);
+    const hz = (c.hipZ ??= [0, 0]);
+    for (const i of [0, 1] as const) hz[i] = lerp(hz[i], t.hipZ?.[i] ?? 0);
     this.apply();
   }
 
@@ -587,7 +591,7 @@ export class CubeFigure {
     for (const i of [0, 1] as const) {
       this.shoulders[i]!.rotation.set(c.shoulderX[i], 0, c.shoulderZ[i]);
       this.elbows[i]!.rotation.x = c.elbow[i];
-      this.hips[i]!.rotation.x = c.hip[i];
+      this.hips[i]!.rotation.set(c.hip[i], 0, c.hipZ?.[i] ?? 0);
       this.knees[i]!.rotation.x = c.knee[i];
     }
   }

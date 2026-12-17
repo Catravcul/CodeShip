@@ -472,7 +472,9 @@ function moveIceberg(): void {
 function moveAnimals(dt: number): void {
   wildT += dt;
   // K4 (s1-tratos.ts): how each wild animal treats her now (warns, charges, plays), before they move.
-  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying, grimorio.defendiendo());
+  // 2026-12-17 (Berón: «me he acercado a varios osos polares y no me han atacado»): flying with «Volar» no longer calms
+  // them: only out of reach (more than ALTO_M over them, s1-tratos.ts) is she safe; on a carpet she rides past.
+  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying, grimorio.defendiendo());
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();

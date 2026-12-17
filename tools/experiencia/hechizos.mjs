@@ -188,11 +188,16 @@ export async function hechizos(j) {
   await j.stick(".vstick.s3-move", 0, 45, 1500);
   await p.waitForTimeout(400);
   // T54 (D49: «no deja de volar ni aunque toque suelo»): X held all the way down, she touches the floor and keeps flying.
-  await j.hold(S("X"), 7000);
-  await p.waitForTimeout(400);
-  s = await state(p);
-  // What is under her (the floor, or the top of something she flies over).
-  const under = await p.evaluate((b) => window.codeshipS3.grimorio.sueloEn(b.x, b.z, b.y + 0.5), s.body);
+  // (On a slow runner 7 s of frames may not take her all the way down: held again, up to twice, while still above.)
+  let under = 0;
+  for (let k = 0; k < 3; k++) {
+    await j.hold(S("X"), 7000);
+    await p.waitForTimeout(400);
+    s = await state(p);
+    // What is under her (the floor, or the top of something she flies over).
+    under = await p.evaluate((b) => window.codeshipS3.grimorio.sueloEn(b.x, b.z, b.y + 0.5), s.body);
+    if (!s.flying || s.body.y - under < 0.6) break;
+  }
   j.check("T54: bajando hasta tocar lo de debajo no se posa sola: sigue volando a ras (el hechizo sigue activo)", s.flying && s.activos.includes("volar") && Math.abs(s.body.y - under) < 0.6, `y ${s.body.y.toFixed(2)} (debajo ${under.toFixed(2)}) · ${s.flying ? "volando" : "posada"}`);
   await cast(j, "Volar");
   for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);

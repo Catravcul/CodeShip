@@ -24,7 +24,8 @@ medio, el hielo a la deriva. Fuentes y cifras: `modules/polo/data/hinlopen.ts` (
 | **Compartimentos comunes** (la selva ya los usa) | `src/modules/compartimentos/domain/compartimentos.ts` |
 | El dibujo | `src/adapters/three/polo-arte.ts` |
 | La escena y la fauna | `src/polo.ts`, `src/polo-fauna.ts` |
-| La barrera: el whiteout (esfera, la misma mecánica de círculos que la selva) | `protecciones.ts` `LIMITE_POLO` |
+| La barrera: la ventisca (la tormenta de borde del hielo, con techo) | `protecciones.ts` `LIMITE_POLO`, `ProteccionEscena("polo")` |
+| El guardián: el Wendigo, su ronda fuera de la ventisca | `modules/polo/domain/guardian.ts`, `adapters/three/wendigo.ts` |
 
 Lo que se ve es lo que se pisa: témpanos y banquisa se andan, los icebergs y los acantilados son paredes (se suben
 volando), bajo el arco del iceberg pasa el mar.
@@ -152,3 +153,16 @@ muestra el punto de la guarida». En `ui/fauna-window.ts`:
   `apartar` separa los que quedan muy juntos, con una línea a su sitio real. Los nombres van debajo de los puntos.
 - Elegir un punto gira el globo hasta ponerlo delante; un filtro gira al medio de sus sitios (cada sitio una vez), así
   se ven juntos la familia y el padre nómada. Prueba: `ui/fauna-window.test.ts`.
+
+## La ventisca y el guardián (2026-12-17 17:34)
+
+Berón: «en el polo agrega al guardián, y se supone que la barrera debería ser la ventisca no? Me parece que se puso otra
+cosa». Se había puesto el whiteout con la mecánica de la selva (caminar en círculos). Ahora:
+- **La ventisca** (`LIMITE_POLO`, `LimiteNatural`): la misma tormenta de borde que el hielo (O17, `ProteccionEscena`):
+  nieve en la pantalla que crece al acercarse y un empuje que nunca deja llegar al borde (calma 650 m, aviso 20 m,
+  banda 40 m). Con **techo** (calma hasta 450 m, banda 120 m): una esfera también hacia arriba. Con ella llega el
+  whiteout (la niebla blanca sigue a lo que tapa la ventisca). El viento no la mete en una pared. Fuentes: Blizzard,
+  Blowing snow, vientos catabáticos de Austfonna (Skeie y Grønås 2000).
+- **El guardián**: el Wendigo del 1 (el mismo cuerpo, ×776, ~3,6 km) anda su ronda de 1 150 m alrededor del polo,
+  fuera de la ventisca, y vuela con el grimorio como en el glaciar (`Wendigo` acepta ahora su `ruta`). En el Mapa,
+  Personajes, «El Wendigo (guardián)»: lleva volando al otro lado del polo, mirándolo. Prueba: `polo/domain/guardian.test.ts`.

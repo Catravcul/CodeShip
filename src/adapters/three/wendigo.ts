@@ -78,6 +78,8 @@ export class Wendigo {
     private readonly escala: number,
     /** Where it holds out its hand when it waits for a newborn (the globe's foot, on the sea). */
     private readonly mano = { x: 0, z: 0 },
+    /** Where its guard takes it at its clock (default: the glacier's ring; the polo gives its own, outside the ventisca). */
+    private readonly ruta: (t: number) => { x: number; z: number; rumbo: number } = dondeWendigo,
   ) {
     this.root.name = "wendigo";
     const piel = mat(0x5b4444, { roughness: 0.75 });
@@ -380,7 +382,7 @@ export class Wendigo {
     const vuelo = this.vuelo;
     const rec = this.recoge;
     const h = vuelo * (WENDIGO.vueloM.value + alto * 0.3) - rec * alto * 0.12;
-    const d = dondeWendigo(this.guardia.t);
+    const d = this.ruta(this.guardia.t);
     this.pos.set(d.x, h, d.z);
     this.root.position.copy(this.pos);
     // Facing along its way (anticlockwise); receiving, it turns to the globe.

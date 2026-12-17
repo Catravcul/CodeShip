@@ -319,36 +319,59 @@ const SELVA_P: Proteccion = {
   },
 };
 
-// ── El santuario 1, el polo: el whiteout ─────────────────────────────────────────────────────────────────────────────────
+// ── El santuario 1, el polo: la ventisca ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * El polo (escenario `polo`, el estrecho de Hinlopen): una esfera alrededor del centro del trozo que cabe sus seis
- * secciones (la más lejana, Alkefjellet, a ~525 m), su fauna y sus hábitats (el nunatak y las madrigueras, a ≤ 640 m); el tope, en el borde de lo que se pisa (700 m).
+ * secciones (la más lejana, Alkefjellet, a ~525 m), su fauna y sus hábitats (el nunatak y las madrigueras, a ≤ 640 m);
+ * el tope, en el borde de lo que se pisa (~700 m). Berón 2026-12-17 17:34: «se supone que la barrera debería ser la
+ * ventisca»: la misma tormenta de borde que el hielo (O17: empuje que nunca deja llegar + nieve en la pantalla), con
+ * techo, para que sea una esfera también hacia arriba (sobre los 100 m de Alkefjellet y el nunatak).
  */
-export const LIMITE_POLO: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 650, bandaAviso: 25, bandaGiro: 25, giroMax: 0.8 };
+export const LIMITE_POLO: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 650,
+  bandaAviso: 20,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 40,
+  techoCalma: 450,
+  bandaTecho: 120,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.35,
+  pasoTorbellino: 60,
+  anchoTorbellino: 10,
+};
 
 const POLO_P: Proteccion = {
   id: "polo",
   santuario: 1,
-  nombre: "El whiteout (la luz blanca)",
+  nombre: "La ventisca del estrecho",
   estado: "hecha",
   tipo: "natural",
-  que: "una esfera sin pared: hacia el borde baja la niebla del hielo y todo se vuelve blanco, sin horizonte ni sombras; el rumbo se tuerce sin notarlo hasta caminar en círculo y quien sigue recto sale al mismo hielo por donde entró, mirando al centro",
-  porque: "en el hielo el borde de verdad es el whiteout: con nubes bajas y nieve la luz se difunde igual por todas partes, desaparecen el horizonte y el relieve, y quien camina sin referencias va en círculos",
+  que: "una esfera sin pared: hacia el borde el viento levanta la nieve del hielo, que corre a ras del suelo y luego lo tapa todo; la ventisca empuja de vuelta hacia el centro, cada vez más fuerte, en el hielo, en el agua y en el aire, y nunca deja llegar al borde",
+  porque: "en Svalbard el borde de verdad es la ventisca: el viento del este cae del casquete de Austfonna y se encauza por el estrecho de Hinlopen, levanta la nieve y con ella llega el whiteout, sin horizonte ni relieve",
   fenomenos: [
-    fact("el whiteout: con cielo cubierto sobre nieve la luz llega igual de todas partes; no se ven el horizonte, las sombras ni el relieve", "real", W("Whiteout_(weather)")),
-    fact("la niebla de advección del verano ártico: aire húmedo sobre el hielo frío y el agua a −1,8 °C; cubre el borde del hielo muchos días de julio y agosto", "real", `${W("Fog")} (niebla de advección); Tjernström et al. 2015, «Warm-air advection, air mass transformation and fog causes rapid ice melt», Geophysical Research Letters 42: 5594`),
-    fact("sin referencias quien camina va en círculos", "real", "Souman et al. 2009, «Walking straight into circles», Current Biology 19: 1538–1542"),
-    fact("la esfera, sus bandas y que se vuelva a entrar por donde se salió", "ficcion", "nuestro (como la selva; Berón 2026-12-17: «el área debe estar limitada como una esfera»)"),
+    fact("la ventisca (blizzard) y el «whiteout»: nieve soplada que baja la visibilidad a menos de 400 m, hasta no ver el horizonte ni el suelo", "real", `${W("Blizzard")}; ${W("Whiteout_(weather)")}`),
+    fact("vientos catabáticos del casquete de Austfonna, y el viento encauzado por los estrechos de Svalbard (más fuerte que en mar abierto)", "real", `${W("Katabatic_wind")}; Skeie y Grønås 2000, «Strongly stratified easterly flows across Spitsbergen», Tellus A 52 (5)`),
+    fact("la nieve que el viento arrastra a ras del suelo (drifting snow) y la que levanta por encima de los ojos, ~2 m (blowing snow), que tapa la vista", "real", W("Blowing_snow")),
+    fact("la esfera, su techo y que nunca deje llegar al borde", "ficcion", "nuestro (Berón 2026-12-17: «el área debe estar limitada como una esfera»; 17:34: «la barrera debería ser la ventisca»)"),
+    exagerado("el viento"),
   ],
-  circulos: LIMITE_POLO,
+  limite: LIMITE_POLO,
   textos: {
     lado: {
-      1: "(Baja la niebla del hielo y se borra el horizonte) La protección del santuario: el whiteout; los animales no pasan de aquí",
-      2: "(Todo es blanco: ni sombras ni suelo… juraría que voy recto)",
-      3: "(¿No es este el mismo témpano?) El whiteout te ha devuelto",
+      1: "Nieve a ras del suelo: la protección del santuario; los animales no pasan de aquí.",
+      2: "Ventisca: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Ventisca cerrada: más allá no se pasa.",
+    },
+    arriba: {
+      1: "Arriba la nieve sopla: la protección del santuario también es un techo; los animales no pasan de aquí.",
+      2: "Ventisca en lo alto: te baja de vuelta.",
+      3: "Ventisca cerrada: más arriba no se pasa.",
     },
   },
+  paleta: { polvo: [0.93, 0.96, 1], chispa: [0.7, 0.85, 1] },
+  tormenta: { tipo: "nieve", vetas: [1, 1, 1], velo: [0.88, 0.91, 0.95], caida: 0.35, rapidez: 1.8, largo: 0.16 },
 };
 
 const PLANTA: Proteccion = {

@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
-import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { agua as aguaPolo, bordeAlkefjellet, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
 import { enGuaridaOso, guaridaOso } from "@modules/polo/domain/habitats";
-import { hogaresPolo } from "@modules/polo/domain/hogares";
+import { capacidad, hogaresPolo } from "@modules/polo/domain/hogares";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 import { COMPARTIMENTOS_POLO, SECCIONES_POLO, type SeccionPolo } from "@modules/polo/domain/secciones";
 import { solReal } from "@modules/polo/domain/sol";
 import type { Ventana } from "@modules/compartimentos/domain/compartimentos";
@@ -187,7 +188,8 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     paseo.poner(x + r, z, Math.atan2(r, 0));
   }
 
-  return {
+  const siguiendo = new Seguimiento();
+  const api = {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
@@ -209,6 +211,13 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
         calving.empezar(z);
         proximoBloque = t + 70 + h01(3, t) * 120;
         if (Math.abs(paseo.x - frenteGlaciar(z)) < 400) o.say("¡Crac! Un bloque se desprende del frente del glaciar", 4);
+      }
+      // Following one from the Fauna window (tasks/application/seguir.ts): with it, the same gap, until she moves (her
+      // walk then sets her height: on the ice, swimming in the sea).
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      if (sigo?.en) {
+        paseo.x = sigo.en.x;
+        paseo.z = sigo.en.z;
       }
       paseo.frame(dt, m);
       barrera(dt);
@@ -277,5 +286,47 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       fijarHora: (h: number) => void (hora = h),
       fauna,
     },
+    siguiendo: () => siguiendo.activo,
+    vistaFauna: (): VistaFauna => ({
+      titulo: "El polo: una familia por animal",
+      radio: LIMITE_POLO.radioCalma,
+      fondo: (x, z) => COLOR_MAPA[lugar(x, z)],
+      hogares: () =>
+        hogaresPolo().map((h) => ({ id: `hogar:${h.especie}`, especie: h.especie, nombreEspecie: nombreDe(h.especie), nombre: h.nombre, desc: h.desc, padre: h.padre, caben: capacidad(h).caben, x: h.x, z: h.z })),
+      animales: () => fauna.lista().map((a) => ({ ...a, nombreEspecie: nombreDe(a.especie) })),
+      ella: () => ({ x: paseo.x, z: paseo.z }),
+      ir: (id) => irAnimal(id),
+      seguir: (id) => {
+        irAnimal(id);
+        const a = fauna.lista().find((q) => q.id === id);
+        if (a) siguiendo.empezar(`${nombreDe(a.especie)}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+      },
+    }),
   };
+  /** «Ir» from the Fauna window: to a home (the Mapa's own way) or beside an animal, as far as its kind's mother allows. */
+  function irAnimal(id: string): void {
+    siguiendo.parar();
+    if (id.startsWith("hogar:")) return api.ir(`fauna:${id.slice(6)}`);
+    const especie = id.split(":")[0]!;
+    const h = hogaresPolo().find((q) => q.especie === especie);
+    if (especie === "oso-polar" && !id.endsWith(":padre")) return api.ir("fauna:oso-polar");
+    const p = fauna.posDe(id);
+    if (!p || !h) return;
+    ponerJunto(p.x, p.z, id.endsWith(":padre") ? (especie === "oso-polar" ? 70 : 30) : h.vistaM);
+    const s = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
+    if (s !== seccion) abrir(s);
+  }
+  return api;
 }
+
+const nombreDe = (especie: string): string => FAUNA_POLO.find((f) => f.id === especie)?.nombre ?? especie;
+const COLOR_MAPA: Readonly<Record<Lugar, string>> = {
+  mar: "#1a557a",
+  banquisa: "#e6eff3",
+  tempano: "#c4dbe6",
+  iceberg: "#7fcbe3",
+  acantilado: "#34312e",
+  pedrera: "#6f6658",
+  glaciar: "#f7fbff",
+  playa: "#8b8270",
+};

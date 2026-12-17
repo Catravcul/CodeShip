@@ -85,12 +85,32 @@ tamaño van las crías; `polo-fauna.ts` dibuja las familias cuyo hogar cae en la
 | Reno | hembra + cría + añojo | la tundra de musgo de Torellneset, con una cuerna mudada |
 
 La colonia de miles de araos se quitó (una familia por especie). El Mapa tiene la categoría «Fauna» (una entrada por
-animal; deja a la distancia a la que la madre no carga); sustituye a «Hábitats» y al «oso» de Personajes. Tratos reales
+animal; también la ventana «Fauna», abajo; deja a la distancia a la que la madre no carga); sustituye a «Hábitats» y al «oso» de Personajes. Tratos reales
 (la osa acecha, la morsa farolea). Guardas: `fauna-escenarios.test.ts`, `especies-en-escena.test.ts`, `hogares.test.ts`.
+
+## Fase 2: el padre fuera, el sitio de cada hogar y la ventana «Fauna» (2026-12-17 15:44)
+
+Berón: «las familias… donde el padre podría estar fuera del hogar, ya sea cerca o sea nómada… verificar si las áreas
+ya son lo suficientemente grandes… su propia modal y botón… un mapa que muestra las posiciones de animales y hogares…
+un tooltip con el botón para ir». En `hogares.ts`: `padre` (por qué está donde está), `fuera` (cerca: su sitio; nómada:
+la vuelta que recorre, `dondeFuera`) y `areaM`/`m2PorMiembro` con `capacidad()`.
+
+- Padre en casa: arao, gaviota marfil, zorro (ya estaban). Fuera y cerca: foca (su respiradero, su territorio), morsa
+  (los machos en la playa de Torellneset), reno (solo en la punta del cabo). Nómada: oso (vuelta de 320 m por la
+  banquisa y el estrecho), beluga (con los machos), jorobada (un macho que come solo), orca (el padre, con el grupo de
+  su madre). Los nómadas están siempre (no dependen de la sección).
+- Sitio: `hogares.test.ts` comprueba que cada hogar cabe a su familia y que los padres andan por sitios de su especie.
+  Hoy caben de sobra (la morsa, 51 en su témpano; la orca, 17; la jorobada, 11): para manadas, el hogar que no llegue se
+  agranda subiendo `areaM`.
+- Ventana «Fauna» (`ui/fauna-window.ts`, botón ▶ «Fauna» del mando o la tecla F; `VistaFauna` en escena-propia.ts): el
+  mapa del escenario con los hogares (cuadrados), cada animal donde está (círculos; el nómada, discontinuo) y ella; la
+  lista de hogares con su padre, lo que cabe y sus miembros. Tocar uno abre su globo con «Ir» y, si es un animal,
+  «Seguir» (`Seguimiento` común: la sigue hasta que mueva el joystick, que dice «Siguiendo»).
 
 ## Pendiente
 
 - La selva aún tiene su propia clase de fauna (`selva-fauna.ts`); juntarla con la del polo en una común.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
+- Manadas (siguiente fase de Berón): varias familias por hogar donde la especie va en grupo.
 - Fuera de la primavera la familia del oso sigue junto a su guarida, y la de la gaviota junto a su nido (en realidad, en el borde del hielo).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.

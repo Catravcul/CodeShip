@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ICEBERGS, type Iceberg } from "@modules/polo/data/hinlopen";
+import { FLORA_POLO, ICEBERGS, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
+import { alturaNunatak, alturaVentisquero, CONO_M, guaridaOso, guaridasFoca, HUECO_M, LAIR, madriguerasZorro, nidosGaviota, NUNATAK, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 import {
   ALTO_ALKEFJELLET,
   ARCO_LUZ,
@@ -207,7 +208,7 @@ export function tempanosLejos(): THREE.InstancedMesh {
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
     // Not over Nordaustlandet's cap (east) nor Spitsbergen's coast (west, far).
-    if (x > 650 || x < -2500) continue;
+    if (x > 650 || x < -2500 || enBanquisa(x, z)) continue;
     const d = 3 + 30 * h01(i, 9) ** 2.2;
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, h01(i, 5) * 6);
     m4.compose(v.set(x, 0.25, z), q, s.set(d, 1, d * (0.6 + 0.4 * h01(5, i))));
@@ -220,16 +221,25 @@ export function tempanosLejos(): THREE.InstancedMesh {
 
 // ── La banquisa ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export function banquisaArte(charcasLiquidas: boolean): THREE.Mesh {
+export function banquisaArte(charcasLiquidas: boolean): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "banquisa";
+  root.add(banquisaTrozo(charcasLiquidas, -MEDIO, 260, -260, MEDIO, 2.5, () => true));
+  // Past the piece, the same sheet on to the horizon (coarse: only seen from afar and from the air).
+  root.add(banquisaTrozo(charcasLiquidas, -4200, 400, -400, 4200, 24, (x, z) => Math.abs(x) > MEDIO - 6 || Math.abs(z) > MEDIO - 6));
+  return root;
+}
+
+function banquisaTrozo(charcasLiquidas: boolean, x0: number, x1: number, z0: number, z1: number, paso: number, aqui: (x: number, z: number) => boolean): THREE.Mesh {
   const c = new THREE.Color();
   const g = campo(
-    -MEDIO,
-    -20,
-    60,
-    MEDIO,
-    2.5,
+    x0,
+    x1,
+    z0,
+    z1,
+    paso,
     (x, z) => {
-      if (!enBanquisa(x, z)) return undefined;
+      if (!aqui(x, z) || !enBanquisa(x, z)) return undefined;
       const k = charca(x, z);
       if (k > 0.6) return charcasLiquidas ? 0.12 : BORDO_BANQUISA - 0.03;
       return BORDO_BANQUISA + 0.06 * ruido(x * 0.4, z * 0.4) + cresta(x, z);
@@ -246,9 +256,7 @@ export function banquisaArte(charcasLiquidas: boolean): THREE.Mesh {
       return c.copy(NIEVE).lerp(HIELO_AZUL, 0.06 + 0.1 * ruido(x * 0.08, z * 0.08) + (cresta(x, z) > 0.3 ? 0.18 : 0));
     },
   );
-  const m = new THREE.Mesh(g, std(0xffffff, { vertexColors: true, roughness: 0.6, emissive: 0x0b2a3a, emissiveIntensity: 0.2 }));
-  m.name = "banquisa";
-  return m;
+  return new THREE.Mesh(g, std(0xffffff, { vertexColors: true, roughness: 0.6, emissive: 0x0b2a3a, emissiveIntensity: 0.2 }));
 }
 
 // ── Los icebergs ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -361,7 +369,7 @@ export function alkefjelletArte(verano: boolean): THREE.Group {
     -380,
     -MEDIO,
     -160,
-    2.5,
+    2,
     (x, z) => {
       const t = bordeAlkefjellet(z) - x;
       return t >= -4 ? tierraEn(x, z) : undefined;
@@ -441,7 +449,8 @@ export class Colonia {
       const fila = Math.floor(h01(31, i) * 9);
       const y = 12 + fila * 9 + 0.1;
       if (y > ALTO_ALKEFJELLET - 6) continue;
-      const x = bordeAlkefjellet(z) + PEDRERA_M + 0.15 + (y - 11) / 16 + 0.3 * h01(i, 5);
+      // On the ledge: the face at this height is (y − 11)/16 m in from the talus top, west of the foot line.
+      const x = bordeAlkefjellet(z) - PEDRERA_M - (y - 11) / 16 + 0.35 + 0.25 * h01(i, 5);
       m4.compose(v.set(x, y, z), q, s);
       quietos.setMatrixAt(k++, m4);
     }
@@ -749,4 +758,181 @@ export function lejosArte(): THREE.Mesh {
   const m = new THREE.Mesh(mergeGeometries(MONTES.map(monteGeo))!, new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }));
   m.name = "montes-lejos";
   return m;
+}
+
+// ── Donde vive cada animal (polo/domain/habitats.ts) ────────────────────────────────────────────────────────────────────
+
+/**
+ * The habitats: the bear's den in its drift (its mouth dark, its inside a dim blue snow vault seen from within), the
+ * seals' breathing holes with their ice cones and, in spring, their lairs; the fox's dens with their mouths and the
+ * greener grass over them; the ivory gulls' nests on the nunatak (summer).
+ */
+export function habitatsArte(e: { readonly guaridas: boolean; readonly nidosGaviota: boolean }): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "habitats";
+  const nieve = std(0xf2f7fb, { roughness: 0.9, side: THREE.DoubleSide, emissive: 0x16324a, emissiveIntensity: 0.15 });
+  const oscuro = new THREE.MeshBasicMaterial({ color: 0x0b1620 });
+  // The drift: a heightfield over the talus (the den's inside is the drift's underside: double-sided snow).
+  const V = ventisquero();
+  const G = guaridaOso();
+  const c = new THREE.Color();
+  const deriva = campo(
+    V.x - V.ancho / 2 - 1,
+    V.x + V.ancho / 2 + 1,
+    V.z - V.largo / 2 - 1,
+    V.z + V.largo / 2 + 1,
+    0.5,
+    (x, z) => {
+      const h = alturaVentisquero(x, z);
+      return h > 0.02 ? (tierraEn(x, z) ?? 0) + h : undefined;
+    },
+    () => c.copy(NIEVE),
+    0,
+  );
+  root.add(new THREE.Mesh(deriva, nieve));
+  // Its mouth on the lee face: an oval of shadow where the tunnel opens.
+  const bx = V.x + V.ancho / 2 - 1.2;
+  const by = (tierraEn(bx, G.z) ?? 1) + G.tunelAlto / 2;
+  const boca = new THREE.Mesh(new THREE.CircleGeometry(1, 20), oscuro);
+  boca.scale.set(G.tunelAncho / 2, G.tunelAlto / 2, 1);
+  boca.rotation.y = Math.PI / 2;
+  boca.position.set(bx + 0.15, by, G.z);
+  root.add(boca);
+  // Inside: the chamber's walls (a dim blue snow vault: the light through the snow) and the tunnel's.
+  const camara = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0x9fc4dc, { side: THREE.BackSide, roughness: 1, emissive: 0x2a5a7a, emissiveIntensity: 0.35 }));
+  camara.scale.set(G.camaraAncho / 2, G.camaraAlto, G.camaraLargo / 2);
+  camara.position.set(G.x, tierraEn(G.x, G.z) ?? 1, G.z);
+  root.add(camara);
+  const tunel = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 14, 1, true, 0, Math.PI), std(0x9fc4dc, { side: THREE.BackSide, roughness: 1, emissive: 0x2a5a7a, emissiveIntensity: 0.35 }));
+  const largoT = bx - (G.x + G.camaraAncho / 2) + 0.5;
+  tunel.scale.set(G.tunelAncho / 2, largoT, G.tunelAlto);
+  tunel.rotation.set(0, 0, -Math.PI / 2);
+  tunel.rotation.order = "ZYX";
+  tunel.position.set(G.x + G.camaraAncho / 2 + largoT / 2 - 0.3, (tierraEn(G.x + 3, G.z) ?? 1), G.z);
+  root.add(tunel);
+
+  // The breathing holes: dark water, a low cone of refrozen ice round it; the lairs' mounds in spring.
+  const hueco = new THREE.InstancedMesh(new THREE.CircleGeometry(HUECO_M, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x06202e }), 20);
+  const cono = new THREE.InstancedMesh(new THREE.CylinderGeometry(HUECO_M + 0.05, CONO_M, 0.25, 16, 1, true).translate(0, 0.125, 0), std(0xcfe6f1, { roughness: 0.4, side: THREE.DoubleSide }), 20);
+  const lair = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0xf5f9fc, { roughness: 0.95 }), 20);
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const p = new THREE.Vector3();
+  const s = new THREE.Vector3(1, 1, 1);
+  let kl = 0;
+  respiraderos().forEach((r, i) => {
+    m4.compose(p.set(r.x, BORDO_BANQUISA + 0.27, r.z), q, s.set(1, 1, 1));
+    hueco.setMatrixAt(i, m4);
+    m4.compose(p.set(r.x, BORDO_BANQUISA, r.z), q, s);
+    cono.setMatrixAt(i, m4);
+    if (e.guaridas && guaridasFoca().includes(r)) {
+      m4.compose(p.set(r.x, BORDO_BANQUISA, r.z), q, s.set(LAIR.radio, LAIR.alto, LAIR.radio));
+      lair.setMatrixAt(kl++, m4);
+      s.set(1, 1, 1);
+    }
+  });
+  hueco.count = cono.count = respiraderos().length;
+  lair.count = kl;
+  root.add(hueco, cono, lair);
+
+  // The fox's dens: a mound of finer soil and greener grass, with 3–5 mouths.
+  const verde = std(0x5c7f36, { roughness: 1 });
+  for (const m of madriguerasZorro()) {
+    const y = tierraEn(m.x, m.z) ?? 1;
+    const monticulo = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), verde);
+    monticulo.scale.set(5, 0.7, 7);
+    monticulo.position.set(m.x, y - 0.1, m.z);
+    root.add(monticulo);
+    const n = 3 + Math.floor(h01(m.z, 1) * 3);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + h01(i, m.z);
+      const b = new THREE.Mesh(new THREE.CircleGeometry(0.28, 12), oscuro);
+      b.position.set(m.x + Math.cos(a) * 3, y + 0.35, m.z + Math.sin(a) * 4.5);
+      b.lookAt(m.x + Math.cos(a) * 10, y + 0.5, m.z + Math.sin(a) * 10);
+      root.add(b);
+    }
+  }
+
+  // The nunatak's dark rock (its shape is the ground's) and, in summer, the gulls' nest cups of moss and weed.
+  const roca = campo(NUNATAK.x - NUNATAK.r, NUNATAK.x + NUNATAK.r, NUNATAK.z - NUNATAK.r, NUNATAK.z + NUNATAK.r, 1, (x, z) => (alturaNunatak(x, z) > 0.5 ? (tierraEn(x, z) ?? 0) + 0.05 : undefined), (x, z, y, pend) => c.setHex(pend > 0.3 ? 0x2b2a2c : 0x4a4640).lerp(NIEVE, ruido(x * 0.2, z * 0.2) > 0.75 ? 0.6 : 0));
+  root.add(new THREE.Mesh(roca, std(0xffffff, { vertexColors: true, roughness: 0.95, flatShading: true })));
+  if (e.nidosGaviota) {
+    const nido = new THREE.InstancedMesh(new THREE.TorusGeometry(0.35, 0.12, 6, 12).rotateX(Math.PI / 2), std(0x5d5a3a, { roughness: 1 }), 8);
+    nidosGaviota().forEach((n, i) => {
+      m4.compose(p.set(n.x, (tierraEn(n.x, n.z) ?? n.y) + 0.1, n.z), q, s.set(1, 1, 1));
+      nido.setMatrixAt(i, m4);
+    });
+    nido.count = nidosGaviota().length;
+    root.add(nido);
+  }
+  return root;
+}
+
+/**
+ * The tundra's plants (polo/data/hinlopen.ts FLORA_POLO), at the outdoor ×2: the green carpet and the scurvy grass under
+ * the bird cliff (the guano feeds it), the saxifrage, the poppies and the dryas on the dry gravel of Torellneset and the
+ * talus. In spring only the purple saxifrage flowers; in summer all; in autumn the leaves turn red-brown.
+ */
+export function floraArte(flora: "temprana" | "flor" | "otono"): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "flora-polo";
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const p = new THREE.Vector3();
+  const s = new THREE.Vector3();
+  const sitios = (donde: PlantaPolo["donde"], n: number, semilla: number): { x: number; y: number; z: number }[] => {
+    const out: { x: number; y: number; z: number }[] = [];
+    for (let i = 0; out.length < n && i < n * 20; i++) {
+      let x: number;
+      let z: number;
+      if (donde === "grava") {
+        const enPlaya = i % 2 === 0;
+        x = enPlaya ? TORELLNESET.x + (h01(i, semilla) - 0.5) * TORELLNESET.a * 2 : 0;
+        z = enPlaya ? TORELLNESET.z + (h01(semilla, i) - 0.5) * TORELLNESET.b * 2.4 : -MEDIO + 10 + h01(semilla, i) * (MEDIO - 260);
+        if (!enPlaya) x = bordeAlkefjellet(z) - 1 - h01(i, semilla) * (PEDRERA_M - 2);
+      } else {
+        z = -MEDIO + 10 + h01(semilla, i) * (MEDIO - 260);
+        x = bordeAlkefjellet(z) - 1.5 - h01(i, semilla) * (PEDRERA_M - 2.5);
+      }
+      const y = tierraEn(x, z);
+      if (y === undefined || y < 0.5) continue;
+      if (donde === "grava" && x > 0 && y > 2.2) continue;
+      out.push({ x, y, z });
+    }
+    return out;
+  };
+  const otono = new THREE.Color(0x8a4a2a);
+  FLORA_POLO.forEach((pl, k) => {
+    const n = pl.id === "musgo" ? 900 : 500;
+    const hoja = new THREE.Color(pl.hoja);
+    if (flora === "otono") hoja.lerp(otono, 0.65);
+    if (flora === "temprana") hoja.lerp(new THREE.Color(0x6a6a52), 0.5);
+    const alto = pl.altoM * 2;
+    // A cushion (saxifrage, dryas, moss, willow) or a tuft with a stalk (poppy, sorrel, scurvy grass).
+    const cojin = pl.id === "saxifraga-purpura" || pl.id === "dryas" || pl.id === "musgo" || pl.id === "sauce-polar";
+    const geo = cojin ? new THREE.SphereGeometry(1, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.ConeGeometry(0.6, 1, 6).translate(0, 0.5, 0);
+    const mat = std(hoja.getHex(), { roughness: 1, flatShading: true });
+    const plantas = new THREE.InstancedMesh(geo, mat, n);
+    const ps = sitios(pl.donde, n, 91 + k * 7);
+    const florece = pl.flor !== undefined && (flora === "flor" || (flora === "temprana" && pl.florece === "temprana"));
+    const flores = florece ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), std(pl.flor!, { roughness: 0.6, emissive: pl.flor!, emissiveIntensity: 0.12 }), n) : undefined;
+    ps.forEach((o, i) => {
+      const w = (cojin ? (pl.id === "musgo" ? 0.45 : 0.2) : 0.1) * (0.7 + 0.6 * h01(i, k)) * 2;
+      q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, h01(k, i) * 6);
+      m4.compose(p.set(o.x, o.y - 0.02, o.z), q, s.set(w, Math.max(alto, 0.04), w));
+      plantas.setMatrixAt(i, m4);
+      if (flores) {
+        const r = pl.id === "amapola-svalbard" ? 0.05 : 0.03;
+        m4.compose(p.set(o.x, o.y + alto + r, o.z), q, s.set(r * 2, r * 1.3, r * 2));
+        flores.setMatrixAt(i, m4);
+      }
+    });
+    plantas.count = ps.length;
+    root.add(plantas);
+    if (flores) {
+      flores.count = ps.length;
+      root.add(flores);
+    }
+  });
+  return root;
 }

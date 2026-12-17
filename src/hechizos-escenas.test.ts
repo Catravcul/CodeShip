@@ -120,4 +120,19 @@ describe("el paseo de los escenarios propios vuela (selva, edificio del ring)", 
     for (let i = 0; i < 40; i++) p.frame(0.05, avanza);
     expect(p.x).toBeLessThan(-4);
   });
+
+  it("nadando sale a un borde de hasta 0,8 m sobre el agua (un témpano), no a una pared más alta", () => {
+    // Deep water for x > -2, a floe 0,3 m over the water beyond; further on a 3 m wall.
+    const mar: Terreno = { suelo: (x) => (x > -2 ? -20 : x > -8 ? 0.3 : 3), agua: () => 0 };
+    const p = new Paseo(new THREE.PerspectiveCamera(), mar);
+    p.poner(0, 0, Math.PI / 2);
+    for (let i = 0; i < 20; i++) p.frame(0.05, quieto);
+    expect(p.nada).toBe(true);
+    const avanza = { ...quieto, forward: 1 };
+    for (let i = 0; i < 40; i++) p.frame(0.05, avanza);
+    expect(p.x).toBeLessThan(-2.5);
+    expect(p.nada).toBe(false);
+    for (let i = 0; i < 60; i++) p.frame(0.05, avanza);
+    expect(p.x).toBeGreaterThan(-8.1);
+  });
 });

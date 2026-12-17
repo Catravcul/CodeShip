@@ -26,6 +26,11 @@ export const FUENTES_POLO = {
   icebergs: `${W("Iceberg")} (formas: tabular, de cúpula, de pináculo, de cuña, de dique seco o arco, en bloque; el hielo glaciar es azul porque absorbe el rojo; solo ~1/10 asoma); Canadian Ice Service, «MANICE», cap. 2 (las formas de los icebergs); el pie que se ve turquesa bajo el agua (el espolón): ${W("Iceberg")}`,
   aurora: "NOAA SWPC, «Aurora» (el óvalo auroral pasa sobre Svalbard; verde a 557,7 nm abajo, rojo a 630 nm arriba): https://www.swpc.noaa.gov/phenomena/aurora",
   sol: "La altura del Sol a 79,8° N: elevación = asin(sen φ sen δ + cos φ cos δ cos H) (Meeus 1998, Astronomical Algorithms, cap. 13); sol de medianoche del 20 de abril al 23 de agosto en Longyearbyen y noche polar del 26 de octubre al 15 de febrero (Visit Svalbard, «Midnight sun and polar night»: https://www.visitsvalbard.com/visitor-information/midnight-sun-and-polar-night)",
+  guaridaOso: "Instituto Polar Noruego, «Where do polar bears den?» (en Svalbard las osas preñadas cavan su guarida en ventisqueros de laderas en tierra, en Kong Karls Land, Nordaustlandet, Edgeøya y Hopen; entran en octubre-noviembre, paren en diciembre-enero y salen con los oseznos en marzo-abril): https://www.npolar.no/en/newsarticle/where-do-polar-bears-den; Harington 1968, «Denning habits of the polar bear», Canadian Wildlife Service Report 5 (un túnel de 1–3 m y una cámara ovalada de ~1,5–2 m de ancho y ~1 m de alto); Polar Bears International, «Polar bear denning basics», https://polarbearsinternational.org/news-media/articles/polar-bear-denning-basics",
+  guaridaFoca: "Smith y Stirling 1975, «The breeding habitat of the ringed seal (Phoca hispida)», Canadian Journal of Zoology 53: 1297 (guaridas bajo la nieve sobre un respiradero, en ventisqueros junto a las crestas de presión del hielo fijo; la cría nace en ellas en marzo-abril); Smith 1980, Arctic 33: 1 (el oso las busca por el olfato y hunde el techo); ADW, «Pusa hispida» (mantiene abiertos con las garras de las aletas sus respiraderos en forma de cono): https://animaldiversity.org/accounts/Pusa_hispida/",
+  zorroMadriguera: "MOSJ (Instituto Polar Noruego), «Arctic fox» (en Svalbard sus madrigueras, muchas usadas durante siglos, están sobre todo en pedreras bajo los acantilados de aves, de las que vive en verano): https://mosj.no/en/indikator/fauna/terrestrial-fauna/arctic-fox/; Prestrud 1992, «Denning and home-range characteristics of breeding arctic foxes in Svalbard», Canadian Journal of Zoology 70: 1276 (varias bocas por madriguera, más verdor encima por los restos y los excrementos)",
+  gaviotaNidos: "Instituto Polar Noruego, «Nordaustlandet's wildlife» (la gaviota marfil anida en Nordaustlandet en nunataks, picos de roca que asoman del casquete, y en acantilados; nidos de musgo y algas): https://cruise-handbook.npolar.no/en/northeast_reserve/nordaustlandet-wildlife.html",
+  flora: "Svalbardflora.no (la flora de Svalbard): Saxifraga oppositifolia (la saxífraga púrpura, la primera flor tras la nieve), Papaver dahlianum (la amapola de Svalbard), Salix polaris (el sauce polar, de 2–3 cm), Dryas octopetala, Cochlearia groenlandica y Oxyria digyna bajo los acantilados de aves, alfombras de musgo verde que el guano abona: https://www.svalbardflora.no; Eurola y Hakala 1977, «The bird cliff vegetation of Svalbard», Aquilo Ser. Bot. 15: 1",
   agua: "La temperatura del agua del estrecho, de −1,8 °C (punto de congelación del agua de mar) a ~2 °C en verano: Ingvaldsen y Loeng 2009, «Physical oceanography», en Ecosystem Barents Sea (Tapir)",
 } as const;
 
@@ -50,13 +55,19 @@ export const HINLOPEN = {
  * araos ya en el mar (dejan Alkefjellet a mediados de agosto).
  */
 export interface Estacion {
-  readonly id: "verano" | "otono";
+  readonly id: "verano" | "otono" | "primavera";
   readonly nombre: string;
   /** The sun's declination that day, degrees. */
   readonly declinacion: number;
   readonly charcasLiquidas: boolean;
   readonly cascadas: boolean;
   readonly araosEnCornisa: boolean;
+  /** The bear's maternity den with the mother and her cubs just out, and the ringed seals' birth lairs (March–April). */
+  readonly guaridas: boolean;
+  /** The ivory gulls on their nests on the nunatak (June–August). */
+  readonly nidosGaviota: boolean;
+  /** How the tundra plants look: early flowers (the purple saxifrage first), full bloom, or autumn colours. */
+  readonly flora: "temprana" | "flor" | "otono";
   readonly fuente: string;
 }
 
@@ -68,6 +79,9 @@ export const ESTACIONES: readonly Estacion[] = [
     charcasLiquidas: false,
     cascadas: false,
     araosEnCornisa: false,
+    guaridas: false,
+    nidosGaviota: false,
+    flora: "otono",
     fuente: `${FUENTES_POLO.sol}; ${FUENTES_POLO.aurora}; los araos dejan la colonia con sus pollos a mediados de agosto (Gaston y Hipfner 2000, The Birds of North America 497)`,
   },
   {
@@ -77,7 +91,22 @@ export const ESTACIONES: readonly Estacion[] = [
     charcasLiquidas: true,
     cascadas: true,
     araosEnCornisa: true,
+    guaridas: false,
+    nidosGaviota: true,
+    flora: "flor",
     fuente: `${FUENTES_POLO.sol}; ${FUENTES_POLO.hieloMarino}; ${FUENTES_POLO.brasvell}`,
+  },
+  {
+    id: "primavera",
+    nombre: "Primavera (mediados de abril): guaridas y crías",
+    declinacion: 9.5,
+    charcasLiquidas: false,
+    cascadas: false,
+    araosEnCornisa: false,
+    guaridas: true,
+    nidosGaviota: false,
+    flora: "temprana",
+    fuente: `${FUENTES_POLO.sol}; ${FUENTES_POLO.guaridaOso}; ${FUENTES_POLO.guaridaFoca}; los araos vuelven a las cornisas en mayo (Gaston y Hipfner 2000)`,
   },
 ];
 
@@ -138,4 +167,29 @@ export const ICEBERGS: readonly Iceberg[] = [
   { id: "piramide-2", forma: "piramide", x: -120, z: -120, ancho: 40, alto: 19, giro: -0.6 },
   { id: "domo-3", forma: "domo", x: 520, z: -120, ancho: 30, alto: 11, giro: 0.2 },
   { id: "tabular-2", forma: "tabular", x: 200, z: 160, ancho: 44, alto: 10, giro: -0.3 },
+];
+
+/** Las plantas de la tundra del estrecho (FUENTES_POLO.flora): dónde crecen y cómo se ven (al ×2 de fuera, §6.3). */
+export interface PlantaPolo {
+  readonly id: string;
+  readonly nombre: string;
+  readonly latin: string;
+  /** Where it grows: the green under the bird cliff, the dry gravel ridges, the moss carpets. */
+  readonly donde: "bajo-aves" | "grava" | "musgo";
+  /** Its real height, m, and the flower's colour (none: no showy flower). */
+  readonly altoM: number;
+  readonly flor?: number;
+  /** When it flowers: early (the snow just gone) or in full summer. */
+  readonly florece: "temprana" | "flor";
+  readonly hoja: number;
+}
+
+export const FLORA_POLO: readonly PlantaPolo[] = [
+  { id: "saxifraga-purpura", nombre: "Saxífraga púrpura", latin: "Saxifraga oppositifolia", donde: "grava", altoM: 0.04, flor: 0xb03a8e, florece: "temprana", hoja: 0x3f5a2c },
+  { id: "amapola-svalbard", nombre: "Amapola de Svalbard", latin: "Papaver dahlianum", donde: "grava", altoM: 0.12, flor: 0xf4e9a8, florece: "flor", hoja: 0x6b7f4a },
+  { id: "sauce-polar", nombre: "Sauce polar", latin: "Salix polaris", donde: "musgo", altoM: 0.03, florece: "flor", hoja: 0x5f7d34 },
+  { id: "dryas", nombre: "Dríade", latin: "Dryas octopetala", donde: "grava", altoM: 0.08, flor: 0xf6f3e8, florece: "flor", hoja: 0x3d5130 },
+  { id: "coclearia", nombre: "Coclearia (hierba de la cuchara)", latin: "Cochlearia groenlandica", donde: "bajo-aves", altoM: 0.1, flor: 0xffffff, florece: "flor", hoja: 0x4e7a32 },
+  { id: "acedera-alpina", nombre: "Acedera de montaña", latin: "Oxyria digyna", donde: "bajo-aves", altoM: 0.15, flor: 0xa8473a, florece: "flor", hoja: 0x55803a },
+  { id: "musgo", nombre: "Alfombra de musgo", latin: "Sanionia uncinata y otros", donde: "musgo", altoM: 0.05, florece: "flor", hoja: 0x6e9a3a },
 ];

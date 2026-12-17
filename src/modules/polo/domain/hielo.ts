@@ -1,4 +1,5 @@
 import { HINLOPEN, ICEBERGS, type Iceberg } from "../data/hinlopen";
+import { alturaNunatak, alturaVentisquero, CONO_M, enGuaridaOso, techoGuaridaOso, guaridasFoca, HUECO_M, LAIR, respiraderos } from "./habitats";
 
 /**
  * EL SUELO DEL POLO (el estrecho de Hinlopen, `data/hinlopen.ts`): dónde se puede estar y a qué altura. El mar a 0 m;
@@ -43,13 +44,13 @@ export function bordeAlkefjellet(z: number): number {
 }
 export const ALTO_ALKEFJELLET = HINLOPEN.alkefjelletAltoM.value;
 /** The talus of boulders and guano-green slope at the cliff's foot (she can stand there), m wide. */
-export const PEDRERA_M = 9;
+export const PEDRERA_M = 22;
 
 function alkefjellet(x: number, z: number): number | undefined {
   const d = bordeAlkefjellet(z) - x;
   if (d < -4) return undefined;
   if (d < 0) return -1.5 + (d + 4) * 0.6; // the boulder beach under the water
-  if (d < PEDRERA_M) return 0.9 + d * 1.1 + 1.2 * ruido(x * 0.5, z * 0.5);
+  if (d < PEDRERA_M) return 0.9 + d * 0.5 + 0.8 * ruido(x * 0.5, z * 0.5);
   // The dolerite columns: a near-vertical wall in steps (the ledges), then the plateau with its snow.
   const cara = d - PEDRERA_M;
   if (cara < 6) return Math.min(ALTO_ALKEFJELLET, 11 + cara * 16 + 3 * ruido(z * 0.3, 1));
@@ -67,7 +68,7 @@ function glaciar(x: number, z: number): number | undefined {
   if (d < 0) return undefined;
   // The cliff is vertical; behind it the cap rises slowly and is crossed by crevasses.
   const grieta = Math.abs(Math.sin(z * 0.09 + Math.sin(x * 0.02) * 2)) < 0.06 && d > 6 ? -3 : 0;
-  return ALTO_FRENTE + d * 0.05 + 2.5 * fbm(x * 0.02, z * 0.02) + grieta;
+  return ALTO_FRENTE + d * 0.05 + 2.5 * fbm(x * 0.02, z * 0.02) + grieta + alturaNunatak(x, z);
 }
 
 /** Torellneset: the low gravel spit (its centre, half-axes and heading). */
@@ -88,10 +89,26 @@ function torellneset(x: number, z: number): number | undefined {
 
 export const BORDO_BANQUISA = 0.35;
 
-/** Is a point on the pack's ice (not its edge water)? */
+/**
+ * The fast ice (Berón 2026-12-17: «la banquisa desde el cielo parece muy cuadrada y muy pequeña»): one sheet that goes on
+ * south-west past the piece to the horizon (Hinlopen's south keeps its fast ice into summer), its edge a long ragged curve
+ * across the strait with bays and points; the leads cut it.
+ */
+export const BANQUISA = { x: -1400, z: 1400, r: 1790 } as const;
+
+/** The pack's edge towards an angle from its centre, m. */
+export function radioBanquisa(ang: number): number {
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  return BANQUISA.r + 150 * (fbm(c * 2.2 + 4, s * 2.2 - 1) - 0.5) * 2 + 45 * (ruido(c * 14, s * 14) - 0.5) * 2 + 12 * (ruido(c * 60, s * 60) - 0.5);
+}
+
+/** Is a point on the pack's ice (not a lead, not land)? */
 export function enBanquisa(x: number, z: number): boolean {
-  const borde = x < -40 + 50 * (fbm(z * 0.012, 2) - 0.5) && z > 110 + 60 * (fbm(x * 0.012, 7) - 0.5);
-  if (!borde) return false;
+  const d = Math.hypot(x - BANQUISA.x, z - BANQUISA.z);
+  if (d > BANQUISA.r + 160) return false;
+  if (d > radioBanquisa(Math.atan2(z - BANQUISA.z, x - BANQUISA.x))) return false;
+  if (alkefjellet(x, z) !== undefined) return false;
   // The leads: cracks of open water running across it.
   const lead = Math.abs(Math.sin(x * 0.011 + z * 0.006) * 140 + (fbm(x * 0.02, z * 0.02) - 0.5) * 60 - (z - 300) * 0.4);
   return lead > 5;
@@ -293,20 +310,43 @@ export function tierraEn(x: number, z: number): number | undefined {
 
 export interface Opciones {
   readonly charcasLiquidas: boolean;
+  /** Spring: the seals' birth lairs stand over their holes (the bear's den is there all year: a drift). */
+  readonly guaridas?: boolean;
+}
+
+/** The seals' holes and lairs on the pack: the hole's water (undefined) or the cone's / lair's height over the ice. */
+function respiradero(x: number, z: number, o: Opciones): number | null | undefined {
+  for (const r of respiraderos()) {
+    const d = Math.hypot(x - r.x, z - r.z);
+    if (d > LAIR.radio) continue;
+    if (d < HUECO_M) return null;
+    if (o.guaridas && guaridasFoca().includes(r)) return LAIR.alto * (1 - (d / LAIR.radio) ** 2);
+    if (d < CONO_M) return 0.25 * (1 - (d - HUECO_M) / (CONO_M - HUECO_M));
+  }
+  return undefined;
 }
 
 /** The floor under a point: land, ice or the sea bed (undefined: outside the piece). */
 export function suelo(x: number, z: number, o: Opciones): number | undefined {
   if (Math.abs(x) > MEDIO - 2 || Math.abs(z) > MEDIO - 2) return undefined;
   const t = tierraEn(x, z);
-  if (t !== undefined && t > -1.5) return t;
+  if (t !== undefined && t > -1.5) {
+    // The bear's den: inside it, its floor; elsewhere the drift over the talus.
+    if (enGuaridaOso(x, z)) return t;
+    return t + alturaVentisquero(x, z);
+  }
   for (const b of ICEBERGS) {
     if (Math.hypot(x - b.x, z - b.z) > b.ancho * 0.65) continue;
     const h = alturaIceberg(b, x, z);
     if (h !== undefined) return h;
   }
   const p = banquisa(x, z, o.charcasLiquidas);
-  if (p !== undefined) return p;
+  if (p !== undefined) {
+    const r = respiradero(x, z, o);
+    // Through a breathing hole the sea (she can drop in, and climb out: escena-propia.ts SALIR_AGUA_M).
+    if (r === null) return HINLOPEN.fondoM;
+    return p + (r ?? 0);
+  }
   const f = tempanoEn(x, z);
   if (f) return f.bordo;
   return t ?? espolonEn(x, z) ?? HINLOPEN.fondoM;
@@ -331,4 +371,11 @@ export function lugar(x: number, z: number): Lugar {
   if (enBanquisa(x, z)) return "banquisa";
   if (tempanoEn(x, z)) return "tempano";
   return "mar";
+}
+
+/** Indoors: the roof over a point (the bear's den), so her flight stops under it. */
+export function techo(x: number, z: number): number | undefined {
+  if (!enGuaridaOso(x, z)) return undefined;
+  const t = tierraEn(x, z);
+  return t === undefined ? undefined : t + techoGuaridaOso(x, z);
 }

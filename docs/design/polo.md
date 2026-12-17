@@ -40,7 +40,29 @@ menudo (bloques de las crestas, hielo triturado, troncos de deriva, la nube de a
 El Mapa tiene «Estación» y «Hora». **Otoño** (finales de septiembre, por defecto): el Sol de 7° a mediodía a −13° a
 medianoche: noche oscura con aurora, charcas heladas, sin araos en el acantilado. **Verano** (finales de julio): sol de
 medianoche (no baja de 9°), charcas turquesa líquidas, cascadas en el frente, la colonia en sus cornisas. Cada rato se
-desprende un bloque del frente (calving) con su ola.
+desprende un bloque del frente (calving) con su ola. **Primavera** (mediados de abril): guaridas abiertas (la osa con
+dos oseznos a la puerta, las guaridas de nieve de las focas), la saxífraga púrpura en flor.
+
+La banquisa (2026-12-17, Berón: «parece muy cuadrada y muy pequeña») es una pieza de ~1,8 km de radio con borde
+irregular (`BANQUISA`, `radioBanquisa`) que sigue en una lámina lejana hasta ~4 km. Al nadar se sube a un borde de hasta
+0,8 m sobre el agua (`SALIR_AGUA_M` en `escena-propia.ts`; prueba en `hechizos-escenas.test.ts`).
+
+## Dónde vive cada animal (hábitats, 2026-12-17)
+
+Berón: «por cada animal… buscar dónde suele estar (una caverna, una superficie alta, un conducto)… y recrearlo al
+detalle». En `polo/domain/habitats.ts` (fuentes en `FUENTES_POLO`), con su arte en `habitatsArte`:
+- **Oso polar**: guarida de parto en un ventisquero al pie de Alkefjellet (túnel de 1,5 × 1,6 m y cámara de 4 × 3,2 ×
+  2,2 m, se entra a pie; `techo()` la cubre). En la banquisa caza al acecho junto a un respiradero.
+- **Foca anillada**: 14 respiraderos junto a las crestas (agujero con su cono de hielo) y, en primavera, guaridas de
+  nieve sobre uno de cada tres.
+- **Zorro ártico**: madrigueras en la pedrera bajo los araos (montículo verde con bocas).
+- **Gaviota marfil**: nidos en un nunatak que asoma del glaciar (en verano).
+- **Arao**: cornisas de la cara de dolerita (ya estaban), ahora sobre la pedrera ancha (22 m).
+- **Flora** (`FLORA_POLO`): saxífraga púrpura, amapola de Svalbard, sauce polar, dríade, coclearia, acedera de montaña y
+  musgo, en la pedrera abonada por las aves y en Torellneset; flores según la estación.
+
+El Mapa tiene la categoría «Hábitats» (guarida del oso, respiraderos, nunatak, madrigueras). La vista de la guarida está a
+70 m: una osa con crías carga dentro de ~60 m.
 
 ## Fauna
 
@@ -52,4 +74,5 @@ y ataca de verdad). Guardas: `fauna-escenarios.test.ts`, `especies-en-escena.tes
 
 - La selva aún tiene su propia clase de fauna (`selva-fauna.ts`); juntarla con la del polo en una común.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
+- La morsa, la beluga y el reno aún sin sitio propio (playa, bahías, tundra de musgo ya existen).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.

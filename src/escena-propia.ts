@@ -65,6 +65,8 @@ export interface Terreno {
 }
 
 const EYE = 1.6;
+/** How high over the water an edge can be for her to climb out of it swimming, m (an arm's reach: ~0,8 m). */
+export const SALIR_AGUA_M = 0.8;
 
 export class Paseo {
   x = 0;
@@ -115,13 +117,17 @@ export class Paseo {
     const mov = Math.hypot(dx, dz);
     // Each axis on its own: she slides along a wall. In the air she passes over whatever is lower than her.
     const sube = this.volando ? 0.05 : 0.45;
+    // Swimming she hauls herself out over an edge up to SALIR_AGUA_M above the water (a floe, the pack, a bank):
+    // Berón 2026-12-17 «he caído al agua y no he podido volver a subir».
+    const aguaAqui = this.nada && !this.volando ? this.terreno.agua?.(this.x, this.z) : undefined;
+    const desde = aguaAqui !== undefined ? Math.max(this.y, aguaAqui + SALIR_AGUA_M - sube) : this.y;
     for (const [nx, nz] of [
       [this.x + dx, this.z + dz],
       [this.x + dx, this.z],
       [this.x, this.z + dz],
     ] as const) {
       const g = this.terreno.suelo(nx, nz);
-      if (g === undefined || g - this.y > sube) continue;
+      if (g === undefined || g - desde > sube) continue;
       this.x = nx;
       this.z = nz;
       break;

@@ -8,6 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, PEDRERA_M, ALTO_ALKEFJELLET, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
+import { guaridaOso, madriguerasZorro, nidosGaviota, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 
 /**
  * LOS ANIMALES DEL POLO EN SU SECCIÓN (Berón 2026-12-17: «guards que obliguen en la creación de animales a que se creen en
@@ -50,7 +51,7 @@ export class FaunaPolo {
   aviso: string | undefined;
   private t = 0;
 
-  constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean } }) {
+  constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean; nidosGaviota: boolean } }) {
     this.root.name = "fauna-polo";
   }
 
@@ -89,7 +90,10 @@ export class FaunaPolo {
     this.tratos.calma();
     let semilla = s.x * 0.1 + s.z * 0.37;
     const azar = () => h01((semilla += 1.37), semilla * 0.7);
-    for (const sp of s.fauna) {
+    const est = this.o.estacion();
+    // Spring at the cliff: the mother bear just out of her den with her two cubs (they stay by it some two weeks).
+    const especies = est.guaridas && s.id === "alkefjellet" && !s.fauna.includes("oso-polar") ? [...s.fauna, "oso-polar"] : s.fauna;
+    for (const sp of especies) {
       const m = morfologia(sp);
       const datos = FAUNA_POLO.find((f) => f.id === sp);
       if (!m || !datos) continue;
@@ -109,18 +113,44 @@ export class FaunaPolo {
         cz = z;
         break;
       }
-      for (let i = 0; i < datos.cuantos; i++) {
-        const f = new FiguraMorfologica(m, { escala: FUERA });
-        const largo = m.largo.valor * FUERA;
+      // Where its kind lives (polo/domain/habitats.ts): the seals by their breathing holes, the bear family at its den,
+      // the gulls on their nests, the fox at its den.
+      const sitio = this.sitioPropio(sp, s, est, cerca);
+      if (sitio) {
+        cx = sitio.x;
+        cz = sitio.z;
+      }
+      const familiaOso = sp === "oso-polar" && est.guaridas && s.id === "alkefjellet";
+      const cuantos = familiaOso ? 3 : sp === "gaviota-marfil" && sitio ? nidosGaviota().length : datos.cuantos;
+      for (let i = 0; i < cuantos; i++) {
+        // Cubs of ~3 months: ~10–15 kg, ~0,7 m long (×2 like her); the mother full size.
+        const cria = familiaOso && i > 0;
+        const f = new FiguraMorfologica(m, { escala: FUERA * (cria ? 0.33 : 1) });
+        const largo = m.largo.valor * FUERA * (cria ? 0.33 : 1);
         // The walruses lie packed together (their haul-out); the guillemots stand in rows on their ledge.
         const junto = sp === "morsa" || medio === "acantilado";
         let r = junto ? 0.01 : medio === "agua" ? 12 + azar() * 25 : medio === "aire" ? 15 + azar() * 25 : 5 + azar() * 12;
         let a = azar() * Math.PI * 2;
         let c = { x: cx + (azar() - 0.5) * (junto ? largo * 3 : 8), z: cz + (azar() - 0.5) * (junto ? largo * 3 : 8) };
+        const nido = sp === "gaviota-marfil" && sitio ? nidosGaviota()[i] : undefined;
+        if (nido) {
+          this.animales.push({ f, especie: sp, medio: "acantilado", largo, c: { x: nido.x, z: nido.z }, r: 0.01, a: 0, v: 0, alto: sueloPolo(nido.x, nido.z, est)! + 0.15, p: { x: nido.x, z: nido.z } });
+          this.root.add(f.root);
+          continue;
+        }
+        if (familiaOso) {
+          // By the den's mouth: the mother lies, the cubs play round her.
+          const bx = ventisquero().x + ventisquero().ancho / 2 + 1.5 + i * 0.8;
+          const bz = guaridaOso().z + (i - 1) * 2.5;
+          this.animales.push({ f, especie: sp, medio: "tierra", largo, c: { x: bx, z: bz }, r: cria ? 2 : 0.01, a: i * 2, v: cria ? 0.6 : 0, p: { x: bx, z: bz } });
+          this.root.add(f.root);
+          continue;
+        }
         if (medio === "acantilado") {
           // A ledge on the cliff face: over the talus, at a height of the dolerite columns.
           const z = cz + (i - datos.cuantos / 2) * 1.4;
-          c = { x: bordeAlkefjellet(z) + PEDRERA_M + 0.6, z };
+          // Its ledge's height (below) sets how far in the face is there: (y − 11)/16 m west of the talus top.
+          c = { x: bordeAlkefjellet(z) - PEDRERA_M - (14 + (i % 4) * 9 + 2 - 11) / 16 + 0.5, z };
         }
         let k = 0;
         while (medio !== "aire" && medio !== "acantilado" && k++ < 40 && !this.habitat(sp, c.x + r * Math.cos(a), c.z + r * Math.sin(a))) {
@@ -138,6 +168,24 @@ export class FaunaPolo {
         this.root.add(f.root);
       }
     }
+  }
+
+  /** Its own place in this section, if its kind has one (habitats.ts). */
+  private sitioPropio(sp: string, s: SeccionPolo, est: { nidosGaviota: boolean }, cerca?: { readonly x: number; readonly z: number }): { x: number; z: number } | undefined {
+    if (sp === "foca-anillada" && s.id === "banquisa") {
+      const rs = respiraderos();
+      return rs[Math.floor(h01(s.x, rs.length) * rs.length)];
+    }
+    if (sp === "zorro-artico" && s.id === "alkefjellet") return madriguerasZorro()[1];
+    if (sp === "gaviota-marfil" && s.id === "frente" && est.nidosGaviota) return nidosGaviota()[0];
+    if (sp === "oso-polar" && s.id === "banquisa") {
+      // Still-hunting: the bear lies by a breathing hole, waiting for a seal to come up (Stirling 1974).
+      // The hole farthest from her (a bear just by her would charge at once).
+      const rs = respiraderos();
+      const lejos = cerca ? [...rs].sort((a, b) => Math.hypot(b.x - cerca.x, b.z - cerca.z) - Math.hypot(a.x - cerca.x, a.z - cerca.z))[0]! : rs[0]!;
+      return { x: lejos.x + 4, z: lejos.z };
+    }
+    return undefined;
   }
 
   /** Who is here (the grimorio's revealing spells and the echo). */

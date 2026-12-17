@@ -140,3 +140,15 @@ queda tumbada.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
 - Fuera de la primavera la familia del oso sigue junto a su guarida, y la de la gaviota junto a su nido (en realidad, en el borde del hielo).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.
+
+## El mapa de fauna, un globo de verdad (2026-12-17 16:53)
+
+Berón: «la idea era que el mapa se convirtiera en una esfera… un punto por cada animal… con la osa y oseznos solo
+muestra el punto de la guarida». En `ui/fauna-window.ts`:
+- `enEsfera`: el disco del escenario se envuelve sobre un globo (centro arriba, borde a 135°, equidistante), que gira
+  entero (inclinación −1.5…π/2) como el mapamundi; solo se pinta la cara de delante (suelo, paralelos, meridianos y el
+  borde del escenario discontinuo en amarillo).
+- `enCorro`: los puntos en el mismo sitio (madre y crías aún en la guarida) se ponen en corro alrededor del hogar;
+  `apartar` separa los que quedan muy juntos, con una línea a su sitio real. Los nombres van debajo de los puntos.
+- Elegir un punto gira el globo hasta ponerlo delante; un filtro gira al medio de sus sitios (cada sitio una vez), así
+  se ven juntos la familia y el padre nómada. Prueba: `ui/fauna-window.test.ts`.

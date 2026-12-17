@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_POLO } from "../data/hinlopen";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
-import { capacidad, centroFamilia, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
+import { capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
 import { lugar } from "./hielo";
 
 describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)", () => {
@@ -84,6 +84,27 @@ describe("manadas y seguridad (Berón 2026-12-17 16:32)", () => {
       for (const e of s.lejosDe ?? [])
         for (const p of rutas(e)) expect(Math.hypot(p.x - h.x, p.z - h.z), `${h.especie} lejos de ${e}`).toBeGreaterThanOrEqual(s.m);
       if (s.altoMinM !== undefined) expect(h.alto ?? 0, h.especie).toBeGreaterThanOrEqual(s.altoMinM);
+    }
+  });
+});
+
+describe("cada familia con su padre y sus crías (Berón 2026-12-17 21:03)", () => {
+  it("en cada hogar hay crías, y cada familia de la manada tiene un padre (en casa o fuera, con su nombre)", () => {
+    for (const h of hogaresPolo()) {
+      expect(h.miembros.some((m) => m.escala < 1), `${h.especie}: sin crías`).toBe(true);
+      const enCasa = h.miembros.filter((m) => /^padre/.test(m.rol)).length * h.manada.familias;
+      const fuera = h.fuera.flatMap((f) => [f, ...(f.grupo ?? [])]).filter((m) => /^padre/.test(m.rol)).length;
+      expect(enCasa + fuera, `${h.especie}: padres para ${h.manada.familias} familias`).toBeGreaterThanOrEqual(h.manada.familias);
+    }
+  });
+});
+
+describe("cuántas crías (Berón 2026-12-17 21:06: «el número medio redondeado de crías»)", () => {
+  it("cada familia tiene las crías de la media redondeada de su especie (más, si acaso, la cría anterior que sigue con la madre)", () => {
+    const anterior = /joven|añojo/;
+    for (const h of hogaresPolo()) {
+      const crias = h.miembros.filter((m) => m.escala < 1 && !anterior.test(m.rol) && !/madre de la cría/.test(m.rol));
+      expect(crias.length, h.especie).toBe(criasMedias(h.especie));
     }
   });
 });

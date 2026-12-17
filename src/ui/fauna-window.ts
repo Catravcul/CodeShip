@@ -398,9 +398,12 @@ export class FaunaWindow {
     if (!h) return;
     const familia = a ? v.animales().filter((q) => q.especie === a.especie && q.familia === a.familia && q.donde === a.donde) : [];
     const con = a && familia.length > 1 ? ` Con ${familia.filter((q) => q.id !== a.id).map((q) => esc(q.rol)).join(", ")}.` : "";
+    // Its father, wherever he is (at home, near, or a nomad): «padre», or «padre (familia N)» in a pack.
+    const suPadre = a && a.donde === "casa" && !/^padre/.test(a.rol) ? v.animales().find((q) => q.especie === a.especie && (q.rol === `padre (familia ${a.familia + 1})` || (q.rol.startsWith("padre") && !q.rol.includes("(familia") && (q.donde !== "casa" || q.familia === a.familia)))) : undefined;
+    const padreTxt = suPadre ? ` El padre de su familia: ${esc(suPadre.rol)}, ${suPadre.donde === "casa" ? "en casa" : DONDE[suPadre.donde]}.` : "";
     this.info.innerHTML = `<button class="fw-x" data-cerrar-info aria-label="Cerrar la información">×</button>
       <h3>${esc(a ? `${a.nombreEspecie}: ${a.rol}` : `${h.nombreEspecie}: ${h.nombre}`)}</h3>
-      ${a ? `<p><b>Dónde está:</b> ${DONDE[a.donde]}${a.donde === "casa" ? ` (familia ${a.familia + 1} de ${h.manada.familias})` : ""}.${con}</p>` : ""}
+      ${a ? `<p><b>Dónde está:</b> ${DONDE[a.donde]}${a.donde === "casa" ? ` (familia ${a.familia + 1} de ${h.manada.familias})` : ""}.${con}${padreTxt}</p>` : ""}
       <p><b>Su hogar:</b> ${esc(h.nombre)}. ${esc(h.desc)}.</p>
       <p><b>Por qué aquí:</b> ${esc(h.seguridad)}.</p>
       <p><b>${h.manada.familias > 1 ? `En manada (${h.manada.familias} familias)` : "Sin manada"}:</b> ${esc(h.manada.porque)}.</p>

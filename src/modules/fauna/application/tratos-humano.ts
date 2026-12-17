@@ -44,6 +44,18 @@ export interface Accion {
   readonly encara: { readonly x: number; readonly z: number };
 }
 
+/**
+ * Can an animal reach her up and down (Berón 2026-12-17 16:18: «un oso se me ha acercado mientras volaba, no me llegaba
+ * a tocar pero aún así veía mensajes de que me estaba atacando y derrumbando»)? Flying, she is out of reach of one that
+ * does not fly once her feet are higher than it can rear and swipe (~70 % of its length, at least 2 m); otherwise the
+ * old band (6 m ×escala up or down: a ledge, a dive).
+ */
+export function alcanzaEnAltura(o: { readonly ellaY: number; readonly ellaVuela: boolean; readonly animalY: number; readonly largoM: number; readonly animalVuela: boolean; readonly escala: number }): boolean {
+  const dy = o.ellaY - o.animalY;
+  if (o.ellaVuela && !o.animalVuela) return dy <= Math.max(2, o.largoM * 0.7);
+  return Math.abs(dy) <= 6 * o.escala;
+}
+
 export interface Golpe {
   readonly dano: DanoHumano;
   /** «El oso polar te derribó de un zarpazo». */

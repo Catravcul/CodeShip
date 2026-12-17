@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TratosHumano, definido, type AnimalCerca } from "./tratos-humano";
+import { TratosHumano, alcanzaEnAltura, definido, type AnimalCerca } from "./tratos-humano";
 import type { TratoHumano } from "../domain/ataque-humano";
 
 const OSA: TratoHumano = {
@@ -112,5 +112,18 @@ describe("el ataque sigue en la escena (2026-12-16)", () => {
     const msgs: string[] = [];
     for (let k = 0; k < 40; k++) msgs.push(...t.paso(0.25, { ...ELLA, x: k * 0.01, seDefiende: k > 6 }, [osa({ x: 2, conCrias: false, hambre: 0.9 })]).mensajes);
     expect(msgs.some((m) => m.startsWith("Le plantas cara"))).toBe(true);
+  });
+});
+
+describe("alcanzaEnAltura: volando fuera de su alcance no la atacan (Berón 2026-12-17 16:18)", () => {
+  const oso = { animalY: 0, largoM: 4.8, animalVuela: false, escala: 2 };
+  it("un oso no alcanza a quien vuela por encima de lo que se alza", () => {
+    expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: true })).toBe(false);
+    expect(alcanzaEnAltura({ ...oso, ellaY: 3, ellaVuela: true })).toBe(true);
+  });
+  it("a pie, la banda de siempre; un ave que vuela la alcanza en el aire", () => {
+    expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: false })).toBe(true);
+    expect(alcanzaEnAltura({ ...oso, ellaY: 30, ellaVuela: false })).toBe(false);
+    expect(alcanzaEnAltura({ animalY: 20, largoM: 1, animalVuela: true, escala: 2, ellaY: 22, ellaVuela: true })).toBe(true);
   });
 });

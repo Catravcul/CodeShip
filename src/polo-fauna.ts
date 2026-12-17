@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
+import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_POLO, type MedioPolo } from "@modules/polo/data/hinlopen";
 import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
@@ -235,7 +235,8 @@ export class FaunaPolo {
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a, id) => {
-        if (Math.abs(a.f.root.position.y - ella.y) > 6 * FUERA) return;
+        // Flying over its reach, it cannot touch her (nor threaten to): tratos-humano.ts alcanzaEnAltura.
+        if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: a.medio === "aire" || a.medio === "acantilado", escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
         near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });

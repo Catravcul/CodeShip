@@ -187,7 +187,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
     (id) => e.ir(id),
     otros,
   );
-  // Its fauna's own window and button (the polo, Berón 2026-12-17 15:44): ▶ on the left D-pad, F on the keyboard.
+  // Its fauna's own window and button (the polo, Berón 2026-12-17 15:44 / 16:18): over the grimorio's switch, F on the keyboard.
   const ventanaFauna = e.vistaFauna ? new (await import("./ui/fauna-window")).FaunaWindow(root, () => e.vistaFauna!()) : undefined;
   const pad = GamePad.use(root, "escena-suelta", {
     grimorio: grimorio.pad(),
@@ -200,8 +200,8 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
     },
     home: ajustes,
     paused: () => e.ocupada() || settingsPanel.visible || !!ventanaFauna?.visible,
+    ...(ventanaFauna ? { extra: { label: "Fauna", icon: "🐾", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", press: () => ventanaFauna.open() } } : {}),
     moves: [
-      ...(ventanaFauna ? [{ letter: "right" as const, label: "Fauna", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", run: (on: boolean) => void (on && ventanaFauna.open()) }] : []),
       { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void P.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
       { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (P.bajar = on) },
       ...gearMoves((dir) => {

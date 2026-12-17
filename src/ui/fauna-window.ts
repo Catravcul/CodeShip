@@ -13,6 +13,11 @@ import "./fauna-window.css";
  * donde está ahora (círculo; el grupo del padre que va de un sitio a otro, con borde discontinuo; sus nombres al
  * acercarse o al filtrar) y ella (triángulo naranja). Abajo, los filtros por especie. Tocar un punto abre su globo con
  * «Ir», «Seguir» (los animales) e «Info».
+ *
+ * 16:53 («la idea era que el mapa se convirtiera en una esfera… un punto por cada animal»): el disco del escenario se
+ * envuelve sobre un globo (su centro en el polo de arriba, su borde a 135°), que gira entero como el mapamundi; los
+ * puntos que caen juntos (la osa y sus oseznos en la guarida) se apartan en pantalla con una línea a su sitio real, y
+ * al elegir un punto o un filtro el globo gira hasta ponerlo delante.
  */
 const COLOR: Readonly<Record<string, string>> = {
   "oso-polar": "#f4f1e6",
@@ -29,8 +34,18 @@ const COLOR: Readonly<Record<string, string>> = {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const DONDE = { casa: "en casa", cerca: "fuera, cerca", nomada: "nómada" } as const;
 /** The ground's sampling (px a side) and from what zoom the animals carry their names. */
-const N = 256;
+const N = 120;
 const NOMBRES_ZOOM = 2.6;
+/** How far round the globe the escenario's disc wraps (its rim at 135° from the top). */
+const ENVUELTA = 0.75 * Math.PI;
+/** The escenario's ground point (x, z) of a disc of radius `R` on the globe of radius `r` (azimuthal, equidistant). */
+export function enEsfera(x: number, z: number, R: number, r: number): MapVec {
+  const c = (Math.hypot(x, z) / R) * ENVUELTA;
+  const th = Math.atan2(z, x);
+  return { x: r * Math.sin(c) * Math.cos(th), y: r * Math.cos(c), z: r * Math.sin(c) * Math.sin(th) };
+}
+/** Screen separation (px) of points that fall together: homes, animals. */
+const APARTE = { hogar: 16, animal: 12 } as const;
 type Box = { l: number; r: number; t: number; b: number };
 const choca = (a: Box, o: Box) => a.l < o.r && o.l < a.r && a.t < o.b && o.t < a.b;
 
@@ -41,13 +56,18 @@ interface Punto {
   readonly hogar: boolean;
   readonly donde: "casa" | "cerca" | "nomada";
   readonly p: MapPoint;
+  /** Where it is drawn: its real spot pushed apart from its neighbours. */
+  x: number;
+  y: number;
 }
+type Celda = { readonly v: MapVec; readonly color: string };
 
 export class FaunaWindow {
   private readonly win: MapWindow;
   private readonly globo: HTMLDivElement;
   private readonly info: HTMLDivElement;
-  private suelo: HTMLCanvasElement | undefined;
+  private suelo: Celda[] | undefined;
+  private giro: number | undefined;
   private elegido: string | undefined;
   private filtro: string | undefined;
   private puntos: Punto[] = [];
@@ -63,8 +83,8 @@ export class FaunaWindow {
       title: "Fauna",
       canvasLabel: "El escenario en su esfera, con los hogares y los animales",
       hint: "Arrastra para girar · pellizca para acercar · toca un punto",
-      view: { yaw: 0, elevation: 1.05, zoom: 1 },
-      limits: { turnPerPx: 0.01, minElevation: 0.15, minZoom: 0.7, maxZoom: 14 },
+      view: { yaw: 0, elevation: 1.1, zoom: 1 },
+      limits: { turnPerPx: 0.01, minElevation: -1.5, minZoom: 0.7, maxZoom: 14 },
       closeLabel: "Cerrar la fauna",
       side: `<div class="fw-filtros" role="toolbar" aria-label="Filtrar por animal"></div>`,
       draw: (g, w, h) => this.dibujar(g, w, h),
@@ -102,27 +122,25 @@ export class FaunaWindow {
     if (!this.win.visible) return;
     this.win.show(false);
     window.clearInterval(this.timer);
+    if (this.giro) cancelAnimationFrame(this.giro);
     this.elegido = undefined;
     this.globo.hidden = true;
     this.info.hidden = true;
     windowState("fauna", false);
   }
 
-  /** The ground inside the sphere, once: its colours from the escenario; outside the circle, see-through. */
-  private pintarSuelo(v: VistaFauna): HTMLCanvasElement {
-    const c = document.createElement("canvas");
-    c.width = c.height = N;
-    const g = c.getContext("2d")!;
+  /** The ground, once: a grid of the escenario's colours, each cell already placed on the unit globe. */
+  private pintarSuelo(v: VistaFauna): Celda[] {
     const R = v.radio;
+    const out: Celda[] = [];
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
         const x = -R + ((i + 0.5) / N) * 2 * R;
         const z = -R + ((j + 0.5) / N) * 2 * R;
         if (Math.hypot(x, z) > R) continue;
-        g.fillStyle = v.fondo(x, z);
-        g.fillRect(i, j, 1, 1);
+        out.push({ v: enEsfera(x, z, R, 1), color: v.fondo(x, z) });
       }
-    return c;
+    return out;
   }
 
   /** Under the map: «Todos» and one chip per kind, with its colour and how many there are. */
@@ -138,68 +156,97 @@ export class FaunaWindow {
     const v = this.v();
     const R = v.radio;
     const view = this.win.view;
-    // The ground's disc fills the canvas (tilted, it is an ellipse as tall as sin(elevation) of its width).
-    const s = (Math.min(0.47 * w, (0.46 * h) / Math.max(0.3, Math.sin(view.elevation))) / R) * view.zoom;
-    // Zoomed in, the map turns round what is chosen (a point, or the home of the kind filtered): that is how to reach
-    // a corner; zoomed out, round the middle.
-    const foco = this.foco(v);
-    const k0 = Math.min(1, Math.max(0, (view.zoom - 1) / 1.5));
-    const P = orbitProjector(view, s, w / 2, h * 0.5, { x: foco.x * k0, y: 0, z: foco.z * k0 });
-    const c = P({ x: 0, y: 0, z: 0 });
-    // The sphere (its barrier): a glassy globe.
-    const esfera = g.createRadialGradient(c.x - s * R * 0.35, c.y - s * R * 0.4, s * R * 0.1, c.x, c.y, s * R);
-    esfera.addColorStop(0, "#bfe6ff22");
-    esfera.addColorStop(1, "#0a273866");
+    // A globe as big as the canvas allows, turning round its middle like the world map.
+    const r = 0.45 * Math.min(w, h) * view.zoom;
+    const P = orbitProjector(view, 1, w / 2, h / 2);
+    const E = (x: number, z: number, alto = 0) => {
+      const u = enEsfera(x, z, R, r + alto);
+      return P(u);
+    };
+    const c = { x: w / 2, y: h / 2 };
+    // The sea round it: a deep blue ball, lit from the top left.
+    const mar = g.createRadialGradient(c.x - r * 0.35, c.y - r * 0.4, r * 0.1, c.x, c.y, r);
+    mar.addColorStop(0, "#2c6f96");
+    mar.addColorStop(1, "#071c2b");
     g.beginPath();
-    g.arc(c.x, c.y, s * R, 0, Math.PI * 2);
-    g.fillStyle = esfera;
+    g.arc(c.x, c.y, r, 0, Math.PI * 2);
+    g.fillStyle = mar;
     g.fill();
-    // The ground: the sampled image laid on the plane y = 0 (the projection is linear: one transform does it).
-    if (this.suelo) {
-      const o = P({ x: -R, y: 0, z: -R });
-      const ex = P({ x: -R + 1, y: 0, z: -R });
-      const ez = P({ x: -R, y: 0, z: -R + 1 });
-      const k = (2 * R) / N;
-      g.save();
-      g.transform((ex.x - o.x) * k, (ex.y - o.y) * k, (ez.x - o.x) * k, (ez.y - o.y) * k, o.x, o.y);
-      g.drawImage(this.suelo, 0, 0);
-      g.restore();
+    // The ground: each cell on the near side, darker towards the edge of the ball.
+    const lado = Math.max(1.4, ((2 * ENVUELTA) / N) * r * 1.25);
+    for (const q of this.suelo ?? []) {
+      const p = P({ x: q.v.x * r, y: q.v.y * r, z: q.v.z * r });
+      if (p.depth <= 0) continue;
+      g.globalAlpha = 0.35 + 0.65 * Math.min(1, p.depth / r);
+      g.fillStyle = q.color;
+      g.fillRect(p.x - lado / 2, p.y - lado / 2, lado, lado);
     }
-    // Its rim on the ground and its meridians over it, faint (the dome over the escenario), and the sphere's outline.
+    g.globalAlpha = 1;
+    // Parallels and meridians (near side only), and the escenario's edge, dashed.
     const linea = (f: (t: number) => MapVec) => {
       g.beginPath();
-      for (let i = 0; i <= 64; i++) {
-        const p = P(f(i / 64));
-        if (i) g.lineTo(p.x, p.y);
-        else g.moveTo(p.x, p.y);
+      let dentro = false;
+      for (let i = 0; i <= 96; i++) {
+        const p = P(f(i / 96));
+        if (p.depth <= 0) dentro = false;
+        else if (dentro) g.lineTo(p.x, p.y);
+        else {
+          g.moveTo(p.x, p.y);
+          dentro = true;
+        }
       }
       g.stroke();
     };
     g.lineWidth = 1;
-    g.strokeStyle = "#7fdcff66";
-    linea((t) => ({ x: R * Math.cos(t * Math.PI * 2), y: 0, z: R * Math.sin(t * Math.PI * 2) }));
-    g.strokeStyle = "#7fdcff22";
-    for (let k = 0; k < 4; k++) {
-      const a = (k / 4) * Math.PI;
-      linea((t) => ({ x: R * Math.cos(t * Math.PI) * Math.cos(a), y: R * Math.sin(t * Math.PI), z: R * Math.cos(t * Math.PI) * Math.sin(a) }));
+    g.strokeStyle = "#7fdcff26";
+    for (let k = 1; k < 6; k++) {
+      const a = (k / 6) * Math.PI;
+      linea((t) => ({ x: r * Math.sin(a) * Math.cos(t * Math.PI * 2), y: r * Math.cos(a), z: r * Math.sin(a) * Math.sin(t * Math.PI * 2) }));
     }
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI;
+      linea((t) => ({ x: r * Math.cos(t * Math.PI * 2) * Math.cos(a), y: r * Math.sin(t * Math.PI * 2), z: r * Math.cos(t * Math.PI * 2) * Math.sin(a) }));
+    }
+    g.strokeStyle = "#ffd23f99";
+    g.setLineDash([5, 4]);
+    linea((t) => enEsfera(R * Math.cos(t * Math.PI * 2), R * Math.sin(t * Math.PI * 2), R, r));
+    g.setLineDash([]);
     g.beginPath();
-    g.arc(c.x, c.y, s * R, 0, Math.PI * 2);
+    g.arc(c.x, c.y, r, 0, Math.PI * 2);
     g.strokeStyle = "#7fdcff88";
     g.stroke();
-    // The points: homes and animals of the chosen kind (or all), far ones first.
+    // The points on the near side: homes and animals of the chosen kind (or all).
     const ok = (e: string) => !this.filtro || this.filtro === e;
+    const punto = (q: Omit<Punto, "x" | "y">): Punto => ({ ...q, x: q.p.x, y: q.p.y });
     const pts: Punto[] = [
       ...v
         .hogares()
         .filter((q) => ok(q.especie))
-        .map((q) => ({ id: q.id, especie: q.especie, nombre: q.manada.familias > 1 ? `${q.nombre} (${q.manada.familias} familias)` : q.nombre, hogar: true, donde: "casa" as const, p: P({ x: q.x, y: 1, z: q.z }) })),
+        .map((q) => punto({ id: q.id, especie: q.especie, nombre: q.manada.familias > 1 ? `${q.nombre} (${q.manada.familias} familias)` : q.nombre, hogar: true, donde: "casa", p: E(q.x, q.z, 2) })),
       ...v
         .animales()
         .filter((q) => ok(q.especie))
-        .map((q) => ({ id: q.id, especie: q.especie, nombre: `${q.nombreEspecie}: ${q.rol}`, hogar: false, donde: q.donde, p: P({ x: q.x, y: 2, z: q.z }) })),
-    ].sort((a, b) => a.p.depth - b.p.depth);
+        .map((q) => punto({ id: q.id, especie: q.especie, nombre: `${q.nombreEspecie}: ${q.rol}`, hogar: false, donde: q.donde, p: E(q.x, q.z, 4) })),
+    ]
+      .filter((q) => q.p.depth > 0)
+      .sort((a, b) => a.p.depth - b.p.depth);
+    enCorro(pts);
+    apartar(pts);
     this.puntos = pts;
+    // Leader lines from where a point is drawn to where it really is.
+    g.strokeStyle = "#ffffffaa";
+    g.lineWidth = 1;
+    for (const q of pts)
+      if (Math.hypot(q.x - q.p.x, q.y - q.p.y) > 2) {
+        g.beginPath();
+        g.moveTo(q.p.x, q.p.y);
+        g.lineTo(q.x, q.y);
+        g.stroke();
+        g.fillStyle = "#ffffff";
+        g.fillRect(q.p.x - 1.5, q.p.y - 1.5, 3, 3);
+      }
+    // The names under the points, so no point hides under a name.
+    this.nombres(g, w, view.zoom >= NOMBRES_ZOOM || !!this.filtro);
     for (const q of pts) {
       const on = q.id === this.elegido;
       g.fillStyle = COLOR[q.especie] ?? "#ccc";
@@ -207,33 +254,55 @@ export class FaunaWindow {
       g.lineWidth = on ? 3 : 1.2;
       g.setLineDash(q.donde === "nomada" ? [3, 2] : []);
       g.beginPath();
-      if (q.hogar) g.rect(q.p.x - 6, q.p.y - 6, 12, 12);
-      else g.arc(q.p.x, q.p.y, on ? 6 : 4.5, 0, Math.PI * 2);
+      if (q.hogar) g.rect(q.x - 6, q.y - 6, 12, 12);
+      else g.arc(q.x, q.y, on ? 6 : 4.5, 0, Math.PI * 2);
       g.fill();
       g.stroke();
     }
     g.setLineDash([]);
-    const e = P({ x: v.ella().x, y: 2, z: v.ella().z });
-    g.beginPath();
-    g.moveTo(e.x, e.y - 9);
-    g.lineTo(e.x + 7, e.y + 6);
-    g.lineTo(e.x - 7, e.y + 6);
-    g.closePath();
-    g.fillStyle = "#ff8a00";
-    g.strokeStyle = "#02060a";
-    g.lineWidth = 1.5;
-    g.fill();
-    g.stroke();
-    this.nombres(g, w, view.zoom >= NOMBRES_ZOOM || !!this.filtro);
+    const e = E(v.ella().x, v.ella().z, 4);
+    if (e.depth > 0) {
+      g.beginPath();
+      g.moveTo(e.x, e.y - 9);
+      g.lineTo(e.x + 7, e.y + 6);
+      g.lineTo(e.x - 7, e.y + 6);
+      g.closePath();
+      g.fillStyle = "#ff8a00";
+      g.strokeStyle = "#02060a";
+      g.lineWidth = 1.5;
+      g.fill();
+      g.stroke();
+    }
     if (this.elegido) this.ponerGlobo();
   }
 
-  /** What the map turns round when zoomed in: the chosen point, else the filtered kind's home, else the middle. */
-  private foco(v: VistaFauna): { x: number; z: number } {
-    const id = this.elegido;
-    const a = id ? v.animales().find((q) => q.id === id) : undefined;
-    const h = v.hogares().find((q) => q.id === id || (!a && !id && q.especie === this.filtro));
-    return a ?? h ?? { x: 0, z: 0 };
+  /** Turns the globe (in about half a second) until the escenario's point (x, z) faces the eye. */
+  private mirarA(x: number, z: number): void {
+    this.mirarHacia([enEsfera(x, z, this.v().radio, 1)]);
+  }
+
+  /** Turns the globe until the middle of these directions (unit vectors) faces the eye. */
+  private mirarHacia(us: readonly MapVec[]): void {
+    const m = us.reduce((a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }), { x: 0, y: 0, z: 0 });
+    const l = Math.hypot(m.x, m.y, m.z) || 1;
+    const u = { x: m.x / l, y: m.y / l, z: m.z / l };
+    const view = this.win.view;
+    const y0 = view.yaw;
+    const e0 = view.elevation;
+    let dy = Math.atan2(u.x, u.z) - y0;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const e1 = Math.max(-1.5, Math.asin(Math.max(-1, Math.min(1, u.y))));
+    const t0 = performance.now();
+    if (this.giro) cancelAnimationFrame(this.giro);
+    const paso = () => {
+      const t = Math.min(1, (performance.now() - t0) / 450);
+      const k = t * t * (3 - 2 * t);
+      view.yaw = y0 + dy * k;
+      view.elevation = e0 + (e1 - e0) * k;
+      this.win.draw();
+      this.giro = t < 1 ? requestAnimationFrame(paso) : undefined;
+    };
+    this.giro = requestAnimationFrame(paso);
   }
 
   /** The names over the points, like the world map's: the chosen one first, then the homes, then (near) the animals. */
@@ -247,8 +316,8 @@ export class FaunaWindow {
       const on = q.id === this.elegido;
       g.font = `${on || q.hogar ? "700 " : ""}${q.hogar ? 12 : 11}px system-ui, sans-serif`;
       const ancho = g.measureText(q.nombre).width;
-      const x = Math.min(w - ancho / 2 - 4, Math.max(ancho / 2 + 4, q.p.x));
-      const y = q.p.y - (q.hogar ? 9 : 7);
+      const x = Math.min(w - ancho / 2 - 4, Math.max(ancho / 2 + 4, q.x));
+      const y = q.y - (q.hogar ? 9 : 7);
       const caja = { l: x - ancho / 2 - 2, r: x + ancho / 2 + 2, t: y - 14, b: y };
       if (!on && tomado.some((o) => choca(caja, o))) continue;
       tomado.push(caja);
@@ -263,7 +332,7 @@ export class FaunaWindow {
 
   private tocar(x: number, y: number): void {
     const q = nearestPick(
-      this.puntos.map((p) => ({ id: p.id, x: p.p.x, y: p.p.y })),
+      this.puntos.map((p) => ({ id: p.id, x: p.x, y: p.y })),
       x,
       y,
       22,
@@ -279,8 +348,14 @@ export class FaunaWindow {
       this.filtro = d.filtro || undefined;
       this.elegido = undefined;
       this.globo.hidden = true;
-      this.filtros(this.v());
-      this.win.draw();
+      const v = this.v();
+      this.filtros(v);
+      // Turn to the middle (on the globe) of every home and animal of that kind, so they all show together.
+      const sitios = [...v.hogares(), ...v.animales()].filter((q) => q.especie === this.filtro);
+      // Each spot once: a family at home weighs as much as its father far away.
+      const unicos = [...new Map(sitios.map((q) => [`${Math.round(q.x / 10)},${Math.round(q.z / 10)}`, q])).values()];
+      if (unicos.length) this.mirarHacia(unicos.map((q) => enEsfera(q.x, q.z, v.radio, 1)));
+      else this.win.draw();
     } else if (d.ir) {
       this.v().ir(d.ir);
       this.close();
@@ -295,7 +370,11 @@ export class FaunaWindow {
     this.elegido = id;
     if (!id) this.globo.hidden = true;
     this.win.draw();
-    if (id) this.ponerGlobo(true);
+    if (!id) return;
+    this.ponerGlobo(true);
+    const v = this.v();
+    const q = v.animales().find((a) => a.id === id) ?? v.hogares().find((a) => a.id === id);
+    if (q) this.mirarA(q.x, q.z);
   }
 
   /** The tooltip over the chosen point: its name, where it is, «Ir», «Seguir» (an animal) and «Info». */
@@ -303,9 +382,9 @@ export class FaunaWindow {
     const q = this.puntos.find((p) => p.id === this.elegido);
     if (!q) return void (this.globo.hidden = true);
     const w = this.win.canvas.clientWidth;
-    this.globo.style.left = `${Math.min(w - 120, Math.max(120, q.p.x))}px`;
-    this.globo.style.top = `${q.p.y}px`;
-    this.globo.classList.toggle("abajo", q.p.y < 120);
+    this.globo.style.left = `${Math.min(w - 120, Math.max(120, q.x))}px`;
+    this.globo.style.top = `${q.y}px`;
+    this.globo.classList.toggle("abajo", q.y < 120);
     if (nuevo || this.globo.hidden)
       this.globo.innerHTML = `<b>${esc(q.nombre)}</b><small>${q.hogar ? "su hogar" : DONDE[q.donde]}</small><div><button data-ir="${q.id}">Ir</button>${q.hogar ? "" : `<button data-seguir="${q.id}">Seguir</button>`}<button data-info="${q.id}">Info</button></div>`;
     this.globo.hidden = false;
@@ -330,5 +409,56 @@ export class FaunaWindow {
       <p class="fw-fuente">${esc(h.fuente)}</p>`;
     this.info.hidden = false;
     this.info.scrollTop = 0;
+  }
+}
+
+/** Pushes apart, on screen, the points that fall together (a mother and her cubs in the den), a few rounds. */
+export function apartar(pts: { x: number; y: number; hogar: boolean }[]): void {
+  for (let it = 0; it < 14; it++)
+    for (let i = 0; i < pts.length; i++)
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i]!;
+        const b = pts[j]!;
+        const min = a.hogar || b.hogar ? APARTE.hogar : APARTE.animal;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        if (d >= min) continue;
+        if (d < 0.01) {
+          // Exactly on top: a different direction for each pair.
+          const ang = (i * 7 + j * 3) * 0.9;
+          dx = Math.cos(ang);
+          dy = Math.sin(ang);
+          d = 1;
+        }
+        const m = (min - Math.min(d, min)) / 2;
+        const ux = dx / d;
+        const uy = dy / d;
+        a.x -= ux * m;
+        a.y -= uy * m;
+        b.x += ux * m;
+        b.y += uy * m;
+      }
+}
+
+/**
+ * Points on the very same spot (a family not yet out of its den: mother and cubs are all at home) are laid in a ring
+ * round it, the home in the middle, so each one is a point of its own.
+ */
+export function enCorro(pts: { x: number; y: number; hogar: boolean }[]): void {
+  const hechos = new Set<number>();
+  for (let i = 0; i < pts.length; i++) {
+    if (hechos.has(i)) continue;
+    const a = pts[i]!;
+    const grupo = pts.map((q, j) => ({ q, j })).filter(({ q, j }) => !hechos.has(j) && Math.hypot(q.x - a.x, q.y - a.y) < 3);
+    for (const { j } of grupo) hechos.add(j);
+    const anillo = grupo.filter(({ q }) => !q.hogar).map(({ q }) => q);
+    if (grupo.length < 2 || !anillo.length) continue;
+    const r = Math.max(16, anillo.length * 5);
+    anillo.forEach((q, k) => {
+      const ang = -Math.PI / 2 + (k / anillo.length) * Math.PI * 2;
+      q.x = a.x + r * Math.cos(ang);
+      q.y = a.y + r * Math.sin(ang);
+    });
   }
 }

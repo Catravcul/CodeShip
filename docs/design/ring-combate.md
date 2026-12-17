@@ -69,3 +69,10 @@ terciopelo terracota y verde, lámparas colgantes, ventanales de arco de acero n
 azul y blanca, suelo de espiga con banda de mármol y filetes de latón, olivos.
 
 Pendiente: sus recetas y retos de cocina (`skill recipe-simulation`), el personal con su jornada.
+
+## Gradas, público y la puerta (Berón 2026-12-17)
+
+Las gradas suben hacia fuera (`GRADAS` en `adapters/three/edificio-combate-art.ts`: 10 filas desde 10 m, 0,45 m cada
+una) y se pueden pisar (`alturaGradas`). Al este, un pasillo de 1,4 m lleva del octágono a la puerta del restaurante,
+con marco dorado iluminado y el rótulo «RESTAURANTE». El público de las dos primeras filas son los humanos del santuario
+(STAFF salvo Kushal, sentados). Volar y la luz funcionan dentro (techo de cada compartimento).

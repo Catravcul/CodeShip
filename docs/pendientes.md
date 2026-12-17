@@ -4,6 +4,26 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## R. Ronda de Berón 2026-12-17 09:37 (arreglos) y 10:20 (Wendigo)
+
+- [x] R1. **Ring**: gradas que suben hacia fuera con pasillo a la puerta del restaurante (marco iluminado «RESTAURANTE»),
+  subir a la jaula por la escalera, el público son los humanos del santuario (filas de delante), sin sitio oscuro al volver.
+- [x] R2. **Volar y la luz en la selva y en el edificio**; guarda `src/hechizos-escenas.test.ts` (todo escenario nuevo con
+  grimorio trae volar/mirada/cuerpoMira/primera; `Paseo` ya vuela).
+- [x] R3. **Selva por secciones** (`modules/selva/domain/secciones.ts`): restinga, paraná, lago, chavascal, sumaúma,
+  praia; al cruzar el límite (histéresis 12 m) se carga la siguiente y se descarga la anterior.
+- [x] R4. **Fauna real de Mamirauá en la escena** (9 especies, 45 conductas, tratos) y guarda `src/fauna-escenarios.test.ts`.
+- [x] R5. **Guardianes con el grimorio**: la anaconda guardiana vuela sobre la selva; el **Wendigo** (ficción, con cola, a
+  la escala de la anaconda: 4,6 m × 776 ≈ 3,6 km) es el guardián del glaciar, anda por el mar y vuela.
+- [x] R6. Osos polares atacan también si ella vuela bajo (la calma del vuelo se quitó).
+- [x] R7. Día y noche en la sabana y el 3 (cielo, niebla, luces); aurora boreal en el glaciar.
+- [x] R8. Glaciar como en las fotos (icebergs esculpidos, montes de Svalbard, charcos turquesa).
+- [ ] R9. El Wendigo aún no lleva el nacimiento del lechón: la anaconda sigue en el glaciar por el emparejamiento K2
+  (guardias.ts, la carga de guardianes, protecciones). Pasar ese papel al Wendigo y retirar la anaconda del glaciar.
+- [ ] R10. Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
+  aún cajas, la base de los montes cae al agua como pared.
+- [ ] R11. Secciones en los demás escenarios (con Q6): sabana, isla y reino como la selva.
+
 ## Q. Ronda de Berón 2026-12-17 08:27: la selva, el ring y el restaurante
 
 - [x] Q1. **La selva amazónica del 1** (Mamirauá, [selva-amazonica.md](design/selva-amazonica.md)): escenario `selva`.

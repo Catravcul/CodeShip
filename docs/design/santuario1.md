@@ -953,3 +953,12 @@ los edificios de `TOWERS` desplazados al centro de su nave y dos edificios más 
 (`TowerSpec.square`: un piso crece a la medida de su sala); `adapters/three/s1-models.ts` `buildS1Scene` los dibuja allí
 sin globo y con el lago como mar (`{ globe: false, sea }`). `carpetStations(w, skyWay)` acepta el cielo de la nave.
 [montana-hueca.md](montana-hueca.md).
+
+## El Wendigo, guardián del glaciar (Berón 2026-12-17 10:20)
+
+«Wendigo será el guardián… respetar la escala de la anaconda… puede también volar… agrégale una cola». Ficción (el
+folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, melena negra, piel rojiza y demacrada con
+costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide
+4,6 m (el largo de una anaconda adulta) × la escala de la anaconda guardiana (≈776) ≈ 3,6 km
+(`modules/sanctuary-one/data/wendigo.ts`, `adapters/three/wendigo.ts`). Anda por el mar alrededor del santuario (radio
+2,7 km) y cada 150 s vuela 90 s con el grimorio. Pendiente R9: el nacimiento del lechón aún va con la anaconda.

@@ -1,4 +1,5 @@
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
+import { MACIZO, alturaMacizo, entradaMacizo, sueloMacizo, solidosMacizo } from "./macizo";
 import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -944,6 +945,9 @@ export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = 
  */
 export const ANIMALS_PER_PERSON_S1 = 5;
 
+/** The massif of the middle's area (Áreas, Mapa). */
+export const MACIZO_AREA = "hielo:Macizo";
+
 export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly TowerSpec[] = TOWERS, opts: { readonly woodGrid?: number; readonly animalsPerPerson?: number } = {}): S1Layout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: groundFloors(), waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
   b.waters.push({ id: "mar", x0: -4000, x1: 4000, z0: -4000, z1: 4000, yBottom: -40, yTop: WATER_Y, area: "mar" });
@@ -952,6 +956,10 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
     b.areas.push({ id: `hielo:${cap}`, label: CAP_NAME[cap] ?? cap, desc: CAP_DESC[cap] ?? ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
+  // Berón 2026-12-17: the photos' mountains in the middle (macizo.ts): a ground (its strandflat, ledges, tops) over boxes (its faces).
+  b.solids.push(...solidosMacizo().map((q) => ({ ...q, y0: q.y0 + WATER_Y, y1: q.y1 + WATER_Y })));
+  const entrada = entradaMacizo();
+  b.areas.push({ id: MACIZO_AREA, label: "Las montañas del centro", desc: "Picos y crestas de Spitsbergen alrededor de la esfera, al oeste: roca oscura en capas con nieve en las repisas y en los corredores, un llano costero nevado al pie y un glaciar que baja en seracs hasta un frente de hielo azul en la polinia. El llano y las repisas se pisan; a las cumbres se sube volando", x: entrada.x, y: (alturaMacizo(entrada.x, entrada.z) ?? 0) + WATER_Y, z: entrada.z, detail: "completo", entry: { x: entrada.x, z: entrada.z, yaw: 0 } });
   b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, belugas, focas anilladas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
   belugas(b);
@@ -1041,5 +1049,5 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
   const gym = b.areas.find((a) => a.label === "Gimnasio")!;
   const start = { x: gym.entry!.x, y: gym.y, z: gym.entry!.z, yaw: gym.entry!.yaw };
   const submarine = submarineDive(b);
-  return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets, start, ...(submarine ? { submarine } : {}), ...(drifting ? { drift: drifting } : {}) };
+  return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids, grounds: [sueloMacizo(WATER_Y, MACIZO_AREA)] }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets, start, ...(submarine ? { submarine } : {}), ...(drifting ? { drift: drifting } : {}) };
 }

@@ -11,7 +11,8 @@ import { BORRON_REAL, NIDO_BORRON, NIDO_PALOMA, PALOMA_REAL } from "@modules/aer
 import { ANCHO_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { alturaFosa } from "@modules/aerial-sanctuary/domain/terreno-fosa";
-import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, EMBLEMA_AREA2_S1, GUARDIANES_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, GUARDIAN_DE_EMBLEMA_S1, type GuardianS1Id } from "@modules/sanctuary-one/application/personajes";
+import { CICLO_WENDIGO, huellaWendigo } from "@modules/sanctuary-one/domain/wendigo";
 import { AREA2_S1, guardiaGigante, vientreArea } from "@modules/sanctuary-one/data/segunda-area";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
@@ -75,11 +76,8 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
   };
 }
 
-/** THE ANACONDA (the 1): round the caps, out beyond the tree-buildings and the icebergs (data/site.ts RECORRIDO_ANACONDA), dancing (O10). */
-function guardiaAnaconda(): Guardia {
-  const ring = RECORRIDO_ANACONDA;
-  const T = ANACONDA_JUEGO;
-  const y = WATER_Y + LOMO - T.grosor / 2;
+/** What the 1's guardian rounds (the caps) and what stands in its sea (the trees' bases, the two icebergs, the caps). */
+function marDelS1(): { guarda: CosaGuardada[]; obs: Obstaculo[] } {
   const caps = new Map<string, { x: number; z: number; r: number }[]>();
   for (const l of LOBES) if (l.r > 0) caps.set(l.name.split(":")[0]!, [...(caps.get(l.name.split(":")[0]!) ?? []), l]);
   const guarda: CosaGuardada[] = [...caps].map(([id, ls]) => {
@@ -94,9 +92,18 @@ function guardiaAnaconda(): Guardia {
   if (v) obs.push({ id: "iceberg varado", x: v.x, z: v.z, r: bergHalf(VARADO) });
   for (let k = 0; k <= 8; k++) obs.push({ id: "iceberg a la deriva", x: DRIFT.a.x + ((DRIFT.b.x - DRIFT.a.x) * k) / 8, z: DRIFT.a.z + ((DRIFT.b.z - DRIFT.a.z) * k) / 8, r: bergHalf(DERIVA) });
   for (const g of guarda) obs.push({ id: g.id, x: g.c.x, z: g.c.z, r: g.r });
+  return { guarda, obs };
+}
+
+/** THE ANACONDA (the 1): round the caps, out beyond the tree-buildings and the icebergs (data/site.ts RECORRIDO_ANACONDA), dancing (O10). */
+function guardiaAnaconda(): Guardia {
+  const ring = RECORRIDO_ANACONDA;
+  const T = ANACONDA_JUEGO;
+  const y = WATER_Y + LOMO - T.grosor / 2;
+  const { guarda, obs } = marDelS1();
   const a0 = 0;
   return {
-    protector: PROTECTOR_S1.id,
+    protector: GUARDIANES_S1.anaconda.id,
     donde: "los casquetes (alrededor de ellos y de los edificios-árbol)",
     cicloS: (2 * Math.PI * ring.r) / NADA_ANACONDA,
     // O10: her body as she dances on her ring (her S and her head raised now and then; domain/anaconda.ts), as in her scene.
@@ -109,6 +116,25 @@ function guardiaAnaconda(): Guardia {
     choca: (b) => obs.find((o) => Math.hypot(b.x - o.x, b.z - o.z) < o.r + b.r)?.id,
   };
 }
+
+/**
+ * R9: THE WENDIGO (the 1): it walks the anaconda's ring (domain/wendigo.ts), its feet's track on the sea its body here
+ * (what the pigs follow); it flies too (the magnate grimorio), over the same ring: the guard is its plan.
+ */
+function guardiaWendigo(): Guardia {
+  const { guarda, obs } = marDelS1();
+  return {
+    protector: GUARDIANES_S1.wendigo.id,
+    donde: "los casquetes (alrededor de ellos y de los edificios-árbol), andando por el mar",
+    cicloS: CICLO_WENDIGO,
+    cuerpo: (t) => huellaWendigo(t),
+    guarda,
+    cerca: 3000,
+    choca: (b) => obs.find((o) => Math.hypot(b.x - o.x, b.z - o.z) < o.r + b.r)?.id,
+  };
+}
+/** R9: the 1's guardians that can receive its emblem (application/personajes.ts `GUARDIAN_DE_EMBLEMA_S1` picks one). */
+const GUARDIAS_S1: Readonly<Record<GuardianS1Id, () => Guardia>> = { wendigo: guardiaWendigo, anaconda: guardiaAnaconda };
 
 /** THE KRAKEN (the 2): its round through the whole ship (D166, data/ronda-kraken.ts). */
 function guardiaKraken(): Guardia {
@@ -137,7 +163,7 @@ function guardiaKraken(): Guardia {
 
 /** THE REGISTER: a guard for every protector's row. */
 export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
-  [PROTECTOR_S1.id]: guardiaAnaconda,
+  [PROTECTOR_S1.id]: GUARDIAS_S1[GUARDIAN_DE_EMBLEMA_S1],
   // K7: the 1's second area (data/segunda-area.ts; today the Serengeti's deinothere), round everything in it.
   [GUARDIAN_AREA2_S1.id]: () => guardiaGigante(AREA2_S1, GUARDIAN_AREA2_S1.id),
   [PROTECTOR_S2]: guardiaKraken,
@@ -209,7 +235,8 @@ const nidoPaloma = (): P3 => {
 
 /** THE REGISTER OF PAIRS: one per emblem's animal row (the common test fails if one has none). */
 export const PAREJAS: Readonly<Record<string, Pareja>> = {
-  // The 1: the pig, born in the water globe; it comes down its nozzle to the sea, where the anaconda waits for it.
+  // The 1: the pig, born in the water globe; it falls to the sea, where its guardian waits for it (R9: the Wendigo,
+  // kneeling with its hand under the sphere; `GUARDIAN_DE_EMBLEMA_S1` swaps it back to the anaconda).
   [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35, juega: 0, enFila: true },
   // K7: the 1's second area: the pangolin, born in its burrow; the deinothere comes by it and takes it along.
   [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true, costado: { lado: 1, mas: 0 } },

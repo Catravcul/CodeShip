@@ -19,7 +19,9 @@ export const WENDIGO = {
   altoM: { value: 4.6, label: "nuestro", source: `${W} (el folclore lo describe como un gigante demacrado; sin medida fija); 4,6 m, el largo de la anaconda adulta (fauna/data/morfologia/anaconda.ts), para que la escala de guardián sea la misma` } as Hecho<number>,
   aspecto: { value: "cráneo de ciervo con cornamenta ancha, crin negra, piel gris rojiza pegada a las costillas, brazos larguísimos con garras, patas digitígradas, taparrabos raído y cola", label: "ficción", source: `Imagen de Berón (2026-12-17); ${W} (demacrado, la piel tensa sobre los huesos, los ojos hundidos, en algunos relatos con cornamenta)` } as Hecho<string>,
   /** Its walk round the sanctuary, out at sea beyond the icebergs (m from the centre), and a pace (m/s at its size). */
-  rondaR: { value: 2700, label: "nuestro", source: "fuera de los icebergs (540–1150 m) y de los edificios-árbol" } as Hecho<number>,
+  rondaR: { value: 950, label: "nuestro", source: "R9: el recorrido de la anaconda desde T47 (data/site.ts RECORRIDO_ANACONDA): fuera de los edificios-árbol y de los dos icebergs, dentro de la calma del piteraq (1 400 m); antes, 2 700 m" } as Hecho<number>,
+  /** R9: its pace (m/s): a giant's walk by dynamic similarity (Froude: v ∝ √largo; 1,4 m/s of a 1,8 m person × √2 000 ≈ 63), slowed to a stalk. */
+  pasoMs: { value: 40, label: "nuestro", source: "Alexander (1989), «Optimization and gaits in the locomotion of vertebrates», Physiol. Rev. 69:1199 (semejanza dinámica, número de Froude); el paso al acecho, nuestro" } as Hecho<number>,
   /** The magnate grimorio: it flies too; how long it walks, how long it flies in each round (s). */
   andaS: { value: 150, label: "nuestro", source: "nuestro" } as Hecho<number>,
   vuelaS: { value: 90, label: "nuestro", source: "nuestro" } as Hecho<number>,

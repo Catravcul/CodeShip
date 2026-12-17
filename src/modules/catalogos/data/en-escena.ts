@@ -5,7 +5,7 @@ import { GUARDADAS_POLO_IDS } from "@modules/fauna/data/morfologia";
 import { LOBES, SPECIES_MODEL, TOWERS } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
-import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
@@ -55,8 +55,8 @@ export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> 
 /** Las crías del catálogo de modelos del 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
 export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", "cria-foca": "foca-anillada", "polluelo-pinguino": "pinguino", "cachorro-malamute": "malamute" };
 
-/** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y la anaconda del globo. */
-export const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"] as const;
+/** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y su guardián (R9: el Wendigo, o la anaconda si `GUARDIAN_DE_EMBLEMA_S1` la elige). */
+export const COLOSALES_S1: readonly string[] = ["cerdo", "gallina", GUARDIAN_DE_EMBLEMA_S1];
 
 /** Los personajes de la fosa y de la isla (las segundas partes, D163): salen allí, no en la nave ni en el reino. */
 const DE_AREA2 = new Set<string>([EMBLEMA_AREA2_S1.id, GUARDIAN_AREA2_S1.id]);

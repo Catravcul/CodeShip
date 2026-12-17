@@ -71,6 +71,8 @@ function especiesEnEscena(): Map<string, string> {
   for (const id of ["limulus", "kraken"]) add(id, "santuario 2, emblema y protector");
   // T104 (D135): el protector del 3, el dragón, alrededor del reino de las nubes.
   add("dragon", "santuario 3, protector");
+  // R5, R9: el guardián del glaciar del 1, el Wendigo (ficción).
+  add("wendigo", "santuario 1, guardián del glaciar");
   // Berón 2026-12-17: la selva amazónica del 1 (la várzea de Mamirauá) y su fauna real.
   for (const f of FAUNA_SELVA) add(f.id, "selva amazónica");
   return out;

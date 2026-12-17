@@ -961,4 +961,46 @@ folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, 
 costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide
 4,6 m (el largo de una anaconda adulta) × la escala de la anaconda guardiana (≈776) ≈ 3,6 km
 (`modules/sanctuary-one/data/wendigo.ts`, `adapters/three/wendigo.ts`). Anda por el mar alrededor del santuario (radio
-2,7 km) y cada 150 s vuela 90 s con el grimorio. Pendiente R9: el nacimiento del lechón aún va con la anaconda.
+2,7 km) y cada 150 s vuela 90 s con el grimorio. Desde R9 (abajo) es quien recoge al cerdo: anda el anillo de la anaconda (950 m).
+
+### R9: el Wendigo recoge al emblema (Berón 2026-12-17 11:25)
+
+«En el glacial el nuevo guardián sería quien recoge al emblema, se supone que debemos poder hacer cambios fáciles entre
+emblemas y guardianes». **Un solo dato** decide quién recibe al cerdo: `GUARDIAN_DE_EMBLEMA_S1` en
+`modules/sanctuary-one/data/guardian-emblema.ts` (`"wendigo"`; `"anaconda"` la devuelve). Lo siguen solos: el censo
+(`PROTECTOR_S1`), la guardia común y la pareja K2 (`fauna/application/guardias.ts`: `GUARDIAS_S1`), el guardián de la
+escena (`adapters/three/guardian-s1.ts`: la interfaz `GuardianS1` —cabeza, `enGuardia`, `recibe`, `pisos`, `lleva`,
+`update`, `que`, `linea`— que cumplen la anaconda y el Wendigo), la portada de carga, los catálogos y las pruebas. El que
+no se elige no está en el glaciar (la anaconda vive en la selva).
+
+| Qué | Cómo (nuestro, ficción) |
+| --- | --- |
+| Su guardia | `domain/wendigo.ts`: anda el anillo de la anaconda (950 m, dentro de la calma del piteraq) a 40 m/s (Froude: un gigante anda más rápido, al acecho), una vuelta cada ~149 s; su cuerpo en el mar, la huella de sus pies (una zancada, 0,45 × 3,6 km); los cerdos nadan tras sus talones |
+| Recibir | Cuando el cerdo va a nacer (`vaARecibir`), sigue andando hasta su sitio más cercano a la esfera (`recepcionDe`, el de la prueba común) y espera de rodillas, la mano tendida bajo ella (sus brazos miden ~1 km); el cerdo nace solo con él esperando; luego sigue su ronda. No vuela mientras recibe |
+| Su figura de la librería | `fauna/data/morfologia/wendigo.ts` (el retrato de «Personajes»), seis conductas (`conductas-wendigo.ts`) y su comida (en el cuento, un hambre que no se sacia; aquí, come lo de todos) |
+
+Prueba: `domain/wendigo.test.ts`; la guardia y la pareja, `fauna/application/guardias.test.ts` (sin nombrar al guardián).
+
+## El polo de nuevo (2026-12-17 11:25)
+
+Berón: «en el glacial pedí que se reconstruyera de 0, pero parece que se han conservado casquetes y se ven planos o
+irreales en comparación a las nuevas estructuras… se puede proceder a poner en el centro las estructuras de las
+imágenes como las montañas… primero se recrea el polo y luego se posicionan los edificios-casa y globo de agua».
+Primer paso (R12): recrear el polo. Segundo (R13): las montañas mayores y como las fotos, con todo alrededor.
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| **Las montañas del centro** (`data/macizo.ts`, dibujo `adapters/three/s1-polo.ts`; R13 rehízo el «monte de tarta» de R12) | Spitsbergen, «montañas puntiagudas» (Barentsz 1596): picos y crestas tallados por glaciares; capas sedimentarias horizontales que dejan repisas con nieve (Norwegian Polar Institute, «Geology of Svalbard»); llano costero al pie (strandflat: Larsen y Holtedahl 1985); el glaciar que baja por un lecho empinado se rompe en seracs y acaba en un frente que se desprende (Cuffey y Paterson 2010) | Seis picos de alturas distintas (≈65–125 m) con crestas de ruido «ridged», sin anillos ni simetría, al oeste y suroeste de la esfera: tres islas de montaña (suroeste, oeste, noroeste) con estrechos entre ellas, ~40 000 m² y ~400 m de punta a punta. Roca oscura en bandas, nieve en repisas, cumbres y corredores; llano costero nevado con pie de hielo; un glaciar desde el circo entre los dos picos del suroeste, en seracs, hasta un frente azul de ~15 m sobre la polinia. Su altura se calcula una vez en una rejilla de 3 m (`rejillaMacizo`) y de ella salen el dibujo, el suelo (`sueloMacizo`) y las cajas (`solidosMacizo`): se anda donde se ve. **Se pisa** su llano y sus repisas (≤ 30°); a las cumbres se sube volando. Área del Mapa `hielo:Macizo`, «Las montañas del centro» (se llega al llano junto al frente) |
+| **Dónde caben** (`espacio`) | — | Dejan libres: la polinia (+8 m), las vías abiertas de los canales (`data/canales.ts`, sacadas de `banquisa.ts`: 30 m a cada lado; cierran solo la entrada del canal oeste, 169°, que es su estrecho; la de la anaconda, 122,5°, queda abierta y lo vigila `s1-anaconda.test.ts`), las orillas de dentro por donde nadan los marinos (46 m medidos como `viajes.ts`), sus casas y las belugas (su radio + 20 m), lo que suelta el frente del glaciar y los casquetes (28 m). Bajo la esfera, a 20 m o más de ella (`techo`). Al este, la banquisa y el agua abierta (asimetría) |
+| **Los edificios-árbol y la esfera** (R13) | — | Se quedan donde estaban: ya rodean a las montañas (anillo de casquetes, anillo de los marinos, árboles en el borde con su base negra, Berón 2026-11-21) y la esfera sigue sobre la polinia (la recepción del Wendigo, la anaconda si vuelve, la calma del piteraq no cambian). Comprobado: ninguna cosa del santuario cae en las montañas, ningún viaje de animal las cruza ni el agua de un marino las toca (`macizo.test.ts`) |
+| **Los casquetes, por su contorno real** | El hielo fijo y la banquisa tienen bordes rotos, una muesca de las olas en la línea del agua y el pie azul bajo ella; en el borde, crestas de hielo roto (WMO Sea-Ice Nomenclature) | Fuera las cajas de 5 m con borde en escalera: el contorno de sus lóbulos (marching squares), con cornisa de nieve, muesca, pie azul que asoma bajo el agua y montones de hielo roto en el borde; la costa, con su talud de grava y roca y cantos. Los suelos que se pisan son los mismos (a 0 m) |
+| **Hummocks y sastrugi** | Bloques de hielo roto apilados; crestas de nieve talladas por el viento (Filhol y Sturm 2015) | Esculpidos (antes, cajas) |
+
+**Nuestro**: el sitio, los picos y las alturas de las montañas (los reales miden 500–1 100 m); la forma de las crestas.
+**Simplificaciones**: caben bajo la esfera (que flota a 160 m) y en el agua que dejan los demás, así que son bajas para
+Spitsbergen; la banquisa se queda con el norte y el este del mar del medio (menos témpanos: `banquisa.test.ts`); los
+casquetes siguen asomando 25 cm. Coste: +5 llamadas de dibujo (−3 de las cajas), ~9 400 triángulos de montaña, ~400
+cajas de choque, ~0,2 s de carga (la rejilla, una vez).
+
+Capturas (iPhone 13): `docs/screenshots/polo-macizo.jpg` (desde el sureste), `polo-glaciar.jpg` (el frente sobre la
+polinia, desde el este), `polo-noche.jpg`; de R12, `polo-casquete.jpg`, `polo-wendigo-recibe.jpg`.

@@ -20,7 +20,8 @@ const ESCENAS: Readonly<Record<string, { readonly archivo: string; readonly usa:
 const leer = (f: string): string => readFileSync(f, "utf8") as string;
 
 describe("O17: la tormenta del borde, en cada escena con protección", () => {
-  const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha");
+  // The selva's has no wall to draw: its mist thickens instead (src/selva.ts, bosque-en-circulos.ts).
+  const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha" && !p.circulos);
 
   it("cada protección hecha tiene su vista de tormenta y su escena registrada aquí", () => {
     expect(hechas.filter((p) => !p.tormenta).map((p) => p.id)).toEqual([]);

@@ -52,3 +52,19 @@ río salen a respirar, los arbóreos en las copas. Guarda: `src/fauna-escenarios
 
 Los guardianes tienen el grimorio de la magnate: la anaconda guardiana (3,6 km, `adapters/three/anaconda-voladora.ts`)
 vuela en círculo sobre la várzea a 1,1 km. En el glaciar el guardián es ahora el Wendigo (santuario1.md).
+
+## La barrera: el bosque que da vueltas (Berón 2026-12-17 11:25)
+
+La selva es una esfera sin pared (`protecciones.ts` `LIMITE_SELVA`, `domain/bosque-en-circulos.ts`): pasados 200 m del
+centro la niebla se espesa y su rumbo se tuerce sin notarlo (hasta 0,7 rad/s a 250 m): camina en círculo y vuelve. Quien
+corre o vuela recto «sale» a la misma selva por donde entró, mirando al centro: «¿No he pasado ya por aquí?». Real: sin sol
+ni referencias la gente va en círculos (Souman et al. 2009, Current Biology 19: 1538). El bosque dibujado llega a 270 m.
+
+## La guardiana en el Solimões
+
+El Solimões, ensanchado a 1,4 km al este de la várzea (`SOLIMOES` en mamiraua.ts), para que quepa la guardiana (160 m de
+grosor). Su ronda (`domain/guardiana.ts`): un óvalo cuya mitad este nada en el río con el lomo fuera y cuya mitad oeste
+vuela sobre la várzea a 420 m, por encima de la barrera (los guardianes, con el grimorio de la magnate, no se pierden).
+Desde el aire se ven el dosel hasta el horizonte y el río. En el Mapa, «La anaconda guardiana» la lleva volando al lago,
+mirándola. La fauna aparece a la vista de ella al entrar en cada sección (hoatzines a 2–5 m sobre el agua, capibaras en
+la orilla).

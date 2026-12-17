@@ -18,10 +18,21 @@
 - [x] R6. Osos polares atacan también si ella vuela bajo (la calma del vuelo se quitó).
 - [x] R7. Día y noche en la sabana y el 3 (cielo, niebla, luces); aurora boreal en el glaciar.
 - [x] R8. Glaciar como en las fotos (icebergs esculpidos, montes de Svalbard, charcos turquesa).
-- [ ] R9. El Wendigo aún no lleva el nacimiento del lechón: la anaconda sigue en el glaciar por el emparejamiento K2
-  (guardias.ts, la carga de guardianes, protecciones). Pasar ese papel al Wendigo y retirar la anaconda del glaciar.
+- [x] R9. El Wendigo recoge al cerdo (de rodillas, la mano bajo la esfera) y lo lleva en su guardia; la anaconda sale del
+  glaciar. Un dato lo cambia: `GUARDIAN_DE_EMBLEMA_S1` (`sanctuary-one/data/guardian-emblema.ts`).
 - [ ] R10. Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
   aún cajas, la base de los montes cae al agua como pared.
+- [x] R12. **El polo de nuevo, primer paso** (Berón 11:25): los casquetes por su contorno real con borde esculpido (fuera
+  las cajas planas), hummocks y sastrugi esculpidos, y el macizo de Svalbard en el mar del medio, que se pisa.
+- [x] R13. **El polo de nuevo, segundo paso**: las montañas del centro mayores y como las fotos (picos de Spitsbergen al
+  oeste de la esfera, en el agua que dejan libre la polinia, las vías y los marinos) con todo alrededor. Los edificios-árbol
+  (con su base negra, decisión del 2026-11-21) y la esfera se quedan donde estaban: ya rodean a las montañas, no flotan ni
+  se hunden y sus vías siguen libres (`macizo.test.ts`). Si Berón los quiere sobre los casquetes, es otra ronda.
+- [x] R15. **La barrera de la selva** (el bosque que da vueltas, esfera) y la guarda `src/barreras-escenarios.test.ts`.
+- [x] R16. **El Solimões ensanchado**: la guardiana nada en él y vuela sobre la várzea; fauna a la vista en cada sección.
+- [ ] R17. Barreras hechas para la órbita (6) y la fotosfera (8): hoy propuestas (la guarda las deja pasar hasta hacerlas).
+- [ ] R14. Recolocar los edificios-árbol, las casas y el globo de agua sobre los casquetes del polo nuevo (Berón 11:25:
+  «primero se recrea el polo y luego se posicionan»). Moverlos rompe rutas del personal, retos y Mapa: hacerlo con todas sus vías.
 - [ ] R11. Secciones en los demás escenarios (con Q6): sabana, isla y reino como la selva.
 
 ## Q. Ronda de Berón 2026-12-17 08:27: la selva, el ring y el restaurante

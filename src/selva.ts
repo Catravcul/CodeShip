@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
-import { ARBOLES, SELVA, type Arbol } from "@modules/selva/data/mamiraua";
+import { ARBOLES, SELVA, SOLIMOES, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
 import { SECCIONES, dentro, seccionAhora, seccionDe, ventana, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
@@ -10,6 +10,9 @@ import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight } from "./adapters/three/day-night";
 import { AnacondaVoladora } from "./adapters/three/anaconda-voladora";
 import { FaunaSelva } from "./selva-fauna";
+import { LIMITE_SELVA, PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
+import { giroCirculos, nieblaCirculos, nivelCirculos, vueltaCirculos, type NivelCirculos } from "@modules/protecciones/domain/bosque-en-circulos";
+import { PERIMETRO_GUARDIANA, RONDA_GUARDIANA, rutaGuardiana } from "@modules/selva/domain/guardiana";
 
 /**
  * LA SELVA AMAZÓNICA (Berón 2026-12-17), the 1's third escenario: 400 × 400 m of the Mamirauá várzea
@@ -327,11 +330,38 @@ function anacondaVista(): { readonly g: THREE.Group; frame(t: number, en: (k: nu
   };
 }
 
+/**
+ * Past the forest we walk: the canopy on to the horizon and the Solimões east, seen from above (fog off: the mist hides
+ * them from below; from the air they are what she sees). Planes facing up only: from under the canopy they are not there.
+ */
+function lejos(): THREE.Group {
+  const g = new THREE.Group();
+  const orilla = SOLIMOES.centroX - SOLIMOES.anchoM / 2;
+  const otra = SOLIMOES.centroX + SOLIMOES.anchoM / 2;
+  const dosel = new THREE.MeshLambertMaterial({ color: 0x2c4527, fog: false });
+  const oeste = new THREE.Shape([new THREE.Vector2(-6000, -6000), new THREE.Vector2(orilla, -6000), new THREE.Vector2(orilla, 6000), new THREE.Vector2(-6000, 6000)]);
+  const hueco = new THREE.Path();
+  hueco.absarc(0, 0, R * 1.06, 0, Math.PI * 2, true);
+  oeste.holes.push(hueco);
+  const este = new THREE.Shape([new THREE.Vector2(otra, -6000), new THREE.Vector2(6000, -6000), new THREE.Vector2(6000, 6000), new THREE.Vector2(otra, 6000)]);
+  for (const sh of [oeste, este]) {
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 48), dosel);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 26;
+    g.add(m);
+  }
+  const rio = new THREE.Mesh(new THREE.PlaneGeometry(SOLIMOES.anchoM, 12000), new THREE.MeshStandardMaterial({ color: SOLIMOES.color, roughness: 0.35, metalness: 0.05, fog: false }));
+  rio.rotation.x = -Math.PI / 2;
+  rio.position.set(SOLIMOES.centroX, 0, 0);
+  g.add(rio);
+  return g;
+}
+
 export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc9d6cf);
   // Humid air: mist in the forest (Berón's first photo); thick enough to hide the section's edge (its compartment).
-  scene.fog = new THREE.FogExp2(0xbfd0c0, 0.016);
+  scene.fog = new THREE.FogExp2(0xbfd0c0, 0.011);
   // Sun and sky: a hard tropical sun through wet air, and its day and night (adapters/three/day-night.ts).
   const hemi = new THREE.HemisphereLight(0xdfeef5, 0x2b3a20, 0.9);
   const sol = new THREE.DirectionalLight(0xfff4dc, 2.2);
@@ -368,7 +398,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     vent = ventana(s);
     arte = selvaArt(vent);
     scene.add(arte);
-    fauna.poner(s, vent);
+    fauna.poner(s, vent, { x: paseo.x, z: paseo.z });
   }
   abrir(seccion);
 
@@ -377,8 +407,32 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const anaconda = anacondaVista();
   scene.add(anaconda.g);
   // And the 1's guardian at her own size, flying over the Amazon (the magnate grimorio: adapters/three/anaconda-voladora.ts).
-  const guardiana = new AnacondaVoladora({ x: 0, z: 0, r: 2600, y: 1100 });
+  // She swims the Solimões (widened so she fits) and rises over the várzea (modules/selva/domain/guardiana.ts).
+  const guardiana = new AnacondaVoladora(undefined, { en: rutaGuardiana, velocidadMs: RONDA_GUARDIANA.velocidadMs, inicioS: PERIMETRO_GUARDIANA * 0.38 });
   scene.add(guardiana.root);
+  scene.add(lejos());
+  // --- The barrier: the forest that turns her round (protecciones.ts LIMITE_SELVA, domain/bosque-en-circulos.ts) ---
+  const textosBarrera = PROTECCIONES_SANTUARIOS.find((q) => q.id === "selva")!.textos!.lado;
+  const NIEBLA = 0.011;
+  let nivelAntes: NivelCirculos = 0;
+  let antes = { x: paseo.x, z: paseo.z };
+  function barrera(dt: number): void {
+    const p = { x: paseo.x, y: paseo.y, z: paseo.z };
+    const anduvo = Math.hypot(p.x - antes.x, p.z - antes.z) > 0.005;
+    // Her heading bends while she goes (she does not notice it: she walks a circle).
+    if (anduvo) paseo.yaw += giroCirculos(LIMITE_SELVA, p) * dt;
+    (scene.fog as THREE.FogExp2).density = NIEBLA + (0.09 - NIEBLA) * nieblaCirculos(LIMITE_SELVA, p);
+    const v = vueltaCirculos(LIMITE_SELVA, p);
+    if (v) {
+      paseo.poner(v.x, v.z, v.yaw);
+      // The sphere has a top too: flying, she comes back down inside it as well.
+      if (paseo.volando) paseo.y = v.y;
+    }
+    const n = v ? 3 : nivelCirculos(LIMITE_SELVA, { x: paseo.x, y: paseo.y, z: paseo.z });
+    if (n > nivelAntes) o.say(textosBarrera[n as 1 | 2 | 3], 4);
+    nivelAntes = v ? 1 : n;
+    antes = { x: paseo.x, z: paseo.z };
+  }
   let t = 0;
   const ANILLO = SELVA.lago.r * 0.55;
   const anacondaEn = (k: number) => ({ x: SELVA.lago.x + Math.cos(k) * ANILLO + Math.sin(k * 5) * 2, z: SELVA.lago.z + Math.sin(k) * ANILLO });
@@ -388,7 +442,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     ...SECCIONES.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 20, cat: "Secciones" })),
     { id: "ceiba", label: "La sumaúma más alta", desc: `La ceiba emergente más alta: ${Math.round(ceiba.alto)} m, con sus contrafuertes`, x: ceiba.x, z: ceiba.z, r: 6, cat: "Selva" },
     { id: "anaconda", label: "La anaconda del lago", desc: "Nada en el lago con los ojos y el lomo fuera", x: SELVA.lago.x, z: SELVA.lago.z, r: 4, cat: "Personajes" },
-    { id: "guardiana", label: "La anaconda guardiana (vuela)", desc: "La protectora del 1 a su tamaño, 3,6 km, vuela sobre el Amazonas con el grimorio de la magnate", x: 0, z: 0, r: 30, cat: "Personajes" },
+    { id: "guardiana", label: "La anaconda guardiana (vuela)", desc: "La protectora del 1 a su tamaño, 3,6 km: nada en el Solimões y vuela sobre la várzea con el grimorio de la magnate", x: SELVA.lago.x, z: SELVA.lago.z, r: 30, cat: "Personajes" },
   ];
   return {
     scene,
@@ -399,6 +453,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       anaconda.frame(t, anacondaEn);
       guardiana.frame(dt);
       paseo.frame(dt, m);
+      barrera(dt);
       // Past the line into another section: its compartment opens (this one goes).
       const s = seccionAhora(seccion, paseo.x, paseo.z);
       if (s !== seccion) {
@@ -415,11 +470,12 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         const s = { x: SELVA.lago.x + (a.x - SELVA.lago.x) * 1.9, z: SELVA.lago.z + (a.z - SELVA.lago.z) * 1.9 };
         paseo.poner(s.x, s.z, Math.atan2(-(a.x - s.x), -(a.z - s.z)));
       } else if (id === "guardiana") {
-        // Into the air under her ring, looking up at her.
+        // Flying over the lake's open sky, where she crosses over the várzea: looking east, up to her way.
         paseo.despegar();
-        paseo.poner(2000, 0, 0);
-        paseo.y = 300;
-        paseo.pitch = 0.5;
+        const c = guardiana.cabezaEn;
+        paseo.poner(SELVA.lago.x, SELVA.lago.z, Math.atan2(SELVA.lago.x - c.x, SELVA.lago.z - c.z));
+        paseo.y = 60;
+        paseo.pitch = Math.atan2(c.y - 60, Math.hypot(c.x - SELVA.lago.x, c.z - SELVA.lago.z));
       } else {
         const s = SITIOS.find((q) => q.id === id);
         if (!s) return;

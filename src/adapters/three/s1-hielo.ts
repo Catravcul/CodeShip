@@ -16,14 +16,14 @@ import { model } from "@modules/sanctuary-one/data/catalog";
 
 // --- Noise (deterministic, cheap) -------------------------------------------------------------------------------
 
-function hash(i: number, j: number, k: number, s: number): number {
+export function hash(i: number, j: number, k: number, s: number): number {
   let h = (i * 374761393 + j * 668265263 + k * 2147483647 + s * 1442695041) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 const fade = (t: number) => t * t * (3 - 2 * t);
 /** Value noise in 3D, 0…1. */
-function noise3(x: number, y: number, z: number, s: number): number {
+export function noise3(x: number, y: number, z: number, s: number): number {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
   const xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
   const L = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -44,7 +44,7 @@ const tmp = new THREE.Color();
  * the wet notch; what faces up, snow; the walls pale glacier blue, bluer in the grooves (`groove` per vertex, 0…1)
  * and lower down; the undersides of overhangs and arches, deep blue.
  */
-function paintIce(g: THREE.BufferGeometry, height: number, groove: Float32Array | undefined, seed: number, snowFrom = 0.8): void {
+export function paintIce(g: THREE.BufferGeometry, height: number, groove: Float32Array | undefined, seed: number, snowFrom = 0.8): void {
   const p = g.getAttribute("position") as THREE.BufferAttribute;
   const n = p.count;
   const colors = new Float32Array(n * 3);
@@ -416,7 +416,7 @@ export function floeGeometry(id: string): THREE.BufferGeometry | undefined {
 // --- Small ice: brash, growlers and bergy bits ------------------------------------------------------------------
 
 /** A lump of ice 1 × 1 × 1 (y −0,5…0,5), rough and faceted, white on top and blue on its sides. */
-function lump(seed: number): THREE.BufferGeometry {
+export function lump(seed: number): THREE.BufferGeometry {
   const g = new THREE.IcosahedronGeometry(0.5, 0).toNonIndexed();
   const p = g.getAttribute("position") as THREE.BufferAttribute;
   const v = new THREE.Vector3();

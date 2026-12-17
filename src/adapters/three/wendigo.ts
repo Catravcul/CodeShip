@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { WENDIGO, faseWendigo } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_S, dondeWendigo, pasoWendigo, type EstadoWendigo } from "@modules/sanctuary-one/domain/wendigo";
 
 /**
  * THE WENDIGO, the glacier's guardian (modules/sanctuary-one/data/wendigo.ts), sculpted after Berón's picture: a deer's
@@ -64,11 +65,19 @@ export class Wendigo {
   private t = 0;
   /** Where it is now (its feet), for the scene. */
   readonly pos = new THREE.Vector3();
+  /** R9: its guard (domain/wendigo.ts): its guard's clock and whether it walks its round, goes to receive or waits. */
+  private guardia: EstadoWendigo = { t: 0, modo: "ronda" };
+  /** How much it is up in the air (0 walking … 1 flying) and how far down on one knee, reaching (0 … 1). */
+  private vuelo = 0;
+  private recoge = 0;
+  /** Its stride's phase (rad): it walks only while its guard moves. */
+  private paso = 0;
 
   constructor(
     /** The anaconda's guardian scale (×). */
     private readonly escala: number,
-    private readonly centro = { x: 0, z: 0 },
+    /** Where it holds out its hand when it waits for a newborn (the globe's foot, on the sea). */
+    private readonly mano = { x: 0, z: 0 },
   ) {
     this.root.name = "wendigo";
     const piel = mat(0x5b4444, { roughness: 0.75 });
@@ -330,47 +339,86 @@ export class Wendigo {
     });
   }
 
-  /** Its round: walking at sea round the sanctuary, then flying over it (the magnate grimorio), and back. */
-  frame(dt: number): void {
+  /** R9: its guard's clock while it walks its ring (the pigs follow it); undefined while it waits for a newborn (they wait). */
+  get enGuardia(): number | undefined {
+    return this.guardia.modo === "espera" ? undefined : this.guardia.t;
+  }
+  /** R9: on its way to receive a newborn pig, or waiting for it, kneeling with its hand under the sphere. */
+  get recibe(): "va" | "espera" | undefined {
+    return this.guardia.modo === "ronda" ? undefined : this.guardia.modo;
+  }
+  get modo(): EstadoWendigo["modo"] {
+    return this.guardia.modo;
+  }
+  /** Whether it is flying now (the magnate grimorio). */
+  get volando(): boolean {
+    return this.vuelo > 0.5;
+  }
+  /** Its head (world m). */
+  get cabezaEn(): THREE.Vector3 {
+    this.root.updateMatrixWorld(true);
+    return this.cabeza.getWorldPosition(new THREE.Vector3());
+  }
+
+  /**
+   * Each frame: its guard (domain/wendigo.ts `pasoWendigo`: on its ring at its pace; when a pig is about to be born,
+   * `parto`, on to `tRecibe`, its place nearest the globe, and still there till the newborn is in the sea), and its body:
+   * walking hunched, flying with the grimorio now and then (never while it receives), or down on one knee, facing the
+   * globe, one long arm held out under the sphere.
+   */
+  frame(dt: number, parto = false, tRecibe = 0): void {
     this.t += dt;
     const t = this.t;
-    const R = WENDIGO.rondaR.value;
+    const antes = this.guardia.t;
+    this.guardia = pasoWendigo(this.guardia, dt, parto, tRecibe);
+    const anda = this.guardia.t - antes;
     const { fase, k } = faseWendigo(t);
-    const alto = (WENDIGO.altoM.value * this.escala) / 4.6;
-    // Its pace at its size: a slow giant's walk (one stride every ~7 s), round the ring.
-    const zancadaS = 7;
-    const v = (alto * 0.45) / zancadaS;
-    const ang = (t * v) / R;
-    const vuelo = fase === "anda" ? 0 : fase === "despega" ? k : fase === "baja" ? 1 - k : 1;
-    const h = vuelo * (WENDIGO.vueloM.value + alto * 0.3);
-    this.pos.set(this.centro.x + Math.cos(ang) * R, h, this.centro.z + Math.sin(ang) * R);
+    const alto = WENDIGO.altoM.value * this.escala;
+    const quiere = this.guardia.modo !== "ronda" ? 0 : fase === "anda" ? 0 : fase === "despega" ? k : fase === "baja" ? 1 - k : 1;
+    this.vuelo += Math.max(-dt / 12, Math.min(dt / 12, quiere - this.vuelo));
+    this.recoge += Math.max(-dt / 6, Math.min(dt / 6, (this.guardia.modo === "espera" ? 1 : 0) - this.recoge));
+    const vuelo = this.vuelo;
+    const rec = this.recoge;
+    const h = vuelo * (WENDIGO.vueloM.value + alto * 0.3) - rec * alto * 0.12;
+    const d = dondeWendigo(this.guardia.t);
+    this.pos.set(d.x, h, d.z);
     this.root.position.copy(this.pos);
-    // Facing along its way (anticlockwise).
-    this.root.rotation.y = Math.atan2(-Math.sin(ang), Math.cos(ang));
-    const paso = (t / zancadaS) * tau;
+    // Facing along its way (anticlockwise); receiving, it turns to the globe.
+    const aMano = Math.atan2(this.mano.x - d.x, this.mano.z - d.z);
+    let dy = aMano - d.rumbo;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    this.root.rotation.y = d.rumbo + dy * rec;
+    if (anda > 0) this.paso += (anda / ZANCADA_S) * tau;
+    const paso = this.paso;
     const respira = Math.sin(t * 0.6) * 0.02;
     // Walking: hunched, arms hanging low and swinging; flying: leaning into the flight, arms back, legs trailing.
-    this.torso.rotation.x = 0.55 + vuelo * 0.6 + respira;
+    this.torso.rotation.x = 0.55 + vuelo * 0.6 + respira + rec * 0.35;
     this.cuerpo.rotation.x = vuelo * 0.5;
-    this.cuello.rotation.x = -0.25 - vuelo * 0.6;
-    this.cabeza.rotation.y = Math.sin(t * 0.23) * 0.25;
+    this.cuello.rotation.x = -0.25 - vuelo * 0.6 - rec * 0.2;
+    this.cabeza.rotation.y = Math.sin(t * 0.23) * 0.25 * (1 - rec);
     this.mandibula.rotation.x = 0.3 + 0.08 * Math.sin(t * 1.3);
     this.pelvis.position.y = 2.15 - (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso));
     this.brazos.forEach((b, i) => {
       const s = i ? 1 : -1;
-      const anda = Math.sin(paso + (i ? 0 : Math.PI)) * 0.45;
-      b.hombro.rotation.x = (1 - vuelo) * (-0.55 + anda) + vuelo * 1.4;
+      const swing = Math.sin(paso + (i ? 0 : Math.PI)) * 0.45;
+      const mueve = (1 - vuelo) * (1 - rec);
+      // Receiving: its right arm out and down towards the sea under the sphere, the hand open; the left on its knee.
+      const tiende = i ? rec : 0;
+      b.hombro.rotation.x = mueve * (-0.55 + swing) + vuelo * 1.4 + tiende * -1.25 + (i ? 0 : rec * -0.3);
       b.hombro.rotation.z = s * (0.18 + vuelo * 0.3);
-      b.codo.rotation.x = (1 - vuelo) * (-0.5 - 0.2 * Math.max(0, anda)) + vuelo * -0.2;
-      b.mano.rotation.x = -0.3;
-      b.dedos.forEach((d, j) => (d.rotation.x = 0.4 + 0.15 * Math.sin(t * 0.9 + j)));
+      b.codo.rotation.x = mueve * (-0.5 - 0.2 * Math.max(0, swing)) + vuelo * -0.2 + tiende * 0.15 + (i ? 0 : rec * -0.9);
+      b.mano.rotation.x = -0.3 + tiende * 0.6;
+      b.dedos.forEach((q, j) => (q.rotation.x = (0.4 + 0.15 * Math.sin(t * 0.9 + j)) * (1 - tiende * 0.8)));
     });
     this.piernas.forEach((p, i) => {
       const fase_ = paso + (i ? Math.PI : 0);
-      const anda = Math.sin(fase_);
-      p.cadera.rotation.x = (1 - vuelo) * (-0.25 - anda * 0.4) + vuelo * 0.5;
-      p.rodilla.rotation.x = (1 - vuelo) * (0.75 + Math.max(0, -Math.cos(fase_)) * 0.5) + vuelo * 0.4;
-      p.tobillo.rotation.x = (1 - vuelo) * (-0.95 - anda * 0.2) + vuelo * -0.2;
+      const swing = Math.sin(fase_);
+      const mueve = (1 - vuelo) * (1 - rec);
+      // Kneeling: the left knee down, the right foot planted ahead.
+      const rodilla = i ? 0 : 1;
+      p.cadera.rotation.x = mueve * (-0.25 - swing * 0.4) + vuelo * 0.5 + rec * (rodilla ? 0.2 : -1.1);
+      p.rodilla.rotation.x = mueve * (0.75 + Math.max(0, -Math.cos(fase_)) * 0.5) + vuelo * 0.4 + rec * (rodilla ? 1.6 : 1.2);
+      p.tobillo.rotation.x = mueve * (-0.95 - swing * 0.2) + vuelo * -0.2 + rec * (rodilla ? -0.4 : -0.6);
     });
     this.cola.forEach((c, i) => {
       if (i === 0) c.rotation.x = 2.2 - vuelo * 0.6;

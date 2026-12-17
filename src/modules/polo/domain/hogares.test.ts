@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_POLO } from "../data/hinlopen";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
-import { capacidad, centroFamilia, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
+import { CAMADA_POLO, capacidad, centroFamilia, dondeFuera, esCria, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
 import { lugar } from "./hielo";
 
 describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)", () => {
@@ -84,6 +84,14 @@ describe("manadas y seguridad (Berón 2026-12-17 16:32)", () => {
       for (const e of s.lejosDe ?? [])
         for (const p of rutas(e)) expect(Math.hypot(p.x - h.x, p.z - h.z), `${h.especie} lejos de ${e}`).toBeGreaterThanOrEqual(s.m);
       if (s.altoMinM !== undefined) expect(h.alto ?? 0, h.especie).toBeGreaterThanOrEqual(s.altoMinM);
+    }
+  });
+
+  it("cada familia lleva la media redondeada de crías de su especie (Berón 2026-12-17 21:06)", () => {
+    for (const h of hogaresPolo()) {
+      const c = CAMADA_POLO[h.especie];
+      expect(c, h.especie).toBeDefined();
+      expect(h.miembros.filter((m) => esCria(m.rol)).length, h.especie).toBe(Math.round(c!.media));
     }
   });
 });

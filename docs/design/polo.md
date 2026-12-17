@@ -81,8 +81,8 @@ tamaño van las crías; `polo-fauna.ts` dibuja las familias cuyo hogar cae en la
 | Ballena jorobada | madre + cría | una mancha de krill rojiza bajo la superficie |
 | Orca | matriarca + hijo adulto + hija + cría | el borde de la banquisa |
 | Arao | pareja + pollo | su cornisa desnuda con el huevo de punta (fuera de la cría, en el mar bajo el acantilado) |
-| Gaviota marfil | pareja + pollo | su nido de musgo en el nunatak |
-| Zorro ártico | pareja + 3 cachorros | su madriguera en la pedrera |
+| Gaviota marfil | pareja + 2 pollos | su nido de musgo en el nunatak |
+| Zorro ártico | pareja + 6 cachorros | su madriguera en la pedrera |
 | Reno | hembra + cría + añojo | la tundra de musgo de Torellneset, con una cuerna mudada |
 
 La colonia de miles de araos se quitó (una familia por especie). El Mapa tiene la categoría «Fauna» (una entrada por

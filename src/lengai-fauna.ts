@@ -5,7 +5,7 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_LENGAI } from "@modules/lengai/data/lengai";
 import { TRATOS_LENGAI } from "@modules/lengai/data/tratos-lengai";
-import { HOGARES_LENGAI, LUGARES_DE, sitioMiembro, type Hogar } from "@modules/lengai/domain/hogares";
+import { HOGARES_LENGAI, LUGARES_DE, dondeFuera, sitioMiembro, type Fuera, type Hogar } from "@modules/lengai/domain/hogares";
 import { agua as aguaLengai, h01, lugar, suelo as sueloLengai, type Opciones } from "@modules/lengai/domain/terreno";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 
@@ -15,13 +15,14 @@ import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimen
  * familias cuyo hogar cae en la ventana de su sección (compartimentos), cada miembro con su figura de la librería
  * (fauna/data/morfologia/santuario1-sabana.ts) al ×2 de fuera (reglas.md §6.3) y a su tamaño de cría. Cómo la tratan:
  * fauna/application/tratos-humano.ts con lengai/data/tratos-lengai.ts (la leona con cachorros, la elefanta con su cría y
- * la hipopótama cargan de verdad).
+ * la hipopótama cargan de verdad). El padre que no vive en casa (Berón 2026-12-17 21:03) se dibuja donde está: el de
+ * `cerca` con la ventana de su sitio, el nómada siempre, en su vuelta (hogares.ts `fuera`, como en el polo).
  */
 export const FUERA = 2;
 const TRATOS_S = 0.25;
 
 interface Animal {
-  /** `<kind>:0:<member>` (one family per kind). */
+  /** `<kind>:0:<member>` (one family per kind), or `<kind>:padre:<k>` for the father away and his group. */
   readonly id: string;
   readonly rol: string;
   readonly f: FiguraMorfologica;
@@ -29,6 +30,9 @@ interface Animal {
   readonly largo: number;
   readonly cria: boolean;
   readonly hogar: Hogar;
+  /** The father away from home (and his group), and his place on his loop. */
+  readonly fuera?: Fuera;
+  readonly fase?: number;
   /** Its own spot in the home, and where it wanders to now. */
   readonly base: { x: number; z: number };
   p: { x: number; z: number };
@@ -61,16 +65,30 @@ export class FaunaLengai {
 
   /** The families whose home is in this section's window. */
   poner(v: Ventana): void {
+    // The nomads stay (they go round the whole sabana); the rest are the window's.
     for (const a of this.animales) {
+      if (a.fuera?.modo === "nomada") continue;
       this.root.remove(a.f.root);
       a.f.dispose();
     }
-    this.animales = [];
+    this.animales = this.animales.filter((a) => a.fuera?.modo === "nomada");
     this.tratos.calma();
     for (const h of HOGARES_LENGAI) {
-      if (!dentro(v, h.x, h.z)) continue;
       const m = morfologia(h.especie);
       if (!m) continue;
+      for (const fu of h.fuera)
+        [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].forEach((mi, k) => {
+          const id = `${h.especie}:padre:${k}`;
+          if (fu.modo === "nomada" ? this.animales.some((a) => a.id === id) : !dentro(v, fu.x, fu.z)) return;
+          const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+          const largo = m.largo.valor * FUERA * mi.escala;
+          const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
+          const p0 = dondeFuera(fu, this.t / 60, fase);
+          const p = fu.modo === "cerca" ? { x: p0.x + k * largo * 0.8, z: p0.z + k * largo * 0.3 } : p0;
+          this.animales.push({ id, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });
+          this.root.add(f.root);
+        });
+      if (!dentro(v, h.x, h.z)) continue;
       h.miembros.forEach((mi, i) => {
         const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
         const p = sitioMiembro(h, i);
@@ -81,15 +99,23 @@ export class FaunaLengai {
   }
 
   /** The Fauna window: every member of every family, where it is now (at home if not drawn). */
-  lista(): { id: string; especie: string; rol: string; familia: number; x: number; z: number; donde: "casa"; vivo: boolean }[] {
-    return HOGARES_LENGAI.flatMap((h) =>
-      h.miembros.map((mi, i) => {
+  lista(): { id: string; especie: string; rol: string; familia: number; x: number; z: number; donde: "casa" | "cerca" | "nomada"; vivo: boolean }[] {
+    return HOGARES_LENGAI.flatMap((h) => [
+      ...h.miembros.map((mi, i) => {
         const id = `${h.especie}:0:${i}`;
         const a = this.animales.find((q) => q.id === id);
         const p = a?.p ?? sitioMiembro(h, i);
         return { id, especie: h.especie, rol: mi.rol, familia: 0, x: p.x, z: p.z, donde: "casa" as const, vivo: !!a };
       }),
-    );
+      ...h.fuera.flatMap((fu) =>
+        [{ rol: fu.rol }, ...(fu.grupo ?? [])].map((mi, k) => {
+          const id = `${h.especie}:padre:${k}`;
+          const a = this.animales.find((q) => q.id === id);
+          const p = a?.p ?? dondeFuera(fu, this.t / 60, a?.fase ?? 0);
+          return { id, especie: h.especie, rol: mi.rol, familia: -1, x: p.x, z: p.z, donde: fu.modo, vivo: !!a };
+        }),
+      ),
+    ]);
   }
 
   posDe(id: string): { x: number; y: number; z: number } | undefined {
@@ -105,15 +131,17 @@ export class FaunaLengai {
 
   /** A new spot to wander to, inside its home and where its kind can be; the young keep near their mother. */
   private nuevaMeta(a: Animal, i: number): void {
-    const madre = this.animales.find((q) => q.hogar === a.hogar && !q.cria);
-    const c = a.cria && madre ? madre.p : a.hogar;
-    const r = a.cria ? 3 + a.largo : a.hogar.areaM * 0.8;
+    const madre = this.animales.find((q) => q.hogar === a.hogar && !q.cria && !q.fuera);
+    // A father away keeps round his own spot; the young near their mother; the rest in the home.
+    const casa = a.fuera ? { x: a.base.x, z: a.base.z, areaM: 15 } : a.hogar;
+    const c = a.cria && madre ? madre.p : casa;
+    const r = a.cria ? 3 + a.largo : casa.areaM * 0.8;
     for (let k = 0; k < 8; k++) {
       const ang = h01(this.t * 0.37 + k, i) * Math.PI * 2;
       const d = Math.sqrt(h01(i, this.t * 0.21 + k)) * r;
       const x = c.x + Math.cos(ang) * d;
       const z = c.z + Math.sin(ang) * d;
-      if (this.puede(a.especie, x, z) && Math.hypot(x - a.hogar.x, z - a.hogar.z) < a.hogar.areaM) {
+      if (this.puede(a.especie, x, z) && Math.hypot(x - casa.x, z - casa.z) < casa.areaM) {
         a.meta = { x, z };
         return;
       }
@@ -154,6 +182,11 @@ export class FaunaLengai {
         } else g.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
         gesto = ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : gesto;
         a.meta = { ...a.p };
+      } else if (a.fuera?.modo === "nomada") {
+        // A nomad father on his loop (hogares.ts dondeFuera), facing the way he goes.
+        const antes = a.p;
+        a.p = dondeFuera(a.fuera, this.t / 60, a.fase ?? 0);
+        g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
       } else {
         // Its own day: walk to a spot of its home, stop there to graze, browse or rest, then another.
         const dx = a.meta.x - a.p.x;

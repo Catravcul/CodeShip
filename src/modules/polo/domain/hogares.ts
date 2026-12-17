@@ -171,8 +171,8 @@ export const hogaresPolo = memo((): readonly Hogar[] => {
     { especie: "ballena", nombre: "La mancha de krill", desc: "La ballena jorobada con su cría, comiendo krill cerca de la superficie en el estrecho", x: ballena.x, z: ballena.z, miembros: [adulto("madre"), { rol: "cría", escala: 0.5 }], vistaM: 45, fuente: FUENTES_POLO.jorobadaKrill },
     { especie: "orca", nombre: "El borde del hielo de las orcas", desc: "La familia de orcas (matriarca, su hijo, su hija y una cría) rondando el borde de la banquisa", x: orcas.x, z: orcas.z, miembros: [adulto("matriarca"), { rol: "hijo adulto", escala: 1.2 }, { rol: "hija", escala: 0.9 }, { rol: "cría", escala: 0.4 }], vistaM: 30, fuente: FUENTES_POLO.orcaGrupo },
     { especie: "arao", nombre: "La cornisa del arao", desc: "La pareja de araos y su pollo en su cornisa desnuda de Alkefjellet, con su huevo de punta", x: arao.x, z: arao.z, alto: arao.alto, miembros: [adulto("hembra"), adulto("macho"), { rol: "pollo", escala: 0.3 }], vistaM: 14, fuente: FUENTES_POLO.araoHuevo },
-    { especie: "gaviota-marfil", nombre: "El nido de la gaviota marfil", desc: "La pareja y su pollo en su nido de musgo, en el nunatak que asoma del casquete", x: nido.x, z: nido.z, alto: nido.y, miembros: [adulto("hembra"), adulto("macho"), { rol: "pollo", escala: 0.4 }], vistaM: 14, fuente: FUENTES_POLO.gaviotaNidos },
-    { especie: "zorro-artico", nombre: "La madriguera del zorro", desc: "La pareja de zorros y sus tres cachorros en su madriguera de la pedrera, bajo los araos", x: zorro.x, z: zorro.z, miembros: [adulto("hembra"), adulto("macho"), { rol: "cachorro", escala: 0.45 }, { rol: "cachorro", escala: 0.45 }, { rol: "cachorra", escala: 0.45 }], vistaM: 12, fuente: FUENTES_POLO.zorroMadriguera },
+    { especie: "gaviota-marfil", nombre: "El nido de la gaviota marfil", desc: "La pareja y sus dos pollos en su nido de musgo, en el nunatak que asoma del casquete", x: nido.x, z: nido.z, alto: nido.y, miembros: [adulto("hembra"), adulto("macho"), { rol: "pollo", escala: 0.4 }, { rol: "pollo", escala: 0.38 }], vistaM: 14, fuente: FUENTES_POLO.gaviotaNidos },
+    { especie: "zorro-artico", nombre: "La madriguera del zorro", desc: "La pareja de zorros y sus seis cachorros en su madriguera de la pedrera, bajo los araos", x: zorro.x, z: zorro.z, miembros: [adulto("hembra"), adulto("macho"), { rol: "cachorro", escala: 0.45 }, { rol: "cachorro", escala: 0.45 }, { rol: "cachorro", escala: 0.43 }, { rol: "cachorra", escala: 0.45 }, { rol: "cachorra", escala: 0.43 }, { rol: "cachorra", escala: 0.42 }], vistaM: 12, fuente: FUENTES_POLO.zorroMadriguera },
     { especie: "reno", nombre: "La tundra de los renos", desc: "La hembra de reno de Svalbard con su cría y su añojo, pastando la tundra de musgo de Torellneset", x: TORELLNESET.x - 20, z: TORELLNESET.z + 5, miembros: [adulto("madre"), { rol: "cría", escala: 0.5 }, { rol: "añojo", escala: 0.8 }], vistaM: 20, fuente: FUENTES_POLO.renoFamilia },
   ];
   const fuera = FUERA();
@@ -276,6 +276,26 @@ export function capacidad(h: Hogar): { m2: number; caben: number } {
   const m2 = (Math.PI * h.areaM * h.areaM * dentro) / Math.max(1, n);
   return { m2, caben: Math.floor(m2 / h.m2PorMiembro) };
 }
+
+/**
+ * LAS CRÍAS DE CADA FAMILIA (Berón 2026-12-17 21:06: «se debe seguir el número medio redondeado de crías que suelen
+ * tener normalmente»): la camada o puesta media real; la familia lleva esa media redondeada (hogares.test.ts).
+ */
+export const CAMADA_POLO: Readonly<Record<string, { readonly media: number; readonly fuente: string }>> = {
+  "oso-polar": { media: 2, fuente: "normalmente dos oseznos (Instituto Polar Noruego; Wikipedia «Polar bear»)" },
+  "foca-anillada": { media: 1, fuente: "una cría al año (Wikipedia «Ringed seal»)" },
+  morsa: { media: 1, fuente: "una cría cada tres años (Kovacs 2014)" },
+  beluga: { media: 1, fuente: "una cría (Wikipedia «Beluga whale»)" },
+  ballena: { media: 1, fuente: "una cría (Wikipedia «Humpback whale»)" },
+  orca: { media: 1, fuente: "una cría (Wikipedia «Orca»)" },
+  arao: { media: 1, fuente: "un solo huevo (Wikipedia «Thick-billed murre»)" },
+  "gaviota-marfil": { media: 2, fuente: "puesta de 1–3 huevos, normalmente dos (All About Birds, «Ivory Gull»)" },
+  "zorro-artico": { media: 5.75, fuente: "camadas medias de 4 a 7,5 cachorros según el año en Adventdalen (MOSJ, «Arctic fox»)" },
+  reno: { media: 1, fuente: "una cría (Wikipedia «Svalbard reindeer»)" },
+};
+
+/** The young of a family: the members named as a cub, calf, pup or chick (not the year-old or two-year-old). */
+export const esCria = (rol: string): boolean => /cachorr|cría|osezn|pollo/.test(rol);
 
 export const hogarDe = (especie: string): Hogar | undefined => hogaresPolo().find((h) => h.especie === especie);
 

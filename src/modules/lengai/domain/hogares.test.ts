@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_LENGAI, ESTACIONES_LENGAI } from "../data/lengai";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
-import { HOGARES_LENGAI, LUGARES_DE, capacidad, sitioMiembro } from "./hogares";
+import { CAMADA_LENGAI, HOGARES_LENGAI, LUGARES_DE, capacidad, dondeFuera, esCria, sitioMiembro } from "./hogares";
 import { lugar, uCharca } from "./terreno";
 
 const seca = { charca: ESTACIONES_LENGAI[0]!.charca };
@@ -53,6 +53,28 @@ describe("la sabana: una familia por especie, cada una en su hogar", () => {
             if (uCharca(x, z) < seca.charca) cerca = Math.min(cerca, r);
           }
         expect(cerca, `${h.especie} cerca del agua`).toBeLessThanOrEqual(S.aguaMaxM);
+      }
+    }
+  });
+
+  it("cada familia lleva la media redondeada de crías de su especie (Berón 2026-12-17 21:06)", () => {
+    for (const h of HOGARES_LENGAI) {
+      const c = CAMADA_LENGAI[h.especie];
+      expect(c, h.especie).toBeDefined();
+      expect(h.miembros.filter((m) => esCria(m.rol)).length, h.especie).toBe(Math.round(c!.media));
+    }
+  });
+
+  it("cada familia tiene su padre: en casa o fuera (cerca o nómada), siempre dentro y en sitios de su especie", () => {
+    for (const h of HOGARES_LENGAI) {
+      const enCasa = h.miembros.some((m) => /macho|semental|padre/.test(m.rol));
+      expect(enCasa || h.fuera.length > 0, h.especie).toBe(true);
+      for (const f of h.fuera) {
+        const puntos = f.modo === "cerca" ? [dondeFuera(f, 0)] : Array.from({ length: 72 }, (_, i) => dondeFuera(f, (i / 72) * f.ruta!.vueltaMin));
+        for (const p of puntos) {
+          expect(Math.hypot(p.x, p.z) + 20, `${h.especie} padre dentro`).toBeLessThan(LIMITE_LENGAI.radioCalma);
+          expect(LUGARES_DE[h.especie], `${h.especie} padre en ${Math.round(p.x)},${Math.round(p.z)}`).toContain(lugar(p.x, p.z, seca));
+        }
       }
     }
   });

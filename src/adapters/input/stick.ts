@@ -15,22 +15,40 @@ export class VirtualStick {
     root.appendChild(this.el);
     this.knob = this.el.querySelector(".knob")!;
     this.el.addEventListener("pointerdown", (e) => {
-      if (this.id !== null) return;
+      // A new finger on the stick takes it over. Berón (iPhone SE, 2026-12-17): the sticks stayed stuck when Safari
+      // lost the old finger's «pointerup»; the old guard (`if held, ignore`) then refused every later touch.
       e.preventDefault();
       e.stopPropagation();
       this.id = e.pointerId;
-      this.el.setPointerCapture?.(e.pointerId);
+      try {
+        this.el.setPointerCapture?.(e.pointerId);
+      } catch {
+        /* the pointer is already gone: the next move or end sorts it out */
+      }
       this.track(e);
     });
     this.el.addEventListener("pointermove", (e) => e.pointerId === this.id && this.track(e));
-    const end = (e: PointerEvent) => {
-      if (e.pointerId !== this.id) return;
-      this.id = null;
-      this.value = { x: 0, y: 0 };
-      this.knob.style.transform = "";
-    };
+    const end = (e: PointerEvent) => e.pointerId === this.id && this.release();
     this.el.addEventListener("pointerup", end);
     this.el.addEventListener("pointercancel", end);
+    this.el.addEventListener("lostpointercapture", end);
+    this.el.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Safety nets for the ends Safari drops: a lift anywhere on the screen, the last finger off the glass, the page
+    // hidden (app switcher, notification) or the window losing focus all let the stick go.
+    window.addEventListener("pointerup", end, true);
+    window.addEventListener("pointercancel", end, true);
+    window.addEventListener("touchend", (e) => e.touches.length === 0 && this.release(), true);
+    window.addEventListener("touchcancel", (e) => e.touches.length === 0 && this.release(), true);
+    window.addEventListener("blur", () => this.release());
+    document.addEventListener("visibilitychange", () => document.hidden && this.release());
+  }
+
+  /** Lets go: no finger holds it, the knob back in the middle. */
+  release(): void {
+    if (this.id === null && this.value.x === 0 && this.value.y === 0) return;
+    this.id = null;
+    this.value = { x: 0, y: 0 };
+    this.knob.style.transform = "";
   }
 
   /**

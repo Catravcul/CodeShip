@@ -132,8 +132,9 @@ let frameEscena: (dt: number) => void = () => {};
 if (QUE === "s1-selva" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva del 1 y el edificio del ring, con el mismo anfitrión ---
   const selva = QUE === "s1-selva";
+  let defiende = (): boolean => false;
   const e: EscenaPropia = selva
-    ? (await import("./selva")).crearSelva({ camera, say })
+    ? (await import("./selva")).crearSelva({ camera, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => defiende() })
     : (await import("./edificio-combate")).crearEdificio({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
   // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.
@@ -161,6 +162,7 @@ if (QUE === "s1-selva" || QUE === "edificio-ring") {
     volando: () => P.volando,
   };
   const grimorio = new GrimorioJugadora(e.scene, entornoPropio, guardado?.grimorio);
+  defiende = () => grimorio.defendiendo();
   const otros = selva
     ? [
         { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },

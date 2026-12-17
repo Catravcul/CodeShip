@@ -5,20 +5,17 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_POLO, type MedioPolo } from "@modules/polo/data/hinlopen";
 import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
-import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, PEDRERA_M, ALTO_ALKEFJELLET, type Opciones } from "@modules/polo/domain/hielo";
+import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { guaridaOso, madriguerasZorro, nidosGaviota, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
+import { hogaresPolo, marAbierto } from "@modules/polo/domain/hogares";
 
 /**
- * LOS ANIMALES DEL POLO EN SU SECCIÓN (Berón 2026-12-17: «guards que obliguen en la creación de animales a que se creen en
- * detalle visualmente y en comportamiento»; «me he acercado a varios osos polares y no me han atacado»). Los de la sección
- * en la que está (modules/polo/domain/secciones.ts), cada uno con su figura de la librería (fauna/data/morfologia) al ×2
- * de fuera (reglas.md §6.3), donde vive su especie: la ballena, las orcas y las belugas en el mar abierto, las morsas en la
- * playa y en el agua junto a ella, las focas en el borde de los témpanos y en el agua, el oso andando por el hielo y
- * nadando entre témpanos, el zorro por el hielo y la pedrera, los renos en el verdor bajo el acantilado, los araos en sus
- * cornisas (en verano; en otoño, en el mar) y las gaviotas marfil en el aire. Cómo la tratan: fauna/application/
- * tratos-humano.ts con polo/data/tratos-polo.ts (el oso acecha y ataca de verdad).
+ * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
+ * pues así cada familia tiene su hogar»). Quién forma cada familia y dónde vive: polo/domain/hogares.ts. Se dibujan las
+ * familias cuyo hogar cae en la ventana de su sección (compartimentos), cada miembro con su figura de la librería
+ * (fauna/data/morfologia) al ×2 de fuera (reglas.md §6.3) y a su tamaño de cría. Cómo la tratan: fauna/application/
+ * tratos-humano.ts con polo/data/tratos-polo.ts (la osa con oseznos acecha y ataca de verdad).
  */
 export const FUERA = 2;
 const TRATOS_S = 0.25;
@@ -80,112 +77,83 @@ export class FaunaPolo {
     }
   }
 
-  /** The section's animals (the last section's go). */
-  poner(s: SeccionPolo, v: Ventana, cerca?: { readonly x: number; readonly z: number }): void {
+  /**
+   * The families whose home is in this section's window: one family per kind (hogares.ts), each where it lives. The
+   * section only decides which are drawn; nobody is placed anywhere else.
+   */
+  poner(_s: SeccionPolo, v: Ventana, _cerca?: { readonly x: number; readonly z: number }): void {
     for (const a of this.animales) {
       this.root.remove(a.f.root);
       a.f.dispose();
     }
     this.animales = [];
     this.tratos.calma();
-    let semilla = s.x * 0.1 + s.z * 0.37;
-    const azar = () => h01((semilla += 1.37), semilla * 0.7);
     const est = this.o.estacion();
-    // Spring at the cliff: the mother bear just out of her den with her two cubs (they stay by it some two weeks).
-    const especies = est.guaridas && s.id === "alkefjellet" && !s.fauna.includes("oso-polar") ? [...s.fauna, "oso-polar"] : s.fauna;
-    for (const sp of especies) {
-      const m = morfologia(sp);
-      const datos = FAUNA_POLO.find((f) => f.id === sp);
-      if (!m || !datos) continue;
-      const medio = this.medioDe(sp);
-      // The group's centre: a point of its habitat in the window, within sight of her first, then near the section's point.
-      let cx = s.x;
-      let cz = s.z;
-      for (let k = 0; k < 600; k++) {
-        const o = k < 200 && cerca ? cerca : s;
-        const rr = k < 200 ? 50 + k * 0.8 : k < 400 ? 20 + (k - 200) * 0.8 : 0;
-        const x = rr ? o.x + (azar() * 2 - 1) * rr : v.x0 + azar() * (v.x1 - v.x0);
-        const z = rr ? o.z + (azar() * 2 - 1) * rr : v.z0 + azar() * (v.z1 - v.z0);
-        if (!dentro(v, x, z) || !this.habitat(sp, x, z)) continue;
-        // In sight but not on top of her: a bear appearing at her side would charge at once (its warning distance).
-        if (cerca && Math.hypot(x - cerca.x, z - cerca.z) < 45) continue;
-        cx = x;
-        cz = z;
-        break;
-      }
-      // Where its kind lives (polo/domain/habitats.ts): the seals by their breathing holes, the bear family at its den,
-      // the gulls on their nests, the fox at its den.
-      const sitio = this.sitioPropio(sp, s, est, cerca);
-      if (sitio) {
-        cx = sitio.x;
-        cz = sitio.z;
-      }
-      const familiaOso = sp === "oso-polar" && est.guaridas && s.id === "alkefjellet";
-      const cuantos = familiaOso ? 3 : sp === "gaviota-marfil" && sitio ? nidosGaviota().length : datos.cuantos;
-      for (let i = 0; i < cuantos; i++) {
-        // Cubs of ~3 months: ~10–15 kg, ~0,7 m long (×2 like her); the mother full size.
-        const cria = familiaOso && i > 0;
-        const f = new FiguraMorfologica(m, { escala: FUERA * (cria ? 0.33 : 1) });
-        const largo = m.largo.valor * FUERA * (cria ? 0.33 : 1);
-        // The walruses lie packed together (their haul-out); the guillemots stand in rows on their ledge.
-        const junto = sp === "morsa" || medio === "acantilado";
-        let r = junto ? 0.01 : medio === "agua" ? 12 + azar() * 25 : medio === "aire" ? 15 + azar() * 25 : 5 + azar() * 12;
-        let a = azar() * Math.PI * 2;
-        let c = { x: cx + (azar() - 0.5) * (junto ? largo * 3 : 8), z: cz + (azar() - 0.5) * (junto ? largo * 3 : 8) };
-        const nido = sp === "gaviota-marfil" && sitio ? nidosGaviota()[i] : undefined;
-        if (nido) {
-          this.animales.push({ f, especie: sp, medio: "acantilado", largo, c: { x: nido.x, z: nido.z }, r: 0.01, a: 0, v: 0, alto: sueloPolo(nido.x, nido.z, est)! + 0.15, p: { x: nido.x, z: nido.z } });
+    for (const h of hogaresPolo()) {
+      if (!dentro(v, h.x, h.z)) continue;
+      const m = morfologia(h.especie);
+      if (!m) continue;
+      const medio = this.medioDe(h.especie);
+      const n = h.miembros.length;
+      h.miembros.forEach((mi, i) => {
+        const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+        const largo = m.largo.valor * FUERA * mi.escala;
+        const cria = mi.escala < 1;
+        const sp = h.especie;
+        const push = (a: Omit<Animal, "f" | "especie" | "largo" | "p"> & { p?: { x: number; z: number } }) => {
+          const p = a.p ?? { x: a.c.x + a.r * Math.cos(a.a), z: a.c.z + a.r * Math.sin(a.a) };
+          this.animales.push({ f, especie: sp, largo, ...a, p });
           this.root.add(f.root);
-          continue;
+        };
+        if (sp === "arao" && medio === "acantilado") {
+          // On their bare ledge, side by side, the chick between them.
+          const z = h.z + (i - (n - 1) / 2) * 0.9;
+          push({ medio, c: { x: h.x, z }, r: 0.01, a: 0, v: 0, alto: h.alto! });
+          return;
         }
-        if (familiaOso) {
-          // By the den's mouth: the mother lies, the cubs play round her.
-          const bx = ventisquero().x + ventisquero().ancho / 2 + 1.5 + i * 0.8;
-          const bz = guaridaOso().z + (i - 1) * 2.5;
-          this.animales.push({ f, especie: sp, medio: "tierra", largo, c: { x: bx, z: bz }, r: cria ? 2 : 0.01, a: i * 2, v: cria ? 0.6 : 0, p: { x: bx, z: bz } });
-          this.root.add(f.root);
-          continue;
+        if (sp === "arao") {
+          // Out of the breeding season, the family at sea below its cliff (the father with the chick, Gaston 1998).
+          const mar = marAbierto(bordeAlkefjellet(h.z) + 30, h.z, 4);
+          push({ medio: "agua", c: mar, r: 4 + i * 1.5, a: i, v: 0.5 });
+          return;
         }
-        if (medio === "acantilado") {
-          // A ledge on the cliff face: over the talus, at a height of the dolerite columns.
-          const z = cz + (i - datos.cuantos / 2) * 1.4;
-          // Its ledge's height (below) sets how far in the face is there: (y − 11)/16 m west of the talus top.
-          c = { x: bordeAlkefjellet(z) - PEDRERA_M - (14 + (i % 4) * 9 + 2 - 11) / 16 + 0.5, z };
+        if (sp === "gaviota-marfil") {
+          // On their moss nest on the nunatak, facing out.
+          const a = (i / n) * Math.PI * 2;
+          const x = h.x + Math.cos(a) * 0.5;
+          const z = h.z + Math.sin(a) * 0.5;
+          push({ medio: "acantilado", c: { x, z }, r: 0.01, a: 0, v: 0, alto: (sueloPolo(x, z, est) ?? h.alto ?? 0) + 0.15 });
+          return;
         }
-        let k = 0;
-        while (medio !== "aire" && medio !== "acantilado" && k++ < 40 && !this.habitat(sp, c.x + r * Math.cos(a), c.z + r * Math.sin(a))) {
-          a = azar() * Math.PI * 2;
-          r = junto ? 0.01 : 3 + azar() * 14;
-          c = { x: cx + (azar() - 0.5) * 6, z: cz + (azar() - 0.5) * 6 };
+        if (medio === "agua") {
+          // The family swims together round its home: the same circle, one behind the other, the calf at its mother's side.
+          const r = sp === "orca" ? 28 : sp === "ballena" ? 22 : 14;
+          const lado = cria ? 1 + largo * 0.6 : 0;
+          push({ medio, c: { x: h.x, z: h.z }, r: r + lado, a: -i * (largo * 1.4) / r, v: sp === "ballena" ? 0.9 : 1.4 });
+          return;
         }
-        if (medio !== "aire" && medio !== "acantilado" && !this.habitat(sp, c.x + r * Math.cos(a), c.z + r * Math.sin(a))) {
-          c = { x: cx, z: cz };
-          r = 0.01;
+        if (sp === "morsa") {
+          // Lying packed together on their floe.
+          push({ medio, c: { x: h.x + (i - 1) * largo * 0.45, z: h.z + (i % 2) * largo * 0.3 }, r: 0.01, a: 0, v: 0 });
+          return;
         }
-        const vel = (medio === "agua" ? 1.2 : medio === "aire" ? 4 : sp === "morsa" ? 0 : 0.45) * (azar() < 0.5 ? -1 : 1);
-        const alto = medio === "acantilado" ? 14 + (i % 4) * 9 + azar() * 4 : medio === "aire" ? 10 + azar() * 22 : undefined;
-        this.animales.push({ f, especie: sp, medio, largo, c, r, a, v: vel, ...(alto !== undefined ? { alto: Math.min(alto, ALTO_ALKEFJELLET - 5) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
-        this.root.add(f.root);
-      }
+        if (sp === "oso-polar") {
+          // At the den's mouth: in spring the mother lies and the cubs play round her; the rest of the year they keep by it.
+          const bx = h.x + i * 0.8;
+          const bz = h.z + (i - 1) * 2.5;
+          push({ medio: "tierra", c: { x: bx, z: bz }, r: cria ? 2 : est.guaridas ? 0.01 : 4, a: i * 2, v: cria ? 0.6 : est.guaridas ? 0 : 0.35 });
+          return;
+        }
+        if (sp === "foca-anillada") {
+          // The mother by her hole, the pup on the lair (in spring inside it; we leave it out on top so it is seen).
+          push({ medio, c: { x: h.x + (cria ? 2.5 : 0.8), z: h.z }, r: 0.01, a: 0, v: 0 });
+          return;
+        }
+        // The fox and the reindeer: round their home, the young near the mother.
+        const r = cria ? 2 + i * 0.6 : sp === "reno" ? 7 : 4;
+        push({ medio, c: { x: h.x, z: h.z }, r, a: i * 1.9, v: (sp === "reno" ? 0.3 : 0.5) * (i % 2 ? -1 : 1) });
+      });
     }
-  }
-
-  /** Its own place in this section, if its kind has one (habitats.ts). */
-  private sitioPropio(sp: string, s: SeccionPolo, est: { nidosGaviota: boolean }, cerca?: { readonly x: number; readonly z: number }): { x: number; z: number } | undefined {
-    if (sp === "foca-anillada" && s.id === "banquisa") {
-      const rs = respiraderos();
-      return rs[Math.floor(h01(s.x, rs.length) * rs.length)];
-    }
-    if (sp === "zorro-artico" && s.id === "alkefjellet") return madriguerasZorro()[1];
-    if (sp === "gaviota-marfil" && s.id === "frente" && est.nidosGaviota) return nidosGaviota()[0];
-    if (sp === "oso-polar" && s.id === "banquisa") {
-      // Still-hunting: the bear lies by a breathing hole, waiting for a seal to come up (Stirling 1974).
-      // The hole farthest from her (a bear just by her would charge at once).
-      const rs = respiraderos();
-      const lejos = cerca ? [...rs].sort((a, b) => Math.hypot(b.x - cerca.x, b.z - cerca.z) - Math.hypot(a.x - cerca.x, a.z - cerca.z))[0]! : rs[0]!;
-      return { x: lejos.x + 4, z: lejos.z };
-    }
-    return undefined;
   }
 
   /** Who is here (the grimorio's revealing spells and the echo). */

@@ -64,15 +64,33 @@ detalle». En `polo/domain/habitats.ts` (fuentes en `FUENTES_POLO`), con su arte
 El Mapa tiene la categoría «Hábitats» (guarida del oso, respiraderos, nunatak, madrigueras). La vista de la guarida está a
 70 m: una osa con crías carga dentro de ~60 m.
 
-## Fauna
+## Fauna: una familia por animal, en su hogar (2026-12-17 14:58)
 
-Oso polar, foca anillada, morsa, beluga, ballena jorobada (la cola al sumergirse), orca, arao de Brünnich, gaviota
-marfil, zorro ártico y reno de Svalbard: figuras de la librería al ×2, con sus conductas y tratos (el oso acecha, avisa
-y ataca de verdad). Guardas: `fauna-escenarios.test.ts`, `especies-en-escena.test.ts`.
+Berón: «solo una familia por cada animal, pues así cada familia tiene su hogar… una sección de fauna en el mapa para
+poder viajar al hogar de cada animal… realistas». `polo/domain/hogares.ts` (`hogaresPolo`, prueba `hogares.test.ts`:
+cada especie con un hogar, dentro de la barrera y en su sitio): quién forma la familia real de cada especie y a qué
+tamaño van las crías; `polo-fauna.ts` dibuja las familias cuyo hogar cae en la ventana de la sección.
+
+| Animal | Familia | Hogar |
+|---|---|---|
+| Oso polar | osa + 2 oseznos (×0,33) | su guarida de parto (se entra) |
+| Foca anillada | madre + cría | su guarida de nieve sobre el respiradero |
+| Morsa | hembra + cría + joven de 2 años | un témpano frente a Torellneset, manchado y con conchas (las hembras con cría viven en el hielo, no en la playa de los machos) |
+| Beluga | madre + cría + joven | la pluma turbia de deshielo bajo el frente (más fuerte en verano) |
+| Ballena jorobada | madre + cría | una mancha de krill rojiza bajo la superficie |
+| Orca | matriarca + hijo adulto + hija + cría | el borde de la banquisa |
+| Arao | pareja + pollo | su cornisa desnuda con el huevo de punta (fuera de la cría, en el mar bajo el acantilado) |
+| Gaviota marfil | pareja + pollo | su nido de musgo en el nunatak |
+| Zorro ártico | pareja + 3 cachorros | su madriguera en la pedrera |
+| Reno | hembra + cría + añojo | la tundra de musgo de Torellneset, con una cuerna mudada |
+
+La colonia de miles de araos se quitó (una familia por especie). El Mapa tiene la categoría «Fauna» (una entrada por
+animal; deja a la distancia a la que la madre no carga); sustituye a «Hábitats» y al «oso» de Personajes. Tratos reales
+(la osa acecha, la morsa farolea). Guardas: `fauna-escenarios.test.ts`, `especies-en-escena.test.ts`, `hogares.test.ts`.
 
 ## Pendiente
 
 - La selva aún tiene su propia clase de fauna (`selva-fauna.ts`); juntarla con la del polo en una común.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
-- La morsa, la beluga y el reno aún sin sitio propio (playa, bahías, tundra de musgo ya existen).
+- Fuera de la primavera la familia del oso sigue junto a su guarida, y la de la gaviota junto a su nido (en realidad, en el borde del hielo).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.

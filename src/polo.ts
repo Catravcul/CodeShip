@@ -293,11 +293,11 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
-      titulo: "El polo: una familia por animal",
+      titulo: "El polo: familias, manadas y sus hogares",
       radio: LIMITE_POLO.radioCalma,
       fondo: (x, z) => COLOR_MAPA[lugar(x, z)],
       hogares: () =>
-        hogaresPolo().map((h) => ({ id: `hogar:${h.especie}`, especie: h.especie, nombreEspecie: nombreDe(h.especie), nombre: h.nombre, desc: h.desc, padre: h.padre, caben: capacidad(h).caben, x: h.x, z: h.z })),
+        hogaresPolo().map((h) => ({ id: `hogar:${h.especie}`, especie: h.especie, nombreEspecie: nombreDe(h.especie), nombre: h.nombre, desc: h.desc, padre: h.padre, caben: capacidad(h).caben, manada: h.manada, seguridad: `${h.seguridad.motivo}${h.seguridad.m ? ` (${h.seguridad.m} m alrededor)` : ""}`, fuente: h.fuente, x: h.x, z: h.z })),
       animales: () => fauna.lista().map((a) => ({ ...a, nombreEspecie: nombreDe(a.especie) })),
       ella: () => ({ x: paseo.x, z: paseo.z }),
       ir: (id) => irAnimal(id),
@@ -314,10 +314,10 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     if (id.startsWith("hogar:")) return api.ir(`fauna:${id.slice(6)}`);
     const especie = id.split(":")[0]!;
     const h = hogaresPolo().find((q) => q.especie === especie);
-    if (especie === "oso-polar" && !id.endsWith(":padre")) return api.ir("fauna:oso-polar");
+    if (especie === "oso-polar" && !id.includes(":padre")) return api.ir("fauna:oso-polar");
     const p = fauna.posDe(id);
     if (!p || !h) return;
-    ponerJunto(p.x, p.z, id.endsWith(":padre") ? (especie === "oso-polar" ? 70 : 30) : h.vistaM);
+    ponerJunto(p.x, p.z, id.includes(":padre") ? (especie === "oso-polar" ? 70 : 30) : h.vistaM);
     const s = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
     if (s !== seccion) abrir(s);
   }

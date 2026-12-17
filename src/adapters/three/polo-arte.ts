@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FLORA_POLO, ICEBERGS, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
-import { CORNISA_ARAO, hogarDe, tempanoMorsas } from "@modules/polo/domain/hogares";
+import { centroFamilia, hogarDe, tempanoMorsas } from "@modules/polo/domain/hogares";
 import { alturaNunatak, alturaVentisquero, CONO_M, guaridaOso, guaridasFoca, HUECO_M, LAIR, madriguerasZorro, nidosGaviota, NUNATAK, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 import {
   ALTO_ALKEFJELLET,
@@ -790,12 +790,16 @@ export function habitatsArte(e: { readonly guaridas: boolean; readonly nidosGavi
   const roca = campo(NUNATAK.x - NUNATAK.r, NUNATAK.x + NUNATAK.r, NUNATAK.z - NUNATAK.r, NUNATAK.z + NUNATAK.r, 1, (x, z) => (alturaNunatak(x, z) > 0.5 ? (tierraEn(x, z) ?? 0) + 0.05 : undefined), (x, z, y, pend) => c.setHex(pend > 0.3 ? 0x2b2a2c : 0x4a4640).lerp(NIEVE, ruido(x * 0.2, z * 0.2) > 0.75 ? 0.6 : 0));
   root.add(new THREE.Mesh(roca, std(0xffffff, { vertexColors: true, roughness: 0.95, flatShading: true })));
   if (e.nidosGaviota) {
-    // Only the one family's nest (hogares.ts: one family per kind).
-    const nido = new THREE.InstancedMesh(new THREE.TorusGeometry(0.35, 0.12, 6, 12).rotateX(Math.PI / 2), std(0x5d5a3a, { roughness: 1 }), 1);
-    const n0 = nidosGaviota()[0]!;
-    m4.compose(p.set(n0.x, (tierraEn(n0.x, n0.z) ?? n0.y) + 0.1, n0.z), q, s.set(1, 1, 1));
-    nido.setMatrixAt(0, m4);
-    nido.count = 1;
+    // One nest per family of its small colony (hogares.ts: its pack).
+    const familias = hogarDe("gaviota-marfil")?.manada.familias ?? 1;
+    const nido = new THREE.InstancedMesh(new THREE.TorusGeometry(0.35, 0.12, 6, 12).rotateX(Math.PI / 2), std(0x5d5a3a, { roughness: 1 }), familias);
+    nidosGaviota()
+      .slice(0, familias)
+      .forEach((n0, i) => {
+        m4.compose(p.set(n0.x, (tierraEn(n0.x, n0.z) ?? n0.y) + 0.1, n0.z), q, s.set(1, 1, 1));
+        nido.setMatrixAt(i, m4);
+      });
+    nido.count = Math.min(familias, nidosGaviota().length);
     root.add(nido);
   }
   return root;
@@ -849,12 +853,18 @@ export function hogaresArte(e: { readonly araosEnCornisa: boolean; readonly casc
   for (let k = 0; k < 3; k++) plano(14 + k * 7, 0x9a3a24, 0.22 - k * 0.05, w.x + (k - 1) * 12, -0.3 - k * 0.2, w.z + (k % 2) * 10);
   // The guillemots' egg: pear-shaped so it spins round instead of rolling off (Gaston y Jones 1998), green-blue, scrawled.
   if (e.araosEnCornisa) {
-    const c = CORNISA_ARAO();
-    const huevo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 1, 1).translate(0, 0.08, 0), std(0x6fa79a, { roughness: 0.5 }));
-    huevo.scale.set(0.75 * 2, 1.2 * 2, 0.75 * 2);
-    huevo.rotation.z = Math.PI / 2.4;
-    huevo.position.set(c.x + 0.2, c.alto, c.z);
-    root.add(huevo);
+    // One egg per pair of the colony on the ledge.
+    const H = hogarDe("arao")!;
+    const geo = new THREE.SphereGeometry(0.08, 10, 8).translate(0, 0.08, 0);
+    const mat = std(0x6fa79a, { roughness: 0.5 });
+    for (let f = 0; f < H.manada.familias; f++) {
+      const c = centroFamilia(H, f);
+      const huevo = new THREE.Mesh(geo, mat);
+      huevo.scale.set(0.75 * 2, 1.2 * 2, 0.75 * 2);
+      huevo.rotation.z = Math.PI / 2.4;
+      huevo.position.set(c.x + 0.2, c.alto ?? H.alto ?? 0, c.z + 0.45);
+      root.add(huevo);
+    }
   }
   // The reindeer's meadow and a shed antler.
   const r = hogarDe("reno")!;

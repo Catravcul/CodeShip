@@ -107,6 +107,25 @@ la vuelta que recorre, `dondeFuera`) y `areaM`/`m2PorMiembro` con `capacidad()`.
   lista de hogares con su padre, lo que cabe y sus miembros. Tocar uno abre su globo con «Ir» y, si es un animal,
   «Seguir» (`Seguimiento` común: la sigue hasta que mueva el joystick, que dice «Siguiendo»).
 
+## Manadas, seguridad y el mapa de fauna (2026-12-17 16:32)
+
+Berón: «sigue con las manadas y el área… el radio libre que suelen buscar para tener la seguridad… el mapa… más
+parecido al mapa mundi… nombres sobre los punteros… escalar… en esfera… girar… filtros por animal… botón de info».
+- **Manadas** (`Hogar.manada`, `centroFamilia`): morsa 4 familias en su témpano, beluga 4 en la pluma del frente, arao
+  12 parejas en la cornisa (vuelve la colonia, con un huevo por pareja), gaviota marfil 6 nidos en el nunatak. Solas, por
+  ser así: oso, foca anillada, zorro, reno de Svalbard (grupos de 1–3, sin lobos), jorobada y orca (su grupo ya es la
+  familia). Grupos del padre (`Fuera.grupo`): 6 machos de morsa en la playa, 5 machos de beluga, el grupo de la madre del
+  padre orca.
+- **Seguridad** (`Hogar.seguridad`): el radio libre que cada especie busca para elegir su hogar, con prueba: la osa a
+  ≥150 m de la vuelta del macho; la foca en la guarida más metida en el hielo fijo (≥60 m sin agua ni témpanos,
+  `guaridaSegura`); las morsas a ≥30 m de tierra; las belugas a ≥120 m de las orcas; la jorobada a ≥80 m; las gaviotas
+  a ≥120 m de la pedrera y la playa (el zorro); el zorro a ≥60 m del oso; el arao a ≥10 m de altura; el reno en tundra
+  abierta. Los hogares se agrandaron para la manada (`areaM`); la prueba exige que quepa toda.
+- **Mapa** (`ui/fauna-window.ts` sobre `MapWindow`, la ventana del mapamundi): el escenario en su esfera con su suelo,
+  se gira con el dedo y se acerca con pellizco o rueda (acercado, gira alrededor de lo elegido o del hogar filtrado);
+  nombres sobre los hogares (y sobre los animales al acercar o filtrar); abajo, filtros por especie con su número; el
+  globo de un punto con «Ir», «Seguir» e «Info» (hogar, por qué ahí, manada, padre, cabida, fuente).
+
 ## Ataques: alcance en altura y derribo (2026-12-17 16:18)
 
 Berón: «un oso se me ha acercado mientras volaba… veía mensajes de que me estaba atacando… me tocaron pero no me
@@ -119,7 +138,5 @@ queda tumbada.
 
 - La selva aún tiene su propia clase de fauna (`selva-fauna.ts`); juntarla con la del polo en una común.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
-- La capacidad de un hogar solo mira que quepan; falta el radio de seguridad que cada especie busca para elegirlo.
-- Manadas (siguiente fase de Berón): varias familias por hogar donde la especie va en grupo.
 - Fuera de la primavera la familia del oso sigue junto a su guarida, y la de la gaviota junto a su nido (en realidad, en el borde del hielo).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.

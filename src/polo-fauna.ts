@@ -8,7 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { dondeFuera, hogaresPolo, marAbierto, type Fuera } from "@modules/polo/domain/hogares";
+import { centroFamilia, dondeFuera, hogaresPolo, marAbierto, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
@@ -24,6 +24,8 @@ export interface FichaAnimal {
   readonly id: string;
   readonly especie: string;
   readonly rol: string;
+  /** Its family in the home's pack (0 the first); −1 the father's group away. */
+  readonly familia: number;
   readonly x: number;
   readonly z: number;
   /** At home, or its father away: near it or roaming. */
@@ -39,6 +41,8 @@ interface Animal {
   readonly rol: string;
   /** A father away (phase 2): his spot or his loop. */
   readonly fuera?: Fuera;
+  /** His place behind the first of his group on the loop, rad. */
+  readonly fase?: number;
   readonly f: FiguraMorfologica;
   readonly especie: string;
   readonly medio: MedioPolo;
@@ -109,84 +113,96 @@ export class FaunaPolo {
     this.animales = this.animales.filter((a) => a.fuera?.modo === "nomada");
     this.tratos.calma();
     const est = this.o.estacion();
-    for (const h of hogaresPolo()) {
+    for (const H of hogaresPolo()) {
+      const h = H;
       // Phase 2: the father away. A nomad, once and for good; one by the home, with the window.
       for (const fu of h.fuera) {
-        const id = `${h.especie}:padre`;
-        if (fu.modo === "nomada" ? this.animales.some((a) => a.id === id) : !dentro(v, fu.x, fu.z)) continue;
         const m = morfologia(h.especie);
         if (!m) continue;
-        const f = new FiguraMorfologica(m, { escala: FUERA * fu.escala });
         const medio = this.medioDe(h.especie);
-        const p = dondeFuera(fu, this.t / 60);
-        // The walrus bulls lie on the beach; the seal male by his hole; the reindeer bull grazes round his spot.
-        const r = fu.modo === "cerca" && h.especie === "reno" ? 6 : 0.01;
-        this.animales.push({ id, rol: fu.rol, fuera: fu, f, especie: h.especie, medio, largo: m.largo.valor * FUERA * fu.escala, c: { x: p.x, z: p.z }, r, a: 0, v: r > 1 ? 0.3 : 0, p: { x: p.x + r, z: p.z } });
-        this.root.add(f.root);
-      }
-      if (!dentro(v, h.x, h.z)) continue;
-      const m = morfologia(h.especie);
-      if (!m) continue;
-      const medio = this.medioDe(h.especie);
-      const n = h.miembros.length;
-      h.miembros.forEach((mi, i) => {
-        const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
-        const largo = m.largo.valor * FUERA * mi.escala;
-        const cria = mi.escala < 1;
-        const sp = h.especie;
-        const push = (a: Omit<Animal, "f" | "especie" | "largo" | "p" | "id" | "rol"> & { p?: { x: number; z: number } }) => {
-          const p = a.p ?? { x: a.c.x + a.r * Math.cos(a.a), z: a.c.z + a.r * Math.sin(a.a) };
-          this.animales.push({ id: `${sp}:${i}`, rol: mi.rol, f, especie: sp, largo, ...a, p });
+        // He and his group (the walrus bulls, the beluga males, the orca father's pod), one behind the other.
+        [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].forEach((mi, k) => {
+          const id = `${h.especie}:padre:${k}`;
+          if (fu.modo === "nomada" ? this.animales.some((a) => a.id === id) : !dentro(v, fu.x, fu.z)) return;
+          const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+          const largo = m.largo.valor * FUERA * mi.escala;
+          const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
+          const p0 = dondeFuera(fu, this.t / 60, fase);
+          const p = fu.modo === "cerca" ? { x: p0.x + (k % 3) * largo * 0.5, z: p0.z + Math.floor(k / 3) * largo * 0.5 } : p0;
+          // The walrus bulls lie on the beach; the seal male by his hole; the reindeer bull grazes round his spot.
+          const r = fu.modo === "cerca" && h.especie === "reno" ? 6 : 0.01;
+          this.animales.push({ id, rol: mi.rol, fuera: fu, fase, f, especie: h.especie, medio, largo, c: { x: p.x, z: p.z }, r, a: 0, v: r > 1 ? 0.3 : 0, p: { x: p.x + r, z: p.z } });
           this.root.add(f.root);
-        };
-        if (sp === "arao" && medio === "acantilado") {
-          // On their bare ledge, side by side, the chick between them.
-          const z = h.z + (i - (n - 1) / 2) * 0.9;
-          push({ medio, c: { x: h.x, z }, r: 0.01, a: 0, v: 0, alto: h.alto! });
-          return;
-        }
-        if (sp === "arao") {
-          // Out of the breeding season, the family at sea below its cliff (the father with the chick, Gaston 1998).
-          const mar = marAbierto(bordeAlkefjellet(h.z) + 30, h.z, 4);
-          push({ medio: "agua", c: mar, r: 4 + i * 1.5, a: i, v: 0.5 });
-          return;
-        }
-        if (sp === "gaviota-marfil") {
-          // On their moss nest on the nunatak, facing out.
-          const a = (i / n) * Math.PI * 2;
-          const x = h.x + Math.cos(a) * 0.5;
-          const z = h.z + Math.sin(a) * 0.5;
-          push({ medio: "acantilado", c: { x, z }, r: 0.01, a: 0, v: 0, alto: (sueloPolo(x, z, est) ?? h.alto ?? 0) + 0.15 });
-          return;
-        }
-        if (medio === "agua") {
-          // The family swims together round its home: the same circle, one behind the other, the calf at its mother's side.
-          const r = sp === "orca" ? 28 : sp === "ballena" ? 22 : 14;
-          const lado = cria ? 1 + largo * 0.6 : 0;
-          push({ medio, c: { x: h.x, z: h.z }, r: r + lado, a: -i * (largo * 1.4) / r, v: sp === "ballena" ? 0.9 : 1.4 });
-          return;
-        }
-        if (sp === "morsa") {
-          // Lying packed together on their floe.
-          push({ medio, c: { x: h.x + (i - 1) * largo * 0.45, z: h.z + (i % 2) * largo * 0.3 }, r: 0.01, a: 0, v: 0 });
-          return;
-        }
-        if (sp === "oso-polar") {
-          // At the den's mouth: in spring the mother lies and the cubs play round her; the rest of the year they keep by it.
-          const bx = h.x + i * 0.8;
-          const bz = h.z + (i - 1) * 2.5;
-          push({ medio: "tierra", c: { x: bx, z: bz }, r: cria ? 2 : est.guaridas ? 0.01 : 4, a: i * 2, v: cria ? 0.6 : est.guaridas ? 0 : 0.35 });
-          return;
-        }
-        if (sp === "foca-anillada") {
-          // The mother by her hole, the pup on the lair (in spring inside it; we leave it out on top so it is seen).
-          push({ medio, c: { x: h.x + (cria ? 2.5 : 0.8), z: h.z }, r: 0.01, a: 0, v: 0 });
-          return;
-        }
-        // The fox and the reindeer: round their home, the young near the mother.
-        const r = cria ? 2 + i * 0.6 : sp === "reno" ? 7 : 4;
-        push({ medio, c: { x: h.x, z: h.z }, r, a: i * 1.9, v: (sp === "reno" ? 0.3 : 0.5) * (i % 2 ? -1 : 1) });
-      });
+        });
+      }
+      // Each family of its pack (one, for the kinds that live alone), at its own place by the home.
+      for (let fam = 0; fam < H.manada.familias; fam++) {
+        const cf = centroFamilia(H, fam);
+        if (!dentro(v, cf.x, cf.z)) continue;
+        const h = { ...H, x: cf.x, z: cf.z, ...(cf.alto !== undefined ? { alto: cf.alto } : {}) };
+        const m = morfologia(h.especie);
+        if (!m) continue;
+        const medio = this.medioDe(h.especie);
+        const n = h.miembros.length;
+        h.miembros.forEach((mi, i) => {
+          const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+          const largo = m.largo.valor * FUERA * mi.escala;
+          const cria = mi.escala < 1;
+          const sp = h.especie;
+          const push = (a: Omit<Animal, "f" | "especie" | "largo" | "p" | "id" | "rol"> & { p?: { x: number; z: number } }) => {
+            const p = a.p ?? { x: a.c.x + a.r * Math.cos(a.a), z: a.c.z + a.r * Math.sin(a.a) };
+            this.animales.push({ id: `${sp}:${fam}:${i}`, rol: mi.rol, f, especie: sp, largo, ...a, p });
+            this.root.add(f.root);
+          };
+          if (sp === "arao" && medio === "acantilado") {
+            // On their bare ledge, side by side, the chick between them.
+            const z = h.z + (i - (n - 1) / 2) * 0.9;
+            push({ medio, c: { x: h.x, z }, r: 0.01, a: 0, v: 0, alto: h.alto! });
+            return;
+          }
+          if (sp === "arao") {
+            // Out of the breeding season, the family at sea below its cliff (the father with the chick, Gaston 1998).
+            const mar = marAbierto(bordeAlkefjellet(h.z) + 30, h.z, 4);
+            push({ medio: "agua", c: mar, r: 4 + i * 1.5, a: i, v: 0.5 });
+            return;
+          }
+          if (sp === "gaviota-marfil") {
+            // On their moss nest on the nunatak, facing out.
+            const a = (i / n) * Math.PI * 2;
+            const x = h.x + Math.cos(a) * 0.5;
+            const z = h.z + Math.sin(a) * 0.5;
+            push({ medio: "acantilado", c: { x, z }, r: 0.01, a: 0, v: 0, alto: (sueloPolo(x, z, est) ?? h.alto ?? 0) + 0.15 });
+            return;
+          }
+          if (medio === "agua") {
+            // The family swims together round its home: the same circle, one behind the other, the calf at its mother's side.
+            const r = sp === "orca" ? 28 : sp === "ballena" ? 22 : 14;
+            const lado = cria ? 1 + largo * 0.6 : 0;
+            push({ medio, c: { x: h.x, z: h.z }, r: r + lado, a: -i * (largo * 1.4) / r, v: sp === "ballena" ? 0.9 : 1.4 });
+            return;
+          }
+          if (sp === "morsa") {
+            // Lying packed together on their floe.
+            push({ medio, c: { x: h.x + (i - 1) * largo * 0.45, z: h.z + (i % 2) * largo * 0.3 }, r: 0.01, a: 0, v: 0 });
+            return;
+          }
+          if (sp === "oso-polar") {
+            // At the den's mouth: in spring the mother lies and the cubs play round her; the rest of the year they keep by it.
+            const bx = h.x + i * 0.8;
+            const bz = h.z + (i - 1) * 2.5;
+            push({ medio: "tierra", c: { x: bx, z: bz }, r: cria ? 2 : est.guaridas ? 0.01 : 4, a: i * 2, v: cria ? 0.6 : est.guaridas ? 0 : 0.35 });
+            return;
+          }
+          if (sp === "foca-anillada") {
+            // The mother by her hole, the pup on the lair (in spring inside it; we leave it out on top so it is seen).
+            push({ medio, c: { x: h.x + (cria ? 2.5 : 0.8), z: h.z }, r: 0.01, a: 0, v: 0 });
+            return;
+          }
+          // The fox and the reindeer: round their home, the young near the mother.
+          const r = cria ? 2 + i * 0.6 : sp === "reno" ? 7 : 4;
+          push({ medio, c: { x: h.x, z: h.z }, r, a: i * 1.9, v: (sp === "reno" ? 0.3 : 0.5) * (i % 2 ? -1 : 1) });
+        });
+      }
     }
   }
 
@@ -197,15 +213,21 @@ export class FaunaPolo {
   lista(): FichaAnimal[] {
     const out: FichaAnimal[] = [];
     for (const h of hogaresPolo()) {
-      h.miembros.forEach((mi, i) => {
-        const a = this.animales.find((q) => q.id === `${h.especie}:${i}`);
-        out.push({ id: `${h.especie}:${i}`, especie: h.especie, rol: mi.rol, x: a?.p.x ?? h.x, z: a?.p.z ?? h.z, donde: "casa", vivo: !!a });
-      });
-      for (const fu of h.fuera) {
-        const a = this.animales.find((q) => q.id === `${h.especie}:padre`);
-        const p = a?.p ?? dondeFuera(fu, this.t / 60);
-        out.push({ id: `${h.especie}:padre`, especie: h.especie, rol: fu.rol, x: p.x, z: p.z, donde: fu.modo, vivo: !!a });
+      for (let fam = 0; fam < h.manada.familias; fam++) {
+        const c = centroFamilia(h, fam);
+        h.miembros.forEach((mi, i) => {
+          const id = `${h.especie}:${fam}:${i}`;
+          const a = this.animales.find((q) => q.id === id);
+          out.push({ id, especie: h.especie, rol: mi.rol, familia: fam, x: a?.p.x ?? c.x, z: a?.p.z ?? c.z, donde: "casa", vivo: !!a });
+        });
       }
+      for (const fu of h.fuera)
+        [{ rol: fu.rol }, ...(fu.grupo ?? [])].forEach((mi, k) => {
+          const id = `${h.especie}:padre:${k}`;
+          const a = this.animales.find((q) => q.id === id);
+          const p = a?.p ?? dondeFuera(fu, this.t / 60, a?.fase ?? 0);
+          out.push({ id, especie: h.especie, rol: mi.rol, familia: -1, x: p.x, z: p.z, donde: fu.modo, vivo: !!a });
+        });
     }
     return out;
   }
@@ -268,7 +290,7 @@ export class FaunaPolo {
       } else if (a.fuera?.modo === "nomada") {
         // A nomad father on his loop (hogares.ts dondeFuera), facing the way he goes.
         const antes = a.p;
-        a.p = dondeFuera(a.fuera, this.t / 60);
+        a.p = dondeFuera(a.fuera, this.t / 60, a.fase ?? 0);
         g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
       } else if (a.medio === "acantilado") {
         // On its ledge: it stands, preens, bows to its mate (the library's gestures), facing the sea.

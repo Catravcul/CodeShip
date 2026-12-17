@@ -179,6 +179,8 @@ export async function s3Bioma(j) {
     const el = document.querySelector(".s3-abeja-card");
     return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
   });
+  // Done with her: let go of her (as the stick does), or following her up to the kingdom would reload the page (CI).
+  await p.evaluate(() => window.codeshipS3.dejarDeSeguir());
   j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con sus hechizos enteros (el cambio de forma incluido, T54; T56: 10, Rastrear y el Elemental con todas sus opciones)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 10 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("elemental") && ac.spells.includes("rastrear"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
   await capture(j, "abeja-hechicera", "La abeja hechicera con el dragón, con su grimorio");
   await j.tapInteraction("Cerrar la tarjeta de la abeja");

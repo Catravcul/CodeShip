@@ -12,7 +12,7 @@ guardada o jugar sin ninguna (una partida nueva). Cierra HC-06 ([casos.md](../qa
   cambiar de app, recargar o cerrar la pestaña). Dos ocasiones seguidas en menos de 5 s guardan una vez.
   Valores de juego en `src/modules/saves/application/auto-save.ts`.
 - **«Continuar»** en la tarjeta del santuario reanuda la partida guardada más reciente que se pueda reanudar.
-- **El engranaje** de la pantalla de inicio cambia la lista de santuarios por las partidas guardadas y pasa a icono
+- **El botón de partidas** (bajo el engranaje desde 2026-12-17) de la pantalla de inicio cambia la lista de santuarios por las partidas guardadas y pasa a icono
   de lista («Volver a los santuarios»). Cada partida dice su número, su santuario, el día a bordo, el vehículo y el
   sitio donde está ella, y cuándo se guardó; la más reciente lleva la etiqueta «Continuar». Cada una tiene «Jugar» y
   «Borrar», de 44 px. «Borrar» pregunta dentro de su fila («¿Borrar la partida 1? No se puede deshacer.» con
@@ -151,3 +151,17 @@ Al reanudar, esto vuelve como en una partida nueva:
 
 Cada uno de estos puntos es una ampliación del estado (`space-state.ts`) con su `snapshot()` / `restore()` y su test
 de ida y vuelta; si cambia la forma, se sube `SAVE_FORMAT` con su migración.
+
+## Ajustes de la portada (2026-12-17)
+
+Berón (iPhone SE): el engranaje de la portada abre ahora **sus ajustes** y las partidas guardadas tienen **su botón
+(disquete) bajo el engranaje**; el que está abierto pasa a icono de lista («Volver a los escenarios»), y el engranaje
+desde las partidas salta a los ajustes. Ajustes (`src/ui/settings-magnate.ts`, `PORTADA_KEYS`): pantalla completa,
+grimorio magnate, fondo iluminado, misiones libres, animales por persona e insectos gigantes por persona (se leen al
+construir el santuario, por eso van aquí: un móvil pequeño puede pedir menos). Una partida cargada no los cambia
+(`withMagnate`, `SettingsStore.load`).
+
+**Pantalla completa** (`src/ui/pantalla-completa.ts`), también en los ajustes generales del mando: Fullscreen API donde
+existe (Android, escritorio, iPad), recordada y pedida otra vez al primer toque tras recargar; salir a mano la olvida.
+En iPhone Safari no existe para páginas (WebKit 206854): el ajuste explica «Compartir → Añadir a pantalla de inicio» y
+`index.html` + `public/manifest.webmanifest` hacen que desde el icono se abra sin barras.

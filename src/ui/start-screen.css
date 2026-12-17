@@ -53,3 +53,12 @@
 .start-screen .ss-grupo[open] summary { border-bottom: 1px solid #7fdcff33; }
 .start-screen .ss-grupo .mw-list { padding: 6px; }
 .start-screen .mw-row.ss-lugar-row .mw-go { background: #ff9f1c; color: #1a0d00; }
+/* Berón 2026-12-17: the gear opens the start screen's settings; the saved games have their own button UNDER it, over
+   the map's top-right corner (so the head stays one row high on a small phone). */
+.start-screen .nav-tools { position: relative; }
+.start-screen .nav-tools .ss-partidas { position: absolute; z-index: 2; top: calc(100% + 6px); right: 0; display: inline-flex; align-items: center; justify-content: center; color: #7fdcff; }
+.start-screen .nav-tools .ss-partidas svg { width: 22px; height: 22px; }
+.start-screen .ss-ajustes .ss-magnate { margin-top: 0; }
+/* The panels start under the saved games' button, and their rows keep their height (the box scrolls instead). */
+.start-screen .ss-saves:not(.hidden) { padding-top: 58px; }
+.start-screen .ss-saves > * { flex-shrink: 0; }

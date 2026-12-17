@@ -4,6 +4,7 @@ import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, A
 import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
 import { FONDO_ILUMINADO_TEXT, MISIONES_LIBRES_TEXT } from "./settings-magnate";
 import { settings } from "./settings-store";
+import { fullscreenRowHtml, onFullscreenChange, startFullscreen, toggleFullscreen } from "./pantalla-completa";
 import "./settings.css";
 
 const CAMERA_LABEL: Readonly<Record<StartCamera, string>> = { cabina: "Cabina (1ª persona)", exterior: "Exterior (3ª persona)", ventral: "Ventral", trasera: "Trasera" };
@@ -142,6 +143,7 @@ export class SettingsPanel {
     this.el.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-close]")) return this.close();
+      if (t.closest("[data-fs]")) return void toggleFullscreen().then(() => this.render());
       const x = t.closest<HTMLElement>("[data-extra]");
       if (x) {
         this.extras.find((r) => r.id === x.dataset.extra)?.next();
@@ -154,6 +156,8 @@ export class SettingsPanel {
       this.render();
     });
     window.addEventListener("keydown", (e) => this.visible && e.code === "Escape" && this.close());
+    startFullscreen();
+    onFullscreenChange(() => this.visible && this.render());
   }
 
   /** A row for a setting another module keeps (shown after the general ones). */
@@ -188,6 +192,7 @@ export class SettingsPanel {
     this.el.classList.toggle("set-hud", s.challengeView === "hud");
     this.el.innerHTML = `<div class="set-top"><div class="set-title">Ajustes generales</div><div class="set-where">${this.where}</div>
       <div class="set-tools"><button data-key="challengeView">${s.challengeView === "hud" ? "Vista panel" : "Vista HUD"}</button><button class="x" data-close aria-label="Levantarse y cerrar los ajustes">×</button></div></div>
+      ${fullscreenRowHtml("set-row")}
       ${ROWS.map((r) => {
         const on = typeof s[r.key] === "boolean" ? String(s[r.key]) : undefined;
         return `<button class="set-row" data-key="${r.key}" ${on ? `role="switch" aria-checked="${on}"` : ""} aria-label="${r.label}: ${r.value(s)}"><span><b>${r.label}</b><small>${r.help}</small></span><em class="${on === "false" ? "off" : ""}">${r.value(s)}</em></button>`;

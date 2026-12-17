@@ -27,7 +27,7 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");
     // R9: the ice sanctuary's guardian is the one that receives the pig (the Wendigo; personajes.ts can swap it back).
     expect(portadaDe("terrestre")!.guardian).toBe(GUARDIAN_DE_EMBLEMA_S1);
-    expect(areas("sol")).toEqual(["fotosfera", "ring"]);
+    expect(areas("sol")).toEqual(["fotosfera", "ring", "casa"]);
     // The 6 has no guardian yet, nor the 8 (D167: its protector is Berón's to define, pendientes.md I7).
     for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio" && q.id !== "sol"))
       for (const p of PORTADAS[l.id]) {

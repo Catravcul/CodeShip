@@ -70,7 +70,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring" || QUE === "edificio-casa" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -129,11 +129,13 @@ function mapa(nodos: AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir:
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring") {
+if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring" || QUE === "edificio-casa") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1 y el edificio del ring, con el mismo anfitrión ---
   const polo = QUE === "s1-polo";
   // The savanna recreated (Berón 2026-12-17), with the pole's recipe.
   const lengai = QUE === "s1-lengai";
+  // The Casa Santuario of the 8 (Berón 2026-12-17): the self-sustaining building, a compartment per floor.
+  const casa = QUE === "edificio-casa";
   // Open air (the selva, the pole): the grimorio is not narrow there.
   const selva = QUE === "s1-selva" || polo || lengai;
   let defiende = (): boolean => false;
@@ -144,6 +146,8 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "e
       ? (await import("./lengai")).crearLengai({ camera, say, golpe, seDefiende: () => defiende() })
     : QUE === "s1-selva"
       ? (await import("./selva")).crearSelva({ camera, say, golpe, seDefiende: () => defiende() })
+      : casa
+        ? (await import("./casa-santuario")).crearCasa({ camera, say })
       : (await import("./edificio-combate")).crearEdificio({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
   // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.
@@ -188,7 +192,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "e
   const mapaPropio = mapa(
     e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    polo ? "El polo" : lengai ? "La sabana recreada" : selva ? "La selva amazónica" : "El edificio del ring",
+    polo ? "El polo" : lengai ? "La sabana recreada" : selva ? "La selva amazónica" : casa ? "La Casa Santuario" : "El edificio del ring",
     (id) => e.ir(id),
     otros,
   );
@@ -198,7 +202,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "e
     grimorio: grimorio.pad(),
     zoom: (dir) => walker.holdZoom(dir),
     areas: () => mapaPropio.open(),
-    plus: tareas(selva ? "el glaciar" : "el ring: acércate a la jaula (su punto luminoso) para el asalto"),
+    plus: tareas(selva ? "el glaciar" : casa ? "el ring (la Casa Santuario aún no tiene misiones)" : "el ring: acércate a la jaula (su punto luminoso) para el asalto"),
     view: () => {
       terceraPersona = !terceraPersona;
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);

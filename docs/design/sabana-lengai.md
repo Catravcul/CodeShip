@@ -29,7 +29,7 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | Las cinco secciones (compartimentos comunes) | `src/modules/lengai/domain/secciones.ts` |
 | El dibujo | `src/adapters/three/lengai-arte.ts` |
 | La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
-| La barrera: la calima y el espejismo | `protecciones.ts` `LIMITE_LENGAI` |
+| La barrera: la tormenta de polvo (empuje escalonado, con techo) | `protecciones.ts` `LIMITE_LENGAI`, `ProteccionEscena("lengai")` |
 | El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
 
 Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
@@ -71,3 +71,10 @@ quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y l
 - Fase 3: padres fuera (leones nómadas, coaliciones de guepardos, toros de búfalo, machos de elefante) y manadas.
 - Más especies de sus hogares propios (damán y klipspringer en los kopjes, avestruz, facóquero en su madriguera,
   buitres en las acacias); necesitan su morfología en la librería.
+
+## La barrera: la tormenta de polvo (2026-12-17 18:03)
+
+Como la ventisca del polo (Berón 17:34: la barrera es la tormenta propia del escenario, no la de caminar en círculos de la
+selva): hacia el borde se levantan remolinos de polvo de ceniza y detrás el muro pardo de la tormenta, que empuja de
+vuelta cada vez más fuerte y nunca deja llegar al borde; tiene techo (a 400 m, sobre el kopje grande), así que es una
+esfera también hacia arriba. El polvo tapa la pantalla (`TormentaPantalla`, tipo arena) y el aire se vuelve ocre.

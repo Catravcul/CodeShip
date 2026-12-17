@@ -122,9 +122,23 @@ export class FaunaSelva {
       for (let i = 0; i < n; i++) {
         const f = new FiguraMorfologica(m, { escala: FUERA });
         const largo = m.largo.valor * FUERA;
-        const r = medio === "arboreo" ? Math.max(1.5, (arbol?.copa ?? 6) * 0.3) : medio === "agua" ? 10 + azar() * 14 : 4 + azar() * 10;
-        const a = azar() * Math.PI * 2;
-        const c = { x: cx + (azar() - 0.5) * 6, z: cz + (azar() - 0.5) * 6 };
+        let r = medio === "arboreo" ? Math.max(1.5, (arbol?.copa ?? 6) * 0.3) : medio === "agua" ? 10 + azar() * 14 : 4 + azar() * 10;
+        let a = azar() * Math.PI * 2;
+        let c = { x: cx + (azar() - 0.5) * 6, z: cz + (azar() - 0.5) * 6 };
+        // Its start in its own medium (Berón 2026-12-17: a boto on the bank, eating out of the water): a river animal
+        // starts in the deep water, or stays at its group's centre (which is).
+        if (medio === "agua") {
+          let k = 0;
+          while (k++ < 40 && !this.habitat(sp, c.x + r * Math.cos(a), c.z + r * Math.sin(a))) {
+            a = azar() * Math.PI * 2;
+            r = 4 + azar() * 20;
+            c = { x: cx + (azar() - 0.5) * 6, z: cz + (azar() - 0.5) * 6 };
+          }
+          if (!this.habitat(sp, c.x + r * Math.cos(a), c.z + r * Math.sin(a))) {
+            c = { x: cx, z: cz };
+            r = 0.01;
+          }
+        }
         const vel = (medio === "agua" ? 0.9 : medio === "arboreo" ? 0.25 : 0.35) * (azar() < 0.5 ? -1 : 1);
         this.animales.push({ f, especie: sp, medio, largo, c, r, a, v: vel, ...(medio === "arboreo" && arbol ? { alto: alturaSuelo(arbol.x, arbol.z) + alturaPercha(sp, arbol.alto, azar()) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
         this.root.add(f.root);

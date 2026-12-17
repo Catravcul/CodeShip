@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { indicesMembrana, indicesTubo, membranaEn, rigido, tuboEn, verticesMembrana, verticesTubo, type Ancla, type Escultura, type Lamina, type MaterialEscultura, type Membrana, type P3, type Tubo } from "@modules/fauna/domain/escultura";
+import { ALA_ABIERTA_RAD, indicesMembrana, indicesTubo, membranaEn, rigido, tuboEn, verticesMembrana, verticesTubo, type AlaVisible, type Ancla, type Escultura, type Lamina, type MaterialEscultura, type Membrana, type P3, type Tubo } from "@modules/fauna/domain/escultura";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FiguraMorfologica } from "./morfologia";
 
@@ -28,10 +28,12 @@ export interface OpcionesEsculpido {
 interface TuboVivo {
   readonly t: Tubo;
   readonly geo: THREE.BufferGeometry;
+  readonly mesh: THREE.Mesh;
 }
 interface MembranaViva {
   readonly m: Membrana;
   readonly geo: THREE.BufferGeometry;
+  readonly mesh: THREE.Mesh;
 }
 
 const ESFERA = new THREE.SphereGeometry(1, 20, 14);
@@ -364,7 +366,7 @@ export class CuerpoEsculpido {
       this.colgar(mesh, t.anclas[0]!.hueso);
     } else {
       this.colgar(mesh, null);
-      this.tubos.push({ t, geo });
+      this.tubos.push({ t, geo, mesh });
     }
   }
 
@@ -387,7 +389,7 @@ export class CuerpoEsculpido {
     mesh.name = m.id;
     this.triangulos += 2 * m.columnas * m.filas;
     this.colgar(mesh, null);
-    this.membranas.push({ m, geo });
+    this.membranas.push({ m, geo, mesh });
   }
 
   private lamina(l: Lamina): void {
@@ -435,13 +437,30 @@ export class CuerpoEsculpido {
   }
 
   /** After each gesture (FiguraMorfologica.aplicar): the tubes and membranes that span bones follow them. */
+  /** The humeri's rest turn (taken at birth, before any gesture), to tell folded wings from spread ones. */
+  private humeros?: { n: THREE.Object3D; y: number }[];
+  private alasAbiertas(): boolean {
+    this.humeros ??= ["humero-izq", "humero-der"].flatMap((id) => {
+      const n = this.fig.nodo(id);
+      return n ? [{ n, y: n.rotation.y }] : [];
+    });
+    return this.humeros.some((h) => Math.abs(h.n.rotation.y - h.y) > ALA_ABIERTA_RAD);
+  }
+
   update(): void {
     if (!this.tubos.length && !this.membranas.length) return;
     this.fig.root.traverse((o) => {
       if (o !== this.fig.root) o.updateMatrix();
     });
-    for (const { t, geo } of this.tubos) this.escribirTubo(t, geo, t.anclas.map((a) => this.punto(a)));
-    for (const { m, geo } of this.membranas) {
+    const abiertas = this.alasAbiertas();
+    const ve = (ala: AlaVisible | undefined): boolean => !ala || (ala === "abierta") === abiertas;
+    for (const { t, geo, mesh } of this.tubos) {
+      mesh.visible = ve(t.ala);
+      if (mesh.visible) this.escribirTubo(t, geo, t.anclas.map((a) => this.punto(a)));
+    }
+    for (const { m, geo, mesh } of this.membranas) {
+      mesh.visible = ve(m.ala);
+      if (!mesh.visible) continue;
       const pos = geo.getAttribute("position") as THREE.BufferAttribute;
       const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
       membranaEn(m, m.borde.map((a) => this.punto(a)), m.fuga.map((a) => this.punto(a)), pos.array as Float32Array, uv.array as Float32Array);

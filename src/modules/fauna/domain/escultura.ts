@@ -42,6 +42,7 @@ export interface Tubo {
   readonly radial: number;
   /** Its texture repeats along its length this many times (1 by default). */
   readonly repite?: number;
+  readonly ala?: AlaVisible;
 }
 
 export interface Membrana {
@@ -55,7 +56,17 @@ export interface Membrana {
   readonly filas: number;
   /** How much it bellies (fraction of the chord, down). */
   readonly bolsa?: number;
+  /** A bird's wing (Berón 2026-12-17: «las palomas no están usando las alas para volar»): see `AlaVisible`. */
+  readonly ala?: AlaVisible;
 }
+
+/**
+ * When a piece is drawn: «plegada», only while the wings rest folded on the flanks (the folded wing's shape); «abierta»,
+ * only while they are spread (the flight's wing, on the arm's bones: it beats with them). The scene tells by how far the
+ * humerus has turned from its rest (`ALA_ABIERTA_RAD`).
+ */
+export type AlaVisible = "plegada" | "abierta";
+export const ALA_ABIERTA_RAD = 0.6;
 
 export interface Lamina {
   readonly id: string;

@@ -28,6 +28,8 @@ interface Montado {
   readonly figuras: CubeFigure[];
   readonly perros: DogModel[];
   readonly gatos: CatModel[];
+  /** The cats that rest on a shelf (they do not walk). */
+  readonly quietos: Set<CatModel>;
 }
 
 const PERROS = [0xd9a35a, 0x2a2421, 0xf2efe8, 0xa86a3a, 0x8a8a8a, 0xe8d0a0, 0x5a3a2a];
@@ -64,6 +66,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
     }
     const perros: DogModel[] = [];
     const gatos: CatModel[] = [];
+    const quietos = new Set<CatModel>();
     for (const a of c.animales)
       for (let i = 0; i < a.n; i++) {
         if (a.especie === "perro") {
@@ -78,12 +81,13 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
           gatos.push(gato);
           // Some rest on the shelves and platforms (they do not walk: their spot is up there).
           if (q) {
+            quietos.add(gato);
             gato.root.position.set(q.x, q.y, q.z);
             gato.root.rotation.y = q.yaw;
           }
         }
       }
-    const m: Montado = { c, g, figuras, perros, gatos };
+    const m: Montado = { c, g, figuras, perros, gatos, quietos };
     montados.set(id, m);
     return m;
   }
@@ -200,10 +204,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
       if (mt) {
         for (const f of mt.figuras) f.update(dt, 3);
         for (const d of mt.perros) d.update(dt);
-        const c = mt.c.animales.find((a) => a.especie === "gato");
-        mt.gatos.forEach((g, i) => {
-          if (!c?.quietos?.[i]) g.update(dt);
-        });
+        for (const g of mt.gatos) if (!mt.quietos.has(g)) g.update(dt);
       }
     },
     linea() {
@@ -217,7 +218,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
     sitios,
     ir(id: string) {
       const q = lugares().find((x) => x.l.id === id);
-      if (!q || viaje) return;
+      if (!q || viaje || puerta) return;
       const ve = q.l.ve ?? { x: q.l.x, z: q.l.z, yaw: paseo.yaw };
       if (q.c !== actual) entrar(q.c, ve);
       else paseo.poner(ve.x, ve.z, ve.yaw);

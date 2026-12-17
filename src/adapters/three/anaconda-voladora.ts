@@ -23,7 +23,10 @@ export class AnacondaVoladora {
   constructor(
     /** Her ring: centre, radius and height over the river, m. */
     private readonly anillo = { x: 0, z: 0, r: 2600, y: 1100 },
+    /** Or her own round: where her body's line is at s m along it (e.g. modules/selva/domain/guardiana.ts), and her speed. */
+    private readonly ruta?: { readonly en: (s: number) => { x: number; y: number; z: number }; readonly velocidadMs: number; readonly inicioS?: number },
   ) {
+    this.t = (ruta?.inicioS ?? 0) / (ruta?.velocidadMs ?? 1);
     this.root.name = "anaconda-guardiana";
     this.pos = new Float32Array(N * LADOS * 3);
     const col = new Float32Array(N * LADOS * 3);
@@ -69,12 +72,21 @@ export class AnacondaVoladora {
 
   /** Her body's centre line at u (m from her snout) at time t. */
   private en(u: number, t: number): THREE.Vector3 {
+    if (this.ruta) {
+      const q = this.ruta.en(t * this.ruta.velocidadMs - u);
+      return new THREE.Vector3(q.x, q.y + Math.sin((t * this.ruta.velocidadMs - u) / 380) * 25, q.z);
+    }
     const A = this.anillo;
     // She flies at ~12 m/s (her swim, NADA_ANACONDA order), round her ring.
     const s = t * 12 - u;
     const a = s / A.r;
     const r = A.r + Math.sin(s / 260) * 140;
     return new THREE.Vector3(A.x + Math.cos(a) * r, A.y + Math.sin(s / 380) * 160, A.z + Math.sin(a) * r);
+  }
+
+  /** Where her head is now (to look at her). */
+  get cabezaEn(): THREE.Vector3 {
+    return this.cabeza.position;
   }
 
   frame(dt: number): void {

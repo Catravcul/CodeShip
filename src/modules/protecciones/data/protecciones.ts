@@ -3,6 +3,7 @@ import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { BARRERA_FONDO, FENOMENOS_BARRERA, FENOMENOS_BORDE } from "@modules/aerial-sanctuary/data/limites-fondo";
 import type { LimiteNatural } from "../domain/limite-escalonado";
 import type { BarreraEsferica } from "../domain/barrera-esferica";
+import type { BosqueCircular } from "../domain/bosque-en-circulos";
 import type { TextosProteccion } from "../application/proteccion-viva";
 
 /**
@@ -54,6 +55,8 @@ export interface Proteccion {
   readonly limite?: LimiteNatural;
   /** O13: en vez del anillo, una esfera (el fondo del 2: `domain/barrera-esferica.ts`). */
   readonly barrera?: BarreraEsferica;
+  /** Berón 2026-12-17: la selva, una esfera sin pared: el bosque que da vueltas (`domain/bosque-en-circulos.ts`). */
+  readonly circulos?: BosqueCircular;
   readonly textos?: TextosProteccion;
   readonly paleta?: PaletaProteccion;
   /** O17: su tormenta en la pantalla (las que tienen borde que se ve). */
@@ -285,6 +288,59 @@ const ISLA: Proteccion = {
   tormenta: { tipo: "lluvia", vetas: [0.86, 0.91, 0.96], velo: [0.55, 0.62, 0.68], caida: 0.7, rapidez: 2.2, largo: 0.2 },
 };
 
+// ── El santuario 1, la selva amazónica: el bosque que da vueltas ──────────────────────────────────────────────────────
+
+/**
+ * La selva (escenario `selva`): una esfera alrededor del centro de la várzea que cabe todas sus secciones (la más lejana,
+ * la restinga, a ~185 m) y su fauna; las bandas, dentro del bosque dibujado (`SELVA.medio` 270 m).
+ */
+export const LIMITE_SELVA: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 200, bandaAviso: 25, bandaGiro: 25, giroMax: 0.7 };
+
+const SELVA_P: Proteccion = {
+  id: "selva",
+  santuario: 1,
+  nombre: "El bosque que da vueltas",
+  estado: "hecha",
+  tipo: "natural",
+  que: "una esfera sin pared: hacia el borde la niebla se espesa y el rumbo se tuerce sin notarlo hasta caminar en círculo; quien corre o vuela recto sale a la misma selva por donde entró, mirando al centro",
+  porque: "en la várzea no hay viento ni corriente que sirva de borde (el agua sube y baja despacio); lo que de verdad pasa en un bosque cerrado es perderse: sin sol ni referencias la gente va en círculos",
+  fenomenos: [
+    fact("sin sol ni referencias, quien camina en un bosque va en círculos (algunos de menos de 20 m de diámetro)", "real", "Souman et al. 2009, «Walking straight into circles», Current Biology 19: 1538–1542"),
+    fact("el dosel cerrado de la várzea tapa el sol: bajo él llega ~1–2 % de la luz", "real", W("Canopy_(biology)")),
+    fact("la esfera, sus bandas y que se vuelva a entrar por donde se salió", "ficcion", "nuestro (Berón 2026-12-17 11:25: «una barrera más abstracta… perderse en el bosque e ir en círculos»)"),
+  ],
+  circulos: LIMITE_SELVA,
+  textos: {
+    lado: {
+      1: "(La niebla se espesa… ¿por dónde venía?) La protección del santuario: el bosque da vueltas, los animales no pasan de aquí",
+      2: "(Juraría que voy recto, pero el bosque gira conmigo)",
+      3: "(¿No he pasado ya por aquí?) El bosque te ha devuelto",
+    },
+  },
+};
+
+const PLANTA: Proteccion = {
+  id: "planta",
+  santuario: 2,
+  nombre: "La roca",
+  estado: "no-hace-falta",
+  tipo: "natural",
+  que: "la central está excavada en la roca junto a la nave: sus cavernas se cierran solas y solo se sale por la compuerta",
+  porque: "no tiene borde abierto: la roca es su pared, como el casco de la nave",
+  fenomenos: [],
+};
+
+const RING: Proteccion = {
+  id: "ring",
+  santuario: 8,
+  nombre: "Las paredes del edificio",
+  estado: "no-hace-falta",
+  tipo: "artificial",
+  que: "el edificio del ring es un interior: la arena y el restaurante tienen sus paredes y techo, y se sale por la puerta",
+  porque: "no tiene borde abierto: un edificio no necesita más límite que sus muros",
+  fenomenos: [],
+};
+
 // ── Los santuarios aún sin construir: la propuesta, con su porqué ─────────────────────────────────────────────────────
 
 const PROPUESTAS: readonly Proteccion[] = [
@@ -331,7 +387,7 @@ const PROPUESTAS: readonly Proteccion[] = [
 ];
 
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, FONDO, NAVE, REINO, ISLA, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

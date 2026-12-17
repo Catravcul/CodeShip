@@ -30,9 +30,17 @@ export const MAMIRAUA = {
   aguaC: fact(29.3, "real", FUENTES.ramsar, "entre 27,8 y 30,9 °C"),
 } as const;
 
-/** The piece we draw: 400 × 400 m, y = 0 the water now (falling water, «vazante», October: ours). */
+/**
+ * The Solimões beside the reserve (its south edge: FUENTES.wiki), widened in the scene so the guardian anaconda (160 m
+ * thick, 3,6 km) swims in it (Berón 2026-12-17 11:25: «también se puede agrandar el río para que entre»): 1,4 km wide,
+ * east of the várzea. The real Solimões is ~1–3 km wide by Tefé (Wikipedia, «Solimões River»; Filizola & Guyot 2009,
+ * Hydrological Processes 23: 3207); its place beside our piece, ours.
+ */
+export const SOLIMOES = { centroX: 1250, anchoM: 1400, color: 0xb59a6c } as const;
+
+/** The piece we draw: 540 × 540 m (the forest round the barrier's sphere, protecciones.ts LIMITE_SELVA), y = 0 the water now (falling water, «vazante», October: ours). */
 export const SELVA = {
-  medio: 200,
+  medio: 270,
   /** The channel: a white-water paraná, café con leche, m wide (ours). */
   canalAnchoM: 46,
   /** The lake (a várzea lake, still and dark, where the waterlilies grow): centre and radius, m (ours). */

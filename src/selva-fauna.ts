@@ -20,6 +20,17 @@ export const FUERA = 2;
 const CUANTOS: Readonly<Record<string, number>> = { boto: 3, "manati-amazonico": 2, "caiman-negro": 3, jaguar: 1, "uacari-blanco": 6, capibara: 5, hoatzin: 6, pirarucu: 3, charapa: 6 };
 const TRATOS_S = 0.25;
 
+/**
+ * Where on the tree it perches (m over the ground): the hoatzin low over the water's edge (2–5 m: Thomas 1996, «Family
+ * Opisthocomidae», Handbook of the Birds of the World 3), the uacari in the middle storey and the lower crown of the
+ * várzea (Bowler 2007, Ayres 1986), the jaguar on a low limb (Ramalho 2021: Mamirauá's jaguars live in the trees in the
+ * flood). Scaled ×2 like the animals (the outdoor rule) but kept under the crown so she sees them.
+ */
+function alturaPercha(sp: string, alto: number, r: number): number {
+  const real = sp === "hoatzin" ? 2 + 3 * r : sp === "jaguar" ? 3 + 3 * r : alto * (0.3 + 0.15 * r) / FUERA;
+  return Math.min(real * FUERA, alto * 0.55);
+}
+
 interface Animal {
   readonly f: FiguraMorfologica;
   readonly especie: string;
@@ -67,7 +78,7 @@ export class FaunaSelva {
   }
 
   /** The section's animals (the last section's go). The small anaconda is the scene's own (selva.ts). */
-  poner(s: Seccion, v: Ventana): void {
+  poner(s: Seccion, v: Ventana, cerca?: { readonly x: number; readonly z: number }): void {
     for (const a of this.animales) {
       this.root.remove(a.f.root);
       a.f.dispose();
@@ -87,13 +98,15 @@ export class FaunaSelva {
       let cz = s.z;
       let arbol: (typeof arboles)[number] | undefined;
       for (let k = 0; k < 400; k++) {
-        // Near the section's point first (its animals are what the place is for), then anywhere in its window.
-        const rr = k < 250 ? 15 + k * 0.3 : 0;
-        const x = rr ? s.x + (azar() * 2 - 1) * rr : v.x0 + azar() * (v.x1 - v.x0);
-        const z = rr ? s.z + (azar() * 2 - 1) * rr : v.z0 + azar() * (v.z1 - v.z0);
+        // Within sight of her first (Berón 2026-12-17: «sigo sin ver ningún animal»: the mist and the trunks hid them past
+        // ~40 m), then near the section's point, then anywhere in its window.
+        const o = k < 150 && cerca ? cerca : s;
+        const rr = k < 150 ? 10 + k * 0.5 : k < 300 ? 15 + (k - 150) * 0.3 : 0;
+        const x = rr ? o.x + (azar() * 2 - 1) * rr : v.x0 + azar() * (v.x1 - v.x0);
+        const z = rr ? o.z + (azar() * 2 - 1) * rr : v.z0 + azar() * (v.z1 - v.z0);
         if (!dentro(v, x, z)) continue;
         const h = alturaSuelo(x, z);
-        const ok = medio === "agua" ? h < -1.5 : medio === "anfibio" ? h > -0.2 && h < 0.9 : h > 0.4;
+        const ok = medio === "agua" ? h < -1.5 : medio === "anfibio" ? h > -0.2 && h < 1.8 : h > 0.4;
         if (!ok) continue;
         if (medio === "arboreo") {
           arbol = arboles.reduce<(typeof arboles)[number] | undefined>((b, q) => (!b || Math.hypot(q.x - x, q.z - z) < Math.hypot(b.x - x, b.z - z) ? q : b), undefined);
@@ -113,7 +126,7 @@ export class FaunaSelva {
         const a = azar() * Math.PI * 2;
         const c = { x: cx + (azar() - 0.5) * 6, z: cz + (azar() - 0.5) * 6 };
         const vel = (medio === "agua" ? 0.9 : medio === "arboreo" ? 0.25 : 0.35) * (azar() < 0.5 ? -1 : 1);
-        this.animales.push({ f, especie: sp, medio, largo, c, r, a, v: vel, ...(medio === "arboreo" && arbol ? { alto: alturaSuelo(arbol.x, arbol.z) + arbol.alto * (0.62 + 0.1 * azar()) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
+        this.animales.push({ f, especie: sp, medio, largo, c, r, a, v: vel, ...(medio === "arboreo" && arbol ? { alto: alturaSuelo(arbol.x, arbol.z) + alturaPercha(sp, arbol.alto, azar()) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
         this.root.add(f.root);
       }
     }

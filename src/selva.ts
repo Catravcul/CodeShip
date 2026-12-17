@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { personFigure } from "./adapters/three/interior/figure";
-import { FiguraMorfologica } from "./adapters/three/morfologia";
-import { ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
-import { ANACONDA } from "@modules/fauna/data/morfologia/anaconda";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
 import { ARBOLES, SELVA, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
@@ -41,7 +38,7 @@ function suelo(): THREE.Mesh {
     pos.setY(i, y);
     // Mud by the water (the band the falling water left), leaf litter under the forest.
     if (y < 0.6) c.setRGB(0.36, 0.29, 0.2);
-    else c.setRGB(0.24 + 0.05 * h01(x, z), 0.22 + 0.06 * h01(z, x), 0.12);
+    else c.setRGB(0.16 + 0.05 * h01(x, z), 0.15 + 0.05 * h01(z, x), 0.08);
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -166,16 +163,31 @@ function selvaArt(): THREE.Group {
   for (const m of [copas, sombrilla]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
 
   // Understory: heliconias and young trees, many.
-  const sotobosque = inst(new THREE.ConeGeometry(0.6, 1.6, 6).translate(0, 0.8, 0), std(0xffffff, { roughness: 0.9, flatShading: true }), 4000);
-  const helico = inst(new THREE.BoxGeometry(0.08, 0.35, 0.16), std(0xd63a1e, { emissive: 0x3a0a00 }), 600);
-  for (let i = 0; i < 4000; i++) {
+  const NS = 14000;
+  const sotobosque = inst(new THREE.IcosahedronGeometry(0.8, 0).translate(0, 0.6, 0), std(0xffffff, { roughness: 0.9, flatShading: true }), NS);
+  const helico = inst(new THREE.BoxGeometry(0.08, 0.35, 0.16), std(0xd63a1e, { emissive: 0x3a0a00 }), 1400);
+  // The middle storey: young trees and treelets of 4–10 m with small crowns (the forest is a wall of green at eye level).
+  const medio = inst(new THREE.IcosahedronGeometry(1, 0), std(0xffffff, { roughness: 0.9, flatShading: true }), 5000);
+  const varas = inst(new THREE.CylinderGeometry(0.06, 0.08, 1, 5).translate(0, 0.5, 0), std(0x6a5d48), 5000);
+  for (let i = 0; i < 5000; i++) {
+    const x = (h01(i, 31) * 2 - 1) * R;
+    const z = (h01(31, i) * 2 - 1) * R;
+    const y = alturaSuelo(x, z);
+    if (y < 0.3) continue;
+    const hgt = 4 + h01(i, 13) * 6;
+    poner(varas, x, y, z, 1, hgt, 1);
+    const w = 1.2 + h01(13, i) * 1.6;
+    poner(medio, x, y + hgt, z, w, w * 0.7, w, h01(i, 4) * 6, col.setHex(verdes[(i * 7) % verdes.length]!));
+  }
+  if (medio.instanceColor) medio.instanceColor.needsUpdate = true;
+  for (let i = 0; i < NS; i++) {
     const x = (h01(i, 1) * 2 - 1) * R;
     const z = (h01(1, i) * 2 - 1) * R;
     const y = alturaSuelo(x, z);
     if (y < 0.3) continue;
-    const k = 0.6 + h01(i, i) * 1.4;
-    poner(sotobosque, x, y, z, k, k * (0.8 + h01(i, 7)), k, h01(i, 3) * 6, col.setHex(verdes[i % verdes.length]!).offsetHSL(0, 0, 0.05));
-    if (i % 7 === 0 && helico.count < 600) poner(helico, x + 0.3, y + k * 1.1, z, 1, 1, 1, h01(i, 9) * 6);
+    const k = 0.5 + h01(i, i) * 1.3;
+    poner(sotobosque, x, y, z, k, k * (0.8 + h01(i, 7)), k, h01(i, 3) * 6, col.setHex(verdes[i % verdes.length]!).offsetHSL(0, 0, 0.04));
+    if (i % 9 === 0 && helico.count < 1400) poner(helico, x + 0.3, y + k * 1.1, z, 1, 1, 1, h01(i, 9) * 6);
   }
   if (sotobosque.instanceColor) sotobosque.instanceColor.needsUpdate = true;
   // Lianas: thin cords hanging from the canopy.
@@ -213,18 +225,62 @@ function selvaArt(): THREE.Group {
     poner(capim, x, 0.08, z, 3 + h01(i, 4) * 6, 1, 2 + h01(4, i) * 4, h01(i, 8) * 3);
   }
   // Sun and sky: hard tropical sun through wet air.
-  root.add(new THREE.HemisphereLight(0xdfeef5, 0x3b3420, 0.75));
-  const sol = new THREE.DirectionalLight(0xfff1d0, 2.6);
+  root.add(new THREE.HemisphereLight(0xdfeef5, 0x2b3a20, 0.9));
+  const sol = new THREE.DirectionalLight(0xfff4dc, 2.2);
   sol.position.set(80, 160, 40);
   root.add(sol);
   return root;
 }
 
-export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void }): EscenaPropia {
+/** The anaconda as a chain of segments along her way (head first), olive with black blotches, a little under the water. */
+function anacondaVista(): { readonly g: THREE.Group; frame(t: number, en: (k: number) => { x: number; z: number }): void } {
+  const LARGO = 9.2;
+  const GROSOR = 0.42;
+  const N = 46;
+  const g = new THREE.Group();
+  const seg = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 8), std(0xffffff, { roughness: 0.55 }), N);
+  const c = new THREE.Color();
+  for (let i = 0; i < N; i++) seg.setColorAt(i, c.setHex(i % 3 === 1 ? 0x1c1f12 : 0x56602a));
+  g.add(seg);
+  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), std(0x4e5826, { roughness: 0.5 }));
+  cabeza.scale.set(GROSOR * 0.9, GROSOR * 0.6, GROSOR * 1.5);
+  g.add(cabeza);
+  for (const sx of [-1, 1]) {
+    const ojo = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), std(0xd8c030, { emissive: 0x302800 }));
+    ojo.position.set(sx * 0.16, 0.13, 0.12);
+    cabeza.add(ojo);
+  }
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
+  const sc = new THREE.Vector3();
+  return {
+    g,
+    frame(t, en) {
+      const vel = 0.32; // m/s, a slow swim
+      const k0 = (t * vel) / (SELVA.lago.r * 0.55);
+      const paso = LARGO / N / (SELVA.lago.r * 0.55);
+      for (let i = 0; i < N; i++) {
+        const p = en(k0 - i * paso);
+        const w = Math.sin((i / N) * Math.PI) ** 0.4 * GROSOR + 0.05;
+        const lado = Math.sin(t * 2.2 - i * 0.35) * 0.18 * (i / N);
+        m.compose(v.set(p.x + lado, -0.12 + 0.02 * Math.sin(i), p.z), q, sc.set(w, w * 0.8, w * 1.4));
+        seg.setMatrixAt(i, m);
+      }
+      seg.instanceMatrix.needsUpdate = true;
+      const a = en(k0 + paso);
+      const b = en(k0 + 2 * paso);
+      cabeza.position.set(a.x, -0.02, a.z);
+      cabeza.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+    },
+  };
+}
+
+export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void }): EscenaPropia & { readonly paseo: Paseo } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc9d6cf);
   // Humid air: mist in the forest (Berón's first photo).
-  scene.fog = new THREE.FogExp2(0xc4d2c6, 0.0085);
+  scene.fog = new THREE.FogExp2(0xbfd0c0, 0.011);
   scene.add(selvaArt());
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -234,12 +290,14 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const inicioX = canalX(-150) - 70;
   paseo.poner(inicioX, -150, -Math.PI / 2 - 0.4);
 
-  // The anaconda: the 1's guardian, moved here (Berón 2026-12-17); she swims round the lake, eyes and back just out.
-  const anaconda = new FiguraMorfologica(ANACONDA, { escala: ESCALA_ANACONDA });
-  scene.add(anaconda.root);
+  // The anaconda (Berón 2026-12-17: she moves here). Her guardian size in the glacier (3,5 km long, 160 m thick) does not
+  // fit a forest of 30 m trees: here, by the outdoor rule (fauna ×2), a green anaconda of 9,2 m (4,6 m real: the adult of
+  // fauna/data/morfologia/anaconda.ts), swimming round the lake with her back and eyes just out (Rivas 2015).
+  const anaconda = anacondaVista();
+  scene.add(anaconda.g);
   let t = 0;
   const ANILLO = SELVA.lago.r * 0.55;
-  const anacondaEn = (k: number) => ({ x: SELVA.lago.x + Math.cos(k) * ANILLO, z: SELVA.lago.z + Math.sin(k) * ANILLO });
+  const anacondaEn = (k: number) => ({ x: SELVA.lago.x + Math.cos(k) * ANILLO + Math.sin(k * 5) * 2, z: SELVA.lago.z + Math.sin(k) * ANILLO });
 
   const ceiba = bosque().filter((q: { tipo: Arbol }) => q.tipo === "ceiba").sort((a, b) => b.alto - a.alto)[0]!;
   const SITIOS: Sitio[] = [
@@ -253,12 +311,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
-      const k = t * 0.05;
-      const a = anacondaEn(k);
-      const b = anacondaEn(k + 0.01);
-      anaconda.root.position.set(a.x, -0.25, a.z);
-      anaconda.root.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
-      anaconda.animar("nadar", t);
+      anaconda.frame(t, anacondaEn);
       paseo.frame(dt, m);
     },
     linea: () => `Selva amazónica · Mamirauá${paseo.nada ? " · nadando" : ""}`,
@@ -282,6 +335,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     },
     aqui: () => undefined,
     ocupada: () => false,
+    // Live checks (dev / ?prueba): her walk, to place the camera.
+    paseo,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
   };
 }

@@ -22,8 +22,8 @@ const FLECHAS: readonly { eje: Eje; dir: 1 | -1; txt: string; aria: string }[] =
   { eje: "y", dir: 1, txt: "↑", aria: "Arriba" },
   { eje: "y", dir: -1, txt: "↓", aria: "Abajo" },
   { eje: "x", dir: -1, txt: "→", aria: "A su derecha" },
-  { eje: "z", dir: 1, txt: "⤒ Delante", aria: "Hacia delante (al rival)" },
-  { eje: "z", dir: -1, txt: "⤓ Atrás", aria: "Hacia atrás" },
+  { eje: "z", dir: 1, txt: "⤒<small>Delante</small>", aria: "Hacia delante (al rival)" },
+  { eje: "z", dir: -1, txt: "⤓<small>Atrás</small>", aria: "Hacia atrás" },
 ];
 
 export class PosturaView {

@@ -36,13 +36,13 @@ export interface EdificioOpciones {
 /** A posture as the figure's joint angles (its own arrays). */
 const ang = (p: Postura): PoseAngles => ({ ...p, shoulderX: [...p.shoulderX], shoulderZ: [...p.shoulderZ], elbow: [...p.elbow], hip: [...p.hip], knee: [...p.knee], hipZ: [...p.hipZ] });
 
-const ghostMat = new THREE.MeshBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: 0.32, depthWrite: false });
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, transparent: true, opacity: 0.38, depthWrite: false, depthTest: false });
 /** A see-through copy of a figure: the silhouette. */
 function silueta(f: CubeFigure): void {
   f.root.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.material = ghostMat;
-      o.renderOrder = 2;
+      o.renderOrder = 4;
     }
   });
 }
@@ -51,7 +51,7 @@ function silueta(f: CubeFigure): void {
 const ELLA = new THREE.Vector3(0, LONA_Y, -1.05);
 const ELLA_RIVAL = new THREE.Vector3(0, LONA_Y, 1.05);
 
-export function crearEdificio(o: EdificioOpciones): EscenaPropia {
+export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x050507);
   const camera = o.camera;
@@ -75,7 +75,12 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     }
   }
 
-  // --- People ---
+  // --- People (each figure in its own group: the figure sets its root's height from its pose) ---
+  const enGrupo = (f: CubeFigure): THREE.Group => {
+    const g = new THREE.Group();
+    g.add(f.root);
+    return g;
+  };
   const ella = personFigure("Doménica");
   ella.root.scale.setScalar(0.94);
   const ellaG = new THREE.Group();
@@ -86,13 +91,15 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
   rivalG.add(rival.root);
   const arbitro = personFigure("Árbitro");
   arbitro.dress({ hairStyle: "corto", hair: 0x2a1e14, skin: 0xd8a27c, eyes: 0x3a2a1e, beard: "ninguna", build: 0.2, top: 0x111111, pants: 0x222222, shoes: 0x111111, jaw: 0.85, feminine: false });
-  arbitro.root.position.set(2.6, LONA_Y, 0);
-  arbitro.root.rotation.y = -Math.PI / 2;
+  const arbitroG = enGrupo(arbitro);
+  arbitroG.position.set(2.6, LONA_Y, 0);
+  arbitroG.rotation.y = -Math.PI / 2;
   const kushal = personFigure("Kushal");
+  const kushalG = enGrupo(kushal);
   const KUSHAL = new THREE.Vector3(1.5, 0, ESCALERA.z0 - 1.4);
-  kushal.root.position.copy(KUSHAL);
-  kushal.root.rotation.y = Math.PI * 0.15;
-  gente.arena.add(ellaG, rivalG, arbitro.root, kushal.root);
+  kushalG.position.copy(KUSHAL);
+  kushalG.rotation.y = Math.PI * 0.15;
+  gente.arena.add(ellaG, rivalG, arbitroG, kushalG);
   // The fight's silhouette and its points of control.
   const fantasma = personFigure("Doménica");
   silueta(fantasma);
@@ -103,7 +110,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
   gente.arena.add(fantasmaG);
   const luces: Record<Punto, THREE.Mesh> = Object.fromEntries(
     PUNTOS.map((p) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0.95, depthTest: false }));
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0.95, depthTest: false }));
       m.renderOrder = 5;
       m.visible = false;
       m.userData.punto = p;
@@ -115,25 +122,28 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
   const cocineros = ["Chef", "Cocinera"].map((n, i) => {
     const f = personFigure(n);
     f.dress({ hairStyle: "corto", hair: 0x2a1e14, skin: i ? 0xc68e62 : 0xe0b48c, eyes: 0x3a2a1e, beard: "ninguna", build: 0.1, top: 0xf5f5f5, pants: 0x222222, shoes: 0x111111, jaw: 0.8, feminine: i === 1 });
-    f.root.position.set(-0.8 + i * 1.6, 0, -0.65);
-    f.root.rotation.y = 0;
-    f.pose("reach");
-    gente.restaurante.add(f.root);
+    const g = enGrupo(f);
+    g.position.set(-0.8 + i * 1.6, 0, -0.65);
+    // Working at the line: hands forward over the pans.
+    f.poseAngles(ang(P({ torso: 0.2, shoulderX: [-0.9, -0.7], shoulderZ: [-0.1, 0.1], elbow: [-1.1, -1.3] })));
+    gente.restaurante.add(g);
     return f;
   });
   const comensales: CubeFigure[] = [];
   for (const [i, [x, z]] of MESAS.slice(0, 8).entries()) {
     const f = personFigure(["Nevaeh", "Sadhguru", "Neo", "Irosene", "Goluis", "Linduarda", "Gohageneis", "Kushal"][i] ?? "Neo");
     const a = 0.4 + (i % 3) * ((2 * Math.PI) / 3);
-    f.root.position.set(x + Math.cos(a) * 0.85, 0, z + Math.sin(a) * 0.85);
-    f.root.rotation.y = -a - Math.PI / 2 + Math.PI;
+    const g = enGrupo(f);
+    g.position.set(x + Math.cos(a) * 0.85, 0, z + Math.sin(a) * 0.85);
+    // Facing the table's centre.
+    g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
     f.pose("sit");
-    gente.restaurante.add(f.root);
+    gente.restaurante.add(g);
     comensales.push(f);
   }
 
   // --- The cage's luminous point (its mission) ---
-  const baliza = new GuideBeacon(1.2);
+  const baliza = new GuideBeacon(0.5);
   gente.arena.add(baliza.root);
 
   // --- Floors ---
@@ -325,7 +335,11 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     hecho = true;
     veredictoT = 0;
     o.say(`Asalto 2: ${c.ella}-${c.rival} para ti. En el descanso, la esquina de Valeska tira la toalla: ganas por abandono (TKO)`, 8);
-    arbitro.root.position.set(0.5, LONA_Y, -0.3);
+    // The referee at her side raises her arm (the winner's announcement).
+    arbitroG.position.set(-0.55, LONA_Y, ELLA.z);
+    arbitroG.rotation.y = 0;
+    arbitro.poseAngles(ang(P({ shoulderX: [-2.9, 0], shoulderZ: [-0.2, -0.08] })));
+    document.body.classList.add("in-postura");
     ella.poseAngles(ang(GESTOS_RIVAL.celebra));
     rival.pose("stand");
   }
@@ -401,7 +415,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     if (b.id === "campana") {
       ella.poseAngles(ang(POSTURAS.guardia.postura));
       rival.poseAngles(ang(GESTOS_RIVAL.guardia));
-      arbitro.root.position.set(0.3, LONA_Y, 0);
+      arbitroG.position.set(0.3, LONA_Y, 0);
       arbitro.poseAngles(ang(P({ shoulderX: [-1.5, -1.5], shoulderZ: [1.2, -1.2], elbow: [0, 0] })));
     }
     ella.update(dt, 4);
@@ -436,13 +450,14 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     } else {
       saludoT += dt;
       ellaG.rotation.y = Math.atan2(KUSHAL.x - ellaG.position.x, KUSHAL.z - ellaG.position.z);
-      kushal.root.rotation.y = Math.atan2(ellaG.position.x - KUSHAL.x, ellaG.position.z - KUSHAL.z);
+      kushalG.rotation.y = Math.atan2(ellaG.position.x - KUSHAL.x, ellaG.position.z - KUSHAL.z);
       const saluda = P({ shoulderX: [0, -2.6], shoulderZ: [0.08, -0.5], elbow: [0, -0.6] });
       ella.poseAngles(ang(saluda));
       kushal.poseAngles(ang(saluda));
       if (saludoT < dt * 1.5) o.say(`${SALUDO_KUSHAL.dice}   ${SALUDO_KUSHAL.ella}`, 8);
       if (saludoT > 6) {
         modo = "libre";
+        document.body.classList.remove("in-postura");
         ellaG.visible = false;
         kushal.pose("stand");
         paseo.poner(ellaG.position.x, ellaG.position.z, Math.PI);
@@ -506,8 +521,8 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     }
     view.estado(sel, e.fuera, e.nota);
     // Its camera: behind her right shoulder, the rival in front (her left is the screen's left).
-    camera.position.set(ELLA.x - 0.9, ELLA.y + 2.1, ELLA.z - 2.5);
-    camera.lookAt(ELLA.x, ELLA.y + 1.0, ELLA.z + 0.8);
+    camera.position.set(ELLA.x - 1.7, ELLA.y + 2.3, ELLA.z - 1.9);
+    camera.lookAt(ELLA.x, ELLA.y + 1.15, ELLA.z + 0.35);
   }
 
   // Start.
@@ -552,13 +567,16 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
         veredictoT += dt;
         ella.update(dt, 4);
         rival.update(dt, 4);
-        camera.position.set(1.8, LONA_Y + 1.7, -2.6);
-        camera.lookAt(0, LONA_Y + 1.1, 0);
+        arbitro.update(dt, 4);
+        camera.position.set(0.9, LONA_Y + 1.6, ELLA.z + 2.4);
+        camera.lookAt(-0.2, LONA_Y + 1.2, ELLA.z);
         if (veredictoT > 4) {
           modo = "salida";
           salidaI = 0;
           saludoT = 0;
-          arbitro.root.position.set(2.6, LONA_Y, 0);
+          arbitroG.position.set(2.6, LONA_Y, 0);
+          arbitroG.rotation.y = -Math.PI / 2;
+          arbitro.pose("stand");
         }
         return;
       }
@@ -591,5 +609,19 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia {
     },
     ocupada: () => modo !== "libre",
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
+    // Live checks (dev / ?prueba): the fight's state, fitting the silhouette at once, her walk.
+    prueba: {
+      get modo() {
+        return modo;
+      },
+      get asalto() {
+        return asalto;
+      },
+      encajar: () => void (pose = POSTURAS[ASALTO_2[Math.min(asalto.i, ASALTO_2.length - 1)]!.tecnica].postura),
+      listo,
+      abrirAsalto,
+      saltar: acabarDespertar,
+      paseo,
+    },
   };
 }

@@ -3,7 +3,7 @@ body.in-postura .cabin-ui, body.in-postura .switch-pad, body.in-postura .ap-togg
 body.in-postura .s3-move, body.in-postura .s3-look, body.in-postura .room-move, body.in-postura .room-look, body.in-postura .root-menu { display: none !important; }
 .postura { position: fixed; inset: 0; z-index: 12; pointer-events: none; color: #f2f0ff; font: 14px system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 8px #000c; }
 .postura[hidden] { display: none; }
-.postura-top { position: absolute; top: 10px; left: 12px; right: 12px; max-width: 560px; display: flex; flex-direction: column; gap: 4px; }
+.postura-top { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 14px; background: linear-gradient(#000c, #0000); display: flex; flex-direction: column; gap: 4px; }
 .postura-top small { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #ffb36b; }
 .postura-top b { font-size: 17px; }
 .postura-top p { margin: 0; line-height: 1.35; }
@@ -13,7 +13,8 @@ body.in-postura .s3-move, body.in-postura .s3-look, body.in-postura .room-move, 
 .postura-chips button.sel { border-color: #ffb36b; background: #ff8a1fcc; color: #1a0e00; text-shadow: none; }
 .postura-chips button.fuera:not(.sel) { border-color: #ff6b6b; }
 .postura-arrows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.postura-arrows button { font-size: 18px; }
+.postura-arrows button { font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+.postura-arrows button small { font-size: 10px; margin-top: 2px; }
 .postura-arrows button.on { background: #ff8a1f; color: #1a0e00; }
 .postura-arrows button[hidden] { visibility: hidden; display: block; }
 .postura-acts { display: flex; gap: 8px; }

@@ -28,8 +28,6 @@ import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
 const ESCALA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
-/** The same size in the selva (Berón 2026-12-17: the anaconda moves there; src/selva.ts). */
-export const ESCALA_ANACONDA = ESCALA;
 /** The way's points, m apart. */
 const PASO = 2;
 /** How fast she swims (domain/anaconda.ts NADA_ANACONDA; also her guard, fauna/application/guardias.ts). */

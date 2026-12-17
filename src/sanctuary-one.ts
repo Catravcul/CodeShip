@@ -107,6 +107,8 @@ import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/inter
 import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
+import { hieloS1 } from "./adapters/three/s1-hielo";
+import { ICEBERGS_GLACIARES, solidoBerg } from "@modules/sanctuary-one/data/hielo-glaciar";
 import { CrownPlay } from "./s1-castillos";
 import { INICIACION, REPOSO, sitioWorld, type Sitio } from "@modules/sanctuary-one/data/iniciacion";
 import { PROCEDURE_STEPS } from "@modules/sanctuary-one/data/animaciones";
@@ -126,7 +128,8 @@ const root = document.getElementById("app")!;
 document.body.classList.add("in-s3");
 const L = buildS1Layout(WORLD_SCALE, undefined, undefined, { woodGrid: woodGridMetres(settings.value.woodGrid), animalsPerPerson: Number(settings.value.animalsPerPerson) });
 // The walk world by cells (thousands of solids): each step looks only round her.
-const walkIndex = new WalkIndex(L.world);
+// The glacier icebergs of the open sea stop her swimming (data/hielo-glaciar.ts; drawn by adapters/three/s1-hielo.ts).
+const walkIndex = new WalkIndex({ ...L.world, solids: [...L.world.solids, ...ICEBERGS_GLACIARES.map(solidoBerg)] });
 /** The drifting iceberg's solid, where it is now (moveIceberg); added to the world round her when it is near. */
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
@@ -148,7 +151,8 @@ root.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const SKY = 0xbfd9ea;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 250, 1400);
+// Clear polar air (Berón 2026-12-17, the photos: the bergs and the mountains seen far; until then 250–1 400 m).
+scene.fog = new THREE.Fog(SKY, 500, 2600);
 const hemi = new THREE.HemisphereLight(0xeef6ff, 0x7c8a96, 1.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
@@ -167,6 +171,8 @@ camera.rotation.order = "YXZ";
 
 const world = buildS1Scene(L);
 scene.add(world.root);
+/** The ice as the photos (Berón 2026-12-17): sculpted bergs, brash, halos, the fjord's water and mountains. */
+scene.add(hieloS1(world).root);
 /** The Residencia's crown at play: its slides and the pillow war (s1-castillos.ts). */
 const crownPlay = new CrownPlay(L, world.root, (t, s) => say(t, s));
 

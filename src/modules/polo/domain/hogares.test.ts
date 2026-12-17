@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_POLO } from "../data/hinlopen";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
-import { capacidad, centroFamilia, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
+import { capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
 import { lugar } from "./hielo";
 
 describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)", () => {
@@ -95,6 +95,16 @@ describe("cada familia con su padre y sus crías (Berón 2026-12-17 21:03)", () 
       const enCasa = h.miembros.filter((m) => /^padre/.test(m.rol)).length * h.manada.familias;
       const fuera = h.fuera.flatMap((f) => [f, ...(f.grupo ?? [])]).filter((m) => /^padre/.test(m.rol)).length;
       expect(enCasa + fuera, `${h.especie}: padres para ${h.manada.familias} familias`).toBeGreaterThanOrEqual(h.manada.familias);
+    }
+  });
+});
+
+describe("cuántas crías (Berón 2026-12-17 21:06: «el número medio redondeado de crías»)", () => {
+  it("cada familia tiene las crías de la media redondeada de su especie (más, si acaso, la cría anterior que sigue con la madre)", () => {
+    const anterior = /joven|añojo/;
+    for (const h of hogaresPolo()) {
+      const crias = h.miembros.filter((m) => m.escala < 1 && !anterior.test(m.rol) && !/madre de la cría/.test(m.rol));
+      expect(crias.length, h.especie).toBe(criasMedias(h.especie));
     }
   });
 });

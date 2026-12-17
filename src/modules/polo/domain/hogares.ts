@@ -171,8 +171,8 @@ export const hogaresPolo = memo((): readonly Hogar[] => {
     { especie: "ballena", nombre: "La mancha de krill", desc: "La ballena jorobada con su cría, comiendo krill cerca de la superficie en el estrecho", x: ballena.x, z: ballena.z, miembros: [adulto("madre"), { rol: "cría", escala: 0.5 }], vistaM: 45, fuente: FUENTES_POLO.jorobadaKrill },
     { especie: "orca", nombre: "El borde del hielo de las orcas", desc: "La familia de orcas (matriarca, su hijo, su hija y una cría) rondando el borde de la banquisa", x: orcas.x, z: orcas.z, miembros: [adulto("matriarca"), { rol: "hijo adulto", escala: 1.2 }, { rol: "hija, madre de la cría", escala: 0.9 }, { rol: "cría", escala: 0.4 }], vistaM: 30, fuente: FUENTES_POLO.orcaGrupo },
     { especie: "arao", nombre: "La cornisa del arao", desc: "La pareja de araos y su pollo en su cornisa desnuda de Alkefjellet, con su huevo de punta", x: arao.x, z: arao.z, alto: arao.alto, miembros: [adulto("madre"), adulto("padre"), { rol: "pollo", escala: 0.3 }], vistaM: 14, fuente: FUENTES_POLO.araoHuevo },
-    { especie: "gaviota-marfil", nombre: "El nido de la gaviota marfil", desc: "La pareja y su pollo en su nido de musgo, en el nunatak que asoma del casquete", x: nido.x, z: nido.z, alto: nido.y, miembros: [adulto("madre"), adulto("padre"), { rol: "pollo", escala: 0.4 }], vistaM: 14, fuente: FUENTES_POLO.gaviotaNidos },
-    { especie: "zorro-artico", nombre: "La madriguera del zorro", desc: "La pareja de zorros y sus tres cachorros en su madriguera de la pedrera, bajo los araos", x: zorro.x, z: zorro.z, miembros: [adulto("madre"), adulto("padre"), { rol: "cachorro", escala: 0.45 }, { rol: "cachorro", escala: 0.45 }, { rol: "cachorra", escala: 0.45 }], vistaM: 12, fuente: FUENTES_POLO.zorroMadriguera },
+    { especie: "gaviota-marfil", nombre: "El nido de la gaviota marfil", desc: "La pareja y sus dos pollos en su nido de musgo, en el nunatak que asoma del casquete", x: nido.x, z: nido.z, alto: nido.y, miembros: [adulto("madre"), adulto("padre"), { rol: "pollo", escala: 0.4 }, { rol: "pollo", escala: 0.4 }], vistaM: 14, fuente: FUENTES_POLO.gaviotaNidos },
+    { especie: "zorro-artico", nombre: "La madriguera del zorro", desc: "La pareja de zorros y sus cinco cachorros en su madriguera de la pedrera, bajo los araos", x: zorro.x, z: zorro.z, miembros: [adulto("madre"), adulto("padre"), { rol: "cachorro", escala: 0.45 }, { rol: "cachorro", escala: 0.45 }, { rol: "cachorra", escala: 0.45 }, { rol: "cachorra", escala: 0.45 }, { rol: "cachorro", escala: 0.45 }], vistaM: 12, fuente: FUENTES_POLO.zorroMadriguera },
     { especie: "reno", nombre: "La tundra de los renos", desc: "La hembra de reno de Svalbard con su cría y su añojo, pastando la tundra de musgo de Torellneset", x: TORELLNESET.x - 20, z: TORELLNESET.z + 5, miembros: [adulto("madre"), { rol: "cría", escala: 0.5 }, { rol: "añojo", escala: 0.8 }], vistaM: 20, fuente: FUENTES_POLO.renoFamilia },
   ];
   const fuera = FUERA();
@@ -193,6 +193,17 @@ export const guaridaSegura = memo(() => {
   };
   return [...guaridasFoca()].sort((a, b) => libre(b) - libre(a))[0]!;
 });
+
+/**
+ * CRÍAS (Berón 21:06: «se debe seguir el número medio redondeado de crías que suelen tener»): por parto o puesta,
+ * redondeado. Oso polar 2 (camadas de 1 a 3, sobre todo gemelos: Wikipedia, Polar bear); foca anillada, morsa, beluga, jorobada,
+ * orca y reno 1; arao 1 huevo; gaviota marfil 2 (pone 1–3, normalmente 2: COSEWIC 2006, Ivory Gull status report);
+ * zorro ártico de Svalbard 5 (camadas de 4–7,5 cachorros según el año en Adventdalen y Sassendalen: MOSJ, Arctic fox;
+ * la costa de Svalbard, algo menos que las 5,2 de Erkuta: BMC Ecology 2017, doi 10.1186/s12898-017-0142-z). El joven de dos años de la morsa
+ * y el añojo del reno son la cría del parto anterior, que sigue con su madre.
+ */
+const CRIAS_MEDIAS: Readonly<Record<string, number>> = { "oso-polar": 2, "foca-anillada": 1, morsa: 1, beluga: 1, ballena: 1, orca: 1, arao: 1, "gaviota-marfil": 2, "zorro-artico": 5, reno: 1 };
+export const criasMedias = (especie: string): number => CRIAS_MEDIAS[especie] ?? 0;
 
 /**
  * Berón 21:03 («algunas familias no tenían padre o no tenían hijo»): in a pack whose males live apart (walruses on the

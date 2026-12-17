@@ -176,3 +176,6 @@ y en las manadas de morsas y belugas había un solo «padre» para cuatro famili
 a su madre nombrada («hija, madre de la cría») y su padre es el del otro grupo. En la Info de la ventana Fauna, cada
 animal de casa dice quién es el padre de su familia y dónde está. Prueba: `hogares.test.ts` (crías en cada hogar y un
 padre por familia).
+
+Berón (21:06): «se debe seguir el número medio redondeado de crías que suelen tener normalmente». `CRIAS_MEDIAS` en
+`hogares.ts` (con sus fuentes) y su prueba: oso 2, gaviota marfil 2 (antes 1), zorro ártico 5 (antes 3), las demás 1.

@@ -15,6 +15,7 @@ import { CONDUCTAS_S2_HADAL } from "./santuario2-hadal";
 import { CONDUCTAS_S2_HADAL_RICO } from "./santuario2-hadal-rico";
 import { CONDUCTAS_EXPLOTADOS } from "./conductas-explotados";
 import { CONDUCTAS_SABANA } from "./conductas-sabana";
+import { CONDUCTAS_SELVA } from "./conductas-selva";
 import type { Categoria, Conducta } from "./conductas";
 
 /**
@@ -24,9 +25,10 @@ import type { Categoria, Conducta } from "./conductas";
  * `conductas-s3-galapagos.ts`); y (T38, D22) las de la anaconda
  * (`conductas-anaconda.ts`) y del malamute, cuyo cachorro está en el piso de cría (`conductas-malamute.ts`); (T63, D67)
  * las del cerdo y las gallinas del santuario 1 (`conductas-cerdo.ts`); y (T64) las de
- * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`; T72, los nuevos: `conductas-s2-mas.ts`).
+ * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`; T72, los nuevos: `conductas-s2-mas.ts`); y la
+ * fauna de la selva amazónica del 1, Mamirauá (`conductas-selva.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_SABANA];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_SABANA, ...CONDUCTAS_SELVA];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

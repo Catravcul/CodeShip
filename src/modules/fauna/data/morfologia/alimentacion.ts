@@ -190,6 +190,16 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "hiena-manchada": A("desgarrar-presa", "ñus y cebras cazados en clan, carroña y huesos", ADW("Crocuta crocuta")),
   guepardo: A("desgarrar-presa", "gacelas de Thomson", ADW("Acinonyx jubatus")),
   "cocodrilo-nilo": A("morder-sacudir", "peces y los ñus y cebras que cruzan el río", ADW("Crocodylus niloticus")),
+  // La selva amazónica del 1, la várzea de Mamirauá (santuario1-selva.ts)
+  boto: A("atrapar-tragar", "peces de decenas de especies, cangrejos de río y tortugas pequeñas", ADW("Inia geoffrensis")),
+  "manati-amazonico": A("mordisquear", "plantas acuáticas y flotantes: jacinto y lechuga de agua, hierbas", ADW("Trichechus inunguis")),
+  "caiman-negro": A("morder-sacudir", "peces (pirañas incluidas), aves, tortugas y capibaras", ADW("Melanosuchus niger")),
+  jaguar: A("desgarrar-presa", "caimanes, perezosos y monos (en la várzea)", real("Ramalho et al. 2021, Ecology 102: e03286; ADW Panthera onca")),
+  "uacari-blanco": A("comer-con-manos", "semillas de frutos verdes, frutas, flores e insectos", ADW("Cacajao calvus")),
+  capibara: A("mordisquear", "hierbas y plantas acuáticas", ADW("Hydrochoerus hydrochaeris")),
+  charapa: A("ramonear-reptil", "frutos, semillas y hojas que caen al agua", ADW("Podocnemis expansa")),
+  hoatzin: A("picotear", "hojas y brotes tiernos, fermentados en el buche", real("Grajal et al. 1989, Science 245: 1236")),
+  pirarucu: A("succion", "peces, que aspira; algún invertebrado, ave o fruto", real("Wikipedia, Arapaima gigas")),
 };
 
 export const alimentacionDe = (id: string): Alimentacion | undefined => ALIMENTACION[id];

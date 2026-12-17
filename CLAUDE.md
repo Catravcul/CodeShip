@@ -25,6 +25,7 @@ El diseñador es Berón; escribe en español: responder en español, corto.
   sin choques y con las comprobaciones locales en verde, el PR a `integracion` se fusiona solo, sin pedir permiso ([docs/agentes.md](docs/agentes.md)).
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
+- Escenario nuevo y realista (como el polo): seguir [docs/receta-escenario.md](docs/receta-escenario.md).
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
   escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
 - Trabajo largo e independiente (un ítem de una ronda): un hilo del proyecto con su rama y su PR; partes cortas de una

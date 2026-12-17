@@ -1,0 +1,199 @@
+import * as THREE from "three";
+import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { morfologia } from "@modules/fauna/data/morfologia";
+import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
+import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
+import { FAUNA_LENGAI } from "@modules/lengai/data/lengai";
+import { TRATOS_LENGAI } from "@modules/lengai/data/tratos-lengai";
+import { HOGARES_LENGAI, LUGARES_DE, sitioMiembro, type Hogar } from "@modules/lengai/domain/hogares";
+import { agua as aguaLengai, h01, lugar, suelo as sueloLengai, type Opciones } from "@modules/lengai/domain/terreno";
+import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
+
+/**
+ * LOS ANIMALES DE LA SABANA RECREADA: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17: «nos quedamos con un solo
+ * pack o familia por especie de momento»). Quién forma cada familia y dónde vive: lengai/domain/hogares.ts. Se dibujan las
+ * familias cuyo hogar cae en la ventana de su sección (compartimentos), cada miembro con su figura de la librería
+ * (fauna/data/morfologia/santuario1-sabana.ts) al ×2 de fuera (reglas.md §6.3) y a su tamaño de cría. Cómo la tratan:
+ * fauna/application/tratos-humano.ts con lengai/data/tratos-lengai.ts (la leona con cachorros, la elefanta con su cría y
+ * la hipopótama cargan de verdad).
+ */
+export const FUERA = 2;
+const TRATOS_S = 0.25;
+
+interface Animal {
+  /** `<kind>:0:<member>` (one family per kind). */
+  readonly id: string;
+  readonly rol: string;
+  readonly f: FiguraMorfologica;
+  readonly especie: string;
+  readonly largo: number;
+  readonly cria: boolean;
+  readonly hogar: Hogar;
+  /** Its own spot in the home, and where it wanders to now. */
+  readonly base: { x: number; z: number };
+  p: { x: number; z: number };
+  meta: { x: number; z: number };
+  espera: number;
+}
+
+export class FaunaLengai {
+  readonly root = new THREE.Group();
+  private animales: Animal[] = [];
+  private readonly tratos = new TratosHumano(
+    TRATOS_LENGAI,
+    Object.fromEntries(FAUNA_LENGAI.map((f) => [f.id, `${f.una ? "una" : "un"} ${f.nombre.toLowerCase()}`])),
+    () => undefined,
+    (sp, p) => this.puede(sp, p.x, p.z),
+  );
+  private tratosT = 0;
+  private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
+  aviso: string | undefined;
+  private t = 0;
+
+  constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones }) {
+    this.root.name = "fauna-lengai";
+  }
+
+  /** Can its kind be at this point (this season's waterhole)? */
+  puede(sp: string, x: number, z: number): boolean {
+    return (LUGARES_DE[sp] ?? []).includes(lugar(x, z, this.o.estacion()));
+  }
+
+  /** The families whose home is in this section's window. */
+  poner(v: Ventana): void {
+    for (const a of this.animales) {
+      this.root.remove(a.f.root);
+      a.f.dispose();
+    }
+    this.animales = [];
+    this.tratos.calma();
+    for (const h of HOGARES_LENGAI) {
+      if (!dentro(v, h.x, h.z)) continue;
+      const m = morfologia(h.especie);
+      if (!m) continue;
+      h.miembros.forEach((mi, i) => {
+        const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+        const p = sitioMiembro(h, i);
+        this.animales.push({ id: `${h.especie}:0:${i}`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
+        this.root.add(f.root);
+      });
+    }
+  }
+
+  /** The Fauna window: every member of every family, where it is now (at home if not drawn). */
+  lista(): { id: string; especie: string; rol: string; familia: number; x: number; z: number; donde: "casa"; vivo: boolean }[] {
+    return HOGARES_LENGAI.flatMap((h) =>
+      h.miembros.map((mi, i) => {
+        const id = `${h.especie}:0:${i}`;
+        const a = this.animales.find((q) => q.id === id);
+        const p = a?.p ?? sitioMiembro(h, i);
+        return { id, especie: h.especie, rol: mi.rol, familia: 0, x: p.x, z: p.z, donde: "casa" as const, vivo: !!a };
+      }),
+    );
+  }
+
+  posDe(id: string): { x: number; y: number; z: number } | undefined {
+    const a = this.animales.find((q) => q.id === id);
+    if (a) return { x: a.p.x, y: a.f.root.position.y, z: a.p.z };
+    const f = this.lista().find((q) => q.id === id);
+    return f ? { x: f.x, y: 0, z: f.z } : undefined;
+  }
+
+  seres(): { nombre: string; clase: "animal"; especie: string; x: number; y: number; z: number; objeto: THREE.Object3D; largoM: number }[] {
+    return this.animales.map((a) => ({ nombre: FAUNA_LENGAI.find((f) => f.id === a.especie)?.nombre ?? a.especie, clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
+  }
+
+  /** A new spot to wander to, inside its home and where its kind can be; the young keep near their mother. */
+  private nuevaMeta(a: Animal, i: number): void {
+    const madre = this.animales.find((q) => q.hogar === a.hogar && !q.cria);
+    const c = a.cria && madre ? madre.p : a.hogar;
+    const r = a.cria ? 3 + a.largo : a.hogar.areaM * 0.8;
+    for (let k = 0; k < 8; k++) {
+      const ang = h01(this.t * 0.37 + k, i) * Math.PI * 2;
+      const d = Math.sqrt(h01(i, this.t * 0.21 + k)) * r;
+      const x = c.x + Math.cos(ang) * d;
+      const z = c.z + Math.sin(ang) * d;
+      if (this.puede(a.especie, x, z) && Math.hypot(x - a.hogar.x, z - a.hogar.z) < a.hogar.areaM) {
+        a.meta = { x, z };
+        return;
+      }
+    }
+    a.meta = { ...a.base };
+  }
+
+  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false): void {
+    this.t += dt;
+    this.tratosT += dt;
+    const est = this.o.estacion();
+    if (this.tratosT >= TRATOS_S) {
+      const near: AnimalCerca[] = [];
+      this.animales.forEach((a, id) => {
+        if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: false, escala: FUERA })) return;
+        if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+      });
+      const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
+      this.tratosT = 0;
+      this.ultimas = r.acciones;
+      for (const g of r.golpes) this.o.golpe?.(g);
+      if (r.mensajes.length) this.o.say(r.mensajes[r.mensajes.length - 1]!, 5);
+      this.aviso = r.aviso;
+    }
+    this.animales.forEach((a, id) => {
+      const g = a.f.root;
+      const ac = this.ultimas.get(id);
+      let gesto: GestoId = "andar";
+      if (ac) {
+        if (ac.hacia && ac.speed > 0) {
+          const dx = ac.hacia.x - a.p.x;
+          const dz = ac.hacia.z - a.p.z;
+          const d = Math.hypot(dx, dz) || 1;
+          const paso = Math.min(d, ac.speed * dt);
+          a.p = { x: a.p.x + (dx / d) * paso, z: a.p.z + (dz / d) * paso };
+          g.rotation.y = Math.atan2(dx, dz);
+        } else g.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
+        gesto = ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : gesto;
+        a.meta = { ...a.p };
+      } else {
+        // Its own day: walk to a spot of its home, stop there to graze, browse or rest, then another.
+        const dx = a.meta.x - a.p.x;
+        const dz = a.meta.z - a.p.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.3) {
+          const v = (a.cria ? 0.9 : 0.6) * FUERA * (a.especie === "elefante-africano" || a.especie === "jirafa" ? 1.2 : 1);
+          const paso = Math.min(d, v * dt);
+          const nx = a.p.x + (dx / d) * paso;
+          const nz = a.p.z + (dz / d) * paso;
+          if (this.puede(a.especie, nx, nz)) a.p = { x: nx, z: nz };
+          else a.meta = { ...a.p };
+          g.rotation.y = Math.atan2(dx, dz);
+        } else {
+          a.espera -= dt;
+          // The lions mostly rest (some 20 h a day); the grazers eat; now and then they look round.
+          gesto = a.especie === "leon" || a.especie === "hipopotamo" ? "calma" : Math.sin(this.t * 0.4 + id) > -0.3 ? "comer" : "alerta";
+          if (a.espera <= 0) {
+            this.nuevaMeta(a, id);
+            a.espera = (a.especie === "leon" ? 30 : 8) + 14 * h01(id, this.t);
+          }
+        }
+      }
+      const s = sueloLengai(a.p.x, a.p.z, est) ?? 0;
+      const w = aguaLengai(a.p.x, a.p.z, est);
+      let y = s;
+      const gestos = a.f.m.movimiento.gestos;
+      if (w !== undefined && w - s > 0.3) {
+        // In the water: the hippos with only eyes, ears and nostrils out; the rest wade.
+        y = a.especie === "hipopotamo" ? w - a.largo * 0.16 : s;
+        if (a.especie === "hipopotamo" && gestos.includes("nadar") && gesto === "andar") gesto = "nadar";
+      }
+      if (!gestos.includes(gesto)) gesto = gestos.includes("andar") ? "andar" : gestos[0]!;
+      g.position.set(a.p.x, y, a.p.z);
+      a.f.animar(gesto, this.t);
+    });
+  }
+
+  dispose(): void {
+    for (const a of this.animales) a.f.dispose();
+    this.animales = [];
+  }
+}

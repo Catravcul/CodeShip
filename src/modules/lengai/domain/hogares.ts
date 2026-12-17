@@ -1,0 +1,281 @@
+import { FUENTES_LENGAI } from "../data/lengai";
+import { KOPJES, MADRIGUERA, TERMITEROS, type Lugar } from "./terreno";
+
+/**
+ * UNA FAMILIA POR ESPECIE, CADA UNA EN SU HOGAR (Berón 2026-12-17: «nos quedamos con un solo pack o familia por especie de
+ * momento»; receta-escenario.md, fase 2). Cada especie de la sabana tiene UNA familia real (quién la forma y a qué tamaño
+ * van las crías) y UN hogar, el sitio donde vive o cría, construido antes que el animal (adapters/three/lengai-arte.ts):
+ *
+ * - león: la manada en la grieta del kopje grande de Gol (el macho, la leona y sus tres cachorros);
+ * - guepardo: la madre con tres cachorros escondidos en la hierba alta junto a su termitero-atalaya;
+ * - hiena manchada: la matriarca, una hija joven y dos crías en la madriguera comunal;
+ * - elefante: la familia de la matriarca entre la charca y el baobab;
+ * - hipopótamo: la madre y su cría en lo hondo de la charca;
+ * - jirafa: la madre, su cría y un joven en el bosque de acacias;
+ * - ñu, cebra, gacela de Thomson: en la llanura de hierba corta (para ver venir al depredador);
+ * - búfalo: la vaca con su ternero y su añojo en la hierba alta, cerca del agua.
+ * Puro.
+ */
+export interface Miembro {
+  readonly rol: string;
+  /** Its size against an adult of its kind (the library's figure ×this). */
+  readonly escala: number;
+}
+
+export interface Seguridad {
+  /** Within this radius, m, none of `sinLugares` and no home of `lejosDe`. */
+  readonly m: number;
+  readonly motivo: string;
+  readonly sinLugares?: readonly Lugar[];
+  readonly lejosDe?: readonly string[];
+  /** At most this far from the waterhole's water, m (it drinks every day). */
+  readonly aguaMaxM?: number;
+}
+
+export interface Hogar {
+  readonly especie: string;
+  readonly nombre: string;
+  readonly desc: string;
+  readonly x: number;
+  readonly z: number;
+  readonly miembros: readonly Miembro[];
+  /** Where the father is (in its kind) when he is not in `miembros`. */
+  readonly padre: string;
+  /** The home's radius, m, and the room each member needs in it, m² (×2 like them; ours). */
+  readonly areaM: number;
+  readonly m2PorMiembro: number;
+  readonly manada: { readonly familias: 1; readonly nombre: string; readonly porque: string };
+  readonly seguridad: Seguridad;
+  /** How near the Mapa leaves her (a mother with young charges inside her warning distance). */
+  readonly vistaM: number;
+  readonly fuente: string;
+}
+
+/** Where each kind can be, by the kind of place. */
+export const LUGARES_DE: Readonly<Record<string, readonly Lugar[]>> = {
+  leon: ["kopje", "hierba-corta", "hierba-alta", "acacias", "orilla"],
+  guepardo: ["hierba-alta", "hierba-corta"],
+  "hiena-manchada": ["hierba-alta", "hierba-corta", "orilla"],
+  "elefante-africano": ["orilla", "hierba-corta", "hierba-alta", "acacias", "charca"],
+  hipopotamo: ["charca", "orilla"],
+  jirafa: ["acacias", "hierba-alta", "hierba-corta"],
+  nu: ["hierba-corta", "orilla"],
+  cebra: ["hierba-corta", "orilla"],
+  "gacela-thomson": ["hierba-corta"],
+  "bufalo-cafre": ["hierba-alta", "orilla", "hierba-corta"],
+};
+
+const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
+const sola = (nombre: string, porque: string) => ({ familias: 1 as const, nombre, porque: `${porque} Por ahora una sola familia (Berón 2026-12-17).` });
+const gol = KOPJES[0]!;
+const atalaya = TERMITEROS.find((t) => t.id === "atalaya")!;
+
+export const HOGARES_LENGAI: readonly Hogar[] = [
+  {
+    especie: "leon",
+    nombre: "La grieta del kopje grande de Gol",
+    desc: "Una grieta a la sombra entre los bloques de granito del lado sur del kopje: los cachorros se esconden dentro y la leona vigila la llanura desde la roca",
+    x: gol.x + 6,
+    z: gol.z + 30,
+    miembros: [
+      { rol: "macho de la manada", escala: 1 },
+      { rol: "leona", escala: 0.85 },
+      { rol: "cachorro", escala: 0.3 },
+      { rol: "cachorro", escala: 0.3 },
+      { rol: "cachorra", escala: 0.28 },
+    ],
+    padre: "El macho vive con la manada y la defiende de otros machos; descansa con ella en el kopje (la leona caza)",
+    areaM: 26,
+    m2PorMiembro: 60,
+    manada: sola("la manada de Gol", "Los leones viven en manadas de hembras emparentadas con sus cachorros y uno a tres machos."),
+    seguridad: { m: 30, motivo: "en lo alto de la roca, a la sombra, se ve venir todo y las grietas esconden a los cachorros", sinLugares: ["charca"] },
+    vistaM: 75,
+    fuente: `${FUENTES_LENGAI.gol}; ${FUENTES_LENGAI.kopje}; ${W("Lion")} (la manada; los cachorros, escondidos en una guarida las primeras ~8 semanas)`,
+  },
+  {
+    especie: "guepardo",
+    nombre: "El escondite en la hierba alta, junto al termitero",
+    desc: "La madre deja a los cachorros tumbados en la hierba alta y sube al termitero a mirar la llanura antes de cazar",
+    x: atalaya.x + 14,
+    z: atalaya.z + 22,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "cachorro", escala: 0.32 },
+      { rol: "cachorro", escala: 0.3 },
+      { rol: "cachorra", escala: 0.3 },
+    ],
+    padre: "Los machos viven aparte, solos o en coalición con sus hermanos; no crían a los cachorros",
+    areaM: 18,
+    m2PorMiembro: 40,
+    manada: sola("la madre y sus cachorros", "La hembra de guepardo cría sola: sus cachorros se quedan con ella ~18 meses."),
+    seguridad: { m: 200, motivo: "lejos de leones e hienas, que matan a los cachorros; la hierba alta los esconde", lejosDe: ["leon", "hiena-manchada"] },
+    vistaM: 45,
+    fuente: `${FUENTES_LENGAI.termitero}; ${W("Cheetah")}`,
+  },
+  {
+    especie: "hiena-manchada",
+    nombre: "La madriguera comunal",
+    desc: "Un montículo de tierra con seis bocas: túneles de antiguas madrigueras de oricteropo, demasiado estrechos para un adulto; las crías salen al atardecer",
+    x: MADRIGUERA.x,
+    z: MADRIGUERA.z,
+    miembros: [
+      { rol: "matriarca", escala: 1 },
+      { rol: "hija joven", escala: 0.8 },
+      { rol: "cría", escala: 0.35 },
+      { rol: "cría", escala: 0.3 },
+    ],
+    padre: "En el clan mandan las hembras; los machos, de rango bajo, no cuidan a las crías",
+    areaM: MADRIGUERA.r + 12,
+    m2PorMiembro: 60,
+    manada: sola("el clan", "Las hienas manchadas viven en clanes de hasta decenas con una matriarca y una madriguera común."),
+    seguridad: { m: 250, motivo: "lejos de la grieta de los leones, sus enemigos (matan crías de hiena)", lejosDe: ["leon"] },
+    vistaM: 40,
+    fuente: FUENTES_LENGAI.hienaMadriguera,
+  },
+  {
+    especie: "elefante-africano",
+    nombre: "La charca y el baobab",
+    desc: "La familia bebe en la charca al atardecer, se baña en el barro y en la seca arranca la corteza húmeda del baobab",
+    x: 150,
+    z: 315,
+    miembros: [
+      { rol: "matriarca", escala: 1 },
+      { rol: "hija adulta", escala: 0.85 },
+      { rol: "joven", escala: 0.55 },
+      { rol: "cría", escala: 0.3 },
+    ],
+    padre: "Los machos dejan la familia a los ~14 años y viven solos o en grupos de solteros; vuelven solo para aparearse",
+    areaM: 45,
+    m2PorMiembro: 300,
+    manada: sola("la familia de la matriarca", "Las elefantas viven en familias de madres, hijas y crías que guía la más vieja."),
+    seguridad: { m: 60, motivo: "junto al agua y la sombra del baobab: un adulto no tiene depredadores y la cría va entre ellas", aguaMaxM: 60 },
+    vistaM: 90,
+    fuente: `${W("African_bush_elephant")} (familias matriarcales); ${FUENTES_LENGAI.baobab}; ${FUENTES_LENGAI.charca}`,
+  },
+  {
+    especie: "hipopotamo",
+    nombre: "Lo hondo de la charca",
+    desc: "Pasan el día en el agua con los ojos y la nariz fuera; de noche salen a pastar la hierba de la orilla",
+    x: 45,
+    z: 238,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "cría", escala: 0.25 },
+    ],
+    padre: "El macho dominante guarda su tramo de agua con las hembras; aquí, en la otra punta de la charca (no hay sitio para dos)",
+    areaM: 22,
+    m2PorMiembro: 120,
+    manada: sola("la madre y su cría", "Los hipopótamos viven en grupos de hembras con crías y un macho que guarda el agua."),
+    seguridad: { m: 15, motivo: "en el agua más honda, donde la cría queda a salvo de leones e hienas" },
+    vistaM: 60,
+    fuente: `${W("Hippopotamus")}; ${FUENTES_LENGAI.charca}`,
+  },
+  {
+    especie: "jirafa",
+    nombre: "El bosque de acacias",
+    desc: "Ramonean la copa de las acacias de parasol: la lengua de 45 cm esquiva las espinas",
+    x: -330,
+    z: 380,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "joven", escala: 0.7 },
+      { rol: "cría", escala: 0.4 },
+    ],
+    padre: "Los machos van de grupo en grupo buscando hembras; no crían",
+    areaM: 60,
+    m2PorMiembro: 300,
+    manada: sola("la madre, su cría y su hija del año anterior", "Las jirafas forman grupos sueltos; la madre se queda con su cría ~15 meses."),
+    seguridad: { m: 150, motivo: "lejos de la grieta de los leones (las crías de jirafa son su presa)", lejosDe: ["leon"] },
+    vistaM: 40,
+    fuente: `${W("Masai_giraffe")}; ${FUENTES_LENGAI.acacia}`,
+  },
+  {
+    especie: "nu",
+    nombre: "La llanura de la parición",
+    desc: "La hierba corta y rica de la ceniza volcánica: en febrero paren aquí casi todas las hembras a la vez",
+    x: 200,
+    z: -400,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "añojo", escala: 0.65 },
+      { rol: "ternero", escala: 0.32 },
+    ],
+    padre: "El macho guarda su parcela en la parición y en la migración va con los demás machos; no cría",
+    areaM: 40,
+    m2PorMiembro: 150,
+    manada: sola("la madre, su ternero y su añojo", "Los ñus migran en manadas de miles; el ternero sigue a su madre a los minutos de nacer."),
+    seguridad: { m: 40, motivo: "hierba corta sin escondites: se ve venir al león y al guepardo", sinLugares: ["hierba-alta", "acacias", "kopje"] },
+    vistaM: 30,
+    fuente: `${W("Blue_wildebeest")}; ${FUENTES_LENGAI.llanuras}`,
+  },
+  {
+    especie: "cebra",
+    nombre: "La llanura de las cebras",
+    desc: "Un harén: el semental, sus dos yeguas y el potro, pastando la hierba alta de la llanura antes que los ñus",
+    x: 360,
+    z: -360,
+    miembros: [
+      { rol: "semental", escala: 1 },
+      { rol: "yegua", escala: 0.95 },
+      { rol: "yegua", escala: 0.95 },
+      { rol: "potro", escala: 0.4 },
+    ],
+    padre: "El semental vive con su harén toda la vida y lo defiende a coces y mordiscos",
+    areaM: 40,
+    m2PorMiembro: 150,
+    manada: sola("el harén del semental", "La cebra de llanura vive en harenes estables de un macho con varias hembras y sus potros."),
+    seguridad: { m: 30, motivo: "en lo abierto, donde las rayas confunden al depredador que carga", sinLugares: ["acacias", "kopje"] },
+    vistaM: 30,
+    fuente: W("Plains_zebra"),
+  },
+  {
+    especie: "gacela-thomson",
+    nombre: "La hierba más corta",
+    desc: "La madre esconde a su cervatillo tumbado e inmóvil en la hierba corta y pasta a unos metros",
+    x: 60,
+    z: -300,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "cervatillo", escala: 0.35 },
+    ],
+    padre: "El macho guarda su territorio y lo marca; no cría",
+    areaM: 20,
+    m2PorMiembro: 40,
+    manada: sola("la madre y su cervatillo", "Las gacelas forman grupos de hembras; el cervatillo se esconde tumbado sus primeras semanas."),
+    seguridad: { m: 150, motivo: "lejos del escondite del guepardo, su cazador", lejosDe: ["guepardo"], sinLugares: ["hierba-alta"] },
+    vistaM: 25,
+    fuente: `${W("Thomson%27s_gazelle")}; ${FUENTES_LENGAI.llanuras}`,
+  },
+  {
+    especie: "bufalo-cafre",
+    nombre: "La hierba alta junto al agua",
+    desc: "Pastan la hierba alta y cada día bajan a beber; se revuelcan en el barro contra los parásitos",
+    x: 300,
+    z: 300,
+    miembros: [
+      { rol: "vaca", escala: 1 },
+      { rol: "añojo", escala: 0.6 },
+      { rol: "ternero", escala: 0.33 },
+    ],
+    padre: "Los toros viejos van aparte, en grupos de solteros junto al barro; los jóvenes, con la manada",
+    areaM: 40,
+    m2PorMiembro: 200,
+    manada: sola("la vaca, su ternero y su añojo", "Los búfalos viven en manadas de cientos de vacas con sus crías y los toros."),
+    seguridad: { m: 250, motivo: "a un paseo del agua, que bebe a diario, y lejos de la grieta de los leones", lejosDe: ["leon"], aguaMaxM: 250 },
+    vistaM: 60,
+    fuente: W("African_buffalo"),
+  },
+];
+
+/** How many members the home holds (its area over the room each needs). */
+export function capacidad(h: Hogar): { readonly caben: number; readonly hay: number } {
+  return { caben: Math.floor((Math.PI * h.areaM * h.areaM) / h.m2PorMiembro), hay: h.miembros.length };
+}
+
+/** Where each member sits round its home: a ring, the young inside. */
+export function sitioMiembro(h: Hogar, i: number): { x: number; z: number } {
+  const m = h.miembros[i]!;
+  const r = (m.escala < 0.5 ? 0.35 : 0.65) * Math.min(h.areaM, 20);
+  const a = (i / h.miembros.length) * Math.PI * 2 + 0.6;
+  return { x: h.x + Math.cos(a) * r, z: h.z + Math.sin(a) * r };
+}

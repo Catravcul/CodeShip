@@ -1,0 +1,73 @@
+# La sabana recreada del santuario 1 (kopjes de Gol y Ol Doinyo Lengai)
+
+Berón 2026-12-17: «el siguiente escenario que vamos a recrear es la sabana, nos quedamos con un solo pack o familia por
+especie de momento». Escenario `lengai` (nivel terrestre, carga `s1-lengai`), hecho desde cero con la receta del polo
+([receta-escenario.md](../receta-escenario.md)); la sabana del Serengeti de antes (`sabana`, `src/s1-segunda-area.ts`,
+con sus misiones, la migración y el deinoterio) sigue igual. Se abre desde el mapa del mundo o desde el Mapa de la selva,
+el polo y el ring.
+
+## Las fotos y el sitio
+
+Sus seis fotos: el volcán blanco con su columna de ceniza tras la llanura dorada con ñus y una acacia; kopjes de granito
+rojizo con árboles y jirafas al atardecer; elefantes bebiendo en una charca al ponerse el sol; elefantes junto a un
+baobab y rocas; una jirafa en la hierba alta con acacias y lomas; una acacia sola contra el sol.
+
+El sitio: **los kopjes de Gol**, en el este del Serengeti (Área de Conservación del Ngorongoro), con **Ol Doinyo Lengai**
+al noreste: el único volcán activo de natrocarbonatita, cuya lava se vuelve blanca en horas (por eso la cima parece
+nevada en la foto); la erupción de 2007 levantó una columna de ~3 km. La charca con su baobab, del borde del Rift
+(Engaruka, Tarangire). Fuentes: `modules/lengai/data/lengai.ts` (`FUENTES_LENGAI`). **Nuestro**: juntarlo en 1,3 × 1,3 km,
+el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la forma de cada pieza.
+
+## Código
+
+| Qué | Dónde |
+| --- | --- |
+| Datos (sitio, estaciones, fauna) | `src/modules/lengai/data/lengai.ts` |
+| Tratos (los de la sabana del Serengeti, sin copias) | `src/modules/lengai/data/tratos-lengai.ts` |
+| El suelo: kopjes y sus bloques, charca, baobab, acacias, termiteros, madriguera, hierba | `src/modules/lengai/domain/terreno.ts` |
+| Una familia por especie y su hogar | `src/modules/lengai/domain/hogares.ts` (+ prueba) |
+| Las cinco secciones (compartimentos comunes) | `src/modules/lengai/domain/secciones.ts` |
+| El dibujo | `src/adapters/three/lengai-arte.ts` |
+| La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
+| La barrera: la calima y el espejismo | `protecciones.ts` `LIMITE_LENGAI` |
+| El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
+
+Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
+los termiteros y la madriguera; la charca se vadea y en lo hondo se nada; el tronco del baobab es pared.
+
+## Secciones
+
+Los kopjes de Gol · la llanura de Ol Doinyo Lengai · la hierba alta · la charca y el baobab · el bosque de acacias. Lo
+grande (suelo, kopjes, ~400 acacias de parasol, baobab, volcán, lomas) se dibuja una vez; la hierba mata a mata sigue a
+Doménica (170 m a su alrededor, altura real); las piedras sueltas y los animales, por sección.
+
+## Estaciones y hora (Mapa)
+
+**La seca** (agosto, por defecto): hierba dorada como las fotos, la charca encogida con más barro. **Las lluvias**
+(febrero): verde, la charca llena (la parición de los ñus en la llanura de ceniza). En el ecuador el sol sale y se pone
+casi a las 6 y a las 18; el disco del sol se ve grande y rojo en el horizonte.
+
+## Una familia por especie, en su hogar (2026-12-17)
+
+| Animal | Familia | Hogar (construido) |
+|---|---|---|
+| León | macho, leona, tres cachorros | la grieta entre bloques del kopje grande de Gol |
+| Guepardo | madre y tres cachorros | escondite aplastado en la hierba alta junto a su termitero-atalaya |
+| Hiena manchada | matriarca, hija joven, dos crías | la madriguera comunal: montículo con seis bocas y huesos |
+| Elefante | matriarca, hija, joven, cría | entre la charca (baño de barro) y el baobab (corteza arrancada) |
+| Hipopótamo | madre y cría | lo hondo de la charca |
+| Jirafa | madre, joven, cría | el bosque de acacias |
+| Ñu | madre, añojo, ternero | la llanura de hierba corta |
+| Cebra | semental, dos yeguas, potro | la llanura |
+| Gacela de Thomson | madre y cervatillo | la hierba más corta |
+| Búfalo | vaca, añojo, ternero | la hierba alta junto al agua |
+
+`hogares.test.ts`: cada especie con un hogar dentro de la barrera y en su sitio (también cada miembro), la familia cabe y
+la seguridad de su especie (lejos de sus depredadores, sin escondites alrededor para las presas, cerca del agua para
+quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y la ventana 🐾 Fauna (globo, Ir, Seguir).
+
+## Pendiente (siguientes rondas de la receta)
+
+- Fase 3: padres fuera (leones nómadas, coaliciones de guepardos, toros de búfalo, machos de elefante) y manadas.
+- Más especies de sus hogares propios (damán y klipspringer en los kopjes, avestruz, facóquero en su madriguera,
+  buitres en las acacias); necesitan su morfología en la librería.

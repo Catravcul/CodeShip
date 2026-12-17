@@ -484,6 +484,23 @@ const S1_SELVA = `
   <ellipse cx="258" cy="288" rx="6" ry="3.5" fill="#3a4a1e"/><circle cx="260" cy="286.5" r="1" fill="#e8d040"/>
 </svg>`;
 
+/** Berón 2026-12-17: the Casa Santuario (src/casa-santuario.ts): the glass tower with its gardened terraces. */
+const S8_CASA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="La Casa Santuario: una torre de cristal de nueve plantas con terrazas voladas llenas de plantas y árboles, núcleo de piedra, cubierta con toldo y paneles, sobre una plaza con árboles">
+  <rect width="360" height="300" fill="#cfe4f2"/>
+  <g fill="#9ab49a">${Array.from({ length: 16 }, (_, i) => `<circle cx="${i * 24}" cy="${262 - (i % 3) * 6}" r="${18 + (i % 4) * 4}"/>`).join("")}</g>
+  <rect y="268" width="360" height="32" fill="#d8d2c6"/>
+  <rect x="96" y="40" width="20" height="228" fill="#e8e0d2"/>
+  ${Array.from({ length: 9 }, (_, n) => {
+    const y = 244 - n * 24;
+    return `<rect x="116" y="${y}" width="148" height="20" fill="#5f7a88"/><rect x="122" y="${y + 12}" width="136" height="6" fill="#f0d8a8" opacity="0.7"/><rect x="${n ? 104 : 116}" y="${y + 20}" width="${n ? 172 : 148}" height="4" fill="#f4f4f2"/>${n ? Array.from({ length: 12 }, (_, i) => `<circle cx="${106 + i * 15}" cy="${y + 18}" r="${4 + ((i + n) % 3)}" fill="${["#3f7a3a", "#5b8f45", "#2f5f33"][(i + n) % 3]}"/>`).join("") : ""}`;
+  }).join("")}
+  <rect x="104" y="36" width="172" height="4" fill="#f4f4f2"/>
+  <polygon points="130,36 190,36 186,24 134,24" fill="#f4f1ea"/>
+  <g fill="#1d2f4a">${[0, 1, 2].map((i) => `<rect x="${206 + i * 22}" y="28" width="18" height="8"/>`).join("")}</g>
+  <rect x="182" y="252" width="16" height="16" fill="#1e2420"/>
+</svg>`;
+
 /** Berón 2026-12-17: the ring building (src/edificio-combate.ts): the Octagon under its lights, the crowd, the steps. */
 const S8_RING = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El edificio del ring: el octágono de MMA bajo una armadura de focos, con la valla de malla negra y los postes acolchados rojos y blancos, la lona con su logotipo, la escalera a la puerta, el público en las gradas y una pantalla gigante">
@@ -579,6 +596,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   sol: [
     { area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 },
     { area: "ring", nombre: "El edificio del ring", guardian: undefined, svg: S8_RING },
+    { area: "casa", nombre: "La Casa Santuario", guardian: undefined, svg: S8_CASA },
   ],
 };
 

@@ -740,3 +740,9 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Manadas (cuando Berón lo pida; ahora una familia por especie).
 - [ ] Especies de los kopjes y la llanura sin morfología aún: damán, klipspringer, avestruz, facóquero, buitres.
 - [ ] Decidir con Berón si la sabana recreada sustituye a la del Serengeti (`sabana`, con misiones y deinoterio).
+
+## La Casa Santuario (escenario `casa`, 2026-12-17)
+
+- [ ] Suites iguales o decoradas según su residente (pregunta a Berón).
+- [ ] Perros y gatos con morfología y conductas completas; que no crucen muebles.
+- [ ] Cabina del ascensor visible durante el viaje; misiones por planta; papeles del macrocosmos (su hilo).

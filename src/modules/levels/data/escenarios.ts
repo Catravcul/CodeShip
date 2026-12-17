@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "s1-lengai" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "s1-lengai" | "edificio-ring" | "edificio-casa" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -143,6 +143,15 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "En una ciudad de la Tierra (por definir, Berón); su punto, provisional, en Manaos",
     geo: { lat: -3.1, lon: -60.0, r: 1 },
     carga: "edificio-ring",
+  },
+  {
+    id: "casa",
+    nivel: "sol",
+    nombre: "La Casa Santuario",
+    desc: "El edificio autosuficiente: torre de cristal con terrazas ajardinadas; campos, hospital, residencia, acogida de perros y gatos, gimnasio y yoga, cada planta un compartimento.",
+    donde: "En la misma ciudad de la Tierra que el ring (provisional, Manaos)",
+    geo: { lat: -3.3, lon: -59.6, r: 1 },
+    carga: "edificio-casa",
   },
 ];
 

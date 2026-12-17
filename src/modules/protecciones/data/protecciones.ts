@@ -452,6 +452,17 @@ const RING: Proteccion = {
   fenomenos: [],
 };
 
+const CASA: Proteccion = {
+  id: "casa",
+  santuario: 8,
+  nombre: "Los muros y la valla de la parcela",
+  estado: "no-hace-falta",
+  tipo: "artificial",
+  que: "la Casa Santuario es un edificio: cada planta tiene su fachada de cristal y su barandilla, y la plaza su valla con la verja a la calle",
+  porque: "no tiene borde abierto: un edificio y su parcela vallada no necesitan más límite que sus muros y su valla",
+  fenomenos: [],
+};
+
 // ── Los santuarios aún sin construir: la propuesta, con su porqué ─────────────────────────────────────────────────────
 
 const PROPUESTAS: readonly Proteccion[] = [
@@ -498,7 +509,7 @@ const PROPUESTAS: readonly Proteccion[] = [
 ];
 
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, LENGAI_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, LENGAI_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, CASA, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

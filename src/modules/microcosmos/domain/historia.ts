@@ -19,18 +19,47 @@ export interface PasoHistoria {
 }
 
 export interface EstadoHistoria {
-  /** The step now (steps.length when the story is over). */
+  /** The step now (steps.length when the story is over); with free missions, the first not done. */
   readonly step: number;
   /** She is at the current step's place. */
   readonly there: boolean;
+  /**
+   * «Misiones libres» (Berón 2026-12-17: «no existe orden y se puede probar/resolver cualquiera»): the steps done in any
+   * order, and the one whose place she is at (its challenge open to her).
+   */
+  readonly hechos?: readonly number[];
+  readonly aqui?: number;
 }
 
 export const START: EstadoHistoria = { step: 0, there: false };
 
 export type Suceso = { readonly kind: "llega"; readonly at: string } | { readonly kind: "sale"; readonly at: string } | { readonly kind: "reto"; readonly id: string; readonly ok: boolean };
 
-/** The state after something happened. */
-export function avanzar(steps: readonly PasoHistoria[], s: EstadoHistoria, e: Suceso): EstadoHistoria {
+/** The steps not done, any of which can be done with free missions. */
+export const abiertos = (steps: readonly PasoHistoria[], s: EstadoHistoria): number[] => steps.map((_, i) => i).filter((i) => (s.hechos ? !s.hechos.includes(i) : i >= s.step));
+
+/** With free missions: done `i`; `step` is the first not done. */
+function hecho(steps: readonly PasoHistoria[], s: EstadoHistoria, i: number): EstadoHistoria {
+  const hechos = [...new Set([...(s.hechos ?? steps.map((_, k) => k).filter((k) => k < s.step)), i])].sort((a, b) => a - b);
+  let step = 0;
+  while (hechos.includes(step)) step++;
+  return { step, there: false, hechos };
+}
+
+/** The state after something happened; `libre`: any step not done, by its place (free missions). */
+export function avanzar(steps: readonly PasoHistoria[], s: EstadoHistoria, e: Suceso, libre = false): EstadoHistoria {
+  if (libre) {
+    const open = abiertos(steps, s);
+    if (e.kind === "llega") {
+      const i = open.find((k) => steps[k]!.at === e.at);
+      if (i === undefined) return s;
+      return steps[i]!.reto ? { ...s, there: true, aqui: i } : hecho(steps, s, i);
+    }
+    if (e.kind === "sale") return s.aqui !== undefined && steps[s.aqui]?.at === e.at ? { ...s, there: false, aqui: undefined } : s;
+    const i = s.aqui;
+    if (i === undefined || !s.there || !e.ok || steps[i]?.reto !== e.id) return s;
+    return hecho(steps, s, i);
+  }
   const cur = steps[s.step];
   if (!cur) return s;
   if (e.kind === "llega") {
@@ -44,7 +73,7 @@ export function avanzar(steps: readonly PasoHistoria[], s: EstadoHistoria, e: Su
 }
 
 /** The story is over. */
-export const acabada = (steps: readonly PasoHistoria[], s: EstadoHistoria) => s.step >= steps.length;
+export const acabada = (steps: readonly PasoHistoria[], s: EstadoHistoria) => s.step >= steps.length && abiertos(steps, s).length === 0;
 
 /** «Paso 3 de 8: …» for the mission line. */
 export function linea(steps: readonly PasoHistoria[], s: EstadoHistoria): string {

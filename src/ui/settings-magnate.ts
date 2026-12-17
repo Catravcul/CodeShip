@@ -46,12 +46,27 @@ export function setFondo(on: boolean): void {
   }
 }
 
+/** Berón 2026-12-17: «misiones-libres en modo "on"»: the story missions in any order (every luminous point at once). */
+export const MISIONES_LIBRES_TEXT = "Las misiones de historia (la iniciación del glaciar, el microcosmos, el ring) sin orden: todos sus puntos luminosos a la vez, para probar o resolver cualquiera";
+
+export function libresOn(): boolean {
+  return read().misionesLibres === true;
+}
+
+export function setLibres(on: boolean): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...read(), misionesLibres: on }));
+  } catch {
+    /* private mode: nothing kept */
+  }
+}
+
 /** A kept game's settings (JSON) with the start screen's switches (grimorio magnate, fondo iluminado) as they are now. */
 export function withMagnate(ajustes: string): string {
   try {
     const o = JSON.parse(ajustes) as unknown;
     if (!o || typeof o !== "object" || Array.isArray(o)) return ajustes;
-    return JSON.stringify({ ...(o as Record<string, unknown>), grimorioMagnate: magnateOn(), fondoIluminado: fondoOn() });
+    return JSON.stringify({ ...(o as Record<string, unknown>), grimorioMagnate: magnateOn(), fondoIluminado: fondoOn(), misionesLibres: libresOn() });
   } catch {
     return ajustes;
   }
@@ -65,5 +80,10 @@ export function magnateRowHtml(): string {
 
 function fondoRowHtml(): string {
   const on = fondoOn();
-  return `<button class="ss-magnate" data-fondo role="switch" aria-checked="${on}" aria-label="Fondo iluminado: ${on ? "sí" : "no"}"><span><b>Fondo iluminado</b><small>${FONDO_ILUMINADO_TEXT}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>`;
+  return `<button class="ss-magnate" data-fondo role="switch" aria-checked="${on}" aria-label="Fondo iluminado: ${on ? "sí" : "no"}"><span><b>Fondo iluminado</b><small>${FONDO_ILUMINADO_TEXT}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>${libresRowHtml()}`;
+}
+
+function libresRowHtml(): string {
+  const on = libresOn();
+  return `<button class="ss-magnate" data-libres role="switch" aria-checked="${on}" aria-label="Misiones libres: ${on ? "sí" : "no"}"><span><b>Misiones libres</b><small>${MISIONES_LIBRES_TEXT}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>`;
 }

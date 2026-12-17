@@ -6,7 +6,7 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapPoint } from "./map-window-model";
-import { fondoOn, magnateOn, magnateRowHtml, setFondo, setMagnate } from "./settings-magnate";
+import { fondoOn, libresOn, magnateOn, magnateRowHtml, setFondo, setLibres, setMagnate } from "./settings-magnate";
 import "./start-screen.css";
 
 interface Box {
@@ -228,6 +228,14 @@ export class StartScreen {
       const box = this.win.el.querySelector(".ss-magnate-box");
       if (box) box.innerHTML = magnateRowHtml();
       box?.querySelector<HTMLElement>("[data-fondo]")?.focus({ preventScroll: true });
+      return;
+    }
+    // «Misiones libres» (Berón 2026-12-17): the story missions in any order.
+    if (t.closest("[data-libres]")) {
+      setLibres(!libresOn());
+      const box = this.win.el.querySelector(".ss-magnate-box");
+      if (box) box.innerHTML = magnateRowHtml();
+      box?.querySelector<HTMLElement>("[data-libres]")?.focus({ preventScroll: true });
       return;
     }
     const pick = t.closest<HTMLElement>("[data-pick]");

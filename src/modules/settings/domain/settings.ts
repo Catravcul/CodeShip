@@ -92,6 +92,12 @@ export interface GameSettings {
    * podremos ver y validar fácilmente»): el fondo marino del 2 se ve con luz plena, sin la oscuridad real. De la portada.
    */
   readonly fondoIluminado: boolean;
+  /**
+   * Berón 2026-12-17 («misiones-libres en modo "on" no existe orden y se puede probar/resolver cualquiera»): las misiones
+   * de historia (la iniciación del glaciar, las historias del microcosmos) se hacen en cualquier orden: todos sus puntos
+   * luminosos a la vez. De la portada, como el grimorio magnate.
+   */
+  readonly misionesLibres: boolean;
 }
 
 export const CHALLENGE_VIEWS: readonly ChallengeView[] = ["panel", "hud"];
@@ -124,6 +130,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   cerdoMinutes: "3",
   grimorioMagnate: false,
   fondoIluminado: false,
+  misionesLibres: false,
 };
 
 /**
@@ -190,5 +197,6 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     cerdoMinutes: oneOf(o?.cerdoMinutes, CERDO_MINUTES, DEFAULT_SETTINGS.cerdoMinutes),
     grimorioMagnate: bool(o?.grimorioMagnate, DEFAULT_SETTINGS.grimorioMagnate),
     fondoIluminado: bool(o?.fondoIluminado, DEFAULT_SETTINGS.fondoIluminado),
+    misionesLibres: bool(o?.misionesLibres, DEFAULT_SETTINGS.misionesLibres),
   };
 }

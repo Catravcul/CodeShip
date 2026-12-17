@@ -110,7 +110,7 @@ import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { CrownPlay } from "./s1-castillos";
 import { INICIACION, REPOSO, sitioWorld, type Sitio } from "@modules/sanctuary-one/data/iniciacion";
 import { PROCEDURE_STEPS } from "@modules/sanctuary-one/data/animaciones";
-import { hacer, iniciada, lineaIniciacion, pasoActual } from "@modules/sanctuary-one/domain/iniciacion";
+import { hacer, iniciada, lineaIniciacion, pasoActual, pasosAbiertos } from "@modules/sanctuary-one/domain/iniciacion";
 import "./ui/lander-cabin.css";
 import "./ui/acciones.css";
 import "./ui/aerial.css";
@@ -971,7 +971,7 @@ function openMissions(): void {
   const cur = iniciada(INICIACION, iniciacion) ? undefined : pasoActual(INICIACION, iniciacion);
   const ini = INICIACION.map((q): GuideStep => {
     const w = iniciacionCosa(q);
-    return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : q.magnate ? " · la Magnate te espera" : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
+    return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : q.magnate ? " · la Magnate te espera" : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur || settings.value.misionesLibres ? "now" : "next", go: "Ir" };
   });
   const pod = cur ? undefined : poderosos.steps(body);
   missionsWindow.open({
@@ -1042,7 +1042,23 @@ const missionArrow = new GuideArrow(ui);
 const missionBeacon = new GuideBeacon(1.5);
 scene.add(missionBeacon.root);
 /** Each frame: the arrow and the beam to the mission she is on (hidden on its floor and in a challenge). */
+/** «Misiones libres» (Berón 2026-12-17): a beam over every open step of the initiation, not only the current one. */
+const libresBeacons: GuideBeacon[] = [];
+function guideLibres(dt: number, busy: boolean): void {
+  const open = settings.value.misionesLibres ? pasosAbiertos(INICIACION, iniciacion, true).slice(1) : [];
+  open.forEach((q, i) => {
+    let b = libresBeacons[i];
+    if (!b) {
+      b = libresBeacons[i] = new GuideBeacon(1.5);
+      scene.add(b.root);
+    }
+    const w = iniciacionCosa(q);
+    b.update(dt, w && !busy && Math.hypot(w.it.x - body.x, w.it.z - body.z) > 3 ? { x: w.it.x, y: w.it.y, z: w.it.z } : undefined);
+  });
+  for (let i = open.length; i < libresBeacons.length; i++) libresBeacons[i]!.update(dt, undefined);
+}
 function guideMission(dt: number, busy: boolean): void {
+  guideLibres(dt, busy);
   const cur = pasoActual(INICIACION, iniciacion);
   if (cur) {
     // Her initiation first: the beam and the arrow to its step's thing (shown on its floor too: it is one thing).
@@ -1329,8 +1345,16 @@ function magnateTick(dt: number): void {
   }
 }
 function iniciacionAqui(): { label: string; run: () => void } | undefined {
-  const cur = pasoActual(INICIACION, iniciacion);
-  if (cur?.magnate) {
+  // «Misiones libres» (Berón 2026-12-17): whichever open step is at hand, in any order.
+  const libre = settings.value.misionesLibres;
+  for (const q of pasosAbiertos(INICIACION, iniciacion, libre)) {
+    const a = iniciacionEn(q, libre);
+    if (a) return a;
+  }
+  return undefined;
+}
+function iniciacionEn(cur: (typeof INICIACION)[number], libre: boolean): { label: string; run: () => void } | undefined {
+  if (cur.magnate) {
     const w = iniciacionCosa(cur);
     if (!w || body.area !== w.area.id || Math.hypot(w.it.x - body.x, w.it.z - body.z) > 4) return undefined;
     const to = L.areas.find((a) => a.furnish === cur.magnate);
@@ -1340,8 +1364,8 @@ function iniciacionAqui(): { label: string; run: () => void } | undefined {
       label: `${lineaIniciacion(INICIACION, iniciacion)}: ir con la Magnate a ${to?.label ?? cur.magnate}`,
       run: () => {
         say(`La Magnate: «${cur.dice ?? "Ven conmigo"}»`, 8);
-        iniciacion = hacer(INICIACION, iniciacion, cur.id);
-        if (there) {
+        iniciacion = hacer(INICIACION, iniciacion, cur.id, libre);
+        if (there && !libre) {
           const at = standAt(there.it);
           body = { ...body, x: at.x - Math.sin(at.yaw) * 0.6, y: at.y, z: at.z - Math.cos(at.yaw) * 0.6, area: there.area.id, motion: "gravedad" };
           yaw = at.yaw;
@@ -1350,7 +1374,7 @@ function iniciacionAqui(): { label: string; run: () => void } | undefined {
       },
     };
   }
-  if (!cur?.reto) return undefined;
+  if (!cur.reto) return undefined;
   const area = L.areas.find((a) => a.furnish === cur.furnish);
   if (!area || body.area !== area.id) return undefined;
   const it = L.instances.find((q) => q.area === area.id && q.model === cur.model);
@@ -1363,7 +1387,7 @@ function iniciacionAqui(): { label: string; run: () => void } | undefined {
         cur.reto!,
         (ok) => {
         if (!ok) return;
-        iniciacion = hacer(INICIACION, iniciacion, cur.id);
+        iniciacion = hacer(INICIACION, iniciacion, cur.id, libre);
         const next = pasoActual(INICIACION, iniciacion);
         say(next ? `Iniciación: ahora, ${next.icon} ${next.title}` : "Iniciación completa: eres del santuario", 6);
         },
@@ -1494,10 +1518,11 @@ function leaveMicro(): void {
 function backFromMicro(left: { readonly id: string; readonly nombre: string; readonly terminada: boolean }): void {
   // An initiation journey ends when she comes back with its story lived (Berón 2026-11-29: «cuando termine sus misiones
   // volverá al mesocosmos»).
-  const cur = pasoActual(INICIACION, iniciacion);
+  const libre = settings.value.misionesLibres;
+  const cur = pasosAbiertos(INICIACION, iniciacion, libre).find((q) => q.micro === left.id) ?? pasoActual(INICIACION, iniciacion);
   const back = cur?.micro === left.id;
   const name = left.nombre;
-  if (back && left.terminada) iniciacion = hacer(INICIACION, iniciacion, cur.id);
+  if (back && left.terminada) iniciacion = hacer(INICIACION, iniciacion, cur.id, libre);
   setTimeout(() => {
     const next = pasoActual(INICIACION, iniciacion);
     if (back && next !== cur) say(`Iniciación: ${next ? `${next.icon} ${next.title}` : "completa: eres del santuario"}`, 7);

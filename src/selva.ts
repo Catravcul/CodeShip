@@ -425,7 +425,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     const v = vueltaCirculos(LIMITE_SELVA, p);
     if (v) {
       paseo.poner(v.x, v.z, v.yaw);
-      if (paseo.volando) paseo.y = Math.max(paseo.y, v.y);
+      // The sphere has a top too: flying, she comes back down inside it as well.
+      if (paseo.volando) paseo.y = v.y;
     }
     const n = v ? 3 : nivelCirculos(LIMITE_SELVA, { x: paseo.x, y: paseo.y, z: paseo.z });
     if (n > nivelAntes) o.say(textosBarrera[n as 1 | 2 | 3], 4);

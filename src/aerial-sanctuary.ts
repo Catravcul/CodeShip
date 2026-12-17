@@ -3679,6 +3679,10 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   get siguiendo() {
     return siguiendo.label;
   },
+  /** Test hook (O16): stop following, as moving the stick does. */
+  dejarDeSeguir() {
+    siguiendo.parar();
+  },
   nidoPaloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.

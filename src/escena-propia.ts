@@ -101,6 +101,11 @@ export class Paseo {
   bajar = false;
   private posando = false;
   private paso = 0;
+  /**
+   * Knocked down (an animal's charge or hold: Berón 2026-12-17 16:18 «me tocaron pero no me derrumbaban realmente»):
+   * seconds left on the ground. She cannot walk; the eye drops to the ground and tilts; her figure lies prone.
+   */
+  derribada = 0;
 
   constructor(
     private readonly camera: THREE.PerspectiveCamera,
@@ -115,7 +120,15 @@ export class Paseo {
     this.y = this.terreno.suelo(x, z) ?? this.y;
   }
 
+  /** Thrown to the ground for `s` seconds (out of the air too: she falls). */
+  derribar(s = 3): void {
+    this.derribada = Math.max(this.derribada, s);
+    this.volando = this.posando = false;
+    this.subir = this.bajar = false;
+  }
+
   despegar(): string | undefined {
+    if (this.derribada > 0) return "Estás en el suelo: levántate antes de volar";
     this.volando = true;
     this.posando = false;
     this.y += 0.6;
@@ -126,7 +139,11 @@ export class Paseo {
     return undefined;
   }
 
-  frame(dt: number, m: Mando): void {
+  frame(dt: number, m0: Mando): void {
+    const caida = this.derribada > 0;
+    if (caida) this.derribada = Math.max(0, this.derribada - dt);
+    // On the ground she only looks round (the stick does not walk her).
+    const m: Mando = caida ? { ...m0, forward: 0, right: 0 } : m0;
     this.yaw += m.yaw;
     this.pitch = Math.max(-1.2, Math.min(1.1, this.pitch + m.pitch));
     const sp = m.velocidad * (this.nada && !this.volando ? 0.45 : 1);
@@ -166,7 +183,7 @@ export class Paseo {
       const target = this.nada ? w! - 1.3 : g;
       this.y += (target - this.y) * Math.min(1, dt * 10);
     }
-    const eye = new THREE.Vector3(this.x, this.y + EYE, this.z);
+    const eye = new THREE.Vector3(this.x, this.y + (caida ? 0.35 : EYE), this.z);
     const look = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
     if (this.figura) {
       const { g: fg, f } = this.figura;
@@ -174,7 +191,8 @@ export class Paseo {
       fg.position.set(this.x, this.y, this.z);
       fg.rotation.y = this.yaw + Math.PI;
       this.paso += mov * 3;
-      if (this.volando) f.fly(this.paso * 0.1, mov > 0, { climb: 0, superhero: false });
+      if (caida) f.pose("cobra");
+      else if (this.volando) f.fly(this.paso * 0.1, mov > 0, { climb: 0, superhero: false });
       else if (this.nada) f.swim(this.paso, mov > 0);
       else f.walk(this.paso, mov > 0 ? 1 : 0);
       f.update(dt, 6);
@@ -188,6 +206,8 @@ export class Paseo {
     } else {
       this.camera.position.copy(eye);
       this.camera.lookAt(eye.clone().add(look));
+      // Down on the ground the view lies on its side.
+      if (caida) this.camera.rotateZ(0.55);
     }
   }
 }

@@ -70,3 +70,8 @@ body.has-switch-pad .root-menu .rm-icon[data-pad] { display: none; }
 .ap-toggle .ap-ico svg { width: 22px; height: 22px; }
 /* A spell's cooldown shade (spell-pad.ts): --cd (0–1) is set on the button and inherited. */
 .hz-btn .ap-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#000a calc(var(--cd, 0) * 360deg), transparent 0); display: flex; align-items: center; justify-content: center; font: 700 12px/1 system-ui, sans-serif; text-decoration: none; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+/* A scene's own window button over the grimorio's switch (the polo's «Fauna», Berón 2026-12-17 16:18). */
+.ap-extra { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px); width: 48px; height: 48px; margin-left: -24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; color: #2a2018; border: 2px solid #fff8; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe2a8, #e0a04a 70%); box-shadow: 0 0 0 3px #1c1f2488, 0 2px 4px #0005; opacity: 0.9; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ap-extra.hidden, .switch-pad.hechizos .ap-extra { display: none; }
+.ap-extra .ap-ico { font-style: normal; font-size: 20px; line-height: 1; }
+.ap-extra span { font-size: 8px; line-height: 1; margin-top: 1px; }

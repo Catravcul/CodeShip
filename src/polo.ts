@@ -106,7 +106,12 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   paseo.poner(-170, 210, Math.atan2(-(250 + 170), -(-330 - 210)));
 
   // --- The compartments: only her section's small things and animals ---
-  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}), estacion: opciones });
+  // A blow knocks her down for real (escena-propia.ts `derribar`), and her body takes it (the host's health).
+  const tumbar = (g: Golpe): void => {
+    if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
+    o.golpe?.(g);
+  };
+  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones });
   scene.add(fauna.root);
   let seccion: SeccionPolo = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
   let vent: Ventana = COMPARTIMENTOS_POLO.ventana(seccion);

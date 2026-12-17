@@ -97,6 +97,18 @@ export interface PadToggle {
  * the spells (`toggle`, T55: ui/game-pad.ts); other layers of the pad (the spells mode, ui/spell-pad.ts) are `adopt`ed
  * and stay when the level changes its buttons.
  */
+/**
+ * A scene's own window button, over the grimorio's switch (Berón 2026-12-17 16:18: «hay espacio sobre el botón de
+ * grimorio para agregar otro botón»): the polo's «Fauna».
+ */
+export interface PadExtra {
+  readonly label: string;
+  readonly icon: string;
+  readonly aria: string;
+  readonly key: string;
+  press(): void;
+}
+
 export class ActionPad {
   readonly el: HTMLElement;
   private readonly on = new Set<string>();
@@ -105,6 +117,8 @@ export class ActionPad {
   private buttons: readonly ActionPadButton[] = [];
   private toggleSpec: PadToggle | undefined;
   private readonly toggleEl: HTMLButtonElement;
+  private extraSpec: PadExtra | undefined;
+  private readonly extraEl: HTMLButtonElement;
   /** The pad's own layers, kept when `configure` redraws the buttons (the switch, the spells mode). */
   private readonly keep: HTMLElement[] = [];
 
@@ -129,9 +143,19 @@ export class ActionPad {
       swallowGhostClick(this.el, e);
       this.toggleSpec?.press();
     });
+    this.extraEl = document.createElement("button");
+    this.extraEl.className = "ap-extra hidden";
+    this.keep.push(this.extraEl);
+    this.extraEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      swallowGhostClick(this.el, e);
+      this.extraSpec?.press();
+    });
     this.configure(buttons, press);
     window.addEventListener("keydown", (e) => {
       if (e.repeat || this.el.classList.contains("hidden") || (e.target as HTMLElement).closest("input, textarea")) return;
+      if (this.extraSpec && e.code === this.extraSpec.key) return this.extraSpec.press();
       if (this.toggleSpec && e.code === this.toggleSpec.key && !this.toggleEl.classList.contains("hidden")) return this.toggleSpec.press();
       const b = this.live().find((q) => q.key && e.code === q.key);
       if (b) this.tap(b.letter, true);
@@ -223,6 +247,16 @@ export class ActionPad {
     el.classList.toggle("baja", (t.energy ?? 1) < 0.3);
     const html = `<i class="ap-ico">${t.icon}</i><span>${t.label}</span>`;
     if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  /** The scene's own window button over the switch, or none. */
+  extra(x: PadExtra | undefined): void {
+    this.extraSpec = x;
+    this.extraEl.classList.toggle("hidden", !x);
+    if (!x) return;
+    this.extraEl.setAttribute("aria-label", `${x.aria} (${x.key.replace(/^Key/, "")})`);
+    const html = `<i class="ap-ico">${x.icon}</i><span>${x.label}</span>`;
+    if (this.extraEl.innerHTML !== html) this.extraEl.innerHTML = html;
   }
 
   /** Shown or hidden (a level without the pad now: a console's screen, the flight's controls). */

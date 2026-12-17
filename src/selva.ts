@@ -378,7 +378,12 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   paseo.poner(inicioX, -150, -Math.PI / 2 - 0.4);
 
   // --- The compartments (modules/selva/domain/secciones.ts): only her section's forest and animals are drawn ---
-  const fauna = new FaunaSelva({ say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  // A blow knocks her down for real (escena-propia.ts `derribar`), and her body takes it (the host's health).
+  const tumbar = (g: Golpe): void => {
+    if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
+    o.golpe?.(g);
+  };
+  const fauna = new FaunaSelva({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}) });
   scene.add(fauna.root);
   let seccion: Seccion = seccionDe(paseo.x, paseo.z);
   let arte: THREE.Group | undefined;

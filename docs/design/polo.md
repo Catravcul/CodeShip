@@ -102,15 +102,24 @@ la vuelta que recorre, `dondeFuera`) y `areaM`/`m2PorMiembro` con `capacidad()`.
 - Sitio: `hogares.test.ts` comprueba que cada hogar cabe a su familia y que los padres andan por sitios de su especie.
   Hoy caben de sobra (la morsa, 51 en su témpano; la orca, 17; la jorobada, 11): para manadas, el hogar que no llegue se
   agranda subiendo `areaM`.
-- Ventana «Fauna» (`ui/fauna-window.ts`, botón ▶ «Fauna» del mando o la tecla F; `VistaFauna` en escena-propia.ts): el
+- Ventana «Fauna» (`ui/fauna-window.ts`, su botón 🐾 sobre el de Hechizos, `PadSetup.extra`, o la tecla F; `VistaFauna` en escena-propia.ts): el
   mapa del escenario con los hogares (cuadrados), cada animal donde está (círculos; el nómada, discontinuo) y ella; la
   lista de hogares con su padre, lo que cabe y sus miembros. Tocar uno abre su globo con «Ir» y, si es un animal,
   «Seguir» (`Seguimiento` común: la sigue hasta que mueva el joystick, que dice «Siguiendo»).
+
+## Ataques: alcance en altura y derribo (2026-12-17 16:18)
+
+Berón: «un oso se me ha acercado mientras volaba… veía mensajes de que me estaba atacando… me tocaron pero no me
+derrumbaban realmente». Volando por encima de lo que se alza un animal que no vuela (~70 % de su largo, mín. 2 m), no la
+alcanza ni la amenaza (`alcanzaEnAltura`, tratos-humano.ts; polo y selva). Un golpe la derriba de verdad
+(`Paseo.derribar`, escena-propia.ts): cae si volaba, no anda unos segundos, la vista baja al suelo ladeada y su figura
+queda tumbada.
 
 ## Pendiente
 
 - La selva aún tiene su propia clase de fauna (`selva-fauna.ts`); juntarla con la del polo en una común.
 - El guardián: su portada usa el del glaciar (`GUARDIAN_DE_EMBLEMA_S1`); en la escena aún no vuela ninguno.
+- La capacidad de un hogar solo mira que quepan; falta el radio de seguridad que cada especie busca para elegirlo.
 - Manadas (siguiente fase de Berón): varias familias por hogar donde la especie va en grupo.
 - Fuera de la primavera la familia del oso sigue junto a su guarida, y la de la gaviota junto a su nido (en realidad, en el borde del hielo).
 - El reflejo de los icebergs en el agua quieta (las fotos): hoy el mar refleja el cielo, no los icebergs.

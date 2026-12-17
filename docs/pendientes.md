@@ -4,6 +4,20 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## Q. Ronda de Berón 2026-12-17 08:27: la selva, el ring y el restaurante
+
+- [x] Q1. **La selva amazónica del 1** (Mamirauá, [selva-amazonica.md](design/selva-amazonica.md)): escenario `selva`.
+- [x] Q2. **El edificio del ring y el restaurante por compartimentos** ([ring-combate.md](design/ring-combate.md)): escenario `ring`.
+- [x] Q3. **Del lago estelar al despertar en el ring; el asalto 2 por posturas (fase 1); salir y saludar a Kushal.**
+- [ ] Q4. La anaconda: en la selva nada una de 9,2 m (la guardiana de 3,5 km no cabe); la guardiana y el lechón siguen en
+  el glaciar. Berón decide si la guardiana se muda entera (¿al Solimões?) y si el lechón y su esfera van con ella.
+- [ ] Q5. Fase 2 del ring: posturas en tiempo real mientras el rival ataca (`Intercambio.limiteS`), tras validar la fase 1.
+- [ ] Q6. Compartimentos en todos los escenarios (Berón: «debemos usar esa técnica en todos los escenarios… queda pendiente»):
+  cada piso de los edificios-árbol como compartimento con puerta, solo el de ella en la escena.
+- [ ] Q7. La ciudad del edificio del ring (hoy un punto provisional en Manaos) y su sitio definitivo en el mapa.
+- [ ] Q8. Recetas y retos de la cocina del restaurante; su personal con jornada.
+- [x] Q9. **Misiones libres** (interruptor de la portada): la iniciación del glaciar y el microcosmos en cualquier orden.
+
 ## P. Ronda de Berón 2026-12-16 19:18: la entrada del juego
 
 - [x] P3. **La entrada, el mapa del mundo** («en lugar de ofrecer un mapa de santuarios y opciones para entrar, ofrecerá

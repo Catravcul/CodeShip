@@ -18,10 +18,15 @@
 - [x] R6. Osos polares atacan también si ella vuela bajo (la calma del vuelo se quitó).
 - [x] R7. Día y noche en la sabana y el 3 (cielo, niebla, luces); aurora boreal en el glaciar.
 - [x] R8. Glaciar como en las fotos (icebergs esculpidos, montes de Svalbard, charcos turquesa).
-- [ ] R9. El Wendigo aún no lleva el nacimiento del lechón: la anaconda sigue en el glaciar por el emparejamiento K2
-  (guardias.ts, la carga de guardianes, protecciones). Pasar ese papel al Wendigo y retirar la anaconda del glaciar.
+- [x] R9. El Wendigo recoge al cerdo (de rodillas, la mano bajo la esfera) y lo lleva en su guardia; la anaconda sale del
+  glaciar. Un dato lo cambia: `GUARDIAN_DE_EMBLEMA_S1` (`sanctuary-one/data/guardian-emblema.ts`).
 - [ ] R10. Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
   aún cajas, la base de los montes cae al agua como pared.
+- [x] R12. **El polo de nuevo, primer paso** (Berón 11:25): los casquetes por su contorno real con borde esculpido (fuera
+  las cajas planas), hummocks y sastrugi esculpidos, y el macizo de Svalbard en el mar del medio, que se pisa.
+- [ ] R13. **El polo de nuevo, segundo paso**: recolocar sobre el polo nuevo los edificios-casa, los edificios-árbol y la
+  esfera de agua (hoy siguen donde estaban; mover `LOBES`/`TOWERS`/`GLOBE` arrastra las pruebas de mapa, caídas, viajes y
+  banquisa); quizá un macizo mayor en el centro mismo con todo alrededor.
 - [ ] R11. Secciones en los demás escenarios (con Q6): sabana, isla y reino como la selva.
 
 ## Q. Ronda de Berón 2026-12-17 08:27: la selva, el ring y el restaurante

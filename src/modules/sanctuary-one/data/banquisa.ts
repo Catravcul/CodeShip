@@ -2,6 +2,7 @@ import { ANILLO_ANACONDA, LOBES, lobeRadius, onLand } from "./site";
 import { GLOBE } from "./globo";
 import { landscape, type LandItem } from "./paisaje";
 import { BERGS, bergHalf } from "./iceberg";
+import { ALCANCE_MACIZO, MACIZO } from "./macizo";
 
 /**
  * THE POLYNYA AND ITS PACK ICE (K9, Berón 2026-12-16 04:17: «tenemos más área para que el ártico quede a detalle»): the
@@ -114,6 +115,8 @@ function hacerBanquisa(): LandItem[] {
   const puestos: { x: number; z: number; r: number }[] = landscape()
     .filter((q) => q.sea)
     .map((q) => ({ x: q.x, z: q.z, r: q.model === "growler" ? 3 : q.model === "bergy-bit" ? 6 : bergHalf(BERGS.find((b) => b.id === q.model) ?? BERGS[0]!) }));
+  // The massif of the middle (macizo.ts, Berón 2026-12-17): no pack ice under the mountain.
+  puestos.push({ x: MACIZO.x, z: MACIZO.z, r: ALCANCE_MACIZO });
   const libre = (x: number, z: number, r: number) => puestos.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + r + 2);
   const S = BANQUISA.paso;
   const G = 0.75 * S;

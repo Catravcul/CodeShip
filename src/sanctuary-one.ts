@@ -12,13 +12,12 @@ import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCer
 import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
-import { AnacondaVista, ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
-import { Wendigo } from "./adapters/three/wendigo";
-import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
+import { guardianS1 } from "./adapters/three/guardian-s1";
+import { vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
 import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
-import { EMBLEMA_S1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { EMBLEMA_S1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, GUARDIAN_DE_EMBLEMA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1, SITIO_CRIA } from "@modules/sanctuary-one/data/segunda-area";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
@@ -108,7 +107,8 @@ import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/inter
 import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
-import { hieloS1 } from "./adapters/three/s1-hielo";
+import { hieloS1, iceMaterial } from "./adapters/three/s1-hielo";
+import { poloS1 } from "./adapters/three/s1-polo";
 import { ICEBERGS_GLACIARES, solidoBerg } from "@modules/sanctuary-one/data/hielo-glaciar";
 import { CrownPlay } from "./s1-castillos";
 import { INICIACION, REPOSO, sitioWorld, type Sitio } from "@modules/sanctuary-one/data/iniciacion";
@@ -131,6 +131,7 @@ const L = buildS1Layout(WORLD_SCALE, undefined, undefined, { woodGrid: woodGridM
 // The walk world by cells (thousands of solids): each step looks only round her.
 // The glacier icebergs of the open sea stop her swimming (data/hielo-glaciar.ts; drawn by adapters/three/s1-hielo.ts).
 const walkIndex = new WalkIndex({ ...L.world, solids: [...L.world.solids, ...ICEBERGS_GLACIARES.map(solidoBerg)] });
+// (The massif of the middle, data/macizo.ts, is in L.world: its ground and the boxes of its cliffs.)
 /** The drifting iceberg's solid, where it is now (moveIceberg); added to the world round her when it is near. */
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
@@ -174,6 +175,8 @@ const world = buildS1Scene(L);
 scene.add(world.root);
 /** The ice as the photos (Berón 2026-12-17): sculpted bergs, brash, halos, the fjord's water and mountains. */
 scene.add(hieloS1(world).root);
+// Berón 2026-12-17 11:25: the pole from zero: the caps by their real outline with sculpted edges, and the massif of the middle.
+scene.add(poloS1(world, iceMaterial()).root);
 /** The Residencia's crown at play: its slides and the pillow war (s1-castillos.ts). */
 const crownPlay = new CrownPlay(L, world.root, (t, s) => say(t, s));
 
@@ -760,8 +763,8 @@ function personasS1(): AreaPerson[] {
     const p = people.find((q) => q.name === c.id);
     if (p) return { desc: `${c.clase === "humano" ? "" : `${claseDe(c)} · `}${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } };
     if (c.id === PROTECTOR_S1.id) {
-      const h = anacondaVista.cabeza;
-      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour, [], false, partoAhora).label}`, at: { x: h.x, y: h.y, z: h.z } };
+      const h = guardian.cabeza;
+      return { desc: `${claseDe(c)} · ${guardian.que(hour, partoAhora)}`, at: { x: h.x, y: h.y, z: h.z } };
     }
     // K7: the second area's guardian and emblem: on the ice's map, where its places are (its chip's boxes).
     if (c.id === GUARDIAN_AREA2_S1.id || c.id === EMBLEMA_AREA2_S1.id) {
@@ -788,7 +791,7 @@ function goToPerson(name: string): void {
   const donde = (): { x: number; y: number; z: number } | undefined => {
     const q = people.find((r) => r.name === name)?.g.position;
     if (q) return { x: q.x, y: q.y, z: q.z };
-    if (name === PROTECTOR_S1.id) return { ...anacondaVista.cabeza };
+    if (name === PROTECTOR_S1.id) return { ...guardian.cabeza };
     if (name === EMBLEMA_S1.id) return { ...pigs.sacoEn };
     return undefined;
   };
@@ -1153,12 +1156,13 @@ const pigs = new CerdoVivos(world.root);
  * The anaconda (T39, Berón 2026-12-09, D26 and D27): grown up; she swims round the caps and rests her head in the globe's
  * middle (domain/anaconda.ts, s1-anaconda.ts). Since T63 the globe is hers alone: the octopus went to sanctuary 2.
  */
-const anacondaVista = new AnacondaVista(world.root);
-anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
-/** Glacier guardian (Berón 2026-12-17): the Wendigo with tail, at the anaconda's scale; flies with the grimorio. */
-const wendigo = new Wendigo(ESCALA_ANACONDA);
-scene.add(wendigo.root);
-(window as unknown as { codeshipWendigo?: Wendigo }).codeshipWendigo = wendigo;
+/**
+ * R9 (Berón 2026-12-17 11:25): the guardian that receives the pig and takes it along: the Wendigo (with tail, at the
+ * anaconda's scale, flies with the grimorio), or the anaconda if `GUARDIAN_DE_EMBLEMA_S1` says so (one line in
+ * application/personajes.ts); the other one is not in the glacier.
+ */
+const guardian = guardianS1(GUARDIAN_DE_EMBLEMA_S1, world.root, scene);
+anacondaPisos = (x, z) => guardian.pisos(x, z);
 /**
  * D93: each giant pig is also a person of the jornada in its human form (Cambio de forma and Talla, spells it is born
  * with: domain/cerdo-miembro.ts HECHIZOS_DE_NACIMIENTO): the staff's figure with a pig's head and tail (as the masters),
@@ -1209,7 +1213,7 @@ let partoAhora = false;
 function gigantes(): Map<number, GiganteAhora> {
   const out = new Map<number, GiganteAhora>();
   const ahora = day + hour / 24;
-  const tg = anacondaVista.enGuardia;
+  const tg = guardian.enGuardia;
   if (tg !== undefined) tAnaconda = tg;
   let atras = 0;
   for (const p of people) {
@@ -1296,12 +1300,9 @@ function cerdoCerca(): { p: CerdoMiembro; d: number; largo: number } | undefined
   }
   return best;
 }
-/** The anaconda's line in the HUD when she is near (her head within 300 m). */
+/** The guardian's line in the HUD when she is near it (guardian-s1.ts). */
 function anacondaLine(): string {
-  const c = anacondaVista.cabeza;
-  if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
-  const t = anacondaVista.tam;
-  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, [], false, partoAhora).label}`;
+  return guardian.linea(hour, partoAhora, body.x, body.z);
 }
 function cerdoLine(): string {
   const c = cerdoCerca();
@@ -1806,7 +1807,7 @@ const entornoS1: GrimorioEntorno = {
     mar: () => marDeMundo(near, WATER_Y),
     ecoFormas: (o, alcance) => cajasDeEco(bergSolid ? [...L.world.solids, bergSolid] : L.world.solids, o, alcance),
     ecoCuerpos: () => ecoCuerposS1,
-    ecoSeres: () => [cuerpoDeObjeto(anacondaVista.figura.root), cuerpoDeObjeto(pigs.g)],
+    ecoSeres: () => [cuerpoDeObjeto(guardian.objeto), cuerpoDeObjeto(pigs.g)],
     cuerpoMira: () => walk.facing,
     trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
@@ -2006,7 +2007,7 @@ function frameFree(dt: number): void {
   if (c.busy) return;
   // Standing on the anaconda's back, she rides her (T40, D30).
   if (body.motion === "gravedad" && body.area === "anaconda") {
-    const d = anacondaVista.lleva(body.x, body.z);
+    const d = guardian.lleva(body.x, body.z);
     body = { ...body, x: body.x + d.x, z: body.z + d.z };
   }
   if ((climbCheck -= dt) <= 0) {
@@ -2331,8 +2332,8 @@ function frame(now: number): void {
   // The giant pig's gestation in the oak wood's nest (domain/cerdo.ts), and the piglet that walks out of it.
   const cerdoBefore = CERDO.k;
   CERDO.k = advanceCerdo(CERDO.k, dt, Number(settings.value.cerdoMinutes));
-  // K2: it is born only with the anaconda waiting at the nozzle's foot to receive it (until then, about to be born).
-  if (cerdoBefore < 1 && CERDO.k >= 1 && anacondaVista.recibe !== "espera") CERDO.k = 1 - 1e-6;
+  // K2, R9: it is born only with its guardian waiting to receive it (the Wendigo kneeling with its hand under the sphere).
+  if (cerdoBefore < 1 && CERDO.k >= 1 && guardian.recibe !== "espera") CERDO.k = 1 - 1e-6;
   // T66 (D72): the birth is a unique event: a camera cinematic (the clock sped up to fit it).
   if (cerdoBefore < 1 && CERDO.k >= 1 && !challenge) cineCerdo();
   // D104: the cinematic first replays its gestation, stage by stage (domain/cerdo-feto.ts); the birth waits for it.
@@ -2344,7 +2345,7 @@ function frame(now: number): void {
     const n = cerdos.length + 1;
     cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
     personaCerdo(n);
-    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando de la esfera de agua al mar. ${FORMA_HUMANA_EMBLEMAS ? "Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico" : "La anaconda lo ha recibido bajo el agua y lo ha ayudado a subir a la superficie jugando; desde ahora nada en su estela, en su forma de cerdo, jugando con ella en su guardia"}`, 12);
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando de la esfera de agua al mar. ${FORMA_HUMANA_EMBLEMAS ? "Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico" : guardian.id === "anaconda" ? "La anaconda lo ha recibido bajo el agua y lo ha ayudado a subir a la superficie jugando; desde ahora nada en su estela, en su forma de cerdo, jugando con ella en su guardia" : "El Wendigo lo ha recogido en la mano bajo la esfera y lo ha dejado en el mar; desde ahora nada tras sus talones, en su forma de cerdo, en su guardia"}`, 12);
   }
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
@@ -2355,8 +2356,7 @@ function frame(now: number): void {
   // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
   const minutosCerdo = Number(settings.value.cerdoMinutes);
   partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
-  wendigo.frame(dt);
-  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone, partoAhora);
+  guardian.update(dt, performance.now() / 1000, hour, CERDO.k < CERDO_LIFE.gone, partoAhora);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
   // D80: the sac is in the water globe; its line shows by the globe (in it, or anywhere near it).
@@ -2442,5 +2442,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, tratosS1, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, get area2() { return area2; }, enterArea2, leaveArea2, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, goToPerson, personasS1, get siguiendo() { return siguiendo.label; }, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, tratosS1, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, guardian, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, get area2() { return area2; }, enterArea2, leaveArea2, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, goToPerson, personasS1, get siguiendo() { return siguiendo.label; }, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

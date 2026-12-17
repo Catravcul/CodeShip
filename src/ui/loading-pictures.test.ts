@@ -1,3 +1,4 @@
+import { GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/data/guardian-emblema";
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "@modules/levels/data/levels";
 import { DESTINOS_COMPUERTA_AREA, PORTADAS, TITULO, portadaDe } from "./loading-pictures";
@@ -24,7 +25,8 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     expect(portadaDe("marino", "nave")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "planta")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");
-    expect(portadaDe("terrestre")!.guardian).toBe("anaconda");
+    // R9: the ice sanctuary's guardian is the one that receives the pig (the Wendigo; personajes.ts can swap it back).
+    expect(portadaDe("terrestre")!.guardian).toBe(GUARDIAN_DE_EMBLEMA_S1);
     expect(areas("sol")).toEqual(["fotosfera", "ring"]);
     // The 6 has no guardian yet, nor the 8 (D167: its protector is Berón's to define, pendientes.md I7).
     for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio" && q.id !== "sol"))

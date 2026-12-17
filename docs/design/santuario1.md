@@ -961,4 +961,42 @@ folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, 
 costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide
 4,6 m (el largo de una anaconda adulta) × la escala de la anaconda guardiana (≈776) ≈ 3,6 km
 (`modules/sanctuary-one/data/wendigo.ts`, `adapters/three/wendigo.ts`). Anda por el mar alrededor del santuario (radio
-2,7 km) y cada 150 s vuela 90 s con el grimorio. Pendiente R9: el nacimiento del lechón aún va con la anaconda.
+2,7 km) y cada 150 s vuela 90 s con el grimorio. Desde R9 (abajo) es quien recoge al cerdo: anda el anillo de la anaconda (950 m).
+
+### R9: el Wendigo recoge al emblema (Berón 2026-12-17 11:25)
+
+«En el glacial el nuevo guardián sería quien recoge al emblema, se supone que debemos poder hacer cambios fáciles entre
+emblemas y guardianes». **Un solo dato** decide quién recibe al cerdo: `GUARDIAN_DE_EMBLEMA_S1` en
+`modules/sanctuary-one/data/guardian-emblema.ts` (`"wendigo"`; `"anaconda"` la devuelve). Lo siguen solos: el censo
+(`PROTECTOR_S1`), la guardia común y la pareja K2 (`fauna/application/guardias.ts`: `GUARDIAS_S1`), el guardián de la
+escena (`adapters/three/guardian-s1.ts`: la interfaz `GuardianS1` —cabeza, `enGuardia`, `recibe`, `pisos`, `lleva`,
+`update`, `que`, `linea`— que cumplen la anaconda y el Wendigo), la portada de carga, los catálogos y las pruebas. El que
+no se elige no está en el glaciar (la anaconda vive en la selva).
+
+| Qué | Cómo (nuestro, ficción) |
+| --- | --- |
+| Su guardia | `domain/wendigo.ts`: anda el anillo de la anaconda (950 m, dentro de la calma del piteraq) a 40 m/s (Froude: un gigante anda más rápido, al acecho), una vuelta cada ~149 s; su cuerpo en el mar, la huella de sus pies (una zancada, 0,45 × 3,6 km); los cerdos nadan tras sus talones |
+| Recibir | Cuando el cerdo va a nacer (`vaARecibir`), sigue andando hasta su sitio más cercano a la esfera (`recepcionDe`, el de la prueba común) y espera de rodillas, la mano tendida bajo ella (sus brazos miden ~1 km); el cerdo nace solo con él esperando; luego sigue su ronda. No vuela mientras recibe |
+| Su figura de la librería | `fauna/data/morfologia/wendigo.ts` (el retrato de «Personajes»), seis conductas (`conductas-wendigo.ts`) y su comida (en el cuento, un hambre que no se sacia; aquí, come lo de todos) |
+
+Prueba: `domain/wendigo.test.ts`; la guardia y la pareja, `fauna/application/guardias.test.ts` (sin nombrar al guardián).
+
+## El polo de nuevo (2026-12-17 11:25)
+
+Berón: «en el glacial pedí que se reconstruyera de 0, pero parece que se han conservado casquetes y se ven planos o
+irreales en comparación a las nuevas estructuras… se puede proceder a poner en el centro las estructuras de las
+imágenes como las montañas… primero se recrea el polo y luego se posicionan los edificios-casa y globo de agua».
+Hecho el primer paso (recrear el polo); el segundo, recolocar, queda pendiente (R13).
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| **El macizo del centro** (`data/macizo.ts`, dibujo `adapters/three/s1-polo.ts`) | Svalbard: capas sedimentarias horizontales que dan montes de cima plana con repisas entre acantilados (Norwegian Polar Institute, «Geology of Svalbard»); el glaciar que baja por un lecho empinado se rompe en seracs y acaba en un frente que se desprende (Cuffey y Paterson 2010) | Un monte de 96 m en el agua libre al noroeste de la esfera (el mayor círculo que no toca casquete, polinia ni árbol: ~90 m): cima plana nevada, cuatro repisas que se ensanchan y se estrechan alrededor, acantilados de roca oscura en bandas con canales de nieve, y el glaciar hacia la esfera en seracs hasta un frente azul de 14 m. **Se pisa** (su cima y sus repisas: un `Ground` en `L.world`, con cajas bajo él para chocar con sus acantilados); se sube volando. Área del Mapa `hielo:Macizo` |
+| **Los casquetes, por su contorno real** | El hielo fijo y la banquisa tienen bordes rotos, una muesca de las olas en la línea del agua y el pie azul bajo ella; en el borde, crestas de hielo roto (WMO Sea-Ice Nomenclature) | Fuera las cajas de 5 m con borde en escalera: el contorno de sus lóbulos (marching squares), con cornisa de nieve, muesca, pie azul que asoma bajo el agua y montones de hielo roto en el borde; la costa, con su talud de grava y roca y cantos. Los suelos que se pisan son los mismos (a 0 m) |
+| **Hummocks y sastrugi** | Bloques de hielo roto apilados; crestas de nieve talladas por el viento (Filhol y Sturm 2015) | Esculpidos (antes, cajas) |
+
+**Nuestro**: el sitio, el tamaño y las alturas del macizo (los reales miden 500–1 000 m); la forma de las crestas.
+**Simplificaciones**: el macizo cabe bajo la esfera (que flota a 160 m); la banquisa se retira de su pie (7 témpanos
+menos); los casquetes siguen asomando 25 cm (el hielo real de varios años, igual). Coste: +5 llamadas de dibujo (−3 de
+las cajas) y ~90 000 triángulos.
+
+Capturas (iPhone 13): `docs/screenshots/polo-macizo.jpg`, `polo-casquete.jpg`, `polo-wendigo-recibe.jpg`.

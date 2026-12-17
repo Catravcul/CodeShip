@@ -13,7 +13,8 @@ describe("K9: la polinia y su banquisa en el mar del medio", () => {
   const de = (id: string) => B.filter((q) => q.model === id);
 
   it("tiene lo de una banquisa de verano real: témpanos de un año y plurianuales, placas, nilas, brash y panqueques al borde de la polinia", () => {
-    expect(de("banquisa-anual").length + de("banquisa-anual-grande").length).toBeGreaterThan(8);
+    // (Fewer since the massif of the middle took the north-west of the middle sea, Berón 2026-12-17.)
+    expect(de("banquisa-anual").length + de("banquisa-anual-grande").length).toBeGreaterThan(6);
     expect(de("banquisa-plurianual").length).toBeGreaterThan(1);
     expect(de("banquisa-placa").length).toBeGreaterThan(20);
     for (const id of ["nilas", "hielo-brash", "hielo-panqueque"]) expect(de(id).length, id).toBeGreaterThan(2);

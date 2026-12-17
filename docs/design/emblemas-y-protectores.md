@@ -11,7 +11,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
-| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el pangolín terrestre** (*Smutsia temminckii*) en la sabana del Serengeti (K7; antes, K5, el lemming de la tundra) | el globo de agua; su madriguera | la anaconda (`sanctuary-one/domain/anaconda.ts`), en el santuario de hielo; **el deinoterio** (*Deinotherium bozasi*) en la sabana (K7, nuestro, propuesto a Berón; antes el mamut) |
+| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el pangolín terrestre** (*Smutsia temminckii*) en la sabana del Serengeti (K7; antes, K5, el lemming de la tundra) | el globo de agua; su madriguera | **el Wendigo** (ficción, R9: `sanctuary-one/domain/wendigo.ts`; antes la anaconda, que vuelve cambiando `GUARDIAN_DE_EMBLEMA_S1` en `sanctuary-one/application/personajes.ts`), en el santuario de hielo; **el deinoterio** (*Deinotherium bozasi*) en la sabana (K7, nuestro, propuesto a Berón; antes el mamut) |
 | 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
 
@@ -316,7 +316,7 @@ esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son lo
 
 | Área | Emblema | Protector | Dónde nace (lo recibe) | Adulto |
 | --- | --- | --- | --- | --- |
-| 1 | el cerdo (217 m al nacer) | la anaconda | al pie de la boquilla del globo de agua | 1 242 m |
+| 1 | el cerdo (217 m al nacer) | el Wendigo (R9; antes la anaconda) | de rodillas en su anillo, la mano tendida bajo la esfera de agua | ~800 m |
 | 1 · sabana (K7) | el pangolín terrestre (116 m al nacer) | el deinoterio | junto a su madriguera (`MADRIGUERA_PANGOLIN`); va bajo su vientre | 388 m |
 | 2 · nave | el cangrejo herradura (larva 2,7 m) | el kraken | junto al agujero negro | 466 m |
 | 2 · fondo | el pez borrón (larva) | el Ichthyotitan | su nido (`NIDO_BORRON`) | 233 m |

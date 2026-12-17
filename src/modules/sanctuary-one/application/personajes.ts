@@ -9,12 +9,14 @@ import { AREA2_S1 } from "../data/segunda-area";
  * EL CENSO DE «PERSONAJES» DEL SANTUARIO 1 (D153, T116; tasks/application/personajes.ts): de sus registros, nunca a mano.
  * Su personal (`STAFF`, menos los que oculta overrides.ts), sus maestros (`MAESTROS_S1`, en su forma humana; su id es su
  * nombre, como en la escena), el emblema, el cerdo, en su forma animal (el de la gestación del globo) y en la humana
- * (cada cerdo nacido, miembro con su jornada: `cerdos`), y su protector, la anaconda. K7 (D163; antes K5, la tundra):
+ * (cada cerdo nacido, miembro con su jornada: `cerdos`), y su protector (`GUARDIAN_DE_EMBLEMA_S1`: el Wendigo desde R9; antes, la anaconda). K7 (D163; antes K5, la tundra):
  * y los de su segunda área, la de `data/segunda-area.ts` (hoy la sabana del Serengeti): su emblema, el pangolín
  * terrestre, y su guardián, el deinoterio.
  */
 export const EMBLEMA_S1 = { id: "emblema:cerdo", nombre: "El cerdo (emblema)", especie: "cerdo" } as const;
-export const PROTECTOR_S1 = { id: "protector:anaconda", nombre: "La anaconda (protectora)", especie: "anaconda" } as const;
+import { GUARDIANES_S1, GUARDIAN_DE_EMBLEMA_S1, type GuardianS1Id } from "../data/guardian-emblema";
+export { GUARDIANES_S1, GUARDIAN_DE_EMBLEMA_S1, type GuardianS1Id };
+export const PROTECTOR_S1: (typeof GUARDIANES_S1)[GuardianS1Id] = GUARDIANES_S1[GUARDIAN_DE_EMBLEMA_S1];
 /** K7: the emblem and the guardian of the 1's second area (its biome's data; nuestro, propuesto a Berón). */
 export const EMBLEMA_AREA2_S1 = AREA2_S1.emblema.personaje;
 export const GUARDIAN_AREA2_S1 = AREA2_S1.protector.personaje;

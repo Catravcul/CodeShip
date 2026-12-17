@@ -3,7 +3,7 @@ import { enlaceDe, type EntradaCatalogo } from "../domain/catalogo";
 import type { AreaCatalogo } from "./en-escena";
 import { fichaEspecie } from "./fichas";
 import { LOBES_SOURCE, STAFF_SOURCE, TOWERS, CAP_NAME } from "@modules/sanctuary-one/data/site";
-import { censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { censoS2, censoS3 } from "@modules/aerial-sanctuary/application/personajes";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
@@ -61,7 +61,7 @@ const EMBLEMAS_DOC = "docs/design/emblemas-y-protectores.md";
 const AREA2_DOC = "docs/design/santuario1-sabana.md";
 
 // ── Santuario 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────
-const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca-anillada", "morsa", "orca", "beluga", "ballena", "arao", "gaviota-marfil", "pinguino", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", "anaconda", "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
+const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca-anillada", "morsa", "orca", "beluga", "ballena", "arao", "gaviota-marfil", "pinguino", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", PROTECTOR_S1.especie, "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
 const S1_HUMANOS = ["Linduarda", "Lizmibet", "Goluis", "Panterilia", "Gohageneis", "Irosene", "JefeConstruccion", "Andrea", "Nesvitor", "Amykhuz", "Karen", "Alicita", "Ducristin", "Josedrilo", "Maite", "Shalva", "Adaguchi", "Gallarle", "Julian", "Fausto", "David", "Adonis", "Yulo", "Lale", "Ivelyna", "Luciana", "Malena", "Consol", "Fernando", "Kushal", "Nevaeh", "Sadhguru", "Neo"];
 const S1_MAESTROS = ["La gallina", "La vaca", "La oveja", "La cabra", "El pato", "El pavo", "El conejo", "El visón", "El zorro ártico", "El ratón", "La rata", "La cobaya", "El beagle", "El macaco"];
 const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNorte", "Glaciar", "Costa"];
@@ -108,7 +108,8 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...S1_HUMANOS.map((id) => humano(id, STAFF_SOURCE)),
     ...S1_MAESTROS.map((id) => criatura(id, MAESTROS_S1_DOC)),
     criatura("emblema:cerdo", "docs/design/cerdo-gigante.md"),
-    criatura("protector:anaconda", EMBLEMAS_DOC),
+    // R9: the guardian that receives the pig (the Wendigo; `GUARDIAN_DE_EMBLEMA_S1` swaps it back to the anaconda).
+    criatura(PROTECTOR_S1.id, PROTECTOR_S1.especie === "wendigo" ? "docs/design/santuario1.md" : EMBLEMAS_DOC),
     ...["servicios", "entrenamiento", "ciencias", "produccion", "campos"].map((id) => {
       const t = porId(TOWERS, id);
       return entrada("sitio", id, t ? `Edificio-árbol: ${t.building}` : id, "licencia", t?.source ?? "", "docs/design/santuario1.md");

@@ -1,3 +1,4 @@
+import { GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/data/guardian-emblema";
 import type { LevelId } from "@modules/levels/data/levels";
 import type { DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { Guardian } from "./loading-guardians";
@@ -507,7 +508,7 @@ const S8_RING = `
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
-    { area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 },
+    { area: "santuario", nombre: "El santuario de hielo", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1 },
     { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
   ],

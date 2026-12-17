@@ -177,6 +177,7 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   umbellula: A("tentaculos-a-boca", "animales pequeños y nieve marina", real("Wikipedia, Umbellula")),
   bathypathes: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Antipatharia")),
   keratoisis: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Isididae")),
+  wendigo: A("comer-con-manos", "lo que comen todos en el santuario (en el cuento, un hambre que nunca se sacia; ficción)", supuesto("Wikipedia, «Wendigo»; R9, nuestro")),
   kraken: A("brazos-pico", "lo que coge con los brazos (un pulpo gigante)", supuesto("como el pulpo: Mather 2008; el kraken es ficción")),
   // K7: la sabana del Serengeti, la segunda área del 1 (santuario1-sabana.ts)
   nu: A("pastar-rumiar", "hierba corta y tierna de las llanuras", ADW("Connochaetes taurinus")),

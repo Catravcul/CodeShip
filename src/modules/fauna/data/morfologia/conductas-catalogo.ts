@@ -6,6 +6,7 @@ import { CONDUCTAS_S3_MAMIFEROS } from "./conductas-s3-mamiferos";
 import { CONDUCTAS_S3_AVES } from "./conductas-s3-aves";
 import { CONDUCTAS_S3_GALAPAGOS } from "./conductas-s3-galapagos";
 import { CONDUCTAS_DRAGON } from "./conductas-dragon";
+import { CONDUCTAS_WENDIGO } from "./conductas-wendigo";
 import { CONDUCTAS_ANACONDA } from "./conductas-anaconda";
 import { CONDUCTAS_MALAMUTE } from "./conductas-malamute";
 import { CONDUCTAS_CERDO } from "./conductas-cerdo";
@@ -28,7 +29,7 @@ import type { Categoria, Conducta } from "./conductas";
  * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`; T72, los nuevos: `conductas-s2-mas.ts`); y la
  * fauna de la selva amazónica del 1, Mamirauá (`conductas-selva.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_SABANA, ...CONDUCTAS_SELVA];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_WENDIGO, ...CONDUCTAS_SABANA, ...CONDUCTAS_SELVA];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

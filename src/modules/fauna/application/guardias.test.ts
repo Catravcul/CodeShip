@@ -3,6 +3,7 @@ import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, re
 import { CERCA_MAXIMA, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, juntoMaximo, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
 import { GUARDIAN_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
+import { EMBLEMA_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 
@@ -15,7 +16,7 @@ describe("D166: la guardia de todos los protectores", () => {
   it("cada nivel jugable tiene su censo de «Personajes» o dice que aún no lo tiene; todos los de hoy, con sus protectores", () => {
     for (const l of LEVELS) expect(l.id in CENSOS, l.id).toBe(true);
     const ids = protectores().map((p) => p.id);
-    expect(ids).toEqual(expect.arrayContaining(["protector:anaconda", "protector:kraken", "protector:ichthyotitan", "protector:dragon", "protector:quetzalcoatlus"]));
+    expect(ids).toEqual(expect.arrayContaining([PROTECTOR_S1.id, "protector:kraken", "protector:ichthyotitan", "protector:dragon", "protector:quetzalcoatlus"]));
   });
   it("ningún protector sin su guardia registrada", () => {
     const sin = protectores().filter((p) => !GUARDIAS[p.id]).map((p) => p.id);
@@ -82,8 +83,8 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
       expect(tarde.cerca, "sin tocarlo, ciclos después").toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
     }, 240_000);
   }
-  it("una fila de crías (los cerdos tras la anaconda): la segunda y la tercera, más atrás, tampoco la tocan ni atraviesan nada", () => {
-    const p = emblemasAdultos().find((q) => PAREJAS[q.id]?.protector === "protector:anaconda");
+  it("una fila de crías (los cerdos tras su guardián del 1: el Wendigo, R9): la segunda y la tercera, más atrás, tampoco lo tocan ni atraviesan nada", () => {
+    const p = emblemasAdultos().find((q) => q.id === EMBLEMA_S1.id && PAREJAS[q.id]?.protector === PROTECTOR_S1.id);
     expect(p).toBeDefined();
     if (!p) return;
     const e = PAREJAS[p.id]!;

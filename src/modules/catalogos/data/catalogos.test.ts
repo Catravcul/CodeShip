@@ -1,3 +1,4 @@
+import { PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -33,7 +34,7 @@ describe("D176: los catálogos de cada santuario están al día con su escena", 
 
   it("lo que se mira de verdad: especies, sitios y personajes de cada área", () => {
     const tiene = (a: AreaCatalogo, tipo: string, id: string) => CATALOGOS[a].some((e) => e.tipo === tipo && e.id === id);
-    expect(tiene("s1", "especie", "anaconda")).toBe(true);
+    expect(tiene("s1", "especie", PROTECTOR_S1.especie)).toBe(true);
     expect(tiene("s1", "personaje", "Linduarda")).toBe(true);
     expect(tiene("s2-nave", "especie", "kraken")).toBe(true);
     expect(tiene("s2-fondo", "sitio", "volcan")).toBe(true);

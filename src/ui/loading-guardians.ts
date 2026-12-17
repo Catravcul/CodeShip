@@ -2,12 +2,12 @@
  * A7 (Berón 2026-12-14 21:44: «las imágenes de portada… a pantalla completa, con los guardianes dibujados fuera del
  * marco, envolviéndolo»): the frame of a sanctuary's cover and its guardian wrapped round it, drawn for the screen's
  * size (w × h px): the picture fills the frame; the guardian's body weaves over and under the frame's edge, out of it.
- * S1: the anaconda; S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
+ * S1: the Wendigo on the glacier (R9; the anaconda in the selva); S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
  * lightning; the second parts' guardians (D163; A7, Berón 2026-12-15: «imagen por área de sanctuary»): the island's
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
  * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
+export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -369,7 +369,84 @@ function deinoterio(f: F, w: number, h: number): string {
   return `<g class="ld-guardian-deinoterio">${s}</g>`;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, kraken, dragon, quetzalcoatlus, ichthyotitan, deinoterio };
+/**
+ * S1's glacier (R9), the Wendigo: gaunt and hunched, it stands in the right margin, taller than the picture; its
+ * deer's skull with the wide antlers leans over the top margin and one long clawed arm reaches down across the
+ * picture's corner; its tail curls in the bottom margin.
+ */
+function wendigo(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const piel = "#5b4444";
+  const oscuro = "#2e2626";
+  const hueso = "#e4dccd";
+  const asta = "#3b2e22";
+  const borde = "#00000066";
+  const x1 = f.x + f.w;
+  const g = Math.max(10, Math.min(w * 0.06, 46));
+  // Its spine, from the hips by the bottom right corner, hunched over the picture's right edge, up to the neck.
+  const cadera = { x: Math.min(w - g, x1 + g * 0.6), y: m.yb + m.abajo * 0.35 };
+  const hombro = { x: x1 - g * 0.4, y: f.y + f.h * 0.15 };
+  const cabeza = { x: x1 - g * 2.2, y: f.y - Math.max(m.arriba, 60) * 0.4 };
+  let s = "";
+  const linea = (pts: { x: number; y: number }[], grosor: number, color: string) => {
+    const c = curva(pts);
+    s += trazo(c, grosor * 0.7, grosor, color, oscuro);
+  };
+  // The legs: digitigrade, bent, down into the bottom margin.
+  for (const k of [-1, 1]) {
+    const pie = { x: cadera.x + k * g * 0.9, y: Math.min(h - g * 0.3, m.yb + m.abajo * 0.92) };
+    linea([cadera, { x: cadera.x + k * g * 0.5 - g * 0.8, y: (cadera.y + pie.y) / 2 }, { x: pie.x + g * 0.3, y: pie.y - g * 0.9 }, pie], g * 0.45, oscuro);
+  }
+  // The tail, long and thin, curling along the bottom margin, with its tuft.
+  const cola = [cadera, { x: cadera.x - g * 2, y: cadera.y + m.abajo * 0.3 }, { x: w * 0.45, y: m.yb + m.abajo * 0.7 }, { x: w * 0.2, y: m.yb + m.abajo * 0.5 }, { x: w * 0.1, y: m.yb + m.abajo * 0.75 }];
+  linea(cola, g * 0.18, piel);
+  const fin = cola[cola.length - 1]!;
+  for (let i = 0; i < 7; i++) s += `<path d="M${r1(fin.x)} ${r1(fin.y)} l${r1(-g * 0.6 + i * g * 0.15)} ${r1(g * 0.5 + (i % 2) * g * 0.2)}" stroke="#181515" stroke-width="${r1(g * 0.12)}" stroke-linecap="round"/>`;
+  // The trunk: the spine and the ribs showing through.
+  linea([cadera, { x: x1 + g * 1.1, y: f.y + f.h * 0.6 }, hombro], g * 0.9, piel);
+  for (let i = 0; i < 6; i++) {
+    const t = 0.35 + i * 0.09;
+    const y = cadera.y + (hombro.y - cadera.y) * t;
+    const x = cadera.x + (hombro.x - cadera.x) * t + g * 0.5;
+    s += `<path d="M${r1(x - g * 0.6)} ${r1(y)} q${r1(g * 0.45)} ${r1(g * 0.25)} ${r1(g * 0.9)} 0" stroke="#7a3a36" stroke-width="${r1(g * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  }
+  // The arms: very long; the near one reaches down over the picture's corner, four hooked claws.
+  const mano = { x: x1 - f.w * 0.28, y: f.y + f.h * 0.72 };
+  linea([hombro, { x: x1 - g * 0.2, y: f.y + f.h * 0.42 }, { x: x1 - f.w * 0.15, y: f.y + f.h * 0.6 }, mano], g * 0.3, oscuro);
+  for (let i = 0; i < 4; i++) s += `<path d="M${r1(mano.x)} ${r1(mano.y)} q${r1(-g * 0.3 + i * g * 0.2)} ${r1(g * 0.6)} ${r1(-g * 0.1 + i * g * 0.22)} ${r1(g * 0.95)}" stroke="#101010" stroke-width="${r1(g * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  linea([hombro, { x: x1 + g * 1.4, y: f.y + f.h * 0.35 }, { x: Math.min(w - g * 0.4, x1 + g * 1.6), y: f.y + f.h * 0.75 }], g * 0.26, oscuro);
+  // The black mane over the neck and shoulders.
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11;
+    const x = hombro.x + (cabeza.x - hombro.x) * t * 0.8;
+    const y = hombro.y + (cabeza.y - hombro.y) * t * 0.8;
+    s += `<path d="M${r1(x)} ${r1(y)} l${r1(g * (0.2 + 0.4 * ((i * 7) % 3) / 2))} ${r1(g * 0.9)}" stroke="#181515" stroke-width="${r1(g * 0.22)}" stroke-linecap="round"/>`;
+  }
+  linea([hombro, { x: (hombro.x + cabeza.x) / 2 + g * 0.3, y: (hombro.y + cabeza.y) / 2 }, cabeza], g * 0.4, "#181515");
+  // The deer's skull, the dark sockets with their cold glint, the teeth; the wide antlers with their tines.
+  const H = g * 1.1;
+  let cab = `<path d="M${r1(-H * 0.5)} ${r1(-H * 0.45)} Q${r1(H * 0.2)} ${r1(-H * 0.7)} ${r1(H * 0.45)} ${r1(-H * 0.2)} L${r1(H * 0.15)} ${r1(H * 1.1)} Q0 ${r1(H * 1.25)} ${r1(-H * 0.15)} ${r1(H * 1.1)} Z" fill="${hueso}" stroke="${borde}" stroke-width="2"/>`;
+  cab += `<ellipse cx="${r1(-H * 0.2)}" cy="${r1(-H * 0.1)}" rx="${r1(H * 0.13)}" ry="${r1(H * 0.17)}" fill="#120c08"/><ellipse cx="${r1(H * 0.18)}" cy="${r1(-H * 0.1)}" rx="${r1(H * 0.13)}" ry="${r1(H * 0.17)}" fill="#120c08"/>`;
+  cab += `<circle cx="${r1(-H * 0.2)}" cy="${r1(-H * 0.12)}" r="${r1(H * 0.04)}" fill="#9ad8e8"/><circle cx="${r1(H * 0.18)}" cy="${r1(-H * 0.12)}" r="${r1(H * 0.04)}" fill="#9ad8e8"/>`;
+  for (let i = 0; i < 5; i++) cab += `<path d="M${r1(-H * 0.12 + i * H * 0.06)} ${r1(H * 0.95)} l0 ${r1(H * 0.14)}" stroke="#d8cfbe" stroke-width="${r1(H * 0.04)}"/>`;
+  for (const k of [-1, 1]) {
+    const bx = k * H * 0.3;
+    const by = -H * 0.45;
+    const tx = k * H * 2.1;
+    const ty = -H * 1.5;
+    cab += `<path d="M${r1(bx)} ${r1(by)} Q${r1(k * H * 1.2)} ${r1(-H * 0.6)} ${r1(tx)} ${r1(ty)}" stroke="${asta}" stroke-width="${r1(H * 0.14)}" fill="none" stroke-linecap="round"/>`;
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const px = bx + (tx - bx) * t;
+      const py = by + (ty - by) * t - H * 0.25 * Math.sin(Math.PI * t);
+      cab += `<path d="M${r1(px)} ${r1(py)} l${r1(k * H * 0.12)} ${r1(-H * (0.4 + 0.1 * i))}" stroke="${asta}" stroke-width="${r1(H * 0.08)}" stroke-linecap="round"/>`;
+    }
+  }
+  s += `<g transform="translate(${r1(cabeza.x)} ${r1(cabeza.y)}) rotate(-12)">${cab}</g>`;
+  return `<g class="ld-guardian-wendigo">${s}</g>`;
+}
+
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, quetzalcoatlus, ichthyotitan, deinoterio };
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

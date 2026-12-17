@@ -323,9 +323,9 @@ const SELVA_P: Proteccion = {
 
 /**
  * El polo (escenario `polo`, el estrecho de Hinlopen): una esfera alrededor del centro del trozo que cabe sus seis
- * secciones (la más lejana, Alkefjellet, a ~525 m) y su fauna; el tope, en el borde de lo que se pisa (700 m).
+ * secciones (la más lejana, Alkefjellet, a ~525 m), su fauna y sus hábitats (el nunatak y las madrigueras, a ≤ 640 m); el tope, en el borde de lo que se pisa (700 m).
  */
-export const LIMITE_POLO: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 620, bandaAviso: 40, bandaGiro: 40, giroMax: 0.6 };
+export const LIMITE_POLO: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 650, bandaAviso: 25, bandaGiro: 25, giroMax: 0.8 };
 
 const POLO_P: Proteccion = {
   id: "polo",

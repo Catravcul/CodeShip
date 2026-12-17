@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
 import { ESTACIONES, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
-import { agua as aguaPolo, frenteGlaciar, lugar, suelo as sueloPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
+import { agua as aguaPolo, bordeAlkefjellet, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
+import { enGuaridaOso, guaridaOso, madriguerasZorro, respiraderos } from "@modules/polo/domain/habitats";
 import { COMPARTIMENTOS_POLO, SECCIONES_POLO, type SeccionPolo } from "@modules/polo/domain/secciones";
 import { solReal } from "@modules/polo/domain/sol";
 import type { Ventana } from "@modules/compartimentos/domain/compartimentos";
@@ -19,6 +20,8 @@ import {
   alkefjelletArte,
   banquisaArte,
   detalleSeccion,
+  floraArte,
+  habitatsArte,
   glaciarArte,
   icebergsArte,
   lejosArte,
@@ -45,7 +48,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   const NIEBLA = 0.00045;
   scene.fog = new THREE.FogExp2(0xbcd3e2, NIEBLA);
   let estacion: Estacion = ESTACIONES[0]!;
-  const opciones = () => ({ charcasLiquidas: estacion.charcasLiquidas, araosEnCornisa: estacion.araosEnCornisa });
+  const opciones = () => ({ charcasLiquidas: estacion.charcasLiquidas, araosEnCornisa: estacion.araosEnCornisa, guaridas: estacion.guaridas, nidosGaviota: estacion.nidosGaviota });
 
   const hemi = new THREE.HemisphereLight(0xdfeefa, 0x3a5468, 1.1);
   const sol = new THREE.DirectionalLight(0xfff1dc, 2.4);
@@ -69,20 +72,24 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   scene.add(agua.root, tempanosArte(), tempanosLejos(), icebergsArte(), glaciarArte(), playaArte(), lejosArte());
   let banquisa = banquisaArte(estacion.charcasLiquidas);
   let roca = alkefjelletArte(estacion.araosEnCornisa);
-  scene.add(banquisa, roca);
+  let habitats = habitatsArte(estacion);
+  let flora = floraArte(estacion.flora);
+  scene.add(banquisa, roca, habitats, flora);
   const colonia = new Colonia();
   const cascadas = new Cascadas();
   const calving = new Desprendimiento();
   scene.add(colonia.root, cascadas.root, calving.root);
   function aplicarEstacion(e: Estacion): void {
     estacion = e;
-    for (const m of [banquisa, roca]) {
+    for (const m of [banquisa, roca, habitats, flora]) {
       scene.remove(m);
       m.traverse((n) => (n as THREE.Mesh).geometry?.dispose());
     }
     banquisa = banquisaArte(e.charcasLiquidas);
     roca = alkefjelletArte(e.araosEnCornisa);
-    scene.add(banquisa, roca);
+    habitats = habitatsArte(e);
+    flora = floraArte(e.flora);
+    scene.add(banquisa, roca, habitats, flora);
     colonia.root.visible = e.araosEnCornisa;
     cascadas.root.visible = e.cascadas;
     abrir(seccion);
@@ -92,7 +99,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   avatar.f.root.scale.setScalar(0.94);
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
-  const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()) }, avatar);
+  const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, avatar);
   // She starts on the pack's edge, looking north-east over the strait to the bergs (the photos' view).
   paseo.poner(-170, 210, Math.atan2(-(250 + 170), -(-330 - 210)));
 
@@ -158,6 +165,10 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     { id: "berg:alas", label: "El iceberg de las dos alas", desc: "Dos alas de hielo turquesa con agua entre ellas", x: berg("alas").x, z: berg("alas").z, r: 30, cat: "Icebergs" },
     { id: "berg:torres", label: "El iceberg de las dos torres", desc: "Dos torres de hielo glaciar azul de 36 m", x: berg("torres").x, z: berg("torres").z, r: 40, cat: "Icebergs" },
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
+    { id: "guarida-oso", label: "La guarida de parto del oso", desc: "El ventisquero al pie de Alkefjellet con su túnel y su cámara: se entra a pie (en primavera, la osa y sus oseznos a la puerta)", x: guaridaOso().x, z: guaridaOso().z, r: 14, cat: "Hábitats" },
+    { id: "respiraderos", label: "Los respiraderos de las focas", desc: "Los agujeros que la foca anillada mantiene abiertos en la banquisa con sus garras; en primavera, sus guaridas de nieve encima", x: respiraderos()[0]!.x, z: respiraderos()[0]!.z, r: 6, cat: "Hábitats" },
+    { id: "nunatak", label: "El nunatak de las gaviotas marfil", desc: "La roca que asoma del casquete tras el frente: allí anidan en verano", x: 612, z: -105, r: 26, cat: "Hábitats" },
+    { id: "madrigueras", label: "Las madrigueras del zorro", desc: "En la pedrera bajo los araos, con varias bocas y más verde encima", x: madriguerasZorro()[1]!.x, z: madriguerasZorro()[1]!.z, r: 8, cat: "Hábitats" },
     { id: "oso", label: "El oso polar", desc: "Donde ronda el oso de esta sección (si hay uno)", x: 0, z: 0, r: 4, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -167,7 +178,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
 
   function ponerJunto(x: number, z: number, r: number): void {
     // Beside it on something to stand on (ice or land), facing it; else in the water by it.
-    for (const rr of [r, r + 10, r + 25, r + 50, r + 90])
+    for (const rr of [r, r * 0.5, r + 10, r + 25, r + 50, r + 90])
       for (let i = 0; i < 16; i++) {
         const px = x + Math.cos(i * 0.39) * rr;
         const pz = z + Math.sin(i * 0.39) * rr;
@@ -219,7 +230,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `Polo · ${seccion.nombre} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : nombreLugar[lugar(paseo.x, paseo.z)]} · ${estacion.id === "verano" ? "verano" : "otoño"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      `Polo · ${seccion.nombre} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => SITIOS,
     ir(id: string) {
       const e = ESTACIONES.find((q) => `estacion:${q.id}` === id);
@@ -242,6 +253,15 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
           const q = fauna.donde("oso-polar");
           if (q) ponerJunto(q.x, q.z, 35);
         } else ponerJunto(p.x, p.z, 35);
+      } else if (id === "guarida-oso") {
+        // On the talus 70 m north of the drift, looking south at its mouth: a mother with cubs charges inside ~60 m
+        // (Bear ataqueM 30 ×2 outdoors), so in spring you watch from here; the rest of the year the den is empty.
+        // (South of the den the cliff foot bends away west, so the talus runs on north.)
+        const G = guaridaOso();
+        const z = G.z - 70;
+        paseo.poner(bordeAlkefjellet(z) - 4, z, Math.PI);
+      } else if (id === "nunatak") {
+        paseo.poner(640, -60, Math.atan2(640 - 612, -60 + 105));
       } else if (id === "torellneset") {
         paseo.poner(TORELLNESET.x - 90, TORELLNESET.z - 20, -Math.PI / 2 - 0.2);
       } else {

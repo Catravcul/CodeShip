@@ -86,3 +86,33 @@ describe("el polo por compartimentos", () => {
     }
   });
 });
+
+import { guaridaOso, ventisquero, respiraderos, nidosGaviota, madriguerasZorro } from "./habitats";
+import { techo } from "./hielo";
+
+describe("donde vive cada animal", () => {
+  it("la guarida del oso: se entra a pie desde fuera del ventisquero hasta su cámara, con techo", () => {
+    const G = guaridaOso();
+    const V = ventisquero();
+    const O = { charcasLiquidas: false };
+    let antes = suelo(V.x + V.ancho / 2 + 3, G.z, O)!;
+    for (let x = V.x + V.ancho / 2 + 3; x > G.x; x -= 0.25) {
+      const g = suelo(x, G.z, O)!;
+      expect(Math.abs(g - antes), `x=${x.toFixed(2)}`).toBeLessThan(0.45);
+      antes = g;
+    }
+    expect(techo(G.x, G.z)! - suelo(G.x, G.z, O)!).toBeGreaterThan(1.9);
+    // Beside the tunnel, the drift is a wall.
+    expect(suelo(G.x + 1, G.z + G.tunelAncho * 2, O)! - suelo(G.x + 1, G.z, O)!).toBeGreaterThan(1.5);
+  });
+  it("hay respiraderos de foca en la banquisa: agua por el hueco; en primavera, guaridas encima", () => {
+    expect(respiraderos().length).toBeGreaterThanOrEqual(8);
+    const r = respiraderos()[0]!;
+    expect(suelo(r.x, r.z, { charcasLiquidas: false })!).toBeLessThan(-5);
+    expect(lugar(r.x + 3, r.z) === "banquisa" || lugar(r.x - 3, r.z) === "banquisa").toBe(true);
+  });
+  it("nidos de gaviota marfil en el nunatak y madrigueras de zorro en la pedrera", () => {
+    for (const n of nidosGaviota()) expect(lugar(n.x, n.z)).toBe("glaciar");
+    for (const m of madriguerasZorro()) expect(lugar(m.x, m.z)).toBe("pedrera");
+  });
+});

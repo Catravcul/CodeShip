@@ -87,3 +87,14 @@ describe("manadas y seguridad (Berón 2026-12-17 16:32)", () => {
     }
   });
 });
+
+describe("cada familia con su padre y sus crías (Berón 2026-12-17 21:03)", () => {
+  it("en cada hogar hay crías, y cada familia de la manada tiene un padre (en casa o fuera, con su nombre)", () => {
+    for (const h of hogaresPolo()) {
+      expect(h.miembros.some((m) => m.escala < 1), `${h.especie}: sin crías`).toBe(true);
+      const enCasa = h.miembros.filter((m) => /^padre/.test(m.rol)).length * h.manada.familias;
+      const fuera = h.fuera.flatMap((f) => [f, ...(f.grupo ?? [])]).filter((m) => /^padre/.test(m.rol)).length;
+      expect(enCasa + fuera, `${h.especie}: padres para ${h.manada.familias} familias`).toBeGreaterThanOrEqual(h.manada.familias);
+    }
+  });
+});

@@ -12,8 +12,8 @@ import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaLengai } from "./lengai-fauna";
-import { LIMITE_LENGAI, PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
-import { giroCirculos, nieblaCirculos, nivelCirculos, vueltaCirculos, type NivelCirculos } from "@modules/protecciones/domain/bosque-en-circulos";
+import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { Hierba, acaciasArte, baobabArte, charcaArte, detalleSeccion, discoSol, hogaresArte, kopjesArte, lejosArte, madrigueraArte, sueloArte, termiterosArte, volcanArte } from "./adapters/three/lengai-arte";
 
 /**
@@ -106,24 +106,29 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   abrir(seccion);
   aplicarEstacion(estacion);
 
-  // --- The barrier: the heat haze and the mirage (protecciones.ts LIMITE_LENGAI, the same circling as the selva's) ---
-  const textosBarrera = PROTECCIONES_SANTUARIOS.find((q) => q.id === "lengai")!.textos!.lado;
-  let nivelAntes: NivelCirculos = 0;
-  let antes = { x: paseo.x, z: paseo.z };
+  // --- The barrier: the savanna's own storm (Berón 17:34, the pole: «la barrera debería ser la ventisca»), the dust storm
+  // at the edge (protecciones.ts LIMITE_LENGAI): it pushes her back harder the nearer she gets and never lets her reach
+  // the edge, on the ground and in the air (it has a roof: a sphere), and the dust fills the screen. ---
+  const polvo = new ProteccionEscena("lengai", scene, (x, z) => Math.max(sueloLengai(x, z, opciones()) ?? 0, aguaLengai(x, z, opciones()) ?? -Infinity), Math.min(2, window.devicePixelRatio || 1), (t, sec) => o.say(t, sec));
   let calima = 0;
+  let antes = { x: paseo.x, z: paseo.z };
+  const r0 = (x: number, z: number) => Math.hypot(x - LIMITE_LENGAI.centro.x, z - LIMITE_LENGAI.centro.z);
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
-    if (Math.hypot(p.x - antes.x, p.z - antes.z) > 0.005) paseo.yaw += giroCirculos(LIMITE_LENGAI, p) * dt;
-    calima = nieblaCirculos(LIMITE_LENGAI, p);
-    const v = vueltaCirculos(LIMITE_LENGAI, p);
-    if (v) {
-      paseo.poner(v.x, v.z, v.yaw);
-      if (paseo.volando) paseo.y = v.y;
+    calima = polvo.frame(dt, p).tapa;
+    const q = polvo.empujar(p, dt);
+    // Carried by the wind, but not into a wall (a boulder, the baobab): there the wall holds her and she goes no further out.
+    const g = sueloLengai(q.x, q.z, opciones());
+    if (paseo.volando || (g !== undefined && g - paseo.y < 0.6)) {
+      paseo.x = q.x;
+      paseo.z = q.z;
+    } else if ((q.x !== p.x || q.z !== p.z) && r0(p.x, p.z) > r0(antes.x, antes.z)) {
+      paseo.x = antes.x;
+      paseo.z = antes.z;
     }
-    const n = v ? 3 : nivelCirculos(LIMITE_LENGAI, { x: paseo.x, y: paseo.y, z: paseo.z });
-    if (n > nivelAntes) o.say(textosBarrera[n as 1 | 2 | 3], 4);
-    nivelAntes = v ? 1 : n;
     antes = { x: paseo.x, z: paseo.z };
+    if (paseo.volando && q.y < paseo.y) paseo.y = q.y;
+    polvo.mecer(o.camera, paseo.yaw);
   }
 
   let t = 0;
@@ -173,12 +178,12 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       disco.frame(cam, solAhora.dir, solAhora.altura);
       charca.frame(scene.background as THREE.Color);
       volcan.frame(t);
-      // The heat haze: the dust thickens to a pale wall with no horizon.
+      // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
-      f.density = NIEBLA + (0.05 - NIEBLA) * calima;
+      f.density = NIEBLA + (0.03 - NIEBLA) * calima;
       if (calima > 0) {
-        f.color.lerp(new THREE.Color(0xe6d6b4), calima);
-        (scene.background as THREE.Color).lerp(new THREE.Color(0xe6d6b4), calima);
+        f.color.lerp(new THREE.Color(0xb89466), calima);
+        (scene.background as THREE.Color).lerp(new THREE.Color(0xb89466), calima);
       }
       const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {

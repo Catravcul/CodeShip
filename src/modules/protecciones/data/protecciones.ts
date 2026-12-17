@@ -374,37 +374,61 @@ const POLO_P: Proteccion = {
   tormenta: { tipo: "nieve", vetas: [1, 1, 1], velo: [0.88, 0.91, 0.95], caida: 0.35, rapidez: 1.8, largo: 0.16 },
 };
 
-// ── El santuario 1, la sabana recreada (Ol Doinyo Lengai): la calima y el espejismo ─────────────────────────────────────────
+// ── El santuario 1, la sabana recreada (Ol Doinyo Lengai): la tormenta de polvo ─────────────────────────────────────────
 
 /**
  * La sabana recreada (escenario `lengai`, los kopjes de Gol con el volcán al fondo): una esfera alrededor del centro que
- * cabe sus cinco secciones y los hogares de sus familias (el más lejano, a ~500 m); lo que se pisa llega a 900 m.
+ * cabe sus cinco secciones y los hogares de sus familias (el más lejano, a ~500 m); lo que se pisa llega a 900 m. Como la
+ * ventisca del polo (Berón 2026-12-17 17:34: la barrera de cada escenario es su propia tormenta, no la de caminar en
+ * círculos de la selva): la tormenta de polvo de la sabana empuja de vuelta, más cuanto más cerca, con techo por encima
+ * del kopje grande y de la columna que se ve del volcán (que está fuera, a ~6,7 km, solo dibujado).
  */
-export const LIMITE_LENGAI: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 640, bandaAviso: 30, bandaGiro: 30, giroMax: 0.8 };
+export const LIMITE_LENGAI: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 640,
+  bandaAviso: 25,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 45,
+  techoCalma: 400,
+  bandaTecho: 110,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.45,
+  pasoTorbellino: 55,
+  anchoTorbellino: 12,
+};
 
 const LENGAI_P: Proteccion = {
   id: "lengai",
   santuario: 1,
-  nombre: "La calima y el espejismo",
+  nombre: "La tormenta de polvo de las llanuras",
   estado: "hecha",
   tipo: "natural",
-  que: "una esfera sin pared: hacia el borde el aire caliente tiembla, el polvo levanta remolinos y el horizonte se vuelve un lago que no está; el rumbo se tuerce sin notarlo hasta caminar en círculo y quien sigue recto sale a la misma llanura por donde entró, mirando al centro",
-  porque: "en la sabana el borde de verdad es el calor: la calima del polvo de la seca y el espejismo inferior, que pinta agua en el horizonte y borra las referencias, y sin referencias se camina en círculo",
+  que: "una esfera sin pared: hacia el borde se levantan remolinos de polvo cada vez más grandes y, detrás, el muro pardo de la tormenta; empuja de vuelta hacia el centro, cada vez más fuerte, en el suelo y en el aire, y nunca deja llegar al borde",
+  porque: "en las llanuras de ceniza de Gol el borde de verdad es el polvo: en la seca la ceniza volcánica fina del Lengai y del Ngorongoro se levanta con el viento en remolinos y en las rachas de las tormentas, y tapa el horizonte",
   fenomenos: [
-    fact("el espejismo inferior: sobre el suelo caliente el aire de abajo es menos denso y curva la luz hacia arriba: se ve el cielo en el suelo, como un lago lejano que tiembla", "real", W("Mirage")),
-    fact("la calima y los remolinos de polvo de la estación seca en las llanuras del este de África", "real", `${W("Dust_devil")}; ${W("Haze")}`),
-    fact("sin referencias quien camina va en círculos", "real", "Souman et al. 2009, «Walking straight into circles», Current Biology 19: 1538–1542"),
-    fact("la esfera, sus bandas y que se vuelva a entrar por donde se salió", "ficcion", "nuestro (como la selva y el polo; Berón 2026-12-17: «el área debe estar limitada como una esfera»)"),
+    fact("remolinos de polvo (tolvaneras): de menos de 1 m a 90 m de ancho y de pocos metros a más de 1 km de alto, en las horas de calor de la sabana seca", "real", W("Dust_devil")),
+    fact("el haboob: el muro de polvo que levanta la corriente descendente de una tormenta; dentro la visibilidad cae a casi cero y el aire toma el color del suelo", "real", `${W("Haboob")}; ${W("Dust_storm")}`),
+    fact("los suelos de las llanuras del Serengeti este son ceniza volcánica fina (del Ngorongoro y del Ol Doinyo Lengai), que el viento levanta en la seca", "real", `${W("Serengeti")}; ${W("Ol_Doinyo_Lengai")}`),
+    fact("la esfera, su techo y que nunca deje llegar al borde", "ficcion", "nuestro (Berón 2026-12-17: «el área debe estar limitada como una esfera»; 17:34: la barrera, la tormenta propia del escenario)"),
+    exagerado("los remolinos y el muro de polvo"),
   ],
-  circulos: LIMITE_LENGAI,
+  limite: LIMITE_LENGAI,
   textos: {
     lado: {
-      1: "(El aire tiembla y en el horizonte brilla un lago que no está) La protección del santuario: la calima; los animales no pasan de aquí",
-      2: "(Polvo y calor por todas partes… juraría que voy recto)",
-      3: "(¿No es esta la misma acacia?) El espejismo te ha devuelto",
+      1: "Polvo de ceniza: el viento se levanta (la protección del santuario; los animales no pasan de aquí).",
+      2: "Tormenta de polvo: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Muro de polvo: más allá no se pasa.",
+    },
+    arriba: {
+      1: "Arriba sopla el polvo: la protección del santuario también es un techo; los animales no pasan de aquí.",
+      2: "Polvo en lo alto: te baja de vuelta.",
+      3: "Muro de polvo: más arriba no se pasa.",
     },
   },
+  paleta: { polvo: [0.8, 0.66, 0.46], chispa: [0.96, 0.86, 0.62] },
+  tormenta: { tipo: "arena", vetas: [0.9, 0.76, 0.54], velo: [0.7, 0.55, 0.36], caida: 0.06, rapidez: 1.4, largo: 0.2 },
 };
+
 
 const PLANTA: Proteccion = {
   id: "planta",

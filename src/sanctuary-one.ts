@@ -157,7 +157,7 @@ scene.add(sun);
 /** Under water: blue-green, the far side fading (adapters/three/walk-look.ts, shared with sanctuary 3). */
 const underwater = new UnderwaterView(scene);
 /** Day and night: the sun's arc, the sky, the stars and the moon (adapters/three/day-night.ts). */
-const dayNight = new DayNight(scene, hemi, sun);
+const dayNight = new DayNight(scene, hemi, sun, { aurora: true });
 /** The clouds of Antarctica (D8): one draw call (adapters/three/nubes.ts, docs/design/nubes.md). */
 const nubes = nubesS1();
 scene.add(nubes.mesh);
@@ -2134,7 +2134,7 @@ async function enterArea2(destino?: string): Promise<void> {
     if (micro || simTanks.active || challenge) return micro ? undefined : say(`${AREA2_S1.nombre} espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa`, 4);
     camera.up.set(0, 1, 0);
     const d = destinoArea2;
-    area2 = m.crearSegundaArea({ renderer, camera, walker, say, velocidad: ritmoArea2, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
+    area2 = m.crearSegundaArea({ renderer, camera, walker, say, hora: hour, velocidad: ritmoArea2, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the second area.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");

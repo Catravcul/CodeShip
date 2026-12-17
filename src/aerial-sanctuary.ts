@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DayNight } from "./adapters/three/day-night";
 import { WORLD_SCALE } from "@core/scale";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
@@ -412,6 +413,15 @@ if (ISLA_Z) {
   hemi.intensity = 1.55;
   hemi.color.set(0xe4e8ec);
 }
+/**
+ * 2026-12-17 (Berón: «¿se ha probado como se ve de noche cada sanctuary?… entonces implementarlos»): the 3's day and night
+ * outside on the board clock (adapters/three/day-night.ts): the island's overcast sky darkens, the kingdom's black sky
+ * keeps its colour (28 km up) and its Sun sets; the stars and the moon at night. The 2 (its water ship) is under the sea.
+ */
+const cieloS3 =
+  NIVEL === 3
+    ? new DayNight(scene, hemi, sun, ISLA_Z ? { fondo: true, diaCielo: HORIZONTE_ISLA, solDia: 1.05, hemiDia: 1.55 } : cieloReino ? { solDia: sun.intensity, hemiDia: 0.9 } : { fondo: true, diaCielo: SKY, solDia: 1.7, hemiDia: 1.3 })
+    : undefined;
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
 let place: "fuera" | "dentro" = "fuera";
 let placeShown = -1;
@@ -3619,6 +3629,7 @@ function frame(now: number): void {
   // D110: only the people in this zone of the 3 (the others are in its other scene).
   crowd.lod(GIRA ? camEnMarco() : camera.position, (x, z, y) => inHall(x, z) === (place === "dentro") && (!ZONA || zonaDePunto({ x, y, z }, SUELO_ISLA) === ZONA));
   // D111: the kingdom's sky from where the camera is (falling, the sea of clouds comes up).
+  if (cieloS3 && place === "fuera") cieloS3.update(hour(), camera);
   cieloReino?.update(camera, alturaReino(camera.position.y));
   renderer.render(scene, camera);
   if (frameStats) {

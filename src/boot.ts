@@ -9,7 +9,7 @@ import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
 import { withMagnate } from "./ui/settings-magnate";
 import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
-import { ESCENARIO_KEY, fijarEscenaSuelta, type SaltoEscenario } from "./escena-suelta-estado";
+import { ESCENARIO_KEY, fijarEscenaSuelta, fijarHistoria, type SaltoEscenario } from "./escena-suelta-estado";
 
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
@@ -111,6 +111,16 @@ function goFromSun(): boolean {
   } catch {
     return false;
   }
+  // Berón 2026-12-17: the star lake was a dream; she wakes in the ring (the fight building's escenario, its story).
+  if (to === "ring") {
+    const e = escenario("ring");
+    if (!e) return false;
+    startSession({ slotId: book.newSlot(), resume: undefined });
+    performance.mark("codeship-inicio-elegido");
+    fijarHistoria(true);
+    cargarEscenario(e);
+    return true;
+  }
   if (to !== "terrestre") return false;
   startSession({ slotId: book.newSlot(), resume: undefined });
   performance.mark("codeship-inicio-elegido");
@@ -144,6 +154,8 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
     case "s8":
       return void import("./santuario-sol");
     case "s1-sabana":
+    case "s1-selva":
+    case "edificio-ring":
     case "s2-planta":
     case "s2-fondo":
       fijarEscenaSuelta(e.carga);

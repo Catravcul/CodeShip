@@ -315,7 +315,7 @@ function abrirMisiones(): void {
     go: i === n && q.condicion.tipo !== "tierra" ? "Ir" : "",
   }));
   if (hecha(mision, ETAPAS_SOL))
-    pasos.push({ icon: "🏔️", text: "Sigue en el santuario 1, ya humana", detail: `provisional: las misiones para llegar hasta él, ${LLEGADA_TIERRA.etiqueta}`, state: "now", go: "Ir" });
+    pasos.push({ icon: "🥊", text: "Despierta en el ring", detail: LLEGADA_TIERRA.etiqueta, state: "now", go: "Ir" });
   guia.open({
     title: hecha(mision, ETAPAS_SOL) ? "Misiones · Del Sol a la Tierra · hecha" : `Misiones · Del Sol a la Tierra · ${n}/${ETAPAS_SOL.length}`,
     plan: corte,
@@ -409,7 +409,9 @@ function llegarATierra(): void {
   pitch = -0.15;
   terceraPersona = true;
   interior.luz.visible = false;
-  say(`(¿Esto son… manos?) Estás en la Tierra, ya humana. ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta}. Abre «Misiones» para seguir.`, 7);
+  // Berón 2026-12-17: «cuando entra en el lago estelar, despierta, en realidad se trataba de un sueño… perdió la
+  // consciencia unos segundos en un ring»: straight to the ring, where the wake-up plays.
+  seguirEnTierra();
 }
 /** Provisional (D168: lo que viene lo decidirá Berón): del punto de llegada, al juego humano de siempre, el santuario 1. */
 const DESDE_SOL_KEY = "codeship.desde-sol";

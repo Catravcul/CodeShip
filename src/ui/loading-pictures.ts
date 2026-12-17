@@ -458,6 +458,48 @@ const S1_SABANA = `
   <path d="M0 8 l-8 2 l8 2 Z" fill="#7a5e40"/><circle cx="2" cy="7" r="1" fill="#0a0806"/></g>
 </svg>`;
 
+/** Berón 2026-12-17: the 1's selva, the Mamirauá várzea (modules/selva/data/mamiraua.ts). */
+const S1_SELVA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la selva amazónica de Mamirauá: la neblina entre árboles altos con lianas, una sumaúma emergente, el río de aguas color café con leche en curva, el lago oscuro con victorias regias de borde rojizo y la anaconda nadando con el lomo fuera">
+  <defs>
+    <linearGradient id="ld1v-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8efe6"/><stop offset="1" stop-color="#b9cbb8"/></linearGradient>
+    <linearGradient id="ld1v-rio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a7650"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld1v-sky)"/>
+  <circle cx="290" cy="40" r="22" fill="#fff6d0" opacity="0.95"/>
+  <g fill="#7f9a7c" opacity="0.55">${[20, 70, 120, 170, 230, 280, 330].map((x, i) => `<ellipse cx="${x}" cy="${110 - (i % 3) * 6}" rx="34" ry="22"/>`).join("")}</g>
+  <!-- The emergent ceiba over the canopy. -->
+  <rect x="200" y="58" width="6" height="90" fill="#7a6c58"/><ellipse cx="203" cy="56" rx="48" ry="12" fill="#3b6b2a"/>
+  <g fill="#2e5c22">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<ellipse cx="${10 + i * 44}" cy="${132 + (i % 2) * 8}" rx="30" ry="20"/>`).join("")}</g>
+  <!-- Trunks with the flood mark, and lianas. -->
+  <g>${[30, 95, 150, 260, 320].map((x) => `<rect x="${x}" y="140" width="5" height="60" fill="#6e6252"/><rect x="${x}" y="176" width="5" height="24" fill="#4a3d2c"/><path d="M${x + 8} 128 q 6 30 -2 60" stroke="#4b4a2a" stroke-width="1.2" fill="none"/>`).join("")}</g>
+  <!-- The white-water channel. -->
+  <path d="M0 214 C 70 196, 140 236, 220 214 C 280 198, 320 222, 360 208 L360 232 C 320 246, 280 226, 220 238 C 140 258, 70 222, 0 238 Z" fill="url(#ld1v-rio)"/>
+  <!-- The dark lake with the giant waterlilies and the anaconda. -->
+  <path d="M0 250 C 90 240, 270 240, 360 252 L360 300 L0 300 Z" fill="#26291a"/>
+  <g>${[[40, 268, 16], [90, 282, 12], [150, 266, 18], [300, 276, 15], [250, 290, 11]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.32}" fill="#4e7a2a" stroke="#8a3b2a" stroke-width="1.6"/>`).join("")}</g>
+  <path d="M170 288 q 14 -10 28 0 t 28 0 t 28 0" stroke="#3a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g fill="#1a1a10">${[180, 196, 212, 228, 244].map((x, i) => `<circle cx="${x}" cy="${287 - (i % 2) * 4}" r="1.6"/>`).join("")}</g>
+  <ellipse cx="258" cy="288" rx="6" ry="3.5" fill="#3a4a1e"/><circle cx="260" cy="286.5" r="1" fill="#e8d040"/>
+</svg>`;
+
+/** Berón 2026-12-17: the ring building (src/edificio-combate.ts): the Octagon under its lights, the crowd, the steps. */
+const S8_RING = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El edificio del ring: el octágono de MMA bajo una armadura de focos, con la valla de malla negra y los postes acolchados rojos y blancos, la lona con su logotipo, la escalera a la puerta, el público en las gradas y una pantalla gigante">
+  <rect width="360" height="300" fill="#07070b"/>
+  <g fill="#1a1b22">${Array.from({ length: 6 }, (_, i) => `<rect x="0" y="${70 + i * 18}" width="360" height="14"/>`).join("")}</g>
+  <g>${Array.from({ length: 160 }, (_, i) => `<circle cx="${(i * 37) % 360}" cy="${74 + (i % 6) * 18}" r="3" fill="${["#2d3748", "#7a1f1f", "#e5e5e5", "#30486b", "#a16207"][i % 5]}"/>`).join("")}</g>
+  <rect x="40" y="18" width="110" height="46" fill="#300509" stroke="#555" stroke-width="2"/><text x="95" y="46" fill="#fff" font-family="system-ui" font-size="13" font-weight="700" text-anchor="middle">SANTUARIO</text>
+  <g stroke="#c9ccd2" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<line x1="${60 + i * 30}" y1="20" x2="${60 + i * 30}" y2="10"/>`).join("")}<line x1="60" y1="20" x2="300" y2="20"/></g>
+  <g fill="#fff">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${75 + i * 30}" cy="24" r="3"/>`).join("")}</g>
+  <path d="M70 170 L110 140 L250 140 L290 170 L290 230 L250 250 L110 250 L70 230 Z" fill="#1d1f24" stroke="#0b0b0c" stroke-width="3"/>
+  <ellipse cx="180" cy="196" rx="70" ry="34" fill="#2c2f36"/><text x="180" y="200" fill="#e9e9ef" font-family="system-ui" font-size="14" font-weight="700" text-anchor="middle">SANTUARIO</text>
+  <g stroke="#0d0d0f" stroke-width="1" opacity="0.8">${Array.from({ length: 22 }, (_, i) => `<line x1="${70 + i * 10}" y1="110" x2="${80 + i * 10}" y2="170"/><line x1="${80 + i * 10}" y1="110" x2="${70 + i * 10}" y2="170"/>`).join("")}</g>
+  <g>${[[70, 170], [110, 140], [250, 140], [290, 170]].map(([x, y], i) => `<rect x="${x! - 4}" y="${y! - 52}" width="8" height="54" fill="${i % 2 ? "#e8e8ea" : "#b3121d"}"/>`).join("")}</g>
+  <g fill="#8d8f94">${[0, 1, 2, 3].map((i) => `<rect x="${158 - i * 2}" y="${252 + i * 11}" width="${44 + i * 4}" height="11"/>`).join("")}</g>
+  <rect x="268" y="262" width="60" height="12" rx="3" fill="#e8611a"/>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its second area (K7: the Serengeti); S2 the ship, the plant (behind its gate, part of the
@@ -467,6 +509,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
     { area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 },
     { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
+    { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },
@@ -481,7 +524,10 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   nucleo: [],
   espacio: [{ area: "espacio", nombre: "La órbita", guardian: undefined, svg: S6 }],
   // D167: its protector is not defined yet (pendientes.md I7, for Berón).
-  sol: [{ area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 }],
+  sol: [
+    { area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 },
+    { area: "ring", nombre: "El edificio del ring", guardian: undefined, svg: S8_RING },
+  ],
 };
 
 /** The 2's area behind each gate (data/compuertas.ts): a new gate does not compile without its cover. */

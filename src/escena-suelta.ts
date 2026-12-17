@@ -17,7 +17,11 @@ import { DuelView, type SessionText } from "./ui/duel-view";
 import { TraceView } from "./ui/trace-view";
 import { abrirRetoHoja } from "./ui/reto-hoja";
 import { CompuertaHost, type EscenaCompuerta } from "./compuerta-host";
-import { escenaSuelta, saltarAEscenario, type EscenaSuelta } from "./escena-suelta-estado";
+import { enHistoria, escenaSuelta, saltarAEscenario, type EscenaSuelta } from "./escena-suelta-estado";
+import type { EscenaPropia } from "./escena-propia";
+import { RootMenu } from "./ui/root-menu";
+import { ICON } from "./ui/icons";
+import { offerReto } from "./ui/interaction";
 import { CrewMember } from "@modules/crew/domain/crew-member";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
@@ -66,7 +70,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -125,7 +129,69 @@ function mapa(nodos: AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir:
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-sabana") {
+if (QUE === "s1-selva" || QUE === "edificio-ring") {
+  // --- Los escenarios propios (Berón 2026-12-17): la selva del 1 y el edificio del ring, con el mismo anfitrión ---
+  const selva = QUE === "s1-selva";
+  const e: EscenaPropia = selva
+    ? (await import("./selva")).crearSelva({ camera, say })
+    : (await import("./edificio-combate")).crearEdificio({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
+  const grimorio = new GrimorioJugadora(e.scene, { say, estrecho: () => !selva, libre: () => !e.ocupada(), magnate: () => settings.value.grimorioMagnate }, guardado?.grimorio);
+  const otros = selva
+    ? [
+        { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },
+        { id: "sabana", label: "La sabana del Serengeti", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
+      ]
+    : [
+        { id: "selva", label: "La selva amazónica", desc: "El santuario 1: se carga en su página", ir: () => irA("selva") },
+        { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "El santuario 1: se carga en su página", ir: () => irA("santuario") },
+      ];
+  const mapaPropio = mapa(
+    e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
+    "santuario-1",
+    selva ? "La selva amazónica" : "El edificio del ring",
+    (id) => e.ir(id),
+    otros,
+  );
+  const pad = GamePad.use(root, "escena-suelta", {
+    grimorio: grimorio.pad(),
+    zoom: (dir) => walker.holdZoom(dir),
+    areas: () => mapaPropio.open(),
+    plus: tareas(selva ? "el glaciar" : "el ring: acércate a la jaula (su punto luminoso) para el asalto"),
+    view: () => {
+      terceraPersona = !terceraPersona;
+      say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
+    },
+    home: ajustes,
+    paused: () => e.ocupada() || settingsPanel.visible,
+    moves: [...gearMoves((dir) => {
+      marchas.shift("suelo", dir);
+      say(`Marcha «${marchas.etiqueta("suelo")}»: ${ritmoSabana("suelo", marchas, 1).toFixed(1).replace(".", ",")} m/s`, 2);
+      showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta("suelo"), "paso");
+    })],
+  });
+  showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta("suelo"), "paso");
+  let ofrecido = "";
+  frameEscena = (dt) => {
+    const mv = walker.move();
+    const lk = walker.look(dt);
+    const ocupada = e.ocupada();
+    e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana("suelo", marchas, 1) });
+    grimorio.frame(dt, e.pies());
+    renderer.render(e.scene, camera);
+    // The orange button: what is at hand (a door, the cage's challenge).
+    const a = ocupada ? undefined : e.aqui();
+    const k = a ? a.label : "";
+    if (k !== ofrecido) {
+      ofrecido = k;
+      if (!a) offerReto(undefined, () => {});
+      else if (a.puerta) RootMenu.interact({ icon: ICON.door, label: a.label, word: a.word, onClick: () => a.run() });
+      else offerReto(a.label.replace(/^Reto: /, ""), () => a.run(), a.word);
+    }
+    const l = e.linea();
+    if (whereEl.textContent !== l) whereEl.textContent = l;
+  };
+} else if (QUE === "s1-sabana") {
   // --- La sabana del 1 (K7): su escena, como la abre el hielo, con su grimorio, sus marchas y su vista desde atrás ---
   const m = await import("./s1-segunda-area");
   const a = m.crearSegundaArea({

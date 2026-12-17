@@ -374,6 +374,14 @@ export async function hechizos(j) {
     g.aprender("bigotes-de-morsa");
     g.recargar();
   });
+  // Rastrear necesita a alguien a su alcance: la partida ya no arranca siempre entre gente (#249), así que la llevamos
+  // junto a una entrenadora (a 3 m).
+  await j.setup("la llevamos junto a una entrenadora", () => {
+    const S = window.codeshipS3;
+    const t = S.crowd.positions()[0];
+    if (t) S.ponerEn(t.x + 3, t.y, t.z);
+  });
+  await p.waitForTimeout(600);
   await j.tap(".ap-toggle", "Hechizos");
   await p.waitForTimeout(300);
   await abrirCon(j, "Rastrear");

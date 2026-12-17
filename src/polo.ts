@@ -13,8 +13,11 @@ import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaPolo } from "./polo-fauna";
-import { LIMITE_POLO, PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
-import { giroCirculos, nieblaCirculos, nivelCirculos, vueltaCirculos, type NivelCirculos } from "@modules/protecciones/domain/bosque-en-circulos";
+import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
+import { Wendigo } from "./adapters/three/wendigo";
+import { ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
+import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import {
   Cascadas,
   Desprendimiento,
@@ -135,25 +138,36 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   abrir(seccion);
   aplicarEstacion(estacion);
 
-  // --- The barrier: the whiteout (protecciones.ts LIMITE_POLO, the same circling as the selva's) ---
-  const textosBarrera = PROTECCIONES_SANTUARIOS.find((q) => q.id === "polo")!.textos!.lado;
-  let nivelAntes: NivelCirculos = 0;
-  let antes = { x: paseo.x, z: paseo.z };
+  // --- The barrier: the ventisca (Berón 17:34: «la barrera debería ser la ventisca»), the ice's own storm at the
+  // edge (protecciones.ts LIMITE_POLO, O17): it pushes her back harder the nearer she gets and never lets her reach the
+  // edge, on the ice, in the sea and in the air (it has a roof: a sphere), and the snow fills the screen. ---
+  const ventisca = new ProteccionEscena("polo", scene, (x, z) => Math.max(sueloPolo(x, z, opciones()) ?? 0, aguaPolo(x, z, opciones()) ?? 0), Math.min(2, window.devicePixelRatio || 1), (t, sec) => o.say(t, sec));
   let blanco = 0;
+  let antes = { x: paseo.x, z: paseo.z };
+  const r0 = (x: number, z: number) => Math.hypot(x - LIMITE_POLO.centro.x, z - LIMITE_POLO.centro.z);
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
-    if (Math.hypot(p.x - antes.x, p.z - antes.z) > 0.005) paseo.yaw += giroCirculos(LIMITE_POLO, p) * dt;
-    blanco = nieblaCirculos(LIMITE_POLO, p);
-    const v = vueltaCirculos(LIMITE_POLO, p);
-    if (v) {
-      paseo.poner(v.x, v.z, v.yaw);
-      if (paseo.volando) paseo.y = v.y;
+    blanco = ventisca.frame(dt, p).tapa;
+    const q = ventisca.empujar(p, dt);
+    // Carried by the wind, but not into a wall (an iceberg, the cliff): there the wall holds her, and the wind still
+    // stops her going on outwards (she stays where she was), so walking along a wall never takes her past it.
+    const g = sueloPolo(q.x, q.z, opciones());
+    if (paseo.volando || g === undefined || g - paseo.y < 0.6) {
+      paseo.x = q.x;
+      paseo.z = q.z;
+    } else if ((q.x !== p.x || q.z !== p.z) && r0(p.x, p.z) > r0(antes.x, antes.z)) {
+      paseo.x = antes.x;
+      paseo.z = antes.z;
     }
-    const n = v ? 3 : nivelCirculos(LIMITE_POLO, { x: paseo.x, y: paseo.y, z: paseo.z });
-    if (n > nivelAntes) o.say(textosBarrera[n as 1 | 2 | 3], 4);
-    nivelAntes = v ? 1 : n;
     antes = { x: paseo.x, z: paseo.z };
+    if (paseo.volando && q.y < paseo.y) paseo.y = q.y;
+    ventisca.mecer(o.camera, paseo.yaw);
   }
+
+  // --- The 1's guardian (Berón 17:34: «en el polo agrega al guardián»): the Wendigo at its guardian size, walking its
+  // round outside the ventisca and flying now and then with the magnate's grimorio (modules/polo/domain/guardian.ts). ---
+  const guardian = new Wendigo(ESCALA_ANACONDA, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo);
+  scene.add(guardian.root);
 
   // The cold water (Giesbrecht's 1-10-1: a minute of cold shock, ten of useful movement, an hour to lose consciousness).
   let avisoFrio = false;
@@ -172,6 +186,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
+    { id: "guardian", label: "El Wendigo (guardián)", desc: "El guardián del 1 a su tamaño (~3,6 km): anda su ronda fuera de la ventisca y vuela con el grimorio de la magnate", x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
     { id: "hora:tarde", label: "Ir a la tarde (18:00)", desc: "El sol rasante del atardecer polar", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -200,7 +215,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       t += dt;
       hora = (hora + (24 * dt) / S1_DAY_REAL_S) % 24;
       cielo.update(hora, o.camera);
-      // The whiteout: the haze thickens to a white with no horizon.
+      // With the ventisca comes the whiteout: the haze thickens to a white with no horizon.
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.06 - NIEBLA) * blanco;
       if (blanco > 0) {
@@ -208,6 +223,7 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
         (scene.background as THREE.Color).lerp(new THREE.Color(0xe9eef2), blanco);
       }
       agua.frame(t);
+      guardian.frame(dt);
       cascadas.frame(t);
       calving.frame(dt);
       // Calving: now and then a block falls from the front (heard far: a crack like a gunshot, then the splash).
@@ -262,6 +278,16 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       } else if (id === "fauna:gaviota-marfil") {
         // Below the nunatak's nests, on the glacier.
         paseo.poner(640, -60, Math.atan2(640 - 612, -60 + 105));
+      } else if (id === "guardian") {
+        // Across the polo from it, facing it: ~1,7 km away it fits (nearly) whole; it is ~3,6 km tall, it walks on.
+        const g = guardian.pos;
+        const a = Math.atan2(g.z - RONDA_POLO.z, g.x - RONDA_POLO.x);
+        ponerJunto(RONDA_POLO.x - Math.cos(a) * 560, RONDA_POLO.z - Math.sin(a) * 560, 0);
+        // Up in the air, over whatever ice wall is in the way, to see it whole.
+        paseo.volando = true;
+        paseo.y = 160;
+        paseo.yaw = Math.atan2(-(g.x - paseo.x), -(g.z - paseo.z));
+        paseo.pitch = 0.5;
       } else if (id === "torellneset") {
         paseo.poner(TORELLNESET.x - 90, TORELLNESET.z - 20, -Math.PI / 2 - 0.2);
       } else {
@@ -290,6 +316,8 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
       },
       fijarHora: (h: number) => void (hora = h),
       fauna,
+      guardian,
+      ventisca,
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({

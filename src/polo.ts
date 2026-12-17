@@ -143,16 +143,23 @@ export function crearPolo(o: { readonly camera: THREE.PerspectiveCamera; say(t: 
   // edge, on the ice, in the sea and in the air (it has a roof: a sphere), and the snow fills the screen. ---
   const ventisca = new ProteccionEscena("polo", scene, (x, z) => Math.max(sueloPolo(x, z, opciones()) ?? 0, aguaPolo(x, z, opciones()) ?? 0), Math.min(2, window.devicePixelRatio || 1), (t, sec) => o.say(t, sec));
   let blanco = 0;
+  let antes = { x: paseo.x, z: paseo.z };
+  const r0 = (x: number, z: number) => Math.hypot(x - LIMITE_POLO.centro.x, z - LIMITE_POLO.centro.z);
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     blanco = ventisca.frame(dt, p).tapa;
     const q = ventisca.empujar(p, dt);
-    // Carried by the wind, but not into a wall (an iceberg, the cliff): there it holds her.
+    // Carried by the wind, but not into a wall (an iceberg, the cliff): there the wall holds her, and the wind still
+    // stops her going on outwards (she stays where she was), so walking along a wall never takes her past it.
     const g = sueloPolo(q.x, q.z, opciones());
     if (paseo.volando || g === undefined || g - paseo.y < 0.6) {
       paseo.x = q.x;
       paseo.z = q.z;
+    } else if ((q.x !== p.x || q.z !== p.z) && r0(p.x, p.z) > r0(antes.x, antes.z)) {
+      paseo.x = antes.x;
+      paseo.z = antes.z;
     }
+    antes = { x: paseo.x, z: paseo.z };
     if (paseo.volando && q.y < paseo.y) paseo.y = q.y;
     ventisca.mecer(o.camera, paseo.yaw);
   }

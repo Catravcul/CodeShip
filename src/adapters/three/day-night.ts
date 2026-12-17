@@ -61,6 +61,22 @@ export interface OpcionesCielo {
   readonly hemiDia?: number;
   /** The aurora borealis at night (the 1's Arctic: the auroral oval passes over Svalbard, ~78° N). */
   readonly aurora?: boolean;
+  /**
+   * Its own sun (the pole's: the real one at its latitude, `polo/domain/sol.ts`, made into a sky by `cieloReal`) instead
+   * of the even 6-to-20 h day.
+   */
+  readonly cielo?: (hour: number) => SkyState;
+}
+
+/**
+ * The sky for a real sun (its unit direction and elevation in degrees): day from −12° (night) to 6°, the dusk's warm
+ * glow while it is within ~8° of the horizon (2026-12-17, the pole: the sun skims the horizon for hours).
+ */
+export function cieloReal(dir: { x: number; y: number; z: number }, alturaGrados: number): SkyState {
+  const day = smooth(-12, 6, alturaGrados);
+  const dusk = Math.max(0, 1 - Math.abs(alturaGrados - 1) / 9) * (alturaGrados > -10 ? 1 : 0);
+  const c = NIGHT_SKY.clone().lerp(DAY_SKY, day).lerp(DUSK_SKY, dusk * 0.55);
+  return { sun: dir, day, dusk, sky: c.getHex() };
 }
 
 /**
@@ -188,7 +204,7 @@ export class DayNight {
 
   /** The sky at this hour, round the camera (stars and moon move with it: they are far). */
   update(hour: number, camera: THREE.Camera): void {
-    const s = skyAt(hour);
+    const s = this.o.cielo ? this.o.cielo(hour) : skyAt(hour);
     this.sky = s.sky;
     this.dia = s.day;
     const o = this.o;

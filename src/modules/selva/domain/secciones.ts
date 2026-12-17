@@ -1,5 +1,8 @@
 import { SELVA } from "../data/mamiraua";
 import { canalX } from "./varzea";
+import { Compartimentos, dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
+
+export { dentro, type Ventana };
 
 /**
  * LA SELVA POR COMPARTIMENTOS (Berón 2026-12-17: «parece que la selva es demasiado pesada, la dividiremos en
@@ -83,45 +86,14 @@ export const HISTERESIS_M = 12;
 /** The margin round a cell that the scene draws too (the mist hides its edge), m. */
 export const MARGEN_M = 40;
 
-const d2 = (s: Seccion, x: number, z: number) => (s.x - x) ** 2 + (s.z - z) ** 2;
+/** The selva's compartments: the shared technique (modules/compartimentos), with the várzea's sections. */
+export const COMPARTIMENTOS_SELVA = new Compartimentos(SECCIONES, { medio: SELVA.medio, histeresisM: HISTERESIS_M, margenM: MARGEN_M });
 
 /** The section a point belongs to (its nearest point of interest). */
-export function seccionDe(x: number, z: number): Seccion {
-  let best = SECCIONES[0]!;
-  for (const s of SECCIONES) if (d2(s, x, z) < d2(best, x, z)) best = s;
-  return best;
-}
+export const seccionDe = (x: number, z: number): Seccion => COMPARTIMENTOS_SELVA.de(x, z);
 
 /** The section she is in now, given the one she was in: she changes only past the hysteresis. */
-export function seccionAhora(actual: Seccion, x: number, z: number): Seccion {
-  const otra = seccionDe(x, z);
-  if (otra === actual) return actual;
-  return Math.sqrt(d2(actual, x, z)) - Math.sqrt(d2(otra, x, z)) > HISTERESIS_M ? otra : actual;
-}
-
-export interface Ventana {
-  readonly x0: number;
-  readonly x1: number;
-  readonly z0: number;
-  readonly z1: number;
-}
+export const seccionAhora = (actual: Seccion, x: number, z: number): Seccion => COMPARTIMENTOS_SELVA.ahora(actual, x, z);
 
 /** The box the scene draws for a section: its cell (sampled every 8 m) plus the margin, inside the selva. */
-export function ventana(s: Seccion, medio = SELVA.medio, paso = 8): Ventana {
-  let x0 = Infinity;
-  let x1 = -Infinity;
-  let z0 = Infinity;
-  let z1 = -Infinity;
-  for (let x = -medio; x <= medio; x += paso)
-    for (let z = -medio; z <= medio; z += paso) {
-      if (seccionDe(x, z) !== s) continue;
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      z0 = Math.min(z0, z);
-      z1 = Math.max(z1, z);
-    }
-  const c = (v: number) => Math.max(-medio, Math.min(medio, v));
-  return { x0: c(x0 - MARGEN_M), x1: c(x1 + MARGEN_M), z0: c(z0 - MARGEN_M), z1: c(z1 + MARGEN_M) };
-}
-
-export const dentro = (v: Ventana, x: number, z: number, m = 0): boolean => x >= v.x0 - m && x <= v.x1 + m && z >= v.z0 - m && z <= v.z1 + m;
+export const ventana = (s: Seccion, medio = SELVA.medio, paso = 8): Ventana => COMPARTIMENTOS_SELVA.ventana(s, medio, paso);

@@ -1,0 +1,141 @@
+import { fact } from "@modules/aerial-sanctuary/data/sources";
+
+/**
+ * EL POLO DEL SANTUARIO 1 (Berón 2026-12-17: «crea un nuevo escenario solo del polo en base a las imágenes que te pase,
+ * sin reutilizar el glacial actual, que sea al detalle y realista»). Sus fotos: témpanos planos en agua azul, icebergs
+ * esculpidos de hielo glaciar azul (uno en pirámide, uno en arco, uno con dos alas, dos torres), un oso polar en un
+ * témpano junto a charcas de deshielo turquesa, montañas de cima plana con nieve, una cola de ballena y el frente de un
+ * casquete de hielo; cielos de atardecer y de noche polar.
+ *
+ * El sitio: el estrecho de Hinlopen (Hinlopenstretet), entre Spitsbergen y Nordaustlandet, en Svalbard (79,5–80° N): ahí
+ * está todo lo de sus fotos a la vez. Al oeste, el acantilado de aves de Alkefjellet (dolerita en columnas, ~100 m, con
+ * decenas de miles de parejas de arao de Brünnich); al este, el frente de Bråsvellbreen, la lengua de Austfonna, el
+ * mayor casquete de Svalbard (un acantilado de hielo de 20–30 m, con cascadas de deshielo en verano), que suelta los
+ * icebergs; al sureste, la playa de Torellneset, donde sestean las morsas; en medio, el estrecho con el hielo a la
+ * deriva y las ballenas. Nuestro: juntarlos en 1,4 × 1,4 km (de verdad están a decenas de km) y la forma de cada pieza.
+ */
+const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
+const NP = "Instituto Polar Noruego, «Cruise handbook for Svalbard», https://cruisehandboka.npolar.no/en";
+
+export const FUENTES_POLO = {
+  hinlopen: `${W("Hinlopen_Strait")} (el estrecho entre Spitsbergen y Nordaustlandet, ~150 km, 10–60 km de ancho); ${NP}`,
+  alkefjellet: `${W("Alkefjellet")} (acantilado de dolerita en el lado oeste del estrecho de Hinlopen, de unos 100 m, con más de 60 000 parejas de arao de Brünnich, Uria lomvia); Oceanwide Expeditions, «The bird cliffs of Alkefjellet», https://oceanwide-expeditions.com/to-do/experiences/bird-cliffs-of-alkefjellet`,
+  brasvell: `${W("Br%C3%A5svellbreen")} (la lengua sur de Austfonna: frente de ~150 km que entra en el mar, acantilado de 20–30 m, cascadas de agua de deshielo en verano); ${W("Austfonna")} (8 100 km², el mayor casquete de Svalbard); spitsbergen-svalbard.com, «Bråsvellbreen and Austfonna», https://spitsbergen-svalbard.com/spitsbergen-information/islands-svalbard-co/nordaustland/brasvellbreen-austfonna.html`,
+  torellneset: `Polar Tours, «Torellneset» (la punta baja de grava al sur de Nordaustlandet, en el estrecho de Hinlopen, donde las morsas salen a sestear), https://www.polartours.com/highlights/torrelneset; ${NP}`,
+  hieloMarino: `NSIDC, «All about sea ice» (la banquisa de primer año, 0,3–2 m; las crestas de presión; las grietas o canales abiertos; las charcas de deshielo, turquesas, de unos cm a 1 m de hondo, que cubren hasta la mitad del hielo en verano y se hielan en otoño): https://nsidc.org/learn/parts-cryosphere/sea-ice; Polashenski et al. 2012, JGR 117: C01001 (charcas de deshielo)`,
+  icebergs: `${W("Iceberg")} (formas: tabular, de cúpula, de pináculo, de cuña, de dique seco o arco, en bloque; el hielo glaciar es azul porque absorbe el rojo; solo ~1/10 asoma); Canadian Ice Service, «MANICE», cap. 2 (las formas de los icebergs); el pie que se ve turquesa bajo el agua (el espolón): ${W("Iceberg")}`,
+  aurora: "NOAA SWPC, «Aurora» (el óvalo auroral pasa sobre Svalbard; verde a 557,7 nm abajo, rojo a 630 nm arriba): https://www.swpc.noaa.gov/phenomena/aurora",
+  sol: "La altura del Sol a 79,8° N: elevación = asin(sen φ sen δ + cos φ cos δ cos H) (Meeus 1998, Astronomical Algorithms, cap. 13); sol de medianoche del 20 de abril al 23 de agosto en Longyearbyen y noche polar del 26 de octubre al 15 de febrero (Visit Svalbard, «Midnight sun and polar night»: https://www.visitsvalbard.com/visitor-information/midnight-sun-and-polar-night)",
+  agua: "La temperatura del agua del estrecho, de −1,8 °C (punto de congelación del agua de mar) a ~2 °C en verano: Ingvaldsen y Loeng 2009, «Physical oceanography», en Ecosystem Barents Sea (Tapir)",
+} as const;
+
+export const HINLOPEN = {
+  lat: 79.8,
+  lon: 18.9,
+  /** Half the side of the piece we draw, m. */
+  medio: 700,
+  /** The sea floor of the strait in our piece (real: 100–400 m; shallow here so the water's colour reads), m. */
+  fondoM: -40,
+  alkefjelletAltoM: fact(105, "real", FUENTES_POLO.alkefjellet, "unos 100 m de acantilado"),
+  frenteAltoM: fact(26, "real", FUENTES_POLO.brasvell, "20–30 m"),
+  aguaC: fact(-1.2, "real", FUENTES_POLO.agua, "de −1,8 a 2 °C"),
+  /** The ice floes' freeboard (what shows over the water) and thickness of first-year ice, m. */
+  bordoTempanoM: fact(0.3, "real", FUENTES_POLO.hieloMarino, "≈ 1/7–1/10 de su grosor de 1–2 m"),
+} as const;
+
+/**
+ * Las dos estaciones que se pueden ver (en el Mapa: «Estación»). La altura del Sol sale de la latitud y la declinación
+ * (`domain/sol.ts`); lo demás cambia con ella: en verano el sol de medianoche, las charcas de deshielo líquidas, las
+ * cascadas del frente y los araos en sus cornisas; en otoño las noches oscuras con aurora, las charcas heladas, y los
+ * araos ya en el mar (dejan Alkefjellet a mediados de agosto).
+ */
+export interface Estacion {
+  readonly id: "verano" | "otono";
+  readonly nombre: string;
+  /** The sun's declination that day, degrees. */
+  readonly declinacion: number;
+  readonly charcasLiquidas: boolean;
+  readonly cascadas: boolean;
+  readonly araosEnCornisa: boolean;
+  readonly fuente: string;
+}
+
+export const ESTACIONES: readonly Estacion[] = [
+  {
+    id: "otono",
+    nombre: "Otoño (finales de septiembre): noches con aurora",
+    declinacion: -3,
+    charcasLiquidas: false,
+    cascadas: false,
+    araosEnCornisa: false,
+    fuente: `${FUENTES_POLO.sol}; ${FUENTES_POLO.aurora}; los araos dejan la colonia con sus pollos a mediados de agosto (Gaston y Hipfner 2000, The Birds of North America 497)`,
+  },
+  {
+    id: "verano",
+    nombre: "Verano (finales de julio): sol de medianoche",
+    declinacion: 19.5,
+    charcasLiquidas: true,
+    cascadas: true,
+    araosEnCornisa: true,
+    fuente: `${FUENTES_POLO.sol}; ${FUENTES_POLO.hieloMarino}; ${FUENTES_POLO.brasvell}`,
+  },
+];
+
+export type MedioPolo = "agua" | "hielo" | "anfibio" | "tierra" | "acantilado" | "aire";
+
+export interface FaunaPolo {
+  /** Its id in the morphology library. */
+  readonly id: string;
+  readonly nombre: string;
+  readonly medio: MedioPolo;
+  /** How many of it a section shows (a family, a small group; ours, from its real groups). */
+  readonly cuantos: number;
+  readonly fuente: string;
+}
+
+/** La fauna real del estrecho (todas viven en Svalbard; NPI «Svalbard's animals», https://www.npolar.no/en/species/). */
+export const FAUNA_POLO: readonly FaunaPolo[] = [
+  { id: "oso-polar", nombre: "Oso polar", medio: "anfibio", cuantos: 1, fuente: `${W("Polar_bear")}; caza focas en el hielo a la deriva y en los frentes de los glaciares; nada horas entre témpanos` },
+  { id: "foca-anillada", nombre: "Foca anillada", medio: "anfibio", cuantos: 4, fuente: `${W("Ringed_seal")}; la foca más común de Svalbard, en el hielo y junto a los frentes de los glaciares` },
+  { id: "morsa", nombre: "Morsa", medio: "anfibio", cuantos: 8, fuente: `${W("Walrus")}; ${FUENTES_POLO.torellneset}` },
+  { id: "beluga", nombre: "Beluga", medio: "agua", cuantos: 5, fuente: `${W("Beluga_whale")}; Lydersen et al. 2001, Polar Research 20: 113 (las belugas de Svalbard pasan el verano junto a los frentes de los glaciares)` },
+  { id: "ballena", nombre: "Ballena jorobada", medio: "agua", cuantos: 1, fuente: `${W("Humpback_whale")}; visitan Svalbard en verano y otoño a comer krill y capelán (NPI)` },
+  { id: "orca", nombre: "Orca", medio: "agua", cuantos: 3, fuente: `${W("Killer_whale")}; cada vez más vistas en Svalbard (NPI, «Killer whale»)` },
+  { id: "arao", nombre: "Arao de Brünnich", medio: "acantilado", cuantos: 10, fuente: FUENTES_POLO.alkefjellet },
+  { id: "gaviota-marfil", nombre: "Gaviota marfil", medio: "aire", cuantos: 3, fuente: `${W("Ivory_gull")}; sigue a los osos y vive en el borde del hielo` },
+  { id: "zorro-artico", nombre: "Zorro ártico", medio: "hielo", cuantos: 1, fuente: `${W("Arctic_fox")}; ronda los acantilados de aves y sigue a los osos por el hielo` },
+  { id: "reno", nombre: "Reno de Svalbard", medio: "tierra", cuantos: 3, fuente: `${W("Svalbard_reindeer")}; pasta el verdor que el guano deja bajo los acantilados de aves` },
+];
+
+/** Los icebergs de las fotos de Berón, cada uno con su forma real (FUENTES_POLO.icebergs). */
+export type FormaIceberg = "piramide" | "arco" | "alas" | "torres" | "esculpido" | "tabular" | "domo";
+
+export interface Iceberg {
+  readonly id: string;
+  readonly forma: FormaIceberg;
+  readonly x: number;
+  readonly z: number;
+  /** Across (its long side), m. */
+  readonly ancho: number;
+  /** Above the water, m. */
+  readonly alto: number;
+  /** Its heading, rad. */
+  readonly giro: number;
+  /** Which photo it is (for the record). */
+  readonly foto?: string;
+}
+
+export const ICEBERGS: readonly Iceberg[] = [
+  { id: "piramide", forma: "piramide", x: 250, z: -330, ancho: 90, alto: 42, giro: 0.3, foto: "la pirámide que se refleja en el agua quieta" },
+  { id: "arco", forma: "arco", x: 120, z: -200, ancho: 70, alto: 26, giro: -0.4, foto: "el arco, con el velero rojo detrás" },
+  { id: "alas", forma: "alas", x: 360, z: -170, ancho: 46, alto: 24, giro: 1.1, foto: "las dos alas con el oso nadando entre ellas" },
+  { id: "torres", forma: "torres", x: 380, z: -420, ancho: 64, alto: 36, giro: -0.9, foto: "las dos torres de hielo azul" },
+  { id: "esculpido", forma: "esculpido", x: 140, z: -420, ancho: 110, alto: 22, giro: 0.1, foto: "el iceberg largo esculpido en vetas azules" },
+  { id: "tabular", forma: "tabular", x: 470, z: -280, ancho: 80, alto: 16, giro: 0.5 },
+  { id: "domo-1", forma: "domo", x: 30, z: -320, ancho: 34, alto: 12, giro: 0 },
+  { id: "domo-2", forma: "domo", x: 300, z: -60, ancho: 26, alto: 9, giro: 0.7 },
+  { id: "esculpido-2", forma: "esculpido", x: 470, z: 120, ancho: 60, alto: 15, giro: 1.4 },
+  { id: "piramide-2", forma: "piramide", x: -120, z: -120, ancho: 40, alto: 19, giro: -0.6 },
+  { id: "domo-3", forma: "domo", x: 520, z: -120, ancho: 30, alto: 11, giro: 0.2 },
+  { id: "tabular-2", forma: "tabular", x: 200, z: 160, ancho: 44, alto: 10, giro: -0.3 },
+];

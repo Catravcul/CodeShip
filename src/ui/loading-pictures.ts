@@ -501,6 +501,29 @@ const S8_RING = `
   <rect x="268" y="262" width="60" height="12" rx="3" fill="#e8611a"/>
 </svg>`;
 
+/** Berón 2026-12-17: the 1's pole, the Hinlopen Strait (modules/polo/data/hinlopen.ts), from his photos. */
+const S1_POLO = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el polo: el estrecho de Hinlopen al atardecer, con la aurora verde sobre las montañas de cima plana, un iceberg azul en pirámide y otro en arco reflejados en el agua quieta, témpanos planos y un oso polar en uno de ellos">
+  <defs>
+    <linearGradient id="polo-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f3d"/><stop offset="0.55" stop-color="#2d7f9a"/><stop offset="0.82" stop-color="#e7a07c"/><stop offset="1" stop-color="#f2c9a0"/></linearGradient>
+    <linearGradient id="polo-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a7a"/><stop offset="1" stop-color="#08263a"/></linearGradient>
+    <linearGradient id="polo-hielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9fc"/><stop offset="1" stop-color="#5fb4dc"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#polo-cielo)"/>
+  <path d="M-10 70 C 60 40, 120 95, 190 55 S 320 40, 370 70" stroke="#5dff9e" stroke-width="16" fill="none" opacity="0.35"/>
+  <path d="M-10 80 C 70 55, 130 100, 200 70 S 320 55, 370 85" stroke="#9dffc8" stroke-width="5" fill="none" opacity="0.45"/>
+  <path d="M0 150 L40 128 L95 128 L118 150 Z" fill="#2a3442"/><path d="M40 128 L95 128 L100 134 L36 134 Z" fill="#eef3f7"/>
+  <path d="M110 150 L150 118 L170 132 L196 112 L240 150 Z" fill="#c8d8e6"/>
+  <path d="M250 150 L290 126 L360 126 L360 150 Z" fill="#2a3442"/><path d="M290 126 L360 126 L360 131 L286 131 Z" fill="#eef3f7"/>
+  <rect y="150" width="360" height="150" fill="url(#polo-mar)"/>
+  <path d="M150 192 L196 110 L214 140 L236 132 L262 192 Z" fill="url(#polo-hielo)"/>
+  <path d="M150 192 L196 262 L214 236 L236 244 L262 192 Z" fill="#5fb4dc" opacity="0.35"/>
+  <path d="M40 186 C 40 150, 62 142, 72 150 C 84 140, 108 146, 112 186 L98 186 C 96 168, 86 162, 76 170 C 66 162, 56 170, 54 186 Z" fill="url(#polo-hielo)"/>
+  <g fill="#f4f8fb">${[[20, 222, 70, 10], [110, 238, 90, 12], [228, 214, 60, 8], [270, 252, 80, 12], [10, 270, 60, 9]].map(([x, y, w, h]) => `<path d="M${x} ${y} l${w! * 0.2} -${h} l${w! * 0.7} 0 l${w! * 0.1} ${h} Z"/>`).join("")}</g>
+  <g fill="#7fd3e0" opacity="0.8"><ellipse cx="150" cy="245" rx="14" ry="3"/><ellipse cx="300" cy="256" rx="18" ry="3"/></g>
+  <g transform="translate(126 226)"><ellipse cx="18" cy="0" rx="18" ry="8" fill="#f3ead6"/><ellipse cx="36" cy="-4" rx="7" ry="5" fill="#f3ead6"/><circle cx="41" cy="-5" r="1.4" fill="#111"/><g fill="#efe5cf"><rect x="4" y="4" width="4" height="8"/><rect x="12" y="5" width="4" height="7"/><rect x="24" y="5" width="4" height="7"/><rect x="30" y="4" width="4" height="8"/></g></g>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its second area (K7: the Serengeti); S2 the ship, the plant (behind its gate, part of the
@@ -511,6 +534,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "santuario", nombre: "El santuario de hielo", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1 },
     { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
+    { area: "polo", nombre: "El polo (estrecho de Hinlopen)", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1_POLO },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

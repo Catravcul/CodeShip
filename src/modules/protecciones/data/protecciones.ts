@@ -319,6 +319,38 @@ const SELVA_P: Proteccion = {
   },
 };
 
+// ── El santuario 1, el polo: el whiteout ─────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * El polo (escenario `polo`, el estrecho de Hinlopen): una esfera alrededor del centro del trozo que cabe sus seis
+ * secciones (la más lejana, Alkefjellet, a ~525 m) y su fauna; el tope, en el borde de lo que se pisa (700 m).
+ */
+export const LIMITE_POLO: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 620, bandaAviso: 40, bandaGiro: 40, giroMax: 0.6 };
+
+const POLO_P: Proteccion = {
+  id: "polo",
+  santuario: 1,
+  nombre: "El whiteout (la luz blanca)",
+  estado: "hecha",
+  tipo: "natural",
+  que: "una esfera sin pared: hacia el borde baja la niebla del hielo y todo se vuelve blanco, sin horizonte ni sombras; el rumbo se tuerce sin notarlo hasta caminar en círculo y quien sigue recto sale al mismo hielo por donde entró, mirando al centro",
+  porque: "en el hielo el borde de verdad es el whiteout: con nubes bajas y nieve la luz se difunde igual por todas partes, desaparecen el horizonte y el relieve, y quien camina sin referencias va en círculos",
+  fenomenos: [
+    fact("el whiteout: con cielo cubierto sobre nieve la luz llega igual de todas partes; no se ven el horizonte, las sombras ni el relieve", "real", W("Whiteout_(weather)")),
+    fact("la niebla de advección del verano ártico: aire húmedo sobre el hielo frío y el agua a −1,8 °C; cubre el borde del hielo muchos días de julio y agosto", "real", `${W("Fog")} (niebla de advección); Tjernström et al. 2015, «Warm-air advection, air mass transformation and fog causes rapid ice melt», Geophysical Research Letters 42: 5594`),
+    fact("sin referencias quien camina va en círculos", "real", "Souman et al. 2009, «Walking straight into circles», Current Biology 19: 1538–1542"),
+    fact("la esfera, sus bandas y que se vuelva a entrar por donde se salió", "ficcion", "nuestro (como la selva; Berón 2026-12-17: «el área debe estar limitada como una esfera»)"),
+  ],
+  circulos: LIMITE_POLO,
+  textos: {
+    lado: {
+      1: "(Baja la niebla del hielo y se borra el horizonte) La protección del santuario: el whiteout; los animales no pasan de aquí",
+      2: "(Todo es blanco: ni sombras ni suelo… juraría que voy recto)",
+      3: "(¿No es este el mismo témpano?) El whiteout te ha devuelto",
+    },
+  },
+};
+
 const PLANTA: Proteccion = {
   id: "planta",
   santuario: 2,
@@ -387,7 +419,7 @@ const PROPUESTAS: readonly Proteccion[] = [
 ];
 
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

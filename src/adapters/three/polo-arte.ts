@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FLORA_POLO, ICEBERGS, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
+import { CORNISA_ARAO, hogarDe, tempanoMorsas } from "@modules/polo/domain/hogares";
 import { alturaNunatak, alturaVentisquero, CONO_M, guaridaOso, guaridasFoca, HUECO_M, LAIR, madriguerasZorro, nidosGaviota, NUNATAK, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 import {
   ALTO_ALKEFJELLET,
@@ -415,74 +416,6 @@ export function alkefjelletArte(verano: boolean): THREE.Group {
   return root;
 }
 
-/** The colony: tens of thousands of guillemots standing in rows on the ledges (summer), and a cloud of them flying. */
-export class Colonia {
-  readonly root = new THREE.Group();
-  private readonly vuelan: THREE.InstancedMesh;
-  private readonly sitios: { x: number; y: number; z: number; r: number; v: number; f: number }[] = [];
-  constructor() {
-    this.root.name = "colonia-araos";
-    // One bird: black back and head, white belly (two boxes merged), ~0,45 m ×2 (the outdoor rule).
-    const lomo = new THREE.BoxGeometry(0.28, 0.62, 0.3).translate(0, 0.42, -0.04);
-    const vientre = new THREE.BoxGeometry(0.24, 0.5, 0.1).translate(0, 0.36, 0.12);
-    const c1 = new THREE.Color(0x15161a);
-    const c2 = new THREE.Color(0xf2f2ee);
-    const pinta = (g: THREE.BufferGeometry, c: THREE.Color) => {
-      const p = g.attributes.position as THREE.BufferAttribute;
-      const a = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) a.set([c.r, c.g, c.b], i * 3);
-      g.setAttribute("color", new THREE.BufferAttribute(a, 3));
-      g.deleteAttribute("uv");
-      return g;
-    };
-    const ave = mergeGeometries([pinta(lomo, c1), pinta(vientre, c2)])!;
-    const mat = std(0xffffff, { vertexColors: true, roughness: 0.7 });
-    const N = 9000;
-    const quietos = new THREE.InstancedMesh(ave, mat, N);
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, -Math.PI / 2);
-    const v = new THREE.Vector3();
-    const s = new THREE.Vector3(1, 1, 1);
-    let k = 0;
-    for (let i = 0; k < N && i < N * 2; i++) {
-      const z = -MEDIO + 10 + h01(i, 31) * (MEDIO - 250);
-      const fila = Math.floor(h01(31, i) * 9);
-      const y = 12 + fila * 9 + 0.1;
-      if (y > ALTO_ALKEFJELLET - 6) continue;
-      // On the ledge: the face at this height is (y − 11)/16 m in from the talus top, west of the foot line.
-      const x = bordeAlkefjellet(z) - PEDRERA_M - (y - 11) / 16 + 0.35 + 0.25 * h01(i, 5);
-      m4.compose(v.set(x, y, z), q, s);
-      quietos.setMatrixAt(k++, m4);
-    }
-    quietos.count = k;
-    this.root.add(quietos);
-    const NV = 500;
-    this.vuelan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.08, 0.35), std(0x1a1b1f), NV);
-    for (let i = 0; i < NV; i++) {
-      const z = -MEDIO + 30 + h01(i, 71) * (MEDIO - 300);
-      this.sitios.push({ x: bordeAlkefjellet(z) + 30 + h01(71, i) * 120, y: 8 + h01(i, 72) * 80, z, r: 15 + h01(i, 73) * 60, v: (0.25 + h01(i, 74) * 0.3) * (i % 2 ? 1 : -1), f: h01(i, 75) * 6 });
-    }
-    this.root.add(this.vuelan);
-  }
-  frame(t: number): void {
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    const v = new THREE.Vector3();
-    const s = new THREE.Vector3(1, 1, 1);
-    this.sitios.forEach((p, i) => {
-      const a = p.f + t * p.v;
-      // Whirring wings (guillemots never glide): the bird's span flickers.
-      s.set(0.55 + 0.45 * Math.abs(Math.sin(t * 18 + i)), 1, 1);
-      e.set(0, -a + (p.v > 0 ? 0 : Math.PI), 0.1 * Math.sin(t * 2 + i));
-      q.setFromEuler(e);
-      m4.compose(v.set(p.x + Math.cos(a) * p.r, p.y + 4 * Math.sin(t * 0.3 + i), p.z + Math.sin(a) * p.r), q, s);
-      this.vuelan.setMatrixAt(i, m4);
-    });
-    this.vuelan.instanceMatrix.needsUpdate = true;
-  }
-}
-
 // ── El frente del casquete ───────────────────────────────────────────────────────────────────────────────────────────────
 
 export function glaciarArte(): THREE.Mesh {
@@ -857,14 +790,88 @@ export function habitatsArte(e: { readonly guaridas: boolean; readonly nidosGavi
   const roca = campo(NUNATAK.x - NUNATAK.r, NUNATAK.x + NUNATAK.r, NUNATAK.z - NUNATAK.r, NUNATAK.z + NUNATAK.r, 1, (x, z) => (alturaNunatak(x, z) > 0.5 ? (tierraEn(x, z) ?? 0) + 0.05 : undefined), (x, z, y, pend) => c.setHex(pend > 0.3 ? 0x2b2a2c : 0x4a4640).lerp(NIEVE, ruido(x * 0.2, z * 0.2) > 0.75 ? 0.6 : 0));
   root.add(new THREE.Mesh(roca, std(0xffffff, { vertexColors: true, roughness: 0.95, flatShading: true })));
   if (e.nidosGaviota) {
-    const nido = new THREE.InstancedMesh(new THREE.TorusGeometry(0.35, 0.12, 6, 12).rotateX(Math.PI / 2), std(0x5d5a3a, { roughness: 1 }), 8);
-    nidosGaviota().forEach((n, i) => {
-      m4.compose(p.set(n.x, (tierraEn(n.x, n.z) ?? n.y) + 0.1, n.z), q, s.set(1, 1, 1));
-      nido.setMatrixAt(i, m4);
-    });
-    nido.count = nidosGaviota().length;
+    // Only the one family's nest (hogares.ts: one family per kind).
+    const nido = new THREE.InstancedMesh(new THREE.TorusGeometry(0.35, 0.12, 6, 12).rotateX(Math.PI / 2), std(0x5d5a3a, { roughness: 1 }), 1);
+    const n0 = nidosGaviota()[0]!;
+    m4.compose(p.set(n0.x, (tierraEn(n0.x, n0.z) ?? n0.y) + 0.1, n0.z), q, s.set(1, 1, 1));
+    nido.setMatrixAt(0, m4);
+    nido.count = 1;
     root.add(nido);
   }
+  return root;
+}
+
+/**
+ * The homes that are not a hole or a den (hogares.ts): the walruses' floe, stained brown where they lie, with the clam
+ * shells they leave; the meltwater plume under the glacier front, milky brown with silt, where the belugas feed; the
+ * humpbacks' krill patch, rust-red under the surface; the guillemots' single pointed egg on its bare ledge (summer); the
+ * reindeer's moss meadow on Torellneset with a shed antler.
+ */
+export function hogaresArte(e: { readonly araosEnCornisa: boolean; readonly cascadas: boolean }): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "hogares";
+  const m4 = new THREE.Matrix4();
+  const p = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const s = new THREE.Vector3();
+  const plano = (r: number, color: number, opacidad: number, x: number, y: number, z: number, n = 40) => {
+    const g = new THREE.CircleGeometry(r, n).rotateX(-Math.PI / 2);
+    // A ragged outline: the patch is not a disc.
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 1; i < pos.count; i++) {
+      const k = 0.7 + 0.5 * h01(i, r);
+      pos.setX(i, pos.getX(i) * k);
+      pos.setZ(i, pos.getZ(i) * k);
+    }
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, depthWrite: false }));
+    m.position.set(x, y, z);
+    m.renderOrder = 2;
+    root.add(m);
+    return m;
+  };
+  // The walruses' floe.
+  const t = tempanoMorsas();
+  plano(t.r * 0.55, 0x6b5640, 0.55, t.x, t.bordo + 0.03, t.z);
+  const conchas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), std(0xe8e2d4, { roughness: 0.6 }), 40);
+  for (let i = 0; i < 40; i++) {
+    const a = h01(i, 3) * Math.PI * 2;
+    const r = t.r * 0.7 * Math.sqrt(h01(3, i));
+    q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, a);
+    m4.compose(p.set(t.x + Math.cos(a) * r, t.bordo + 0.02, t.z + Math.sin(a) * r), q, s.set(1.4, 0.6, 1));
+    conchas.setMatrixAt(i, m4);
+  }
+  root.add(conchas);
+  // The belugas' plume: stronger in summer, when the meltwater runs (Bråsvellbreen's falls).
+  const b = hogarDe("beluga")!;
+  for (let k = 0; k < 4; k++) plano(26 + k * 10, 0x8a7a5c, (e.cascadas ? 0.32 : 0.14) - k * 0.05, b.x + 20 + k * 14, 0.04 + k * 0.005, b.z + (k - 1.5) * 12);
+  // The humpbacks' krill: a rust-red cloud just under the surface.
+  const w = hogarDe("ballena")!;
+  for (let k = 0; k < 3; k++) plano(14 + k * 7, 0x9a3a24, 0.22 - k * 0.05, w.x + (k - 1) * 12, -0.3 - k * 0.2, w.z + (k % 2) * 10);
+  // The guillemots' egg: pear-shaped so it spins round instead of rolling off (Gaston y Jones 1998), green-blue, scrawled.
+  if (e.araosEnCornisa) {
+    const c = CORNISA_ARAO();
+    const huevo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 1, 1).translate(0, 0.08, 0), std(0x6fa79a, { roughness: 0.5 }));
+    huevo.scale.set(0.75 * 2, 1.2 * 2, 0.75 * 2);
+    huevo.rotation.z = Math.PI / 2.4;
+    huevo.position.set(c.x + 0.2, c.alto, c.z);
+    root.add(huevo);
+  }
+  // The reindeer's meadow and a shed antler.
+  const r = hogarDe("reno")!;
+  plano(16, 0x55702e, 0.5, r.x, (tierraEn(r.x, r.z) ?? 0) + 0.04, r.z);
+  const cuerna = new THREE.Group();
+  const hueso = std(0xd8ccb0, { roughness: 0.8 });
+  const viga = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.6, 6).rotateZ(Math.PI / 2.3), hueso);
+  cuerna.add(viga);
+  for (let i = 0; i < 3; i++) {
+    const punta = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 0.4, 5), hueso);
+    punta.position.set(-0.5 + i * 0.45, 0.15 + i * 0.1, 0);
+    punta.rotation.z = -0.5;
+    cuerna.add(punta);
+  }
+  cuerna.rotation.x = Math.PI / 2.1;
+  cuerna.position.set(r.x + 6, (tierraEn(r.x + 6, r.z + 3) ?? 0) + 0.08, r.z + 3);
+  root.add(cuerna);
   return root;
 }
 

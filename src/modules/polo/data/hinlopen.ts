@@ -30,6 +30,12 @@ export const FUENTES_POLO = {
   guaridaFoca: "Smith y Stirling 1975, «The breeding habitat of the ringed seal (Phoca hispida)», Canadian Journal of Zoology 53: 1297 (guaridas bajo la nieve sobre un respiradero, en ventisqueros junto a las crestas de presión del hielo fijo; la cría nace en ellas en marzo-abril); Smith 1980, Arctic 33: 1 (el oso las busca por el olfato y hunde el techo); ADW, «Pusa hispida» (mantiene abiertos con las garras de las aletas sus respiraderos en forma de cono): https://animaldiversity.org/accounts/Pusa_hispida/",
   zorroMadriguera: "MOSJ (Instituto Polar Noruego), «Arctic fox» (en Svalbard sus madrigueras, muchas usadas durante siglos, están sobre todo en pedreras bajo los acantilados de aves, de las que vive en verano): https://mosj.no/en/indikator/fauna/terrestrial-fauna/arctic-fox/; Prestrud 1992, «Denning and home-range characteristics of breeding arctic foxes in Svalbard», Canadian Journal of Zoology 70: 1276 (varias bocas por madriguera, más verdor encima por los restos y los excrementos)",
   gaviotaNidos: "Instituto Polar Noruego, «Nordaustlandet's wildlife» (la gaviota marfil anida en Nordaustlandet en nunataks, picos de roca que asoman del casquete, y en acantilados; nidos de musgo y algas): https://cruise-handbook.npolar.no/en/northeast_reserve/nordaustlandet-wildlife.html",
+  morsaFamilia: "Kovacs et al. 2014, «Walrus in Svalbard», Polar Research 33: 26034 (en las playas de Svalbard descansan sobre todo machos; las hembras con cría viven en el hielo a la deriva del noreste, en aguas someras de menos de 80 m donde comen almejas): https://doi.org/10.3402/polar.v33.26034; Lydersen et al. 2008, Arctic 61: 119 (la cría sigue a su madre 2–3 años)",
+  belugaFrente: "Vacquié-Garcia et al. 2018, «Late summer distribution and abundance of ice-associated whales in the Norwegian High Arctic», y Lydersen et al. 2001, Polar Research 20: 113 (las belugas de Svalbard pasan el verano pegadas a los frentes de los glaciares, en la pluma de agua de deshielo turbia de sedimento, donde comen bacalao polar aturdido); Hamilton et al. 2019, Movement Ecology (https://doi.org/10.1186/s40462-018-0139-z): las madres con cría",
+  jorobadaKrill: "Instituto Polar Noruego, «Humpback whale» (madres con cría que suben a Svalbard en verano y otoño a comer krill y capelán en las manchas cerca de la superficie): https://www.npolar.no/en/species/humpback-whale",
+  orcaGrupo: "Instituto Polar Noruego, «Killer whale» (grupos familiares matrilineales: la matriarca, sus hijos e hijas adultos y sus crías; en Svalbard cazan focas en el borde del hielo): https://www.npolar.no/en/species/killer-whale",
+  renoFamilia: "Instituto Polar Noruego, «Svalbard reindeer» (grupos pequeños de 1–3, la hembra con su cría; pasta en la tundra de musgo y bajo los acantilados de aves; sus cuernas mudadas quedan años en la tundra): https://npolar.no/?p=5085",
+  araoHuevo: "Gaston y Jones 1998, «The Auks» (el arao pone un solo huevo piriforme en la cornisa desnuda, sin nido; el pollo salta al mar a 1/4–1/3 del peso adulto y el padre lo cría allí)",
   flora: "Svalbardflora.no (la flora de Svalbard): Saxifraga oppositifolia (la saxífraga púrpura, la primera flor tras la nieve), Papaver dahlianum (la amapola de Svalbard), Salix polaris (el sauce polar, de 2–3 cm), Dryas octopetala, Cochlearia groenlandica y Oxyria digyna bajo los acantilados de aves, alfombras de musgo verde que el guano abona: https://www.svalbardflora.no; Eurola y Hakala 1977, «The bird cliff vegetation of Svalbard», Aquilo Ser. Bot. 15: 1",
   agua: "La temperatura del agua del estrecho, de −1,8 °C (punto de congelación del agua de mar) a ~2 °C en verano: Ingvaldsen y Loeng 2009, «Physical oceanography», en Ecosystem Barents Sea (Tapir)",
 } as const;
@@ -117,23 +123,21 @@ export interface FaunaPolo {
   readonly id: string;
   readonly nombre: string;
   readonly medio: MedioPolo;
-  /** How many of it a section shows (a family, a small group; ours, from its real groups). */
-  readonly cuantos: number;
   readonly fuente: string;
 }
 
 /** La fauna real del estrecho (todas viven en Svalbard; NPI «Svalbard's animals», https://www.npolar.no/en/species/). */
 export const FAUNA_POLO: readonly FaunaPolo[] = [
-  { id: "oso-polar", nombre: "Oso polar", medio: "anfibio", cuantos: 1, fuente: `${W("Polar_bear")}; caza focas en el hielo a la deriva y en los frentes de los glaciares; nada horas entre témpanos` },
-  { id: "foca-anillada", nombre: "Foca anillada", medio: "anfibio", cuantos: 4, fuente: `${W("Ringed_seal")}; la foca más común de Svalbard, en el hielo y junto a los frentes de los glaciares` },
-  { id: "morsa", nombre: "Morsa", medio: "anfibio", cuantos: 8, fuente: `${W("Walrus")}; ${FUENTES_POLO.torellneset}` },
-  { id: "beluga", nombre: "Beluga", medio: "agua", cuantos: 5, fuente: `${W("Beluga_whale")}; Lydersen et al. 2001, Polar Research 20: 113 (las belugas de Svalbard pasan el verano junto a los frentes de los glaciares)` },
-  { id: "ballena", nombre: "Ballena jorobada", medio: "agua", cuantos: 1, fuente: `${W("Humpback_whale")}; visitan Svalbard en verano y otoño a comer krill y capelán (NPI)` },
-  { id: "orca", nombre: "Orca", medio: "agua", cuantos: 3, fuente: `${W("Killer_whale")}; cada vez más vistas en Svalbard (NPI, «Killer whale»)` },
-  { id: "arao", nombre: "Arao de Brünnich", medio: "acantilado", cuantos: 10, fuente: FUENTES_POLO.alkefjellet },
-  { id: "gaviota-marfil", nombre: "Gaviota marfil", medio: "aire", cuantos: 3, fuente: `${W("Ivory_gull")}; sigue a los osos y vive en el borde del hielo` },
-  { id: "zorro-artico", nombre: "Zorro ártico", medio: "hielo", cuantos: 1, fuente: `${W("Arctic_fox")}; ronda los acantilados de aves y sigue a los osos por el hielo` },
-  { id: "reno", nombre: "Reno de Svalbard", medio: "tierra", cuantos: 3, fuente: `${W("Svalbard_reindeer")}; pasta el verdor que el guano deja bajo los acantilados de aves` },
+  { id: "oso-polar", nombre: "Oso polar", medio: "anfibio", fuente: `${W("Polar_bear")}; caza focas en el hielo a la deriva y en los frentes de los glaciares; nada horas entre témpanos` },
+  { id: "foca-anillada", nombre: "Foca anillada", medio: "anfibio", fuente: `${W("Ringed_seal")}; la foca más común de Svalbard, en el hielo y junto a los frentes de los glaciares` },
+  { id: "morsa", nombre: "Morsa", medio: "anfibio", fuente: `${W("Walrus")}; ${FUENTES_POLO.torellneset}` },
+  { id: "beluga", nombre: "Beluga", medio: "agua", fuente: `${W("Beluga_whale")}; Lydersen et al. 2001, Polar Research 20: 113 (las belugas de Svalbard pasan el verano junto a los frentes de los glaciares)` },
+  { id: "ballena", nombre: "Ballena jorobada", medio: "agua", fuente: `${W("Humpback_whale")}; visitan Svalbard en verano y otoño a comer krill y capelán (NPI)` },
+  { id: "orca", nombre: "Orca", medio: "agua", fuente: `${W("Killer_whale")}; cada vez más vistas en Svalbard (NPI, «Killer whale»)` },
+  { id: "arao", nombre: "Arao de Brünnich", medio: "acantilado", fuente: FUENTES_POLO.alkefjellet },
+  { id: "gaviota-marfil", nombre: "Gaviota marfil", medio: "aire", fuente: `${W("Ivory_gull")}; sigue a los osos y vive en el borde del hielo` },
+  { id: "zorro-artico", nombre: "Zorro ártico", medio: "hielo", fuente: `${W("Arctic_fox")}; ronda los acantilados de aves y sigue a los osos por el hielo` },
+  { id: "reno", nombre: "Reno de Svalbard", medio: "tierra", fuente: `${W("Svalbard_reindeer")}; pasta el verdor que el guano deja bajo los acantilados de aves` },
 ];
 
 /** Los icebergs de las fotos de Berón, cada uno con su forma real (FUENTES_POLO.icebergs). */

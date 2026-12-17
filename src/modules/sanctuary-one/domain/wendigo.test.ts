@@ -1,3 +1,6 @@
+import { ALTO_HEROE_WENDIGO, ESCALA_HEROE_WENDIGO, dondeHeroeWendigo } from "./wendigo";
+import { GUARDIAN_DE_EMBLEMA_S1 } from "../data/guardian-emblema";
+import { onLand } from "../data/site";
 import { describe, expect, it } from "vitest";
 import { ALTO_WENDIGO, CICLO_WENDIGO, RING_WENDIGO, ZANCADA_WENDIGO, dondeWendigo, huellaWendigo, pasoWendigo, type EstadoWendigo } from "./wendigo";
 import { LIMITE_HIELO } from "@modules/protecciones/data/protecciones";
@@ -43,5 +46,19 @@ describe("R9: el Wendigo en su guardia", () => {
     let n = 0;
     while (f.modo !== "espera" && n++ < 10_000) f = pasoWendigo(f, 1, true, tR + CICLO_WENDIGO);
     expect(n).toBeLessThanOrEqual(Math.ceil(CICLO_WENDIGO));
+  });
+});
+
+describe("el Wendigo, héroe de 3 m (Berón 2026-12-17 21:03)", () => {
+  it("mide 3 m y ya no recibe al cerdo: lo recibe la anaconda", () => {
+    expect(ALTO_HEROE_WENDIGO).toBe(3);
+    expect(ESCALA_HEROE_WENDIGO).toBeCloseTo(3 / 4.6, 5);
+    expect(GUARDIAN_DE_EMBLEMA_S1).toBe("anaconda");
+  });
+  it("anda su ronda entera sobre el hielo del casquete de los osos", () => {
+    for (let t = 0; t < 200; t += 3) {
+      const d = dondeHeroeWendigo(t);
+      expect(onLand(d.x, d.z), `t=${t}`).toBe(true);
+    }
   });
 });

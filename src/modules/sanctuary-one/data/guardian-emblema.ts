@@ -9,5 +9,8 @@ export const GUARDIANES_S1 = {
   anaconda: { id: "protector:anaconda", nombre: "La anaconda (protectora)", especie: "anaconda" },
 } as const;
 export type GuardianS1Id = keyof typeof GUARDIANES_S1;
-/** The guardian that receives the pig at its birth and takes it along on its guard (R9: the Wendigo; before, the anaconda). */
-export const GUARDIAN_DE_EMBLEMA_S1: GuardianS1Id = "wendigo";
+/**
+ * The guardian that receives the pig at its birth and takes it along on its guard: the anaconda (Berón 2026-12-17 21:03:
+ * the Wendigo stops being a giant and becomes a 3 m hero, data/wendigo.ts HEROE_WENDIGO; R9 had it here from 11:25).
+ */
+export const GUARDIAN_DE_EMBLEMA_S1: GuardianS1Id = "anaconda";

@@ -40,7 +40,7 @@ que aquí se cruza por sus especies.
 | Abeja melífera asiática (Apis cerana) | real | https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf | <https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf> |
 | Cerdo (Sus scrofa domesticus) | real | Wikipedia, https://en.wikipedia.org/wiki/Domestic_pig: «adult pigs… body length of 0.9–1.8 m»; pesan 50–350 kg | <https://en.wikipedia.org/wiki/Domestic_pig> |
 | Gallina (Gallus gallus domesticus) | real | https://en.wikipedia.org/wiki/Chicken | <https://en.wikipedia.org/wiki/Chicken> |
-| Wendigo (guardián del glaciar; ficción) (Wendigo (ficción, del folclore algonquino)) | real | nuestro: 1,6 m del hocico a la cadera, encorvado; 4,6 m de pie, el largo de la anaconda adulta (sanctuary-one/data/wendigo.ts) | <https://en.wikipedia.org/wiki/Wendigo> |
+| Anaconda verde (la colosal del santuario 1) (Eunectes murinus) | real | Wikipedia, Green anaconda, https://en.wikipedia.org/wiki/Green_anaconda: hembras ~4,6 m de media; la más larga verificada, 5,21 m | <https://en.wikipedia.org/wiki/Green_anaconda> |
 | Vaca (Bos taurus) | real | Wikipedia, https://en.wikipedia.org/wiki/Cattle: una vaca adulta mide 1,8–2,5 m de cabeza y cuerpo y pesa 500–800 kg (Holstein) | <https://en.wikipedia.org/wiki/Cattle> |
 | Oveja (Ovis aries) | real | Wikipedia, https://en.wikipedia.org/wiki/Sheep: 1,2–1,8 m de cabeza y cuerpo; 45–100 kg | <https://en.wikipedia.org/wiki/Sheep> |
 | Cabra (Capra hircus) | real | Wikipedia, https://en.wikipedia.org/wiki/Goat: 1–1,5 m; 25–80 kg | <https://en.wikipedia.org/wiki/Goat> |
@@ -106,7 +106,7 @@ que aquí se cruza por sus especies.
 | El beagle | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Beagle (Canis lupus familiaris): Wikipedia, https://en.wikipedia.org/wiki/Beagle: 33–41 cm a la cruz; 9–11 kg) | [maestros-s1.md](../design/maestros-s1.md) |
 | El macaco | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Macaco rhesus (Macaca mulatta): Wikipedia, https://en.wikipedia.org/wiki/Rhesus_macaque: 47–53 cm de cabeza y cuerpo, cola de 20–23 cm; 5–8 kg) | [maestros-s1.md](../design/maestros-s1.md) |
 | El cerdo (emblema) | ficción | Codeship, docs/design/cerdo-gigante.md (su papel; su especie, Cerdo (Sus scrofa domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_pig: «adult pigs… body length of 0.9–1.8 m»; pesan 50–350 kg) | [cerdo-gigante.md](../design/cerdo-gigante.md) |
-| El Wendigo (guardián) | ficción | Codeship, docs/design/santuario1.md (su papel; su especie, Wendigo (guardián del glaciar; ficción) (Wendigo (ficción, del folclore algonquino)): nuestro: 1,6 m del hocico a la cadera, encorvado; 4,6 m de pie, el largo d… | [santuario1.md](../design/santuario1.md) |
+| La anaconda (protectora) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Anaconda verde (la colosal del santuario 1) (Eunectes murinus): Wikipedia, Green anaconda, https://en.wikipedia.org/wiki/Green_anaconda: hembras ~4,… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (13)
 

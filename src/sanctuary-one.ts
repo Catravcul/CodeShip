@@ -12,6 +12,9 @@ import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCer
 import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
+import { Wendigo } from "./adapters/three/wendigo";
+import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S, dondeHeroeWendigo } from "@modules/sanctuary-one/domain/wendigo";
 import { guardianS1 } from "./adapters/three/guardian-s1";
 import { vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
 import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
@@ -1163,6 +1166,13 @@ const pigs = new CerdoVivos(world.root);
  */
 const guardian = guardianS1(GUARDIAN_DE_EMBLEMA_S1, world.root, scene);
 anacondaPisos = (x, z) => guardian.pisos(x, z);
+/**
+ * Berón 2026-12-17 21:03: the Wendigo is no longer a giant: a 3 m HERO (docs/design/macrocosmos.md, nivel 5) walking its
+ * round on the bears' cap and flying low now and then with the grimorio (data/wendigo.ts HEROE_WENDIGO).
+ */
+const heroeWendigo = new Wendigo(ESCALA_HEROE_WENDIGO, { x: 0, z: 0 }, dondeHeroeWendigo, { vueloM: HEROE_WENDIGO.vueloM.value, zancadaS: ZANCADA_HEROE_S });
+world.root.add(heroeWendigo.root);
+(window as unknown as { codeshipHeroeWendigo?: Wendigo }).codeshipHeroeWendigo = heroeWendigo;
 /**
  * D93: each giant pig is also a person of the jornada in its human form (Cambio de forma and Talla, spells it is born
  * with: domain/cerdo-miembro.ts HECHIZOS_DE_NACIMIENTO): the staff's figure with a pig's head and tail (as the masters),
@@ -2357,6 +2367,7 @@ function frame(now: number): void {
   const minutosCerdo = Number(settings.value.cerdoMinutes);
   partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
   guardian.update(dt, performance.now() / 1000, hour, CERDO.k < CERDO_LIFE.gone, partoAhora);
+  heroeWendigo.frame(dt);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
   // D80: the sac is in the water globe; its line shows by the globe (in it, or anywhere near it).

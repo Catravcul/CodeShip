@@ -29,6 +29,23 @@ export const WENDIGO = {
   vueloM: { value: 900, label: "nuestro", source: "nuestro" } as Hecho<number>,
 } as const;
 
+/**
+ * EL WENDIGO, HÉROE (Berón 2026-12-17 21:03: «el wendigo dejará de ser un gigante y pasará a ser 3 m de alto y pasa a ser
+ * héroe»; docs/design/macrocosmos.md, nivel 5: los héroes no son gigantes y resaltan por su apariencia compleja). The same
+ * sculpted body (adapters/three/wendigo.ts, built for 4,6 m) drawn at 3 m; it walks a round on the ice among the bears
+ * and flies low with the magnate's grimorio. The glacier's guardian (who receives the pig) is the anaconda again
+ * (data/guardian-emblema.ts).
+ */
+export const HEROE_WENDIGO = {
+  altoM: { value: 3, label: "nuestro", source: "Berón 2026-12-17 21:03 («3 m de alto»)" } as Hecho<number>,
+  /** Its round on the ice (centre and radius, m): the bears' cap, south-west of the sea (data/site.ts NESTS), all on land. */
+  ronda: { value: { x: -140, z: -180, r: 30 }, label: "nuestro", source: "nuestro: en el casquete de los osos; prueba domain/wendigo.test.ts (todo en tierra)" } as Hecho<{ x: number; z: number; r: number }>,
+  /** Its pace (m/s): a person's walk (1,4 m/s at 1,8 m) by dynamic similarity, √(3/1,8) ≈ 1,3 ×, slowed to a stalk. */
+  pasoMs: { value: 1.6, label: "nuestro", source: "Alexander (1989), Physiol. Rev. 69:1199 (número de Froude); el paso al acecho, nuestro" } as Hecho<number>,
+  /** How high its feet go when it flies (m over the ice). */
+  vueloM: { value: 12, label: "nuestro", source: "nuestro" } as Hecho<number>,
+} as const;
+
 export type FaseWendigo = "anda" | "despega" | "vuela" | "baja";
 
 /** Where in its round it is at time t (s): walking, taking off, flying, landing; `k` 0..1 within the phase. */

@@ -1,17 +1,15 @@
-import { PASO_WENDIGO } from "@modules/sanctuary-one/domain/wendigo";
-import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
+import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 
 /**
- * EL GUARDIÁN EN EL POLO (Berón 2026-12-17 17:34: «en el polo agrega al guardián»): el Wendigo del 1 (el que recibe al
- * cerdo en el glaciar: sanctuary-one/data/guardian-emblema.ts), el mismo cuerpo y la misma escala de guardián
- * (×776: ~3,6 km de alto). En el polo no cabe dentro: anda su ronda fuera de la ventisca, sus pies en el mar y en el
- * casquete de Austfonna, y vuela con el grimorio de la magnate como en el glaciar; desde el hielo se ve alzarse tras la
- * nieve. En su leyenda «llega con la ventisca»: aquí la ventisca es su borde. Nuestro (ficción): su ronda.
+ * EL WENDIGO EN EL POLO, AHORA HÉROE (Berón 2026-12-17 21:03: «el wendigo dejará de ser un gigante y pasará a ser 3 m de
+ * alto y pasa a ser héroe»; antes, 17:34, era el guardián del 1 a ~3,6 km fuera de la ventisca). Anda su ronda corta en la
+ * banquisa, junto a donde ella llega, y vuela bajo con el grimorio de la magnate. El guardián del polo (dracónico o
+ * dinosaurio, docs/design/macrocosmos.md nivel 4) queda pendiente. Nuestro (ficción): su ronda.
  */
-export const RONDA_POLO = { x: LIMITE_POLO.centro.x, z: LIMITE_POLO.centro.z, r: 1150 } as const;
+export const RONDA_POLO = { x: -150, z: 190, r: 18 } as const;
 
-/** Where it stands at its guard's clock t (s), anticlockwise at its own pace, and where it faces (rad, from +z towards +x). */
+/** Where it stands at its clock t (s), anticlockwise at the hero's pace, and where it faces (rad, from +z towards +x). */
 export function dondeGuardianPolo(t: number): { readonly x: number; readonly z: number; readonly rumbo: number } {
-  const a = (PASO_WENDIGO * t) / RONDA_POLO.r;
+  const a = (HEROE_WENDIGO.pasoMs.value * t) / RONDA_POLO.r;
   return { x: RONDA_POLO.x + Math.cos(a) * RONDA_POLO.r, z: RONDA_POLO.z + Math.sin(a) * RONDA_POLO.r, rumbo: Math.atan2(-Math.sin(a), Math.cos(a)) };
 }

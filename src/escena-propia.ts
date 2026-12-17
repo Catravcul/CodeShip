@@ -66,8 +66,23 @@ export interface VistaFauna {
   readonly radio: number;
   /** The ground's colour at a point (the map's background). */
   fondo(x: number, z: number): string;
-  hogares(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly nombre: string; readonly desc: string; readonly padre: string; readonly caben: number; readonly x: number; readonly z: number }[];
-  animales(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly rol: string; readonly donde: "casa" | "cerca" | "nomada"; readonly x: number; readonly z: number }[];
+  hogares(): readonly {
+    readonly id: string;
+    readonly especie: string;
+    readonly nombreEspecie: string;
+    readonly nombre: string;
+    readonly desc: string;
+    readonly padre: string;
+    readonly caben: number;
+    /** Its pack: how many families, what it is called and why it lives so. */
+    readonly manada: { readonly familias: number; readonly nombre: string; readonly porque: string };
+    /** Why its kind chose this place (its safety). */
+    readonly seguridad: string;
+    readonly fuente: string;
+    readonly x: number;
+    readonly z: number;
+  }[];
+  animales(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly rol: string; readonly familia: number; readonly donde: "casa" | "cerca" | "nomada"; readonly x: number; readonly z: number }[];
   ella(): { readonly x: number; readonly z: number };
   /** Take her to a home (`hogar:<kind>`) or by an animal (its id), at a safe distance. */
   ir(id: string): void;

@@ -45,6 +45,35 @@ export interface Fuera {
   /** His loop's radius (nomada), m; and the minutes one round takes (real time). */
   readonly ruta?: { readonly r: number; readonly vueltaMin: number };
   readonly desc: string;
+  /** The others of his group, if he goes with one (the walrus bulls, the beluga males, the orca father's pod). */
+  readonly grupo?: readonly Miembro[];
+}
+
+/**
+ * MANADAS (Berón 2026-12-17 16:32: «sigue con las manadas y el área»). How many families share a home where the kind
+ * lives in a group: the walrus females with calves in a herd on the floe, the beluga mothers in a pod at the front, the
+ * guillemots in their colony on the ledge, the ivory gulls in a small colony on the nunatak. The bear, the ringed seal,
+ * the fox, the reindeer of Svalbard, the humpback and the orca (its pod is already the family) stay one family.
+ */
+export interface Manada {
+  readonly familias: number;
+  readonly nombre: string;
+  readonly porque: string;
+}
+
+/**
+ * The SAFETY a kind looks for to choose its home (Berón 16:32: «el radio libre que suelen buscar para tener la seguridad
+ * que les lleve a decidir que sea su hogar»): within `m` metres, none of `sinLugares` (where its danger comes from: the
+ * land for the walruses, open water for the seal's pup) and no home or route of `lejosDe` (its predators: the male
+ * bear for the cubs, the orcas for the belugas and the humpback calf); `altoMinM`, how high over the ground (the
+ * guillemots' ledge, out of the fox's reach). Checked in hogares.test.ts.
+ */
+export interface Seguridad {
+  readonly m: number;
+  readonly motivo: string;
+  readonly sinLugares?: readonly Lugar[];
+  readonly lejosDe?: readonly string[];
+  readonly altoMinM?: number;
 }
 
 /** Where each kind can be, by the kind of place (the fauna's habitats; the area checks). */
@@ -78,6 +107,8 @@ export interface Hogar {
    * how they lie or move: a check that the home holds its family, hogares.test.ts). */
   readonly areaM: number;
   readonly m2PorMiembro: number;
+  readonly manada: Manada;
+  readonly seguridad: Seguridad;
   /** How near the Mapa leaves her: a mother with young charges inside her warning distance (the walrus's floe: off it). */
   readonly vistaM: number;
   readonly fuente: string;
@@ -124,15 +155,15 @@ const adulto = (rol: string): Miembro => ({ rol, escala: 1 });
 
 export const hogaresPolo = memo((): readonly Hogar[] => {
   const v = ventisquero();
-  const foca = guaridasFoca()[0]!;
+  const foca = guaridaSegura();
   const morsas = tempanoMorsas();
   const beluga = marAbierto(frenteGlaciar(60) - 70, 60, 18);
-  const ballena = marAbierto(-20, -60, 45);
+  const ballena = marAbierto(-230, -300, 45);
   const orcas = marAbierto(-60, 160, 25);
   const arao = CORNISA_ARAO();
   const nido = nidosGaviota()[0]!;
   const zorro = madriguerasZorro()[1]!;
-  const h: Omit<Hogar, "fuera" | "padre" | "areaM" | "m2PorMiembro">[] = [
+  const h: Omit<Hogar, "fuera" | "padre" | "areaM" | "m2PorMiembro" | "manada" | "seguridad">[] = [
     { especie: "oso-polar", nombre: "La guarida de la osa", desc: "La osa y sus dos oseznos en su guarida de parto, en el ventisquero al pie de Alkefjellet (se entra por el túnel)", x: v.x + v.ancho / 2 + 1.5, z: guaridaOso().z, miembros: [adulto("madre"), { rol: "osezno", escala: 0.33 }, { rol: "osezna", escala: 0.33 }], vistaM: 70, fuente: FUENTES_POLO.guaridaOso },
     { especie: "foca-anillada", nombre: "La guarida de la foca", desc: "La madre y su cría en su guarida de nieve sobre el respiradero, en la banquisa junto a una cresta", x: foca.x, z: foca.z, miembros: [adulto("madre"), { rol: "cría", escala: 0.45 }], vistaM: 18, fuente: FUENTES_POLO.guaridaFoca },
     { especie: "morsa", nombre: "El témpano de las morsas", desc: "La hembra con su cría y su hijo de dos años en un témpano frente a Torellneset, sobre el banco de almejas", x: morsas.x, z: morsas.z, miembros: [adulto("madre"), { rol: "cría", escala: 0.45 }, { rol: "joven de dos años", escala: 0.7 }], vistaM: morsas.r + 35, fuente: FUENTES_POLO.morsaFamilia },
@@ -149,8 +180,22 @@ export const hogaresPolo = memo((): readonly Hogar[] => {
 });
 
 /** Phase 2: the fathers away, the area of each home and why (sources: FUENTES_POLO on each home). */
-const FUERA = memo((): Record<string, Pick<Hogar, "fuera" | "padre" | "areaM" | "m2PorMiembro">> => {
-  const foca = guaridasFoca()[0]!;
+/** The seal's lair: of the snow lairs, the one deepest in the stable pack (farthest from open water and loose floes). */
+export const guaridaSegura = memo(() => {
+  const libre = (g: { x: number; z: number }) => {
+    for (let r = 4; r < 300; r += 4)
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const l = lugar(g.x + Math.cos(a) * r, g.z + Math.sin(a) * r);
+        if (l === "mar" || l === "tempano") return r;
+      }
+    return 300;
+  };
+  return [...guaridasFoca()].sort((a, b) => libre(b) - libre(a))[0]!;
+});
+
+const FUERA = memo((): Record<string, Pick<Hogar, "fuera" | "padre" | "areaM" | "m2PorMiembro" | "manada" | "seguridad">> => {
+  const foca = guaridaSegura();
   const otro = [...respiraderos()].filter((r) => r !== foca).sort((a, b) => Math.hypot(a.x - foca.x, a.z - foca.z) - Math.hypot(b.x - foca.x, b.z - foca.z))[0]!;
   const t = tempanoMorsas();
   // The walrus bulls' haul-out: the spit's shore nearest the floe.
@@ -172,16 +217,16 @@ const FUERA = memo((): Record<string, Pick<Hogar, "fuera" | "padre" | "areaM" | 
   const ca = Math.cos(TORELLNESET.giro);
   const sa = Math.sin(TORELLNESET.giro);
   return {
-    "oso-polar": { padre: "El macho no cría: es nómada, recorre la banquisa y el estrecho cazando focas, y la osa lo evita (puede matar a los oseznos)", fuera: [{ rol: "padre", escala: 1.25, modo: "nomada", x: -200, z: 50, ruta: { r: 320, vueltaMin: 40 }, desc: "Recorre la banquisa y el estrecho, solo" }], areaM: 14, m2PorMiembro: 6 },
-    "foca-anillada": { padre: "El macho guarda su territorio bajo el hielo, con sus propios respiraderos junto a las hembras (huele a «tiggak» en celo)", fuera: [{ rol: "padre", escala: 1, modo: "cerca", x: otro.x, z: otro.z, desc: "En su respiradero, en su territorio junto al de ella" }], areaM: 8, m2PorMiembro: 3 },
-    morsa: { padre: "Los machos adultos descansan en las playas, aparte de las hembras con cría (Kovacs 2014)", fuera: [{ rol: "padre", escala: 1.15, modo: "cerca", x: playa.x, z: playa.z, desc: "Con los machos, en la playa de Torellneset" }], areaM: Math.max(6, t.r * 0.9), m2PorMiembro: 14 },
-    beluga: { padre: "Los machos van en su propio grupo, aparte de las madres con cría, más lejos del frente", fuera: [{ rol: "padre", escala: 1.2, modo: "nomada", x: 250, z: 100, ruta: { r: 120, vueltaMin: 12 }, desc: "Con los machos, por el estrecho" }], areaM: 40, m2PorMiembro: 120 },
-    ballena: { padre: "El macho de jorobada no acompaña a la madre: come solo en el estrecho", fuera: [{ rol: "un macho", escala: 1, modo: "nomada", x: -200, z: -350, ruta: { r: 160, vueltaMin: 20 }, desc: "Come krill solo, por el norte del estrecho" }], areaM: 60, m2PorMiembro: 900 },
-    orca: { padre: "El padre de la cría vive con el grupo de su propia madre: cruza el estrecho con él", fuera: [{ rol: "padre (de otro grupo)", escala: 1.25, modo: "nomada", x: 100, z: 0, ruta: { r: 160, vueltaMin: 10 }, desc: "Con el grupo de su madre, de paso por el estrecho" }], areaM: 45, m2PorMiembro: 300 },
-    arao: { padre: "Está en casa: la pareja incuba y alimenta por turnos; cuando el pollo salta al mar, el padre lo cría allí", fuera: [], areaM: 2.2, m2PorMiembro: 0.5 },
-    "gaviota-marfil": { padre: "Está en casa: la pareja se turna en el nido", fuera: [], areaM: 3, m2PorMiembro: 0.8 },
-    "zorro-artico": { padre: "Está en casa: el zorro es monógamo y el macho trae comida a la madriguera", fuera: [], areaM: 12, m2PorMiembro: 4 },
-    reno: { padre: "El macho pasa el verano aparte, solo o con otros machos; se junta con las hembras en la berrea de otoño", fuera: [{ rol: "padre", escala: 1.15, modo: "cerca", x: TORELLNESET.x + ca * 95, z: TORELLNESET.z + sa * 95, desc: "Pastando solo en la punta de Torellneset" }], areaM: 30, m2PorMiembro: 40 },
+    "oso-polar": { padre: "El macho no cría: es nómada, recorre la banquisa y el estrecho cazando focas, y la osa lo evita (puede matar a los oseznos)", fuera: [{ rol: "padre", escala: 1.25, modo: "nomada", x: -120, z: 160, ruta: { r: 300, vueltaMin: 40 }, desc: "Recorre la banquisa y el estrecho, solo" }], areaM: 14, m2PorMiembro: 6, manada: { familias: 1, nombre: "una familia", porque: "El oso polar vive solo: la osa cría sola a sus oseznos dos años y medio" }, seguridad: { m: 150, motivo: "La osa pare en una guarida lejos de los machos, que pueden matar a los oseznos", lejosDe: ["oso-polar"] } },
+    "foca-anillada": { padre: "El macho guarda su territorio bajo el hielo, con sus propios respiraderos junto a las hembras (huele a «tiggak» en celo)", fuera: [{ rol: "padre", escala: 1, modo: "cerca", x: otro.x, z: otro.z, desc: "En su respiradero, en su territorio junto al de ella" }], areaM: 8, m2PorMiembro: 3, manada: { familias: 1, nombre: "una familia", porque: "La foca anillada es solitaria: cada hembra tiene sus respiraderos y su guarida" }, seguridad: { m: 60, motivo: "Pare en hielo fijo y estable, lejos del agua abierta y los témpanos que se rompen; la nieve de la guarida esconde a la cría del oso", sinLugares: ["mar", "tempano"] } },
+    morsa: { padre: "Los machos adultos descansan en las playas, aparte de las hembras con cría (Kovacs 2014)", fuera: [{ rol: "padre", escala: 1.15, modo: "cerca", x: playa.x, z: playa.z, desc: "Con los machos, en la playa de Torellneset", grupo: [1.1, 1.05, 1, 1.15, 0.95].map((escala) => ({ rol: "macho", escala })) }], areaM: Math.max(6, t.r * 0.9), m2PorMiembro: 14, manada: { familias: 4, nombre: "una manada de hembras con sus crías", porque: "Las hembras con cría van juntas en el hielo a la deriva y se defienden en grupo (Kovacs 2014)" }, seguridad: { m: 30, motivo: "Descansan en un témpano separado de tierra, por donde llega el oso", sinLugares: ["playa", "pedrera"] } },
+    beluga: { padre: "Los machos van en su propio grupo, aparte de las madres con cría, más lejos del frente", fuera: [{ rol: "padre", escala: 1.2, modo: "nomada", x: 250, z: 100, ruta: { r: 120, vueltaMin: 12 }, desc: "Con los machos, por el estrecho", grupo: [1.15, 1.1, 1.2, 1].map((escala) => ({ rol: "macho", escala })) }], areaM: 40, m2PorMiembro: 120, manada: { familias: 4, nombre: "una manada de madres con crías y jóvenes", porque: "Las belugas viven en grupos; las madres con cría, juntas junto a los frentes" }, seguridad: { m: 120, motivo: "Se esconden de las orcas en el agua llena de hielo del frente, adonde no entran", lejosDe: ["orca"] } },
+    ballena: { padre: "El macho de jorobada no acompaña a la madre: come solo en el estrecho", fuera: [{ rol: "un macho", escala: 1, modo: "nomada", x: -200, z: -350, ruta: { r: 160, vueltaMin: 20 }, desc: "Come krill solo, por el norte del estrecho" }], areaM: 60, m2PorMiembro: 900, manada: { familias: 1, nombre: "una familia", porque: "La jorobada va sola o en grupos breves; la madre, con su cría" }, seguridad: { m: 80, motivo: "La madre aparta a la cría de las orcas, que cazan crías de ballena", lejosDe: ["orca"] } },
+    orca: { padre: "El padre de la cría vive con el grupo de su propia madre: cruza el estrecho con él", fuera: [{ rol: "padre (de otro grupo)", escala: 1.25, modo: "nomada", x: 100, z: 0, ruta: { r: 160, vueltaMin: 10 }, desc: "Con el grupo de su madre, de paso por el estrecho", grupo: [{ rol: "su madre", escala: 1 }, { rol: "su hermana", escala: 0.9 }] }], areaM: 45, m2PorMiembro: 300, manada: { familias: 1, nombre: "una familia", porque: "Su grupo ya es la familia: la matriarca con sus hijos y nietos" }, seguridad: { m: 0, motivo: "No tiene depredadores: no busca refugio, busca focas en el borde del hielo" } },
+    arao: { padre: "Está en casa: la pareja incuba y alimenta por turnos; cuando el pollo salta al mar, el padre lo cría allí", fuera: [], areaM: 14, m2PorMiembro: 0.5, manada: { familias: 12, nombre: "una colonia en la cornisa", porque: "El arao cría en colonias apiñadas: hombro con hombro en las cornisas, más difíciles de atacar para las gaviotas y el zorro" }, seguridad: { m: 0, motivo: "Pone en cornisas altas de la pared, fuera del alcance del zorro", altoMinM: 10 } },
+    "gaviota-marfil": { padre: "Está en casa: la pareja se turna en el nido", fuera: [], areaM: 20, m2PorMiembro: 0.8, manada: { familias: 6, nombre: "una pequeña colonia en el nunatak", porque: "La gaviota marfil anida en colonias pequeñas en riscos que asoman del hielo (NPI)" }, seguridad: { m: 120, motivo: "Anida en un risco rodeado de hielo, adonde el zorro no llega desde la tierra", sinLugares: ["pedrera", "playa"] } },
+    "zorro-artico": { padre: "Está en casa: el zorro es monógamo y el macho trae comida a la madriguera", fuera: [], areaM: 20, m2PorMiembro: 4, manada: { familias: 1, nombre: "una familia", porque: "El zorro ártico es una pareja con sus cachorros; cada pareja guarda su madriguera" }, seguridad: { m: 60, motivo: "Su madriguera, en la pedrera con varias bocas, lejos de la guarida del oso", lejosDe: ["oso-polar"] } },
+    reno: { padre: "El macho pasa el verano aparte, solo o con otros machos; se junta con las hembras en la berrea de otoño", fuera: [{ rol: "padre", escala: 1.15, modo: "cerca", x: TORELLNESET.x + ca * 95, z: TORELLNESET.z + sa * 95, desc: "Pastando solo en la punta de Torellneset" }], areaM: 30, m2PorMiembro: 40, manada: { familias: 1, nombre: "una familia", porque: "El reno de Svalbard va en grupos de 1 a 3: no hay lobos ni manadas como en el continente (NPI)" }, seguridad: { m: 25, motivo: "Sin lobos en Svalbard, se fía de la tundra abierta, donde ve llegar al oso de lejos", sinLugares: ["mar", "pedrera"] } },
   };
 });
 
@@ -190,6 +235,30 @@ export function dondeFuera(f: Fuera, tMin: number, fase = 0): { x: number; z: nu
   if (f.modo === "cerca" || !f.ruta) return { x: f.x, z: f.z };
   const a = fase + (tMin / f.ruta.vueltaMin) * Math.PI * 2;
   return { x: f.x + Math.cos(a) * f.ruta.r, z: f.z + Math.sin(a) * f.ruta.r };
+}
+
+/** Where family `f` of a home's pack lives (0: the home itself): along the ledge, on the next nest, round the floe… */
+export function centroFamilia(h: Hogar, f: number): { x: number; z: number; alto?: number } {
+  if (f === 0) return { x: h.x, z: h.z, ...(h.alto !== undefined ? { alto: h.alto } : {}) };
+  if (h.especie === "arao") {
+    // Shoulder to shoulder along the same ledge, both ways from the first pair.
+    const z = h.z + (f % 2 ? -1 : 1) * Math.ceil(f / 2) * 2.2;
+    const c = CORNISA_ARAO();
+    return { x: bordeAlkefjellet(z) - PEDRERA_M - (c.alto - 11) / 16 + 0.5, z, alto: c.alto };
+  }
+  if (h.especie === "gaviota-marfil") {
+    const n = nidosGaviota()[f % nidosGaviota().length]!;
+    return { x: n.x, z: n.z, alto: n.y };
+  }
+  const ok = LUGARES_DE[h.especie] ?? [];
+  const r = h.areaM * 0.5;
+  for (let k = 0; k < 12; k++) {
+    const a = ((f - 1) / Math.max(1, h.manada.familias - 1)) * Math.PI * 2 + k * 0.5;
+    const x = h.x + Math.cos(a) * r;
+    const z = h.z + Math.sin(a) * r;
+    if (ok.includes(lugar(x, z))) return { x, z };
+  }
+  return { x: h.x, z: h.z };
 }
 
 /** The home's usable area, m² (its kind's kinds of place inside `areaM`), and how many it holds at `m2PorMiembro`. */

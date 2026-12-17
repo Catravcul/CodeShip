@@ -151,13 +151,15 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
   quienes.forEach((n, k) => {
     const side = k % 4;
     const fila = Math.floor(k / 4) % 2;
-    const x = -6 + (Math.floor(k / 8) % 6) * 2.3 + (fila ? 1.1 : 0);
+    let x = -6 + (Math.floor(k / 8) % 6) * 2.3 + (fila ? 1.1 : 0);
+    // The east stand is split by the aisle to the restaurant door: nobody sits in it.
+    if (side === 3 && Math.abs(x) < GRADAS.pasillo + 0.3) x = (x < 0 ? -1 : 1) * (GRADAS.pasillo + 0.6);
     const rot = (side * Math.PI) / 2;
     const d = GRADAS.desde + fila * GRADAS.fondo + GRADAS.fondo / 2;
     const f = personFigure(n);
     const g = enGrupo(f);
     const p = new THREE.Vector3(x, 0, -d).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot);
-    g.position.set(p.x, fila * GRADAS.sube, p.z);
+    g.position.set(p.x, (fila + 1) * GRADAS.sube, p.z);
     g.rotation.y = rot;
     f.pose("sit");
     gente.arena.add(g);

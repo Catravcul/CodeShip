@@ -4,6 +4,12 @@ import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
 import { ARBOLES, SELVA, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
+import { SECCIONES, dentro, seccionAhora, seccionDe, ventana, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
+import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
+import type { Golpe } from "@modules/fauna/application/tratos-humano";
+import { DayNight } from "./adapters/three/day-night";
+import { AnacondaVoladora } from "./adapters/three/anaconda-voladora";
+import { FaunaSelva } from "./selva-fauna";
 
 /**
  * LA SELVA AMAZÓNICA (Berón 2026-12-17), the 1's third escenario: 400 × 400 m of the Mamirauá várzea
@@ -24,10 +30,12 @@ const h01 = (a: number, b: number) => {
   return s - Math.floor(s);
 };
 
-function suelo(): THREE.Mesh {
-  const n = 180;
-  const g = new THREE.PlaneGeometry(2 * R, 2 * R, n, n);
+function suelo(v: Ventana): THREE.Mesh {
+  const w = v.x1 - v.x0;
+  const d = v.z1 - v.z0;
+  const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 2.2), Math.ceil(d / 2.2));
   g.rotateX(-Math.PI / 2);
+  g.translate((v.x0 + v.x1) / 2, 0, (v.z0 + v.z1) / 2);
   const pos = g.attributes.position as THREE.BufferAttribute;
   const col = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
@@ -37,7 +45,9 @@ function suelo(): THREE.Mesh {
     const y = alturaSuelo(x, z);
     pos.setY(i, y);
     // Mud by the water (the band the falling water left), leaf litter under the forest.
-    if (y < 0.6) c.setRGB(0.36, 0.29, 0.2);
+    // The charapas' sandbar on the channel's bend (the praia section): pale sand.
+    if (z > 105 && alCanal(x, z) < 18 && y < 1.4) c.setRGB(0.78, 0.68, 0.5);
+    else if (y < 0.6) c.setRGB(0.36, 0.29, 0.2);
     else c.setRGB(0.16 + 0.05 * h01(x, z), 0.15 + 0.05 * h01(z, x), 0.08);
     col.set([c.r, c.g, c.b], i * 3);
   }
@@ -46,9 +56,10 @@ function suelo(): THREE.Mesh {
   return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
 }
 
-function agua(): THREE.Mesh {
-  const g = new THREE.PlaneGeometry(2 * R, 2 * R, 90, 90);
+function agua(v: Ventana): THREE.Mesh {
+  const g = new THREE.PlaneGeometry(v.x1 - v.x0, v.z1 - v.z0, Math.ceil((v.x1 - v.x0) / 4.4), Math.ceil((v.z1 - v.z0) / 4.4));
   g.rotateX(-Math.PI / 2);
+  g.translate((v.x0 + v.x1) / 2, 0, (v.z0 + v.z1) / 2);
   const pos = g.attributes.position as THREE.BufferAttribute;
   const col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
@@ -96,10 +107,11 @@ function contrafuertes(): THREE.BufferGeometry {
   return g;
 }
 
-function selvaArt(): THREE.Group {
+/** One section's forest (its window only: the compartment), drawn from the same deterministic várzea. */
+function selvaArt(win: Ventana): THREE.Group {
   const root = new THREE.Group();
-  root.add(suelo(), agua());
-  const arboles = bosque();
+  root.add(suelo(win), agua(win));
+  const arboles = bosque().filter((t) => dentro(win, t.x, t.z));
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const v = new THREE.Vector3();
@@ -111,6 +123,7 @@ function selvaArt(): THREE.Group {
     return m;
   };
   const poner = (m: THREE.InstancedMesh, x: number, y: number, z: number, sx: number, sy: number, sz: number, rotY = 0, color?: THREE.Color) => {
+    if (!dentro(win, x, z) || m.count >= m.instanceMatrix.count) return;
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, rotY);
     m4.compose(v.set(x, y, z), q, s.set(sx, sy, sz));
     m.setMatrixAt(m.count, m4);
@@ -224,12 +237,50 @@ function selvaArt(): THREE.Group {
     if (alCanal(x, z) > 0) continue;
     poner(capim, x, 0.08, z, 3 + h01(i, 4) * 6, 1, 2 + h01(4, i) * 4, h01(i, 8) * 3);
   }
-  // Sun and sky: hard tropical sun through wet air.
-  root.add(new THREE.HemisphereLight(0xdfeef5, 0x2b3a20, 0.9));
-  const sol = new THREE.DirectionalLight(0xfff4dc, 2.2);
-  sol.position.set(80, 160, 40);
-  root.add(sol);
+  // The floating house of the restinga (the várzea's houses float, moored to the bank, and rise with the flood:
+  // «flutuantes», as the Instituto Mamirauá's): a log raft, plank walls, a palm-thatch roof, a canoe alongside.
+  const cx = canalX(-150) - SELVA.canalAnchoM / 2 + 6;
+  if (dentro(win, cx, -150)) root.add(casaFlotante(cx, -150));
   return root;
+}
+
+function casaFlotante(x: number, z: number): THREE.Group {
+  const g = new THREE.Group();
+  const madera = std(0x7a5a3a, { roughness: 0.9 });
+  const oscura = std(0x4a3626, { roughness: 0.95 });
+  const paja = std(0xb59a5a, { roughness: 1, flatShading: true });
+  for (let i = 0; i < 5; i++) {
+    const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 9, 10), oscura);
+    tronco.rotation.x = Math.PI / 2;
+    tronco.position.set(-3 + i * 1.5, 0.1, 0);
+    g.add(tronco);
+  }
+  const plataforma = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.15, 9), madera);
+  plataforma.position.y = 0.55;
+  g.add(plataforma);
+  const pared = (w: number, d: number, px: number, pz: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, d), madera);
+    m.position.set(px, 1.85, pz);
+    g.add(m);
+  };
+  pared(5.2, 0.1, 0, -2.5);
+  pared(0.1, 5, -2.6, 0);
+  pared(0.1, 5, 2.6, 0);
+  pared(2, 0.1, -1.6, 2.5);
+  pared(2, 0.1, 1.6, 2.5);
+  const techo = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.2, 4, 1), paja);
+  techo.rotation.y = Math.PI / 4;
+  techo.scale.set(1, 1, 1.25);
+  techo.position.y = 4.15;
+  g.add(techo);
+  const canoa = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 5, 4, 8), oscura);
+  canoa.rotation.x = Math.PI / 2;
+  canoa.scale.set(1, 1, 0.5);
+  canoa.position.set(4.6, 0.05, 1);
+  g.add(canoa);
+  g.position.set(x, 0, z);
+  g.name = "casa-flotante";
+  return g;
 }
 
 /** The anaconda as a chain of segments along her way (head first), olive with black blotches, a little under the water. */
@@ -276,12 +327,18 @@ function anacondaVista(): { readonly g: THREE.Group; frame(t: number, en: (k: nu
   };
 }
 
-export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void }): EscenaPropia & { readonly paseo: Paseo } {
+export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc9d6cf);
-  // Humid air: mist in the forest (Berón's first photo).
-  scene.fog = new THREE.FogExp2(0xbfd0c0, 0.011);
-  scene.add(selvaArt());
+  // Humid air: mist in the forest (Berón's first photo); thick enough to hide the section's edge (its compartment).
+  scene.fog = new THREE.FogExp2(0xbfd0c0, 0.016);
+  // Sun and sky: a hard tropical sun through wet air, and its day and night (adapters/three/day-night.ts).
+  const hemi = new THREE.HemisphereLight(0xdfeef5, 0x2b3a20, 0.9);
+  const sol = new THREE.DirectionalLight(0xfff4dc, 2.2);
+  scene.add(hemi, sol);
+  const cielo = new DayNight(scene, hemi, sol, { fondo: true, diaCielo: 0xc9d6cf, diaNiebla: 0xbfd0c0, solDia: 2.2, hemiDia: 0.9 });
+  let hora = 9;
+
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
   avatar.g.add(avatar.f.root);
@@ -290,53 +347,114 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const inicioX = canalX(-150) - 70;
   paseo.poner(inicioX, -150, -Math.PI / 2 - 0.4);
 
-  // The anaconda (Berón 2026-12-17: she moves here). Her guardian size in the glacier (3,5 km long, 160 m thick) does not
-  // fit a forest of 30 m trees: here, by the outdoor rule (fauna ×2), a green anaconda of 9,2 m (4,6 m real: the adult of
+  // --- The compartments (modules/selva/domain/secciones.ts): only her section's forest and animals are drawn ---
+  const fauna = new FaunaSelva({ say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  scene.add(fauna.root);
+  let seccion: Seccion = seccionDe(paseo.x, paseo.z);
+  let arte: THREE.Group | undefined;
+  let vent: Ventana = ventana(seccion);
+  function abrir(s: Seccion): void {
+    if (arte) {
+      scene.remove(arte);
+      arte.traverse((n) => {
+        const m = n as THREE.Mesh;
+        m.geometry?.dispose();
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((q) => q.dispose());
+        else mat?.dispose();
+      });
+    }
+    seccion = s;
+    vent = ventana(s);
+    arte = selvaArt(vent);
+    scene.add(arte);
+    fauna.poner(s, vent);
+  }
+  abrir(seccion);
+
+  // The anaconda (Berón 2026-12-17: she moves here). A green anaconda by the outdoor rule (fauna ×2): 9,2 m (4,6 m real:
   // fauna/data/morfologia/anaconda.ts), swimming round the lake with her back and eyes just out (Rivas 2015).
   const anaconda = anacondaVista();
   scene.add(anaconda.g);
+  // And the 1's guardian at her own size, flying over the Amazon (the magnate grimorio: adapters/three/anaconda-voladora.ts).
+  const guardiana = new AnacondaVoladora({ x: 0, z: 0, r: 2600, y: 1100 });
+  scene.add(guardiana.root);
   let t = 0;
   const ANILLO = SELVA.lago.r * 0.55;
   const anacondaEn = (k: number) => ({ x: SELVA.lago.x + Math.cos(k) * ANILLO + Math.sin(k * 5) * 2, z: SELVA.lago.z + Math.sin(k) * ANILLO });
 
   const ceiba = bosque().filter((q: { tipo: Arbol }) => q.tipo === "ceiba").sort((a, b) => b.alto - a.alto)[0]!;
   const SITIOS: Sitio[] = [
-    { id: "camino", label: "El camino del dique", desc: "La restinga alta: el dique natural junto al canal, seco incluso con agua alta", x: inicioX, z: -150, r: 8, cat: "Selva" },
-    { id: "canal", label: "El paraná (aguas blancas)", desc: "El canal de aguas blancas, color café con leche por el sedimento de los Andes, con praderas flotantes", x: canalX(0), z: 0, r: 20, cat: "Selva" },
-    { id: "lago", label: "El lago de várzea", desc: "Agua negra y quieta: las victorias regias y la anaconda", x: SELVA.lago.x, z: SELVA.lago.z, r: SELVA.lago.r, cat: "Selva" },
-    { id: "ceiba", label: "La sumaúma", desc: `La ceiba emergente más alta: ${Math.round(ceiba.alto)} m, con sus contrafuertes`, x: ceiba.x, z: ceiba.z, r: 6, cat: "Selva" },
-    { id: "anaconda", label: "La anaconda (protectora)", desc: "Se ha mudado del glaciar: nada en el lago con los ojos y el lomo fuera", x: SELVA.lago.x, z: SELVA.lago.z, r: 4, cat: "Personajes" },
+    ...SECCIONES.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 20, cat: "Secciones" })),
+    { id: "ceiba", label: "La sumaúma más alta", desc: `La ceiba emergente más alta: ${Math.round(ceiba.alto)} m, con sus contrafuertes`, x: ceiba.x, z: ceiba.z, r: 6, cat: "Selva" },
+    { id: "anaconda", label: "La anaconda del lago", desc: "Nada en el lago con los ojos y el lomo fuera", x: SELVA.lago.x, z: SELVA.lago.z, r: 4, cat: "Personajes" },
+    { id: "guardiana", label: "La anaconda guardiana (vuela)", desc: "La protectora del 1 a su tamaño, 3,6 km, vuela sobre el Amazonas con el grimorio de la magnate", x: 0, z: 0, r: 30, cat: "Personajes" },
   ];
   return {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
+      hora = (hora + (24 * dt) / S1_DAY_REAL_S) % 24;
+      cielo.update(hora, o.camera);
       anaconda.frame(t, anacondaEn);
+      guardiana.frame(dt);
       paseo.frame(dt, m);
+      // Past the line into another section: its compartment opens (this one goes).
+      const s = seccionAhora(seccion, paseo.x, paseo.z);
+      if (s !== seccion) {
+        abrir(s);
+        o.say(s.nombre, 3);
+      }
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
-    linea: () => `Selva amazónica · Mamirauá${paseo.nada ? " · nadando" : ""}`,
+    linea: () => `Selva amazónica · ${seccion.nombre}${paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => SITIOS,
     ir(id: string) {
       if (id === "anaconda") {
         const a = anacondaEn(t * 0.05 + 0.3);
         const s = { x: SELVA.lago.x + (a.x - SELVA.lago.x) * 1.9, z: SELVA.lago.z + (a.z - SELVA.lago.z) * 1.9 };
-        return paseo.poner(s.x, s.z, Math.atan2(-(a.x - s.x), -(a.z - s.z)));
-      }
-      const s = SITIOS.find((q) => q.id === id);
-      if (!s) return;
-      // Beside it on dry land if possible.
-      for (const rr of [0, s.r + 3, s.r + 8, s.r + 15]) {
-        for (let i = 0; i < 12; i++) {
-          const x = s.x + Math.cos(i) * rr;
-          const z = s.z + Math.sin(i) * rr;
-          if (alturaSuelo(x, z) > 0.2 || id === "canal") return paseo.poner(x, z, Math.atan2(-(s.x - x), -(s.z - z)));
+        paseo.poner(s.x, s.z, Math.atan2(-(a.x - s.x), -(a.z - s.z)));
+      } else if (id === "guardiana") {
+        // Into the air under her ring, looking up at her.
+        paseo.despegar();
+        paseo.poner(2000, 0, 0);
+        paseo.y = 300;
+        paseo.pitch = 0.5;
+      } else {
+        const s = SITIOS.find((q) => q.id === id);
+        if (!s) return;
+        // Beside it on dry land if possible.
+        let hecho = false;
+        for (const rr of [0, s.r + 3, s.r + 15, s.r + 35, s.r + 60]) {
+          for (let i = 0; i < 12 && !hecho; i++) {
+            const x = s.x + Math.cos(i) * rr;
+            const z = s.z + Math.sin(i) * rr;
+            if (alturaSuelo(x, z) > 0.2 || id === "parana") {
+              paseo.poner(x, z, Math.atan2(-(s.x - x), -(s.z - z)));
+              hecho = true;
+            }
+          }
+          if (hecho) break;
         }
       }
+      const s = seccionDe(paseo.x, paseo.z);
+      if (s !== seccion) abrir(s);
     },
     aqui: () => undefined,
     ocupada: () => false,
-    // Live checks (dev / ?prueba): her walk, to place the camera.
     paseo,
+    seres: () => fauna.seres(),
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
+    // Live checks (dev / ?prueba): the section, its window, the hour.
+    prueba: {
+      get seccion() {
+        return seccion.id;
+      },
+      get ventana() {
+        return vent;
+      },
+      fijarHora: (h: number) => void (hora = h),
+      fauna,
+    },
   };
 }

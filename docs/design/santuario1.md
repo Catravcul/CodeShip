@@ -759,6 +759,30 @@ los mismos triángulos (`tools/rendimiento-s1.mjs`, 2026-12-16: 345 llamadas y 4
 
 ![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
 
+## El hielo como se ve (2026-12-17)
+
+Berón (2026-12-17): «parece que el glacial no es realista, estoy buscando fotos y son muy diferentes, puedes
+recrearlas?», con cinco fotos del Ártico. Datos en `data/hielo-glaciar.ts` (prueba `hielo-glaciar.test.ts`); dibujo en
+`adapters/three/s1-hielo.ts` (prueba `s1-hielo.test.ts`), una llamada desde `src/sanctuary-one.ts`.
+
+| Foto | Real (fuente) | En el juego |
+| --- | --- | --- |
+| 1. Iceberg gastado en agua quieta | Estrías verticales del agua de fusión, facetas en escalones, muesca de las olas en la línea del agua (Wikipedia, «Iceberg»); blanco donde hay burbujas, azul el hielo sin ellas (ECCC; NOAA) | Paredes estriadas y escalonadas, muesca azul oscura, nieve en lo que mira arriba, azul más hondo en los surcos; el mar refleja el cielo a lo lejos (Fresnel) |
+| 2. Icebergs con arcos, turquesa alrededor | Formas de ECCC: dique seco (la ola corta una U) y otros; el hielo bajo el agua se ve turquesa | `dique`: dos cuernos con su ranura y, en los impares, un arco; un halo turquesa sobre el agua alrededor de cada iceberg, témpano e isla |
+| 3. Banquisa con charcos y montes de cima plana | Charcos de fusión turquesa (NSIDC); Svalbard: rocas sedimentarias horizontales, montes de cima plana con repisas (Norwegian Polar Institute) | Témpanos con bordes rotos y charcos turquesa; montes oscuros con nieve en cada repisa |
+| 4. Icebergs angulosos, brash y growlers | Clases de tamaño y forma de ECCC (growler < 1 m, bergy bit 1–5 m, pequeño 5–15 m, mediano 16–45 m; pináculo, cuña, cúpula, bloque, tabular) | 14 icebergs de 9–42 m en el mar abierto (540–1 150 m del centro), cada uno con 20–50 trozos de brash, growlers y bergy bits; el calado por la relación de ECCC, hasta el fondo de 40 m |
+| 5. Fiordo con picos nevados | Spitsbergen, «montañas puntiagudas» (Barentsz, 1596) | Anillo de montes a 2,9–3,5 km: mesetas y picos de 300–560 m, y el campo de hielo blanco hacia donde viene el glaciar |
+
+También: las islas de hielo (varada y a la deriva) con paredes estriadas y su muesca (solo hacia dentro: sus cubiertas
+y sólidos no cambian), y los seracs, bergy bits y growlers del frente esculpidos. **Nuestro**: dónde está cada iceberg,
+sus medidas dentro de su clase, los colores exactos y la altura de los montes (los reales miden 500–1 700 m y están a
+10–20 km). **Simplificaciones**: los icebergs no se derriten ni vuelcan; un solo sólido por iceberg (se rodean nadando y
+se llega volando); no hay reflejos de los objetos en el agua (solo el del cielo); la niebla se abre a 500–2 600 m (antes
+250–1 400) para verlos. Coste (iPhone 13): +5 llamadas de dibujo y unos 120 000 triángulos (icebergs fundidos en una
+malla, trozos y halos instanciados, montes en una malla); sin sombras ni render targets.
+
+Capturas (iPhone 13): `docs/screenshots/hielo-*.jpg` (1 bloque, 2 arco, 3 banquisa, 4 pináculo, 5 frente del glaciar).
+
 ## La protección del santuario (O7b)
 
 Berón (2026-12-16 17:37): «cada sanctuary debe tener su protección natural/artificial… van en escalada de modo que
@@ -929,3 +953,12 @@ los edificios de `TOWERS` desplazados al centro de su nave y dos edificios más 
 (`TowerSpec.square`: un piso crece a la medida de su sala); `adapters/three/s1-models.ts` `buildS1Scene` los dibuja allí
 sin globo y con el lago como mar (`{ globe: false, sea }`). `carpetStations(w, skyWay)` acepta el cielo de la nave.
 [montana-hueca.md](montana-hueca.md).
+
+## El Wendigo, guardián del glaciar (Berón 2026-12-17 10:20)
+
+«Wendigo será el guardián… respetar la escala de la anaconda… puede también volar… agrégale una cola». Ficción (el
+folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, melena negra, piel rojiza y demacrada con
+costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide
+4,6 m (el largo de una anaconda adulta) × la escala de la anaconda guardiana (≈776) ≈ 3,6 km
+(`modules/sanctuary-one/data/wendigo.ts`, `adapters/three/wendigo.ts`). Anda por el mar alrededor del santuario (radio
+2,7 km) y cada 150 s vuela 90 s con el grimorio. Pendiente R9: el nacimiento del lechón aún va con la anaconda.

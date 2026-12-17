@@ -34,3 +34,21 @@ La anaconda protectora del glaciar mide 3,5 km y 160 m de grosor (su escala de g
 Aquí nada una anaconda verde de 9,2 m (4,6 m real × 2, la regla de fauna exterior). En el glaciar sigue la guardiana,
 porque el nacimiento del lechón (emblema) depende de ella. Por decidir: si la guardiana entera se muda (podría nadar el
 Solimões real, de 1–3 km de ancho) y si el lechón y su esfera de agua se mudan con ella (docs/pendientes.md Q4).
+
+## Secciones (Berón 2026-12-17: «la dividiremos en compartimentos»)
+
+La selva pesaba demasiado entera. `modules/selva/domain/secciones.ts` la parte en seis puntos de interés: la restinga
+con la casa flotante, el paraná de aguas blancas, el lago, el chavascal, la sumaúma gigante y la praia de las charapas.
+Cada sección es la celda de Voronoi de su punto (más 40 m de margen); al salir de ella por más de 12 m se abre la
+siguiente (`seccionAhora`) y la anterior se descarga (`src/selva.ts` `abrir`). Cada una trae su fauna.
+
+## Fauna (`src/selva-fauna.ts`)
+
+Boto, manatí amazónico, caimán negro, jaguar, uacarí blanco, capibara, charapa, hoatzín y pirarucú, a ×2, con su
+morfología, sus conductas (`conductas-selva.ts`) y sus tratos con ella (`modules/selva/data/tratos-selva.ts`): los del
+río salen a respirar, los arbóreos en las copas. Guarda: `src/fauna-escenarios.test.ts`.
+
+## La guardiana vuela
+
+Los guardianes tienen el grimorio de la magnate: la anaconda guardiana (3,6 km, `adapters/three/anaconda-voladora.ts`)
+vuela en círculo sobre la várzea a 1,1 km. En el glaciar el guardián es ahora el Wendigo (santuario1.md).

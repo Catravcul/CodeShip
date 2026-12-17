@@ -57,28 +57,87 @@ export function octa(x: number, z: number): number {
 export const PUERTA_MEDIA = 0.55;
 export const ESCALERA = { x0: -0.8, x1: 0.8, z1: -(APOTEMA + DELANTAL), z0: -(APOTEMA + DELANTAL) - 1.6, peldanos: 4 } as const;
 
-/** The arena hall: x −20..20, z −18..18. The door to the restaurant on its east wall. */
-export const ARENA = { x0: -20, x1: 20, z0: -18, z1: 18, alto: 14, puerta: { x: 20, z: 12 } } as const;
+/**
+ * The arena hall: x, z −26..26, 16 m high (Berón 2026-12-17: the stands were the wrong way round and hid the door): the
+ * floor round the cage, the stands on the four sides rising outward, the concourse behind them and, on the east wall, the
+ * restaurant's door, reached from the floor by the aisle (vomitorio) through the east stand.
+ */
+export const ARENA = { x0: -26, x1: 26, z0: -26, z1: 26, alto: 16, puerta: { x: 26, z: 0 } } as const;
 export const MESAS_JUECES = [-3.2, 3.2].map((x) => ({ x, z: ESCALERA.z1 - 1.2, w: 2.6, d: 0.8 }));
+/** The tiers: rows rising 0,45 m every 0,8 m from 10 m out, on the four sides; the aisle to the door cuts the east one. */
+export const GRADAS = { desde: 10, filas: 10, fondo: 0.8, sube: 0.45, pasillo: 1.4 } as const;
+/** Where the stands end (the concourse starts), m from the centre. */
+export const GRADAS_FIN = GRADAS.desde + GRADAS.filas * GRADAS.fondo;
+/** The stands' top under a point (undefined: not on them); the aisle and the floor are 0. */
+export function alturaGradas(x: number, z: number): number | undefined {
+  const d = Math.max(Math.abs(x), Math.abs(z));
+  if (d < GRADAS.desde || d >= GRADAS_FIN) return undefined;
+  if (x > 0 && Math.abs(z) < GRADAS.pasillo && x >= Math.abs(z)) return 0;
+  return (Math.floor((d - GRADAS.desde) / GRADAS.fondo) + 1) * GRADAS.sube;
+}
 
 export function arena(): THREE.Group {
   const g = new THREE.Group();
   g.name = "arena";
   const negro = std(0x111214, { roughness: 0.6 });
+  const W = ARENA.x1 - ARENA.x0;
   // Hall: dark floor, walls, ceiling.
-  g.add(bx(40, 0.1, 36, std(0x2a2b2e), 0, -0.05, 0));
-  const pared = std(0x1a1b20);
-  g.add(bx(40, ARENA.alto, 0.3, pared, 0, ARENA.alto / 2, ARENA.z0), bx(40, ARENA.alto, 0.3, pared, 0, ARENA.alto / 2, ARENA.z1));
-  g.add(bx(0.3, ARENA.alto, 36, pared, ARENA.x0, ARENA.alto / 2, 0));
+  g.add(bx(W, 0.1, W, std(0x2a2b2e), 0, -0.05, 0));
+  const pared = std(0x24252c);
+  g.add(bx(W, ARENA.alto, 0.3, pared, 0, ARENA.alto / 2, ARENA.z0), bx(W, ARENA.alto, 0.3, pared, 0, ARENA.alto / 2, ARENA.z1));
+  g.add(bx(0.3, ARENA.alto, W, pared, ARENA.x0, ARENA.alto / 2, 0));
   // East wall with the restaurant's door gap.
   const pz = ARENA.puerta.z;
   g.add(bx(0.3, ARENA.alto, pz - 0.8 - ARENA.z0, pared, ARENA.x1, ARENA.alto / 2, (ARENA.z0 + pz - 0.8) / 2));
   g.add(bx(0.3, ARENA.alto, ARENA.z1 - pz - 0.8, pared, ARENA.x1, ARENA.alto / 2, (ARENA.z1 + pz + 0.8) / 2));
   g.add(bx(0.3, ARENA.alto - 2.3, 1.6, pared, ARENA.x1, 2.3 + (ARENA.alto - 2.3) / 2, pz));
-  // The door's frame and its sign.
-  const marco = std(0x6b6e75, { metalness: 0.6 });
-  g.add(bx(0.4, 0.08, 1.7, marco, ARENA.x1 - 0.05, 2.32, pz), bx(0.4, 2.3, 0.08, marco, ARENA.x1 - 0.05, 1.15, pz - 0.84), bx(0.4, 2.3, 0.08, marco, ARENA.x1 - 0.05, 1.15, pz + 0.84));
-  g.add(bx(40, 0.3, 36, std(0x0c0c10), 0, ARENA.alto, 0));
+  // The door's frame, lit, and its sign over it («RESTAURANTE»).
+  const marco = std(0xc9a25a, { metalness: 0.7, roughness: 0.3, emissive: 0x3a2a10, emissiveIntensity: 0.6 });
+  g.add(bx(0.4, 0.1, 1.8, marco, ARENA.x1 - 0.05, 2.35, pz), bx(0.4, 2.35, 0.1, marco, ARENA.x1 - 0.05, 1.17, pz - 0.85), bx(0.4, 2.35, 0.1, marco, ARENA.x1 - 0.05, 1.17, pz + 0.85));
+  const letrero = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2, 0.7),
+    new THREE.MeshBasicMaterial({
+      map: lienzo(512, 112, (c, w, h) => {
+        c.fillStyle = "#14110c";
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = "#f3d38a";
+        c.font = "bold 64px Georgia, serif";
+        c.textAlign = "center";
+        c.fillText("RESTAURANTE", w / 2, h / 2 + 22);
+      }),
+    }),
+  );
+  letrero.position.set(ARENA.x1 - 0.2, 3.1, pz);
+  letrero.rotation.y = -Math.PI / 2;
+  g.add(letrero);
+  // The concourse's wall lights (a ring of sconces) and its light.
+  const aplique = new THREE.MeshBasicMaterial({ color: 0xffe2b0 });
+  for (let k = -4; k <= 4; k++) {
+    const t = k * 5.5;
+    for (const [x, z, ry] of [
+      [ARENA.x0 + 0.2, t, Math.PI / 2],
+      [ARENA.x1 - 0.2, t, -Math.PI / 2],
+      [t, ARENA.z0 + 0.2, 0],
+      [t, ARENA.z1 - 0.2, Math.PI],
+    ] as const) {
+      if (x === ARENA.x1 - 0.2 && Math.abs(t) < 2) continue;
+      const a = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), aplique);
+      a.position.set(x, 2.6, z);
+      a.rotation.y = ry;
+      g.add(a);
+    }
+  }
+  for (const [x, z] of [
+    [22, 0],
+    [-22, 0],
+    [0, 22],
+    [0, -22],
+  ] as const) {
+    const l = new THREE.PointLight(0xffe2b0, 40, 18, 1.6);
+    l.position.set(x, 3.5, z);
+    g.add(l);
+  }
+  g.add(bx(W, 0.3, W, std(0x0c0c10), 0, ARENA.alto, 0));
 
   // Platform (an octagon prism), skirt with the logo strip, canvas.
   const r = (a: number) => a / Math.cos(Math.PI / 8);
@@ -224,7 +283,7 @@ export function arena(): THREE.Group {
   const BR = APOTEMA + DELANTAL + 3.4;
   for (let k = 0; k < 28; k++) {
     const a = (k / 28) * Math.PI * 2;
-    if (Math.abs(a - (Math.PI * 3) / 2) < 0.35) continue; // the walkway to the steps
+    if (Math.abs(a - (Math.PI * 3) / 2) < 0.35 || a < 0.2 || a > Math.PI * 2 - 0.2) continue; // the walkways: to the steps, to the aisle
     const v = new THREE.Group();
     v.add(bx(1.0, 0.03, 0.03, valla, 0, 1.05, 0), bx(1.0, 0.03, 0.03, valla, 0, 0.25, 0));
     for (let i = 0; i < 9; i++) v.add(bx(0.015, 0.8, 0.015, valla, -0.45 + i * 0.11, 0.65, 0));
@@ -257,7 +316,7 @@ export function arena(): THREE.Group {
         }),
       }),
     );
-    pantalla.position.set(s * 12, 9.5, ARENA.z1 - 0.3);
+    pantalla.position.set(s * 12, 10.5, ARENA.z1 - 0.3);
     pantalla.rotation.y = Math.PI;
     g.add(pantalla);
   }
@@ -283,31 +342,44 @@ function chair(m: THREE.Material, x: number, z: number, rotY: number): THREE.Gro
   return c;
 }
 
-/** The tiers: rows rising 0,45 m every 0,8 m, from 11 m out, on the four sides; full of people. */
-export const GRADAS = { desde: 11, filas: 9, fondo: 0.8, sube: 0.45 } as const;
+/** The stands: each row a band round the four sides (wider as it rises, as in an arena), cut by the east aisle; full of people. */
 function gradas(): THREE.Group {
   const g = new THREE.Group();
-  const hormigon = std(0x3a3c42, { roughness: 0.9 });
-  const n = GRADAS.filas;
+  const hormigon = std(0x4a4d55, { roughness: 0.9 });
+  const borde = std(0x8a8e98, { roughness: 0.6 });
+  const butaca = std(0x7a1f24, { roughness: 0.7 });
   const people: THREE.Matrix4[] = [];
   const colors: THREE.Color[] = [];
   const pal = [0x1b1d22, 0x2d3748, 0x7a1f1f, 0xe5e5e5, 0x30486b, 0x5b4636, 0x14532d, 0x3f3f46, 0xa16207];
   const skin = [0xe0b48c, 0xc68e62, 0x8d5a3b, 0xf1c9a5, 0x6b4430];
+  const P = GRADAS.pasillo;
   for (let side = 0; side < 4; side++) {
     const rot = (side * Math.PI) / 2;
-    const largo = side % 2 ? 2 * 16 : 2 * 18;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < GRADAS.filas; i++) {
       const d = GRADAS.desde + i * GRADAS.fondo;
       const h = (i + 1) * GRADAS.sube;
-      const step = bx(largo - 2 * (i * 0.3), h, GRADAS.fondo, hormigon, 0, h / 2, 0);
-      const holder = new THREE.Group();
-      step.position.z = -d - GRADAS.fondo / 2;
-      holder.add(step);
-      holder.rotation.y = rot;
-      g.add(holder);
-      // People: one every 0,55 m, standing or sitting, facing the cage.
+      const largo = 2 * (d + GRADAS.fondo);
+      // Side 3 (rot 3π/2) is the one at +X (local −Z turns to +X, local x to z): its aisle splits the row in two.
+      const trozos: [number, number][] = side === 3 ? [[-largo / 2, -P], [P, largo / 2]] : [[-largo / 2, largo / 2]];
+      for (const [a, b] of trozos) {
+        const holder = new THREE.Group();
+        holder.add(bx(b - a, h, GRADAS.fondo, hormigon, (a + b) / 2, h / 2, -d - GRADAS.fondo / 2));
+        holder.add(bx(b - a, 0.04, 0.06, borde, (a + b) / 2, h + 0.02, -d - 0.03));
+        holder.rotation.y = rot;
+        g.add(holder);
+      }
+      // People: one every 0,55 m, sitting, facing the cage (the sanctuary's own people sit in the front rows: escena).
       for (let x = -largo / 2 + 1; x < largo / 2 - 1; x += 0.55) {
-        if (Math.abs(x) < 1.2 && side === 3) continue;
+        if (side === 3 && Math.abs(x) < P + 0.3) continue;
+        if (i < 2 && Math.abs(x) < 7) continue;
+        if ((Math.floor(x * 3.1) + i * 7 + side * 3) % 5 === 0) {
+          // An empty seat.
+          const m = new THREE.Matrix4().makeRotationY(rot).setPosition(new THREE.Vector3(x, h + 0.2, -d - GRADAS.fondo / 2).applyAxisAngle(THREE.Object3D.DEFAULT_UP, rot));
+          const s = bx(0.45, 0.4, 0.45, butaca, 0, 0, 0);
+          s.applyMatrix4(m);
+          g.add(s);
+          continue;
+        }
         const m = new THREE.Matrix4();
         const p = new THREE.Vector3(x, h + 0.55, -d - GRADAS.fondo / 2).applyAxisAngle(THREE.Object3D.DEFAULT_UP, rot);
         m.makeRotationY(rot);

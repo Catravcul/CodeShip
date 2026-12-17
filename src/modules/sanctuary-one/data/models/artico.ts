@@ -11,7 +11,8 @@ import { C, m, pz, type ModelDef, type Part } from "./kit";
 const WMO = "WMO Sea-Ice Nomenclature (WMO-No. 259)";
 
 /** Colours of sea ice (ours, from photos of Nares Strait floes: Kwok 2005; NSIDC «All about sea ice»). */
-const K = { nieve: 0xeef3f6, canto: 0xbcd6e4, hondo: 0x5f9fc0, cresta: 0xd6e8f2, charco: 0x6fb7d6, viejo: 0xe4eef4, azul: 0x8cc3dc, nilas: 0x4a6470 } as const;
+// Melt ponds turquoise as in the photos (Berón 2026-12-17; NSIDC «melt ponds»: the light that passes the thin ice under them).
+const K = { nieve: 0xeef3f6, canto: 0xbcd6e4, hondo: 0x5f9fc0, cresta: 0xd6e8f2, charco: 0x3fc2cf, viejo: 0xe4eef4, azul: 0x62c4d6, nilas: 0x4a6470 } as const;
 
 /**
  * A floe: its plan as overlapping slabs (x, z, w, d), `thick` m of ice with `top` m of it out of the water (a tenth or

@@ -12,7 +12,8 @@ import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCer
 import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
-import { AnacondaVista } from "./adapters/three/s1-anaconda";
+import { AnacondaVista, ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
+import { Wendigo } from "./adapters/three/wendigo";
 import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
 import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
@@ -107,6 +108,8 @@ import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/inter
 import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
+import { hieloS1 } from "./adapters/three/s1-hielo";
+import { ICEBERGS_GLACIARES, solidoBerg } from "@modules/sanctuary-one/data/hielo-glaciar";
 import { CrownPlay } from "./s1-castillos";
 import { INICIACION, REPOSO, sitioWorld, type Sitio } from "@modules/sanctuary-one/data/iniciacion";
 import { PROCEDURE_STEPS } from "@modules/sanctuary-one/data/animaciones";
@@ -126,7 +129,8 @@ const root = document.getElementById("app")!;
 document.body.classList.add("in-s3");
 const L = buildS1Layout(WORLD_SCALE, undefined, undefined, { woodGrid: woodGridMetres(settings.value.woodGrid), animalsPerPerson: Number(settings.value.animalsPerPerson) });
 // The walk world by cells (thousands of solids): each step looks only round her.
-const walkIndex = new WalkIndex(L.world);
+// The glacier icebergs of the open sea stop her swimming (data/hielo-glaciar.ts; drawn by adapters/three/s1-hielo.ts).
+const walkIndex = new WalkIndex({ ...L.world, solids: [...L.world.solids, ...ICEBERGS_GLACIARES.map(solidoBerg)] });
 /** The drifting iceberg's solid, where it is now (moveIceberg); added to the world round her when it is near. */
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
@@ -148,7 +152,8 @@ root.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const SKY = 0xbfd9ea;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 250, 1400);
+// Clear polar air (Berón 2026-12-17, the photos: the bergs and the mountains seen far; until then 250–1 400 m).
+scene.fog = new THREE.Fog(SKY, 500, 2600);
 const hemi = new THREE.HemisphereLight(0xeef6ff, 0x7c8a96, 1.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
@@ -157,7 +162,7 @@ scene.add(sun);
 /** Under water: blue-green, the far side fading (adapters/three/walk-look.ts, shared with sanctuary 3). */
 const underwater = new UnderwaterView(scene);
 /** Day and night: the sun's arc, the sky, the stars and the moon (adapters/three/day-night.ts). */
-const dayNight = new DayNight(scene, hemi, sun);
+const dayNight = new DayNight(scene, hemi, sun, { aurora: true });
 /** The clouds of Antarctica (D8): one draw call (adapters/three/nubes.ts, docs/design/nubes.md). */
 const nubes = nubesS1();
 scene.add(nubes.mesh);
@@ -167,6 +172,8 @@ camera.rotation.order = "YXZ";
 
 const world = buildS1Scene(L);
 scene.add(world.root);
+/** The ice as the photos (Berón 2026-12-17): sculpted bergs, brash, halos, the fjord's water and mountains. */
+scene.add(hieloS1(world).root);
 /** The Residencia's crown at play: its slides and the pillow war (s1-castillos.ts). */
 const crownPlay = new CrownPlay(L, world.root, (t, s) => say(t, s));
 
@@ -472,7 +479,9 @@ function moveIceberg(): void {
 function moveAnimals(dt: number): void {
   wildT += dt;
   // K4 (s1-tratos.ts): how each wild animal treats her now (warns, charges, plays), before they move.
-  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying || vuelo.flying, grimorio.defendiendo());
+  // 2026-12-17 (Berón: «me he acercado a varios osos polares y no me han atacado»): flying with «Volar» no longer calms
+  // them: only out of reach (more than ALTO_M over them, s1-tratos.ts) is she safe; on a carpet she rides past.
+  tratosS1.frame(dt, body, !!challenge || poderosos.active || flying, grimorio.defendiendo());
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();
@@ -1146,6 +1155,10 @@ const pigs = new CerdoVivos(world.root);
  */
 const anacondaVista = new AnacondaVista(world.root);
 anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
+/** Glacier guardian (Berón 2026-12-17): the Wendigo with tail, at the anaconda's scale; flies with the grimorio. */
+const wendigo = new Wendigo(ESCALA_ANACONDA);
+scene.add(wendigo.root);
+(window as unknown as { codeshipWendigo?: Wendigo }).codeshipWendigo = wendigo;
 /**
  * D93: each giant pig is also a person of the jornada in its human form (Cambio de forma and Talla, spells it is born
  * with: domain/cerdo-miembro.ts HECHIZOS_DE_NACIMIENTO): the staff's figure with a pig's head and tail (as the masters),
@@ -1797,6 +1810,7 @@ const entornoS1: GrimorioEntorno = {
     cuerpoMira: () => walk.facing,
     trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    primera: () => !thirdPerson,
     // T45 (D35), T48 (D40): «Volar», a plain flight (as in sanctuary 3), and the grimorio magnate of the start screen.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
     magnate: () => settings.value.grimorioMagnate,
@@ -2131,7 +2145,7 @@ async function enterArea2(destino?: string): Promise<void> {
     if (micro || simTanks.active || challenge) return micro ? undefined : say(`${AREA2_S1.nombre} espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa`, 4);
     camera.up.set(0, 1, 0);
     const d = destinoArea2;
-    area2 = m.crearSegundaArea({ renderer, camera, walker, say, velocidad: ritmoArea2, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
+    area2 = m.crearSegundaArea({ renderer, camera, walker, say, hora: hour, velocidad: ritmoArea2, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => grimorio.defendiendo(), ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the second area.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");
@@ -2204,7 +2218,7 @@ function entornoArea2(a: SegundaAreaEscena): GrimorioEntorno {
     nivelDelMar: a.B.aguaY,
     cuerpoMira: () => a.mirada().rumbo,
     mirada: () => a.mirada(),
-    primera: () => true,
+    primera: () => !thirdPerson,
     volar: {
       accion: () => alLanzarVolar({ volando: a.volando }),
       hacer: (q) => {
@@ -2341,6 +2355,7 @@ function frame(now: number): void {
   // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
   const minutosCerdo = Number(settings.value.cerdoMinutes);
   partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
+  wendigo.frame(dt);
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone, partoAhora);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));

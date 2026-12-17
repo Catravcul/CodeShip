@@ -52,12 +52,23 @@ export const ARBOLES: Readonly<Record<Arbol, { readonly nombre: string; readonly
   murumuru: { nombre: "Murumuru", cientifico: "Astrocaryum murumuru", altoM: 10, copaM: 6, fuente: "Henderson (1995), The Palms of the Amazon: palmera espinosa de la várzea, de hasta 15 m" },
 };
 
-/** Who lives here (the scene shows the anaconda; the rest are listed for the catalogue). */
-export const FAUNA_SELVA = [
-  { id: "anaconda", nombre: "Anaconda verde (la protectora del 1)", fuente: FUENTES.anaconda },
-  { id: "uacari", nombre: "Uacarí blanco", fuente: FUENTES.wiki },
-  { id: "pirarucu", nombre: "Pirarucú", fuente: FUENTES.wiki },
-  { id: "boto", nombre: "Boto (delfín rosado)", fuente: FUENTES.wiki },
-  { id: "manati", nombre: "Manatí amazónico", fuente: FUENTES.ramsar },
-  { id: "caiman-negro", nombre: "Caimán negro", fuente: FUENTES.ramsar },
-] as const;
+/** Where an animal of the selva lives: in the water, between water and land, in the canopy or on the ground. */
+export type MedioSelva = "agua" | "anfibio" | "arboreo" | "tierra";
+
+/**
+ * Who lives here: the anaconda (the protector of sanctuary 1) and nine real species of Mamirauá, each with its figure and
+ * behaviours in the fauna library (fauna/data/morfologia/santuario1-selva.ts, conductas-selva.ts) and how it treats a
+ * person (tratos-selva.ts).
+ */
+export const FAUNA_SELVA: readonly { readonly id: string; readonly nombre: string; readonly fuente: string; readonly medio: MedioSelva }[] = [
+  { id: "anaconda", nombre: "Anaconda verde (la protectora del 1)", fuente: FUENTES.anaconda, medio: "anfibio" },
+  { id: "boto", nombre: "Boto (delfín rosado)", fuente: `${FUENTES.wiki}; Martin y da Silva 2004, Journal of Zoology 263: 295 (los botos de Mamirauá en el bosque inundado)`, medio: "agua" },
+  { id: "manati-amazonico", nombre: "Manatí amazónico", fuente: `${FUENTES.ramsar}; Wikipedia, https://en.wikipedia.org/wiki/Amazonian_manatee`, medio: "agua" },
+  { id: "pirarucu", nombre: "Pirarucú", fuente: `${FUENTES.wiki}; Castello 2004, North American Journal of Fisheries Management 24: 379 (el conteo del pirarucú en Mamirauá)`, medio: "agua" },
+  { id: "caiman-negro", nombre: "Caimán negro", fuente: `${FUENTES.ramsar}; Wikipedia, https://en.wikipedia.org/wiki/Black_caiman`, medio: "anfibio" },
+  { id: "charapa", nombre: "Charapa (tortuga arrau)", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Arrau_turtle (ríos y lagos de la cuenca del Amazonas; pone en las playas de arena en la vaciante)", medio: "anfibio" },
+  { id: "capibara", nombre: "Capibara", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Capybara (orillas de ríos, lagos y pantanos de Sudamérica)", medio: "anfibio" },
+  { id: "jaguar", nombre: "Jaguar", fuente: "Ramalho et al. 2021, «Walking on water: the unexpected evolution of arboreal lifestyle in a large top predator in the Amazon flooded forests», Ecology 102: e03286 (los jaguares de Mamirauá viven 3–4 meses al año en las copas)", medio: "arboreo" },
+  { id: "uacari-blanco", nombre: "Uacarí blanco", fuente: `${FUENTES.wiki}; Ayres 1986, «Uakaris and Amazonian flooded forest» (tesis, Cambridge)`, medio: "arboreo" },
+  { id: "hoatzin", nombre: "Hoatzín", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Hoatzin (anida en ramas sobre el agua del bosque inundado)", medio: "arboreo" },
+];

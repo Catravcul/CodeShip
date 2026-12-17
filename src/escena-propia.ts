@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CubeFigure } from "./adapters/three/interior/figure";
+import type { SerEnEscena } from "./grimorio-jugadora";
 
 /**
  * AN ESCENARIO OF ITS OWN, opened by the standalone page (src/escena-suelta.ts) with its host: the selva and the fight
@@ -48,6 +49,10 @@ export interface EscenaPropia {
   ocupada(): boolean;
   /** Where she stands (the grimorio's spells). */
   pies(): { x: number; y: number; z: number };
+  /** Her walk (and flight: the grimorio's «Volar», Berón 2026-12-17 «no puedo volar en la selva ni dentro del edificio»). */
+  readonly paseo: Paseo;
+  /** The beings about her (the revealing spells, the echo). */
+  seres?(): readonly SerEnEscena[];
 }
 
 /** Where she can be: the floor's height under a point (undefined: not there: a wall, a gap) and the water's top, if any. */
@@ -55,6 +60,8 @@ export interface Terreno {
   suelo(x: number, z: number): number | undefined;
   /** The water's surface over a point (she swims where it is over her waist). */
   agua?(x: number, z: number): number | undefined;
+  /** Indoors: the ceiling's height over a point (her flight stops 0,3 m under it). */
+  techo?(x: number, z: number): number | undefined;
 }
 
 const EYE = 1.6;
@@ -66,6 +73,11 @@ export class Paseo {
   yaw = 0;
   pitch = 0;
   nada = false;
+  /** «Volar» (the grimorio): in the air, A climbs and X goes down (MANDO_VUELO); `aterrizar` sets her down. */
+  volando = false;
+  subir = false;
+  bajar = false;
+  private posando = false;
   private paso = 0;
 
   constructor(
@@ -81,32 +93,53 @@ export class Paseo {
     this.y = this.terreno.suelo(x, z) ?? this.y;
   }
 
+  despegar(): string | undefined {
+    this.volando = true;
+    this.posando = false;
+    this.y += 0.6;
+    return undefined;
+  }
+  aterrizar(): string | undefined {
+    this.posando = true;
+    return undefined;
+  }
+
   frame(dt: number, m: Mando): void {
     this.yaw += m.yaw;
     this.pitch = Math.max(-1.2, Math.min(1.1, this.pitch + m.pitch));
-    const sp = m.velocidad * (this.nada ? 0.45 : 1);
+    const sp = m.velocidad * (this.nada && !this.volando ? 0.45 : 1);
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
     const dx = (fx * m.forward + Math.cos(this.yaw) * m.right) * sp * dt;
     const dz = (fz * m.forward - Math.sin(this.yaw) * m.right) * sp * dt;
     const mov = Math.hypot(dx, dz);
-    // Each axis on its own: she slides along a wall.
+    // Each axis on its own: she slides along a wall. In the air she passes over whatever is lower than her.
+    const sube = this.volando ? 0.05 : 0.45;
     for (const [nx, nz] of [
       [this.x + dx, this.z + dz],
       [this.x + dx, this.z],
       [this.x, this.z + dz],
     ] as const) {
       const g = this.terreno.suelo(nx, nz);
-      if (g === undefined || g - this.y > 0.45) continue;
+      if (g === undefined || g - this.y > sube) continue;
       this.x = nx;
       this.z = nz;
       break;
     }
     const g = this.terreno.suelo(this.x, this.z) ?? this.y;
     const w = this.terreno.agua?.(this.x, this.z);
-    this.nada = w !== undefined && w - g > 1.1;
-    const target = this.nada ? w! - 1.3 : g;
-    this.y += (target - this.y) * Math.min(1, dt * 10);
+    const base = Math.max(g, w ?? -Infinity);
+    if (this.volando) {
+      const techo = (this.terreno.techo?.(this.x, this.z) ?? 3000 + base) - EYE - 0.3;
+      const v = this.posando ? -6 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * Math.max(4, m.velocidad);
+      this.y = Math.min(techo, Math.max(base, this.y + v * dt));
+      if (this.posando && this.y <= base + 0.01) this.volando = this.posando = false;
+      this.nada = false;
+    } else {
+      this.nada = w !== undefined && w - g > 1.1;
+      const target = this.nada ? w! - 1.3 : g;
+      this.y += (target - this.y) * Math.min(1, dt * 10);
+    }
     const eye = new THREE.Vector3(this.x, this.y + EYE, this.z);
     const look = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
     if (this.figura) {
@@ -115,7 +148,8 @@ export class Paseo {
       fg.position.set(this.x, this.y, this.z);
       fg.rotation.y = this.yaw + Math.PI;
       this.paso += mov * 3;
-      if (this.nada) f.swim(this.paso, mov > 0);
+      if (this.volando) f.fly(this.paso * 0.1, mov > 0, { climb: 0, superhero: false });
+      else if (this.nada) f.swim(this.paso, mov > 0);
       else f.walk(this.paso, mov > 0 ? 1 : 0);
       f.update(dt, 6);
     }

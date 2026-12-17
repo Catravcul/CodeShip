@@ -132,11 +132,37 @@ let frameEscena: (dt: number) => void = () => {};
 if (QUE === "s1-selva" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva del 1 y el edificio del ring, con el mismo anfitrión ---
   const selva = QUE === "s1-selva";
+  let defiende = (): boolean => false;
   const e: EscenaPropia = selva
-    ? (await import("./selva")).crearSelva({ camera, say })
+    ? (await import("./selva")).crearSelva({ camera, say, golpe: (g) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura), seDefiende: () => defiende() })
     : (await import("./edificio-combate")).crearEdificio({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
-  const grimorio = new GrimorioJugadora(e.scene, { say, estrecho: () => !selva, libre: () => !e.ocupada(), magnate: () => settings.value.grimorioMagnate }, guardado?.grimorio);
+  // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.
+  const P = e.paseo;
+  const entornoPropio: GrimorioEntorno = {
+    say,
+    estrecho: () => !selva,
+    libre: () => !e.ocupada(),
+    ...(e.seres ? { seres: () => e.seres!() } : {}),
+    cuerpo: domenica,
+    cuerpoMira: () => P.yaw,
+    mirada: () => ({ rumbo: P.yaw, inclinacion: P.pitch }),
+    primera: () => !terceraPersona,
+    volar: {
+      accion: () => alLanzarVolar({ volando: P.volando }),
+      hacer: (q) => {
+        const no = q === "despegar" ? P.despegar() : P.aterrizar();
+        if (q === "despegar") GamePad.grimorio(false);
+        return no;
+      },
+    },
+    magnate: () => settings.value.grimorioMagnate,
+    tallaSinFigura: true,
+    cuerpoEn: () => (P.volando ? "aire" : P.nada ? "agua" : "suelo"),
+    volando: () => P.volando,
+  };
+  const grimorio = new GrimorioJugadora(e.scene, entornoPropio, guardado?.grimorio);
+  defiende = () => grimorio.defendiendo();
   const otros = selva
     ? [
         { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },
@@ -164,19 +190,36 @@ if (QUE === "s1-selva" || QUE === "edificio-ring") {
     },
     home: ajustes,
     paused: () => e.ocupada() || settingsPanel.visible,
-    moves: [...gearMoves((dir) => {
-      marchas.shift("suelo", dir);
-      say(`Marcha «${marchas.etiqueta("suelo")}»: ${ritmoSabana("suelo", marchas, 1).toFixed(1).replace(".", ",")} m/s`, 2);
-      showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta("suelo"), "paso");
-    })],
+    moves: [
+      { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void P.despegar() : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
+      { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (P.bajar = on) },
+      ...gearMoves((dir) => {
+        const md = medio();
+        if (md === "aire") vueloGear = gearShift(vueloGear, dir);
+        else marchas.shift(md, dir);
+        say(`Marcha ${md === "aire" ? `x${vueloGear}` : `«${marchas.etiqueta(md)}»`}: ${ritmoSabana(md, marchas, vueloGear).toFixed(1).replace(".", ",")} m/s`, 2);
+        mostrar();
+      }),
+    ],
   });
-  showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta("suelo"), "paso");
+  const medio = (): "suelo" | "agua" | "aire" => (P.volando ? "aire" : P.nada ? "agua" : "suelo");
+  const mostrar = (): void => {
+    const md = medio();
+    if (md === "aire") showGears(pad, (t) => walker.moveTag(t), vueloGear, "vuelo");
+    else showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(md), md === "agua" ? "nado" : "paso");
+  };
+  mostrar();
+  let medioVisto = medio();
   let ofrecido = "";
   frameEscena = (dt) => {
     const mv = walker.move();
     const lk = walker.look(dt);
     const ocupada = e.ocupada();
-    e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana("suelo", marchas, 1) });
+    e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana(medio(), marchas, vueloGear) });
+    if (medio() !== medioVisto) {
+      medioVisto = medio();
+      mostrar();
+    }
     grimorio.frame(dt, e.pies());
     renderer.render(e.scene, camera);
     // The orange button: what is at hand (a door, the cage's challenge).

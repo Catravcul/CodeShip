@@ -15,6 +15,7 @@ import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
+import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
 
 /**
  * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
@@ -70,6 +71,8 @@ function especiesEnEscena(): Map<string, string> {
   for (const id of ["limulus", "kraken"]) add(id, "santuario 2, emblema y protector");
   // T104 (D135): el protector del 3, el dragón, alrededor del reino de las nubes.
   add("dragon", "santuario 3, protector");
+  // Berón 2026-12-17: la selva amazónica del 1 (la várzea de Mamirauá) y su fauna real.
+  for (const f of FAUNA_SELVA) add(f.id, "selva amazónica");
   return out;
 }
 
@@ -93,7 +96,7 @@ describe("D22: toda especie que aparece en una escena tiene su catálogo propio"
     }
     expect(fallos, fallos.join("\n")).toEqual([]);
     // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
-    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "foca-anillada", "gaviota-marfil", "arao", "beluga", "tortuga", "iguana-marina", "malamute"]) expect(todas.has(id), id).toBe(true);
+    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "foca-anillada", "gaviota-marfil", "arao", "beluga", "tortuga", "iguana-marina", "malamute", "boto", "manati-amazonico", "caiman-negro", "jaguar", "uacari-blanco", "capibara", "hoatzin", "pirarucu", "charapa"]) expect(todas.has(id), id).toBe(true);
   });
 
   it("las hembras con figura propia (las cabras del Karakórum, retiradas de la isla en T81) están en la librería y tienen sus conductas", () => {

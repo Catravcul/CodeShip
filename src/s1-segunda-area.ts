@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { EsferaVientre } from "./adapters/three/esfera-vientre";
+import { DayNight } from "./adapters/three/day-night";
+import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { enLaEstela } from "@modules/fauna/application/guardias";
 import type { Walker } from "./adapters/input/walker";
@@ -50,6 +52,8 @@ export interface AreaHost {
    * water and flying: domain/gears.ts `Marchas`, the flight's own), as on the ice. Without it, `PASO_MS`.
    */
   velocidad?(medio: "suelo" | "agua" | "aire"): number;
+  /** The hour she arrives at (the ice's clock); without it, 10 h. Its own day goes on here at the 1's pace. */
+  readonly hora?: number;
 }
 
 /** Her eyes over the ground (m) and her pace without the host's gears (m/s: a run, nuestro). */
@@ -94,6 +98,9 @@ const SUELO_CELDAS = 240;
 export class SegundaAreaEscena {
   readonly scene = new THREE.Scene();
   readonly B: BiomaS1 = AREA2_S1;
+  /** Its hour now (0–24) and its sky. */
+  hora = 10;
+  private readonly cielo: DayNight;
   private readonly R = rondaGigante(this.B);
   private readonly ciclo = cicloGigante(this.R);
   private readonly guardia = guardiaGigante(this.B, this.B.protector.personaje.id);
@@ -139,10 +146,14 @@ export class SegundaAreaEscena {
     const s = this.scene;
     s.background = new THREE.Color(B.cielo.fondo);
     s.fog = new THREE.Fog(B.cielo.niebla, B.cielo.nieblaDe, B.cielo.nieblaA);
-    s.add(new THREE.HemisphereLight(B.cielo.cielo, B.cielo.suelo, 1.1));
+    const hemi = new THREE.HemisphereLight(B.cielo.cielo, B.cielo.suelo, 1.1);
+    s.add(hemi);
     const sol = new THREE.DirectionalLight(B.cielo.sol, 1.5);
     sol.position.set(-4000, 3500, 5000);
     s.add(sol);
+    // 2026-12-17: its day and night (adapters/three/day-night.ts), on the 1's clock.
+    this.hora = host.hora ?? 10;
+    this.cielo = new DayNight(s, hemi, sol, { fondo: true, diaCielo: B.cielo.fondo, diaNiebla: B.cielo.niebla, solDia: 1.5, hemiDia: 1.1 });
     this.propios = [this.suelo(), this.agua(), this.rocas(), ...this.arboles(), this.nido()];
     s.add(...this.propios);
     this.gigante = new FiguraMorfologica(figuraDeEspecie(B.protector.personaje.especie)!, { escala: escalaGigante(B) });
@@ -533,6 +544,8 @@ export class SegundaAreaEscena {
   frame(dt: number): void {
     const B = this.B;
     this.t += dt;
+    this.hora = (this.hora + (24 * dt) / S1_DAY_REAL_S) % 24;
+    this.cielo.update(this.hora, this.host.camera);
     const w = this.host.walker;
     const look = w.look(dt);
     this.yaw += look.yaw;

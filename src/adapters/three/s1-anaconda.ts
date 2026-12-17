@@ -27,7 +27,7 @@ import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
  * octopus egg is in it, and out of the shore when she wakes.
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
-const ESCALA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
+export const ESCALA_ANACONDA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
 /** The way's points, m apart. */
 const PASO = 2;
 /** How fast she swims (domain/anaconda.ts NADA_ANACONDA; also her guard, fauna/application/guardias.ts). */
@@ -60,7 +60,7 @@ const enGlaciar = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 
 const enHielo = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 /** Her half-width `hondo` m under the top of her back (her thickest), m. */
 const medioA = (hondo: number): number => {
-  const t = tamanoAnaconda(ESCALA);
+  const t = tamanoAnaconda(ESCALA_ANACONDA);
   return anchoA(t.grosor / 2, hondo + LOMO) / 2;
 };
 /**
@@ -282,7 +282,7 @@ export class AnacondaVista {
   private lomo: PuntoLomo[] = [];
   private lomoAntes: PuntoLomo[] = [];
   /** Her size (m). */
-  readonly tam = tamanoAnaconda(ESCALA);
+  readonly tam = tamanoAnaconda(ESCALA_ANACONDA);
   private readonly hl: number;
   private readonly hh: number;
   private readonly nAnillos: number;

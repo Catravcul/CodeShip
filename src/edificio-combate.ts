@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import { personFigure, type CubeFigure, type PoseAngles } from "./adapters/three/interior/figure";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
-import { APOTEMA, ARENA, DELANTAL, ESCALERA, ISLA, LONA_Y, MESAS, MESAS_JUECES, PUERTA_MEDIA, SALA, arena, enIsla, octa, restaurante, GRADAS } from "./adapters/three/edificio-combate-art";
+import { APOTEMA, ARENA, DELANTAL, ESCALERA, ISLA, LONA_Y, MESAS, MESAS_JUECES, PUERTA_MEDIA, SALA, arena, enIsla, octa, restaurante, GRADAS, alturaGradas } from "./adapters/three/edificio-combate-art";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type Terreno } from "./escena-propia";
 import { PosturaView } from "./ui/postura-view";
 import { cuerpo, encaje, mezcla, moverPunto, P, PUNTOS, type Eje, type Postura, type Punto } from "@modules/combate/domain/postura";
 import { INICIO_ASALTO, juzgar, tarjeta, terminado, type EstadoAsalto } from "@modules/combate/domain/ronda";
 import { POSTURAS } from "@modules/combate/data/posturas";
 import { ASALTO_2, DESPERTAR, DESPERTAR_POSTURAS, GESTOS_RIVAL, RIVAL, SALUDO_KUSHAL } from "@modules/combate/data/ring";
+import { STAFF } from "@modules/sanctuary-one/data/site";
 
 /**
  * EL EDIFICIO DEL RING (Berón 2026-12-17), two compartments with a door between them (only one drawn at a time): the
@@ -131,7 +132,8 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
   });
   const comensales: CubeFigure[] = [];
   for (const [i, [x, z]] of MESAS.slice(0, 8).entries()) {
-    const f = personFigure(["Nevaeh", "Sadhguru", "Neo", "Irosene", "Goluis", "Linduarda", "Gohageneis", "Kushal"][i] ?? "Neo");
+    // Diners from the city (the sanctuary's people are at the fight, in the stands).
+    const f = personFigure(`Comensal ${i + 1}`);
     const a = 0.4 + (i % 3) * ((2 * Math.PI) / 3);
     const g = enGrupo(f);
     g.position.set(x + Math.cos(a) * 0.85, 0, z + Math.sin(a) * 0.85);
@@ -141,6 +143,28 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
     gente.restaurante.add(g);
     comensales.push(f);
   }
+
+  // --- The audience: the sanctuary's own people in the front rows (Berón 2026-12-17: «el público del mma serán también
+  // los humanos del sanctuary»); Kushal waits below. The rest of the stands, the instanced crowd (edificio-combate-art.ts).
+  const publico: CubeFigure[] = [];
+  const quienes = STAFF.filter((n) => n !== "Kushal");
+  quienes.forEach((n, k) => {
+    const side = k % 4;
+    const fila = Math.floor(k / 4) % 2;
+    let x = -6 + (Math.floor(k / 8) % 6) * 2.3 + (fila ? 1.1 : 0);
+    // The east stand is split by the aisle to the restaurant door: nobody sits in it.
+    if (side === 3 && Math.abs(x) < GRADAS.pasillo + 0.3) x = (x < 0 ? -1 : 1) * (GRADAS.pasillo + 0.6);
+    const rot = (side * Math.PI) / 2;
+    const d = GRADAS.desde + fila * GRADAS.fondo + GRADAS.fondo / 2;
+    const f = personFigure(n);
+    const g = enGrupo(f);
+    const p = new THREE.Vector3(x, 0, -d).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot);
+    g.position.set(p.x, (fila + 1) * GRADAS.sube, p.z);
+    g.rotation.y = rot;
+    f.pose("sit");
+    gente.arena.add(g);
+    publico.push(f);
+  });
 
   // --- The cage's luminous point (its mission) ---
   const baliza = new GuideBeacon(0.5);
@@ -159,10 +183,12 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
       if (x > ESCALERA.x0 && x < ESCALERA.x1 && z > ESCALERA.z0 && z < ESCALERA.z1) return (LONA_Y / ESCALERA.peldanos) * Math.ceil(((z - ESCALERA.z0) / (ESCALERA.z1 - ESCALERA.z0)) * ESCALERA.peldanos - 1e-6);
       if (d < APOTEMA + DELANTAL + 0.25) return undefined;
       for (const m of MESAS_JUECES) if (Math.abs(x - m.x) < m.w / 2 + 0.1 && Math.abs(z - m.z) < m.d / 2 + 0.1) return undefined;
-      // The stands: walls of people.
-      if (Math.max(Math.abs(x), Math.abs(z)) > GRADAS.desde - 0.2) return undefined;
+      // The stands: she can climb them row by row (0,45 m) or cross by the east aisle to the concourse and the door.
+      const tier = alturaGradas(x, z);
+      if (tier !== undefined) return tier;
       return 0;
     },
+    techo: () => ARENA.alto,
   };
   const puertaAbierta = true;
   const terrenoSala: Terreno = {
@@ -175,6 +201,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
       for (const [mx, mz] of MESAS) if (Math.hypot(x - mx, z - mz) < 0.6) return undefined;
       return 0;
     },
+    techo: () => SALA.alto,
   };
   // The kitchen's gap: open the counter band there (drawn as a gap: a hinged flap is ours to add).
 
@@ -585,6 +612,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
       baliza.update(dt, actual === "arena" && !enJaula() ? { x: 0, y: LONA_Y, z: 0 } : undefined);
       for (const f of cocineros) f.update(dt, 3);
       for (const f of comensales) f.update(dt, 3);
+      if (actual === "arena") for (const f of publico) f.update(dt, 3);
       arbitro.update(dt, 3);
       kushal.update(dt, 3);
       rival.update(dt, 3);
@@ -609,6 +637,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
     },
     ocupada: () => modo !== "libre",
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
+    paseo,
     // Live checks (dev / ?prueba): the fight's state, fitting the silhouette at once, her walk.
     prueba: {
       get modo() {

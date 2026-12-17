@@ -1,5 +1,6 @@
 import { EXPLOTADOS } from "./explotados";
 import { FAUNA_SABANA_MORF } from "./santuario1-sabana";
+import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import { describe, expect, it } from "vitest";
 import { MORFOLOGIAS, PENDIENTES, morfologia } from "./index";
 import { pose, gestoDe } from "./gestos";
@@ -41,8 +42,9 @@ describe("la librería de morfología", () => {
     // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto. Ni el cerdo gigante
     // (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts), ni la gallina, maestra desde T77 (D97).
     // Ni los maestros del 1 (D81, explotados.ts), que dibuja s1-maestros.ts a su tamaño gigante (data/maestros.ts).
-    // Ni la fauna de la sabana del Serengeti (K7), que dibuja s1-segunda-area.ts al doble de su largo real.
-    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id)];
+    // Ni la fauna de la sabana del Serengeti (K7), que dibuja s1-segunda-area.ts al doble de su largo real, ni la de la selva
+    // amazónica (Mamirauá), que dibuja su escena.
+    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id), ...FAUNA_SELVA_MORF.map((m) => m.id)];
     const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);

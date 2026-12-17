@@ -1797,6 +1797,7 @@ const entornoS1: GrimorioEntorno = {
     cuerpoMira: () => walk.facing,
     trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    primera: () => !thirdPerson,
     // T45 (D35), T48 (D40): «Volar», a plain flight (as in sanctuary 3), and the grimorio magnate of the start screen.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
     magnate: () => settings.value.grimorioMagnate,
@@ -2204,7 +2205,7 @@ function entornoArea2(a: SegundaAreaEscena): GrimorioEntorno {
     nivelDelMar: a.B.aguaY,
     cuerpoMira: () => a.mirada().rumbo,
     mirada: () => a.mirada(),
-    primera: () => true,
+    primera: () => !thirdPerson,
     volar: {
       accion: () => alLanzarVolar({ volando: a.volando }),
       hacer: (q) => {

@@ -81,8 +81,8 @@ tamaño van las crías; `polo-fauna.ts` dibuja las familias cuyo hogar cae en la
 | Ballena jorobada | madre + cría | una mancha de krill rojiza bajo la superficie |
 | Orca | matriarca + hijo adulto + hija + cría | el borde de la banquisa |
 | Arao | pareja + pollo | su cornisa desnuda con el huevo de punta (fuera de la cría, en el mar bajo el acantilado) |
-| Gaviota marfil | pareja + 2 pollos | su nido de musgo en el nunatak |
-| Zorro ártico | pareja + 6 cachorros | su madriguera en la pedrera |
+| Gaviota marfil | pareja + pollo | su nido de musgo en el nunatak |
+| Zorro ártico | pareja + 3 cachorros | su madriguera en la pedrera |
 | Reno | hembra + cría + añojo | la tundra de musgo de Torellneset, con una cuerna mudada |
 
 La colonia de miles de araos se quitó (una familia por especie). El Mapa tiene la categoría «Fauna» (una entrada por
@@ -166,3 +166,16 @@ cosa». Se había puesto el whiteout con la mecánica de la selva (caminar en c�
 - **El guardián**: el Wendigo del 1 (el mismo cuerpo, ×776, ~3,6 km) anda su ronda de 1 150 m alrededor del polo,
   fuera de la ventisca, y vuela con el grimorio como en el glaciar (`Wendigo` acepta ahora su `ruta`). En el Mapa,
   Personajes, «El Wendigo (guardián)»: lleva volando al otro lado del polo, mirándolo. Prueba: `polo/domain/guardian.test.ts`.
+
+## Cada familia con su padre y sus crías (2026-12-17 21:03)
+
+Berón: «me ha parecido que algunas familias no tenían padre o no tenían hijo». Todas tenían crías, pero el padre no se
+veía como tal: en el arao, la gaviota y el zorro (que crían en pareja) se llamaba «macho»; en la jorobada, «un macho»;
+y en las manadas de morsas y belugas había un solo «padre» para cuatro familias. Ahora la pareja de casa es «madre» y
+«padre»; los machos aparte de morsas y belugas son «padre (familia 1…4)» y el resto «macho»; la cría de las orcas tiene
+a su madre nombrada («hija, madre de la cría») y su padre es el del otro grupo. En la Info de la ventana Fauna, cada
+animal de casa dice quién es el padre de su familia y dónde está. Prueba: `hogares.test.ts` (crías en cada hogar y un
+padre por familia).
+
+Berón (21:06): «se debe seguir el número medio redondeado de crías que suelen tener normalmente». `CRIAS_MEDIAS` en
+`hogares.ts` (con sus fuentes) y su prueba: oso 2, gaviota marfil 2 (antes 1), zorro ártico 5 (antes 3), las demás 1.

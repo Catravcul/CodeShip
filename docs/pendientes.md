@@ -726,7 +726,7 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 ## La sabana recreada (escenario `lengai`, 2026-12-17)
 
 - [x] Ronda 1–2 de la receta: sitio (kopjes de Gol + Ol Doinyo Lengai), suelo, secciones, sol, barrera, una familia por especie en su hogar ([sabana-lengai.md](design/sabana-lengai.md)).
-- [x] Padres fuera (cerca o nómadas) y crías = camada media real redondeada, también en el polo (Berón 2026-12-17 21:06).
+- [x] Padres fuera (cerca o nómadas) y crías = camada media real redondeada (Berón 2026-12-17 21:06; el polo, en su PR #272).
 - [ ] Manadas (cuando Berón lo pida; ahora una familia por especie).
 - [ ] Especies de los kopjes y la llanura sin morfología aún: damán, klipspringer, avestruz, facóquero, buitres.
 - [ ] Decidir con Berón si la sabana recreada sustituye a la del Serengeti (`sabana`, con misiones y deinoterio).

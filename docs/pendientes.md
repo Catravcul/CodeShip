@@ -722,3 +722,10 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] `tools/rendimiento-nave.mjs` entra por el 3 (`data-pick="aereo"`), que ya no construye la nave: debe entrar por el 2; el agua (T60) y el giro (T131) están sin medir.
 - [ ] `src/sanctuary-one.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
 - [ ] `tools/fusionar-docs.py` no reconoce las filas `| Tnn |` de los planes desde el 14 ni resuelve `pendientes.md` ([agentes.md](agentes.md)).
+
+## La sabana recreada (escenario `lengai`, 2026-12-17)
+
+- [x] Ronda 1–2 de la receta: sitio (kopjes de Gol + Ol Doinyo Lengai), suelo, secciones, sol, barrera, una familia por especie en su hogar ([sabana-lengai.md](design/sabana-lengai.md)).
+- [ ] Fase 3: padres fuera y manadas (cuando Berón lo pida; ahora una familia por especie).
+- [ ] Especies de los kopjes y la llanura sin morfología aún: damán, klipspringer, avestruz, facóquero, buitres.
+- [ ] Decidir con Berón si la sabana recreada sustituye a la del Serengeti (`sabana`, con misiones y deinoterio).

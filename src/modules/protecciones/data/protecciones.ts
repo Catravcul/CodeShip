@@ -374,6 +374,38 @@ const POLO_P: Proteccion = {
   tormenta: { tipo: "nieve", vetas: [1, 1, 1], velo: [0.88, 0.91, 0.95], caida: 0.35, rapidez: 1.8, largo: 0.16 },
 };
 
+// ── El santuario 1, la sabana recreada (Ol Doinyo Lengai): la calima y el espejismo ─────────────────────────────────────────
+
+/**
+ * La sabana recreada (escenario `lengai`, los kopjes de Gol con el volcán al fondo): una esfera alrededor del centro que
+ * cabe sus cinco secciones y los hogares de sus familias (el más lejano, a ~500 m); lo que se pisa llega a 900 m.
+ */
+export const LIMITE_LENGAI: BosqueCircular = { centro: { x: 0, y: 0, z: 0 }, radioCalma: 640, bandaAviso: 30, bandaGiro: 30, giroMax: 0.8 };
+
+const LENGAI_P: Proteccion = {
+  id: "lengai",
+  santuario: 1,
+  nombre: "La calima y el espejismo",
+  estado: "hecha",
+  tipo: "natural",
+  que: "una esfera sin pared: hacia el borde el aire caliente tiembla, el polvo levanta remolinos y el horizonte se vuelve un lago que no está; el rumbo se tuerce sin notarlo hasta caminar en círculo y quien sigue recto sale a la misma llanura por donde entró, mirando al centro",
+  porque: "en la sabana el borde de verdad es el calor: la calima del polvo de la seca y el espejismo inferior, que pinta agua en el horizonte y borra las referencias, y sin referencias se camina en círculo",
+  fenomenos: [
+    fact("el espejismo inferior: sobre el suelo caliente el aire de abajo es menos denso y curva la luz hacia arriba: se ve el cielo en el suelo, como un lago lejano que tiembla", "real", W("Mirage")),
+    fact("la calima y los remolinos de polvo de la estación seca en las llanuras del este de África", "real", `${W("Dust_devil")}; ${W("Haze")}`),
+    fact("sin referencias quien camina va en círculos", "real", "Souman et al. 2009, «Walking straight into circles», Current Biology 19: 1538–1542"),
+    fact("la esfera, sus bandas y que se vuelva a entrar por donde se salió", "ficcion", "nuestro (como la selva y el polo; Berón 2026-12-17: «el área debe estar limitada como una esfera»)"),
+  ],
+  circulos: LIMITE_LENGAI,
+  textos: {
+    lado: {
+      1: "(El aire tiembla y en el horizonte brilla un lago que no está) La protección del santuario: la calima; los animales no pasan de aquí",
+      2: "(Polvo y calor por todas partes… juraría que voy recto)",
+      3: "(¿No es esta la misma acacia?) El espejismo te ha devuelto",
+    },
+  },
+};
+
 const PLANTA: Proteccion = {
   id: "planta",
   santuario: 2,
@@ -442,7 +474,7 @@ const PROPUESTAS: readonly Proteccion[] = [
 ];
 
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, LENGAI_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

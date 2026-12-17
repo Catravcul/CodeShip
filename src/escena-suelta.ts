@@ -70,7 +70,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -129,15 +129,19 @@ function mapa(nodos: AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir:
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
+if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-lengai" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1 y el edificio del ring, con el mismo anfitrión ---
   const polo = QUE === "s1-polo";
+  // The savanna recreated (Berón 2026-12-17), with the pole's recipe.
+  const lengai = QUE === "s1-lengai";
   // Open air (the selva, the pole): the grimorio is not narrow there.
-  const selva = QUE === "s1-selva" || polo;
+  const selva = QUE === "s1-selva" || polo || lengai;
   let defiende = (): boolean => false;
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
   const e: EscenaPropia = polo
     ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende() })
+    : lengai
+      ? (await import("./lengai")).crearLengai({ camera, say, golpe, seDefiende: () => defiende() })
     : QUE === "s1-selva"
       ? (await import("./selva")).crearSelva({ camera, say, golpe, seDefiende: () => defiende() })
       : (await import("./edificio-combate")).crearEdificio({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
@@ -173,7 +177,8 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
     { id: "sabana", label: "La sabana del Serengeti", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
     { id: "polo", label: "El polo (estrecho de Hinlopen)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo") },
-  ].filter((q) => q.id !== (polo ? "polo" : "selva"));
+    { id: "lengai", label: "La sabana recreada (Ol Doinyo Lengai)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("lengai") },
+  ].filter((q) => q.id !== (polo ? "polo" : lengai ? "lengai" : "selva"));
   const otros = selva
     ? otrosDel1
     : [
@@ -183,7 +188,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "edificio-ring") {
   const mapaPropio = mapa(
     e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    polo ? "El polo" : selva ? "La selva amazónica" : "El edificio del ring",
+    polo ? "El polo" : lengai ? "La sabana recreada" : selva ? "La selva amazónica" : "El edificio del ring",
     (id) => e.ir(id),
     otros,
   );

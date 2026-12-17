@@ -156,6 +156,7 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
     case "s1-sabana":
     case "s1-selva":
     case "s1-polo":
+    case "s1-lengai":
     case "edificio-ring":
     case "s2-planta":
     case "s2-fondo":

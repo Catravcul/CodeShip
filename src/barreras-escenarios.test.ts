@@ -19,6 +19,7 @@ const MONTADA: Readonly<Record<string, { archivo: string; usa: RegExp }>> = {
   sabana: { archivo: "src/s1-segunda-area.ts", usa: /new ProteccionEscena\(/ },
   selva: { archivo: "src/selva.ts", usa: /LIMITE_SELVA/ },
   polo: { archivo: "src/polo.ts", usa: /new ProteccionEscena\("polo"/ },
+  lengai: { archivo: "src/lengai.ts", usa: /LIMITE_LENGAI/ },
   fondo: { archivo: "src/fondo-hadal.ts", usa: /barreraDe\("fondo"\)/ },
   reino: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(/ },
   isla: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(/ },

@@ -3,7 +3,7 @@
  * of a sanctuary by their own ways (out of the trench floor by its gate into the ship, from the savanna to the ice): the
  * page saves this under `ESCENARIO_KEY` and reloads; boot.ts starts that escenario at once. Light: boot.ts imports it.
  */
-export type EscenaSuelta = "s1-sabana" | "s1-selva" | "s1-polo" | "edificio-ring" | "s2-planta" | "s2-fondo";
+export type EscenaSuelta = "s1-sabana" | "s1-selva" | "s1-polo" | "s1-lengai" | "edificio-ring" | "s2-planta" | "s2-fondo";
 export const ESCENARIO_KEY = "codeship.escenario";
 
 /** Where to go: an escenario's id (levels/data/escenarios.ts), the game's slot and, in the 2's ship, its way point. */

@@ -12,7 +12,8 @@ import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCer
 import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
-import { AnacondaVista } from "./adapters/three/s1-anaconda";
+import { AnacondaVista, ESCALA_ANACONDA } from "./adapters/three/s1-anaconda";
+import { Wendigo } from "./adapters/three/wendigo";
 import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
 import { enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
 import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
@@ -1154,6 +1155,10 @@ const pigs = new CerdoVivos(world.root);
  */
 const anacondaVista = new AnacondaVista(world.root);
 anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
+/** Glacier guardian (Berón 2026-12-17): the Wendigo with tail, at the anaconda's scale; flies with the grimorio. */
+const wendigo = new Wendigo(ESCALA_ANACONDA);
+scene.add(wendigo.root);
+(window as unknown as { codeshipWendigo?: Wendigo }).codeshipWendigo = wendigo;
 /**
  * D93: each giant pig is also a person of the jornada in its human form (Cambio de forma and Talla, spells it is born
  * with: domain/cerdo-miembro.ts HECHIZOS_DE_NACIMIENTO): the staff's figure with a pig's head and tail (as the masters),
@@ -2350,6 +2355,7 @@ function frame(now: number): void {
   // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
   const minutosCerdo = Number(settings.value.cerdoMinutes);
   partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
+  wendigo.frame(dt);
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone, partoAhora);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));

@@ -642,6 +642,13 @@ for poly, uvs in zip(me.polygons, M.uv):
 for poly, m in zip(me.polygons, M.mat):
     poly.material_index = m
     poly.use_smooth = True
+# Every face outward (the lofted tubes came out wound inward, so the game, culling back faces, showed them hollow).
+bm = bmesh.new()
+bm.from_mesh(me)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+bm.to_mesh(me)
+bm.free()
+me.update()
 ca = me.color_attributes.new("Color", "BYTE_COLOR", "POINT")
 for i, c in enumerate(M.col):
     ca.data[i].color = (c[0], c[1], c[2], 1.0)
@@ -691,7 +698,9 @@ def material(nombre, color=None, img=None, nrm=None, rough=0.9, emis=None, emis_
         else:
             bsdf.inputs["Emission Color"].default_value = (*emis, 1)
         bsdf.inputs["Emission Strength"].default_value = emis_f
-    m.use_backface_culling = not doble
+    m.use_backface_culling = False
+    # Two-sided everywhere: the limbs' open roots inside the body and the thin shards are never seen through.
+    m.use_backface_culling_shadow = False
     return m
 
 

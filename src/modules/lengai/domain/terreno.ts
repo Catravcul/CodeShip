@@ -1,5 +1,5 @@
 import { LENGAI } from "../data/lengai";
-import { CENTRO_EN, CLARO_CENTRO, enClaro, ondulacion } from "./centro-entrenamiento";
+import { enClaro, ocupaCentro, ondulacion } from "./centro-entrenamiento";
 
 /**
  * EL SUELO DE LA SABANA (receta-escenario.md, fase 1.2): qué hay en cada punto y a qué altura. Todo lo demás lo consulta
@@ -181,10 +181,11 @@ export function acacias(): readonly Acacia[] {
       const pz = z + (h01(z, x) - 0.5) * P * 0.8;
       if (h01(px * 0.37, pz * 0.71) > densidadAcacias(px, pz)) continue;
       if (roca(px, pz) !== undefined || uCharca(px, pz) < 1.35 || Math.hypot(px - BAOBAB.x, pz - BAOBAB.z) < 40) continue;
-      if (Math.hypot(px - CENTRO_EN.x, pz - CENTRO_EN.z) < CLARO_CENTRO.r + 16) continue;
       if (enMadriguera(px, pz) || TERMITEROS.some((t) => Math.hypot(px - t.x, pz - t.z) < 12)) continue;
       const k = h01(px, pz * 2);
-      out.push({ x: px, z: pz, alto: 2 * (5 + 5 * k), copa: 2 * (3.5 + 4 * h01(pz, px * 3)), giro: h01(px * 5, pz) * Math.PI * 2, inclina: (h01(pz * 3, px) - 0.5) * 0.3 });
+      const copa = 2 * (3.5 + 4 * h01(pz, px * 3));
+      if (ocupaCentro(px, pz, copa)) continue;
+      out.push({ x: px, z: pz, alto: 2 * (5 + 5 * k), copa, giro: h01(px * 5, pz) * Math.PI * 2, inclina: (h01(pz * 3, px) - 0.5) * 0.3 });
     }
   acaciasMemo = out;
   return out;

@@ -1,5 +1,5 @@
 # The photographed surfaces and the fern of kit_arbol.py, cut down from Poly Haven's 1K files (all CC0, polyhaven.com):
-# weathered_brown_planks, rock_boulder_dry, mossy_rock, fern_02. Only needed to redo tools/blender/texturas/.
+# weathered_brown_planks, bark_brown_02, rock_boulder_dry, mossy_rock, fern_02. Only needed to redo tools/blender/texturas/.
 #
 #   blender -b --factory-startup --python tools/blender/preparar_texturas.py -- <folder with one subfolder per asset>
 import os
@@ -43,7 +43,8 @@ def tablas():
 
 os.makedirs(FOTOS, exist_ok=True)
 guardar("madera", tablas())
-for nombre, a, mapa in (("piedra", "rock_boulder_dry", "diff"), ("piedra-normal", "rock_boulder_dry", "nor_gl"), ("musgo", "mossy_rock", "diff")):
+for nombre, a, mapa in (("piedra", "rock_boulder_dry", "diff"), ("piedra-normal", "rock_boulder_dry", "nor_gl"), ("musgo", "mossy_rock", "diff"),
+                        ("corteza", "bark_brown_02", "diff"), ("corteza-normal", "bark_brown_02", "nor_gl")):
     guardar(nombre, escalar(foto1k(a, mapa), TEX, TEX))
 guardar("helecho", escalar(leer(os.path.join(D, "fern_02", "textures", "fern_02_diff_1k.jpg"))[..., :3], TEX, TEX))
 bpy.ops.wm.read_factory_settings(use_empty=True)

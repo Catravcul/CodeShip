@@ -187,37 +187,43 @@ placas grandes que caen sobre el brazo (DR-03); el pecho, algo más estrecho ent
 ## El centro de entrenamiento, el primer edificio-árbol (2026-12-18)
 
 Berón 2026-12-18: «vamos a crear el primer edificio-arbol para la sabana, tendrá las áreas de entrenamiento físico, se debe
-crear a detalle, por tandas para modelar por secciones comparar y corregir», con sus 18 láminas
-([referencias/centro-entrenamiento/](referencias/centro-entrenamiento/)). Está en la llanura, a unos 120 m de donde ella
-empieza, en un claro de tierra pisada; en el Mapa, «Edificios» (la entrada, cada sala y los vestuarios).
+crear a detalle, por tandas para modelar por secciones comparar y corregir». La primera versión siguió la lámina 15 (baja, a
+4,8 m) y él la corrigió: «el diseño que realmente buscamos recrear es el original que puedes ver que no tiene número […] las
+estructuras son muy altas […] tiene una estructura central descubierta y la que ahora esta de central asoma detrás». Manda,
+pues, [vista-general-1](referencias/centro-entrenamiento/vista-general-1.jpg); las láminas 01 a 15 dan las piezas (salas,
+tejados, puentes, escaleras, adornos).
 
-**Las medidas.** Las láminas no coinciden (72 × 65 × 48 m en una, 24 × 22 × 17,5 m en otra); mandan las «cotas definitivas»
-de la 15: 38 × 32 m y 13,30 m hasta la punta. Sus «8,50 m de plataforma» son del terreno al alero, porque 13,30 = 8,50 +
-4,80 de tejado y en 8,50 caben los 3,70 m libres: la plataforma queda a 4,80 m.
+**Las reglas de un edificio-árbol** (valen para los que vengan):
 
-| Lámina | Qué es | En el conjunto |
+- El árbol vivo es la base y se le añaden soportes; no al revés.
+- Va muy alto, «para que no molesten a la flora y fauna del lugar»: se pisa por encima del árbol más alto del sitio. Aquí la
+  acacia mayor mide 20 m y la cubierta más baja está a 24. Debajo sigue la sabana; solo se pisa el patio de la escalera.
+- Lleno de plantas, sobre los tejados y en los bordes.
+- Se sube directamente a `integracion` para probarlo en vivo.
+
+**Las medidas** son las de esa lámina: 72 × 65 m y 48 m de alto. La planta está medida sobre su «Planta Superior».
+
+| Pieza | Altura del piso | Qué hay |
 | --- | --- | --- |
-| 01–03 | Cimentación, pilares y arriostres | Ocho pilares sobre piedra con sus jabalcones, y cuatro interiores |
-| 04, 10, 11 | Plataforma, cubierta vegetal de dos faldones, arcos y ventanas | Pabellón central de 14 m, con la recepción y el círculo de salida |
-| 05, 06, 07 | Yoga, gimnasio y artes marciales | Tres pabellones de 10 m sobre su tronco, con raíces y rocas |
-| 08, 09 | Puentes y escaleras | Tres puentes de 1,50 m y la escalera de 2,40 m (la de caracol, la rampa y la escala, solo como piezas) |
-| 12 | Agua y luz | Canalón, bajantes a dos depósitos, prefiltro, drenajes y faroles (más vivos con el sol bajo) |
-| 13 | Vestuarios, aseos, duchas y recuperación | En el suelo, bajo la plataforma central: se entra por el norte |
-| 14 | Emblemas, estandartes, señales y adornos | El cartel de rumbos, las placas de cada sala, la estatua, el brasero, los hitos |
+| Plataforma central | 25 m | El círculo descubierto del loto, de 26 m |
+| Torre (detrás) | 25, 29,7 y 34,4 m | Vestuarios, sala de meditación y área de descanso; gran tejado con su terraza y la punta |
+| Yoga | 27 m | Esterillas, cojines y altar, bajo tejado de plantas |
+| Gimnasio y artes marciales | 24 m, y 28,2 m encima | La sala y, encima, un disco de práctica descubierto |
+| Torre de observación | 28 y 32,7 m | Dos plantas; un puente alto la une a la sala de meditación |
+| Terrazas del este, jardín y depósito | 24,4 a 26,4 m | Tatami al aire libre, mirador, jardineras y barriles |
+| Árbol del sur | del suelo a 25 m | El caracol por donde se sube |
 
-**Cómo se hizo.** Un script (`tools/blender/centro_entrenamiento.py`, con las piezas de carpintero de `kit_arbol.py`)
-levanta cada sección y la pinta bajo las vistas de su propia lámina, a la escala de sus cotas. El glb lleva tres niveles de
-detalle (lámina 15: cerca, media, lejos), geometría cuantizada y va en gzip: 16 MB que viajan en unos 7; lo descomprime el
-navegador.
+**Cómo se hizo.** `tools/blender/centro_arbol.py` levanta los árboles (tronco, raíces, ramas que llegan al borde, copas,
+hiedra), los soportes y las cubiertas con las piezas de `centro_entrenamiento.py` y `kit_arbol.py`, y lo pinta bajo las vistas
+de la propia lámina para compararlo. Cada cubierta elige su nivel de detalle por separado. Va en dos archivos: primero lo que
+se ve al llegar (8 MB), después el detalle de cerca (12,5 MB).
 
-**Superficies de fotografía.** Con el permiso de Berón, la veta de la madera, la piedra, el musgo y los helechos del patio salen
-de [Poly Haven](https://polyhaven.com) (CC0): `weathered_brown_planks`, `rock_boulder_dry`, `mossy_rock` y `fern_02`, recortados en
-`tools/blender/texturas/` por `preparar_texturas.py` y llevados a los colores de las láminas. La corteza, las dos rocas y el farol
-que también se descargaron no se usan: los de las láminas son de madera pelada, piedra tallada y farol de madera.
+**Por dónde se anda.** El mismo script escribe `src/modules/lengai/data/centro-plano.ts`: pisos, puentes, caracoles y las celdas
+con algo sólido, leídas de la malla. `pisoCentro(x, z, y)` da el piso más alto al que ella puede subir desde donde está; en los
+bordes la baranda la para. Volando, los tejados no la paran.
 
-**Por dónde se anda.** Hay dos pisos uno sobre otro, así que el suelo depende de la altura a la que ella está
-(`pisoCentro(x, z, y)`): arriba, plataformas y puentes, y la baranda la para; abajo, los vestuarios. Los postes, los muebles y las
-rocas grandes son pared. Volando, el tejado no la para.
+**Superficies de fotografía.** De [Poly Haven](https://polyhaven.com) (CC0), con el permiso de Berón: `weathered_brown_planks`,
+`bark_brown_02`, `rock_boulder_dry`, `mossy_rock` y `fern_02`, recortadas por `preparar_texturas.py`.
 
-**Nuestro**: el reparto de los vestuarios bajo la plataforma (la lámina 13 los dibuja en planta baja, sin decir bajo qué
-pabellón) y el sitio en la sabana.
+**Nuestro**: subir las cubiertas unos metros respecto a la lámina para librar las acacias, el sitio en la sabana y el nombre de
+cada terraza (la lámina los lista sin decir cuál es cuál).

@@ -52,6 +52,20 @@ def normal_de(alto, k):
     return nrm / np.linalg.norm(nrm, axis=2, keepdims=True) * 0.5 + 0.5
 
 
+# The photographed surfaces (Poly Haven, CC0), cut down by preparar_texturas.py; the palettes are the sheets'.
+FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturas")
+
+
+def foto_tex(nombre, n=TEX):
+    return escalar(leer(os.path.join(FOTOS, nombre + ".jpg"))[..., :3], n, n)
+
+
+def relieve(nombre, k):
+    """A photographed normal map, its slopes times k."""
+    v = (foto_tex(nombre) * 2 - 1) * (k, k, 1)
+    return v / np.linalg.norm(v, axis=2, keepdims=True) * 0.5 + 0.5
+
+
 def madera_tex():
     """One hewn timber, its grain along v: streaks bending round a few knots, long dark cracks."""
     n = TEX
@@ -69,10 +83,12 @@ def madera_tex():
     yi = (yy * n).astype(int)
     veta, fina = base[yi, xi], fina[yi, xi]
     grieta = np.clip((np.abs(pnoise(n, 34, 1.6, 1.3, 29)[yi, xi]) < 0.016) * 1.0, 0, 1)
-    col = lerp(c255(134, 80, 38), c255(250, 182, 106), 0.55 + 0.95 * veta + 0.45 * fina)
+    real = foto_tex("madera")[yi, xi]  # weathered boards: their grey, bent round the knots like the rest of the grain
+    real = (real.mean(2) - real.mean()) / real.std()
+    col = lerp(c255(112, 66, 34), c255(238, 172, 104), 0.56 + 0.4 * veta + 0.2 * real)
     col = lerp(col, c255(62, 33, 17), 0.85 * grieta)
     col = lerp(col, c255(64, 36, 20), 0.85 * np.clip(nudo * 1.4 - 0.25, 0, 1))
-    return np.clip(col, 0, 1), normal_de(0.35 * veta + 0.2 * fina - 0.8 * grieta - 0.5 * nudo, 3.0)
+    return np.clip(col, 0, 1), normal_de(0.25 * veta + 0.1 * fina + 0.16 * real - 0.8 * grieta - 0.5 * nudo, 3.0)
 
 
 def testa_tex():
@@ -93,22 +109,26 @@ def testa_tex():
 
 def piedra_tex():
     n = TEX
-    g, m, f = pnoise(n, 5, 5, 1.2, 33), pnoise(n, 24, 24, 1.1, 34), pnoise(n, 130, 130, 0.8, 35)
-    col = lerp(c255(126, 116, 100), c255(244, 232, 208), 0.58 + 0.5 * g + 0.6 * m + 0.45 * f)
+    real = foto_tex("piedra")
+    gris = real.mean(2, keepdims=True)
+    col = (real * 0.55 + gris * 0.45) * (1.2, 1.17, 1.1)  # nearer the sheets' grey than the desert's pink
     raja = np.clip(1 - np.abs(pnoise(n, 9, 9, 1.2, 36)) / 0.014, 0, 1)
     col = lerp(col, c255(74, 70, 64), 0.6 * raja)
     liq = np.clip((pnoise(n, 12, 12, 1.15, 37) - 0.42) * 6, 0, 1)
     col = lerp(col, c255(150, 152, 112), 0.5 * liq)
-    return np.clip(col, 0, 1), normal_de(0.5 * m + 0.35 * f - 0.6 * raja, 2.6)
+    return np.clip(col, 0, 1), relieve("piedra-normal", 1.5)
 
 
 def musgo_tex():
     n = TEX
-    d1, d2, idx = voronoi(n, 420, 81)
-    tono = np.random.default_rng(82).uniform(0.65, 1.15, 420)
-    b = np.clip((d2 - d1) * 40, 0, 1)
-    col = lerp(c255(44, 66, 18), c255(138, 168, 44), b ** 0.7) * tono[idx][..., None]
-    return np.clip(col, 0, 1), normal_de(b, 2.0)
+    real = foto_tex("musgo")
+    v = real.mean(2)
+    v = (v - v.mean()) / v.std()
+    liq = np.clip((real[..., 1] - real[..., 2]) * 5, 0, 1)  # where the photograph is green
+    d1, d2, _ = voronoi(n, 900, 81)
+    cojin = np.clip((d2 - d1) * 45, 0, 1)  # the cushions it grows in
+    col = lerp(c255(48, 66, 24), c255(142, 164, 56), 0.3 + 0.16 * v + 0.28 * liq + 0.22 * cojin)
+    return np.clip(col, 0, 1), normal_de(0.5 * cojin + 0.25 * v, 1.8)
 
 
 def cuerda_tex():
@@ -263,6 +283,10 @@ def glicina_tex():
     return np.clip(col, 0, 1), None, alfa
 
 
+def helecho_tex():
+    return np.clip(foto_tex("helecho") * (1.25, 1.2, 1.0), 0, 1), None
+
+
 def imagen(nombre, arr, normal=False, alfa=None):
     h, w = arr.shape[:2]
     img = bpy.data.images.new(nombre, w, h, alpha=alfa is not None)
@@ -290,13 +314,14 @@ DEF_MAT = {
     "emblema": (emblema_tex, 0.85, 0, 0, None),
     "flores": (flores_tex, 0.7, 0, 0, None),
     "glicina": (glicina_tex, 0.7, 0, 0, None),
+    "helecho": (helecho_tex, 0.7, 0, 0, None),
     "color": (None, 0.7, 0, 0, (1, 1, 1)),
     "metal": (None, 0.4, 0.8, 0, (1, 1, 1)),
     "luz": (None, 0.5, 0, 1.15, (1.0, 0.42, 0.08)),
     "agua": (None, 0.08, 0, 0, (0.2, 0.5, 0.68)),
 }
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, COLOR, METAL, LUZ, AGUA = range(len(MATS))
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, HELECHO, COLOR, METAL, LUZ, AGUA = range(len(MATS))
 TILE = {MADERA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
@@ -671,6 +696,19 @@ def mata(m, c, r, n=12, t=0.4):
         ramo(m, (c[0] + d.x * r[0] * k, c[1] + d.y * r[1] * k, c[2] + d.z * r[2] * k), d + Vector((0, 0, 0.35)), t * m.rng.uniform(0.75, 1.2))
 
 
+@functools.lru_cache(None)
+def _helechos():
+    d = np.load(os.path.join(FOTOS, "helecho.npz"))
+    return [(d["v" + k], d["f" + k], d["u" + k]) for k in "ad"]
+
+
+def helecho(m, p, e=1.0, giro_=0.0):
+    """A fern (Poly Haven's fern_02, CC0) e times its size; only near."""
+    v, f, u = _helechos()[m.rng.random() < 0.5]
+    with m.con(giro(giro_, p) @ Matrix.Scale(e, 4)):
+        m.add([tuple(q) for q in v.tolist()], [tuple(q) for q in f.tolist()], HELECHO, m.var((0.95, 1.0, 0.9), 0.15), u.tolist(), liso=True, fija=True, nivel=(0,))
+
+
 def colgante(m, p, largo, t=0.26, fuera=(0, 0, 0)):
     """A hanging vine: cards down from p, smaller to its tip."""
     p, f = Vector(p), Vector(fuera)
@@ -913,7 +951,10 @@ def escribir_glb(ruta, niveles):
             fila = np.zeros(len(c), np.dtype([("p", "<i2", 4), ("n", "i1", 4), ("t", "<u2", 2), ("c", "u1", 4)]))
             fila["p"][:, :3] = np.round((p[c] - centro) / esc * 32767)
             fila["n"][:, :3] = np.round(no[c] * 127)
-            fila["t"] = np.round(np.stack([q[:, 0], (math.ceil(ruv[n]) / ruv[n] - q[:, 1]) % (math.ceil(ruv[n]) / ruv[n] + 1e-9)], 1).clip(0, 1) * 65535) if ruv[n] <= 1 else np.round(np.stack([q[:, 0], q[:, 1]], 1).clip(0, 1) * 65535)
+            if ruv[n] <= 1:  # one picture, not tiles: glTF counts v from its top
+                q[:, 1] = 1 - q[:, 1]
+            assert np.ptp(q[:, 1]) > 1e-3, f"{n}: its picture is squashed flat"
+            fila["t"] = np.round(q.clip(0, 1) * 65535)
             fila["c"] = np.round(col[c].clip(0, 1) * 255)
             _, primero, inv = np.unique(fila.view("V20").ravel(), return_index=True, return_inverse=True)
             orden = np.argsort(primero)  # in order of first use: the indices run on and gzip packs them

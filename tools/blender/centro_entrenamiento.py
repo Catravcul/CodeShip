@@ -1993,6 +1993,11 @@ def jardin(m):
         r = m.rng.uniform(7.4, 9.6)
         if abs(math.cos(a) * r) > 2.2 or math.sin(a) > 0:
             mata(m, polar(r, a, 0), (0.75, 0.75, m.rng.uniform(0.6, 1.2)), 12, 0.62)
+    for i in range(26):  # ferns in the shade of the decks' edge
+        a = TAU * (i + m.rng.random() * 0.7) / 26
+        p = polar(m.rng.uniform(7.2, 9.0), a, 0)
+        if abs(p[0]) > 2.4 or p[1] > 0:
+            helecho(m, p, m.rng.uniform(1.5, 2.6), a)
 
 
 PARTES = [

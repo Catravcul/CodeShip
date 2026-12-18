@@ -184,8 +184,13 @@ de la 15: 38 × 32 m y 13,30 m hasta la punta. Sus «8,50 m de plataforma» son 
 
 **Cómo se hizo.** Un script (`tools/blender/centro_entrenamiento.py`, con las piezas de carpintero de `kit_arbol.py`)
 levanta cada sección y la pinta bajo las vistas de su propia lámina, a la escala de sus cotas. El glb lleva tres niveles de
-detalle (lámina 15: cerca, media, lejos), geometría cuantizada y va en gzip: 15 MB que viajan en unos 6; lo descomprime el
+detalle (lámina 15: cerca, media, lejos), geometría cuantizada y va en gzip: 16 MB que viajan en unos 7; lo descomprime el
 navegador.
+
+**Superficies de fotografía.** Con el permiso de Berón, la veta de la madera, la piedra, el musgo y los helechos del patio salen
+de [Poly Haven](https://polyhaven.com) (CC0): `weathered_brown_planks`, `rock_boulder_dry`, `mossy_rock` y `fern_02`, recortados en
+`tools/blender/texturas/` por `preparar_texturas.py` y llevados a los colores de las láminas. La corteza, las dos rocas y el farol
+que también se descargaron no se usan: los de las láminas son de madera pelada, piedra tallada y farol de madera.
 
 **Por dónde se anda.** Hay dos pisos uno sobre otro, así que el suelo depende de la altura a la que ella está
 (`pisoCentro(x, z, y)`): arriba, plataformas y puentes, y la baranda la para; abajo, los vestuarios. Los postes, los muebles y las

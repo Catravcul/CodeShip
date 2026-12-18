@@ -249,6 +249,8 @@ for (const i of L.instances) {
   const look = lookOf(i.name);
   const f = new CubeFigure(r.piel ?? look.skin, r.ropa ?? look.top, look.hair);
   f.dress({ ...look, ...(r.piel !== undefined ? { skin: r.piel } : {}), ...(r.ropa !== undefined ? { top: r.ropa } : {}) });
+  // Their Blender model (persona-modelo.ts), unless a bulk rule recolours their skin or clothes.
+  if (r.piel === undefined && r.ropa === undefined) f.modelar(i.name);
   const g = new THREE.Group();
   g.scale.setScalar((r.altura ?? 1) * (i.scale ?? 1) * (look.height / FIGURE_HEIGHT_M));
   g.add(f.root);

@@ -83,7 +83,7 @@ export class RetratosMiniatura {
         this.camera.lookAt(esfera.center);
       } else {
         // Un humano (o quien no tiene figura): cabeza y hombros, de frente, como el retrato de los diálogos.
-        const fig = personFigure(r.nombre);
+        const fig = personFigure(r.nombre, false);
         fig.pose("stand");
         raiz.add(fig.root);
         raiz.updateMatrixWorld(true);

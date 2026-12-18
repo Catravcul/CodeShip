@@ -49,6 +49,7 @@ const SECA: Readonly<Record<Lugar, THREE.Color>> = {
   kopje: C(0xa9643f),
   charca: C(0x4b3b28),
   orilla: C(0x6e5538),
+  claro: C(0xa8855a),
 };
 const VERDE: Readonly<Record<Lugar, THREE.Color>> = {
   "hierba-corta": C(0x7f9e48),
@@ -57,6 +58,7 @@ const VERDE: Readonly<Record<Lugar, THREE.Color>> = {
   kopje: C(0xa9643f),
   charca: C(0x3f3a26),
   orilla: C(0x58472e),
+  claro: C(0x94794f),
 };
 const TIERRA = C(0x9c7b52);
 
@@ -756,7 +758,8 @@ export function detalleSeccion(v: Ventana, _verde: number, charca: number): THRE
     const pz = v.z0 + h01(v.z0, i) * (v.z1 - v.z0);
     const cerca = KOPJES.some((k) => Math.hypot(px - k.x, pz - k.z) < k.r * 1.6);
     if (!cerca && h01(px, pz) > 0.15) continue;
-    if (lugar(px, pz, { charca }) === "charca") continue;
+    const l = lugar(px, pz, { charca });
+    if (l === "charca" || l === "claro") continue;
     const r = 0.15 + 0.6 * h01(pz, px) * (cerca ? 1.4 : 0.6);
     m4.compose(pv.set(px, llano(px, pz) + r * 0.3, pz), q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, i), s.set(r, r * 0.6, r));
     piedras.setMatrixAt(piedras.count++, m4);

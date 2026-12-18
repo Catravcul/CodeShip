@@ -30,6 +30,7 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | El dibujo | `src/adapters/three/lengai-arte.ts` |
 | La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
 | La barrera: la tormenta de polvo (empuje escalonado, con techo) | `protecciones.ts` `LIMITE_LENGAI`, `ProteccionEscena("lengai")` |
+| El centro de entrenamiento: dónde está y por dónde se anda | `src/modules/lengai/domain/centro-entrenamiento.ts` (+ prueba) |
 | El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
 
 Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
@@ -159,3 +160,36 @@ de cola grandes hasta la punta (DR-011/012); cola en 20 huesos (DR-014). 65 000 
 ![Ronda 3: el modelo de Blender, desde abajo como en la imagen](../screenshots/lengai-dragon-blender.jpg)
 
 ![Ronda 4: el modelo con las medidas de los planos](../screenshots/lengai-dragon-planos.jpg)
+
+## El centro de entrenamiento, el primer edificio-árbol (2026-12-18)
+
+Berón 2026-12-18: «vamos a crear el primer edificio-arbol para la sabana, tendrá las áreas de entrenamiento físico, se debe
+crear a detalle, por tandas para modelar por secciones comparar y corregir», con sus 18 láminas
+([referencias/centro-entrenamiento/](referencias/centro-entrenamiento/)). Está en la llanura, a unos 120 m de donde ella
+empieza, en un claro de tierra pisada; en el Mapa, «Edificios» (la entrada, cada sala y los vestuarios).
+
+**Las medidas.** Las láminas no coinciden (72 × 65 × 48 m en una, 24 × 22 × 17,5 m en otra); mandan las «cotas definitivas»
+de la 15: 38 × 32 m y 13,30 m hasta la punta. Sus «8,50 m de plataforma» son del terreno al alero, porque 13,30 = 8,50 +
+4,80 de tejado y en 8,50 caben los 3,70 m libres: la plataforma queda a 4,80 m.
+
+| Lámina | Qué es | En el conjunto |
+| --- | --- | --- |
+| 01–03 | Cimentación, pilares y arriostres | Ocho pilares sobre piedra con sus jabalcones, y cuatro interiores |
+| 04, 10, 11 | Plataforma, cubierta vegetal de dos faldones, arcos y ventanas | Pabellón central de 14 m, con la recepción y el círculo de salida |
+| 05, 06, 07 | Yoga, gimnasio y artes marciales | Tres pabellones de 10 m sobre su tronco, con raíces y rocas |
+| 08, 09 | Puentes y escaleras | Tres puentes de 1,50 m y la escalera de 2,40 m (la de caracol, la rampa y la escala, solo como piezas) |
+| 12 | Agua y luz | Canalón, bajantes a dos depósitos, prefiltro, drenajes y faroles (más vivos con el sol bajo) |
+| 13 | Vestuarios, aseos, duchas y recuperación | En el suelo, bajo la plataforma central: se entra por el norte |
+| 14 | Emblemas, estandartes, señales y adornos | El cartel de rumbos, las placas de cada sala, la estatua, el brasero, los hitos |
+
+**Cómo se hizo.** Un script (`tools/blender/centro_entrenamiento.py`, con las piezas de carpintero de `kit_arbol.py`)
+levanta cada sección y la pinta bajo las vistas de su propia lámina, a la escala de sus cotas. El glb lleva tres niveles de
+detalle (lámina 15: cerca, media, lejos), geometría cuantizada y va en gzip: 15 MB que viajan en unos 6; lo descomprime el
+navegador.
+
+**Por dónde se anda.** Hay dos pisos uno sobre otro, así que el suelo depende de la altura a la que ella está
+(`pisoCentro(x, z, y)`): arriba, plataformas y puentes, y la baranda la para; abajo, los vestuarios. Los postes, los muebles y las
+rocas grandes son pared. Volando, el tejado no la para.
+
+**Nuestro**: el reparto de los vestuarios bajo la plataforma (la lámina 13 los dibuja en planta baja, sin decir bajo qué
+pabellón) y el sitio en la sabana.

@@ -164,6 +164,10 @@ fosas nasales alargadas, ojos con iris, pupila y párpados bajo una ceja en ceñ
 lados, quijada muy abierta en punta con lengua, cuernos en media luna, dos largos hacia atrás, tres pares de colmillos
 que se curvan hacia arriba y un abanico de placas tras las mejillas.
 
+**Hombros (2026-12-18, Berón: «las patas delanteras se ven un poco raras, quizás les falta hombros»)**: la pata delantera
+nace medio metro más arriba, bajo la raíz del ala; omóplato desde la cruz, pectoral desde la quilla y tres filas de
+placas grandes que caen sobre el brazo (DR-03); el pecho, algo más estrecho entre los dos hombros.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

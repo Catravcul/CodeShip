@@ -556,9 +556,9 @@ CUERPO = [  # f, u, w, h
     (5.85, 3.62, 0.5, 0.54),
     (5.05, 3.3, 0.6, 0.66),
     (4.3, 2.95, 0.78, 0.82),
-    (3.5, 2.4, 1.1, 1.02),
-    (2.7, 1.85, 1.48, 1.2),
-    (1.7, 1.42, 1.68, 1.28),
+    (3.5, 2.4, 1.02, 1.02),
+    (2.7, 1.85, 1.3, 1.2),
+    (1.7, 1.42, 1.5, 1.28),
     (0.5, 1.18, 1.58, 1.2),
     (-0.7, 1.03, 1.46, 1.08),
     (-1.6, 0.9, 1.3, 1.0),
@@ -916,7 +916,7 @@ for i, q in enumerate(M.parte):
 M.actual = "patas"
 # ── The legs (DR-05: 3.4 m tall; sections 0.6/0.45 m fore, 0.65/0.5 m hind; feet 1.6 m across with their claws) ───────
 PATAS = {  # shoulder or hip, knee forward, hock back, foot forward (DR-05's side views), hanging as it flies
-    "del": dict(pts=[(1.75, 1.0), (2.85, 0.0), (2.2, -1.2), (2.75, -1.78)], s=(1.3, 1.98, 1.86, 1.9), r=(0.68, 0.42, 0.25, 0.22), padre="pecho"),
+    "del": dict(pts=[(1.8, 1.5), (2.75, 0.05), (2.15, -1.2), (2.7, -1.78)], s=(1.48, 2.02, 1.88, 1.92), r=(0.66, 0.42, 0.27, 0.23), padre="pecho"),
     "tras": dict(pts=[(-1.35, 0.72), (-0.25, -0.3), (-1.15, -1.62), (-0.62, -2.28)], s=(1.02, 1.74, 1.62, 1.66), r=(0.78, 0.46, 0.27, 0.23), padre="cadera"),
 }
 
@@ -949,11 +949,35 @@ for nombre, d in PATAS.items():
         # A ball of muscle about the hip and another about the knee (its plates sweeping back from the kneecap), each
         # turning with its bone, so no pose opens a gap between the plates.
         rodilla = ((pts[0] - pts[1]).normalized() + (pts[2] - pts[1]).normalized()).normalized()
-        for centro, eje, rb, hb_ in ((pts[0], (pts[1] - pts[0]).normalized(), rr[0] * 1.16, huesos[1]), (pts[1], rodilla, rr[1] * 1.32, huesos[2])):
+        for centro, eje, rb, hb_ in ((pts[0], (pts[1] - pts[0]).normalized(), rr[0] * 1.16, huesos[1]), (pts[1], rodilla, rr[1] * (1.2 if nombre == "del" else 1.32), huesos[2])):
+            if nombre == "del" and hb_ == huesos[1]:
+                continue  # the shoulder's own mass, below, covers the joint
             rad_b = lambda k, rb=rb: (rb * math.sqrt(max(0.004, 1 - (2 * k - 1) ** 2)),) * 2
             cb, fb = tubo([centro - eje * rb, centro, centro + eje * rb], 12, 12, rad_b, HOJA, ("fijo", hb_), up=Vector((0, 0, 1)) if abs(eje.z) < 0.8 else Vector((0, -1, 0)),
                           color=lambda k, th, p: (0.42, 0.38, 0.32), teja=0.9)
             escamas(cb, fb, rad_b, ("fijo", hb_), 0.02, 0.84 if hb_ == huesos[1] else 0.6, lambda r: 0.22 + 0.42 * r, rng_p)
+        if nombre == "del":
+            # The shoulder (DR-03 «músculos», «puntos de articulación»): the shoulder blade's mass from the withers, under
+            # the wing's root, down to the joint, and the breast's muscle from the keel out to the arm.
+            HOMBRO = ("cerca", huesos[:2])
+            for puntos, radios, d0, d1, talla in (
+                ([P(0.75, 2.05, s * 0.75), P(1.2, 1.95, s * 1.2), pts[0] + Vector((s * 0.06, 0, 0.05)), pts[0].lerp(pts[1], 0.3) + Vector((s * 0.05, 0, 0))],
+                 [(0, 0.34), (0.35, 0.62), (0.7, 0.84), (1, 0.66)], 0.08, 0.96, lambda r: 0.3 + 0.5 * r),
+                ([P(2.5, 0.75, s * 0.3), P(2.45, 0.9, s * 0.85), pts[0].lerp(pts[1], 0.3)], [(0, 0.3), (0.45, 0.58), (1, 0.6)], 0.1, 0.95, lambda r: 0.2 + 0.45 * r),
+            ):
+                rad_h = lambda k, t=radios: ((lin(t, k)[0] * 0.95, lin(t, k)[0] * 1.05))
+                ch, fh = tubo(puntos, 16, 16, rad_h, HOJA, HOMBRO, color=lambda k, th, p: (0.42, 0.38, 0.32), teja=0.9)
+                escamas(ch, fh, rad_h, HOMBRO, d0, d1, talla, rng_p)
+            # The pauldron (DR-03's back view): three rows of great plates lapping down over the arm.
+            eje = (pts[1] - pts[0]).normalized()
+            fuera = Vector((s, 0, 0.15))
+            fuera = (fuera - eje * fuera.dot(eje)).normalized()
+            lado = eje.cross(fuera)
+            for fila, (dd, rp, l, n) in enumerate(((-0.62, 0.72, 0.95, 4), (-0.2, 0.86, 0.95, 5), (0.22, 0.82, 0.85, 5))):
+                for j in range(n):
+                    g = (j - (n - 1) / 2) * 0.52
+                    nn = fuera * math.cos(g) + lado * math.sin(g)
+                    hoja(pts[0] + eje * dd + nn * rp, eje + nn * 0.05, nn, l * (1 - 0.1 * abs(g)), 0.29, OCRE if (j + fila) % 4 == 0 else piedra(rng_p.random()), HOMBRO, cup=0.35, alza=0.1)
         # The knee's spike, and the spur behind the hock.
         FIJO = ("fijo", huesos[-1])
         rod = pts[1] + Vector((s * 0.1, -rr[1] * 0.95, 0.12))
@@ -1489,7 +1513,7 @@ if OUT_RENDERS:
         cam.data.type = "ORTHO"
         mk = cuerpo.modifiers.new("pieza", "MASK")
         # The legs gathered in flight: the same turns about X as dragon-sabana.ts `RECOGIDA`.
-        RECOGIDA = {"muslo_del": -0.25, "canilla_del": 1.1, "pie_del": 1.25, "muslo_tras": 1.35, "canilla_tras": -0.35, "pie_tras": 1.15}
+        RECOGIDA = {"muslo_del": 0.1, "canilla_del": 0.95, "pie_del": 1.2, "muslo_tras": 1.35, "canilla_tras": -0.35, "pie_tras": 1.15}
         PARTES = {"vuelo": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "cabeza": {"cabeza"}, "torso": {"cabeza", "cuerpo", "espinas", "patas"},
                   "conjunto": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "alas": {"alas"}, "patas": {"patas"},
                   "cola": {"cuerpo", "espinas", "patas"}}

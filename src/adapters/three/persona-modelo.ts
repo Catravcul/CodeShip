@@ -75,7 +75,7 @@ function cargar(id: PersonaModelada): Promise<Cargado> {
           m.side = THREE.DoubleSide;
           return m;
         });
-        partes.push({ nombre: sk.name, geometry: sk.geometry, material: mats.length === 1 ? mats[0] : mats, huesos });
+        partes.push({ nombre: sk.name, geometry: sk.geometry, material: mats.length === 1 ? mats[0]! : mats, huesos });
       });
       if (!partes.length) throw new Error(`personas/${id}.glb no trae malla con esqueleto`);
       return partes;

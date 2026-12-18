@@ -97,7 +97,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Cuerpo | `body_mesh`, `fit_to_skeleton` | La malla a 1,78 m sobre los 19 pivotes del juego, con pesos de calor | `base` (`mujer`, `hombre`), `armX`, `bodyDecimate` |
 | Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
 | Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve` |
-| Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush`, `stubble` (barba de días), `fold` (pliegues de la sonrisa) |
+| Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush`, `stubble` (barba de días), `fold` (pliegues de la sonrisa), `crow` (arruguitas de los ojos que sonríen) |
 | Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
 | Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
 
@@ -113,7 +113,8 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Pantalón corto deportivo, abierto al costado | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
 | Cadena con cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja) |
 | Pendientes largos por piezas | `build_charms` | `charms`: aro, cubo, sol, pluma, por oreja |
-| Reloj y pulsera | `build_extras` | `watch` (izquierda), `bracelet` (derecha) |
+| Pulseras | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`, altura sobre la muñeca, color) |
+| Anillos | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, color) |
 | Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
 
 Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
@@ -138,6 +139,7 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Parece calva o con la frente tapada**: la línea del pelo se define por ángulos (`hairline`); la oreja está entre 1,15 y 1,55 rad.
 - **Manchas al pintar en 3D**: los píxeles de las costuras del atlas mezclan dos sitios del cuerpo; hay que excluirlos.
 - **Agujeros en la axila**: el costado del torso también pesa en el brazo; `is_arm` los separa por la dirección de la piel.
+- **Pulseras y anillos sueltos**: seguir el contorno real de la muñeca o el dedo (`hug`), no un óvalo.
 - **Bajos dentados**: cortar la prenda con un plano (`cut_below`), no por vértices.
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 

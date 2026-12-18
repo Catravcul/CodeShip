@@ -6,17 +6,17 @@ import { ESCALA_DRAGON_SABANA } from "@modules/lengai/data/dragon-sabana";
 import { CaraExpresiva } from "./cara-expresiva";
 
 /**
- * THE SAVANNA'S GUARDIAN DRAGON, modelled in Blender after Berón's picture (docs/design/referencias/dragon-sabana.jpg;
- * data: modules/lengai/data/dragon-sabana.ts). The model is built from code by tools/blender/dragon_sabana.py and
- * exported as public/modelos/dragon-sabana.glb (rebuild: see that script's header):
- * - a massive, hunched acacia-bark body from the face to the curled tail tip (bark colour and normal textures: cracked
- *   lengthwise plates, lichen, moss on the back), bark shards and gold grass along the back, fringes down the tail;
- * - an elephant's head: the domed skull, the ringed trunk curling at its tip, three pairs of tusks (two of ivory, one
- *   dark), the crescent horns from the crown, horns swept back, the ears spread like a frill with a spiked rim, a crest
- *   of dark fins, small amber eyes; the shared happy face (cara-expresiva.ts) on its eyes and mouth;
- * - four thick bark legs with knobbly knees and four hooked talons each, the fore ones forward, the hind ones trailing;
- * - bat wings of golden veined membrane (17 m), glowing when the low sun is behind them.
- * Its skeleton (spine, neck, head, trunk, ears, wings and fingers, legs, tail) is posed here each frame from its flight
+ * THE SAVANNA'S GUARDIAN DRAGON, modelled in Blender after Berón's picture and blueprints (docs/design/referencias/
+ * dragon-sabana*.jpg; data: modules/lengai/data/dragon-sabana.ts). The model is built from code by
+ * tools/blender/dragon_sabana.py and exported as public/modelos/dragon-sabana.glb (rebuild: see that script's header),
+ * at the blueprints' measures (18.5 m long, 24 m of wings):
+ * - a massive armoured body of overlapping bark scales and plates (colour and normal textures), dorsal spines and gold
+ *   grass along the back, a 10.5 m tail with spines and side fringes;
+ * - the head: an open jaw with teeth, ivory tusks, the main horns swept back, four secondary and four lesser horns, a
+ *   mane of leaf-shaped bark plates, amber eyes; the shared happy face (cara-expresiva.ts) on its eyes and mouth;
+ * - four thick armoured legs with hooked talons, the fore ones forward, the hind ones trailing;
+ * - bat wings of golden veined membrane, four clawed fingers and a thumb, glowing when the low sun is behind them.
+ * Its skeleton (spine, neck, head and jaw, mane, wings and fingers, legs, tail) is posed here each frame from its flight
  * and dance, the dragon's of the 3 (aerial-sanctuary/domain/dragon.ts `estadoDragon`).
  * Model space: life metres, +Z forward, +Y up, the origin at the wings' roots; the root scales it to the protectors'.
  */
@@ -94,7 +94,7 @@ export class DragonSabana {
         // Skinned: its bounds are the rest pose's; it is always somewhere big in the sky.
         m.frustumCulled = false;
         for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
-          if (mat.name === "corteza" && mat.map) {
+          if ((mat.name === "corteza" || mat.name === "placa") && mat.map) {
             // A warm glow from its own bark, so its shaded side reads olive and grey as in the picture's evening light.
             mat.emissive = new THREE.Color(0x6a6448);
             mat.emissiveMap = mat.map;
@@ -171,16 +171,19 @@ export class DragonSabana {
     }
     // The neck and head look about; the tail waves, more at play.
     const mira = 0.12 * Math.sin(TAU * 0.05 * t) * (0.6 + juego);
-    this.girar("cuello", [Y, mira * 0.5], [X, 0.04 * Math.sin(TAU * 0.07 * t)]);
-    this.girar("cabeza", [Y, mira * 0.5], [X, 0.05 * Math.sin(TAU * 0.07 * t + 0.6) * juego]);
+    this.girar("cuello", [Y, mira * 0.35], [X, 0.04 * Math.sin(TAU * 0.07 * t)]);
+    this.girar("cuello2", [Y, mira * 0.35], [X, 0.03 * Math.sin(TAU * 0.07 * t + 0.3)]);
+    this.girar("cabeza", [Y, mira * 0.3], [X, 0.05 * Math.sin(TAU * 0.07 * t + 0.6) * juego]);
+    // The jaw: a little open as it flies, wider (a happy call) when it plays.
+    this.girar("quijada", [X, 0.04 + 0.12 * juego * Math.max(0, Math.sin(TAU * 0.09 * t))]);
     this.girar("pecho", [X, 0.02 * Math.sin(TAU * 0.12 * t)]);
-    for (let i = 1; i <= 8; i++) {
-      this.girar(`cola${i}`, [Y, 0.07 * Math.sin(TAU * 0.12 * t - i * 0.6) * (0.6 + juego)], [X, 0.035 * Math.sin(TAU * 0.09 * t - i * 0.5)]);
-    }
-    // The trunk sways, and curls up when it plays.
-    for (let i = 1; i <= 4; i++) {
-      const k = i / 4;
-      this.girar(`trompa${i}`, [X, (0.08 * Math.sin(TAU * 0.08 * t - i * 0.6) - 0.18 * juego * k * (0.5 + 0.5 * Math.sin(TAU * 0.06 * t))) * (0.5 + juego)], [Y, 0.07 * Math.sin(TAU * 0.1 * t - i * 0.5)]);
+    // The tail (DR-011: 10.5 m; DR-014: 20 bones) waves, the wave running to its tip; the per-bone swing scales
+    // with the bone count so the whole tail bends as much whatever the rig.
+    let n = 0;
+    while (this.huesos.has(`cola${n + 1}`)) n++;
+    const k = 12 / Math.max(1, n);
+    for (let i = 1; i <= n; i++) {
+      this.girar(`cola${i}`, [Y, 0.05 * k * Math.sin(TAU * 0.12 * t - i * 0.45 * k) * (0.6 + juego)], [X, 0.025 * k * Math.sin(TAU * 0.09 * t - i * 0.4 * k)]);
     }
   }
 

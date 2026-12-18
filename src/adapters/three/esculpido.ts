@@ -186,6 +186,29 @@ function textura(tipo: NonNullable<MaterialEscultura["textura"]>, def: MaterialE
       g.ellipse(r() * 256, r() * 256, 10 + r() * 30, 6 + r() * 16, r() * 3, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (tipo === "escamas-hielo") {
+    // The ice dragon's scales (Berón 2026-12-18, his photo): overlapping rounded scales in staggered rows, frost-white
+    // at their edges and ice-blue in their hollows, with glints of frost.
+    for (let row = 0, y = -8; y < 270; row++, y += 14) {
+      for (let x = row % 2 ? -10 : 0; x < 270; x += 20) {
+        const gr = g.createRadialGradient(x, y + 4, 1, x, y + 2, 12);
+        gr.addColorStop(0, "rgba(110,165,210,0.45)");
+        gr.addColorStop(1, "rgba(255,255,255,0.15)");
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(x, y, 11, 0, Math.PI);
+        g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.8)";
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.arc(x, y, 11, 0.15, Math.PI - 0.15);
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 140; i++) {
+      g.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.6})`;
+      g.fillRect(r() * 256, r() * 256, 1.5, 1.5);
+    }
   } else if (tipo === "escamas-patas") {
     // The scutes across a bird's shank.
     for (let y = 0; y < 256; y += 10) {

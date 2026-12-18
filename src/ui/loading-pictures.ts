@@ -541,6 +541,36 @@ const S1_POLO = `
   <g transform="translate(126 226)"><ellipse cx="18" cy="0" rx="18" ry="8" fill="#f3ead6"/><ellipse cx="36" cy="-4" rx="7" ry="5" fill="#f3ead6"/><circle cx="41" cy="-5" r="1.4" fill="#111"/><g fill="#efe5cf"><rect x="4" y="4" width="4" height="8"/><rect x="12" y="5" width="4" height="7"/><rect x="24" y="5" width="4" height="7"/><rect x="30" y="4" width="4" height="8"/></g></g>
 </svg>`;
 
+/** Berón 2026-12-18: the pole of the dragon (src/polo.ts `dragon`): the strait with a tree-building in its clearing, its floors in glass, and the ice dragon flying over. */
+const S1_POLO_DRAGON = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el polo del dragón: el estrecho de Hinlopen con un edificio-árbol en un claro del agua, sus pisos cerrados en cristal con puertas y alfombras, icebergs azules y el dragón de hielo blanco y azul volando por encima con su aliento de escarcha">
+  <defs>
+    <linearGradient id="pd-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c8fc0"/><stop offset="0.7" stop-color="#bcd7ea"/><stop offset="1" stop-color="#e9c9b0"/></linearGradient>
+    <linearGradient id="pd-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a7a"/><stop offset="1" stop-color="#08263a"/></linearGradient>
+    <linearGradient id="pd-hielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9fc"/><stop offset="1" stop-color="#5fb4dc"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#pd-cielo)"/>
+  <path d="M0 175 L40 150 L95 150 L118 175 Z" fill="#2a3442"/><path d="M40 150 L95 150 L100 156 L36 156 Z" fill="#eef3f7"/>
+  <path d="M250 175 L290 152 L360 152 L360 175 Z" fill="#2a3442"/>
+  <rect y="175" width="360" height="125" fill="url(#pd-mar)"/>
+  <path d="M262 205 L292 140 L306 166 L326 158 L344 205 Z" fill="url(#pd-hielo)"/>
+  <g transform="translate(150 0)">
+    <rect x="-26" y="208" width="52" height="7" fill="#15171b"/><rect x="-24" y="204" width="48" height="4" fill="#2a2d33"/>
+    <rect x="-9" y="70" width="18" height="138" fill="#2f7fa6" opacity="0.85"/><rect x="-9" y="70" width="18" height="138" fill="none" stroke="#5a3c25" stroke-width="2.5"/>
+    <ellipse cx="0" cy="64" rx="34" ry="14" fill="#5f8a4a"/><ellipse cx="-12" cy="58" rx="16" ry="9" fill="#7aa35c"/>
+    ${[[9, 150, 48, 20], [-57, 120, 48, 20], [9, 92, 44, 18]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d6f1ff" fill-opacity="0.35" stroke="#3b2a1e" stroke-width="1.6"/><rect x="${x}" y="${y! + h! - 3}" width="${w}" height="3" fill="#6b4526"/><rect x="${x! + (x! > 0 ? w! - 1.5 : -0.5)}" y="${y! + 5}" width="2" height="${h! - 8}" fill="#9fe6ff"/>`).join("")}
+    <rect x="60" y="164" width="9" height="2.5" fill="#9a3b3b"/>
+  </g>
+  <g fill="#f4f8fb">${[[20, 240, 70, 10], [220, 236, 60, 8], [270, 262, 80, 12]].map(([x, y, w, h]) => `<path d="M${x} ${y} l${w! * 0.2} -${h} l${w! * 0.7} 0 l${w! * 0.1} ${h} Z"/>`).join("")}</g>
+  <g transform="translate(232 56)">
+    <path d="M0 0 L-40 -34 L-58 -6 L-34 2 Z" fill="#5aa2d6" fill-opacity="0.75" stroke="#e6f4fb" stroke-width="1.5"/>
+    <path d="M-62 14 Q -30 2 0 6 Q 26 6 44 -4 L 50 0 Q 30 14 0 14 Q -30 16 -62 14 Z" fill="#d8eaf4"/>
+    <path d="M44 -4 L60 -8 L62 -2 L48 2 Z" fill="#d8eaf4"/><circle cx="52" cy="-5" r="1.5" fill="#7ff8ff"/>
+    <path d="M44 -6 L34 -16 L40 -6 M40 -5 L28 -12 L36 -4" stroke="#bfe8ff" stroke-width="1.6" fill="none"/>
+    <g fill="#9ff4ff" opacity="0.6"><circle cx="68" cy="-3" r="2.5"/><circle cx="75" cy="-2" r="3.5"/><circle cx="84" cy="0" r="4.5"/></g>
+  </g>
+</svg>`;
+
 /** Berón 2026-12-17: the 1's savanna recreated (modules/lengai/data/lengai.ts), from his photos. */
 const S1_LENGAI = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la sabana recreada: el volcán blanco de Ol Doinyo Lengai con su columna de ceniza tras la llanura dorada, un kopje de granito rojizo, una acacia de parasol recortada contra el sol del atardecer y elefantes bebiendo en una charca que refleja el cielo">
@@ -578,6 +608,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
     { area: "polo", nombre: "El polo (estrecho de Hinlopen)", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1_POLO },
+    { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
     { area: "lengai", nombre: "La sabana recreada (Ol Doinyo Lengai)", guardian: "deinoterio", svg: S1_LENGAI },
   ],
   marino: [

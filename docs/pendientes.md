@@ -746,3 +746,10 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Suites iguales o decoradas según su residente (pregunta a Berón).
 - [ ] Perros y gatos con morfología y conductas completas; que no crucen muebles.
 - [ ] Cabina del ascensor visible durante el viaje; misiones por planta; papeles del macrocosmos (su hilo).
+
+## El polo del dragón de hielo (escenario `polo-dragon`, 2026-12-18)
+
+- [x] Copia del polo con edificios-árbol en claros del estrecho, pisos como compartimentos de cristal con puerta por estación de alfombra, alfombras entre pisos, dragón de hielo guardián fuera de la ventisca ([polo.md](design/polo.md#el-polo-del-dragón-de-hielo-2026-12-18-0405)).
+- [ ] Dragón más fiel a la foto (fase 2): pose sentada/en pie sobre hielo, flecos de carámbanos bajo las alas, cara de frente.
+- [ ] Registrar el dragón de hielo en `fauna/application/guardias.ts` (censo y emblema que juegue con él).
+- [ ] Decidir con Berón si los pisos de cristal pasan también al santuario 1 y al 3 (código ya compartido en `compartimentos/domain/pisos-cristal.ts`).

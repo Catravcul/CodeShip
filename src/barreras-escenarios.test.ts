@@ -8,7 +8,7 @@ import { PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones
  * `protecciones.ts`: hecha (con su escena que la monta), sin borde abierto (un interior: su porqué) o, solo las que ya
  * esperaban, propuesta. Un escenario nuevo sin la suya hace fallar esta prueba.
  */
-const PROTECCION_DE: Readonly<Record<string, string>> = { santuario: "hielo", fotosfera: "sol" };
+const PROTECCION_DE: Readonly<Record<string, string>> = { santuario: "hielo", fotosfera: "sol", "polo-dragon": "polo" };
 
 /** Las que aún son propuesta (no crece: al hacerla, se borra de aquí). */
 const PROPUESTAS_ABIERTAS: ReadonlySet<string> = new Set(["espacio", "fotosfera"]);

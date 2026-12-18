@@ -7,7 +7,7 @@
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
  * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
+export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -446,7 +446,67 @@ function wendigo(f: F, w: number, h: number): string {
   return `<g class="ld-guardian-wendigo">${s}</g>`;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, quetzalcoatlus, ichthyotitan, deinoterio };
+/**
+ * The pole of the dragon (Berón 2026-12-18, his photo): the ice dragon. Its white-blue body of frost coils in the bottom
+ * margin and climbs the picture's left side, a row of ice spikes down its back and tail, a blue see-through wing hung
+ * with icicles behind it; its head in the top margin with its crown of shards, its cyan eye and its breath of frost.
+ */
+function dragonHielo(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.11, Math.max(m.arriba, 60) * 0.3);
+  const x0 = f.x;
+  const c = curva([
+    { x: w * 0.92, y: m.yb + m.abajo * 0.8 },
+    { x: w * 0.62, y: m.yb + m.abajo * 0.55 },
+    { x: w * 0.3, y: m.yb + m.abajo * 0.8 },
+    { x: w * 0.08, y: m.yb + m.abajo * 0.4 },
+    { x: x0 - g * 0.1, y: m.yb - f.h * 0.1 },
+    { x: x0 + g * 0.3, y: f.y + f.h * 0.45 },
+    { x: x0 - g * 0.2, y: f.y + f.h * 0.08 },
+    { x: w * 0.24, y: f.y - m.arriba * 0.38 },
+    { x: w * 0.47, y: f.y - m.arriba * 0.5 },
+  ], 10);
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  // The wing behind: a membrane between three long fingers from the shoulder, icicles under its bones.
+  const sh = c[Math.floor(c.length * 0.62)]!;
+  const G = g * 2.6;
+  const dedos = [
+    { x: sh.x + G * 1.5, y: sh.y - G * 1.2 },
+    { x: sh.x + G * 1.9, y: sh.y - G * 0.4 },
+    { x: sh.x + G * 1.6, y: sh.y + G * 0.35 },
+  ];
+  let ala = `<path class="ld-guardian-ala" d="M${r1(sh.x)} ${r1(sh.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(sh.x + G * 0.8)} ${r1(sh.y + G * 0.3)} ${r1(sh.x)} ${r1(sh.y + g * 0.6)} Z" fill="#5aa2d6" fill-opacity="0.62" stroke="#dff5ff" stroke-width="3" stroke-linejoin="round"/>`;
+  for (const p of dedos) {
+    ala += `<path d="M${r1(sh.x)} ${r1(sh.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#e6f4fb" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
+    for (let k = 1; k < 6; k++) {
+      const q = { x: sh.x + ((p.x - sh.x) * k) / 6, y: sh.y + ((p.y - sh.y) * k) / 6 };
+      const L = g * (0.25 + 0.3 * Math.abs(Math.sin(k * 1.7)));
+      ala += `<path class="ld-guardian-carambano" d="M${r1(q.x - g * 0.05)} ${r1(q.y)} L${r1(q.x)} ${r1(q.y + L)} L${r1(q.x + g * 0.05)} ${r1(q.y)} Z" fill="#e8f8ff" fill-opacity="0.9"/>`;
+    }
+  }
+  let svg = `<g class="ld-guardian-dragon-hielo">${ala}`;
+  svg += cuerpo(c, (u) => g * (0.18 + 0.62 * u), "#cfe3f0", "#ffffff", "#7ff8ff");
+  // The spikes down its back and tail: ice points on its outer side.
+  for (let i = 2; i < c.length - 2; i += 2) {
+    const u = i / (c.length - 1);
+    const { n } = rumbo(c, i, o);
+    const p = c[i]!;
+    const r = g * (0.18 + 0.62 * u) * 0.5;
+    const L = g * (0.25 + 0.35 * u);
+    const b = { x: p.x + n.x * r, y: p.y + n.y * r };
+    svg += `<path d="M${r1(b.x - n.y * g * 0.09)} ${r1(b.y + n.x * g * 0.09)} L${r1(b.x + n.x * L)} ${r1(b.y + n.y * L)} L${r1(b.x + n.y * g * 0.09)} ${r1(b.y - n.x * g * 0.09)} Z" fill="#bfe8ff" stroke="#ffffff" stroke-width="1"/>`;
+  }
+  const hd = c[c.length - 1]!;
+  const H = g * 1.05;
+  // The head: a long wedge, a crown of shards swept back, the cyan eye, icicles under the jaw and the breath of frost.
+  const corona = [-0.9, -0.55, -0.2, 0.15, 0.5].map((a, k) => `<path d="M${r1(-H * 0.35)} ${r1(-H * 0.3)} L${r1(-H * (1.3 + 0.25 * Math.cos(k)))} ${r1(-H * (0.6 + a))} L${r1(-H * 0.15)} ${r1(-H * 0.05)} Z" fill="#bfe8ff" stroke="#ffffff" stroke-width="1"/>`).join("");
+  const barba = [0.1, 0.4, 0.7, 1.0].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.32)} l${r1(H * 0.05)} ${r1(H * (0.3 + 0.12 * k))} l${r1(H * 0.05)} ${r1(-H * (0.3 + 0.12 * k))} Z" fill="#e8f8ff"/>`).join("");
+  const aliento = [0, 1, 2, 3, 4, 5, 6].map((k) => `<circle cx="${r1(H * (2.0 + k * 0.32))}" cy="${r1(H * (0.12 + 0.05 * Math.sin(k * 2.1)))}" r="${r1(H * (0.1 + k * 0.05))}" fill="#9ff4ff" fill-opacity="${r1(0.55 - k * 0.06)}"/>`).join("");
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${corona}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.45)} Q${r1(H * 0.8)} ${r1(-H * 0.7)} ${r1(H * 1.9)} ${r1(-H * 0.05)} L${r1(H * 1.85)} ${r1(H * 0.12)} L${r1(-H * 0.4)} ${r1(H * 0.4)} Z" fill="#d8eaf4" stroke="#00000055" stroke-width="2"/><path class="ld-guardian-boca" d="M${r1(H * 0.2)} ${r1(H * 0.18)} L${r1(H * 1.85)} ${r1(H * 0.12)} L${r1(H * 1.7)} ${r1(H * 0.32)} L${r1(H * 0.25)} ${r1(H * 0.36)} Z" fill="#1a4c70"/>${barba}<circle cx="${r1(H * 0.6)}" cy="${r1(-H * 0.22)}" r="${r1(H * 0.13)}" fill="#7ff8ff"/><circle cx="${r1(H * 0.6)}" cy="${r1(-H * 0.22)}" r="${r1(H * 0.26)}" fill="#7ff8ff" fill-opacity="0.25"/>${aliento}</g></g>`;
+  return svg;
+}
+
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio };
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

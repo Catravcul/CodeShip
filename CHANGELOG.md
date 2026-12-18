@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-18
+- **El polo del dragón de hielo, escenario nuevo** (Berón: «Copia el polo y agrégale el dragón de hielo… y los edificios-arbol… cubrir con cristal dejando una puerta para que las alfombras voladoras puedan salir»): copia del polo con los cinco edificios-árbol en claros del estrecho, cada piso un compartimento de cristal con puertas corredizas para las alfombras, y el dragón de hielo de la foto como guardián bailando fuera de la ventisca. [polo.md](docs/design/polo.md#el-polo-del-dragón-de-hielo-2026-12-18-0405)
+
 ## 2026-12-17
 - **Familias con su padre y sus crías reales** (Berón: «algunas familias no tenían padre o no tenían hijo… el número medio redondeado de crías»): en la sabana recreada el padre que no vive en casa ya está en el escenario (cerca, como el toro de ñu o el hipopótamo macho, o de ronda, como el toro elefante y el macho de jirafa) y en la ventana Fauna; las crías siguen la media real de cada especie (el guepardo, 4 cachorros). [sabana-lengai.md](docs/design/sabana-lengai.md)
 - **El polo: cada familia con su padre y sus crías** (Berón: «algunas familias no tenían padre o no tenían hijo»): la pareja de araos, gaviotas y zorros es madre y padre; cada familia de morsas y belugas tiene su padre entre los machos aparte; la jorobada, su padre nómada; la Info de la ventana Fauna dice quién es el padre de cada familia y dónde está; las crías siguen la media real de cada especie (gaviota marfil 2, zorro 5). [polo.md](docs/design/polo.md#cada-familia-con-su-padre-y-sus-crías-2026-12-17-2103)

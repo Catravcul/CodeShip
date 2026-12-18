@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { C, Kit, mat } from "./casa-kit";
 import { ISLA, MESAS, restaurante as dibujarRestaurante } from "./edificio-combate-art";
 import { NUCLEO, PLACA, PLANTAS, type PlantaId } from "@modules/casa-santuario/data/casa";
-import { PASILLO, PLACA_RECT, SALA_COMUN, altoDe, alturaPlanta, nombreCorto, planta, suitesDe, type Rect, type Suite } from "@modules/casa-santuario/domain/casa";
+import { PASILLO, PLACA_RECT, SALA_COMUN, altoDe, alturaPlanta, nombreCorto, planta, siguientePlanta, suitesDe, type Rect, type Suite } from "@modules/casa-santuario/domain/casa";
 
 /**
  * THE CASA SANTUARIO, DRAWN (Berón 2026-12-17, his 22 reference photos): every floor is a compartment of its own (only
@@ -224,17 +224,23 @@ interface Cascara {
   readonly marco?: number;
   readonly sinTerraza?: boolean;
 }
+/** Does the planta stand on a cantilevered slab with its terrace garden (the odd floors, the tower photo)? */
+export const conTerraza = (id: PlantaId): boolean => planta(id).n % 2 === 1;
 function cascara(k: Kit, id: PlantaId, o: Cascara): void {
   const TECHO = techoDe(id);
   const ALTO = altoDe(planta(id));
   const losa = mat(C.blanco, { rough: 0.6 });
-  // The slab with its cantilevered terrace (white edge), the floor finish over it.
-  k.caja(0, -0.16, 0, X1 - X0 + 2 * VUELO, 0.3, Z1 - Z0 + 2 * VUELO, losa);
+  // Berón's tower photo: a thick white cantilevered slab every two floors (the odd ones stand on it, with their terrace
+  // garden), the floors between flush with the glass.
+  const vuela = conTerraza(id);
+  k.caja(0, -0.32, 0, X1 - X0 + (vuela ? 2 * VUELO : 0), 0.6, Z1 - Z0 + (vuela ? 2 * VUELO : 0), losa);
   k.bloque({ x0: NUCLEO.x1, x1: X1, z0: Z0, z1: Z1 }, -0.02, 0, o.suelo);
-  k.bloque({ x0: X0 - VUELO, x1: X1 + VUELO, z0: Z0 - VUELO, z1: Z1 + VUELO }, -0.025, -0.01, mat(0xcfc6b8, { rough: 0.9 }));
+  if (vuela) k.bloque({ x0: X0 - VUELO, x1: X1 + VUELO, z0: Z0 - VUELO, z1: Z1 + VUELO }, -0.025, -0.01, mat(0xcfc6b8, { rough: 0.9 }));
   k.bloque({ x0: X0, x1: X1, z0: Z0, z1: Z1 }, TECHO, TECHO + 0.1, o.techo ?? mat(C.blanco, { rough: 0.9 }));
-  // The slab of the floor above and its terrace's underside (seen from the terrace).
-  k.caja(0, ALTO - 0.16, 0, X1 - X0 + 2 * VUELO, 0.3, Z1 - Z0 + 2 * VUELO, losa);
+  // The slab of the floor above (its terrace's underside, seen from the windows).
+  const arriba = siguientePlanta(id, 1);
+  const vuelaArriba = !!arriba && (arriba === "cubierta" || conTerraza(arriba));
+  k.caja(0, ALTO - 0.3, 0, X1 - X0 + (vuelaArriba ? 2 * VUELO : 0), 0.6, Z1 - Z0 + (vuelaArriba ? 2 * VUELO : 0), losa);
   // The core: lifts, stair, ducts (stone).
   const piedra = mat(C.travertino, { rough: 0.8 });
   k.bloque({ x0: X0, x1: NUCLEO.x1, z0: Z0, z1: Z1 }, 0, TECHO, piedra, true);
@@ -266,7 +272,7 @@ function cascara(k: Kit, id: PlantaId, o: Cascara): void {
     if (o.abierta[1] < X1) k.cristal(o.abierta[1], Z1, X1, Z1, TECHO, 1.5, marco);
     k.caja((o.abierta[0] + o.abierta[1]) / 2, TECHO - 0.15, Z1, o.abierta[1] - o.abierta[0], 0.3, 0.12, mat(marco, { metal: 0.5 }));
   } else k.cristal(NUCLEO.x1, Z1, X1, Z1, TECHO, 1.5, marco);
-  if (!o.sinTerraza) terraza(k, planta(id).n);
+  if (!o.sinTerraza && vuela) terraza(k, planta(id).n);
 }
 
 /** The terrace garden of floor `n`: planters along the edge, shrubs, small trees and a glass balustrade (the photos). */
@@ -721,107 +727,9 @@ function hospital(): Compartimento {
 
 // ── P5–P6: the residence (classic luxury: chandelier, mouldings, heavy curtains; one suite per resident) ─────────
 
-/** A suite drawn in its own frame: x across (0..8,5), z from the corridor (0) to the facade (8,8). */
-function suiteLocal(k: Kit, residente: string): void {
-  const t = tex();
-  const pared = mat(0xefe4d0, { rough: 0.8 });
-  const moldura = mat(0xf7f0e2, { rough: 0.6 });
-  const oro = mat(0xc9a25a, { metal: 0.85, rough: 0.3 });
-  const W = 8.5;
-  const D = 8.8;
-  k.bloque({ x0: 0, x1: W, z0: 0, z1: D }, 0.001, 0.004, mat(0xffffff, { map: t.nogalSuelo, rough: 0.5 }));
-  // Walls: the corridor wall with the door, the party wall on the east (the next suite's mirror shares the west).
-  k.muro(0, 0, W, 0, TECHO, pared, [[0.75, 1.75]]);
-  k.muro(W, 0, W, D, TECHO, pared);
-  // Wainscot panels (mouldings) on the party wall and the cornice all round.
-  for (let z = 4; z < D - 0.4; z += 1.2) k.caja(W - 0.09, 0.55, z + 0.5, 0.02, 0.7, 1.0, moldura);
-  k.caja(W - 0.1, TECHO - 0.08, D / 2, 0.06, 0.16, D, moldura);
-  // The coffered ceiling with its gold cove ring and the crystal chandelier.
-  for (let i = 1; i < 4; i++) k.caja((W / 4) * i, TECHO - 0.07, 6.2, 0.12, 0.14, 5.0, moldura);
-  for (let i = 0; i < 3; i++) k.caja(W / 2, TECHO - 0.07, 4.2 + i * 2, W, 0.14, 0.12, moldura);
-  const aro = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.04, 8, 40), mat(0xffe0a0, { emissive: 0xffc870, emissiveIntensity: 1.2 }));
-  aro.rotation.x = Math.PI / 2;
-  aro.position.set(W / 2, TECHO - 0.12, 6.2);
-  k.g.add(aro);
-  k.cil(W / 2, TECHO - 0.7, 6.2, 0.015, 0.7, oro);
-  for (let tier = 0; tier < 3; tier++) {
-    const rr = 0.55 - tier * 0.15;
-    const y = TECHO - 0.75 - tier * 0.22;
-    const anillo = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.02, 6, 24), oro);
-    anillo.rotation.x = Math.PI / 2;
-    anillo.position.set(W / 2, y, 6.2);
-    k.g.add(anillo);
-    for (let i = 0; i < 10 - tier * 2; i++) {
-      const a = (i / (10 - tier * 2)) * Math.PI * 2;
-      k.bola(W / 2 + Math.cos(a) * rr, y + 0.06, 6.2 + Math.sin(a) * rr, 0.045, mat(0xfff2d0, { emissive: 0xffd890, emissiveIntensity: 1.5 }));
-      k.bola(W / 2 + Math.cos(a) * rr, y - 0.08, 6.2 + Math.sin(a) * rr, 0.025, mat(0xf4fbff, { opacity: 0.7, metal: 0.2, rough: 0.05 }));
-    }
-  }
-  // The bathroom: walls with a door, freestanding tub, double vanity, walk-in shower.
-  k.muro(2.6, 0, 2.6, 3.6, TECHO, pared);
-  k.muro(2.6, 3.6, W, 3.6, TECHO, pared, [[0.5, 1.4]]);
-  k.cil(6.9, 0, 1.7, 0.75, 0.6, mat(0xffffff, { rough: 0.2 }), true, 0.85);
-  k.cil(6.9, 0.45, 1.7, 0.66, 0.16, mat(0xe8f4f8, { rough: 0.05 }), false, 0.76);
-  k.caja(W - 0.35, 0.45, 1.7, 0.6, 0.9, 1.0, mat(C.travertino, { rough: 0.3 }), true);
-  k.caja(4.5, 0.45, 0.35, 1.8, 0.9, 0.55, mat(C.nogal), true);
-  k.caja(4.5, 0.92, 0.35, 1.9, 0.05, 0.6, mat(0xf2ede4, { rough: 0.2 }));
-  k.caja(4.5, 1.7, 0.08, 1.6, 0.9, 0.02, mat(0xdfe8ec, { metal: 0.9, rough: 0.05 }));
-  k.caja(3.3, 1.1, 0.9, 0.02, 2.2, 1.6, mat(C.vidrio, { opacity: 0.25 }), true);
-  // The entry: wardrobe of walnut with brass handles.
-  k.caja(0.35, 1.2, 2.2, 0.6, 2.4, 2.4, mat(C.nogal), true);
-  for (const z of [1.6, 2.8]) k.caja(0.67, 1.2, z, 0.02, 0.4, 0.03, oro);
-  // The bed: tall tufted headboard on the east wall, canopy-less, linen and a gold throw; nightstands and lamps.
-  const by = 6.1;
-  k.caja(W - 0.12, 1.25, by, 0.12, 2.0, 2.4, mat(0x7a5a46, { rough: 0.9 }));
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) k.bola(W - 0.18, 0.8 + i * 0.4, by - 0.8 + j * 0.8, 0.03, oro);
-  k.caja(W - 1.3, 0.3, by, 2.2, 0.4, 2.0, mat(0x5a3a2a), true);
-  k.caja(W - 1.3, 0.58, by, 2.15, 0.18, 1.95, mat(0xfaf6ee));
-  k.caja(W - 1.9, 0.69, by, 0.6, 0.04, 2.0, mat(0xc9a25a, { rough: 0.6 }));
-  for (const s of [-1, 1]) {
-    k.caja(W - 0.55, 0.72, by + s * 0.45, 0.4, 0.18, 0.6, mat(0xffffff));
-    k.caja(W - 0.3, 0.3, by + s * 1.5, 0.5, 0.6, 0.5, mat(C.nogal), true);
-    k.cil(W - 0.3, 0.6, by + s * 1.5, 0.06, 0.4, oro);
-    k.cil(W - 0.3, 1.0, by + s * 1.5, 0.22, 0.28, mat(0xf4e6c4, { emissive: 0xffe0a0, emissiveIntensity: 0.9 }), false, 0.14);
-  }
-  // The rug, the sofa and armchairs round a table with flowers, the writing desk.
-  k.bloque({ x0: 1.0, x1: 5.0, z0: 4.4, z1: 8.0 }, 0.005, 0.012, mat(0xffffff, { map: t.alfombra, rough: 1 }));
-  const terciopelo = mat(0x6a2f33, { rough: 0.95 });
-  k.caja(1.0, 0.25, 6.2, 0.9, 0.5, 2.2, terciopelo, true);
-  k.caja(0.62, 0.65, 6.2, 0.18, 0.6, 2.2, terciopelo);
-  for (const z of [5.0, 7.4]) k.caja(1.0, 0.45, z, 0.9, 0.35, 0.15, terciopelo);
-  for (const [x, z] of [[3.6, 5.0], [3.6, 7.4]] as const) {
-    k.caja(x, 0.25, z, 0.8, 0.5, 0.8, mat(0xd9c29a, { rough: 0.95 }), true);
-    k.caja(x + 0.35, 0.65, z, 0.12, 0.55, 0.8, mat(0xd9c29a, { rough: 0.95 }));
-  }
-  k.cil(2.4, 0, 6.2, 0.06, 0.5, oro);
-  k.cil(2.4, 0.5, 6.2, 0.55, 0.04, mat(0xeef6fa, { opacity: 0.6, rough: 0.05 }), true);
-  for (let i = 0; i < 6; i++) k.bola(2.4 + Math.cos(i) * 0.12, 0.7 + (i % 2) * 0.06, 6.2 + Math.sin(i) * 0.12, 0.07, mat([0xf4a6b8, 0xffffff, 0xf2c6d0][i % 3]!));
-  k.caja(5.4, 0.38, 4.1, 1.3, 0.04, 0.6, mat(C.nogal));
-  for (const dx of [-0.58, 0.58]) k.caja(5.4 + dx, 0.18, 4.1, 0.05, 0.36, 0.55, mat(C.nogal));
-  // The facade: heavy curtains drawn aside, sheers, the window (the glass is the building's).
-  const cortina = mat(0x4a5a3a, { rough: 1 });
-  for (const x of [0.4, 2.9, 5.6, 8.1]) {
-    for (let f = 0; f < 4; f++) k.caja(x + (f - 1.5) * 0.09, TECHO / 2 - 0.05, D - 0.25 + (f % 2) * 0.04, 0.12, TECHO - 0.2, 0.08, cortina);
-  }
-  k.caja(W / 2, TECHO - 0.15, D - 0.2, W, 0.25, 0.12, oro);
-  k.caja(W / 2, TECHO / 2, D - 0.12, W - 1, TECHO - 0.3, 0.01, mat(0xffffff, { opacity: 0.25 }));
-  // Her name by the door (the corridor side) is drawn by the floor; a framed painting over the sofa.
-  const cuadro = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshBasicMaterial({ map: tex().cuadros[residente.length % 4]! }));
-  cuadro.position.set(0.71 + 0.01, 1.8, 6.2);
-  cuadro.rotation.y = Math.PI / 2;
-  k.g.add(cuadro);
-  k.caja(0.7, 1.8, 6.2, 0.02, 1.15, 1.55, oro);
-}
-
-/** The world rectangle of a local one (the suite frame turned to its row). */
-function aMundo(s: Suite, r: Rect): Rect {
-  if (s.fila === "sur") return { x0: s.x0 + r.x0, x1: s.x0 + r.x1, z0: s.z0 + r.z0, z1: s.z0 + r.z1 };
-  // North row: turned 180° about its centre: local (x, z) → (x1 − x, z1 − z).
-  return { x0: s.x1 - r.x1, x1: s.x1 - r.x0, z0: s.z1 - r.z1, z1: s.z1 - r.z0 };
-}
-
 function residencia(id: "residencia-a" | "residencia-b"): Compartimento {
   const k = new Kit();
+  const TECHO = techoDe(id);
   const t = tex();
   cascara(k, id, { suelo: mat(0xffffff, { map: t.nogalSuelo, rough: 0.5 }), techo: mat(0xf7f0e2), marco: 0x2a2420 });
   // The corridor: the runner, wainscot, brass sconces, the cove light.
@@ -885,36 +793,283 @@ export const DENTRO_SUITE = { x: PUERTA_SUITE.x, z: 1.0, yaw: Math.PI } as const
 /** Inside a suite (one for all, Berón 2026-12-18 «las suites son iguales de momento»): the classic luxury room of the
  * photo, its closed door to the corridor, its own walls, ceiling and the window wall to the city. */
 function suiteInterior(): Compartimento {
+  // Berón's photo of the residence, to the pixel (2026-12-18 «prueba a crearlas al pixel»): seen from the door, the three
+  // tall windows with sheers glowing and heavy grey curtains under swag valances, between dark damask panels and
+  // pilasters; the round recessed dome in the ceiling with its gold cove light and plaster medallion; the tiered
+  // chandelier of drum shades over a crystal cone; the dark herringbone floor and patterned rug; the round two-tier
+  // glass table with roses and candles; the bed with its tall tufted headboard on the right, the sofa and the armchair on
+  // the left, lamps with drum shades all round, a little round table with two chairs by the windows.
   const k = new Kit();
   const W = 8.5;
   const D = 8.8;
-  k.caja(W / 2, -0.16, D / 2, W + 0.4, 0.3, D + 0.4, mat(C.blanco, { rough: 0.6 }));
-  k.bloque({ x0: 0, x1: W, z0: 0, z1: D }, TECHO, TECHO + 0.1, mat(0xf7f0e2, { rough: 0.9 }));
-  suiteLocal(k, "Suite");
-  const pared = mat(0xefe4d0, { rough: 0.8 });
-  k.muro(0, 0, 0, D, TECHO, pared);
-  // The closed door in its gap (the way out: the orange button by it), brass architrave and lever.
+  const H = techoDe("residencia-a");
+  const oro = mat(0xc9a25a, { metal: 0.85, rough: 0.3 });
+  const crema = mat(0xefe2c8, { rough: 0.6 });
+  const pantalla = mat(0xf6e6c4, { emissive: 0xffd590, emissiveIntensity: 1.1 });
+  // Floor: dark herringbone parquet, polished.
+  const espiga = Kit.lienzo(512, 512, (c) => {
+    c.fillStyle = "#3a2214";
+    c.fillRect(0, 0, 512, 512);
+    for (let y = -64; y < 576; y += 22)
+      for (let x = -64; x < 576; x += 44)
+        for (const sg of [1, -1]) {
+          c.save();
+          c.translate(x + (sg > 0 ? 0 : 22), y);
+          c.rotate((sg * Math.PI) / 4);
+          const v = 70 + ((x * 7 + y * 13) % 30);
+          c.fillStyle = `rgb(${v + 30},${v - 10},${v - 40})`;
+          c.fillRect(0, 0, 88, 20);
+          c.restore();
+        }
+  }, [W / 2, D / 2]);
+  k.caja(W / 2, -0.16, D / 2, W + 0.4, 0.3, D + 0.4, mat(C.blanco));
+  k.bloque({ x0: 0, x1: W, z0: 0, z1: D }, -0.01, 0.002, mat(0xffffff, { map: espiga, rough: 0.3 }));
+  // The rug: deep teal-brown field, gold border, a medallion.
+  const alfombra = Kit.lienzo(512, 512, (c) => {
+    c.fillStyle = "#2c2a26";
+    c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = "#a8874e";
+    c.lineWidth = 14;
+    c.strokeRect(20, 20, 472, 472);
+    c.lineWidth = 4;
+    c.strokeRect(46, 46, 420, 420);
+    c.fillStyle = "#4a4238";
+    for (let i = 0; i < 60; i++) {
+      c.beginPath();
+      c.ellipse(70 + ((i * 97) % 372), 70 + ((i * 53) % 372), 14, 6, i, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.strokeStyle = "#8a6e44";
+    c.lineWidth = 6;
+    c.beginPath();
+    c.ellipse(256, 256, 120, 90, 0, 0, Math.PI * 2);
+    c.stroke();
+  });
+  k.bloque({ x0: 1.6, x1: 7.0, z0: 2.4, z1: 7.4 }, 0.002, 0.014, mat(0xffffff, { map: alfombra, rough: 1 }));
+  // Walls: dark taupe damask between cream pilasters, a gold-lined wainscot, the deep crown moulding.
+  const damasco = Kit.lienzo(256, 256, (c) => {
+    c.fillStyle = "#4c4237";
+    c.fillRect(0, 0, 256, 256);
+    c.fillStyle = "rgba(190,160,110,0.28)";
+    for (const [x, y] of [[64, 64], [192, 192], [192, 64], [64, 192]]) {
+      c.beginPath();
+      c.ellipse(x!, y!, 26, 44, 0, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.ellipse(x!, y!, 44, 14, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+  }, [3, 3]);
+  const pared = mat(0xffffff, { map: damasco, rough: 0.85 });
+  k.muro(0, 0, W, 0, H, pared, [[0.75, 1.75]]);
+  k.muro(0, 0, 0, D, H, pared);
+  k.muro(W, 0, W, D, H, pared);
+  for (const [x0, z0, x1, z1] of [[0.08, 0, 0.08, D], [W - 0.08, 0, W - 0.08, D]] as const) {
+    const l = Math.hypot(x1 - x0, z1 - z0);
+    for (let s2 = 0.6; s2 < l; s2 += 1.8) {
+      k.caja(x0, H / 2, s2, 0.06, H, 0.22, crema);
+      k.caja(x0 + (x0 < 1 ? 0.01 : -0.01), 1.8, s2 + 0.9, 0.01, 2.2, 1.2, mat(0x5a4e42, { rough: 0.7 }));
+      for (const y of [0.7, 2.9]) k.caja(x0 + (x0 < 1 ? 0.02 : -0.02), y, s2 + 0.9, 0.012, 0.03, 1.24, oro);
+    }
+  }
+  for (const [x, z, w, d] of [[W / 2, 0.12, W, 0.18], [W / 2, D - 0.12, W, 0.18], [0.12, D / 2, 0.18, D], [W - 0.12, D / 2, 0.18, D]] as const) {
+    k.caja(x, H - 0.12, z, w, 0.24, d, crema);
+    k.caja(x, H - 0.3, z, w, 0.04, d, oro);
+    k.caja(x, 0.08, z, w, 0.16, d, crema);
+  }
+  // The window wall: three tall windows, sheers glowing with daylight, heavy curtains with folds and tie-backs, swag
+  // valances on a gold rod; dark panels and pilasters between.
+  const vel = mat(0xfff8ec, { emissive: 0xfff2dc, emissiveIntensity: 0.95, opacity: 0.92 });
+  const cortina = [mat(0x6e6a60, { rough: 1 }), mat(0x5e5a52, { rough: 1 }), mat(0x7c776c, { rough: 1 })];
+  k.bloque({ x0: 0, x1: W, z0: D - 0.1, z1: D }, 0, H, pared, true);
+  for (const x of [1.45, W / 2, W - 1.45]) {
+    k.caja(x, 0.25 + 3.0 / 2, D - 0.11, 1.5, 3.0, 0.02, vel);
+    for (const dy of [1.2, 2.3]) k.caja(x, 0.25 + dy, D - 0.12, 1.5, 0.03, 0.02, mat(0xe8dcc8));
+    k.caja(x, 0.25 + 1.5, D - 0.12, 0.03, 3.0, 0.02, mat(0xe8dcc8));
+    for (const sd of [-1, 1]) {
+      for (let f2 = 0; f2 < 8; f2++) k.caja(x + sd * (0.66 + f2 * 0.085), H / 2 - 0.25, D - 0.26 + (f2 % 2) * 0.07, 0.11, H - 0.9, 0.1, cortina[f2 % 3]!);
+      k.bola(x + sd * 0.82, 1.2, D - 0.2, 0.07, oro);
+    }
+    k.cil(x, H - 0.75, D - 0.3, 0.02, 0.02, oro);
+    const rod = k.caja(x, H - 0.72, D - 0.3, 2.6, 0.04, 0.04, oro);
+    rod.castShadow = false;
+    for (let sw = 0; sw < 3; sw++) {
+      const swag = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 16, 1, false, 0, Math.PI), cortina[sw % 3]!);
+      swag.rotation.z = Math.PI / 2;
+      swag.rotation.y = Math.PI / 2;
+      swag.position.set(x - 0.8 + sw * 0.8, H - 0.85, D - 0.32);
+      k.g.add(swag);
+    }
+  }
+  // The ceiling: cream, with the round recessed dome (plaster medallion, gold cove light) over the room's centre.
+  const CX = W / 2;
+  const CZ = 4.9;
+  const R = 2.4;
+  const forma = new THREE.Shape();
+  forma.moveTo(0, 0).lineTo(W, 0).lineTo(W, D).lineTo(0, D).lineTo(0, 0);
+  const hueco = new THREE.Path();
+  hueco.absarc(CX, CZ, R, 0, Math.PI * 2, false);
+  forma.holes.push(hueco);
+  const techo = new THREE.Mesh(new THREE.ShapeGeometry(forma, 48), mat(0xe8dcc4, { emissive: 0x8a7a60, emissiveIntensity: 0.35, side: THREE.DoubleSide }));
+  techo.rotation.x = Math.PI / 2;
+  techo.position.y = H;
+  k.g.add(techo);
+  const medallon = Kit.lienzo(512, 512, (c) => {
+    const g = c.createRadialGradient(256, 256, 20, 256, 256, 256);
+    g.addColorStop(0, "#f2e4c4");
+    g.addColorStop(1, "#c9b08a");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = "rgba(120,96,60,0.55)";
+    c.lineWidth = 3;
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      c.beginPath();
+      c.ellipse(256 + Math.cos(a) * 150, 256 + Math.sin(a) * 150, 40, 14, a, 0, Math.PI * 2);
+      c.stroke();
+    }
+    for (const r of [60, 100, 210, 240]) {
+      c.beginPath();
+      c.arc(256, 256, r, 0, Math.PI * 2);
+      c.stroke();
+    }
+  });
+  const cupula = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffffff, { map: medallon, emissive: 0x9a8058, emissiveIntensity: 0.55, side: THREE.BackSide }));
+  cupula.scale.y = 0.22;
+  cupula.position.set(CX, H, CZ);
+  k.g.add(cupula);
+  const cove = new THREE.Mesh(new THREE.TorusGeometry(R + 0.05, 0.07, 8, 64), mat(0xffd690, { emissive: 0xffc060, emissiveIntensity: 2.0 }));
+  cove.rotation.x = Math.PI / 2;
+  cove.position.set(CX, H - 0.06, CZ);
+  k.g.add(cove);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(R + 0.35, 0.09, 6, 64), crema);
+  aro.rotation.x = Math.PI / 2;
+  aro.position.set(CX, H - 0.1, CZ);
+  k.g.add(aro);
+  // The chandelier: chain, gold column, two tiers of arms with drum shades, the crystal cone and its drops.
+  k.cil(CX, H - 1.0, CZ, 0.012, 1.0 + 0.4, oro);
+  k.cil(CX, H - 1.6, CZ, 0.05, 0.7, oro);
+  for (const [n, rr, y] of [[10, 0.82, H - 1.55], [7, 0.5, H - 1.18]] as const) {
+    const anillo = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.018, 6, 40), oro);
+    anillo.rotation.x = Math.PI / 2;
+    anillo.position.set(CX, y - 0.08, CZ);
+    k.g.add(anillo);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + (rr < 0.6 ? 0.3 : 0);
+      k.cil(CX + Math.cos(a) * rr, y - 0.08, CZ + Math.sin(a) * rr, 0.015, 0.1, oro);
+      k.cil(CX + Math.cos(a) * rr, y + 0.02, CZ + Math.sin(a) * rr, 0.13, 0.17, pantalla, false, 0.1);
+    }
+  }
+  const cristal = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.1, 24, 1, true), mat(0xfff4dc, { emissive: 0xffe0a0, emissiveIntensity: 0.7, opacity: 0.55 }));
+  cristal.rotation.x = Math.PI;
+  cristal.position.set(CX, H - 2.25, CZ);
+  k.g.add(cristal);
+  for (let i = 0; i < 40; i++) {
+    const a = i * 0.9;
+    const yy = H - 1.75 - (i % 8) * 0.12;
+    const rr = 0.6 * (1 - (i % 8) / 9);
+    k.bola(CX + Math.cos(a) * rr, yy, CZ + Math.sin(a) * rr, 0.025, mat(0xffffff, { emissive: 0xfff0c8, emissiveIntensity: 1.2 }));
+  }
+  const luz = new THREE.PointLight(0xffd8a0, 14, 14, 1.4);
+  luz.position.set(CX, H - 1.6, CZ);
+  k.g.add(luz);
+  // The bed (right, headboard on the west wall): tall tufted headboard, white linen, a grey-beige duvet and its throw.
+  const BZ = 6.3;
+  k.caja(0.14, 1.25, BZ, 0.14, 2.3, 2.5, mat(0xcfc4b2, { rough: 0.9 }));
+  const cab = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.14, 32, 1, false, 0, Math.PI), mat(0xcfc4b2, { rough: 0.9 }));
+  cab.rotation.z = Math.PI / 2;
+  cab.rotation.y = Math.PI / 2;
+  cab.scale.set(1, 1, 0.35);
+  cab.position.set(0.14, 2.4, BZ);
+  k.g.add(cab);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) k.bola(0.22, 0.75 + i * 0.4, BZ - 1.0 + j * 0.4, 0.022, mat(0xb0a690));
+  k.caja(1.25, 0.25, BZ, 2.2, 0.36, 2.0, mat(0x4a3a2e), true);
+  k.caja(1.25, 0.52, BZ, 2.16, 0.2, 1.96, mat(0xf6f2ea));
+  k.caja(1.55, 0.66, BZ, 1.6, 0.1, 2.02, mat(0xb8afa2, { rough: 1 }));
+  k.caja(2.15, 0.68, BZ, 0.45, 0.08, 2.04, mat(0x6e6a60, { rough: 1 }));
+  for (const dz of [-0.5, 0.5]) {
+    k.caja(0.5, 0.78, BZ + dz, 0.35, 0.22, 0.7, mat(0xffffff));
+    k.caja(0.75, 0.72, BZ + dz * 0.9, 0.18, 0.2, 0.5, mat(0xd8cfc0));
+  }
+  for (const sd of [-1, 1]) {
+    const z = BZ + sd * 1.55;
+    k.caja(0.35, 0.33, z, 0.55, 0.66, 0.5, mat(C.nogal), true);
+    k.cil(0.35, 0.66, z, 0.07, 0.45, oro, false, 0.05);
+    k.cil(0.35, 1.08, z, 0.22, 0.28, pantalla, false, 0.17);
+    const l = new THREE.PointLight(0xffd090, 2.5, 4, 1.6);
+    l.position.set(0.35, 1.2, z);
+    k.g.add(l);
+  }
+  // The sofa (left, on the east wall): blue-grey velvet with rolled arms, cushions; the armchair; lamps on side tables.
+  const terciopelo = mat(0x6c757a, { rough: 0.95 });
+  const SZ = 5.0;
+  k.caja(W - 0.55, 0.24, SZ, 0.9, 0.48, 2.4, terciopelo, true);
+  k.caja(W - 0.2, 0.7, SZ, 0.22, 0.6, 2.4, terciopelo);
+  for (const sd of [-1, 1]) {
+    const brazo = k.cil(W - 0.55, 0.45, SZ + sd * 1.22, 0.17, 0.85, terciopelo);
+    brazo.rotation.z = Math.PI / 2;
+    brazo.position.set(W - 0.55, 0.55, SZ + sd * 1.22);
+  }
+  for (let i = 0; i < 3; i++) k.caja(W - 0.38, 0.72, SZ - 0.75 + i * 0.75, 0.15, 0.4, 0.5, mat([0x9a8a70, 0xb8a888, 0x8a7a64][i]!));
+  for (const sd of [-1, 1]) {
+    const z = SZ + sd * 1.75;
+    k.cil(W - 0.45, 0, z, 0.26, 0.6, mat(C.nogal), true);
+    k.cil(W - 0.45, 0.6, z, 0.06, 0.4, oro, false, 0.04);
+    k.cil(W - 0.45, 1.0, z, 0.21, 0.27, pantalla, false, 0.16);
+    const l = new THREE.PointLight(0xffd090, 2.2, 4, 1.6);
+    l.position.set(W - 0.45, 1.1, z);
+    k.g.add(l);
+  }
+  const lino = mat(0xc8b490, { rough: 0.95 });
+  k.caja(W - 2.1, 0.24, 3.0, 0.85, 0.42, 0.85, lino, true);
+  k.caja(W - 1.75, 0.65, 3.0, 0.15, 0.5, 0.85, lino);
+  for (const sd of [-1, 1]) k.caja(W - 2.1, 0.5, 3.0 + sd * 0.42, 0.85, 0.2, 0.12, lino);
+  k.caja(W - 2.1, 0.5, 3.0, 0.5, 0.12, 0.5, mat(0xd8c8a8));
+  k.caja(W - 1.25, 0.12, 2.0, 0.5, 0.24, 0.4, lino);
+  // The round two-tier glass table under the chandelier: roses, candles, a tray with decanters.
+  const vidrio = mat(0xdcecf0, { opacity: 0.35, rough: 0.05, metal: 0.2 });
+  const TX = 4.1;
+  const TZ = 4.7;
+  k.cil(TX, 0.1, TZ, 0.72, 0.02, vidrio, true);
+  k.cil(TX, 0.44, TZ, 0.78, 0.03, vidrio);
+  const borde = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.02, 6, 40), oro);
+  borde.rotation.x = Math.PI / 2;
+  borde.position.set(TX, 0.455, TZ);
+  k.g.add(borde);
+  for (let i = 0; i < 4; i++) k.cil(TX + Math.cos(i * 1.57 + 0.78) * 0.62, 0, TZ + Math.sin(i * 1.57 + 0.78) * 0.62, 0.02, 0.44, oro);
+  k.cil(TX, 0.47, TZ, 0.07, 0.18, vidrio);
+  for (let i = 0; i < 14; i++) k.bola(TX + Math.cos(i * 2.4) * 0.16 * ((i % 3) / 2 + 0.4), 0.72 + (i % 4) * 0.05, TZ + Math.sin(i * 2.4) * 0.16 * ((i % 3) / 2 + 0.4), 0.07, mat([0xf2b8c0, 0xe890a0, 0xfbe0e4][i % 3]!));
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05;
+    k.cil(TX + Math.cos(a) * 0.45, 0.47, TZ + Math.sin(a) * 0.45, 0.03, 0.08 + (i % 3) * 0.06, mat(0xfff4e0, { emissive: 0xffc070, emissiveIntensity: 1.4 }));
+  }
+  k.caja(TX + 0.3, 0.48, TZ - 0.3, 0.45, 0.02, 0.3, oro);
+  for (const dx of [0.18, 0.38]) k.cil(TX + dx, 0.49, TZ - 0.3, 0.05, 0.22, mat(0xa86a3a, { opacity: 0.7, rough: 0.1 }), false, 0.03);
+  // The little round table by the windows with its two chairs and a vase of flowers.
+  k.cil(CX, 0, 7.6, 0.06, 0.72, oro);
+  k.cil(CX, 0.72, 7.6, 0.45, 0.03, mat(C.nogal), true);
+  for (let i = 0; i < 6; i++) k.bola(CX + Math.cos(i) * 0.08, 0.92, 7.6 + Math.sin(i) * 0.08, 0.06, mat(0xfbe0e4));
+  for (const sd of [-1, 1]) {
+    k.caja(CX + sd * 0.8, 0.24, 7.6, 0.5, 0.45, 0.5, lino, true);
+    k.caja(CX + sd * 1.02, 0.7, 7.6, 0.08, 0.6, 0.5, lino);
+  }
+  // A big vase of roses in the corner (the photo's foreground), the closed door to the corridor, a dressing table.
+  k.cil(W - 0.6, 0, 0.7, 0.18, 0.7, mat(0xe8e0d0), true, 0.12);
+  for (let i = 0; i < 12; i++) k.bola(W - 0.6 + Math.cos(i * 2.4) * 0.25, 0.95 + (i % 3) * 0.1, 0.7 + Math.sin(i * 2.4) * 0.25, 0.09, mat([0xf2b8c0, 0xe890a0, 0xfbe0e4][i % 3]!));
   k.caja(PUERTA_SUITE.x, 1.1, 0.06, 1.0, 2.2, 0.04, mat(C.nogal, { rough: 0.45 }), true);
   for (const y of [0.6, 1.55]) k.caja(PUERTA_SUITE.x, y, 0.09, 0.72, 0.7, 0.01, mat(0x4a2f1f, { rough: 0.5 }));
-  const oro = mat(0xc9a25a, { metal: 0.85, rough: 0.3 });
   k.caja(PUERTA_SUITE.x, 2.26, 0.09, 1.24, 0.12, 0.04, oro);
   k.caja(PUERTA_SUITE.x - 0.36, 1.05, 0.12, 0.14, 0.03, 0.03, oro);
-  // The window wall of the facade (the city beyond), the cornice and skirting all round.
-  k.cristal(0, D, W, D, TECHO, 1.4, 0x2a2420);
-  const moldura = mat(0xf7f0e2, { rough: 0.6 });
-  k.caja(0.1, TECHO - 0.08, D / 2, 0.06, 0.16, D, moldura);
-  k.caja(W / 2, TECHO - 0.08, 0.1, W, 0.16, 0.06, moldura);
-  for (let z = 4; z < D - 0.4; z += 1.2) k.caja(0.09, 0.55, z + 0.5, 0.02, 0.7, 1.0, moldura);
-  // Two wall sconces by the bed and a console with a mirror at the entry.
-  k.caja(0.3, 0.8, 1.0 + 2.6, 0.4, 0.05, 0.9, mat(C.nogal));
-  k.caja(0.08, 1.6, 3.6, 0.02, 0.9, 0.7, mat(0xdfe8ec, { metal: 0.9, rough: 0.05 }));
+  k.caja(4.6, 0.4, 0.4, 1.4, 0.8, 0.5, mat(C.nogal), true);
+  k.caja(4.6, 1.5, 0.16, 0.9, 1.1, 0.03, mat(0xe0e8ec, { metal: 0.9, rough: 0.05 }));
+  k.caja(4.6, 1.5, 0.15, 1.02, 1.22, 0.02, oro);
   return {
     kit: k.cerrar(),
     personas: [],
     lugares: [],
     animales: [],
     fuera: (x, z) => x > 0.25 && x < W - 0.25 && z > 0.25 && z < D - 0.25,
-    luz: { cielo: 0xfff0d8, suelo: 0x8a6a50, fuerza: 1.0, fondo: 0xe6dccb },
+    luz: { cielo: 0xffe2b8, suelo: 0x4a3426, fuerza: 0.75, fondo: 0x2a2018 },
   };
 }
 
@@ -974,100 +1129,257 @@ function ringSotano(): Compartimento {
 
 export const ATRIO = { x: 11, z: -1, r: 3.4 } as const;
 
+/** A plate (disc) of a barbell, standing on its edge, its face toward ±z (or ±x with `x`). */
+function disco(k: Kit, x: number, y: number, z: number, r: number, color: number, ejeX = false): void {
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.06, 24), mat(color, { rough: 0.5 }));
+  d.position.set(x, y, z);
+  if (ejeX) d.rotation.z = Math.PI / 2;
+  else d.rotation.x = Math.PI / 2;
+  k.g.add(d);
+}
+
 function gimnasio(): Compartimento {
+  // Berón's two photos (2026-12-18 «el gimnasio tenga sus dos áreas idénticas a las dos fotos»): west, the dark strength
+  // hall (black ceiling with its ducts and round pendants, dark rubber floor with a lighter runway, a long line of joined
+  // power racks with coloured bumper plates hung on the uprights, plate-loaded machines on the other side); east, the
+  // warm calm room round a glass cylinder atrium with its tree, mossy rocks and ferns under a skylight, wooden cardio
+  // machines with big round wheels, a medicine ball on its stand.
   const k = new Kit();
-  const t = tex();
-  cascara(k, "gimnasio", { suelo: mat(0xffffff, { map: t.parquet, rough: 0.6 }), techo: mat(0x1d1f22) });
-  // Strength room (west, x < 3): rubber floor, power racks, benches, dumbbells, plate trees, pendant lights.
-  k.bloque({ x0: NUCLEO.x1, x1: 3, z0: Z0, z1: Z1 }, 0, 0.012, mat(C.goma, { rough: 1 }));
-  const negro = mat(0x111214, { metal: 0.6, rough: 0.4 });
-  const discos = [0xc0392b, 0x2f6fb3, 0xf2c12e, 0x2e8b57, 0x111214];
-  for (let i = 0; i < 5; i++) {
-    const x = -12.5 + i * 3.2;
-    const z = -6.6;
-    for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]] as const) k.caja(x + dx, 1.2, z + dz, 0.08, 2.4, 0.08, negro);
-    k.caja(x, 2.4, z, 1.3, 0.08, 1.3, negro);
-    k.obst.push({ x0: x - 0.7, x1: x + 0.7, z0: z - 0.7, z1: z + 0.7 });
-    k.cil(x, 1.35, z + 0.66, 0.015, 0.01, negro);
-    const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.2, 8), mat(0xc9ccd2, { metal: 0.9 }));
-    barra.rotation.x = Math.PI / 2;
+  const H = TECHO;
+  const MURO = 3;
+  const goma = Kit.lienzo(256, 256, (c) => {
+    c.fillStyle = "#2e2f32";
+    c.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2500; i++) {
+      c.fillStyle = ["#4a4b4f", "#232427", "#5a5b5e"][i % 3]!;
+      c.fillRect((i * 97) % 256, (i * 61 + (i >> 3)) % 256, 2, 2);
+    }
+  }, [8, 8]);
+  cascara(k, "gimnasio", { suelo: mat(0xffffff, { map: goma, rough: 1 }), techo: mat(0x1b1c1f) });
+  // ── A: the strength hall ──
+  const oscuro = mat(0x34363a, { rough: 0.9 });
+  const negro = mat(0x15161a, { metal: 0.6, rough: 0.4 });
+  for (const z of [Z0 + 0.15, Z1 - 0.15]) k.caja((NUCLEO.x1 + MURO) / 2, H / 2, z, MURO - NUCLEO.x1, H, 0.2, oscuro, true);
+  k.muro(MURO, Z0, MURO, Z1, H, oscuro, [[8.6, 11.4]]);
+  k.caja(NUCLEO.x1 + 0.015, H / 2, 0, 0.01, H, Z1 - Z0 - 0.4, oscuro);
+  k.bloque({ x0: NUCLEO.x1, x1: MURO, z0: 0.2, z1: 2.6 }, 0, 0.014, mat(0x403e3b, { rough: 1 }));
+  // The ceiling's services: big ducts, beams, cable trays; round dark pendants with their warm light.
+  const conducto = mat(0x5a5d62, { metal: 0.6, rough: 0.5 });
+  for (const z of [-5.5, 0.4, 5.2]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, MURO - NUCLEO.x1, 16), conducto);
+    c.rotation.z = Math.PI / 2;
+    c.position.set((NUCLEO.x1 + MURO) / 2, H - 0.45, z);
+    k.g.add(c);
+  }
+  for (let x = NUCLEO.x1 + 1; x < MURO; x += 3) k.caja(x, H - 0.2, 0, 0.3, 0.4, Z1 - Z0, mat(0x232428));
+  k.caja((NUCLEO.x1 + MURO) / 2, H - 0.3, -2.6, MURO - NUCLEO.x1, 0.06, 0.4, mat(0x44464a, { metal: 0.5 }));
+  for (let x = NUCLEO.x1 + 1.5; x < MURO; x += 3)
+    for (const z of [-6.5, -2.2, 3.0, 7.0]) {
+      k.cil(x, H - 0.75, z, 0.01, 0.75, negro);
+      k.cil(x, H - 1.0, z, 0.34, 0.25, mat(0x26272a, { metal: 0.4 }), false, 0.12);
+      k.cil(x, H - 1.01, z, 0.31, 0.01, mat(0xffd9a0, { emissive: 0xffb860, emissiveIntensity: 2.2 }));
+    }
+  for (const x of [-11, -4, 2]) {
+    const l = new THREE.PointLight(0xffc888, 2.2, 8, 2);
+    l.position.set(x, H - 0.4, 1.4);
+    k.g.add(l);
+  }
+  // The line of joined power racks (south side of the runway): uprights, cross-members with the name, J-hooks and the
+  // bar, bumper plates hung on the runway-side pegs.
+  const colores = [0x2e9a5a, 0xf2c12e, 0x2f6fb3, 0xc0392b, 0x1a1a1a];
+  for (let i = 0; i < 9; i++) {
+    const x = -11.6 + i * 1.6;
+    for (const [dx, z] of [[-0.6, 3.2], [0.6, 3.2], [-0.6, 4.6], [0.6, 4.6]] as const) k.caja(x + dx, 1.2, z, 0.08, 2.4, 0.08, negro);
+    k.caja(x, 2.38, 3.2, 1.3, 0.08, 0.08, negro);
+    k.caja(x, 2.38, 4.6, 1.3, 0.08, 0.08, negro);
+    k.caja(x, 0.35, 3.2, 1.3, 0.12, 0.06, negro);
+    letrero(k, "SANTUARIO", x, 0.35, 3.16, 0.9, 0.1, Math.PI, "#1a1a1a", "#d9d2c0");
+    for (const dx of [-0.6, 0.6]) k.caja(x + dx, 1.45, 3.1, 0.06, 0.06, 0.12, mat(0x8a8e94, { metal: 0.8 }));
+    const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.0, 8), mat(0xc9ccd2, { metal: 0.9, rough: 0.2 }));
     barra.rotation.z = Math.PI / 2;
-    barra.position.set(x, 1.35, z + 0.66);
+    barra.position.set(x, 1.5, 3.08);
     k.g.add(barra);
-    for (const s of [-1, 1]) {
-      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.05, 20), mat(discos[i]!));
-      d.rotation.z = Math.PI / 2;
-      d.position.set(x + s * 0.9, 1.35, z + 0.66);
-      k.g.add(d);
-    }
-    k.caja(x, 0.25, z + 1.8, 0.35, 0.45, 1.2, mat(0x1a1a1a), true);
+    for (let p2 = 0; p2 < 4; p2++) disco(k, x + 0.6, 0.55 + p2 * 0.48, 3.02 - (p2 % 2) * 0.07, 0.2 + (p2 % 2) * 0.03, colores[(i + p2) % 5]!);
+    k.obst.push({ x0: x - 0.7, x1: x + 0.7, z0: 3.0, z1: 4.7 });
   }
-  // Dumbbell rack along the north glass, plate trees, the bag and the mat for her MMA.
-  k.caja(-6, 0.45, Z0 + 0.9, 10, 0.9, 0.6, negro, true);
-  for (let i = 0; i < 20; i++) k.caja(-10.7 + i * 0.5, 0.95, Z0 + 0.9, 0.12, 0.12, 0.4, mat(0x2a2c2f, { metal: 0.5 }));
-  for (const [x, z] of [[-13.5, 0], [1.5, -6.5]] as const) {
-    k.cil(x, 0, z, 0.05, 1.3, negro, true);
-    for (let j = 0; j < 4; j++) {
-      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - j * 0.02, 0.2 - j * 0.02, 0.05, 18), mat(discos[j]!));
-      d.position.set(x, 0.3 + j * 0.2, z);
-      d.rotation.x = Math.PI / 2;
-      k.g.add(d);
+  // Plate-loaded machines on the north side of the runway: leg presses, hack squats, chest presses (black frames,
+  // padded seats, iron plates on the horns), a dumbbell rack and benches behind.
+  for (let i = 0; i < 6; i++) {
+    const x = -11.4 + i * 2.5;
+    const z = -1.8;
+    const riel = k.caja(x, 0.8, z, 0.12, 0.12, 2.0, negro);
+    riel.rotation.x = -0.7;
+    k.caja(x, 0.18, z - 0.2, 0.9, 0.12, 1.6, negro, true);
+    k.caja(x, 0.55, z + 0.5, 0.5, 0.12, 0.7, mat(0x202124));
+    const resp = k.caja(x, 0.85, z + 0.85, 0.5, 0.6, 0.1, mat(0x202124));
+    resp.rotation.x = -0.4;
+    for (const sd of [-1, 1]) {
+      disco(k, x + sd * 0.5, 1.15, z - 0.55, 0.23, 0x1e1f22, true);
+      disco(k, x + sd * 0.56, 1.15, z - 0.55, 0.18, 0x2a2b2e, true);
     }
   }
-  k.bloque({ x0: -13.5, x1: -6, z0: 2.5, z1: 8.5 }, 0.012, 0.06, mat(0x1f3b5a, { rough: 0.9 }));
-  k.cil(-4.5, 0.4, 6, 0.2, 1.2, mat(0x8c2f2b, { rough: 0.8 }), true);
-  k.cil(-4.5, 1.6, 6, 0.01, 1.8, mat(0x333333));
-  for (let x = -12; x < 3; x += 3.5)
-    for (const z of [-3, 4]) {
-      k.cil(x, TECHO - 0.6, z, 0.01, 0.6, mat(0x333333));
-      k.cil(x, TECHO - 0.75, z, 0.35, 0.15, mat(0x2a2a2a), false, 0.25);
-      k.cil(x, TECHO - 0.76, z, 0.3, 0.01, mat(0xffe2b0, { emissive: 0xffd28a, emissiveIntensity: 1.6 }));
-    }
-  // The atrium: a glass cylinder with soil, rocks, grasses and its tree (the luxury gym photo).
-  const vid = new THREE.Mesh(new THREE.CylinderGeometry(ATRIO.r, ATRIO.r, TECHO, 48, 1, true), mat(C.vidrio, { opacity: 0.18, rough: 0.05, side: THREE.DoubleSide }));
-  vid.position.set(ATRIO.x, TECHO / 2, ATRIO.z);
+  k.caja(-6, 0.45, -7.2, 12, 0.9, 0.7, negro, true);
+  for (let i = 0; i < 24; i++) {
+    const x = -11.6 + i * 0.48;
+    for (const dz of [-0.15, 0.15]) k.caja(x, 0.98, -7.2 + dz, 0.14, 0.14, 0.12, mat(0x2a2b2e, { metal: 0.4 }));
+  }
+  for (const x of [-10, -6, -2]) k.caja(x, 0.3, -5.2, 0.35, 0.45, 1.2, mat(0x1a1a1a), true);
+  // Doménica's MMA corner behind the racks: the tatami and the bag.
+  k.bloque({ x0: -14, x1: -7, z0: 6.0, z1: 9.4 }, 0.014, 0.07, mat(0x1f3b5a, { rough: 0.9 }));
+  k.cil(-5.0, 0.4, 7.6, 0.2, 1.2, mat(0x8c2f2b, { rough: 0.8 }), true);
+  k.cil(-5.0, 1.6, 7.6, 0.01, 1.8, negro);
+  // ── B: the warm room round the tree atrium ──
+  const beige = mat(0xcfc3b0, { rough: 0.85 });
+  k.bloque({ x0: MURO, x1: X1, z0: Z0, z1: Z1 }, 0.001, 0.016, mat(0xbab2a6, { rough: 0.9 }));
+  for (const z of [Z0 + 0.15, Z1 - 0.15]) k.caja((MURO + X1) / 2, H / 2, z, X1 - MURO, H, 0.2, beige, true);
+  k.caja(X1 - 0.15, H / 2, 0, 0.2, H, Z1 - Z0, beige, true);
+  k.caja(MURO + 0.11, H / 2, 0, 0.02, H, Z1 - Z0, beige);
+  const techoB = new THREE.Shape();
+  techoB.moveTo(MURO, Z0).lineTo(X1, Z0).lineTo(X1, Z1).lineTo(MURO, Z1).lineTo(MURO, Z0);
+  const ojo = new THREE.Path();
+  ojo.absarc(ATRIO.x, ATRIO.z, ATRIO.r + 0.25, 0, Math.PI * 2, false);
+  techoB.holes.push(ojo);
+  const tb = new THREE.Mesh(new THREE.ShapeGeometry(techoB, 48), mat(0xd8cdb9, { emissive: 0x9a8f7c, emissiveIntensity: 0.6, side: THREE.DoubleSide }));
+  tb.rotation.x = Math.PI / 2;
+  tb.position.y = H - 0.02;
+  k.g.add(tb);
+  // Cove light along the walls and downlights.
+  for (const z of [Z0 + 0.3, Z1 - 0.3]) k.caja((MURO + X1) / 2, H - 0.35, z, X1 - MURO, 0.03, 0.06, mat(0xffffff, { emissive: 0xffe8c0, emissiveIntensity: 1.6 }));
+  for (let x = MURO + 1.5; x < X1; x += 3) for (const z of [-7.5, 5.5]) k.cil(x, H - 0.04, z, 0.07, 0.02, mat(0xffffff, { emissive: 0xfff2d8, emissiveIntensity: 2 }));
+  for (const [x, z] of [[6, 4], [16, -6]] as const) {
+    const l = new THREE.PointLight(0xffe6c0, 8, 12, 1.5);
+    l.position.set(x, H - 0.6, z);
+    k.g.add(l);
+  }
+  // The atrium: a glass cylinder (black band at its head), the skylight over it, soil, mossy rocks, ferns, a pale egg
+  // stone and its tree with a light, open crown.
+  const vid = new THREE.Mesh(new THREE.CylinderGeometry(ATRIO.r, ATRIO.r, H, 64, 1, true), mat(0xdfeef2, { opacity: 0.14, rough: 0.02, side: THREE.DoubleSide }));
+  vid.position.set(ATRIO.x, H / 2, ATRIO.z);
   k.g.add(vid);
+  const banda = new THREE.Mesh(new THREE.CylinderGeometry(ATRIO.r + 0.25, ATRIO.r + 0.25, 0.35, 64, 1, true), mat(0x1a1a1c, { side: THREE.DoubleSide }));
+  banda.position.set(ATRIO.x, H - 0.2, ATRIO.z);
+  k.g.add(banda);
+  for (const y of [0.12, 1.1, 2.1]) {
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(ATRIO.r, 0.012, 4, 64), mat(0xd0d8dc, { metal: 0.8 }));
+    aro.rotation.x = Math.PI / 2;
+    aro.position.set(ATRIO.x, y + (y > 0.2 ? 0.9 : 0), ATRIO.z);
+    k.g.add(aro);
+  }
+  k.cil(ATRIO.x, H + 0.6, ATRIO.z, ATRIO.r + 0.2, 0.05, mat(0xffffff, { emissive: 0xf4f8ff, emissiveIntensity: 1.6 }));
+  const cieloAtrio = new THREE.Mesh(new THREE.CylinderGeometry(ATRIO.r + 0.25, ATRIO.r + 0.25, 0.6, 64, 1, true), mat(0xd8cdb9, { side: THREE.DoubleSide, emissive: 0x8a8070, emissiveIntensity: 0.5 }));
+  cieloAtrio.position.set(ATRIO.x, H + 0.3, ATRIO.z);
+  k.g.add(cieloAtrio);
   k.circ.push({ x: ATRIO.x, z: ATRIO.z, r: ATRIO.r });
-  k.cil(ATRIO.x, 0, ATRIO.z, ATRIO.r - 0.05, 0.25, mat(0xffffff, { map: t.tierra, rough: 1 }));
-  k.cil(ATRIO.x, TECHO - 0.05, ATRIO.z, ATRIO.r + 0.2, 0.1, mat(0xcfe8ff, { emissive: 0xeaf6ff, emissiveIntensity: 0.9 }));
-  k.arbol(ATRIO.x, ATRIO.z, 3.1, 1.3, 0.25, false);
-  for (let i = 0; i < 14; i++) {
-    const a = i * 0.45;
-    const rr = 1.2 + (i % 3) * 0.6;
-    if (i % 4 === 0) k.bola(ATRIO.x + Math.cos(a) * rr, 0.35, ATRIO.z + Math.sin(a) * rr, 0.25, mat(0x8a8478, { rough: 1 }), 0.7);
-    else k.hoja(ATRIO.x + Math.cos(a) * rr, 0.4, ATRIO.z + Math.sin(a) * rr, 0.22, C.hoja2);
+  k.cil(ATRIO.x, 0, ATRIO.z, ATRIO.r - 0.03, 0.1, mat(0x1a1a1c));
+  k.cil(ATRIO.x, 0.1, ATRIO.z, ATRIO.r - 0.05, 0.12, mat(0x6a5038, { rough: 1 }));
+  const roca = mat(0x7d7a6e, { rough: 1 });
+  const musgo = mat(0x6f7f4a, { rough: 1 });
+  for (const [dx, dz, r, sy] of [[1.4, 0.6, 0.75, 0.55], [-1.6, 1.2, 0.55, 0.6], [-0.6, -1.9, 0.6, 0.5], [2.0, -1.2, 0.45, 0.6], [0.2, 2.2, 0.4, 0.55]] as const) {
+    k.bola(ATRIO.x + dx, 0.22, ATRIO.z + dz, r, roca, sy);
+    k.bola(ATRIO.x + dx, 0.22 + r * sy * 0.7, ATRIO.z + dz, r * 0.8, musgo, sy * 0.4);
   }
-  // Treadmills in a row facing the south glass (the city), ellipticals and wooden bikes by the atrium.
-  for (let i = 0; i < 7; i++) {
-    const x = 4.5 + i * 2.1;
-    k.caja(x, 0.12, Z1 - 1.6, 0.8, 0.22, 1.9, mat(0x1a1b1d), true);
-    k.caja(x, 0.24, Z1 - 1.7, 0.55, 0.02, 1.5, mat(0x333538));
-    for (const s of [-1, 1]) k.caja(x + s * 0.35, 0.75, Z1 - 0.8, 0.05, 1.2, 0.05, mat(0x9aa0a6, { metal: 0.7 }));
-    k.caja(x, 1.35, Z1 - 0.75, 0.6, 0.35, 0.06, mat(0x0d1a24, { emissive: 0x1a3a5a, emissiveIntensity: 0.7 }));
+  k.bola(ATRIO.x + 0.9, 0.55, ATRIO.z + 1.6, 0.32, mat(0xe6dcc0, { rough: 0.6 }), 1.35);
+  for (let i = 0; i < 30; i++) {
+    const a = i * 2.39;
+    const rr = 0.6 + ((i * 37) % 26) / 10;
+    if (rr > ATRIO.r - 0.3) continue;
+    k.hoja(ATRIO.x + Math.cos(a) * rr, 0.35, ATRIO.z + Math.sin(a) * rr, 0.18 + (i % 3) * 0.06, [0x6f9a4a, 0x8ab85a, 0x4f7a3a][i % 3]!);
   }
-  for (const [x, z] of [[6, -6], [8.5, -7], [14, -7.5], [16.5, -6]] as const) {
-    k.caja(x, 0.35, z, 0.5, 0.4, 1.4, mat(C.roble), true);
-    k.cil(x, 0.35, z - 0.45, 0.28, 0.05, mat(C.roble));
-    k.caja(x, 1.0, z + 0.4, 0.06, 1.0, 0.06, mat(C.roble));
+  // The tree: a leaning trunk that forks into branches, a light open crown of small clusters.
+  const tronco = mat(0x6a5a48, { rough: 0.9 });
+  const tx = ATRIO.x - 0.3;
+  const tz = ATRIO.z + 0.2;
+  k.cil(tx, 0.2, tz, 0.11, 1.4, tronco, false, 0.08);
+  const ramas: [number, number, number][] = [];
+  for (let b = 0; b < 6; b++) {
+    const a = b * 1.05 + 0.3;
+    const len = 1.2 + (b % 3) * 0.35;
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, len, 6), tronco);
+    const ex = tx + Math.cos(a) * len * 0.6;
+    const ez = tz + Math.sin(a) * len * 0.6;
+    const ey = 1.6 + len * 0.7;
+    r.position.set((tx + ex) / 2, (1.6 + ey) / 2, (tz + ez) / 2);
+    r.lookAt(ex, ey, ez);
+    r.rotateX(Math.PI / 2);
+    k.g.add(r);
+    ramas.push([ex, ey, ez]);
   }
-  // A curved light line on the ceiling over the cardio (the photo's ring of light).
-  const luz = new THREE.Mesh(new THREE.TorusGeometry(7, 0.03, 6, 64, Math.PI), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1.4 }));
-  luz.rotation.x = Math.PI / 2;
-  luz.position.set(11, TECHO - 0.06, 1);
-  k.g.add(luz);
+  for (const [ex, ey, ez] of ramas)
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.1;
+      k.hoja(ex + Math.cos(a) * 0.45, ey + (i % 3) * 0.18 - 0.1, ez + Math.sin(a) * 0.45, 0.22 + (i % 2) * 0.08, [0x8db36a, 0x9fc47a, 0x7aa35a][i % 3]!);
+    }
+  // Wooden cardio machines with big round wheels on cream mats (the photo's elliptical and bike).
+  const madera = mat(0xb89a74, { rough: 0.6 });
+  const rueda = mat(0xece4d4, { rough: 0.5 });
+  const maquina = (x: number, z: number, yaw: number, eliptica: boolean): void => {
+    k.cil(x, 0, z, 0.9, 0.012, mat(0xe8e0d0, { rough: 1 }));
+    const g = new THREE.Group();
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.07, 10, 32), rueda);
+    w.position.set(0, 0.47, 0.5);
+    g.add(w);
+    const tubo = (ax: number, ay: number, az: number, bx2: number, by: number, bz: number): void => {
+      const l = Math.hypot(bx2 - ax, by - ay, bz - az);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, l, 8), madera);
+      m.position.set((ax + bx2) / 2, (ay + by) / 2, (az + bz) / 2);
+      m.lookAt(bx2, by, bz);
+      m.rotateX(Math.PI / 2);
+      g.add(m);
+    };
+    tubo(0, 0.05, -0.9, 0, 0.05, 0.5);
+    tubo(0, 0.05, -0.9, 0, 0.47, 0.5);
+    tubo(0, 0.47, 0.5, 0, 1.0, -0.2);
+    tubo(0, 1.0, -0.2, 0, 1.45, -0.35);
+    tubo(-0.25, 1.45, -0.35, 0.25, 1.45, -0.35);
+    if (eliptica) {
+      for (const sd of [-1, 1]) {
+        tubo(sd * 0.18, 0.3, -0.6, sd * 0.18, 1.6, -0.2);
+        const pie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.35), mat(0xe8e0d0));
+        pie.position.set(sd * 0.18, 0.35, -0.45);
+        g.add(pie);
+      }
+    } else {
+      const asiento = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.06, 0.32), mat(0xe8e0d0));
+      asiento.position.set(0, 0.92, -0.75);
+      g.add(asiento);
+      tubo(0, 0.05, -0.9, 0, 0.9, -0.75);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = yaw;
+    k.g.add(g);
+    k.circ.push({ x, z, r: 0.75 });
+  };
+  maquina(6.0, 2.6, 0.5, false);
+  maquina(6.4, -1.2, 0.2, true);
+  maquina(7.6, -4.6, -0.3, true);
+  // Wooden cabinet of small kit and the dumbbell shelf on the back walls, the medicine ball on its stand, a mat and block.
+  k.caja(4.2, 1.2, Z0 + 0.6, 1.6, 2.4, 0.7, madera, true);
+  k.caja(4.2, 1.2, Z0 + 0.96, 1.4, 2.1, 0.02, mat(0x3a2e22));
+  for (let i = 0; i < 4; i++) k.caja(3.75 + (i % 2) * 0.9, 0.7 + Math.floor(i / 2) * 0.8, Z0 + 0.9, 0.08, 0.5, 0.05, mat(0xc9ccd2, { metal: 0.8 }));
+  k.caja(9.5, 0.4, Z0 + 0.6, 3.2, 0.05, 0.6, madera, true);
+  k.caja(9.5, 0.75, Z0 + 0.6, 3.2, 0.05, 0.6, madera);
+  for (let i = 0; i < 12; i++) k.bola(8.1 + (i % 6) * 0.56, i < 6 ? 0.5 : 0.85, Z0 + 0.6, 0.08, mat(0xd8cdb6, { rough: 0.5 }), 0.8);
+  k.caja(16.8, 0.15, 4.2, 0.7, 0.3, 0.7, madera, true);
+  k.bola(16.8, 0.72, 4.2, 0.42, mat(0xcbb48e, { rough: 0.9 }));
+  const costura = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.008, 4, 40), mat(0x6a4a2e));
+  costura.position.set(16.8, 0.72, 4.2);
+  costura.rotation.y = 0.6;
+  k.g.add(costura);
+  k.caja(13.6, 0.012, 5.6, 0.9, 0.01, 1.9, mat(0x8a6a48, { rough: 1 }));
+  k.caja(13.6, 0.08, 5.2, 0.22, 0.12, 0.14, mat(0xc8a27a));
   return {
     kit: k.cerrar(),
     personas: [
-      { nombre: "Atleta", x: 6.6, z: Z1 - 1.7, yaw: Math.PI, pose: "stand" },
-      { nombre: "Levantadora", x: -9.3, z: -5.8, yaw: Math.PI, pose: "lunge" },
-      { nombre: "Entrenador", x: -3.5, z: 5.5, yaw: -Math.PI / 2, pose: "brace" },
+      { nombre: "Atleta", x: 6.4, z: -1.4, yaw: 0.2 + Math.PI, pose: "stand" },
+      { nombre: "Levantadora", x: -9.7, z: 2.4, yaw: 0, pose: "lunge" },
+      { nombre: "Entrenador", x: -4.0, z: 6.9, yaw: -Math.PI / 2, pose: "brace" },
     ],
     lugares: [
-      { id: "fuerza", label: "Gimnasio: zona de fuerza", desc: "Suelo de goma, jaulas de potencia con discos de colores, mancuernas, el tatami y el saco del MMA de Doménica", x: -6, z: -2, r: 7, ve: { x: -6, z: 2, yaw: 0 } },
-      { id: "atrio", label: "Gimnasio: patio del árbol", desc: "Un patio de cristal con su árbol, rocas y hierbas en medio del gimnasio; las cintas miran a la ciudad", x: ATRIO.x, z: ATRIO.z, r: 5, ve: { x: ATRIO.x - 5.5, z: ATRIO.z + 2.8, yaw: -1.1 } },
+      { id: "fuerza", label: "Gimnasio: zona de fuerza", desc: "La sala oscura: techo negro con sus conductos y lámparas redondas, una fila de jaulas de potencia con discos de colores, máquinas de discos, mancuernas, el tatami y el saco del MMA de Doménica", x: -6, z: 0, r: 8, ve: { x: -14.3, z: 1.4, yaw: -Math.PI / 2 - 0.12 } },
+      { id: "atrio", label: "Gimnasio: patio del árbol", desc: "La sala cálida alrededor de un patio de cristal con su árbol, rocas con musgo y helechos bajo un lucernario; máquinas de madera con ruedas grandes", x: ATRIO.x, z: ATRIO.z, r: 5, ve: { x: 4.4, z: 7.0, yaw: -0.8 } },
     ],
     animales: [],
-    luz: { cielo: 0xfff0d8, suelo: 0x3a3a40, fuerza: 0.85, fondo: 0x2a2d33 },
+    luz: { cielo: 0xfff0dc, suelo: 0x3a3836, fuerza: 0.7, fondo: 0x1e2024 },
   };
 }
 
@@ -1257,46 +1569,77 @@ function exterior(): Compartimento {
     k.arbol(lado * (30 + (i % 3) * 4), -24 + Math.floor(i / 2) * 6.5, 6 + (i % 4), 2.4);
   }
   for (const x of [-14, -7, 7, 14]) k.caja(x, 0.25, 22, 2, 0.45, 0.5, mat(C.roble), true);
-  // The tower: per floor the slab with its terrace, the glass box (warm inside light), the planters and trees.
-  const losa = mat(C.blanco, { rough: 0.6 });
-  const vidrio = mat(0x5f7a88, { opacity: 0.55, rough: 0.05, metal: 0.4 });
-  const dentro = mat(0xf0d8a8, { emissive: 0xffd08a, emissiveIntensity: 0.35 });
-  for (const p of PLANTAS) {
-    if (p.n < 0) continue;
-    const n = p.n;
-    const y = alturaPlanta(p.id);
-    k.caja(0, y - 0.16, 0, X1 - X0 + (n ? 2 * VUELO : 0), 0.3, Z1 - Z0 + (n ? 2 * VUELO : 0), losa);
-    if (p.id === "cubierta") break;
-    const TECHO = techoDe(p.id);
-    k.caja(0, y + TECHO / 2, 0, X1 - X0 - 0.2, TECHO - 0.1, Z1 - Z0 - 0.2, vidrio);
-    k.caja(1.5, y + 0.9, 0, X1 - X0 - 4, 0.6, Z1 - Z0 - 1, dentro);
-    for (let x = X0 + 1.5; x < X1; x += 1.5) for (const z of [Z0 + 0.05, Z1 - 0.05]) k.caja(x, y + TECHO / 2, z, 0.06, TECHO, 0.06, mat(C.negro, { metal: 0.6 }));
-    if (n > 0) {
-      for (const r of [
-        { x0: X0 - VUELO, x1: X1 + VUELO, z0: Z0 - VUELO, z1: Z0 - VUELO + 0.7 },
-        { x0: X0 - VUELO, x1: X1 + VUELO, z0: Z1 + VUELO - 0.7, z1: Z1 + VUELO },
-        { x0: X1 + VUELO - 0.7, x1: X1 + VUELO, z0: Z0 - VUELO, z1: Z1 + VUELO },
-        { x0: X0 - VUELO, x1: X0 - VUELO + 0.7, z0: Z0 - VUELO, z1: Z1 + VUELO },
-      ]) {
-        k.bloque(r, y, y + 0.6, mat(0xdedad2));
-        const largo = Math.max(r.x1 - r.x0, r.z1 - r.z0);
-        const alongX = r.x1 - r.x0 > r.z1 - r.z0;
-        for (let s = 0.5; s < largo; s += 1.3) {
-          const x = alongX ? r.x0 + s : (r.x0 + r.x1) / 2;
-          const z = alongX ? (r.z0 + r.z1) / 2 : r.z0 + s;
-          const f = Math.abs(Math.sin(x * 3.1 + z * 7.7 + n));
-          k.hoja(x, y + 0.85 + f * 0.3, z, 0.45 + f * 0.3, [C.hoja, C.hoja2, C.hoja3][Math.floor(f * 2.99)]!);
-          if (f > 0.85) k.arbol(x, z, 2.8, 1.0, y + 0.6, false);
-          if (f < 0.25) k.hoja(x + (alongX ? 0 : r.x0 < 0 ? -0.4 : 0.4), y - 0.3, z + (alongX ? (r.z0 < 0 ? -0.4 : 0.4) : 0), 0.4, C.hoja2);
+  // The tower, as Berón's second photo: glass boxes two floors high on a black mullion grid, and every two floors a thick
+  // white slab cantilevered 3 m all round, its edge buried in planters: shrubs spilling over, trailing green hanging
+  // down the glass, small trees standing up; the roof a wood of trees. Each band at the real height of its floor.
+  const losa = mat(C.blanco, { rough: 0.5 });
+  const vidrio = mat(0x9fb4bf, { opacity: 0.6, rough: 0.05, metal: 0.5 });
+  const dentro = mat(0xe8dcc4, { emissive: 0xffe2b0, emissiveIntensity: 0.25 });
+  const mullion = mat(0x2a2d31, { metal: 0.6 });
+  const verdes = [0x5f9e3f, 0x7bb84f, 0x4a8a3a, 0x9acb63, 0x3d7a35];
+  const jardinera = (y: number, n: number, denso: number): void => {
+    const borde = [
+      { x0: X0 - VUELO + 0.5, x1: X1 + VUELO - 0.5, z0: Z0 - VUELO + 0.5, z1: Z0 - VUELO + 1.3 },
+      { x0: X0 - VUELO + 0.5, x1: X1 + VUELO - 0.5, z0: Z1 + VUELO - 1.3, z1: Z1 + VUELO - 0.5 },
+      { x0: X1 + VUELO - 1.3, x1: X1 + VUELO - 0.5, z0: Z0 - VUELO + 0.5, z1: Z1 + VUELO - 0.5 },
+      { x0: X0 - VUELO + 0.5, x1: X0 - VUELO + 1.3, z0: Z0 - VUELO + 0.5, z1: Z1 + VUELO - 0.5 },
+    ];
+    for (const r of borde) {
+      k.bloque(r, y, y + 0.45, mat(0xf4f4f2, { rough: 0.6 }));
+      const largo = Math.max(r.x1 - r.x0, r.z1 - r.z0);
+      const alongX = r.x1 - r.x0 > r.z1 - r.z0;
+      const fuera = (v: number, lo: number, hi: number) => (lo < 0 ? lo - 0.25 : hi + 0.25);
+      for (let s2 = 0.4; s2 < largo; s2 += 0.95 / denso) {
+        const x = alongX ? r.x0 + s2 : (r.x0 + r.x1) / 2;
+        const z = alongX ? (r.z0 + r.z1) / 2 : r.z0 + s2;
+        const f = Math.abs(Math.sin(x * 12.9 + z * 7.3 + n * 1.7));
+        const c = verdes[Math.floor(f * 4.99)]!;
+        k.hoja(x, y + 0.7 + f * 0.5, z, 0.6 + f * 0.5, c);
+        // Trailing plants spilling over the white edge (it stays in sight) and hanging below it.
+        if (f < 0.3) {
+          const ox = alongX ? x : fuera(x, r.x0 - 0.5, r.x1 + 0.5);
+          const oz = alongX ? fuera(z, r.z0 - 0.5, r.z1 + 0.5) : z;
+          for (let d = 0; d < 1 + Math.floor(f * 9); d++) k.hoja(ox, y - 0.8 - d * 0.4, oz, 0.28 - d * 0.02, verdes[(d + 1) % 5]!);
         }
+        if (f > 0.88) k.arbol(x, z, 3.4 + f * 2, 1.6, y + 0.45, false);
       }
     }
+  };
+  // The ground plinth: a low slab with its planters and trees round the base (the photo's foot).
+  k.caja(0, 0.25, 0, X1 - X0 + 2 * VUELO, 0.5, Z1 - Z0 + 2 * VUELO, losa);
+  jardinera(0.5, 0, 0.8);
+  for (const p of PLANTAS) {
+    if (p.n < 0 || p.id === "cubierta") continue;
+    const y = alturaPlanta(p.id);
+    const TECHO = altoDe(p);
+    const vuela = conTerraza(p.id);
+    if (vuela) {
+      k.caja(0, y - 0.3, 0, X1 - X0 + 2 * VUELO, 0.6, Z1 - Z0 + 2 * VUELO, losa);
+      jardinera(y, p.n, 1);
+    } else if (p.n > 0) k.caja(0, y - 0.15, 0, X1 - X0 + 0.1, 0.3, Z1 - Z0 + 0.1, mat(0x3a3d42, { metal: 0.4 }));
+    // The glass with its grid: mullions every 1,5 m, a transom at the door head.
+    const h = TECHO - (vuela ? 0.6 : 0.3);
+    const y0 = y + (p.n === 0 ? 0.5 : 0);
+    k.caja(0, y0 + h / 2, 0, X1 - X0 - 0.1, h, Z1 - Z0 - 0.1, vidrio);
+    k.caja(1.5, y0 + 0.9, 0, X1 - X0 - 4, 0.5, Z1 - Z0 - 1.2, dentro);
+    for (let x = X0; x <= X1 + 1e-6; x += 1.5) for (const z of [Z0, Z1]) k.caja(x, y0 + h / 2, z, 0.07, h, 0.07, mullion);
+    for (let z = Z0; z <= Z1 + 1e-6; z += 1.5) for (const x of [X0, X1]) k.caja(x, y0 + h / 2, z, 0.07, h, 0.07, mullion);
+    for (const yy of [y0 + 2.4, y0 + h - 0.05]) {
+      k.caja(0, yy, Z0, X1 - X0, 0.06, 0.07, mullion);
+      k.caja(0, yy, Z1, X1 - X0, 0.06, 0.07, mullion);
+      k.caja(X0, yy, 0, 0.07, 0.06, Z1 - Z0, mullion);
+      k.caja(X1, yy, 0, 0.07, 0.06, Z1 - Z0, mullion);
+    }
   }
-  // The core in stone over the roof, the roof garden's sail and panels (seen from the street).
+  // The roof: its thick white slab and a wood of trees and shrubs over it (the photo's crown), the panels among them.
   const ROOF = alturaPlanta("cubierta");
-  k.bloque({ x0: X0, x1: NUCLEO.x1, z0: Z0, z1: Z1 }, 0, ROOF + TECHO, mat(C.travertino, { rough: 0.8 }));
+  k.caja(0, ROOF - 0.3, 0, X1 - X0 + 2 * VUELO, 0.6, Z1 - Z0 + 2 * VUELO, losa);
+  jardinera(ROOF, 10, 1.3);
   k.bloque({ x0: -14, x1: 9, z0: Z0 + 0.6, z1: Z1 - 0.6 }, ROOF, ROOF + 0.03, mat(0xffffff, { map: t.cesped }));
-  for (let i = 0; i < 5; i++) k.caja(11 + i * 1.6, ROOF + 0.8, 0, 1.5, 0.04, 16, mat(0x1d2f4a, { metal: 0.4 }));
+  for (let i = 0; i < 16; i++) k.arbol(-13 + (i % 8) * 3, i < 8 ? Z0 + 1.6 : Z1 - 1.6, 4 + (i % 3), 2.0, ROOF, false);
+  for (let i = 0; i < 5; i++) k.caja(11 + i * 1.6, ROOF + 0.8, 0, 1.5, 0.04, 14, mat(0x1d2f4a, { metal: 0.4 }));
+  // The lift head over the roof, clad in glass like the rest.
+  k.caja((X0 + NUCLEO.x1) / 2, ROOF + 1.5, 0, NUCLEO.x1 - X0, 3, 6, vidrio);
   // The building is solid from outside (its walls): the street door is the way in.
   k.obst.push({ x0: X0 - 0.1, x1: X1 + 0.1, z0: Z0 - 0.1, z1: Z1 + 0.1 });
   // The entrance canopy and its brass name.

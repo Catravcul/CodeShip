@@ -38,7 +38,7 @@ const DEDOS_CODO = [5, 6] as const;
  * model's X from its hanging rest (rad): the fore ones folded under the chest, the hind ones stretched back along the
  * tail. The same as in tools/blender/dragon_sabana.py `RECOGIDA`, its «vuelo» check view.
  */
-const RECOGIDA = { musloDel: -0.25, canillaDel: 1.1, pieDel: 1.25, musloTras: 1.35, canillaTras: -0.35, pieTras: 1.15 } as const;
+const RECOGIDA = { musloDel: 0.1, canillaDel: 0.95, pieDel: 1.2, musloTras: 1.35, canillaTras: -0.35, pieTras: 1.15 } as const;
 
 /** Its wings' elevation at rest in the model (rad): the pose adds the rest of its round's angle. */
 const DIEDRO_MODELO = 0.14;

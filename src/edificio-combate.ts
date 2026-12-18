@@ -32,6 +32,10 @@ export interface EdificioOpciones {
   readonly libres: boolean;
   /** The story goes on after the greeting (to sanctuary 1). */
   siguiente?(): void;
+  /** Inside the Casa Santuario (Berón 2026-12-18: «el edificio es el mismo que el ring… el ring irá bajo suelo»): the
+   * arena is its basement, drawn in the casa's scene with its walk; the east door is the lift up to the lobby, and the
+   * restaurant is the casa's first floor (this building's own restaurant is not drawn). */
+  readonly casa?: { readonly scene: THREE.Scene; readonly paseo: Paseo; readonly tercera: { readonly g: THREE.Group; readonly f: CubeFigure }; subir(): void };
 }
 
 /** A posture as the figure's joint angles (its own arrays). */
@@ -52,9 +56,10 @@ function silueta(f: CubeFigure): void {
 const ELLA = new THREE.Vector3(0, LONA_Y, -1.05);
 const ELLA_RIVAL = new THREE.Vector3(0, LONA_Y, 1.05);
 
-export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly prueba: unknown } {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050507);
+export type Edificio = EscenaPropia & { readonly prueba: unknown; entrarArena(en?: { x: number; z: number; yaw: number }): void; quitar(): void };
+export function crearEdificio(o: EdificioOpciones): Edificio {
+  const scene = o.casa?.scene ?? new THREE.Scene();
+  if (!o.casa) scene.background = new THREE.Color(0x050507);
   const camera = o.camera;
   const comps: Partial<Record<Compartimento, THREE.Group>> = {};
   let actual: Compartimento = "arena";
@@ -205,10 +210,12 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
   };
   // The kitchen's gap: open the counter band there (drawn as a gap: a hinged flap is ours to add).
 
-  const tercera = { g: new THREE.Group(), f: personFigure("Doménica") };
-  tercera.f.root.scale.setScalar(0.94);
-  tercera.g.add(tercera.f.root);
-  const paseo = new Paseo(camera, terrenoArena, tercera);
+  const tercera = o.casa?.tercera ?? { g: new THREE.Group(), f: personFigure("Doménica") };
+  if (!o.casa) {
+    tercera.f.root.scale.setScalar(0.94);
+    tercera.g.add(tercera.f.root);
+  }
+  const paseo = o.casa?.paseo ?? new Paseo(camera, terrenoArena, tercera);
 
   function entrar(c: Compartimento, en?: { x: number; z: number; yaw: number }): void {
     for (const k of Object.keys(comps) as Compartimento[]) if (comps[k]) scene.remove(comps[k]!);
@@ -489,7 +496,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
         kushal.pose("stand");
         paseo.poner(ellaG.position.x, ellaG.position.z, Math.PI);
         tercera.g.visible = true;
-        o.say("Misión hecha: has ganado el combate. El restaurante está tras la puerta del este", 6);
+        o.say(o.casa ? "Misión hecha: has ganado el combate. El ascensor del este sube al vestíbulo; el restaurante, en la planta 1" : "Misión hecha: has ganado el combate. El restaurante está tras la puerta del este", 6);
         o.siguiente?.();
       }
     }
@@ -552,8 +559,8 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
     camera.lookAt(ELLA.x, ELLA.y + 1.15, ELLA.z + 0.35);
   }
 
-  // Start.
-  entrar("arena", { x: 0, z: ESCALERA.z0 - 3, yaw: Math.PI });
+  // Start (inside the casa, only with the story: otherwise she comes down by the lift).
+  if (!o.casa || o.historia) entrar("arena", { x: 0, z: ESCALERA.z0 - 3, yaw: Math.PI });
   colocarLibre();
   if (o.historia) empezarDespertar();
 
@@ -563,7 +570,7 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
       { id: "jaula", label: "La jaula (octágono)", desc: "El ring de MMA a tamaño real: 9,1 m, valla de 1,8 m sobre una plataforma de 1,2 m. Su misión: el asalto 2", x: 0, z: 0, r: APOTEMA, cat: "Arena" },
       { id: "jueces", label: "La mesa de los jueces", desc: "Tres jueces puntúan cada asalto (10-9)", x: 0, z: MESAS_JUECES[0]!.z, r: 3, cat: "Arena" },
       { id: "kushal", label: "Kushal", desc: "Te espera abajo, junto a la escalera", x: KUSHAL.x, z: KUSHAL.z, r: 1, cat: "Arena" },
-      { id: "puerta-restaurante", label: "Puerta al restaurante", desc: "En la pared del este: cruza a la otra sala", x: ARENA.x1 - 1, z: ARENA.puerta.z, r: 1, cat: "Arena" },
+      ...(o.casa ? [] : [{ id: "puerta-restaurante", label: "Puerta al restaurante", desc: "En la pared del este: cruza a la otra sala", x: ARENA.x1 - 1, z: ARENA.puerta.z, r: 1, cat: "Arena" }]),
     ],
     restaurante: [
       { id: "barra", label: "La barra", desc: "La barra de mármol y roble estriado, con los taburetes de terciopelo", x: 0, z: -ISLA.hz - 0.9, r: 2, cat: "Restaurante" },
@@ -618,19 +625,21 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
       rival.update(dt, 3);
     },
     linea() {
+      if (o.casa && modo !== "asalto") return `Casa Santuario · sótano · el ring${hecho ? " · combate ganado" : ""}`;
       if (actual === "restaurante") return "Edificio del ring · restaurante";
       return modo === "asalto" ? `Asalto 2 · ${asalto.ella}-${asalto.rival}` : `Edificio del ring · arena${hecho ? " · combate ganado" : ""}`;
     },
-    sitios: () => [...SITIOS.arena, ...SITIOS.restaurante].map((s) => ({ ...s, x: s.x + (SITIOS.restaurante.includes(s) ? 60 : 0) })),
+    sitios: () => (o.casa ? SITIOS.arena : [...SITIOS.arena, ...SITIOS.restaurante]).map((s) => ({ ...s, x: s.x + (SITIOS.restaurante.includes(s) ? 60 : 0) })),
     ir(id: string) {
       const d = DONDE[id];
-      if (!d || modo !== "libre") return;
+      if (!d || modo !== "libre" || (o.casa && d.c !== "arena")) return;
       if (d.c !== actual) entrar(d.c, d);
       else paseo.poner(d.x, d.z, d.yaw);
     },
     aqui(): AlAlcance | undefined {
       if (modo !== "libre" || puerta) return undefined;
-      if (actual === "arena" && Math.hypot(paseo.x - (ARENA.x1 - 0.8), paseo.z - ARENA.puerta.z) < 1.6) return { label: "Puerta: al restaurante", word: "Puerta", puerta: true, run: cruzar };
+      if (actual === "arena" && Math.hypot(paseo.x - (ARENA.x1 - 0.8), paseo.z - ARENA.puerta.z) < 1.6)
+        return o.casa ? { label: "Ascensor: subir a la planta 0 (vestíbulo)", word: "Subir", puerta: true, run: () => o.casa!.subir() } : { label: "Puerta: al restaurante", word: "Puerta", puerta: true, run: cruzar };
       if (actual === "restaurante" && Math.hypot(paseo.x - (SALA.x0 + 0.8), paseo.z - SALA.puerta.z) < 1.6) return { label: "Puerta: a la arena", word: "Puerta", puerta: true, run: cruzar };
       if (enJaula()) return { label: hecho ? "Reto: repetir el asalto 2" : "Reto: ganar el asalto 2 (misión)", word: "Combate", run: abrirAsalto };
       return undefined;
@@ -638,6 +647,12 @@ export function crearEdificio(o: EdificioOpciones): EscenaPropia & { readonly pr
     ocupada: () => modo !== "libre",
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
+    /** Inside the casa: she comes down by the lift (to its door, facing west), and leaves (the arena taken out). */
+    entrarArena: (en: { x: number; z: number; yaw: number } = { x: ARENA.x1 - 1.5, z: ARENA.puerta.z, yaw: Math.PI / 2 }) => entrar("arena", en),
+    quitar: () => {
+      if (comps.arena) scene.remove(comps.arena);
+      scene.fog = null;
+    },
     // Live checks (dev / ?prueba): the fight's state, fitting the silhouette at once, her walk.
     prueba: {
       get modo() {

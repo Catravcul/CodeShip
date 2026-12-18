@@ -14,8 +14,20 @@ export const solapan = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1
 /** The plate: 38 × 20 m centred on the origin. */
 export const PLACA_RECT: Rect = { x0: -PLACA.ancho.v / 2, x1: PLACA.ancho.v / 2, z0: -PLACA.fondo.v / 2, z1: PLACA.fondo.v / 2 };
 
-/** The floor level of a planta, m (the street is 0). */
-export const alturaPlanta = (id: PlantaId): number => planta(id).n * PLACA.alto.v;
+/** Floor to floor of a planta, m. */
+export const altoDe = (p: Planta): number => p.alto ?? PLACA.alto.v;
+
+/** The floor level of a planta, m (the street is 0; the ring's hall is under it). */
+export function alturaPlanta(id: PlantaId): number {
+  const p = planta(id);
+  if (p.n < 0) return -altoDe(p);
+  let y = 0;
+  for (const q of PLANTAS) if (q.n >= 0 && q.n < p.n) y += altoDe(q);
+  return y;
+}
+
+/** Its short name: «Sótano», «Planta 3», «Cubierta». */
+export const nombreCorto = (id: PlantaId): string => (id === "cubierta" ? "Cubierta" : planta(id).n < 0 ? "Sótano" : `Planta ${planta(id).n}`);
 
 export function planta(id: PlantaId): Planta {
   const p = PLANTAS.find((q) => q.id === id);
@@ -50,10 +62,10 @@ export const SALA_COMUN: Rect = { x0: NUCLEO.x1 + 3 * SUITE.ancho.v, x1: PLACA_R
 export const SUITES: readonly Suite[] = (() => {
   const out: Suite[] = [];
   let numero = 0;
-  for (const pid of ["p5", "p6"] as const)
+  for (const pid of ["residencia-a", "residencia-b"] as const)
     for (const fila of ["norte", "sur"] as const)
       for (let i = 0; i < 4; i++) {
-        if (pid === "p5" && fila === "sur" && i === 3) continue;
+        if (pid === "residencia-a" && fila === "sur" && i === 3) continue;
         const x0 = NUCLEO.x1 + i * SUITE.ancho.v;
         const r: Rect = fila === "norte" ? { x0, x1: x0 + SUITE.ancho.v, z0: PLACA_RECT.z0, z1: PASILLO.z0 } : { x0, x1: x0 + SUITE.ancho.v, z0: PASILLO.z1, z1: PLACA_RECT.z1 };
         out.push({ ...r, planta: pid, numero: numero + 1, residente: RESIDENTES[numero]!, fila, puerta: { x: x0 + 1.25, z: fila === "norte" ? PASILLO.z0 : PASILLO.z1 } });

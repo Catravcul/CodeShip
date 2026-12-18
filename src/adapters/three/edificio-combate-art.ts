@@ -475,7 +475,9 @@ function anillo(hx: number, hz: number, r: number, banda: number, h: number, m: 
   return mesh;
 }
 
-export function restaurante(): THREE.Group {
+/** `ventanales`: drawn inside the Casa Santuario's first floor (Berón 2026-12-18): no walls, ceiling or arched windows of
+ * its own (the building's glass facades and ceiling stand round it), no shelving against the glass, no ambient light. */
+export function restaurante(o: { readonly ventanales?: boolean } = {}): THREE.Group {
   const g = new THREE.Group();
   g.name = "restaurante";
   const W = SALA.x1 - SALA.x0;
@@ -520,9 +522,9 @@ export function restaurante(): THREE.Group {
   }
   // Walls (cream plaster), ceiling with the dark island and cove light.
   const yeso = std(0xefe6d6, { roughness: 0.9 });
-  g.add(bx(W, SALA.alto, 0.2, yeso, 0, SALA.alto / 2, SALA.z0), bx(W, SALA.alto, 0.2, yeso, 0, SALA.alto / 2, SALA.z1), bx(0.2, SALA.alto, D, yeso, SALA.x1, SALA.alto / 2, 0));
-  g.add(bx(0.2, SALA.alto, D / 2 - 0.8, yeso, SALA.x0, SALA.alto / 2, -(D / 4 + 0.4)), bx(0.2, SALA.alto, D / 2 - 0.8, yeso, SALA.x0, SALA.alto / 2, D / 4 + 0.4), bx(0.2, SALA.alto - 2.3, 1.6, yeso, SALA.x0, 2.3 + (SALA.alto - 2.3) / 2, 0));
-  g.add(bx(W, 0.2, D, yeso, 0, SALA.alto, 0));
+  if (!o.ventanales) g.add(bx(W, SALA.alto, 0.2, yeso, 0, SALA.alto / 2, SALA.z0), bx(W, SALA.alto, 0.2, yeso, 0, SALA.alto / 2, SALA.z1), bx(0.2, SALA.alto, D, yeso, SALA.x1, SALA.alto / 2, 0));
+  if (!o.ventanales) g.add(bx(0.2, SALA.alto, D / 2 - 0.8, yeso, SALA.x0, SALA.alto / 2, -(D / 4 + 0.4)), bx(0.2, SALA.alto, D / 2 - 0.8, yeso, SALA.x0, SALA.alto / 2, D / 4 + 0.4), bx(0.2, SALA.alto - 2.3, 1.6, yeso, SALA.x0, 2.3 + (SALA.alto - 2.3) / 2, 0));
+  if (!o.ventanales) g.add(bx(W, 0.2, D, yeso, 0, SALA.alto, 0));
   const techoIsla = anillo(ISLA.hx + 0.6, ISLA.hz + 0.6, ISLA.esquina + 0.6, ISLA.hx + 0.6, 0.35, std(0x1c2233, { roughness: 0.6 }), SALA.alto - 0.55);
   g.add(techoIsla);
   g.add(anillo(ISLA.hx + 0.62, ISLA.hz + 0.62, ISLA.esquina + 0.62, 0.04, 0.35, laton, SALA.alto - 0.55));
@@ -648,7 +650,7 @@ export function restaurante(): THREE.Group {
   });
   // Arched windows of black steel on the south wall.
   const acero = std(0x1a1a1a, { metalness: 0.5, roughness: 0.4 });
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (o.ventanales ? 0 : 4); i++) {
     const x = -7.5 + i * 5;
     const w = new THREE.Group();
     w.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.6), new THREE.MeshBasicMaterial({ color: 0xd8e4ea })).translateY(1.9));
@@ -667,7 +669,7 @@ export function restaurante(): THREE.Group {
   // Wood shelving with blue-and-white porcelain on the north wall.
   const estante = new THREE.Group();
   const madera = std(0xd8b98d, { roughness: 0.7 });
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < (o.ventanales ? 0 : 6); i++) {
     const x = -9 + i * 3.6;
     for (const y of [0.9, 1.6, 2.3, 3.0]) estante.add(bx(3.2, 0.04, 0.4, madera, x, y, SALA.z0 + 0.3));
     for (const dx of [-1.6, 1.6]) estante.add(bx(0.05, 3.2, 0.4, madera, x + dx, 1.9, SALA.z0 + 0.3));
@@ -687,7 +689,7 @@ export function restaurante(): THREE.Group {
     g.add(copa);
   }
   // Light: warm, soft.
-  g.add(new THREE.HemisphereLight(0xfff3e0, 0x6b5a48, 0.9));
+  if (!o.ventanales) g.add(new THREE.HemisphereLight(0xfff3e0, 0x6b5a48, 0.9));
   const c1 = new THREE.PointLight(0xffe2b0, 25, 14, 1.4);
   c1.position.set(0, 3.4, 0);
   const c2 = new THREE.PointLight(0xffe2b0, 18, 14, 1.4);

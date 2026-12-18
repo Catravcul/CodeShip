@@ -19,6 +19,7 @@ sun.position.set(-4, 3, -6);
 scene.add(sun);
 const d = new DragonSabana(rondaDragonSabana());
 scene.add(d.root);
+await d.listo;
 d.update(t, new THREE.Vector3(-0.6, 0.15, -0.78).normalize(), new THREE.Vector3(6, 0, 8));
 d.root.position.set(0, 0, 0);
 d.root.rotation.set(0, 0, 0);

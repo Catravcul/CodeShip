@@ -118,13 +118,24 @@ tres pares de colmillos (el grande de marfil, los otros oscuros); patas gruesas,
 más larga y gruesa, colgando y enroscada en la punta, con flecos grandes. Para que la punta del ala no baje al llano con
 el ala más larga, su aletazo y su alabeo son más cortos y planea con más diedro.
 
+**Ronda 3 (2026-12-18, Berón: «¿puedes utilizar Blender en este PC para crear el dragón de la sabana?»)**: el dragón ya
+no se dibuja con código de Three.js sino que es un **modelo de Blender** (`public/modelos/dragon-sabana.glb`, 24 000
+vértices, 2,5 MB) construido por un script (`tools/blender/dragon_sabana.py`), con texturas propias (corteza: color y
+relieve de placas cuarteadas, líquenes y musgo; membrana dorada con venas), esqueleto de 54 huesos (espina, cuello,
+cabeza, trompa, orejas, alas con cuatro dedos, patas, cola) y un aleteo («aleteo») para verlo en Blender. En el juego
+los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), como antes. Para rehacerlo:
+`blender -b --factory-startup --python tools/blender/dragon_sabana.py -- public/modelos/dragon-sabana.glb [dragon.blend] [carpeta-de-capturas]`.
+
 | Qué | Dónde |
 | --- | --- |
+| El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |
 | Datos y fuentes, talla | `src/modules/lengai/data/dragon-sabana.ts` |
 | Su ronda (fuera de la tormenta, ala sobre el llano, baile) | `src/modules/lengai/domain/guardian.ts` (+ prueba) |
-| El dibujo y su animación | `src/adapters/three/dragon-sabana.ts` |
+| La carga del modelo y su animación (huesos) | `src/adapters/three/dragon-sabana.ts` |
 | Galería a tamaño real (`view=foto`: el ángulo de la imagen) | `npx vite`, luego `/tools/dragon-sabana/?view=three\|side\|top\|front\|under\|head&t=30` |
 
 ![El dragón guardián sobre las acacias al atardecer, desde el bosque de acacias](../screenshots/lengai-dragon-acacias.jpg)
 
 ![Ronda 2: la imagen de Berón, la galería en el mismo ángulo y de perfil](../screenshots/lengai-dragon-vistas.jpg)
+
+![Ronda 3: el modelo de Blender, desde abajo como en la imagen](../screenshots/lengai-dragon-blender.jpg)

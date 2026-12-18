@@ -17,6 +17,18 @@ const tagOf = (b: HTMLButtonElement, place: string): RetoTag => {
   return { palabra: b.dataset.palabra, id: /^(chore|brazo):/.test(act) ? act : undefined, title: label(b), place };
 };
 
+/**
+ * The card's button as it is now. A card draws itself again when what it says changes (in the cuartel when the trainer
+ * on shift comes or goes, aerial-sanctuary.ts renderCard): a button taken when the choice opened is then out of the
+ * page and its click reached nobody (PX-47 on CI run 50228426346: «Practicar el acople» did nothing). The same button
+ * is found again by what it does; a greyed one is not tapped.
+ */
+export function vivo(card: HTMLElement, b: HTMLButtonElement): HTMLButtonElement | undefined {
+  if (b.isConnected) return b;
+  const same = [...card.querySelectorAll<HTMLButtonElement>(RETO_ACTS)].find((n) => n.dataset.act === b.dataset.act && n.dataset.reto === b.dataset.reto);
+  return same && !same.disabled ? same : undefined;
+}
+
 /** The cards of a machine or an area she is at, in every vehicle (walk-room.ts, station-interior.ts). */
 const CARD = ".cab-machine";
 
@@ -64,7 +76,7 @@ export class MachinePanel {
       title: label(b),
       detail: b.dataset.detail ?? text(".cm-who") ?? text(".cm-head small") ?? "",
       ...(b.disabled ? { locked: b.dataset.why ?? text(".cm-why") ?? "No disponible ahora" } : {}),
-      run: () => b.click(),
+      run: () => vivo(card, b)?.click(),
     }));
     const others = [...card.querySelectorAll<HTMLButtonElement>("button")].filter((b) => !b.disabled && !retos.includes(b));
     if (others.length) options.push({ title: "Ver la máquina", detail: others.map(label).join(" · "), run: () => this.set(true) });

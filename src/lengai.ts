@@ -14,6 +14,8 @@ import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaLengai } from "./lengai-fauna";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
+import { DragonSabana } from "./adapters/three/dragon-sabana";
+import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
 import { Hierba, acaciasArte, baobabArte, charcaArte, detalleSeccion, discoSol, hogaresArte, kopjesArte, lejosArte, madrigueraArte, sueloArte, termiterosArte, volcanArte } from "./adapters/three/lengai-arte";
 
 /**
@@ -106,6 +108,12 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   abrir(seccion);
   aplicarEstacion(estacion);
 
+  // --- Its guardian (Berón 2026-12-18): the savanna dragon at the protectors' size, dancing its round outside the dust
+  // storm (lengai/domain/guardian.ts; adapters/three/dragon-sabana.ts). ---
+  const dragon = new DragonSabana(rondaDragonSabana());
+  scene.add(dragon.root);
+  const solV = new THREE.Vector3();
+
   // --- The barrier: the savanna's own storm (Berón 17:34, the pole: «la barrera debería ser la ventisca»), the dust storm
   // at the edge (protecciones.ts LIMITE_LENGAI): it pushes her back harder the nearer she gets and never lets her reach
   // the edge, on the ground and in the air (it has a roof: a sphere), and the dust fills the screen. ---
@@ -138,6 +146,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   const SITIOS: Sitio[] = [
     ...SECCIONES_LENGAI.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 30, cat: "Secciones" })),
     ...KOPJES.map((k) => ({ id: `kopje:${k.id}`, label: k.nombre, desc: `Granito de ${Math.round(k.alto)} m, con sus bloques redondeados`, x: k.x, z: k.z, r: k.r + 12, cat: "Lugares" })),
+    { id: "guardian", label: "El dragón guardián", desc: "El guardián de la sabana, a la talla de los protectores (3,6 km de la trompa a la cola, 3,9 km de alas): cabeza de elefante con colmillos y cuernos de búfalo, orejas abiertas como una gola, piel de corteza de acacia con musgo y hierba roja, alas ámbar que se encienden a contraluz. Baila su ronda por fuera de la tormenta de polvo", x: 0, z: 0, r: 1, cat: "Personajes" },
     { id: "lugar:baobab", label: "El baobab", desc: `Un tronco de ${Math.round(BAOBAB.radioTronco * 2)} m de ancho (×2): sin hojas en la seca, con la corteza arrancada por los elefantes`, x: BAOBAB.x, z: BAOBAB.z, r: 30, cat: "Lugares" },
     { id: "lugar:madriguera", label: "La madriguera de las hienas", desc: "El montículo con sus seis bocas", x: MADRIGUERA.x, z: MADRIGUERA.z, r: 40, cat: "Lugares" },
     { id: "lugar:termitero", label: "El termitero del guepardo", desc: "La atalaya desde la que mira la llanura", x: TERMITEROS[0]!.x, z: TERMITEROS[0]!.z, r: 45, cat: "Lugares" },
@@ -178,6 +187,8 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       disco.frame(cam, solAhora.dir, solAhora.altura);
       charca.frame(scene.background as THREE.Color);
       volcan.frame(t);
+      solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z);
+      dragon.update(t, solV, cam);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.03 - NIEBLA) * calima;
@@ -214,6 +225,18 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         hora = SALTO_HORA[id]!;
         return;
       }
+      if (id === "guardian") {
+        // Up in the air at the side of the plain nearest its head (inside the dust storm's roof), looking at it.
+        const c = dragon.cabezaEn();
+        const a = Math.atan2(c.z, c.x);
+        const x = Math.cos(a) * 380;
+        const z = Math.sin(a) * 380;
+        paseo.despegar();
+        paseo.poner(x, z, Math.atan2(-(c.x - x), -(c.z - z)));
+        paseo.y = 260;
+        paseo.pitch = Math.atan2(c.y - 260, Math.hypot(c.x - x, c.z - z));
+        return;
+      }
       const s = SITIOS.find((q) => q.id === id);
       if (!s) return;
       ponerJunto(s.x, s.z, s.r);
@@ -236,7 +259,10 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         return estacion.id;
       },
       fijarHora: (h: number) => void (hora = h),
+      /** Moves the scene's clock on (the guardian's round with it), for the live checks. */
+      avanzar: (s: number) => void (t += s),
       fauna,
+      dragon,
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({

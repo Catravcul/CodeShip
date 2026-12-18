@@ -81,3 +81,44 @@ Como la ventisca del polo (Berón 17:34: la barrera es la tormenta propia del es
 selva): hacia el borde se levantan remolinos de polvo de ceniza y detrás el muro pardo de la tormenta, que empuja de
 vuelta cada vez más fuerte y nunca deja llegar al borde; tiene techo (a 400 m, sobre el kopje grande), así que es una
 esfera también hacia arriba. El polvo tapa la pantalla (`TormentaPantalla`, tipo arena) y el aire se vuelve ocre.
+
+## El dragón guardián (2026-12-18)
+
+Berón 2026-12-18: «Crea a detalle el dragón para que sea guardián de la sabana», con su imagen
+([referencias/dragon-sabana.jpg](referencias/dragon-sabana.jpg)). Un dragón de cuatro patas y alas de murciélago hecho de
+la sabana, a la talla de los protectores (la anaconda: 3,6 km de la trompa a la cola, 3,9 km de alas):
+
+- **Cabeza de elefante africano**: cráneo alto y abombado, trompa anillada que se enrosca y se mece con sus dos «dedos» y
+  las narinas, dos colmillos de marfil de 1,9 m, los **cuernos del búfalo cafre** (base ancha en la frente, hacia fuera,
+  arriba y atrás, las puntas hacia delante), dos pares de cuernos menores en las mejillas, una cresta de lascas y hierba
+  entre los cuernos, y las **orejas** enormes (con la forma del mapa de África) abiertas como una gola con el borde de
+  púas; las agita, más deprisa cuando juega. Ojos ámbar con la cara alegre común (`cara-expresiva.ts`).
+- **Piel de corteza de acacia de parasol**: placas cuarteadas a lo largo, líquenes y musgo en el lomo (textura dibujada
+  una vez); por el lomo y la cola **lascas de corteza y matas de hierba roja** (*Themeda triandra*) agostada; la cola,
+  con flecos de lascas y un abanico al final, se ondula y se enrosca en la punta como en la imagen.
+- **Cuatro patas** de corteza con rodillas nudosas y cuatro garras ganchudas; las delanteras cuelgan hacia delante, las
+  traseras van atrás.
+- **Alas de murciélago**: brazo, antebrazo con púas en el borde, el pulgar libre con su garra y cuatro dedos; la
+  membrana ámbar con venas, festoneada entre las puntas y hasta el flanco, **se enciende a contraluz** cuando el sol bajo
+  está detrás.
+- **Su guardia es un baile** (la ronda común `estadoDragon` con `BaileRonda`): alrededor de la sabana **por fuera de la
+  tormenta de polvo** (calculado de `LIMITE_LENGAI`), bajo como en la imagen pero con la punta del ala siempre sobre la
+  llanura; las olas solo suben y en las crestas rueda con las alas recogidas o hace la reverencia del perro; descansa
+  planeando dormido más alto. En el Mapa: «Personajes» → «El dragón guardián» la sube a 260 m mirándolo.
+
+Su cuerpo vuela como el dragón del 3 (la masa, el ala y el aleteo del *Quetzalcoatlus*). Real: las piezas de elefante,
+búfalo, acacia y hierba (fuentes en `FUENTES_DRAGON_SABANA`); ficción: que sea un dragón, su tamaño y que guarde la sabana.
+Nuestro: que ronde por fuera de la barrera (como la anaconda de la selva por encima de la suya).
+
+| Qué | Dónde |
+| --- | --- |
+| Datos y fuentes, talla | `src/modules/lengai/data/dragon-sabana.ts` |
+| Su ronda (fuera de la tormenta, ala sobre el llano, baile) | `src/modules/lengai/domain/guardian.ts` (+ prueba) |
+| El dibujo y su animación | `src/adapters/three/dragon-sabana.ts` |
+| Galería a tamaño real | `npx vite`, luego `/tools/dragon-sabana/?view=three\|side\|top\|front\|under\|head&t=30` |
+
+![El dragón guardián sobre las acacias al atardecer, desde el bosque de acacias](../screenshots/lengai-dragon-acacias.jpg)
+
+![Desde «Personajes» → «El dragón guardián»: delante del Ol Doinyo Lengai](../screenshots/lengai-dragon-volcan.jpg)
+
+![Galería: tres cuartos, perfil, desde arriba y la cabeza](../screenshots/lengai-dragon-vistas.jpg)

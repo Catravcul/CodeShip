@@ -110,15 +110,21 @@ Su cuerpo vuela como el dragón del 3 (la masa, el ala y el aleteo del *Quetzalc
 búfalo, acacia y hierba (fuentes en `FUENTES_DRAGON_SABANA`); ficción: que sea un dragón, su tamaño y que guarde la sabana.
 Nuestro: que ronde por fuera de la barrera (como la anaconda de la selva por encima de la suya).
 
+**Ronda 2 (2026-12-18, Berón: «El dragón de la sabana está muy diferente»)**, rehecho comparando capturas con la imagen en
+su mismo ángulo: cuerpo macizo y jorobado de verde oliva (antes, un lagarto fino casi negro), cuello corto y vuelo con el
+morro alto; alas de 17 m (ficción, de la imagen; antes 12) doradas y luminosas, en V y barridas hacia atrás, con los
+dedos abiertos y la membrana hasta la cadera; gola de corteza tras la cabeza, los cuernos en media luna hacia delante y
+tres pares de colmillos (el grande de marfil, los otros oscuros); patas gruesas, las delanteras hacia delante; la cola,
+más larga y gruesa, colgando y enroscada en la punta, con flecos grandes. Para que la punta del ala no baje al llano con
+el ala más larga, su aletazo y su alabeo son más cortos y planea con más diedro.
+
 | Qué | Dónde |
 | --- | --- |
 | Datos y fuentes, talla | `src/modules/lengai/data/dragon-sabana.ts` |
 | Su ronda (fuera de la tormenta, ala sobre el llano, baile) | `src/modules/lengai/domain/guardian.ts` (+ prueba) |
 | El dibujo y su animación | `src/adapters/three/dragon-sabana.ts` |
-| Galería a tamaño real | `npx vite`, luego `/tools/dragon-sabana/?view=three\|side\|top\|front\|under\|head&t=30` |
+| Galería a tamaño real (`view=foto`: el ángulo de la imagen) | `npx vite`, luego `/tools/dragon-sabana/?view=three\|side\|top\|front\|under\|head&t=30` |
 
 ![El dragón guardián sobre las acacias al atardecer, desde el bosque de acacias](../screenshots/lengai-dragon-acacias.jpg)
 
-![Desde «Personajes» → «El dragón guardián»: delante del Ol Doinyo Lengai](../screenshots/lengai-dragon-volcan.jpg)
-
-![Galería: tres cuartos, perfil, desde arriba y la cabeza](../screenshots/lengai-dragon-vistas.jpg)
+![Ronda 2: la imagen de Berón, la galería en el mismo ángulo y de perfil](../screenshots/lengai-dragon-vistas.jpg)

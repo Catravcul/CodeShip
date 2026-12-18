@@ -51,7 +51,7 @@ function corteza(): { map?: THREE.Texture; bump?: THREE.Texture } {
   const H = 1024;
   let k = 1;
   const color = lienzo(W, H, (c) => {
-    c.fillStyle = "#6b5d4c";
+    c.fillStyle = "#7c7a5a";
     c.fillRect(0, 0, W, H);
     // Plates: long lighter strips, each a little different.
     for (let i = 0; i < 70; i++) {
@@ -60,7 +60,7 @@ function corteza(): { map?: THREE.Texture; bump?: THREE.Texture } {
       const w = 10 + hash(k++) * 34;
       const h = 60 + hash(k++) * 200;
       const g = 85 + hash(k++) * 40;
-      c.fillStyle = `rgb(${g + 18},${g + 6},${g - 12})`;
+      c.fillStyle = `rgb(${g + 14},${g + 18},${g - 6})`;
       c.globalAlpha = 0.55;
       c.beginPath();
       c.ellipse(x, y, w / 2, h / 2, (hash(k++) - 0.5) * 0.15, 0, TAU);
@@ -146,9 +146,9 @@ function membrana(): THREE.Texture | undefined {
   let k = 7;
   const cv = lienzo(S, S, (c) => {
     const g = c.createLinearGradient(0, 0, 0, S);
-    g.addColorStop(0, "#9a4a1c");
-    g.addColorStop(0.55, "#d27a2c");
-    g.addColorStop(1, "#f2b55a");
+    g.addColorStop(0, "#a8701e");
+    g.addColorStop(0.55, "#e2aa4c");
+    g.addColorStop(1, "#ffe2a4");
     c.fillStyle = g;
     c.fillRect(0, 0, S, S);
     // Mottling, like a dry leaf.
@@ -270,6 +270,41 @@ function oreja(alto: number): THREE.BufferGeometry {
   const m = mergeGeometries([g.index ? g.toNonIndexed() : g, ...puntas.slice(1)]);
   m.computeVertexNormals();
   return m;
+}
+
+/** The frill: a broad fan of bark (half an ellipse, its rim scalloped and spiked), its face +z, its foot at the origin. */
+function golaGeo(): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  const W = 1.25;
+  const H = 1.25;
+  s.moveTo(-W * 0.55, 0);
+  const n = 11;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (1 - i / n);
+    const pico = i % 2 === 0 ? 1.13 : 0.96;
+    s.lineTo(Math.cos(a) * W * pico, Math.sin(a) * H * pico + 0.25);
+  }
+  s.lineTo(W * 0.55, 0);
+  s.lineTo(-W * 0.55, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 4 });
+  // Cupped forward a little, like a shield, with ridges radiating from its foot.
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const y = p.getY(i);
+    const r = Math.hypot(x, y);
+    const a = Math.atan2(y, x);
+    p.setZ(i, p.getZ(i) + 0.18 * r * r + 0.04 * Math.sin(a * 14) * r);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function matGolaDe(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  const g = m.clone();
+  g.side = THREE.DoubleSide;
+  g.color.setHex(0xb4b484);
+  return g;
 }
 
 /** A bark shard: a flat four-sided blade, pointing +y, its broad face along z. */
@@ -448,21 +483,21 @@ function brotar(im: THREE.InstancedMesh, piel: Piel, brotes: readonly Brote[]): 
 // ── The dragon ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Its spine at rest (life metres, +z forward): nape, neck, chest, belly, hips, then the tail. */
-const CUELLO: readonly THREE.Vector3[] = [V(0, 0.9, 2.45), V(0, 0.62, 1.95), V(0, 0.3, 1.35)];
-const TRONCO: readonly THREE.Vector3[] = [V(0, 0.08, 0.6), V(0, 0, -0.3), V(0, 0.04, -1.2), V(0, 0.08, -1.9)];
+const CUELLO: readonly THREE.Vector3[] = [V(0, 1.55, 1.85), V(0, 1.25, 1.35), V(0, 0.85, 0.85)];
+const TRONCO: readonly THREE.Vector3[] = [V(0, 0.4, 0.25), V(0, 0.05, -0.45), V(0, -0.2, -1.1), V(0, -0.4, -1.65)];
 const N_COLA = 12;
-const COLA_M = 5.4;
+const COLA_M = 7;
 /** Sections along the whole spine (v from the nape, 0, to the tail's tip, 1): the neck, the elephant chest, the tail. */
 const SECCION: readonly [number, Seccion][] = [
-  [0, { w: 0.5, arriba: 0.5, abajo: 0.55 }],
-  [0.08, { w: 0.65, arriba: 0.62, abajo: 0.75 }],
-  [0.16, { w: 0.85, arriba: 0.75, abajo: 1.05 }],
-  [0.25, { w: 0.95, arriba: 0.8, abajo: 1.15 }],
-  [0.34, { w: 0.88, arriba: 0.72, abajo: 1.0 }],
-  [0.42, { w: 0.72, arriba: 0.62, abajo: 0.7 }],
-  [0.5, { w: 0.5, arriba: 0.45, abajo: 0.47 }],
-  [0.7, { w: 0.24, arriba: 0.22, abajo: 0.22 }],
-  [0.9, { w: 0.09, arriba: 0.08, abajo: 0.08 }],
+  [0, { w: 0.85, arriba: 0.85, abajo: 0.9 }],
+  [0.07, { w: 1.3, arriba: 1.25, abajo: 1.35 }],
+  [0.15, { w: 1.65, arriba: 1.6, abajo: 1.75 }],
+  [0.24, { w: 1.65, arriba: 1.35, abajo: 1.8 }],
+  [0.32, { w: 1.35, arriba: 1.05, abajo: 1.4 }],
+  [0.39, { w: 0.95, arriba: 0.8, abajo: 0.9 }],
+  [0.47, { w: 0.6, arriba: 0.55, abajo: 0.55 }],
+  [0.7, { w: 0.36, arriba: 0.33, abajo: 0.33 }],
+  [0.9, { w: 0.12, arriba: 0.1, abajo: 0.1 }],
   [1, { w: 0.02, arriba: 0.02, abajo: 0.02 }],
 ];
 
@@ -476,15 +511,16 @@ function seccionEn(v: number, aire = 1): Seccion {
       const lerp = (p: number, q: number) => p + (q - p) * s;
       // (It breathes: the chest swells a little.)
       const pecho = v > 0.1 && v < 0.42 ? aire : 1;
-      return { w: lerp(a.w, b.w) * pecho, arriba: lerp(a.arriba, b.arriba) * pecho, abajo: lerp(a.abajo, b.abajo) * pecho };
+      const k2 = v < 0.45 ? 1.15 : 1;
+      return { w: lerp(a.w, b.w) * pecho * k2, arriba: lerp(a.arriba, b.arriba) * pecho * k2, abajo: lerp(a.abajo, b.abajo) * pecho * k2 };
     }
   }
   return SECCION[SECCION.length - 1]![1];
 }
 
 const COLORES = {
-  corteza: 0x8a7a64,
-  musgo: 0x6f8a3a,
+  corteza: 0xb4ae84,
+  musgo: 0x86a446,
   vientre: 0xb8a582,
   cuerno: 0x3a2e22,
   cuernoPunta: 0xd9c8a2,
@@ -495,23 +531,23 @@ const COLORES = {
   hierba: 0xc89a48,
   hierbaRoja: 0xa8582e,
   ojo: 0xd89a2a,
-  oreja: 0xd8b090,
+  oreja: 0xb4ae84,
   boca: 0x5a3a34,
 } as const;
 
 /** The wing's bones (life m): arm, forearm and four fingers (each two phalanges), and how they spread when open. */
 const ALA = {
-  hombro: V(0.62, 0.62, 0.55),
-  brazo: 1.05,
-  antebrazo: 1.6,
+  hombro: V(1.1, 1.55, 0.5),
+  brazo: 1.7,
+  antebrazo: 2.5,
   dedos: [
-    { l: 3.0, abre: 0.2 },
-    { l: 2.7, abre: 0.6 },
-    { l: 2.2, abre: 1.0 },
-    { l: 1.7, abre: 1.4 },
+    { l: 4.8, abre: 0.0 },
+    { l: 4.5, abre: 0.5 },
+    { l: 4.0, abre: 1.0 },
+    { l: 3.4, abre: 1.55 },
   ],
   /** Where the membrane meets the flank, behind the wing (by the hips). */
-  flanco: V(0.66, 0.1, -1.55),
+  flanco: V(0.9, -0.1, -2.3),
 } as const;
 
 interface AlaVista {
@@ -565,14 +601,18 @@ export class DragonSabana {
     this.root.name = "dragon-sabana";
     this.root.rotation.order = "YXZ";
     this.cuerpo.scale.setScalar(ESCALA_DRAGON_SABANA);
+    // Flying nose up, its chest and head high and its tail hanging (the picture).
+    this.cuerpo.rotation.x = -0.22;
     this.root.add(this.cuerpo);
     const tex = corteza();
-    const matCorteza = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, ...(tex.map ? { map: tex.map } : {}), ...(tex.bump ? { bumpMap: tex.bump, bumpScale: 3 } : {}) });
-    const matCortezaLisa = new THREE.MeshStandardMaterial({ color: COLORES.corteza, roughness: 0.95, ...(tex.map ? { map: tex.map } : {}), ...(tex.bump ? { bumpMap: tex.bump, bumpScale: 3 } : {}) });
+    // (A warm glow from its own bark, so its shaded side reads olive and grey as in the picture's evening light, not black.)
+    const brillo = tex.map ? { emissive: 0x6a6448, emissiveMap: tex.map, emissiveIntensity: 0.55 } : { emissive: 0x24221a };
+    const matCorteza = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, ...brillo, ...(tex.map ? { map: tex.map } : {}), ...(tex.bump ? { bumpMap: tex.bump, bumpScale: 3 } : {}) });
+    const matCortezaLisa = new THREE.MeshStandardMaterial({ color: COLORES.corteza, roughness: 0.95, ...brillo, ...(tex.map ? { map: tex.map } : {}), ...(tex.bump ? { bumpMap: tex.bump, bumpScale: 3 } : {}) });
     const matCuerno = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
     const matPua = new THREE.MeshStandardMaterial({ color: COLORES.cuerno, roughness: 0.6 });
     const veta = membrana();
-    this.matMembrana = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.75, emissive: 0xff7a1e, emissiveIntensity: 0.15, ...(veta ? { map: veta, emissiveMap: veta } : { color: 0xd27a2c }) });
+    this.matMembrana = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.75, emissive: 0xffc070, emissiveIntensity: 0.6, ...(veta ? { map: veta, emissiveMap: veta } : { color: 0xd27a2c }) });
 
     // --- Its body: one skin from the nape to the tail's tip ---
     const musgo = new THREE.Color(COLORES.musgo);
@@ -607,7 +647,7 @@ export class DragonSabana {
         for (const s of [-1, 1]) this.brotesLasca.push({ i, th: Math.PI / 2 - s * (0.55 + 0.2 * hash(i)), tam: V(0.25, 0.3 + 0.15 * hash(i + 9), 0.25), inclina: 0.7, abre: -s * 0.5 });
       // The tail's fringe: shards out of both sides.
       if (v > 0.48 && i % 4 === 2)
-        for (const s of [-1, 1]) this.brotesLasca.push({ i, th: s > 0 ? 0 : Math.PI, tam: V(0.22, 0.38 * (1.15 - v) + 0.08, 0.22), inclina: 0.9, abre: 0 });
+        for (const s of [-1, 1]) this.brotesLasca.push({ i, th: s > 0 ? 0 : Math.PI, tam: V(0.4, 0.75 * (1.15 - v) + 0.15, 0.4), inclina: 0.9, abre: 0 });
       // Grass tufts between the shards, on the neck, back and the tail's root.
       if (v < 0.62)
         for (const d of [-0.32, 0.32]) this.brotesMata.push({ i, th: Math.PI / 2 + d + 0.1 * (hash(i * 3) - 0.5), tam: V(0.5, 0.45 + 0.3 * hash(i), 0.5), inclina: 0.35, abre: d * 0.8 });
@@ -680,7 +720,8 @@ export class DragonSabana {
     const matOreja = new THREE.MeshStandardMaterial({ color: COLORES.oreja, roughness: 0.9, side: THREE.DoubleSide, ...(tex.map ? { map: tex.map } : {}), ...(tex.bump ? { bumpMap: tex.bump, bumpScale: 2 } : {}) });
     for (const s of [-1, 1] as const) {
       const bisagra = new THREE.Group();
-      bisagra.position.set(s * 0.42, 0.32, 0.05);
+      bisagra.position.set(s * 0.45, 0.25, 0.05);
+      bisagra.scale.setScalar(0.6);
       const m = new THREE.Mesh(geoOreja, matOreja);
       // Its outline drawn in x (out) and y (up): turned to stand behind the head, the outer face forward-out.
       m.rotation.set(0, Math.PI / 2, 0);
@@ -693,27 +734,35 @@ export class DragonSabana {
       this.orejas.push(pliega);
     }
     const matMarfil = matCuerno;
+    // The frill behind the horns (the picture's: a triceratops' shield of bark, its rim spiked), tilted back.
+    const gola = new THREE.Mesh(golaGeo(), matGolaDe(matCortezaLisa));
+    gola.position.set(0, 0.3, -0.25);
+    gola.rotation.x = -0.7;
+    gola.scale.setScalar(1.15);
+    H.add(gola);
     // The buffalo's horns: a broad boss on the brow, sweeping out, up and back, the tips turning forward.
     const hb = DRAGON_SABANA_REAL.cuernoM.value;
     for (const s of [-1, 1] as const) {
-      const ps = [V(s * 0.18, 0.5, 0.25), V(s * 0.55, 0.68, 0.1), V(s * 0.82, 1.1 * hb, -0.2), V(s * 0.75, 1.55 * hb, -0.1), V(s * 0.55, 1.75 * hb, 0.3)];
-      H.add(new THREE.Mesh(cuerno(ps, 0.21, 0.015, COLORES.cuerno, COLORES.cuernoPunta, 7), matCuerno));
+      // (Big as in the picture: a crescent up from the brow, out and back, its tip turning forward over the face.)
+      const ps = [V(s * 0.22, 0.5, 0.32), V(s * 0.5, 0.9 * hb, 0.3), V(s * 0.6, 1.45 * hb, 0.25), V(s * 0.5, 1.85 * hb, 0.5), V(s * 0.3, 1.95 * hb, 0.9)];
+      H.add(new THREE.Mesh(cuerno(ps, 0.25, 0.016, COLORES.cuerno, COLORES.cuernoPunta, 7), matCuerno));
       // The boss: the horns' fused base across the brow.
       const jefe = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10), matCuerno.clone());
       (jefe.material as THREE.MeshStandardMaterial).vertexColors = false;
       (jefe.material as THREE.MeshStandardMaterial).color.setHex(0x4a3c2c);
-      jefe.scale.set(0.22, 0.1, 0.2);
-      jefe.position.set(s * 0.2, 0.5, 0.24);
+      jefe.scale.set(0.24, 0.12, 0.22);
+      jefe.position.set(s * 0.22, 0.5, 0.24);
       H.add(jefe);
-      // The great tusks: out of the upper jaw, down and forward, curving up at the ivory tips.
+      // Four pairs of tusks fanning out of the face, one over another (the picture's): the lowest the great ivory one,
+      // down and forward and up at the tip; the higher ones shorter, more forward and up.
       const tl = DRAGON_SABANA_REAL.colmilloM.value / 1.9;
-      const pc = [V(s * 0.22, -0.32, 0.62), V(s * 0.3, -0.62, 0.95 * tl), V(s * 0.36, -0.72, 1.45 * tl), V(s * 0.32, -0.45, 1.95 * tl), V(s * 0.22, -0.05, 2.15 * tl)];
-      H.add(new THREE.Mesh(cuerno(pc, 0.1, 0.022, COLORES.marfilBase, COLORES.marfil), matMarfil));
-      // Two pairs of lesser horns on the cheeks, hooked forward and up (the picture's many tusks).
-      const m1 = [V(s * 0.46, -0.12, 0.42), V(s * 0.72, -0.18, 0.7), V(s * 0.8, 0.02, 1.05), V(s * 0.7, 0.28, 1.2)];
-      const m2 = [V(s * 0.4, -0.3, 0.3), V(s * 0.62, -0.48, 0.55), V(s * 0.68, -0.42, 0.88), V(s * 0.6, -0.22, 1.02)];
-      H.add(new THREE.Mesh(cuerno(m1, 0.07, 0.01, COLORES.cuerno, COLORES.cuernoPunta, 4), matCuerno));
-      H.add(new THREE.Mesh(cuerno(m2, 0.055, 0.01, COLORES.cuerno, COLORES.cuernoPunta, 3), matCuerno));
+      [1.9, 1.35, 0.95].forEach((L0, j) => {
+        const L = L0 * tl;
+        const o = V(s * (0.26 + 0.08 * j), -0.36 + 0.2 * j, 0.6 - 0.08 * j);
+        const at = (dx: number, dy: number, dz: number) => o.clone().add(V(s * dx * L, dy * L, dz * L));
+        const pc = [o, at(0.1, -0.3 + 0.08 * j, 0.32), at(0.17, -0.28 + 0.1 * j, 0.72), at(0.13, 0.05 + 0.05 * j, 1.0), at(0.03, 0.42, 0.95)];
+        H.add(new THREE.Mesh(cuerno(pc, 0.06 + 0.13 * (L0 / 1.9), 0.025, j === 0 ? COLORES.marfilBase : COLORES.cuerno, j === 0 ? COLORES.marfil : 0x7a6a54, j === 0 ? 0 : 3), matMarfil));
+      });
     }
     // The crest between the horns: a fan of shards and tufts, the picture's mane.
     const crestaG: THREE.BufferGeometry[] = [];
@@ -779,7 +828,8 @@ export class DragonSabana {
     for (const delante of [true, false])
       for (const s of [-1, 1] as const) {
         const cadera = new THREE.Group();
-        cadera.position.set(s * 0.68, delante ? -0.45 : -0.3, delante ? 0.85 : -1.35);
+        cadera.position.set(s * 1.1, delante ? -0.3 : -0.65, delante ? 0.65 : -1.3);
+        cadera.scale.set(2.1, 1.35, 2.1);
         const muslo = new THREE.Mesh(miembro(delante ? 0.78 : 0.9, delante ? 0.27 : 0.32, 0.19), matCortezaLisa);
         const rodilla = new THREE.Group();
         rodilla.position.y = delante ? -0.78 : -0.9;
@@ -815,12 +865,12 @@ export class DragonSabana {
       const hombro = new THREE.Group();
       hombro.rotation.order = "ZYX";
       hombro.position.set(s * ALA.hombro.x, ALA.hombro.y, ALA.hombro.z);
-      hombro.add(new THREE.Mesh(hueso(ALA.brazo, 0.2, 0.13, s), matCortezaLisa));
+      hombro.add(new THREE.Mesh(hueso(ALA.brazo, 0.32, 0.22, s), matCortezaLisa));
       const codo = new THREE.Group();
       codo.rotation.order = "ZYX";
       codo.position.x = s * ALA.brazo;
       codo.add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), matCortezaLisa));
-      codo.add(new THREE.Mesh(hueso(ALA.antebrazo, 0.13, 0.09, s), matCortezaLisa));
+      codo.add(new THREE.Mesh(hueso(ALA.antebrazo, 0.22, 0.15, s), matCortezaLisa));
       // Knobs along the forearm's leading edge (the picture's spiny wing edge).
       for (let k = 0; k < 5; k++) {
         const p = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 5), matPua);
@@ -840,12 +890,12 @@ export class DragonSabana {
         b.rotation.order = "ZYX";
         const l1 = d.l * 0.55;
         const l2 = d.l * 0.45;
-        b.add(new THREE.Mesh(hueso(l1, 0.075, 0.055, s), matCortezaLisa));
+        b.add(new THREE.Mesh(hueso(l1, 0.12, 0.085, s), matCortezaLisa));
         const medio = new THREE.Group();
         medio.rotation.order = "ZYX";
         medio.position.x = s * l1;
         medio.add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 6), matCortezaLisa));
-        medio.add(new THREE.Mesh(hueso(l2, 0.055, 0.018, s), matCortezaLisa));
+        medio.add(new THREE.Mesh(hueso(l2, 0.085, 0.025, s), matCortezaLisa));
         const punta = new THREE.Object3D();
         punta.position.x = s * l2;
         medio.add(punta);
@@ -913,8 +963,8 @@ export class DragonSabana {
     for (let i = 1; i <= N_COLA; i++) {
       const k = i / N_COLA;
       // Waves running down it from side to side and a little up and down; its tip curling (the picture).
-      const lado = 0.55 * Math.pow(k, 1.4) * Math.sin(TAU * 0.06 * t - i * 0.45) * (0.7 + 0.5 * juego);
-      const arriba = 0.25 * Math.pow(k, 1.5) * Math.sin(TAU * 0.045 * t - i * 0.35) - 0.35 * Math.pow(k, 2) + (k > 0.8 ? 0.9 * Math.pow((k - 0.8) / 0.2, 2) : 0);
+      const lado = 0.45 * Math.pow(k, 1.4) * Math.sin(TAU * 0.06 * t - i * 0.45) * (0.7 + 0.5 * juego);
+      const arriba = 0.25 * Math.pow(k, 1.5) * Math.sin(TAU * 0.045 * t - i * 0.35) - 1.6 * Math.pow(k, 1.6) + (k > 0.78 ? 1.3 * Math.pow((k - 0.78) / 0.22, 2) : 0);
       out.push(V(raiz.x + lado, raiz.y + arriba, raiz.z - k * COLA_M));
     }
     return out;
@@ -932,26 +982,28 @@ export class DragonSabana {
     const nuca = esp[0]!;
     const cuello = esp[1]!;
     this.cabeza.position.copy(nuca);
-    this.cabeza.quaternion.setFromUnitVectors(ADELANTE, nuca.clone().sub(cuello).add(V(0, -0.25, 0)).normalize());
+    this.cabeza.quaternion.setFromUnitVectors(ADELANTE, V(0, -0.12, 1).normalize());
+    void cuello;
     this.cabezaJuego.rotation.set(0.12 * Math.sin(TAU * 0.09 * t) * juego - 0.1, 0.25 * Math.sin(TAU * 0.04 * t + 1) * juego, 0.1 * Math.sin(TAU * 0.07 * t) * juego);
-    this.cabezaJuego.position.set(0, 0.05, 0.25);
+    this.cabezaJuego.position.set(0, 0.15, 0.35);
+    this.cabezaJuego.scale.setScalar(1.4);
     // The ears flap (an elephant fans them; at play, faster and wider) and stand out like a frill.
     this.orejas.forEach((o, i) => {
       const s = i === 0 ? -1 : 1;
-      o.rotation.y = s * (-1.0 + 0.35 * Math.sin(TAU * (0.2 + 0.25 * juego) * t + i * 0.4) * (0.4 + 0.6 * juego));
+      o.rotation.y = s * (-0.45 + 0.3 * Math.sin(TAU * (0.2 + 0.25 * juego) * t + i * 0.4) * (0.4 + 0.6 * juego));
       o.rotation.x = -0.1;
     });
     // The trunk: hanging forward and down, curling up at play, swaying.
     const tn: THREE.Vector3[] = [];
     const L = DRAGON_SABANA_REAL.trompaM.value;
-    let p = V(0, -0.15, 0.82);
-    let ang = -0.55;
+    let p = V(0, -0.2, 0.8);
+    let ang = -1.3;
     let lado = 0;
     const N = 9;
     tn.push(p.clone());
     for (let i = 1; i <= N; i++) {
       const k = i / N;
-      ang += (-0.18 + 0.32 * k * (0.5 + 0.5 * Math.sin(TAU * 0.08 * t)) * (0.4 + juego)) * 0.9;
+      ang += (0.06 + 0.22 * k * (0.5 + 0.5 * Math.sin(TAU * 0.08 * t)) * (0.4 + juego)) * 0.9;
       lado += 0.07 * Math.sin(TAU * 0.1 * t - i * 0.5) * (0.5 + juego);
       const d = L / N;
       p = p.clone().add(V(Math.sin(lado) * d * 0.5, Math.sin(ang) * d, Math.cos(ang) * d));
@@ -972,8 +1024,8 @@ export class DragonSabana {
     for (const a of this.alas) {
       const s = a.s;
       const lerp = (x: number, y: number) => x + (y - x) * pl;
-      a.hombro.rotation.set(0, s * lerp(0.3, 1.25), s * lerp(e.alas, -0.35));
-      a.codo.rotation.set(0, s * lerp(-0.6, -2.5), s * lerp(0.35 * bate, 0));
+      a.hombro.rotation.set(0, s * lerp(0.75, 1.25), s * lerp(e.alas, -0.35));
+      a.codo.rotation.set(0, s * lerp(-0.85, -2.5), s * lerp(0.35 * bate, 0));
       a.muneca.rotation.set(0, s * lerp(0.15 - 0.12 * bate, 2.2), s * lerp(0.25 * bate, 0));
       a.dedos.forEach((d, i) => {
         d.base.rotation.set(0, s * lerp(ALA.dedos[i]!.abre, 0.1 + 0.08 * i), s * lerp(0.15 * bate - 0.03, -0.05));
@@ -984,14 +1036,14 @@ export class DragonSabana {
     for (const q of this.patas) {
       const r = Math.sin(TAU * 0.08 * t + (q.delante ? 0 : 1.5) + (q.s > 0 ? 0 : 0.7));
       if (q.delante) {
-        q.cadera.rotation.set(-0.55 + 0.12 * r, 0, q.s * 0.12);
-        q.rodilla.rotation.set(0.4 + 0.1 * r, 0, 0);
+        q.cadera.rotation.set(-1.0 + 0.12 * r, 0, q.s * 0.15);
+        q.rodilla.rotation.set(0.7 + 0.1 * r, 0, 0);
         q.tobillo.rotation.set(-0.2, 0, 0);
         q.dedos.forEach((d, i) => (d.rotation.x = -0.2 + 0.25 * Math.sin(TAU * 0.1 * t + i)));
       } else {
-        q.cadera.rotation.set(1.3 + 0.08 * r, 0, q.s * 0.08);
-        q.rodilla.rotation.set(0.2, 0, 0);
-        q.tobillo.rotation.set(0.9, 0, 0);
+        q.cadera.rotation.set(0.35 + 0.08 * r, 0, q.s * 0.1);
+        q.rodilla.rotation.set(0.55, 0, 0);
+        q.tobillo.rotation.set(0.5, 0, 0);
         q.dedos.forEach((d) => (d.rotation.x = 0.3));
       }
     }
@@ -1047,8 +1099,8 @@ export class DragonSabana {
             // Scalloped between the tips (the trailing edge pulled in) and bellied a little by the air.
             const tira = Math.sin(Math.PI * (q === 0 ? u : b)) * (q === 0 ? b * b : u * u * u);
             const hacia = q === 0 ? L : Wr;
-            P.lerp(hacia, 0.16 * tira);
-            P.addScaledVector(n, a.s * 0.12 * Math.sin(Math.PI * b) * Math.sin(Math.PI * u));
+            P.lerp(hacia, 0.09 * tira);
+            P.addScaledVector(n, a.s * 0.2 * Math.sin(Math.PI * b) * Math.sin(Math.PI * u));
             a.pos.set([P.x, P.y, P.z], k * 3);
             k++;
           }
@@ -1078,7 +1130,7 @@ export class DragonSabana {
     if (sol && ojo) {
       const mira = this._w.set(e.en.x, e.en.y, e.en.z).sub(ojo).normalize();
       this.contraluz = Math.max(0, mira.dot(sol)) ** 2 * Math.max(0, Math.min(1, (0.5 - sol.y) * 2.5));
-      this.matMembrana.emissiveIntensity = 0.15 + 1.3 * this.contraluz;
+      this.matMembrana.emissiveIntensity = 0.55 + 0.9 * this.contraluz;
     }
   }
 

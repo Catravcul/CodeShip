@@ -112,6 +112,8 @@ export class DragonSabana {
             mat.emissiveMap = mat.map;
             mat.emissiveIntensity = 0.45;
           }
+          // Its irises bright under the brow's shade (they multiply their painted colours; the slit stays dark).
+          if (mat.name === "ojo") mat.color.setScalar(2.2);
           if (mat.name === "membrana") {
             mat.side = THREE.DoubleSide;
             mat.emissive = new THREE.Color(0xffd090);
@@ -136,11 +138,11 @@ export class DragonSabana {
     // No drawn mouth: its jaws stand wide open (DR-002) and the jaw bone itself plays.
     const anclas: AnclasCara = {
       ojos: [
-        { hueso: "ojo-izq", lado: -1, r: [0.07, 0.085, 0.105] },
-        { hueso: "ojo-der", lado: 1, r: [0.07, 0.085, 0.105] },
+        { hueso: "ojo-izq", lado: -1, r: [0.065, 0.08, 0.1] },
+        { hueso: "ojo-der", lado: 1, r: [0.065, 0.08, 0.1] },
       ],
     };
-    if (nodos.size === 2) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, semilla: 5 });
+    if (nodos.size === 2) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, sinArco: true, semilla: 5 });
     this.pose(this.ultimo, this.estado);
   }
 

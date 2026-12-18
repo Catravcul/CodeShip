@@ -47,3 +47,22 @@ export function rondaDragonHielo(techoArboles: number): RondaDragon {
     donde: "del polo, fuera de la ventisca",
   });
 }
+
+/**
+ * SU POSADERO (Berón 2026-12-18, «idéntico a la foto»: la foto lo muestra sentado en la nieve): en su descanso deja de
+ * planear dormido y baja a sentarse sobre su propio témpano, en su círculo y fuera de la ventisca, mirando al polo que
+ * guarda (al sur del centro, por donde se ve desde los edificios-árbol). Baja y vuelve a subir en `bajaS` s. Nuestro.
+ */
+export const POSADERO_DRAGON_HIELO = {
+  az: -Math.PI / 2,
+  bajaS: 60,
+  label: "descansa sentado en su témpano, fuera de la ventisca, mirando al polo",
+} as const;
+
+/** Where it sits (on its round's circle, at the sea's height: its floe floats there) and which way it looks (yaw, rad). */
+export function posaderoDragonHielo(r: RondaDragon): { readonly x: number; readonly z: number; readonly mira: number } {
+  const a = POSADERO_DRAGON_HIELO.az;
+  const x = r.centro.x + r.radio * Math.cos(a);
+  const z = r.centro.z + r.radio * Math.sin(a);
+  return { x, z, mira: Math.atan2(r.centro.x - x, r.centro.z - z) };
+}

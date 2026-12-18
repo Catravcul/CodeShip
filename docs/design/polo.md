@@ -198,3 +198,8 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
 - Dragón de hielo: morfología `fauna/data/morfologia/dragon-hielo.ts` (escamas azules, membranas translúcidas,
   corona y melena de esquirlas, carámbanos, ojos que brillan, aliento de escarcha) al tamaño de protector; baila su
   ronda sobre los árboles y fuera de la ventisca (`polo/data/dragon-hielo.ts`).
+- Como la foto (2026-12-18, segunda ronda): los carámbanos son un fleco aparte (`FLECO_DRAGON_HIELO`) que cuelga
+  siempre hacia abajo, vuele o esté sentado: bajo los huesos del ala, el borde libre de la membrana, la barbilla, la
+  garganta y el pecho. En su descanso baja a sentarse en su témpano (`POSADERO_DRAGON_HIELO`, al sur, fuera de la
+  ventisca, mirando al polo) en la pose de la foto (`posePosadoDragonHielo`); `DragonVista` admite `posar` para
+  cualquier volador (`pesoPosado`, aerial-sanctuary/domain/dragon.ts).

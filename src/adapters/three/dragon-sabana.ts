@@ -177,9 +177,13 @@ export class DragonSabana {
     // The jaw: a little open as it flies, wider (a happy call) when it plays.
     this.girar("quijada", [X, 0.04 + 0.12 * juego * Math.max(0, Math.sin(TAU * 0.09 * t))]);
     this.girar("pecho", [X, 0.02 * Math.sin(TAU * 0.12 * t)]);
-    // The tail (DR-011: 10.5 m in 12 bones) waves, the wave running to its tip.
-    for (let i = 1; this.huesos.has(`cola${i}`); i++) {
-      this.girar(`cola${i}`, [Y, 0.05 * Math.sin(TAU * 0.12 * t - i * 0.45) * (0.6 + juego)], [X, 0.025 * Math.sin(TAU * 0.09 * t - i * 0.4)]);
+    // The tail (DR-011: 10.5 m; DR-014: 20 bones) waves, the wave running to its tip; the per-bone swing scales
+    // with the bone count so the whole tail bends as much whatever the rig.
+    let n = 0;
+    while (this.huesos.has(`cola${n + 1}`)) n++;
+    const k = 12 / Math.max(1, n);
+    for (let i = 1; i <= n; i++) {
+      this.girar(`cola${i}`, [Y, 0.05 * k * Math.sin(TAU * 0.12 * t - i * 0.45 * k) * (0.6 + juego)], [X, 0.025 * k * Math.sin(TAU * 0.09 * t - i * 0.4 * k)]);
     }
   }
 

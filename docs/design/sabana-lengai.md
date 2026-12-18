@@ -135,6 +135,15 @@ secundarios y cuatro menores, una melena de placas de corteza en forma de hoja; 
 placas solapadas, espinas dorsales de 0,55/0,40/0,25 m y de cola, patas de 2,9 y 3,4 m con garras de 0,3–0,4 m. En la
 escena mide lo mismo que antes (la talla de los protectores); sus alas, en proporción, algo más cortas (24/18,5).
 
+**Ronda 5 (2026-12-18, Berón: «puedes seguir con las 15 secciones una por una con la lámina, comprobaciones y
+correcciones»)**: cada pieza se rehízo comparando renders ortográficos con su lámina a la misma escala (el script tiene
+un modo «pieza»: `... -- salida.glb "" capturas/ cabeza,cuello,torso,patas,cola,conjunto`, que pinta solo esa pieza en
+las vistas de su lámina). Cabeza (DR-002) de 2,80 m con hocico corto, ojos ámbar, placas en hoja y melena en abanico;
+cuernos (DR-003) con anillos de crecimiento; cuello y torso (DR-004/005) más delgados, cubiertos de filas de placas
+en hoja y escudos en el vientre; alas (DR-006/007) con codo y muñeca altos, dedos de hueso con nudillos y membrana
+naranja con red de venas; patas (DR-008/009) cubiertas de placas, dedos con falanges y garras ocre (DR-010); espinas
+de cola grandes hasta la punta (DR-011/012); cola en 20 huesos (DR-014). 65 000 vértices, 5,3 MB.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

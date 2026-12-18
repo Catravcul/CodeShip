@@ -160,7 +160,7 @@ def membrana_tex():
     n = TEX
     yy, xx = np.mgrid[0:n, 0:n] / n  # yy: root (0) -> tip (1); xx: across the panel
     nube = pnoise(n, 6, 6, 1.3, 13)
-    base = lerp(srgb((206, 128, 52)), srgb((242, 192, 120)), np.clip(0.55 + 0.6 * nube - 0.25 * np.abs(xx - 0.5) * 2, 0, 1))
+    base = lerp(srgb((196, 112, 40)), srgb((238, 178, 102)), np.clip(0.55 + 0.6 * nube - 0.25 * np.abs(xx - 0.5) * 2, 0, 1))
     vena = 0.8 * celdas(n, 7, 11, 14, 0.09) + 0.45 * celdas(n, 18, 26, 15, 0.08)
     for i in range(4):
         x0 = (i + 0.5) / 4
@@ -384,7 +384,8 @@ PLACA = (0.92, 0.86, 0.72)
 # tail 10.5), 24 m of wings (12 each, 5.3 deep), 6.8 m tall; fore leg 2.9 m, hind leg 3.4 m; main horns 1.4 m, tusks
 # 0.85 m, secondary horns 0.75 m (x4), lesser horns 0.35 m (x4); dorsal spines 0.55/0.40/0.25 m, tail spines 0.6 m.
 NC = 150
-ESPINA = ["pecho", "cuello", "cuello2", "cabeza", "vientre", "cadera"] + [f"cola{i}" for i in range(1, 13)]
+NCOLA = 20  # DR-014: the tail in 20 bones
+ESPINA = ["pecho", "cuello", "cuello2", "cabeza", "vientre", "cadera"] + [f"cola{i}" for i in range(1, NCOLA + 1)]
 
 # ── The body: one skin from the back of the head to the tail's tip ───────────────────────────────────────────────────
 CUERPO = [  # f, u, w, h
@@ -466,6 +467,17 @@ CUELLO_CAB = ("cerca", ["cuello", "cuello2", "cabeza"])
 
 def H(f, u, s=0.0):
     return P(OF + f, OU + u, s)
+
+
+# The head is modelled at H's scale, then grown about the back of the skull: DR-002 gives it 2.80 m of height with
+# its horns and mane, and DR-001 shows it about a tenth of the wingspan across.
+ESC_CAB = 1.3
+PIVOTE_CAB = H(-0.62, 0.0)
+
+
+def Hs(f, u, s=0.0):
+    """A head point where the grown head has it (for the bones, the empties and the views)."""
+    return PIVOTE_CAB + (H(f, u, s) - PIVOTE_CAB) * ESC_CAB
 
 
 def lado_th(s, elev):
@@ -553,19 +565,20 @@ def hoja(base, dirv, nrm, largo, ancho, col, grupo, cup=0.22, alza=0.12, mat=Non
     nu = (nrm - t * nrm.dot(t)).normalized()
     sd = t.cross(nu)
     filas = []
-    for i in range(5):
-        k = i / 4
+    # 4 x 3 vertices (the web model's budget): the midrib row carries the cup and the ridge.
+    for i in range(4):
+        k = i / 3
         w = max(0.004, ancho * (0.62 + 0.38 * math.sin(math.pi * min(1.0, k * 1.3))) * (1 - k) ** 0.75)
         fila = []
         cc = col if punta is None else tuple(a + (b - a) * k ** 1.3 for a, b in zip(col, punta))
-        for x in (-1, -0.5, 0, 0.5, 1):
+        for x in (-1, 0, 1):
             p = base + t * (largo * k) + sd * (x * w) + nu * (cup * w * (1 - x * x) + alza * largo * k * k + (0.25 * cup * w if x == 0 else 0))
             fila.append(M.vert(p, cc, grupo))
         filas.append(fila)
-    for i in range(4):
-        for j in range(4):
+    for i in range(3):
+        for j in range(2):
             a, b, e, d = filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i + 1][j]
-            M.cara([a, b, e, d], [(j / 4, i / 4), ((j + 1) / 4, i / 4), ((j + 1) / 4, (i + 1) / 4), (j / 4, (i + 1) / 4)], mat)
+            M.cara([a, b, e, d], [(j / 2, i / 3), ((j + 1) / 2, i / 3), ((j + 1) / 2, (i + 1) / 3), (j / 2, (i + 1) / 3)], mat)
 
 
 OCRE, SALVIA, PALIDO, CORTEZA_OSC = (1.0, 0.8, 0.52), (0.84, 0.9, 0.84), (1.0, 1.0, 0.96), (0.78, 0.72, 0.64)
@@ -752,8 +765,9 @@ for capa in range(7):
         # Back and a little out, the top rows rising, the sides and the throat hanging down like a lion's mane.
         abre = 0.5 if capa < 2 else 0.3
         # A crest rising off the top, a curtain hanging down the sides and under the throat.
-        dirv = atras * 0.75 + radial * abre + Vector((0, 0, 0.45 * max(0.0, math.cos(a)) ** 2 - 0.95 * math.sin(a) ** 2 - 0.4 * max(0.0, -math.cos(a))))
-        largo = (0.66 + 0.02 * capa) * (1.1 if abs(a) < 0.6 else 0.85 if math.cos(a) < -0.5 else 1.0) * rng.uniform(0.85, 1.12)
+        dirv = atras * 0.75 + radial * (abre + 0.1) + Vector((0, 0, 0.45 * max(0.0, math.cos(a)) ** 2 - 0.5 * math.sin(a) ** 2 - 0.15 * max(0.0, -math.cos(a))))
+        # Short under the throat (DR-002's front view: the jaw's tip is the head's lowest point).
+        largo = (0.66 + 0.02 * capa) * (1.1 if abs(a) < 0.6 else 0.55 if math.cos(a) < -0.5 else 0.8 if math.cos(a) < 0 else 1.0) * rng.uniform(0.85, 1.12)
         if abs(math.sin(a)) < 0.35:
             grupo = CAB if capa < 5 else CUELLO_CAB
         else:
@@ -764,6 +778,10 @@ for capa in range(7):
             c0, c1 = PALIDO, OCRE
         gira = Vector((0, 1, 0)).cross(radial) * rng.uniform(-0.25, 0.25)
         hoja(base, dirv, radial + gira, largo, largo * rng.uniform(0.42, 0.5), c0, grupo, cup=0.32, alza=0.14, punta=c1)
+
+for i, q in enumerate(M.parte):
+    if q == "cabeza":
+        M.v[i] = PIVOTE_CAB + (M.v[i] - PIVOTE_CAB) * ESC_CAB
 
 M.actual = "patas"
 # ── The legs (DR-008: fore 2.9 m; DR-009: hind 3.4 m; DR-010: claws 0.29–0.40 m) ──────────────────────────────────────
@@ -835,9 +853,9 @@ M.actual = "alas"
 # ── The wings (DR-006: 24 m of span, 12 m each, 5.3 m deep; DR-007: shoulder, elbow, wrist, 4 fingers) ───────────────
 ALA = dict(
     # The arm rising to a high wrist, the fingers fanning out and down: the arched wing of DR-006.
-    S=(2.0, 2.55, 1.0), E=(2.7, 3.55, 3.2), W=(2.0, 4.3, 5.6),
-    dedos=[((1.7, 4.3, 8.6), (1.0, 3.6, 12.0)), ((0.75, 3.9, 8.2), (-1.0, 2.95, 10.8)),
-           ((-0.1, 3.45, 7.4), (-2.6, 2.4, 8.8)), ((-0.7, 3.0, 6.4), (-3.5, 2.0, 6.3))],
+    S=(2.0, 2.55, 1.0), E=(2.7, 4.0, 3.2), W=(2.0, 5.0, 5.6),
+    dedos=[((1.7, 4.9, 8.6), (1.0, 3.6, 12.0)), ((0.75, 4.4, 8.2), (-1.0, 2.95, 10.8)),
+           ((-0.1, 3.8, 7.4), (-2.6, 2.4, 8.8)), ((-0.7, 3.2, 6.4), (-3.5, 2.0, 6.3))],
     F=(-2.2, 1.05, 1.0),
 )
 PU, PV = 20, 12
@@ -1015,14 +1033,14 @@ hueso("raiz", P(1.0, 1.2), P(1.0, 1.8))
 hueso("pecho", P(1.0, 1.2), P(2.7, 1.88), "raiz")
 hueso("cuello", P(2.7, 1.88), P(3.8, 2.6), "pecho")
 hueso("cuello2", P(3.8, 2.6), P(5.55, 3.45), "cuello")
-hueso("cabeza", P(5.55, 3.45), H(0.5, -0.28), "cuello2")
-hueso("quijada", H(-0.5, -0.45), H(0.46, -0.86), "cabeza")
+hueso("cabeza", P(5.55, 3.45), Hs(0.5, -0.28), "cuello2")
+hueso("quijada", Hs(-0.5, -0.45), Hs(0.46, -0.86), "cabeza")
 for s in (-1, 1):
-    hueso("oreja_der" if s > 0 else "oreja_izq", H(-0.3, 0.0, s * 0.45), H(-0.9, 0.0, s * 1.1), "cabeza")
+    hueso("oreja_der" if s > 0 else "oreja_izq", Hs(-0.3, 0.0, s * 0.45), Hs(-0.9, 0.0, s * 1.1), "cabeza")
 hueso("vientre", P(1.0, 1.2), P(-1.6, 0.82), "raiz")
 hueso("cadera", P(-1.6, 0.82), P(-2.6, 0.56), "vientre")
-colap = catmull([P(f, u) for f, u, _, _ in CUERPO[8:]], 13)
-for i in range(12):
+colap = catmull([P(f, u) for f, u, _, _ in CUERPO[8:]], NCOLA + 1)
+for i in range(NCOLA):
     hueso(f"cola{i + 1}", colap[i], colap[i + 1], "cadera" if i == 0 else f"cola{i}")
 for nombre, d in PATAS.items():
     for s in (-1, 1):
@@ -1127,8 +1145,8 @@ def material(nombre, color=None, img=None, nrm=None, rough=0.9, emis=None, emis_
 
 for m in (
     material("corteza", img=img_c, nrm=img_n, rough=0.95),
-    material("queratina", rough=0.45),
-    material("membrana", img=img_m, rough=0.7, emis_img=img_m, emis_f=0.35, doble=True),
+    material("queratina", rough=0.35),
+    material("membrana", img=img_m, rough=0.55, emis_img=img_m, emis_f=0.22, doble=True),  # DR-015: glossier, deeper
     material("hierba", rough=0.9, doble=True),
     material("ojo", rough=0.2, emis=(0.85, 0.45, 0.08), emis_f=0.6),
     material("placa", img=img_p, nrm=img_pn, rough=0.9),
@@ -1178,7 +1196,7 @@ mod = cuerpo.modifiers.new("esqueleto", "ARMATURE")
 mod.object = arm
 
 # The face's anchors for the shared expressive face (eyes and mouth), on the head bone.
-for nombre, pos in (("ojo-izq", OJOS[-1]), ("ojo-der", OJOS[1]), ("mandibula", H(0.3, -0.7))):
+for nombre, pos in (("ojo-izq", Hs(0.12, 0.06, -0.33)), ("ojo-der", Hs(0.12, 0.06, 0.33)), ("mandibula", Hs(0.3, -0.7))):
     e = bpy.data.objects.new(nombre, None)
     e.empty_display_size = 0.15
     scene.collection.objects.link(e)
@@ -1217,9 +1235,9 @@ for fr in range(1, 25):
             girar(pose[f"dedo{i + 1}a{suf}"], FORWARD, -s * 0.1 * math.sin(ph - 1.3))
         for n in (f"ala_brazo{suf}", f"ala_antebrazo{suf}", f"ala_mano{suf}") + tuple(f"dedo{i + 1}a{suf}" for i in range(4)):
             pose[n].keyframe_insert("rotation_quaternion", frame=fr)
-    for i in range(12):
+    for i in range(NCOLA):
         pb = arm.pose.bones[f"cola{i + 1}"]
-        girar(pb, Vector((0, 0, 1)), 0.06 * math.sin(ph - i * 0.5))
+        girar(pb, Vector((0, 0, 1)), 0.036 * math.sin(ph - i * 0.3))
         pb.keyframe_insert("rotation_quaternion", frame=fr)
     pb = arm.pose.bones["quijada"]
     girar(pb, Vector((1, 0, 0)), 0.06 + 0.06 * math.sin(ph))
@@ -1299,10 +1317,11 @@ if OUT_RENDERS:
         # picture's size in pixels at 134 px/m (the blueprint's own scale, so both line up).
         VPIEZA = {
             "cabeza": {
-                "frontal": (-Y, Z, H(0, -0.13), 2.4, (325, 280)), "lateral": (X, Z, H(-0.71, -0.1), 2.4, (405, 310)),
-                "superior": (Z, Y, H(-0.55, 0), 2.6, (205, 290)), "posterior": (Y, Z, H(-0.4, -0.15), 3.0, (260, 290)),
-                "inferior": (-Z, Y, H(-0.55, 0), 2.6, (230, 290)),
-                "tres-cuartos": ((X * 0.75 - Y * 0.6 + Z * 0.25).normalized(), Z, H(-0.5, -0.1), 3.0, (420, 340)),
+                # DR-002's own scale: 2.80 m of height in 280 px, 100 px/m.
+                "frontal": (-Y, Z, Hs(0, -0.13), 3.0, (325, 280), 100), "lateral": (X, Z, Hs(-0.71, -0.1), 3.0, (405, 310), 100),
+                "superior": (Z, Y, Hs(-0.7, 0), 3.0, (205, 290), 100), "posterior": (Y, Z, Hs(-0.4, -0.15), 4.0, (260, 290), 100),
+                "inferior": (-Z, Y, Hs(-0.7, 0), 3.0, (230, 290), 100),
+                "tres-cuartos": ((X * 0.75 - Y * 0.6 + Z * 0.25).normalized(), Z, Hs(-0.5, -0.1), 4.0, (420, 340), 100),
             },
             "cuello": {  # DR-004, 66 px/m
                 "lateral": (X, Z, P(4.6, 2.95), 2.0, (165, 110), 66), "frontal": (-Y, Z, P(4.6, 2.95), 1.3, (56, 92), 66),
@@ -1311,7 +1330,7 @@ if OUT_RENDERS:
             },
             "conjunto": {  # DR-001 and the general views' sheet: wings spread
                 "superior": (Z, -Y, P(-2.5, 1.5), 30.0, (600, 295), 25), "trasera": (Y, Z, P(0, 2.5), 30.0, (430, 290), 18),
-                "frontal": (-Y, Z, P(0, 3.0), 30.0, (820, 335), 34),
+                "frontal": (-Y, Z, P(0, 2.3), 30.0, (820, 335), 34),
                 "tres-cuartos": ((X * 0.7 - Y * 0.55 - Z * 0.3).normalized(), Z, P(-1.0, 1.5), 40.0, (600, 400), 22),
             },
             "patas": {  # DR-008 (56 px/m), DR-009 (48 px/m), DR-010

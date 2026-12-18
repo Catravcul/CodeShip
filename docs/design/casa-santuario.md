@@ -6,6 +6,11 @@ gatos… para la residencia se crearía un pasillo con habitación por residente
 también agrégale la habitación de yoga y de gym». Es la base del upgrade a compartimentos por plantas y de las
 construcciones del macrocosmos (guerreros, avances, recursos).
 
+Berón, 2026-12-18: «el edificio es el mismo que el ring, lo que decía es que se ampliase, fusiónalos… el ring irá bajo
+suelo y el restaurante tendrá grandes ventanas como el resto de habitaciones»; «las suites son iguales de momento, se
+entra por una puerta así se puede poner más detalles dentro». Hecho: un solo escenario (`ring`), el ring en el sótano y
+el restaurante en la planta 1; cada suite se abre por su puerta a su propio compartimento.
+
 - Lámina de diseño (antes del 3D): https://claude.ai/artifact/KR32oqbB539J4kNN713C4Z.
 - Referencias de Berón: 22 fotos (torre de cristal con terrazas ajardinadas; AeroFarms; huerto en tierra; habitación de
   hospital luminosa; parque de perros con piscina hueso y terraza de agility; salas de gatos con repisas y casitas;
@@ -14,15 +19,25 @@ construcciones del macrocosmos (guerreros, avances, recursos).
 
 ## Dónde está
 
-- Escenario `casa` (nivel 8, `levels/data/escenarios.ts`, carga `edificio-casa`), en la misma ciudad que el ring
-  (provisional, Manaos). Portada `S8_CASA`. Protección «no-hace-falta»: muros, barandillas y la valla de la parcela.
+- Escenario `ring` (nivel 8, `levels/data/escenarios.ts`, carga `edificio-ring`), nombre «La Casa Santuario»
+  (provisional, Manaos). Portada `S8_CASA`. Protección `RING` «no-hace-falta»: muros, barandillas y la valla.
+- El sótano es el edificio del ring (`src/edificio-combate.ts`, opción `casa`): dibuja solo la arena en la escena de la
+  casa, con el mismo paseo; su puerta del este es el ascensor al vestíbulo. Con la historia, ella despierta en la jaula.
 - Datos y dominio (con pruebas): `src/modules/casa-santuario/` (`data/casa.ts`: plantas, residentes, fuentes; `domain/casa.ts`:
   la placa, el pasillo, las 15 suites, el ascensor).
 - Dibujo: `src/adapters/three/casa-santuario-arte.ts` (una función por planta) y `casa-kit.ts` (cajas, muros con
   huecos, cristal, follaje instanciado; cada pieza sólida deja su huella: lo que se ve es lo que se pisa).
 - Escena: `src/casa-santuario.ts` (EscenaPropia, abierta por `escena-suelta.ts`).
 
-## Las plantas (cada una, un compartimento a su altura real: 4,2 m de planta a planta)
+## Las plantas (cada una, un compartimento a su altura real: 4,2 m de planta a planta; el sótano 17 m, el restaurante 5 m)
+
+Numeración desde 2026-12-18: Sótano (ring), P0 calle, P1 restaurante, P2 granja, P3 huerto, P4 gatos, P5 hospital,
+P6–P7 residencia, P8 gimnasio, P9 yoga, cubierta (la tabla de abajo conserva el orden; súmale 1 desde la granja).
+- Sótano: el octágono de MMA con gradas, público y jueces (ring-combate.md).
+- P1 restaurante: el del ring (barra con la cocina en el centro, mesas redondas, sillones de terciopelo), sin muros
+  propios: las fachadas de cristal de la torre son sus grandes ventanales; cocineros y comensales.
+- Suites: desde el pasillo solo se ven sus puertas de nogal (molduras, latón, nombre); el botón naranja «Puerta: suite N»
+  entra en el compartimento `suite` (todas iguales: araña, artesonado, cortinas, cama capitoné, baño), con su ventanal.
 
 | Planta | Qué hay | Fuente | Macrocosmos (propuesta) |
 | --- | --- | --- | --- |
@@ -47,7 +62,7 @@ Residentes de las suites: Doménica, Kushal y personajes del canon (`RESIDENTES`
 
 ## Pendiente
 
-- Suites iguales o decoradas según su residente (pregunta abierta a Berón).
+- Suites decoradas según su residente (Berón: «de momento iguales»).
 - Perros y gatos con morfología y conductas completas (hoy son los modelos de mascota de la nave, escalados); que no
   crucen los muebles.
 - El viaje del ascensor con la cabina visible por dentro; misiones de cada planta; el macrocosmos (su hilo).

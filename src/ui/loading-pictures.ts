@@ -486,7 +486,7 @@ const S1_SELVA = `
 
 /** Berón 2026-12-17: the Casa Santuario (src/casa-santuario.ts): the glass tower with its gardened terraces. */
 const S8_CASA = `
-<svg viewBox="0 0 360 300" role="img" aria-label="La Casa Santuario: una torre de cristal de nueve plantas con terrazas voladas llenas de plantas y árboles, núcleo de piedra, cubierta con toldo y paneles, sobre una plaza con árboles">
+<svg viewBox="0 0 360 300" role="img" aria-label="La Casa Santuario: una torre de cristal de diez plantas (el ring en su sótano) con terrazas voladas llenas de plantas y árboles, núcleo de piedra, cubierta con toldo y paneles, sobre una plaza con árboles">
   <rect width="360" height="300" fill="#cfe4f2"/>
   <g fill="#9ab49a">${Array.from({ length: 16 }, (_, i) => `<circle cx="${i * 24}" cy="${262 - (i % 3) * 6}" r="${18 + (i % 4) * 4}"/>`).join("")}</g>
   <rect y="268" width="360" height="32" fill="#d8d2c6"/>
@@ -499,23 +499,6 @@ const S8_CASA = `
   <polygon points="130,36 190,36 186,24 134,24" fill="#f4f1ea"/>
   <g fill="#1d2f4a">${[0, 1, 2].map((i) => `<rect x="${206 + i * 22}" y="28" width="18" height="8"/>`).join("")}</g>
   <rect x="182" y="252" width="16" height="16" fill="#1e2420"/>
-</svg>`;
-
-/** Berón 2026-12-17: the ring building (src/edificio-combate.ts): the Octagon under its lights, the crowd, the steps. */
-const S8_RING = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El edificio del ring: el octágono de MMA bajo una armadura de focos, con la valla de malla negra y los postes acolchados rojos y blancos, la lona con su logotipo, la escalera a la puerta, el público en las gradas y una pantalla gigante">
-  <rect width="360" height="300" fill="#07070b"/>
-  <g fill="#1a1b22">${Array.from({ length: 6 }, (_, i) => `<rect x="0" y="${70 + i * 18}" width="360" height="14"/>`).join("")}</g>
-  <g>${Array.from({ length: 160 }, (_, i) => `<circle cx="${(i * 37) % 360}" cy="${74 + (i % 6) * 18}" r="3" fill="${["#2d3748", "#7a1f1f", "#e5e5e5", "#30486b", "#a16207"][i % 5]}"/>`).join("")}</g>
-  <rect x="40" y="18" width="110" height="46" fill="#300509" stroke="#555" stroke-width="2"/><text x="95" y="46" fill="#fff" font-family="system-ui" font-size="13" font-weight="700" text-anchor="middle">SANTUARIO</text>
-  <g stroke="#c9ccd2" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<line x1="${60 + i * 30}" y1="20" x2="${60 + i * 30}" y2="10"/>`).join("")}<line x1="60" y1="20" x2="300" y2="20"/></g>
-  <g fill="#fff">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${75 + i * 30}" cy="24" r="3"/>`).join("")}</g>
-  <path d="M70 170 L110 140 L250 140 L290 170 L290 230 L250 250 L110 250 L70 230 Z" fill="#1d1f24" stroke="#0b0b0c" stroke-width="3"/>
-  <ellipse cx="180" cy="196" rx="70" ry="34" fill="#2c2f36"/><text x="180" y="200" fill="#e9e9ef" font-family="system-ui" font-size="14" font-weight="700" text-anchor="middle">SANTUARIO</text>
-  <g stroke="#0d0d0f" stroke-width="1" opacity="0.8">${Array.from({ length: 22 }, (_, i) => `<line x1="${70 + i * 10}" y1="110" x2="${80 + i * 10}" y2="170"/><line x1="${80 + i * 10}" y1="110" x2="${70 + i * 10}" y2="170"/>`).join("")}</g>
-  <g>${[[70, 170], [110, 140], [250, 140], [290, 170]].map(([x, y], i) => `<rect x="${x! - 4}" y="${y! - 52}" width="8" height="54" fill="${i % 2 ? "#e8e8ea" : "#b3121d"}"/>`).join("")}</g>
-  <g fill="#8d8f94">${[0, 1, 2, 3].map((i) => `<rect x="${158 - i * 2}" y="${252 + i * 11}" width="${44 + i * 4}" height="11"/>`).join("")}</g>
-  <rect x="268" y="262" width="60" height="12" rx="3" fill="#e8611a"/>
 </svg>`;
 
 /** Berón 2026-12-17: the 1's pole, the Hinlopen Strait (modules/polo/data/hinlopen.ts), from his photos. */
@@ -626,8 +609,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   // D167: its protector is not defined yet (pendientes.md I7, for Berón).
   sol: [
     { area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 },
-    { area: "ring", nombre: "El edificio del ring", guardian: undefined, svg: S8_RING },
-    { area: "casa", nombre: "La Casa Santuario", guardian: undefined, svg: S8_CASA },
+    { area: "ring", nombre: "La Casa Santuario", guardian: undefined, svg: S8_CASA },
   ],
 };
 

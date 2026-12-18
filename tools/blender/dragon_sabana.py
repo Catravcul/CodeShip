@@ -104,36 +104,6 @@ def corteza_tex():
     return np.clip(col, 0, 1), nrm * 0.5 + 0.5
 
 
-def placa_tex():
-    """One leaf-shaped bark plate (DR-013), u across (0..1), v from its root (0) to its tip (1): grain along it, a
-    midrib, side veins, a dark inked rim, shadowed at the root, paler at the tip; and its normal map."""
-    n = 512
-    vv, uu = np.mgrid[0:n, 0:n] / n
-    x = (uu - 0.5) * 2
-    grano = pnoise(n, 60, 4, 1.0, 31)
-    fino = pnoise(n, 160, 14, 0.9, 32)
-    mancha = pnoise(n, 5, 5, 1.2, 33)
-    base = lerp(srgb((148, 136, 112)), srgb((222, 212, 188)), np.clip(0.55 + 0.45 * grano + 0.25 * mancha, 0, 1))
-    base = base * (0.9 + 0.1 * fino[..., None])
-    base = base * (0.45 + 0.55 * np.clip(vv / 0.35, 0, 1))[..., None] * (1 + 0.12 * vv)[..., None]
-    nervio = np.clip(1 - np.abs(x) / 0.035, 0, 1)
-    lomo = np.clip(1 - np.abs(np.abs(x) - 0.09) / 0.05, 0, 1)
-    venas = np.clip(1 - np.abs(np.mod((vv - np.abs(x) * 0.45) * 6, 1) - 0.5) / 0.06, 0, 1) * (np.abs(x) > 0.08) * 0.5
-    grieta = np.clip(1 - np.abs(pnoise(n, 25, 25, 1.0, 34)) / 0.018, 0, 1) * 0.6
-    borde = np.clip((np.abs(x) - 0.78) / 0.12, 0, 1)
-    col = lerp(base, srgb((235, 214, 170)), 0.35 * lomo)
-    col = lerp(col, srgb((70, 48, 28)), np.clip(0.8 * nervio + venas + grieta, 0, 1))
-    col = lerp(col, srgb((38, 26, 16)), borde)
-    h = (1 - x * x) * 0.6 + 0.08 * grano + 0.04 * fino + 0.25 * nervio + 0.1 * lomo - 0.1 * venas - 0.15 * grieta
-    col, h = col[::-1].copy(), h[::-1].copy()
-    k = 3.0
-    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
-    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
-    nrm = np.dstack([-dx, dy, np.ones_like(dx)])
-    nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-    return np.clip(col, 0, 1), nrm * 0.5 + 0.5
-
-
 def celdas(n, gx, gy, seed, ancho):
     """A network of veins: the borders of jittered cells (gx across, gy along), tileable; 1 on a vein."""
     rng = np.random.default_rng(seed)
@@ -153,6 +123,30 @@ def celdas(n, gx, gy, seed, ancho):
     return np.clip(1 - (d2 - d1) / ancho, 0, 1)
 
 
+def placa_tex():
+    """The stone of the plates, horns and bones (DR-07, DR-08): pale cracked stone, tileable (each plate takes its own
+    patch and its tint), big cracks and finer ones within, worn and pitted; and its normal map."""
+    n = TEX
+    grano = pnoise(n, 90, 90, 0.9, 31)
+    fino = pnoise(n, 220, 220, 0.8, 32)
+    mancha = pnoise(n, 5, 5, 1.2, 33)
+    g1 = celdas(n, 6, 6, 34, 0.05)
+    g1b = celdas(n, 6, 6, 34, 0.35)
+    g2 = celdas(n, 15, 15, 35, 0.07)
+    base = lerp(srgb((190, 180, 162)), srgb((250, 241, 222)), np.clip(0.5 + 0.5 * mancha + 0.5 * grano, 0, 1))
+    base = base * (0.94 + 0.16 * fino[..., None])
+    col = lerp(base, srgb((120, 100, 76)), 0.5 * g1b)
+    col = lerp(col, srgb((44, 34, 25)), np.clip(0.62 * g1 + 0.3 * g2, 0, 1))
+    h = 0.5 * (1 - g1b ** 2) - 0.45 * g1 - 0.16 * g2 + 0.14 * grano + 0.07 * fino
+    col, h = col[::-1].copy(), h[::-1].copy()
+    k = 4.0
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
+    nrm = np.dstack([-dx, dy, np.ones_like(dx)])
+    nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
+    return np.clip(col, 0, 1), nrm * 0.5 + 0.5
+
+
 def membrana_tex():
     """The wing's membrane (DR-006): tan-orange, paler between the bones, with a network of brown veins (big cells
     stretched towards the edge, finer ones inside them) and its main veins running from the root to the scalloped
@@ -160,7 +154,7 @@ def membrana_tex():
     n = TEX
     yy, xx = np.mgrid[0:n, 0:n] / n  # yy: root (0) -> tip (1); xx: across the panel
     nube = pnoise(n, 6, 6, 1.3, 13)
-    base = lerp(srgb((196, 112, 40)), srgb((238, 178, 102)), np.clip(0.55 + 0.6 * nube - 0.25 * np.abs(xx - 0.5) * 2, 0, 1))
+    base = lerp(srgb((196, 100, 34)), srgb((250, 182, 102)), np.clip(0.55 + 0.6 * nube - 0.25 * np.abs(xx - 0.5) * 2, 0, 1))
     vena = 0.8 * celdas(n, 7, 11, 14, 0.09) + 0.45 * celdas(n, 18, 26, 15, 0.08)
     for i in range(4):
         x0 = (i + 0.5) / 4
@@ -168,7 +162,7 @@ def membrana_tex():
         d = np.abs(xx - x0 - w * yy)
         vena = np.maximum(vena, np.clip(1 - d / (0.006 + 0.01 * (1 - yy)), 0, 1))
     vena = np.clip(vena, 0, 1)
-    col = lerp(base, srgb((104, 52, 18)), 0.8 * vena)
+    col = lerp(base, srgb((84, 38, 14)), 0.85 * vena)
     borde = np.clip(1 - np.minimum(xx, 1 - xx) / 0.05, 0, 1) ** 2
     col = lerp(col, srgb((120, 70, 32)), 0.5 * borde)
     col = lerp(col, srgb((150, 84, 34)), 0.35 * np.clip((yy - 0.75) / 0.25, 0, 1))
@@ -314,8 +308,8 @@ def cuerno(pts, r0, mat, grupo, c0, c1, anillo=10, n=24, aplanar=1.0, bandas=0.0
     def col(k, th, p):
         t = k ** 1.4
         c = [c0[i] + (c1[i] - c0[i]) * t for i in range(3)]
-        if bandas and k < 0.85 and math.sin(2 * math.pi * k * largo / bandas) > 0.82:
-            c = [x * 0.45 for x in c]
+        if bandas and k < 0.85 and math.sin(2 * math.pi * k * largo / bandas) > 0.7:
+            c = [x * 0.5 for x in c]
         return tuple(c)
 
     def rad(k):
@@ -323,6 +317,8 @@ def cuerno(pts, r0, mat, grupo, c0, c1, anillo=10, n=24, aplanar=1.0, bandas=0.0
         return (r, r * aplanar)
 
     def anillos(k, th, p, r):
+        if bandas:  # each ring of growth swells to its rim, then steps in
+            return r * (0.11 * ((k * largo / bandas + 0.25) % 1.0) + 0.05 * ruido(p, 9)) * (1 - k)
         return 0.04 * r * math.sin(k * 60) if mat == QUERATINA else 0
 
     tubo(pts, n, anillo, rad, mat, grupo, color=col, bulto=anillos, teja=0.6, tapa1=False)
@@ -375,8 +371,8 @@ OSCURO = (0.5, 0.44, 0.36)
 BOCA = (0.42, 0.16, 0.12)
 MARFIL0, MARFIL1 = (0.6, 0.48, 0.32), (0.95, 0.88, 0.72)
 CUERNO0, CUERNO1 = (0.2, 0.13, 0.08), (0.62, 0.5, 0.34)
-GARRA0, GARRA1 = (0.3, 0.17, 0.07), (0.95, 0.8, 0.56)  # DR-010: ochre talons, pale at the point
-ESPINA0, ESPINA1 = (0.42, 0.26, 0.12), (0.9, 0.68, 0.36)
+GARRA0, GARRA1 = (0.24, 0.16, 0.1), (0.86, 0.62, 0.36)  # DR-05, DR-08: dark talons, ochre towards the point
+ESPINA0, ESPINA1 = (0.56, 0.42, 0.27), (1.0, 0.76, 0.42)
 ORO = (0.86, 0.68, 0.3)
 PLACA = (0.92, 0.86, 0.72)
 
@@ -386,99 +382,6 @@ PLACA = (0.92, 0.86, 0.72)
 NC = 150
 NCOLA = 20  # DR-014: the tail in 20 bones
 ESPINA = ["pecho", "cuello", "cuello2", "cabeza", "vientre", "cadera"] + [f"cola{i}" for i in range(1, NCOLA + 1)]
-
-# ── The body: one skin from the back of the head to the tail's tip ───────────────────────────────────────────────────
-CUERPO = [  # f, u, w, h
-    (5.85, 3.62, 0.46, 0.5),
-    (5.05, 3.22, 0.5, 0.55),
-    (4.3, 2.95, 0.55, 0.6),
-    (3.5, 2.42, 0.66, 0.72),
-    (2.7, 1.88, 0.84, 0.88),
-    (1.7, 1.42, 0.95, 0.94),
-    (0.5, 1.12, 0.95, 0.92),
-    (-0.7, 0.96, 0.88, 0.86),
-    (-1.6, 0.82, 0.76, 0.76),
-    (-2.6, 0.56, 0.6, 0.6),
-    # The tail (DR-011): 10.5 m, egg-shaped sections taller than wide, tapering slowly.
-    (-3.8, 0.12, 0.52, 0.58),
-    (-5.0, -0.42, 0.43, 0.48),
-    (-6.2, -0.96, 0.35, 0.39),
-    (-7.4, -1.44, 0.27, 0.3),
-    (-8.5, -1.8, 0.2, 0.22),
-    (-9.5, -1.98, 0.13, 0.14),
-    (-10.3, -1.9, 0.075, 0.08),
-    (-10.9, -1.6, 0.03, 0.03),
-]
-cen_pts = [P(f, u) for f, u, _, _ in CUERPO]
-radios = catmull([Vector((w, h, 0)) for _, _, w, h in CUERPO], NC)
-
-
-def rad_cuerpo(k):
-    r = radios[min(NC - 1, round(k * (NC - 1)))]
-    return (r.x, r.y)
-
-
-def bulto_cuerpo(k, th, p, r):
-    # Armour: rows of plates (bumps across and along), knots; flatter towards the tail's tip.
-    # Under the plates only a little relief; the tail's bare tip keeps its knots.
-    s = 0.02 * ruido(p, 1.6) + (0.05 * max(0.0, math.sin(th * 9 + 2.5 * ruido(p, 0.8))) * max(0.0, k - 0.85) / 0.15)
-    return r * s
-
-
-def col_cuerpo(k, th, p):
-    sn = math.sin(th)
-    c = [0.7, 0.64, 0.55]  # dark: it shows only in the gaps between the plates
-    m = max(0.0, sn - 0.5) * 1.4 * (0.5 + 0.5 * ruido(p, 1.1)) * (1 if k < 0.4 else 0.5)
-    for i in range(3):
-        c[i] += (MUSGO[i] - c[i]) * min(0.6, max(0.0, m))
-    if sn < -0.5 and k < 0.45:
-        for i in range(3):
-            c[i] += (VIENTRE[i] - c[i]) * 0.7
-    return tuple(c)
-
-
-c_cuerpo, fr_cuerpo = tubo(cen_pts, NC, 40, rad_cuerpo, CORTEZA, ("cerca", ESPINA), color=col_cuerpo, bulto=bulto_cuerpo, teja=4.6)
-
-
-def en_cuerpo(k, th, salir=0.0):
-    """A point on the body's skin at k (0 nape .. 1 tail tip), angle th (pi/2 = top), and the outward normal."""
-    i = min(NC - 1, max(0, round(k * (NC - 1))))
-    t, sd, nu = fr_cuerpo[i]
-    w, h = rad_cuerpo(i / (NC - 1))
-    d = sd * math.cos(th) * w + nu * math.sin(th) * h
-    nn = (sd * math.cos(th) * h + nu * math.sin(th) * w).normalized()
-    return c_cuerpo[i] + d + nn * salir, nn, t
-
-
-def k_de_f(f):
-    """The body's k nearest to forward position f."""
-    y = -f
-    return min(range(NC), key=lambda i: abs(c_cuerpo[i].y - y)) / (NC - 1)
-
-
-# ── The head (DR-002: 2.9 m long with its mane, skull 1.75 x 1.40 x 1.35 m, the jaw open) ───────────────────────────
-# Head-local frame: H(f, u, s) from the point between the eyes, forward f, up u, side s (metres).
-M.actual = "cabeza"
-CAB = ("fijo", "cabeza")
-QUI = ("fijo", "quijada")
-OF, OU = 6.72, 3.55
-CUELLO_CAB = ("cerca", ["cuello", "cuello2", "cabeza"])
-
-
-def H(f, u, s=0.0):
-    return P(OF + f, OU + u, s)
-
-
-# The head is modelled at H's scale, then grown about the back of the skull: DR-002 gives it 2.80 m of height with
-# its horns and mane, and DR-001 shows it about a tenth of the wingspan across.
-ESC_CAB = 1.3
-PIVOTE_CAB = H(-0.62, 0.0)
-
-
-def Hs(f, u, s=0.0):
-    """A head point where the grown head has it (for the bones, the empties and the views)."""
-    return PIVOTE_CAB + (H(f, u, s) - PIVOTE_CAB) * ESC_CAB
-
 
 def lado_th(s, elev):
     """A section's angle for side s (+1 = x > 0) at elevation elev (-pi/2 bottom .. pi/2 top)."""
@@ -557,50 +460,197 @@ def loft(pts, n, anillo, forma, mat, grupo, color=None, teja=1.0, tapa0=True, ta
     return sup
 
 
+# The stone armour's palette (DR-07, DR-08): grey-brown and olive stone, its worn rims ochre; tints over a pale stone.
+OCRE, SALVIA, PALIDO, CORTEZA_OSC = (0.84, 0.66, 0.44), (0.54, 0.59, 0.47), (0.74, 0.67, 0.54), (0.5, 0.46, 0.4)
+PIEDRA = ((0.65, 0.61, 0.54), (0.71, 0.65, 0.55), (0.57, 0.56, 0.52), (0.74, 0.65, 0.5), (0.59, 0.59, 0.51))
+BORDE = (1.0, 0.76, 0.42)
+rng_h = random.Random(41)
+
+
+def piedra(r):
+    return PIEDRA[min(4, int(r * 5))]
+
+
+def tono_hoja(r):
+    return OCRE if r < 0.12 else SALVIA if r < 0.45 else PIEDRA[int(r * 97) % 5]
+
+
+def tonos_hoja(r):
+    """The mane's plates (DR-08): olive up the nape, grey-brown stone down the sides."""
+    c = SALVIA if r > 0.62 or r < 0.12 else PIEDRA[int(r * 97) % 5]
+    return c, c
+
+
 def hoja(base, dirv, nrm, largo, ancho, col, grupo, cup=0.22, alza=0.12, mat=None, punta=None):
-    """A leaf-shaped bark plate (DR-013): broad, pointed, cupped, with a raised midrib; its texture is drawn per plate
-    (dark rim, grain, midrib). alza lifts its tip off the surface it lies on."""
+    """A stone plate (DR-07 «tipos de placas»): an irregular pointed shield, thick, its bevelled rim worn to ochre, dark
+    at the root under the plate before it, cracked by the tiling stone texture (each plate its own patch of it). ancho
+    is its half width; alza lifts its tip off the surface it lies on."""
     mat = HOJA if mat is None else mat
     t = dirv.normalized()
     nu = (nrm - t * nrm.dot(t)).normalized()
     sd = t.cross(nu)
-    filas = []
-    # 4 x 3 vertices (the web model's budget): the midrib row carries the cup and the ridge.
-    for i in range(4):
-        k = i / 3
-        w = max(0.004, ancho * (0.62 + 0.38 * math.sin(math.pi * min(1.0, k * 1.3))) * (1 - k) ** 0.75)
-        fila = []
-        cc = col if punta is None else tuple(a + (b - a) * k ** 1.3 for a, b in zip(col, punta))
-        for x in (-1, 0, 1):
-            p = base + t * (largo * k) + sd * (x * w) + nu * (cup * w * (1 - x * x) + alza * largo * k * k + (0.25 * cup * w if x == 0 else 0))
-            fila.append(M.vert(p, cc, grupo))
-        filas.append(fila)
-    for i in range(3):
-        for j in range(2):
-            a, b, e, d = filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i + 1][j]
-            M.cara([a, b, e, d], [(j / 2, i / 3), ((j + 1) / 2, i / 3), ((j + 1) / 2, (i + 1) / 3), (j / 2, (i + 1) / 3)], mat)
+    u = rng_h.uniform
+    tono = u(0.86, 1.12)
+    c = tuple(min(1.0, x * tono) for x in col)
+    des = u(0.75, 1.0)
+    rim = tuple(x * des for x in BORDE)
+    e = 0.5 / (0.35 + largo)
+    ou, ov, g = u(0, 1), u(0, 1), u(0, 2 * math.pi)
+    cg, sg = math.cos(g) * e, math.sin(g) * e
+
+    def v(x, y, z, cc):
+        zz = z + alza * largo * y * y + cup * ancho * (1 - min(1.0, x * x)) * min(1.0, y / 0.4) - 0.05 * largo * (1 - y)
+        p = base + t * (largo * y) + sd * (x * ancho) + nu * zz
+        a, b = x * ancho, y * largo
+        return M.vert(p, cc, grupo), (ou + a * cg - b * sg, ov + a * sg + b * cg)
+
+    gr = max(0.006, 0.16 * ancho)
+    som = tuple(x * 0.3 for x in c)
+    luz = tuple(min(1.0, x * 1.16) for x in c)
+    fuera, dentro = [], []
+    x1r, x1l, y1r, y1l = u(0.88, 1.08), u(0.88, 1.08), u(0.3, 0.44), u(0.3, 0.44)
+    x2r, x2l, y2r, y2l = u(0.56, 0.82), u(0.56, 0.82), u(0.64, 0.78), u(0.64, 0.78)
+    xt = u(-0.12, 0.12)
+    ext = [(0.55, 0.0), (x1r, y1r), (x2r, y2r), (xt, 1.0), (-x2l, y2l), (-x1l, y1l), (-0.55, 0.0)]
+    inn = [(0.45, 0.0), (x1r * 0.82, y1r), (x2r * 0.76, y2r - 0.03), (xt * 0.8, 0.87), (-x2l * 0.76, y2l - 0.03),
+           (-x1l * 0.82, y1l), (-0.45, 0.0)]
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(ext, inn)):
+        raiz = i in (0, 6)
+        fuera.append(v(ax, ay, -gr, som if raiz else rim if i in (2, 3, 4) else tuple(x * 0.4 for x in rim)))
+        dentro.append(v(bx, by, 0.0, som if raiz else luz if i == 3 else c if i in (2, 4) else tuple(x * 0.68 for x in c)))
+    m = v(0.0, 0.46, 0.24 * ancho, c)
+    for i in range(6):
+        M.cara([fuera[i][0], fuera[i + 1][0], dentro[i + 1][0], dentro[i][0]], [fuera[i][1], fuera[i + 1][1], dentro[i + 1][1], dentro[i][1]], mat)
+        M.cara([dentro[i][0], dentro[i + 1][0], m[0]], [dentro[i][1], dentro[i + 1][1], m[1]], mat)
+    M.cara([dentro[6][0], dentro[0][0], m[0]], [dentro[6][1], dentro[0][1], m[1]], mat)
 
 
-OCRE, SALVIA, PALIDO, CORTEZA_OSC = (1.0, 0.8, 0.52), (0.84, 0.9, 0.84), (1.0, 1.0, 0.96), (0.78, 0.72, 0.64)
+def escamas(cc, ff, rad, grupo, d0, d1, talla, r_):
+    """Rows of stone plates round a limb (centres cc, frames ff, radius rad(k)), from d0 to d1 of its length, lying
+    towards its end; talla(r) is a plate's length where the limb's radius is r."""
+    L = sum((b - a).length for a, b in zip(cc, cc[1:]))
+    d, fila = L * d0, 0
+    while d < L * d1:
+        k = d / L
+        i = min(len(cc) - 1, round(k * (len(cc) - 1)))
+        t, sd, nu = ff[i]
+        w, h = rad(k)
+        r = (w + h) / 2
+        lp = talla(r)
+        n = max(5, round(2 * math.pi * r / (lp * 0.58)))
+        for j in range(n):
+            th = 2 * math.pi * (j + 0.5 * (fila % 2) + r_.uniform(-0.06, 0.06)) / n
+            nn = (sd * math.cos(th) * h + nu * math.sin(th) * w).normalized()
+            b = cc[i] + sd * math.cos(th) * w + nu * math.sin(th) * h - nn * 0.02
+            l = lp * r_.uniform(1.15, 1.4)
+            hoja(b, t + nn * 0.1, nn, l, l * r_.uniform(0.33, 0.4), piedra(r_.random()), grupo, cup=0.28, alza=0.1)
+        d += lp * 0.45
+        fila += 1
 
 
-def tono_hoja(r):
-    return OCRE if r < 0.36 else SALVIA if r < 0.7 else PALIDO if r < 0.88 else CORTEZA_OSC
+# ── The body: one skin from the back of the head to the tail's tip ───────────────────────────────────────────────────
+# DR-03: a deep chest (2.5 m tall, 2.3 m across, 3.8 m with the arms), drawn in at the belly; DR-06: the tail 8.5 m,
+# thick at its root, its tip curled up and over.
+CUERPO = [  # f, u, w, h
+    (5.85, 3.62, 0.5, 0.54),
+    (5.05, 3.3, 0.6, 0.66),
+    (4.3, 2.95, 0.72, 0.8),
+    (3.5, 2.4, 0.9, 1.0),
+    (2.7, 1.85, 1.08, 1.2),
+    (1.7, 1.42, 1.15, 1.28),
+    (0.5, 1.18, 1.1, 1.2),
+    (-0.7, 1.03, 1.0, 1.06),
+    (-1.6, 0.9, 0.92, 0.97),
+    (-2.6, 0.74, 0.58, 0.66),
+    (-3.8, 0.46, 0.39, 0.46),
+    (-5.0, 0.15, 0.32, 0.37),
+    (-6.2, -0.14, 0.26, 0.3),
+    (-7.4, -0.38, 0.205, 0.235),
+    (-8.5, -0.44, 0.155, 0.175),
+    (-9.4, -0.3, 0.135, 0.15),
+    (-9.95, 0.12, 0.1, 0.115),
+    (-9.98, 0.75, 0.06, 0.07),
+    (-9.6, 1.15, 0.02, 0.02),
+]
+cen_pts = [P(f, u) for f, u, _, _ in CUERPO]
+c_cuerpo = catmull(cen_pts, NC)
+_kc, _j = [], 0
+for _p in cen_pts:  # where along the skin each section falls
+    _j = min(range(_j, NC), key=lambda i: (c_cuerpo[i] - _p).length)
+    _kc.append(_j / (NC - 1))
+TALLAS = [(k, w, h) for k, (_, _, w, h) in zip(_kc, CUERPO)]
+F_DE_K = [-p.y for p in c_cuerpo]
 
 
-def tonos_hoja(r):
-    """Root and tip tints of a plate: grey-green going ochre, pale going ochre, grey-green, or ochre."""
-    return ((SALVIA, OCRE), (PALIDO, OCRE), (SALVIA, PALIDO), (OCRE, OCRE), (SALVIA, SALVIA))[min(4, int(r * 5))]
+def lin(tabla, x):
+    """Linear interpolation of rows (x, a, b, ...) at x."""
+    for r0, r1 in zip(tabla, tabla[1:]):
+        if x <= r1[0]:
+            t = max(0.0, (x - r0[0]) / ((r1[0] - r0[0]) or 1))
+            return tuple(a + (b - a) * t for a, b in zip(r0[1:], r1[1:]))
+    return tabla[-1][1:]
+
+
+def rad_cuerpo(k):
+    return lin(TALLAS, k)
+
+
+def forma_cuerpo(k, th):
+    """DR-03 «secciones transversales»: a shield, round above with the spine's ridge, its sides drawn in to a keel below;
+    the shoulders' and the haunches' muscle."""
+    w, h = rad_cuerpo(k)
+    f = F_DE_K[min(NC - 1, max(0, round(k * (NC - 1))))]
+    cs, sn = math.cos(th), math.sin(th)
+    x, y = w * cs, h * sn
+    if sn < 0:
+        x *= 1 - 0.34 * (-sn) ** 1.5
+        y *= 1.05
+    m = 1 + 0.16 * abs(cs) * math.exp(-((sn - 0.3) / 0.45) ** 2) * math.exp(-((f - 1.7) / 0.75) ** 2)
+    m += 0.15 * abs(cs) * math.exp(-((sn - 0.1) / 0.5) ** 2) * math.exp(-((f + 1.3) / 0.7) ** 2)
+    m += 0.05 * max(0.0, sn) ** 12
+    return x * m, y * m
+
+
+sup_cuerpo = loft(cen_pts, NC, 32, forma_cuerpo, CORTEZA, ("cerca", ESPINA), color=lambda k, th, p: (0.6, 0.53, 0.44), teja=3.2)
+
+
+def en_cuerpo(k, th, salir=0.0):
+    """A point on the body's skin at k (0 nape .. 1 tail tip), angle th (pi/2 = top), the outward normal, the tangent."""
+    return sup_cuerpo(k, th, salir)
+
+
+# ── The head (DR-002: 2.9 m long with its mane, skull 1.75 x 1.40 x 1.35 m, the jaw open) ───────────────────────────
+# Head-local frame: H(f, u, s) from the point between the eyes, forward f, up u, side s (metres).
+M.actual = "cabeza"
+CAB = ("fijo", "cabeza")
+QUI = ("fijo", "quijada")
+OF, OU = 6.72, 3.55
+CUELLO_CAB = ("cerca", ["cuello", "cuello2", "cabeza"])
+
+
+def H(f, u, s=0.0):
+    return P(OF + f, OU + u, s)
+
+
+# The head is modelled at H's scale, then grown about the back of the skull: DR-002 gives it 2.80 m of height with
+# its horns and mane, and DR-001 shows it about a tenth of the wingspan across.
+ESC_CAB = 1.3
+PIVOTE_CAB = H(-0.62, 0.0)
+
+
+def Hs(f, u, s=0.0):
+    """A head point where the grown head has it (for the bones, the empties and the views)."""
+    return PIVOTE_CAB + (H(f, u, s) - PIVOTE_CAB) * ESC_CAB
 
 
 rng = random.Random(5)
-NARIZ = {s: H(0.42, -0.1, s * 0.07) for s in (-1, 1)}
+NARIZ = {s: H(0.62, -0.185, s * 0.075) for s in (-1, 1)}
 OJOS = {s: H(0.12, 0.06, s * 0.33) for s in (-1, 1)}
 
 # The skull: sections (f, centre u, half-width, half-height), boxy, with brow ridges, cheekbones, eye sockets, a
 # ridge down the snout and a hooked tip.
-CRANEO = [(-0.62, 0.02, 0.38, 0.42), (-0.35, 0.02, 0.44, 0.42), (-0.05, -0.04, 0.42, 0.38), (0.15, -0.1, 0.34, 0.34),
-          (0.3, -0.16, 0.24, 0.27), (0.42, -0.22, 0.13, 0.18), (0.5, -0.28, 0.03, 0.06)]
+CRANEO = [(-0.62, 0.04, 0.38, 0.42), (-0.35, 0.05, 0.43, 0.42), (-0.05, 0.0, 0.4, 0.36), (0.12, -0.06, 0.31, 0.3),
+          (0.3, -0.14, 0.215, 0.23), (0.5, -0.215, 0.165, 0.17), (0.66, -0.29, 0.105, 0.115), (0.78, -0.38, 0.03, 0.05)]
 F0, F1 = CRANEO[0][0], CRANEO[-1][0]
 
 
@@ -608,13 +658,13 @@ def forma_craneo(k, th):
     f = F0 + (F1 - F0) * k
     cu, w, h = interp(CRANEO, f)
     cs, sn = math.cos(th), math.sin(th)
-    e = 2 / 2.8
-    x = w * math.copysign(abs(cs) ** e, cs)
+    e = 2 / 2.5
+    x = w * math.copysign(abs(cs) ** e, cs) * (1 - 0.22 * max(0.0, sn))  # a wedge: the brow narrower than the cheeks
     y = h * math.copysign(abs(sn) ** e, sn)
     s = -1 if cs > 0 else 1  # th = 0 is the left side
     ceja = 0.1 * math.exp(-((f - 0.1) / 0.13) ** 2) * math.exp(-((sn - 0.62) / 0.22) ** 2)
     pomulo = 0.06 * math.exp(-((f + 0.12) / 0.2) ** 2) * math.exp(-((sn + 0.2) / 0.35) ** 2)
-    nariz = 0.04 * math.exp(-(cs / 0.2) ** 2) * (sn > 0) * max(0.0, min(1.0, (f - 0.15) / 0.2))
+    nariz = 0.04 * math.exp(-(cs / 0.2) ** 2) * (sn > 0) * max(0.0, min(1.0, (f - 0.1) / 0.2))
     q = H(f, cu + y, s * abs(x))
     cuenca = -0.06 * math.exp(-((q - OJOS[s]).length / 0.09) ** 2)
     d = ceja + pomulo + nariz + cuenca + 0.02 * ruido(q, 5)
@@ -629,15 +679,15 @@ def col_craneo(k, th, p):
     for s in (-1, 1):  # the nostrils
         if (p - NARIZ[s]).length < 0.04:
             return (0.12, 0.08, 0.06)
-    return (0.95, 0.9, 0.8)
+    return (0.72, 0.65, 0.52)
 
 
 crn = [H(f, u) for f, u, _, _ in CRANEO]
-sup_cr = loft(crn, 36, 36, forma_craneo, CORTEZA, CAB, color=col_craneo, teja=1.4)
+sup_cr = loft(crn, 36, 36, forma_craneo, HOJA, CAB, color=col_craneo, teja=0.9)
 
 # The lower jaw, open, its inside dark; and the dark throat behind the teeth.
-QUIJ = [(-0.5, -0.45, 0.36, 0.16), (-0.2, -0.57, 0.34, 0.15), (0.1, -0.7, 0.27, 0.13), (0.3, -0.79, 0.18, 0.1),
-        (0.46, -0.86, 0.04, 0.05)]
+QUIJ = [(-0.5, -0.45, 0.35, 0.16), (-0.2, -0.57, 0.31, 0.15), (0.15, -0.72, 0.23, 0.13), (0.42, -0.84, 0.17, 0.1),
+        (0.6, -0.91, 0.06, 0.06)]
 Q0, Q1 = QUIJ[0][0], QUIJ[-1][0]
 
 
@@ -650,64 +700,64 @@ def forma_quij(k, th):
     return x, y + 0.03 * ruido(H(f, y, x), 6)
 
 
-sup_q = loft([H(f, u) for f, u, _, _ in QUIJ], 28, 28, forma_quij, CORTEZA, QUI,
-             color=lambda k, th, p: BOCA if math.sin(th) > 0.55 and k > 0.1 else (0.92, 0.86, 0.76), teja=1.2, tapa0=False)
+sup_q = loft([H(f, u) for f, u, _, _ in QUIJ], 28, 28, forma_quij, HOJA, QUI,
+             color=lambda k, th, p: BOCA if math.sin(th) > 0.55 and k > 0.1 else (0.7, 0.62, 0.48), teja=0.9, tapa0=False)
 tubo([H(-0.55, -0.4), H(-0.2, -0.48), H(0.15, -0.58)], 12, 16, lambda k: (0.3 * (1 - 0.5 * k), 0.16 * (1 - 0.7 * k)), CORTEZA, QUI,
      color=lambda k, th, p: BOCA, teja=1.0)
 
 # Teeth (0.10 m) along both jaws, and the big fangs («colmillos secundarios», 0.20 m).
 for s in (-1, 1):
     for i in range(9):
-        f = -0.25 + 0.68 * i / 8
+        f = -0.22 + 0.88 * i / 8
         k = (f - F0) / (F1 - F0)
         b, nn, t = sup_cr(k, lado_th(s, -1.2), -0.02)
-        largo = 0.2 if i == 5 else 0.1 * (1.1 - 0.3 * i / 8)
+        largo = 0.24 if i == 7 else 0.13 * (1.1 - 0.3 * i / 8)
         cuerno([b, b + Vector((0, -0.15 * largo, -0.55 * largo)), b + Vector((0, -0.3 * largo, -largo))], 0.03 + 0.1 * largo, QUERATINA, CAB, MARFIL1, (1, 0.97, 0.9), anillo=6, n=6)
-        f = -0.3 + 0.7 * i / 8
+        f = -0.25 + 0.79 * i / 8
         k = (f - Q0) / (Q1 - Q0)
         b, nn, t = sup_q(k, lado_th(s, 1.15), -0.02)
-        largo = 0.17 if i == 4 else 0.09 * (1.1 - 0.3 * i / 8)
+        largo = 0.2 if i == 7 else 0.11 * (1.1 - 0.3 * i / 8)
         cuerno([b, b + Vector((0, -0.15 * largo, 0.55 * largo)), b + Vector((0, -0.3 * largo, largo))], 0.028 + 0.1 * largo, QUERATINA, QUI, MARFIL1, (1, 0.97, 0.9), anillo=6, n=6)
 
 for s in (-1, 1):
     # Eyes (DR-002: 0.18 x 0.12 m), amber with a slit, looking forward and out, under a heavy brow plate.
     o = OJOS[s]
     mira = (Vector((0, -0.68, 0)) + Vector((s * 0.73, 0, 0.05))).normalized()
-    tubo([o - mira * 0.05, o + mira * 0.05], 6, 16, lambda k: (0.09 * math.sin(math.pi * (0.08 + 0.84 * k)), 0.06 * math.sin(math.pi * (0.08 + 0.84 * k))), OJO, CAB,
-         color=lambda k, th, p: (0.04, 0.02, 0.01) if k > 0.78 and abs(math.cos(th)) < 0.3 else (0.95, 0.58, 0.1), teja=0.3)
+    tubo([o - mira * 0.05, o + mira * 0.05], 6, 16, lambda k: (0.075 * math.sqrt(1 - k ** 2 * 0.97), 0.045 * math.sqrt(1 - k ** 2 * 0.97)), OJO, CAB, up=Vector((0, 0.45, 1)),
+         color=lambda k, th, p: (0.03, 0.015, 0.01) if k > 0.75 and abs(math.cos(th)) < 0.45 or k > 0.99 else (0.86, 0.46, 0.07), teja=0.3)
     # A dark rim round the eye, and a heavy visor of brow plates jutting forward over it (the picture's frown).
-    tubo([o - mira * 0.075, o - mira * 0.02], 4, 16, lambda k: (0.125, 0.09), CORTEZA, CAB, color=lambda k, th, p: (0.3, 0.22, 0.15), teja=0.3)
-    for j, (b, d, l) in enumerate(((H(0.0, 0.17, s * 0.24), Vector((s * 0.45, -0.75, 0.15)), 0.3), (H(-0.06, 0.19, s * 0.34), Vector((s * 0.7, -0.6, 0.2)), 0.26))):
+    tubo([o - mira * 0.075, o - mira * 0.02], 4, 16, lambda k: (0.1, 0.066), CORTEZA, CAB, up=Vector((0, 0.45, 1)), color=lambda k, th, p: (0.2, 0.15, 0.1), teja=0.3)
+    for j, (b, d, l) in enumerate(((H(-0.02, 0.17, s * 0.22), Vector((s * 0.4, -0.8, -0.2)), 0.36), (H(-0.1, 0.2, s * 0.31), Vector((s * 0.6, -0.65, -0.12)), 0.34))):
         hoja(b, d, Vector((s * 0.1, -0.2, 1)), l, l * 0.42, PALIDO if j == 0 else SALVIA, CAB, cup=0.2, alza=-0.1, punta=OCRE)
     for j, (df, du, ds, l) in enumerate(((0.12, 0.1, -0.12, 0.3), (0.06, 0.13, 0.0, 0.28), (-0.04, 0.12, 0.1, 0.24))):
         b = H(0.1 + df, 0.04 + du, s * (0.27 + ds))
         hoja(b, Vector((s * 0.7, 0.45, 0.55)), Vector((s * 0.1, -0.6, 1)), l, l * 0.4, SALVIA if j == 1 else PALIDO, CAB, cup=0.18, alza=0.2)
     # The nostrils' rims.
-    tubo([NARIZ[s] + Vector((0, 0.04, 0.0)), NARIZ[s] + Vector((0, -0.05, -0.01))], 6, 10, lambda k: (0.03, 0.022), CORTEZA, CAB, color=lambda k, th, p: OSCURO, teja=0.3)
+    tubo([NARIZ[s] + Vector((0, 0.05, 0.0)), NARIZ[s] + Vector((s * 0.02, -0.04, 0.012))], 6, 10, lambda k: (0.04, 0.027), CORTEZA, CAB, color=lambda k, th, p: OSCURO, teja=0.3)
 
 # Plates over the skull and the cheeks, lying back like a pine cone's scales, smaller on the snout.
 for s in (-1, 1):
-    f = 0.44
+    f = 0.56
     while f > -0.6:
         k = (f - F0) / (F1 - F0)
-        paso = 0.07 + 0.1 * (0.5 - f) / 1.1
+        paso = 0.1 + 0.09 * (0.6 - f) / 1.2
         elev = -0.35 + rng.uniform(0, 0.1)
         while elev < math.pi / 2:
             b, nn, t = sup_cr(k, lado_th(s, elev), -0.01)
             # Nothing over the eyes (plates in front of one would lie back over it) or the nostrils.
             largo = paso * rng.uniform(1.7, 2.1)
             punta = b - t * largo
-            libre = all(min((b - OJOS[z]).length, (punta - OJOS[z]).length, ((b + punta) / 2 - OJOS[z]).length) > 0.15 and (b - NARIZ[z]).length > 0.07 for z in (-1, 1))
+            libre = all(min((b - OJOS[z]).length, (punta - OJOS[z]).length, ((b + punta) / 2 - OJOS[z]).length) > 0.145 and (b - NARIZ[z]).length > 0.075 for z in (-1, 1))
             if libre:
                 r = rng.random()  # the face grey-green and pale, a little ochre
-                c0, c1 = (SALVIA, PALIDO) if r < 0.35 else (PALIDO, SALVIA) if r < 0.6 else (SALVIA, SALVIA) if r < 0.85 else (SALVIA, OCRE)
-                hoja(b, -t + Vector((0, 0, 0.04)), nn, largo, largo * 0.52, c0, CAB, cup=0.14, alza=0.03, punta=c1)
+                c0 = c1 = (0.74, 0.69, 0.56) if r < 0.45 else (0.64, 0.66, 0.53) if r < 0.75 else (0.8, 0.68, 0.48)
+                hoja(b, -t + Vector((0, 0, 0.04)), nn, largo, largo * 0.48, c0, CAB, cup=0.12, alza=0.05, punta=c1)
             _, w, h = interp(CRANEO, f)
             elev += paso / ((w + h) / 2) * 0.9
         f -= paso * 0.9
 # The lower jaw's plates, and a row of spikes under it pointing back and down.
 for s in (-1, 1):
-    f = 0.42
+    f = 0.54
     while f > -0.45:
         k = (f - Q0) / (Q1 - Q0)
         for elev in (-1.0, -0.4, 0.2):
@@ -727,8 +777,9 @@ for i, (df, l) in enumerate(((0.2, 0.18), (0.08, 0.26), (-0.06, 0.34), (-0.22, 0
 # Horns (DR-003): two main horns (1.4 m) sweeping back, out and up; two crown horns and four cheek horns (0.75 m),
 # the cheek ones sweeping out and forward; the tusks (0.85 m) from the jaw, forward and down, their tips turning up;
 # four lesser horns (0.35 m) on the brow and at the jaw's hinge.
-HUESO0, HUESO1 = (0.5, 0.31, 0.15), (0.93, 0.74, 0.44)
-COLMILLO0, COLMILLO1 = (0.72, 0.46, 0.2), (0.97, 0.9, 0.72)
+# DR-08: aged ivory, cracked, browner at the root.
+HUESO0, HUESO1 = (0.5, 0.36, 0.22), (0.9, 0.77, 0.55)
+COLMILLO0, COLMILLO1 = (0.62, 0.42, 0.22), (0.95, 0.84, 0.62)
 
 
 def med(pts, largo):
@@ -739,11 +790,11 @@ def med(pts, largo):
 
 for s in (-1, 1):
     A = lambda f, u, z: H(f, u, s * z)
-    cuerno(med([A(-0.42, 0.28, 0.28), A(-0.85, 0.5, 0.6), A(-1.25, 0.7, 0.85), A(-1.55, 0.9, 0.95), A(-1.7, 1.06, 0.9)], 1.5), 0.14, QUERATINA, CAB, HUESO0, HUESO1, anillo=12, n=40, bandas=0.16, grueso=0.55, aplanar=0.85)
+    cuerno(med([A(-0.42, 0.28, 0.28), A(-0.85, 0.5, 0.6), A(-1.25, 0.7, 0.85), A(-1.55, 0.9, 0.95), A(-1.7, 1.06, 0.9)], 1.5), 0.165, QUERATINA, CAB, HUESO0, HUESO1, anillo=12, n=64, bandas=0.14, grueso=0.55, aplanar=0.85)
     cuerno([A(-0.2, 0.28, 0.18), A(-0.35, 0.55, 0.34), A(-0.45, 0.78, 0.5), A(-0.45, 0.92, 0.58)], 0.075, QUERATINA, CAB, HUESO0, HUESO1, n=20, bandas=0.12)
-    cuerno(med([A(-0.02, -0.16, 0.36), A(0.28, -0.24, 0.66), A(0.48, -0.05, 0.86), A(0.46, 0.2, 0.93)], 0.88), 0.085, QUERATINA, CAB, HUESO0, HUESO1, n=22, bandas=0.12)
-    cuerno(med([A(-0.08, -0.36, 0.34), A(0.3, -0.46, 0.7), A(0.64, -0.36, 0.92), A(0.78, -0.18, 0.95)], 0.92), 0.09, QUERATINA, CAB, HUESO0, HUESO1, n=22, bandas=0.12)
-    cuerno(med([A(-0.05, -0.6, 0.3), A(0.28, -0.88, 0.55), A(0.6, -0.98, 0.72), A(0.8, -0.92, 0.78), A(0.86, -0.78, 0.74)], 1.02), 0.1, QUERATINA, QUI, COLMILLO0, COLMILLO1, n=30, grueso=0.7)
+    cuerno(med([A(-0.02, -0.16, 0.36), A(0.28, -0.24, 0.66), A(0.48, -0.05, 0.86), A(0.46, 0.2, 0.93)], 0.88), 0.085, QUERATINA, CAB, HUESO0, HUESO1, n=40, bandas=0.11)
+    cuerno(med([A(-0.08, -0.36, 0.34), A(0.3, -0.46, 0.7), A(0.64, -0.36, 0.92), A(0.78, -0.18, 0.95)], 0.92), 0.09, QUERATINA, CAB, HUESO0, HUESO1, n=40, bandas=0.11)
+    cuerno(med([A(-0.05, -0.6, 0.3), A(0.28, -0.88, 0.55), A(0.6, -0.98, 0.72), A(0.8, -0.92, 0.78), A(0.86, -0.78, 0.74)], 1.3), 0.13, QUERATINA, QUI, COLMILLO0, COLMILLO1, n=56, grueso=0.7, bandas=0.15)
     cuerno([A(0.16, 0.16, 0.2), A(0.06, 0.34, 0.3), A(-0.04, 0.46, 0.4)], 0.04, QUERATINA, CAB, HUESO0, HUESO1, n=10)
     cuerno([A(-0.4, -0.4, 0.4), A(-0.62, -0.48, 0.6), A(-0.74, -0.42, 0.72)], 0.05, QUERATINA, CAB, HUESO0, HUESO1, n=10)
 
@@ -755,20 +806,19 @@ loft([H(-0.45, -0.05), H(-0.9, -0.15), H(-1.4, -0.3)], 10, 20, lambda k, th: (0.
 for capa in range(7):
     f0 = -0.14 - 0.18 * capa
     cu = -0.1 - 0.09 * capa
-    N = 15
+    N = 17
     for i in range(N):
         a = -math.pi * 0.92 + 2 * math.pi * 0.92 * (i + 0.5 * (capa % 2)) / N + rng.uniform(-0.05, 0.05)
-        ru, rs = 0.42 + 0.03 * capa, 0.38 + 0.03 * capa
+        ru, rs = 0.42 + 0.03 * capa, 0.37 + 0.022 * capa
         base = H(f0, cu + ru * math.cos(a), rs * math.sin(a))
         radial = Vector((math.sin(a), 0, math.cos(a)))
-        atras = Vector((0, 1, 0))
-        # Back and a little out, the top rows rising, the sides and the throat hanging down like a lion's mane.
-        abre = 0.5 if capa < 2 else 0.3
-        # A crest rising off the top, a curtain hanging down the sides and under the throat.
-        dirv = atras * 0.75 + radial * (abre + 0.1) + Vector((0, 0, 0.45 * max(0.0, math.cos(a)) ** 2 - 0.5 * math.sin(a) ** 2 - 0.15 * max(0.0, -math.cos(a))))
+        # A crest rising off the top; the sides lie back along the neck (DR-002's top view: no wider than the horns).
+        ca, sa = math.cos(a), math.sin(a)
+        abre = (0.62 if capa < 2 else 0.4) * (1 - 0.45 * sa * sa)
+        dirv = Vector((0, 0.85, 0)) + radial * abre + Vector((0, 0, 0.4 * max(0.0, ca) ** 2 - 0.42 * sa * sa - 0.12 * max(0.0, -ca)))
         # Short under the throat (DR-002's front view: the jaw's tip is the head's lowest point).
-        largo = (0.66 + 0.02 * capa) * (1.1 if abs(a) < 0.6 else 0.55 if math.cos(a) < -0.5 else 0.8 if math.cos(a) < 0 else 1.0) * rng.uniform(0.85, 1.12)
-        if abs(math.sin(a)) < 0.35:
+        largo = (0.6 + 0.02 * capa) * (1.12 if abs(a) < 0.6 else 0.6 if ca < -0.5 else 0.85 if ca < 0 else 1.0) * rng.uniform(0.82, 1.15)
+        if abs(sa) < 0.35:
             grupo = CAB if capa < 5 else CUELLO_CAB
         else:
             grupo = ("fijo", "oreja_der" if a > 0 else "oreja_izq") if capa < 5 else CUELLO_CAB
@@ -777,119 +827,134 @@ for capa in range(7):
         if math.cos(a) < -0.2 and rng.random() < 0.6:
             c0, c1 = PALIDO, OCRE
         gira = Vector((0, 1, 0)).cross(radial) * rng.uniform(-0.25, 0.25)
-        hoja(base, dirv, radial + gira, largo, largo * rng.uniform(0.42, 0.5), c0, grupo, cup=0.32, alza=0.14, punta=c1)
+        hoja(base, dirv, radial + gira, largo, largo * rng.uniform(0.3, 0.4), c0, grupo, cup=0.3, alza=0.14, punta=c1)
 
 for i, q in enumerate(M.parte):
     if q == "cabeza":
         M.v[i] = PIVOTE_CAB + (M.v[i] - PIVOTE_CAB) * ESC_CAB
 
 M.actual = "patas"
-# ── The legs (DR-008: fore 2.9 m; DR-009: hind 3.4 m; DR-010: claws 0.29–0.40 m) ──────────────────────────────────────
-PATAS = {
-    # fore legs hanging forward with their talons open; hind legs trailing (the flying reference).
-    "del": dict(pts=[(1.8, 0.75), (2.55, -0.45), (3.05, -1.55), (3.42, -1.95)], s=1.2, r=(0.5, 0.34, 0.26, 0.22), padre="pecho", garra=0.36),
-    "tras": dict(pts=[(-1.15, 0.5), (-0.35, -0.9), (-1.45, -1.95), (-1.85, -2.62)], s=1.1, r=(0.6, 0.38, 0.27, 0.22), padre="cadera", garra=0.4),
+# ── The legs (DR-05: 3.4 m tall; sections 0.6/0.45 m fore, 0.65/0.5 m hind; feet 1.6 m across with their claws) ───────
+PATAS = {  # shoulder or hip, knee forward, hock back, foot forward (DR-05's side views), hanging as it flies
+    "del": dict(pts=[(1.75, 1.0), (2.85, 0.0), (2.2, -1.2), (2.75, -1.78)], s=(0.55, 1.3, 1.28, 1.34), r=(0.62, 0.42, 0.25, 0.22), padre="pecho"),
+    "tras": dict(pts=[(-1.35, 0.72), (-0.25, -0.3), (-1.15, -1.62), (-0.62, -2.28)], s=(0.45, 1.15, 1.12, 1.18), r=(0.7, 0.46, 0.27, 0.23), padre="cadera"),
 }
+
+
+def pts_pata(d, s):
+    return [P(f, u, s * z) for (f, u), z in zip(d["pts"], d["s"])]
+
+
+rng_p = random.Random(17)
 for nombre, d in PATAS.items():
     for s in (-1, 1):
         suf = "_der" if s > 0 else "_izq"
         huesos = [d["padre"], f"muslo_{nombre}{suf}", f"canilla_{nombre}{suf}", f"pie_{nombre}{suf}"]
-        pts = [P(f, u, s * d["s"] * (0.55 if i == 0 else 1 + 0.05 * i)) for i, (f, u) in enumerate(d["pts"])]
+        pts = pts_pata(d, s)
         rr = d["r"]
+        Ls = [(b - a).length for a, b in zip(pts, pts[1:])]
+        a1, a2 = Ls[0] / sum(Ls), (Ls[0] + Ls[1]) / sum(Ls)
 
-        def rad_pata(k, rr=rr):
-            x = k * 3
-            i = min(2, int(x))
-            t = x - i
-            r = rr[i] + (rr[i + 1] - rr[i]) * t
-            r *= 1 + 0.18 * math.exp(-((k - 0.36) / 0.06) ** 2) + 0.12 * math.exp(-((k - 0.68) / 0.05) ** 2)  # knee, wrist
-            r *= 1 + 0.3 * math.exp(-((k - 0.16) / 0.1) ** 2) + 0.14 * math.exp(-((k - 0.5) / 0.07) ** 2)  # the muscles
-            return (r, r * 1.05)
+        def rad_pata(k, rr=rr, a1=a1, a2=a2):
+            r, = lin([(0, rr[0]), (a1, rr[1]), (a2, rr[2]), (1, rr[3])], k)
+            # The thigh's and the calf's muscle, the knee and the hock's knobs.
+            r *= 1 + 0.16 * math.exp(-((k - a1 * 0.45) / 0.1) ** 2) + 0.12 * math.exp(-((k - a1) / 0.04) ** 2)
+            r *= 1 + 0.2 * math.exp(-((k - a1 - 0.13) / 0.06) ** 2) + 0.14 * math.exp(-((k - a2) / 0.04) ** 2)
+            r *= 0.35 + 0.65 * min(1.0, k / 0.1) ** 0.6  # closed inside the body
+            return (r * 0.92, r * 1.08)
 
-        cc, ff = tubo(pts, 44, 18, rad_pata, CORTEZA, ("cerca", huesos), up=Vector((0, -1, 0)), color=lambda k, th, p: CORTEZA_OSC,
-                      bulto=lambda k, th, p, r: r * 0.04 * ruido(p, 3.0), teja=1.4, tapa0=False)
-        # Armour (DR-008, DR-009): rings of bark plates down the leg, pointing down it, big on the thigh.
-        largo_p = sum((cc[i + 1] - cc[i]).length for i in range(len(cc) - 1))
-        dd, fila = 0.15, 0
-        while dd < largo_p * 0.97:
-            k = dd / largo_p
-            i = min(len(cc) - 1, round(k * (len(cc) - 1)))
-            t, sd, nu = ff[i]
-            w, h = rad_pata(k)
-            r = (w + h) / 2
-            lp = 0.12 + 0.5 * r
-            th = (0.5 if fila % 2 else 0) * lp * 0.66 / r
-            while th < 2 * math.pi - 0.01:
-                nn = (sd * math.cos(th) * h + nu * math.sin(th) * w).normalized()
-                b = cc[i] + sd * math.cos(th) * w + nu * math.sin(th) * h - nn * 0.02
-                q = rng.random()
-                c0, c1 = (PALIDO, OCRE) if q < 0.4 else (CORTEZA_OSC, PALIDO) if q < 0.65 else (OCRE, OCRE) if q < 0.85 else (SALVIA, PALIDO)
-                hoja(b, t + nn * 0.15, nn, lp, lp * 0.5, c0, ("cerca", huesos), cup=0.22, alza=0.06, punta=c1)
-                th += lp * 0.66 / r
-            dd += lp * 0.6
-            fila += 1
-        # The toes (DR-010): two knuckled phalanges each, ending in a hooked talon (0.29-0.40 m), four forward, a
-        # dew claw behind.
+        cc, ff = tubo(pts, 40, 16, rad_pata, CORTEZA, ("cerca", huesos), up=Vector((0, -1, 0)), color=lambda k, th, p: (0.4, 0.36, 0.31),
+                      bulto=lambda k, th, p, r: r * 0.05 * ruido(p, 3.0), teja=1.4)
+        escamas(cc, ff, rad_pata, ("cerca", huesos), 0.06, 0.93, lambda r: 0.12 + 0.6 * r, rng_p)
+        # The knee's spike, and the spur behind the hock.
+        FIJO = ("fijo", huesos[-1])
+        rod = pts[1] + Vector((s * 0.1, -rr[1] * 0.95, 0.12))
+        cuerno([rod, rod + Vector((s * 0.05, -0.2, 0.06)), rod + Vector((s * 0.06, -0.34, 0.2))], 0.1, HOJA, ("fijo", huesos[2]), HUESO0, HUESO1, anillo=7, n=8)
+        esp = pts[2] + Vector((0, rr[2] * 0.8, 0.02))
+        cuerno([esp, esp + Vector((0, 0.2, -0.02)), esp + Vector((0, 0.3, -0.18)), esp + Vector((0, 0.28, -0.34))], 0.09, QUERATINA, ("fijo", huesos[2]), GARRA0, GARRA1, anillo=8, n=12)
+        # The foot (DR-05 «detalles de la pata»): a broad pad, four knuckled toes fanned out, each with its plates and a
+        # hooked claw of 0.46 m, and a dew claw inside.
         pie = pts[-1]
         dirp = (pts[-1] - pts[-2]).normalized()
-        L = d["garra"]
+        dirp = (dirp + Vector((0, -0.9, 0.35))).normalized()
+        arr = dirp.cross(Vector((1, 0, 0))).normalized()
+        tubo([pie - dirp * 0.22, pie + dirp * 0.05, pie + dirp * 0.34], 8, 14, lambda k: (0.28 + 0.12 * math.sin(math.pi * k), 0.25 - 0.1 * k), HOJA, FIJO, up=arr,
+             color=lambda k, th, p: (0.6, 0.53, 0.42), teja=0.7)
+        for q in range(7):  # the instep's plates
+            z = (q % 4 - 1.5) * 0.4 if q < 4 else (q - 5) * 0.45
+            n1 = (arr + dirp.cross(arr) * z).normalized()
+            hoja(pie + dirp * (-0.2 if q < 4 else -0.02) + n1 * 0.22 + dirp.cross(arr) * z * 0.2, dirp + n1 * 0.05, n1, 0.36, 0.13, piedra(rng_p.random()), FIJO, cup=0.25, alza=0.08)
         for t in range(5):
-            a = (t - 1.5) * 0.34 if t < 4 else 0
-            ade = Vector((0, -1, 0)) if nombre == "del" else Vector((0, 0.35, -1)).normalized()
-            if t == 4:
-                ade = -ade
-            raiz = pie + Vector((s, 0, 0)) * (a * 0.36) + dirp * 0.05
-            q = Quaternion(Vector((0, 0, 1)), -a * 0.6 * s)
-            d1 = (q @ (dirp * 0.6 + ade * 0.5)).normalized()
-            p1 = raiz + d1 * (0.34 if t < 4 else 0.12)
-            p15 = p1 + (q @ (dirp * 0.4 + Vector((0, 0, -1)) * 0.4 + ade * 0.3)).normalized() * (0.18 if t < 4 else 0.06)
-            tubo([raiz, p1, p15], 14, 8, lambda k: ((0.1 - 0.03 * k) * (1 + 0.35 * math.exp(-((k - 0.62) / 0.06) ** 2)),) * 2, CORTEZA, ("fijo", huesos[-1]),
-                 color=lambda k, th, p: (0.9, 0.84, 0.72), bulto=lambda k, th, p, r: r * 0.06 * ruido(p, 6), teja=0.6, tapa0=False)
-            p2 = p15 + (q @ (dirp * 0.3 + Vector((0, 0, -1)) * 0.6 + ade * 0.2)).normalized() * L * 0.6
-            p3 = p2 + (q @ (Vector((0, 0, -1)) * 0.3 - ade * 0.5)).normalized() * L * 0.5
-            cuerno([p15 - (p15 - p1).normalized() * 0.03, p2, p3], 0.075, QUERATINA, ("fijo", huesos[-1]), GARRA0, GARRA1, anillo=8, n=16, grueso=0.7)
+            if t < 4:
+                a, raiz, esc = (t - 1.5) * 0.42, pie + Vector(((t - 1.5) * 0.19, 0, 0)) + dirp * 0.16, 1.0 if t in (1, 2) else 0.9
+            else:
+                a, raiz, esc = -s * 1.2, pie + Vector((-s * 0.24, 0, 0)) - dirp * 0.05, 0.62
+            d1 = Quaternion(arr, a) @ dirp
+            p1 = raiz + (d1 * 0.28 + arr * 0.07) * esc
+            p2 = p1 + (d1 * 0.24 - arr * 0.07) * esc
+            tubo([raiz, p1, p2], 12, 9, lambda k, e=esc: (e * (0.145 - 0.03 * k) * (1 + 0.2 * math.exp(-((k - 0.52) / 0.09) ** 2) + 0.2 * math.exp(-((k - 0.97) / 0.07) ** 2)),) * 2, HOJA, FIJO, up=arr,
+                 color=lambda k, th, p: (0.8, 0.64, 0.42) if k > 0.86 else (0.62, 0.55, 0.45), teja=0.5, tapa0=False)
+            for q0, l in ((raiz + d1 * 0.02, 0.32), (p1 - d1 * 0.04, 0.27)):
+                for z in (-1, 0, 1):
+                    n1 = (arr + d1.cross(arr) * z * 1.1).normalized()
+                    hoja(q0 + n1 * 0.135 * esc, d1 + n1 * 0.1, n1, l * esc, 0.095 * esc, piedra(rng_p.random()), FIJO, cup=0.2, alza=0.05)
+            cuerno([p2 - d1 * 0.03, p2 + (d1 * 0.17 - arr * 0.02) * esc, p2 + (d1 * 0.29 - arr * 0.16) * esc, p2 + (d1 * 0.3 - arr * 0.36) * esc], 0.1 * esc, QUERATINA, FIJO, GARRA0, GARRA1, anillo=9, n=14, grueso=0.75)
 
 M.actual = "alas"
-# ── The wings (DR-006: 24 m of span, 12 m each, 5.3 m deep; DR-007: shoulder, elbow, wrist, 4 fingers) ───────────────
+# ── The wings (DR-04: 24 m of span, 6.8 m deep; arm, forearm, four fingers from the wrist and two struts from the
+# elbow, thorns along the leading edge, the membrane's edge worn and torn) ────────────────────────────────────────────
 ALA = dict(
-    # The arm rising to a high wrist, the fingers fanning out and down: the arched wing of DR-006.
-    S=(2.0, 2.55, 1.0), E=(2.7, 4.0, 3.2), W=(2.0, 5.0, 5.6),
-    dedos=[((1.7, 4.9, 8.6), (1.0, 3.6, 12.0)), ((0.75, 4.4, 8.2), (-1.0, 2.95, 10.8)),
-           ((-0.1, 3.8, 7.4), (-2.6, 2.4, 8.8)), ((-0.7, 3.2, 6.4), (-3.5, 2.0, 6.3))],
-    F=(-2.2, 1.05, 1.0),
+    S=(1.9, 2.25, 0.95), E=(2.15, 3.65, 3.1), W=(3.3, 4.85, 5.5),
+    dedos=[((3.1, 4.95, 8.9), (0.9, 3.6, 12.0)), ((1.9, 4.5, 8.7), (-1.1, 2.9, 11.0)),
+           ((0.9, 3.9, 7.7), (-2.9, 2.2, 9.1)), ((0.5, 3.4, 6.4), (-3.6, 1.8, 6.9)),
+           ((0.2, 2.95, 3.9), (-3.0, 1.6, 4.3)), ((0.2, 2.5, 2.6), (-2.2, 1.4, 2.4))],
+    F=(-1.7, 1.45, 0.85),
 )
-PU, PV = 20, 12
+NDEDOS = len(ALA["dedos"])
+PU, PV = 18, 9
+rng_a = random.Random(29)
 for s in (-1, 1):
     suf = "_der" if s > 0 else "_izq"
     A = lambda t: P(t[0], t[1], s * t[2])
     S, E, W, F = A(ALA["S"]), A(ALA["E"]), A(ALA["W"]), A(ALA["F"])
     dedos = [(A(m), A(t)) for m, t in ALA["dedos"]]
     hb = [f"ala_brazo{suf}", f"ala_antebrazo{suf}", f"ala_mano{suf}"]
-    hd = [[f"dedo{i + 1}a{suf}", f"dedo{i + 1}b{suf}"] for i in range(4)]
-    todos = ["pecho", "vientre"] + hb + sum(hd, [])
-    bark = lambda k, th, p: (0.92, 0.88, 0.76)
+    hd = [[f"dedo{i + 1}a{suf}", f"dedo{i + 1}b{suf}"] for i in range(NDEDOS)]
     nudo = lambda k, th, p, r: r * 0.1 * ruido(p, 5)
-    # The finger bones (DR-007): ivory-tan, three knobbly knuckles each, darker at the joints.
-    hueso_c = lambda k, th, p: (0.62, 0.5, 0.36) if min(abs(k - 0.25), abs(k - 0.5), abs(k - 0.75)) < 0.025 else (0.95, 0.86, 0.68)
-    nudillos = lambda k: 1 + 0.45 * sum(math.exp(-((k - c) / 0.025) ** 2) for c in (0.25, 0.5, 0.75))
-    tubo([S, S.lerp(E, 0.5) + Vector((0, 0, 0.14)), E], 18, 14, lambda k: ((0.32 - 0.1 * k) * (1 + 0.3 * math.exp(-((k - 1) / 0.12) ** 2)),) * 2, CORTEZA, ("cerca", ["pecho", hb[0], hb[1]]), color=bark, bulto=nudo, tapa0=False, teja=1.2)
-    tubo([E, E.lerp(W, 0.5) + Vector((0, 0, 0.1)), W], 20, 12, lambda k: ((0.21 - 0.06 * k) * (1 + 0.35 * math.exp(-((k - 1) / 0.1) ** 2)),) * 2, CORTEZA, ("cerca", [hb[0], hb[1], hb[2]]), color=bark, bulto=nudo, teja=1.2)
+    piel = lambda k, th, p: (0.66, 0.58, 0.46)
+    G1, G2 = ("cerca", ["pecho", hb[0], hb[1]]), ("cerca", [hb[0], hb[1], hb[2]])
+    r1 = lambda k: ((0.42 - 0.14 * k) * (1 + 0.25 * math.exp(-((k - 1) / 0.1) ** 2)),) * 2
+    r2 = lambda k: ((0.27 - 0.08 * k) * (1 + 0.35 * math.exp(-((k - 1) / 0.08) ** 2)),) * 2
+    cc, ff = tubo([S, S.lerp(E, 0.5) + Vector((0, 0, 0.14)), E], 18, 12, r1, CORTEZA, G1, color=piel, bulto=nudo, tapa0=False, teja=1.2)
+    escamas(cc, ff, r1, G1, 0.04, 0.96, lambda r: 0.2 + 0.75 * r, rng_a)
+    cc, ff = tubo([E, E.lerp(W, 0.5) + Vector((0, 0, 0.1)), W], 20, 12, r2, CORTEZA, G2, color=piel, bulto=nudo, teja=1.2)
+    escamas(cc, ff, r2, G2, 0.03, 0.97, lambda r: 0.16 + 0.8 * r, rng_a)
+    # The finger bones (DR-04 «dedos alares»): dark horn, knobbly ochre joints, tapering to a claw.
+    ART = (0.2, 0.42, 0.62, 0.82)
+    hueso_c = lambda k, th, p: (0.8, 0.6, 0.36) if min(abs(k - c) for c in ART) < 0.022 else (0.5, 0.39, 0.26)
+    nudillos = lambda k: 1 + 0.5 * sum(math.exp(-((k - c) / 0.02) ** 2) for c in ART)
     for i, (m, t) in enumerate(dedos):
-        # Each finger with its knuckles (DR-007 «dedos alares»), tapering to a claw.
-        tubo([W, m, t], 48, 8, lambda k: ((0.12 - 0.1 * k) * nudillos(k),) * 2, QUERATINA, ("cerca", [hb[2]] + hd[i]), color=hueso_c, teja=1.0)
-        cuerno([t, t + (t - m).normalized() * 0.18, t + (t - m).normalized() * 0.3 + Vector((0, 0, -0.08))], 0.04, QUERATINA, ("fijo", hd[i][1]), GARRA0, GARRA1, anillo=6, n=8)
-    # The thumb: a hooked claw on the wrist, forward and up.
-    cuerno([W + Vector((0, -0.05, 0.1)), W + Vector((s * 0.05, -0.5, 0.45)), W + Vector((s * 0.02, -0.85, 0.25)), W + Vector((0, -0.9, -0.02))], 0.12, QUERATINA, ("fijo", hb[2]), GARRA0, GARRA1)
-    # Spurs along the arm's leading edge.
-    for j in range(4):
-        b = S.lerp(E, 0.3 + 0.2 * j) if j < 2 else E.lerp(W, 0.2 + 0.25 * (j - 2))
-        lamina(b + Vector((0, 0, 0.18)), b + Vector((0, 0.25, 0.48)), 0.06, 0.03, QUERATINA, ("cerca", hb), col=ESPINA0)
-    # Bark plates over the arm's upper side, lying out along it (DR-006).
-    for a0, b0, hs, r0 in ((S, E, [hb[0]], 0.3), (E, W, [hb[1]], 0.2)):
-        for j in range(5):
-            b = a0.lerp(b0, 0.1 + 0.18 * j) + Vector((0, 0.04, r0 * 0.8))
-            c0, c1 = tonos_hoja(rng.random())
-            hoja(b, (b0 - a0).normalized() + Vector((0, 0.2, 0.15)), Vector((0, 0.2, 1)), r0 * 2.2, r0 * 1.1, c0, ("cerca", hs), cup=0.2, alza=0.08, punta=c1)
+        R = W if i < 4 else E
+        gr = 0.17 if i == 0 else 0.14 if i < 4 else 0.12
+        cc, ff = tubo([R, m, t], 44, 8, lambda k: ((gr * (1 - 0.82 * k)) * nudillos(k),) * 2, HOJA, ("cerca", [hb[2] if i < 4 else hb[0]] + hd[i]), color=hueso_c, teja=0.9)
+        cuerno([t, t + (t - m).normalized() * 0.25, t + (t - m).normalized() * 0.42 + Vector((0, 0, -0.14))], 0.05, QUERATINA, ("fijo", hd[i][1]), GARRA0, GARRA1, anillo=6, n=8)
+        if i == 0:  # the leading edge's thorns, shrinking to the tip
+            for q in range(7):
+                j = 4 + q * 5
+                tam = 0.5 - 0.045 * q
+                b = cc[j]
+                tt = ff[j][0]
+                ar = (Vector((0, -0.75, 0.65)) - tt * Vector((0, -0.75, 0.65)).dot(tt)).normalized()
+                cuerno([b, b + ar * tam * 0.5 + tt * tam * 0.2, b + ar * tam * 0.8 + tt * tam * 0.8], 0.1 - 0.008 * q, HOJA, ("cerca", hd[0]), ESPINA0, ESPINA1, anillo=6, n=7)
+    # The thumb: a hooked claw on the wrist, forward and up; horns at the wrist and the elbow; thorns along the arm.
+    cuerno([W + Vector((0, -0.05, 0.1)), W + Vector((s * 0.1, -0.5, 0.5)), W + Vector((s * 0.12, -0.95, 0.45)), W + Vector((s * 0.1, -1.15, 0.12))], 0.17, HOJA, ("fijo", hb[2]), HUESO0, HUESO1, anillo=9, n=18, bandas=0.14)
+    cuerno([W + Vector((0, 0, 0.1)), W + Vector((s * 0.25, -0.15, 0.5)), W + Vector((s * 0.6, 0.0, 0.8))], 0.12, HOJA, ("fijo", hb[2]), HUESO0, HUESO1, anillo=8, n=12)
+    cuerno([E + Vector((0, 0, 0.1)), E + Vector((-s * 0.05, -0.2, 0.5)), E + Vector((s * 0.2, -0.15, 0.85))], 0.14, HOJA, ("fijo", hb[1]), HUESO0, HUESO1, anillo=8, n=12)
+    for j in range(6):
+        a0, b0, h0 = (S, E, hb[0]) if j < 2 else (E, W, hb[1])
+        k = (0.4, 0.7, 0.2, 0.4, 0.6, 0.8)[j]
+        b, tt = a0.lerp(b0, k) + Vector((0, -0.05, 0.16)), (b0 - a0).normalized()
+        cuerno([b, b + Vector((0, -0.12, 0.3)) + tt * 0.08, b + Vector((0, -0.12, 0.45)) + tt * 0.32], 0.11, HOJA, ("fijo", h0), ESPINA0, ESPINA1, anillo=6, n=7)
 
     def por(ps, u):
         Ls = [(ps[i + 1] - ps[i]).length for i in range(len(ps) - 1)]
@@ -900,11 +965,19 @@ for s in (-1, 1):
             d -= l
         return ps[-1]
 
-    paneles = [([S, E, W, dedos[3][0], dedos[3][1]], [S, S.lerp(F, 0.6), F, F.lerp(dedos[3][1], 0.5), dedos[3][1]])]
-    for i in range(3):
-        paneles.append(([W, dedos[i][0], dedos[i][1]], [W, dedos[i + 1][0], dedos[i + 1][1]]))
-    for q, (b1, b2) in enumerate(paneles):
+    # The membrane's panels between neighbouring bones; each follows the bones' own curve.
+    curva = [catmull([W if i < 4 else E, m, t], 24) for i, (m, t) in enumerate(dedos)]
+    brazo = catmull([S, S.lerp(E, 0.5) + Vector((0, 0, 0.14)), E], 8)
+    ante = catmull([E, E.lerp(W, 0.5) + Vector((0, 0, 0.1)), W], 8)
+    paneles = [(curva[0], curva[1], W, 0.2), (curva[1], curva[2], W, 0.18), (curva[2], curva[3], W, 0.16),
+               (ante + curva[3][1:], curva[4], E, 0.15), (curva[4], curva[5], E, 0.13),
+               (brazo + curva[5][1:], [S, S.lerp(F, 0.5) + Vector((s * 0.12, 0, 0)), F], S, 0.14)]
+    cerca_p = [[hb[2]] + hd[0] + hd[1], [hb[2]] + hd[1] + hd[2], [hb[2]] + hd[2] + hd[3], [hb[1], hb[2]] + hd[3] + hd[4],
+               [hb[0]] + hd[4] + hd[5], ["pecho", "vientre", "cadera", hb[0]] + hd[5]]
+    for q, (b1, b2, raiz, feston) in enumerate(paneles):
         g = []
+        # Worn edge (DR-04 «desgaste natural en bordes»): nicks of their own in each panel, none at the bones.
+        mella = [0.0 if j in (0, PV) else rng_a.uniform(0, 0.035) + (rng_a.uniform(0.05, 0.1) if rng_a.random() < 0.22 else 0) for j in range(PV + 1)]
         for i in range(PU + 1):
             u = i / PU
             L1, L2 = por(b1, u), por(b2, u)
@@ -912,15 +985,10 @@ for s in (-1, 1):
             for j in range(PV + 1):
                 b = j / PV
                 p = L1.lerp(L2, b)
-                if q == 0:
-                    tira = math.sin(math.pi * b) * (0.25 + 0.75 * u) * math.sin(math.pi * min(1, u * 1.2)) * 0.55
-                    p = p.lerp(L1, 0.12 * tira * b)
-                    p = p.lerp(W, 0.22 * math.sin(math.pi * b) * u ** 4)  # the trailing edge curving in
-                else:
-                    tira = math.sin(math.pi * b) * u ** 3
-                    p = p.lerp(W, 0.3 * tira)  # scalloped between the finger tips
-                p = p + Vector((0, 0, -0.3 * math.sin(math.pi * b) * math.sin(math.pi * u)))  # bellied by the air
-                fila.append(M.vert(p, (1, 1, 1), ("cerca", todos)))
+                p = p.lerp(raiz, feston * math.sin(math.pi * b) ** 0.8 * u ** 3 + mella[j] * max(0.0, u - 0.8) / 0.2)
+                p = p + Vector((0, 0, -0.28 * math.sin(math.pi * b) * math.sin(math.pi * u)))  # bellied by the air
+                tn = 1.0 - 0.28 * max(0.0, u - 0.8) / 0.2 * (0.5 + 0.5 * rng_a.random())
+                fila.append(M.vert(p, (tn, tn * 0.96, tn * 0.92), ("cerca", cerca_p[q])))
             g.append(fila)
         for i in range(PU):
             for j in range(PV):
@@ -943,83 +1011,106 @@ def espina(base, nn, t, largo, cuerda, grosor, c0, c1, grupo, curva=0.45):
     b = base + nn * largo * 0.6 + t * largo * 0.1
     c = base + nn * largo * (1 - 0.35 * curva) + t * largo * curva
     filas = []
-    for i in range(7):
-        k = i / 6
+    for i in range(5):
+        k = i / 4
         p = a * (1 - k) ** 2 + b * 2 * k * (1 - k) + c * k * k
         cu = cuerda * (1 - k) ** 1.1 + 0.004
         gr = grosor * (1 - k) + 0.003
         col = tuple(x + (y - x) * k ** 1.2 for x, y in zip(c0, c1))
         fila = []
-        for j in range(8):
-            th = 2 * math.pi * j / 8
+        for j in range(6):
+            th = 2 * math.pi * j / 6
             # The section: a lens, its front edge sharp, the back rounder; the chord leans back as it rises.
             fila.append(M.vert(p + t * (math.cos(th) * cu * (0.5 if math.cos(th) < 0 else 0.6)) + sd * (math.sin(th) * gr), col, grupo))
         filas.append(fila)
-    for i in range(6):
-        for j in range(8):
-            q = [filas[i][j], filas[i][(j + 1) % 8], filas[i + 1][(j + 1) % 8], filas[i + 1][j]]
-            M.cara(q, [(j / 8, i / 6), ((j + 1) / 8, i / 6), ((j + 1) / 8, (i + 1) / 6), (j / 8, (i + 1) / 6)], QUERATINA)
+    uv = lambda x, y: (x / 12 + base.y * 0.31, y / 4 * largo * 0.6 + base.z * 0.3)
+    for i in range(4):
+        for j in range(6):
+            q = [filas[i][j], filas[i][(j + 1) % 6], filas[i + 1][(j + 1) % 6], filas[i + 1][j]]
+            M.cara(q, [uv(j, i), uv(j + 1, i), uv(j + 1, i + 1), uv(j, i + 1)], HOJA)
 
 
-d = 0.0
-while d < LARGO_CUERPO * 0.97:
+K_COLA = next(i for i, f in enumerate(F_DE_K) if f < -2.6) / (NC - 1)
+d = 0.9
+n_esp = 0
+while d < LARGO_CUERPO * 0.985:
     k = d / LARGO_CUERPO
-    cola = k > 0.42
-    # Bigger over the shoulders and hips, smaller on the neck (under the mane) and towards the tail's tip.
-    # The tail's (DR-011) stay big: 0.6 m at its root, still 0.25 m two thirds of the way down.
-    tam = 0.25 + 0.3 * math.exp(-((k - 0.22) / 0.1) ** 2) + 0.18 * math.exp(-((k - 0.38) / 0.07) ** 2) + (0.35 * math.exp(-((k - 0.52) / 0.16) ** 2) if cola else 0)
-    tam *= (1 - 0.6 * max(0.0, k - 0.62) / 0.38) * rng.uniform(0.9, 1.08) * (1.0, 0.7, 0.84)[int(d * 7) % 3]
-    base, nn, t = en_cuerpo(k, math.pi / 2, -0.04)
-    espina(base, nn, t, tam, tam * 0.7, tam * 0.2, ESPINA0, ESPINA1, ESPINA_G)
-    # Its scaly base (DR-012): a plate lying back under it.
-    hoja(base - t * tam * 0.25 + nn * 0.02, t + nn * 0.3, nn, tam * 0.95, tam * 0.55, PALIDO, ESPINA_G, cup=0.3, alza=0.05, punta=OCRE)
-    if cola:
-        # The tail's side fringes (DR-011): a smaller thorn either side, leaning out.
-        for s in (-1, 1):
-            b2, n2, t2 = en_cuerpo(k, math.pi / 2 + s * 1.2, -0.02)
-            espina(b2, n2, t2, tam * 0.5, tam * 0.4, tam * 0.12, ESPINA0, ESPINA1, ESPINA_G, curva=0.6)
-    d += max(0.16, tam * 0.62)
+    f = F_DE_K[round(k * (NC - 1))]
+    cola = f < -2.4
+    q = max(0.0, (k - K_COLA) / (1 - K_COLA))  # 0 at the tail's root .. 1 at its tip
+    # DR-07: 0.80 m the main ones (shoulders, back, the tail's root), 0.45 m the rest, uneven; small at the tail's tip.
+    tam = 0.56 + 0.42 * math.exp(-((f - 1.6) / 1.6) ** 2) + 0.3 * math.exp(-((f + 3.0) / 2.0) ** 2)
+    tam *= (1 - 0.72 * q ** 1.6) * rng.uniform(0.9, 1.08) * (1.0, 0.75, 0.9, 0.7)[n_esp % 4]
+    base, nn, t = en_cuerpo(k, math.pi / 2, 0.0)
+    espina(base, nn, t, tam, tam * 0.5, tam * 0.15, ESPINA0, ESPINA1, ESPINA_G)
+    for s in (-1, 1):  # the stone plates it grows between
+        hoja(base - t * tam * 0.3, t + nn * 0.35 + nn.cross(t) * s * 0.25, nn + nn.cross(t) * s * 0.9, tam * 0.95, tam * 0.4, piedra(rng.random()), ESPINA_G, cup=0.25, alza=0.05)
+    if cola and n_esp % 2 == 0:
+        # DR-06: a row of thorns along each side of the tail, and a smaller one under it.
+        for th, e in ((0.3, 0.8), (math.pi - 0.3, 0.8), (-1.15, 0.95), (math.pi + 1.15, 0.95)):
+            b2, n2, t2 = en_cuerpo(k, th, -0.02)
+            espina(b2, n2, t2, (0.2 + 0.5 * (1 - q)) * e, tam * 0.4, tam * 0.13, ESPINA0, ESPINA1, ESPINA_G, curva=0.75)
+    d += max(0.13, tam * 0.6)
+    n_esp += 1
 
-# The armour (DR-013): staggered rows of leaf-shaped bark plates lying back over the neck, the torso, the haunches
-# and the tail, big (0.45 m) on the torso, smaller on the neck and down the tail; under the mane they stop.
-d, fila = 1.0, 0
-while d < LARGO_CUERPO * 0.88:
+# The armour (DR-07 «capas de armadura»): staggered rows of stone plates lying back over the neck, the torso and the
+# tail: the main ones 0.8 m on the flanks, smaller on the neck and down the tail, where they close all round.
+d, fila = 0.9, 0
+while d < LARGO_CUERPO * 0.985:
     k = d / LARGO_CUERPO
     w, h = rad_cuerpo(k)
     r = (w + h) / 2
-    largo = min(0.66, max(0.16, 0.1 + 0.55 * r))
-    paso_th = largo * 0.6 / r
-    th = -0.7 + (paso_th / 2 if fila % 2 else 0)
-    while th < math.pi + 0.7:
-        if abs(th - math.pi / 2) > 0.16:  # the ridge is the thorns'
-            base, nn, t = en_cuerpo(k, th + rng.uniform(-0.05, 0.05), -0.03)
-            ab = math.sin(th) < -0.35
-            q = rng.random()  # tan and ochre mostly, some grey-green (DR-005, the general views)
-            c0, c1 = (VIENTRE, PALIDO) if ab else (PALIDO, OCRE) if q < 0.4 else (OCRE, OCRE) if q < 0.58 else (SALVIA, PALIDO) if q < 0.72 else (CORTEZA_OSC, PALIDO)
-            l = largo * rng.uniform(0.88, 1.1)
-            hoja(base, t + nn * 0.12, nn, l, l * rng.uniform(0.46, 0.54), c0, ESPINA_G, cup=0.2, alza=0.06, punta=c1)
+    f = F_DE_K[round(k * (NC - 1))]
+    largo = 0.16 + 0.56 * r if f < -2.4 else 0.09 + 0.66 * r
+    paso_th = largo * 0.56 / r
+    abajo = 0.85 if f > -2.4 else math.pi / 2
+    th = -abajo + (paso_th / 2 if fila % 2 else 0)
+    while th < math.pi + abajo - 0.02:
+        if abs(th - math.pi / 2) > 0.1:  # the ridge is the thorns'
+            base, nn, t = en_cuerpo(k, th + rng.uniform(-0.05, 0.05) * paso_th, -0.03)
+            l = largo * rng.uniform(0.92, 1.14)
+            gira = nn.cross(t) * rng.uniform(-0.06, 0.06)
+            sn = math.sin(th)
+            c = SALVIA if f > 3.2 and sn > 0 and rng.random() < 0.6 else OCRE if rng.random() < 0.08 else PALIDO if sn < -0.4 else piedra(rng.random())
+            hoja(base, t + nn * 0.14 + gira, nn, l, l * rng.uniform(0.36, 0.46), c, ESPINA_G, cup=0.3, alza=0.2)
         th += paso_th
-    d += largo * 0.58
+    d += largo * 0.46
     fila += 1
 
-# The belly's scutes (DR-005, DR-004): wide pale bands across the underside from the throat to the vent.
-d = 0.4
-while d < LARGO_CUERPO * 0.44:
+# DR-03: the long plates sweeping back along the upper flank from the shoulder to the haunch, and the shoulders' horns.
+for s in (-1, 1):
+    for i in range(9):
+        k = min(range(NC), key=lambda j: abs(F_DE_K[j] - (2.5 - 0.5 * i))) / (NC - 1)
+        for el, l in ((0.95, 1.05), (0.5, 0.95)):
+            base, nn, t = en_cuerpo(k, math.pi / 2 - s * (math.pi / 2 - el) , 0.05)
+            hoja(base, t + nn * 0.16 + Vector((0, 0, -0.12)), nn, l * rng.uniform(0.88, 1.1), l * 0.27, piedra(rng.random()), ESPINA_G, cup=0.35, alza=0.1)
+    for f, el, l, gr in ((2.25, 0.85, 0.95, 0.15), (1.75, 0.6, 0.75, 0.12), (2.7, 1.0, 0.65, 0.11), (-1.1, 0.8, 0.6, 0.11)):
+        k = min(range(NC), key=lambda j: abs(F_DE_K[j] - f)) / (NC - 1)
+        b, nn, t = en_cuerpo(k, math.pi / 2 - s * (math.pi / 2 - el), 0.0)
+        cuerno([b, b + nn * l * 0.5 + t * l * 0.1, b + nn * l * 0.8 + t * l * 0.5], gr, HOJA, ("cerca", ["pecho", "vientre", "cadera"]), ESPINA0, HUESO1, anillo=8, n=10)
+
+# The breastplate (DR-03 «detalles del pecho»): keeled chevrons of stone 2.5 m across, from the throat to the vent, each
+# lapping over the next, their points towards the tail, their rims worn to ochre.
+d = 0.7
+while F_DE_K[min(NC - 1, round(d / LARGO_CUERPO * (NC - 1)))] > -2.5:
     k = d / LARGO_CUERPO
     w, h = rad_cuerpo(k)
+    lon = 0.2 + 0.36 * (w + h) / 2
+    tono = piedra(rng.random())
     filas = []
-    for i in range(3):
-        kk = k + (0.22 * i / 2) / LARGO_CUERPO
-        fila = []
+    for a, sal, c in ((0.0, -0.01, tuple(x * 0.45 for x in tono)), (0.45, 0.05, tono), (0.88, 0.08, tono), (1.0, 0.035, BORDE)):
+        fl = []
         for j in range(9):
-            th = -math.pi / 2 + (j - 4) / 4 * 0.85
-            p, nn, t = en_cuerpo(kk, th, 0.01 + 0.02 * i / 2)
-            fila.append(M.vert(p, VIENTRE, ESPINA_G))
-        filas.append(fila)
-    for i in range(2):
+            x = (j - 4) / 4
+            kk = min(1.0, k + (lon * a + lon * 0.75 * (1 - abs(x)) * (0.35 + 0.65 * a)) / LARGO_CUERPO)
+            p, nn, t = en_cuerpo(kk, -math.pi / 2 + x * 0.95, sal * (1.35 - 0.6 * abs(x)))
+            fl.append((M.vert(p, c, ESPINA_G), (x * 0.5 * w + d * 0.37, a * lon * 0.6 + d * 0.61)))
+        filas.append(fl)
+    for i in range(3):
         for j in range(8):
-            M.cara([filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i + 1][j]], [(j / 8, i / 2 * 0.6), ((j + 1) / 8, i / 2 * 0.6), ((j + 1) / 8, (i + 1) / 2 * 0.6), (j / 8, (i + 1) / 2 * 0.6)], HOJA)
-    d += 0.17
+            c4 = (filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i + 1][j])
+            M.cara([v[0] for v in c4], [v[1] for v in c4], HOJA)
+    d += lon * 0.72
 
 # ── Armature ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 HUESOS = []  # (name, head, tail, parent)
@@ -1037,15 +1128,15 @@ hueso("cabeza", P(5.55, 3.45), Hs(0.5, -0.28), "cuello2")
 hueso("quijada", Hs(-0.5, -0.45), Hs(0.46, -0.86), "cabeza")
 for s in (-1, 1):
     hueso("oreja_der" if s > 0 else "oreja_izq", Hs(-0.3, 0.0, s * 0.45), Hs(-0.9, 0.0, s * 1.1), "cabeza")
-hueso("vientre", P(1.0, 1.2), P(-1.6, 0.82), "raiz")
-hueso("cadera", P(-1.6, 0.82), P(-2.6, 0.56), "vientre")
-colap = catmull([P(f, u) for f, u, _, _ in CUERPO[8:]], NCOLA + 1)
+hueso("vientre", P(1.0, 1.2), P(-1.6, 0.9), "raiz")
+hueso("cadera", P(-1.6, 0.9), P(-2.6, 0.68), "vientre")
+colap = catmull([P(f, u) for f, u, _, _ in CUERPO[9:]], NCOLA + 1)
 for i in range(NCOLA):
     hueso(f"cola{i + 1}", colap[i], colap[i + 1], "cadera" if i == 0 else f"cola{i}")
 for nombre, d in PATAS.items():
     for s in (-1, 1):
         suf = "_der" if s > 0 else "_izq"
-        pts = [P(f, u, s * d["s"] * (0.55 if i == 0 else 1 + 0.05 * i)) for i, (f, u) in enumerate(d["pts"])]
+        pts = pts_pata(d, s)
         hueso(f"muslo_{nombre}{suf}", pts[0], pts[1], d["padre"])
         hueso(f"canilla_{nombre}{suf}", pts[1], pts[2], f"muslo_{nombre}{suf}")
         hueso(f"pie_{nombre}{suf}", pts[2], pts[3], f"canilla_{nombre}{suf}")
@@ -1058,7 +1149,8 @@ for s in (-1, 1):
     m2 = A(ALA["dedos"][1][0])
     hueso(f"ala_mano{suf}", W, W.lerp(m2, 0.25), f"ala_antebrazo{suf}")
     for i, (m, t) in enumerate(ALA["dedos"]):
-        hueso(f"dedo{i + 1}a{suf}", W, A(m), f"ala_mano{suf}")
+        # The wrist's four fingers; the two struts from the elbow go with the upper arm.
+        hueso(f"dedo{i + 1}a{suf}", W if i < 4 else E, A(m), f"ala_mano{suf}" if i < 4 else f"ala_brazo{suf}")
         hueso(f"dedo{i + 1}b{suf}", A(m), A(t), f"dedo{i + 1}a{suf}")
 
 ORIGEN = P(2.0, 1.6)  # the wings' roots, on the body's axis
@@ -1144,12 +1236,12 @@ def material(nombre, color=None, img=None, nrm=None, rough=0.9, emis=None, emis_
 
 
 for m in (
-    material("corteza", img=img_c, nrm=img_n, rough=0.95),
-    material("queratina", rough=0.35),
-    material("membrana", img=img_m, rough=0.55, emis_img=img_m, emis_f=0.22, doble=True),  # DR-015: glossier, deeper
+    material("corteza", img=img_c, nrm=img_n, rough=0.8),
+    material("queratina", rough=0.5),
+    material("membrana", img=img_m, rough=0.9, emis_img=img_m, emis_f=0.18, doble=True),  # DR-08: amber leather
     material("hierba", rough=0.9, doble=True),
     material("ojo", rough=0.2, emis=(0.85, 0.45, 0.08), emis_f=0.6),
-    material("placa", img=img_p, nrm=img_pn, rough=0.9),
+    material("placa", img=img_p, nrm=img_pn, rough=0.6),
 ):
     me.materials.append(m)
 
@@ -1231,9 +1323,9 @@ for fr in range(1, 25):
         girar(pose[f"ala_brazo{suf}"], FORWARD, -s * 0.55 * bate)
         girar(pose[f"ala_antebrazo{suf}"], FORWARD, -s * 0.25 * math.sin(ph - 0.6))
         girar(pose[f"ala_mano{suf}"], FORWARD, -s * 0.18 * math.sin(ph - 1.0))
-        for i in range(4):
+        for i in range(NDEDOS):
             girar(pose[f"dedo{i + 1}a{suf}"], FORWARD, -s * 0.1 * math.sin(ph - 1.3))
-        for n in (f"ala_brazo{suf}", f"ala_antebrazo{suf}", f"ala_mano{suf}") + tuple(f"dedo{i + 1}a{suf}" for i in range(4)):
+        for n in (f"ala_brazo{suf}", f"ala_antebrazo{suf}", f"ala_mano{suf}") + tuple(f"dedo{i + 1}a{suf}" for i in range(NDEDOS)):
             pose[n].keyframe_insert("rotation_quaternion", frame=fr)
     for i in range(NCOLA):
         pb = arm.pose.bones[f"cola{i + 1}"]
@@ -1305,9 +1397,9 @@ if OUT_RENDERS:
         sol.rotation_euler = (math.radians(40), 0, math.radians(-35))
         cam.data.type = "ORTHO"
         mk = cuerpo.modifiers.new("pieza", "MASK")
-        PARTES = {"cabeza": {"cabeza"}, "cuello": {"cuerpo", "espinas"}, "torso": {"cuerpo", "espinas"},
+        PARTES = {"cabeza": {"cabeza"}, "torso": {"cabeza", "cuerpo", "espinas", "patas"},
                   "conjunto": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "alas": {"alas"}, "patas": {"patas"},
-                  "cola": {"cuerpo", "espinas"}}
+                  "cola": {"cuerpo", "espinas", "patas"}}
         for pz in PIEZA.split(","):
             vg = cuerpo.vertex_groups.new(name="pieza-" + pz)
             vg.add([i for i, q in enumerate(M.parte) if q in PARTES[pz]], 1.0, "REPLACE")
@@ -1319,33 +1411,30 @@ if OUT_RENDERS:
             "cabeza": {
                 # DR-002's own scale: 2.80 m of height in 280 px, 100 px/m.
                 "frontal": (-Y, Z, Hs(0, -0.13), 3.0, (325, 280), 100), "lateral": (X, Z, Hs(-0.71, -0.1), 3.0, (405, 310), 100),
-                "superior": (Z, Y, Hs(-0.7, 0), 3.0, (205, 290), 100), "posterior": (Y, Z, Hs(-0.4, -0.15), 4.0, (260, 290), 100),
+                "superior": (Z, Y, Hs(-0.7, 0), 3.0, (205, 290), 66), "posterior": (Y, Z, Hs(-0.4, -0.15), 4.0, (260, 290), 100),
                 "inferior": (-Z, Y, Hs(-0.7, 0), 3.0, (230, 290), 100),
                 "tres-cuartos": ((X * 0.75 - Y * 0.6 + Z * 0.25).normalized(), Z, Hs(-0.5, -0.1), 4.0, (420, 340), 100),
             },
-            "cuello": {  # DR-004, 66 px/m
-                "lateral": (X, Z, P(4.6, 2.95), 2.0, (165, 110), 66), "frontal": (-Y, Z, P(4.6, 2.95), 1.3, (56, 92), 66),
-                "superior": (Z, Y, P(4.6, 2.95), 2.5, (38, 92), 66), "posterior": (Y, Z, P(4.6, 2.95), 1.3, (54, 92), 66),
-                "tres-cuartos": ((X * 0.75 - Y * 0.5 + Z * 0.35).normalized(), Z, P(4.6, 2.95), 4.0, (250, 180), 66),
+            "torso": {  # DR-03: 82 px/m from the side, 75 the others
+                "lateral": (X, Z, P(1.15, 0.75), 6.0, (448, 302), 82), "frontal": (-Y, Z, P(1.0, 0.75), 2.6, (295, 302), 75),
+                "superior": (Z, -Y, P(0.6, 1.0), 6.0, (300, 315), 75),
+                "tres-cuartos": ((X * 0.75 - Y * 0.6 + Z * 0.3).normalized(), Z, P(0.8, 0.6), 9.0, (400, 300), 60),
+                "pecho": ((X * 0.25 - Y * 0.8 - Z * 0.45).normalized(), Z, P(1.8, 0.8), 9.0, (300, 300), 75),
             },
-            "conjunto": {  # DR-001 and the general views' sheet: wings spread
-                "superior": (Z, -Y, P(-2.5, 1.5), 30.0, (600, 295), 25), "trasera": (Y, Z, P(0, 2.5), 30.0, (430, 290), 18),
-                "frontal": (-Y, Z, P(0, 2.3), 30.0, (820, 335), 34),
-                "tres-cuartos": ((X * 0.7 - Y * 0.55 - Z * 0.3).normalized(), Z, P(-1.0, 1.5), 40.0, (600, 400), 22),
+            "patas": {  # DR-05, 69 px/m
+                "del-lateral": (X, Z, P(2.4, -0.75, 1.3), 1.6, (138, 245), 69), "del-frontal": (-Y, Z, P(2.4, -0.75, 1.2), 3.0, (105, 245), 69),
+                "tras-lateral": (X, Z, P(-0.8, -1.2, 1.2), 1.6, (150, 245), 69), "tras-frontal": (-Y, Z, P(-0.8, -1.2, 1.1), 1.5, (110, 245), 69),
+                "pie": ((X * 0.6 - Y * 0.7 + Z * 0.35).normalized(), Z, P(3.0, -2.1, 1.3), 1.2, (300, 220), 170),
             },
-            "patas": {  # DR-008 (56 px/m), DR-009 (48 px/m), DR-010
-                "del-lateral": (X, Z, P(2.75, -0.55, 1.3), 3.0, (112, 163), 56), "tras-lateral": (X, Z, P(-1.0, -1.0, 1.2), 3.0, (135, 163), 48),
-                "garra": (X, Z, P(3.5, -2.35, 1.3), 1.2, (186, 107), 130),
-                "tres-cuartos": ((X * 0.7 - Y * 0.55 - Z * 0.3).normalized(), Z, P(0.8, -0.6, 1.2), 4.0, (300, 220), 40),
+            "cola": {  # DR-06, 90 px/m
+                "lateral": (X, Z, P(-5.9, 0.0), 2.5, (830, 205), 90),
+                "tres-cuartos": ((X * 0.7 + Y * 0.3 + Z * 0.5).normalized(), Z, P(-6.0, 0.0), 12.0, (500, 260), 60),
             },
-            "cola": {  # DR-011, 35 px/m (the tail from its root)
-                "lateral": (X, Z, P(-7.2, -1.0), 1.5, (370, 95), 35),
-                "tres-cuartos": ((X * 0.7 - Y * 0.3 + Z * 0.5).normalized(), Z, P(-5.0, -0.5), 6.0, (300, 160), 30),
-            },
-            "torso": {  # DR-005, 32 px/m
-                "frontal": (-Y, Z, P(0.4, 1.25), 2.1, (69, 81), 32), "lateral": (X, Z, P(0.4, 1.2), 3.0, (133, 75), 32),
-                "superior": (Z, Y, P(0.4, 1.2), 3.0, (54, 92), 32), "posterior": (Y, Z, P(0.4, 1.25), 2.1, (65, 81), 32),
-                "tres-cuartos": ((X * 0.75 - Y * 0.5 + Z * 0.35).normalized(), Z, P(0.4, 1.2), 5.0, (180, 120), 32),
+            "conjunto": {  # DR-07's profile (32 px/m) and DR-04's whole wings from above (25 px/m)
+                "lateral": (X, Z, P(-1.4, 1.6), 30.0, (590, 265), 30), "superior": (Z, -Y, P(1.2, 1.5), 30.0, (650, 195), 25.3),
+                "frontal": (-Y, Z, P(0, 1.8), 30.0, (650, 260), 25.3),
+                "abajo": ((X * 0.55 - Y * 0.75 - Z * 0.4).normalized(), Z, P(-0.5, 1.5), 40.0, (600, 400), 25),
+                "tres-cuartos": ((X * 0.7 - Y * 0.6 + Z * 0.3).normalized(), Z, P(-0.8, 1.5), 40.0, (600, 400), 25),
             },
         }
         for pz, nombre, (hacia, arriba, centro, hondo, (rx, ry), *esc) in [(pz, n, v) for pz in PIEZA.split(",") for n, v in VPIEZA[pz].items()]:

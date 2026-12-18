@@ -144,6 +144,14 @@ en hoja y escudos en el vientre; alas (DR-006/007) con codo y muñeca altos, ded
 naranja con red de venas; patas (DR-008/009) cubiertas de placas, dedos con falanges y garras ocre (DR-010); espinas
 de cola grandes hasta la punta (DR-011/012); cola en 20 huesos (DR-014). 65 000 vértices, 5,3 MB.
 
+**Ronda 6 (2026-12-18, Berón: «he creado nuevos planos para las secciones que faltaban»)**: ocho láminas nuevas
+(`docs/design/referencias/dragon-sabana-DR-*.jpg`). Torso (DR-03) hondo y con quilla, pecho de placas en V, cuernos en
+el hombro; alas (DR-04) con la muñeca adelantada, cuatro dedos en abanico y dos puntales desde el codo, el borde gastado;
+patas (DR-05) de muslo fuerte, cuatro dedos abiertos con nudillos y espolón; cola (DR-06) de 8,5 m, más fina, con espinas
+arriba, abajo y a los lados; placas (DR-07/08) de piedra cuarteada, solapadas como tejas, con la punta gastada en ocre.
+El vuelo (DR-09/13) es pesado: cada articulación sigue a la anterior con retraso, la muñeca cede al subir, el cuerpo
+sube con cada batida y la cola guía el giro. 85 000 vértices, 7,1 MB.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

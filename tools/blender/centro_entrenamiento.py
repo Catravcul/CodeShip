@@ -1242,13 +1242,13 @@ def tatami(m, z, lado=5.0):
     emblema(m, z + 0.089, lado * 0.15)
 
 
-def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verde=1.0, alto_cub=4.8, tipo=None, techo=True):
+def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verde=1.0, alto_cub=4.8, tipo=None, techo=True, alto=3.7):
     """One of the three rooms, on its tree: yoga (05), gimnasio (06) or marciales (07), its deck of radius R at z."""
     n, tipo0, forma = {"yoga": (12, "madera", "simple"), "gimnasio": (12, "madera", "redonda"), "marciales": (8, "robusta", "pagoda")}[cual]
     tipo = tipo or tipo0
     if tronco_abajo:
         fuste(m, z, 0.95 * R / 6, R, pie=2.6)
-    pabellon(m, R, z, n=n, tipo=tipo, forma=forma, accesos=accesos, verde=verde, glicinas=False, vuelo=1.06, alto_cub=alto_cub, techo=techo, centro=techo)
+    pabellon(m, R, z, n=n, tipo=tipo, forma=forma, accesos=accesos, verde=verde, glicinas=False, vuelo=1.06, alto_cub=alto_cub, techo=techo, centro=techo, alto=alto)
     k = R / 6
     with m.con(Matrix.Translation((0, 0, z))):
         if cual == "yoga":
@@ -1275,7 +1275,7 @@ def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verd
             banco(m, polar(4.3 * k, 1.1, 0.02), 1.1 + math.pi / 2)
             banco(m, polar(4.3 * k, 2.05, 0.02), 2.05 + math.pi / 2)
             for a in (1.05, 2.1):
-                anillas(m, polar(2.6 * k, a, 3.75), a, 1.45)
+                anillas(m, polar(2.6 * k, a, alto + 0.05), a, alto - 2.25)
         else:
             tatami(m, 0.05, 5.0 if R > 5.5 else 4.0)
             for i in range(12):
@@ -1620,7 +1620,7 @@ def letras(m, texto, alto, col=(0.09, 0.04, 0.02), y=0.0, x=0.0):
     m.add([(x + vx * alto * 1.35, y, vy * alto * 1.35) for vx, vy, _ in vs], fs, COLOR, col, fija=True)
 
 
-def emblema3d(m, p, a, d=0.8):
+def emblema3d(m, p, a, d=0.8, mat=COLOR, col=(0.2, 0.42, 0.1)):
     """The civilization's emblem (0,80 m): green petals inset in their carved golden outlines, facing a."""
     r = d * 0.58
     with m.con(giro(a + math.pi / 2, p)):
@@ -1628,7 +1628,7 @@ def emblema3d(m, p, a, d=0.8):
             c = sum(q, Vector((0, 0))) / len(q)
             vs = [(v.x * r, -0.01 * i, v.y * r) for v in q[::2]] + [(c.x * r, -0.01 * i - 0.02, c.y * r)]
             n = len(vs) - 1
-            m.add(vs, [(j, (j + 1) % n, n) for j in range(n)], COLOR, m.var((0.2, 0.42, 0.1), 0.2), fija=True)
+            m.add(vs, [(j, (j + 1) % n, n) for j in range(n)], mat, m.var(col, 0.2) if mat == COLOR else col, fija=True)
             tubo(m, [(v.x * r, -0.01 * i, v.y * r) for v in q[::2]], d * 0.028, COLOR, 5, cerrado=True, col=(0.78, 0.52, 0.24))
 
 

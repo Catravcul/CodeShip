@@ -72,6 +72,10 @@ export class CentroEntrenamiento {
       const ya = this.materiales.get(mat.name);
       if (ya) m.material = ya;
       else this.materiales.set(mat.name, mat);
+      if (!ya && mat.name === "calida") {
+        mat.emissiveMap = mat.map;
+        mat.emissive.set(0xffb070);
+      }
     });
     for (const p of PISOS_CENTRO) {
       for (const [nombre, desde] of NIVELES_CENTRO) {
@@ -101,5 +105,8 @@ export class CentroEntrenamiento {
     const noche = 1 - Math.min(1, Math.max(0, alturaSol / 14));
     const luz = this.materiales.get("luz");
     if (luz) luz.emissiveIntensity = 0.7 + 1.9 * noche;
+    // The wood inside the rooms, lit by them: no real lamps, its own colour given back.
+    const calida = this.materiales.get("calida");
+    if (calida) calida.emissiveIntensity = 0.16 + 0.12 * noche;
   }
 }

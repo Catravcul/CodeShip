@@ -348,10 +348,11 @@ DEF_MAT = {
     "metal": (None, 0.4, 0.8, 0, (1, 1, 1)),
     "luz": (None, 0.5, 0, 1.15, (1.0, 0.42, 0.08)),
     "agua": (None, 0.08, 0, 0, (0.2, 0.5, 0.68)),
+    "calida": (madera_tex, 0.8, 0, 0, None),  # the wood inside a lit room: the page gives it the lamps' glow
 }
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA = range(len(MATS))
-TILE = {CORTEZA: 2.6, MADERA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA = range(len(MATS))
+TILE = {CORTEZA: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
 

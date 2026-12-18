@@ -97,6 +97,7 @@ abre su `.blend` al ejecutar el script). Por partes:
    bajados, rodillas y tobillos en sus pivotes) con pesos de calor calculados en la malla base y copiados.
 2. **Cara**: desplazamientos suaves alrededor de puntos de la cara (pómulos, nariz, boca, barbilla) según la foto, y
    piel pintada en 3D (cejas pelo a pelo, línea de pestañas, labios, rubor) sobre un atlas propio de los UV del cuerpo.
+   La sonrisa abierta (`teeth`) separa los labios de la malla, que se tocan en una ranura, y pone dos filas de dientes.
 3. **Pelo**: casquete proyectado sobre el cráneo hasta la línea del pelo y, si es largo, una melena que cae por gravedad
    y choca con el cuerpo.
 4. **Ropa**: prendas cortadas del cuerpo (blusa con volantes, zapatos) o tejidas alrededor (falda con vuelo que sigue a

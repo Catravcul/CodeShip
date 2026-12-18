@@ -432,6 +432,8 @@ def sculpt(body, eyes, P):
                 out += w * ((co - cc) * (val - 1))
     me.vertices.foreach_set("co", out.ravel())
     me.update()
+    if P.get("teeth"):
+        open_mouth(body, P)
     k = P.get("eyeScale", 1.0)
     back = P.get("eyeBack", 0.0)
     for e in eyes:
@@ -442,9 +444,160 @@ def sculpt(body, eyes, P):
         e.data.update()
 
 
+def open_mouth(body, P):
+    """A smile that shows the teeth. The base's lips meet in a slit over a mouth bag, so each vertex near the mouth
+    belongs to the upper or the lower lip by its distance along the surface from a seed on each; the upper lip goes
+    up and the lower down, most at the middle, nothing at the corners. Before that the lips and the bag are marked
+    in a colour attribute, baked later for the paint."""
+    import heapq
+    me = body.data
+    n = len(me.vertices)
+    co = np.zeros(n * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    nr = np.zeros(n * 3)
+    me.vertices.foreach_get("normal", nr)
+    nr = nr.reshape(-1, 3)
+    m = np.array(FACE[P["base"]]["mouth"])
+    slit = P.get("slitZ", 1.5805)
+    region = np.linalg.norm(co - np.array([0, m[1] + 0.01, slit]), axis=1) < 0.05
+    ev = np.zeros(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", ev)
+    ev = ev.reshape(-1, 2)
+    ev = ev[region[ev[:, 0]] & region[ev[:, 1]]]
+    adj = {}
+    for a, b in ev:
+        w = float(np.linalg.norm(co[a] - co[b]))
+        adj.setdefault(a, []).append((b, w))
+        adj.setdefault(b, []).append((a, w))
+
+    def geodesic(seed):
+        i0 = int(np.argmin(np.where(region, np.linalg.norm(co - np.array(seed), axis=1), 9)))
+        dist = {i0: 0.0}
+        q = [(0.0, i0)]
+        while q:
+            d, i = heapq.heappop(q)
+            if d > dist.get(i, 9) or d > 0.06:
+                continue
+            for j, w in adj.get(i, []):
+                if d + w < dist.get(j, 9):
+                    dist[j] = d + w
+                    heapq.heappush(q, (d + w, j))
+        out = np.full(n, 9.0)
+        for i, d in dist.items():
+            out[i] = d
+        return out
+    up = geodesic((0, m[1] - 0.001, slit + 0.0065)) < geodesic((0, m[1] + 0.002, slit - 0.009))
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    # the lips (an ellipse about the slit, with the cupid's bow) and the bag behind them, for the paint
+    lw = P.get("lipW", 0.026)
+    dz = z - slit
+    e = (x / lw) ** 2 + (dz / np.where(dz > 0, P.get("lipUp", 0.0085), P.get("lipLo", 0.0095))) ** 2
+    e = e + np.where(dz > 0, 0.25 * np.exp(-(x ** 2) / (2 * 0.003 ** 2)), 0)
+    inner = region & (nr[:, 1] > -0.15) & (y > m[1] + 0.004) & (np.abs(x) < 0.04) & (np.abs(dz) < 0.03)
+    lip = np.clip(1.25 - e, 0, 1) * (y < m[1] + 0.016)
+    lip = np.where(inner & (y < m[1] + 0.016) & (np.abs(dz) < 0.012), np.maximum(lip, 0.8), lip)
+    bag = inner & (y > m[1] + 0.009)
+    col = me.color_attributes.new("campos", "FLOAT_COLOR", "POINT")
+    data = np.zeros((n, 4))
+    data[:, 0] = lip
+    data[:, 1] = bag
+    data[:, 3] = 1
+    col.data.foreach_set("color", data.ravel())
+    # the opening
+    ow = P.get("openW", 0.024)
+    shape = np.clip(1 - (np.abs(x) / ow) ** 2, 0, 1) ** 0.8
+    fall = np.exp(-(dz ** 2) / (2 * 0.009 ** 2)) * smoothstep_np(m[1] + 0.03, m[1] + 0.012, y)
+    lift, drop = P.get("teeth")
+    out = co.copy()
+    out[:, 2] += np.where(up, lift, -drop) * shape * fall * region
+    # the corners go up (and a little back): the mouth bends into the smile
+    bend = np.clip(np.abs(x) / ow, 0, 1.15) ** 2 * np.exp(-np.clip(np.abs(x) / ow - 1.0, 0, 9) ** 2 / 0.08)
+    wide = np.exp(-(dz ** 2) / (2 * 0.011 ** 2)) * region * smoothstep_np(m[1] + 0.05, m[1] + 0.03, y)
+    out[:, 2] += P.get("smileCurve", 0.003) * bend * wide
+    out[:, 1] += 0.0015 * bend * wide
+    out[:, 1] += np.where(up, 0.0, -0.0008) * shape * fall * region
+    me.vertices.foreach_set("co", out.ravel())
+    me.update()
+    print("SONRISA upper", int((up & region).sum()), "lower", int((~up & region).sum()), "bag", int(bag.sum()))
+
+
+def smoothstep_np(a, b, v):
+    t = np.clip((v - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def build_teeth(P):
+    """The teeth behind the open lips: an upper and a lower row, each a sheet along the dental arch with the teeth's
+    edges marked (a notch at the biting edge, a groove in front), white turning grey to the back of the mouth."""
+    m = np.array(FACE[P["base"]]["mouth"])
+    slit = P.get("slitZ", 1.5805)
+    parts = []
+    widths = [0.0042, 0.0034, 0.0038, 0.0034, 0.0032, 0.0034]   # incisors, lateral, canine, premolars, molar
+    for row, (y0, top, bot, half) in {
+        "arriba": (m[1] + 0.0075, slit + 0.016, slit - 0.0042, 0.027),
+        "abajo": (m[1] + 0.0115, slit - 0.0035, slit - 0.0095, 0.023),
+    }.items():
+        edges = np.cumsum([0] + widths)
+        span = edges[-1]
+        cols = []
+        for side in (-1, 1):
+            for k in range(len(widths)):
+                for t in np.linspace(0, 1, 5):
+                    cols.append((side * (edges[k] + t * widths[k]) / span, t))
+        cols.sort(key=lambda c: c[0])
+        cols = [c for i, c in enumerate(cols) if i == 0 or c[0] - cols[i - 1][0] > 1e-6]
+        verts, colors, faces = [], [], []
+        nrow = 6
+        for c, t in cols:
+            a = c * 1.15                                    # the arch: wide at the back, round in front
+            px = half * math.sin(a) / math.sin(1.15)
+            py = y0 + 0.02 * (1 - math.cos(a)) / (1 - math.cos(1.15))
+            edge = math.sin(math.pi * t)                    # 0 between two teeth, 1 at a tooth's middle
+            groove = (1 - edge) ** 3 * 0.0003
+            curve = P.get("smileCurve", 0.003) * c * c                           # the smile line
+            for r in range(nrow):
+                v = r / (nrow - 1)
+                if row == "arriba":
+                    zz = top + (bot + curve + (1 - edge ** 0.5) * 0.0007 - top) * v
+                else:
+                    zz = top + curve - (1 - edge ** 0.5) * 0.0005 + (bot - top) * v
+                verts.append((px, py + groove, zz))
+                shade = (1 - 0.45 * abs(c) ** 2) * (1 - 0.18 * (1 - edge) ** 3)
+                colors.append(shade)
+        for i in range(len(cols) - 1):
+            for r in range(nrow - 1):
+                a_, b_ = i * nrow + r, (i + 1) * nrow + r
+                faces.append((a_, b_, b_ + 1, a_ + 1))
+        me = bpy.data.meshes.new(f"dientes-{row}")
+        me.from_pydata(verts, [], faces)
+        me.update()
+        me.shade_smooth()
+        ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        base = np.array(hexrgb(P.get("teethColor", 0xeee8dc)))
+        cc = np.array([[*(base * s_), 1] for s_ in colors])
+        ca.data.foreach_set("color", cc.ravel())
+        obj = bpy.data.objects.new(f"dientes-{row}", me)
+        bpy.context.scene.collection.objects.link(obj)
+        mat = bpy.data.materials.new(f"dientes-{row}")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        vc = nt.nodes.new("ShaderNodeVertexColor")
+        vc.layer_name = "Col"
+        nt.links.new(vc.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+        nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.35
+        nt.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (*base, 1)
+        nt.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.22   # the lips shade them too much
+        me.materials.append(mat)
+        rigid(obj, "Head")
+        parts.append(obj)
+    return parts
+
+
 # ── The skin's paint ───────────────────────────────────────────────────────────────────────────────────────────
-def bake_positions(obj):
-    """Each texel's place on the body (Blender space), baked from the atlas UVs: the paint is drawn in 3D."""
+def bake_positions(obj, attr=None):
+    """Each texel's place on the body (Blender space), baked from the atlas UVs: the paint is drawn in 3D. With attr,
+    the vertex colour attribute of that name instead."""
     img = bpy.data.images.new("posiciones", ATLAS, ATLAS, alpha=True, float_buffer=True)
     img.colorspace_settings.name = "Non-Color"
     mat = bpy.data.materials.new("posicion")
@@ -452,10 +605,15 @@ def bake_positions(obj):
     nt = mat.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
-    geo = nt.nodes.new("ShaderNodeNewGeometry")
     em = nt.nodes.new("ShaderNodeEmission")
     outn = nt.nodes.new("ShaderNodeOutputMaterial")
-    nt.links.new(geo.outputs["Position"], em.inputs["Color"])
+    if attr:
+        geo = nt.nodes.new("ShaderNodeVertexColor")
+        geo.layer_name = attr
+        nt.links.new(geo.outputs["Color"], em.inputs["Color"])
+    else:
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        nt.links.new(geo.outputs["Position"], em.inputs["Color"])
     nt.links.new(em.outputs["Emission"], outn.inputs["Surface"])
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img
@@ -515,12 +673,12 @@ def paint_skin(body, eyes, P):
     bc = P.get("browColor", 0x2a1c14)
     t = np.clip((AX - 0.013) / (0.064 - 0.013), 0, 1)
     arch = P.get("browArch", 1.0)
-    bz = ez + P.get("browY", 0.0215) + 0.006 * arch * np.sin(np.pi * np.clip(t * 1.15, 0, 1)) - 0.004 * t * t
+    bz = ez + P.get("browY", 0.0215) + 0.006 * arch * np.sin(np.pi * np.clip(t, 0, 1) ** P.get("browPeak", 0.85)) - 0.004 * t * t + P.get("browInner", 0.0) * (1 - t) ** 2
     th = P.get("browThick", 0.0026) * (1.15 - 0.7 * t)
     inside = (AX < 0.068) & (Y < -0.07) & (Z > ez)
-    hairs = 0.6 + 0.4 * rng.random((ATLAS, ATLAS)).astype(np.float32)
-    brow = soft(np.abs(Z - bz) - th, 0.0012) * inside * hairs * soft(0.0135 - AX, 0.004) * soft(AX - 0.066, 0.006)
-    over(brow, bc, 0.85)
+    hairs = 1 - P.get("browNoise", 0.4) * rng.random((ATLAS, ATLAS)).astype(np.float32)
+    brow = soft(np.abs(Z - bz) - th, P.get("browSoft", 0.0012)) * inside * hairs * soft(0.0135 - AX, 0.004) * soft(AX - 0.066, 0.006)
+    over(brow, bc, P.get("browAlpha", 0.85))
     # the lids: their margin is where the skin meets the eyeball; a dark lash line above, a soft one below
     for e in eyes:
         c = np.array([v.co for v in e.data.vertices])
@@ -533,6 +691,10 @@ def paint_skin(body, eyes, P):
         over(soft(d - P.get("lashW", 0.0016), 0.0012) * up, P.get("lashColor", 0x16100e), 0.9)
         over(soft(d - 0.0007, 0.001) * lo, 0x5a3428, 0.4)
         over(soft(np.abs(d - 0.0045) - 0.0006, 0.0016) * up, 0x6a4034, 0.2)  # the lid's crease
+    fields = None
+    if body.data.color_attributes.get("campos"):
+        fields, _ = bake_positions(body, "campos")
+        body.data.color_attributes.remove(body.data.color_attributes["campos"])
     # the lips: an ellipse around the mouth, the colour stronger at the middle
     mx, my, mz = L["mouth"]
     lw = P.get("lipW", 0.026)
@@ -542,10 +704,17 @@ def paint_skin(body, eyes, P):
     e = (X / lw) ** 2 + (dz / hh) ** 2
     # cupid's bow: the upper lip's edge dips at the middle
     e = e + np.where(dz > 0, 0.25 * np.exp(-(X ** 2) / (2 * 0.003 ** 2)), 0)
-    lips = soft(e - 1.0, 0.6) * (Y < my + 0.012)
-    over(lips, P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
-    seam = soft(np.abs(dz - P.get("seam", 0.0)) - 0.0004, 0.001) * (np.abs(X) < lw * 0.95) * (Y < my + 0.012)
-    over(seam, 0x4a2224, 0.5)
+    if fields is not None:
+        # an open smile: the lips and the mouth's inside were marked on the mesh before it opened
+        over(np.clip(fields[..., 0], 0, 1), P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
+        deep = np.clip((Y - my - 0.009) / 0.02, 0, 1)
+        inside = np.clip(fields[..., 1], 0, 1)
+        over(inside, rgbv(0x6a2c2c) * (1 - 0.6 * deep[..., None]), 1.0)
+    else:
+        lips = soft(e - 1.0, 0.6) * (Y < my + 0.012)
+        over(lips, P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
+        seam = soft(np.abs(dz - P.get("seam", 0.0)) - 0.0004, 0.001) * (np.abs(X) < lw * 0.95) * (Y < my + 0.012)
+        over(seam, 0x4a2224, 0.5)
     # the smile's corners and the folds from the nose
     for sx in (1, -1):
         cx, cy, cz = L["corner"]
@@ -554,8 +723,8 @@ def paint_skin(body, eyes, P):
     if P.get("hair"):
         # under the hair the scalp takes its colour, so no skin shows between the strands
         th = np.arctan2(X, -(Y - HEAD_C.y))
-        hz = np.vectorize(lambda a: hairline_z(a, P))(th[::8, ::8])
-        hz = np.kron(hz, np.ones((8, 8)))[:ATLAS, :ATLAS]
+        grid = np.linspace(-math.pi, math.pi, 721)
+        hz = np.interp(th, grid, [hairline_z(a, P) for a in grid])
         scalp = soft(hz + 0.004 - Z, 0.006) * (Z > 1.55)
         over(scalp, P.get("hairColor", 0x2a1a12), 0.95)
     col[~valid] = skin
@@ -578,6 +747,9 @@ def smoothstep(a, b, v):
 def hairline_z(th, P):
     """How low the hair comes at each angle around the head (th = 0 the face's middle, ±pi the nape)."""
     a = abs(th)
+    if P.get("hairline"):
+        ts, zs = zip(*P["hairline"])
+        return float(np.mean(np.interp(np.abs(a + np.linspace(-0.1, 0.1, 9)), ts, zs)))
     front = P.get("hairFront", 1.722)   # the forehead's hairline
     temple = P.get("hairTemple", 1.70)
     ear = P.get("hairEar", 1.672)        # over the ear
@@ -634,9 +806,16 @@ def build_hair(body, P):
         hit = bvh.ray_cast(HEAD_C, d)
         return (hit[0], d) if hit[0] is not None else (None, d)
 
-    def lift(hz, z, el):
-        tuck = smoothstep(hz, hz + 0.025, z)
-        return 0.0015 + (gap + vol * max(math.sin(el), 0.0) ** 0.7) * tuck
+    part = P.get("part")
+
+    def lift(hz, z, el, th):
+        tuck = smoothstep(hz, hz + P.get("hairTuck", 0.045), z)
+        h = gap + vol * max(math.sin(el), 0.0) ** 0.7
+        fade = math.cos(el) ** 0.5
+        h += fade * P.get("locks", 0.0) * (math.sin(th * 13 + 2.5 * math.sin(el * 3)) + 0.6 * math.sin(th * 29 + 1.7))
+        if part is not None:
+            h *= 1 - 0.75 * math.exp(-((th - part) / 0.05) ** 2) + 0.25 * math.exp(-((abs(th - part) - 0.3) / 0.2) ** 2)
+        return 0.0015 + max(h, 0.001) * tuck
 
     # the cap
     cap_cols = []
@@ -649,7 +828,7 @@ def build_hair(body, P):
             hit, d = scalp(th, el)
             if hit is None:
                 continue
-            q = hit + d * lift(hz, hit.z, el)
+            q = hit + d * lift(hz, hit.z, el, th)
             if q.z < hz:
                 if pts:
                     a = pts[-1]
@@ -1193,8 +1372,11 @@ def build_extras(body, W, co, P):
                 continue
             i = np.argmin(np.where(sel, co[:, 2], 9))
             lobe = co[i]
-            parts.append(ring_mesh(f"pendiente{sx}", (lobe[0] + sx * 0.002, lobe[1], lobe[2] - 0.008), (1, 0, 0), 0.004, 0.0012,
-                                   P.get("earringColor", 0xd8d8e0), "Head", 12, 4))
+            ec = P.get("earringColor", 0xd8d8e0)
+            parts.append(ring_mesh(f"pendiente{sx}", (lobe[0] + sx * 0.001, lobe[1], lobe[2] - 0.0005), (1, 0, 0), 0.0022, 0.0005,
+                                   ec, "Head", 12, 4))
+            parts.append(ring_mesh(f"gota{sx}", (lobe[0] + sx * 0.001, lobe[1], lobe[2] - 0.0062), (0, 0, 1), 0.0004, 0.0016,
+                                   ec, "Head", 10, 6))
     return parts
 
 
@@ -1247,20 +1429,26 @@ def dress(body, P):
 
 # ── People ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 PERSONAS = {
-    "karen": dict(base="mujer", src="amahuz_karen.jpg (izquierda)", armX=0.23, skin=0xc08865, eyes=0x2a1c12, eyeScale=0.96, eyeBack=0.001,
-                  smile=1.0, browColor=0x2a1a12, browArch=0.8, lipColor=0x9a5a5e,
-                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf08aa8, hairFront=1.712, hairVol=0.014,
+    "karen": dict(base="mujer", src="amahuz_karen.jpg (izquierda)", armX=0.23, skin=0xc08865, eyes=0x2a1c12, eyeScale=0.96, eyeBack=0.0005,
+                  gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0062), openW=0.029,
+                  browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frillW=0.0025, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,
+                  browAlpha=0.93, lipColor=0x9a5a5e,
+                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf08aa8, hairVol=0.014, curtainFrom=1.55, part=0.42, locks=0.0011, hairCols=160,
+                  # the hairline: rounded over the forehead, down the temples and in front of the ears, over the ears,
+                  # down behind them
+                  hairline=[(0.0, 1.705), (0.3, 1.701), (0.6, 1.684), (0.85, 1.656), (1.0, 1.632), (1.1, 1.632),
+                            (1.2, 1.650), (1.5, 1.650), (1.68, 1.605), (3.1416, 1.585)],
                   flowerAt=(-0.1, 0.012, 1.715), earring=True, watch=0x1a1a1a,
                   top=0xeeeae4, shoes=0x2a2a2e,
                   skirt=dict(color=0x2e2433, len=0.46, flare=1.5, flowers=[0xd889b8, 0xe8d8e8, 0x9aa8d8]),
                   face=[
                       # a round, full face: wider cheeks and jaw, a softer, shorter chin
-                      ("scale", "jaw", (0.05, 0.08, 0.05), (1.07, 1.0, 1.0), (-0.062, 0, 0)),
-                      ("move", "jaw", (0.025, 0.04, 0.03), (0.005, -0.002, 0.0)),
-                      ("move", "cheek", (0.02, 0.03, 0.02), (0.004, -0.006, 0.002)),
+                      ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),
+                      ("move", "jaw", (0.025, 0.04, 0.03), (-0.006, -0.001, 0.0)),
+                      ("move", "cheek", (0.018, 0.03, 0.015), (0.002, -0.007, 0.005)),
                       ("move", "chin", (0.02, 0.02, 0.015), (0, 0.004, 0.003)),
                       # a wide nose with a low bridge and round tip
-                      ("move", "ala", (0.008, 0.012, 0.008), (0.0025, 0, 0)),
+                      ("move", "ala", (0.008, 0.012, 0.008), (0.0005, 0, 0)),
                       ("move", "bridge", (0.008, 0.02, 0.012), (0, 0.003, 0)),
                       ("move", "nose_tip", (0.009, 0.01, 0.007), (0, 0.001, -0.001)),
                       # a wide mouth, full lips, the corners up in a soft smile
@@ -1269,8 +1457,9 @@ PERSONAS = {
                       ("move", "mouth", (0.016, 0.012, 0.005), (0, -0.001, 0), (0, 0, 0.008)),
                       ("move", "corner", (0.008, 0.012, 0.007), (0.003, 0.004, 0.006)),
                       ("move", "corner", (0.012, 0.015, 0.012), (0.001, -0.002, 0.003), (0.012, 0, 0.014)),
-                      # the smile lifts the lower lids a little
-                      ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0008, 0.0012), (0, -0.01, -0.011)),
+                      # the smile lifts the lower lids, the upper lids rest on the iris: almond eyes
+                      ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0012, 0.0030), (0, -0.01, -0.011)),
+                      ("move", "eye", (0.011, 0.02, 0.0035), (0, -0.0006, -0.0012), (0, -0.008, 0.0085)),
                   ]),
 }
 
@@ -1286,6 +1475,8 @@ def make(pid):
     skin_material(body, P, paint_skin(body, eyes, P))
     eye_material(eyes, P)
     parts = [body] + eyes
+    if P.get("teeth"):
+        parts += build_teeth(P)
     if P.get("hair"):
         parts.append(build_hair(body, P))
     fl = build_flower(P)
@@ -1336,11 +1527,12 @@ def eye_material(eyes, P):
         cen = (c.min(0) + c.max(0)) / 2
         r = np.linalg.norm(c - cen, axis=1).max()
         d = c - cen
-        front = -d[:, 1] / r
+        up = math.radians(P.get("gazeUp", 0.0))
+        front = (-d[:, 1] * math.cos(up) + d[:, 2] * math.sin(up)) / r
         ang = np.degrees(np.arccos(np.clip(front, -1, 1)))
         iris = np.array(hexrgb(P.get("eyes", 0x2a1c12)))
         white = np.array(hexrgb(0xd9d0c6))
-        out = np.where((ang < 14)[:, None], np.array(hexrgb(0x080606)), np.where((ang < 37)[:, None], iris, white))
+        out = np.where((ang < 14)[:, None], np.array(hexrgb(0x080606)), np.where((ang < P.get("irisDeg", 37))[:, None], iris, white))
         out = np.hstack([out, np.ones((len(c), 1))])
         col.data.foreach_set("color", out.ravel())
         mat = bpy.data.materials.new("ojo")
@@ -1365,7 +1557,8 @@ def render(pid, folder):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     sun = bpy.data.objects.new("sol", bpy.data.lights.new("sol", "SUN"))
-    sun.data.energy = 3.0
+    sun.data.energy = 2.6
+    sun.data.angle = 0.6
     sun.rotation_euler = (math.radians(50), 0, math.radians(30))
     scene.collection.objects.link(sun)
     scene.render.resolution_x, scene.render.resolution_y = 900, 900
@@ -1379,11 +1572,11 @@ def render(pid, folder):
     scene.collection.objects.link(cam)
     scene.camera = cam
     shots = {
-        "cuerpo": ((0.9, -2.9, 1.15), (0, 0, 0.92), 50),
+        "cuerpo": ((0.8, -2.9, 1.15), (0, 0, 0.9), 54),
         "frente": ((0, -3.2, 0.95), (0, 0, 0.92), 50),
-        "cara": ((0.0, -0.62, 1.66), (0, 0, 1.64), 85),
-        "tres": ((-0.38, -0.5, 1.68), (0, 0, 1.64), 85),
-        "perfil": ((-0.65, -0.05, 1.65), (0, 0, 1.64), 85),
+        "cara": ((0.0, -1.6, 1.645), (0, 0, 1.645), 190),
+        "tres": ((-0.95, -1.25, 1.66), (0, 0, 1.645), 190),
+        "perfil": ((-1.6, -0.06, 1.65), (0, -0.06, 1.645), 170),
         "espalda": ((0.5, 2.0, 1.45), (0, 0, 1.35), 50),
     }
     for name, (loc, at, lens) in shots.items():
@@ -1413,4 +1606,5 @@ def main():
             render(pid, OUT_RENDERS)
 
 
-main()
+if not os.environ.get("PERSONA_SIN_MAIN"):
+    main()

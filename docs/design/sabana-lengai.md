@@ -30,6 +30,7 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | El dibujo | `src/adapters/three/lengai-arte.ts` |
 | La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
 | La barrera: la tormenta de polvo (empuje escalonado, con techo) | `protecciones.ts` `LIMITE_LENGAI`, `ProteccionEscena("lengai")` |
+| El centro de entrenamiento: dónde está y por dónde se anda | `src/modules/lengai/domain/centro-entrenamiento.ts` (+ prueba) |
 | El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
 
 Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
@@ -126,6 +127,38 @@ cabeza, trompa, orejas, alas con cuatro dedos, patas, cola) y un aleteo («alete
 los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), como antes. Para rehacerlo:
 `blender -b --factory-startup --python tools/blender/dragon_sabana.py -- public/modelos/dragon-sabana.glb [dragon.blend] [carpeta-de-capturas]`.
 
+**Ronda 4 (2026-12-18, los planos de Berón)**: Berón mandó sus planos en metros (DR-001 a DR-015:
+[vistas](referencias/dragon-sabana-planos-vistas.jpg), [cabeza](referencias/dragon-sabana-planos-cabeza.jpg),
+[piezas](referencias/dragon-sabana-planos-piezas.jpg), [anatomía](referencias/dragon-sabana-planos-anatomia.jpg)) y el
+modelo se rehízo con sus medidas: 18,5 m de largo (cabeza 2,9, cuello 2,5, torso 4,2, cola 10,5) y 24 m de alas; la
+cabeza de dragón de los planos (mandíbula abierta con dientes, colmillos de 0,85 m, cuernos principales de 1,4 m, cuatro
+secundarios y cuatro menores, una melena de placas de corteza en forma de hoja; ya sin trompa), armadura de escamas y
+placas solapadas, espinas dorsales de 0,55/0,40/0,25 m y de cola, patas de 2,9 y 3,4 m con garras de 0,3–0,4 m. En la
+escena mide lo mismo que antes (la talla de los protectores); sus alas, en proporción, algo más cortas (24/18,5).
+
+**Ronda 5 (2026-12-18, Berón: «puedes seguir con las 15 secciones una por una con la lámina, comprobaciones y
+correcciones»)**: cada pieza se rehízo comparando renders ortográficos con su lámina a la misma escala (el script tiene
+un modo «pieza»: `... -- salida.glb "" capturas/ cabeza,cuello,torso,patas,cola,conjunto`, que pinta solo esa pieza en
+las vistas de su lámina). Cabeza (DR-002) de 2,80 m con hocico corto, ojos ámbar, placas en hoja y melena en abanico;
+cuernos (DR-003) con anillos de crecimiento; cuello y torso (DR-004/005) más delgados, cubiertos de filas de placas
+en hoja y escudos en el vientre; alas (DR-006/007) con codo y muñeca altos, dedos de hueso con nudillos y membrana
+naranja con red de venas; patas (DR-008/009) cubiertas de placas, dedos con falanges y garras ocre (DR-010); espinas
+de cola grandes hasta la punta (DR-011/012); cola en 20 huesos (DR-014). 65 000 vértices, 5,3 MB.
+
+**Ronda 6 (2026-12-18, Berón: «he creado nuevos planos para las secciones que faltaban»)**: ocho láminas nuevas
+(`docs/design/referencias/dragon-sabana-DR-*.jpg`). Torso (DR-03) hondo y con quilla, pecho de placas en V, cuernos en
+el hombro; alas (DR-04) con la muñeca adelantada, cuatro dedos en abanico y dos puntales desde el codo, el borde gastado;
+patas (DR-05) de muslo fuerte, cuatro dedos abiertos con nudillos y espolón; cola (DR-06) de 8,5 m, más fina, con espinas
+arriba, abajo y a los lados; placas (DR-07/08) de piedra cuarteada, solapadas como tejas, con la punta gastada en ocre.
+El vuelo (DR-09/13) es pesado: cada articulación sigue a la anterior con retraso, la muñeca cede al subir, el cuerpo
+sube con cada batida y la cola guía el giro. 85 000 vértices, 7,1 MB.
+
+**Ronda 7 (2026-12-18, Berón: «las patas están muy juntas en lugar de nacer de los costados, todavía no tiene el torso y
+espalda anchos y en el vuelo no recoge las patas»)**: torso de 3,8 m en los hombros (secciones de DR-03) con la espalda
+ancha y plana; las patas nacen de los costados; en vuelo las delanteras se pliegan al pecho y las traseras se estiran
+hacia la cola, con músculo en cadera y rodilla (`RECOGIDA`; vista de comprobación «vuelo» del script); placas del costado solapadas y cayendo hacia
+atrás; la punta de la cola, enroscada sobre sí (DR-06). 93 000 vértices, 8,3 MB.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |
@@ -139,3 +172,43 @@ los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), co
 ![Ronda 2: la imagen de Berón, la galería en el mismo ángulo y de perfil](../screenshots/lengai-dragon-vistas.jpg)
 
 ![Ronda 3: el modelo de Blender, desde abajo como en la imagen](../screenshots/lengai-dragon-blender.jpg)
+
+![Ronda 4: el modelo con las medidas de los planos](../screenshots/lengai-dragon-planos.jpg)
+
+## El centro de entrenamiento, el primer edificio-árbol (2026-12-18)
+
+Berón 2026-12-18: «vamos a crear el primer edificio-arbol para la sabana, tendrá las áreas de entrenamiento físico, se debe
+crear a detalle, por tandas para modelar por secciones comparar y corregir», con sus 18 láminas
+([referencias/centro-entrenamiento/](referencias/centro-entrenamiento/)). Está en la llanura, a unos 120 m de donde ella
+empieza, en un claro de tierra pisada; en el Mapa, «Edificios» (la entrada, cada sala y los vestuarios).
+
+**Las medidas.** Las láminas no coinciden (72 × 65 × 48 m en una, 24 × 22 × 17,5 m en otra); mandan las «cotas definitivas»
+de la 15: 38 × 32 m y 13,30 m hasta la punta. Sus «8,50 m de plataforma» son del terreno al alero, porque 13,30 = 8,50 +
+4,80 de tejado y en 8,50 caben los 3,70 m libres: la plataforma queda a 4,80 m.
+
+| Lámina | Qué es | En el conjunto |
+| --- | --- | --- |
+| 01–03 | Cimentación, pilares y arriostres | Ocho pilares sobre piedra con sus jabalcones, y cuatro interiores |
+| 04, 10, 11 | Plataforma, cubierta vegetal de dos faldones, arcos y ventanas | Pabellón central de 14 m, con la recepción y el círculo de salida |
+| 05, 06, 07 | Yoga, gimnasio y artes marciales | Tres pabellones de 10 m sobre su tronco, con raíces y rocas |
+| 08, 09 | Puentes y escaleras | Tres puentes de 1,50 m y la escalera de 2,40 m (la de caracol, la rampa y la escala, solo como piezas) |
+| 12 | Agua y luz | Canalón, bajantes a dos depósitos, prefiltro, drenajes y faroles (más vivos con el sol bajo) |
+| 13 | Vestuarios, aseos, duchas y recuperación | En el suelo, bajo la plataforma central: se entra por el norte |
+| 14 | Emblemas, estandartes, señales y adornos | El cartel de rumbos, las placas de cada sala, la estatua, el brasero, los hitos |
+
+**Cómo se hizo.** Un script (`tools/blender/centro_entrenamiento.py`, con las piezas de carpintero de `kit_arbol.py`)
+levanta cada sección y la pinta bajo las vistas de su propia lámina, a la escala de sus cotas. El glb lleva tres niveles de
+detalle (lámina 15: cerca, media, lejos), geometría cuantizada y va en gzip: 16 MB que viajan en unos 7; lo descomprime el
+navegador.
+
+**Superficies de fotografía.** Con el permiso de Berón, la veta de la madera, la piedra, el musgo y los helechos del patio salen
+de [Poly Haven](https://polyhaven.com) (CC0): `weathered_brown_planks`, `rock_boulder_dry`, `mossy_rock` y `fern_02`, recortados en
+`tools/blender/texturas/` por `preparar_texturas.py` y llevados a los colores de las láminas. La corteza, las dos rocas y el farol
+que también se descargaron no se usan: los de las láminas son de madera pelada, piedra tallada y farol de madera.
+
+**Por dónde se anda.** Hay dos pisos uno sobre otro, así que el suelo depende de la altura a la que ella está
+(`pisoCentro(x, z, y)`): arriba, plataformas y puentes, y la baranda la para; abajo, los vestuarios. Los postes, los muebles y las
+rocas grandes son pared. Volando, el tejado no la para.
+
+**Nuestro**: el reparto de los vestuarios bajo la plataforma (la lámina 13 los dibuja en planta baja, sin decir bajo qué
+pabellón) y el sitio en la sabana.

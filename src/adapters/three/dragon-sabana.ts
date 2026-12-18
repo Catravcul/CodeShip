@@ -6,17 +6,18 @@ import { ESCALA_DRAGON_SABANA } from "@modules/lengai/data/dragon-sabana";
 import { CaraExpresiva } from "./cara-expresiva";
 
 /**
- * THE SAVANNA'S GUARDIAN DRAGON, modelled in Blender after Berón's picture (docs/design/referencias/dragon-sabana.jpg;
- * data: modules/lengai/data/dragon-sabana.ts). The model is built from code by tools/blender/dragon_sabana.py and
- * exported as public/modelos/dragon-sabana.glb (rebuild: see that script's header):
- * - a massive, hunched acacia-bark body from the face to the curled tail tip (bark colour and normal textures: cracked
- *   lengthwise plates, lichen, moss on the back), bark shards and gold grass along the back, fringes down the tail;
- * - an elephant's head: the domed skull, the ringed trunk curling at its tip, three pairs of tusks (two of ivory, one
- *   dark), the crescent horns from the crown, horns swept back, the ears spread like a frill with a spiked rim, a crest
- *   of dark fins, small amber eyes; the shared happy face (cara-expresiva.ts) on its eyes and mouth;
- * - four thick bark legs with knobbly knees and four hooked talons each, the fore ones forward, the hind ones trailing;
- * - bat wings of golden veined membrane (17 m), glowing when the low sun is behind them.
- * Its skeleton (spine, neck, head, trunk, ears, wings and fingers, legs, tail) is posed here each frame from its flight
+ * THE SAVANNA'S GUARDIAN DRAGON, modelled in Blender after Berón's picture and blueprints (docs/design/referencias/
+ * dragon-sabana*.jpg; data: modules/lengai/data/dragon-sabana.ts). The model is built from code by
+ * tools/blender/dragon_sabana.py and exported as public/modelos/dragon-sabana.glb (rebuild: see that script's header),
+ * at the blueprints' measures (18.5 m long, 24 m of wings):
+ * - a massive armoured body (DR-03, DR-07, DR-08): a deep keeled chest under chevron plates, rows of cracked stone plates
+ *   with worn ochre rims, dorsal thorns to 0.8 m, shoulder horns; a tail (DR-06) with thorns above, below and at its sides;
+ * - the head: an open jaw with teeth, ivory tusks, the main horns swept back, four secondary and four lesser horns, a
+ *   mane of leaf-shaped bark plates, amber eyes; the shared happy face (cara-expresiva.ts) on its eyes and mouth;
+ * - four armoured legs (DR-05), four knuckled toes and a dew claw on each foot, out of broad flanks, gathered as it flies;
+ * - bat wings (DR-04) of amber veined leather with a worn edge: four fingers from the wrist, two struts from the elbow and
+ *   a thumb, glowing when the low sun is behind them.
+ * Its skeleton (spine, neck, head and jaw, mane, wings and fingers, legs, tail) is posed here each frame from its flight
  * and dance, the dragon's of the 3 (aerial-sanctuary/domain/dragon.ts `estadoDragon`).
  * Model space: life metres, +Z forward, +Y up, the origin at the wings' roots; the root scales it to the protectors'.
  */
@@ -27,6 +28,17 @@ const Z = new THREE.Vector3(0, 0, 1);
 
 /** The model's address (public/modelos/), under the site's base. */
 export const MODELO_DRAGON_SABANA = `${import.meta.env.BASE_URL}modelos/dragon-sabana.glb`;
+
+/** The finger bones of each wing in the model: four from the wrist and two struts from the elbow (DR-04). */
+const DEDOS_MUNECA = [1, 2, 3, 4] as const;
+const DEDOS_CODO = [5, 6] as const;
+
+/**
+ * Its legs gathered in flight (DR-13; Berón 2026-12-18: «en el vuelo no recoge las patas»): each joint's turn about the
+ * model's X from its hanging rest (rad): the fore ones folded under the chest, the hind ones stretched back along the
+ * tail. The same as in tools/blender/dragon_sabana.py `RECOGIDA`, its «vuelo» check view.
+ */
+const RECOGIDA = { musloDel: -0.25, canillaDel: 1.1, pieDel: 1.25, musloTras: 1.35, canillaTras: -0.35, pieTras: 1.15 } as const;
 
 /** Its wings' elevation at rest in the model (rad): the pose adds the rest of its round's angle. */
 const DIEDRO_MODELO = 0.14;
@@ -94,16 +106,16 @@ export class DragonSabana {
         // Skinned: its bounds are the rest pose's; it is always somewhere big in the sky.
         m.frustumCulled = false;
         for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
-          if (mat.name === "corteza" && mat.map) {
-            // A warm glow from its own bark, so its shaded side reads olive and grey as in the picture's evening light.
+          if ((mat.name === "corteza" || mat.name === "placa") && mat.map) {
+            // A warm glow from its own bark, so its shaded side reads as grey and olive stone (DR-08).
             mat.emissive = new THREE.Color(0x6a6448);
             mat.emissiveMap = mat.map;
-            mat.emissiveIntensity = 0.5;
+            mat.emissiveIntensity = 0.45;
           }
           if (mat.name === "membrana") {
             mat.side = THREE.DoubleSide;
             mat.emissive = new THREE.Color(0xffd090);
-            mat.emissiveIntensity = 0.55;
+            mat.emissiveIntensity = 0.4;
             this.matMembrana = mat;
           }
         }
@@ -152,35 +164,56 @@ export class DragonSabana {
     if (this.huesos.size === 0) return;
     const juego = e.fase === "ronda" ? 1 : 0.2;
     const pl = e.pliegue;
-    const bate = e.alas - this.ronda.diedro;
+    // Heavy flight (DR-09, DR-13): each joint follows the one before it, a part of a beat late, so the wing bends as it
+    // pushes the air; on the way up the wrist gives and the wing half folds, then it opens for the next push.
+    const T = 1 / this.ronda.aleteoHz;
+    const { diedro, aleteoAmp, alabeoMax } = this.ronda;
+    const batida = (atraso: number): number => (e.fase === "ronda" ? estadoDragon(this.ronda, t - atraso * T).alas - diedro : 0);
+    const bate = e.alas - diedro;
+    const [bAnte, bMano, bDedos] = [batida(0.07), batida(0.13), batida(0.19)];
+    const sube = aleteoAmp > 0 ? Math.max(0, Math.min(1, (batida(-0.05) - batida(0.05)) / (0.62 * aleteoAmp))) ** 2 : 0;
+    // The body answers the push: up as the wings come down.
+    this.cuerpo.position.y = aleteoAmp > 0 ? -0.35 * ESCALA_DRAGON_SABANA * (batida(0.1) / aleteoAmp) : 0;
     for (const [suf, s] of [["_der", 1], ["_izq", -1]] as const) {
       // Up and down about its length (+Z); folding: swept back to the flanks (about +Y) and down.
-      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) - 0.45 * pl)], [Y, s * 0.9 * pl]);
-      this.girar(`ala_antebrazo${suf}`, [Z, s * 0.35 * bate * (1 - pl)], [Y, -s * 1.5 * pl]);
-      this.girar(`ala_mano${suf}`, [Z, s * 0.25 * bate * (1 - pl)], [Y, s * 1.9 * pl]);
-      for (let i = 1; i <= 4; i++) this.girar(`dedo${i}a${suf}`, [Z, s * (0.15 * bate - 0.03) * (1 - pl)], [Y, s * 0.12 * i * pl]);
+      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) - 0.15 * pl)], [Y, s * (0.9 * pl + 0.1 * sube * (1 - pl))]);
+      this.girar(`ala_antebrazo${suf}`, [Z, s * (bAnte - bate + 0.3 * bAnte - 0.12 * sube) * (1 - pl)], [Y, -s * (1.5 * pl + 0.22 * sube * (1 - pl))]);
+      this.girar(`ala_mano${suf}`, [Z, s * (bMano - bAnte + 0.2 * bMano - 0.18 * sube) * (1 - pl)], [Y, s * (1.9 * pl + 0.34 * sube * (1 - pl))]);
+      for (const i of DEDOS_MUNECA) this.girar(`dedo${i}a${suf}`, [Z, s * (bDedos - bMano + 0.1 * bDedos - 0.03) * (1 - pl)], [Y, s * 0.12 * i * pl]);
+      // (The struts hang from the upper arm: they yield to the air, and stay along the flank as it folds back.)
+      for (const i of DEDOS_CODO) this.girar(`dedo${i}a${suf}`, [X, 0.3 * (bAnte - bate)], [Y, -s * 0.6 * pl]);
       // The ears fan (an elephant's; at play, faster and wider).
       this.girar(`oreja${suf}`, [Y, s * 0.28 * Math.sin(TAU * (0.2 + 0.25 * juego) * t + (s > 0 ? 0 : 0.4)) * (0.4 + 0.6 * juego)]);
-      // The legs paddle a little: the fore ones forward, the hind ones trailing.
+      // The legs, gathered as it flies, give a little with each beat.
+      const col = 0.1 * bDedos;
       const r = Math.sin(TAU * 0.08 * t + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_del${suf}`, [X, 0.12 * r]);
-      this.girar(`canilla_del${suf}`, [X, -0.1 * r]);
-      this.girar(`pie_del${suf}`, [X, 0.15 * Math.sin(TAU * 0.1 * t + s)]);
+      this.girar(`muslo_del${suf}`, [X, RECOGIDA.musloDel + 0.04 * r + col]);
+      this.girar(`canilla_del${suf}`, [X, RECOGIDA.canillaDel - 0.05 * r + col]);
+      this.girar(`pie_del${suf}`, [X, RECOGIDA.pieDel + 0.1 * Math.sin(TAU * 0.1 * t + s)]);
       const r2 = Math.sin(TAU * 0.08 * t + 1.5 + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_tras${suf}`, [X, 0.08 * r2]);
+      this.girar(`muslo_tras${suf}`, [X, RECOGIDA.musloTras + 0.04 * r2 + col]);
+      this.girar(`canilla_tras${suf}`, [X, RECOGIDA.canillaTras + col]);
+      this.girar(`pie_tras${suf}`, [X, RECOGIDA.pieTras + 0.08 * Math.sin(TAU * 0.1 * t + s + 1)]);
     }
     // The neck and head look about; the tail waves, more at play.
     const mira = 0.12 * Math.sin(TAU * 0.05 * t) * (0.6 + juego);
-    this.girar("cuello", [Y, mira * 0.5], [X, 0.04 * Math.sin(TAU * 0.07 * t)]);
-    this.girar("cabeza", [Y, mira * 0.5], [X, 0.05 * Math.sin(TAU * 0.07 * t + 0.6) * juego]);
-    this.girar("pecho", [X, 0.02 * Math.sin(TAU * 0.12 * t)]);
-    for (let i = 1; i <= 8; i++) {
-      this.girar(`cola${i}`, [Y, 0.07 * Math.sin(TAU * 0.12 * t - i * 0.6) * (0.6 + juego)], [X, 0.035 * Math.sin(TAU * 0.09 * t - i * 0.5)]);
-    }
-    // The trunk sways, and curls up when it plays.
-    for (let i = 1; i <= 4; i++) {
-      const k = i / 4;
-      this.girar(`trompa${i}`, [X, (0.08 * Math.sin(TAU * 0.08 * t - i * 0.6) - 0.18 * juego * k * (0.5 + 0.5 * Math.sin(TAU * 0.06 * t))) * (0.5 + juego)], [Y, 0.07 * Math.sin(TAU * 0.1 * t - i * 0.5)]);
+    this.girar("cuello", [Y, mira * 0.35], [X, 0.04 * Math.sin(TAU * 0.07 * t) - 0.03 * bMano]);
+    this.girar("cuello2", [Y, mira * 0.35], [X, 0.03 * Math.sin(TAU * 0.07 * t + 0.3) - 0.02 * bMano]);
+    this.girar("cabeza", [Y, mira * 0.3], [X, 0.05 * Math.sin(TAU * 0.07 * t + 0.6) * juego]);
+    // The jaw: a little open as it flies, wider (a happy call) when it plays.
+    this.girar("quijada", [X, 0.04 + 0.12 * juego * Math.max(0, Math.sin(TAU * 0.09 * t))]);
+    // The chest heaves with each beat, and the neck gives it back, so the head stays still on its prey.
+    this.girar("pecho", [X, 0.05 * bMano + 0.01 * Math.sin(TAU * 0.12 * t)]);
+    // The tail (DR-011: 10.5 m; DR-014: 20 bones) waves, the wave running to its tip; the per-bone swing scales
+    // with the bone count so the whole tail bends as much whatever the rig.
+    let n = 0;
+    while (this.huesos.has(`cola${n + 1}`)) n++;
+    const k = 12 / Math.max(1, n);
+    // It steers with it: the tail swings to the inside of its turn (never with a whole roll), and lifts late after each beat.
+    const timon = 0.03 * k * Math.max(-alabeoMax, Math.min(alabeoMax, e.alabeo));
+    const golpe = 0.045 * k * batida(0.3);
+    for (let i = 1; i <= n; i++) {
+      this.girar(`cola${i}`, [Y, 0.05 * k * Math.sin(TAU * 0.12 * t - i * 0.45 * k) * (0.6 + juego) + timon], [X, 0.025 * k * Math.sin(TAU * 0.09 * t - i * 0.4 * k) + golpe]);
     }
   }
 
@@ -199,7 +232,7 @@ export class DragonSabana {
     if (sol && ojo) {
       const mira = _e.set(e.en.x, e.en.y, e.en.z).sub(ojo).normalize();
       this.contraluz = Math.max(0, mira.dot(sol)) ** 2 * Math.max(0, Math.min(1, (0.5 - sol.y) * 2.5));
-      if (this.matMembrana) this.matMembrana.emissiveIntensity = 0.5 + 0.9 * this.contraluz;
+      if (this.matMembrana) this.matMembrana.emissiveIntensity = 0.38 + 0.9 * this.contraluz;
     }
   }
 

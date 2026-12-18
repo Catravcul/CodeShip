@@ -737,6 +737,8 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 
 - [x] Ronda 1–2 de la receta: sitio (kopjes de Gol + Ol Doinyo Lengai), suelo, secciones, sol, barrera, una familia por especie en su hogar ([sabana-lengai.md](design/sabana-lengai.md)).
 - [x] Padres fuera (cerca o nómadas) y crías = camada media real redondeada (Berón 2026-12-17 21:06; el polo, en su PR #272).
+- [x] El dragón guardián (Berón 2026-12-18, su imagen): cabeza de elefante y búfalo, corteza, alas ámbar; baila fuera de la tormenta de polvo ([sabana-lengai.md](design/sabana-lengai.md#el-dragón-guardián-2026-12-18)).
+- [ ] Dragón guardián, fase 2 (si Berón lo pide): su emblema a su lado, personalidad propia de juego, verlo más cerca.
 - [ ] Manadas (cuando Berón lo pida; ahora una familia por especie).
 - [ ] Especies de los kopjes y la llanura sin morfología aún: damán, klipspringer, avestruz, facóquero, buitres.
 - [ ] Decidir con Berón si la sabana recreada sustituye a la del Serengeti (`sabana`, con misiones y deinoterio).

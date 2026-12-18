@@ -211,12 +211,15 @@ tejados, puentes, escaleras, adornos).
 | Pieza | Altura del piso | Qué hay |
 | --- | --- | --- |
 | Plataforma central | 25 m | El círculo descubierto del loto, de 26 m |
-| Torre (detrás) | 25, 29,7 y 34,4 m | Vestuarios, sala de meditación y área de descanso; gran tejado con su terraza y la punta |
-| Yoga | 27 m | Esterillas, cojines y altar, bajo tejado de plantas |
-| Gimnasio y artes marciales | 24 m, y 28,2 m encima | La sala y, encima, un disco de práctica descubierto |
-| Torre de observación | 28 y 32,7 m | Dos plantas; un puente alto la une a la sala de meditación |
+| Torre (detrás) | 25, 30,4 y 35,8 m | Vestuarios, sala de meditación y área de descanso; el tejado acaba plano en una terraza con su aguja, y de los pisos altos caen las banderas |
+| Yoga (torre oeste) | 27 y 32,4 m | Esterillas, cojines y altar; arriba, el corro de cojines |
+| Gimnasio y artes marciales | 24 m, y 29 m encima | La sala y, encima, un disco de práctica descubierto |
+| Torre de observación (este) | 27 y 32,4 m | Dos plantas |
+| Puentes | dos pisos | Abajo, de cubierta a cubierta; arriba, de la galería de la torre (35,8 m) a las plantas altas de yoga y de observación |
 | Terrazas del este, jardín y depósito | 24,4 a 26,4 m | Tatami al aire libre, mirador, jardineras y barriles |
 | Árbol del sur | del suelo a 25 m | El caracol por donde se sube |
+
+**La torre es acogedora** (Berón, 2026-12-18: «los pisos son mas acogedores altos e iluminados»): pisos de 5,4 m, faldones rectos, el loto encendido de 5 m sobre el alero, y en cada sala lámparas de papel, una guirnalda de luces de poste a poste, cortinas donde no llega un puente y alfombra. La madera de dentro (material `calida`) devuelve su propio color como si la alumbraran las lámparas, un poco más de noche; no hay luces reales. Lo ponen `acogedor` e `iluminar`.
 
 **Cómo se hizo.** `tools/blender/centro_arbol.py` levanta los árboles (tronco, raíces, ramas que llegan al borde, copas,
 hiedra), los soportes y las cubiertas con las piezas de `centro_entrenamiento.py` y `kit_arbol.py`, y lo pinta bajo las vistas

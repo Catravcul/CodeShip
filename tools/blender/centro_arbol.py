@@ -19,7 +19,7 @@ centro_entrenamiento.MUSGO_DESDE = -0.5  # greener roofs than the numbered sheet
 
 LAMINA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "centro-entrenamiento", "vista-general-1.jpg")
 PISO_M = 0.05  # the boards over a deck's z
-ALTO_PLANTA = 4.7
+ALTO_PLANTA = 5.4
 
 # id: (x, y, radius, height of the deck). Measured on the sheet's «Planta Superior» (13,25 px/m, drawn at 0,88 so that the
 # decks fill its 72 x 65 m); the heights, on its «Vista Frontal», raised so that the lowest deck clears the acacias.
@@ -29,7 +29,7 @@ CUBIERTAS = {
     "yoga": (-26.0, 16.2, 8.6, 27.0),
     "gimnasio": (-26.2, -12.8, 9.4, 24.0),
     "marciales": (30.0, -25.0, 7.6, 24.0),
-    "observacion": (30.0, 26.0, 6.4, 28.0),
+    "observacion": (30.0, 26.0, 6.4, 27.0),
     "tatami": (19.6, 0.0, 5.3, 25.0),
     "este": (31.2, 0.0, 5.1, 26.4),
     "acceso": (0.0, -26.4, 7.2, 25.0),
@@ -37,11 +37,14 @@ CUBIERTAS = {
     "deposito": (16.1, -14.0, 5.0, 24.4),
 }
 # The upper floors: (the deck under them, radius, height).
-ALTAS = {"meditacion": ("torre", 9.6, 25.0 + ALTO_PLANTA), "descanso": ("torre", 9.6, 25.0 + 2 * ALTO_PLANTA), "terraza": ("torre", 4.3, 42.9), "mirador": ("observacion", 5.2, 28.0 + ALTO_PLANTA),
-         "discoGimnasio": ("gimnasio", 9.3, 28.2), "discoMarciales": ("marciales", 7.5, 28.2)}
+ALTAS = {"meditacion": ("torre", 9.6, 25.0 + ALTO_PLANTA), "descanso": ("torre", 9.6, 25.0 + 2 * ALTO_PLANTA), "terraza": ("torre", 4.9, 43.6), "mirador": ("observacion", 5.2, 27.0 + ALTO_PLANTA),
+         "yogaAlto": ("yoga", 6.4, 27.0 + ALTO_PLANTA),
+         "discoGimnasio": ("gimnasio", 9.3, 29.0), "discoMarciales": ("marciales", 7.5, 29.0)}
 PUENTES = [("plataforma", "torre", 3.0), ("plataforma", "yoga", 1.7), ("plataforma", "gimnasio", 1.7), ("plataforma", "tatami", 2.4), ("plataforma", "acceso", 2.4), ("plataforma", "jardin", 1.7),
            ("plataforma", "deposito", 1.7), ("torre", "yoga", 1.5), ("jardin", "observacion", 1.5), ("deposito", "marciales", 1.5), ("tatami", "este", 1.8),
-           ("observacion", "este", 1.5), ("este", "marciales", 1.5), ("acceso", "marciales", 1.5), ("meditacion", "mirador", 1.5)]
+           ("observacion", "este", 1.5), ("este", "marciales", 1.5), ("acceso", "marciales", 1.5), 
+           # The second storey of bridges: from the tower's top gallery down to the side towers' upper floors.
+           ("descanso", "mirador", 1.8), ("descanso", "yogaAlto", 1.8), ("torre", "observacion", 1.5)]
 
 
 def nivel(k):
@@ -57,9 +60,10 @@ def nivel(k):
 HELICES = {
     "acceso": ("acceso", 1.7, 3.9, -2.4, 25.0, 5.5, math.pi / 2),
     "torre": ("torre", 1.35, 3.2, 25.0, 25.0 + 2 * ALTO_PLANTA, 2.0, -math.pi / 2),
-    "observacion": ("observacion", 0.5, 2.2, 28.0, 28.0 + ALTO_PLANTA, 1.0, math.atan2(-7.6, -13.6)),
-    "gimnasio": ("gimnasio", 0.5, 2.2, 24.0, 28.2, 1.0, 1.502 + math.pi, 11.4, 1.502),
-    "marciales": ("marciales", 0.5, 2.2, 24.0, 28.2, 1.0, 0.11 + math.pi, 9.6, 0.11),
+    "observacion": ("observacion", 0.5, 2.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(-7.6, -13.6)),
+    "yoga": ("yoga", 0.5, 2.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(7.7, 26.0)),
+    "gimnasio": ("gimnasio", 0.5, 2.2, 24.0, 29.0, 1.0, 1.502 + math.pi, 11.4, 1.502),
+    "marciales": ("marciales", 0.5, 2.2, 24.0, 29.0, 1.0, 0.11 + math.pi, 9.6, 0.11),
 }
 
 
@@ -207,7 +211,7 @@ def anillo_verde(m, c, R, z, n=20):
 
 def pendon(m, p, a, ancho=1.7, alto=5.2):
     """A long banner with its lotus, hung by its yard."""
-    p = Vector(p)
+    p = Vector(p) + polar(0.3, a)  # clear of the rim's vines
     viga(m, p + polar(ancho * 0.7, a + math.pi / 2, 0.05), p - polar(ancho * 0.7, a + math.pi / 2, -0.05), 0.12, 0.12)
     estandarte(m, p, a, ancho, alto)
 
@@ -239,7 +243,7 @@ def plataforma(m):
     emblema(m, z + 0.066, 5.4)
     vergel(m, (0, 0, 0), R, z, h, 1.0, 2.6)
     for a in (-math.pi / 2 - 0.5, -math.pi / 2 + 0.5, math.pi + 0.05, -0.28):
-        pendon(m, polar(R + 0.45, a, z - 0.7), a)
+        pendon(m, polar(R + 0.45, a, z - 0.7), a, 2.1, 7.4)
     for i in range(14):  # the lanterns and the striking posts of the rim
         a = TAU * (i + 0.5) / 14
         if all(abs((a - b + math.pi) % TAU - math.pi) > 0.2 for b in h):
@@ -268,11 +272,13 @@ def torre(m):
             helicoidal(m, 2 * ALTO_PLANTA, 3.2, 2.0, frente, 1.35, abre=(0.5, 0.5))
         for i in range(3):
             zi = z + i * ALTO_PLANTA
-            tablero(m, R, zi, n_vigas=20, hueco=[(a, 0) for a in (h, rumbos("meditacion"), ())[i]], postes=20, verde=1.2, lado=2.4, r_int=0.9 if i == 0 else 3.35)
-            vergel(m, (0, 0, 0), R, zi, (h, rumbos("meditacion"), ())[i], 0.8, 2.6)
+            sale = (h, rumbos("meditacion"), rumbos("descanso"))[i]
+            tablero(m, R, zi, n_vigas=20, hueco=[(a, 0) for a in sale], postes=20, verde=1.2, lado=2.4, r_int=0.9 if i == 0 else 3.35)
+            vergel(m, (0, 0, 0), R, zi, sale, 0.8, 2.6)
             if i:
                 brocal(m, 3.32, zi, frente)
-            pabellon(m, R, zi, n=10, alto=ALTO_PLANTA - 0.5 if i < 2 else 3.7, accesos=(frente,), verde=0.5, banderas=False, hacer_tablero=False, techo=False, centro=False)
+            pabellon(m, R, zi, n=10, alto=ALTO_PLANTA - 0.5 if i < 2 else 4.8, accesos=(frente,), verde=0.5, banderas=False, hacer_tablero=False, techo=False, centro=False)
+            acogedor(m, R * 0.84, zi, ALTO_PLANTA - 0.5 if i < 2 else 4.8, 10, sale + [frente], (4.3, 7.0) if i else None)
         # Ground floor of the tower: the changing rooms (sheet 13).
         for s in (-1, 1):
             b = math.pi / 2 - s * 0.95
@@ -301,21 +307,32 @@ def torre(m):
             tumbona(m, polar(6.0, a, zi), a + math.pi / 2)
             maceta(m, polar(7.6, a + TAU / 10, zi), 1.3)
         fuente(m, (0, 7.2, zi), -math.pi / 2)
-        # The roof: the wide skirt, the terrace on its shoulders, the kiosk and its spire at 48 m.
-        z3 = z + 2 * ALTO_PLANTA + 3.7
-        f = Faldon(R * 1.14, 4.0, z3, 4.5, 10, alza=0.5, hueco=1.15, estrella=0.1)
+        # The roof: the wide skirt, cut off flat by the terrace, its low tent and the spire at 48 m.
+        z3 = z + 2 * ALTO_PLANTA + 4.8
+        f = Faldon(R * 1.14, 4.6, z3, 3.0, 10, alza=0.0, hueco=1.0, estrella=0.0)  # straight slopes, as the sheet's
         tejado(m, f, "vegetal", 0.5, 1.3)
         aleros(m, f, R * 1.14, 10, 1.6, True)
-        zt = CUBIERTAS["torre"][3] + 17.9
-        tablero(m, 4.3, zt, n_vigas=12, postes=14, verde=1.6)
-        vergel(m, (0, 0, 0), 4.3, zt, (), 1.0)
-        for i in range(6):
-            columna(m, polar(1.9, TAU * (i + 0.5) / 6, zt), 2.0, 0.2, TAU * (i + 0.5) / 6, (), talla=False)
-        cubierta(m, 2.7, zt + 2.0, 3.1, "vegetal", 6, 1.2, False, "simple")
-        emblema_luz(m, (0, -R * 0.98, z3 + 1.7), frente, 2.6)
-        pendon(m, (0, -R - 0.5, z3 - 0.4), frente, 2.0, 7.2)
-        for s in (-1, 1):
-            pendon(m, polar(R + 0.5, frente + s * 0.62, z - 0.7), frente + s * 0.62)
+        _, _, Rt, zt = nivel("terraza")
+        tablero(m, Rt, zt, n_vigas=12, postes=14, verde=1.6)
+        vergel(m, (0, 0, 0), Rt, zt, (), 1.0)
+        for i in range(10):  # the corner posts that stand up from the terrace's and the roof's rims
+            a = f.a0 + TAU * i / 10
+            poste(m, polar(Rt - 0.1, a, zt), 1.75, 0.24)
+            q = f.punto(i, 1, 0, 0.2)
+            barra(m, q, q + Z * 1.2, redondo(0.13, 8), r1=0.35, testa=False)
+        barra(m, (0, 0, zt), (0, 0, zt + 0.75), redondo(3.5, 10), testa=False)
+        tejado(m, Faldon(3.9, 0.3, zt + 0.7, 1.2, 10, alza=0.0, hueco=1.0, estrella=0.0), "vegetal", 0.4, 1.2)
+        barra(m, (0, 0, zt + 1.9), (0, 0, zt + 4.4), redondo(0.17, 8), r1=0.2, testa=False)
+        remate(m, zt + 1.85, 1.2)
+        emblema_luz(m, (0, -R * 1.17, z3 + 1.7), frente, 5.2)
+        for s in (-1, 1):  # what holds it
+            viga(m, (s * 1.3, -R * 1.17, z3 + 1.9), (s * 1.0, -R * 0.75, z3 + 1.6), 0.16, 0.18)
+        # The banners that fall down the tower: the great one from the eaves, pairs from the top gallery all round.
+        pendon(m, (0, -R * 1.17, z3 - 0.95), frente, 2.6, 8.6)
+        for a in (frente - 0.62, frente + 0.62, math.pi / 2 - 0.5, math.pi / 2 + 0.5):
+            pendon(m, polar(R + 0.5, a, z + 2 * ALTO_PLANTA - 0.45), a, 2.1, 7.4)
+        for a in (math.pi / 2 - 0.5, math.pi / 2 + 0.5):
+            pendon(m, polar(R + 0.5, a, z - 0.7), a, 2.1, 7.4)
 
 
 def esterilla_en(m, a, r, z, cojin):
@@ -323,15 +340,92 @@ def esterilla_en(m, a, r, z, cojin):
         esterilla(m, a, r, cojin)
 
 
-def emblema_luz(m, p, a, d):
-    """The lit medallion on the great roof: the lotus in gold on its glowing disc."""
+# ── What makes a floor cosy: lamps, garlands, curtains, a rug, and the wood that takes their light ─────────────────────
+
+ALTO_SALA = {"yoga": 4.7, "gimnasio": 4.5, "marciales": 4.5}
+
+
+def lampara(m, p, r, largo):
+    """A paper lantern glowing on its cord."""
     p = Vector(p)
-    barra(m, p - polar(0.1, a), p + polar(0.02, a), redondo(d * 0.5, 24), LUZ, (0.9, 0.9, 0.9), testa=False)
+    tubo(m, [p + Z * r, p + Z * (r + largo)], 0.015, METAL, 4, col=HIERRO)
+    bola(m, p, r, 10, 6, mat=LUZ, col=(1, 1, 1))
+    for s in (-1, 1):
+        barra(m, p + Z * (s * r * 0.9), p + Z * (s * r * 1.08), redondo(r * 0.36, 8), MADERA, OSC, testa=False)
+
+
+def acogedor(m, rc, z, alto, n, pasos, alfombra):
+    """Dresses a room whose n posts stand at rc: hanging lamps, a string of lights from post to post, curtains gathered in
+    every other bay that no bridge needs, a rug (its radii); its wood then shines warm (iluminar)."""
+    k = max(4, round(rc * 0.75))
+    for i in range(k):
+        lampara(m, polar(rc * 0.66, TAU * (i + 0.5) / k, z + alto - 1.05), 0.3, 0.75)
+    for i in range(n):
+        a = TAU * i / n
+        p, q = polar(rc - 0.15, a - math.pi / n, z + alto - 0.75), polar(rc - 0.15, a + math.pi / n, z + alto - 0.75)
+        cae = [p.lerp(q, t / 8) - Z * (1.6 * (t / 8) * (1 - t / 8)) for t in range(9)]
+        tubo(m, cae, 0.012, CUERDA, 4)
+        for c in cae[1:-1]:
+            bola(m, c - Z * 0.07, 0.065, 6, 3, mat=LUZ, col=(1, 1, 1))
+        if i % 2 == 0 and all(abs((a - b + math.pi) % TAU - math.pi) > math.pi / n + 0.12 for b in pasos):
+            with m.con(giro(a + math.pi / 2, polar((rc - 0.02) * math.cos(math.pi / n), a, z + PISO_M))):
+                cortina(m, 2 * rc * math.sin(math.pi / n) - 0.45, alto - 0.75)
+    if alfombra:
+        r0, r1 = alfombra
+        for a0, a1, col, dz in ((r0, r1, (0.62, 0.2, 0.12), 0.02), (r0 + 0.18, r0 + 0.34, (0.94, 0.8, 0.5), 0.026), (r1 - 0.34, r1 - 0.18, (0.94, 0.8, 0.5), 0.026)):
+            for i in range(40):
+                t, u = TAU * i / 40, TAU * (i + 1) / 40
+                m.add([polar(a0, t, z + PISO_M + dz), polar(a1, t, z + PISO_M + dz), polar(a1, u, z + PISO_M + dz), polar(a0, u, z + PISO_M + dz)], [(0, 1, 2, 3)], TELA, col, fija=True, nivel=(0, 1))
+
+
+def iluminar(m, c, r, z0, z1):
+    """The wood inside a lit room becomes the warm one."""
+    for i, f in enumerate(m.f):
+        if m.mat[i] == MADERA:
+            p = sum((m.v[j] for j in f), Vector()) / len(f)
+            if z0 < p.z < z1 and math.hypot(p.x - c[0], p.y - c[1]) < r:
+                m.mat[i] = CALIDA
+
+
+# The rooms that get it: the floor one stands on, how far out, how far up.
+LUCES = {"torre": [("torre", 0.92, 2 * ALTO_PLANTA + 6.0)], "yoga": [("yoga", 0.9, 4.9), ("yogaAlto", 0.9, 5.2)], "gimnasio": [("gimnasio", 0.9, 4.7)],
+         "marciales": [("marciales", 0.9, 4.7)], "observacion": [("observacion", 0.82, ALTO_PLANTA - 0.3), ("mirador", 0.9, 5.2)], "este": [("este", 0.9, 5.2)]}
+
+
+def emblema_luz(m, p, a, d):
+    """The lit medallion on the great roof: the glowing lotus on its disc of dark wood, ringed in gold."""
+    p = Vector(p)
+    barra(m, p - polar(0.1, a), p + polar(0.02, a), redondo(d * 0.5, 24), MADERA, (0.5, 0.36, 0.26), testa=False)
     for i in range(20):
         t, u = TAU * i / 20, TAU * (i + 1) / 20
         g = lambda v: p + polar(math.cos(v) * d * 0.52, a + math.pi / 2, math.sin(v) * d * 0.52)
-        viga(m, g(t), g(u), 0.16, 0.22)
-    emblema3d(m, p + polar(0.12, a), a, d * 0.62)
+        viga(m, g(t), g(u), 0.2, 0.3, mat=COLOR, col=(0.86, 0.6, 0.26), testa=False)
+        g = lambda v: p + polar(0.05, a) + polar(math.cos(v) * d * 0.455, a + math.pi / 2, math.sin(v) * d * 0.455)
+        viga(m, g(t), g(u), 0.07, 0.07, mat=LUZ, col=(1, 1, 1), testa=False)
+    emblema3d(m, p + polar(0.12, a) - Z * d * 0.04, a, d * 0.72, LUZ, (1, 1, 1))
+
+
+def yoga_alto(m, c):
+    """Yoga's upper floor: a skirt of roof over the room below, the winding stair up its middle, the kiosk with cushions."""
+    _, _, R, z = CUBIERTAS["yoga"]
+    _, _, R1, z1 = nivel("yogaAlto")
+    _, _, r1, _, _, v, a1, *_ = HELICES["yoga"]
+    h = rumbos("yogaAlto")
+    with m.con(Matrix.Translation(c)):
+        f = Faldon(R * 1.08, R1 - 0.3, z + ALTO_SALA["yoga"] + 0.05, 0.62, 12, alza=0.2, hueco=1.0, estrella=0.04)
+        tejado(m, f, "vegetal", 0.5, 1.2)
+        aleros(m, f, R * 1.08, 12, 1.2, False)
+        tronco(m, (0, 0, z - 0.4), (0, 0, z1 + 4.6), 0.42, 0.34, 12)
+        with m.con(Matrix.Translation((0, 0, z))):
+            helicoidal(m, z1 - z, r1, v, a1 - TAU * v, 0.5, abre=(0.5, 0.5))
+        tablero(m, R1, z1, hueco=[(a, 0) for a in h], postes=14, verde=1.3, r_int=2.35)
+        brocal(m, 2.32, z1, a1, 0.5, 8)
+        with m.con(giro(h[0])):
+            acogedor(m, R1 * 0.84, z1, 4.3, 8, [0.0], (3.1, 5.0))
+            pabellon(m, R1, z1, n=8, alto=4.3, accesos=(0.0,), verde=0.8, hacer_tablero=False, centro=False, alto_cub=4.6, glicinas=False, forma="redonda")
+            for i in range(6):
+                esterilla_en(m, math.pi + (i - 2.5) * 0.62, 4.0, z1 + PISO_M, i % 3)
+    vergel(m, c, R1, z1, h, 0.9)
 
 
 def salon(m, cual, alto_cub, fuera, n_soportes=8, disco=None):
@@ -348,8 +442,11 @@ def salon(m, cual, alto_cub, fuera, n_soportes=8, disco=None):
     g = h[0] + math.pi / 2
     subida = [HELICES[cual][8]] if disco else []
     with m.con(giro(g, c)):
-        sala(m, cual, R, z, accesos=[a - g for a in h + subida], tronco_abajo=False, verde=1.35, alto_cub=alto_cub, tipo="vegetal", techo=not disco)
+        sala(m, cual, R, z, accesos=[a - g for a in h + subida], tronco_abajo=False, verde=1.35, alto_cub=alto_cub, tipo="vegetal", techo=not disco and cual != "yoga", alto=ALTO_SALA[cual])
+        acogedor(m, R * 0.84, z, ALTO_SALA[cual], 8 if cual == "marciales" else 12, [a - g for a in h + subida], None)
     vergel(m, c, R, z, h + subida, 1.0)
+    if cual == "yoga":  # the west tower's upper floor, the twin of the observation tower's
+        yoga_alto(m, c)
     if disco:  # the sheet's open practice disc on top, and the winding stair that climbs to it past the rim
         _, _, R1, z1 = nivel(disco)
         _, r0, r1, _, _, v, a1, *_ = HELICES[cual]
@@ -382,14 +479,16 @@ def observacion(m):
     h = rumbos("observacion")
     _, r0, r1, _, _, v, a1, *_ = HELICES["observacion"]
     with m.con(Matrix.Translation(c)):
-        tronco(m, (0, 0, z - 0.4), (0, 0, z + 2 * ALTO_PLANTA - 0.6), 0.42, 0.34, 12)
+        tronco(m, (0, 0, z - 0.4), (0, 0, z + 2 * ALTO_PLANTA - 0.7), 0.42, 0.34, 12)
         with m.con(Matrix.Translation((0, 0, z))):
             helicoidal(m, ALTO_PLANTA, r1, v, a1 - TAU * v, 0.5, abre=(0.5, 0.5))
         tablero(m, R, z, hueco=[(a, 0) for a in h], postes=14, verde=1.3)
         pabellon(m, R, z, n=8, alto=ALTO_PLANTA - 0.5, R_col=4.9, accesos=(h[0],), verde=0.5, banderas=False, hacer_tablero=False, techo=False, centro=False)
         tablero(m, 5.2, z + ALTO_PLANTA, hueco=[(a, 0) for a in rumbos("mirador")], postes=12, verde=1.3, r_int=2.35)
         brocal(m, 2.32, z + ALTO_PLANTA, a1, 0.5, 8)
-        pabellon(m, 5.2, z + ALTO_PLANTA, n=8, accesos=(h[0],), verde=0.8, hacer_tablero=False, centro=False, alto_cub=4.4, glicinas=False, forma="redonda")
+        acogedor(m, 4.9, z, ALTO_PLANTA - 0.5, 8, h, None)
+        acogedor(m, 5.2 * 0.84, z + ALTO_PLANTA, 4.3, 8, rumbos("mirador"), None)
+        pabellon(m, 5.2, z + ALTO_PLANTA, n=8, alto=4.3, accesos=(h[0],), verde=0.8, hacer_tablero=False, centro=False, alto_cub=4.4, glicinas=False, forma="redonda")
         for i in range(4):
             a = h[0] + TAU * (i + 0.5) / 4
             banco(m, polar(3.8, a, z + ALTO_PLANTA + PISO_M), a + math.pi / 2, 1.5, tela=(0.36, 0.46, 0.24))
@@ -414,7 +513,8 @@ def este(m):
                 for a in (0.8, 2.35, -0.8, -2.35):
                     muneco(m, polar(4.0, a, z + PISO_M), a + math.pi) if a > 0 else saco(m, polar(4.2, a, z + PISO_M), a + math.pi)
             else:
-                pabellon(m, R, z, n=8, accesos=(h[0],), verde=1.0, hacer_tablero=False, banderas=False, alto_cub=3.8, glicinas=False, forma="redonda")
+                acogedor(m, R * 0.84, z, 4.3, 8, h, None)
+                pabellon(m, R, z, n=8, alto=4.3, accesos=(h[0],), verde=1.0, hacer_tablero=False, banderas=False, alto_cub=3.8, glicinas=False, forma="redonda")
                 emblema(m, z + 0.066, 1.3)
                 for a in (0.45, -0.45):
                     banco(m, polar(3.3, a, z + PISO_M), a + math.pi / 2, 1.5, tela=(0.5, 0.2, 0.08))
@@ -496,10 +596,10 @@ CAIDA = 0.03
 GRUPOS = {
     "plataforma": [(plataforma, ()), (pasarelas, (PUENTES[:5],))],
     "torre": [(torre, ()), (pasarelas, ([PUENTES[7]],))],
-    "yoga": [(salon, ("yoga", 4.6, ((2.2, 4.5, 1.3), (3.4, 3.0, 1.1), (1.2, 5.5, 1.0))))],
+    "yoga": [(salon, ("yoga", 4.6, ((2.2, 4.5, 1.3), (3.4, 3.0, 1.1), (1.2, 5.5, 1.0)))), (pasarelas, ([PUENTES[15]],))],
     "gimnasio": [(salon, ("gimnasio", 4.8, ((3.0, 1.5, 1.3), (3.9, 0.5, 1.1), (4.9, 1.0, 1.0)), 8, "discoGimnasio"))],
     "marciales": [(salon, ("marciales", 4.6, ((-0.75, 1.5, 1.25), (-1.8, 0.6, 1.0)), 8, "discoMarciales")), (pasarelas, ([PUENTES[9], PUENTES[12], PUENTES[13]],))],
-    "observacion": [(observacion, ()), (pasarelas, ([PUENTES[8], PUENTES[11], PUENTES[14]],))],
+    "observacion": [(observacion, ()), (pasarelas, ([PUENTES[8], PUENTES[11], PUENTES[14], PUENTES[16]],))],
     "este": [(este, ()), (pasarelas, ([PUENTES[10]],))],
     "acceso": [(acceso, ())],
     "jardin": [(huertos, ()), (pasarelas, (PUENTES[5:7],))],
@@ -510,6 +610,9 @@ def levantar(grupo):
     m = Malla(grupo, sum(map(ord, grupo)))
     for hacer, args in GRUPOS[grupo]:
         hacer(m, *args)
+    for piso, f, alto in LUCES.get(grupo, ()):
+        x, y, R, z = nivel(piso)
+        iluminar(m, (x, y), R * f, z, z + alto)
     return m
 
 
@@ -556,7 +659,7 @@ def escribir_plano(ruta, mallas):
     P = puntos_de(mallas)
     num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
     pisos = [(k, x, y, R, z, {"acceso": 4.05}.get(k, 0)) for k, (x, y, R, z) in CUBIERTAS.items()]
-    pisos += [(k, *nivel(k), {"meditacion": 3.35, "descanso": 3.35, "mirador": 2.35}.get(k, 0)) for k in ALTAS]
+    pisos += [(k, *nivel(k), {"meditacion": 3.35, "descanso": 3.35, "mirador": 2.35, "yogaAlto": 2.35}.get(k, 0)) for k in ALTAS]
     L = ["// Generado por tools/blender/centro_arbol.py al exportar el modelo: no se edita a mano. Metros del plano del modelo (x al este,",
          "// y al norte; la subida, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
          f"export const CELDA_CENTRO_M = {CELDA};", "",

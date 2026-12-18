@@ -791,6 +791,126 @@ def sheet(cols, nrow, closed, tfun):
 P_UREP = 4.0
 
 
+def combed_hair(bvh, P):
+    """Long hair combed from a side part: every strand leaves the part line, sweeps over the head to behind the ear
+    (the front ones along the hairline, the back ones straight down) and then falls. The sheet stands off the scalp
+    with real volume, rising steeply from the hairline, and loose locks lie over it."""
+    part = P.get("part", 0.4)
+    vol = P.get("hairVol", 0.022)
+    tip_z = P.get("hairEnd", 1.25)
+    nq, nu, nf = P.get("combCols", 60), 26, 26
+    end = 1.69                                             # the strands pass over the ear and fall behind it
+
+    def towards(th, z):
+        """The direction from the head's centre to the scalp at that angle and height."""
+        r = 0.085
+        for _ in range(4):
+            d = Vector((math.sin(th) * r, -math.cos(th) * r, z - HEAD_C.z)).normalized()
+            hit = bvh.ray_cast(HEAD_C, d)[0]
+            if hit is None:
+                break
+            r = max(math.hypot(hit.x, hit.y - HEAD_C.y), 0.03)
+        return d
+
+    def strand(sx, q, extra=0.0, wander=0.0, tip=0.0):
+        pts = []
+        for k in range(nu):
+            u = k / (nu - 1)
+            th = part + (sx * end - part) * u
+            h = towards(th, hairline_z(th, P) + 0.001)
+            el = math.radians(90 - 92 * u)
+            m = Vector((sx * 0.02 * u, math.cos(el), math.sin(el)))   # over the crown and down the back
+            qq = min(max(q + wander * math.sin(math.pi * u), 0.0), 1.0)
+            d = (h * (1 - qq) + m * qq).normalized()
+            hit = bvh.ray_cast(HEAD_C, d)[0]
+            if hit is None:
+                continue
+            rise = 1 - math.exp(-qq / 0.045)                   # steep at the hairline
+            root = 0.55 + 0.45 * smoothstep(0.0, 0.16, u)      # a soft valley at the part
+            side = 1 - 0.6 * smoothstep(0.45, 1.0, u)
+            relief = (math.sin(q * 78 + 2.2 * u) + 0.6 * math.sin(q * 171 + 3.1 * u + 1)) * P.get("locks", 0.0012)
+            lift = 0.0012 + rise * (vol * root * side + relief * smoothstep(0.02, 0.2, u)) + extra * math.sin(math.pi * min(u * 1.2 + 0.1, 1))
+            pts.append(hit + d * lift)
+        top = len(pts)
+        p = pts[-1].copy()
+        vel = (pts[-1] - pts[-2]).normalized()
+        step = 0.012
+        goal = tip_z + tip + 0.02 * math.sin(q * 40 + sx)
+        while p.z > goal and len(pts) < 160:
+            vel = (vel * 0.72 + Vector((0, 0.0, -1)) * 0.28).normalized()
+            p = p + vel * step
+            wave = 0.0016 * math.sin(p.z * 42 + q * 9)
+            p.x += wave
+            for _ in range(3):
+                loc, nrm, idx, dist = bvh.find_nearest(p)
+                if loc is None:
+                    break
+                keep = 0.008 + 0.006 * q + extra
+                if (p - loc).dot(nrm) < 0 or dist < keep:
+                    p = loc + nrm * keep
+            pts.append(p.copy())
+        # no step where the strand leaves the head (the rays may catch the back of the ear)
+        for _ in range(14):
+            old = [q_.copy() for q_ in pts]
+            for i in range(max(top - 9, 1), min(top + 10, len(pts) - 1)):
+                pts[i] = old[i] * 0.4 + (old[i - 1] + old[i + 1]) * 0.3
+        return pts, top
+
+    def resample(pts, n):
+        L = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            L.append(L[-1] + (b - a).length)
+        out, j = [], 0
+        for r in range(n):
+            s_ = r / (n - 1) * L[-1]
+            while j < len(L) - 2 and L[j + 1] < s_:
+                j += 1
+            out.append(pts[j].lerp(pts[j + 1], (s_ - L[j]) / ((L[j + 1] - L[j]) or 1)))
+        return out
+
+    verts, faces, uvs = [], [], []
+    for sx in (1, -1):
+        base = len(verts)
+        for i in range(nq):
+            q = (i / (nq - 1)) ** 1.5                         # denser by the hairline
+            pts, top = strand(sx, q)
+            row = pts[:top] + resample(pts[top - 1:], nf + 1)[1:]
+            row = row if len(row) == nu + nf else resample(pts, nu + nf)
+            for r, v in enumerate(row):
+                verts.append(v)
+                uvs.append((i / nq * P_UREP, 1 - r / (nu + nf - 1)))
+        n = nu + nf
+        for i in range(nq - 1):
+            for r in range(n - 1):
+                a, b = base + i * n + r, base + (i + 1) * n + r
+                faces.append((a, b, b + 1, a + 1) if sx > 0 else (a, a + 1, b + 1, b))
+    # loose locks over the sheet: ribbons with a rounded section, thin at both ends
+    rng = np.random.default_rng(11)
+    for k in range(P.get("looseLocks", 46)):
+        sx = 1 if k % 2 else -1
+        q = 0.03 + 0.95 * ((k + rng.random()) / P.get("looseLocks", 46))
+        pts, _ = strand(sx, q, 0.0022 + 0.002 * rng.random(), 0.05 * (rng.random() - 0.5), 0.06 * (rng.random() - 0.3))
+        row = resample(pts, 34)
+        w = 0.005 + 0.005 * rng.random()
+        base = len(verts)
+        shift = rng.random() * P_UREP * 0.4
+        for r, v in enumerate(row):
+            t = (row[min(r + 1, 33)] - row[max(r - 1, 0)]).normalized()
+            loc, nrm, idx, dist = bvh.find_nearest(v)
+            o = (v - loc).normalized()
+            across = t.cross(o).normalized()
+            s_ = r / 33
+            wid = w * min(1.0, s_ / 0.12 + 0.1) * min(1.0, (1 - s_) / 0.3 + 0.04)
+            for c in (-1, 0, 1):
+                verts.append(v + across * wid * c - o * (0.003 * abs(c)))
+                uvs.append((shift + (c + 1) * 0.06, 1 - s_))
+        for r in range(33):
+            for c in range(2):
+                a = base + r * 3 + c
+                faces.append((a, a + 1, a + 4, a + 3))
+    return verts, faces, uvs
+
+
 def build_hair(body, P):
     """The hair: a cap over the scalp (columns from the crown cast onto the head, down to the hairline) and, for long
     hair, a curtain from the back and sides of the cap that falls under gravity, kept off the body."""
@@ -841,8 +961,11 @@ def build_hair(body, P):
     verts, faces, uvs = list(v1), list(f1), list(uv1)
     tvals = [0.0] * len(v1)
 
+    if P.get("combed"):
+        verts, faces, uvs = combed_hair(bvh, P)
+
     # the curtain
-    if P.get("hair") == "largo":
+    elif P.get("hair") == "largo":
         c0 = P.get("curtainFrom", 1.55)
         tip_z = P.get("hairEnd", 1.25)
         ncur = P.get("curtainCols", 64)
@@ -1132,9 +1255,10 @@ def build_top(body, W, co, bvh, P):
     neck_front = P.get("neckFront", 1.385) + 3.0 * x * x
     neck_back = P.get("neckBack", 1.445) + 2.0 * x * x
     under = np.where(y < 0, z < neck_front, z < neck_back)
-    strap = (np.abs(x) > P.get("strapIn", 0.075)) & (np.abs(x) < P.get("strapOut", 0.125)) & (z < 1.50)
-    inc = (z > P.get("topHem", 1.015)) & (under | strap) & (arm < 0.3) & (head < 0.3)
-    top, used = shell(body, inc, P.get("topOffset", 0.005), "blusa", smooth=6, bvh=bvh)
+    strap = (np.abs(x) > P.get("strapIn", 0.075)) & (np.abs(x) < P.get("strapOut", 0.125)) & (z < 1.56)
+    under = under & ((z < 1.37) | (np.abs(x) < P.get("strapOut", 0.125)))
+    inc = (z > P.get("topHem", 1.015)) & ((under & (head < 0.3)) | (strap & (head < 0.75))) & (arm < P.get("strapArm", 0.3))
+    top, used = shell(body, inc, P.get("topOffset", 0.005), "blusa", smooth=6, bvh=bvh, edge_smooth=40)
     if P.get("frill", True):
         frill(top, P.get("frillW", 0.009))
     color_material(top, "blusa", P.get("top", 0xf4f2ee), 0.85)
@@ -1431,14 +1555,14 @@ def dress(body, P):
 PERSONAS = {
     "karen": dict(base="mujer", src="amahuz_karen.jpg (izquierda)", armX=0.23, skin=0xc08865, eyes=0x2a1c12, eyeScale=0.96, eyeBack=0.0005,
                   gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0062), openW=0.029,
-                  browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frillW=0.0025, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,
+                  browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frill=False, strapArm=0.5, strapIn=0.07, strapOut=0.108, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,
                   browAlpha=0.93, lipColor=0x9a5a5e,
-                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf08aa8, hairVol=0.014, curtainFrom=1.55, part=0.42, locks=0.0011, hairCols=160,
+                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf08aa8, hairVol=0.021, combed=True, part=0.42, locks=0.0011,
                   # the hairline: rounded over the forehead, down the temples and in front of the ears, over the ears,
                   # down behind them
-                  hairline=[(0.0, 1.705), (0.3, 1.701), (0.6, 1.684), (0.85, 1.656), (1.0, 1.632), (1.1, 1.632),
-                            (1.2, 1.650), (1.5, 1.650), (1.68, 1.605), (3.1416, 1.585)],
-                  flowerAt=(-0.1, 0.012, 1.715), earring=True, watch=0x1a1a1a,
+                  hairline=[(0.0, 1.729), (0.25, 1.727), (0.45, 1.718), (0.7, 1.694), (0.92, 1.662), (1.05, 1.643),
+                            (1.15, 1.645), (1.25, 1.654), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
+                  flowerAt=(-0.108, 0.012, 1.705), earring=True, watch=0x1a1a1a,
                   top=0xeeeae4, shoes=0x2a2a2e,
                   skirt=dict(color=0x2e2433, len=0.46, flare=1.5, flowers=[0xd889b8, 0xe8d8e8, 0x9aa8d8]),
                   face=[

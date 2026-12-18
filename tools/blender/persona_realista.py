@@ -737,6 +737,14 @@ def paint_skin(body, eyes, P):
         cx, cy, cz = L["corner"]
         dimple = np.exp(-((X - sx * (cx + 0.004)) ** 2) / (2 * 0.0025 ** 2) - ((Z - cz - 0.001) ** 2) / (2 * 0.003 ** 2))
         over(dimple, 0x7a4636, 0.3 * P.get("smile", 0.0))
+    if (P.get("skirt") or {}).get("layered"):
+        # shorts under the short skirt, for when a leg goes up
+        shorts = soft(0.72 - Z, 0.004) * soft(Z - 1.06, 0.004) * (AX < 0.185)
+        # (the texels on the atlas' seams mix two far places of the body: not those)
+        for ax in (0, 1):
+            for sh in (1, -1):
+                shorts = shorts * (np.abs(Z - np.roll(Z, sh, ax)) < 0.02)
+        over(shorts, P["skirt"]["color"], 1.0)
     if P.get("hair"):
         # under the hair the scalp takes its colour, so no skin shows between the strands
         th = np.arctan2(X, -(Y - HEAD_C.y))
@@ -1497,6 +1505,159 @@ def floral_texture(P, W_=1024, H_=512):
     return im
 
 
+def daisy_texture(P, W_=1024, H_=512):
+    """A dark chiffon print: big pink daisies in loose bunches, cream blooms, and sprigs of small lilac flowers."""
+    sk = P["skirt"]
+    img = np.empty((H_, W_, 3), np.float32)
+    img[:] = rgbv(sk["color"])
+    rng = np.random.default_rng(8)
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    img *= (1 + 0.05 * np.sin(xx * 0.9) * np.sin(yy * 0.9))[..., None]
+
+    def put(mask, c):
+        m = np.clip(mask, 0, 1)[..., None]
+        img[:] = img * (1 - m) + rgbv(c) * m
+
+    def polar(cx, cy):
+        dx = (xx - cx + W_ / 2) % W_ - W_ / 2
+        return np.arctan2(yy - cy, dx), np.hypot(dx, yy - cy)
+
+    def bloom(cx, cy, r, n, c, heart, sharp=0.5):
+        a, d = polar(cx, cy)
+        put(r * (1 - sharp + sharp * np.abs(np.cos(n / 2 * a + cx)) ** 0.6) - d, c)
+        put(r * 0.24 - d, heart)
+
+    def leaf(cx, cy, ang, ln):
+        dx = (xx - cx + W_ / 2) % W_ - W_ / 2
+        dy = yy - cy
+        u = dx * math.cos(ang) + dy * math.sin(ang)
+        v = -dx * math.sin(ang) + dy * math.cos(ang)
+        put(1.3 + ln * 0.13 * (1 - ((u - ln / 2) / (ln / 2)) ** 2) - np.abs(v) - 9 * ((u < 0) | (u > ln)), 0x5f8f80)
+
+    for k in range(13):                                         # bunches
+        cx, cy = (k + 0.5 + 0.3 * rng.random()) * W_ / 13, H_ * (0.18 + 0.64 * ((k * 0.382) % 1))
+        for _ in range(4):
+            leaf(cx, cy, rng.random() * 6.28, 34 + 14 * rng.random())
+        a = rng.random() * 6.28
+        bloom(cx + 30 * math.cos(a), cy + 30 * math.sin(a), 15, 5, 0xe9dcae, 0xc98a4a, 0.3)
+        bloom(cx - 22 * math.cos(a), cy - 22 * math.sin(a), 17, 18, 0xcf7fa8, 0xe3b45c)
+        bloom(cx, cy, 25 + 5 * rng.random(), 22, 0xe29ac0, 0xe3b45c)
+    for k in range(17):                                         # sprigs
+        x, y, a = rng.random() * W_, rng.random() * H_, rng.random() * 6.28
+        for j in range(8):
+            leaf(x, y, a + (1 if j % 2 else -1) * 0.9, 13)
+            bloom(x + rng.normal() * 4, y + rng.normal() * 4, 6 + 2 * rng.random(), 5, (0xe9dfee, 0xc9a6d4)[j % 2], 0xe8c860, 0.35)
+            x, y, a = x + 11 * math.cos(a), y + 11 * math.sin(a), a + 0.28
+    rgba = np.concatenate([img, np.ones((H_, W_, 1), np.float32)], -1).astype(np.float32)
+    im = bpy.data.images.new("falda", W_, H_, alpha=False)
+    im.pixels.foreach_set(rgba.ravel())
+    im.pack()
+    return im
+
+
+def build_layered_skirt(body, W, co, P):
+    """A short chiffon skirt: an under layer, a shorter one over it, both waving at the hem, and a cascade of folds
+    falling from the waist at one side, longer than the rest."""
+    sk = P["skirt"]
+    keep = arm_weight(W) < 0.2
+    bvh = body_bvh(body, keep)
+    waist = sk.get("waist", 1.07)
+    n_th, n_r = 112, 48
+    low = sk.get("lowest", 0.5)
+    zs = np.linspace(waist, low, n_r)
+    ths = np.linspace(-math.pi, math.pi, n_th, endpoint=False)
+    sel = keep & (co[:, 2] > 0.85) & (co[:, 2] < waist) & (np.abs(co[:, 0]) < 0.25)
+    yc = float((co[sel, 1].min() + co[sel, 1].max()) / 2)
+    R = np.zeros((n_r, n_th))
+    for k, z in enumerate(zs):
+        for i, th in enumerate(ths):
+            d = Vector((math.sin(th), -math.cos(th), 0))
+            hit = bvh.ray_cast(Vector((0, yc, float(z))) + d * 0.6, -d, 0.6)
+            R[k, i] = 0.6 - hit[3] if hit[0] is not None else 0
+        for _ in range(6):
+            R[k] = np.maximum(R[k], (np.roll(R[k], 1) + np.roll(R[k], -1)) / 2)
+    R = np.maximum.accumulate(R, axis=0)                        # it hangs from the widest place
+    for _ in range(3):
+        R = 0.5 * R + 0.25 * (np.roll(R, 1, 1) + np.roll(R, -1, 1))
+
+    def at(th, z, out):
+        x = ((th + math.pi) / (2 * math.pi) * n_th) % n_th
+        y = min(max((waist - z) / (waist - low) * (n_r - 1), 0), n_r - 1.001)
+        i, k = int(x), int(y)
+        fx, fy = x - i, y - k
+        r = (R[k, i % n_th] * (1 - fx) + R[k, (i + 1) % n_th] * fx) * (1 - fy) \
+            + (R[k + 1, i % n_th] * (1 - fx) + R[k + 1, (i + 1) % n_th] * fx) * fy
+        drop = max(0.0, waist - 0.06 - z)
+        r += 0.15 * sk.get("flare", 1.0) * drop * (1 - 0.6 * math.sin(th) ** 2)      # less by the hands
+        return Vector((math.sin(th) * (r + out), yc - math.cos(th) * (r + out), z))
+
+    verts, faces, uvs = [], [], []
+
+    def uv(th, z, shift):
+        return ((th + math.pi) / (2 * math.pi) + shift, 1 - (waist - z) / 0.55)
+
+    def layer(hem, gap, waves, amp, phase, rows, shift, slope):
+        base = len(verts)
+        for r in range(rows):
+            f = r / (rows - 1)
+            for i in range(n_th + 1):                          # the seam's column twice, for its UVs
+                th = -math.pi + 2 * math.pi * i / n_th
+                ph = waves * th + phase + 0.8 * math.sin(2 * th + phase)
+                bottom = hem + slope * math.cos(th - 0.9) + 0.008 * math.sin(ph) + 0.006 * math.sin(3 * th + phase)
+                z = waist + (bottom - waist) * f
+                open_ = smoothstep(0.22, 1.0, f)
+                out = gap + open_ * amp * (1 + math.sin(ph)) * (1 - 0.45 * math.sin(th) ** 2)
+                verts.append(at(th, z, out))
+                uvs.append(uv(th, z, shift))
+        for r in range(rows - 1):
+            for i in range(n_th):
+                a = base + r * (n_th + 1) + i
+                faces.append((a, a + n_th + 1, a + n_th + 2, a + 1))
+    layer(sk.get("hem", 0.655), 0.015, 11, 0.014, 0.4, 22, 0.0, 0.006)
+    layer(sk.get("hemTop", 0.755), 0.022, 13, 0.019, 2.0, 18, 0.37, 0.014)
+    # the cascade: one piece folded back and forth, narrow at the waist, pointed at the bottom
+    th0 = sk.get("cascadeAt", -0.72)
+    nc, nr = 49, 24
+    for shift, width, tip, gap in ((0.2, 0.40, 0.60, 0.034), (0.55, 0.27, 0.545, 0.042)):
+        base = len(verts)
+        for c in range(nc):
+            e = -1 + 2 * c / (nc - 1)
+            bottom = tip + 0.13 * abs(e) ** 1.2 + 0.012 * math.cos(e * 5 * math.pi)
+            for r in range(nr):
+                f = r / (nr - 1)
+                z = (waist - 0.035) + (bottom - waist + 0.035) * f
+                half = width * (0.12 + 0.88 * f ** 0.8)
+                fold = math.cos(e * 4 * math.pi + 1.2 * f)
+                out = gap * (0.45 + 0.55 * min(1, f * 4)) + (0.004 + 0.015 * f) * fold
+                th = th0 + half * (e + 0.16 * math.sin(e * 4 * math.pi + 1.2 * f))
+                verts.append(at(th, z, out * (1 - 0.35 * abs(e) ** 4)))
+                uvs.append(uv(th0, z, shift + 0.15 * e))     # the cloth is wider than the place it covers
+        for c in range(nc - 1):
+            for r in range(nr - 1):
+                a, b = base + c * nr + r, base + (c + 1) * nr + r
+                faces.append((a, a + 1, b + 1, b))
+    me = bpy.data.meshes.new("falda")
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    uvl = me.uv_layers.new(name="atlas")
+    uvl.data.foreach_set("uv", [x for f in me.polygons for li in f.loop_indices for x in uvs[me.loops[li].vertex_index]])
+    me.shade_smooth()
+    obj = bpy.data.objects.new("falda", me)
+    bpy.context.scene.collection.objects.link(obj)
+    gh, gl, gr = (obj.vertex_groups.new(name=n) for n in ("Hips", "ThighLeft", "ThighRight"))
+    for v in me.vertices:
+        # each side goes mostly with its thigh, so a raised leg lifts the cloth instead of coming through it
+        k = smoothstep(0.99, 0.80, v.co.z) * 0.8
+        left = 1.0 / (1.0 + math.exp(-v.co.x / 0.034))
+        gh.add([v.index], 1 - k, "REPLACE")
+        if k > 0:
+            gl.add([v.index], k * left, "REPLACE")
+            gr.add([v.index], k * (1 - left), "REPLACE")
+    color_material(obj, "falda", sk["color"], 0.8, daisy_texture(P))
+    z = co[:, 2]
+    return obj, keep & (z > sk.get("hideFrom", 0.95)) & (z < waist - 0.02)
+
+
 def build_skirt(body, W, co, P):
     """A flared skirt lofted around the hips: each ring follows the body (cast in from outside), then flares."""
     sk = P["skirt"]
@@ -1681,7 +1842,7 @@ def dress(body, P):
         parts.append(o)
         hidden |= h
     if P.get("skirt"):
-        o, h = build_skirt(body, W, co, P)
+        o, h = (build_layered_skirt if P["skirt"].get("layered") else build_skirt)(body, W, co, P)
         parts.append(o)
         hidden |= h
     if P.get("shoes"):
@@ -1729,7 +1890,7 @@ PERSONAS = {
                             (1.15, 1.645), (1.25, 1.654), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
                   flowerAt=(-0.100, 0.012, 1.705), earring=True,
                   top=0xf2ece8, looseTop=True, tiers=5, shoes=0x2a2a2e,
-                  skirt=dict(color=0x2e2433, len=0.46, flare=1.5, flowers=[0xd889b8, 0xe8d8e8, 0x9aa8d8]),
+                  skirt=dict(color=0x3a232b, layered=True),
                   face=[
                       # the forehead: flat and upright in profile, with square corners seen from the front
                       ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0055, 0.001), (0, 0.025, 0.080)),
@@ -1872,6 +2033,7 @@ def render(pid, folder):
         "tres": ((-0.95, -1.25, 1.66), (0, 0, 1.645), 190),
         "perfil": ((-1.6, -0.06, 1.65), (0, -0.06, 1.645), 170),
         "blusa": ((-0.75, -1.6, 1.3), (0, 0, 1.28), 85),
+        "falda": ((-0.85, -1.5, 0.95), (0, 0, 0.82), 75),
         "espalda": ((0.5, 2.0, 1.45), (0, 0, 1.35), 50),
     }
     for name, (loc, at, lens) in shots.items():

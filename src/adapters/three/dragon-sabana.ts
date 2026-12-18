@@ -982,8 +982,8 @@ export class DragonSabana {
     const nuca = esp[0]!;
     const cuello = esp[1]!;
     this.cabeza.position.copy(nuca);
-    this.cabeza.quaternion.setFromUnitVectors(ADELANTE, V(0, -0.12, 1).normalize());
-    void cuello;
+    // Mostly level, as in the picture (its short neck rises steeply), turning a little with the neck as it sways.
+    this.cabeza.quaternion.setFromUnitVectors(ADELANTE, nuca.clone().sub(cuello).normalize().multiplyScalar(0.3).add(V(0, -0.12, 1).normalize().multiplyScalar(0.7)).normalize());
     this.cabezaJuego.rotation.set(0.12 * Math.sin(TAU * 0.09 * t) * juego - 0.1, 0.25 * Math.sin(TAU * 0.04 * t + 1) * juego, 0.1 * Math.sin(TAU * 0.07 * t) * juego);
     this.cabezaJuego.position.set(0, 0.15, 0.35);
     this.cabezaJuego.scale.setScalar(1.4);

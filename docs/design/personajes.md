@@ -78,6 +78,62 @@ Fotos (2026-12-18): las de 2026-11-28, más `gallarle_luciana.jpg` (Gallarle a l
 `Linduarda 2.jpg` y `Gohageneis 2.jpg`. Las fotos no se suben al repositorio (la web es pública): de ellas solo se
 apuntan rasgos de aspecto.
 
+## Fase 3: modelos realistas, uno a uno (desde 2026-12-18)
+
+Pedido de Berón (2026-12-18): hacerlos «por partes y con revisiones y correcciones», empezando por uno. Karen fue la
+prueba y ya está publicada. **Estado y tareas: [pendientes.md](../pendientes.md) §S.** El resto sigue con los modelos de
+la fase 2 hasta que le toque; los dos tipos conviven (misma carpeta, mismo cargador `persona-modelo.ts`).
+
+`tools/blender/persona_realista.py` parte de las mallas humanas oficiales de Blender (*Human Base Meshes* v1.4.1, CC0;
+no están en el repositorio: se descargan de https://download.blender.org/demo/asset-bundles/human-base-meshes/ y se
+abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAssets/human-base-meshes/`):
+
+    blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/persona_realista.py -- public/modelos/personas <carpeta de renders> karen
+
+### Las partes (cada una, su malla y su material)
+
+| Parte | Función | Qué hace | Se ajusta en `PERSONAS[id]` |
+| --- | --- | --- | --- |
+| Cuerpo | `body_mesh`, `fit_to_skeleton` | La malla a 1,78 m sobre los 19 pivotes del juego, con pesos de calor | `base` (`mujer`, `hombre`), `armX`, `bodyDecimate` |
+| Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
+| Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve` |
+| Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush` |
+| Pelo | `combed_hair` (largo y peinado), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
+| Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
+
+### Prendas ya hechas (reutilizarlas antes de crear otra)
+
+| Prenda | Función | Opciones |
+| --- | --- | --- |
+| Blusa holgada con volantes y tirantes | `build_loose_top` | `looseTop`, `tiers` (volantes), `topEase` (holgura) |
+| Top ajustado sin mangas | `build_top` | escote y tirantes |
+| Falda de dos capas con cascada y estampado | `build_layered_skirt`, `daisy_texture` | `skirt.layered`, `hem`, `hemTop`, `cascadeAt` |
+| Falda con vuelo | `build_skirt`, `floral_texture` | `skirt.len`, `flare`, `flowers` |
+| Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
+
+Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
+principio del **catálogo de prendas** que Berón quiere sacar al rehacer los trajes de las jornadas.
+
+### Cómo se hace una persona (el orden ahorra rondas)
+
+1. Ampliar su foto por zonas (cara, pelo y **cada prenda**) antes de modelar. Casi todas las correcciones de Karen eran
+   detalles que se veían al ampliar: dientes, línea del pelo, frente, volantes de la blusa y capas de la falda.
+2. Añadirla a `PERSONAS` con lo que se ve y generar solo a ella. Comparar sus vistas con la foto: frente, tres cuartos y perfil.
+3. Mirar el glb **en el navegador** con las posturas de brazos en alto, pierna levantada y andando: ahí salen la piel que
+   atraviesa la ropa y los dientes que asoman por la mejilla, que en el render quieto no se ven.
+4. Enseñar las vistas a Berón, corregir lo que diga y pasar a la siguiente cuando la dé por buena.
+
+Reglas: las fotos no se suben nunca (la web es pública y hay un menor); solo se apuntan rasgos de aspecto. Las prendas
+toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
+
+### Lo que ya mordió
+
+- **La piel sale por la ropa al moverse**: copiar los pesos de la piel cercana (media de 14 vértices) y quitar la piel tapada.
+- **La pierna atraviesa la falda**: la tela sigue al muslo en un 80 % y debajo va un short pintado en la piel.
+- **Parece calva o con la frente tapada**: la línea del pelo se define por ángulos (`hairline`); la oreja está entre 1,15 y 1,55 rad.
+- **Manchas al pintar en 3D**: los píxeles de las costuras del atlas mezclan dos sitios del cuerpo; hay que excluirlos.
+- **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
+
 ## Saltos
 
 Berón: «se supone que son hechos a máximo esfuerzo pero no veo que muevan realmente al personaje ni en vertical ni en
@@ -86,23 +142,3 @@ sitio (0,5 m); andando, un salto de longitud desde parada (≈ 1,8 m, 2,8 m/s; n
 corriendo, conserva la velocidad del esprint (≈ 4 m). En el aire no se gira; una pared la para; saltando desde el borde
 de un piso sale al aire y cae abajo (si la caída pasa del límite del nivel, vuelve a donde saltó). En tercera persona la
 cámara sube solo un cuarto del salto, para que se vea despegar del suelo.
-
-### Modelos realistas (desde 2026-12-18, Karen como prueba)
-
-`tools/blender/persona_realista.py` parte de las mallas humanas oficiales de Blender (*Human Base Meshes* v1.4.1, CC0;
-no están en el repositorio: se descargan de https://download.blender.org/demo/asset-bundles/human-base-meshes/ y se
-abre su `.blend` al ejecutar el script). Por partes:
-
-1. **Cuerpo**: la malla realista con un nivel de su multires, escalada a 1,78 m y llevada al esqueleto del juego (brazos
-   bajados, rodillas y tobillos en sus pivotes) con pesos de calor calculados en la malla base y copiados.
-2. **Cara**: desplazamientos suaves alrededor de puntos de la cara (pómulos, nariz, boca, barbilla) según la foto, y
-   piel pintada en 3D (cejas pelo a pelo, línea de pestañas, labios, rubor) sobre un atlas propio de los UV del cuerpo.
-   La sonrisa abierta (`teeth`) separa los labios de la malla, que se tocan en una ranura, y pone dos filas de dientes.
-3. **Pelo**: casquete proyectado sobre el cráneo hasta la línea del pelo y, si es largo, una melena que cae por gravedad
-   y choca con el cuerpo.
-4. **Ropa**: prendas cortadas del cuerpo (blusa con volantes, zapatos) o tejidas alrededor (falda con vuelo que sigue a
-   los muslos); la piel que tapan se quita. Cuerpo y zapatos se aligeran (la cabeza conserva su detalle).
-
-Cada parte es su propia malla con su material; `persona-modelo.ts` las monta todas sobre las articulaciones de la figura.
-
-    blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/persona_realista.py -- public/modelos/personas "" karen

@@ -1,4 +1,5 @@
 import { LENGAI } from "../data/lengai";
+import { CENTRO_EN, CLARO_CENTRO, enClaro, ondulacion } from "./centro-entrenamiento";
 
 /**
  * EL SUELO DE LA SABANA (receta-escenario.md, fase 1.2): qué hay en cada punto y a qué altura. Todo lo demás lo consulta
@@ -180,6 +181,7 @@ export function acacias(): readonly Acacia[] {
       const pz = z + (h01(z, x) - 0.5) * P * 0.8;
       if (h01(px * 0.37, pz * 0.71) > densidadAcacias(px, pz)) continue;
       if (roca(px, pz) !== undefined || uCharca(px, pz) < 1.35 || Math.hypot(px - BAOBAB.x, pz - BAOBAB.z) < 40) continue;
+      if (Math.hypot(px - CENTRO_EN.x, pz - CENTRO_EN.z) < CLARO_CENTRO.r + 16) continue;
       if (enMadriguera(px, pz) || TERMITEROS.some((t) => Math.hypot(px - t.x, pz - t.z) < 12)) continue;
       const k = h01(px, pz * 2);
       out.push({ x: px, z: pz, alto: 2 * (5 + 5 * k), copa: 2 * (3.5 + 4 * h01(pz, px * 3)), giro: h01(px * 5, pz) * Math.PI * 2, inclina: (h01(pz * 3, px) - 0.5) * 0.3 });
@@ -234,7 +236,7 @@ export function llano(x: number, z: number): number {
   const u = uCharca(x, z);
   // Flattened round the waterhole (its catchment), so its shore is level.
   const plano = Math.min(1, Math.max(0, (u - 1) / 1.2));
-  return ondula * plano;
+  return ondula * plano * ondulacion(x, z); // and level under the training centre
 }
 
 /** The ground's height at a point (undefined: a wall: the baobab's trunk). */
@@ -254,13 +256,14 @@ export function agua(x: number, z: number, o: Opciones): number | undefined {
   return uCharca(x, z) < o.charca ? nivelCharca(o.charca) : undefined;
 }
 
-export type Lugar = "hierba-corta" | "hierba-alta" | "acacias" | "kopje" | "charca" | "orilla";
+export type Lugar = "hierba-corta" | "hierba-alta" | "acacias" | "kopje" | "charca" | "orilla" | "claro";
 
 /** What there is at a point (with the season's waterhole: by default the dry season's). */
 export function lugar(x: number, z: number, o: Opciones = { charca: 0.75 }): Lugar {
   const u = uCharca(x, z);
   if (u < o.charca) return "charca";
   if (u < o.charca + 0.3) return "orilla";
+  if (enClaro(x, z)) return "claro";
   if (roca(x, z) !== undefined) return "kopje";
   if (densidadAcacias(x, z) > 0.4) return "acacias";
   if (enHierbaAlta(x, z)) return "hierba-alta";

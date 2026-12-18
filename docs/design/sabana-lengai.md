@@ -202,10 +202,11 @@ tejados, puentes, escaleras, adornos).
 | Pieza | Altura del piso | Qué hay |
 | --- | --- | --- |
 | Plataforma central | 25 m | El círculo descubierto del loto, de 26 m |
-| Torre (detrás) | 25, 29,7 y 34,4 m | Vestuarios, sala de meditación y área de descanso; gran tejado con su terraza y la punta |
-| Yoga | 27 m | Esterillas, cojines y altar, bajo tejado de plantas |
+| Torre (detrás) | 25, 29,7 y 34,4 m | Vestuarios, sala de meditación y área de descanso; el tejado acaba plano en una terraza con su aguja, y de los pisos altos caen las banderas |
+| Yoga (torre oeste) | 26 y 30,7 m | Esterillas, cojines y altar; arriba, el corro de cojines |
 | Gimnasio y artes marciales | 24 m, y 28,2 m encima | La sala y, encima, un disco de práctica descubierto |
-| Torre de observación | 28 y 32,7 m | Dos plantas; un puente alto la une a la sala de meditación |
+| Torre de observación (este) | 26 y 30,7 m | Dos plantas |
+| Puentes | dos pisos | Abajo, de cubierta a cubierta; arriba, de la galería de la torre (34,4 m) a las plantas altas de yoga y de observación |
 | Terrazas del este, jardín y depósito | 24,4 a 26,4 m | Tatami al aire libre, mirador, jardineras y barriles |
 | Árbol del sur | del suelo a 25 m | El caracol por donde se sube |
 

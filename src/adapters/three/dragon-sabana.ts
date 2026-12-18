@@ -129,21 +129,18 @@ export class DragonSabana {
     this.cabeza = this.huesos.get("cabeza")?.b ?? this.cabeza;
     this.cuerpo.add(modelo);
     const nodos = new Map<string, THREE.Object3D>();
-    for (const n of ["ojo-izq", "ojo-der", "mandibula"]) {
+    for (const n of ["ojo-izq", "ojo-der"]) {
       const o = modelo.getObjectByName(n);
       if (o) nodos.set(n, o);
     }
+    // No drawn mouth: its jaws stand wide open (DR-002) and the jaw bone itself plays.
     const anclas: AnclasCara = {
       ojos: [
-        { hueso: "ojo-izq", lado: -1, r: [0.1, 0.1, 0.1] },
-        { hueso: "ojo-der", lado: 1, r: [0.1, 0.1, 0.1] },
+        { hueso: "ojo-izq", lado: -1, r: [0.07, 0.085, 0.105] },
+        { hueso: "ojo-der", lado: 1, r: [0.07, 0.085, 0.105] },
       ],
-      boca: {
-        hueso: "mandibula",
-        lados: ([-1, 1] as const).map((s) => ({ desde: [s * 0.08, 0.03, 0.2] as const, hasta: [s * 0.24, 0.06, -0.04] as const, fuera: [s, 0, 0] as const })),
-      },
     };
-    if (nodos.size === 3) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, semilla: 5 });
+    if (nodos.size === 2) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, semilla: 5 });
     this.pose(this.ultimo, this.estado);
   }
 

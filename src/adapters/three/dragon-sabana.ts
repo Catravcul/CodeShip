@@ -94,7 +94,7 @@ export class DragonSabana {
         // Skinned: its bounds are the rest pose's; it is always somewhere big in the sky.
         m.frustumCulled = false;
         for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
-          if (mat.name === "corteza" && mat.map) {
+          if ((mat.name === "corteza" || mat.name === "placa") && mat.map) {
             // A warm glow from its own bark, so its shaded side reads olive and grey as in the picture's evening light.
             mat.emissive = new THREE.Color(0x6a6448);
             mat.emissiveMap = mat.map;

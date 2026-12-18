@@ -9,7 +9,8 @@
 Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y prendas reutilizables, en el documento enlazado.
 
 - [x] S1. **Karen**, la prueba del método: cara, pelo, blusa y falda de su foto.
-- [ ] S2. **Andrea** (en curso): primer hombre; pone los puntos de la cara y la ropa del cuerpo masculino.
+- [ ] S2. **Andrea** (hecha en la rama `personajes-blender`, falta el visto bueno de Berón y publicarla): primer modelo del
+  cuerpo masculino, con rizos, camiseta y pantalón corto.
 - [ ] S3. Los demás con foto: Adaguchi, Alicita, Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.

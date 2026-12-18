@@ -26,7 +26,7 @@ describe("la casa santuario (Berón 2026-12-17)", () => {
     expect(siguientePlanta("ring", -1)).toBeUndefined();
     expect(siguientePlanta("calle", -1)).toBe("ring");
     // The restaurant's tall room (5 m) and nine floors of 4,2 m under the roof; the ring's hall 17 m under the street.
-    expect(alturaPlanta("cubierta")).toBeCloseTo(5 + 9 * 4.2, 6);
+    expect(alturaPlanta("cubierta")).toBeCloseTo(5 + 2 * 5 + 7 * 4.2, 6);
     expect(alturaPlanta("ring")).toBe(-17);
     expect(PLANTAS.map((p) => p.n)).toEqual([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });

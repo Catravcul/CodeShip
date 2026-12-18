@@ -54,6 +54,14 @@ P6–P7 residencia, P8 gimnasio, P9 yoga, cubierta (la tabla de abajo conserva e
 
 Residentes de las suites: Doménica, Kushal y personajes del canon (`RESIDENTES`).
 
+## Fotos de Berón al píxel (2026-12-18)
+
+- Suite: la foto de la residencia (cúpula, araña, tres ventanales con cortinas, damasco, cama capitoné a la derecha,
+  sofá y butaca a la izquierda, mesa redonda de cristal). Residencias de 5 m de planta a planta (techo 4,2 m).
+- Fachada: la segunda foto (torre de cristal en retícula negra, losa blanca volada cada dos plantas con jardín colgante;
+  las plantas impares tienen terraza, las pares van a ras). Ver `conTerraza`.
+- Gimnasio: oeste, la sala de fuerza oscura de su foto; este, la sala cálida con el patio de cristal y el árbol.
+
 ## Moverse
 
 - Dos ascensores en la cara este del núcleo (▲ sube, ▼ baja: despacho por destino): botón naranja, puertas, el viaje a

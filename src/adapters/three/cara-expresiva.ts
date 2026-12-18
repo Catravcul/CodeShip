@@ -23,6 +23,8 @@ export interface OpcionesCara {
   /** Its lines' colour, and their glow where nothing is lit (the trench). */
   readonly linea?: number;
   readonly brillo?: number;
+  /** No drawn «∩» over its eyes: its model already has its own lids and brows. */
+  readonly sinArco?: boolean;
   /** A seed so two of them do not blink together. */
   readonly semilla?: number;
 }
@@ -58,6 +60,7 @@ export class CaraExpresiva {
   private readonly arcos: THREE.Mesh[] = [];
   private readonly parpados: { arriba: THREE.Mesh; abajo: THREE.Mesh; r: P3; c: THREE.Vector3 }[] = [];
   private readonly semilla: number;
+  private readonly sinArco: boolean;
   private actual: CaraViva;
   /** Its face now (for the live checks). */
   get cara(): CaraViva {
@@ -70,6 +73,7 @@ export class CaraExpresiva {
     o: OpcionesCara & { piel: number; superficie?: readonly THREE.Object3D[] },
   ) {
     this.semilla = o.semilla ?? 0;
+    this.sinArco = o.sinArco ?? false;
     this.actual = caraEn("calma", 0, this.semilla);
     const x = exageraCara(o.largoM);
     const linea = new THREE.MeshStandardMaterial({ color: o.linea ?? 0x1a0e10, roughness: 0.6, emissive: o.brillo ?? 0x000000, emissiveIntensity: o.brillo ? 1.1 : 0, fog: !o.brillo });
@@ -188,7 +192,7 @@ export class CaraExpresiva {
     for (const m of this.labios) m.morphTargetInfluences![1] = c.boca;
     for (const m of this.arcos) {
       m.morphTargetInfluences![0] = c.ojoSonrisa;
-      m.visible = c.ojoSonrisa > 0.3;
+      m.visible = !this.sinArco && c.ojoSonrisa > 0.3;
     }
     for (const p of this.parpados) {
       const [rx, ry, rz] = p.r;

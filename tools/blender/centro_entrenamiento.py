@@ -290,22 +290,25 @@ def emblema(m, z, r, c=(0, 0)):
     m.add([(x - r, y - r, z), (x + r, y - r, z), (x + r, y + r, z), (x - r, y + r, z)], [(0, 1, 2, 3)], EMBLEMA, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]], fija=True)
 
 
-def tablero(m, R, z, disco=0.7, n_vigas=16, hueco=(), alto=1.1, postes=16, verde=1.0, lado=1.7):
+def tablero(m, R, z, disco=0.7, n_vigas=16, hueco=(), alto=1.1, postes=16, verde=1.0, lado=1.7, r_int=0.0):
     """The big deck (its top at z): radial boards in courses, the raised middle disc with its band of ivy, the two rim
     hoops with the joists' heads and their carved plates, and the railing, open at the plan angles of hueco (a, half)."""
     rd = R * disco
     for r0, r1 in ((0.08, rd * 0.3), (rd * 0.3, rd * 0.64), (rd * 0.64, rd)):
+        r0 = max(r0, r_int)
+        if r1 - r0 < 0.1:
+            continue
         tablas_radiales(m, r0, r1, z + 0.05, max(10, round(TAU * r1 / 0.42)))
-    tablas_radiales(m, rd - 0.1, R, z, round(TAU * R / 0.45))
+    tablas_radiales(m, max(rd - 0.1, r_int), R, z, round(TAU * R / 0.45))
     m.add([polar(R, TAU * i / 24, z + 0.03) for i in range(24)], [tuple(range(24))], MADERA, (0.95, 0.85, 0.7), fija=True, nivel=(2,))
     k = postes * 2
     aro(m, z + 0.02, rd, 0.1, 0.12, k)
     aro(m, z - 0.2, R - 0.02, 0.16, 0.36, k)
     aro(m, z - 0.36, R * 0.66, 0.18, 0.24, 16)
-    aro(m, z - 0.36, R * 0.3, 0.2, 0.26, 10)
+    aro(m, z - 0.36, max(R * 0.3, r_int + 0.1), 0.2, 0.26, 10 if not r_int else 20)
     for i in range(n_vigas):
         a = TAU * (i + 0.5) / n_vigas
-        viga(m, polar(R * 0.12, a, z - 0.2), polar(R + 0.2, a, z - 0.2), 0.18, 0.26)
+        viga(m, polar(max(R * 0.12, r_int), a, z - 0.2), polar(R + 0.2, a, z - 0.2), 0.18, 0.26)
         if i % 2 == 0:
             caja(m, (0, 0, 0), (0.16, 0.42, 0.46), M=giro(a, polar(R + 0.12, a, z - 0.24)), bisel=0.12)
             placa(m, polar(R + 0.22, a, z - 0.24), a, 0.3, 0.34, 0.05)
@@ -472,8 +475,9 @@ def escalera(m, p0, p1, ancho=1.2, barandas=True, verde=0.4, cerrada=False):
             colgante(m, p0.lerp(p1, m.rng.uniform(0.3, 1)) + o * 1.06, m.rng.uniform(0.2, 0.7), 0.26, lado * s)
 
 
-def helicoidal(m, H, R=2.0, vueltas=1.5, a0=0.0, r=0.42, ancho_min=0.0):
-    """The winding stair round a trunk: treads from the trunk to R, the outer string and its railing; climbs to H."""
+def helicoidal(m, H, R=2.0, vueltas=1.5, a0=0.0, r=0.42, ancho_min=0.0, abre=(0.0, 0.0)):
+    """The winding stair round a trunk: treads from the trunk to R, the outer string and its railing; climbs to H. abre,
+    the angles left without railing at its foot and its head (where one steps on and off sideways)."""
     n = round(H / 0.19)
     giro_t = TAU * vueltas
     for i in range(n):
@@ -490,7 +494,8 @@ def helicoidal(m, H, R=2.0, vueltas=1.5, a0=0.0, r=0.42, ancho_min=0.0):
     pts = [polar(R, a0 + giro_t * i / k, H * i / k) for i in range(k + 1)]
     for p, q in zip(pts, pts[1:]):
         viga(m, p - Z * 0.02, q - Z * 0.02, 0.1, 0.3)
-    baranda(m, pts, 1.0, cada=9, postes=(0, k), bajo=False)
+    i0, i1 = round(k * abre[0] / giro_t), k - round(k * abre[1] / giro_t)
+    baranda(m, pts[i0:i1 + 1], 1.0, cada=9, postes=(0, i1 - i0), bajo=False)
     for i in range(round(k * 0.8)):
         t = m.rng.random()
         colgante(m, polar(R + 0.06, a0 + giro_t * t, H * t - 0.1), m.rng.uniform(0.2, 0.9), 0.28, polar(1, a0 + giro_t * t))
@@ -558,6 +563,7 @@ def tipo_c09(m, tipo):
 
 # ── 10 Cubiertas y tejados vegetales ─────────────────────────────────────────────────────────────────────────────────
 
+MUSGO_DESDE = -0.22  # where the moss starts on a green roof (noise): lower, greener
 TEJA = {"madera": (1.0, 0.92, 0.8), "vegetal": (0.8, 0.74, 0.6), "elfica": (0.3, 0.72, 0.6), "robusta": (0.55, 0.56, 0.66)}
 
 
@@ -595,7 +601,7 @@ def tejado(m, f, tipo="vegetal", fila=0.42, verde=1.0):
                 a, b, c, d = f.punto(lado, s0, max(0, t0 + q * (k > 0)), 0.1), f.punto(lado, s1, max(0, t0 + q * (k > 0)), 0.1), f.punto(lado, s1, t1, 0.035), f.punto(lado, s0, t1, 0.035)
                 g = Vector((0, 0, -0.05))
                 u = m.rng.random()
-                musgo = tipo == "vegetal" and noise.noise((a + c) * 0.28) > -0.22
+                musgo = tipo == "vegetal" and noise.noise((a + c) * 0.28) > MUSGO_DESDE
                 tinte, mat = (m.var((0.95, 1.0, 0.72), 0.16), MUSGO) if musgo else (m.var(base, 0.2), MADERA)
                 cara = [(u, 0), (u + 0.3, 0), (u + 0.3, 0.6), (u, 0.6)]
                 m.add([a, b, c, d, a + g, b + g], [(0, 1, 2, 3), (0, 4, 5, 1)], mat, tinte, [cara, [(u, 0), (u, 0.05), (u + 0.3, 0.05), (u + 0.3, 0)]], fija=True)
@@ -636,7 +642,7 @@ def tejado(m, f, tipo="vegetal", fila=0.42, verde=1.0):
             t = max(0.0, min(1.0, t / (1 - f.r / f.R)))
             # Patches: the cover thins out where the boards show, as on the sheet.
             p = f.punto(lado, s, t, 0.16)
-            if noise.noise(p * 0.55) < -0.3:
+            if noise.noise(p * 0.55) < MUSGO_DESDE - 0.08:
                 continue
             e = f.punto(lado, s, min(1, t + 0.05)) - f.punto(lado, s, max(0, t - 0.05))
             nr = polar(1, f.a0 + TAU * (lado + 0.5) / f.n, 0).cross(Vector((0, 0, 1))).cross(e).normalized()
@@ -728,7 +734,7 @@ def columna(m, p, alto, w=0.34, a=0.0, hacia=(), talla=True):
         mensula(m, p + Z * (alto - 1.1) + polar(w * 0.45, h), h, 0.95, 1.0)
 
 
-def pabellon(m, R, z, n=8, alto=3.7, R_col=None, vuelo=1.05, tipo="vegetal", alto_cub=4.8, accesos=(-math.pi / 2,), verde=1.0, faroles=True, banderas=True, hacer_tablero=True, glicinas=True, forma="doble"):
+def pabellon(m, R, z, n=8, alto=3.7, R_col=None, vuelo=1.05, tipo="vegetal", alto_cub=4.8, accesos=(-math.pi / 2,), verde=1.0, faroles=True, banderas=True, hacer_tablero=True, glicinas=True, forma="doble", techo=True, centro=True):
     """An open pavilion on a deck of radius R at z: posts, double ring of beams, knees, railing, lanterns, banners, roof."""
     rc = R_col or R * 0.84
     if hacer_tablero:
@@ -743,13 +749,13 @@ def pabellon(m, R, z, n=8, alto=3.7, R_col=None, vuelo=1.05, tipo="vegetal", alt
         columna(m, p, alto - 0.22, 0.34 if R > 5.5 else 0.28, a, (t, s, a))
         for dz, w in ((-0.1, 0.26), (-0.62, 0.14)):
             viga(m, p + Z * (alto + dz), q + Z * (alto + dz), w, 0.28 if w > 0.2 else 0.14)
-        viga(m, polar(rc * 0.12, a, z + alto + 0.1), polar(R * vuelo * 0.98, a, z + alto + 0.02), 0.2, 0.26)
+        viga(m, polar(rc * (0.12 if centro else 0.4), a, z + alto + 0.1), polar(R * vuelo * 0.98, a, z + alto + 0.02), 0.2, 0.26)
         if faroles:
             c = p.lerp(q, 0.5) * 1.0
             c.z = z + alto - 1.12
             tubo(m, [c + Z * 0.58, c + Z * 1.0], 0.012, METAL, 4, col=(0.3, 0.22, 0.16))
             farolillo(m, c, 1.0)
-    if faroles:
+    if faroles and centro:
         tubo(m, [(0, 0, z + alto - 0.1), (0, 0, z + alto + 1.6)], 0.02, METAL, 5, col=(0.3, 0.22, 0.16))
         farolillo(m, (0, 0, z + alto - 1.1), 1.7)
     if banderas:
@@ -759,6 +765,8 @@ def pabellon(m, R, z, n=8, alto=3.7, R_col=None, vuelo=1.05, tipo="vegetal", alt
     for a in angs:
         if verde:
             enredadera(m, polar(rc, a, z + 0.3), polar(rc, a, z + alto), 0.2, 1.3, 0.3, 0.26 / verde)
+    if not techo:
+        return None
     return cubierta(m, R * vuelo, z + alto, alto_cub, tipo, n, verde, glicinas, forma)
 
 
@@ -1234,13 +1242,13 @@ def tatami(m, z, lado=5.0):
     emblema(m, z + 0.089, lado * 0.15)
 
 
-def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verde=1.0, alto_cub=4.8, tipo=None):
+def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verde=1.0, alto_cub=4.8, tipo=None, techo=True, alto=3.7):
     """One of the three rooms, on its tree: yoga (05), gimnasio (06) or marciales (07), its deck of radius R at z."""
     n, tipo0, forma = {"yoga": (12, "madera", "simple"), "gimnasio": (12, "madera", "redonda"), "marciales": (8, "robusta", "pagoda")}[cual]
     tipo = tipo or tipo0
     if tronco_abajo:
         fuste(m, z, 0.95 * R / 6, R, pie=2.6)
-    pabellon(m, R, z, n=n, tipo=tipo, forma=forma, accesos=accesos, verde=verde, glicinas=False, vuelo=1.06, alto_cub=alto_cub)
+    pabellon(m, R, z, n=n, tipo=tipo, forma=forma, accesos=accesos, verde=verde, glicinas=False, vuelo=1.06, alto_cub=alto_cub, techo=techo, centro=techo, alto=alto)
     k = R / 6
     with m.con(Matrix.Translation((0, 0, z))):
         if cual == "yoga":
@@ -1267,7 +1275,7 @@ def sala(m, cual, R=6.0, z=4.8, accesos=(-math.pi / 2,), tronco_abajo=True, verd
             banco(m, polar(4.3 * k, 1.1, 0.02), 1.1 + math.pi / 2)
             banco(m, polar(4.3 * k, 2.05, 0.02), 2.05 + math.pi / 2)
             for a in (1.05, 2.1):
-                anillas(m, polar(2.6 * k, a, 3.75), a, 1.45)
+                anillas(m, polar(2.6 * k, a, alto + 0.05), a, alto - 2.25)
         else:
             tatami(m, 0.05, 5.0 if R > 5.5 else 4.0)
             for i in range(12):
@@ -1612,7 +1620,7 @@ def letras(m, texto, alto, col=(0.09, 0.04, 0.02), y=0.0, x=0.0):
     m.add([(x + vx * alto * 1.35, y, vy * alto * 1.35) for vx, vy, _ in vs], fs, COLOR, col, fija=True)
 
 
-def emblema3d(m, p, a, d=0.8):
+def emblema3d(m, p, a, d=0.8, mat=COLOR, col=(0.2, 0.42, 0.1)):
     """The civilization's emblem (0,80 m): green petals inset in their carved golden outlines, facing a."""
     r = d * 0.58
     with m.con(giro(a + math.pi / 2, p)):
@@ -1620,7 +1628,7 @@ def emblema3d(m, p, a, d=0.8):
             c = sum(q, Vector((0, 0))) / len(q)
             vs = [(v.x * r, -0.01 * i, v.y * r) for v in q[::2]] + [(c.x * r, -0.01 * i - 0.02, c.y * r)]
             n = len(vs) - 1
-            m.add(vs, [(j, (j + 1) % n, n) for j in range(n)], COLOR, m.var((0.2, 0.42, 0.1), 0.2), fija=True)
+            m.add(vs, [(j, (j + 1) % n, n) for j in range(n)], mat, m.var(col, 0.2) if mat == COLOR else col, fija=True)
             tubo(m, [(v.x * r, -0.01 * i, v.y * r) for v in q[::2]], d * 0.028, COLOR, 5, cerrado=True, col=(0.78, 0.52, 0.24))
 
 

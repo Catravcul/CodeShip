@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CENTRO_EN, CLARO_CENTRO, MEDIDAS_CENTRO, PABELLONES_CENTRO, SITIOS_CENTRO, aEscena, aPlano, enClaro, pisoCentro } from "./centro-entrenamiento";
+import { CARACOLES_CENTRO, PISOS_CENTRO, PUENTES_CENTRO } from "../data/centro-plano";
+import { CENTRO_EN, LLANO_CENTRO, PATIO_CENTRO, SITIOS_CENTRO, aEscena, aPlano, ocupaCentro, pisoCentro } from "./centro-entrenamiento";
 import { HOGARES_LENGAI } from "./hogares";
-import { acacias, altoHierba, llano, lugar, roca, suelo, uCharca } from "./terreno";
+import { acacias, llano, lugar, roca, suelo, uCharca } from "./terreno";
 
 /** Walks from a point towards others of the model's plan as Paseo does (steps of 10 cm, up to 45 cm of rise). */
 function anda(desde: [number, number], y0: number, ...hasta: [number, number][]): { bx: number; by: number; y: number; parada: boolean } {
@@ -23,11 +24,22 @@ function anda(desde: [number, number], y0: number, ...hasta: [number, number][])
   }
   return { bx, by, y, parada: false };
 }
-const arriba = MEDIDAS_CENTRO.plataformaM;
+const piso = (id: string) => PISOS_CENTRO.find((p) => p.id === id)!;
+/** Up a winding stair, round its middle line, from `t` turns before its end. */
+function sube(id: string, y0: number, vueltas: number): ReturnType<typeof anda> {
+  const c = CARACOLES_CENTRO.find((q) => q.id === id)!;
+  const r = (c.r0 + c.r1) / 2 + 0.2;
+  const n = Math.round(vueltas * 40);
+  const en = (i: number): [number, number] => {
+    const a = c.fin - 0.03 - vueltas * Math.PI * 2 * (1 - i / n);
+    return [c.bx + Math.cos(a) * r, c.by + Math.sin(a) * r];
+  };
+  return anda(en(0), y0, ...Array.from({ length: n }, (_, i) => en(i + 1)));
+}
 
 describe("el centro de entrenamiento de la sabana", () => {
   it("su plano va y vuelve a la escena", () => {
-    for (const [bx, by] of [[0, 0], [14, -4.9], [-3, 15]] as const) {
+    for (const [bx, by] of [[0, 0], [30, -25], [-26, 16]] as const) {
       const e = aEscena(bx, by);
       const p = aPlano(e.x, e.z);
       expect(p.bx).toBeCloseTo(bx, 6);
@@ -35,65 +47,82 @@ describe("el centro de entrenamiento de la sabana", () => {
     }
   });
 
-  it("su claro es llano y está libre: ni acacias, ni roca, ni agua, ni hierba, ni el hogar de nadie", () => {
+  it("no molesta a la flora ni a la fauna: todo se pisa por encima de la acacia más alta, y debajo sigue la sabana", () => {
+    const alta = Math.max(...acacias().map((t) => t.alto));
+    for (const p of PISOS_CENTRO) expect(p.z - alta, p.id).toBeGreaterThan(3);
+    for (const t of acacias()) expect(ocupaCentro(t.x, t.z, t.copa)).toBe(false);
+    for (const h of HOGARES_LENGAI) expect(Math.hypot(h.x - CENTRO_EN.x, h.z - CENTRO_EN.z), h.especie).toBeGreaterThan(LLANO_CENTRO.r + h.areaM);
     for (let a = 0; a < 24; a++)
-      for (const r of [0, 8, 16, CLARO_CENTRO.r - 0.5]) {
+      for (const r of [0, 14, 28, 43]) {
         const x = CENTRO_EN.x + Math.cos(a) * r;
         const z = CENTRO_EN.z + Math.sin(a) * r;
         expect(Math.abs(llano(x, z))).toBeLessThan(1e-9);
         expect(roca(x, z)).toBeUndefined();
         expect(uCharca(x, z)).toBeGreaterThan(1.35);
-        expect(lugar(x, z)).toBe("claro");
-        expect(altoHierba(lugar(x, z), 1)).toBe(0);
       }
-    for (const t of acacias()) expect(Math.hypot(t.x - CENTRO_EN.x, t.z - CENTRO_EN.z) - t.copa).toBeGreaterThan(CLARO_CENTRO.r);
-    for (const h of HOGARES_LENGAI) expect(Math.hypot(h.x - CENTRO_EN.x, h.z - CENTRO_EN.z), h.especie).toBeGreaterThan(CLARO_CENTRO.r + h.areaM);
+    const patio = aEscena(PATIO_CENTRO.bx, PATIO_CENTRO.by);
+    expect(lugar(patio.x, patio.z)).toBe("claro");
+    const centro = aEscena(0, 0);
+    expect(lugar(centro.x, centro.z)).not.toBe("claro");
   });
 
-  it("se sube andando por la escalera y por los puentes se llega a las tres salas", () => {
-    const pie: [number, number] = [0, -14];
-    const entrada = anda(pie, 0, [0, -4]);
-    expect(entrada.parada).toBe(false);
-    expect(entrada.y).toBeCloseTo(arriba, 0);
-    // Out by the bay on each side, then along the bridge.
-    const rutas: Record<string, [number, number][]> = {
-      yoga: [[0, -2], [2.2, 2.5], [0.8, 4.8], [0, 6], [0, 12]],
-      gimnasio: [[-2, -1], [-5, 0], [-6.4, -1.2], [-6.6, -2.31], [-11, -3.85]],
-      marciales: [[2, -1], [5, 0], [6.4, -1.2], [6.6, -2.31], [11, -3.85]],
-    };
-    for (const [id, ruta] of Object.entries(rutas)) {
-      const f = anda(pie, 0, [0, -4], ...ruta);
-      expect(f.parada, `${id}: parada en ${f.bx.toFixed(1)}, ${f.by.toFixed(1)}`).toBe(false);
-      const p = PABELLONES_CENTRO.find((q) => q.id === id)!;
-      expect(Math.hypot(f.bx - p.bx, f.by - p.by), id).toBeLessThan(p.r);
-      expect(f.y, id).toBeCloseTo(arriba, 0);
+  it("se sube andando desde la llanura por el caracol del árbol del sur", () => {
+    // In from the yard, behind the first step.
+    const c = CARACOLES_CENTRO.find((q) => q.id === "acceso")!;
+    const a = c.fin - 5.4 * Math.PI * 2;
+    const llega = anda([0, -46], 0, [c.bx + Math.cos(a) * 8, c.by + Math.sin(a) * 8], [c.bx + Math.cos(a) * 3, c.by + Math.sin(a) * 3]);
+    expect(llega.parada, `no llega al pie: ${llega.bx.toFixed(1)}, ${llega.by.toFixed(1)}`).toBe(false);
+    const f = sube("acceso", 0, 5.4);
+    expect(f.parada, `parada a ${f.y.toFixed(1)} m en ${f.bx.toFixed(1)}, ${f.by.toFixed(1)}`).toBe(false);
+    expect(f.y).toBeCloseTo(25, 0);
+    // Off it and over the bridge onto the platform.
+    const g = anda([f.bx, f.by], f.y, [0, -21.5], [0, -9]);
+    expect(g.parada, `parada en ${g.bx.toFixed(1)}, ${g.by.toFixed(1)}`).toBe(false);
+  });
+
+  it("cada puente se cruza de una cubierta a la otra", () => {
+    for (const { de, a, p, q } of PUENTES_CENTRO) {
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L] as const;
+      const f = anda([p[0] - u[0] * 0.7, p[1] - u[1] * 0.7], piso(de).z, [q[0] + u[0] * 0.7, q[1] + u[1] * 0.7]);
+      expect(f.parada, `${de}-${a}: parada en ${f.bx.toFixed(1)}, ${f.by.toFixed(1)} a ${f.y.toFixed(1)}`).toBe(false);
+      expect(f.y, `${de}-${a}`).toBeCloseTo(piso(a).z, 0);
     }
   });
 
-  it("de las plataformas, los puentes y la escalera no se cae: la baranda para", () => {
-    for (const p of PABELLONES_CENTRO)
-      for (let i = 0; i < 32; i++) {
-        const a = (i / 32) * Math.PI * 2;
-        const f = anda([p.bx, p.by], arriba + 0.05, [p.bx + Math.cos(a) * (p.r + 1.6), p.by + Math.sin(a) * (p.r + 1.6)]);
-        expect(f.y, `${p.id} ${i}`).toBeGreaterThan(2.5);
+  it("los caracoles llevan a las plantas altas, y arriba y abajo se sale a su suelo", () => {
+    for (const c of CARACOLES_CENTRO.filter((q) => q.id !== "acceso")) {
+      const abajo = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z0) < 0.1 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3)!;
+      const arriba = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z1) < 0.01 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3)!;
+      const f = sube(c.id, abajo.z, c.vueltas - 0.02);
+      expect(f.parada, `${c.id}: parada a ${f.y.toFixed(1)} en ${f.bx.toFixed(1)}, ${f.by.toFixed(1)}`).toBe(false);
+      expect(f.y, c.id).toBeCloseTo(arriba.z, 0);
+      const radial = (r: number, da = 0): [number, number] => [c.bx + Math.cos(c.fin + da) * r, c.by + Math.sin(c.fin + da) * r];
+      const sale = anda([f.bx, f.by], f.y, radial(c.r1 + 1, -0.1));
+      expect(sale.parada, `${c.id}: no sale arriba, ${sale.bx.toFixed(1)}, ${sale.by.toFixed(1)}`).toBe(false);
+      const entra = anda(radial(c.r1 + 1, 0.15), abajo.z, radial(c.r1 - 0.5, 0.15));
+      expect(entra.parada, `${c.id}: no entra abajo, ${entra.bx.toFixed(1)}, ${entra.by.toFixed(1)}`).toBe(false);
+    }
+  });
+
+  it("de ninguna cubierta se cae: la baranda para", () => {
+    for (const p of PISOS_CENTRO)
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const r0 = p.r - 1;
+        const f = anda([p.bx + Math.cos(a) * r0, p.by + Math.sin(a) * r0], p.z, [p.bx + Math.cos(a) * (p.r + 2), p.by + Math.sin(a) * (p.r + 2)]);
+        expect(f.y, `${p.id} ${i}`).toBeGreaterThan(p.z - 2.5);
       }
-    expect(anda([0, 8.5], arriba + 0.05, [3, 8.5]).parada).toBe(true);
-    expect(anda([0, -9], 2.9, [3, -9]).parada).toBe(true);
   });
 
-  it("bajo la plataforma se anda entre los vestuarios, sin subir de golpe", () => {
-    const f = anda([0, 11], 0, [0, 3.2]);
-    expect(f.parada).toBe(false);
-    expect(f.y).toBeLessThan(0.2);
-    const e = aEscena(6.1 * Math.cos(Math.PI / 8), 6.1 * Math.sin(Math.PI / 8));
-    expect(pisoCentro(e.x, e.z, 0)).toBe("pared");
-  });
-
-  it("cada sitio del Mapa está en un suelo donde cabe de pie", () => {
+  it("cada sitio del Mapa está en un suelo donde cabe de pie y desde donde se puede andar", () => {
     for (const s of SITIOS_CENTRO) {
       const c = pisoCentro(s.x, s.z, s.y);
       expect(c, s.id).not.toBe("pared");
       expect((c as number | undefined) ?? suelo(s.x, s.z), s.id).toBeCloseTo(s.y, 0);
+      const { bx, by } = aPlano(s.x, s.z);
+      const libres = Array.from({ length: 16 }, (_, i) => anda([bx, by], s.y, [bx + Math.cos((i * Math.PI) / 8), by + Math.sin((i * Math.PI) / 8)])).filter((f) => !f.parada);
+      expect(libres.length, s.id).toBeGreaterThan(4);
     }
   });
 });

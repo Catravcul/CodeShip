@@ -34,11 +34,32 @@ const DEDOS_MUNECA = [1, 2, 3, 4] as const;
 const DEDOS_CODO = [5, 6] as const;
 
 /**
- * Its legs gathered in flight (DR-13; Berón 2026-12-18: «en el vuelo no recoge las patas»): each joint's turn about the
- * model's X from its hanging rest (rad): the fore ones folded under the chest, the hind ones stretched back along the
- * tail. The same as in tools/blender/dragon_sabana.py `RECOGIDA`, its «vuelo» check view.
+ * Its legs gathered in flight (DR-13; Berón 2026-12-18: «se deberían recoger hacia el centro del cuerpo y así cubriría zonas
+ * vitales además de ganar aerodinámica»): folded under the chest and the belly, the feet together along its keel. Each
+ * joint's turns from its hanging rest (rad): about the model's X, then inwards (the thighs about Z, the shins about Y).
+ * The same as in tools/blender/dragon_sabana.py `RECOGIDA`, its «vuelo» check view.
  */
-const RECOGIDA = { musloDel: -0.25, canillaDel: 1.1, pieDel: 1.25, musloTras: 1.35, canillaTras: -0.35, pieTras: 1.15 } as const;
+const RECOGIDA = {
+  musloDel: [-0.03, -0.72],
+  canillaDel: [0.62, -0.06],
+  pieDel: 2.05,
+  musloTras: [-0.42, -0.95],
+  canillaTras: [0.87, -0.02],
+  pieTras: 2.3,
+} as const;
+
+/**
+ * Its wings folded for the roll (`pliegue` 1), like a bat's: the elbow back, the wrist forward by the shoulder and the
+ * fingers gathered into a fan along the flank, so neither crosses its back. Each bone's turns from the spread rest (rad):
+ * about the model's Z, then Y; the struts from the elbow, about X, then Y.
+ */
+const PLEGADA = {
+  brazo: [-0.43, 1.01],
+  antebrazo: [-0.62, -2.14],
+  mano: [-0.21, 2.63],
+  dedos: { 1: [-0.01, 0.01], 2: [0.03, -0.41], 3: [0.16, -0.85], 4: [0.54, -1.1], 5: [0.35, -0.66], 6: [0.42, -1.06] },
+  puntas: { 1: [0.25, -0.45], 2: [0.31, -0.29], 3: [0.31, -0.1], 4: [-0.25, -0.22], 5: [0.24, -0.18], 6: [0.28, -0.01] },
+} as const;
 
 /** Its wings' elevation at rest in the model (rad): the pose adds the rest of its round's angle. */
 const DIEDRO_MODELO = 0.14;
@@ -112,6 +133,8 @@ export class DragonSabana {
             mat.emissiveMap = mat.map;
             mat.emissiveIntensity = 0.45;
           }
+          // Its irises bright under the brow's shade (they multiply their painted colours; the slit stays dark).
+          if (mat.name === "ojo") mat.color.setScalar(2.2);
           if (mat.name === "membrana") {
             mat.side = THREE.DoubleSide;
             mat.emissive = new THREE.Color(0xffd090);
@@ -129,21 +152,18 @@ export class DragonSabana {
     this.cabeza = this.huesos.get("cabeza")?.b ?? this.cabeza;
     this.cuerpo.add(modelo);
     const nodos = new Map<string, THREE.Object3D>();
-    for (const n of ["ojo-izq", "ojo-der", "mandibula"]) {
+    for (const n of ["ojo-izq", "ojo-der"]) {
       const o = modelo.getObjectByName(n);
       if (o) nodos.set(n, o);
     }
+    // No drawn mouth: its jaws stand wide open (DR-002) and the jaw bone itself plays.
     const anclas: AnclasCara = {
       ojos: [
-        { hueso: "ojo-izq", lado: -1, r: [0.1, 0.1, 0.1] },
-        { hueso: "ojo-der", lado: 1, r: [0.1, 0.1, 0.1] },
+        { hueso: "ojo-izq", lado: -1, r: [0.065, 0.08, 0.1] },
+        { hueso: "ojo-der", lado: 1, r: [0.065, 0.08, 0.1] },
       ],
-      boca: {
-        hueso: "mandibula",
-        lados: ([-1, 1] as const).map((s) => ({ desde: [s * 0.08, 0.03, 0.2] as const, hasta: [s * 0.24, 0.06, -0.04] as const, fuera: [s, 0, 0] as const })),
-      },
     };
-    if (nodos.size === 3) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, semilla: 5 });
+    if (nodos.size === 2) this.cara = new CaraExpresiva((id) => nodos.get(id), anclas, { largoM: this.ronda.largo, piel: 0x7a6a56, linea: 0x1a0e08, sinArco: true, semilla: 5 });
     this.pose(this.ultimo, this.estado);
   }
 
@@ -176,23 +196,26 @@ export class DragonSabana {
     this.cuerpo.position.y = aleteoAmp > 0 ? -0.35 * ESCALA_DRAGON_SABANA * (batida(0.1) / aleteoAmp) : 0;
     for (const [suf, s] of [["_der", 1], ["_izq", -1]] as const) {
       // Up and down about its length (+Z); folding: swept back to the flanks (about +Y) and down.
-      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) - 0.15 * pl)], [Y, s * (0.9 * pl + 0.1 * sube * (1 - pl))]);
-      this.girar(`ala_antebrazo${suf}`, [Z, s * (bAnte - bate + 0.3 * bAnte - 0.12 * sube) * (1 - pl)], [Y, -s * (1.5 * pl + 0.22 * sube * (1 - pl))]);
-      this.girar(`ala_mano${suf}`, [Z, s * (bMano - bAnte + 0.2 * bMano - 0.18 * sube) * (1 - pl)], [Y, s * (1.9 * pl + 0.34 * sube * (1 - pl))]);
-      for (const i of DEDOS_MUNECA) this.girar(`dedo${i}a${suf}`, [Z, s * (bDedos - bMano + 0.1 * bDedos - 0.03) * (1 - pl)], [Y, s * 0.12 * i * pl]);
-      // (The struts hang from the upper arm: they yield to the air, and stay along the flank as it folds back.)
-      for (const i of DEDOS_CODO) this.girar(`dedo${i}a${suf}`, [X, 0.3 * (bAnte - bate)], [Y, -s * 0.6 * pl]);
+      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) + PLEGADA.brazo[0] * pl)], [Y, s * (PLEGADA.brazo[1] * pl + 0.1 * sube * (1 - pl))]);
+      this.girar(`ala_antebrazo${suf}`, [Z, s * ((bAnte - bate + 0.3 * bAnte - 0.12 * sube) * (1 - pl) + PLEGADA.antebrazo[0] * pl)], [Y, s * (PLEGADA.antebrazo[1] * pl - 0.22 * sube * (1 - pl))]);
+      this.girar(`ala_mano${suf}`, [Z, s * ((bMano - bAnte + 0.2 * bMano - 0.18 * sube) * (1 - pl) + PLEGADA.mano[0] * pl)], [Y, s * (PLEGADA.mano[1] * pl + 0.34 * sube * (1 - pl))]);
+      for (const i of DEDOS_MUNECA) this.girar(`dedo${i}a${suf}`, [Z, s * ((bDedos - bMano + 0.1 * bDedos - 0.03) * (1 - pl) + PLEGADA.dedos[i][0] * pl)], [Y, s * PLEGADA.dedos[i][1] * pl]);
+      // (The struts hang from the upper arm: they yield to the air.)
+      for (const i of DEDOS_CODO) this.girar(`dedo${i}a${suf}`, [X, 0.3 * (bAnte - bate) * (1 - pl) + PLEGADA.dedos[i][0] * pl], [Y, s * PLEGADA.dedos[i][1] * pl]);
+      // Their outer halves straighten as the fan closes.
+      for (const i of DEDOS_MUNECA) this.girar(`dedo${i}b${suf}`, [Z, s * PLEGADA.puntas[i][0] * pl], [Y, s * PLEGADA.puntas[i][1] * pl]);
+      for (const i of DEDOS_CODO) this.girar(`dedo${i}b${suf}`, [X, PLEGADA.puntas[i][0] * pl], [Y, s * PLEGADA.puntas[i][1] * pl]);
       // The ears fan (an elephant's; at play, faster and wider).
       this.girar(`oreja${suf}`, [Y, s * 0.28 * Math.sin(TAU * (0.2 + 0.25 * juego) * t + (s > 0 ? 0 : 0.4)) * (0.4 + 0.6 * juego)]);
       // The legs, gathered as it flies, give a little with each beat.
-      const col = 0.1 * bDedos;
+      const col = 0.06 * bDedos;
       const r = Math.sin(TAU * 0.08 * t + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_del${suf}`, [X, RECOGIDA.musloDel + 0.04 * r + col]);
-      this.girar(`canilla_del${suf}`, [X, RECOGIDA.canillaDel - 0.05 * r + col]);
+      this.girar(`muslo_del${suf}`, [X, RECOGIDA.musloDel[0] + 0.03 * r + col], [Z, s * RECOGIDA.musloDel[1]]);
+      this.girar(`canilla_del${suf}`, [X, RECOGIDA.canillaDel[0] - 0.04 * r + col], [Y, s * RECOGIDA.canillaDel[1]]);
       this.girar(`pie_del${suf}`, [X, RECOGIDA.pieDel + 0.1 * Math.sin(TAU * 0.1 * t + s)]);
       const r2 = Math.sin(TAU * 0.08 * t + 1.5 + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_tras${suf}`, [X, RECOGIDA.musloTras + 0.04 * r2 + col]);
-      this.girar(`canilla_tras${suf}`, [X, RECOGIDA.canillaTras + col]);
+      this.girar(`muslo_tras${suf}`, [X, RECOGIDA.musloTras[0] + 0.03 * r2 + col], [Z, s * RECOGIDA.musloTras[1]]);
+      this.girar(`canilla_tras${suf}`, [X, RECOGIDA.canillaTras[0] + col], [Y, s * RECOGIDA.canillaTras[1]]);
       this.girar(`pie_tras${suf}`, [X, RECOGIDA.pieTras + 0.08 * Math.sin(TAU * 0.1 * t + s + 1)]);
     }
     // The neck and head look about; the tail waves, more at play.

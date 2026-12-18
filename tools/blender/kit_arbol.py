@@ -237,14 +237,14 @@ def hiedra_tex():
 
 
 def emblema_tex():
-    """The deck's emblem, laid over its boards: the green lotus inside the red ring, the wood showing between."""
+    """The deck's emblem, laid over its boards: the red lotus inside its ring, the wood showing between."""
     n = 256
     lleno, trazo = loto_mascara(n, n, 0.0, 0.0, 0.62)
     Y, X = np.mgrid[0:n, 0:n] / n * 2 - 1
     r, gasto = np.hypot(X, Y), pnoise(n, 60, 60, 0.9, 71)
     aro = (r > 0.84) & (r < 0.99)
     col = np.zeros((n, n, 3)) + c255(146, 48, 30)
-    col = np.where((lleno > 0)[..., None], c255(62, 108, 40), np.where((trazo > 0)[..., None], c255(34, 62, 24), col))
+    col = np.where((lleno > 0)[..., None], c255(176, 58, 34), np.where((trazo > 0)[..., None], c255(88, 30, 18), col))
     return col * (0.9 + 0.2 * gasto[..., None]), None, ((aro | (lleno + trazo > 0)) & (gasto < 0.62)) * 1.0
 
 
@@ -283,6 +283,33 @@ def glicina_tex():
     return np.clip(col, 0, 1), None, alfa
 
 
+def corteza_tex():
+    """The living trees' bark (a photograph), warmed towards the sheet's brown."""
+    real = foto_tex("corteza")
+    v = real.mean(2, keepdims=True)
+    return np.clip((real * 0.6 + v * 0.4) * (1.42, 1.12, 0.84), 0, 1), relieve("corteza-normal", 1.2)
+
+
+def follaje_tex():
+    """A bough of a crown: many small leaves, dark inside and light at its edge."""
+    n = 256
+    Y, X = np.mgrid[0:n, 0:n]
+    X, Y = X / n * 2 - 1, 1 - Y / n * 2
+    rng = np.random.default_rng(57)
+    col, alfa = np.zeros((n, n, 3)) + c255(50, 78, 22), np.zeros((n, n))
+    for i in range(150):
+        r, a = 0.86 * math.sqrt(rng.random()), rng.random() * TAU
+        ox, oy, g = r * math.cos(a), r * math.sin(a), a + rng.uniform(-0.9, 0.9)
+        largo, ancho = rng.uniform(0.17, 0.27), rng.uniform(0.05, 0.075)
+        u = (X - ox) * math.cos(g) + (Y - oy) * math.sin(g) + largo / 2
+        w = -(X - ox) * math.sin(g) + (Y - oy) * math.cos(g)
+        t = np.clip(u / largo, 0, 1)
+        m = (u > 0) & (u < largo) & (np.abs(w) < ancho * np.sin(np.pi * t ** 0.7))
+        hoja = lerp(c255(70, 108, 30), c255(204, 222, 92), np.full((n, n), 0.45 * i / 150 + 0.55 * rng.random())) * (0.82 + 0.25 * t)[..., None]
+        col, alfa = np.where(m[..., None], hoja, col), np.where(m, 1.0, alfa)
+    return np.clip(col, 0, 1), None, alfa
+
+
 def helecho_tex():
     return np.clip(foto_tex("helecho") * (1.25, 1.2, 1.0), 0, 1), None
 
@@ -309,20 +336,23 @@ DEF_MAT = {
     "musgo": (musgo_tex, 1.0, 0, 0, None),
     "cuerda": (cuerda_tex, 0.95, 0, 0, None),
     "tela": (tela_tex, 0.95, 0, 0, None),
-    "estandarte": (estandarte_tex, 0.9, 0, 0, None),
+    "estandarte": (lambda: estandarte_tex((216, 216, 224), (196, 84, 26)), 0.9, 0, 0, None),
     "hiedra": (hiedra_tex, 0.7, 0, 0, None),
     "emblema": (emblema_tex, 0.85, 0, 0, None),
     "flores": (flores_tex, 0.7, 0, 0, None),
     "glicina": (glicina_tex, 0.7, 0, 0, None),
+    "corteza": (corteza_tex, 0.95, 0, 0, None),
+    "follaje": (follaje_tex, 0.75, 0, 0, None),
     "helecho": (helecho_tex, 0.7, 0, 0, None),
     "color": (None, 0.7, 0, 0, (1, 1, 1)),
     "metal": (None, 0.4, 0.8, 0, (1, 1, 1)),
     "luz": (None, 0.5, 0, 1.15, (1.0, 0.42, 0.08)),
     "agua": (None, 0.08, 0, 0, (0.2, 0.5, 0.68)),
+    "calida": (madera_tex, 0.8, 0, 0, None),  # the wood inside a lit room: the page gives it the lamps' glow
 }
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, HELECHO, COLOR, METAL, LUZ, AGUA = range(len(MATS))
-TILE = {MADERA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA = range(len(MATS))
+TILE = {CORTEZA: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
 
@@ -673,7 +703,7 @@ def roca(m, c, s, semilla, rz=0.0, musgo=0.35, cortes=9):
 # ── Greenery ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def ramo(m, p, n, t, col=None, mat=HIEDRA):
+def ramo(m, p, n, t, col=None, mat=HIEDRA, nivel=None):
     """A card of ivy of side t at p facing n (a little folded, so it is never seen edge-on as a line)."""
     n = Vector(n).normalized()
     a = n.orthogonal().normalized()
@@ -682,7 +712,9 @@ def ramo(m, p, n, t, col=None, mat=HIEDRA):
     p, h = Vector(p), t / 2
     q = [p - a * h - b * h - n * h * 0.35, p - b * h, p + a * h - b * h - n * h * 0.35, p + a * h + b * h - n * h * 0.35, p + b * h, p - a * h + b * h - n * h * 0.35]
     col = m.var((0.95, 1.0, 0.85), 0.2) if col is None else col
-    m.add(q, [(0, 1, 4, 5), (1, 2, 3, 4)], mat, col, [[(0, 0), (0.5, 0), (0.5, 1), (0, 1)], [(0.5, 0), (1, 0), (1, 1), (0.5, 1)]], fija=True, nivel=(0, 1) if m.rng.random() < 0.3 else (0,))
+    m.add(q, [(0, 1, 4, 5), (1, 2, 3, 4)], mat, col, [[(0, 0), (0.5, 0), (0.5, 1), (0, 1)], [(0.5, 0), (1, 0), (1, 1), (0.5, 1)]], fija=True, nivel=nivel or (0,))
+    if nivel is None and (k := m.rng.random()) < 0.36:  # from afar, a third of them, larger: as green
+        ramo(m, p, n, t * (1.75 if k > 0.1 else 2.3), col, mat, (1,) if k > 0.1 else (1, 2))
 
 
 def mata(m, c, r, n=12, t=0.4):
@@ -707,6 +739,54 @@ def helecho(m, p, e=1.0, giro_=0.0):
     v, f, u = _helechos()[m.rng.random() < 0.5]
     with m.con(giro(giro_, p) @ Matrix.Scale(e, 4)):
         m.add([tuple(q) for q in v.tolist()], [tuple(q) for q in f.tolist()], HELECHO, m.var((0.95, 1.0, 0.9), 0.15), u.tolist(), liso=True, fija=True, nivel=(0,))
+
+
+def rama(m, pts, radios, n=10, mat=CORTEZA, col=None, lobulos=0, hondo=0.12, nivel=None):
+    """A living limb or trunk: a smooth tube through pts with its own radius at each, its bark running along it;
+    lobulos, the ribs that flute a great trunk."""
+    pts = [Vector(p) for p in pts]
+    col, T = m.var((0.96, 0.9, 0.84), 0.08) if col is None else col, TILE[mat]
+    vs, s, largo, antes = [], Vector((1, 0, 0)), 0.0, []
+    for i, (p, r) in enumerate(zip(pts, radios)):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        s = (s - d * s.dot(d)).normalized()
+        u = d.cross(s)
+        largo += (p - pts[i - 1]).length if i else 0
+        antes.append(largo)
+        for k in range(n):
+            a = TAU * k / n
+            q = r * (1 + (hondo * math.cos(lobulos * a + 0.15 * largo) if lobulos else 0) + 0.06 * noise.noise(p * 0.7 + Vector((k, i, 0))))
+            vs.append(p + s * (q * math.cos(a)) + u * (q * math.sin(a)))
+    vuelta = max(1, round(TAU * max(radios) / T))
+    fs, uvs = [], []
+    for i in range(len(pts) - 1):
+        for k in range(n):
+            j = (k + 1) % n
+            fs.append((i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k))
+            uvs.append([(vuelta * k / n, antes[i] / T), (vuelta * (k + 1) / n, antes[i] / T), (vuelta * (k + 1) / n, antes[i + 1] / T), (vuelta * k / n, antes[i + 1] / T)])
+    m.add(vs, fs, mat, col, uvs, liso=True, fija=True, nivel=nivel if nivel is not None else largo)
+
+
+def copa(m, c, r, n=90, t=1.5):
+    """A crown: some seven uneven lobes of boughs over radii r, dark between and below them, light on top; from afar,
+    fewer and larger boughs."""
+    c = Vector(c)
+    lobulos = [(Vector((0, 0, 0.25 * r[2])), 0.72)]
+    k = 7
+    for i in range(k):
+        a, q = TAU * i / k + m.rng.uniform(-0.3, 0.3), m.rng.uniform(0.55, 0.85)
+        lobulos.append((Vector((math.cos(a) * q * r[0], math.sin(a) * q * r[1], m.rng.uniform(-0.35, 0.3) * r[2])), m.rng.uniform(0.38, 0.58)))
+    for o, e in lobulos:
+        cuantas = round(n * e * 0.28)
+        for i in range(cuantas):
+            z = 1 - 1.6 * (i + 0.5) / cuantas
+            a, q = i * 2.39996 + m.rng.uniform(-0.4, 0.4), math.sqrt(max(0, 1 - z * z))
+            d = Vector((q * math.cos(a), q * math.sin(a), z))
+            p = c + o + Vector((d.x * r[0], d.y * r[1], d.z * r[2] * 0.9)) * (e * m.rng.uniform(0.6, 1.05))
+            luz = 0.52 + 0.42 * max(0.0, z) + 0.12 * (p.z - c.z) / r[2] + m.rng.uniform(-0.09, 0.09)
+            nr = d + Vector([m.rng.uniform(-0.5, 0.5) for _ in range(3)]) + Vector((0, 0, 0.3))
+            for f, niv in ((1.0, (0,)), (1.7, (1, 2))) if i % 3 == 0 else ((1.0, (0,)),):
+                ramo(m, p, nr, t * f * m.rng.uniform(0.75, 1.3), (luz, luz, luz * 0.88), FOLLAJE, niv)
 
 
 def colgante(m, p, largo, t=0.26, fuera=(0, 0, 0)):
@@ -867,8 +947,10 @@ def _bytes_imagen(img, jpeg, calidad=84):
         return f.read()
 
 
-def escribir_glb(ruta, niveles):
-    """niveles: [(node name, mesh object)]. Metres, +Y up; a primitive per material; textures JPEG, cut-outs PNG."""
+def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
+    """niveles: [(node name, mesh object)]. Metres, +Y up; a primitive per material; textures JPEG, cut-outs PNG. For a model
+    in two files: vecinos, the other file's nodes (their materials must tile alike), and sin_fotos, the materials whose
+    textures the other file brings. Returns its materials' names."""
     bin_, vistas, acc, mats, imgs, texs, mallas, nodos = bytearray(), [], [], {}, [], [], [], []
     gl = {"asset": {"version": "2.0", "generator": "CodeShip kit_arbol.py"}}
 
@@ -891,7 +973,7 @@ def escribir_glb(ruta, niveles):
         return len(texs) - 1
 
     datos = []  # every level's corners, by material
-    for nombre, ob in niveles:
+    for nombre, ob in [*niveles, *vecinos]:
         me = ob.data
         me.calc_loop_triangles()
         nt, nl = len(me.loop_triangles), len(me.loops)
@@ -907,7 +989,7 @@ def escribir_glb(ruta, niveles):
         me.color_attributes["Color"].data.foreach_get("color", col)
         p = co.reshape(-1, 3)[lv][:, [0, 2, 1]] * (1, 1, -1)
         datos.append((nombre, [m.name.split(".")[0] for m in me.materials], tri.reshape(-1, 3), tmat, p, no.reshape(-1, 3)[:, [0, 2, 1]] * (1, 1, -1), uv.reshape(-1, 2), col.reshape(-1, 4)))
-    todos = np.vstack([d[4] for d in datos])
+    todos = np.vstack([d[4] for d in datos[:len(niveles)]])
     lo, hi = todos.min(0), todos.max(0)
     centro, esc = (lo + hi) / 2, float((hi - lo).max() / 2)
     ruv = {}  # the widest UV of each material, over the levels
@@ -925,21 +1007,21 @@ def escribir_glb(ruta, niveles):
         hacer, rough, metal, emis, plano = DEF_MAT[n]
         g = {"name": n, "doubleSided": True, "pbrMetallicRoughness": {"roughnessFactor": rough, "metallicFactor": metal}}
         tr = {"extensions": {"KHR_texture_transform": {"scale": [ruv[n], ruv[n]]}}}
-        if hacer:
+        if hacer and n not in sin_fotos:
             col, nrm, *alfa = _textura(hacer)
             g["pbrMetallicRoughness"]["baseColorTexture"] = {"index": textura(n, col, alfa=alfa[0] if alfa else None), **tr}
             if alfa:
                 g["alphaMode"], g["alphaCutoff"] = "MASK", 0.5
             if nrm is not None:
                 g["normalTexture"] = {"index": textura(n + "-normal", nrm, True), **tr}
-        else:
+        elif not hacer:
             g["pbrMetallicRoughness"]["baseColorFactor"] = [*plano, 1]
         if emis:
             g["emissiveFactor"] = list(plano)
         mats[n] = (len(mats), g)
         return mats[n][0]
 
-    for nombre, noms, tri, tmat, p, no, uv, col in datos:
+    for nombre, noms, tri, tmat, p, no, uv, col in datos[:len(niveles)]:
         prims, total = [], 0
         for i, n in enumerate(noms):
             t = tri[tmat == i]
@@ -984,3 +1066,4 @@ def escribir_glb(ruta, niveles):
     with open(ruta, "wb") as f:  # .gz: the page unpacks it (DecompressionStream)
         f.write(gzip.compress(glb, 9, mtime=0) if ruta.endswith(".gz") else glb)
     print("GLB", ruta, "bytes", len(glb), "en disco", os.path.getsize(ruta))
+    return set(mats)

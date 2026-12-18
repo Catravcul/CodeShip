@@ -103,7 +103,7 @@ export class DragonSabana {
             // A warm glow from its own bark, so its shaded side reads as grey and olive stone (DR-08).
             mat.emissive = new THREE.Color(0x6a6448);
             mat.emissiveMap = mat.map;
-            mat.emissiveIntensity = 0.3;
+            mat.emissiveIntensity = 0.45;
           }
           if (mat.name === "membrana") {
             mat.side = THREE.DoubleSide;
@@ -169,7 +169,7 @@ export class DragonSabana {
     this.cuerpo.position.y = aleteoAmp > 0 ? -0.35 * ESCALA_DRAGON_SABANA * (batida(0.1) / aleteoAmp) : 0;
     for (const [suf, s] of [["_der", 1], ["_izq", -1]] as const) {
       // Up and down about its length (+Z); folding: swept back to the flanks (about +Y) and down.
-      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) - 0.45 * pl)], [Y, s * (0.9 * pl + 0.1 * sube * (1 - pl))]);
+      this.girar(`ala_brazo${suf}`, [Z, s * ((e.alas - DIEDRO_MODELO) * (1 - pl) - 0.15 * pl)], [Y, s * (0.9 * pl + 0.1 * sube * (1 - pl))]);
       this.girar(`ala_antebrazo${suf}`, [Z, s * (bAnte - bate + 0.3 * bAnte - 0.12 * sube) * (1 - pl)], [Y, -s * (1.5 * pl + 0.22 * sube * (1 - pl))]);
       this.girar(`ala_mano${suf}`, [Z, s * (bMano - bAnte + 0.2 * bMano - 0.18 * sube) * (1 - pl)], [Y, s * (1.9 * pl + 0.34 * sube * (1 - pl))]);
       for (const i of DEDOS_MUNECA) this.girar(`dedo${i}a${suf}`, [Z, s * (bDedos - bMano + 0.1 * bDedos - 0.03) * (1 - pl)], [Y, s * 0.12 * i * pl]);

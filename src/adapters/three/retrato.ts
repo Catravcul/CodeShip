@@ -122,7 +122,7 @@ export class Retrato {
   }
 
   private hacer(quien: string): Cara {
-    const fig = personFigure(quien);
+    const fig = personFigure(quien, false);
     fig.pose("stand");
     const look: Look = quien === "Doménica" ? DOMENICA_LOOK : lookOf(quien);
     const jaw = look.jaw;

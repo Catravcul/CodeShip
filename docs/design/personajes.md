@@ -42,10 +42,41 @@ Unos 5 000–7 500 triángulos y 20–30 llamadas por persona (geometrías compa
 vista más cargada (mapa alto): 358 llamadas y 414 000 triángulos (antes 340 y 357 000; límites 500 y 550 000,
 `tools/rendimiento-s1.mjs`).
 
-## Fase 2 (pendiente, con permiso)
+## Fase 2: modelos de Blender (2026-12-18)
 
-Blender en el PC de Berón por Remote Control: modelos con malla continua y pesos sobre el mismo esqueleto (exportados
-a glTF con los 19 huesos con los nombres de `JOINTS`), para caras y ropa aún más fieles.
+Pedido de Berón (2026-12-18): «¿puedes crear en blender también los personajes humanos?», con las fotos de cada uno.
+
+`tools/blender/personajes.py` construye en Blender, desde código, un glTF por persona en `public/modelos/personas/<id>.glb`
+(28: Doménica, Nevaeh, Kushal y los 25 del santuario con foto, más Panterilia sin foto):
+
+- **Cuerpo**: una malla continua y suave. Torso por perfiles (complexión, cintura, cadera, pecho, glúteos, músculo),
+  brazos y piernas por anillos, manos con pulgar y zapatos.
+- **Cabeza esculpida**: cráneo, mandíbula, pómulos, arco de la ceja, cuencas, nariz con aletas, labios, barbilla y
+  orejas, con medidas propias de cada uno sacadas de su foto. Lleva globos oculares, párpados, pestañas y cejas.
+- **Cara pintada** en una textura pequeña (512 px): labios, sonrisa con dientes, rubor, barba de días, arrugas,
+  fosas nasales e iris.
+- **Pelo por estilo**: casquete con su línea del pelo, melena, ondas, rizos, flequillo, moño, coleta, tupé o degradado
+  con puntas decoloradas. Además barba, bigote, perilla, gafas, gafas de sol, gorra, gorro, turbante, pendientes y collares.
+- **Ropa**: el color de cada zona del cuerpo (camiseta, mangas, escote, pantalón, cortos, estampados) y prendas encima
+  (chaqueta abierta, chaleco, abrigo, falda, botas, cuellos, corbata, cinturón y estola).
+- Una sola malla, un material y una llamada de dibujo por persona; de 300 a 500 KB por glb
+  (`tools/blender/glb_ligero.py` cuantiza normales, UV, colores y pesos).
+
+**El esqueleto no cambia.** Los modelos se atan a las 19 articulaciones de `CUBE_FIGURE` en sus mismos pivotes, y
+`adapters/three/persona-modelo.ts` los pone sobre los grupos de la propia `CubeFigure` (`modelar(nombre)`). Así los
+gestos, el andar, las 48 asanas con su IK, los ejercicios y la lucha mueven el modelo sin tocar nada. Mientras carga, o
+si no carga, se ve la figura esculpida. Con ropa de trabajo (`wear`) vuelve la figura esculpida, que es la que sabe
+ponérsela. Los retratos de los diálogos siguen con la figura esculpida, porque le dibujan boca y párpados propios.
+
+Regenerar (Blender 5.1):
+`blender -b --factory-startup --python tools/blender/personajes.py -- public/modelos/personas <carpeta de renders> [id,id]`.
+Los colores y la complexión salen de `looks.ts`; la forma de la cara, la expresión y los detalles de la ropa salen de su
+foto y están en `PERSONAS` dentro del script. Si se cambia uno, hay que cambiar el otro.
+
+Fotos (2026-12-18): las de 2026-11-28, más `gallarle_luciana.jpg` (Gallarle a la izquierda, Luciana a la derecha),
+`semigod.jpg` (otra de Ducristin), `lizmibet-y-esposo.jpg` (Lizmibet y Tote), `goluis 2.jpg`, `irosene 2.jpg`,
+`Linduarda 2.jpg` y `Gohageneis 2.jpg`. Las fotos no se suben al repositorio (la web es pública): de ellas solo se
+apuntan rasgos de aspecto.
 
 ## Saltos
 
@@ -55,3 +86,22 @@ sitio (0,5 m); andando, un salto de longitud desde parada (≈ 1,8 m, 2,8 m/s; n
 corriendo, conserva la velocidad del esprint (≈ 4 m). En el aire no se gira; una pared la para; saltando desde el borde
 de un piso sale al aire y cae abajo (si la caída pasa del límite del nivel, vuelve a donde saltó). En tercera persona la
 cámara sube solo un cuarto del salto, para que se vea despegar del suelo.
+
+### Modelos realistas (desde 2026-12-18, Karen como prueba)
+
+`tools/blender/persona_realista.py` parte de las mallas humanas oficiales de Blender (*Human Base Meshes* v1.4.1, CC0;
+no están en el repositorio: se descargan de https://download.blender.org/demo/asset-bundles/human-base-meshes/ y se
+abre su `.blend` al ejecutar el script). Por partes:
+
+1. **Cuerpo**: la malla realista con un nivel de su multires, escalada a 1,78 m y llevada al esqueleto del juego (brazos
+   bajados, rodillas y tobillos en sus pivotes) con pesos de calor calculados en la malla base y copiados.
+2. **Cara**: desplazamientos suaves alrededor de puntos de la cara (pómulos, nariz, boca, barbilla) según la foto, y
+   piel pintada en 3D (cejas pelo a pelo, línea de pestañas, labios, rubor) sobre un atlas propio de los UV del cuerpo.
+3. **Pelo**: casquete proyectado sobre el cráneo hasta la línea del pelo y, si es largo, una melena que cae por gravedad
+   y choca con el cuerpo.
+4. **Ropa**: prendas cortadas del cuerpo (blusa con volantes, zapatos) o tejidas alrededor (falda con vuelo que sigue a
+   los muslos); la piel que tapan se quita. Cuerpo y zapatos se aligeran (la cabeza conserva su detalle).
+
+Cada parte es su propia malla con su material; `persona-modelo.ts` las monta todas sobre las articulaciones de la figura.
+
+    blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/persona_realista.py -- public/modelos/personas "" karen

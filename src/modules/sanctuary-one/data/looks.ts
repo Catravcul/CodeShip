@@ -137,14 +137,25 @@ const NAMED: Readonly<Record<string, Look>> = {
   julian: base({ hairStyle: "rizado", hair: 0x2a1c14, skin: 0xd9a88c, eyes: 0x2a1c12, jaw: 0.74, glasses: 0xc8b48a, roundGlasses: true, height: 1.75, build: -0.1, top: 0xf4f1ea, pants: 0xc8b89a }, BERON),
   // Neo, Ducristin and Gallarle's child (1,23 m in Cold Sanctuary's scene): a fringe, a red top under a beige jacket.
   neo: base({ hairStyle: "corto", bangs: true, hair: 0x2a1c14, skin: 0xe8bca0, eyes: 0x3a2a1c, jaw: 0.7, height: 1.23, build: -0.15, top: 0xb0262a, jacket: 0xc9b79a, pants: 0x2a2a30 }, BERON),
+  // Gallarle and Luciana (gallarle_luciana.jpg, left to right): Gallarle's dark hair to the shoulders, a black blazer
+  // over a white top; Luciana's long straight brown hair parted in the middle, a cream dress with puffed sleeves.
+  gallarle: base({ hairStyle: "media-melena", hair: 0x1e1612, skin: 0xe6b898, eyes: 0x3a2416, feminine: true, jaw: 0.78, lips: 0xb06a6a, earring: true, height: 1.62, build: 0.08, top: 0xf2efe8, jacket: 0x18181a, pants: 0x1c1c20 }, BERON),
+  luciana: base({ hairStyle: "largo", parted: true, hair: 0x3a2418, skin: 0xefcab0, eyes: 0x4a2c1a, feminine: true, jaw: 0.68, lips: 0xc07f7a, height: 1.63, build: -0.15, top: 0xf2ecdc, puff: true, sleeves: 0xf2ecdc, skirt: { color: 0xf2ecdc, len: 0.5, flare: 1.35 }, pants: 0xf2ecdc, shoes: 0xd8cbb4 }, BERON),
 };
+
+/** The key of someone Cold Sanctuary or Berón dressed by name («domenica», «nevaeh», «jefeconstruccion»…), if any. */
+export function lookKey(name: string): string | undefined {
+  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
+  if (n === "doménica" || n === "domenica") return "domenica";
+  for (const k of Object.keys(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return k;
+  return undefined;
+}
 
 /** The look of someone Cold Sanctuary or Berón dressed by name, if any. */
 export function namedLook(name: string): Look | undefined {
-  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
-  if (n === "doménica" || n === "domenica") return DOMENICA_LOOK;
-  for (const [k, l] of Object.entries(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return l;
-  return undefined;
+  const k = lookKey(name);
+  if (k === "domenica") return DOMENICA_LOOK;
+  return k ? NAMED[k] : undefined;
 }
 
 /** A stable hash of a name (Cold Sanctuary uses .NET's string hash; any stable one keeps each look fixed). */

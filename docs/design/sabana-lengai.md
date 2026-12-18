@@ -168,6 +168,11 @@ que se curvan hacia arriba y un abanico de placas tras las mejillas.
 nace medio metro más arriba, bajo la raíz del ala; omóplato desde la cruz, pectoral desde la quilla y tres filas de
 placas grandes que caen sobre el brazo (DR-03); el pecho, algo más estrecho entre los dos hombros.
 
+**Patas y alas recogidas (2026-12-18, Berón: «se deberían recoger hacia el centro del cuerpo y así cubriría zonas vitales
+además de ganar aerodinámica»)**: las cuatro patas se pliegan bajo el pecho y el vientre, con los pies juntos en la quilla
+(`RECOGIDA`). En la voltereta las alas se pliegan como las de un murciélago, en abanico junto al costado (`PLEGADA`):
+antes los dedos se cruzaban sobre el lomo y las púas los atravesaban.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

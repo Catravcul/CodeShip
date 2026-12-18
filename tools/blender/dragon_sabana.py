@@ -955,7 +955,7 @@ for nombre, d in PATAS.items():
             rad_b = lambda k, rb=rb: (rb * math.sqrt(max(0.004, 1 - (2 * k - 1) ** 2)),) * 2
             cb, fb = tubo([centro - eje * rb, centro, centro + eje * rb], 12, 12, rad_b, HOJA, ("fijo", hb_), up=Vector((0, 0, 1)) if abs(eje.z) < 0.8 else Vector((0, -1, 0)),
                           color=lambda k, th, p: (0.42, 0.38, 0.32), teja=0.9)
-            escamas(cb, fb, rad_b, ("fijo", hb_), 0.02, 0.84 if hb_ == huesos[1] else 0.6, lambda r: 0.22 + 0.42 * r, rng_p)
+            escamas(cb, fb, rad_b, ("fijo", hb_), 0.02, 0.95, lambda r: 0.22 + 0.42 * r, rng_p)
         if nombre == "del":
             # The shoulder (DR-03 «músculos», «puntos de articulación»): the shoulder blade's mass from the withers, under
             # the wing's root, down to the joint, and the breast's muscle from the keel out to the arm.
@@ -1512,8 +1512,10 @@ if OUT_RENDERS:
         sol.rotation_euler = (math.radians(40), 0, math.radians(-35))
         cam.data.type = "ORTHO"
         mk = cuerpo.modifiers.new("pieza", "MASK")
-        # The legs gathered in flight: the same turns about X as dragon-sabana.ts `RECOGIDA`.
-        RECOGIDA = {"muslo_del": 0.1, "canilla_del": 0.95, "pie_del": 1.2, "muslo_tras": 1.35, "canilla_tras": -0.35, "pie_tras": 1.15}
+        # The legs gathered in flight: the same turns as dragon-sabana.ts `RECOGIDA` (about X, then inwards).
+        ARRIBA, ADELANTE = Vector((0, 0, 1)), Vector((0, -1, 0))
+        RECOGIDA = {"muslo_del": (-0.03, ADELANTE, -0.72), "canilla_del": (0.62, ARRIBA, -0.06), "pie_del": (2.05, ARRIBA, 0.0),
+                    "muslo_tras": (-0.42, ADELANTE, -0.95), "canilla_tras": (0.87, ARRIBA, -0.02), "pie_tras": (2.3, ARRIBA, 0.0)}
         PARTES = {"vuelo": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "cabeza": {"cabeza"}, "torso": {"cabeza", "cuerpo", "espinas", "patas"},
                   "conjunto": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "alas": {"alas"}, "patas": {"patas"},
                   "cola": {"cuerpo", "espinas", "patas"}}
@@ -1562,9 +1564,13 @@ if OUT_RENDERS:
         }
         for pz, nombre, (hacia, arriba, centro, hondo, (rx, ry), *esc) in [(pz, n, v) for pz in PIEZA.split(",") for n, v in VPIEZA[pz].items()]:
             mk.vertex_group = "pieza-" + pz
-            for hn, ang in RECOGIDA.items():
-                for suf in ("_der", "_izq"):
-                    girar(arm.pose.bones[hn + suf], X, ang if pz == "vuelo" else 0.0)
+            for hn, (ang, eje2, dentro) in RECOGIDA.items():
+                for suf, sg in (("_der", 1), ("_izq", -1)):
+                    pb = arm.pose.bones[hn + suf]
+                    girar(pb, eje2, sg * dentro if pz == "vuelo" else 0.0)
+                    q2 = pb.rotation_quaternion.copy()
+                    girar(pb, X, ang if pz == "vuelo" else 0.0)
+                    pb.rotation_quaternion = q2 @ pb.rotation_quaternion
             c = centro - ORIGEN
             cam.location = c + hacia * 30
             arriba = (arriba - hacia * arriba.dot(hacia)).normalized()

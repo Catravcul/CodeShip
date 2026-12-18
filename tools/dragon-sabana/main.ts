@@ -12,7 +12,7 @@ renderer.setPixelRatio(devicePixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 document.body.append(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xc9b48a);
+scene.background = new THREE.Color(0xd9b98a);
 scene.add(new THREE.HemisphereLight(0xf2ead6, 0x6a5532, 1.3));
 const sun = new THREE.DirectionalLight(0xffeccc, 2.4);
 sun.position.set(-4, 3, -6);
@@ -32,6 +32,7 @@ const P: Record<string, [number, number, number, number, number, number]> = {
   front: [0, 1, 20, 0, 0, 0],
   three: [-14, 8, 14, 0, 0, -1],
   head: [-3.2, 1.2, 5.2, 0, 0.4, 2.8],
+  foto: [-26, -7, 9, 0, 0.6, -1.5],
 };
 const [x, y, z, lx, ly, lz] = P[view] ?? P.three!;
 camera.position.set(x, y, z);

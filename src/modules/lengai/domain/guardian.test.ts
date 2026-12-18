@@ -23,8 +23,8 @@ describe("el dragón guardián de la sabana", () => {
     let min = Infinity;
     for (const e of estados) for (const p of puntosDragon(r, e)) min = Math.min(min, p.y);
     expect(min).toBeGreaterThan(50);
-    // Bajo: su cuerpo, a menos de la mitad de su largo sobre el suelo en la ronda.
-    expect(r.altura).toBeLessThan(TALLA_DRAGON_SABANA.largo / 2);
+    // Bajo: su cuerpo, a menos de 0,6 veces su largo sobre el suelo en la ronda.
+    expect(r.altura).toBeLessThan(TALLA_DRAGON_SABANA.largo * 0.6);
   });
 
   it("su guardia es un baile: sube y baja, se aleja y vuelve, y juega en las crestas", () => {

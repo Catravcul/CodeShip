@@ -325,3 +325,17 @@ export function puntosDragon(r: RondaDragon, e: EstadoDragon, delante = 0.35): P
   }
   return out;
 }
+
+/**
+ * Berón 2026-12-18 (the ice dragon, «idéntico a la foto»): A PERCH for its rest instead of gliding asleep. How far it
+ * has come down to it at time `t` (0: on its round, 1: sitting): it glides down over `bajaS` s from the rest's start
+ * and goes back up over the last `bajaS` s, eased, so its round goes on from where it left it.
+ */
+export function pesoPosado(r: RondaDragon, t: number, bajaS: number): number {
+  const dia = r.rondaS + r.descansoS;
+  const u = ((t % dia) + dia) % dia;
+  if (u < r.rondaS) return 0;
+  const d = u - r.rondaS;
+  const b = Math.min(bajaS, r.descansoS / 2);
+  return Math.min(suave(d / b), suave((r.descansoS - d) / b));
+}

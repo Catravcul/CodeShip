@@ -1,5 +1,6 @@
 import { DRAGON } from "./dragon";
-import { real, supuesto, type Morfologia } from "./tipos";
+import { real, supuesto, type Morfologia, type V3 } from "./tipos";
+import type { Pose } from "./gestos";
 import { med, W } from "./santuario3-comun";
 import type { Ancla, Escultura, Esfera, Membrana, P3, Pieza, Seccion, Tubo } from "../../domain/escultura";
 
@@ -73,8 +74,6 @@ function esquirla(id: string, hueso: string, en: P3, dir: P3, largo: number, anc
   const fin: P3 = [en[0] + y[0] * largo, en[1] + y[1] * largo, en[2] + y[2] * largo];
   return tubo(id, material, [A(hueso, ...en), A(hueso, ...fin)], [S(0, ancho / 2, ancho * 0.36), S(0.55, ancho * 0.36, ancho * 0.26), S(1, 0, 0)], 3, 4);
 }
-/** An icicle hanging from a bone: a thin cone straight down in the bone's frame. */
-const carambano = (id: string, hueso: string, en: P3, largo: number, r: number): Tubo => tubo(id, "carambano", [A(hueso, ...en), A(hueso, en[0], en[1] - largo, en[2])], [S(0, r, r), S(0.35, r * 0.7, r * 0.7), S(1, 0, 0)], 3, 5);
 const LADOS = [
   [-1, "izq"],
   [1, "der"],
@@ -119,11 +118,6 @@ function piezas(): Pieza[] {
     P.push(m(`membrana-1-${l}`, [A(`ala-dedo-1-${l}`), A(`ala-dedo-1-${l}`, x(0.62))], [A(`ala-dedo-2-${l}`), A(`ala-dedo-2-${l}`, x(0.48))]));
     P.push(m(`membrana-2-${l}`, [A(`ala-dedo-2-${l}`), A(`ala-dedo-2-${l}`, x(0.48))], [A(`ala-dedo-3-${l}`), A(`ala-dedo-3-${l}`, x(0.36))]));
     P.push(m(`membrana-3-${l}`, [A(`ala-brazo-${l}`), A(`ala-antebrazo-${l}`), A(`ala-dedo-3-${l}`), A(`ala-dedo-3-${l}`, x(0.36))], [A("columna-0", x(0.07), 0.02, 0.06), A("columna-1", x(0.06), 0.01, 0), A("pelvis", x(0.05), 0.01, -0.03), A("cola-0", x(0.02), 0, -0.12)]));
-    // Icicles hanging from the wing's bones (the photo: a fringe of them along the arm and the fingers).
-    for (let k = 0; k < 5; k++) P.push(carambano(`carambano-brazo-${k}-${l}`, `ala-brazo-${l}`, [x(0.03 + k * 0.04), -0.018, 0.005], 0.03 + 0.05 * h01(k, s), 0.006));
-    for (let k = 0; k < 7; k++) P.push(carambano(`carambano-antebrazo-${k}-${l}`, `ala-antebrazo-${l}`, [x(0.02 + k * 0.038), -0.014, 0.004], 0.035 + 0.07 * h01(k + 9, s), 0.0055));
-    for (const [i, lg] of [[1, 0.62], [2, 0.48], [3, 0.36]] as const)
-      for (let k = 0; k < 6; k++) P.push(carambano(`carambano-dedo-${i}-${k}-${l}`, `ala-dedo-${i}-${l}`, [x(lg * (0.08 + k * 0.15)), -0.008, -0.004], 0.02 + 0.04 * h01(k + i * 7, s) * (1 - k / 7), 0.004));
     // Spikes along the leading edge (the photo's wing bones are ridged with ice points, up and back).
     for (let k = 0; k < 4; k++) P.push(esquirla(`punta-antebrazo-${k}-${l}`, `ala-antebrazo-${l}`, [x(0.04 + k * 0.07), 0.012, 0], [x(0.3), 1, -0.6], 0.035 + 0.02 * h01(k, 3), 0.012));
     P.push(esquirla(`punta-codo-${l}`, `ala-antebrazo-${l}`, [0, 0.014, 0], [x(-0.2), 1, -0.4], 0.07, 0.018));
@@ -166,10 +160,6 @@ function piezas(): Pieza[] {
       for (const s of [-1, 1]) P.push(esquirla(`cola-${i}-${f}-${s}`, `cola-${i}`, [s * w * 0.8, 0, -lg * f - 0.01], [s, 0.25, -0.6], 0.01 + w * 0.6, 0.01 + w * 0.15));
     }
   });
-  // Icicles: under the chin and the jaw, down the throat and the chest (the photo's beard of ice).
-  for (let k = 0; k < 6; k++) P.push(carambano(`carambano-barba-${k}`, "mandibula", [(k - 2.5) * 0.008, -0.012, 0.03 + (k % 3) * 0.035], 0.04 + 0.06 * h01(k, 11), 0.006));
-  for (let k = 0; k < 9; k++) P.push(carambano(`carambano-cuello-${k}`, "cuello", [(h01(k, 5) - 0.5) * 0.05, -0.04, 0.04 + k * 0.038], 0.05 + 0.09 * h01(k, 12), 0.008));
-  for (let k = 0; k < 7; k++) P.push(carambano(`carambano-pecho-${k}`, "columna-0", [(h01(k, 6) - 0.5) * 0.1, -0.085, 0.12 - k * 0.03], 0.05 + 0.08 * h01(k, 13), 0.009));
   return P;
 }
 
@@ -191,3 +181,84 @@ export const ESCULTURA_DRAGON_HIELO: Escultura = {
     "real: el hielo grueso se ve azul (Braun y Smirnov 1993, J. Chem. Educ. 70: 612)",
   ],
 };
+
+// ── Its fringe of icicles (the photo: long icicles hanging from the wings' bones and edges, the chin, neck and chest) ──
+
+/**
+ * A row of icicles: `n` of them from one point to the other (on the bones' frames), drawn straight DOWN in the world
+ * whatever the pose (an icicle is a drip frozen as it falls: it always points to the ground; Maeno y Takahashi 1984).
+ * Their length runs within `largo` (L), longer in the middle of the row (the photo's sagging fringe); `r`, the root's
+ * radius (L).
+ */
+export interface FilaCarambanos {
+  readonly id: string;
+  readonly de: Ancla;
+  readonly a: Ancla;
+  readonly n: number;
+  readonly largo: readonly [number, number];
+  readonly r: number;
+}
+
+function fleco(): FilaCarambanos[] {
+  const F: FilaCarambanos[] = [];
+  const f = (id: string, de: Ancla, a: Ancla, n: number, largo: [number, number], r: number): void => void F.push({ id, de, a, n, largo, r });
+  for (const [s, l] of LADOS) {
+    const x = (v: number) => s * v;
+    // Under the wing's leading bones and the first finger (the photo: thick icicles under the arm and the forearm).
+    f(`brazo-${l}`, A(`ala-brazo-${l}`, x(0.02), -0.02, 0), A(`ala-brazo-${l}`, x(0.19), -0.018, 0), 6, [0.04, 0.1], 0.007);
+    f(`antebrazo-${l}`, A(`ala-antebrazo-${l}`, x(0.02), -0.015, 0), A(`ala-antebrazo-${l}`, x(0.27), -0.012, 0), 8, [0.05, 0.14], 0.0065);
+    f(`dedo-1-${l}`, A(`ala-dedo-1-${l}`, x(0.04), -0.008, 0), A(`ala-dedo-1-${l}`, x(0.55), -0.006, 0), 7, [0.03, 0.09], 0.005);
+    // The membrane's free edges, finger tip to finger tip and the last finger to the flank: the long fringe.
+    f(`borde-1-${l}`, A(`ala-dedo-1-${l}`, x(0.6)), A(`ala-dedo-2-${l}`, x(0.46)), 6, [0.04, 0.12], 0.005);
+    f(`borde-2-${l}`, A(`ala-dedo-2-${l}`, x(0.46)), A(`ala-dedo-3-${l}`, x(0.34)), 6, [0.05, 0.14], 0.005);
+    f(`borde-3-${l}`, A(`ala-dedo-3-${l}`, x(0.34)), A("columna-0", x(0.07), 0.02, 0.06), 12, [0.06, 0.2], 0.006);
+    f(`borde-flanco-${l}`, A("columna-1", x(0.06), 0.01, 0), A("pelvis", x(0.05), 0.01, -0.03), 4, [0.04, 0.09], 0.006);
+  }
+  // The beard, the throat and the chest (the photo: a curtain of icicles under its jaw and down its neck).
+  f("barba", A("mandibula", -0.02, -0.012, 0.03), A("mandibula", 0.02, -0.012, 0.12), 6, [0.04, 0.1], 0.006);
+  f("garganta-izq", A("cuello", -0.03, -0.035, 0.04), A("cuello", -0.025, -0.03, 0.36), 7, [0.05, 0.13], 0.008);
+  f("garganta-der", A("cuello", 0.03, -0.035, 0.06), A("cuello", 0.025, -0.03, 0.34), 7, [0.05, 0.13], 0.008);
+  f("pecho", A("columna-0", -0.05, -0.08, 0.12), A("columna-0", 0.05, -0.085, -0.04), 8, [0.05, 0.14], 0.009);
+  return F;
+}
+
+export const FLECO_DRAGON_HIELO: readonly FilaCarambanos[] = fleco();
+
+/** The length of icicle `k` of a row (L): longer towards the middle, each its own (stable). */
+export function largoCarambano(fila: FilaCarambanos, k: number): number {
+  const u = fila.n === 1 ? 0.5 : k / (fila.n - 1);
+  const medio = Math.sin(Math.PI * u);
+  return fila.largo[0] + (fila.largo[1] - fila.largo[0]) * (0.45 * medio + 0.55 * h01(k, fila.id.length));
+}
+
+// ── Sitting, as in the photo ───────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * SENTADO COMO EN LA FOTO (Berón 2026-12-18, «idéntico a la foto»): el pecho alzado sobre las patas delanteras
+ * plantadas, las traseras recogidas bajo el cuerpo, el cuello erguido con la cabeza adelante y abajo, las alas alzadas
+ * hacia arriba y atrás medio abiertas (la membrana colgando entre los dedos, con su fleco de carámbanos) y la cola larga
+ * tendida por el hielo, curvándose a un lado. Respira: el cuello y las alas se mecen y la punta de la cola se mueve.
+ * Giros desde el reposo del esqueleto (dragon.ts), ajustados mirando la foto; nuestro.
+ */
+export function posePosadoDragonHielo(t: number): Pose {
+  const giro: Record<string, V3> = {};
+  const resp = Math.sin(2 * Math.PI * 0.12 * t);
+  const ambos = (id: string, d: V3): void => {
+    for (const [s, l] of LADOS) giro[`${id}-${l}`] = [d[0], s * d[1], s * d[2]];
+  };
+  giro["cuello"] = [-0.45 + 0.03 * resp, 0, 0];
+  giro["craneo"] = [0.7 - 0.03 * resp, 0, 0];
+  ambos("ala-brazo", [0, 0.6, 0.9 + 0.04 * resp]);
+  ambos("ala-antebrazo", [0, -0.5, 0.3]);
+  ambos("ala-dedo-1", [0, 0.3, 0]);
+  ambos("ala-dedo-2", [0, 0.5, 0]);
+  ambos("ala-dedo-3", [0, 0.7, 0]);
+  ambos("humero", [-0.1, 0, 0]);
+  ambos("radio-cubito", [0.3, 0, 0]);
+  ambos("femur-v", [-0.9, 0, 0]);
+  ambos("tibia-v", [0.9, 0, 0]);
+  ambos("pie", [0.2, 0, 0]);
+  const cola: V3[] = [[-0.25, 0, 0], [-0.25, 0.1, 0], [-0.2, 0.2, 0], [-0.2, 0.25, 0], [-0.2, 0.3, 0], [-0.2, 0.3, 0], [-0.15, 0.3, 0], [-0.15, 0.3, 0]];
+  cola.forEach((d, i) => (giro[`cola-${i}`] = [d[0], d[1] + (i > 4 ? 0.08 * Math.sin(2 * Math.PI * 0.07 * t - i) : 0), d[2]]));
+  return { giro, escala: {}, cuerpo: { y: 0, pitch: -0.2, roll: 0 } };
+}

@@ -85,6 +85,8 @@ esfera también hacia arriba. El polvo tapa la pantalla (`TormentaPantalla`, tip
 
 ## El dragón guardián (2026-12-18)
 
+Cómo se hace un dragón así, con las lecciones de este: [dragones-3d](../dragones-3d/README.md).
+
 Berón 2026-12-18: «Crea a detalle el dragón para que sea guardián de la sabana», con su imagen
 ([referencias/dragon-sabana.jpg](referencias/dragon-sabana.jpg)). Un dragón de cuatro patas y alas de murciélago hecho de
 la sabana, a la talla de los protectores (la anaconda: 3,6 km de la trompa a la cola, 3,9 km de alas):

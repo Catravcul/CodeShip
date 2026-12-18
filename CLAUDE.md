@@ -26,6 +26,7 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
 - Escenario nuevo y realista (como el polo): seguir [docs/receta-escenario.md](docs/receta-escenario.md).
+- Dragón 3D (nuevo o retoques): empezar por [docs/dragones-3d/README.md](docs/dragones-3d/README.md), el plan con su índice.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
   escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
 - Trabajo largo e independiente (un ítem de una ronda): un hilo del proyecto con su rama y su PR; partes cortas de una

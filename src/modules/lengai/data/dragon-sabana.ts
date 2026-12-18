@@ -18,6 +18,7 @@ const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`
 
 export const FUENTES_DRAGON_SABANA = {
   imagen: "Berón 2026-12-18: su imagen del dragón sobre la sabana al atardecer (docs/design/referencias/dragon-sabana.jpg)",
+  planos: "Berón 2026-12-18: sus planos del dragón en metros, DR-001 a DR-015 (docs/design/referencias/dragon-sabana-planos-*.jpg)",
   elefante: `${W("African_bush_elephant")} (la cabeza alta y abombada; la trompa, de labio superior y nariz, con dos «dedos» en la punta; los colmillos, incisivos de marfil que crecen toda la vida, de 1,5–2,4 m en los machos; las orejas, las mayores de los animales, con forma del mapa de África, que agita para refrescarse y cuando está excitado o juega); Shoshani 1998, «Understanding proboscidean evolution», TREE 13(12): 480–487`,
   trompa: `${W("Elephant_trunk")} (sin huesos: unas 40 000 haces de músculo; se enrolla, se estira y se mueve en todas direcciones; los anillos de la piel); Wu et al. 2018, «Elephant trunks form joints to squeeze together small objects», J. R. Soc. Interface 15: 20180377`,
   bufalo: `${W("African_buffalo")} (los cuernos del búfalo cafre: nacen en una base ancha sobre la frente, «el escudo», bajan hacia los lados y suben curvados hacia dentro, de hasta ~1 m de punta a punta)`,
@@ -28,19 +29,19 @@ export const FUENTES_DRAGON_SABANA = {
 } as const;
 
 /**
- * Su cuerpo de vida, en metros (nuestro, sobre la imagen): 11 m de la punta de la trompa a la de la cola como el dragón
- * del 3 (DRAGON_REAL.largoM), con el tronco de un elefante (más ancho) y las alas de 12 m.
+ * Su cuerpo de vida, en metros: el de los planos de Berón (2026-12-18, «DR-001 Conjunto general»: 18,5 m de largo, 24 m
+ * de envergadura, 6,8 m de alto; cabeza 2,9, cuello 2,5, torso 4,2 y cola 10,5 m).
  */
 export const DRAGON_SABANA_REAL = {
-  largoM: fact(DRAGON_REAL.largoM.value, "ficcion", `${FUENTES_DRAGON_SABANA.imagen}; el mismo volador que el dragón del 3`, "nuestro: 11 m de la trompa a la cola (4 m de cabeza, cuello y tronco; 6 m de cola, 1 m de trompa delante)"),
-  envergaduraM: fact(17, "ficcion", `${FUENTES_DRAGON_SABANA.imagen}: las alas abiertas pasan de largo a la cabeza y a la cola (Berón 2026-12-18: «está muy diferente»)`, "17 m: más que el dragón del 3 (12 m), como en la imagen"),
+  largoM: fact(18.5, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-001`, "18,5 m del morro a la punta de la cola"),
+  envergaduraM: fact(24, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-001 y DR-006`, "24 m: 12 m cada ala"),
   masaKg: fact(DRAGON_REAL.masaKg.value, "real", "la del mayor volador conocido (aerial-sanctuary/data/dragon.ts)", "250 kg: un elefante de verdad (6 t) no podría volar; su cabeza es de corteza ligera (ficción)"),
   /** El ancho del pecho (m de vida): un tórax de elefante en pequeño, más ancho que el del dragón del 3. */
-  anchoM: fact(2.6, "ficcion", FUENTES_DRAGON_SABANA.imagen, "nuestro: 2,6 m de pecho, macizo y con joroba como en la imagen"),
-  colmilloM: fact(1.9, "real", FUENTES_DRAGON_SABANA.elefante, "los colmillos, de 1,9 m siguiendo su curva (los de un macho grande)"),
+  anchoM: fact(3, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-005`, "3 m de torso, 2,85 m de alto"),
+  colmilloM: fact(0.85, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-002/DR-003`, "0,85 m: el colmillo principal (par), curvado hacia arriba"),
   orejaM: fact(1.5, "real", `${FUENTES_DRAGON_SABANA.elefante}: la oreja del macho, ~1,5–1,8 m de alto`, "1,5 m"),
   trompaM: fact(2.1, "real", FUENTES_DRAGON_SABANA.trompa, "2,1 m: la de un elefante adulto, ~2 m"),
-  cuernoM: fact(1.1, "real", FUENTES_DRAGON_SABANA.bufalo, "1,1 m siguiendo la curva, como un búfalo grande"),
+  cuernoM: fact(1.4, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-002/DR-003`, "1,4 m: el cuerno principal (par); 4 secundarios de 0,75 m y 4 menores de 0,35 m"),
 } as const;
 
 /** Su escala: la de los protectores (D134), tan largo como la anaconda del 1 de la trompa a la cola. */

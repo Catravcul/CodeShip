@@ -126,6 +126,15 @@ cabeza, trompa, orejas, alas con cuatro dedos, patas, cola) y un aleteo («alete
 los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), como antes. Para rehacerlo:
 `blender -b --factory-startup --python tools/blender/dragon_sabana.py -- public/modelos/dragon-sabana.glb [dragon.blend] [carpeta-de-capturas]`.
 
+**Ronda 4 (2026-12-18, los planos de Berón)**: Berón mandó sus planos en metros (DR-001 a DR-015:
+[vistas](referencias/dragon-sabana-planos-vistas.jpg), [cabeza](referencias/dragon-sabana-planos-cabeza.jpg),
+[piezas](referencias/dragon-sabana-planos-piezas.jpg), [anatomía](referencias/dragon-sabana-planos-anatomia.jpg)) y el
+modelo se rehízo con sus medidas: 18,5 m de largo (cabeza 2,9, cuello 2,5, torso 4,2, cola 10,5) y 24 m de alas; la
+cabeza de dragón de los planos (mandíbula abierta con dientes, colmillos de 0,85 m, cuernos principales de 1,4 m, cuatro
+secundarios y cuatro menores, una melena de placas de corteza en forma de hoja; ya sin trompa), armadura de escamas y
+placas solapadas, espinas dorsales de 0,55/0,40/0,25 m y de cola, patas de 2,9 y 3,4 m con garras de 0,3–0,4 m. En la
+escena mide lo mismo que antes (la talla de los protectores); sus alas, en proporción, algo más cortas (24/18,5).
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |
@@ -139,3 +148,5 @@ los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), co
 ![Ronda 2: la imagen de Berón, la galería en el mismo ángulo y de perfil](../screenshots/lengai-dragon-vistas.jpg)
 
 ![Ronda 3: el modelo de Blender, desde abajo como en la imagen](../screenshots/lengai-dragon-blender.jpg)
+
+![Ronda 4: el modelo con las medidas de los planos](../screenshots/lengai-dragon-planos.jpg)

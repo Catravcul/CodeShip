@@ -266,6 +266,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
         for (const f of mt.figuras) f.update(dt, 3);
         for (const d of mt.perros) d.update(dt);
         for (const g of mt.gatos) if (!mt.quietos.has(g)) g.update(dt);
+        mt.c.anima?.(dt);
       }
     },
     linea() {

@@ -42,6 +42,7 @@ P6–P7 residencia, P8 gimnasio, P9 yoga, cubierta (la tabla de abajo conserva e
 | Planta | Qué hay | Fuente | Macrocosmos (propuesta) |
 | --- | --- | --- | --- |
 | Exterior | Torre de cristal de 38 × 20 m, terrazas voladas de 3 m con jardineras y árboles, núcleo de piedra, plaza con árboles y valla | Bosco Verticale | — |
+| Granja ecológica (exterior, al oeste) | La lámina de Berón del 2026-12-18 (`docs/design/referencias/granja-ecologica.jpg`): 20 × 20 m, 12 m al cristal; casa redonda de tejado de hojas en espiral, granero invernadero (la sección), pabellón, molino, noria, estanque, trigo, huerta con goteo, compost y paneles. Modelo de Blender por código: `tools/blender/granja_ecologica.py` → `public/modelos/granja-ecologica.glb`; datos y sólidos: `modules/casa-santuario/domain/granja-ecologica.ts` | Lámina de Berón | — |
 | P0 | Vestíbulo (recepción de nogal y travertino) y acogida de perros: césped, piscina en forma de hueso (se nada), 7 suites con frente de vidrio y su nombre, huellas moradas y retratos, caseta, valla blanca | Battersea | Cuartel nivel 1 |
 | P1 | Granja vertical: 6 bastidores de 8 bandejas bajo LED morado y blanco, plataforma elevadora, tanques | AeroFarms | Alimento |
 | P2 | Invernadero NFT (canales con lechugas) y huerto en tierra con 8 bancales y carteles, abierto a la terraza | NFT (FAO) | Alimento |

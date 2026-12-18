@@ -3,6 +3,8 @@ import { C, Kit, mat } from "./casa-kit";
 import { ISLA, MESAS, restaurante as dibujarRestaurante } from "./edificio-combate-art";
 import { NUCLEO, PLACA, PLANTAS, type PlantaId } from "@modules/casa-santuario/data/casa";
 import { PASILLO, PLACA_RECT, SALA_COMUN, altoDe, alturaPlanta, nombreCorto, planta, siguientePlanta, suitesDe, type Rect, type Suite } from "@modules/casa-santuario/domain/casa";
+import { GRANJA_EN, MEDIDAS_GRANJA, solidosGranja } from "@modules/casa-santuario/domain/granja-ecologica";
+import { GranjaEcologica } from "./granja-ecologica";
 
 /**
  * THE CASA SANTUARIO, DRAWN (Berón 2026-12-17, his 22 reference photos): every floor is a compartment of its own (only
@@ -60,6 +62,8 @@ export interface Compartimento {
   /** Where she can walk beyond the plate (a terrace, the roof, the street). */
   readonly fuera?: (x: number, z: number) => boolean;
   readonly luz: { readonly cielo: number; readonly suelo: number; readonly fuerza: number; readonly fondo: number };
+  /** What moves by itself while she is there (the eco-farm's windmill and wheel), each frame. */
+  readonly anima?: (dt: number) => void;
 }
 
 // ── Textures (drawn once) ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1545,8 +1549,8 @@ function cubierta(): Compartimento {
 
 // ── The exterior: the glass tower with its gardened terraces, the plaza, the street ────────────────────────────────
 
-/** The plot (fenced): the street door is its only way in or out of the building. */
-export const PARCELA: Rect = { x0: -45, x1: 45, z0: -32, z1: 40 };
+/** The plot (fenced): the street door is its only way in or out of the building. Its west end holds the eco-farm. */
+export const PARCELA: Rect = { x0: -72, x1: 45, z0: -32, z1: 40 };
 
 function exterior(): Compartimento {
   const k = new Kit();
@@ -1555,6 +1559,13 @@ function exterior(): Compartimento {
   k.bloque({ x0: PARCELA.x0, x1: PARCELA.x1, z0: PARCELA.z0, z1: PARCELA.z1 }, -0.05, 0, mat(0xd8d2c6, { rough: 0.9 }));
   for (const r of [{ x0: -42, x1: -26, z0: -28, z1: 34 }, { x0: 26, x1: 42, z0: -28, z1: 34 }, { x0: -24, x1: 24, z0: -28, z1: -16 }])
     k.bloque(r, 0, 0.04, mat(0xffffff, { map: t.cesped, rough: 1 }));
+  // The eco-farm's lawn, west of the trees (Berón 2026-12-18), and the farm on it: its plot 6 cm over the lawn.
+  k.bloque({ x0: -70, x1: -43, z0: -28, z1: 34 }, 0, 0.04, mat(0xffffff, { map: t.cesped, rough: 1 }));
+  const granja = new GranjaEcologica({ ...GRANJA_EN, y: 0.06 });
+  k.g.add(granja.root);
+  const solidos = solidosGranja();
+  k.obst.push(...solidos.rects);
+  k.circ.push(...solidos.circs);
   k.bloque({ x0: -80, x1: 80, z0: 41, z1: 52 }, -0.06, -0.02, mat(0x3a3d42, { rough: 0.9 }));
   for (let x = -76; x < 80; x += 6) k.caja(x, -0.015, 46.5, 3, 0.01, 0.2, mat(0xf4f4f2));
   // The fence round the plot (its limit) with the gate to the street.
@@ -1650,10 +1661,12 @@ function exterior(): Compartimento {
     personas: [{ nombre: "Paseante", x: -10, z: 22.6, yaw: 0, pose: "sit" }],
     lugares: [
       { id: "exterior", label: "Exterior: la torre de terrazas", desc: "Torre de cristal de diez plantas sobre el ring del sótano con terrazas voladas de 3 m llenas de jardín (como el Bosco Verticale), núcleo de piedra y cubierta con paneles", x: 0, z: 24, r: 10, ve: { x: 6, z: 39, yaw: 0.1 } },
+      { id: "granja-ecologica", label: "Exterior: la granja ecológica", desc: `La granja de la lámina de Berón, modelada en Blender: ${MEDIDAS_GRANJA.ladoM} × ${MEDIDAS_GRANJA.ladoM} m y ${MEDIDAS_GRANJA.altoM} m hasta el cristal; la casa redonda con su tejado de hojas en espiral, el granero invernadero, el molino, la noria, el estanque, el trigo y la huerta con riego por goteo`, x: GRANJA_EN.x, z: GRANJA_EN.z, r: 12, ve: { x: GRANJA_EN.x + 16, z: 1, yaw: Math.PI / 2 } },
     ],
     animales: [],
     fuera: (x, z) => x > PARCELA.x0 + 0.5 && x < PARCELA.x1 - 0.5 && z > PARCELA.z0 + 0.5 && z < PARCELA.z1 - 0.5,
     luz: { cielo: 0xffffff, suelo: 0x9ab080, fuerza: 1.4, fondo: 0xbfd8ea },
+    anima: (dt) => granja.frame(dt),
   };
 }
 

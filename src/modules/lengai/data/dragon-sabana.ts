@@ -18,7 +18,7 @@ const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`
 
 export const FUENTES_DRAGON_SABANA = {
   imagen: "Berón 2026-12-18: su imagen del dragón sobre la sabana al atardecer (docs/design/referencias/dragon-sabana.jpg)",
-  planos: "Berón 2026-12-18: sus planos del dragón en metros, DR-001 a DR-015 (docs/design/referencias/dragon-sabana-planos-*.jpg)",
+  planos: "Berón 2026-12-18: sus planos del dragón en metros, DR-001 a DR-015 (docs/design/referencias/dragon-sabana-planos-*.jpg; y los de cada sección, dragon-sabana-DR-*.jpg)",
   elefante: `${W("African_bush_elephant")} (la cabeza alta y abombada; la trompa, de labio superior y nariz, con dos «dedos» en la punta; los colmillos, incisivos de marfil que crecen toda la vida, de 1,5–2,4 m en los machos; las orejas, las mayores de los animales, con forma del mapa de África, que agita para refrescarse y cuando está excitado o juega); Shoshani 1998, «Understanding proboscidean evolution», TREE 13(12): 480–487`,
   trompa: `${W("Elephant_trunk")} (sin huesos: unas 40 000 haces de músculo; se enrolla, se estira y se mueve en todas direcciones; los anillos de la piel); Wu et al. 2018, «Elephant trunks form joints to squeeze together small objects», J. R. Soc. Interface 15: 20180377`,
   bufalo: `${W("African_buffalo")} (los cuernos del búfalo cafre: nacen en una base ancha sobre la frente, «el escudo», bajan hacia los lados y suben curvados hacia dentro, de hasta ~1 m de punta a punta)`,

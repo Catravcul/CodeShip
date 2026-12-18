@@ -4,6 +4,21 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## S. Personajes realistas y prendas (Berón 2026-12-18, [design/personajes.md](design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18))
+
+Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y prendas reutilizables, en el documento enlazado.
+
+- [x] S1. **Karen**, la prueba del método: cara, pelo, blusa y falda de su foto.
+- [ ] S2. **Andrea** (en curso): primer hombre; pone los puntos de la cara y la ropa del cuerpo masculino.
+- [ ] S3. Los demás con foto: Adaguchi, Alicita, Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
+  Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
+- [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
+- [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
+- [ ] S6. **Trajes de las jornadas y catálogo de prendas** (Berón: «tenemos que luego reconstruir los trajes para las
+  jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
+  trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos
+  reutilizables para quien no los enseña en su foto.
+
 ## M. Macrocosmos (Berón 2026-12-17 21:03, [design/macrocosmos.md](design/macrocosmos.md))
 
 - [x] M1. El Wendigo deja de ser gigante: **héroe de 3 m** en el glaciar (casquete de los osos) y en el polo; la anaconda

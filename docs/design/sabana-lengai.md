@@ -159,6 +159,11 @@ ancha y plana; las patas nacen de los costados; en vuelo las delanteras se plieg
 hacia la cola, con músculo en cadera y rodilla (`RECOGIDA`; vista de comprobación «vuelo» del script); placas del costado solapadas y cayendo hacia
 atrás; la punta de la cola, enroscada sobre sí (DR-06). 93 000 vértices, 8,3 MB.
 
+**Ronda 8 (2026-12-18)**: la cara, medida sobre las vistas frontal y lateral de DR-002: hocico corto y hondo con pico,
+fosas nasales alargadas, ojos con iris, pupila y párpados bajo una ceja en ceño, placas de hueso claro iguales a los dos
+lados, quijada muy abierta en punta con lengua, cuernos en media luna, dos largos hacia atrás, tres pares de colmillos
+que se curvan hacia arriba y un abanico de placas tras las mejillas.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

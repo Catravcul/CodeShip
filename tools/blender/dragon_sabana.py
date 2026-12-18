@@ -648,14 +648,14 @@ def Hs(f, u, s=0.0):
 
 
 rng = random.Random(5)
-NARIZ = {s: H(0.62, -0.185, s * 0.075) for s in (-1, 1)}
-OJOS = {s: H(0.12, 0.06, s * 0.33) for s in (-1, 1)}
 
-# The skull: sections (f, centre u, half-width, half-height), boxy, with brow ridges, cheekbones, eye sockets, a
-# ridge down the snout and a hooked tip.
-CRANEO = [(-0.62, 0.04, 0.38, 0.42), (-0.35, 0.05, 0.43, 0.42), (-0.05, 0.0, 0.4, 0.36), (0.12, -0.06, 0.31, 0.3),
-          (0.3, -0.14, 0.215, 0.23), (0.5, -0.215, 0.165, 0.17), (0.66, -0.29, 0.105, 0.115), (0.78, -0.38, 0.03, 0.05)]
+# The skull, read off DR-002's front and side views: sections (f, centre u, half-width, half-height), boxy: a short deep
+# snout under a steep forehead, broad cheekbones, a bony bridge and a beak's tip hooking down over the mouth.
+CRANEO = [(-0.62, 0.05, 0.38, 0.43), (-0.35, 0.04, 0.42, 0.42), (-0.1, -0.02, 0.4, 0.34), (0.03, -0.08, 0.335, 0.265),
+          (0.18, -0.14, 0.235, 0.205), (0.34, -0.205, 0.17, 0.16), (0.47, -0.275, 0.122, 0.125), (0.55, -0.35, 0.07, 0.085),
+          (0.585, -0.43, 0.02, 0.03)]
 F0, F1 = CRANEO[0][0], CRANEO[-1][0]
+F_OJO, F_NARIZ = 0.08, 0.445
 
 
 def forma_craneo(k, th):
@@ -663,125 +663,195 @@ def forma_craneo(k, th):
     cu, w, h = interp(CRANEO, f)
     cs, sn = math.cos(th), math.sin(th)
     e = 2 / 2.5
-    x = w * math.copysign(abs(cs) ** e, cs) * (1 - 0.22 * max(0.0, sn))  # a wedge: the brow narrower than the cheeks
+    x = w * math.copysign(abs(cs) ** e, cs) * (1 - 0.2 * max(0.0, sn))  # a wedge: the brow narrower than the cheeks
     y = h * math.copysign(abs(sn) ** e, sn)
-    s = -1 if cs > 0 else 1  # th = 0 is the left side
-    ceja = 0.1 * math.exp(-((f - 0.1) / 0.13) ** 2) * math.exp(-((sn - 0.62) / 0.22) ** 2)
-    pomulo = 0.06 * math.exp(-((f + 0.12) / 0.2) ** 2) * math.exp(-((sn + 0.2) / 0.35) ** 2)
-    nariz = 0.04 * math.exp(-(cs / 0.2) ** 2) * (sn > 0) * max(0.0, min(1.0, (f - 0.1) / 0.2))
-    q = H(f, cu + y, s * abs(x))
-    cuenca = -0.06 * math.exp(-((q - OJOS[s]).length / 0.09) ** 2)
-    d = ceja + pomulo + nariz + cuenca + 0.02 * ruido(q, 5)
+    ceja = 0.05 * math.exp(-((f - 0.02) / 0.1) ** 2) * math.exp(-((sn - 0.7) / 0.2) ** 2)
+    pomulo = 0.06 * math.exp(-((f + 0.08) / 0.16) ** 2) * math.exp(-((sn + 0.35) / 0.3) ** 2)
+    puente = 0.045 * math.exp(-(cs / 0.22) ** 2) * (sn > 0) * max(0.0, min(1.0, f / 0.2))
+    labio = 0.018 * math.exp(-((sn + 0.75) / 0.2) ** 2) * (f > 0)
+    d = ceja + pomulo + puente + labio + 0.012 * ruido(H(f, cu + y, abs(x)), 5)
     rr = math.hypot(x, y) or 1
     return x + x / rr * d, y + y / rr * d
 
 
 def col_craneo(k, th, p):
-    sn = math.sin(th)
-    if sn < -0.72 and k > 0.22:
+    if math.sin(th) < -0.8 and k > 0.22:
         return BOCA
-    for s in (-1, 1):  # the nostrils
-        if (p - NARIZ[s]).length < 0.04:
-            return (0.12, 0.08, 0.06)
-    return (0.72, 0.65, 0.52)
+    v = 0.92 + 0.1 * ruido(p, 14)
+    return (0.95 * v, 0.9 * v, 0.78 * v) if k > 0.7 else (0.6, 0.55, 0.46)
 
 
 crn = [H(f, u) for f, u, _, _ in CRANEO]
-sup_cr = loft(crn, 36, 36, forma_craneo, HOJA, CAB, color=col_craneo, teja=0.9)
+sup_cr = loft(crn, 44, 40, forma_craneo, HOJA, CAB, color=col_craneo, teja=0.9)
 
-# The lower jaw, open, its inside dark; and the dark throat behind the teeth.
-QUIJ = [(-0.5, -0.45, 0.35, 0.16), (-0.2, -0.57, 0.31, 0.15), (0.15, -0.72, 0.23, 0.13), (0.42, -0.84, 0.17, 0.1),
-        (0.6, -0.91, 0.06, 0.06)]
+
+def en_craneo(f, u, s, salir=0.0):
+    """The skull's surface on side s at f and height u: (point, outward normal, elevation)."""
+    k = (f - F0) / (F1 - F0)
+    e = min((i * 0.02 - 1.2 for i in range(130)), key=lambda e: abs(sup_cr(k, lado_th(s, e))[0].z - (OU + u)))
+    b, nn, _ = sup_cr(k, lado_th(s, e), salir)
+    return b, nn, e
+
+
+OJOS = {s: en_craneo(F_OJO, 0.0, s, -0.005)[0] for s in (-1, 1)}
+NARIZ = {s: en_craneo(F_NARIZ, -0.22, s)[0] for s in (-1, 1)}
+
+# The lower jaw, dropped wide open, narrowing to a pointed chin; its inside dark; the dark throat and the tongue.
+QUIJ = [(-0.42, -0.42, 0.34, 0.15), (-0.2, -0.57, 0.3, 0.14), (0.02, -0.76, 0.225, 0.12), (0.2, -0.93, 0.155, 0.1),
+        (0.33, -1.05, 0.085, 0.07), (0.38, -1.11, 0.02, 0.03)]
 Q0, Q1 = QUIJ[0][0], QUIJ[-1][0]
 
 
 def forma_quij(k, th):
-    f = Q0 + (Q1 - Q0) * k
-    w, h = interp([(r[0], r[2], r[3]) for r in QUIJ], f)
+    w, h = interp([(i / (len(QUIJ) - 1), r[2], r[3]) for i, r in enumerate(QUIJ)], k)
     cs, sn = math.cos(th), math.sin(th)
     e = 2 / 2.6
     x, y = w * math.copysign(abs(cs) ** e, cs), h * math.copysign(abs(sn) ** e, sn)
-    return x, y + 0.03 * ruido(H(f, y, x), 6)
+    if sn > 0:  # its floor hollow between the gums
+        y -= 0.55 * h * max(0.0, 1 - (cs / 0.7) ** 2)
+    return x, y
 
 
-sup_q = loft([H(f, u) for f, u, _, _ in QUIJ], 28, 28, forma_quij, HOJA, QUI,
-             color=lambda k, th, p: BOCA if math.sin(th) > 0.55 and k > 0.1 else (0.7, 0.62, 0.48), teja=0.9, tapa0=False)
-tubo([H(-0.55, -0.4), H(-0.2, -0.48), H(0.15, -0.58)], 12, 16, lambda k: (0.3 * (1 - 0.5 * k), 0.16 * (1 - 0.7 * k)), CORTEZA, QUI,
-     color=lambda k, th, p: BOCA, teja=1.0)
+sup_q = loft([H(f, u) for f, u, _, _ in QUIJ], 32, 32, forma_quij, HOJA, QUI,
+             color=lambda k, th, p: BOCA if math.sin(th) > 0.6 and k > 0.05 else (0.84, 0.75, 0.58), teja=0.9, tapa0=False)
+tubo([H(-0.55, -0.36), H(-0.25, -0.46), H(-0.05, -0.62)], 12, 16, lambda k: (0.3 * (1 - 0.45 * k), 0.17 * (1 - 0.7 * k)), CORTEZA, QUI,
+     color=lambda k, th, p: (0.22, 0.07, 0.05), teja=1.0)
+tubo([H(-0.3, -0.47), H(-0.06, -0.62), H(0.1, -0.78), H(0.2, -0.86)], 16, 14, lambda k: (0.125 * (1 - k ** 3) + 0.01, 0.045 * (1 - k ** 3) + 0.006), QUERATINA, QUI,
+     color=lambda k, th, p: tuple(x * (0.6 if math.sin(th) > 0.9 else 1.0) for x in (0.62, 0.3, 0.22)), teja=1.0)
 
-# Teeth (0.10 m) along both jaws, and the big fangs («colmillos secundarios», 0.20 m).
+# Teeth (0.10 m) along both jaws, and the fangs («colmillos secundarios», 0.20 m).
 for s in (-1, 1):
-    for i in range(9):
-        f = -0.22 + 0.88 * i / 8
-        k = (f - F0) / (F1 - F0)
-        b, nn, t = sup_cr(k, lado_th(s, -1.2), -0.02)
-        largo = 0.24 if i == 7 else 0.13 * (1.1 - 0.3 * i / 8)
-        cuerno([b, b + Vector((0, -0.15 * largo, -0.55 * largo)), b + Vector((0, -0.3 * largo, -largo))], 0.03 + 0.1 * largo, QUERATINA, CAB, MARFIL1, (1, 0.97, 0.9), anillo=6, n=6)
-        f = -0.25 + 0.79 * i / 8
-        k = (f - Q0) / (Q1 - Q0)
-        b, nn, t = sup_q(k, lado_th(s, 1.15), -0.02)
-        largo = 0.2 if i == 7 else 0.11 * (1.1 - 0.3 * i / 8)
-        cuerno([b, b + Vector((0, -0.15 * largo, 0.55 * largo)), b + Vector((0, -0.3 * largo, largo))], 0.028 + 0.1 * largo, QUERATINA, QUI, MARFIL1, (1, 0.97, 0.9), anillo=6, n=6)
+    for i in range(10):
+        b, nn, t = sup_cr((-0.2 + 0.68 * i / 9 - F0) / (F1 - F0), lado_th(s, -1.02), -0.02)
+        largo = 0.21 if i == 8 else 0.12 if i % 2 else 0.085
+        cuerno([b, b + Vector((s * 0.06, -0.1, -0.55)) * largo, b + Vector((0, 0.05, -1)) * largo], 0.02 + 0.1 * largo, QUERATINA, CAB, MARFIL0, (1, 0.96, 0.85), anillo=6, n=6)
+        b, nn, t = sup_q(0.2 + 0.68 * i / 9, lado_th(s, 1.0), -0.015)
+        arr = Vector((0, -0.45, 0.9))
+        largo = 0.17 if i == 8 else 0.11 if i % 2 else 0.08
+        cuerno([b, b + (arr * 0.55 + Vector((s * 0.06, 0, 0))) * largo, b + (arr + Vector((0, 0.12, 0))) * largo], 0.018 + 0.1 * largo, QUERATINA, QUI, MARFIL0, (1, 0.96, 0.85), anillo=6, n=6)
 
-for s in (-1, 1):
-    # Eyes (DR-002: 0.18 x 0.12 m), amber with a slit, looking forward and out, under a heavy brow plate.
-    o = OJOS[s]
-    mira = (Vector((0, -0.68, 0)) + Vector((s * 0.73, 0, 0.05))).normalized()
-    tubo([o - mira * 0.05, o + mira * 0.05], 6, 16, lambda k: (0.075 * math.sqrt(1 - k ** 2 * 0.97), 0.045 * math.sqrt(1 - k ** 2 * 0.97)), OJO, CAB, up=Vector((0, 0.45, 1)),
-         color=lambda k, th, p: (0.03, 0.015, 0.01) if k > 0.75 and abs(math.cos(th)) < 0.45 or k > 0.99 else (0.86, 0.46, 0.07), teja=0.3)
-    # A dark rim round the eye, and a heavy visor of brow plates jutting forward over it (the picture's frown).
-    tubo([o - mira * 0.075, o - mira * 0.02], 4, 16, lambda k: (0.1, 0.066), CORTEZA, CAB, up=Vector((0, 0.45, 1)), color=lambda k, th, p: (0.2, 0.15, 0.1), teja=0.3)
-    for j, (b, d, l) in enumerate(((H(-0.02, 0.17, s * 0.22), Vector((s * 0.4, -0.8, -0.2)), 0.36), (H(-0.1, 0.2, s * 0.31), Vector((s * 0.6, -0.65, -0.12)), 0.34))):
-        hoja(b, d, Vector((s * 0.1, -0.2, 1)), l, l * 0.42, PALIDO if j == 0 else SALVIA, CAB, cup=0.2, alza=-0.1, punta=OCRE)
-    for j, (df, du, ds, l) in enumerate(((0.12, 0.1, -0.12, 0.3), (0.06, 0.13, 0.0, 0.28), (-0.04, 0.12, 0.1, 0.24))):
-        b = H(0.1 + df, 0.04 + du, s * (0.27 + ds))
-        hoja(b, Vector((s * 0.7, 0.45, 0.55)), Vector((s * 0.1, -0.6, 1)), l, l * 0.4, SALVIA if j == 1 else PALIDO, CAB, cup=0.18, alza=0.2)
-    # The nostrils' rims.
-    tubo([NARIZ[s] + Vector((0, 0.05, 0.0)), NARIZ[s] + Vector((s * 0.02, -0.04, 0.012))], 6, 10, lambda k: (0.04, 0.027), CORTEZA, CAB, color=lambda k, th, p: OSCURO, teja=0.3)
 
-# Plates over the skull and the cheeks, lying back like a pine cone's scales, smaller on the snout.
+def cupula(o, ax, ay, n, a, b, alto, color, mat, filas=9, m=28):
+    """An elliptical dome at o with half-axes a along ax and b along ay, bulging along n; color(x, y) over its unit disc."""
+    ids = [[M.vert(o + n * alto, color(0, 0), CAB)] * (m + 1)]
+    for i in range(1, filas + 1):
+        r = i / filas
+        fila = []
+        for j in range(m + 1):
+            x, y = r * math.cos(2 * math.pi * j / m), r * math.sin(2 * math.pi * j / m)
+            fila.append(M.vert(o + ax * a * x + ay * b * y + n * alto * math.sqrt(max(0.0, 1 - r * r)), color(x, y), CAB))
+        ids.append(fila)
+    for i in range(filas):
+        for j in range(m):
+            q = [ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]]
+            if i == 0:
+                q = q[:3]
+            M.cara(q, [(0.5, 0.5)] * len(q), mat)
+
+
+def arco(o, ax, ay, n, a, b, g0, g1, r, col, sale=0.0):
+    """A lid or a rim: a tube along the ellipse (a, b) from angle g0 to g1, thickest at its middle."""
+    pts = [o + ax * a * math.cos(g0 + (g1 - g0) * i / 10) + ay * b * math.sin(g0 + (g1 - g0) * i / 10) + n * sale for i in range(11)]
+    tubo(pts, 18, 8, lambda k: (r * (0.45 + 0.55 * math.sin(math.pi * k)),) * 2, HOJA, CAB, up=n, color=lambda k, th, p: col, teja=0.4)
+
+
+def iris(x, y):
+    """DR-002's eye: the iris gold at its heart and burnt orange at its rim, dark at the edge."""
+    r = math.hypot(x * 1.2, y)
+    if r > 0.97:
+        return (0.12, 0.05, 0.02)
+    return tuple(p + (q - p) * r for p, q in zip((1.0, 0.72, 0.16), (0.72, 0.27, 0.03)))
+
+
+CARA = ((0.93, 0.88, 0.77), (0.82, 0.8, 0.71), (0.88, 0.78, 0.6), (0.73, 0.73, 0.64))  # pale worn stone
+MIRA = {}
 for s in (-1, 1):
-    f = 0.56
+    rng_h.seed(77)  # both sides of the face alike
+    o, nn, _ = en_craneo(F_OJO, 0.0, s, 0.004)
+    n = (nn + Vector((0, -0.55, 0.0))).normalized()
+    MIRA[s] = n
+    dentro = Vector((-s, 0, 0))
+    ax = (dentro - n * dentro.dot(n)).normalized()  # towards the nose
+    ay = n.cross(ax) if n.cross(ax).z > 0 else ax.cross(n)
+    g = -0.42  # the inner corner low: the frown
+    ax, ay = ax * math.cos(g) + ay * math.sin(g), ay * math.cos(g) - ax * math.sin(g)
+    cupula(o - n * 0.01, ax, ay, n, 0.108, 0.07, 0.02, lambda x, y: (0.1, 0.07, 0.05), CORTEZA, filas=3, m=20)  # the socket
+    cupula(o, ax, ay, n, 0.092, 0.064, 0.05, iris, OJO, filas=7, m=28)
+    cupula(o + n * 0.004, ax, ay, n, 0.012, 0.059, 0.05, lambda x, y: (0.012, 0.008, 0.004), OJO, filas=5, m=12)  # the slit
+    arco(o, ax, ay, n, 0.1, 0.058, math.pi + 0.15, 2 * math.pi - 0.15, 0.026, (0.62, 0.52, 0.4), 0.022)  # the lower lid
+    arco(o, ax, ay, n, 0.112, 0.046, -0.1, math.pi + 0.1, 0.036, (0.7, 0.62, 0.5), 0.034)  # the upper one, heavy
+    # The brow: a long plate jutting over the eye from the temple down to the nose, two more lapping behind it.
+    for (fa, ua, fb, ub, sal, anc, c) in ((-0.13, 0.145, 0.25, -0.035, 0.075, 0.07, CARA[0]), (-0.2, 0.235, 0.2, 0.065, 0.045, 0.085, CARA[1]),
+                                          (-0.28, 0.32, 0.1, 0.17, 0.035, 0.09, CARA[2])):
+        (a, na, _), (b, nb, _) = en_craneo(fa, ua, s, sal * 0.5), en_craneo(fb, ub, s, sal * 0.5)
+        hoja(a + na * sal * 0.5, b - a, na + nb + Vector((0, -0.3, 0.5)), (b - a).length * 1.08, anc, c, CAB, cup=0.7, alza=0.02)
+    # Short spikes standing off the brow's outer end, as in the side view.
+    for (p, d, l) in ((H(-0.1, 0.17, s * 0.4), (s * 0.75, 0.5, 0.6), 0.2), (H(0.0, 0.12, s * 0.34), (s * 0.7, 0.35, 0.75), 0.13), (H(-0.16, 0.05, s * 0.42), (s * 0.8, 0.65, 0.15), 0.22)):
+        hoja(p, Vector(d), Vector((s * 0.2, -0.7, 0.6)), l, l * 0.34, CARA[2], CAB, cup=0.2, alza=0.1)
+    # The nostril: a long slot leaning out, dark, in a raised rim.
+    o, nn, _ = en_craneo(F_NARIZ, -0.22, s, 0.002)
+    n = (nn + Vector((0, -0.5, 0))).normalized()
+    ay = Vector((s * 0.5, 0, 1))
+    ay = (ay - n * ay.dot(n)).normalized()
+    ax = ay.cross(n)
+    cupula(o, ax, ay, n, 0.026, 0.07, 0.008, lambda x, y: (0.05, 0.03, 0.02), CORTEZA, filas=3, m=18)
+    for g0 in (0.0, math.pi):
+        arco(o, ax, ay, n, 0.031, 0.077, g0 - 0.25, g0 + math.pi + 0.25, 0.0125, (0.9, 0.84, 0.72), 0.004)
+
+# Plates over the skull and the cheeks in even rows, lying back, smaller on the snout; the bridge's bone left bare.
+for s in (-1, 1):
+    rs = random.Random(15)
+    rng_h.seed(78)
+    f, fila = 0.4, 0
     while f > -0.6:
         k = (f - F0) / (F1 - F0)
-        paso = 0.1 + 0.09 * (0.6 - f) / 1.2
-        elev = -0.35 + rng.uniform(0, 0.1)
-        while elev < math.pi / 2:
-            b, nn, t = sup_cr(k, lado_th(s, elev), -0.01)
-            # Nothing over the eyes (plates in front of one would lie back over it) or the nostrils.
-            largo = paso * rng.uniform(1.7, 2.1)
+        paso = 0.085 + 0.1 * (0.42 - f)
+        _, w, h = interp(CRANEO, f)
+        n = max(3, round(1.95 / (paso / ((w + h) / 2) * 0.95)))
+        for j in range(n + 1):
+            elev = -0.55 + 2.05 * (j + 0.5 * (fila % 2)) / n
+            if elev > 1.5 or (f > 0.14 and elev > 1.1):
+                continue
+            b, nn, t = sup_cr(k, lado_th(s, elev), -0.012)
+            largo = paso * rs.uniform(1.6, 1.85)
             punta = b - t * largo
-            libre = all(min((b - OJOS[z]).length, (punta - OJOS[z]).length, ((b + punta) / 2 - OJOS[z]).length) > 0.145 and (b - NARIZ[z]).length > 0.075 for z in (-1, 1))
-            if libre:
-                r = rng.random()  # the face grey-green and pale, a little ochre
-                c0 = c1 = (0.74, 0.69, 0.56) if r < 0.45 else (0.64, 0.66, 0.53) if r < 0.75 else (0.8, 0.68, 0.48)
-                hoja(b, -t + Vector((0, 0, 0.04)), nn, largo, largo * 0.48, c0, CAB, cup=0.12, alza=0.05, punta=c1)
-            _, w, h = interp(CRANEO, f)
-            elev += paso / ((w + h) / 2) * 0.9
-        f -= paso * 0.9
-# The lower jaw's plates, and a row of spikes under it pointing back and down.
+            if all((q - OJOS[s]).length > 0.135 for q in (b, punta, (b + punta) / 2)) and min((b - NARIZ[s]).length, (punta - NARIZ[s]).length) > 0.085:
+                hoja(b, -t, nn, largo, largo * 0.46, CARA[min(3, int(rs.random() * 4))], CAB, cup=0.22, alza=0.1)
+        f -= paso * 0.85
+        fila += 1
+# The bridge: paired chevrons from the brow down to the nose, keeled.
+rng_h.seed(79)
+for i, f in enumerate((0.3, 0.2, 0.1, 0.0)):
+    b, nn, t = sup_cr((f - F0) / (F1 - F0), math.pi / 2, -0.012)
+    l = 0.17 + 0.03 * i
+    hoja(b, -t, nn, l, l * 0.42, CARA[i % 2], CAB, cup=0.45, alza=0.12)
+
+# The beak: a keeled bone between the nostrils, its point hooked over the mouth.
+hoja(H(0.46, -0.13), Vector((0, -0.14, -0.36)), Vector((0, -0.95, 0.35)), 0.4, 0.058, (1.0, 0.95, 0.82), CAB, cup=0.75, alza=-0.04)
+
+# The lower jaw's plates, and a row of spikes under it pointing back and down; the chin's point.
 for s in (-1, 1):
-    f = 0.54
-    while f > -0.45:
-        k = (f - Q0) / (Q1 - Q0)
-        for elev in (-1.0, -0.4, 0.2):
-            b, nn, t = sup_q(k, lado_th(s, elev + rng.uniform(-0.1, 0.1)), -0.01)
-            largo = rng.uniform(0.12, 0.16) * (1.2 - 0.3 * f)
-            hoja(b, -t, nn, largo, largo * 0.46, tono_hoja(rng.random()), QUI, cup=0.2, alza=0.08)
-        b, nn, t = sup_q(k, lado_th(s, -1.45), -0.01)
-        hoja(b, -t + Vector((0, 0, -0.5)), Vector((s, 0, 0)), 0.2 * (1.25 - 0.3 * f), 0.06, OCRE, QUI, cup=0.1, alza=0.0)
-        f -= 0.11
+    rs = random.Random(16)
+    rng_h.seed(80)
+    for i in range(9):
+        k = 0.93 - 0.1 * i
+        for elev in (-1.05, -0.5, 0.05):
+            b, nn, t = sup_q(k, lado_th(s, elev + 0.12 * (i % 2)), -0.01)
+            largo = (0.1 + 0.014 * i) * rs.uniform(1.0, 1.2)
+            hoja(b, -t, nn, largo * 1.2, largo * 0.52, CARA[2] if rs.random() < 0.6 else CARA[1], QUI, cup=0.22, alza=0.1)
+        b, nn, t = sup_q(k, lado_th(s, -1.4), -0.01)
+        l = 0.13 + 0.015 * i
+        hoja(b, -t + Vector((s * 0.15, 0, -0.7)), Vector((s, 0, 0)), l, l * 0.3, OCRE, QUI, cup=0.1, alza=0.0)
+hoja(H(0.22, -0.98), Vector((0, -0.75, -0.75)), Vector((0, -0.7, 0.5)), 0.27, 0.085, CARA[0], QUI, cup=0.4, alza=0.0)
 
-# A crest of pointed plates up the forehead's midline (the picture's ochre spikes between the eyes).
-for i, (df, l) in enumerate(((0.2, 0.18), (0.08, 0.26), (-0.06, 0.34), (-0.22, 0.42), (-0.4, 0.5), (-0.58, 0.55))):
-    k = (df - F0) / (F1 - F0)
-    b, nn, t = sup_cr(k, math.pi / 2, -0.02)
-    hoja(b, nn * 0.8 - t * 0.6, -t + nn * 0.3, l, l * 0.3, OCRE if i % 2 == 0 else PALIDO, CAB, cup=0.15, alza=-0.05)
+# A crest of pointed plates up the forehead's midline (the picture's ochre diamond between the brows and spikes over it).
+for i, (df, l, c) in enumerate(((0.06, 0.2, CARA[0]), (-0.04, 0.26, (1.0, 0.66, 0.28)), (-0.16, 0.34, CARA[1]), (-0.3, 0.44, OCRE), (-0.45, 0.5, PALIDO), (-0.6, 0.55, OCRE))):
+    b, nn, t = sup_cr((df - F0) / (F1 - F0), math.pi / 2, -0.02)
+    hoja(b, nn * 0.8 - t * 0.6, t + nn * 0.5, l, l * 0.3, c, CAB, cup=0.25, alza=0.0)
 
-# Horns (DR-003): two main horns (1.4 m) sweeping back, out and up; two crown horns and four cheek horns (0.75 m),
-# the cheek ones sweeping out and forward; the tusks (0.85 m) from the jaw, forward and down, their tips turning up;
-# four lesser horns (0.35 m) on the brow and at the jaw's hinge.
-# DR-08: aged ivory, cracked, browner at the root.
+# Horns (DR-003, DR-002): the main pair a crescent out from the temples, their points turned up; the crown pair long,
+# sweeping back; two pairs of cheek tusks and the big pair on the jaw, curling out, forward and up; a small pair at the
+# chin. DR-08: aged ivory, cracked, browner at the root.
 HUESO0, HUESO1 = (0.5, 0.36, 0.22), (0.9, 0.77, 0.55)
 COLMILLO0, COLMILLO1 = (0.62, 0.42, 0.22), (0.95, 0.84, 0.62)
 
@@ -794,13 +864,19 @@ def med(pts, largo):
 
 for s in (-1, 1):
     A = lambda f, u, z: H(f, u, s * z)
-    cuerno(med([A(-0.42, 0.28, 0.28), A(-0.85, 0.5, 0.6), A(-1.25, 0.7, 0.85), A(-1.55, 0.9, 0.95), A(-1.7, 1.06, 0.9)], 1.5), 0.165, QUERATINA, CAB, HUESO0, HUESO1, anillo=12, n=64, bandas=0.14, grueso=0.55, aplanar=0.85)
-    cuerno([A(-0.2, 0.28, 0.18), A(-0.35, 0.55, 0.34), A(-0.45, 0.78, 0.5), A(-0.45, 0.92, 0.58)], 0.075, QUERATINA, CAB, HUESO0, HUESO1, n=20, bandas=0.12)
-    cuerno(med([A(-0.02, -0.16, 0.36), A(0.28, -0.24, 0.66), A(0.48, -0.05, 0.86), A(0.46, 0.2, 0.93)], 0.88), 0.085, QUERATINA, CAB, HUESO0, HUESO1, n=40, bandas=0.11)
-    cuerno(med([A(-0.08, -0.36, 0.34), A(0.3, -0.46, 0.7), A(0.64, -0.36, 0.92), A(0.78, -0.18, 0.95)], 0.92), 0.09, QUERATINA, CAB, HUESO0, HUESO1, n=40, bandas=0.11)
-    cuerno(med([A(-0.05, -0.6, 0.3), A(0.28, -0.88, 0.55), A(0.6, -0.98, 0.72), A(0.8, -0.92, 0.78), A(0.86, -0.78, 0.74)], 1.3), 0.13, QUERATINA, QUI, COLMILLO0, COLMILLO1, n=56, grueso=0.7, bandas=0.15)
-    cuerno([A(0.16, 0.16, 0.2), A(0.06, 0.34, 0.3), A(-0.04, 0.46, 0.4)], 0.04, QUERATINA, CAB, HUESO0, HUESO1, n=10)
-    cuerno([A(-0.4, -0.4, 0.4), A(-0.62, -0.48, 0.6), A(-0.74, -0.42, 0.72)], 0.05, QUERATINA, CAB, HUESO0, HUESO1, n=10)
+    cuerno([A(-0.28, 0.22, 0.3), A(-0.36, 0.27, 0.62), A(-0.42, 0.42, 0.88), A(-0.4, 0.63, 0.97), A(-0.34, 0.8, 0.93)], 0.135, QUERATINA, CAB, CUERNO0, HUESO1, anillo=12, n=48, bandas=0.14, grueso=0.6, aplanar=0.85)
+    cuerno([A(-0.16, 0.2, 0.15), A(-0.28, 0.38, 0.2), A(-0.55, 0.56, 0.31), A(-1.0, 0.76, 0.44), A(-1.45, 0.92, 0.55)], 0.13, QUERATINA, CAB, HUESO0, HUESO1, anillo=12, n=48, bandas=0.14, grueso=0.65, aplanar=0.85)
+    cuerno([A(0.06, -0.2, 0.26), A(0.3, -0.35, 0.56), A(0.52, -0.33, 0.82), A(0.6, -0.14, 0.92), A(0.58, 0.05, 0.9)], 0.092, QUERATINA, CAB, HUESO0, HUESO1, n=40, bandas=0.11, grueso=0.7)
+    cuerno([A(-0.1, -0.33, 0.32), A(0.04, -0.49, 0.66), A(0.18, -0.48, 0.9), A(0.24, -0.26, 1.0)], 0.088, QUERATINA, CAB, HUESO0, HUESO1, n=36, bandas=0.11, grueso=0.7)
+    cuerno([A(-0.06, -0.5, 0.26), A(0.22, -0.72, 0.52), A(0.46, -0.88, 0.76), A(0.64, -0.82, 0.94), A(0.7, -0.6, 1.0)], 0.128, QUERATINA, QUI, COLMILLO0, COLMILLO1, anillo=12, n=52, grueso=0.65, bandas=0.14)
+    cuerno([A(0.2, -0.99, 0.1), A(0.36, -1.09, 0.2), A(0.49, -1.07, 0.28), A(0.54, -0.96, 0.3)], 0.045, QUERATINA, QUI, HUESO0, HUESO1, n=18, bandas=0.08)
+    # The fan behind the cheeks (the front view's frill): long ochre-tipped plates out and back from the temples.
+    rng_h.seed(81)
+    for (f, u, z, d, l, c) in ((-0.34, 0.3, 0.34, (0.62, 0.5, 0.8), 0.56, OCRE), (-0.36, 0.2, 0.38, (0.85, 0.5, 0.5), 0.5, CARA[3]),
+                               (-0.3, 0.06, 0.4, (0.95, 0.4, 0.16), 0.56, OCRE), (-0.34, -0.04, 0.4, (0.95, 0.5, -0.02), 0.5, SALVIA),
+                               (-0.3, -0.14, 0.4, (0.95, 0.45, -0.1), 0.52, OCRE), (-0.32, -0.34, 0.36, (0.75, 0.5, -0.45), 0.46, SALVIA),
+                               (-0.28, -0.46, 0.34, (0.45, 0.45, -0.8), 0.42, OCRE)):
+        hoja(A(f, u, z), Vector((s * d[0], d[1], d[2])), Vector((s * 0.25, -0.9, 0.2)), l, l * 0.26, c, ("fijo", "oreja_der" if s > 0 else "oreja_izq"), cup=0.3, alza=-0.08)
 
 # The mane: rings of big leaf plates around the back of the head and down the neck, fanning back and out, the
 # lowest drooping under the throat (on the ear bones at the sides, so they fan when it plays).
@@ -1138,7 +1214,7 @@ hueso("pecho", P(1.0, 1.2), P(2.7, 1.88), "raiz")
 hueso("cuello", P(2.7, 1.88), P(3.8, 2.6), "pecho")
 hueso("cuello2", P(3.8, 2.6), P(5.55, 3.45), "cuello")
 hueso("cabeza", P(5.55, 3.45), Hs(0.5, -0.28), "cuello2")
-hueso("quijada", Hs(-0.5, -0.45), Hs(0.46, -0.86), "cabeza")
+hueso("quijada", Hs(-0.5, -0.45), Hs(0.32, -1.05), "cabeza")
 for s in (-1, 1):
     hueso("oreja_der" if s > 0 else "oreja_izq", Hs(-0.3, 0.0, s * 0.45), Hs(-0.9, 0.0, s * 1.1), "cabeza")
 hueso("vientre", P(1.0, 1.2), P(-1.6, 0.9), "raiz")
@@ -1253,7 +1329,7 @@ for m in (
     material("queratina", rough=0.5),
     material("membrana", img=img_m, rough=0.9, emis_img=img_m, emis_f=0.18, doble=True),  # DR-08: amber leather
     material("hierba", rough=0.9, doble=True),
-    material("ojo", rough=0.2, emis=(0.85, 0.45, 0.08), emis_f=0.6),
+    material("ojo", rough=0.15),
     material("placa", img=img_p, nrm=img_pn, rough=0.6),
 ):
     me.materials.append(m)
@@ -1301,7 +1377,9 @@ mod = cuerpo.modifiers.new("esqueleto", "ARMATURE")
 mod.object = arm
 
 # The face's anchors for the shared expressive face (eyes and mouth), on the head bone.
-for nombre, pos in (("ojo-izq", Hs(0.12, 0.06, -0.33)), ("ojo-der", Hs(0.12, 0.06, 0.33)), ("mandibula", Hs(0.3, -0.7))):
+# Each eye's anchor turned about the vertical, its outward axis along the gaze (the game's lids lie on it).
+for nombre, s in (("ojo-izq", -1), ("ojo-der", 1)):
+    pos = PIVOTE_CAB + (OJOS[s] - PIVOTE_CAB) * ESC_CAB
     e = bpy.data.objects.new(nombre, None)
     e.empty_display_size = 0.15
     scene.collection.objects.link(e)
@@ -1309,7 +1387,7 @@ for nombre, pos in (("ojo-izq", Hs(0.12, 0.06, -0.33)), ("ojo-der", Hs(0.12, 0.0
     e.parent_type = "BONE"
     e.parent_bone = "cabeza"
     bpy.context.view_layer.update()
-    e.matrix_world = Matrix.Translation(pos - ORIGEN)
+    e.matrix_world = Matrix.Translation(pos - ORIGEN) @ Matrix.Rotation(math.atan2(s * MIRA[s].y, s * MIRA[s].x), 4, "Z")
 
 # ── The wing-beat clip «aleteo» (1 s, 24 fps), to preview in Blender and for any player of the .glb ─────────────────
 scene.render.fps = 24
@@ -1429,6 +1507,7 @@ if OUT_RENDERS:
                 "superior": (Z, Y, Hs(-0.7, 0), 3.0, (205, 290), 66), "posterior": (Y, Z, Hs(-0.4, -0.15), 4.0, (260, 290), 100),
                 "inferior": (-Z, Y, Hs(-0.7, 0), 3.0, (230, 290), 100),
                 "tres-cuartos": ((X * 0.75 - Y * 0.6 + Z * 0.25).normalized(), Z, Hs(-0.5, -0.1), 4.0, (420, 340), 100),
+                "ojo": ((X * 0.5 - Y * 0.85 + Z * 0.1).normalized(), Z, Hs(0.15, -0.08, 0.2), 4.0, (150, 120), 100),
             },
             "torso": {  # DR-03: 82 px/m from the side, 75 the others
                 "lateral": (X, Z, P(1.15, 0.75), 6.0, (448, 302), 82), "frontal": (-Y, Z, P(1.0, 0.75), 2.6, (295, 302), 75),

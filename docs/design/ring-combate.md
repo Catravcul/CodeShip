@@ -6,6 +6,9 @@ restaurante), unidos por una puerta.
 
 ## Dónde está
 
+- Desde 2026-12-18 es el sótano de la Casa Santuario (casa-santuario.md): `crearEdificio({ casa })` dibuja solo la
+  arena en la escena de la casa; su puerta del este es el ascensor; el restaurante es la planta 1 de la torre.
+
 - Escenario del mapa del mundo `ring` (nivel 8, por la historia), en `src/edificio-combate.ts`, cargado por
   `src/escena-suelta.ts` como los demás escenarios sueltos. Punto provisional en Manaos (la ciudad: **por decidir, Berón**).
 - **Compartimentos** (Berón: «pasas de un compartimento a otro y así cada escena es detallada y eficiente»): solo el

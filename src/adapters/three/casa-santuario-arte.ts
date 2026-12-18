@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { C, Kit, mat } from "./casa-kit";
+import { ISLA, MESAS, restaurante as dibujarRestaurante } from "./edificio-combate-art";
 import { NUCLEO, PLACA, PLANTAS, type PlantaId } from "@modules/casa-santuario/data/casa";
-import { PASILLO, PLACA_RECT, SALA_COMUN, suitesDe, type Rect, type Suite } from "@modules/casa-santuario/domain/casa";
+import { PASILLO, PLACA_RECT, SALA_COMUN, altoDe, alturaPlanta, nombreCorto, planta, suitesDe, type Rect, type Suite } from "@modules/casa-santuario/domain/casa";
 
 /**
  * THE CASA SANTUARIO, DRAWN (Berón 2026-12-17, his 22 reference photos): every floor is a compartment of its own (only
@@ -9,7 +10,8 @@ import { PASILLO, PLACA_RECT, SALA_COMUN, suitesDe, type Rect, type Suite } from
  * terraces. Measures in metres, real scale (the building's data: modules/casa-santuario).
  */
 export const TECHO = 3.4;
-const ALTO = PLACA.alto.v;
+/** The ceiling of a planta: its floor-to-floor less the slab and services (0,8 m). */
+export const techoDe = (id: PlantaId): number => altoDe(planta(id)) - 0.8;
 const X0 = PLACA_RECT.x0;
 const X1 = PLACA_RECT.x1;
 const Z0 = PLACA_RECT.z0;
@@ -222,7 +224,9 @@ interface Cascara {
   readonly marco?: number;
   readonly sinTerraza?: boolean;
 }
-function cascara(k: Kit, n: number, o: Cascara): void {
+function cascara(k: Kit, id: PlantaId, o: Cascara): void {
+  const TECHO = techoDe(id);
+  const ALTO = altoDe(planta(id));
   const losa = mat(C.blanco, { rough: 0.6 });
   // The slab with its cantilevered terrace (white edge), the floor finish over it.
   k.caja(0, -0.16, 0, X1 - X0 + 2 * VUELO, 0.3, Z1 - Z0 + 2 * VUELO, losa);
@@ -252,8 +256,7 @@ function cascara(k: Kit, n: number, o: Cascara): void {
   // The stair door (closed: the lifts carry her) and the floor's name.
   k.caja(NUCLEO.x1 + 0.03, 1.05, 7.5, 0.05, 2.1, 1.0, mat(C.nogal));
   letrero(k, "Escalera", NUCLEO.x1 + 0.06, 2.3, 7.5, 0.7, 0.18, Math.PI / 2);
-  const p = PLANTAS.find((q) => q.n === n)!;
-  letrero(k, `${n === 9 ? "Cubierta" : `Planta ${n}`} · ${p.nombre}`, NUCLEO.x1 + 0.06, 2.0, 0, 2.4, 0.3, Math.PI / 2);
+  letrero(k, `${nombreCorto(id)} · ${planta(id).nombre}`, NUCLEO.x1 + 0.06, 2.0, 0, 2.4, 0.3, Math.PI / 2);
   // Glass facades (north, east, south: the south may open onto the terrace garden).
   const marco = o.marco ?? C.negro;
   k.cristal(NUCLEO.x1, Z0, X1, Z0, TECHO, 1.5, marco);
@@ -263,7 +266,7 @@ function cascara(k: Kit, n: number, o: Cascara): void {
     if (o.abierta[1] < X1) k.cristal(o.abierta[1], Z1, X1, Z1, TECHO, 1.5, marco);
     k.caja((o.abierta[0] + o.abierta[1]) / 2, TECHO - 0.15, Z1, o.abierta[1] - o.abierta[0], 0.3, 0.12, mat(marco, { metal: 0.5 }));
   } else k.cristal(NUCLEO.x1, Z1, X1, Z1, TECHO, 1.5, marco);
-  if (!o.sinTerraza) terraza(k, n);
+  if (!o.sinTerraza) terraza(k, planta(id).n);
 }
 
 /** The terrace garden of floor `n`: planters along the edge, shrubs, small trees and a glass balustrade (the photos). */
@@ -306,10 +309,10 @@ export function enPiscina(x: number, z: number): boolean {
   return false;
 }
 
-function p0(): Compartimento {
+function calle(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 0, { suelo: mat(C.travertino, { rough: 0.5 }) });
+  cascara(k, "calle", { suelo: mat(C.travertino, { rough: 0.5 }) });
   // The park's turf, west of the fence (x < 6).
   k.bloque({ x0: NUCLEO.x1 + 0.6, x1: 6, z0: Z0 + 2.6, z1: Z1 - 0.2 }, 0, 0.02, mat(0xffffff, { map: t.cesped, rough: 1 }));
   // The pool's deck (concrete) and the bone of water.
@@ -407,10 +410,10 @@ function p0(): Compartimento {
 
 // ── P1: the vertical farm (AeroFarms: racks of trays under purple LED) ───────────────────────────────────────────────
 
-function p1(): Compartimento {
+function granja(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 1, { suelo: mat(0x9a948a, { rough: 0.6 }), techo: mat(0x3a3d42) });
+  cascara(k, "granja", { suelo: mat(0x9a948a, { rough: 0.6 }), techo: mat(0x3a3d42) });
   const poste = mat(0xc9ccd2, { metal: 0.6, rough: 0.4 });
   const bandeja = mat(0xffffff, { map: t.bandeja, rough: 0.9 });
   const ledMorado = mat(0xd9a0ff, { emissive: 0xc070ff, emissiveIntensity: 1.6 });
@@ -453,10 +456,10 @@ function p1(): Compartimento {
 
 // ── P2: the hydroponic greenhouse and the soil kitchen garden ────────────────────────────────────────────────────────
 
-function p2(): Compartimento {
+function huerto(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 2, { suelo: mat(0xb7b1a6, { rough: 0.8 }), abierta: [-10, 16] });
+  cascara(k, "huerto", { suelo: mat(0xb7b1a6, { rough: 0.8 }), abierta: [-10, 16] });
   // North half: NFT channel tables (white gutters on stands, lettuces in a row).
   const canal = mat(0xf2f2f0, { rough: 0.5 });
   const lechugaColores = [0x9ccc5a, 0x7fb04a, 0xb4dc6a];
@@ -541,10 +544,10 @@ function arbolGato(k: Kit, x: number, z: number, h: number): { x: number; y: num
   return sitios;
 }
 
-function p3(): Compartimento {
+function gatos(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 3, { suelo: mat(0xffffff, { map: t.cesped, rough: 1 }), techo: mat(0xf4efe6) });
+  cascara(k, "gatos", { suelo: mat(0xffffff, { map: t.cesped, rough: 1 }), techo: mat(0xf4efe6) });
   const tabla = mat(0xd9b88a, { rough: 0.7 });
   const quietos: { x: number; y: number; z: number; yaw: number }[] = [];
   // A warm wall along the north (inside the glass, x from the core to 8): shelves and bridges stepping up.
@@ -618,15 +621,29 @@ export const HABITACIONES_HOSPITAL: readonly Rect[] = [0, 1, 2, 3].map((i) => ({
 function habitacionHospital(k: Kit, r: Rect, paciente: boolean): void {
   const blanco = mat(0xf7f7f5, { rough: 0.5 });
   const cx = (r.x0 + r.x1) / 2;
-  // The bed: frame, mattress raised at the head, rails, its wheels; head against the west wall.
-  const bx = r.x0 + 1.4;
+  // The electric bed (the photo, Stryker/Hill-Rom type): head against the west wall, along x. Base on four castors, the
+  // frame, the mattress in two sections (the back raised 30°), white head and foot boards, split side rails, a blanket.
+  const bx = r.x0 + 1.55;
   const bz = r.z0 + 4.6;
-  k.caja(bx, 0.35, bz, 1.0, 0.12, 2.1, mat(0xd9dde2, { metal: 0.3 }), true, Math.PI / 2);
-  k.caja(bx + 0.25, 0.5, bz, 1.6, 0.18, 0.95, mat(0xffffff));
-  k.caja(r.x0 + 0.6, 0.72, bz, 0.7, 0.18, 0.95, mat(0xffffff), false, 0);
-  k.caja(bx + 0.3, 0.62, bz - 0.52, 1.2, 0.25, 0.04, mat(0xb9c4cc, { metal: 0.4 }));
-  k.caja(bx + 0.3, 0.62, bz + 0.52, 1.2, 0.25, 0.04, mat(0xb9c4cc, { metal: 0.4 }));
-  k.caja(r.x0 + 0.42, 1.0, bz, 0.5, 0.25, 0.9, mat(0xffffff));
+  const gris = mat(0xb9c4cc, { metal: 0.5, rough: 0.35 });
+  const crema = mat(0xf4f2ee, { rough: 0.4 });
+  k.caja(bx, 0.08, bz, 2.25, 0.04, 1.02, mat(0x4a4f55), true);
+  for (const dx of [-0.95, 0.95]) for (const dz of [-0.42, 0.42]) k.bola(bx + dx, 0.06, bz + dz, 0.06, mat(0x222222));
+  k.caja(bx, 0.3, bz, 0.4, 0.4, 0.5, gris);
+  k.caja(bx, 0.5, bz, 2.1, 0.06, 0.98, gris);
+  k.caja(bx + 0.35, 0.62, bz, 1.4, 0.18, 0.92, mat(0xffffff, { rough: 0.9 }));
+  const respaldo = k.caja(bx - 0.65, 0.78, bz, 0.8, 0.18, 0.92, mat(0xffffff, { rough: 0.9 }));
+  respaldo.rotation.z = -0.5;
+  k.caja(bx - 0.75, 1.02, bz, 0.4, 0.12, 0.6, mat(0xffffff));
+  k.caja(bx + 0.55, 0.73, bz, 1.0, 0.05, 0.96, mat(0x9fc3d6, { rough: 1 }));
+  k.caja(r.x0 + 0.42, 0.75, bz, 0.06, 0.65, 1.0, crema);
+  k.caja(bx + 1.1, 0.68, bz, 0.06, 0.45, 1.0, crema);
+  for (const dz of [-0.5, 0.5]) {
+    k.caja(bx - 0.45, 0.82, bz + dz, 0.7, 0.22, 0.03, crema);
+    k.caja(bx + 0.55, 0.8, bz + dz, 0.8, 0.18, 0.03, crema);
+    k.caja(bx - 0.45, 0.86, bz + dz * 1.02, 0.2, 0.06, 0.01, mat(0x2f6fb3, { emissive: 0x1a4a8a, emissiveIntensity: 0.6 }));
+  }
+  k.obst.push({ x0: r.x0 + 0.4, x1: bx + 1.15, z0: bz - 0.55, z1: bz + 0.55 });
   // The headwall: white panel with a wood band, the monitor (green trace), gas outlets, the reading light.
   k.caja(r.x0 + 0.1, 1.45, bz, 0.08, 1.3, 2.6, blanco);
   k.caja(r.x0 + 0.12, 1.0, bz, 0.06, 0.12, 2.6, mat(C.roble));
@@ -665,9 +682,9 @@ function habitacionHospital(k: Kit, r: Rect, paciente: boolean): void {
   void paciente;
 }
 
-function p4(): Compartimento {
+function hospital(): Compartimento {
   const k = new Kit();
-  cascara(k, 4, { suelo: mat(0xe9eae8, { rough: 0.35 }), marco: 0xd0d4d8 });
+  cascara(k, "hospital", { suelo: mat(0xe9eae8, { rough: 0.35 }), marco: 0xd0d4d8 });
   const blanco = mat(0xf7f7f5, { rough: 0.5 });
   for (const [i, r] of HABITACIONES_HOSPITAL.entries()) habitacionHospital(k, r, i === 1);
   // East end of the south side: waiting area with sofas toward the window.
@@ -803,11 +820,10 @@ function aMundo(s: Suite, r: Rect): Rect {
   return { x0: s.x1 - r.x1, x1: s.x1 - r.x0, z0: s.z1 - r.z1, z1: s.z1 - r.z0 };
 }
 
-function residencia(id: "p5" | "p6"): Compartimento {
+function residencia(id: "residencia-a" | "residencia-b"): Compartimento {
   const k = new Kit();
   const t = tex();
-  const n = id === "p5" ? 5 : 6;
-  cascara(k, n, { suelo: mat(0xffffff, { map: t.nogalSuelo, rough: 0.5 }), techo: mat(0xf7f0e2), marco: 0x2a2420 });
+  cascara(k, id, { suelo: mat(0xffffff, { map: t.nogalSuelo, rough: 0.5 }), techo: mat(0xf7f0e2), marco: 0x2a2420 });
   // The corridor: the runner, wainscot, brass sconces, the cove light.
   k.bloque({ x0: PASILLO.x0, x1: PASILLO.x1, z0: -0.8, z1: 0.8 }, 0.004, 0.01, mat(0xffffff, { map: t.pasilloAlfombra, rough: 1 }));
   const oro = mat(0xc9a25a, { metal: 0.85, rough: 0.3 });
@@ -817,29 +833,27 @@ function residencia(id: "p5" | "p6"): Compartimento {
       k.bola(x, 2.1, z, 0.08, mat(0xfff0c8, { emissive: 0xffd890, emissiveIntensity: 1.4 }));
     }
   k.caja((PASILLO.x0 + PASILLO.x1) / 2, TECHO - 0.05, 0, PASILLO.x1 - PASILLO.x0, 0.04, 0.3, mat(0xfff2d0, { emissive: 0xffe0a0, emissiveIntensity: 0.25 }));
-  // The suites: drawn once and copied (one geometry, many rooms).
-  const plantilla = new Kit();
-  suiteLocal(plantilla, "x");
-  plantilla.cerrar();
+  // The suites (Berón 2026-12-18: «se entra por una puerta así se puede poner más detalles dentro»): from the corridor only
+  // their walls and closed doors; each door opens onto the suite's own compartment (suiteInterior), all alike for now.
+  const pared = mat(0xefe4d0, { rough: 0.8 });
+  const nogal = mat(C.nogal, { rough: 0.45 });
+  const finSur = id === "residencia-a" ? SALA_COMUN.x0 : X1;
+  k.muro(NUCLEO.x1, PASILLO.z0, X1, PASILLO.z0, TECHO, pared);
+  k.muro(NUCLEO.x1, PASILLO.z1, finSur, PASILLO.z1, TECHO, pared);
+  for (let x = NUCLEO.x1 + 0.6; x < X1; x += 1.4) for (const z of [PASILLO.z0 + 0.09, PASILLO.z1 - 0.09]) if (z < 0 || x < finSur) k.caja(x, 0.5, z, 1.1, 0.6, 0.02, mat(0xf7f0e2, { rough: 0.6 }));
   for (const s of suitesDe(id)) {
-    const g = plantilla.g.clone();
-    if (s.fila === "sur") g.position.set(s.x0, 0, s.z0);
-    else {
-      g.position.set(s.x1, 0, s.z1);
-      g.rotation.y = Math.PI;
-    }
-    k.g.add(g);
-    for (const r of plantilla.obst) k.obst.push(aMundo(s, r));
-    for (const c of plantilla.circ) {
-      const w = aMundo(s, { x0: c.x, x1: c.x, z0: c.z, z1: c.z });
-      k.circ.push({ x: w.x0, z: w.z0, r: c.r });
-    }
-    // The name plate by the door, on the corridor side.
     const lado = s.fila === "sur" ? -1 : 1;
-    letrero(k, `${s.numero} · ${s.residente}`, s.puerta.x + (s.fila === "sur" ? 1.2 : -1.2), 1.55, s.puerta.z + lado * 0.09, 0.9, 0.18, s.fila === "sur" ? Math.PI : 0, "#2a2420", "#d9b779");
+    const z = s.puerta.z + lado * 0.085;
+    // The door: walnut leaf with two raised panels, its brass architrave, lever and number.
+    k.caja(s.puerta.x, 1.1, z, 1.0, 2.2, 0.03, nogal);
+    for (const y of [0.6, 1.55]) k.caja(s.puerta.x, y, z + lado * 0.02, 0.72, 0.7, 0.01, mat(0x4a2f1f, { rough: 0.5 }));
+    k.caja(s.puerta.x, 2.26, z, 1.24, 0.12, 0.04, oro);
+    for (const d of [-0.56, 0.56]) k.caja(s.puerta.x + d, 1.13, z, 0.08, 2.26, 0.04, oro);
+    k.caja(s.puerta.x + 0.36, 1.05, z + lado * 0.04, 0.14, 0.03, 0.03, oro);
+    letrero(k, `${s.numero} · ${s.residente}`, s.puerta.x + (s.fila === "sur" ? 1.2 : -1.2), 1.55, z + lado * 0.01, 0.9, 0.18, s.fila === "sur" ? Math.PI : 0, "#2a2420", "#d9b779");
   }
   // The west party wall of the first suites against the core is the core itself; the 5's common room.
-  if (id === "p5") {
+  if (id === "residencia-a") {
     const r = SALA_COMUN;
     k.muro(r.x0, r.z0, r.x0, r.z1, TECHO, mat(0xefe4d0, { rough: 0.8 }));
     k.muro(r.x0, r.z0, r.x1, r.z0, TECHO, mat(0xefe4d0, { rough: 0.8 }), [[1.5, 4.5]]);
@@ -852,24 +866,118 @@ function residencia(id: "p5" | "p6"): Compartimento {
   }
   return {
     kit: k.cerrar(),
-    personas: id === "p5" ? [{ nombre: "Kushal", x: suitesDe("p5")[1]!.x1 - 1.0, z: suitesDe("p5")[1]!.z1 - 6.2, yaw: Math.PI / 2, pose: "sit" }] : [{ nombre: "Maite", x: 4, z: 0, yaw: Math.PI / 2, pose: "stand" }],
+    personas: id === "residencia-a" ? [{ nombre: "Kushal", x: (SALA_COMUN.x0 + SALA_COMUN.x1) / 2 + 1, z: 4.0, yaw: 0, pose: "sit" }] : [{ nombre: "Maite", x: 4, z: 0, yaw: Math.PI / 2, pose: "stand" }],
     lugares: [
-      { id: `pasillo-${id}`, label: `Residencia ${id === "p5" ? "A" : "B"}: pasillo`, desc: `El pasillo de 2,4 m con alfombra, apliques de latón y ${suitesDe(id).length} suites${id === "p5" ? " y la sala común" : ""}`, x: 0, z: 0, r: 4, ve: { x: NUCLEO.x1 + 1.2, z: 0, yaw: -Math.PI / 2 } },
-      ...suitesDe(id).map((s) => ({ id: `suite-${s.numero}`, label: `Suite ${s.numero} · ${s.residente}`, desc: "Clásica de lujo: lámpara de araña, techo artesonado, cortinas pesadas, cama con cabecero capitoné y baño con bañera exenta", x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, r: 3, ve: s.fila === "sur" ? { x: s.x0 + 4.6, z: s.z0 + 4.0, yaw: Math.PI - 0.5 } : { x: s.x1 - 4.6, z: s.z1 - 4.0, yaw: -0.5 } })),
+      { id: `pasillo-${id}`, label: `Residencia ${id === "residencia-a" ? "A" : "B"}: pasillo`, desc: `El pasillo de 2,4 m con alfombra, apliques de latón y ${suitesDe(id).length} suites${id === "residencia-a" ? " y la sala común" : ""}`, x: 0, z: 0, r: 4, ve: { x: NUCLEO.x1 + 1.2, z: 0, yaw: -Math.PI / 2 } },
+      ...suitesDe(id).map((s) => ({ id: `suite-${s.numero}`, label: `Suite ${s.numero} · ${s.residente}`, desc: "Clásica de lujo, se entra por su puerta: lámpara de araña, techo artesonado, cortinas pesadas, cama con cabecero capitoné y baño con bañera exenta", x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, r: 3, ve: anteSuite(s) })),
     ],
     animales: [],
     luz: { cielo: 0xfff0d8, suelo: 0x8a6a50, fuerza: 1.0, fondo: 0xe6dccb },
   };
 }
 
+/** Where she stands in the corridor before a suite's door (facing it). */
+export const anteSuite = (s: Suite): { x: number; z: number; yaw: number } => (s.fila === "sur" ? { x: s.puerta.x, z: s.puerta.z - 0.8, yaw: Math.PI } : { x: s.puerta.x, z: s.puerta.z + 0.8, yaw: 0 });
+/** A suite's own compartment, local frame (x 0–8,5 east, z 0–8,8 from the corridor wall to the facade): its door. */
+export const PUERTA_SUITE = { x: 1.25, z: 0 } as const;
+export const DENTRO_SUITE = { x: PUERTA_SUITE.x, z: 1.0, yaw: Math.PI } as const;
+
+/** Inside a suite (one for all, Berón 2026-12-18 «las suites son iguales de momento»): the classic luxury room of the
+ * photo, its closed door to the corridor, its own walls, ceiling and the window wall to the city. */
+function suiteInterior(): Compartimento {
+  const k = new Kit();
+  const W = 8.5;
+  const D = 8.8;
+  k.caja(W / 2, -0.16, D / 2, W + 0.4, 0.3, D + 0.4, mat(C.blanco, { rough: 0.6 }));
+  k.bloque({ x0: 0, x1: W, z0: 0, z1: D }, TECHO, TECHO + 0.1, mat(0xf7f0e2, { rough: 0.9 }));
+  suiteLocal(k, "Suite");
+  const pared = mat(0xefe4d0, { rough: 0.8 });
+  k.muro(0, 0, 0, D, TECHO, pared);
+  // The closed door in its gap (the way out: the orange button by it), brass architrave and lever.
+  k.caja(PUERTA_SUITE.x, 1.1, 0.06, 1.0, 2.2, 0.04, mat(C.nogal, { rough: 0.45 }), true);
+  for (const y of [0.6, 1.55]) k.caja(PUERTA_SUITE.x, y, 0.09, 0.72, 0.7, 0.01, mat(0x4a2f1f, { rough: 0.5 }));
+  const oro = mat(0xc9a25a, { metal: 0.85, rough: 0.3 });
+  k.caja(PUERTA_SUITE.x, 2.26, 0.09, 1.24, 0.12, 0.04, oro);
+  k.caja(PUERTA_SUITE.x - 0.36, 1.05, 0.12, 0.14, 0.03, 0.03, oro);
+  // The window wall of the facade (the city beyond), the cornice and skirting all round.
+  k.cristal(0, D, W, D, TECHO, 1.4, 0x2a2420);
+  const moldura = mat(0xf7f0e2, { rough: 0.6 });
+  k.caja(0.1, TECHO - 0.08, D / 2, 0.06, 0.16, D, moldura);
+  k.caja(W / 2, TECHO - 0.08, 0.1, W, 0.16, 0.06, moldura);
+  for (let z = 4; z < D - 0.4; z += 1.2) k.caja(0.09, 0.55, z + 0.5, 0.02, 0.7, 1.0, moldura);
+  // Two wall sconces by the bed and a console with a mirror at the entry.
+  k.caja(0.3, 0.8, 1.0 + 2.6, 0.4, 0.05, 0.9, mat(C.nogal));
+  k.caja(0.08, 1.6, 3.6, 0.02, 0.9, 0.7, mat(0xdfe8ec, { metal: 0.9, rough: 0.05 }));
+  return {
+    kit: k.cerrar(),
+    personas: [],
+    lugares: [],
+    animales: [],
+    fuera: (x, z) => x > 0.25 && x < W - 0.25 && z > 0.25 && z < D - 0.25,
+    luz: { cielo: 0xfff0d8, suelo: 0x8a6a50, fuerza: 1.0, fondo: 0xe6dccb },
+  };
+}
+
+// ── P1: the restaurant, with the building's big windows (Berón 2026-12-18) ───────────────────────────────────────────
+
+/** The restaurant's centre on its floor (its island kitchen in the middle). */
+export const RESTAURANTE = { x: 2, z: 0 } as const;
+
+function restauranteCasa(): Compartimento {
+  const k = new Kit();
+  cascara(k, "restaurante", { suelo: mat(0x8a6a48, { rough: 0.6 }), techo: mat(0xf1e9da, { rough: 0.9 }), marco: 0x1a1a1a });
+  const r = dibujarRestaurante({ ventanales: true });
+  r.position.set(RESTAURANTE.x, 0.004, RESTAURANTE.z);
+  k.g.add(r);
+  // Its solids: the counter band (its staff gap on the +X end), the cooking line and the back counters, the tables.
+  const X = RESTAURANTE.x;
+  const b = ISLA.banda;
+  for (const q of [
+    { x0: -ISLA.hx, x1: ISLA.hx, z0: -ISLA.hz, z1: -ISLA.hz + b },
+    { x0: -ISLA.hx, x1: ISLA.hx, z0: ISLA.hz - b, z1: ISLA.hz },
+    { x0: -ISLA.hx, x1: -ISLA.hx + b, z0: -ISLA.hz, z1: ISLA.hz },
+    { x0: ISLA.hx - b, x1: ISLA.hx, z0: -ISLA.hz, z1: ISLA.hueco.z0 },
+    { x0: ISLA.hx - b, x1: ISLA.hx, z0: ISLA.hueco.z1, z1: ISLA.hz },
+    { x0: -2.8, x1: 1.8, z0: -0.4, z1: 0.4 },
+  ])
+    k.obst.push({ x0: q.x0 + X, x1: q.x1 + X, z0: q.z0, z1: q.z1 });
+  for (const [x, z] of MESAS) k.circ.push({ x: x + X, z, r: 1.05 });
+  // Olive trees and planters along the glass (the photos' green).
+  for (const z of [-8.6, 8.6]) for (let x = -12; x < 18; x += 6) k.maceta(x, z, 1.4);
+  const personas: Persona[] = [
+    { nombre: "Chef", x: X - 0.8, z: -0.75, yaw: 0, pose: "stand-hands" },
+    { nombre: "Cocinera", x: X + 0.8, z: 0.75, yaw: Math.PI, pose: "stand-hands" },
+    ...MESAS.slice(0, 8).map(([x, z], i) => {
+      const a = 0.4 + (i % 3) * ((2 * Math.PI) / 3);
+      return { nombre: `Comensal ${i + 1}`, x: x + X + Math.cos(a) * 0.85, z: z + Math.sin(a) * 0.85, yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), pose: "sit" };
+    }),
+  ];
+  return {
+    kit: k.cerrar(),
+    personas,
+    lugares: [
+      { id: "barra", label: "Restaurante: la barra", desc: "La barra de mármol y roble estriado con los taburetes de terciopelo; la cocina en el centro", x: X, z: -ISLA.hz - 0.9, r: 2, ve: { x: X, z: -ISLA.hz - 1.4, yaw: Math.PI } },
+      { id: "cocina", label: "Restaurante: la cocina (centro)", desc: "Dentro de la barra: inducción y plancha bajo la campana, horno mixto, salamandra, cajones refrigerados", x: X, z: -1.1, r: 2, ve: { x: X + ISLA.hx - 1.6, z: 0, yaw: Math.PI / 2 } },
+      { id: "comedor", label: "Restaurante: el comedor", desc: "Mesas redondas con mantel y sillones de terciopelo ante los grandes ventanales", x: X + 3.5, z: 4.6, r: 3, ve: { x: 15, z: 3, yaw: Math.PI / 2 + 0.3 } },
+    ],
+    animales: [],
+    luz: { cielo: 0xfff3e0, suelo: 0x6b5a48, fuerza: 1.0, fondo: 0xd9cfbf },
+  };
+}
+
+/** The ring in the basement is drawn by the ring's own building (edificio-combate): here only its place in the list. */
+function ringSotano(): Compartimento {
+  return { kit: new Kit(), personas: [], lugares: [], animales: [], luz: { cielo: 0x404050, suelo: 0x101014, fuerza: 0.5, fondo: 0x050507 } };
+}
+
 // ── P7: the gym (the dark strength room, the treadmills at the window, the glass atrium with its tree) ─────────────
 
 export const ATRIO = { x: 11, z: -1, r: 3.4 } as const;
 
-function p7(): Compartimento {
+function gimnasio(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 7, { suelo: mat(0xffffff, { map: t.parquet, rough: 0.6 }), techo: mat(0x1d1f22) });
+  cascara(k, "gimnasio", { suelo: mat(0xffffff, { map: t.parquet, rough: 0.6 }), techo: mat(0x1d1f22) });
   // Strength room (west, x < 3): rubber floor, power racks, benches, dumbbells, plate trees, pendant lights.
   k.bloque({ x0: NUCLEO.x1, x1: 3, z0: Z0, z1: Z1 }, 0, 0.012, mat(C.goma, { rough: 1 }));
   const negro = mat(0x111214, { metal: 0.6, rough: 0.4 });
@@ -965,10 +1073,10 @@ function p7(): Compartimento {
 
 // ── P8: the yoga shala (wood, the window to the forest, mats and bolsters, plants and candles, carved panels) ──────
 
-function p8(): Compartimento {
+function yoga(): Compartimento {
   const k = new Kit();
   const t = tex();
-  cascara(k, 8, { suelo: mat(0xffffff, { map: t.parquet, rough: 0.55 }), techo: mat(0xe6d6bc), marco: 0x6e4a2e });
+  cascara(k, "yoga", { suelo: mat(0xffffff, { map: t.parquet, rough: 0.55 }), techo: mat(0xe6d6bc), marco: 0x6e4a2e });
   // Wooden beams and a carved lattice band on the ceiling.
   for (let x = -14; x < 19; x += 3) k.caja(x, TECHO - 0.15, 0, 0.22, 0.3, 20, mat(0x8a5a2e));
   for (const z of [-5, 0, 5]) k.caja(2, TECHO - 0.12, z, 34, 0.22, 0.18, mat(0x8a5a2e));
@@ -1013,6 +1121,25 @@ function p8(): Compartimento {
   for (let i = 0; i < 8; i++) k.caja(-13.6, 0.05 + i * 0.1, 8.2, 0.3, 0.1, 0.22, mat(0x6a4fb3 + i * 0x020202));
   // Wall sconces on the core wall.
   for (const z of [-3.3, 2.7]) k.caja(NUCLEO.x1 + 0.08, 2.0, z, 0.08, 0.3, 0.12, mat(0xfff0c8, { emissive: 0xffd890, emissiveIntensity: 1.2 }));
+  // The teacher's low altar of carved teak under the forest window (the photos): candles in clusters, a brass bowl,
+  // flowers; a carved wooden screen behind it, and big leafy plants (monstera, ficus) in baskets round the room.
+  const teca = mat(0x7a4a26, { rough: 0.6 });
+  const vela = mat(0xfff4e0, { emissive: 0xffc070, emissiveIntensity: 1.5 });
+  k.caja(16.2, 0.2, 0, 0.7, 0.4, 3.2, teca, true);
+  for (let i = 0; i < 14; i++) k.cil(16.0 + (i % 3) * 0.18, 0.4, -1.3 + i * 0.2, 0.035 + (i % 2) * 0.015, 0.08 + (i % 4) * 0.05, vela);
+  k.cil(16.3, 0.4, 0.1, 0.16, 0.08, mat(C.laton, { metal: 0.9, rough: 0.3 }), false, 0.2);
+  for (let i = 0; i < 5; i++) k.bola(16.4, 0.5 + (i % 2) * 0.05, -0.8 + i * 0.4, 0.07, mat([0xf4a6b8, 0xffffff, 0xf2c14e][i % 3]!));
+  const celosia = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.4), mat(0xffffff, { map: t.tallado, rough: 0.8, side: THREE.DoubleSide }));
+  celosia.position.set(17.3, 1.6, 0);
+  celosia.rotation.y = -Math.PI / 2;
+  k.g.add(celosia);
+  k.caja(17.32, 2.85, 0, 0.1, 0.1, 3.6, teca);
+  for (const [x, z] of [[-13.6, -8.4], [-13.6, 8.4], [17.8, -8.4], [17.8, 8.4], [2, -8.4], [8, 8.4]] as const) {
+    k.cil(x, 0, z, 0.32, 0.45, mat(0xb89a6a, { rough: 1 }), true, 0.38);
+    for (let i = 0; i < 9; i++) k.hoja(x + Math.cos(i * 2.4) * 0.35, 0.8 + (i % 3) * 0.35, z + Math.sin(i * 2.4) * 0.35, 0.3, i % 2 ? C.hoja : C.hoja3);
+  }
+  // Candles in glass on the floor by every second mat (the plants-and-candles photo).
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j += 2) k.cil(-8 + i * 6 + 1.15, 0, -6 + j * 3 + 0.25, 0.05, 0.1, vela);
   return {
     kit: k.cerrar(),
     personas: [
@@ -1134,10 +1261,13 @@ function exterior(): Compartimento {
   const losa = mat(C.blanco, { rough: 0.6 });
   const vidrio = mat(0x5f7a88, { opacity: 0.55, rough: 0.05, metal: 0.4 });
   const dentro = mat(0xf0d8a8, { emissive: 0xffd08a, emissiveIntensity: 0.35 });
-  for (let n = 0; n <= 9; n++) {
-    const y = n * ALTO;
+  for (const p of PLANTAS) {
+    if (p.n < 0) continue;
+    const n = p.n;
+    const y = alturaPlanta(p.id);
     k.caja(0, y - 0.16, 0, X1 - X0 + (n ? 2 * VUELO : 0), 0.3, Z1 - Z0 + (n ? 2 * VUELO : 0), losa);
-    if (n === 9) break;
+    if (p.id === "cubierta") break;
+    const TECHO = techoDe(p.id);
     k.caja(0, y + TECHO / 2, 0, X1 - X0 - 0.2, TECHO - 0.1, Z1 - Z0 - 0.2, vidrio);
     k.caja(1.5, y + 0.9, 0, X1 - X0 - 4, 0.6, Z1 - Z0 - 1, dentro);
     for (let x = X0 + 1.5; x < X1; x += 1.5) for (const z of [Z0 + 0.05, Z1 - 0.05]) k.caja(x, y + TECHO / 2, z, 0.06, TECHO, 0.06, mat(C.negro, { metal: 0.6 }));
@@ -1163,9 +1293,10 @@ function exterior(): Compartimento {
     }
   }
   // The core in stone over the roof, the roof garden's sail and panels (seen from the street).
-  k.bloque({ x0: X0, x1: NUCLEO.x1, z0: Z0, z1: Z1 }, 0, 9 * ALTO + TECHO, mat(C.travertino, { rough: 0.8 }));
-  k.bloque({ x0: -14, x1: 9, z0: Z0 + 0.6, z1: Z1 - 0.6 }, 9 * ALTO, 9 * ALTO + 0.03, mat(0xffffff, { map: t.cesped }));
-  for (let i = 0; i < 5; i++) k.caja(11 + i * 1.6, 9 * ALTO + 0.8, 0, 1.5, 0.04, 16, mat(0x1d2f4a, { metal: 0.4 }));
+  const ROOF = alturaPlanta("cubierta");
+  k.bloque({ x0: X0, x1: NUCLEO.x1, z0: Z0, z1: Z1 }, 0, ROOF + TECHO, mat(C.travertino, { rough: 0.8 }));
+  k.bloque({ x0: -14, x1: 9, z0: Z0 + 0.6, z1: Z1 - 0.6 }, ROOF, ROOF + 0.03, mat(0xffffff, { map: t.cesped }));
+  for (let i = 0; i < 5; i++) k.caja(11 + i * 1.6, ROOF + 0.8, 0, 1.5, 0.04, 16, mat(0x1d2f4a, { metal: 0.4 }));
   // The building is solid from outside (its walls): the street door is the way in.
   k.obst.push({ x0: X0 - 0.1, x1: X1 + 0.1, z0: Z0 - 0.1, z1: Z1 + 0.1 });
   // The entrance canopy and its brass name.
@@ -1175,7 +1306,7 @@ function exterior(): Compartimento {
     kit: k.cerrar(),
     personas: [{ nombre: "Paseante", x: -10, z: 22.6, yaw: 0, pose: "sit" }],
     lugares: [
-      { id: "exterior", label: "Exterior: la torre de terrazas", desc: "Torre de cristal de nueve plantas con terrazas voladas de 3 m llenas de jardín (como el Bosco Verticale), núcleo de piedra y cubierta con paneles", x: 0, z: 24, r: 10, ve: { x: 6, z: 39, yaw: 0.1 } },
+      { id: "exterior", label: "Exterior: la torre de terrazas", desc: "Torre de cristal de diez plantas sobre el ring del sótano con terrazas voladas de 3 m llenas de jardín (como el Bosco Verticale), núcleo de piedra y cubierta con paneles", x: 0, z: 24, r: 10, ve: { x: 6, z: 39, yaw: 0.1 } },
     ],
     animales: [],
     fuera: (x, z) => x > PARCELA.x0 + 0.5 && x < PARCELA.x1 - 0.5 && z > PARCELA.z0 + 0.5 && z < PARCELA.z1 - 0.5,
@@ -1183,8 +1314,23 @@ function exterior(): Compartimento {
   };
 }
 
-export type CompartimentoId = PlantaId | "exterior";
-const CONSTRUCTORES: Record<CompartimentoId, () => Compartimento> = { exterior, p0, p1, p2, p3, p4, p5: () => residencia("p5"), p6: () => residencia("p6"), p7, p8, cubierta };
+export type CompartimentoId = PlantaId | "exterior" | "suite";
+const CONSTRUCTORES: Record<CompartimentoId, () => Compartimento> = {
+  exterior,
+  ring: ringSotano,
+  calle,
+  restaurante: restauranteCasa,
+  granja,
+  huerto,
+  gatos,
+  hospital,
+  "residencia-a": () => residencia("residencia-a"),
+  "residencia-b": () => residencia("residencia-b"),
+  gimnasio,
+  yoga,
+  cubierta,
+  suite: suiteInterior,
+};
 export const construir = (id: CompartimentoId): Compartimento => CONSTRUCTORES[id]();
 
 // ── The view out of the windows: the city of Manaus and the forest round it (one panorama) ─────────────────────────

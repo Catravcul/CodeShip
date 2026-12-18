@@ -158,7 +158,6 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
     case "s1-polo":
     case "s1-lengai":
     case "edificio-ring":
-    case "edificio-casa":
     case "s2-planta":
     case "s2-fondo":
       fijarEscenaSuelta(e.carga);

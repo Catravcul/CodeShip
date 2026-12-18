@@ -51,11 +51,11 @@ export const PLACA = {
 /** El núcleo (ascensores y escalera) en el extremo oeste, a todo el fondo. */
 export const NUCLEO = { x0: -19, x1: -15 } as const;
 
-export type PlantaId = "p0" | "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7" | "p8" | "cubierta";
-export type SalaId = "vestibulo" | "perros" | "granja" | "invernadero" | "huerto" | "gatos" | "hospital" | "residencia" | "sala-comun" | "gimnasio" | "yoga" | "agility" | "energia";
+export type PlantaId = "ring" | "calle" | "restaurante" | "granja" | "huerto" | "gatos" | "hospital" | "residencia-a" | "residencia-b" | "gimnasio" | "yoga" | "cubierta";
+export type SalaId = "ring" | "restaurante" | "vestibulo" | "perros" | "granja" | "invernadero" | "huerto" | "gatos" | "hospital" | "residencia" | "sala-comun" | "gimnasio" | "yoga" | "agility" | "energia";
 
 /** Lo que Berón pidió que tenga (la prueba de inventario lo vigila). */
-export const PEDIDO: readonly SalaId[] = ["granja", "huerto", "hospital", "residencia", "perros", "gatos", "yoga", "gimnasio"];
+export const PEDIDO: readonly SalaId[] = ["ring", "restaurante", "granja", "huerto", "hospital", "residencia", "perros", "gatos", "yoga", "gimnasio"];
 
 /** Su papel en el macrocosmos (propuesta: Berón decide en el hilo del macrocosmos). */
 export interface Macro {
@@ -72,21 +72,25 @@ export interface Planta {
   readonly salas: readonly SalaId[];
   readonly macro: Dato<Macro>;
   readonly fuente: string;
+  /** Floor to floor (m), when not the building's 4,2 (the restaurant's tall room; the ring's 16 m hall). */
+  readonly alto?: number;
 }
 
 const macro = (rol: Macro["rol"], que: string): Dato<Macro> => ({ v: { rol, que }, etiqueta: "propuesta" });
 
 export const PLANTAS: readonly Planta[] = [
-  { id: "p0", n: 0, nombre: "Vestíbulo y acogida de perros", desc: "Recepción, y el parque de los perros: césped, piscina en forma de hueso, sus suites con frente de vidrio y una caseta", salas: ["vestibulo", "perros"], macro: macro("cuartel", "Fauna en forma humana, guerreros de nivel 1"), fuente: FUENTES.battersea },
-  { id: "p1", n: 1, nombre: "Granja vertical", desc: "Bastidores de 8 bandejas bajo LED morado, como AeroFarms; tanques de solución nutritiva", salas: ["granja"], macro: macro("recursos", "Alimento"), fuente: FUENTES.aerofarms },
-  { id: "p2", n: 2, nombre: "Invernadero y huerto", desc: "Dentro, canales hidropónicos NFT con lechugas; fuera, en la terraza, el huerto en tierra con sus bancales y carteles", salas: ["invernadero", "huerto"], macro: macro("recursos", "Alimento"), fuente: FUENTES.nft },
-  { id: "p3", n: 3, nombre: "Acogida de gatos", desc: "Suelo de césped, repisas y puentes en las paredes, árboles rascadores, casitas de madera y hamacas", salas: ["gatos"], macro: macro("cuartel", "Fauna en forma humana, guerreros de nivel 1"), fuente: FUENTES.isfm },
-  { id: "p4", n: 4, nombre: "Hospital", desc: "Control de enfermería y cuatro habitaciones luminosas con ventanal, cama eléctrica, cabecero con monitor y sillón", salas: ["hospital"], macro: macro("curacion", "Devuelve la energía a los guerreros tras la guerra"), fuente: FUENTES.fgi },
-  { id: "p5", n: 5, nombre: "Residencia A", desc: "Pasillo con siete suites clásicas (lámpara de araña, molduras, cortinas pesadas) y la sala común", salas: ["residencia", "sala-comun"], macro: macro("suministro", "Tope de tropas"), fuente: FUENTES.hotel },
-  { id: "p6", n: 6, nombre: "Residencia B", desc: "Pasillo con ocho suites clásicas", salas: ["residencia"], macro: macro("suministro", "Tope de tropas"), fuente: FUENTES.hotel },
-  { id: "p7", n: 7, nombre: "Gimnasio", desc: "Zona de fuerza oscura con jaulas y discos, fila de cintas ante el ventanal y un patio de cristal con su árbol", salas: ["gimnasio"], macro: macro("entrenamiento", "Entrena guerreros de nivel 2"), fuente: FUENTES.hotel },
-  { id: "p8", n: 8, nombre: "Shala de yoga", desc: "Tarima de madera, ventanal al bosque, esterillas con cojines, plantas y velas, paneles de madera tallada y pared de cuerdas", salas: ["yoga"], macro: macro("avance", "Hechizos y concentración"), fuente: FUENTES.iyengar },
-  { id: "cubierta", n: 9, nombre: "Cubierta", desc: "Terraza de agility de los perros (vallas, túnel, eslalon, rampa) bajo un toldo, paneles solares y colmenas", salas: ["agility", "energia"], macro: macro("recursos", "Energía"), fuente: FUENTES.agility },
+  { id: "ring", n: -1, nombre: "El ring (sótano)", desc: "Bajo la plaza: el octágono de MMA a tamaño real con sus gradas, sus focos y sus pantallas (Berón 2026-12-18: «el ring irá bajo suelo»)", salas: ["ring"], macro: macro("entrenamiento", "Combates amistosos: la arena de las guerras de juego"), fuente: "UFC Octagon (Wikipedia, «Mixed martial arts cage»); docs/design/ring-combate.md", alto: 17 },
+  { id: "calle", n: 0, nombre: "Vestíbulo y acogida de perros", desc: "Recepción, y el parque de los perros: césped, piscina en forma de hueso, sus suites con frente de vidrio y una caseta", salas: ["vestibulo", "perros"], macro: macro("cuartel", "Fauna en forma humana, guerreros de nivel 1"), fuente: FUENTES.battersea },
+  { id: "restaurante", n: 1, nombre: "Restaurante", desc: "La barra con la cocina en el centro, mesas redondas con mantel y sillones de terciopelo, y grandes ventanales como el resto del edificio (Berón 2026-12-18)", salas: ["restaurante"], macro: macro("recursos", "Comidas: la energía de las tropas"), fuente: "docs/design/ring-combate.md (el restaurante del ring, aquí con ventanales)", alto: 5 },
+  { id: "granja", n: 2, nombre: "Granja vertical", desc: "Bastidores de 8 bandejas bajo LED morado, como AeroFarms; tanques de solución nutritiva", salas: ["granja"], macro: macro("recursos", "Alimento"), fuente: FUENTES.aerofarms },
+  { id: "huerto", n: 3, nombre: "Invernadero y huerto", desc: "Dentro, canales hidropónicos NFT con lechugas; fuera, en la terraza, el huerto en tierra con sus bancales y carteles", salas: ["invernadero", "huerto"], macro: macro("recursos", "Alimento"), fuente: FUENTES.nft },
+  { id: "gatos", n: 4, nombre: "Acogida de gatos", desc: "Suelo de césped, repisas y puentes en las paredes, árboles rascadores, casitas de madera y hamacas", salas: ["gatos"], macro: macro("cuartel", "Fauna en forma humana, guerreros de nivel 1"), fuente: FUENTES.isfm },
+  { id: "hospital", n: 5, nombre: "Hospital", desc: "Control de enfermería y cuatro habitaciones luminosas con ventanal, cama eléctrica, cabecero con monitor y sillón", salas: ["hospital"], macro: macro("curacion", "Devuelve la energía a los guerreros tras la guerra"), fuente: FUENTES.fgi },
+  { id: "residencia-a", n: 6, nombre: "Residencia A", desc: "Pasillo con siete suites clásicas (lámpara de araña, molduras, cortinas pesadas) y la sala común", salas: ["residencia", "sala-comun"], macro: macro("suministro", "Tope de tropas"), fuente: FUENTES.hotel },
+  { id: "residencia-b", n: 7, nombre: "Residencia B", desc: "Pasillo con ocho suites clásicas", salas: ["residencia"], macro: macro("suministro", "Tope de tropas"), fuente: FUENTES.hotel },
+  { id: "gimnasio", n: 8, nombre: "Gimnasio", desc: "Zona de fuerza oscura con jaulas y discos, fila de cintas ante el ventanal y un patio de cristal con su árbol", salas: ["gimnasio"], macro: macro("entrenamiento", "Entrena guerreros de nivel 2"), fuente: FUENTES.hotel },
+  { id: "yoga", n: 9, nombre: "Shala de yoga", desc: "Tarima de madera, ventanal al bosque, esterillas con cojines, plantas y velas, paneles de madera tallada y pared de cuerdas", salas: ["yoga"], macro: macro("avance", "Hechizos y concentración"), fuente: FUENTES.iyengar },
+  { id: "cubierta", n: 10, nombre: "Cubierta", desc: "Terraza de agility de los perros (vallas, túnel, eslalon, rampa) bajo un toldo, paneles solares y colmenas", salas: ["agility", "energia"], macro: macro("recursos", "Energía"), fuente: FUENTES.agility },
 ];
 
 /** Quién vive en cada suite, del reparto de personajes (santuarios-canon/personajes). Berón aún decide si cada una se decora según su residente: pendientes). */

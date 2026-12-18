@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-18
+- **La Casa Santuario y el ring, un solo edificio** (Berón: «el edificio es el mismo que el ring… fusiónalos… el ring irá bajo suelo y el restaurante tendrá grandes ventanas»): el ring es el sótano (el ascensor baja 17 m y sube al vestíbulo; con la historia despierta allí), el restaurante es la planta 1 con los ventanales de la torre; cada suite se abre por su puerta a su propio interior; cama de hospital eléctrica y altar de velas del yoga rehechos según las fotos. [casa-santuario.md](docs/design/casa-santuario.md)
+
 ## 2026-12-17
 - **Familias con su padre y sus crías reales** (Berón: «algunas familias no tenían padre o no tenían hijo… el número medio redondeado de crías»): en la sabana recreada el padre que no vive en casa ya está en el escenario (cerca, como el toro de ñu o el hipopótamo macho, o de ronda, como el toro elefante y el macho de jirafa) y en la ventana Fauna; las crías siguen la media real de cada especie (el guepardo, 4 cachorros). [sabana-lengai.md](docs/design/sabana-lengai.md)
 - **El polo: cada familia con su padre y sus crías** (Berón: «algunas familias no tenían padre o no tenían hijo»): la pareja de araos, gaviotas y zorros es madre y padre; cada familia de morsas y belugas tiene su padre entre los machos aparte; la jorobada, su padre nómada; la Info de la ventana Fauna dice quién es el padre de cada familia y dónde está; las crías siguen la media real de cada especie (gaviota marfil 2, zorro 5). [polo.md](docs/design/polo.md#cada-familia-con-su-padre-y-sus-crías-2026-12-17-2103)

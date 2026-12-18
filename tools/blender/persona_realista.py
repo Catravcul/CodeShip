@@ -457,6 +457,19 @@ def sculpt(body, eyes, P):
         c = cen + (c - cen) * k + np.array([0, back, 0])
         e.data.vertices.foreach_set("co", c.ravel())
         e.data.update()
+        if P.get("lidsOver"):
+            # moved lids must not sink into the eyeball: whatever did is laid over it, keeping its order in depth
+            cen = (c.min(0) + c.max(0)) / 2
+            r = float(np.linalg.norm(c - cen, axis=1).max())
+            co = np.array([tuple(v.co) for v in me.vertices])
+            off = co - cen
+            d = np.linalg.norm(off, axis=1)
+            lo, hi = r - 0.007, r + 0.0025
+            inside = (d > lo) & (d < hi) & (off[:, 1] < -0.25 * r)
+            new = r + 0.0004 + (d - lo) / (hi - lo) * 0.0021
+            co[inside] = cen + off[inside] * (new[inside] / d[inside])[:, None]
+            me.vertices.foreach_set("co", co.ravel())
+            me.update()
 
 
 def face_to_head(body):
@@ -760,15 +773,15 @@ def paint_skin(body, eyes, P):
         bx_, bz_ = L["corner"][0] + P.get("foldOut", 0.011), L["corner"][2] - P.get("foldDown", 0.004)
         t_ = np.clip((az_ - Z) / (az_ - bz_), 0, 1)
         fx_ = ax_ + (bx_ - ax_) * t_ ** 0.7 + 0.003 * np.sin(np.pi * t_)
-        fold = np.exp(-((AX - fx_) / (0.0024 + 0.0022 * t_)) ** 2) * soft(Z - az_, 0.006) * np.clip(1.15 - t_, 0, 1) ** 0.6 * soft(bz_ - Z, 0.004) * front
+        fold = np.exp(-((AX - fx_) / (0.0042 + 0.0030 * t_)) ** 2) * soft(Z - az_, 0.006) * np.clip(1.15 - t_, 0, 1) ** 0.6 * soft(bz_ - Z, 0.004) * front
         over(fold, 0x8a4e3c, P["fold"])
     if P.get("crow"):
         # smiling eyes: fine lines fanning out from the outer corners and a soft crease under the lids
-        for q, (dz0, sl) in enumerate(((0.0045, 0.45), (0.0005, 0.08), (-0.0035, -0.30), (-0.0070, -0.62))):
-            u = (AX - ex - 0.0185) / 0.015
-            line = np.exp(-((Z - (ez + dz0 + sl * (AX - ex - 0.0185))) / 0.00075) ** 2) * soft(-u, 0.25) * np.clip(1 - u, 0, 1)
-            over(line * (Y < -0.05), 0x8f5a46, P["crow"])
-        bag = np.exp(-((Z - (ez - 0.0125 + 14 * (AX - ex) ** 2)) / 0.0014) ** 2) * soft(np.abs(AX - ex) - 0.013, 0.008) * front
+        for dz0, sl in ((0.0015, 0.10), (-0.0040, -0.40)):
+            u = (AX - ex - 0.0185) / 0.013
+            line = np.exp(-((Z - (ez + dz0 + sl * (AX - ex - 0.0185))) / 0.0017) ** 2) * soft(-u, 0.4) * np.clip(1 - u, 0, 1)
+            over(line * (Y < -0.05), 0xa86a4c, P["crow"])
+        bag = np.exp(-((Z - (ez - 0.0125 + 14 * (AX - ex) ** 2)) / 0.0024) ** 2) * soft(np.abs(AX - ex) - 0.013, 0.008) * front
         over(bag, 0x9a6250, 0.8 * P["crow"])
     if P.get("stubble"):
         # a shaven beard's shadow: jaw, chin and upper lip
@@ -984,9 +997,11 @@ def curls(bvh, P):
     rng = np.random.default_rng(P.get("curlSeed", 5))
     side = P.get("curlSide", -0.5)
     low = P.get("curlLow", 1.705)                             # under this the hair is cropped: no curls
+    tidy = P.get("curlTidy", 0.0)                             # 0 tousled … 1 combed: locks side by side, waving together
     verts, faces, uvs = [], [], []
     n, steps = P.get("curls", 260), 20
     made = tries = 0
+    locks = []
     while made < n and tries < n * 12:
         tries += 1
         # roots spread evenly over the top (a low-discrepancy sequence), each a little off its place
@@ -1003,23 +1018,23 @@ def curls(bvh, P):
         size = max(0.24, size * (1 - 0.6 * smoothstep(0.052, 0.080, abs(hit.x))))
         front = smoothstep(0.045, -0.01, hit.y)
         flow = Vector((side, -1, 0)) * front + Vector((0.25 * side, 0.9, -0.5)) * (1 - front)
-        a = (rng.random() - 0.5) * 1.5
+        a = (rng.random() - 0.5) * 1.5 * (1 - 0.8 * tidy)
         flow = (Matrix.Rotation(a, 3, "Z") @ flow).normalized()
-        length = (0.060 + 0.045 * rng.random()) * (1.0 if front > 0.5 else 0.6) * (0.7 if el > 1.15 else 1.0) * (0.35 + 0.65 * size)
-        rad = (0.0055 + 0.0060 * rng.random()) * (0.3 + 0.7 * size)
-        turns = 1.1 + 1.0 * rng.random()
-        ph0 = rng.random() * 6.28
+        length = (0.060 + 0.045 * rng.random()) * (1.0 if front > 0.5 else 0.6) * (0.7 if el > 1.15 else 1.0) * (0.35 + 0.65 * size) * (1 + 0.35 * tidy)
+        rad = (0.0055 + 0.0060 * rng.random()) * (0.3 + 0.7 * size) * (1 - 0.45 * tidy)
+        turns = (1.1 + 1.0 * rng.random()) * (1 - 0.45 * tidy)
+        ph0 = rng.random() * 6.28 * (1 - tidy) + tidy * (hit.y * 70 + hit.x * 22 + 0.9 * rng.random())
         w = (0.0040 + 0.0034 * rng.random()) * (0.5 + 0.5 * size)
         height = P.get("hairVol", 0.02) * (0.55 + 0.65 * rng.random()) * size
         height = max(height, 0.0085 + 0.004 * rng.random())       # over the cropped hair, never under it
         steps = 20 if size > 0.45 else 13
-        p, f = hit.copy(), flow
+        p, f = hit - flow * 0.016 * tidy, flow                    # from a little behind the root: no bare line where the flows part
         centre, outs = [], []
         for k in range(steps):
             t = k / (steps - 1)
             dd = (p - HEAD_C).normalized()
             h2, n2, _, _ = bvh.ray_cast(HEAD_C, dd)
-            if h2 is None:
+            if h2 is None or (abs(h2.x) > 0.078 and h2.z < 1.678 and -0.045 < h2.y < 0.05):   # never onto the ears
                 break
             lift = height * (0.35 + 0.65 * math.sin(math.pi * min(0.15 + 0.75 * t, 1)))
             centre.append(h2 + dd * lift)
@@ -1028,11 +1043,23 @@ def curls(bvh, P):
             f = (f - dd * f.dot(dd)).normalized()
             p = h2 + f * (length / steps)
             # the fringe: lower on the side they fall to, short on the other; not over the cropped sides either
-            over_ = P.get("curlStop", 1.690) + 0.024 * smoothstep(-0.025, 0.045, p.x * math.copysign(1, -side)) + 0.010 * math.sin(made * 2.4)
+            over_ = P.get("curlStop", 1.690) + 0.024 * (1 - 0.6 * tidy) * smoothstep(-0.025, 0.045, p.x * math.copysign(1, -side)) + 0.010 * (1 - 0.6 * tidy) * math.sin(made * 2.4)
             if p.z < (over_ if p.y < -0.06 else 1.60):
                 break
         if len(centre) < 8:
             continue
+        locks.append((centre, outs, rad, turns, ph0, w))
+    for x_, z0, z1, r_ in P.get("ringlets", []):
+        # a loose ringlet hanging on the forehead
+        centre, outs = [], []
+        for k in range(30):
+            q = Vector((x_, -0.16, z0 + (z1 - z0) * k / 29))
+            dd = (q - HEAD_C).normalized()
+            h2 = bvh.ray_cast(HEAD_C, dd)[0]
+            centre.append(h2 + dd * (r_ + 0.002))
+            outs.append(dd)
+        locks.append((centre, outs, r_, 0.95, 4.2 * x_ * 100, 0.0021))
+    for centre, outs, rad, turns, ph0, w in locks:
         m = len(centre)
         base = len(verts)
         shift = rng.random() * P_UREP
@@ -1853,10 +1880,73 @@ def build_necklace(body, cloth, P):
     return obj
 
 
+def sky_earring(co, W, sx, kind):
+    """Three hoops one under another: a disc, a wide beaded hoop with a charm inside, a long oval. The left one is of
+    the Sun, the right one of the Moon."""
+    sel = (co[:, 0] * sx > 0.079) & (co[:, 1] > -0.04) & (co[:, 1] < 0.03) & (co[:, 2] > 1.585) & (W["Head"] > 0.8)
+    i = np.argmin(np.where(sel, co[:, 2], 9))
+    p = Vector(co[i]) + Vector((sx * 0.004, -0.002, 0.003))
+    n_ = Vector((sx * 0.74, -0.67, 0)).normalized()
+    z = Vector((0, 0, 1))
+    u = z.cross(n_).normalized()
+    sol = kind == "sol"
+    metal, face_ = (0xd8a840, 0xb87820) if sol else (0xc9ccd4, 0xe9e8e0)
+    pieces = []
+
+    def hoop(c, a, b, beads=True, t=0.0007):
+        path = [c + u * (a * math.cos(q)) + z * (b * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 29)]
+        pieces.append((tube(path, t, 5), metal))
+        if beads:
+            for q in path[:-1]:
+                pieces.append((bead(q, 0.0011, 5, 3), metal))
+
+    def flat(pts, c, color, h=0.0007):
+        m_ = len(pts)
+        v = [c + n_ * h] + [c + u * x_ + z * y_ for x_, y_ in pts] + [c - n_ * h]
+        pieces.append(((v, [(0, 1 + q, 1 + (q + 1) % m_) for q in range(m_)] + [(m_ + 1, 1 + (q + 1) % m_, 1 + q) for q in range(m_)]), color))
+
+    def sun(c, r):
+        flat([(r * (1.0 if q % 2 else 0.68) * math.cos(a), r * (1.0 if q % 2 else 0.68) * math.sin(a)) for q, a in enumerate(np.linspace(0, 2 * math.pi, 24, endpoint=False))], c, metal)
+        pieces.append((gem(c + n_ * 0.0006, n_, u, r * 0.5, r * 0.5, 0.0012), face_))
+
+    def moon(c, r):
+        # a crescent: the outer edge one way, the inner one back; both faces, quad by quad
+        m_ = 12
+        v, f = [], []
+        for k in range(m_ + 1):
+            a = math.radians(50 + 260 * k / m_)
+            ox, oy = r * math.cos(a), r * math.sin(a)
+            t = math.sin(math.pi * k / m_)
+            ix, iy = ox + r * 0.62 * t * 0.9, oy * (1 - 0.18 * t)
+            for h in (0.0007, -0.0007):
+                v += [c + u * ox + z * oy + n_ * h, c + u * ix + z * iy + n_ * h]
+        for k in range(m_):
+            b = k * 4
+            f += [(b, b + 4, b + 5, b + 1), (b + 2, b + 3, b + 7, b + 6), (b, b + 2, b + 6, b + 4), (b + 1, b + 5, b + 7, b + 3)]
+        pieces.append(((v, f), face_))
+    charm = sun if sol else moon
+    pieces.append((tube([p + z * (0.003 * math.cos(q) - 0.003) + u * (0.0015 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 11)], 0.0005, 4), metal))
+    c = p - z * (0.006 + 0.0060)
+    hoop(c, 0.0060, 0.0060, False)
+    charm(c, 0.0054)
+    c = c - z * (0.0060 + 0.0015 + 0.0098)
+    hoop(c, 0.0090, 0.0098)
+    charm(c + z * 0.0005, 0.0040)
+    c = c - z * (0.0098 + 0.0015 + 0.0080)
+    hoop(c, 0.0048, 0.0080)
+    pieces.append((gem(c, n_, z, 0.0070, 0.0040, 0.0014), face_))
+    o = palette_mesh(f"pendiente{sx}", pieces, 0.3, 0.45)
+    rigid(o, "Head")
+    return o
+
+
 def build_charms(co, W, P):
     """Two long earrings, each its own: a list of pieces from the lobe down."""
     parts = []
     for sx, pieces in P["charms"].items():
+        if isinstance(pieces, str):
+            parts.append(sky_earring(co, W, sx, pieces))
+            continue
         sel = (co[:, 0] * sx > 0.079) & (co[:, 1] > -0.04) & (co[:, 1] < 0.03) & (co[:, 2] > 1.585) & (W["Head"] > 0.8)
         i = np.argmin(np.where(sel, co[:, 2], 9))
         p = Vector(co[i]) + Vector((sx * 0.004, -0.002, 0.003))
@@ -2256,6 +2346,114 @@ def fit_ring(obj, c, hx, hy, r):
     return obj
 
 
+def palette_mesh(name, pieces, rough=0.35, metal=0.4):
+    """Pieces of many colours, [((verts, faces), colour), …], as one mesh with one small palette texture: one draw."""
+    v, f = join_parts([q for q, _ in pieces])
+    o = plain_mesh(name, v, f, 0xffffff, rough, metal, smooth=False)
+    cols = sorted({c for _, c in pieces})
+    img = bpy.data.images.new(name + "-paleta", 8 * len(cols), 8)
+    px = np.ones((8, 8 * len(cols), 4), np.float32)
+    for i, c in enumerate(cols):
+        px[:, i * 8:i * 8 + 8, :3] = [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255]
+    img.pixels.foreach_set(px.ravel())
+    img.pack()
+    face_col = [cols.index(c) for (_, fs), c in pieces for _ in fs]
+    uv = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap")
+    for poly, c in zip(o.data.polygons, face_col):
+        for li in poly.loop_indices:
+            uv.data[li].uv = ((c + 0.5) / len(cols), 0.5)
+    nt = o.data.materials[0].node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    o.data.shade_smooth()
+    return o
+
+
+def gem(c, n_, u_, a, b, h, seg=12):
+    """An oval stone: a low dome on the plane across n_, long along u_."""
+    w_ = n_.cross(u_).normalized()
+    v, f = [c + n_ * h], []
+    for r_, t in ((0.6, 0.75), (1.0, 0.0), (1.0, -0.4)):
+        v += [c + u_ * (a * r_ * math.cos(q)) + w_ * (b * r_ * math.sin(q)) + n_ * (h * t) for q in np.linspace(0, 2 * math.pi, seg, endpoint=False)]
+    f += [(0, 1 + i, 1 + (i + 1) % seg) for i in range(seg)]
+    f += [(1 + j * seg + i, 1 + (j + 1) * seg + i, 1 + (j + 1) * seg + (i + 1) % seg, 1 + j * seg + (i + 1) % seg) for j in range(2) for i in range(seg)]
+    return v, f
+
+
+def band(line, axis, section):
+    n, m = len(line), len(section)
+    return ([q + rd * o_ + axis * z_ for q, rd in line for o_, z_ in section],
+            [(i * m + j, (i + 1) % n * m + j, (i + 1) % n * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n) for j in range(m)])
+
+
+# Sun and planets: radius of the bead (mm, not to scale) and colour
+PLANETAS = [(4.6, 0xf2b632), (2.6, 0x9a9088), (3.4, 0xd9b878), (3.5, 0x3a74b8), (2.9, 0xb5482c), (4.8, 0xc89a6c), (4.2, 0xd8c08a), (3.7, 0x8fd0d4), (3.7, 0x2f4fa8)]
+
+
+def planet_bracelet(name, pts, out):
+    """The Sun and the planets in order round the wrist's outer side, small dark beads between them and behind."""
+    z = Vector((0, 0, 1))
+    line = hug(pts, z, 0.0, 240)
+    i0 = max(range(240), key=lambda i: line[i][1].dot(out))
+    line = line[i0:] + line[:i0]
+    d = [0.0]
+    for i in range(240):
+        d.append(d[-1] + (line[(i + 1) % 240][0] - line[i][0]).length)
+    total = d[-1]
+
+    def at(s_, r):
+        s_ %= total
+        i = max(0, min(239, int(np.searchsorted(d, s_, side="right")) - 1))
+        q, rd = line[i]
+        t = (s_ - d[i]) / max(d[i + 1] - d[i], 1e-9)
+        return q.lerp(line[(i + 1) % 240][0], t) + rd * r
+
+    row = []
+    for k, (r, c) in enumerate(PLANETAS):
+        row += [(r / 1000, c)] + ([(0.0017, 0x241c1a)] if k < 8 else [])
+    length = sum(2 * r for r, _ in row)
+    s_ = -length / 2
+    pieces = []
+    for k, (r, c) in enumerate(row):
+        q = at(s_ + r, r)
+        pieces.append((bead(q, r, 10, 6), c))
+        if c == 0xd8c08a:                                        # Saturn and its ring
+            n_ = Vector((0.25 * out.x, 0.2, 1)).normalized()
+            t1 = n_.orthogonal().normalized()
+            t2 = n_.cross(t1)
+            ring = [(q, t1 * math.cos(a) + t2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 20, endpoint=False)]
+            pieces.append((band(ring, n_, [(r * 1.2, 0.0002), (r * 1.65, 0.0002), (r * 1.65, -0.0002), (r * 1.2, -0.0002)]), 0xb59a68))
+        s_ += 2 * r
+    n_small = int((total - length) / 0.0042)
+    step = (total - length) / n_small
+    for k in range(n_small):
+        pieces.append((bead(at(s_ + (k + 0.5) * step, 0.0020), 0.0021, 6, 4), 0x241c1a))
+    return palette_mesh(name, pieces, 0.3, 0.1)
+
+
+def wrist_watch(name, pts, out, color):
+    z = Vector((0, 0, 1))
+    line = hug(pts, z, 0.0005)
+    pieces = [(band(line, z, [(0, -0.010), (0.0025, -0.0085), (0.0025, 0.0085), (0, 0.010)]), color)]
+    q, n_ = max(line, key=lambda t: t[1].dot(out))
+    u = n_.cross(z).normalized()
+    for r0, h0, h1, c in ((0.0185, 0.000, 0.0085, 0x8f9298), (0.0160, 0.0085, 0.0090, 0x0d0e11)):
+        rim = [(q + n_ * 0.0, u * math.cos(a) + z * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+        v, f = band(rim, n_, [(r0, h0), (r0, h1 - 0.0008), (r0 - 0.001, h1), (0.0005, h1)])
+        pieces.append(((v, f), c))
+    for a, l_ in ((1.05, 0.009), (2.6, 0.0125)):                 # the hands
+        e = u * math.cos(a) + z * math.sin(a)
+        w_ = n_.cross(e) * 0.0006
+        o_ = q + n_ * 0.0093
+        pieces.append((([o_ - w_, o_ + w_, o_ + e * l_ + w_, o_ + e * l_ - w_], [(0, 1, 2, 3)]), 0xe8e8ea))
+    o = palette_mesh(name, pieces, 0.35, 0.3)
+    for poly in o.data.polygons:                                 # a flat dial
+        if abs(poly.normal.dot(n_)) > 0.95:
+            poly.use_smooth = False
+    return o
+
+
 def hug(pts, axis, off, n=32):
     """The outline that wraps a set of points round an axis (their convex envelope), `off` outside them: (point,
     outward direction) pairs. Bracelets and rings follow it, so they neither sink in nor hang loose."""
@@ -2340,7 +2538,7 @@ def build_rings(body, co, W, P):
         fingers.sort(key=lambda g: co[g][:, 1].mean())           # the index in front (the thumb is higher, or first)
         print("DEDOS", hand, round(float(zc), 3), [(len(g), co[g].mean(0).round(3).tolist()) for g in fingers])
         fingers = fingers[-4:]
-        for _, k, color in wanted:
+        for _, k, color, stone in wanted:
             if k >= len(fingers):
                 continue
             q = co[fingers[k]]
@@ -2351,10 +2549,15 @@ def build_rings(body, co, W, P):
             near = q[np.abs((q - c) @ ax_) < 0.004]
             q = near if len(near) > 8 else q
             q = q - np.outer((q - c) @ ax_, ax_)
-            o = hug_ring(f"anillo{hand}{k}", q, axis, 0.0006, round_section(0.0015), color)
+            line = hug(q, axis, 0.0002)
+            out = Vector((1 if hand == "Left" else -1, -0.15, 0))
+            top, n_ = max(line, key=lambda t: t[1].dot(out))
+            pieces = [(band(line, axis, [(0, -0.0026), (0.0021, -0.0021), (0.0025, 0), (0.0021, 0.0021), (0, 0.0026)]), color),
+                      (gem(top + n_ * 0.0020, n_, axis, 0.0066, 0.0056, 0.0022), color),
+                      (gem(top + n_ * 0.0034, n_, axis, 0.0053, 0.0044, 0.0030), stone)]
+            o = palette_mesh(f"anillo{hand}{k}", pieces, 0.22, 0.45)
             rigid(o, f"Hand{hand}")
             parts.append(o)
-            parts[-1].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.6
     return parts
 
 
@@ -2375,7 +2578,12 @@ def build_extras(body, W, co, P):
         n_ = f"pulsera{side}{len(parts)}"
         pts = co[sel]
         pts[:, 2] = wz
-        if kind == "banda":
+        out_ = Vector((sx, -0.25, 0)).normalized()
+        if kind == "planetas":
+            o = planet_bracelet(n_, pts, out_)
+        elif kind == "reloj":
+            o = wrist_watch(n_, pts, out_, color)
+        elif kind == "banda":
             o = hug_ring(n_, pts, (0, 0, 1), 0.0005, [(0, -0.0075), (0.0025, -0.006), (0.0025, 0.006), (0, 0.0075)], color, 0.6)
         elif kind == "cuentas":
             o = plain_mesh(n_, *join_parts([bead(q, 0.0034) for q, _ in hug(pts, (0, 0, 1), 0.0022, 30)]), color, 0.35)
@@ -2467,36 +2675,39 @@ def dress(body, P):
 
 # ── People ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 PERSONAS = {
-    "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xe8bd9f, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003,
-                   gazeUp=1.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0112, lipW=0.041, lipUp=0.0062, lipLo=0.0085,
-                   lipColor=0xa5605c, lipAlpha=0.34, fold=0.30, foldOut=0.020, foldDown=0.003, crow=0.34, stubble=0.24, teethColor=0xe2d8c6, blush=0.10,
+    "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
+                   gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,
+                   lipColor=0xa5605c, lipAlpha=0.34, fold=0.17, foldOut=0.020, foldDown=0.003, crow=0.13, stubble=0.24, teethColor=0xe2d8c6, blush=0.10,
                    # heavy, straight brows, close over the eyes
-                   browColor=0x38261c, browArch=0.5, browPeak=1.5, browY=0.0140, browThick=0.0036, browIn=0.0120, browFade=0.010, browInner=-0.0016, browNoise=0.3, lashW=0.0006, irisDeg=42,
-                   hair="rizado", hairColor=0x5c4231, curls=760, hairVol=0.026, crop=0.0055, curlLow=1.708, curlSide=-0.55, curlStop=1.688,
+                   browColor=0x38261c, browArch=0.85, browPeak=1.5, browY=0.0140, browThick=0.0036, browIn=0.0120, browFade=0.010, browInner=-0.0016, browNoise=0.3, lashW=0.0027, irisDeg=37,
+                   hair="rizado", hairColor=0x553c2c, curls=760, curlTidy=0.8, ringlets=[(0.012, 1.738, 1.694, 0.0066), (0.015, 1.738, 1.700, 0.0058), (0.009, 1.738, 1.703, 0.0050)], hairVol=0.030, crop=0.0055, curlLow=1.708, curlSide=-0.45, curlStop=1.700,
                    hairline=[(0.0, 1.716), (0.30, 1.718), (0.50, 1.716), (0.70, 1.700), (0.85, 1.680), (1.0, 1.655), (1.10, 1.630),
                              (1.20, 1.632), (1.28, 1.662), (1.48, 1.668), (1.62, 1.635), (1.85, 1.590), (2.1, 1.572), (3.1416, 1.568)],
                    tee=dict(color=0x1a1c21, neckFront=1.490, neckBack=1.535), shorts=dict(color=0x141519), shoes=0x2a2a2e, bodyDecimate=0.65,
-                   bracelets=[("Right", "cuentas", 0.028, 0x6a3224), ("Right", "cordon", 0.037, 0x231a17), ("Left", "banda", 0.040, 0x17181a), ("Left", "cordon", 0.028, 0x4a3024)],
-                   # (the rings do not show in the photo: Berón's word; which fingers, a guess)
-                   rings=[("Right", 2, 0xc4c6cc), ("Right", 0, 0xc4c6cc), ("Left", 1, 0xc4c6cc)], necklace=dict(low=1.335),
-                   charms={1: [("aro", 0.0055, 0xd9b45a), ("cubo", 0.0030, 0x1c1c1e), ("sol", 0.0062, 0xe8dcb0), ("pluma", 0.022, 0x2a1c14)],
-                           -1: [("aro", 0.0065, 0xc8c8ce), ("sol", 0.0066, 0xd9c48a)]},
+                   bracelets=[("Right", "planetas", 0.030, 0), ("Left", "reloj", 0.036, 0x17181a)],
+                   # (the photos hide the rings: which fingers and which stones is a guess)
+                   rings=[("Right", 0, 0xb9bcc2, 0x14151a), ("Right", 2, 0xb9bcc2, 0x2f8f8a), ("Left", 0, 0xb9bcc2, 0x2a4a9a), ("Left", 2, 0xb9bcc2, 0x8a1f26)], necklace=dict(low=1.335),
+                   charms={1: "sol", -1: "luna"},
                    face=[
-                       # squinting in a wide grin: the cheeks push the lower lids up, the upper ones come down
-                       ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0018, 0.0084), (0, -0.01, -0.0105)),
-                       ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0010, -0.0062), (0, -0.008, 0.0085)),
+                       # laughing eyes: two arches, the lower lid pushed up in the middle and the corners down
+                       ("move", "eye", (0.0110, 0.02, 0.0045), (0, -0.0020, 0.0074), (0, -0.01, -0.0105)),
+                       ("move", "eye", (0.016, 0.02, 0.004), (0, -0.0010, -0.0007), (0, -0.008, 0.0085)),
+                       ("move", "eye", (0.0060, 0.02, 0.006), (0, -0.0004, -0.0044), (0.0150, 0, 0.001)),
+                       ("move", "eye", (0.0050, 0.02, 0.005), (0, 0, -0.0016), (-0.0135, 0, 0.0)),
                        ("move", "brow", (0.018, 0.02, 0.007), (0, -0.0015, -0.0020)),
-                       ("move", "cheek", (0.013, 0.025, 0.011), (0.002, -0.0060, 0.0035), (-0.002, 0, 0.002)),
+                       ("move", "cheek", (0.014, 0.025, 0.011), (0.002, -0.0078, 0.0045), (-0.002, 0, 0.003)),
                        # the grin: the whole mouth stretched sideways, the apples of the cheeks pushed up under the eyes
                        ("scale", "mouth", (0.046, 0.03, 0.018), (1.22, 1.0, 1.0), (0, 0, -0.003)),
                        ("move", "cheek", (0.016, 0.03, 0.010), (0.0035, -0.0040, 0.0040), (0.004, 0, 0.004)),
                        # the folds beside the mouth
                        ("move", "corner", (0.009, 0.02, 0.012), (0, 0.0016, 0), (0.018, 0, 0.012)),
-                       ("move", "corner", (0.016, 0.018, 0.014), (0.003, 0.0030, 0.004)),
-                       # a long straight nose with a full tip
-                       ("move", "bridge", (0.009, 0.02, 0.014), (0, -0.0030, 0)),
-                       ("move", "nose_tip", (0.010, 0.012, 0.009), (0, -0.0020, -0.0030)),
-                       ("move", "ala", (0.008, 0.012, 0.008), (0.0020, 0, 0.0005)),
+                       ("move", "corner", (0.016, 0.018, 0.014), (0.003, 0.0030, 0.0012)),
+                       # a straight nose, its bridge slim and high, with a round, full tip that looks forward and arched wings
+                       ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0034, 0), (0, 0, -0.004)),
+                       ("move", "bridge", (0.006, 0.02, 0.012), (-0.0016, 0, 0), (0.009, 0.004, -0.012)),
+                       ("move", "nose_tip", (0.011, 0.014, 0.008), (0, -0.0046, 0.0010), (0, 0, 0.002)),
+                       ("scale", "nose_tip", (0.010, 0.012, 0.009), (1.10, 1.0, 1.12), (0, 0.004, 0)),
+                       ("move", "ala", (0.006, 0.010, 0.006), (-0.0012, 0.0005, 0.0012), (0, 0, 0.003)),
                        # a strong square jaw and a broad chin
                        ("move", "jaw", (0.022, 0.04, 0.020), (-0.0035, -0.001, -0.003)),
                        ("scale", "chin", (0.03, 0.03, 0.02), (1.08, 1.0, 1.0)),
@@ -2618,6 +2829,33 @@ def eye_material(eyes, P):
         nt = mat.node_tree
         a = nt.nodes.new("ShaderNodeVertexColor")
         a.layer_name = "Col"
+        if P.get("eyeTex"):
+            # a light iris needs a drawn pupil, which the eyeball's few vertices cannot hold: a small picture laid
+            # straight on from the front
+            me.color_attributes.remove(col)
+            nt.nodes.remove(a)
+            n_ = 192
+            g = (np.arange(n_) + 0.5) / n_ * 2 - 1
+            gx, gy = np.meshgrid(g, g)
+            rr = np.degrees(np.arcsin(np.clip(np.hypot(gx, gy), 0, 1)))
+            ir = P.get("irisDeg", 37)
+            fib = 0.90 + 0.10 * np.sin(np.arctan2(gy, gx) * 34) * np.sin(np.arctan2(gy, gx) * 13 + 1)
+            k = np.clip((rr - 13) / (ir - 13), 0, 1)
+            c0 = np.array([(P["eyes"] >> q & 255) / 255 for q in (16, 8, 0)])
+            px = np.ones((n_, n_, 4), np.float32)
+            px[..., :3] = c0 * (fib * (1.12 - 0.12 * k) * (1 - 0.6 * np.clip((k - 0.78) / 0.22, 0, 1)))[..., None]
+            for lim, colr, soft_ in ((13.0, (0.03, 0.025, 0.025), -1.2), (ir, (0.88, 0.85, 0.82), 1.5)):
+                m_ = np.clip(0.5 + (rr - lim) / (2 * soft_), 0, 1)[..., None]
+                px[..., :3] = px[..., :3] * (1 - m_) + np.array(colr) * m_
+            img = bpy.data.images.new("iris", n_, n_)
+            img.pixels.foreach_set(px.ravel())
+            img.pack()
+            uv = me.uv_layers.active or me.uv_layers.new(name="UVMap")
+            vv = (d[:, 2] * math.cos(up) + d[:, 1] * math.sin(up)) / r
+            for lp in me.loops:
+                uv.data[lp.index].uv = (0.5 + 0.5 * d[lp.vertex_index, 0] / r, 0.5 + 0.5 * vv[lp.vertex_index])
+            a = nt.nodes.new("ShaderNodeTexImage")
+            a.image = img
         nt.links.new(a.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
         nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.15
         me.materials.clear()
@@ -2658,6 +2896,7 @@ def render(pid, folder):
         "blusa": ((-0.75, -1.6, 1.3), (0, 0, 1.28), 85),
         "pelo": ((-0.55, -1.35, 2.0), (0, -0.02, 1.68), 150),
         "manos": ((-0.25, -1.3, 0.82), (0, 0, 0.83), 80),
+        "reloj": ((0.85, -0.45, 1.0), (0.24, 0, 0.90), 130),
         "mano": ((-0.75, -0.55, 0.85), (-0.235, 0, 0.83), 130),
         "falda": ((-0.85, -1.5, 0.95), (0, 0, 0.82), 75),
         "nuca": ((0.4, 1.3, 2.0), (0, 0, 1.66), 120),

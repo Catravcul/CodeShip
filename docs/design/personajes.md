@@ -98,7 +98,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
 | Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve` |
 | Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush`, `stubble` (barba de días), `fold` (pliegues de la sonrisa), `crow` (arruguitas de los ojos que sonríen) |
-| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
+| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados; `curlTidy` de 0 despeinado a 1 peinado, `ringlets` ricitos sueltos), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
 | Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
 
 ### Prendas ya hechas (reutilizarlas antes de crear otra)
@@ -112,9 +112,9 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Camiseta de manga corta y cuello redondo | `build_tee` | `tee`: `hem`, `sleeve`, `neckFront`, `neckBack`, `ease` |
 | Pantalón corto deportivo, abierto al costado | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
 | Cadena con cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja) |
-| Pendientes largos por piezas | `build_charms` | `charms`: aro, cubo, sol, pluma, por oreja |
-| Pulseras | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`, altura sobre la muñeca, color) |
-| Anillos | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, color) |
+| Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
+| Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`, altura sobre la muñeca, color) |
+| Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
 | Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
 
 Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
@@ -140,6 +140,10 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Manchas al pintar en 3D**: los píxeles de las costuras del atlas mezclan dos sitios del cuerpo; hay que excluirlos.
 - **Agujeros en la axila**: el costado del torso también pesa en el brazo; `is_arm` los separa por la dirección de la piel.
 - **Pulseras y anillos sueltos**: seguir el contorno real de la muñeca o el dedo (`hug`), no un óvalo.
+- **Ojos que ríen**: los dos párpados en arco hacia arriba y las comisuras bajas; `lidsOver` impide que el globo atraviese el párpado.
+- **Ojos claros**: la pupila necesita textura (`eyeTex`), los vértices no bastan.
+- **Marcas de expresión**: líneas finas parecen arrugas; mejor anchas y suaves.
+- **Joyas de varios colores**: `palette_mesh` las une en una malla con una paleta.
 - **Bajos dentados**: cortar la prenda con un plano (`cut_below`), no por vértices.
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 

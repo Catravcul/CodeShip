@@ -14,7 +14,7 @@ import { CaraExpresiva } from "./cara-expresiva";
  *   with worn ochre rims, dorsal thorns to 0.8 m, shoulder horns; a tail (DR-06) with thorns above, below and at its sides;
  * - the head: an open jaw with teeth, ivory tusks, the main horns swept back, four secondary and four lesser horns, a
  *   mane of leaf-shaped bark plates, amber eyes; the shared happy face (cara-expresiva.ts) on its eyes and mouth;
- * - four armoured legs (DR-05), four knuckled toes and a dew claw on each foot, gathered back as it flies;
+ * - four armoured legs (DR-05), four knuckled toes and a dew claw on each foot, out of broad flanks, gathered as it flies;
  * - bat wings (DR-04) of amber veined leather with a worn edge: four fingers from the wrist, two struts from the elbow and
  *   a thumb, glowing when the low sun is behind them.
  * Its skeleton (spine, neck, head and jaw, mane, wings and fingers, legs, tail) is posed here each frame from its flight
@@ -32,6 +32,13 @@ export const MODELO_DRAGON_SABANA = `${import.meta.env.BASE_URL}modelos/dragon-s
 /** The finger bones of each wing in the model: four from the wrist and two struts from the elbow (DR-04). */
 const DEDOS_MUNECA = [1, 2, 3, 4] as const;
 const DEDOS_CODO = [5, 6] as const;
+
+/**
+ * Its legs gathered in flight (DR-13; Berón 2026-12-18: «en el vuelo no recoge las patas»): each joint's turn about the
+ * model's X from its hanging rest (rad): the fore ones folded under the chest, the hind ones stretched back along the
+ * tail. The same as in tools/blender/dragon_sabana.py `RECOGIDA`, its «vuelo» check view.
+ */
+const RECOGIDA = { musloDel: -0.25, canillaDel: 1.1, pieDel: 1.25, musloTras: 1.35, canillaTras: -0.35, pieTras: 1.15 } as const;
 
 /** Its wings' elevation at rest in the model (rad): the pose adds the rest of its round's angle. */
 const DIEDRO_MODELO = 0.14;
@@ -177,16 +184,16 @@ export class DragonSabana {
       for (const i of DEDOS_CODO) this.girar(`dedo${i}a${suf}`, [X, 0.3 * (bAnte - bate)], [Y, -s * 0.6 * pl]);
       // The ears fan (an elephant's; at play, faster and wider).
       this.girar(`oreja${suf}`, [Y, s * 0.28 * Math.sin(TAU * (0.2 + 0.25 * juego) * t + (s > 0 ? 0 : 0.4)) * (0.4 + 0.6 * juego)]);
-      // The legs, gathered back as it flies, sway with the beat and paddle a little.
-      const col = 0.12 * bDedos;
+      // The legs, gathered as it flies, give a little with each beat.
+      const col = 0.1 * bDedos;
       const r = Math.sin(TAU * 0.08 * t + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_del${suf}`, [X, 0.16 + 0.07 * r + col]);
-      this.girar(`canilla_del${suf}`, [X, -0.06 * r + col]);
-      this.girar(`pie_del${suf}`, [X, 0.15 * Math.sin(TAU * 0.1 * t + s)]);
+      this.girar(`muslo_del${suf}`, [X, RECOGIDA.musloDel + 0.04 * r + col]);
+      this.girar(`canilla_del${suf}`, [X, RECOGIDA.canillaDel - 0.05 * r + col]);
+      this.girar(`pie_del${suf}`, [X, RECOGIDA.pieDel + 0.1 * Math.sin(TAU * 0.1 * t + s)]);
       const r2 = Math.sin(TAU * 0.08 * t + 1.5 + (s > 0 ? 0 : 0.7));
-      this.girar(`muslo_tras${suf}`, [X, 0.38 + 0.06 * r2 + col]);
-      this.girar(`canilla_tras${suf}`, [X, -0.1 + col]);
-      this.girar(`pie_tras${suf}`, [X, 0.3 + 0.1 * Math.sin(TAU * 0.1 * t + s + 1)]);
+      this.girar(`muslo_tras${suf}`, [X, RECOGIDA.musloTras + 0.04 * r2 + col]);
+      this.girar(`canilla_tras${suf}`, [X, RECOGIDA.canillaTras + col]);
+      this.girar(`pie_tras${suf}`, [X, RECOGIDA.pieTras + 0.08 * Math.sin(TAU * 0.1 * t + s + 1)]);
     }
     // The neck and head look about; the tail waves, more at play.
     const mira = 0.12 * Math.sin(TAU * 0.05 * t) * (0.6 + juego);

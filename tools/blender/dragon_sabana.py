@@ -549,28 +549,31 @@ def escamas(cc, ff, rad, grupo, d0, d1, talla, r_):
 
 
 # ── The body: one skin from the back of the head to the tail's tip ───────────────────────────────────────────────────
-# DR-03: a deep chest (2.5 m tall, 2.3 m across, 3.8 m with the arms), drawn in at the belly; DR-06: the tail 8.5 m,
+# DR-03's sections: 3.8 m across at the shoulders, 3.6 at the middle, 3.2 behind, 2.8 at the haunches (the plates
+# included), broad-backed and drawn in to the belly's keel; DR-06: the tail 8.5 m,
 # thick at its root, its tip curled up and over.
 CUERPO = [  # f, u, w, h
     (5.85, 3.62, 0.5, 0.54),
     (5.05, 3.3, 0.6, 0.66),
-    (4.3, 2.95, 0.72, 0.8),
-    (3.5, 2.4, 0.9, 1.0),
-    (2.7, 1.85, 1.08, 1.2),
-    (1.7, 1.42, 1.15, 1.28),
-    (0.5, 1.18, 1.1, 1.2),
-    (-0.7, 1.03, 1.0, 1.06),
-    (-1.6, 0.9, 0.92, 0.97),
-    (-2.6, 0.74, 0.58, 0.66),
-    (-3.8, 0.46, 0.39, 0.46),
-    (-5.0, 0.15, 0.32, 0.37),
-    (-6.2, -0.14, 0.26, 0.3),
-    (-7.4, -0.38, 0.205, 0.235),
-    (-8.5, -0.44, 0.155, 0.175),
-    (-9.4, -0.3, 0.135, 0.15),
-    (-9.95, 0.12, 0.1, 0.115),
-    (-9.98, 0.75, 0.06, 0.07),
-    (-9.6, 1.15, 0.02, 0.02),
+    (4.3, 2.95, 0.78, 0.82),
+    (3.5, 2.4, 1.1, 1.02),
+    (2.7, 1.85, 1.48, 1.2),
+    (1.7, 1.42, 1.68, 1.28),
+    (0.5, 1.18, 1.58, 1.2),
+    (-0.7, 1.03, 1.46, 1.08),
+    (-1.6, 0.9, 1.3, 1.0),
+    (-2.6, 0.74, 0.86, 0.74),
+    (-3.8, 0.46, 0.52, 0.52),
+    (-5.0, 0.15, 0.36, 0.39),
+    (-6.2, -0.14, 0.27, 0.3),
+    (-7.4, -0.38, 0.21, 0.235),
+    (-8.5, -0.46, 0.16, 0.175),
+    (-9.35, -0.2, 0.13, 0.145),
+    (-9.88, 0.38, 0.105, 0.115),
+    (-9.92, 1.02, 0.082, 0.09),
+    (-9.45, 1.5, 0.06, 0.066),
+    (-8.75, 1.62, 0.038, 0.042),
+    (-8.1, 1.38, 0.014, 0.014),
 ]
 cen_pts = [P(f, u) for f, u, _, _ in CUERPO]
 c_cuerpo = catmull(cen_pts, NC)
@@ -601,12 +604,13 @@ def forma_cuerpo(k, th):
     w, h = rad_cuerpo(k)
     f = F_DE_K[min(NC - 1, max(0, round(k * (NC - 1))))]
     cs, sn = math.cos(th), math.sin(th)
-    x, y = w * cs, h * sn
+    e = 1 - 0.3 * max(0.0, min(1.0, (w - 0.6) / 0.6))  # a broad, flat back where the torso is wide
+    x, y = w * math.copysign(abs(cs) ** (e if sn > 0 else 1), cs), h * sn
     if sn < 0:
-        x *= 1 - 0.34 * (-sn) ** 1.5
+        x *= 1 - 0.42 * (-sn) ** 1.3
         y *= 1.05
-    m = 1 + 0.16 * abs(cs) * math.exp(-((sn - 0.3) / 0.45) ** 2) * math.exp(-((f - 1.7) / 0.75) ** 2)
-    m += 0.15 * abs(cs) * math.exp(-((sn - 0.1) / 0.5) ** 2) * math.exp(-((f + 1.3) / 0.7) ** 2)
+    m = 1 + 0.1 * abs(cs) * math.exp(-((sn - 0.3) / 0.45) ** 2) * math.exp(-((f - 1.7) / 0.75) ** 2)
+    m += 0.12 * abs(cs) * math.exp(-((sn - 0.1) / 0.5) ** 2) * math.exp(-((f + 1.3) / 0.7) ** 2)
     m += 0.05 * max(0.0, sn) ** 12
     return x * m, y * m
 
@@ -809,12 +813,12 @@ for capa in range(7):
     N = 17
     for i in range(N):
         a = -math.pi * 0.92 + 2 * math.pi * 0.92 * (i + 0.5 * (capa % 2)) / N + rng.uniform(-0.05, 0.05)
-        ru, rs = 0.42 + 0.03 * capa, 0.37 + 0.022 * capa
+        ru, rs = 0.42 + 0.03 * capa, 0.34 + 0.01 * capa
         base = H(f0, cu + ru * math.cos(a), rs * math.sin(a))
         radial = Vector((math.sin(a), 0, math.cos(a)))
         # A crest rising off the top; the sides lie back along the neck (DR-002's top view: no wider than the horns).
         ca, sa = math.cos(a), math.sin(a)
-        abre = (0.62 if capa < 2 else 0.4) * (1 - 0.45 * sa * sa)
+        abre = (0.62 if capa < 2 else 0.4) * (1 - 0.68 * sa * sa)
         dirv = Vector((0, 0.85, 0)) + radial * abre + Vector((0, 0, 0.4 * max(0.0, ca) ** 2 - 0.42 * sa * sa - 0.12 * max(0.0, -ca)))
         # Short under the throat (DR-002's front view: the jaw's tip is the head's lowest point).
         largo = (0.6 + 0.02 * capa) * (1.12 if abs(a) < 0.6 else 0.6 if ca < -0.5 else 0.85 if ca < 0 else 1.0) * rng.uniform(0.82, 1.15)
@@ -836,8 +840,8 @@ for i, q in enumerate(M.parte):
 M.actual = "patas"
 # ── The legs (DR-05: 3.4 m tall; sections 0.6/0.45 m fore, 0.65/0.5 m hind; feet 1.6 m across with their claws) ───────
 PATAS = {  # shoulder or hip, knee forward, hock back, foot forward (DR-05's side views), hanging as it flies
-    "del": dict(pts=[(1.75, 1.0), (2.85, 0.0), (2.2, -1.2), (2.75, -1.78)], s=(0.55, 1.3, 1.28, 1.34), r=(0.62, 0.42, 0.25, 0.22), padre="pecho"),
-    "tras": dict(pts=[(-1.35, 0.72), (-0.25, -0.3), (-1.15, -1.62), (-0.62, -2.28)], s=(0.45, 1.15, 1.12, 1.18), r=(0.7, 0.46, 0.27, 0.23), padre="cadera"),
+    "del": dict(pts=[(1.75, 1.0), (2.85, 0.0), (2.2, -1.2), (2.75, -1.78)], s=(1.3, 1.98, 1.86, 1.9), r=(0.68, 0.42, 0.25, 0.22), padre="pecho"),
+    "tras": dict(pts=[(-1.35, 0.72), (-0.25, -0.3), (-1.15, -1.62), (-0.62, -2.28)], s=(1.02, 1.74, 1.62, 1.66), r=(0.78, 0.46, 0.27, 0.23), padre="cadera"),
 }
 
 
@@ -865,7 +869,15 @@ for nombre, d in PATAS.items():
 
         cc, ff = tubo(pts, 40, 16, rad_pata, CORTEZA, ("cerca", huesos), up=Vector((0, -1, 0)), color=lambda k, th, p: (0.4, 0.36, 0.31),
                       bulto=lambda k, th, p, r: r * 0.05 * ruido(p, 3.0), teja=1.4)
-        escamas(cc, ff, rad_pata, ("cerca", huesos), 0.06, 0.93, lambda r: 0.12 + 0.6 * r, rng_p)
+        escamas(cc, ff, rad_pata, ("cerca", huesos), 0.2, 0.93, lambda r: 0.16 + 0.55 * r, rng_p)
+        # A ball of muscle about the hip and another about the knee (its plates sweeping back from the kneecap), each
+        # turning with its bone, so no pose opens a gap between the plates.
+        rodilla = ((pts[0] - pts[1]).normalized() + (pts[2] - pts[1]).normalized()).normalized()
+        for centro, eje, rb, hb_ in ((pts[0], (pts[1] - pts[0]).normalized(), rr[0] * 1.16, huesos[1]), (pts[1], rodilla, rr[1] * 1.32, huesos[2])):
+            rad_b = lambda k, rb=rb: (rb * math.sqrt(max(0.004, 1 - (2 * k - 1) ** 2)),) * 2
+            cb, fb = tubo([centro - eje * rb, centro, centro + eje * rb], 12, 12, rad_b, HOJA, ("fijo", hb_), up=Vector((0, 0, 1)) if abs(eje.z) < 0.8 else Vector((0, -1, 0)),
+                          color=lambda k, th, p: (0.42, 0.38, 0.32), teja=0.9)
+            escamas(cb, fb, rad_b, ("fijo", hb_), 0.02, 0.84 if hb_ == huesos[1] else 0.6, lambda r: 0.22 + 0.42 * r, rng_p)
         # The knee's spike, and the spur behind the hock.
         FIJO = ("fijo", huesos[-1])
         rod = pts[1] + Vector((s * 0.1, -rr[1] * 0.95, 0.12))
@@ -904,11 +916,11 @@ M.actual = "alas"
 # ── The wings (DR-04: 24 m of span, 6.8 m deep; arm, forearm, four fingers from the wrist and two struts from the
 # elbow, thorns along the leading edge, the membrane's edge worn and torn) ────────────────────────────────────────────
 ALA = dict(
-    S=(1.9, 2.25, 0.95), E=(2.15, 3.65, 3.1), W=(3.3, 4.85, 5.5),
+    S=(1.9, 2.3, 1.2), E=(2.15, 3.65, 3.1), W=(3.3, 4.85, 5.5),
     dedos=[((3.1, 4.95, 8.9), (0.9, 3.6, 12.0)), ((1.9, 4.5, 8.7), (-1.1, 2.9, 11.0)),
            ((0.9, 3.9, 7.7), (-2.9, 2.2, 9.1)), ((0.5, 3.4, 6.4), (-3.6, 1.8, 6.9)),
            ((0.2, 2.95, 3.9), (-3.0, 1.6, 4.3)), ((0.2, 2.5, 2.6), (-2.2, 1.4, 2.4))],
-    F=(-1.7, 1.45, 0.85),
+    F=(-1.7, 1.45, 1.12),
 )
 NDEDOS = len(ALA["dedos"])
 PU, PV = 18, 9
@@ -1061,7 +1073,7 @@ while d < LARGO_CUERPO * 0.985:
     w, h = rad_cuerpo(k)
     r = (w + h) / 2
     f = F_DE_K[round(k * (NC - 1))]
-    largo = 0.16 + 0.56 * r if f < -2.4 else 0.09 + 0.66 * r
+    largo = 0.16 + 0.56 * r if f < -2.4 else 0.12 + 0.5 * r
     paso_th = largo * 0.56 / r
     abajo = 0.85 if f > -2.4 else math.pi / 2
     th = -abajo + (paso_th / 2 if fila % 2 else 0)
@@ -1072,7 +1084,8 @@ while d < LARGO_CUERPO * 0.985:
             gira = nn.cross(t) * rng.uniform(-0.06, 0.06)
             sn = math.sin(th)
             c = SALVIA if f > 3.2 and sn > 0 and rng.random() < 0.6 else OCRE if rng.random() < 0.08 else PALIDO if sn < -0.4 else piedra(rng.random())
-            hoja(base, t + nn * 0.14 + gira, nn, l, l * rng.uniform(0.36, 0.46), c, ESPINA_G, cup=0.3, alza=0.2)
+            cae = Vector((0, 0, -0.45 * math.exp(-((sn - 0.35) / 0.5) ** 2))) if f > -2.4 else Vector((0, 0, 0))
+            hoja(base, t + nn * 0.2 + gira + cae, nn, l * 1.12, l * rng.uniform(0.4, 0.48), c, ESPINA_G, cup=0.36, alza=0.26)
         th += paso_th
     d += largo * 0.46
     fila += 1
@@ -1351,7 +1364,7 @@ if OUT_BLEND:
 os.makedirs(os.path.dirname(OUT_GLB) or ".", exist_ok=True)
 bpy.ops.export_scene.gltf(
     filepath=OUT_GLB, export_format="GLB", export_yup=True, export_skins=True, export_animations=True,
-    export_vertex_color="ACTIVE", export_image_format="JPEG", export_jpeg_quality=86, export_apply=False,
+    export_vertex_color="ACTIVE", export_image_format="JPEG", export_jpeg_quality=80, export_apply=False,
 )
 print("GLB", OUT_GLB, os.path.getsize(OUT_GLB))
 
@@ -1397,7 +1410,9 @@ if OUT_RENDERS:
         sol.rotation_euler = (math.radians(40), 0, math.radians(-35))
         cam.data.type = "ORTHO"
         mk = cuerpo.modifiers.new("pieza", "MASK")
-        PARTES = {"cabeza": {"cabeza"}, "torso": {"cabeza", "cuerpo", "espinas", "patas"},
+        # The legs gathered in flight: the same turns about X as dragon-sabana.ts `RECOGIDA`.
+        RECOGIDA = {"muslo_del": -0.25, "canilla_del": 1.1, "pie_del": 1.25, "muslo_tras": 1.35, "canilla_tras": -0.35, "pie_tras": 1.15}
+        PARTES = {"vuelo": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "cabeza": {"cabeza"}, "torso": {"cabeza", "cuerpo", "espinas", "patas"},
                   "conjunto": {"cabeza", "cuerpo", "espinas", "patas", "alas"}, "alas": {"alas"}, "patas": {"patas"},
                   "cola": {"cuerpo", "espinas", "patas"}}
         for pz in PIEZA.split(","):
@@ -1430,6 +1445,11 @@ if OUT_RENDERS:
                 "lateral": (X, Z, P(-5.9, 0.0), 2.5, (830, 205), 90),
                 "tres-cuartos": ((X * 0.7 + Y * 0.3 + Z * 0.5).normalized(), Z, P(-6.0, 0.0), 12.0, (500, 260), 60),
             },
+            "vuelo": {
+                "lateral": (X, Z, P(-1.4, 1.6), 30.0, (590, 265), 30), "frontal": (-Y, Z, P(0, 1.0), 30.0, (400, 260), 50),
+                "abajo": ((X * 0.55 - Y * 0.75 - Z * 0.4).normalized(), Z, P(-0.5, 1.0), 40.0, (600, 400), 45),
+                "panza": ((X * 0.5 + Y * 0.3 - Z * 0.8).normalized(), Z, P(-0.5, 0.6), 40.0, (600, 400), 50),
+            },
             "conjunto": {  # DR-07's profile (32 px/m) and DR-04's whole wings from above (25 px/m)
                 "lateral": (X, Z, P(-1.4, 1.6), 30.0, (590, 265), 30), "superior": (Z, -Y, P(1.2, 1.5), 30.0, (650, 195), 25.3),
                 "frontal": (-Y, Z, P(0, 1.8), 30.0, (650, 260), 25.3),
@@ -1439,6 +1459,9 @@ if OUT_RENDERS:
         }
         for pz, nombre, (hacia, arriba, centro, hondo, (rx, ry), *esc) in [(pz, n, v) for pz in PIEZA.split(",") for n, v in VPIEZA[pz].items()]:
             mk.vertex_group = "pieza-" + pz
+            for hn, ang in RECOGIDA.items():
+                for suf in ("_der", "_izq"):
+                    girar(arm.pose.bones[hn + suf], X, ang if pz == "vuelo" else 0.0)
             c = centro - ORIGEN
             cam.location = c + hacia * 30
             arriba = (arriba - hacia * arriba.dot(hacia)).normalized()

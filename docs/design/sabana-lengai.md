@@ -152,6 +152,12 @@ arriba, abajo y a los lados; placas (DR-07/08) de piedra cuarteada, solapadas co
 El vuelo (DR-09/13) es pesado: cada articulación sigue a la anterior con retraso, la muñeca cede al subir, el cuerpo
 sube con cada batida y la cola guía el giro. 85 000 vértices, 7,1 MB.
 
+**Ronda 7 (2026-12-18, Berón: «las patas están muy juntas en lugar de nacer de los costados, todavía no tiene el torso y
+espalda anchos y en el vuelo no recoge las patas»)**: torso de 3,8 m en los hombros (secciones de DR-03) con la espalda
+ancha y plana; las patas nacen de los costados; en vuelo las delanteras se pliegan al pecho y las traseras se estiran
+hacia la cola, con músculo en cadera y rodilla (`RECOGIDA`; vista de comprobación «vuelo» del script); placas del costado solapadas y cayendo hacia
+atrás; la punta de la cola, enroscada sobre sí (DR-06). 93 000 vértices, 8,3 MB.
+
 | Qué | Dónde |
 | --- | --- |
 | El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |

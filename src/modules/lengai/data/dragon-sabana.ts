@@ -36,8 +36,8 @@ export const DRAGON_SABANA_REAL = {
   largoM: fact(18.5, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-001`, "18,5 m del morro a la punta de la cola"),
   envergaduraM: fact(24, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-001 y DR-006`, "24 m: 12 m cada ala"),
   masaKg: fact(DRAGON_REAL.masaKg.value, "real", "la del mayor volador conocido (aerial-sanctuary/data/dragon.ts)", "250 kg: un elefante de verdad (6 t) no podría volar; su cabeza es de corteza ligera (ficción)"),
-  /** El ancho del pecho (m de vida): un tórax de elefante en pequeño, más ancho que el del dragón del 3. */
-  anchoM: fact(3, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-005`, "3 m de torso, 2,85 m de alto"),
+  /** El ancho del torso con sus placas (m de vida), mucho más que el del dragón del 3. */
+  anchoM: fact(3.8, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-03, secciones`, "3,8 m en los hombros, 3,2 m detrás"),
   colmilloM: fact(0.85, "ficcion", `${FUENTES_DRAGON_SABANA.planos}: DR-002/DR-003`, "0,85 m: el colmillo principal (par), curvado hacia arriba"),
   orejaM: fact(1.5, "real", `${FUENTES_DRAGON_SABANA.elefante}: la oreja del macho, ~1,5–1,8 m de alto`, "1,5 m"),
   trompaM: fact(2.1, "real", FUENTES_DRAGON_SABANA.trompa, "2,1 m: la de un elefante adulto, ~2 m"),

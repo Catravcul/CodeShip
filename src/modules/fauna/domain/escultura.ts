@@ -116,7 +116,7 @@ export interface MaterialEscultura {
   readonly vientre?: number;
   readonly rugosidad: number;
   /** Its skin's pattern (adapters/three/esculpido.ts draws each): pycnofibres, smooth skin, feathers, loose skin… */
-  readonly textura?: "picnofibras" | "piel-lisa" | "plumas" | "piel-suelta" | "queratina" | "membrana" | "escamas-patas" | "piel-arrugada";
+  readonly textura?: "picnofibras" | "piel-lisa" | "plumas" | "piel-suelta" | "queratina" | "membrana" | "escamas-patas" | "piel-arrugada" | "escamas-hielo";
   /** Thin-film iridescence (the rock dove's neck: Yin et al. 2006). */
   readonly iridiscencia?: number;
   readonly brillo?: number;

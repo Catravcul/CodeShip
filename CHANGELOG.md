@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-18
+- **El polo del dragón de hielo, escenario nuevo** (Berón: «Copia el polo y agrégale el dragón de hielo… y los edificios-arbol… cubrir con cristal dejando una puerta para que las alfombras voladoras puedan salir»): copia del polo con los cinco edificios-árbol en claros del estrecho, cada piso un compartimento de cristal con puertas corredizas para las alfombras, y el dragón de hielo de la foto como guardián bailando fuera de la ventisca. [polo.md](docs/design/polo.md#el-polo-del-dragón-de-hielo-2026-12-18-0405)
 - **La Casa Santuario y el ring, un solo edificio** (Berón: «el edificio es el mismo que el ring… fusiónalos… el ring irá bajo suelo y el restaurante tendrá grandes ventanas»): el ring es el sótano (el ascensor baja 17 m y sube al vestíbulo; con la historia despierta allí), el restaurante es la planta 1 con los ventanales de la torre; cada suite se abre por su puerta a su propio interior; cama de hospital eléctrica y altar de velas del yoga rehechos según las fotos. [casa-santuario.md](docs/design/casa-santuario.md)
 
 ## 2026-12-17

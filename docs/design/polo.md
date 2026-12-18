@@ -179,3 +179,22 @@ padre por familia).
 
 Berón (21:06): «se debe seguir el número medio redondeado de crías que suelen tener normalmente». `CRIAS_MEDIAS` en
 `hogares.ts` (con sus fuentes) y su prueba: oso 2, gaviota marfil 2 (antes 1), zorro ártico 5 (antes 3), las demás 1.
+
+## El polo del dragón de hielo (2026-12-18 04:05)
+
+Berón: «Copia el polo y agrégale el dragón de hielo (que se haga idéntico a la foto) como guardián y los edificios-arbol…
+tienen la base en el agua, entonces debes buscar o crear espacios… cubrir con cristal dejando una puerta para que las
+alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-hielo.jpg](referencias/dragon-hielo.jpg).
+
+- Escenario `polo-dragon` (carga `s1-polo-dragon`): el mismo `src/polo.ts` con `dragon: true`; el polo de antes no cambia.
+- Edificios-árbol: los cinco árboles del santuario 1 (`buildTowers`) en aguas libres del estrecho
+  (`polo/data/arboles-polo.ts`, con el porqué de cada sitio); `abrirClaros` (domain/hielo.ts) quita los témpanos de su
+  base + 12 m. `TerrenoArboles` suma sus pisos, paredes y agua de tronco al terreno del polo.
+- Compartimentos: `compartimentos/domain/pisos-cristal.ts` cierra cada piso y su anillo con paredes y techo de cristal
+  (tejado transitable) y abre una puerta corrediza frente a cada estación de alfombra; la prueba comprueba que ninguna
+  ruta de alfombra cruza el cristal. Vista: `adapters/three/pisos-cristal.ts`.
+- Alfombras: las mismas estaciones (`CarpetStations`) y rutas `carpetRoute` del santuario 1. Mapa: categoría
+  «Edificios-árbol» (llegas al pie y vuelas en alfombra) y el dragón en Personajes.
+- Dragón de hielo: morfología `fauna/data/morfologia/dragon-hielo.ts` (escamas azules, membranas translúcidas,
+  corona y melena de esquirlas, carámbanos, ojos que brillan, aliento de escarcha) al tamaño de protector; baila su
+  ronda sobre los árboles y fuera de la ventisca (`polo/data/dragon-hielo.ts`).

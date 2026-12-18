@@ -168,6 +168,21 @@ const CELDA = 30;
 let TEMPANOS: Tempano[] | undefined;
 const REJILLA = new Map<string, Tempano[]>();
 
+/**
+ * CLAROS (Berón 2026-12-18: «los edificios-árbol tienen la base en el agua, entonces debes buscar o crear espacios para
+ * colocarlos»): círculos de agua libre en el estrecho donde no se forma ningún témpano (el polo del dragón los abre bajo
+ * las bases de sus árboles; el polo de Hinlopen no tiene ninguno). Nuestro: en el estrecho de verdad el hielo a la deriva
+ * se mueve con el viento y las corrientes y deja canales y polinias abiertas (NSIDC, «Polynyas»).
+ */
+let CLAROS: readonly { readonly x: number; readonly z: number; readonly r: number }[] = [];
+/** Opens these clearings (and makes the floes again without the ones that fall in them). */
+export function abrirClaros(c: readonly { readonly x: number; readonly z: number; readonly r: number }[]): void {
+  CLAROS = c;
+  TEMPANOS = undefined;
+  REJILLA.clear();
+}
+const enClaro = (x: number, z: number, r: number): boolean => CLAROS.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + r * 1.2);
+
 const clave = (cx: number, cz: number) => `${cx},${cz}`;
 
 /** Every floe (deterministic: a jittered grid, thinned by the density; none overlaps another). */
@@ -186,7 +201,7 @@ export function tempanos(): readonly Tempano[] {
       const cz = Math.floor(z / CELDA);
       // Shrink it to leave a lane of water to its neighbours (a floe never overlaps another).
       for (const o of REJILLA.get(clave(cx, cz)) ?? []) r = Math.min(r, (Math.hypot(o.x - x, o.z - z) - o.r * 1.2) / 1.25);
-      if (r < 2.5) continue;
+      if (r < 2.5 || enClaro(x, z, r)) continue;
       const n = 7 + Math.floor(h01(z, x) * 4);
       const radios = Array.from({ length: n }, (_, i) => r * (0.7 + 0.45 * h01(x + i, z - i)));
       const t: Tempano = { x, z, r, radios, bordo: 0.2 + 0.25 * h01(x * 2, z), giro: h01(x, 3) * Math.PI * 2 };

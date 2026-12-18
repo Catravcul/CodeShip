@@ -444,6 +444,23 @@ def sculpt(body, eyes, P):
         e.data.update()
 
 
+def face_to_head(body):
+    """The face turns whole with the head: the heat weights leave some of the neck on the chin and the cheeks, and the
+    skin would lag behind the teeth and the eyes."""
+    names = {g.index: g.name for g in body.vertex_groups}
+    head = body.vertex_groups["Head"]
+    for v in body.data.vertices:
+        k = smoothstep(1.53, 1.56, v.co.z) * smoothstep(-0.04, -0.08, v.co.y)
+        k = max(k, smoothstep(1.60, 1.64, v.co.z))
+        if k <= 0:
+            continue
+        ws = {names[g.group]: g.weight for g in v.groups}
+        for n_, w in ws.items():
+            if n_ != "Head":
+                body.vertex_groups[n_].add([v.index], w * (1 - k), "REPLACE")
+        head.add([v.index], ws.get("Head", 0.0) * (1 - k) + k, "REPLACE")
+
+
 def open_mouth(body, P):
     """A smile that shows the teeth. The base's lips meet in a slit over a mouth bag, so each vertex near the mouth
     belongs to the upper or the lower lip by its distance along the surface from a seed on each; the upper lip goes
@@ -827,7 +844,7 @@ def combed_hair(bvh, P):
                 continue
             rise = 1 - math.exp(-qq / 0.045)                   # steep at the hairline
             root = 0.55 + 0.45 * smoothstep(0.0, 0.16, u)      # a soft valley at the part
-            side = 1 - 0.6 * smoothstep(0.45, 1.0, u)
+            side = 1 - 0.78 * smoothstep(0.35, 0.92, u)
             relief = (math.sin(q * 78 + 2.2 * u) + 0.6 * math.sin(q * 171 + 3.1 * u + 1)) * P.get("locks", 0.0012)
             lift = 0.0012 + rise * (vol * root * side + relief * smoothstep(0.02, 0.2, u)) + extra * math.sin(math.pi * min(u * 1.2 + 0.1, 1))
             pts.append(hit + d * lift)
@@ -835,7 +852,7 @@ def combed_hair(bvh, P):
         p = pts[-1].copy()
         vel = (pts[-1] - pts[-2]).normalized()
         step = 0.012
-        goal = tip_z + tip + 0.02 * math.sin(q * 40 + sx)
+        goal = tip_z + tip + 0.045 * (1 - q) ** 2 + 0.013 * math.sin(q * 37 + sx) + 0.009 * math.sin(q * 91)
         while p.z > goal and len(pts) < 160:
             vel = (vel * 0.72 + Vector((0, 0.0, -1)) * 0.28).normalized()
             p = p + vel * step
@@ -1267,6 +1284,154 @@ def build_top(body, W, co, bvh, P):
     return top, hidden
 
 
+def build_loose_top(body, W, co, P):
+    """A loose blouse: lofted around the torso and hanging from the bust, gathered into the waist, with tiers of
+    ruffles falling down the front (P["tiers"]) and thin straps over the shoulders."""
+    from mathutils.kdtree import KDTree
+    arm = arm_weight(W)
+    keep = (arm < 0.35) & (co[:, 2] > 0.9) & (co[:, 2] < 1.5)
+    bvh = body_bvh(body, keep)
+    full = body_bvh(body)
+    bottom = P.get("topHem", 1.045)
+    n_th, n_z = 96, 26
+    sel = keep & (co[:, 2] > 1.1) & (co[:, 2] < 1.35) & (np.abs(co[:, 0]) < 0.2)
+    yc = float((co[sel, 1].min() + co[sel, 1].max()) / 2)
+
+    def top_z(th):
+        """The upper edge: straight across the back, rising to the straps in front, dipping between them."""
+        a = np.abs(th + np.linspace(-0.2, 0.2, 9))
+        return float(np.mean(np.interp(a, [0, 0.35, 0.75, 1.1, 1.5, 2.0, math.pi], [1.366, 1.378, 1.394, 1.365, 1.335, 1.33, 1.335])))
+
+    zs = np.linspace(1.40, bottom, 48)
+    R = np.full((len(zs), n_th), np.nan)
+    ths = np.array([-math.pi + 2 * math.pi * i / n_th for i in range(n_th)])
+    for k, z in enumerate(zs):
+        for i, th in enumerate(ths):
+            d = Vector((math.sin(th), -math.cos(th), 0))
+            hit = bvh.ray_cast(Vector((0, yc, float(z))) + d * 0.5, -d, 0.5)
+            if hit[0] is not None:
+                R[k, i] = 0.5 - hit[3]
+        ok = ~np.isnan(R[k])
+        R[k] = np.interp(np.arange(n_th), np.flatnonzero(ok), R[k][ok], period=n_th)
+        for _ in range(4):                                      # cloth spans the hollows
+            R[k] = np.maximum(R[k], 0.5 * R[k] + 0.25 * (np.roll(R[k], 1) + np.roll(R[k], -1)))
+    body_r = R.copy()
+    ease = P.get("topEase", 0.028)
+    dz = float(zs[0] - zs[1])
+    hang = R + 0.006
+    for k in range(1, len(zs)):
+        # it hangs from what is above and only slowly comes back in
+        hang[k] = np.maximum(hang[k] + ease * smoothstep(1.36, 1.22, zs[k]), hang[k - 1] - 0.22 * dz)
+    for k, z in enumerate(zs):                                  # gathered at the waist, under the skirt's band
+        g = smoothstep(bottom + 0.075, bottom + 0.02, z)
+        hang[k] = hang[k] * (1 - g) + (body_r[k] + 0.007) * g
+        fold = 0.0035 * smoothstep(1.34, 1.18, z) * (1 - 0.6 * g)
+        hang[k] += fold * (np.sin(ths * 17 + 3 * z) + 0.6 * np.sin(ths * 29 + 1.3))
+    for _ in range(2):
+        hang[1:-1] = 0.5 * hang[1:-1] + 0.25 * (hang[:-2] + hang[2:])
+
+    def radius(th, z):
+        x = ((th + math.pi) / (2 * math.pi) * n_th) % n_th
+        y = min(max((zs[0] - z) / dz, 0), len(zs) - 1.001)
+        i, k = int(x), int(y)
+        fx, fy = x - i, y - k
+        a = hang[k][i % n_th] * (1 - fx) + hang[k][(i + 1) % n_th] * fx
+        b = hang[k + 1][i % n_th] * (1 - fx) + hang[k + 1][(i + 1) % n_th] * fx
+        return a * (1 - fy) + b * fy
+
+    def at(th, z, out=0.0):
+        r = radius(th, z) + out
+        return Vector((math.sin(th) * r, yc - math.cos(th) * r, z))
+
+    verts, faces = [], []
+    for r in range(n_z):
+        for th in ths:
+            z = top_z(th) + (bottom - top_z(th)) * r / (n_z - 1)
+            verts.append(at(th, z))
+    for r in range(n_z - 1):
+        for i in range(n_th):
+            a, b = r * n_th + i, r * n_th + (i + 1) % n_th
+            faces.append((a, a + n_th, b + n_th, b))
+    # the ruffles: each tier is sewn along its top and opens into waves at its lower edge
+    tiers = P.get("tiers", 0)
+    nc, nr = 80, 7
+    for t in range(tiers):
+        z0 = 1.372 - (1.372 - bottom - 0.085) * t / max(tiers - 1, 1)
+        half = 0.80 - 0.05 * t + 0.05 * math.sin(t * 2.3)
+        base = len(verts)
+        for c in range(nc):
+            e = -1 + 2 * c / (nc - 1)
+            th = e * half
+            ends = min(1.0, (1 - abs(e)) / 0.18)
+            top = min(z0 + 0.010 * math.sin(e * 3 + t * 1.9), top_z(th) - 0.001)
+            length = (0.088 + 0.008 * math.sin(e * 5 + t * 2.7)) * (0.35 + 0.65 * ends)
+            ph = e * 13 + t * 2.1 + 0.8 * math.sin(e * 4 + t)
+            for r in range(nr):
+                v = r / (nr - 1)
+                out = 0.003 + v ** 0.8 * (0.016 + 0.011 * math.sin(ph)) * (0.3 + 0.7 * ends)
+                z = max(top - length * v + 0.004 * v * math.cos(ph), bottom + 0.032 + 0.004 * math.cos(ph))
+                verts.append(at(th + 0.03 * v * math.cos(ph), z, out))
+        for c in range(nc - 1):
+            for r in range(nr - 1):
+                a, b = base + c * nr + r, base + (c + 1) * nr + r
+                faces.append((a, a + 1, b + 1, b))
+    n_cloth = len(verts)
+    # the straps: ribbons over the shoulders, from the front edge to the back one
+    for sx in (1, -1):
+        xf, xb = 0.088, 0.078
+        def angle_at(x_, angles):                               # where the upper edge is x_ away from the middle
+            return min(angles, key=lambda a_: abs(at(a_, top_z(a_)).x - x_))
+        ths_ = angle_at(xf, np.linspace(0.2, 1.3, 111))
+        a0 = at(sx * ths_, top_z(ths_) - 0.004, 0.002)
+        tb = angle_at(xb, np.linspace(1.9, 3.0, 111))
+        a1 = at(sx * tb, top_z(tb) - 0.004, 0.002)
+        pts = [a0]
+        zc = 1.36
+        for k in range(1, 26):
+            ang = math.pi * k / 26
+            f = k / 26
+            c = Vector((sx * (xf + (xb - xf) * f), yc, zc))
+            d = Vector((0, -math.cos(ang), math.sin(ang)))
+            hit = full.ray_cast(c + d * 0.2, -d, 0.2)            # from below the ears
+            if hit[0] is not None and hit[0].z > 1.395:
+                pts.append(hit[0] + hit[1] * 0.004)
+        pts.append(a1)
+        base = len(verts)
+        for k, p in enumerate(pts):
+            for w in (-1, 1):
+                verts.append(p + Vector((w * 0.0065, 0, 0)))
+        for k in range(len(pts) - 1):
+            a = base + k * 2
+            faces.append((a, a + 1, a + 3, a + 2))
+    me = bpy.data.meshes.new("blusa")
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    me.shade_smooth()
+    obj = bpy.data.objects.new("blusa", me)
+    bpy.context.scene.collection.objects.link(obj)
+    # it moves as the skin under it does (the arms pull a little on the chest), or the skin would come through
+    torso = [j for j in JOINTS if j not in ("Neck", "Head") and not j.startswith(("Thigh", "Shin", "Foot"))]
+    idx = np.flatnonzero((arm < 0.6) & (co[:, 2] > 0.9) & (co[:, 2] < 1.56))
+    kd = KDTree(len(idx))
+    for i in idx:
+        kd.insert(co[i], int(i))
+    kd.balance()
+    gs = {j: obj.vertex_groups.new(name=j) for j in torso}
+    for v in me.vertices:
+        near = kd.find_n(v.co, 14)
+        w = np.array([sum(W[j][i] for _, i, _ in near) for j in torso]) + 1e-6
+        w /= w.sum()
+        low = smoothstep(1.13, 1.075, v.co.z)                   # tucked in: at the waist it goes with the skirt
+        w = w * (1 - low) + np.array([float(j == "Hips") for j in torso]) * low
+        for j, x in zip(torso, w):
+            if x > 0.01:
+                gs[j].add([v.index], float(x), "REPLACE")
+    color_material(obj, "blusa", P.get("top", 0xf4f2ee), 0.85)
+    z = co[:, 2]
+    hidden = (arm < 0.35) & (z > bottom - 0.02) & (z < 1.318) & (np.abs(co[:, 0]) < 0.2)
+    return obj, hidden
+
+
 def frill(obj, width):
     """A ruffle along the garment's open edges (neck, armholes, straps): a wavy band turned out from the edge."""
     import bmesh
@@ -1512,7 +1677,7 @@ def dress(body, P):
     parts = []
     hidden = np.zeros(len(co), bool)
     if P.get("top"):
-        o, h = build_top(body, W, co, bvh, P)
+        o, h = build_loose_top(body, W, co, P) if P.get("looseTop") else build_top(body, W, co, bvh, P)
         parts.append(o)
         hidden |= h
     if P.get("skirt"):
@@ -1557,15 +1722,19 @@ PERSONAS = {
                   gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0062), openW=0.029,
                   browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frill=False, strapArm=0.5, strapIn=0.07, strapOut=0.108, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,
                   browAlpha=0.93, lipColor=0x9a5a5e,
-                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf08aa8, hairVol=0.021, combed=True, part=0.42, locks=0.0011,
+                  hair="largo", hairColor=0x2a1a12, hairEnd=1.22, flower=0xf6d3d6, hairVol=0.021, combed=True, part=0.42, locks=0.0011,
                   # the hairline: rounded over the forehead, down the temples and in front of the ears, over the ears,
                   # down behind them
-                  hairline=[(0.0, 1.729), (0.25, 1.727), (0.45, 1.718), (0.7, 1.694), (0.92, 1.662), (1.05, 1.643),
+                  hairline=[(0.0, 1.722), (0.35, 1.722), (0.55, 1.716), (0.72, 1.697), (0.88, 1.666), (1.02, 1.643),
                             (1.15, 1.645), (1.25, 1.654), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
-                  flowerAt=(-0.108, 0.012, 1.705), earring=True, watch=0x1a1a1a,
-                  top=0xeeeae4, shoes=0x2a2a2e,
+                  flowerAt=(-0.100, 0.012, 1.705), earring=True,
+                  top=0xf2ece8, looseTop=True, tiers=5, shoes=0x2a2a2e,
                   skirt=dict(color=0x2e2433, len=0.46, flare=1.5, flowers=[0xd889b8, 0xe8d8e8, 0x9aa8d8]),
                   face=[
+                      # the forehead: flat and upright in profile, with square corners seen from the front
+                      ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0055, 0.001), (0, 0.025, 0.080)),
+                      ("move", "bridge", (0.030, 0.04, 0.012), (0, 0.0015, 0), (0, 0.015, 0.045)),
+                      ("move", "brow", (0.016, 0.03, 0.017), (0.0035, -0.0065, 0.002), (0.010, 0.030, 0.048)),
                       # a round, full face: wider cheeks and jaw, a softer, shorter chin
                       ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),
                       ("move", "jaw", (0.025, 0.04, 0.03), (-0.006, -0.001, 0.0)),
@@ -1594,6 +1763,7 @@ def make(pid):
     P["_nmap"] = nmap
     body, eyes = fit_to_skeleton(body, eyes, P["base"], P)
     sculpt(body, eyes, P)
+    face_to_head(body)
     for e in eyes:
         rigid(e, "Head")
     skin_material(body, P, paint_skin(body, eyes, P))
@@ -1701,6 +1871,7 @@ def render(pid, folder):
         "cara": ((0.0, -1.6, 1.645), (0, 0, 1.645), 190),
         "tres": ((-0.95, -1.25, 1.66), (0, 0, 1.645), 190),
         "perfil": ((-1.6, -0.06, 1.65), (0, -0.06, 1.645), 170),
+        "blusa": ((-0.75, -1.6, 1.3), (0, 0, 1.28), 85),
         "espalda": ((0.5, 2.0, 1.45), (0, 0, 1.35), 50),
     }
     for name, (loc, at, lens) in shots.items():

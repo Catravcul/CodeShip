@@ -47,6 +47,7 @@ puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
   materiales del primero.
 - **El segundo edificio se viste con las texturas del centro** (`comunes` en `escribir_glb`, `viste` en el adaptador): la escuela pesa
   11 MB y el centro 23. La escala de cada textura va en `extras.escala`.
+- De noche el metal se ve negro, porque solo refleja el cielo: `EdificioArbolArte.frame` le da un brillo propio muy suave.
 - En los materiales que brillan (`cian`, `luz`) el juego no mezcla el color de cada pieza: si algo tiene que brillar verde, va en `color`.
 - Mirando la torre desde la plataforma se dibujan unos 530 000 triángulos. No se ha medido en un teléfono.
 - Antes de subir, `git fetch` y fusionar `integracion`: se mueve mucho, y el choque habitual es el CHANGELOG (se quedan las dos líneas).

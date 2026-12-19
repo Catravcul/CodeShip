@@ -30,6 +30,7 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | El dibujo | `src/adapters/three/lengai-arte.ts` |
 | La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
 | La barrera: la tormenta de polvo (empuje escalonado, con techo) | `protecciones.ts` `LIMITE_LENGAI`, `ProteccionEscena("lengai")` |
+| La escuela: dónde está y sus sitios del Mapa | `src/modules/lengai/domain/escuela.ts` (+ prueba) |
 | El centro de entrenamiento: dónde está y por dónde se anda | `src/modules/lengai/domain/centro-entrenamiento.ts` (+ prueba) |
 | El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
 
@@ -200,6 +201,8 @@ estructuras son muy altas […] tiene una estructura central descubierta y la qu
 pues, [vista-general-1](referencias/centro-entrenamiento/vista-general-1.jpg); las láminas 01 a 15 dan las piezas (salas,
 tejados, puentes, escaleras, adornos).
 
+Cómo se hace otro, con las lecciones de este: [edificios-arbol](../edificios-arbol/README.md).
+
 **Las reglas de un edificio-árbol** (valen para los que vengan):
 
 - El árbol vivo es la base y se le añaden soportes; no al revés.
@@ -237,3 +240,33 @@ bordes la baranda la para. Volando, los tejados no la paran.
 
 **Nuestro**: subir las cubiertas unos metros respecto a la lámina para librar las acacias, el sitio en la sabana y el nombre de
 cada terraza (la lámina los lista sin decir cuál es cuál).
+
+## La escuela, el segundo edificio-árbol (2026-12-19)
+
+Berón 2026-12-19: «vamos a crear un nuevo edificio […] el siguiente es una escuela también para la sabana, se debe crear al
+detalle con tandas/revisiones/correcciones». Es el «Edificio 02 — Centro de Formación Intelectual». Manda la lámina sin número,
+[vista-general-1](referencias/centro-intelectual/vista-general-1.jpg), con las medidas de la [01](referencias/centro-intelectual/01-volumetria.jpg)
+(76 × 54 × 68 m); las numeradas dan las salas. Donde no coinciden (las 10, 11 y 15 dibujan pabellones de piedra clara; la 12 y la 13,
+carpas sobre la biblioteca), se siguió la original: carpas en química y física, cúpulas en biología, biblioteca y observatorio.
+
+Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de la lámina más 6 m, porque allí las
+acacias miden 10–14 m y aquí llegan a 20.
+
+| Plataforma | Altura | Qué hay |
+| --- | --- | --- |
+| Recepción | 24 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
+| Química | 34 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
+| Física, mecánica e ingeniería | 37 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
+| Aula al aire libre | 37 m | Donde se encuentran las rampas |
+| Invernadero de biología | 46 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
+| Biblioteca | 50 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
+| Terrazas de estudio, de las velas, balcón e investigación | 49 a 56 m | Mesas, cartas del cielo y globo celeste |
+| Observatorio | 62 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
+
+**Cómo se sube.** Una rampa da la vuelta al árbol central hasta la recepción; de ahí, una escalera y otra rampa hasta el aula, con
+el puente de química a un lado y el de física al otro; después la ronda, el paseo que une biología y biblioteca, la escalinata y la
+escalera exterior del observatorio. La rampa del suelo a la recepción no está en la lámina, que no dibuja cómo se llega: es nuestra.
+
+**Cómo se hizo.** `tools/blender/centro_intelectual.py` (árboles, plataformas, rampas, cúpulas y carpas), `salas_escuela.py` (cada
+sala) y `mobiliario_escuela.py` (los muebles e instrumentos, para cualquier otro edificio donde se enseñe). Lleva las texturas del
+centro de entrenamiento, así que solo añade las suyas. De noche brillan las lámparas cian, los faroles y la madera de las salas.

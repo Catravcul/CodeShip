@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-19
+- **La escuela de la sabana: el Centro de Formación Intelectual** (Berón: «el siguiente es una escuela también para la sabana, se debe crear al detalle»): tres árboles vivos con recepción, química, física e ingeniería, invernadero de biología, biblioteca, terrazas y observatorio con su telescopio, a los que se sube andando. Lo común a los edificios-árbol pasa a `edificio_arbol.py` y `domain/edificio-arbol.ts`. [sabana-lengai.md](docs/design/sabana-lengai.md#la-escuela-el-segundo-edificio-árbol-2026-12-19)
+- **Guía para crear edificios-árbol** (Berón: «para que el siguiente edificio se pueda crear a la perfección y eficientemente»): plan por fases, reglas y lecciones del centro de entrenamiento, con un visor del modelo y un corredor de pruebas sin npm. [docs/edificios-arbol](docs/edificios-arbol/README.md)
+
 ## 2026-12-18
 - **Los personajes humanos, modelados en Blender** (Berón: «¿puedes crear en blender también los personajes humanos?»): los 28 tienen su modelo sobre el esqueleto del juego, así que andan y hacen las posturas como antes. Karen y Andrea son los primeros realistas (cara, sonrisa, pelo, ropa y joyas de sus fotos); los demás se rehacen uno a uno. [personajes.md](docs/design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18)
 - **Guías para crear dragones 3D** (Berón: «crea un plan bien organizado para que otros chats lo utilicen»): plan por fases, índice y cinco guías, con las herramientas de comparación y el banco de poses en vivo (`tools/blender/comprobar/`). [dragones-3d](docs/dragones-3d/README.md)

@@ -314,6 +314,45 @@ def helecho_tex():
     return np.clip(foto_tex("helecho") * (1.25, 1.2, 1.0), 0, 1), None
 
 
+def libros_tex():
+    """A shelf's row of books, spines out: 1 wide x 0.5 tall."""
+    n, h = 256, 128
+    rng = np.random.default_rng(83)
+    col = np.zeros((h, n, 3)) + c255(44, 26, 14)
+    x = 0
+    while x < n:
+        w, alto = int(rng.integers(6, 15)), rng.uniform(0.66, 0.93)
+        c = np.array([c255(124, 44, 30), c255(40, 82, 60), c255(36, 66, 96), c255(168, 120, 52), c255(206, 188, 150), c255(92, 58, 34)][rng.integers(6)]) * rng.uniform(0.75, 1.15)
+        y0, x1 = int(h * (1 - alto)), min(n, x + w)
+        perfil = 0.72 + 0.4 * np.sin(np.pi * (np.arange(x1 - x) + 0.5) / w)
+        col[y0:, x:x1] = c[None, None] * perfil[None, :, None]
+        for f in (0.2, 0.78):
+            y = y0 + int((h - y0) * f)
+            col[y:y + 3, x + 1:x1 - 1] = c255(222, 184, 96)
+        x += w + (1 if rng.random() < 0.8 else 6)
+    return np.clip(col, 0, 1), None
+
+
+def pantalla_tex():
+    """A dark board with its cyan drawings: the armillary rings, a graph and a molecule."""
+    n = 256
+    Y, X = np.mgrid[0:n, 0:n]
+    X, Y = X / n * 2 - 1, 1 - Y / n * 2
+    luz = np.zeros((n, n))
+    linea = lambda d, g=0.012: np.clip(1.6 - np.abs(d) / g, 0, 1)
+    for a, b in ((0.46, 0.46), (0.46, 0.17), (0.17, 0.46), (0.3, 0.3)):
+        luz = np.maximum(luz, linea((np.hypot((X + 0.32) / a, (Y - 0.14) / b) - 1) * min(a, b)))
+    luz = np.maximum(luz, linea(Y + 0.62 - 0.12 * np.sin(X * 11) * np.exp(-X * X)) * (np.abs(X) < 0.82))
+    for cx, cy in ((0.45, 0.5), (0.72, 0.34), (0.72, 0.04), (0.45, -0.12), (0.2, 0.04), (0.2, 0.34)):
+        luz = np.maximum(luz, linea(np.hypot(X - cx, Y - cy) - 0.05))
+    hexa = np.maximum(np.abs(X - 0.46) * 0.866 + np.abs(Y - 0.19) * 0.5, np.abs(Y - 0.19))
+    luz = np.maximum(luz, linea(hexa - 0.25))
+    reja = np.maximum(linea((X * 8) % 1 - 0.5, 0.03), linea((Y * 8) % 1 - 0.5, 0.03)) * 0.13
+    col = lerp(c255(8, 42, 52), c255(120, 244, 250), np.maximum(luz, reja))
+    marco = np.maximum(np.abs(X), np.abs(Y)) > 0.95
+    return np.clip(np.where(marco[..., None], c255(176, 130, 58), col), 0, 1), None
+
+
 def imagen(nombre, arr, normal=False, alfa=None):
     h, w = arr.shape[:2]
     img = bpy.data.images.new(nombre, w, h, alpha=alfa is not None)
@@ -349,9 +388,15 @@ DEF_MAT = {
     "luz": (None, 0.5, 0, 1.15, (1.0, 0.42, 0.08)),
     "agua": (None, 0.08, 0, 0, (0.2, 0.5, 0.68)),
     "calida": (madera_tex, 0.8, 0, 0, None),  # the wood inside a lit room: the page gives it the lamps' glow
+    "vidrio": (None, 0.08, 0, 0, (0.42, 0.74, 0.78)),
+    "cian": (None, 0.35, 0, 0.9, (0.12, 0.78, 0.86)),  # the sheets' «cristal tecnológico»: lamps, flasks, holograms
+    "pendon": (lambda: estandarte_tex((30, 74, 50), (222, 176, 74)), 0.9, 0, 0, None),
+    "libros": (libros_tex, 0.85, 0, 0, None),
+    "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
 }
+ALFA = {"vidrio": 0.3}  # see-through, blended
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA = range(len(MATS))
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA = range(len(MATS))
 TILE = {CORTEZA: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
@@ -394,6 +439,9 @@ def material(i):
             nt.links.new(nm.outputs["Normal"], p.inputs["Normal"])
     else:
         mix.inputs[6].default_value = (*plano, 1)
+    if nombre in ALFA:
+        p.inputs["Alpha"].default_value = ALFA[nombre]
+        m.surface_render_method = "BLENDED"
     nt.links.new(mix.outputs[2], p.inputs["Base Color"])
     if emis:
         p.inputs["Emission Color"].default_value = (*plano, 1)
@@ -1015,7 +1063,11 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
             if nrm is not None:
                 g["normalTexture"] = {"index": textura(n + "-normal", nrm, True), **tr}
         elif not hacer:
-            g["pbrMetallicRoughness"]["baseColorFactor"] = [*plano, 1]
+            g["pbrMetallicRoughness"]["baseColorFactor"] = [*plano, ALFA.get(n, 1)]
+        if hacer and n in sin_fotos:
+            g["extras"] = {"escala": ruv[n]}  # the page dresses it with the other file's picture, at this scale
+        if n in ALFA:
+            g["alphaMode"] = "BLEND"
         if emis:
             g["emissiveFactor"] = list(plano)
         mats[n] = (len(mats), g)

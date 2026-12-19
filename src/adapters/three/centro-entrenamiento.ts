@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
+import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
+import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
 
 /**
  * THE TRAINING CENTRE on the savanna, its first tree-building, after Berón's original sheet (where it stands and where she
@@ -12,9 +14,6 @@ import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
  * then the close detail (…-cerca.glb.gz), which wears the first one's materials and so brings no textures of its own.
  * Model space: metres, +Y up, its way up towards +Z, the origin on the ground under the central platform.
  */
-export const MODELO_CENTRO = `${import.meta.env.BASE_URL}modelos/centro-entrenamiento.glb.gz`;
-export const MODELO_CENTRO_CERCA = `${import.meta.env.BASE_URL}modelos/centro-entrenamiento-cerca.glb.gz`;
-
 /** From how far of its deck's middle each level is drawn (m). */
 export const NIVELES_CENTRO = [
   ["cerca", 0],
@@ -35,10 +34,22 @@ async function cargar(url: string): Promise<THREE.Object3D> {
   return (await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "")).scene;
 }
 
-export class CentroEntrenamiento {
+/** A tree-building's model: its file, where it stands, and its level-of-detail groups with their middles (plan metres). */
+interface ModeloEdificio {
+  readonly nombre: string;
+  readonly en: { readonly x: number; readonly z: number; readonly yaw: number };
+  readonly grupos: readonly { readonly id: string; readonly bx: number; readonly by: number; readonly z: number }[];
+  /** The building whose pictures it wears: it only brings the materials that one lacks. */
+  readonly viste?: EdificioArbolArte;
+}
+
+export class EdificioArbolArte {
   readonly root = new THREE.Group();
   /** Resolves when the model is on (or failed: then the clearing stays empty). */
   readonly listo: Promise<void>;
+  /** Resolves when its first file is on (or failed): from then on, another building can wear its pictures. */
+  readonly primera: Promise<void>;
+  private abrir: () => void = () => undefined;
   /** For the live checks: is it on, its close detail too, and how many meshes. */
   cargada = false;
   detalle = false;
@@ -46,20 +57,23 @@ export class CentroEntrenamiento {
   private readonly lods = new Map<string, THREE.LOD>();
   private readonly materiales = new Map<string, THREE.MeshStandardMaterial>();
 
-  constructor() {
-    this.root.name = "centro-entrenamiento";
-    this.root.position.set(CENTRO_EN.x, 0, CENTRO_EN.z);
-    this.root.rotation.y = CENTRO_EN.yaw;
+  constructor(private readonly modelo: ModeloEdificio) {
+    this.root.name = modelo.nombre;
+    this.root.position.set(modelo.en.x, 0, modelo.en.z);
+    this.root.rotation.y = modelo.en.yaw;
+    this.primera = new Promise((ok) => (this.abrir = ok));
     this.listo =
       typeof document === "undefined"
         ? Promise.resolve()
-        : this.traer().catch((err: unknown) => console.warn("centro-entrenamiento: no se pudo cargar el modelo", err));
+        : this.traer().finally(() => this.abrir()).catch((err: unknown) => console.warn(`${modelo.nombre}: no se pudo cargar el modelo`, err));
   }
 
   private async traer(): Promise<void> {
-    this.montar(await cargar(MODELO_CENTRO), ["media", "lejos"]);
+    await this.modelo.viste?.primera;
+    this.montar(await cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}.glb.gz`), ["media", "lejos"]);
     this.cargada = true;
-    this.montar(await cargar(MODELO_CENTRO_CERCA), ["cerca"]);
+    this.abrir();
+    this.montar(await cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}-cerca.glb.gz`), ["cerca"]);
     this.detalle = true;
   }
 
@@ -71,13 +85,17 @@ export class CentroEntrenamiento {
       const mat = m.material as THREE.MeshStandardMaterial;
       const ya = this.materiales.get(mat.name);
       if (ya) m.material = ya;
-      else this.materiales.set(mat.name, mat);
+      else {
+        this.materiales.set(mat.name, mat);
+        this.vestir(mat);
+      }
       if (!ya && mat.name === "calida") {
         mat.emissiveMap = mat.map;
         mat.emissive.set(0xffb070);
       }
+      if (!ya && mat.name === "metal") mat.emissive.set(0x6b5230);
     });
-    for (const p of PISOS_CENTRO) {
+    for (const p of this.modelo.grupos) {
       for (const [nombre, desde] of NIVELES_CENTRO) {
         const n = niveles.includes(nombre) ? modelo.getObjectByName(`${p.id}-${nombre}`) : undefined;
         if (!n) continue; // (or a deck drawn with its neighbour)
@@ -95,6 +113,23 @@ export class CentroEntrenamiento {
     }
   }
 
+  /** Puts on a material the other building's pictures, tiled at this model's own scale (extras.escala). */
+  private vestir(mat: THREE.MeshStandardMaterial): void {
+    const escala = mat.userData.escala as number | undefined;
+    const otro = this.modelo.viste?.materiales.get(mat.name);
+    if (!escala || !otro) return;
+    const copia = (t: THREE.Texture | null): THREE.Texture | null => {
+      if (!t) return null;
+      const c = t.clone(); // the same picture on the graphics card, another scale
+      c.repeat.set(escala, escala);
+      return c;
+    };
+    mat.map = copia(otro.map);
+    mat.normalMap = copia(otro.normalMap);
+    mat.alphaTest = otro.alphaTest;
+    mat.needsUpdate = true;
+  }
+
   /** The level each group is drawn at now (0 near … 2 far). */
   get niveles(): number[] {
     return [...this.lods.values()].map((l) => l.getCurrentLevel());
@@ -105,8 +140,26 @@ export class CentroEntrenamiento {
     const noche = 1 - Math.min(1, Math.max(0, alturaSol / 14));
     const luz = this.materiales.get("luz");
     if (luz) luz.emissiveIntensity = 0.7 + 1.9 * noche;
+    const cian = this.materiales.get("cian");
+    if (cian) cian.emissiveIntensity = 0.75 + 1.3 * noche;
     // The wood inside the rooms, lit by them: no real lamps, its own colour given back.
     const calida = this.materiales.get("calida");
     if (calida) calida.emissiveIntensity = 0.16 + 0.12 * noche;
+    // And the brass and bronze (telescope, gears), which by night only had the black sky to mirror.
+    const metal = this.materiales.get("metal");
+    if (metal) metal.emissiveIntensity = 0.16 * noche;
+  }
+}
+
+export class CentroEntrenamiento extends EdificioArbolArte {
+  constructor() {
+    super({ nombre: "centro-entrenamiento", en: CENTRO_EN, grupos: PISOS_CENTRO });
+  }
+}
+
+/** The school (modules/lengai/domain/escuela.ts; tools/blender/centro_intelectual.py), in the centre's pictures. */
+export class Escuela extends EdificioArbolArte {
+  constructor(centro: CentroEntrenamiento) {
+    super({ nombre: "centro-intelectual", en: EDIFICIO_ESCUELA.sitio.en, grupos: GRUPOS_ESCUELA, viste: centro });
   }
 }

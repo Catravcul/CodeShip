@@ -1,0 +1,55 @@
+# Edificios-árbol: lecciones
+
+Lo que salió mal en el [centro de entrenamiento](../design/sabana-lengai.md) y cómo se arregló. Si algo se ve raro, busca aquí primero.
+
+## Parecerse a la lámina
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| Hubo que rehacer el edificio entero | Se siguió la lámina 15, no la original | Preguntar cuál manda antes de medir |
+| Faltaban un piso de puentes, la punta plana y las banderas | Solo se midió la planta y la vista general | Ampliar y leer cada vista: frente, lado, espalda y corte |
+| El edificio quedaba a 4,8 m, entre la fauna | Se tomó la altura de una lámina numerada | Medir el árbol más alto del sitio y pisar por encima |
+| El tejado parecía arqueado | `Faldon(alza, hueco, estrella)` curva el faldón | Recto: `alza=0.0, hueco=1.0, estrella=0.0` |
+| El emblema se veía pequeño | 3,5 m sobre un tejado de 22 m de ancho | 5,2 m, delante del alero y con sus soportes |
+| Los pisos se veían bajos y fríos | 4,7 m de piso a piso y sin luz | `ALTO_PLANTA` de 5,4 y `acogedor` |
+
+## Que se vea bien
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| De lejos desaparecía el verde | Las hojas son más pequeñas que un píxel | Hojas más grandes en los niveles `media` y `lejos` (`ramo(nivel=…)`) |
+| Las copas parecían bolas | Una sola esfera de hojas | Copas en lóbulos |
+| La hiedra atravesaba las banderas | Colgaban pegadas al borde | `pendon` las separa 0,3 m |
+| De noche, la madera era naranja y plana | Brillo de 0,9 en el material `calida` | 0,16 de día y 0,28 de noche, color `ffb070` |
+| Poner lámparas de verdad sería caro | Cada luz se calcula en cada material | Esferas que brillan (`luz`) y madera que devuelve su color (`calida`); ninguna luz real |
+
+## Que se pueda andar
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| Se caía al acabar el caracol | No había suelo entre el último peldaño y la cubierta | Margen en los dos extremos del caracol |
+| Se quedaba atrapada bajo el primer tramo | Cabía bajo el extremo bajo de la escalera | Bajo un caracol se para desde 1,9 m |
+| No se podía entrar a la escalera | Las raíces tapaban el pie | `arbol(…, pies=False)` en el árbol de la subida, y las señales fuera del paso |
+| Una sala entera no tenía suelo | Quedaba fuera del radio de `LLANO_CENTRO` | El radio cubre la cubierta más lejana |
+| Un puente nuevo no aparece | Está en `PUENTES` pero en ningún grupo | Añadirlo **al final** de `PUENTES` (los grupos usan el índice) y a un grupo de `GRUPOS` |
+| Un puente choca con la baranda o las plantas | El borde no se abrió | Pasar `rumbos(piso)` como `hueco` a `tablero`, `pabellon` y `vergel` |
+
+| Se paraba al salir de una rampa curva | Cada tramo se alargaba más allá de su final y tapaba el suelo bueno | En `EdificioArbol`, pasado el final de un tramo manda el siguiente |
+| No se podía pisar el pie de una rampa | La baranda paraba también a ras de suelo | Lo que está a menos de 45 cm del suelo no para |
+| La rampa de llegada y la de salida se pisaban | Las dos daban la vuelta por el mismo lado del tronco | Que la de salida empiece donde acaba la de llegada, y la prueba de los 2,2 m de alto libre |
+
+Al cambiar una altura, cámbiala en todas las tablas: `CUBIERTAS`, `ALTAS`, `HELICES` y `ALTO_SALA`. Las pruebas recorren solas todos los
+puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
+
+## Peso y publicación
+
+- Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los
+  materiales del primero.
+- **El segundo edificio se viste con las texturas del centro** (`comunes` en `escribir_glb`, `viste` en el adaptador): la escuela pesa
+  11 MB y el centro 23. La escala de cada textura va en `extras.escala`.
+- En los materiales que brillan (`cian`, `luz`) el juego no mezcla el color de cada pieza: si algo tiene que brillar verde, va en `color`.
+- Mirando la torre desde la plataforma se dibujan unos 530 000 triángulos. No se ha medido en un teléfono.
+- Antes de subir, `git fetch` y fusionar `integracion`: se mueve mucho, y el choque habitual es el CHANGELOG (se quedan las dos líneas).
+- El corredor sin npm no comprueba tipos. Lo hace el trabajo «comprobaciones» del CI: míralo después de subir. Los de «experiencia»
+  se cancelan cada vez que entra otra subida.
+- Borra `tools/blender/__pycache__` antes de guardar los cambios.

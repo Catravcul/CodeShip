@@ -22,6 +22,7 @@ trucos para probar. Sirve para la próxima implementación, no para el historial
 | Si un caso está probado, cuándo y contra qué commit | [docs/qa/registro.md](../qa/registro.md) y su run log en [docs/qa/runs/](../qa/runs/) |
 | Lo que se vio en un run log de la suite (hasta 2026-11-17) | [docs/qa/hallazgos.md](../qa/hallazgos.md) (`Hn`) |
 | Un fallo pendiente o un hueco sin decidir | Tabla «Bugs y huecos» de [casos.md](../qa/casos.md) (`B-nn`, `HC-nn`) |
+| Cómo se hace un edificio-árbol en Blender y lo aprendido al hacerlo | [docs/edificios-arbol/](../edificios-arbol/README.md) |
 | Cómo se modela un dragón en Blender y lo aprendido al hacerlo | [docs/dragones-3d/](../dragones-3d/README.md) |
 | Cómo está diseñada una mecánica, con sus fuentes | [docs/design/](../design/) |
 | Datos reales y su procedencia | [docs/research/](../research/) |

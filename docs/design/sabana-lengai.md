@@ -200,6 +200,8 @@ estructuras son muy altas […] tiene una estructura central descubierta y la qu
 pues, [vista-general-1](referencias/centro-entrenamiento/vista-general-1.jpg); las láminas 01 a 15 dan las piezas (salas,
 tejados, puentes, escaleras, adornos).
 
+Cómo se hace otro, con las lecciones de este: [edificios-arbol](../edificios-arbol/README.md).
+
 **Las reglas de un edificio-árbol** (valen para los que vengan):
 
 - El árbol vivo es la base y se le añaden soportes; no al revés.

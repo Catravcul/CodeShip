@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-19
+- **Guía para crear edificios-árbol** (Berón: «para que el siguiente edificio se pueda crear a la perfección y eficientemente»): plan por fases, reglas y lecciones del centro de entrenamiento, con un visor del modelo y un corredor de pruebas sin npm. [docs/edificios-arbol](docs/edificios-arbol/README.md)
+
 ## 2026-12-18
 - **Guías para crear dragones 3D** (Berón: «crea un plan bien organizado para que otros chats lo utilicen»): plan por fases, índice y cinco guías, con las herramientas de comparación y el banco de poses en vivo (`tools/blender/comprobar/`). [dragones-3d](docs/dragones-3d/README.md)
 - **El dragón de la sabana recoge las patas al centro y pliega las alas en abanico** (Berón: «se deberían recoger hacia el centro del cuerpo»): cubren pecho y vientre, y las alas ya no se cruzan sobre el lomo en la voltereta. [sabana-lengai.md](docs/design/sabana-lengai.md#el-dragón-guardián-2026-12-18)

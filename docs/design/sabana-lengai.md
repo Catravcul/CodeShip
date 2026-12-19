@@ -1,0 +1,272 @@
+# La sabana recreada del santuario 1 (kopjes de Gol y Ol Doinyo Lengai)
+
+Berón 2026-12-17: «el siguiente escenario que vamos a recrear es la sabana, nos quedamos con un solo pack o familia por
+especie de momento». Escenario `lengai` (nivel terrestre, carga `s1-lengai`), hecho desde cero con la receta del polo
+([receta-escenario.md](../receta-escenario.md)); la sabana del Serengeti de antes (`sabana`, `src/s1-segunda-area.ts`,
+con sus misiones, la migración y el deinoterio) sigue igual. Se abre desde el mapa del mundo o desde el Mapa de la selva,
+el polo y el ring.
+
+## Las fotos y el sitio
+
+Sus seis fotos: el volcán blanco con su columna de ceniza tras la llanura dorada con ñus y una acacia; kopjes de granito
+rojizo con árboles y jirafas al atardecer; elefantes bebiendo en una charca al ponerse el sol; elefantes junto a un
+baobab y rocas; una jirafa en la hierba alta con acacias y lomas; una acacia sola contra el sol.
+
+El sitio: **los kopjes de Gol**, en el este del Serengeti (Área de Conservación del Ngorongoro), con **Ol Doinyo Lengai**
+al noreste: el único volcán activo de natrocarbonatita, cuya lava se vuelve blanca en horas (por eso la cima parece
+nevada en la foto); la erupción de 2007 levantó una columna de ~3 km. La charca con su baobab, del borde del Rift
+(Engaruka, Tarangire). Fuentes: `modules/lengai/data/lengai.ts` (`FUENTES_LENGAI`). **Nuestro**: juntarlo en 1,3 × 1,3 km,
+el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la forma de cada pieza.
+
+## Código
+
+| Qué | Dónde |
+| --- | --- |
+| Datos (sitio, estaciones, fauna) | `src/modules/lengai/data/lengai.ts` |
+| Tratos (los de la sabana del Serengeti, sin copias) | `src/modules/lengai/data/tratos-lengai.ts` |
+| El suelo: kopjes y sus bloques, charca, baobab, acacias, termiteros, madriguera, hierba | `src/modules/lengai/domain/terreno.ts` |
+| Una familia por especie y su hogar | `src/modules/lengai/domain/hogares.ts` (+ prueba) |
+| Las cinco secciones (compartimentos comunes) | `src/modules/lengai/domain/secciones.ts` |
+| El dibujo | `src/adapters/three/lengai-arte.ts` |
+| La escena y la fauna | `src/lengai.ts`, `src/lengai-fauna.ts` |
+| La barrera: la tormenta de polvo (empuje escalonado, con techo) | `protecciones.ts` `LIMITE_LENGAI`, `ProteccionEscena("lengai")` |
+| La escuela: dónde está y sus sitios del Mapa | `src/modules/lengai/domain/escuela.ts` (+ prueba) |
+| El centro de entrenamiento: dónde está y por dónde se anda | `src/modules/lengai/domain/centro-entrenamiento.ts` (+ prueba) |
+| El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
+
+Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
+los termiteros y la madriguera; la charca se vadea y en lo hondo se nada; el tronco del baobab es pared.
+
+## Secciones
+
+Los kopjes de Gol · la llanura de Ol Doinyo Lengai · la hierba alta · la charca y el baobab · el bosque de acacias. Lo
+grande (suelo, kopjes, ~400 acacias de parasol, baobab, volcán, lomas) se dibuja una vez; la hierba mata a mata sigue a
+Doménica (170 m a su alrededor, altura real); las piedras sueltas y los animales, por sección.
+
+## Estaciones y hora (Mapa)
+
+**La seca** (agosto, por defecto): hierba dorada como las fotos, la charca encogida con más barro. **Las lluvias**
+(febrero): verde, la charca llena (la parición de los ñus en la llanura de ceniza). En el ecuador el sol sale y se pone
+casi a las 6 y a las 18; el disco del sol se ve grande y rojo en el horizonte.
+
+## Una familia por especie, en su hogar (2026-12-17)
+
+Crías = la camada media real redondeada (Berón 2026-12-17 21:06; `CAMADA_LENGAI` con fuentes). El padre, en casa o
+dibujado donde vive (`fuera`: cerca o nómada, como en el polo; Berón 21:03: «algunas familias no tenían padre»).
+
+| Animal | Familia | Padre | Hogar (construido) |
+|---|---|---|---|
+| León | macho, leona, 3 cachorros (media 2,5–3) | en casa | la grieta entre bloques del kopje grande de Gol |
+| Guepardo | madre y 4 cachorros (media 3,5) | cerca: con su hermano en el termitero de la llanura | escondite aplastado en la hierba alta junto a su termitero-atalaya |
+| Hiena manchada | matriarca, hija joven, 2 crías | cerca: macho de rango bajo junto a la madriguera | la madriguera comunal: montículo con seis bocas y huesos |
+| Elefante | matriarca, hija, joven, 1 cría | nómada: toro con un toro joven, por la llanura y la charca | entre la charca (baño de barro) y el baobab (corteza arrancada) |
+| Hipopótamo | madre y 1 cría | cerca: el macho en la otra punta de la charca | lo hondo de la charca |
+| Jirafa | madre, joven, 1 cría | nómada: de grupo en grupo entre acacias y hierba alta | el bosque de acacias |
+| Ñu | madre, añojo, 1 ternero | cerca: el toro en su parcela | la llanura de hierba corta |
+| Cebra | semental, dos yeguas, 1 potro | en casa | la llanura |
+| Gacela de Thomson | madre y 1 cervatillo | cerca: el macho en su territorio | la hierba más corta |
+| Búfalo | vaca, añojo, 1 ternero | cerca: con dos toros viejos junto al barro | la hierba alta junto al agua |
+
+`hogares.test.ts`: cada especie con un hogar dentro de la barrera y en su sitio (también cada miembro), la familia cabe y
+la seguridad de su especie (lejos de sus depredadores, sin escondites alrededor para las presas, cerca del agua para
+quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y la ventana 🐾 Fauna (globo, Ir, Seguir).
+
+## Pendiente (siguientes rondas de la receta)
+
+- Manadas (varias familias por especie), cuando Berón lo pida.
+- Más especies de sus hogares propios (damán y klipspringer en los kopjes, avestruz, facóquero en su madriguera,
+  buitres en las acacias); necesitan su morfología en la librería.
+
+## La barrera: la tormenta de polvo (2026-12-17 18:03)
+
+Como la ventisca del polo (Berón 17:34: la barrera es la tormenta propia del escenario, no la de caminar en círculos de la
+selva): hacia el borde se levantan remolinos de polvo de ceniza y detrás el muro pardo de la tormenta, que empuja de
+vuelta cada vez más fuerte y nunca deja llegar al borde; tiene techo (a 400 m, sobre el kopje grande), así que es una
+esfera también hacia arriba. El polvo tapa la pantalla (`TormentaPantalla`, tipo arena) y el aire se vuelve ocre.
+
+## El dragón guardián (2026-12-18)
+
+Cómo se hace un dragón así, con las lecciones de este: [dragones-3d](../dragones-3d/README.md).
+
+Berón 2026-12-18: «Crea a detalle el dragón para que sea guardián de la sabana», con su imagen
+([referencias/dragon-sabana.jpg](referencias/dragon-sabana.jpg)). Un dragón de cuatro patas y alas de murciélago hecho de
+la sabana, a la talla de los protectores (la anaconda: 3,6 km de la trompa a la cola, 3,9 km de alas):
+
+- **Cabeza de elefante africano**: cráneo alto y abombado, trompa anillada que se enrosca y se mece con sus dos «dedos» y
+  las narinas, dos colmillos de marfil de 1,9 m, los **cuernos del búfalo cafre** (base ancha en la frente, hacia fuera,
+  arriba y atrás, las puntas hacia delante), dos pares de cuernos menores en las mejillas, una cresta de lascas y hierba
+  entre los cuernos, y las **orejas** enormes (con la forma del mapa de África) abiertas como una gola con el borde de
+  púas; las agita, más deprisa cuando juega. Ojos ámbar con la cara alegre común (`cara-expresiva.ts`).
+- **Piel de corteza de acacia de parasol**: placas cuarteadas a lo largo, líquenes y musgo en el lomo (textura dibujada
+  una vez); por el lomo y la cola **lascas de corteza y matas de hierba roja** (*Themeda triandra*) agostada; la cola,
+  con flecos de lascas y un abanico al final, se ondula y se enrosca en la punta como en la imagen.
+- **Cuatro patas** de corteza con rodillas nudosas y cuatro garras ganchudas; las delanteras cuelgan hacia delante, las
+  traseras van atrás.
+- **Alas de murciélago**: brazo, antebrazo con púas en el borde, el pulgar libre con su garra y cuatro dedos; la
+  membrana ámbar con venas, festoneada entre las puntas y hasta el flanco, **se enciende a contraluz** cuando el sol bajo
+  está detrás.
+- **Su guardia es un baile** (la ronda común `estadoDragon` con `BaileRonda`): alrededor de la sabana **por fuera de la
+  tormenta de polvo** (calculado de `LIMITE_LENGAI`), bajo como en la imagen pero con la punta del ala siempre sobre la
+  llanura; las olas solo suben y en las crestas rueda con las alas recogidas o hace la reverencia del perro; descansa
+  planeando dormido más alto. En el Mapa: «Personajes» → «El dragón guardián» la sube a 260 m mirándolo.
+
+Su cuerpo vuela como el dragón del 3 (la masa, el ala y el aleteo del *Quetzalcoatlus*). Real: las piezas de elefante,
+búfalo, acacia y hierba (fuentes en `FUENTES_DRAGON_SABANA`); ficción: que sea un dragón, su tamaño y que guarde la sabana.
+Nuestro: que ronde por fuera de la barrera (como la anaconda de la selva por encima de la suya).
+
+**Ronda 2 (2026-12-18, Berón: «El dragón de la sabana está muy diferente»)**, rehecho comparando capturas con la imagen en
+su mismo ángulo: cuerpo macizo y jorobado de verde oliva (antes, un lagarto fino casi negro), cuello corto y vuelo con el
+morro alto; alas de 17 m (ficción, de la imagen; antes 12) doradas y luminosas, en V y barridas hacia atrás, con los
+dedos abiertos y la membrana hasta la cadera; gola de corteza tras la cabeza, los cuernos en media luna hacia delante y
+tres pares de colmillos (el grande de marfil, los otros oscuros); patas gruesas, las delanteras hacia delante; la cola,
+más larga y gruesa, colgando y enroscada en la punta, con flecos grandes. Para que la punta del ala no baje al llano con
+el ala más larga, su aletazo y su alabeo son más cortos y planea con más diedro.
+
+**Ronda 3 (2026-12-18, Berón: «¿puedes utilizar Blender en este PC para crear el dragón de la sabana?»)**: el dragón ya
+no se dibuja con código de Three.js sino que es un **modelo de Blender** (`public/modelos/dragon-sabana.glb`, 24 000
+vértices, 2,5 MB) construido por un script (`tools/blender/dragon_sabana.py`), con texturas propias (corteza: color y
+relieve de placas cuarteadas, líquenes y musgo; membrana dorada con venas), esqueleto de 54 huesos (espina, cuello,
+cabeza, trompa, orejas, alas con cuatro dedos, patas, cola) y un aleteo («aleteo») para verlo en Blender. En el juego
+los huesos se mueven cada fotograma con su vuelo y su baile (`estadoDragon`), como antes. Para rehacerlo:
+`blender -b --factory-startup --python tools/blender/dragon_sabana.py -- public/modelos/dragon-sabana.glb [dragon.blend] [carpeta-de-capturas]`.
+
+**Ronda 4 (2026-12-18, los planos de Berón)**: Berón mandó sus planos en metros (DR-001 a DR-015:
+[vistas](referencias/dragon-sabana-planos-vistas.jpg), [cabeza](referencias/dragon-sabana-planos-cabeza.jpg),
+[piezas](referencias/dragon-sabana-planos-piezas.jpg), [anatomía](referencias/dragon-sabana-planos-anatomia.jpg)) y el
+modelo se rehízo con sus medidas: 18,5 m de largo (cabeza 2,9, cuello 2,5, torso 4,2, cola 10,5) y 24 m de alas; la
+cabeza de dragón de los planos (mandíbula abierta con dientes, colmillos de 0,85 m, cuernos principales de 1,4 m, cuatro
+secundarios y cuatro menores, una melena de placas de corteza en forma de hoja; ya sin trompa), armadura de escamas y
+placas solapadas, espinas dorsales de 0,55/0,40/0,25 m y de cola, patas de 2,9 y 3,4 m con garras de 0,3–0,4 m. En la
+escena mide lo mismo que antes (la talla de los protectores); sus alas, en proporción, algo más cortas (24/18,5).
+
+**Ronda 5 (2026-12-18, Berón: «puedes seguir con las 15 secciones una por una con la lámina, comprobaciones y
+correcciones»)**: cada pieza se rehízo comparando renders ortográficos con su lámina a la misma escala (el script tiene
+un modo «pieza»: `... -- salida.glb "" capturas/ cabeza,cuello,torso,patas,cola,conjunto`, que pinta solo esa pieza en
+las vistas de su lámina). Cabeza (DR-002) de 2,80 m con hocico corto, ojos ámbar, placas en hoja y melena en abanico;
+cuernos (DR-003) con anillos de crecimiento; cuello y torso (DR-004/005) más delgados, cubiertos de filas de placas
+en hoja y escudos en el vientre; alas (DR-006/007) con codo y muñeca altos, dedos de hueso con nudillos y membrana
+naranja con red de venas; patas (DR-008/009) cubiertas de placas, dedos con falanges y garras ocre (DR-010); espinas
+de cola grandes hasta la punta (DR-011/012); cola en 20 huesos (DR-014). 65 000 vértices, 5,3 MB.
+
+**Ronda 6 (2026-12-18, Berón: «he creado nuevos planos para las secciones que faltaban»)**: ocho láminas nuevas
+(`docs/design/referencias/dragon-sabana-DR-*.jpg`). Torso (DR-03) hondo y con quilla, pecho de placas en V, cuernos en
+el hombro; alas (DR-04) con la muñeca adelantada, cuatro dedos en abanico y dos puntales desde el codo, el borde gastado;
+patas (DR-05) de muslo fuerte, cuatro dedos abiertos con nudillos y espolón; cola (DR-06) de 8,5 m, más fina, con espinas
+arriba, abajo y a los lados; placas (DR-07/08) de piedra cuarteada, solapadas como tejas, con la punta gastada en ocre.
+El vuelo (DR-09/13) es pesado: cada articulación sigue a la anterior con retraso, la muñeca cede al subir, el cuerpo
+sube con cada batida y la cola guía el giro. 85 000 vértices, 7,1 MB.
+
+**Ronda 7 (2026-12-18, Berón: «las patas están muy juntas en lugar de nacer de los costados, todavía no tiene el torso y
+espalda anchos y en el vuelo no recoge las patas»)**: torso de 3,8 m en los hombros (secciones de DR-03) con la espalda
+ancha y plana; las patas nacen de los costados; en vuelo las delanteras se pliegan al pecho y las traseras se estiran
+hacia la cola, con músculo en cadera y rodilla (`RECOGIDA`; vista de comprobación «vuelo» del script); placas del costado solapadas y cayendo hacia
+atrás; la punta de la cola, enroscada sobre sí (DR-06). 93 000 vértices, 8,3 MB.
+
+**Ronda 8 (2026-12-18)**: la cara, medida sobre las vistas frontal y lateral de DR-002: hocico corto y hondo con pico,
+fosas nasales alargadas, ojos con iris, pupila y párpados bajo una ceja en ceño, placas de hueso claro iguales a los dos
+lados, quijada muy abierta en punta con lengua, cuernos en media luna, dos largos hacia atrás, tres pares de colmillos
+que se curvan hacia arriba y un abanico de placas tras las mejillas.
+
+**Hombros (2026-12-18, Berón: «las patas delanteras se ven un poco raras, quizás les falta hombros»)**: la pata delantera
+nace medio metro más arriba, bajo la raíz del ala; omóplato desde la cruz, pectoral desde la quilla y tres filas de
+placas grandes que caen sobre el brazo (DR-03); el pecho, algo más estrecho entre los dos hombros.
+
+**Patas y alas recogidas (2026-12-18, Berón: «se deberían recoger hacia el centro del cuerpo y así cubriría zonas vitales
+además de ganar aerodinámica»)**: las cuatro patas se pliegan bajo el pecho y el vientre, con los pies juntos en la quilla
+(`RECOGIDA`). En la voltereta las alas se pliegan como las de un murciélago, en abanico junto al costado (`PLEGADA`):
+antes los dedos se cruzaban sobre el lomo y las púas los atravesaban.
+
+| Qué | Dónde |
+| --- | --- |
+| El modelo (Blender → glTF) y su script | `public/modelos/dragon-sabana.glb`, `tools/blender/dragon_sabana.py` |
+| Datos y fuentes, talla | `src/modules/lengai/data/dragon-sabana.ts` |
+| Su ronda (fuera de la tormenta, ala sobre el llano, baile) | `src/modules/lengai/domain/guardian.ts` (+ prueba) |
+| La carga del modelo y su animación (huesos) | `src/adapters/three/dragon-sabana.ts` |
+| Galería a tamaño real (`view=foto`: el ángulo de la imagen) | `npx vite`, luego `/tools/dragon-sabana/?view=three\|side\|top\|front\|under\|head&t=30` |
+
+![El dragón guardián sobre las acacias al atardecer, desde el bosque de acacias](../screenshots/lengai-dragon-acacias.jpg)
+
+![Ronda 2: la imagen de Berón, la galería en el mismo ángulo y de perfil](../screenshots/lengai-dragon-vistas.jpg)
+
+![Ronda 3: el modelo de Blender, desde abajo como en la imagen](../screenshots/lengai-dragon-blender.jpg)
+
+![Ronda 4: el modelo con las medidas de los planos](../screenshots/lengai-dragon-planos.jpg)
+
+## El centro de entrenamiento, el primer edificio-árbol (2026-12-18)
+
+Berón 2026-12-18: «vamos a crear el primer edificio-arbol para la sabana, tendrá las áreas de entrenamiento físico, se debe
+crear a detalle, por tandas para modelar por secciones comparar y corregir». La primera versión siguió la lámina 15 (baja, a
+4,8 m) y él la corrigió: «el diseño que realmente buscamos recrear es el original que puedes ver que no tiene número […] las
+estructuras son muy altas […] tiene una estructura central descubierta y la que ahora esta de central asoma detrás». Manda,
+pues, [vista-general-1](referencias/centro-entrenamiento/vista-general-1.jpg); las láminas 01 a 15 dan las piezas (salas,
+tejados, puentes, escaleras, adornos).
+
+Cómo se hace otro, con las lecciones de este: [edificios-arbol](../edificios-arbol/README.md).
+
+**Las reglas de un edificio-árbol** (valen para los que vengan):
+
+- El árbol vivo es la base y se le añaden soportes; no al revés.
+- Va muy alto, «para que no molesten a la flora y fauna del lugar»: se pisa por encima del árbol más alto del sitio. Aquí la
+  acacia mayor mide 20 m y la cubierta más baja está a 24. Debajo sigue la sabana; solo se pisa el patio de la escalera.
+- Lleno de plantas, sobre los tejados y en los bordes.
+- Se sube directamente a `integracion` para probarlo en vivo.
+
+**Las medidas** son las de esa lámina: 72 × 65 m y 48 m de alto. La planta está medida sobre su «Planta Superior».
+
+| Pieza | Altura del piso | Qué hay |
+| --- | --- | --- |
+| Plataforma central | 25 m | El círculo descubierto del loto, de 26 m |
+| Torre (detrás) | 25, 30,4 y 35,8 m | Vestuarios, sala de meditación y área de descanso; el tejado acaba plano en una terraza con su aguja, y de los pisos altos caen las banderas |
+| Yoga (torre oeste) | 27 y 32,4 m | Esterillas, cojines y altar; arriba, el corro de cojines |
+| Gimnasio y artes marciales | 24 m, y 29 m encima | La sala y, encima, un disco de práctica descubierto |
+| Torre de observación (este) | 27 y 32,4 m | Dos plantas |
+| Puentes | dos pisos | Abajo, de cubierta a cubierta; arriba, de la galería de la torre (35,8 m) a las plantas altas de yoga y de observación |
+| Terrazas del este, jardín y depósito | 24,4 a 26,4 m | Tatami al aire libre, mirador, jardineras y barriles |
+| Árbol del sur | del suelo a 25 m | El caracol por donde se sube |
+
+**La torre es acogedora** (Berón, 2026-12-18: «los pisos son mas acogedores altos e iluminados»): pisos de 5,4 m, faldones rectos, el loto encendido de 5 m sobre el alero, y en cada sala lámparas de papel, una guirnalda de luces de poste a poste, cortinas donde no llega un puente y alfombra. La madera de dentro (material `calida`) devuelve su propio color como si la alumbraran las lámparas, un poco más de noche; no hay luces reales. Lo ponen `acogedor` e `iluminar`.
+
+**Cómo se hizo.** `tools/blender/centro_arbol.py` levanta los árboles (tronco, raíces, ramas que llegan al borde, copas,
+hiedra), los soportes y las cubiertas con las piezas de `centro_entrenamiento.py` y `kit_arbol.py`, y lo pinta bajo las vistas
+de la propia lámina para compararlo. Cada cubierta elige su nivel de detalle por separado. Va en dos archivos: primero lo que
+se ve al llegar (8 MB), después el detalle de cerca (12,5 MB).
+
+**Por dónde se anda.** El mismo script escribe `src/modules/lengai/data/centro-plano.ts`: pisos, puentes, caracoles y las celdas
+con algo sólido, leídas de la malla. `pisoCentro(x, z, y)` da el piso más alto al que ella puede subir desde donde está; en los
+bordes la baranda la para. Volando, los tejados no la paran.
+
+**Superficies de fotografía.** De [Poly Haven](https://polyhaven.com) (CC0), con el permiso de Berón: `weathered_brown_planks`,
+`bark_brown_02`, `rock_boulder_dry`, `mossy_rock` y `fern_02`, recortadas por `preparar_texturas.py`.
+
+**Nuestro**: subir las cubiertas unos metros respecto a la lámina para librar las acacias, el sitio en la sabana y el nombre de
+cada terraza (la lámina los lista sin decir cuál es cuál).
+
+## La escuela, el segundo edificio-árbol (2026-12-19)
+
+Berón 2026-12-19: «vamos a crear un nuevo edificio […] el siguiente es una escuela también para la sabana, se debe crear al
+detalle con tandas/revisiones/correcciones». Es el «Edificio 02 — Centro de Formación Intelectual». Manda la lámina sin número,
+[vista-general-1](referencias/centro-intelectual/vista-general-1.jpg), con las medidas de la [01](referencias/centro-intelectual/01-volumetria.jpg)
+(76 × 54 × 68 m); las numeradas dan las salas. Donde no coinciden (las 10, 11 y 15 dibujan pabellones de piedra clara; la 12 y la 13,
+carpas sobre la biblioteca), se siguió la original: carpas en química y física, cúpulas en biología, biblioteca y observatorio.
+
+Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de la lámina más 6 m, porque allí las
+acacias miden 10–14 m y aquí llegan a 20.
+
+| Plataforma | Altura | Qué hay |
+| --- | --- | --- |
+| Recepción | 24 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
+| Química | 34 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
+| Física, mecánica e ingeniería | 37 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
+| Aula al aire libre | 37 m | Donde se encuentran las rampas |
+| Invernadero de biología | 46 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
+| Biblioteca | 50 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
+| Terrazas de estudio, de las velas, balcón e investigación | 49 a 56 m | Mesas, cartas del cielo y globo celeste |
+| Observatorio | 62 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
+
+**Cómo se sube.** Una rampa da la vuelta al árbol central hasta la recepción; de ahí, una escalera y otra rampa hasta el aula, con
+el puente de química a un lado y el de física al otro; después la ronda, el paseo que une biología y biblioteca, la escalinata y la
+escalera exterior del observatorio. La rampa del suelo a la recepción no está en la lámina, que no dibuja cómo se llega: es nuestra.
+
+**Cómo se hizo.** `tools/blender/centro_intelectual.py` (árboles, plataformas, rampas, cúpulas y carpas), `salas_escuela.py` (cada
+sala) y `mobiliario_escuela.py` (los muebles e instrumentos, para cualquier otro edificio donde se enseñe). Lleva las texturas del
+centro de entrenamiento, así que solo añade las suyas. De noche brillan las lámparas cian, los faroles y la madera de las salas.

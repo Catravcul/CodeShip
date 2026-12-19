@@ -1,11 +1,45 @@
+# docs/testing.md «En el CI»: comprobaciones rápidas en un trabajo y los recorridos de experiencia repartidos en
+# trozos paralelos (antes, en serie, ~3 h por ejecución). El repo es público: los minutos de GitHub Actions no cuestan.
+# Solo corre en los PR hacia `main` (los de la rama paraguas `integracion`) y en `main`: los PR a `integracion` se
+# fusionan tras el revisor y las comprobaciones locales, sin CI (docs/agentes.md «Ramas y CI»).
 name: CI
 on:
   push:
-    branches: [develop, rehacer-threejs]
+    branches: [main]
   pull_request:
+    branches: [main]
+concurrency:
+  # A newer commit to the same branch (or PR) cancels the older run.
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: read
+env:
+  TZ: UTC
 jobs:
-  test:
+  cambios:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      juego: ${{ steps.filtro.outputs.juego }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filtro
+        with:
+          # Only docs (docs/** and *.md) changed → no journeys; check:docs still runs in `comprobaciones`.
+          predicate-quantifier: every
+          filters: |
+            juego:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+
+  comprobaciones:
+    needs: cambios
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,7 +47,61 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint:arch
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      # Separate steps: one red step does not hide the others (`!cancelled()` rather than `always()`).
+      - name: Unit tests
+        run: npm test
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: Architecture
+        if: ${{ !cancelled() }}
+        run: npm run lint:arch
+      - name: Docs match the code (budgets, journeys)
+        if: ${{ !cancelled() }}
+        run: npm run check:docs
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+  experiencia:
+    needs: cambios
+    if: ${{ needs.cambios.outputs.juego == 'true' }}
+    runs-on: ubuntu-latest
+    # The longest journey (PX-47) takes ~40 min on the runner; a hung one no longer holds the run for hours.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        trozo: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright (Chromium)
+        run: |
+          npm install --no-save playwright
+          echo "PW_VERSION=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: navegador
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
+      - if: ${{ steps.navegador.outputs.cache-hit != 'true' }}
+        run: npx playwright install --with-deps chromium
+      - if: ${{ steps.navegador.outputs.cache-hit == 'true' }}
+        run: npx playwright install-deps chromium
+      - name: Player experience, trozo ${{ matrix.trozo }}/6 (docs/testing.md)
+        # The runner has no GPU: frame budgets are informative there (SwiftShader); the run log is uploaded, not committed.
+        run: |
+          IDS=$(node tools/experiencia/reparto.mjs ${{ matrix.trozo }} 6)
+          test -n "$IDS" || { echo "Trozo vacío"; exit 0; }
+          echo "Recorridos: $IDS"
+          EXPERIENCIA_SIN_REGISTRO=1 EXPERIENCIA_OUT=experiencia-informe/ci npm run experiencia -- $IDS
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: experiencia-${{ matrix.trozo }}
+          path: experiencia-informe/ci

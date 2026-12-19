@@ -1,0 +1,228 @@
+import * as THREE from "three";
+import type { CubeFigure } from "./adapters/three/interior/figure";
+import type { SerEnEscena } from "./grimorio-jugadora";
+
+/**
+ * AN ESCENARIO OF ITS OWN, opened by the standalone page (src/escena-suelta.ts) with its host: the selva and the fight
+ * building (Berón 2026-12-17). The page gives it the sticks, the pad, the grimorio, the settings and the Mapa; the scene
+ * gives its world, where she can stand, its places and what is at hand (the orange button).
+ *
+ * `Paseo` is the plain walk every such scene shares: a floor height and walls as functions, first or third person.
+ */
+export interface Sitio {
+  readonly id: string;
+  readonly label: string;
+  readonly desc: string;
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+  /** Its chip in the Mapa. */
+  readonly cat: string;
+}
+
+export interface AlAlcance {
+  readonly label: string;
+  /** The button's one word («Combate», «Puerta»). */
+  readonly word?: string;
+  readonly puerta?: boolean;
+  run(): void;
+}
+
+export interface Mando {
+  readonly forward: number;
+  readonly right: number;
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly tercera: boolean;
+  /** m/s of her gear now. */
+  readonly velocidad: number;
+}
+
+export interface EscenaPropia {
+  readonly scene: THREE.Scene;
+  frame(dt: number, m: Mando): void;
+  linea(): string;
+  sitios(): readonly Sitio[];
+  ir(id: string): void;
+  aqui(): AlAlcance | undefined;
+  /** A challenge or a cinematic owns the screen: the pad and the corner hide. */
+  ocupada(): boolean;
+  /** Where she stands (the grimorio's spells). */
+  pies(): { x: number; y: number; z: number };
+  /** Her walk (and flight: the grimorio's «Volar», Berón 2026-12-17 «no puedo volar en la selva ni dentro del edificio»). */
+  readonly paseo: Paseo;
+  /** The beings about her (the revealing spells, the echo). */
+  seres?(): readonly SerEnEscena[];
+  /** Its fauna's own window (the polo, Berón 2026-12-17 15:44): homes and animals on a map, to go to or follow. */
+  vistaFauna?(): VistaFauna;
+  /** She is following someone (the stick says so: walker.sigue). */
+  siguiendo?(): boolean;
+}
+
+/** What the Fauna window shows and does (ui/fauna-window.ts). Coordinates: x east, z south, m. */
+export interface VistaFauna {
+  readonly titulo: string;
+  /** The escenario's radius (its barrier), m. */
+  readonly radio: number;
+  /** The ground's colour at a point (the map's background). */
+  fondo(x: number, z: number): string;
+  hogares(): readonly {
+    readonly id: string;
+    readonly especie: string;
+    readonly nombreEspecie: string;
+    readonly nombre: string;
+    readonly desc: string;
+    readonly padre: string;
+    readonly caben: number;
+    /** Its pack: how many families, what it is called and why it lives so. */
+    readonly manada: { readonly familias: number; readonly nombre: string; readonly porque: string };
+    /** Why its kind chose this place (its safety). */
+    readonly seguridad: string;
+    readonly fuente: string;
+    readonly x: number;
+    readonly z: number;
+  }[];
+  animales(): readonly { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly rol: string; readonly familia: number; readonly donde: "casa" | "cerca" | "nomada"; readonly x: number; readonly z: number }[];
+  ella(): { readonly x: number; readonly z: number };
+  /** Take her to a home (`hogar:<kind>`) or by an animal (its id), at a safe distance. */
+  ir(id: string): void;
+  /** Take her by it and follow it until she moves the stick. */
+  seguir(id: string): void;
+}
+
+/** Where she can be: the floor's height under a point (undefined: not there: a wall, a gap) and the water's top, if any. */
+export interface Terreno {
+  suelo(x: number, z: number): number | undefined;
+  /** The water's surface over a point (she swims where it is over her waist). */
+  agua?(x: number, z: number): number | undefined;
+  /** Indoors: the ceiling's height over a point (her flight stops 0,3 m under it). */
+  techo?(x: number, z: number): number | undefined;
+}
+
+const EYE = 1.6;
+/** How high over the water an edge can be for her to climb out of it swimming, m (an arm's reach: ~0,8 m). */
+export const SALIR_AGUA_M = 0.8;
+
+export class Paseo {
+  x = 0;
+  y = 0;
+  z = 0;
+  yaw = 0;
+  pitch = 0;
+  nada = false;
+  /** «Volar» (the grimorio): in the air, A climbs and X goes down (MANDO_VUELO); `aterrizar` sets her down. */
+  volando = false;
+  subir = false;
+  bajar = false;
+  private posando = false;
+  private paso = 0;
+  /**
+   * Knocked down (an animal's charge or hold: Berón 2026-12-17 16:18 «me tocaron pero no me derrumbaban realmente»):
+   * seconds left on the ground. She cannot walk; the eye drops to the ground and tilts; her figure lies prone.
+   */
+  derribada = 0;
+
+  constructor(
+    private readonly camera: THREE.PerspectiveCamera,
+    public terreno: Terreno,
+    private readonly figura?: { readonly g: THREE.Object3D; readonly f: CubeFigure },
+  ) {}
+
+  poner(x: number, z: number, yaw = this.yaw): void {
+    this.x = x;
+    this.z = z;
+    this.yaw = yaw;
+    this.y = this.terreno.suelo(x, z) ?? this.y;
+  }
+
+  /** Thrown to the ground for `s` seconds (out of the air too: she falls). */
+  derribar(s = 3): void {
+    this.derribada = Math.max(this.derribada, s);
+    this.volando = this.posando = false;
+    this.subir = this.bajar = false;
+  }
+
+  despegar(): string | undefined {
+    if (this.derribada > 0) return "Estás en el suelo: levántate antes de volar";
+    this.volando = true;
+    this.posando = false;
+    this.y += 0.6;
+    return undefined;
+  }
+  aterrizar(): string | undefined {
+    this.posando = true;
+    return undefined;
+  }
+
+  frame(dt: number, m0: Mando): void {
+    const caida = this.derribada > 0;
+    if (caida) this.derribada = Math.max(0, this.derribada - dt);
+    // On the ground she only looks round (the stick does not walk her).
+    const m: Mando = caida ? { ...m0, forward: 0, right: 0 } : m0;
+    this.yaw += m.yaw;
+    this.pitch = Math.max(-1.2, Math.min(1.1, this.pitch + m.pitch));
+    const sp = m.velocidad * (this.nada && !this.volando ? 0.45 : 1);
+    const fx = -Math.sin(this.yaw);
+    const fz = -Math.cos(this.yaw);
+    const dx = (fx * m.forward + Math.cos(this.yaw) * m.right) * sp * dt;
+    const dz = (fz * m.forward - Math.sin(this.yaw) * m.right) * sp * dt;
+    const mov = Math.hypot(dx, dz);
+    // Each axis on its own: she slides along a wall. In the air she passes over whatever is lower than her.
+    const sube = this.volando ? 0.05 : 0.45;
+    // Swimming she hauls herself out over an edge up to SALIR_AGUA_M above the water (a floe, the pack, a bank):
+    // Berón 2026-12-17 «he caído al agua y no he podido volver a subir».
+    const aguaAqui = this.nada && !this.volando ? this.terreno.agua?.(this.x, this.z) : undefined;
+    const desde = aguaAqui !== undefined ? Math.max(this.y, aguaAqui + SALIR_AGUA_M - sube) : this.y;
+    for (const [nx, nz] of [
+      [this.x + dx, this.z + dz],
+      [this.x + dx, this.z],
+      [this.x, this.z + dz],
+    ] as const) {
+      const g = this.terreno.suelo(nx, nz);
+      if (g === undefined || g - desde > sube) continue;
+      this.x = nx;
+      this.z = nz;
+      break;
+    }
+    const g = this.terreno.suelo(this.x, this.z) ?? this.y;
+    const w = this.terreno.agua?.(this.x, this.z);
+    const base = Math.max(g, w ?? -Infinity);
+    if (this.volando) {
+      const techo = (this.terreno.techo?.(this.x, this.z) ?? 3000 + base) - EYE - 0.3;
+      const v = this.posando ? -6 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * Math.max(4, m.velocidad);
+      this.y = Math.min(techo, Math.max(base, this.y + v * dt));
+      if (this.posando && this.y <= base + 0.01) this.volando = this.posando = false;
+      this.nada = false;
+    } else {
+      this.nada = w !== undefined && w - g > 1.1;
+      const target = this.nada ? w! - 1.3 : g;
+      this.y += (target - this.y) * Math.min(1, dt * 10);
+    }
+    const eye = new THREE.Vector3(this.x, this.y + (caida ? 0.35 : EYE), this.z);
+    const look = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
+    if (this.figura) {
+      const { g: fg, f } = this.figura;
+      fg.visible = m.tercera;
+      fg.position.set(this.x, this.y, this.z);
+      fg.rotation.y = this.yaw + Math.PI;
+      this.paso += mov * 3;
+      if (caida) f.pose("cobra");
+      else if (this.volando) f.fly(this.paso * 0.1, mov > 0, { climb: 0, superhero: false });
+      else if (this.nada) f.swim(this.paso, mov > 0);
+      else f.walk(this.paso, mov > 0 ? 1 : 0);
+      f.update(dt, 6);
+    }
+    if (m.tercera) {
+      const back = look.clone().multiplyScalar(-3.6);
+      this.camera.position.copy(eye).add(back).add(new THREE.Vector3(0, 0.5, 0));
+      const floor = this.terreno.suelo(this.camera.position.x, this.camera.position.z);
+      if (floor !== undefined && this.camera.position.y < floor + 0.3) this.camera.position.y = floor + 0.3;
+      this.camera.lookAt(eye);
+    } else {
+      this.camera.position.copy(eye);
+      this.camera.lookAt(eye.clone().add(look));
+      // Down on the ground the view lies on its side.
+      if (caida) this.camera.rotateZ(0.55);
+    }
+  }
+}

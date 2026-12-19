@@ -81,7 +81,7 @@ apuntan rasgos de aspecto.
 ## Fase 3: modelos realistas, uno a uno (desde 2026-12-18)
 
 Pedido de Berón (2026-12-18): hacerlos «por partes y con revisiones y correcciones», empezando por uno. Karen fue la
-prueba y ya está publicada. **Estado y tareas: [pendientes.md](../pendientes.md) §S.** El resto sigue con los modelos de
+prueba y ya está publicada. **Estado y tareas: [pendientes.md](../pendientes.md) §S.** **Para retocar a alguien ya hecho: [catalogo-personajes.md](catalogo-personajes.md).** El resto sigue con los modelos de
 la fase 2 hasta que le toque; los dos tipos conviven (misma carpeta, mismo cargador `persona-modelo.ts`).
 
 `tools/blender/persona_realista.py` parte de las mallas humanas oficiales de Blender (*Human Base Meshes* v1.4.1, CC0;
@@ -117,6 +117,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
 | Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`, altura sobre la muñeca, color) |
 | Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
+| Chaqueta acolchada de dos colores, con cuello alto abierto, cremallera y camiseta debajo | `build_tee` + `jacket_panels`, `build_undershirt`, `build_collar`, `build_zip` | `tee`: `sleeve` (hasta la muñeca, 0,918), `jacket` (`color2`, `yoke` altura de la costura, `quilt`, `puff`, `label`, `under`), `collar` (`high`, `color`, `zip`) |
 | Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
 
 Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
@@ -156,6 +157,8 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **El hombro asoma por la sisa al subir el brazo**: el suavizado desliza la tela; hay que volver a copiarle los pesos de la piel que tapa (`with_skin`).
 - **Pantalón largo roto por la pantorrilla**: la pierna no es recta; el eje de la caída la sigue (`polar_hang` con `cx`, `cy` en función de la altura).
 - **Bajos dentados**: cortar la prenda con un plano (`cut_below`), no por vértices.
+- **Dedos en punta**: si la ropa tapa casi toda la piel, aligerar el cuerpo se come las manos; con `bodyDecimate=0` no se aligera.
+- **El pelo largo atraviesa el cuello de la chaqueta**: `hairOff` lo lleva hacia atrás desde la nuca.
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 
 ## Saltos

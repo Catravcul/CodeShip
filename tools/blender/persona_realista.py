@@ -964,6 +964,8 @@ def combed_hair(bvh, P):
             old = [q_.copy() for q_ in pts]
             for i in range(max(top - 9, 1), min(top + 10, len(pts) - 1)):
                 pts[i] = old[i] * 0.4 + (old[i - 1] + old[i + 1]) * 0.3
+        for q_ in pts[top:]:                                   # behind a collar or a thick jacket, not through it
+            q_.y += P.get("hairOff", 0.0) * smoothstep(1.68, 1.585, q_.z)
         return pts, top
 
     def resample(pts, n):
@@ -1761,7 +1763,9 @@ def build_tee(body, W, co, bvh, P):
     neck = front * f + back * (1 - f)
     nx = np.array([v.normal.x for v in body.data.vertices]) * np.sign(x)
     is_arm = (arm > 0.5) & ~((np.abs(x) < 0.197) & (nx > 0.02) & (z < 1.36))     # (not the torso's side under the armpit)
-    inc = (z < neck) & np.where(is_arm, z > cuff - 0.03, z > hem - 0.03) & ((W["HandLeft"] + W["HandRight"] + W["ForearmLeft"] + W["ForearmRight"]) < 0.3)
+    fore = W["ForearmLeft"] + W["ForearmRight"]
+    hand = W["HandLeft"] + W["HandRight"]
+    inc = (z < neck) & np.where(is_arm, z > cuff - 0.03, z > hem - 0.03) & ((hand < 0.6) if cuff < 1.1 else (hand + fore < 0.3))
     if t.get("armhole"):
         inc &= ~is_arm & ((np.abs(x) < t["armhole"]) | (z < 1.30))
     obj, used = shell(body, inc, 0.006, "camiseta", smooth=14, bvh=bvh, edge_smooth=30)
@@ -1788,6 +1792,9 @@ def build_tee(body, W, co, bvh, P):
             ax = math.copysign(P.get("armX", 0.22), p.x)
             o = Vector((p.x - ax, p.y, 0)).normalized()
             q = smoothstep(1.42, cuff, p.z)
+            if cuff < 1.1:                                       # a long sleeve: loose to the wrist, gathered by the cuff, creased at the elbow
+                q = smoothstep(1.42, 1.30, p.z) * (1 - 0.75 * smoothstep(cuff + 0.06, cuff + 0.02, p.z)) * t.get("sleeveEase", 1.0)
+                q *= 1 + 0.35 * math.sin(p.z * 95 + 2.5 * o.y) * smoothstep(0.16, 0.04, abs(p.z - 1.12))
             v.co = p + o * (0.007 * q + 0.0015 * q * math.sin(math.atan2(o.y, o.x) * 5 + p.z * 60))
     obj.data.update()
     if t.get("armhole"):
@@ -1806,6 +1813,9 @@ def build_tee(body, W, co, bvh, P):
     over_ = build_waistcoat(obj, t) if t.get("waistcoat") else []
     hem_band(obj)
     color_material(obj, "camiseta", t["color"], 0.82)
+    if t.get("jacket"):
+        over_ += jacket_panels(obj, t)
+        over_.append(build_undershirt(body, co, bvh, t))
     obj["encima"] = [o.name for o in over_]
     obj["decimar"] = t.get("decimate", 0.45)
     hidden = inc & (z < neck - 0.03) & np.where(is_arm, z > cuff + 0.05, z > hem + 0.03)
@@ -1901,22 +1911,27 @@ def build_waistcoat(under, t):
     return [obj, buttons]
 
 
-def build_hood(body, cloth, P):
-    """A hood that lies folded back: it starts as the two lapels of the V neck, turns around the neck and hangs in
-    soft folds on the back. And the zip that closes the front, under the V's tip."""
-    t = P["tee"]
-    h = t["hood"]
+def land_on(objs):
+    """A function that finds the outermost surface of those objects when coming from outside along -d."""
     dg = bpy.context.evaluated_depsgraph_get()
-    bvhs = [BVHTree.FromObject(o, dg) for o in [body, cloth] + [bpy.data.objects[n] for n in cloth.get("encima", [])[:1]]]
+    bvhs = [BVHTree.FromObject(o, dg) for o in objs]
 
     def land(o, d):
-        """The outermost surface met when coming from outside along -d."""
         best = None
         for b in bvhs:
             q = b.ray_cast(o + d * 0.25, -d, 0.5)
             if q[0] is not None and (best is None or q[3] < best[3]):
                 best = q
         return best[0] if best else o
+    return land
+
+
+def build_hood(body, cloth, P):
+    """A hood that lies folded back: it starts as the two lapels of the V neck, turns around the neck and hangs in
+    soft folds on the back. And the zip that closes the front, under the V's tip."""
+    t = P["tee"]
+    h = t["hood"]
+    land = land_on([body, cloth] + [bpy.data.objects[n] for n in cloth.get("encima", [])[:1]])
     tip, drop = t["vneck"] - 0.004, h.get("drop", 1.31)
     lap = h.get("lapel", 1.0)                                     # how wide the lapels are in front
     us = [0, 0.25, 0.48, 0.62, 0.80, 1.0]                         # 0 the V's tip, 1 the nape
@@ -1953,8 +1968,11 @@ def build_hood(body, cloth, P):
     hood = plain_mesh("capucha", verts, faces, h.get("color", t["color"]), 0.85, 0.0)
     hem_band(hood, 0.003)
     with_skin(hood, body)
-    # the zip: a strip of cloth, two rows of teeth and the slider at the top
-    bvhs = bvhs[:2]                                               # (the zip is on the layer below)
+    return [hood, build_zip(land_on([body, cloth]), cloth, t, h, tip)]   # (the zip is on the layer below)
+
+
+def build_zip(land, cloth, t, h, tip):
+    """The zip that closes the front: a strip of cloth, two rows of teeth and the slider at the top."""
     zc, pcs = h.get("zip", 0x55555c), []
     hem = t.get("hem", 0.90)
     line = []
@@ -1979,7 +1997,111 @@ def build_hood(body, cloth, P):
     pcs.append((box(top + Vector((0, -0.0048, -0.017)), 0.0024, 0.0008, 0.0085), zc))
     zipper = palette_mesh("cremallera", pcs, 0.4, 0.5)
     with_skin(zipper, cloth, 6)
-    return [hood, zipper]
+    return zipper
+
+
+def jacket_panels(obj, t):
+    """A padded jacket out of the long-sleeved cloth: quilted over the shoulders, chest and sleeves, plain and darker
+    below and at the cuffs, with a small light label on the chest."""
+    import bmesh
+    j = t["jacket"]
+    yoke, cuff, quilt = j.get("yoke", 1.235), t.get("sleeve", 1.29), j.get("quilt", 0.044)
+    arms = {g.index for g in obj.vertex_groups if g.name.startswith(("Shoulder", "Forearm", "Hand"))}
+    seam = lambda c: yoke + 0.35 * abs(c.x) * (c.y < 0)          # the seam climbs from the zip towards the armpits
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for sx in (1, -1):
+        fs = [f for f in bm.faces if f.calc_center_median().x * sx > 0]
+        geom = list({e for f in fs for e in f.edges} | {v for f in fs for v in f.verts}) + fs
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, yoke), plane_no=Vector((-sx * 0.35, 0, 1)).normalized())
+    fs = list(bm.faces)
+    geom = list(bm.edges) + list(bm.verts) + fs
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, cuff + 0.040), plane_no=(0, 0, 1))
+    bm.normal_update()
+    deform = bm.verts.layers.deform.verify()
+    on_arm = lambda v: sum(w for k, w in v[deform].items() if k in arms) > 0.5
+    obj.data.materials.append(bpy.data.materials.new("forro"))
+    lining = obj.data.materials[1]
+    lining.use_nodes = True
+    b = lining.node_tree.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = (*hexrgb(j.get("color2", 0x141518)), 1)
+    b.inputs["Roughness"].default_value = 0.95
+    plain = {}
+    for f in bm.faces:
+        c = f.calc_center_median()
+        arm = sum(on_arm(v) for v in f.verts) > len(f.verts) / 2
+        dark = c.z < cuff + 0.040 if arm else c.z < yoke + 0.35 * abs(c.x)
+        f.material_index = 1 if dark else 0
+        for v in f.verts:
+            plain[v] = plain.get(v, False) or dark
+    for v in bm.verts:                                           # the padding swells between its stitched lines
+        if plain.get(v, True) or v.is_boundary:
+            continue
+        k = abs(math.sin(math.pi * (v.co.z + (0.0 if on_arm(v) else 0.5 * abs(v.co.x))) / quilt)) ** 0.6
+        v.co += v.normal * j.get("puff", 0.0050) * (0.45 if on_arm(v) else 1) * k
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    bvh = BVHTree.FromObject(obj, bpy.context.evaluated_depsgraph_get())
+    hit = bvh.ray_cast(Vector((0.088, -0.5, 1.352)), Vector((0, 1, 0)), 0.6)
+    if hit[0] is None or not j.get("label"):
+        return []
+    pcs = [(box(hit[0] + Vector((dx, -0.0012 + 0.35 * dx * 0.5, 0)), 0.0034, 0.0007, 0.0024), j["label"]) for dx in (-0.015, -0.0075, 0, 0.0075, 0.015)]
+    label = palette_mesh("etiqueta", pcs, 0.6, 0.0)
+    with_skin(label, obj, 6)
+    return [label]
+
+
+def build_undershirt(body, co, bvh, t):
+    """What shows of the vest under the open jacket: its front and straps, with their own neckline."""
+    u = t["jacket"]["under"]
+    x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
+    inc = (y < 0.05) & (x < 0.115) & (z > 1.18) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
+    obj, _ = shell(body, inc, 0.0030, "camiseta-interior", smooth=4, bvh=bvh, edge_smooth=30)
+    hem_band(obj, 0.0012)
+    color_material(obj, "camiseta-interior", u["color"], 0.8)
+    obj["decimar"] = 0.6
+    return obj
+
+
+def build_collar(body, cloth, P):
+    """A high collar worn open: it stands around the neck and its two points fall over the chest beside the zip."""
+    t = P["tee"]
+    c_ = t["collar"]
+    land = land_on([body, cloth])
+    tip, high = t["vneck"] - 0.004, c_.get("high", 0.044)
+    us = [0, 0.22, 0.45, 0.62, 0.80, 1.0]                         # 0 the V's tip, 1 the nape
+    inner = [(0.004, -0.11, tip), (0.036, -0.10, tip + 0.075), (0.068, -0.055, 1.460), (0.076, -0.010, 1.500), (0.052, 0.045, 1.522), (0, 0.062, 1.524)]
+    outer = [(0.010, -0.11, tip - 0.006), (0.076, -0.10, tip + 0.080), (0.108, -0.060, 1.462 + 0.35 * high), (0.092, -0.016, 1.500 + high), (0.062, 0.052, 1.526 + high), (0, 0.076, 1.530 + high)]
+    nu, nv = 37, 9
+    at = lambda tab, u: Vector([float(np.interp(u, us, [q[a] for q in tab])) for a in range(3)])
+    grid = np.zeros((2 * nu - 1, nv, 3))
+    for i in range(2 * nu - 1):
+        u = 1 - abs(-1 + i / (nu - 1))
+        sg = -1 if i < nu - 1 else 1
+        I, O = at(inner, u), at(outer, u)
+        flat = 1 - smoothstep(0.36, 0.60, u)                      # lying on the chest in front, standing behind
+        for j in range(nv):
+            v = j / (nv - 1)
+            q = I.lerp(O, v)
+            on = land(q, Vector((0.12, -1, 0.12)).normalized()) + Vector((0, -1, 0)) * (0.005 + 0.010 * math.sin(math.pi * min(1, v + 0.12)))
+            out_ = Vector((q.x, q.y - 0.02, 0))
+            q = q + (out_.normalized() if out_.length > 1e-4 else Vector((0, 1, 0))) * 0.006 * math.sin(math.pi * v)
+            q = q.lerp(on, flat)
+            grid[i, j] = (q.x * sg, q.y, q.z)
+    for _ in range(5):
+        g2 = grid.copy()
+        g2[1:-1] = (grid[:-2] + 2 * grid[1:-1] + grid[2:]) / 4
+        grid = g2
+    verts = [tuple(q) for q in grid.reshape(-1, 3)]
+    faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
+    collar = plain_mesh("cuello", verts, faces, c_["color"], 0.9, 0.0)
+    m = collar.modifiers.new("grosor", "SOLIDIFY")
+    m.thickness = 0.004
+    select_only([collar], collar)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    with_skin(collar, body)
+    return [collar, build_zip(land, cloth, t, c_, tip)]
 
 
 def build_shorts(body, W, co, bvh, P):
@@ -2922,6 +3044,8 @@ def dress(body, P):
         parts += [bpy.data.objects[n] for n in o.get("encima", [])]
     if (P.get("tee") or {}).get("hood"):
         parts += build_hood(body, o, P)
+    if (P.get("tee") or {}).get("collar"):
+        parts += build_collar(body, o, P)
     if P.get("necklace"):
         parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], P))
     if P.get("charms"):
@@ -3001,6 +3125,35 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.004), (0, 0, 0.0006), (-0.004, -0.008, 0.0070)),
                          ("move", "eye", (0.0060, 0.02, 0.005), (0, 0, -0.0003), (0.0090, -0.004, 0.0060)),
                      ]),
+    "alicita": dict(base="mujer", src="alicia.jpg", armX=0.23, skin=0xe2ac8c, eyes=0x2e1f16, eyeScale=0.96, eyeBack=0.0004, lidsOver=True, eyeTex=True,
+                    gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0078), openW=0.040, slitZ=1.5745, lowerFace=0.0100, mouthR=0.058, bagW=0.039, smileCurve=0.0078, teethColor=0xe8e0d0, irisDeg=31, teethW=0.0315, lipUp=0.0048, lipLo=0.0078,
+                    browColor=0x241813, browArch=1.0, browPeak=1.15, browInner=0.0024, browThick=0.0030, browMid=True, browFade=0.009, browIn=0.0150, browOut=0.0600, browTail=0.0062, browNoise=0.25, browSoft=0.0015, browAlpha=0.72, lashW=0.0012,
+                    lipColor=0xb4606a, blush=0.30, blushColor=0xd86a6a, fold=0.10, foldOut=0.014, bodyDecimate=0,
+                    hair="largo", hairColor=0x1a1413, hairEnd=1.16, hairVol=0.015, combed=True, part=0.14, locks=0.0009, hairOff=0.036,
+                    # combed back off a high, rounded forehead, behind the ears
+                    hairline=[(0.0, 1.730), (0.22, 1.728), (0.38, 1.721), (0.53, 1.706), (0.67, 1.686), (0.81, 1.664), (0.95, 1.649), (1.07, 1.645),
+                              (1.16, 1.648), (1.25, 1.655), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
+                    tee=dict(color=0x26384c, vneck=1.300, vslope=2.0, neckBack=1.542, sleeve=0.918, hem=0.885, ease=0.020, decimate=0.6,
+                             jacket=dict(quilt=0.058, color2=0x15171b, label=0xc8ccd2, under=dict(color=0xa6cc1e)), collar=dict(color=0x1a222c, zip=0xb8bcc4)),
+                    shorts=dict(color=0x2a2a30, hem=0.075, flare=0.010, notch=0.0), shoes=0x2a2a2e,
+                    charms={1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)], -1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)]},
+                    face=[
+                        # an oval face with full, high cheeks and a small rounded chin, a little long
+                        ("move", "jaw", (0.025, 0.04, 0.03), (-0.003, -0.001, 0.0)),
+                        ("move", "cheek", (0.018, 0.03, 0.016), (0.003, -0.0075, 0.004)),
+                        ("move", "chin", (0.018, 0.02, 0.015), (0, -0.001, -0.005)),
+                        # a straight nose with a soft round tip
+                        ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0022, 0), (0, 0, -0.006)),
+                        ("scale", "nose_tip", (0.011, 0.012, 0.009), (1.05, 1.0, 1.0), (0, 0.004, 0)),
+                        # a wide, open smile that lifts the cheeks
+                        ("scale", "mouth", (0.042, 0.025, 0.016), (1.24, 1.0, 1.0)),
+                        ("move", "mouth", (0.020, 0.012, 0.005), (0, 0.0022, -0.0008), (0, 0, 0.008)),   # (the upper lip, stretched thin)
+                        ("move", "corner", (0.009, 0.013, 0.008), (0.003, 0.004, 0.006)),
+                        ("move", "corner", (0.012, 0.015, 0.012), (0.002, -0.0012, 0.003), (0.013, 0, 0.014)),
+                        # small eyes, narrowed by the smile
+                        ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0064), (0, -0.01, -0.0108)),
+                        ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0016), (0, -0.008, 0.0085)),
+                    ]),
     "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
                    gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,
                    lipColor=0xa5605c, lipAlpha=0.34, fold=0.17, foldOut=0.020, foldDown=0.003, crow=0.13, stubble=0.24, teethColor=0xe2d8c6, blush=0.10,
@@ -3219,6 +3372,7 @@ def render(pid, folder):
         "frente": ((0, -3.2, 0.95), (0, 0, 0.92), 50),
         "cara": ((0.0, -1.6, 1.645), (0, 0, 1.645), 190),
         "tres": ((-0.95, -1.25, 1.66), (0, 0, 1.645), 190),
+        "media": ((-0.73, -1.43, 1.70), (0, 0, 1.645), 190),
         "perfil": ((-1.6, -0.06, 1.65), (0, -0.06, 1.645), 170),
         "blusa": ((-0.75, -1.6, 1.3), (0, 0, 1.28), 85),
         "pelo": ((-0.55, -1.35, 2.0), (0, -0.02, 1.68), 150),

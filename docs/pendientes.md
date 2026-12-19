@@ -6,14 +6,15 @@
 
 ## S. Personajes realistas y prendas (Berón 2026-12-18, [design/personajes.md](design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18))
 
-Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y prendas reutilizables, en el documento enlazado.
+Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y prendas reutilizables, en el documento enlazado. Ficha de cada uno y cómo retocarlo: [design/catalogo-personajes.md](design/catalogo-personajes.md).
 
 - [x] S1. **Karen**, la prueba del método: cara, pelo, blusa y falda de su foto.
 - [ ] S2. **Andrea** (Berón, 2026-12-19: «lo podemos dejar así de momento hasta que consiga mas fotos»; retocar cuando lleguen): primer modelo del
   cuerpo masculino, con rizos, camiseta y pantalón corto.
-- [ ] S3a. **Adaguchi** (cuarta versión: frente ancha, mandíbula más estrecha y mechones a los lados, medidos sobre tres fotos; falta el visto bueno de Berón): chaleco de dos capas, cadena, pendiente y pantalón largo.
+- [x] S3a. **Adaguchi** (Berón, 2026-12-19: «lo dejaremos asi de momento»): chaleco de dos capas, cadena, pendiente y pantalón largo.
   El pantalón es supuesto, la foto llega a la cintura.
-- [ ] S3. Los demás con foto: Alicita, Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
+- [ ] S3b. **Alicita** (primera versión; falta el visto bueno de Berón): pelo largo hacia atrás, chaqueta acolchada y camiseta verde lima.
+- [ ] S3. Los demás con foto: Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.

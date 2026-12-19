@@ -1,0 +1,76 @@
+# Catálogo de personajes realistas (para retocarlos)
+
+Berón (2026-12-19): «¿están los personajes guardados de modo que nos sea fácil retocarlos a futuro? Quizás necesitamos
+un catálogo». Aquí está qué tiene cada uno, qué parámetro toca cada parte y qué quedó pendiente. El método completo, las
+partes y las lecciones: [personajes.md](personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18). El orden y lo
+que falta: [pendientes.md](../pendientes.md) §S.
+
+## Qué se guarda de cada uno
+
+| Qué | Dónde |
+| --- | --- |
+| **La ficha**: medidas, colores, pelo y ropa. Es la fuente: se retoca aquí | `PERSONAS["<id>"]` en `tools/blender/persona_realista.py` |
+| El modelo que carga el juego. Sale de la ficha, no se edita a mano | `public/modelos/personas/<id>.glb` |
+| Las versiones anteriores | el historial de git de esos dos archivos |
+
+No hay un `.blend` por persona: el script la vuelve a construir entera desde la ficha en un par de minutos. Comprobado
+el 2026-12-19: Andrea y Adaguchi vuelven a salir iguales a lo publicado, y Karen con diferencias de milímetros en el pelo
+y el cuerpo, porque el script cambió después de publicarla. Si se toca código compartido, conviene regenerar a los demás
+y mirar que no cambien. Las fotos **no** están en el repositorio (la web es pública): las tiene Berón, y para retocar un parecido hay que
+pedírselas si no se tienen.
+
+## Retocar uno
+
+1. Cambiar su ficha (tabla de abajo).
+2. Regenerarlo solo a él, con vistas (`<bundle>` es el de *Human Base Meshes*, ver personajes.md):
+
+       blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/persona_realista.py -- <carpeta glb> <carpeta de vistas> <id>
+
+3. Con foto, medir antes de estimar: `tools/blender/comparar_foto.py` pone fotos y vistas a la misma escala, con las
+   pupilas niveladas. Usar la vista que mira desde donde mira la foto: `cara` de frente, `media` a 27°, `tres` a 37°.
+4. Mirar el glb en el navegador andando y con los brazos en alto, copiarlo a `public/modelos/personas/` y publicar.
+
+| Si la corrección es de… | Se toca |
+| --- | --- |
+| Tamaño del iris y la pupila, color | `irisDeg`, `pupilDeg`, `eyes`, `eyeWhite` |
+| Ojos más abiertos, cerrados, caídos o risueños | `face`: los `move` de `eye` |
+| Cejas | `browY` altura, `browThick` grosor, `browArch` y `browPeak` arco, `browIn` y `browOut` extremos, `browInner` y `browTail` caída, `browColor` |
+| Frente y línea del pelo | `hairline`: pares (ángulo desde el frente en radianes, altura en metros) |
+| Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
+| Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
+| Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; con rizos: `curls`, `curlTidy`, `sideLocks` |
+| Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
+| Complexión | `robust`, `muscle` |
+
+## Fichas
+
+### Karen — aprobada (2026-12-18)
+
+- **Lleva:** pelo largo peinado con raya a un lado, flor, sonrisa con dientes, blusa holgada con volantes, falda de dos capas estampada.
+- **Queda:** zapatos (§S5).
+
+### Andrea — así de momento, a la espera de más fotos (2026-12-19)
+
+- **Lleva:** rizos peinados con ricitos en la frente, sonrisa amplia con ojos que ríen, barba de días, camiseta y pantalón
+  corto, cadena, aros de sol y luna, pulsera de planetas, reloj y cuatro anillos.
+- **Supuesto, no se ve en las fotos:** en qué dedos van los anillos y el color de sus piedras.
+- **Queda:** afinar el parecido cuando lleguen más fotos; zapatos.
+
+### Adaguchi — así de momento (2026-12-19, cuarta versión)
+
+- **Lleva:** pelo corto a los lados con flequillo a un lado, ojos verde oscuro, sonrisa cerrada, chaleco de dos capas
+  (una suave con capucha y cremallera, otra formal con botones), cadena de bolitas y un pendiente con aro y pluma.
+- **Supuesto:** el pantalón largo, cuántos botones lleva el chaleco y las puntas de su bajo.
+- **Queda:** un pliegue de la cremallera al levantar la rodilla; zapatos.
+
+### Alicita — primera versión (2026-12-19), falta el visto bueno de Berón
+
+- **Lleva:** pelo negro largo peinado hacia atrás por detrás de las orejas, frente alta y redonda, mejillas coloradas,
+  sonrisa amplia con dientes, pendientes plateados que cuelgan, chaqueta azul acolchada con la parte baja negra, cuello
+  alto abierto y cremallera, y camiseta verde lima debajo.
+- **Supuesto:** el pantalón y los zapatos, y cómo es de frente y de perfil (la única foto es de tres cuartos y algo
+  movida). La marca de la chaqueta no se copia: va una etiqueta clara sin letras.
+- **Queda:** zapatos.
+
+Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

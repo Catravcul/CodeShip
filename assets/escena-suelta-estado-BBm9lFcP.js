@@ -1,0 +1,1 @@
+var e=`codeship.escenario`,t;function n(e){t=e}var r=()=>t,i=!1;function a(e){i=e}var o=()=>i;function s(t){try{sessionStorage.setItem(e,JSON.stringify(t))}catch{}location.reload()}export{a,n as i,o as n,s as o,r,e as t};

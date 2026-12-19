@@ -1,0 +1,1 @@
+var e={wendigo:{id:`protector:wendigo`,nombre:`El Wendigo (guardián)`,especie:`wendigo`},anaconda:{id:`protector:anaconda`,nombre:`La anaconda (protectora)`,especie:`anaconda`}},t=`anaconda`;export{t as n,e as t};

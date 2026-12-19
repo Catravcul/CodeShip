@@ -1085,6 +1085,35 @@ def curls(bvh, P):
         if len(centre) < 8:
             continue
         locks.append((centre, outs, rad, turns, ph0, w))
+    made = tries = 0
+    rs = np.random.default_rng(17)                            # its own: the curls above do not change with this
+    while made < P.get("sideLocks", 0) and tries < 12000:
+        # short locks lying over the cropped sides and nape, backwards and down: texture where there are no curls
+        tries += 1
+        th = (0.62 + (math.pi - 0.62) * ((tries * 0.7548777) % 1.0)) * (1 if tries % 2 else -1)
+        bot = hairline_z(th, P)
+        p = HEAD_C + Vector((math.sin(th), -math.cos(th), 0)) * 0.1
+        p.z = bot + 0.006 + (1.752 - bot) * ((tries * 0.5698403) % 1.0)
+        back = smoothstep(2.0, 2.9, abs(th))
+        f = Vector((0.0, 0.75 * (1 - back), -0.65 - 0.5 * back + 0.35 * (rs.random() - 0.5)))
+        length, ph0 = 0.030 + 0.022 * rs.random(), rs.random() * 6.28
+        top = P.get("crop", 0.0075) + 0.0012 + 0.0030 * rs.random()
+        centre, outs = [], []
+        for k in range(10):
+            dd = (p - HEAD_C).normalized()
+            h2 = bvh.ray_cast(HEAD_C, dd)[0]
+            if h2 is None or (abs(h2.x) > 0.074 and h2.z < 1.671 and -0.045 < h2.y < 0.030):
+                break
+            if h2.z < hairline_z(math.atan2(h2.x - HEAD_C.x, -(h2.y - HEAD_C.y)), P) - 0.002:
+                break
+            t = k / 9
+            centre.append(h2 + dd * (top * (0.55 + 0.45 * math.sin(math.pi * min(1, 0.2 + 0.8 * t)))))
+            outs.append(dd)
+            f = (f - dd * f.dot(dd)).normalized()
+            p = h2 + f * (length / 10)
+        if len(centre) >= 5:
+            made += 1
+            locks.append((centre, outs, 0.0011, 0.5, ph0, 0.0034 + 0.0020 * rs.random()))
     for x_, z0, z1, r_ in P.get("ringlets", []):
         # a loose ringlet hanging on the forehead
         centre, outs = [], []
@@ -2938,21 +2967,23 @@ PERSONAS = {
     "adaguchi": dict(base="hombre", src="adaguchi.png", armX=0.235, skin=0xd29a78, eyes=0x343c28, eyeTex=True, robust=0.015, eyeScale=0.97, eyeBack=0.0003, lidsOver=True,
                      gazeUp=4.0, smile=0.9, lipCurve=0.0042, lipW=0.034, lipUp=0.0052, lipLo=0.0080, lipColor=0xa8605a, lipAlpha=0.45, seam=0.0, fold=0.10, foldOut=0.014, foldDown=0.0, blush=0.26, blushColor=0xc86a58,
                      browColor=0x473226, browArch=0.82, browPeak=1.4, browY=0.0178, browTail=0.0030, browMid=True, browThick=0.0029, browIn=0.0150, browOut=0.0595, browFade=0.008, browNoise=0.2, browAlpha=0.8, lashW=0.0021, irisDeg=30, eyeWhite=(0.76, 0.71, 0.67), lowerFace=0.0125, scalpSoft=0.004, pupilDeg=10.5, lashOut=0.25, stubble=0.07,
-                     hair="rizado", hairColor=0x443122, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.082, curlSweep=True, curlSeed=8, capTuck=0.035, curlDiagX=(-0.062, -0.022), hairSide=-0.008, hairSideAt=0.82, hairVol=0.042, crop=0.0075, curlLow=1.712, curlSide=-0.75, curlStop=1.680,
-                     hairline=[(0.0, 1.743), (0.20, 1.741), (0.36, 1.732), (0.50, 1.714), (0.62, 1.696), (0.75, 1.680), (0.88, 1.667), (1.0, 1.655), (1.10, 1.632),
+                     hair="rizado", hairColor=0x443122, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.072, curlSweep=True, curlSeed=5, sideLocks=560, capTuck=0.035, curlDiagX=(-0.066, -0.030), hairSide=-0.008, hairSideAt=0.82, hairVol=0.038, crop=0.0075, curlLow=1.696, curlSide=-0.75, curlStop=1.682,
+                     hairline=[(0.0, 1.748), (0.25, 1.747), (0.42, 1.742), (0.53, 1.730), (0.64, 1.710), (0.76, 1.688), (0.88, 1.669), (1.0, 1.655), (1.10, 1.632),
                                (1.20, 1.632), (1.28, 1.662), (1.48, 1.668), (1.62, 1.635), (1.85, 1.590), (2.1, 1.572), (3.1416, 1.568)],
                      tee=dict(color=0x17191f, vneck=1.335, vslope=2.1, neckBack=1.520, armhole=0.186, ease=0.014, hem=0.89, hood=dict(drop=1.31, lapel=0.35), waistcoat=dict(color=0x303036)),
                      shorts=dict(color=0x1d1d21, hem=0.075, flare=0.014, notch=0.0), shoes=0x2a2a2e, bodyDecimate=0.65,
                      necklace=dict(low=1.362, half=0.066, under=True, r=0.0022, pow=1.6, beads=(0x2a262c, 0x9a98a4)),
                      charms={1: [("cubo", 0.0042, 0x141318), ("aro-frente", 0.0078, 0x8e8c92), ("pluma-frente", 0.018, 0x4a444c)]},
                      face=[
-                         # a full, broad face: round cheeks, a wide soft jaw and a short chin
-                         ("scale", "jaw", (0.05, 0.08, 0.045), (1.02, 1.0, 1.0), (-0.062, 0, 0)),
-                         ("move", "jaw", (0.026, 0.045, 0.030), (0.0045, -0.003, 0.0)),
-                         ("move", "jaw", (0.026, 0.04, 0.013), (-0.0055, 0, 0), (-0.006, -0.01, -0.030)),
+                         # a full face: a broad forehead, round cheeks, and a soft jaw that narrows to a round chin
+                         ("scale", "jaw", (0.05, 0.08, 0.045), (0.95, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("move", "eye", (0.022, 0.05, 0.026), (0.0035, 0, 0), (0.030, 0.02, 0.042)),
+                         ("move", "jaw", (0.026, 0.045, 0.030), (0.0030, -0.003, 0.0)),
+                         ("move", "jaw", (0.028, 0.045, 0.018), (-0.0085, 0, 0), (-0.006, -0.01, -0.026)),
                          ("move", "cheek", (0.018, 0.03, 0.018), (0.0035, -0.0060, 0.0010), (0.004, 0, -0.008)),
                          ("scale", "chin", (0.03, 0.03, 0.02), (1.0, 1.0, 1.0)),
                          ("move", "chin", (0.024, 0.02, 0.014), (0, -0.0020, -0.006)),
+                         ("move", "chin", (0.014, 0.03, 0.013), (0.0035, 0, -0.0015), (0.030, 0.012, 0.0)),
                          # a wide nose: broad bridge, round tip, full wings
                          ("move", "ala", (0.007, 0.012, 0.008), (0.0006, -0.0008, 0.0004)),
                          ("scale", "nose_tip", (0.011, 0.012, 0.009), (1.08, 1.0, 1.05), (0, 0.004, 0)),

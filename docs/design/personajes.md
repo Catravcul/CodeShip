@@ -98,7 +98,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
 | Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve`; cerrada, sin `teeth`: `lipCurve` |
 | Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush`, `stubble` (barba de días), `fold` (pliegues de la sonrisa), `crow` (arruguitas de los ojos que sonríen) |
-| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados; `curlTidy` de 0 despeinado a 1 peinado, `ringlets` ricitos sueltos, `hairSide` y `curlDiag` flequillo a un lado, `curlSweep` mechones que siguen la línea del pelo, `capTuck` casquete pegado a la piel en el borde), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
+| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados; `curlTidy` de 0 despeinado a 1 peinado, `ringlets` ricitos sueltos, `hairSide` y `curlDiag` flequillo a un lado, `curlSweep` mechones que siguen la línea del pelo, `capTuck` casquete pegado a la piel en el borde, `sideLocks` mechones cortos a los lados y en la nuca), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
 | Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
 
 ### Prendas ya hechas (reutilizarlas antes de crear otra)
@@ -130,6 +130,8 @@ principio del **catálogo de prendas** que Berón quiere sacar al rehacer los tr
    Medir, no estimar: poner la foto y el render de frente **a la misma escala, con las pupilas niveladas y a la misma
    distancia**, y trazar líneas horizontales. Así se vio que a Adaguchi le faltaba cara por abajo (`lowerFace`), que la
    línea del pelo iba baja (`hairline`) y que el iris era demasiado grande (`irisDeg`, `pupilDeg`).
+   Con una sola foto no basta: con una segunda de frente se vio que la mandíbula sobraba y que la línea del pelo es
+   cuadrada, no en arco. Comparar el ancho a cada altura (sienes, cejas, boca, barbilla) en todas las fotos que haya.
 3. Mirar el glb **en el navegador** con las posturas de brazos en alto, pierna levantada y andando: ahí salen la piel que
    atraviesa la ropa y los dientes que asoman por la mejilla, que en el render quieto no se ven.
 4. Enseñar las vistas a Berón, corregir lo que diga y pasar a la siguiente cuando la dé por buena.

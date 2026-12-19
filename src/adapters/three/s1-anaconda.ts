@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLOBE, NECK_R } from "@modules/sanctuary-one/data/globo";
+import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, isCoast, isGlacier, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { CANALES } from "@modules/sanctuary-one/data/viajes";
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
@@ -7,12 +7,13 @@ import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
 import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
-import { BAILE_COBRA, DIBUJO, LOMO, NADA_ANACONDA, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { BAILE_COBRA, DIBUJO, LOMO, NADA_ANACONDA, aOrilla, alzaAnaconda, anchoA, anilloDesde, ondulaAnaconda, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { ANACONDA, CABEZA_ANCHO, esqueletoAnaconda, grosorEn, proporcionesAnaconda } from "@modules/fauna/data/morfologia/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Floor } from "@modules/aerial-sanctuary/domain/walk";
 import { FiguraMorfologica } from "./morfologia";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /**
  * The anaconda of sanctuary 1 (domain/anaconda.ts): there before the octopus, grown up (T39, D26), her head as wide as
@@ -26,7 +27,7 @@ import { FiguraMorfologica } from "./morfologia";
  * octopus egg is in it, and out of the shore when she wakes.
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
-const ESCALA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
+export const ESCALA_ANACONDA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
 /** The way's points, m apart. */
 const PASO = 2;
 /** How fast she swims (domain/anaconda.ts NADA_ANACONDA; also her guard, fauna/application/guardias.ts). */
@@ -45,6 +46,11 @@ const MANCHA = new THREE.Color(ANACONDA.paleta["mancha"]!);
 const VIENTRE = new THREE.Color(ANACONDA.paleta["vientre"]!);
 /** Her way (T47, D37): the circle round the tree-buildings (data/site.ts). */
 const RING = RECORRIDO_ANACONDA;
+/** O10: how far off her ring (m) her S fades out (into a channel or to the shore), and how much more of her way than her length her body may take up (her S). */
+const SALE = 200;
+const ATRAS = 1.25;
+/** O10: how fast she ducks her raised head as she leaves her ring (s). */
+const ZAMBULLE_S = 1;
 
 /**
  * On the glacier tongue or its ice-free coast (K8; K6: the land island until then), where she lays her head at night:
@@ -54,7 +60,7 @@ const enGlaciar = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 
 const enHielo = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 /** Her half-width `hondo` m under the top of her back (her thickest), m. */
 const medioA = (hondo: number): number => {
-  const t = tamanoAnaconda(ESCALA);
+  const t = tamanoAnaconda(ESCALA_ANACONDA);
   return anchoA(t.grosor / 2, hondo + LOMO) / 2;
 };
 /**
@@ -76,7 +82,7 @@ const MARGEN = 20;
  * The channel between the caps she goes in by: of those whose way in from her circle is clear of the trees and the
  * icebergs, the widest (its narrowest free width, measured across it).
  */
-const CANAL = (() => {
+export const CANAL = (() => {
   let best = CANALES[0] ?? 0;
   let ancho = -1;
   for (const c of CANALES) {
@@ -106,11 +112,22 @@ const GLACIAR = (() => {
   const meta = ((CAP_RING["Glaciar"]?.a ?? 210) * Math.PI) / 180;
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
-/** K2: her way in to the globe cut where it starts to rise up the nozzle (her back still at the water's level `y`). */
-const hastaElPie = (via: readonly P3[], y: number): P3[] => {
-  const i = via.findIndex((p) => p.y > y + 0.5);
-  return via.slice(0, i < 0 ? via.length : Math.max(2, i));
-};
+/** How far under the floating sphere's bottom her back stays while she waits for the newborn (half a layer), m. */
+/**
+ * O8: her way in to wait under the water: the way she would rear up by (`asomarse`), but only its level part, along the
+ * channel to under the sphere's axis (up to where it starts to rise), going down `hondo` m smoothly over its second half.
+ */
+function viaSumergida(via: readonly P3[], y: number, hondo: number): P3[] {
+  const fin = via.findIndex((q) => q.y > y + 0.5);
+  const llano = via.slice(0, fin < 0 ? via.length : fin);
+  const n = llano.length;
+  return llano.map((q, i) => {
+    const u = Math.max(0, Math.min(1, (i / Math.max(1, n - 1) - 0.5) * 2));
+    return { ...q, y: q.y - hondo * u * u * (3 - 2 * u) };
+  });
+}
+/** O8: how deep under the water she waits for the newborn piglet (share of her girth her back goes under; nuestro). */
+const SUMERGIDA = 0.3;
 /** Her head's pitch at most (rad): about level whatever her neck does. */
 const CABECEO = 0.3;
 /**
@@ -120,7 +137,8 @@ const CABECEO = 0.3;
  * body, which folded there), m.
  */
 const EJE = 55;
-const CURVA = NECK_R - 16 - EJE;
+/** K9: the globe's nozzle (r 113 m) is gone; the same turn up as it let her make (113 − 16 − EJE), m. */
+const CURVA = 42;
 /** The least radius of her neck's S and its bend to level (her neck, ~45–60 m thick at the half, has its far side ~2 half-thicknesses inside them), m. */
 const DOBLEZ = 130;
 /** How far in from the ring's centre she leaves the channel's radius for the nozzle (room to turn round for it and up), m. */
@@ -242,6 +260,9 @@ const delante = (a: number, b: number): number => (((b - a) % (2 * Math.PI)) + 2
 
 export class AnacondaVista {
   private readonly fig: FiguraMorfologica;
+  /** O14: her face (fauna/domain/expresion.ts): at play dancing on her ring, glad otherwise. */
+  private readonly cara: CaraExpresiva;
+  private caraT = 0;
   private readonly tubo: THREE.Mesh;
   private readonly pos: Float32Array;
   /** Her head's way: points PASO m apart (the line of the top of her back); her snout at `h` (an index), her body behind it. */
@@ -254,11 +275,14 @@ export class AnacondaVista {
   private junta = 0;
   /** How far into her cobra dance she is (D83), 0..1. */
   private baile = 0;
+  /** O10: how far into raising her head on her ring she is (0..1: she ducks it as she leaves her ring), and its raise now (m). */
+  private alzaGanas = 1;
+  private alzaAhora = 0;
   /** Her back now and a frame ago (points every PASO m from her snout), for floors and riding. */
   private lomo: PuntoLomo[] = [];
   private lomoAntes: PuntoLomo[] = [];
   /** Her size (m). */
-  readonly tam = tamanoAnaconda(ESCALA);
+  readonly tam = tamanoAnaconda(ESCALA_ANACONDA);
   private readonly hl: number;
   private readonly hh: number;
   private readonly nAnillos: number;
@@ -278,6 +302,7 @@ export class AnacondaVista {
     // Her head under the water too, seen through it as her body is (its own materials: the library shares them).
     for (const m of this.fig.mallas) if (m.visible) m.material = bajoElAgua((m.material as THREE.MeshStandardMaterial).clone());
     root.add(this.fig.root);
+    this.cara = caraDeFigura(this.fig, { largoM: this.tam.largo });
     // Her body: rings from her nape to her tail.
     this.nAnillos = Math.ceil((this.tam.largo - this.hl) / ANILLO_M) + 1;
     const n = this.nAnillos;
@@ -314,7 +339,8 @@ export class AnacondaVista {
     this.tubo.frustumCulled = false;
     root.add(this.tubo);
     // On her ring from the start, her head just past the globe's side.
-    const m = Math.ceil(this.tam.largo / PASO) + 4;
+    // (O10: her way waves, so her body takes up more of it than her length: `ATRAS`.)
+    const m = Math.ceil((ATRAS * this.tam.largo) / PASO) + 4;
     const a = Math.atan2(GLOBE.z - RING.z, GLOBE.x - RING.x) + 0.6;
     this.camino = anilloDesde(a - (m * PASO) / RING.r, RING, this.yLomo(), m * PASO + 200, PASO);
     this.h = m;
@@ -326,7 +352,11 @@ export class AnacondaVista {
   }
   /** Her snout (the top of her head), world m. */
   get cabeza(): P3 {
-    return this.punto(0);
+    return this.lomo[0] ?? this.punto(0);
+  }
+  /** O10: how high she has raised her head dancing on her ring now (m; 0, level in the water). */
+  get alzada(): number {
+    return this.alzaAhora;
   }
   get estado(): Modo {
     return this.modo;
@@ -344,7 +374,7 @@ export class AnacondaVista {
     const a = ((angulo(this.punto(0)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     return (a * RING.r) / NADA;
   }
-  /** K2: waiting at the foot of the globe's nozzle for the newborn pig (or on her way there). */
+  /** K2: waiting under the floating sphere (K9; the foot of the globe's nozzle until then) for the newborn pig (or on her way there). */
   get recibe(): "va" | "espera" | undefined {
     if (this.por !== "recibe") return undefined;
     return this.modo === "asomada" ? "espera" : this.modo === "entra" ? "va" : undefined;
@@ -372,6 +402,8 @@ export class AnacondaVista {
     const tarea = usoGlobo(hour, pulpos, huevo, parto);
     this.mueve(dt, tarea);
     this.baile = this.modo === "asomada" && this.por === "globo" ? Math.min(1, this.baile + dt / BAILE_COBRA.llegada) : Math.max(0, this.baile - dt / BAILE_COBRA.llegada);
+    // (Leaving her ring she ducks her raised head back into the water at once: on her way in, only her back shows.)
+    this.alzaGanas = this.modo === "anillo" ? Math.min(1, this.alzaGanas + dt / BAILE_COBRA.llegada) : Math.max(0, this.alzaGanas - dt / ZAMBULLE_S);
     this.dibuja(t);
   }
 
@@ -400,10 +432,17 @@ export class AnacondaVista {
           this.camino.length = Math.ceil(this.h) + 1;
           this.junta = this.camino.length - 1;
           const a = angulo(this.camino[this.junta]!) + ANTES;
-          const sube = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), GLOBE.centroY + this.hh / 2, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : [];
-          // K2: to receive the newborn, the same way in by the channel but only to the foot of the nozzle, in the water
-          // (where it starts to rise up it): her head level there, waiting for the piglet that comes down.
-          const via = tarea === "recibe" ? hastaElPie(sube, this.yLomo()) : tarea === "globo" ? sube : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
+          const alto = GLOBE.centroY + this.hh / 2;
+          // O8 (Berón 2026-12-16 17:37: «que la anaconda espere bajo el agua y cuando el lechón caiga le ayude a nadar y salir
+          // a la superficie jugando»; before, K11, she reared up under the sphere for it to come down her back): she
+          // swims in by the channel to under the sphere's axis and waits there under the water (`SUMERGIDA`), going down
+          // little by little along the way in.
+          const via =
+            tarea === "recibe"
+              ? viaSumergida(asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ), this.yLomo(), SUMERGIDA * this.tam.grosor)
+              : tarea !== "dormir"
+                ? asomarse(a, RING, GLOBE, this.yLomo(), alto, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ)
+                : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
           this.camino.push(...via.slice(1));
           this.modo = tarea === "dormir" ? "orilla" : "entra";
           this.por = tarea;
@@ -441,7 +480,7 @@ export class AnacondaVista {
         break;
     }
     // Forget the way far behind her tail.
-    const keep = Math.ceil(this.tam.largo / PASO) + 8;
+    const keep = Math.ceil((ATRAS * this.tam.largo) / PASO) + 8;
     const drop = Math.floor(this.h) - keep;
     if (drop > 50 && this.modo === "anillo") {
       this.camino.splice(0, drop);
@@ -461,22 +500,72 @@ export class AnacondaVista {
   }
 
   /**
-   * Her back's line dancing in the globe like a cobra (D28: «como una serpiente que baila»; D83: «debería bailar como una
-   * cobra… por sí misma», domain `bailaCobra`): her raised neck sways from side to side, more towards the head, and her
-   * head traces an eight; elsewhere still (her body lies in her ring).
+   * O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario»): HER WAY AS SHE
+   * DANCES on her ring (domain/anaconda.ts `ondulaAnaconda`, `alzaAnaconda`, as her guard's body): each point of her way
+   * on her ring out in her S (fading off it within `SALE` m, where she goes in by a channel or to the shore) and her head
+   * raised now and then; her body is measured along this way, so she is as long as ever. Points from her snout back.
    */
-  private lomoEn(s: number, t: number): P3 {
-    const p = this.punto(s);
+  private caminoBailando(): { readonly q: P3[]; readonly acc: number[]; i: number } {
+    const R = RING.r;
+    const cab = this.punto(0);
+    const wCab = angulo(cab) * R;
+    const ganas = this.alzaGanas;
+    const alza = (s: number): number => ganas * alzaAnaconda(wCab, s, R, this.hl);
+    const baila = (p: P3, s: number): P3 => {
+      const rho = Math.hypot(p.x - RING.x, p.z - RING.z);
+      const k = 1 - Math.min(1, Math.abs(rho - R) / SALE);
+      const d = k * k * (3 - 2 * k) * ondulaAnaconda(angulo(p) * R, R);
+      const ux = (p.x - RING.x) / (rho || 1);
+      const uz = (p.z - RING.z) / (rho || 1);
+      return { x: p.x + ux * d, y: p.y + alza(s), z: p.z + uz * d };
+    };
+    this.alzaAhora = alza(0);
+    const q: P3[] = [baila(cab, 0)];
+    const acc = [0];
+    let s = 0;
+    let antes = cab;
+    for (let i = Math.min(this.camino.length - 1, Math.floor(this.h)); i >= 0; i--) {
+      const p = this.camino[i]!;
+      s += Math.hypot(p.x - antes.x, p.y - antes.y, p.z - antes.z);
+      antes = p;
+      const b = baila(p, s);
+      const u = q[q.length - 1]!;
+      const l = Math.hypot(b.x - u.x, b.y - u.y, b.z - u.z);
+      if (l < 1e-6) continue;
+      q.push(b);
+      acc.push(acc[acc.length - 1]! + l);
+      if (acc[acc.length - 1]! > this.tam.largo + PASO) break;
+    }
+    return { q, acc, i: 0 };
+  }
+
+  /**
+   * Her back's line `s` m behind her snout along her way as she dances (`caminoBailando`), and dancing in the globe like
+   * a cobra (D28: «como una serpiente que baila»; D83: «debería bailar como una cobra… por sí misma», domain
+   * `bailaCobra`): her raised neck sways from side to side, more towards the head, and her head traces an eight. (`via`,
+   * her way this frame; asked from her snout back.)
+   */
+  private lomoEn(s: number, t: number, via: { readonly q: P3[]; readonly acc: number[]; i: number }): P3 {
+    const { q, acc } = via;
+    // (Walked from where the last one was: her points come from her snout back.)
+    let i = acc[via.i]! <= s ? via.i : 0;
+    while (i < acc.length - 2 && acc[i + 1]! < s) i++;
+    via.i = i;
+    const l = acc[i + 1] !== undefined ? acc[i + 1]! - acc[i]! : 0;
+    const f = l > 0 ? Math.max(0, Math.min(1, (s - acc[i]!) / l)) : 0;
+    const a = q[i]!;
+    const b = q[i + 1] ?? a;
+    const p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f };
     if (this.modo !== "asomada" && this.modo !== "entra" && this.modo !== "sale") return p;
-    const alto = (p.y - GLOBE.neckTop) / (GLOBE.centroY - GLOBE.neckTop);
+    const alto = (p.y - WATER_Y) / (GLOBE.centroY - WATER_Y);
     if (alto <= 0) return p;
     // Across the way she came in (the channel's radius): the same for all her neck (T47: it was square to her way where
     // her way leaned, and to the way she came where it stood upright, so in her S, which leans back and forth, it flipped
     // from one ring to the next and her neck kinked, here and there, now and then).
     const fx = -Math.sin(CANAL);
     const fz = Math.cos(CANAL);
-    const b = bailaCobra(t, s, alto, this.hl, this.baile);
-    return { x: p.x + fx * b.lado - Math.cos(CANAL) * b.frente, y: p.y + b.arriba, z: p.z + fz * b.lado - Math.sin(CANAL) * b.frente };
+    const c = bailaCobra(t, s, alto, this.hl, this.baile);
+    return { x: p.x + fx * c.lado - Math.cos(CANAL) * c.frente, y: p.y + c.arriba, z: p.z + fz * c.lado - Math.sin(CANAL) * c.frente };
   }
 
   /** Her body along her way: the tube's rings round her back's line, and her head at its front. */
@@ -485,7 +574,8 @@ export class AnacondaVista {
     // Her back's line every PASO m (for the floors and the ride), and the centre of her body under it.
     this.lomoAntes = this.lomo;
     const lomo: PuntoLomo[] = [];
-    for (let s = 0; s <= L; s += PASO) lomo.push({ ...this.lomoEn(s, t), s });
+    const via = this.caminoBailando();
+    for (let s = 0; s <= L; s += PASO) lomo.push({ ...this.lomoEn(s, t, via), s });
     this.lomo = lomo;
     const at = (s: number): P3 => {
       const i = Math.min(lomo.length - 2, Math.floor(s / PASO));
@@ -582,7 +672,7 @@ export class AnacondaVista {
     // (T47: also in the nozzle, where it used to tilt up to upright to fit; now her neck rears up behind the nozzle's axis
     // (EJE), so her head, level, fits in it; tilting it there, as her neck turned up, put her eyes out of the water.)
     // Below the sphere, level (pitched up, her eyes rose out of the water where her neck turns up).
-    const tope = nuca.y < GLOBE.neckTop ? 0 : CABECEO;
+    const tope = nuca.y < WATER_Y ? 0 : CABECEO;
     if (Math.abs(z.y) > Math.sin(tope) + 1e-9) {
       let hx = z.x;
       let hz = z.z;
@@ -605,5 +695,7 @@ export class AnacondaVista {
     fig.root.scale.setScalar(L);
     // Her tongue flicks now and then; her jaw stays shut.
     fig.aplicar({ giro: { lengua: [0, 0.2 * Math.sin(t * 9), 0] }, escala: { lengua: [1, 1, Math.sin(t * 0.7) > 0.6 ? 1 : 0.05] }, cuerpo: { y: 0, pitch: 0, roll: 0 } });
+    this.cara.update(t, this.modo === "anillo" ? "juego" : "alegria", Math.max(0, t - this.caraT));
+    this.caraT = t;
   }
 }

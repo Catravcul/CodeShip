@@ -79,7 +79,7 @@ export async function enterGame(page, { resume = false } = {}) {
     if (!(await cont.count())) await tapIt(page.locator('.start-screen .mw-go[data-go="espacio"]'));
     else if (resume) await tapIt(cont.first());
     else {
-      await tapIt(page.locator(".start-screen .mw-gear"));
+      await tapIt(page.locator(".start-screen .ss-partidas"));
       await tapIt(page.locator(".start-screen .ss-fresh"));
     }
   }

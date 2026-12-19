@@ -172,7 +172,8 @@ class PlantaNuclear implements EscenaCompuerta {
     this.say(`${c.cruzar}. La esclusa se ha vaciado: estás en seco. Coge tu dosímetro en la taquilla.`, 7);
     // T108 (D138): from the ship's Mapa, on to the room she chose (its first piece of equipment).
     const ir = host.destino ? EQUIPOS_PN.find((e) => e.sala === host.destino) : undefined;
-    if (ir) this.irA(ir);
+    // (Revisión O11: by teleport if it was so when she chose it, as from the world map's «Entrar».)
+    if (ir) this.irA(ir, host.salto);
     this.debug = { planta: this };
   }
 
@@ -626,9 +627,9 @@ class PlantaNuclear implements EscenaCompuerta {
   }
 
   /** Walks her to the piece `e` by the gallery and the doors (stops if she moves). */
-  irA(e: EquipoPN): void {
+  irA(e: EquipoPN, salto: boolean = settings.value.taskTravel === "teletransporte"): void {
     // A4 (Berón 2026-12-14: «se teletransportaban en la entrada»): by teleport, straight in front of it, facing it.
-    if (settings.value.taskTravel === "teletransporte") {
+    if (salto) {
       const f = this.frente(e);
       this.x = f.x;
       this.z = f.z;

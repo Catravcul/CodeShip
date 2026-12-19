@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, recepcionDe } from "./guardias";
-import { CERCA_MAXIMA, JUNTO_MAXIMO, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, revisaAprendiz, revisaGuardia } from "../domain/guardia";
+import { CERCA_MAXIMA, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, juntoMaximo, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
+import { GUARDIAN_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
+import { EMBLEMA_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
+import { estadoDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 
 /**
  * D166 (T124), Berón 2026-12-15: «todos los protectores hacen guardia». ONE TEST for every protector of «Personajes» of
@@ -12,7 +16,7 @@ describe("D166: la guardia de todos los protectores", () => {
   it("cada nivel jugable tiene su censo de «Personajes» o dice que aún no lo tiene; todos los de hoy, con sus protectores", () => {
     for (const l of LEVELS) expect(l.id in CENSOS, l.id).toBe(true);
     const ids = protectores().map((p) => p.id);
-    expect(ids).toEqual(expect.arrayContaining(["protector:anaconda", "protector:kraken", "protector:ichthyotitan", "protector:dragon", "protector:quetzalcoatlus"]));
+    expect(ids).toEqual(expect.arrayContaining([PROTECTOR_S1.id, "protector:kraken", "protector:ichthyotitan", "protector:dragon", "protector:quetzalcoatlus"]));
   });
   it("ningún protector sin su guardia registrada", () => {
     const sin = protectores().filter((p) => !GUARDIAS[p.id]).map((p) => p.id);
@@ -68,13 +72,19 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
         const r = revisaAprendiz(g, a);
         expect(r.recorre, `se mueve (${Math.round(largo)} m)`).toBeGreaterThan(MUEVE_MINIMO);
         expect(r.cerca, `no toca a su protector (${Math.round(largo)} m)`).toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
-        expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(JUNTO_MAXIMO);
+        // O16 (Berón 2026-12-16 21:41: «los emblemas deben estar CERCA»): a pocas tallas suyas de su piel (antes, ~1 km).
+        expect(r.lejos, `junto a él (${Math.round(largo)} m)`).toBeLessThanOrEqual(juntoMaximo(largo));
         expect(r.choques, `lo que atraviesa (${Math.round(largo)} m)`).toEqual([]);
       }
+      // Revisión O11 (en el navegador): también ciclos después (antes, pasado el primero, volvía a la línea del primero,
+      // a kilómetros de su protector: el pez borrón, la paloma, la abeja y el pangolín se perdían en su escena).
+      const tarde = revisaAprendiz(g, aprendizDe(p.id), 60, 3.4 * g.cicloS);
+      expect(tarde.lejos, "junto a él, ciclos después").toBeLessThanOrEqual(juntoMaximo(e.adulto));
+      expect(tarde.cerca, "sin tocarlo, ciclos después").toBeGreaterThanOrEqual(MARGEN_APRENDIZ);
     }, 240_000);
   }
-  it("una fila de crías (los cerdos tras la anaconda): la segunda y la tercera, más atrás, tampoco la tocan ni atraviesan nada", () => {
-    const p = emblemasAdultos().find((q) => PAREJAS[q.id]?.protector === "protector:anaconda");
+  it("una fila de crías (los cerdos tras su guardián del 1: el Wendigo, R9): la segunda y la tercera, más atrás, tampoco lo tocan ni atraviesan nada", () => {
+    const p = emblemasAdultos().find((q) => q.id === EMBLEMA_S1.id && PAREJAS[q.id]?.protector === PROTECTOR_S1.id);
     expect(p).toBeDefined();
     if (!p) return;
     const e = PAREJAS[p.id]!;
@@ -85,4 +95,16 @@ describe("K2: cada emblema, con su protector desde que nace", () => {
       expect(r.choques, `la ${fila + 1}.ª no atraviesa nada`).toEqual([]);
     }
   }, 240_000);
+});
+
+describe("Revisión O11: la guardia, al reloj de su escena", () => {
+  it("el Ichthyotitan de la guardia está donde lo dibuja el fondo (estadoDragon al mismo t), así su emblema va tras él", () => {
+    const g = GUARDIAS[GUARDIAN_FONDO_S2]!();
+    const R = rondaIchthyotitan();
+    for (const t of [0, 7, 400, 2 * g.cicloS + 13]) {
+      const a = g.linea!(t);
+      const b = estadoDragon(R, t).en;
+      expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `t = ${t}`).toBeLessThan(1e-6);
+    }
+  });
 });

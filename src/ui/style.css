@@ -121,11 +121,18 @@ body.in-duel .mode-btn, body.in-interior .mode-btn { display: none; }
 .board .chore em { font-size: 11px; color: #ffd27f; font-style: normal; }
 .toast { position: fixed; left: 50%; top: 22vh; transform: translateX(-50%); z-index: 7; padding: 8px 14px; background: #000000aa; color: #fff; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-align: center; max-width: 86vw; }
 .toast.on { opacity: 1; }
-.vstick { display: none; position: fixed; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; background: #ffffff14; border: 1px solid #ffffff44; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.vstick { display: none; position: fixed; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; background: #ffffff14; border: 1px solid #ffffff44; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
 .vstick .knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: #7fdcff88; pointer-events: none; }
 /* A stick's tag (VirtualStick.tag: the flying gear «x3») on the stick, at the top of its ring (the Switch pad's D-pad
    orbits it outside), over the knob, in the HUD corner's style (corner-hud.css): small words, no background. */
 .vstick .vs-tag { position: absolute; z-index: 1; left: 0; right: 0; top: 7px; text-align: center; font: 600 13px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #e6f8ff; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #00b7ff88; pointer-events: none; }
+/* O16: while she follows someone (the Mapa's «Personajes»): the moving stick amber, «Siguiendo» in its middle and how
+   to let go under it (VirtualStick.sigue); moving it lets go. */
+.vstick.vs-sigue { background: #ffb3002e; border-color: #ffc84aee; box-shadow: 0 0 12px #ffb30088; animation: vs-sigue 1.6s ease-in-out infinite; }
+.vstick.vs-sigue .knob { background: #ffc84acc; }
+.vstick .vs-sigue-txt { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font: 700 13px/1.15 system-ui, sans-serif; color: #fff4d6; text-shadow: 0 0 2px #000, 0 1px 3px #000; pointer-events: none; }
+.vstick .vs-sigue-txt small { display: block; font: 500 10px/1.2 system-ui, sans-serif; color: #ffe9b0; }
+@keyframes vs-sigue { 50% { box-shadow: 0 0 22px #ffb300cc; } }
 .vstick span { position: absolute; left: 0; right: 0; top: -20px; text-align: center; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffffaa; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .walk-stick { left: 22px; }
 .look-stick { right: 22px; }

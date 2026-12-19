@@ -182,7 +182,22 @@ function paloma(): Pieza[] {
     P.push(esfera(`pupila-${l}`, "pupila", `ojo-${l}`, [s * 0.0085, 0, 0], [0.0012, 0.0045, 0.0045]));
     // The folded wing along the flank, its coverts with the two black bars, its primaries darker, crossed over the rump.
     const x = (v: number) => s * v;
-    P.push(tubo(`ala-${l}`, "ala", [A("columna-0", x(0.07), 0.03, 0.095), A("columna-0", x(0.084), 0.022, 0.0), A("columna-1", x(0.075), 0.024, -0.03), A("pelvis", x(0.048), 0.026, -0.04), A("cola", x(0.016), 0.02, -0.13)], [S(0, 0.012, 0.03), S(0.15, 0.016, 0.05), S(0.45, 0.014, 0.048), S(0.75, 0.008, 0.026), S(1, 0.002, 0.004)], 16, 10));
+    P.push({ ...tubo(`ala-${l}`, "ala", [A("columna-0", x(0.07), 0.03, 0.095), A("columna-0", x(0.084), 0.022, 0.0), A("columna-1", x(0.075), 0.024, -0.03), A("pelvis", x(0.048), 0.026, -0.04), A("cola", x(0.016), 0.02, -0.13)], [S(0, 0.012, 0.03), S(0.15, 0.016, 0.05), S(0.45, 0.014, 0.048), S(0.75, 0.008, 0.026), S(1, 0.002, 0.004)], 16, 10), ala: "plegada" });
+    // In flight, the spread wing on the arm's bones (Berón 2026-12-17: «las palomas no están usando las alas para volar»):
+    // the leading edge along humerus, forearm and hand, the primaries reaching ~1,9 hand-lengths past the wrist to a
+    // pointed tip, the trailing edge the secondaries' and primaries' (the rock dove's wing: 0,14/0,16/0,09 m bones, chord
+    // 0,2/0,2/0,15 m: santuario3-aves.ts; its pointed tip: Wikipedia, «Rock dove»).
+    P.push({
+      id: `ala-abierta-${l}`,
+      tipo: "membrana",
+      borde: [A(`humero-${l}`, 0, 0.004, 0.012), A(`radio-cubito-${l}`, 0, 0.004, 0.014), A(`mano-${l}`, 0, 0.003, 0.01), A(`mano-${l}`, s * 0.09, 0.002, 0.004), A(`mano-${l}`, s * 0.2, 0, -0.05)],
+      fuga: [A(`humero-${l}`, 0, 0, -0.09), A(`radio-cubito-${l}`, 0, 0, -0.13), A(`mano-${l}`, 0, 0, -0.13), A(`mano-${l}`, s * 0.1, 0, -0.12), A(`mano-${l}`, s * 0.19, 0, -0.07)],
+      material: "ala",
+      columnas: 12,
+      filas: 3,
+      bolsa: 0.04,
+      ala: "abierta",
+    } satisfies Membrana);
     // Its red legs: the short bare shank, the toes (three forward, one back) and their dark claws.
     P.push(tubo(`pata-${l}`, "patas", [A(`tibia-v-${l}`, 0, -0.03), A(`pie-${l}`), A(`pie-${l}`, 0, -0.068)], [S(0, 0.012, 0.012), S(0.35, 0.0075, 0.0075), S(1, 0.0065, 0.006)], 8, 8));
     for (const d of ["dedo-0", "dedo-1", "dedo-2", "hallux"]) {
@@ -226,7 +241,7 @@ export const ESCULTURA_PALOMA: Escultura = {
     cera: { color: 0xe6e2da, rugosidad: 0.7 },
     ojo: { color: 0xe07020, rugosidad: 0.15, brillo: 0.15 },
     pupila: { color: 0x050505, rugosidad: 0.1 },
-    ala: { color: 0xa9b1bd, rugosidad: 0.85, textura: "plumas", bandas: { en: [0.34, 0.5], ancho: 0.055, color: 0x1c1c20 }, punta: { desde: 0.66, color: 0x4e545e } },
+    ala: { color: 0xa9b1bd, rugosidad: 0.85, textura: "plumas", dobleCara: true, bandas: { en: [0.34, 0.5], ancho: 0.055, color: 0x1c1c20 }, punta: { desde: 0.66, color: 0x4e545e } },
     cola: { color: 0x7a8290, rugosidad: 0.85, textura: "plumas", bandas: { en: [0.88], ancho: 0.11, color: 0x1c1c20 }, dobleCara: true },
     patas: { color: 0xc83c3c, rugosidad: 0.6, textura: "escamas-patas" },
   },

@@ -1,5 +1,6 @@
 import { VirtualStick, curve } from "./stick";
 import { addZoomButtons, cameraStep } from "./camera-stick";
+import { AYUDA_SEGUIR, PALABRA_SEGUIR } from "@modules/tasks/application/seguir";
 
 /**
  * The on-screen controls of a first- or third-person area. The look stick («Mirar») moves only the camera, with
@@ -36,6 +37,14 @@ export class Walker {
   /** A short word over the moving stick (VirtualStick.tag: the flying gear), or none. */
   moveTag(text: string | undefined): void {
     this.moveStick?.tag(text);
+  }
+
+  /**
+   * O16: while she follows someone (tasks/application/seguir.ts `Seguimiento`): the moving stick says so in its middle,
+   * in another colour, until she moves it (every scene that follows calls this each frame with `activo`).
+   */
+  sigue(activo: boolean): void {
+    this.moveStick?.sigue(activo ? PALABRA_SEGUIR : undefined, AYUDA_SEGUIR);
   }
 
   /** Hold the zoom from another control (the Switch pad's D-pad ↑ / ↓): +1 closer, −1 further, 0 let go. */

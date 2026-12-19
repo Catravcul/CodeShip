@@ -26,4 +26,12 @@ describe("HAB-46 No area has gravity: she crosses the flight deck in hops, never
     expect(t).toBeCloseTo(roomHopsSeconds([h!]), 1);
     expect(roomHopAt(h!, 0, false).phase).toBe("push");
   });
+
+  it("her gear (L / R) multiplies the hop's speed: in x3 the glide takes a third, the aim pause stays", () => {
+    const [h] = roomHops({ x: 0, z: 0 }, [{ x: 0, z: 2 }]);
+    const glide = (g: number) => roomHopsSeconds([h!], g) - HOP.aimS;
+    expect(glide(3)).toBeCloseTo(glide(1) / 3, 6);
+    expect(roomHopAt(h!, HOP.aimS + glide(3), true, 3).done).toBe(true);
+    expect(roomHopAt(h!, HOP.aimS + glide(3) * 0.99, true, 1).done).toBe(false);
+  });
 });

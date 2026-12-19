@@ -45,19 +45,128 @@ export function skyAt(hour: number): SkyState {
   return { sun: { x: sun.x / n, y: sun.y / n, z: sun.z / n }, day, dusk, sky: c.getHex() };
 }
 
+/**
+ * How a scene wants its sky (2026-12-17, Berón: «¿se ha probado como se ve de noche cada sanctuary? O falta por
+ * implementar los cambios horarios en el cielo?, entonces implementarlos»; «debemos agregar aurora boreal»).
+ */
+export interface OpcionesCielo {
+  /** Paint the background and the fog with the sky's colour (the scenes whose sky is not drawn otherwise). */
+  readonly fondo?: boolean;
+  /** Its own day colour (the selva's misty sky, the savanna's haze); night and dusk stay the common ones. */
+  readonly diaCielo?: number;
+  /** The fog's colour by day, if not the sky's. */
+  readonly diaNiebla?: number;
+  /** Day intensities of its sun and its sky light (they dim at night to the moon's). */
+  readonly solDia?: number;
+  readonly hemiDia?: number;
+  /** The aurora borealis at night (the 1's Arctic: the auroral oval passes over Svalbard, ~78° N). */
+  readonly aurora?: boolean;
+  /**
+   * Its own sun (the pole's: the real one at its latitude, `polo/domain/sol.ts`, made into a sky by `cieloReal`) instead
+   * of the even 6-to-20 h day.
+   */
+  readonly cielo?: (hour: number) => SkyState;
+}
+
+/**
+ * The sky for a real sun (its unit direction and elevation in degrees): day from −12° (night) to 6°, the dusk's warm
+ * glow while it is within ~8° of the horizon (2026-12-17, the pole: the sun skims the horizon for hours).
+ */
+export function cieloReal(dir: { x: number; y: number; z: number }, alturaGrados: number): SkyState {
+  const day = smooth(-12, 6, alturaGrados);
+  const dusk = Math.max(0, 1 - Math.abs(alturaGrados - 1) / 9) * (alturaGrados > -10 ? 1 : 0);
+  const c = NIGHT_SKY.clone().lerp(DAY_SKY, day).lerp(DUSK_SKY, dusk * 0.55);
+  return { sun: dir, day, dusk, sky: c.getHex() };
+}
+
+/**
+ * The aurora: curtains of light 100–300 km up (green 557,7 nm oxygen below, red 630 nm above; NOAA SWPC «Aurora»,
+ * https://www.swpc.noaa.gov/phenomena/aurora), drawn as rippling ribbons far over the north, only on dark nights.
+ */
+class Aurora {
+  readonly root = new THREE.Group();
+  private readonly mat: THREE.ShaderMaterial;
+  constructor() {
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      fog: false,
+      uniforms: { t: { value: 0 }, k: { value: 0 } },
+      vertexShader: `
+        uniform float t;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p.z += sin(p.x * 0.0021 + t * 0.15) * 260.0 + sin(p.x * 0.0057 - t * 0.27) * 90.0;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `
+        uniform float t;
+        uniform float k;
+        varying vec2 vUv;
+        void main() {
+          float rays = 0.55 + 0.45 * sin(vUv.x * 160.0 + t * 0.9 + sin(vUv.x * 23.0 - t * 0.4) * 3.0);
+          float base = smoothstep(0.0, 0.12, vUv.y);
+          float top = 1.0 - smoothstep(0.35, 1.0, vUv.y);
+          float ends = smoothstep(0.0, 0.15, vUv.x) * (1.0 - smoothstep(0.85, 1.0, vUv.x));
+          vec3 green = vec3(0.25, 1.0, 0.55);
+          vec3 red = vec3(0.85, 0.25, 0.55);
+          vec3 c = mix(green, red, smoothstep(0.45, 1.0, vUv.y));
+          float a = k * rays * base * top * ends * 0.55;
+          gl_FragColor = vec4(c * a, a);
+        }`,
+    });
+    // Three curtains over the north (−z), at different depths.
+    for (const [z, y, w, rot] of [
+      [-2600, 650, 5200, 0.1],
+      [-3100, 800, 4600, -0.25],
+      [-2200, 560, 3600, 0.45],
+    ] as const) {
+      const g = new THREE.PlaneGeometry(w, 900, 120, 1);
+      const m = new THREE.Mesh(g, this.mat);
+      m.position.set(0, y + 450, z);
+      m.rotation.y = rot;
+      m.frustumCulled = false;
+      m.renderOrder = -1;
+      this.root.add(m);
+    }
+    this.root.name = "aurora";
+  }
+  update(dt: number, noche: number, cam: THREE.Camera): void {
+    this.mat.uniforms.t!.value += dt;
+    // Only on a dark sky; it breathes slowly (substorms of some minutes).
+    const t = this.mat.uniforms.t!.value as number;
+    this.mat.uniforms.k!.value = Math.max(0, noche * 1.25 - 0.25) * (0.65 + 0.35 * Math.sin(t * 0.05));
+    this.root.visible = noche > 0.2;
+    this.root.position.set(cam.position.x, 0, cam.position.z);
+  }
+}
+
 /** The scene's sky: lights, background, fog, stars and the moon, set from the hour each frame. */
 export class DayNight {
   private readonly stars: THREE.Points;
   private readonly moon: THREE.Group;
   private readonly moonLight: THREE.DirectionalLight;
+  private readonly aurora?: Aurora;
+  private last = performance.now();
   /** The sky's colour now (the under-water view starts from it). */
   sky = DAY_SKY.getHex();
+  /** 0 at night, 1 in full day, now. */
+  dia = 1;
 
   constructor(
     private readonly scene: THREE.Scene,
     private readonly hemi: THREE.HemisphereLight,
     private readonly sun: THREE.DirectionalLight,
+    private readonly o: OpcionesCielo = {},
   ) {
+    if (o.aurora) {
+      this.aurora = new Aurora();
+      scene.add(this.aurora.root);
+    }
     // Some 2500 stars on a far sphere (seeded: the same sky every night), a few brighter.
     const N = 2500;
     const pos = new Float32Array(N * 3);
@@ -95,12 +204,26 @@ export class DayNight {
 
   /** The sky at this hour, round the camera (stars and moon move with it: they are far). */
   update(hour: number, camera: THREE.Camera): void {
-    const s = skyAt(hour);
+    const s = this.o.cielo ? this.o.cielo(hour) : skyAt(hour);
     this.sky = s.sky;
+    this.dia = s.day;
+    const o = this.o;
+    if (o.fondo) {
+      const dia = new THREE.Color(o.diaCielo ?? DAY_SKY.getHex());
+      const c = NIGHT_SKY.clone().lerp(dia, s.day).lerp(DUSK_SKY, s.dusk * 0.55);
+      this.sky = c.getHex();
+      if (this.scene.background instanceof THREE.Color) this.scene.background.copy(c);
+      else this.scene.background = c.clone();
+      const f = this.scene.fog;
+      if (f) f.color.copy(NIGHT_SKY.clone().lerp(new THREE.Color(o.diaNiebla ?? dia.getHex()), s.day).lerp(DUSK_SKY, s.dusk * 0.4));
+    }
+    const now = performance.now();
+    this.aurora?.update(Math.min(0.1, (now - this.last) / 1000), 1 - s.day, camera);
+    this.last = now;
     this.sun.position.set(s.sun.x * 400, s.sun.y * 400, s.sun.z * 400);
-    this.sun.intensity = 1.6 * s.day;
+    this.sun.intensity = (o.solDia ?? 1.6) * s.day;
     this.sun.color.setHex(0xffffff).lerp(new THREE.Color(0xffb27a), s.dusk * 0.7);
-    this.hemi.intensity = 0.12 + 1.28 * s.day;
+    this.hemi.intensity = 0.12 + ((o.hemiDia ?? 1.4) - 0.12) * s.day;
     this.hemi.color.setHex(0xeef6ff).lerp(new THREE.Color(0x6d7fb0), 1 - s.day);
     const night = 1 - s.day;
     this.moonLight.intensity = 0.45 * night;

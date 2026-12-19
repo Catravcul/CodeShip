@@ -1,4 +1,4 @@
-import { ActionPad, swallowGhostClick, type ActionPadButton, type PadKey } from "./action-pad";
+import { ActionPad, swallowGhostClick, type ActionPadButton, type PadExtra, type PadKey } from "./action-pad";
 import { RootMenu, type Interaction } from "./root-menu";
 import { ICON } from "./icons";
 import { SpellPad, STICK_ICON } from "./spell-pad";
@@ -38,6 +38,8 @@ export interface PadSetup {
    * hide and the spells fill the pad's area, ui/spell-pad.ts) and another comes back.
    */
   readonly grimorio?: PadGrimorio;
+  /** The scene's own window, on its button over the grimorio's switch (the polo's «Fauna»). */
+  readonly extra?: PadExtra;
 }
 
 /** The switch's key (H, «hechizos»). */
@@ -196,6 +198,7 @@ export const GamePad = {
     if (!pad) pad = new ActionPad(root, buttons(s), (k, on) => press(s, k, on));
     else pad.configure(buttons(s), (k, on) => press(s, k, on));
     syncToggle();
+    pad.extra(s.extra);
     keepRing();
     pad.show(true);
     RootMenu.syncAll();

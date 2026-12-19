@@ -570,7 +570,7 @@ Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| **Las columnas** | (Desde D144, T109: suben del mar, sin base ni nube en el reino; ver §19.) Dos edificios-árbol del santuario 1 (`buildTowers`, su mismo código y dibujo: tronco de agua, acrílico, puerta con máscaras, armazón de madera, ramas a dos puntas de frutales, base negra) sobre la nube colosal de la plataforma; sus puntas, fuera de la cubierta. **D139 (T106)**: con pisos (`PISOS_LANZACOHETES`), 3 por columna bajo la cubierta: Control de misión, Garaje de la lanzadera y Piso libre (recepción del 6) en la 1; Fábrica de cohetes, Taller de la lanzadera y Piso libre (recepción del 6) en la 2; separadas 180 m (antes 120) | `lanzacohetes.test.ts`, inventario §16 |
+| **Las columnas** | (Desde D144, T109: suben del mar, sin base ni nube en el reino; ver §19.) Dos edificios-árbol del santuario 1 (`buildTowers`, su mismo código y dibujo: tronco de agua, acrílico, puerta con máscaras, armazón de madera, ramas a dos puntas de frutales, base negra) sobre la nube colosal de la plataforma; sus puntas, fuera de la cubierta. **D139 (T106)**: con pisos (`PISOS_LANZACOHETES`), 3 por columna bajo la cubierta: Control de misión, Garaje de la lanzadera y Piso libre (recepción del 6) en la 1; Fábrica de cohetes (desde 2026-12-16 el hangar de integración horizontal con el Falcon 9 y la Crew Dragon, `fab-cohetes`, [santuario3-lanzamiento.md](santuario3-lanzamiento.md#la-fábrica-de-cohetes-2026-12-16)), Taller de la lanzadera y Piso libre (recepción del 6) en la 2; separadas 180 m (antes 120) | `lanzacohetes.test.ts`, inventario §16 |
 | **La cubierta y la regla** | Madera de 14 m sobre sus techos; su cima, ≥ lo más alto de alrededor + 30 m (regla de altura de Cold Sanctuary; con D139 lo más alto son las puntas de las hélices: cubierta a 618 m) y a ≥ 300 m de los pisos de los molinos (los de sus columnas se vacían al lanzar) | `lanzacohetes.test.ts` |
 | **La 39A a escala real** | Torre fija de 105,8 m (columna de madera y agua con su pararrayos), brazo de acceso a 80,8 m, trinchera de 149,4 × 17,7 × 12,8 m con su deflector, el Falcon 9 en su soporte de 15 m, el diluvio al despegar | `lanzacohetes.test.ts`; PX-48 |
 | **El cuartel** | Del piso especial quedan en el 3 el gimnasio y la sala de trajes (`SALAS_ESPECIAL_S3`); lo demás es del 2 (D119) | inventario §4b, §15 |
@@ -643,3 +643,25 @@ Detalle, flujo en los dos sentidos y fuentes: [recepcion-s6.md](recepcion-s6.md)
 | **El dragón, en la isla** (D143) | No hay aves a 40 km (la más alta, 11,3 km); en la isla, sí (la fragata, ~4 km). Rodea por fuera las columnas, a 600 m (5,4 km a 1:9), sobre las aves y bajo las hélices; aletea corto y gira casi plano bajo el techo de nubes | `data/dragon.test.ts`, `domain/dragon.test.ts`, captura `t109-isla-cielo-cubierto-dragon.jpg` |
 | **El cielo de la isla** (D142) | La base del mismo mar de nubes vista desde abajo (`MAR_DE_NUBES`, el mismo patrón que se ve desde el reino): altoestrato translúcido gris, más claro donde es fino y con el Sol como tras un vidrio esmerilado, ondulado y estriado, más claro en el cénit que en el horizonte (cielo cubierto de la CIE); por sus huecos, el azul de 12 km; horizonte y niebla grises, luz difusa | en vivo, [nubes.md](nubes.md) §D142 |
 
+## §20 La protección del reino y de la isla (O7b, 2026-12-16)
+
+Berón (2026-12-16 17:37): «cada sanctuary debe tener su protección natural/artificial… van en escalada… ningún animal es
+afectado». Con el límite escalonado común (`modules/protecciones`; el mismo del fondo del 2), alrededor del centro de los
+pisos (`CENTRO_NUBES`):
+
+| Zona | Protección | Real (fuente) | Nuestro |
+| --- | --- | --- | --- |
+| El reino (40 km) | **El viento de la membrana** (artificial): en el borde de la membrana del reino el aire la sacude y gira en remolinos de cristales de hielo; luego la corriente la devuelve | Los vientos de la estratosfera tropical (la oscilación cuasi bienal, ~30 m/s; Baldwin et al. 2001, *Rev. Geophys.* 39:179); la turbulencia en aire claro y Kelvin-Helmholtz (Wikipedia) | Artificial: la membrana (el aire a 1 atm del reino, ficción de Cold Sanctuary); su anillo y su fuerza |
+| La isla | **Las trombas marinas** (natural): mar adentro, trombas cada vez más grandes; su viento la mece y la devuelve, nadando o volando | Trombas de buen tiempo, < 30 m/s y < 20 min (Wikipedia, Waterspout) | Su anillo y su fuerza |
+
+- La calma: en el reino, 7 800 m (el dragón ronda hasta 7 585 m con su cuerpo entero); en la isla, 7 300 m (el
+  quetzalcoatlus, 7 136 m). Luego 400 m de aviso (la mece y la empuja hasta 0,6 m/s) y 800 m que empujan hasta devolverla
+  (80 m/s). Sin techo. Un mensaje en la esquina en cada paso.
+- **El mar de la isla llega ahora a 11 km** del centro del plano (`MAR_ISLA_M`, antes 4 km; solo el mundo de la isla: el
+  del plano sigue en 4 km porque la nave del 2 está más allá): se nada hasta las trombas, nunca fuera del mar.
+- **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): los guardianes en toda su ronda y todo lo de cada
+  zona (suelos, aguas y sólidos) en la calma.
+
+![Las trombas marinas de la isla empujan de vuelta (iPhone 13)](../screenshots/o7b-trombas-isla.jpg)
+
+![El viento de la membrana del reino: remolinos de cristales de hielo (iPhone 13)](../screenshots/o7b-viento-reino.jpg)

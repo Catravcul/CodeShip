@@ -10,6 +10,7 @@ import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
+import { modeloDePersona, modeloSobre } from "../persona-modelo";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
   type BodyShape,
@@ -39,6 +40,8 @@ export interface PoseAngles {
   elbow: [number, number]; // − bends the forearm forward
   hip: [number, number]; // − leg forward, + leg back
   knee: [number, number]; // + bends the knee
+  /** Optional: the leg opened out (+ left, − right; the fight's stances, modules/combate). */
+  hipZ?: [number, number];
 }
 
 const STAND: PoseAngles = { rootY: 0.95, rootX: 0, torso: 0, headX: 0, headY: 0, headZ: 0, shoulderX: [0, 0], shoulderZ: [0.08, -0.08], elbow: [0, 0], hip: [0, 0], knee: [0, 0] };
@@ -252,6 +255,10 @@ export class CubeFigure {
   }
 
   dress(l: FigureLook): void {
+    // A new look drops the Blender model (and any still loading): it was someone else's.
+    this.cargaModelo++;
+    this.modelo?.parent?.remove(this.modelo);
+    this.modelo = undefined;
     for (const o of this.drawn) o.parent?.remove(o);
     this.drawn = [];
     this.garments = [];
@@ -319,6 +326,38 @@ export class CubeFigure {
     const gear = headGear(l);
     if (gear) put(this.head, part(gear, VERTEX()));
   }
+  /** The person's Blender model (persona-modelo.ts), skinned on this figure's joints, once it has loaded. */
+  private modelo?: THREE.Object3D;
+  private cargaModelo = 0;
+
+  /**
+   * Dress the figure in `nombre`'s Blender model, if they have one (tools/blender/personajes.py): it loads in the
+   * background, and meanwhile (or if it cannot load) the sculpted figure stays. Call after dress().
+   */
+  modelar(nombre: string): void {
+    const id = modeloDePersona(nombre);
+    if (!id) return;
+    const token = ++this.cargaModelo;
+    void modeloSobre(id, (this.jointMap ??= this.joints())).then((m) => {
+      if (!m || token !== this.cargaModelo) return;
+      this.root.add(m);
+      this.modelo = m;
+      this.verModelo();
+    });
+  }
+
+  /** Whether the Blender model is on (it is, unless an outfit is worn: work clothes go on the sculpted figure). */
+  get conModelo(): boolean {
+    return !!this.modelo && this.modelo.visible;
+  }
+
+  private verModelo(): void {
+    const usar = !!this.modelo && !this.wornKey;
+    if (this.modelo) this.modelo.visible = usar;
+    const garment = new Set(this.garments);
+    for (const o of this.drawn) o.visible = !usar && !(this.wornKey && garment.has(o));
+  }
+
   /** The clothes put on by `wear` (removed on the next wear). */
   private worn: THREE.Object3D[] = [];
   private wornKey = "";
@@ -354,6 +393,7 @@ export class CubeFigure {
       for (const m of sp.shin) paint(m, o.shorts || o.robe ? skin : o.pants);
       for (const m of sp.foot) paint(m, o.shoes);
     }
+    this.verModelo();
     if (!o) return;
     const put = (parent: THREE.Object3D, m: THREE.Object3D) => {
       parent.add(m);
@@ -575,6 +615,8 @@ export class CubeFigure {
     c.headY = lerp(c.headY, t.headY);
     c.headZ = lerp(c.headZ, t.headZ);
     for (const key of ["shoulderX", "shoulderZ", "elbow", "hip", "knee"] as const) for (const i of [0, 1] as const) c[key][i] = lerp(c[key][i], t[key][i]);
+    const hz = (c.hipZ ??= [0, 0]);
+    for (const i of [0, 1] as const) hz[i] = lerp(hz[i], t.hipZ?.[i] ?? 0);
     this.apply();
   }
 
@@ -587,7 +629,7 @@ export class CubeFigure {
     for (const i of [0, 1] as const) {
       this.shoulders[i]!.rotation.set(c.shoulderX[i], 0, c.shoulderZ[i]);
       this.elbows[i]!.rotation.x = c.elbow[i];
-      this.hips[i]!.rotation.x = c.hip[i];
+      this.hips[i]!.rotation.set(c.hip[i], 0, c.hipZ?.[i] ?? 0);
       this.knees[i]!.rotation.x = c.knee[i];
     }
   }
@@ -654,9 +696,14 @@ export class CubeFigure {
   }
 }
 
-/** A person dressed as themself by name (looks.ts): Doménica, Nevaeh, Kushal, the sanctuary's people. */
-export function personFigure(name: string): CubeFigure {
+/**
+ * A person dressed as themself by name (looks.ts): Doménica, Nevaeh, Kushal, the sanctuary's people; those modelled in
+ * Blender wear their model once it loads (`modelo` false keeps the sculpted figure: the portraits draw their own mouth
+ * and lids on its head).
+ */
+export function personFigure(name: string, modelo = true): CubeFigure {
   const f = new CubeFigure();
   f.dress(name === "Doménica" ? DOMENICA_LOOK : lookOf(name));
+  if (modelo) f.modelar(name);
   return f;
 }

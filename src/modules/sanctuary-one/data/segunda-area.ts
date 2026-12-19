@@ -1,8 +1,9 @@
 import type { Fact } from "@modules/aerial-sanctuary/data/sources";
-import { estadoDragon, froude, planRonda, type EstadoDragon, type Obstaculo, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { baileDe, estadoDragon, froude, planRonda, type EstadoDragon, type Obstaculo, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { escalaProtector } from "@modules/fauna/domain/protector";
 import type { Bola, CosaGuardada, Guardia } from "@modules/fauna/domain/guardia";
 import type { FaseRango, LugarVientre, TramoReloj, VientreEmblema } from "@modules/fauna/domain/vientre";
+import type { Caza } from "@modules/fauna/domain/caza";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 import type { Reality } from "@core/reality";
 import { SABANA_SERENGETI } from "./sabana-serengeti";
@@ -99,6 +100,11 @@ export interface GiganteReal {
   readonly pasoMs: Fact;
   readonly paceMs: Fact;
   readonly zancadaM: Fact;
+  /**
+   * Its walk's clock, sped up (licencia; B8, Berón 2026-12-16: «no lo he visto moverse»): at the giants' size, time
+   * scaled by Froude a stride takes ~35 s; this many times faster it is seen walking.
+   */
+  readonly tiempoX?: Fact;
 }
 
 export interface Personaje2 {
@@ -142,6 +148,8 @@ export interface BiomaS1 {
   readonly fuera: number;
   readonly migracion?: Migracion;
   readonly tratos: Readonly<Record<string, TratoHumano>>;
+  /** 2026-12-16: how its predators hunt the other animals (fauna/domain/caza.ts), by species. */
+  readonly caza?: Readonly<Record<string, Caza>>;
   /** «un león»: for the warnings. */
   readonly nombres: Readonly<Record<string, string>>;
   readonly protector: {
@@ -205,6 +213,7 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
   const T = tallaGigante(B);
   const G = B.protector.real;
   const F = froude(escalaGigante(B));
+  const X = G.tiempoX?.value ?? 1;
   return planRonda({
     centro: { x: 0, z: 0 },
     obstaculos: obstaculosArea(B),
@@ -216,9 +225,9 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
     envergadura: T.ancho,
     ancho: T.ancho,
     azInicio: (R.azInicioDeg * Math.PI) / 180,
-    velocidad: G.pasoMs.value * F.velocidad,
-    velocidadDescanso: G.paceMs.value * F.velocidad,
-    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia,
+    velocidad: G.pasoMs.value * F.velocidad * X,
+    velocidadDescanso: G.paceMs.value * F.velocidad * X,
+    aleteoHz: (G.pasoMs.value / G.zancadaM.value) * F.frecuencia * X,
     aleteoAmp: 0,
     diedro: 0,
     aletazos: 1,
@@ -230,7 +239,20 @@ export function rondaGigante(B: BiomaS1): RondaDragon {
     donde: B.en,
     descansa: B.protector.descansa,
     verbos: { bate: "andando", planea: "andando" },
+    // O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario»; nuestro): on foot,
+    // its dance is a playful walk: it wanders out and back (a fifth of its length, four times a lap; never in, where
+    // what it guards is), trots and slows (± 40 % every 16 s) and now and then raises its trunk (`trompaAlzada`).
+    baile: baileDe(T.largo, { alto: 0, fuera: 0.2 * T.largo, ondas: 4, giros: 0, trote: 0.4, troteS: 16 }),
   });
+}
+
+/** O10: its trunk raised as it dances (nuestro): up for `dura` s every `cadaS` s of its round, rising and coming down smoothly. */
+export const TROMPA_BAILE = { cadaS: 45, dura: 9 } as const;
+/** How far its trunk is raised (0–1) in its state `e` (only on its round: so many seconds into it). */
+export function trompaAlzada(R: RondaDragon, e: EstadoDragon): number {
+  if (e.fase !== "ronda" || !R.baile) return 0;
+  const k = ((R.rondaS - e.quedaS) % TROMPA_BAILE.cadaS) / TROMPA_BAILE.dura;
+  return k >= 1 ? 0 : Math.min(1, 1.5 * Math.sin(Math.PI * k) ** 2);
 }
 
 /** A cycle of its guard (s): a lap at its slowest and its whole day. */
@@ -252,7 +274,9 @@ export function cuerpoGigante(B: BiomaS1, R: RondaDragon, e: EstadoDragon, t: nu
   const amplitud = e.fase === "ronda" ? 1 : 0.3;
   for (const [a, lado, k] of [[T.pies.delante, 1, 0], [-T.pies.detras, 1, 0.25], [T.pies.delante, -1, 0.5], [-T.pies.detras, -1, 0.75]] as const)
     out.push(at(a * L + paso * Math.sin(fase + 2 * Math.PI * k) * amplitud, lado * T.pies.lado * L, T.pies.r * L, T.pies.r * L));
-  out.push(at(T.trompa.delante * L, 0, T.trompa.alto * L, T.pies.r * L * 0.6));
+  // O10: its trunk's tip, raised as it dances (up and back towards its brow).
+  const alza = trompaAlzada(R, e);
+  out.push(at((T.trompa.delante - 0.1 * alza) * L, 0, (T.trompa.alto + 0.3 * alza) * L, T.pies.r * L * 0.6));
   return out;
 }
 
@@ -312,3 +336,16 @@ export { aLinea } from "./linea";
 
 /** In the water: in a river's bed or a pool. */
 export const enAgua = (B: BiomaS1, x: number, z: number): boolean => B.altura(x, z) < B.aguaY;
+
+/**
+ * N2 (Berón 2026-12-16: «la revisión de cada animal y packs/rebaños»): how far from its group's middle each animal of a
+ * species lives, m: a herd, a pride, a family keeps together, a few body lengths apart (ours: 4 drawn lengths × √n, at
+ * most half its place); before, each one anywhere in its place (a gazelle «herd» over 600 m). In the water, the pool.
+ */
+export function radioGrupoArea(B: BiomaS1, f: FaunaArea, sitio: SitioArea): number {
+  if (f.agua) return 35;
+  return Math.min(sitio.r * 0.5, 4 * f.realM * B.fuera * Math.sqrt(f.n));
+}
+
+/** O16: the Mapa's place «the emblem's young, where it is now» (sanctuary-one.ts goToPerson → s1-segunda-area.ts ir). */
+export const SITIO_CRIA = "emblema:cria";

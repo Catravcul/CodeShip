@@ -1,45 +1,42 @@
 import { LOBES, SEA, WATER_Y, lobeRadius } from "./site";
-import { EGG, ML_ADULTO, RECIEN_NACIDO_M } from "../domain/pulpo";
+import { RECIEN_NACIDO_M } from "../domain/pulpo";
+import { SACO } from "../domain/cerdo";
 
 /**
- * The whales' globe (Berón 2026-11-22: «el 62 % era sobre el espacio total disponible… el espacio entre casquetes e
- * islas… no hace falta que el globo de agua sea redondo ni su base, si no más bien que siga la forma de la base total…
- * en mi mente es más pixelado y el ángulo de nacimiento de la boquilla es menos visible y cuando se va abriendo hacia
- * arriba sigue abriéndose y alineándose para formar el globo… una sola estructura incluso junto al área de agua entre
- * casquetes e islas… al ser una masa de agua natural tan grande quizás debería ser más oscura»).
- *
- * Ours, built from the map: the open sea between the caps and the islands (its shape on a grid of GLOBE_CELL m), and a
- * body of water that rises out of it in layers of GLOBE_LAYER m, each layer that sea's own shape grown or shrunk by the
- * same distance all round: at the water it covers 6/10 of the sea, narrows to its nozzle, and on it stands its body (a
- * sphere again since T40, `cuerpoEsfera`). Pixelated: whole cells. It is one with the sea under it.
- */
-/**
- * T27 (Berón 2026-12-08, D4) made it twice as wide, with three shapes to choose from; T39 (D25) made it an octopus' head
- * sized for the grown octopus (944 m high, ~690 m across: it reached the tree-buildings). T40 (Berón 2026-12-09, D29: «el
- * globo de agua parece llegar a tocar los edificios-árbol; me parece que solo pedí duplicar su ancho y lo has hecho
- * crecer mucho más… vuelve a cuando era una esfera; con que entre la cabeza de la anaconda es suficiente»): a sphere
- * again, twice as wide as the one before T27 (radius 140 m → 280 m, 560 m across), standing on its wide nozzle. In it
- * sleeps the grown octopus, curled (fauna/data/morfologia/pulpo.ts `dormidoEnAgua`), and the anaconda puts her head
- * in it, level, when he is not there. Its pixels: cells and layers of 16 m.
+ * THE FLOATING WATER SPHERE (K9, Berón 2026-12-16 04:17: «el globo de agua se retira y en su lugar se deja una esfera de
+ * agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer, imagino que con eso se puede decrecer
+ * mucho su tamaño y tenemos más área para que el ártico quede a detalle»). Until K9 it was the whales' globe: a body of
+ * water rising out of the middle sea (its foot 6/10 of that sea at the water, Berón 2026-11-22), narrowing to a nozzle
+ * and opening in a sphere of 560 m (T40, D29) made for the grown octopus (gone to sanctuary 2, T63) and the anaconda's
+ * head (no more, K2). Now only the sphere is left, as small as the pig needs until it is born, floating in the air over
+ * the polynya (Berón 2026-12-16 08:18: «flota»; K9 had it resting on the sea): its bottom `ESFERA_ALTO` over the water,
+ * so the newborn swims down out of it onto the anaconda, reared up under it, and down her back to the sea. Ficción: water standing
+ * in a sphere in the air (Cold Sanctuary's magic). Pixelated, as since 2026-11-22: whole cells and layers of 16 m.
  */
 export const GLOBE_CELL = 16;
 export const GLOBE_LAYER = 16;
-/** Its foot under the sea surface, m. */
-export const GLOBE_FOOT_Y = -GLOBE_LAYER;
-/** Its foot (6/10 of the sea at the water) narrowing to the nozzle by this height, m. */
-export const NECK_Y = 48;
-/** The grown octopus' mantle length (m): what the nozzle is made for. */
-const U = ML_ADULTO;
 /**
- * The nozzle's radius (m): wider than the grown octopus by jet (its body a column 0,5 of its mantle wide,
- * `ENVOLTURA_CHORRO`) and than the anaconda's neck, and wide enough for its arms as it curls up to sleep with them still
- * in it (0,7 of its mantle: `enroscarse` rolls them from the tips while they hang).
+ * How high its bottom floats over the sea, m: over every tree-building (Berón 2026-12-16 13:31: «sube el globo de agua,
+ * que se vea por encima de cualquier edificio-arbol»; the highest, the carpet station on top of «servicios», ~133 m), by
+ * more than a layer: ten layers, 160 m (it was three, 48 m). The anaconda rears up under it for the newborn to come
+ * down her back (`bajadaPorElLomo`, domain/anaconda.ts).
  */
-export const NECK_R = 0.7 * U;
-/** The sphere (ficción, ours): twice the width of the one of 2026-11-22 (r 140 m), m. Its bottom sits on the nozzle. */
-export const ESFERA = { r: 280, antes: 140 } as const;
-/** Where the curled octopus' mouth is when it sleeps, over the sphere's centre, in its mantle lengths (its arms rolling up still in the nozzle as it curls: globo.test.ts). */
-export const DUERME_SOBRE_CENTRO = 0.1;
+export const ESFERA_ALTO = 10 * GLOBE_LAYER;
+/** Its bottom: `ESFERA_ALTO` over the sea surface (whole layers), m. */
+export const GLOBE_FOOT_Y = ESFERA_ALTO;
+/**
+ * The water left round the sac (ours): so the sac floats in water seen through the sphere's skin and the cinematic's
+ * camera (D104, `radioVista`) has room to frame it from inside, m.
+ */
+export const MARGEN_AGUA = 24;
+/**
+ * The sphere's radius, m (K9, ours; the sizes real × `ESCALA_EMBLEMA`, domain/cerdo.ts): the biggest of the pig before
+ * birth is its amniotic sac, 1,5 × 1 of the newborn (`SACO`: 326 × 217 m, the newborn 0,28 m × 776 = 217 m; the thread
+ * of days 12–16 and the curled fetus are inside it, s1-cerdo.ts). Half the sac's length (163 m) + one cell (the
+ * pixelated skin can be a cell inside the true sphere) + `MARGEN_AGUA`: 203 m, 406 m across (the globe's sphere was 560
+ * m, `antes`; and its foot covered 6/10 of the middle sea, now free for the Arctic's pack ice and polynya, K9).
+ */
+export const ESFERA = { r: SACO.largo / 2 + GLOBE_CELL + MARGEN_AGUA, antes: 280 } as const;
 /** How close the sea's shape comes to a cap, m (its water never touches the ice). */
 const SHORE = 6;
 /** How far out the sea between the caps reaches at most from its centre, m (beyond, the gaps lead out to the ocean). */
@@ -53,30 +50,30 @@ export interface GlobeLayer {
 }
 
 export interface Globe {
-  /** The sea between the caps: its cells and area (m²). */
+  /** The sea between the caps (the polynya and its pack ice, K9): its cells and area (m²). */
   readonly sea: ReadonlySet<string>;
   readonly seaArea: number;
   readonly layers: readonly GlobeLayer[];
   readonly topY: number;
-  /** The centre of its foot on the plan (the deepest cells of the sea): its axis. */
+  /** The centre of the middle sea on the plan (its deepest cells): the sphere's axis. */
   readonly x: number;
   readonly z: number;
   /** Its widest, m. */
   readonly across: number;
-  /** The octopus hatchling's length (domain/pulpo.ts RECIEN_NACIDO_M), m. */
+  /** The octopus hatchling's length (domain/pulpo.ts), for its code kept unhooked since T63 (layout.ts embryoBox), m. */
   readonly embryo: number;
-  /** The top of the nozzle (where the head begins) and its width, m. */
+  /** The sphere's bottom (its way out, down to the sea under it) and how wide its lowest layer is, m. */
   readonly neckTop: number;
   readonly neckWide: number;
-  /** Where the grown octopus sleeps: its mouth on the axis, curled in a ball about the sphere's centre (T40), m. */
+  /** The sphere's centre (kept for the octopus' code, unhooked since T63), m. */
   readonly duermeY: number;
-  /** The sphere's centre, on the axis, where the anaconda holds her head level when the octopus is not there (D28), m. */
+  /** The sphere's centre, on the axis, m. */
   readonly centroY: number;
   /** The sphere's radius, m. */
   readonly radio: number;
-  /** Where the octopus egg hangs (its centre): in the sphere's middle, on the axis; alone in the globe (T40), m. */
+  /** Where the sac hangs (its centre): in the sphere's middle, on the axis, m. */
   readonly huevo: { readonly x: number; readonly y: number; readonly z: number };
-  /** Where its whales swim: over the egg, m (layout.ts puts the globe's nests there; T41 takes them out). */
+  /** Over the sac, half way to the top, m (kept for old callers). */
   readonly ballenasY: number;
 }
 
@@ -95,43 +92,28 @@ function reachAt(a: number): number {
   return SEA_REACH;
 }
 
-/** The body's water over the nozzle: whether a point (dx, dz from its axis, at height y) is in it, and its heights (m). */
+/** The sphere's water: whether a point (dx, dz from its axis, at height y) is in it, and its heights (m). */
 export interface Cuerpo {
   readonly dentro: (dx: number, y: number, dz: number) => boolean;
   readonly top: number;
-  /** The nozzle's column goes up to here (the sphere's bottom). */
-  readonly cuello: number;
-  /** The sphere's centre and radius, m. */
+  /** Its bottom. */
+  readonly fondo: number;
+  /** Its centre and radius, m. */
   readonly centro: number;
   readonly r: number;
   readonly across: number;
 }
 
-/** The sphere on the nozzle at `base` (D29): its bottom on the nozzle's top, the nozzle's column going on up into it. */
-export function cuerpoEsfera(base = NECK_Y, r: number = ESFERA.r): Cuerpo {
-  const cuello = base + GLOBE_LAYER;
-  const centro = cuello + r;
-  const dentro = (dx: number, y: number, dz: number): boolean => {
-    if (y >= base && y <= centro && Math.hypot(dx, dz) <= NECK_R) return true;
-    return Math.hypot(dx, y - centro, dz) <= r;
-  };
-  return { dentro, top: centro + r, cuello, centro, r, across: 2 * r };
+/** The sphere with its bottom at `fondo` (floating `ESFERA_ALTO` over the sea). */
+export function cuerpoEsfera(fondo = GLOBE_FOOT_Y, r: number = ESFERA.r): Cuerpo {
+  const centro = fondo + r;
+  const dentro = (dx: number, y: number, dz: number): boolean => Math.hypot(dx, y - centro, dz) <= r;
+  return { dentro, top: centro + r, fondo, centro, r, across: 2 * r };
 }
 
-/** The share of the sea held by the foot and nozzle at height y (6/10 at the water, eased down to the nozzle's cells). */
-function footShare(y: number, seaCells: number): number {
-  const neck = NECK_CELLS / seaCells;
-  if (y <= 0) return 0.6;
-  if (y >= NECK_Y) return neck;
-  return neck + (0.6 - neck) * (0.5 + 0.5 * Math.cos((Math.PI * y) / NECK_Y));
-}
-
-/** The nozzle's cells: as many as a circle of `NECK_R`. */
-const NECK_CELLS = Math.round((Math.PI * NECK_R * NECK_R) / (GLOBE_CELL * GLOBE_CELL));
-
-export function buildGlobe(): Globe {
-  // The sea between the caps: star-shaped from its centre, each direction out to the first cap (a little eased so a
-  // gap between two caps does not cut a channel out to the ocean).
+/** The middle sea between the caps: star-shaped from its centre, each direction out to the first cap. */
+export function marCentral(): { readonly cells: Set<string>; readonly x: number; readonly z: number } {
+  // A little eased so a gap between two caps does not cut a channel out to the ocean.
   const N = 360;
   const raw = Array.from({ length: N }, (_, k) => reachAt((k / N) * Math.PI * 2));
   const reach = raw.map((_, k) => Math.min(...Array.from({ length: 9 }, (_, d) => raw[(k + d - 4 + N) % N]!)));
@@ -145,38 +127,28 @@ export function buildGlobe(): Globe {
       const k = Math.round(((a < 0 ? a + Math.PI * 2 : a) / (Math.PI * 2)) * N) % N;
       if (Math.hypot(dx, dz) < reach[k]!) sea.add(key(i, j));
     }
-  // Signed distance to the sea's shore, cell by cell (+ inside, − outside), m.
+  // Its deepest cells (the farthest from its shore): their centre is the sphere's axis.
   const shore: [number, number][] = [];
   for (const c of sea) {
     const [i, j] = c.split(",").map(Number) as [number, number];
     if (!sea.has(key(i + 1, j)) || !sea.has(key(i - 1, j)) || !sea.has(key(i, j + 1)) || !sea.has(key(i, j - 1))) shore.push([i, j]);
   }
-  const dist = new Map<string, number>();
-  for (let i = -span; i < span; i++)
-    for (let j = -span; j < span; j++) {
-      let d = Infinity;
-      for (const [a, b] of shore) d = Math.min(d, Math.hypot(i - a, j - b));
-      const inside = sea.has(key(i, j));
-      dist.set(key(i, j), (inside ? d + 0.5 : -d + 0.5) * GLOBE_CELL);
-    }
-  const sorted = [...dist.entries()].sort((p, q) => q[1] - p[1]);
-  const seaCells = sea.size;
-  // The centre of its foot (the deepest cells of the sea): the body stands over it.
-  const deep = sorted.slice(0, Math.max(1, Math.round(0.05 * seaCells)));
+  const dist: [string, number][] = [];
+  for (const c of sea) {
+    const [i, j] = c.split(",").map(Number) as [number, number];
+    let d = Infinity;
+    for (const [a, b] of shore) d = Math.min(d, Math.hypot(i - a, j - b));
+    dist.push([c, d]);
+  }
+  dist.sort((p, q) => q[1] - p[1]);
+  const deep = dist.slice(0, Math.max(1, Math.round(0.05 * sea.size)));
   const x = deep.reduce((s, [k]) => s + centre(Number(k.split(",")[0])), 0) / deep.length;
   const z = deep.reduce((s, [k]) => s + centre(Number(k.split(",")[1])), 0) / deep.length;
-  /**
-   * The cells of the foot and nozzle holding `share` of the sea's area: at the water the sea's shape shrunk evenly, more
-   * and more round about the centre as it rises (t from 0 to 1), so the nozzle is a round knot.
-   */
-  const footCells = (share: number, t: number): Set<string> => {
-    const score = (k: string, d: number) => {
-      const [i, j] = k.split(",").map(Number) as [number, number];
-      return (1 - t) * d - t * Math.hypot(centre(i) - x, centre(j) - z);
-    };
-    const ranked = t <= 0 ? sorted : [...dist.entries()].map(([k, d]) => [k, score(k, d)] as const).sort((p, q) => q[1] - p[1]);
-    return new Set(ranked.slice(0, Math.max(1, Math.round(share * seaCells))).map(([k]) => k));
-  };
+  return { cells: sea, x, z };
+}
+
+export function buildGlobe(): Globe {
+  const { cells: sea, x, z } = marCentral();
   const body = cuerpoEsfera();
   const R = Math.ceil(body.across / 2 / GLOBE_CELL) + 2;
   const [ci, cj] = [Math.floor(x / GLOBE_CELL), Math.floor(z / GLOBE_CELL)];
@@ -184,34 +156,32 @@ export function buildGlobe(): Globe {
   let top = 0;
   for (let y0 = GLOBE_FOOT_Y; y0 < body.top; y0 += GLOBE_LAYER) {
     const ym = y0 + GLOBE_LAYER / 2;
-    const cells = ym < body.cuello ? footCells(footShare(ym, seaCells), Math.max(0, Math.min(1, ym / NECK_Y))) : new Set<string>();
+    const cells = new Set<string>();
     for (let i = ci - R; i <= ci + R; i++)
       for (let j = cj - R; j <= cj + R; j++) if (body.dentro(centre(i) - x, ym, centre(j) - z)) cells.add(key(i, j));
     if (!cells.size) continue;
     layers.push({ y0, y1: y0 + GLOBE_LAYER, cells });
     top = y0 + GLOBE_LAYER;
   }
-  // The sleeping octopus, curled, its ball about the sphere's centre; the egg alone in the middle (T40: the
-  // globe has one tenant at a time, domain/anaconda.ts `puedeEntrar`).
-  const duermeY = body.centro + DUERME_SOBRE_CENTRO * U;
+  // Its bottom: its lowest layer, as wide as its cells.
+  const boca = layers[0]!.cells.size;
   const huevo = { x, y: body.centro, z };
-  const eggTop = huevo.y + (RECIEN_NACIDO_M * EGG.length) / 2 + 0.17 * RECIEN_NACIDO_M;
   return {
     sea,
-    seaArea: seaCells * GLOBE_CELL * GLOBE_CELL,
+    seaArea: sea.size * GLOBE_CELL * GLOBE_CELL,
     layers,
     topY: top,
     x,
     z,
     across: body.across,
     embryo: RECIEN_NACIDO_M,
-    neckTop: body.cuello,
-    neckWide: 2 * Math.sqrt((NECK_CELLS * GLOBE_CELL * GLOBE_CELL) / Math.PI),
-    duermeY,
+    neckTop: body.fondo,
+    neckWide: 2 * Math.sqrt((boca * GLOBE_CELL * GLOBE_CELL) / Math.PI),
+    duermeY: body.centro,
     centroY: body.centro,
     radio: body.r,
     huevo,
-    ballenasY: (eggTop + top) / 2,
+    ballenasY: (body.centro + top) / 2,
   };
 }
 

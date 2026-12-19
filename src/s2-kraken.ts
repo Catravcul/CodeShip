@@ -1,10 +1,13 @@
 import * as THREE from "three";
 import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, miradaKraken, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { KRAKEN } from "@modules/fauna/data/morfologia/santuario2-protector";
+import { CaraExpresiva } from "./adapters/three/cara-expresiva";
 
 /**
  * THE KRAKEN DRAWN IN THE SHIP OF THE 2 (T115, D150; D164–D166, T124; docs/design/emblemas-y-protectores.md): a giant
- * octopus swimming its round through the whole ship, face first (D171), its fourteen arms bundled ahead and its eyes looking where it goes. Its body and arms come
+ * octopus swimming its round through the whole ship as a real one jets (Berón 2026-12-16; before, D171, face first): its
+ * mantle first, swelling as it fills and shrinking as it jets from its siphon (the jet seen as a plume), its fourteen arms
+ * together trailing behind in its wake, and its eyes looking where it goes, past its mantle. Its body and arms come
  * every frame from domain/kraken.ts `krakenEnRonda` (the same shape the tests check against the ship): its huge mantle and
  * head as ellipsoids of rough grey-blue skin, its amber eyes glowing, no mouth (D164: its arms, thick and long, close over
  * its head's base, with the web between them), and its arms as tubes along their joints with two rows of pale suckers on
@@ -143,11 +146,17 @@ export class KrakenS2 {
   /** In the world's frame (its round is in world metres). */
   readonly root = new THREE.Group();
   private readonly piel: THREE.MeshStandardMaterial;
+  /** O14: its face. */
+  readonly cara: CaraExpresiva;
   private readonly pielBrazo: THREE.MeshStandardMaterial;
   private readonly manto: THREE.Mesh;
   private readonly cabeza: THREE.Mesh;
   private readonly corona: THREE.Mesh;
   private readonly sifon: THREE.Mesh;
+  /** Its jet: a faint plume of water from its siphon while its mantle contracts. */
+  private readonly chorro: THREE.Mesh;
+  private readonly chorroMat: THREE.MeshBasicMaterial;
+  private fuerza = 0;
   private readonly brazos: THREE.Mesh[] = [];
   private readonly ventosas: THREE.InstancedMesh;
   private readonly ojos: THREE.Group[] = [];
@@ -177,6 +186,7 @@ export class KrakenS2 {
     this.ojoMat = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
     const pupila = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.pupila, roughness: 0.4 });
     const r = this.K.ojoR;
+    const marcos = new Map<string, THREE.Object3D>();
     for (let i = 0; i < 2; i++) {
       const g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), this.ojoMat));
@@ -190,10 +200,38 @@ export class KrakenS2 {
       g.add(parpado);
       this.ojos.push(g);
       this.root.add(g);
+      // O14: its face's frame on the eye: its +x out where the eye looks (the faces' convention, cara-expresiva.ts).
+      const marco = new THREE.Object3D();
+      marco.rotation.y = -Math.PI / 2;
+      g.add(marco);
+      marcos.set(`ojo-${i}`, marco);
     }
+    // O14: its face (fauna/domain/expresion.ts): only its eyes (no mouth to see, D164): lids that blink, smiling eyes.
+    this.cara = new CaraExpresiva((id) => marcos.get(id), { ojos: [0, 1].map((i) => ({ hueso: `ojo-${i}`, lado: 1 as const, r: [r, r, r] as const })) }, { largoM: TALLA_KRAKEN.total, piel: KRAKEN.paleta.piel ?? 0x506070, linea: 0xffd890, brillo: 0xd88a30 });
     // Its siphon: a short tube on its belly where head and mantle meet, pointing back along its arms (it jets that way).
     this.sifon = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1, 2, 18, 1, true), this.piel);
     this.root.add(this.sifon);
+    // (Fading along it: bright at the siphon, nothing at its end.)
+    const gl = lienzo(4, 64);
+    let alfa: THREE.CanvasTexture | undefined;
+    if (gl) {
+      const gr = gl.g.createLinearGradient(0, 0, 0, 64);
+      // The siphon end samples the canvas's top row (uv.y = 1 with flipY): white there, clear at the far end.
+      gr.addColorStop(0, "#fff");
+      gr.addColorStop(1, "#000");
+      gl.g.fillStyle = gr;
+      gl.g.fillRect(0, 0, 4, 64);
+      alfa = new THREE.CanvasTexture(gl.c);
+    }
+    this.chorroMat = new THREE.MeshBasicMaterial({ fog: false, color: 0xcfe8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, ...(alfa ? { alphaMap: alfa } : {}) });
+    // (A cone from its tip, at the siphon, widening along the jet: +y of the geometry.)
+    const cono = new THREE.ConeGeometry(1, 1, 20, 1, true);
+    cono.rotateX(Math.PI);
+    cono.translate(0, 0.5, 0);
+    this.chorro = new THREE.Mesh(cono, this.chorroMat);
+    this.chorro.name = "kraken-chorro";
+    this.chorro.frustumCulled = false;
+    this.root.add(this.chorro);
     // Its three hearts (D165): red, beating, inside its mantle; their glow on the skin towards whoever looks.
     const bt = texturaBrillo();
     const corMat = new THREE.MeshStandardMaterial({ fog: false, color: CORAZON, emissive: CORAZON, emissiveIntensity: 2 });
@@ -269,7 +307,10 @@ export class KrakenS2 {
     this.ojoMat.emissiveIntensity = que === "acecha" ? 0.9 : 1.5;
     // Its nerves glow brighter while it moves (its arms at work), dimmer lying in wait.
     this.pielBrazo.emissiveIntensity = (que === "acecha" ? 0.6 : 1.1) * (0.85 + 0.15 * Math.sin(t * 2.3));
+    // Its jet's plume: up while it jets, fading as it glides.
+    this.fuerza += ((chorro ? 1 : 0) - this.fuerza) * Math.min(1, dt * (chorro ? 6 : 2));
     this.pinta(t, chorro, ojo);
+    this.cara.update(t, que === "acecha" ? "calma" : que === "ronda" ? "juego" : "alegria", dt);
   }
 
   private readonly a = new THREE.Vector3();
@@ -286,13 +327,12 @@ export class KrakenS2 {
 
   private pinta(t: number, chorro: boolean, ojo: THREE.Vector3 | undefined): void {
     const K = this.K;
-    // It breathes (its mantle swells and shrinks a little, never past its size) and jets.
-    const resp = chorro ? 0.9 : 0.975 + 0.025 * Math.sin(t * 0.6);
-    this.pon(this.manto, K.manto, [resp, 1, resp]);
+    // Its mantle swells as it fills and shrinks as it jets (domain/kraken.ts pulsoKraken: already in K.manto).
+    this.pon(this.manto, K.manto);
     this.pon(this.cabeza, K.cabeza);
     const h = K.cabeza;
     this.pon(this.corona, { c: K.corona, ejes: h.ejes, semi: [h.semi[0] * 0.97, TALLA_KRAKEN.brazo.grosor * 0.35, h.semi[2] * 0.97] });
-    // Its eyes look ahead, where it swims (D171, miradaKraken).
+    // Its eyes look ahead, where it swims, past its mantle (miradaKraken).
     const [, , ez] = h.ejes;
     const mira = miradaKraken(K);
     K.ojos.forEach((o, i) => {
@@ -303,12 +343,23 @@ export class KrakenS2 {
       g.position.copy(P);
       g.quaternion.setFromRotationMatrix(this.m.makeBasis(ancho, this.s.crossVectors(fuera, ancho), fuera));
     });
-    // Its siphon, on its belly where head and mantle meet (bent back: it jets behind it, D171).
+    // Its siphon, on its belly where head and mantle meet, pointing where it jets (K.sifon: back along its arms; in a
+    // bend, turned out of it).
     const M = K.manto;
-    const sp = v3(M.c, this.p).addScaledVector(v3(M.ejes[1], this.w), M.semi[1] * 0.75).addScaledVector(v3(M.ejes[2], this.w), -M.semi[2] * 0.7);
+    const sp = v3(M.c, this.p).addScaledVector(v3(M.ejes[1], this.w), -M.semi[1] * 0.75).addScaledVector(v3(M.ejes[2], this.w), -M.semi[2] * 0.7);
     this.sifon.position.copy(sp);
-    this.sifon.quaternion.setFromUnitVectors(this.f.set(0, 1, 0), v3(M.ejes[1], this.w).multiplyScalar(-1).addScaledVector(v3(M.ejes[2], this.b), -0.4).normalize());
-    this.sifon.scale.setScalar(TALLA_KRAKEN.brazo.grosor * (chorro ? 0.6 : 0.42 + 0.02 * Math.sin(t * 0.6)));
+    this.sifon.quaternion.setFromUnitVectors(this.f.set(0, 1, 0), v3(K.sifon, this.w));
+    const gs = TALLA_KRAKEN.brazo.grosor * (chorro ? 0.6 : 0.42 + 0.02 * Math.sin(t * 0.6));
+    this.sifon.scale.setScalar(gs);
+    // Its jet: a plume from the siphon's mouth, a mantle long, while it jets.
+    this.chorro.visible = this.fuerza > 0.02;
+    if (this.chorro.visible) {
+      this.chorro.position.copy(sp).addScaledVector(v3(K.sifon, this.w), gs);
+      this.chorro.quaternion.copy(this.sifon.quaternion);
+      const largo = TALLA_KRAKEN.manto.largo * (0.4 + 0.8 * this.fuerza);
+      this.chorro.scale.set(gs * 1.6, largo, gs * 1.6);
+      this.chorroMat.opacity = 0.35 * this.fuerza;
+    }
     // Its hearts beat (Wells 1979: ~45 a minute) and their glow shows on the skin between them and the eye.
     const hz = CORAZONES_KRAKEN.latidosMin.value / 60;
     K.corazones.forEach((h0, i) => {

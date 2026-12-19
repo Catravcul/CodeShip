@@ -24,5 +24,6 @@ export default defineConfig({
       "@modules": fileURLToPath(new URL("./src/modules", import.meta.url)),
     },
   },
-  test: { include: ["src/**/*.test.ts", "tools/**/*.test.mjs"], environment: "node" },
+  // The scene simulations run 1–5 s here and over 5 s on the CI runner (2026-12-16: three timed out at 5,2–5,6 s): 30 s each.
+  test: { include: ["src/**/*.test.ts", "tools/**/*.test.mjs"], environment: "node", testTimeout: 30_000 },
 });

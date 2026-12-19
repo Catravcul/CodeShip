@@ -2,7 +2,9 @@ import { FreeWalk } from "./free-walk";
 import { Marchas } from "../domain/gears";
 import type { Body, WalkWorld } from "../domain/walk";
 import { ACCELERATE_X } from "@modules/sanctuary-one/domain/effort";
-import { FOSA } from "../data/fondo-hadal";
+import { BARRERA_FONDO } from "../data/limites-fondo";
+import { dentroDeLaBarrera, radioTopeBarrera, type BarreraEsferica } from "@modules/protecciones/domain/barrera-esferica";
+import { BarreraViva, type PasoBarrera } from "@modules/protecciones/application/barrera-viva";
 
 /**
  * NADAR EN EL FONDO DE LA FOSA COMO EN LA NAVE (T117, D154; Berón 2026-12-14: «he entrado en el fondo marino y me ha
@@ -12,25 +14,26 @@ import { FOSA } from "../data/fondo-hadal";
  * además, A sube y X baja en vertical, a su paso de ahora. El agua es una sola columna, del sedimento al techo de la
  * escena; el sedimento y las paredes (la altura de la fosa, `suelo`) la paran por abajo.
  *
- * Nuestro: el techo de la escena, `TECHO_FONDO_M` sobre el fondo (las paredes de la fosa, 260 m, y 40 m de agua sobre
- * ellas): la superficie de verdad está 7 434 m más arriba y no se dibuja.
+ * Los bordes (Berón 2026-12-16 13:31: «rompe el diseño, se ve irreal… fenómenos naturales exagerados para que hagan de
+ * verdaderos limitantes»): ni rectángulo ni techo seco. O13: una esfera de agua que la arrastra, la expulsa y, si llega a
+ * su capa de fuera, la lanza de vuelta (protecciones/domain/barrera-esferica.ts, application/barrera-viva.ts); nunca se
+ * pasa.
  */
 
 /** El nado en la nave (src/aerial-sanctuary.ts `SWIM_MS`): 0,9 m/s, un nadador tranquilo (real, effort.ts). */
 export const NADO_FONDO_MS = 0.9;
-/** El techo de la escena, m sobre el datum del fondo (nuestro). */
-export const TECHO_FONDO_M = FOSA.paredAlto + 40;
+/** El tope de arriba (m sobre el datum del fondo): lo más alto de la capa de fuera de la barrera. */
+export const TECHO_FONDO_M = BARRERA_FONDO.centro.y + radioTopeBarrera(BARRERA_FONDO);
 /** Lo que su cuerpo deja entre los pies y el sedimento, m. */
 export const SOBRE_SUELO_M = 0.4;
-/** El borde del sitio que se recorre, m desde el centro (el fondo y 200 m de paredes a cada lado). */
-export const BORDE_FONDO = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 } as const;
 
-/** El agua del fondo: una sola columna, del sedimento (bajo el datum, por las hondonadas) al techo. */
-export function mundoFondo(): WalkWorld {
+/** El agua del fondo: una sola columna, del sedimento (bajo el datum, por las hondonadas) a lo alto de la esfera. */
+export function mundoFondo(B: BarreraEsferica = BARRERA_FONDO): WalkWorld {
+  const R = radioTopeBarrera(B) + 50;
   return {
     floors: [],
     solids: [],
-    waters: [{ id: "fosa-agua", x0: -BORDE_FONDO.x - 50, x1: BORDE_FONDO.x + 50, z0: -BORDE_FONDO.z - 50, z1: BORDE_FONDO.z + 50, yBottom: -20, yTop: TECHO_FONDO_M + 2, area: "fondo", open: true }],
+    waters: [{ id: "fosa-agua", x0: B.centro.x - R, x1: B.centro.x + R, z0: B.centro.z - R, z1: B.centro.z + R, yBottom: -20, yTop: B.centro.y + R, area: "fondo", open: true }],
   };
 }
 
@@ -48,6 +51,8 @@ export interface MandoNado {
 export class NadoFondo {
   private readonly walk: FreeWalk;
   body: Body;
+  /** O13: lo que hizo la barrera en el último paso (la escena lo usa para la mecida, el dibujo y los mensajes). */
+  ultimo?: PasoBarrera;
 
   constructor(
     /** La altura del sedimento o la pared en (x, z) (src/fondo-hadal.ts `alturaFosa`). */
@@ -58,8 +63,10 @@ export class NadoFondo {
     yaw = 0,
     /** Las marchas (T119: las de la nave, que L y R del mando cambian también tras la compuerta). */
     readonly marchas = new Marchas(),
+    /** O13: la barrera esférica del sitio, en vivo (la escena le da sus textos). */
+    readonly barrera: BarreraViva = new BarreraViva(BARRERA_FONDO),
   ) {
-    const w = mundoFondo();
+    const w = mundoFondo(barrera.barrera);
     this.walk = new FreeWalk(() => w, { walk: NADO_FONDO_MS, swim: NADO_FONDO_MS }, yaw);
     this.body = this.dentro({ x, y, z, motion: "agua", area: "fondo" });
   }
@@ -81,13 +88,22 @@ export class NadoFondo {
     return true;
   }
 
-  /** Un paso: el joystick (la física de nado de la nave), A/X en vertical; nunca bajo el sedimento ni sobre el techo. */
+  /**
+   * Un paso: el joystick (la física de nado de la nave), A/X en vertical y la corriente de la barrera, que la arrastra,
+   * la expulsa o la lanza de vuelta; nunca bajo el sedimento.
+   */
   paso(dt: number, m: MandoNado): Body {
-    if (!(dt > 0)) return this.body;
+    if (!(dt > 0)) {
+      // No step, no barrier step: the scene must not repeat the last one (its corner message).
+      this.ultimo = undefined;
+      return this.body;
+    }
     this.walk.swimGear = this.marchas.gear("agua");
     let b = this.walk.move(dt, this.body, { forward: m.forward, right: m.right, yaw: m.yaw, pitch: m.pitch, run: this.marchas.corre("agua") });
     if (m.sube) b = { ...b, y: b.y + Math.sign(m.sube) * this.velocidad * dt };
-    this.body = this.dentro(b);
+    this.ultimo = this.barrera.paso(dt, b);
+    const q = this.barrera.llevar(b, this.ultimo.empuje, dt);
+    this.body = this.dentro({ ...b, ...q });
     return this.body;
   }
 
@@ -103,10 +119,9 @@ export class NadoFondo {
   }
 
   private dentro(b: Body): Body {
-    const x = Math.max(-BORDE_FONDO.x, Math.min(BORDE_FONDO.x, b.x));
-    const z = Math.max(-BORDE_FONDO.z, Math.min(BORDE_FONDO.z, b.z));
-    const y = Math.max(this.suelo(x, z) + SOBRE_SUELO_M, Math.min(TECHO_FONDO_M, b.y));
-    return { ...b, x, y, z, motion: "agua" };
+    const q = dentroDeLaBarrera(this.barrera.barrera, b);
+    const y = Math.max(this.suelo(q.x, q.z) + SOBRE_SUELO_M, q.y);
+    return { ...b, x: q.x, y, z: q.z, motion: "agua" };
   }
 }
 

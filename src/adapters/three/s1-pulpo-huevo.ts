@@ -20,7 +20,7 @@ import { FiguraMorfologica } from "./morfologia";
 /** Where the newborn hands over to the sea's octopuses (s1-pulpo.ts): its mouth, just under the sea, under the nozzle. */
 export const NACE = { x: GLOBE.x, y: WATER_Y - 8, z: GLOBE.z } as const;
 /** The nozzle's top (data/globo.ts: since T39 ~200 m across, wider than the grown octopus). */
-const NOZZLE_Y = GLOBE.neckTop - 2;
+const NOZZLE_Y = WATER_Y - 2;
 /** Margin inside the chorion (share of its half length). */
 const MARGIN = 0.03;
 

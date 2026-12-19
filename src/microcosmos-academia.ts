@@ -9,7 +9,7 @@ import type { MicroDatos } from "@modules/microcosmos/data/tipos";
 import { PASOS_DIALOGO } from "@modules/microcosmos/data/retos-academia";
 import { academiaWorld, estaEn, K, lugar, ruta, stairRects, usarMicrocosmos, zonaAt, zonaLabel } from "@modules/microcosmos/application/mundo";
 import { Batch, doric, drawThing, drawWall, M, roofOf } from "./adapters/three/academia-art";
-import { acabada, avanzar, START, type EstadoHistoria } from "@modules/microcosmos/domain/historia";
+import { abiertos, acabada, avanzar, START, type EstadoHistoria } from "@modules/microcosmos/domain/historia";
 import { ageAt, lineAt, papelPorEdad, spanOf, tallaPorEdad, tramoAt, type Papel, type Quehacer, type Vida } from "@modules/microcosmos/domain/vida";
 import { procedureReto, type Reto } from "@modules/sanctuary-one/application/challenges";
 import type { Procedure, Reward } from "@modules/sanctuary-one/data/retos";
@@ -29,6 +29,9 @@ import { poseOnFoot } from "./adapters/three/walk-look";
 import type { Walker } from "./adapters/input/walker";
 import type { DuelView, SessionText } from "./ui/duel-view";
 import { GamePad } from "./ui/game-pad";
+import { gearMoves, showMarcha } from "./ui/gear-pad";
+import type { PadGrimorio } from "./ui/spell-pad-model";
+import { Marchas, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { retoButton } from "./ui/interaction";
@@ -37,6 +40,9 @@ import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { cornerHud } from "./ui/corner-hud";
 import { stepStates } from "@modules/missions/domain/guia";
 import { portalReach, type PortalReach } from "@modules/microcosmos/domain/portal";
+import { mapaMicrocosmos, sitioEn, type SitioMapa } from "@modules/microcosmos/application/mapa";
+import { AreasWindow } from "./ui/areas-window";
+import { settings } from "./ui/settings-store";
 
 /**
  * The first microcosm (docs/design/microcosmos.md): Plato's Academy on a summer day of 360 a. C., entered from the
@@ -59,6 +65,8 @@ export interface MicroHost {
   openSettings(): void;
   /** Into another microcosm from this one (Plato's mind, the Republic), if the host can. */
   enter?(id: string): void;
+  /** Berón 2026-12-16 («los controles son globales»): her grimorio, the sanctuary's, on the pad here too. */
+  readonly grimorio?: PadGrimorio;
 }
 
 /** The microcosm open now (data/tipos.ts): set by the scene on entering. */
@@ -107,6 +115,31 @@ const hash = (i: number, k: number) => {
   return (h >>> 0) / 4294967296;
 };
 const TRAIN = ["uchikomi", "derribo", "golpear", "sombra", "salto"] as const;
+
+/**
+ * The Mapa («−», Berón 2026-12-16: «los controles son globales»): the common window (ui/areas-window.ts), one per host
+ * root (it has no dispose: a scene is made on each entry), showing the places of the microcosm open now.
+ */
+let activa: AcademiaMicro | undefined;
+const ventanas = new WeakMap<HTMLElement, AreasWindow>();
+function ventanaMapa(root: HTMLElement): AreasWindow {
+  let w = ventanas.get(root);
+  if (!w) {
+    w = new AreasWindow(root, {
+      here: () => "santuario-1",
+      map: () => activa?.mapa.map,
+      get whole() {
+        return activa?.datos.nombre ?? "El microcosmos";
+      },
+      view: { yaw: 0.6, elevation: 0.9, zoom: 1 },
+      at: () => activa?.dondeEsta(),
+      go: (n) => activa?.ir(n.id),
+      empty: "Este microcosmos no tiene sitios en el mapa.",
+    });
+    ventanas.set(root, w);
+  }
+  return w;
+}
 
 export class AcademiaMicro {
   readonly scene = new THREE.Scene();
@@ -157,6 +190,10 @@ export class AcademiaMicro {
   private readonly pad: ReturnType<typeof GamePad.use>;
   private disposed = false;
   readonly datos: MicroDatos;
+  /** Its places for the Mapa (application/mapa.ts), each with where to go. */
+  readonly mapa: ReturnType<typeof mapaMicrocosmos>;
+  /** «Ir» by the real way (Viaje): the place the beam and the arrow point at until she gets there. */
+  private destino?: SitioMapa;
   /** Her story here lived to its end. */
   get terminada(): boolean {
     return this.story.step >= D.HISTORIA.length;
@@ -167,6 +204,7 @@ export class AcademiaMicro {
     usarMicrocosmos(datos);
     this.world = academiaWorld(true, datos);
     this.datos = datos;
+    this.mapa = mapaMicrocosmos(datos);
     const s = this.scene;
     s.background = new THREE.Color(D.CIELO);
     s.fog = new THREE.Fog(D.CIELO, 300, 1400);
@@ -205,19 +243,46 @@ export class AcademiaMicro {
     this.pad = GamePad.use(host.root, this, {
       zoom: (dir) => host.walker.holdZoom(dir),
       plus: { label: "Misiones", open: () => this.openMissions() },
+      // The Mapa: the microcosm's places, «Ir» to each (Berón 2026-12-16: «los controles son globales»).
+      areas: () => this.openMapa(),
       view: () => (this.thirdPerson = !this.thirdPerson),
       // Settings, as in sanctuary 1 (Berón 2026-11-24: «el botón de ajustes… me ha enviado de vuelta»); the way out is
       // the portal.
       home: () => host.openSettings(),
       paused: () => !!this.challenge,
+      ...(host.grimorio ? { grimorio: host.grimorio } : {}),
       moves: [
         { letter: "X", label: "Trepar", key: "KeyC", run: () => this.walk.startClimb(this.body, this.yaw) || this.say("Nada que trepar delante", 2) },
-        { letter: "A", label: "Saltar", key: "Space", run: () => { const mv = host.walker.move(); this.walk.startJump(this.body, mv.forward !== 0 || mv.right !== 0, this.pad.isOn("B")); } },
-        { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: () => undefined },
+        { letter: "A", label: "Saltar", key: "Space", run: () => { const mv = host.walker.move(); this.walk.startJump(this.body, mv.forward !== 0 || mv.right !== 0, this.corre()); } },
+        // Berón 2026-12-16 («los controles son globales»): L and R, the gears of the sanctuaries (walking, running ×1…,
+        // swimming, the crawl), instead of B «Correr».
+        ...gearMoves((dir) => this.marcha(dir)),
       ],
     });
+    this.verMarcha();
     this.say(D.LLEGADA, 7);
     this.showCard(0);
+  }
+
+  /** The gears on foot and in the water (domain/gears.ts `Marchas`), as in the sanctuaries. */
+  private readonly marchas = new Marchas();
+  private medio(): MedioMarcha {
+    return this.body.motion === "agua" ? "agua" : "suelo";
+  }
+  private corre(): boolean {
+    return this.marchas.corre(this.medio());
+  }
+  private marcha(dir: 1 | -1): void {
+    const m = this.medio();
+    if (!this.marchas.shift(m, dir)) return;
+    if (m === "agua") this.walk.swimGear = this.marchas.gear("agua");
+    else this.walk.gear = this.marchas.gear("suelo");
+    this.say(`Marcha «${this.marchas.etiqueta(m)}»`, 2);
+    this.verMarcha();
+  }
+  private verMarcha(): void {
+    const m = this.medio();
+    showMarcha(this.pad, (t) => this.host.walker.moveTag(t), this.marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
   }
 
   private say(text: string, seconds = 4): void {
@@ -671,9 +736,19 @@ export class AcademiaMicro {
   // --- Her, the story and its challenges --------------------------------------------------------------------------
   private storyTick(): void {
     if (this.challenge) return;
-    const step = D.HISTORIA[this.story.step];
     const x = this.body.x / K;
     const z = this.body.z / K;
+    // «Misiones libres» (Berón 2026-12-17): any step not done, by its place.
+    const libre = settings.value.misionesLibres;
+    if (libre) {
+      const before = this.story;
+      const at = abiertos(D.HISTORIA, this.story).find((i) => estaEn(D.HISTORIA[i]!.at, x, z));
+      const aqui = this.story.aqui;
+      if (aqui !== undefined && this.story.there && !estaEn(D.HISTORIA[aqui]!.at, x, z)) this.story = avanzar(D.HISTORIA, this.story, { kind: "sale", at: D.HISTORIA[aqui]!.at }, true);
+      if (at !== undefined && !this.story.there) this.story = avanzar(D.HISTORIA, this.story, { kind: "llega", at: D.HISTORIA[at]!.at }, true);
+      if ((this.story.hechos?.length ?? 0) !== (before.hechos?.length ?? 0)) this.stepDone();
+    }
+    const step = libre ? undefined : D.HISTORIA[this.story.step];
     if (step) {
       const here = estaEn(step.at, x, z);
       const before = this.story;
@@ -682,7 +757,7 @@ export class AcademiaMicro {
       if (this.story.step !== before.step) this.stepDone();
     }
     // The orange button: the step's challenge where it is, or the cart when it is at hand.
-    const cur = D.HISTORIA[this.story.step];
+    const cur = D.HISTORIA[libre && this.story.there && this.story.aqui !== undefined ? this.story.aqui : this.story.step];
     const cartNear = !this.riding && Math.hypot(this.cart.position.x - this.body.x, this.cart.position.z - this.body.z) < 3.2 * K;
     // …or a talk with whoever of the story's people is at hand (their dialogue, a challenge too).
     const talk = cartNear ? undefined : this.people.find((p) => D.DIALOGOS[p.id] && p.g.visible && Math.hypot(p.g.position.x - this.body.x, p.g.position.z - this.body.z) < 2.2 * K);
@@ -758,7 +833,8 @@ export class AcademiaMicro {
     }
     for (const e of D.EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(planLabel((e.x0 + e.x1) / 2, e.z0 - 2, e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]!, 1));
     parts.push(`<circle cx="${D.PORTAL.x}" cy="${D.PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/>${planLabel(D.PORTAL.x, D.PORTAL.z - 8, "Portal", 1)}`);
-    const states = stepStates(D.HISTORIA.length, this.story.step);
+    const libres = settings.value.misionesLibres ? new Set(abiertos(D.HISTORIA, this.story)) : undefined;
+    const states = libres ? D.HISTORIA.map((_, i) => (libres.has(i) ? ("now" as const) : ("done" as const))) : stepStates(D.HISTORIA.length, this.story.step);
     this.missions.open({
       title: `Misiones · ${D.FECHA.label}`,
       plan: { box: { x: -D.HALF, z: -D.HALF, w: D.HALF * 2, h: D.HALF * 2 }, ground: "#cdbb8e", svg: parts.join("") },
@@ -767,9 +843,34 @@ export class AcademiaMicro {
       extra: [{ label: "🌀 Volver al santuario por el portal", dark: true, run: () => this.leave() }],
       onGo: (i) => {
         const l = lugar(D.HISTORIA[i]!.at);
+        this.destino = undefined;
         this.teleport(l.x + 1.2, l.z + 1.2);
       },
     });
+  }
+
+  private openMapa(): void {
+    if (this.challenge) return;
+    activa = this;
+    ventanaMapa(this.host.root).open();
+  }
+  /** The Mapa's place she is at now. */
+  dondeEsta(): string | undefined {
+    return sitioEn(D, this.mapa.sitios, this.body.x / K, this.body.z / K);
+  }
+  /** «Ir» from the Mapa: there at once (Teletransporte), or the beam and the arrow show her the way (Viaje). */
+  ir(id: string): void {
+    const s = this.mapa.sitios.find((q) => q.id === id);
+    if (!s || this.challenge || this.disposed) return;
+    if (this.riding) this.getOff();
+    if (settings.value.taskTravel === "teletransporte") {
+      this.destino = undefined;
+      this.teleport(s.llegar.x, s.llegar.z);
+      this.say(s.label, 3);
+    } else {
+      this.destino = s;
+      this.say(`Hacia ${s.label}: sigue la flecha`, 4);
+    }
   }
 
   private ride(): void {
@@ -780,17 +881,18 @@ export class AcademiaMicro {
   }
 
   private openReto(id: string): void {
-    const withId = D.HISTORIA[this.story.step]?.with;
+    const libre = settings.value.misionesLibres;
+    const withId = D.HISTORIA[libre && this.story.aqui !== undefined ? this.story.aqui : this.story.step]?.with;
     const partner = this.people.find((p) => p.id === withId && !p.way && p.g.position.distanceTo(this.rig.position) < 14);
     if (partner) this.talking = partner;
     this.open(
       D.RETOS[id]!,
       (ok, r) => {
         this.talking = undefined;
-        const before = this.story.step;
-        this.story = avanzar(D.HISTORIA, this.story, { kind: "reto", id, ok });
+        const before = this.story;
+        this.story = avanzar(D.HISTORIA, this.story, { kind: "reto", id, ok }, libre);
         if (ok) this.say(`${r.chore.title}: hecho. ${this.host.reward(r.reward)}`, 5);
-        if (this.story.step !== before) this.stepDone();
+        if (this.story.step !== before.step || (this.story.hechos?.length ?? 0) !== (before.hechos?.length ?? 0)) this.stepDone();
       },
       partner,
     );
@@ -903,7 +1005,7 @@ export class AcademiaMicro {
       if (!c.busy) {
         const mv = walker.move();
         moving = mv.forward !== 0 || mv.right !== 0;
-        this.body = this.walk.move(dt, this.body, { ...mv, yaw: this.yaw, pitch: this.pitch, run: this.pad.isOn("B") });
+        this.body = this.walk.move(dt, this.body, { ...mv, yaw: this.yaw, pitch: this.pitch, run: this.corre() });
       }
     }
     this.movePeople(dt);
@@ -953,7 +1055,7 @@ export class AcademiaMicro {
       if (st.step >= 0) this.avatar.poseAngles(motion(st.her[st.step]!, this.clockH * 3600));
       else this.avatar.pose("stand");
     } else if (this.riding) this.avatar.pose("ride");
-    else poseOnFoot(this.avatar, this.walk, { body: this.body, moving, sprinting: moving && this.pad.isOn("B"), lotus: false, clock: this.clockH * 3600 }, dt);
+    else poseOnFoot(this.avatar, this.walk, { body: this.body, moving, sprinting: moving && this.corre(), lotus: false, clock: this.clockH * 3600 }, dt);
     this.avatar.update(dt);
     // The cut-away view: a building's roof is not drawn while she is in it.
     const x = this.body.x / K;
@@ -973,10 +1075,15 @@ export class AcademiaMicro {
     // The way to the current step: the beam over its place and the arrow with the distance.
     const cur = D.HISTORIA[this.story.step];
     const there = !cur || this.story.there || estaEn(cur.at, this.body.x / K, this.body.z / K);
-    const goal = cur && !there ? lugar(cur.at) : undefined;
+    // «Ir» by the Mapa (Viaje) points the way there first, until she arrives.
+    if (this.destino && Math.hypot(x - this.destino.llegar.x, z - this.destino.llegar.z) < 3) {
+      this.say(`Has llegado: ${this.destino.label}`, 3);
+      this.destino = undefined;
+    }
+    const goal = this.destino ? this.destino.llegar : cur && !there ? lugar(cur.at) : undefined;
     this.beacon.update(dt, goal ? { x: goal.x * K, y: this.floorY(goal.x, goal.z), z: goal.z * K } : undefined);
     // Relative to where the camera looks (screen up = ahead).
-    this.arrow.point(this.body, goal && !st ? { x: goal.x * K, z: goal.z * K } : undefined, this.yaw, cur?.icon ?? "", K);
+    this.arrow.point(this.body, goal && !st ? { x: goal.x * K, z: goal.z * K } : undefined, this.yaw, this.destino ? "📍" : (cur?.icon ?? ""), K);
     if (this.cardFor > 0 && (this.cardFor -= dt) <= 0) this.cardEl.classList.remove("on");
     const tt = this.clockH * 3600;
     for (const f of this.flames) f.scale.set(1 + Math.sin(tt * 9) * 0.08, 1 + Math.sin(tt * 13) * 0.15, 1 + Math.cos(tt * 11) * 0.08);
@@ -1023,6 +1130,10 @@ export class AcademiaMicro {
     if (this.challenge) this.host.duel.interrupt();
     RootMenu.interact(undefined);
     GamePad.release(this);
+    if (activa === this) {
+      ventanas.get(this.host.root)?.close();
+      activa = undefined;
+    }
     this.ui.remove();
     this.missions.dispose();
     this.arrow.dispose();

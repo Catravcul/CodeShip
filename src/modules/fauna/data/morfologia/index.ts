@@ -13,11 +13,14 @@ import { CERDO_Y_GALLINAS } from "./cerdo";
 import { ANIMALES_S2 } from "./santuario2";
 import { FAUNA_S2_MAS, MAESTROS_S2_MAS } from "./santuario2-mas";
 import { FAUNA_HADAL_MORF } from "./santuario2-hadal";
+import { FAUNA_HADAL_RICA } from "./santuario2-hadal-rico";
 import { KRAKEN } from "./santuario2-protector";
 import { DRAGON } from "./dragon";
+import { WENDIGO_MORF } from "./wendigo";
 import { EXPLOTADOS } from "./explotados";
 import { DEINOTERIO, ICHTHYOTITAN, PALOMA_BRAVIA, PANGOLIN, PEZ_BORRON, QUETZALCOATLUS } from "./guardianes";
 import { FAUNA_SABANA_MORF } from "./santuario1-sabana";
+import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import type { Morfologia, Plan } from "./tipos";
 
 /**
@@ -25,7 +28,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, KRAKEN, DRAGON, ...EXPLOTADOS, ...FAUNA_SABANA_MORF];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...FAUNA_HADAL_RICA, KRAKEN, DRAGON, WENDIGO_MORF, ...EXPLOTADOS, ...FAUNA_SABANA_MORF, ...FAUNA_SELVA_MORF];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en

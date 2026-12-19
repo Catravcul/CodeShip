@@ -1,3 +1,4 @@
+import { GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/data/guardian-emblema";
 import type { LevelId } from "@modules/levels/data/levels";
 import type { DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { Guardian } from "./loading-guardians";
@@ -458,6 +459,127 @@ const S1_SABANA = `
   <path d="M0 8 l-8 2 l8 2 Z" fill="#7a5e40"/><circle cx="2" cy="7" r="1" fill="#0a0806"/></g>
 </svg>`;
 
+/** Berón 2026-12-17: the 1's selva, the Mamirauá várzea (modules/selva/data/mamiraua.ts). */
+const S1_SELVA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la selva amazónica de Mamirauá: la neblina entre árboles altos con lianas, una sumaúma emergente, el río de aguas color café con leche en curva, el lago oscuro con victorias regias de borde rojizo y la anaconda nadando con el lomo fuera">
+  <defs>
+    <linearGradient id="ld1v-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8efe6"/><stop offset="1" stop-color="#b9cbb8"/></linearGradient>
+    <linearGradient id="ld1v-rio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a7650"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld1v-sky)"/>
+  <circle cx="290" cy="40" r="22" fill="#fff6d0" opacity="0.95"/>
+  <g fill="#7f9a7c" opacity="0.55">${[20, 70, 120, 170, 230, 280, 330].map((x, i) => `<ellipse cx="${x}" cy="${110 - (i % 3) * 6}" rx="34" ry="22"/>`).join("")}</g>
+  <!-- The emergent ceiba over the canopy. -->
+  <rect x="200" y="58" width="6" height="90" fill="#7a6c58"/><ellipse cx="203" cy="56" rx="48" ry="12" fill="#3b6b2a"/>
+  <g fill="#2e5c22">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<ellipse cx="${10 + i * 44}" cy="${132 + (i % 2) * 8}" rx="30" ry="20"/>`).join("")}</g>
+  <!-- Trunks with the flood mark, and lianas. -->
+  <g>${[30, 95, 150, 260, 320].map((x) => `<rect x="${x}" y="140" width="5" height="60" fill="#6e6252"/><rect x="${x}" y="176" width="5" height="24" fill="#4a3d2c"/><path d="M${x + 8} 128 q 6 30 -2 60" stroke="#4b4a2a" stroke-width="1.2" fill="none"/>`).join("")}</g>
+  <!-- The white-water channel. -->
+  <path d="M0 214 C 70 196, 140 236, 220 214 C 280 198, 320 222, 360 208 L360 232 C 320 246, 280 226, 220 238 C 140 258, 70 222, 0 238 Z" fill="url(#ld1v-rio)"/>
+  <!-- The dark lake with the giant waterlilies and the anaconda. -->
+  <path d="M0 250 C 90 240, 270 240, 360 252 L360 300 L0 300 Z" fill="#26291a"/>
+  <g>${[[40, 268, 16], [90, 282, 12], [150, 266, 18], [300, 276, 15], [250, 290, 11]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.32}" fill="#4e7a2a" stroke="#8a3b2a" stroke-width="1.6"/>`).join("")}</g>
+  <path d="M170 288 q 14 -10 28 0 t 28 0 t 28 0" stroke="#3a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g fill="#1a1a10">${[180, 196, 212, 228, 244].map((x, i) => `<circle cx="${x}" cy="${287 - (i % 2) * 4}" r="1.6"/>`).join("")}</g>
+  <ellipse cx="258" cy="288" rx="6" ry="3.5" fill="#3a4a1e"/><circle cx="260" cy="286.5" r="1" fill="#e8d040"/>
+</svg>`;
+
+/** Berón 2026-12-17: the Casa Santuario (src/casa-santuario.ts): the glass tower with its gardened terraces. */
+const S8_CASA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="La Casa Santuario: una torre de cristal de diez plantas (el ring en su sótano) con terrazas voladas llenas de plantas y árboles, núcleo de piedra, cubierta con toldo y paneles, sobre una plaza con árboles">
+  <rect width="360" height="300" fill="#cfe4f2"/>
+  <g fill="#9ab49a">${Array.from({ length: 16 }, (_, i) => `<circle cx="${i * 24}" cy="${262 - (i % 3) * 6}" r="${18 + (i % 4) * 4}"/>`).join("")}</g>
+  <rect y="268" width="360" height="32" fill="#d8d2c6"/>
+  <rect x="96" y="40" width="20" height="228" fill="#e8e0d2"/>
+  ${Array.from({ length: 9 }, (_, n) => {
+    const y = 244 - n * 24;
+    return `<rect x="116" y="${y}" width="148" height="20" fill="#5f7a88"/><rect x="122" y="${y + 12}" width="136" height="6" fill="#f0d8a8" opacity="0.7"/><rect x="${n ? 104 : 116}" y="${y + 20}" width="${n ? 172 : 148}" height="4" fill="#f4f4f2"/>${n ? Array.from({ length: 12 }, (_, i) => `<circle cx="${106 + i * 15}" cy="${y + 18}" r="${4 + ((i + n) % 3)}" fill="${["#3f7a3a", "#5b8f45", "#2f5f33"][(i + n) % 3]}"/>`).join("") : ""}`;
+  }).join("")}
+  <rect x="104" y="36" width="172" height="4" fill="#f4f4f2"/>
+  <polygon points="130,36 190,36 186,24 134,24" fill="#f4f1ea"/>
+  <g fill="#1d2f4a">${[0, 1, 2].map((i) => `<rect x="${206 + i * 22}" y="28" width="18" height="8"/>`).join("")}</g>
+  <rect x="182" y="252" width="16" height="16" fill="#1e2420"/>
+</svg>`;
+
+/** Berón 2026-12-17: the 1's pole, the Hinlopen Strait (modules/polo/data/hinlopen.ts), from his photos. */
+const S1_POLO = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el polo: el estrecho de Hinlopen al atardecer, con la aurora verde sobre las montañas de cima plana, un iceberg azul en pirámide y otro en arco reflejados en el agua quieta, témpanos planos y un oso polar en uno de ellos">
+  <defs>
+    <linearGradient id="polo-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f3d"/><stop offset="0.55" stop-color="#2d7f9a"/><stop offset="0.82" stop-color="#e7a07c"/><stop offset="1" stop-color="#f2c9a0"/></linearGradient>
+    <linearGradient id="polo-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a7a"/><stop offset="1" stop-color="#08263a"/></linearGradient>
+    <linearGradient id="polo-hielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9fc"/><stop offset="1" stop-color="#5fb4dc"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#polo-cielo)"/>
+  <path d="M-10 70 C 60 40, 120 95, 190 55 S 320 40, 370 70" stroke="#5dff9e" stroke-width="16" fill="none" opacity="0.35"/>
+  <path d="M-10 80 C 70 55, 130 100, 200 70 S 320 55, 370 85" stroke="#9dffc8" stroke-width="5" fill="none" opacity="0.45"/>
+  <path d="M0 150 L40 128 L95 128 L118 150 Z" fill="#2a3442"/><path d="M40 128 L95 128 L100 134 L36 134 Z" fill="#eef3f7"/>
+  <path d="M110 150 L150 118 L170 132 L196 112 L240 150 Z" fill="#c8d8e6"/>
+  <path d="M250 150 L290 126 L360 126 L360 150 Z" fill="#2a3442"/><path d="M290 126 L360 126 L360 131 L286 131 Z" fill="#eef3f7"/>
+  <rect y="150" width="360" height="150" fill="url(#polo-mar)"/>
+  <path d="M150 192 L196 110 L214 140 L236 132 L262 192 Z" fill="url(#polo-hielo)"/>
+  <path d="M150 192 L196 262 L214 236 L236 244 L262 192 Z" fill="#5fb4dc" opacity="0.35"/>
+  <path d="M40 186 C 40 150, 62 142, 72 150 C 84 140, 108 146, 112 186 L98 186 C 96 168, 86 162, 76 170 C 66 162, 56 170, 54 186 Z" fill="url(#polo-hielo)"/>
+  <g fill="#f4f8fb">${[[20, 222, 70, 10], [110, 238, 90, 12], [228, 214, 60, 8], [270, 252, 80, 12], [10, 270, 60, 9]].map(([x, y, w, h]) => `<path d="M${x} ${y} l${w! * 0.2} -${h} l${w! * 0.7} 0 l${w! * 0.1} ${h} Z"/>`).join("")}</g>
+  <g fill="#7fd3e0" opacity="0.8"><ellipse cx="150" cy="245" rx="14" ry="3"/><ellipse cx="300" cy="256" rx="18" ry="3"/></g>
+  <g transform="translate(126 226)"><ellipse cx="18" cy="0" rx="18" ry="8" fill="#f3ead6"/><ellipse cx="36" cy="-4" rx="7" ry="5" fill="#f3ead6"/><circle cx="41" cy="-5" r="1.4" fill="#111"/><g fill="#efe5cf"><rect x="4" y="4" width="4" height="8"/><rect x="12" y="5" width="4" height="7"/><rect x="24" y="5" width="4" height="7"/><rect x="30" y="4" width="4" height="8"/></g></g>
+</svg>`;
+
+/** Berón 2026-12-18: the pole of the dragon (src/polo.ts `dragon`): the strait with a tree-building in its clearing, its floors in glass, and the ice dragon flying over. */
+const S1_POLO_DRAGON = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el polo del dragón: el estrecho de Hinlopen con un edificio-árbol en un claro del agua, sus pisos cerrados en cristal con puertas y alfombras, icebergs azules y el dragón de hielo blanco y azul volando por encima con su aliento de escarcha">
+  <defs>
+    <linearGradient id="pd-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c8fc0"/><stop offset="0.7" stop-color="#bcd7ea"/><stop offset="1" stop-color="#e9c9b0"/></linearGradient>
+    <linearGradient id="pd-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a7a"/><stop offset="1" stop-color="#08263a"/></linearGradient>
+    <linearGradient id="pd-hielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9fc"/><stop offset="1" stop-color="#5fb4dc"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#pd-cielo)"/>
+  <path d="M0 175 L40 150 L95 150 L118 175 Z" fill="#2a3442"/><path d="M40 150 L95 150 L100 156 L36 156 Z" fill="#eef3f7"/>
+  <path d="M250 175 L290 152 L360 152 L360 175 Z" fill="#2a3442"/>
+  <rect y="175" width="360" height="125" fill="url(#pd-mar)"/>
+  <path d="M262 205 L292 140 L306 166 L326 158 L344 205 Z" fill="url(#pd-hielo)"/>
+  <g transform="translate(150 0)">
+    <rect x="-26" y="208" width="52" height="7" fill="#15171b"/><rect x="-24" y="204" width="48" height="4" fill="#2a2d33"/>
+    <rect x="-9" y="70" width="18" height="138" fill="#2f7fa6" opacity="0.85"/><rect x="-9" y="70" width="18" height="138" fill="none" stroke="#5a3c25" stroke-width="2.5"/>
+    <ellipse cx="0" cy="64" rx="34" ry="14" fill="#5f8a4a"/><ellipse cx="-12" cy="58" rx="16" ry="9" fill="#7aa35c"/>
+    ${[[9, 150, 48, 20], [-57, 120, 48, 20], [9, 92, 44, 18]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d6f1ff" fill-opacity="0.35" stroke="#3b2a1e" stroke-width="1.6"/><rect x="${x}" y="${y! + h! - 3}" width="${w}" height="3" fill="#6b4526"/><rect x="${x! + (x! > 0 ? w! - 1.5 : -0.5)}" y="${y! + 5}" width="2" height="${h! - 8}" fill="#9fe6ff"/>`).join("")}
+    <rect x="60" y="164" width="9" height="2.5" fill="#9a3b3b"/>
+  </g>
+  <g fill="#f4f8fb">${[[20, 240, 70, 10], [220, 236, 60, 8], [270, 262, 80, 12]].map(([x, y, w, h]) => `<path d="M${x} ${y} l${w! * 0.2} -${h} l${w! * 0.7} 0 l${w! * 0.1} ${h} Z"/>`).join("")}</g>
+  <g transform="translate(232 56)">
+    <path d="M0 0 L-40 -34 L-58 -6 L-34 2 Z" fill="#5aa2d6" fill-opacity="0.75" stroke="#e6f4fb" stroke-width="1.5"/>
+    <path d="M-62 14 Q -30 2 0 6 Q 26 6 44 -4 L 50 0 Q 30 14 0 14 Q -30 16 -62 14 Z" fill="#d8eaf4"/>
+    <path d="M44 -4 L60 -8 L62 -2 L48 2 Z" fill="#d8eaf4"/><circle cx="52" cy="-5" r="1.5" fill="#7ff8ff"/>
+    <path d="M44 -6 L34 -16 L40 -6 M40 -5 L28 -12 L36 -4" stroke="#bfe8ff" stroke-width="1.6" fill="none"/>
+    <g fill="#9ff4ff" opacity="0.6"><circle cx="68" cy="-3" r="2.5"/><circle cx="75" cy="-2" r="3.5"/><circle cx="84" cy="0" r="4.5"/></g>
+  </g>
+</svg>`;
+
+/** Berón 2026-12-17: the 1's savanna recreated (modules/lengai/data/lengai.ts), from his photos. */
+const S1_LENGAI = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la sabana recreada: el volcán blanco de Ol Doinyo Lengai con su columna de ceniza tras la llanura dorada, un kopje de granito rojizo, una acacia de parasol recortada contra el sol del atardecer y elefantes bebiendo en una charca que refleja el cielo">
+  <defs>
+    <linearGradient id="lengai-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f6f99"/><stop offset="0.5" stop-color="#e0a05e"/><stop offset="0.75" stop-color="#f7c46a"/></linearGradient>
+    <linearGradient id="lengai-hierba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b062"/><stop offset="1" stop-color="#9a7434"/></linearGradient>
+    <radialGradient id="lengai-sol"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#lengai-cielo)"/>
+  <circle cx="250" cy="150" r="46" fill="url(#lengai-sol)"/><circle cx="250" cy="150" r="13" fill="#fff4cf"/>
+  <g fill="#8d8578" opacity="0.75"><ellipse cx="128" cy="40" rx="34" ry="18"/><ellipse cx="104" cy="52" rx="26" ry="14"/><ellipse cx="150" cy="30" rx="30" ry="15"/></g>
+  <path d="M30 168 L112 66 Q 122 58 132 66 L210 168 Z" fill="#9a8d7c"/>
+  <path d="M84 102 L112 66 Q 122 58 132 66 L160 102 L150 110 L140 98 L128 114 L118 98 L106 112 L96 100 Z" fill="#f2efe8"/>
+  <path d="M-5 170 Q 60 158 120 166 T 365 164 L365 175 L-5 175 Z" fill="#8a7a5e"/>
+  <rect y="170" width="360" height="130" fill="url(#lengai-hierba)"/>
+  <path d="M0 176 Q 20 140 48 146 Q 64 130 82 150 Q 100 148 104 176 Z" fill="#b0623e"/><ellipse cx="60" cy="142" rx="12" ry="9" fill="#c27a50"/>
+  <g transform="translate(292 186)"><path d="M0 0 L-2 -34 L-10 -48 M-2 -34 L6 -50" stroke="#2b221b" stroke-width="3" fill="none"/><ellipse cx="-2" cy="-52" rx="34" ry="7" fill="#3a3b1e"/></g>
+  <ellipse cx="170" cy="246" rx="120" ry="18" fill="#f0b35c" opacity="0.85"/>
+  <g fill="#3b3128">
+    <g transform="translate(120 232)"><ellipse cx="0" cy="0" rx="14" ry="10"/><circle cx="14" cy="-2" r="7"/><path d="M19 0 q4 10 -1 14" stroke="#3b3128" stroke-width="3" fill="none"/><rect x="-10" y="6" width="4" height="12"/><rect x="6" y="6" width="4" height="12"/></g>
+    <g transform="translate(176 236)"><ellipse cx="0" cy="0" rx="12" ry="9"/><circle cx="12" cy="-2" r="6"/><path d="M16 0 q4 9 -1 12" stroke="#3b3128" stroke-width="3" fill="none"/><rect x="-8" y="5" width="4" height="11"/><rect x="5" y="5" width="4" height="11"/></g>
+    <g transform="translate(212 240)"><ellipse cx="0" cy="0" rx="7" ry="5"/><circle cx="7" cy="-1" r="3.5"/></g>
+  </g>
+  <g fill="#3b3128" opacity="0.35"><ellipse cx="120" cy="262" rx="14" ry="6"/><ellipse cx="176" cy="262" rx="12" ry="5"/></g>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its second area (K7: the Serengeti); S2 the ship, the plant (behind its gate, part of the
@@ -465,8 +587,12 @@ const S1_SABANA = `
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
-    { area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 },
+    { area: "santuario", nombre: "El santuario de hielo", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1 },
     { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
+    { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
+    { area: "polo", nombre: "El polo (estrecho de Hinlopen)", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1_POLO },
+    { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
+    { area: "lengai", nombre: "La sabana recreada (Ol Doinyo Lengai)", guardian: "deinoterio", svg: S1_LENGAI },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },
@@ -481,7 +607,10 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   nucleo: [],
   espacio: [{ area: "espacio", nombre: "La órbita", guardian: undefined, svg: S6 }],
   // D167: its protector is not defined yet (pendientes.md I7, for Berón).
-  sol: [{ area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 }],
+  sol: [
+    { area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 },
+    { area: "ring", nombre: "La Casa Santuario", guardian: undefined, svg: S8_CASA },
+  ],
 };
 
 /** The 2's area behind each gate (data/compuertas.ts): a new gate does not compile without its cover. */

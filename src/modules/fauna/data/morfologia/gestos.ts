@@ -508,3 +508,15 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
       break;
   }
 }
+
+/** Between two poses (`w` 0: the first, 1: the second). */
+export function mezclarPoses(a: Pose, b: Pose, w: number): Pose {
+  const giro: Record<string, V3> = {};
+  for (const id of new Set([...Object.keys(a.giro), ...Object.keys(b.giro)])) {
+    const p = a.giro[id] ?? [0, 0, 0];
+    const q = b.giro[id] ?? [0, 0, 0];
+    giro[id] = [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w, p[2] + (q[2] - p[2]) * w];
+  }
+  const m = (x: number, y: number): number => x + (y - x) * w;
+  return { giro, escala: w < 0.5 ? a.escala : b.escala, cuerpo: { y: m(a.cuerpo.y, b.cuerpo.y), pitch: m(a.cuerpo.pitch, b.cuerpo.pitch), roll: m(a.cuerpo.roll, b.cuerpo.roll) } };
+}

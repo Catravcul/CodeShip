@@ -92,7 +92,49 @@ export interface RondaDragon {
   readonly descansa: string;
   /** What it does beating and coasting (default: «batiendo las alas», «planeando»; a swimmer, its own). */
   readonly verbos: { readonly bate: string; readonly planea: string };
+  /** O2 (Berón 2026-12-16 17:37): its guard as a dance (`BaileRonda`); without it, the plain circle. */
+  readonly baile?: BaileRonda;
 }
+
+/**
+ * O2 (Berón 2026-12-16 17:37: «los guardianes son las criaturas hechiceras de más alto nivel… muy amigables y juguetonas…
+ * sus guardias deberían ser como bailes, donde se mueven por el área… llenas de vivacidad»): ITS GUARD AS A DANCE
+ * (nuestro). On its round it climbs and dives in waves (`alto` m, `ondas` a lap), sweeps outward and back (`fuera` m,
+ * never inward: inside its circle stands what it guards) and now and then rolls right round (`giros` barrel rolls every
+ * `giroS` s), fading in and out at its round's ends. Resting it only glides.
+ */
+export interface BaileRonda {
+  readonly alto: number;
+  readonly fuera: number;
+  readonly ondas: number;
+  readonly giros: number;
+  readonly giroS: number;
+  /**
+   * O10 (Berón 2026-12-16 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario, no es un baile
+   * estático»): its pace changes as it goes, bursts and lulls (± `trote` of its speed, one each `troteS` s; under 1, so it
+   * never stops nor turns back). Nuestro; 0 or none, an even pace.
+   */
+  readonly trote?: number;
+  readonly troteS?: number;
+  /**
+   * O10: its waves only up from its round's height, or only down (the Ichthyotitan over its basin's walls, the
+   * Quetzalcoatlus under the clouds): so they can be as high as there is room on that side. None, both ways.
+   */
+  readonly olaSolo?: "arriba" | "abajo";
+  /**
+   * O14 (Berón 2026-12-16 21:07: «no he visto que guardián baile, no parecía divertirse»; el perro que da vueltas y hace
+   * la reverencia de juego): at play on its waves' crests (only with `olaSolo: "arriba"`, where there is room under it).
+   * On every other crest a whole roll round its axis with its flippers tucked to its sides (`giro`); on the others, just
+   * past the crest, a bow: its head down and its tail up by `reverencia` rad, then on. Nuestro.
+   */
+  readonly crestas?: { readonly giro: boolean; readonly reverencia: number };
+}
+
+/**
+ * A dance in proportion to a guardian of `largo` m (nuestro): waves of 8 % of its length, sweeps out of 15 %, a roll a
+ * minute and (O10) its pace ± 35 % every 20 s; or as `mas` says where its place is tighter.
+ */
+export const baileDe = (largo: number, mas: Partial<BaileRonda> = {}): BaileRonda => ({ alto: 0.08 * largo, fuera: 0.15 * largo, ondas: 3, giros: 1, giroS: 60, trote: 0.35, troteS: 20, ...mas });
 
 export const DESCANSA_VOLANDO = "descansa: planea dormido en lo alto, como la fragata";
 
@@ -124,6 +166,7 @@ export interface PlanRonda {
   /** What its label says resting (default: it glides asleep, like the frigatebird). */
   readonly descansa?: string;
   readonly verbos?: { readonly bate: string; readonly planea: string };
+  readonly baile?: BaileRonda;
 }
 
 /**
@@ -152,6 +195,9 @@ export interface EstadoDragon {
   readonly fuera: { readonly x: number; readonly z: number };
   /** Its bank (rad, the inner wing down) and its wings' elevation over the body (rad, + up). */
   readonly alabeo: number;
+  /** O14: its pitch (rad, + nose up; its play bow) and how far its wings or flippers are tucked to its sides (0–1, rolling). */
+  readonly cabeceo: number;
+  readonly pliegue: number;
   readonly alas: number;
   /** The angle on its circle (rad). */
   readonly az: number;
@@ -179,7 +225,14 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   const dia = r.rondaS + r.descansoS;
   const u = ((t % dia) + dia) % dia;
   const fase: FaseDragon = u < r.rondaS ? "ronda" : "descanso";
-  const az = r.azInicio + recorrido(r, Math.max(0, t)) / r.radio;
+  // O2/O10: its dance (`BaileRonda`), only on its round and fading in and out at its ends.
+  const B = r.baile;
+  const w = B && fase === "ronda" ? Math.min(suave(u / r.transicionS), suave((r.rondaS - u) / r.transicionS)) : 0;
+  // O10: its bursts and lulls (`trote`): ahead of and behind its even pace, so much a while.
+  const TS = B?.troteS ?? 20;
+  const adelanta = B?.trote ? (w * B.trote * r.velocidad * TS * Math.sin((2 * Math.PI * u) / TS)) / (2 * Math.PI) : 0;
+  // (Before its clock's start too: it was already on its round, so its line can be followed back from any time.)
+  const az = r.azInicio + (recorrido(r, t) + adelanta) / r.radio;
   const c = Math.cos(az);
   const s = Math.sin(az);
   // Up to the rest's height and back down, smoothly, inside the rest's first and last moments.
@@ -194,7 +247,40 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   // A gentle rise while it beats and sink while it glides (nuestro), a few tens of metres.
   const ola = fase === "ronda" ? 0.02 * r.ancho * Math.sin((2 * Math.PI * u) / ciclo) : 0;
   const v = fase === "ronda" ? r.velocidad : r.velocidadDescanso;
-  const alabeo = Math.min(r.alabeoMax, Math.atan((v * v) / (G * r.radio)));
+  const n2 = (B?.ondas ?? 0) + 1;
+  const dr = B ? (w * B.fuera * (1 - Math.cos(n2 * az))) / 2 : 0;
+  const ddr = B ? (w * B.fuera * n2 * Math.sin(n2 * az)) / 2 : 0;
+  const R = r.radio + dr;
+  const tx = ddr * c - R * s;
+  const tz = ddr * s + R * c;
+  const th = Math.hypot(tx, tz) || 1;
+  const rumbo = { x: tx / th, z: tz / th };
+  const dy = !B ? 0 : B.olaSolo ? (B.olaSolo === "arriba" ? 1 : -1) * w * B.alto * (1 - Math.cos(B.ondas * az)) / 2 : w * B.alto * Math.sin(B.ondas * az);
+  const kg = B ? ((u % B.giroS) + B.giroS) % B.giroS : 0;
+  const rueda = B ? w * 2 * Math.PI * B.giros * suave(kg / (0.15 * B.giroS)) : 0;
+  // O14: at play on its crests: a roll with its flippers tucked, or a bow (`BaileRonda.crestas`).
+  let cabeceo = 0;
+  let pliegue = 0;
+  let rodar = 0;
+  const J = B?.crestas;
+  if (B && J && B.olaSolo === "arriba" && w > 0) {
+    const fase = B.ondas * az;
+    const k = Math.floor(fase / (2 * Math.PI));
+    const phi = fase - k * 2 * Math.PI;
+    if ((((k % 2) + 2) % 2) === 0) {
+      const win = (phi - Math.PI / 2) / Math.PI;
+      if (J.giro && win > 0 && win < 1) {
+        pliegue = Math.min(1, 3 * Math.sin(Math.PI * win));
+        // (Whole, never part of one: half a roll left over would hang a flipper down. Its flippers tucked, it fits even
+        // at its round's height, so it may roll while its waves fade in and out.)
+        rodar = 2 * Math.PI * suave(win);
+      }
+    } else {
+      const win = (phi - Math.PI) / Math.PI;
+      if (win > 0 && win < 1) cabeceo = -w * J.reverencia * Math.sin(Math.PI * win) ** 2;
+    }
+  }
+  const alabeo = Math.min(r.alabeoMax, Math.atan((v * v) / (G * r.radio))) + rueda + rodar;
   const quedaS = fase === "ronda" ? r.rondaS - u : dia - u;
   const label =
     fase === "descanso"
@@ -205,10 +291,12 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   return {
     fase,
     aleteando,
-    en: { x: r.centro.x + r.radio * c, y: r.altura + (r.alturaDescanso - r.altura) * sube + ola, z: r.centro.z + r.radio * s },
-    rumbo: { x: -s, z: c },
-    fuera: { x: c, z: s },
+    en: { x: r.centro.x + R * c, y: r.altura + (r.alturaDescanso - r.altura) * sube + ola + dy, z: r.centro.z + R * s },
+    rumbo,
+    fuera: { x: rumbo.z, z: -rumbo.x },
     alabeo,
+    cabeceo,
+    pliegue,
     alas,
     az,
     quedaS,
@@ -223,14 +311,31 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
  */
 export function puntosDragon(r: RondaDragon, e: EstadoDragon, delante = 0.35): P3[] {
   const out: P3[] = [];
+  const cp = Math.cos(e.cabeceo);
+  const sp = Math.sin(e.cabeceo);
   for (let i = 0; i <= 12; i++) {
     const a = r.largo * (delante - i / 12);
-    out.push({ x: e.en.x + e.rumbo.x * a, y: e.en.y, z: e.en.z + e.rumbo.z * a });
+    out.push({ x: e.en.x + e.rumbo.x * a * cp, y: e.en.y + a * sp, z: e.en.z + e.rumbo.z * a * cp });
   }
-  const B = r.envergadura / 2;
+  // (Tucked to its sides, a flipper reaches a fifth of its span: O14.)
+  const B = (r.envergadura / 2) * (1 - 0.8 * e.pliegue);
   for (const [lado, ang] of [[1, e.alas + e.alabeo], [-1, e.alas - e.alabeo]] as const) {
     const h = B * Math.cos(ang);
     out.push({ x: e.en.x + lado * e.fuera.x * h, y: e.en.y + B * Math.sin(ang), z: e.en.z + lado * e.fuera.z * h });
   }
   return out;
+}
+
+/**
+ * Berón 2026-12-18 (the ice dragon, «idéntico a la foto»): A PERCH for its rest instead of gliding asleep. How far it
+ * has come down to it at time `t` (0: on its round, 1: sitting): it glides down over `bajaS` s from the rest's start
+ * and goes back up over the last `bajaS` s, eased, so its round goes on from where it left it.
+ */
+export function pesoPosado(r: RondaDragon, t: number, bajaS: number): number {
+  const dia = r.rondaS + r.descansoS;
+  const u = ((t % dia) + dia) % dia;
+  if (u < r.rondaS) return 0;
+  const d = u - r.rondaS;
+  const b = Math.min(bajaS, r.descansoS / 2);
+  return Math.min(suave(d / b), suave((r.descansoS - d) / b));
 }

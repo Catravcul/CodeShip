@@ -42,10 +42,97 @@ Unos 5 000–7 500 triángulos y 20–30 llamadas por persona (geometrías compa
 vista más cargada (mapa alto): 358 llamadas y 414 000 triángulos (antes 340 y 357 000; límites 500 y 550 000,
 `tools/rendimiento-s1.mjs`).
 
-## Fase 2 (pendiente, con permiso)
+## Fase 2: modelos de Blender (2026-12-18)
 
-Blender en el PC de Berón por Remote Control: modelos con malla continua y pesos sobre el mismo esqueleto (exportados
-a glTF con los 19 huesos con los nombres de `JOINTS`), para caras y ropa aún más fieles.
+Pedido de Berón (2026-12-18): «¿puedes crear en blender también los personajes humanos?», con las fotos de cada uno.
+
+`tools/blender/personajes.py` construye en Blender, desde código, un glTF por persona en `public/modelos/personas/<id>.glb`
+(28: Doménica, Nevaeh, Kushal y los 25 del santuario con foto, más Panterilia sin foto):
+
+- **Cuerpo**: una malla continua y suave. Torso por perfiles (complexión, cintura, cadera, pecho, glúteos, músculo),
+  brazos y piernas por anillos, manos con pulgar y zapatos.
+- **Cabeza esculpida**: cráneo, mandíbula, pómulos, arco de la ceja, cuencas, nariz con aletas, labios, barbilla y
+  orejas, con medidas propias de cada uno sacadas de su foto. Lleva globos oculares, párpados, pestañas y cejas.
+- **Cara pintada** en una textura pequeña (512 px): labios, sonrisa con dientes, rubor, barba de días, arrugas,
+  fosas nasales e iris.
+- **Pelo por estilo**: casquete con su línea del pelo, melena, ondas, rizos, flequillo, moño, coleta, tupé o degradado
+  con puntas decoloradas. Además barba, bigote, perilla, gafas, gafas de sol, gorra, gorro, turbante, pendientes y collares.
+- **Ropa**: el color de cada zona del cuerpo (camiseta, mangas, escote, pantalón, cortos, estampados) y prendas encima
+  (chaqueta abierta, chaleco, abrigo, falda, botas, cuellos, corbata, cinturón y estola).
+- Una sola malla, un material y una llamada de dibujo por persona; de 300 a 500 KB por glb
+  (`tools/blender/glb_ligero.py` cuantiza normales, UV, colores y pesos).
+
+**El esqueleto no cambia.** Los modelos se atan a las 19 articulaciones de `CUBE_FIGURE` en sus mismos pivotes, y
+`adapters/three/persona-modelo.ts` los pone sobre los grupos de la propia `CubeFigure` (`modelar(nombre)`). Así los
+gestos, el andar, las 48 asanas con su IK, los ejercicios y la lucha mueven el modelo sin tocar nada. Mientras carga, o
+si no carga, se ve la figura esculpida. Con ropa de trabajo (`wear`) vuelve la figura esculpida, que es la que sabe
+ponérsela. Los retratos de los diálogos siguen con la figura esculpida, porque le dibujan boca y párpados propios.
+
+Regenerar (Blender 5.1):
+`blender -b --factory-startup --python tools/blender/personajes.py -- public/modelos/personas <carpeta de renders> [id,id]`.
+Los colores y la complexión salen de `looks.ts`; la forma de la cara, la expresión y los detalles de la ropa salen de su
+foto y están en `PERSONAS` dentro del script. Si se cambia uno, hay que cambiar el otro.
+
+Fotos (2026-12-18): las de 2026-11-28, más `gallarle_luciana.jpg` (Gallarle a la izquierda, Luciana a la derecha),
+`semigod.jpg` (otra de Ducristin), `lizmibet-y-esposo.jpg` (Lizmibet y Tote), `goluis 2.jpg`, `irosene 2.jpg`,
+`Linduarda 2.jpg` y `Gohageneis 2.jpg`. Las fotos no se suben al repositorio (la web es pública): de ellas solo se
+apuntan rasgos de aspecto.
+
+## Fase 3: modelos realistas, uno a uno (desde 2026-12-18)
+
+Pedido de Berón (2026-12-18): hacerlos «por partes y con revisiones y correcciones», empezando por uno. Karen fue la
+prueba y ya está publicada. **Estado y tareas: [pendientes.md](../pendientes.md) §S.** El resto sigue con los modelos de
+la fase 2 hasta que le toque; los dos tipos conviven (misma carpeta, mismo cargador `persona-modelo.ts`).
+
+`tools/blender/persona_realista.py` parte de las mallas humanas oficiales de Blender (*Human Base Meshes* v1.4.1, CC0;
+no están en el repositorio: se descargan de https://download.blender.org/demo/asset-bundles/human-base-meshes/ y se
+abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAssets/human-base-meshes/`):
+
+    blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/persona_realista.py -- public/modelos/personas <carpeta de renders> karen
+
+### Las partes (cada una, su malla y su material)
+
+| Parte | Función | Qué hace | Se ajusta en `PERSONAS[id]` |
+| --- | --- | --- | --- |
+| Cuerpo | `body_mesh`, `fit_to_skeleton` | La malla a 1,78 m sobre los 19 pivotes del juego, con pesos de calor | `base` (`mujer`, `hombre`), `armX`, `bodyDecimate` |
+| Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
+| Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve` |
+| Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush` |
+| Pelo | `combed_hair` (largo y peinado), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
+| Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
+
+### Prendas ya hechas (reutilizarlas antes de crear otra)
+
+| Prenda | Función | Opciones |
+| --- | --- | --- |
+| Blusa holgada con volantes y tirantes | `build_loose_top` | `looseTop`, `tiers` (volantes), `topEase` (holgura) |
+| Top ajustado sin mangas | `build_top` | escote y tirantes |
+| Falda de dos capas con cascada y estampado | `build_layered_skirt`, `daisy_texture` | `skirt.layered`, `hem`, `hemTop`, `cascadeAt` |
+| Falda con vuelo | `build_skirt`, `floral_texture` | `skirt.len`, `flare`, `flowers` |
+| Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
+
+Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
+principio del **catálogo de prendas** que Berón quiere sacar al rehacer los trajes de las jornadas.
+
+### Cómo se hace una persona (el orden ahorra rondas)
+
+1. Ampliar su foto por zonas (cara, pelo y **cada prenda**) antes de modelar. Casi todas las correcciones de Karen eran
+   detalles que se veían al ampliar: dientes, línea del pelo, frente, volantes de la blusa y capas de la falda.
+2. Añadirla a `PERSONAS` con lo que se ve y generar solo a ella. Comparar sus vistas con la foto: frente, tres cuartos y perfil.
+3. Mirar el glb **en el navegador** con las posturas de brazos en alto, pierna levantada y andando: ahí salen la piel que
+   atraviesa la ropa y los dientes que asoman por la mejilla, que en el render quieto no se ven.
+4. Enseñar las vistas a Berón, corregir lo que diga y pasar a la siguiente cuando la dé por buena.
+
+Reglas: las fotos no se suben nunca (la web es pública y hay un menor); solo se apuntan rasgos de aspecto. Las prendas
+toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
+
+### Lo que ya mordió
+
+- **La piel sale por la ropa al moverse**: copiar los pesos de la piel cercana (media de 14 vértices) y quitar la piel tapada.
+- **La pierna atraviesa la falda**: la tela sigue al muslo en un 80 % y debajo va un short pintado en la piel.
+- **Parece calva o con la frente tapada**: la línea del pelo se define por ángulos (`hairline`); la oreja está entre 1,15 y 1,55 rad.
+- **Manchas al pintar en 3D**: los píxeles de las costuras del atlas mezclan dos sitios del cuerpo; hay que excluirlos.
+- **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 
 ## Saltos
 

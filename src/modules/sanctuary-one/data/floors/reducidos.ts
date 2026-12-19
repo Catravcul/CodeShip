@@ -4,7 +4,7 @@ import { ENTRENAMIENTO_FLOORS } from "./entrenamiento";
 import { SERVICIOS_FLOORS } from "./servicios";
 import { FLOOR_SIZE, carpetKeepOut, composed, gridIn, packFloor, ringLength, ringPoint, turned, type FloorPlan, type Placed } from "./kit";
 import { MUSICA_AULAS_FLOORS } from "./musica-aulas";
-import { PRODUCCION_FLOORS } from "./produccion";
+import { PRODUCCION_FLOORS, garajeMitad, mecanicaMitad } from "./produccion";
 
 /**
  * The floors of the buildings for the people there are now (Berón 2026-11-21: «muy pocas veces van a coincidir todos
@@ -190,7 +190,7 @@ function shared(): FloorPlan[] {
     composed("salas", [{ plan: e("yoga-hatha-occidental-1"), ...q(-HX, 0, -HZ, 0) }, { plan: m("musica-ensayo"), ...q(0, HX, -HZ, 0) }, { plan: facedBack(m("ballet-grande")), ...q(-HX, 0, 0, HZ) }, { plan: facedBack(m("baile-latino")), ...q(0, HX, 0, HZ) }], `${e("yoga-hatha-occidental-1").source}; ${m("musica-ensayo").source}; ${m("ballet-grande").source}; ${m("baile-latino").source}; yoga, música y baile (Berón 2026-11-22)`),
     // The workshops by affinity, front and back (Berón 2026-11-22: «las áreas del taller… se ven muy vacías»): the
     // mechanics with the submarine they keep, the textile studio with the vertical farm (fibres and dye plants).
-    composed("mecanica-garaje", [{ plan: plan(PRODUCCION_FLOORS, "mecanica"), ...front }, { plan: plan(PRODUCCION_FLOORS, "garaje-submarino"), ...back }], `${plan(PRODUCCION_FLOORS, "mecanica").source}; ${plan(PRODUCCION_FLOORS, "garaje-submarino").source}; la mecánica con el garaje del submarino (2026-11-22)`),
+    composed("mecanica-garaje", [{ plan: mecanicaMitad(), ...front }, { plan: garajeMitad(), ...back }], `${mecanicaMitad().source}; ${garajeMitad().source}; la mecánica con el garaje del submarino (2026-11-22)`),
     composed("textil-huerto", [{ plan: plan(PRODUCCION_FLOORS, "textil"), ...front }, { plan: plan(PRODUCCION_FLOORS, "huerto-vertical-1"), ...back }], `${plan(PRODUCCION_FLOORS, "textil").source}; ${plan(PRODUCCION_FLOORS, "huerto-vertical-1").source}; el textil con el huerto vertical (2026-11-22)`),
     // The chemistry lab faced the other way, so its clear aisle (where the carpet lands) meets the trunk's door.
     composed("laboratorios", [{ plan: facedBack(chem()), ...front }, { plan: bio(), ...back }], `${chem().source}; ${bio().source}; química y biología en un piso (2026-11-22)`),

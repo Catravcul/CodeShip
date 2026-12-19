@@ -246,7 +246,7 @@ compuerta»):
   y X baja; L y R las **marchas del agua** de la nave (nadar, crol, x3, x6, x9; también el submarino). La Guía pasa a un botón del HUD, arriba a la derecha.
 - **La misma física de nado** (`NadoFondo`, sobre `application/free-walk.ts`): «Moverse» la lleva hacia donde mira y
   mirar arriba o abajo la sube o la baja, a 0,9 m/s por la marcha; A y X en vertical a su paso. El agua es una columna
-  del sedimento al **techo de la escena**, 300 m sobre el fondo (las paredes, 260 m, y 40 m más: **nuestro**; la
+  del sedimento hasta la gran ola interna del borde (K11; antes, un techo seco a 300 m: **nuestro**; la
   superficie real está 7 434 m arriba).
 - **El Mapa dentro**: sus sitios del fondo (`fondo-hadal:…`) llevan allí sin salir (`EscenaCompuerta.ir`); cualquier
   otro sitio vuelve antes por la compuerta y sigue desde la nave (`irConCompuertaAbierta`, domain/mapa-nivel.ts, con su
@@ -262,8 +262,8 @@ compuerta»):
 | Oscuridad total | Sin sol ni luz ambiente; niebla negra | real: por debajo de ~1 000 m no llega luz ([Aphotic zone](https://en.wikipedia.org/wiki/Aphotic_zone)) |
 | Los focos | Dos conos de luz con su dispersión en el agua, que se apaga a ~40–60 m; la nieve marina brilla en ellos | real: los diez LED del Limiting Factor; el alcance, nuestro |
 | Bioluminiscencia | El plancton se enciende azul al rozarlo el submarino y se apaga en un segundo | real: Martini y Haddock 2017 (el 76 % de los animales del agua profunda dan luz) |
-| Las chimeneas | Tres chimeneas oscuras con su tapete blanco y un brillo rojo débil en la boca | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
-| El volcán | En la pared del arco: cono de lava almohadillada, colada al rojo que late, pómez, columna de burbujas y ceniza (J1) | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
+| Las chimeneas | Un campo de chimeneas negras de 2 a 15 m y una torre de 40 m, con su humo negro, su halo de tapetes y un brillo rojo débil en la boca (O6, más abajo) | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
+| El volcán | Al oeste, contra la pared del arco, del tamaño del cono de Kemp (O6): cono de lava almohadillada, colada al rojo que late, pómez, columna de burbujas y ceniza (J1) | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
 | Infrarrojo | Nada | real: el agua lo absorbe en centímetros |
 | Xenofióforos | Bultos sobre el sedimento | real: protistas gigantes (no animales), hasta 20 cm |
 
@@ -330,7 +330,73 @@ las olas internas; la fauna y la flora del fondo visibles».
 ![El volcán: la colada al rojo y la columna de burbujas y ceniza](../screenshots/j1-fondo-volcan.jpg)
 ![El cangrejo herradura esculpido sobre la pared escalonada (Fondo iluminado)](../screenshots/j1-fondo-limulo-escalones.jpg)
 
-### En vivo (T129, 2026-12-15)
+### Los límites naturales y el guardián al alcance (K11, 2026-12-16)
+
+Berón (13:31): «en el fondo marino veo que hay una limitación de hasta donde se puede llegar pero rompe el diseño, se ve
+irreal, quizás… las olas submarinas que dijimos o torbellinos y otros fenómenos naturales exagerados para que hagan de
+verdaderos limitantes… me ha dado la impresión de que el guardián estaba fuera del área permitida y por eso no me puedo
+acercar a tocarlo?; la regla de doble tamaño también se debe aplicar a la flora… que la flora y fauna se encuentre sobre»
+el suelo.
+
+- **Lo que había**: un rectángulo de 1 240 × 680 m (el fondo y 200 m de paredes) con el techo a 300 m, cortado en seco
+  (`BORDE_FONDO`, `TECHO_FONDO_M`). El guardián ronda a 1 714 m del centro y a 678 m de alto (su cuerpo de 3,6 km llega a
+  2,9 km): **siempre estaba fuera**.
+- **El sitio, calculado del guardián** (`data/limites-fondo.ts`, `huecoGuardian`): un círculo con todo él dentro (cabeza,
+  cola y aletas, a cualquier hora) y 150 m de agua tranquila más: hoy 3 267 m de radio y 1 246 m de alto. Si su ronda se
+  abre, el sitio también. Fuera de la malla fina de la fosa, la **meseta** sobre sus paredes (celdas de 40 m); las
+  cabeceras de la cuenca ya no suben por encima de las paredes (`alturaFosa`, para que no corte al guardián).
+- **Los límites, naturales** (`domain/limites-fondo.ts`, con prueba): de lado, **un anillo de torbellinos** (dos filas de
+  columnas que giran al revés, de sedimento levantado y chispas de plancton, `adapters/three/fondo-torbellinos.ts`); arriba,
+  **la gran ola interna** (una lámina azul como las de J1, `OLA_TECHO`). Su corriente empieza en cero y crece con el
+  cuadrado de lo entrado en la banda (350 m de lado, 200 arriba) hasta 80 m/s; los torbellinos además arrastran de lado
+  (×0,6). Quien nada a v se para donde la corriente vale v: a paso tranquilo, unos 37 m dentro; a x9, unos 165 m; ni pared
+  ni rebote. El tope, por si acaso, donde ninguna marcha llega. Vale también para el submarino. Al entrar, un aviso
+  dice qué es. Etiquetas: los fenómenos, **reales** (tormentas bentónicas: Hollister y McCave 1984; olas internas de
+  ~170 m: Alford et al. 2015); su fuerza, el anillo y la ola fija, **ficción** (`FENOMENOS_BORDE`).
+- **Tocar al guardián**: el Mapa («El guardián») lleva **bajo su vientre**, donde esté (yendo, a donde estará al llegar:
+  nada más deprisa que el «Ir»; por teletransporte, al momento); a menos de 6 m de su tronco un aviso dice que se le
+  toca (`bajoElVientre`, `distanciaAlGuardian`). Prueba: `data/limites-fondo.test.ts`.
+- **La flora al doble** (reglas.md §6.3): los xenofióforos entran en la guarda de tallas como flora (`FLORA_HADAL`,
+  `FUERA_S2.flora`), dibujados de 1 a 1,35 × el doble; el bosque fijo, de 1 a 1,4 × el doble (antes 0,7–1,15: los
+  pequeños quedaban por debajo del doble).
+- **Sobre el suelo, ni flotando ni enterrados** (`sueloFondo`: el terreno, el cono del volcán y la losa de la compuerta
+  con sus hojas): cada fijo con lo más bajo de su figura en lo más bajo bajo su base (`asentar`; en los escarpes, el lado
+  de arriba clavado como una raíz, ≤ 15 %); antes, los corales del volcán quedaban dentro de su cono y los del fondo
+  flotaban 1–2 cm. Los xenofióforos, cúpulas con la base en el suelo (antes, medio hundidos), ninguno en la losa ni en
+  las hojas. La fauna que anda, a ras; la que nada, nunca bajo el suelo (`apoyoDe`, de su figura). El cono del volcán
+  se dibuja con la misma función. Prueba: `application/fondo-rico.test.ts`.
+- En vivo (iPhone 13): nadando hacia fuera, la corriente la frena poco a poco y sale el aviso; las columnas de sedimento
+  girando cerca del borde; la lámina de la gran ola arriba; bajo el vientre del guardián, su piel alumbrada por su «Luz».
+
+### El fondo cuidado (K10, 2026-12-16)
+
+Berón: «¿hay suficiente fauna en el fondo marino? He ido y me parece haber visto solo un animal… al ser un fondo marino
+cuidado por los miembros del santuario imagino que podría tener más riqueza de flora y fauna de lo normal».
+
+- **Por qué se veía uno**: había 60 animales (5 × 12) de 4 especies de 3 a 25 cm (al doble, de 6 a 50 cm); los anfípodos
+  y el pez caracol, a 12–30 m de la carroña; todo a oscuras salvo los 16 m del módulo de cebo, con niebla. Solo el pez
+  caracol se distinguía.
+- **La regla en el fondo** (reglas.md §6.2): el fondo no tiene residentes; lo cuidan los 12 de la nave
+  (`PERSONAS_FONDO`), y por ser un fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia): **5 × 12 × 3 = 180** que se
+  mueven (`faunaHadalPlan`), más el **bosque fijo** (`FIJOS_HADAL`, 141), que hace de «flora» donde no hay plantas.
+- **Más especies**: Bathycallisoma schellenbergi y las ofiuras, vistas en esta fosa (Jamieson et al. 2021); Enypniastes
+  eximia (del océano Austral, a menos hondura), un poliqueto de escamas (Macellicephala) y un pez cusk (Bassozetus; un
+  pariente, a 8 370 m en Puerto Rico), licencia. Fijos: Hyalonema, Bathycrinus y Umbellula en el sedimento;
+  Bathypathes y Keratoisis en la roca. El pez cusk caza ofiuras, poliquetos, anfípodos y holoturias nadadoras; el
+  poliqueto, anfípodos.
+- **Dónde** (`CASAS_HADAL`, `application/fondo-rico.ts`): alrededor de la compuerta (por donde sale ella: más de 40
+  animales de 8 especies a menos de 40 m), la carroña, el campo de xenofióforos, las chimeneas, el pie del volcán, junto
+  al pez borrón, los derrubios y la parte baja de las paredes.
+- **La luz**: los que dan luz (Enypniastes, la pluma de mar y el coral bambú, reales: Johnsen et al. 2012; la ofiura y el
+  poliqueto, licencia) laten tenues y se encienden al pasar a menos de 7 m. Con «Luz», los focos o la Ecovisión (que
+  también ve el bosque fijo) se ven sus cuerpos.
+- **Rendimiento**: el bosque fijo se pone una vez (dos llamadas de dibujo); la fauna que se mueve se dibuja solo a menos
+  de 70 m (más 40 largos) de la cámara; la luz, un `Points` (una llamada; los lejanos se ven por su luz, como a oscuras).
+  La cadena con 180 decide en ~1,3 ms cada 0,25 s (60: ~0,4 ms; medido en Node), el `Ecosystem` compartido sin tocar.
+- **Prueba común** (`fauna/application/censo-areas.ts`): cada área de fauna de base (las del registro de tallas, también
+  las futuras) tiene su censo con al menos K × personas; la sabana del 1, desde el 2026-12-16 con 171 (antes 107). El
+  ×3 del fondo cuidado, aceptado por Berón (2026-12-16 08:18: «vale»). ![El fondo junto a la compuerta](../screenshots/k10-fondo-rico.jpg)
+
 
 - **Recorrido PX-53** (`tools/experiencia/s2-planta.mjs`, D6): Mapa → una sala de la planta (cruza la compuerta, frente a su
   equipo) → otra sala por el Mapa de dentro → fuera por un sitio de la nave → delante de la compuerta (mirándola: `placeAtPoint`
@@ -343,6 +409,91 @@ las olas internas; la fauna y la flora del fondo visibles».
   5,4 km de punta a punta de la nave, ~40 s (a la escala de la nave); en el fondo, nadando, la figura horizontal (1,5–1,7 m
   a lo largo, 0,4–0,6 m de alto) y el Mapa del fondo con teletransporte la deja al borde del sitio, mirándolo (A4).
   ![Kraken](../screenshots/t129-kraken-color.jpg)
+
+### El fondo vivo y a escala (O5, O6, O7; 2026-12-16)
+
+Berón (17:37): «sigo sin ver fauna o quizás es muy pequeña para que la vea en el fondo marino? Estoy en modo iluminado…
+las fosas termales y volcán están hechas a escala?… tampoco he visto los remolinos ni olas, se supone que deben ser lo
+suficientemente fuertes como para ser visibles además van en escalada de modo que alguien que se acerque va sintiendo el
+movimiento y evita acercarse más de ese modo ningún animal es afectado, estás corrientes son artificiales y sirven como
+protección del sanctuary, cada sanctuary debe tener su protección natural/artificial».
+
+- **O5, por qué no se veía la fauna**: sus tallas reales son de 2,5 a 35 cm; al doble, de 5 a 70 cm, y la cámara va 5 m
+  detrás de ella: a 10–20 m un anfípodo eran 2–3 px (los 180 estaban, pero no se distinguían de la nieve marina). Además
+  los cuatro primeros (holoturia, dos anfípodos, pez caracol) vivían solo junto a la compuerta y la carroña, y en las
+  chimeneas, el volcán y el borrón había menos de diez. Ahora cada animal que se mueve se dibuja **a su doble más 0,8 m**
+  (`TALLA_VISIBLE_HADAL`, licencia; los grandes siguen más grandes; la biología, real); los cuatro primeros también viven
+  por los sitios del Mapa (`casas`), y la casa de la compuerta se ciñe a 30 m. Guarda (`application/fondo-rico.test.ts`
+  «O5»): donde llega ella, 30 animales o más de talla visible a menos de 25 m, de 6 especies, durante diez minutos y
+  moviéndose; en cada sitio del Mapa, donde la deja el «Ir» (`llegadaSitio`), 10 o más de 3 especies a menos de 30 m.
+  ![La llegada, con fondo iluminado](../screenshots/o5-fondo-fauna-visible.jpg)
+- **O6, las chimeneas a escala**: antes, tres de 14, 9 y 6 m. Ahora un campo de diez como **E2 de la dorsal de Escocia
+  del Este**, las fuentes de verdad de esta región (real: chimeneas de hasta 15 m, humo negro a 352,6 °C; Rogers et al.
+  2012, PLoS Biology 10: e1001234), de 2 a 15 m, alrededor de **una torre de 40 m como Godzilla** (licencia: la mayor
+  vista, frente a Oregón, 40 m antes de caer en 1996). Cada una con repisas, vetas de óxido, el brillo rojo débil de la
+  boca, **humo negro** que sube y se abre (sulfuros al tocar el agua fría), derrubios de sulfuro a su pie y un **halo de
+  tapetes de bacterias** (real, E2). **Sin gusanos tubícolas**: no los hay en estas fuentes (real: Rogers et al. 2012; ni
+  alvinélidos, mejillones ni gambas alvinocarídidas); lo que manda allí es el cangrejo yeti *Kiwa* (600/m²), lapas
+  peltospíridas y percebes *Vulcanolepas*: pendientes como especies (catálogo y cinco conductas cada una). El sitio a
+  7 434 m sigue siendo nuestro (las de verdad, a 2 400–2 600 m). `CHIMENEAS_HADAL`, `adapters/three/fondo-chimeneas.ts`.
+  ![El campo de chimeneas con la torre de 40 m](../screenshots/o6-chimeneas-escala.jpg)
+- **O6, el volcán a escala**: antes, un cono de 90 m de alto y 240 de ancho. Ahora **del tamaño del cono resurgente de
+  la caldera Kemp**, el volcán submarino de este mismo arco con fuentes hidrotermales (real: ~250 m de alto y ~1 km de
+  ancho; Kürzinger et al. 2023, G-cubed; Wikipedia, Kemp Caldera), alzado desde el fondo de la cuenca en su extremo oeste
+  (−560, −260), contra la pared del arco; su erupción, como West Mata (licencia: Kemp tiene fumarolas blancas de
+  103–202 °C, no lava). Almohadas tumbadas y aplastadas (1 400), colada de cara a la compuerta, pómez y una columna de
+  260 m. `VOLCAN_SUBMARINO.tamano`, `alturaVolcan` (desde `base`). Guarda: `data/fondo-escala.test.ts`.
+- **O7, la protección del santuario 2** (O13: hoy, una esfera; abajo): los torbellinos y la gran ola interna del borde (K11) son **una corriente
+  artificial** (`FENOMENOS_BORDE.artificial`, ficción; los fenómenos que imita, reales) que **va en escalada**
+  (`nivelBorde`, `mecerBorde`): pasada el agua tranquila, 150 m de **aviso** donde el agua la mece (la cámara y ella se
+  balancean) y la empuja suave (hasta 0,6 m/s, menos que nadar despacio: se nota y se puede seguir); luego **los
+  torbellinos** empujan hacia dentro y de lado cada vez más, y al final **la devuelven** (hasta 80 m/s); arriba, igual con
+  la gran ola. Cada paso, un aviso que dice que es la protección del santuario. **Se ve**: tres anillos de columnas (las
+  del aviso, pequeñas y lentas; las de dentro, cada vez más rápidas), de polvo de sedimento pardo y chispas de plancton,
+  más grandes y vistas de 420 m; y **la corriente alrededor de ella** (1 400 motas que corren con el agua, más densas y
+  rápidas cuanto más la mece); la gran ola, una lámina de 480 m con olas de 320 m que se ven ondular. **Ningún animal
+  entra**: la fauna (una hora de vida), el bosque fijo y los xenofióforos, todos en el agua tranquila
+  (`data/limites-fondo.test.ts` «O7»), y el guardián ronda dentro (K11).
+- **Cada santuario, su protección** (O7b, `protecciones/data/protecciones.ts` `PROTECCIONES_SANTUARIOS`): el límite de
+  este fondo es hoy el **límite escalonado común** (`protecciones/domain/limite-escalonado.ts`; `aerial-sanctuary/domain/
+  limites-fondo.ts` solo lo reexporta) y su escalada y sus mensajes, los de todas (`ProteccionViva`, con sus textos en
+  los datos); el dibujo (`fondo-torbellinos.ts`), con la paleta de cada una. **La nave del 2 no necesita protección**:
+  está dentro de la montaña, su casco la cierra y solo se sale por las compuertas (la de arriba lleva a este fondo).
+
+### La barrera esférica del fondo (O13, 2026-12-16)
+
+Berón (21:07): «he subido y he atravesado las burbujas y vi el mensaje de que sería empujado, ¿es realista? En mi mente el
+fondo marino se parecería a la nave… unos límites como si estuviera en una esfera y dichos límites se verían parecido al
+cielo de sanctuary3 pero más animado, como si estuviera lleno de nubes que chocan y fusionan entre sí… al acercarme me
+vería arrastrado débilmente o expulsado, pero podría seguir y llegar a un punto en que la corriente es tan fuerte que me
+manda a volar a gran velocidad… también ocultaría lo que hay al otro lado». El «cuadrado de burbujas» era la lámina de la
+gran ola interna (480 m de partículas a 1,6 km de alto): fuera, con los anillos de columnas.
+
+- **Una esfera** (`protecciones/domain/barrera-esferica.ts`, con prueba): la misma distancia al centro da lo mismo de
+  lado, arriba o en diagonal. Centro y radio (`data/limites-fondo.ts` `esferaFondo`): la esfera mínima, centrada en el
+  eje de la ronda, que contiene todo el Ichthyotitan a cualquier hora (centro a 900 m sobre el fondo, 3 606 m), más
+  150 m: agua tranquila hasta 3 756 m. El fondo la corta por abajo; la pared sale del suelo por todos lados.
+- **Tres capas en escalada**: el **aviso** (150 m) la arrastra débilmente (≤ 0,6 m/s, menos que nadar despacio), sobre
+  todo a lo largo de la pared, y según el frente la expulsa o la deja ir un poco hacia fuera; la **expulsión** (300 m)
+  la echa hacia dentro con el cuadrado de lo entrado hasta 15 m/s (más que un maelstrom; a ×6, 12 m/s, se para; se
+  lucha y no se gana); la **capa que lanza** (60 m), a la que solo llega el crol a ×9 (18 m/s), la despide hacia dentro a
+  20 m/s (como la corriente de turbidez de Grand Banks) y el agua la frena en ~4 s (`BarreraViva`, `FRENO_S`); nunca se
+  pasa (`dentroDeLaBarrera`). Mensaje en la esquina al entrar en cada capa, sin tarjeta.
+- **Masas que chocan y se funden**: nueve celdas (remolinos) sobre la esfera, cada una deriva alrededor de su eje y su
+  fuerza late y cambia de signo (periodo 120 s); el flujo es tangente (función de corriente de campanas de von Mises) y
+  donde dos celdas de signo contrario se encuentran hay un frente. Así la dirección del arrastre cambia en el tiempo y de
+  un sitio a otro.
+- **Se ve** (`adapters/three/fondo-barrera.ts`): una pared opaca justo fuera de la capa que lanza (no deja ver lo de
+  detrás) y, de cerca (a menos de 600 m), un velo y una masa translúcidos; un shader por esfera, sin niebla, con nubes
+  de sedimento (fbm) llevadas por **el mismo flujo** que empuja (mapa de flujo de dos fases), frentes revueltos con
+  chispas de plancton y hebras de sedimento que corren con el agua; más viva cuanto más cerca. Alrededor de ella, la
+  corriente de motas de siempre (`CorrienteVista`).
+- **Real y nuestro** (`FENOMENOS_BARRERA`): corrientes de fondo de ~0,4 m/s (Hollister y McCave 1984) y la del Golfo
+  ~2,5 m/s; remolinos de submesoescala (1–10 km, McWilliams 2016) y mesoescala (Chelton et al. 2011) que se encuentran
+  en frentes; maelstroms de ~10 m/s (Saltstraumen, Moskstraumen); corrientes de turbidez de hasta ~19 m/s (Heezen y
+  Ewing 1952); capas nefeloides que no dejan ver. La esfera, las capas y su fuerza: ficción, nuestra.
+- **Ningún animal entra**: la fauna, el bosque fijo, los xenofióforos y todo el guardián, en la calma; cada sitio del
+  Mapa y el volcán entero, también (`data/limites-fondo.test.ts`).
 
 ### Las esferas giran (D8, T131)
 

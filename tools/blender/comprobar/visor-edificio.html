@@ -1,0 +1,96 @@
+<!doctype html><meta charset=utf8><title>Visor de edificios</title><style>body{margin:0}</style>
+<!-- Looks at a building's exported model without publishing it, with its levels of detail as in the game. From the repo's root:
+       python -m http.server 8791 --bind 127.0.0.1      (Blender's own python will do)
+       http://127.0.0.1:8791/tools/blender/comprobar/visor-edificio.html?m=centro-entrenamiento
+     A building that wears another's pictures (the school, the centre's) needs to know whose: ?m=centro-intelectual&viste=centro-entrenamiento
+     Then, in the console: ver([eye], [target], level?) in metres, y up, the model's south towards +z; noche(true|false).
+     ver returns triangles, draw calls and the level each group is drawn at. T.ok when loaded, T.err if it failed. -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/":"https://cdn.jsdelivr.net/npm/three@0.187.0/"}}</script>
+<script type=module>
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+const q = new URLSearchParams(location.search);
+const modelo = q.get("m") ?? "centro-entrenamiento";
+const viste = q.get("viste");
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight);
+document.body.append(r.domElement);
+const s = new THREE.Scene();
+const cielo = new THREE.HemisphereLight(0xcfe4ff, 0x9c7b52, 1.4);
+const sol = new THREE.DirectionalLight(0xfff0d8, 2.6);
+sol.position.set(-6, 10, 8);
+s.add(cielo, sol, new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8855a })));
+const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 500);
+const DESDE = { cerca: 0, media: 42, lejos: 150 }; // NIVELES_CENTRO
+const lods = new Map(), mats = {};
+const otros = {};
+window.T = { mats };
+// As the game does (EdificioArbolArte.vestir): the other building's picture at this one's scale.
+function vestir(m) {
+  const e = m.userData.escala, o = otros[m.name];
+  if (!e || !o) return;
+  for (const k of ["map", "normalMap"]) if (o[k]) (m[k] = o[k].clone()).repeat.set(e, e);
+  m.alphaTest = o.alphaTest;
+}
+async function abrir(url) {
+  const q = await fetch(url);
+  if (!q.ok) throw new Error(`${q.status} ${url}`);
+  let b = await q.arrayBuffer();
+  if (new Uint8Array(b, 0, 2)[0] === 0x1f) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return (await new GLTFLoader().parseAsync(b, "")).scene;
+}
+async function traer(url) {
+  const g = await abrir(url);
+  const grupos = [];
+  g.traverse((o) => {
+    if (o.isMesh) {
+      if (!mats[o.material.name]) vestir(o.material);
+      const m = (mats[o.material.name] ??= o.material);
+      if (m === o.material && m.name === "calida") (m.emissiveMap = m.map), m.emissive.set(0xffb070);
+      o.material = m;
+    }
+    const n = /^(.+)-(cerca|media|lejos)$/.exec(o.name);
+    if (n) grupos.push([o, n[1], n[2]]);
+  });
+  for (const [o, id, nivel] of grupos) {
+    let l = lods.get(id);
+    if (!l) {
+      lods.set(id, (l = new THREE.LOD()));
+      new THREE.Box3().setFromObject(o).getCenter(l.position); // the game uses the deck's own middle
+      s.add(l);
+    }
+    const w = new THREE.Group();
+    w.position.copy(l.position).negate();
+    w.add(o);
+    l.addLevel(w, DESDE[nivel], 0.06);
+  }
+}
+window.noche = (si) => {
+  if (mats.calida) mats.calida.emissiveIntensity = si ? 0.28 : 0.16;
+  if (mats.luz) mats.luz.emissiveIntensity = si ? 2.6 : 0.7;
+  if (mats.cian) mats.cian.emissiveIntensity = si ? 2.05 : 0.75;
+  sol.intensity = si ? 0.15 : 2.6;
+  cielo.intensity = si ? 0.25 : 1.4;
+  s.background = new THREE.Color(si ? 0x101830 : 0xaccbe0);
+};
+window.ver = (ojo, mira, nivel) => {
+  cam.position.set(...ojo);
+  cam.lookAt(...mira);
+  for (const l of lods.values()) {
+    l.autoUpdate = nivel === undefined;
+    if (nivel !== undefined) l.levels.forEach((e, i) => (e.object.visible = i === nivel));
+  }
+  r.render(s, cam);
+  return { niveles: [...lods].map(([k, l]) => `${k}:${l.getCurrentLevel()}`).join(" "), triangulos: r.info.render.triangles, dibujos: r.info.render.calls };
+};
+try {
+  if (viste) (await abrir(`/public/modelos/${viste}.glb.gz`)).traverse((o) => o.isMesh && (otros[o.material.name] ??= o.material));
+  await traer(`/public/modelos/${modelo}.glb.gz`);
+  await traer(`/public/modelos/${modelo}-cerca.glb.gz`);
+  noche(false);
+  T.vista = ver([-30, 60, 104], [0, 24, 0]);
+  T.ok = true;
+} catch (e) {
+  T.err = String(e.stack || e);
+}
+</script>

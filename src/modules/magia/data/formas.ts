@@ -56,6 +56,7 @@ const CORTO: Readonly<Record<string, string>> = {
   alvinella: "Pompeya",
   kraken: "Kraken",
   dragon: "Dragón",
+  wendigo: "Wendigo",
   turritopsis: "Inmortal",
   "rape-abisal": "Rape",
   "gamba-hidrotermal": "Gamba",

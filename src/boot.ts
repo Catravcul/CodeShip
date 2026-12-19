@@ -3,11 +3,13 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
 import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
-import { ZONA_KEY, fijarNivelEscena, fijarZonaEscena, type LlegadaEscena, type ZonaEscena } from "./nivel-escena";
+import { ZONA_KEY, fijarNivelEscena, fijarPuntoNave, fijarZonaEscena, type LlegadaEscena, type ZonaEscena } from "./nivel-escena";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
 import { withMagnate } from "./ui/settings-magnate";
+import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
+import { ESCENARIO_KEY, fijarEscenaSuelta, fijarHistoria, type SaltoEscenario } from "./escena-suelta-estado";
 
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
@@ -109,11 +111,89 @@ function goFromSun(): boolean {
   } catch {
     return false;
   }
+  // Berón 2026-12-17: the star lake was a dream; she wakes in the ring (the fight building's escenario, its story).
+  if (to === "ring") {
+    const e = escenario("ring");
+    if (!e) return false;
+    startSession({ slotId: book.newSlot(), resume: undefined });
+    performance.mark("codeship-inicio-elegido");
+    fijarHistoria(true);
+    cargarEscenario(e);
+    return true;
+  }
   if (to !== "terrestre") return false;
   startSession({ slotId: book.newSlot(), resume: undefined });
   performance.mark("codeship-inicio-elegido");
   showLoading("terrestre");
   void import("./sanctuary-one");
+  return true;
+}
+
+/**
+ * LOADS AN ESCENARIO ON ITS OWN (Berón 2026-12-16 21:07: «cada escenario debe ser independiente para cargarse
+ * directamente desde la portada de inicio»; levels/data/escenarios.ts): its cover, then its page: the ice, the 2's ship,
+ * the 3's kingdom or island (the same scene, its level or zone fixed first), the 6, the Sun; the savanna, the plant and
+ * the trench floor in src/escena-suelta.ts, without loading their sanctuary first. `seguir`: the 3's zone her game is
+ * in (no arrival of the door); `punto`: in the 2's ship, the way point she arrives at (back from a gate's escenario).
+ */
+function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly punto?: string } = {}): void {
+  showLoading(e.nivel, document.body, e.id);
+  switch (e.carga) {
+    case "s1-hielo":
+      return void import("./sanctuary-one");
+    case "s2-nave":
+      fijarNivelEscena(2);
+      if (o.punto) fijarPuntoNave(o.punto);
+      return void import("./aerial-sanctuary");
+    case "s3-reino":
+    case "s3-isla":
+      if (!o.seguir) fijarZonaEscena(e.carga === "s3-reino" ? "reino" : "isla", { como: "mapa" });
+      return void import("./aerial-sanctuary");
+    case "s6":
+      return void import("./main");
+    case "s8":
+      return void import("./santuario-sol");
+    case "s1-sabana":
+    case "s1-selva":
+    case "s1-polo":
+    case "s1-polo-dragon":
+    case "s1-lengai":
+    case "edificio-ring":
+    case "s2-planta":
+    case "s2-fondo":
+      fijarEscenaSuelta(e.carga);
+      return void import("./escena-suelta");
+  }
+}
+
+/**
+ * From an escenario to another of its sanctuary by its own way (out of the trench floor by the gate, from the savanna
+ * back to the ice: src/escena-suelta.ts): it saved the slot's id and where to go here before reloading; that escenario
+ * starts at once, with no start screen.
+ */
+function saltoDeEscenario(): boolean {
+  let raw: string | null = null;
+  try {
+    raw = sessionStorage.getItem(ESCENARIO_KEY);
+    sessionStorage.removeItem(ESCENARIO_KEY);
+  } catch {
+    return false;
+  }
+  let p: SaltoEscenario | undefined;
+  try {
+    p = raw ? (JSON.parse(raw) as SaltoEscenario) : undefined;
+  } catch {
+    return false;
+  }
+  const e = escenario(p?.escenario);
+  if (!p || !e) return false;
+  const slot = p.slot ? book.list().slots.find((s) => s.id === p.slot) : undefined;
+  if (slot && !cannotResume(slot)) {
+    restoreSettings(slot);
+    startSession({ slotId: slot.id, resume: slot });
+  } else startSession({ slotId: p.slot ?? book.newSlot(), resume: undefined });
+  performance.mark("codeship-inicio-elegido");
+  cargarEscenario(e, p.punto ? { punto: p.punto } : {});
   return true;
 }
 
@@ -145,18 +225,18 @@ const start = new StartScreen(
       startSession({ slotId: choice.slot.id, resume: choice.slot });
     } else startSession({ slotId: book.newSlot(), resume: undefined });
     start.close();
-    // Every sanctuary its loading screen until its first frame (reglas.md §5.3: all sanctuaries equivalent).
-    // A7: the cover of the area where she starts (the 3: the zone of her game, `?zona=` or the kingdom).
-    showLoading(level.id, document.body, level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined);
-    // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
-    if (level.id === "marino") fijarNivelEscena(2);
-    // The 8 (D167, T125): the Sun's photosphere, src/santuario-sol.ts.
-    void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : level.id === "sol" ? import("./santuario-sol") : import("./main"));
+    // The escenario chosen on the world map (Berón 2026-12-16 21:07), each loaded on its own; with none, the level's own
+    // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
+    const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
+    const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
+    // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
+    // starts at its own start (the campus), not at the Mapa's arrival.
+    if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });
   },
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
-else if (!goOn() && !goThroughClouds() && !goFromSun()) start.open();
+else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;

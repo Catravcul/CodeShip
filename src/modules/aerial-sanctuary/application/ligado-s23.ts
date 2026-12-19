@@ -32,6 +32,15 @@ export function mapaDelNivel(L: Pick<S3Layout, "areas">, nivel: 2 | 3, enNave: E
   return areasDelMapa(L.areas, nivel, enNave, nivel === 3 ? areaRetirada : () => false);
 }
 
+/**
+ * H2: los lugares de interés del Mapa del 2 o del 3 (los que lista y adonde lleva «Ir»): las áreas del nivel que son
+ * destino (`destinosTeletransporte`). La escena los reparte por islas; el mapa del mundo los lista para entrar.
+ */
+export function lugaresDelMapa(L: Pick<S3Layout, "areas" | "machines">, nivel: 2 | 3, enNave: EnNave): AreaDef[] {
+  const destinos = destinosTeletransporte(L, nivel, enNave);
+  return mapaDelNivel(L, nivel, enNave).filter((a) => destinos.has(a.id));
+}
+
 /** Si una máquina sigue en el santuario `nivel` (en el 3 no están los mapas del helicóptero ni el Il-76: D118, D119). */
 export const maquinaDelNivel = (m: MachineDef, nivel: 2 | 3): boolean => nivel === 2 || (!RETIRADO_S3.maquinas(m) && !RETIRADO_S3.inertes.includes(m.id) && !areaRetirada(m.area));
 

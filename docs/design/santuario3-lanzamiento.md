@@ -27,7 +27,7 @@ dibujo; lo añade `s3-launch.ts`, que enciende el diluvio). Pruebas: `data/lanza
 | Pieza | Qué es | Etiqueta, fuente |
 | --- | --- | --- |
 | **Dónde** | En el reino de las nubes (~40 km), sobre la nube colosal de la plataforma de tripulación (`NUBES_ESTRUCTURAS.plataforma`, cima a 345 m de la escena), a unos 480 m de los pisos | nuestro; regla de distancia de Cold Sanctuary (≥ 300 m de todo edificio-árbol e isla: `LaunchHeightRule.MinDistance`) |
-| **Las columnas** | Dos edificios-árbol del santuario 1 hechos con su propio código (`buildTowers`, sin copiar): tronco de agua (con su acrílico y la puerta de abajo con las máscaras), armazón de madera, ramas a sus dos puntas de frutales, base negra sobre la nube; sus puntas quedan fuera de la cubierta. **Con pisos (D139, T106)**: 3 por columna bajo la cubierta (`PISOS_LANZACOHETES`): en la 1 el **Control de misión** (`lanzadera-control`, antes en su nube), el Garaje de la lanzadera y la Sala de integración de cargas (D140, T107); en la 2 la Fábrica de cohetes, el Taller de la lanzadera y el Almacén de recepción (T107; [recepcion-s6.md](recepcion-s6.md)). Se vuela a cada uno. La regla de los 300 m los vacía al lanzar (como la plataforma). **T121**: bajo sus pisos, sus ramas de frutales en hélice hasta el corte del reino ([molinos-arbol.md](molinos-arbol.md)) | ficción de Cold Sanctuary (los edificios-árbol); D116 |
+| **Las columnas** | Dos edificios-árbol del santuario 1 hechos con su propio código (`buildTowers`, sin copiar): tronco de agua (con su acrílico y la puerta de abajo con las máscaras), armazón de madera, ramas a sus dos puntas de frutales, base negra sobre la nube; sus puntas quedan fuera de la cubierta. **Con pisos (D139, T106)**: 3 por columna bajo la cubierta (`PISOS_LANZACOHETES`): en la 1 el **Control de misión** (`lanzadera-control`, antes en su nube; desde 2026-12-16 con su plano, `control-mision-39a`), el Garaje de la lanzadera y la Sala de integración de cargas (D140, T107); en la 2 la Fábrica de cohetes (desde 2026-12-16 el hangar de integración horizontal, [abajo](#la-fábrica-de-cohetes-2026-12-16)), el Taller de la lanzadera y el Almacén de recepción (T107; [recepcion-s6.md](recepcion-s6.md)). Se vuela a cada uno. La regla de los 300 m los vacía al lanzar (como la plataforma). **T121**: bajo sus pisos, sus ramas de frutales en hélice hasta el corte del reino ([molinos-arbol.md](molinos-arbol.md)) | ficción de Cold Sanctuary (los edificios-árbol); D116 |
 | **La cubierta** | Madera de 14 m de grueso sobre los techos de las columnas, de 32 × ~190 m; en ella, la trinchera. Su altura por **la regla de altura de Cold Sanctuary**: ≥ lo más alto de alrededor + 30 m (con D139, lo más alto son las puntas de las hélices de los molinos-árbol → **618 m** de la escena; antes 502 m por los pisos); un elemento nuevo más alto la hace subir. La franja de las aves es la del ave más alta vista, un buitre de Rüppell a 11,3 km: a 40 km no vuela ninguna | regla: real en su origen (FAA 14 CFR 420, Cold Sanctuary `LaunchHeightRule`); ave: Laybourne (1974), *The Wilson Bulletin* 86 (4) |
 | **La trinchera de llamas** | 149,4 × 17,7 × 12,8 m (490 × 58 × 42 pies), desde 8 m detrás del cohete; en su fondo el deflector en V de acero y hormigón refractario, bajo el soporte | real: NASA KSC, ficha *Launch Complex 39* (LC39-08) |
 | **El soporte** | El Falcon 9 (70 m) sobre su soporte de 15 m encima de la trinchera: así la escotilla de la Dragon queda a la altura real del brazo | real el cohete; la altura del soporte, nuestra (sale de la del brazo) |
@@ -41,6 +41,43 @@ dibujo; lo añade `s3-launch.ts`, que enciende el diluvio). Pruebas: `data/lanza
 Lo **nuestro**: la cubierta de madera y su grueso, la torre como columna de agua, las dos columnas y su separación (180 m desde D139: caben sus pisos),
 el soporte de 15 m, el agua del diluvio desde los troncos. La plataforma de tripulación de antes (la Odyssey sobre su nube)
 queda solo en el plano de la nave (`buildLayout(k, "nave")`).
+
+## La fábrica de cohetes (2026-12-16)
+
+> Berón: «¿la fábrica de cohetes es realista? ¿Tenemos un guarda que se asegure que cada piso/construcción se haga al
+> detalle?»
+
+**Antes no lo era**: su descripción prometía la integración horizontal de las etapas en sus cunas con el puente grúa,
+como el hangar de SpaceX en la 39A, pero se amueblaba con `construccion`, la obra del santuario 1 (miniexcavadora,
+ladrillos, tejas); el Control de misión, con doce puestos y una pantalla en su descripción, no tenía plano (solo su
+máquina). Ahora cada uno tiene el suyo (`sanctuary-one/data/floors/cohetes.ts`, modelos en `models/cohetes.ts`):
+
+| Qué | Cómo es | Fuente | Etiqueta |
+|---|---|---|---|
+| **Fábrica de cohetes** (`fab-cohetes`, columna 2, piso 1) | El hangar de integración horizontal: la **primera etapa del Falcon 9** (41,2 m × 3,7 m) tumbada en sus dos cunas, con los 9 Merlin, las cuatro patas plegadas, las aletas de rejilla y la interetapa negra, en el lado abierto; en medio, la **segunda etapa** (13,8 m, tobera del Merlin de vacío) **unida a la Crew Dragon** tumbada (8,1 m × 4 m, maletero de células solares) bajo el **puente grúa de 30 t** (un solo modelo: el reparto del piso no los separa); tres **plataformas de trabajo** de 3,5 m, dos plataformas de tijera, carretilla, carros, bancos y estanterías, y el puesto de la integración junto al tronco | SpaceX (Falcon 9, Dragon); hoja del Falcon 9 FT; Wikipedia «Horizontal integration facility» (la de la 39A: 5 primeras etapas lado a lado; la de la SLC-40: 69 × 23 × 15 m); AIAA, Falcon (etapas en horizontal; grúas de 30 t) | real (cunas, plataformas y grúa: medidas de modelos comunes) |
+| **El piso mide 48 × 48 m** | El único cuadrado en que la etapa de 41,2 m cabe con su borde libre de 2,5 m (§2.10); la columna 2 crece con él (`towerSquare`); sus otros dos pisos siguen de 40 m dentro | nuestro | nuestro |
+| **El transportador-erector** | No está en el piso: mide lo que el cohete (70 m) y espera fuera, en la rampa, como en la 39A (el cohete se carga en él tumbado y se levanta una vez) | AIAA, Falcon | real |
+| **Control de misión** (`control-mision-39a`, columna 1, piso 1) | La pantalla de 16 × 5 m y **doce puestos en tres filas de cuatro** mirándola; detrás, el director de lanzamiento, seguridad del alcance, meteorología, telemetría y el enlace con la Dragon; la radio, el tablero de la cuenta atrás, los manuales | su descripción; las salas de lanzamiento de SpaceX y Kennedy | real (disposición nuestra) |
+
+Los dos pisos se colocan **a mano** (`aMano` de `floors/kit.ts`: el reparto automático no los mueve, porque cada
+plataforma va junto a su etapa y cada fila mira a la pantalla); la regla de distribución los mide igual.
+
+**La guarda** (`sanctuary-one/data/pisos-al-detalle.test.ts`, reglas §2.14, [edificios-y-pisos.md](edificios-y-pisos.md)
+E20): todos los pisos de todos los santuarios declaran en `floors/promesas.ts` lo que promete su descripción, trozo a
+trozo, y la prueba exige que esté en su plano y en la escena, con fuente y 80 puntos de realismo, sin el kit de otro uso y
+sin huecos de más de 6 m. Lo que sacó a la luz (10 pisos y 10 huecos) quedó hecho el mismo día y sus listas, a 0: los
+pisos de los molinos de mantenimiento con su taller de la góndola y su obra ([molinos-arbol.md](molinos-arbol.md)); los
+seis de los árboles de la nave del 2 con plano propio en su piso de 32 m (`floors/energia.ts`), amueblados en la escena
+con el catálogo del 1 (`muebleArbol` en `layout.ts`, fijos `modelo-s1`): la **Fábrica del Electron** (antes «Fábrica de
+cohetes»: la primera etapa bajo el puente grúa, la segunda con la Curie en su cuna, la carga en su cofia de 2,5 m en la
+sala limpia, como el hangar de Rocket Lab en el Launch Complex 1), su Control de misión (la pantalla al fondo y los doce
+puestos mirándola: la puerta del árbol es fija y su paso queda libre), el Garaje, el Control de energía (el muro del
+balance, los puestos del reparto y el radar de aves que para los molinos), el Garaje del parque y el Taller de paneles
+(simulador solar, palés de paneles, inversores y baterías); y los 10 planos con huecos, colocados a mano en su 40 × 40
+(`aMano`). El Taller de la lanzadera dice ya qué tiene (el tractor en su elevador, la grúa de motores, el banco, la
+soldadura y el compresor).
+
+![La fábrica de cohetes: la primera etapa del Falcon 9 en sus cunas y la segunda unida a la Crew Dragon bajo el puente grúa](../screenshots/fabrica-cohetes-39a.jpg)
 
 ## Puesto 10: un Electron desde el control de misión
 

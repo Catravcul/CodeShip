@@ -1,128 +1,113 @@
 import { describe, expect, it } from "vitest";
-import { ANILLO_ANACONDA, WATER_Y } from "./site";
-import { ESFERA, GLOBE, GLOBE_CELL, NECK_R } from "./globo";
-import { EGG, ML_ADULTO, RECIEN_NACIDO_M } from "../domain/pulpo";
-import { DORMIDO_BOLA, ENVOLTURA, ENVOLTURA_CHORRO, hondo, inclinacion } from "../domain/pulpo-miembro";
-import { LOMO, asomaHasta, asomarse, escalaAnaconda, grosorEn, tamanoAnaconda } from "../domain/anaconda";
+import { WATER_Y } from "./site";
+import { ESFERA, ESFERA_ALTO, GLOBE, GLOBE_CELL, GLOBE_LAYER, MARGEN_AGUA, marCentral } from "./globo";
+import { RECIEN_NACIDO_M, SACO, cerdoAt, LIFE } from "../domain/cerdo";
+import { rutaHilo } from "../domain/cerdo-feto";
+import { asomarse, bajadaPorElLomo, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
+import { ML_ADULTO } from "../domain/pulpo";
+import { buildS1Layout } from "./layout";
+import { model } from "./catalog";
 
 /**
- * T39 (Berón 2026-12-09, D25: «lo más importante es que el pulpo adulto pueda entrar entero y también la cabeza de la
- * anaconda»; «ahora el pulpo tiene partes fuera del agua cuando baja al mar») and T40 (D29: «vuelve a cuando era una
- * esfera… solo pedí duplicar su ancho»): the globe, a sphere of 560 m, holds the grown octopus asleep and curled, lets
- * it up and down its nozzle and out to the sea with nothing of it out of the water, and has room for the anaconda's head,
- * level, in its middle. With the real sizes of the scene (the grown octopus' mantle, ~161 m).
+ * K9 (Berón 2026-12-16 04:17: «el globo de agua se retira y en su lugar se deja una esfera de agua flotante con el tamaño
+ * suficiente para que quepa el cerdo hasta nacer»): the floating sphere holds the pig's sac (its biggest before birth)
+ * with water round it, rests on the sea, lets the newborn swim straight down out of it into the sea, and is far smaller
+ * than the globe was. With the real sizes of the scene (× ESCALA_EMBLEMA).
  */
-const U = ML_ADULTO;
-/** In the water: the sea (under its surface) or a cell of the globe. */
+/** In the water: the sea (under its surface) or a cell of the sphere. */
 const wet = (x: number, y: number, z: number): boolean =>
   y <= WATER_Y || GLOBE.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(`${Math.floor(x / GLOBE_CELL)},${Math.floor(z / GLOBE_CELL)}`));
-/** Points of a ring of radius r round (x, y, z), level. */
-const anillo = (x: number, y: number, z: number, r: number, n = 24) => Array.from({ length: n }, (_, k) => [x + r * Math.cos((2 * Math.PI * k) / n), y, z + r * Math.sin((2 * Math.PI * k) / n)] as const);
-
-/** The octopus upright (pitch 0), its mouth at (x, y, z): every band of its body, ring by ring every 4 m. */
-function cuerpoDePie(x: number, y: number, z: number, bandas = ENVOLTURA): (readonly [number, number, number])[] {
-  const out: (readonly [number, number, number])[] = [];
-  for (const b of bandas) for (let h = b.desde * U; h <= b.hasta * U; h += 4) out.push([x, y + h, z], ...anillo(x, y + h, z, b.r * U));
+/** Points on an ellipsoid of semi-axes (a, b, c) round p, every ~15°. */
+const elipsoide = (p: { x: number; y: number; z: number }, a: number, b: number, c: number) => {
+  const out: [number, number, number][] = [];
+  for (let u = 0; u <= Math.PI; u += Math.PI / 12)
+    for (let v = 0; v < 2 * Math.PI; v += Math.PI / 12) out.push([p.x + a * Math.sin(u) * Math.cos(v), p.y + b * Math.cos(u), p.z + c * Math.sin(u) * Math.sin(v)]);
   return out;
-}
-/** The octopus by jet, its mouth at p, pitched `pitch` (0 upright … π/2 level) towards yaw `yaw`: its axis and girth, every 8 m. */
-function cuerpoChorro(p: { x: number; y: number; z: number }, pitch: number, yaw: number): (readonly [number, number, number])[] {
-  // Its axis, mantle-wards: up turned by the pitch towards the yaw.
-  const ax = [Math.sin(pitch) * Math.cos(yaw), Math.cos(pitch), Math.sin(pitch) * Math.sin(yaw)];
-  const out: (readonly [number, number, number])[] = [];
-  for (let s = -ENVOLTURA_CHORRO.detras * U; s <= ENVOLTURA_CHORRO.delante * U; s += 8) {
-    const c = [p.x + ax[0]! * s, p.y + ax[1]! * s, p.z + ax[2]! * s];
-    // Its girth, as a sphere round each point of its axis (the highest point is what may break the surface).
-    const r = ENVOLTURA_CHORRO.r * U;
-    out.push([c[0]!, c[1]! + r, c[2]!], [c[0]! + r, c[1]!, c[2]!], [c[0]! - r, c[1]!, c[2]!], [c[0]!, c[1]!, c[2]! + r], [c[0]!, c[1]!, c[2]! - r], [c[0]!, c[1]! - r, c[2]!]);
-  }
-  return out;
-}
+};
 const fuera = (pts: readonly (readonly [number, number, number])[]) => pts.filter(([x, y, z]) => !wet(x, y, z));
 
-describe("el globo esfera: el pulpo adulto dormido, enroscado, y la cabeza de la anaconda (T39, T40: D25–D29)", () => {
-  it("con los tamaños reales del juego: el pulpo adulto mide ~161 m de manto, ~690 m a chorro y ~230 m de ancho dormido (~270 al enroscarse)", () => {
-    expect(U).toBeGreaterThan(155);
-    expect((ENVOLTURA_CHORRO.delante + ENVOLTURA_CHORRO.detras) * U).toBeGreaterThan(690);
-    expect(2 * Math.max(...ENVOLTURA.map((b) => b.r)) * U).toBeGreaterThan(265);
+describe("K9: la esfera de agua flotante, del tamaño del cerdo hasta nacer", () => {
+  it("su tamaño sale del cerdo: media bolsa + una celda + el margen de agua (~203 m de radio; el globo tenía 280)", () => {
+    expect(ESFERA.r).toBeCloseTo(SACO.largo / 2 + GLOBE_CELL + MARGEN_AGUA, 6);
+    expect(SACO.largo).toBeCloseTo(1.5 * RECIEN_NACIDO_M, 6);
+    expect(ESFERA.r).toBeGreaterThan(195);
+    expect(ESFERA.r).toBeLessThan(0.75 * ESFERA.antes);
+    // The pixelated sphere is as wide as it should be (to a cell).
+    const widest = Math.max(...GLOBE.layers.map((l) => l.cells.size));
+    expect(2 * Math.sqrt((widest * GLOBE_CELL * GLOBE_CELL) / Math.PI)).toBeCloseTo(2 * ESFERA.r, -1.5);
   });
 
-  it("duerme entero dentro, en el eje, enroscado (~340 m de alto y ~230 de ancho en una esfera de 560): también al enroscarse, con los brazos aún en la boquilla", () => {
-    const pts = cuerpoDePie(GLOBE.x, GLOBE.duermeY, GLOBE.z);
-    expect(fuera(pts).slice(0, 3).map(([x, y, z]) => [Math.round(Math.hypot(x - GLOBE.x, z - GLOBE.z)), Math.round(y - GLOBE.centroY)])).toEqual([]);
-    const alto = (DORMIDO_BOLA.hasta - DORMIDO_BOLA.desde) * U;
-    const ancho = 2 * DORMIDO_BOLA.r * U;
-    expect(alto).toBeLessThan(345);
-    expect(ancho).toBeLessThan(235);
-    expect(2 * ESFERA.r).toBe(560);
-    // Curled, its ball (its lowest coil … the top of its mantle) is inside the sphere's height, with room (the figure
-    // itself, vertex by vertex, in adapters/three/s1-pulpo.test.ts).
-    expect(GLOBE.duermeY + DORMIDO_BOLA.hasta * U).toBeLessThan(GLOBE.topY - 20);
-    expect(GLOBE.duermeY + DORMIDO_BOLA.desde * U).toBeGreaterThan(GLOBE.centroY - ESFERA.r + 100);
+  it("la bolsa entera (326 × 217 m) flota dentro con agua alrededor, y el hilo de los días 12–16 cabe en ella", () => {
+    const h = GLOBE.huevo;
+    // The sac as drawn (s1-cerdo.ts: ancho/2, ancho/2,4, largo/2), grown by the water margin less a cell's pixel.
+    const m = MARGEN_AGUA - GLOBE_CELL / 2;
+    expect(fuera(elipsoide(h, SACO.ancho / 2 + m, SACO.ancho / 2.4 + m, SACO.largo / 2 + m))).toEqual([]);
+    for (const [x, y, z] of rutaHilo(120)) expect((x / (SACO.ancho / 2)) ** 2 + (y / (SACO.ancho / 2.4)) ** 2 + (z / (SACO.largo / 2)) ** 2).toBeLessThan(1);
+    expect(Math.hypot(h.x - GLOBE.x, h.z - GLOBE.z)).toBeLessThan(1);
+    expect(h.y).toBeCloseTo(GLOBE.centroY, 6);
   });
 
-  it("la boquilla es más ancha que él a chorro y que el cuello de la anaconda: sube y baja sin estrujarse", () => {
-    expect(GLOBE.neckWide / 2).toBeGreaterThan(ENVOLTURA_CHORRO.r * U + GLOBE_CELL / 2);
-    expect(NECK_R).toBeGreaterThan(ENVOLTURA_CHORRO.r * U);
+  it("se ve por encima de cualquier edificio-árbol (Berón 2026-12-16 13:31: «sube el globo de agua, que se vea por encima de cualquier edificio-arbol»): su fondo, más de una capa sobre lo más alto de todos", () => {
+    const L = buildS1Layout(1);
+    const alto = Math.max(...L.towers.flatMap((t) => t.frame.map((s) => s.y1)), ...L.walls.map((s) => s.y1), ...L.instances.filter((i) => L.towers.some((t) => Math.hypot(i.x - t.x, i.z - t.z) < 120)).map((i) => i.y + model(i.model).size.y * (i.scale ?? 1)));
+    expect(alto).toBeGreaterThan(100);
+    expect(GLOBE.layers[0]!.y0 - alto).toBeGreaterThan(GLOBE_LAYER);
   });
 
-  it("sube y baja entero por el eje, de pie, desde lo hondo bajo la boquilla hasta su cama: nunca fuera del agua", () => {
-    const abajo = hondo(U, WATER_Y);
-    for (let y = abajo; y <= GLOBE.duermeY; y += 8) {
-      const pts = cuerpoDePie(GLOBE.x, y, GLOBE.z, [{ desde: -ENVOLTURA_CHORRO.detras, hasta: ENVOLTURA_CHORRO.delante, r: ENVOLTURA_CHORRO.r }]);
-      expect(fuera(pts).slice(0, 3), String(y)).toEqual([]);
-    }
-  });
-
-  it("abajo gira hacia donde va sin asomar nada, y nada hasta el mar abierto (donde flota bajo la superficie) sin asomar", () => {
-    const abajo = { x: GLOBE.x, y: hondo(U, WATER_Y), z: GLOBE.z };
-    for (let pitch = 0; pitch <= Math.PI / 2 + 1e-9; pitch += Math.PI / 16)
-      for (let yaw = 0; yaw < Math.PI * 2; yaw += Math.PI / 4) expect(fuera(cuerpoChorro(abajo, pitch, yaw)).slice(0, 2), `${pitch} ${yaw}`).toEqual([]);
-    // Out to where it hovers (its mantle just under the surface), in every direction.
-    const flota = WATER_Y - 1.45 * U;
-    for (let yaw = 0; yaw < Math.PI * 2; yaw += Math.PI / 6) {
-      const to = { x: GLOBE.x + 400 * Math.cos(yaw), y: flota, z: GLOBE.z + 400 * Math.sin(yaw) };
-      const pitch = inclinacion(to.x - abajo.x, to.y - abajo.y, to.z - abajo.z);
-      for (let t = 0; t <= 1; t += 0.1) {
-        const p = { x: abajo.x + (to.x - abajo.x) * t, y: abajo.y + (to.y - abajo.y) * t, z: abajo.z + (to.z - abajo.z) * t };
-        expect(fuera(cuerpoChorro(p, pitch, yaw)).slice(0, 2), `${yaw} ${t}`).toEqual([]);
+  it("flota en el aire sobre el mar (Berón 2026-12-16: «flota»): su fondo, ESFERA_ALTO sobre el agua; nada de boquilla ni de base", () => {
+    expect(GLOBE.layers[0]!.y0).toBe(ESFERA_ALTO);
+    expect(ESFERA_ALTO - WATER_Y).toBeGreaterThan(2 * GLOBE_CELL);
+    expect(GLOBE.neckTop).toBe(GLOBE.layers[0]!.y0);
+    for (let n = 1; n < GLOBE.layers.length; n++) expect(GLOBE.layers[n]!.y0).toBe(GLOBE.layers[n - 1]!.y1);
+    // Its bottom, a small round disc over the sea (the globe's foot was 6/10 of the middle sea).
+    const boca = GLOBE.layers[0]!.cells.size * GLOBE_CELL * GLOBE_CELL;
+    expect(boca / GLOBE.seaArea).toBeLessThan(0.15);
+    // Every layer is the sphere's own disc (no foot, no nozzle).
+    for (const l of GLOBE.layers) {
+      const ym = (l.y0 + l.y1) / 2;
+      for (const c of l.cells) {
+        const [i, j] = c.split(",").map(Number) as [number, number];
+        expect(Math.hypot((i + 0.5) * GLOBE_CELL - GLOBE.x, ym - GLOBE.centroY, (j + 0.5) * GLOBE_CELL - GLOBE.z)).toBeLessThanOrEqual(ESFERA.r);
       }
     }
-    expect(flota + ENVOLTURA_CHORRO.delante * U).toBeLessThan(WATER_Y);
   });
 
-  it("el huevo de pulpo cuelga dentro, en el centro, solo (T40: nunca a la vez que el pulpo ni que la anaconda)", () => {
-    const h = GLOBE.huevo;
-    const A = (RECIEN_NACIDO_M * EGG.length) / 2;
-    const B = (RECIEN_NACIDO_M * EGG.width) / 2;
-    const pts: (readonly [number, number, number])[] = [];
-    for (let y = -A; y <= A + 0.17 * RECIEN_NACIDO_M; y += 4) pts.push(...anillo(h.x, h.y + y, h.z, B * Math.sqrt(Math.max(0, 1 - (Math.min(A, Math.abs(y)) / A) ** 2))));
-    expect(fuera(pts).slice(0, 3)).toEqual([]);
-    expect(Math.hypot(h.x - GLOBE.x, h.z - GLOBE.z)).toBeLessThan(1);
-    // Egg and curled octopus together would not fit: the rule (domain/anaconda.ts puedeEntrar) keeps them apart.
-    expect(2 * A + 0.17 * RECIEN_NACIDO_M + (DORMIDO_BOLA.hasta - DORMIDO_BOLA.desde) * U).toBeGreaterThan(2 * ESFERA.r);
-  });
-
-  it("la anaconda (su cabeza tan ancha como la de él) sube el cuello por la boquilla y asoma la cabeza a nivel en el centro, sin salirse del agua", () => {
-    const esc = escalaAnaconda(proporciones(DIAS.adulto).cabeza * U);
-    const t = tamanoAnaconda(esc);
-    const y = WATER_Y + LOMO;
-    const a = Math.atan2(GLOBE.z, GLOBE.x) + 0.3;
-    const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, GLOBE.centroY, t.cabezaLargo, 2);
-    // What of her is over the sea fits through the nozzle (her girth there is less than its width).
-    const dentro = camino.filter((p) => p.y > WATER_Y);
-    expect(asomaHasta(GLOBE.neckWide, esc)).toBeGreaterThan(dentro.length * 2);
-    // Every bit of her over the sea is in the globe's water: her head in the middle and her neck down the nozzle.
-    let s = 0;
-    for (let i = camino.length - 1; i > 0; i--) {
-      const p = camino[i]!;
-      s += 2;
-      if (p.y <= WATER_Y + 1) break;
-      const r = (grosorEn(s / t.largo) * t.grosor) / 2;
-      // Her back's line, her body under it (level) or round it (upright): a ring and the point under it.
-      expect(fuera([...anillo(p.x, p.y - r, p.z, r, 12), [p.x, p.y - 2 * r, p.z]]).slice(0, 2), `${Math.round(p.y)} r ${Math.round(r)}`).toEqual([]);
+  it("al nacer, el lechón (217 m) baja nadando por el eje desde la bolsa, sale por el fondo y cae al mar (sin agua solo en el hueco de aire)", () => {
+    const largo = RECIEN_NACIDO_M;
+    const mar = -largo * 0.32;
+    for (let k = LIFE.out; k <= LIFE.gone; k += 0.004) {
+      const s = cerdoAt(k).sale;
+      const y = GLOBE.huevo.y + (mar - GLOBE.huevo.y) * s;
+      // Its body round the axis: half its length up and down, a sixth across (s1-cerdo.ts: head down as it dives).
+      const pts = [[GLOBE.x, y + largo / 2, GLOBE.z], [GLOBE.x, y - largo / 2, GLOBE.z], [GLOBE.x + largo / 6, y, GLOBE.z], [GLOBE.x, y, GLOBE.z - largo / 6]] as const;
+      // Over the sphere's bottom, in its water; under the sea surface, in the sea; between them, the air it drops through.
+      expect(fuera(pts.filter(([, py]) => py >= GLOBE.neckTop || py <= WATER_Y)), String(k)).toEqual([]);
     }
-    expect(camino[camino.length - 1]!.y).toBeCloseTo(GLOBE.centroY, 0);
+  });
+
+  it("la anaconda lo espera alzada bajo la esfera (Berón 2026-12-16 13:31: «se colocaría bajo el globo para que el cerdo se pose sobre ella y así pueda bajar»): su cabeza bajo el fondo, sin entrar, y su lomo baja de allí al mar", () => {
+    const esc = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
+    const t = tamanoAnaconda(esc);
+    const y = WATER_Y + 1;
+    const a = Math.atan2(GLOBE.z, GLOBE.x) + 0.3;
+    const fondo = GLOBE.layers[0]!.y0;
+    const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, fondo - 8, t.cabezaLargo, 2, 200, 42, 160, 55, 130);
+    // Long enough to rear that high, and never into the sphere.
+    expect(t.largo).toBeGreaterThan(3 * fondo);
+    expect(Math.max(...camino.map((p) => p.y))).toBeLessThan(fondo);
+    // Her back from the snout towards her tail, as the scene keeps it (lomoAhora).
+    const lomo = [...camino].reverse().map((p, k) => ({ ...p, s: 2 * k }));
+    const b = bajadaPorElLomo(lomo, GLOBE.huevo, y, ESFERA.r);
+    // The newborn lands on her right under the sphere's axis, close under its bottom, and walks down to the sea.
+    expect(Math.hypot(b[0]!.x - GLOBE.x, b[0]!.z - GLOBE.z)).toBeLessThan(ESFERA.r / 2);
+    expect(fondo - b[0]!.y).toBeLessThan(GLOBE_LAYER);
+    expect(b[b.length - 1]!.y).toBeLessThanOrEqual(y);
+  });
+
+  it("deja libre casi todo el mar del medio para el Ártico (K9: la polinia y su banquisa)", () => {
+    const { cells } = marCentral();
+    expect(cells.size).toBe(GLOBE.sea.size);
+    expect(GLOBE.seaArea).toBeGreaterThan(Math.PI * 120 * 120);
   });
 });

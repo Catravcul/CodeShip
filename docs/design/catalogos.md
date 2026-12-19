@@ -249,9 +249,9 @@ que aquí se cruza por sus especies.
 | Compuerta de arriba: el fondo de la fosa | ficción | Codeship, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
 | Compuerta de la planta nuclear | ficción | Codeship, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
 
-## Santuario 2: el fondo de la fosa (`s2-fondo`, 17)
+## Santuario 2: el fondo de la fosa (`s2-fondo`, 27)
 
-### Especies (7)
+### Especies (17)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -259,6 +259,16 @@ que aquí se cruza por sus especies.
 | Anfípodo Hirondellea (Hirondellea dubia) | real | Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: Wikipedia, https://en.wikipedia.org/wiki/Hirondellea_gigas); Jamieson, Stewart, West… | <https://gbif.org/species/5864208> |
 | Anfípodo gigante Eurythenes (Eurythenes andhakarae) | real | d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: Wikipedia, https://en.wikipedia.org/wiki/Eurythenes); Jamieson, Ste… | <https://gbif.org/species/127691975> |
 | Pez caracol hadal (Liparidae sp.) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |
+| Anfípodo Bathycallisoma (Bathycallisoma schellenbergi) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Amphipoda> |
+| Ofiura hadal (Ophiuroidea (Ophiuridae)) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Brittle_star> |
+| Enypniastes (holoturia nadadora) (Enypniastes eximia) | real | Wikipedia, https://en.wikipedia.org/wiki/Enypniastes (hasta ~25 cm, del océano Austral; vive de ~500 a más de 5 000 m: aquí, a 8 000 m, licencia del fondo cuidado) | <https://en.wikipedia.org/wiki/Enypniastes> |
+| Poliqueto de escamas Macellicephala (Macellicephala sp. (Polynoidae)) | real | ~5 cm, del género (Wikipedia, https://en.wikipedia.org/wiki/Polynoidae); los polinoides viven en todas las fosas (Jamieson 2015, The Hadal Zone) | <https://en.wikipedia.org/wiki/Polynoidae> |
+| Bassozetus (pez cusk) (Bassozetus sp. (Ophidiidae)) | real | Wikipedia, https://en.wikipedia.org/wiki/Bassozetus (de 20 a 60 cm); los ofídidos llegan a lo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Abyssobrotula galatheae, 8 370 m en Puerto Rico); en esta fosa no… | <https://en.wikipedia.org/wiki/Bassozetus> |
+| Hyalonema (esponja de vidrio) (Hyalonema sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Hyalonema (el cuerpo de unos 10–20 cm sobre su manojo de espículas, de hasta medio metro) | <https://en.wikipedia.org/wiki/Hyalonema> |
+| Lirio de mar Bathycrinus (Bathycrinus sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Bathycrinus (crinoideos con tallo de las fosas, hasta más de 9 000 m); el alto, ~40 cm, supuesto | <https://en.wikipedia.org/wiki/Bathycrinus> |
+| Pluma de mar Umbellula (Umbellula sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Umbellula (los tallos más largos pasan de 2 m); el alto, 1,2 m, supuesto | <https://en.wikipedia.org/wiki/Umbellula> |
+| Bathypathes (coral negro) (Bathypathes sp. (Antipatharia)) | real | Wikipedia, https://en.wikipedia.org/wiki/Antipatharia (los corales negros llegan hasta ~8 600 m); el alto, 80 cm, supuesto | <https://en.wikipedia.org/wiki/Antipatharia> |
+| Keratoisis (coral bambú) (Keratoisis sp. (Isididae)) | real | Wikipedia, https://en.wikipedia.org/wiki/Isididae (los corales bambú, de hasta unos metros); el alto, 1 m, supuesto | <https://en.wikipedia.org/wiki/Isididae> |
 | Xenofióforos (Xenophyophorea) | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
 | Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus) | real | Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: hasta ~30 cm | <https://en.wikipedia.org/wiki/Psychrolutes_marcidus> |
 | Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 m (22–26 m), por sus surangulares comparados con Shonisaurus sikanniensis; Lomax, de la Salle, Perillo, Reynolds, Reynolds y Waldron 2024, «A giant Late Triassi… | <https://en.wikipedia.org/wiki/Ichthyotitan> |
@@ -464,7 +474,7 @@ que aquí se cruza por sus especies.
 | Bacterias nitrificantes del biofiltro | real | https://iss.jaxa.jp/en/kiboexp/pm/aqh | <https://iss.jaxa.jp/en/kiboexp/pm/aqh> |
 | Bacterias del hidrógeno (Cupriavidus necator y afines) | licencia | https://en.wikipedia.org/wiki/Solar_Foods | <https://en.wikipedia.org/wiki/Solar_Foods> |
 
-## Santuario 8: el Sol (`s8`, 37)
+## Santuario 8: el Sol (`s8`, 38)
 
 ### Especies (1)
 
@@ -496,7 +506,7 @@ que aquí se cruza por sus especies.
 | Kaelo (Los que descansan en la mancha: sueña con el núcleo) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Ninar (Los que descansan en la mancha: vigila la mancha grande) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 
-### Sitios (10)
+### Sitios (18)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -507,18 +517,14 @@ que aquí se cruza por sus especies.
 | La cromosfera | real | NASA MSFC, The Photosphere, https://solarscience.msfc.nasa.gov/surface.shtml | <https://solarscience.msfc.nasa.gov/surface.shtml> |
 | La región de transición | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La corona | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La mancha de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La segunda umbra de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra norte | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra sur | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La mancha grande | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
-| La mancha chica | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La mancha de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del oeste | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del centro | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | El punto de descenso | ficción | Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |
-
-### Objetos (7)
-
-| Qué | Etiqueta | Fuente | Enlace |
-| --- | --- | --- | --- |
-| La Cúpula de los Hilos | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Nave de la Memoria | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Torre del Núcleo | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| El Arco de la Acogida | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Escuela de los Quarks | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| Los Puentes de la Paciencia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Sala de la Constancia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |

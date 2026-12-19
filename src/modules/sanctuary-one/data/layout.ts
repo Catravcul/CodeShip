@@ -1,4 +1,5 @@
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
+import { MACIZO, alturaMacizo, entradaMacizo, sueloMacizo, solidosMacizo } from "./macizo";
 import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -7,6 +8,7 @@ import { BASE, CAP_DESC, CAP_NAME, BELUGAS, LOBES, MAP_HALF, NESTS, SEA, junto, 
 import { FLOOR_PLANS, type FloorPlan } from "./floors";
 import { FLOOR_SIZE } from "./floors/kit";
 import { GLOBE, layerBoxes } from "./globo";
+import { banquisa } from "./banquisa";
 import { EGG } from "../domain/pulpo";
 import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
@@ -873,7 +875,7 @@ export function embryoBox(): Solid {
 }
 
 /**
- * The globe (data/globo.ts): its water layer by layer (boxes of its cells; one swims in it like in a trunk, up from the
+ * The floating sphere (data/globo.ts, K9; the globe until then): its water layer by layer (boxes of its cells; one swims in it like in a trunk, up from the
  * sea) and its area. T41 (Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua»): no animal lives
  * in it any more; it is only for the octopus asleep, its egg or the anaconda's head, one at a time (T40). The marine
  * ones live in the sea by the shores (site.ts NESTS, BELUGAS).
@@ -881,7 +883,7 @@ export function embryoBox(): Solid {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: en su centro crece el embrión del cerdo gigante en su bolsa, fase a fase, hasta que nace y baja nadando al mar (D80); cuando no hay bolsa, descansa en ella la cabeza la anaconda (el pulpo gigante se mudó al santuario 2: D66)`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "La esfera de agua del emblema", desc: `Una esfera de agua de ${Math.round(2 * G.radio)} m de ancho que flota sobre la polinia, en medio de la banquisa (K9; antes, el globo de agua): del tamaño justo para la bolsa del cerdo gigante, donde crece su embrión fase a fase hasta que nace y baja nadando al mar, donde lo espera la anaconda`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
 }
 
 /** The belugas' pods by the inner shores (site.ts BELUGAS; K8, the dolphins' until then): at the surface, wandering their stretch of shore. */
@@ -943,6 +945,9 @@ export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = 
  */
 export const ANIMALS_PER_PERSON_S1 = 5;
 
+/** The massif of the middle's area (Áreas, Mapa). */
+export const MACIZO_AREA = "hielo:Macizo";
+
 export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly TowerSpec[] = TOWERS, opts: { readonly woodGrid?: number; readonly animalsPerPerson?: number } = {}): S1Layout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: groundFloors(), waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
   b.waters.push({ id: "mar", x0: -4000, x1: 4000, z0: -4000, z1: 4000, yBottom: -40, yTop: WATER_Y, area: "mar" });
@@ -951,6 +956,10 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
     b.areas.push({ id: `hielo:${cap}`, label: CAP_NAME[cap] ?? cap, desc: CAP_DESC[cap] ?? ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
+  // Berón 2026-12-17: the photos' mountains in the middle (macizo.ts): a ground (its strandflat, ledges, tops) over boxes (its faces).
+  b.solids.push(...solidosMacizo().map((q) => ({ ...q, y0: q.y0 + WATER_Y, y1: q.y1 + WATER_Y })));
+  const entrada = entradaMacizo();
+  b.areas.push({ id: MACIZO_AREA, label: "Las montañas del centro", desc: "Picos y crestas de Spitsbergen alrededor de la esfera, al oeste: roca oscura en capas con nieve en las repisas y en los corredores, un llano costero nevado al pie y un glaciar que baja en seracs hasta un frente de hielo azul en la polinia. El llano y las repisas se pisan; a las cumbres se sube volando", x: entrada.x, y: (alturaMacizo(entrada.x, entrada.z) ?? 0) + WATER_Y, z: entrada.z, detail: "completo", entry: { x: entrada.x, z: entrada.z, yaw: 0 } });
   b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, belugas, focas anilladas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
   belugas(b);
@@ -1032,10 +1041,13 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const a = (j / n) * Math.PI * 2;
     b.instances.push({ model: "persona", x: hub.x + Math.cos(a) * r, y: 0, z: hub.z + Math.sin(a) * r, rot: -a - Math.PI / 2, area: "hielo:Centro", name });
   });
+  // K9: the middle sea the globe left, the polynya and its pack ice (data/banquisa.ts): floes on the water, their tops
+  // walk decks; after the animals, so their wandering seeds stay as they were.
+  for (const it of banquisa()) place(b, it.model, it.x, WATER_Y, it.z, it.rot, "mar", {}, 1, it.name, false);
 
   // She starts at the gym's door (its floor is the first ported in full).
   const gym = b.areas.find((a) => a.label === "Gimnasio")!;
   const start = { x: gym.entry!.x, y: gym.y, z: gym.entry!.z, yaw: gym.entry!.yaw };
   const submarine = submarineDive(b);
-  return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets, start, ...(submarine ? { submarine } : {}), ...(drifting ? { drift: drifting } : {}) };
+  return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids, grounds: [sueloMacizo(WATER_Y, MACIZO_AREA)] }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets, start, ...(submarine ? { submarine } : {}), ...(drifting ? { drift: drifting } : {}) };
 }

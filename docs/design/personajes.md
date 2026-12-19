@@ -111,6 +111,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Falda con vuelo | `build_skirt`, `floral_texture` | `skirt.len`, `flare`, `flowers` |
 | Camiseta de manga corta y cuello redondo | `build_tee` | `tee`: `hem`, `sleeve`, `neckFront`, `neckBack`, `ease` |
 | Chaleco o sudadera sin mangas, con escote en pico, capucha caída y cremallera | `build_tee` + `build_hood` | `tee`: `vneck` (punta del pico), `armhole` (hasta dónde llega el hombro), `hood` (`drop`, `puff`, `zip`) |
+| Chaleco formal abierto, con botones y ojales, encima de otra prenda | `build_waistcoat` | `tee.waistcoat`: `color`, `edge` (dónde cae el borde), `buttons`, `gap`, `point` (picos del bajo) |
 | Pantalón corto deportivo, abierto al costado; con `hem` bajo la rodilla, pantalón largo | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
 | Cadena con cruz, o de bolitas sin cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja), `beads` (colores), `under` (bajo la ropa) |
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
@@ -142,6 +143,8 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Agujeros en la axila**: el costado del torso también pesa en el brazo; `is_arm` los separa por la dirección de la piel.
 - **Pulseras y anillos sueltos**: seguir el contorno real de la muñeca o el dedo (`hug`), no un óvalo.
 - **Ojos que ríen**: los dos párpados en arco hacia arriba y las comisuras bajas; `lidsOver` impide que el globo atraviese el párpado.
+- **Foto con mucho contraste**: aclararla (elevar a 0,4) antes de apuntar colores y prendas; el negro esconde capas, botones y el tono del pelo.
+- **Inclinación de ojos y cejas**: medirla en la foto descontando la inclinación de la cabeza (la recta entre las dos pupilas).
 - **Ojos claros**: la pupila necesita textura (`eyeTex`), los vértices no bastan.
 - **Marcas de expresión**: líneas finas parecen arrugas; mejor anchas y suaves.
 - **Joyas de varios colores**: `palette_mesh` las une en una malla con una paleta.

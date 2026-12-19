@@ -732,11 +732,14 @@ def paint_skin(body, eyes, P):
     bc = P.get("browColor", 0x2a1c14)
     t = np.clip((AX - 0.013) / (0.064 - 0.013), 0, 1)
     arch = P.get("browArch", 1.0)
-    bz = ez + P.get("browY", 0.0215) + 0.006 * arch * np.sin(np.pi * np.clip(t, 0, 1) ** P.get("browPeak", 0.85)) - 0.004 * t * t + P.get("browInner", 0.0) * (1 - t) ** 2
+    bz = ez + P.get("browY", 0.0215) + 0.006 * arch * np.sin(np.pi * np.clip(t, 0, 1) ** P.get("browPeak", 0.85)) - P.get("browTail", 0.004) * t * t + P.get("browInner", 0.0) * (1 - t) ** 2
     th = P.get("browThick", 0.0026) * (1.15 - 0.7 * t)
+    if P.get("browMid"):
+        # thickest over the eye, thin towards both ends
+        th = P.get("browThick", 0.0026) * (0.55 + 0.60 * np.sin(np.pi * np.clip(t, 0, 1) ** 0.9)) * np.clip((1.06 - t) * 5, 0.25, 1)
     inside = (AX < 0.068) & (Y < -0.07) & (Z > ez)
     hairs = 1 - P.get("browNoise", 0.4) * rng.random((ATLAS, ATLAS)).astype(np.float32)
-    brow = soft(np.abs(Z - bz) - th, P.get("browSoft", 0.0012)) * inside * hairs * soft(P.get("browIn", 0.0135) - AX, P.get("browFade", 0.004)) * soft(AX - 0.066, 0.006)
+    brow = soft(np.abs(Z - bz) - th, P.get("browSoft", 0.0012)) * inside * hairs * soft(P.get("browIn", 0.0135) - AX, P.get("browFade", 0.004)) * soft(AX - P.get("browOut", 0.066), 0.006)
     over(brow, bc, P.get("browAlpha", 0.85))
     # the lids: their margin is where the skin meets the eyeball; a dark lash line above, a soft one below
     for e in eyes:
@@ -747,7 +750,8 @@ def paint_skin(body, eyes, P):
         near = (np.abs(X - cen[0]) < 0.02) & (np.abs(Z - cen[2]) < 0.014) & (Y < cen[1])
         up = (Z > cen[2] + 0.001) & near
         lo = (Z < cen[2] - 0.002) & near
-        over(soft(d - P.get("lashW", 0.0016), 0.0012) * up, P.get("lashColor", 0x16100e), 0.9)
+        lash_ = P.get("lashW", 0.0016) * (1 + P.get("lashOut", 0.0) * np.clip((AX - abs(cen[0])) / 0.013, -0.4, 1))
+        over(soft(d - lash_, 0.0012) * up, P.get("lashColor", 0x16100e), 0.9)
         over(soft(d - 0.0007, 0.001) * lo, 0x5a3428, 0.4)
         over(soft(np.abs(d - 0.0045) - 0.0006, 0.0016) * up, 0x6a4034, 0.2)  # the lid's crease
     fields = None
@@ -844,7 +848,7 @@ def hairline_z(th, P):
         z = float(np.mean(np.interp(np.abs(a + np.linspace(-0.1, 0.1, 9)), ts, zs)))
         # combed to one side: the hair covers more of the forehead there (the sign is the side)
         s_ = P.get("hairSide", 0.0)
-        return z - abs(s_) * math.exp(-((th * math.copysign(1, s_) - 0.62) / 0.30) ** 2) if s_ else z
+        return z - abs(s_) * math.exp(-((th * math.copysign(1, s_) - P.get("hairSideAt", 0.62)) / 0.30) ** 2) if s_ else z
     front = P.get("hairFront", 1.722)   # the forehead's hairline
     temple = P.get("hairTemple", 1.70)
     ear = P.get("hairEar", 1.672)        # over the ear
@@ -1058,7 +1062,7 @@ def curls(bvh, P):
             f = (f - dd * f.dot(dd)).normalized()
             p = h2 + f * (length / steps)
             # the fringe: lower on the side they fall to, short on the other; not over the cropped sides either
-            over_ = P.get("curlStop", 1.690) + P.get("curlDiag", 0.024) * (1 - 0.6 * tidy) * smoothstep(-0.025, 0.045, p.x * math.copysign(1, -side)) + 0.010 * (1 - 0.6 * tidy) * math.sin(made * 2.4)
+            over_ = P.get("curlStop", 1.690) + P.get("curlDiag", 0.024) * (1 - 0.6 * tidy) * smoothstep(*P.get("curlDiagX", (-0.025, 0.045)), p.x * math.copysign(1, -side)) + 0.010 * (1 - 0.6 * tidy) * math.sin(made * 2.4)
             if p.z < (over_ if p.y < -0.06 else 1.60):
                 break
         if len(centre) < 8:
@@ -1751,8 +1755,10 @@ def build_tee(body, W, co, bvh, P):
     if t.get("armhole"):
         # the smoothing slid the cloth over the skin: over the shoulder it takes the weights of the skin it now covers
         with_skin(obj, body, 4, lambda c: c.z > 1.37 and abs(c.x) > 0.08)
+    over_ = build_waistcoat(obj, t) if t.get("waistcoat") else []
     hem_band(obj)
     color_material(obj, "camiseta", t["color"], 0.82)
+    obj["encima"] = [o.name for o in over_]
     obj["decimar"] = t.get("decimate", 0.45)
     hidden = inc & (z < neck - 0.03) & np.where(is_arm, z > cuff + 0.05, z > hem + 0.03)
     if t.get("armhole"):
@@ -1782,13 +1788,78 @@ def with_skin(obj, body, n=14, only=None):
                 gs[j].add([v.index], q / tot, "REPLACE")
 
 
+def build_waistcoat(under, t):
+    """A formal waistcoat worn open over the sleeveless layer: a copy of it a little further out, its front cut by a
+    slanted edge at each side, the hem in two points, buttons on one edge and buttonholes on the other."""
+    import bmesh
+    w = t["waistcoat"]
+    hem = t.get("hem", 0.90)
+    x0, x1 = w.get("edge", (0.040, 0.066))                       # how far from the middle the edges run: hem, chest (z 1.40)
+    k = (x1 - x0) / (1.40 - hem)
+    obj = under.copy()
+    obj.data = under.data.copy()
+    obj.name = "chaleco"
+    obj.data.materials.clear()
+    bpy.context.scene.collection.objects.link(obj)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * w.get("out", 0.0055)
+    for sx in (1, -1):
+        fs = [f for f in bm.faces if f.calc_center_median().y < 0]
+        geom = list({e for f in fs for e in f.edges} | {v for f in fs for v in f.verts}) + fs
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(sx * x0, 0, hem), plane_no=Vector((sx, 0, -k)).normalized())
+    gone = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if c.y < 0 and abs(c.x) < x0 + k * (c.z - hem):
+            gone.append(f)
+    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    for v in bm.verts:                                           # longer than the layer below, pointed in front
+        g = smoothstep(hem + 0.14, hem, v.co.z)
+        point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
+        v.co.z -= g * (0.012 + w.get("point", 0.030) * point)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    hem_band(obj, 0.0016)
+    color_material(obj, "chaleco", w["color"], 0.9)
+    obj["decimar"] = t.get("decimate", 0.45)
+    bvh = BVHTree.FromObject(obj, bpy.context.evaluated_depsgraph_get())
+    pcs = []
+    for i in range(w.get("buttons", 5)):
+        z_ = w.get("top", 1.285) - i * w.get("gap", 0.072)
+        for sx in (1, -1):
+            x_ = sx * (x0 + k * (z_ - hem) + 0.011)
+            hit = bvh.ray_cast(Vector((x_, -0.5, z_)), Vector((0, 1, 0)), 0.6)
+            if hit[0] is None:
+                continue
+            n_ = hit[1] if hit[1].y < 0 else -hit[1]
+            if sx == -1:
+                u_ = n_.cross(Vector((0, 0, 1))).normalized()
+                v_ = u_.cross(n_).normalized()
+                r_ = w.get("r", 0.0052)
+                rows = [(1.0, 0.0), (1.0, 0.0018), (0.80, 0.0024), (0.68, 0.0016), (0.0, 0.0016)]
+                vs = [hit[0] + n_ * h_ + (u_ * math.cos(a) + v_ * math.sin(a)) * r_ * q for q, h_ in rows for a in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
+                fs = [(j * 14 + a, j * 14 + (a + 1) % 14, (j + 1) * 14 + (a + 1) % 14, (j + 1) * 14 + a) for j in range(4) for a in range(14)]
+                pcs.append(((vs, fs), w.get("button", 0x4a4a50)))
+                for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    pcs.append((box(hit[0] + n_ * 0.0017 + (u_ * dx + v_ * dz) * 0.0011, 0.0005, 0.0005, 0.0005), 0x0c0c0e))
+            else:
+                pcs.append((box(hit[0] + n_ * 0.0004, 0.0062, 0.0007, 0.0008), w.get("thread", 0x0d0d10)))
+    buttons = palette_mesh("botones", pcs, 0.35, 0.25)
+    with_skin(buttons, obj, 6)
+    return [obj, buttons]
+
+
 def build_hood(body, cloth, P):
     """A hood that lies folded back: it starts as the two lapels of the V neck, turns around the neck and hangs in
     soft folds on the back. And the zip that closes the front, under the V's tip."""
     t = P["tee"]
     h = t["hood"]
     dg = bpy.context.evaluated_depsgraph_get()
-    bvhs = [BVHTree.FromObject(o, dg) for o in [body, cloth]]
+    bvhs = [BVHTree.FromObject(o, dg) for o in [body, cloth] + [bpy.data.objects[n] for n in cloth.get("encima", [])[:1]]]
 
     def land(o, d):
         """The outermost surface met when coming from outside along -d."""
@@ -1799,9 +1870,10 @@ def build_hood(body, cloth, P):
                 best = q
         return best[0] if best else o
     tip, drop = t["vneck"] - 0.004, h.get("drop", 1.31)
+    lap = h.get("lapel", 1.0)                                     # how wide the lapels are in front
     us = [0, 0.25, 0.48, 0.62, 0.80, 1.0]                         # 0 the V's tip, 1 the nape
     inner = [(0.003, -0.11, tip), (0.034, -0.10, tip + 0.075), (0.066, -0.055, 1.465), (0.073, -0.012, 1.505), (0.050, 0.040, 1.528), (0, 0.055, 1.532)]
-    outer = [(0.006, -0.11, tip - 0.012), (0.082, -0.09, tip + 0.055), (0.135, -0.045, 1.432), (0.140, 0.025, 1.440), (0.095, 0.10, drop + 0.045), (0, 0.11, drop)]
+    outer = [(0.006, -0.11, tip - 0.012), (0.034 + 0.048 * lap, -0.09, tip + 0.055), (0.066 + 0.069 * lap, -0.045, 1.465 - 0.033 * lap), (0.140, 0.025, 1.440), (0.095, 0.10, drop + 0.045), (0, 0.11, drop)]
     dirs = [(0, -1, 0.05), (0.15, -1, 0.15), (0.40, -0.65, 0.65), (0.45, 0.05, 0.9), (0.25, 0.85, 0.45), (0, 1, 0.2)]
     nu, nv = 41, 13
 
@@ -1834,6 +1906,7 @@ def build_hood(body, cloth, P):
     hem_band(hood, 0.003)
     with_skin(hood, body)
     # the zip: a strip of cloth, two rows of teeth and the slider at the top
+    bvhs = bvhs[:2]                                               # (the zip is on the layer below)
     zc, pcs = h.get("zip", 0x55555c), []
     hem = t.get("hem", 0.90)
     line = []
@@ -1983,7 +2056,8 @@ def build_necklace(body, cloth, P):
         c = abs(a) / math.pi
         # a V in front that closes on the neck, over the shoulders' slope, and round behind the neck
         q = min(c / 0.62, 1)
-        half = 0.072 * math.sin(math.pi * q / 2) if c < 0.62 else 0.072 * math.cos((c - 0.62) / 0.38 * math.pi / 2)
+        hw_ = n.get("half", 0.072)
+        half = hw_ * math.sin(math.pi * q / 2) if c < 0.62 else hw_ * math.cos((c - 0.62) / 0.38 * math.pi / 2)
         sg = math.copysign(1, a) if a else 0.0
         zz = low + (1.515 - low) * q ** n.get("pow", 1.15) + 0.015 * max(0.0, (c - 0.62) / 0.38)
         yy = float(np.interp(c, [0, 0.3, 0.62, 1], [-0.08, -0.07, -0.015, 0.02]))
@@ -2797,6 +2871,7 @@ def dress(body, P):
         o, h = build_tee(body, W, co, bvh, P)
         parts.append(o)
         hidden |= h
+        parts += [bpy.data.objects[n] for n in o.get("encima", [])]
     if (P.get("tee") or {}).get("hood"):
         parts += build_hood(body, o, P)
     if P.get("necklace"):
@@ -2841,15 +2916,15 @@ def dress(body, P):
 
 # ── People ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 PERSONAS = {
-    "adaguchi": dict(base="hombre", src="adaguchi.png", armX=0.235, skin=0xd29a78, eyes=0x2a1a12, robust=0.015, eyeScale=0.97, eyeBack=0.0003, lidsOver=True,
-                     gazeUp=4.0, smile=0.9, lipCurve=0.0042, lipW=0.029, lipUp=0.0052, lipLo=0.0080, lipColor=0xa8605a, lipAlpha=0.45, seam=0.0, fold=0.10, foldOut=0.014, foldDown=0.0, blush=0.26, blushColor=0xc86a58,
-                     browColor=0x2a1a13, browArch=0.75, browPeak=1.5, browY=0.0160, browThick=0.0029, browIn=0.0125, browFade=0.007, browNoise=0.3, lashW=0.0019, irisDeg=44,
-                     hair="rizado", hairColor=0x221814, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.036, hairSide=-0.018, hairVol=0.042, crop=0.0075, curlLow=1.712, curlSide=-0.75, curlStop=1.695,
+    "adaguchi": dict(base="hombre", src="adaguchi.png", armX=0.235, skin=0xd29a78, eyes=0x343c28, eyeTex=True, robust=0.015, eyeScale=0.97, eyeBack=0.0003, lidsOver=True,
+                     gazeUp=4.0, smile=0.9, lipCurve=0.0042, lipW=0.034, lipUp=0.0052, lipLo=0.0080, lipColor=0xa8605a, lipAlpha=0.45, seam=0.0, fold=0.10, foldOut=0.014, foldDown=0.0, blush=0.26, blushColor=0xc86a58,
+                     browColor=0x473226, browArch=0.82, browPeak=1.4, browY=0.0178, browTail=0.0030, browMid=True, browThick=0.0029, browIn=0.0150, browOut=0.0595, browFade=0.008, browNoise=0.2, browAlpha=0.8, lashW=0.0021, irisDeg=41, lashOut=0.25, stubble=0.07,
+                     hair="rizado", hairColor=0x443122, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.048, curlDiagX=(-0.062, -0.022), hairSide=-0.020, hairSideAt=0.82, hairVol=0.042, crop=0.0075, curlLow=1.712, curlSide=-0.75, curlStop=1.680,
                      hairline=[(0.0, 1.722), (0.30, 1.722), (0.50, 1.718), (0.70, 1.700), (0.85, 1.680), (1.0, 1.655), (1.10, 1.632),
                                (1.20, 1.632), (1.28, 1.662), (1.48, 1.668), (1.62, 1.635), (1.85, 1.590), (2.1, 1.572), (3.1416, 1.568)],
-                     tee=dict(color=0x1b1c21, vneck=1.335, neckBack=1.520, armhole=0.186, ease=0.014, hem=0.89, hood=dict(drop=1.31)),
+                     tee=dict(color=0x17191f, vneck=1.335, vslope=2.1, neckBack=1.520, armhole=0.186, ease=0.014, hem=0.89, hood=dict(drop=1.31, lapel=0.35), waistcoat=dict(color=0x303036)),
                      shorts=dict(color=0x1d1d21, hem=0.075, flare=0.014, notch=0.0), shoes=0x2a2a2e, bodyDecimate=0.65,
-                     necklace=dict(low=1.375, under=True, r=0.0022, pow=1.6, beads=(0x2a262c, 0x9a98a4)),
+                     necklace=dict(low=1.362, half=0.066, under=True, r=0.0022, pow=1.6, beads=(0x2a262c, 0x9a98a4)),
                      charms={1: [("cubo", 0.0042, 0x141318), ("aro-frente", 0.0078, 0x8e8c92), ("pluma-frente", 0.018, 0x4a444c)]},
                      face=[
                          # a full, broad face: round cheeks, a wide soft jaw and a short chin
@@ -2868,7 +2943,12 @@ PERSONAS = {
                          ("move", "corner", (0.012, 0.015, 0.012), (0.0020, -0.0038, 0.0032), (0.013, 0, 0.014)),
                          # almond eyes, a little narrowed by the smile
                          ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0012, 0.0034), (0, -0.01, -0.0105)),
-                         ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0010, -0.0024), (0, -0.008, 0.0085)),
+                         ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0010, -0.0020), (0, -0.008, 0.0085)),
+                         # their outer corners lower than the inner ones, the upper lid highest towards the nose
+                         ("move", "eye", (0.0065, 0.02, 0.007), (0, -0.0004, -0.0030), (0.0145, 0, 0.001)),
+                         ("move", "eye", (0.0055, 0.02, 0.006), (0, 0, 0.0008), (-0.0135, 0, 0)),
+                         ("move", "eye", (0.0060, 0.02, 0.004), (0, 0, 0.0012), (-0.004, -0.008, 0.0070)),
+                         ("move", "eye", (0.0060, 0.02, 0.005), (0, 0, -0.0008), (0.0090, -0.004, 0.0060)),
                      ]),
     "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
                    gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,

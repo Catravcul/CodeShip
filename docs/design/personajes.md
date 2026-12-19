@@ -94,11 +94,11 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 
 | Parte | Función | Qué hace | Se ajusta en `PERSONAS[id]` |
 | --- | --- | --- | --- |
-| Cuerpo | `body_mesh`, `fit_to_skeleton` | La malla a 1,78 m sobre los 19 pivotes del juego, con pesos de calor | `base` (`mujer`, `hombre`), `armX`, `bodyDecimate` |
+| Cuerpo | `body_mesh`, `fit_to_skeleton` | La malla a 1,78 m sobre los 19 pivotes del juego, con pesos de calor | `base` (`mujer`, `hombre`), `armX`, `robust` (más corpulento), `muscle`, `bodyDecimate` |
 | Cara | `sculpt`, `face_to_head` | Desplazamientos suaves alrededor de los puntos de `FACE[base]`; la cara pesa 100 % en `Head` | `face` (lista de `move`/`scale`) |
-| Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve` |
+| Sonrisa | `open_mouth`, `build_teeth` | Separa los labios de la malla y pone dos filas de dientes | `teeth`, `openW`, `smileCurve`; cerrada, sin `teeth`: `lipCurve` |
 | Piel | `paint_skin` | Cejas, pestañas, labios y rubor pintados en 3D; nunca la textura de una foto | `skin`, `brow*`, `lip*`, `blush`, `stubble` (barba de días), `fold` (pliegues de la sonrisa), `crow` (arruguitas de los ojos que sonríen) |
-| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados; `curlTidy` de 0 despeinado a 1 peinado, `ringlets` ricitos sueltos), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
+| Pelo | `combed_hair` (largo y peinado), `curls` (rizos arriba, corto a los lados; `curlTidy` de 0 despeinado a 1 peinado, `ringlets` ricitos sueltos, `hairSide` y `curlDiag` flequillo a un lado), `build_hair` (casquete) | Mechones desde la raya, con volumen y la línea del pelo de su foto | `hairline`, `part`, `hairVol`, `hairEnd` |
 | Ropa | `dress` y una función por prenda | Anillos tejidos alrededor del cuerpo o prendas cortadas de él; quita la piel que tapan | `top`, `skirt`, `shoes`… |
 
 ### Prendas ya hechas (reutilizarlas antes de crear otra)
@@ -110,8 +110,9 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Falda de dos capas con cascada y estampado | `build_layered_skirt`, `daisy_texture` | `skirt.layered`, `hem`, `hemTop`, `cascadeAt` |
 | Falda con vuelo | `build_skirt`, `floral_texture` | `skirt.len`, `flare`, `flowers` |
 | Camiseta de manga corta y cuello redondo | `build_tee` | `tee`: `hem`, `sleeve`, `neckFront`, `neckBack`, `ease` |
-| Pantalón corto deportivo, abierto al costado | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
-| Cadena con cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja) |
+| Chaleco o sudadera sin mangas, con escote en pico, capucha caída y cremallera | `build_tee` + `build_hood` | `tee`: `vneck` (punta del pico), `armhole` (hasta dónde llega el hombro), `hood` (`drop`, `puff`, `zip`) |
+| Pantalón corto deportivo, abierto al costado; con `hem` bajo la rodilla, pantalón largo | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
+| Cadena con cruz, o de bolitas sin cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja), `beads` (colores), `under` (bajo la ropa) |
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
 | Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`, altura sobre la muñeca, color) |
 | Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
@@ -144,6 +145,8 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Ojos claros**: la pupila necesita textura (`eyeTex`), los vértices no bastan.
 - **Marcas de expresión**: líneas finas parecen arrugas; mejor anchas y suaves.
 - **Joyas de varios colores**: `palette_mesh` las une en una malla con una paleta.
+- **El hombro asoma por la sisa al subir el brazo**: el suavizado desliza la tela; hay que volver a copiarle los pesos de la piel que tapa (`with_skin`).
+- **Pantalón largo roto por la pantorrilla**: la pierna no es recta; el eje de la caída la sigue (`polar_hang` con `cx`, `cy` en función de la altura).
 - **Bajos dentados**: cortar la prenda con un plano (`cut_below`), no por vértices.
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 

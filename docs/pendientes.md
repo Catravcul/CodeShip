@@ -11,13 +11,13 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] S1. **Karen**, la prueba del método: cara, pelo, blusa y falda de su foto.
 - [ ] S2. **Andrea** (Berón, 2026-12-19: «lo podemos dejar así de momento hasta que consiga mas fotos»; retocar cuando lleguen): primer modelo del
   cuerpo masculino, con rizos, camiseta y pantalón corto.
-- [ ] S3a. **Adaguchi** (segunda versión, con las correcciones de Berón; falta su visto bueno): chaleco de dos capas, cadena, pendiente y pantalón largo.
+- [ ] S3a. **Adaguchi** (tercera versión: ojos, frente y proporción de la cara medidos sobre la foto; falta el visto bueno de Berón): chaleco de dos capas, cadena, pendiente y pantalón largo.
   El pantalón es supuesto, la foto llega a la cintura.
 - [ ] S3. Los demás con foto: Alicita, Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
-- [ ] S6. **Trajes de las jornadas y catálogo de prendas** (Berón: «tenemos que luego reconstruir los trajes para las
+- [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos
   reutilizables para quien no los enseña en su foto.

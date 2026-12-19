@@ -415,6 +415,13 @@ FACE = {
 }
 
 
+def longer_face(c, P):
+    """How far down each point goes to make the face longer from the nose to the chin (P["lowerFace"], metres at the
+    chin): the mouth goes about half of it, the eyes and the neck stay."""
+    y, z = c[..., 1], c[..., 2]
+    return P.get("lowerFace", 0.0) * smoothstep_np(1.640, 1.545, z) * smoothstep_np(1.455, 1.535, z) * smoothstep_np(0.03, -0.05, y)
+
+
 def sculpt(body, eyes, P):
     """Soft displacements of the face: each op moves the vertices near a landmark by an offset (or scales them about
     it), with a gaussian falloff of the given radii."""
@@ -435,6 +442,8 @@ def sculpt(body, eyes, P):
                 out += w * (val * np.array([sx, 1, 1]))
             elif kind == "scale":
                 out += w * ((co - cc) * (val - 1))
+    if P.get("lowerFace"):
+        out[:, 2] -= longer_face(out, P)
     me.vertices.foreach_set("co", out.ravel())
     me.update()
     if P.get("teeth"):
@@ -710,6 +719,8 @@ def soft(d, w):
 def paint_skin(body, eyes, P):
     pos, valid = bake_positions(body)
     L = {k: np.array(v, dtype=np.float32) for k, v in FACE[P["base"]].items()}
+    for v in L.values():
+        v[2] -= longer_face(v, P)
     skin = rgbv(P["skin"])
     X, Y, Z = pos[..., 0], pos[..., 1], pos[..., 2]
     col = np.empty((ATLAS, ATLAS, 3), np.float32)
@@ -821,7 +832,7 @@ def paint_skin(body, eyes, P):
         grid = np.linspace(-math.pi, math.pi, 721)
         hz = np.interp(th, grid, [hairline_z(a, P) for a in grid])
         rough = 0.004 * (np.sin(th * 41 + Z * 300) + np.sin(th * 97 - Z * 190)) * 0.5 if P.get("curls") else 0.0
-        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, 0.010 if P.get("curls") else 0.006) * (Z > 1.55)
+        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") else 0.006) * (Z > 1.55)
         over(scalp, P.get("hairColor", 0x2a1a12), 0.95)
     col[~valid] = skin
     rgba = np.concatenate([col, np.ones((ATLAS, ATLAS, 1), np.float32)], -1)
@@ -1064,7 +1075,13 @@ def curls(bvh, P):
             # the fringe: lower on the side they fall to, short on the other; not over the cropped sides either
             over_ = P.get("curlStop", 1.690) + P.get("curlDiag", 0.024) * (1 - 0.6 * tidy) * smoothstep(*P.get("curlDiagX", (-0.025, 0.045)), p.x * math.copysign(1, -side)) + 0.010 * (1 - 0.6 * tidy) * math.sin(made * 2.4)
             if p.z < (over_ if p.y < -0.06 else 1.60):
-                break
+                free = p.y < -0.045 and smoothstep(*P.get("curlDiagX", (0, 1)), p.x * math.copysign(1, -side)) > 0.25
+                if not (P.get("curlSweep") and free):
+                    break
+                # swept along the hairline towards the side they are combed to, instead of ending there
+                p.z = over_ + 0.0005
+                f = Vector((math.copysign(1, side), -0.1, 0.10 * math.sin(made * 1.7)))
+                f = (f - dd * f.dot(dd)).normalized()
         if len(centre) < 8:
             continue
         locks.append((centre, outs, rad, turns, ph0, w))
@@ -1128,6 +1145,8 @@ def build_hair(body, P):
         if P.get("curls"):
             # cropped at the sides, full and lumpy on top
             up = smoothstep(P.get("curlLow", 1.705) - 0.012, P.get("curlLow", 1.705) + 0.035, z)
+            if P.get("capTuck"):                                 # the cap comes down to the skin at the hairline, whatever its height
+                up *= smoothstep(hz, hz + P["capTuck"], z)
             lumps = math.sin(th * 7 + el * 5) * math.sin(el * 11 + th * 3) * 0.0030 + math.sin(th * 17 + el * 9) * 0.0012
             return 0.0012 + P.get("crop", 0.004) * smoothstep(hz, hz + 0.02, z) + (vol * 0.75 + lumps) * up * (0.04 + 0.96 * smoothstep(0.9, 0.0, 1 - math.cos(th) * math.cos(el) - 0.25 * math.sin(el)))
         tuck = smoothstep(hz, hz + P.get("hairTuck", 0.045), z)
@@ -2918,9 +2937,9 @@ def dress(body, P):
 PERSONAS = {
     "adaguchi": dict(base="hombre", src="adaguchi.png", armX=0.235, skin=0xd29a78, eyes=0x343c28, eyeTex=True, robust=0.015, eyeScale=0.97, eyeBack=0.0003, lidsOver=True,
                      gazeUp=4.0, smile=0.9, lipCurve=0.0042, lipW=0.034, lipUp=0.0052, lipLo=0.0080, lipColor=0xa8605a, lipAlpha=0.45, seam=0.0, fold=0.10, foldOut=0.014, foldDown=0.0, blush=0.26, blushColor=0xc86a58,
-                     browColor=0x473226, browArch=0.82, browPeak=1.4, browY=0.0178, browTail=0.0030, browMid=True, browThick=0.0029, browIn=0.0150, browOut=0.0595, browFade=0.008, browNoise=0.2, browAlpha=0.8, lashW=0.0021, irisDeg=41, lashOut=0.25, stubble=0.07,
-                     hair="rizado", hairColor=0x443122, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.048, curlDiagX=(-0.062, -0.022), hairSide=-0.020, hairSideAt=0.82, hairVol=0.042, crop=0.0075, curlLow=1.712, curlSide=-0.75, curlStop=1.680,
-                     hairline=[(0.0, 1.722), (0.30, 1.722), (0.50, 1.718), (0.70, 1.700), (0.85, 1.680), (1.0, 1.655), (1.10, 1.632),
+                     browColor=0x473226, browArch=0.82, browPeak=1.4, browY=0.0178, browTail=0.0030, browMid=True, browThick=0.0029, browIn=0.0150, browOut=0.0595, browFade=0.008, browNoise=0.2, browAlpha=0.8, lashW=0.0021, irisDeg=30, eyeWhite=(0.76, 0.71, 0.67), lowerFace=0.0125, scalpSoft=0.004, pupilDeg=10.5, lashOut=0.25, stubble=0.07,
+                     hair="rizado", hairColor=0x443122, curls=640, curlTidy=0.45, curlFlat=0.75, curlDiag=0.082, curlSweep=True, curlSeed=8, capTuck=0.035, curlDiagX=(-0.062, -0.022), hairSide=-0.008, hairSideAt=0.82, hairVol=0.042, crop=0.0075, curlLow=1.712, curlSide=-0.75, curlStop=1.680,
+                     hairline=[(0.0, 1.743), (0.20, 1.741), (0.36, 1.732), (0.50, 1.714), (0.62, 1.696), (0.75, 1.680), (0.88, 1.667), (1.0, 1.655), (1.10, 1.632),
                                (1.20, 1.632), (1.28, 1.662), (1.48, 1.668), (1.62, 1.635), (1.85, 1.590), (2.1, 1.572), (3.1416, 1.568)],
                      tee=dict(color=0x17191f, vneck=1.335, vslope=2.1, neckBack=1.520, armhole=0.186, ease=0.014, hem=0.89, hood=dict(drop=1.31, lapel=0.35), waistcoat=dict(color=0x303036)),
                      shorts=dict(color=0x1d1d21, hem=0.075, flare=0.014, notch=0.0), shoes=0x2a2a2e, bodyDecimate=0.65,
@@ -2928,8 +2947,9 @@ PERSONAS = {
                      charms={1: [("cubo", 0.0042, 0x141318), ("aro-frente", 0.0078, 0x8e8c92), ("pluma-frente", 0.018, 0x4a444c)]},
                      face=[
                          # a full, broad face: round cheeks, a wide soft jaw and a short chin
-                         ("scale", "jaw", (0.05, 0.08, 0.045), (0.97, 1.0, 1.0), (-0.062, 0, 0)),
-                         ("move", "jaw", (0.024, 0.04, 0.026), (-0.0015, -0.002, 0.001)),
+                         ("scale", "jaw", (0.05, 0.08, 0.045), (1.02, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("move", "jaw", (0.026, 0.045, 0.030), (0.0045, -0.003, 0.0)),
+                         ("move", "jaw", (0.026, 0.04, 0.013), (-0.0055, 0, 0), (-0.006, -0.01, -0.030)),
                          ("move", "cheek", (0.018, 0.03, 0.018), (0.0035, -0.0060, 0.0010), (0.004, 0, -0.008)),
                          ("scale", "chin", (0.03, 0.03, 0.02), (1.0, 1.0, 1.0)),
                          ("move", "chin", (0.024, 0.02, 0.014), (0, -0.0020, -0.006)),
@@ -2945,10 +2965,10 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0012, 0.0034), (0, -0.01, -0.0105)),
                          ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0010, -0.0020), (0, -0.008, 0.0085)),
                          # their outer corners lower than the inner ones, the upper lid highest towards the nose
-                         ("move", "eye", (0.0065, 0.02, 0.007), (0, -0.0004, -0.0030), (0.0145, 0, 0.001)),
-                         ("move", "eye", (0.0055, 0.02, 0.006), (0, 0, 0.0008), (-0.0135, 0, 0)),
-                         ("move", "eye", (0.0060, 0.02, 0.004), (0, 0, 0.0012), (-0.004, -0.008, 0.0070)),
-                         ("move", "eye", (0.0060, 0.02, 0.005), (0, 0, -0.0008), (0.0090, -0.004, 0.0060)),
+                         ("move", "eye", (0.0065, 0.02, 0.007), (0, -0.0004, -0.0012), (0.0145, 0, 0.001)),
+                         ("move", "eye", (0.0055, 0.02, 0.006), (0, 0, 0.0003), (-0.0135, 0, 0)),
+                         ("move", "eye", (0.0060, 0.02, 0.004), (0, 0, 0.0006), (-0.004, -0.008, 0.0070)),
+                         ("move", "eye", (0.0060, 0.02, 0.005), (0, 0, -0.0003), (0.0090, -0.004, 0.0060)),
                      ]),
     "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
                    gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,
@@ -3115,11 +3135,12 @@ def eye_material(eyes, P):
             rr = np.degrees(np.arcsin(np.clip(np.hypot(gx, gy), 0, 1)))
             ir = P.get("irisDeg", 37)
             fib = 0.90 + 0.10 * np.sin(np.arctan2(gy, gx) * 34) * np.sin(np.arctan2(gy, gx) * 13 + 1)
-            k = np.clip((rr - 13) / (ir - 13), 0, 1)
+            pu = P.get("pupilDeg", 13.0)
+            k = np.clip((rr - pu) / (ir - pu), 0, 1)
             c0 = np.array([(P["eyes"] >> q & 255) / 255 for q in (16, 8, 0)])
             px = np.ones((n_, n_, 4), np.float32)
             px[..., :3] = c0 * (fib * (1.12 - 0.12 * k) * (1 - 0.6 * np.clip((k - 0.78) / 0.22, 0, 1)))[..., None]
-            for lim, colr, soft_ in ((13.0, (0.03, 0.025, 0.025), -1.2), (ir, (0.88, 0.85, 0.82), 1.5)):
+            for lim, colr, soft_ in ((pu, (0.03, 0.025, 0.025), -1.2), (ir, P.get("eyeWhite", (0.88, 0.85, 0.82)), 1.5)):
                 m_ = np.clip(0.5 + (rr - lim) / (2 * soft_), 0, 1)[..., None]
                 px[..., :3] = px[..., :3] * (1 - m_) + np.array(colr) * m_
             img = bpy.data.images.new("iris", n_, n_)

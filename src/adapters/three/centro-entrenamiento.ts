@@ -147,7 +147,7 @@ export class EdificioArbolArte {
     if (calida) calida.emissiveIntensity = 0.16 + 0.12 * noche;
     // And the brass and bronze (telescope, gears), which by night only had the black sky to mirror.
     const metal = this.materiales.get("metal");
-    if (metal) metal.emissiveIntensity = 0.3 * noche;
+    if (metal) metal.emissiveIntensity = 0.16 * noche;
   }
 }
 

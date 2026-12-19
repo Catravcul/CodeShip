@@ -14,8 +14,9 @@ import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaLengai } from "./lengai-fauna";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { CentroEntrenamiento } from "./adapters/three/centro-entrenamiento";
+import { CentroEntrenamiento, Escuela } from "./adapters/three/centro-entrenamiento";
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
+import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
 import { Hierba, acaciasArte, baobabArte, charcaArte, detalleSeccion, discoSol, hogaresArte, kopjesArte, lejosArte, madrigueraArte, sueloArte, termiterosArte, volcanArte } from "./adapters/three/lengai-arte";
@@ -78,9 +79,9 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   avatar.f.root.scale.setScalar(0.94);
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
-  // The training centre's decks and stair over the plain: which storey she stands on depends on her height.
+  // The tree-buildings' decks and stairs over the plain: which storey she stands on depends on her height.
   const pisa = (x: number, z: number): number | undefined => {
-    const c = pisoCentro(x, z, paseo.y);
+    const c = pisoCentro(x, z, paseo.y) ?? pisoEscuela(x, z, paseo.y);
     return c === "pared" ? undefined : (c ?? sueloLengai(x, z, opciones()));
   };
   const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: (x, z) => aguaLengai(x, z, opciones()) }, avatar);
@@ -124,6 +125,10 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   // --- The training centre, the savanna's first tree-building (Berón 2026-12-18; lengai/domain/centro-entrenamiento.ts). ---
   const centro = new CentroEntrenamiento();
   scene.add(centro.root);
+  // --- And the school, the second one (Berón 2026-12-19; lengai/domain/escuela.ts). ---
+  const escuela = new Escuela(centro);
+  scene.add(escuela.root);
+  const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA];
 
   // --- The barrier: the savanna's own storm (Berón 17:34, the pole: «la barrera debería ser la ventisca»), the dust storm
   // at the edge (protecciones.ts LIMITE_LENGAI): it pushes her back harder the nearer she gets and never lets her reach
@@ -151,14 +156,14 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   }
 
   let t = 0;
-  const nombreLugar: Readonly<Record<Lugar, string>> = { "hierba-corta": "en la hierba corta", "hierba-alta": "en la hierba alta", acacias: "entre las acacias", kopje: "sobre el granito", charca: "en la charca", orilla: "en el barro de la orilla", claro: "en el centro de entrenamiento" };
+  const nombreLugar: Readonly<Record<Lugar, string>> = { "hierba-corta": "en la hierba corta", "hierba-alta": "en la hierba alta", acacias: "entre las acacias", kopje: "sobre el granito", charca: "en la charca", orilla: "en el barro de la orilla", claro: "al pie de un edificio-árbol" };
   const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
 
   const SITIOS: Sitio[] = [
     ...SECCIONES_LENGAI.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 30, cat: "Secciones" })),
     ...KOPJES.map((k) => ({ id: `kopje:${k.id}`, label: k.nombre, desc: `Granito de ${Math.round(k.alto)} m, con sus bloques redondeados`, x: k.x, z: k.z, r: k.r + 12, cat: "Lugares" })),
     { id: "guardian", label: "El dragón guardián", desc: "El guardián de la sabana, a la talla de los protectores (3,6 km del morro a la cola, 4,6 km de alas): melena de placas, cuernos y colmillos de marfil con anillos, armadura de piedra cuarteada con los bordes ocres, espinas por el lomo y la cola, alas ámbar que se encienden a contraluz. Baila su ronda por fuera de la tormenta de polvo", x: 0, z: 0, r: 1, cat: "Personajes" },
-    ...SITIOS_CENTRO.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 5, cat: "Edificios" })),
+    ...EDIFICIOS.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 5, cat: "Edificios" })),
     { id: "lugar:baobab", label: "El baobab", desc: `Un tronco de ${Math.round(BAOBAB.radioTronco * 2)} m de ancho (×2): sin hojas en la seca, con la corteza arrancada por los elefantes`, x: BAOBAB.x, z: BAOBAB.z, r: 30, cat: "Lugares" },
     { id: "lugar:madriguera", label: "La madriguera de las hienas", desc: "El montículo con sus seis bocas", x: MADRIGUERA.x, z: MADRIGUERA.z, r: 40, cat: "Lugares" },
     { id: "lugar:termitero", label: "El termitero del guepardo", desc: "La atalaya desde la que mira la llanura", x: TERMITEROS[0]!.x, z: TERMITEROS[0]!.z, r: 45, cat: "Lugares" },
@@ -202,6 +207,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z);
       dragon.update(t, solV, cam);
       centro.frame(solAhora.altura);
+      escuela.frame(solAhora.altura);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.03 - NIEBLA) * calima;
@@ -250,7 +256,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         paseo.pitch = Math.atan2(c.y - 260, Math.hypot(c.x - x, c.z - z));
         return;
       }
-      const c = SITIOS_CENTRO.find((q) => q.id === id);
+      const c = EDIFICIOS.find((q) => q.id === id);
       if (c) {
         paseo.y = c.y; // first her storey: the floor under her is looked up from it
         paseo.poner(c.x, c.z, Math.atan2(-(c.mira.x - c.x), -(c.mira.z - c.z)));
@@ -285,6 +291,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       fauna,
       dragon,
       centro,
+      escuela,
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({

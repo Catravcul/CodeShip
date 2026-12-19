@@ -1,5 +1,6 @@
 import { LENGAI } from "../data/lengai";
-import { enClaro, ocupaCentro, ondulacion } from "./centro-entrenamiento";
+import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
+import { EDIFICIO_ESCUELA } from "./escuela";
 
 /**
  * EL SUELO DE LA SABANA (receta-escenario.md, fase 1.2): qué hay en cada punto y a qué altura. Todo lo demás lo consulta
@@ -15,6 +16,9 @@ import { enClaro, ocupaCentro, ondulacion } from "./centro-entrenamiento";
  * - los termiteros (atalayas del guepardo) y la madriguera comunal de las hienas.
  */
 export const MEDIO = LENGAI.medio;
+
+/** Its tree-buildings: the plain is level under them, and no acacia grows into their trees. */
+export const EDIFICIOS = [EDIFICIO_CENTRO, EDIFICIO_ESCUELA] as const;
 
 /** A stable hash in [0, 1) of two numbers. */
 export const h01 = (a: number, b: number): number => {
@@ -184,7 +188,7 @@ export function acacias(): readonly Acacia[] {
       if (enMadriguera(px, pz) || TERMITEROS.some((t) => Math.hypot(px - t.x, pz - t.z) < 12)) continue;
       const k = h01(px, pz * 2);
       const copa = 2 * (3.5 + 4 * h01(pz, px * 3));
-      if (ocupaCentro(px, pz, copa)) continue;
+      if (EDIFICIOS.some((e) => e.ocupa(px, pz, copa))) continue;
       out.push({ x: px, z: pz, alto: 2 * (5 + 5 * k), copa, giro: h01(px * 5, pz) * Math.PI * 2, inclina: (h01(pz * 3, px) - 0.5) * 0.3 });
     }
   acaciasMemo = out;
@@ -237,7 +241,7 @@ export function llano(x: number, z: number): number {
   const u = uCharca(x, z);
   // Flattened round the waterhole (its catchment), so its shore is level.
   const plano = Math.min(1, Math.max(0, (u - 1) / 1.2));
-  return ondula * plano * ondulacion(x, z); // and level under the training centre
+  return EDIFICIOS.reduce((h, e) => h * e.ondulacion(x, z), ondula * plano); // and level under the tree-buildings
 }
 
 /** The ground's height at a point (undefined: a wall: the baobab's trunk). */
@@ -264,7 +268,7 @@ export function lugar(x: number, z: number, o: Opciones = { charca: 0.75 }): Lug
   const u = uCharca(x, z);
   if (u < o.charca) return "charca";
   if (u < o.charca + 0.3) return "orilla";
-  if (enClaro(x, z)) return "claro";
+  if (EDIFICIOS.some((e) => e.enClaro(x, z))) return "claro";
   if (roca(x, z) !== undefined) return "kopje";
   if (densidadAcacias(x, z) > 0.4) return "acacias";
   if (enHierbaAlta(x, z)) return "hierba-alta";

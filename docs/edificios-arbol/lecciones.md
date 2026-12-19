@@ -34,13 +34,20 @@ Lo que salió mal en el [centro de entrenamiento](../design/sabana-lengai.md) y 
 | Un puente nuevo no aparece | Está en `PUENTES` pero en ningún grupo | Añadirlo **al final** de `PUENTES` (los grupos usan el índice) y a un grupo de `GRUPOS` |
 | Un puente choca con la baranda o las plantas | El borde no se abrió | Pasar `rumbos(piso)` como `hueco` a `tablero`, `pabellon` y `vergel` |
 
+| Se paraba al salir de una rampa curva | Cada tramo se alargaba más allá de su final y tapaba el suelo bueno | En `EdificioArbol`, pasado el final de un tramo manda el siguiente |
+| No se podía pisar el pie de una rampa | La baranda paraba también a ras de suelo | Lo que está a menos de 45 cm del suelo no para |
+| La rampa de llegada y la de salida se pisaban | Las dos daban la vuelta por el mismo lado del tronco | Que la de salida empiece donde acaba la de llegada, y la prueba de los 2,2 m de alto libre |
+
 Al cambiar una altura, cámbiala en todas las tablas: `CUBIERTAS`, `ALTAS`, `HELICES` y `ALTO_SALA`. Las pruebas recorren solas todos los
 puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
 
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los
-  materiales del primero. **Dos edificios en la misma sabana pesarían el doble**: conviene que el segundo reutilice las texturas.
+  materiales del primero.
+- **El segundo edificio se viste con las texturas del centro** (`comunes` en `escribir_glb`, `viste` en el adaptador): la escuela pesa
+  11 MB y el centro 23. La escala de cada textura va en `extras.escala`.
+- En los materiales que brillan (`cian`, `luz`) el juego no mezcla el color de cada pieza: si algo tiene que brillar verde, va en `color`.
 - Mirando la torre desde la plataforma se dibujan unos 530 000 triángulos. No se ha medido en un teléfono.
 - Antes de subir, `git fetch` y fusionar `integracion`: se mueve mucho, y el choque habitual es el CHANGELOG (se quedan las dos líneas).
 - El corredor sin npm no comprueba tipos. Lo hace el trabajo «comprobaciones» del CI: míralo después de subir. Los de «experiencia»

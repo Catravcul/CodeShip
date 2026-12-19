@@ -1,8 +1,8 @@
 # Crear un edificio-árbol: plan e índice
 
 Cómo llevar una lámina de edificio de Berón al juego: un script de Blender lo construye, exporta el modelo y también el
-plano por donde se anda. Sale de hacer el **centro de entrenamiento de la sabana** (2026-12-18), que es el ejemplo completo:
-[sabana-lengai.md](../design/sabana-lengai.md#el-centro-de-entrenamiento-el-primer-edificio-árbol-2026-12-18).
+plano por donde se anda. Sale de hacer el [centro de entrenamiento](../design/sabana-lengai.md#el-centro-de-entrenamiento-el-primer-edificio-árbol-2026-12-18)
+y la [escuela](../design/sabana-lengai.md#la-escuela-el-segundo-edificio-árbol-2026-12-19) de la sabana.
 
 Lee esta página entera antes de empezar y [lecciones.md](lecciones.md) antes de modelar. No hace falta leer las 4 000 líneas
 de los scripts: abajo está qué función usar para cada cosa.
@@ -30,7 +30,7 @@ Cada fase acaba con su comprobación, y desde la 2 se publica al final de cada u
 | Fase | Qué se hace | Se acaba cuando |
 | --- | --- | --- |
 | 0. Leer la lámina | Ampliar **cada** vista (`recortar.py`); tabla con cubiertas, alturas, pisos por torre, puentes por nivel, forma de los tejados, emblema, banderas y luces; elegir el sitio | Cada vista está leída y la tabla responde a la lista de abajo |
-| 1. Kit común | Sacar lo reutilizable (ver «El código») sin cambiar el centro | El centro exporta los mismos triángulos y `centro-plano.ts` no cambia |
+| 1. Medidas | Las tablas del script: cubiertas, troncos y sendas, medidas sobre la lámina | Los números cuadran con sus cotas |
 | 2. Silueta | Árboles, soportes, cubiertas, pisos, tejados lisos y puentes, sin muebles. Publicar | De frente, de lado y desde arriba coincide con la lámina |
 | 3. Andar | Plano, escaleras, sitios del Mapa y pruebas del recorrido | Pasan las pruebas y se llega andando desde el suelo a cada piso |
 | 4. Por secciones | Una sala cada vez, con su lámina: muebles, cerramientos, luces, plantas | Cada comparación se parece a su lámina, por fuera y desde dentro |
@@ -45,26 +45,25 @@ las banderas? ¿Qué está iluminado?
 
 | Archivo | Qué tiene |
 | --- | --- |
-| `tools/blender/kit_arbol.py` | Materiales, `Malla`, vigas, troncos, ramas, copas, hiedra, `foto`, `comparar`, `escribir_glb` |
+| `tools/blender/kit_arbol.py` | Materiales (también vidrio, luz cian, libros y pantallas), `Malla`, vigas, troncos, ramas, copas, hiedra, `foto`, `comparar`, `escribir_glb` |
+| `tools/blender/edificio_arbol.py` | Lo común a cualquier edificio: `arbol`, `raices`, `vestir`, `soportes`, `vergel`, `pendon`, `lampara`, `acogedor`, `iluminar`, `ocupado`, `puntos_de` |
 | `tools/blender/centro_entrenamiento.py` | Piezas sueltas: `tablero`, `pabellon`, `tejado`, `puente`, `helicoidal`, `baranda`, puertas, ventanas, muebles, baños, depósitos, señales |
-| `tools/blender/centro_arbol.py` | El edificio: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
-| `src/modules/lengai/data/centro-plano.ts` | Generado al exportar: pisos, puentes, caracoles y celdas ocupadas. No se edita |
-| `src/modules/lengai/domain/centro-entrenamiento.ts` | Dónde está, por dónde se anda (`pisoCentro`), dónde no crecen árboles, sitios del Mapa |
-| `src/adapters/three/centro-entrenamiento.ts` | Carga en dos archivos, niveles de detalle por cubierta, luces de noche |
+| `tools/blender/mobiliario_escuela.py` | Mesas, sillas, estanterías, pizarras, puestos con pantalla, matraces, engranajes, bobina de Tesla, esfera armilar, estanque, bancales… |
+| `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
+| `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
+| `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
+| `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
+| `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts` | Dónde está cada uno y sus sitios del Mapa |
+| `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
 
-**El segundo edificio empieza por la fase 1**, porque hoy parte de lo común está escrito solo para el centro:
+**Un edificio nuevo** copia la forma de `centro_intelectual.py`, que es el más completo: tablas de medidas, una función por grupo,
+las salas aparte. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, sumarlo a `EDIFICIOS`
+de `terreno.ts`, una subclase de `EdificioArbolArte` con `viste: centro`, y en `lengai.ts` la escena, `pisa` y los sitios.
 
-- A un `tools/blender/edificio_arbol.py`: `raices`, `vestir`, `arbol`, `soportes`, `vergel`, `anillo_verde`, `pendon`, `brocal`,
-  `lampara`, `acogedor`, `iluminar`, `emblema_luz`, `ocupado` y `puntos_de`. No dependen de las tablas del centro.
-- `nivel`, `rumbos`, `extremos`, `eje`, `pasarelas`, `levantar` y `escribir_plano` sí leen esas tablas: hay que pasárselas. Importarlas tal
-  cual construiría con las medidas del centro.
-- En `domain/`, `apoyos` y `pisoCentro` pasan a recibir el plano y el sitio; en el adaptador, la clase recibe el modelo y los pisos.
-- `puntos_de` descarta lo que pasa de 45 m de alto: súbelo si el edificio nuevo se pisa más arriba.
-
-La extracción está bien si al exportar el centro salen los mismos triángulos (cerca, media, lejos) y `git diff` no enseña cambios
-en `centro-plano.ts`: plataforma 70494 33615 18712; torre 195907 73539 31156; yoga 126190 46919 20188; gimnasio 93740 38283
-18904; marciales 103034 43608 17072; observacion 107198 42549 16514; este 66600 24477 9138; acceso 62466 14651 4966; jardin
-60496 26108 8220.
+Si tocas el código común, exporta el centro de entrenamiento: tienen que salir los mismos triángulos (cerca, media, lejos) y `git diff`
+no debe enseñar cambios en `centro-plano.ts`: plataforma 70494 33615 18712; torre 195907 73539 31156; yoga 126190 46919 20188;
+gimnasio 93740 38283 18904; marciales 103034 43608 17072; observacion 107198 42549 16514; este 66600 24477 9138; acceso 62466
+14651 4966; jardin 60496 26108 8220.
 
 ## Herramientas
 
@@ -80,7 +79,8 @@ Con la máquina de Berón (sin npm). `BL` es `"/c/Program Files/Blender Foundati
 | Comprobar en vivo | `?prueba=1`, entrar en la sabana; en la consola, `codeshipPropia.ir("centro:torre")`, `.pies()`, `.prueba.centro`, `.prueba.fijarHora(19.5)` | la web tarda unos minutos en publicarse |
 
 Para ir rápido: junta varias correcciones antes de pintar, pinta solo las vistas que cambian, exporta mientras miras las
-imágenes y usa el visor para los interiores. Un solo Blender a la vez: el PC tiene dos núcleos.
+imágenes y usa el visor para los interiores: pintar una sala con cristales en Blender tarda de 2 a 5 minutos, y en el visor es
+inmediato. Un solo Blender a la vez: el PC tiene dos núcleos.
 
 ## Al acabar
 
@@ -89,3 +89,4 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Edificio | Dónde | Script |
 | --- | --- | --- |
 | Centro de entrenamiento físico | Sabana | `tools/blender/centro_arbol.py` |
+| Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |

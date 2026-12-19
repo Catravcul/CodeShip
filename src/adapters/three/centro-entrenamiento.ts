@@ -93,6 +93,7 @@ export class EdificioArbolArte {
         mat.emissiveMap = mat.map;
         mat.emissive.set(0xffb070);
       }
+      if (!ya && mat.name === "metal") mat.emissive.set(0x6b5230);
     });
     for (const p of this.modelo.grupos) {
       for (const [nombre, desde] of NIVELES_CENTRO) {
@@ -144,6 +145,9 @@ export class EdificioArbolArte {
     // The wood inside the rooms, lit by them: no real lamps, its own colour given back.
     const calida = this.materiales.get("calida");
     if (calida) calida.emissiveIntensity = 0.16 + 0.12 * noche;
+    // And the brass and bronze (telescope, gears), which by night only had the black sky to mirror.
+    const metal = this.materiales.get("metal");
+    if (metal) metal.emissiveIntensity = 0.3 * noche;
   }
 }
 

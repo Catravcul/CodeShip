@@ -27,7 +27,7 @@ const sitio = (id: string, en: (typeof PLANO_ESCUELA.pisos)[number]["id"], d: nu
 /** The Mapa's places in it. */
 export const SITIOS_ESCUELA: readonly SitioCentro[] = [
   { id: "escuela:entrada", nombre: "El centro de formación intelectual", desc: "La escuela de la sabana: tres árboles vivos con laboratorios, biblioteca y observatorio por encima de las acacias. La rampa sube alrededor del árbol central", ...EDIFICIO_ESCUELA.aEscena(-1.5, -46), y: 0, mira: EDIFICIO_ESCUELA.aEscena(0, 0) },
-  sitio("recepcion", "recepcion", 13, -90, "La recepción", "El mostrador con el átomo de luz, las mesas de orientación y la sala de espera, alrededor del árbol central"),
+  { ...sitio("recepcion", "recepcion", 13, -77, "La recepción", "El mostrador con el átomo de luz, las mesas de orientación y la sala de espera, alrededor del árbol central"), mira: EDIFICIO_ESCUELA.aEscena(-1, -8) }, // beside the desk, looking at it under its arch
   sitio("quimica", "quimica", 6.6, 10, "El pabellón de química", "Matraces de luz, bancos de laboratorio y reactivos bajo la carpa"),
   sitio("fisica", "fisica", 6.6, 175, "El pabellón de física y mecánica", "La bobina de Tesla, el péndulo, el banco óptico, los engranajes y la esfera armilar"),
   sitio("aula", "aula", 2, 135, "El aula al aire libre", "Donde se encuentran las rampas: una mesa bajo su vela"),
@@ -37,5 +37,5 @@ export const SITIOS_ESCUELA: readonly SitioCentro[] = [
   sitio("lucernario", "lucernario", 9.2, -90, "La terraza de la biblioteca", "El anillo que rodea la cúpula de la biblioteca"),
   sitio("investigacion", "investigacion", 4, 20, "La terraza de investigación", "Mesas y mapas junto a la copa del árbol central"),
   sitio("velas", "velas", 2.4, 180, "La terraza de las velas", "Un rincón bajo las velas, con la llanura delante"),
-  sitio("observatorio", "observatorio", 5.4, 150, "El observatorio", "El gran telescopio bajo la cúpula abierta, a 62 m del suelo"),
+  sitio("observatorio", "observatorio", 6.6, 120, "El observatorio", "El gran telescopio bajo la cúpula abierta, a 62 m del suelo"),
 ];

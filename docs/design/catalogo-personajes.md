@@ -39,7 +39,7 @@ pedírselas si no se tienen.
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace; con raya: `part`, `fringe` flequillo y hasta dónde baja, `overEar` sobre las orejas) |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; ondulado y con volumen: `wavy` (familias de mechones `right`, `left`, `back`, cada una con curvas guía de ángulo, elevación y milímetros sobre el cráneo; `locks`, `amp`, `wave`); corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace; con raya: `part`, `fringe` flequillo y hasta dónde baja, `overEar` sobre las orejas) |
 | Bigote y barba | `moustache` bigote fino, `stubble` sombra de afeitado, `beardColor` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
 | Color de la cara | `skin`, `blush` y `blushR` (fuerza y tamaño del rubor), `rosy` (nariz, boca y barbilla) |
@@ -78,15 +78,17 @@ pedírselas si no se tienen.
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
 
-### Amykhuz — segunda versión, espera las correcciones de Berón (2026-12-20)
+### Amykhuz — tercera versión, espera las correcciones de Berón (2026-12-20)
 
-- **Lleva:** pelo liso casi negro con raya, flequillo que cae hacia su ceja derecha y tapa la parte alta de las orejas; cejas
-  rectas, gruesas y oscuras que suben hacia fuera, nariz larga y recta, labios finos en media sonrisa y bigote fino.
-  Chaqueta granate con cremallera y cuello de borrego abierto, puños negros, camiseta gris de ribete oscuro, pantalón gris
-  ancho y botas negras con cordones.
-- **Corrigió Berón (2026-12-20):** las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
+- **Lleva:** pelo casi negro, ondulado y con mucho volumen, con raya, que nace hacia arriba en la frente, enmarca la cara,
+  tapa media oreja y baja por la nuca; cejas gruesas y oscuras que suben hacia fuera, nariz recta de puente ancho y punta
+  redonda, labios llenos en reposo, bozo muy suave y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
+  caída a la espalda, cremallera de metal con tirador grande, bolsillos inclinados a los costados, puños y bajo negros;
+  camiseta gris de ribete azul, pantalón gris ancho y botas negras con cordones.
+- **Corrigió Berón (2026-12-20):** en la tercera, con dos fotos más, el pelo (ondulado, no liso), la capucha y los bolsillos,
+  la nariz y la forma de la cara; en la segunda, las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
 - **Otra ropa guardada:** el polo azul marino con pulsera-reloj y bolso cruzado de la primera foto, en `OTRAS_ROPAS`.
-- **Supuesto:** el perfil, la nuca y la espalda de la chaqueta (cuello y no capucha), y la forma de las botas, que en la
-  foto quedan en sombra. El parche de la chaqueta va liso, sin marca.
+- **Supuesto:** el perfil, la nuca, la espalda de la capucha, la altura e inclinación de los bolsillos (en las fotos quedan
+  tapados) y la forma de las botas, que están en sombra. El parche de la chaqueta va liso, sin marca.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

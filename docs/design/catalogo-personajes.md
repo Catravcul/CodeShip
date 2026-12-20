@@ -78,14 +78,14 @@ pedírselas si no se tienen.
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
 
-### Amykhuz — cuarta versión, espera las correcciones de Berón (2026-12-20)
+### Amykhuz — quinta versión, espera las correcciones de Berón (2026-12-20)
 
 - **Lleva:** pelo casi negro, ondulado y con mucho volumen, peinado hacia adelante: sobresale de la frente, cruza hacia su
   derecha, deja un mechón suelto junto a esa ceja, tapa media oreja y baja por la nuca; cejas gruesas y oscuras que suben hacia fuera, nariz recta de puente ancho y punta
   redonda, labios llenos en reposo, bozo muy suave, mejillas finas y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
   caída a la espalda, cremallera de metal con tirador grande, bolsillos inclinados a los costados, puños y bajo negros;
   camiseta gris de ribete azul, pantalón gris ancho y botas negras con cordones.
-- **Corrigió Berón (2026-12-20):** en la cuarta, menos cachete, el mechón que cae a un lado, que el pelo no se abra a los
+- **Corrigió Berón (2026-12-20):** en la quinta, la cara un poquito más ancha y la piel un poquito más oscura; en la cuarta, menos cachete, el mechón que cae a un lado, que el pelo no se abra a los
   lados y sobresalga hacia adelante, y la frente menos circular; en la tercera, con dos fotos más, el pelo (ondulado, no liso), la capucha y los bolsillos,
   la nariz y la forma de la cara; en la segunda, las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
 - **Otra ropa guardada:** el polo azul marino con pulsera-reloj y bolso cruzado de la primera foto, en `OTRAS_ROPAS`.

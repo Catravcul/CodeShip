@@ -3952,7 +3952,7 @@ PERSONAS = {
                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0064), (0, -0.01, -0.0108)),
                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0016), (0, -0.008, 0.0085)),
                     ]),
-    "amykhuz": dict(base="hombre", src="amahuz_karen.jpg (derecha)", armX=0.235, muscle=-0.006, skin=0xdfac90, eyes=0x3a2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0009, lidsOver=True,
+    "amykhuz": dict(base="hombre", src="amahuz_karen.jpg (derecha)", armX=0.235, muscle=-0.006, skin=0xd29d80, eyes=0x3a2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0009, lidsOver=True,
                     lowerFace=0.0138, neckSlim=0.15, gazeUp=4.0, smile=0.4, lipCurve=0.0030, lipW=0.0310, lipUp=0.0066, lipLo=0.0084, lipColor=0xb4625c, lipAlpha=0.48, seam=0.0, blush=0.12, blushColor=0xc87058,
                     # straight brows, thick and dark at the inner end
                     browColor=0x1f1510, browArch=0.95, browPeak=1.75, browInner=-0.0010, browY=0.0164, browTail=0.0026, browThick=0.0040, browIn=0.0185, browOut=0.0600, browFade=0.011, browSoft=0.0022, browHairs=0.20, browNoise=0.2, browAlpha=0.92, lashW=0.0024, lashOut=0.25, irisDeg=35, eyeWhite=(0.80, 0.75, 0.71), pupilDeg=12,
@@ -3994,9 +3994,11 @@ PERSONAS = {
                     shorts=dict(color=0x6d7076, hem=0.078, flare=0.024, notch=0.0), boots=dict(color=0x19191c, sole=0x29292c), bodyDecimate=0,
                     face=[
                         # an oval face, lean in the cheeks, its jaw round, no corners
-                        ("move", "jaw", (0.022, 0.040, 0.018), (-0.0030, -0.0005, 0.0005), (0.004, 0.010, -0.002)),
+                        ("move", "jaw", (0.022, 0.040, 0.018), (-0.0012, -0.0005, 0.0005), (0.004, 0.010, -0.002)),
                         ("move", "jaw", (0.020, 0.040, 0.012), (-0.0058, 0, 0.002), (-0.006, 0, -0.016)),
                         ("move", "cheek", (0.018, 0.030, 0.016), (-0.0018, 0.0016, 0.0), (0.010, 0.008, -0.028)),
+                        # the whole face a little wider, from the cheekbones to the jaw
+                        ("move", "cheek", (0.020, 0.045, 0.034), (0.0026, 0, 0), (0.026, 0.035, -0.014)),
                         # almond eyes, open and calm
                         ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0008, 0.0016), (0, -0.01, -0.0105)),
                         ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0006, -0.0018), (0, -0.008, 0.0085)),

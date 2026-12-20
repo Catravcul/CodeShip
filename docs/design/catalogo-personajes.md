@@ -34,12 +34,12 @@ pedírselas si no se tienen.
 | --- | --- |
 | Tamaño del iris y la pupila, color | `irisDeg`, `pupilDeg`, `eyes`, `eyeWhite` |
 | Ojos más abiertos, cerrados, caídos o risueños | `face`: los `move` de `eye` |
-| Cejas | `browY` altura, `browThick` grosor, `browArch` y `browPeak` arco, `browIn` y `browOut` extremos, `browInner` y `browTail` caída, `browColor` |
+| Cejas | `browY` altura, `browThick` grosor, `browArch` y `browPeak` arco, `browIn` y `browOut` extremos, `browInner` y `browTail` caída, `browHairs` trazos de pelo, `browColor` |
 | Frente y línea del pelo | `hairline`: pares (ángulo desde el frente en radianes, altura en metros) |
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace) |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace; con raya: `part`, `fringe` flequillo y hasta dónde baja, `overEar` sobre las orejas) |
 | Bigote y barba | `moustache` bigote fino, `stubble` sombra de afeitado, `beardColor` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
 | Color de la cara | `skin`, `blush` y `blushR` (fuerza y tamaño del rubor), `rosy` (nariz, boca y barbilla) |
@@ -78,12 +78,15 @@ pedírselas si no se tienen.
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
 
-### Amykhuz — primera versión, espera las correcciones de Berón (2026-12-20)
+### Amykhuz — segunda versión, espera las correcciones de Berón (2026-12-20)
 
-- **Lleva:** pelo corto y liso, oscuro, que sube desde la frente y cae a los lados hasta el alto de las orejas; cejas rectas y
-  más gruesas por dentro, nariz larga y recta, labios finos en media sonrisa y bigote fino. Polo azul marino con cuello y
-  dos botones, pantalón oscuro, pulsera-reloj negra en la muñeca derecha y bolso de camuflaje marrón cruzado al lado izquierdo.
-- **Supuesto:** el perfil y la nuca (la única foto es casi de frente), el tamaño del bolso y los zapatos.
-- **Queda:** el cuello del polo hace una esquina detrás de la oreja; zapatos.
+- **Lleva:** pelo liso casi negro con raya, flequillo que cae hacia su ceja derecha y tapa la parte alta de las orejas; cejas
+  rectas, gruesas y oscuras que suben hacia fuera, nariz larga y recta, labios finos en media sonrisa y bigote fino.
+  Chaqueta granate con cremallera y cuello de borrego abierto, puños negros, camiseta gris de ribete oscuro, pantalón gris
+  ancho y botas negras con cordones.
+- **Corrigió Berón (2026-12-20):** las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
+- **Otra ropa guardada:** el polo azul marino con pulsera-reloj y bolso cruzado de la primera foto, en `OTRAS_ROPAS`.
+- **Supuesto:** el perfil, la nuca y la espalda de la chaqueta (cuello y no capucha), y la forma de las botas, que en la
+  foto quedan en sombra. El parche de la chaqueta va liso, sin marca.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

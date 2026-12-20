@@ -105,4 +105,13 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
+### Gallarle — primera versión (2026-12-20)
+
+- **Lleva:** pelo castaño muy oscuro, largo, con raya sobre el ojo izquierdo; barre la frente hacia la derecha, tapa esa sien y
+  cae por delante de ese hombro; por el otro lado va detrás. Cara ancha de mejillas altas, cejas castañas suaves, ojos marrones entornados por la sonrisa, sombra
+  de ojos, nariz de punta redonda y sonrisa abierta con los dientes de arriba a la vista. Aros gruesos negros, americana negra y blusa crema de cuello abierto.
+- **De dónde sale:** de una sola foto de medio cuerpo, casi de frente, con la cabeza inclinada y luz cálida.
+- **Supuesto:** el perfil, la nuca, el largo exacto del pelo, los botones y bolsillos de la americana, el pantalón y los zapatos negros.
+- **Queda:** las correcciones de Berón.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

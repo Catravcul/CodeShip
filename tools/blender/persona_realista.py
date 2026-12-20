@@ -607,7 +607,7 @@ def build_teeth(P):
     widths = [0.0042, 0.0034, 0.0038, 0.0034, 0.0032, 0.0034]   # incisors, lateral, canine, premolars, molar
     wide = P.get("teethW", P.get("openW", 0.029)) / 0.029
     for row, (y0, top, bot, half) in {
-        "arriba": (m[1] + 0.0075, slit + 0.016, slit - 0.0042, 0.027 * wide),
+        "arriba": (m[1] + 0.0075, slit + 0.016, slit - 0.0042 - P.get("teethLow", 0.0), 0.027 * wide),
         "abajo": (m[1] + 0.0115, slit - 0.0035, slit - 0.0095, 0.023 * wide),
     }.items():
         edges = np.cumsum([0] + widths)
@@ -776,6 +776,8 @@ def paint_skin(body, eyes, P):
         over(soft(d - lash_, 0.0012) * up, P.get("lashColor", 0x16100e), 0.9)
         over(soft(d - 0.0007, 0.001) * lo, 0x5a3428, 0.4)
         over(soft(np.abs(d - 0.0045) - 0.0006, 0.0016) * up, 0x6a4034, 0.2)  # the lid's crease
+        if P.get("eyeShadow"):                                   # make-up over the lid, stronger at the outer corner
+            over(soft(d - 0.0045, 0.0045) * up * np.clip(0.75 + (AX - abs(cen[0])) / 0.03, 0.3, 1), P.get("shadowColor", 0x4a352e), P["eyeShadow"])
     fields = None
     if body.data.color_attributes.get("campos"):
         fields, _ = bake_positions(body, "campos")
@@ -883,7 +885,7 @@ def hairline_z(th, P):
         # combed to one side: the hair covers more of the forehead there (the sign is the side)
         s_ = P.get("hairSide", 0.0)
         return z - abs(s_) * math.exp(-((th * math.copysign(1, s_) - P.get("hairSideAt", 0.62)) / 0.30) ** 2) if s_ else z
-    front = P.get("hairFront", 1.722)   # the forehead's hairline
+    front = 1.722   # the forehead's hairline
     temple = P.get("hairTemple", 1.70)
     ear = P.get("hairEar", 1.672)        # over the ear
     nape = P.get("hairNape", 1.585)
@@ -1407,7 +1409,8 @@ def wavy_hair(bvh, P):
     """Thick wavy hair, drawn lock by lock: each family ("right", "left", "back") is a few guide curves over the head,
     from the parting to the tips, and its locks are blends of them. A curve is a list of (angle from the front in
     degrees, − the person's right; elevation; millimetres off the scalp). Every lock is a round bundle of ribbons that
-    waves and closes at its tip, over a second, lower layer that fills the gaps."""
+    waves and closes at its tip, over a second, lower layer that fills the gaps. The families named in "long" are hair
+    that falls past the head: their points are places in space (x, y, z in millimetres), kept off the skin."""
     w_ = P["wavy"]
     rng = np.random.default_rng(w_.get("seed", 7))
     lam, amp, rows = w_.get("wave", 0.060), w_.get("amp", 0.0055), w_.get("rows", 13)
@@ -1423,22 +1426,38 @@ def wavy_hair(bvh, P):
         u = f - i
         p0, p1, p2, p3 = c[max(i - 1, 0)], c[i], c[i + 1], c[min(i + 2, len(c) - 1)]
         return 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+
+    def middle(v):
+        """What the falling hair goes round at v: the head's centre, and under the chin the axis of the neck."""
+        k = smoothstep(1.655, 1.56, v.z)
+        return Vector((0, HEAD_C.y * (1 - k), HEAD_C.z * (1 - k) + v.z * k))
     verts, faces, uvs = [], [], []
     for layer, (high, strands) in enumerate(((w_.get("under", 0.62), w_.get("strandsUnder", 10)), (1.0, w_.get("strands", 18)))):
         for name, n in w_["locks"].items():
             fine = name.startswith("loose")                      # (a thin lock on its own, in front of the rest)
             if fine and not layer:
                 continue
-            fam = [np.array([np.append(vec(az, el), mm / 1000) for az, el, mm in c]) for c in w_[name]]
+            long_ = name in w_.get("long", ())
+            fam = [np.array(c) / 1000 if long_ else np.array([np.append(vec(az, el), mm / 1000) for az, el, mm in c]) for c in w_[name]]
             for k in range(n):
                 f = (k + (0.5 if layer else 0.0) + 0.5 * (rng.random() - 0.5)) / n * (len(fam) - 1)
                 i = min(max(int(f), 0), len(fam) - 2)
                 c = fam[i] * (1 - (f - i)) + fam[i + 1] * (f - i)
-                c = c + np.concatenate([rng.normal(size=(len(c), 3)) * w_.get("loose", 0.045), rng.normal(size=(len(c), 1)) * 0.0025], 1) * (0.5 if fine else 1) * np.linspace(0.3, 1, len(c))[:, None]
+                if long_:
+                    c = c + rng.normal(size=(len(c), 3)) * w_.get("looseLong", 0.0035) * np.linspace(0.2, 1, len(c))[:, None]
+                    c[-1, 2] += 0.030 * (rng.random() - 0.5)      # (the tips end at different heights)
+                else:
+                    c = c + np.concatenate([rng.normal(size=(len(c), 3)) * w_.get("loose", 0.045), rng.normal(size=(len(c), 1)) * 0.0025], 1) * (0.5 if fine else 1) * np.linspace(0.3, 1, len(c))[:, None]
                 # the lock's axis, on the scalp and then off it
                 axis, L_ = [], 0.0
                 for r in range(25):
                     q = spline(c, r / 24)
+                    if long_:
+                        v = Vector(q.tolist())
+                        keep = (0.004 if layer else 0.0015) + (0.007 + (0.038 if layer else 0.027) * smoothstep(1.54, 1.46, v.z)) * smoothstep(0, 0.12, r / 24)
+                        v = v if layer else v - (v - middle(v)).normalized() * 0.008
+                        axis.append(push_out([v], bvh, keep)[0])
+                        continue
                     d = Vector(q[:3].tolist()).normalized()
                     hit = bvh.ray_cast(HEAD_C, d)[0]
                     axis.append((hit if hit is not None else HEAD_C + d * 0.09) + d * max(q[3] * high, 0.002))
@@ -1448,7 +1467,7 @@ def wavy_hair(bvh, P):
                 for r in range(25):
                     dist += (axis[r] - axis[r - 1]).length if r else 0.0
                     t_ = (axis[min(r + 1, 24)] - axis[max(r - 1, 0)]).normalized()
-                    o = (axis[r] - HEAD_C).normalized()
+                    o = (axis[r] - (middle(axis[r]) if long_ else HEAD_C)).normalized()
                     side = t_.cross(o).normalized()
                     g = smoothstep(0.15, 0.45, r / 24) * (1 + 0.5 * (r / 24))
                     wav.append((axis[r] + side * amp * g * math.sin(2 * math.pi * dist / lam + phase) + o * 0.6 * amp * g * math.sin(2 * math.pi * dist / lam + phase + 1.4), side, o))
@@ -2794,6 +2813,8 @@ def build_polo(body, cloth, P, c_=None):
             grid = g2
     verts = [tuple(q) for q in grid.reshape(-1, 3)]
     faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
+    if c_.get("clear"):
+        verts = [tuple(q) for q in push_out(verts, skin, c_["clear"])]
     collar = plain_mesh("cuello-camisa" if shirt else "cuello", verts, faces, color, t.get("rough", 0.85), 0.0)
     m = collar.modifiers.new("grosor", "SOLIDIFY")
     m.thickness = 0.0026
@@ -2893,6 +2914,15 @@ def build_suit(body, cloth, P):
         pcs.append((disc(q + n_ * 0.0030, n_, 0.0088, 0.0032), c_.get("button", 0x10131c)))
     details = palette_mesh("detalles-traje", pcs, 0.75, 0.0)
     with_skin(details, cloth, 6)
+
+    if c_.get("openCollar"):
+        # a blouse without a tie: a narrow collar lying open along its V
+        z0 = c_["openCollar"]
+        blouse = build_polo(body, inside[0] if inside else cloth, P, dict(
+            tip=z0, color=c_.get("shirt", 0xf2f3f5), smooth=6, clear=0.0055,
+            fold=[(0.006, -0.110, z0), (0.034, -0.100, z0 + 0.070), (0.056, -0.060, 1.486), (0.050, 0.030, 1.532), (0, 0.052, 1.540)],
+            edge=[(0.018, -0.118, z0 - 0.020), (0.052, -0.100, z0 + 0.056), (0.071, -0.052, 1.474), (0.062, 0.040, 1.512), (0, 0.062, 1.518)]))
+        return [lapels, details] + blouse
 
     # the tie: a knot between the collar's points and a blade down to the V's tip
     top, kn, low = c_.get("tieTop", 1.478), 0.036, tip - 0.015
@@ -3182,9 +3212,12 @@ def build_charms(co, W, P):
             continue
         sel = (co[:, 0] * sx > 0.079) & (co[:, 1] > -0.04) & (co[:, 1] < 0.03) & (co[:, 2] > 1.585) & (W["Head"] > 0.8)
         i = np.argmin(np.where(sel, co[:, 2], 9))
-        p = Vector(co[i]) + Vector((sx * 0.004, -0.002, 0.003))
+        p = Vector(co[i]) + Vector((sx * (0.004 + P.get("charmOut", 0.0)), -0.002 - P.get("charmOut", 0.0) * 0.5, 0.003))   # (further out: before the hair)
         for kind, size, color in pieces:
-            if kind in ("aro", "aro-frente"):
+            if kind == "aro-grueso":                             # a thick, flat hoop, seen from the front and the side
+                path = [p + Vector((sx * 0.35 * size * math.sin(a), 0.80 * size * math.sin(a), -size + size * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 25)]
+                v, f = tube(path, size * 0.23, 8)
+            elif kind in ("aro", "aro-frente"):
                 wx, wy = (0.0, 0.75) if kind == "aro" else (0.85, 0.35 * sx)
                 path = [p + Vector((math.sin(a) * size * wx, math.sin(a) * size * wy, -size + math.cos(a) * size)) for a in np.linspace(0, 2 * math.pi, 15)]
                 v, f = tube(path, 0.0007, 5)
@@ -4304,6 +4337,58 @@ PERSONAS = {
                        ("scale", "chin", (0.03, 0.03, 0.02), (1.08, 1.0, 1.0)),
                        ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0025, -0.005)),
                    ]),
+    "gallarle": dict(base="mujer", src="gallarle_luciana.jpg (izquierda)", armX=0.23, robust=0.004, muscle=-0.010, skin=0xe6b597, eyes=0x5a3c26, eyeTex=True, eyeScale=0.96, eyeBack=0.0004, lidsOver=True,
+                     lowerFace=0.0060, gazeUp=4.0, smile=1.0, teeth=(0.0046, 0.0100), teethLow=0.0030, openW=0.039, teethW=0.0350, mouthR=0.056, bagW=0.039, slitZ=1.5770, smileCurve=0.0048, lipW=0.034, lipUp=0.0046, lipLo=0.0078, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x5a4130, browArch=0.95, browPeak=1.2, browY=0.0168, browInner=0.0014, browThick=0.0033, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0600, browTail=0.0062, browNoise=0.25, browSoft=0.0018, browAlpha=0.80,
+                     lashW=0.0024, lashOut=0.45, eyeShadow=0.32, lipColor=0xc4686a, blush=0.24, blushR=0.026, rosy=0.08, blushColor=0xdc7464, fold=0.15, foldOut=0.014, bodyDecimate=0,
+                     # dark sleek hair from a side part over the left eye, over the right temple and before that shoulder
+                     hair="largo", hairColor=0x33271c, hairRough=0.56, short=dict(top=0.016, side=0.008, front=0.004, tuck=0.030, cap=0.40), scalpSoft=0.010,
+                     wavy=dict(amp=0.0034, wave=0.150, rows=18, strands=15, strandsUnder=9, clump=0.0150, w=0.0042, root=0.35, long=("rightFront", "rightBack", "left"),
+                               locks=dict(rightBack=19, left=24, rightFront=17),
+                                rightFront=[[(38, -106, 1727), (12, -124, 1742), (-18, -129, 1720), (-45, -121, 1680), (-71, -99, 1640), (-94, -50, 1598), (-99, 2, 1556), (-96, 6, 1505), (-94, -55, 1425), (-88, -125, 1330), (-86, -140, 1230)],
+                                            [(36, -92, 1742), (0, -108, 1762), (-46, -102, 1742), (-82, -80, 1698), (-100, -52, 1646), (-106, -14, 1598), (-105, 16, 1556), (-103, 12, 1500), (-106, -42, 1418), (-105, -112, 1325), (-102, -130, 1225)],
+                                            [(28, -60, 1768), (-12, -60, 1778), (-58, -52, 1762), (-92, -38, 1718), (-106, -18, 1664), (-108, 12, 1612), (-102, 28, 1572), (-107, 18, 1495), (-116, -25, 1414), (-118, -95, 1320), (-115, -118, 1225)]],
+                                rightBack=[[(25, -35, 1776), (-14, -32, 1786), (-60, -22, 1768), (-94, -10, 1722), (-107, 3, 1665), (-108, 20, 1614), (-104, 33, 1558), (-99, 44, 1490), (-97, 72, 1410), (-96, 86, 1320), (-94, 86, 1228)],
+                                           [(23, -10, 1780), (-15, -5, 1789), (-60, 5, 1770), (-92, 18, 1724), (-104, 28, 1666), (-102, 38, 1615), (-98, 48, 1555), (-92, 60, 1490), (-90, 78, 1410), (-88, 88, 1320), (-86, 88, 1230)],
+                                           [(16, 40, 1776), (-14, 52, 1778), (-48, 66, 1750), (-64, 82, 1705), (-70, 92, 1650), (-68, 94, 1600), (-64, 90, 1545), (-58, 88, 1485), (-55, 100, 1405), (-54, 104, 1315), (-52, 100, 1225)],
+                                           [(5, 60, 1776), (0, 80, 1758), (-6, 98, 1720), (-8, 106, 1675), (-8, 108, 1630), (-6, 102, 1590), (-5, 92, 1545), (-4, 90, 1485), (-4, 102, 1405), (-4, 106, 1315), (-4, 102, 1225)]],
+                                left=[[(26, -110, 1727), (46, -108, 1728), (65, -94, 1708), (79, -72, 1676), (89, -42, 1640), (97, -22, 1598), (99, 8, 1552), (90, 42, 1498), (88, 74, 1415), (86, 88, 1325), (84, 88, 1230)],
+                                      [(24, -75, 1760), (52, -74, 1757), (79, -62, 1730), (94, -46, 1688), (102, -26, 1645), (107, -4, 1600), (105, 20, 1553), (98, 44, 1495), (95, 74, 1412), (92, 88, 1322), (90, 88, 1230)],
+                                      [(18, -25, 1779), (54, -22, 1774), (87, -10, 1738), (96, 5, 1695), (102, 18, 1645), (103, 30, 1600), (98, 44, 1552), (90, 58, 1490), (84, 80, 1410), (80, 92, 1320), (78, 92, 1228)],
+                                      [(8, 40, 1776), (26, 54, 1776), (50, 66, 1749), (64, 82, 1705), (70, 92, 1650), (68, 94, 1600), (64, 90, 1545), (58, 88, 1485), (55, 100, 1405), (54, 104, 1315), (52, 100, 1225)],
+                                      [(8, 60, 1776), (8, 80, 1758), (8, 98, 1720), (8, 106, 1675), (8, 108, 1630), (8, 102, 1590), (8, 92, 1545), (8, 90, 1485), (8, 102, 1405), (8, 106, 1315), (8, 102, 1225)]]),
+                     hairline=[(0.0, 1.722), (0.35, 1.721), (0.55, 1.713), (0.72, 1.694), (0.88, 1.664), (1.02, 1.643), (1.15, 1.645), (1.25, 1.654), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
+                     # a black blazer over an ivory blouse with an open collar
+                     tee=dict(color=0x1a1b1f, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x1a1b1f, rough2=0.78, under=dict(color=0xefe7d6, neck=1.316, slope=1.75, halfW=0.100)),
+                              suit=dict(openCollar=1.320, shirt=0xefe7d6, seam=0x0a0a0c, button=0x0c0c0e, lapel=0.058, buttons=(1.222,))),
+                     shorts=dict(color=0x1b1b1f, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0x141416, sole=0x1c1c1e),
+                     charms={1: [("aro-grueso", 0.0155, 0x0e0e11)], -1: [("aro-grueso", 0.0155, 0x0e0e11)]},
+                     face=[
+                         # a round, full face: wide cheeks, a soft jaw and a short round chin
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (1.04, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("move", "jaw", (0.026, 0.045, 0.03), (0.0010, -0.003, 0.0)),
+                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0045, -0.0062, 0.0030)),
+                         ("move", "cheek", (0.018, 0.03, 0.018), (0.0066, -0.0040, 0.0), (0.008, 0.004, -0.026)),
+                         ("move", "chin", (0.018, 0.02, 0.014), (0, -0.0010, -0.001)),
+                         # the ears close to the head, under the hair
+                         ("move", "jaw", (0.012, 0.022, 0.028), (-0.019, 0.006, 0.0), (0.030, 0.074, 0.066)),
+                         # the forehead upright, its corners round
+                         ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0040, 0.001), (0, 0.025, 0.080)),
+                         # a straight nose with a round, full tip
+                         ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0012, 0), (0, 0, -0.006)),
+                         ("scale", "nose_tip", (0.012, 0.013, 0.009), (1.05, 1.0, 1.02), (0, 0.004, 0)),
+                         ("move", "ala", (0.007, 0.012, 0.008), (0.0010, -0.0004, 0)),
+                         # a wide, open smile that lifts the cheeks
+                         ("scale", "mouth", (0.040, 0.025, 0.016), (1.28, 1.0, 1.0)),
+                         ("move", "mouth", (0.020, 0.012, 0.005), (0, 0.0016, -0.0006), (0, 0, 0.008)),
+                         ("move", "corner", (0.009, 0.013, 0.008), (0.0025, 0.004, 0.006)),
+                         ("move", "corner", (0.012, 0.015, 0.012), (0.002, -0.0016, 0.003), (0.013, 0, 0.014)),
+                         # almond eyes, narrowed by the smile
+                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0056), (0, -0.01, -0.0108)),
+                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0012, -0.0030), (0, -0.008, 0.0085)),
+                         ("move", "eye", (0.0060, 0.02, 0.006), (0.0014, 0, 0.0002), (0.0145, 0, 0.001)),
+                     ]),
     "karen": dict(base="mujer", src="amahuz_karen.jpg (izquierda)", armX=0.23, skin=0xc08865, eyes=0x2a1c12, eyeScale=0.96, eyeBack=0.0005,
                   gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0062), openW=0.029,
                   browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frill=False, strapArm=0.5, strapIn=0.07, strapOut=0.108, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,

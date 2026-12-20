@@ -133,11 +133,11 @@ export class PersonasLengai {
         p.act = act;
         p.espera = hash01(i + 1, Math.floor(hora * 10) + 7) * SALIDA_S;
         p.pendiente = sitioDe(p.nombre, act, this.dia);
-        p.camino = undefined;
       }
       if (p.espera > 0) p.espera -= dt;
-      // One way worked out per frame (each takes a few milliseconds the first time; then it is kept).
-      if (p.pendiente && p.espera <= 0 && !calculado) {
+      // One way worked out per frame (each takes a few milliseconds the first time; then it is kept). Someone still on
+      // their way gets to where they were going first, and sets off from there (no jumping from mid-way).
+      if (p.pendiente && p.espera <= 0 && !p.camino && !calculado) {
         calculado = true;
         p.camino = route(camino(p.sitio, p.pendiente));
         p.sitio = p.pendiente;

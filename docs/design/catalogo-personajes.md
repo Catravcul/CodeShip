@@ -39,7 +39,7 @@ pedírselas si no se tienen.
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; ondulado y con volumen: `wavy` (familias de mechones `right`, `left`, `back`, cada una con curvas guía de ángulo, elevación y milímetros sobre el cráneo; `locks`, `amp`, `wave`); corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace; con raya: `part`, `fringe` flequillo y hasta dónde baja, `overEar` sobre las orejas) |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; ondulado y con volumen: `wavy` (familias de mechones, las que se quieran, como `right`, `left`, `back`, `top`, `born`; si el nombre empieza por `loose`, es un mechón fino suelto; cada una con curvas guía de ángulo, elevación y milímetros sobre el cráneo; `locks`, `amp`, `wave`); corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace; con raya: `part`, `fringe` flequillo y hasta dónde baja, `overEar` sobre las orejas) |
 | Bigote y barba | `moustache` bigote fino, `stubble` sombra de afeitado, `beardColor` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
 | Color de la cara | `skin`, `blush` y `blushR` (fuerza y tamaño del rubor), `rosy` (nariz, boca y barbilla) |
@@ -78,14 +78,15 @@ pedírselas si no se tienen.
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
 
-### Amykhuz — tercera versión, espera las correcciones de Berón (2026-12-20)
+### Amykhuz — cuarta versión, espera las correcciones de Berón (2026-12-20)
 
-- **Lleva:** pelo casi negro, ondulado y con mucho volumen, con raya, que nace hacia arriba en la frente, enmarca la cara,
-  tapa media oreja y baja por la nuca; cejas gruesas y oscuras que suben hacia fuera, nariz recta de puente ancho y punta
-  redonda, labios llenos en reposo, bozo muy suave y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
+- **Lleva:** pelo casi negro, ondulado y con mucho volumen, peinado hacia adelante: sobresale de la frente, cruza hacia su
+  derecha, deja un mechón suelto junto a esa ceja, tapa media oreja y baja por la nuca; cejas gruesas y oscuras que suben hacia fuera, nariz recta de puente ancho y punta
+  redonda, labios llenos en reposo, bozo muy suave, mejillas finas y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
   caída a la espalda, cremallera de metal con tirador grande, bolsillos inclinados a los costados, puños y bajo negros;
   camiseta gris de ribete azul, pantalón gris ancho y botas negras con cordones.
-- **Corrigió Berón (2026-12-20):** en la tercera, con dos fotos más, el pelo (ondulado, no liso), la capucha y los bolsillos,
+- **Corrigió Berón (2026-12-20):** en la cuarta, menos cachete, el mechón que cae a un lado, que el pelo no se abra a los
+  lados y sobresalga hacia adelante, y la frente menos circular; en la tercera, con dos fotos más, el pelo (ondulado, no liso), la capucha y los bolsillos,
   la nariz y la forma de la cara; en la segunda, las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
 - **Otra ropa guardada:** el polo azul marino con pulsera-reloj y bolso cruzado de la primera foto, en `OTRAS_ROPAS`.
 - **Supuesto:** el perfil, la nuca, la espalda de la capucha, la altura e inclinación de los bolsillos (en las fotos quedan

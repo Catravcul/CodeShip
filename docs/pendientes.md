@@ -21,7 +21,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   El pantalón es supuesto, la foto llega a la cintura.
 - [x] S3b. **Alicita** (tercera versión; Berón, 2026-12-20: «se queda así hasta tener más referencias»): pelo suelto con diadema, chaqueta negra de lluvia, suéter negro y camiseta verde lima.
 - [x] S3c. **Amykhuz** (sexta versión, 2026-12-20; Berón: «sigue con el siguiente»): pelo ondulado con volumen, chaqueta granate con capucha de borrego y bolsillos, pantalón gris y botas (los primeros zapatos propios).
-- [ ] S3d. **Ducristin** (primera versión, 2026-12-20; espera correcciones): pelo corto en tupé, traje azul marino, camisa blanca y corbata.
+- [ ] S3d. **Ducristin** (segunda versión, 2026-12-20; espera correcciones): pelo corto en tupé, traje azul marino, camisa blanca y corbata.
 - [ ] S3. Los demás con foto: Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.

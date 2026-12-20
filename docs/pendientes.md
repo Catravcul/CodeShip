@@ -23,7 +23,9 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] S3c. **Amykhuz** (sexta versión, 2026-12-20; Berón: «sigue con el siguiente»): pelo ondulado con volumen, chaqueta granate con capucha de borrego y bolsillos, pantalón gris y botas (los primeros zapatos propios).
 - [x] S3d. **Ducristin** (tercera versión, 2026-12-20; Berón: «sigue con el siguiente humano»): pelo corto en tupé, traje azul marino, camisa blanca y corbata.
 - [ ] S3e. **Gallarle** (segunda versión, 2026-12-20): pelo largo con raya, sonrisa abierta, americana negra y blusa crema; espera las correcciones de Berón.
-- [ ] S3. Los demás con foto: Gohageneis, Goluis, Irosene, Ivelyna,
+- [ ] S3f. **Gohageneis** (primera versión, 2026-12-21): gorra azul y roja, risa abierta, camiseta blanca y pantalón corto rojo; espera las correcciones de Berón.
+- [ ] S3g. **Goluis** (primera versión, 2026-12-21): degradado, perilla, pendiente y polo claro; faltan los tatuajes; espera las correcciones de Berón.
+- [ ] S3. Los demás con foto: Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.

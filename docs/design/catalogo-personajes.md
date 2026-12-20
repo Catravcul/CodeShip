@@ -116,4 +116,23 @@ pedírselas si no se tienen.
   más volumen arriba y junto a la cara, los ojos más entornados, las cejas más arqueadas y la nariz y la sonrisa más anchas.
 - **Queda:** las correcciones de Berón.
 
+### Gohageneis — primera versión (2026-12-21)
+
+- **Lleva:** cara alargada y delgada de pómulos marcados, risa abierta con los dientes a la vista, ojos oscuros entornados,
+  nariz ancha, piel morena, pelo negro corto bajo una gorra azul con los lados y la parte de atrás rojos. Camiseta blanca,
+  pantalón corto rojo hasta la rodilla y zapatillas blancas; cuerpo atlético.
+- **De dónde sale:** de una foto en la playa, de frente y de medio cuerpo, sin camiseta; la camiseta blanca y las
+  zapatillas vienen de su ficha antigua. La letra de la gorra no se copia (no se copian emblemas).
+- **Supuesto:** el perfil, la nuca, las piernas y los zapatos.
+
+### Goluis — primera versión (2026-12-21)
+
+- **Lleva:** cara ancha y llena, mirada tranquila de párpados pesados, cejas negras gruesas y rectas, nariz recta y ancha,
+  labios gruesos; perilla negra bajo el labio y barba de días; pelo negro en punta arriba con los lados en degradado
+  (pintado, más oscuro arriba); un pendiente pequeño plateado. Polo claro de manga corta, pantalón azul oscuro y zapatillas
+  claras; cuerpo corpulento.
+- **De dónde sale:** de un selfi en el espejo, de frente y de medio cuerpo.
+- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos (de su ficha antigua). Faltan los tatuajes de los antebrazos
+  y las puntas claras del pelo.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

@@ -831,6 +831,20 @@ def paint_skin(body, eyes, P):
         if fields is not None:
             beard = beard * (1 - np.clip(fields[..., 0] * 1.5 + fields[..., 1], 0, 1))
         over(beard * (0.6 + 0.4 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x4a3a34), P["stubble"])
+    if P.get("fade"):
+        # a skin fade: the shaven sides and nape dark at the top, fading to skin over the ears; never the face or ears
+        f_ = P["fade"]
+        ear = np.clip(1.6 * np.exp(-((Y - 0.004) / 0.024) ** 2 - ((Z - 1.628) / 0.036) ** 2), 0, 1) * soft(0.066 - AX, 0.004)
+        shade = np.clip((Z - f_.get("low", 1.600)) / (f_.get("high", 1.700) - f_.get("low", 1.600)), 0, 1) ** 1.3
+        m_ = shade * soft(-0.068 - Y, 0.016) * soft(Z - 1.78, 0.01) * (1 - ear)
+        over(m_ * (0.6 + 0.4 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("hairColor", 0x1a1410), f_.get("alpha", 0.85))
+    if P.get("goatee"):
+        # a goatee: a dense patch on the chin under the lower lip, narrower as it goes down
+        zt, zb = mz - 0.013, P.get("goateeLow", 1.547)
+        k_ = np.clip((zt - Z) / (zt - zb), 0, 1)
+        half = P.get("goateeW", 0.017) * np.sqrt(np.clip(1 - (k_ * 0.95) ** 4, 0, 1))
+        g_ = soft(np.abs(X) - half, 0.0035) * soft(zb - 0.002 - Z, 0.004) * soft(Z - zt, 0.003) * front
+        over(g_ * (0.75 + 0.25 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x161210), P["goatee"])
     if P.get("moustache"):
         # a thin, sparse moustache: two arcs over the lip, denser towards the corners, and a shade under the lower lip
         arc = mz + P.get("moustY", 0.0115) - 0.0075 * np.clip((AX - 0.006) / 0.024, 0, 1.2) ** 1.6
@@ -1502,6 +1516,92 @@ def sideburn_z(th, P):
     sb = P["sideburn"]
     f = (abs(th) - sb["from"]) / (sb["to"] - sb["from"])
     return sb["low"] + (hairline_z(abs(th), P) - sb["low"]) * min(abs(f - 0.66) / (0.66 if f < 0.66 else 0.34), 1.0) ** 1.4
+
+
+def build_cap(body, P):
+    """A baseball cap: a crown of six panels a little off the head, from a line over the ears to the button on top,
+    and a curved brim in front. P["cap"]: color, back (the colour of the sides and back), brim (its length), off."""
+    c = P.get("cap")
+    if not c:
+        return []
+    bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    n, m = 48, 12
+    rim_a, rim_z = (0.0, 0.7, 1.3, 1.9, 2.5, math.pi), c.get("rim", (1.716, 1.708, 1.682, 1.660, 1.652, 1.650))
+    o = Vector((0, -0.012, 1.655))
+
+    def dirn(th, el):
+        return Vector((math.sin(th) * math.cos(el), -math.cos(th) * math.cos(el), math.sin(el)))
+
+    def surf(th, el):
+        q = bvh.ray_cast(o, dirn(th, el))[0]
+        return (q - o).length if q is not None else 0.09
+    cols = []
+    for i in range(n):
+        th = 2 * math.pi * i / n - math.pi
+        zr = float(np.interp(abs(th), rim_a, rim_z))
+        el0 = 0.0
+        for k in range(80):                                       # (where the rim crosses this side of the head)
+            el0 = math.radians(-20 + k)
+            if (o + dirn(th, el0) * surf(th, el0)).z >= zr:
+                break
+        col = []
+        for j in range(m):
+            t = j / (m - 1)
+            el = el0 + (math.radians(89) - el0) * t
+            r = surf(th, el) + c.get("off", 0.012) + 0.002 * math.sin(math.pi * t)
+            col.append(o + dirn(th, el) * r)
+        cols.append(col)
+    # two pieces, each a grid of shared vertices (so it shades smooth): the front panels and the sides and back
+    ft = c.get("frontTo", 1.15)
+    fr = [i for i in range(n) if abs(2 * math.pi * (i + 0.5) / n - math.pi) < ft]
+    bk = [i for i in range(fr[-1] + 1, n)] + [i for i in range(0, fr[0])]
+
+    def piece(idx, name, color):
+        ids = idx + [(idx[-1] + 1) % n]
+        v = [q for i in ids for q in cols[i]]
+        f = [(a_ * m + j, (a_ + 1) * m + j, (a_ + 1) * m + j + 1, a_ * m + j + 1) for a_ in range(len(ids) - 1) for j in range(m - 1)]
+        return plain_mesh(name, v, f, color, 0.8)
+    parts = [piece(fr, "gorra", c["color"])]
+    if bk:
+        parts.append(piece(bk, "gorra-lados", c.get("back", c["color"])))
+    # the button on top
+    top = cols[0][-1]
+    v, f = box(top + Vector((0, 0, 0.002)), 0.005, 0.005, 0.002)
+    parts.append(plain_mesh("gorra-boton", v, f, c.get("back", c["color"]), 0.7))
+    # the brim: from the front of the rim, out and a little down, its sides curved down
+    L, W_ = c.get("brim", 0.072), c.get("brimW", 0.80)
+    rows, nb = [], 21
+    for i in range(nb):
+        th = W_ * (2 * i / (nb - 1) - 1)
+        zr = float(np.interp(abs(th), rim_a, rim_z))
+        el0 = 0.0
+        for k in range(80):
+            el0 = math.radians(-20 + k)
+            if (o + dirn(th, el0) * surf(th, el0)).z >= zr:
+                break
+        root = o + dirn(th, el0) * (surf(th, el0) + c.get("off", 0.012) - 0.001)
+        out = Vector((root.x, root.y - o.y, 0)).normalized()
+        span = L * max(1 - (th / W_) ** 2, 0.0) ** 0.5
+        row = []
+        for k in range(6):
+            u = k / 5
+            row.append(root + out * span * u + Vector((0, 0, -0.016 * u * span / L - 0.020 * (th / W_) ** 2 * u)))
+        rows.append(row)
+    v, f = [], []
+    for th_row in rows:
+        for q in th_row:
+            v += [q, q - Vector((0, 0, 0.003))]
+    for i in range(nb - 1):
+        for k in range(5):
+            a, b = (i * 6 + k) * 2, ((i + 1) * 6 + k) * 2
+            f += [(a, a + 2, b + 2, b), (a + 1, b + 1, b + 3, a + 3)]
+    for i in range(nb - 1):                                       # (the brim's outer edge)
+        a, b = (i * 6 + 5) * 2, ((i + 1) * 6 + 5) * 2
+        f.append((a, b, b + 1, a + 1))
+    parts.append(plain_mesh("visera", v, f, c.get("brimColor", c["color"]), 0.75))
+    for q in parts:
+        rigid(q, "Head")
+    return parts
 
 
 def build_headband(hair, P):
@@ -4389,6 +4489,56 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0012, -0.0034), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0014, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
+    "gohageneis": dict(base="hombre", src="Gohageneis 2.jpg", armX=0.235, muscle=0.006, skin=0xb27a5a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.96, eyeBack=0.0006, lidsOver=True,
+                       lowerFace=0.0090, gazeUp=3.0, smile=1.0, teeth=(0.0046, 0.0105), openW=0.038, teethW=0.0315, mouthR=0.055, bagW=0.038, slitZ=1.5770, smileCurve=0.0060, lipW=0.034, lipUp=0.0040, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8e5048, lipAlpha=0.35,
+                       browColor=0x15100c, browArch=0.9, browPeak=1.0, browY=0.0150, browThick=0.0034, browIn=0.0190, browOut=0.0580, browTail=0.0050, browNoise=0.2, browSoft=0.0018, browAlpha=0.90, lashW=0.0018,
+                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.20, foldOut=0.016, crow=0.05, stubble=0.06, beardColor=0x2a1e18, blush=0.06, blushColor=0xa85a48,
+                       # short black hair, all but the sides and nape under a blue cap with red sides
+                       hair="corto", hairColor=0x110e0c, short=dict(top=0.006, side=0.004, front=0.002, tuck=0.020, cap=0.62, n=0), scalpSoft=0.008,
+                       hairline=[(0.0, 1.738), (0.4, 1.736), (0.7, 1.718), (0.95, 1.690), (1.10, 1.640), (1.25, 1.648), (1.55, 1.650), (1.75, 1.630), (3.1416, 1.585)],
+                       cap=dict(color=0x2a4fb6, back=0xc8262c, brimColor=0x2a4fb6, brim=0.075, off=0.007, frontTo=1.05, rim=(1.700, 1.690, 1.664, 1.640, 1.630, 1.628)),
+                       tee=dict(color=0xf2f2ef, rough=0.85, neckFront=1.478, neckBack=1.520, sleeve=1.29, hem=0.905, ease=0.010, slope=0.10),
+                       shorts=dict(color=0xd02a2a, hem=0.50, flare=0.020, notch=0.0), shoes=0xf2f2f2,
+                       face=[
+                           # a long, lean face: high cheekbones, hollow cheeks, a narrow strong chin
+                           ("move", "cheek", (0.014, 0.03, 0.012), (0.0030, -0.0030, 0.0030), (0.012, 0.004, 0.006)),
+                           ("move", "cheek", (0.016, 0.03, 0.014), (-0.0030, 0.0015, 0.0), (0.006, 0.010, -0.024)),
+                           ("scale", "jaw", (0.05, 0.08, 0.05), (0.96, 1.0, 1.0), (-0.062, 0, 0)),
+                           ("move", "chin", (0.014, 0.02, 0.012), (0, -0.0025, -0.003)),
+                           # a broad nose with a round tip
+                           ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.14, 1.0, 1.02), (0, 0.004, 0)),
+                           ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
+                           # a wide laugh
+                           ("scale", "mouth", (0.040, 0.025, 0.016), (1.22, 1.0, 1.0)),
+                           ("move", "corner", (0.009, 0.013, 0.008), (0.0020, 0.003, 0.0045)),
+                           # eyes narrowed by the laugh
+                           ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0056), (0, -0.01, -0.0108)),
+                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0035), (0, -0.008, 0.0085)),
+                       ]),
+    "goluis": dict(base="hombre", src="goluis 2.jpg", armX=0.24, robust=0.012, skin=0xc8936f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.95, eyeBack=0.0006, lidsOver=True,
+                   lowerFace=0.0060, gazeUp=0.0, smile=0.0, lipW=0.036, lipUp=0.0058, lipLo=0.0095, lipColor=0xa8645c, lipAlpha=0.45,
+                   browColor=0x120e0c, browArch=0.6, browPeak=1.0, browY=0.0140, browThick=0.0042, browIn=0.0175, browOut=0.0600, browTail=0.0045, browNoise=0.2, browSoft=0.0016, browAlpha=0.95, lashW=0.0020,
+                   irisDeg=30, eyeWhite=(0.80, 0.76, 0.72), stubble=0.10, beardColor=0x201812, goatee=0.82, goateeLow=1.546, blush=0.08, blushColor=0xb8685a, earring=True, earringColor=0xc8ccd4,
+                   # a skin fade at the sides, the top dark and spiky
+                   hair="corto", hairColor=0x15110e, hairRough=0.55, short=dict(top=0.026, side=0.0018, front=0.010, tuck=0.012, cap=0.30, n=900, seed=9, over=-0.010), scalpSoft=0.006, fade=dict(low=1.600, high=1.705, alpha=0.80),
+                   hairline=[(0.0, 1.742), (0.4, 1.740), (0.65, 1.728), (0.85, 1.712), (1.05, 1.700), (1.30, 1.700), (1.60, 1.698), (2.2, 1.690), (3.1416, 1.686)],
+                   tee=dict(color=0xeee8e0, rough=0.9, vneck=1.405, vslope=1.15, neckBack=1.515, sleeve=1.265, hem=0.880, ease=0.016, slope=0.08,
+                            polo=dict(smooth=9, buttons=(1.440, 1.405))),
+                   shorts=dict(color=0x33384a, hem=0.075, flare=0.012, notch=0.0), shoes=0xe8e8e8,
+                   face=[
+                       # a broad, full face: a wide jaw and round cheeks, a short neck
+                       ("scale", "jaw", (0.05, 0.08, 0.05), (1.10, 1.0, 1.0), (-0.062, 0, 0)),
+                       ("move", "jaw", (0.026, 0.045, 0.03), (0.0030, -0.002, -0.002)),
+                       ("move", "cheek", (0.018, 0.03, 0.016), (0.0040, -0.0040, 0.0010)),
+                       ("move", "chin", (0.018, 0.02, 0.014), (0, -0.0020, -0.002)),
+                       # a straight broad nose
+                       ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.12, 1.0, 1.0), (0, 0.004, 0)),
+                       # full lips, the mouth a little pouting
+                       ("move", "mouth", (0.016, 0.012, 0.008), (0, -0.0015, 0)),
+                       # heavy lids: a calm, half-closed look
+                       ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0040), (0, -0.008, 0.0085)),
+                       ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0008, 0.0015), (0, -0.01, -0.0108)),
+                   ]),
     "karen": dict(base="mujer", src="amahuz_karen.jpg (izquierda)", armX=0.23, skin=0xc08865, eyes=0x2a1c12, eyeScale=0.96, eyeBack=0.0005,
                   gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0062), openW=0.029,
                   browColor=0x1c120e, browArch=0.95, browPeak=1.2, browInner=0.0026, lashW=0.0006, blush=0.14, frill=False, strapArm=0.5, strapIn=0.07, strapOut=0.108, irisDeg=42, smileCurve=0.0065, bodyDecimate=0.65, browThick=0.0019, browNoise=0.25, browSoft=0.0009,
@@ -4449,6 +4599,7 @@ def make(pid):
         if band:
             rigid(band, "Head")
             parts.append(band)
+    parts += build_cap(body, P)
     fl = build_flower(P)
     if fl:
         parts.append(fl)

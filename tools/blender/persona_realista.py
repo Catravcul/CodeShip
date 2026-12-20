@@ -2365,6 +2365,9 @@ def build_zip(land, cloth, t, h, tip):
     pcs.append((box(top + Vector((0, -0.0030, -0.004)), 0.0042, 0.0022, 0.0060), zc))
     if h.get("pull"):                                            # a big metal pull with a slot
         pc = h["pull"]
+        # (it hangs below the collar's tips, in front of the cloth all along its length)
+        hang = top.z - h.get("pullDrop", 0.016)
+        top = Vector((0, min(q.y for q in line if hang - 0.055 < q.z <= hang + 0.005) - 0.001, hang))
         pcs.append((box(top + Vector((0, -0.0058, -0.012)), 0.0022, 0.0010, 0.0070), pc))
         for dx in (-0.0040, 0.0040):
             pcs.append((box(top + Vector((dx, -0.0068, -0.031)), 0.0015, 0.0011, 0.0150), pc))

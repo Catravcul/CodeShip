@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { STAFF } from "@modules/sanctuary-one/data/site";
+import { WORKDAY } from "@modules/sanctuary-one/domain/motion";
+import { Caminos } from "./caminos";
+import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
+import { EDIFICIO_ESCUELA } from "./escuela";
+import { AREAS_SABANA, plazaSabana } from "./jornada-sabana";
+
+const CAMINOS = { centro: new Caminos(EDIFICIO_CENTRO), escuela: new Caminos(EDIFICIO_ESCUELA) } as const;
+
+describe("la jornada de los humanos en la sabana (Berón 2026-12-20)", () => {
+  it("cada sala tiene sitio para su aforo (1,2 m entre uno y otro) y se llega a cada sitio desde el pie del edificio", () => {
+    for (const a of AREAS_SABANA) {
+      const c = CAMINOS[a.edificio];
+      const ps = c.plazas(a.piso, a.aforo);
+      expect(ps.length, `${a.id}: ${ps.length} sitios de ${a.aforo}`).toBe(a.aforo);
+      // The first and the last place (the others are on the same floor, in the same ring).
+      for (const p of [ps[0]!, ps[ps.length - 1]!]) expect(c.ruta(c.pie, p), `${a.id}: sin camino`).toBeDefined();
+    }
+  });
+
+  it("cada humano, cada día y en cada actividad de su día, tiene su sitio, y nadie comparte el mismo", () => {
+    for (let dia = 0; dia < 10; dia++)
+      for (const [, act] of WORKDAY) {
+        const usados = new Set<string>();
+        for (const id of STAFF) {
+          const p = plazaSabana(id, act, dia);
+          expect(p.hueco, `${id} ${act} día ${dia}`).toBeLessThan(p.area.aforo);
+          const k = `${p.area.id}:${p.hueco}`;
+          expect(usados.has(k), `${id} y otro en ${k} (${act}, día ${dia})`).toBe(false);
+          usados.add(k);
+        }
+      }
+  });
+
+  it("entrenan en el centro de entrenamiento y estudian y trabajan en la escuela", () => {
+    for (const id of STAFF) {
+      expect(plazaSabana(id, "entrenamiento", 3).area.edificio, id).toBe("centro");
+      if (id !== "Sadhguru") expect(plazaSabana(id, "tareas", 3).area.edificio, id).toBe("escuela");
+    }
+  });
+});

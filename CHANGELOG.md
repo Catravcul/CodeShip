@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-20
+- **Los humanos en la sabana recreada, con su jornada** (Berón: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?»): los 33 del santuario 1 entrenan en el centro de entrenamiento (yoga, meditación, fuerza, artes marciales), trabajan y estudian en la escuela, comen en la plataforma y duermen en el área de descanso, cada día en otra sala; corren por las escaleras, rampas y puentes de verdad de cada edificio. Mapa: «Personajes». [sabana-lengai.md](docs/design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20)
+
 ## 2026-12-19
 - **La escuela de la sabana: el Centro de Formación Intelectual** (Berón: «el siguiente es una escuela también para la sabana, se debe crear al detalle»): tres árboles vivos con recepción, química, física e ingeniería, invernadero de biología, biblioteca, terrazas y observatorio con su telescopio, a los que se sube andando. Lo común a los edificios-árbol pasa a `edificio_arbol.py` y `domain/edificio-arbol.ts`. [sabana-lengai.md](docs/design/sabana-lengai.md#la-escuela-el-segundo-edificio-árbol-2026-12-19)
 - **Guía para crear edificios-árbol** (Berón: «para que el siguiente edificio se pueda crear a la perfección y eficientemente»): plan por fases, reglas y lecciones del centro de entrenamiento, con un visor del modelo y un corredor de pruebas sin npm. [docs/edificios-arbol](docs/edificios-arbol/README.md)

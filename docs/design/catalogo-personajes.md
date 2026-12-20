@@ -39,11 +39,12 @@ pedírselas si no se tienen.
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks` |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks`; corto y liso: `short` (`top`, `side` y `front` volumen, `long` y `longSide` largo del mechón, `messy` desorden, `from` de dónde nace) |
+| Bigote y barba | `moustache` bigote fino, `stubble` sombra de afeitado, `beardColor` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
 | Color de la cara | `skin`, `blush` y `blushR` (fuerza y tamaño del rubor), `rosy` (nariz, boca y barbilla) |
 | Ropa más ancha o más ajustada | en `tee`: `ease`, `slope` (vuelo hacia abajo), `sleeveEase` |
-| Complexión | `robust`, `muscle` |
+| Complexión | `robust`, `muscle` (negativo: brazos y hombros más delgados) |
 
 ## Fichas
 
@@ -66,7 +67,7 @@ pedírselas si no se tienen.
 - **Supuesto:** el pantalón largo, cuántos botones lleva el chaleco y las puntas de su bajo.
 - **Queda:** un pliegue de la cremallera al levantar la rodilla; zapatos.
 
-### Alicita — tercera versión (2026-12-20), falta el visto bueno de Berón
+### Alicita — así de momento, a la espera de más referencias (2026-12-20, tercera versión)
 
 - **Lleva:** pelo negro largo y suelto, peinado hacia atrás desde la frente (se ve cómo nace cada mechón), con diadema, patillas delante de las orejas y cubriendo la nuca; cejas
   onduladas, frente alta y ancha, mejillas coloradas, sonrisa amplia con dientes y pendientes plateados que cuelgan.
@@ -76,5 +77,13 @@ pedírselas si no se tienen.
 - **Supuesto:** el color de la diadema (negra y fina, en la foto no se distingue), el pantalón, los zapatos y la cara de
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
+
+### Amykhuz — primera versión, espera las correcciones de Berón (2026-12-20)
+
+- **Lleva:** pelo corto y liso, oscuro, que sube desde la frente y cae a los lados hasta el alto de las orejas; cejas rectas y
+  más gruesas por dentro, nariz larga y recta, labios finos en media sonrisa y bigote fino. Polo azul marino con cuello y
+  dos botones, pantalón oscuro, pulsera-reloj negra en la muñeca derecha y bolso de camuflaje marrón cruzado al lado izquierdo.
+- **Supuesto:** el perfil y la nuca (la única foto es casi de frente), el tamaño del bolso y los zapatos.
+- **Queda:** el cuello del polo hace una esquina detrás de la oreja; zapatos.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

@@ -115,9 +115,11 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Pantalón corto deportivo, abierto al costado; con `hem` bajo la rodilla, pantalón largo | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
 | Cadena con cruz, o de bolitas sin cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja), `beads` (colores), `under` (bajo la ropa) |
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
-| Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`, altura sobre la muñeca, color) |
+| Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`/`pulsera-reloj`, altura sobre la muñeca, color) |
 | Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
 | Chaqueta acolchada de dos colores, con cuello alto abierto, cremallera y camiseta debajo | `build_tee` + `jacket_panels`, `build_undershirt`, `build_collar`, `build_zip` | `tee`: `sleeve` (hasta la muñeca, 0,918), `jacket` (`color2`, `yoke` altura de la costura, `quilt`, `puff`, `label`, `under`: una capa o una lista, de dentro afuera; con `hood` en vez de `collar` es un impermeable con capucha, y `rough` le da el brillo), `collar` (`high`, `color`, `zip`) |
+| Polo: cuello doblado con dos picos, tapeta y botones | `build_tee` + `build_polo` | `tee`: `vneck` (punta del cuello), `polo` (`buttons` alturas, `button` color, `placket` largo de la tapeta, `color`) |
+| Bolso cruzado con correa y cremallera | `build_bag`, `camo_image` | `bag`: `side` (1 cadera izquierda, −1 derecha), `size`, `camo` (colores del camuflaje), `strap`, `w` |
 | Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
 
 Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el

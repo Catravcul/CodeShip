@@ -821,6 +821,12 @@ def paint_skin(body, eyes, P):
         if fields is not None:
             beard = beard * (1 - np.clip(fields[..., 0] * 1.5 + fields[..., 1], 0, 1))
         over(beard * (0.6 + 0.4 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x4a3a34), P["stubble"])
+    if P.get("moustache"):
+        # a thin, sparse moustache: two arcs over the lip, denser towards the corners, and a shade under the lower lip
+        arc = mz + P.get("moustY", 0.0115) - 0.0075 * np.clip((AX - 0.006) / 0.024, 0, 1.2) ** 1.6
+        m_ = soft(np.abs(Z - arc) - 0.0022, 0.0030) * soft(AX - 0.028, 0.006) * (0.45 + 0.55 * np.clip(AX / 0.018, 0, 1)) * (Y < my + 0.03)
+        tuft = 0.45 * np.exp(-(X / 0.006) ** 2 - ((Z - (mz - 0.0165)) / 0.003) ** 2) * front
+        over((m_ + tuft) * (0.5 + 0.5 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x3a261e), P["moustache"])
     if (P.get("skirt") or {}).get("layered"):
         # shorts under the short skirt, for when a leg goes up
         shorts = soft(0.72 - Z, 0.004) * soft(Z - 1.06, 0.004) * (AX < 0.185)
@@ -835,9 +841,9 @@ def paint_skin(body, eyes, P):
         grid = np.linspace(-math.pi, math.pi, 721)
         hz = np.interp(th, grid, [hairline_z(a, P) for a in grid])
         rough = 0.004 * (np.sin(th * 41 + Z * 300) + np.sin(th * 97 - Z * 190)) * 0.5 if P.get("curls") else 0.0
-        if P.get("swept"):
+        if P.get("swept") or P.get("short"):
             rough = -0.0015 + 0.0016 * (np.sin(th * 143 + 9 * np.sin(th * 11)) + np.sin(th * 251 + 2)) * (np.abs(th) < 1.2)
-        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") or P.get("swept") else 0.006) * (Z > 1.55)
+        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") or P.get("swept") or P.get("short") else 0.006) * (Z > 1.55)
         if P.get("sideburn"):
             lo = np.interp(th, grid, [sideburn_z(a, P) for a in grid])
             sb = P["sideburn"]
@@ -1251,6 +1257,89 @@ def curls(bvh, P):
     return verts, faces, uvs
 
 
+def short_lift(q, hz, P):
+    """How far short hair stands off the scalp at q (a point of the scalp): little at the edge, full on top."""
+    s_ = P["short"]
+    edge = smoothstep(hz - 0.002, hz + s_.get("tuck", 0.030), q.z)
+    top = smoothstep(1.695, 1.765, q.z)
+    front = smoothstep(0.03, -0.08, q.y)
+    side = s_.get("side", 0.014)
+    return 0.0015 + edge * (side + (s_.get("top", 0.024) - side) * top + s_.get("front", 0.006) * top * front)
+
+
+def short_hair(bvh, P):
+    """Short straight hair: locks over the cap that start from a point in front ("from"), go up and back over the top
+    and fall at the sides and behind, the ends free over the ears."""
+    s_ = P["short"]
+    rng = np.random.default_rng(s_.get("seed", 4))
+    src = Vector(s_.get("from", (0.006, -0.165, 1.700)))
+    n, steps = s_.get("n", 700), 7
+    verts, faces, uvs = [], [], []
+    made = tries = 0
+    while made < n and tries < n * 20:
+        tries += 1
+        th = (tries * 0.5698403 * 2 * math.pi + 0.3 * rng.random()) % (2 * math.pi) - math.pi
+        el = math.asin(min(0.999, 1.0 - 1.68 * ((tries * 0.7548777) % 1.0)))
+        d = Vector((math.sin(th) * math.cos(el), -math.cos(th) * math.cos(el), math.sin(el)))
+        hit, nrm, _, _ = bvh.ray_cast(HEAD_C, d)
+        hz = hairline_z(th, P)
+        if made < s_.get("edge", 190) and hit is not None and abs(th) < 0.95:
+            # first a row along the forehead's hairline, so the hair is seen to be born there
+            d = Vector((hit.x, hit.y, hz + 0.001 + 0.010 * rng.random() ** 2)) - HEAD_C
+            hit, nrm, _, _ = bvh.ray_cast(HEAD_C, d.normalized())
+            d = d.normalized()
+        elif made < s_.get("edge", 190):
+            continue
+        if hit is None or hit.z < hz + 0.0005 or hit.z < 1.560:
+            continue
+        made += 1
+        nrm = d
+        side = min(1.0, smoothstep(0.50, 0.88, abs(nrm.x)) + smoothstep(0.35, 0.85, nrm.y))
+        turn = s_.get("messy", 0.22) * (rng.random() - 0.5) * 2
+        size = (s_.get("long", 0.060) * (1 - side) + s_.get("longSide", 0.042) * side) * (0.8 + 0.4 * rng.random())
+        up = 0.80 + 0.34 * rng.random()
+        row, b, h_ = [], hit.copy(), 0.0
+        for r in range(steps):
+            o = (b - HEAD_C).normalized()
+            t = r / (steps - 1)
+            a = math.atan2(b.x, -(b.y - HEAD_C.y))
+            here = short_lift(b, hairline_z(a, P), P) * up
+            h_ = max(here, h_ * 0.90)                            # (past the edge it keeps most of its height)
+            row.append(b + o * (h_ * (0.62 + 0.38 * smoothstep(0, 0.35, t)) + 0.0010))
+            sd = min(1.0, smoothstep(0.50, 0.88, abs(o.x)) + smoothstep(0.35, 0.85, o.y))
+            go = (b - src).normalized() * (1 - 0.9 * sd) + Vector((0, s_.get("sweep", 0.15) * sd, -1.0 * sd))
+            go = go - o * go.dot(o)
+            go = go.normalized() if go.length > 1e-5 else Vector((0, 1, 0))
+            go = go * math.cos(turn) + o.cross(go) * math.sin(turn)
+            nxt = b + go * (size / (steps - 1))
+            if nxt.z < hairline_z(math.atan2(nxt.x, -(nxt.y - HEAD_C.y)), P) - s_.get("over", 0.010) * (0.4 + rng.random()):
+                break                                            # (the ends stop a little past the edge)
+            q = bvh.ray_cast(HEAD_C, (nxt - HEAD_C).normalized())[0]
+            b = q.copy() if q is not None else nxt
+        if len(row) < 4:
+            continue
+        ls = np.linspace(0, len(row) - 1, steps)
+        row = [row[int(k)].lerp(row[min(int(k) + 1, len(row) - 1)], float(k) - int(k)) for k in ls]
+        for _ in range(2):
+            row = [row[0]] + [(row[i - 1] + row[i] * 2 + row[i + 1]) / 4 for i in range(1, steps - 1)] + [row[-1]]
+        w = s_.get("w", 0.0030) * (0.7 + 0.6 * rng.random())
+        base, shift = len(verts), rng.random() * P_UREP * 0.4
+        for r, v in enumerate(row):
+            t_ = (row[min(r + 1, steps - 1)] - row[max(r - 1, 0)]).normalized()
+            o = (v - HEAD_C).normalized()
+            across = t_.cross(o).normalized()
+            k = r / (steps - 1)
+            wid = w * min(1.0, 0.45 + k * 2.2) * (1 - 0.92 * smoothstep(0.55, 1.0, k))
+            for c in (-1, 0, 1):
+                verts.append(v + across * wid * c - o * (0.0016 * abs(c)))
+                uvs.append((shift + (c + 1) * 0.05, 1 - k))
+        for r in range(steps - 1):
+            for c in range(2):
+                a = base + r * 3 + c
+                faces.append((a, a + 1, a + 4, a + 3))
+    return verts, faces, uvs
+
+
 def sideburn_z(th, P):
     """The low end of the hair in front of the ears, by the angle from the front: a soft point."""
     sb = P["sideburn"]
@@ -1315,6 +1404,8 @@ def build_hair(body, P):
     part = P.get("part")
 
     def lift(hz, z, el, th):
+        if P.get("short"):
+            return 0.74 * short_lift(Vector((math.sin(th) * math.cos(el) * 0.08, -math.cos(th) * math.cos(el) * 0.10 - 0.012, z)), hz, P)
         if P.get("curls"):
             # cropped at the sides, full and lumpy on top
             up = smoothstep(P.get("curlLow", 1.705) - 0.012, P.get("curlLow", 1.705) + 0.035, z)
@@ -1357,8 +1448,8 @@ def build_hair(body, P):
     if P.get("combed"):
         verts, faces, uvs = combed_hair(bvh, P)
 
-    elif P.get("curls"):
-        v2, f2, uv2 = curls(bvh, P)
+    elif P.get("curls") or P.get("short"):
+        v2, f2, uv2 = curls(bvh, P) if P.get("curls") else short_hair(bvh, P)
         b_ = len(verts)
         verts += v2
         faces += [tuple(x + b_ for x in f) for f in f2]
@@ -2357,6 +2448,188 @@ def join_parts(parts):
     return verts, faces
 
 
+def disc(c, n, r, h, m=14):
+    """A small round button at c, facing n."""
+    u = n.cross(Vector((0, 0, 1))).normalized()
+    v = u.cross(n).normalized()
+    rows = [(1.0, 0.0), (1.0, h * 0.7), (0.82, h), (0.66, h * 0.65), (0.0, h * 0.65)]
+    vs = [c + n * h_ + (u * math.cos(a) + v * math.sin(a)) * r * q for q, h_ in rows for a in np.linspace(0, 2 * math.pi, m, endpoint=False)]
+    fs = [(j * m + a, j * m + (a + 1) % m, (j + 1) * m + (a + 1) % m, (j + 1) * m + a) for j in range(len(rows) - 1) for a in range(m)]
+    return vs, fs
+
+
+def build_polo(body, cloth, P):
+    """A polo shirt's collar, folded over all round the neck with its two points in front, and the buttoned placket."""
+    t = P["tee"]
+    c_ = t["polo"]
+    land = land_on([body, cloth])
+    tip = t["vneck"]
+    color = c_.get("color", t["color"])
+    us = [0, 0.25, 0.48, 0.72, 1.0]                               # 0 in front, 1 the nape
+    fold = [(0.004, -0.105, tip + 0.004), (0.040, -0.085, tip + 0.034), (0.066, -0.020, 1.516), (0.048, 0.042, 1.538), (0, 0.060, 1.542)]
+    edge = [(0.040, -0.115, tip - 0.040), (0.082, -0.085, tip - 0.006), (0.108, -0.012, 1.486), (0.076, 0.060, 1.504), (0, 0.085, 1.504)]
+    at = lambda tab, u: Vector([float(np.interp(u, us, [q[a] for q in tab])) for a in range(3)])
+    nu, nv = 33, 8
+    grid = np.zeros((2 * nu - 1, nv, 3))
+    for i in range(2 * nu - 1):
+        u = 1 - abs(-1 + i / (nu - 1))
+        sg = -1 if i < nu - 1 else 1
+        F, E = at(fold, u), at(edge, u)
+        out = Vector((F.x, F.y - 0.005, 0)).normalized() if F.length else Vector((0, 1, 0))
+        d = (out + Vector((0, 0, 0.35 + 0.5 * math.sin(math.pi * min(u * 1.2, 1))))).normalized()
+        grid[i, 0] = tuple(F - out * 0.004 + Vector((0, 0, -0.020)))     # the stand, inside
+        for j in range(1, nv):
+            v = (j - 1) / (nv - 2)
+            q = F.lerp(E, v)
+            on = land(q, d) + d * (0.0045 + 0.004 * math.sin(math.pi * v))
+            grid[i, j] = tuple(q.lerp(on, smoothstep(0.0, 0.45, v)))
+        grid[i, :, 0] *= sg
+    if c_.get("smooth", 4):
+        for _ in range(c_.get("smooth", 4)):
+            g2 = grid.copy()
+            g2[1:-1] = (grid[:-2] + 2 * grid[1:-1] + grid[2:]) / 4
+            m_ = nu - 1                                            # (the middle of the sweep is the nape; its two ends, the points)
+            grid = g2
+    verts = [tuple(q) for q in grid.reshape(-1, 3)]
+    faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
+    collar = plain_mesh("cuello", verts, faces, color, t.get("rough", 0.85), 0.0)
+    m = collar.modifiers.new("grosor", "SOLIDIFY")
+    m.thickness = 0.0026
+    select_only([collar], collar)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    with_skin(collar, body)
+    # the placket and its buttons
+    low = tip - c_.get("placket", 0.115)
+    zs = np.linspace(tip + 0.002, low, 14)
+    front_ = Vector((0, -1, 0))
+    line = [land(Vector((0, -0.1, float(z_))), front_) for z_ in zs]
+    sv, sf = [], []
+    for q in line:
+        for dx, dy in ((-0.0145, 0.0012), (-0.0135, -0.0024), (0.0135, -0.0024), (0.0145, 0.0012)):
+            sv.append(Vector((dx, land(Vector((dx, -0.1, q.z)), front_).y + dy, q.z)))
+    for i in range(len(line) - 1):
+        for k in range(3):
+            sf.append((i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4))
+    pcs = [((sv, sf), color)]
+    for z_ in c_.get("buttons", ()):
+        q, q1, q0 = (land(Vector((0, -0.1, z_ + e)), front_) for e in (0, 0.012, -0.012))
+        n_ = (q1 - q0).cross(Vector((1, 0, 0))).normalized()
+        n_ = -n_ if n_.y > 0 else n_
+        pcs.append((disc(q + n_ * 0.0040, n_, 0.0056, 0.0030), c_.get("button", 0xd8d4cc)))
+    placket = palette_mesh("tapeta", pcs, 0.7, 0.0)
+    with_skin(placket, cloth, 6)
+    return [collar, placket]
+
+
+def camo_image(colors, n=128, seed=3):
+    """Soft blotches of a few colours, one over another."""
+    rng = np.random.default_rng(seed)
+    img = np.empty((n, n, 4), np.float32)
+    img[:] = (*rgbv(colors[0]), 1)
+    y, x = np.mgrid[0:n, 0:n] / n * 2 * np.pi
+    for c in colors[1:]:
+        f = sum(np.sin(x * rng.integers(-5, 6) + y * rng.integers(-4, 5) + rng.random() * 6.3) / (1 + 0.3 * k) for k in range(9))
+        f = f + 0.5 * np.sin(x * 9 + 3 * np.sin(y * 4)) * np.sin(y * 8)
+        img[f > np.quantile(f, 0.76), :3] = rgbv(c)
+    im = bpy.data.images.new("camuflaje", n, n, alpha=False)
+    im.pixels.foreach_set(img.ravel())
+    im.pack()
+    return im
+
+
+def build_bag(body, cloth, P):
+    """A bag worn across the chest: the strap over one shoulder, the bag behind the opposite hip."""
+    g = P["bag"]
+    sg = g.get("side", 1)                                        # which hip it hangs by: 1 the left
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvhs = [BVHTree.FromObject(o, dg) for o in [body] + cloth]
+
+    def land(o, d, far=0.05):
+        best = None
+        for b in bvhs:
+            q = b.ray_cast(o + d * far, -d, 0.2)
+            if q[0] is not None and (best is None or q[3] < best[3]):
+                best = q
+        return best[0] if best else o
+    way = [((0.160, 0.060, 0.985), (0.9, 0.7, 0), 0.02), ((0.160, 0.0, 0.995), (1, 0, 0), 0.02), ((0.140, -0.070, 1.030), (0.6, -1, 0), 0.04), ((0.055, -0.10, 1.170), (0, -1, 0), 0.08),
+           ((-0.040, -0.10, 1.330), (0, -1, 0.1), 0.08), ((-0.086, -0.060, 1.440), (-0.1, -0.8, 0.6), 0.08), ((-0.098, -0.005, 1.480), (-0.1, 0, 1), 0.08), ((-0.086, 0.060, 1.440), (-0.1, 0.8, 0.5), 0.08),
+           ((-0.030, 0.10, 1.310), (0, 1, 0), 0.08), ((0.045, 0.10, 1.150), (0, 1, 0), 0.08), ((0.100, 0.10, 1.010), (0.3, 1, 0), 0.06)]
+    ks = np.linspace(0, len(way) - 1, 70)
+    mix = lambda f: np.stack([np.interp(ks, range(len(way)), [f(w)[a] for w in way]) for a in range(3)], 1)
+    O_, D_ = mix(lambda w: w[0]), mix(lambda w: w[1])
+    fa = np.interp(ks, range(len(way)), [w[2] for w in way])
+    pts, ds = [], []
+    for o, d, f in zip(O_, D_, fa):
+        d = Vector(d.tolist()).normalized()
+        pts.append(land(Vector(o.tolist()), d, float(f)) + d * 0.0055)
+        ds.append(d)
+    for _ in range(8):
+        pts = [pts[0]] + [(pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4 for i in range(1, len(pts) - 1)] + [pts[-1]]
+    w_ = g.get("w", 0.014)
+    sv, sf = [], []
+    for i, (q, d) in enumerate(zip(pts, ds)):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        a = t.cross(d).normalized()
+        for c in (-1, 1):
+            e = q + a * w_ * c
+            on = land(e, d, 0.03 if i < 12 else 0.06) + d * 0.0042
+            e = on if (on - e).dot(d) > 0 or (on - e).length < 0.012 else e
+            sv.append(Vector((e.x * sg, e.y, e.z)))
+    for i in range(len(pts) - 1):
+        sf.append((i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2))
+    strap = plain_mesh("correa", sv, sf, g.get("strap", 0x121212), 0.8, 0.0)
+    m = strap.modifiers.new("grosor", "SOLIDIFY")
+    m.thickness = 0.0022
+    select_only([strap], strap)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    with_skin(strap, cloth[0], 6)
+    # the bag: a soft box, flat against the back of the hip
+    W_, H_, D = g.get("size", (0.23, 0.20, 0.055))
+    n = Vector((0.42, 0.91, 0)).normalized()
+    u = Vector((n.y, -n.x, 0))
+    c = land(Vector((0.085, 0.10, 0.91)), n, 0.08) + n * (D / 2 + 0.004)
+    nx, nz = 13, 11
+    vs, uv, fs = [], [], []
+    for side in (1, -1):
+        for i in range(nx):
+            for j in range(nz):
+                a, b = 2 * i / (nx - 1) - 1, 2 * j / (nz - 1) - 1
+                k = max(abs(a), abs(b))
+                r_ = 1.0 / (abs(a) ** 8 + abs(b) ** 8) ** 0.125 * k if k > 0 else 1.0     # rounded corners
+                fat = (1 - k ** 5) ** 0.5
+                q = c + u * a * r_ * W_ / 2 + Vector((0, 0, 1)) * (b * r_ * H_ / 2 - 0.010 * (1 - a * a) * (b > 0) * b) + n * side * D / 2 * (0.10 + 0.90 * fat)
+                vs.append(Vector((q.x * sg, q.y, q.z)))
+                uv.append((0.5 + a * 0.5, 0.5 + b * 0.43))
+    for s_ in range(2):
+        for i in range(nx - 1):
+            for j in range(nz - 1):
+                q = s_ * nx * nz + i * nz + j
+                f = (q, q + 1, q + nz + 1, q + nz)
+                fs.append(f if s_ == 0 else f[::-1])
+    rim = [i * nz for i in range(nx)] + [(nx - 1) * nz + j for j in range(1, nz)] + [i * nz + nz - 1 for i in range(nx - 2, -1, -1)] + [j for j in range(nz - 2, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        fs.append((a, b, b + nx * nz, a + nx * nz))
+    bag = plain_mesh("bolso", vs, fs, 0x1a1614, 0.85, 0.0)
+    if g.get("camo"):
+        bag.data.materials.clear()
+        while bag.data.color_attributes:
+            bag.data.color_attributes.remove(bag.data.color_attributes[0])
+        l_ = bag.data.uv_layers.new(name="atlas")
+        for lp in bag.data.loops:
+            l_.data[lp.index].uv = uv[lp.vertex_index]
+        color_material(bag, "bolso", 0, 0.85, camo_image(g["camo"]))
+    rigid(bag, "Hips")
+    # its zip
+    pcs = []
+    for i in range(26):
+        a = -0.80 + 1.60 * i / 25
+        q = c + u * a * W_ / 2 + Vector((0, 0, H_ * 0.27)) + n * (D / 2 * (0.10 + 0.90 * (1 - max(abs(a), 0.54) ** 5) ** 0.5) + 0.0012)
+        pcs.append((box(Vector((q.x * sg, q.y, q.z)), 0.0032, 0.0016, 0.0012), g.get("zip", 0x6a6660)))
+    zip_ = palette_mesh("cremallera-bolso", pcs, 0.4, 0.4)
+    rigid(zip_, "Hips")
+    return [strap, bag, zip_]
+
+
 def build_necklace(body, cloth, P):
     """A chain around the neck, over the T-shirt, with a cross at its lowest point."""
     n = P["necklace"]
@@ -3005,6 +3278,22 @@ def wrist_watch(name, pts, out, color):
     return o
 
 
+def fitness_band(name, pts, out, color):
+    z = Vector((0, 0, 1))
+    line = hug(pts, z, 0.0005)
+    pieces = [(band(line, z, [(0, -0.0085), (0.0025, -0.0075), (0.0025, 0.0075), (0, 0.0085)]), color)]
+    q, n_ = max(line, key=lambda t: t[1].dot(out))
+    u = n_.cross(z).normalized()
+    for k, h0, h1, c in ((1.0, 0.0, 0.0085, color), (0.84, 0.0085, 0.0089, 0x0a0b0e)):
+        rim = []
+        for a in np.linspace(0, 2 * math.pi, 28, endpoint=False):
+            ca, sa = math.cos(a), math.sin(a)
+            r_ = 1 / (abs(ca) ** 5 + abs(sa) ** 5) ** 0.2
+            rim.append((q, (u * ca * 0.0105 + z * sa * 0.0185) * r_ * k))
+        pieces.append((band(rim, n_, [(1.0, h0), (1.0, h1 - 0.0008), (0.94, h1), (0.02, h1)]), c))
+    return palette_mesh(name, pieces, 0.35, 0.1)
+
+
 def hug(pts, axis, off, n=32):
     """The outline that wraps a set of points round an axis (their convex envelope), `off` outside them: (point,
     outward direction) pairs. Bracelets and rings follow it, so they neither sink in nor hang loose."""
@@ -3134,6 +3423,8 @@ def build_extras(body, W, co, P):
             o = planet_bracelet(n_, pts, out_)
         elif kind == "reloj":
             o = wrist_watch(n_, pts, out_, color)
+        elif kind == "pulsera-reloj":
+            o = fitness_band(n_, pts, out_, color)
         elif kind == "banda":
             o = hug_ring(n_, pts, (0, 0, 1), 0.0005, [(0, -0.0075), (0.0025, -0.006), (0.0025, 0.006), (0, 0.0075)], color, 0.6)
         elif kind == "cuentas":
@@ -3189,6 +3480,10 @@ def dress(body, P):
         parts += build_hood(body, o, P)
     if (P.get("tee") or {}).get("collar"):
         parts += build_collar(body, o, P)
+    if (P.get("tee") or {}).get("polo"):
+        parts += build_polo(body, o, P)
+    if P.get("bag"):
+        parts += build_bag(body, [q for q in parts if q.name.startswith(("camiseta", "pantal"))][::-1], P)
     if P.get("necklace"):
         parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], P))
     if P.get("charms"):
@@ -3299,6 +3594,39 @@ PERSONAS = {
                         # small eyes, narrowed by the smile
                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0064), (0, -0.01, -0.0108)),
                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0016), (0, -0.008, 0.0085)),
+                    ]),
+    "amykhuz": dict(base="hombre", src="amahuz_karen.jpg (derecha)", armX=0.235, muscle=-0.006, skin=0xdba588, eyes=0x3a2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0009, lidsOver=True,
+                    lowerFace=0.0150, gazeUp=4.0, smile=0.4, lipCurve=0.0030, lipW=0.0325, lipUp=0.0044, lipLo=0.0066, lipColor=0xa8625a, lipAlpha=0.42, seam=0.0, blush=0.14, blushColor=0xc87058,
+                    # straight brows, thick and dark at the inner end
+                    browColor=0x2a1b14, browArch=0.75, browPeak=1.0, browY=0.0150, browTail=0.0060, browThick=0.0034, browIn=0.0185, browOut=0.0620, browFade=0.007, browNoise=0.25, browAlpha=0.85, lashW=0.0024, lashOut=0.25, irisDeg=33, pupilDeg=12,
+                    moustache=0.50, stubble=0.05,
+                    hair="corto", hairColor=0x21160f, short=dict(top=0.026, side=0.019, front=0.008, longSide=0.034, n=1650, messy=0.34), scalpSoft=0.010,
+                    hairline=[(0.0, 1.737), (0.20, 1.736), (0.40, 1.733), (0.55, 1.728), (0.68, 1.715), (0.78, 1.690), (0.88, 1.660), (0.98, 1.640), (1.12, 1.633),
+                              (1.24, 1.645), (1.35, 1.662), (1.50, 1.664), (1.64, 1.632), (1.85, 1.590), (2.1, 1.572), (3.1416, 1.566)],
+                    tee=dict(color=0x151c33, rough=0.85, vneck=1.456, vslope=1.15, neckBack=1.508, sleeve=1.265, hem=0.895, ease=0.012, polo=dict(smooth=9, buttons=(1.440, 1.380))),
+                    shorts=dict(color=0x18191d, hem=0.075, flare=0.012, notch=0.0), shoes=0x2a2a2e, bodyDecimate=0.65,
+                    bracelets=[("Right", "pulsera-reloj", 0.034, 0x15161a)],
+                    bag=dict(camo=(0x1a1614, 0x2c2a20, 0x4a3a2c, 0x5e4a38)),
+                    face=[
+                        # a long oval face with a soft square jaw
+                        ("move", "jaw", (0.026, 0.045, 0.030), (-0.0020, 0, 0.0)),
+                        # almond eyes, open and calm
+                        ("move", "eye", (0.012, 0.02, 0.004), (0, -0.0008, 0.0016), (0, -0.01, -0.0105)),
+                        ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0006, -0.0018), (0, -0.008, 0.0085)),
+                        ("move", "eye", (0.0050, 0.02, 0.005), (0.0018, 0, 0), (0.0145, 0, 0)),
+                        ("move", "eye", (0.0050, 0.02, 0.005), (-0.0014, 0, -0.0004), (-0.0135, 0, 0)),
+                        ("move", "cheek", (0.016, 0.02, 0.009), (0, -0.0022, 0.0), (-0.006, 0, 0.012)),
+                        # a long straight nose with a slim bridge and a round tip
+                        ("move", "bridge", (0.007, 0.02, 0.016), (0, -0.0024, 0), (0, 0, -0.006)),
+                        ("scale", "nose_tip", (0.011, 0.012, 0.009), (1.04, 1.0, 1.0), (0, 0.004, 0)),
+                        ("move", "nose_tip", (0.020, 0.030, 0.013), (0, 0, -0.0045)),
+                        ("move", "ala", (0.006, 0.012, 0.008), (-0.0014, 0, 0)),
+                        # thin lips, the mouth at rest with the corners slightly up
+                        ("scale", "mouth", (0.036, 0.02, 0.012), (1.02, 1.0, 0.90)),
+                        ("move", "mouth", (0.040, 0.02, 0.010), (0, 0, 0.0026)),
+                        # the chin narrow and round
+                        ("move", "chin", (0.020, 0.03, 0.014), (-0.0035, 0, 0), (0.034, 0.012, -0.004)),
+                        ("move", "corner", (0.009, 0.014, 0.007), (0.0016, 0.0010, 0.0048)),
                     ]),
     "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
                    gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,

@@ -18,6 +18,7 @@ import { CentroEntrenamiento, Escuela } from "./adapters/three/centro-entrenamie
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
 import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
+import { PersonasLengai } from "./lengai-personas";
 import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
 import { Hierba, acaciasArte, baobabArte, charcaArte, detalleSeccion, discoSol, hogaresArte, kopjesArte, lejosArte, madrigueraArte, sueloArte, termiterosArte, volcanArte } from "./adapters/three/lengai-arte";
 
@@ -129,6 +130,10 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   const escuela = new Escuela(centro);
   scene.add(escuela.root);
   const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA];
+  // --- The sanctuary's humans, on their jornada in the two tree-buildings (Berón 2026-12-20; lengai-personas.ts). ---
+  const personas = new PersonasLengai(hora);
+  scene.add(personas.root);
+  let dia = 0;
 
   // --- The barrier: the savanna's own storm (Berón 17:34, the pole: «la barrera debería ser la ventisca»), the dust storm
   // at the edge (protecciones.ts LIMITE_LENGAI): it pushes her back harder the nearer she gets and never lets her reach
@@ -197,7 +202,9 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
-      hora = (hora + (24 * dt) / S1_DAY_REAL_S) % 24;
+      const h = hora + (24 * dt) / S1_DAY_REAL_S;
+      if (h >= 24) dia++;
+      hora = h % 24;
       cielo.update(hora, o.camera);
       solAhora = solReal(hora, LENGAI.lat, estacion.declinacion);
       o.camera.getWorldPosition(cam);
@@ -208,6 +215,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       dragon.update(t, solV, cam);
       centro.frame(solAhora.altura);
       escuela.frame(solAhora.altura);
+      personas.frame(dt, hora, dia, cam);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.03 - NIEBLA) * calima;
@@ -232,7 +240,11 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     },
     linea: () =>
       `Sabana · ${seccion.nombre} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : nombreLugar[lugar(paseo.x, paseo.z, opciones())]} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
-    sitios: () => SITIOS,
+    sitios: () => [
+      ...SITIOS,
+      // Each human, where they are now (Ir: beside them).
+      ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
+    ],
     ir(id: string) {
       const e = ESTACIONES_LENGAI.find((q) => `estacion:${q.id}` === id);
       if (e) {
@@ -254,6 +266,26 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         paseo.poner(x, z, Math.atan2(-(c.x - x), -(c.z - z)));
         paseo.y = 260;
         paseo.pitch = Math.atan2(c.y - 260, Math.hypot(c.x - x, c.z - z));
+        return;
+      }
+      if (id.startsWith("persona:")) {
+        const p = personas.lista().find((q) => q.nombre === id.slice(8));
+        if (!p) return;
+        // A few steps from them towards the middle of where they are, looking at them, on their floor.
+        const d = Math.hypot(p.mira.x - p.x, p.mira.z - p.z);
+        const a = d > 0.1 ? Math.atan2(p.mira.x - p.x, p.mira.z - p.z) : 0;
+        // The first of these distances where there is floor at their height (not a shelf or a railing).
+        const libre = (k: number): boolean => {
+          const c = pisoCentro(p.x + Math.sin(a) * k, p.z + Math.cos(a) * k, p.y) ?? pisoEscuela(p.x + Math.sin(a) * k, p.z + Math.cos(a) * k, p.y);
+          return typeof c === "number" && Math.abs(c - p.y) < 0.5;
+        };
+        const k = [3.5, 2.6, 4.5, 1.8].find(libre) ?? 1.6;
+        const x = p.x + Math.sin(a) * k;
+        const z = p.z + Math.cos(a) * k;
+        paseo.y = p.y;
+        paseo.poner(x, z, Math.atan2(-(p.x - x), -(p.z - z)));
+        const sec = COMPARTIMENTOS_LENGAI.de(paseo.x, paseo.z);
+        if (sec !== seccion) abrir(sec);
         return;
       }
       const c = EDIFICIOS.find((q) => q.id === id);
@@ -292,6 +324,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       dragon,
       centro,
       escuela,
+      personas,
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
@@ -325,6 +358,8 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   return api;
 }
 
+/** As the 1 names them (JefeConstruccion is Tote; Nevaeh, the Magnate). */
+const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);
 const nombreDe = (especie: string): string => FAUNA_LENGAI.find((f) => f.id === especie)?.nombre ?? especie;
 const COLOR_MAPA: Readonly<Record<Lugar, string>> = {
   "hierba-corta": "#c2a462",

@@ -4,6 +4,12 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
+
+- [x] H1. Los 33 humanos del 1 con su jornada en el centro de entrenamiento y la escuela, por caminos de verdad.
+- [ ] H2. Un comedor y una residencia con camas en la sabana (hoy comen en la plataforma y duermen en el área de descanso).
+- [ ] H3. Los tratos de la fauna con ellos cuando bajan a la llanura (de un edificio al otro).
+
 ## S. Personajes realistas y prendas (Berón 2026-12-18, [design/personajes.md](design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18))
 
 Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y prendas reutilizables, en el documento enlazado. Ficha de cada uno y cómo retocarlo: [design/catalogo-personajes.md](design/catalogo-personajes.md).

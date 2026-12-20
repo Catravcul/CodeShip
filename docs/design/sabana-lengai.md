@@ -33,6 +33,9 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | La escuela: dónde está y sus sitios del Mapa | `src/modules/lengai/domain/escuela.ts` (+ prueba) |
 | El centro de entrenamiento: dónde está y por dónde se anda | `src/modules/lengai/domain/centro-entrenamiento.ts` (+ prueba) |
 | El Sol real a 2,7° S | `polo/domain/sol.ts` (el mismo) |
+| Los humanos: su jornada en los dos edificios | `src/modules/lengai/domain/jornada-sabana.ts` (+ prueba) |
+| Por dónde se anda en cada edificio (escaleras, puentes, rampas, cada piso) | `src/modules/lengai/domain/caminos.ts` (+ prueba) |
+| Los humanos en escena | `src/lengai-personas.ts` |
 
 Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
 los termiteros y la madriguera; la charca se vadea y en lo hondo se nada; el tronco del baobab es pared.
@@ -270,3 +273,29 @@ escalera exterior del observatorio. La rampa del suelo a la recepción no está 
 **Cómo se hizo.** `tools/blender/centro_intelectual.py` (árboles, plataformas, rampas, cúpulas y carpas), `salas_escuela.py` (cada
 sala) y `mobiliario_escuela.py` (los muebles e instrumentos, para cualquier otro edificio donde se enseñe). Lleva las texturas del
 centro de entrenamiento, así que solo añade las suyas. De noche brillan las lámparas cian, los faroles y la madera de las salas.
+
+## Los humanos y su jornada (2026-12-20)
+
+Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con
+el centro de entrenamiento y la escuela la sabana tiene dónde entrenar y dónde trabajar. Los 33 humanos del santuario 1
+(`STAFF`, cada uno con su modelo de Blender) hacen el día del 1 (`WORKDAY`: desayuno 7, entrenamiento 8 y 14, tareas 9,
+12 y 15, comida 11, libre 16, dormir 22) con la jornada diaria aleatoria común (D148: cada día otra sala, mezclados):
+
+| Bloque | Dónde | Qué se les ve hacer |
+| --- | --- | --- |
+| Entrenamiento | centro: yoga (8), planta alta de yoga (5), meditación (8), gimnasio (8) y su disco (8), artes marciales (6) y su disco (6), tatami (4) | la clase de yoga pasa las asanas a la vez (14 s cada una), meditan en loto, fuerza (sentadilla, peso muerto, dominadas, swing, plancha, curl), guardia y golpes |
+| Tareas | escuela: química, física y biología (6), biblioteca (8), aula (4), terraza de investigación (4), observatorio (5) | de pie en los laboratorios y el observatorio, sentados estudiando |
+| Libre | miradores, jardín colgante, terrazas del este, de las velas, de la biblioteca y de estudio | mirar la llanura, estudiar |
+| Desayuno y comida | en corro en la plataforma central | sentados |
+| Dormir | el área de descanso de la torre (tumbonas y fuente) | tumbados |
+
+Lo fijo: Sadhguru da yoga y en las tareas medita; la Magnate enseña en la biblioteca; Neo va al aula y entrena en el
+tatami. Entre paréntesis, los aforos (nuestros: lo que cabe con 1,2 m entre uno y otro; la prueba lo comprueba).
+
+**Sin teletransportes**: corren a su sitio a la carrera (D47) por los caminos de verdad de cada edificio
+(`caminos.ts`): la escalera de caracol o la rampa, los puentes y cada piso rodeando muebles, troncos y barandillas (A*
+sobre lo que `piso` deja pisar); de un edificio al otro, bajan, cruzan la llanura y suben. La prueba recorre cada camino
+cada 25 cm: lo que se anda es lo que se pisa. Mapa: «Personajes» lleva junto a cada uno («Ahora en la biblioteca»).
+
+Nuestro y pendiente: comen y duermen en el centro porque la sabana aún no tiene comedor ni residencia con camas; los
+animales no los tratan aún (van casi siempre a 24 m o más, sobre las acacias).

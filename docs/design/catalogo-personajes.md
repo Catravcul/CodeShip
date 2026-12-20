@@ -92,4 +92,15 @@ pedírselas si no se tienen.
 - **Supuesto:** el perfil, la nuca, la espalda de la capucha, la altura e inclinación de los bolsillos (en las fotos quedan
   tapados) y la forma de las botas, que están en sombra. El parche de la chaqueta va liso, sin marca.
 
+### Ducristin — primera versión (2026-12-20), espera correcciones
+
+- **Lleva:** pelo casi negro y corto, levantado en tupé sobre la frente y peinado hacia atrás, con puntas sueltas detrás y
+  patillas rectas; cejas gruesas, ojos oscuros algo entornados, nariz fuerte de punta ancha, labios finos con media
+  sonrisa, cara ancha y mandíbula redonda. Traje azul marino de solapas con muesca, dos botones y bolsillos con tapa;
+  camisa blanca, corbata azul claro y zapatos negros.
+- **De dónde sale:** el traje, el pelo y la cara, del retrato de tres cuartos; la foto informal (camisa celeste de cuadros,
+  gafas de sol, pulsera roja) confirma el tupé y la nariz. Esa ropa informal no está modelada: en las notas solo era para la galería.
+- **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
+  se ven en las fotos.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

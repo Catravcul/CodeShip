@@ -1467,7 +1467,7 @@ def wavy_hair(bvh, P):
                         q = q + side * (a_ * thick * close + 0.0010 * math.sin(k_ * 8 + own)) + o * deep * close
                         n_ = (o + side * a_ * 0.8).normalized()             # (the ribbon faces outwards from its bundle)
                         across = n_.cross(side.cross(n_)).normalized() if abs(n_.dot(side)) < 0.99 else side
-                        wid = wid0 * min(1.0, 0.6 + k_ * 2) * (1 - 0.88 * smoothstep(0.62, 1.0, k_))
+                        wid = wid0 * min(1.0, w_.get("root", 0.6) + k_ * 2) * (1 - 0.88 * smoothstep(0.62, 1.0, k_))
                         for e in (-1, 0, 1):
                             verts.append(q + across * wid * e - n_ * (0.0008 * abs(e)))
                             uvs.append((shift + (e + 1) * 0.05, 1 - k_))
@@ -2153,8 +2153,8 @@ def build_tee(body, W, co, bvh, P):
             r = math.hypot(p.x, p.y - yc)
             want = rad(th, p.z) + 0.006 + ease * smoothstep(1.34, 1.15, p.z)
             # soft creases across the waist, and upright ones towards the hem
-            want += 0.0022 * smoothstep(1.28, 1.12, p.z) * math.sin(p.z * 85 + 2.2 * math.sin(th * 2 + 1) + th)
-            want += 0.0030 * smoothstep(1.08, 0.92, p.z) * math.sin(th * 9 + 4 * p.z)
+            want += t.get("crease", 1) * 0.0022 * smoothstep(1.28, 1.12, p.z) * math.sin(p.z * 85 + 2.2 * math.sin(th * 2 + 1) + th)
+            want += t.get("crease", 1) * 0.0030 * smoothstep(1.08, 0.92, p.z) * math.sin(th * 9 + 4 * p.z)
             g = smoothstep(1.36, 1.28, p.z) * (1 - a / 0.5)
             r2 = r + (max(want, r) - r) * g
             p.x, p.y = p.x * r2 / r, yc + (p.y - yc) * r2 / r
@@ -2165,8 +2165,31 @@ def build_tee(body, W, co, bvh, P):
             q = smoothstep(1.42, cuff, p.z)
             if cuff < 1.1:                                       # a long sleeve: loose to the wrist, gathered by the cuff, creased at the elbow
                 q = smoothstep(1.42, 1.30, p.z) * (1 - 0.75 * smoothstep(cuff + 0.06, cuff + 0.02, p.z)) * t.get("sleeveEase", 1.0)
-                q *= 1 + 0.35 * math.sin(p.z * 95 + 2.5 * o.y) * smoothstep(0.16, 0.04, abs(p.z - 1.12))
+                q *= 1 + 0.35 * t.get("crease", 1) * math.sin(p.z * 95 + 2.5 * o.y) * smoothstep(0.16, 0.04, abs(p.z - 1.12))
             v.co = p + o * (0.007 * q + 0.0015 * q * math.sin(math.atan2(o.y, o.x) * 5 + p.z * 60))
+    if t.get("straightSleeve"):
+        # a tailored sleeve: an even tube from under the shoulder to the cuff, without the arm's muscles
+        zs = np.arange(cuff, 1.40, 0.02)
+        for sx in (1, -1):
+            ring = [(v, v.co.copy()) for k, v in enumerate(obj.data.vertices) if is_arm[used[k]] and v.co.x * sx > 0 and v.co.z < 1.42]
+            c_, r_ = [], []
+            for z_ in zs:
+                q = np.array([tuple(p) for _, p in ring if abs(p.z - z_) < 0.016])
+                m_ = (q.min(0) + q.max(0)) / 2
+                c_.append(m_)
+                r_.append(np.hypot(q[:, 0] - m_[0], q[:, 1] - m_[1]).mean())
+            c_ = np.array(c_)
+            for _ in range(3):
+                c_[1:-1] = (c_[:-2] + 2 * c_[1:-1] + c_[2:]) / 4
+            top_, low_ = float(np.interp(1.27, zs, r_)), float(np.interp(cuff + 0.03, zs, r_)) + 0.003
+            for v, p in ring:
+                cx, cy = (float(np.interp(p.z, zs, c_[:, a])) for a in (0, 1))
+                r = math.hypot(p.x - cx, p.y - cy) or 1e-6
+                mean = float(np.interp(p.z, zs, r_))
+                want = low_ + (top_ - low_) * min(1.0, (p.z - cuff) / (1.27 - cuff))
+                want = max(want * (0.5 + 0.5 * r / mean), r - 0.004)
+                g = t["straightSleeve"] * smoothstep(1.36, 1.27, p.z)
+                v.co.x, v.co.y = cx + (p.x - cx) * (1 + (want / r - 1) * g), cy + (p.y - cy) * (1 + (want / r - 1) * g)
     obj.data.update()
     if t.get("armhole"):
         # the cloth by the armhole stands a little off the shoulder, so a raised arm stays under it
@@ -2731,23 +2754,29 @@ def disc(c, n, r, h, m=14):
     return vs, fs
 
 
-def build_polo(body, cloth, P):
-    """A polo shirt's collar, folded over all round the neck with its two points in front, and the buttoned placket."""
+def build_polo(body, cloth, P, c_=None):
+    """A polo shirt's collar, folded over all round the neck with its two points in front, and the buttoned placket.
+    c_: another folded collar with its own "tip", "fold" and "edge" lines (a shirt's), without a placket."""
     t = P["tee"]
-    c_ = t["polo"]
+    shirt = c_ is not None
+    c_ = c_ or t["polo"]
     land = land_on([body, cloth])
-    tip = t["vneck"]
+    tip = c_.get("tip", t["vneck"])
     color = c_.get("color", t["color"])
     us = [0, 0.25, 0.48, 0.72, 1.0]                               # 0 in front, 1 the nape
     fold = [(0.004, -0.105, tip + 0.004), (0.040, -0.085, tip + 0.034), (0.066, -0.020, 1.516), (0.048, 0.042, 1.538), (0, 0.060, 1.542)]
     edge = [(0.040, -0.115, tip - 0.040), (0.082, -0.085, tip - 0.006), (0.108, -0.012, 1.486), (0.076, 0.060, 1.504), (0, 0.085, 1.504)]
+    fold, edge = c_.get("fold", fold), c_.get("edge", edge)
     at = lambda tab, u: Vector([float(np.interp(u, us, [q[a] for q in tab])) for a in range(3)])
     nu, nv = 33, 8
     grid = np.zeros((2 * nu - 1, nv, 3))
+    skin = body_bvh(body) if shirt else None
     for i in range(2 * nu - 1):
         u = 1 - abs(-1 + i / (nu - 1))
         sg = -1 if i < nu - 1 else 1
         F, E = at(fold, u), at(edge, u)
+        if shirt:                                                 # (the fold stands off the neck all round)
+            F = push_out([F], skin, 0.0075)[0]
         out = Vector((F.x, F.y - 0.005, 0)).normalized() if F.length else Vector((0, 1, 0))
         d = (out + Vector((0, 0, 0.35 + 0.5 * math.sin(math.pi * min(u * 1.2, 1))))).normalized()
         grid[i, 0] = tuple(F - out * 0.004 + Vector((0, 0, -0.020)))     # the stand, inside
@@ -2765,12 +2794,14 @@ def build_polo(body, cloth, P):
             grid = g2
     verts = [tuple(q) for q in grid.reshape(-1, 3)]
     faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
-    collar = plain_mesh("cuello", verts, faces, color, t.get("rough", 0.85), 0.0)
+    collar = plain_mesh("cuello-camisa" if shirt else "cuello", verts, faces, color, t.get("rough", 0.85), 0.0)
     m = collar.modifiers.new("grosor", "SOLIDIFY")
     m.thickness = 0.0026
     select_only([collar], collar)
     bpy.ops.object.modifier_apply(modifier=m.name)
     with_skin(collar, body)
+    if shirt:
+        return [collar]
     # the placket and its buttons
     low = tip - c_.get("placket", 0.115)
     zs = np.linspace(tip + 0.002, low, 14)
@@ -2792,6 +2823,100 @@ def build_polo(body, cloth, P):
     placket = palette_mesh("tapeta", pcs, 0.7, 0.0)
     with_skin(placket, cloth, 6)
     return [collar, placket]
+
+
+def build_suit(body, cloth, P):
+    """What makes a suit out of the long-sleeved cloth with a deep V: its notched lapels and collar, the front edge,
+    buttons and pockets; and what shows inside: the shirt's collar and the tie."""
+    t = P["tee"]
+    c_ = t["suit"]
+    tip = t["vneck"]
+    inside = [bpy.data.objects[n] for n in cloth.get("encima", []) if n.startswith("camiseta-interior")]
+    on_cloth, on_shirt = land_on([body, cloth] + inside), land_on([body] + inside)
+    front = Vector((0, -1, 0))
+    us = [0, 0.28, 0.50, 0.60, 0.72, 0.87, 1.0]                   # 0 the V's tip, 1 the nape
+    inner = [(0.002, -0.12, tip), (0.034, -0.11, tip + 0.115), (0.060, -0.10, tip + 0.205), (0.072, -0.07, 1.452), (0.076, -0.012, 1.506), (0.052, 0.042, 1.532), (0, 0.058, 1.538)]
+    w_ = c_.get("lapel", 0.066)
+    outer = [(0.010, -0.12, tip + 0.004), (0.034 + 0.72 * w_, -0.10, tip + 0.135), (0.062 + w_, -0.09, tip + 0.222), (0.072 + 0.62 * w_, -0.05, 1.462), (0.116, -0.004, 1.488), (0.080, 0.062, 1.498), (0, 0.088, 1.494)]
+    dirs = [(0, -1, 0.03), (0.15, -1, 0.10), (0.25, -1, 0.25), (0.35, -0.7, 0.7), (0.40, 0.1, 0.9), (0.25, 0.8, 0.5), (0, 1, 0.3)]
+    nu, nv = 101, 9
+
+    def at(tab, u):
+        return Vector([float(np.interp(u, us, [q[a] for q in tab])) for a in range(3)])
+    grid = np.zeros((2 * nu - 1, nv, 3))
+    for i in range(2 * nu - 1):
+        sg = -1 if i < nu - 1 else 1
+        u = 1 - abs(-1 + i / (nu - 1))
+        I, O, d = at(inner, u), at(outer, u), at(dirs, u).normalized()
+        cut = 1 - 0.42 * max(0.0, 1 - abs(u - 0.555) / 0.022)     # the notch between the lapel and the collar
+        for j in range(nv):
+            v = j / (nv - 1)
+            q = on_cloth(I.lerp(O, v * cut), d) + d * (0.0034 + 0.0050 * math.sin(math.pi * min(1, v * 0.8 + 0.2)) * smoothstep(0, 0.10, u))
+            grid[i, j] = (q.x * sg, q.y, q.z)
+    flat = grid.copy()
+    for _ in range(6):                                            # smooth, but the outline keeps its notch
+        flat[1:-1] = (flat[:-2] + 2 * flat[1:-1] + flat[2:]) / 4
+    grid[:, :, 1] = flat[:, :, 1]
+    verts = [tuple(q) for q in grid.reshape(-1, 3)]
+    faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
+    lapels = plain_mesh("solapas", verts, faces, c_.get("lapelColor", t["color"]), t.get("rough", 0.8), 0.0)
+    m = lapels.modifiers.new("grosor", "SOLIDIFY")
+    m.thickness = 0.0026
+    select_only([lapels], lapels)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    with_skin(lapels, body)
+
+    def strip(a, b, half, high, col, n=18):
+        """A raised bar over the cloth between two points (x, z) of the front."""
+        vs, fs = [], []
+        a, b = Vector((a[0], 0, a[1])), Vector((b[0], 0, b[1]))
+        side = (b - a).normalized().cross(Vector((0, 1, 0)))
+        for i in range(n):
+            c = a.lerp(b, i / (n - 1))
+            out = Vector((3.5 * c.x if abs(c.x) > 0.05 else 0, -1, 0)).normalized()
+            for k, h in ((-1, 0.0), (-0.92, high), (0.92, high), (1, 0.0)):
+                e = c + side * half * k + Vector((0, -0.10, 0))
+                vs.append(on_cloth(e, out) + out * h)
+        for i in range(n - 1):
+            fs += [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for k in range(3)]
+        fs += [(0, 1, 2, 3), tuple((n - 1) * 4 + k for k in (3, 2, 1, 0))]
+        return ((vs, fs), col)
+    dark, hem = c_.get("seam", 0x0c0f18), t.get("hem", 0.88)
+    pcs = [strip((0.010, tip - 0.002), (0.013, hem + 0.004), 0.0012, 0.0012, dark, 40)]
+    for sx in (1, -1):                                            # the flaps of the side pockets
+        pcs += [strip((sx * 0.072, 1.030), (sx * 0.140, 1.022), 0.0190, 0.0026, t["color"]), strip((sx * 0.071, 1.0495), (sx * 0.141, 1.0415), 0.0011, 0.0034, dark)]
+    pcs += [strip((0.078, 1.318), (0.128, 1.328), 0.0090, 0.0024, t["color"]), strip((0.078, 1.3275), (0.128, 1.3375), 0.0009, 0.0030, dark)]
+    for z_ in c_.get("buttons", (tip - 0.012, tip - 0.112)):
+        q, q1, q0 = (on_cloth(Vector((0, -0.1, z_ + e)), front) for e in (0, 0.010, -0.010))
+        n_ = (q1 - q0).cross(Vector((1, 0, 0))).normalized()
+        n_ = -n_ if n_.y > 0 else n_
+        pcs.append((disc(q + n_ * 0.0030, n_, 0.0088, 0.0032), c_.get("button", 0x10131c)))
+    details = palette_mesh("detalles-traje", pcs, 0.75, 0.0)
+    with_skin(details, cloth, 6)
+
+    # the tie: a knot between the collar's points and a blade down to the V's tip
+    top, kn, low = c_.get("tieTop", 1.478), 0.036, tip - 0.015
+    rows = [(top + 0.004, 0.0185, 0.005), (top - 0.004, 0.0225, 0.012), (top - 0.018, 0.0195, 0.013), (top - kn, 0.0120, 0.009), (top - kn - 0.002, 0.0105, 0.004),
+            (top - kn - 0.016, 0.0150, 0.0055), (top - 0.10, 0.0205, 0.005), (top - 0.18, 0.0270, 0.0045), (low, 0.0340, 0.0040)]
+    zs = [r[0] for r in rows][::-1]
+    tv, tf, nz, nx = [], [], 60, 11
+    for i in range(nz):
+        k = i / (nz - 1)
+        z_ = top + 0.004 - (0.060 * k / 0.35 if k < 0.35 else 0.060 + (top + 0.004 - 0.060 - low) * (k - 0.35) / 0.65)
+        half, h = (float(np.interp(z_, zs, [r[a] for r in rows][::-1])) for a in (1, 2))
+        ys = [on_shirt(Vector((half * e, -0.1, z_)), front).y for e in (-0.6, 0, 0.6)]
+        for j in range(nx):
+            a = -1 + 2 * j / (nx - 1)
+            tv.append((half * a, min(ys) - 0.0012 - h * (1 - abs(a) ** 3.0) , z_))
+    for i in range(nz - 1):
+        tf += [(i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j) for j in range(nx - 1)]
+    tie = plain_mesh("corbata", tv, tf, c_.get("tie", 0x4f94cf), 0.42, 0.0)
+    with_skin(tie, body)
+    shirt = build_polo(body, inside[0] if inside else cloth, P, dict(
+        tip=top, color=c_.get("shirt", 0xf2f3f5), smooth=9,
+        fold=[(0.010, -0.100, top + 0.006), (0.036, -0.088, top + 0.022), (0.060, -0.022, 1.520), (0.046, 0.038, 1.546), (0, 0.054, 1.550)],
+        edge=[(0.034, -0.112, top - 0.046), (0.060, -0.090, top - 0.012), (0.078, -0.014, 1.496), (0.054, 0.048, 1.520), (0, 0.066, 1.522)]))
+    return [lapels, details, tie] + shirt
 
 
 def fleece_image(color, n=192, seed=8):
@@ -3826,6 +3951,8 @@ def dress(body, P):
         parts += build_collar(body, o, P)
     if (P.get("tee") or {}).get("polo"):
         parts += build_polo(body, o, P)
+    if (P.get("tee") or {}).get("suit"):
+        parts += build_suit(body, o, P)
     if P.get("bag"):
         parts += build_bag(body, [q for q in parts if q.name.startswith(("camiseta", "pantal"))][::-1], P)
     if P.get("necklace"):
@@ -4019,6 +4146,80 @@ PERSONAS = {
                         ("move", "chin", (0.020, 0.03, 0.014), (-0.0015, 0, 0), (0.034, 0.012, -0.004)),
                         ("move", "corner", (0.009, 0.014, 0.007), (0.0016, 0.0010, 0.0048)),
                     ]),
+    "ducristin": dict(base="hombre", src="dukristy.png (traje) y semigod.jpg (informal)", armX=0.235, muscle=-0.011, skin=0xc88f6f, eyes=0x2a1c12, eyeTex=True, eyeScale=0.97, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0130, gazeUp=4.0, smile=0.4, lipCurve=0.0022, lipW=0.0360, lipUp=0.0048, lipLo=0.0076, lipColor=0xa0605a, lipAlpha=0.40, seam=0.45, fold=0.12, foldOut=0.016, foldDown=0.0, blush=0.16, blushColor=0xc06a54,
+                      browColor=0x241a16, browArch=1.05, browPeak=1.35, browY=0.0160, browTail=0.0040, browThick=0.0040, browIn=0.0165, browOut=0.0600, browFade=0.010, browSoft=0.0022, browHairs=0.20, browNoise=0.2, browAlpha=0.85, lashW=0.0020, lashOut=0.2, irisDeg=33, eyeWhite=(0.80, 0.76, 0.73), pupilDeg=12, stubble=0.10,
+                      # short hair, its front raised in a quiff and combed back, the sides back over the ears
+                      hair="corto", hairColor=0x16130f, short=dict(top=0.016, side=0.009, front=0.006, tuck=0.030, cap=0.30),
+                      wavy=dict(amp=0.0016, wave=0.050, rows=10, strands=12, strandsUnder=7, loose=0.030, clump=0.0105, w=0.0026, root=0.12,
+                                locks=dict(back=24, right=24, left=24, burnRight=4, burnLeft=4, top=24, born=24, front=19),
+                                born=[[(-46,28,1),(-48,33,5),(-52,41,11),(-60,51,16),(-74,62,18)],
+                                       [(-24,35,1),(-24,39,6),(-25,46,15),(-28,55,24),(-34,66,24)],
+                                       [(0,37,1),(1,41,7),(3,48,17),(7,57,27),(14,69,26)],
+                                       [(24,35,1),(26,39,6),(29,46,15),(34,55,23),(44,66,23)],
+                                       [(46,28,1),(48,33,5),(52,41,11),(60,51,16),(74,62,18)]],
+                                front=[[(-42, 24, 1), (-43, 33, 12), (-44, 43, 20), (-46, 55, 22), (-52, 69, 18)],
+                                       [(-22, 34, 1), (-21, 41, 19), (-18, 49, 30), (-13, 60, 32), (-6, 73, 24)],
+                                       [(0, 37, 1), (1, 43, 23), (4, 50, 35), (9, 60, 36), (17, 73, 27)],
+                                       [(20, 35, 1), (23, 41, 22), (28, 49, 33), (35, 59, 33), (46, 71, 25)],
+                                       [(40, 25, 1), (44, 34, 15), (50, 44, 24), (57, 55, 25), (68, 68, 19)]],
+                                top=[[(-52, 50, 8), (-62, 61, 20), (-84, 71, 20), (-125, 74, 16), (-150, 68, 14)],
+                                     [(-24, 57, 14), (-28, 69, 27), (-70, 82, 23), (-160, 78, 17), (-168, 66, 14)],
+                                     [(6, 58, 18), (14, 71, 30), (60, 84, 25), (172, 80, 18), (178, 68, 14)],
+                                     [(38, 55, 16), (48, 67, 26), (80, 79, 22), (150, 78, 17), (160, 66, 14)],
+                                     [(58, 48, 8), (68, 59, 20), (92, 69, 20), (128, 72, 16), (144, 64, 14)]],
+                                right=[[(-50, 44, 2), (-64, 54, 15), (-86, 58, 19), (-110, 52, 17), (-134, 42, 13)],
+                                       [(-52, 36, 2), (-66, 42, 13), (-86, 42, 16), (-108, 37, 15), (-130, 26, 17)],
+                                       [(-55, 24, 2), (-68, 27, 10), (-88, 25, 13), (-110, 18, 13), (-132, 5, 16)],
+                                       [(-60, 14, 2), (-72, 15, 8), (-90, 12, 11), (-112, 4, 11), (-134, -11, 14)],
+                                       [(-68, 10, 2), (-80, 8, 7), (-98, 2, 9), (-118, -9, 9), (-138, -22, 7)]],
+                                left=[[(50, 44, 2), (64, 54, 15), (86, 58, 19), (110, 52, 17), (134, 42, 13)],
+                                      [(52, 36, 2), (66, 42, 13), (86, 42, 16), (108, 37, 15), (130, 26, 17)],
+                                      [(55, 24, 2), (68, 27, 10), (88, 25, 13), (110, 18, 13), (132, 5, 16)],
+                                      [(60, 14, 2), (72, 15, 8), (90, 12, 11), (112, 4, 11), (134, -11, 14)],
+                                      [(68, 10, 2), (80, 8, 7), (98, 2, 9), (118, -9, 9), (138, -22, 7)]],
+                                burnRight=[[(-54, 20, 2), (-56, 12, 5), (-58, 3, 5), (-60, -6, 4), (-62, -13, 2)],
+                                           [(-68, 18, 3), (-69, 10, 6), (-70, 2, 6), (-70, -6, 4), (-70, -12, 2)]],
+                                burnLeft=[[(54, 20, 2), (56, 12, 5), (58, 3, 5), (60, -6, 4), (62, -13, 2)],
+                                          [(68, 18, 3), (69, 10, 6), (70, 2, 6), (70, -6, 4), (70, -12, 2)]],
+                                back=[[(118, 72, 14), (118, 50, 16), (118, 26, 15), (118, 2, 12), (118, -24, 8), (118, -44, 2)],
+                                      [(140, 72, 14), (140, 50, 16), (140, 26, 15), (140, 2, 12), (140, -24, 8), (140, -44, 2)],
+                                      [(160, 72, 14), (160, 50, 16), (160, 26, 15), (160, 2, 12), (160, -24, 8), (160, -44, 2)],
+                                      [(180, 72, 14), (180, 50, 16), (180, 26, 15), (180, 2, 12), (180, -24, 8), (180, -44, 2)],
+                                      [(200, 72, 14), (200, 50, 16), (200, 26, 15), (200, 2, 12), (200, -24, 8), (200, -44, 2)],
+                                      [(220, 72, 14), (220, 50, 16), (220, 26, 15), (220, 2, 12), (220, -24, 8), (220, -44, 2)],
+                                      [(242, 72, 14), (242, 50, 16), (242, 26, 15), (242, 2, 12), (242, -24, 8), (242, -44, 2)]]),
+                      scalpSoft=0.006,
+                      hairline=[(0.0, 1.732), (0.25, 1.731), (0.45, 1.727), (0.60, 1.719), (0.75, 1.702), (0.87, 1.672), (0.96, 1.638), (1.12, 1.626),
+                                (1.24, 1.645), (1.35, 1.662), (1.50, 1.664), (1.64, 1.632), (1.85, 1.590), (2.1, 1.574), (3.1416, 1.566)],
+                      # a navy suit, a white shirt and a light blue tie
+                      tee=dict(color=0x1c2233, rough=0.80, vneck=1.200, vslope=3.3, neckBack=1.520, sleeve=0.928, hem=0.845, ease=0.010, slope=0.07, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x1c2233, rough2=0.80, under=dict(color=0xf2f3f5, neck=1.490, slope=0.9, halfW=0.100)),
+                               suit=dict(tie=0x4f94cf, shirt=0xf2f3f5)),
+                      shorts=dict(color=0x1c2233, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0x141416, sole=0x1c1c1e), bodyDecimate=0,
+                      face=[
+                          # a broad face: wide cheekbones, full cheeks and a strong round jaw
+                          ("scale", "jaw", (0.05, 0.08, 0.045), (0.97, 1.0, 1.0), (-0.062, 0, 0)),
+                          ("move", "eye", (0.022, 0.05, 0.026), (0.0030, 0, 0), (0.030, 0.02, 0.042)),
+                          ("move", "jaw", (0.026, 0.045, 0.030), (0.0030, -0.003, 0.0)),
+                          ("move", "jaw", (0.026, 0.045, 0.018), (-0.0050, 0, 0), (-0.006, -0.01, -0.024)),
+                          ("move", "cheek", (0.020, 0.03, 0.022), (0.0025, -0.0045, -0.0010), (0.006, 0, -0.016)),
+                          ("move", "chin", (0.022, 0.02, 0.014), (0, -0.0016, -0.002)),
+                          # a strong nose: a high back, a big rounded tip that looks down and full wings
+                          ("move", "bridge", (0.008, 0.02, 0.016), (0, -0.0036, 0), (0, 0, -0.010)),
+                          ("move", "bridge", (0.006, 0.02, 0.016), (0.0014, -0.0010, 0), (0.008, 0.004, -0.014)),
+                          ("move", "nose_tip", (0.016, 0.022, 0.012), (0, -0.0036, -0.0032)),
+                          ("scale", "nose_tip", (0.013, 0.014, 0.010), (1.14, 1.0, 1.08), (0, 0.004, 0)),
+                          ("move", "ala", (0.007, 0.012, 0.008), (0.0014, -0.0010, -0.0004)),
+                          # a straight, thin mouth with a trace of a smile
+                          ("scale", "mouth", (0.036, 0.02, 0.012), (1.0, 1.0, 1.04)),
+                          ("move", "mouth", (0.040, 0.02, 0.010), (0, 0, 0.0030)),
+                          ("move", "corner", (0.009, 0.014, 0.007), (0.0016, 0.0014, 0.0026)),
+                          # narrow eyes under a heavy upper lid
+                          ("move", "eye", (0.013, 0.02, 0.004), (0, -0.0012, 0.0016), (0, -0.01, -0.0105)),
+                          ("move", "eye", (0.014, 0.02, 0.004), (0, -0.0014, -0.0024), (0, -0.008, 0.0085)),
+                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0012, -0.0004, -0.0010), (0.0145, 0, 0.001)),
+                      ]),
     "andrea": dict(base="hombre", src="andrea.jpg", armX=0.235, skin=0xdfac86, eyes=0x7d5a38, muscle=0.006, eyeScale=0.97, eyeBack=0.0003, lidsOver=True, eyeTex=True,
                    gazeUp=5.0, smile=1.0, teeth=(0.0040, 0.0082), openW=0.042, teethW=0.037, mouthR=0.062, bagW=0.042, slitZ=1.582, smileCurve=0.0062, lipW=0.041, lipUp=0.0062, lipLo=0.0085,
                    lipColor=0xa5605c, lipAlpha=0.34, fold=0.17, foldOut=0.020, foldDown=0.003, crow=0.13, stubble=0.24, teethColor=0xe2d8c6, blush=0.10,

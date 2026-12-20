@@ -39,7 +39,7 @@ pedírselas si no se tienen.
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; con rizos: `curls`, `curlTidy`, `sideLocks` |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
 | Complexión | `robust`, `muscle` |
 
@@ -64,13 +64,15 @@ pedírselas si no se tienen.
 - **Supuesto:** el pantalón largo, cuántos botones lleva el chaleco y las puntas de su bajo.
 - **Queda:** un pliegue de la cremallera al levantar la rodilla; zapatos.
 
-### Alicita — primera versión (2026-12-19), falta el visto bueno de Berón
+### Alicita — segunda versión (2026-12-20), falta el visto bueno de Berón
 
-- **Lleva:** pelo negro largo peinado hacia atrás por detrás de las orejas, frente alta y redonda, mejillas coloradas,
-  sonrisa amplia con dientes, pendientes plateados que cuelgan, chaqueta azul acolchada con la parte baja negra, cuello
-  alto abierto y cremallera, y camiseta verde lima debajo.
-- **Supuesto:** el pantalón y los zapatos, y cómo es de frente y de perfil (la única foto es de tres cuartos y algo
-  movida). La marca de la chaqueta no se copia: va una etiqueta clara sin letras.
+- **Lleva:** pelo negro largo y suelto, llevado hacia atrás con diadema, con patillas delante de las orejas; cejas
+  onduladas, frente alta y ancha, mejillas coloradas, sonrisa amplia con dientes y pendientes plateados que cuelgan.
+  Chaqueta negra de lluvia con capucha y cremallera, suéter negro debajo y camiseta verde lima.
+- **Corrigió Berón (2026-12-20):** la frente, el pelo que faltaba a los lados, que parecía recogido en cola en vez de con
+  diadema, las cejas, y la ropa (la primera versión llevaba una chaqueta azul acolchada que no era).
+- **Supuesto:** el color de la diadema (negra y fina, en la foto no se distingue), el pantalón, los zapatos y la cara de
+  frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.
 - **Queda:** zapatos.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

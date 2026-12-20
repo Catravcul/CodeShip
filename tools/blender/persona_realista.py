@@ -833,6 +833,10 @@ def paint_skin(body, eyes, P):
         hz = np.interp(th, grid, [hairline_z(a, P) for a in grid])
         rough = 0.004 * (np.sin(th * 41 + Z * 300) + np.sin(th * 97 - Z * 190)) * 0.5 if P.get("curls") else 0.0
         scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") else 0.006) * (Z > 1.55)
+        if P.get("sideburn"):
+            lo = np.interp(th, grid, [sideburn_z(a, P) for a in grid])
+            sb = P["sideburn"]
+            scalp = np.maximum(scalp, soft(lo - 0.001 - Z, 0.007) * (np.abs(th) > sb["from"]) * (np.abs(th) < sb["to"] + 0.02) * (Z > 1.55))
         over(scalp, P.get("hairColor", 0x2a1a12), 0.95)
     col[~valid] = skin
     rgba = np.concatenate([col, np.ones((ATLAS, ATLAS, 1), np.float32)], -1)
@@ -935,8 +939,8 @@ def combed_hair(bvh, P):
             hit = bvh.ray_cast(HEAD_C, d)[0]
             if hit is None:
                 continue
-            rise = 1 - math.exp(-qq / 0.045)                   # steep at the hairline
-            root = 0.55 + 0.45 * smoothstep(0.0, 0.16, u)      # a soft valley at the part
+            rise = 1 - math.exp(-qq / P.get("hairRise", 0.045))   # steep at the hairline
+            root = 1 - P.get("partDeep", 0.45) * (1 - smoothstep(0.0, 0.16, u))      # a soft valley at the part
             side = 1 - 0.78 * smoothstep(0.35, 0.92, u)
             relief = (math.sin(q * 78 + 2.2 * u) + 0.6 * math.sin(q * 171 + 3.1 * u + 1)) * P.get("locks", 0.0012)
             lift = 0.0012 + rise * (vol * root * side + relief * smoothstep(0.02, 0.2, u)) + extra * math.sin(math.pi * min(u * 1.2 + 0.1, 1))
@@ -947,7 +951,7 @@ def combed_hair(bvh, P):
         step = 0.012
         goal = tip_z + tip + 0.045 * (1 - q) ** 2 + 0.013 * math.sin(q * 37 + sx) + 0.009 * math.sin(q * 91)
         while p.z > goal and len(pts) < 160:
-            vel = (vel * 0.72 + Vector((0, 0.0, -1)) * 0.28).normalized()
+            vel = (vel * 0.72 + Vector((0, P.get("hairBack", 0.0) * smoothstep(1.60, 1.50, p.z), -1)) * 0.28).normalized()
             p = p + vel * step
             wave = 0.0016 * math.sin(p.z * 42 + q * 9)
             p.x += wave
@@ -964,8 +968,12 @@ def combed_hair(bvh, P):
             old = [q_.copy() for q_ in pts]
             for i in range(max(top - 9, 1), min(top + 10, len(pts) - 1)):
                 pts[i] = old[i] * 0.4 + (old[i - 1] + old[i + 1]) * 0.3
-        for q_ in pts[top:]:                                   # behind a collar or a thick jacket, not through it
-            q_.y += P.get("hairOff", 0.0) * smoothstep(1.68, 1.585, q_.z)
+        fall = P.get("hairFall", 0.0)
+        x0 = abs(pts[top - 1].x)
+        for n_, q_ in enumerate(pts[top:]):                    # behind a collar or a thick jacket, not through it
+            q_.y += P.get("hairOff", 0.0) * smoothstep(0, 12, n_)
+            if fall:                                           # loose hair keeps the head's width instead of hugging the neck
+                q_.x = sx * max(abs(q_.x), x0 * (1 + fall * smoothstep(0, 18, n_)))
         return pts, top
 
     def resample(pts, n):
@@ -998,6 +1006,31 @@ def combed_hair(bvh, P):
                 faces.append((a, b, b + 1, a + 1) if sx > 0 else (a, a + 1, b + 1, b))
     # loose locks over the sheet: ribbons with a rounded section, thin at both ends
     rng = np.random.default_rng(11)
+    sb = P.get("sideburn")
+    for k in range(sb.get("n", 22) * 2 if sb else 0):
+        # the hair in front of the ears: short locks from the hairline down to a soft point
+        sx = 1 if k % 2 else -1
+        f_ = (k // 2 + 0.5) / sb.get("n", 22)
+        th0 = sb["from"] + (sb["to"] - sb["from"]) * f_
+        z0, z1 = hairline_z(th0, P) + 0.016, sideburn_z(th0 + 0.05, P) + 0.003 + 0.009 * rng.random()
+        row = []
+        for r in range(10):
+            t = r / 9
+            h = bvh.ray_cast(HEAD_C, towards(sx * (th0 + 0.05 * t), z0 + (z1 - z0) * t))
+            row.append(h[0] + h[1] * (0.0012 + 0.0026 * math.sin(math.pi * min(1, 0.25 + 0.75 * t))))
+        base = len(verts)
+        shift = rng.random() * P_UREP * 0.4
+        for r, v in enumerate(row):
+            along = (row[min(r + 1, 9)] - row[max(r - 1, 0)]).normalized()
+            o = (v - HEAD_C).normalized()
+            side_ = along.cross(o).normalized() * 0.0042 * (1 - 0.96 * (r / 9) ** 1.6)
+            for c in (-1, 0, 1):
+                verts.append(v + side_ * c - o * 0.0010 * abs(c))
+                uvs.append((shift + c * 0.03, 1 - r / 9))
+        for r in range(9):
+            for c in range(2):
+                a = base + r * 3 + c
+                faces.append((a, a + 1, a + 4, a + 3))
     for k in range(P.get("looseLocks", 46)):
         sx = 1 if k % 2 else -1
         q = 0.03 + 0.95 * ((k + rng.random()) / P.get("looseLocks", 46))
@@ -1153,6 +1186,51 @@ def curls(bvh, P):
                 a_ = base + k * 3 + q
                 faces.append((a_, a_ + 1, a_ + 4, a_ + 3))
     return verts, faces, uvs
+
+
+def sideburn_z(th, P):
+    """The low end of the hair in front of the ears, by the angle from the front: a soft point."""
+    sb = P["sideburn"]
+    f = (abs(th) - sb["from"]) / (sb["to"] - sb["from"])
+    return sb["low"] + (hairline_z(abs(th), P) - sb["low"]) * min(abs(f - 0.66) / (0.66 if f < 0.66 else 0.34), 1.0) ** 1.4
+
+
+def build_headband(hair, P):
+    """A headband over the hair, from behind one ear to behind the other."""
+    h = P.get("headband")
+    if not h:
+        return None
+    bvh = BVHTree.FromObject(hair, bpy.context.evaluated_depsgraph_get())
+    n, w, rows = 49, h.get("w", 0.0045), []
+    c0 = Vector((0, h.get("y", -0.012), 1.655))
+    for i in range(n):
+        a = h.get("reach", 1.62) * (2 * i / (n - 1) - 1)
+        lean = h.get("lean", -0.030) * math.cos(a) ** 2
+        row = []
+        for j, (dy, up) in enumerate(((-w, 0.0), (-w * 0.6, 0.0022), (w * 0.6, 0.0022), (w, 0.0))):
+            d = Vector((math.sin(a), 0, math.cos(a)))
+            o = c0 + Vector((0, lean + dy, 0))
+            hit = bvh.ray_cast(o + d * 0.25, -d, 0.25)[0]
+            row.append((hit - o).dot(d) + up if hit is not None else None)
+        rows.append(row)
+    ok = [r if None not in r else None for r in rows]
+    rs = np.array([max(r) if r else np.nan for r in ok])
+    good = ~np.isnan(rs)
+    rs = np.interp(np.arange(n), np.arange(n)[good], rs[good])
+    for _ in range(3):
+        rs = np.convolve(np.pad(rs, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+    verts, faces = [], []
+    for i in range(n):
+        a = h.get("reach", 1.62) * (2 * i / (n - 1) - 1)
+        lean = h.get("lean", -0.030) * math.cos(a) ** 2
+        d = Vector((math.sin(a), 0, math.cos(a)))
+        for dy, up in ((-w, -0.004), (-w * 0.6, 0.0004), (w * 0.6, 0.0004), (w, -0.004)):
+            verts.append(c0 + Vector((0, lean + dy, 0)) + d * (rs[i] + up))
+    for i in range(n - 1):
+        for j in range(3):
+            q = i * 4 + j
+            faces.append((q, q + 1, q + 5, q + 4))
+    return plain_mesh("diadema", verts, faces, h["color"], 0.45, 0.0)
 
 
 def build_hair(body, P):
@@ -1812,10 +1890,11 @@ def build_tee(body, W, co, bvh, P):
         with_skin(obj, body, 4, lambda c: c.z > 1.37 and abs(c.x) > 0.08)
     over_ = build_waistcoat(obj, t) if t.get("waistcoat") else []
     hem_band(obj)
-    color_material(obj, "camiseta", t["color"], 0.82)
+    color_material(obj, "camiseta", t["color"], t.get("rough", 0.82))
     if t.get("jacket"):
         over_ += jacket_panels(obj, t)
-        over_.append(build_undershirt(body, co, bvh, t))
+        under = t["jacket"]["under"]
+        over_ += [build_undershirt(body, co, bvh, u, i) for i, u in enumerate(under if isinstance(under, list) else [under])]
     obj["encima"] = [o.name for o in over_]
     obj["decimar"] = t.get("decimate", 0.45)
     hidden = inc & (z < neck - 0.03) & np.where(is_arm, z > cuff + 0.05, z > hem + 0.03)
@@ -1965,7 +2044,7 @@ def build_hood(body, cloth, P):
         grid = g2
     verts = [tuple(q) for q in grid.reshape(-1, 3)]
     faces = [(i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j) for i in range(2 * nu - 2) for j in range(nv - 1)]
-    hood = plain_mesh("capucha", verts, faces, h.get("color", t["color"]), 0.85, 0.0)
+    hood = plain_mesh("capucha", verts, faces, h.get("color", t["color"]), t.get("rough", 0.85), 0.0)
     hem_band(hood, 0.003)
     with_skin(hood, body)
     return [hood, build_zip(land_on([body, cloth]), cloth, t, h, tip)]   # (the zip is on the layer below)
@@ -2025,7 +2104,7 @@ def jacket_panels(obj, t):
     lining.use_nodes = True
     b = lining.node_tree.nodes.get("Principled BSDF")
     b.inputs["Base Color"].default_value = (*hexrgb(j.get("color2", 0x141518)), 1)
-    b.inputs["Roughness"].default_value = 0.95
+    b.inputs["Roughness"].default_value = j.get("rough2", 0.95)
     plain = {}
     for f in bm.faces:
         c = f.calc_center_median()
@@ -2052,14 +2131,14 @@ def jacket_panels(obj, t):
     return [label]
 
 
-def build_undershirt(body, co, bvh, t):
-    """What shows of the vest under the open jacket: its front and straps, with their own neckline."""
-    u = t["jacket"]["under"]
+def build_undershirt(body, co, bvh, u, i=0):
+    """What shows of a layer under the open jacket: its front and straps, with their own neckline. i: 0 next to the
+    skin, 1 over it…"""
     x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
-    inc = (y < 0.05) & (x < 0.115) & (z > 1.18) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
-    obj, _ = shell(body, inc, 0.0030, "camiseta-interior", smooth=4, bvh=bvh, edge_smooth=30)
+    inc = (y < 0.05) & (x < u.get("halfW", 0.115)) & (z > 1.18) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
+    obj, _ = shell(body, inc, 0.0030 + 0.0026 * i, f"camiseta-interior{i or ''}", smooth=4, bvh=bvh, edge_smooth=30)
     hem_band(obj, 0.0012)
-    color_material(obj, "camiseta-interior", u["color"], 0.8)
+    color_material(obj, f"camiseta-interior{i or ''}", u["color"], 0.9 if i else 0.8)
     obj["decimar"] = 0.6
     return obj
 
@@ -3127,14 +3206,17 @@ PERSONAS = {
                      ]),
     "alicita": dict(base="mujer", src="alicia.jpg", armX=0.23, skin=0xe2ac8c, eyes=0x2e1f16, eyeScale=0.96, eyeBack=0.0004, lidsOver=True, eyeTex=True,
                     gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0078), openW=0.040, slitZ=1.5745, lowerFace=0.0100, mouthR=0.058, bagW=0.039, smileCurve=0.0078, teethColor=0xe8e0d0, irisDeg=31, teethW=0.0315, lipUp=0.0048, lipLo=0.0078,
-                    browColor=0x241813, browArch=1.0, browPeak=1.15, browInner=0.0024, browThick=0.0030, browMid=True, browFade=0.009, browIn=0.0150, browOut=0.0600, browTail=0.0062, browNoise=0.25, browSoft=0.0015, browAlpha=0.72, lashW=0.0012,
+                    browColor=0x241813, browArch=1.5, browPeak=1.25, browInner=0.0030, browThick=0.0030, browMid=True, browFade=0.009, browIn=0.0150, browOut=0.0600, browTail=0.0078, browNoise=0.25, browSoft=0.0015, browAlpha=0.72, lashW=0.0012,
                     lipColor=0xb4606a, blush=0.30, blushColor=0xd86a6a, fold=0.10, foldOut=0.014, bodyDecimate=0,
-                    hair="largo", hairColor=0x1a1413, hairEnd=1.16, hairVol=0.015, combed=True, part=0.14, locks=0.0009, hairOff=0.036,
+                    hair="largo", hairColor=0x1a1413, hairEnd=1.16, hairVol=0.009, hairRise=0.13, partDeep=0.12, hairBack=0.30, headband=dict(color=0x0c0c0e), sideburn=dict(**{"from": 0.80, "to": 1.12}, low=1.616, n=34), combed=True, part=0.14, locks=0.0009, hairOff=0.036, hairFall=0.28, scalpSoft=0.012,
                     # combed back off a high, rounded forehead, behind the ears
-                    hairline=[(0.0, 1.730), (0.22, 1.728), (0.38, 1.721), (0.53, 1.706), (0.67, 1.686), (0.81, 1.664), (0.95, 1.649), (1.07, 1.645),
+                    hairline=[(0.0, 1.729), (0.20, 1.727), (0.36, 1.722), (0.50, 1.711), (0.62, 1.692), (0.72, 1.668), (0.84, 1.650), (0.98, 1.645), (1.07, 1.645),
                               (1.16, 1.648), (1.25, 1.655), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
-                    tee=dict(color=0x26384c, vneck=1.300, vslope=2.0, neckBack=1.542, sleeve=0.918, hem=0.885, ease=0.020, decimate=0.6,
-                             jacket=dict(quilt=0.058, color2=0x15171b, label=0xc8ccd2, under=dict(color=0xa6cc1e)), collar=dict(color=0x1a222c, zip=0xb8bcc4)),
+                    # a black rain jacket with a hood, over a black jumper, over a lime green T-shirt
+                    tee=dict(color=0x17181b, rough=0.60, vneck=1.300, vslope=2.0, neckBack=1.542, sleeve=0.918, hem=0.885, ease=0.020, decimate=0.6,
+                             jacket=dict(quilt=0.075, puff=0.0028, color2=0x17181b, rough2=0.60, label=0xc8ccd2,
+                                         under=[dict(color=0xa6cc1e, neck=1.350, slope=1.75, halfW=0.096), dict(color=0x1d1d20, neck=1.330, slope=1.75, halfW=0.096)]),
+                             hood=dict(drop=1.335, lapel=0.55, puff=0.018, zip=0xb8bcc4)),
                     shorts=dict(color=0x2a2a30, hem=0.075, flare=0.010, notch=0.0), shoes=0x2a2a2e,
                     charms={1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)], -1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)]},
                     face=[
@@ -3246,7 +3328,12 @@ def make(pid):
     if P.get("teeth"):
         parts += build_teeth(P)
     if P.get("hair"):
-        parts.append(build_hair(body, P))
+        hair = build_hair(body, P)
+        parts.append(hair)
+        band = build_headband(hair, P)
+        if band:
+            rigid(band, "Head")
+            parts.append(band)
     fl = build_flower(P)
     if fl:
         parts.append(fl)

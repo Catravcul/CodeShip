@@ -117,7 +117,7 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
 | Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`, altura sobre la muñeca, color) |
 | Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
-| Chaqueta acolchada de dos colores, con cuello alto abierto, cremallera y camiseta debajo | `build_tee` + `jacket_panels`, `build_undershirt`, `build_collar`, `build_zip` | `tee`: `sleeve` (hasta la muñeca, 0,918), `jacket` (`color2`, `yoke` altura de la costura, `quilt`, `puff`, `label`, `under`), `collar` (`high`, `color`, `zip`) |
+| Chaqueta acolchada de dos colores, con cuello alto abierto, cremallera y camiseta debajo | `build_tee` + `jacket_panels`, `build_undershirt`, `build_collar`, `build_zip` | `tee`: `sleeve` (hasta la muñeca, 0,918), `jacket` (`color2`, `yoke` altura de la costura, `quilt`, `puff`, `label`, `under`: una capa o una lista, de dentro afuera; con `hood` en vez de `collar` es un impermeable con capucha, y `rough` le da el brillo), `collar` (`high`, `color`, `zip`) |
 | Zapatos genéricos | `build_shoes` | `shoes` (provisionales, §S5 de pendientes) |
 
 Una prenda nueva se escribe como función con opciones (color, largo, holgura, estampado), no atada a una persona: es el
@@ -159,6 +159,7 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Bajos dentados**: cortar la prenda con un plano (`cut_below`), no por vértices.
 - **Dedos en punta**: si la ropa tapa casi toda la piel, aligerar el cuerpo se come las manos; con `bodyDecimate=0` no se aligera.
 - **El pelo largo atraviesa el cuello de la chaqueta**: `hairOff` lo lleva hacia atrás desde la nuca.
+- **Una foto oscura engaña con la ropa**: aclararla antes de decidir colores y capas (la chaqueta negra de Alicita parecía azul y acolchada).
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 
 ## Saltos

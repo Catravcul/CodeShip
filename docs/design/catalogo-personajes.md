@@ -82,23 +82,23 @@ pedírselas si no se tienen.
 
 - **Lleva:** pelo casi negro, ondulado y con mucho volumen, peinado hacia adelante: sobresale de la frente, cruza hacia su
   derecha, deja un mechón suelto junto a esa ceja, tapa media oreja y baja por la nuca; cejas gruesas y oscuras que suben hacia fuera, nariz recta de puente ancho y punta
-  redonda, labios llenos en reposo, bozo muy suave, mejillas finas y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
+  redonda, labios llenos en reposo, bozo muy suave, mejillas algo llenas y mandíbula redonda. Chaqueta granate con capucha forrada de borrego
   caída a la espalda, cremallera de metal con tirador grande, bolsillos inclinados a los costados, puños y bajo negros;
   camiseta gris de ribete azul, pantalón gris ancho y botas negras con cordones.
-- **Corrigió Berón (2026-12-20):** en la quinta y la sexta, la cara un poquito más ancha y la piel más oscura, y después el mismo color que Ducristin; en la cuarta, menos cachete, el mechón que cae a un lado, que el pelo no se abra a los
+- **Corrigió Berón (2026-12-20):** en la quinta y la sexta, la cara un poquito más ancha y la piel más oscura, después el mismo color que Ducristin y un poco más de cachete; en la cuarta, menos cachete, el mechón que cae a un lado, que el pelo no se abra a los
   lados y sobresalga hacia adelante, y la frente menos circular; en la tercera, con dos fotos más, el pelo (ondulado, no liso), la capucha y los bolsillos,
   la nariz y la forma de la cara; en la segunda, las cejas y el pelo, y mandó una foto con la ropa completa y los zapatos.
 - **Otra ropa guardada:** el polo azul marino con pulsera-reloj y bolso cruzado de la primera foto, en `OTRAS_ROPAS`.
 - **Supuesto:** el perfil, la nuca, la espalda de la capucha, la altura e inclinación de los bolsillos (en las fotos quedan
   tapados) y la forma de las botas, que están en sombra. El parche de la chaqueta va liso, sin marca.
 
-### Ducristin — segunda versión (2026-12-20), espera correcciones
+### Ducristin — tercera versión (2026-12-20)
 
 - **Lleva:** pelo casi negro y corto, levantado en tupé sobre la frente y peinado hacia atrás, liso y brillante, como con
   gel, en puntas a los lados y detrás, y patillas rectas; cejas gruesas, ojos oscuros alargados con la esquina de fuera más baja, nariz fuerte de punta ancha, sonrisa
   alegre con la boca cerrada, cara ancha y mandíbula redonda. Traje azul marino de solapas con muesca, dos botones y bolsillos con tapa;
   camisa blanca, corbata azul claro y zapatos negros.
-- **Corrigió Berón (2026-12-20):** en la segunda, la expresión más alegre, los ojos, las cejas más cortas (acababan demasiado
+- **Corrigió Berón (2026-12-20):** en la tercera, el pelo de delante, que va hacia su izquierda (la derecha de la foto) hasta juntarse con las puntas; en la segunda, la expresión más alegre, los ojos, las cejas más cortas (acababan demasiado
   cerca del final del ojo) y el pelo más liso y en puntas.
 - **De dónde sale:** el traje, el pelo y la cara, del retrato de tres cuartos; la foto informal (camisa celeste de cuadros,
   gafas de sol, pulsera roja) confirma el tupé y la nariz. Esa ropa informal no está modelada: en las notas solo era para la galería.

@@ -13,7 +13,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   cuerpo masculino, con rizos, camiseta y pantalón corto.
 - [x] S3a. **Adaguchi** (Berón, 2026-12-19: «lo dejaremos asi de momento»): chaleco de dos capas, cadena, pendiente y pantalón largo.
   El pantalón es supuesto, la foto llega a la cintura.
-- [ ] S3b. **Alicita** (segunda versión, con sus correcciones del 2026-12-20; falta el visto bueno de Berón): pelo suelto con diadema, chaqueta negra de lluvia, suéter negro y camiseta verde lima.
+- [ ] S3b. **Alicita** (tercera versión, con sus correcciones del 2026-12-20; falta el visto bueno de Berón): pelo suelto con diadema, chaqueta negra de lluvia, suéter negro y camiseta verde lima.
 - [ ] S3. Los demás con foto: Amykhuz, Ducristin, Gallarle, Gohageneis, Goluis, Irosene, Ivelyna,
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.

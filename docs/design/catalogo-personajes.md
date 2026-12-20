@@ -39,8 +39,10 @@ pedírselas si no se tienen.
 | Cara más larga por abajo | `lowerFace` (con dientes, bajar `slitZ` unos dos tercios de lo mismo) |
 | Mandíbula, pómulos, barbilla, nariz | `face`: `jaw`, `cheek`, `chin`, `nose_tip`, `ala`, `bridge` |
 | Sonrisa | con dientes: `openW` ancho, `teeth` cuánto se abre, `smileCurve`, `teethW` (menor que `openW`, o asoman por la comisura); cerrada: `lipCurve` |
-| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks` |
+| Pelo | `hairColor`, `hairVol`, `hairEnd`, `part`; peinado: `swept` hacia atrás desde el nacimiento (sin él, de lado desde la raya), `sideburn` patillas, `headband` diadema, `hairFall` que caiga suelto y no como una cola, `hairOff` que pase por detrás del cuello o la capucha; con rizos: `curls`, `curlTidy`, `sideLocks` |
 | Ropa | su diccionario (`tee`, `shorts`, `skirt`…); las prendas y sus opciones están en personajes.md |
+| Color de la cara | `skin`, `blush` y `blushR` (fuerza y tamaño del rubor), `rosy` (nariz, boca y barbilla) |
+| Ropa más ancha o más ajustada | en `tee`: `ease`, `slope` (vuelo hacia abajo), `sleeveEase` |
 | Complexión | `robust`, `muscle` |
 
 ## Fichas
@@ -64,12 +66,12 @@ pedírselas si no se tienen.
 - **Supuesto:** el pantalón largo, cuántos botones lleva el chaleco y las puntas de su bajo.
 - **Queda:** un pliegue de la cremallera al levantar la rodilla; zapatos.
 
-### Alicita — segunda versión (2026-12-20), falta el visto bueno de Berón
+### Alicita — tercera versión (2026-12-20), falta el visto bueno de Berón
 
-- **Lleva:** pelo negro largo y suelto, llevado hacia atrás con diadema, con patillas delante de las orejas; cejas
+- **Lleva:** pelo negro largo y suelto, peinado hacia atrás desde la frente (se ve cómo nace cada mechón), con diadema, patillas delante de las orejas y cubriendo la nuca; cejas
   onduladas, frente alta y ancha, mejillas coloradas, sonrisa amplia con dientes y pendientes plateados que cuelgan.
   Chaqueta negra de lluvia con capucha y cremallera, suéter negro debajo y camiseta verde lima.
-- **Corrigió Berón (2026-12-20):** la frente, el pelo que faltaba a los lados, que parecía recogido en cola en vez de con
+- **Corrigió Berón (2026-12-20):** en la tercera, que no quedara la nuca sin pelo, el nacimiento del pelo, el color y la forma de la cara y la chaqueta más angosta; en la segunda, la frente, el pelo que faltaba a los lados, que parecía recogido en cola en vez de con
   diadema, las cejas, y la ropa (la primera versión llevaba una chaqueta azul acolchada que no era).
 - **Supuesto:** el color de la diadema (negra y fina, en la foto no se distingue), el pantalón, los zapatos y la cara de
   frente y de perfil: la única foto es de tres cuartos y algo movida. La marca de la chaqueta no se copia.

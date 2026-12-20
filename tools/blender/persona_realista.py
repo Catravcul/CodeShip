@@ -737,8 +737,11 @@ def paint_skin(body, eyes, P):
     AX = np.abs(X)
     ex, ey, ez = L["eye"]
     # warmth on the cheeks, nose and lips' surroundings
-    blush = np.exp(-((AX - L["cheek"][0]) ** 2) / (2 * 0.018 ** 2) - ((Z - L["cheek"][2] + 0.008) ** 2) / (2 * 0.014 ** 2)) * front
+    blush = np.exp(-((AX - L["cheek"][0]) ** 2) / (2 * P.get("blushR", 0.018) ** 2) - ((Z - L["cheek"][2] + 0.008) ** 2) / (2 * (P.get("blushR", 0.018) * 0.78) ** 2)) * (soft(Y + 0.072, 0.030) if P.get("blushR") else front)
     over(blush, P.get("blushColor", 0xc0605a), P.get("blush", 0.22))
+    if P.get("rosy"):                                            # the nose, the mouth's surroundings and the chin
+        low = np.exp(-(AX ** 2) / (2 * 0.034 ** 2) - ((Z - L["chin"][2] - 0.028) ** 2) / (2 * 0.026 ** 2)) * front
+        over(low, P.get("blushColor", 0xc0605a), P["rosy"])
     # the brows: a band arching over each eye, thick at the inner end, hair strokes along it
     bc = P.get("browColor", 0x2a1c14)
     t = np.clip((AX - 0.013) / (0.064 - 0.013), 0, 1)
@@ -832,7 +835,9 @@ def paint_skin(body, eyes, P):
         grid = np.linspace(-math.pi, math.pi, 721)
         hz = np.interp(th, grid, [hairline_z(a, P) for a in grid])
         rough = 0.004 * (np.sin(th * 41 + Z * 300) + np.sin(th * 97 - Z * 190)) * 0.5 if P.get("curls") else 0.0
-        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") else 0.006) * (Z > 1.55)
+        if P.get("swept"):
+            rough = -0.0015 + 0.0016 * (np.sin(th * 143 + 9 * np.sin(th * 11)) + np.sin(th * 251 + 2)) * (np.abs(th) < 1.2)
+        scalp = soft(hz + (-0.001 if P.get("curls") else 0.004) + rough - Z, P.get("scalpSoft", 0.010) if P.get("curls") or P.get("swept") else 0.006) * (Z > 1.55)
         if P.get("sideburn"):
             lo = np.interp(th, grid, [sideburn_z(a, P) for a in grid])
             sb = P["sideburn"]
@@ -926,9 +931,39 @@ def combed_hair(bvh, P):
             r = max(math.hypot(hit.x, hit.y - HEAD_C.y), 0.03)
         return d
 
-    def strand(sx, q, extra=0.0, wander=0.0, tip=0.0):
+    back = P.get("swept")
+
+    def swept(sx, q, extra, wander):
+        """A strand combed straight back: it is born at the hairline (q 1 at the middle of the forehead, 0 by the ear)
+        and runs over the head to the back, the side ones passing over the ear to fall right behind it."""
         pts = []
+        th0 = sx * back.get("to", 1.10) * (1 - q) + wander
+        r0 = towards(th0, hairline_z(th0, P) + 0.001)
+        # the side strands turn around the ear, lower and further forward than the middle of the head
+        c0 = HEAD_C + Vector(back.get("ear", (0, -0.022, -0.026))) * (1 - q) ** 2
+        born = bvh.ray_cast(HEAD_C, r0)[0]
+        r0 = (born - c0).normalized() if born is not None else r0
+        l0, p0 = r0.x, math.atan2(r0.z, -r0.y)
+        l1, p1 = sx * (back.get("edge", 0.90) * (1 - q) ** 0.8 - 0.04 * q ** 8), math.pi + back.get("down", 0.10) + back.get("low", 0.35) * (1 - q) ** 2
         for k in range(nu):
+            u = (k / (nu - 1)) ** 1.35                       # closer together where the hair is born
+            lx = l0 + (l1 - l0) * smoothstep(0, 1, u)
+            lx = sx * min(sx * lx + back.get("over", 0.085) * (1 - q) ** 2 * math.sin(math.pi * u), 0.985)   # close over the ear
+            ph = p0 + (p1 - p0) * u
+            w = math.sqrt(max(1 - lx * lx, 0.0))
+            d = Vector((lx, -w * math.cos(ph), w * math.sin(ph))).normalized()
+            hit = bvh.ray_cast(c0, d)[0]
+            if hit is None:
+                continue
+            rise = 1 - math.exp(-u / back.get("rise", 0.10))
+            relief = (math.sin(q * 95 + 2.2 * u) + 0.6 * math.sin(q * 211 + 3.1 * u + 1)) * P.get("locks", 0.0012)
+            side = 1 - 0.45 * smoothstep(0.55, 0.0, q)
+            pts.append(hit + d * (0.0008 + rise * (vol * side + relief) + extra * math.sin(math.pi * min(u * 1.2 + 0.05, 1))))
+        return pts
+
+    def strand(sx, q, extra=0.0, wander=0.0, tip=0.0):
+        pts = swept(sx, q, extra, wander) if back else []
+        for k in range(0 if back else nu):
             u = k / (nu - 1)
             th = part + (sx * end - part) * u
             h = towards(th, hairline_z(th, P) + 0.001)
@@ -953,6 +988,11 @@ def combed_hair(bvh, P):
         while p.z > goal and len(pts) < 160:
             vel = (vel * 0.72 + Vector((0, P.get("hairBack", 0.0) * smoothstep(1.60, 1.50, p.z), -1)) * 0.28).normalized()
             p = p + vel * step
+            if back:                                           # down the back, never over the shoulder
+                low = smoothstep(1.60, 1.50, p.z)
+                p.y += max(back.get("behind", 0.062) - p.y, 0) * 0.30 * low
+                wide = 0.115 - 0.020 * low
+                p.x = max(-wide, min(wide, p.x))
             wave = 0.0016 * math.sin(p.z * 42 + q * 9)
             p.x += wave
             for _ in range(3):
@@ -971,9 +1011,9 @@ def combed_hair(bvh, P):
         fall = P.get("hairFall", 0.0)
         x0 = abs(pts[top - 1].x)
         for n_, q_ in enumerate(pts[top:]):                    # behind a collar or a thick jacket, not through it
-            q_.y += P.get("hairOff", 0.0) * smoothstep(0, 12, n_)
+            q_.y += P.get("hairOff", 0.0) * (smoothstep(1.60, 1.53, q_.z) if back else smoothstep(0, 12, n_))
             if fall:                                           # loose hair keeps the head's width instead of hugging the neck
-                q_.x = sx * max(abs(q_.x), x0 * (1 + fall * smoothstep(0, 18, n_)))
+                q_.x = sx * max(sx * q_.x, (x0 if not back else x0 * smoothstep(1.0, 0.85, q)) * (1 + fall * smoothstep(0, 18, n_)))
         return pts, top
 
     def resample(pts, n):
@@ -992,7 +1032,7 @@ def combed_hair(bvh, P):
     for sx in (1, -1):
         base = len(verts)
         for i in range(nq):
-            q = (i / (nq - 1)) ** 1.5                         # denser by the hairline
+            q = (i / (nq - 1)) ** (1.0 if back else 1.5)      # denser by the hairline
             pts, top = strand(sx, q)
             row = pts[:top] + resample(pts[top - 1:], nf + 1)[1:]
             row = row if len(row) == nu + nf else resample(pts, nu + nf)
@@ -1031,6 +1071,29 @@ def combed_hair(bvh, P):
             for c in range(2):
                 a = base + r * 3 + c
                 faces.append((a, a + 1, a + 4, a + 3))
+    for k in range(back.get("roots", 260) if back else 0):
+        # the hair as it is born: fine short locks from just before the hairline, lying back over the rest
+        sx = 1 if k % 2 else -1
+        q = ((k + rng.random()) / back.get("roots", 260)) ** 0.9
+        pts = swept(sx, q, 0.0010, 0.02 * (rng.random() - 0.5))[:int(9 + 6 * rng.random())]
+        if len(pts) < 6:
+            continue
+        ahead = (pts[0] - pts[2]).normalized() * (0.0005 + 0.0028 * rng.random())
+        loc, nrm, _, _ = bvh.find_nearest(pts[0] + ahead)
+        row = resample([loc + nrm * 0.0005] + pts, 12)
+        base = len(verts)
+        shift = rng.random() * P_UREP * 0.4
+        w = 0.0007 + 0.0008 * rng.random()
+        for r, v in enumerate(row):
+            t = (row[min(r + 1, 11)] - row[max(r - 1, 0)]).normalized()
+            o = (v - HEAD_C).normalized()
+            across = t.cross(o).normalized() * w * min(1.0, 0.12 + r / 4) * min(1.0, (11 - r) / 4 + 0.05)
+            for c in (-1, 1):
+                verts.append(v + across * c + o * 0.0004)
+                uvs.append((shift + c * 0.02, 1 - 0.4 * r / 11))
+        for r in range(11):
+            a = base + r * 2
+            faces.append((a, a + 1, a + 3, a + 2))
     for k in range(P.get("looseLocks", 46)):
         sx = 1 if k % 2 else -1
         q = 0.03 + 0.95 * ((k + rng.random()) / P.get("looseLocks", 46))
@@ -1207,23 +1270,24 @@ def build_headband(hair, P):
         a = h.get("reach", 1.62) * (2 * i / (n - 1) - 1)
         lean = h.get("lean", -0.030) * math.cos(a) ** 2
         row = []
-        for j, (dy, up) in enumerate(((-w, 0.0), (-w * 0.6, 0.0022), (w * 0.6, 0.0022), (w, 0.0))):
+        for j, (dy, up) in enumerate(((-w, 0.0), (-w * 0.6, 0.0012), (w * 0.6, 0.0012), (w, 0.0))):
             d = Vector((math.sin(a), 0, math.cos(a)))
             o = c0 + Vector((0, lean + dy, 0))
             hit = bvh.ray_cast(o + d * 0.25, -d, 0.25)[0]
             row.append((hit - o).dot(d) + up if hit is not None else None)
         rows.append(row)
     ok = [r if None not in r else None for r in rows]
-    rs = np.array([max(r) if r else np.nan for r in ok])
+    rs = np.array([float(np.median(r)) + 0.0010 if r else np.nan for r in ok])
     good = ~np.isnan(rs)
     rs = np.interp(np.arange(n), np.arange(n)[good], rs[good])
-    for _ in range(3):
+    for _ in range(6):
         rs = np.convolve(np.pad(rs, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
     verts, faces = [], []
     for i in range(n):
         a = h.get("reach", 1.62) * (2 * i / (n - 1) - 1)
         lean = h.get("lean", -0.030) * math.cos(a) ** 2
         d = Vector((math.sin(a), 0, math.cos(a)))
+        rs[i] -= 0.006 * smoothstep(0.86, 1.0, abs(2 * i / (n - 1) - 1))    # its ends go into the hair
         for dy, up in ((-w, -0.004), (-w * 0.6, 0.0004), (w * 0.6, 0.0004), (w, -0.004)):
             verts.append(c0 + Vector((0, lean + dy, 0)) + d * (rs[i] + up))
     for i in range(n - 1):
@@ -3204,25 +3268,25 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.004), (0, 0, 0.0006), (-0.004, -0.008, 0.0070)),
                          ("move", "eye", (0.0060, 0.02, 0.005), (0, 0, -0.0003), (0.0090, -0.004, 0.0060)),
                      ]),
-    "alicita": dict(base="mujer", src="alicia.jpg", armX=0.23, skin=0xe2ac8c, eyes=0x2e1f16, eyeScale=0.96, eyeBack=0.0004, lidsOver=True, eyeTex=True,
+    "alicita": dict(base="mujer", src="alicia.jpg", armX=0.23, skin=0xe5ab92, eyes=0x2e1f16, eyeScale=0.96, eyeBack=0.0004, lidsOver=True, eyeTex=True,
                     gazeUp=4.0, smile=1.0, teeth=(0.0034, 0.0078), openW=0.040, slitZ=1.5745, lowerFace=0.0100, mouthR=0.058, bagW=0.039, smileCurve=0.0078, teethColor=0xe8e0d0, irisDeg=31, teethW=0.0315, lipUp=0.0048, lipLo=0.0078,
                     browColor=0x241813, browArch=1.5, browPeak=1.25, browInner=0.0030, browThick=0.0030, browMid=True, browFade=0.009, browIn=0.0150, browOut=0.0600, browTail=0.0078, browNoise=0.25, browSoft=0.0015, browAlpha=0.72, lashW=0.0012,
-                    lipColor=0xb4606a, blush=0.30, blushColor=0xd86a6a, fold=0.10, foldOut=0.014, bodyDecimate=0,
-                    hair="largo", hairColor=0x1a1413, hairEnd=1.16, hairVol=0.009, hairRise=0.13, partDeep=0.12, hairBack=0.30, headband=dict(color=0x0c0c0e), sideburn=dict(**{"from": 0.80, "to": 1.12}, low=1.616, n=34), combed=True, part=0.14, locks=0.0009, hairOff=0.036, hairFall=0.28, scalpSoft=0.012,
+                    lipColor=0xb4606a, blush=0.36, blushR=0.023, rosy=0.16, blushColor=0xd86a6a, fold=0.10, foldOut=0.014, bodyDecimate=0,
+                    hair="largo", hairColor=0x1a1413, hairEnd=1.16, hairVol=0.009, headband=dict(color=0x0c0c0e, reach=1.50), sideburn=dict(**{"from": 0.80, "to": 1.12}, low=1.616, n=34), combed=True, swept=dict(to=1.10), locks=0.0011, hairOff=0.036, hairFall=0.04, scalpSoft=0.012,
                     # combed back off a high, rounded forehead, behind the ears
                     hairline=[(0.0, 1.729), (0.20, 1.727), (0.36, 1.722), (0.50, 1.711), (0.62, 1.692), (0.72, 1.668), (0.84, 1.650), (0.98, 1.645), (1.07, 1.645),
-                              (1.16, 1.648), (1.25, 1.655), (1.48, 1.654), (1.62, 1.632), (3.1416, 1.585)],
+                              (1.16, 1.648), (1.25, 1.655), (1.48, 1.654), (1.62, 1.625), (1.80, 1.590), (2.2, 1.565), (3.1416, 1.555)],
                     # a black rain jacket with a hood, over a black jumper, over a lime green T-shirt
-                    tee=dict(color=0x17181b, rough=0.60, vneck=1.300, vslope=2.0, neckBack=1.542, sleeve=0.918, hem=0.885, ease=0.020, decimate=0.6,
-                             jacket=dict(quilt=0.075, puff=0.0028, color2=0x17181b, rough2=0.60, label=0xc8ccd2,
+                    tee=dict(color=0x17181b, rough=0.60, vneck=1.300, vslope=2.0, neckBack=1.542, sleeve=0.918, hem=0.885, ease=0.007, slope=0.05, sleeveEase=0.45, decimate=0.6,
+                             jacket=dict(quilt=0.075, puff=0.0014, color2=0x17181b, rough2=0.60, label=0xc8ccd2,
                                          under=[dict(color=0xa6cc1e, neck=1.350, slope=1.75, halfW=0.096), dict(color=0x1d1d20, neck=1.330, slope=1.75, halfW=0.096)]),
-                             hood=dict(drop=1.335, lapel=0.55, puff=0.018, zip=0xb8bcc4)),
+                             hood=dict(drop=1.335, lapel=0.55, puff=0.014, zip=0xb8bcc4)),
                     shorts=dict(color=0x2a2a30, hem=0.075, flare=0.010, notch=0.0), shoes=0x2a2a2e,
                     charms={1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)], -1: [("aro", 0.0040, 0xc8ccd4), ("pluma-frente", 0.013, 0xc8ccd4)]},
                     face=[
                         # an oval face with full, high cheeks and a small rounded chin, a little long
-                        ("move", "jaw", (0.025, 0.04, 0.03), (-0.003, -0.001, 0.0)),
-                        ("move", "cheek", (0.018, 0.03, 0.016), (0.003, -0.0075, 0.004)),
+                        ("move", "jaw", (0.026, 0.045, 0.03), (-0.0005, -0.002, 0.0)),
+                        ("move", "cheek", (0.018, 0.03, 0.016), (0.0055, -0.0075, 0.003)),
                         ("move", "chin", (0.018, 0.02, 0.015), (0, -0.001, -0.005)),
                         # a straight nose with a soft round tip
                         ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0022, 0), (0, 0, -0.006)),

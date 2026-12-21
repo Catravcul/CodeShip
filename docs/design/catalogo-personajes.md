@@ -205,4 +205,12 @@ pedírselas si no se tienen.
 - **Ojo:** con chaqueta de manga larga en el cuerpo de hombre hay que poner bodyDecimate=0; si no, el diezmado
   estira el cuello hasta el cuello de la chaqueta.
 
+### Julian — primera versión (2026-12-21)
+
+- **Lleva:** hombre joven, pelo castaño oscuro ondulado con flequillo que cae sobre la frente, gafas redondas de montura
+  clara (nueva opción glasses), sonrisa amplia con dientes, ojos castaños. Camisa blanca de lino de manga corta con el
+  cuello abierto y pantalón oscuro.
+- **De dónde sale:** de julito.jpg.
+- **Supuesto:** el pantalón, los zapatos y la espalda.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

@@ -793,7 +793,7 @@ def g_aula(m):
 def g_biblioteca(m):
     """The library's glazed hall under its ring terrace and low dome."""
     cubierta_redonda(m, "biblioteca", 1.1, 12, 0, 4.0)
-    cubierta_redonda(m, "lucernario", 0.7, 12, 0, 1.2, bajo=False)
+    cubierta_redonda(m, "lucernario", 0.7, 12, 0, 1.2)
     x, y, R, z, _ = CUBIERTAS["biblioteca"]
     with m.con(en_c("biblioteca")):
         fachada(m, 7.9, 0, 5.3, 16, puertas=(math.atan2(-8.8, -4.4), RAD(160), RAD(2)))
@@ -806,6 +806,17 @@ def g_biblioteca(m):
                 nervio(m, p + Z * 3.3, q, 0.2, MARFIL, 0.3)
     with m.con(en_c("lucernario")):
         cupula(m, 7.5, 0.1, 4.6, 16, 2, plena=0.8)
+        # Inside, sheet 13's wooden vault: curved timber ribs under the glass, gilded ones between, a timber hoop.
+        V = lambda a, t, k=0.0: polar(7.5 * max(0.0, math.cos(t * math.pi / 2)) ** 0.8 - 0.25 - k, a, 0.1 + 4.6 * math.sin(t * math.pi / 2) - 0.2 - k)
+        Tv = [x / 10 for x in range(0, 10)]
+        for i in range(16):
+            a = TAU * i / 16
+            tubo(m, [V(a, t, 0.1) for t in Tv], 0.2, MADERA, 6, col=(0.95, 0.72, 0.42))
+            tubo(m, [V(a + TAU / 32, t) for t in Tv[1:]], 0.06, METAL, 4, col=ORO)
+            for t in (0.15, 0.55):
+                lampara_cian(m, V(a, t, 0.45), 0.3)
+        for t in (0.02, 0.45, 0.8):
+            tubo(m, [V(TAU * j / 48, t, 0.12) for j in range(49)], 0.14 if t < 0.1 else 0.09, MADERA if t < 0.1 else METAL, 5, col=(0.95, 0.72, 0.42) if t < 0.1 else ORO)
     for s in ("a-lucernario", "al-observatorio"):
         senda(m, s, 0.8)
     for a in (-112, 20):

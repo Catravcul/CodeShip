@@ -764,11 +764,12 @@ def cinturon(c, o, garment):
         at = q + d * (t + dd) + V((0, 0, -hh * 0.35))
         # (out over the garment's hem where it flares below the belt: the pouch hung inside it and only its top showed)
         out = 0.0
+        reach = 0.06 if abs(math.sin(a)) < 0.85 else 0.03         # (by the hips only a few cm: the sleeves hang there)
         for zz in np.linspace(at.z - hh / 2, at.z + hh / 2, 5):
             for lat in (-w / 2, 0.0, w / 2):
                 pz = V((q.x, q.y, zz)) + side * lat
                 for g_ in gs:
-                    hit = g_.ray_cast(pz + d * 0.035, -d, 0.07)[0]       # (within 3.5 cm: a hem, not the sleeves by the hips)
+                    hit = g_.ray_cast(pz + d * reach, -d, 2 * reach)[0]
                     if hit is not None:
                         out = max(out, (hit - pz).dot(d) + 0.0015)
         at += d * out
@@ -1440,7 +1441,7 @@ def sanitario(c):
                        pockets=[(sx, 70, 0.765, 0.056, 0.090, CR) for sx in (1, -1)], flap=TD))
     legs = lp[0]
     parts += lp
-    parts.append(cinturon(c, dict(over=parts, z=1.035, h=0.046, color=0x1d1f22, buckle=LM, glow=T, cross=False, buckleSize=(0.046, 0.034), maxX=0.17,
+    parts.append(cinturon(c, dict(over=parts, z=1.035, h=0.046, color=0x1d1f22, buckle=LM, glow=T, cross=False, buckleSize=(0.046, 0.034), maxX=0.17, pouchScale=1.3,
                                   pouchD=0.016, pouches=[(45, 0.052, 0.072, 0.030, CR), (-45, 0.052, 0.072, 0.030, CR), (95, 0.050, 0.074, 0.030, CR), (-95, 0.050, 0.074, 0.030, CR),
                                            (150, 0.060, 0.080, 0.040, 0x1d1f22)], flap=LM), top))
     # the drop strap from the belt to the right thigh, with a lime buckle
@@ -1768,8 +1769,9 @@ def camarero(c):
                                            (T, lambda p, n: (am(p) > 9) & (am(p) < 14) & (np.abs(Z(p) - 0.685) < 0.007))],
                                     lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.905), np.abs(Z(p) - 0.645)), 0.0022),
                                            (G, lambda p, n: np.where(Z(p) < 0.905, np.abs(am(p) - 6) / 600, 1), 0.0016)])))
+    # (round the trousers' waist: the waistcoat's hem is cut away at the back by now)
     parts.append(cinturon(c, dict(over=parts, z=1.035, h=0.040, color=D, maxX=0.17, pouchScale=1.8, band=False, name="cinturon-bolsas",
-                                  pouches=[(40, 0.028, 0.040, 0.018, D), (-40, 0.028, 0.040, 0.018, D), (160, 0.040, 0.050, 0.020, D)], flap=G), vest))
+                                  pouches=[(30, 0.028, 0.040, 0.018, D), (-30, 0.028, 0.040, 0.018, D), (160, 0.040, 0.050, 0.020, D)], flap=G), lp[0]))
     g = guantes(c, dict(color=0xeeeae2, back=0xeeeae2, cuffColor=D, cuff=0.045, glow=T, rules=[(D, lambda p, n: Z(p) < c.wrist_z - 0.050)]))
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=0xf0e6d6, dark=P, trim=G, glow=T, collar=0xf0e6d6, outsole=P, bulk=0.014, soleH=0.048, top=0.20, heel=P, tongue=40, shaftOff=0.020, collarR=0.010, collarPush=0.3))

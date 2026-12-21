@@ -5,12 +5,13 @@ import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
  * LA MATRIZ FUNDACIONAL, «SAB-003 — Núcleo del Santuario», el tercer edificio-árbol de la sabana. Rehecha (2026-12-21)
  * desde su CONCEPTO ORIGINAL (docs/design/referencias/matriz-fundacional/original.jpg), que el dossier V2.0 de Berón pone
  * por encima de las láminas numeradas: «Decisiones explícitas y modelo aprobado > concepto original > documentos maestros
- * vigentes > láminas ilustrativas». Sus cotas explícitas mandan sobre la imagen: 260 × 200 × 180 m; A en el medio y B y C
- * 30 m detrás, a 85 m a cada lado; el salón central en N4 (cubierta Ø 60 m, cristal Ø 48 m y 28 m de alto a 96 m);
- * plataformas laterales Ø 35–45 m, módulos Ø 24–32 m; puentes de 6–8 m con 45–55 m de altura libre, sin otros; B y C de
- * 135 a 145 m. Lo demás es de la imagen, medido en ella sección a sección con la misma cámara: los troncos de tallos
- * entrelazados en reloj de arena, el anillo de los puentes a 55 m, las cuatro cápsulas alrededor del salón, el invernadero
- * y la cápsula colgante de cada árbol lateral, los captadores (la mariposa de A y los abanicos de B y C), la cascada por el
+ * vigentes > láminas ilustrativas». Y Berón (2026-12-21): «las medidas son orientativas, lo importante es que en la captura
+ * se vean iguales», así que todo está ajustado a la imagen con su cámara calibrada (superponiendo el render): B y C a
+ * 101 m a cada lado y 30 m detrás; el anillo de los puentes a 60 m; el salón a 83 m (cubierta Ø 72 m, cristal Ø 60 m y
+ * 39 m de alto); las cápsulas Ø 38–42 m a 85 y 121 m; los invernaderos Ø 54 m a 86 m; los captadores de B y C Ø 64 m a
+ * 144 m; la copa de A hasta ~190 m. De la imagen también: los troncos de tallos entrelazados en reloj de arena con sus
+ * raíces en campana, el cáliz de ramas bajo el salón, el invernadero y la cápsula colgante de cada árbol lateral, la
+ * mariposa de A, la cascada por el
  * frente de A y el manantial escalonado.
  *
  * Nuestro: por dónde se sube (la imagen no lo dibuja): el caracol alrededor de la cintura de A desde el suelo hasta el

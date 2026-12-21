@@ -50,18 +50,19 @@ const sal = (id: string, f: { bx: number; by: number; y: number }) => {
 };
 
 describe("la Matriz Fundacional de la sabana", () => {
-  it("mide lo que dicen sus cotas: 260 m de ancho, los puentes a 50–55 m, el salón a 96 m y las cápsulas altas a 120 m", () => {
+  it("mide lo que mide en la imagen original (Berón: «las medidas son orientativas, lo importante es que en la captura se vean iguales»)", () => {
     const zs = PLANO_MATRIZ.pisos.map((p) => p.z);
-    expect(Math.min(...zs)).toBeCloseTo(50.5, 0);
-    expect(Math.max(...zs)).toBeCloseTo(120, 0);
-    expect(piso("A-n4").z).toBeCloseTo(96, 0);
-    expect(piso("A-n4").r * 2).toBe(60);
-    for (const p of PLANO_MATRIZ.puentes) for (const z of [p.p[2], p.q[2]]) if (z < 60) expect(z).toBeGreaterThanOrEqual(45);
+    expect(Math.min(...zs)).toBeCloseTo(50, 0);
+    expect(Math.max(...zs)).toBeCloseTo(121, 0);
+    expect(piso("A-n1").z).toBeCloseTo(60, 0);
+    expect(piso("A-n4").z).toBeCloseTo(83, 0);
+    expect(piso("A-n4").r * 2).toBe(72);
+    for (const p of PLANO_MATRIZ.puentes) for (const z of [p.p[2], p.q[2]]) if (z < 70) expect(z).toBeGreaterThanOrEqual(45);
     const xs = PLANO_MATRIZ.pisos.flatMap((p) => [p.bx - p.r, p.bx + p.r]);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(260);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(300);
     const [a, b, c] = PLANO_MATRIZ.troncos;
-    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(90.1, 0);
-    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(90.1, 0);
+    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(105.4, 0);
+    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(105.4, 0);
   });
 
   it("no molesta a la flora ni a la fauna: se pisa muy por encima de las acacias, lejos de los hogares y de los otros edificios", () => {
@@ -122,10 +123,13 @@ describe("la Matriz Fundacional de la sabana", () => {
     const puerta = (310 * Math.PI) / 180;
     f = sigue("anillo", f, ...arco("A-n1", 19.8, 256, 310), [Math.cos(puerta) * 7.6, Math.sin(puerta) * 7.6]);
     const hall = subeYsale("A-n4", f);
-    // From the hall out through each door and over its bridge (to the pods beside it and to the landings of the high ones).
+    // From the hall out through each door and over its bridge (to the pods beside it and to the landings of the high ones):
+    // first straight out from where its stair arrives, then round the hall clear of the stair's well.
+    const sale = (caracol("A-n4").fin * 180) / Math.PI + 3;
     for (const p of PLANO_MATRIZ.puentes.filter((q) => Math.abs(q.p[2] - piso("A-n4").z) < 0.5)) {
       const b = (Math.atan2(p.q[1], p.q[0]) * 180) / Math.PI;
-      const g = sigue(`puente ${b.toFixed(0)}`, hall, ...arco("A-n4", 12, 192, b < 0 ? b + 360 : b), en("A-n4", 27, b), [p.p[0], p.p[1]], [p.q[0], p.q[1]]);
+      const hasta = ((((b - sale) % 360) + 360) % 360) - 360 + sale; // the way round that goes back from the stair
+      const g = sigue(`puente ${b.toFixed(0)}`, hall, en("A-n4", 12, sale), ...arco("A-n4", 12, sale, hasta), en("A-n4", piso("A-n4").r - 3, b), [p.p[0], p.p[1]], [p.q[0], p.q[1]]);
       for (const id of ["A-biblioteca", "A-control"]) if (Math.hypot(p.q[0] - caracol(id).bx, p.q[1] - caracol(id).by) < 5) subeYsale(id, g);
     }
     // Over the low bridges to B and C, round their landing, up into the hanging pod, and up its post to the greenhouse deck.

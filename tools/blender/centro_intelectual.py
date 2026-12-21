@@ -728,6 +728,15 @@ def g_recepcion(m):
         pendon_verde(m, polar(14.1, RAD(a), H(18) - 0.55), RAD(a), 1.6, 3.4)
     for a, r, g in ((-156, 10.1, 3.5), (176, 10.3, 2.9), (-24, 10.1, -0.6)):
         vela(m, polar(r, RAD(a), H(18) + PISO_M), g, 3.4, 3.2)
+    z, n, rp, ha = H(18) + PISO_M, 12, 13.72, 4.6  # sheet 06: the arcade of cream posts and golden arches round the deck
+    for i in range(n):
+        t0, t1 = RAD(15 + 30 * i), RAD(45 + 30 * i)
+        q = polar(rp, t0, z)
+        barra(m, q, q + Z * ha, redondo(0.17, 8), COLOR, MARFIL, r1=0.8, testa=False)
+        barra(m, q, q + Z * 0.4, redondo(0.26, 8), METAL, ORO, r1=0.8, testa=False)
+        lampara_cian(m, q + polar(0.25, t0 + math.pi, 2.6), 0.7)
+        tubo(m, [polar(rp, t0 + (t1 - t0) * k / 10, z + ha - 1.3 + 1.25 * (1 - abs(2 * k / 10 - 1) ** 1.6)) for k in range(11)], 0.1, METAL, 6, col=ORO)
+    tubo(m, [polar(rp, TAU * k / 72, z + ha) for k in range(73)], 0.12, COLOR, 6, col=MARFIL)
 
 
 def g_izquierda(m):

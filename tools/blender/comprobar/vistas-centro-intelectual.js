@@ -16,7 +16,7 @@ export const V = {
   rampas: P("Rampas", "07-rampas", [5, 47, 713, 440], [0, 12, 0], [22, 15, 34], 28),
   acceso: P("Acceso desde el suelo", "07-rampas", [5, 465, 381, 699], [-1.5, 3.6, 24.6], [-5, 3.2, 45], 30),
   puentes: P("Puentes", "08-puentes", [5, 47, 824, 349], [0, 14.1, 0], [-6, 20.2, 70], 30),
-  recepcion: P("Recepción", "06-recepcion", [182, 48, 706, 390], [0, 8.0, 5], [-7, 12.9, 27], 34),
+  recepcion: P("Recepción", "06-recepcion", [182, 48, 706, 390], [0, 8.0, 5], [-10, 12.6, 25], 34),
   quimica: P("Química", "09-quimica", [12, 688, 520, 950], [-22, 12.6, 9], [-15.2, 13.5, 13.6], 19),
   fisica: P("Física e ingeniería", "12-mecanica", [10, 638, 430, 866], [25.5, 14.6, 7], [17.2, 15.6, 9.5], 19),
   biologia: P("Biología", "11-biologia", [711, 56, 1536, 366], [-19, 23.6, -3.6], [-12.6, 24.6, -1.2], 19),

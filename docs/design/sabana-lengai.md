@@ -36,6 +36,7 @@ el volcán a ~6,7 km (de verdad, ~60 km), la columna de 2007 siempre activa y la
 | Los humanos: su jornada en los dos edificios | `src/modules/lengai/domain/jornada-sabana.ts` (+ prueba) |
 | Por dónde se anda en cada edificio (escaleras, puentes, rampas, cada piso) | `src/modules/lengai/domain/caminos.ts` (+ prueba) |
 | Los humanos en escena | `src/lengai-personas.ts` |
+| La Matriz Fundacional: dónde está, por dónde se anda y sus sitios del Mapa | `src/modules/lengai/domain/matriz.ts` (+ prueba) |
 
 Lo que se ve es lo que se pisa: la llanura, las cúpulas de granito y sus bloques (se suben; los bloques altos, volando),
 los termiteros y la madriguera; la charca se vadea y en lo hondo se nada; el tronco del baobab es pared.
@@ -273,6 +274,31 @@ escalera exterior del observatorio. La rampa del suelo a la recepción no está 
 **Cómo se hizo.** `tools/blender/centro_intelectual.py` (árboles, plataformas, rampas, cúpulas y carpas), `salas_escuela.py` (cada
 sala) y `mobiliario_escuela.py` (los muebles e instrumentos, para cualquier otro edificio donde se enseñe). Lleva las texturas del
 centro de entrenamiento, así que solo añade las suyas. De noche brillan las lámparas cian, los faroles y la madera de las salas.
+
+## La Matriz Fundacional, el tercer edificio-árbol (2026-12-21)
+
+Berón 2026-12-21: «sigue con el siguiente edificio, recuerda seguir el plan», con las 20 plantillas de «SAB-003 — Núcleo del
+Santuario: Matriz Fundacional» ([referencias/matriz-fundacional](referencias/matriz-fundacional/)). Manda la **00** (geometría
+general) y sus **cotas**: las láminas dibujan el doble de ancho que sus números. 260 × 200 m y 180 m de alto, tres árboles: A en
+(0, 0), B y C en (∓85, 30); 90,1 m entre ejes. Está al este, en la hierba alta (300, 30), con el frente al sur.
+
+| Banda | Altura | Dónde | Qué hay (S11) |
+| --- | --- | --- | --- |
+| N1 | 46 m | A: sala de arcos; B y C: terrazas | Producción vital y cocina; los puentes cubiertos a los lados |
+| N2 | 62 m | B y C: salas de arcos | Residencia |
+| N3 | 78 m | B y C: salas de arcos | Ingeniería y talleres |
+| N4 | 96 m | A: la sala circular (Ø 48 m, 28 m de alto) con el tronco luminoso; B y C: cúpulas y cúpulas exteriores | Coordinación y salón central; formación |
+| N6 | 138 m | A: dos cúpulas | Investigación y salud |
+| N7 | 160 m | A: terraza bajo el embudo | Energía y captación: tres captadores en abanico (S08) y el embudo de cristal que recoge el agua del aire (S09) |
+
+El agua cae desde la sala central por delante del tronco de A al manantial de su pie (S10). **Nuestro**: las láminas no
+dibujan cómo se sube: un caracol alrededor de cada tronco, de cubierta en cubierta (el de A desde el suelo, al oeste) y, de
+la sala central a N6, uno por fuera de su cristal; qué banda va en cada árbol; el sitio. La S06 pone la sala central a 55 m y la
+00 en N4: se siguió la 00. El Comandante del Agua (BIO-001) es provisional en las láminas: no está.
+
+**Cómo se hizo.** `tools/blender/matriz_fundacional.py` (tablas `PISOS`, `_ESCALERAS`, `PUENTES`, `CAPTADORES`, `COPAS`,
+`BRAZOS`); el plano por donde se anda, `data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba
+que sube andando a cada cubierta). Pesa 13 + 15 MB. **Pendiente** (fase 4): el interior de cada sala.
 
 ## Los humanos y su jornada (2026-12-20)
 

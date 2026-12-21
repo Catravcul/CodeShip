@@ -2,8 +2,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
 import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
+import { GRUPOS_MATRIZ } from "@modules/lengai/data/matriz-plano";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
+import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 
 /**
  * THE TRAINING CENTRE on the savanna, its first tree-building, after Berón's original sheet (where it stands and where she
@@ -41,6 +43,8 @@ interface ModeloEdificio {
   readonly grupos: readonly { readonly id: string; readonly bx: number; readonly by: number; readonly z: number }[];
   /** The building whose pictures it wears: it only brings the materials that one lacks. */
   readonly viste?: EdificioArbolArte;
+  /** From how far of its groups' middles each level is drawn, if not the centre's (a far larger building). */
+  readonly niveles?: readonly (readonly [string, number])[];
 }
 
 export class EdificioArbolArte {
@@ -96,7 +100,7 @@ export class EdificioArbolArte {
       if (!ya && mat.name === "metal") mat.emissive.set(0x6b5230);
     });
     for (const p of this.modelo.grupos) {
-      for (const [nombre, desde] of NIVELES_CENTRO) {
+      for (const [nombre, desde] of this.modelo.niveles ?? NIVELES_CENTRO) {
         const n = niveles.includes(nombre) ? modelo.getObjectByName(`${p.id}-${nombre}`) : undefined;
         if (!n) continue; // (or a deck drawn with its neighbour)
         let lod = this.lods.get(p.id);
@@ -161,5 +165,21 @@ export class CentroEntrenamiento extends EdificioArbolArte {
 export class Escuela extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
     super({ nombre: "centro-intelectual", en: EDIFICIO_ESCUELA.sitio.en, grupos: GRUPOS_ESCUELA, viste: centro });
+  }
+}
+
+/**
+ * The Matriz Fundacional, the savanna's core (modules/lengai/domain/matriz.ts; tools/blender/matriz_fundacional.py):
+ * 260 × 200 × 180 m, so its groups (a deck, a tree) are some 40–60 m across and change level further out. In the
+ * centre's pictures.
+ */
+export const NIVELES_MATRIZ = [
+  ["cerca", 0],
+  ["media", 110],
+  ["lejos", 320],
+] as const;
+export class MatrizFundacional extends EdificioArbolArte {
+  constructor(centro: CentroEntrenamiento) {
+    super({ nombre: "matriz-fundacional", en: EDIFICIO_MATRIZ.sitio.en, grupos: GRUPOS_MATRIZ, viste: centro, niveles: NIVELES_MATRIZ });
   }
 }

@@ -6,6 +6,10 @@
 # eight-petal flower ceiling. Each room then furnishes it.
 #
 #   python3 tools/blender/convivencia_salas.py -- vistas <out dir> [R01,R02,...] [iso,planta,techo]
+#   python3 tools/blender/convivencia_salas.py -- exportar public/modelos [S04-R01,...]
+#
+# exportar: each room its own scene for the game (src/modules/lengai/domain/salas-interiores.ts), the room with its ceiling
+# and clear glass in its windows, the painted savanna round it (residencias_salas.sabana) → convivencia-<sala>.glb.gz.
 #
 # Room frame: metres, 0 the middle of the oval, x towards the door, y towards the back wall (the sheets' plan, top).
 import os
@@ -33,6 +37,7 @@ MUSGO_C = (0.38, 0.5, 0.16)  # the moss on the posts and the rim
 ORO_L = (1.0, 0.72, 0.3)      # the glowing gold lines
 LILA = (1.0, 0.9, 0.8)         # the ceiling's translucent petals, glowing cream from below
 CIELO = (0.9, 0.95, 1.0)      # the pale sky in the windows
+VENTANA = None  # the panes' (material, colour) if not the sheets' pale sky: the game's rooms see the savanna through glass
 
 # The bays round the oval: (from, to) in degrees of the oval's parameter, and what fills them. 0° is the door.
 N1, N2, NF = (17, 45), (45, 82), (306, 343)  # the narrow niche by the door, the feature niche, the front one
@@ -158,7 +163,7 @@ def marco_arco(m, tipo, t0, t1, alto):
         ua, ub = 0.1 + 0.8 * i / n, 0.1 + 0.8 * (i + 1) / n
         ha, hb = hueco(tipo, ua + 1e-3) or (0.55, 2.35), hueco(tipo, ub - 1e-3) or (0.55, 2.35)
         pa, pb = E(t0 + (t1 - t0) * ua) + normal(t0) * (GROSOR * 0.6), E(t0 + (t1 - t0) * ub) + normal(t0) * (GROSOR * 0.6)
-        m.add([pa + Z * 0.55, pb + Z * 0.55, pb + Z * hb[1], pa + Z * ha[1]], [(0, 1, 2, 3)], COLOR, CIELO, fija=True)
+        m.add([pa + Z * 0.55, pb + Z * 0.55, pb + Z * hb[1], pa + Z * ha[1]], [(0, 1, 2, 3)], *(VENTANA or (COLOR, CIELO)), fija=True)
 
 
 def poste(m, t, alto):
@@ -179,8 +184,8 @@ def poste(m, t, alto):
     pie = p + normal(t) * 0.2 - Z * 0.9
     for s in (-1, 1):
         tubo(m, curva(pie, pie + lado * s * 0.6 - Z * 0.15, pie + lado * s * 1.5 + Z * 0.5), lambda f: 0.3 - 0.12 * f, COLOR, 7, col=m.var(MIEL, 0.05))
-    for k in range(6):
-        bola(m, pie + lado * m.rng.uniform(-1.2, 1.2) - Z * m.rng.uniform(0, 0.6) + normal(t) * 0.2, (m.rng.uniform(0.12, 0.22), 0.05), 7, 4, mat=COLOR, col=m.var(MUSGO_C, 0.12))
+        for q in curva(pie, pie + lado * s * 0.6 - Z * 0.15, pie + lado * s * 1.5 + Z * 0.5)[1::2]:  # moss on the root itself
+            bola(m, q - normal(t) * 0.18, (m.rng.uniform(0.1, 0.18), 0.05), 7, 4, mat=COLOR, col=m.var(MUSGO_C, 0.12))
 
 
 def viga_borde(m, alto, cortes=()):
@@ -1287,9 +1292,10 @@ def r21_comedor(m):
     loto(m, q, hacia_centro(q), 0.45)
     p, a = en_nicho(306, 343, 0.3)
     platos(m, p, a)
-    for q in ((-3.6, 1.2), (-1.2, 2.2), (-1.0, -0.3), (2.6, -0.6), (-3.2, -1.5), (0.6, -2.4), (3.4, 1.6)):
+    # an aisle along the middle from the door to the long table at the far end (the sheet's open floor)
+    for q in ((-2.6, 2.0), (0.2, 2.5), (2.9, 2.1), (-2.6, -2.0), (0.2, -2.5), (2.9, -2.1)):
         mesa_r(m, (*q, 0), 0.62, 4, 0.4, encima=vela)
-    mesa_larga(m, (-2.2, 0.8, 0), G(-30))
+    mesa_larga(m, (-4.5, 0.0, 0), G(90))
     bancos_ventanas(m)
     faroles_pie(m, (100, 166, 234))
     plantas(m, (110, 228, 290))
@@ -1430,7 +1436,7 @@ def vitrina(m, t0, t1):
 
 def r23_degustacion(m):
     mostrador_frutas(m, (0.6, 0.0, 0))
-    for q in ((-2.8, 1.2), (-0.8, 2.3), (2.9, 1.4), (3.0, -1.5), (-1.6, -1.7), (-3.4, -0.9)):
+    for q in ((-3.0, 1.6), (-1.0, 2.8), (3.3, 2.1), (3.3, -2.1), (-1.0, -2.8), (-3.0, -1.6)):
         mesa_r(m, (*q, 0), 0.6, 3, 0.6, CREMA if q[0] > 0 else MORADO, encima=vela)
     vitrina(m, *N2)
     q = dentro(63.5, 0.06) + Z * 2.9
@@ -1681,6 +1687,49 @@ def comparar(salida, lamina, panel, ren, alto=560):
 
 if __name__ == "__main__":
     modo, *resto = sys.argv[sys.argv.index("--") + 1:]
+    if modo == "exportar":
+        from residencias_salas import CRISTAL, sabana
+        VENTANA = (CRISTAL, (0.85, 0.93, 1.0))
+        os.makedirs(resto[0], exist_ok=True)
+        for sala in (resto[1].split(",") if len(resto) > 1 and resto[1] else SALAS):
+            amueblar, tipo = SALAS[sala]
+            escena()
+            m = Malla(sala, 7)
+            if tipo == "jardin":
+                terraza(m)
+                pergola_techo(m)
+            else:
+                cascara(m)
+            amueblar(m)
+            f = Malla("fondo", 3)
+            sabana(f, A + 3)
+            ruta = os.path.join(resto[0], f"convivencia-{sala}.glb.gz")
+            escribir_glb(ruta, [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))])
+            print("GLB", sala, m.tris(0), f.tris(1), os.path.getsize(ruta), flush=True)
+    if modo == "obstaculos":  # the big furniture as circles of each room's plan, for the walk inside (salas-interiores.ts)
+        import numpy as np
+        celda, filas = 0.3, []
+        for sala, (amueblar, tipo) in SALAS.items():
+            escena()
+            m = Malla(sala, 7)
+            amueblar(m)
+            pts = puntos_de([m], techo=5)
+            pts = pts[(pts[:, 2] > 0.55) & (pts[:, 2] < 1.55)]
+            celdas = sorted({(int(math.floor(x / celda)), int(math.floor(y / celda))) for x, y, _ in pts})
+            cs = []
+            for i, j in celdas:
+                x, y = (i + 0.5) * celda, (j + 0.5) * celda
+                if (x / A) ** 2 + (y / B) ** 2 > 1.1 or (x > A - 1.6 and abs(y) < 1.4):
+                    continue  # outside the oval, or in the lane from the door
+                cs.append(f"[{x:.2f}, {y:.2f}]")
+            filas.append(f'  "{sala}": [{", ".join(cs)}],')
+            print("OBST", sala, len(cs), flush=True)
+        with open(resto[0], "w") as f:
+            f.write("// Generated by tools/blender/convivencia_salas.py -- obstaculos: do not edit. The cells of each\n"
+                    "// Centro de Convivencia room where furniture stands between knee and head height, in the room's plan.\n"
+                    f"export const CELDA_OBSTACULOS = {celda};\n"
+                    "export const OBSTACULOS_CONVIVENCIA: Readonly<Record<string, readonly (readonly [number, number])[]>> = {\n"
+                    + "\n".join(filas) + "\n};\n")
     if modo == "vistas":
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)

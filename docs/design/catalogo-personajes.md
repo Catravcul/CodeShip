@@ -195,4 +195,29 @@ pedírselas si no se tienen.
   hacia atrás tras el hombro. Ojos más abiertos y sonrientes, cejas más rectas y altas, sonrisa más alta a su derecha
   (operaciones moveR/moveL).
 
+### Josedrilo — primera versión (2026-12-21)
+
+- **Lleva:** hombre de cara larga y estrecha, pómulos marcados, nariz larga y recta, cejas rectas y bajas, sonrisa
+  leve, sombra de barba. Pelo castaño oscuro largo peinado hacia atrás (swept) hasta la nuca. Chaqueta de cuero negra
+  sobre una camiseta oscura, pantalón rojo óxido y zapatos oscuros.
+- **De dónde sale:** de la foto con Maite y Shalva (él es el de la izquierda).
+- **Supuesto:** las piernas y los zapatos, que la mesa tapa.
+- **Ojo:** con chaqueta de manga larga en el cuerpo de hombre hay que poner bodyDecimate=0; si no, el diezmado
+  estira el cuello hasta el cuello de la chaqueta.
+
+### Julian — primera versión (2026-12-21)
+
+- **Lleva:** hombre joven, pelo castaño oscuro ondulado con flequillo que cae sobre la frente, gafas redondas de montura
+  clara (nueva opción glasses), sonrisa amplia con dientes, ojos castaños. Camisa blanca de lino de manga corta con el
+  cuello abierto y pantalón oscuro.
+- **De dónde sale:** de julito.jpg.
+- **Supuesto:** el pantalón, los zapatos y la espalda.
+
+### Lale — primera versión (2026-12-21)
+
+- **Lleva:** hombre joven de cara ovalada y barbilla fina, pelo oscuro corto con volumen peinado hacia arriba y atrás,
+  sonrisa amplia con dientes, ojos oscuros. Chaqueta negra con cremallera sobre una camiseta blanca, vaqueros oscuros.
+- **De dónde sale:** de lale.jpg. La chaqueta de la foto es de estilo universitario; aquí va lisa, sin letras ni marcas.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

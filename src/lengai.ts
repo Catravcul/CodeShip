@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
-import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES_LENGAI, FAUNA_LENGAI, LENGAI, type EstacionLengai } from "@modules/lengai/data/lengai";
 import { BAOBAB, KOPJES, MADRIGUERA, TERMITEROS, agua as aguaLengai, lugar, suelo as sueloLengai, type Lugar } from "@modules/lengai/domain/terreno";
 import { HOGARES_LENGAI, capacidad } from "@modules/lengai/domain/hogares";
@@ -20,6 +20,8 @@ import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ, SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
 import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
 import { SITIOS_CONVIVENCIA, pisoConvivencia } from "@modules/lengai/domain/convivencia";
+import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, puertaCerca, salaInterior, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { EscenaInterior } from "./adapters/three/escena-interior";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
 import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
@@ -210,13 +212,64 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
 
   const siguiendo = new Seguimiento();
   const cam = new THREE.Vector3();
+
+  // --- The rooms of the tree-buildings, each a scene apart (Berón 2026-12-21: «para realmente ver e interactuar con el
+  // interior 3d es necesario entrar en el árbol»; lengai/domain/salas-interiores.ts): «Entrar» at a door or from the Mapa
+  // takes her in, «Salir» back where she was. Inside, only the room is drawn and walked. ---
+  const interior = new EscenaInterior();
+  const fuera = paseo.terreno;
+  type Pose = { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
+  let dentro: { readonly sala: SalaInterior; readonly vuelta: Pose } | undefined;
+  const pose = (): Pose => ({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw });
+  function entrarEn(sala: SalaInterior, vuelta: Pose): void {
+    siguiendo.parar();
+    if (paseo.volando) paseo.aterrizar();
+    dentro = { sala, vuelta };
+    void interior.abrir(sala);
+    interior.scene.add(avatar.g);
+    // The room's plan (x, y) is the scene's (x, −z).
+    paseo.terreno = { suelo: (x, z) => sueloSala(sala, x, -z), techo: (x, z) => techoSala(sala, x, -z) };
+    const l = sala.llegada;
+    paseo.y = 0;
+    paseo.poner(l.x, -l.y, Math.atan2(l.x - l.mira.x, l.mira.y - l.y));
+    paseo.pitch = 0;
+    o.say(sala.nombre, 3);
+  }
+  function salirDe(): void {
+    if (!dentro) return;
+    const v = dentro.vuelta;
+    dentro = undefined;
+    if (paseo.volando) paseo.aterrizar();
+    scene.add(avatar.g);
+    paseo.terreno = fuera;
+    paseo.y = v.y; // first her storey: the floor under her is looked up from it
+    paseo.poner(v.x, v.z, v.yaw);
+    const sec = COMPARTIMENTOS_LENGAI.de(paseo.x, paseo.z);
+    if (sec !== seccion) abrir(sec);
+  }
+  /** Inside a room: its light, her walk, and the camera kept within its walls. */
+  function frameDentro(dt: number, m: Mando, sala: SalaInterior): void {
+    interior.frame(solAhora.altura);
+    paseo.frame(dt, m);
+    const c = o.camera.position;
+    const q = camaraEnSala(sala, { x: paseo.x, y: -paseo.z, z: paseo.y + 1.6 }, { x: c.x, y: -c.z, z: c.y });
+    c.set(q.x, q.z, -q.y);
+  }
+
   const api = {
-    scene,
+    /** The exterior, or the room she is in. */
+    get scene(): THREE.Scene {
+      return dentro ? interior.scene : scene;
+    },
     frame(dt: number, m: Mando) {
       t += dt;
       const h = hora + (24 * dt) / S1_DAY_REAL_S;
       if (h >= 24) dia++;
       hora = h % 24;
+      if (dentro) {
+        solAhora = solReal(hora, LENGAI.lat, estacion.declinacion);
+        return frameDentro(dt, m, dentro.sala);
+      }
       cielo.update(hora, o.camera);
       solAhora = solReal(hora, LENGAI.lat, estacion.declinacion);
       o.camera.getWorldPosition(cam);
@@ -255,13 +308,27 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `Sabana · ${seccion.nombre} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : nombreLugar[lugar(paseo.x, paseo.z, opciones())]} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      dentro
+        ? `${dentro.sala.edificio} · ${dentro.sala.nombre}${interior.cargada ? "" : " · cargando…"} · ${hhmm(hora)}`
+        : `Sabana · ${seccion.nombre} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : nombreLugar[lugar(paseo.x, paseo.z, opciones())]} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
+      // Every room of the tree-buildings (Ir: in it), where its first door is.
+      ...SALAS_INTERIORES.map((s) => {
+        const p = PUERTAS_SALAS.find((q) => q.sala === s.id)!;
+        return { id: `sala:${s.id}`, label: s.nombre, desc: `${s.edificio}: ${s.desc}`, x: p.x, z: p.z, r: 2, cat: "Interiores" };
+      }),
       // Each human, where they are now (Ir: beside them).
       ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
     ],
     ir(id: string) {
+      if (id.startsWith("sala:")) {
+        const s = salaInterior(id.slice(5));
+        const p = PUERTAS_SALAS.find((q) => q.sala === s?.id);
+        // From room to room she keeps the way back to where she first went in; from outside, its door.
+        if (s && p) entrarEn(s, dentro?.vuelta ?? { x: p.x, y: p.y, z: p.z, yaw: paseo.yaw });
+        return;
+      }
       const e = ESTACIONES_LENGAI.find((q) => `estacion:${q.id}` === id);
       if (e) {
         aplicarEstacion(e);
@@ -272,6 +339,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         hora = SALTO_HORA[id]!;
         return;
       }
+      salirDe(); // anywhere else is outside
       if (id === "guardian") {
         // Up in the air at the side of the plain nearest its head (inside the dust storm's roof), looking at it.
         const c = dragon.cabezaEn();
@@ -320,10 +388,14 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       const sec = COMPARTIMENTOS_LENGAI.de(paseo.x, paseo.z);
       if (sec !== seccion) abrir(sec);
     },
-    aqui: () => undefined,
+    aqui: (): AlAlcance | undefined => {
+      if (dentro) return { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
+      const s = salaInterior(puertaCerca(paseo.x, paseo.z, paseo.y)?.sala ?? "");
+      return s && { label: `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, pose()) };
+    },
     ocupada: () => false,
     paseo,
-    seres: () => fauna.seres(),
+    seres: () => (dentro ? [] : fauna.seres()),
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     prueba: {
       get seccion() {
@@ -346,6 +418,11 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       residencias,
       convivencia,
       personas,
+      interior,
+      /** The room she is in, if any. */
+      get sala() {
+        return dentro?.sala.id;
+      },
     },
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({

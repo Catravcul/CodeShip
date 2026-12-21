@@ -4509,9 +4509,9 @@ PERSONAS = {
                        # short, dark wavy curls on top, a fringe falling forward, a skin fade at the sides
                        hair="rizado", hairColor=0x120e0c, curls=560, curlTidy=0.35, hairVol=0.020, crop=0.0045, curlLow=1.702, curlSide=0.15, curlStop=1.694, curlSeed=11, scalpSoft=0.008, fade=dict(low=1.600, high=1.696, alpha=0.82),
                        hairline=[(0.0, 1.735), (0.4, 1.733), (0.65, 1.722), (0.85, 1.706), (1.05, 1.698), (1.30, 1.698), (1.60, 1.696), (2.2, 1.692), (3.1416, 1.688)],
-                       tee=dict(color=0x151515, rough=0.9, vneck=1.430, vslope=1.15, neckBack=1.515, sleeve=1.29, hem=0.880, ease=0.016, slope=0.08,
+                       tee=dict(color=0xeeebe6, rough=0.95, vneck=1.430, vslope=1.15, neckBack=1.515, sleeve=1.29, hem=0.880, ease=0.016, slope=0.08,
                                 polo=dict(smooth=9, buttons=(1.440, 1.360, 1.280, 1.200, 1.120, 1.040))),
-                       shorts=dict(color=0x121212, hem=0.075, flare=0.010, notch=0.0), shoes=0xf2f2f2,
+                       shorts=dict(color=0x121212, hem=0.075, flare=0.010, notch=0.0), shoes=0x161616,
                        face=[
                            # a long, lean face: high cheekbones, hollow cheeks, a narrow strong chin
                            ("move", "cheek", (0.014, 0.03, 0.012), (0.0030, -0.0030, 0.0030), (0.012, 0.004, 0.006)),

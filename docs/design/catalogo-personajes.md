@@ -121,11 +121,11 @@ pedírselas si no se tienen.
 
 - **Lleva:** sin gorra: rizos cortos y oscuros arriba con flequillo hacia delante y los lados en degradado; barba corta
   completa con bigote, más densa en la barbilla; cejas negras gruesas, ojos oscuros entornados, nariz ancha, labios
-  gruesos en una sonrisa suave; piel morena; pendiente de botón plateado y reloj. Camisa negra de manga corta abotonada,
-  pantalón negro largo y zapatillas blancas.
-- **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. La ropa es
-  la de la foto de cuerpo entero.
-- **Supuesto:** la nuca y la espalda. La camisa de la foto tiene cuello mao; el modelo lleva por ahora un cuello de polo.
+  gruesos en una sonrisa suave; piel morena; pendiente de botón plateado y reloj. Camisa blanca de manga corta abotonada,
+  pantalón negro largo y zapatos negros.
+- **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. Berón pidió
+  la camisa blanca con pantalón y zapatos negros.
+- **Supuesto:** la nuca y la espalda. La camisa de la foto es de cuello abierto y tela con relieve; el modelo lleva por ahora un cuello de polo liso.
   Falta el tatuaje del antebrazo y la cadena fina.
 
 ### Goluis — segunda versión (2026-12-21)

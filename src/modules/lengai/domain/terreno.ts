@@ -2,6 +2,7 @@ import { LENGAI } from "../data/lengai";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "./escuela";
 import { EDIFICIO_MATRIZ } from "./matriz";
+import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
 
 /**
@@ -20,7 +21,7 @@ import { EDIFICIO_RESIDENCIAS } from "./residencias";
 export const MEDIO = LENGAI.medio;
 
 /** Its tree-buildings: the plain is level under them, and no acacia grows into their trees. */
-export const EDIFICIOS = [EDIFICIO_CENTRO, EDIFICIO_ESCUELA, EDIFICIO_MATRIZ, EDIFICIO_RESIDENCIAS] as const;
+export const EDIFICIOS = [EDIFICIO_CENTRO, EDIFICIO_ESCUELA, EDIFICIO_MATRIZ, EDIFICIO_RESIDENCIAS, EDIFICIO_CONVIVENCIA] as const;
 
 /** A stable hash in [0, 1) of two numbers. */
 export const h01 = (a: number, b: number): number => {

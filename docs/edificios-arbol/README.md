@@ -67,7 +67,9 @@ gimnasio 93740 38283 18904; marciales 103034 43608 17072; observacion 107198 425
 
 ## Herramientas
 
-Con la máquina de Berón (sin npm). `BL` es `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -t 3 --factory-startup --python-exit-code 1`.
+Con la máquina de Berón (sin npm). También corre en el contenedor de la nube: `pip install bpy` (Blender como módulo de
+Python) y, para pintar con EEVEE sin tarjeta, `apt-get install libegl1 libgl1-mesa-dri`; entonces `BL` es `python3` y cada
+vista tarda ~2 min. `BL` es `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -t 3 --factory-startup --python-exit-code 1`.
 
 | Para | Orden | Tarda |
 | --- | --- | --- |
@@ -90,3 +92,4 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | --- | --- | --- |
 | Centro de entrenamiento físico | Sabana | `tools/blender/centro_arbol.py` |
 | Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |
+| Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py` |

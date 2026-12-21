@@ -1,6 +1,7 @@
 import { LENGAI } from "../data/lengai";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "./escuela";
+import { EDIFICIO_MATRIZ } from "./matriz";
 
 /**
  * EL SUELO DE LA SABANA (receta-escenario.md, fase 1.2): qué hay en cada punto y a qué altura. Todo lo demás lo consulta
@@ -18,7 +19,7 @@ import { EDIFICIO_ESCUELA } from "./escuela";
 export const MEDIO = LENGAI.medio;
 
 /** Its tree-buildings: the plain is level under them, and no acacia grows into their trees. */
-export const EDIFICIOS = [EDIFICIO_CENTRO, EDIFICIO_ESCUELA] as const;
+export const EDIFICIOS = [EDIFICIO_CENTRO, EDIFICIO_ESCUELA, EDIFICIO_MATRIZ] as const;
 
 /** A stable hash in [0, 1) of two numbers. */
 export const h01 = (a: number, b: number): number => {

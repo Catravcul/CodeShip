@@ -192,9 +192,15 @@ Los modelos antiguos (fase 2, una sola malla) siguen con la ropa de colores de l
 
 Uso: `blender -b human_base_meshes_bundle.blend --python tools/blender/uniformes.py -- public/modelos/uniformes <renders> [obra,cocina...] "" [hombre,mujer]`
 (también con el `bpy` de pip). Galería para comprobarlo: `/tools/figuras/?who=Karen,Gohageneis&uniforme=obra`.
-Hechos los 11 (v5). Método de revisión (Berón, 2026-12-21): por cada uniforme, lista completa de diferencias por
-sección (cabeza, torso, brazos, espalda, piernas, pies) contra la lámina, corregirlas todas, volver a renderizar las
-mismas vistas y repetir, hasta 6 vueltas; las listas viven en `referencias/uniformes/revision/diferencias/`.
+Hechos los 11 (v6). Método de revisión (Berón, 2026-12-21): por cada uniforme y por cada vista (frente, espalda y
+perfil, cada una partida en mitad de arriba y de abajo junto a la misma zona de la lámina), lista completa de diferencias por
+sección (cabeza, torso, brazos, espalda, piernas, pies), corregirlas todas, volver a renderizar las
+mismas vistas y repetir, hasta 6 vueltas; solo se para antes si cada vista y sección se ve igual. Las listas viven en
+`referencias/uniformes/revision/diferencias/`. Piezas comunes que salieron de la ronda 2: `arnes` (placa en la
+espalda pegada a la prenda con `plateY="auto"`, tramos delante y detrás a medida), `cinturon(..., cross=True, back=True,
+backPlate=...)`, `faldon` con bordes y bajo que cambian con la altura (falda cruzada, abertura trasera), `hoja_a` (hoja
+dibujada por ángulo alrededor del cuerpo), `delantal(..., panels=..., backPath=..., knot=False)`, `guantes(..., side,
+fingerless, leaf)`, `casco(..., alaEdge=...)`, `gafas_frente(..., pair=True)`, `picos_cuello` y `ajustado(..., racer=...)`.
 `leg_angle` mide el centro real de cada pierna en cada altura (antes era fijo y torcía las franjas hacia dentro). Comunes a todos: las camisas van
 ajustadas (`camisa(..., loose=True)` solo para la bata del médico), la tela lleva un moteado suave y las costuras entre
 paneles se oscurecen solas en `paint`, y el arnés baja en V. Los pantalones de trabajo van

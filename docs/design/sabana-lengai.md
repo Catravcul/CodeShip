@@ -365,6 +365,23 @@ verticales (se lee igual desde cualquier lado), con las puntas unidas en el cont
 `capturas/matriz/v7-*.jpg`. Sigue distinto: el cristal se ve más blanco que el de la imagen (que deja ver un fondo verde
 azulado oscuro), luz cálida, gente y animales.
 
+**Interiores como sus láminas, sala por sala (2026-12-21).** Berón: «deberías ir en bucle por cada interior realizando
+revisiones y arreglos por componente para que quede idéntico… si un diseño difiere entre plantillas toma el más rico»;
+«no hace falta que ensambles ni tenga coherencia interior y exterior… una escena de solo interior con exterior ficticio».
+Cada sala tiene su vista en `VISTAS` con la cámara de su lámina (las `-corte` cortan el modelo por su eje: la cámara
+recorta lo de delante). **Salón** (S06 corte y «árbol luminoso central»): árbol de agua con tronco de cristal de agua y
+bandas de savia (material `savia`, blanco azulado), copa de ramas largas que se bifurcan hasta el cristal; entreplanta a
+11 m con barandilla de madera miel, árboles en jardinera, mesas y lámparas, sobre pilares-árbol dorados con arcos
+apuntados; salas de cristal y pantallas azules debajo; barandilla alrededor del estanque; cúpula con costillas gruesas y
+dos aros. **Cápsulas** (S05 «corte interior de módulo» + bandas N3/N5/N6/N7 de S11): galería sobre la mitad del fondo con
+postes finos, salas con ventanas cálidas y estanterías debajo, escalera curva junto al cristal, lianas desde la cúpula,
+arcos de pilares-árbol al frente y árboles; talleres con mostradores blancos, holograma y un gran brazo robot blanco; salud
+con pantallas sobre pie, mostradores blancos y plantas grandes; formación con suelo redondo ceñido de luz y jardineras
+bajas; energía con venas de luz azul por la bóveda y consolas. **Colgantes** (N1 cocina, N2 residencia): arcos dorados
+finos dentro del cristal, techo de nervios de madera miel con aro de luz; la cocina con mostrador de producto y bancales de
+verdura; la residencia con camas de ropa blanca y madera clara. **Invernaderos** (S05 «producción ligera»): bancal elevado
+redondo alrededor del tronco y plantas de hoja grande junto al cristal. Comparaciones: `capturas/matriz/interiores/`.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el
@@ -430,6 +447,40 @@ las escaleras de más arriba y las de A02 y A03 siguen alrededor del tronco. El 
 de luz alrededor del tronco y dos anillos de mesas. Las ramas que sostienen cubiertas y cápsulas salen del tronco por encima
 de la cabeza de quien está en la cubierta de abajo (`arranque`), y sobre el techo del comedor. Interior (S04): pared de madera
 hasta 2,4 m con ventanal sobre las camas, cama doble a la izquierda y cocina a la derecha.
+
+
+**Interiores aparte, idénticos a su lámina** (Berón 2026-12-21 21:32: «ir en bucle por cada interior… por componente para que
+quede idéntico… las medidas, aforo y demás descripciones teóricas no son relevantes… si un diseño difiere entre plantillas toma
+el más rico»; 21:52: «son mundos aparte… una escena de solo exterior con interiores ficticios… y una escena de solo interior con
+exterior ficticio»). `tools/blender/residencias_salas.py` levanta cada sala sola, con la sabana pintada alrededor (acacias de
+copa plana, colinas azules), y la pinta con la cámara de su lámina (`-- sala <dir> [dormitorio,comedor,huerto]`, ~1–4 min):
+dormitorio = S13 «vista interior general» (más rica que S04: ventanal orgánico, hornacina con el árbol de agua, cama sobre
+tarima, cama de día, mesa con orbe, estanque, estantes en el tronco), comedor = S14 «comedor y convivencia» (troncos vivos en
+arco, bóveda de madera, el árbol de agua: columna blanca-azul sobre su barra redonda y copa de ramas de luz bajo la bóveda,
+mesas con sillones de tonel, sofás), huerto = S06 «interiores de referencia» (árbol dorado que sostiene la cúpula, agua azul
+bajando por el tronco a la mesa redonda de macetas, torres de cultivo, bancos curvos de macetas blancas, glicinias). Materiales
+de S17 añadidos al kit en tiempo de ejecución: `dorada` (madera viva #D8A24C con veta), `tarima`, `pavimento`, `trenzado`,
+`agualuz`/`nucleo` (agua que brilla), `calidez` (lámparas), `cristal`. Seis vueltas por sala con su lista de diferencias por
+componente; `-- exportar <dir>` deja cada sala en `public/modelos/residencias-<sala>.glb.gz` para la escena interior (pendiente).
+## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
+
+Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base
+aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10–S16). Faltan S07-R03 (huerto), S08 (puentes) y S09
+(cubiertas y energía).
+
+- **Dos escenas** («son mundos aparte»): el exterior (`tools/blender/centro_convivencia.py`) y las salas (`tools/blender/convivencia_salas.py`),
+  que no tienen que encajar.
+- **Exterior**: tres árboles colosales (oeste, centro, este; 35–43 m) con copas de lóbulos y flor violeta; cubiertas en lóbulos a
+  N1 10,5 m, N2 16,5, N3 21,5, N4 26 y N5 30,5; el anfiteatro cubierto (membrana violeta y arcos de oro) como protagonista en N1;
+  cúpulas de cristal a los lados; el árbol de agua BIO-001 (ramas hacia arriba, el tronco sigue como río vertical por los
+  huecos alineados hasta el lago); pilares vivos en Y con arcos, faroles, banderas violetas y lianas.
+- **Andar**: del suelo a N2 (la plaza), de N2 a N3 y de N3 a N4 por tres escaleras rectas (`ESCALERAS`, sendas del plano).
+  El sitio, (-150, -300), al suroeste del centro; `domain/convivencia.ts`, sitios del Mapa `convivencia:entrada|plaza|agua|oeste|salas|n3|pabellon`.
+- **Salas** (interior): una cáscara común (óvalo con cuello a la puerta, postes en Y con musgo, ventanas en arco, nichos,
+  suelo de tarima con flor, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura, cerámica, música, danza,
+  teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín sensorial. Se pintan con
+  los encuadres de la lámina (iso, planta, techo). Aún no se cargan en el juego (falta el cargador de escena interior).
+- Revisión: rondas y lo que aún difiere en [convivencia-revision.md](../edificios-arbol/convivencia-revision.md).
 
 ## Los humanos y su jornada (2026-12-20)
 

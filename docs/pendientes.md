@@ -10,6 +10,9 @@
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
 - [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298, #302 y la sexta con el entrelazado y el emblema del árbol de agua; falta su revisión).
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
+- [ ] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
+  con el exterior), y el exterior con interiores ficticios. Hoy la Matriz carga sus salas sobre el exterior al entrar. Las
+  entreplantas y galerías nuevas de la Matriz (salón, cápsulas) aún no se pisan (sin escalera en el plano).
 - [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
 - [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
 - [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.
@@ -17,8 +20,16 @@
 ## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
 
 - [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
-- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08.
+- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08. 2026-12-21 noche: interiores aparte (dormitorio S13, comedor S14, huerto S06) en `tools/blender/residencias_salas.py`, seis vueltas cada uno; falta la escena interior jugable que cargue `residencias-<sala>.glb.gz` (Berón: mundos aparte) y los interiores ficticios del exterior.
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
+
+## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))
+
+- [x] CV1. Exterior (10 vueltas contra la imagen base y las vistas), 14 salas en escena aparte (4–5 vueltas cada una), subida andando a N2–N4, sitio en la sabana.
+- [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
+- [ ] CV3. Cargar la escena interior al entrar en el árbol (cargador común de escena aparte para todos los edificios) y pintar los interiores ficticios del exterior.
+- [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [ ] CV5. Correcciones de Berón sección por sección.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
 

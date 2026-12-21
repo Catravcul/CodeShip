@@ -402,10 +402,11 @@ DEF_MAT = {
     "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
     "ficus": (ficus_tex, 0.9, 0, 0, None),
     "interior": (None, 1.0, 0, 0, (1, 1, 1)),  # a glass room's painted inside: the game draws there its picture from within
+    "savia": (None, 0.3, 0, 1.0, (0.8, 0.97, 1.0)),  # white-blue sap light (the Matriz's tree of water, S06)
 }
 ALFA = {"vidrio": 0.3}  # see-through, blended
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS, INTERIOR = range(len(MATS))
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS, INTERIOR, SAVIA = range(len(MATS))
 TILE = {CORTEZA: 2.6, FICUS: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes

@@ -22,6 +22,34 @@ de los scripts: abajo está qué función usar para cada cosa.
 - Lleno de plantas, en los tejados y en los bordes.
 - Pisos «acogedores altos e iluminados»: 5,4 m de piso a piso, lámparas, guirnaldas, cortinas y alfombra.
 - Se sube directamente a `integracion` para probarlo en vivo.
+- **Lo primero es que se parezca al diseño** (2026-12-21): las medidas, el aforo, las descripciones y las reglas del dossier son
+  orientativas; manda lo que se ve en la imagen. Si dos láminas no coinciden, la más rica. Que no falte ningún componente,
+  dentro ni fuera, y que las texturas sean las mismas.
+
+## Exterior e interior: dos mundos aparte (Berón, 2026-12-21)
+
+«Son mundos aparte»: cada edificio tiene **dos escenas** que no tienen que encajar entre sí.
+
+- **Exterior** (lo que se ve desde la sabana): el árbol, las cubiertas, los puentes y las salas por fuera. Tras los cristales
+  van interiores ficticios (pintados, `interiores-pintados.ts`), para no pesar.
+- **Interior** (se carga al entrar en el árbol): las salas de verdad, detalladas al máximo, con un exterior ficticio en las
+  ventanas. No importa que su tamaño o su sitio no cuadren con el exterior.
+
+Así cada escena se modela contra sus propias láminas y se revisa por separado. En los scripts: uno para el exterior
+(`<edificio>.py`) y otro para las salas (`<edificio>_salas.py`), cada sala de pie sola, con su lámina.
+
+## El bucle de revisión (Berón, 2026-12-21)
+
+Por cada lámina (una sala, una vista del exterior, una sección):
+
+1. Modelar.
+2. Pintar **con el mismo ángulo y encuadre que la lámina** (cámara ortográfica si la lámina es isométrica, planta o techo).
+3. Comparar lado a lado, lámina y render del mismo tamaño, y escribir la **lista completa** de diferencias: componentes que
+   faltan, formas, texturas, colores, luz. No una sola.
+4. Arreglarlas todas y volver al 2. **Hasta 8 vueltas** por modelo; se para antes solo si ya es idéntico.
+5. Revisión final: apuntar lo que aún difiere (en `docs/edificios-arbol/<edificio>-revision.md`) y pasar a la siguiente.
+
+Al acabar se enseñan a Berón las comparaciones, **una imagen por vista**, en `/mnt/project-files/capturas/<edificio>/`.
 
 ## El plan, por fases
 
@@ -33,7 +61,7 @@ Cada fase acaba con su comprobación, y desde la 2 se publica al final de cada u
 | 1. Medidas | Las tablas del script: cubiertas, troncos y sendas, medidas sobre la lámina | Los números cuadran con sus cotas |
 | 2. Silueta | Árboles, soportes, cubiertas, pisos, tejados lisos y puentes, sin muebles. Publicar | De frente, de lado y desde arriba coincide con la lámina |
 | 3. Andar | Plano, escaleras, sitios del Mapa y pruebas del recorrido | Pasan las pruebas y se llega andando desde el suelo a cada piso |
-| 4. Por secciones | Una sala cada vez, con su lámina: muebles, cerramientos, luces, plantas | Cada comparación se parece a su lámina, por fuera y desde dentro |
+| 4. Por secciones | Una sala cada vez, en la escena interior, con su lámina y el bucle de arriba: cáscara, suelo, techo, muebles, luces, plantas | Cada comparación se parece a su lámina en todas sus vistas (iso, planta, techo) |
 | 5. Acabado | Niveles de detalle, peso, noche, documentos y CHANGELOG | Publicado y comprobado en vivo, de día y de noche |
 
 **La lista de la fase 0**, que son las correcciones que hizo Berón una a una sobre el primero: ¿qué queda en el centro y qué
@@ -51,14 +79,17 @@ las banderas? ¿Qué está iluminado?
 | `tools/blender/mobiliario_escuela.py` | Mesas, sillas, estanterías, pizarras, puestos con pantalla, matraces, engranajes, bobina de Tesla, esfera armilar, estanque, bancales… |
 | `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
 | `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
+| `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta iso, planta y techo con los mismos encuadres que las láminas y las pega debajo de ellas. Es la plantilla para las salas de cualquier edificio |
+| `tools/blender/residencias_salas.py` | Las salas de las Residencias (dormitorio, comedor, huerto), también sueltas |
 | `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
-| `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts` | Dónde está cada uno y sus sitios del Mapa |
+| `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |
 | `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
 | `src/adapters/three/interiores-pintados.ts` | Salas de cristal pintadas desde fuera: la cáscara `interior` dentro del cristal muestra el panorama de la sala (modo `interiores` del script, una fila por sala) con paralaje; al entrar en el árbol (`EdificioArbol.dentro`) se carga `<nombre>-interior.glb.gz` con las salas de verdad. Hoy, la Matriz |
 
-**Un edificio nuevo** copia la forma de `centro_intelectual.py`, que es el más completo: tablas de medidas, una función por grupo,
-las salas aparte. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, sumarlo a `EDIFICIOS`
+**Un edificio nuevo** copia la forma de `centro_convivencia.py` (exterior: tablas `LOBULOS`, `PUENTES`, `ESCALERAS`, una función
+por grupo, `exportar` y `vistas`) y de `convivencia_salas.py` (interior). Las subidas rectas entre niveles van en `ESCALERAS`
+y salen al plano como `sendas`; sus huecos en la baranda los abre `en_puente`. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, sumarlo a `EDIFICIOS`
 de `terreno.ts`, una subclase de `EdificioArbolArte` con `viste: centro`, y en `lengai.ts` la escena, `pisa` y los sitios.
 
 Si tocas el código común, exporta el centro de entrenamiento: tienen que salir los mismos triángulos (cerca, media, lejos) y `git diff`
@@ -95,3 +126,4 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |
 | Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py` |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
+| Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (14 salas) |

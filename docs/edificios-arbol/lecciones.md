@@ -97,6 +97,15 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
   una semiesfera se ve como una mancha. Las ramitas, más apagadas que el tronco, o el brillo las funde.
 - Las costillas de una cúpula tapan lo que hay dentro: en el salón, una de cada dos y un solo aro.
 
+## Interiores contra sus láminas (la Matriz, 2026-12-21)
+
+- Una vista `-corte` (en `CORTE`) es ortográfica con `clip_start` 900: recorta lo que hay delante del eje y enseña la
+  sección como la lámina. Renderiza solo el grupo de la sala (`-- vistas <dir> <vistas> <grupos>`), con `MUESTRAS=4` en
+  los borradores: el salón tarda ~3,5 min, una cápsula ~30 s.
+- `torno` cierra su perfil con tapas: un aro hecho con `torno` es un disco que tapa la sala. Para aros, `anillo`.
+- Los pilares-árbol con arcos apuntados (`pilares_arco`) son el lenguaje común de los interiores de S06 y S11.
+- El blanco luminoso no sale del cian (los colores de vértice no pasan de 1): material propio `savia`.
+
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 
 Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra
@@ -106,6 +115,16 @@ luz), solo con lo que queda dentro de ella (por el centro de cada cara: `dentro_
 por sala (30 s las nueve). El sombreador sigue la mirada hasta la caja de la sala y lee el panorama hacia donde la toca,
 así guarda la profundidad; donde está vacío (sobre los muebles) deja ver el cristal de detrás. Lo de dentro va en un
 tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 0, −90°) pone +X en el centro de la imagen.
+
+## Salas como escena aparte (el Centro de Convivencia, 2026-12-21)
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| La vista iso tapaba las ventanas | Se cortaba media cáscara para ver dentro | Ventanas en el fondo izquierdo (bahías 82–214°) y cortar solo los muros que miran a la cámara (`normal(t).y < -0.3`) |
+| El techo de pétalos salía como una estrella | Pétalos de ancho lineal | Perfil `min(1, 1,6 i/k) · sin(π i/k)^0,5` |
+| La vista de techo enseñaba el suelo | Se pintaba la sala entera | `cascara(solo_techo=True)` |
+| La madera salía roja | `MADERA` del kit pinta oscuro | `COLOR` con el tono miel de la lámina |
+| Una escalera recta no se podía andar | Aterrizaba contra la baranda o entre muebles | Abrir la baranda donde aterriza (`en_puente`) y buscar celdas libres en el plano (`ocupado`) antes de fijar sus extremos |
 
 ## Peso y publicación
 

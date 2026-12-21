@@ -18,10 +18,10 @@ from mobiliario_escuela import BRONCE, MARFIL, ORO
 
 BLANDO.update({PENDON, CIAN})
 # The sheets' brass is bright gold in daylight: less of a mirror, or with no sky to mirror it goes brown.
-DEF_MAT["metal"] = (None, 0.38, 0.45, 0, (1, 1, 1))
+DEF_MAT["metal"] = (None, 0.4, 0.15, 0, (1, 1, 1))
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "centro-intelectual")
 SUBE = 6.0
-CANTO = (0.74, 0.55, 0.35)  # rims and brackets: pale polished wood
+CANTO = (0.86, 0.64, 0.34)  # rims and brackets: pale polished wood
 VERDE, CREMA_T, VAINILLA = (0.16, 0.36, 0.22), (0.93, 0.86, 0.72), (0.97, 0.92, 0.8)
 RAD = math.radians
 
@@ -169,11 +169,13 @@ def pretil(m, pts, lamparas=3):
     if len(pts) < 2:
         return
     b = len(m.nivel)
-    tubo(m, [p + Z * 1.1 for p in pts], 0.045, METAL, 5, col=BRONCE)
+    tubo(m, [p + Z * 1.1 for p in pts], 0.06, METAL, 5, col=ORO)
     nivelar(m, b, (0, 1))
     b = len(m.nivel)
-    for h in (0.42, 0.76):
-        tubo(m, [p + Z * h for p in pts], 0.02, METAL, 3, col=BRONCE)
+    m.add([p + Z * h for p in pts for h in (0.12, 1.0)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(pts) - 1)], VIDRIO, (0.85, 0.97, 0.95), fija=True, nivel=(0, 1))
+    b = len(m.nivel)
+    for h in (0.1, 1.0):
+        tubo(m, [p + Z * h for p in pts], 0.025, METAL, 3, col=ORO)
     largo, cuando = 0.0, 0.0
     i = 0
     for p, q in zip(pts, pts[1:] + [None]):
@@ -181,7 +183,7 @@ def pretil(m, pts, lamparas=3):
             if i % lamparas == 1:
                 lampara_cian(m, p)
             else:
-                barra(m, p - Z * 0.05, p + Z * 1.12, rect(0.06, 0.06), METAL, BRONCE, testa=False)
+                barra(m, p - Z * 0.05, p + Z * 1.12, rect(0.08, 0.08), METAL, ORO, testa=False)
             i += 1
             cuando = largo + 1.7
         if q is not None:
@@ -438,22 +440,23 @@ def carpa(m, rc, z, alero, punta, n=8, vuelo=1.6, crema=(), a0=0.0):
     b = len(m.nivel)
     for i in range(n):
         for s0, s1 in zip(S, S[1:]):
-            clara = i in crema or s0 < 0.1 or s1 > 0.9
-            col = CREMA_T if clara else VERDE
+            col = VERDE if (s0 < 0.1 or s1 > 0.9) and i not in crema else CREMA_T
             m.add([P(i, s, t) for t in T for s in (s0, s1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(len(T) - 1)], TELA, m.var(col, 0.05),
                   [[(s0 * 4, T[j] * 8), (s1 * 4, T[j] * 8), (s1 * 4, T[j + 1] * 8), (s0 * 4, T[j + 1] * 8)] for j in range(len(T) - 1)], liso=True, fija=True)
     nivelar(m, b, (0, 1, 2))
     b = len(m.nivel)
     for i in range(n):
         for s0, s1 in zip(S, S[1:]):
-            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], CALIDA, m.var((0.92, 0.8, 0.66), 0.05),
+            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], COLOR, m.var((0.95, 0.8, 0.55), 0.05),
                   [[(s0 * 3, T[j + 1] * 6), (s0 * 3, T[j + 2] * 6), (s1 * 3, T[j + 2] * 6), (s1 * 3, T[j + 1] * 6)] for j in range(len(T) - 2)], liso=True, fija=True)
     nivelar(m, b, (0, 1))
     for i in range(n):
         tubo(m, [P(i, 0, t) + Z * 0.04 for t in T], 0.08, METAL, 4, col=ORO)
-        tubo(m, [P(i, 0, t) - Z * 0.14 for t in T], 0.13, COLOR, 6, col=CANTO)  # the ribs one sees from inside
+        tubo(m, [P(i, 0, t) - Z * 0.14 for t in T], 0.13, METAL, 6, col=ORO)  # the ribs one sees from inside
+        tubo(m, [P(i, 0.5, t) - Z * 0.12 for t in T[1:]], 0.08, METAL, 4, col=ORO)
         for t in (T[2], T[3]):
-            tubo(m, [P(i, s, t) - Z * 0.1 for s in S], 0.07, COLOR, 4, col=CANTO)
+            tubo(m, [P(i, s, t) - Z * 0.1 for s in S], 0.07, METAL, 4, col=ORO)
+        lampara_cian(m, P(i, 0.5, 0.9) - Z * 1.6, 0.6)
         tubo(m, [P(i, s, 1) for s in S], 0.07, COLOR, 4, col=MARFIL)
         p = polar(rc, a0 + i * g, z)
         tope = P(i, 0, rc / R)
@@ -601,13 +604,22 @@ def portico(m, p, a, w=5.4, d=3.6, h=4.2):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 q = Vector((sx * w / 2, sy * d / 2, 0))
-                barra(m, q, q + Z * h, redondo(0.2, 8), COLOR, MARFIL, r1=0.8, testa=False)
+                barra(m, q, q + Z * h, redondo(0.22, 8), METAL, ORO, r1=0.8, testa=False)
+                barra(m, q.lerp(Vector((0, sy * d / 2, 0)), 0.5), q.lerp(Vector((0, sy * d / 2, 0)), 0.5) + Z * (h - 0.6), redondo(0.16, 8), METAL, ORO, r1=0.8, testa=False)
                 barra(m, q, q + Z * 0.45, redondo(0.32, 8), METAL, ORO, r1=0.8, testa=False)
                 lampara_cian(m, q + polar(0.25, -math.pi / 2 * sy, h - 0.9), 0.8)
-            viga(m, (sx * w / 2, -d / 2 - 0.3, h), (sx * w / 2, d / 2 + 0.3, h), 0.2, 0.26, mat=COLOR, col=MARFIL, testa=False)
+            viga(m, (sx * w / 2, -d / 2 - 0.3, h), (sx * w / 2, d / 2 + 0.3, h), 0.2, 0.26, mat=METAL, col=ORO, testa=False)
             maceta(m, (sx * (w / 2 + 0.7), -d / 2 - 0.3, 0), 1.7, 26)
+            for j in range(6):  # the planted beds beside the way, with rocks
+                q = Vector((sx * (w / 2 + 1.4 + 0.5 * (j % 2)), -d / 2 - 1.5 - 1.6 * j, 0))
+                helecho(m, q, m.rng.uniform(1.0, 1.5), m.rng.uniform(0, TAU))
+                ramo(m, q + Vector((sx * 0.6, 0.3, 0.2)), Vector((sx, 0, 1)), 0.9, mat=FLORES)
+                if j % 2:
+                    roca(m, q + Vector((sx * 1.3, 0, -0.2)), (0.9, 0.7, 0.6), 700 + j + (sx > 0) * 10, j)
             m.add([(sx * (w / 2 + 0.6), -d / 2 - 0.7, h - 0.15), (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), (sx * (w / 2 + 0.6), d / 2 + 0.7, h - 0.15)],
                   [(0, 1, 2, 3)], TELA, CREMA_T, [[(0, 0), (2, 0), (2, 3), (0, 3)]], liso=True, fija=True, nivel=(0, 1, 2))
+            m.add([(sx * (w / 2 + 0.6), -d / 2 - 0.7, h - 0.22), (0, -d / 2 - 0.7, h + 1.62), (0, d / 2 + 0.7, h + 1.62), (sx * (w / 2 + 0.6), d / 2 + 0.7, h - 0.22)][::-1],
+                  [(0, 1, 2, 3)], COLOR, (0.96, 0.84, 0.58), [[(0, 0), (2, 0), (2, 3), (0, 3)]], liso=True, fija=True, nivel=(0, 1))
             tubo(m, [(sx * (w / 2 + 0.6), y, h - 0.15) for y in (-d / 2 - 0.7, d / 2 + 0.7)], 0.07, METAL, 4, col=ORO)
         for sy in (-1, 1):
             y = sy * d / 2
@@ -616,6 +628,11 @@ def portico(m, p, a, w=5.4, d=3.6, h=4.2):
                 tubo(m, [(sx * (w / 2 + 0.6), y - sy * 0.7 + sy * 0.7, h - 0.15), (0, y + sy * 0.7, h + 1.7)], 0.07, METAL, 4, col=ORO)
         barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), redondo(0.12, 8), METAL, ORO, testa=False)
         pendon_verde(m, (0, -d / 2 - 0.75, h + 1.45), -math.pi / 2, 1.3, 1.9)
+        for j in range(5):  # the paved way up to the ramp
+            caja(m, (0, -d / 2 - 1.2 - 1.5 * j, -0.04), (w * 0.62, 0.7, 0.05), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05), M=Matrix.Rotation(0.03 * (j % 3), 4, "Z"))
+            caja(m, (0, -d / 2 - 1.95 - 1.5 * j, -0.04), (w * 0.62, 0.7, 0.05), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05))
+        for x in (-w / 4, w / 4):
+            lampara_cian(m, (x, -d / 2 - 0.1, h - 1.2), 0.7)
         barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, -d / 2 - 0.7, h + 2.4), redondo(0.12, 6), CIAN, (1, 1, 1), r1=0.2, testa=False)
 
 
@@ -704,8 +721,8 @@ def fachada(m, R, z, h, n, puertas=(), abierta=None):
         if abierta and (RAD(abierta[0]) - g) % TAU <= ((i + 0.5) * g) % TAU <= RAD(abierta[1]) + g:
             continue
         p, q = polar(R, i * g, z), polar(R, (i + 1) * g, z)
-        viga(m, p, p + Z * h, 0.24, 0.24)
-        viga(m, p + Z * (h - 0.1), q + Z * (h - 0.1), 0.2, 0.3)
+        viga(m, p, p + Z * h, 0.24, 0.24, mat=COLOR, col=CANTO)
+        viga(m, p + Z * (h - 0.1), q + Z * (h - 0.1), 0.2, 0.3, mat=COLOR, col=CANTO)
         u = (q - p)
         en = lambda s, k: p + u * s + Z * k
         arco_ = [en(s, 2.7 + (h - 3.3) * (1 - abs(2 * s - 1) ** 1.7)) for s in (0, 0.12, 0.3, 0.5, 0.7, 0.88, 1)]
@@ -764,8 +781,13 @@ def g_observatorio(m):
     x, y, R, z, _ = CUBIERTAS["observatorio"]
     with m.con(en_c("observatorio")):
         fachada(m, 7.4, 0, 3.0, 20, puertas=(RAD(150),))
-        cupula(m, 7.4, 3.0, 8.0, 20, 3, abierta=(-62, -8), tela=(126, 298), techo=0.5, plena=0.78)
-        telescopio(m, polar(2.0, RAD(-34)), RAD(-34), RAD(31), 1.9)
+        anillo(m, [(7.3, 3.0), (8.5, 3.0), (8.6, 2.75), (7.3, 2.7)], 40, COLOR, CANTO)
+        anillo(m, [(8.45, 4.05), (8.62, 4.05), (8.62, 4.15), (8.45, 4.15)], 40, METAL, ORO)
+        for i in range(60):
+            q = polar(8.53, TAU * i / 60, 3.0)
+            torno(m, q, [(0.07, 0), (0.09, 0.2), (0.05, 0.5), (0.08, 0.85), (0.06, 1.05)], 6, COLOR, MARFIL)
+        cupula(m, 7.4, 3.0, 8.0, 20, 4, abierta=(-62, -8), techo=0.5, plena=0.78)
+        telescopio(m, polar(2.2, RAD(-34)), RAD(-34), RAD(33), 1.6)
         # The glazed bowl under the floor.
         n, b = 20, len(m.nivel)
         B = lambda i, t: polar(8.8 * math.cos(t) ** 0.7, TAU * i / n, -0.6 - 3.4 * math.sin(t))

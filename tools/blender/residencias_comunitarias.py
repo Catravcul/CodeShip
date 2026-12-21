@@ -25,6 +25,8 @@ TILE.setdefault(COLOR, 1.0)
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "residencias")
 RAD = math.radians
 CANTO = (0.84, 0.62, 0.32)  # the sheets' honey-gold living wood of rims, ribs and railings
+CORTEZA_CLARA = (1.0, 0.95, 0.88)  # the picture's pale fig-baobab bark
+_rama = rama
 AZUL = (0.1, 0.22, 0.6)  # the solar leaves' cells
 
 # ── The measures (dossier §02, its tables) ───────────────────────────────────────────────────────────────────────────
@@ -207,9 +209,12 @@ def arbol_res(m, t):
     fork into primary limbs (Ø 3–4 m) that rise and spread into a wide umbrella of lobed crowns; under each deck its
     radial limbs (the anchors), and ivy and purple wisteria on the bark."""
     A = ARBOLES[t]
+    rama = lambda m_, *a, **k: _rama(m_, *a[:2], a[2] if len(a) > 2 else 10, FICUS, m_.var(CORTEZA_CLARA, 0.05), **k)  # the picture's pale fig bark
     c0 = Vector((*A["c"], 0))
     rb, H, hz, Rc = A["rb"], A["H"], A["horca"], A["copa"]
-    zs = [-3, 0, 1.5, 3.5, 6, 10, 15, 21, 27, hz - 2, hz + 2]
+    # The limbs leave the trunk over its highest deck (the picture: the crown stands over every deck and pod).
+    z0 = max(hz - 3, max(z for tt, z, R, uso in PISOS.values() if tt == t) + 4.0)
+    zs = [-3, 0, 1.5, 3.5, 6, 10, 15, 21, 27, z0 - 2, z0 + 2]
     rr = [1.15, 1.0, 0.98, 0.96, 0.94, 0.9, 0.86, 0.8, 0.76, 0.72, 0.66]  # S02: Ø basal 10/8/7 m; the roots give the flare
     rama(m, [eje(t, z) for z in zs], [rb * k for k in rr], 22, lobulos=7, hondo=0.14)
     # Buttress roots out to the visible root radius (the stair's foot is kept clear on A01).
@@ -232,13 +237,13 @@ def arbol_res(m, t):
             rama(m, [q, q + polar(L * 0.25, a + s * 0.6, -0.2), q + polar(L * 0.45, a + s * 0.8, -0.8)], [g * 0.4, g * 0.25, g * 0.1], 6, nivel=(0, 1))
     # The primary limbs from the fork, up and out into the umbrella; each forks into two secondaries.
     k = 7 if t == "A01" else 6
-    cima = H - Rc * 0.75
+    cima = max(H - 6.0, z0 + 4.0)  # the umbrella sits over the highest deck and its pods, as in the picture
     lob = []
     for i in range(k):
         a = TAU * (i + 0.3) / k + m.rng.uniform(-0.15, 0.15)
-        p = eje(t, hz - 3 + m.rng.uniform(-2, 2))
+        p = eje(t, z0 + m.rng.uniform(-1, 1))
         g = rb * 0.36
-        q1 = p.to_2d().to_3d() + polar(Rc * 0.38, a, hz + (cima - hz) * 0.55)
+        q1 = p.to_2d().to_3d() + polar(Rc * 0.38, a, z0 + (cima - z0) * 0.55)
         q2 = p.to_2d().to_3d() + polar(Rc * 0.68, a + 0.06, cima - 3)
         rama(m, [p + polar(rb * 0.4, a), p + polar(rb * 0.7, a, 3), q1, q2], [g * 1.2, g, g * 0.7, g * 0.45], 11)
         for s in (-1, 1):
@@ -246,18 +251,19 @@ def arbol_res(m, t):
             rama(m, [q1, q1.lerp(q3, 0.5) + Z * 2.5, q3], [g * 0.5, g * 0.35, g * 0.2], 8, nivel=(0, 1))
             lob.append(q3)
         lob.append(q2)
-    # The umbrella: lobes over the limbs' tips and a domed middle, flat underneath (S02 «Ø copa»).
+    # The umbrella: flat acacia-like layers over the limbs' tips and a low dome in the middle, thin and open (the picture:
+    # its decks and pods stand clear under it).
     e = Rc * 0.3
     for q in lob:
-        copa(m, q + Z * 0.5, (e * 1.1, e * 1.1, e * 0.85), round(20 * e), 3.2)
+        copa(m, q + Z * 1.0, (e * 1.25, e * 1.25, e * 0.42), round(15 * e), 3.2)
     for i in range(6):
         a = TAU * i / 6 + 0.4
-        copa(m, Vector((*A["c"], H - e * 1.5)) + polar(Rc * 0.45, a), (e * 1.2, e * 1.2, e * 0.95), round(20 * e), 3.2)
+        copa(m, Vector((*A["c"], H - 3.5)) + polar(Rc * 0.45, a), (e * 1.3, e * 1.3, e * 0.45), round(15 * e), 3.2)
     for i in range(3):
-        copa(m, Vector((*A["c"], H - e * 0.95)) + polar(Rc * 0.18, TAU * i / 3), (e * 1.2, e * 1.2, e * 0.95), round(20 * e), 3.2)
+        copa(m, Vector((*A["c"], H - 1.5)) + polar(Rc * 0.18, TAU * i / 3), (e * 1.2, e * 1.2, e * 0.5), round(15 * e), 3.2)
     for q in lob:
-        for j in range(4):
-            colgante(m, q + polar(e * m.rng.uniform(0.3, 1.0), m.rng.random() * TAU, -e * 0.3), m.rng.uniform(2, 7), 0.9)
+        for j in range(2):
+            colgante(m, q + polar(e * m.rng.uniform(0.3, 1.0), m.rng.random() * TAU, -e * 0.15), m.rng.uniform(2, 6), 0.9)
     # The anchors: radial limbs from the trunk out under each deck's ring (S02 «anclaje de plataforma»).
     for kk, (tt, z, R, uso) in PISOS.items():
         if tt != t:
@@ -326,7 +332,7 @@ def cubierta(m, k):
                 a0, a1 = corte[3], corte[2] + TAU
             n = max(12, round((a1 - a0) * r1 / 0.5))
             tablas_radiales(m, r0, r1, z + PISO_M, n, 0.05, a0, a1)
-            anillo(m, [(r0, z - 0.1), (r1, z - 0.1), (r1, z - 0.35), (r0, z - 0.35)], 36, MADERA, (0.6, 0.48, 0.38), a0, a1, nivel=(0, 1, 2))
+            anillo(m, [(r0, z - 0.1), (r1, z - 0.1), (r1, z - 0.35), (r0, z - 0.35)], 36, MADERA, (1.0, 0.84, 0.58), a0, a1, nivel=(0, 1, 2))  # the picture's honey-light underside
         nr = max(40, round(R * 3))
         anillo(m, [(R - 0.3, z + 0.08), (R + 0.15, z - 0.05), (R + 0.2, z - 0.6), (R - 0.4, z - GRUESO), (R - 2.2, z - GRUESO), (R - 2.4, z - 0.35)], nr, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(R + 0.2, z - 0.3), (R + 0.3, z - 0.38), (R + 0.2, z - 0.46)], nr, METAL, ORO, nivel=(0, 1))
@@ -941,7 +947,7 @@ VISTAS = {
     "interior": ("S04", "persp", (585, 826, 912, 1012), (32.7, 18.6), (18.8, 6.8, 28.0), (14.0, 5.1, 29.0), 18),
     "comedor": ("S12", "persp", (277, 696, 536, 866), (25.9, 17), (0.0, 0.0, 21.0), (-1.88, 10.6, 21.2), 15),
     "invernadero": ("S12", "persp", (543, 696, 792, 866), (24.9, 17), (-55.85, -31.06, 28.4), (-52.35, -25.0, 29.0), 15),
-    "iso": ("dossier-1", "persp", (0, 0, 1254, 1254), (20, 20), (-8, 6, 30), (20, -95, 6), 30),
+    "iso": ("dossier-1", "persp", (0, 0, 1254, 1254), (20, 20), (-13, 2, 25), (-10, -86, 4), 28),
 }
 
 

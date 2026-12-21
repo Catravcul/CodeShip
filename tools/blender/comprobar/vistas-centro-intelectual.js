@@ -24,4 +24,16 @@ export const V = {
   observatorio_fuera: P("Observatorio por fuera", "15-observatorio", [5, 47, 708, 349], [2, 41.2, -6], [-14, 42.2, 14], 30),
   observatorio: P("Observatorio", "16-telescopio", [0, 56, 744, 364], [3.4, 40.6, -5.0], [-2.4, 39.4, -6.8], 15),
 };
+// People in each room, where the sheets draw them: around the room's middle (cx, cy) at deck height z,
+// [id, distance, plan angle, facing relative to looking at the middle].
+const sala = (cx, cy, z, gente) => gente.map(([id, d, a, g = 0]) => {
+  const r = (a * Math.PI) / 180;
+  return [id, cx + d * Math.cos(r), cy + d * Math.sin(r), z, a + 180 + g];
+});
+V.quimica.personas = sala(-22, -9, 11.2, [["lizmibet", 5.4, -51, -99], ["andrea", 6.6, 150, 180], ["karen", 6.6, 172, 180], ["maite", 6.4, 196, 180], ["luciana", 4.1, 120, 0]]);
+V.fisica.personas = sala(25, -7, 13.2, [["julian", 3.6, 40, -10], ["neo", 6.6, 80, 180], ["kushal", 6.6, 110, 180], ["malena", 6.7, 135, 180]]);
+V.biologia.personas = sala(-19, 3, 22.3, [["luciana", 3.4, 300, 140], ["ivelyna", 6.2, 170, 180], ["amykhuz", 6.4, 145, 180], ["domenica", 6.2, 195, 180]]);
+V.biblioteca.personas = sala(17, 5, 22.9, [["andrea", 4.6, 300, 30], ["julian", 4.8, 205, 0], ["nevaeh", 5.3, 160, 0], ["maite", 6.4, 230, 0]]);
+V.recepcion.personas = sala(0, 0, 6.5, [["lizmibet", 4.6, 300, 0], ["kushal", 7.0, 250, 0], ["karen", 8.6, 320, 60]]);
+V.observatorio.personas = sala(2, 6, 29.1 + 8.2 - 6, []);
 window.V = V;

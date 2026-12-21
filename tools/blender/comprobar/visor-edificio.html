@@ -87,8 +87,22 @@ function montarPanel() {
   document.body.append(r.domElement); // the model on the right
 }
 const fotos = {};
-window.comparar = async ({ hoja, caja, ojo, mira, fov = 50, orto, noche: n = false, nivel, nombre = "" }) => {
+// The view's people (public/modelos/personas), as the sheets draw them: [id, plan x, plan y, floor z, facing (plan degrees)].
+const gente = new THREE.Group();
+s.add(gente);
+async function poner(lista = []) {
+  gente.clear();
+  for (const [id, x, y, z, a = 0] of lista) {
+    const o = await abrir(`/public/modelos/personas/${id}.glb`);
+    const g = (a * Math.PI) / 180;
+    o.position.set(x, z, -y);
+    o.rotation.y = Math.atan2(Math.cos(g), -Math.sin(g));
+    gente.add(o);
+  }
+}
+window.comparar = async ({ hoja, caja, ojo, mira, fov = 50, orto, noche: n = false, nivel, nombre = "", personas }) => {
   montarPanel();
+  await poner(personas);
   const img = (fotos[hoja] ??= await new Promise((ok, mal) => {
     const i = new Image();
     i.onload = () => ok(i);

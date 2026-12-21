@@ -93,9 +93,25 @@ def recepcion(m):
 # ── 09 · Chemistry ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+def matraces_grandes(m):
+    """Sheet 09's great glassware on the central bench: two tall round flasks with long necks on bronze rings, and a
+    smaller conical one, all glowing, joined by glass tubes."""
+    for x, y, r, cuello in ((-0.55, -0.35, 0.5, 1.5), (0.6, -0.25, 0.42, 1.25)):
+        torno(m, (x, y, 0), [(0.3, 0), (0.34, 0.05), (0.3, 0.12)], 12, METAL, BRONCE)
+        perfil = [(0.05, 0.08)] + [(r * math.sin(math.pi * k / 10), 0.08 + r * (1 - math.cos(math.pi * k / 10))) for k in range(1, 9)] + [(0.09, 0.08 + 2 * r * 0.98), (0.08, 0.08 + 2 * r + cuello), (0.11, 0.1 + 2 * r + cuello)]
+        torno(m, (x, y, 0), perfil, 16, VIDRIO, (0.85, 1, 1))
+        torno(m, (x, y, 0.1), [(0.05, 0)] + [(r * 0.93 * math.sin(math.pi * k / 10), r * 0.93 * (1 - math.cos(math.pi * k / 10))) for k in range(1, 8)] + [(0.01, r * 1.5)], 14, CIAN, (0.7, 1, 1))
+        for k in (0.12 + 2 * r * 0.98, 0.08 + 2 * r + cuello * 0.5, 0.1 + 2 * r + cuello):  # the gilt collars that draw its neck
+            torno(m, (x, y, k - 0.03), [(0.105, 0), (0.12, 0.03), (0.105, 0.06)], 10, METAL, ORO)
+        barra(m, (x, y, 0.08 + 2 * r * 0.9), (x, y, 0.08 + 2 * r + cuello * 0.8), redondo(0.04, 6), CIAN, (0.75, 1, 1), testa=False)
+    torno(m, (0.05, 0.55, 0), [(0.3, 0), (0.3, 0.04), (0.08, 0.55), (0.06, 0.9), (0.09, 0.92)], 14, VIDRIO, (0.85, 1, 1))
+    torno(m, (0.05, 0.55, 0.02), [(0.27, 0), (0.27, 0.03), (0.15, 0.28)], 12, CIAN, (0.7, 1, 1))
+    tubo(m, [(-0.55, -0.35, 2.55), (-0.3, -0.1, 2.75), (0.3, -0.1, 2.45), (0.6, -0.25, 2.2)], 0.025, VIDRIO, 5, col=(0.8, 1, 1))
+
+
 def quimica(m):
     rosa_suelo(m, 3.0, 3.25, 0)
-    isla(m, (0, 0, 0), 2.0, 0.92, lambda q: destilador(q, 2.6))  # the sheet's great central bench
+    isla(m, (0, 0, 0), 2.0, 0.92, lambda q: matraces_grandes(q))  # the sheet's great central bench
     for i in range(8):
         taburete(m, polar(2.5, TAU * i / 8 + 0.3))
     aro_luz(m, (0, 0, 0), 2.8, 4.3, 8.4)
@@ -114,7 +130,7 @@ def quimica(m):
         p = polar(9.75, G(a))
         for j in range(5):
             ramo(m, p + polar(0.3, j, 0.7), polar(0.6, j, 0.8), 0.7, mat=FLORES)
-    for x, h in ((-0.55, 2.4), (0.6, 2.0)):  # the tall glass columns of the sheet's still
+    for x, h in ((-0.55, 3.4), (0.6, 2.9)):  # the tall glass columns of the sheet's still
         torno(m, (x, 0.5, 0.92), [(0.22, 0), (0.24, 0.3), (0.12, 0.6), (0.08, h)], 14, VIDRIO, (0.75, 1, 1))
         torno(m, (x, 0.5, 0.95), [(0.18, 0), (0.2, 0.28), (0.08, 0.5)], 12, CIAN, (1, 1, 1))
     faroles(m, 5.8, 3.6, 6, 0.4, 0.26, 1.6)

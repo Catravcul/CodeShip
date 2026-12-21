@@ -483,13 +483,18 @@ def carpa(m, rc, z, alero, punta, n=8, vuelo=1.6, crema=(), a0=0.0):
     b = len(m.nivel)
     for i in range(n):
         for s0, s1 in zip(S, S[1:]):
-            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], COLOR, m.var((1.0, 0.9, 0.68), 0.04),
-                  [[(s0 * 3, T[j + 1] * 6), (s0 * 3, T[j + 2] * 6), (s1 * 3, T[j + 2] * 6), (s1 * 3, T[j + 1] * 6)] for j in range(len(T) - 2)], liso=True, fija=True)
+            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], CALIDA, m.var((1.0, 0.86, 0.66), 0.06),  # inside, the sheets' wooden ceiling
+                  [[(T[j + 1] * R, s0 * 8), (T[j + 2] * R, s0 * 8), (T[j + 2] * R, s1 * 8), (T[j + 1] * R, s1 * 8)] for j in range(len(T) - 2)], liso=True, fija=True)
     nivelar(m, b, (0, 1))
     for i in range(n):
         tubo(m, [P(i, 0, t) + Z * 0.04 for t in T], 0.08, METAL, 4, col=ORO)
         tubo(m, [P(i, 0, t) - Z * 0.14 for t in T], 0.13, METAL, 6, col=ORO)  # the ribs one sees from inside
         tubo(m, [P(i, 0.5, t) - Z * 0.12 for t in T[1:]], 0.08, METAL, 4, col=ORO)
+        tubo(m, [P(i, 0, t) - Z * 0.36 for t in T[1:]], 0.2, MADERA, 6, col=(0.95, 0.72, 0.42))  # the great curved timber ribs
+        for s in (0.25, 0.75):  # and the gilded arches between them
+            tubo(m, [P(i, s, t) - Z * 0.16 for t in T[2:]], 0.06, METAL, 4, col=ORO)
+        for t in (T[2], T[4]):
+            lampara_cian(m, P(i, 0, t) - Z * 0.55, 0.35)
         for t in (T[2], T[3]):
             tubo(m, [P(i, s, t) - Z * 0.1 for s in S], 0.07, METAL, 4, col=ORO)
         lampara_cian(m, P(i, 0.5, 0.9) - Z * 1.6, 0.6)
@@ -883,6 +888,17 @@ def g_observatorio(m):
             torno(m, q, [(0.07, 0), (0.09, 0.2), (0.05, 0.5), (0.08, 0.85), (0.06, 1.05)], 6, COLOR, MARFIL)
         cupula(m, 7.4, 3.0, 8.0, 20, 4, abierta=(-62, -8), techo=0.5, plena=0.78)
         telescopio(m, polar(2.2, RAD(-34)), RAD(-34), RAD(33), 1.6)
+        Dh = lambda a, t, k=1.0: polar((0.5 + 6.9 * max(0.0, math.cos(t * math.pi / 2)) ** 0.78) * k + 0.12, RAD(a), 3.0 + 8.0 * math.sin(t * math.pi / 2) * k + 0.1)
+        b = len(m.nivel)
+        Ts, As = (0.06, 0.25, 0.45, 0.62, 0.78, 0.9, 0.98), (-92, -82, -73, -64)
+        for a0, a1 in zip(As, As[1:]):
+            for t0, t1 in zip(Ts, Ts[1:]):
+                m.add([Dh(a0, t0), Dh(a1, t0), Dh(a1, t1), Dh(a0, t1)], [(0, 1, 2, 3)], COLOR, (0.08, 0.1, 0.22), fija=True)
+        nivelar(m, b, (0, 1, 2))
+        for a in As:
+            tubo(m, [Dh(a, t) * 1.0 + Z * 0.04 for t in Ts], 0.09, METAL, 4, col=ORO)
+        for t in Ts[::2]:
+            tubo(m, [Dh(a, t) for a in range(-92, -63, 3)], 0.07, METAL, 4, col=ORO)
         # The glazed bowl under the floor.
         n, b = 20, len(m.nivel)
         B = lambda i, t: polar(8.8 * math.cos(t) ** 0.7, TAU * i / n, -0.6 - 3.4 * math.sin(t))

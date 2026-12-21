@@ -51,6 +51,18 @@ puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
 | La cámara de `foto` quedaba dentro del edificio | Se pone a 60 m | `foto_lejos`: a 900 m y `clip_end` 3000 |
 | Los niveles de detalle cambiaban demasiado cerca | `NIVELES_CENTRO` (42 y 150 m) es para grupos de 15 m | `niveles` propio en el adaptador (110 y 320 m) |
 
+## Viviendas en balcones (las Residencias, 2026-12-21)
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| No se llegaba a la cama de algunas viviendas | Cada balcón es un piso a la misma altura que su cubierta, y `Caminos` los une por un nudo en mitad de lo que se solapan: caía sobre la pared de la cúpula | Que la cúpula empiece justo pasado el borde de la cubierta (`borde_de`): el nudo queda en el balcón, delante de la puerta |
+| La escalera del suelo atravesaba el tronco | El tronco se ensanchaba al pie más que el radio de su caracol | El tronco con su Ø basal del dossier; el ensanche lo dan las raíces, y bajo la primera vuelta del caracol van bajas, a ras de suelo |
+| Un sitio del Mapa quedó dentro de una cama | Se amueblan salas que ya tenían sitios | Al amueblar, pasar las pruebas de sitios del edificio |
+| Cada vista de un interior tardaba 7 min en la nube | EEVEE por software y el búfer de sombras lleno | Pintar solo el grupo de la sala, y juntar las correcciones antes de pintar |
+
+Camas y sillas: el script las apunta al hacerlas (`CAMAS`, `ASIENTOS`) y el plano guarda, de cada una, dónde quedan los pies y el
+sitio libre más cercano desde el que se sube (`acceso_en`); la jornada lleva a cada uno a ese sitio y lo tumba o lo sienta.
+
 ## Primero el concepto original (la Matriz, rechazada y rehecha)
 
 | Lo que pasó | La causa | El arreglo |

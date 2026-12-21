@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
-from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, estanteria, mesa, mesa_redonda, puesto
+from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, cama, estanteria, mesa, mesa_redonda, puesto, silla
 from centro_intelectual import anillo, lampara_cian, nervio, nivelar, pretil
 
 BLANDO.update({PENDON, CIAN, AGUA})
@@ -507,6 +507,9 @@ def capsula(m, k):
         torno(m, o + Z * (P["z"] - 24), [(0.75, 0), (0.75, 24 + P["h"] * 0.3)], 12, METAL, ORO)  # the stair's gold post
 
 
+CAMAS, ASIENTOS = [], []  # each bed (deck, its foot, mattress height, head angle) and chair (deck, where, height, faces)
+
+
 def colgante_de(m, k):
     """The pod hanging under a side deck round its trunk: a glass drum bulging between its floor and the deck over it,
     under it a honey-gold bowl; inside, round the stair, the tables (B: the kitchen and dining room; C: the rooms)."""
@@ -534,12 +537,22 @@ def colgante_de(m, k):
         anillo(m, [(P["R"], P["z"] + 0.1), (P["R"] - 0.4, P["z"] - 2.2), (P["R"] - 3.0, P["z"] - 4.4), (P["hueco"] + 0.5, P["z"] - 5.2), (P["hueco"] + 0.4, P["z"] - 0.2)], 64, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(P["R"] - 2.4, P["z"] - 4.3), (P["R"] - 2.2, P["z"] - 4.5), (P["R"] - 2.6, P["z"] - 4.6)], 64, LUZ, (1.0, 0.85, 0.55), nivel=(0, 1))
     hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))  # towards the trunk: where one comes in
-    for d in (75, 125, 235, 285):
-        a = hacia + RAD(d)
-        if P.get("uso") == "cocina":
-            mesa_redonda(m, c + polar(Rv * 0.68, a, z0), 0.75, 3, a0=a)
-        else:
-            caja(m, (0, 0, 0), (2.0, 1.5, 0.5), TELA, (0.9, 0.86, 0.78), M=giro(a, c + polar(Rv * 0.72, a, z0 + 0.3)))
+    if P.get("uso") == "cocina":  # four tables of three round the post, clear of the stair that comes in from the trunk
+        for d in (75, 125, 235, 285):
+            a = hacia + RAD(d)
+            p = c + polar(Rv * 0.68, a, z0)
+            mesa_redonda(m, p, 0.75, 0, a0=a)
+            for s in range(3):
+                u = a + TAU * s / 3
+                sp = p + polar(1.05, u)
+                silla(m, sp, u + math.pi)
+                ASIENTOS.append((k, sp.x, sp.y, z0, u + math.pi))
+    else:  # the residence: nine beds, heads to the glass, from one side of the way in to the other
+        for j in range(9):
+            a = hacia + RAD(60 + 30 * j)
+            q = c + polar(Rv - 2.6, a, z0)
+            cama(m, q, a, 0.95, CANTO)
+            CAMAS.append((k, *(q + polar(0.15, a)).to_2d(), z0 + 0.62, a))
     for i in range(8):
         bola(m, c + polar(Rv * 0.8, TAU * (i + 0.5) / 8, z1 - 1.4), 0.35, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
     torno(m, c + Z * (P["z"] - 4.0), [(0.7, 0), (0.7, 16.0)], 12, METAL, ORO)  # its gold post, hung from the deck
@@ -927,10 +940,19 @@ def escribir_plano(ruta, mallas):
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_MATRIZ = ["]
     for g, (_, c) in GRUPOS.items():
         L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+    L += ["] as const;", "", "/** Cada cama de la residencia (C-n2): su piso, dónde quedan los pies, la altura del colchón, hacia dónde queda la cabecera", " * y el sitio libre desde el que se sube. */", "export const CAMAS_MATRIZ = ["]
+    sitio = lambda k, x, y, z: acceso_en(P, *PISOS[k]["c"], PISOS[k]["Rv"], x, y, z)
+    for k, x, y, z, a in CAMAS:
+        ax, ay = sitio(k, x, y, z - 0.62)
+        L.append(f'  {{ piso: "{k}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, cabecera: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
+    L += ["] as const;", "", "/** Cada silla de la cocina (B-n2): su piso, dónde, hacia dónde mira y el sitio libre desde el que se sienta. */", "export const ASIENTOS_MATRIZ = ["]
+    for k, x, y, z, a in ASIENTOS:
+        ax, ay = sitio(k, x, y, z)
+        L.append(f'  {{ piso: "{k}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, mira: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
     L += ["] as const;", ""]
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L))
-    print("PLANO", ruta, os.path.getsize(ruta))
+    print("PLANO", ruta, os.path.getsize(ruta), "camas", len(CAMAS), "asientos", len(ASIENTOS))
 
 
 # ── The views ────────────────────────────────────────────────────────────────────────────────────────────────────────

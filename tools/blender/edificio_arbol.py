@@ -235,3 +235,18 @@ def puntos_de(mallas, techo=45):
                 p = (parte[:, None, 0] * (1 - u - v)[None, :, None] + parte[:, None, 1] * u[None, :, None] + parte[:, None, 2] * v[None, :, None]).reshape(-1, 3)
                 out.append(p[(p[:, 2] < techo)])
     return np.vstack(out)
+
+
+def acceso_en(P, cx, cy, R, x, y, z):
+    """The free spot nearest to a bed or a chair on a floor (centre, radius), from where one steps onto it (0.55 m clear)."""
+    s = P[(P[:, 2] > z + 0.55) & (P[:, 2] < z + 1.55) & (np.abs(P[:, 0] - x) < 4) & (np.abs(P[:, 1] - y) < 4)]
+    for r in np.arange(0.4, 3.0, 0.15):
+        for j in range(24):
+            a = TAU * j / 24
+            qx, qy = x + r * math.cos(a), y + r * math.sin(a)
+            if math.hypot(qx - cx, qy - cy) > R - 0.8:
+                continue
+            if len(s) and np.min(np.hypot(s[:, 0] - qx, s[:, 1] - qy)) < 0.55:
+                continue
+            return qx, qy
+    return x, y

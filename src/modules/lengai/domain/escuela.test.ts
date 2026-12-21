@@ -35,10 +35,10 @@ const recorre = (id: string, y: number, alReves = false) => {
 };
 
 describe("la escuela de la sabana", () => {
-  it("no molesta a la flora ni a la fauna: se pisa por encima de la acacia más alta, lejos de los hogares y del otro edificio", () => {
+  it("no molesta a la flora ni a la fauna: en su claro no hay acacias, las jirafas pasan bajo sus pisos, lejos de los hogares y del otro edificio", () => {
     const { en, llano: ll } = E.sitio;
-    const alta = Math.max(...acacias().map((t) => t.alto));
-    for (const p of PLANO_ESCUELA.pisos) expect(p.z - alta, p.id).toBeGreaterThan(3);
+    // Berón 2026-12-21, «sigue el diseño tal cual»: la lámina pone la recepción a unos 6 m, no por encima de las acacias.
+    for (const p of PLANO_ESCUELA.pisos) expect(p.z, p.id).toBeGreaterThan(6);
     for (const t of acacias()) expect(E.ocupa(t.x, t.z, t.copa)).toBe(false);
     for (const h of HOGARES_LENGAI) expect(Math.hypot(h.x - en.x, h.z - en.z), h.especie).toBeGreaterThan(ll.r + h.areaM);
     for (const t of TERMITEROS) expect(Math.hypot(t.x - en.x, t.z - en.z), t.id).toBeGreaterThan(ll.funde);
@@ -101,8 +101,9 @@ describe("la escuela de la sabana", () => {
       ...PLANO_ESCUELA.pisos.filter((p) => {
         const d = Math.hypot(bx - p.bx, by - p.by);
         if (d > p.r - 0.3 || d < p.hueco) return false;
-        if (!("corte" in p)) return true;
-        const [r0, r1, a0, a1] = p.corte;
+        const corte = (p as { readonly corte?: readonly [number, number, number, number] }).corte;
+        if (!corte) return true;
+        const [r0, r1, a0, a1] = corte;
         const a = (((Math.atan2(by - p.by, bx - p.bx) - a0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         return !(d > r0 && d < r1 && a < a1 - a0);
       }).map((p) => p.z),

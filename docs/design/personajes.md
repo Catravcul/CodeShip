@@ -192,7 +192,10 @@ Los modelos antiguos (fase 2, una sola malla) siguen con la ropa de colores de l
 
 Uso: `blender -b human_base_meshes_bundle.blend --python tools/blender/uniformes.py -- public/modelos/uniformes <renders> [obra,cocina...] "" [hombre,mujer]`
 (también con el `bpy` de pip). Galería para comprobarlo: `/tools/figuras/?who=Karen,Gohageneis&uniforme=obra`.
-Hechos los 11 (v4, cuarta ronda por secciones: cabeza, torso, piernas, pies). Comunes a todos: las camisas van
+Hechos los 11 (v5). Método de revisión (Berón, 2026-12-21): por cada uniforme, lista completa de diferencias por
+sección (cabeza, torso, brazos, espalda, piernas, pies) contra la lámina, corregirlas todas, volver a renderizar las
+mismas vistas y repetir, hasta 6 vueltas; las listas viven en `referencias/uniformes/revision/diferencias/`.
+`leg_angle` mide el centro real de cada pierna en cada altura (antes era fijo y torcía las franjas hacia dentro). Comunes a todos: las camisas van
 ajustadas (`camisa(..., loose=True)` solo para la bata del médico), la tela lleva un moteado suave y las costuras entre
 paneles se oscurecen solas en `paint`, y el arnés baja en V. Los pantalones de trabajo van
 recogidos al tobillo o dentro de la bota (`pantalon(..., jogger=...)`), los cuellos altos son `cuello`, el sombrero de

@@ -253,19 +253,19 @@ detalle con tandas/revisiones/correcciones». Es el «Edificio 02 — Centro de 
 (76 × 54 × 68 m); las numeradas dan las salas. Donde no coinciden (las 10, 11 y 15 dibujan pabellones de piedra clara; la 12 y la 13,
 carpas sobre la biblioteca), se siguió la original: carpas en química y física, cúpulas en biología, biblioteca y observatorio.
 
-Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de la lámina más 6 m, porque allí las
-acacias miden 10–14 m y aquí llegan a 20.
+Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de los dibujos de la lámina 01, no las de su
+tabla (Berón 2026-12-21: «sigue el diseño tal cual»): 48 m de alto para 76 de ancho, la recepción a 6,4 m, en un claro sin acacias.
 
 | Plataforma | Altura | Qué hay |
 | --- | --- | --- |
-| Recepción | 24 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
-| Química | 34 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
-| Física, mecánica e ingeniería | 37 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
-| Aula al aire libre | 37 m | Donde se encuentran las rampas |
-| Invernadero de biología | 46 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
-| Biblioteca | 50 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
-| Terrazas de estudio, de las velas, balcón e investigación | 49 a 56 m | Mesas, cartas del cielo y globo celeste |
-| Observatorio | 62 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
+| Recepción | 6,4 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
+| Química | 11 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
+| Física, mecánica e ingeniería | 13 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
+| Aula al aire libre | 13 m | Donde se encuentran las rampas |
+| Invernadero de biología | 22 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
+| Biblioteca | 23 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
+| Terrazas de estudio, de las velas, balcón e investigación | 23 a 29 m | Mesas, cartas del cielo y globo celeste |
+| Observatorio | 37 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
 
 **Cómo se sube.** Una rampa da la vuelta al árbol central hasta la recepción; de ahí, una escalera y otra rampa hasta el aula, con
 el puente de química a un lado y el de física al otro; después la ronda, el paseo que une biología y biblioteca, la escalinata y la
@@ -312,11 +312,30 @@ cada sala; las bandas N1–N7 «organizan funciones, no pisos» (dossier). BIO-0
 **Cómo se hizo.** `tools/blender/matriz_fundacional.py` (tablas `PERFIL`, `TALLOS`, `PISOS`, `_ESCALERAS`, `PUENTES`,
 `COPAS`, `CAPTADOR_A`, `CAPTADORES`, `MANANTIAL`; vistas `original`, `cerca`, `alto`); el plano por donde se anda,
 `data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba que sube andando a cada cubierta).
-Pesa 14 + 16 MB.
+Pesa 14 + 16 MB (segunda tanda).
 
 **Segunda tanda (2026-12-21, Berón: «se parece más pero lo sigo viendo diferente»).** Medido pieza a pieza con la
 misma vista que la imagen: raíces en campana, tallos irregulares sin la «X», puentes arqueados, cápsulas más grandes sobre
-ramas, la copa de A como una cúpula, B y C en jarrón con copas más gruesas y captadores en trompeta, más pozas. La corteza clara es un material nuevo del kit, `ficus`.
+ramas, la copa de A como una cúpula, B y C en jarrón con copas más gruesas y captadores en trompeta, más pozas.
+
+**Tercera tanda: ajustada a la imagen, no a las cotas (2026-12-21).** Berón: «las medidas son orientativas, lo importante
+es que en la captura se vean iguales». Con la cámara de la imagen calibrada (`tools/blender/matriz_fundacional.py`, vista
+`original`) se mide cada pieza en la imagen y se pasa a metros; después se superpone el render al 50 % sobre la imagen y
+se corrige lo que sobresale, en seis vueltas con la lista entera de diferencias. Quedó así (manda sobre la tabla de
+arriba): B y C a ±101 m (inclinados hasta ±110 m); el anillo a 60 m (Ø 56 m); el salón a 83 m, cubierta Ø 72 m, cristal Ø 60
+m y 39 m de alto; talleres y salud Ø 44 m a 85 m, a los lados y algo detrás; biblioteca y control Ø 48 m a 121 m, detrás;
+invernaderos Ø 54 m a 86 m; captadores de B y C Ø 64 m a 144 m e inclinados 35°; la mariposa a 161 m; la copa de A en
+cúpula hasta ~190 m; A de 16 tallos más finos (se ve el brillo entre ellos) con un cáliz de ramas desde el anillo hasta el
+salón; B y C abiertos en jarrón con ramas que salen por fuera con lianas. Pesa 16 + 19 MB. La corteza clara es un material nuevo del kit, `ficus`.
+
+**Cuarta tanda: la lista que quedaba (2026-12-21).** Cuatro vueltas más con la lista entera contra la imagen: los bajos de
+todas las cubiertas brillan dorados (tres bandas de luz y filas de focos, más el filo encendido); cortinas de lianas
+largas y densas (8–32 m) de las cubiertas, los puentes y las ramas, hechas con hojas de copa (`liana`: la hiedra recortada
+desaparece de lejos); la cápsula colgante de B y C sube a 71 m, más baja (7,6 m), pegada al plato del invernadero y delante,
+hacia A (−62° / −118°), con sus caracoles; las cápsulas tienen madera cálida y luces dentro; los invernaderos, más verdes;
+los captadores de B y C, a 148 m, con su trompeta dorada vertical bajo el plato (se abre hacia él); más ramas en jarrón bajo
+los invernaderos y copas más amarillas (`copa(..., tinte)` en el kit). Pesa 20 + 21 MB. Sigue distinto: la luz de sol
+cálida de la imagen, el jarrón de ramas de B y C (empieza más abajo en la imagen, donde está el caracol), gente y animales.
 
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 

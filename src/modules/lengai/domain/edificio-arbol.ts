@@ -12,6 +12,8 @@ export interface PisoPlano {
   readonly z: number;
   /** The radius of its stair's well (0, none). */
   readonly hueco: number;
+  /** A room with its wall inside the deck's rim: the wall's radius (one works inside it, the balcony is beyond). */
+  readonly dentro?: number;
   /** A sector left out of it where a ramp comes up: inner and outer radius, and the plan angles from and to. */
   readonly corte?: readonly [number, number, number, number];
   /** The cells with something solid between knee and head, as bits (base64). */

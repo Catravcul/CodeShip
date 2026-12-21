@@ -68,12 +68,26 @@ async function traer(url) {
     l.addLevel(w, DESDE[nivel], 0.06);
   }
 }
+// The night sky of the night views (only here: the game's day is untouched).
+const estrellas = (() => {
+  const v = [];
+  for (let i = 0; i < 2500; i++) {
+    const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, h = Math.sqrt(1 - u * u);
+    v.push(280 * h * Math.cos(t), 280 * Math.abs(u), 280 * h * Math.sin(t));
+  }
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false }));
+  p.visible = false;
+  s.add(p);
+  return p;
+})();
 window.noche = (si) => {
+  estrellas.visible = si;
   if (mats.calida) mats.calida.emissiveIntensity = si ? 0.28 : 0.16;
   if (mats.luz) mats.luz.emissiveIntensity = si ? 2.6 : 0.7;
   if (mats.cian) mats.cian.emissiveIntensity = si ? 2.05 : 0.75;
   sol.intensity = si ? 0.15 : 2.6;
-  cielo.intensity = si ? 0.25 : 1.4;
+  cielo.intensity = si ? 0.55 : 1.4;
   s.background = new THREE.Color(si ? 0x101830 : 0xaccbe0);
 };
 let panel;
@@ -87,8 +101,22 @@ function montarPanel() {
   document.body.append(r.domElement); // the model on the right
 }
 const fotos = {};
-window.comparar = async ({ hoja, caja, ojo, mira, fov = 50, orto, noche: n = false, nivel, nombre = "" }) => {
+// The view's people (public/modelos/personas), as the sheets draw them: [id, plan x, plan y, floor z, facing (plan degrees)].
+const gente = new THREE.Group();
+s.add(gente);
+async function poner(lista = []) {
+  gente.clear();
+  for (const [id, x, y, z, a = 0] of lista) {
+    const o = await abrir(`/public/modelos/personas/${id}.glb`);
+    const g = (a * Math.PI) / 180;
+    o.position.set(x, z, -y);
+    o.rotation.y = Math.atan2(Math.cos(g), -Math.sin(g));
+    gente.add(o);
+  }
+}
+window.comparar = async ({ hoja, caja, ojo, mira, fov = 50, orto, noche: n = false, nivel, nombre = "", personas }) => {
   montarPanel();
+  await poner(personas);
   const img = (fotos[hoja] ??= await new Promise((ok, mal) => {
     const i = new Image();
     i.onload = () => ok(i);

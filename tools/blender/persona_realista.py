@@ -3675,7 +3675,7 @@ def build_shoes(body, W, co, bvh, P):
         v.co = Vector(p)
     me.update()
     for v in me.vertices:
-        v.co = v.co + v.normal * 0.007
+        v.co = v.co + v.normal * P.get("shoeBulk", 0.007)
     for v in shoes.data.vertices:
         if v.co.z < 0.012:
             v.co.z = 0.0
@@ -3686,7 +3686,7 @@ def build_shoes(body, W, co, bvh, P):
 def build_boots(body, W, co, bvh, P):
     """Hiking boots: the shoe's envelope up to the ankle, a thick ridged sole round it, laces and a padded top."""
     b = P["boots"]
-    upper, hidden = build_shoes(body, W, co, bvh, {"shoeTop": b.get("top", 0.135), "shoes": b["color"]})
+    upper, hidden = build_shoes(body, W, co, bvh, {"shoeTop": b.get("top", 0.135), "shoes": b["color"], "shoeBulk": b.get("bulk", 0.007)})
     pts = np.array([tuple(v.co) for v in upper.data.vertices])
     pcs = []
     dark, lace = b.get("sole", 0x101012), b.get("laces", 0x4a4a4e)
@@ -3708,7 +3708,7 @@ def build_boots(body, W, co, bvh, P):
                     if e is not None:
                         v.append(e + d * 0.0006)
                         continue
-                v.append(Vector((q.x, q.y, z_ + toe)) + d * (o_ + notch))
+                v.append(Vector((q.x, q.y, z_ + toe)) + d * (o_ + notch + b.get("soleOut", 0.0) * (r > 0)))
         n = len(line)
         f = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(len(rows) - 1) for i in range(n)]
         f.append(tuple((len(rows) - 1) * n + i for i in range(n)))

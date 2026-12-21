@@ -12,6 +12,7 @@ Lo que salió mal en el [centro de entrenamiento](../design/sabana-lengai.md) y 
 | El tejado parecía arqueado | `Faldon(alza, hueco, estrella)` curva el faldón | Recto: `alza=0.0, hueco=1.0, estrella=0.0` |
 | El emblema se veía pequeño | 3,5 m sobre un tejado de 22 m de ancho | 5,2 m, delante del alero y con sus soportes |
 | Los pisos se veían bajos y fríos | 4,7 m de piso a piso y sin luz | `ALTO_PLANTA` de 5,4 y `acogedor` |
+| La escuela se veía alta y fina al lado de la lámina | Las alturas se tomaron de la tabla (68 m), y los dibujos miden 46 m para el mismo ancho | Medir los alzados dibujados con `rejilla` y llevar cada altura con una función (`A` en `centro_intelectual.py`); el dibujo manda |
 
 ## Que se vea bien
 
@@ -72,6 +73,19 @@ sitio libre más cercano desde el que se sube (`acceso_en`); la jornada lleva a 
 | La imagen y las cotas no cuadran (el salón a 84 m, B a 100 m) | La imagen es un dibujo | Mandan las cotas explícitas; lo demás, de la imagen |
 | Un caracol con su pie pegado a otro tronco o bajo un puente | El pie o la subida chocan con lo que hay | Que el caracol suba alejándose de por donde se llega; el pie fuera de raíces y tallos |
 | Un hueco de escalera lejos del centro de la cubierta | `corte` es un sector alrededor del centro | El sector que lo envuelve, exacto donde se sale de la escalera, con baranda en los otros lados |
+
+## La imagen manda sobre las cotas: superponer (la Matriz, 2026-12-21)
+
+Berón: «las medidas son orientativas, lo importante es que en la captura se vean iguales». Seguir las cotas del dossier
+fue lo que más separó la Matriz de su imagen. Método: calibrar la cámara de la imagen (horizonte, pie del árbol, una
+altura), medir cada pieza en píxeles y pasarla a metros en su plano de profundidad; luego pintar la misma vista y
+**superponerla al 50 %** sobre la imagen: lo que sobresale salta a la vista. Cada vuelta, la lista entera de diferencias
+(no una), hasta seis vueltas antes de enseñarlo. Al crecer el modelo, `puntos_de(..., bandas=...)` solo muestrea las
+alturas que lee el plano (si no, la exportación se queda sin memoria).
+- Las lianas de hiedra recortada (`colgante`) desaparecen de lejos: el recorte se come las hojas al alejarse. Para que se
+  vean desde la vista de la imagen, `liana` (Matriz) usa tarjetas de copa (`FOLLAJE`) en todos los niveles.
+- Un captador inclinado hacia la cámara tapa su propia trompeta: la trompeta va vertical bajo el plato y solo se inclina
+  al llegar a él.
 
 ## Peso y publicación
 

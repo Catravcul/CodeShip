@@ -21,6 +21,15 @@ describe("la jornada de los humanos en la sabana (Berón 2026-12-20)", () => {
     }
   });
 
+  it("cada uno trabaja dentro de su sala, no en el balcón de fuera de su pared (Berón 2026-12-21)", () => {
+    // The school's walled rooms and their walls' radius (centro_intelectual.py: the tents' glazing, the domes).
+    const PAREDES: Record<string, number> = { quimica: 8.75, fisica: 8.75, biologia: 7.8, biblioteca: 7.9, observatorio: 7.4 };
+    for (const a of AREAS_SABANA.filter((x) => x.edificio === "escuela" && PAREDES[x.piso])) {
+      const p = EDIFICIO_ESCUELA.plano.pisos.find((q) => q.id === a.piso)!;
+      for (const q of CAMINOS.escuela.plazas(a.piso, a.aforo)) expect(Math.hypot(q.bx - p.bx, q.by - p.by), a.id).toBeLessThan(PAREDES[a.piso]! - 0.5);
+    }
+  });
+
   it("cada humano, cada día y en cada actividad de su día, tiene su sitio, y nadie comparte el mismo", () => {
     for (let dia = 0; dia < 10; dia++)
       for (const [, act] of WORKDAY) {

@@ -215,16 +215,25 @@ def ocupado(puntos, cx, cy, R, z, celda):
     return base64.b64encode(np.packbits(g.ravel()).tobytes()).decode()
 
 
-def puntos_de(mallas, techo=45):
-    """Points all over the hard faces, closer than a cell."""
+def puntos_de(mallas, techo=45, bandas=None):
+    """Points all over the hard faces, closer than a cell; with `bandas` [(z0, z1)], only those inside one of them (and
+    only from the faces that reach one: a big building's whole crown would not fit in memory)."""
     out = []
+    bz = np.array(bandas, np.float32) if bandas else None
     for m in mallas:
         tri = []
         for f, mat in zip(m.f, m.mat):
             if mat not in BLANDO:
                 for k in range(1, len(f) - 1):
                     tri.append((m.v[f[0]], m.v[f[k]], m.v[f[k + 1]]))
+        if not tri:
+            continue
         t = np.array(tri, np.float32)
+        if bz is not None:
+            lo, hi = t[:, :, 2].min(axis=1), t[:, :, 2].max(axis=1)
+            t = t[((lo[:, None] <= bz[None, :, 1]) & (hi[:, None] >= bz[None, :, 0])).any(axis=1)]
+            if not len(t):
+                continue
         lado = np.maximum(np.linalg.norm(t[:, 1] - t[:, 0], axis=1), np.maximum(np.linalg.norm(t[:, 2] - t[:, 0], axis=1), np.linalg.norm(t[:, 2] - t[:, 1], axis=1)))
         n = np.clip(np.ceil(lado / 0.12), 1, 260).astype(int)
         for k in np.unique(n):
@@ -233,7 +242,10 @@ def puntos_de(mallas, techo=45):
             u, v = u[u + v <= 1 + 1e-6], v[u + v <= 1 + 1e-6]
             for parte in np.array_split(q, max(1, len(q) * len(u) // 4_000_000)):
                 p = (parte[:, None, 0] * (1 - u - v)[None, :, None] + parte[:, None, 1] * u[None, :, None] + parte[:, None, 2] * v[None, :, None]).reshape(-1, 3)
-                out.append(p[(p[:, 2] < techo)])
+                p = p[(p[:, 2] < techo)]
+                if bz is not None:
+                    p = p[((p[:, 2, None] >= bz[None, :, 0]) & (p[:, 2, None] <= bz[None, :, 1])).any(axis=1)]
+                out.append(p)
     return np.vstack(out)
 
 

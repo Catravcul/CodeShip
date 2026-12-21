@@ -15,6 +15,16 @@ describe("la ropa: la del trabajo de cada piso y la de cada época (Berón 2026-
     expect(workOutfit("restaurante")?.uniforme).toBe("cocina");
     expect(workOutfit("construccion")?.uniforme).toBe("obra");
     expect(workOutfit("gimnasio")?.uniforme).toBe("entrenamiento");
+    expect(workOutfit("hospital-urgencias")?.uniforme).toBe("sanitario");
+    expect(workOutfit("hospital-quirofanos")?.uniforme).toBe("quirofano");
+    expect(workOutfit("mecanica-garaje")?.uniforme).toBe("mecanico");
+    expect(workOutfit("garaje-submarino")?.uniforme).toBe("mecanico");
+    expect(workOutfit("taller-paneles")?.uniforme).toBe("electricista");
+    expect(workOutfit("campos-huerto")?.uniforme).toBe("huerto");
+    // in the restaurant some cook and some wait at table, always the same ones
+    const roles = new Set(["Karen", "Goluis", "Alicita", "Gohageneis", "Andrea"].map((n) => workOutfit("restaurante", n)?.uniforme));
+    expect(roles).toEqual(new Set(["cocina", "camarero"]));
+    expect(workOutfit("restaurante", "Karen")).toBe(workOutfit("restaurante", "Karen"));
   });
   it("en la Atenas de Platón, quitón y manto; para ejercitarse, la exomis", () => {
     expect(greekOutfit({ feminine: true }).robe?.long).toBe(true);

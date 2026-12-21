@@ -380,7 +380,7 @@ function movePeople(dt: number): void {
     if (act !== p.act || !p.dressed) {
       p.dressed = true;
       // The clothes of their schedule: their trade's at work and training, their own otherwise (Berón 2026-11-24).
-      p.f.wear(act === "tareas" || act === "entrenamiento" ? workOutfit(areaById.get(p.plan[act].area)?.furnish) : undefined);
+      p.f.wear(act === "tareas" || act === "entrenamiento" ? workOutfit(areaById.get(p.plan[act].area)?.furnish, p.name) : undefined);
     }
     if (act !== p.act) {
       p.act = act;

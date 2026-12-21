@@ -823,7 +823,7 @@ def rama(m, pts, radios, n=10, mat=CORTEZA, col=None, lobulos=0, hondo=0.12, niv
     m.add(vs, fs, mat, col, uvs, liso=True, fija=True, nivel=nivel if nivel is not None else largo)
 
 
-def copa(m, c, r, n=90, t=1.5, tinte=(1.0, 1.0, 1.0)):
+def copa(m, c, r, n=90, t=1.5, tinte=(1.0, 1.0, 1.0), claro=0.0):
     """A crown: some seven uneven lobes of boughs over radii r, dark between and below them, light on top; from afar,
     fewer and larger boughs."""
     c = Vector(c)
@@ -839,7 +839,7 @@ def copa(m, c, r, n=90, t=1.5, tinte=(1.0, 1.0, 1.0)):
             a, q = i * 2.39996 + m.rng.uniform(-0.4, 0.4), math.sqrt(max(0, 1 - z * z))
             d = Vector((q * math.cos(a), q * math.sin(a), z))
             p = c + o + Vector((d.x * r[0], d.y * r[1], d.z * r[2] * 0.9)) * (e * m.rng.uniform(0.6, 1.05))
-            luz = 0.52 + 0.42 * max(0.0, z) + 0.12 * (p.z - c.z) / r[2] + m.rng.uniform(-0.09, 0.09)
+            luz = 0.52 + claro + 0.42 * max(0.0, z) + 0.12 * (p.z - c.z) / r[2] + m.rng.uniform(-0.09, 0.09)
             nr = d + Vector([m.rng.uniform(-0.5, 0.5) for _ in range(3)]) + Vector((0, 0, 0.3))
             for f, niv in ((1.0, (0,)), (1.7, (1, 2))) if i % 3 == 0 else ((1.0, (0,)),):
                 ramo(m, p, nr, t * f * m.rng.uniform(0.75, 1.3), (luz * tinte[0], luz * tinte[1], luz * 0.88 * tinte[2]), FOLLAJE, niv)

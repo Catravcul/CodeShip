@@ -365,6 +365,23 @@ verticales (se lee igual desde cualquier lado), con las puntas unidas en el cont
 `capturas/matriz/v7-*.jpg`. Sigue distinto: el cristal se ve más blanco que el de la imagen (que deja ver un fondo verde
 azulado oscuro), luz cálida, gente y animales.
 
+**Interiores como sus láminas, sala por sala (2026-12-21).** Berón: «deberías ir en bucle por cada interior realizando
+revisiones y arreglos por componente para que quede idéntico… si un diseño difiere entre plantillas toma el más rico»;
+«no hace falta que ensambles ni tenga coherencia interior y exterior… una escena de solo interior con exterior ficticio».
+Cada sala tiene su vista en `VISTAS` con la cámara de su lámina (las `-corte` cortan el modelo por su eje: la cámara
+recorta lo de delante). **Salón** (S06 corte y «árbol luminoso central»): árbol de agua con tronco de cristal de agua y
+bandas de savia (material `savia`, blanco azulado), copa de ramas largas que se bifurcan hasta el cristal; entreplanta a
+11 m con barandilla de madera miel, árboles en jardinera, mesas y lámparas, sobre pilares-árbol dorados con arcos
+apuntados; salas de cristal y pantallas azules debajo; barandilla alrededor del estanque; cúpula con costillas gruesas y
+dos aros. **Cápsulas** (S05 «corte interior de módulo» + bandas N3/N5/N6/N7 de S11): galería sobre la mitad del fondo con
+postes finos, salas con ventanas cálidas y estanterías debajo, escalera curva junto al cristal, lianas desde la cúpula,
+arcos de pilares-árbol al frente y árboles; talleres con mostradores blancos, holograma y un gran brazo robot blanco; salud
+con pantallas sobre pie, mostradores blancos y plantas grandes; formación con suelo redondo ceñido de luz y jardineras
+bajas; energía con venas de luz azul por la bóveda y consolas. **Colgantes** (N1 cocina, N2 residencia): arcos dorados
+finos dentro del cristal, techo de nervios de madera miel con aro de luz; la cocina con mostrador de producto y bancales de
+verdura; la residencia con camas de ropa blanca y madera clara. **Invernaderos** (S05 «producción ligera»): bancal elevado
+redondo alrededor del tronco y plantas de hoja grande junto al cristal. Comparaciones: `capturas/matriz/interiores/`.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

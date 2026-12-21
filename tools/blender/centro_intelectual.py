@@ -146,6 +146,8 @@ def en_senda(p, s, mas=0.0, dz=0.7):
 
 # The sector cut out of a deck where a way comes up through it: (inner, outer radius, from, to in degrees).
 CORTES = {}
+# The rooms walled inside their deck's rim: the wall's radius (fachada, cupula), for where people work (caminos.ts plazas).
+PAREDES = {"quimica": 8.75, "fisica": 8.75, "biologia": 7.8, "biblioteca": 7.9, "observatorio": 7.4}
 
 
 def en_piso(p, k, mas=0.0, dz=0.5):
@@ -974,7 +976,8 @@ def escribir_plano(ruta, mallas):
         if k in CORTES:
             r0, r1, a0, a1 = CORTES[k]
             corte = f", corte: [{num(r0, r1, RAD(a0), RAD(a1))}]"
-        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r: {num(R)}, z: {num(z + PISO_M)}, hueco: {num(ri)}{corte}, ocupado: "{ocupado(P, x, y, R, z, CELDA)}" }},')
+        dentro = f", dentro: {num(PAREDES[k])}" if k in PAREDES else ""
+        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r: {num(R)}, z: {num(z + PISO_M)}, hueco: {num(ri)}{corte}{dentro}, ocupado: "{ocupado(P, x, y, R, z, CELDA)}" }},')
     L += ["  ],", "  sendas: ["]
     for s, (pts, ancho, _) in SENDAS.items():
         L.append(f'    {{ id: "{s}", ancho: {num(ancho)}, pts: [{", ".join(f"[{num(p.x, p.y, p.z + (PISO_M if p.z > 0.01 else 0))}]" for p in pts)}] }},')

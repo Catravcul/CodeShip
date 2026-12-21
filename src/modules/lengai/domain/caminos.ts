@@ -338,7 +338,8 @@ export class Caminos {
 
   /**
    * Up to `n` places to stand on a floor, in a ring round its middle (a corro, from the edge inwards), each with a body's
-   * room free round it and 1,2 m from the next. Each looks at the floor's middle.
+   * room free round it and 1,2 m from the next. Each looks at the floor's middle. In a room walled inside its deck (`dentro`)
+   * they stand inside, in front of the benches along its wall, not on the balcony beyond it (Berón 2026-12-21).
    */
   plazas(piso: string, n: number): (PuntoPlano & { readonly mira: { readonly bx: number; readonly by: number } })[] {
     const p = this.e.plano.pisos.find((q) => q.id === piso)!;
@@ -352,7 +353,7 @@ export class Caminos {
       return true;
     };
     const out: (PuntoPlano & { mira: { bx: number; by: number } })[] = [];
-    for (let rho = p.r - 1; rho > Math.max(0.6, p.hueco + 0.8) && out.length < n; rho -= 1.3) {
+    for (let rho = Math.min(p.r - 1, (p.dentro ?? Infinity) - 1.8); rho > Math.max(0.6, p.hueco + 0.8) && out.length < n; rho -= 1.3) {
       const m = Math.max(1, Math.floor((2 * Math.PI * rho) / 1.3));
       for (let k = 0; k < m && out.length < n; k++) {
         const a = (2 * Math.PI * k) / m + rho;

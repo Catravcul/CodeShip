@@ -19,32 +19,69 @@ from mobiliario_escuela import BRONCE, MARFIL, ORO
 BLANDO.update({PENDON, CIAN})
 # The sheets' brass is bright gold in daylight: less of a mirror, or with no sky to mirror it goes brown.
 DEF_MAT["metal"] = (None, 0.4, 0.15, 0, (1, 1, 1))
+
+
+def atomo_tex(fondo=(30, 74, 50), oro=(222, 176, 74), cian=(120, 220, 230)):
+    """The school's banner (sheets 07 and 08): green cloth, the golden atom with its cyan nucleus, the gold hem."""
+    import numpy as np
+    n, h = 256, 704
+    Y, X = np.mgrid[0:h, 0:n]
+    x, y = (X + 0.5) / n * 2 - 1, ((Y + 0.5) - h * 0.42) / n * 2
+    t = pnoise(max(n, h), 8, 3, 1.2, 62)[:h, :n]
+    col = lerp(c255(*fondo) * 0.84, c255(*fondo), 0.6 + 0.6 * t)
+    trazo = np.zeros((h, n))
+    for g in (0, math.pi / 3, -math.pi / 3):
+        u, v = x * math.cos(g) + y * math.sin(g), -x * math.sin(g) + y * math.cos(g)
+        e = np.sqrt((u / 0.72) ** 2 + (v / 0.26) ** 2)
+        trazo = np.maximum(trazo, np.clip(1 - np.abs(e - 1) / 0.07, 0, 1))
+    nucleo = np.clip(1 - (np.sqrt(x * x + y * y) - 0.12) / 0.03, 0, 1)
+    col = lerp(col, c255(*oro), trazo)
+    col = lerp(col, c255(*cian), nucleo)
+    rombo = np.abs(x) * 1.0 + np.abs(((Y + 0.5) - h * 0.86) / n * 2) * 0.8 < 0.16  # the small gold drop below
+    col = lerp(col, c255(*oro), rombo * 1.0)
+    col = lerp(col, c255(*oro), (np.abs(x) > 0.9) * 1.0)
+    return np.clip(col, 0, 1), None
+
+
+DEF_MAT["pendon"] = (atomo_tex, 0.9, 0, 0, None)
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "centro-intelectual")
 SUBE = 6.0
+# Berón 2026-12-21, «sigue el diseño tal cual»: the drawings of sheet 01 stand 46 m tall for their 76 m width, not the
+# table's 68. A takes a height of the table's plan (its z plus SUBE) to the drawings' elevation.
+ALZADO = [(-10, -10), (0, 0), (2.5, 1.6), (8, 4.2), (24, 6.4), (34, 11.1), (37, 13.1), (46, 22.2), (50, 22.8), (56, 29.0), (62, 37.2), (74, 45), (90, 58)]
+
+
+def A(z):
+    for (a, b), (c, d) in zip(ALZADO, ALZADO[1:]):
+        if z <= c or c == ALZADO[-1][0]:
+            return b + (d - b) * (z - a) / (c - a)
+
+
+H = lambda z: A(z + SUBE)
 CANTO = (0.86, 0.64, 0.34)  # rims and brackets: pale polished wood
 VERDE, CREMA_T, VAINILLA = (0.16, 0.36, 0.22), (0.93, 0.86, 0.72), (0.97, 0.92, 0.8)
 RAD = math.radians
 
 # id: (x, y, radius, height, inner radius of a ring). Measured on sheet 01 (plan 14 px/m, front 10.5 px/m).
 CUBIERTAS = {
-    "recepcion": (0.0, 0.0, 14.0, 18.0 + SUBE, 0.0),
-    "quimica": (-22.0, -9.0, 10.5, 28.0 + SUBE, 0.0),
-    "fisica": (25.0, -7.0, 10.5, 31.0 + SUBE, 0.0),
-    "aula": (8.6, -8.6, 4.6, 31.0 + SUBE, 0.0),
-    "biologia": (-19.0, 3.0, 10.5, 40.0 + SUBE, 0.0),
-    "biblioteca": (17.0, 5.0, 10.5, 44.0 + SUBE, 0.0),
-    "velas": (33.6, 5.6, 4.5, 43.4 + SUBE, 0.0),
-    "estudio": (-6.6, -4.2, 4.0, 45.0 + SUBE, 0.0),
-    "balcon": (5.6, -5.4, 3.6, 50.0 + SUBE, 0.0),
-    "lucernario": (17.0, 5.0, 10.5, 50.0 + SUBE, 7.7),
-    "investigacion": (-9.0, 5.6, 6.0, 50.0 + SUBE, 0.0),
-    "observatorio": (2.0, 6.0, 10.0, 56.0 + SUBE, 0.0),
+    "recepcion": (0.0, 0.0, 14.0, H(18.0), 0.0),
+    "quimica": (-22.0, -9.0, 10.5, H(28.0), 0.0),
+    "fisica": (25.0, -7.0, 10.5, H(31.0), 0.0),
+    "aula": (8.6, -8.6, 7.0, H(31.0), 0.0),
+    "biologia": (-19.0, 3.0, 10.5, H(40.0), 0.0),
+    "biblioteca": (17.0, 5.0, 10.5, H(44.0), 0.0),
+    "velas": (33.6, 5.6, 4.5, H(43.4), 0.0),
+    "estudio": (-6.6, -4.2, 4.0, H(46.5), 0.0),
+    "balcon": (5.6, -5.4, 3.6, H(50.0), 0.0),
+    "lucernario": (17.0, 5.0, 10.5, H(50.0), 7.7),
+    "investigacion": (-9.0, 5.6, 6.0, H(50.0), 0.0),
+    "observatorio": (2.0, 6.0, 10.0, H(56.0), 0.0),
 }
 # The living trees: foot, and their trunks' middle line up (x, y, z) with its radius.
 TRONCOS = {
-    "centro": [(0, 0, -2.6, 7.6), (0, 0, 0, 6.3), (0, 0, 2.5, 5.3), (0.1, 0, 8, 4.6), (0, 0, 18 + SUBE, 4.2), (0, 0, 31 + SUBE, 3.8), (0, 0.3, 40 + SUBE, 3.4), (0.2, 0.8, 47 + SUBE, 3.0), (0.6, 1.8, 51 + SUBE, 2.4)],
-    "izquierdo": [(-23, -8, -2.6, 5.8), (-23, -8, 0, 4.6), (-23.1, -7.8, 2.5, 3.8), (-23.4, -7, 12, 3.2), (-24.6, -5, 24, 2.8), (-27.6, -0.6, 33.5, 2.3), (-30.6, 4, 43, 1.9), (-30.8, 5, 49, 1.5)],
-    "derecho": [(25.5, -6, -2.6, 6.0), (25.5, -6, 0, 4.9), (25.6, -5.8, 2.5, 4.1), (25.6, -5, 14, 3.4), (25.8, -2.6, 27, 2.9), (26.6, 2, 37, 2.4), (28.4, 9.2, 47, 2.0), (28.2, 11.6, 56, 1.6)],
+    "centro": [(0, 0, A(-2.6), 7.6), (0, 0, A(0), 6.3), (0, 0, A(2.5), 5.3), (0.1, 0, A(8), 4.6), (0, 0, A(18 + SUBE), 4.2), (0, 0, A(31 + SUBE), 3.8), (0, 0.3, A(40 + SUBE), 3.4), (0.2, 0.8, A(47 + SUBE), 3.0), (0.6, 1.8, A(51 + SUBE), 2.4)],
+    "izquierdo": [(-23, -8, A(-2.6), 5.8), (-23, -8, A(0), 4.2), (-23.1, -7.8, A(2.5), 3.3), (-23.4, -7, A(12), 2.8), (-24.6, -5, A(24), 2.5), (-27.6, -0.6, A(33.5), 2.1), (-30.6, 4, A(43), 1.8), (-30.8, 5, A(49), 1.4)],
+    "derecho": [(25.5, -6, A(-2.6), 6.0), (25.5, -6, A(0), 4.4), (25.6, -5.8, A(2.5), 3.5), (25.6, -5, A(14), 3.0), (25.8, -2.6, A(27), 2.6), (26.6, 2, A(37), 2.2), (28.4, 9.2, A(47), 1.9), (28.2, 11.6, A(56), 1.5)],
 }
 
 
@@ -72,20 +109,19 @@ def suave(*pts, n=6):
     return out + [P[-2]]
 
 
-H = lambda z: z + SUBE
 _rama = polar(6.7, RAD(-135), H(26.6))  # where the stair ends, the ramp begins and the chemistry bridge leaves
 # id: (points, width, with steps). The way up winds clockwise round the trunk, as the sheet's ramps.
 SENDAS = {
-    "entrada": ([Vector((-1.5, -21.5, 0)), Vector((-1.5, -19.5, 0))] + helice(17.2, 7.1, -96, -456, 0, 11.5) + helice(7.1, 7.1, -456, -1010, 11.5, H(18))[1:], 3.2, False),
-    "espiral": (helice(6.7, 6.7, 40, -135, H(18), H(26.6)), 3.0, True),
+    "entrada": ([Vector((-1.5, -21.5, 0)), Vector((-1.5, -19.5, 0))] + helice(17.2, 17.2, -96, -356, 0, H(18)) + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False),
+    "espiral": (helice(6.7, 6.7, -14, -135, H(18), H(26.6)), 3.0, True),
     "subida": (helice(6.7, 6.7, -135, -405, H(26.6), H(31)) + [Vector((6.6, -6.6, H(31)))], 3.0, False),
     "a-quimica": (suave(_rama, _rama + Vector((-2.2, -1.5, 0.4)), (-10.6, -8.0, H(27.8)), (-12.9, -8.5, H(28))), 2.6, False),
     "a-fisica": (suave((11.6, -8.4, H(31)), (14.0, -8.2, H(31)), (16.0, -7.8, H(31))), 3.4, False),
     "ronda": ([Vector((6.4, -6.4, H(31)))] + helice(6.7, 6.7, -50, -414, H(31), H(41.2))[1:] + [Vector((4.6, -7.6, H(41.5)))], 3.0, False),
-    "paseo": (suave((-9.6, 1.2, H(40)), (-8.9, -2.6, H(40)), (-6.4, -6.6, H(40.1)), (-1.2, -8.7, H(40.7)), (4.6, -8.0, H(41.5)), (9.2, -6.2, H(42.9)), (12.6, -3.8, H(44))), 3.6, False),
+    "paseo": (suave((-9.6, 1.2, H(40)), (-8.9, -2.6, H(40)), (-6.4, -6.6, H(40.1)), (-1.2, -8.7, H(40.7)), (4.6, -8.0, H(41.5)), (9.2, -6.2, H(42.9)), (12.6, -3.8, H(44))), 5.0, False),
     "a-velas": (suave((26.8, 5.3, H(44)), (28.2, 5.4, H(43.7)), (30.0, 5.5, H(43.4))), 2.4, False),
-    "a-estudio": ([Vector((8.2, 8.2, H(44)))] + helice(7.2, 6.4, 62, 196, H(44), H(45)), 2.4, False),
-    "escalinata": (suave((-5.0, -7.0, H(45)), (-2.6, -8.6, H(45.8)), (0.6, -8.6, H(47.8)), (3.4, -7.4, H(49.6)), (5.0, -6.4, H(50))), 2.2, True),
+    "a-estudio": ([Vector((8.2, 8.2, H(44)))] + helice(7.2, 6.4, 62, 196, H(44), H(46.5)), 2.4, False),
+    "escalinata": (suave((-5.0, -7.0, H(46.5)), (-2.6, -8.6, H(47)), (0.6, -8.6, H(47.8)), (3.4, -7.4, H(49.6)), (5.0, -6.4, H(50))), 2.2, True),
     "a-lucernario": (suave((7.4, -3.6, H(50)), (8.8, -2.2, H(50)), (9.8, -0.2, H(50))), 2.2, False),
     "galeria": (suave((8.6, 8.2, H(50)), (4.6, 8.6, H(50)), (0.4, 8.0, H(50)), (-4.4, 7.0, H(50))), 2.4, False),
     "al-observatorio": (suave((13.2, 12.2, H(50)), (11.8, 13.4, H(50)), n=3)[:-1] + helice(12.3, 11.4, 37, 150, H(50), H(56), (2, 6)) + [Vector((2, 6, 0)) + polar(8.6, RAD(158), H(56))], 2.2, True),
@@ -109,7 +145,7 @@ def en_senda(p, s, mas=0.0, dz=0.7):
 
 
 # The sector cut out of a deck where a way comes up through it: (inner, outer radius, from, to in degrees).
-CORTES = {"recepcion": (5.2, 9.0, 70 + 360 - 360, 70 + 135)}
+CORTES = {}
 
 
 def en_piso(p, k, mas=0.0, dz=0.5):
@@ -507,7 +543,7 @@ def sitio_tronco(cual, z):
     return Vector((*P[-1][:2], z)), P[-1][3]
 
 
-def arbol_vivo(m, cual, copas, brazos=(), libre=None, hiedra=1.0):
+def arbol_vivo(m, cual, copas, brazos=(), libre=None, hiedra=1.0, raiz=1.0):
     """One of the three great figs: its fluted trunk along TRONCOS, buttress roots (none in the sector libre, where the
     ramp lands), the limbs brazos [(height it leaves at, its end, thickness)] that hold the decks, and its crown: copas
     [(centre, radius, flatness)], each on its own limb."""
@@ -527,7 +563,7 @@ def arbol_vivo(m, cual, copas, brazos=(), libre=None, hiedra=1.0):
         corta = libre and (a - RAD(libre[0])) % TAU < RAD(libre[1] - libre[0])
         L = r0 * (m.rng.uniform(1.55, 1.75) if corta else m.rng.uniform(2.3, 3.0))
         g = r0 * m.rng.uniform(0.2, 0.3)
-        sube = r0 * (0.9 if corta else m.rng.uniform(1.3, 2.1))
+        sube = r0 * (0.9 if corta else m.rng.uniform(1.3, 2.1)) * raiz
         c = Vector((pie.x, pie.y, 0))
         rama(m, [c + polar(r0 * 0.62, a, sube + 1.6), c + polar(r0 * 1.02, a, sube * 0.5), c + polar(r0 * 1.02 + (L - r0) * 0.4, a + 0.06, sube * 0.14), c + polar(L * 0.82, a + 0.14, -0.1), c + polar(L, a + 0.2, -1.4)], [g * 0.9, g * 1.25, g * 1.0, g * 0.7, g * 0.3], 7)
     tope = P[-1][2]
@@ -591,7 +627,7 @@ def g_centro(m):
     arbol_vivo(m, "centro", copas=[((-13, 13, H(61)), 9.5, 0.42), ((-21, 8.5, H(59)), 8.5, 0.42), ((-15, 2.5, H(63)), 7.0, 0.4), ((-5, 18, H(62)), 7.0, 0.42)],
                brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(47), (3, 14, z6 - 0.8), 0.9), (H(42), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
                        (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(42), (-8.7, 5.4, H(50) - 3.8), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
-               libre=(-150, -20))
+               libre=(-150, -20), raiz=0.6)
     portico(m, (-1.5, -23.6, 0), 0.0, 8.6, 5.4, 4.8)
     for s, v in (("entrada", 0.3), ("espiral", 0.5), ("subida", 0.5), ("ronda", 0.7), ("paseo", 1.2), ("a-estudio", 0.7), ("galeria", 0.6)):
         senda(m, s, v, desde_tronco=s not in ("galeria",))
@@ -627,6 +663,12 @@ def portico(m, p, a, w=5.4, d=3.6, h=4.2):
             for sx in (-1, 1):
                 tubo(m, [(sx * (w / 2 + 0.6), y - sy * 0.7 + sy * 0.7, h - 0.15), (0, y + sy * 0.7, h + 1.7)], 0.07, METAL, 4, col=ORO)
         barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), redondo(0.12, 8), METAL, ORO, testa=False)
+        for sx in (-1, 1):
+            for sy in (-1, 1):  # the eaves curl up at the corners, as in the sheet
+                c = Vector((sx * (w / 2 + 0.6), sy * (d / 2 + 0.7), h - 0.15))
+                tubo(m, [c + Vector((sx * 0.5 * k, sy * 0.35 * k, 0.12 * k * k)) for k in (0, 0.5, 1, 1.5, 2)], 0.1, METAL, 6, col=ORO)
+            for sy in (-1, 1):  # and the ridge rises at both gables
+                tubo(m, [Vector((0, sy * (d / 2 + 0.7 + 0.4 * k), h + 1.7 + 0.25 * k * k)) for k in (0, 0.6, 1.2, 1.8)], 0.12, METAL, 6, col=ORO)
         pendon_verde(m, (0, -d / 2 - 0.75, h + 1.45), -math.pi / 2, 1.3, 1.9)
         for j in range(5):  # the paved way up to the ramp
             caja(m, (0, -d / 2 - 1.2 - 1.5 * j, -0.04), (w * 0.62, 0.7, 0.05), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05), M=Matrix.Rotation(0.03 * (j % 3), 4, "Z"))
@@ -639,16 +681,16 @@ def portico(m, p, a, w=5.4, d=3.6, h=4.2):
 def g_recepcion(m):
     cubierta_redonda(m, "recepcion", 1.1, 14, 3.9, 5.2)
     for a in (-128, -101, -52, -20, 200, 90):
-        pendon_verde(m, polar(14.1, RAD(a), H(18) - 0.55), RAD(a), 2.0, 5.6)
-    for a, r, g in ((-156, 10.1, 3.5), (176, 10.3, 2.9), (0, 10.3, 0.0), (-24, 10.1, -0.6)):
+        pendon_verde(m, polar(14.1, RAD(a), H(18) - 0.55), RAD(a), 1.6, 3.4)
+    for a, r, g in ((-156, 10.1, 3.5), (176, 10.3, 2.9), (-24, 10.1, -0.6)):
         vela(m, polar(r, RAD(a), H(18) + PISO_M), g, 3.4, 3.2)
 
 
 def g_izquierda(m):
     """The left tree: chemistry's tent and, over and behind it, the biology glasshouse."""
-    arbol_vivo(m, "izquierdo", copas=[((-31, 8, 55.5), 9.5, 0.42), ((-36, 1, 52), 7.0, 0.42), ((-27, 12, 57.5), 6.5, 0.42)],
-               brazos=[(19, (-15, -9, H(28) - 0.7), 0.95), (19, (-26, -16, H(28) - 0.7), 0.9), (20, (-30, -8, H(28) - 0.7), 0.9), (19, (-18, -15.5, H(28) - 0.7), 0.8), (21, (-19, -2, H(28) - 0.7), 0.8),
-                       (34, (-21, 3, H(40) - 0.7), 0.9), (35, (-23, 9, H(40) - 0.7), 0.8), (33, (-21, -3.5, H(40) - 0.7), 0.8), (32, (-19.3, 2.8, H(40) - 4.6), 0.9)])
+    arbol_vivo(m, "izquierdo", copas=[((-31, 8, A(55.5)), 9.5, 0.42), ((-36, 1, A(52)), 7.0, 0.42), ((-27, 12, A(57.5)), 6.5, 0.42)],
+               brazos=[(A(19), (-15, -9, H(28) - 0.7), 0.95), (A(19), (-26, -16, H(28) - 0.7), 0.9), (A(20), (-30, -8, H(28) - 0.7), 0.9), (A(19), (-18, -15.5, H(28) - 0.7), 0.8), (A(21), (-19, -2, H(28) - 0.7), 0.8),
+                       (A(34), (-21, 3, H(40) - 0.7), 0.9), (A(35), (-23, 9, H(40) - 0.7), 0.8), (A(33), (-21, -3.5, H(40) - 0.7), 0.8), (A(32), (-19.3, 2.8, H(40) - 4.6), 0.9)], raiz=0.6)
     cubierta_redonda(m, "quimica", 1.2, 12, 0, 5.0)
     cubierta_redonda(m, "biologia", 1.2, 12, 0, 4.2)
     with m.con(en_c("quimica")):
@@ -664,8 +706,8 @@ def g_izquierda(m):
 
 def g_derecha(m):
     """The right tree: physics and mechanics under the tent, its terrace, and the sail terrace higher up."""
-    arbol_vivo(m, "derecho", copas=[((25, 13, 66), 9.0, 0.42), ((33, 10, 63.5), 7.5, 0.42), ((19.5, 17, 64), 6.5, 0.42), ((35.5, 1.5, 33.5), 3.6, 0.5)],
-               brazos=[(21, (18, -8, H(31) - 0.7), 0.95), (21, (30, -14, H(31) - 0.7), 0.9), (22, (33, -5, H(31) - 0.7), 0.9), (21, (22, -14.5, H(31) - 0.7), 0.8), (40, (33, 5.5, H(43.4) - 0.6), 0.7), (39, (22, 9, H(44) - 0.7), 0.8), (38, (17.4, 5.1, H(44) - 4.4), 0.9), (39, (33.3, 5.5, H(43.4) - 3.4), 0.6)])
+    arbol_vivo(m, "derecho", copas=[((25, 13, A(66)), 9.0, 0.42), ((33, 10, A(63.5)), 7.5, 0.42), ((19.5, 17, A(64)), 6.5, 0.42), ((35.5, 1.5, A(33.5)), 3.6, 0.5)],
+               brazos=[(A(21), (18, -8, H(31) - 0.7), 0.95), (A(21), (30, -14, H(31) - 0.7), 0.9), (A(22), (33, -5, H(31) - 0.7), 0.9), (A(21), (22, -14.5, H(31) - 0.7), 0.8), (A(40), (33, 5.5, H(43.4) - 0.6), 0.7), (A(39), (22, 9, H(44) - 0.7), 0.8), (A(38), (17.4, 5.1, H(44) - 4.4), 0.9), (A(39), (33.3, 5.5, H(43.4) - 3.4), 0.6)], raiz=0.6)
     cubierta_redonda(m, "fisica", 1.2, 12, 0, 5.0)
     cubierta_redonda(m, "velas", 1.0, 8, 0, 3.0)
     with m.con(en_c("fisica")):
@@ -708,8 +750,8 @@ def g_biblioteca(m):
         cupula(m, 7.5, 0.1, 4.6, 16, 2, plena=0.8)
     for s in ("a-lucernario", "al-observatorio"):
         senda(m, s, 0.8)
-    for a in (-112, -60):
-        pendon_verde(m, Vector((x, y, 0)) + polar(R + 0.1, RAD(a), z - 0.55), RAD(a), 2.2, 6.4)
+    for a in (-112, 20):
+        pendon_verde(m, Vector((x, y, 0)) + polar(R + 0.1, RAD(a), z - 0.55), RAD(a), 1.8, 4.2)
 
 
 def fachada(m, R, z, h, n, puertas=(), abierta=None):
@@ -743,7 +785,7 @@ def g_terrazas(m):
     cubierta_redonda(m, "balcon", 0.9, 8, 0, 2.6)
     cubierta_redonda(m, "investigacion", 1.0, 10, 0, 3.4)
     senda(m, "escalinata", 0.8)
-    for k, a in (("investigacion", -110), ("investigacion", 175), ("estudio", -120), ("balcon", -80)):
+    for k, a in (("investigacion", -110), ("investigacion", 175), ("balcon", -80)):
         x, y, R, z, _ = CUBIERTAS[k]
         pendon_verde(m, Vector((x, y, 0)) + polar(R + 0.1, RAD(a), z - 0.55), RAD(a), 1.5, 4.2)
 

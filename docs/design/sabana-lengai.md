@@ -253,19 +253,19 @@ detalle con tandas/revisiones/correcciones». Es el «Edificio 02 — Centro de 
 (76 × 54 × 68 m); las numeradas dan las salas. Donde no coinciden (las 10, 11 y 15 dibujan pabellones de piedra clara; la 12 y la 13,
 carpas sobre la biblioteca), se siguió la original: carpas en química y física, cúpulas en biología, biblioteca y observatorio.
 
-Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de la lámina más 6 m, porque allí las
-acacias miden 10–14 m y aquí llegan a 20.
+Sigue las [reglas de los edificios-árbol](../edificios-arbol/README.md). Las alturas son las de los dibujos de la lámina 01, no las de su
+tabla (Berón 2026-12-21: «sigue el diseño tal cual»): 48 m de alto para 76 de ancho, la recepción a 6,4 m, en un claro sin acacias.
 
 | Plataforma | Altura | Qué hay |
 | --- | --- | --- |
-| Recepción | 24 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
-| Química | 34 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
-| Física, mecánica e ingeniería | 37 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
-| Aula al aire libre | 37 m | Donde se encuentran las rampas |
-| Invernadero de biología | 46 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
-| Biblioteca | 50 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
-| Terrazas de estudio, de las velas, balcón e investigación | 49 a 56 m | Mesas, cartas del cielo y globo celeste |
-| Observatorio | 62 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
+| Recepción | 6,4 m | El mostrador bajo su arco, con el átomo de luz; mesas de orientación, corros de mesas bajo las velas, sofás de espera |
+| Química | 11 m | Bajo la carpa: la isla del destilador, cuatro mesas de prácticas, estanterías de reactivos, pizarra de luz |
+| Física, mecánica e ingeniería | 13 m | Esfera armilar, bobina de Tesla, péndulo, banco óptico, globo de plasma; tren de engranajes, brazo articulado, holograma y taller |
+| Aula al aire libre | 13 m | Donde se encuentran las rampas |
+| Invernadero de biología | 22 m | Estanque de nenúfares, bancales de cultivo, microscopios, cámara de cultivo y biorreactor |
+| Biblioteca | 23 m | Estanterías de 3,5 m alrededor, mesas de lectura, clase de matemáticas y archivo de luz; encima, la terraza que rodea la cúpula |
+| Terrazas de estudio, de las velas, balcón e investigación | 23 a 29 m | Mesas, cartas del cielo y globo celeste |
+| Observatorio | 37 m | El gran telescopio asomado a la cúpula abierta, sus puestos de control, astrolabio y proyector estelar |
 
 **Cómo se sube.** Una rampa da la vuelta al árbol central hasta la recepción; de ahí, una escalera y otra rampa hasta el aula, con
 el puente de química a un lado y el de física al otro; después la ronda, el paseo que une biología y biblioteca, la escalinata y la

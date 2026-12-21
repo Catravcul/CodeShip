@@ -12,6 +12,7 @@
 #
 # Plan: metres, x east, y north, its front to the south (-y); 0 is the foot of the central tree A.
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +47,7 @@ def vuelta(a):
 # on the plan, the stems' distance from the axis at each height (A is an hourglass: wide roots, a waist at 33 m, a vase
 # opening under the round hall), how many and how thick.
 
-EJE = {"A": (0.0, 0.0), "B": (-101.0, 30.0), "C": (101.0, 30.0)}
+EJE = {"A": (0.0, 0.0), "B": (-110.0, 30.0), "C": (110.0, 30.0)}  # B and C stand straight under their crowns (Berón: «se ven torcidos… mueve sus bases»)
 # B and C lean out as they rise (the picture's side decks reach out past their feet): their axis from 45 m up.
 EJE_ALTO = {"A": (0.0, 0.0), "B": (-110.0, 30.0), "C": (110.0, 30.0)}
 LEAN = (20.0, 48.0)
@@ -56,10 +57,10 @@ PERFIL = {
     "B": [(-1, 13.5), (2, 11.5), (6, 10.1), (14, 9.2), (30, 8.4), (46, 8.6), (60, 9.0), (67, 9.0), (74, 10.5), (80, 11.8), (86, 10.6), (94, 9.4), (118, 7.0)],
 }
 PERFIL["C"] = PERFIL["B"]
-TALLOS = {"A": (20, 1.8, 0.5), "B": (12, 1.7, 0.45), "C": (12, 1.7, 0.45)}  # stems, their radius, the two layers apart
+TALLOS = {"A": (20, 1.6, 0.5), "B": (12, 1.6, 0.45), "C": (12, 1.6, 0.45)}  # stems, their radius, the two layers apart
 # How fast they twist, rad/m: A's two families cross four times between the ground and the ring (each a pair spacing,
 # TAU/10, apart), so at both the lattice leaves its doorways where the bridges, the waterfall and the way in are.
-GIRO = {"A": 4 * (TAU / 10) / (2 * 62.0), "B": 0.02, "C": 0.02}
+GIRO = {"A": 4 * (TAU / 10) / (2 * 62.0), "B": 0.014, "C": 0.014}
 PUERTA_A = RAD(306)  # where one goes into A's trunk from its ring of bridges (the stems cross away from it there)
 Z_ANILLO = 60.0  # A's ring of bridges
 AGUA_R = 26.0  # the waterfall runs down A's front this far from its axis, just outside its stems
@@ -157,6 +158,38 @@ def tallos_de(m, cual):
         rama(m, pts[::3] + pts[-1:], rr[::3] + rr[-1:], 6, FICUS, CORTEZA_CLARA, nivel=(2,))
 
 
+def hebras_de(m, cual):
+    """The picture's rich weave (Berón: «un entrelazado de muchas maderas, de modo que casi oculta por completo su agua
+    interior»): thin stems wandering over and between the big ones, each its own way round, clear of the ring of
+    bridges and of the way in at the foot (they start overhead and leave the ring's height to the big stems)."""
+    n, g, capa = TALLOS[cual]
+    tramos = [(4.0, 56.0), (64.0, 81.0)] if cual == "A" else [(3.0, 46.0)]
+    k = 48 if cual == "A" else 18
+    for z0, z1 in tramos:
+        for i in range(k if z0 < 10 else k // 2):
+            a0 = m.rng.random() * TAU
+            giro = m.rng.uniform(0.012, 0.035) * (1 if i % 2 else -1)
+            f, fase = m.rng.uniform(0.08, 0.2), m.rng.random() * TAU
+            gr = m.rng.uniform(0.45, 1.05)
+            dr = m.rng.uniform(-0.6, 0.9)
+            pts, rr = [], []
+            for j in range(round((z1 - z0) / 2) + 1):
+                z = z0 + (z1 - z0) * j / round((z1 - z0) / 2)
+                a = a0 + giro * (z - z0) + 0.08 * math.sin(f * z + fase)
+                r = radio_perfil(cual, z) + dr + 0.5 * math.sin(f * 1.7 * z + fase)
+                if cual == "A":  # behind the waterfall, as the big stems
+                    d = abs(vuelta(a + math.pi / 2))
+                    w = suave(52.0, 57.0, z) * (1 - suave(RAD(22), RAD(34), d))
+                    r -= max(0.0, r - (AGUA_R - 2.8)) * w
+                x, y = eje_en(cual, z)
+                pts.append(Vector((x + r * math.cos(a), y + r * math.sin(a), z)))
+                e = min(1.0, (z - z0) / 4, (z1 - z) / 4)  # they taper into the big stems at both ends
+                rr.append(gr * (0.35 + 0.65 * max(0.0, e)))
+            rama(m, pts, rr, 7, FICUS, m.var(CORTEZA_CLARA, 0.08), nivel=(0, 1) if gr > 0.7 else (0,))
+            for j in range(2, len(pts) - 2, 5):  # the picture's little lights along the wood
+                bola(m, pts[j] + (pts[j] - Vector((*eje_en(cual, pts[j].z), pts[j].z))).normalized() * (rr[j] + 0.1), 0.16, 5, 3, mat=LUZ, col=(1.0, 0.9, 0.7))
+
+
 def raices_de(m, cual, libres=()):
     """The picture's great buttress roots: out of the stems' gaps from a fifth of the trunk's height up, swelling as they
     come down, arching over the grass and spreading far round it (most of the base's width), splitting as they go;
@@ -199,7 +232,7 @@ def cascada_A(m):
     the first basin at its foot: three ribbons of white water and the spray where it lands."""
     zt = PISOS["A-n4"]["z"] - 2.0
     b = len(m.nivel)
-    for dx, w, dr, luz in ((0.0, 1.2, -0.2, 1.0), (0.0, 6.0, 0.3, 1.0), (-1.6, 3.0, -0.6, 0.9), (1.8, 2.6, 0.6, 0.95)):
+    for dx, w, dr, luz in ((0.0, 1.0, -0.2, 1.0), (0.0, 3.4, 0.3, 1.0), (0.3, 2.2, 0.6, 0.95)):  # as thin as the tree of water it falls from
         n = 40
         vs = []
         for i in range(n + 1):
@@ -224,7 +257,7 @@ def cascada_A(m):
 #   «invernadero»: the side decks (Ø 44 m: «plataformas laterales Ø 35–45 m») with their greenhouse domes round the trunk.
 PISOS = {
     "A-n1": {"c": (0.0, 0.0), "z": Z_ANILLO, "R": 20.0, "hueco": 9.4, "tipo": "anillo"},  # inside the vase, the bridges between its stems
-    "A-n4": {"c": (0.0, 0.0), "z": 83.0, "R": 36.0, "hueco": 5.4, "tipo": "sala", "Rv": 33.0, "h": 46.0},
+    "A-n4": {"c": (0.0, 0.0), "z": 83.0, "R": 36.0, "hueco": 5.4, "tipo": "sala", "Rv": 30.0, "h": 35.0},  # as high as the picture's
     "A-oeste": {"c": (-60.5, 20.0), "z": 85.0, "R": 22.0, "hueco": 0.0, "tipo": "capsula", "Rv": 19.0, "h": 19.0, "uso": "talleres"},
     "A-este": {"c": (60.5, 20.0), "z": 85.0, "R": 22.0, "hueco": 0.0, "tipo": "capsula", "Rv": 19.0, "h": 19.0, "uso": "salud"},
     "A-biblioteca": {"c": (-40.0, 44.0), "z": 121.0, "R": 24.0, "hueco": 0.9, "tipo": "capsula", "Rv": 21.0, "h": 20.0, "uso": "biblioteca"},
@@ -429,7 +462,7 @@ def cubierta(m, k, verde=1.0):
                         ramo(m, c + polar(R + 0.5, a + m.rng.uniform(-0.03, 0.03), -1.5 - j * 0.9), polar(1, a, -0.6), 0.9, mat=GLICINA)
 
 
-def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho_puerta=3.0, base=0.9):
+def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho_puerta=3.0, base=0.9, cada=1):
     """A glass bubble on a deck at z, as the picture's: widest a third of the way up (radius R), narrower at its foot
     (base x R), gold ribs from its foot to the top, gold hoops, a pane in each cell; doorways at the plan angles
     puertas; techo, the radius of an oculus at its top (for a trunk going through)."""
@@ -462,7 +495,7 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
     nivelar(m, b, (0, 1, 2))
     b = len(m.nivel)
     grueso = 0.12 + 0.006 * R
-    for i in range(n):
+    for i in range(0, n, cada):  # cada: a rib on every cada-th seam (the hall's big panes)
         tubo(m, [P(i * g, t) for t in tt], grueso, METAL, 5, col=ORO)
     for f in aros:
         t = t0 + (math.pi / 2 - t0) * f
@@ -483,26 +516,56 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
 
 
 def arbol_de_luz(m, c, z, alto, R):
-    """The round hall's glowing tree (the picture's cyan tree of light, S06 «núcleo del árbol luminoso»): its trunk out of
-    the pool in the middle, its branches fanning up and out, each ending in a spray of light."""
+    """The round hall's tree of water (the picture's glowing tree, S06 «núcleo del árbol luminoso»), as drawn there: a
+    short trunk flaring into roots over the pool, and a broad round crown (twice as wide as high) of branching veins
+    that end in a net of glowing cells over its dome."""
     c = Vector(c).to_2d().to_3d()
     torno(m, c + Z * z, [(5.2, 0), (5.4, 0.3), (5.4, 0.7), (4.9, 0.75)], 32, COLOR, CANTO)
     torno(m, c + Z * (z + 0.55), [(4.9, 0), (0.01, 0.02)], 32, AGUA, (0.7, 0.95, 1.0))
-    tronco_ = [c + Vector((0.3 * math.sin(k), 0.3 * math.cos(k), z + alto * 0.42 * k / 6)) for k in range(7)]
-    rama(m, tronco_, [1.6 - 0.12 * k for k in range(7)], 10, CIAN, (0.55, 0.95, 1.0))
-    for i in range(9):
-        a = TAU * i / 9 + 0.2
-        p0 = tronco_[-1]
-        pts = [p0, p0 + polar(R * 0.25, a, alto * 0.18), p0 + polar(R * 0.6, a + 0.15, alto * 0.38), p0 + polar(R * 0.95, a + 0.25, alto * 0.5)]
-        rama(m, pts, [0.8, 0.5, 0.3, 0.12], 6, CIAN, (0.6, 1.0, 1.0))
-        for j in range(5):
-            q = pts[1 + j % 3].lerp(pts[-1], m.rng.random() * 0.6)
-            b2 = a + m.rng.uniform(-0.7, 0.7)
-            tubo(m, [q, q + polar(R * 0.2, b2, alto * 0.08), q + polar(R * 0.32, b2 + 0.3, alto * 0.04)], 0.08, CIAN, 4, col=(0.8, 1, 1))
-    for i in range(70):  # its glowing leaves
-        a, r = m.rng.random() * TAU, R * math.sqrt(m.rng.random())
-        e = 1 - (r / R) ** 2
-        bola(m, c + polar(r, a, z + alto * (0.62 + 0.36 * e + m.rng.uniform(-0.05, 0.05))), m.rng.uniform(0.25, 0.6), 6, 4, mat=CIAN, col=(0.75, 1, 1))
+    ht = alto * 0.46  # the trunk, to where the crown opens
+    Hc = alto - ht  # the crown's height over that
+    tronco_ = [c + Vector((0, 0, z + 0.5 + ht * k / 5)) for k in range(6)]
+    rama(m, tronco_, [2.3, 1.7, 1.5, 1.45, 1.5, 1.7], 12, CIAN, (0.55, 0.95, 1.0))
+    for i in range(7):  # its roots over the pool's rim
+        a = TAU * i / 7 + 0.3
+        rama(m, [c + polar(1.2, a, z + 2.6), c + polar(2.8, a, z + 1.2), c + polar(4.6, a, z + 0.8)], [0.6, 0.4, 0.15], 6, CIAN, (0.6, 1, 1))
+    base = tronco_[-1]
+    # the crown as the picture draws it: limbs fanning out of the trunk's top in three upright planes (so it reads the
+    # same from every side), each forking again and again into fine twigs that end on the crown's round outline
+    rnd = random.Random(31)
+    tips = []
+
+    def brote(p, ang, plano, largo, r, nivel):
+        d = Vector((math.sin(ang) * math.cos(plano), math.sin(ang) * math.sin(plano), math.cos(ang)))
+        q = p + d * largo
+        # keep it inside the crown's half-ellipsoid
+        v = q - base
+        e = math.sqrt((v.x ** 2 + v.y ** 2) / R ** 2 + max(0.0, v.z) ** 2 / Hc ** 2)
+        if e > 1:
+            q = base + v / e
+        medio = p.lerp(q, 0.5) + Vector((0, 0, largo * 0.08))
+        tubo(m, [p, medio, q], r, CIAN, 5, col=(0.5, 0.85, 0.9) if nivel < 3 else (0.8, 1, 1))
+        if nivel == 0 or e > 0.97:
+            tips.append(q)
+            bola(m, q, max(0.25, r * 1.4), 6, 4, mat=CIAN, col=(0.95, 1, 1))
+            return
+        hijos = 2 if nivel < 3 else 3
+        for h in range(hijos):
+            da = (h - (hijos - 1) / 2) * rnd.uniform(0.32, 0.5)
+            brote(q, ang + da * (1.25 if ang * da > 0 else 0.8), plano + rnd.uniform(-0.12, 0.12), largo * rnd.uniform(0.62, 0.74), r * 0.68, nivel - 1)
+
+    for k in range(3):
+        plano = math.pi / 3 * k + 0.35
+        for ang in (-1.2, -0.62, 0.0, 0.62, 1.2):
+            brote(base, ang, plano, Hc * 0.34, 0.45, 4)
+    # the round outline the twigs meet: rings of light joining nearby tips
+    hechos = set()
+    for i_, t in enumerate(tips):
+        for j_ in sorted(range(len(tips)), key=lambda j: (tips[j] - t).length)[1:3]:
+            if (min(i_, j_), max(i_, j_)) in hechos or (tips[j_] - t).length > R * 0.35:
+                continue
+            hechos.add((min(i_, j_), max(i_, j_)))
+            tubo(m, [t, tips[j_]], 0.13, CIAN, 4, col=(0.45, 0.8, 0.85))
 
 
 def sala_central(m, k):
@@ -512,8 +575,21 @@ def sala_central(m, k):
     P = PISOS[k]
     c, z = centro_de(k), P["z"] + PISO_M
     puertas = rumbos(k) + [a for a, w in pies_de_escalera(k)]
-    burbuja(m, c, z, P["Rv"], P["h"], n=32, aros=(0.18, 0.45, 0.72), puertas=puertas, base=0.9)
-    arbol_de_luz(m, c, z, 40.0, 16.0)
+    burbuja(m, c, z, P["Rv"], P["h"], n=32, aros=(0.7,), puertas=puertas, base=0.9, cada=2)
+    arbol_de_luz(m, c, z, 29.0, 14.5)
+    # the deep teal glass behind it, as in the picture (the tree shows against it): over the hall's back half, open at its doors
+    zc, H = P["z"] + PISO_M - P["h"] / (1 - math.sin(-math.asin(math.sqrt(1 - 0.81)))) * math.sin(-math.asin(math.sqrt(1 - 0.81))), P["h"] / (1 - math.sin(-math.asin(math.sqrt(1 - 0.81))))
+    t0 = -math.asin(math.sqrt(1 - 0.81))
+    Q = lambda a, t: c.to_2d().to_3d() + polar(P["Rv"] * 0.9 * math.cos(t), a, zc + H * 0.9 * math.sin(t) + 0.1 * H)
+    for i in range(24):
+        a0, a1 = RAD(10) + RAD(160) * i / 24, RAD(10) + RAD(160) * (i + 1) / 24
+        if any(abs(vuelta((a0 + a1) / 2 - p)) < RAD(9) for p in puertas):
+            continue
+        for j in range(10):
+            t_0, t_1 = t0 + (math.pi / 2 - t0) * j / 10, t0 + (math.pi / 2 - t0) * (j + 1) / 10
+            if Q(a0, t_0).z < z + 2.2:  # over one's head: not a wall
+                continue
+            m.add([Q(a0, t_0), Q(a1, t_0), Q(a1, t_1), Q(a0, t_1)], [(0, 1, 2, 3)], COLOR, (0.03, 0.13, 0.19), fija=True)
     for i in range(18):
         a = TAU * (i + 0.5) / 18
         if any(abs(vuelta(a - p)) < 0.2 for p in puertas):
@@ -1070,6 +1146,7 @@ def g_manantial(m):
 def arbol_de(cual):
     def g(m):
         tallos_de(m, cual)
+        hebras_de(m, cual)
         copas_de(m, cual)
         if cual == "A":
             raices_de(m, "A", [(RAD(-18), RAD(16)), (RAD(-90), RAD(18))])

@@ -352,6 +352,19 @@ Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentr
 (`EdificioArbol.dentro`: en sus cubiertas, puentes o escaleras, o en el hueco de A) se carga `matriz-fundacional-interior.glb.gz`
 (3,9 MB) y las cáscaras desaparecen. Pesa 17 + 17 MB por fuera.
 
+**Sexta tanda: entrelazado, troncos rectos y el árbol de agua del diseño (2026-12-21).** Berón: «al central le falta
+riqueza, en el original veo un entrelazado de muchas maderas de modo que casi oculta por completo su agua interior, y los
+secundarios se ven torcidos… debes mover sus bases; el agua que cae del árbol de agua debería ser tan fina como el mismo
+árbol… la forma del árbol de agua está diferente a la del diseño… la cúpula central parece más alta que la original». A
+lleva además de sus 20 tallos 72 hebras finas (48 en el reloj de arena, 24 en el jarrón), cada una con su giro y su
+ondulación, que tapan casi todo el agua; B y C tienen 18 hebras y sus bases están ahora justo bajo sus copas (±110, 30),
+rectos y con poco giro. La cascada son tres cintas finas. El salón vuelve a Ø 60 m y baja a 35 m de alto, con la mitad de
+costillas y un solo aro, para que se vea dentro; el árbol de agua es el emblema del diseño: tronco corto con raíces sobre
+la fuente y una copa redonda el doble de ancha que alta, hecha de ramas que se bifurcan cuatro veces en tres planos
+verticales (se lee igual desde cualquier lado), con las puntas unidas en el contorno. Comparación:
+`capturas/matriz/v7-*.jpg`. Sigue distinto: el cristal se ve más blanco que el de la imagen (que deja ver un fondo verde
+azulado oscuro), luz cálida, gente y animales.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

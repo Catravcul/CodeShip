@@ -1,6 +1,8 @@
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { plazaDe, type AreaJornada, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
 import type { Activity } from "@modules/sanctuary-one/domain/motion";
+import { ASIENTOS_MATRIZ, CAMAS_MATRIZ } from "../data/matriz-plano";
+import { CAMAS_POR_VIVIENDA, SILLAS_COMEDOR, type Puesto } from "./residencias";
 
 /**
  * LA JORNADA DE LOS HUMANOS EN LA SABANA (Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no
@@ -12,14 +14,17 @@ import type { Activity } from "@modules/sanctuary-one/domain/motion";
  *   y terrazas de práctica).
  * - **Tareas**, en la escuela: sus laboratorios, el invernadero, la biblioteca, el aula, las terrazas y el observatorio.
  * - **Libre**, en los miradores y jardines de los dos edificios.
- * - **Desayuno y comida**, en corro en la gran plataforma descubierta del centro; **dormir**, en el área de descanso de la
- *   torre (tumbonas y fuente). Nuestro: la sabana aún no tiene comedor ni residencia con camas (pendientes.md).
+ * - **Desayuno, comida y dormir**, en casa (Berón 2026-12-21: «se pueden distribuir entre el maestro y el nuevo edificio
+ *   de residencias»): 17 viven en las Residencias Comunitarias, cada uno en su vivienda (la familia de Ducristin, Gallarle y
+ *   Neo, junta) y comen en su comedor comunitario; los otros 16, en la residencia de la Matriz Fundacional (N2 de los
+ *   árboles de los lados) y comen en su cocina comunitaria (N1). Cada uno tiene su cama y su silla. Quién va a cada
+ *   edificio es nuestro.
  *
  * Los aforos (cuántos a la vez) son nuestros, de lo que cabe en cada sala con 1,2 m entre uno y otro (prueba). Lo fijo:
  * Sadhguru da yoga (como en el 1, data/jornada.ts ROLES) y en las tareas medita; la Magnate, la maestra del santuario,
  * enseña en la biblioteca; Neo, el niño, va al aula. Puro.
  */
-export type EdificioSabana = "centro" | "escuela";
+export type EdificioSabana = "centro" | "escuela" | "residencias" | "matriz";
 /** What one is seen doing there. */
 export type Hace = "asana" | "meditar" | "fuerza" | "lucha" | "laboratorio" | "estudiar" | "mirar" | "comer" | "dormir";
 
@@ -63,12 +68,49 @@ export const AREAS_LIBRE_SABANA: readonly AreaSabana[] = [
   A("lucernario", "escuela", "lucernario", 6, "mirar", "la terraza de la biblioteca"),
   A("estudio", "escuela", "estudio", 4, "estudiar", "la terraza de estudio"),
 ];
-/** Where everyone eats (in a ring on the open platform) and sleeps (the tower's rest area): one place each. */
-export const COMEDOR_SABANA = A("comedor", "centro", "plataforma", STAFF.length, "comer", "la plataforma central");
-export const DORMITORIO_SABANA = A("dormitorio", "centro", "descanso", STAFF.length, "dormir", "el área de descanso de la torre");
-
-export const AREAS_SABANA: readonly AreaSabana[] = [...AREAS_ENTRENO_SABANA, ...AREAS_TAREAS_SABANA, ...AREAS_LIBRE_SABANA, COMEDOR_SABANA, DORMITORIO_SABANA];
+export const AREAS_SABANA: readonly AreaSabana[] = [...AREAS_ENTRENO_SABANA, ...AREAS_TAREAS_SABANA, ...AREAS_LIBRE_SABANA];
 export const areaSabana = (id: string): AreaSabana => AREAS_SABANA.find((a) => a.id === id)!;
+
+/** Who lives in the Residencias (the family together, in V02) and who in the Matriz. */
+export const VECINOS_RESIDENCIAS = ["Ducristin", "Gallarle", "Neo", "Linduarda", "Lizmibet", "Goluis", "Panterilia", "Gohageneis", "Irosene", "Andrea", "Amykhuz", "Karen", "Alicita", "Josedrilo", "Maite", "Shalva", "Adaguchi"] as const;
+export const VECINOS_MATRIZ = STAFF.filter((id) => !(VECINOS_RESIDENCIAS as readonly string[]).includes(id));
+const FAMILIA = { vivienda: "V02", miembros: ["Gallarle", "Ducristin", "Neo"] } as const;
+
+/** Each one's home: the building, the room and its bed. */
+function casa(id: string): { edificio: EdificioSabana; piso: string; nombre: string; aforo: number; hueco: number; cama: Puesto } {
+  const f = (FAMILIA.miembros as readonly string[]).indexOf(id);
+  if (f >= 0) {
+    const camas = CAMAS_POR_VIVIENDA.get(FAMILIA.vivienda)!;
+    return { edificio: "residencias", piso: FAMILIA.vivienda, nombre: `su vivienda (${FAMILIA.vivienda})`, aforo: camas.length, hueco: f, cama: camas[f]! };
+  }
+  const r = (VECINOS_RESIDENCIAS as readonly string[]).indexOf(id);
+  if (r >= 0) {
+    const casas = [...CAMAS_POR_VIVIENDA.keys()].filter((v) => v !== FAMILIA.vivienda);
+    const v = casas[(r - FAMILIA.miembros.length) % casas.length]!;
+    const camas = CAMAS_POR_VIVIENDA.get(v)!;
+    return { edificio: "residencias", piso: v, nombre: `su vivienda (${v})`, aforo: camas.length, hueco: 0, cama: camas[0]! };
+  }
+  const i = Math.max(0, VECINOS_MATRIZ.indexOf(id)) % CAMAS_MATRIZ.length;
+  const c = CAMAS_MATRIZ[i]!;
+  return { edificio: "matriz", piso: c.piso, nombre: "la residencia de la Matriz", aforo: CAMAS_MATRIZ.length, hueco: i, cama: { piso: c.piso, bx: c.bx, by: c.by, z: c.z, a: c.cabecera, ax: c.ax, ay: c.ay } };
+}
+
+/** Where each one sleeps: their home (one area per room) and their bed. */
+export function dormitorioDe(id: string): { area: AreaSabana; hueco: number; puesto: Puesto } {
+  const c = casa(id);
+  const area = A(c.edificio === "matriz" ? "dormitorio-matriz" : `vivienda:${c.piso}`, c.edificio, c.piso, c.aforo, "dormir", c.nombre);
+  return { area, hueco: c.hueco, puesto: c.cama };
+}
+export const COMEDOR_RESIDENCIAS = A("comedor-residencias", "residencias", "A01-N1", SILLAS_COMEDOR.length, "comer", "el comedor comunitario de las Residencias");
+const SILLAS_MATRIZ: readonly Puesto[] = ASIENTOS_MATRIZ.map((s) => ({ piso: s.piso, bx: s.bx, by: s.by, z: s.z, a: s.mira, ax: s.ax, ay: s.ay }));
+export const COMEDOR_MATRIZ = A("comedor-matriz", "matriz", "A-n1", SILLAS_MATRIZ.length, "comer", "la cocina comunitaria de la Matriz");
+/** Where each one eats: their building's dining hall, always the same chair. */
+export function comedorDe(id: string): { area: AreaSabana; hueco: number; puesto: Puesto } {
+  const r = (VECINOS_RESIDENCIAS as readonly string[]).indexOf(id);
+  if (r >= 0) return { area: COMEDOR_RESIDENCIAS, hueco: r, puesto: SILLAS_COMEDOR[r % SILLAS_COMEDOR.length]! };
+  const i = Math.max(0, VECINOS_MATRIZ.indexOf(id));
+  return { area: COMEDOR_MATRIZ, hueco: i, puesto: SILLAS_MATRIZ[i % SILLAS_MATRIZ.length]! };
+}
 
 /** Who has their own place (Cold Sanctuary's roles, as in the 1: data/jornada.ts ROLES). */
 const FIJO: Readonly<Record<string, { entrenamiento?: string; tareas?: string }>> = {
@@ -94,12 +136,14 @@ export const JORNADA_SABANA_LIBRE = modelo("libre", AREAS_LIBRE_SABANA);
 export interface PlazaSabana {
   readonly area: AreaSabana;
   readonly hueco: number;
+  /** A bed or a chair of its own (lying on it, or sitting). */
+  readonly puesto?: Puesto;
 }
 
 export function plazaSabana(id: string, act: Activity, dia: number): PlazaSabana {
   const n = Math.max(0, STAFF.indexOf(id));
-  if (act === "dormir") return { area: DORMITORIO_SABANA, hueco: n };
-  if (act === "desayuno" || act === "comida") return { area: COMEDOR_SABANA, hueco: n };
+  if (act === "dormir") return dormitorioDe(id);
+  if (act === "desayuno" || act === "comida") return comedorDe(id);
   const m = act === "entrenamiento" ? JORNADA_SABANA_ENTRENO : act === "tareas" ? JORNADA_SABANA_TAREAS : JORNADA_SABANA_LIBRE;
   const p = plazaDe(m, id, 0, dia);
   const area = areaSabana(p?.area ?? m.areas[n % m.areas.length]!.id);

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
 from mobiliario_escuela import BRONCE, MARFIL, ORO
 from centro_intelectual import anillo, cupula, lampara_cian, nervio, nivelar, pretil, tramos_libres
+from mobiliario_escuela import mesa_redonda, silla
 
 BLANDO.update({PENDON, CIAN, AGUA})
 TILE.setdefault(AGUA, 4.0)
@@ -603,10 +604,56 @@ def sala_central(m):
     cupula_de(m, "A-n4", sitio_tronco("A", z + h)[1] + 1.4)
 
 
+# Where the 16 humans who live in the Matriz sleep and eat (Berón 2026-12-21: «se pueden distribuir entre el maestro y el
+# nuevo edificio de residencias»; ours: N2 of the side trees as dormitories, the community kitchen of N1 as their dining
+# hall). Each bed: (deck, plan angle); the beds run along the glass, the walk between them and the stair stays clear.
+CAMAS_N2 = {"B-n2": [RAD(d) for d in range(0, 360, 45)], "C-n2": [RAD(d) for d in range(22, 382, 45)]}
+CAMAS, ASIENTOS = [], []
+
+
+def dormitorio(m, k):
+    """A ring of single beds along the glass, each with its curtain and lantern (the N2 residence)."""
+    from residencias_comunitarias import cama
+    t, z, R, que, Rv, h, en = PISOS[k]
+    c = centro_de(k)
+    z1 = z + PISO_M
+    for a in CAMAS_N2[k]:
+        r = Rv - 0.75
+        p = c.to_2d().to_3d() + polar(r, a, z1)
+        # Along the glass: its head to the next bay (the tangent).
+        cama(m, p - polar(1.05, a + math.pi / 2), a + math.pi / 2, 0.95)
+        pie = p - polar(0.9, a + math.pi / 2)  # where the feet lie
+        CAMAS.append((k, pie.x, pie.y, z1 + 0.62, a + math.pi / 2))
+        lampara(m, p + Z * 3.2, 0.3, 0.8)
+
+
+def mesas_cocina(m, k):
+    """Round tables with three chairs each in the community kitchen (N1), between the stair and the glass."""
+    t, z, R, que, Rv, h, en = PISOS[k]
+    c = centro_de(k).to_2d().to_3d()
+    z1 = z + PISO_M
+    rt = 22.0
+    for i in range(7):
+        b = TAU * (i + 0.5) / 7 + 0.2
+        if any(abs((b - a + math.pi) % TAU - math.pi) < 0.25 for a in rumbos(k)):
+            continue
+        p = c + polar(rt, b, z1)
+        mesa_redonda(m, p, 0.6, 0, 0.75)
+        for s in range(3):
+            u = b + math.pi / 2 + s * TAU / 3
+            sp = p + polar(1.0, u)
+            silla(m, sp, u + math.pi)
+            ASIENTOS.append((k, sp.x, sp.y, z1, u + math.pi))
+
+
 def g_piso(k):
     def g(m):
         t, z, R, que, Rv, h, en = PISOS[k]
         cubierta(m, k)
+        if k in CAMAS_N2:
+            dormitorio(m, k)
+        if k == "A-n1":
+            mesas_cocina(m, k)
         if que == "pabellon":
             pabellon_arcos(m, k)
         elif que == "cupula":
@@ -670,6 +717,17 @@ def escribir_plano(ruta, mallas):
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_MATRIZ = ["]
     for g, (_, c) in GRUPOS.items():
         L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+    L += ["] as const;", ""]
+    from residencias_comunitarias import acceso_en
+    plano = {k: (centro_de(k), PISOS[k][2]) for k in PISOS}
+    L += ["/** Las camas de la residencia (N2 de los árboles de los lados): su piso, el punto y la altura del colchón, hacia dónde queda", " * la cabecera, y el sitio libre desde el que se sube. */", "export const CAMAS_MATRIZ = ["]
+    for k, x, y, z, a in CAMAS:
+        ax, ay = acceso_en(P, plano[k][0].x, plano[k][0].y, plano[k][1], x, y, z - 0.62)
+        L.append(f'  {{ piso: "{k}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, cabecera: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
+    L += ["] as const;", "", "/** Las sillas de la cocina comunitaria (N1): su piso, dónde, hacia dónde mira y el sitio libre desde el que se sienta. */", "export const ASIENTOS_MATRIZ = ["]
+    for k, x, y, z, a in ASIENTOS:
+        ax, ay = acceso_en(P, plano[k][0].x, plano[k][0].y, plano[k][1], x, y, z)
+        L.append(f'  {{ piso: "{k}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, mira: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
     L += ["] as const;", ""]
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L))

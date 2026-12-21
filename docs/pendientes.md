@@ -7,14 +7,20 @@
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
-- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2).
+- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles. Hecho: N1/N2 como comedor y dormitorios de 16 humanos (H2).
 - [ ] M3. Fase 4, sala por sala con su lámina: cocina y huertos (N1), residencia (N2), talleres (N3), sala central con el árbol de luz (N4, S06), formación, laboratorios (N6), captadores (N7).
 - [ ] M4. Fase 5: más follaje alrededor de las cúpulas (S03), noche y bioluminiscencia (S15), peso (13 + 15 MB) y niveles de detalle.
+
+## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
+
+- [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
+- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina.
+- [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
 
 - [x] H1. Los 33 humanos del 1 con su jornada en el centro de entrenamiento y la escuela, por caminos de verdad.
-- [ ] H2. Un comedor y una residencia con camas en la sabana (hoy comen en la plataforma y duermen en el área de descanso).
+- [x] H2. Un comedor y una residencia con camas en la sabana: las Residencias Comunitarias (SAB-004) y la residencia y cocina de la Matriz (2026-12-21).
 - [ ] H3. Los tratos de la fauna con ellos cuando bajan a la llanura (de un edificio al otro).
 
 ## S. Personajes realistas y prendas (Berón 2026-12-18, [design/personajes.md](design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18))

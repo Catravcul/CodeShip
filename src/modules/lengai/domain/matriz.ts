@@ -34,7 +34,7 @@ const sitio = (id: string, en: (typeof PLANO_MATRIZ.pisos)[number]["id"], d: num
 export const SITIOS_MATRIZ: readonly SitioCentro[] = [
   { id: "matriz:entrada", nombre: "La Matriz Fundacional", desc: "El núcleo del santuario: tres árboles de 180 m con sus salas de cristal, puentes cubiertos y captadores. La escalera sube alrededor del árbol central, junto a la cascada", ...EDIFICIO_MATRIZ.aEscena(-34, 10), y: 0, mira: EDIFICIO_MATRIZ.aEscena(-15, 2) },
   sitio("cocina", "A-n1", 22, -60, "La cocina comunitaria (N1)", "Producción vital: la sala de arcos alrededor del árbol central, a 46 m"),
-  sitio("residencia", "B-n2", 15, 90, "La residencia (N2)", "La sala de arcos del árbol oeste, a 62 m"),
+  sitio("residencia", "B-n2", 14, 112, "La residencia (N2)", "La sala de arcos del árbol oeste, a 62 m"),
   sitio("talleres", "C-n3", 16, 90, "Los talleres (N3)", "Ingeniería y fabricación, en la sala de arcos del árbol este, a 78 m"),
   sitio("salon", "A-n4", 19, -90, "La sala circular central (N4)", "La cúpula de 48 m con el tronco luminoso, donde se coordina el santuario"),
   sitio("formacion", "B-n4", 13, 90, "La cúpula de formación (N5)", "Aulas bajo la cúpula del árbol oeste, a 96 m"),

@@ -300,6 +300,48 @@ la sala central a N6, uno por fuera de su cristal; qué banda va en cada árbol;
 `BRAZOS`); el plano por donde se anda, `data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba
 que sube andando a cada cubierta). Pesa 13 + 15 MB. **Pendiente** (fase 4): el interior de cada sala.
 
+## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
+
+Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el
+maestro y el nuevo edificio de residencias, créalo a detalle siguiendo el plan», con el dossier «SAB-004 V2.0» y sus láminas
+S02–S20 ([referencias/residencias](referencias/residencias/)); luego: «la idea es ir por secciones y pasar revisiones y
+correcciones hasta generar modelos perfectos». Manda **la imagen original del dossier** (`dossier-1.jpg`) y sus **cotas**;
+las láminas dan las piezas. Tres árboles vivos separados, sin cimentación común: A01 (0, 0) de 60 m, A02 (−46, −14) de 48 m
+y A03 (16, 38) de 42 m (48,1, 41,2 y 80,9 m entre ejes). Está al norte del centro, junto al bosque de acacias (−130, 175),
+con el frente (la escalera y la cascada) mirando al centro.
+
+| Árbol | Cubierta | Altura | Ø | Qué hay (S12) |
+| --- | --- | --- | --- | --- |
+| A01 | N1 | 19 m | 24 m | El comedor comunitario: sala de arcos de cristal alrededor del tronco luminoso (8 mesas, 24 sillas); V01–V03 |
+| A01 | N2 | 27 m | 28 m | Talleres (mesas de trabajo) e invernadero Ø 12; V04–V06 |
+| A01 | N3 | 35 m | 32 m | Sala de reunión (sofás); V07–V09 |
+| A01 | N4 | 43 m | 34 m | Biblioteca de barrio (estanterías y mesas); V10 especial, V11, V12 |
+| A02 | N1 / N2 / N3 | 19 / 27 / 35 m | 20 / 24 / 28 m | Despensa y cocina auxiliar; el gran invernadero Ø 14 con frutales; miradores; V15–V22 (V20 especial) |
+| A03 | N1 / N2 | 19 / 27 m | 20 / 24 m | Salud y espacios infantiles; la cúpula de crianza Ø 16 (S05); V13, V14, V23, V24 |
+
+**Las 24 viviendas** (S04): cúpulas de cristal con costillas de madera viva color miel, cada una en su balcón redondo al borde
+de su cubierta, con la puerta hacia el tronco y membranas crema (privacidad) del lado de las camas: 6 compactas Ø 6 (1 plaza),
+10 estándar Ø 9 (3), 6 amplias Ø 12 (4) y 2 especiales Ø 15 de 9 m de alto (2), solo en las cubiertas de arriba porque no caben
+bajo otra. 64 plazas. Dentro: camas con cabecero tallado, baño tras una mampara curva, cocinita, mesa baja con pufs, plantas,
+farol. **Puentes** curvos de 4 m (S08) de A01 a A02 y a A03 a 19 y 27 m; **hojas solares** arqueadas sobre las copas (S09:
+3 en A01, 2 en A02 y A03); el **embudo** de cristal en lo alto de A01 baja el agua por el tronco hasta un cono bajo el borde
+de N1, de donde cae la **cascada** al estanque y su arroyo (S10). Copas de paraguas (S02: Ø 46, 36 y 32 m), raíces de
+contrafuerte, hiedra y glicinias colgando como en la imagen original.
+
+**Nuestro**: cómo se sube (un caracol alrededor de cada tronco; el de A01 desde el suelo); qué vivienda va a cada lado;
+los muebles; el sitio. Fuera, como en la Matriz: BIO-001 (el dossier lo deja pendiente de su diseño). El ascensor biológico
+de S08 no está (solo escaleras).
+
+**Quién vive dónde** (`jornada-sabana.ts`, nuestro): 17 en las Residencias, cada uno en su vivienda (la familia de Ducristin,
+Gallarle y Neo junta, en V02) y comen en su comedor; los otros 16 en la residencia de la Matriz (8 camas a lo largo del
+cristal de N2 en B y C) y comen en la cocina comunitaria de N1 (7 mesas). Cada uno tiene su cama y su silla
+(`CAMAS_*`/`ASIENTOS_*` del plano: dónde quedan los pies y desde qué sitio libre se sube), y van andando.
+
+**Cómo se hizo.** `tools/blender/residencias_comunitarias.py` (tablas `ARBOLES`, `PISOS`, `TIPOS`, `MODULOS`, `PUENTES`,
+`HOJAS`; una función por lámina); el plano, `data/residencias-plano.ts` (las cubiertas y cada balcón son pisos a la misma
+altura: se pasa de uno al otro); `domain/residencias.ts` (+ prueba). Se revisó sección por sección contra su lámina:
+árboles (S02/S03, dos rondas), cubiertas y puentes contra la imagen original, módulo e interior (S04), comedor (S12).
+
 ## Los humanos y su jornada (2026-12-20)
 
 Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con
@@ -312,8 +354,8 @@ el centro de entrenamiento y la escuela la sabana tiene dónde entrenar y dónde
 | Entrenamiento | centro: yoga (8), planta alta de yoga (5), meditación (8), gimnasio (8) y su disco (8), artes marciales (6) y su disco (6), tatami (4) | la clase de yoga pasa las asanas a la vez (14 s cada una), meditan en loto, fuerza (sentadilla, peso muerto, dominadas, swing, plancha, curl), guardia y golpes |
 | Tareas | escuela: química, física y biología (6), biblioteca (8), aula (4), terraza de investigación (4), observatorio (5) | de pie en los laboratorios y el observatorio, sentados estudiando |
 | Libre | miradores, jardín colgante, terrazas del este, de las velas, de la biblioteca y de estudio | mirar la llanura, estudiar |
-| Desayuno y comida | en corro en la plataforma central | sentados |
-| Dormir | el área de descanso de la torre (tumbonas y fuente) | tumbados |
+| Desayuno y comida | en casa: el comedor de las Residencias o la cocina comunitaria de la Matriz (2026-12-21) | sentados en su silla |
+| Dormir | en casa: su vivienda de las Residencias o su cama en la residencia de la Matriz (2026-12-21) | tumbados en su cama |
 
 Lo fijo: Sadhguru da yoga y en las tareas medita; la Magnate enseña en la biblioteca; Neo va al aula y entrena en el
 tatami. Entre paréntesis, los aforos (nuestros: lo que cabe con 1,2 m entre uno y otro; la prueba lo comprueba).
@@ -323,5 +365,4 @@ tatami. Entre paréntesis, los aforos (nuestros: lo que cabe con 1,2 m entre uno
 sobre lo que `piso` deja pisar); de un edificio al otro, bajan, cruzan la llanura y suben. La prueba recorre cada camino
 cada 25 cm: lo que se anda es lo que se pisa. Mapa: «Personajes» lleva junto a cada uno («Ahora en la biblioteca»).
 
-Nuestro y pendiente: comen y duermen en el centro porque la sabana aún no tiene comedor ni residencia con camas; los
-animales no los tratan aún (van casi siempre a 24 m o más, sobre las acacias).
+Nuestro y pendiente: los animales no los tratan aún (van casi siempre a 24 m o más, sobre las acacias).

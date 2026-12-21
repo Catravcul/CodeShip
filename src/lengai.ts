@@ -14,10 +14,11 @@ import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaLengai } from "./lengai-fauna";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { CentroEntrenamiento, Escuela, MatrizFundacional } from "./adapters/three/centro-entrenamiento";
+import { CentroEntrenamiento, Escuela, MatrizFundacional, Residencias } from "./adapters/three/centro-entrenamiento";
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
 import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
+import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
 import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
@@ -83,7 +84,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   scene.add(avatar.g);
   // The tree-buildings' decks and stairs over the plain: which storey she stands on depends on her height.
   const pisa = (x: number, z: number): number | undefined => {
-    const c = pisoCentro(x, z, paseo.y) ?? pisoEscuela(x, z, paseo.y) ?? pisoMatriz(x, z, paseo.y);
+    const c = pisoCentro(x, z, paseo.y) ?? pisoEscuela(x, z, paseo.y) ?? pisoMatriz(x, z, paseo.y) ?? pisoResidencias(x, z, paseo.y);
     return c === "pared" ? undefined : (c ?? sueloLengai(x, z, opciones()));
   };
   const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: (x, z) => aguaLengai(x, z, opciones()) }, avatar);
@@ -133,7 +134,10 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   // --- And the Matriz Fundacional, the sanctuary's core, the third (Berón 2026-12-21; lengai/domain/matriz.ts). ---
   const matriz = new MatrizFundacional(centro);
   scene.add(matriz.root);
-  const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA, ...SITIOS_MATRIZ];
+  // --- And the Residencias Comunitarias, the fourth: the humans' homes (Berón 2026-12-21; lengai/domain/residencias.ts). ---
+  const residencias = new Residencias(centro);
+  scene.add(residencias.root);
+  const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA, ...SITIOS_MATRIZ, ...SITIOS_RESIDENCIAS];
   // --- The sanctuary's humans, on their jornada in the two tree-buildings (Berón 2026-12-20; lengai-personas.ts). ---
   const personas = new PersonasLengai(hora);
   scene.add(personas.root);
@@ -220,6 +224,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       centro.frame(solAhora.altura);
       escuela.frame(solAhora.altura);
       matriz.frame(solAhora.altura);
+      residencias.frame(solAhora.altura);
       personas.frame(dt, hora, dia, cam);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
@@ -281,7 +286,9 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         const a = d > 0.1 ? Math.atan2(p.mira.x - p.x, p.mira.z - p.z) : 0;
         // The first of these distances where there is floor at their height (not a shelf or a railing).
         const libre = (k: number): boolean => {
-          const c = pisoCentro(p.x + Math.sin(a) * k, p.z + Math.cos(a) * k, p.y) ?? pisoEscuela(p.x + Math.sin(a) * k, p.z + Math.cos(a) * k, p.y) ?? pisoMatriz(p.x + Math.sin(a) * k, p.z + Math.cos(a) * k, p.y);
+          const qx = p.x + Math.sin(a) * k;
+          const qz = p.z + Math.cos(a) * k;
+          const c = pisoCentro(qx, qz, p.y) ?? pisoEscuela(qx, qz, p.y) ?? pisoMatriz(qx, qz, p.y) ?? pisoResidencias(qx, qz, p.y);
           return typeof c === "number" && Math.abs(c - p.y) < 0.5;
         };
         const k = [3.5, 2.6, 4.5, 1.8].find(libre) ?? 1.6;
@@ -330,6 +337,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       centro,
       escuela,
       matriz,
+      residencias,
       personas,
     },
     siguiendo: () => siguiendo.activo,

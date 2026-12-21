@@ -25,7 +25,7 @@ import { AREA2_S1, SITIO_CRIA } from "@modules/sanctuary-one/data/segunda-area";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
-import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
+import { BUCEO, workOutfit, type Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
@@ -209,6 +209,8 @@ interface Person {
   role?: { x: number; y: number; z: number; yaw: number; motion: string };
   /** Dressed for the current block of the day. */
   dressed?: boolean;
+  /** The clothes of their block of the day (the wetsuit goes on over them while they swim up a trunk). */
+  ropa?: Outfit;
   /** D81: a master of sanctuary 1 (data/maestros.ts): its data and its animal form. */
   maestro?: { readonly m: MaestroS1; readonly animal: MaestroAnimal };
   /** D93: a giant pig in its human form (its number); `mar`: since when (work clock, s) its giant form swims. */
@@ -380,7 +382,8 @@ function movePeople(dt: number): void {
     if (act !== p.act || !p.dressed) {
       p.dressed = true;
       // The clothes of their schedule: their trade's at work and training, their own otherwise (Berón 2026-11-24).
-      p.f.wear(act === "tareas" || act === "entrenamiento" ? workOutfit(areaById.get(p.plan[act].area)?.furnish, p.name) : undefined);
+      p.ropa = act === "tareas" || act === "entrenamiento" ? workOutfit(areaById.get(p.plan[act].area)?.furnish, p.name) : undefined;
+      p.f.wear(p.ropa);
     }
     if (act !== p.act) {
       p.act = act;
@@ -414,6 +417,7 @@ function movePeople(dt: number): void {
     const q = along(p.way, p.s);
     p.carpet.visible = q.fly && !q.done;
     p.f.wearMask(q.swim && !q.done);
+    p.f.wear(q.swim && !q.done ? BUCEO : p.ropa);
     if (q.done) {
       p.way = undefined;
       settle(p);
@@ -2089,7 +2093,7 @@ function updateCamera(dt: number): void {
   // Her clothes: at work or training time, those of the floor she is on (Berón 2026-11-24: «la ropa específica para la
   // tarea laboral que indique su horario»); her own otherwise.
   const block = activityAt(hour);
-  avatar.wear(block === "tareas" || block === "entrenamiento" ? workOutfit(areaById.get(body.area.split(":").slice(0, 2).join(":"))?.furnish ?? areaById.get(body.area)?.furnish) : undefined);
+  avatar.wear(treeWater(body.area) ? BUCEO : block === "tareas" || block === "entrenamiento" ? workOutfit(areaById.get(body.area.split(":").slice(0, 2).join(":"))?.furnish ?? areaById.get(body.area)?.furnish) : undefined);
 }
 
 /** Under water: the trees' clear water; the globe's and the sea's darker with depth (walk-look.ts UnderwaterView). */

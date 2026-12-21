@@ -41,6 +41,16 @@ Lo que salió mal en el [centro de entrenamiento](../design/sabana-lengai.md) y 
 Al cambiar una altura, cámbiala en todas las tablas: `CUBIERTAS`, `ALTAS`, `HELICES` y `ALTO_SALA`. Las pruebas recorren solas todos los
 puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
 
+## Un edificio a otra escala (la Matriz, 180 m)
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| Las láminas no cuadran con sus cotas | Dibujan el doble de ancho que sus números | Mandan las cotas; `comparar` estira la lámina a los metros del modelo |
+| La primera silueta eran cilindros de cristal apilados | Una sala de cristal en cada cubierta de cada tronco | Troncos que se abren arriba, salas bajas de arcos, cúpulas solo arriba; dejar aire entre bandas |
+| Las salas salían al doble de altura | `c + polar(...)` con `c` que ya lleva la z | Centro plano (`c.to_2d().to_3d()`) cuando se suma la altura aparte; `vergel` también |
+| La cámara de `foto` quedaba dentro del edificio | Se pone a 60 m | `foto_lejos`: a 900 m y `clip_end` 3000 |
+| Los niveles de detalle cambiaban demasiado cerca | `NIVELES_CENTRO` (42 y 150 m) es para grupos de 15 m | `niveles` propio en el adaptador (110 y 320 m) |
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

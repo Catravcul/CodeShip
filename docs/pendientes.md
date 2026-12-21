@@ -4,6 +4,13 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
+
+- [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
+- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2).
+- [ ] M3. Fase 4, sala por sala con su lámina: cocina y huertos (N1), residencia (N2), talleres (N3), sala central con el árbol de luz (N4, S06), formación, laboratorios (N6), captadores (N7).
+- [ ] M4. Fase 5: más follaje alrededor de las cúpulas (S03), noche y bioluminiscencia (S15), peso (13 + 15 MB) y niveles de detalle.
+
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
 
 - [x] H1. Los 33 humanos del 1 con su jornada en el centro de entrenamiento y la escuela, por caminos de verdad.
@@ -29,6 +36,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
+- [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):
+  v2 de obra, entrenamiento, quirófano, médico, sanitario y cocina, ya puestos en el juego en turno sobre los modelos
+  realistas. Faltan: correcciones de Berón; los uniformes de las láminas que aún no ha enviado; a qué piso va el de
+  sanitario (hoy ninguno lo usa); que los modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

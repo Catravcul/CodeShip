@@ -82,6 +82,10 @@ altura), medir cada pieza en píxeles y pasarla a metros en su plano de profundi
 **superponerla al 50 %** sobre la imagen: lo que sobresale salta a la vista. Cada vuelta, la lista entera de diferencias
 (no una), hasta seis vueltas antes de enseñarlo. Al crecer el modelo, `puntos_de(..., bandas=...)` solo muestrea las
 alturas que lee el plano (si no, la exportación se queda sin memoria).
+- Las lianas de hiedra recortada (`colgante`) desaparecen de lejos: el recorte se come las hojas al alejarse. Para que se
+  vean desde la vista de la imagen, `liana` (Matriz) usa tarjetas de copa (`FOLLAJE`) en todos los niveles.
+- Un captador inclinado hacia la cámara tapa su propia trompeta: la trompeta va vertical bajo el plato y solo se inclina
+  al llegar a él.
 
 ## Peso y publicación
 

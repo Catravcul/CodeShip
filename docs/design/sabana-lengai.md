@@ -328,6 +328,15 @@ invernaderos Ø 54 m a 86 m; captadores de B y C Ø 64 m a 144 m e inclinados 35
 cúpula hasta ~190 m; A de 16 tallos más finos (se ve el brillo entre ellos) con un cáliz de ramas desde el anillo hasta el
 salón; B y C abiertos en jarrón con ramas que salen por fuera con lianas. Pesa 16 + 19 MB. La corteza clara es un material nuevo del kit, `ficus`.
 
+**Cuarta tanda: la lista que quedaba (2026-12-21).** Cuatro vueltas más con la lista entera contra la imagen: los bajos de
+todas las cubiertas brillan dorados (tres bandas de luz y filas de focos, más el filo encendido); cortinas de lianas
+largas y densas (8–32 m) de las cubiertas, los puentes y las ramas, hechas con hojas de copa (`liana`: la hiedra recortada
+desaparece de lejos); la cápsula colgante de B y C sube a 71 m, más baja (7,6 m), pegada al plato del invernadero y delante,
+hacia A (−62° / −118°), con sus caracoles; las cápsulas tienen madera cálida y luces dentro; los invernaderos, más verdes;
+los captadores de B y C, a 148 m, con su trompeta dorada vertical bajo el plato (se abre hacia él); más ramas en jarrón bajo
+los invernaderos y copas más amarillas (`copa(..., tinte)` en el kit). Pesa 20 + 21 MB. Sigue distinto: la luz de sol
+cálida de la imagen, el jarrón de ramas de B y C (empieza más abajo en la imagen, donde está el caracol), gente y animales.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

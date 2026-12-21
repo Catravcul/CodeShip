@@ -61,7 +61,7 @@ PUERTA_A = RAD(310)  # where one goes into A's trunk from its ring of bridges (t
 Z_ANILLO = 60.0  # A's ring of bridges
 AGUA_R = 17.2  # the waterfall runs down A's front this far from its axis
 RAIZ = {"A": 40.0, "B": 30.0, "C": 30.0}
-POD_ANG = {"B": math.pi, "C": 0.0}  # where B's and C's hanging pods are, from their axis
+POD_ANG = {"B": RAD(-62), "C": RAD(-118)}  # where B's and C's hanging pods are, from their axis: in front, towards A
 POD_D = 19.5
 
 
@@ -97,7 +97,7 @@ def tallo(cual, i, z):
         r += max(0.0, AGUA_R + 3.0 - r) * w
     else:  # no flare towards the pod that hangs under the deck
         cerca = 1 - suave(RAD(25), RAD(45), abs(vuelta(a - POD_ANG[cual])))
-        r -= (r - radio_perfil(cual, 30) - s * capa) * cerca * suave(64, 68, z)
+        r -= (r - radio_perfil(cual, 30) - s * capa) * cerca * suave(67, 71, z)
     x, y = eje_en(cual, z)
     return Vector((x + r * math.cos(a), y + r * math.sin(a), z)), a
 
@@ -220,7 +220,7 @@ for _t, _s in (("B", -1), ("C", 1)):
     _c = EJE_ALTO[_t]
     _p = (_c[0] + POD_D * math.cos(POD_ANG[_t]), _c[1] + POD_D * math.sin(POD_ANG[_t]))
     PISOS[f"{_t}-n1"] = {"c": _c, "z": 50.0, "R": 15.5, "hueco": 11.1, "tipo": "anillo"}
-    PISOS[f"{_t}-n2"] = {"c": _p, "z": 68.0, "R": 8.5, "hueco": 0.8, "tipo": "colgante", "Rv": 7.8, "h": 9.6, "uso": "cocina" if _t == "B" else "residencia"}
+    PISOS[f"{_t}-n2"] = {"c": _p, "z": 71.0, "R": 8.5, "hueco": 0.8, "tipo": "colgante", "Rv": 7.8, "h": 7.6, "uso": "cocina" if _t == "B" else "residencia"}
     PISOS[f"{_t}-n3"] = {"c": _c, "z": 86.0, "R": 27.0, "hueco": 11.1, "tipo": "invernadero", "Rv": 24.0, "h": 21.0}
 
 # Bridges: deck to deck (the dossier: «sin puente inferior o lateral adicional sin destino aprobado»).
@@ -235,10 +235,10 @@ _ESCALERAS = [
     ("A-biblioteca", PISOS["A-biblioteca"]["c"], 83.0, 121.0, 1.0, 3.6, math.degrees(math.atan2(-44, 40)) + 90, 0.6),
     ("A-control", PISOS["A-control"]["c"], 83.0, 121.0, 1.0, 3.6, math.degrees(math.atan2(-44, -40)) + 90, 0.6),
     # B's and C's: from the bridge's landing round the trunk up into the hanging pod, and up its own post to the deck
-    ("B-n2", EJE_ALTO["B"], 50.0, 68.0, 11.3, 14.3, ("fin", 180), 0.44),
-    ("B-n3", PISOS["B-n2"]["c"], 68.0, 86.0, 0.8, 2.6, ("fin", 0), 0.6),  # it comes out facing the trunk, inside the greenhouse
-    ("C-n2", EJE_ALTO["C"], 50.0, 68.0, 11.3, 14.3, ("fin", 0), 0.54),  # steeper: it starts past the bridge
-    ("C-n3", PISOS["C-n2"]["c"], 68.0, 86.0, 0.8, 2.6, ("fin", 180), 0.6),
+    ("B-n2", EJE_ALTO["B"], 50.0, 71.0, 11.3, 14.3, ("fin", 298), 0.44),
+    ("B-n3", PISOS["B-n2"]["c"], 71.0, 86.0, 0.8, 2.6, ("fin", 118), 0.6),  # it comes out facing the trunk, inside the greenhouse
+    ("C-n2", EJE_ALTO["C"], 50.0, 71.0, 11.3, 14.3, ("fin", 242), 0.238),  # gentle, more than a turn: it starts past the bridge
+    ("C-n3", PISOS["C-n2"]["c"], 71.0, 86.0, 0.8, 2.6, ("fin", 62), 0.6),
 ]
 
 
@@ -344,7 +344,16 @@ def cubierta(m, k, verde=1.0):
         fondo = max(ri + 0.3, R * 0.55)
         sa0, sa1 = (corte[3], corte[2] + TAU) if corte and corte[1] > fondo else (0.0, TAU)
         anillo(m, [(R - 0.3, z + 0.1), (R + 0.2, z - 0.05), (R + 0.25, z - 1.0), (R - 0.6, z - hondo * 0.6), (fondo, z - hondo), (fondo, z - 0.4)], nr, COLOR, CANTO, sa0, sa1, nivel=(0, 1, 2))
-        anillo(m, [(R + 0.26, z - 0.35), (R + 0.36, z - 0.5), (R + 0.26, z - 0.65)], nr, LUZ, (1.0, 0.85, 0.55), nivel=(0, 1, 2))
+        anillo(m, [(R + 0.26, z - 0.25), (R + 0.45, z - 0.5), (R + 0.26, z - 0.8)], nr, LUZ, (1.0, 0.88, 0.6), nivel=(0, 1, 2))
+        # the picture's warm-lit undersides: two glowing bands and rows of lamps under the saucer
+        bajo = lambda r: z - hondo + (hondo * 0.4) * (r - fondo) / max(0.1, R - 0.6 - fondo) - 0.08
+        for f in (0.15, 0.45, 0.78):
+            r = fondo + (R - 0.6 - fondo) * f
+            anillo(m, [(r - 0.6, bajo(r - 0.6)), (r, bajo(r) - 0.15), (r + 0.6, bajo(r + 0.6))], nr, LUZ, (1.0, 0.8, 0.5), sa0, sa1, nivel=(0, 1, 2))
+            k_ = max(8, round(r * 0.9))
+            for j in range(k_):
+                a = sa0 + (sa1 - sa0) * (j + 0.5) / k_
+                bola(m, polar(r, a, bajo(r) - 0.4), 0.45, 6, 4, mat=LUZ, col=(1.0, 0.85, 0.55))
         for i in range(round(R * 0.8)):  # the ribs under the saucer
             a = TAU * (i + 0.5) / round(R * 0.8)
             if sa1 - sa0 < TAU and not (sa0 <= a <= sa1 or sa0 <= a + TAU <= sa1):
@@ -395,10 +404,10 @@ def cubierta(m, k, verde=1.0):
             pretil(m, run, 4)
     if verde:
         vergel(m, c.to_2d().to_3d(), R + 0.25, z, [h_ for h_, w in huecos], verde, ANCHO_PUENTE)
-        for i in range(round(R * 1.3 * verde)):
-            a = TAU * (i + m.rng.random()) / round(R * 1.3 * verde)
+        for i in range(round(R * 2.0 * verde)):
+            a = TAU * (i + m.rng.random()) / round(R * 2.0 * verde)
             if libre(a):
-                colgante(m, c + polar(R + 0.4, a, -1.2), m.rng.uniform(3, 24 if R > 20 else 14), 0.9, polar(1, a))
+                liana(m, c + polar(R + 0.4, a, -1.2), m.rng.uniform(8, 32 if R > 20 else 18), 2.0, polar(1, a))
                 if i % 4 == 0:  # the picture's purple wisteria
                     for j in range(6):
                         ramo(m, c + polar(R + 0.5, a + m.rng.uniform(-0.03, 0.03), -1.5 - j * 0.9), polar(1, a, -0.6), 0.9, mat=GLICINA)
@@ -501,8 +510,15 @@ def capsula(m, k):
     burbuja(m, c, z, P["Rv"], P["h"], n=20, aros=(0.2, 0.5), puertas=puertas, base=0.94)
     uso = P.get("uso")
     o = c.to_2d().to_3d()
-    for i in range(10):  # its warm lamps (the picture's lit pods)
-        bola(m, o + polar(P["Rv"] * 0.55, TAU * (i + 0.5) / 10, z + P["h"] * 0.6), 0.45, 8, 5, mat=LUZ, col=(1.0, 0.82, 0.5))
+    for f, h, nl in ((0.55, 0.6, 12), (0.82, 0.35, 18)):  # its warm lamps (the picture's lit pods, golden inside)
+        for i in range(nl):
+            bola(m, o + polar(P["Rv"] * f, TAU * (i + 0.5) / nl, z + P["h"] * h), 0.7, 8, 5, mat=LUZ, col=(1.0, 0.82, 0.5))
+    for i in range(24):  # the warm wood lining of its far half, seen through the glass
+        a0, a1 = RAD(25) + RAD(130) * i / 24, RAD(25) + RAD(130) * (i + 1) / 24
+        if any(abs(vuelta((a0 + a1) / 2 - d)) < 0.25 for d in puertas):
+            continue
+        r = P["Rv"] - 0.5
+        m.add([o + polar(r, a0, z), o + polar(r, a1, z), o + polar(r, a1, z + P["h"] * 0.42), o + polar(r, a0, z + P["h"] * 0.42)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, (0.98, 0.66, 0.32), fija=True)
     ri = P["hueco"] + 3.2  # round its stair
     if uso == "biblioteca":
         for i in range(16):
@@ -534,6 +550,20 @@ def capsula(m, k):
 CAMAS, ASIENTOS = [], []  # each bed (deck, its foot, mattress height, head angle) and chair (deck, where, height, faces)
 
 
+def liana(m, p, largo, t, fuera=(0, 0, 0)):
+    """The picture's long dark-green vines: dense foliage cards down from p, thinner to the tip, seen from every distance."""
+    p, f = Vector(p), Vector(fuera)
+    n = max(3, round(largo / (t * 0.45)))
+    for i in range(n):
+        k = i / n
+        o = Vector((m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0)) * t * 0.18
+        d = f * 0.6 + Vector((m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.15))
+        g = m.rng.uniform(0.42, 0.62)
+        ramo(m, p + o - Z * (largo * k), d, t * (1.0 - 0.5 * k), (g * 0.8, g, g * 0.6), FOLLAJE, (0, 1, 2))
+        if i % 4 == 0:
+            ramo(m, p + o - Z * (largo * k), d, t * 0.7 * (1.0 - 0.5 * k), (g * 0.8, g, g * 0.6), HIEDRA, (0,))
+
+
 def colgante_de(m, k):
     """The pod hanging under a side deck round its trunk: a glass drum bulging between its floor and the deck over it,
     under it a honey-gold bowl; inside, round the stair, the tables (B: the kitchen and dining room; C: the rooms)."""
@@ -561,6 +591,11 @@ def colgante_de(m, k):
         anillo(m, [(P["R"], P["z"] + 0.1), (P["R"] - 0.4, P["z"] - 2.2), (P["R"] - 3.0, P["z"] - 4.4), (P["hueco"] + 0.5, P["z"] - 5.2), (P["hueco"] + 0.4, P["z"] - 0.2)], 64, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(P["R"] - 2.4, P["z"] - 4.3), (P["R"] - 2.2, P["z"] - 4.5), (P["R"] - 2.6, P["z"] - 4.6)], 64, LUZ, (1.0, 0.85, 0.55), nivel=(0, 1))
     hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))  # towards the trunk: where one comes in
+    for i in range(16):  # the warm wood lining of its far half, seen through the glass, open towards the trunk
+        a0, a1 = RAD(25) + RAD(130) * i / 16, RAD(25) + RAD(130) * (i + 1) / 16
+        if abs(vuelta((a0 + a1) / 2 - hacia)) < 0.6:
+            continue
+        m.add([c + polar(Rv - 0.4, a0, z0), c + polar(Rv - 0.4, a1, z0), c + polar(Rv - 0.4, a1, z0 + alto * 0.5), c + polar(Rv - 0.4, a0, z0 + alto * 0.5)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, (0.98, 0.66, 0.32), fija=True)
     if P.get("uso") == "cocina":  # four tables of three round the post, clear of the stair that comes in from the trunk
         for d in (75, 125, 235, 285):
             a = hacia + RAD(d)
@@ -578,7 +613,8 @@ def colgante_de(m, k):
             cama(m, q, a, 0.95, CANTO)
             CAMAS.append((k, *(q + polar(0.15, a)).to_2d(), z0 + 0.62, a))
     for i in range(8):
-        bola(m, c + polar(Rv * 0.8, TAU * (i + 0.5) / 8, z1 - 1.4), 0.35, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
+        bola(m, c + polar(Rv * 0.8, TAU * (i + 0.5) / 8, z1 - 1.4), 0.6, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
+        bola(m, c + polar(Rv * 0.5, TAU * i / 8, z0 + 2.6), 0.5, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
     torno(m, c + Z * (P["z"] - 4.0), [(0.7, 0), (0.7, 16.0)], 12, METAL, ORO)  # its gold post, hung from the deck
 
 
@@ -587,17 +623,17 @@ def invernadero(m, k):
     P = PISOS[k]
     c, z = centro_de(k), P["z"] + PISO_M
     t = k[0]
-    llega = [RAD(172), RAD(186)] if t == "B" else [RAD(352), RAD(6)]  # where the pod's stair comes up, under its glass
+    llega = [POD_ANG[t] - RAD(7), POD_ANG[t] + RAD(7)]  # where the pod's stair comes up, under its glass
     burbuja(m, c, z, P["Rv"], P["h"], n=24, aros=(0.2, 0.5, 0.75), puertas=rumbos(k) + [RAD(-90)] + llega, techo=P["hueco"] + 0.3, base=0.92)
     with m.con(Matrix.Translation(c.to_2d().to_3d())):
         for i in range(6):
             a0 = TAU * i / 6 + 0.12
             bancal(m, 14.2, 16.0, a0, a0 + TAU / 6 - 0.24, z, 0.6, 2.2)
-    for i in range(round(P["Rv"] * 6)):
+    for i in range(round(P["Rv"] * 9)):
         a = m.rng.random() * TAU
-        r = m.rng.uniform(14.0, P["Rv"] * 0.9)
-        e = m.rng.uniform(1.0, 2.4)
-        mata(m, c.to_2d().to_3d() + polar(r, a, z + 0.6), (e, e, e * 1.6), 14, 1.0)
+        r = m.rng.uniform(13.0, P["Rv"] * 0.92)
+        e = m.rng.uniform(1.6, 3.4)
+        mata(m, c.to_2d().to_3d() + polar(r, a, z + 0.6), (e, e, e * 2.0), 16, 1.2)
 
 
 def escalera(m, k):
@@ -667,16 +703,16 @@ def brazos_lado(m, k):
     x, y = EJE_ALTO[t]
     o = Vector((x, y, 0))
     hondo = min(6.5, 0.2 * P["R"])
-    for i in range(13):
-        a = POD_ANG[t] + RAD(50) + (TAU - RAD(100)) * i / 12
+    for i in range(19):
+        a = POD_ANG[t] + RAD(50) + (TAU - RAD(100)) * i / 18
         p0 = o + polar(radio_perfil(t, 69) - 0.5, a, 69)
         pts = [p0, o + polar(radio_perfil(t, 69) + 4.5, a + 0.05, 72.0), o + polar(P["R"] * 0.6, a + 0.1, P["z"] - hondo - 1.2), o + polar(P["R"] * 0.82, a + 0.12, P["z"] - hondo * 0.45)]
-        rama(m, pts, [2.6, 2.2, 1.6, 0.9], 9, FICUS, m.var(CORTEZA_CLARA, 0.05), lobulos=3, hondo=0.08, nivel=(0, 1, 2))
+        rama(m, pts, [3.0, 2.6, 1.9, 1.0], 9, FICUS, m.var(CORTEZA_CLARA, 0.05), lobulos=3, hondo=0.08, nivel=(0, 1, 2))
         if i % 3 == 1:  # and on out past the deck's rim, with vines hanging from them (the picture's side branches)
             q = o + polar(P["R"] + 10, a + 0.2, P["z"] + 1)
             rama(m, [pts[2], o + polar(P["R"] + 1.5, a + 0.13, P["z"] - 3.5), q, o + polar(P["R"] + 16, a + 0.3, P["z"] + 5)], [1.5, 1.3, 1.0, 0.5], 8, FICUS, CORTEZA_CLARA, nivel=(0, 1))
             for j in range(6):
-                colgante(m, o + polar(P["R"] + 3 + 2.2 * j, a + 0.15 + 0.02 * j, P["z"] - 2.5 + 0.6 * j), m.rng.uniform(5, 16), 0.9)
+                liana(m, o + polar(P["R"] + 3 + 2.2 * j, a + 0.15 + 0.02 * j, P["z"] - 2.5 + 0.6 * j), m.rng.uniform(5, 18), 1.6)
 
 
 def g_piso(k):
@@ -751,7 +787,7 @@ def puente_abierto(m, p, q):
     for i in range(round(L * 1.0)):
         t = m.rng.random()
         s = 1 if m.rng.random() < 0.5 else -1
-        colgante(m, en(t) + lado * (s * (w / 2 + 0.5)) - Z * 1.0, m.rng.uniform(2, 11), 0.8, lado * s)
+        liana(m, en(t) + lado * (s * (w / 2 + 0.5)) - Z * 1.0, m.rng.uniform(4, 18), 1.5, lado * s)
     for i in range(round(L * 0.08)):
         t = m.rng.random()
         s = 1 if m.rng.random() < 0.5 else -1
@@ -801,12 +837,12 @@ for _t, _s in (("B", -1), ("C", 1)):
     x, y = EJE_ALTO[_t]
     x += -_s * 6  # the picture's side crowns lean back towards A over the decks
     # under the captor's dish: low in front (where it dips), high behind
-    COPAS[_t] = [((x + 30 * math.cos(a_), y + 24 * math.sin(a_), 125 + 6 * math.sin(a_)), (18, 15, 8)) for a_ in (TAU * j / 8 + 0.2 for j in range(8))] + [
+    COPAS[_t] = [((x + 30 * math.cos(a_), y + 24 * math.sin(a_), 122 + 9 * math.sin(a_)), (18, 15, 8)) for a_ in (TAU * j / 8 + 0.2 for j in range(8))] + [
         ((x, y + 16, 133), (20, 12, 8)), ((x + _s * 34, y + 6, 118), (11, 10, 6)), ((x - _s * 16, y + 32, 124), (13, 11, 7)),
         ((x + 30, y + 10, 132), (14, 12, 8)), ((x - 30, y + 10, 132), (14, 12, 8)), ((x + 13, y + 28, 138), (15, 12, 8)), ((x - 13, y + 28, 138), (15, 12, 8))]
 # The captors: hub, how far its petals reach, their tilt to the south (the picture shows their blue faces), its stalk's foot.
 CAPTADOR_A = {"cubo": (0.0, 12.0, 161.0), "largo": 46.0, "ancho": 24.0, "sube": 7.0, "inclina": RAD(58), "pie": (0.0, 14.0, 136.0)}
-CAPTADORES = {t: {"cubo": (EJE_ALTO[t][0] * 0.9, EJE_ALTO[t][1] - 2, 144.0), "R": 32.0, "inclina": RAD(35), "pie": (EJE_ALTO[t][0], EJE_ALTO[t][1], 118.0), "hondo": 15.0} for t in ("B", "C")}
+CAPTADORES = {t: {"cubo": (EJE_ALTO[t][0] * 0.9, EJE_ALTO[t][1] - 2, 148.0), "R": 32.0, "inclina": RAD(35), "pie": (EJE_ALTO[t][0], EJE_ALTO[t][1], 118.0), "hondo": 22.0} for t in ("B", "C")}
 
 
 TOPE_A = (0.0, 30.0, 150.0)  # where A's upper trunk opens into its crown
@@ -827,9 +863,9 @@ def copas_de(m, cual):
         for j in range(5):
             a = TAU * j / 5 + m.rng.uniform(-0.3, 0.3)
             rama(m, [medio.lerp(c, 0.6), c + Vector((math.cos(a) * r[0] * 0.5, math.sin(a) * r[1] * 0.5, -r[2] * 0.4)), c + Vector((math.cos(a) * r[0] * 0.85, math.sin(a) * r[1] * 0.85, -r[2] * 0.1))], [g * 0.5, g * 0.3, g * 0.12], 6, FICUS, CORTEZA_CLARA, nivel=(0, 1))
-        copa(m, c, (r[0] * 1.05, r[1] * 1.05, r[2] * 1.1), round(15 * (r[0] + r[1])), 4.6)
+        copa(m, c, (r[0] * 1.05, r[1] * 1.05, r[2] * 1.1), round(15 * (r[0] + r[1])), 4.6, (1.15, 1.1, 0.6))  # the picture's sunlit yellow-green
         for j in range(round(r[0] * 0.6)):
-            colgante(m, c + Vector((0, 0, -r[2] * 0.6)) + polar(r[0] * m.rng.uniform(0.4, 0.95), m.rng.random() * TAU), m.rng.uniform(3, 12), 1.1)
+            liana(m, c + Vector((0, 0, -r[2] * 0.6)) + polar(r[0] * m.rng.uniform(0.4, 0.95), m.rng.random() * TAU), m.rng.uniform(4, 14), 1.6)
 
 
 def tronco_alto_A(m):
@@ -898,7 +934,7 @@ def captador_lado(m, cual):
     P = CAPTADORES[cual]
     cubo = Vector(P["cubo"])
     R, inc = P["R"], P["inclina"]
-    tallo_de_oro(m, P["pie"], cubo + Matrix.Rotation(inc, 3, "X") @ Vector((0, 0, -P["hondo"] - 0.4)), 1.4, 3.0, 8)
+    tallo_de_oro(m, P["pie"], cubo - Z * (P["hondo"] + 0.4), 1.4, 3.0, 8)
     giro_ = Matrix.Rotation(inc, 3, "X")
     n = 16
     F = (0.12, 0.35, 0.6, 0.82, 1.0)
@@ -912,9 +948,10 @@ def captador_lado(m, cual):
             m.add([Q(t0, f0), Q(t1, f0), Q(t1, f1), Q(t0, f1)], [(0, 1, 2, 3)], COLOR, m.var(AZUL, 0.08), fija=True)
             m.add([Q(t0, f0) - Z * 0.25, Q(t1, f0) - Z * 0.25, Q(t1, f1) - Z * 0.25, Q(t0, f1) - Z * 0.25], [(3, 2, 1, 0)], COLOR, CANTO, fija=True)
     # its trumpet: a honey-gold funnel from the stalk's head flaring out to the dish's rim (the picture's flower)
-    def T(a, f):
-        r = 3.0 + (R * 0.97 - 3.0) * f ** 2.4
-        return cubo + giro_ @ Vector((r * math.cos(a), r * math.sin(a), -P["hondo"] * (1 - f) ** 1.3 - 0.4))
+    def T(a, f):  # upright under the hub (as the picture's stalk), turning into the dish's tilt as it flares
+        r = 2.4 + (R * 0.55 - 2.4) * f ** 2.6
+        v = Vector((r * math.cos(a), r * math.sin(a), -P["hondo"] * (1 - f) ** 1.3 - 0.4))
+        return cubo + v.lerp(giro_ @ v, f ** 1.5)
     G = [j / 8 for j in range(9)]
     for i in range(n * 2):
         t0, t1 = TAU * i / (n * 2), TAU * (i + 1) / (n * 2)

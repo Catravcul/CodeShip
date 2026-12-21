@@ -78,7 +78,7 @@ def recepcion(m):
         silla(m, (0.5, -0.4, 0), G(-65))
     for a in (-128, -114, -66, -52):  # orientation and enrolment
         puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
-    for a, r in ((-147, 11.3), (-165, 11.7), (-183, 11.2), (-12, 11.6), (12, 11.6), (-31, 11.6)):  # the original's open tables
+    for a, r in ((-147, 11.3), (-165, 11.7), (-183, 11.2), (-12, 11.6), (26, 11.6), (-31, 11.6)):  # the original's open tables
         mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
     for a in (110, 50):  # the waiting area, behind the trunk
         c = polar(11.5, G(a))

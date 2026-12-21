@@ -12,6 +12,7 @@ Lo que salió mal en el [centro de entrenamiento](../design/sabana-lengai.md) y 
 | El tejado parecía arqueado | `Faldon(alza, hueco, estrella)` curva el faldón | Recto: `alza=0.0, hueco=1.0, estrella=0.0` |
 | El emblema se veía pequeño | 3,5 m sobre un tejado de 22 m de ancho | 5,2 m, delante del alero y con sus soportes |
 | Los pisos se veían bajos y fríos | 4,7 m de piso a piso y sin luz | `ALTO_PLANTA` de 5,4 y `acogedor` |
+| La escuela se veía alta y fina al lado de la lámina | Las alturas se tomaron de la tabla (68 m), y los dibujos miden 46 m para el mismo ancho | Medir los alzados dibujados con `rejilla` y llevar cada altura con una función (`A` en `centro_intelectual.py`); el dibujo manda |
 
 ## Que se vea bien
 

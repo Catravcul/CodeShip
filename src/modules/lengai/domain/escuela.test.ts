@@ -101,8 +101,9 @@ describe("la escuela de la sabana", () => {
       ...PLANO_ESCUELA.pisos.filter((p) => {
         const d = Math.hypot(bx - p.bx, by - p.by);
         if (d > p.r - 0.3 || d < p.hueco) return false;
-        if (!("corte" in p)) return true;
-        const [r0, r1, a0, a1] = p.corte;
+        const corte = (p as { readonly corte?: readonly [number, number, number, number] }).corte;
+        if (!corte) return true;
+        const [r0, r1, a0, a1] = corte;
         const a = (((Math.atan2(by - p.by, bx - p.bx) - a0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         return !(d > r0 && d < r1 && a < a1 - a0);
       }).map((p) => p.z),

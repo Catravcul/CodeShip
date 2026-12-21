@@ -2,3 +2,4 @@ node_modules
 dist
 *.local
 experiencia-informe
+__pycache__/

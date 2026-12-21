@@ -62,6 +62,9 @@ const WORK: readonly (readonly [RegExp, Outfit])[] = [
   [/^(asambleas-guardia)/, { label: "Chaqueta de guardia", top: 0x3a4a3a, pants: 0x2a302a, sleeves: 0x3a4a3a, shoes: BOOTS }],
 ];
 
+/** Swimming up a tree-building's water trunk (Berón 2026-12-21: «el buceo es dentro de los troncos de agua»): the wetsuit (PER-001.11). */
+export const BUCEO: Outfit = { label: "Traje de buceo", uniforme: "buceo", top: 0x1c2a48, pants: 0x1c2a48, sleeves: 0x1c2a48, shoes: 0x2a2e36, gloves: 0x2a2e36 };
+
 /** In the restaurant some cook and some wait at table (PER-001.07 and PER-001.08): who does which, by their name. */
 const CAMARERO: Outfit = { label: "Camisa y delantal de sala", uniforme: "camarero", top: 0xeeeae0, pants: 0x3d3f46, sleeves: 0xeeeae0, shoes: WHITE_SHOES, apron: 0x6b3f8f };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { greekOutfit, workOutfit } from "./ropa";
+import { BUCEO, greekOutfit, workOutfit } from "./ropa";
 
 describe("la ropa: la del trabajo de cada piso y la de cada época (Berón 2026-11-24)", () => {
   it("cada oficio con su ropa", () => {
@@ -25,6 +25,8 @@ describe("la ropa: la del trabajo de cada piso y la de cada época (Berón 2026-
     const roles = new Set(["Karen", "Goluis", "Alicita", "Gohageneis", "Andrea"].map((n) => workOutfit("restaurante", n)?.uniforme));
     expect(roles).toEqual(new Set(["cocina", "camarero"]));
     expect(workOutfit("restaurante", "Karen")).toBe(workOutfit("restaurante", "Karen"));
+    // the wetsuit, for swimming up the water trunks
+    expect(BUCEO.uniforme).toBe("buceo");
   });
   it("en la Atenas de Platón, quitón y manto; para ejercitarse, la exomis", () => {
     expect(greekOutfit({ feminine: true }).robe?.long).toBe(true);

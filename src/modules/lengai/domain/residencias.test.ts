@@ -44,6 +44,10 @@ function sube(id: string, y0: number): ReturnType<typeof anda> {
 }
 const sal = (id: string, f: { bx: number; by: number; y: number }) => {
   const c = caracol(id);
+  const p = PLANO_RESIDENCIAS.pisos.find((q) => q.id === id)!;
+  const d = Math.hypot(f.bx - p.bx, f.by - p.by);
+  // The stair tower's flights (A01's first two): off by the landing bridge onto the deck.
+  if (Math.hypot(c.bx - p.bx, c.by - p.by) > 1) return anda([f.bx, f.by], f.y, [p.bx + ((f.bx - p.bx) / d) * (p.r - 2), p.by + ((f.by - p.by) / d) * (p.r - 2)]);
   const a = c.fin + 0.05;
   return anda([f.bx, f.by], f.y, [c.bx + Math.cos(a) * ((c.r0 + c.r1) / 2), c.by + Math.sin(a) * ((c.r0 + c.r1) / 2)]);
 };
@@ -51,11 +55,11 @@ const DECKS = PLANO_RESIDENCIAS.pisos.filter((p) => /^A0\d-N\d$/.test(p.id));
 const VIVIENDAS = PLANO_RESIDENCIAS.pisos.filter((p) => /^V\d\d$/.test(p.id));
 
 describe("las Residencias Comunitarias de la sabana (SAB-004)", () => {
-  it("tienen las cotas del dossier: tres árboles a 48,1, 41,2 y 80,9 m, nueve cubiertas a 19/27/35/43 m y 24 viviendas", () => {
+  it("tienen la planta de S03: tres árboles a 40,2, 39,8 y 79,2 m, nueve cubiertas a 19/27/35/43 m y 24 viviendas", () => {
     const [a, b, c] = PLANO_RESIDENCIAS.troncos;
-    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(48.1, 1);
-    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(41.2, 1);
-    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(80.9, 1);
+    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(40.2, 1);
+    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(39.8, 1);
+    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(79.25, 1);
     expect(DECKS.length).toBe(9);
     expect([...new Set(DECKS.map((p) => Math.round(p.z)))].sort()).toEqual([19, 27, 35, 43]);
     expect(VIVIENDAS.length).toBe(24);

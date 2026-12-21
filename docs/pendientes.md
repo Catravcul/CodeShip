@@ -16,7 +16,7 @@
 ## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
 
 - [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
-- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); quedan: interior con pared de madera hasta 2,4 m y cama doble (S04), comedor abierto sin la escalera alrededor del tronco (S12), planta ilustrada de S03 que no cuadra con su tabla.
+- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08.
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))

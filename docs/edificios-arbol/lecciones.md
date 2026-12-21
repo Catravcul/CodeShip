@@ -74,6 +74,15 @@ sitio libre más cercano desde el que se sube (`acceso_en`); la jornada lleva a 
 | Un caracol con su pie pegado a otro tronco o bajo un puente | El pie o la subida chocan con lo que hay | Que el caracol suba alejándose de por donde se llega; el pie fuera de raíces y tallos |
 | Un hueco de escalera lejos del centro de la cubierta | `corte` es un sector alrededor del centro | El sector que lo envuelve, exacto donde se sale de la escalera, con baranda en los otros lados |
 
+## La imagen manda sobre las cotas: superponer (la Matriz, 2026-12-21)
+
+Berón: «las medidas son orientativas, lo importante es que en la captura se vean iguales». Seguir las cotas del dossier
+fue lo que más separó la Matriz de su imagen. Método: calibrar la cámara de la imagen (horizonte, pie del árbol, una
+altura), medir cada pieza en píxeles y pasarla a metros en su plano de profundidad; luego pintar la misma vista y
+**superponerla al 50 %** sobre la imagen: lo que sobresale salta a la vista. Cada vuelta, la lista entera de diferencias
+(no una), hasta seis vueltas antes de enseñarlo. Al crecer el modelo, `puntos_de(..., bandas=...)` solo muestrea las
+alturas que lee el plano (si no, la exportación se queda sin memoria).
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

@@ -312,11 +312,21 @@ cada sala; las bandas N1–N7 «organizan funciones, no pisos» (dossier). BIO-0
 **Cómo se hizo.** `tools/blender/matriz_fundacional.py` (tablas `PERFIL`, `TALLOS`, `PISOS`, `_ESCALERAS`, `PUENTES`,
 `COPAS`, `CAPTADOR_A`, `CAPTADORES`, `MANANTIAL`; vistas `original`, `cerca`, `alto`); el plano por donde se anda,
 `data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba que sube andando a cada cubierta).
-Pesa 14 + 16 MB.
+Pesa 14 + 16 MB (segunda tanda).
 
 **Segunda tanda (2026-12-21, Berón: «se parece más pero lo sigo viendo diferente»).** Medido pieza a pieza con la
 misma vista que la imagen: raíces en campana, tallos irregulares sin la «X», puentes arqueados, cápsulas más grandes sobre
-ramas, la copa de A como una cúpula, B y C en jarrón con copas más gruesas y captadores en trompeta, más pozas. La corteza clara es un material nuevo del kit, `ficus`.
+ramas, la copa de A como una cúpula, B y C en jarrón con copas más gruesas y captadores en trompeta, más pozas.
+
+**Tercera tanda: ajustada a la imagen, no a las cotas (2026-12-21).** Berón: «las medidas son orientativas, lo importante
+es que en la captura se vean iguales». Con la cámara de la imagen calibrada (`tools/blender/matriz_fundacional.py`, vista
+`original`) se mide cada pieza en la imagen y se pasa a metros; después se superpone el render al 50 % sobre la imagen y
+se corrige lo que sobresale, en seis vueltas con la lista entera de diferencias. Quedó así (manda sobre la tabla de
+arriba): B y C a ±101 m (inclinados hasta ±110 m); el anillo a 60 m (Ø 56 m); el salón a 83 m, cubierta Ø 72 m, cristal Ø 60
+m y 39 m de alto; talleres y salud Ø 44 m a 85 m, a los lados y algo detrás; biblioteca y control Ø 48 m a 121 m, detrás;
+invernaderos Ø 54 m a 86 m; captadores de B y C Ø 64 m a 144 m e inclinados 35°; la mariposa a 161 m; la copa de A en
+cúpula hasta ~190 m; A de 16 tallos más finos (se ve el brillo entre ellos) con un cáliz de ramas desde el anillo hasta el
+salón; B y C abiertos en jarrón con ramas que salen por fuera con lianas. Pesa 16 + 19 MB. La corteza clara es un material nuevo del kit, `ficus`.
 
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 

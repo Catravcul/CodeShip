@@ -200,7 +200,11 @@ mismas vistas y repetir, hasta 6 vueltas; solo se para antes si cada vista y sec
 espalda pegada a la prenda con `plateY="auto"`, tramos delante y detrás a medida), `cinturon(..., cross=True, back=True,
 backPlate=...)`, `faldon` con bordes y bajo que cambian con la altura (falda cruzada, abertura trasera), `hoja_a` (hoja
 dibujada por ángulo alrededor del cuerpo), `delantal(..., panels=..., backPath=..., knot=False)`, `guantes(..., side,
-fingerless, leaf)`, `casco(..., alaEdge=...)`, `gafas_frente(..., pair=True)`, `picos_cuello` y `ajustado(..., racer=...)`.
+fingerless, leaf)`, `casco(..., alaEdge=...)`, `gafas_frente(..., pair=True)`, `picos_cuello` y `ajustado(..., racer=...)`. Calzado común: `zapatillas` y `botas`
+recortan la pala en recto (`recortar_arriba`), le ponen un cuello acolchado (`cuello_zapato`), franja lateral que sube al
+talón, puntera, talón y cordones (`calzado_reglas`), suela de dos tonos (`suela`: `outsole`, `midLine`) y, en las botas,
+caña oscura (`shaft`) y correa (`strap`); el pantalón termina por encima (`cut`) y el calcetín no baja al pie. Vistas de
+revisión extra: `pies` y `pies-detras`.
 `leg_angle` mide el centro real de cada pierna en cada altura (antes era fijo y torcía las franjas hacia dentro). Comunes a todos: las camisas van
 ajustadas (`camisa(..., loose=True)` solo para la bata del médico), la tela lleva un moteado suave y las costuras entre
 paneles se oscurecen solas en `paint`, y el arnés baja en V. Los pantalones de trabajo van

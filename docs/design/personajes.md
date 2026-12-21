@@ -192,9 +192,19 @@ Los modelos antiguos (fase 2, una sola malla) siguen con la ropa de colores de l
 
 Uso: `blender -b human_base_meshes_bundle.blend --python tools/blender/uniformes.py -- public/modelos/uniformes <renders> [obra,cocina...] "" [hombre,mujer]`
 (también con el `bpy` de pip). Galería para comprobarlo: `/tools/figuras/?who=Karen,Gohageneis&uniforme=obra`.
-Hechos (v2): obra, entrenamiento, quirófano, médico/laboratorio, sanitario, cocina. Las láminas y las hojas de revisión
-viven en los archivos del proyecto (`referencias/uniformes/`), no en el repo. La tableta del médico y la coleta de
-entrenamiento no son del uniforme: la tableta es un objeto de la acción y el pelo es el de cada persona.
+Hechos los 11 (v4, cuarta ronda por secciones: cabeza, torso, piernas, pies). Comunes a todos: las camisas van
+ajustadas (`camisa(..., loose=True)` solo para la bata del médico), la tela lleva un moteado suave y las costuras entre
+paneles se oscurecen solas en `paint`, y el arnés baja en V. Los pantalones de trabajo van
+recogidos al tobillo o dentro de la bota (`pantalon(..., jogger=...)`), los cuellos altos son `cuello`, el sombrero de
+ala es `casco(..., ala=...)` y el neopreno es `ajustado(..., sleeves=True)`. Las láminas y las hojas de revisión
+viven en los archivos del proyecto (`referencias/uniformes/`), no en el repo. La tableta del médico, la bandeja del
+camarero y la coleta de entrenamiento no son del uniforme: son objetos de la acción o el pelo de cada persona.
+
+Qué piso lleva qué (`ropa.ts`): obras → obra; gimnasios → entrenamiento; quirófanos, hospital y veterinaria →
+quirófano; laboratorios → médico; urgencias → sanitario; restaurante → cocina o camarero según la persona; mecánica y
+garajes → mecánico; molinos, paneles y control de energía → electricista; campos y huertos → huerto. Buceo (Berón:
+«el buceo es dentro de los troncos de agua»): lo lleva quien nada por un tronco o rama de agua (`treeWater`), la
+persona en su ruta (`q.swim`) y Doménica.
 
 ## Saltos
 

@@ -9,6 +9,8 @@ import { ASANAS } from "@modules/body/data/asanas";
 import { Caminos, type PuntoPlano } from "@modules/lengai/domain/caminos";
 import { EDIFICIO_CENTRO } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
+import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 import { plazaSabana, type AreaSabana, type EdificioSabana, type Hace } from "@modules/lengai/domain/jornada-sabana";
 import { suelo as sueloLengai } from "@modules/lengai/domain/terreno";
 
@@ -16,10 +18,16 @@ import { suelo as sueloLengai } from "@modules/lengai/domain/terreno";
  * LOS HUMANOS DE LA SABANA (Berón 2026-12-20: «agrega a los humanos a la nueva sabana»): los del santuario 1, cada uno con
  * su modelo (personajes.md), hacen su jornada en los dos edificios-árbol (lengai/domain/jornada-sabana.ts): corren a su
  * sitio (D47, a la carrera) por las escaleras, rampas y puentes de verdad (lengai/domain/caminos.ts) y por la llanura de un
- * edificio al otro, y allí hacen lo suyo: yoga, meditación, fuerza, lucha, laboratorio, estudio, mirar, comer y dormir.
+ * edificio al otro, y allí hacen lo suyo: yoga, meditación, fuerza, lucha, laboratorio, estudio y mirar; y en casa (las
+ * Residencias o la Matriz), comer sentados en su silla y dormir tumbados en su cama.
  */
 const ALTURA_FIGURA_M = 1.78;
-const CAMINOS: Readonly<Record<EdificioSabana, Caminos>> = { centro: new Caminos(EDIFICIO_CENTRO), escuela: new Caminos(EDIFICIO_ESCUELA) };
+const CAMINOS: Readonly<Record<EdificioSabana, Caminos>> = {
+  centro: new Caminos(EDIFICIO_CENTRO),
+  escuela: new Caminos(EDIFICIO_ESCUELA),
+  residencias: new Caminos(EDIFICIO_RESIDENCIAS),
+  matriz: new Caminos(EDIFICIO_MATRIZ),
+};
 /** Up to this many real seconds before each one sets off (they finish what they are doing; as in the 1). */
 const SALIDA_S = 4;
 /** Close enough to the camera to move their limbs (farther, they only change place). */
@@ -56,11 +64,21 @@ interface Persona {
 
 const plazas = new Map<string, (PuntoPlano & { mira: { bx: number; by: number } })[]>();
 function sitioDe(nombre: string, act: Activity, dia: number): Sitio {
-  const { area, hueco } = plazaSabana(nombre, act, dia);
+  const { area, hueco, puesto } = plazaSabana(nombre, act, dia);
+  const e = CAMINOS[area.edificio].e;
+  if (puesto) {
+    // Its own bed or chair: one walks to the free spot beside it, and lies or sits there.
+    const s = e.aEscena(puesto.bx, puesto.by);
+    const d = e.aEscena(puesto.bx + Math.cos(puesto.a), puesto.by + Math.sin(puesto.a));
+    const hx = d.x - s.x;
+    const hz = d.z - s.z;
+    // Lying, the body runs from the feet towards local −z (figure.ts «supine»); sitting, it looks towards +z.
+    const yaw = area.hace === "dormir" ? Math.atan2(-hx, -hz) : Math.atan2(hx, hz);
+    return { area, en: { bx: puesto.ax, by: puesto.ay, z: puesto.z - (area.hace === "dormir" ? 0.62 : 0) }, x: s.x, y: puesto.z, z: s.z, yaw, mira: d };
+  }
   let ps = plazas.get(area.id);
   if (!ps) plazas.set(area.id, (ps = CAMINOS[area.edificio].plazas(area.piso, area.aforo)));
   const p = ps[Math.min(hueco, ps.length - 1)]!;
-  const e = CAMINOS[area.edificio].e;
   const s = e.aEscena(p.bx, p.by);
   const m = e.aEscena(p.mira.bx, p.mira.by);
   return { area, en: p, x: s.x, y: p.z, z: s.z, yaw: Math.atan2(m.x - s.x, m.z - s.z), mira: m };
@@ -189,7 +207,7 @@ export class PersonasLengai {
         p.f.poseAngles(motion(LUCHA[(i + Math.floor(t / 8)) % LUCHA.length]!, t));
         return;
       default: {
-        const pose = hace === "meditar" || hace === "estudiar" || hace === "comer" ? "lotus" : hace === "dormir" ? "supine" : "stand";
+        const pose = hace === "comer" ? "sit" : hace === "meditar" || hace === "estudiar" ? "lotus" : hace === "dormir" ? "supine" : "stand";
         if (p.haciendo !== pose) {
           p.haciendo = pose;
           p.f.pose(pose);

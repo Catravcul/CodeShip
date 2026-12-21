@@ -290,6 +290,13 @@ def corteza_tex():
     return np.clip((real * 0.6 + v * 0.4) * (1.42, 1.12, 0.84), 0, 1), relieve("corteza-normal", 1.2)
 
 
+def ficus_tex():
+    """The pale bark of the Matriz's great figs (its concept picture): the same photograph, paler and warmer."""
+    real = foto_tex("corteza")
+    v = real.mean(2, keepdims=True)
+    return np.clip((real * 0.45 + v * 0.55) * (1.45, 1.25, 1.0) + (0.14, 0.11, 0.07), 0, 1), relieve("corteza-normal", 1.2)
+
+
 def follaje_tex():
     """A bough of a crown: many small leaves, dark inside and light at its edge."""
     n = 256
@@ -393,11 +400,12 @@ DEF_MAT = {
     "pendon": (lambda: estandarte_tex((30, 74, 50), (222, 176, 74)), 0.9, 0, 0, None),
     "libros": (libros_tex, 0.85, 0, 0, None),
     "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
+    "ficus": (ficus_tex, 0.9, 0, 0, None),
 }
 ALFA = {"vidrio": 0.3}  # see-through, blended
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA = range(len(MATS))
-TILE = {CORTEZA: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS = range(len(MATS))
+TILE = {CORTEZA: 2.6, FICUS: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
 

@@ -3,9 +3,11 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
 import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
 import { GRUPOS_MATRIZ } from "@modules/lengai/data/matriz-plano";
+import { GRUPOS_RESIDENCIAS } from "@modules/lengai/data/residencias-plano";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 
 /**
  * THE TRAINING CENTRE on the savanna, its first tree-building, after Berón's original sheet (where it stands and where she
@@ -181,5 +183,20 @@ export const NIVELES_MATRIZ = [
 export class MatrizFundacional extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
     super({ nombre: "matriz-fundacional", en: EDIFICIO_MATRIZ.sitio.en, grupos: GRUPOS_MATRIZ, viste: centro, niveles: NIVELES_MATRIZ });
+  }
+}
+
+/**
+ * The Residencias Comunitarias, SAB-004 (modules/lengai/domain/residencias.ts; tools/blender/residencias_comunitarias.py):
+ * 110 × 85 × 60 m, its groups (a deck with its domes, a tree) some 25–45 m across. In the centre's pictures.
+ */
+export const NIVELES_RESIDENCIAS = [
+  ["cerca", 0],
+  ["media", 75],
+  ["lejos", 220],
+] as const;
+export class Residencias extends EdificioArbolArte {
+  constructor(centro: CentroEntrenamiento) {
+    super({ nombre: "residencias", en: EDIFICIO_RESIDENCIAS.sitio.en, grupos: GRUPOS_RESIDENCIAS, viste: centro, niveles: NIVELES_RESIDENCIAS });
   }
 }

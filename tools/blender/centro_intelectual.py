@@ -17,6 +17,8 @@ from edificio_arbol import *
 from mobiliario_escuela import BRONCE, MARFIL, ORO
 
 BLANDO.update({PENDON, CIAN})
+# The sheets' brass is bright gold in daylight: less of a mirror, or with no sky to mirror it goes brown.
+DEF_MAT["metal"] = (None, 0.38, 0.45, 0, (1, 1, 1))
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "centro-intelectual")
 SUBE = 6.0
 CANTO = (0.74, 0.55, 0.35)  # rims and brackets: pale polished wood
@@ -441,6 +443,12 @@ def carpa(m, rc, z, alero, punta, n=8, vuelo=1.6, crema=(), a0=0.0):
             m.add([P(i, s, t) for t in T for s in (s0, s1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(len(T) - 1)], TELA, m.var(col, 0.05),
                   [[(s0 * 4, T[j] * 8), (s1 * 4, T[j] * 8), (s1 * 4, T[j + 1] * 8), (s0 * 4, T[j + 1] * 8)] for j in range(len(T) - 1)], liso=True, fija=True)
     nivelar(m, b, (0, 1, 2))
+    b = len(m.nivel)
+    for i in range(n):
+        for s0, s1 in zip(S, S[1:]):
+            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], CALIDA, m.var((0.92, 0.8, 0.66), 0.05),
+                  [[(s0 * 3, T[j + 1] * 6), (s0 * 3, T[j + 2] * 6), (s1 * 3, T[j + 2] * 6), (s1 * 3, T[j + 1] * 6)] for j in range(len(T) - 2)], liso=True, fija=True)
+    nivelar(m, b, (0, 1))
     for i in range(n):
         tubo(m, [P(i, 0, t) + Z * 0.04 for t in T], 0.08, METAL, 4, col=ORO)
         tubo(m, [P(i, 0, t) - Z * 0.14 for t in T], 0.13, COLOR, 6, col=CANTO)  # the ribs one sees from inside
@@ -535,7 +543,7 @@ def arbol_vivo(m, cual, copas, brazos=(), libre=None, hiedra=1.0):
         for j in range(7):
             a = TAU * j / 7 + m.rng.uniform(-0.3, 0.3)
             rama(m, [medio.lerp(c, 0.35 + 0.08 * j % 0.5), c + polar(R * 0.45, a, -R * plano * 0.55), c + polar(R * 0.8, a + 0.1, -R * plano * 0.1)], [g * 0.5, g * 0.34, g * 0.12], 6, nivel=(0, 1))
-        R *= 1.14
+        R *= 1.28
         copa(m, c, (R, R, R * plano), round(32 * R), 2.2)
         for j in range(round(R * 1.6)):
             colgante(m, c + polar(R * m.rng.uniform(0.6, 0.95), m.rng.random() * TAU, -R * plano * 0.4), m.rng.uniform(1.5, 5.0), 0.6)
@@ -581,8 +589,34 @@ def g_centro(m):
                brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(47), (3, 14, z6 - 0.8), 0.9), (H(42), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
                        (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(42), (-8.7, 5.4, H(50) - 3.8), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
                libre=(-150, -20))
+    portico(m, (-1.5, -23.6, 0), 0.0, 8.6, 5.4, 4.8)
     for s, v in (("entrada", 0.3), ("espiral", 0.5), ("subida", 0.5), ("ronda", 0.7), ("paseo", 1.2), ("a-estudio", 0.7), ("galeria", 0.6)):
         senda(m, s, v, desde_tronco=s not in ("galeria",))
+
+
+def portico(m, p, a, w=5.4, d=3.6, h=4.2):
+    """Sheet 07's gate at the ramp's foot: four cream posts on gold feet, golden arches front and back, a gabled canvas
+    roof, the green banner on its gable and pots at its feet. Its front faces the local -y."""
+    with m.con(giro(a, p)):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                q = Vector((sx * w / 2, sy * d / 2, 0))
+                barra(m, q, q + Z * h, redondo(0.2, 8), COLOR, MARFIL, r1=0.8, testa=False)
+                barra(m, q, q + Z * 0.45, redondo(0.32, 8), METAL, ORO, r1=0.8, testa=False)
+                lampara_cian(m, q + polar(0.25, -math.pi / 2 * sy, h - 0.9), 0.8)
+            viga(m, (sx * w / 2, -d / 2 - 0.3, h), (sx * w / 2, d / 2 + 0.3, h), 0.2, 0.26, mat=COLOR, col=MARFIL, testa=False)
+            maceta(m, (sx * (w / 2 + 0.7), -d / 2 - 0.3, 0), 1.7, 26)
+            m.add([(sx * (w / 2 + 0.6), -d / 2 - 0.7, h - 0.15), (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), (sx * (w / 2 + 0.6), d / 2 + 0.7, h - 0.15)],
+                  [(0, 1, 2, 3)], TELA, CREMA_T, [[(0, 0), (2, 0), (2, 3), (0, 3)]], liso=True, fija=True, nivel=(0, 1, 2))
+            tubo(m, [(sx * (w / 2 + 0.6), y, h - 0.15) for y in (-d / 2 - 0.7, d / 2 + 0.7)], 0.07, METAL, 4, col=ORO)
+        for sy in (-1, 1):
+            y = sy * d / 2
+            tubo(m, [(w / 2 * (1 - 2 * i / 12), y, h - 1.1 + 1.35 * math.sin(math.pi * i / 12) ** 0.7) for i in range(13)], 0.13, METAL, 6, col=ORO)
+            for sx in (-1, 1):
+                tubo(m, [(sx * (w / 2 + 0.6), y - sy * 0.7 + sy * 0.7, h - 0.15), (0, y + sy * 0.7, h + 1.7)], 0.07, METAL, 4, col=ORO)
+        barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), redondo(0.12, 8), METAL, ORO, testa=False)
+        pendon_verde(m, (0, -d / 2 - 0.75, h + 1.45), -math.pi / 2, 1.3, 1.9)
+        barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, -d / 2 - 0.7, h + 2.4), redondo(0.12, 6), CIAN, (1, 1, 1), r1=0.2, testa=False)
 
 
 def g_recepcion(m):
@@ -602,6 +636,7 @@ def g_izquierda(m):
     cubierta_redonda(m, "biologia", 1.2, 12, 0, 4.2)
     with m.con(en_c("quimica")):
         carpa(m, 9.1, 0, 4.4, 9.2, 8, 1.7, crema=(5,), a0=RAD(22.5))
+        fachada(m, 8.75, 0, 4.4, 16, puertas=(RAD(3),), abierta=(105, 145))
     with m.con(en_c("biologia")):
         cupula(m, 7.8, 0, 8.4, 18, 4, puertas=(math.atan2(-1.8, 9.4),), plena=0.72)
     senda(m, "a-quimica", 1.0)
@@ -618,6 +653,7 @@ def g_derecha(m):
     cubierta_redonda(m, "velas", 1.0, 8, 0, 3.0)
     with m.con(en_c("fisica")):
         carpa(m, 9.1, 0, 4.4, 9.0, 8, 1.7, crema=(5,), a0=RAD(22.5))
+        fachada(m, 8.75, 0, 4.4, 16, puertas=(RAD(185),), abierta=(58, 102))
     senda(m, "a-fisica", 1.0)
     senda(m, "a-velas", 0.6)
     z = H(43.4) + PISO_M
@@ -659,11 +695,14 @@ def g_biblioteca(m):
         pendon_verde(m, Vector((x, y, 0)) + polar(R + 0.1, RAD(a), z - 0.55), RAD(a), 2.2, 6.4)
 
 
-def fachada(m, R, z, h, n, puertas=()):
-    """A ring of glazed bays h tall: timber posts, pointed arches of bronze, glass; a doorway in the bays of puertas."""
+def fachada(m, R, z, h, n, puertas=(), abierta=None):
+    """A ring of glazed bays h tall: timber posts, pointed arches of bronze, glass; a doorway in the bays of puertas, none
+    in those between the plan angles abierta (where a trunk goes by)."""
     g = TAU / n
     puerta = {int((a % TAU) / g) for a in puertas}
     for i in range(n):
+        if abierta and (RAD(abierta[0]) - g) % TAU <= ((i + 0.5) * g) % TAU <= RAD(abierta[1]) + g:
+            continue
         p, q = polar(R, i * g, z), polar(R, (i + 1) * g, z)
         viga(m, p, p + Z * h, 0.24, 0.24)
         viga(m, p + Z * (h - 0.1), q + Z * (h - 0.1), 0.2, 0.3)
@@ -724,8 +763,9 @@ def g_observatorio(m):
     cubierta_redonda(m, "observatorio", 1.0, 12, 0, 4.6)
     x, y, R, z, _ = CUBIERTAS["observatorio"]
     with m.con(en_c("observatorio")):
-        cupula(m, 7.4, 0, 9.6, 20, 3, puertas=(RAD(150),), abierta=(-62, -8), tela=(126, 298), techo=0.5, plena=0.78)
-        telescopio(m, (-0.6, 0.4, 0), RAD(-34))
+        fachada(m, 7.4, 0, 3.0, 20, puertas=(RAD(150),))
+        cupula(m, 7.4, 3.0, 8.0, 20, 3, abierta=(-62, -8), tela=(126, 298), techo=0.5, plena=0.78)
+        telescopio(m, polar(2.0, RAD(-34)), RAD(-34), RAD(31), 1.9)
         # The glazed bowl under the floor.
         n, b = 20, len(m.nivel)
         B = lambda i, t: polar(8.8 * math.cos(t) ** 0.7, TAU * i / n, -0.6 - 3.4 * math.sin(t))

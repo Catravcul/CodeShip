@@ -7,14 +7,22 @@
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
-- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2).
-- [ ] M3. Fase 4, sala por sala con su lámina: cocina y huertos (N1), residencia (N2), talleres (N3), sala central con el árbol de luz (N4, S06), formación, laboratorios (N6), captadores (N7).
-- [ ] M4. Fase 5: más follaje alrededor de las cúpulas (S03), noche y bioluminiscencia (S15), peso (13 + 15 MB) y niveles de detalle.
+- [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
+- [ ] M1c. Correcciones de Berón sobre la versión rehecha.
+- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
+- [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
+- [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.
+
+## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
+
+- [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
+- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina.
+- [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
 
 - [x] H1. Los 33 humanos del 1 con su jornada en el centro de entrenamiento y la escuela, por caminos de verdad.
-- [ ] H2. Un comedor y una residencia con camas en la sabana (hoy comen en la plataforma y duermen en el área de descanso).
+- [x] H2. Un comedor y una residencia con camas en la sabana: las Residencias Comunitarias (SAB-004) y la residencia y cocina de la Matriz (2026-12-21).
 - [ ] H3. Los tratos de la fauna con ellos cuando bajan a la llanura (de un edificio al otro).
 
 ## S. Personajes realistas y prendas (Berón 2026-12-18, [design/personajes.md](design/personajes.md#fase-3-modelos-realistas-uno-a-uno-desde-2026-12-18))
@@ -37,9 +45,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
 - [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):
-  v2 de obra, entrenamiento, quirófano, médico, sanitario y cocina, ya puestos en el juego en turno sobre los modelos
-  realistas. Faltan: correcciones de Berón; los uniformes de las láminas que aún no ha enviado; a qué piso va el de
-  sanitario (hoy ninguno lo usa); que los modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
+  11 hechos y puestos en el juego en turno sobre los modelos realistas (obra, entrenamiento, quirófano, médico,
+  sanitario, cocina, mecánico, camarero, electricista solar, buceo, huerto). Cuarta ronda por secciones hecha (v4); buceo al
+  nadar por los troncos de agua. Faltan: correcciones de Berón; las láminas que aún no ha enviado (PER-001.10…); que los modelos de la fase 2 también puedan
+  llevarlos (rehacerlos en la fase 3).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

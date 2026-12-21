@@ -1,0 +1,27 @@
+// The school's views beside its sheets (docs/design/referencias/centro-intelectual), for visor-edificio.html:
+//   ?m=centro-intelectual&viste=centro-entrenamiento&vistas=vistas-centro-intelectual   then   comparar(V.quimica)
+// caja: the sheet's crop in pixels at 1536 wide; the camera in the viewer's metres (x east, y up, z south).
+const H = "centro-intelectual/";
+const fov = (lente, c) => (2 * Math.atan((18 / lente) * ((c[3] - c[1]) / (c[2] - c[0]))) * 180) / Math.PI;
+const P = (nombre, hoja, caja, mira, ojo, lente) => ({ nombre, hoja: H + hoja, caja, mira, ojo, fov: fov(lente, caja), nivel: 0 });
+const O = (nombre, caja, dir, centro, alto) => ({ nombre, hoja: H + "01-volumetria", caja, orto: { dir, centro, alto }, nivel: 0 });
+export const V = {
+  general: { nombre: "Vista general", hoja: H + "vista-general-1", caja: [0, 0, 1536, 1024], ojo: [-8, 96, 106], mira: [2, 40, 0], fov: 32, nivel: 0 },
+  frontal: O("Alzado frontal", [5, 470, 335, 672], [0, 0, 1], [0, 36, 0], 78),
+  derecha: O("Alzado lateral derecho", [335, 470, 570, 672], [1, 0, 0], [0, 36, 0], 78),
+  posterior: O("Alzado posterior", [570, 470, 866, 672], [0, 0, -1], [0, 36, 0], 78),
+  izquierda: O("Alzado lateral izquierdo", [866, 470, 1095, 672], [-1, 0, 0], [0, 36, 0], 78),
+  superior: O("Planta", [28, 758, 318, 968], [0, 1, 0], [0, 0, -3], 60),
+  arbol: P("Árbol central", "02-arbol-central", [5, 47, 635, 507], [0, 36, 0], [0, 30, 112], 36),
+  rampas: P("Rampas", "07-rampas", [5, 47, 713, 440], [0, 22, 0], [-14, 24, 34], 22),
+  acceso: P("Acceso desde el suelo", "07-rampas", [5, 465, 381, 699], [-1.5, 4, 23.6], [-4, 3, 38], 30),
+  puentes: P("Puentes", "08-puentes", [5, 47, 824, 349], [0, 38, 0], [-6, 44, 70], 30),
+  recepcion: P("Recepción", "06-recepcion", [182, 48, 706, 390], [0, 25.6, 5], [-7, 30.5, 27], 34),
+  quimica: P("Química", "09-quimica", [12, 688, 520, 950], [-22, 35.5, 9], [-15.2, 36.4, 13.6], 19),
+  fisica: P("Física e ingeniería", "12-mecanica", [10, 638, 430, 866], [25.5, 38.5, 7], [17.2, 39.5, 9.5], 19),
+  biologia: P("Biología", "11-biologia", [711, 56, 1536, 366], [-19, 47.4, -3.6], [-12.6, 48.4, -1.2], 19),
+  biblioteca: P("Biblioteca", "13-biblioteca", [10, 612, 398, 818], [17.6, 51.4, -6], [13.2, 52.4, 1.2], 18),
+  observatorio_fuera: P("Observatorio por fuera", "15-observatorio", [5, 47, 708, 349], [2, 66, -6], [-14, 67, 14], 30),
+  observatorio: P("Observatorio", "16-telescopio", [0, 56, 744, 364], [3.4, 65.4, -5.0], [-2.4, 64.2, -6.8], 14),
+};
+window.V = V;

@@ -564,3 +564,16 @@ def rosa_suelo(m, r0, r1, z, col=TURQUESA):
     for a, b, c, dz in ((r0, r1, col, 0.012), (r0 - 0.06, r0, ORO, 0.014), (r1, r1 + 0.06, ORO, 0.014)):
         vs = [polar(q, TAU * i / n, z + dz) for i in range(n) for q in (a, b)]
         m.add(vs, [(2 * i, 2 * i + 1, (2 * i + 3) % (2 * n), (2 * i + 2) % (2 * n)) for i in range(n)], COLOR, c, fija=True, nivel=(0, 1))
+
+
+def cama(m, p, a, ancho, canto=(0.84, 0.62, 0.32)):
+    """A bed whose head is towards the plan angle a: wooden base, mattress, pillows, a coloured quilt, a carved headboard."""
+    L = 2.1
+    with m.con(giro(a, p)):
+        caja(m, (L / 2 - 0.05, 0, 0.18), (L, ancho + 0.1, 0.36), MADERA, m.var(NOGAL))
+        caja(m, (L / 2 - 0.05, 0, 0.47), (L - 0.12, ancho - 0.04, 0.22), TELA, m.var((0.95, 0.93, 0.88), 0.03), bisel=0.25)
+        caja(m, (L * 0.36 - 0.05, 0, 0.6), (L * 0.68, ancho + 0.02, 0.08), TELA, m.var((0.36, 0.5, 0.3) if m.rng.random() < 0.5 else (0.72, 0.44, 0.22), 0.1), bisel=0.3)
+        for s in ((-0.25, 0.25) if ancho > 1.2 else (0,)):
+            caja(m, (L - 0.33, s * ancho, 0.64), (0.36, 0.55 if ancho > 1.2 else 0.6, 0.14), TELA, (0.98, 0.96, 0.92), bisel=0.4)
+        caja(m, (L - 0.02, 0, 0.6), (0.1, ancho + 0.16, 1.2), MADERA, m.var(canto))
+        caja(m, (L - 0.04, 0, 1.24), (0.14, ancho + 0.24, 0.1), COLOR, canto)

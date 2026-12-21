@@ -195,4 +195,14 @@ pedírselas si no se tienen.
   hacia atrás tras el hombro. Ojos más abiertos y sonrientes, cejas más rectas y altas, sonrisa más alta a su derecha
   (operaciones moveR/moveL).
 
+### Josedrilo — primera versión (2026-12-21)
+
+- **Lleva:** hombre de cara larga y estrecha, pómulos marcados, nariz larga y recta, cejas rectas y bajas, sonrisa
+  leve, sombra de barba. Pelo castaño oscuro largo peinado hacia atrás (swept) hasta la nuca. Chaqueta de cuero negra
+  sobre una camiseta oscura, pantalón rojo óxido y zapatos oscuros.
+- **De dónde sale:** de la foto con Maite y Shalva (él es el de la izquierda).
+- **Supuesto:** las piernas y los zapatos, que la mesa tapa.
+- **Ojo:** con chaqueta de manga larga en el cuerpo de hombre hay que poner bodyDecimate=0; si no, el diezmado
+  estira el cuello hasta el cuello de la chaqueta.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

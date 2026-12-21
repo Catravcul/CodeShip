@@ -2784,7 +2784,7 @@ def jacket_panels(obj, t):
         for v in f.verts:
             plain[v] = plain.get(v, False) or dark
     for v in bm.verts:                                           # the padding swells between its stitched lines
-        if plain.get(v, True) or v.is_boundary:
+        if plain.get(v, True) or v.is_boundary or not quilt:     # (quilt 0: a smooth jacket, leather)
             continue
         k = abs(math.sin(math.pi * (v.co.z + (0.0 if on_arm(v) else 0.5 * abs(v.co.x))) / quilt)) ** 0.6
         v.co += v.normal * j.get("puff", 0.0050) * (0.45 if on_arm(v) else 1) * k
@@ -4912,6 +4912,37 @@ PERSONAS = {
                            ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0088), (0, -0.01, -0.0108)),
                            ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0040), (0, -0.008, 0.0085)),
                        ]),
+    "josedrilo": dict(base="hombre", src="josedrilo_maite_shalva.jpg (izquierda)", armX=0.235, muscle=0.002, skin=0xd8a888, eyes=0x3a2616, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.45, teeth=(0.0006, 0.0010), openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0040, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0xa86860, lipAlpha=0.40,
+                      browColor=0x2a1c14, browArch=0.25, browPeak=2.0, browY=0.0135, browThick=0.0030, browIn=0.0170, browOut=0.0600, browTail=0.0090, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.35, foldOut=0.016, crow=0.10, stubble=0.18, beardColor=0x2a1c14,
+                      # long dark-brown hair combed straight back from the forehead, behind the ears, down to the nape
+                      hair="largo", hairColor=0x2e2016, hairRough=0.70, hairEnd=1.47, hairVol=0.014, combed=True, swept=dict(to=1.10), locks=0.0010,
+                      hairline=[(0.0, 1.736), (0.35, 1.732), (0.55, 1.722), (0.72, 1.700), (0.88, 1.672), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a black leather jacket over a dark top, rust-red trousers
+                      tee=dict(color=0x161414, rough=0.42, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x161414, rough2=0.42, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
+                                           under=dict(color=0x2a2a2e, neck=1.4790, slope=0.9, halfW=0.078)),
+                               collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
+                      shorts=dict(color=0x6a2e26, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
+                      face=[
+                          # a long, narrow face: flat cheeks, a narrow jaw, a long chin
+                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.88, 1.0, 1.0), (-0.062, 0, 0)),
+                          # high cheekbones over hollow cheeks
+                          ("move", "cheek", (0.014, 0.03, 0.012), (0.0015, -0.0020, 0.0025), (0.012, 0.004, 0.008)),
+                          ("move", "cheek", (0.018, 0.03, 0.016), (-0.0035, 0.0015, 0.0), (0.0, 0.0, -0.016)),
+                          ("move", "chin", (0.016, 0.02, 0.014), (0, -0.0020, -0.0050)),
+                          # a long straight nose with a high bridge
+                          ("move", "bridge", (0.008, 0.02, 0.016), (0, -0.0025, 0), (0, 0, -0.008)),
+                          ("scale", "nose_tip", (0.012, 0.013, 0.010), (0.92, 1.0, 1.0), (0, 0.004, 0)),
+                          ("move", "nose_tip", (0.009, 0.01, 0.007), (0, -0.0015, -0.0020)),
+                          # a slight, closed smile
+                          ("move", "corner", (0.009, 0.013, 0.008), (0.0010, 0.002, 0.0025)),
+                          # deep-set eyes
+                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0008, 0.0030), (0, -0.01, -0.0108)),
+                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0006, -0.0032), (0, -0.008, 0.0085)),
+                      ]),
     "goluis": dict(base="hombre", src="goluis 2.jpg", armX=0.24, robust=0.012, skin=0xd6a481, eyes=0x2a1a10, eyeTex=True, eyeScale=0.93, eyeBack=0.0006, lidsOver=True,
                    lowerFace=0.0060, gazeUp=2.0, smile=1.0, teeth=(0.0038, 0.0066), openW=0.034, teethW=0.028, smileCurve=0.0062, crow=0.40, lipW=0.035, lipUp=0.0050, lipLo=0.0085, lipColor=0xb4646a, lipAlpha=0.45,
                    browColor=0x120e0c, browArch=0.35, browPeak=1.1, browY=0.0150, browThick=0.0030, browIn=0.0175, browOut=0.0600, browTail=0.0045, browNoise=0.3, browSoft=0.0012, browAlpha=0.88, lashW=0.0020,

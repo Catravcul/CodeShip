@@ -19,9 +19,9 @@ export const V = {
   recepcion: P("Recepción", "06-recepcion", [182, 48, 706, 390], [0, 8.0, 5], [-10, 12.6, 25], 34),
   quimica: P("Química", "09-quimica", [12, 688, 520, 950], [-22, 12.6, 9], [-15.2, 13.5, 13.6], 19),
   fisica: P("Física e ingeniería", "12-mecanica", [10, 638, 430, 866], [25.5, 14.6, 7], [17.2, 15.6, 9.5], 19),
-  biologia: P("Biología", "11-biologia", [711, 56, 1536, 366], [-19, 23.6, -3.6], [-12.6, 24.6, -1.2], 19),
+  biologia: P("Biología", "11-biologia", [711, 56, 1536, 366], [-19, 23.4, -3.4], [-12.4, 25.0, -0.8], 15),
   biblioteca: P("Biblioteca", "13-biblioteca", [10, 612, 398, 818], [17.6, 24.2, -6], [13.2, 25.2, 1.2], 18),
   observatorio_fuera: P("Observatorio por fuera", "15-observatorio", [5, 47, 708, 349], [2, 41.2, -6], [-14, 42.2, 14], 30),
-  observatorio: P("Observatorio", "16-telescopio", [0, 56, 744, 364], [3.4, 40.6, -5.0], [-2.4, 39.4, -6.8], 14),
+  observatorio: P("Observatorio", "16-telescopio", [0, 56, 744, 364], [3.4, 40.6, -5.0], [-2.4, 39.4, -6.8], 15),
 };
 window.V = V;

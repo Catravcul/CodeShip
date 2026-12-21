@@ -124,8 +124,8 @@ def quimica(m):
 
 
 def fisica(m):
-    rosa_suelo(m, 2.5, 2.75, 0)
-    isla(m, (0, 0, 0), 1.4, 0.92, lambda q: holograma(q, (0, 0, 0), 1.3, "ruedas"))
+    rosa_suelo(m, 3.0, 3.25, 0)
+    isla(m, (0, 0, 0), 1.9, 0.92, lambda q: holograma(q, (0, 0, 0), 1.5, "ruedas"))
     aro_luz(m, (0, 0, 0), 2.3, 4.3, 8.2)
     armilar(m, polar(5.6, G(-62)), 1.25, 1.0)  # the golden sphere of the original
     tesla(m, polar(6.9, G(140)), 1.15)
@@ -143,7 +143,8 @@ def fisica(m):
         puesto(m, polar(7.9, G(a)), G(a) + math.pi, 1.6, 0.7, 2)
     for a in (-68, -112, 182):
         puesto(m, polar(7.8, G(a)), G(a) + math.pi, 1.8, 0.75, 2)
-    puesto(m, polar(7.8, G(-45)), G(-45) + math.pi, 1.8, 0.75, 2)
+    for a in (-45, -22, 0):
+        puesto(m, polar(7.8, G(a)), G(a) + math.pi, 1.8, 0.75, 2)
     for a in (33, 45):
         estanteria(m, polar(8.3, G(a)), G(a) + math.pi, 1.55, 2.4, 0.4, 4, "piezas")
     mesa(m, polar(5.0, G(42)), G(42), 2.2, 1.1, 0.85, lambda q: (rueda(q, (-0.5, 0, 0.3), (0.2, 1, 0), 0.3, 14, 0.07), rueda(q, (0.1, 0.1, 0.18), (0.2, 1, 0), 0.18, 10, 0.07, METAL, BRONCE), libros_abiertos(q, 0.9, 0.6)), 1)
@@ -250,10 +251,15 @@ def arbol_sala(m):
     arco_macizo(m, 1.9, 2.15, 0, 0.62, 0, TAU, 28, CALIDA, (0.9, 0.74, 0.55))
     arco_macizo(m, 1.86, 2.2, 0.62, 0.7, 0, TAU, 28, METAL, ORO)
     torno(m, (0, 0, 0.6), [(0.01, 0), (1.9, 0), (1.9, 0.02)], 28, MUSGO, (0.7, 0.8, 0.6))
-    rama(m, [(0, 0, 0), (0.05, 0, 2.6), (0.1, 0.05, 5.4)], [1.3, 1.1, 0.95], 16, lobulos=7, hondo=0.18)
-    for i in range(3):  # it opens into three limbs that carry its crown up into the dome
-        a = TAU * i / 3 + 0.5
-        rama(m, [polar(0.1, a, 5.0), polar(0.9, a, 6.2), polar(2.2, a + 0.1, 7.6), polar(2.8, a + 0.2, 9.0)], [0.55, 0.42, 0.3, 0.14], 9)
+    rama(m, [(0, 0, 0), (0.05, 0, 1.7), (0.1, 0.05, 3.2)], [1.3, 1.15, 1.0], 16, lobulos=7, hondo=0.18)
+    for i in range(4):  # at head height it opens into four thick limbs that carry its crown up into the dome (sheet 13)
+        a = TAU * i / 4 + 0.5
+        rama(m, [polar(0.15, a, 2.6), polar(0.9, a, 3.6), polar(1.8, a + 0.1, 4.8), polar(2.6, a + 0.2, 6.4), polar(2.9, a + 0.25, 8.6)], [0.75, 0.55, 0.42, 0.3, 0.14], 9)
+        for k in range(4):  # the leafy masses and ivy that wrap it
+            b = a + (k - 1.5) * 0.35
+            ramo(m, polar(1.0 + 0.3 * k, b, 3.4 + 0.4 * k), polar(1, b, -0.2), 1.6, mat=FOLLAJE)
+            ramo(m, polar(1.2 + 0.2 * k, b + 0.2, 4.0 + 0.3 * k), polar(1, b, -0.8), 1.3)
+        copa(m, polar(2.0, a + 0.2, 5.4), (1.5, 1.5, 0.8), 40, 1.0)
     for i in range(6):
         a = TAU * i / 6 + 0.3
         rama(m, [polar(0.5, a, 1.0), polar(1.0, a, 0.55), polar(1.6, a + 0.1, 0.45)], [0.36, 0.26, 0.12], 7)

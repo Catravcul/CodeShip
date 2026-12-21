@@ -483,7 +483,7 @@ def carpa(m, rc, z, alero, punta, n=8, vuelo=1.6, crema=(), a0=0.0):
     b = len(m.nivel)
     for i in range(n):
         for s0, s1 in zip(S, S[1:]):
-            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], COLOR, m.var((0.95, 0.8, 0.55), 0.05),
+            m.add([P(i, s, t) - Z * 0.07 for t in T[1:] for s in (s0, s1)], [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(T) - 2)], COLOR, m.var((1.0, 0.9, 0.68), 0.04),
                   [[(s0 * 3, T[j + 1] * 6), (s0 * 3, T[j + 2] * 6), (s1 * 3, T[j + 2] * 6), (s1 * 3, T[j + 1] * 6)] for j in range(len(T) - 2)], liso=True, fija=True)
     nivelar(m, b, (0, 1))
     for i in range(n):

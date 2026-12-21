@@ -2,8 +2,9 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
+import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
-import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
+import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
   it("tiene las tres de las Residencias y las catorce del Centro de Convivencia, cada una con su modelo", () => {
@@ -71,7 +72,7 @@ describe("las salas interiores, escena aparte", () => {
     for (const s of SALAS_INTERIORES) expect(PUERTAS_SALAS.some((p) => p.sala === s.id), s.id).toBe(true);
     expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio")).toHaveLength(24);
     for (const p of PUERTAS_SALAS) {
-      const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : EDIFICIO_CONVIVENCIA;
+      const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : p.sala.startsWith("matriz:") ? EDIFICIO_MATRIZ : EDIFICIO_CONVIVENCIA;
       const h = e.piso(p.x, p.z, p.y);
       expect(typeof h === "number" && Math.abs(h - p.y) < 0.3, `${p.sala} ${p.x.toFixed(1)},${p.z.toFixed(1)}`).toBe(true);
       // Where she stands on leaving, the button offers that room again.
@@ -83,5 +84,31 @@ describe("las salas interiores, escena aparte", () => {
     expect(puertaCerca(-120, -40, 0)).toBeUndefined();
     const v = PUERTAS_SALAS[0]!;
     expect(puertaCerca(v.cx, v.cz, v.y - 8)).toBeUndefined(); // the deck under it
+  });
+
+  it("las nueve salas de cristal de la Matriz, cortadas de su modelo: sus galerías y escaleras se pisan, y la gente de su jornada se ve dentro", () => {
+    const m = SALAS_INTERIORES.filter((s) => s.id.startsWith("matriz:"));
+    expect(m.map((s) => s.id.slice(7)).sort()).toEqual(["A-biblioteca", "A-control", "A-este", "A-n4", "A-oeste", "B-n2", "B-n3", "C-n2", "C-n3"]);
+    const salon = salaInterior("matriz:A-n4")!;
+    // The hall's gallery, 11 m over its floor (S06), is stepped on from its stair, not from the floor under it.
+    const gal = EDIFICIO_MATRIZ.plano.pisos.find((p) => p.id === "A-n4-galeria")!;
+    const g = { x: Math.cos(1.0) * 20, y: Math.sin(1.0) * 20 };
+    expect(sueloSala(salon, g.x, g.y, 0)).toBe(0);
+    expect(sueloSala(salon, g.x, g.y, gal.z - 83.05)).toBeCloseTo(gal.z - 83.05, 1);
+    // Down the well of the stair from the ring below is not this room: a wall.
+    const c = EDIFICIO_MATRIZ.plano.caracoles!.find((q) => q.id === "A-n4")!;
+    const r = (c.r0 + c.r1) / 2;
+    expect(sueloSala(salon, c.bx + Math.cos(c.fin - 0.5) * r, c.by + Math.sin(c.fin - 0.5) * r, 0)).toBeUndefined();
+    // The exterior's points and the room's, one way and back; who stands in it is inside it.
+    for (const s of m) {
+      const o = s.origen!;
+      const q = EDIFICIO_MATRIZ.aEscena(o.bx + 2, o.by + 3);
+      const p = enSala(s, q.x, o.z + 1, q.z)!;
+      expect([p.x, p.y, p.z].map((v) => +v.toFixed(6))).toEqual([2, 1, -3]);
+      const b = deSala(s, p.x, p.y, p.z)!;
+      expect(Math.hypot(b.x - q.x, b.z - q.z) + Math.abs(b.y - o.z - 1)).toBeLessThan(1e-9);
+      expect(dentroDeSala(s, p), s.id).toBe(true);
+      expect(dentroDeSala(s, { ...p, y: -20 }), s.id).toBe(false);
+    }
   });
 });

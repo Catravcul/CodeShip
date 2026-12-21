@@ -51,7 +51,8 @@ interface ModeloEdificio {
   readonly viste?: EdificioArbolArte;
   /** From how far of its groups' middles each level is drawn, if not the centre's (a far larger building). */
   readonly niveles?: readonly (readonly [string, number])[];
-  /** Its glass rooms, painted on their shells from outside (interiores-pintados.ts); the real ones, in «<nombre>-interior». */
+  /** Its glass rooms, painted on their shells from outside (interiores-pintados.ts); the real ones are each a scene apart
+   * (escena-interior.ts, lengai/domain/salas-interiores.ts). */
   readonly salas?: readonly SalaPintada[];
 }
 
@@ -69,12 +70,6 @@ export class EdificioArbolArte {
   private readonly lods = new Map<string, THREE.LOD>();
   private readonly materiales = new Map<string, THREE.MeshStandardMaterial>();
   private pintado?: THREE.ShaderMaterial;
-  /** The real rooms, loaded the first time one goes in (and the promise of them). */
-  private salas?: THREE.Object3D;
-  private trayendoSalas?: Promise<void>;
-  /** For the live checks: is one inside it (rooms real), and are they on. */
-  dentro = false;
-  salasCargadas = false;
 
   constructor(private readonly modelo: ModeloEdificio) {
     this.root.name = modelo.nombre;
@@ -109,7 +104,6 @@ export class EdificioArbolArte {
           this.pintado = materialInterior(this.modelo.salas, mapa);
           this.root.updateMatrixWorld(true);
           this.pintado.uniforms.uRaizInv!.value.copy(this.root.matrixWorld).invert();
-          this.pintado.visible = !this.dentro;
         }
         m.material = this.pintado;
         return;
@@ -163,31 +157,6 @@ export class EdificioArbolArte {
     mat.normalMap = copia(otro.normalMap);
     mat.alphaTest = otro.alphaTest;
     mat.needsUpdate = true;
-  }
-
-  /**
-   * Whether one is in the tree (on its decks, bridges or stairs, or in a hollow trunk): then its glass rooms are the real
-   * ones, loaded the first time, and their painted shells go; outside, the shells come back and the rooms are not drawn.
-   */
-  entrar(dentro: boolean): void {
-    if (!this.modelo.salas || dentro === this.dentro) return;
-    this.dentro = dentro;
-    if (this.pintado) this.pintado.visible = !dentro;
-    if (this.salas) this.salas.visible = dentro;
-    else if (dentro && !this.trayendoSalas && typeof document !== "undefined")
-      this.trayendoSalas = this.primera
-        .then(() => cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}-interior.glb.gz`))
-        .then((salas) => {
-          this.vestirModelo(salas);
-          this.salas = salas;
-          salas.visible = this.dentro;
-          this.root.add(salas);
-          this.salasCargadas = true;
-        })
-        .catch((err: unknown) => {
-          this.trayendoSalas = undefined;
-          console.warn(`${this.modelo.nombre}: no se pudieron cargar sus salas`, err);
-        });
   }
 
   /** The level each group is drawn at now (0 near … 2 far). */

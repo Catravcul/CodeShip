@@ -17,10 +17,10 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CentroEntrenamiento, Convivencia, Escuela, MatrizFundacional, Residencias } from "./adapters/three/centro-entrenamiento";
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
 import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
-import { EDIFICIO_MATRIZ, SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
+import { SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
 import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
 import { SITIOS_CONVIVENCIA, pisoConvivencia } from "@modules/lengai/domain/convivencia";
-import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, puertaCerca, salaInterior, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, puertaCerca, salaInterior, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { EscenaInterior } from "./adapters/three/escena-interior";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
@@ -218,6 +218,11 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   // takes her in, «Salir» back where she was. Inside, only the room is drawn and walked. ---
   const interior = new EscenaInterior();
   const fuera = paseo.terreno;
+  // In a room cut from its building (the Matriz's), the humans in it on their jornada: the exterior's humans moved to the
+  // room by its transform, only those inside it shown.
+  const genteDentro = new THREE.Group();
+  genteDentro.matrixAutoUpdate = false;
+  const camFuera = new THREE.Vector3();
   type Pose = { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
   let dentro: { readonly sala: SalaInterior; readonly vuelta: Pose } | undefined;
   const pose = (): Pose => ({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw });
@@ -227,8 +232,19 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     dentro = { sala, vuelta };
     void interior.abrir(sala);
     interior.scene.add(avatar.g);
+    if (sala.origen) {
+      const o = enSala(sala, 0, 0, 0)!;
+      const ex = enSala(sala, 1, 0, 0)!;
+      const ez = enSala(sala, 0, 0, 1)!;
+      genteDentro.matrix.makeBasis(new THREE.Vector3(ex.x - o.x, 0, ex.z - o.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(ez.x - o.x, 0, ez.z - o.z)).setPosition(o.x, o.y, o.z);
+      genteDentro.add(personas.root);
+      interior.scene.add(genteDentro);
+    } else {
+      scene.add(personas.root);
+      personas.solo(undefined);
+    }
     // The room's plan (x, y) is the scene's (x, −z).
-    paseo.terreno = { suelo: (x, z) => sueloSala(sala, x, -z), techo: (x, z) => techoSala(sala, x, -z) };
+    paseo.terreno = { suelo: (x, z) => sueloSala(sala, x, -z, paseo.y), techo: (x, z) => techoSala(sala, x, -z) };
     const l = sala.llegada;
     paseo.y = 0;
     paseo.poner(l.x, -l.y, Math.atan2(l.x - l.mira.x, l.mira.y - l.y));
@@ -241,6 +257,8 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     dentro = undefined;
     if (paseo.volando) paseo.aterrizar();
     scene.add(avatar.g);
+    scene.add(personas.root);
+    personas.solo(undefined);
     paseo.terreno = fuera;
     paseo.y = v.y; // first her storey: the floor under her is looked up from it
     paseo.poner(v.x, v.z, v.yaw);
@@ -250,6 +268,12 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   /** Inside a room: its light, her walk, and the camera kept within its walls. */
   function frameDentro(dt: number, m: Mando, sala: SalaInterior): void {
     interior.frame(solAhora.altura);
+    if (sala.origen) {
+      const c = o.camera.position;
+      const f = deSala(sala, c.x, c.y, c.z)!;
+      personas.frame(dt, hora, dia, camFuera.set(f.x, f.y, f.z));
+      personas.solo((x, y, z) => dentroDeSala(sala, enSala(sala, x, y, z)!));
+    }
     paseo.frame(dt, m);
     const c = o.camera.position;
     const q = camaraEnSala(sala, { x: paseo.x, y: -paseo.z, z: paseo.y + 1.6 }, { x: c.x, y: -c.z, z: c.y });
@@ -281,7 +305,6 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       centro.frame(solAhora.altura);
       escuela.frame(solAhora.altura);
       matriz.frame(solAhora.altura);
-      matriz.entrar(EDIFICIO_MATRIZ.dentro(paseo.x, paseo.z, paseo.y)); // in the tree, its rooms are real
       residencias.frame(solAhora.altura);
       convivencia.frame(solAhora.altura);
       personas.frame(dt, hora, dia, cam);

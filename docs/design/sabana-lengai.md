@@ -348,9 +348,12 @@ entre los tallos a −18° y la escalera sube por dentro del tronco (r 10,5–14
 46 m de alto, árbol de luz de 40 m. La cascada cae blanca por fuera del tronco (a 26 m del eje) a cuatro estanques que bajan
 hasta el lago a 160 m (llano de 170 m), con cantos rodados. **Interiores**: desde fuera, cada sala de cristal (salón, cuatro
 cápsulas, dos invernaderos, dos colgantes) es una cáscara dentro del cristal que pinta el panorama de la sala tomado en
-Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Al entrar en el árbol
-(`EdificioArbol.dentro`: en sus cubiertas, puentes o escaleras, o en el hueco de A) se carga `matriz-fundacional-interior.glb.gz`
-(3,9 MB) y las cáscaras desaparecen. Pesa 17 + 17 MB por fuera.
+Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Cada sala es una
+**escena aparte** (cargador común `escena-interior.ts`, registro `salas-interiores.ts`): en el suelo de una sala, el botón
+«Entrar» la abre (`matriz-<sala>.glb.gz`, ~2 MB: la sala con su cristal, la madera de su árbol que la cruza y la sabana
+pintada alrededor; modo `salas` de `matriz_fundacional.py`, centrada y con el suelo a 0). Dentro se anda con el plano del
+edificio llevado a la sala (`SalaInterior.piso`): galerías y escaleras se pisan; el hueco de la escalera de abajo y lo que
+pasa del techo, pared. Pesa 17 + 17 MB por fuera.
 
 **Sexta tanda: entrelazado, troncos rectos y el árbol de agua del diseño (2026-12-21).** Berón: «al central le falta
 riqueza, en el original veo un entrelazado de muchas maderas de modo que casi oculta por completo su agua interior, y los

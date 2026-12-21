@@ -116,12 +116,14 @@ describe("la Matriz Fundacional de la sabana", () => {
       expect(s.y, id).toBeCloseTo(piso(id).z, 1);
       return s;
     };
-    // From the yard round A's waist to its ring, through the doorway between its stems and up its hollow to the hall.
-    let f = anda([36, -23], 0, pie("A-n1", -0.1));
+    // From the yard in through the gap in A's stems, up its hollow waist to the ring inside the vase, and on up to the hall.
+    const hueco = (-18 * Math.PI) / 180; // the gap between its stems and roots where one goes in
+    let f = anda([36, -23], 0, [Math.cos(hueco) * 26, Math.sin(hueco) * 26], [Math.cos(hueco) * 17, Math.sin(hueco) * 17], pie("A-n1", -0.1));
     expect(f.parada, `al pie: ${donde(f)}`).toBe(false);
     f = subeYsale("A-n1", f);
-    const puerta = (310 * Math.PI) / 180;
-    f = sigue("anillo", f, ...arco("A-n1", 19.8, 256, 310), [Math.cos(puerta) * 7.6, Math.sin(puerta) * 7.6]);
+    const puerta = (306 * Math.PI) / 180;
+    const arriba = ((caracol("A-n1").fin * 180) / Math.PI + 3) % 360;
+    f = sigue("anillo", f, en("A-n1", 17, arriba), ...arco("A-n1", 17, arriba, 306), [Math.cos(puerta) * 7.6, Math.sin(puerta) * 7.6]);
     const hall = subeYsale("A-n4", f);
     // From the hall out through each door and over its bridge (to the pods beside it and to the landings of the high ones):
     // first straight out from where its stair arrives, then round the hall clear of the stair's well.
@@ -180,5 +182,19 @@ describe("la Matriz Fundacional de la sabana", () => {
       const libres = Array.from({ length: 16 }, (_, i) => anda([bx, by], s.y, [bx + Math.cos((i * Math.PI) / 8), by + Math.sin((i * Math.PI) / 8)])).filter((f) => !f.parada);
       expect(libres.length, s.id).toBeGreaterThan(4);
     }
+  });
+
+  it("se está dentro del árbol en sus cubiertas, puentes y escaleras y en el hueco del tronco de A, no fuera (Berón: el interior se carga al entrar)", () => {
+    const en = (bx: number, by: number, y: number) => {
+      const p = E.aEscena(bx, by);
+      return E.dentro(p.x, p.z, y);
+    };
+    expect(en(36, -23, 0), "en el patio").toBe(false);
+    expect(en(0, -125, 1.6), "junto al lago").toBe(false);
+    expect(en(5, -5, 0), "en el hueco de A").toBe(true);
+    expect(en(0, 16, 60.05), "en el anillo").toBe(true);
+    expect(en(0, 16, 0), "bajo el anillo, en el hueco").toBe(true);
+    expect(en(-60.5, 20, 85.05), "en los talleres").toBe(true);
+    expect(en(-110, 30, 0), "al pie de B").toBe(false);
   });
 });

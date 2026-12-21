@@ -175,6 +175,18 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 - **Una foto oscura engaña con la ropa**: aclararla antes de decidir colores y capas (la chaqueta negra de Alicita parecía azul y acolchada).
 - **El navegador enseña el glb anterior**: pedirlo con `?t=<hora>`.
 
+### Uniformes como prendas sueltas (2026-12-21)
+
+`tools/blender/uniformes.py` viste un maniquí (hombre = gohageneis, mujer = karen, sin su ropa) con cada uniforme de las
+láminas PER-001.x de Berón y exporta solo las prendas con el esqueleto del juego: así el mismo uniforme se pone a
+cualquier persona copiando los pesos de su piel (largo y ancho por ajuste del esqueleto). Cada prenda es una función
+(`camisa`, `pantalon`, `ajustado`, `casco`, `faldon`, `delantal`, `guantes`, `botas`...) con opciones de color, bajos y
+holgura; los paneles se pintan en una textura por reglas de posición, para cambiarlos en bloque.
+
+Uso: `blender -b human_base_meshes_bundle.blend --python tools/blender/uniformes.py -- <glb> <renders> [obra,cocina...]`
+(también con el `bpy` de pip). Hecho v1: obra, entrenamiento, quirófano, médico/laboratorio, sanitario, cocina. Las
+láminas y las hojas de revisión viven en los archivos del proyecto (`referencias/uniformes/`), no en el repo.
+
 ## Saltos
 
 Berón: «se supone que son hechos a máximo esfuerzo pero no veo que muevan realmente al personaje ni en vertical ni en

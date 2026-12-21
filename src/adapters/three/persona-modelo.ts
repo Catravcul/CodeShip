@@ -48,28 +48,28 @@ const REPOSO: Readonly<Record<JointId, THREE.Vector3>> = (() => {
   return out;
 })();
 
-interface Parte {
+export interface Parte {
   readonly nombre: string;
   readonly geometry: THREE.BufferGeometry;
   readonly material: THREE.Material | THREE.Material[];
   /** The skin's joints, in the order of the geometry's skin indices. */
   readonly huesos: readonly JointId[];
 }
-type Cargado = readonly Parte[];
+export type Cargado = readonly Parte[];
 
-const cargas = new Map<PersonaModelada, Promise<Cargado>>();
+const cargas = new Map<string, Promise<Cargado>>();
 
-/** A person's model, fetched once and shared by every figure of them. */
-function cargar(id: PersonaModelada): Promise<Cargado> {
-  let c = cargas.get(id);
+/** A rigged glTF on the game's joints (a person, a uniform), fetched once and shared by every figure that wears it. */
+export function cargarPartes(url: string): Promise<Cargado> {
+  let c = cargas.get(url);
   if (!c) {
-    c = new GLTFLoader().loadAsync(urlModeloPersona(id)).then((gltf) => {
+    c = new GLTFLoader().loadAsync(url).then((gltf) => {
       const partes: Parte[] = [];
       gltf.scene.traverse((o) => {
         const sk = o as THREE.SkinnedMesh;
         if (!sk.isSkinnedMesh) return;
         const huesos = sk.skeleton.bones.map((b) => b.name as JointId);
-        for (const h of huesos) if (!(JOINTS as readonly string[]).includes(h)) throw new Error(`personas/${id}.glb: hueso desconocido ${h}`);
+        for (const h of huesos) if (!(JOINTS as readonly string[]).includes(h)) throw new Error(`${url}: hueso desconocido ${h}`);
         // Cloth, hair and petals are open shells: both sides drawn.
         const mats = (Array.isArray(sk.material) ? sk.material : [sk.material]).map((m) => {
           m.side = THREE.DoubleSide;
@@ -77,13 +77,41 @@ function cargar(id: PersonaModelada): Promise<Cargado> {
         });
         partes.push({ nombre: sk.name, geometry: sk.geometry, material: mats.length === 1 ? mats[0]! : mats, huesos });
       });
-      if (!partes.length) throw new Error(`personas/${id}.glb no trae malla con esqueleto`);
+      if (!partes.length) throw new Error(`${url} no trae malla con esqueleto`);
       return partes;
     });
-    c.catch(() => cargas.delete(id));
-    cargas.set(id, c);
+    c.catch(() => cargas.delete(url));
+    cargas.set(url, c);
   }
   return c;
+}
+
+/**
+ * Parts skinned on these joints (a CubeFigure's groups), in a group called `nombre`: each mesh keeps its joints'
+ * names in `userData.huesos`. `material` may swap a part's material (by the part).
+ */
+export function montarPartes(
+  nombre: string,
+  partes: Cargado,
+  articulaciones: Readonly<Record<JointId, THREE.Object3D>>,
+  material?: (p: Parte) => THREE.Material | THREE.Material[] | undefined,
+): THREE.Group {
+  const grupo = new THREE.Group();
+  grupo.name = nombre;
+  for (const p of partes) {
+    // Bones are the figure's own groups; each one's inverse bind is its rest place (the joints rest unrotated).
+    const huesos = p.huesos.map((h) => articulaciones[h] as THREE.Bone);
+    const inversas = p.huesos.map((h) => new THREE.Matrix4().makeTranslation(-REPOSO[h].x, -REPOSO[h].y, -REPOSO[h].z));
+    const mesh = new THREE.SkinnedMesh(p.geometry, material?.(p) ?? p.material);
+    mesh.name = `${nombre}-${p.nombre}`;
+    mesh.userData.huesos = p.huesos;
+    mesh.userData.parte = p.nombre;
+    mesh.bind(new THREE.Skeleton(huesos, inversas), new THREE.Matrix4());
+    mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    grupo.add(mesh);
+  }
+  return grupo;
 }
 
 /**
@@ -92,24 +120,9 @@ function cargar(id: PersonaModelada): Promise<Cargado> {
  */
 export async function modeloSobre(id: PersonaModelada, articulaciones: Readonly<Record<JointId, THREE.Object3D>>): Promise<THREE.Object3D | undefined> {
   if (typeof window === "undefined" || typeof document === "undefined") return undefined;
-  let partes: Cargado;
   try {
-    partes = await cargar(id);
+    return montarPartes(`persona-${id}`, await cargarPartes(urlModeloPersona(id)), articulaciones);
   } catch {
     return undefined;
   }
-  const grupo = new THREE.Group();
-  grupo.name = `persona-${id}`;
-  for (const p of partes) {
-    // Bones are the figure's own groups; each one's inverse bind is its rest place (the joints rest unrotated).
-    const huesos = p.huesos.map((h) => articulaciones[h] as THREE.Bone);
-    const inversas = p.huesos.map((h) => new THREE.Matrix4().makeTranslation(-REPOSO[h].x, -REPOSO[h].y, -REPOSO[h].z));
-    const mesh = new THREE.SkinnedMesh(p.geometry, p.material);
-    mesh.name = `${grupo.name}-${p.nombre}`;
-    mesh.bind(new THREE.Skeleton(huesos, inversas), new THREE.Matrix4());
-    mesh.frustumCulled = false;
-    mesh.castShadow = true;
-    grupo.add(mesh);
-  }
-  return grupo;
 }

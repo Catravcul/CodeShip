@@ -5,8 +5,18 @@
  * figure puts on (adapters/three/interior/figure.ts `wear`).
  */
 
+/**
+ * The uniforms of Berón's sheets (PER-001.x, 2026-12-21), modelled as garments of their own in Blender
+ * (tools/blender/uniformes.py, adapters/three/uniforme-modelo.ts): a person with a realistic model wears the real one;
+ * the rest of the outfit below (colours and pieces) dresses the older figures.
+ */
+export const UNIFORMES = ["obra", "entrenamiento", "quirofano", "medico", "sanitario", "cocina"] as const;
+export type UniformeId = (typeof UNIFORMES)[number];
+
 export interface Outfit {
   readonly label: string;
+  /** The modelled uniform of this work, if there is one. */
+  readonly uniforme?: UniformeId;
   readonly top: number;
   readonly pants: number;
   /** Forearms covered (long sleeves) in this colour; bare if absent. */
@@ -38,15 +48,15 @@ const SANDALS = 0x8a5a32;
  * a garage, sportswear in the gym; the colours are ours.
  */
 const WORK: readonly (readonly [RegExp, Outfit])[] = [
-  [/^hospital-veterinario/, { label: "Pijama verde de veterinaria", top: 0x3f8f6a, pants: 0x3f8f6a, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x3f8f6a } }],
-  [/^hospital/, { label: "Pijama sanitario y gorro", top: 0x5a8fc0, pants: 0x5a8fc0, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x5a8fc0 } }],
-  [/^(laboratorios|informatica|cria-carne-cultivada)/, { label: "Bata de laboratorio", top: 0x9fb8c9, pants: 0x3a4a5a, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
-  [/^(cocina|restaurante)/, { label: "Chaqueta y gorro de cocina", top: 0xf4f4f0, pants: 0x2a2a2a, sleeves: 0xf4f4f0, shoes: BOOTS, apron: 0xf4f4f0, hat: { kind: "cocinero", color: 0xffffff } }],
-  [/^construccion/, { label: "Casco y chaleco de obra", top: 0x7a6a50, pants: 0x3a4a6a, shoes: BOOTS, apron: 0xf28c1e, hat: { kind: "casco", color: 0xf2c21e }, gloves: 0x8a7a50 }],
+  [/^hospital-veterinario/, { label: "Pijama verde de veterinaria", uniforme: "quirofano", top: 0x3f8f6a, pants: 0x3f8f6a, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x3f8f6a } }],
+  [/^hospital/, { label: "Pijama sanitario y gorro", uniforme: "quirofano", top: 0x5a8fc0, pants: 0x5a8fc0, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x5a8fc0 } }],
+  [/^(laboratorios|informatica|cria-carne-cultivada)/, { label: "Bata de laboratorio", uniforme: "medico", top: 0x9fb8c9, pants: 0x3a4a5a, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
+  [/^(cocina|restaurante)/, { label: "Chaqueta y gorro de cocina", uniforme: "cocina", top: 0xf4f4f0, pants: 0x2a2a2a, sleeves: 0xf4f4f0, shoes: BOOTS, apron: 0xf4f4f0, hat: { kind: "cocinero", color: 0xffffff } }],
+  [/^construccion/, { label: "Casco y chaleco de obra", uniforme: "obra", top: 0x7a6a50, pants: 0x3a4a6a, shoes: BOOTS, apron: 0xf28c1e, hat: { kind: "casco", color: 0xf2c21e }, gloves: 0x8a7a50 }],
   [/^(mecanica|taller|submarino)/, { label: "Mono de taller", top: 0x2f4f7a, pants: 0x2f4f7a, sleeves: 0x2f4f7a, shoes: BOOTS, gloves: 0x303030 }],
   [/^(textil)/, { label: "Delantal de taller textil", top: 0xc9a07a, pants: 0x4a3a30, shoes: SANDALS, apron: 0x8a5a3a }],
   [/^(campos|huerto|granja)/, { label: "Ropa de campo y sombrero", top: 0x7a8a5a, pants: 0x5a4a30, shoes: BOOTS, hat: { kind: "petaso", color: 0xd9c38f }, gloves: 0x9a8a60 }],
-  [/^(gimnasio|funcional|combate|entrenamiento)/, { label: "Ropa de deporte", top: 0x2f7f8f, pants: 0x222a30, sleeveless: true, shorts: true, shoes: 0xf0f0f0 }],
+  [/^(gimnasio|funcional|combate|entrenamiento)/, { label: "Ropa de deporte", uniforme: "entrenamiento", top: 0x2f7f8f, pants: 0x222a30, sleeveless: true, shorts: true, shoes: 0xf0f0f0 }],
   [/^(asambleas-guardia)/, { label: "Chaqueta de guardia", top: 0x3a4a3a, pants: 0x2a302a, sleeves: 0x3a4a3a, shoes: BOOTS }],
 ];
 

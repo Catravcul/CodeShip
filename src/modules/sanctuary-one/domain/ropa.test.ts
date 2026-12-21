@@ -9,6 +9,12 @@ describe("la ropa: la del trabajo de cada piso y la de cada época (Berón 2026-
     expect(workOutfit("construccion")?.hat?.kind).toBe("casco");
     expect(workOutfit("gimnasio")?.shorts).toBe(true);
     expect(workOutfit("habitaciones-1")).toBeUndefined();
+    // the modelled uniforms of Berón's sheets
+    expect(workOutfit("hospital")?.uniforme).toBe("quirofano");
+    expect(workOutfit("laboratorios")?.uniforme).toBe("medico");
+    expect(workOutfit("restaurante")?.uniforme).toBe("cocina");
+    expect(workOutfit("construccion")?.uniforme).toBe("obra");
+    expect(workOutfit("gimnasio")?.uniforme).toBe("entrenamiento");
   });
   it("en la Atenas de Platón, quitón y manto; para ejercitarse, la exomis", () => {
     expect(greekOutfit({ feminine: true }).robe?.long).toBe(true);

@@ -461,7 +461,14 @@ mesas con sillones de tonel, sofás), huerto = S06 «interiores de referencia» 
 bajando por el tronco a la mesa redonda de macetas, torres de cultivo, bancos curvos de macetas blancas, glicinias). Materiales
 de S17 añadidos al kit en tiempo de ejecución: `dorada` (madera viva #D8A24C con veta), `tarima`, `pavimento`, `trenzado`,
 `agualuz`/`nucleo` (agua que brilla), `calidez` (lámparas), `cristal`. Seis vueltas por sala con su lista de diferencias por
-componente; `-- exportar <dir>` deja cada sala en `public/modelos/residencias-<sala>.glb.gz` para la escena interior (pendiente).
+componente; `-- exportar <dir>` deja cada sala en `public/modelos/residencias-<sala>.glb.gz`.
+
+**Se entra en ellas** (Berón 20:50, para todos los edificios: «para realmente ver e interactuar con el interior 3d es necesario
+entrar en el árbol»): en cualquiera de las 24 viviendas el botón naranja ofrece «Entrar: La vivienda» (S13), en la cubierta del
+comedor de A01 «El comedor del árbol de agua» (S14) y en los dos invernaderos «El invernadero» (S06); también desde el Mapa,
+«Interiores». La sala es otra escena (`salas-interiores.ts`, `escena-interior.ts`): solo ella, la sabana pintada tras el cristal,
+la luz de la hora; se anda por su suelo, los muebles grandes paran y la cámara no sale de los muros. «Salir» vuelve a donde estaba.
+
 ## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
 
 Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base

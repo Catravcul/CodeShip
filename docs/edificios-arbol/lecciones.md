@@ -87,6 +87,16 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
 - Un captador inclinado hacia la cámara tapa su propia trompeta: la trompeta va vertical bajo el plato y solo se inclina
   al llegar a él.
 
+## Troncos y emblemas como la imagen (la Matriz, sexta tanda, 2026-12-21)
+
+- Un tronco «de muchas maderas entrelazadas» no sale con 20 tallos gruesos: hacen falta además decenas de hebras finas,
+  cada una con su giro, su ondulación y su grosor, para que tapen lo de dentro.
+- Si el eje de un árbol no está bajo su copa, los tallos se tuercen para llegar y el árbol parece inclinado: mueve la base,
+  no el giro.
+- Un emblema luminoso (el árbol de agua) se lee con ramas que se bifurcan en tres planos verticales; una red de puntas sobre
+  una semiesfera se ve como una mancha. Las ramitas, más apagadas que el tronco, o el brillo las funde.
+- Las costillas de una cúpula tapan lo que hay dentro: en el salón, una de cada dos y un solo aro.
+
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 
 Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra

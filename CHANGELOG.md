@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-21
+- **La Matriz Fundacional, rehecha desde su concepto original** (Berón: «está muy diferente… resolver por secciones y pasar revisiones y correcciones», con el dossier V2.0): tres árboles de tallos de ficus claro entrelazados, el anillo de los puentes a 55 m, el salón de cristal con el árbol de luz a 96 m y sus cuatro cápsulas, en B y C el invernadero con la cápsula colgante, los puentes abiertos, la mariposa solar y los abanicos, las copas de acacia y la cascada por delante de A al manantial escalonado; comparado ronda a ronda con la misma vista que la imagen ([sabana-lengai.md](docs/design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21)).
 - **La Matriz Fundacional, el núcleo del santuario de la sabana (silueta)** (Berón: «sigue con el siguiente edificio, recuerda seguir el plan»): SAB-003, 260 × 200 × 180 m sobre tres árboles vivos al este de la llanura, con sus siete bandas (N1 cocina a 46 m … N7 energía a 160 m), salas de arcos, cúpulas, la sala circular central de 48 m con el tronco luminoso, puentes cubiertos a 46 y 96 m, los tres captadores solares, el embudo que recoge el agua del aire y la cascada al manantial de su pie; se sube andando por los caracoles de cada tronco ([sabana-lengai.md](docs/design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21)).
 
 ## 2026-12-20

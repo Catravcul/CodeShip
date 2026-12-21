@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — cuarta versión (2026-12-21)
+### Gallarle — quinta versión (2026-12-21)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -118,7 +118,10 @@ pedírselas si no se tienen.
   mucha diferencia» a la cuarta: cara comparada de frente con la foto, alineada por las pupilas, zona por zona (contorno y
   barbilla, ojos, nariz, boca, pelo). La cara se estrecha hacia una barbilla más corta, los ojos son más pequeños y
   abiertos, y mechones a los lados tapan las orejas.
-- **Queda:** la coronilla de atrás se ve lisa entre los mechones; las correcciones de Berón.
+- **Quinta versión:** seis revisiones más de frente contra la foto, apuntando todas las diferencias en cada una: boca más
+  abajo con las comisuras curvas, dientes de arriba más anchos y altos, labios rosados, labio de abajo más pequeño, cejas
+  más largas y finas, pelo que baja más por las sienes. La coronilla ya está cubierta.
+- **Queda:** las correcciones de Berón.
 
 ### Gohageneis — cuarta versión (2026-12-21)
 

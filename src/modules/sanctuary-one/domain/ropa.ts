@@ -54,7 +54,7 @@ const WORK: readonly (readonly [RegExp, Outfit])[] = [
   [/^(laboratorios|informatica|cria-carne-cultivada)/, { label: "Bata de laboratorio", uniforme: "medico", top: 0x9fb8c9, pants: 0x3a4a5a, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
   [/^(cocina|restaurante)/, { label: "Chaqueta y gorro de cocina", uniforme: "cocina", top: 0xf4f4f0, pants: 0x2a2a2a, sleeves: 0xf4f4f0, shoes: BOOTS, apron: 0xf4f4f0, hat: { kind: "cocinero", color: 0xffffff } }],
   [/^construccion/, { label: "Casco y chaleco de obra", uniforme: "obra", top: 0x7a6a50, pants: 0x3a4a6a, shoes: BOOTS, apron: 0xf28c1e, hat: { kind: "casco", color: 0xf2c21e }, gloves: 0x8a7a50 }],
-  [/^(taller-molino|obra-molino|control-energia|taller-paneles)/, { label: "Mono de electricista solar", uniforme: "electricista", top: 0xeeeae0, pants: 0xeeeae0, sleeves: 0xeeeae0, shoes: BOOTS, hat: { kind: "casco", color: 0xe8b21a }, gloves: 0x303030 }],
+  [/^(taller-molino|obra-molino|control-energia|taller-paneles)/, { label: "Mono de electricista solar", uniforme: "electricista", top: 0xeeeae0, pants: 0xeeeae0, sleeves: 0xeeeae0, shoes: BOOTS, gloves: 0x303030 }],
   [/^(mecanica|taller|submarino|garaje)/, { label: "Mono de taller", uniforme: "mecanico", top: 0x2f4f7a, pants: 0x2f4f7a, sleeves: 0x2f4f7a, shoes: BOOTS, gloves: 0x303030 }],
   [/^(textil)/, { label: "Delantal de taller textil", top: 0xc9a07a, pants: 0x4a3a30, shoes: SANDALS, apron: 0x8a5a3a }],
   [/^(campos|huerto|granja)/, { label: "Ropa de campo y sombrero", uniforme: "huerto", top: 0x7a8a5a, pants: 0x5a4a30, shoes: BOOTS, hat: { kind: "petaso", color: 0xd9c38f }, gloves: 0x9a8a60 }],

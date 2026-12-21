@@ -33,6 +33,8 @@ export interface PlanoEdificio {
   readonly suelo: { readonly r: number; readonly celda: number; readonly ocupado: string };
   /** The feet of its trees and posts (middle and radius): no acacia grows there. */
   readonly troncos: readonly (readonly [number, number, number])[];
+  /** Hollow trunks one walks into (middle and radius): there one is inside the tree. */
+  readonly huecos?: readonly (readonly [number, number, number])[];
 }
 export interface SitioEdificio {
   /** Where it stands on the plain, and its turn. */
@@ -162,6 +164,18 @@ export class EdificioArbol {
       }
     }
     return out;
+  }
+
+  /**
+   * Whether she is in the tree: on its decks, bridges or stairs, or in a hollow trunk (Berón 2026-12-21: «si entro al
+   * árbol la cosa cambia… el interior del árbol es otra escena y se carga cuando se entra»). Then its rooms are real.
+   */
+  dentro(x: number, z: number, y: number): boolean {
+    const { en, llano } = this.sitio;
+    if (Math.hypot(x - en.x, z - en.z) > llano.r + 4) return false;
+    const { bx, by } = this.aPlano(x, z);
+    if ((this.plano.huecos ?? []).some(([hx, hy, r]) => Math.hypot(bx - hx, by - hy) < r)) return true;
+    return this.apoyos(bx, by).some((a) => a.z > 1.5 && a.z <= y + PASO && y - a.z < 4);
   }
 
   /**

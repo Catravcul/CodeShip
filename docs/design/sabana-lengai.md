@@ -337,6 +337,21 @@ los captadores de B y C, a 148 m, con su trompeta dorada vertical bajo el plato 
 los invernaderos y copas más amarillas (`copa(..., tinte)` en el kit). Pesa 20 + 21 MB. Sigue distinto: la luz de sol
 cálida de la imagen, el jarrón de ramas de B y C (empieza más abajo en la imagen, donde está el caracol), gente y animales.
 
+**Quinta tanda: troncos, cúpula, agua e interiores (2026-12-21).** Berón: «los troncos y ramas se ven muy diferentes y la
+cúpula con el árbol debe sobresalir, se trata de un árbol de agua que genera el lago de la base, el cual debería ser más
+notorio»; «los interiores falsos solo son desde fuera, si entro al árbol… el interior del árbol es otra escena y se carga
+cuando se entra». El tronco de A es ahora un reloj de arena hueco como en la imagen: 20 tallos en dos familias que se
+cruzan cuatro veces entre el suelo y el anillo (celosía con huecos en rombo), cintura de 40 m a 30 m de altura, jarrón tan
+ancho como el anillo a 60 m y abierto hasta el plato del salón, agua turquesa subiendo por dentro. Se entra por el hueco
+entre los tallos a −18° y la escalera sube por dentro del tronco (r 10,5–14,5) hasta el anillo, que queda dentro del jarrón
+(R 20); los puentes salen entre los tallos. B y C, más retorcidos, también con agua dentro. El salón: cristal Ø 66 m y
+46 m de alto, árbol de luz de 40 m. La cascada cae blanca por fuera del tronco (a 26 m del eje) a cuatro estanques que bajan
+hasta el lago a 160 m (llano de 170 m), con cantos rodados. **Interiores**: desde fuera, cada sala de cristal (salón, cuatro
+cápsulas, dos invernaderos, dos colgantes) es una cáscara dentro del cristal que pinta el panorama de la sala tomado en
+Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Al entrar en el árbol
+(`EdificioArbol.dentro`: en sus cubiertas, puentes o escaleras, o en el hueco de A) se carga `matriz-fundacional-interior.glb.gz`
+(3,9 MB) y las cáscaras desaparecen. Pesa 17 + 17 MB por fuera.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el
@@ -392,6 +407,16 @@ manda sobre el Ø copa de la tabla), raíces de contrafuerte más abiertas, tren
 cápsulas de vidrio claro con anillo de coronación y barandilla dorada gruesa, interiores con zócalo, cocinita y plantas,
 invernadero con bancales desbordados y cortinas verdes, comedor con glicinas y vetas cian. La planta ilustrada de S03 no
 cuadra con su tabla de coordenadas (el dossier dice que manda la tabla): se deja la tabla.
+
+**Comedor abierto, torre de escalera y planta de S03** (Berón 2026-12-21, tras ver las vistas: sacar la escalera del
+comedor, pared de madera y cama doble en el interior, y la planta como la dibuja S03, porque «las medidas son orientativas»).
+Los árboles están donde los dibuja la planta: A02 (−39,5, −7,2) al oeste y A03 (35,9, 17,2) al este (antes, la tabla del
+dossier). Del suelo a A01-N1 y de ahí a A01-N2 se sube por una torre propia (`TORRE`: S08 «rampa espiral integrada», una
+columna viva a 17,4 m de A01 hacia 165°, escalera de 2,2 m de ancho, pie mirando al patio) con un rellano a cada cubierta;
+las escaleras de más arriba y las de A02 y A03 siguen alrededor del tronco. El comedor queda abierto como en S12: el estanque
+de luz alrededor del tronco y dos anillos de mesas. Las ramas que sostienen cubiertas y cápsulas salen del tronco por encima
+de la cabeza de quien está en la cubierta de abajo (`arranque`), y sobre el techo del comedor. Interior (S04): pared de madera
+hasta 2,4 m con ventanal sobre las camas, cama doble a la izquierda y cocina a la derecha.
 
 ## Los humanos y su jornada (2026-12-20)
 

@@ -35,10 +35,11 @@ AZUL = (0.1, 0.22, 0.6)  # the solar leaves' cells
 # Tree: its foot, total height, basal radius (Ø 10/8/7 m), crown radius (Ø 46/36/32), visible roots' radius (12/10/9), the
 # fork where its great limbs open (S02: «N03 ramificaciones principales, N04 zona de ramificación superior»), and its
 # winding stair's inner and outer radius (ours: the sheets draw no way up; S08 «rampa espiral integrada, 3–4 m»).
+# Their feet as S03's plan draws them (A02 to the west, A03 to the east, a little north; the table's are only orientative).
 ARBOLES = {
     "A01": dict(c=(0.0, 0.0), H=60.0, rb=5.0, copa=23.0, raiz=12.0, horca=38.0, esc=(5.9, 8.4)),
-    "A02": dict(c=(-46.0, -14.0), H=48.0, rb=4.0, copa=18.0, raiz=10.0, horca=31.0, esc=(4.6, 7.2)),
-    "A03": dict(c=(16.0, 38.0), H=42.0, rb=3.5, copa=16.0, raiz=9.0, horca=24.0, esc=(4.1, 6.7)),
+    "A02": dict(c=(-39.5, -7.2), H=48.0, rb=4.0, copa=18.0, raiz=10.0, horca=31.0, esc=(4.6, 7.2)),
+    "A03": dict(c=(35.9, 17.2), H=42.0, rb=3.5, copa=16.0, raiz=9.0, horca=24.0, esc=(4.1, 6.7)),
 }
 
 # The decks (S03 table «Dimensiones de plataformas»: Ø and useful ring), and what each holds (S12): id: (tree, z, radius, use).
@@ -67,8 +68,8 @@ TIPOS = {
 }
 # The 24 homes (S12's codes V01–V24, on the decks it gives) and the other domes: id: (deck, plan angle from its tree, type).
 MODULOS = {
-    "V01": ("A01-N1", 15, "compacta"), "V02": ("A01-N1", 128, "estandar"), "V03": ("A01-N1", 285, "estandar"),
-    "V04": ("A01-N2", 20, "estandar"), "V05": ("A01-N2", 140, "amplia"), "V06": ("A01-N2", 238, "compacta"),
+    "V01": ("A01-N1", 70, "compacta"), "V02": ("A01-N1", 130, "estandar"), "V03": ("A01-N1", 295, "estandar"),
+    "V04": ("A01-N2", 65, "estandar"), "V05": ("A01-N2", 125, "amplia"), "V06": ("A01-N2", 225, "compacta"),
     "inv-A01": ("A01-N2", 300, "invernadero"),
     "V07": ("A01-N3", 30, "estandar"), "V08": ("A01-N3", 150, "amplia"), "V09": ("A01-N3", 270, "estandar"),
     "V10": ("A01-N4", 330, "especial"), "V11": ("A01-N4", 90, "amplia"), "V12": ("A01-N4", 210, "estandar"),
@@ -77,7 +78,7 @@ MODULOS = {
     "V17": ("A02-N2", 90, "compacta"), "V18": ("A02-N2", 155, "estandar"), "V19": ("A02-N2", 320, "amplia"),
     "inv-A02": ("A02-N2", 240, "invernadero-g"),
     "V20": ("A02-N3", 200, "especial"), "V21": ("A02-N3", 80, "amplia"), "V22": ("A02-N3", 320, "estandar"),
-    "V23": ("A03-N2", 175, "amplia"), "V24": ("A03-N2", 330, "compacta"),
+    "V23": ("A03-N2", 160, "amplia"), "V24": ("A03-N2", 330, "compacta"),
     "crianza": ("A03-N2", 80, "crianza"),
 }
 # The dining hall's glass ring on A01-N1 (S12 «comedor comunitario» round the glowing trunk): its radius and height.
@@ -158,9 +159,7 @@ def modulo(i):
 
 # (the deck it arrives at, tree, from z, to z, its start (plan degrees; None: 30° past where the one before arrived), slope)
 _ESCALERAS = [
-    ("A01-N1", "A01", 0.0, 19.0, 255, 0.36),
-    ("A01-N2", "A01", 19.0, 27.0, None, 0.3),
-    ("A01-N3", "A01", 27.0, 35.0, None, 0.3),
+    ("A01-N3", "A01", 27.0, 35.0, 232, 0.3),
     ("A01-N4", "A01", 35.0, 43.0, None, 0.3),
     ("A02-N2", "A02", 19.0, 27.0, 60, 0.3),
     ("A02-N3", "A02", 27.0, 35.0, None, 0.3),
@@ -179,20 +178,57 @@ def _cadena():
     return out
 
 
-CARACOLES = _cadena()
+# S08 «movilidad vertical, rampa espiral integrada» (Berón 2026-12-21: the dining hall open like S12, so the stair leaves
+# it): a tower of its own beside A01, a living column with the stair winding round it, from the ground to A01-N1 and on to
+# A01-N2, each reached by a short landing bridge. Plan angle and distance from A01, the stair's radii.
+TORRE = (RAD(165), 17.4, 0.8, 3.0)
+TORRE_C = Vector((17.4 * math.cos(TORRE[0]), 17.4 * math.sin(TORRE[0]), 0))
+# (deck reached, from z, to z, turns: whole, so its landings face A01; from the ground, its foot facing the yard)
+_TORRE = [("A01-N1", 0.0, 19.0, 7.125), ("A01-N2", 19.0, 27.0, 3.0)]
+
+
+def _torre():
+    fin = TORRE[0] + math.pi + 0.06  # every landing faces A01 (its bridge lands just before the flight's end)
+    return [(k, "A01", z0, z1, TORRE[2], TORRE[3], v, fin) for k, z0, z1, v in _TORRE]
+
+
+CARACOLES = _cadena() + _torre()
+EN_TORRE = {k for k, *_ in _TORRE}
+
+
+def centro_caracol(k):
+    if k in EN_TORRE:
+        return TORRE_C.copy()
+    t = next(c[1] for c in CARACOLES if c[0] == k)
+    return Vector((*ARBOLES[t]["c"], 0))
+
+
+def rellanos():
+    """The tower's landing bridges: (deck, its end on the deck, its end at the stair's middle line)."""
+    out = []
+    for k, z0, z1, v in _TORRE:
+        t, z, R, uso = PISOS[k]
+        out.append((k, Vector((*ARBOLES[t]["c"], z + PISO_M)) + polar(R - 0.6, TORRE[0]), TORRE_C + polar((TORRE[2] + TORRE[3]) / 2, TORRE[0] + math.pi, z + PISO_M)))
+    return out
+
+
+ANCHO_RELLANO = 2.4
 CORTE_ARCO = RAD(40)
 
 
 def corte_de(k):
     for kk, t, z0, z1, r0, r1, v, fin in CARACOLES:
-        if kk == k:
+        if kk == k and k not in EN_TORRE:
             return (r0 - 0.2, r1 + 0.3, fin - CORTE_ARCO, fin)
     return None
 
 
 def hueco_de(k):
-    t = PISOS[k][0]
-    return ARBOLES[t]["esc"][0] - 0.2
+    """The well round the trunk: wide enough for its winding stair, or (no stair through it) just round the bark."""
+    t, z, R, uso = PISOS[k]
+    if any(c[1] == t and c[0] not in EN_TORRE and z in (c[2], c[3]) for c in CARACOLES):
+        return ARBOLES[t]["esc"][0] - 0.2
+    return tronco_r(t, z) + 1.0
 
 
 def rumbos(k):
@@ -203,6 +239,8 @@ def rumbos(k):
         if k in (p, q):
             a, b = centro_piso(k), centro_piso(q if k == p else p)
             out.append((math.atan2(b.y - a.y, b.x - a.x), (ANCHO_PUENTE / 2 + 0.4) / R))
+    if k in EN_TORRE:
+        out.append((TORRE[0], (ANCHO_RELLANO / 2 + 0.4) / R))
     return out
 
 
@@ -231,6 +269,14 @@ def z_ramas(t):
     return max(ARBOLES[t]["horca"] - 3, max(z for tt, z, R, uso in PISOS.values() if tt == t) + 4.0)
 
 
+def arranque(t, z, bajo):
+    """Where the limbs that carry a deck's ring or a dome at height z leave the trunk: `bajo` metres under it, over the heads
+    of whoever stands on the deck below; over the dining hall's roof, just under the deck."""
+    if any(tt == t and uso == "comedor" and abs(zz + 8.0 - z) < 0.1 for tt, zz, R, uso in PISOS.values()):
+        return z - 1.8
+    return z - bajo
+
+
 def arbol_res(m, t):
     """A great fig-baobab as S02 draws it: a fluted trunk flaring into buttress roots over its 12/10/9 m, opening at its
     fork into primary limbs (Ø 3–4 m) that rise and spread into a wide umbrella of lobed crowns; under each deck its
@@ -257,7 +303,7 @@ def arbol_res(m, t):
             gs.append(rb * k_ * 0.27)
         rama(m, pts, gs, 9, nivel=(0, 1))
     # Buttress roots out to the visible root radius (the stair's foot is kept clear on A01).
-    libre = (RAD(225), RAD(385)) if t == "A01" else None  # under the first turn of the stair from the ground
+    libre = (RAD(150), RAD(275)) if t == "A01" else None  # low along the walk from the yard round to the stair tower
     n = 16 if t == "A01" else 13
     for i in range(n):
         a = TAU * i / n + m.rng.uniform(-0.12, 0.12)
@@ -322,8 +368,9 @@ def arbol_res(m, t):
         nb = 10 if R > 13 else 8
         for i in range(nb):
             a = TAU * (i + 0.5) / nb
-            p = eje(t, z - 3.5)  # S03 «sección de plataforma»: the ribs fan out from just under the deck (not through the hall below)
-            r = tronco_r(t, z - 3.5)
+            za = arranque(t, z, 3.5)  # S03 «sección de plataforma»: the ribs fan out from just under the deck (not through the room below)
+            p = eje(t, za)
+            r = tronco_r(t, za)
             q = Vector((*A["c"], z - GRUESO)) + polar(R * 0.88, a)
             d = q - p
             g = 0.75 if R > 13 else 0.6
@@ -336,10 +383,11 @@ def arbol_res(m, t):
             continue
         z = c.z
         for s in (-1, 1):
-            p = eje(t, z - 9)
+            za = arranque(t, z, 4.5)  # over the heads on the deck below (and over the dining hall's roof)
+            p = eje(t, za)
             q = c + polar(rp * 0.45, a + s * 1.2, -GRUESO - 0.2)
             d = q - p
-            rama(m, [p + polar(tronco_r(t, z - 9) * 0.8, a), p + Vector((d.x * 0.35, d.y * 0.35, d.z * 0.6)), p + Vector((d.x * 0.75, d.y * 0.75, d.z * 0.95)), q], [1.0, 0.8, 0.6, 0.45], 8, nivel=(0, 1))
+            rama(m, [p + polar(tronco_r(t, za) * 0.8, a), p + Vector((d.x * 0.35, d.y * 0.35, d.z * 0.6)), p + Vector((d.x * 0.75, d.y * 0.75, d.z * 0.95)), q], [1.0, 0.8, 0.6, 0.45], 8, nivel=(0, 1))
     # Ivy and wisteria on the bark, ferns at the foot.
     for i in range(round(hz * rb * 1.6)):
         z, a = hz * m.rng.random() ** 1.1, TAU * m.rng.random()
@@ -423,7 +471,7 @@ def escalera(m, k):
     """The winding stair that arrives at deck k: treads between its radii, honey-gold strings, railings both sides and its
     brackets to the trunk."""
     kk, t, z0, z1, r0, r1, v, fin = next(c for c in CARACOLES if c[0] == k)
-    c = Vector((*ARBOLES[t]["c"], 0))
+    c = centro_caracol(k)
     a0 = fin - TAU * v
     H = z1 - z0
     n = round(H / 0.17)
@@ -466,15 +514,15 @@ def cocinita(m, rm, a, z):
     """S04 «cocina integrada»: a short counter along the wall with its hob and shelf."""
     p = polar(rm - 1.0, a, z)
     with m.con(giro(a + math.pi / 2, p)):
-        caja(m, (0, 0, 0.45), (2.0, 0.6, 0.9), MADERA, m.var(NOGAL))
+        caja(m, (0, 0, 0.45), (2.0, 0.6, 0.9), MADERA, m.var((1.3, 1.02, 0.64)))  # S04: light honey cabinets
         caja(m, (0, 0, 0.92), (2.1, 0.66, 0.05), PIEDRA, (0.9, 0.88, 0.82))
         for x in (-0.5, -0.1):
             torno(m, (x, 0, 0.95), [(0.1, 0), (0.1, 0.01)], 10, METAL, (0.2, 0.2, 0.2))
         caja(m, (0.55, 0.0, 0.95), (0.4, 0.3, 0.04), METAL, (0.8, 0.8, 0.8))
-        caja(m, (0, 0.25, 1.7), (1.8, 0.3, 0.04), MADERA, m.var(NOGAL))
+        caja(m, (0, 0.25, 1.7), (1.8, 0.3, 0.04), MADERA, m.var((1.3, 1.02, 0.64)))
         # S04's kitchen wall: upper cabinets and an open shelf with jars and plants over the counter, a tall unit beside it
-        caja(m, (0, 0.2, 2.15), (2.0, 0.35, 0.6), MADERA, m.var((0.86, 0.66, 0.4)))
-        caja(m, (1.35, 0.05, 1.0), (0.65, 0.6, 2.0), MADERA, m.var((0.86, 0.66, 0.4)))
+        caja(m, (0, 0.2, 2.15), (2.0, 0.35, 0.6), MADERA, m.var((1.3, 1.02, 0.64)))
+        caja(m, (1.35, 0.05, 1.0), (0.65, 0.6, 2.0), MADERA, m.var((1.3, 1.02, 0.64)))
         for x in (-0.7, -0.2, 0.3, 0.75):
             torno(m, (x, 0.25, 1.74), [(0.07, 0), (0.08, 0.14), (0.05, 0.2)], 8, VIDRIO, (0.7, 0.9, 0.8))
         maceta(m, (-0.85, 0.0, 0.95), 0.55, 12)
@@ -493,9 +541,9 @@ def interior(m, i, camas):
     beds = TIPOS[tipo][2]
     n = len(beds)
     for j, (w, spots) in enumerate(beds):
-        b = fondo + (j - (n - 1) / 2) * (RAD(46) if rm > 4 else 0)
+        b = fondo + (RAD(45 + 50 * j) if rm > 4 else 0)  # S04: the double bed to the left of the window, any other beside it
         q = c + polar(rm - 2.5, b)
-        cama(m, Vector((q.x, q.y, z)), b, w, CANTO, (0.9, 0.84, 0.7))  # S04: white bedding, a beige throw
+        cama(m, Vector((q.x, q.y, z)), b, w, CANTO, (0.9, 0.84, 0.7), base=(1.0, 0.76, 0.48))  # S04: white bedding, a beige throw, a light wood frame
         lado = polar(1, b + math.pi / 2)
         for s in range(spots):
             off = (s - (spots - 1) / 2) * 0.62
@@ -506,11 +554,11 @@ def interior(m, i, camas):
             bano(m, rm, ad, z)
             if rm > 5:
                 sofa(m, (0, 0, 0), rm - 1.2, ad + RAD(55), ad + RAD(100), z, 3)
-        mesa_redonda(m, mesa_c, 0.55, 0, 0.5)
+        mesa_redonda(m, mesa_c, 0.55, 0, 0.5, encima=lambda m: maceta(m, (0, 0, 0), 0.45))  # S04: a plant on the low table
         for j in range(4):
             puf(m, mesa_c + polar(0.95, ad + RAD(45) + j * TAU / 4), 0.34, m.var((0.5, 0.6, 0.28) if j % 2 else (0.85, 0.52, 0.22), 0.1))
         with m.con(Matrix.Translation((c.x, c.y, 0))):
-            cocinita(m, rm, ad + RAD(-120) if rm > 5 else ad + RAD(-105), z)
+            cocinita(m, rm, ad + RAD(120) if rm > 5 else ad + RAD(105), z)  # S04: the kitchen to the right
             if rm > 5:
                 estanteria(m, polar(rm - 0.6, ad + RAD(140), z), ad + RAD(140) + math.pi, 1.2, 1.9, 0.36, 5)
             for s in (-1, 1):
@@ -523,15 +571,21 @@ def interior(m, i, camas):
     with m.con(Matrix.Translation((c.x, c.y, 0))):
         # S04: a wooden wainscot round the glass, open at the door; potted plants round the room and green hanging from
         # the ribs' ring; the light comes from the glass and the crown's oculus (no hanging lantern)
-        o = RAD(28)
-        arco_macizo(m, rm - 0.35, rm - 0.15, z, z + 1.05, ad + o, ad + TAU - o, 36, COLOR, m.var((0.95, 0.76, 0.5), 0.04))  # light honey wood
-        arco_macizo(m, rm - 0.42, rm - 0.1, z + 1.05, z + 1.12, ad + o, ad + TAU - o, 36, COLOR, CANTO)
+        # S04's room: a honey-wood wall up to the dome's springing (2.4 m), open at the door and at the big window over the
+        # beds' wall; a shelf on top of it.
+        o, vent = RAD(28), RAD(22)
+        for a0_, a1_ in ((ad + o, ad + math.pi - vent), (ad + math.pi + vent, ad + TAU - o)):
+            arco_macizo(m, rm - 0.35, rm - 0.15, z, z + 2.4, a0_, a1_, 24, MADERA, m.var((1.55, 1.25, 0.85), 0.04))  # honey wood boards
+            arco_macizo(m, rm - 0.62, rm - 0.1, z + 2.4, z + 2.48, a0_, a1_, 24, COLOR, CANTO)
+        arco_macizo(m, rm - 0.35, rm - 0.15, z, z + 0.7, ad + math.pi - vent, ad + math.pi + vent, 8, MADERA, m.var((1.55, 1.25, 0.85), 0.04))  # the window's sill
+        if rm > 4:
+            maceta(m, polar(rm - 0.9, fondo + RAD(28), z), 1.5)  # S04: a big fern between the window and the bed
         for b in (RAD(80), RAD(170), RAD(250), RAD(310)):
             maceta(m, polar(rm - 0.75, ad + b, z), 1.1 if rm > 4 else 0.8)
-        for j in range(14):
-            b = ad + TAU * (j + 0.5) / 14
-            ramo(m, polar(rm * 0.62, b, z + h * 0.78), polar(1, b, -0.6), 0.7, mat=HIEDRA)
-            colgante(m, polar(rm * 0.62, b + 0.1, z + h * 0.76), m.rng.uniform(0.6, 1.4), 0.35)
+        for j in range(24):  # S04: a ring of green hanging from the ribs over the room
+            b = ad + TAU * (j + 0.5) / 24
+            ramo(m, polar(rm * 0.62, b, z + h * 0.78), polar(1, b, -0.6), 0.9, mat=HIEDRA)
+            colgante(m, polar(rm * 0.62, b + 0.1, z + h * 0.76), m.rng.uniform(0.8, 1.8), 0.45)
 
 
 def pod(m, i, camas):
@@ -555,7 +609,7 @@ def pod(m, i, camas):
         nr = 8 if rm < 7 else 10
         for j in range(nr):
             b = a + math.pi + TAU * (j + 0.5) / nr
-            tubo(m, [polar((rm + 0.22) * max(0.0, math.cos(u * math.pi / 2)) ** 0.7 + rm * 0.16 * (u > 0.97), b, z + 0.1 + (h + 0.15) * math.sin(min(u, 0.97) * math.pi / 2)) for u in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97)], 0.15 + 0.01 * rm, COLOR, 7, col=CANTO)  # standing proud of the glass
+            tubo(m, [polar((rm + 0.22) * max(0.0, math.cos(u * math.pi / 2)) ** 0.7 + rm * 0.16 * (u > 0.97), b, z + 0.1 + (h + 0.15) * math.sin(min(u, 0.97) * math.pi / 2)) for u in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97)], 0.2 + 0.012 * rm, COLOR, 7, col=(0.92, 0.62, 0.26))  # standing proud of the glass, deep gold
         anillo(m, [(rm - 0.15, z), (rm + 0.35, z), (rm + 0.35, z + 0.45), (rm - 0.15, z + 0.45)], 40, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(rm + 0.35, z + 0.2), (rm + 0.42, z + 0.24), (rm + 0.35, z + 0.28)], 40, METAL, ORO, nivel=(0, 1))
         # The ventilation crown (S04 «cúpula superior biológica, nodo de ventilación y luz»).
@@ -644,6 +698,15 @@ def crianza(m, i):
 # ── What each deck holds (S12) ──────────────────────────────────────────────────────────────────────────────────────
 
 
+def vajilla(m):
+    """S12's blue table setting: six plates with their glasses round a blue jug (z = 0 is the table top)."""
+    for s in range(6):
+        u = TAU * s / 6
+        torno(m, polar(0.58, u), [(0.13, 0), (0.15, 0.015), (0.0, 0.016)], 12, METAL, (0.25, 0.45, 0.95))
+        torno(m, polar(0.42, u + 0.35), [(0.03, 0), (0.035, 0.1), (0.0, 0.1)], 8, VIDRIO, (0.5, 0.75, 1.0))
+    torno(m, (0, 0, 0), [(0.08, 0), (0.12, 0.12), (0.06, 0.26), (0.08, 0.3), (0.0, 0.3)], 12, METAL, (0.2, 0.4, 0.9))
+
+
 def comedor(m, k, asientos):
     """S12 «comedor comunitario (A01-N1)»: a ring hall of arched glass round the glowing trunk under a planted roof, round
     tables with their chairs, the serving counter, lanterns; asientos gathers each chair (plan point, plan angle it faces)."""
@@ -669,49 +732,67 @@ def comedor(m, k, asientos):
     nivelar(m, bb, (0, 1, 2))
     for i in range(n):
         p = c + polar(Rv, i * g, z1)
-        barra(m, p, p + Z * hh, rect(0.32, 0.4), COLOR, CANTO, testa=False)
-    ri = ARBOLES[t]["esc"][1] + 0.4
+        barra(m, p, p + Z * hh, rect(0.5, 0.6), COLOR, CANTO, testa=False)  # S12: thick living columns between the arches
+        enredadera(m, p + polar(0.3, i * g + math.pi), p + polar(0.3, i * g + math.pi, hh - 0.6), 0.32, 2.5, 0.6, 0.2)
+        b_ = i * g  # S12: each column opens into an arch that curves up into the vault, like a tree's limb
+        tubo(m, [c + polar(Rv - 0.3, b_, z1 + hh - 2.8), c + polar(Rv - 0.9, b_, z1 + hh - 1.5), c + polar(Rv - 2.4, b_, z1 + hh - 0.95)], 0.26, COLOR, 6, col=CANTO)
+    ri = hueco_de(k) + 0.3  # S12: an open hall, the vault from the glass in to the glowing trunk (the stair is in its tower)
+    rv = tronco_r(t, z1) + 0.15  # the glowing sleeve round the trunk
     with m.con(Matrix.Translation((c.x, c.y, 0))):
         anillo(m, [(Rv - 0.2, z1), (Rv + 0.25, z1), (Rv + 0.25, z1 + 0.35), (Rv - 0.2, z1 + 0.35)], n * 3, METAL, ORO, nivel=(0, 1, 2))
-        anillo(m, [(ri, z1 + hh + 0.3), (Rv + 1.0, z1 + hh + 0.3), (Rv + 1.0, z1 + hh - 0.3), (Rv - 0.3, z1 + hh - 0.8), (ri, z1 + hh - 0.8)], n * 3, COLOR, CANTO, nivel=(0, 1, 2))
+        anillo(m, [(ri, z1 + hh + 0.3), (Rv + 1.0, z1 + hh + 0.3), (Rv + 1.0, z1 + hh - 0.3), (Rv - 0.3, z1 + hh - 0.8), (ri, z1 + hh - 0.8)], n * 3, MADERA, (1.0, 0.72, 0.42), nivel=(0, 1, 2))  # S12: the warm wooden vault
+        anillo(m, [(ri, z1 + hh - 0.8), (ri + 1.6, z1 + hh - 0.8), (ri + 1.6, z1 + hh - 0.95), (ri, z1 + hh - 0.95)], 48, METAL, (0.9, 0.6, 0.25), nivel=(0, 1))  # its gold ring round the trunk
         anillo(m, [(ri + 0.2, z1 + hh + 0.32), (Rv + 0.7, z1 + hh + 0.32), (Rv + 0.7, z1 + hh + 0.5), (ri + 0.2, z1 + hh + 0.5)], n * 3, MUSGO, (0.8, 0.9, 0.7), nivel=(0, 1, 2))
     for i in range(n):  # the ceiling's radial ribs, from each post in to the stair's ring (S12's vault)
         b = i * g
         viga(m, c + polar(Rv - 0.2, b, z1 + hh - 0.9), c + polar(ri + 0.1, b, z1 + hh - 0.85), 0.22, 0.3, mat=COLOR, col=CANTO, testa=False)
-        if i % 2 == 0:  # S12: purple wisteria down the arches' posts
+        if True:  # S12: purple wisteria down every arch's post
             for j in range(10):
                 ramo(m, c + polar(Rv - 0.8, b + 0.06, z1 + hh - 0.9 - 0.3 * j), polar(1, b, -0.3), 0.7 - 0.04 * j, mat=GLICINA)
         # the luminous tree's veins spreading over the vault from the trunk (S12: its glowing branches on the ceiling)
         q0 = eje(t, z1 + hh - 1.2) + polar(tronco_r(t, z1 + hh - 1.2), b)
-        tubo(m, [q0, c + polar(ri - 0.3, b + 0.05, z1 + hh - 0.9), c + polar((ri + Rv) / 2, b + 0.1, z1 + hh - 0.95), c + polar(Rv - 0.8, b + 0.04, z1 + hh - 1.0)], 0.1, CIAN, 5, col=(0.75, 1, 1))
+        tubo(m, [q0, c + polar(ri - 0.3, b + 0.05, z1 + hh - 0.9), c + polar((ri + Rv) / 2, b + 0.1, z1 + hh - 0.95), c + polar(Rv - 0.8, b + 0.04, z1 + hh - 1.0)], 0.06, CIAN, 5, col=(0.75, 1, 1))
+        tubo(m, [eje(t, z1 + hh - 2.4) + polar(rv, b), eje(t, z1 + hh - 1.3) + polar(rv + 0.5, b + 0.03), c + polar(ri + 0.6, b + 0.05, z1 + hh - 0.92)], 0.22, CIAN, 6, col=(0.85, 1, 1))  # the tree of light branching into the vault
     for i in range(round(Rv * 4)):
         a, r = m.rng.random() * TAU, m.rng.uniform(ri + 0.6, Rv + 0.6)
         e = m.rng.uniform(0.6, 1.3)
         mata(m, c + polar(r, a, z1 + hh + 0.55), (e, e, e * 0.8), 10, 0.85)
     # The glowing veins of the trunk inside the hall (S12: «el árbol luminoso»).
-    for i in range(18):  # S12: the whole trunk glows inside the hall
-        b = TAU * i / 18
-        pts = [eje(t, z1 + 0.3 + (hh - 0.3) * j / 8) + polar(tronco_r(t, z1 + (hh - 0.3) * j / 8) * 1.04, b + 0.12 * math.sin(j * 1.4 + i)) for j in range(9)]
-        tubo(m, pts, 0.2, CIAN, 5, col=(0.75, 1, 1))
-    # Tables in a ring between the stair and the glass, keeping the doorways clear.
-    rt = (ARBOLES[t]["esc"][1] + Rv) / 2 + 0.1
-    puertas_a = [(h_, (1.6 + 1.5) / rt) for h_, w_ in rumbos(k) + pods_de(k)]
+    # S12: the trunk itself glows white-blue inside the hall, veined with light
+    tubo(m, [eje(t, z1 - 0.2 + (hh + 0.2) * j / 6) for j in range(7)], rv, CIAN, 28, col=(0.8, 0.95, 1.0))  # S12: white-blue, not cyan
+    for i in range(36):
+        b = TAU * i / 36
+        pts = [eje(t, z1 + 0.3 + (hh - 0.3) * j / 8) + polar(rv + 0.03, b + 0.05 * math.sin(j * 1.4 + i)) for j in range(9)]
+        tubo(m, pts, 0.07, CIAN, 4, col=(0.95, 1, 1))
+    # S12: the pool of light round the trunk, its gold rim and glowing water.
+    h0 = hueco_de(k)
+    with m.con(Matrix.Translation((c.x, c.y, 0))):
+        anillo(m, [(h0, z1), (h0 + 0.75, z1), (h0 + 0.75, z1 + 0.65), (h0 + 0.6, z1 + 0.7), (h0 + 0.6, z1 + 0.45), (h0, z1 + 0.45)], 48, COLOR, CANTO, nivel=(0, 1, 2))
+        anillo(m, [(rv - 0.05, z1 + 0.5), (h0 + 0.6, z1 + 0.5), (h0 + 0.6, z1 + 0.52), (rv - 0.05, z1 + 0.52)], 48, CIAN, (0.55, 0.95, 1.0), nivel=(0, 1))
+    # S12: big round tables for six in a ring between the pool and the glass, keeping the doorways clear.
+    rt = (h0 + 0.75 + Rv) / 2
+    puertas_a = [(h_, (1.6 + 1.9) / rt) for h_, w_ in rumbos(k) + pods_de(k)]
+    with m.con(Matrix.Translation((c.x, c.y, 0))):  # S12: a pale stone floor, its paths radiating from the pool to the doors
+        anillo(m, [(h0 + 0.75, z1 + 0.01), (Rv - 0.2, z1 + 0.01), (Rv - 0.2, z1 + 0.03), (h0 + 0.75, z1 + 0.03)], 72, PIEDRA, (1.0, 0.93, 0.8), nivel=(0, 1))
+        for h_, w_ in rumbos(k) + pods_de(k):
+            for e in (-1, 1):
+                viga(m, polar(h0 + 0.8, h_ + e * 0.9 / (h0 + 0.8), z1 + 0.035), polar(Rv - 0.3, h_ + e * 0.9 / (Rv - 0.3), z1 + 0.035), 0.12, 0.01, mat=PIEDRA, col=(0.62, 0.55, 0.45), testa=False)
     mesas = []
-    for i in range(30):
-        b = TAU * i / 30
-        if abierto(b, puertas_a) and all(abs((b - o + math.pi) % TAU - math.pi) > 3.0 / rt for o in mesas):
+    for i in range(36):
+        b = TAU * i / 36
+        if abierto(b, puertas_a) and all(abs((b - o + math.pi) % TAU - math.pi) > 3.1 / rt for o in mesas):
             mesas.append(b)
     for b in mesas:
         p = c + polar(rt, b, z1)
-        mesa_redonda(m, p, 0.55, 0, 0.75)
-        for s in range(3):
-            u = b + math.pi / 2 + s * TAU / 3
-            sp = p + polar(0.95, u)
-            silla(m, sp, u + math.pi)
+        mesa_redonda(m, p, 0.85, 0, 0.75, encima=vajilla)
+        for s in range(6):
+            u = b + s * TAU / 6
+            sp = p + polar(1.25, u)
+            silla(m, sp, u + math.pi, tela=(0.95, 0.72, 0.28))  # S12: gold-cushioned chairs
             asientos.append((k, sp.x, sp.y, z1, u + math.pi))
     with m.con(Matrix.Translation((c.x, c.y, 0))):
-        for i in range(8):
-            lampara(m, polar(rt, TAU * (i + 0.5) / 8 + 0.18 + 0.4, z1 + hh - 1.3), 0.32, 0.9)
+        for b in mesas:  # a lantern over each table
+            lampara(m, polar(rt, b, z1 + hh - 1.4), 0.32, 0.9)
 
 
 def mobiliario(m, k, asientos):
@@ -942,12 +1023,45 @@ def g_puentes(m):
         puente(m, *extremos(p, q))
 
 
+def rellano(m, p, q):
+    """A short flat landing bridge from a deck to the stair tower: boards on two gold girders, railings both sides."""
+    d = q - p
+    u = d.normalized()
+    lado = Vector((-u.y, u.x, 0)).normalized()
+    w = ANCHO_RELLANO
+    p, q = p - u * 0.3, q + u * 0.2
+    vs = [p - lado * w / 2, q - lado * w / 2, q + lado * w / 2, p + lado * w / 2]
+    m.add(vs + [v - Z * 0.14 for v in vs], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (2, 6, 7, 3)], MADERA, m.var(), nivel=(0, 1))
+    for s_ in (-1, 1):
+        viga(m, p + lado * (s_ * (w / 2 + 0.05)) - Z * 0.35, q + lado * (s_ * (w / 2 + 0.05)) - Z * 0.35, 0.2, 0.42, mat=COLOR, col=CANTO, testa=False)
+        pretil(m, [p.lerp(q, f / 6) + lado * (s_ * (w / 2 - 0.12)) + Z * 0.02 for f in range(1, 6)], 99)
+
+
+def torre(m):
+    """S08 «rampa espiral integrada»: a living column with the stair winding round it from the ground to A01-N1 and on to
+    A01-N2, its landing bridges to both decks, ivy up the column and a small crown on top."""
+    c = TORRE_C
+    _rama(m, [c - Z, c + Z * 6, c + Z * 14, c + Z * 22, c + Z * 29.5], [0.75, 0.72, 0.68, 0.64, 0.55], 14, FICUS, m.var(CORTEZA_CLARA, 0.05), lobulos=5, hondo=0.12)
+    for i in range(7):
+        a = TAU * (i + 0.3) / 7
+        _rama(m, [c + polar(0.5, a, 1.8), c + polar(0.75, a + 0.1, 0.35), c + polar(2.6, a + 0.2, -0.6)], [0.3, 0.24, 0.1], 7, FICUS, m.var(CORTEZA_CLARA, 0.05))
+    for k in EN_TORRE:
+        escalera(m, k)
+    for k, p, q in rellanos():
+        rellano(m, p, q)
+    enredadera(m, c, c + Z * 28.5, 0.72, 5, 0.5, 0.35)
+    copa(m, c + Z * 31.0, (3.6, 3.6, 1.7), 50, 1.8, ACACIA, 0.28)
+    for j in range(8):
+        colgante(m, c + polar(m.rng.uniform(1.5, 3.2), TAU * j / 8, 30.0), m.rng.uniform(1.0, 2.5), 0.6)
+
+
 GRUPOS = {
     "arbolA01": (g_arbol("A01"), (0, 0, 30)),
-    "arbolA02": (g_arbol("A02"), (-46, -14, 24)),
-    "arbolA03": (g_arbol("A03"), (16, 38, 21)),
+    "arbolA02": (g_arbol("A02"), (*ARBOLES["A02"]["c"][:2], 24)),
+    "arbolA03": (g_arbol("A03"), (*ARBOLES["A03"]["c"][:2], 21)),
     **{k: (g_piso(k), tuple(centro_piso(k))) for k in PISOS},
     "puentes": (g_puentes, (-10, 8, 22)),
+    "torre": (torre, (TORRE_C.x, TORRE_C.y, 14)),
     "agua": (agua, (10, -6, 20)),
 }
 
@@ -991,14 +1105,17 @@ def escribir_plano(ruta, mallas):
     for p, q in PUENTES:
         a, b = extremos(p, q)
         L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(ANCHO_PUENTE)}, cae: {num(-ARCO_PUENTE)} }},")
+    for k, a, b in rellanos():
+        L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(ANCHO_RELLANO)}, cae: 0 }}, // rellano de la torre")
     L += ["  ],", "  caracoles: ["]
     for k, t, z0, z1, r0, r1, v, fin in CARACOLES:
-        x, y = ARBOLES[t]["c"]
+        x, y = centro_caracol(k).to_2d()
         L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0 + (PISO_M if z0 else 0))}, z1: {num(z1 + PISO_M)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
     RS = 80
     L += ["  ],", f'  suelo: {{ r: {RS}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, RS, 0, 0.5)}" }},', "  troncos: ["]
     for t, A in ARBOLES.items():
         L.append(f"    [{num(*A['c'], A['raiz'])}], // {t}")
+    L.append(f"    [{num(TORRE_C.x, TORRE_C.y, TORRE[3] + 0.6)}], // la torre de la escalera")
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_RESIDENCIAS = ["]
     for g, (_, c) in GRUPOS.items():
         L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
@@ -1023,16 +1140,17 @@ VISTAS = {
     # One tree at a time (render it with only its groups): the sheet's elevation is not a projection of the three (the
     # dossier: «la tabla de coordenadas es más fiable que la planta ilustrada»), so each tree against its own drawing,
     # cropped by its labels (its Ø across, its height up), not by its pixels.
-    "frontal-A02": ("S03", (0, -1, 0), (297, 164, 583, 352), (50, 54), (-46, -14, 25)),
+    "frontal-A02": ("S03", (0, -1, 0), (297, 164, 583, 352), (50, 54), (-39.5, -7.2, 25)),
     "frontal-A01": ("S03", (0, -1, 0), (498, 119, 886, 350), (60, 66), (0, 0, 31)),
-    "frontal-A03": ("S03", (0, -1, 0), (831, 184, 1076, 352), (40, 48), (16, 38, 22)),
+    "frontal-A03": ("S03", (0, -1, 0), (831, 184, 1076, 352), (40, 48), (35.9, 17.2, 22)),
     "seccion": ("S03", (-1, 0, 0), (1185, 400, 1530, 712), (53, 48), (0, 0, 23.5)),  # its levels: 6.5 px/m, the ground at 709
-    # the decks from above, without the crowns (SIN_COPA=1): the sheet's plan is drawn, its coordinates are the table's
-    "superior": ("S03", (0, 0, 1), (330, 575, 745, 725), (150, 116), (-15, 12, 0)),
-    "modulo": ("S04", "persp", (720, 268, 1030, 492), (31, 22.4), (17.2, 6.3, 28.8), (28.0, 10.2, 30.2), 30),  # from outside, radially, the pod filling the frame
-    "interior": ("S04", "persp", (585, 826, 912, 1012), (32.7, 18.6), (18.8, 6.8, 28.6), (14.0, 5.1, 28.45), 18),  # at the door, eyes at 1.4 m, the horizon near the middle
-    "comedor": ("S12", "persp", (277, 696, 536, 866), (25.9, 17), (-2.23, -8.31, 20.6), (-10.73, -1.89, 20.7), 16),  # along the ring of tables (the stair takes the middle)
-    "invernadero": ("S12", "persp", (543, 696, 792, 866), (24.9, 17), (-55.85, -31.06, 28.3), (-52.35, -25.0, 28.6), 15),
+    # the decks from above, without the crowns (SIN_COPA=1); the trees stand where this plan draws them (Berón 2026-12-21:
+    # «las medidas son orientativas, lo importante es que en la captura se vean iguales»), not at the dossier table's
+    "superior": ("S03", (0, 0, 1), (330, 575, 745, 725), (141, 109), (3.7, 1.4, 0)),
+    "modulo": ("S04", "persp", (720, 268, 1030, 492), (31, 22.4), (7.73, 16.59, 28.8), (12.61, 26.98, 30.2), 30),  # from outside, radially, the pod filling the frame
+    "interior": ("S04", "persp", (585, 826, 912, 1012), (32.7, 18.6), (8.44, 18.12, 28.6), (6.29, 13.51, 28.45), 18),  # at the door, eyes at 1.4 m, the horizon near the middle
+    "comedor": ("S12", "persp", (277, 696, 536, 866), (25.9, 17), (0.0, 0.0, 20.9), (-7.07, 8.43, 21.6), 14),  # from the door aisle across the open hall to the glowing trunk
+    "invernadero": ("S12", "persp", (543, 696, 792, 866), (24.9, 17), (-49.35, -24.26, 28.3), (-45.85, -18.2, 28.6), 15),  # A02-N2 seen from A02's side, shifted with A02 to S03's plan
     "iso": ("dossier-1", "persp", (0, 0, 1536, 1536), (20, 20), (-13, 2, 20), (-10, -86, 8), 28),  # its horizon and A01's foot
 }
 

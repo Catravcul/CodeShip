@@ -17,7 +17,7 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CentroEntrenamiento, Escuela, MatrizFundacional, Residencias } from "./adapters/three/centro-entrenamiento";
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
 import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
-import { SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_MATRIZ, SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
 import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
@@ -224,6 +224,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       centro.frame(solAhora.altura);
       escuela.frame(solAhora.altura);
       matriz.frame(solAhora.altura);
+      matriz.entrar(EDIFICIO_MATRIZ.dentro(paseo.x, paseo.z, paseo.y)); // in the tree, its rooms are real
       residencias.frame(solAhora.altura);
       personas.frame(dt, hora, dia, cam);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.

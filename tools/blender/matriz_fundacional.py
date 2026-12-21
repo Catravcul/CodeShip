@@ -596,7 +596,6 @@ def colgante_de(m, k):
         if abs(vuelta((a0 + a1) / 2 - hacia)) < 0.6:
             continue
         m.add([c + polar(Rv - 0.4, a0, z0), c + polar(Rv - 0.4, a1, z0), c + polar(Rv - 0.4, a1, z0 + alto * 0.5), c + polar(Rv - 0.4, a0, z0 + alto * 0.5)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, (0.98, 0.66, 0.32), fija=True)
-    hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))  # towards the trunk: where one comes in
     if P.get("uso") == "cocina":  # four tables of three round the post, clear of the stair that comes in from the trunk
         for d in (75, 125, 235, 285):
             a = hacia + RAD(d)

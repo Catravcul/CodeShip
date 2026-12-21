@@ -97,6 +97,15 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
   una semiesfera se ve como una mancha. Las ramitas, más apagadas que el tronco, o el brillo las funde.
 - Las costillas de una cúpula tapan lo que hay dentro: en el salón, una de cada dos y un solo aro.
 
+## Interiores contra sus láminas (la Matriz, 2026-12-21)
+
+- Una vista `-corte` (en `CORTE`) es ortográfica con `clip_start` 900: recorta lo que hay delante del eje y enseña la
+  sección como la lámina. Renderiza solo el grupo de la sala (`-- vistas <dir> <vistas> <grupos>`), con `MUESTRAS=4` en
+  los borradores: el salón tarda ~3,5 min, una cápsula ~30 s.
+- `torno` cierra su perfil con tapas: un aro hecho con `torno` es un disco que tapa la sala. Para aros, `anillo`.
+- Los pilares-árbol con arcos apuntados (`pilares_arco`) son el lenguaje común de los interiores de S06 y S11.
+- El blanco luminoso no sale del cian (los colores de vértice no pasan de 1): material propio `savia`.
+
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 
 Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra

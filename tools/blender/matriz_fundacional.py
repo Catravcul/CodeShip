@@ -17,7 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
-from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, cama, estanteria, mesa, mesa_redonda, puesto, silla
+from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, brazo, mostrador, cama, estanteria, holograma, hoja, mesa, mesa_redonda, puesto, silla
 from centro_intelectual import anillo, lampara_cian, nervio, nivelar, pretil
 
 BLANDO.update({PENDON, CIAN, AGUA, INTERIOR})
@@ -25,6 +25,7 @@ TILE.setdefault(AGUA, 4.0)
 TILE.setdefault(CIAN, 1.0)
 TILE.setdefault(METAL, 1.0)
 TILE.setdefault(COLOR, 1.0)
+TILE.setdefault(SAVIA, 1.0)
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "design", "referencias", "matriz-fundacional")
 RAD = math.radians
 CANTO = (0.86, 0.64, 0.34)  # the picture's honey-gold wood of rims and ribs
@@ -462,7 +463,7 @@ def cubierta(m, k, verde=1.0):
                         ramo(m, c + polar(R + 0.5, a + m.rng.uniform(-0.03, 0.03), -1.5 - j * 0.9), polar(1, a, -0.6), 0.9, mat=GLICINA)
 
 
-def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho_puerta=3.0, base=0.9, cada=1):
+def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho_puerta=3.0, base=0.9, cada=1, grueso=None, tinte=(0.82, 0.96, 0.98)):
     """A glass bubble on a deck at z, as the picture's: widest a third of the way up (radius R), narrower at its foot
     (base x R), gold ribs from its foot to the top, gold hoops, a pane in each cell; doorways at the plan angles
     puertas; techo, the radius of an oculus at its top (for a trunk going through)."""
@@ -483,7 +484,7 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
         for t0_, t1_ in zip(tt, tt[1:]):
             if i in pu and t1_ <= tp + 1e-6:
                 continue
-            m.add([P(i * g, t0_), P((i + 1) * g, t0_), P((i + 1) * g, t1_), P(i * g, t1_)], [(0, 1, 2, 3)], VIDRIO, m.var((0.82, 0.96, 0.98), 0.08), fija=True)
+            m.add([P(i * g, t0_), P((i + 1) * g, t0_), P((i + 1) * g, t1_), P(i * g, t1_)], [(0, 1, 2, 3)], VIDRIO, m.var(tinte, 0.08), fija=True)
     nivelar(m, b, (0, 1, 2))
     # its painted inside (Berón: «ver lo que yace dentro de las cúpulas pero sin renderizarlas»): a shell just within the
     # glass on which the game draws the room's panorama; the room itself is only loaded when one goes into the tree
@@ -494,7 +495,7 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
             m.add([S(i * g, t0_), S((i + 1) * g, t0_), S((i + 1) * g, t1_), S(i * g, t1_)], [(0, 1, 2, 3)], INTERIOR, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]], fija=True)
     nivelar(m, b, (0, 1, 2))
     b = len(m.nivel)
-    grueso = 0.12 + 0.006 * R
+    grueso = grueso or 0.12 + 0.006 * R
     for i in range(0, n, cada):  # cada: a rib on every cada-th seam (the hall's big panes)
         tubo(m, [P(i * g, t) for t in tt], grueso, METAL, 5, col=ORO)
     for f in aros:
@@ -516,56 +517,145 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
 
 
 def arbol_de_luz(m, c, z, alto, R):
-    """The round hall's tree of water (the picture's glowing tree, S06 «núcleo del árbol luminoso»), as drawn there: a
-    short trunk flaring into roots over the pool, and a broad round crown (twice as wide as high) of branching veins
-    that end in a net of glowing cells over its dome."""
+    """The round hall's tree of water (the picture's glowing tree; S06 «árbol luminoso central»: «tronco biotecnológico»
+    and «copa energética»): its trunk a column of water with a bright core rising out of the pool, short roots over the
+    pool's rim, and a broad round crown of fine white-blue veins that fills the dome's upper half."""
     c = Vector(c).to_2d().to_3d()
     torno(m, c + Z * z, [(5.2, 0), (5.4, 0.3), (5.4, 0.7), (4.9, 0.75)], 32, COLOR, CANTO)
     torno(m, c + Z * (z + 0.55), [(4.9, 0), (0.01, 0.02)], 32, AGUA, (0.7, 0.95, 1.0))
-    ht = alto * 0.46  # the trunk, to where the crown opens
+    ht = alto * 0.5  # the trunk, to where the crown opens
     Hc = alto - ht  # the crown's height over that
     tronco_ = [c + Vector((0, 0, z + 0.5 + ht * k / 5)) for k in range(6)]
-    rama(m, tronco_, [2.3, 1.7, 1.5, 1.45, 1.5, 1.7], 12, CIAN, (0.55, 0.95, 1.0))
+    torno(m, c + Z * (z + 0.5), [(2.8, 0), (2.4, 1.5), (2.3, ht * 0.5), (2.4, ht), (0.01, ht + 0.6)], 20, VIDRIO, (0.6, 0.9, 1.0))  # the water column
+    rama(m, tronco_, [1.2, 1.0, 0.95, 0.95, 1.0, 1.1], 10, SAVIA, (1, 1, 1))  # its bright core
+    for i in range(10):  # light rising up the column in bands
+        a0 = TAU * i / 10
+        tubo(m, [c + polar(2.0 if i % 2 else 1.55, a0, z + 0.8 + ht * k / 4) for k in range(5)], 0.16 if i % 2 else 0.24, SAVIA, 4, col=(1, 1, 1))
     for i in range(7):  # its roots over the pool's rim
         a = TAU * i / 7 + 0.3
-        rama(m, [c + polar(1.2, a, z + 2.6), c + polar(2.8, a, z + 1.2), c + polar(4.6, a, z + 0.8)], [0.6, 0.4, 0.15], 6, CIAN, (0.6, 1, 1))
+        rama(m, [c + polar(1.2, a, z + 2.0), c + polar(2.8, a, z + 1.0), c + polar(4.6, a, z + 0.8)], [0.4, 0.28, 0.1], 6, SAVIA, (1, 1, 1))
     base = tronco_[-1]
-    # the crown as the picture draws it: limbs fanning out of the trunk's top in three upright planes (so it reads the
-    # same from every side), each forking again and again into fine twigs that end on the crown's round outline
+    # S06's crown: long smooth limbs rising out of the trunk's top and arching out to the glass, each forking twice
+    # into finer ones, all ending on the crown's half-ellipsoid (radii R, Hc) like veins over the dome
     rnd = random.Random(31)
-    tips = []
 
-    def brote(p, ang, plano, largo, r, nivel):
-        d = Vector((math.sin(ang) * math.cos(plano), math.sin(ang) * math.sin(plano), math.cos(ang)))
-        q = p + d * largo
-        # keep it inside the crown's half-ellipsoid
-        v = q - base
-        e = math.sqrt((v.x ** 2 + v.y ** 2) / R ** 2 + max(0.0, v.z) ** 2 / Hc ** 2)
-        if e > 1:
-            q = base + v / e
-        medio = p.lerp(q, 0.5) + Vector((0, 0, largo * 0.08))
-        tubo(m, [p, medio, q], r, CIAN, 5, col=(0.5, 0.85, 0.9) if nivel < 3 else (0.8, 1, 1))
-        if nivel == 0 or e > 0.97:
-            tips.append(q)
-            bola(m, q, max(0.25, r * 1.4), 6, 4, mat=CIAN, col=(0.95, 1, 1))
+    def curva(p, q, sube, n=8):
+        """A smooth bough from p to q, rising sube before it bends out."""
+        c1 = p.lerp(q, 0.3) + Z * sube
+        return [p.lerp(c1, t).lerp(c1.lerp(q, t), t) for t in (i_ / n for i_ in range(n + 1))]
+
+    def punta(az, el, e=1.0):
+        return base + Vector((R * e * math.cos(el) * math.cos(az), R * e * math.cos(el) * math.sin(az), Hc * e * math.sin(el)))
+
+    def bough(p, q, sube, r0, r1, nivel, az, el):
+        pts = curva(p, q, sube)
+        rama(m, pts, [r0 + (r1 - r0) * i_ / (len(pts) - 1) for i_ in range(len(pts))], 6, SAVIA, (1, 1, 1))
+        if nivel == 0:
             return
-        hijos = 2 if nivel < 3 else 3
-        for h in range(hijos):
-            da = (h - (hijos - 1) / 2) * rnd.uniform(0.32, 0.5)
-            brote(q, ang + da * (1.25 if ang * da > 0 else 0.8), plano + rnd.uniform(-0.12, 0.12), largo * rnd.uniform(0.62, 0.74), r * 0.68, nivel - 1)
+        for t_, da in ((0.45, -1), (0.7, 1)):
+            k_ = round(t_ * (len(pts) - 1))
+            az2 = az + da * rnd.uniform(0.22, 0.38)
+            el2 = max(0.12, min(1.35, el + rnd.uniform(-0.35, 0.3)))
+            bough(pts[k_], punta(az2, el2, rnd.uniform(0.9, 1.0)), sube * 0.4, (r0 + (r1 - r0) * t_) * 0.6, r1, nivel - 1, az2, el2)
 
-    for k in range(3):
-        plano = math.pi / 3 * k + 0.35
-        for ang in (-1.2, -0.62, 0.0, 0.62, 1.2):
-            brote(base, ang, plano, Hc * 0.34, 0.45, 4)
-    # the round outline the twigs meet: rings of light joining nearby tips
-    hechos = set()
-    for i_, t in enumerate(tips):
-        for j_ in sorted(range(len(tips)), key=lambda j: (tips[j] - t).length)[1:3]:
-            if (min(i_, j_), max(i_, j_)) in hechos or (tips[j_] - t).length > R * 0.35:
+    for i_ in range(12):
+        az = TAU * i_ / 12 + rnd.uniform(-0.12, 0.12)
+        el = rnd.uniform(0.3, 1.05)
+        bough(base, punta(az, el), Hc * 0.45, 0.7, 0.07, 3, az, el)
+    bough(base - Z * 0.5, base + Z * Hc * 0.98, 0.0, 0.8, 0.2, 1, 0.0, 1.4)  # the leader, straight up to the top
+
+
+def radio_burbuja(P, dz, base=0.9):
+    """The hall's glass radius dz over its floor (burbuja's ellipse)."""
+    t0 = -math.asin(math.sqrt(max(0.0, 1 - base * base)))
+    H = P["h"] / (1 - math.sin(t0))
+    return P["Rv"] * math.cos(math.asin(max(-1.0, min(1.0, (dz + H * math.sin(t0)) / H))))
+
+
+def arbolito(m, p, alto=4.5, r=2.0):
+    """A small tree in a big round planter (S06's gallery trees)."""
+    p = Vector(p)
+    torno(m, p, [(r * 0.55, 0), (r * 0.62, 0.7), (r * 0.58, 0.75), (0.01, 0.7)], 16, MADERA, (1.0, 0.78, 0.45))
+    rama(m, [p + Z * 0.6, p + Vector((0.2, 0, alto * 0.45)), p + Z * alto * 0.7], [0.22, 0.16, 0.1], 7, CORTEZA)
+    copa(m, p + Z * alto * 0.78, (r, r, r * 0.75), 40, 0.9)
+
+
+MIEL = (1.3, 1.02, 0.64)  # the sheets' light honey wood
+ORO_MIEL = (0.88, 0.58, 0.24)  # their smooth golden tree-pillars
+
+
+def pilares_arco(m, o, r, n, z0, z1, ab=0.0, salta=lambda a: False, a0=0.0, a1=TAU, g=1.0):
+    """S06/S11's honey tree-pillars round o at radius r: each trunk forks under z1 into two boughs that bend in as
+    pointed arches to meet the next pillar's under the floor or beam at z1. a0..a1: only that arc (both ends get one)."""
+    entero = a1 - a0 > TAU - 1e-6
+    paso = (a1 - a0) / (n if entero else n - 1)
+    for j in range(n):
+        a = a0 + paso * j + ab
+        if salta(a):
+            continue
+        pie, horca = o + polar(r, a, z0), o + polar(r, a, z1 - min(4.8, (z1 - z0) * 0.45))
+        rama(m, [pie + Z * -0.1, pie + Z * 0.6, pie.lerp(horca, 0.5), horca], [0.95 * g, 0.7 * g, 0.55 * g, 0.5 * g], 10, COLOR, ORO_MIEL)
+        for s_ in (-1, 1):
+            if not entero and ((j == 0 and s_ < 0) or (j == n - 1 and s_ > 0)):
                 continue
-            hechos.add((min(i_, j_), max(i_, j_)))
-            tubo(m, [t, tips[j_]], 0.13, CIAN, 4, col=(0.45, 0.8, 0.85))
+            q = o + polar(r, a + s_ * paso / 2, z1)
+            d_, sube_ = q - horca, q.z - horca.z  # a pointed arch: up first, then bending in to its apex
+            arco = [horca + Vector((d_.x, d_.y, 0)) * (1 - math.cos(t * math.pi / 2)) + Z * sube_ * math.sin(t * math.pi / 2) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+            rama(m, arco, [0.5 * g, 0.44 * g, 0.38 * g, 0.34 * g, 0.31 * g, 0.3 * g], 7, COLOR, ORO_MIEL)
+
+
+def baranda(m, o, r, z, a0=0.0, a1=TAU, n=64):
+    """A honey-wood handrail on gold bars along the arc of radius r round o."""
+    k = max(2, round(n * (a1 - a0) / TAU))
+    for h in (1.05, 0.55):
+        tubo(m, [o + polar(r, a0 + (a1 - a0) * j / k, z + h) for j in range(k + 1)], 0.13 if h > 1 else 0.04, MADERA if h > 1 else METAL, 6, col=MIEL if h > 1 else ORO)
+    for j in range(round(k * 0.75) + 1):
+        a = a0 + (a1 - a0) * j / round(k * 0.75)
+        tubo(m, [o + polar(r, a, z), o + polar(r, a, z + 1.05)], 0.05, METAL, 4, col=ORO)
+
+
+def entreplanta(m, k, puertas):
+    """S06's section and its «árbol luminoso» detail: a gallery ring 11 m over the hall's floor, round the tree of water
+    (its inner edge a gold railing, trees in planters and desks on it, honey lamps under it), carried by branching wooden
+    pillars that make arches round the hall, with blue screens between the outer ones."""
+    P = PISOS[k]
+    c, z = centro_de(k), P["z"] + PISO_M
+    o = c.to_2d().to_3d()
+    zm, ri = z + 11.0, 15.0
+    ro = radio_burbuja(P, 11.0) - 0.6
+    anillo(m, [(ri, zm), (ro, zm), (ro, zm - 0.3), (ri, zm - 0.3)], 48, MADERA, (1.0, 0.8, 0.52))
+    anillo(m, [(ri, zm - 0.3), (ro, zm - 0.3), (ro, zm - 0.65), (ri, zm - 0.65)], 48, COLOR, (1.0, 0.84, 0.58))
+    lejos = lambda a, d: any(abs(vuelta(a - p)) < d for p in puertas)
+    for h in (1.05, 0.55):  # its inner railing: a honey-wood rail on gold bars
+        tubo(m, [o + polar(ri + 0.1, TAU * j / 64, zm + h) for j in range(65)], 0.13 if h > 1 else 0.04, MADERA if h > 1 else METAL, 6, col=(1.3, 1.02, 0.64) if h > 1 else ORO)
+    for j in range(48):
+        a = TAU * j / 48
+        tubo(m, [o + polar(ri + 0.1, a, zm), o + polar(ri + 0.1, a, zm + 1.05)], 0.05, METAL, 4, col=ORO)
+    for j in range(12):  # plants along it
+        maceta(m, o + polar(ri + 1.0, TAU * (j + 0.25) / 12, zm), 1.6, 24)
+    pilares_arco(m, o, ri + 1.0, 10, z, zm - 0.7)  # the branching pillars: pointed arches from one to the next
+    pilares_arco(m, o, ro - 1.5, 14, z, zm - 0.7, 0.11, lambda a: lejos(a, 0.16))
+    for j in range(24):  # honey lamps under it
+        bola(m, o + polar((ri + ro) / 2, TAU * (j + 0.5) / 24, zm - 0.75), 0.28, 6, 4, mat=LUZ, col=(1.0, 0.84, 0.55))
+    for j in range(12):  # blue screens between the outer pillars
+        a = TAU * (j + 0.5) / 12 + 0.3
+        if lejos(a, 0.3):
+            continue
+        with m.con(giro(a + math.pi / 2, o + polar(ro - 0.9, a, z))):
+            hoja(m, (0, 0, 3.3), 3.4, 2.1, PANTALLA)
+            caja(m, (0, 0.05, 3.3), (3.6, 0.08, 2.3), METAL, ORO)
+    anillo(m, [(ri - 0.25, zm - 0.9), (ri + 0.05, zm - 0.9), (ri + 0.05, zm + 0.05), (ri - 0.25, zm + 0.05)], 64, MADERA, (1.3, 1.02, 0.64))  # its honey fascia
+    for j in range(6):  # its trees and desks
+        a = TAU * (j + 0.5) / 6
+        arbolito(m, o + polar(ri + 4.0, a, zm), 8.0, 3.6)
+        mesa(m, o + polar(ri + 3.0, a + 0.5, zm), a + 0.5 + math.pi / 2, 2.4, 1.0, 0.75)
+        mesa(m, o + polar(ri + 6.5, a + 0.3, zm), a + 0.3 + math.pi / 2, 2.4, 1.0, 0.75)
+    for j in range(20):  # the glass rooms under it (S06: «archivo, investigación»), lit blue
+        a0, a1 = TAU * j / 20, TAU * (j + 1) / 20
+        if lejos((a0 + a1) / 2, 0.3):
+            continue
+        r = ro - 3.5
+        m.add([o + polar(r, a0, z), o + polar(r, a1, z), o + polar(r, a1, zm - 0.7), o + polar(r, a0, zm - 0.7)], [(0, 1, 2, 3)], VIDRIO, (0.6, 0.85, 1.0), fija=True)
 
 
 def sala_central(m, k):
@@ -575,21 +665,15 @@ def sala_central(m, k):
     P = PISOS[k]
     c, z = centro_de(k), P["z"] + PISO_M
     puertas = rumbos(k) + [a for a, w in pies_de_escalera(k)]
-    burbuja(m, c, z, P["Rv"], P["h"], n=32, aros=(0.7,), puertas=puertas, base=0.9, cada=2)
-    arbol_de_luz(m, c, z, 29.0, 14.5)
-    # the deep teal glass behind it, as in the picture (the tree shows against it): over the hall's back half, open at its doors
-    zc, H = P["z"] + PISO_M - P["h"] / (1 - math.sin(-math.asin(math.sqrt(1 - 0.81)))) * math.sin(-math.asin(math.sqrt(1 - 0.81))), P["h"] / (1 - math.sin(-math.asin(math.sqrt(1 - 0.81))))
-    t0 = -math.asin(math.sqrt(1 - 0.81))
-    Q = lambda a, t: c.to_2d().to_3d() + polar(P["Rv"] * 0.9 * math.cos(t), a, zc + H * 0.9 * math.sin(t) + 0.1 * H)
-    for i in range(24):
-        a0, a1 = RAD(10) + RAD(160) * i / 24, RAD(10) + RAD(160) * (i + 1) / 24
-        if any(abs(vuelta((a0 + a1) / 2 - p)) < RAD(9) for p in puertas):
-            continue
-        for j in range(10):
-            t_0, t_1 = t0 + (math.pi / 2 - t0) * j / 10, t0 + (math.pi / 2 - t0) * (j + 1) / 10
-            if Q(a0, t_0).z < z + 2.2:  # over one's head: not a wall
-                continue
-            m.add([Q(a0, t_0), Q(a1, t_0), Q(a1, t_1), Q(a0, t_1)], [(0, 1, 2, 3)], COLOR, (0.03, 0.13, 0.19), fija=True)
+    burbuja(m, c, z, P["Rv"], P["h"], n=32, aros=(0.42, 0.74), puertas=puertas, base=0.9, cada=2, grueso=0.5, tinte=(0.6, 0.8, 1.0))
+    arbol_de_luz(m, c, z, 34.0, 26.0)
+    o_ = c.to_2d().to_3d()
+    for h in (1.0, 0.5):  # the honey railing round the tree's pool (S06's detail)
+        tubo(m, [o_ + polar(6.4, TAU * j / 48, z + h) for j in range(49)], 0.11 if h > 0.9 else 0.04, MADERA if h > 0.9 else METAL, 6, col=(1.3, 1.02, 0.64) if h > 0.9 else ORO)
+    for j in range(24):
+        tubo(m, [o_ + polar(6.4, TAU * j / 24, z), o_ + polar(6.4, TAU * j / 24, z + 1.0)], 0.05, METAL, 4, col=ORO)
+    if not os.environ.get("SIN_ENTRE"):
+        entreplanta(m, k, puertas)
     for i in range(18):
         a = TAU * (i + 0.5) / 18
         if any(abs(vuelta(a - p)) < 0.2 for p in puertas):
@@ -602,47 +686,154 @@ def sala_central(m, k):
         maceta(m, c.to_2d().to_3d() + polar(P["Rv"] - 3.5, a, z), 1.6, 26)
 
 
+def robot_blanco(m, p, a, e=1.0):
+    """S11's workshop robot: a great white industrial arm with dark joints on its round pedestal (e: metres per unit)."""
+    p, B, N = Vector(p), (0.95, 0.95, 0.94), (0.14, 0.14, 0.16)
+    torno(m, p, [(1.5 * e, 0), (1.5 * e, 0.8 * e), (1.2 * e, 0.9 * e), (0.01, 0.9 * e)], 24, COLOR, (0.82, 0.83, 0.85))
+    with m.con(giro(a, p + Z * 0.9 * e)):
+        torno(m, (0, 0, 0), [(0.9 * e, 0), (0.85 * e, 0.6 * e), (0.6 * e, 0.9 * e), (0.01, 1.0 * e)], 20, COLOR, B)
+        q = [Vector((0, 0, 1.0)) * e, Vector((0.9, 0, 3.4)) * e, Vector((2.9, 0, 3.0)) * e, Vector((3.4, 0, 2.0)) * e]
+        for i_, (b, c) in enumerate(zip(q, q[1:])):
+            viga(m, b, c, (0.62 - 0.14 * i_) * e, (0.7 - 0.16 * i_) * e, mat=COLOR, col=B, testa=False)
+        for i_, c in enumerate(q):
+            bola(m, c, (0.5 - 0.09 * i_) * e, 12, 6, mat=COLOR, col=N)
+            if i_ < 3:
+                bola(m, c + Vector((0, 0.42 - 0.07 * i_, 0)) * e, (0.22 - 0.03 * i_) * e, 10, 5, mat=CIAN, col=(1, 1, 1))
+        for s_ in (-1, 1):  # its gripper
+            viga(m, q[3], q[3] + Vector((0.15, s_ * 0.25, -0.6)) * e, 0.09 * e, 0.12 * e, mat=COLOR, col=N, testa=False)
+
+
+def pantalla_pie(m, p, a, w=3.4, h=2.1, alto=2.6):
+    """A big screen on its stand (S11 N3/N6): one picture in a dark frame, facing the plan angle a."""
+    p = Vector(p)
+    with m.con(giro(a, p)):
+        caja(m, (0, 0.06, alto), (w + 0.2, 0.1, h + 0.2), COLOR, (0.12, 0.13, 0.15))
+        hoja(m, (0, 0, alto), w, h, PANTALLA)
+        caja(m, (0, 0.06, (alto - h / 2) / 2), (0.22, 0.22, alto - h / 2), METAL, (0.82, 0.84, 0.88))
+        caja(m, (0, 0.06, 0.04), (1.2, 0.6, 0.08), METAL, (0.82, 0.84, 0.88))
+
+
+def mostrador_blanco(m, p, a, w=3.6, d=1.1, h=0.95):
+    """S11's white lab and workshop counter: a solid white body under a pale top with a glowing edge."""
+    with m.con(giro(a, Vector(p))):
+        caja(m, (0, 0, h / 2 - 0.03), (w - 0.1, d - 0.1, h - 0.06), COLOR, (0.93, 0.93, 0.92))
+        caja(m, (0, 0, h - 0.03), (w, d, 0.06), COLOR, (0.99, 0.99, 0.98))
+        caja(m, (0, -d / 2 + 0.03, h - 0.12), (w - 0.2, 0.02, 0.05), CIAN, (0.8, 1, 1))
+
+
+def frente_de(k):
+    """A pod's front: its bridge's way out, or (the high pods, entered by their stair from below) towards A's axis."""
+    c = centro_de(k)
+    return (rumbos(k) or [math.atan2(-c.y, -c.x)])[0]
+
+
 def capsula(m, k):
-    """A glass pod on its deck: the bubble, its gold band, and what it holds (S05: «módulos habitables»)."""
+    """A glass pod on its deck (S05 «módulos habitables»), its inside as S05's «corte interior de módulo»: a gallery over
+    its back half on honey tree-pillar arches, rooms with windows and shelves under it, a curved stair up to it, vines
+    hanging from the dome, trees along the glass; and in front what S11 draws for its use (N3 talleres, N6 salud, N5
+    formación, N7 energía)."""
     P = PISOS[k]
     c, z = centro_de(k), P["z"] + PISO_M
     puertas = [a for a in rumbos(k)]
     burbuja(m, c, z, P["Rv"], P["h"], n=20, aros=(0.2, 0.5), puertas=puertas, base=0.94)
-    uso = P.get("uso")
+    uso, Rv = P.get("uso"), P["Rv"]
     o = c.to_2d().to_3d()
-    for f, h, nl in ((0.55, 0.6, 12), (0.82, 0.35, 18)):  # its warm lamps (the picture's lit pods, golden inside)
-        for i in range(nl):
-            bola(m, o + polar(P["Rv"] * f, TAU * (i + 0.5) / nl, z + P["h"] * h), 0.7, 8, 5, mat=LUZ, col=(1.0, 0.82, 0.5))
-    for i in range(24):  # the warm wood lining of its far half, seen through the glass
-        a0, a1 = RAD(25) + RAD(130) * i / 24, RAD(25) + RAD(130) * (i + 1) / 24
-        if any(abs(vuelta((a0 + a1) / 2 - d)) < 0.25 for d in puertas):
-            continue
-        r = P["Rv"] - 0.5
-        m.add([o + polar(r, a0, z), o + polar(r, a1, z), o + polar(r, a1, z + P["h"] * 0.42), o + polar(r, a0, z + P["h"] * 0.42)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, (0.98, 0.66, 0.32), fija=True)
-    ri = P["hueco"] + 3.2  # round its stair
-    if uso == "biblioteca":
-        for i in range(16):
-            a = TAU * (i + 0.5) / 16
-            estanteria(m, o + polar(P["Rv"] * 0.86, a, z), a + math.pi / 2, 2.6, 3.2, 0.4, 6)
-        for i in range(6):
-            a = TAU * (i + 0.5) / 6
-            mesa_redonda(m, o + polar(7.0, a, z), 0.9, 4)
-    elif uso == "control":
-        for i in range(12):
-            a = TAU * (i + 0.5) / 12
-            puesto(m, o + polar(7.6, a, z), a + math.pi / 2, 2.2, 0.8, 2)
-    elif uso == "talleres":
-        for i in range(8):
-            a = TAU * (i + 0.5) / 8
-            mesa(m, o + polar(7.0, a, z), a + math.pi / 2, 3.0, 1.2, 0.9)
-            estanteria(m, o + polar(P["Rv"] * 0.88, a + 0.2, z), a + 0.2 + math.pi / 2, 2.4, 2.6, 0.5, 4, "piezas")
-    elif uso == "salud":
-        for i in range(8):
-            a = TAU * (i + 0.5) / 8
-            caja(m, (0, 0, 0), (2.1, 0.95, 0.12), COLOR, (0.95, 0.95, 0.92), M=giro(a, o + polar(8.0, a, z + 0.62)))
-            caja(m, (0, 0, 0), (2.1, 0.95, 0.55), METAL, (0.8, 0.82, 0.85), M=giro(a, o + polar(8.0, a, z + 0.28)))
-        for i in range(4):
-            maceta(m, o + polar(4.2, TAU * i / 4 + 0.4, z), 1.3, 22)
+    frente = frente_de(k)
+    fondo = frente + math.pi
+    libre = P["hueco"] + 4.5  # round its stair from below, if any
+    # the gallery over its back half
+    zm, rin, rout = z + 6.5, max(libre + 2.0, Rv * 0.42), Rv * 0.94 - 1.0
+    a0, a1 = fondo - 1.25, fondo + 1.25
+    anillo(m, [(rin, zm), (rout, zm), (rout, zm - 0.35), (rin, zm - 0.35)], 24, MADERA, (1.0, 0.8, 0.52), a0, a1)
+    anillo(m, [(rin, zm - 0.35), (rout, zm - 0.35), (rout, zm - 0.7), (rin, zm - 0.7)], 24, COLOR, (1.0, 0.84, 0.58), a0, a1)
+    baranda(m, o, rin + 0.1, zm, a0, a1, 40)
+    for j in range(9):  # slim honey posts under its edge, with their brackets
+        b = a0 + 0.06 + (a1 - a0 - 0.12) * j / 8
+        q = o + polar(rin + 0.5, b, z)
+        tubo(m, [q, q + Z * (zm - z - 0.7)], 0.2, MADERA, 8, col=MIEL)
+        for s_ in (-1, 1):
+            tubo(m, [q + Z * (zm - z - 2.0), o + polar(rin + 0.5, b + s_ * 1.2 / rin, zm - 0.7)], 0.09, MADERA, 5, col=MIEL)
+    for j in range(10):  # warm lamps under it
+        bola(m, o + polar((rin + rout) / 2, a0 + (a1 - a0) * (j + 0.5) / 10, zm - 0.85), 0.25, 6, 4, mat=LUZ, col=(1.0, 0.84, 0.55))
+    # the rooms under it: a honey wall with windows, shelves along it
+    rw = rout - 1.5
+    for j in range(12):
+        b0, b1 = a0 + (a1 - a0) * j / 12, a0 + (a1 - a0) * (j + 1) / 12
+        q = [o + polar(rw, b0, z), o + polar(rw, b1, z), o + polar(rw, b1, zm - 0.7), o + polar(rw, b0, zm - 0.7)]
+        uv = [[(0, 0), (2, 0), (2, 3), (0, 3)]]
+        if j % 3 == 1:  # a window, lit warm from inside
+            m.add([q[0], q[1], q[1].lerp(q[2], 0.25), q[0].lerp(q[3], 0.25)], [(0, 1, 2, 3), (3, 2, 1, 0)], MADERA, MIEL, uv * 2, fija=True)
+            m.add([q[0].lerp(q[3], 0.25), q[1].lerp(q[2], 0.25), q[1].lerp(q[2], 0.8), q[0].lerp(q[3], 0.8)], [(0, 1, 2, 3)], LUZ, (1.0, 0.9, 0.7), fija=True)
+            m.add([q[0].lerp(q[3], 0.8), q[1].lerp(q[2], 0.8), q[2], q[3]], [(0, 1, 2, 3), (3, 2, 1, 0)], MADERA, MIEL, uv * 2, fija=True)
+        else:
+            m.add(q, [(0, 1, 2, 3), (3, 2, 1, 0)], MADERA, MIEL, uv * 2, fija=True)
+            if j % 3 == 0:
+                b = (b0 + b1) / 2
+                estanteria(m, o + polar(rw - 0.35, b, z), b + math.pi / 2, 2.2, 2.6, 0.4, 5, "piezas" if uso == "talleres" else "libros")
+    # its curved stair up to the gallery, along the glass at the gallery's end
+    for j in range(16):
+        b = a1 + 0.05 + 0.55 * (1 - j / 15)
+        caja(m, (0, 0, 0), (1.6, 0.42, 0.12), MADERA, MIEL, M=giro(b, o + polar(rout - 1.0, b, z + (zm - z) * (j + 1) / 16)))
+    tubo(m, [o + polar(rout - 1.9, a1 + 0.05 + 0.55 * (1 - j / 15), z + (zm - z) * (j + 1) / 16 + 1.0) for j in range(16)], 0.08, MADERA, 5, col=MIEL)
+    # on the gallery: shelves and tables
+    for j in range(5):
+        b = a0 + (a1 - a0) * (j + 0.5) / 5
+        estanteria(m, o + polar(rout - 0.4, b, zm), b + math.pi / 2, 2.6, 2.4, 0.4, 5, "libros")
+        mesa_redonda(m, o + polar((rin + rout) / 2, b + 0.12, zm), 0.8, 3)
+    # vines from the dome's top and trees along the glass
+    for j in range(14):
+        b = TAU * j / 14 + 0.2
+        liana(m, o + polar(Rv * (0.12 + 0.1 * (j % 3)), b, z + P["h"] * 0.97), 5.0 + 2.5 * (j % 3), 0.9)
+    # S11: the honey tree-pillars arching round the front of the room, trees between them
+    pilares_arco(m, o, Rv * 0.7, 6, z, z + 9.0, a0=frente - 1.85, a1=frente + 1.85)
+    pilares_arco(m, o, Rv * 0.7, 4, z, zm - 0.7, a0=fondo - 1.05, a1=fondo + 1.05)  # and under its gallery
+    for j in range(5):
+        b = frente - 1.85 + 0.74 * (j + 0.5)
+        if abs(vuelta(b - frente)) > 0.2:
+            arbolito(m, o + polar(Rv * 0.84, b, z), 7.0, 3.0)
+    for b in (frente + 2.3, frente - 2.3):
+        arbolito(m, o + polar(Rv * 0.94 - 3.2, b, z), 7.0, 3.0)
+    # its warm lamps under the glass (the picture's lit pods)
+    for i in range(14):
+        bola(m, o + polar(Rv * 0.8, TAU * (i + 0.5) / 14, z + P["h"] * 0.42), 0.25, 8, 5, mat=LUZ, col=(1.0, 0.82, 0.5))
+    # what S11 draws for its use, on the floor in front
+    hacia = lambda b, r: o + polar(r, frente + b, z)
+    if uso == "talleres":  # N3: long white workbenches, a hologram over the middle one, a great robot arm
+        for b, r in ((0.55, 8.0), (-0.55, 8.0), (1.2, 7.0), (-1.25, 9.5), (-0.9, 5.5)):
+            mostrador_blanco(m, hacia(b, r), frente + b + math.pi / 2, 4.2, 1.2)
+        with m.con(giro(frente - 0.55 + math.pi / 2, hacia(-0.55, 8.0))):  # the hologram floating over its bench
+            hoja(m, (0, 0, 2.6), 3.2, 1.9, PANTALLA)
+            caja(m, (0, 0.03, 2.6), (3.35, 0.04, 2.05), CIAN, (0.6, 0.95, 1.0))
+        robot_blanco(m, hacia(1.15, 10.5), frente + math.pi * 0.8, 1.8)
+    elif uso == "salud":  # N6: big blue screens on stands, white lab desks with glowing displays, plants
+        for b, r in ((0.5, 9.0), (-0.5, 9.0), (1.2, 10.5), (-1.2, 10.5), (1.9, 8.0)):
+            pantalla_pie(m, hacia(b, r), frente + b + math.pi / 2)
+            mostrador_blanco(m, hacia(b, r - 2.4), frente + b + math.pi / 2, 3.0, 1.0)
+            holograma(m, hacia(b, r - 2.4) + Z * 1.0, 0.35)
+        for b in (0.0, 0.9, -0.9, 1.6, -1.6):
+            maceta(m, hacia(b, 5.5 if abs(b) < 1 else 12.0), 2.6, 30)
+    elif uso == "biblioteca":  # N5 formación: a round floor ringed with light for movement and balance, low planters
+        torno(m, o + Z * (z + 0.02), [(9.0, 0), (9.0, 0.04), (8.4, 0.04), (8.4, 0.0)], 48, CIAN, (0.8, 1, 1))
+        torno(m, o + Z * (z + 0.01), [(8.4, 0.0), (8.4, 0.03), (libre, 0.03), (libre, 0.0)], 48, COLOR, (0.95, 0.93, 0.88))
+        for j in range(8):
+            b = TAU * (j + 0.5) / 8
+            if abs(vuelta(b - frente)) < 0.5 or abs(vuelta(b - fondo)) < 1.3:
+                continue
+            caja(m, (0, 0, 0), (3.0, 1.0, 0.7), MADERA, MIEL, M=giro(b + math.pi / 2, o + polar(11.0, b, z + 0.35)))
+            maceta(m, o + polar(11.0, b, z + 0.7), 1.2, 18)
+    elif uso == "control":  # N7 energía: blue light veining the vaults from the tree-pillars up to the top, consoles
+        for j in range(10):
+            b = TAU * j / 10 + 0.2
+            pie = o + polar(Rv * 0.7, b, z + 6.0)
+            for s_ in (-0.22, 0.0, 0.22):
+                pts = [pie.lerp(o + polar(radio_burbuja(P, 6.0 + 12.0 * t_, 0.94) * (1 - 0.85 * t_ ** 2) - 0.6, b + s_ * (1 - t_), z + 6.0 + (P["h"] - 7.0) * t_), t_ ** 0.3) for t_ in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+                tubo(m, pts, 0.16 if s_ == 0 else 0.1, CIAN, 5, col=(0.75, 0.97, 1.0))
+        for j in range(6):
+            b = fondo + (j - 2.5) * 0.3
+            caja(m, (0, 0, 0), (2.4, 0.12, 3.6), CIAN, (0.6, 0.9, 1.0), M=giro(b + math.pi / 2, o + polar(rin + 0.2, b, zm + 2.0)))
+        for j in range(4):
+            b = frente + 1.0 + (j - 1.5) * 0.45 + (math.pi * 0.5 if j > 1 else 0)
+            puesto(m, o + polar(9.5, b, z), b + math.pi / 2, 2.0, 0.8, 2)
     if P["hueco"]:
         torno(m, o + Z * (P["z"] - 24), [(0.75, 0), (0.75, 24 + P["h"] * 0.3)], 12, METAL, ORO)  # the stair's gold post
 
@@ -697,11 +888,18 @@ def colgante_de(m, k):
         anillo(m, [(P["R"], P["z"] + 0.1), (P["R"] - 0.4, P["z"] - 2.2), (P["R"] - 3.0, P["z"] - 4.4), (P["hueco"] + 0.5, P["z"] - 5.2), (P["hueco"] + 0.4, P["z"] - 0.2)], 64, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(P["R"] - 2.4, P["z"] - 4.3), (P["R"] - 2.2, P["z"] - 4.5), (P["R"] - 2.6, P["z"] - 4.6)], 64, LUZ, (1.0, 0.85, 0.55), nivel=(0, 1))
     hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))  # towards the trunk: where one comes in
-    for i in range(16):  # the warm wood lining of its far half, seen through the glass, open towards the trunk
-        a0, a1 = RAD(25) + RAD(130) * i / 16, RAD(25) + RAD(130) * (i + 1) / 16
-        if abs(vuelta((a0 + a1) / 2 - hacia)) < 0.6:
-            continue
-        m.add([c + polar(Rv - 0.4, a0, z0), c + polar(Rv - 0.4, a1, z0), c + polar(Rv - 0.4, a1, z0 + alto * 0.5), c + polar(Rv - 0.4, a0, z0 + alto * 0.5)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, (0.98, 0.66, 0.32), fija=True)
+    # S11 N1/N2 and S05 «residencial»: honey tree-pillar arches inside the glass, open towards the trunk; a ribbed
+    # honey ceiling with a ring lamp; plants by the glass
+    pilares_arco(m, c, Rv - 0.5, 12, z0, z0 + alto * 0.78, RAD(45) + hacia, lambda a: abs(vuelta(a - hacia)) < 0.6, g=0.42)
+    anillo(m, [(0.8, z1 - 0.25), (Rv - 0.2, z1 - 0.25), (Rv - 0.2, z1 - 0.1), (0.8, z1 - 0.1)], 32, MADERA, MIEL)
+    for i in range(12):
+        a = TAU * i / 12
+        tubo(m, [c + polar(0.9, a, z1 - 0.3), c + polar(Rv * 0.5, a, z1 - 0.55), c + polar(Rv - 0.4, a, z1 - 0.3)], 0.12, MADERA, 5, col=MIEL)
+    tubo(m, [c + polar(2.6, TAU * j / 32, z1 - 1.1) for j in range(33)], 0.09, LUZ, 6, col=(1.0, 0.9, 0.7))
+    for j in range(4):
+        tubo(m, [c + polar(2.6, TAU * j / 4, z1 - 1.1), c + polar(2.6, TAU * j / 4, z1 - 0.3)], 0.02, METAL, 3, col=ORO)
+    for d in (180, 150, 210):
+        maceta(m, c + polar(Rv - 1.3, hacia + RAD(d), z0), 1.5, 24)
     if P.get("uso") == "cocina":  # four tables of three round the post, clear of the stair that comes in from the trunk
         for d in (75, 125, 235, 285):
             a = hacia + RAD(d)
@@ -712,15 +910,23 @@ def colgante_de(m, k):
                 sp = p + polar(1.05, u)
                 silla(m, sp, u + math.pi)
                 ASIENTOS.append((k, sp.x, sp.y, z0, u + math.pi))
+        # S11 N1: a honey counter along the glass with its produce, and raised beds of greens beside it
+        with m.con(Matrix.Translation(c)):
+            mostrador(m, Rv - 1.0, hacia + RAD(160), hacia + RAD(200), z0, 0.95, 6)
+        for d in (165, 180, 195):
+            for q_ in range(3):
+                bola(m, c + polar(Rv - 1.15, hacia + RAD(d + q_ * 3 - 3), z0 + 1.02), 0.12, 6, 4, mat=COLOR, col=((0.9, 0.3, 0.1), (0.95, 0.75, 0.15), (0.35, 0.6, 0.2))[q_])
+        with m.con(Matrix.Translation(c)):
+            for a0 in (RAD(140), RAD(205)):
+                bancal(m, Rv - 1.7, Rv - 0.7, hacia + a0, hacia + a0 + RAD(14), z0, 0.6, 0.9)
     else:  # the residence: nine beds, heads to the glass, from one side of the way in to the other
         for j in range(9):
             a = hacia + RAD(60 + 30 * j)
             q = c + polar(Rv - 2.6, a, z0)
-            cama(m, q, a, 0.95, CANTO)
+            cama(m, q, a, 0.95, CANTO, (0.93, 0.91, 0.86), base=(1.0, 0.76, 0.48))  # S11 N2: white bedding, light wood
             CAMAS.append((k, *(q + polar(0.15, a)).to_2d(), z0 + 0.62, a))
-    for i in range(8):
-        bola(m, c + polar(Rv * 0.8, TAU * (i + 0.5) / 8, z1 - 1.4), 0.6, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
-        bola(m, c + polar(Rv * 0.5, TAU * i / 8, z0 + 2.6), 0.5, 8, 5, mat=LUZ, col=(1.0, 0.8, 0.5))
+    for i in range(8):  # small warm wall lights on the pillars
+        bola(m, c + polar(Rv - 0.9, hacia + RAD(45 + 30 * i), z0 + 2.2), 0.14, 6, 4, mat=LUZ, col=(1.0, 0.85, 0.6))
     torno(m, c + Z * (P["z"] - 4.0), [(0.7, 0), (0.7, 16.0)], 12, METAL, ORO)  # its gold post, hung from the deck
 
 
@@ -735,9 +941,21 @@ def invernadero(m, k):
         for i in range(6):
             a0 = TAU * i / 6 + 0.12
             bancal(m, 14.2, 16.0, a0, a0 + TAU / 6 - 0.24, z, 0.6, 2.2)
-    for i in range(round(P["Rv"] * 9)):
+    o = c.to_2d().to_3d()
+    r0 = P["hueco"] + 1.2  # S05 «producción ligera»: the round raised bed round the trunk in its honey rim
+    anillo(m, [(r0, z), (r0 + 1.8, z), (r0 + 1.8, z + 0.85), (r0 + 1.55, z + 0.9), (r0 + 0.25, z + 0.9), (r0, z + 0.85)], 48, MADERA, MIEL)
+    anillo(m, [(r0 + 0.25, z + 0.86), (r0 + 1.55, z + 0.86), (r0 + 1.55, z + 0.92), (r0 + 0.25, z + 0.92)], 48, MUSGO, (0.42, 0.32, 0.2))
+    for i in range(36):
+        a = TAU * i / 36 + m.rng.uniform(-0.05, 0.05)
+        mata(m, o + polar(r0 + 0.9, a, z + 0.9), (0.6, 0.6, 0.8), 10, 0.6)
+    for i in range(round(P["Rv"] * 1.4)):  # big-leaved plants by the glass
         a = m.rng.random() * TAU
-        r = m.rng.uniform(13.0, P["Rv"] * 0.92)
+        if any(abs(vuelta(a - d)) < 0.12 for d in rumbos(k) + llega + [RAD(-90)]):
+            continue
+        helecho(m, o + polar(P["Rv"] * m.rng.uniform(0.84, 0.9), a, z), m.rng.uniform(2.2, 3.4), a)
+    for i in range(round(P["Rv"] * 4)):
+        a = m.rng.random() * TAU
+        r = m.rng.uniform(17.0, P["Rv"] * 0.92)
         e = m.rng.uniform(1.6, 3.4)
         mata(m, c.to_2d().to_3d() + polar(r, a, z + 0.6), (e, e, e * 2.0), 16, 1.2)
 
@@ -1296,12 +1514,36 @@ VISTAS = {
     # our own close looks (against the picture too)
     "cerca": ("original", "persp", (0, 0, 1536, 1536), (1, 1), (-10, 0, 62), (-150, -190, 85), 28),
     "alto": ("original", "persp", (0, 0, 1536, 1536), (1, 1), (0, 10, 100), (60, -150, 190), 24),
+    # the rooms, one at a time (render with only their group): «corte» views cut the model at the centre plane (the
+    # camera clips what is in front of it), as the sheets' sections do
+    "salon-corte": ("06-sala-central", (0, -1, 0), (470, 595, 800, 800), (71.5, 44.4), (0, 0, 90.6)),
+    "salon-arbol": ("06-sala-central", "persp", (10, 843, 205, 1005), (1.2, 1), (0, 0, 97.0), (0, -12.5, 87.5), 14),
 }
+CORTE = {"salon-corte"}
+# each pod: its section against S05's «corte interior de módulo», and a look in from its door against its S11 band
+_BANDA = {"talleres": (1270, 454, 1530, 522), "salud": (1270, 209, 1530, 277), "biblioteca": (1270, 292, 1530, 360), "control": (1270, 124, 1530, 194)}
+for _k, _P in PISOS.items():
+    if _P.get("uso") in _BANDA:
+        _c, _f = centro_de(_k).to_2d().to_3d(), frente_de(_k)
+        _w = 2 * _P["Rv"] * 1.25
+        VISTAS[f"{_P['uso']}-corte"] = ("05-modulos", (math.cos(_f), math.sin(_f), 0), (812, 600, 1165, 775), (_w, _w / 2.02), (_c.x, _c.y, _P["z"] + _w / 2.02 * 0.43))
+        CORTE.add(f"{_P['uso']}-corte")
+        _ojo = _c + polar(_P["Rv"] * 0.7 + 1.7, _f, _P["z"] + 1.7)
+        VISTAS[_P["uso"]] = ("11-interiores", "persp", _BANDA[_P["uso"]], (3.8, 1), tuple(_c + polar(_P["Rv"] * 0.4, _f + math.pi, _P["z"] + 3.2)), tuple(_ojo), 14)
+for _k, _caja in (("B-n2", (1270, 614, 1530, 682)), ("C-n2", (1270, 534, 1530, 602))):  # the hanging pods: from the way in
+    _c = Vector(PISOS[_k]["c"]).to_3d()
+    _h = math.atan2(*reversed(tuple(Vector(EJE_ALTO[_k[0]]) - _c.to_2d())))
+    VISTAS[PISOS[_k]["uso"]] = ("11-interiores", "persp", _caja, (3.8, 1), tuple(_c + polar(6.6, _h + math.pi, 72.6)), tuple(_c + polar(5.2, _h + 0.25, 72.7)), 12)
+for _k in ("B-n3",):  # a greenhouse against S05's «producción ligera»
+    _c = Vector(PISOS[_k]["c"]).to_3d()
+    VISTAS["invernadero"] = ("05-modulos", "persp", (278, 848, 398, 958), (1.1, 1), tuple(_c + polar(6.0, RAD(-90), 87.0)), tuple(_c + polar(21.0, RAD(-90), 89.0)), 20)
 
 
 def suelo_de_prueba():
     """The savanna's ground and sky for the views compared with the picture."""
     s = bpy.context.scene
+    if "suelo" in s.collection.objects:
+        return
     s.render.film_transparent = False
     s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.36, 0.62, 0.95, 1)
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
@@ -1314,10 +1556,10 @@ def suelo_de_prueba():
     s.collection.objects.link(bpy.data.objects.new("suelo", me))
 
 
-def foto_lejos(ruta, hacia, centro, ancho, alto, px=620, persp=None, lente=50):
+def foto_lejos(ruta, hacia, centro, ancho, alto, px=620, persp=None, lente=50, corte=False):
     s = bpy.context.scene
     cam = s.camera
-    cam.data.clip_start, cam.data.clip_end = 0.5, 5000
+    cam.data.clip_start, cam.data.clip_end = (900.0 if corte else 0.5), 5000
     s.render.resolution_y, s.render.resolution_x = px, round(px * ancho / alto)
     c = Vector(centro)
     if persp:
@@ -1388,6 +1630,7 @@ if __name__ == "__main__":
         L += ["] as const;", ""]
         open(resto[1], "w").write("\n".join(L))
     elif modo == "vistas":
+        bpy.context.scene.eevee.taa_render_samples = int(os.environ.get("MUESTRAS", "16"))  # fewer for the rooms' drafts
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)
         for g in (resto[2].split(",") if len(resto) > 2 else GRUPOS):
@@ -1398,11 +1641,11 @@ if __name__ == "__main__":
         for v in vistas:
             hoja, hacia, caja_px, (w, h), c, *ojo = VISTAS[v]
             ruta = os.path.join(salida, v + ".png")
-            if v == "original":
+            if v == "original" or v in CORTE or hacia == "persp":
                 suelo_de_prueba()
             if hacia == "persp":
                 foto_lejos(ruta, None, c, w, h, int(os.environ.get("PX", "620")), ojo[0], ojo[1])
             else:
-                foto_lejos(ruta, hacia, c, w, h, 620)
+                foto_lejos(ruta, hacia, c, w, h, int(os.environ.get("PX", "620")), corte=v in CORTE)
             comparar(os.path.join(salida, f"cmp-{v}.jpg"), os.path.join(DIR, hoja + ".jpg"), [(caja_px, ruta)], int(os.environ.get("PX", "620")))
             print("VISTA", v, flush=True)

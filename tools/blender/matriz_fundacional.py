@@ -28,7 +28,7 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs
 RAD = math.radians
 CANTO = (0.86, 0.64, 0.34)  # the picture's honey-gold wood of rims and ribs
 AZUL = (0.12, 0.25, 0.6)  # the captors' photovoltaic petals
-CORTEZA_CLARA = (1.0, 0.95, 0.88)  # its pale fig bark (on the paler photograph «ficus»)
+CORTEZA_CLARA = (1.0, 0.88, 0.7)  # its pale fig bark (on the paler photograph «ficus»)
 
 
 def suave(a, b, x):
@@ -51,12 +51,12 @@ EJE = {"A": (0.0, 0.0), "B": (-85.0, 30.0), "C": (85.0, 30.0)}
 EJE_ALTO = {"A": (0.0, 0.0), "B": (-91.0, 30.0), "C": (91.0, 30.0)}
 LEAN = (8.0, 45.0)
 PERFIL = {
-    "A": [(-1, 14.2), (2, 13.6), (6, 13.2), (14, 13.0), (33, 12.8), (52, 12.8), (58, 13.0), (66, 15.2), (76, 19.0), (86, 23.2), (92, 26.0)],
-    "B": [(-1, 13.5), (2, 11.5), (6, 10.1), (14, 9.4), (30, 9.0), (67, 9.0), (74, 10.5), (79, 11.5), (84, 10.0), (90, 9.2), (104, 7.5)],
+    "A": [(-1, 14.2), (2, 13.6), (6, 13.2), (14, 12.8), (30, 11.8), (44, 12.0), (52, 12.8), (58, 13.0), (66, 15.2), (76, 19.0), (86, 23.2), (92, 26.0)],
+    "B": [(-1, 13.5), (2, 11.5), (6, 10.1), (14, 9.2), (30, 8.4), (46, 8.6), (60, 9.0), (67, 9.0), (74, 10.5), (79, 11.5), (84, 10.0), (90, 9.2), (112, 7.0)],
 }
 PERFIL["C"] = PERFIL["B"]
 TALLOS = {"A": (20, 2.4, 0.5), "B": (12, 1.6, 0.45), "C": (12, 1.6, 0.45)}  # stems, their radius, the two layers apart
-GIRO = 0.02  # how fast they twist, rad/m
+GIRO = 0.014  # how fast they twist, rad/m
 PUERTA_A = RAD(310)  # where one goes into A's trunk from its ring of bridges (the stems cross away from it there)
 Z_ANILLO = 55.0  # A's ring of bridges
 AGUA_R = 16.4  # the waterfall runs down A's front this far from its axis
@@ -88,6 +88,9 @@ def tallo(cual, i, z):
     else:
         a = TAU / h * (k + 0.5) + (0.3 if cual == "C" else 0) + s * GIRO * z
     r = radio_perfil(cual, z) + s * capa
+    w_ = libre(z)  # the picture's stems wander and swell, away from the ring's and the landings' doorways
+    r += 1.3 * w_ * math.sin(0.13 * z + 1.7 * i)
+    a += 0.09 * w_ * math.sin(0.09 * z + 2.3 * i)
     if cual == "A":
         d = abs(vuelta(a + math.pi / 2))
         w = suave(58.0, 62.0, z) * (1 - suave(RAD(16), RAD(28), d))
@@ -97,6 +100,16 @@ def tallo(cual, i, z):
         r -= (r - radio_perfil(cual, 30) - s * capa) * cerca * suave(64, 68, z)
     x, y = eje_en(cual, z)
     return Vector((x + r * math.cos(a), y + r * math.sin(a), z)), a
+
+
+def libre(z):
+    """How free a stem is to wander at height z: not between 44 and 74 m, where the decks and their doors are."""
+    return min(1.0, 1 - suave(44.0, 50.0, z) + suave(68.0, 74.0, z))
+
+
+def grosor(i):
+    """Each stem's own thickness, in [-1, 1]."""
+    return math.sin(i * 12.9898) * 0.5 + math.sin(i * 4.1414 + 1) * 0.5
 
 
 def eje_en(cual, z):
@@ -115,36 +128,44 @@ def tallos_de(m, cual):
                 p, a = tallo("A", i, z)
                 pts.append(p + polar(g * 0.98, a + 0.35 * (1 if i % 2 else -1)))
             tubo(m, pts, 0.12, CIAN, 4, col=(0.8, 1, 1))
+    if cual == "A":  # the teal glow of its hollow heart between the stems (the picture's light inside the trunk)
+        torno(m, (0, 0, 0), [(10.0, 1.0), (9.0, 14.0), (8.6, 30.0), (9.0, 46.0), (9.6, 50.0)], 24, CIAN, (0.22, 0.55, 0.62))
     for i in range(n):
         zs = [-1.0] + [float(z) for z in range(1, round(alto) + 1, 2)]
         pts = [tallo(cual, i, z)[0] for z in zs]
-        rr = [g * (1.15 if z < 3 else 1.0) for z in zs]
+        rr = [g * (1.15 if z < 3 else 1.0) * (1 + 0.25 * grosor(i) * libre(z)) for z in zs]
         rama(m, pts, rr, 9, FICUS, m.var(CORTEZA_CLARA, 0.06), lobulos=3, hondo=0.08, nivel=(0, 1))
         rama(m, pts[::3] + pts[-1:], rr[::3] + rr[-1:], 6, FICUS, CORTEZA_CLARA, nivel=(2,))
 
 
 def raices_de(m, cual, libres=()):
-    """The buttress roots fanning out over the ground between the stems, away from the sectors left free."""
+    """The picture's great buttress roots: out of the stems' gaps from a fifth of the trunk's height up, swelling as they
+    come down, arching over the grass and spreading far round it (most of the base's width), splitting as they go;
+    low where a stair winds round the trunk and none in the sectors left free."""
     x, y = EJE[cual]
     base = Vector((x, y, 0))
     r0 = radio_perfil(cual, 2)
-    n = 18 if cual == "A" else 14
+    n = 15 if cual == "A" else 11
     for i in range(n):
-        a = TAU * (i + 0.5) / n + m.rng.uniform(-0.08, 0.08)
+        a = TAU * (i + 0.5) / n + m.rng.uniform(-0.12, 0.12)
         if any(abs(vuelta(a - c)) < w for c, w in libres):
             continue
-        L = RAIZ[cual] * m.rng.uniform(0.85, 1.05)
-        g = TALLOS[cual][1] * m.rng.uniform(1.3, 1.7)
-        sube = r0 * m.rng.uniform(1.2, 1.7)
-        if cual == "A" and RAD(-50) < vuelta(a) < RAD(85):  # low under the first turn of its stair
-            sube = 3.0
-        b = a + m.rng.uniform(-0.12, 0.12)
-        pts = [base + polar(radio_perfil(cual, sube + 3) * 0.95, a, sube + 3), base + polar(radio_perfil(cual, sube * 0.6) * 1.05, a, sube * 0.6), base + polar(r0 + (L - r0) * 0.35, b, sube * 0.2), base + polar(r0 + (L - r0) * 0.7, b + 0.04, 0.4), base + polar(L, b + 0.08, -1.2)]
-        rama(m, pts, [g * 1.1, g * 1.35, g * 1.0, g * 0.65, g * 0.3], 9, FICUS, m.var(CORTEZA_CLARA, 0.06), nivel=(0, 1, 2))
-        for j in range(2):  # the smaller roots it splits into
-            c = pts[2].lerp(pts[3], 0.3 + 0.4 * j)
-            e = b + (0.25 if j else -0.25)
-            rama(m, [c, c + polar(L * 0.18, e, -0.4), c + polar(L * 0.32, e + 0.1 * (1 if j else -1), -1.2)], [g * 0.55, g * 0.35, g * 0.15], 6, FICUS, CORTEZA_CLARA, nivel=(0, 1))
+        L = RAIZ[cual] * m.rng.uniform(1.12, 1.38)
+        g = TALLOS[cual][1] * m.rng.uniform(1.25, 1.75)
+        sube = r0 * m.rng.uniform(1.5, 2.4)
+        if cual == "A" and RAD(-58) < vuelta(a) < RAD(85):  # low under the first turn of its stair
+            sube, L = 3.0, L * 0.8
+        b = a + m.rng.uniform(-0.2, 0.2)
+        arco = m.rng.uniform(1.0, 3.2)
+        # a bell: hugging the trunk high up, flaring ever faster as it comes down, then arching over the grass
+        pts = [base + polar(radio_perfil(cual, sube) * 0.95, a, sube), base + polar(radio_perfil(cual, sube * 0.6) * 1.05 + 0.05 * (L - r0), a, sube * 0.6),
+               base + polar(r0 + (L - r0) * 0.22, b, sube * 0.32), base + polar(r0 + (L - r0) * 0.45, b, max(sube * 0.13, arco + 1)),
+               base + polar(r0 + (L - r0) * 0.75, b + 0.04, 0.5 + arco * 0.4), base + polar(L, b + 0.08, -1.2)]
+        rama(m, pts, [g * 0.9, g * 1.2, g * 1.35, g * 1.0, g * 0.65, g * 0.3], 9, FICUS, m.var(CORTEZA_CLARA, 0.06), lobulos=3, hondo=0.08, nivel=(0, 1, 2))
+        for j in range(3):  # the smaller roots it splits into
+            c = pts[3].lerp(pts[4], 0.15 + 0.3 * j)
+            e = b + (-0.3, 0.3, -0.15)[j]
+            rama(m, [c, c + polar(L * 0.16, e, -0.1), c + polar(L * 0.3, e + 0.1 * (1 if j % 2 else -1), -1.2)], [g * 0.55, g * 0.35, g * 0.15], 6, FICUS, CORTEZA_CLARA, nivel=(0, 1))
 
 
 def nucleo_A(m):
@@ -187,10 +208,10 @@ def cascada_A(m):
 PISOS = {
     "A-n1": {"c": (0.0, 0.0), "z": Z_ANILLO, "R": 22.8, "hueco": 17.2, "tipo": "anillo"},
     "A-n4": {"c": (0.0, 0.0), "z": 96.0, "R": 30.0, "hueco": 5.4, "tipo": "sala", "Rv": 24.0, "h": 28.0},
-    "A-oeste": {"c": (-50.0, -6.0), "z": 96.0, "R": 15.0, "hueco": 0.0, "tipo": "capsula", "Rv": 12.0, "h": 16.0, "uso": "talleres"},
-    "A-este": {"c": (50.0, -6.0), "z": 96.0, "R": 15.0, "hueco": 0.0, "tipo": "capsula", "Rv": 12.0, "h": 16.0, "uso": "salud"},
-    "A-biblioteca": {"c": (-34.0, 16.0), "z": 120.0, "R": 15.0, "hueco": 0.9, "tipo": "capsula", "Rv": 12.0, "h": 15.0, "uso": "biblioteca"},
-    "A-control": {"c": (34.0, 16.0), "z": 120.0, "R": 15.0, "hueco": 0.9, "tipo": "capsula", "Rv": 12.0, "h": 15.0, "uso": "control"},
+    "A-oeste": {"c": (-52.0, -6.0), "z": 96.0, "R": 17.5, "hueco": 0.0, "tipo": "capsula", "Rv": 14.5, "h": 17.0, "uso": "talleres"},
+    "A-este": {"c": (52.0, -6.0), "z": 96.0, "R": 17.5, "hueco": 0.0, "tipo": "capsula", "Rv": 14.5, "h": 17.0, "uso": "salud"},
+    "A-biblioteca": {"c": (-34.0, 16.0), "z": 120.0, "R": 17.0, "hueco": 0.9, "tipo": "capsula", "Rv": 14.5, "h": 16.0, "uso": "biblioteca"},
+    "A-control": {"c": (34.0, 16.0), "z": 120.0, "R": 17.0, "hueco": 0.9, "tipo": "capsula", "Rv": 14.5, "h": 16.0, "uso": "control"},
     "A-biblioteca-pie": {"c": (-34.0, 16.0), "z": 96.0, "R": 4.5, "hueco": 0.9, "tipo": "rellano"},
     "A-control-pie": {"c": (34.0, 16.0), "z": 96.0, "R": 4.5, "hueco": 0.9, "tipo": "rellano"},
 }
@@ -611,6 +632,44 @@ def anillo_puentes(m, k):
     cubierta(m, k)
 
 
+def brazos_de(m, k):
+    """The limbs that carry a pod round the hall (the picture's pods sit on A's branches, not on posts): out of A's
+    flare, the low pods' straight out under them; the high pods' out past the hall deck's rim, either side of its
+    bridge, and up under their saucers."""
+    P = PISOS[k]
+    c = Vector((*P["c"], P["z"]))
+    rumbo = math.atan2(c.y, c.x)
+    hondo = min(6.5, 0.2 * P["R"])
+    for d in (-0.32, 0.0, 0.32) if P["z"] < 110 else (-0.3, 0.3):
+        a = rumbo + d
+        if P["z"] < 110:
+            p0 = polar(radio_perfil("A", 72) - 1, a, 72)
+            pts = [p0, polar(radio_perfil("A", 72) + 9, a, 80), c.to_2d().to_3d() + polar(P["R"] * 0.55, a + math.pi + d * 1.6, P["z"] - hondo * 0.9 - 3), c + polar(P["R"] * 0.35, a + math.pi + d * 2, -0.6)]
+            pts[2].z = P["z"] - hondo - 2.5
+        else:
+            p0 = polar(radio_perfil("A", 80) - 1, a, 80)
+            pts = [p0, polar(33.0, a, 90), polar(36.0, a + d * 0.2, 104), c + polar(P["R"] * 0.4, a + math.pi + d * 3, -0.6)]
+        rama(m, pts, [2.4, 2.0, 1.6, 1.1], 10, FICUS, m.var(CORTEZA_CLARA, 0.05), lobulos=3, hondo=0.08)
+        for j in range(3):  # its twigs fanning under the saucer
+            e = a + TAU * j / 3 + 0.5
+            rama(m, [pts[-1], c + polar(P["R"] * 0.75, e, -hondo * 0.35)], [0.8, 0.4], 6, FICUS, CORTEZA_CLARA, nivel=(0, 1))
+
+
+def brazos_lado(m, k):
+    """B's and C's trunks open like a vase under their greenhouse decks (the picture): limbs from above the stair's top
+    out to the saucer's underside, none over the hanging pod and the stair's last turn."""
+    t = k[0]
+    P = PISOS[k]
+    x, y = EJE_ALTO[t]
+    o = Vector((x, y, 0))
+    hondo = min(6.5, 0.2 * P["R"])
+    for i in range(9):
+        a = POD_ANG[t] + RAD(55) + (TAU - RAD(110)) * i / 8
+        p0 = o + polar(radio_perfil(t, 69) - 0.5, a, 69)
+        pts = [p0, o + polar(radio_perfil(t, 69) + 3.0, a + 0.05, 72.5), o + polar(P["R"] * 0.6, a + 0.1, P["z"] - hondo - 0.6), o + polar(P["R"] * 0.82, a + 0.12, P["z"] - hondo * 0.45)]
+        rama(m, pts, [1.9, 1.6, 1.2, 0.7], 9, FICUS, m.var(CORTEZA_CLARA, 0.05), lobulos=3, hondo=0.08, nivel=(0, 1, 2))
+
+
 def g_piso(k):
     def g(m):
         P = PISOS[k]
@@ -620,11 +679,13 @@ def g_piso(k):
             sala_central(m, k)
         elif t == "capsula":
             capsula(m, k)
+            brazos_de(m, k)
         elif t == "colgante":
             cubierta(m, k, 0.0)
             colgante_de(m, k)
         elif t == "invernadero":
             invernadero(m, k)
+            brazos_lado(m, k)
         elif t == "rellano":  # on a limb out of A's flare
             c = centro_de(k)
             p, a = tallo("A", 0, 70)
@@ -638,45 +699,55 @@ def g_piso(k):
 # ── Bridges ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+def arco_de(p, q):
+    """How much a bridge rises in its middle: the picture's long bridges arch over their limbs; the short ones are flat."""
+    return 2.2 if (q - p).to_2d().length > 30 else 0.0
+
+
 def puente_abierto(m, p, q):
-    """The picture's open bridges: boards on a living limb that bows under them, honey-gold edges with their warm
-    lights, railings both sides, vines and wisteria hanging from it."""
+    """The picture's open bridges: boards arching gently on the living limb that grows under them out of the far
+    tree's trunk, honey-gold edges with their warm lights, railings both sides, vines and wisteria hanging from it."""
     d = q - p
     L = d.length
     u = d.normalized()
     lado = Vector((-u.y, u.x, 0)).normalized()
     w = ANCHO_PUENTE
+    arco = arco_de(p, q)
+    en = lambda t: p.lerp(q, t) + Z * (4 * arco * t * (1 - t))  # the deck's line (as the plan walks it)
     n = round(L / 0.5)
     for i in range(n):
-        a, b = p + d * (i / n), p + d * ((i + 1) / n)
+        a, b = en(i / n), en((i + 1) / n)
         vs = [a - lado * w / 2, b - lado * w / 2, b + lado * w / 2, a + lado * w / 2]
         vs = [v + Z * PISO_M for v in vs] + [v - Z * 0.02 for v in vs]
         uu = m.rng.random()
         m.add(vs, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (2, 6, 7, 3)], MADERA, m.var(), [[(uu, 0), (uu + 0.5, 0), (uu + 0.5, w), (uu, w)]] * 2 + [[(0, 0), (0.07, 0), (0.07, 0.4), (0, 0.4)]] * 2, nivel=(0, 1))
-    m.add([p - lado * w / 2 - Z * 0.3, q - lado * w / 2 - Z * 0.3, q + lado * w / 2 - Z * 0.3, p + lado * w / 2 - Z * 0.3], [(0, 1, 2, 3)], MADERA, (0.85, 0.75, 0.6), fija=True, nivel=(2,))
-    for s in (-1, 1):
-        viga(m, p + lado * (s * (w / 2 + 0.1)) - Z * 0.5, q + lado * (s * (w / 2 + 0.1)) - Z * 0.5, 0.35, 1.1, mat=COLOR, col=CANTO, testa=False)
-        viga(m, p + lado * (s * (w / 2 + 0.3)) - Z * 0.8, q + lado * (s * (w / 2 + 0.3)) - Z * 0.8, 0.08, 0.12, mat=LUZ, col=(1.0, 0.85, 0.55), testa=False)
-        pretil(m, [p.lerp(q, i / 30) + lado * (s * (w / 2 - 0.15)) + Z * PISO_M for i in range(31)], 5)
-    # The limb under it: from the far tree's trunk, bowing down in its middle, up to the near deck's saucer.
-    k = 14
-    caida = 0.12 * L
-    pts = [p.lerp(q, i / k) - Z * (1.6 + caida * math.sin(math.pi * i / k)) for i in range(k + 1)]
-    rama(m, pts, [1.7 + 0.6 * abs(i / k - 0.5) * 2 for i in range(k + 1)], 10, FICUS, CORTEZA_CLARA, nivel=(0, 1, 2))
-    for i in range(1, k):  # the struts from the limb to the boards
-        t = i / k
-        a = p.lerp(q, t)
+    k = 12
+    for i in range(k):
+        a, b = en(i / k), en((i + 1) / k)
+        m.add([a - lado * w / 2 - Z * 0.3, b - lado * w / 2 - Z * 0.3, b + lado * w / 2 - Z * 0.3, a + lado * w / 2 - Z * 0.3], [(0, 1, 2, 3)], MADERA, (0.85, 0.75, 0.6), fija=True, nivel=(2,))
         for s in (-1, 1):
-            nervio(m, pts[i] + lado * (s * 0.6), a + lado * (s * (w / 2 - 0.3)) - Z * 0.5, 0.22, CANTO)
+            viga(m, a + lado * (s * (w / 2 + 0.1)) - Z * 0.5, b + lado * (s * (w / 2 + 0.1)) - Z * 0.5, 0.35, 1.1, mat=COLOR, col=CANTO, testa=False)
+            viga(m, a + lado * (s * (w / 2 + 0.3)) - Z * 0.8, b + lado * (s * (w / 2 + 0.3)) - Z * 0.8, 0.08, 0.12, mat=LUZ, col=(1.0, 0.85, 0.55), testa=False)
+    for s in (-1, 1):
+        pretil(m, [en(i / 30) + lado * (s * (w / 2 - 0.15)) + Z * PISO_M for i in range(31)], 5)
+    # The limb under it: out of the far tree's trunk a few metres lower, then along under the boards to the near deck.
+    k = 14
+    pts = [en(i / k) - Z * (1.6 + 5.0 * max(0.0, 1 - i / k / 0.3) ** 2) for i in range(k + 1)]
+    pts = [pts[0] - u * 2.5 - Z * 2.0] + pts
+    rama(m, pts, [2.4] + [1.6 + 0.9 * max(0.0, 1 - i / k / 0.35) for i in range(k + 1)], 10, FICUS, CORTEZA_CLARA, nivel=(0, 1, 2))
+    for i in range(1, k):  # the struts from the limb to the boards
+        a = en(i / k)
+        for s in (-1, 1):
+            nervio(m, pts[i + 1] + lado * (s * 0.6), a + lado * (s * (w / 2 - 0.3)) - Z * 0.5, 0.22, CANTO)
     for i in range(round(L * 0.6)):
         t = m.rng.random()
         s = 1 if m.rng.random() < 0.5 else -1
-        colgante(m, p.lerp(q, t) + lado * (s * (w / 2 + 0.5)) - Z * 1.0, m.rng.uniform(2, 11), 0.8, lado * s)
+        colgante(m, en(t) + lado * (s * (w / 2 + 0.5)) - Z * 1.0, m.rng.uniform(2, 11), 0.8, lado * s)
     for i in range(round(L * 0.08)):
         t = m.rng.random()
         s = 1 if m.rng.random() < 0.5 else -1
         for j in range(6):
-            ramo(m, p.lerp(q, t) + lado * (s * (w / 2 + 0.6)) - Z * (1.2 + j * 0.8), lado * s - Z * 0.5, 0.8, mat=GLICINA)
+            ramo(m, en(t) + lado * (s * (w / 2 + 0.6)) - Z * (1.2 + j * 0.8), lado * s - Z * 0.5, 0.8, mat=GLICINA)
 
 
 def g_puentes(m):
@@ -699,18 +770,30 @@ def g_puentes(m):
 # The crowns (S03 «copas tipo acacia, extendidas y estratificadas»): tiers of flat boughs, (centre, radii). A: Ø 120 m
 # up to 180 m (the dossier), its top tier over the butterfly captor and two lower tiers out to its sides, as drawn;
 # B and C: Ø ~80 m (inside the 260 m envelope), under their captors (135–145 m).
-_arriba = [((x, 14 + 18 * (i % 2), 169 + 2 * math.cos(i)), (19, 16, 6)) for i, x in enumerate((-62, -44, -26, -8, 10, 28, 46, 64))]
+_arriba = [((x, (30 if abs(x) < 12 else 6 + 18 * (i % 2)), 168 + 2 * math.cos(i)), (19, 16, 9)) for i, x in enumerate((-62, -44, -26, -8, 10, 28, 46, 64))]
+# A's crown is one great dome (the picture): the top over the butterfly, a ring of boughs round it lower down at its
+# sides and back, and the lowest drooping at its edges over the pods; none in front of the butterfly.
 COPAS = {
-    "A": _arriba + [((0, 26, 172), (26, 18, 4)), ((-70, 14, 142), (17, 14, 5)), ((70, 14, 142), (17, 14, 5)), ((-48, 32, 150), (16, 12, 5)), ((48, 32, 150), (16, 12, 5)),
-                    ((-80, 30, 135), (12, 10, 4)), ((80, 30, 135), (12, 10, 4)), ((0, 46, 160), (24, 12, 6)), ((-24, 40, 164), (16, 10, 5)), ((24, 40, 164), (16, 10, 5))],
+    "A": _arriba + [((0, 26, 166), (28, 20, 9)), ((-72, 10, 148), (18, 15, 8)), ((72, 10, 148), (18, 15, 8)), ((-58, 38, 152), (18, 14, 8)), ((58, 38, 152), (18, 14, 8)),
+                    ((-30, 48, 156), (18, 12, 8)), ((30, 48, 156), (18, 12, 8)), ((0, 52, 158), (20, 12, 8)), ((-82, 22, 134), (14, 12, 6)), ((82, 22, 134), (14, 12, 6)),
+                    ((-64, -8, 138), (14, 11, 6)), ((64, -8, 138), (14, 11, 6)), ((-40, 30, 140), (16, 12, 7)), ((40, 30, 140), (16, 12, 7)),
+                    # the leaves behind the pods (the picture shows no sky between them)
+                    ((-56, 46, 126), (20, 12, 9)), ((56, 46, 126), (20, 12, 9)), ((-20, 54, 132), (20, 12, 9)), ((20, 54, 132), (20, 12, 9)),
+                    ((-90, 32, 120), (14, 12, 7)), ((90, 32, 120), (14, 12, 7)), ((-40, 50, 114), (18, 11, 8)), ((40, 50, 114), (18, 11, 8)),
+                    ((-70, 44, 112), (14, 11, 7)), ((70, 44, 112), (14, 11, 7)),
+                    # between its tiers, so it reads as one dome
+                    ((-50, 16, 158), (18, 14, 8)), ((50, 16, 158), (18, 14, 8)), ((-76, 26, 160), (14, 12, 7)), ((76, 26, 160), (14, 12, 7)),
+                    ((-64, 4, 128), (14, 11, 8)), ((64, 4, 128), (14, 11, 8))],
 }
 for _t, _s in (("B", -1), ("C", 1)):
     x, y = EJE_ALTO[_t]
-    COPAS[_t] = [((x + 22 * math.cos(a_), y + 20 * math.sin(a_), 107 + 3 * math.sin(2 * a_)), (14, 13, 5)) for a_ in (TAU * j / 7 + 0.3 for j in range(7))] + [
-        ((x, y + 14, 116), (20, 12, 4)), ((x + _s * 29, y, 104), (9, 9, 4)), ((x - _s * 14, y + 26, 104), (12, 10, 4))]
+    # under the captor's dish: low in front (where it dips), high behind
+    COPAS[_t] = [((x + 26 * math.cos(a_), y + 22 * math.sin(a_), 112 + 8 * math.sin(a_)), (17, 15, 8)) for a_ in (TAU * j / 8 + 0.2 for j in range(8))] + [
+        ((x, y + 14, 124), (18, 12, 8)), ((x + _s * 30, y + 6, 106), (10, 9, 5)), ((x - _s * 14, y + 30, 114), (12, 10, 6)),
+        ((x + 27, y + 8, 121), (13, 12, 8)), ((x - 27, y + 8, 121), (13, 12, 8)), ((x + 12, y + 25, 129), (14, 11, 8)), ((x - 12, y + 25, 129), (14, 11, 8))]
 # The captors: hub, how far its petals reach, their tilt to the south (the picture shows their blue faces), its stalk's foot.
-CAPTADOR_A = {"cubo": (0.0, 12.0, 155.0), "largo": 42.0, "ancho": 22.0, "sube": 8.0, "inclina": RAD(45), "pie": (0.0, 14.0, 124.5)}
-CAPTADORES = {t: {"cubo": (EJE_ALTO[t][0], EJE_ALTO[t][1] - 2, 128.0), "R": 26.0, "inclina": RAD(28), "pie": (EJE_ALTO[t][0], EJE_ALTO[t][1], 104.0)} for t in ("B", "C")}
+CAPTADOR_A = {"cubo": (0.0, 12.0, 155.0), "largo": 42.0, "ancho": 22.0, "sube": 8.0, "inclina": RAD(58), "pie": (0.0, 14.0, 124.5)}
+CAPTADORES = {t: {"cubo": (EJE_ALTO[t][0], EJE_ALTO[t][1] - 2, 131.0), "R": 24.0, "inclina": RAD(36), "pie": (EJE_ALTO[t][0], EJE_ALTO[t][1], 112.0)} for t in ("B", "C")}
 
 
 def copas_de(m, cual):
@@ -798,8 +881,8 @@ def captador_lado(m, cual):
     on its glowing stalk out of the crown."""
     P = CAPTADORES[cual]
     cubo = Vector(P["cubo"])
-    tallo_de_oro(m, P["pie"], cubo, 1.2, 4.0, 8)
     R, inc = P["R"], P["inclina"]
+    tallo_de_oro(m, P["pie"], cubo + Matrix.Rotation(inc, 3, "X") @ Vector((0, 0, -9.4)), 1.2, 3.0, 8)
     giro_ = Matrix.Rotation(inc, 3, "X")
     n = 16
     F = (0.12, 0.35, 0.6, 0.82, 1.0)
@@ -812,7 +895,18 @@ def captador_lado(m, cual):
         for f0, f1 in zip(F, F[1:]):
             m.add([Q(t0, f0), Q(t1, f0), Q(t1, f1), Q(t0, f1)], [(0, 1, 2, 3)], COLOR, m.var(AZUL, 0.08), fija=True)
             m.add([Q(t0, f0) - Z * 0.25, Q(t1, f0) - Z * 0.25, Q(t1, f1) - Z * 0.25, Q(t0, f1) - Z * 0.25], [(3, 2, 1, 0)], COLOR, CANTO, fija=True)
+    # its trumpet: a honey-gold funnel from the stalk's head flaring out to the dish's rim (the picture's flower)
+    def T(a, f):
+        r = 3.0 + (R * 0.97 - 3.0) * f ** 2.4
+        return cubo + giro_ @ Vector((r * math.cos(a), r * math.sin(a), -9.0 * (1 - f) ** 1.3 - 0.4))
+    G = [j / 8 for j in range(9)]
+    for i in range(n * 2):
+        t0, t1 = TAU * i / (n * 2), TAU * (i + 1) / (n * 2)
+        for f0, f1 in zip(G, G[1:]):
+            m.add([T(t0, f0), T(t0, f1), T(t1, f1), T(t1, f0)], [(0, 1, 2, 3)], COLOR, CANTO, fija=True)
     nivelar(m, b, (0, 1, 2))
+    for i in range(n):
+        tubo(m, [T(TAU * i / n, f) - Z * 0.1 for f in G], 0.22, METAL, 5, col=ORO)
     for i in range(n):
         tubo(m, [Q(TAU * i / n, f) + Z * 0.08 for f in F], 0.16, METAL, 5, col=ORO)
     for f in F[1:]:
@@ -823,7 +917,7 @@ def captador_lado(m, cual):
 # Down A's front the water falls into a basin of stones at its foot, spills over into a lower one and from it into the
 # pool and the stream that runs off to the south (S10: «manantial y retorno natural»): (centre x, y, water), half-length
 # across, half-width.
-MANANTIAL = [((0.0, -22.0, 2.6), 7.5, 5.5), ((2.0, -46.0, 1.3), 12.0, 7.0), ((-3.0, -80.0, 0.2), 22.0, 12.0)]
+MANANTIAL = [((0.0, -22.0, 2.6), 8.5, 6.0), ((2.0, -48.0, 1.6), 14.0, 8.0), ((-3.0, -82.0, 0.7), 22.0, 12.0), ((4.0, -116.0, 0.1), 18.0, 9.0)]
 
 
 def estanque(m, c, a_, b_, alto):
@@ -834,8 +928,8 @@ def estanque(m, c, a_, b_, alto):
     for i in range(n):
         p = c + rim[i] * 1.08
         if i % 2 == 0:
-            roca(m, Vector((p.x, p.y, 0)) - Z * 0.3, (m.rng.uniform(1.4, 2.6), m.rng.uniform(1.1, 2.0), max(1.0, alto + m.rng.uniform(0.4, 1.0))), 700 + i, i)
-        if i % 3 == 0:
+            roca(m, Vector((p.x, p.y, 0)) - Z * 0.3, (m.rng.uniform(2.0, 3.6), m.rng.uniform(1.6, 2.8), max(1.4, alto + m.rng.uniform(0.6, 1.6))), 700 + i, i)
+        if i % 2 == 1:
             helecho(m, Vector((p.x, p.y, alto * 0.8)) + rim[i] * 0.12, m.rng.uniform(1.4, 2.4), i)
     if alto > 0.5:  # the mound of stones it stands on
         for i in range(round(a_ * b_ * 0.4)):
@@ -863,10 +957,10 @@ def g_manantial(m):
     for c, a_, b_ in MANANTIAL:
         estanque(m, c, a_, b_, c[2])
     for (p, ap, bp), (q, aq, bq) in zip(MANANTIAL, MANANTIAL[1:]):
-        salto(m, (p[0], p[1] - bp * 0.95, p[2]), (q[0], q[1] + bq * 0.8, q[2]), 4.0)
+        salto(m, (p[0], p[1] - bp * 0.95, p[2]), (q[0], q[1] + bq * 0.8, q[2]), 7.0)
     # the stream that runs off to the south
     c = Vector(MANANTIAL[-1][0])
-    pts = [c + Vector((8 * math.sin(i * 0.4), -11 - 5 * i, 0)) for i in range(10)]
+    pts = [c + Vector((8 * math.sin(i * 0.4), -8 - 5 * i, 0)) for i in range(4)]
     for p, q in zip(pts, pts[1:]):
         d = (q - p).normalized()
         l = Vector((-d.y, d.x, 0)) * 4.5
@@ -882,7 +976,7 @@ def arbol_de(cual):
         tallos_de(m, cual)
         copas_de(m, cual)
         if cual == "A":
-            raices_de(m, "A", [(RAD(-30), RAD(24)), (RAD(-90), RAD(13))])
+            raices_de(m, "A", [(RAD(-30), RAD(28)), (RAD(-90), RAD(14))])
             nucleo_A(m)
             cascada_A(m)
             tronco_alto_A(m)
@@ -926,7 +1020,7 @@ def escribir_plano(ruta, mallas):
     L += ["  ],", "  puentes: ["]
     for p, q in PUENTES:
         a, b = extremos(p, q)
-        L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(ANCHO_PUENTE)}, cae: 0 }},")
+        L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(ANCHO_PUENTE)}, cae: {num(-arco_de(a, b))} }},")
     L += ["  ],", "  caracoles: ["]
     for k, c, z0, z1, r0, r1, v, fin in CARACOLES:
         L.append(f'    {{ id: "{k}", bx: {num(c[0])}, by: {num(c[1])}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0 + (PISO_M if z0 else 0))}, z1: {num(z1 + PISO_M)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')

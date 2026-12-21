@@ -175,4 +175,14 @@ pedírselas si no se tienen.
 - **Segunda versión:** cuerpo más grueso en torso, brazos y piernas; hombros caídos. Saco rojo con textura de lana
   de alpaca y cuello alto. Mide unos 1,5 m (la estatura la pone el juego, looks.ts).
 
+### Ivelyna — primera versión (2026-12-21)
+
+- **Lleva:** mujer joven, cara ovalada con mejillas llenas, ojos castaños almendrados, cejas finas y oscuras, sonrisa
+  suave con la boca cerrada, piel clara cálida. Pelo negro largo y ondulado con raya al medio, sobre los hombros y el
+  pecho. Camiseta blanca de manga corta, falda corta blanca de cuatro volantes, zapatillas blancas y dos pulseras en la
+  muñeca derecha (una banda negra y una de cuentas claras).
+- **De dónde sale:** de la foto con Malena (ella es la joven de la izquierda). Herramienta nueva: falda de volantes por
+  pisos (skirt.tiers, plain, cascade=False).
+- **Supuesto:** el perfil, la espalda y los zapatos. La camiseta va lisa: el dibujo de la foto es de una marca y no se copia.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

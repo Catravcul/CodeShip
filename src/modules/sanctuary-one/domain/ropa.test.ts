@@ -21,6 +21,12 @@ describe("la ropa: la del trabajo de cada piso y la de cada época (Berón 2026-
     expect(workOutfit("garaje-submarino")?.uniforme).toBe("mecanico");
     expect(workOutfit("taller-paneles")?.uniforme).toBe("electricista");
     expect(workOutfit("campos-huerto")?.uniforme).toBe("huerto");
+    // the v2 sheets: médico y veterinario, informática, guardias y cuidadores
+    expect(workOutfit("hospital-veterinario")?.uniforme).toBe("medico");
+    expect(workOutfit("biologia-cultivo")?.uniforme).toBe("medico");
+    expect(workOutfit("informatica")?.uniforme).toBe("informatica");
+    expect(workOutfit("guardia")?.uniforme).toBe("guardias");
+    expect(workOutfit("asambleas-guardia")?.uniforme).toBe("guardias");
     // in the restaurant some cook and some wait at table, always the same ones
     const roles = new Set(["Karen", "Goluis", "Alicita", "Gohageneis", "Andrea"].map((n) => workOutfit("restaurante", n)?.uniforme));
     expect(roles).toEqual(new Set(["cocina", "camarero"]));

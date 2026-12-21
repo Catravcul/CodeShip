@@ -180,13 +180,13 @@ toman los pesos de la piel que tienen debajo. Tamaño por persona: unos 2 MB.
 `tools/blender/uniformes.py` viste un maniquí (hombre = gohageneis, mujer = karen, sin su ropa) con cada uniforme de las
 láminas PER-001.x de Berón y exporta, por cada base (hombre y mujer), solo las prendas y la piel que dejan a la vista
 **sin la cabeza**, con el esqueleto del juego: `public/modelos/uniformes/<uniforme>-<base>.glb` (0,9-1,8 MB). Cada prenda
-es una función (`camisa`, `pantalon`, `ajustado`, `casco`, `gorro` con `flap` para el pañuelo, `faldon`, `delantal`,
-`solapas`, `bolso`, `mascarilla`, `guantes`, `botas`...) con opciones de color, bajos y holgura; los paneles se pintan
+es una función (`camisa`, `chaqueta`, `pantalon`, `cargo`, `ajustado`, `casco`, `gorro`, `faldon`, `cinturon`,
+`arnes_kit`, `guantes`, `botas_kit`, `visera`...) con opciones de color, bajos y holgura; los paneles se pintan
 en una textura por reglas de posición, para cambiarlos en bloque.
 
 En el juego (`src/adapters/three/uniforme-modelo.ts`): el traje de trabajo de cada piso (`ropa.ts`, campo `uniforme`)
 pone el uniforme sobre el modelo realista de la persona: se queda su cabeza (cara, ojos, dientes, pendientes y el pelo
-si el uniforme no lo tapa: obra, quirófano y cocina lo tapan), se esconde el resto de su ropa y su cuerpo, y la piel del
+si el uniforme no lo tapa: obra, quirófano, electricista y nuclear lo tapan), se esconde el resto de su ropa y su cuerpo, y la piel del
 uniforme usa el material de piel de la persona (misma malla base, mismos UV), así el tono casa y el cuello no se nota.
 Los modelos antiguos (fase 2, una sola malla) siguen con la ropa de colores de la figura esculpida.
 
@@ -213,9 +213,25 @@ ala es `casco(..., ala=...)` y el neopreno es `ajustado(..., sleeves=True)`. Las
 viven en los archivos del proyecto (`referencias/uniformes/`), no en el repo. La tableta del médico, la bandeja del
 camarero y la coleta de entrenamiento no son del uniforme: son objetos de la acción o el pelo de cada persona.
 
-Qué piso lleva qué (`ropa.ts`): obras → obra; gimnasios → entrenamiento; quirófanos, hospital y veterinaria →
-quirófano; laboratorios → médico; urgencias → sanitario; restaurante → cocina o camarero según la persona; mecánica y
-garajes → mecánico; molinos, paneles y control de energía → electricista; campos y huertos → huerto. Buceo (Berón:
+**v2, láminas completas (Berón 2026-12-21 19:02: «te paso nuevos diseños más completos para que diseñes cada pieza al
+detalle»).** Las láminas `referencias/uniformes/laminas-v2/PER-001.01–.15` (vuelta completa + cada pieza suelta)
+sustituyen a las de antes; todas comparten un kit: chaqueta de cuello alto (`chaqueta`), cargo con bolsillos y
+rodilleras (`cargo`), botas altas con suela de luz turquesa (`botas_kit`), guantes con hoja y puño turquesa, cinturón
+con hebilla en X y la diadema-visor (`visera`). Rehechos los 14 desde cero, cada uno en 2–5 vueltas por vista
+(frente, espalda, perfil) con su lista en `revision/diferencias/v2/<uid>.md` y la comparación `<uid>-final.jpg`. Nuevos:
+informática (.14: bata abierta crema y violeta, hexágono en la espalda, tableta en la cadera), nuclear (.10) y guardias
+y cuidadores (.13). «medico» es ahora médico y veterinario (.15: bata blanca larga abierta con solapas y vivos
+turquesa, emblema hoja y cruz en el bolsillo y en la espalda, media trabilla y abertura forrada, camisa azul,
+pantalón marino, zapatillas blancas, estetoscopio y reloj); la .05 (médico y laboratorio) no llegó en v2. Piezas nuevas:
+`ocultar_bajo` (mete la prenda de dentro bajo la de fuera, sin asomar), `cortar` (cortes limpios por planos: escote en
+V, bata abierta, bajos en pico), `dist_borde` (vivo en cada borde abierto), `chaqueta(..., prep=...)` (cortar antes de
+pintar), `hoja_cruz` y `estetoscopio`. El código de los uniformes viejos sin uso se quitó.
+
+Qué piso lleva qué (`ropa.ts`): obras → obra; gimnasios → entrenamiento; quirófanos y hospital → quirófano; hospital
+veterinario, laboratorios, química, biología, cría y carne cultivada → médico; informática → informática; sala de
+guardia y asambleas-guardia → guardias; urgencias → sanitario; restaurante → cocina o camarero según la persona; mecánica y
+garajes → mecánico; molinos, paneles y control de energía → electricista; campos y huertos → huerto. Nuclear aún no
+tiene piso (la central está en el sitio nuclear, fuera del santuario 1). Buceo (Berón:
 «el buceo es dentro de los troncos de agua»): lo lleva quien nada por un tronco o rama de agua (`treeWater`), la
 persona en su ruta (`q.swim`) y Doménica.
 

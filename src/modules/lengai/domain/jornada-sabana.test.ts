@@ -44,8 +44,8 @@ describe("la jornada de los humanos en la sabana (Berón 2026-12-20)", () => {
 
   it("viven repartidos entre las Residencias y la Matriz: cada uno con su cama y su silla, y se llega andando a las dos", () => {
     expect(VECINOS_RESIDENCIAS.length + VECINOS_MATRIZ.length).toBe(STAFF.length);
-    expect(VECINOS_RESIDENCIAS.length).toBeGreaterThan(12);
-    expect(VECINOS_MATRIZ.length).toBeGreaterThan(12);
+    expect(VECINOS_RESIDENCIAS.length).toBe(24);
+    expect(VECINOS_MATRIZ.length).toBe(9);
     const camas = new Set<string>();
     const sillas = new Set<string>();
     for (const id of STAFF) {

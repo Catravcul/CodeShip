@@ -11,6 +11,7 @@ import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/lo
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
 import { modeloDePersona, modeloSobre } from "../persona-modelo";
+import { uniformeSobre, vestirModelo } from "../uniforme-modelo";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
   type BodyShape,
@@ -342,8 +343,49 @@ export class CubeFigure {
       if (!m || token !== this.cargaModelo) return;
       this.root.add(m);
       this.modelo = m;
+      this.uniformes.clear();
       this.verModelo();
+      this.vestirUniforme();
     });
+  }
+
+  /** The outfit worn now (wear()), its modelled uniforms by id (loaded once per figure) and the one on show. */
+  private outfit?: Outfit;
+  private uniformes = new Map<string, Promise<THREE.Object3D | undefined>>();
+  private uniformeVisto?: THREE.Object3D;
+  private cargaUniforme = 0;
+
+  /**
+   * The outfit's modelled uniform (uniforme-modelo.ts) on the Blender model, once both have loaded: meanwhile, or for
+   * an older model, the sculpted figure wears the outfit's colours and pieces.
+   */
+  private vestirUniforme(): void {
+    const id = this.outfit?.uniforme;
+    const m = this.modelo;
+    const token = ++this.cargaUniforme;
+    if (!id || !m) {
+      this.mostrarUniforme(undefined, undefined);
+      return;
+    }
+    let p = this.uniformes.get(id);
+    if (!p) {
+      p = uniformeSobre(m, id, (this.jointMap ??= this.joints()));
+      this.uniformes.set(id, p);
+    }
+    void p.then((u) => {
+      if (token === this.cargaUniforme) this.mostrarUniforme(u, u ? id : undefined);
+    });
+  }
+
+  private mostrarUniforme(u: THREE.Object3D | undefined, id: Outfit["uniforme"]): void {
+    if (this.uniformeVisto && this.uniformeVisto !== u) this.uniformeVisto.visible = false;
+    this.uniformeVisto = u;
+    if (u) {
+      if (!u.parent) this.root.add(u);
+      u.visible = true;
+    }
+    if (this.modelo) vestirModelo(this.modelo, id);
+    this.verModelo();
   }
 
   /** Whether the Blender model is on (it is, unless an outfit is worn: work clothes go on the sculpted figure). */
@@ -352,10 +394,12 @@ export class CubeFigure {
   }
 
   private verModelo(): void {
-    const usar = !!this.modelo && !this.wornKey;
+    // the model shows out of work, or at work in its modelled uniform; work clothes otherwise go on the sculpted figure
+    const usar = !!this.modelo && (!this.wornKey || !!this.uniformeVisto);
     if (this.modelo) this.modelo.visible = usar;
     const garment = new Set(this.garments);
     for (const o of this.drawn) o.visible = !usar && !(this.wornKey && garment.has(o));
+    for (const o of this.worn) o.visible = !usar;
   }
 
   /** The clothes put on by `wear` (removed on the next wear). */
@@ -372,6 +416,7 @@ export class CubeFigure {
     const key = o ? o.label + o.top + o.pants : "";
     if (key === this.wornKey) return;
     this.wornKey = key;
+    this.outfit = o;
     const sp = this.skinParts;
     const col = (m: THREE.Mesh | undefined) => (m ? (m.material as THREE.MeshStandardMaterial).color.getHex() : 0);
     const segs = [sp.lumbar, sp.chestBox, sp.pelvis, ...sp.upper, ...sp.fore, ...sp.thigh, ...sp.shin, ...sp.foot, ...sp.hands].filter((m): m is THREE.Mesh => !!m);
@@ -393,6 +438,7 @@ export class CubeFigure {
       for (const m of sp.shin) paint(m, o.shorts || o.robe ? skin : o.pants);
       for (const m of sp.foot) paint(m, o.shoes);
     }
+    this.vestirUniforme();
     this.verModelo();
     if (!o) return;
     const put = (parent: THREE.Object3D, m: THREE.Object3D) => {

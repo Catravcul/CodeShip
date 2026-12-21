@@ -7,9 +7,11 @@
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
-- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles. Hecho: N1/N2 como comedor y dormitorios de 16 humanos (H2).
-- [ ] M3. Fase 4, sala por sala con su lámina: cocina y huertos (N1), residencia (N2), talleres (N3), sala central con el árbol de luz (N4, S06), formación, laboratorios (N6), captadores (N7).
-- [ ] M4. Fase 5: más follaje alrededor de las cúpulas (S03), noche y bioluminiscencia (S15), peso (13 + 15 MB) y niveles de detalle.
+- [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
+- [ ] M1c. Correcciones de Berón sobre la versión rehecha.
+- [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
+- [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
+- [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.
 
 ## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
 
@@ -42,10 +44,11 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
-- [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`): v1 de obra,
-  entrenamiento, quirófano, médico, sanitario y cocina a la espera de correcciones de Berón; faltan: aligerar los glb
-  (pesan 2,6-4,3 MB), meterlos en el juego para cambiar de uniforme por persona y los uniformes de las láminas que
-  Berón aún no ha enviado.
+- [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):
+  11 hechos y puestos en el juego en turno sobre los modelos realistas (obra, entrenamiento, quirófano, médico,
+  sanitario, cocina, mecánico, camarero, electricista solar, buceo, huerto). Faltan: correcciones de Berón; las láminas
+  que aún no ha enviado (PER-001.10…); un piso o tarea para buceo; que los modelos de la fase 2 también puedan
+  llevarlos (rehacerlos en la fase 3).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

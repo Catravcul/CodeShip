@@ -2,28 +2,32 @@ import { PLANO_MATRIZ } from "../data/matriz-plano";
 import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
 
 /**
- * LA MATRIZ FUNDACIONAL, «SAB-003 — Núcleo del Santuario», el tercer edificio-árbol de la sabana, según las 20 láminas de
- * Berón (2026-12-21, «sigue con el siguiente edificio»): manda la 00 (geometría general) y sus cotas, no sus píxeles
- * (dibuja el doble de ancho). 260 × 200 m de planta y 180 m de alto sobre tres árboles vivos: A en el medio y B y C 30 m
- * detrás, a 85 m a cada lado. Siete bandas (N1 a N7, de 46 a 180 m): N1 producción vital y cocina, N2 residencia, N3
- * ingeniería y talleres, N4 coordinación y la sala circular central (Ø 48 m) con el tronco luminoso, N5 formación, N6
- * investigación y salud, N7 energía: los tres captadores solares y el embudo que recoge el agua del aire, que cae por el
- * tronco de A al manantial de su pie.
+ * LA MATRIZ FUNDACIONAL, «SAB-003 — Núcleo del Santuario», el tercer edificio-árbol de la sabana. Rehecha (2026-12-21)
+ * desde su CONCEPTO ORIGINAL (docs/design/referencias/matriz-fundacional/original.jpg), que el dossier V2.0 de Berón pone
+ * por encima de las láminas numeradas: «Decisiones explícitas y modelo aprobado > concepto original > documentos maestros
+ * vigentes > láminas ilustrativas». Sus cotas explícitas mandan sobre la imagen: 260 × 200 × 180 m; A en el medio y B y C
+ * 30 m detrás, a 85 m a cada lado; el salón central en N4 (cubierta Ø 60 m, cristal Ø 48 m y 28 m de alto a 96 m);
+ * plataformas laterales Ø 35–45 m, módulos Ø 24–32 m; puentes de 6–8 m con 45–55 m de altura libre, sin otros; B y C de
+ * 135 a 145 m. Lo demás es de la imagen, medido en ella sección a sección con la misma cámara: los troncos de tallos
+ * entrelazados en reloj de arena, el anillo de los puentes a 55 m, las cuatro cápsulas alrededor del salón, el invernadero
+ * y la cápsula colgante de cada árbol lateral, los captadores (la mariposa de A y los abanicos de B y C), la cascada por el
+ * frente de A y el manantial escalonado.
  *
- * Nuestro: por dónde se sube (las láminas no lo dibujan): una escalera de caracol alrededor de cada tronco, de cubierta en
- * cubierta, y la de A desde el suelo; los puentes cubiertos a 46 y 96 m; qué banda va en qué árbol; el sitio en la sabana.
+ * Nuestro: por dónde se sube (la imagen no lo dibuja): el caracol alrededor de la cintura de A desde el suelo hasta el
+ * anillo, la puerta entre sus tallos y el caracol por su hueco hasta el salón; los caracoles de las cápsulas altas y los
+ * de B y C (del rellano del puente a la cápsula colgante, y por su poste a la plataforma); qué hay en cada sala; el sitio.
  *
  * Modelado por código (tools/blender/matriz_fundacional.py → public/modelos/matriz-fundacional.glb.gz), que escribe
  * también el plano por donde se anda (data/matriz-plano.ts). Puro.
  */
-export const LAMINAS_MATRIZ = "Berón 2026-12-21: «SAB-003 Matriz Fundacional», plantillas 00 (manda) a 20";
+export const LAMINAS_MATRIZ = "Berón 2026-12-21: «SAB-003 Matriz Fundacional», dossier V2.0: manda el concepto original; las plantillas 00 a 20, ilustrativas";
 
 export const MEDIDAS_MATRIZ = { anchoM: 260, fondoM: 200, altoM: 180 } as const;
 
 export const EDIFICIO_MATRIZ = new EdificioArbol(PLANO_MATRIZ, {
   en: { x: 300, z: 30, yaw: 0 },
   llano: { r: 142, funde: 175 },
-  patio: { bx: -18, by: 6, r: 9 },
+  patio: { bx: 34, by: -21, r: 9 },
 });
 export const pisoMatriz = (x: number, z: number, y: number): number | "pared" | undefined => EDIFICIO_MATRIZ.piso(x, z, y);
 
@@ -32,12 +36,15 @@ const sitio = (id: string, en: (typeof PLANO_MATRIZ.pisos)[number]["id"], d: num
 
 /** The Mapa's places in it. */
 export const SITIOS_MATRIZ: readonly SitioCentro[] = [
-  { id: "matriz:entrada", nombre: "La Matriz Fundacional", desc: "El núcleo del santuario: tres árboles de 180 m con sus salas de cristal, puentes cubiertos y captadores. La escalera sube alrededor del árbol central, junto a la cascada", ...EDIFICIO_MATRIZ.aEscena(-34, 10), y: 0, mira: EDIFICIO_MATRIZ.aEscena(-15, 2) },
-  sitio("cocina", "A-n1", 22, -60, "La cocina comunitaria (N1)", "Producción vital: la sala de arcos alrededor del árbol central, a 46 m"),
-  sitio("residencia", "B-n2", 14, 112, "La residencia (N2)", "La sala de arcos del árbol oeste, a 62 m"),
-  sitio("talleres", "C-n3", 16, 90, "Los talleres (N3)", "Ingeniería y fabricación, en la sala de arcos del árbol este, a 78 m"),
-  sitio("salon", "A-n4", 19, -90, "La sala circular central (N4)", "La cúpula de 48 m con el tronco luminoso, donde se coordina el santuario"),
-  sitio("formacion", "B-n4", 13, 90, "La cúpula de formación (N5)", "Aulas bajo la cúpula del árbol oeste, a 96 m"),
-  sitio("investigacion", "A-n6", 31, -90, "Investigación y salud (N6)", "Las dos cúpulas de laboratorio sobre la sala central, a 138 m"),
-  sitio("energia", "A-n7", 17.5, -60, "Energía y captación (N7)", "La terraza bajo los captadores solares y el embudo de agua, a 160 m"),
+  { id: "matriz:entrada", nombre: "La Matriz Fundacional", desc: "El núcleo del santuario: tres árboles vivos de hasta 180 m con el salón de cristal, sus cápsulas y los puentes. La escalera sube alrededor del árbol central, detrás de la cascada", ...EDIFICIO_MATRIZ.aEscena(36, -23), y: 0, mira: EDIFICIO_MATRIZ.aEscena(17, -10) },
+  sitio("anillo", "A-n1", 20, 200, "El anillo de los puentes", "A 55 m, alrededor del árbol central: los puentes a los árboles de los lados y la puerta entre los tallos"),
+  sitio("salon", "A-n4", 12, -90, "El salón central (N4)", "La cúpula de 48 m con el árbol de luz, donde se reúne y coordina el santuario, a 96 m"),
+  sitio("talleres", "A-oeste", 3, 0, "Los talleres", "Ingeniería, reparación y biofabricación en la cápsula oeste del salón"),
+  sitio("salud", "A-este", 3, 180, "Salud e investigación", "La cápsula este del salón: análisis, regeneración y recuperación"),
+  sitio("biblioteca", "A-biblioteca", 5, -90, "La biblioteca (N5)", "Formación: la cápsula alta del oeste, llena de libros, a 120 m"),
+  sitio("energia", "A-control", 5, -90, "Control de la energía (N7)", "La cápsula alta del este, bajo el captador mariposa: conversión, almacenamiento y control"),
+  sitio("cocina", "B-n2", 4, 100, "La cocina y el comedor", "La cápsula colgante del árbol oeste, a 68 m"),
+  sitio("residencia", "C-n2", 4, 280, "La residencia", "La cápsula colgante del árbol este, a 68 m: descanso de visitantes y migrantes"),
+  sitio("invernadero-oeste", "B-n3", 21, 90, "El invernadero oeste", "Producción vital: la cúpula de cultivo del árbol oeste, a 80 m"),
+  sitio("invernadero-este", "C-n3", 21, 90, "El invernadero este", "La cúpula de cultivo del árbol este, a 80 m"),
 ];

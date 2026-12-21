@@ -63,6 +63,16 @@ puentes, caracoles, pisos y sitios, y encuentran lo que quede suelto.
 Camas y sillas: el script las apunta al hacerlas (`CAMAS`, `ASIENTOS`) y el plano guarda, de cada una, dónde quedan los pies y el
 sitio libre más cercano desde el que se sube (`acceso_en`); la jornada lleva a cada uno a ese sitio y lo tumba o lo sienta.
 
+## Primero el concepto original (la Matriz, rechazada y rehecha)
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| «Está muy diferente»: la silueta salió de la plantilla 00 | Se construyó desde las láminas numeradas, sin buscar la imagen original | **Pedir o buscar siempre el concepto original sin numerar** antes de empezar (como pasó con el centro); el dossier manda: decisiones > original > maestros > láminas |
+| Comparar con láminas que no son proyecciones | Las láminas son ilustrativas, no medidas | Una cámara igual que la imagen original (su horizonte y el pie de los árboles) y comparar la misma vista en cada ronda |
+| La imagen y las cotas no cuadran (el salón a 84 m, B a 100 m) | La imagen es un dibujo | Mandan las cotas explícitas; lo demás, de la imagen |
+| Un caracol con su pie pegado a otro tronco o bajo un puente | El pie o la subida chocan con lo que hay | Que el caracol suba alejándose de por donde se llega; el pie fuera de raíces y tallos |
+| Un hueco de escalera lejos del centro de la cubierta | `corte` es un sector alrededor del centro | El sector que lo envuelve, exacto donde se sale de la escalera, con baranda en los otros lados |
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

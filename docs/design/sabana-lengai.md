@@ -278,27 +278,41 @@ centro de entrenamiento, así que solo añade las suyas. De noche brillan las l�
 ## La Matriz Fundacional, el tercer edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «sigue con el siguiente edificio, recuerda seguir el plan», con las 20 plantillas de «SAB-003 — Núcleo del
-Santuario: Matriz Fundacional» ([referencias/matriz-fundacional](referencias/matriz-fundacional/)). Manda la **00** (geometría
-general) y sus **cotas**: las láminas dibujan el doble de ancho que sus números. 260 × 200 m y 180 m de alto, tres árboles: A en
-(0, 0), B y C en (∓85, 30); 90,1 m entre ejes. Está al este, en la hierba alta (300, 30), con el frente al sur.
+Santuario: Matriz Fundacional» ([referencias/matriz-fundacional](referencias/matriz-fundacional/)). La primera silueta, hecha
+desde la plantilla 00, fue rechazada («está muy diferente, se supone que debes resolver por secciones y pasar revisiones y
+correcciones») y mandó el dossier V2.0 ([dossier-v2.md](referencias/matriz-fundacional/dossier-v2.md)), cuya regla es:
+**decisiones explícitas y modelo aprobado > concepto original > documentos maestros > láminas ilustrativas**. Se rehízo
+desde el **concepto original** ([original.jpg](referencias/matriz-fundacional/original.jpg)), sección a sección con la
+misma cámara que la imagen (vista `original` del script: a 330 m al sur y 22,5 m de alto, su horizonte y el pie de los
+árboles) y rondas de comparación y corrección.
 
-| Banda | Altura | Dónde | Qué hay (S11) |
-| --- | --- | --- | --- |
-| N1 | 46 m | A: sala de arcos; B y C: terrazas | Producción vital y cocina; los puentes cubiertos a los lados |
-| N2 | 62 m | B y C: salas de arcos | Residencia |
-| N3 | 78 m | B y C: salas de arcos | Ingeniería y talleres |
-| N4 | 96 m | A: la sala circular (Ø 48 m, 28 m de alto) con el tronco luminoso; B y C: cúpulas y cúpulas exteriores | Coordinación y salón central; formación |
-| N6 | 138 m | A: dos cúpulas | Investigación y salud |
-| N7 | 160 m | A: terraza bajo el embudo | Energía y captación: tres captadores en abanico (S08) y el embudo de cristal que recoge el agua del aire (S09) |
+**Las cotas explícitas del dossier mandan sobre la imagen**: 260 m de ancho; A en (0, 0) y B y C en (∓85, 30); A de 180 m, B y
+C de 135–145 m; troncos A 22–26 m y B/C 16–20 m, raíces 30 / 25 m; el salón en N4 (cubierta Ø 60 m, cristal Ø 48 m y 28 m de
+alto, a 96 m: la imagen lo pone a 84 m); plataformas laterales Ø 35–45 m; módulos Ø 24–32 m; puentes de 7 m con 50–55 m de
+altura libre y ninguno más; captadores Ø 40–55 m. Está al este, en la hierba alta (300, 30), con el frente al sur.
 
-El agua cae desde la sala central por delante del tronco de A al manantial de su pie (S10). **Nuestro**: las láminas no
-dibujan cómo se sube: un caracol alrededor de cada tronco, de cubierta en cubierta (el de A desde el suelo, al oeste) y, de
-la sala central a N6, uno por fuera de su cristal; qué banda va en cada árbol; el sitio. La S06 pone la sala central a 55 m y la
-00 en N4: se siguió la 00. El Comandante del Agua (BIO-001) es provisional en las láminas: no está.
+| Pieza | Cómo es (de la imagen) | Dónde |
+| --- | --- | --- |
+| Árbol A | 20 tallos de ficus claro entrelazados en dos familias que giran al revés, en reloj de arena (cintura a 33 m, vaso bajo el salón), raíces contrafuerte de 30 m, núcleo de cristal con venas cian | (0, 0) |
+| Anillo de los puentes | Cubierta anular con su platillo dorado y luz cálida en el borde | A, 55 m (Ø 46 m) |
+| Salón central | Burbuja de cristal con costillas doradas, el árbol de luz cian sobre la poza de la que sale la cascada, bancos | A, 96 m |
+| Cuatro cápsulas | Burbujas sobre cubiertas de Ø 30 m: talleres (oeste) y salud (este) junto al salón; biblioteca y control de la energía detrás y más altas | 96 y 120 m |
+| Árboles B y C | Como A pero más finos, inclinados 6 m hacia fuera; plataforma Ø 45 m con invernadero (burbuja con bancales) y la cápsula colgante debajo, hacia fuera (cocina en B, residencia en C) | 80 y 68 m |
+| Puentes | Abiertos, sobre una rama viva que se comba debajo, barandillas, lianas y glicinas | A (55 m) → B y C (50,5 m), 8 % |
+| Captadores | A: la «mariposa», dos hojas de células azules sobre costillas doradas, inclinadas al sur, en su tallo dorado que brilla; B y C: abanicos festoneados | A 155–163 m; B/C hasta 145 m |
+| Copas | Acacia en pisos planos: A de 160 m de ancho (el dossier: «ajustar copas a la referencia original»); B y C de 85 m | A hasta 180 m |
+| Agua | La cascada baja por delante de A (fuera de los tallos, por el hueco del anillo) a un estanque de piedra alto, salta a otro y a la charca, y sigue el arroyo al sur | Frente de A |
 
-**Cómo se hizo.** `tools/blender/matriz_fundacional.py` (tablas `PISOS`, `_ESCALERAS`, `PUENTES`, `CAPTADORES`, `COPAS`,
-`BRAZOS`); el plano por donde se anda, `data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba
-que sube andando a cada cubierta). Pesa 13 + 15 MB. **Pendiente** (fase 4): el interior de cada sala.
+**Nuestro** (la imagen no lo dibuja): por dónde se sube: un caracol alrededor de la cintura de A desde el suelo (sale al
+sureste y da la vuelta por detrás de la cascada) hasta el anillo; una puerta entre los tallos (se cruzan en parejas a esa
+altura y dejan siete huecos) y otro caracol por el hueco de A hasta el salón; los caracoles de las cápsulas altas desde su
+rellano; en B y C, del rellano del puente a la cápsula colgante y por su poste a la plataforma del invernadero. Qué hay en
+cada sala; las bandas N1–N7 «organizan funciones, no pisos» (dossier). BIO-001 no está (provisional).
+
+**Cómo se hizo.** `tools/blender/matriz_fundacional.py` (tablas `PERFIL`, `TALLOS`, `PISOS`, `_ESCALERAS`, `PUENTES`,
+`COPAS`, `CAPTADOR_A`, `CAPTADORES`, `MANANTIAL`; vistas `original`, `cerca`, `alto`); el plano por donde se anda,
+`data/matriz-plano.ts`; dónde está y sus sitios del Mapa, `domain/matriz.ts` (+ prueba que sube andando a cada cubierta).
+Pesa 12 + 14 MB. La corteza clara es un material nuevo del kit, `ficus`.
 
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
@@ -332,9 +346,9 @@ contrafuerte, hiedra y glicinias colgando como en la imagen original.
 los muebles; el sitio. Fuera, como en la Matriz: BIO-001 (el dossier lo deja pendiente de su diseño). El ascensor biológico
 de S08 no está (solo escaleras).
 
-**Quién vive dónde** (`jornada-sabana.ts`, nuestro): 17 en las Residencias, cada uno en su vivienda (la familia de Ducristin,
-Gallarle y Neo junta, en V02) y comen en su comedor; los otros 16 en la residencia de la Matriz (8 camas a lo largo del
-cristal de N2 en B y C) y comen en la cocina comunitaria de N1 (7 mesas). Cada uno tiene su cama y su silla
+**Quién vive dónde** (`jornada-sabana.ts`, nuestro): 24 en las Residencias, cada uno en su vivienda (la familia de Ducristin,
+Gallarle y Neo junta, en V02) y comen en su comedor; los otros 9 en la residencia de la Matriz (sus 9 camas, la cabecera al
+cristal de la cápsula colgante C) y comen en su cocina (la cápsula colgante B, 4 mesas de 3). Cada uno tiene su cama y su silla
 (`CAMAS_*`/`ASIENTOS_*` del plano: dónde quedan los pies y desde qué sitio libre se sube), y van andando.
 
 **Cómo se hizo.** `tools/blender/residencias_comunitarias.py` (tablas `ARBOLES`, `PISOS`, `TIPOS`, `MODULOS`, `PUENTES`,

@@ -1,0 +1,103 @@
+import * as THREE from "three";
+import type { JointId } from "@modules/body/domain/skeleton";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
+import { cargarPartes, montarPartes } from "./persona-modelo";
+
+/**
+ * WORK UNIFORMS AS GARMENTS OF THEIR OWN (Berón 2026-12-20: «crear los uniformes de manera que sea fácil colocarlos
+ * sobre personas»; docs/design/personajes.md, «Uniformes como prendas sueltas»). Each uniform of Berón's sheets
+ * (PER-001.x) is a glTF made by tools/blender/uniformes.py on the game's skeleton, once per base body (public/modelos/
+ * uniformes/<id>-<hombre|mujer>.glb): its garments and the skin it leaves showing below the head.
+ *
+ * Put on a person's Blender model (persona-modelo.ts), it shows their own head (face, eyes, teeth, earrings and, unless
+ * the uniform covers it, hair) over the uniform's body; the rest of the person (their own clothes and body) hides. The
+ * uniform's skin takes the person's own skin material: both bodies come from the same base mesh, with the same UVs.
+ * Only the realistic models (fase 3) can wear one; the older ones keep the sculpted figure's outfit.
+ */
+export type Base = "hombre" | "mujer";
+
+/** The uniforms that cover the hair (a helmet, a surgeon's cap, a kitchen kerchief, a straw hat): the person's hair hides under them. */
+const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "cocina", "huerto"]);
+
+export const urlUniforme = (id: UniformeId, base: Base): string => `${import.meta.env.BASE_URL}modelos/uniformes/${id}-${base}.glb`;
+
+/** A model's body (its skin material is called «piel»), if it is a realistic one. */
+function cuerpoDe(modelo: THREE.Object3D): THREE.SkinnedMesh | undefined {
+  let out: THREE.SkinnedMesh | undefined;
+  modelo.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (m.isSkinnedMesh && !Array.isArray(m.material) && m.material.name === "piel") out = m;
+  });
+  return out;
+}
+
+/** Which base a realistic model was made on (Blender's female base mesh keeps its name). */
+function baseDe(cuerpo: THREE.SkinnedMesh): Base {
+  return /female_realistic/i.test(String(cuerpo.userData.parte ?? cuerpo.name)) ? "mujer" : "hombre";
+}
+
+/** Only the head of a body: the triangles with a corner mostly on the Head joint (the neck overlaps the uniform's). */
+function soloCabeza(geo: THREE.BufferGeometry, huesos: readonly JointId[]): THREE.BufferGeometry {
+  const head = huesos.indexOf("Head");
+  const si = geo.getAttribute("skinIndex");
+  const sw = geo.getAttribute("skinWeight");
+  const w = new Float32Array(si.count);
+  for (let v = 0; v < si.count; v++) for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === head) w[v]! += sw.getComponent(v, k);
+  const idx = geo.getIndex();
+  const n = idx ? idx.count : si.count;
+  const at = (i: number) => (idx ? idx.getX(i) : i);
+  const keep: number[] = [];
+  for (let t = 0; t < n; t += 3) {
+    const a = at(t), b = at(t + 1), c = at(t + 2);
+    if (w[a]! > 0.6 || w[b]! > 0.6 || w[c]! > 0.6) keep.push(a, b, c);
+  }
+  const out = geo.clone();
+  out.setIndex(keep);
+  return out;
+}
+
+/**
+ * The uniform `id` for the person whose model is `modelo`, skinned on these joints: a group to add to the figure.
+ * Undefined if the model cannot wear one (an older model) or the uniform cannot be fetched.
+ */
+export async function uniformeSobre(
+  modelo: THREE.Object3D,
+  id: UniformeId,
+  articulaciones: Readonly<Record<JointId, THREE.Object3D>>,
+): Promise<THREE.Object3D | undefined> {
+  const cuerpo = cuerpoDe(modelo);
+  if (!cuerpo) return undefined;
+  try {
+    const partes = await cargarPartes(urlUniforme(id, baseDe(cuerpo)));
+    return montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Show or hide the person's own parts for a uniform: with `id`, only their head (and their hair if the uniform leaves
+ * it out); without, all of them again.
+ */
+export function vestirModelo(modelo: THREE.Object3D, id: UniformeId | undefined): void {
+  const cuerpo = cuerpoDe(modelo);
+  if (!cuerpo) return;
+  const ud = cuerpo.userData as { entero?: THREE.BufferGeometry; cabeza?: THREE.BufferGeometry; huesos?: readonly JointId[] };
+  ud.entero ??= cuerpo.geometry;
+  if (id) ud.cabeza ??= soloCabeza(ud.entero, ud.huesos ?? []);
+  cuerpo.geometry = id ? ud.cabeza! : ud.entero;
+  const pelo = !id || !CUBRE_PELO.has(id);
+  for (const o of modelo.children) {
+    if (o === cuerpo) continue;
+    const nombre = String(o.userData.parte ?? o.name);
+    if (!id || /ojo|eye|diente/i.test(nombre)) o.visible = true;
+    else if (/pelo|hair|rizo|mech/i.test(nombre)) o.visible = pelo;
+    else {
+      // what hangs only from the head (earrings, a headband, a flower) stays; a headband or flower goes under a cap
+      const g = (o as THREE.Mesh).geometry;
+      if (g && !g.boundingBox) g.computeBoundingBox();
+      const cabeza = !!g?.boundingBox && g.boundingBox.min.y > 1.45;
+      o.visible = cabeza && (pelo || /pendiente|gota|aro/i.test(nombre));
+    }
+  }
+}

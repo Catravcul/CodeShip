@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
-from mobiliario_escuela import BRONCE, MARFIL, NOGAL, LINO, TURQUESA, ORO, arco_macizo, bancal, estanteria, mesa, mesa_redonda, puf, silla, sofa
+from mobiliario_escuela import BRONCE, MARFIL, NOGAL, LINO, TURQUESA, ORO, arco_macizo, bancal, cama, estanteria, mesa, mesa_redonda, puf, silla, sofa
 from centro_intelectual import anillo, cupula, nervio, nivelar, pretil
 
 BLANDO.update({PENDON, CIAN, AGUA})
@@ -393,19 +393,6 @@ def escalera(m, k):
 # ── S04: the homes, each a glass dome on its pod ────────────────────────────────────────────────────────────────────
 
 
-def cama(m, p, a, ancho):
-    """A bed whose head is towards the plan angle a: wooden base, mattress, pillows, a coloured quilt, a carved headboard."""
-    L = 2.1
-    with m.con(giro(a, p)):
-        caja(m, (L / 2 - 0.05, 0, 0.18), (L, ancho + 0.1, 0.36), MADERA, m.var(NOGAL))
-        caja(m, (L / 2 - 0.05, 0, 0.47), (L - 0.12, ancho - 0.04, 0.22), TELA, m.var((0.95, 0.93, 0.88), 0.03), bisel=0.25)
-        caja(m, (L * 0.36 - 0.05, 0, 0.6), (L * 0.68, ancho + 0.02, 0.08), TELA, m.var((0.36, 0.5, 0.3) if m.rng.random() < 0.5 else (0.72, 0.44, 0.22), 0.1), bisel=0.3)
-        for s in ((-0.25, 0.25) if ancho > 1.2 else (0,)):
-            caja(m, (L - 0.33, s * ancho, 0.64), (0.36, 0.55 if ancho > 1.2 else 0.6, 0.14), TELA, (0.98, 0.96, 0.92), bisel=0.4)
-        caja(m, (L - 0.02, 0, 0.6), (0.1, ancho + 0.16, 1.2), MADERA, m.var(CANTO))
-        caja(m, (L - 0.04, 0, 1.24), (0.14, ancho + 0.24, 0.1), COLOR, CANTO)
-
-
 def bano(m, rm, ad, z):
     """S04 «baño e higiene»: a curved partition to one side of the door, a washbasin and a shower inside."""
     a0, a1 = ad - RAD(70), ad - RAD(28)
@@ -444,7 +431,7 @@ def interior(m, i, camas):
     for j, (w, spots) in enumerate(beds):
         b = fondo + (j - (n - 1) / 2) * (RAD(46) if rm > 4 else 0)
         q = c + polar(rm - 2.5, b)
-        cama(m, Vector((q.x, q.y, z)), b, w)
+        cama(m, Vector((q.x, q.y, z)), b, w, CANTO)
         lado = polar(1, b + math.pi / 2)
         for s in range(spots):
             off = (s - (spots - 1) / 2) * 0.62
@@ -898,21 +885,6 @@ def pisos_plano():
         kk, c, a, rm, h, rp, tipo = modulo(i)
         out.append((i, c.x, c.y, rp, c.z, 0.0, None))
     return out
-
-
-def acceso_en(P, cx, cy, R, x, y, z):
-    """The free spot nearest to a bed or a chair on a floor (centre, radius), from where one steps onto it (0.55 m clear)."""
-    s = P[(P[:, 2] > z + 0.55) & (P[:, 2] < z + 1.55) & (np.abs(P[:, 0] - x) < 4) & (np.abs(P[:, 1] - y) < 4)]
-    for r in np.arange(0.4, 3.0, 0.15):
-        for j in range(24):
-            a = TAU * j / 24
-            qx, qy = x + r * math.cos(a), y + r * math.sin(a)
-            if math.hypot(qx - cx, qy - cy) > R - 0.8:
-                continue
-            if len(s) and np.min(np.hypot(s[:, 0] - qx, s[:, 1] - qy)) < 0.55:
-                continue
-            return qx, qy
-    return x, y
 
 
 def acceso(P, piso, x, y, z):

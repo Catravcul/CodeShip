@@ -15,9 +15,9 @@ import { CAMAS_POR_VIVIENDA, SILLAS_COMEDOR, type Puesto } from "./residencias";
  * - **Tareas**, en la escuela: sus laboratorios, el invernadero, la biblioteca, el aula, las terrazas y el observatorio.
  * - **Libre**, en los miradores y jardines de los dos edificios.
  * - **Desayuno, comida y dormir**, en casa (Berón 2026-12-21: «se pueden distribuir entre el maestro y el nuevo edificio
- *   de residencias»): 17 viven en las Residencias Comunitarias, cada uno en su vivienda (la familia de Ducristin, Gallarle y
- *   Neo, junta) y comen en su comedor comunitario; los otros 16, en la residencia de la Matriz Fundacional (N2 de los
- *   árboles de los lados) y comen en su cocina comunitaria (N1). Cada uno tiene su cama y su silla. Quién va a cada
+ *   de residencias»): 24 viven en las Residencias Comunitarias, cada uno en su vivienda (la familia de Ducristin, Gallarle y
+ *   Neo, junta) y comen en su comedor comunitario; los otros 9, en la residencia de la Matriz Fundacional (la cápsula
+ *   colgante del árbol este, sus nueve camas) y comen en su cocina (la cápsula colgante del árbol oeste). Cada uno tiene su cama y su silla. Quién va a cada
  *   edificio es nuestro.
  *
  * Los aforos (cuántos a la vez) son nuestros, de lo que cabe en cada sala con 1,2 m entre uno y otro (prueba). Lo fijo:
@@ -71,10 +71,13 @@ export const AREAS_LIBRE_SABANA: readonly AreaSabana[] = [
 export const AREAS_SABANA: readonly AreaSabana[] = [...AREAS_ENTRENO_SABANA, ...AREAS_TAREAS_SABANA, ...AREAS_LIBRE_SABANA];
 export const areaSabana = (id: string): AreaSabana => AREAS_SABANA.find((a) => a.id === id)!;
 
-/** Who lives in the Residencias (the family together, in V02) and who in the Matriz. */
-export const VECINOS_RESIDENCIAS = ["Ducristin", "Gallarle", "Neo", "Linduarda", "Lizmibet", "Goluis", "Panterilia", "Gohageneis", "Irosene", "Andrea", "Amykhuz", "Karen", "Alicita", "Josedrilo", "Maite", "Shalva", "Adaguchi"] as const;
-export const VECINOS_MATRIZ = STAFF.filter((id) => !(VECINOS_RESIDENCIAS as readonly string[]).includes(id));
+/** Who lives in the Matriz (its residence pod holds nine beds) and who in the Residencias (the family together, in V02). */
+export const VECINOS_MATRIZ = ["JefeConstruccion", "Nesvitor", "Julian", "Fausto", "David", "Adonis", "Yulo", "Lale", "Ivelyna"] as const;
 const FAMILIA = { vivienda: "V02", miembros: ["Gallarle", "Ducristin", "Neo"] } as const;
+export const VECINOS_RESIDENCIAS: readonly string[] = [
+  ...FAMILIA.miembros,
+  ...STAFF.filter((id) => !(VECINOS_MATRIZ as readonly string[]).includes(id) && !(FAMILIA.miembros as readonly string[]).includes(id)),
+];
 
 /** Each one's home: the building, the room and its bed. */
 function casa(id: string): { edificio: EdificioSabana; piso: string; nombre: string; aforo: number; hueco: number; cama: Puesto } {
@@ -83,14 +86,14 @@ function casa(id: string): { edificio: EdificioSabana; piso: string; nombre: str
     const camas = CAMAS_POR_VIVIENDA.get(FAMILIA.vivienda)!;
     return { edificio: "residencias", piso: FAMILIA.vivienda, nombre: `su vivienda (${FAMILIA.vivienda})`, aforo: camas.length, hueco: f, cama: camas[f]! };
   }
-  const r = (VECINOS_RESIDENCIAS as readonly string[]).indexOf(id);
+  const r = VECINOS_RESIDENCIAS.indexOf(id);
   if (r >= 0) {
     const casas = [...CAMAS_POR_VIVIENDA.keys()].filter((v) => v !== FAMILIA.vivienda);
     const v = casas[(r - FAMILIA.miembros.length) % casas.length]!;
     const camas = CAMAS_POR_VIVIENDA.get(v)!;
     return { edificio: "residencias", piso: v, nombre: `su vivienda (${v})`, aforo: camas.length, hueco: 0, cama: camas[0]! };
   }
-  const i = Math.max(0, VECINOS_MATRIZ.indexOf(id)) % CAMAS_MATRIZ.length;
+  const i = Math.max(0, (VECINOS_MATRIZ as readonly string[]).indexOf(id)) % CAMAS_MATRIZ.length;
   const c = CAMAS_MATRIZ[i]!;
   return { edificio: "matriz", piso: c.piso, nombre: "la residencia de la Matriz", aforo: CAMAS_MATRIZ.length, hueco: i, cama: { piso: c.piso, bx: c.bx, by: c.by, z: c.z, a: c.cabecera, ax: c.ax, ay: c.ay } };
 }
@@ -103,12 +106,12 @@ export function dormitorioDe(id: string): { area: AreaSabana; hueco: number; pue
 }
 export const COMEDOR_RESIDENCIAS = A("comedor-residencias", "residencias", "A01-N1", SILLAS_COMEDOR.length, "comer", "el comedor comunitario de las Residencias");
 const SILLAS_MATRIZ: readonly Puesto[] = ASIENTOS_MATRIZ.map((s) => ({ piso: s.piso, bx: s.bx, by: s.by, z: s.z, a: s.mira, ax: s.ax, ay: s.ay }));
-export const COMEDOR_MATRIZ = A("comedor-matriz", "matriz", "A-n1", SILLAS_MATRIZ.length, "comer", "la cocina comunitaria de la Matriz");
+export const COMEDOR_MATRIZ = A("comedor-matriz", "matriz", "B-n2", SILLAS_MATRIZ.length, "comer", "la cocina comunitaria de la Matriz");
 /** Where each one eats: their building's dining hall, always the same chair. */
 export function comedorDe(id: string): { area: AreaSabana; hueco: number; puesto: Puesto } {
-  const r = (VECINOS_RESIDENCIAS as readonly string[]).indexOf(id);
+  const r = VECINOS_RESIDENCIAS.indexOf(id);
   if (r >= 0) return { area: COMEDOR_RESIDENCIAS, hueco: r, puesto: SILLAS_COMEDOR[r % SILLAS_COMEDOR.length]! };
-  const i = Math.max(0, VECINOS_MATRIZ.indexOf(id));
+  const i = Math.max(0, (VECINOS_MATRIZ as readonly string[]).indexOf(id));
   return { area: COMEDOR_MATRIZ, hueco: i, puesto: SILLAS_MATRIZ[i % SILLAS_MATRIZ.length]! };
 }
 

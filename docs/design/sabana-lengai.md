@@ -381,6 +381,10 @@ bajas; energía con venas de luz azul por la bóveda y consolas. **Colgantes** (
 finos dentro del cristal, techo de nervios de madera miel con aro de luz; la cocina con mostrador de producto y bancales de
 verdura; la residencia con camas de ropa blanca y madera clara. **Invernaderos** (S05 «producción ligera»): bancal elevado
 redondo alrededor del tronco y plantas de hoja grande junto al cristal. Comparaciones: `capturas/matriz/interiores/`.
+Las **galerías se pisan** (`GALERIAS`, pisos `<sala>-galeria` del plano): la del salón por un caracol entre dos pilares
+(`ESCALERA_SALON`, 234°), la de cada cápsula por su escalera curva junto al cristal; su losa deja el hueco de la escalera
+(`corte`; en las cápsulas, el complemento de su media vuelta). La madera de las salas es `calida`: en el juego brilla con la
+luz cálida de las lámparas. Las puertas de cristal abren todos los paños que tocan 3 m a cada lado del puente.
 
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 

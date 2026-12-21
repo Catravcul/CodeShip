@@ -105,6 +105,12 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
 - `torno` cierra su perfil con tapas: un aro hecho con `torno` es un disco que tapa la sala. Para aros, `anillo`.
 - Los pilares-árbol con arcos apuntados (`pilares_arco`) son el lenguaje común de los interiores de S06 y S11.
 - El blanco luminoso no sale del cian (los colores de vértice no pasan de 1): material propio `savia`.
+- `anillo` y `torno` dibujan alrededor del origen: dentro de una sala que no está en (0, 0) van dentro de
+  `with m.con(Matrix.Translation(c))`, o salen aros sueltos dentro del tronco.
+- Una galería pisable con escalera fuera de su centro: el borde del hueco (`corte`) por donde sale la escalera debe pasar
+  por el centro de su último peldaño (si no, queda una franja sin suelo); y las ramas de la copa no deben cruzar una
+  cúpula (`en_capsula`): su corteza es sólida en el plano.
+- Una puerta de cúpula centrada en una costura choca con la costilla: abrir todos los paños que toca el ancho del puente.
 
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 

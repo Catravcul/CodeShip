@@ -51,7 +51,7 @@ const sal = (id: string, f: { bx: number; by: number; y: number }) => {
 
 describe("la Matriz Fundacional de la sabana", () => {
   it("mide lo que mide en la imagen original (Berón: «las medidas son orientativas, lo importante es que en la captura se vean iguales»)", () => {
-    const zs = PLANO_MATRIZ.pisos.map((p) => p.z);
+    const zs = PLANO_MATRIZ.pisos.filter((p) => !p.id.endsWith("-galeria")).map((p) => p.z);
     expect(Math.min(...zs)).toBeCloseTo(50, 0);
     expect(Math.max(...zs)).toBeCloseTo(121, 0);
     expect(piso("A-n1").z).toBeCloseTo(60, 0);
@@ -125,6 +125,18 @@ describe("la Matriz Fundacional de la sabana", () => {
     const arriba = ((caracol("A-n1").fin * 180) / Math.PI + 3) % 360;
     f = sigue("anillo", f, en("A-n1", 17, arriba), ...arco("A-n1", 17, arriba, 306), [Math.cos(puerta) * 7.6, Math.sin(puerta) * 7.6]);
     const hall = subeYsale("A-n4", f);
+    // Up to the hall's gallery (S06's ring over the floor) by its own stair, between two of the pillars.
+    const pieGal = ((Math.atan2(pie("A-n4-galeria")[1], pie("A-n4-galeria")[0]) * 180) / Math.PI + 360) % 360;
+    const alHall = ((caracol("A-n4").fin * 180) / Math.PI + 3) % 360;
+    subeYsale("A-n4-galeria", sigue("salón a la galería", hall, en("A-n4", 12, alHall), ...arco("A-n4", 12, alHall, alHall + ((((pieGal - alHall) % 360) + 360) % 360) - 360), en("A-n4", 12, pieGal)));
+    /** From a pod's way in (its bridge, or its stair from below) round inside its arches to its gallery's stair, and up. */
+    const galeriaDe = (id: string, g: Paso, desde: number) => {
+      const c = caracol(`${id}-galeria`);
+      const p = piso(id);
+      const foot = (((c.fin - c.vueltas * Math.PI * 2) * 180) / Math.PI + 360) % 360;
+      const ida = ((((foot - desde) % 360) + 540) % 360) - 180;
+      return subeYsale(`${id}-galeria`, sigue(`${id} a su galería`, g, en(id, 11.6, desde), ...arco(id, 11.6, desde, desde + ida)));
+    };
     // From the hall out through each door and over its bridge (to the pods beside it and to the landings of the high ones):
     // first straight out from where its stair arrives, then round the hall clear of the stair's well.
     const sale = (caracol("A-n4").fin * 180) / Math.PI + 3;
@@ -132,7 +144,13 @@ describe("la Matriz Fundacional de la sabana", () => {
       const b = (Math.atan2(p.q[1], p.q[0]) * 180) / Math.PI;
       const hasta = ((((b - sale) % 360) + 360) % 360) - 360 + sale; // the way round that goes back from the stair
       const g = sigue(`puente ${b.toFixed(0)}`, hall, en("A-n4", 12, sale), ...arco("A-n4", 12, sale, hasta), en("A-n4", piso("A-n4").r - 3, b), [p.p[0], p.p[1]], [p.q[0], p.q[1]]);
-      for (const id of ["A-biblioteca", "A-control"]) if (Math.hypot(p.q[0] - caracol(id).bx, p.q[1] - caracol(id).by) < 5) subeYsale(id, g);
+      for (const id of ["A-biblioteca", "A-control"])
+        if (Math.hypot(p.q[0] - caracol(id).bx, p.q[1] - caracol(id).by) < 5) {
+          const s = subeYsale(id, g);
+          galeriaDe(id, s, (Math.atan2(s.by - piso(id).by, s.bx - piso(id).bx) * 180) / Math.PI + 10); // on past its well's railing
+        }
+      for (const id of ["A-oeste", "A-este"])
+        if (Math.hypot(p.q[0] - piso(id).bx, p.q[1] - piso(id).by) < piso(id).r + 2) galeriaDe(id, g, (Math.atan2(p.q[1] - piso(id).by, p.q[0] - piso(id).bx) * 180) / Math.PI);
     }
     // Over the low bridges to B and C, round their landing, up into the hanging pod, and up its post to the greenhouse deck.
     for (const [t, pod] of [

@@ -6,6 +6,10 @@
 # eight-petal flower ceiling. Each room then furnishes it.
 #
 #   python3 tools/blender/convivencia_salas.py -- vistas <out dir> [R01,R02,...] [iso,planta,techo]
+#   python3 tools/blender/convivencia_salas.py -- exportar public/modelos [S04-R01,...]
+#
+# exportar: each room its own scene for the game (src/modules/lengai/domain/salas-interiores.ts), the room with its ceiling
+# and clear glass in its windows, the painted savanna round it (residencias_salas.sabana) → convivencia-<sala>.glb.gz.
 #
 # Room frame: metres, 0 the middle of the oval, x towards the door, y towards the back wall (the sheets' plan, top).
 import os
@@ -33,6 +37,7 @@ MUSGO_C = (0.38, 0.5, 0.16)  # the moss on the posts and the rim
 ORO_L = (1.0, 0.72, 0.3)      # the glowing gold lines
 LILA = (1.0, 0.9, 0.8)         # the ceiling's translucent petals, glowing cream from below
 CIELO = (0.9, 0.95, 1.0)      # the pale sky in the windows
+VENTANA = None  # the panes' (material, colour) if not the sheets' pale sky: the game's rooms see the savanna through glass
 
 # The bays round the oval: (from, to) in degrees of the oval's parameter, and what fills them. 0° is the door.
 N1, N2, NF = (17, 45), (45, 82), (306, 343)  # the narrow niche by the door, the feature niche, the front one
@@ -158,7 +163,7 @@ def marco_arco(m, tipo, t0, t1, alto):
         ua, ub = 0.1 + 0.8 * i / n, 0.1 + 0.8 * (i + 1) / n
         ha, hb = hueco(tipo, ua + 1e-3) or (0.55, 2.35), hueco(tipo, ub - 1e-3) or (0.55, 2.35)
         pa, pb = E(t0 + (t1 - t0) * ua) + normal(t0) * (GROSOR * 0.6), E(t0 + (t1 - t0) * ub) + normal(t0) * (GROSOR * 0.6)
-        m.add([pa + Z * 0.55, pb + Z * 0.55, pb + Z * hb[1], pa + Z * ha[1]], [(0, 1, 2, 3)], COLOR, CIELO, fija=True)
+        m.add([pa + Z * 0.55, pb + Z * 0.55, pb + Z * hb[1], pa + Z * ha[1]], [(0, 1, 2, 3)], *(VENTANA or (COLOR, CIELO)), fija=True)
 
 
 def poste(m, t, alto):
@@ -1681,6 +1686,25 @@ def comparar(salida, lamina, panel, ren, alto=560):
 
 if __name__ == "__main__":
     modo, *resto = sys.argv[sys.argv.index("--") + 1:]
+    if modo == "exportar":
+        from residencias_salas import CRISTAL, sabana
+        VENTANA = (CRISTAL, (0.85, 0.93, 1.0))
+        os.makedirs(resto[0], exist_ok=True)
+        for sala in (resto[1].split(",") if len(resto) > 1 and resto[1] else SALAS):
+            amueblar, tipo = SALAS[sala]
+            escena()
+            m = Malla(sala, 7)
+            if tipo == "jardin":
+                terraza(m)
+                pergola_techo(m)
+            else:
+                cascara(m)
+            amueblar(m)
+            f = Malla("fondo", 3)
+            sabana(f, A + 3)
+            ruta = os.path.join(resto[0], f"convivencia-{sala}.glb.gz")
+            escribir_glb(ruta, [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))])
+            print("GLB", sala, m.tris(0), f.tris(1), os.path.getsize(ruta), flush=True)
     if modo == "vistas":
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)

@@ -115,6 +115,8 @@ abre su `.blend` al ejecutar el script; en el PC de Berón, `Documents/BlenderAs
 | Pantalón corto deportivo, abierto al costado; con `hem` bajo la rodilla, pantalón largo | `build_shorts` | `shorts`: `waist`, `hem`, `flare`, `notch` |
 | Cadena con cruz, o de bolitas sin cruz | `build_necklace` | `necklace`: `low` (hasta dónde baja), `beads` (colores), `under` (bajo la ropa) |
 | Pendientes largos por piezas | `build_charms` | `charms`: lista de piezas por oreja, o `"sol"` / `"luna"` (tres aros enlazados, `sky_earring`) |
+| Pendiente de botón | `build_extras` | `earring=True, stud=True`; `lobeZ` (1,57) es la altura mínima donde se busca el lóbulo |
+| Perilla separada del labio | `paint_skin` | `goateeTop` (0,013): distancia bajo la boca donde empieza la perilla |
 | Pulseras y reloj | `build_extras` | `bracelets`: (mano, `cuentas`/`cordon`/`banda`/`planetas`/`reloj`/`pulsera-reloj`, altura sobre la muñeca, color) |
 | Anillos gruesos con piedra | `build_rings` | `rings`: (mano, dedo de 0 índice a 3 meñique, metal, piedra) |
 | Chaqueta acolchada de dos colores, con cuello alto abierto, cremallera y camiseta debajo | `build_tee` + `jacket_panels`, `build_undershirt`, `build_collar`, `build_zip` | `tee`: `sleeve` (hasta la muñeca, 0,918), `jacket` (`color2`, `yoke` altura de la costura, `quilt`, `puff`, `label`, `under`: una capa o una lista, de dentro afuera; con `hood` en vez de `collar` es un impermeable con capucha, y `rough` le da el brillo), `collar` (`high`, `color`, `zip`) |

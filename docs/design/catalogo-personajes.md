@@ -105,34 +105,36 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — segunda versión (2026-12-20)
+### Gallarle — tercera versión (2026-12-21)
 
-- **Lleva:** pelo castaño, largo y con volumen, con raya sobre el ojo izquierdo; barre la frente hacia la derecha, tapa esa sien y
-  cae por delante de ese hombro; por el otro lado va detrás. Cara ancha de mejillas altas, cejas castañas suaves, ojos marrones entornados por la sonrisa, sombra
-  de ojos, nariz de punta redonda y sonrisa abierta con los dientes de arriba a la vista. Aros gruesos negros, americana negra y blusa crema de cuello abierto.
-- **De dónde sale:** de una sola foto de medio cuerpo, casi de frente, con la cabeza inclinada y luz cálida.
-- **Supuesto:** el perfil, la nuca, el largo exacto del pelo, los botones y bolsillos de la americana, el pantalón y los zapatos negros.
-- **Corrigió Berón (2026-12-20):** «está muy diferente»: en la segunda, la cara más ancha y redonda, el pelo más claro y con
-  más volumen arriba y junto a la cara, los ojos más entornados, las cejas más arqueadas y la nariz y la sonrisa más anchas.
-- **Queda:** las correcciones de Berón.
+- **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
+  Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
+  sonrisa pequeña con los dientes de arriba a la vista y labios rosados; piel clara. Aros gruesos negros, americana negra
+  y blusa crema de cuello abierto.
+- **De dónde sale:** de dos fotos nuevas de frente (2026-12-21), revisadas por partes: frente, ojos y cejas, nariz y
+  boca, pelo y piel. La ropa sigue siendo la de la segunda versión.
+- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos negros. El reloj y las pulseras de la segunda foto aún no.
+- **Corrigió Berón:** «está muy diferente» (2026-12-20) llevó a la segunda; las fotos nuevas, a la tercera.
+- **Queda:** la coronilla de atrás se ve lisa entre los mechones; las correcciones de Berón.
 
-### Gohageneis — primera versión (2026-12-21)
+### Gohageneis — segunda versión (2026-12-21)
 
-- **Lleva:** cara alargada y delgada de pómulos marcados, risa abierta con los dientes a la vista, ojos oscuros entornados,
-  nariz ancha, piel morena, pelo negro corto bajo una gorra azul con los lados y la parte de atrás rojos. Camiseta blanca,
-  pantalón corto rojo hasta la rodilla y zapatillas blancas; cuerpo atlético.
-- **De dónde sale:** de una foto en la playa, de frente y de medio cuerpo, sin camiseta; la camiseta blanca y las
-  zapatillas vienen de su ficha antigua. La letra de la gorra no se copia (no se copian emblemas).
-- **Supuesto:** el perfil, la nuca, las piernas y los zapatos.
+- **Lleva:** sin gorra: rizos cortos y oscuros arriba con flequillo hacia delante y los lados en degradado; barba corta
+  completa con bigote, más densa en la barbilla; cejas negras gruesas, ojos oscuros entornados, nariz ancha, labios
+  gruesos en una sonrisa suave; piel morena; pendiente de botón plateado y reloj. Camisa negra de manga corta abotonada,
+  pantalón negro largo y zapatillas blancas.
+- **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. La ropa es
+  la de la foto de cuerpo entero.
+- **Supuesto:** la nuca y la espalda. La camisa de la foto tiene cuello mao; el modelo lleva por ahora un cuello de polo.
+  Falta el tatuaje del antebrazo y la cadena fina.
 
-### Goluis — primera versión (2026-12-21)
+### Goluis — segunda versión (2026-12-21)
 
-- **Lleva:** cara ancha y llena, mirada tranquila de párpados pesados, cejas negras gruesas y rectas, nariz recta y ancha,
-  labios gruesos; perilla negra bajo el labio y barba de días; pelo negro en punta arriba con los lados en degradado
-  (pintado, más oscuro arriba); un pendiente pequeño plateado. Polo claro de manga corta, pantalón azul oscuro y zapatillas
-  claras; cuerpo corpulento.
-- **De dónde sale:** de un selfi en el espejo, de frente y de medio cuerpo.
-- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos (de su ficha antigua). Faltan los tatuajes de los antebrazos
-  y las puntas claras del pelo.
+- **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
+  oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
+  labio; pelo negro en punta arriba con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
+  manga corta, pantalón azul oscuro y zapatillas claras.
+- **De dónde sale:** de dos fotos nuevas de cerca (2026-12-21), revisadas por partes.
+- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos. Faltan los tatuajes de los antebrazos y la cadena dorada.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

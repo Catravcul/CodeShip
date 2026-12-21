@@ -628,54 +628,98 @@ def g_centro(m):
                brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(47), (3, 14, z6 - 0.8), 0.9), (H(42), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
                        (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(42), (-8.7, 5.4, H(50) - 3.8), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
                libre=(-150, -20), raiz=0.6)
-    portico(m, (-1.5, -23.6, 0), 0.0, 8.6, 5.4, 4.8)
+    portico(m, (-1.5, -24.6, 0), 0.0)
     for s, v in (("entrada", 0.3), ("espiral", 0.5), ("subida", 0.5), ("ronda", 0.7), ("paseo", 1.2), ("a-estudio", 0.7), ("galeria", 0.6)):
         senda(m, s, v, desde_tronco=s not in ("galeria",))
 
 
-def portico(m, p, a, w=5.4, d=3.6, h=4.2):
-    """Sheet 07's gate at the ramp's foot: four cream posts on gold feet, golden arches front and back, a gabled canvas
-    roof, the green banner on its gable and pots at its feet. Its front faces the local -y."""
+def portico(m, p, a, w=16.0, d=8.0, h=5.0):
+    """Sheet 07's gate («Acceso desde el terreno»): a golden pavilion of pointed arches under a swept canvas roof whose
+    eaves curl up at the corners, glazed gables ribbed in gold, the atom banner under the front gable, lamps and beds.
+    Its front faces the local -y."""
+    W, D, alto = w / 2 + 1.4, d / 2 + 1.0, 4.4
+    nu, nv = 10, 8
+
+    def techo(x, y):
+        u, v = min(1.0, abs(x) / W), max(-1.0, min(1.0, y / D))
+        z = h - 0.2 + alto * (1 - u) ** 1.8  # concave: steep at the ridge, flat to the eave
+        z += 1.5 * max(0.0, (u - 0.7) / 0.3) ** 2.2  # the eave curls up at its tip
+        return z + 0.8 * abs(v) ** 3 * u ** 1.5  # and more at the corners
+
     with m.con(giro(a, p)):
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                q = Vector((sx * w / 2, sy * d / 2, 0))
+        for s in (-1, 1):  # the canvas, its cream lining under it, gold on its edges
+            P = lambda i, j, dz=0.0: (s * W * i / nu, D * (2 * j / nv - 1), techo(s * W * i / nu, D * (2 * j / nv - 1)) + dz)
+            for i in range(nu):
+                for j in range(nv):
+                    q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]
+                    q = q if s > 0 else q[::-1]
+                    uv = [[(0, 0), (0.4, 0), (0.4, 0.4), (0, 0.4)]]
+                    m.add(q, [(0, 1, 2, 3)], TELA, CREMA_T, uv, liso=True, fija=True, nivel=(0, 1, 2))
+                    q = [P(i, j, -0.08), P(i + 1, j, -0.08), P(i + 1, j + 1, -0.08), P(i, j + 1, -0.08)]
+                    m.add(q[::-1] if s > 0 else q, [(0, 1, 2, 3)], COLOR, (0.96, 0.84, 0.58), uv, liso=True, fija=True, nivel=(0, 1))
+            tubo(m, [P(nu, j) for j in range(nv + 1)], 0.14, METAL, 6, col=ORO)
+            for j in (0, nv):
+                tubo(m, [P(i, j) for i in range(nu + 1)], 0.17, METAL, 6, col=ORO)
+                tubo(m, [P(i, j, -0.55) for i in range(nu + 1)], 0.09, METAL, 6, col=ORO)
+                for i in range(nu):  # the gilded fascia board along the gable
+                    m.add([P(i, j), P(i + 1, j), P(i + 1, j, -0.55), P(i, j, -0.55)], [(0, 1, 2, 3)], COLOR, CANTO, liso=True, fija=True, nivel=(0, 1, 2))
+            for j in (0, nv):  # the curled tips
+                c = Vector(P(nu, j))
+                tubo(m, [c + Vector((s * 0.55 * k, (j / nv * 2 - 1) * 0.4 * k, 0.55 * k * k)) for k in (0, 0.5, 1, 1.5, 2)], 0.12, METAL, 6, col=ORO)
+        tubo(m, [(0, D * (2 * j / nv - 1), techo(0, 0) + 0.05) for j in range(nv + 1)], 0.13, METAL, 6, col=ORO)
+        for sy in (-1, 1):
+            tubo(m, [(0, sy * (D + 0.4 * k), techo(0, 0) + 0.05 + 0.3 * k * k) for k in (0, 0.6, 1.2, 1.8)], 0.12, METAL, 6, col=ORO)
+            y = sy * d / 2
+            n = 8  # the glazed gable over the front and back beams, its gold ribs
+            xs = [w / 2 * (2 * i / n - 1) for i in range(n + 1)]
+            for x0, x1 in zip(xs, xs[1:]):
+                m.add([(x0, y, h), (x1, y, h), (x1, y, techo(x1, y) - 0.12), (x0, y, techo(x0, y) - 0.12)], [(0, 1, 2, 3)], VIDRIO, (0.8, 0.96, 0.95), fija=True, nivel=(0, 1, 2))
+            for x in xs[1:-1]:
+                viga(m, (x, y, h), (x, y, techo(x, y) - 0.1), 0.08, 0.08, mat=METAL, col=ORO, testa=False)
+            tubo(m, [(x, y, techo(x, y) - 0.1) for x in xs], 0.07, METAL, 6, col=ORO)
+            cols = [-w / 2, -w / 6, w / 6, w / 2]
+            for x in cols:  # the posts, on their feet, with a lamp near the top
+                q = Vector((x, y, 0))
                 barra(m, q, q + Z * h, redondo(0.22, 8), METAL, ORO, r1=0.8, testa=False)
-                barra(m, q.lerp(Vector((0, sy * d / 2, 0)), 0.5), q.lerp(Vector((0, sy * d / 2, 0)), 0.5) + Z * (h - 0.6), redondo(0.16, 8), METAL, ORO, r1=0.8, testa=False)
-                barra(m, q, q + Z * 0.45, redondo(0.32, 8), METAL, ORO, r1=0.8, testa=False)
-                lampara_cian(m, q + polar(0.25, -math.pi / 2 * sy, h - 0.9), 0.8)
-            viga(m, (sx * w / 2, -d / 2 - 0.3, h), (sx * w / 2, d / 2 + 0.3, h), 0.2, 0.26, mat=METAL, col=ORO, testa=False)
-            maceta(m, (sx * (w / 2 + 0.7), -d / 2 - 0.3, 0), 1.7, 26)
+                barra(m, q, q + Z * 0.45, redondo(0.34, 8), METAL, ORO, r1=0.8, testa=False)
+                lampara_cian(m, q + Vector((0, -sy * 0.3, h - 1.0)), 0.8)
+            viga(m, (-w / 2 - 0.3, y, h), (w / 2 + 0.3, y, h), 0.22, 0.3, mat=METAL, col=ORO, testa=False)
+            for x0, x1 in zip(cols, cols[1:]):  # pointed arches between them
+                tubo(m, [(x0 + (x1 - x0) * t, y, h - 1.9 + 1.85 * (1 - abs(2 * t - 1) ** 1.6)) for t in (i / 12 for i in range(13))], 0.17, METAL, 6, col=ORO)
+        for sx in (-1, 1):
+            x = sx * w / 2
+            q = Vector((x, 0, 0))
+            barra(m, q, q + Z * h, redondo(0.2, 8), METAL, ORO, r1=0.8, testa=False)
+            viga(m, (x, -d / 2, h), (x, d / 2, h), 0.2, 0.28, mat=METAL, col=ORO, testa=False)
+            for y0, y1 in ((-d / 2, 0), (0, d / 2)):
+                tubo(m, [(x, y0 + (y1 - y0) * t, h - 1.8 + 1.75 * (1 - abs(2 * t - 1) ** 1.6)) for t in (i / 10 for i in range(11))], 0.15, METAL, 6, col=ORO)
+            for sy in (-1, 1):
+                maceta(m, (sx * (w / 2 + 0.8), sy * (d / 2 + 0.3), 0), 1.7, 26)
             for j in range(6):  # the planted beds beside the way, with rocks
-                q = Vector((sx * (w / 2 + 1.4 + 0.5 * (j % 2)), -d / 2 - 1.5 - 1.6 * j, 0))
+                q = Vector((sx * (w / 2 + 1.6 + 0.5 * (j % 2)), -d / 2 - 1.2 - 1.6 * j, 0))
                 helecho(m, q, m.rng.uniform(1.0, 1.5), m.rng.uniform(0, TAU))
                 ramo(m, q + Vector((sx * 0.6, 0.3, 0.2)), Vector((sx, 0, 1)), 0.9, mat=FLORES)
                 if j % 2:
                     roca(m, q + Vector((sx * 1.3, 0, -0.2)), (0.9, 0.7, 0.6), 700 + j + (sx > 0) * 10, j)
-            m.add([(sx * (w / 2 + 0.6), -d / 2 - 0.7, h - 0.15), (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), (sx * (w / 2 + 0.6), d / 2 + 0.7, h - 0.15)],
-                  [(0, 1, 2, 3)], TELA, CREMA_T, [[(0, 0), (2, 0), (2, 3), (0, 3)]], liso=True, fija=True, nivel=(0, 1, 2))
-            m.add([(sx * (w / 2 + 0.6), -d / 2 - 0.7, h - 0.22), (0, -d / 2 - 0.7, h + 1.62), (0, d / 2 + 0.7, h + 1.62), (sx * (w / 2 + 0.6), d / 2 + 0.7, h - 0.22)][::-1],
-                  [(0, 1, 2, 3)], COLOR, (0.96, 0.84, 0.58), [[(0, 0), (2, 0), (2, 3), (0, 3)]], liso=True, fija=True, nivel=(0, 1))
-            tubo(m, [(sx * (w / 2 + 0.6), y, h - 0.15) for y in (-d / 2 - 0.7, d / 2 + 0.7)], 0.07, METAL, 4, col=ORO)
-        for sy in (-1, 1):
-            y = sy * d / 2
-            tubo(m, [(w / 2 * (1 - 2 * i / 12), y, h - 1.1 + 1.35 * math.sin(math.pi * i / 12) ** 0.7) for i in range(13)], 0.13, METAL, 6, col=ORO)
-            for sx in (-1, 1):
-                tubo(m, [(sx * (w / 2 + 0.6), y - sy * 0.7 + sy * 0.7, h - 0.15), (0, y + sy * 0.7, h + 1.7)], 0.07, METAL, 4, col=ORO)
-        barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, d / 2 + 0.7, h + 1.7), redondo(0.12, 8), METAL, ORO, testa=False)
-        for sx in (-1, 1):
-            for sy in (-1, 1):  # the eaves curl up at the corners, as in the sheet
-                c = Vector((sx * (w / 2 + 0.6), sy * (d / 2 + 0.7), h - 0.15))
-                tubo(m, [c + Vector((sx * 0.5 * k, sy * 0.35 * k, 0.12 * k * k)) for k in (0, 0.5, 1, 1.5, 2)], 0.1, METAL, 6, col=ORO)
-            for sy in (-1, 1):  # and the ridge rises at both gables
-                tubo(m, [Vector((0, sy * (d / 2 + 0.7 + 0.4 * k), h + 1.7 + 0.25 * k * k)) for k in (0, 0.6, 1.2, 1.8)], 0.12, METAL, 6, col=ORO)
-        pendon_verde(m, (0, -d / 2 - 0.75, h + 1.45), -math.pi / 2, 1.3, 1.9)
-        for j in range(5):  # the paved way up to the ramp
-            caja(m, (0, -d / 2 - 1.2 - 1.5 * j, -0.04), (w * 0.62, 0.7, 0.05), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05), M=Matrix.Rotation(0.03 * (j % 3), 4, "Z"))
-            caja(m, (0, -d / 2 - 1.95 - 1.5 * j, -0.04), (w * 0.62, 0.7, 0.05), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05))
-        for x in (-w / 4, w / 4):
-            lampara_cian(m, (x, -d / 2 - 0.1, h - 1.2), 0.7)
-        barra(m, (0, -d / 2 - 0.7, h + 1.7), (0, -d / 2 - 0.7, h + 2.4), redondo(0.12, 6), CIAN, (1, 1, 1), r1=0.2, testa=False)
+        lampara_cian(m, (0, 0, techo(0, 0) - 1.2), 1.2)
+        pendon_verde(m, (0, -d / 2 - 0.15, techo(0, -d / 2) - 0.5), -math.pi / 2, 2.0, 3.6)
+        caja(m, (0, 0, 0.0), (w + 0.6, d + 0.6, 0.06), PIEDRA, (0.88, 0.82, 0.7))
+        for j in range(5):  # the paved way up to it
+            caja(m, (0, -d / 2 - 1.2 - 1.5 * j, 0.0), (w * 0.3, 0.7, 0.06), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05), M=Matrix.Rotation(0.03 * (j % 3), 4, "Z"))
+            caja(m, (0, -d / 2 - 1.95 - 1.5 * j, 0.0), (w * 0.3, 0.7, 0.06), PIEDRA, m.var((0.86, 0.8, 0.68), 0.05))
+        vela(m, (w / 2 + 2.8, 1.0, 0), RAD(-30), 3.4, 3.4)
+        for sx in (-1, 1):  # the flowered beds that flank the path, as in the sheet's foreground
+            for j in range(7):
+                q = Vector((sx * m.rng.uniform(2.6, 5.2), -d / 2 - 1.5 - 1.1 * j, 0))
+                helecho(m, q, m.rng.uniform(0.9, 1.5), m.rng.uniform(0, TAU))
+                luz = m.rng.uniform(0.6, 1.0)
+                ramo(m, q + Vector((0, 0, 0.1)), Vector((0, 0, 1)), 1.6, (luz, luz, luz * 0.9), FOLLAJE)
+                for k in range(2):
+                    ramo(m, q + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.5, 0.5), 0.15)), Vector((m.rng.uniform(-0.4, 0.4), -0.3, 1)), m.rng.uniform(0.7, 1.1), mat=FLORES)
+                if j in (1, 4):
+                    roca(m, q + Vector((sx * 1.2, 0.2, -0.25)), (1.1, 0.8, 0.7), 720 + j + (sx > 0) * 10, j)
+            for y in (-d / 2 - 2.0, -d / 2 - 6.0):  # big planters at the path's edge
+                maceta(m, (sx * 2.3, y, 0), 2.0, 30)
 
 
 def g_recepcion(m):

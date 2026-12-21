@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — quinta versión (2026-12-21)
+### Gallarle — sexta versión (2026-12-21)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -121,9 +121,12 @@ pedírselas si no se tienen.
 - **Quinta versión:** seis revisiones más de frente contra la foto, apuntando todas las diferencias en cada una: boca más
   abajo con las comisuras curvas, dientes de arriba más anchos y altos, labios rosados, labio de abajo más pequeño, cejas
   más largas y finas, pelo que baja más por las sienes. La coronilla ya está cubierta.
-- **Queda:** las correcciones de Berón.
+- **Sexta versión:** con las notas de Berón. El pelo sigue la primera foto: raya a su izquierda y un mechón que cruza la
+  frente y cae por su lado derecho. Ojos verdes apagados. Labio de abajo menos saliente. Mandíbula con los lados más rectos y
+  la barbilla un poco más abajo. Berón señaló la foto con gafas como la que mejor muestra su cara.
+- **Queda:** las próximas correcciones de Berón.
 
-### Gohageneis — cuarta versión (2026-12-21)
+### Gohageneis — quinta versión (2026-12-21)
 
 - **Lleva:** pelo corto castaño muy oscuro, denso y ordenado, con las sienes cubiertas y degradado solo abajo; barba
   corta con bigote por la mandíbula; cejas finas, ojos pequeños entornados por la sonrisa, nariz ancha de punta redonda,
@@ -131,16 +134,24 @@ pedírselas si no se tienen.
   pantalón negro largo y zapatos negros.
 - **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. Berón pidió
   la camisa blanca con pantalón y zapatos negros.
-- **Supuesto:** la nuca y la espalda. La camisa de la foto es de cuello abierto y tela con relieve; el modelo lleva por ahora un cuello de polo liso.
-  Falta el tatuaje del antebrazo y la cadena fina.
+- **Supuesto:** la nuca y la espalda. Falta el tatuaje del antebrazo.
+- **Quinta versión:** con las notas de Berón. Pelo ondulado, más largo arriba, con el borde de delante siguiendo la frente
+  hacia su derecha y los lados en degradado que se unen con la nuca. Frente más estrecha. Barba en candado: el bigote baja por
+  las comisuras y se cierra en la barbilla. Cejas más gruesas y rectas, con ángulo al final. Párpado de arriba más marcado,
+  cachetes llenos y la parte baja de la cara más ancha. Botón plateado solo en la oreja izquierda. Cadena plateada fina.
+  Camisa con relieve de tela y cuello grande abierto, para que se vea la cadena.
 
-### Goluis — cuarta versión (2026-12-21)
+### Goluis — quinta versión (2026-12-21)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
   labio, más ancha; pelo negro corto y fino en punta, con el flequillo cayendo sobre la frente, con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
   manga corta, pantalón azul oscuro y zapatillas claras.
 - **De dónde sale:** de dos fotos nuevas de cerca (2026-12-21), revisadas por partes.
-- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos. Faltan los tatuajes de los antebrazos y la cadena dorada.
+- **Supuesto:** el perfil, la nuca, el pantalón y los zapatos. Faltan los tatuajes de los antebrazos.
+- **Quinta versión:** con las notas de Berón. La perilla va en la quijada y no bajo el labio. Cara más redonda por los
+  cachetes. Cejas más rectas. Ojos igual de entornados pero con el pliegue de arriba más visible. Pelo con gel: solo los
+  mechones de delante largos y en punta hacia delante, los costados de arriba algo más largos y sueltos. Aro simple sin
+  colgante en la oreja izquierda. Collar dorado con un árbol (el colgante real no se distingue; Berón eligió el árbol).
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

@@ -227,6 +227,18 @@ pantalón marino, zapatillas blancas, estetoscopio y reloj); la .05 (médico y l
 V, bata abierta, bajos en pico), `dist_borde` (vivo en cada borde abierto), `chaqueta(..., prep=...)` (cortar antes de
 pintar), `hoja_cruz` y `estetoscopio`. El código de los uniformes viejos sin uso se quitó.
 
+**v3, ajuste fino (Berón 2026-12-21 21:18: «fallas en los cuellos, gafas, elementos en el pantalón y cinturones que se
+ven todos tan anchos y sobresalientes y chalecos»).** Repaso de cerca por sección (cuello, cintura, piernas) y vista
+contra cada lámina; listas en `revision/diferencias/v3/<uid>.md`. Reglas que quedan para todas las piezas: el cuello
+(`cuello`) nace del escote de la prenda (`garment=`) y se ciñe al cuello (máx. 8 mm), puede abrirse en V
+(`abierto`/`collarOpen`) con forro de otro color (`forro`/`collarLining`); la visera es una lente transparente
+ajustada a la cara con rayos sobre la cabeza, sin banda opaca (`alto` la sube a la frente como cinta); correas,
+hebillas y placas van a 3–7 mm del cuerpo y las placas se apoyan en el punto más saliente de su zona; el cinturón es
+una banda de 5 mm con bolsas planas (`pouchScale` las agranda donde la lámina las dibuja grandes); bolsillos, solapas
+y rodilleras son parches sobre la tela (`parche`, con `forma=4` para el óvalo redondeado de las rodilleras y ribete),
+no cajas ni recortes de la malla del pantalón. El médico lleva cuello de camisa en punta sobre tirilla y la camisa
+metida (se ve el cinturón); el quirófano, bolsillos de verdad en el faldón.
+
 Qué piso lleva qué (`ropa.ts`): obras → obra; gimnasios → entrenamiento; quirófanos y hospital → quirófano; hospital
 veterinario, laboratorios, química, biología, cría y carne cultivada → médico; informática → informática; sala de
 guardia y asambleas-guardia → guardias; urgencias → sanitario; restaurante → cocina o camarero según la persona; mecánica y

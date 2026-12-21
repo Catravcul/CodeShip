@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — séptima versión (2026-12-21)
+### Gallarle — novena versión (2026-12-21)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -125,9 +125,11 @@ pedírselas si no se tienen.
   frente y cae por su lado derecho. Ojos verdes apagados. Labio de abajo menos saliente. Mandíbula con los lados más rectos y
   la barbilla un poco más abajo. Berón señaló la foto con gafas como la que mejor muestra su cara.
 - **Séptima versión:** cara un poco más cuadrada, ojos más largos de lado a lado y cejas más anchas.
+- **Octava versión:** mandíbula y barbilla más anchas, para una cara más cuadrada.
+- **Novena versión:** cuerpo tan ancho como el de Irosene, hombros caídos.
 - **Queda:** las próximas correcciones de Berón.
 
-### Gohageneis — sexta versión (2026-12-21)
+### Gohageneis — octava versión (2026-12-21)
 
 - **Lleva:** pelo corto castaño muy oscuro, denso y ordenado, con las sienes cubiertas y degradado solo abajo; barba
   corta con bigote por la mandíbula; cejas finas, ojos pequeños entornados por la sonrisa, nariz ancha de punta redonda,
@@ -143,8 +145,12 @@ pedírselas si no se tienen.
   Camisa con relieve de tela y cuello grande abierto, para que se vea la cadena.
 - **Sexta versión:** sin flequillo, con la frente libre; el pelo, pegado a la cabeza, va hacia su derecha con ondas
   pequeñas. Cejas más altas, con más caída al final.
+- **Séptima versión:** barba afeitada como sombra bajo la quijada, desde la barbilla hasta el ángulo de la mandíbula.
+  Frente libre, copete hacia arriba y a su derecha, cejas más anguladas al final y ojos más sonrientes.
+- **Octava versión:** sin barba en la cara: solo la sombra bajo la quijada y otra sobre el labio. Frente cuadrada y
+  libre salvo su esquina derecha; pómulos más anchos para una cara más ovalada.
 
-### Goluis — sexta versión (2026-12-21)
+### Goluis — octava versión (2026-12-21)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
@@ -159,13 +165,34 @@ pedírselas si no se tienen.
 - **Sexta versión:** doce puntas de pelo con gel, separadas, que llegan a media frente; el pelo de los lados va hacia
   delante y pegado. La barba es una chiva corta bajo la barbilla, casi una sombra. Cara más circular, bolsas bajo los ojos
   y algo más de sonrisa.
+- **Séptima versión:** la chiva solo cubre la parte baja de la barbilla. Las puntas son más redondeadas y nacen a la
+  misma altura. Cara menos cuadrada.
+- **Octava versión:** más cachetes. Las puntas llegan a media frente y se doblan unas a la izquierda y otras a la
+  derecha (spikes.sway). La chiva va más abajo, bajo la quijada, y se ve más (vello de 1 mm, sin relieve).
 
-### Irosene — primera versión (2026-12-21)
+### Irosene — tercera versión (2026-12-21)
 
 - **Lleva:** mujer mayor y gordita, pelo largo ondulado rubio canoso con un mechón de lado sobre la frente, ojos gris
   azulados con pestañas largas y delineado, piel clara y rosada, sonrisa suave. Abrigo de lana caqui sobre un jersey de
   lana crema, pantalón claro y botas marrón claro.
 - **De dónde sale:** de una foto de cerca y de lo que contó Berón: viste de lana, abrigos y botas en crema o caqui.
 - **Supuesto:** todo el cuerpo, el perfil y la ropa, que no se ven en la foto. El pelo parte del de Gallarle.
+- **Segunda versión:** cuerpo más grueso en torso, brazos y piernas; hombros caídos. Saco rojo con textura de lana
+  de alpaca y cuello alto. Mide unos 1,5 m (la estatura la pone el juego, looks.ts).
+- **Tercera versión:** cuerpo aún más ancho.
+
+### Ivelyna — segunda versión (2026-12-21)
+
+- **Lleva:** mujer joven, cara ovalada con mejillas llenas, ojos castaños almendrados, cejas finas y oscuras, sonrisa
+  suave con la boca cerrada, piel clara cálida. Pelo negro largo y ondulado con raya al medio, sobre los hombros y el
+  pecho. Camiseta blanca de manga corta, falda corta blanca de cuatro volantes, zapatillas blancas y dos pulseras en la
+  muñeca derecha (una banda negra y una de cuentas claras).
+- **De dónde sale:** de la foto con Malena (ella es la joven de la izquierda). Herramienta nueva: falda de volantes por
+  pisos (skirt.tiers, plain, cascade=False).
+- **Supuesto:** el perfil, la espalda y los zapatos.
+- **Segunda versión:** un carro rojo genérico en la camiseta (build_print; el de la foto es un personaje de marca y no
+  se copia). Piel como la de Amykhuz. Pelo hacia su derecha hasta el filo de la ceja derecha; el lado izquierdo va
+  hacia atrás tras el hombro. Ojos más abiertos y sonrientes, cejas más rectas y altas, sonrisa más alta a su derecha
+  (operaciones moveR/moveL).
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

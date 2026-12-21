@@ -31,6 +31,33 @@ describe("las salas interiores, escena aparte", () => {
     expect(sueloSala(pintura, 0, 4.2)).toBeUndefined();
   });
 
+  it("en las salas del Centro de Convivencia los muebles paran, pero desde la puerta se llega al fondo de la sala", () => {
+    for (const s of SALAS_INTERIORES.filter((q) => q.id.startsWith("convivencia:"))) {
+      expect(s.obstaculos.length, s.id).toBeGreaterThan(20);
+      const paso = 0.25;
+      const libre = (i: number, j: number) => libreEnSala(s, i * paso, j * paso, 0.05);
+      const clave = (i: number, j: number) => `${i},${j}`;
+      let total = 0;
+      for (let i = -30; i <= 40; i++) for (let j = -20; j <= 20; j++) if (libre(i, j)) total++;
+      const inicio: [number, number] = [Math.round(s.llegada.x / paso), Math.round(s.llegada.y / paso)];
+      const visto = new Set([clave(...inicio)]);
+      const cola = [inicio];
+      while (cola.length) {
+        const [i, j] = cola.pop()!;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const k = clave(i + di, j + dj);
+          if (!visto.has(k) && libre(i + di, j + dj)) {
+            visto.add(k);
+            cola.push([i + di, j + dj]);
+          }
+        }
+      }
+      // the full rooms (dining, tasting) leave pockets between chairs: enough that most of the floor and the far end are reached
+      expect(visto.size / total, s.id).toBeGreaterThan(0.35);
+      expect(Math.min(...[...visto].map((k) => Number(k.split(",")[0]) * paso)), s.id).toBeLessThan(-3.5);
+    }
+  });
+
   it("la cúpula baja hacia la pared; la cámara se queda dentro", () => {
     const d = salaInterior("residencias:dormitorio")!;
     expect(techoSala(d, 0, 0)).toBeCloseTo(5, 5);

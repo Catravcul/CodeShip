@@ -1,3 +1,4 @@
+import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import type { EdificioArbol } from "./edificio-arbol";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
@@ -169,7 +170,7 @@ const SALAS_CONVIVENCIA: readonly SalaInterior[] = CONVIVENCIA.map(([id, nombre,
     b: OVALO.b - 0.45,
     ...(tipo === "sala" ? { cuello: { hasta: OVALO.cuello - 0.4, medio: OVALO.medio - OVALO.grosor } } : {}),
   },
-  obstaculos: [],
+  obstaculos: (OBSTACULOS_CONVIVENCIA[id] ?? []).map(([x, y]) => ({ x, y, r: CELDA_OBSTACULOS * 0.7 })),
   alto: OVALO.alto,
   cupula: false,
   llegada: tipo === "sala" ? { x: OVALO.a + 1.0, y: 0, mira: { x: 0, y: 0 } } : { x: OVALO.a - 1.2, y: 0, mira: { x: 0, y: 0 } },
@@ -237,16 +238,21 @@ function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, 
 
 /**
  * The doors in the exteriors. Residencias: each of the 24 homes (its pod) to the S13 home; the dining deck round the
- * great tree to S14; the two greenhouses to S06. Centro de Convivencia (ours, until its thread places them): the nine
- * workshops and halls round the central tree's deck, the three dining rooms in the east dome, a garden on each side tree.
+ * great tree to S14; the two greenhouses to S06. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
+ * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
+ * by the east glass dome, tasting in the west kiosk — and a garden on each side tree.
  */
 export const PUERTAS_SALAS: readonly PuertaSala[] = [
   ...EDIFICIO_RESIDENCIAS.plano.pisos.filter((p) => /^V\d\d$/.test(p.id)).map((p) => puerta(DORMITORIO.id, EDIFICIO_RESIDENCIAS, p.id, 0, [0, 1, 2], p.r * 0.85, true)),
   puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 130, [9.6, 8.6, 10.4], 11.5, true),
   puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A01", 0, [0, 1.5, 3], 7.4 * 0.85, true),
   puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A02", 0, [0, 1.5, 3], 8.4 * 0.85, true),
-  ...SALAS_CONVIVENCIA.slice(0, 9).map((s, i) => puerta(s.id, EDIFICIO_CONVIVENCIA, "centro", 90 + 40 * i, [6.5, 5.5, 7.5, 4.5], 1.5)),
-  ...SALAS_CONVIVENCIA.slice(9, 12).map((s, i) => puerta(s.id, EDIFICIO_CONVIVENCIA, "domo-este", 120 * i, [3.5, 2.5, 4.5], 1.4)),
+  ...[25, 45, 135, 155].map((g, i) => puerta(SALAS_CONVIVENCIA[i]!.id, EDIFICIO_CONVIVENCIA, "centro", g, [7.5, 7, 8, 6.5], 1.2)),
+  puerta(SALAS_CONVIVENCIA[4]!.id, EDIFICIO_CONVIVENCIA, "centro-4", 200, [1.5, 0, 3], 3, true),
+  ...SALAS_CONVIVENCIA.slice(5, 9).map((s, i) => puerta(s.id, EDIFICIO_CONVIVENCIA, "centro-3", 162.5 + 25 * i, [8, 7.5, 8.5, 7], 1.2)),
+  puerta(SALAS_CONVIVENCIA[9]!.id, EDIFICIO_CONVIVENCIA, "domo-este", 180, [5.4, 5, 5.8], 1.2),
+  puerta(SALAS_CONVIVENCIA[10]!.id, EDIFICIO_CONVIVENCIA, "domo-este", 0, [5.4, 5, 5.8], 1.2),
+  puerta(SALAS_CONVIVENCIA[11]!.id, EDIFICIO_CONVIVENCIA, "kiosco", 0, [0, 1, 2], 2.4, true),
   puerta(SALAS_CONVIVENCIA[12]!.id, EDIFICIO_CONVIVENCIA, "oeste", 90, [5, 4, 6, 3], 1.8),
   puerta(SALAS_CONVIVENCIA[13]!.id, EDIFICIO_CONVIVENCIA, "este", 90, [5, 4, 6, 3], 1.8),
 ];

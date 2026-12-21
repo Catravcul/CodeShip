@@ -1,0 +1,102 @@
+
+DOSSIER DE DISEÑO  /  V1.1
+SAB-005 | Centro de Convivencia
+Santuario 01 — La Sabana  ·  21 de diciembre de 2026
+[IMG rId11]
+Figura 1. Referencia base aprobada por el autor en esta conversación. Prevalece sobre el concepto V0.3 y las láminas anteriores.
+Estado y alcance
+Concepto exterior actualizado y aprobado como referencia visual. Desarrollo de láminas completado; modelo 3D, geometría oculta, cotas y distribución interior definitiva pendientes de validación. Esta revisión no equivale a aprobación de ingeniería ni a un modelo Blender terminado.
+Referencias de proyecto
+Dossier SAB-005 V1.0; Documento Maestro de la Sabana V4.3 (base de este desarrollo); Documento Maestro del Universo V1.0; Documento Maestro BIO-001 V1.0; decisiones posteriores del autor. Esta revisión consolida los cambios de SAB-005 sin modificar otros edificios ni el documento maestro general.
+
+01 / Identidad y sistema hídrico
+Edificio social y cultural, distinto de la Matriz y las Residencias. Árboles vivos separados, copas naturales completas, plataformas a distintas alturas, puentes funcionales y mínima ocupación terrestre. Mantener el anfiteatro cubierto como protagonista, el paso de fauna bajo las plataformas y la accesibilidad de anatomías diversas.
+Mundo abierto: música, teatro, arte, juegos, cocina cultural, huertos, encuentros, jardines sensoriales y vínculos interespecie. RTS: propuesta de cohesión, coordinación, cooperación y recuperación de concentración; valores y desbloqueos pendientes.
+BIO-001 · Extensión del Comandante del Agua
+No es un organismo independiente: es una manifestación del colosal, formada por hilos de agua compactados, sin madera, hojas negras, flores, frutos-río ni reactor propio. Las ramas nacen desde aproximadamente la mitad del tronco hacia arriba y todas se orientan al cielo, como si buscaran las nubes y cubrieran el mayor volumen de aire posible. La captación o transformación del aire en agua es una capacidad ficticia del sistema.
+El tronco se continúa sin separación visible como río vertical descendente, de longitud adaptable (metros o kilómetros según el contexto). La aparente altura total no equivale a la longitud del tronco. En SAB-005 se sitúa en el centro de una plataforma principal, atravesando huecos alineados en los pisos inferiores hasta el lago, sin desvíos laterales. El tamaño del lago debe respetar raíces y corredores ecológicos.
+[IMG rId12]
+Figura 2. S10 revisada: anatomía ascendente, transición tronco–río y módulos reutilizables.
+Separar tronco, ramas, filamentos, río extensible, superficie del lago y efectos. La potencia y el coste local aparente dependen del colosal; capacidad compartida y costes RTS por definir.
+
+02 / Geometría y escala
+[IMG rId13]
+Figura 3. Vistas generales diurnas de la nueva referencia. Son interpretaciones visuales, no proyecciones verificadas de una malla única.
+Escala Blender: 1 unidad = 1 metro. Sistema métrico; Z vertical, terreno Z = 0. Conservar la silueta y proporciones de la figura 1. La posición exacta de los tres conjuntos colosales y los apoyos biológicos secundarios deberá fijarse en planta; no asumir que todos los apoyos visibles son árboles colosales adicionales.
+Cotas de partida · No aprobadas
+Magnitud
+Propuesta V0.2
+Envolvente (ancho × fondo × alto)
+85 × 65 × 65 m
+Anfiteatro / plataforma del anfiteatro
+Ø 32 m / Z ≈ 24 m
+Troncos principales / separación de ejes
+Ø 6–9 m / 30–40 m
+Raíces (alcance radial) / puentes
+10–14 m / ancho 3–5 m
+Extensión hídrica / lago
+Altura por ajustar / Ø 22 m provisional
+Las cifras pertenecen a la propuesta anterior al cierre visual; deben volver a comprobarse contra la nueva base. No se asigna altura fija al río.
+
+03 / Ensamblaje y precedencia
+[IMG rId14]
+Figura 4. S11 revisada. Despiece y secuencia orientativos subordinados a la figura 1.
+La primera S11 queda descartada como referencia exterior: reducía la altura de los árboles, sustituía visualmente las copas por cubiertas y alteraba las plataformas. Sus piezas aisladas solo podrán reutilizarse cuando encajen en la nueva referencia. Lo mismo se aplica a la Plantilla 00 del dossier V1.0.
+Orden de modelado
+1. Bloque volumétrico y ejes de troncos, raíces y copas. 2. Ramas y anclajes. 3. Plataformas y huecos hídricos alineados. 4. Anfiteatro y salas. 5. Puentes, accesos, cubiertas y sistemas solares. 6. Extensión hídrica, lago, vegetación y acabados. 7. Iluminación y comprobación de navegación.
+La imagen base aprobada manda sobre todas las láminas generadas; el modelo 3D aprobado prevalecerá sobre las imágenes. El despiece no define por sí solo número de pisos, medidas ni anclajes exactos. No alterar elementos aprobados para acomodar piezas que no encajen.
+
+04 / Registro de plantillas
+Inventario de referencias visuales seleccionadas. Las revisiones S10 y S11 sustituyen sus primeras versiones; las láminas de interiores representan propuestas funcionales, no dimensiones ni posiciones validadas.
+Código
+Contenido
+S01–S03
+Árboles y raíces; ramificaciones y anclajes; plataforma y anfiteatro.
+S04
+Lámina general de talleres artísticos y culturales.
+S04-R01 a R05
+Pintura y dibujo; cerámica y escultura; música y ensayo; danza y expresión corporal; teatro y expresión dramática.
+S05-R01 a R04
+Juegos de mesa y estrategia; lectura y conversación; reuniones y convivencia; meditación y bienestar sensorial.
+S06-R01 a R03
+Comedor y terraza; cocina de aprendizaje; degustación y encuentros gastronómicos.
+S07-R01 a R03
+Jardín comunitario; jardín sensorial; huerto comunitario.
+S08–S09
+Puentes y conexiones; cubiertas, membranas y sistemas solares.
+S10
+Extensión hídrica y lago (revisada).
+S11
+Ensamblaje general (revisada).
+S12–S16
+Diseño nocturno; distribución por niveles; accesos; materiales e iluminación; vistas nocturnas.
+Formato de las salas y espacios
+Quince referencias individuales: isométrica sin techo, planta, cubierta, suelo, estructura, cuatro paredes interiores (alzados para espacios abiertos) y mobiliario aislado. Priorizar el espacio útil de la lámina y los detalles para Blender; sin paisaje, personajes ni fauna. Etiquetas mínimas. Usar cortes y vistas adicionales solo cuando ayuden a modelar.
+Inventario: 23 láminas S01–S11, 5 láminas S12–S16 y 2 referencias generales (base y vistas diurnas): 30 imágenes seleccionadas. Este dossier incorpora las referencias de control, no reproduce las 30 láminas completas.
+
+05 / Identidad nocturna
+[IMG rId15]
+Figura 5. S12: referencia nocturna del conjunto.
+[IMG rId16]
+Figura 6. S16: seis vistas nocturnas de referencia; la vista inferior es ilustrativa, no una proyección ortográfica certificada.
+Iluminación cálida en recorridos, interiores y estructuras; cian en el agua; acentos violetas vinculados a cultura y eventos. Priorizar luz dirigida, regulable y corredores de fauna en penumbra; ajustar intensidades y evitar que el brillo oculte detalles geométricos.
+
+06 / Distribución y accesibilidad
+[IMG rId17]
+Figura 7. S13: propuesta nocturna de distribución por niveles.
+[IMG rId18]
+Figura 8. S14: propuesta nocturna de accesos y circulación vertical.
+La distribución por niveles y la ubicación de ascensores, rampas, escaleras y desembarcos son provisionales. Comprobar que las quince salas encajan, que los accesos no dañan el tejido vivo y que los jardines no invaden los corredores terrestres. Validar recorridos y evacuación multiespecie.
+
+07 / Materiales y validación final
+[IMG rId19]
+Figura 9. S15: muestras visuales de materiales, texturas e iluminación. No son mapas PBR exportables.
+Colecciones recomendadas en Blender
+00_Referencias · 01_Arboles_Raices · 02_Anclajes · 03_Plataformas_Anfiteatro · 04_Salas · 05_Puentes_Accesos · 06_Cubiertas_Solar · 07_Hidrica · 08_Jardines · 09_Materiales_Luces. Conservar las coordenadas del conjunto y separar mallas, efectos animados y materiales.
+Pendientes antes de aprobar el modelo
+• Confirmar envolvente, altura libre, posiciones y número de apoyos, luces de puentes, cargas y cotas de ensamblaje.
+• Resolver inconsistencias entre vistas, distribución y escala de los 15 espacios; comprobar colisiones y navegación.
+• Validar accesibilidad multiespecie, aforo, evacuación, balance hídrico, tamaño del lago y preservación de corredores.
+• Definir valores, costes, desbloqueos y capacidades RTS; ajustar iluminación nocturna y rendimiento.
+• Generar vistas ortográficas y cortes definitivos a partir de una sola malla aprobada; mantener la versión anterior como archivo histórico.
+Estado V1.1: referencias visuales consolidadas; validación y modelado 3D pendientes. No introducir cambios importantes sin aprobación del autor.

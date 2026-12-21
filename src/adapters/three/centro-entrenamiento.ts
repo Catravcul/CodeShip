@@ -4,10 +4,12 @@ import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
 import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
 import { INTERIORES_MATRIZ } from "@modules/lengai/data/matriz-interiores";
 import { GRUPOS_MATRIZ } from "@modules/lengai/data/matriz-plano";
+import { GRUPOS_CONVIVENCIA } from "@modules/lengai/data/convivencia-plano";
 import { GRUPOS_RESIDENCIAS } from "@modules/lengai/data/residencias-plano";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 import { materialInterior, type SalaPintada } from "./interiores-pintados";
 
@@ -250,5 +252,16 @@ export const NIVELES_RESIDENCIAS = [
 export class Residencias extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
     super({ nombre: "residencias", en: EDIFICIO_RESIDENCIAS.sitio.en, grupos: GRUPOS_RESIDENCIAS, viste: centro, niveles: NIVELES_RESIDENCIAS });
+  }
+}
+
+/**
+ * The Centro de Convivencia, SAB-005 (modules/lengai/domain/convivencia.ts; tools/blender/centro_convivencia.py): some
+ * 85 × 50 × 45 m, its groups (a tree, a level of decks) some 20–40 m across, as the Residencias. Only its exterior: its
+ * rooms are another scene (tools/blender/convivencia_salas.py). In the centre's pictures.
+ */
+export class Convivencia extends EdificioArbolArte {
+  constructor(centro: CentroEntrenamiento) {
+    super({ nombre: "convivencia", en: EDIFICIO_CONVIVENCIA.sitio.en, grupos: GRUPOS_CONVIVENCIA, viste: centro, niveles: NIVELES_RESIDENCIAS });
   }
 }

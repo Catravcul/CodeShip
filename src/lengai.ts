@@ -14,11 +14,12 @@ import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaLengai } from "./lengai-fauna";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { CentroEntrenamiento, Escuela, MatrizFundacional, Residencias } from "./adapters/three/centro-entrenamiento";
+import { CentroEntrenamiento, Convivencia, Escuela, MatrizFundacional, Residencias } from "./adapters/three/centro-entrenamiento";
 import { SITIOS_CENTRO, pisoCentro } from "@modules/lengai/domain/centro-entrenamiento";
 import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ, SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
 import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
+import { SITIOS_CONVIVENCIA, pisoConvivencia } from "@modules/lengai/domain/convivencia";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
 import { rondaDragonSabana } from "@modules/lengai/domain/guardian";
@@ -84,7 +85,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   scene.add(avatar.g);
   // The tree-buildings' decks and stairs over the plain: which storey she stands on depends on her height.
   const pisa = (x: number, z: number): number | undefined => {
-    const c = pisoCentro(x, z, paseo.y) ?? pisoEscuela(x, z, paseo.y) ?? pisoMatriz(x, z, paseo.y) ?? pisoResidencias(x, z, paseo.y);
+    const c = pisoCentro(x, z, paseo.y) ?? pisoEscuela(x, z, paseo.y) ?? pisoMatriz(x, z, paseo.y) ?? pisoResidencias(x, z, paseo.y) ?? pisoConvivencia(x, z, paseo.y);
     return c === "pared" ? undefined : (c ?? sueloLengai(x, z, opciones()));
   };
   const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: (x, z) => aguaLengai(x, z, opciones()) }, avatar);
@@ -137,7 +138,10 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
   // --- And the Residencias Comunitarias, the fourth: the humans' homes (Berón 2026-12-21; lengai/domain/residencias.ts). ---
   const residencias = new Residencias(centro);
   scene.add(residencias.root);
-  const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA, ...SITIOS_MATRIZ, ...SITIOS_RESIDENCIAS];
+  // --- And the Centro de Convivencia, the fifth: its exterior; its rooms are another scene (lengai/domain/convivencia.ts). ---
+  const convivencia = new Convivencia(centro);
+  scene.add(convivencia.root);
+  const EDIFICIOS = [...SITIOS_CENTRO, ...SITIOS_ESCUELA, ...SITIOS_MATRIZ, ...SITIOS_RESIDENCIAS, ...SITIOS_CONVIVENCIA];
   // --- The sanctuary's humans, on their jornada in the two tree-buildings (Berón 2026-12-20; lengai-personas.ts). ---
   const personas = new PersonasLengai(hora);
   scene.add(personas.root);
@@ -226,6 +230,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       matriz.frame(solAhora.altura);
       matriz.entrar(EDIFICIO_MATRIZ.dentro(paseo.x, paseo.z, paseo.y)); // in the tree, its rooms are real
       residencias.frame(solAhora.altura);
+      convivencia.frame(solAhora.altura);
       personas.frame(dt, hora, dia, cam);
       // In the dust storm the air thickens to the colour of the ground it lifts (ochre), with no horizon.
       const f = scene.fog as THREE.FogExp2;
@@ -289,7 +294,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
         const libre = (k: number): boolean => {
           const qx = p.x + Math.sin(a) * k;
           const qz = p.z + Math.cos(a) * k;
-          const c = pisoCentro(qx, qz, p.y) ?? pisoEscuela(qx, qz, p.y) ?? pisoMatriz(qx, qz, p.y) ?? pisoResidencias(qx, qz, p.y);
+          const c = pisoCentro(qx, qz, p.y) ?? pisoEscuela(qx, qz, p.y) ?? pisoMatriz(qx, qz, p.y) ?? pisoResidencias(qx, qz, p.y) ?? pisoConvivencia(qx, qz, p.y);
           return typeof c === "number" && Math.abs(c - p.y) < 0.5;
         };
         const k = [3.5, 2.6, 4.5, 1.8].find(libre) ?? 1.6;
@@ -339,6 +344,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       escuela,
       matriz,
       residencias,
+      convivencia,
       personas,
     },
     siguiendo: () => siguiendo.activo,

@@ -462,6 +462,26 @@ bajando por el tronco a la mesa redonda de macetas, torres de cultivo, bancos cu
 de S17 añadidos al kit en tiempo de ejecución: `dorada` (madera viva #D8A24C con veta), `tarima`, `pavimento`, `trenzado`,
 `agualuz`/`nucleo` (agua que brilla), `calidez` (lámparas), `cristal`. Seis vueltas por sala con su lista de diferencias por
 componente; `-- exportar <dir>` deja cada sala en `public/modelos/residencias-<sala>.glb.gz` para la escena interior (pendiente).
+## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
+
+Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base
+aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10–S16). Faltan S07-R03 (huerto), S08 (puentes) y S09
+(cubiertas y energía).
+
+- **Dos escenas** («son mundos aparte»): el exterior (`tools/blender/centro_convivencia.py`) y las salas (`tools/blender/convivencia_salas.py`),
+  que no tienen que encajar.
+- **Exterior**: tres árboles colosales (oeste, centro, este; 35–43 m) con copas de lóbulos y flor violeta; cubiertas en lóbulos a
+  N1 10,5 m, N2 16,5, N3 21,5, N4 26 y N5 30,5; el anfiteatro cubierto (membrana violeta y arcos de oro) como protagonista en N1;
+  cúpulas de cristal a los lados; el árbol de agua BIO-001 (ramas hacia arriba, el tronco sigue como río vertical por los
+  huecos alineados hasta el lago); pilares vivos en Y con arcos, faroles, banderas violetas y lianas.
+- **Andar**: del suelo a N2 (la plaza), de N2 a N3 y de N3 a N4 por tres escaleras rectas (`ESCALERAS`, sendas del plano).
+  El sitio, (-150, -300), al suroeste del centro; `domain/convivencia.ts`, sitios del Mapa `convivencia:entrada|plaza|agua|oeste|salas|n3|pabellon`.
+- **Salas** (interior): una cáscara común (óvalo con cuello a la puerta, postes en Y con musgo, ventanas en arco, nichos,
+  suelo de tarima con flor, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura, cerámica, música, danza,
+  teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín sensorial. Se pintan con
+  los encuadres de la lámina (iso, planta, techo). Aún no se cargan en el juego (falta el cargador de escena interior).
+- Revisión: rondas y lo que aún difiere en [convivencia-revision.md](../edificios-arbol/convivencia-revision.md).
+
 ## Los humanos y su jornada (2026-12-20)
 
 Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con

@@ -116,6 +116,16 @@ por sala (30 s las nueve). El sombreador sigue la mirada hasta la caja de la sal
 así guarda la profundidad; donde está vacío (sobre los muebles) deja ver el cristal de detrás. Lo de dentro va en un
 tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 0, −90°) pone +X en el centro de la imagen.
 
+## Salas como escena aparte (el Centro de Convivencia, 2026-12-21)
+
+| Lo que pasó | La causa | El arreglo |
+| --- | --- | --- |
+| La vista iso tapaba las ventanas | Se cortaba media cáscara para ver dentro | Ventanas en el fondo izquierdo (bahías 82–214°) y cortar solo los muros que miran a la cámara (`normal(t).y < -0.3`) |
+| El techo de pétalos salía como una estrella | Pétalos de ancho lineal | Perfil `min(1, 1,6 i/k) · sin(π i/k)^0,5` |
+| La vista de techo enseñaba el suelo | Se pintaba la sala entera | `cascara(solo_techo=True)` |
+| La madera salía roja | `MADERA` del kit pinta oscuro | `COLOR` con el tono miel de la lámina |
+| Una escalera recta no se podía andar | Aterrizaba contra la baranda o entre muebles | Abrir la baranda donde aterriza (`en_puente`) y buscar celdas libres en el plano (`ocupado`) antes de fijar sus extremos |
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

@@ -46,6 +46,9 @@ alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dó
 una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `lengai.ts`, el botón naranja «Entrar» en una
 puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
+Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
+(anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
+los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`).
 
 ## El bucle de revisión (Berón, 2026-12-21)
 

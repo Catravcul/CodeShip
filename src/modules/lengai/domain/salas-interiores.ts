@@ -1,6 +1,8 @@
 import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
+import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import type { EdificioArbol } from "./edificio-arbol";
+import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
 
 /**
@@ -46,6 +48,16 @@ export interface SalaInterior {
   readonly cupula: boolean;
   /** Where she appears and what she looks at (the sheet's view, for the rooms that are a picture). */
   readonly llegada: { readonly x: number; readonly y: number; readonly mira: { readonly x: number; readonly y: number } };
+  /**
+   * A room with floors over its floor (galleries and their stairs, the Matriz): the floor she steps on at a point with
+   * her feet at `pies`, or undefined where something stops her. Without it, the floor is flat at 0 and `obstaculos` stop.
+   */
+  readonly piso?: (x: number, y: number, pies: number) => number | undefined;
+  /**
+   * A room cut from its building's own model: where its middle and floor are in that building's plan. The humans there
+   * on their jornada are then seen in it (each where they are, moved to the room).
+   */
+  readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number };
 }
 
 /**
@@ -176,11 +188,70 @@ const SALAS_CONVIVENCIA: readonly SalaInterior[] = CONVIVENCIA.map(([id, nombre,
   llegada: tipo === "sala" ? { x: OVALO.a + 1.0, y: 0, mira: { x: 0, y: 0 } } : { x: OVALO.a - 1.2, y: 0, mira: { x: 0, y: 0 } },
 }));
 
-export const SALAS_INTERIORES: readonly SalaInterior[] = [DORMITORIO, COMEDOR, HUERTO, ...SALAS_CONVIVENCIA];
+// ── The Matriz Fundacional's nine glass rooms (tools/blender/matriz_fundacional.py, mode «salas»: each round its middle,
+// its floor at 0). Their galleries and stairs are walked on the building's own plan, moved to the room. ───────────────
+const MATRIZ: Readonly<Record<string, readonly [string, string, string]>> = {
+  "A-n4": ["El salón central", "El salón del árbol de agua bajo la gran cúpula, con su galería sobre pilares-árbol dorados", "SAB-003 S06"],
+  "A-oeste": ["Los talleres", "Mostradores blancos, el holograma y el gran brazo robot; la galería al fondo", "SAB-003 S05/S11 N3"],
+  "A-este": ["La sala de salud", "Pantallas sobre pie, mostradores y plantas grandes; la galería al fondo", "SAB-003 S05/S11 N6"],
+  "A-biblioteca": ["La sala de formación", "El suelo redondo ceñido de luz y las jardineras bajas; la galería al fondo", "SAB-003 S05/S11 N5"],
+  "A-control": ["El control de la energía", "Venas de luz azul por la bóveda y las consolas; la galería al fondo", "SAB-003 S05/S11 N7"],
+  "B-n2": ["La cocina comunitaria", "La cápsula colgante del árbol oeste: mostrador de producto y bancales de verdura", "SAB-003 S11 N1"],
+  "C-n2": ["La residencia", "La cápsula colgante del árbol este: las nueve camas de ropa blanca", "SAB-003 S11 N2"],
+  "B-n3": ["El invernadero oeste", "El bancal redondo alrededor del tronco y las plantas de hoja grande", "SAB-003 S05"],
+  "C-n3": ["El invernadero este", "El bancal redondo alrededor del tronco y las plantas de hoja grande", "SAB-003 S05"],
+};
+const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, medio, semi }) => {
+  const [cx, cy, zm] = medio;
+  const z0 = zm - semi[2];
+  const alto = 2 * semi[2];
+  const piso = (x: number, y: number, pies: number): number | undefined => {
+    const q = EDIFICIO_MATRIZ.aEscena(cx + x, cy + y);
+    const h = EDIFICIO_MATRIZ.piso(q.x, q.z, z0 + pies);
+    // Down a stair's well or up a post past the room's ceiling are other rooms: walls here.
+    return typeof h === "number" && h - z0 > -0.3 && h - z0 < alto - 2.2 ? Math.max(0, h - z0) : undefined;
+  };
+  const r = semi[0] - (id.endsWith("-n2") ? 1.5 : 0.6);
+  // Where she appears: the room's painted eye (off its middle, where a trunk, a post or the tree stands), or the nearest
+  // clear spot round it, looking at the middle.
+  const e = [ojo[0] - cx, ojo[1] - cy] as const;
+  const d0 = Math.hypot(e[0], e[1]);
+  const a0 = Math.atan2(e[1], e[0]);
+  let llegada = { x: e[0], y: e[1] };
+  busca: for (const da of [0, 0.2, -0.2, 0.4, -0.4, 0.8, -0.8, 1.6, -1.6, 3.1])
+    for (const dd of [0, 1, -1, 2, -2, 3]) {
+      const p = { x: Math.cos(a0 + da) * (d0 + dd), y: Math.sin(a0 + da) * (d0 + dd) };
+      const ok = [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].every(([u, v]) => piso(p.x + u!, p.y + v!, 0) === 0);
+      if (ok && Math.hypot(p.x, p.y) < r - 0.3) {
+        llegada = p;
+        break busca;
+      }
+    }
+  const [nombre, desc, lamina] = MATRIZ[id]!;
+  return {
+    id: `matriz:${id}`,
+    edificio: "Matriz Fundacional",
+    nombre,
+    desc,
+    lamina,
+    glb: `matriz-${id}`,
+    forma: { tipo: "redonda", r },
+    obstaculos: [],
+    alto,
+    cupula: true,
+    llegada: { ...llegada, mira: { x: 0, y: 0 } },
+    piso,
+    origen: { edificio: EDIFICIO_MATRIZ, bx: cx, by: cy, z: z0 },
+  };
+});
+
+export const SALAS_INTERIORES: readonly SalaInterior[] = [DORMITORIO, COMEDOR, HUERTO, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];
 export const salaInterior = (id: string): SalaInterior | undefined => SALAS_INTERIORES.find((s) => s.id === id);
 
 /** Whether a point of the room's plan is on its floor and clear of its furniture, `margen` metres in. */
 export function libreEnSala(s: SalaInterior, x: number, y: number, margen = 0): boolean {
+  if (s.piso && s.forma.tipo === "redonda")
+    return Math.hypot(x, y) <= s.forma.r - margen && [[0, 0], [margen, 0], [-margen, 0], [0, margen], [0, -margen]].every(([u, v]) => s.piso!(x + u!, y + v!, 0) === 0);
   const f = s.forma;
   const enForma =
     f.tipo === "redonda"
@@ -189,8 +260,37 @@ export function libreEnSala(s: SalaInterior, x: number, y: number, margen = 0): 
   return enForma && s.obstaculos.every((o) => Math.hypot(x - o.x, y - o.y) >= o.r + margen);
 }
 
-/** Her floor in the room: 0 where she can stand, undefined where a wall or a piece of furniture stops her. */
-export const sueloSala = (s: SalaInterior, x: number, y: number): number | undefined => (libreEnSala(s, x, y) ? 0 : undefined);
+/** A point of the exterior scene in the room's (x, y up, z = −plan y), for a room cut from its building; or undefined. */
+export function enSala(s: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined {
+  const o = s.origen;
+  if (!o) return undefined;
+  const p = o.edificio.aPlano(x, z);
+  return { x: p.bx - o.bx, y: y - o.z, z: -(p.by - o.by) };
+}
+
+/** And back: a point of the room in the exterior scene. */
+export function deSala(s: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined {
+  const o = s.origen;
+  if (!o) return undefined;
+  const q = o.edificio.aEscena(o.bx + x, o.by - z);
+  return { x: q.x, y: y + o.z, z: q.z };
+}
+
+/** Whether a point of the room (as enSala gives it) is inside it: within its walls, between its floor and its top. */
+export function dentroDeSala(s: SalaInterior, p: { x: number; y: number; z: number }): boolean {
+  const f = s.forma;
+  const r = f.tipo === "redonda" ? f.r + 0.5 : Math.max(f.a, f.cuello?.hasta ?? 0) + 0.5;
+  return Math.hypot(p.x, p.z) < r && p.y > -0.6 && p.y < s.alto;
+}
+
+/**
+ * Her floor in the room with her feet at `pies`: 0 where she can stand (or a gallery's or a stair's height, in a room
+ * with floors over its floor), undefined where a wall or a piece of furniture stops her.
+ */
+export function sueloSala(s: SalaInterior, x: number, y: number, pies = 0): number | undefined {
+  if (s.piso && s.forma.tipo === "redonda") return Math.hypot(x, y) <= s.forma.r ? s.piso(x, y, pies) : undefined;
+  return libreEnSala(s, x, y) ? 0 : undefined;
+}
 
 /** The ceiling over a point (a dome falls towards the wall). */
 export const techoSala = (s: SalaInterior, x: number, y: number): number => {
@@ -240,7 +340,7 @@ function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, 
  * The doors in the exteriors. Residencias: each of the 24 homes (its pod) to the S13 home; the dining deck round the
  * great tree to S14; the two greenhouses to S06. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
  * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
- * by the east glass dome, tasting in the west kiosk — and a garden on each side tree.
+ * by the east glass dome, tasting in the west kiosk — and a garden on each side tree. Matriz: each glass room's floor.
  */
 export const PUERTAS_SALAS: readonly PuertaSala[] = [
   ...EDIFICIO_RESIDENCIAS.plano.pisos.filter((p) => /^V\d\d$/.test(p.id)).map((p) => puerta(DORMITORIO.id, EDIFICIO_RESIDENCIAS, p.id, 0, [0, 1, 2], p.r * 0.85, true)),
@@ -255,6 +355,12 @@ export const PUERTAS_SALAS: readonly PuertaSala[] = [
   puerta(SALAS_CONVIVENCIA[11]!.id, EDIFICIO_CONVIVENCIA, "kiosco", 0, [0, 1, 2], 2.4, true),
   puerta(SALAS_CONVIVENCIA[12]!.id, EDIFICIO_CONVIVENCIA, "oeste", 90, [5, 4, 6, 3], 1.8),
   puerta(SALAS_CONVIVENCIA[13]!.id, EDIFICIO_CONVIVENCIA, "este", 90, [5, 4, 6, 3], 1.8),
+  // The Matriz: anywhere on a glass room's floor (its painted inside is seen from it).
+  ...SALAS_MATRIZ.map((s, i) => {
+    const k = s.id.slice(7);
+    const r = INTERIORES_MATRIZ[i]!.semi[0];
+    return puerta(s.id, EDIFICIO_MATRIZ, k, 270, [r * 0.45, r * 0.6, r * 0.3], r * 0.85, true);
+  }),
 ];
 
 /** The door she stands at (its floor under her feet, within its reach), the nearest for its size if several. */

@@ -1549,6 +1549,8 @@ def escribir_plano(ruta, mallas):
         c = centro_de(k)
         corte = corte_de(k)
         cs = f", corte: [{num(*corte[:2], corte[2] % TAU, corte[2] % TAU + (corte[3] - corte[2]))}]" if corte else ""
+        if D["tipo"] in _BASE or D["tipo"] == "colgante":  # a glass room: its glass's radius at the floor
+            cs += f", dentro: {num(D['Rv'] * _BASE.get(D['tipo'], 1.0))}"
         L.append(f'    {{ id: "{k}", bx: {num(c.x)}, by: {num(c.y)}, r: {num(D["R"])}, z: {num(c.z + PISO_M)}, hueco: {num(D["hueco"])}{cs}, ocupado: "{ocupado(P, c.x, c.y, D["R"], c.z, CELDA)}" }},')
     for k, G in GALERIAS.items():  # the galleries (only their sector, or round their stair's well)
         cx, cy = G["c"]
@@ -1673,7 +1675,44 @@ if __name__ == "__main__":
         comunes = {"madera", "testa", "tallado", "piedra", "musgo", "cuerda", "tela", "hiedra", "flores", "glicina", "corteza", "follaje", "helecho"}
         fotos = escribir_glb(resto[0], lejos, cerca + salas, comunes)
         escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos + salas, fotos | comunes)
-        escribir_glb(resto[0].replace(".glb", "-interior.glb"), salas, lejos + cerca, fotos | comunes)
+        # the rooms themselves are scenes apart (mode «salas»): here only their faces' materials, for the tiling
+    elif modo == "salas":
+        # Each glass room its own scene (Berón 2026-12-21 21:52: «una escena de solo interior con exterior ficticio»): the
+        # room with its deck, glass and ribs, its floor at 0 round its own middle, and the painted savanna round it
+        # (resto: out dir, [rooms]). The game's interior scene loads them (lengai/domain/salas-matriz.ts).
+        from residencias_salas import sabana
+        os.makedirs(resto[0], exist_ok=True)
+        quiero = resto[1].split(",") if len(resto) > 1 else [d["k"] for d in DOMOS]
+        arboles = {}
+        for d in DOMOS:
+            if d["k"] not in quiero:
+                continue
+            o = Vector((*d["c"], d["z"]))
+            hasta = d["R"] + (2.0 if d["tambor"] else 1.2)
+            nodos = []
+            # the room's own part, and its tree's wood that crosses it (the trunk up a greenhouse, a limb through a pod)
+            for g in (d["k"], "arbol" + d["k"][0]):
+                if g not in arboles:
+                    arboles[g] = levantar(g)
+                m = arboles[g]
+                V = [v - o for v in m.v]
+
+                def en_sala(i, m=m, V=V, hasta=hasta, d=d):
+                    f = m.f[i]
+                    p = sum((V[j] for j in f), Vector()) / len(f)
+                    return m.mat[i] != INTERIOR and p.to_2d().length < hasta and -1.5 < p.z < d["h"] + 2.0
+                ix = [i for i in m.en_nivel(0) if en_sala(i)]
+                if ix:
+                    viejo, m.v = m.v, V
+                    nodos.append((g, m.objeto(L=0, filtro=set(ix).__contains__)))
+                    m.v = viejo
+                if g == d["k"]:
+                    del arboles[g]
+            f = Malla("fondo", 3)
+            sabana(f, d["R"])
+            ruta = os.path.join(resto[0], f"matriz-{d['k']}.glb.gz")
+            escribir_glb(ruta, nodos + [("sabana", f.objeto(L=1))])
+            print("SALA", d["k"], os.path.getsize(ruta), flush=True)
     elif modo == "interiores":
         # Each glass room's panorama from its eye (only what lies inside it), in one picture, a row each, for the game to
         # paint on its shell; and the rooms' table (resto: picture, TS file).

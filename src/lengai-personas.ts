@@ -216,6 +216,11 @@ export class PersonasLengai {
     }
   }
 
+  /** Only those standing where `f` says (their scene position) are drawn; undefined, all of them. */
+  solo(f: ((x: number, y: number, z: number) => boolean) | undefined): void {
+    for (const p of this.gente) p.g.visible = !f || f(p.g.position.x, p.g.position.y, p.g.position.z);
+  }
+
   /** Each one, where they are now and what they do (the Mapa's «Personajes»). */
   lista(): { nombre: string; x: number; y: number; z: number; que: string; mira: { x: number; z: number } }[] {
     return this.gente.map((p) => {

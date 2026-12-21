@@ -421,6 +421,16 @@ cápsulas de vidrio claro con anillo de coronación y barandilla dorada gruesa, 
 invernadero con bancales desbordados y cortinas verdes, comedor con glicinas y vetas cian. La planta ilustrada de S03 no
 cuadra con su tabla de coordenadas (el dossier dice que manda la tabla): se deja la tabla.
 
+**Comedor abierto, torre de escalera y planta de S03** (Berón 2026-12-21, tras ver las vistas: sacar la escalera del
+comedor, pared de madera y cama doble en el interior, y la planta como la dibuja S03, porque «las medidas son orientativas»).
+Los árboles están donde los dibuja la planta: A02 (−39,5, −7,2) al oeste y A03 (35,9, 17,2) al este (antes, la tabla del
+dossier). Del suelo a A01-N1 y de ahí a A01-N2 se sube por una torre propia (`TORRE`: S08 «rampa espiral integrada», una
+columna viva a 17,4 m de A01 hacia 165°, escalera de 2,2 m de ancho, pie mirando al patio) con un rellano a cada cubierta;
+las escaleras de más arriba y las de A02 y A03 siguen alrededor del tronco. El comedor queda abierto como en S12: el estanque
+de luz alrededor del tronco y dos anillos de mesas. Las ramas que sostienen cubiertas y cápsulas salen del tronco por encima
+de la cabeza de quien está en la cubierta de abajo (`arranque`), y sobre el techo del comedor. Interior (S04): pared de madera
+hasta 2,4 m con ventanal sobre las camas, cama doble a la izquierda y cocina a la derecha.
+
 ## Los humanos y su jornada (2026-12-20)
 
 Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con

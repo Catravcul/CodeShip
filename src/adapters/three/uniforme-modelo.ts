@@ -16,8 +16,8 @@ import { cargarPartes, montarPartes } from "./persona-modelo";
  */
 export type Base = "hombre" | "mujer";
 
-/** The uniforms that cover the hair (a helmet, a surgeon's cap, a kitchen kerchief, a straw hat): the person's hair hides under them. */
-const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "cocina", "huerto"]);
+/** The uniforms that cover the hair (a hard hat, a surgeon's cap, the nuclear helmet): the person's hair hides under them. */
+const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "electricista", "nuclear"]);
 
 export const urlUniforme = (id: UniformeId, base: Base): string => `${import.meta.env.BASE_URL}modelos/uniformes/${id}-${base}.glb`;
 

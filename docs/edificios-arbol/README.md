@@ -38,6 +38,15 @@ de los scripts: abajo está qué función usar para cada cosa.
 Así cada escena se modela contra sus propias láminas y se revisa por separado. En los scripts: uno para el exterior
 (`<edificio>.py`) y otro para las salas (`<edificio>_salas.py`), cada sala de pie sola, con su lámina.
 
+**La escena interior en el juego (común a todos los edificios).** Cada sala es un archivo suelto,
+`public/modelos/<edificio>-<sala>.glb.gz`, con la sala y la sabana pintada alrededor (modo `exportar` de
+`<edificio>_salas.py`, que llama a `residencias_salas.sabana`). `src/modules/lengai/domain/salas-interiores.ts` la da de
+alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dónde aparece y qué mira) y `PUERTAS_SALAS`
+(en qué piso del exterior se ofrece «Entrar»). `src/adapters/three/escena-interior.ts` (`EscenaInterior`) es la escena aparte:
+una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `lengai.ts`, el botón naranja «Entrar» en una
+puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
+donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
+
 ## El bucle de revisión (Berón, 2026-12-21)
 
 Por cada lámina (una sala, una vista del exterior, una sección):
@@ -85,6 +94,7 @@ las banderas? ¿Qué está iluminado?
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |
 | `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
+| `src/modules/lengai/domain/salas-interiores.ts` y `src/adapters/three/escena-interior.ts` | Las salas como escena aparte: catálogo, puertas del exterior, suelo y techo de cada sala; la escena que carga una sala con la sabana pintada (hoy, Residencias y Centro de Convivencia) |
 | `src/adapters/three/interiores-pintados.ts` | Salas de cristal pintadas desde fuera: la cáscara `interior` dentro del cristal muestra el panorama de la sala (modo `interiores` del script, una fila por sala) con paralaje; al entrar en el árbol (`EdificioArbol.dentro`) se carga `<nombre>-interior.glb.gz` con las salas de verdad. Hoy, la Matriz |
 
 **Un edificio nuevo** copia la forma de `centro_convivencia.py` (exterior: tablas `LOBULOS`, `PUENTES`, `ESCALERAS`, una función

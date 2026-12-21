@@ -431,6 +431,20 @@ de luz alrededor del tronco y dos anillos de mesas. Las ramas que sostienen cubi
 de la cabeza de quien está en la cubierta de abajo (`arranque`), y sobre el techo del comedor. Interior (S04): pared de madera
 hasta 2,4 m con ventanal sobre las camas, cama doble a la izquierda y cocina a la derecha.
 
+
+**Interiores aparte, idénticos a su lámina** (Berón 2026-12-21 21:32: «ir en bucle por cada interior… por componente para que
+quede idéntico… las medidas, aforo y demás descripciones teóricas no son relevantes… si un diseño difiere entre plantillas toma
+el más rico»; 21:52: «son mundos aparte… una escena de solo exterior con interiores ficticios… y una escena de solo interior con
+exterior ficticio»). `tools/blender/residencias_salas.py` levanta cada sala sola, con la sabana pintada alrededor (acacias de
+copa plana, colinas azules), y la pinta con la cámara de su lámina (`-- sala <dir> [dormitorio,comedor,huerto]`, ~1–4 min):
+dormitorio = S13 «vista interior general» (más rica que S04: ventanal orgánico, hornacina con el árbol de agua, cama sobre
+tarima, cama de día, mesa con orbe, estanque, estantes en el tronco), comedor = S14 «comedor y convivencia» (troncos vivos en
+arco, bóveda de madera, el árbol de agua: columna blanca-azul sobre su barra redonda y copa de ramas de luz bajo la bóveda,
+mesas con sillones de tonel, sofás), huerto = S06 «interiores de referencia» (árbol dorado que sostiene la cúpula, agua azul
+bajando por el tronco a la mesa redonda de macetas, torres de cultivo, bancos curvos de macetas blancas, glicinias). Materiales
+de S17 añadidos al kit en tiempo de ejecución: `dorada` (madera viva #D8A24C con veta), `tarima`, `pavimento`, `trenzado`,
+`agualuz`/`nucleo` (agua que brilla), `calidez` (lámparas), `cristal`. Seis vueltas por sala con su lista de diferencias por
+componente; `-- exportar <dir>` deja cada sala en `public/modelos/residencias-<sala>.glb.gz` para la escena interior (pendiente).
 ## Los humanos y su jornada (2026-12-20)
 
 Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con

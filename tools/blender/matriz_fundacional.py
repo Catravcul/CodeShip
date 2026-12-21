@@ -19,7 +19,7 @@ from edificio_arbol import *
 from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, cama, estanteria, mesa, mesa_redonda, puesto, silla
 from centro_intelectual import anillo, lampara_cian, nervio, nivelar, pretil
 
-BLANDO.update({PENDON, CIAN, AGUA})
+BLANDO.update({PENDON, CIAN, AGUA, INTERIOR})
 TILE.setdefault(AGUA, 4.0)
 TILE.setdefault(CIAN, 1.0)
 TILE.setdefault(METAL, 1.0)
@@ -51,15 +51,18 @@ EJE = {"A": (0.0, 0.0), "B": (-101.0, 30.0), "C": (101.0, 30.0)}
 EJE_ALTO = {"A": (0.0, 0.0), "B": (-110.0, 30.0), "C": (110.0, 30.0)}
 LEAN = (20.0, 48.0)
 PERFIL = {
-    "A": [(-1, 14.2), (2, 13.8), (8, 13.4), (20, 13.0), (30, 12.8), (44, 13.0), (52, 13.4), (58, 13.8), (62, 14.6), (66, 18.0), (70, 23.0), (75, 28.0), (80, 31.0), (82, 32.0)],
+    # the picture's hollow hourglass: a 40 m waist, as wide as the ring at the bridges and a vase up to the hall's saucer
+    "A": [(-1, 22.5), (2, 21.5), (8, 20.0), (18, 18.6), (30, 18.0), (40, 18.2), (50, 19.6), (56, 21.6), (60, 23.0), (64, 24.6), (68, 26.4), (72, 28.6), (76, 30.6), (80, 32.2), (82, 33.0)],
     "B": [(-1, 13.5), (2, 11.5), (6, 10.1), (14, 9.2), (30, 8.4), (46, 8.6), (60, 9.0), (67, 9.0), (74, 10.5), (80, 11.8), (86, 10.6), (94, 9.4), (118, 7.0)],
 }
 PERFIL["C"] = PERFIL["B"]
-TALLOS = {"A": (16, 2.1, 0.5), "B": (12, 1.6, 0.45), "C": (12, 1.6, 0.45)}  # stems, their radius, the two layers apart
-GIRO = 0.014  # how fast they twist, rad/m
-PUERTA_A = RAD(310)  # where one goes into A's trunk from its ring of bridges (the stems cross away from it there)
+TALLOS = {"A": (20, 1.8, 0.5), "B": (12, 1.7, 0.45), "C": (12, 1.7, 0.45)}  # stems, their radius, the two layers apart
+# How fast they twist, rad/m: A's two families cross four times between the ground and the ring (each a pair spacing,
+# TAU/10, apart), so at both the lattice leaves its doorways where the bridges, the waterfall and the way in are.
+GIRO = {"A": 4 * (TAU / 10) / (2 * 62.0), "B": 0.02, "C": 0.02}
+PUERTA_A = RAD(306)  # where one goes into A's trunk from its ring of bridges (the stems cross away from it there)
 Z_ANILLO = 60.0  # A's ring of bridges
-AGUA_R = 17.2  # the waterfall runs down A's front this far from its axis
+AGUA_R = 26.0  # the waterfall runs down A's front this far from its axis, just outside its stems
 RAIZ = {"A": 40.0, "B": 30.0, "C": 30.0}
 POD_ANG = {"B": RAD(-62), "C": RAD(-118)}  # where B's and C's hanging pods are, from their axis: in front, towards A
 POD_D = 19.5
@@ -84,17 +87,17 @@ def tallo(cual, i, z):
     s = 1 if i % 2 == 0 else -1
     k = i // 2
     if cual == "A":
-        a = PUERTA_A + TAU / h * (k + 0.5) + s * GIRO * (z - Z_ANILLO - 2.0)
+        a = PUERTA_A + TAU / h * (k + 0.5) + s * GIRO["A"] * (z - Z_ANILLO - 2.0)
     else:
-        a = TAU / h * (k + 0.5) + (0.3 if cual == "C" else 0) + s * GIRO * z
+        a = TAU / h * (k + 0.5) + (0.3 if cual == "C" else 0) + s * GIRO[cual] * z
     r = radio_perfil(cual, z) + s * capa
     w_ = libre(z)  # the picture's stems wander and swell, away from the ring's and the landings' doorways
     r += 1.3 * w_ * math.sin(0.13 * z + 1.7 * i)
     a += 0.09 * w_ * math.sin(0.09 * z + 2.3 * i)
     if cual == "A":
         d = abs(vuelta(a + math.pi / 2))
-        w = suave(Z_ANILLO + 3.0, Z_ANILLO + 7.0, z) * (1 - suave(RAD(16), RAD(28), d))
-        r += max(0.0, AGUA_R + 3.0 - r) * w
+        w = suave(52.0, 57.0, z) * (1 - suave(RAD(22), RAD(34), d))  # behind the waterfall as the vase opens
+        r -= max(0.0, r - (AGUA_R - 2.8)) * w
     else:  # no flare towards the pod that hangs under the deck
         cerca = 1 - suave(RAD(25), RAD(45), abs(vuelta(a - POD_ANG[cual])))
         r -= (r - radio_perfil(cual, 30) - s * capa) * cerca * suave(67, 71, z)
@@ -129,8 +132,23 @@ def tallos_de(m, cual):
                 p, a = tallo("A", i, z)
                 pts.append(p + polar(g * 0.98, a + 0.35 * (1 if i % 2 else -1)))
             tubo(m, pts, 0.12, CIAN, 4, col=(0.8, 1, 1))
-    if cual == "A":  # the teal glow of its hollow heart between the stems (the picture's light inside the trunk)
-        torno(m, (0, 0, 0), [(10.0, 1.0), (9.0, 14.0), (8.6, 30.0), (9.0, 46.0), (9.6, 50.0)], 24, CIAN, (0.22, 0.55, 0.62))
+    # the teal water rising up the hollow inside the stems (the picture's «árbol de agua»), over a walker's head
+    zs = [6.0 + 4 * j for j in range(11)] if cual == "A" else [4.0 + 4 * j for j in range(11)]
+    anillos = []
+    for z in zs:
+        x, y = eje_en(cual, z)
+        r = radio_perfil(cual, z) - (2.6 if cual == "A" else 2.3)
+        anillos.append([Vector((x + r * math.cos(TAU * i / 32), y + r * math.sin(TAU * i / 32), z)) for i in range(32)])
+    b = len(m.nivel)
+    for A_, B_ in zip(anillos, anillos[1:]):
+        for i in range(32):
+            j = (i + 1) % 32
+            m.add([A_[i], A_[j], B_[j], B_[i]], [(0, 1, 2, 3)], AGUA, (0.16, 0.46, 0.52), fija=True)
+    nivelar(m, b, (0, 1, 2))
+    for i in range(90 if cual == "A" else 40):  # its glowing drops
+        z = m.rng.uniform(zs[0], zs[-1])
+        x, y = eje_en(cual, z)
+        bola(m, Vector((x, y, 0)) + polar(radio_perfil(cual, z) - (2.7 if cual == "A" else 2.4), m.rng.random() * TAU, z), 0.35, 6, 4, mat=CIAN, col=(0.7, 1, 1))
     for i in range(n):
         zs = [-1.0] + [float(z) for z in range(1, round(alto) + 1, 2)]
         pts = [tallo(cual, i, z)[0] for z in zs]
@@ -153,9 +171,7 @@ def raices_de(m, cual, libres=()):
             continue
         L = RAIZ[cual] * m.rng.uniform(1.12, 1.38)
         g = TALLOS[cual][1] * m.rng.uniform(1.25, 1.75)
-        sube = r0 * m.rng.uniform(1.5, 2.4)
-        if cual == "A" and RAD(-58) < vuelta(a) < RAD(85):  # low under the first turn of its stair
-            sube, L = 3.0, L * 0.8
+        sube = min(r0, 14.0) * m.rng.uniform(1.5, 2.4)
         b = a + m.rng.uniform(-0.2, 0.2)
         arco = m.rng.uniform(1.0, 3.2)
         # a bell: hugging the trunk high up, flaring ever faster as it comes down, then arching over the grass
@@ -183,7 +199,7 @@ def cascada_A(m):
     the first basin at its foot: three ribbons of white water and the spray where it lands."""
     zt = PISOS["A-n4"]["z"] - 2.0
     b = len(m.nivel)
-    for dx, w, dr, luz in ((0.0, 4.4, 0.0, 1.0), (-1.2, 2.4, -0.3, 0.9), (1.4, 2.0, 0.3, 0.95)):
+    for dx, w, dr, luz in ((0.0, 1.2, -0.2, 1.0), (0.0, 6.0, 0.3, 1.0), (-1.6, 3.0, -0.6, 0.9), (1.8, 2.6, 0.6, 0.95)):
         n = 40
         vs = []
         for i in range(n + 1):
@@ -194,7 +210,7 @@ def cascada_A(m):
         fs = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]
         m.add(vs, fs, CIAN if dx == 0 else AGUA, (0.75, 0.95, 1.0) if dx == 0 else (0.85 * luz, 0.97 * luz, 1.0), [[(0, i * 2), (1, i * 2), (1, i * 2 + 2), (0, i * 2 + 2)] for i in range(n)], fija=True)
     nivelar(m, b, (0, 1, 2))
-    for i in range(18):  # the spray at its foot
+    for i in range(40):  # the spray at its foot
         bola(m, (m.rng.uniform(-4, 4), -AGUA_R - m.rng.uniform(-1, 3), MANANTIAL[0][0][2] + m.rng.uniform(0.2, 1.8)), m.rng.uniform(0.7, 1.5), 8, 5, mat=AGUA, col=(0.94, 0.99, 1.0))
 
 
@@ -207,8 +223,8 @@ def cascada_A(m):
 #   «colgante»: the glass pod hanging under each side deck, round its trunk;
 #   «invernadero»: the side decks (Ø 44 m: «plataformas laterales Ø 35–45 m») with their greenhouse domes round the trunk.
 PISOS = {
-    "A-n1": {"c": (0.0, 0.0), "z": Z_ANILLO, "R": 28.0, "hueco": 18.3, "tipo": "anillo"},
-    "A-n4": {"c": (0.0, 0.0), "z": 83.0, "R": 36.0, "hueco": 5.4, "tipo": "sala", "Rv": 30.0, "h": 39.0},
+    "A-n1": {"c": (0.0, 0.0), "z": Z_ANILLO, "R": 20.0, "hueco": 9.4, "tipo": "anillo"},  # inside the vase, the bridges between its stems
+    "A-n4": {"c": (0.0, 0.0), "z": 83.0, "R": 36.0, "hueco": 5.4, "tipo": "sala", "Rv": 33.0, "h": 46.0},
     "A-oeste": {"c": (-60.5, 20.0), "z": 85.0, "R": 22.0, "hueco": 0.0, "tipo": "capsula", "Rv": 19.0, "h": 19.0, "uso": "talleres"},
     "A-este": {"c": (60.5, 20.0), "z": 85.0, "R": 22.0, "hueco": 0.0, "tipo": "capsula", "Rv": 19.0, "h": 19.0, "uso": "salud"},
     "A-biblioteca": {"c": (-40.0, 44.0), "z": 121.0, "R": 24.0, "hueco": 0.9, "tipo": "capsula", "Rv": 21.0, "h": 20.0, "uso": "biblioteca"},
@@ -230,7 +246,7 @@ ANCHO_PUENTE = 7.0
 # The winding stairs (the picture draws none; ours): the deck they arrive at, their axis, from z, to z, inner and outer
 # radius, their start (plan degrees; None: 30° past where the one before arrived), their slope. They climb anticlockwise.
 _ESCALERAS = [
-    ("A-n1", EJE["A"], 0.0, Z_ANILLO, 18.5, 22.5, -30, 0.58),  # round A's waist, behind its waterfall
+    ("A-n1", EJE["A"], 0.0, Z_ANILLO, 10.5, 14.5, -10, 0.58),  # up A's hollow waist, in through the gap at -18°
     ("A-n4", EJE["A"], Z_ANILLO, PISOS["A-n4"]["z"], 5.2, 9.0, math.degrees(PUERTA_A), 0.55),  # up A's hollow middle
     ("A-biblioteca", PISOS["A-biblioteca"]["c"], 83.0, 121.0, 1.0, 3.6, math.degrees(math.atan2(-44, 40)) + 90, 0.6),
     ("A-control", PISOS["A-control"]["c"], 83.0, 121.0, 1.0, 3.6, math.degrees(math.atan2(-44, -40)) + 90, 0.6),
@@ -255,7 +271,7 @@ def _cadena():
 CARACOLES = _cadena()
 CORTE_ARCO = RAD(40)  # how much of a stair's last turn its deck leaves open over it
 # The way into A's trunk from its ring, through the doorway the stems leave, to the foot of the stair up its middle.
-SENDAS = [("puerta-A", 2.2, [polar(18.0, PUERTA_A, Z_ANILLO + PISO_M), polar(7.1, PUERTA_A, Z_ANILLO + PISO_M)])]
+SENDAS = [("puerta-A", 2.2, [polar(10.6, PUERTA_A, Z_ANILLO + PISO_M), polar(7.1, PUERTA_A, Z_ANILLO + PISO_M)])]
 
 
 def centro_de(k):
@@ -436,6 +452,14 @@ def burbuja(m, c, z, R, h, n=24, aros=(0.22, 0.55), puertas=(), techo=0.0, ancho
                 continue
             m.add([P(i * g, t0_), P((i + 1) * g, t0_), P((i + 1) * g, t1_), P(i * g, t1_)], [(0, 1, 2, 3)], VIDRIO, m.var((0.82, 0.96, 0.98), 0.08), fija=True)
     nivelar(m, b, (0, 1, 2))
+    # its painted inside (Berón: «ver lo que yace dentro de las cúpulas pero sin renderizarlas»): a shell just within the
+    # glass on which the game draws the room's panorama; the room itself is only loaded when one goes into the tree
+    b = len(m.nivel)
+    S = lambda a, t: c + polar(R * 0.96 * math.cos(t), a, zc + H * 0.97 * math.sin(t) + 0.03 * H)
+    for i in range(n):
+        for t0_, t1_ in zip(tt, tt[1:]):
+            m.add([S(i * g, t0_), S((i + 1) * g, t0_), S((i + 1) * g, t1_), S(i * g, t1_)], [(0, 1, 2, 3)], INTERIOR, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]], fija=True)
+    nivelar(m, b, (0, 1, 2))
     b = len(m.nivel)
     grueso = 0.12 + 0.006 * R
     for i in range(n):
@@ -489,7 +513,7 @@ def sala_central(m, k):
     c, z = centro_de(k), P["z"] + PISO_M
     puertas = rumbos(k) + [a for a, w in pies_de_escalera(k)]
     burbuja(m, c, z, P["Rv"], P["h"], n=32, aros=(0.18, 0.45, 0.72), puertas=puertas, base=0.9)
-    arbol_de_luz(m, c, z, 30.0, 12.0)
+    arbol_de_luz(m, c, z, 40.0, 16.0)
     for i in range(18):
         a = TAU * (i + 0.5) / 18
         if any(abs(vuelta(a - p)) < 0.2 for p in puertas):
@@ -582,6 +606,12 @@ def colgante_de(m, k):
     for i in range(n):
         for t0, t1 in zip(T, T[1:]):
             m.add([Pq(i * g, t0), Pq((i + 1) * g, t0), Pq((i + 1) * g, t1), Pq(i * g, t1)], [(0, 1, 2, 3)], VIDRIO, m.var((0.85, 0.95, 0.95), 0.08), fija=True)
+    nivelar(m, b, (0, 1, 2))
+    b = len(m.nivel)
+    Sq = lambda a, t: c + polar(r_(t) - 0.35, a, z0 + 0.05 + (alto - 0.15) * t)
+    for i in range(n):
+        for t0, t1 in zip(T, T[1:]):
+            m.add([Sq(i * g, t0), Sq((i + 1) * g, t0), Sq((i + 1) * g, t1), Sq(i * g, t1)], [(0, 1, 2, 3)], INTERIOR, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]], fija=True)
     nivelar(m, b, (0, 1, 2))
     for i in range(n):
         tubo(m, [Pq(i * g, t) for t in T], 0.18, METAL, 5, col=ORO)
@@ -970,25 +1000,38 @@ def captador_lado(m, cual):
 # Down A's front the water falls into a basin of stones at its foot, spills over into a lower one and from it into the
 # pool and the stream that runs off to the south (S10: «manantial y retorno natural»): (centre x, y, water), half-length
 # across, half-width.
-MANANTIAL = [((0.0, -22.0, 2.6), 9.0, 6.0), ((2.0, -52.0, 1.8), 15.0, 9.0), ((-4.0, -92.0, 0.9), 22.0, 12.0), ((3.0, -128.0, 0.1), 27.0, 11.0)]
+MANANTIAL = [((0.0, -34.0, 4.5), 10.0, 7.0), ((2.0, -80.0, 3.0), 16.0, 10.0), ((-3.0, -125.0, 1.6), 24.0, 15.0), ((4.0, -162.0, 0.1), 30.0, 18.0)]
+
+
+def canto(m, c, s, n=10):
+    """A water-worn boulder (the picture's round brown stones): a lumpy half-buried ball of size s = (x, y, z) on c."""
+    c, k = Vector(c), m.rng.random() * 9
+    fil = [[c + Vector((s[0] * math.sin(math.pi * v / 6) * math.cos(TAU * u / n), s[1] * math.sin(math.pi * v / 6) * math.sin(TAU * u / n),
+                        s[2] * (0.15 + math.cos(math.pi * v / 6) * 0.85))) * (1 + 0.09 * math.sin(3 * u + 2 * v + k))
+            for u in range(n)] for v in range(6)]
+    col = m.var((0.78, 0.68, 0.56), 0.1)
+    for v in range(5):
+        for u in range(n):
+            w = (u + 1) % n
+            m.add([fil[v][u], fil[v + 1][u], fil[v + 1][w], fil[v][w]], [(0, 1, 2, 3)], PIEDRA, col, liso=True)
 
 
 def estanque(m, c, a_, b_, alto):
     c = Vector(c)
     n = 40
     rim = [Vector((a_ * math.cos(TAU * i / n) * (1 + 0.08 * math.sin(3 * i)), b_ * math.sin(TAU * i / n) * (1 + 0.08 * math.cos(2 * i)), 0)) for i in range(n)]
-    m.add([c] + [c + v for v in rim], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], AGUA, (0.55, 0.82, 0.95), fija=True, nivel=(0, 1, 2))
+    m.add([c] + [c + v for v in rim], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], AGUA, (0.24, 0.52, 0.68), fija=True, nivel=(0, 1, 2))
     for i in range(n):
         p = c + rim[i] * 1.08
         if i % 2 == 0:
-            roca(m, Vector((p.x, p.y, 0)) - Z * 0.3, (m.rng.uniform(2.4, 4.6), m.rng.uniform(2.0, 3.4), max(1.8, alto + m.rng.uniform(0.8, 2.0))), 700 + i, i)
+            canto(m, Vector((p.x, p.y, -0.4)), (m.rng.uniform(2.4, 4.6), m.rng.uniform(2.0, 3.4), max(1.8, alto + m.rng.uniform(0.8, 2.0))))
         if i % 2 == 1:
             helecho(m, Vector((p.x, p.y, alto * 0.8)) + rim[i] * 0.12, m.rng.uniform(1.4, 2.4), i)
     if alto > 0.5:  # the mound of stones it stands on
         for i in range(round(a_ * b_ * 0.4)):
             a, r = m.rng.random() * TAU, m.rng.random() ** 0.5
             p = c + Vector((math.cos(a) * a_ * r, math.sin(a) * b_ * r, 0))
-            roca(m, Vector((p.x, p.y, 0)) - Z * 0.4, (m.rng.uniform(1.6, 2.8), m.rng.uniform(1.4, 2.4), alto * 0.85), 900 + i, i)
+            canto(m, Vector((p.x, p.y, -0.5)), (m.rng.uniform(1.6, 2.8), m.rng.uniform(1.4, 2.4), alto * 0.85))
 
 
 def salto(m, p, q, ancho):
@@ -1020,7 +1063,7 @@ def g_manantial(m):
         m.add([p - l, q - l, q + l, p + l], [(0, 1, 2, 3)], AGUA, (0.55, 0.82, 0.95), fija=True, nivel=(0, 1, 2))
         for s in (-1, 1):
             if m.rng.random() < 0.6:
-                roca(m, p + l * (s * 1.3) - Z * 0.3, (m.rng.uniform(0.8, 1.8), m.rng.uniform(0.7, 1.4), m.rng.uniform(0.6, 1.2)), 990 + len(m.v), 1)
+                canto(m, p + l * (s * 1.3) - Z * 0.3, (m.rng.uniform(0.8, 1.8), m.rng.uniform(0.7, 1.4), m.rng.uniform(0.6, 1.2)))
             helecho(m, p + l * (s * 1.6), m.rng.uniform(1.2, 2.0), len(m.v) % 7)
 
 
@@ -1029,7 +1072,7 @@ def arbol_de(cual):
         tallos_de(m, cual)
         copas_de(m, cual)
         if cual == "A":
-            raices_de(m, "A", [(RAD(-30), RAD(28)), (RAD(-90), RAD(14))])
+            raices_de(m, "A", [(RAD(-18), RAD(16)), (RAD(-90), RAD(18))])
             nucleo_A(m)
             cascada_A(m)
             tronco_alto_A(m)
@@ -1046,8 +1089,70 @@ GRUPOS = {
     "arbolC": (arbol_de("C"), (85, 30, 70)),
     **{k: (g_piso(k), tuple(centro_de(k))) for k in PISOS},
     "puentes": (g_puentes, (0, 15, 55)),
-    "manantial": (g_manantial, (0, -40, 1)),
+    "manantial": (g_manantial, (0, -100, 1)),
 }
+
+
+# ── The rooms under glass: drawn from outside as a painted panorama, loaded for real when one goes in ──────────────
+_BASE = {"sala": 0.9, "capsula": 0.94, "invernadero": 0.92}
+
+
+def domos():
+    """Each glass room: its deck, middle (plan), floor, radius and height, its ellipsoid (or drum), and the eye its
+    panorama is taken from (off its middle, where a trunk, a post or the tree of light stands)."""
+    out = []
+    for k, P in PISOS.items():
+        t = P["tipo"]
+        if t not in _BASE and t != "colgante":
+            continue
+        c, z = centro_de(k), P["z"] + PISO_M
+        d = {"k": k, "c": (c.x, c.y), "z": z, "R": P["Rv"] + (0.9 if t == "colgante" else 0.0), "h": P["h"], "tambor": t == "colgante"}
+        if t in _BASE:
+            t0 = -math.asin(math.sqrt(1 - _BASE[t] ** 2))
+            d["H"] = P["h"] / (1 - math.sin(t0))
+            d["zc"] = z - d["H"] * math.sin(t0)
+        lejos = (P["hueco"] + P["Rv"]) / 2 if t == "invernadero" else P["Rv"] * 0.4
+        d["ojo"] = (c.x, c.y - lejos, z + min(max(P["h"] * 0.3, 1.7), 8.0))
+        out.append(d)
+    return out
+
+
+DOMOS = domos()
+
+
+def en_domo(p):
+    """The glass room a point lies in, if any."""
+    for d in DOMOS:
+        r = math.hypot(p[0] - d["c"][0], p[1] - d["c"][1])
+        if p[2] < d["z"] - 0.6:
+            continue
+        if d["tambor"]:
+            if r < d["R"] - 1.2 and p[2] < d["z"] + d["h"] - 0.2:
+                return d
+        elif (r / d["R"]) ** 2 + ((p[2] - d["zc"]) / d["H"]) ** 2 < 0.9:
+            return d
+    return None
+
+
+def dentro_de(m):
+    """Which faces of a part are inside a glass room (its shell and its glass are not), by their middles."""
+    import numpy as np
+    if not m.f:
+        return set()
+    V = np.array([tuple(v) for v in m.v], float)
+    F = np.array([(f[0], f[1], f[2]) for f in m.f])
+    p = V[F].mean(1)
+    mat = np.array(m.mat)
+    sí = np.zeros(len(F), bool)
+    for d in DOMOS:
+        r = np.hypot(p[:, 0] - d["c"][0], p[:, 1] - d["c"][1])
+        alto = p[:, 2] >= d["z"] - 0.6
+        if d["tambor"]:
+            sí |= alto & (r < d["R"] - 1.2) & (p[:, 2] < d["z"] + d["h"] - 0.2)
+        else:
+            sí |= alto & ((r / d["R"]) ** 2 + ((p[:, 2] - d["zc"]) / d["H"]) ** 2 < 0.9)
+    sí &= (mat != INTERIOR) & (mat != VIDRIO)
+    return set(np.nonzero(sí)[0].tolist())
 
 
 def levantar(grupo):
@@ -1080,11 +1185,11 @@ def escribir_plano(ruta, mallas):
     L += ["  ],", "  sendas: ["]
     for k, ancho, pts in SENDAS:
         L.append(f'    {{ id: "{k}", ancho: {num(ancho)}, pts: [{", ".join(f"[{num(p.x, p.y, p.z)}]" for p in pts)}] }},')
-    RS = 140
+    RS = 185  # out to the lake
     L += ["  ],", f'  suelo: {{ r: {RS}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, RS, 0, 0.5)}" }},', "  troncos: ["]
     for k in ("A", "B", "C"):
         L.append(f"    [{num(*EJE[k], RAIZ[k])}], // {k}")
-    L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_MATRIZ = ["]
+    L += ["  ],", "  huecos: [[0, 0, 18.5]], // A's hollow foot, where its stair climbs", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_MATRIZ = ["]
     for g, (_, c) in GRUPOS.items():
         L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
     L += ["] as const;", "", "/** Cada cama de la residencia (C-n2): su piso, dónde quedan los pies, la altura del colchón, hacia dónde queda la cabecera", " * y el sitio libre desde el que se sube. */", "export const CAMAS_MATRIZ = ["]
@@ -1157,18 +1262,61 @@ if __name__ == "__main__":
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
         escribir_plano(resto[1], mallas.values())
-        nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
+        dentro = {g: dentro_de(m) for g, m in mallas.items()}
+        fuera = lambda g: (lambda i: i not in dentro[g])
+        nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i, filtro=fuera(g))) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)
+        salas = [(f"{g}-dentro", m.objeto(L=0, filtro=dentro[g].__contains__)) for g, m in mallas.items() if dentro[g]]
         comunes = {"madera", "testa", "tallado", "piedra", "musgo", "cuerda", "tela", "hiedra", "flores", "glicina", "corteza", "follaje", "helecho"}
-        fotos = escribir_glb(resto[0], lejos, cerca, comunes)
-        escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos, fotos | comunes)
+        fotos = escribir_glb(resto[0], lejos, cerca + salas, comunes)
+        escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos + salas, fotos | comunes)
+        escribir_glb(resto[0].replace(".glb", "-interior.glb"), salas, lejos + cerca, fotos | comunes)
+    elif modo == "interiores":
+        # Each glass room's panorama from its eye (only what lies inside it), in one picture, a row each, for the game to
+        # paint on its shell; and the rooms' table (resto: picture, TS file).
+        s = bpy.context.scene
+        for g in GRUPOS:
+            m = levantar(g)
+            d_ = dentro_de(m)
+            if d_:
+                m.objeto(L=0, filtro=d_.__contains__)
+        s.render.engine = "CYCLES"
+        s.cycles.samples = int(os.environ.get("MUESTRAS", "24"))
+        s.cycles.use_denoising = False
+        s.render.film_transparent = True
+        s.render.resolution_x, s.render.resolution_y = 512, 256
+        cam = s.camera
+        cam.data.type, cam.data.panorama_type = "PANO", "EQUIRECTANGULAR"
+        cam.rotation_euler = (math.pi / 2, 0, -math.pi / 2)  # +X at the middle of the picture, up at its top
+        from PIL import Image
+        filas = []
+        for d in DOMOS:
+            cam.location = Vector(d["ojo"])
+            cam.data.clip_start, cam.data.clip_end = 0.2, d["R"] * 1.9 + d["h"]
+            s.render.filepath = f"/tmp/interior-{d['k']}.png"
+            bpy.ops.render.render(write_still=True)
+            filas.append(Image.open(s.render.filepath).convert("RGBA"))
+            print("INTERIOR", d["k"], flush=True)
+        atlas = Image.new("RGBA", (512, 256 * len(filas)))
+        for i, im in enumerate(filas):
+            atlas.paste(im, (0, 256 * i))
+        atlas.save(resto[0], "WEBP", quality=82, method=6)
+        num = lambda *v: ", ".join(f"{x:.2f}".rstrip("0").rstrip(".") for x in v)
+        L = ["// Generado por tools/blender/matriz_fundacional.py (modo «interiores»): no se edita a mano.",
+             "// Cada sala de cristal de la Matriz: su panorama es la fila `fila` de public/modelos/matriz-fundacional-interiores.webp, tomado desde",
+             "// `ojo`; la caja de la sala (medio y semilados) para pintarlo con paralaje. Metros del plano (x este, y norte, z arriba).",
+             "export const INTERIORES_MATRIZ = ["]
+        for i, d in enumerate(DOMOS):
+            L.append(f'  {{ id: "{d["k"]}", fila: {i}, ojo: [{num(*d["ojo"])}], medio: [{num(d["c"][0], d["c"][1], d["z"] + d["h"] / 2)}], semi: [{num(d["R"], d["R"], d["h"] / 2)}] }},')
+        L += ["] as const;", ""]
+        open(resto[1], "w").write("\n".join(L))
     elif modo == "vistas":
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)
         for g in (resto[2].split(",") if len(resto) > 2 else GRUPOS):
             m = levantar(g)
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
-            m.objeto(L=int(os.environ.get("NIVEL", "0")))
+            m.objeto(L=int(os.environ.get("NIVEL", "0")), filtro=lambda i, m=m: m.mat[i] != INTERIOR)  # the real rooms, not their shells
         vistas = resto[1].split(",") if len(resto) > 1 else list(VISTAS)
         for v in vistas:
             hoja, hacia, caja_px, (w, h), c, *ojo = VISTAS[v]

@@ -8,7 +8,8 @@
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
-- [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–4 hechas: PR #294, #296 y la cuarta; falta su revisión).
+- [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298 y la quinta con el árbol de agua; falta su revisión).
+- [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
 - [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
 - [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.

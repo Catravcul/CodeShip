@@ -401,10 +401,11 @@ DEF_MAT = {
     "libros": (libros_tex, 0.85, 0, 0, None),
     "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
     "ficus": (ficus_tex, 0.9, 0, 0, None),
+    "interior": (None, 1.0, 0, 0, (1, 1, 1)),  # a glass room's painted inside: the game draws there its picture from within
 }
 ALFA = {"vidrio": 0.3}  # see-through, blended
 MATS = list(DEF_MAT)
-MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS = range(len(MATS))
+MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS, INTERIOR = range(len(MATS))
 TILE = {CORTEZA: 2.6, FICUS: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
 _mats = {}
 _textura = functools.lru_cache(None)(lambda hacer: hacer())  # drawn once, however many scenes
@@ -502,9 +503,10 @@ class Malla:
     def tris(self, L=0):
         return sum(len(self.f[i]) - 2 for i in self.en_nivel(L))
 
-    def objeto(self, col=None, L=0):
+    def objeto(self, col=None, L=0, filtro=None):
+        """filtro: which faces (by their index) go in, if not all of that level."""
         me = bpy.data.meshes.new(self.nombre)
-        ix = self.en_nivel(L)
+        ix = [i for i in self.en_nivel(L) if filtro is None or filtro(i)]
         caras, mat, colores, uvs, liso, fija = ([q[i] for i in ix] for q in (self.f, self.mat, self.col, self.uv, self.liso, self.fija))
         viejos = sorted({v for f in caras for v in f})
         nuevo = {v: i for i, v in enumerate(viejos)}

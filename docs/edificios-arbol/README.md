@@ -55,6 +55,7 @@ las banderas? ¿Qué está iluminado?
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts` | Dónde está cada uno y sus sitios del Mapa |
 | `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
+| `src/adapters/three/interiores-pintados.ts` | Salas de cristal pintadas desde fuera: la cáscara `interior` dentro del cristal muestra el panorama de la sala (modo `interiores` del script, una fila por sala) con paralaje; al entrar en el árbol (`EdificioArbol.dentro`) se carga `<nombre>-interior.glb.gz` con las salas de verdad. Hoy, la Matriz |
 
 **Un edificio nuevo** copia la forma de `centro_intelectual.py`, que es el más completo: tablas de medidas, una función por grupo,
 las salas aparte. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, sumarlo a `EDIFICIOS`

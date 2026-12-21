@@ -87,6 +87,16 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
 - Un captador inclinado hacia la cámara tapa su propia trompeta: la trompeta va vertical bajo el plato y solo se inclina
   al llegar a él.
 
+## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
+
+Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra
+escena». Cada sala de cristal lleva una cáscara (material `interior`) justo dentro del cristal. El script hace en Cycles
+el panorama equirectangular de cada sala desde un ojo apartado del centro (donde hay un tronco, un poste o el árbol de
+luz), solo con lo que queda dentro de ella (por el centro de cada cara: `dentro_de`), y los junta en un WebP, una fila
+por sala (30 s las nueve). El sombreador sigue la mirada hasta la caja de la sala y lee el panorama hacia donde la toca,
+así guarda la profundidad; donde está vacío (sobre los muebles) deja ver el cristal de detrás. Lo de dentro va en un
+tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 0, −90°) pone +X en el centro de la imagen.
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

@@ -2,12 +2,14 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
 import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
+import { INTERIORES_MATRIZ } from "@modules/lengai/data/matriz-interiores";
 import { GRUPOS_MATRIZ } from "@modules/lengai/data/matriz-plano";
 import { GRUPOS_RESIDENCIAS } from "@modules/lengai/data/residencias-plano";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
+import { materialInterior, type SalaPintada } from "./interiores-pintados";
 
 /**
  * THE TRAINING CENTRE on the savanna, its first tree-building, after Berón's original sheet (where it stands and where she
@@ -47,6 +49,8 @@ interface ModeloEdificio {
   readonly viste?: EdificioArbolArte;
   /** From how far of its groups' middles each level is drawn, if not the centre's (a far larger building). */
   readonly niveles?: readonly (readonly [string, number])[];
+  /** Its glass rooms, painted on their shells from outside (interiores-pintados.ts); the real ones, in «<nombre>-interior». */
+  readonly salas?: readonly SalaPintada[];
 }
 
 export class EdificioArbolArte {
@@ -62,6 +66,13 @@ export class EdificioArbolArte {
   mallas = 0;
   private readonly lods = new Map<string, THREE.LOD>();
   private readonly materiales = new Map<string, THREE.MeshStandardMaterial>();
+  private pintado?: THREE.ShaderMaterial;
+  /** The real rooms, loaded the first time one goes in (and the promise of them). */
+  private salas?: THREE.Object3D;
+  private trayendoSalas?: Promise<void>;
+  /** For the live checks: is one inside it (rooms real), and are they on. */
+  dentro = false;
+  salasCargadas = false;
 
   constructor(private readonly modelo: ModeloEdificio) {
     this.root.name = modelo.nombre;
@@ -83,12 +94,24 @@ export class EdificioArbolArte {
     this.detalle = true;
   }
 
-  private montar(modelo: THREE.Object3D, niveles: readonly string[]): void {
+  /** Puts its own materials on a file's meshes (one of each, shared), and the painted rooms on the shells. */
+  private vestirModelo(modelo: THREE.Object3D): void {
     modelo.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       this.mallas++;
       const mat = m.material as THREE.MeshStandardMaterial;
+      if (mat.name === "interior" && this.modelo.salas) {
+        if (!this.pintado) {
+          const mapa = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}-interiores.webp`);
+          this.pintado = materialInterior(this.modelo.salas, mapa);
+          this.root.updateMatrixWorld(true);
+          this.pintado.uniforms.uRaizInv!.value.copy(this.root.matrixWorld).invert();
+          this.pintado.visible = !this.dentro;
+        }
+        m.material = this.pintado;
+        return;
+      }
       const ya = this.materiales.get(mat.name);
       if (ya) m.material = ya;
       else {
@@ -101,6 +124,10 @@ export class EdificioArbolArte {
       }
       if (!ya && mat.name === "metal") mat.emissive.set(0x6b5230);
     });
+  }
+
+  private montar(modelo: THREE.Object3D, niveles: readonly string[]): void {
+    this.vestirModelo(modelo);
     for (const p of this.modelo.grupos) {
       for (const [nombre, desde] of this.modelo.niveles ?? NIVELES_CENTRO) {
         const n = niveles.includes(nombre) ? modelo.getObjectByName(`${p.id}-${nombre}`) : undefined;
@@ -134,6 +161,31 @@ export class EdificioArbolArte {
     mat.normalMap = copia(otro.normalMap);
     mat.alphaTest = otro.alphaTest;
     mat.needsUpdate = true;
+  }
+
+  /**
+   * Whether one is in the tree (on its decks, bridges or stairs, or in a hollow trunk): then its glass rooms are the real
+   * ones, loaded the first time, and their painted shells go; outside, the shells come back and the rooms are not drawn.
+   */
+  entrar(dentro: boolean): void {
+    if (!this.modelo.salas || dentro === this.dentro) return;
+    this.dentro = dentro;
+    if (this.pintado) this.pintado.visible = !dentro;
+    if (this.salas) this.salas.visible = dentro;
+    else if (dentro && !this.trayendoSalas && typeof document !== "undefined")
+      this.trayendoSalas = this.primera
+        .then(() => cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}-interior.glb.gz`))
+        .then((salas) => {
+          this.vestirModelo(salas);
+          this.salas = salas;
+          salas.visible = this.dentro;
+          this.root.add(salas);
+          this.salasCargadas = true;
+        })
+        .catch((err: unknown) => {
+          this.trayendoSalas = undefined;
+          console.warn(`${this.modelo.nombre}: no se pudieron cargar sus salas`, err);
+        });
   }
 
   /** The level each group is drawn at now (0 near … 2 far). */
@@ -182,7 +234,7 @@ export const NIVELES_MATRIZ = [
 ] as const;
 export class MatrizFundacional extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
-    super({ nombre: "matriz-fundacional", en: EDIFICIO_MATRIZ.sitio.en, grupos: GRUPOS_MATRIZ, viste: centro, niveles: NIVELES_MATRIZ });
+    super({ nombre: "matriz-fundacional", en: EDIFICIO_MATRIZ.sitio.en, grupos: GRUPOS_MATRIZ, viste: centro, niveles: NIVELES_MATRIZ, salas: INTERIORES_MATRIZ });
   }
 }
 

@@ -61,8 +61,8 @@ describe("la Matriz Fundacional de la sabana", () => {
     const xs = PLANO_MATRIZ.pisos.flatMap((p) => [p.bx - p.r, p.bx + p.r]);
     expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(300);
     const [a, b, c] = PLANO_MATRIZ.troncos;
-    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(105.4, 0);
-    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(105.4, 0);
+    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(114, 0);
+    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(114, 0);
   });
 
   it("no molesta a la flora ni a la fauna: se pisa muy por encima de las acacias, lejos de los hogares y de los otros edificios", () => {

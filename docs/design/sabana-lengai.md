@@ -382,6 +382,17 @@ Vista completa contra la imagen original (vista `iso`, su misma cámara: A01 a l
 alto): las copas pasan a ser paraguas planos por encima de la cubierta más alta (sus ramas nacen sobre ella, sin cortar el
 paso), troncos de higuera clara como los de la imagen y los bajos de las cubiertas dorados.
 
+**Una imagen por vista** (Berón 2026-12-21: «sería ideal una imagen por vista y con mismos ángulos»; y en cada revisión la
+lista completa de diferencias, hasta 6 vueltas por modelo). `-- vistas <dir> <vista> [grupos]` pinta cada vista con la
+cámara de su lámina (tabla `VISTAS`: alzados de A01/A02/A03 y sección de S03, planta, módulo e interior de S04, comedor e
+invernadero de S12, vista completa de la imagen original) y `par()` pone el recorte de la lámina y el render al mismo
+tamaño. Variables: `PX` (resolución), `MUESTRAS` (EEVEE; 4–6 en las salas, que tardan 20 min), `SIN_COPA=1` (planta sin
+copas, suelo claro y sin sombras). Seis vueltas: copas como cúpula de matas redondas más anchas que las cubiertas (la imagen
+manda sobre el Ø copa de la tabla), raíces de contrafuerte más abiertas, trenzas del tronco, hojas solares sobre la copa,
+cápsulas de vidrio claro con anillo de coronación y barandilla dorada gruesa, interiores con zócalo, cocinita y plantas,
+invernadero con bancales desbordados y cortinas verdes, comedor con glicinas y vetas cian. La planta ilustrada de S03 no
+cuadra con su tabla de coordenadas (el dossier dice que manda la tabla): se deja la tabla.
+
 ## Los humanos y su jornada (2026-12-20)
 
 Berón 2026-12-20: «agrega a los humanos a la nueva sabana, imagino que allí no podrán realizar jornadas?». Sí pueden: con

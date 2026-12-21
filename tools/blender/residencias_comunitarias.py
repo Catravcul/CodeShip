@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
 from mobiliario_escuela import BRONCE, MARFIL, NOGAL, LINO, TURQUESA, ORO, arco_macizo, bancal, cama, estanteria, mesa, mesa_redonda, puf, silla, sofa
-from centro_intelectual import anillo, cupula, nervio, nivelar, pretil
+from centro_intelectual import anillo, cupula, lampara_cian, nervio, nivelar, pretil as _pretil
 
 BLANDO.update({PENDON, CIAN, AGUA})
 TILE.setdefault(AGUA, 4.0)
@@ -26,6 +26,7 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs
 RAD = math.radians
 CANTO = (0.84, 0.62, 0.32)  # the sheets' honey-gold living wood of rims, ribs and railings
 CORTEZA_CLARA = (1.0, 0.95, 0.88)  # the picture's pale fig-baobab bark
+ACACIA = (1.0, 1.06, 0.57)  # the picture's light yellow-green crowns
 _rama = rama
 AZUL = (0.1, 0.22, 0.6)  # the solar leaves' cells
 
@@ -89,13 +90,34 @@ ANCHO_PUENTE = 4.0
 ARCO_PUENTE = 1.6  # how much each rises in its middle (S08: «módulo curvo estándar»)
 
 # S09: the photovoltaic leaves (6–12 m) on their stalks over the crowns: tree, plan angle, distance, height, length.
-HOJAS = [("A01", 200, 11.0, 61.5, 12.0), ("A01", 320, 11.0, 61.0, 10.0), ("A01", 85, 10.0, 62.0, 10.0), ("A02", 215, 7.0, 49.5, 10.0),
-         ("A02", 35, 7.0, 49.8, 9.0), ("A03", 160, 6.0, 43.5, 9.0), ("A03", 340, 5.0, 43.8, 6.0)]
+HOJAS = [("A01", 200, 15.0, 62.5, 12.0), ("A01", 320, 15.0, 62.0, 10.0), ("A01", 85, 14.0, 63.0, 10.0), ("A02", 215, 11.5, 50.5, 10.0),
+         ("A02", 35, 11.5, 50.8, 9.0), ("A03", 160, 10.0, 44.5, 9.0), ("A03", 340, 10.0, 44.8, 6.0)]  # just over the crowns' edge, on gold stalks  # over the crowns, on gold stalks
 # S10: the water captor, a funnel Ø 6–10 m on A01's top; the waterfall from the glass cone under A01-N1's rim into the pool.
 EMBUDO = (8.0, 61.0)
 CASCADA = 335.0  # its plan angle from A01
 ESTANQUE = ((15.5, -10.5), 9.0, 6.5)
 
+
+
+def pretil(m, pts, lamparas=3):
+    """The sheets' organic railing (S03 «barandilla orgánica, h 1,2 m»): a thick honey-gold handrail on gold posts with a
+    rail between, and a cyan lamp every few posts."""
+    if len(pts) < 2:
+        return
+    b = len(m.nivel)
+    tubo(m, [p + Z * 1.15 for p in pts], 0.09, COLOR, 6, col=CANTO)
+    tubo(m, [p + Z * 0.55 for p in pts], 0.05, COLOR, 4, col=CANTO)
+    nivelar(m, b, (0, 1))
+    largo, i = 0.0, 0
+    for p, q in zip(pts, pts[1:] + [None]):
+        if largo >= 1.6 * i or q is None:
+            if lamparas < 50 and i % lamparas == 1:
+                lampara_cian(m, p)
+            else:
+                tubo(m, [p, p + Z * 1.15], 0.06, COLOR, 5, col=CANTO)
+            i += 1
+        if q is not None:
+            largo += (q - p).length
 
 def tronco_r(t, z):
     A = ARBOLES[t]
@@ -204,6 +226,11 @@ def extremos(p, q):
 # ── S01/S02: the living trees ────────────────────────────────────────────────────────────────────────────────────────
 
 
+def z_ramas(t):
+    """Where a tree's limbs leave its trunk: over its highest deck (the picture: the crown stands over every deck and pod)."""
+    return max(ARBOLES[t]["horca"] - 3, max(z for tt, z, R, uso in PISOS.values() if tt == t) + 4.0)
+
+
 def arbol_res(m, t):
     """A great fig-baobab as S02 draws it: a fluted trunk flaring into buttress roots over its 12/10/9 m, opening at its
     fork into primary limbs (Ø 3–4 m) that rise and spread into a wide umbrella of lobed crowns; under each deck its
@@ -213,10 +240,22 @@ def arbol_res(m, t):
     c0 = Vector((*A["c"], 0))
     rb, H, hz, Rc = A["rb"], A["H"], A["horca"], A["copa"]
     # The limbs leave the trunk over its highest deck (the picture: the crown stands over every deck and pod).
-    z0 = max(hz - 3, max(z for tt, z, R, uso in PISOS.values() if tt == t) + 4.0)
+    z0 = z_ramas(t)
     zs = [-3, 0, 1.5, 3.5, 6, 10, 15, 21, 27, z0 - 2, z0 + 2]
     rr = [1.15, 1.0, 0.98, 0.96, 0.94, 0.9, 0.86, 0.8, 0.76, 0.72, 0.66]  # S02: Ø basal 10/8/7 m; the roots give the flare
     rama(m, [eje(t, z) for z in zs], [rb * k for k in rr], 22, lobulos=7, hondo=0.14)
+    # The picture's fig: the trunk is a bundle of stems fused and twisting round each other (two families, opposite ways),
+    # standing out of its surface; they open into the limbs over the highest deck.
+    n = {"A01": 8, "A02": 7, "A03": 6}[t]
+    for i in range(n):
+        s_ = 1 if i % 2 == 0 else -1
+        pts, gs = [], []
+        for z in [0.5] + [float(z) for z in range(2, round(z0) + 3, 2)]:
+            k_ = rr[min(range(len(zs)), key=lambda j: abs(zs[j] - z))]
+            a = TAU * (i // 2 + 0.5 * (i % 2)) / ((n + 1) // 2) + s_ * 0.035 * z
+            pts.append(eje(t, z) + polar(rb * k_ * 0.74, a))
+            gs.append(rb * k_ * 0.27)
+        rama(m, pts, gs, 9, nivel=(0, 1))
     # Buttress roots out to the visible root radius (the stair's foot is kept clear on A01).
     libre = (RAD(225), RAD(385)) if t == "A01" else None  # under the first turn of the stair from the ground
     n = 16 if t == "A01" else 13
@@ -225,13 +264,17 @@ def arbol_res(m, t):
         if libre and (libre[0] < a % TAU < libre[1] or libre[0] < a % TAU + TAU < libre[1]):
             # There the roots run low over the ground from under the stair (one steps over them).
             g = rb * 0.12
-            rama(m, [c0 + polar(rb * 0.9, a, 0.2), c0 + polar(A["esc"][1] + 0.5, a + 0.05, 0.35), c0 + polar(A["raiz"] * 1.1, a + 0.12, -0.3)], [g, g * 0.8, g * 0.3], 7)
+            rama(m, [c0 + polar(rb * 0.9, a, 0.0), c0 + polar(A["esc"][1] + 0.5, a + 0.05, -0.1), c0 + polar(A["raiz"] * 1.1, a + 0.12, -0.4)], [g, g * 0.8, g * 0.3], 7)  # under the knee
             continue
         L = A["raiz"] * m.rng.uniform(1.15, 1.4) * (1.0 if i % 2 else 0.8)
         g = rb * m.rng.uniform(0.2, 0.26)
-        sube = rb * m.rng.uniform(1.3, 1.9)
-        pts = [c0 + polar(rb * 0.75, a, sube + 4), c0 + polar(rb * 1.15, a, sube * 0.6), c0 + polar(rb + (L - rb) * 0.4, a + 0.05, sube * 0.22), c0 + polar(L * 0.8, a + 0.1, 0.3), c0 + polar(L * 1.05, a + 0.13, -1.0)]
-        rama(m, pts, [g * 0.9, g * 1.3, g * 1.05, g * 0.62, g * 0.3], 9)
+        sube = rb * (m.rng.uniform(1.3, 1.9) if t == "A01" else m.rng.uniform(2.2, 3.0))  # S03: tall buttresses (A01 keeps its stair clear)
+        if t == "A01":  # its roots stay low where one walks round to the stair
+            pts = [c0 + polar(rb * 0.75, a, sube + 4), c0 + polar(rb * 1.15, a, sube * 0.6), c0 + polar(rb + (L - rb) * 0.4, a + 0.05, sube * 0.22), c0 + polar(L * 0.8, a + 0.1, 0.3), c0 + polar(L * 1.05, a + 0.13, -1.0)]
+            rama(m, pts, [g * 0.9, g * 1.3, g * 1.05, g * 0.62, g * 0.3], 9)
+        else:  # S02: A02 and A03's flare spreads wide over the ground
+            pts = [c0 + polar(rb * 0.75, a, sube + 4), c0 + polar(rb * 1.15, a, sube * 0.6), c0 + polar(rb + (L - rb) * 0.42, a + 0.05, sube * 0.3), c0 + polar(L * 0.85, a + 0.1, 0.6), c0 + polar(L * 1.15, a + 0.13, -0.8)]
+            rama(m, pts, [g * 0.9, g * 1.3, g * 1.1, g * 0.75, g * 0.35], 9)
         for s in (-1, 1):  # its side roots over the ground
             q = pts[2].lerp(pts[3], 0.5)
             rama(m, [q, q + polar(L * 0.25, a + s * 0.6, -0.2), q + polar(L * 0.45, a + s * 0.8, -0.8)], [g * 0.4, g * 0.25, g * 0.1], 6, nivel=(0, 1))
@@ -244,23 +287,31 @@ def arbol_res(m, t):
         p = eje(t, z0 + m.rng.uniform(-1, 1))
         g = rb * 0.36
         q1 = p.to_2d().to_3d() + polar(Rc * 0.38, a, z0 + (cima - z0) * 0.55)
-        q2 = p.to_2d().to_3d() + polar(Rc * 0.68, a + 0.06, cima - 3)
+        q2 = p.to_2d().to_3d() + polar(Rc * 0.5, a + 0.06, cima - 2)  # the tufts reach the table's Ø copa, no further
         rama(m, [p + polar(rb * 0.4, a), p + polar(rb * 0.7, a, 3), q1, q2], [g * 1.2, g, g * 0.7, g * 0.45], 11)
         for s in (-1, 1):
-            q3 = p.to_2d().to_3d() + polar(Rc * 0.86, a + s * 0.33, cima - 1.5)
+            q3 = p.to_2d().to_3d() + polar(Rc * 0.63, a + s * 0.33, cima - 3.0)
             rama(m, [q1, q1.lerp(q3, 0.5) + Z * 2.5, q3], [g * 0.5, g * 0.35, g * 0.2], 8, nivel=(0, 1))
             lob.append(q3)
         lob.append(q2)
-    # The umbrella: flat acacia-like layers over the limbs' tips and a low dome in the middle, thin and open (the picture:
-    # its decks and pods stand clear under it).
+    if os.environ.get("SIN_COPA"):  # the plan views: the decks under the crowns
+        lob = []
+    # The umbrella (S02/S03 frontal views): a dome of rounded clumps, the highest over the trunk and lower to its rim,
+    # with sky between them and the limbs showing under them; one clump on each limb's tip.
+    if lob:
+        ce = Rc * 0.18
+        for q in lob:
+            copa(m, q + Z * (ce * 0.4), (ce, ce, ce * 0.62), round(15 * ce), 2.4, ACACIA, 0.28)
+        # Wider than the table's Ø copa: the pictures' crowns spread past every deck and pod (the image wins).
+        Rd = Rc * 1.15
+        N = round(1.15 * (Rd / ce) ** 2)
+        borde, techo = cima - 3.0, H - ce * 0.75
+        for j in range(N):
+            f = math.sqrt((j + 0.5) / N)
+            q = Vector((*A["c"], 0)) + polar(Rd * f + m.rng.uniform(-0.4, 0.4) * ce, j * 2.39996 + m.rng.uniform(-0.2, 0.2), borde + (techo - borde) * math.sqrt(max(0.0, 1 - f * f)) + m.rng.uniform(-0.3, 0.3) * ce)
+            k_ = m.rng.uniform(0.85, 1.15)
+            copa(m, q, (ce * k_, ce * k_, ce * 0.75 * k_), round(15 * ce), 2.4, ACACIA, 0.28)
     e = Rc * 0.3
-    for q in lob:
-        copa(m, q + Z * 1.0, (e * 1.25, e * 1.25, e * 0.42), round(15 * e), 3.2)
-    for i in range(6):
-        a = TAU * i / 6 + 0.4
-        copa(m, Vector((*A["c"], H - 3.5)) + polar(Rc * 0.45, a), (e * 1.3, e * 1.3, e * 0.45), round(15 * e), 3.2)
-    for i in range(3):
-        copa(m, Vector((*A["c"], H - 1.5)) + polar(Rc * 0.18, TAU * i / 3), (e * 1.2, e * 1.2, e * 0.5), round(15 * e), 3.2)
     for q in lob:
         for j in range(2):
             colgante(m, q + polar(e * m.rng.uniform(0.3, 1.0), m.rng.random() * TAU, -e * 0.15), m.rng.uniform(2, 6), 0.9)
@@ -271,12 +322,13 @@ def arbol_res(m, t):
         nb = 10 if R > 13 else 8
         for i in range(nb):
             a = TAU * (i + 0.5) / nb
-            p = eje(t, z - 7.5)
-            r = tronco_r(t, z - 7.5)
+            p = eje(t, z - 3.5)  # S03 «sección de plataforma»: the ribs fan out from just under the deck (not through the hall below)
+            r = tronco_r(t, z - 3.5)
             q = Vector((*A["c"], z - GRUESO)) + polar(R * 0.88, a)
             d = q - p
             g = 0.75 if R > 13 else 0.6
-            rama(m, [p + polar(r * 0.8, a), p + polar(r * 0.8, a) + Vector((d.x * 0.3, d.y * 0.3, d.z * 0.55)), p + Vector((d.x * 0.7, d.y * 0.7, d.z * 0.92)), q], [g * 1.6, g * 1.2, g * 0.9, g * 0.6], 9, nivel=(0, 1))
+            # the sheets' gold support ribs (S03 «nervaduras de soporte», the biomaterial)
+            _rama(m, [p + polar(r * 0.8, a), p + polar(r * 0.8, a) + Vector((d.x * 0.3, d.y * 0.3, d.z * 0.55)), p + Vector((d.x * 0.7, d.y * 0.7, d.z * 0.92)), q], [g * 1.6, g * 1.2, g * 0.9, g * 0.6], 9, COLOR, m.var(CANTO, 0.05), nivel=(0, 1))
     # Each dome's pod: two limbs from the trunk under it (S02 «anclaje de módulo»).
     for i in MODULOS:
         kk, c, a, rm, h, rp, tipo = modulo(i)
@@ -357,13 +409,13 @@ def cubierta(m, k):
     if len(run) > 1:
         pretil(m, run, 4)
     vergel(m, c.to_2d().to_3d(), R + 0.2, z, [h for h, w in huecos], 1.0, ANCHO_PUENTE)
-    for i in range(round(R * 1.1)):
-        a = TAU * (i + m.rng.random()) / round(R * 1.1)
+    for i in range(round(R * 0.35)):
+        a = TAU * (i + m.rng.random()) / round(R * 0.35)
         if abierto(a, huecos):
             colgante(m, c + polar(R + 0.4, a, -1.0), m.rng.uniform(2, 8), 0.9, polar(1, a))
-            if i % 4 == 1:  # the original's purple wisteria
+            if True:  # the original's purple wisteria (by every vine)
                 q = c + polar(R + 0.3, a + 0.1, -0.8)
-                for j in range(9):
+                for j in range(12):
                     ramo(m, q - Z * (j * 0.35) + polar(m.rng.uniform(-0.2, 0.2), a + 1.5), polar(1, a, -0.3), 0.75 - 0.05 * j, mat=GLICINA)
 
 
@@ -420,6 +472,12 @@ def cocinita(m, rm, a, z):
             torno(m, (x, 0, 0.95), [(0.1, 0), (0.1, 0.01)], 10, METAL, (0.2, 0.2, 0.2))
         caja(m, (0.55, 0.0, 0.95), (0.4, 0.3, 0.04), METAL, (0.8, 0.8, 0.8))
         caja(m, (0, 0.25, 1.7), (1.8, 0.3, 0.04), MADERA, m.var(NOGAL))
+        # S04's kitchen wall: upper cabinets and an open shelf with jars and plants over the counter, a tall unit beside it
+        caja(m, (0, 0.2, 2.15), (2.0, 0.35, 0.6), MADERA, m.var((0.86, 0.66, 0.4)))
+        caja(m, (1.35, 0.05, 1.0), (0.65, 0.6, 2.0), MADERA, m.var((0.86, 0.66, 0.4)))
+        for x in (-0.7, -0.2, 0.3, 0.75):
+            torno(m, (x, 0.25, 1.74), [(0.07, 0), (0.08, 0.14), (0.05, 0.2)], 8, VIDRIO, (0.7, 0.9, 0.8))
+        maceta(m, (-0.85, 0.0, 0.95), 0.55, 12)
 
 
 def interior(m, i, camas):
@@ -437,7 +495,7 @@ def interior(m, i, camas):
     for j, (w, spots) in enumerate(beds):
         b = fondo + (j - (n - 1) / 2) * (RAD(46) if rm > 4 else 0)
         q = c + polar(rm - 2.5, b)
-        cama(m, Vector((q.x, q.y, z)), b, w, CANTO)
+        cama(m, Vector((q.x, q.y, z)), b, w, CANTO, (0.9, 0.84, 0.7))  # S04: white bedding, a beige throw
         lado = polar(1, b + math.pi / 2)
         for s in range(spots):
             off = (s - (spots - 1) / 2) * 0.62
@@ -462,7 +520,18 @@ def interior(m, i, camas):
             cocinita(m, rm + 0.2, ad + RAD(-80), z)
             maceta(m, polar(rm - 0.6, ad + RAD(60), z), 1.0)
         mesa_c = None
-    lampara(m, c + Z * (z + h - 1.6 - c.z), 0.35, 1.2)
+    with m.con(Matrix.Translation((c.x, c.y, 0))):
+        # S04: a wooden wainscot round the glass, open at the door; potted plants round the room and green hanging from
+        # the ribs' ring; the light comes from the glass and the crown's oculus (no hanging lantern)
+        o = RAD(28)
+        arco_macizo(m, rm - 0.35, rm - 0.15, z, z + 1.05, ad + o, ad + TAU - o, 36, COLOR, m.var((0.95, 0.76, 0.5), 0.04))  # light honey wood
+        arco_macizo(m, rm - 0.42, rm - 0.1, z + 1.05, z + 1.12, ad + o, ad + TAU - o, 36, COLOR, CANTO)
+        for b in (RAD(80), RAD(170), RAD(250), RAD(310)):
+            maceta(m, polar(rm - 0.75, ad + b, z), 1.1 if rm > 4 else 0.8)
+        for j in range(14):
+            b = ad + TAU * (j + 0.5) / 14
+            ramo(m, polar(rm * 0.62, b, z + h * 0.78), polar(1, b, -0.6), 0.7, mat=HIEDRA)
+            colgante(m, polar(rm * 0.62, b + 0.1, z + h * 0.76), m.rng.uniform(0.6, 1.4), 0.35)
 
 
 def pod(m, i, camas):
@@ -481,16 +550,16 @@ def pod(m, i, camas):
             b = TAU * j / 8
             viga(m, polar(0.5, b, z - 0.35), polar(rp - 1.0, b, z - GRUESO + 0.15), 0.25, 0.35, mat=COLOR, col=CANTO, testa=False)
         de = 0.0 if tipo.startswith("inv") or tipo == "crianza" else 1.0
-        cupula(m, rm, z + PISO_M, h, n=max(12, round(TAU * rm / 2.2)), aros=4 if rm < 7 else 5, puertas=(a + math.pi,), tela=None if not de else (math.degrees(a) - 75, math.degrees(a) + 75), marco=CANTO, plena=0.7, aguja=False)
+        cupula(m, rm, z + PISO_M, h, n=max(12, round(TAU * rm / 2.2)), aros=4 if rm < 7 else 5, puertas=(a + math.pi,), tela=None, marco=CANTO, plena=0.7, aguja=False)
         # S04's honey-gold structural ribs, thick, meeting at the crown ring.
         nr = 8 if rm < 7 else 10
         for j in range(nr):
             b = a + math.pi + TAU * (j + 0.5) / nr
-            tubo(m, [polar((rm + 0.05) * max(0.0, math.cos(u * math.pi / 2)) ** 0.7 + rm * 0.16 * (u > 0.97), b, z + h * math.sin(min(u, 0.97) * math.pi / 2)) for u in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97)], 0.15 + 0.012 * rm, COLOR, 6, col=CANTO)
+            tubo(m, [polar((rm + 0.22) * max(0.0, math.cos(u * math.pi / 2)) ** 0.7 + rm * 0.16 * (u > 0.97), b, z + 0.1 + (h + 0.15) * math.sin(min(u, 0.97) * math.pi / 2)) for u in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97)], 0.15 + 0.01 * rm, COLOR, 7, col=CANTO)  # standing proud of the glass
         anillo(m, [(rm - 0.15, z), (rm + 0.35, z), (rm + 0.35, z + 0.45), (rm - 0.15, z + 0.45)], 40, COLOR, CANTO, nivel=(0, 1, 2))
         anillo(m, [(rm + 0.35, z + 0.2), (rm + 0.42, z + 0.24), (rm + 0.35, z + 0.28)], 40, METAL, ORO, nivel=(0, 1))
         # The ventilation crown (S04 «cúpula superior biológica, nodo de ventilación y luz»).
-        torno(m, (0, 0, z + h - 0.05), [(rm * 0.16, 0), (rm * 0.2, 0.25), (rm * 0.12, 0.6), (0.08, 0.75)], 12, COLOR, CANTO)
+        torno(m, (0, 0, z + h - 0.05), [(rm * 0.17, 0), (rm * 0.2, 0.12), (rm * 0.2, 0.3), (rm * 0.16, 0.38), (0.05, 0.4)], 16, COLOR, CANTO)  # S04's flat crown ring
         bola(m, (0, 0, z + h + 0.3), max(0.25, rm * 0.05), 10, 6, mat=LUZ, col=(1, 0.95, 0.75))
     # Its railing, open where it meets the deck.
     nb = round(TAU * rp / 0.5)
@@ -500,16 +569,16 @@ def pod(m, i, camas):
         p = c + polar(rp - 0.15, b, PISO_M)
         if (p.to_2d() - ct.to_2d()).length < R + 0.3:
             if len(run) > 1:
-                pretil(m, run, 3)
+                pretil(m, run, 99)
             run = []
         else:
             run.append(p)
     if len(run) > 1:
-        pretil(m, run, 3)
+        pretil(m, run, 99)
     vergel(m, c.to_2d().to_3d(), rp + 0.2, z, [a + math.pi], 0.8, 2 * rp)
-    for j in range(round(rp * 1.6)):
+    for j in range(round(rp * 0.4)):  # a few long ones (the sheets: clusters, not a curtain)
         b = a + m.rng.uniform(-1.9, 1.9)
-        colgante(m, c + polar(rp + 0.3, b, -0.9), m.rng.uniform(2, 9), 0.85, polar(1, b))
+        colgante(m, c + polar(rp + 0.3, b, -0.9), m.rng.uniform(2, 7), 0.85, polar(1, b))
     if TIPOS[tipo][2]:
         interior(m, i, camas)
     elif tipo.startswith("inv"):
@@ -529,7 +598,13 @@ def invernadero(m, i):
     with m.con(Matrix.Translation((c.x, c.y, 0))):
         for r0, r1 in ((rm - 1.6, rm - 0.6), (rm - 3.6, rm - 2.6)):
             for s in (-1, 1):
-                bancal(m, r0, r1, ad + s * RAD(22), ad + s * RAD(22) + s * RAD(150), z, 0.55, 1.4)
+                a0_, a1_ = sorted((ad + s * RAD(22), ad + s * RAD(22) + s * RAD(150)))  # (bancal fills only a0 < a1)
+                bancal(m, r0, r1, a0_, a1_, z, 0.55, 1.4)
+                for f in range(round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)):  # S06: the beds overflow with leaves and flowers
+                    t_ = a0_ + 0.05 + (a1_ - a0_ - 0.1) * (f + 0.5) / round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)
+                    mata(m, polar((r0 + r1) / 2, t_, z + 0.5), (0.55, 0.55, 0.65), 9, 0.42)
+                    if f % 3 == 1:
+                        ramo(m, polar(r0 - 0.02, t_, z + 0.45), polar(1, t_ + math.pi, -0.6), 0.5, mat=FLORES)
         for j in range(5):
             b = ad + math.pi + (j - 2) * RAD(26)
             p = polar(rm * 0.5, b, z)
@@ -538,9 +613,11 @@ def invernadero(m, i):
             copa(m, p + Z * 3.0, (1.1, 1.1, 0.9), 40, 0.9)
             for f in range(10):
                 bola(m, p + polar(m.rng.uniform(0.4, 1.1), m.rng.random() * TAU, 2.6 + m.rng.uniform(-0.4, 0.5)), 0.12, 6, 4, mat=COLOR, col=(0.95, 0.42, 0.1) if j % 2 else (0.9, 0.12, 0.1))
-    for j in range(round(rm * 2)):
-        b = TAU * j / round(rm * 2)
-        colgante(m, c + polar(rm * 0.75, b, z - c.z + h * 0.75), m.rng.uniform(1.2, 3.0), 0.5)
+    for j in range(round(rm * 9)):  # S06: curtains of green hanging from the ribs overhead
+        b = TAU * j / round(rm * 9)
+        q = c + polar(rm * (0.72 if j % 2 else 0.5), b, z - c.z + h * (0.74 if j % 2 else 0.86))
+        colgante(m, q, m.rng.uniform(1.6, 3.8), 0.6)
+        ramo(m, q + Z * 0.2, polar(1, b, -0.4), 1.0, mat=HIEDRA)
 
 
 def crianza(m, i):
@@ -601,18 +678,21 @@ def comedor(m, k, asientos):
     for i in range(n):  # the ceiling's radial ribs, from each post in to the stair's ring (S12's vault)
         b = i * g
         viga(m, c + polar(Rv - 0.2, b, z1 + hh - 0.9), c + polar(ri + 0.1, b, z1 + hh - 0.85), 0.22, 0.3, mat=COLOR, col=CANTO, testa=False)
-        if i % 3 == 0:
-            for j in range(6):
-                ramo(m, c + polar(Rv - 1.0, b + 0.08, z1 + hh - 1.0 - 0.3 * j), polar(1, b, -0.3), 0.6 - 0.05 * j, mat=GLICINA)
+        if i % 2 == 0:  # S12: purple wisteria down the arches' posts
+            for j in range(10):
+                ramo(m, c + polar(Rv - 0.8, b + 0.06, z1 + hh - 0.9 - 0.3 * j), polar(1, b, -0.3), 0.7 - 0.04 * j, mat=GLICINA)
+        # the luminous tree's veins spreading over the vault from the trunk (S12: its glowing branches on the ceiling)
+        q0 = eje(t, z1 + hh - 1.2) + polar(tronco_r(t, z1 + hh - 1.2), b)
+        tubo(m, [q0, c + polar(ri - 0.3, b + 0.05, z1 + hh - 0.9), c + polar((ri + Rv) / 2, b + 0.1, z1 + hh - 0.95), c + polar(Rv - 0.8, b + 0.04, z1 + hh - 1.0)], 0.1, CIAN, 5, col=(0.75, 1, 1))
     for i in range(round(Rv * 4)):
         a, r = m.rng.random() * TAU, m.rng.uniform(ri + 0.6, Rv + 0.6)
         e = m.rng.uniform(0.6, 1.3)
         mata(m, c + polar(r, a, z1 + hh + 0.55), (e, e, e * 0.8), 10, 0.85)
     # The glowing veins of the trunk inside the hall (S12: «el árbol luminoso»).
-    for i in range(9):
-        b = TAU * i / 9
-        pts = [eje(t, z1 + 0.3 + (hh - 0.3) * j / 8) + polar(tronco_r(t, z1 + (hh - 0.3) * j / 8) * 1.02, b + 0.12 * math.sin(j * 1.4 + i)) for j in range(9)]
-        tubo(m, pts, 0.12, CIAN, 5, col=(0.75, 1, 1))
+    for i in range(18):  # S12: the whole trunk glows inside the hall
+        b = TAU * i / 18
+        pts = [eje(t, z1 + 0.3 + (hh - 0.3) * j / 8) + polar(tronco_r(t, z1 + (hh - 0.3) * j / 8) * 1.04, b + 0.12 * math.sin(j * 1.4 + i)) for j in range(9)]
+        tubo(m, pts, 0.2, CIAN, 5, col=(0.75, 1, 1))
     # Tables in a ring between the stair and the glass, keeping the doorways clear.
     rt = (ARBOLES[t]["esc"][1] + Rv) / 2 + 0.1
     puertas_a = [(h_, (1.6 + 1.5) / rt) for h_, w_ in rumbos(k) + pods_de(k)]
@@ -736,8 +816,8 @@ def hoja_solar(m, t, ang, d, z, L):
         q = base + fwd * (x * L / 2) + side * (y * ancho) + Z * (0.12 * L * (1 - y * y) * (1 - 0.5 * x * x) - 0.08 * L * x * x)
         return q + Z * (0.36 * (q.y - base.y))  # tilted to the sun (the south), as the original shows them
     pie = base - Z * 0.28 * L
-    p0 = eje(t, A["horca"] + 2)
-    rama(m, [p0, p0.lerp(pie, 0.45) + polar(2, a, 4), pie - Z * 0.5, pie + Z * 0.2], [0.9, 0.6, 0.4, 0.35], 8)
+    p0 = eje(t, z_ramas(t))
+    rama(m, [p0, p0.lerp(pie, 0.45) + polar(2, a, 4), pie - Z * 0.5, pie + Z * 0.2], [0.9, 0.6, 0.4, 0.35], 8, COLOR, CANTO)  # the picture's gold stalk
     bola(m, pie + Z * 0.25, 0.4, 10, 6, mat=CIAN, col=(0.8, 1, 1))
     for x, y in ((-0.7, 0), (0.7, 0), (-0.35, 0.6), (-0.35, -0.6), (0.35, 0.6), (0.35, -0.6), (0, 0.85), (0, -0.85)):
         q = P(x, y) - Z * 0.18
@@ -786,7 +866,7 @@ def agua(m):
     R1 = PISOS["A01-N1"][2]
     z1 = PISOS["A01-N1"][1]
     pc = c + polar(R1 - 0.2, a)
-    perfil = [(2.6, z1 - 0.9), (1.6, z1 - 2.2), (0.9, z1 - 4.0), (0.7, z1 - 5.0)]
+    perfil = [(3.8, z1 - 0.9), (2.6, z1 - 1.8), (1.3, z1 - 3.0), (0.8, z1 - 4.0)]  # the picture's glass tulip; ≥ 15 m clear under it
     bb = len(m.nivel)
     for i in range(14):
         for (r0, h0), (r1, h1) in zip(perfil, perfil[1:]):
@@ -796,7 +876,7 @@ def agua(m):
     for i in range(7):
         tubo(m, [pc + polar(r, TAU * i / 7, hz) for r, hz in perfil], 0.09, METAL, 4, col=ORO)
     (ex, ey), ea, eb = ESTANQUE
-    zt = z1 - 5.0
+    zt = z1 - 4.0
     for x0, w_, dy in ((0.0, 1.2, 0.0), (-0.35, 0.6, -0.12), (0.4, 0.5, 0.1)):
         nn = 26
         vs = [pc + Vector((x0 + s_ * w_ / 2 + 0.08 * math.sin(i_ * 0.9 + x0), dy + 0.06 * math.sin(i_ * 1.3), 0)) + Z * (zt - (zt - 0.3) * i_ / nn) for i_ in range(nn + 1) for s_ in (-1, 1)]
@@ -940,15 +1020,65 @@ def escribir_plano(ruta, mallas):
 
 VISTAS = {
     # sheet, looking towards, its crop (sheet px), metres across and up, centre; or "persp", crop, size, target, eye, lens
-    "frontal": ("S03", (0, -1, 0), (318, 100, 1058, 345), (124, 64), (-12, 0, 30)),
-    "superior": ("S03", (0, 0, 1), (330, 590, 740, 725), (124, 100), (-12, 10, 0)),
-    "seccion": ("S03", (-1, 0, 0), (1182, 400, 1530, 730), (50, 64), (0, 0, 30)),
-    "modulo": ("S04", "persp", (720, 268, 1030, 492), (31, 22.4), (16.2, 5.9, 29.2), (30.5, -9.0, 33.5), 30),
-    "interior": ("S04", "persp", (585, 826, 912, 1012), (32.7, 18.6), (18.8, 6.8, 28.0), (14.0, 5.1, 29.0), 18),
-    "comedor": ("S12", "persp", (277, 696, 536, 866), (25.9, 17), (0.0, 0.0, 21.0), (-1.88, 10.6, 21.2), 15),
-    "invernadero": ("S12", "persp", (543, 696, 792, 866), (24.9, 17), (-55.85, -31.06, 28.4), (-52.35, -25.0, 29.0), 15),
-    "iso": ("dossier-1", "persp", (0, 0, 1254, 1254), (20, 20), (-13, 2, 25), (-10, -86, 4), 28),
+    # One tree at a time (render it with only its groups): the sheet's elevation is not a projection of the three (the
+    # dossier: «la tabla de coordenadas es más fiable que la planta ilustrada»), so each tree against its own drawing,
+    # cropped by its labels (its Ø across, its height up), not by its pixels.
+    "frontal-A02": ("S03", (0, -1, 0), (297, 164, 583, 352), (50, 54), (-46, -14, 25)),
+    "frontal-A01": ("S03", (0, -1, 0), (498, 119, 886, 350), (60, 66), (0, 0, 31)),
+    "frontal-A03": ("S03", (0, -1, 0), (831, 184, 1076, 352), (40, 48), (16, 38, 22)),
+    "seccion": ("S03", (-1, 0, 0), (1185, 400, 1530, 712), (53, 48), (0, 0, 23.5)),  # its levels: 6.5 px/m, the ground at 709
+    # the decks from above, without the crowns (SIN_COPA=1): the sheet's plan is drawn, its coordinates are the table's
+    "superior": ("S03", (0, 0, 1), (330, 575, 745, 725), (150, 116), (-15, 12, 0)),
+    "modulo": ("S04", "persp", (720, 268, 1030, 492), (31, 22.4), (17.2, 6.3, 28.8), (28.0, 10.2, 30.2), 30),  # from outside, radially, the pod filling the frame
+    "interior": ("S04", "persp", (585, 826, 912, 1012), (32.7, 18.6), (18.8, 6.8, 28.6), (14.0, 5.1, 28.45), 18),  # at the door, eyes at 1.4 m, the horizon near the middle
+    "comedor": ("S12", "persp", (277, 696, 536, 866), (25.9, 17), (-2.23, -8.31, 20.6), (-10.73, -1.89, 20.7), 16),  # along the ring of tables (the stair takes the middle)
+    "invernadero": ("S12", "persp", (543, 696, 792, 866), (24.9, 17), (-55.85, -31.06, 28.3), (-52.35, -25.0, 28.6), 15),
+    "iso": ("dossier-1", "persp", (0, 0, 1536, 1536), (20, 20), (-13, 2, 20), (-10, -86, 8), 28),  # its horizon and A01's foot
 }
+
+
+def cielo_y_suelo():
+    """The savanna's sky and ground behind the renders compared with the sheets (as in the Matriz)."""
+    s = bpy.context.scene
+    s.render.film_transparent = False
+    s.eevee.taa_render_samples = int(os.environ.get("MUESTRAS", "16"))  # fewer for the slow rooms' drafts
+    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.36, 0.62, 0.95, 1)
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+    me = bpy.data.meshes.new("suelo")
+    me.from_pydata([(-2000, -2000, 0), (2000, -2000, 0), (2000, 2000, 0), (-2000, 2000, 0)], [], [(0, 1, 2, 3)])
+    mt = bpy.data.materials.new("hierba")
+    mt.use_nodes = True
+    mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.42, 0.4, 0.12, 1)
+    me.materials.append(mt)
+    s.collection.objects.link(bpy.data.objects.new("suelo", me))
+    sol = bpy.data.objects.get("sol")
+    if sol:  # the picture's light: from in front of the camera's side (south-east), high
+        sol.rotation_euler = Vector((-0.35, 0.75, -0.62)).to_track_quat("-Z", "Y").to_euler()
+    if os.environ.get("SIN_COPA"):  # the plan sheet: a drawing on a pale ground, no cast shadows
+        mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.8, 0.8, 0.74, 1)
+        if sol:
+            sol.data.use_shadow = False
+
+
+def par(salida, lamina, caja, ren, alto=760):
+    """One view, one image: the sheet's crop and the render at the same size and framing, side by side (above and
+    below when the view is wide)."""
+    hoja = leer(lamina)
+    r = leer(ren)[..., :3]
+    h, w = r.shape[:2]
+    w = round(w * alto / h)
+    k = hoja.shape[1] / 1536  # the crops are in the original sheets' pixels
+    x0, y0, x1, y1 = caja
+    a = escalar(hoja[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k), :3], w, alto)
+    b = escalar(r, w, alto)
+    if w > alto * 1.2:
+        out = np.concatenate([a, np.ones((10, w, 3), np.float32), b], 0)
+    else:
+        out = np.concatenate([a, np.ones((alto, 10, 3), np.float32), b], 1)
+    im = imagen("par", np.clip(out, 0, 1))
+    im.filepath_raw, im.file_format = salida, "JPEG"
+    im.save()
+    bpy.data.images.remove(im)
 
 
 def foto_lejos(ruta, hacia, centro, ancho, alto, px=620, persp=None, lente=50):
@@ -988,11 +1118,12 @@ if __name__ == "__main__":
             m = levantar(g)
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
             m.objeto(L=int(os.environ.get("NIVEL", "0")))
+        cielo_y_suelo()
         for v in (resto[1].split(",") if len(resto) > 1 else VISTAS):
             hoja, hacia, caja_px, (w, h), c, *ojo = VISTAS[v]
             ruta = os.path.join(salida, v + ".png")
             if hacia == "persp":
-                foto_lejos(ruta, None, c, w, h, px=720, persp=ojo[0], lente=ojo[1])
+                foto_lejos(ruta, None, c, w, h, px=int(os.environ.get("PX", "720")), persp=ojo[0], lente=ojo[1])
             else:
-                foto_lejos(ruta, hacia, c, w, h)
-            comparar(os.path.join(salida, v + "-comparacion.jpg"), os.path.join(DIR, hoja + ".jpg"), [(caja_px, ruta)])
+                foto_lejos(ruta, hacia, c, w, h, px=int(os.environ.get("PX", "720")))
+            par(os.path.join(salida, v + "-comparacion.jpg"), os.path.join(DIR, hoja + ".jpg"), caja_px, ruta)

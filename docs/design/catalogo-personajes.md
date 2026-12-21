@@ -213,4 +213,11 @@ pedírselas si no se tienen.
 - **De dónde sale:** de julito.jpg.
 - **Supuesto:** el pantalón, los zapatos y la espalda.
 
+### Lale — primera versión (2026-12-21)
+
+- **Lleva:** hombre joven de cara ovalada y barbilla fina, pelo oscuro corto con volumen peinado hacia arriba y atrás,
+  sonrisa amplia con dientes, ojos oscuros. Chaqueta negra con cremallera sobre una camiseta blanca, vaqueros oscuros.
+- **De dónde sale:** de lale.jpg. La chaqueta de la foto es de estilo universitario; aquí va lisa, sin letras ni marcas.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

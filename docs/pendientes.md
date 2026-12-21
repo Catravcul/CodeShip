@@ -39,9 +39,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
 - [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):
-  v2 de obra, entrenamiento, quirófano, médico, sanitario y cocina, ya puestos en el juego en turno sobre los modelos
-  realistas. Faltan: correcciones de Berón; los uniformes de las láminas que aún no ha enviado; a qué piso va el de
-  sanitario (hoy ninguno lo usa); que los modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
+  11 hechos y puestos en el juego en turno sobre los modelos realistas (obra, entrenamiento, quirófano, médico,
+  sanitario, cocina, mecánico, camarero, electricista solar, buceo, huerto). Faltan: correcciones de Berón; las láminas
+  que aún no ha enviado (PER-001.10…); un piso o tarea para buceo; que los modelos de la fase 2 también puedan
+  llevarlos (rehacerlos en la fase 3).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

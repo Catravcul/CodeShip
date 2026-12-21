@@ -94,11 +94,11 @@ def recepcion(m):
 
 
 def quimica(m):
-    rosa_suelo(m, 2.5, 2.75, 0)
-    isla(m, (0, 0, 0), 1.45, 0.92, lambda q: destilador(q, 1.35))
-    for i in range(6):
-        taburete(m, polar(1.95, TAU * i / 6 + 0.3))
-    aro_luz(m, (0, 0, 0), 2.3, 4.3, 8.4)
+    rosa_suelo(m, 3.0, 3.25, 0)
+    isla(m, (0, 0, 0), 2.0, 0.92, lambda q: destilador(q, 2.6))  # the sheet's great central bench
+    for i in range(8):
+        taburete(m, polar(2.5, TAU * i / 8 + 0.3))
+    aro_luz(m, (0, 0, 0), 2.8, 4.3, 8.4)
     for a in (-60, -122, 55, 178):
         isla(m, polar(5.0, G(a)), 0.85, 0.92, lambda q: (matraz(q, (-0.3, 0.1, 0), 1.6, 0), matraz(q, (0.28, 0.2, 0), 1.5, 1), matraz(q, (0.1, -0.35, 0), 1.2, 2), gradilla(q, (-0.35, -0.4, 0), 0.4)), 14)
         for i in range(3):
@@ -110,6 +110,13 @@ def quimica(m):
     pizarra(m, polar(8.0, G(155)), G(155) + math.pi, 2.6, 1.6)
     mesa_lab(m, 7.9, 45, 2.6, 0.85, 2, 1)
     verdes(m, 9.75, (-22, -68, -112, -158, 170, 68, 26), 1.1)
+    for a in (-22, -68, -112, -158, 170, 68, 26):
+        p = polar(9.75, G(a))
+        for j in range(5):
+            ramo(m, p + polar(0.3, j, 0.7), polar(0.6, j, 0.8), 0.7, mat=FLORES)
+    for x, h in ((-0.55, 2.4), (0.6, 2.0)):  # the tall glass columns of the sheet's still
+        torno(m, (x, 0.5, 0.92), [(0.22, 0), (0.24, 0.3), (0.12, 0.6), (0.08, h)], 14, VIDRIO, (0.75, 1, 1))
+        torno(m, (x, 0.5, 0.95), [(0.18, 0), (0.2, 0.28), (0.08, 0.5)], 12, CIAN, (1, 1, 1))
     faroles(m, 5.8, 3.6, 6, 0.4, 0.26, 1.6)
 
 
@@ -118,7 +125,7 @@ def quimica(m):
 
 def fisica(m):
     rosa_suelo(m, 2.5, 2.75, 0)
-    isla(m, (0, 0, 0), 1.4, 0.92, lambda q: holograma(q, (0, 0, 0), 0.95, "ruedas"))
+    isla(m, (0, 0, 0), 1.4, 0.92, lambda q: holograma(q, (0, 0, 0), 1.3, "ruedas"))
     aro_luz(m, (0, 0, 0), 2.3, 4.3, 8.2)
     armilar(m, polar(5.6, G(-62)), 1.25, 1.0)  # the golden sphere of the original
     tesla(m, polar(6.9, G(140)), 1.15)
@@ -131,7 +138,11 @@ def fisica(m):
         mesa_lab(m, 7.9, a, 2.8, 0.85, 2, 2)
     puesto(m, polar(7.8, G(-155)), G(-155) + math.pi, 1.8, 0.75, 2)
     engranajes(m, polar(7.6, G(6)), G(6) + math.pi, 1.15)
-    brazo(m, polar(6.2, G(-24)), G(-24) + math.pi * 0.75, 1.15)
+    brazo(m, polar(6.2, G(-24)), G(-24) + math.pi * 0.75, 2.3)
+    for a in (20,):
+        puesto(m, polar(7.9, G(a)), G(a) + math.pi, 1.6, 0.7, 2)
+    for a in (-68, -112, 182):
+        puesto(m, polar(7.8, G(a)), G(a) + math.pi, 1.8, 0.75, 2)
     puesto(m, polar(7.8, G(-45)), G(-45) + math.pi, 1.8, 0.75, 2)
     for a in (33, 45):
         estanteria(m, polar(8.3, G(a)), G(a) + math.pi, 1.55, 2.4, 0.4, 4, "piezas")
@@ -164,6 +175,11 @@ def palmera(m, p, alto=3.2, e=1.0):
 
 def biologia(m):
     estanque(m, (0, 0, 0), 2.0, 0.5)
+    for i in range(24):  # the pond's low golden railing (sheet 11)
+        a = TAU * i / 24
+        barra(m, polar(2.55, a), polar(2.55, a, 0.75), redondo(0.035, 5), METAL, ORO, testa=False)
+    for h in (0.4, 0.75):
+        anillo_de(m, (0, 0, h), 2.55, (0, 0, 1), 0.03, n=36)
     rosa_suelo(m, 2.8, 3.0, 0)
     bancal(m, 5.2, 6.9, G(98), G(162), 0, 0.5, 2.0)  # the crops, on the side of the living tree
     bancal(m, 5.2, 6.9, G(178), G(238), 0, 0.5, 2.0)
@@ -180,11 +196,20 @@ def biologia(m):
     pizarra(m, polar(6.6, G(-74)), G(-74) + math.pi, 2.3, 1.5)
     for a, r, h in ((-98, 6.2, 3.6), (170, 6.4, 4.2), (4, 6.6, 3.2), (60, 4.2, 3.0), (-30, 6.6, 2.8)):
         palmera(m, polar(r, G(a)), h)
-    for i in range(9):  # wisteria from the ribs
-        a = TAU * i / 9 + 0.15
+    for i in range(10):
+        a = TAU * i / 10
+        ramo(m, polar(1.3, a, 0.52), Z, 0.4, mat=FLORES)
+        torno(m, polar(1.0 + 0.5 * (i % 2), a + 0.3, 0.5), [(0.01, 0), (0.28, 0), (0.28, 0.01)], 8, HELECHO, (0.6, 0.85, 0.5))
+    for i in range(16):  # wisteria from the ribs
+        a = TAU * i / 16 + 0.15
         glicina(m, polar(5.4, a, 5.4), m.rng.uniform(0.9, 1.8))
-    for i in range(5):
-        maceta_colgante(m, polar(4.4, TAU * i / 5 + 0.4, 6.0), 1.2)
+    for i in range(9):
+        maceta_colgante(m, polar(4.4 + (i % 2) * 1.2, TAU * i / 9 + 0.4, 6.0 - (i % 2) * 0.8), 1.2)
+    for a in (20, 46):
+        with en_sitio(m, polar(6.0, G(a)), G(a) + math.pi):
+            hoja(m, (0, 0.3, 2.45), 1.5, 0.95, PANTALLA)
+            for s in (-0.7, 0.7):
+                barra(m, (s, 0.3, 2.9), (s, 0.3, 4.6), redondo(0.015, 4), METAL, ORO, testa=False)
     faroles(m, 3.4, 4.0, 4, 0.2, 0.26, 2.4)
     for a in (-60, -100, 40, 85):  # the terrace outside
         banco(m, polar(9.5, G(a)), G(a) + math.pi / 2, 1.8, tela=TURQUESA)
@@ -202,8 +227,8 @@ def biblioteca(m):
     for i in range(32):
         a = 360 * i / 32
         if lejos_de(a, 13) and not -72 < (a + 180) % 360 - 180 < -22:
-            estanteria(m, polar(7.35, G(a)), G(a) + math.pi, 1.36, 3.5, 0.38, 8)
-    isla(m, (0, 0, 0), 1.15, 0.8, lambda q: holograma(q, (0, 0, 0), 1.0))  # the archive of light
+            estanteria(m, polar(7.35, G(a)), G(a) + math.pi, 1.36, 1.05, 0.38, 2)
+    arbol_sala(m)
     aro_luz(m, (0, 0, 0), 2.6, 4.2, 9.6, 36)
     for a in (40, 82, 124, 202):
         mesa(m, polar(4.6, G(a)), G(a) + math.pi / 2, 2.4, 1.2, 0.75, lambda q: (libros_abiertos(q, 1.6, 0.7), lamparita(q, (0, 0, 0))), 2)
@@ -218,6 +243,27 @@ def biblioteca(m):
     for a in (40, 80, 120, -60):
         banco(m, polar(9.75, G(a)), G(a) + math.pi / 2, 1.8, tela=TURQUESA)
     verdes(m, 9.8, (22, 60, 100, 140, -40, -80), 1.1)
+
+
+def arbol_sala(m):
+    """Sheet 13's tree: its fluted trunk up through the reading room into the dome, its roots in a round bed of ferns."""
+    arco_macizo(m, 1.9, 2.15, 0, 0.62, 0, TAU, 28, CALIDA, (0.9, 0.74, 0.55))
+    arco_macizo(m, 1.86, 2.2, 0.62, 0.7, 0, TAU, 28, METAL, ORO)
+    torno(m, (0, 0, 0.6), [(0.01, 0), (1.9, 0), (1.9, 0.02)], 28, MUSGO, (0.7, 0.8, 0.6))
+    rama(m, [(0, 0, 0), (0.05, 0, 2.6), (0.1, 0.05, 5.4)], [1.3, 1.1, 0.95], 16, lobulos=7, hondo=0.18)
+    for i in range(3):  # it opens into three limbs that carry its crown up into the dome
+        a = TAU * i / 3 + 0.5
+        rama(m, [polar(0.1, a, 5.0), polar(0.9, a, 6.2), polar(2.2, a + 0.1, 7.6), polar(2.8, a + 0.2, 9.0)], [0.55, 0.42, 0.3, 0.14], 9)
+    for i in range(6):
+        a = TAU * i / 6 + 0.3
+        rama(m, [polar(0.5, a, 1.0), polar(1.0, a, 0.55), polar(1.6, a + 0.1, 0.45)], [0.36, 0.26, 0.12], 7)
+        copa(m, polar(2.6, a + 0.35, 9.4), (1.9, 1.9, 0.9), 48, 1.2)
+    for i in range(20):
+        a = TAU * i / 20 + m.rng.uniform(-0.1, 0.1)
+        mata(m, polar(m.rng.uniform(1.4, 1.75), a, 0.6), (0.8, 0.8, 1.0), 12, 0.45)
+        ramo(m, polar(1.5, a + 0.2, 0.7), polar(0.5, a, 1), 1.4, mat=FOLLAJE)
+        helecho(m, polar(m.rng.uniform(1.2, 1.7), a + 0.25, 0.62), m.rng.uniform(1.6, 2.2), a)
+        ramo(m, polar(1.6, a + 0.12, 0.95), polar(1, a, 0.6), 0.6, mat=FLORES)
 
 
 def lamparita(m, p):
@@ -269,7 +315,7 @@ def investigacion(m):
 def observatorio(m):
     rosa_suelo(m, 2.6, 2.95, 0, (0.14, 0.2, 0.42))
     rosa_suelo(m, 4.5, 4.65, 0)
-    for a in (20, 48, 252, 278):
+    for a in (20, 48, 252, 278, 300, 322, 344):
         puesto(m, polar(6.3, G(a)), G(a) + math.pi, 2.0, 0.75, 2)
     puesto(m, polar(6.2, G(84)), G(84) + math.pi, 2.6, 0.8, 3)  # the telescope's own console
     for a in (182, 196, 210, 112):

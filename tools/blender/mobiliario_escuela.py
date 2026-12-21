@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
 
-MARFIL, ORO, BRONCE = (0.88, 0.74, 0.53), (0.83, 0.62, 0.27), (0.72, 0.48, 0.2)
+MARFIL, ORO, BRONCE = (0.88, 0.74, 0.53), (0.96, 0.8, 0.4), (0.86, 0.64, 0.3)  # bright: the sheets' brass reads gold by day
 NOGAL, PIZARRA, LINO = (0.62, 0.42, 0.3), (0.16, 0.2, 0.2), (0.86, 0.8, 0.66)
 TURQUESA, CERAMICA = (0.16, 0.42, 0.42), (0.86, 0.82, 0.74)
 LIQUIDOS = ((0.35, 0.95, 1.0), (0.2, 0.8, 0.75), (0.55, 1.0, 0.85), (0.4, 0.75, 1.0))

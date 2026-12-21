@@ -8,9 +8,14 @@
 /**
  * The uniforms of Berón's sheets (PER-001.x, 2026-12-21), modelled as garments of their own in Blender
  * (tools/blender/uniformes.py, adapters/three/uniforme-modelo.ts): a person with a realistic model wears the real one;
- * the rest of the outfit below (colours and pieces) dresses the older figures.
+ * the rest of the outfit below (colours and pieces) dresses the older figures. The v2 sheets (2026-12-21 19:02) added
+ * informática, nuclear (no floor of its own yet) and guardias y cuidadores; «medico» is now PER-001.15 médico y
+ * veterinario (white coat over a blue shirt), worn in the vets' hospital and the labs.
  */
-export const UNIFORMES = ["obra", "entrenamiento", "quirofano", "medico", "sanitario", "cocina", "mecanico", "camarero", "electricista", "buceo", "huerto"] as const;
+export const UNIFORMES = [
+  "obra", "entrenamiento", "quirofano", "medico", "sanitario", "cocina", "mecanico", "camarero", "electricista", "buceo", "huerto",
+  "informatica", "nuclear", "guardias",
+] as const;
 export type UniformeId = (typeof UNIFORMES)[number];
 
 export interface Outfit {
@@ -48,10 +53,11 @@ const SANDALS = 0x8a5a32;
  * a garage, sportswear in the gym; the colours are ours.
  */
 const WORK: readonly (readonly [RegExp, Outfit])[] = [
-  [/^hospital-veterinario/, { label: "Pijama verde de veterinaria", uniforme: "quirofano", top: 0x3f8f6a, pants: 0x3f8f6a, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x3f8f6a } }],
+  [/^hospital-veterinario/, { label: "Bata de médico y veterinario", uniforme: "medico", top: 0x9db3dc, pants: 0x46577e, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
   [/^hospital-urgencias/, { label: "Uniforme de urgencias", uniforme: "sanitario", top: 0xeeeae0, pants: 0xeeeae0, sleeves: 0xeeeae0, shoes: BOOTS, gloves: 0x303030 }],
   [/^hospital/, { label: "Pijama sanitario y gorro", uniforme: "quirofano", top: 0x5a8fc0, pants: 0x5a8fc0, shoes: WHITE_SHOES, hat: { kind: "quirofano", color: 0x5a8fc0 } }],
-  [/^(laboratorios|informatica|cria-carne-cultivada)/, { label: "Bata de laboratorio", uniforme: "medico", top: 0x9fb8c9, pants: 0x3a4a5a, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
+  [/^(laboratorios|quimica|biologia|cria|carne-cultivada)/, { label: "Bata de laboratorio", uniforme: "medico", top: 0x9db3dc, pants: 0x46577e, shoes: WHITE_SHOES, coat: 0xf2f2f0 }],
+  [/^informatica/, { label: "Bata de informática", uniforme: "informatica", top: 0x2b2c34, pants: 0x3a3346, shoes: WHITE_SHOES, coat: 0xe2d6c0, gloves: 0x2b2c34 }],
   [/^(cocina|restaurante)/, { label: "Chaqueta y gorro de cocina", uniforme: "cocina", top: 0xf4f4f0, pants: 0x2a2a2a, sleeves: 0xf4f4f0, shoes: BOOTS, apron: 0xf4f4f0, hat: { kind: "cocinero", color: 0xffffff } }],
   [/^construccion/, { label: "Casco y chaleco de obra", uniforme: "obra", top: 0x7a6a50, pants: 0x3a4a6a, shoes: BOOTS, apron: 0xf28c1e, hat: { kind: "casco", color: 0xf2c21e }, gloves: 0x8a7a50 }],
   [/^(taller-molino|obra-molino|control-energia|taller-paneles)/, { label: "Mono de electricista solar", uniforme: "electricista", top: 0xeeeae0, pants: 0xeeeae0, sleeves: 0xeeeae0, shoes: BOOTS, gloves: 0x303030 }],
@@ -59,7 +65,7 @@ const WORK: readonly (readonly [RegExp, Outfit])[] = [
   [/^(textil)/, { label: "Delantal de taller textil", top: 0xc9a07a, pants: 0x4a3a30, shoes: SANDALS, apron: 0x8a5a3a }],
   [/^(campos|huerto|granja)/, { label: "Ropa de campo y sombrero", uniforme: "huerto", top: 0x7a8a5a, pants: 0x5a4a30, shoes: BOOTS, hat: { kind: "petaso", color: 0xd9c38f }, gloves: 0x9a8a60 }],
   [/^(gimnasio|funcional|combate|entrenamiento)/, { label: "Ropa de deporte", uniforme: "entrenamiento", top: 0x2f7f8f, pants: 0x222a30, sleeveless: true, shorts: true, shoes: 0xf0f0f0 }],
-  [/^(asambleas-guardia)/, { label: "Chaqueta de guardia", top: 0x3a4a3a, pants: 0x2a302a, sleeves: 0x3a4a3a, shoes: BOOTS }],
+  [/^(asambleas-guardia|guardia)/, { label: "Uniforme de guardias y cuidadores", uniforme: "guardias", top: 0x3a4a3a, pants: 0x2a302a, sleeves: 0x3a4a3a, shoes: BOOTS }],
 ];
 
 /** Swimming up a tree-building's water trunk (Berón 2026-12-21: «el buceo es dentro de los troncos de agua»): the wetsuit (PER-001.11). */

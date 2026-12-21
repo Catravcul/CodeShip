@@ -8,7 +8,8 @@
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
-- [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–4 hechas: PR #294, #296 y la cuarta; falta su revisión).
+- [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298 y la quinta con el árbol de agua; falta su revisión).
+- [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
 - [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
 - [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.
@@ -45,10 +46,11 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
 - [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):
-  11 hechos y puestos en el juego en turno sobre los modelos realistas (obra, entrenamiento, quirófano, médico,
-  sanitario, cocina, mecánico, camarero, electricista solar, buceo, huerto). Cuarta ronda por secciones hecha (v4); buceo al
-  nadar por los troncos de agua. Faltan: correcciones de Berón; las láminas que aún no ha enviado (PER-001.10…); que los modelos de la fase 2 también puedan
-  llevarlos (rehacerlos en la fase 3).
+  14 rehechos desde las láminas completas v2 (PER-001.01–.15, sin la .05) y puestos en el juego en turno sobre los
+  modelos realistas (obra, entrenamiento, quirófano, médico y veterinario, sanitario, cocina, mecánico, camarero,
+  electricista solar, buceo, huerto, informática, nuclear, guardias y cuidadores), cada uno con su lista de diferencias
+  en `referencias/uniformes/revision/diferencias/v2/`. Faltan: correcciones de Berón; un piso para nuclear; que los
+  modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

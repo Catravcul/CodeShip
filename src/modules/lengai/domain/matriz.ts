@@ -27,8 +27,8 @@ export const MEDIDAS_MATRIZ = { anchoM: 260, fondoM: 200, altoM: 180 } as const;
 
 export const EDIFICIO_MATRIZ = new EdificioArbol(PLANO_MATRIZ, {
   en: { x: 300, z: 30, yaw: 0 },
-  llano: { r: 142, funde: 175 },
-  patio: { bx: 34, by: -21, r: 9 },
+  llano: { r: 170, funde: 175 }, // out to its lake (the cheetahs' home is beyond)
+  patio: { bx: 28, by: -10, r: 9 },
 });
 export const pisoMatriz = (x: number, z: number, y: number): number | "pared" | undefined => EDIFICIO_MATRIZ.piso(x, z, y);
 
@@ -37,15 +37,15 @@ const sitio = (id: string, en: (typeof PLANO_MATRIZ.pisos)[number]["id"], d: num
 
 /** The Mapa's places in it. */
 export const SITIOS_MATRIZ: readonly SitioCentro[] = [
-  { id: "matriz:entrada", nombre: "La Matriz Fundacional", desc: "El núcleo del santuario: tres árboles vivos de hasta 180 m con el salón de cristal, sus cápsulas y los puentes. La escalera sube alrededor del árbol central, detrás de la cascada", ...EDIFICIO_MATRIZ.aEscena(36, -23), y: 0, mira: EDIFICIO_MATRIZ.aEscena(17, -10) },
-  sitio("anillo", "A-n1", 20, 200, "El anillo de los puentes", "A 55 m, alrededor del árbol central: los puentes a los árboles de los lados y la puerta entre los tallos"),
-  sitio("salon", "A-n4", 12, -90, "El salón central (N4)", "La cúpula de 48 m con el árbol de luz, donde se reúne y coordina el santuario, a 96 m"),
+  { id: "matriz:entrada", nombre: "La Matriz Fundacional", desc: "El núcleo del santuario: tres árboles vivos de hasta 180 m con el salón de cristal, sus cápsulas y los puentes. Se entra por el hueco entre los tallos del árbol central y la escalera sube por dentro de su tronco hueco", ...EDIFICIO_MATRIZ.aEscena(36, -23), y: 0, mira: EDIFICIO_MATRIZ.aEscena(17, -10) },
+  sitio("anillo", "A-n1", 16, 230, "El anillo de los puentes", "A 60 m, dentro del jarrón del árbol central: los puentes salen entre sus tallos a los árboles de los lados"),
+  sitio("salon", "A-n4", 12, -90, "El salón central (N4)", "La cúpula de 66 m con el árbol de luz, donde se reúne y coordina el santuario, a 83 m"),
   sitio("talleres", "A-oeste", 3, 0, "Los talleres", "Ingeniería, reparación y biofabricación en la cápsula oeste del salón"),
   sitio("salud", "A-este", 3, 180, "Salud e investigación", "La cápsula este del salón: análisis, regeneración y recuperación"),
   sitio("biblioteca", "A-biblioteca", 5, -90, "La biblioteca (N5)", "Formación: la cápsula alta del oeste, llena de libros, a 120 m"),
   sitio("energia", "A-control", 5, -90, "Control de la energía (N7)", "La cápsula alta del este, bajo el captador mariposa: conversión, almacenamiento y control"),
-  sitio("cocina", "B-n2", 4, 100, "La cocina y el comedor", "La cápsula colgante del árbol oeste, a 68 m"),
-  sitio("residencia", "C-n2", 4, 280, "La residencia", "La cápsula colgante del árbol este, a 68 m: descanso de visitantes y migrantes"),
-  sitio("invernadero-oeste", "B-n3", 21, 90, "El invernadero oeste", "Producción vital: la cúpula de cultivo del árbol oeste, a 80 m"),
-  sitio("invernadero-este", "C-n3", 21, 90, "El invernadero este", "La cúpula de cultivo del árbol este, a 80 m"),
+  sitio("cocina", "B-n2", 4, 100, "La cocina y el comedor", "La cápsula colgante del árbol oeste, a 71 m"),
+  sitio("residencia", "C-n2", 4, 280, "La residencia", "La cápsula colgante del árbol este, a 71 m: descanso de visitantes y migrantes"),
+  sitio("invernadero-oeste", "B-n3", 21, 90, "El invernadero oeste", "Producción vital: la cúpula de cultivo del árbol oeste, a 86 m"),
+  sitio("invernadero-este", "C-n3", 21, 90, "El invernadero este", "La cúpula de cultivo del árbol este, a 86 m"),
 ];

@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — sexta versión (2026-12-21)
+### Gallarle — séptima versión (2026-12-21)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -124,9 +124,10 @@ pedírselas si no se tienen.
 - **Sexta versión:** con las notas de Berón. El pelo sigue la primera foto: raya a su izquierda y un mechón que cruza la
   frente y cae por su lado derecho. Ojos verdes apagados. Labio de abajo menos saliente. Mandíbula con los lados más rectos y
   la barbilla un poco más abajo. Berón señaló la foto con gafas como la que mejor muestra su cara.
+- **Séptima versión:** cara un poco más cuadrada, ojos más largos de lado a lado y cejas más anchas.
 - **Queda:** las próximas correcciones de Berón.
 
-### Gohageneis — quinta versión (2026-12-21)
+### Gohageneis — sexta versión (2026-12-21)
 
 - **Lleva:** pelo corto castaño muy oscuro, denso y ordenado, con las sienes cubiertas y degradado solo abajo; barba
   corta con bigote por la mandíbula; cejas finas, ojos pequeños entornados por la sonrisa, nariz ancha de punta redonda,
@@ -140,8 +141,10 @@ pedírselas si no se tienen.
   las comisuras y se cierra en la barbilla. Cejas más gruesas y rectas, con ángulo al final. Párpado de arriba más marcado,
   cachetes llenos y la parte baja de la cara más ancha. Botón plateado solo en la oreja izquierda. Cadena plateada fina.
   Camisa con relieve de tela y cuello grande abierto, para que se vea la cadena.
+- **Sexta versión:** sin flequillo, con la frente libre; el pelo, pegado a la cabeza, va hacia su derecha con ondas
+  pequeñas. Cejas más altas, con más caída al final.
 
-### Goluis — quinta versión (2026-12-21)
+### Goluis — sexta versión (2026-12-21)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
@@ -153,5 +156,16 @@ pedírselas si no se tienen.
   cachetes. Cejas más rectas. Ojos igual de entornados pero con el pliegue de arriba más visible. Pelo con gel: solo los
   mechones de delante largos y en punta hacia delante, los costados de arriba algo más largos y sueltos. Aro simple sin
   colgante en la oreja izquierda. Collar dorado con un árbol (el colgante real no se distingue; Berón eligió el árbol).
+- **Sexta versión:** doce puntas de pelo con gel, separadas, que llegan a media frente; el pelo de los lados va hacia
+  delante y pegado. La barba es una chiva corta bajo la barbilla, casi una sombra. Cara más circular, bolsas bajo los ojos
+  y algo más de sonrisa.
+
+### Irosene — primera versión (2026-12-21)
+
+- **Lleva:** mujer mayor y gordita, pelo largo ondulado rubio canoso con un mechón de lado sobre la frente, ojos gris
+  azulados con pestañas largas y delineado, piel clara y rosada, sonrisa suave. Abrigo de lana caqui sobre un jersey de
+  lana crema, pantalón claro y botas marrón claro.
+- **De dónde sale:** de una foto de cerca y de lo que contó Berón: viste de lana, abrigos y botas en crema o caqui.
+- **Supuesto:** todo el cuerpo, el perfil y la ropa, que no se ven en la foto. El pelo parte del de Gallarle.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

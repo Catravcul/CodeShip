@@ -337,6 +337,21 @@ los captadores de B y C, a 148 m, con su trompeta dorada vertical bajo el plato 
 los invernaderos y copas más amarillas (`copa(..., tinte)` en el kit). Pesa 20 + 21 MB. Sigue distinto: la luz de sol
 cálida de la imagen, el jarrón de ramas de B y C (empieza más abajo en la imagen, donde está el caracol), gente y animales.
 
+**Quinta tanda: troncos, cúpula, agua e interiores (2026-12-21).** Berón: «los troncos y ramas se ven muy diferentes y la
+cúpula con el árbol debe sobresalir, se trata de un árbol de agua que genera el lago de la base, el cual debería ser más
+notorio»; «los interiores falsos solo son desde fuera, si entro al árbol… el interior del árbol es otra escena y se carga
+cuando se entra». El tronco de A es ahora un reloj de arena hueco como en la imagen: 20 tallos en dos familias que se
+cruzan cuatro veces entre el suelo y el anillo (celosía con huecos en rombo), cintura de 40 m a 30 m de altura, jarrón tan
+ancho como el anillo a 60 m y abierto hasta el plato del salón, agua turquesa subiendo por dentro. Se entra por el hueco
+entre los tallos a −18° y la escalera sube por dentro del tronco (r 10,5–14,5) hasta el anillo, que queda dentro del jarrón
+(R 20); los puentes salen entre los tallos. B y C, más retorcidos, también con agua dentro. El salón: cristal Ø 66 m y
+46 m de alto, árbol de luz de 40 m. La cascada cae blanca por fuera del tronco (a 26 m del eje) a cuatro estanques que bajan
+hasta el lago a 160 m (llano de 170 m), con cantos rodados. **Interiores**: desde fuera, cada sala de cristal (salón, cuatro
+cápsulas, dos invernaderos, dos colgantes) es una cáscara dentro del cristal que pinta el panorama de la sala tomado en
+Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Al entrar en el árbol
+(`EdificioArbol.dentro`: en sus cubiertas, puentes o escaleras, o en el hueco de A) se carga `matriz-fundacional-interior.glb.gz`
+(3,9 MB) y las cáscaras desaparecen. Pesa 17 + 17 MB por fuera.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

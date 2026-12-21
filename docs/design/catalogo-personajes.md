@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — tercera versión (2026-12-21)
+### Gallarle — cuarta versión (2026-12-21)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -114,25 +114,28 @@ pedírselas si no se tienen.
 - **De dónde sale:** de dos fotos nuevas de frente (2026-12-21), revisadas por partes: frente, ojos y cejas, nariz y
   boca, pelo y piel. La ropa sigue siendo la de la segunda versión.
 - **Supuesto:** el perfil, la nuca, el pantalón y los zapatos negros. El reloj y las pulseras de la segunda foto aún no.
-- **Corrigió Berón:** «está muy diferente» (2026-12-20) llevó a la segunda; las fotos nuevas, a la tercera.
+- **Corrigió Berón:** «está muy diferente» (2026-12-20) llevó a la segunda; las fotos nuevas, a la tercera; «sigo viendo
+  mucha diferencia» a la cuarta: cara comparada de frente con la foto, alineada por las pupilas, zona por zona (contorno y
+  barbilla, ojos, nariz, boca, pelo). La cara se estrecha hacia una barbilla más corta, los ojos son más pequeños y
+  abiertos, y mechones a los lados tapan las orejas.
 - **Queda:** la coronilla de atrás se ve lisa entre los mechones; las correcciones de Berón.
 
-### Gohageneis — segunda versión (2026-12-21)
+### Gohageneis — tercera versión (2026-12-21)
 
 - **Lleva:** sin gorra: rizos cortos y oscuros arriba con flequillo hacia delante y los lados en degradado; barba corta
-  completa con bigote, más densa en la barbilla; cejas negras gruesas, ojos oscuros entornados, nariz ancha, labios
-  gruesos en una sonrisa suave; piel morena; pendiente de botón plateado y reloj. Camisa blanca de manga corta abotonada,
+  completa con bigote, repartida por toda la mandíbula; cejas negras más finas y arqueadas, ojos oscuros entornados, nariz
+  ancha, labios gruesos con la boca cerrada; piel morena; pendiente de botón plateado y reloj. Camisa blanca de manga corta abotonada,
   pantalón negro largo y zapatos negros.
 - **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. Berón pidió
   la camisa blanca con pantalón y zapatos negros.
 - **Supuesto:** la nuca y la espalda. La camisa de la foto es de cuello abierto y tela con relieve; el modelo lleva por ahora un cuello de polo liso.
   Falta el tatuaje del antebrazo y la cadena fina.
 
-### Goluis — segunda versión (2026-12-21)
+### Goluis — tercera versión (2026-12-21)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
-  labio; pelo negro en punta arriba con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
+  labio, más ancha; pelo negro en punta arriba, peinado hacia delante sobre la frente, con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
   manga corta, pantalón azul oscuro y zapatillas claras.
 - **De dónde sale:** de dos fotos nuevas de cerca (2026-12-21), revisadas por partes.
 - **Supuesto:** el perfil, la nuca, el pantalón y los zapatos. Faltan los tatuajes de los antebrazos y la cadena dorada.

@@ -355,6 +355,9 @@ cristal de la cápsula colgante C) y comen en su cocina (la cápsula colgante B,
 `HOJAS`; una función por lámina); el plano, `data/residencias-plano.ts` (las cubiertas y cada balcón son pisos a la misma
 altura: se pasa de uno al otro); `domain/residencias.ts` (+ prueba). Se revisó sección por sección contra su lámina:
 árboles (S02/S03, dos rondas), cubiertas y puentes contra la imagen original, módulo e interior (S04), comedor (S12).
+Vista completa contra la imagen original (vista `iso`, su misma cámara: A01 a la derecha, A02 a la izquierda, desde 4 m de
+alto): las copas pasan a ser paraguas planos por encima de la cubierta más alta (sus ramas nacen sobre ella, sin cortar el
+paso), troncos de higuera clara como los de la imagen y los bajos de las cubiertas dorados.
 
 ## Los humanos y su jornada (2026-12-20)
 

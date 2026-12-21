@@ -120,22 +120,22 @@ pedírselas si no se tienen.
   abiertos, y mechones a los lados tapan las orejas.
 - **Queda:** la coronilla de atrás se ve lisa entre los mechones; las correcciones de Berón.
 
-### Gohageneis — tercera versión (2026-12-21)
+### Gohageneis — cuarta versión (2026-12-21)
 
-- **Lleva:** sin gorra: rizos cortos y oscuros arriba con flequillo hacia delante y los lados en degradado; barba corta
-  completa con bigote, repartida por toda la mandíbula; cejas negras más finas y arqueadas, ojos oscuros entornados, nariz
-  ancha, labios gruesos con la boca cerrada; piel morena; pendiente de botón plateado y reloj. Camisa blanca de manga corta abotonada,
+- **Lleva:** pelo corto castaño muy oscuro, denso y ordenado, con las sienes cubiertas y degradado solo abajo; barba
+  corta con bigote por la mandíbula; cejas finas, ojos pequeños entornados por la sonrisa, nariz ancha de punta redonda,
+  sonrisa ancha con los dientes de arriba a la vista (como en la foto en que va de negro); piel morena; pendiente de botón plateado y reloj. Camisa blanca de manga corta abotonada,
   pantalón negro largo y zapatos negros.
 - **De dónde sale:** de dos fotos nuevas (2026-12-21): un primer plano de tres cuartos y una de cuerpo entero. Berón pidió
   la camisa blanca con pantalón y zapatos negros.
 - **Supuesto:** la nuca y la espalda. La camisa de la foto es de cuello abierto y tela con relieve; el modelo lleva por ahora un cuello de polo liso.
   Falta el tatuaje del antebrazo y la cadena fina.
 
-### Goluis — tercera versión (2026-12-21)
+### Goluis — cuarta versión (2026-12-21)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
-  labio, más ancha; pelo negro en punta arriba, peinado hacia delante sobre la frente, con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
+  labio, más ancha; pelo negro corto y fino en punta, con el flequillo cayendo sobre la frente, con los lados en degradado; pendiente de botón plateado en el lóbulo. Polo claro de
   manga corta, pantalón azul oscuro y zapatillas claras.
 - **De dónde sale:** de dos fotos nuevas de cerca (2026-12-21), revisadas por partes.
 - **Supuesto:** el perfil, la nuca, el pantalón y los zapatos. Faltan los tatuajes de los antebrazos y la cadena dorada.

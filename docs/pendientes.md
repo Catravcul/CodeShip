@@ -23,6 +23,14 @@
 - [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08.
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
+## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))
+
+- [x] CV1. Exterior (10 vueltas contra la imagen base y las vistas), 14 salas en escena aparte (4–5 vueltas cada una), subida andando a N2–N4, sitio en la sabana.
+- [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
+- [ ] CV3. Cargar la escena interior al entrar en el árbol (cargador común de escena aparte para todos los edificios) y pintar los interiores ficticios del exterior.
+- [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [ ] CV5. Correcciones de Berón sección por sección.
+
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))
 
 - [x] H1. Los 33 humanos del 1 con su jornada en el centro de entrenamiento y la escuela, por caminos de verdad.

@@ -128,6 +128,13 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
   src/modules/lengai` (la prueba de subir andando nombra el punto donde se para; con él y el centro de la sala se saca qué
   mueble es).
 - La caja de una sala (`medio`, `semi`) puede dar un suelo a 1e-14 del cero por redondeo: `SalaInterior.piso` lo toma por 0.
+- Una franja de lámina muy apaisada (3,8:1) con lente de 16 mm solo ve 14° arriba y abajo: el suelo aparece a 5 m del ojo y
+  un arco de 4 m, a 10. Lo que la lámina enseña entero tiene que estar a esa distancia, y los arcos, bajos (3,8 m).
+- Si la lámina dibuja amplia una sala que en el edificio es pequeña, la sala de dentro se hace aparte y más ancha, con sus
+  muebles donde en el edificio pero más lejos del centro (`ANCHA`), y `origen.ancha` lleva así a su gente: el grupo de la
+  gente se estira en el suelo y cada persona se encoge lo mismo (solo gira en vertical, así que le queda su anchura).
+- Con luz de mundo uniforme el color liso no tiene sombra: los pilares se leen por líneas de otro tono (fustes, nervios),
+  no por relieve. La madera con textura (`madera`) sale naranja oscuro con nudos: para el dorado de las láminas, color liso.
 
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 

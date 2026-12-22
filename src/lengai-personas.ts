@@ -216,6 +216,14 @@ export class PersonasLengai {
     }
   }
 
+  /**
+   * Seen in a room drawn `k` times as wide as its place in the building (their group is stretched so across the floor):
+   * each keeps their own width. 1, as ever.
+   */
+  ancha(k: number): void {
+    for (const p of this.gente) p.g.scale.set(p.g.scale.y / k, p.g.scale.y, p.g.scale.y / k);
+  }
+
   /** Only those standing where `f` says (their scene position) are drawn; undefined, all of them. */
   solo(f: ((x: number, y: number, z: number) => boolean) | undefined): void {
     for (const p of this.gente) p.g.visible = !f || f(p.g.position.x, p.g.position.y, p.g.position.z);

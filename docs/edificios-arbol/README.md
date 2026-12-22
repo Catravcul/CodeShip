@@ -48,7 +48,8 @@ puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cám
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
-los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`).
+los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
+en el edificio, se hace aparte y más ancha con `origen.ancha` (las colgantes de la Matriz, `sala_colgante`).
 
 ## El bucle de revisión (Berón, 2026-12-21)
 

@@ -238,6 +238,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       const ez = enSala(sala, 0, 0, 1)!;
       genteDentro.matrix.makeBasis(new THREE.Vector3(ex.x - o.x, 0, ex.z - o.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(ez.x - o.x, 0, ez.z - o.z)).setPosition(o.x, o.y, o.z);
       genteDentro.add(personas.root);
+      personas.ancha(sala.origen.ancha ?? 1);
       interior.scene.add(genteDentro);
     } else {
       scene.add(personas.root);
@@ -258,6 +259,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     if (paseo.volando) paseo.aterrizar();
     scene.add(avatar.g);
     scene.add(personas.root);
+    personas.ancha(1);
     personas.solo(undefined);
     paseo.terreno = fuera;
     paseo.y = v.y; // first her storey: the floor under her is looked up from it

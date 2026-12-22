@@ -279,4 +279,14 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
   los lados rapados en degradado (fade), y la chaqueta en dos colores: mangas y hombros negros con el cuerpo crema
   (yoke=1.34, color2), sin letras ni marcas.
 
+### Nesvitor — primera versión (2026-12-22)
+
+- **Lleva:** hombre mayor de piel morena curtida, cara ancha y seria, pelo gris oscuro corto peinado hacia atrás con
+  entradas, bigote gris poblado (opciones nuevas moustThick, moustW, moustMin, moustTuft), sombra de barba gris,
+  nariz ancha, ojos oscuros con párpados pesados. Chaqueta polar negra con cremallera sobre camisa blanca y pantalón
+  gris.
+- **De dónde sale:** de nestor.jpg.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** las arrugas de la frente y de los lados de la boca, la camisa de cuadros con la camiseta amarilla debajo.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

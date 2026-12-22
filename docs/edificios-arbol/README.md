@@ -52,13 +52,15 @@ los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`).
 
 ## El bucle de revisión (Berón, 2026-12-21)
 
-Por cada lámina (una sala, una vista del exterior, una sección):
+Por cada **plano** de cada lámina (una sala son nueve: isométrica, planta, techo, suelo, estructura y las cuatro
+paredes; del exterior, cada vista):
 
 1. Modelar.
 2. Pintar **con el mismo ángulo y encuadre que la lámina** (cámara ortográfica si la lámina es isométrica, planta o techo).
 3. Comparar lado a lado, lámina y render del mismo tamaño, y escribir la **lista completa** de diferencias: componentes que
    faltan, formas, texturas, colores, luz. No una sola.
-4. Arreglarlas todas y volver al 2. **Hasta 8 vueltas** por modelo; se para antes solo si ya es idéntico.
+4. Arreglarlas todas y volver al 2. **Hasta 10 vueltas por plano** (2026-12-22; antes 8 por modelo); se para antes solo
+   si ya es idéntico.
 5. Revisión final: apuntar lo que aún difiere (en `docs/edificios-arbol/<edificio>-revision.md`) y pasar a la siguiente.
 
 Al acabar se enseñan a Berón las comparaciones, **una imagen por vista**, en `/mnt/project-files/capturas/<edificio>/`.
@@ -91,7 +93,7 @@ las banderas? ¿Qué está iluminado?
 | `tools/blender/mobiliario_escuela.py` | Mesas, sillas, estanterías, pizarras, puestos con pantalla, matraces, engranajes, bobina de Tesla, esfera armilar, estanque, bancales… |
 | `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
 | `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
-| `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta iso, planta y techo con los mismos encuadres que las láminas y las pega debajo de ellas. Es la plantilla para las salas de cualquier edificio |
+| `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta los nueve planos de cada lámina (`PANELES`) con sus mismos encuadres y los pega debajo; `bahias(n)` reparte los nichos de cada sala, `MallaSala` da a los muebles la madera clara de las láminas, `almacen` llena la pared de delante. Es la plantilla para las salas de cualquier edificio |
 | `tools/blender/residencias_salas.py` | Las salas de las Residencias (vivienda, vivienda grande, cocina, salón, baño, comedor, huerto), con la cámara de cada vista de su lámina (`VISTAS`), `exportar` y `obstaculos` |
 | `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |

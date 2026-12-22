@@ -119,6 +119,12 @@ export class EdificioArbolArte {
         mat.emissive.set(0xffb070);
       }
       if (!ya && mat.name === "metal") mat.emissive.set(0x6b5230);
+      if (!ya && mat.name.startsWith("ficcion-")) {
+        // The room painted inside a dome's glass (its real one is a scene apart): it gives back its own picture, as a
+        // lit room seen from outside does.
+        mat.emissiveMap = mat.map;
+        mat.emissive.set(mat.map ? 0xffffff : 0x000000);
+      }
     });
   }
 
@@ -177,6 +183,7 @@ export class EdificioArbolArte {
     // And the brass and bronze (telescope, gears), which by night only had the black sky to mirror.
     const metal = this.materiales.get("metal");
     if (metal) metal.emissiveIntensity = 0.16 * noche;
+    for (const [nombre, m] of this.materiales) if (nombre.startsWith("ficcion-")) m.emissiveIntensity = 0.45 + 0.55 * noche;
   }
 }
 

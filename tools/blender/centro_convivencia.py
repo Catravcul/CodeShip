@@ -795,7 +795,7 @@ def kiosco(m):
         a = TAU * i / n
         tubo(m, [c + polar(R, a, z), c + polar(R, a, z + 2.6)], 0.12, COLOR, 5, col=CANTO)
     salas_luz(m, c, z, R - 0.05, 2.6, 0.0, TAU, 8)
-    torno(m, c + Z * (z + 2.9), [(R + 0.9, 0), (R + 0.9, 0.2), (R * 0.4, 1.5), (0.3, 2.2), (0.01, 2.6)], 16, MADERA, (0.62, 0.42, 0.3))
+    cubierta_tipo(m, (c.x, c.y), z + 2.9, R + 0.9, patas=0.0, alto=(R + 0.9) * 0.4)  # S09's petal roof
     tubo(m, [c + polar(R + 0.9, TAU * j / 32, z + 2.9) for j in range(33)], 0.08, LUZ, 4, col=DORADO)
 
 
@@ -889,30 +889,12 @@ def g_agua(m):
     arbol_agua(m)
 
 
-def puente(m, p, q, w, sube):
-    """An arched bridge: rosy boards on two honey girders that rise in the middle, railings both sides."""
-    d = q - p
-    u = d.normalized()
-    lado = Vector((-u.y, u.x, 0)).normalized()
-    n = max(8, round(d.length / 0.8))
-    zf = lambda f: math.sin(math.pi * f) * sube
-    for i in range(n):
-        f0, f1 = i / n, (i + 1) / n
-        a, b = p.lerp(q, f0) + Z * zf(f0), p.lerp(q, f1) + Z * zf(f1)
-        m.add([a - lado * w / 2, b - lado * w / 2, b + lado * w / 2, a + lado * w / 2], [(0, 1, 2, 3)], MADERA, m.var(SUELO_T, 0.06), fija=True)
-        m.add([a + lado * w / 2 - Z * 0.3, b + lado * w / 2 - Z * 0.3, b - lado * w / 2 - Z * 0.3, a - lado * w / 2 - Z * 0.3], [(0, 1, 2, 3)], MADERA, (1.0, 0.8, 0.55), fija=True)
-    for s in (-1, 1):
-        pts = [p.lerp(q, i / n) + Z * zf(i / n) + lado * s * (w / 2) for i in range(n + 1)]
-        tubo(m, [x - Z * 0.35 for x in pts], 0.32, COLOR, 6, col=CANTO)
-        tubo(m, [x - Z * 0.4 + lado * s * 0.3 for x in pts], 0.06, LUZ, 4, col=DORADO)
-        pretil(m, [x - lado * s * 0.15 for x in pts[1:-1]], 99)
-        for i in range(0, n + 1, 3):
-            colgante(m, pts[i] + lado * s * 0.4 - Z * 0.5, m.rng.uniform(1.0, 3.0), 0.6, lado * s)
-
-
 def g_puentes(m):
     for a, b, w, sube in PUENTES:
-        puente(m, *extremos(a, b), w, sube)
+        p, q = extremos(a, b)
+        # a steep one drops under the deck it leaves: no leafy arches or lantern posts there, they would come up through it
+        llano = abs(q.z - p.z) < 0.35 * math.hypot(q.x - p.x, q.y - p.y)
+        puente_tipo(m, p, q, w, sube, pergolas=(0.3, 0.68) if llano else (), faroles=llano)
 
 
 def g_escaleras(m):
@@ -929,6 +911,213 @@ def g_escaleras(m):
 
 def g_kiosco(m):
     kiosco(m)
+
+
+# ── S09: the roof type (membrane petals, solar panels) and S08: the bridge type ───────────────────────────────────
+
+MEMBRANA = (0.72, 0.66, 0.95)  # S09's pale lilac petals, glowing from inside
+SOLAR = (0.07, 0.11, 0.42)     # its dark blue solar panels
+TABLON = (0.84, 0.52, 0.3)     # S08's honey boards
+
+
+def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=True, onda=None):
+    """S09's roof: eight membrane petals with gold veins between honey ribs round a gold hub, a curved solar panel
+    between each pair of petal tips, the rim beam with its blocks; with patas > 0 it stands on its own legs, an arch
+    between each pair and a glowing foot. c is its middle on the floor at z."""
+    c, Ry = Vector((c[0], c[1], 0)), Ry or Rx
+    zr = z + patas  # the rim
+    onda = alto * 0.3 if onda is None else onda  # the rim rises in a wave between each pair of legs (S09's elevations)
+    sube = lambda a: onda * math.sin(n * (a - a0) / 2) ** 2
+    P = lambda a, s_, dz=0.0: c + Vector((Rx * s_ * math.cos(a), Ry * s_ * math.sin(a), zr + alto * (1 - s_ * s_) ** 0.75 + dz + sube(a) * s_ ** 4))
+    b = len(m.nivel)
+    paso = TAU / n
+    k_ = 14
+    for j in range(n):
+        a = a0 + paso * j
+        # the petal: widest at two thirds of the radius, round at the rim; a puffed shell, peach at the hub, lilac out
+        r_ = lambda u: 0.1 + 0.85 * u
+        hw = lambda u: 0.25 * math.sin(math.pi * u ** 1.45) ** 0.72  # its half-width on the unit disc
+        w_ = lambda u: math.atan2(hw(u), r_(u))  # as a half-angle
+        izq = [P(a - w_(i / k_), r_(i / k_), 0.06) for i in range(k_ + 1)]
+        der = [P(a + w_(i / k_), r_(i / k_), 0.06) for i in range(k_ + 1)]
+        eje = [P(a, r_(i / k_), 0.06 + 0.5 * math.sin(math.pi * i / k_) ** 0.8) for i in range(k_ + 1)]
+        tono = lambda i: tuple(c0 + (c1 - c0) * min(1.0, i / k_ * 1.3) for c0, c1 in zip((1.0, 0.7, 0.46), MEMBRANA))
+        for i in range(k_):
+            for A_, B_ in ((izq, eje), (eje, der)):
+                mi0, mi1 = A_[i].lerp(B_[i], 0.5) + Z * 0.16 * math.sin(math.pi * i / k_), A_[i + 1].lerp(B_[i + 1], 0.5) + Z * 0.16 * math.sin(math.pi * (i + 1) / k_)
+                m.add([A_[i], mi0, mi1, A_[i + 1]], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, m.var(tono(i), 0.02), fija=True)
+                m.add([mi0, B_[i], B_[i + 1], mi1], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, m.var(tono(i), 0.02), fija=True)
+        tubo(m, izq + der[::-1][1:], 0.19, COLOR, 6, cerrado=True, col=m.var(CANTO, 0.04))
+        tubo(m, [q + Z * 0.17 for q in izq + der[::-1][1:]], 0.03, LUZ, 3, cerrado=True, col=DORADO)  # the rim's glowing line
+        if verde:
+            for q in (izq[k_ - 3], der[k_ - 3], izq[k_ - 6]):
+                mata(m, q + Z * 0.16, (0.3, 0.3, 0.12), 5, 0.26)
+        tubo(m, [q + Z * 0.02 for q in eje], 0.022, LUZ, 3, col=DORADO)
+        for sg in (-1, 1):  # side veins
+            for f0 in (0.3, 0.5, 0.7):
+                i0 = round(f0 * k_)
+                tubo(m, [eje[i0] + Z * 0.02, (izq if sg < 0 else der)[min(k_, i0 + 3)] + Z * 0.04], 0.014, LUZ, 3, col=DORADO)
+        # the rib between this petal and the next, the solar panel on it by the rim
+        ar = a + paso / 2
+        tubo(m, [P(ar, 0.1 + 0.9 * i / 8, -0.12) for i in range(9)], 0.11, COLOR, 6, col=m.var(CANTO, 0.04))
+        s0, s1 = 0.7, 0.97  # the panel fills the gap between the two petals' tips
+        g = 4
+        hueco = lambda s_: max(0.02, paso / 2 - w_(min(1.0, (s_ - 0.1) / 0.85)) - 0.16 / (max(0.3, s_) * (Rx + Ry) / 2))
+        Q = lambda u, v: P(ar + hueco(s0 + (s1 - s0) * u) * (2 * v - 1), s0 + (s1 - s0) * u, 0.08)
+        for iu in range(g):
+            for iv in range(g):
+                m.add([Q(iu / g, iv / g), Q((iu + 1) / g, iv / g), Q((iu + 1) / g, (iv + 1) / g), Q(iu / g, (iv + 1) / g)], [(0, 1, 2, 3), (3, 2, 1, 0)], METAL, m.var(SOLAR, 0.03), fija=True)
+        for i in range(g + 1):
+            tubo(m, [Q(i / g, v / g) + Z * 0.01 for v in range(g + 1)], 0.012 if 0 < i < g else 0.05, COLOR, 3, col=(0.55, 0.62, 0.85) if 0 < i < g else CANTO)
+            tubo(m, [Q(u / g, i / g) + Z * 0.01 for u in range(g + 1)], 0.012 if 0 < i < g else 0.05, COLOR, 3, col=(0.55, 0.62, 0.85) if 0 < i < g else CANTO)
+    torno(m, P(0, 0, -0.1), [(0.9, 0), (0.95, 0.12), (0.7, 0.3), (0.45, 0.34), (0.01, 0.36)], 16, METAL, ORO)
+    tubo(m, [P(0, 0, 0.26) + polar(0.6, TAU * i / 16) for i in range(16)], 0.05, LUZ, 4, cerrado=True, col=DORADO)
+    aro = [c + Vector((Rx * math.cos(TAU * i / 96), Ry * math.sin(TAU * i / 96), zr + sube(TAU * i / 96))) for i in range(96)]
+    tubo(m, aro, 0.22, COLOR, 7, cerrado=True, col=m.var(CANTO, 0.04))
+    tubo(m, [q - Z * 0.2 + Vector((q.x - c.x, q.y - c.y, 0)).normalized() * 0.12 for q in aro], 0.03, LUZ, 3, cerrado=True, col=DORADO)
+    for j in range(n):
+        a = a0 + paso * j
+        q = c + Vector((Rx * math.cos(a), Ry * math.sin(a), zr))
+        fuera = Vector((math.cos(a), math.sin(a), 0))
+        caja(m, q, (0.62, 0.62, 0.56), COLOR, m.var(CANTO, 0.04), M=giro(a, q) @ Matrix.Translation(-q))
+        caja(m, q + fuera * 0.32, (0.05, 0.36, 0.32), LUZ, DORADO, M=giro(a, q) @ Matrix.Translation(-q))
+        if patas <= 0:
+            continue
+        pie = Vector((q.x, q.y, z))
+        _rama(m, [pie, pie + Z * patas * 0.45, q - Z * 0.2], [0.5, 0.36, 0.42], 8, COLOR, m.var(CANTO, 0.05), nivel=(0, 1, 2))
+        caja(m, pie + Z * 0.2, (0.95, 0.95, 0.4), COLOR, m.var(CANTO, 0.04), M=giro(a, pie) @ Matrix.Translation(-pie))
+        caja(m, pie + Z * 0.5, (0.82, 0.82, 0.14), LUZ, DORADO, M=giro(a, pie) @ Matrix.Translation(-pie))
+        a2 = a + paso  # the arch to the next leg, springing from half-way up
+        arco = []
+        for i in range(13):
+            t = a + paso * i / 12
+            arco.append(c + Vector((Rx * math.cos(t), Ry * math.sin(t), z + patas * (0.32 + 0.6 * math.sin(math.pi * i / 12) ** 0.6) + sube(t) * 0.9)))
+        tubo(m, arco, lambda f: 0.32 - 0.08 * math.sin(math.pi * f), COLOR, 7, col=m.var(CANTO, 0.05))
+        tubo(m, [x - Z * 0.16 for x in arco[1:-1]], 0.025, LUZ, 3, col=DORADO)
+        if verde:
+            mid = c + Vector((Rx * math.cos(a + paso / 2), Ry * math.sin(a + paso / 2), zr - 0.25 + onda * 0.8))
+            for dx in (-0.3, 0.3):
+                colgante(m, mid + Vector((-math.sin(a), math.cos(a), 0)) * dx, m.rng.uniform(0.9, 1.8), 0.5, Vector((math.cos(a + paso / 2), math.sin(a + paso / 2), 0)))
+    nivelar(m, b, (0, 1, 2))
+
+
+def baranda_arcos(m, pts, alto=0.95, cada=3, faroles=True):
+    """S08's railing: a kerb, a run of little arches under a thick honey rail with a gold line, a lantern post every few."""
+    tubo(m, [q + Z * alto for q in pts], 0.13, COLOR, 6, col=CANTO)
+    tubo(m, [q + Z * (alto + 0.13) for q in pts], 0.03, LUZ, 3, col=DORADO)
+    tubo(m, [q + Z * 0.14 for q in pts], 0.13, COLOR, 5, col=CANTO)
+    for i, (a, b_) in enumerate(zip(pts, pts[1:] + [None])):
+        if faroles and (i % cada == 0 or b_ is None):
+            caja(m, a + Z * 0.62, (0.46, 0.46, 1.24), COLOR, m.var(CANTO, 0.04))
+            caja(m, a + Z * 1.27, (0.56, 0.56, 0.1), COLOR, CANTO)
+            caja(m, a + Z * 1.56, (0.46, 0.46, 0.5), LUZ, (1.0, 0.86, 0.42))
+            for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                caja(m, a + Vector((dx * 0.2, dy * 0.2, 1.56)), (0.07, 0.07, 0.52), COLOR, CANTO)
+            caja(m, a + Z * 1.86, (0.56, 0.56, 0.12), COLOR, CANTO)
+        else:
+            tubo(m, [a + Z * 0.14, a + Z * alto], 0.06, COLOR, 4, col=CANTO)
+        if b_ is not None:
+            tubo(m, [a.lerp(b_, k / 6) + Z * (0.24 + 0.52 * math.sin(math.pi * k / 6) ** 0.8) for k in range(7)], 0.06, COLOR, 4, col=CANTO)
+
+
+def pergola_paso(m, c, lado, u, w, alto=2.9):
+    """A leafy arch over a walk (S08): two honey hoops across it joined by rails, leaves on top and wisteria hanging."""
+    for du in (-0.9, 0.0, 0.9):
+        aro = [c + u * du + lado * (w / 2 * math.cos(math.pi * i / 12)) + Z * (1.2 + (alto - 1.2) * math.sin(math.pi * i / 12) ** 0.7) for i in range(13)]
+        aro = [c + u * du + lado * (w / 2)] + aro + [c + u * du - lado * (w / 2)]
+        tubo(m, aro, 0.1, COLOR, 6, col=m.var(CANTO, 0.04))
+        for q in aro[3:12:2]:
+            mata(m, q + Z * 0.12, (0.45, 0.45, 0.24), 7, 0.5)
+        for q in aro[4:11:2]:
+            for j in range(6):
+                ramo(m, q - Z * (0.25 + 0.25 * j) + Vector((m.rng.uniform(-0.1, 0.1), m.rng.uniform(-0.1, 0.1), 0)), (m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.2), 0.34 * (1 - 0.12 * j), mat=GLICINA)
+    for f in (0.3, 0.5, 0.7):
+        q = c + lado * (w / 2 * math.cos(math.pi * f)) + Z * (1.2 + (alto - 1.2) * math.sin(math.pi * f) ** 0.7)
+        tubo(m, [q - u * 1.25, q + u * 1.25], 0.07, COLOR, 4, col=CANTO)
+        for k in range(2):
+            mata(m, q + u * (-0.45 + 0.9 * k) + Z * 0.1, (0.4, 0.4, 0.22), 5, 0.5)
+
+
+def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=0.0, faroles=True):
+    """S08's bridge from p to q: boards across between two honey girders with a gold line, the arched railing with its
+    lantern posts, leafy arches over the walk, and under it tree piers (pilas) that open in a Y, an arch rib from pier to
+    pier; bajo, the ground the piers stand on (None: no piers, one arch from end to end); ese, an S-sway in plan;
+    faroles, the railing's lantern posts (off where the bridge runs under a deck)."""
+    d = q - p
+    u = Vector((d.x, d.y, 0)).normalized()
+    lado = Vector((-u.y, u.x, 0))
+    n = max(12, round(d.length / 0.42))
+    P = lambda f: p.lerp(q, f) + Z * (math.sin(math.pi * f) * sube) + lado * (ese * math.sin(TAU * f))
+    b = len(m.nivel)
+    for i in range(n):
+        a, b_ = P(i / n), P((i + 1) / n)
+        m.add([a - lado * w / 2, b_ - lado * w / 2, b_ + lado * w / 2, a + lado * w / 2], [(0, 1, 2, 3)], COLOR, m.var(TABLON if i % 2 else tuple(x * 0.84 for x in TABLON), 0.05), fija=True)  # a board across
+        m.add([a + lado * w / 2 - Z * 0.3, b_ + lado * w / 2 - Z * 0.3, b_ - lado * w / 2 - Z * 0.3, a - lado * w / 2 - Z * 0.3], [(0, 1, 2, 3)], COLOR, (0.62, 0.38, 0.18), fija=True)
+    cortes = [i / (pilas + 1) for i in range(pilas + 2)] if bajo is not None else [0.0, 1.0]
+    for sg in (-1, 1):
+        pts = [P(i / n) + lado * sg * (w / 2) for i in range(n + 1)]
+        tubo(m, [x - Z * 0.22 for x in pts], 0.3, COLOR, 7, col=m.var(CANTO, 0.04))
+        tubo(m, [x - Z * 0.3 + lado * sg * 0.29 for x in pts], 0.035, LUZ, 3, col=DORADO)
+        baranda_arcos(m, [x - lado * sg * 0.12 for x in pts[::3]], faroles=faroles)
+        for f0, f1 in zip(cortes, cortes[1:]):  # the arch rib of each span and its spandrel
+            hondo = min(0.8 * (f1 - f0) * d.length / 2, 3.2 if bajo is None else (p.z - bajo) * 0.78)
+            rib = [P(f0 + (f1 - f0) * k / 12) + lado * sg * (w / 2 - 0.1) - Z * (0.4 + hondo * abs(2 * k / 12 - 1) ** 2.0) for k in range(13)]
+            tubo(m, rib, lambda f: 0.26 + 0.16 * abs(2 * f - 1), COLOR, 7, col=m.var((0.8, 0.5, 0.2), 0.05))
+            tubo(m, [x - Z * 0.24 + lado * sg * 0.16 for x in rib[1:-1]], 0.05, LUZ, 4, col=DORADO)
+            for k in (2, 4, 8, 10):
+                mata(m, rib[k] + lado * sg * 0.3 + Z * 0.12, (0.3, 0.2, 0.14), 5, 0.3)
+            for k in range(12):
+                a, b_ = rib[k], rib[k + 1]
+                ta, tb = P(f0 + (f1 - f0) * k / 12) + lado * sg * (w / 2 - 0.1) - Z * 0.3, P(f0 + (f1 - f0) * (k + 1) / 12) + lado * sg * (w / 2 - 0.1) - Z * 0.3
+                m.add([a, b_, tb, ta], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, m.var((0.8, 0.5, 0.22), 0.05), fija=True)
+    if bajo is not None:
+        for f in cortes:  # the tree piers, and one at each landing
+            top = P(f) - Z * 0.4
+            hondo = min(0.8 * (cortes[1] - cortes[0]) * d.length / 2, (p.z - bajo) * 0.78)
+            cruz = top - Z * hondo
+            pie = Vector((top.x, top.y, bajo))
+            _rama(m, [pie, pie.lerp(cruz, 0.5), cruz + Z * 0.3], [1.05, 0.72, 0.95], 12, COLOR, m.var((0.82, 0.53, 0.24), 0.05), lobulos=4, hondo=0.08, nivel=(0, 1, 2))
+            caja(m, pie + Z * 0.25, (2.0, 2.0, 0.5), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), pie) @ Matrix.Translation(-pie))
+            tubo(m, [pie + polar(1.06, TAU * i / 16, 0.55) for i in range(16)], 0.06, LUZ, 4, cerrado=True, col=DORADO)
+            for sg in (-1, 1):
+                _rama(m, [cruz - Z * 0.3, cruz + lado * sg * (w / 3) + Z * hondo * 0.45, top + lado * sg * (w / 2 - 0.1)], [0.6, 0.45, 0.36], 8, COLOR, m.var(CANTO, 0.05), nivel=(0, 1, 2))
+            _rama(m, [cruz - Z * 0.3, cruz.lerp(top, 0.5), top], [0.5, 0.4, 0.34], 8, COLOR, m.var(CANTO, 0.05), nivel=(0, 1, 2))  # the fan's middle limb
+            for k in range(5):
+                mata(m, cruz + polar(0.75, TAU * k / 5, m.rng.uniform(0.2, hondo * 0.6)), (0.3, 0.3, 0.2), 5, 0.3)
+            tubo(m, [pie + Z * 0.6 - lado * 0.55, cruz - lado * 0.45], 0.035, LUZ, 3, col=DORADO)
+            musgo = cruz.lerp(pie, 0.4)
+            for k in range(6):
+                ramo(m, musgo + polar(0.55, TAU * k / 6, m.rng.uniform(-0.6, 0.6)), polar(1, TAU * k / 6, 0.2), 0.6, mat=HIEDRA)
+    for f0, f1 in zip(cortes, cortes[1:]):  # the X braces under each span (S08 «vista inferior»)
+        for sg in (-1, 1):
+            tubo(m, [P(f0 + (f1 - f0) * 0.08) + lado * sg * (w / 2 - 0.2) - Z * 0.5, P((f0 + f1) / 2) - Z * 0.45, P(f1 - (f1 - f0) * 0.08) - lado * sg * (w / 2 - 0.2) - Z * 0.5], 0.34, COLOR, 7, col=m.var((0.9, 0.62, 0.3), 0.05))
+    for f in pergolas:
+        pergola_paso(m, P(f), lado, u, w - 0.2, 2.7)
+    for f in (0.02, 0.98):  # planters at both landings: a honey box of leaves and purple flowers
+        for sg in (-1, 1):
+            q = P(f) + lado * sg * (w / 2 + 0.55)
+            caja(m, q + Z * 0.22, (1.0, 0.8, 0.44), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), q) @ Matrix.Translation(-q))
+            mata(m, q + Z * 0.5, (0.55, 0.45, 0.4), 10, 0.6)
+            for k in range(5):
+                ramo(m, q + Vector((m.rng.uniform(-0.35, 0.35), m.rng.uniform(-0.3, 0.3), 0.75)), (m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), 1), 0.3, mat=GLICINA)
+    nivelar(m, b, (0, 1, 2))
+
+
+def g_tipo_cubierta(m):
+    cubierta_tipo(m, (0, 0), 0.0, 6.2, 5.0)
+
+
+def g_tipo_puente(m):
+    p, q = Vector((-11.0, 0, 3.4)), Vector((11.0, 0, 3.4))
+    puente_tipo(m, p, q, 3.0, 0.3, bajo=0.0, ese=0.85)
+    for e, sg in ((p, -1), (q, 1)):  # a piece of deck at each end
+        c = e + Vector((sg * 4.0, 0, 0))
+        torno(m, c - Z * 0.5, [(0.01, 0), (4.2, 0), (4.3, 0.2), (4.3, 0.5), (0.01, 0.5)], 40, COLOR, m.var(TABLON, 0.05))
+        tubo(m, [c + polar(4.3, TAU * i / 48, -0.15) for i in range(48)], 0.26, COLOR, 6, cerrado=True, col=CANTO)
+
+
+# the sheets' types on their own (not part of the building's export): for `vistas`
+TIPOS = {"tipo-cubierta": g_tipo_cubierta, "tipo-puente": g_tipo_puente}
 
 
 GRUPOS = {
@@ -949,7 +1138,7 @@ GRUPOS = {
 
 def levantar(grupo):
     m = Malla(grupo, sum(map(ord, grupo)))
-    GRUPOS[grupo][0](m)
+    (TIPOS[grupo] if grupo in TIPOS else GRUPOS[grupo][0])(m)
     return m
 
 
@@ -963,6 +1152,22 @@ VISTAS = {
     "posterior": ("vistas", (0, 1, 0), (724, 0, 1448, 310), (0.0, 0.0, (293 - 155) * ESC)),
     "superior": ("vistas", (0, 0, 1), (0, 700, 724, 1060), (0.0, 0.0, 0.0)),
     "original": ("original", "persp", (0, 0, 1672, 941), (1.0, 3.0, 17.0), (22.0, -88.0, 36.0), 30),
+    # S09 and S08, the types on their own (groups tipo-cubierta, tipo-puente): the last number is the metres across the
+    # crop's longer side
+    "cubierta-iso": ("S09", (-0.28, -1, 0.62), (5, 58, 705, 588), (0.0, 0.0, 2.0), 13.4),
+    "cubierta-planta": ("S09", (0, 0, 1), (712, 58, 1110, 328), (0.0, 0.0, 0.0), 14.6),
+    "cubierta-inferior": ("S09", (0, -0.8, -1), (1118, 58, 1532, 328), (0.0, 0.0, 2.2), 14.0),
+    "cubierta-frontal": ("S09", (0, -1, 0), (5, 598, 412, 785), (0.0, 0.0, 2.3), 13.6),
+    "cubierta-posterior": ("S09", (0, 1, 0), (420, 598, 828, 785), (0.0, 0.0, 2.3), 13.6),
+    "cubierta-izquierda": ("S09", (-1, 0, 0), (835, 598, 1178, 785), (0.0, 0.0, 2.3), 12.6),
+    "cubierta-derecha": ("S09", (1, 0, 0), (1185, 598, 1532, 785), (0.0, 0.0, 2.3), 12.6),
+    "puente-iso": ("S08", (-0.75, -1, 0.5), (5, 58, 1000, 492), (0.0, 0.0, 2.4), 21.0),
+    "puente-frontal": ("S08", (0, -1, 0), (40, 562, 490, 670), (0.0, 0.0, 3.0), 24.5),
+    "puente-posterior": ("S08", (0, 1, 0), (552, 562, 1002, 670), (0.0, 0.0, 3.0), 24.5),
+    "puente-izquierda": ("S08", (-1, 0, 0), (72, 698, 228, 832), (0.0, 0.0, 3.1), 7.4, (893.0, 898.0)),
+    "puente-derecha": ("S08", (1, 0, 0), (284, 698, 440, 832), (0.0, 0.0, 3.1), 7.4, (893.0, 898.0)),
+    "puente-planta": ("S08", (0, 0, 1), (468, 704, 738, 822), (0.0, 0.0, 0.0), 24.0),
+    "puente-inferior": ("S08", (0, 0, -1), (758, 704, 1028, 826), (0.0, 0.0, 0.0), 24.0),
 }
 
 
@@ -1017,9 +1222,15 @@ def foto_vista(ruta, v, px):
         cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
     else:
         d = Vector(hacia)
-        cam.data.type, cam.data.ortho_scale = "ORTHO", max(w, h) * ESC
+        d = d.normalized()
+        cam.data.type, cam.data.ortho_scale = "ORTHO", ojo[0] if ojo else max(w, h) * ESC
+        if len(ojo) > 1:  # only a slice of the model (an end view)
+            cam.data.clip_start, cam.data.clip_end = ojo[1]
         cam.location = c + d * 900
-        cam.rotation_euler = (0, 0, 0) if d.z > 0.9 else (-d).to_track_quat("-Z", "Y").to_euler()
+        cam.rotation_euler = (0, 0, 0) if d.z > 0.9 else (math.pi, 0, 0) if d.z < -0.9 else (-d).to_track_quat("-Z", "Y").to_euler()
+    piso = bpy.data.objects.get("suelo")
+    if piso:
+        piso.hide_render = hacia != "persp" and Vector(hacia).z < -0.2  # from below, the studio ground would hide it all
     s.render.filepath = ruta
     bpy.ops.render.render(write_still=True)
     return hoja, caja

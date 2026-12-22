@@ -9,6 +9,15 @@
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
 - [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298, #302 y la sexta con el entrelazado y el emblema del árbol de agua; falta su revisión).
+- [x] M7. Berón 2026-12-22: bucle por VISTA de cada lámina (hasta 10 vueltas: modelar, pintar con el mismo ángulo, apuntar
+  todos los arreglos, arreglar, volver a mirar). Hecho en las 16 vistas de la Matriz; lo que aún difiere en cada una, en
+  [edificios-arbol/matriz-revision.md](edificios-arbol/matriz-revision.md). 2026-12-22.
+- [ ] M8. Lo que queda de M7 tras la revisión de Berón: gente en las vistas de las salas, cúpula del salón más baja como
+  S06, cristal más oscuro por fuera, madera con veta y luz en los pilares. Hecho el 2026-12-22 (segunda tanda): las
+  colgantes a la escala de la lámina (salas aparte, 10 vueltas) y los pilares-árbol con abanico como S11.
+  Tercera tanda: luz de lámparas y franja de luz en los pilares, cúpula del salón como S06 por dentro, invernadero entero
+  de nervios oscuros, cristal azul hondo en el salón por fuera. Queda: gente en las vistas, madera con veta, cristal
+  oscuro y cálido en las cápsulas por fuera, luz de sol en la vista exterior.
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [x] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
   con el exterior), y el exterior con interiores ficticios. Hecho en la Matriz: sus 9 salas de cristal son escenas aparte
@@ -22,13 +31,22 @@
 ## RC. Las Residencias Comunitarias, SAB-004 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#las-residencias-comunitarias-el-cuarto-edificio-árbol-2026-12-21))
 
 - [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
-- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08. 2026-12-21 noche: interiores aparte (dormitorio S13, comedor S14, huerto S06) en `tools/blender/residencias_salas.py`, seis vueltas cada uno; hecha la escena interior jugable (`salas-interiores.ts`, `escena-interior.ts`: «Entrar» en cada vivienda, el comedor de A01 y los dos invernaderos); faltan los interiores ficticios del exterior.
+- [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08. 2026-12-21 noche: interiores aparte (dormitorio S13, comedor S14, huerto S06) en `tools/blender/residencias_salas.py`, seis vueltas cada uno; hecha la escena interior jugable (`salas-interiores.ts`, `escena-interior.ts`: «Entrar» en cada vivienda, el comedor de A01 y los dos invernaderos); faltan los interiores ficticios del exterior. 2026-12-22 (tercera tanda, láminas N1–N5): siete salas en bucles por vista
+  (vivienda S04, vivienda grande N1, cocina N3, salón N4, baño N5, comedor S14, huerto S06 rehecho), todas con puerta y muebles
+  que paran (`residencias-obstaculos.ts`). 2026-12-22: S15 crianza hecha (6 bucles por vista). Faltan: el exterior con interiores ficticios y las vistas de noche (N2);
+  las correcciones de Berón a las comparativas de project-files/capturas/residencias/tanda3/.
+- [ ] RC3. Exterior N2 (2026-12-22): hecho en bucles (frente 9, las otras seis vistas 6), con la ficción de las salas tras el
+  cristal y la escalera escondida en las raíces. Falta, si Berón lo pide: menos cúpulas a la vista, copas en pisos planos,
+  raíces fundidas en campana, ramas claras bajo las cúpulas (vista de abajo), cúpulas del sur más al norte (planta). La
+  pasarela baja se queda a la altura de N2 (~10 m, 9,5 m libres; manda la lámina): se sube si Berón lo pide. La fauna grande
+  no la atraviesa: los machos nómadas rodean los edificios-árbol donde no caben (`caminoNomada`, 2026-12-22).
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))
 
 - [x] CV1. Exterior (10 vueltas contra la imagen base y las vistas), 14 salas en escena aparte (4–5 vueltas cada una), subida andando a N2–N4, sitio en la sabana.
-- [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
+- [x] CV2. Las tres láminas que faltaban llegaron el 2026-12-22 y están modeladas: huerto S07-R03 (sala 15, se entra desde `este-3`), puente tipo S08 (en los dos puentes) y cubierta tipo S09 (en el quiosco). Tercera tanda en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [ ] CV7. Llevar la cubierta tipo S09 al pabellón de N4 y a las cúpulas laterales si Berón lo quiere (la imagen base las dibuja de otro modo); detalles de S08/S09 (uniones, canalón, conectores) sin modelar.
 - [x] CV3. Se entra a las 14 salas por puertas en las salas encendidas del exterior (cargador común `salas-interiores.ts`, hilo de las Residencias); los muebles paran (`-- obstaculos` → `convivencia-obstaculos.ts`). Falta: los interiores pintados (panorama) tras los cristales del exterior. 2026-12-21: hecho el cargador común (`salas-interiores.ts`, `escena-interior.ts`) y `exportar` en `convivencia_salas.py` (14 GLB con cristal y sabana); las puertas de SAB-005 son provisionales (9 en la cubierta del árbol central, 3 en el domo este, un jardín en cada árbol lateral) y sus salas aún no tienen muebles que paren (`obstaculos`). Faltan los interiores ficticios del exterior. La Matriz sigue con su interior en la misma escena (pasarla a salas sueltas).
 - [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
 - [x] CV6. Segunda tanda (Berón 2026-12-22): hasta 10 vueltas por plano de cada lámina (nueve planos por sala) y cinco más del exterior; lo que aún difiere, plano por plano, en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
@@ -63,8 +81,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   14 rehechos desde las láminas completas v2 (PER-001.01–.15, sin la .05) y puestos en el juego en turno sobre los
   modelos realistas (obra, entrenamiento, quirófano, médico y veterinario, sanitario, cocina, mecánico, camarero,
   electricista solar, buceo, huerto, informática, nuclear, guardias y cuidadores), cada uno con su lista de diferencias
-  en `referencias/uniformes/revision/diferencias/v2/`. Faltan: correcciones de Berón; un piso para nuclear; que los
-  modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
+  en `referencias/uniformes/revision/diferencias/v2/` (v3: cuellos, gafas y piezas ceñidas; v4, 2026-12-22: cinturones
+  anchos como en las láminas y tanda por componente, listas en `diferencias/v4/`; el nuclear ya tiene sitio: la planta
+  nuclear del santuario 2). Faltan: correcciones de Berón; que los modelos de la fase 2 también puedan llevarlos
+  (rehacerlos en la fase 3); las botas (S5).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

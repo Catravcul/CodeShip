@@ -239,11 +239,41 @@ y rodilleras son parches sobre la tela (`parche`, con `forma=4` para el óvalo r
 no cajas ni recortes de la malla del pantalón. El médico lleva cuello de camisa en punta sobre tirilla y la camisa
 metida (se ve el cinturón); el quirófano, bolsillos de verdad en el faldón.
 
+**v4, por componente (Berón 2026-12-22: «realiza otra tanda de bucles revisión/corrección por componente de cada
+prenda, veo cinturones muy delgados»).** Medido en las 14 láminas, el cinturón de faena mide un 3,2–3,7 % de la figura
+(unos 6,5 cm) y el de la v3 se quedaba en 4–4,8 cm. Ahora `cinturon` hace una banda de 6,6 cm (`h`) y 7 mm que sigue
+el estrechamiento del cuerpo (tres contornos: bajo, medio y alto, así no se hunde ni se despega), con rebordes en
+relieve (`edge`, dorados donde la lámina los tiene), remaches (`studs`), hebilla de marco, placa y aspa o gema (1,2
+veces la banda; `buckleK`, `buckleIn`) y trabillas; las bolsas cuelgan del borde alto de la banda con el tamaño y el
+sitio de cada lámina, solapa (`flapColor`), ribete (`pouchEdge`), línea en el borde de la solapa (`flap`) y broche
+(`clasp`, `glowClasp`); `plain=True` deja el cinturón de vestir del médico. Del kit: rodilleras abombadas
+(`kneeDome`), la suela de las botas con luz solo en puntera y talón (`contorno(arcos=)`) y suela exterior oscura más
+alta, y `shoulderZ` para que la hombrera oscura no baje por toda la manga. Por uniforme, lo que cambió y lo que queda
+está en `revision/diferencias/v4/<uid>.md` (casco, cuello, mangas, espalda y bolsillos del nuclear; ala entera y arnés
+naranja en obra; hombros y placa del mecánico; canesú crema del entrenamiento; cuellos de sanitario, cocina y guardias;
+gorro del quirófano; bolsillos del muslo más grandes y adelantados donde la lámina los lleva al frente). Las botas
+siguen genéricas (S5).
+
+**Pesos de lo que cuelga junto a la mano (`piel`).** Visto en la planta nuclear con los brazos en alto: las bolsas del
+cinturón y los bolsillos del muslo se estiraban hasta las manos, porque en reposo la mano cuelga junto a la cadera y
+`with_skin` les daba los pesos de la piel más cercana, la de la mano (en la base de mujer el antebrazo llega a rozar
+las bolsas laterales). `piel` reparte los pesos isla por isla: una isla solo toma pesos de los brazos si se ciñe a uno
+(la mayor parte más cerca de un brazo que del resto del cuerpo y a menos de 12 mm: un brazalete, un bolsillo de manga,
+la luz de un guante); las demás los toman del cuerpo sin brazos (con la mezcla del hombro). Lo que nunca va en un
+brazo lo dice con `arms=False`: el cinturón y sus bolsas, los bolsillos y broches del muslo, rodilleras, faldones,
+arnés, correas de la pierna. Para verlo sin entrar en una escena: la galería con una postura de brazos en alto,
+`tools/figuras/?who=Karen&uniforme=obra&asana=utkatasana-silla` (o `virabhadrasana-i-guerrero-i`). Con esa misma
+postura salió una mancha dorada en el costado del nuclear: su panel lateral empieza en una X fija (`ladosX` 0,15) y una
+cintura estrecha no llega a ella, así que el ribete se extendía por el costado; ahora el costado cuenta como lateral
+por su normal y el ribete mantiene su ancho donde la tela gira (`chaqueta`, paneles con `ladosX` ≥ 0,13).
+
 Qué piso lleva qué (`ropa.ts`): obras → obra; gimnasios → entrenamiento; quirófanos y hospital → quirófano; hospital
 veterinario, laboratorios, química, biología, cría y carne cultivada → médico; informática → informática; sala de
 guardia y asambleas-guardia → guardias; urgencias → sanitario; restaurante → cocina o camarero según la persona; mecánica y
-garajes → mecánico; molinos, paneles y control de energía → electricista; campos y huertos → huerto. Nuclear aún no
-tiene piso (la central está en el sitio nuclear, fuera del santuario 1). Buceo (Berón:
+garajes → mecánico; molinos, paneles y control de energía → electricista; campos y huertos → huerto. Nuclear (Berón
+2026-12-22: «tenemos la planta nuclear junto a la nave en el fondo marino»): lo lleva el personal de la planta nuclear
+del santuario 2 (`NUCLEAR` en `ropa.ts`, puesto en `planta-nuclear.ts`; también los pisos `planta-nuclear`,
+`central-nuclear` y `planta-atomica` si un santuario los tiene). Buceo (Berón:
 «el buceo es dentro de los troncos de agua»): lo lleva quien nada por un tronco o rama de agua (`treeWater`), la
 persona en su ruta (`q.swim`) y Doménica.
 

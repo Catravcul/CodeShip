@@ -71,6 +71,14 @@ dibujado donde vive (`fuera`: cerca o nómada, como en el polo; Berón 21:03: «
 | Gacela de Thomson | madre y 1 cervatillo | cerca: el macho en su territorio | la hierba más corta |
 | Búfalo | vaca, añojo, 1 ternero | cerca: con dos toros viejos junto al barro | la hierba alta junto al agua |
 
+Los machos nómadas no se meten bajo los edificios-árbol donde no caben (2026-12-22, al bajar las Residencias su pasarela a
+~10 m según N2 y con la fauna al doble): su vuelta (`caminoNomada` en `hogares.ts`, `rodeoDeLazo` en `terreno.ts`) rodea
+cada tramo que pasa bajo un piso más bajo que él (`EdificioArbol.techo`, con 1,2 m de canto) o entre raíces, postes y
+muebles del suelo, por el camino más corto con holgura para sus flancos, en el mismo tiempo; se calcula una vez al nacer.
+Su altura es la de su figura y una décima más (`ALTO_NOMADA_M`: jirafa 5,7 m, elefante 5,9 m, por su escala y por 2). Hoy
+la jirafa (~13 m) pasa bajo los pisos altos de las Residencias sin desviarse y el toro elefante rodea raíces de la Matriz.
+Tras una carga vuelve a su vuelta al trote por un camino libre (`pasoHacia`); la carga tampoco lo mete bajo un piso.
+
 `hogares.test.ts`: cada especie con un hogar dentro de la barrera y en su sitio (también cada miembro), la familia cabe y
 la seguridad de su especie (lejos de sus depredadores, sin escondites alrededor para las presas, cerca del agua para
 quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y la ventana 🐾 Fauna (globo, Ir, Seguir).
@@ -389,42 +397,78 @@ Las **galerías se pisan** (`GALERIAS`, pisos `<sala>-galeria` del plano): la de
 (`corte`; en las cápsulas, el complemento de su media vuelta). La madera de las salas es `calida`: en el juego brilla con la
 luz cálida de las lámparas. Las puertas de cristal abren todos los paños que tocan 3 m a cada lado del puente.
 
+**Vista a vista, hasta diez vueltas (2026-12-22).** Berón: «se debe trabajar en bucles, cada que se tiene una vista de un
+plano se modela y revisa, se apuntan los arreglos, se arregla y se vuelve a revisar… hasta 10 iteraciones por vista… las
+medidas y descripciones y reglas son secundarias, lo primordial es máxima similitud modelo/diseño». Cambia sobre lo de
+arriba: las **cápsulas** tienen cúpula de media elipse apoyada en su ecuador (17 m sobre 38 de ancho; 18,8 sobre 42 las
+altas) con nervios de oro mate; su **galería** es de frente recto (`G_FRENTE`, 4 m tras el centro; el anillo del plano más
+allá lo cierra la baranda) con canto dorado grueso, pabellón de madera clara con estantes llenos, mesas y dos árboles;
+debajo, una **arcada** recta de pilares-árbol en cuatro vanos (`arcada`), muro crema con ventanas y puertas encendidas,
+estantes, árboles en los vanos y el árbol dorado en el vano abierto; escalera ancha de madera miel con balaustres (su
+baranda empieza dos postes después del pie, para que se entre); suelo de madera clara. Talleres: banco blanco, lámina de
+luz con figuras y robot blanco. Salud: pantallas claras sobre pie. Formación: suelo ceñido de luz, jardineras y un
+mostrador miel a cada lado. Energía: tracería de luz azul en los arcos y paneles a lo largo de la galería. En las dos altas
+la escalera de abajo sale bajo la galería: de ella a la escalera de la galería se va rodeando el hueco a 6,5 m, y nada se
+planta en ese aro. **Salón**: el árbol de agua más fino, barandilla alrededor del estanque, árboles mayores en la
+entreplanta. **Colgantes**: isla de cocina, camas de madera clara con una planta entre cada dos, pilares dorados.
+**Invernaderos**: ante la entrada, el bancal redondo sobre patas de S05, y detrás un muro de plataneras de hoja grande. Los cortes se pintan como S05: papel
+blanco, contorno dorado del corte y cielo tras el cristal (`fondo_de_corte`); las vistas desde dentro, con la sabana pintada
+alrededor y luz cálida (`fondo_de_sala`, `luces_de_sala`). Lo hecho y lo que aún difiere, vista a vista:
+[edificios-arbol/matriz-revision.md](../edificios-arbol/matriz-revision.md).
+
+**Las colgantes por dentro son salas aparte (2026-12-22, segunda tanda).** La cocina (B-n2) y la residencia (C-n2) se ven
+desde fuera como la cápsula pequeña con su interior pintado; al entrar se carga una sala amplia hecha sola
+(`sala_colgante`, 31 m de ancho, como S11 N1 y N2): aro interior de pilares-árbol dorados con abanico de nervios y arcos
+apuntados, paseo de árboles tras ellos y cristal. Sus mesas, camas y escalera están donde en la cápsula pero 1,8 veces más
+lejos del centro (`ANCHA`): `origen.ancha` lleva así a la gente de la cápsula, que se ve en sus camas y sillas
+(`Personas.ancha` les guarda su anchura). No lleva `piso`: suelo llano y sus muebles como obstáculos
+(`data/matriz-salas.ts`, que escribe el modo `salas` con su tercer argumento); se llega a la vista de la lámina. Los
+pilares-árbol de las cápsulas y del salón llevan ahora el abanico de S11 (fustes, plemento y nervios).
+
+**El salón y los invernaderos, por dentro, como su lámina (2026-12-22, tercera tanda).** Las salas se exportan con
+`por_dentro()`: el salón lleva la cúpula baja de S06 (68 m de ancho, 30 de alto, cristal azul hondo; por fuera sigue la
+burbuja de la imagen original), el árbol de luz abriéndose sobre la galería y suelo claro; los invernaderos, la cúpula
+entera de nervios finos y oscuros de S05, con un jardín de hoja grande donde por fuera pasa el tronco. En esas tres
+escenas no entra la madera de su árbol (`SIN_ARBOL`). Lo que se pisa sigue saliendo del plano del edificio. Cada
+pilar-árbol lleva una franja de luz tronco arriba.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el
 maestro y el nuevo edificio de residencias, créalo a detalle siguiendo el plan», con el dossier «SAB-004 V2.0» y sus láminas
-S02–S20 ([referencias/residencias](referencias/residencias/)); luego: «la idea es ir por secciones y pasar revisiones y
-correcciones hasta generar modelos perfectos». Manda **la imagen original del dossier** (`dossier-1.jpg`) y sus **cotas**;
-las láminas dan las piezas. Tres árboles vivos separados, sin cimentación común: A01 (0, 0) de 60 m, A02 (−46, −14) de 48 m
-y A03 (16, 38) de 42 m (48,1, 41,2 y 80,9 m entre ejes). Está al norte del centro, junto al bosque de acacias (−130, 175),
-con el frente (la escalera y la cascada) mirando al centro.
+S02–S20 ([referencias/residencias](referencias/residencias/)). **Desde el 2026-12-22 el exterior es el de la lámina N2**
+(`N2-exterior-noche.jpg`: el exterior de noche sobre blanco en siete vistas; «lo primordial es máxima similitud
+modelo/diseño», medidas y reglas secundarias). Está al norte del centro, junto al bosque de acacias (−130, 175).
 
-| Árbol | Cubierta | Altura | Ø | Qué hay (S12) |
-| --- | --- | --- | --- | --- |
-| A01 | N1 | 19 m | 24 m | El comedor comunitario: sala de arcos de cristal alrededor del tronco luminoso (8 mesas, 24 sillas); V01–V03 |
-| A01 | N2 | 27 m | 28 m | Talleres (mesas de trabajo) e invernadero Ø 12; V04–V06 |
-| A01 | N3 | 35 m | 32 m | Sala de reunión (sofás); V07–V09 |
-| A01 | N4 | 43 m | 34 m | Biblioteca de barrio (estanterías y mesas); V10 especial, V11, V12 |
-| A02 | N1 / N2 / N3 | 19 / 27 / 35 m | 20 / 24 / 28 m | Despensa y cocina auxiliar; el gran invernadero Ø 14 con frutales; miradores; V15–V22 (V20 especial) |
-| A03 | N1 / N2 | 19 / 27 m | 20 / 24 m | Salud y espacios infantiles; la cúpula de crianza Ø 16 (S05); V13, V14, V23, V24 |
+| Árbol | Cubierta | Altura | Ø | Qué hay | Cúpulas |
+| --- | --- | --- | --- | --- | --- |
+| A01 (0, 0), 52 m, a la derecha | N1 | 10,5 m | 20 m | El comedor: 6 mesas redondas, 24 sillas | — |
+| | N2 | 19 m | 22 m | Talleres; el gran invernadero Ø 21; el cáliz de la cascada | V03, V04, inv-A01 |
+| | N3 | 28,5 m | 19 m | Sala de reunión | V05 especial, V06, V07, crianza |
+| | N4 | 35,5 m | 20 m | Biblioteca | V08 especial, V09, V10 |
+| A02 (−68, 1), 43 m, a la izquierda | N1 / N2 / N3 | 15 / 21,5 / 30 m | 19 / 16 / 17 m | Despensa; huerto; miradores | V11–V13, inv-A02; V14 especial, V15, V01; V16, V02 |
+| A03 (−40, −3), 21 m, en medio | N1 | 11,5 m | 12 m | Salud | V17, V18 |
 
-**Las 24 viviendas** (S04): cúpulas de cristal con costillas de madera viva color miel, cada una en su balcón redondo al borde
-de su cubierta, con la puerta hacia el tronco y membranas crema (privacidad) del lado de las camas: 6 compactas Ø 6 (1 plaza),
-10 estándar Ø 9 (3), 6 amplias Ø 12 (4) y 2 especiales Ø 15 de 9 m de alto (2), solo en las cubiertas de arriba porque no caben
-bajo otra. 64 plazas. Dentro: camas con cabecero tallado, baño tras una mampara curva, cocinita, mesa baja con pufs, plantas,
-farol. **Puentes** curvos de 4 m (S08) de A01 a A02 y a A03 a 19 y 27 m; **hojas solares** arqueadas sobre las copas (S09:
-3 en A01, 2 en A02 y A03); el **embudo** de cristal en lo alto de A01 baja el agua por el tronco hasta un cono bajo el borde
-de N1, de donde cae la **cascada** al estanque y su arroyo (S10). Copas de paraguas (S02: Ø 46, 36 y 32 m), raíces de
-contrafuerte, hiedra y glicinias colgando como en la imagen original.
+**18 viviendas** (N2 dibuja menos cúpulas y más grandes; las mismas 64 plazas): 2 compactas, 2 estándar, 11 amplias y
+3 especiales de 4 camas, cúpulas bajas de costillas doradas finas. Por fuera, cada una enseña **su sala pintada por dentro
+del cristal** (la «ficción del interior»: la sala de verdad, `residencias_salas.py`, desenrollada en un panorama de Cycles,
+`ficciones/vivienda.jpg`, sobre una concha que mira hacia dentro y solo se ve desde fuera); la de verdad se carga al entrar.
+**Pasarelas** curvas de 3,6 m con su propia flecha (A02-N1–A03-N1–A01-N1 abajo, A02-N2–A01-N2 y A02-N3–A01-N4 arriba),
+**dos hojas solares** azules sobre las copas, la **cascada** azul que cae del cáliz bajo la cubierta del invernadero a un
+estanque pequeño (sin arroyo), copas de paraguas en lóbulos que se inclinan al norte (la planta deja ver las cúpulas del sur),
+árboles de pie sobre una **campana de raíces**, y por debajo cada cubierta y cada cúpula oscuras con un abanico de ramas
+claras encendidas (la vista desde abajo).
 
-**Nuestro**: cómo se sube (un caracol alrededor de cada tronco; el de A01 desde el suelo); qué vivienda va a cada lado;
-los muebles; el sitio. Fuera, como en la Matriz: BIO-001 (el dossier lo deja pendiente de su diseño). El ascensor biológico
-de S08 no está (solo escaleras).
+**Nuestro**: cómo se sube (N2 no dibuja escalera): del suelo a A01-N1, un caracol **escondido dentro de la campana de raíces**
+de A01 alrededor de su núcleo delgado, con el pie hacia el patio por un hueco entre las raíces (225–275°); de ahí arriba,
+caracoles ceñidos al tronco (A01: 5–7 m y 4,6–6,6 m; A02: 3,4–5,2 m) para que quede un anillo libre hasta las cúpulas; ningún
+mueble donde sale o llega una escalera y ninguna rama a la altura de la cabeza sobre una cubierta. Qué vivienda va a cada lado;
+los muebles; el sitio. Fuera: BIO-001 y el ascensor de S08.
 
-**Quién vive dónde** (`jornada-sabana.ts`, nuestro): 24 en las Residencias, cada uno en su vivienda (la familia de Ducristin,
-Gallarle y Neo junta, en V02) y comen en su comedor; los otros 9 en la residencia de la Matriz (sus 9 camas, la cabecera al
-cristal de la cápsula colgante C) y comen en su cocina (la cápsula colgante B, 4 mesas de 3). Cada uno tiene su cama y su silla
-(`CAMAS_*`/`ASIENTOS_*` del plano: dónde quedan los pies y desde qué sitio libre se sube), y van andando.
+**Quién vive dónde** (`jornada-sabana.ts`, nuestro): 24 en las Residencias (la familia de Ducristin, Gallarle y Neo junta, en
+V02; los demás, uno por vivienda y luego un segundo en las que tienen más camas) y comen en su comedor; los otros 9 en la
+residencia de la Matriz (sus 9 camas, la cabecera al cristal de la cápsula colgante C) y comen en su cocina (la cápsula
+colgante B, 4 mesas de 3). Cada uno tiene su cama y su silla (`CAMAS_*`/`ASIENTOS_*` del plano), y van andando.
 
 **Cómo se hizo.** `tools/blender/residencias_comunitarias.py` (tablas `ARBOLES`, `PISOS`, `TIPOS`, `MODULOS`, `PUENTES`,
 `HOJAS`; una función por lámina); el plano, `data/residencias-plano.ts` (las cubiertas y cada balcón son pisos a la misma
@@ -476,11 +520,43 @@ comedor de A01 «El comedor del árbol de agua» (S14) y en los dos invernaderos
 «Interiores». La sala es otra escena (`salas-interiores.ts`, `escena-interior.ts`): solo ella, la sabana pintada tras el cristal,
 la luz de la hora; se anda por su suelo, los muebles grandes paran y la cámara no sale de los muros. «Salir» vuelve a donde estaba.
 
+**Tercera tanda: siete salas, en bucles por vista** (Berón 2026-12-22 05:16: «cada edificio tendrá su interior como si fuese una
+escena aparte… cada que se tiene una vista de un plano se modela y revisa, se apuntan los arreglos, se arregla y se vuelve a
+revisar… hasta 10 iteraciones por vista… lo primordial es máxima similitud modelo/diseño»; 07:01 mandó las láminas nuevas
+N1–N5, en [referencias/residencias](referencias/residencias/)). Cada vista de cada lámina tiene su cámara en `VISTAS` de
+`residencias_salas.py` (iso, planta, techo, los cuatro alzados como «rollo» cilíndrico de Cycles desde el centro, sección):
+
+| Sala (GLB `residencias-<k>`) | Lámina | Bucles | Puerta en el exterior |
+|---|---|---|---|
+| `vivienda`: la cápsula de cúpula de 9 m | S04 | 10 por vista | las viviendas de 4,4 y 5,9 m |
+| `dormitorio`: la vivienda grande (contorno irregular, cama sobre alfombra redonda, baño de cristal, árbol de agua) | N1 (sustituye a S13) | 6 | las viviendas de 7,4 m o más |
+| `cocina`: isla de estantes con palmera de cristal, fogones, horno de cúpula | N3 | 9 | cubierta A01-N2 |
+| `salon`: sofá curvo, sillas huevo, rosetón | N4 | 10 | A01-N3 y A02-N1 |
+| `bano`: lavabo doble, ducha de cristal, bañera exenta, flor de luz | N5 | 9 | A02-N2 y A03-N1 |
+| `comedor` | S14 | (tanda 2) | A01-N1 |
+| `huerto`: rehecho como el corte de S06 (plataforma sobre el árbol, árbol en Y que vierte su copa al depósito, 8 zonas) | S06 | 6 | los dos invernaderos |
+| `crianza`: cúpula baja de 24 × 20 m sobre planta de cuatro lóbulos, árbol de agua en el núcleo (7), seis zonas en óvalos de bordillo dorado (alcobas con dosel, juego con casita del árbol, puente y tobogán, estudio con globos de luz, talleres con cristales morados, salud con burbuja de cristal, convivencia con pecera, nido, percha y cueva), galería sobre arcos | S15 (vista general, corte, planta y las cuatro zonas) | 6 | la cápsula de crianza |
+
+Las funciones de S05 (salón, cocina, baño comunes) quedan en N3–N5 y S14. Las salas de
+hojas (huerto) se pintan en Cycles (`CYCLES_SALA`, ~8 s la vista en vez de ~10 min en EEVEE por software).
+`-- obstaculos <ts>` deja en `data/residencias-obstaculos.ts` las celdas de 0,2 m donde algo se alza entre la rodilla y la
+cabeza, y la llegada de cada sala (junto a su puerta); la prueba exige que desde ella se llegue al otro lado de la sala. Por eso
+la cama de N1 está 0,25 m más lejos de la pared que en el dibujo y las mesas del anillo del huerto solo llevan sillas al sur.
+Capturas: project-files/capturas/residencias/tanda3/.
+
+**El exterior de N2, en bucles por vista** (misma tanda; Berón 07:01 mandó N2). `-- vistas <dir> frente,espalda,lado-noreste,
+lado-suroeste,planta,abajo,tres-cuartos`: cada vista con la cámara de su recuadro de N2 (frente, espalda, planta y desde abajo
+ortográficas; los dos laterales y la 3/4 en perspectiva, ojo, blanco y lente ajustados por mínimos cuadrados a dónde dibuja la
+lámina el pie de cada tronco, la cima de cada copa, la cascada y las hojas), de noche sobre blanco (`NOCHE`, película
+transparente). Frente: 9 bucles; las otras seis: 6. Lo que aún difiere: más cúpulas a la vista que en N2; copas en grumos
+más que en pisos planos; raíces menos fundidas que la campana de N2; desde abajo se ven los discos de las cúpulas donde N2
+dibuja ramas claras; en la planta las cúpulas del sur quedan más al sur que en la lámina.
+
 ## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
 
 Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base
-aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10–S16). Faltan S07-R03 (huerto), S08 (puentes) y S09
-(cubiertas y energía).
+aprobada y manda; `vistas.jpg`, S01–S04, las 15 salas S04-R01 … S07-R03, S08 puentes, S09 cubiertas y S10–S16). El huerto
+S07-R03, el puente tipo S08 y la cubierta tipo S09 llegaron el 2026-12-22 (tercera tanda).
 
 - **Dos escenas** («son mundos aparte»): el exterior (`tools/blender/centro_convivencia.py`) y las salas (`tools/blender/convivencia_salas.py`),
   que no tienen que encajar.

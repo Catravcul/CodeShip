@@ -2,30 +2,32 @@ import { ASIENTOS_RESIDENCIAS, CAMAS_RESIDENCIAS, PLANO_RESIDENCIAS } from "../d
 import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
 
 /**
- * LAS RESIDENCIAS COMUNITARIAS, «SAB-004», el cuarto edificio-árbol de la sabana, según el dossier V2.0 de Berón y sus láminas
- * S02–S20 (2026-12-21, «se pueden distribuir entre el maestro y el nuevo edificio de residencias, créalo a detalle siguiendo
- * el plan»). Manda que la captura se vea como la lámina (las cotas son orientativas): tres árboles vivos separados, sin
- * cimentación común, donde los dibuja la planta de S03: A01 (0, 0) de 60 m, A02 (−39,5, −7,2) de 48 m y A03 (35,9, 17,2) de 42 m; nueve cubiertas a 19/27/35/43 m (≥ 15 m libres para la
- * fauna); las 24 viviendas en cúpula de cristal (S04: compacta Ø 6, estándar Ø 9, amplia Ø 12 y especial Ø 15), cada una en
- * su balcón al borde de una cubierta; el comedor comunitario alrededor del tronco luminoso de A01 (S12), los invernaderos
- * (S06), la cúpula de crianza (S05), los puentes curvos (S08), las hojas solares (S09) y el embudo que recoge el agua del aire
- * y cae en cascada al estanque (S10).
+ * LAS RESIDENCIAS COMUNITARIAS, «SAB-004», el cuarto edificio-árbol de la sabana. Primero el dossier V2.0 de Berón y sus
+ * láminas S02–S20 (2026-12-21); desde el 2026-12-22 manda su lámina N2 (el exterior de noche sobre blanco, siete vistas:
+ * «lo primordial es máxima similitud modelo/diseño», las medidas y las reglas son secundarias). Como la dibuja N2: tres
+ * árboles vivos en fila, A01 (0, 0) de 52 m a la derecha, A03 (−40, −3) de 21 m en medio y A02 (−68, 1) de 43 m a la
+ * izquierda, de pie sobre una campana de raíces; ocho cubiertas de 10,5 a 35,5 m unidas por pasarelas curvas; 18
+ * viviendas en cúpula de cristal (las mismas 64 plazas, en cúpulas más grandes), los dos invernaderos, la cúpula de
+ * crianza, las dos hojas solares y la cascada azul que cae de la cubierta del invernadero a su estanque.
  *
- * Nuestro: por dónde se sube: del suelo a A01-N1 y A01-N2, la torre de S08 («rampa espiral integrada»), una columna viva
- * junto a A01 con su escalera y un rellano a cada cubierta (así el comedor queda abierto como en S12); más arriba y en A02
- * y A03, una escalera de caracol alrededor del tronco; qué vivienda va en qué cubierta y a qué lado (S12 da cuántas por cubierta); los muebles de dentro; el sitio en
- * la sabana. Fuera: BIO-001, el Comandante del Agua (el dossier lo deja pendiente de su diseño biológico).
+ * Fuera y dentro son mundos aparte (Berón 2026-12-21): por fuera cada cúpula enseña la sala pintada por dentro de su
+ * cristal (la ficción del interior); la sala de verdad se carga al entrar (salas-interiores.ts).
+ *
+ * Nuestro: por dónde se sube (N2 no dibuja escalera): del suelo a A01-N1 una escalera de caracol escondida dentro de la
+ * campana de raíces de A01, alrededor de su núcleo, con el pie hacia el patio por un hueco entre las raíces; más arriba,
+ * caracoles alrededor de los troncos; qué vivienda va en qué cubierta; los muebles; el sitio en la sabana. Fuera:
+ * BIO-001, el Comandante del Agua.
  *
  * Modelado por código (tools/blender/residencias_comunitarias.py → public/modelos/residencias.glb.gz), que escribe también el
  * plano por donde se anda, sus camas y sus sillas (data/residencias-plano.ts). Puro.
  */
-export const LAMINAS_RESIDENCIAS = "Berón 2026-12-21: «SAB-004 Residencias Comunitarias», dossier V2.0 (manda su imagen original y sus cotas) y láminas S02 a S20";
+export const LAMINAS_RESIDENCIAS = "Berón 2026-12-21/22: «SAB-004 Residencias Comunitarias», dossier V2.0, láminas S02 a S20 y su exterior de noche N2 (manda N2)";
 
-export const MEDIDAS_RESIDENCIAS = { anchoM: 110, fondoM: 85, altoM: 60, viviendas: 24, plazas: 64 } as const;
+export const MEDIDAS_RESIDENCIAS = { anchoM: 110, fondoM: 57, altoM: 52, viviendas: 18, plazas: 64 } as const;
 
 export const EDIFICIO_RESIDENCIAS = new EdificioArbol(PLANO_RESIDENCIAS, {
   en: { x: -130, z: 175, yaw: 2.49 },
-  llano: { r: 82, funde: 110 },
+  llano: { r: 92, funde: 118 },
   patio: { bx: -4, by: -11, r: 7 },
 });
 export const pisoResidencias = (x: number, z: number, y: number): number | "pared" | undefined => EDIFICIO_RESIDENCIAS.piso(x, z, y);
@@ -35,16 +37,16 @@ const sitio = (id: string, en: (typeof PLANO_RESIDENCIAS.pisos)[number]["id"], d
 
 /** The Mapa's places in it. */
 export const SITIOS_RESIDENCIAS: readonly SitioCentro[] = [
-  { id: "residencias:entrada", nombre: "Las Residencias Comunitarias", desc: "Tres árboles vivos con 24 viviendas en cúpula de cristal, el comedor comunitario, invernaderos y puentes. La escalera sube por su torre junto al árbol mayor", ...EDIFICIO_RESIDENCIAS.aEscena(-4, -20), y: 0, mira: EDIFICIO_RESIDENCIAS.aEscena(0, 0) },
-  sitio("comedor", "A01-N1", 9.6, 130, "El comedor comunitario", "Mesas redondas alrededor del tronco luminoso, bajo los arcos de cristal, a 19 m"),
-  sitio("talleres", "A01-N2", 9.6, 100, "Talleres e invernadero", "Mesas de trabajo y el invernadero del árbol mayor, a 27 m"),
-  sitio("reunion", "A01-N3", 10.6, 210, "La sala de reunión", "Sofás alrededor del tronco, entre viviendas, a 35 m"),
-  sitio("biblioteca", "A01-N4", 11, 150, "La biblioteca de barrio", "Estanterías y mesas de estudio en la cubierta más alta, a 43 m"),
-  sitio("despensa", "A02-N1", 8.4, 25, "La cocina auxiliar y despensa", "Junto al puente, a 19 m"),
-  sitio("huerto", "A02-N2", 8.6, 300, "El gran invernadero", "La cúpula de cristal llena de cultivos y frutales del árbol oeste, a 27 m"),
-  sitio("mirador", "A02-N3", 9, 130, "Los miradores", "Bancos sobre la sabana, a 35 m"),
-  sitio("salud", "A03-N1", 8.2, 60, "Salud y espacios infantiles", "El árbol este, a 19 m"),
-  sitio("crianza", "A03-N2", 8.4, 270, "La cúpula de crianza", "Juego, lectura y familia en el árbol este, a 27 m"),
+  { id: "residencias:entrada", nombre: "Las Residencias Comunitarias", desc: "Tres árboles vivos con 18 viviendas en cúpula de cristal, el comedor comunitario, invernaderos, pasarelas y una cascada azul. La escalera sube por dentro de las raíces del árbol mayor", ...EDIFICIO_RESIDENCIAS.aEscena(-4, -20), y: 0, mira: EDIFICIO_RESIDENCIAS.aEscena(0, 0) },
+  sitio("comedor", "A01-N1", 8, 250, "El comedor comunitario", "Mesas redondas alrededor del árbol mayor, en la cubierta más baja, a 10,5 m"),
+  sitio("talleres", "A01-N2", 8, 0, "Talleres e invernadero", "Mesas de trabajo, el gran invernadero y el cáliz de donde cae la cascada, a 19 m"),
+  sitio("reunion", "A01-N3", 7.5, 210, "La sala de reunión", "Sofás alrededor del tronco, entre viviendas, a 28,5 m"),
+  sitio("biblioteca", "A01-N4", 8, 180, "La biblioteca de barrio", "Estanterías y mesas de estudio en la cubierta más alta, a 35,5 m"),
+  sitio("despensa", "A02-N1", 7, 180, "La cocina auxiliar y despensa", "En el árbol oeste, junto a su invernadero, a 15 m"),
+  sitio("huerto", "A02-N2", 5.5, 295, "El huerto del árbol oeste", "Bancales junto a la pasarela al árbol mayor, a 21,5 m"),
+  sitio("mirador", "A02-N3", 6.5, 300, "Los miradores", "Bancos sobre la sabana, a 30 m"),
+  sitio("salud", "A03-N1", 4.5, 90, "Salud y espacios infantiles", "El árbol pequeño de en medio, a 11,5 m"),
+  sitio("crianza", "crianza", 3, 90, "La cúpula de crianza", "Juego, lectura y familia en el árbol mayor, a 28,5 m"),
 ];
 
 /** A place to sleep or sit, from the plan: where, its height, which way and the free spot one steps onto it from. */
@@ -59,7 +61,7 @@ export interface Puesto {
   readonly ay: number;
 }
 
-/** The homes' beds, by home (V01…V24), each with its sleeping spots. */
+/** The homes' beds, by home (V01…V18), each with its sleeping spots. */
 export const CAMAS_POR_VIVIENDA: ReadonlyMap<string, readonly Puesto[]> = (() => {
   const m = new Map<string, Puesto[]>();
   for (const c of CAMAS_RESIDENCIAS) {

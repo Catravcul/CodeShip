@@ -8,6 +8,7 @@ import { BARRAS_TRIGA, cherenkovBrillo, energiaS2, enLaPlanta, estadoTriga, posi
 import { BALANCE_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { namedLook } from "@modules/sanctuary-one/data/looks";
+import { NUCLEAR } from "@modules/sanctuary-one/domain/ropa";
 import { REALITY_NAME } from "@core/reality";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
@@ -527,6 +528,9 @@ class PlantaNuclear implements EscenaCompuerta {
     const fig = new CubeFigure(t.skin, t.clothes, t.hair, t.longHair);
     const own = namedLook(t.name);
     if (own) fig.dress(own);
+    // at work in the plant, its suit (PER-001.10): the modelled one on a realistic model, its colours on the older figure
+    fig.modelar(t.name);
+    fig.wear(NUCLEAR);
     fig.root.scale.setScalar((t.heightM / 1.6) * 0.92);
     const root = new THREE.Group();
     root.add(fig.root);

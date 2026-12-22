@@ -402,9 +402,11 @@ DEF_MAT = {
     "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
     "ficus": (ficus_tex, 0.9, 0, 0, None),
     "interior": (None, 1.0, 0, 0, (1, 1, 1)),  # a glass room's painted inside: the game draws there its picture from within
-    "savia": (None, 0.3, 0, 1.0, (0.8, 0.97, 1.0)),  # white-blue sap light (the Matriz's tree of water, S06)
+    "savia": (None, 0.3, 0, 1.0, (0.5, 0.84, 1.0)),  # white-blue sap light (the Matriz's tree of water, S06)
 }
 ALFA = {"vidrio": 0.3}  # see-through, blended
+EMIS_TEX = set()  # names whose own picture glows (a painted room seen through glass), not a flat colour
+UNA_CARA = set()  # names seen from one side only (a painted room's shell: from outside one sees its far half's inside)
 MATS = list(DEF_MAT)
 MADERA, TESTA, TALLADO, PIEDRA, MUSGO, CUERDA, TELA, ESTANDARTE, HIEDRA, EMBLEMA, FLORES, GLICINA, CORTEZA, FOLLAJE, HELECHO, COLOR, METAL, LUZ, AGUA, CALIDA, VIDRIO, CIAN, PENDON, LIBROS, PANTALLA, FICUS, INTERIOR, SAVIA = range(len(MATS))
 TILE = {CORTEZA: 2.6, FICUS: 2.6, MADERA: 1.0, CALIDA: 1.0, PIEDRA: 1.6, MUSGO: 0.8, TELA: 0.5, CUERDA: 0.25}
@@ -419,7 +421,7 @@ def material(i):
     hacer, rough, metal, emis, plano = DEF_MAT[nombre]
     m = _mats[i] = bpy.data.materials.new(nombre)
     m.use_nodes = True
-    m.use_backface_culling = False
+    m.use_backface_culling = nombre in UNA_CARA
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
     p.inputs["Roughness"].default_value = rough
@@ -456,6 +458,8 @@ def material(i):
     if emis:
         p.inputs["Emission Color"].default_value = (*plano, 1)
         p.inputs["Emission Strength"].default_value = emis
+        if hacer and nombre in EMIS_TEX:
+            nt.links.new(mix.outputs[2], p.inputs["Emission Color"])
     return m
 
 
@@ -1064,7 +1068,7 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
         if n in mats:
             return mats[n][0]
         hacer, rough, metal, emis, plano = DEF_MAT[n]
-        g = {"name": n, "doubleSided": True, "pbrMetallicRoughness": {"roughnessFactor": rough, "metallicFactor": metal}}
+        g = {"name": n, "doubleSided": n not in UNA_CARA, "pbrMetallicRoughness": {"roughnessFactor": rough, "metallicFactor": metal}}
         tr = {"extensions": {"KHR_texture_transform": {"scale": [ruv[n], ruv[n]]}}}
         if hacer and n not in sin_fotos:
             col, nrm, *alfa = _textura(hacer)
@@ -1098,7 +1102,8 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
             fila["n"][:, :3] = np.round(no[c] * 127)
             if ruv[n] <= 1:  # one picture, not tiles: glTF counts v from its top
                 q[:, 1] = 1 - q[:, 1]
-            assert np.ptp(q[:, 1]) > 1e-3, f"{n}: its picture is squashed flat"
+            # (a flat colour has no picture to squash: its faces may come without UVs)
+            assert DEF_MAT[n][0] is None or np.ptp(q[:, 1]) > 1e-3, f"{n}: its picture is squashed flat ({nombre})"
             fila["t"] = np.round(q.clip(0, 1) * 65535)
             fila["c"] = np.round(col[c].clip(0, 1) * 255)
             _, primero, inv = np.unique(fila.view("V20").ravel(), return_index=True, return_inverse=True)

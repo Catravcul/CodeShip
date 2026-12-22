@@ -112,6 +112,30 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
   cúpula (`en_capsula`): su corteza es sólida en el plano.
 - Una puerta de cúpula centrada en una costura choca con la costilla: abrir todos los paños que toca el ancho del puente.
 
+## Vista a vista, diez vueltas (la Matriz, 2026-12-22)
+
+- El material `luz` brilla naranja fijo: un papel blanco o un cielo de fondo hechos con él salen naranjas. Para fondos de
+  una vista, materiales de emisión propios en el script (`fondo_de_corte`); `color` es difuso liso.
+- En un corte visto un poco desde arriba, el plano que recorta la cámara está inclinado: la máscara de papel que tapa lo de
+  debajo del suelo debe seguir esa inclinación, y el contorno del corte va medio metro detrás del plano o se recorta.
+- `en_sitio(m, p, a)`: `a` es hacia dónde mira el FRENTE de la pieza. Unos estantes de canto son este error.
+- Las luces puntuales en EEVEE por CPU multiplican el tiempo (de 1 a más de 10 minutos): la luz cálida de una sala se da con
+  el color del mundo.
+- Un material de color liso puede venir sin UV: `escribir_glb` solo exige UV no aplastadas a los que llevan textura.
+- Los balaustres al pie de una escalera cierran su entrada en el plano (son sólidos entre 0,5 y 1,6 m): la baranda empieza
+  dos postes después.
+- Lo que se planta en una sala cambia por dónde se anda: tras mover muebles, `exportar` y `npx vitest run
+  src/modules/lengai` (la prueba de subir andando nombra el punto donde se para; con él y el centro de la sala se saca qué
+  mueble es).
+- La caja de una sala (`medio`, `semi`) puede dar un suelo a 1e-14 del cero por redondeo: `SalaInterior.piso` lo toma por 0.
+- Una franja de lámina muy apaisada (3,8:1) con lente de 16 mm solo ve 14° arriba y abajo: el suelo aparece a 5 m del ojo y
+  un arco de 4 m, a 10. Lo que la lámina enseña entero tiene que estar a esa distancia, y los arcos, bajos (3,8 m).
+- Si la lámina dibuja amplia una sala que en el edificio es pequeña, la sala de dentro se hace aparte y más ancha, con sus
+  muebles donde en el edificio pero más lejos del centro (`ANCHA`), y `origen.ancha` lleva así a su gente: el grupo de la
+  gente se estira en el suelo y cada persona se encoge lo mismo (solo gira en vertical, así que le queda su anchura).
+- Con luz de mundo uniforme el color liso no tiene sombra: los pilares se leen por líneas de otro tono (fustes, nervios),
+  no por relieve. La madera con textura (`madera`) sale naranja oscuro con nudos: para el dorado de las láminas, color liso.
+
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 
 Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra
@@ -143,6 +167,39 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 | Un pase largo mezcló versiones del código | Cada sala lee el script al arrancar y se parcheó a mitad del lote | Tras el último parche, un pase entero nuevo antes de la revisión final |
 | El exterior salía lavado al subir la luz del cielo | El mundo ilumina todo por igual | Película transparente sobre blanco, mundo cálido y bajo, y el sol fuerte y cálido |
 
+## Exterior de una lámina de vistas (las Residencias, N2, 2026-12-22)
+
+- Si la lámina dibuja vistas en perspectiva (laterales, 3/4), no se adivina la cámara: se miden en el recorte el pie de cada
+  tronco, la cima de cada copa y dos o tres piezas sueltas (cascada, hojas), y se ajustan ojo, blanco y lente por mínimos
+  cuadrados (`scipy.optimize.least_squares`, proyección de cámara con sensor de 36 mm). Si el dibujo no es coherente (IA), se
+  fija la altura del ojo a la que se ven las cubiertas de canto y se vuelve a ajustar el resto.
+- Las vistas ortográficas a lo largo de y (frente, espalda) no ven la profundidad: mover las copas al norte para destapar las
+  cúpulas en la planta no cambia esas dos.
+- La sala pintada tras el cristal (ficción del interior): panorama «rollo» de Cycles de la sala de verdad desde su centro
+  a 1,3 m, en una concha que mira hacia dentro (`UNA_CARA`, emisiva con su textura: `EMIS_TEX`), solo hasta la altura de
+  las paredes. Ponla en `BLANDO`: si no, el plano la toma por pared y la vivienda queda cerrada.
+- Escalera escondida en las raíces: núcleo delgado hasta 4 m por encima de la cubierta de llegada, las patas más finas
+  arriba, y un hueco sin patas (por su ángulo, sin azar) donde llega la escalera y sale la siguiente.
+- Sobre cada cubierta, nada entre la rodilla y la cabeza: ni ramas de la copa (que salgan 3,8 m por encima), ni muebles
+  donde sale o llega una escalera, ni caracoles anchos que dejen sin paso hasta las cúpulas del borde.
+
+## Láminas de pieza tipo: puente y cubierta (el Centro de Convivencia, 2026-12-22)
+
+- Una lámina de «pieza tipo» (S08 puente, S09 cubierta) se modela como una función con parámetros (`puente_tipo`,
+  `cubierta_tipo`) y un grupo aparte solo para pintarla (`TIPOS`, fuera del modelo del juego); el edificio llama a la misma
+  función con sus medidas. Así la revisión contra la lámina y el edificio no se separan.
+- Sus vistas son ortográficas con los metros que abarca el recorte (último número de `VISTAS`). La vista desde abajo
+  necesita la cámara volteada y esconder el suelo del estudio, o solo se ve el suelo.
+- Un alzado de extremo de una pieza larga se pinta cortando una rebanada (`clip_start`/`clip_end`); lo que cruce el
+  corte se ve seccionado, así que la rebanada debe abarcar la pila entera.
+- La membrana con material de vidrio se transparenta sobre fondo blanco y deja ver la estructura: los pétalos van con
+  color liso. Un pétalo necesita su ancho en metros sobre el disco, no un ángulo fijo, o se monta con el vecino cerca
+  del cubo.
+- En el puente, los arcos de la lámina bajan casi hasta el suelo (flecha de unas tres cuartas partes de la altura) y hay
+  media pila en cada rellano: con arcos rebajados parece una pasarela.
+- Una sala nueva con sus muebles contra el borde mira al centro con `hacia_centro(p)`; sumar π enseña la espalda.
+- Los ayudantes que cambian de carpeta (`cd` al repositorio) necesitan la carpeta de salida absoluta.
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los
@@ -156,3 +213,9 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 - El corredor sin npm no comprueba tipos. Lo hace el trabajo «comprobaciones» del CI: míralo después de subir. Los de «experiencia»
   se cancelan cada vez que entra otra subida.
 - Borra `tools/blender/__pycache__` antes de guardar los cambios.
+- **Luz en las vistas de sala sin pagar sombras**: luces puntuales sin sombra (`luces_de_sala`) dan relieve y brillo a
+  la madera de color liso por nada de tiempo; con sombra, cada vista tarda minutos más. A 150 W van bien; a 900 se quema.
+- **La sala que se pinta no es siempre la que se juega**: la vista levanta solo el grupo de la sala, pero el modo `salas`
+  metía además la madera del árbol que cruza la cúpula. Tras tocar una cúpula por dentro (`por_dentro`), entra en el juego
+  y mira arriba antes de darla por buena.
+- En `VISTAS`, una vista en perspectiva lleva primero **adónde mira** y luego **el ojo**.

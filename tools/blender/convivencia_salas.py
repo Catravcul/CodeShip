@@ -146,7 +146,7 @@ def hacia_centro(p):
 # ── The shell ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 MAD_C = (0.97, 0.88, 0.76)     # the tint over the timber texture: the sheets' pale honey of posts, beams and frames
-MAD_P = (0.8, 0.64, 0.47)    # the plank walls, a little darker
+MAD_P = (0.74, 0.56, 0.4)    # the plank walls, a little darker
 MAD_S = (1.0, 0.93, 0.8)      # the floor planks
 ZV = 0.6                      # a window's sill
 FONDO = 0.22                  # how far a niche sinks into the wall
@@ -488,7 +488,7 @@ def suelo(m, flor=(2.0, True), cuello_=True):
         corte = -x1 + m.rng.uniform(0.6, 2.4)
         while x < x2 - 1e-6:
             xb = min(x2, corte)
-            col = m.var(MAD_S, 0.045)
+            col = m.var(tuple(c * f for c, f in zip(MAD_S, (1.0, 0.86, 0.72))) if JARDIN else MAD_S, 0.045)  # the gardens' decks are orange (S07)
             u0 = m.rng.uniform(0, 3)
             m.add([(x, y, 0.002), (xb, y, 0.002), (xb, y1, 0.002), (x, y1, 0.002)], [(0, 1, 2, 3)], TABLA, col,
                   [[(y * 0.9 + k * 0.37, x / 1.6 + u0), (y * 0.9 + k * 0.37, xb / 1.6 + u0), (y1 * 0.9 + k * 0.37, xb / 1.6 + u0), (y1 * 0.9 + k * 0.37, x / 1.6 + u0)]], fija=True)
@@ -497,6 +497,11 @@ def suelo(m, flor=(2.0, True), cuello_=True):
             x, corte = xb, xb + m.rng.uniform(2.0, 3.4)
         m.add([(-x1, y - 0.007, 0.004), (x2, y - 0.007, 0.004), (x2, y + 0.007, 0.004), (-x1, y + 0.007, 0.004)], [(0, 1, 2, 3)], COLOR, (0.6, 0.43, 0.27), fija=True)
         y, k = y1, k + 1
+    if JARDIN:  # the deck's honey kerb with its blocks (S07 «suelo»)
+        tubo(m, [E(t, 0.985, 0.05) for t in range(17, 344, 3)], 0.12, COLOR, 6, col=(1.0, 0.8, 0.5))
+        for t in range(40, 340, 40):
+            p = E(t, 0.985, 0.08)
+            caja(m, p, (0.44, 0.44, 0.22), COLOR, (1.0, 0.72, 0.34), M=giro(hacia_centro(p), p) @ Matrix.Translation(-p))
     flor_suelo(m, *(flor if isinstance(flor, tuple) else (flor, True)))
 
 
@@ -519,6 +524,12 @@ def flor_suelo(m, r=2.0, lleno=True, c=(0, 0)):
     c = Vector((*c, 0.008))
     if lleno:
         torno(m, c - Z * 0.002, [(0.01, 0), (r + 0.15, 0), (r + 0.15, 0.002)], 48, COLOR, (0.9, 0.69, 0.45))
+    if JARDIN:  # the gardens' sheets: eight pointed petals in gold lines, no ring
+        for pet in petalos(0.1, r, r * 0.24, k=14):
+            tubo(m, [c + Z * 0.006 + p for p in pet], 0.02, LUZ, 4, col=ORO_L, cerrado=True)
+        for pet in petalos(0.1, r * 0.62, r * 0.17, giro_=math.pi / 8, k=14):  # the second, inner layer
+            tubo(m, [c + Z * 0.006 + p for p in pet], 0.016, LUZ, 4, col=ORO_L, cerrado=True)
+        return
     for pet in petalos(0.2, r, r * 0.17) if lleno else petalos(0.1, r, r * 0.3, k=14, punta=False):
         if lleno:
             m.add([c + Z * 0.004 + p for p in pet], [tuple(range(len(pet)))], COLOR, (0.93, 0.77, 0.58), fija=True)
@@ -563,16 +574,22 @@ def techo(m, alto, abierto=False):
         f = TAU * j / 8
         tubo(m, [sobre(Vector((math.cos(f) * A * r, math.sin(f) * B * r, 0)), 0.06) for r in (0.15, 0.5, 0.85)], 0.018, LUZ, 3, col=ORO_L)
         if abierto:
-            for q in pts[::3]:
-                ramo(m, q + Z * 0.1, (0, 0, 1), 0.5, mat=FOLLAJE, col=m.var((0.8, 1.0, 0.5), 0.1))
-                if m.rng.random() < 0.4:
+            for q in pts[::2]:
+                for _ in range(2):
+                    ramo(m, q + Z * 0.12 + Vector((m.rng.uniform(-0.25, 0.25), m.rng.uniform(-0.25, 0.25), 0)), (m.rng.uniform(-0.3, 0.3), m.rng.uniform(-0.3, 0.3), 1), 0.55, mat=FOLLAJE, col=m.var((0.8, 1.0, 0.5), 0.1))
+                if m.rng.random() < 0.12:
                     ramo(m, q - Z * 0.2, (m.rng.uniform(-1, 1), 0.3, -1), 0.4, mat=GLICINA, col=(0.85, 0.7, 1.0))
     tubo(m, [sobre(Vector((0.55 * math.cos(TAU * i / 16), 0.55 * math.sin(TAU * i / 16), 0)), 0.06) for i in range(16)], 0.08, COLOR, 6, cerrado=True, col=MIEL)
     bola(m, sobre(Vector((0, 0, 0)), 0.15), 0.35, 12, 6, mat=LUZ, col=ORO_L)
     # the ring of the rim under the dome
-    palo(m, [E(t, 0.97, alto + 0.5) for t in range(0, 360, 5)], 0.3, 6, MAD_C, cerrado=True)
+    palo(m, [E(t, 0.97, alto + 0.5) for t in range(0, 360, 5)], 0.16 if abierto else 0.3, 6, MAD_C, cerrado=True)
+    if abierto:
+        for t in range(0, 360, 6):
+            ramo(m, E(t, 0.97, alto + 0.68), (m.rng.uniform(-0.3, 0.3), m.rng.uniform(-0.3, 0.3), 1), 0.55, mat=FOLLAJE, col=m.var((0.8, 1.0, 0.5), 0.1))
+        for t in range(0, 360, 45):
+            caja(m, E(t + 22, 0.97, alto + 0.5), (0.5, 0.5, 0.4), TABLA, MAD_C)
     if not abierto:
-        tubo(m, [E(t, 0.91, alto + 0.42) for t in range(0, 360, 5)], 0.035, LUZ, 4, cerrado=True, col=ORO_L)
+        tubo(m, [E(t, 0.91, alto + 0.42) for t in range(0, 360, 5)], 0.05, LUZ, 4, cerrado=True, col=ORO_L)
         x0, x1, y = E(17).x - 0.3, CUELLO[0] - 0.3, CUELLO[1] + GROSOR * 0.5  # the neck's own strip of membrane
         m.add([Vector((x0, -y, alto + 0.46)), Vector((x0, y, alto + 0.46)), Vector((x1, y, alto + 0.46)), Vector((x1, -y, alto + 0.46))], [(0, 1, 2, 3)], COLOR, TECHO_BORDE, fija=True)
         viga(m, Vector((x1, -y, alto + 0.24)), Vector((x1, y, alto + 0.24)), 0.5, 0.48, mat=TABLA, col=MAD_C, testa=False)
@@ -2016,15 +2033,17 @@ def r23_degustacion(m):
 # ── S07 gardens: open terraces (no walls, no roof: a railing, a pergola of flower ribs, planters) ────────────────────
 
 
-def baranda(m, t0, t1, d=0.1, alto=1.0):
+def baranda(m, t0, t1, d=0.1, alto=0.86):
     """The garden railing: a kerb, a run of little arches between balusters and a thick top rail."""
     n = 5
     pts = [dentro(t0 + (t1 - t0) * i / (n * 6), d) for i in range(n * 6 + 1)]
     palo(m, [p + Z * alto for p in pts], 0.1, 6, m.var(MAD_C, 0.03))
     palo(m, [p + Z * 0.1 for p in pts], 0.1, 6, m.var(MAD_C, 0.03))
+    for a, b in zip(pts, pts[1:]):  # the solid parapet behind the little arches
+        m.add([a + Z * 0.1, b + Z * 0.1, b + Z * alto, a + Z * alto], [(0, 1, 2, 3), (3, 2, 1, 0)], TABLA, m.var(tuple(c * 0.8 for c in MAD_P), 0.03), fija=True)
     for k in range(n):
         seg = pts[k * 6:(k + 1) * 6 + 1]
-        palo(m, [q + Z * (0.18 + 0.62 * math.sin(math.pi * i / 6) ** 0.8) for i, q in enumerate(seg)], 0.045, 5, MAD_C)
+        palo(m, [q + Z * (0.18 + (alto - 0.38) * math.sin(math.pi * i / 6) ** 0.8) for i, q in enumerate(seg)], 0.045, 5, MAD_C)
         palo(m, [seg[0] + Z * 0.1, seg[0] + Z * alto], 0.05, 5, MAD_C)
     if m.rng.random() < 0.8:
         musgo_en(m, [p + Z * alto for p in pts[4:12]], 0.1, 2, hacia=Vector((0, 0, 1)))
@@ -2033,13 +2052,13 @@ def baranda(m, t0, t1, d=0.1, alto=1.0):
 def farol_poste(m, t, d=0.1):
     """A railing post with its square lantern on top."""
     p = dentro(t, d)
-    caja(m, p + Z * 0.6, (0.4, 0.4, 1.2), TABLA, m.var(MAD_C, 0.03))
-    caja(m, p + Z * 1.24, (0.48, 0.48, 0.08), TABLA, MAD_C)
-    caja(m, p + Z * 1.5, (0.3, 0.3, 0.44), LUZ, (1.0, 0.82, 0.45))
+    caja(m, p + Z * 0.52, (0.42, 0.42, 1.04), TABLA, m.var(MAD_C, 0.03))
+    caja(m, p + Z * 1.08, (0.52, 0.52, 0.08), TABLA, MAD_C)
+    caja(m, p + Z * 1.35, (0.42, 0.42, 0.46), LUZ, (1.0, 0.84, 0.42))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            caja(m, p + Vector((sx * 0.16, sy * 0.16, 1.5)), (0.05, 0.05, 0.46), TABLA, MAD_C)
-    caja(m, p + Z * 1.76, (0.46, 0.46, 0.1), TABLA, MAD_C)
+            caja(m, p + Vector((sx * 0.2, sy * 0.2, 1.35)), (0.06, 0.06, 0.48), TABLA, MAD_C)
+    caja(m, p + Z * 1.62, (0.52, 0.52, 0.1), TABLA, MAD_C)
 
 
 def jardinera(m, t0, t1, d=0.8, que=0):
@@ -2090,20 +2109,24 @@ def pergola(m, t0, t1, alto=3.6):
 def terraza(m, techo_=False):
     """The garden shell: the same oval deck, a railing with lantern posts instead of walls, tall rooted legs with
     arches between them round its rim, and under it the trunk whose ribs fan out (S07 «estructura inferior»)."""
-    suelo(m, flor=(3.3, False))
+    suelo(m, flor=FLORES.get(SALA, (3.3, False)))
     palo(m, [Vector((0.3, 0, z)) for z in (-0.3, -0.9, -1.7, -2.5)], lambda f: 0.75 - 0.35 * math.sin(math.pi * min(1, f * 1.4)) ** 0.7, 12, MAD_C)
     patas = (30, 90, 150, 210, 270, 330)
     for k, t in enumerate(patas):
         pie = E(t) + normal(t) * 0.1
-        leg = [pie - Z * 0.3, pie - Z * 1.1, pie - Z * 1.9, pie - Z * 2.5]
-        rl = lambda f: 0.5 - 0.24 * math.sin(math.pi * min(1.0, f * 1.25)) ** 0.8
+        leg = [pie - Z * 0.3, pie - Z * 1.0, pie - Z * 1.7, pie - Z * 2.2]
+        rl = lambda f: 0.62 - 0.26 * math.sin(math.pi * min(1.0, f * 1.25)) ** 0.8
         palo(m, leg, rl, 10, m.var(MAD_C, 0.04))
         musgo_en(m, leg, rl, 4, hacia=normal(t))
-        tubo(m, [pie + polar(0.42, TAU * i / 14, -2.35) for i in range(14)], 0.045, LUZ, 4, col=ORO_L, cerrado=True)
+        tubo(m, [pie + polar(0.52, TAU * i / 14, -2.02) for i in range(14)], 0.05, LUZ, 4, col=ORO_L, cerrado=True)
         t2 = patas[(k + 1) % 6] + (360 if k == 5 else 0)
-        arco = [E(t + (t2 - t) * i / 12) + normal(t + (t2 - t) * i / 12) * 0.1 - Z * (0.42 + 1.3 * (abs(2 * i / 12 - 1) ** 2.2)) for i in range(13)]
-        palo(m, arco, lambda f: 0.2 + 0.14 * abs(2 * f - 1) ** 2, 8, m.var(MAD_C, 0.04))
+        arco = [E(t + (t2 - t) * i / 12) + normal(t + (t2 - t) * i / 12) * 0.1 - Z * (0.5 + 1.2 * (abs(2 * i / 12 - 1) ** 2.2)) for i in range(13)]
+        palo(m, arco, lambda f: 0.27 + 0.16 * abs(2 * f - 1) ** 2, 8, m.var(MAD_C, 0.04))
         musgo_en(m, arco[4:9], 0.22, 2, hacia=normal(t + (t2 - t) / 2))
+        for q0, q1 in zip(arco, arco[1:]):  # the spandrel up to the deck
+            m.add([q0, q1, Vector((q1.x, q1.y, -0.42)), Vector((q0.x, q0.y, -0.42))], [(0, 1, 2, 3), (3, 2, 1, 0)], TABLA, m.var(MAD_C, 0.04), fija=True)
+        bola(m, arco[6] - Z * 0.2, 0.13, 8, 5, mat=LUZ, col=(1.0, 0.7, 0.25))
+        caja(m, pie - Z * 2.12, (1.0, 1.0, 0.24), LUZ, (1.0, 0.72, 0.26))
         base = Vector((0.3, 0, -1.8)) + Vector((pie.x - 0.3, pie.y, 0)).normalized() * 0.45  # the rib from the trunk
         palo(m, curva(base, Vector((pie.x * 0.4, pie.y * 0.4, -0.5)), dentro(t, 0.6) - Z * 0.4), lambda f: 0.26 - 0.1 * f, 8, m.var(MAD_C, 0.04))
     for t0, t1, tipo in BAHIAS:
@@ -2216,12 +2239,201 @@ def suave_abierto(pts, n=3):
 
 # Every room: its sheet, how to furnish it, its shell (sala: walls and the flower ceiling; jardin: open terrace) and its
 # back niches (see bahias).
+# ── S07-R03 huerto comunitario elevado ─────────────────────────────────────────────────────
+
+
+def cultivo(m, p, que):
+    """One plant of a kitchen-garden bed at p: lettuce, tomato on its cane, purple cabbage, chard, climbers on a trellis."""
+    p = Vector(p)
+    if que == "lechuga":
+        for k in range(7):
+            f = TAU * k / 7 + m.rng.random()
+            ramo(m, p + polar(0.12, f, 0.12), polar(1, f, 0.9), 0.42, mat=FOLLAJE, col=m.var((0.8, 1.0, 0.45), 0.08))
+    elif que == "col":  # a small purple head, purple leaves round it and a ruff of green ones
+        bola(m, p + Z * 0.14, (0.1, 0.09), 8, 5, mat=COLOR, col=m.var((0.52, 0.22, 0.55), 0.06))
+        for k in range(5):
+            f = TAU * k / 5 + m.rng.random()
+            ramo(m, p + polar(0.13, f, 0.16), polar(1, f, 1.2), 0.2, mat=FOLLAJE, col=m.var((1.0, 0.45, 1.0), 0.06))
+            ramo(m, p + polar(0.22, f + 0.6, 0.14), polar(1, f + 0.6, 0.7), 0.3, mat=FOLLAJE, col=m.var((0.7, 1.0, 0.5), 0.08))
+    elif que == "acelga":
+        for k in range(6):
+            f = TAU * k / 6 + m.rng.random()
+            tubo(m, [p, p + polar(0.08, f, 0.3)], 0.012, COLOR, 3, col=(0.85, 0.25, 0.3))
+            ramo(m, p + polar(0.12, f, 0.4), polar(1, f, 1.6), 0.4, mat=FOLLAJE, col=m.var((0.6, 0.95, 0.45), 0.08))
+    elif que == "tomate":
+        tubo(m, [p, p + Z * 1.05], 0.018, COLOR, 4, col=(0.8, 0.6, 0.36))
+        for k in range(7):
+            f, z = TAU * k / 7 + m.rng.random(), 0.25 + 0.11 * k
+            ramo(m, p + polar(0.16, f, z), polar(1, f, 0.8), 0.4, mat=FOLLAJE, col=m.var((0.65, 1.0, 0.45), 0.08))
+            if k % 3 != 1:
+                bola(m, p + polar(0.2, f + 0.8, z - 0.05), 0.1, 6, 4, mat=COLOR, col=m.var((0.92, 0.2, 0.12), 0.06))
+    else:  # trepadora: three canes tied at the top, leaves up them, a few purple flowers
+        for k in range(3):
+            tubo(m, [p + polar(0.22, TAU * k / 3, 0), p + Z * 1.7], 0.016, COLOR, 4, col=(0.8, 0.6, 0.36))
+        for k in range(12):
+            f, z = m.rng.random() * TAU, m.rng.uniform(0.2, 1.6)
+            ramo(m, p + polar(0.24 * (1 - z / 1.9), f, z), polar(1, f, 0.6), 0.42, mat=FOLLAJE, col=m.var((0.7, 1.0, 0.45), 0.08))
+        for k in range(3):
+            ramo(m, p + polar(0.12, m.rng.random() * TAU, m.rng.uniform(0.8, 1.5)), polar(1, m.rng.random() * TAU, 0.3), 0.2, mat=GLICINA, col=(0.85, 0.7, 1.0))
+
+
+def bancal(m, eje, ancho=1.0, alto=0.55, cultivos=("lechuga",), filas=2):
+    """A curved raised bed along a centre line (S07-R03): honey plank walls with a pale rim, dark soil, its crops in
+    rows; the crops change along it in the order given."""
+    eje = [Vector(q) for q in eje]
+    n = len(eje) - 1
+    lados = []
+    for i, q in enumerate(eje):
+        d = (eje[min(i + 1, n)] - eje[max(i - 1, 0)]).normalized()
+        l = Vector((-d.y, d.x, 0))
+        w = ancho / 2 * (0.5 + 0.5 * min(1.0, 4.0 * min(i, n - i) / n) ** 0.5)  # rounded ends
+        lados.append((q - l * w, q + l * w))
+    cara = lambda ps, mat, col: m.add(ps, [(0, 1, 2, 3), (3, 2, 1, 0)], mat, col, fija=True)
+    for (a0, a1), (b0, b1) in zip(lados, lados[1:]):
+        cara([a0, b0, b0 + Z * alto, a0 + Z * alto], TABLA, m.var(MAD_P, 0.04))
+        cara([a1, b1, b1 + Z * alto, a1 + Z * alto], TABLA, m.var(MAD_P, 0.04))
+        cara([a0 + Z * (alto - 0.05), b0 + Z * (alto - 0.05), b1 + Z * (alto - 0.05), a1 + Z * (alto - 0.05)], COLOR, m.var((0.3, 0.2, 0.13), 0.03))
+    for a0, a1 in (lados[0], lados[-1]):
+        cara([a0, a1, a1 + Z * alto, a0 + Z * alto], TABLA, m.var(MAD_P, 0.04))
+    borde = [a + Z * alto for a, _ in lados] + [b + Z * alto for _, b in lados[::-1]]
+    palo(m, borde, 0.1, 6, m.var(MAD_C, 0.03), cerrado=True)
+    for (a0, a1), (b0, b1) in zip(lados, lados[1:]):  # the rim's flat top, a hand wide
+        for a, b, a_, b_ in ((a0, b0, a1, b1), (a1, b1, a0, b0)):
+            ia, ib = a + (a_ - a).normalized() * 0.17, b + (b_ - b).normalized() * 0.17
+            cara([a + Z * (alto + 0.02), b + Z * (alto + 0.02), ib + Z * (alto + 0.02), ia + Z * (alto + 0.02)], TABLA, m.var(MAD_C, 0.03))
+    palo(m, [q + Z * (alto * 0.45) for q in borde], 0.045, 5, m.var(MAD_C, 0.03), cerrado=True)
+    tubo(m, [a + Z * 0.04 for a, _ in lados], 0.02, LUZ, 3, col=ORO_L)
+    paso = 0.44
+    for i in range(n):
+        a, b = eje[i], eje[i + 1]
+        d = (b - a).normalized()
+        l = Vector((-d.y, d.x, 0))
+        que = cultivos[min(len(cultivos) - 1, i * len(cultivos) // n)]
+        w = (lados[i][1] - lados[i][0]).length / 2 - 0.24
+        for k in range(max(1, round((b - a).length / paso))):
+            q = a.lerp(b, (k + 0.5) / max(1, round((b - a).length / paso)))
+            for f in ([0.0] if w < 0.12 or filas == 1 else [-1.0, 1.0] if filas == 2 and que in ("trepadora", "tomate") else [-1.0, 0.0, 1.0]):
+                with en_sitio(m, q + l * (w * f) + Z * (alto - 0.05), 0.0, 1.3):  # the sheet draws them big
+                    cultivo(m, (0, 0, 0), que)
+
+
+def arcada_jardin(m, t0, t1, n, alto=3.0, d=0.15):
+    """The kitchen garden's pergola: a run of tall honey arches along the rim, a rail over them, vines and wisteria."""
+    ts = [t0 + (t1 - t0) * i / n for i in range(n + 1)]
+    for i, t in enumerate(ts):
+        q = dentro(t, d)
+        palo(m, [q + Z * 0.0, q + Z * 1.0, q + Z * (alto - 1.0)], lambda f: 0.24 - 0.06 * f, 8, m.var(MAD_C, 0.03))
+        if i == n:
+            break
+        arco = [dentro(t + (ts[i + 1] - t) * k / 12, d) + Z * (alto - 1.0 + 1.0 * math.sin(math.pi * k / 12) ** 0.6) for k in range(13)]
+        palo(m, arco, 0.19, 8, m.var(MAD_C, 0.03))
+        palo(m, [q2 - Z * 0.28 * math.sin(math.pi * k / 12) for k, q2 in enumerate(arco)][2:11], 0.05, 5, MAD_C)
+        for k in range(1, 12):
+            if k % 2 == 0:
+                mata(m, arco[k] + Z * 0.16, (0.45, 0.45, 0.3), 8, 0.5)
+            if k % 4 == 1:
+                for j in range(1, 3):  # leaves hanging from the arch
+                    ramo(m, arco[k] - Z * (0.25 * j) + Vector((m.rng.uniform(-0.15, 0.15), m.rng.uniform(-0.15, 0.15), 0)), (m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.3), 0.4, mat=FOLLAJE, col=m.var((0.75, 1.0, 0.45), 0.1))
+        if i % 3 == 1:
+            for k in range(8):
+                q2 = arco[m.rng.randrange(3, 10)]
+                for j in range(4):
+                    ramo(m, q2 - Z * (0.2 + 0.22 * j) + Vector((m.rng.uniform(-0.1, 0.1), m.rng.uniform(-0.1, 0.1), 0)), (m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.2), 0.28 * (1 - j * 0.12), mat=GLICINA, col=m.var((0.85, 0.7, 1.0), 0.1))
+        # a rib from the arch's crown inwards, as the sheet's pergola leans over the beds
+        c0 = arco[6]
+        c1 = dentro(t + (ts[i + 1] - t) / 2, d + 1.5) + Z * (alto + 0.25)
+        palo(m, curva(c0, c0.lerp(c1, 0.5) + Z * 0.25, c1, 6), 0.08, 5, MAD_C)
+        mata(m, c1, (0.55, 0.55, 0.34), 10, 0.5)
+        mata(m, c0.lerp(c1, 0.5) + Z * 0.2, (0.5, 0.5, 0.3), 8, 0.5)
+
+
+def armario_herramientas(m, p, a, w=1.7, h=2.5):
+    """The tool cupboard (S07-R03): an arched honey niche with a rail of spades, a fork, a rake and a hoe."""
+    with en_sitio(m, p, a):
+        caja(m, (0, 0.2, h / 2), (w, 0.12, h), TABLA, MAD_P)
+        for sx in (-1, 1):
+            caja(m, (sx * (w / 2 - 0.08), 0, h / 2 - 0.2), (0.16, 0.5, h - 0.4), TABLA, MAD_C)
+        arco = [(w / 2 * math.cos(math.pi * i / 12) * 0.92, 0.0, h - 0.5 + 0.5 * math.sin(math.pi * i / 12)) for i in range(13)]
+        palo(m, [Vector(q) for q in arco], 0.11, 7, MAD_C)
+        tubo(m, [Vector((x * 0.86, -0.06, z - 0.12)) for x, _, z in arco], 0.025, LUZ, 4, col=ORO_L)
+        caja(m, (0, 0.1, 1.75), (w - 0.4, 0.06, 0.07), COLOR, (0.8, 0.55, 0.32))
+        caja(m, (0, 0.0, 0.05), (w, 0.5, 0.1), TABLA, MAD_C)
+        for k, x in enumerate((-0.48, -0.16, 0.16, 0.48)):
+            tubo(m, [(x, 0.06, 0.75), (x, 0.06, 1.85)], 0.022, COLOR, 5, col=(0.85, 0.62, 0.38))
+            if k == 0:  # spade
+                caja(m, (x, 0.06, 0.55), (0.2, 0.02, 0.36), METAL, (0.75, 0.76, 0.78))
+            elif k == 1:  # fork
+                for dx in (-0.07, 0.0, 0.07):
+                    tubo(m, [(x + dx, 0.06, 0.75), (x + dx, 0.06, 0.42)], 0.012, METAL, 4, col=(0.75, 0.76, 0.78))
+                caja(m, (x, 0.06, 0.75), (0.18, 0.02, 0.03), METAL, (0.75, 0.76, 0.78))
+            elif k == 2:  # rake
+                caja(m, (x, 0.06, 0.72), (0.3, 0.02, 0.03), METAL, (0.75, 0.76, 0.78))
+                for j in range(6):
+                    tubo(m, [(x - 0.13 + 0.052 * j, 0.06, 0.72), (x - 0.13 + 0.052 * j, 0.04, 0.62)], 0.008, METAL, 3, col=(0.75, 0.76, 0.78))
+            else:  # hoe
+                caja(m, (x + 0.05, 0.06, 0.72), (0.16, 0.02, 0.1), METAL, (0.75, 0.76, 0.78))
+
+
+def semillero(m, p, a, w=2.3, d=1.05, luz=True):
+    """The seedling table (S07-R03): a honey table of trays of sprouts under a light bar on two hoops."""
+    with en_sitio(m, p, a):
+        caja(m, (0, 0, 0.72), (w, d, 0.1), TABLA, MAD_C)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                caja(m, (sx * (w / 2 - 0.1), sy * (d / 2 - 0.1), 0.34), (0.12, 0.12, 0.68), TABLA, MAD_C)
+        caja(m, (0, 0, 0.25), (w - 0.25, d - 0.2, 0.05), TABLA, MAD_P)
+        for k in range(4):
+            x = -w / 2 + 0.3 + (w - 0.6) * k / 3
+            caja(m, (x, 0, 0.8), (0.44, d - 0.22, 0.07), COLOR, (0.4, 0.3, 0.22))
+            for j in range(10):
+                ramo(m, (x + m.rng.uniform(-0.15, 0.15), -(d - 0.4) / 2 + (d - 0.4) * j / 9, 0.92), (m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), 1), 0.2, mat=FOLLAJE, col=m.var((0.75, 1.0, 0.45), 0.1))
+        if luz:
+            for sx in (-1, 1):
+                tubo(m, [(sx * (w / 2 - 0.06), sy * (d / 2 - 0.08), 0.77) for sy in (-1,)] + [(sx * (w / 2 - 0.06), -(d / 2 - 0.08), 1.25), (sx * (w / 2 - 0.06), 0, 1.4), (sx * (w / 2 - 0.06), d / 2 - 0.08, 1.25), (sx * (w / 2 - 0.06), d / 2 - 0.08, 0.77)], 0.02, METAL, 5, col=(0.8, 0.8, 0.82))
+            tubo(m, [(-w / 2 + 0.06, 0, 1.4), (w / 2 - 0.06, 0, 1.4)], 0.035, LUZ, 5, col=(1.0, 0.92, 0.7))
+
+
+def r33_huerto(m):
+    """S07-R03 — huerto comunitario elevado: three nested curved beds (climbers along the rim, lettuce and tomato, purple
+    cabbage), a seedling bed, the tool cupboard, shelves of pots and sacks, the sink, the seedling table, the pergola."""
+    # the outer bed along the rim from the back-left round the windows' end, with its climbers on canes
+    bancal(m, [dentro(t, 1.05) for t in range(98, 206, 6)], 1.35, 0.9, ("trepadora", "col", "lechuga", "trepadora", "acelga"))
+    # the middle bed, sweeping from the middle down to the left: lettuce, then tomatoes at its head
+    bancal(m, suave_abierto([Vector(v) for v in ((0.1, 0.5, 0), (-1.0, 0.45, 0), (-2.1, 0.1, 0), (-2.9, -0.6, 0), (-3.4, -1.4, 0))]), 1.25, 0.75, ("tomate", "col", "lechuga", "tomate", "lechuga"))
+    # the front bed along the rail: greens and purple cabbage
+    bancal(m, suave_abierto([Vector(v) for v in ((-2.6, -2.5, 0), (-1.4, -2.15, 0), (-0.1, -2.1, 0), (1.0, -2.45, 0), (1.7, -2.85, 0))]), 1.15, 0.65, ("lechuga", "col", "lechuga", "col", "acelga"))
+    # the long seedling bed at the back, with its two hoops
+    eje = [Vector((-0.3 + 0.33 * i, 2.85 - 0.05 * i, 0)) for i in range(8)]
+    bancal(m, eje, 0.95, 0.5, ("lechuga", "acelga"))
+    for q in (eje[1], eje[6]):
+        tubo(m, [q + Vector((0, -0.45, 0.5)), q + Vector((0, -0.34, 1.0)), q + Vector((0, 0, 1.12)), q + Vector((0, 0.34, 1.0)), q + Vector((0, 0.45, 0.5))], 0.02, METAL, 5, col=(0.8, 0.8, 0.82))
+    # the service corner by the door: tools, shelves of pots, sacks, the sink
+    p = dentro(60, 0.7)
+    armario_herramientas(m, p, hacia_centro(p))
+    p = dentro(40, 0.65)
+    estante(m, p, hacia_centro(p), w=1.25, h=2.1, baldas=4, que="ceramica")
+    sacos(m, dentro(48, 1.35), 3)
+    p = dentro(23, 0.75)
+    with en_sitio(m, p, hacia_centro(p)):  # the sink: a honey cupboard, a steel top with two basins, taps, the purple towel
+        caja(m, (0, 0, 0.44), (1.6, 0.66, 0.88), TABLA, MAD_C)
+        caja(m, (0, 0, 0.9), (1.66, 0.7, 0.05), METAL, (0.78, 0.8, 0.82))
+        for sx in (-1, 1):
+            caja(m, (sx * 0.38, -0.02, 0.915), (0.6, 0.44, 0.03), COLOR, (0.5, 0.53, 0.56))
+            tubo(m, [(sx * 0.38, 0.26, 0.92), (sx * 0.38, 0.26, 1.28), (sx * 0.38, 0.08, 1.3), (sx * 0.38, 0.05, 1.18)], 0.025, METAL, 6, col=(0.8, 0.8, 0.82))
+            caja(m, (sx * 0.4, -0.335, 0.45), (0.7, 0.02, 0.7), TABLA, MAD_P)
+        caja(m, (-0.3, -0.36, 0.62), (0.26, 0.03, 0.42), TELA, MORADO)
+    semillero(m, (2.7, -1.5, 0), G(-96))
+    for t, e in ((86, 1.35), (77, 1.1), (312, 1.1)):
+        planta(m, dentro(t, 0.8), e)
+    arcada_jardin(m, 22, 200, 8, 3.3)
+
+
 SALAS = {
     "S04-R01": (r01_pintura, "sala", 2), "S04-R02": (r02_ceramica, "sala", 2), "S04-R03": (r03_musica, "sala", 2),
     "S04-R04": (r04_danza, "sala", 5), "S04-R05": (r05_teatro, "sala", 4), "S05-R01": (r11_juegos, "sala", 3),
     "S05-R02": (r12_lectura, "sala", 4), "S05-R03": (r13_reuniones, "sala", 4), "S05-R04": (r14_meditacion, "sala", 3),
     "S06-R01": (r21_comedor, "sala", 6), "S06-R02": (r22_cocina, "sala", 1), "S06-R03": (r23_degustacion, "sala", 6),
-    "S07-R01": (r31_jardin, "jardin", 2), "S07-R02": (r32_sensorial, "jardin", 2),
+    "S07-R01": (r31_jardin, "jardin", 2), "S07-R02": (r32_sensorial, "jardin", 2), "S07-R03": (r33_huerto, "jardin", 2),
 }
 
 # The sheet's panels: (left, top, right, bottom) as fractions of its width and height.
@@ -2230,6 +2442,13 @@ PANELES = {
     "suelo": (0.532, 0.318, 0.757, 0.55), "estructura": (0.761, 0.318, 0.997, 0.55),
     "frontal": (0.004, 0.563, 0.27, 0.772), "posterior": (0.273, 0.563, 0.527, 0.772),
     "izquierda": (0.531, 0.563, 0.761, 0.772), "derecha": (0.765, 0.563, 0.998, 0.772),
+}
+# sheets laid out a little otherwise
+PANELES_SALA = {
+    "S07-R03": {"iso": (0.004, 0.058, 0.510, 0.553), "planta": (0.515, 0.058, 0.750, 0.314), "techo": (0.756, 0.058, 0.997, 0.314),
+                "suelo": (0.515, 0.316, 0.750, 0.553), "estructura": (0.756, 0.316, 0.997, 0.553),
+                "frontal": (0.004, 0.563, 0.256, 0.76), "posterior": (0.261, 0.563, 0.506, 0.76),
+                "izquierda": (0.511, 0.563, 0.750, 0.76), "derecha": (0.754, 0.563, 0.997, 0.76)},
 }
 # The sheets' four walls: «frontal» the back niches, «posterior» the front wall's storage niches, «izquierda» two
 # windows, «derecha» the door; three sheets draw them otherwise (PAREDES_SALA).
@@ -2252,7 +2471,7 @@ MONTAJE = {"iso": "corte", "planta": "entera", "frontal": "entera", "posterior":
 
 # rooms whose floor flower is not the usual 2 m inlay: (radius, filled); the S05 rooms draw only its gold lines
 FLORES = {"S04-R04": (2.7, False), "S04-R05": (2.3, False), "S05-R02": (2.7, False), "S05-R03": (2.7, False), "S05-R04": (2.7, False),
-          "S06-R01": (2.2, False), "S06-R02": (2.2, False), "S06-R03": (2.5, False)}
+          "S06-R01": (2.2, False), "S06-R02": (2.2, False), "S06-R03": (2.5, False), "S07-R03": (2.8, False)}
 FLOR_R = (2.0, False)
 JARDIN = False  # the room being built is an open garden: its sheet's elevations look at it from outside
 
@@ -2288,7 +2507,7 @@ def montar(sala, que):
         if que == "techo":
             pergola_techo(m)
         elif que == "suelo":
-            suelo(m, flor=(3.3, False))
+            suelo(m, flor=FLORES.get(SALA, (3.3, False)))
             if amueblar is r32_sensorial:
                 suelo_sensorial(m)
         else:
@@ -2468,7 +2687,7 @@ if __name__ == "__main__":
                     if MONTAJE[v] != que:
                         continue
                     estudio(v)
-                    pn = PANELES[v]
+                    pn = PANELES_SALA.get(sala, PANELES)[v]
                     ruta = os.path.join(salida, f"{sala}-{v}.png")
                     vista(v, ruta, (pn[2] - pn[0]) * W, (pn[3] - pn[1]) * Hh, px)
                     comparar(os.path.join(salida, f"{sala}-{v}-comparacion.jpg"), lam, pn, ruta)

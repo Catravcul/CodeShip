@@ -48,7 +48,8 @@ puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cám
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
-los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`).
+los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
+en el edificio, se hace aparte y más ancha con `origen.ancha` (las colgantes de la Matriz, `sala_colgante`).
 
 ## El bucle de revisión (Berón, 2026-12-21)
 
@@ -94,7 +95,7 @@ las banderas? ¿Qué está iluminado?
 | `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
 | `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
 | `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta los nueve planos de cada lámina (`PANELES`) con sus mismos encuadres y los pega debajo; `bahias(n)` reparte los nichos de cada sala, `MallaSala` da a los muebles la madera clara de las láminas, `almacen` llena la pared de delante. Es la plantilla para las salas de cualquier edificio |
-| `tools/blender/residencias_salas.py` | Las salas de las Residencias (dormitorio, comedor, huerto), también sueltas |
+| `tools/blender/residencias_salas.py` | Las salas de las Residencias (vivienda, vivienda grande, cocina, salón, baño, comedor, huerto), con la cámara de cada vista de su lámina (`VISTAS`), `exportar` y `obstaculos` |
 | `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |
@@ -139,6 +140,6 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | --- | --- | --- |
 | Centro de entrenamiento físico | Sabana | `tools/blender/centro_arbol.py` |
 | Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |
-| Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py` |
+| Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
-| Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (14 salas) |
+| Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (15 salas) |

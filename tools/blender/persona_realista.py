@@ -5037,8 +5037,8 @@ PERSONAS = {
                            ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0078), (0, -0.01, -0.0108)),
                            ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0026), (0, -0.008, 0.0085)),
                        ]),
-    "neo": dict(base="hombre", src="neo.jpg", headScale=1.20, robust=-0.0, armX=0.23, muscle=0.0, skin=0xe8bca0, eyes=0x2a1a10, eyeTex=True, eyeScale=0.98, eyeBack=0.0014, lidsOver=True,
-                       lowerFace=0.0100, gazeUp=1.0, smile=0.15, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.052, teethW=0.0325, mouthR=0.055, bagW=0.038, smileCurve=0.0, lipW=0.035, lipUp=0.0026, lipLo=0.0095, teethColor=0xeae4d8, lipColor=0x9a5552, lipAlpha=0.55,
+    "neo": dict(base="hombre", src="neo.jpg", headScale=1.24, robust=-0.0, armX=0.23, muscle=0.0, skin=0xe8bca0, eyes=0x2a1a10, eyeTex=True, eyeScale=0.98, eyeBack=0.0014, lidsOver=True,
+                       lowerFace=0.0, gazeUp=1.0, smile=0.15, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.052, teethW=0.0325, mouthR=0.055, bagW=0.038, smileCurve=0.0, lipW=0.035, lipUp=0.0026, lipLo=0.0095, teethColor=0xeae4d8, lipColor=0x9a5552, lipAlpha=0.55,
                        browColor=0x140f0c, browArch=0.40, browSlope=0.0040, browPeak=1.5, browY=0.0150, browThick=0.0024, browIn=0.0190, browOut=0.0610, browTail=0.0050, browNoise=0.2, browSoft=0.0018, browAlpha=0.6, lashW=0.0018,
                        irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, moustache=0.0, moustY=0.0120, goatee=0.0, goateeTop=0.020, goateeW=0.015, goateeLow=1.532, candado=None, beardColor=0x16110e,   earringColor=0xeef0f4, watch=0xc0c4c8, blush=0.25, blushColor=0xa85a48,
                        # short dark hair with volume, swept up and back off the forehead
@@ -5052,9 +5052,14 @@ PERSONAS = {
                        face=[
                            # a small child's round face: full cheeks, a small chin, a button nose, a small closed mouth
                            ("move", "cheek", (0.018, 0.03, 0.018), (0.0040, -0.0030, 0.0), (0.008, 0.012, -0.030)),
-                           ("move", "chin", (0.016, 0.02, 0.014), (0, 0.0010, 0.0050)),
+                           ("move", "chin", (0.022, 0.03, 0.018), (0, 0.0020, 0.0080)),
                            ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
-                           ("scale", "nose_tip", (0.014, 0.014, 0.014), (0.90, 0.85, 0.90)),
+                           ("scale", "nose_tip", (0.016, 0.016, 0.018), (0.88, 0.78, 0.72), (0, 0, 0.012)),
+                           ("move", "nose_tip", (0.012, 0.012, 0.010), (0, 0.0040, 0.0050)),
+                           ("move", "ala", (0.008, 0.012, 0.008), (-0.0010, 0.0020, 0.0040)),
+                           # a short lower face: mouth and chin come up, full round cheeks
+                           ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, 0.0016)),
+                           ("move", "cheek", (0.022, 0.03, 0.022), (0.0045, -0.0020, 0.0), (0.012, 0.020, -0.040)),
                            ("move", "bridge", (0.010, 0.02, 0.016), (0, 0.0030, 0)),
                            ("scale", "mouth", (0.040, 0.025, 0.016), (0.80, 1.0, 1.0)),
                            # no folds beside the nose nor bags under the eyes: smooth, full skin

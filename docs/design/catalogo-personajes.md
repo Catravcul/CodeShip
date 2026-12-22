@@ -298,4 +298,15 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Queda:** las gafas son redondas y en la foto son rectangulares; la camisa es de manga larga remangada y a rayas
   finas; el cinturón y el reloj.
 
+### Neo — primera versión (2026-12-22)
+
+- **Lleva:** niño pequeño de piel clara, cara redonda con cachetes llenos, nariz corta, ojos oscuros grandes, pelo
+  castaño oscuro con flequillo. Chaqueta beige con cremallera sobre camiseta roja y pantalón oscuro.
+- **Cabeza de niño:** headScale=1.24 agranda todo lo que hay por encima del cuello (cabeza, ojos, pelo) sobre el mismo
+  esqueleto; el sitio escala la figura entera por su altura. Sin pliegues junto a la nariz ni ojeras (fold=0, crow=0).
+- **De dónde sale:** de neo.jpg.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Ojo:** lowerFace negativo tuerce la boca hacia abajo; la cara corta se hace subiendo barbilla y nariz.
+- **Queda:** la boca es ancha para un niño; el cuerpo sigue teniendo hombros de adulto.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

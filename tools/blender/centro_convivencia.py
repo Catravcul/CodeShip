@@ -891,7 +891,10 @@ def g_agua(m):
 
 def g_puentes(m):
     for a, b, w, sube in PUENTES:
-        puente_tipo(m, *extremos(a, b), w, sube)
+        p, q = extremos(a, b)
+        # a steep one drops under the deck it leaves: no leafy arches or lantern posts there, they would come up through it
+        llano = abs(q.z - p.z) < 0.35 * math.hypot(q.x - p.x, q.y - p.y)
+        puente_tipo(m, p, q, w, sube, pergolas=(0.3, 0.68) if llano else (), faroles=llano)
 
 
 def g_escaleras(m):
@@ -992,13 +995,13 @@ def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=
     nivelar(m, b, (0, 1, 2))
 
 
-def baranda_arcos(m, pts, alto=0.95, cada=3):
+def baranda_arcos(m, pts, alto=0.95, cada=3, faroles=True):
     """S08's railing: a kerb, a run of little arches under a thick honey rail with a gold line, a lantern post every few."""
     tubo(m, [q + Z * alto for q in pts], 0.13, COLOR, 6, col=CANTO)
     tubo(m, [q + Z * (alto + 0.13) for q in pts], 0.03, LUZ, 3, col=DORADO)
     tubo(m, [q + Z * 0.14 for q in pts], 0.13, COLOR, 5, col=CANTO)
     for i, (a, b_) in enumerate(zip(pts, pts[1:] + [None])):
-        if i % cada == 0 or b_ is None:
+        if faroles and (i % cada == 0 or b_ is None):
             caja(m, a + Z * 0.62, (0.46, 0.46, 1.24), COLOR, m.var(CANTO, 0.04))
             caja(m, a + Z * 1.27, (0.56, 0.56, 0.1), COLOR, CANTO)
             caja(m, a + Z * 1.56, (0.46, 0.46, 0.5), LUZ, (1.0, 0.86, 0.42))
@@ -1029,10 +1032,11 @@ def pergola_paso(m, c, lado, u, w, alto=2.9):
             mata(m, q + u * (-0.55 + 0.55 * k) + Z * 0.12, (0.45, 0.45, 0.28), 6, 0.55)
 
 
-def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=0.0):
+def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=0.0, faroles=True):
     """S08's bridge from p to q: boards across between two honey girders with a gold line, the arched railing with its
     lantern posts, leafy arches over the walk, and under it tree piers (pilas) that open in a Y, an arch rib from pier to
-    pier; bajo, the ground the piers stand on (None: no piers, one arch from end to end); ese, an S-sway in plan."""
+    pier; bajo, the ground the piers stand on (None: no piers, one arch from end to end); ese, an S-sway in plan;
+    faroles, the railing's lantern posts (off where the bridge runs under a deck)."""
     d = q - p
     u = Vector((d.x, d.y, 0)).normalized()
     lado = Vector((-u.y, u.x, 0))
@@ -1048,7 +1052,7 @@ def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=
         pts = [P(i / n) + lado * sg * (w / 2) for i in range(n + 1)]
         tubo(m, [x - Z * 0.22 for x in pts], 0.3, COLOR, 7, col=m.var(CANTO, 0.04))
         tubo(m, [x - Z * 0.3 + lado * sg * 0.29 for x in pts], 0.035, LUZ, 3, col=DORADO)
-        baranda_arcos(m, [x - lado * sg * 0.12 for x in pts[::3]])
+        baranda_arcos(m, [x - lado * sg * 0.12 for x in pts[::3]], faroles=faroles)
         for f0, f1 in zip(cortes, cortes[1:]):  # the arch rib of each span and its spandrel
             hondo = min(0.8 * (f1 - f0) * d.length / 2, 3.2 if bajo is None else (p.z - bajo) * 0.78)
             rib = [P(f0 + (f1 - f0) * k / 12) + lado * sg * (w / 2 - 0.1) - Z * (0.4 + hondo * abs(2 * k / 12 - 1) ** 2.0) for k in range(13)]

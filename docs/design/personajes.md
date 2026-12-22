@@ -282,7 +282,7 @@ más ancho que el figurín de las láminas.
 
 **v6, los bucles hasta 6 vueltas (2026-12-22, misma petición de Berón: no parar en 2).** Cada uniforme siguió su bucle
 (lista entera de diferencias, corregir, renderizar) contra la lámina entera y contra sus secciones ampliadas (torso y
-piernas), hasta 5 o 6 vueltas; listas en `revision/diferencias/v6/<uid>.md`, comparaciones por vista en `revision/v6/`.
+piernas), hasta 6 vueltas (el camarero, 7); listas en `revision/diferencias/v6/<uid>.md`, comparaciones por vista en `revision/v6/`.
 Lo que entra en el kit:
 - **Manga remangada** `roll=dict(h, t, color, edge, edgeH, trim, at)` en `chaqueta`: la vuelta de tela es una pieza
   (`vueltas-manga`, `arms=True`), un tubo de un solo contorno medido un poco por encima de la boca de la manga (la manga
@@ -302,6 +302,9 @@ Lo que entra en el kit:
 - **`parche`** `forma="oct"`, `chaf`, `taper`; **`faldon`** `offTop`/`offTopH` (arranca pegado a la chaqueta y se
   separa más abajo: la bata ya no hace escalón en la cintura); **arnés** `backColor`/`backTrim`, `legStrapsBack`,
   `loop=False`, `loopBuckle`; **chaqueta** `placketW`; el filo del panel `hombros` sigue a `shoulderZ`.
+- **`picos_cuello`**: por encima del escote el rayo pasaba por la abertura del cuello y daba en la espalda de la
+  camisa, y las esquinas altas de los picos quedaban detrás de la nuca (médico, camarero); ahí el pico se apoya en el
+  cuello del cuerpo.
 - Piezas nuevas por uniforme: capucha tendida en la espalda y correas naranjas (obra), hombreras acolchadas (buceo),
   luz en la garganta y hombreras anchas (guardias), bolsas de herramientas colgadas (obra, mecánico), muñequeras
   (entrenamiento, camarero, mecánico, quirófano).

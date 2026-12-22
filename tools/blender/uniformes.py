@@ -1280,8 +1280,14 @@ def brazo_fuera(c, z_lo=1.10):
     aw = pr.arm_weight(c.W) > 0.85
     zt = np.arange(z_lo, 1.47, 0.02)
     xc = np.array([np.abs(c.co[aw & (np.abs(c.co[:, 2] - z_) < 0.014)][:, 0]).mean() if (aw & (np.abs(c.co[:, 2] - z_) < 0.014)).any() else 0.22 for z_ in zt])
-    xs = np.arange(0.13, 0.25, 0.015)
-    top = np.array([c.co[(np.abs(np.abs(c.co[:, 0]) - x_) < 0.010) & (c.co[:, 2] > 1.30)][:, 2].max() for x_ in xs])
+    xs, top = [], []
+    for x_ in np.arange(0.13, 0.25, 0.015):             # (a narrower body's shoulder may not reach the last columns)
+        col = c.co[(np.abs(np.abs(c.co[:, 0]) - x_) < 0.010) & (c.co[:, 2] > 1.30)]
+        if len(col):
+            xs.append(x_)
+            top.append(col[:, 2].max())
+    if not xs:
+        xs, top = [0.19], [1.44]
     outer = lambda p: np.abs(X(p)) - np.interp(Z(p), zt, xc)
     crest = lambda p: Z(p) - np.interp(np.abs(X(p)), xs, top)
     return outer, crest
@@ -2007,7 +2013,7 @@ def mecanico(c):
                               (K, lambda p, n: np.abs(Z(p) - 0.765) < 0.017)],
                        lines=[(OR, lambda p, n: np.where(seat(p), np.abs(np.abs(X(p)) - sx_(p) - 0.011), 1), 0.0030),
                               (K, lambda p, n: np.where(Z(p) > 0.26, np.abs(np.abs(A(p) - 92) - 13) / 500, 1), 0.0016),
-                              (OR, lambda p, n: np.abs(np.abs(Z(p) - 0.700) - 0.017), 0.0014)],
+                              (OR, lambda p, n: np.abs(np.abs(Z(p) - 0.765) - 0.017), 0.0014)],
                        pockets=[], flap=0xe9dcc2))
     legs = lp[0]
     parts += lp

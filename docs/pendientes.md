@@ -84,7 +84,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   en `referencias/uniformes/revision/diferencias/v2/` (v3: cuellos, gafas y piezas ceñidas; v4, 2026-12-22: cinturones
   anchos como en las láminas y tanda por componente, listas en `diferencias/v4/`; v5, 2026-12-22: otra tanda por
   componente, de 2 a 4 vueltas por uniforme, listas en `diferencias/v5/`; v6, 2026-12-22: los bucles siguen
-  hasta 5 o 6 vueltas por uniforme, listas en `diferencias/v6/`; el nuclear ya tiene sitio: la planta
+  hasta 6 vueltas por uniforme, listas en `diferencias/v6/`; el nuclear ya tiene sitio: la planta
   nuclear del santuario 2). Faltan: correcciones de Berón; que los modelos de la fase 2 también puedan llevarlos
   (rehacerlos en la fase 3); las botas (S5).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las

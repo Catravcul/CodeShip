@@ -17,6 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from residencias_comunitarias import *  # noqa: F401,F403  (the kit, the helpers, par, foto_lejos)
 from centro_entrenamiento import bola, maceta, torno
+from mobiliario_escuela import en_sitio, hoja, taburete
 
 
 # ── S17's materials ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -630,6 +631,7 @@ LUZ_SUELO = _nuevo("luzsuelo", None, 0.05, 0, 0.9, (0.05, 0.3, 1.0), 1.0)  # N5'
 CRISTAL_D = _nuevo("cristald", None, 0.02, 0, 0, (0.7, 0.85, 1.0), 1.0, alfa=0.09)  # N5's clear shower glass
 VENTANA_N5 = _nuevo("ventanan5", None, 0.3, 0, 1.0, (0.003, 0.015, 0.085), 1.0)  # N5's darker night glass (NEGRAS too)
 CORTE_ORO = _nuevo("corteoro", None, 0.5, 0, 0.5, (0.85, 0.48, 0.18), 1.0)  # a section's cut face (no light reaches it)
+MORADO_LUZ = _nuevo("moradoluz", None, 0.3, 0, 1.6, (0.62, 0.22, 1.0), 1.0)  # S15's workshop crystals
 ORO_LUZ = _nuevo("oroluz", None, 0.3, 0, 1.1, (1.0, 0.58, 0.18), 1.0)  # N5's amber veins in the night glass
 ORO_N = (1.3, 1.08, 0.74)  # the night sheets' golden wood, lit
 
@@ -1934,6 +1936,610 @@ def huerto(m):
     foco((0, 0, 4.5), 300)
 
 
+# ── S15: the module of upbringing and growth, 24 x 20 m under one low dome round a tree of water ───────────────────────
+K_H, K_P, K_CORONA = 7.5, 2.2, 0.46  # S15's section: 7.5 m at the top, a low superellipse shoulder (4.5 m usable at the sides)
+K_GALERIA = 3.3  # the gallery's floor
+
+
+def k_contorno(t):
+    """S15's plan, as drawn: four lobes (zones 1, 3, 4, 6) on an oval that bulges at the sides (zones 2, 5); its radius at
+    the plan angle t, kept inside the 24 x 20 m box."""
+    u = Vector((math.cos(t), math.sin(t)))
+    r = 1 / math.sqrt((u.x / 11.6) ** 2 + (u.y / 8.6) ** 2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = Vector((5.6 * sx, 4.4 * sy))
+            pr = c.dot(u)
+            d2 = c.length_squared - pr * pr
+            if pr > 0 and d2 < 5.4 ** 2:
+                r = max(r, pr + math.sqrt(5.4 ** 2 - d2))
+    return min(r, 11.8 / max(abs(u.x), 1e-6), 9.9 / max(abs(u.y), 1e-6))
+
+
+def k_domo(t, s_):
+    """The dome's point over the plan angle t at the fraction s_ of the way out (0 the top, 1 the wall's foot)."""
+    r = k_contorno(t) * s_
+    return polar(r, t, K_H * max(0.0, 1 - s_ ** K_P) ** (1 / K_P))
+
+
+def k_alto(x, y):
+    """The dome's height over a plan point."""
+    t = math.atan2(y, x)
+    return K_H * max(0.0, 1 - min(1.0, math.hypot(x, y) / k_contorno(t)) ** K_P) ** (1 / K_P)
+
+
+def k_banda(m, pts, ancho, alto, mat, col, cerrado=False, z=0.0):
+    """A low band (a zone's curb, a planter's edge) along pts: its top and both sides."""
+    n = len(pts)
+    for i in range(n if cerrado else n - 1):
+        a, b = Vector(pts[i]), Vector(pts[(i + 1) % n])
+        d = (b - a).normalized()
+        q = Vector((-d.y, d.x, 0)) * ancho / 2
+        a0, a1, b0, b1 = a + q, a - q, b + q, b - q
+        zs = Z * (z + alto)
+        m.add([a0 + zs, a1 + zs, b1 + zs, b0 + zs], [(0, 1, 2, 3)], mat, col, fija=True)
+        for u, v in ((a0, b0), (b1, a1)):
+            m.add([u + Z * z, v + Z * z, v + zs, u + zs], [(0, 1, 2, 3)], mat, col, fija=True)
+
+
+def k_zona(a0, a1, r0, margen=0.55, n=10):
+    """A zone's outline: from the ring path's edge r0 out to the wall (less margen), between the plan angles a0 and a1,
+    its corners rounded."""
+    pts = [polar(r0, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    pts += [polar(k_contorno(a1 - (a1 - a0) * i / n) - margen, a1 - (a1 - a0) * i / n) for i in range(n + 1)]
+    for _ in range(2):  # Chaikin: the drawing's soft ovals
+        pts = [q for i in range(len(pts)) for q in (pts[i] * 0.75 + pts[(i + 1) % len(pts)] * 0.25, pts[i] * 0.25 + pts[(i + 1) % len(pts)] * 0.75)]
+    return pts
+
+
+def cama_dosel(m, p, a, tela=(0.78, 0.7, 0.95)):
+    """Upbringing: a bed under a canopy of living arches and lilac curtains, its head towards the plan angle a."""
+    p = Vector(p)
+    with m.con(giro(a, p)):
+        caja(m, (0, 0, 0.22), (2.1, 1.6, 0.36), DORADA, (1.0, 0.98, 0.78), bisel=0.08)
+        caja(m, (0.05, 0, 0.47), (1.95, 1.5, 0.2), TELA, (0.93, 0.9, 0.98), bisel=0.08)
+        caja(m, (-0.35, 0, 0.6), (1.1, 1.55, 0.12), TELA, tela, bisel=0.05)
+        for y in (-0.38, 0.38):
+            caja(m, (0.8, y, 0.68), (0.3, 0.55, 0.2), TELA, (0.98, 0.95, 0.88), bisel=0.08)
+        for x in (-1.0, 1.0):
+            for y in (-0.75, 0.75):
+                tubo(m, [Vector((x, y, 0)), Vector((x * 1.02, y * 1.04, 1.4)), Vector((x * 0.9, y * 0.9, 2.3))], 0.07, DORADA, 6, col=(1.0, 0.98, 0.78))
+        for y in (-0.75, 0.75):  # the arches over it
+            tubo(m, [Vector((-0.9 + 1.8 * k / 8, y * 0.9, 2.3 + 0.45 * math.sin(math.pi * k / 8))) for k in range(9)], 0.06, DORADA, 6, col=(1.0, 0.98, 0.78))
+        for x in (-0.9, 0.9):
+            tubo(m, [Vector((x, -0.68 + 1.36 * k / 8, 2.3 + 0.3 * math.sin(math.pi * k / 8))) for k in range(9)], 0.05, DORADA, 6, col=(1.0, 0.98, 0.78))
+        for x, y in ((1.0, -0.8), (1.0, 0.8), (-1.0, -0.8), (-1.0, 0.8)):  # the curtains, gathered at the posts
+            for k in range(3):
+                q = Vector((x, y, 0))
+                tubo(m, [q + Vector((-0.12 * x + 0.05 * k, 0.04 * k * (1 if y > 0 else -1), 2.25)), q + Vector((-0.2 * x, -0.15 * (1 if y > 0 else -1) + 0.05 * k, 1.2)), q + Vector((-0.1 * x, 0.04 * k, 0.15))], 0.1 - 0.02 * k, TELA, 6, col=m.var(tela, 0.05))
+        bola(m, Vector((0, 0, 2.45)), 0.18, 10, 6, mat=CALIDEZ, col=(1, 1, 1))
+
+
+def cama_nido(m, p, r=1.1, tela=(0.62, 0.55, 0.86)):
+    """A round nest-bed of cushions in a wooden ring."""
+    p = Vector(p)
+    torno(m, p, [(r, 0), (r + 0.08, 0.15), (r + 0.06, 0.42), (r - 0.06, 0.45), (r - 0.1, 0.32), (0.0, 0.32)], 24, DORADA, (1.0, 0.98, 0.78))
+    torno(m, p + Z * 0.3, [(r - 0.1, 0), (r - 0.12, 0.12), (r * 0.6, 0.18), (0.0, 0.2)], 20, TELA, (0.86, 0.84, 0.95))
+    for i in range(5):
+        a = TAU * i / 5
+        bola(m, p + polar(r * 0.62, a, 0.55), (0.26, 0.2), 8, 5, mat=TELA, col=m.var(tela, 0.08))
+
+
+def tobogan(m, c, r=1.25, alto=2.4, vueltas=0.85, a0=0.0):
+    """Play: the spiral slide round its trunk, from the tree-house platform to the floor."""
+    c = Vector(c)
+    n = 28
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        z0, z1 = alto * (1 - t0) + 0.25, alto * (1 - t1) + 0.25
+        b0, b1 = a0 + TAU * vueltas * t0, a0 + TAU * vueltas * t1
+        m.add([c + polar(r - 0.4, b0, z0), c + polar(r + 0.4, b0, z0), c + polar(r + 0.4, b1, z1), c + polar(r - 0.4, b1, z1)], [(0, 1, 2, 3)], DORADA, (1.0, 1.0, 0.85), fija=True)
+        for rr in (r - 0.42, r + 0.42):
+            m.add([c + polar(rr, b0, z0), c + polar(rr, b1, z1), c + polar(rr, b1, z1 + 0.25), c + polar(rr, b0, z0 + 0.25)], [(0, 1, 2, 3)], DORADA, (0.95, 0.86, 0.64), fija=True)
+    tubo(m, [c + Z * 0.0, c + Z * (alto + 0.4)], 0.22, CORTEZA, 8, col=(0.75, 0.55, 0.35))
+
+
+def orbe(m, p, r=0.22):
+    """Study: a glowing globe on its little stand."""
+    p = Vector(p)
+    torno(m, p, [(0.16, 0), (0.12, 0.06), (0.05, 0.1), (0.08, 0.14)], 10, DORADA, (1.0, 1.0, 0.71))
+    bola(m, p + Z * (0.14 + r), r, 12, 8, mat=AGUALUZ, col=(1, 1, 1))
+    tubo(m, [p + Z * (0.14 + r) + Vector((r * 1.15 * math.cos(TAU * i / 16), 0, r * 1.15 * math.sin(TAU * i / 16))) for i in range(16)], 0.01, DORADA, 4, cerrado=True, col=ORO)
+
+
+def cristal_morado(m, p, e=1.0):
+    """The workshops' purple crystal lamps."""
+    p = Vector(p)
+    torno(m, p, [(0.12 * e, 0), (0.1 * e, 0.06 * e), (0.0, 0.07 * e)], 8, DORADA, (1.0, 1.0, 0.71))
+    for i in range(5):
+        a = TAU * i / 5
+        h = (0.3 + 0.12 * (i % 2)) * e
+        base = p + polar(0.03 * e, a, 0.06 * e)
+        tip = p + polar(0.09 * e, a, h)
+        m.add([base + polar(0.035 * e, a + 1.5), base + polar(0.035 * e, a - 1.5), tip], [(0, 1, 2)], MORADO_LUZ, (1, 1, 1), fija=True)
+        m.add([base + polar(0.035 * e, a - 1.5), base + polar(0.035 * e, a + 1.5), tip], [(0, 1, 2)], MORADO_LUZ, (1, 1, 1), fija=True)
+    bola(m, p + Z * 0.2 * e, 0.06 * e, 6, 4, mat=NUCLEO, col=(1, 1, 1))
+    foco(p + Z * 0.25 * e, 12 * e, (0.75, 0.4, 1.0))
+
+
+def k_mesa_taller(m, p, a, largo=3.0):
+    """Workshops: the long workbench, its stools, purple crystals and things on it."""
+    p = Vector(p)
+    with m.con(giro(a, p)):
+        caja(m, (0, 0, 0.82), (largo, 1.0, 0.1), DORADA, (1.0, 1.0, 0.85), bisel=0.03)
+        for x in (-largo / 2 + 0.15, largo / 2 - 0.15):
+            caja(m, (x, 0, 0.4), (0.14, 0.85, 0.8), DORADA, (0.95, 0.86, 0.64), bisel=0.02)
+        caja(m, (0, 0, 0.25), (largo - 0.3, 0.7, 0.04), DORADA, (0.95, 0.86, 0.64), bisel=0.0)
+        for k in range(3):
+            cristal_morado(m, Vector((-largo / 2 + 0.5 + k * (largo - 1.0) / 2, 0.1 * (k % 2), 0.87)), 2.2 if k == 1 else 1.6)
+        for k in range(5):
+            caja(m, (-largo / 2 + 0.35 + k * (largo - 0.7) / 4, -0.25, 0.92), (0.18, 0.14, 0.1), COLOR, m.var((0.5, 0.7, 0.9), 0.2), bisel=0.02)
+    for s_ in (-1, 1):
+        for k in range(3):
+            taburete(m, p + polar(-largo / 2 + 0.5 + k * (largo - 1.0) / 2, a) + polar(0.85 * s_, a + math.pi / 2), 0.5)
+
+
+def k_pecera(m, p, r=0.9, alto=1.6):
+    """Living together: the aquatic citizens' tank."""
+    p = Vector(p)
+    torno(m, p, [(r + 0.1, 0), (r + 0.1, 0.3), (0.0, 0.3)], 24, DORADA, (1.0, 0.98, 0.78))
+    torno(m, p + Z * 0.3, [(r - 0.04, 0), (r - 0.04, alto - 0.15), (0.0, alto - 0.15)], 24, HOJA_AGUA, (0.6, 0.85, 1.0))
+    for i in range(32):
+        a, b = TAU * i / 32, TAU * (i + 1) / 32
+        m.add([p + polar(r, a, 0.3), p + polar(r, b, 0.3), p + polar(r, b, alto + 0.3), p + polar(r, a, alto + 0.3)], [(0, 1, 2, 3)], CRISTAL, (0.85, 0.95, 1.0), fija=True)
+    tubo(m, [p + polar(r + 0.03, TAU * i / 32, alto + 0.3) for i in range(32)], 0.04, DORADA, 5, cerrado=True, col=ORO)
+    for i in range(5):
+        mata(m, p + polar(r * 0.5, TAU * i / 5, 0.5), (0.15, 0.15, 0.4), 5, 0.2)
+
+
+def k_cueva(m, p, a, r=1.0):
+    """Living together: the reptilian citizens' warm cave of stone."""
+    p = Vector(p)
+    with m.con(giro(a, p)):
+        casquete(m, r, r * 0.9, RAD(40), RAD(320), 0.0, math.pi / 2, PIEDRA, (0.78, 0.7, 0.58), 16, 6)
+        casquete(m, r + 0.12, r * 0.9 + 0.12, RAD(40), RAD(320), 0.0, math.pi / 2, PIEDRA, (0.72, 0.64, 0.52), 16, 6)
+        disco(m, (0, 0, 0), r, 0.05, PIEDRA, (0.62, 0.55, 0.45), 16)
+
+
+def k_percha(m, p):
+    """Living together: the winged citizens' perch, a branched stand with its shelter on top."""
+    p = Vector(p)
+    tubo(m, [p, p + Z * 1.6, p + Vector((0.2, 0.1, 2.4))], 0.08, DORADA, 6, col=(1.0, 0.98, 0.78))
+    for k in range(4):
+        a = TAU * k / 4 + 0.4
+        tubo(m, [p + Z * (1.0 + 0.3 * k), p + polar(0.65, a, 1.15 + 0.3 * k)], 0.035, DORADA, 5, col=(1.0, 0.94, 0.71))
+    with m.con(Matrix.Translation(p + Vector((0.2, 0.1, 2.4)))):
+        casquete(m, 0.45, 0.4, 0, TAU, 0.0, math.pi / 2, TRENZADO, (0.95, 0.85, 0.65), 12, 4)
+
+
+def k_burbuja(m, p, r=1.5):
+    """Health: the glass bubble with its couch and screen (the general view's right)."""
+    p = Vector(p)
+    with m.con(Matrix.Translation(p)):
+        casquete(m, r, r * 1.1, 0, TAU, 0.0, math.pi / 2, CRISTAL, (0.85, 0.95, 1.0), 24, 8)
+        for k in range(8):
+            nervio_cupula(m, r, r * 1.1, TAU * k / 8, 0.04, 0.04, mat=DORADA)
+        torno(m, (0, 0, 0), [(r + 0.08, 0), (r + 0.08, 0.25), (0.0, 0.25)], 24, DORADA, (1.0, 0.98, 0.78))
+        caja(m, (0, 0.2, 0.5), (1.6, 0.7, 0.3), TELA, (0.92, 0.92, 0.97), bisel=0.1)
+        caja(m, (0, -0.55, 0.95), (0.8, 0.05, 0.5), PANTALLA, (0.6, 0.85, 1.0), bisel=0.0)
+        bola(m, (0, 0, r * 1.1 - 0.1), 0.12, 8, 5, mat=AGUALUZ, col=(1, 1, 1))
+
+
+# S15's plan (sheet scale, 24 m = 268 px): each zone an oval in its golden curb, (centre, half-axes, turn in degrees)
+K_ZONAS = {1: ((-5.4, -5.2), 4.4, 2.5, -10), 2: ((-7.7, -0.3), 3.4, 2.0, 0), 3: ((-6.1, 5.3), 4.7, 3.1, 8),
+           4: ((6.1, 5.3), 4.7, 3.1, -8), 5: ((7.7, -0.3), 3.4, 2.0, 0), 6: ((5.4, -5.2), 4.4, 2.5, 10)}
+K_POSTES = (-38, -14, 14, 24, 58, 90, 122, 158)  # the gallery's posts (plan degrees): each zone's view between two
+
+
+def k_en_zona(z, q, holgura=0.0):
+    (cx, cy), a, b, g = K_ZONAS[z]
+    d = Vector((q[0] - cx, q[1] - cy))
+    d.rotate(Matrix.Rotation(-RAD(g), 2))
+    return (d.x / (a - holgura)) ** 2 + (d.y / (b - holgura)) ** 2 <= 1
+
+
+def k_fondo(z, t, holgura=0.6):
+    """How far from the middle, along the plan angle t, the zone z's far curb is (less holgura)."""
+    r = 2.0
+    for k in range(400):
+        rr = 2.0 + k * 0.03
+        if k_en_zona(z, polar(rr, t)):
+            r = rr
+    return r - holgura
+
+
+def k_ovalo(z, n=64, mas=0.0):
+    (cx, cy), a, b, g = K_ZONAS[z]
+    return [Vector((cx, cy, 0)) + (Matrix.Rotation(RAD(g), 3, "Z") @ Vector(((a + mas) * math.cos(TAU * i / n), (b + mas) * math.sin(TAU * i / n), 0))) for i in range(n)]
+
+
+def k_estante(m, p, a, w=1.2, h=2.3, baldas=5, que="libros"):
+    """S15's shelves of living wood: golden, an arched top; books, jars of colours or boxes."""
+    with en_sitio(m, p, a):
+        for s_ in (-1, 1):
+            caja(m, (s_ * (w / 2 - 0.04), 0, h / 2), (0.08, 0.38, h), DORADA, (1.0, 0.96, 0.71), bisel=0.02)
+        caja(m, (0, 0.17, h / 2), (w - 0.1, 0.03, h), DORADA, (0.8, 0.7, 0.51), bisel=0.0)
+        tubo(m, [Vector((-w / 2 + 0.04, -0.15, h)), Vector((0, -0.15, h + 0.25)), Vector((w / 2 - 0.04, -0.15, h))], 0.05, DORADA, 5, col=(1.0, 0.96, 0.71))
+        paso = (h - 0.12) / baldas
+        for k in range(baldas + 1):
+            caja(m, (0, 0, 0.08 + paso * k), (w - 0.1, 0.34, 0.04), DORADA, (1.0, 1.0, 0.78), bisel=0.0)
+            if k == baldas:
+                break
+            z, alto = 0.1 + paso * k, paso - 0.06
+            if que == "libros":
+                hoja(m, (0, -0.1, z + alto * 0.45), w - 0.14, alto * 0.88, LIBROS, m.var((1, 1, 1), 0.15), rep=w)
+                continue
+            for i in range(int((w - 0.2) / 0.17)):
+                x = -w / 2 + 0.17 + 0.17 * i
+                if que == "frascos":
+                    col = m.var(((0.35, 0.6, 0.95), (0.4, 0.8, 0.45), (0.95, 0.65, 0.3), (0.7, 0.45, 0.9))[(i + k) % 4], 0.1)
+                    torno(m, (x, -0.02, z), [(0.06, 0), (0.065, alto * 0.45), (0.03, alto * 0.55), (0.035, alto * 0.62)], 8, COLOR, col)
+                else:
+                    caja(m, (x, -0.02, z + 0.07), (0.14, 0.2, 0.14), COLOR, m.var((0.85, 0.7, 0.5), 0.15), bisel=0.01)
+
+
+def k_cama(m, p, a, ancho=1.7, tela=(0.72, 0.64, 0.92)):
+    """A deep bed of cushions on a rounded wooden base, its head towards the plan angle a."""
+    p = Vector(p)
+    with m.con(giro(a, p)):
+        caja(m, (0, 0, 0.2), (2.15, ancho + 0.1, 0.4), DORADA, (1.0, 0.96, 0.71), bisel=0.12)
+        caja(m, (-0.05, 0, 0.48), (2.0, ancho, 0.26), TELA, (0.95, 0.93, 0.98), bisel=0.12)
+        caja(m, (-0.4, 0, 0.62), (1.2, ancho + 0.05, 0.1), TELA, tela, bisel=0.06)
+        for k, y in enumerate((-ancho / 2 + 0.3, -0.1 if ancho > 1.2 else 0.0, ancho / 2 - 0.3)):
+            caja(m, (0.8, y, 0.78), (0.28, 0.5, 0.36), TELA, m.var(((0.98, 0.94, 0.86), (0.95, 0.8, 0.35), tela)[k % 3], 0.06), bisel=0.12)
+        caja(m, (1.08, 0, 0.75), (0.12, ancho + 0.1, 0.7), DORADA, (1.0, 0.91, 0.65), bisel=0.05)
+
+
+def k_farol(m, p, alto_techo):
+    """A hanging cage lantern of gold with its warm light."""
+    p = Vector(p)
+    tubo(m, [p + Z * 0.35, p + Z * max(0.4, alto_techo - p.z)], 0.012, METAL, 3, col=(0.3, 0.25, 0.2))
+    for z in (-0.3, 0.3):
+        tubo(m, [p + polar(0.2, TAU * i / 10, z) for i in range(10)], 0.015, DORADA, 4, cerrado=True, col=ORO)
+    for i in range(8):
+        a = TAU * i / 8
+        tubo(m, [p + polar(0.2, a, -0.3), p + polar(0.23, a, 0.0), p + polar(0.2, a, 0.3), p + Z * 0.38], 0.012, DORADA, 3, col=ORO)
+    bola(m, p, 0.14, 10, 6, mat=CALIDEZ, col=(1, 1, 1))
+    foco(p, 70)
+
+
+def k_alcoba(m, t, r, ancho=2.3, tela=(0.8, 0.72, 0.96)):
+    """Upbringing: an alcove of two living trunks meeting in a pointed arch, its back of boards and green, the lilac
+    curtains drawn from its apex, a deep bed of cushions in it."""
+    with en_sitio(m, polar(r, t), t + math.pi):
+        w = ancho / 2
+        for s_ in (-1, 1):
+            tubo(m, [Vector((s_ * w, 0.1, 0)), Vector((s_ * (w + 0.12), 0.05, 1.2)), Vector((s_ * (w - 0.05), 0, 2.5)), Vector((s_ * w * 0.5, 0, 3.4)), Vector((0, 0, 3.75))], 0.2, DORADA, 8, col=(1.0, 0.91, 0.65))
+            tubo(m, [Vector((s_ * w, 0.1, 0)) + Vector((s_ * 0.25, 0.1, 0)), Vector((s_ * w, 0.1, 0.35))], 0.12, DORADA, 6, col=(0.95, 0.84, 0.6))
+        arco = [Vector((-w + 0.1, 0.45, 0))] + [Vector((-(w - 0.1) * math.cos(math.pi * k / 12), 0.45, 2.5 + 1.1 * math.sin(math.pi * k / 12) ** 1.4)) for k in range(13)] + [Vector((w - 0.1, 0.45, 0))]
+        m.add(arco, [tuple(range(len(arco)))], COLOR, (0.22, 0.36, 0.14), fija=True)
+        for k in range(5):  # the green behind the bed, lit
+            frondosa(m, Vector((-0.9 + 0.45 * k, 0.3, 1.2 + 0.6 * math.sin(math.pi * k / 4))), 0.95, 18, (0.85, 1.0, 0.55))
+        for s_ in (-1, 1):  # the curtains: from the apex, falling to the trunks' feet
+            for k in range(3):
+                x0, x1 = s_ * (0.1 + 0.1 * k), s_ * (w - 0.1 + 0.08 * k)
+                tubo(m, [Vector((x0, -0.08 - 0.05 * k, 3.55 - 0.1 * k)), Vector((s_ * w * 0.62, -0.25, 2.7)), Vector((x1, -0.3, 1.5)), Vector((x1 + s_ * 0.05, -0.2, 0.05))], 0.075 - 0.015 * k, TELA, 6, col=m.var((0.9, 0.86, 0.99), 0.04))
+    k_cama(m, polar(r - 1.0, t), t, 1.6 if ancho > 2 else 1.2, (0.7, 0.6, 0.92))
+
+
+def k_alfombra(m, p, r=1.6):
+    """The round rug with its spiral."""
+    p = Vector(p)
+    disco(m, p, r, 0.012, TRENZADO, (0.98, 0.9, 0.8), 40, 0.006)
+    tubo(m, [p + polar(0.15 + (r - 0.25) * k / 80, TAU * 4 * k / 80, 0.02) for k in range(81)], 0.025, COLOR, 4, col=(0.7, 0.55, 0.42))
+    tubo(m, [p + polar(r - 0.08, TAU * k / 48, 0.02) for k in range(48)], 0.03, COLOR, 4, cerrado=True, col=(0.7, 0.55, 0.42))
+
+
+def flor_rosa(m, p, e=1.0):
+    """The general view's big pink flowers over broad leaves."""
+    p = Vector(p)
+    hojas_anchas(m, p, 0.9 * e, 9)
+    for k in range(3):
+        c = p + polar(0.25 * e * (k > 0), TAU * k / 3, (0.75 + 0.2 * k) * e)
+        tubo(m, [p + Z * 0.1, c], 0.015 * e, COLOR, 4, col=(0.35, 0.55, 0.2))
+        for i in range(6):
+            a = TAU * i / 6 + k
+            q0, q1 = c + polar(0.05 * e, a - 0.5), c + polar(0.05 * e, a + 0.5)
+            m.add([q0, c + polar(0.22 * e, a - 0.25, 0.05 * e), c + polar(0.32 * e, a, 0.1 * e), c + polar(0.22 * e, a + 0.25, 0.05 * e), q1], [(0, 1, 2, 3, 4)], COLOR, m.var((1.0, 0.55, 0.8), 0.06), fija=True)
+        bola(m, c + Z * 0.03 * e, 0.05 * e, 6, 4, mat=COLOR, col=(1.0, 0.85, 0.3))
+
+
+def k_casita(m, c, alto=2.4):
+    """Play: the tree-house: a round platform on its trunk, a little hut with a cone roof, a rail, a ring under it."""
+    c = Vector(c)
+    tubo(m, [c, c + Z * (alto + 2.4)], 0.32, CORTEZA, 10, col=(0.8, 0.58, 0.36))
+    for k in range(4):  # the trunk's roots and the platform's brackets
+        a = TAU * k / 4 + 0.3
+        tubo(m, [c + Z * (alto - 0.9), c + polar(0.9, a, alto - 0.1)], 0.08, DORADA, 6, col=(1.0, 0.91, 0.65))
+        tubo(m, [c + Z * 0.5, c + polar(0.7, a, 0.0)], 0.1, CORTEZA, 6, col=(0.8, 0.58, 0.36))
+    disco(m, c + Z * alto, 1.35, 0.14, DORADA, (1.0, 0.98, 0.78), 28)
+    tubo(m, [c + polar(1.33, TAU * i / 28, alto + 0.9) for i in range(28)], 0.04, DORADA, 5, cerrado=True, col=(1.0, 0.98, 0.78))
+    for i in range(14):
+        tubo(m, [c + polar(1.33, TAU * i / 14, alto + 0.12), c + polar(1.33, TAU * i / 14, alto + 0.9)], 0.03, DORADA, 4, col=(1.0, 0.94, 0.71))
+    h = c + polar(0.3, RAD(200))
+    for i in range(20):  # the hut: a wall of boards, a window, a cone roof of woven fibre
+        a, b = TAU * i / 20, TAU * (i + 1) / 20
+        if i in (4, 5):
+            continue
+        m.add([h + polar(0.75, a, alto + 0.12), h + polar(0.75, b, alto + 0.12), h + polar(0.75, b, alto + 1.5), h + polar(0.75, a, alto + 1.5)], [(0, 1, 2, 3)], DORADA, (1.0, 0.91, 0.68), fija=True)
+    torno(m, h + Z * (alto + 1.45), [(1.0, 0), (0.55, 0.45), (0.0, 0.85)], 20, TRENZADO, (0.95, 0.82, 0.55))
+    caja(m, h + polar(0.76, RAD(-60), alto + 0.9), (0.4, 0.06, 0.4), PANTALLA, (0.55, 0.85, 1.0), bisel=0.0)
+    g = c + polar(1.0, RAD(-40))
+    for k, dz in enumerate((1.25, 1.45)):  # two hanging rings
+        q = g + polar(0.35 * k, RAD(50))
+        tubo(m, [q + Z * alto, q + Z * (dz + 0.18)], 0.012, CUERDA, 4, col=(0.9, 0.78, 0.55))
+        tubo(m, [q + Vector((0.16 * math.cos(TAU * i / 12), 0, dz - 0.16 * math.sin(TAU * i / 12))) for i in range(12)], 0.022, DORADA, 5, cerrado=True, col=(1.0, 0.98, 0.78))
+
+
+def k_puente(m, p0, p1, ancho=0.9, cae=0.4):
+    """Play: a rope bridge of planks with net rails, sagging between p0 and p1."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = (p1 - p0)
+    lado = Vector((-d.y, d.x, 0)).normalized() * ancho / 2
+    n = max(6, int(d.length / 0.32))
+    pts = [p0.lerp(p1, k / n) - Z * cae * math.sin(math.pi * k / n) for k in range(n + 1)]
+    for q in pts:
+        m.add([q - lado - d.normalized() * 0.11, q + lado - d.normalized() * 0.11, q + lado + d.normalized() * 0.11, q - lado + d.normalized() * 0.11], [(0, 1, 2, 3)], DORADA, m.var((1.0, 1.0, 0.78), 0.05), fija=True)
+    for s_ in (-1, 1):
+        tubo(m, [q + lado * s_ * 1.05 + Z * 0.9 for q in pts], 0.03, CUERDA, 4, col=(0.95, 0.85, 0.6))
+        tubo(m, [q + lado * s_ * 1.05 + Z * 0.45 for q in pts], 0.015, CUERDA, 4, col=(0.95, 0.85, 0.6))
+        for q in pts[::2]:
+            tubo(m, [q + lado * s_ * 1.02, q + lado * s_ * 1.05 + Z * 0.9], 0.012, CUERDA, 3, col=(0.95, 0.85, 0.6))
+
+
+def k_globo(m, p, r=0.55):
+    """Study: the great globe of light on its stand before the window."""
+    p = Vector(p)
+    torno(m, p, [(0.45, 0), (0.4, 0.12), (0.15, 0.25), (0.12, 0.85), (0.35, 0.95), (0.3, 1.0)], 14, DORADA, (1.0, 1.0, 0.71))
+    bola(m, p + Z * (1.0 + r), r, 16, 10, mat=AGUALUZ, col=(1, 1, 1))
+    for k in range(3):
+        a = k * math.pi / 3
+        tubo(m, [p + Z * (1.0 + r) + (Matrix.Rotation(a, 3, "Z") @ Vector((r * 1.2 * math.cos(TAU * i / 24), 0, r * 1.2 * math.sin(TAU * i / 24)))) for i in range(24)], 0.012, NUCLEO, 4, cerrado=True)
+    foco(p + Z * (1.0 + r), 90, (0.5, 0.8, 1.0))
+
+
+def k_pantalla(m, p, a, w=1.0, h=0.62, col=(0.55, 0.85, 1.0)):
+    with en_sitio(m, p, a):
+        caja(m, (0, 0.03, 0), (w + 0.12, 0.06, h + 0.12), DORADA, (1.0, 0.94, 0.71), bisel=0.0)
+        caja(m, (0, 0, 0), (w, 0.04, h), PANTALLA, col, bisel=0.0)
+
+
+def crianza(m):
+    """S15: one low dome over a quatrefoil floor (24 x 20 m), its tree of water in the middle (zone 7, the meeting core,
+    a round counter round its blue trunk), six zones in ovals of golden curb round the ring path (1 upbringing and rest,
+    2 play, 3 study, 4 workshops, 5 health, 6 living together), a gallery on arches over the east, north and north-west,
+    vines from the ribs."""
+    N = 96
+    ts = [TAU * i / N for i in range(N)]
+    # the floor: light golden boards; the zones' ovals darker inside their wide curbs, open towards the core
+    cont = [polar(k_contorno(t), t) for t in ts]
+    m.add([Vector((0, 0, 0.002))] + [q + Z * 0.002 for q in cont], [(0, 1 + i, 1 + (i + 1) % N) for i in range(N)], DORADA, (1.0, 1.0, 0.9), fija=True)
+    k_banda(m, cont, 0.95, 0.45, DORADA, (1.0, 1.0, 0.78), cerrado=True)
+    for z_ in K_ZONAS:
+        ov = k_ovalo(z_)
+        c = sum(ov, Vector()) / len(ov)
+        m.add([c + Z * 0.005] + [q + Z * 0.005 for q in ov], [(0, 1 + i, 1 + (i + 1) % 64) for i in range(64)], DORADA, (0.82, 0.72, 0.52), fija=True)
+        hacia = math.atan2(-c.y, -c.x)
+        tramo = [q for q in k_ovalo(z_, 64, 0.25) if abs(((math.atan2(q.y - c.y, q.x - c.x) - hacia) + math.pi) % TAU - math.pi) > RAD(20 if z_ in (2, 5) else 14)]
+        corte_i = next((i for i in range(len(tramo)) if (tramo[i] - tramo[i - 1]).length > 1.0), 0)
+        tramo = tramo[corte_i:] + tramo[:corte_i]
+        for k in range(3):  # its greens inside
+            q = c + (Matrix.Rotation(RAD(K_ZONAS[z_][3]), 3, "Z") @ Vector((K_ZONAS[z_][1] * (0.55 - 0.5 * k), K_ZONAS[z_][2] * (0.5 if k == 1 else -0.45), 0)))
+            frondosa(m, q, 0.7, 14)
+        k_banda(m, tramo, 0.7, 0.3, DORADA, (1.0, 1.0, 0.85))
+        brillo(m, [q + Z * 0.31 for q in tramo], 0.012)
+    anillo_tablas(m, 2.6, 3.7, (1.0, 1.0, 0.9), z=0.006, ancho=0.35)
+    for rr in (2.6, 3.7):
+        tubo(m, [polar(rr, TAU * i / 64, 0.02) for i in range(64)], 0.035, AGUALUZ, 4, cerrado=True)
+    for a in (90, 270, 0, 180):  # the blue guide lights along the main paths (S17 «bioluminiscencia, guía nocturna»)
+        for k in range(1, 6):
+            q = polar(3.7 + 1.0 * k, RAD(a), 0.02)
+            if (q.length < k_contorno(RAD(a)) - 0.8) and not any(k_en_zona(z_, q, -0.3) for z_ in K_ZONAS):
+                bola(m, q, 0.07, 6, 3, mat=AGUALUZ, col=(1, 1, 1))
+    for a in range(0, 360, 30):
+        bola(m, polar(3.15, RAD(a + 15), 0.02), 0.06, 6, 3, mat=AGUALUZ, col=(1, 1, 1))
+    # zone 7: the round counter, its blue glass top round the pool, the blue trunk flaring into the crown
+    disco(m, (0, 0, 0), 2.55, 0.012, LUZ_SUELO, (1, 1, 1), 48, 0.004)
+    torno(m, (0, 0, 0), [(2.2, 0), (2.25, 0.08), (2.2, 0.9), (2.3, 0.95), (2.3, 1.02), (1.55, 1.02), (1.55, 0.6), (0.0, 0.6)], 48, DORADA, (1.0, 1.0, 0.78))
+    for i in range(16):
+        a = TAU * i / 16
+        tubo(m, [polar(2.27, a, 0.12), polar(2.27, a, 0.88)], 0.035, DORADA, 4, col=(0.85, 0.74, 0.54))  # its carved front
+    anillo_tablas(m, 1.6, 2.25, (1, 1, 1), z=1.03, ancho=0.7, mat=VITRAL)
+    tubo(m, [polar(2.31, TAU * i / 48, 1.03) for i in range(48)], 0.04, DORADA, 4, cerrado=True, col=ORO)
+    torno(m, (0, 0, 0.6), [(1.5, 0), (1.5, 0.3), (0.0, 0.3)], 32, HOJA_AGUA, (0.55, 0.85, 1.0))
+    torno(m, (0, 0, 0.6), [(0.85, 0), (0.85, 0.6), (0.7, 0.75), (0.0, 0.75)], 24, COLOR, (0.25, 0.4, 0.75))
+    for i in range(8):
+        tubo(m, [polar(0.87, TAU * i / 8 + 0.2, 0.65), polar(0.87, TAU * i / 8 + 0.2, 1.3)], 0.03, DORADA, 4, col=ORO)
+    tronco = [(0.5, 0), (0.38, 1.0), (0.34, 3.0), (0.42, 4.0), (0.8, 4.7), (1.8, 5.3), (3.2, 5.65), (4.9, 5.85), (4.9, 5.9)]
+    torno(m, (0, 0, 1.35), tronco, 36, AGUALUZ, (1, 1, 1))
+    torno(m, (0, 0, 1.35), [(0.2, 0), (0.17, 2.0), (0.2, 3.4), (0.45, 4.6), (0.0, 4.8)], 16, NUCLEO, (1, 1, 1))
+    for i in range(12):  # the gold veins up its flare
+        a = TAU * i / 12
+        tubo(m, [polar(rr * 1.03, a, 1.35 + z) for rr, z in tronco[3:-1]], 0.035, DORADA, 4, col=ORO)
+    foco((0, 0, 2.2), 260, (0.55, 0.8, 1.0))
+    # the dome: glass between living ribs, the crown of blue glass with its gold veins over the tree, a thick rim
+    K = 10
+    for j in range(K):
+        s0, s1 = K_CORONA + (1 - K_CORONA) * j / K, K_CORONA + (1 - K_CORONA) * (j + 1) / K
+        vs = [k_domo(t, s0) for t in ts] + [k_domo(t, s1) for t in ts]
+        m.add(vs, [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(N)], CRISTAL, (0.85, 0.95, 1.0), fija=True)
+    for j in range(6):
+        s0, s1 = K_CORONA * j / 6, K_CORONA * (j + 1) / 6
+        vs = [k_domo(t, s0) - Z * 0.02 for t in ts] + [k_domo(t, s1) - Z * 0.02 for t in ts]
+        m.add(vs, [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(N)], VITRAL, (0.25, 0.45, 1.0), fija=True)
+    for i in range(24):  # the ribs, foot to crown (none on the axes: the views look along them)
+        t = TAU * (i + 0.5) / 24
+        tubo(m, [k_domo(t, s_ / 14) - Z * 0.05 for s_ in range(int(14 * K_CORONA), 15)], 0.16, DORADA, 7, col=(1.0, 0.96, 0.71))
+    for t in (0.0, math.pi):  # the two great arches east and west: the section's thick outline
+        tubo(m, [k_domo(t, s_ / 16) - Z * 0.05 for s_ in range(int(16 * K_CORONA), 17)], 0.3, DORADA, 8, col=(1.0, 0.95, 0.72))
+    for i in range(20):  # the crown's veins and its stars
+        t = TAU * i / 20 + 0.1
+        tubo(m, [k_domo(t, s_ / 10) - Z * 0.06 for s_ in range(0, int(10 * K_CORONA) + 1)], 0.05, DORADA, 4, col=ORO)
+        bola(m, k_domo(t + 0.15, K_CORONA * m.rng.uniform(0.4, 0.9)) - Z * 0.08, 0.05, 6, 3, mat=NUCLEO, col=(1, 1, 1))
+    for s_ in (K_CORONA, 0.66, 0.85):
+        tubo(m, [k_domo(t, s_) - Z * 0.06 for t in ts], 0.11 if s_ > K_CORONA else 0.14, DORADA, 5, cerrado=True, col=(1.0, 0.96, 0.71))
+    tubo(m, [k_domo(t, K_CORONA * 0.55) - Z * 0.07 for t in ts], 0.05, DORADA, 4, cerrado=True, col=ORO)
+    for i in range(64):  # vines hanging from the ribs and the rings
+        t = TAU * i / 64 + m.rng.uniform(-0.04, 0.04)
+        s_ = m.rng.choice((0.55, 0.66, 0.75, 0.85))
+        q = k_domo(t, s_)
+        if q.z > 2.6:
+            colgante(m, q - Z * 0.1, m.rng.uniform(1.0, 2.4) * min(1.0, (q.z - 1.4) / 3), 0.32)
+    for i in range(18):  # green clumps over the dome's shoulders, outside
+        t = TAU * i / 18 + 0.1
+        q = k_domo(t, 0.8)
+        frondosa(m, q + (q - Vector((0, 0, -4))).normalized() * 0.3, 1.1, 16)
+    for i in range(44):  # green round the rim, outside the glass
+        t = TAU * i / 44
+        frondosa(m, polar(k_contorno(t) + 0.9, t), m.rng.uniform(0.9, 1.3))
+    # the gallery over the east, the north and the north-west: its floor, arches between trunk posts, the glass rail
+    g0, g1, ng = -40, 162, 60
+    ga = [RAD(g0 + (g1 - g0) * i / ng) for i in range(ng + 1)]
+    r_in = [k_contorno(a) * 0.6 for a in ga]
+    r_out = [k_contorno(a) * 0.94 for a in ga]
+    for z, mat, col in ((K_GALERIA, TARIMA, (1.0, 1.0, 0.85)), (K_GALERIA - 0.2, DORADA, (0.9, 0.82, 0.64))):
+        vs = [polar(r, a, z) for r, a in zip(r_in, ga)] + [polar(r, a, z) for r, a in zip(r_out, ga)]
+        m.add(vs, [(i, i + 1, ng + 2 + i, ng + 1 + i) for i in range(ng)], mat, col, fija=True)
+    m.add([polar(r, a, z) for r, a in zip(r_in, ga) for z in (K_GALERIA - 0.2, K_GALERIA)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(ng)], DORADA, (0.95, 0.86, 0.64), fija=True)
+    for i in range(ng):
+        a, b = ga[i], ga[i + 1]
+        m.add([polar(r_in[i], a, K_GALERIA), polar(r_in[i + 1], b, K_GALERIA), polar(r_in[i + 1], b, K_GALERIA + 1.0), polar(r_in[i], a, K_GALERIA + 1.0)], [(0, 1, 2, 3)], CRISTAL, (0.85, 0.95, 1.0), fija=True)
+    for z in (K_GALERIA + 1.02, K_GALERIA + 0.05):
+        tubo(m, [polar(r, a, z) for r, a in zip(r_in, ga)], 0.06 if z > K_GALERIA + 0.5 else 0.04, DORADA, 6, col=(1.0, 1.0, 0.78))
+    for i in range(0, ng + 1, 3):
+        tubo(m, [polar(r_in[i], ga[i], K_GALERIA), polar(r_in[i], ga[i], K_GALERIA + 1.0)], 0.03, DORADA, 4, col=(1.0, 1.0, 0.78))
+    brillo(m, [polar(r - 0.03, a, K_GALERIA - 0.22) for r, a in zip(r_in, ga)], 0.02)
+    for i in range(1, ng, 2):  # vines over its edge
+        colgante(m, polar(r_in[i] + 0.1, ga[i], K_GALERIA - 0.1), m.rng.uniform(0.6, 1.3), 0.3)
+    postes = [polar(k_contorno(RAD(a)) * 0.6 + 0.12, RAD(a)) for a in K_POSTES]
+    for q in postes:  # the trunk posts, branching into the gallery's edge
+        tubo(m, [q, q + Z * 1.0, q * 0.99 + Z * 2.2, q * 0.98 + Z * (K_GALERIA - 0.2)], 0.19, DORADA, 8, col=(1.0, 0.91, 0.68))
+        tubo(m, [q + Z * 0.1 - q.normalized() * 0.35, q + Z * 0.6], 0.1, DORADA, 6, col=(0.95, 0.84, 0.6))
+    for q0, q1 in zip(postes, postes[1:]):  # the arches between them, under the gallery's edge
+        if (q1 - q0).length > 9:
+            continue
+        tubo(m, [q0.lerp(q1, k / 12) * 0.985 + Z * (2.0 + (K_GALERIA - 2.25) * math.sin(math.pi * k / 12) ** 0.6) for k in range(13)], 0.12, DORADA, 6, col=(1.0, 0.91, 0.68))
+    for a in (45, 70, 110, 135):  # on the gallery: tables, cushions, a sofa
+        q = polar(k_contorno(RAD(a)) * 0.78, RAD(a), K_GALERIA)
+        mesa_redonda(m, q, 0.5, 0, 0.7)
+        for j in range(3):
+            puf(m, q + polar(0.95, RAD(a) + TAU * j / 3 + 0.5))
+    sofa(m, (0, 0, 0), k_contorno(RAD(90)) * 0.88, RAD(82), RAD(98), K_GALERIA, 3, (0.72, 0.66, 0.92))
+    sofa(m, (0, 0, 0), k_contorno(RAD(0)) * 0.88, RAD(-28), RAD(-12), K_GALERIA, 3, (0.72, 0.66, 0.92))
+    ce = polar(k_contorno(RAD(g0)) * 0.6 - 0.6, RAD(g0 + 6))  # the spiral stair down from the gallery's south-east end
+    tubo(m, [ce, ce + Z * (K_GALERIA + 1.2)], 0.12, DORADA, 8, col=(1.0, 0.91, 0.68))
+    for k in range(16):
+        a = RAD(g0 + 120) - TAU * 0.85 * k / 16
+        z = K_GALERIA * (k + 1) / 17
+        m.add([ce + polar(0.12, a - 0.17, z), ce + polar(1.1, a - 0.17, z), ce + polar(1.1, a + 0.17, z), ce + polar(0.12, a + 0.17, z)], [(0, 1, 2, 3)], DORADA, (1.0, 1.0, 0.85), fija=True)
+    tubo(m, [ce + polar(1.1, RAD(g0 + 120) - TAU * 0.85 * k / 16, K_GALERIA * (k + 1) / 17 + 0.95) for k in range(16)], 0.04, DORADA, 5, col=(1.0, 1.0, 0.78))
+    q = polar(k_contorno(RAD(-22)) * 0.6, RAD(-22), K_GALERIA - 0.25)  # the blue banner hanging from the gallery
+    with m.con(giro(RAD(-22), q)):
+        caja(m, (-0.05, 0, -0.65), (0.03, 0.9, 1.1), TELA, (0.18, 0.38, 0.88), bisel=0.0)
+        tubo(m, [Vector((-0.07, -0.25, -0.5)), Vector((-0.07, 0, -0.85)), Vector((-0.07, 0.25, -0.5))], 0.03, DORADA, 4, col=ORO)
+        tubo(m, [Vector((-0.05, -0.5, 0)), Vector((-0.05, 0.5, 0))], 0.03, DORADA, 4, col=ORO)
+    # 1 (south-west): upbringing and rest: three alcoves of canopy beds, nest beds, the spiral rug, lanterns, stools
+    for t, w in ((210, 2.5), (229, 2.2), (248, 2.5)):
+        k_alcoba(m, RAD(t), k_fondo(1, RAD(t), 0.35), w)
+    cama_nido(m, polar(5.6, RAD(214)))
+    cama_nido(m, polar(6.2, RAD(247)), 0.9, (0.8, 0.72, 0.95))
+    k_alfombra(m, polar(6.7, RAD(230)), 1.5)
+    for a, r in ((222, 5.4), (238, 5.4), (219, 6.6)):
+        torno(m, polar(r, RAD(a)), [(0.32, 0), (0.34, 0.38), (0.0, 0.4)], 14, DORADA, (1.0, 0.96, 0.71))
+    for a in (220, 238):
+        q = polar(7.8, RAD(a), 2.6)
+        k_farol(m, q, k_alto(q.x, q.y))
+    # 2 (west): play: the tree-house with its hut, the spiral slide, the rope bridge from the gallery, ladders, mat
+    c2 = polar(9.2, RAD(173))
+    k_casita(m, c2, 2.4)
+    c3 = polar(9.4, RAD(196))  # the second platform, the rope bridge across to the tree-house
+    tubo(m, [c3, c3 + Z * 2.5], 0.22, CORTEZA, 8, col=(0.8, 0.58, 0.36))
+    disco(m, c3 + Z * 2.4, 0.9, 0.12, DORADA, (1.0, 0.95, 0.75), 20)
+    tubo(m, [c3 + polar(0.88, TAU * i / 20, 3.2) for i in range(20)], 0.035, DORADA, 4, cerrado=True, col=(1.0, 0.95, 0.75))
+    k_puente(m, c3 + polar(0.85, math.atan2(c2.y - c3.y, c2.x - c3.x), 2.5), c2 + polar(1.3, math.atan2(c3.y - c2.y, c3.x - c2.x), 2.5), 0.8, 0.45)
+    tobogan(m, polar(7.3, RAD(186)), 1.25, 2.4, 0.9, RAD(100))
+    k_alfombra(m, polar(6.4, RAD(190)), 1.1)
+    disco(m, polar(6.4, RAD(190)), 1.15, 0.02, TELA, (0.35, 0.32, 0.4), 32, 0.008)
+    tubo(m, [polar(6.4, RAD(190)) + polar(0.7, TAU * k / 32, 0.03) for k in range(32)], 0.02, COLOR, 4, cerrado=True, col=(0.75, 0.75, 0.8))
+    f = polar(6.4, RAD(190))
+    for s_ in (-0.35, 0.35):  # the climbing frame on its mat
+        tubo(m, [f + polar(s_, RAD(100)), f + polar(s_, RAD(100), 1.5)], 0.035, METAL, 5, col=(0.2, 0.18, 0.18))
+    for k in range(5):
+        tubo(m, [f + polar(-0.35, RAD(100), 0.25 + k * 0.28), f + polar(0.35, RAD(100), 0.25 + k * 0.28)], 0.025, METAL, 4, col=(0.2, 0.18, 0.18))
+    e = c3 + polar(1.0, RAD(20))  # the rope ladder up to the second platform
+    for s_ in (-0.25, 0.25):
+        tubo(m, [e + polar(s_, RAD(50)), e + polar(s_, RAD(50), 2.4)], 0.025, CUERDA, 4, col=(0.9, 0.78, 0.55))
+    for k in range(8):
+        tubo(m, [e + polar(-0.25, RAD(50), 0.3 + k * 0.28), e + polar(0.25, RAD(50), 0.3 + k * 0.28)], 0.03, DORADA, 4, col=(1.0, 0.94, 0.71))
+    for i, (a, r) in enumerate(((168, 6.6), (172, 5.9), (164, 7.3))):
+        bola(m, polar(r, RAD(a), 0.2), (0.42, 0.24), 10, 5, mat=TELA, col=m.var((0.6, 0.45, 0.9), 0.08))
+    for a, r in ((199, 8.0), (205, 8.3)):  # the play zone's bookshelves on its south side, facing into it
+        q = polar(r, RAD(a))
+        k_estante(m, q, math.atan2(-0.42 - q.y, -3.98 - q.x), 1.2, 2.4, 5)
+    # 3 (north-west): study: shelves of books under the gallery, round tables with stools and globes, the great globe
+    for a in (122, 129, 153, 160):
+        k_estante(m, polar(k_fondo(3, RAD(a), 0.45), RAD(a)), RAD(a) + math.pi, 1.3, 2.5, 6)
+    for a, r in ((128, 6.0), (149, 6.9)):
+        q = polar(r, RAD(a))
+        torno(m, q, [(0.45, 0), (0.4, 0.06), (0.16, 0.12), (0.14, 0.66), (0.95, 0.7), (1.0, 0.74), (0.96, 0.78), (0.0, 0.78)], 28, DORADA, (1.0, 0.95, 0.75))
+        orbe(m, q + Z * 0.78, 0.24)
+        for j in range(6):
+            pq = q + polar(1.35, TAU * j / 6 + 0.3)
+            taburete(m, pq, 0.46)
+            torno(m, pq + Z * 0.46, [(0.2, 0), (0.21, 0.06), (0.0, 0.09)], 10, TELA, (0.78, 0.74, 0.92))
+    k_globo(m, polar(k_fondo(3, RAD(141), 0.9), RAD(141)), 0.6)
+    for a, r in ((126, 4.9), (156, 5.2), (34, 5.0), (50, 5.1)):  # plants by the zones' openings (the views' corners)
+        hojas_anchas(m, polar(r, RAD(a)), 1.0, 11)
+    for k in range(3):  # its window's golden frame of arches
+        tubo(m, [polar(k_contorno(RAD(141)) * 0.93, RAD(141 + (k - 1) * 7), 0.3 + 2.6 * math.sin(math.pi * j / 10) ** 0.5) + polar(1.0 * (j / 10 - 0.5), RAD(141 + 90)) for j in range(11)], 0.07, DORADA, 5, col=(1.0, 0.95, 0.75))
+    for a in (128, 150):
+        q = polar(6.3, RAD(a), 2.6)
+        k_farol(m, q, K_GALERIA - 0.2 if (q.length > k_contorno(RAD(a)) * 0.6) else k_alto(q.x, q.y))
+    # 4 (north-east): workshops: the long bench across, shelves of jars and boxes, screens over them, the green screen
+    k_mesa_taller(m, polar(6.6, RAD(40)), RAD(40 + 65), 3.6)
+    k_mesa_taller(m, polar(8.6, RAD(30)), RAD(30 + 70), 2.0)
+    for a, r in ((52, 8.6), (60, 7.6)):
+        puf(m, polar(r, RAD(a)))
+    for a, r in ((136, 8.6), (118, 7.2)):
+        k_alfombra(m, polar(r, RAD(a)), 0.8)
+        puf(m, polar(r, RAD(a)))
+    for z_ in K_ZONAS:  # each zone's green cluster on its side towards the core (the plan's)
+        (cx, cy), *_ = K_ZONAS[z_]
+        c = Vector((cx, cy, 0))
+        q = c - c.normalized() * 1.6
+        if z_ not in (2,):
+            frondosa(m, q + polar(0.5, math.atan2(c.y, c.x) + math.pi / 2), 0.8, 18)
+    for a, que in ((22, "frascos"), (30, "cajas"), (44, "frascos"), (52, "cajas")):
+        k_estante(m, polar(k_fondo(4, RAD(a), 0.45), RAD(a)), RAD(a) + math.pi, 1.3, 2.0, 4, que)
+    for a in (46, 56):
+        k_pantalla(m, polar(k_fondo(4, RAD(a), 0.5), RAD(a), 2.55), RAD(a) + math.pi, 0.9, 0.55)
+    k_pantalla(m, polar(k_fondo(4, RAD(26), 0.4), RAD(26), 1.9), RAD(26) + math.pi, 1.6, 1.1, (0.35, 0.95, 0.5))
+    for a in (34, 50):
+        q = polar(6.8, RAD(a), 2.6)
+        k_farol(m, q, K_GALERIA - 0.2)
+    # 5 (east): health: the glass bubble with its couch, the cots, a basin, plants
+    k_burbuja(m, polar(8.7, RAD(2)), 1.5)
+    cama(m, polar(6.3, RAD(-14)), RAD(-14), 0.9)
+    cama(m, polar(6.0, RAD(10)), RAD(10), 0.9)
+    torno(m, polar(5.1, RAD(-3)), [(0.3, 0), (0.2, 0.1), (0.15, 0.8), (0.35, 0.85), (0.32, 0.95), (0.0, 0.9)], 12, COLOR, BLANCO)
+    # 6 (south-east): living together: the aquatic tank, a nest, the perch, the cave; a lilac sofa
+    k_pecera(m, polar(7.6, RAD(318)), 1.0, 1.6)
+    cama_nido(m, polar(6.0, RAD(300)), 1.0, (0.6, 0.45, 0.9))
+    k_percha(m, polar(8.6, RAD(300)))
+    k_cueva(m, polar(7.5, RAD(330)), RAD(330) + math.pi, 0.95)
+    k_cama(m, polar(7.6, RAD(290)), RAD(290), 1.4, (0.65, 0.6, 0.9))
+    # the foreground's big pink flowers, the meeting core's seats, the room's light
+    for a in (241, 299, 262, 278):
+        flor_rosa(m, polar(k_contorno(RAD(a)) - 1.0, RAD(a)), 1.0)
+    for x in (-2.6, 2.6):  # and the two before the general view
+        flor_rosa(m, (x, -5.4, 0), 1.2)
+    for i in range(6):
+        puf(m, polar(3.1, RAD(60 * i + 30)))
+    foco((0, 0, 6.0), 700, (0.75, 0.88, 1.0))
+    for a in (60, 120, 180, 240, 300, 0):
+        foco(polar(6.5, RAD(a), 3.0), 110)
+
+
 # ── S04: the standard home module, a glass dome of 9 m ─────────────────────────────────────────────────────────────────
 
 V_R, V_H = 4.2, 4.5  # the useful floor's radius (S04 «Ø interior útil 8,4 m») and the dome's height
@@ -2216,6 +2822,7 @@ SALAS = {
     "cocina": (cocina_n3, 5.3), "salon": (salon_n4, 4.8), "bano": (bano_n5, 4.8),
     "comedor": (comedor_s14, C_R),
     "huerto": (huerto, H_R),
+    "crianza": (crianza, 12.0),
 }
 
 # Every view of a sheet that draws a room, with the sheet's own camera (Berón 2026-12-22: «se crean vistas con mismos
@@ -2272,11 +2879,19 @@ VISTAS = {
     "huerto-2": ("huerto", "S06", (274, 826, 496, 1008), ("persp", (0.0, 5.7, 1.6), (0.0, 0.0, 2.2), 16)),
     "huerto-planta": ("huerto", "S06", (331, 475, 628, 782), ("planta", (0.0, 0.0), 17.5, 2.6)),
     "huerto-corte": ("huerto", "S06", (1080, 105, 1400, 370), ("corte", (0.0, 2.75), 19.5, -2.0, "y")),
+    # S15: the general view, the long section, the plan and the four zones' views
+    "crianza": ("crianza", "S15", (8, 103, 588, 330), ("persp", (0.0, -7.4, 1.5), (0.0, 0.0, 3.0), 11)),
+    "crianza-corte": ("crianza", "S15", (105, 365, 548, 530), ("corte", (0.0, 3.2), 24.9, -0.3, "y")),
+    "crianza-planta": ("crianza", "S15", (962, 100, 1258, 330), ("planta", (0.0, 0.0), 26.5, 3.0)),
+    "crianza-descanso": ("crianza", "S15", (580, 368, 805, 500), ("persp", tuple(polar(4.4, RAD(228), 1.3)), tuple(polar(9.5, RAD(229), 1.8)), 15)),
+    "crianza-juego": ("crianza", "S15", (815, 368, 1040, 500), ("persp", tuple(polar(4.0, RAD(186), 1.6)), tuple(polar(9.0, RAD(190), 2.4)), 17)),
+    "crianza-estudio": ("crianza", "S15", (1048, 368, 1278, 500), ("persp", tuple(polar(4.2, RAD(138), 1.45)), tuple(polar(9.5, RAD(140), 1.7)), 15)),
+    "crianza-talleres": ("crianza", "S15", (1292, 368, 1520, 500), ("persp", tuple(polar(4.2, RAD(40), 1.45)), tuple(polar(9.5, RAD(42), 1.7)), 15)),
 }
 
 
 LUZ_ROLLO = {"salon": 60, "bano": 60}
-CYCLES_SALA = {"huerto"}
+CYCLES_SALA = {"huerto", "crianza"}
 # Each room's floor for the walk inside (salas-interiores.ts): (redonda, r) or (ovalo, a, b), and where one arrives: by its
 # door, the sheet's way in.
 SUELOS = {
@@ -2286,13 +2901,15 @@ SUELOS = {
     "salon": (("redonda", 3.9), tuple(polar(3.4, RAD(-60)))[:2]),
     "bano": (("redonda", 3.9), tuple(polar(3.4, RAD(-60)))[:2]),
     "huerto": (("redonda", H_R - 0.7), (0.0, -6.8)),
+    "crianza": (("ovalo", 11.0, 8.0), (0.0, -7.4)),
 }
 OJO_VISTA = {"bano-alzado-c": 0.7, "bano-alzado-d": 0.02}  # the unrolled eye's height: higher where a deep piece (the shower) would overrun the top
 NEGRAS = ("ventanan", "ventanan5", "noche", "vitral", "vitral5")  # night glass: emission only
 LUZ_TECHO = {"salon": 0.3, "bano": 0.3, "cocina": 0.4}  # the reflected ceiling plans' light, against the plans' (it washes the glass out)  # the unrolled elevations' fill light from the room's middle
-EXPO_VISTA = {"salon-iso": 0.7, "salon-planta": -0.8, "bano-iso": 0.1, "bano-planta": -0.8, **{f"bano-alzado-{v}": -0.6 for v in "abcd"}, "vivienda-interior": 0.0, "cocina-iso": 0.6, **{f"cocina-alzado-{v}": -0.4 for v in "abcd"}, **{f"salon-alzado-{v}": -0.6 for v in "abcd"}}  # the sheet's warm, bright light
+EXPO_VISTA = {"crianza-planta": 0.35, **{v: 0.15 for v in ("crianza", "crianza-descanso", "crianza-juego", "crianza-estudio", "crianza-talleres")}, "salon-iso": 0.7, "salon-planta": -0.8, "bano-iso": 0.1, "bano-planta": -0.8, **{f"bano-alzado-{v}": -0.6 for v in "abcd"}, "vivienda-interior": 0.0, "cocina-iso": 0.6, **{f"cocina-alzado-{v}": -0.4 for v in "abcd"}, **{f"salon-alzado-{v}": -0.6 for v in "abcd"}}  # the sheet's warm, bright light
 # the sheets' sky seen through a section's glass, per room and axis: a box (u0, u1, z0, z1, far, colour) behind the
 # room's far wall that only its windows show; the dome's half ellipse when none
+CIELO_ELIPSE = {"crianza": (11.4, 7.3, 10.4)}  # a section's sky as the dome's own half ellipse: (half width, height, how far)
 CIELO_CORTE = {("dormitorio", "y"): (-3.4, 3.4, 0.05, 2.55, 3.0, (0.04, 0.07, 0.2)),
                ("dormitorio", "x"): (-2.5, 2.5, 0.05, 2.55, 3.7, (0.04, 0.07, 0.2))}
 
@@ -2330,9 +2947,9 @@ def cielo_corte(s, sala, eje, R):
     if u0 is not None:
         n, vs = 4, [((u0 + u1) / 2, z0), (u0, z0), (u0, z1), (u1, z1), (u1, z0), (u0, z0)]
     else:
-        n, a, b = 48, R - 0.35, R - 0.05
+        n = 48
+        a, b, lejos = CIELO_ELIPSE.get(sala, (R - 0.35, R - 0.05, R + 0.5))
         vs = [(0.0, 0.0)] + [(a * math.cos(math.pi * i / n), b * math.sin(math.pi * i / n)) for i in range(n + 1)]
-        lejos = R + 0.5
     # u runs along the camera's right: +x looking +y, -x looking -y, -y looking +x, +y looking -x
     lugar = {"y": lambda u, v: (u, lejos, v), "-y": lambda u, v: (-u, -lejos, v), "x": lambda u, v: (lejos, -u, v), "-x": lambda u, v: (-lejos, u, v)}[eje]
     me = bpy.data.meshes.new("cielo")

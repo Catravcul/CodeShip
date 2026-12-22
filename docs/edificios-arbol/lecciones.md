@@ -131,6 +131,17 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 | La vista de techo enseñaba el suelo | Se pintaba la sala entera | `cascara(solo_techo=True)` |
 | La madera salía roja | `MADERA` del kit pinta oscuro | `COLOR` con el tono miel de la lámina |
 | Una escalera recta no se podía andar | Aterrizaba contra la baranda o entre muebles | Abrir la baranda donde aterriza (`en_puente`) y buscar celdas libres en el plano (`ocupado`) antes de fijar sus extremos |
+| La madera de las salas no parecía la de las láminas (segunda tanda) | `MADERA` es madera oscura con nudos y `COLOR` es liso | Una textura propia de tabla clara con veta (`miel`), `palo` para que la veta corra a lo largo de un tubo y `MallaSala`, que cambia a esa madera lo que los muebles pintan en tonos miel o con `MADERA` |
+| Cada lámina reparte los nichos a su manera | La cáscara tenía dos nichos fijos | `bahias(n)`: seis repartos de los nichos del fondo; los muebles se colocan con `en_nicho(N, d, f)` y no con ángulos fijos |
+| Los planos de pared no coincidían con los de la lámina | La lámina dibuja «frontal» los nichos del fondo, «posterior» otra pared de almacén, «izquierda» dos ventanas y «derecha» la puerta | La pared de delante lleva tres nichos de almacén (`almacen`, no en el corte iso) y `PAREDES` dice qué tramo mira cada plano (`PAREDES_SALA` para las láminas que lo cambian) |
+| Los muebles se veían pequeños | Las láminas dibujan el mobiliario más grande que a escala real | Escalar las piezas alrededor de 1,2 |
+| Pintar tres salas a la vez no ganó tiempo | Un solo Blender ya usa los cuatro núcleos | Una sala cada vez (unos 100 s los nueve planos) |
+| El plano «planta» nunca coincidía con el de la lámina | La lámina dibuja la planta en perspectiva: los muros se abren y enseñan su cara interior | Cámara en perspectiva desde arriba y algo adelantada, no ortográfica |
+| El contorno de la sala no era el de la lámina | La lámina dibuja un huevo (más ancho del lado de las ventanas) con hombros curvos hacia el cuello de la puerta | `HUEVO` estrecha el ancho según x en `E()`, con la normal numérica; `cuello` hace los hombros; todo lo que mide el borde pasa por `fuera_de` y `extremos_en` |
+| Las vistas de pared enseñaban patas y media sala | Se encuadraba la cuerda entera desde fuera | Cámara dentro de la sala (`lejos`), escala por el ancho del tramo y sin patas (`SIN_PATAS`) |
+| Un charco de luz hecho con un polígono salió como una estrella rota | Caras casi coplanares con el suelo | No pintar luz con polígonos sobre el suelo: teñir el fondo o usar una lámpara |
+| Un pase largo mezcló versiones del código | Cada sala lee el script al arrancar y se parcheó a mitad del lote | Tras el último parche, un pase entero nuevo antes de la revisión final |
+| El exterior salía lavado al subir la luz del cielo | El mundo ilumina todo por igual | Película transparente sobre blanco, mundo cálido y bajo, y el sol fuerte y cálido |
 
 ## Peso y publicación
 

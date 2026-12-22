@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-22
+- **Residencias: siete salas como sus láminas, en bucles por vista** (Berón: «hasta 10 iteraciones por vista… máxima similitud modelo/diseño»; láminas nuevas N1–N5): vivienda de cúpula (S04), vivienda grande (N1), cocina (N3), salón (N4), baño (N5) y el invernadero rehecho (S06), cada una con su puerta «Entrar» (viviendas pequeñas y grandes, cubiertas de A01, A02 y A03) y muebles que paran; comparativas en project-files/capturas/residencias/tanda3 ([sabana-lengai.md](docs/design/sabana-lengai.md)).
 - **Centro de Convivencia, segunda tanda contra las láminas** (Berón: «otra tanda con hasta 10 iteraciones por plano»): las 14 salas se pintan en los nueve planos de su lámina (iso, planta, techo, suelo, estructura y cuatro paredes); cáscara nueva en huevo con hombros hacia la puerta, madera miel, postes como troncos, nichos con línea de luz y muebles a la escala de las láminas; jardines con sendero, río e isla de flores; exterior con luz cálida, cúpula volcada, árbol de agua cian y troncos con cintura; lectura, reuniones, comedor y degustación recolocadas para andar hasta el fondo ([convivencia-revision](docs/edificios-arbol/convivencia-revision.md)).
 
 ## 2026-12-21

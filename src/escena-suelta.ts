@@ -241,6 +241,7 @@ if (QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE =
       medioVisto = medio();
       mostrar();
     }
+    grimorio.enEscena(e.scene); // a room entered is a scene apart (lengai's `scene` follows her in)
     grimorio.frame(dt, e.pies());
     // O16: the stick says she is following (the Fauna window's «Seguir»).
     if (e.siguiendo) walker.sigue(e.siguiendo());

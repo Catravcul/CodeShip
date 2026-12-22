@@ -476,6 +476,29 @@ comedor de A01 «El comedor del árbol de agua» (S14) y en los dos invernaderos
 «Interiores». La sala es otra escena (`salas-interiores.ts`, `escena-interior.ts`): solo ella, la sabana pintada tras el cristal,
 la luz de la hora; se anda por su suelo, los muebles grandes paran y la cámara no sale de los muros. «Salir» vuelve a donde estaba.
 
+**Tercera tanda: siete salas, en bucles por vista** (Berón 2026-12-22 05:16: «cada edificio tendrá su interior como si fuese una
+escena aparte… cada que se tiene una vista de un plano se modela y revisa, se apuntan los arreglos, se arregla y se vuelve a
+revisar… hasta 10 iteraciones por vista… lo primordial es máxima similitud modelo/diseño»; 07:01 mandó las láminas nuevas
+N1–N5, en [referencias/residencias](referencias/residencias/)). Cada vista de cada lámina tiene su cámara en `VISTAS` de
+`residencias_salas.py` (iso, planta, techo, los cuatro alzados como «rollo» cilíndrico de Cycles desde el centro, sección):
+
+| Sala (GLB `residencias-<k>`) | Lámina | Bucles | Puerta en el exterior |
+|---|---|---|---|
+| `vivienda`: la cápsula de cúpula de 9 m | S04 | 10 por vista | las viviendas de 4,4 y 5,9 m |
+| `dormitorio`: la vivienda grande (contorno irregular, cama sobre alfombra redonda, baño de cristal, árbol de agua) | N1 (sustituye a S13) | 6 | las viviendas de 7,4 m o más |
+| `cocina`: isla de estantes con palmera de cristal, fogones, horno de cúpula | N3 | 9 | cubierta A01-N2 |
+| `salon`: sofá curvo, sillas huevo, rosetón | N4 | 10 | A01-N3 y A02-N1 |
+| `bano`: lavabo doble, ducha de cristal, bañera exenta, flor de luz | N5 | 9 | A02-N2 y A03-N1 |
+| `comedor` | S14 | (tanda 2) | A01-N1 |
+| `huerto`: rehecho como el corte de S06 (plataforma sobre el árbol, árbol en Y que vierte su copa al depósito, 8 zonas) | S06 | 6 | los dos invernaderos |
+
+Las funciones de S05 (salón, cocina, baño comunes) quedan en N3–N5 y S14; S15 (crianza) es la sala que falta. Las salas de
+hojas (huerto) se pintan en Cycles (`CYCLES_SALA`, ~8 s la vista en vez de ~10 min en EEVEE por software).
+`-- obstaculos <ts>` deja en `data/residencias-obstaculos.ts` las celdas de 0,2 m donde algo se alza entre la rodilla y la
+cabeza, y la llegada de cada sala (junto a su puerta); la prueba exige que desde ella se llegue al otro lado de la sala. Por eso
+la cama de N1 está 0,25 m más lejos de la pared que en el dibujo y las mesas del anillo del huerto solo llevan sillas al sur.
+Capturas: project-files/capturas/residencias/tanda3/.
+
 ## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
 
 Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base

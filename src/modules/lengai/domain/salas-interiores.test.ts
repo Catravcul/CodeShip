@@ -73,7 +73,7 @@ describe("las salas interiores, escena aparte", () => {
 
   it("cada sala tiene su puerta fuera, en un suelo que se pisa", () => {
     for (const s of SALAS_INTERIORES) expect(PUERTAS_SALAS.some((p) => p.sala === s.id), s.id).toBe(true);
-    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(24);
+    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(18);
     for (const p of PUERTAS_SALAS) {
       const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : p.sala.startsWith("matriz:") ? EDIFICIO_MATRIZ : EDIFICIO_CONVIVENCIA;
       const h = e.piso(p.x, p.z, p.y);

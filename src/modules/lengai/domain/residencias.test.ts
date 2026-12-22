@@ -55,29 +55,31 @@ const DECKS = PLANO_RESIDENCIAS.pisos.filter((p) => /^A0\d-N\d$/.test(p.id));
 const VIVIENDAS = PLANO_RESIDENCIAS.pisos.filter((p) => /^V\d\d$/.test(p.id));
 
 describe("las Residencias Comunitarias de la sabana (SAB-004)", () => {
-  it("tienen la planta de S03: tres árboles a 40,2, 39,8 y 79,2 m, nueve cubiertas a 19/27/35/43 m y 24 viviendas", () => {
+  it("tienen la planta de N2: tres árboles en fila (A01, A03 a 40 m y A02 a 68 m), ocho cubiertas y 18 viviendas", () => {
     const [a, b, c] = PLANO_RESIDENCIAS.troncos;
-    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(40.2, 1);
-    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(39.8, 1);
-    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(79.25, 1);
-    expect(DECKS.length).toBe(9);
-    expect([...new Set(DECKS.map((p) => Math.round(p.z)))].sort()).toEqual([19, 27, 35, 43]);
-    expect(VIVIENDAS.length).toBe(24);
+    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(68.0, 1);
+    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(40.1, 1);
+    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(28.3, 1);
+    expect(DECKS.length).toBe(8);
+    expect(DECKS.map((p) => Math.round(p.z)).sort((x, y) => x - y)).toEqual([11, 12, 15, 19, 22, 29, 30, 36]);
+    expect(VIVIENDAS.length).toBe(18);
     // S04: 64 places, 1/3/4/2 by type; and the dining hall seats everyone who lives here.
     expect(CAMAS_RESIDENCIAS.length).toBe(64);
     expect(SILLAS_COMEDOR.length).toBeGreaterThanOrEqual(17);
   });
 
-  it("no molestan a la flora ni a la fauna: ≥ 15 m libres debajo, lejos de los hogares y de los otros edificios", () => {
+  // N2 (Berón 2026-12-22: la lámina manda sobre medidas y reglas) dibuja la pasarela baja a unos 10 m: por debajo quedan
+  // ≥ 9,5 m libres (antes, ≥ 15 m). Pendiente de que Berón diga si la sube (pendientes RC3).
+  it("no molestan a la flora ni a la fauna: ≥ 9,5 m libres debajo de cada cubierta, lejos de los hogares y de los otros edificios", () => {
     const { en, llano: ll } = E.sitio;
-    for (const p of PLANO_RESIDENCIAS.pisos) expect(p.z, p.id).toBeGreaterThan(15 + 3);
+    for (const p of PLANO_RESIDENCIAS.pisos) expect(p.z - 1.0, p.id).toBeGreaterThanOrEqual(9.5);
     for (const t of acacias()) expect(E.ocupa(t.x, t.z, t.copa)).toBe(false);
     for (const h of HOGARES_LENGAI) expect(Math.hypot(h.x - en.x, h.z - en.z), h.especie).toBeGreaterThan(ll.r + h.areaM);
     for (const t of TERMITEROS) expect(Math.hypot(t.x - en.x, t.z - en.z), t.id).toBeGreaterThan(ll.funde);
     expect(Math.hypot(MADRIGUERA.x - en.x, MADRIGUERA.z - en.z)).toBeGreaterThan(ll.r + MADRIGUERA.r);
     for (const o of [EDIFICIO_CENTRO, EDIFICIO_ESCUELA, EDIFICIO_MATRIZ]) expect(Math.hypot(o.sitio.en.x - en.x, o.sitio.en.z - en.z), o.sitio.en.x.toString()).toBeGreaterThan(o.sitio.llano.funde + ll.r);
     for (let a = 0; a < 24; a++)
-      for (const r of [0, 30, 60, 80]) {
+      for (const r of [0, 30, 60, 80, ll.r - 2]) {
         const x = en.x + Math.cos(a) * r;
         const z = en.z + Math.sin(a) * r;
         expect(Math.abs(llano(x, z))).toBeLessThan(1e-9);
@@ -99,17 +101,19 @@ describe("las Residencias Comunitarias de la sabana (SAB-004)", () => {
       f = sube(id, c.z0);
       expect(f.parada, `${id}: ${donde(f)}`).toBe(false);
       expect(f.y, id).toBeCloseTo(c.z1, 0);
-      expect(sal(id, f).parada, `${id}, al salir`).toBe(false);
+      const g = sal(id, f);
+      expect(g.parada, `${id}, al salir: ${donde(g)}`).toBe(false);
     }
     for (const p of PLANO_RESIDENCIAS.puentes) {
       const g = anda([p.p[0], p.p[1]], p.p[2], [p.q[0], p.q[1]]);
       expect(g.parada, `puente ${p.p.join(",")}: ${donde(g)}`).toBe(false);
     }
-    for (const id of ["A02-N2", "A02-N3", "A03-N2"]) {
+    for (const id of ["A02-N2", "A02-N3"]) {
       const c = caracol(id);
       const g = sube(id, c.z0);
       expect(g.parada, `${id}: ${donde(g)}`).toBe(false);
-      expect(sal(id, g).parada, `${id}, al salir`).toBe(false);
+      const h = sal(id, g);
+      expect(h.parada, `${id}, al salir: ${donde(h)}`).toBe(false);
     }
   });
 

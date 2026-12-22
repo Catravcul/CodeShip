@@ -2845,6 +2845,9 @@ VISTAS = {
     "vivienda-seccion": ("vivienda", "S04", (1080, 110, 1400, 330), ("corte", (0.0, 2.0), 10.0, 0.0, "x")),  # cx: along the camera's right
     "vivienda-interior": ("vivienda", "S04", (585, 826, 912, 1012), ("persp", (-1.6, -2.0, 1.7), (2.3, 2.5, 1.2), 12)),
     # N1 (1672 px wide): boxes in its own pixels, scaled to the 1536 the comparison expects
+    # The homes' fiction from outside (the exterior's domes): the room unrolled all round from its middle, lit warm.
+    "ficcion-salon": ("salon", "N4-salon", (0, 0, 1240, 200), ("rollo", 0, 360, -0.05, 3.0, 3.8, 1.3)),
+    "ficcion-vivienda": ("vivienda", "S04", (0, 0, 1240, 200), ("rollo", 0, 360, -0.05, 3.0, 3.8, 1.3)),
     "dormitorio-iso": ("dormitorio", "N1-vivienda", n1px(30, 5, 625, 405), ("iso", (-2.6, -8.0, 10.6), (0.05, 0.1, 0.4), 50)),
     "dormitorio-planta": ("dormitorio", "N1-vivienda", n1px(215, 415, 645, 722), ("planta", (0.05, 0.0), 7.85, 2.45)),
     "dormitorio-techo": ("dormitorio", "N1-vivienda", n1px(905, 418, 1345, 722), ("techo", (0.05, 0.0), 7.85, 2.3)),
@@ -2903,7 +2906,7 @@ SUELOS = {
     "huerto": (("redonda", H_R - 0.7), (0.0, -6.8)),
     "crianza": (("ovalo", 11.0, 8.0), (0.0, -7.4)),
 }
-OJO_VISTA = {"bano-alzado-c": 0.7, "bano-alzado-d": 0.02}  # the unrolled eye's height: higher where a deep piece (the shower) would overrun the top
+OJO_VISTA = {"ficcion-salon": 1.3, "ficcion-vivienda": 1.3, "bano-alzado-c": 0.7, "bano-alzado-d": 0.02}  # the unrolled eye's height: higher where a deep piece (the shower) would overrun the top
 NEGRAS = ("ventanan", "ventanan5", "noche", "vitral", "vitral5")  # night glass: emission only
 LUZ_TECHO = {"salon": 0.3, "bano": 0.3, "cocina": 0.4}  # the reflected ceiling plans' light, against the plans' (it washes the glass out)  # the unrolled elevations' fill light from the room's middle
 EXPO_VISTA = {"crianza-planta": 0.35, **{v: 0.15 for v in ("crianza", "crianza-descanso", "crianza-juego", "crianza-estudio", "crianza-talleres")}, "salon-iso": 0.7, "salon-planta": -0.8, "bano-iso": 0.1, "bano-planta": -0.8, **{f"bano-alzado-{v}": -0.6 for v in "abcd"}, "vivienda-interior": 0.0, "cocina-iso": 0.6, **{f"cocina-alzado-{v}": -0.4 for v in "abcd"}, **{f"salon-alzado-{v}": -0.6 for v in "abcd"}}  # the sheet's warm, bright light

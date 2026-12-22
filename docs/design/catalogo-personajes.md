@@ -309,4 +309,13 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Ojo:** lowerFace negativo tuerce la boca hacia abajo; la cara corta se hace subiendo barbilla y nariz.
 - **Queda:** la boca es ancha para un niño; el cuerpo sigue teniendo hombros de adulto.
 
+### Luciana — primera versión (2026-12-22)
+
+- **Lleva:** joven de piel clara, cara ovalada, ojos castaños oscuros, boca pequeña cerrada, pelo castaño oscuro largo
+  y liso con raya al medio (los mismos mechones que Gallarle). Vestido crema de manga corta abullonada (tee con
+  sleeveEase 1.1 más falda lisa por capas del mismo color).
+- **De dónde sale:** de gallarle_luciana.jpg (derecha).
+- **Supuesto:** la falda, las piernas, los zapatos y la espalda.
+- **Queda:** bultos junto a las comisuras; el escote es cuadrado y más abierto en la foto; el pelo cae más suelto.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

@@ -160,7 +160,15 @@ const HUERTO = residencia("huerto", {
   alto: 8.4,
   cupula: true,
 });
-const SALAS_RESIDENCIAS = [VIVIENDA, DORMITORIO, COCINA, SALON, BANO, COMEDOR, HUERTO];
+const CRIANZA = residencia("crianza", {
+  nombre: "La crianza",
+  desc: "S15: bajo la cúpula baja, el árbol de agua en el núcleo y seis zonas: alcobas con dosel, juego con casita del árbol y tobogán, estudio, talleres, salud y convivencia",
+  lamina: "SAB-004 S15",
+  forma: { tipo: "ovalo", a: 11, b: 8 },
+  alto: 7.5,
+  cupula: false,
+});
+const SALAS_RESIDENCIAS = [VIVIENDA, DORMITORIO, COCINA, SALON, BANO, COMEDOR, HUERTO, CRIANZA];
 
 // ── The Centro de Convivencia's fourteen (tools/blender/convivencia_salas.py: one shell, the door to +x) ─────────────
 const OVALO = { a: 6.1, b: 4.1, grosor: 0.35, cuello: 6.1 + 1.8, medio: 1.2, alto: 4.1 };
@@ -371,7 +379,7 @@ function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, 
 /**
  * The doors in the exteriors. Residencias: each of the 24 homes (its pod) to the S04 home, the big pods (7.4 m and
  * more) to N1's; the dining deck round the great tree to S14; a spot by the rim of the other decks to the kitchen (N3),
- * the lounge (N4) and the bathroom (N5); the two greenhouses to S06. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
+ * the lounge (N4) and the bathroom (N5); the two greenhouses to S06; the upbringing pod to S15. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
  * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
  * by the east glass dome, tasting in the west kiosk — and a garden on each side tree. Matriz: each glass room's floor.
  */
@@ -385,6 +393,7 @@ export const PUERTAS_SALAS: readonly PuertaSala[] = [
   puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A02-N1", 60, [7.5, 6.5, 8.5], 1.8),
   puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A02-N2", 60, [9, 8, 10, 7], 1.8),
   puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A03-N1", 200, [7.5, 6.5, 8.5], 1.8),
+  puerta(CRIANZA.id, EDIFICIO_RESIDENCIAS, "crianza", 0, [0, 1, 2], 9.4 * 0.85, true),
   puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A01", 0, [0, 1.5, 3], 7.4 * 0.85, true),
   puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A02", 0, [0, 1.5, 3], 8.4 * 0.85, true),
   ...[25, 45, 135, 155].map((g, i) => puerta(SALAS_CONVIVENCIA[i]!.id, EDIFICIO_CONVIVENCIA, "centro", g, [7.5, 7, 8, 6.5], 1.2)),

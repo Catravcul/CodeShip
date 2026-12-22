@@ -30,7 +30,7 @@
 - [x] RC1. Silueta, cubiertas, 24 viviendas con interior, comedor, invernaderos, crianza, puentes, hojas solares, embudo y cascada; reparto de los humanos.
 - [ ] RC2. Revisión de Berón sección por sección (árboles, cubiertas, viviendas, comedor, agua, energía) hasta que cada una cuadre con su lámina. 2026-12-21: seis vueltas con una imagen por vista (`-- vistas`, capturas en project-files/capturas/residencias/vista-*.jpg); después (misma tarde): comedor abierto con torre de escalera (S08), interior con pared de madera y cama doble, árboles donde los dibuja S03. Falta el elevador biológico de S08. 2026-12-21 noche: interiores aparte (dormitorio S13, comedor S14, huerto S06) en `tools/blender/residencias_salas.py`, seis vueltas cada uno; hecha la escena interior jugable (`salas-interiores.ts`, `escena-interior.ts`: «Entrar» en cada vivienda, el comedor de A01 y los dos invernaderos); faltan los interiores ficticios del exterior. 2026-12-22 (tercera tanda, láminas N1–N5): siete salas en bucles por vista
   (vivienda S04, vivienda grande N1, cocina N3, salón N4, baño N5, comedor S14, huerto S06 rehecho), todas con puerta y muebles
-  que paran (`residencias-obstaculos.ts`). Faltan: S15 crianza; el exterior con interiores ficticios y las vistas de noche (N2);
+  que paran (`residencias-obstaculos.ts`). 2026-12-22: S15 crianza hecha (6 bucles por vista). Faltan: el exterior con interiores ficticios y las vistas de noche (N2);
   las correcciones de Berón a las comparativas de project-files/capturas/residencias/tanda3/.
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 

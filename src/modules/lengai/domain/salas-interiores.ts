@@ -218,7 +218,8 @@ const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, 
     const q = EDIFICIO_MATRIZ.aEscena(cx + x, cy + y);
     const h = EDIFICIO_MATRIZ.piso(q.x, q.z, z0 + pies);
     // Down a stair's well or up a post past the room's ceiling are other rooms: walls here.
-    return typeof h === "number" && h - z0 > -0.3 && h - z0 < alto - 2.2 ? Math.max(0, h - z0) : undefined;
+    // (The room's floor is 0 whatever the rounding of its box's numbers: the search for a clear spot asks for exactly 0.)
+    return typeof h === "number" && h - z0 > -0.3 && h - z0 < alto - 2.2 ? (h - z0 < 0.01 ? 0 : h - z0) : undefined;
   };
   const r = semi[0] - (id.endsWith("-n2") ? 1.5 : 0.6);
   // Where she appears: the room's painted eye (off its middle, where a trunk, a post or the tree stands), or the nearest

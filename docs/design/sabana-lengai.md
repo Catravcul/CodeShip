@@ -389,6 +389,25 @@ Las **galerías se pisan** (`GALERIAS`, pisos `<sala>-galeria` del plano): la de
 (`corte`; en las cápsulas, el complemento de su media vuelta). La madera de las salas es `calida`: en el juego brilla con la
 luz cálida de las lámparas. Las puertas de cristal abren todos los paños que tocan 3 m a cada lado del puente.
 
+**Vista a vista, hasta diez vueltas (2026-12-22).** Berón: «se debe trabajar en bucles, cada que se tiene una vista de un
+plano se modela y revisa, se apuntan los arreglos, se arregla y se vuelve a revisar… hasta 10 iteraciones por vista… las
+medidas y descripciones y reglas son secundarias, lo primordial es máxima similitud modelo/diseño». Cambia sobre lo de
+arriba: las **cápsulas** tienen cúpula de media elipse apoyada en su ecuador (17 m sobre 38 de ancho; 18,8 sobre 42 las
+altas) con nervios de oro mate; su **galería** es de frente recto (`G_FRENTE`, 4 m tras el centro; el anillo del plano más
+allá lo cierra la baranda) con canto dorado grueso, pabellón de madera clara con estantes llenos, mesas y dos árboles;
+debajo, una **arcada** recta de pilares-árbol en cuatro vanos (`arcada`), muro crema con ventanas y puertas encendidas,
+estantes, árboles en los vanos y el árbol dorado en el vano abierto; escalera ancha de madera miel con balaustres (su
+baranda empieza dos postes después del pie, para que se entre); suelo de madera clara. Talleres: banco blanco, lámina de
+luz con figuras y robot blanco. Salud: pantallas claras sobre pie. Formación: suelo ceñido de luz, jardineras y un
+mostrador miel a cada lado. Energía: tracería de luz azul en los arcos y paneles a lo largo de la galería. En las dos altas
+la escalera de abajo sale bajo la galería: de ella a la escalera de la galería se va rodeando el hueco a 6,5 m, y nada se
+planta en ese aro. **Salón**: el árbol de agua más fino, barandilla alrededor del estanque, árboles mayores en la
+entreplanta. **Colgantes**: isla de cocina, camas de madera clara con una planta entre cada dos, pilares dorados.
+**Invernaderos**: ante la entrada, el bancal redondo sobre patas de S05, y detrás un muro de plataneras de hoja grande. Los cortes se pintan como S05: papel
+blanco, contorno dorado del corte y cielo tras el cristal (`fondo_de_corte`); las vistas desde dentro, con la sabana pintada
+alrededor y luz cálida (`fondo_de_sala`, `luces_de_sala`). Lo hecho y lo que aún difiere, vista a vista:
+[edificios-arbol/matriz-revision.md](../edificios-arbol/matriz-revision.md).
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

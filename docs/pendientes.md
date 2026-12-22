@@ -9,6 +9,11 @@
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
 - [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298, #302 y la sexta con el entrelazado y el emblema del árbol de agua; falta su revisión).
+- [x] M7. Berón 2026-12-22: bucle por VISTA de cada lámina (hasta 10 vueltas: modelar, pintar con el mismo ángulo, apuntar
+  todos los arreglos, arreglar, volver a mirar). Hecho en las 16 vistas de la Matriz; lo que aún difiere en cada una, en
+  [edificios-arbol/matriz-revision.md](edificios-arbol/matriz-revision.md). 2026-12-22.
+- [ ] M8. Lo que queda de M7 tras la revisión de Berón: gente en las vistas de las salas, pilares-árbol con tracería como
+  S11, cúpula del salón más baja como S06, colgantes a la escala de la lámina, cristal más oscuro por fuera.
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [x] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
   con el exterior), y el exterior con interiores ficticios. Hecho en la Matriz: sus 9 salas de cristal son escenas aparte

@@ -112,6 +112,23 @@ alturas que lee el plano (si no, la exportación se queda sin memoria).
   cúpula (`en_capsula`): su corteza es sólida en el plano.
 - Una puerta de cúpula centrada en una costura choca con la costilla: abrir todos los paños que toca el ancho del puente.
 
+## Vista a vista, diez vueltas (la Matriz, 2026-12-22)
+
+- El material `luz` brilla naranja fijo: un papel blanco o un cielo de fondo hechos con él salen naranjas. Para fondos de
+  una vista, materiales de emisión propios en el script (`fondo_de_corte`); `color` es difuso liso.
+- En un corte visto un poco desde arriba, el plano que recorta la cámara está inclinado: la máscara de papel que tapa lo de
+  debajo del suelo debe seguir esa inclinación, y el contorno del corte va medio metro detrás del plano o se recorta.
+- `en_sitio(m, p, a)`: `a` es hacia dónde mira el FRENTE de la pieza. Unos estantes de canto son este error.
+- Las luces puntuales en EEVEE por CPU multiplican el tiempo (de 1 a más de 10 minutos): la luz cálida de una sala se da con
+  el color del mundo.
+- Un material de color liso puede venir sin UV: `escribir_glb` solo exige UV no aplastadas a los que llevan textura.
+- Los balaustres al pie de una escalera cierran su entrada en el plano (son sólidos entre 0,5 y 1,6 m): la baranda empieza
+  dos postes después.
+- Lo que se planta en una sala cambia por dónde se anda: tras mover muebles, `exportar` y `npx vitest run
+  src/modules/lengai` (la prueba de subir andando nombra el punto donde se para; con él y el centro de la sala se saca qué
+  mueble es).
+- La caja de una sala (`medio`, `semi`) puede dar un suelo a 1e-14 del cero por redondeo: `SalaInterior.piso` lo toma por 0.
+
 ## Interiores pintados: fuera no se dibuja lo de dentro (la Matriz, 2026-12-21)
 
 Berón: «¿hay forma de ver lo que yace dentro de las cúpulas sin renderizarlas?… si entro al árbol, el interior es otra

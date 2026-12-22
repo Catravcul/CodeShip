@@ -130,12 +130,16 @@ describe("la Matriz Fundacional de la sabana", () => {
     const alHall = ((caracol("A-n4").fin * 180) / Math.PI + 3) % 360;
     subeYsale("A-n4-galeria", sigue("salón a la galería", hall, en("A-n4", 12, alHall), ...arco("A-n4", 12, alHall, alHall + ((((pieGal - alHall) % 360) + 360) % 360) - 360), en("A-n4", 12, pieGal)));
     /** From a pod's way in (its bridge, or its stair from below) round inside its arches to its gallery's stair, and up. */
-    const galeriaDe = (id: string, g: Paso, desde: number) => {
+    const galeriaDe = (id: string, g: Paso, desde: number, r = 11.6, porDelante = false) => {
       const c = caracol(`${id}-galeria`);
-      const p = piso(id);
       const foot = (((c.fin - c.vueltas * Math.PI * 2) * 180) / Math.PI + 360) % 360;
-      const ida = ((((foot - desde) % 360) + 540) % 360) - 180;
-      return subeYsale(`${id}-galeria`, sigue(`${id} a su galería`, g, en(id, 11.6, desde), ...arco(id, 11.6, desde, desde + ida)));
+      const corta = (de: number, a: number) => de + ((((a - de) % 360) + 540) % 360) - 180; // a, unwrapped the short way from de
+      if (!porDelante) return subeYsale(`${id}-galeria`, sigue(`${id} a su galería`, g, en(id, r, desde), ...arco(id, r, desde, corta(desde, foot))));
+      // Its stair from below comes out towards the back, under the gallery, where the rooms' wall closes the way round:
+      // round the front of the room, the side its gallery leaves open.
+      const [, , a0, a1] = (piso(`${id}-galeria`) as { corte: readonly [number, number, number, number] }).corte;
+      const frente = corta(desde, (((a0 + a1) / 2) * 180) / Math.PI);
+      return subeYsale(`${id}-galeria`, sigue(`${id} a su galería`, g, en(id, r, desde), ...arco(id, r, desde, frente), ...arco(id, r, frente, corta(frente, foot))));
     };
     // From the hall out through each door and over its bridge (to the pods beside it and to the landings of the high ones):
     // first straight out from where its stair arrives, then round the hall clear of the stair's well.
@@ -147,7 +151,7 @@ describe("la Matriz Fundacional de la sabana", () => {
       for (const id of ["A-biblioteca", "A-control"])
         if (Math.hypot(p.q[0] - caracol(id).bx, p.q[1] - caracol(id).by) < 5) {
           const s = subeYsale(id, g);
-          galeriaDe(id, s, (Math.atan2(s.by - piso(id).by, s.bx - piso(id).bx) * 180) / Math.PI + 10); // on past its well's railing
+          galeriaDe(id, s, (Math.atan2(s.by - piso(id).by, s.bx - piso(id).bx) * 180) / Math.PI + 10, 6.5, true); // on past its well's railing
         }
       for (const id of ["A-oeste", "A-este"])
         if (Math.hypot(p.q[0] - piso(id).bx, p.q[1] - piso(id).by) < piso(id).r + 2) galeriaDe(id, g, (Math.atan2(p.q[1] - piso(id).by, p.q[0] - piso(id).bx) * 180) / Math.PI);

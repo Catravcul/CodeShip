@@ -402,7 +402,7 @@ DEF_MAT = {
     "pantalla": (pantalla_tex, 0.4, 0, 1.0, (0.02, 0.12, 0.14)),
     "ficus": (ficus_tex, 0.9, 0, 0, None),
     "interior": (None, 1.0, 0, 0, (1, 1, 1)),  # a glass room's painted inside: the game draws there its picture from within
-    "savia": (None, 0.3, 0, 1.0, (0.8, 0.97, 1.0)),  # white-blue sap light (the Matriz's tree of water, S06)
+    "savia": (None, 0.3, 0, 1.0, (0.5, 0.84, 1.0)),  # white-blue sap light (the Matriz's tree of water, S06)
 }
 ALFA = {"vidrio": 0.3}  # see-through, blended
 MATS = list(DEF_MAT)
@@ -1098,7 +1098,8 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
             fila["n"][:, :3] = np.round(no[c] * 127)
             if ruv[n] <= 1:  # one picture, not tiles: glTF counts v from its top
                 q[:, 1] = 1 - q[:, 1]
-            assert np.ptp(q[:, 1]) > 1e-3, f"{n}: its picture is squashed flat"
+            # (a flat colour has no picture to squash: its faces may come without UVs)
+            assert DEF_MAT[n][0] is None or np.ptp(q[:, 1]) > 1e-3, f"{n}: its picture is squashed flat ({nombre})"
             fila["t"] = np.round(q.clip(0, 1) * 65535)
             fila["c"] = np.round(col[c].clip(0, 1) * 255)
             _, primero, inv = np.unique(fila.view("V20").ravel(), return_index=True, return_inverse=True)

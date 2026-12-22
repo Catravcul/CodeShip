@@ -139,6 +139,6 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | --- | --- | --- |
 | Centro de entrenamiento físico | Sabana | `tools/blender/centro_arbol.py` |
 | Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |
-| Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py` |
+| Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
 | Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (14 salas) |

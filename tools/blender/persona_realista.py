@@ -5037,6 +5037,30 @@ PERSONAS = {
                            ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0078), (0, -0.01, -0.0108)),
                            ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0026), (0, -0.008, 0.0085)),
                        ]),
+    "neo": dict(base="hombre", src="neo.jpg", headScale=1.20, robust=-0.0, armX=0.23, muscle=0.0, skin=0xe8bca0, eyes=0x2a1a10, eyeTex=True, eyeScale=0.98, eyeBack=0.0014, lidsOver=True,
+                       lowerFace=0.0100, gazeUp=1.0, smile=0.15, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.052, teethW=0.0325, mouthR=0.055, bagW=0.038, smileCurve=0.0, lipW=0.035, lipUp=0.0026, lipLo=0.0095, teethColor=0xeae4d8, lipColor=0x9a5552, lipAlpha=0.55,
+                       browColor=0x140f0c, browArch=0.40, browSlope=0.0040, browPeak=1.5, browY=0.0150, browThick=0.0024, browIn=0.0190, browOut=0.0610, browTail=0.0050, browNoise=0.2, browSoft=0.0018, browAlpha=0.6, lashW=0.0018,
+                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, moustache=0.0, moustY=0.0120, goatee=0.0, goateeTop=0.020, goateeW=0.015, goateeLow=1.532, candado=None, beardColor=0x16110e,   earringColor=0xeef0f4, watch=0xc0c4c8, blush=0.25, blushColor=0xa85a48,
+                       # short dark hair with volume, swept up and back off the forehead
+                       hair="corto", hairColor=0x2a1c14, hairRough=0.78, short=dict(top=0.036, side=0.012, front=0.024, tuck=0.012, cap=0.30, n=3600, seed=3, over=0.030, long=0.060, longSide=0.028, messy=0.15, wave=0.40, sweep=0.0, w=0.0038, **{"from": (0.0, 0.030, 1.840)}), scalpSoft=0.008,
+                       hairline=[(0.0, 1.726), (0.30, 1.728), (0.50, 1.724), (0.62, 1.702), (0.72, 1.678), (0.85, 1.672), (1.05, 1.676), (1.30, 1.662), (1.60, 1.652), (2.2, 1.648), (3.1416, 1.640)],
+                       tee=dict(color=0xc9b79a, rough=0.70, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6,
+                               jacket=dict(yoke=1.34, quilt=0.11, puff=0.0, color2=0xc9b79a, rough2=0.70, hemBand=0.026, pocket=0x151517,
+                                           under=dict(color=0xb0262a, neck=1.4790, slope=0.9, halfW=0.090)),
+                               collar=dict(color=0xc9b79a, fleece=0xc9b79a, high=0.040, wide=0.142, rise=0.030, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x151517, pull=0x9a9a9a)),
+                       shorts=dict(color=0x1e2230, hem=0.075, flare=0.010, notch=0.0), shoes=0x161616, bodyDecimate=0,
+                       face=[
+                           # a small child's round face: full cheeks, a small chin, a button nose, a small closed mouth
+                           ("move", "cheek", (0.018, 0.03, 0.018), (0.0040, -0.0030, 0.0), (0.008, 0.012, -0.030)),
+                           ("move", "chin", (0.016, 0.02, 0.014), (0, 0.0010, 0.0050)),
+                           ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
+                           ("scale", "nose_tip", (0.014, 0.014, 0.014), (0.90, 0.85, 0.90)),
+                           ("move", "bridge", (0.010, 0.02, 0.016), (0, 0.0030, 0)),
+                           ("scale", "mouth", (0.040, 0.025, 0.016), (0.80, 1.0, 1.0)),
+                           # no folds beside the nose nor bags under the eyes: smooth, full skin
+                           ("move", "cheek", (0.014, 0.03, 0.014), (0.0, -0.0040, 0.0), (-0.014, -0.004, -0.012)),
+                           ("move", "eye", (0.016, 0.02, 0.008), (0, -0.0030, 0.0), (0, -0.006, -0.016)),
+                       ]),
     "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0xb27c5a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x3a3430, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
@@ -5279,6 +5303,21 @@ def make(pid):
     parts += dress(body, P)
     if P.get("glasses"):
         parts += build_glasses(eyes, P)
+    if P.get("headScale"):
+        # a child: a bigger head on the same skeleton (the site scales the whole figure by height)
+        k, z0 = P["headScale"], P.get("headScaleZ", 1.490)
+        for o in parts:
+            if o.type != "MESH":
+                continue
+            mw, mi = o.matrix_world, o.matrix_world.inverted()
+            for v in o.data.vertices:
+                w = mw @ v.co
+                t = min(max((w.z - (z0 - 0.03)) / 0.06, 0.0), 1.0)
+                t = t * t * (3 - 2 * t)
+                if t > 0:
+                    f = 1 + (k - 1) * t
+                    v.co = mi @ Vector((w.x * f, (w.y - 0.01) * f + 0.01, z0 + (w.z - z0) * f))
+            o.data.update()
     rig = game_rig(parts)
     return body, eyes, rig
 

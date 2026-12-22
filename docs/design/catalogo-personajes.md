@@ -318,4 +318,21 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Supuesto:** la falda, las piernas, los zapatos y la espalda.
 - **Queda:** bultos junto a las comisuras; el escote es cuadrado y más abierto en la foto; el pelo cae más suelto.
 
+### Shalva — primera versión (2026-12-22)
+
+- **Lleva:** hombre joven de piel clara, cara cuadrada, pelo castaño corto revuelto hacia delante, cejas rectas
+  oscuras, boca cerrada. Chaqueta verde oliva con cremallera (en la foto es un jersey de punto grueso) y vaqueros.
+- **De dónde sale:** de josedrilo_maite_shalva.jpg (derecha).
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** el jersey de punto en lugar de la chaqueta; la cara es demasiado ancha y seria.
+
+### Maite — primera versión (2026-12-22)
+
+- **Lleva:** mujer joven de piel clara, sonrisa abierta, pelo castaño largo y ondulado con raya al medio (los mechones
+  de Ivelyna). Chaqueta marrón oliva sobre camiseta gris y pantalón oscuro.
+- **De dónde sale:** de josedrilo_maite_shalva.jpg (centro).
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** los dientes tienen el borde irregular; el pelo va peinado hacia atrás y no tapa la frente; la chaqueta
+  lleva capucha y no solapas; hombreras demasiado marcadas.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

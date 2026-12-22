@@ -1,5 +1,6 @@
 import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
+import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import type { EdificioArbol } from "./edificio-arbol";
@@ -56,9 +57,10 @@ export interface SalaInterior {
   readonly piso?: (x: number, y: number, pies: number) => number | undefined;
   /**
    * A room cut from its building's own model: where its middle and floor are in that building's plan. The humans there
-   * on their jornada are then seen in it (each where they are, moved to the room).
+   * on their jornada are then seen in it (each where they are, moved to the room). `ancha`: a room drawn wider than
+   * its place in the building has its things, and so its people, that many times as far from its middle.
    */
-  readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number };
+  readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number; readonly ancha?: number };
 }
 
 /**
@@ -238,6 +240,24 @@ const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, 
       }
     }
   const [nombre, desc, lamina] = MATRIZ[id]!;
+  // The hanging pods' rooms are wide halls of their own (S11 N1, N2): a flat floor, their furniture as obstacles, and
+  // one arrives at the sheet's view.
+  const aparte = SALAS_APARTE_MATRIZ[id];
+  if (aparte)
+    return {
+      id: `matriz:${id}`,
+      edificio: "Matriz Fundacional",
+      nombre,
+      desc,
+      lamina,
+      glb: `matriz-${id}`,
+      forma: { tipo: "redonda", r: aparte.r },
+      obstaculos: aparte.paran.map(([x, y, r_]) => ({ x, y, r: r_ })),
+      alto: aparte.alto,
+      cupula: false,
+      llegada: { x: aparte.llegada[0], y: aparte.llegada[1], mira: { x: aparte.mira[0], y: aparte.mira[1] } },
+      origen: { edificio: EDIFICIO_MATRIZ, bx: cx, by: cy, z: z0, ancha: aparte.ancha },
+    };
   return {
     id: `matriz:${id}`,
     edificio: "Matriz Fundacional",
@@ -275,14 +295,16 @@ export function enSala(s: SalaInterior, x: number, y: number, z: number): { x: n
   const o = s.origen;
   if (!o) return undefined;
   const p = o.edificio.aPlano(x, z);
-  return { x: p.bx - o.bx, y: y - o.z, z: -(p.by - o.by) };
+  const k = o.ancha ?? 1;
+  return { x: (p.bx - o.bx) * k, y: y - o.z, z: -(p.by - o.by) * k };
 }
 
 /** And back: a point of the room in the exterior scene. */
 export function deSala(s: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined {
   const o = s.origen;
   if (!o) return undefined;
-  const q = o.edificio.aEscena(o.bx + x, o.by - z);
+  const k = o.ancha ?? 1;
+  const q = o.edificio.aEscena(o.bx + x / k, o.by - z / k);
   return { x: q.x, y: y + o.z, z: q.z };
 }
 

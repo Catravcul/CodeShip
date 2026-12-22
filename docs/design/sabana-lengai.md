@@ -408,6 +408,15 @@ blanco, contorno dorado del corte y cielo tras el cristal (`fondo_de_corte`); la
 alrededor y luz cálida (`fondo_de_sala`, `luces_de_sala`). Lo hecho y lo que aún difiere, vista a vista:
 [edificios-arbol/matriz-revision.md](../edificios-arbol/matriz-revision.md).
 
+**Las colgantes por dentro son salas aparte (2026-12-22, segunda tanda).** La cocina (B-n2) y la residencia (C-n2) se ven
+desde fuera como la cápsula pequeña con su interior pintado; al entrar se carga una sala amplia hecha sola
+(`sala_colgante`, 31 m de ancho, como S11 N1 y N2): aro interior de pilares-árbol dorados con abanico de nervios y arcos
+apuntados, paseo de árboles tras ellos y cristal. Sus mesas, camas y escalera están donde en la cápsula pero 1,8 veces más
+lejos del centro (`ANCHA`): `origen.ancha` lleva así a la gente de la cápsula, que se ve en sus camas y sillas
+(`Personas.ancha` les guarda su anchura). No lleva `piso`: suelo llano y sus muebles como obstáculos
+(`data/matriz-salas.ts`, que escribe el modo `salas` con su tercer argumento); se llega a la vista de la lámina. Los
+pilares-árbol de las cápsulas y del salón llevan ahora el abanico de S11 (fustes, plemento y nervios).
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

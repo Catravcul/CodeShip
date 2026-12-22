@@ -15,7 +15,9 @@ el cristal (`fondo_de_corte`), como S05.
 Vistas: `talleres-corte`, `salud-corte`, `biblioteca-corte`, `control-corte` (corte, un poco desde arriba) y `talleres`,
 `salud`, `biblioteca`, `control` (desde la puerta, ante los arcos).
 
-Hecho por vueltas (talleres: 8 en el corte, 5 en la franja; las otras tres, 3 cada una sobre la cápsula común):
+Hecho por vueltas (talleres: 8 en el corte, 6 en la franja; las otras tres, 4 cada una sobre la cápsula común; la última,
+los pilares-árbol con **abanico** como S11: fustes más oscuros tronco arriba, plemento lleno entre las ramas de cada arco
+y nervios sobre él, en `arcada` y, en el salón, `pilares_arco(abanico=)`):
 
 - Cúpula: media elipse apoyada en su ecuador (antes, un huevo que abombaba a los lados), 17 m de alto sobre 38 de ancho;
   nervios de oro mate.
@@ -64,13 +66,21 @@ Aún difiere:
 
 ## Colgantes (S11 N1 cocina, N2 residencia)
 
-Vistas: `cocina`, `residencia` (en diagonal, con el poste y su escalera fuera del cuadro).
+Vistas: `cocina`, `residencia`, con el grupo `sala-B-n2` o `sala-C-n2` (la sala como escena aparte).
 
-Hecho (4 vueltas): camas anchas de madera miel clara con ropa blanca y una planta entre cada dos; isla de cocina con
-verdes además de la barra, bancales de verdura más altos; pilares dorados; el poste ya no tapa un cuarto del cuadro.
+Hecho (10 vueltas): la cápsula pequeña (15,6 m) se queda para verse desde fuera con su interior pintado; al entrar se
+carga una **sala aparte** (`sala_colgante`, 31 m), amplia como la lámina: suelo claro en aros de tablas, un aro interior de
+doce pilares-árbol dorados con abanico de nervios y arcos apuntados, un paseo de árboles bajos y plataneras entre los
+arcos y el cristal, techo de madera con aros de luz. Sus mesas, camas y la escalera del poste están donde en la cápsula,
+1,8 veces más lejos del centro (`ANCHA`), y el juego lleva así a su gente (`origen.ancha`). Residencia: las nueve camas
+bajas ante los arcos (tarima miel, ropa blanca, cabecero oscuro), mesilla con lámpara, alfombra, una consola con plantas al
+pie de cada pilar, cortinas aquí y allá, un diván; la vista va a lo largo de las camas, un pilar entre cada dos. Cocina:
+dos barras curvas de tablas miel con encimera clara, placa y fregadero oscuros y producto; bancales de verdes claros en
+cajones separados a la izquierda del camino, más tras los arcos, el árbol grande al fondo; las cuatro mesas de tres.
 
-Aún difiere: la sala es pequeña (15,6 m) y la lámina la dibuja amplia, con arcos de 4 m; mostradores de nogal y no de
-madera miel; sin personas.
+Aún difiere: sin personas en la imagen (en el juego sí están); los arcos de la lámina son más altos y brillan; las camas de
+la lámina se ven más de lado y más grandes; la madera de la lámina tiene veta y luz, la nuestra es color liso; menos verde
+tras el cristal.
 
 ## Invernadero (S05 «producción ligera»)
 

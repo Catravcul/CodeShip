@@ -17,7 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edificio_arbol import *
-from mobiliario_escuela import BRONCE, MARFIL, ORO, bancal, brazo, mostrador, cama, estanteria, holograma, hoja, mesa, mesa_redonda, puesto, silla
+from mobiliario_escuela import BRONCE, MARFIL, ORO, arco_macizo, bancal, brazo, mostrador, cama, estanteria, holograma, hoja, mesa, mesa_redonda, puesto, silla
 from centro_intelectual import anillo, lampara_cian, nervio, nivelar, pretil
 
 BLANDO.update({PENDON, CIAN, AGUA, INTERIOR})
@@ -609,9 +609,16 @@ MIEL = (1.3, 1.02, 0.64)  # the sheets' light honey wood
 ORO_MIEL = (1.0, 0.7, 0.24)  # their smooth golden tree-pillars
 
 
-def pilares_arco(m, o, r, n, z0, z1, ab=0.0, salta=lambda a: False, a0=0.0, a1=TAU, g=1.0):
+def pilares_arco(m, o, r, n, z0, z1, ab=0.0, salta=lambda a: False, a0=0.0, a1=TAU, g=1.0, col=None, abanico=None, punta=1.0):
     """S06/S11's honey tree-pillars round o at radius r: each trunk forks under z1 into two boughs that bend in as
-    pointed arches to meet the next pillar's under the floor or beam at z1. a0..a1: only that arc (both ends get one)."""
+    pointed arches to meet the next pillar's under the floor or beam at z1. a0..a1: only that arc (both ends get one).
+    abanico: S11's fan vault, the web between a pillar's two boughs filled, darker ribs fanning over it and up its
+    trunk, and boughs out to both sides (how far, how much higher than z1: up to what they carry there). punta < 1:
+    sharper arches (that much of the quarter turn)."""
+    col = col or ORO_MIEL
+    vena = (col[0] * 0.86, col[1] * 0.66, col[2] * 0.42)
+    tope = punta * math.pi / 2
+    curva = lambda desde, a_, pasos: [desde + Vector((a_.x - desde.x, a_.y - desde.y, 0)) * ((1 - math.cos(t / pasos * tope)) / (1 - math.cos(tope))) + Z * (a_.z - desde.z) * (math.sin(t / pasos * tope) / math.sin(tope)) for t in range(pasos + 1)]
     entero = a1 - a0 > TAU - 1e-6
     paso = (a1 - a0) / (n if entero else n - 1)
     for j in range(n):
@@ -619,14 +626,24 @@ def pilares_arco(m, o, r, n, z0, z1, ab=0.0, salta=lambda a: False, a0=0.0, a1=T
         if salta(a):
             continue
         pie, horca = o + polar(r, a, z0), o + polar(r, a, z1 - min(4.8, (z1 - z0) * 0.45))
-        rama(m, [pie + Z * -0.1, pie + Z * 0.6, pie.lerp(horca, 0.5), horca], [0.95 * g, 0.7 * g, 0.55 * g, 0.5 * g], 10, COLOR, ORO_MIEL)
+        rama(m, [pie + Z * -0.1, pie + Z * 0.6, pie.lerp(horca, 0.5), horca], [0.95 * g, 0.7 * g, 0.55 * g, 0.5 * g], 10, COLOR, col)
+        arcos = []
         for s_ in (-1, 1):
             if not entero and ((j == 0 and s_ < 0) or (j == n - 1 and s_ > 0)):
                 continue
-            q = o + polar(r, a + s_ * paso / 2, z1)
-            d_, sube_ = q - horca, q.z - horca.z  # a pointed arch: up first, then bending in to its apex
-            arco = [horca + Vector((d_.x, d_.y, 0)) * (1 - math.cos(t * math.pi / 2)) + Z * sube_ * math.sin(t * math.pi / 2) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
-            rama(m, arco, [0.5 * g, 0.44 * g, 0.38 * g, 0.34 * g, 0.31 * g, 0.3 * g], 7, COLOR, ORO_MIEL)
+            arco = curva(horca, o + polar(r, a + s_ * paso / 2, z1), 5)  # a pointed arch: up first, then bending in to its apex
+            rama(m, arco, [0.5 * g, 0.44 * g, 0.38 * g, 0.34 * g, 0.31 * g, 0.3 * g], 7, COLOR, col)
+            arcos.append(arco)
+        if abanico and len(arcos) == 2:
+            k_ = len(arcos[0])
+            m.add(arcos[0] + arcos[1], [q for i in range(k_ - 1) for q in ((i, i + 1, k_ + i + 1, k_ + i), (k_ + i, k_ + i + 1, i + 1, i))], COLOR, col, fija=True)
+            for f in (-0.72, -0.44, -0.16, 0.16, 0.44, 0.72):
+                tubo(m, curva(horca, o + polar(r, a + f * paso / 2, z1), 5), 0.07 * g, COLOR, 4, col=vena)
+            for i in range(8):
+                u = polar(1, a + TAU * (i + 0.5) / 8)
+                tubo(m, [pie + u * 0.72 * g + Z * 0.5, pie.lerp(horca, 0.5) + u * 0.56 * g, horca + u * 0.5 * g], 0.05 * g, COLOR, 4, col=vena)
+            for s_ in (-1, 1):
+                rama(m, curva(horca, o + polar(r + s_ * abanico[0], a, z1 + abanico[1]), 4), [0.42 * g, 0.36 * g, 0.3 * g, 0.26 * g, 0.24 * g], 6, COLOR, col)
 
 
 def baranda(m, o, r, z, a0=0.0, a1=TAU, n=64):
@@ -682,10 +699,14 @@ def arcada(m, p0, p1, n, alto, g=1.0, col=(0.82, 0.5, 0.16), atras=None, vena=Fa
     arches to meet its neighbours' alto above, with a thinner one fanning out under each (its tracery); atras: and one
     back to the wall, that far behind."""
     p0, p1 = Vector(p0), Vector(p1)
+    nervio_ = (col[0] * 0.86, col[1] * 0.66, col[2] * 0.42)
     for j in range(n + 1):
         pie = p0.lerp(p1, j / n)
         horca = pie + Z * (alto - min(4.8, alto * 0.45))
         rama(m, [pie + Z * -0.1, pie + Z * 0.6, pie.lerp(horca, 0.5), horca], [0.95 * g, 0.7 * g, 0.55 * g, 0.5 * g], 10, COLOR, col)
+        for i in range(8):  # S11: its shafts, a shade deeper, up the trunk
+            u = polar(1, TAU * (i + 0.5) / 8)
+            tubo(m, [pie + u * 0.72 * g + Z * 0.5, pie.lerp(horca, 0.5) + u * 0.56 * g, horca + u * 0.5 * g], 0.05 * g, COLOR, 4, col=nervio_)
 
         def bough(q, r):
             d_, sube_ = q - horca, q.z - horca.z  # a pointed arch: up first, then bending in to its apex
@@ -694,10 +715,19 @@ def arcada(m, p0, p1, n, alto, g=1.0, col=(0.82, 0.5, 0.16), atras=None, vena=Fa
                 tubo(m, arco, 0.11, CIAN, 5, col=(0.75, 0.97, 1.0))
                 return
             rama(m, arco, [r * g * f for f in (1.0, 0.88, 0.76, 0.68, 0.62, 0.6)], 7, COLOR, col)
+            return arco
         for s_ in (-1, 1):
             if (j == 0 and s_ < 0) or (j == n and s_ > 0):
                 continue
-            bough(p0.lerp(p1, (j + s_ * 0.5) / n) + Z * alto, 0.5)
+            arco = bough(p0.lerp(p1, (j + s_ * 0.5) / n) + Z * alto, 0.5)
+            # its fan: the web from the bough in to the pillar's line, and ribs over it
+            k_ = len(arco)
+            m.add(arco + [Vector((horca.x, horca.y, q.z)) for q in arco], [q for i in range(k_ - 1) for q in ((i, i + 1, k_ + i + 1, k_ + i), (k_ + i, k_ + i + 1, i + 1, i))], COLOR, col, fija=True)
+            if not vena:
+                for f_ in (0.1, 0.36):
+                    q = p0.lerp(p1, (j + s_ * f_) / n) + Z * alto
+                    d_ = q - horca
+                    tubo(m, [horca + Vector((d_.x, d_.y, 0)) * (1 - math.cos(t * math.pi / 10)) + Z * d_.z * math.sin(t * math.pi / 10) for t in range(6)], 0.07 * g, COLOR, 4, col=nervio_)
             bough(p0.lerp(p1, (j + s_ * 0.24) / n) + Z * alto, 0.3)
             if vena:
                 for f_ in (0.08, 0.16, 0.34, 0.42):
@@ -725,8 +755,8 @@ def entreplanta(m, k, puertas):
     for j in range(12):  # plants along it
         maceta(m, o + polar(ri + 1.0, TAU * (j + 0.25) / 12, zm), 1.6, 24)
     baranda(m, o, 6.8, z, 0.0, TAU, 40)  # S06's «árbol luminoso»: a railing round the tree's pool, where people stand to look
-    pilares_arco(m, o, ri + 1.0, 10, z, zm - 0.7)  # the branching pillars: pointed arches from one to the next
-    pilares_arco(m, o, ro - 1.95, 14, z, zm - 0.7, 0.11, lambda a: lejos(a, 0.16))
+    pilares_arco(m, o, ri + 1.0, 10, z, zm - 0.7, abanico=(0.9, 0.0))  # the branching pillars: pointed arches from one to the next, in fans
+    pilares_arco(m, o, ro - 1.95, 14, z, zm - 0.7, 0.11, lambda a: lejos(a, 0.16), abanico=(1.5, 0.0))
     for j in range(24):  # honey lamps under it
         bola(m, o + polar((ri + ro) / 2, TAU * (j + 0.5) / 24, zm - 0.75), 0.28, 6, 4, mat=LUZ, col=(1.0, 0.84, 0.55))
     for j in range(12):  # blue screens between the outer pillars
@@ -868,7 +898,7 @@ def capsula(m, k):
     caja(m, (0, 0, 0), (xr - xl, 0.45, 1.0), COLOR, (1.0, 0.74, 0.18), M=giro(au, L((xl + xr) / 2, d0 - 0.12, zm - 0.45)))  # its edge
     caja(m, (0, 0, 0), (xr - xl, 0.62, 0.16), COLOR, ORO_MIEL, M=giro(au, L((xl + xr) / 2, d0 - 0.12, zm - 1.02)))
     # S11: honey tree-pillars carry that edge on pointed arches
-    arcada(m, L(xl + 1.3, d0 + 0.1, z), L(xr - 0.5, d0 + 0.1, z), 4, zm - 1.05 - z, 0.72, (1.0, 0.72, 0.26), v * 3.2, vena=uso == "control")
+    arcada(m, L(xl + 1.3, d0 + 0.1, z), L(xr - 0.5, d0 + 0.1, z), 4, zm - 1.05 - z, 0.72, (1.0, 0.78, 0.3), v * 3.2, vena=uso == "control")
     for j in range(10):  # warm lamps hanging under it
         q = L(xl + 2.5 + (xr - xl - 3.5) * j / 9, d0 + 1.7, zm - 1.5)
         bola(m, q, 0.28, 8, 5, mat=LUZ, col=(1.0, 0.84, 0.55))
@@ -1147,6 +1177,182 @@ def colgante_de(m, k):
     for i in range(8):  # small warm wall lights on the pillars
         bola(m, c + polar(Rv - 0.9, hacia + RAD(45 + 30 * i), z0 + 2.2), 0.14, 6, 4, mat=LUZ, col=(1.0, 0.85, 0.6))
     torno(m, c + Z * (P["z"] - 4.0), [(0.7, 0), (0.7, 16.0)], 12, METAL, ORO)  # its gold post, hung from the deck
+
+
+# ── The hanging pods' rooms as scenes apart ───────────────────────────────────────────────────────────────────────
+# Berón 2026-12-22: «cada edificio tendrá su interior como si fuese una escena aparte… lo primordial es máxima similitud
+# modelo/diseño». S11's bands N1 and N2 draw wide halls; the pods the picture hangs under the decks are small. So the
+# room one enters is its own, wider scene; from outside one sees the pod and its painted inside.
+RADIO_SALA = {"B-n2": 15.5, "C-n2": 15.5}
+ALTO_SALA = 7.6
+ANCHA = 1.8  # how much farther from its middle than the pod's the hall has its tables, beds and stair (and its people, in the game)
+ARCADA_SALA = 12.3  # its inner ring of tree-pillars, right behind the beds
+PARAN = {}  # each such room's obstacles round its middle (x, y, r), for the game
+# Its view (one arrives so): the eye and what it looks at (radius, degrees from the way in). N2: along the beds, heads to
+# the arches, a pillar between each two; N1: down the path between the beds of greens and the counters.
+VISTA_SALA = {"B-n2": ((6.2, 215.0), (11.0, 165.0)), "C-n2": ((7.0, 95.0), (12.3, 140.0))}
+
+
+def cama_baja(m, q, a):
+    """S11 N2's bed: a low honey platform, a thick pale mattress, a grey throw and pillows; its head towards a."""
+    L, W = 2.2, 1.9
+    with m.con(giro(a, q)):
+        caja(m, (L / 2 - 0.05, 0, 0.16), (L + 0.5, W + 0.5, 0.32), COLOR, (0.97, 0.76, 0.42))
+        caja(m, (L / 2 - 0.05, 0, 0.45), (L, W, 0.26), TELA, (1.0, 0.99, 0.96), bisel=0.25)
+        caja(m, (L * 0.2 - 0.05, 0, 0.59), (L * 0.4, W + 0.04, 0.06), TELA, (0.8, 0.76, 0.7), bisel=0.3)
+        for s_ in (-0.48, 0.48):
+            caja(m, (L - 0.42, s_, 0.65), (0.42, 0.74, 0.16), TELA, (0.99, 0.98, 0.95), bisel=0.4)
+        caja(m, (L - 0.75, 0, 0.66), (0.3, 0.6, 0.14), TELA, (0.4, 0.42, 0.46), bisel=0.4)
+        caja(m, (L + 0.14, 0, 0.5), (0.16, W + 0.36, 1.0), TELA, (0.34, 0.36, 0.42), bisel=0.2)
+
+
+def bancal_verde(m, r0, r1, a0, a1, z, h=0.62):
+    """S11 N1's raised bed (round the origin, in radians): light honey boards, dark soil, rows of bright low greens."""
+    n = max(3, round((a1 - a0) * r1 / 0.8))
+    arco_macizo(m, r0, r1, z, z + h, a0, a1, n, COLOR, (0.97, 0.76, 0.42))
+    arco_macizo(m, r0 + 0.08, r1 - 0.08, z + h - 0.02, z + h + 0.02, a0, a1, n, COLOR, (0.22, 0.14, 0.08))
+    for f in (0.2, 0.5, 0.8):
+        r = r0 + (r1 - r0) * f
+        k_ = max(2, round((a1 - a0) * r / 0.24))
+        for i in range(k_):
+            luz = m.rng.uniform(0.85, 1.05)
+            for _ in range(4):
+                ramo(m, polar(r + m.rng.uniform(-0.12, 0.12), a0 + (a1 - a0) * (i + m.rng.random()) / k_, z + h + m.rng.uniform(0.1, 0.34)), polar(0.5, m.rng.random() * TAU, 0.85), m.rng.uniform(0.38, 0.56), (0.7 * luz, 1.0 * luz, 0.36 * luz), FOLLAJE if i % 2 else HIEDRA, (0,))
+
+
+def sala_colgante(m, k):
+    """A hanging pod's room as S11 draws it (N1, the kitchen: beds of greens, curved honey counters with their produce,
+    trees; N2, the residence: low wide beds of pale bedding before golden arches, plants and curtains): a wide hall, a
+    ring of golden tree-pillars and their pointed arches, a walk of trees beyond it and the glass. Its tables, beds and
+    stair stand where the pod's do in the plan, ANCHA times as far from its middle (so do its people, in the game)."""
+    P = PISOS[k]
+    c = centro_de(k).to_2d().to_3d()
+    z0, R, zt = P["z"] + PISO_M, RADIO_SALA[k], P["z"] + PISO_M + ALTO_SALA
+    hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))
+    paran = PARAN.setdefault(k, [])
+    paran.clear()
+    para = lambda p, r: paran.append((p.x - c.x, p.y - c.y, r))
+    en = lambda r, grados, zz=0.0: c + polar(r, hacia + RAD(grados), z0 + zz)
+    cocina = P.get("uso") == "cocina"
+    oro = (1.0, 0.87, 0.5)
+    torno(m, c + Z * (z0 - 0.3), [(R + 0.8, 0), (R + 0.8, 0.3)], 48, COLOR, (0.98, 0.86, 0.62))  # the floor: pale honey, in rings of boards
+    with m.con(Matrix.Translation(c)):
+        for i in range(1, 11):
+            anillo(m, [(1.5 * i - 0.03, z0), (1.5 * i + 0.03, z0), (1.5 * i + 0.03, z0 + 0.006), (1.5 * i - 0.03, z0 + 0.006)], 48, COLOR, (0.9, 0.74, 0.48))
+    # S11: the golden tree-pillars and their pointed arches right behind the beds and counters, a pillar between each two
+    pilares_arco(m, c, ARCADA_SALA, 12, z0, z0 + 3.8, RAD(45) + hacia, g=0.62, col=oro, abanico=(2.4, ALTO_SALA - 3.95), punta=0.72)
+    with m.con(Matrix.Translation(c)):  # (the beam over them, a shade deeper: the arches stand out against it)
+        anillo(m, [(ARCADA_SALA - 0.3, z0 + 3.7), (ARCADA_SALA + 0.3, z0 + 3.7), (ARCADA_SALA + 0.3, zt), (ARCADA_SALA - 0.3, zt)], 48, COLOR, (0.95, 0.7, 0.3))
+    grande = (168,) if cocina else ()
+    for j in range(12):
+        d = 45 + 30 * j
+        para(en(ARCADA_SALA, d), 0.95)
+        maceta(m, en(ARCADA_SALA + 1.0, d), 1.3, 20)
+        platanera(m, en(R - 1.2, d), 3.0, 8)  # the walk beyond, full of green: great leaves behind each pillar
+        para(en(R - 1.2, d), 0.6)
+        d += 15  # and a low broad tree in each arch
+        if not any(abs(d - g_) < 25 for g_ in grande):
+            arbolito(m, en(R - 1.7, d), 3.4, 2.5)
+            para(en(R - 1.7, d), 1.3)
+    for d in grande:  # S11 N1: the great tree at the end of the path
+        arbolito(m, en(R - 2.2, d), 4.6, 3.6)
+        para(en(R - 2.2, d), 1.8)
+    n = 16
+    for i in range(2 * n):  # the glass, in gold bars
+        a0, a1 = hacia + TAU * i / (2 * n), hacia + TAU * (i + 1) / (2 * n)
+        m.add([c + polar(R, a0, z0), c + polar(R, a1, z0), c + polar(R, a1, z0 + 6.5), c + polar(R, a0, z0 + 6.5)], [(0, 1, 2, 3)], VIDRIO, m.var((0.85, 0.95, 0.95), 0.06), fija=True)
+        tubo(m, [c + polar(R, a0, z0), c + polar(R, a0, z0 + 6.5)], 0.07, METAL, 4, col=ORO)
+    for h in (1.05, 3.4):
+        tubo(m, [c + polar(R, TAU * j / 64, z0 + h) for j in range(65)], 0.05, METAL, 4, col=ORO)
+    pozo = 2.6 * ANCHA + 0.35
+    with m.con(Matrix.Translation(c)):  # a gold band over the glass; the ribbed honey ceiling with its rings of light
+        anillo(m, [(R - 1.0, z0 + 5.6), (R + 0.1, z0 + 5.6), (R + 0.1, zt), (R - 1.0, zt)], 48, COLOR, oro)
+        anillo(m, [(pozo, zt - 0.15), (R, zt - 0.15), (R, zt), (pozo, zt)], 48, CALIDA, MIEL)
+        anillo(m, [(pozo, zt - 0.3), (pozo + 0.25, zt - 0.3), (pozo + 0.25, zt + 9.0), (pozo, zt + 9.0)], 24, COLOR, (1.0, 0.8, 0.4))  # the stair's well, on up
+    for i in range(n):
+        a = hacia + TAU * i / n
+        tubo(m, [c + polar(pozo + 0.2, a, zt - 0.3), c + polar(R * 0.6, a, zt - 0.5), c + polar(R - 1.2, a, zt - 0.3)], 0.13, CALIDA, 5, col=MIEL)
+    for r_ in (7.0, 10.6):
+        tubo(m, [c + polar(r_, TAU * j / 48, zt - 0.75) for j in range(49)], 0.08, LUZ, 6, col=(1.0, 0.9, 0.7))
+    torno(m, c + Z * z0, [(0.7, 0), (0.7, ALTO_SALA + 9.0)], 12, METAL, ORO)  # the pod's gold post and the stair up round it,
+    with m.con(Matrix.Translation(c) @ Matrix.Diagonal((ANCHA, ANCHA, 1, 1)) @ Matrix.Translation(-c)):  # as wide as the hall
+        escalera(m, f"{k[0]}-n3")
+    para(c, pozo - 0.1)
+    if cocina:
+        for d in (75, 125, 235, 285):  # the pod's four tables of three
+            a = hacia + RAD(d)
+            p = c + polar(P["Rv"] * 0.68 * ANCHA, a, z0)
+            mesa_redonda(m, p, 0.75 * ANCHA, 0, a0=a)
+            maceta(m, p + Z * 0.74, 0.7, 12)
+            for s in range(3):
+                u = a + TAU * s / 3
+                silla(m, p + polar(1.05 * ANCHA, u), u + math.pi)
+            para(p, 1.05 * ANCHA + 0.4)
+        with m.con(Matrix.Translation(c)):
+            for a0, a1, r0, r1 in BARRAS:  # S11 N1: curved honey counters with a pale top
+                arco_macizo(m, r0, r1, z0, z0 + 0.88, hacia + RAD(a0), hacia + RAD(a1), 12, COLOR, (0.97, 0.76, 0.42))
+                for r_ in (r0 - 0.01, r1 + 0.01):  # (its boards, upright)
+                    for j in range(round(RAD(a1 - a0) * r_ / 0.22) + 1):
+                        b = hacia + RAD(a0) + j * 0.22 / r_
+                        tubo(m, [polar(r_, b, z0 + 0.04), polar(r_, b, z0 + 0.86)], 0.018, COLOR, 3, col=(0.82, 0.56, 0.26))
+                arco_macizo(m, r0 - 0.1, r1 + 0.1, z0 + 0.88, z0 + 0.96, hacia + RAD(a0), hacia + RAD(a1), 12, COLOR, (0.97, 0.93, 0.85))
+                for b in (0.18, 0.62):  # its dark hob and sink
+                    arco_macizo(m, r0 + 0.15, r1 - 0.15, z0 + 0.955, z0 + 0.975, hacia + RAD(a0 + (a1 - a0) * b), hacia + RAD(a0 + (a1 - a0) * (b + 0.16)), 4, COLOR, (0.16, 0.16, 0.18))
+            for a0, a1, r0, r1 in VERDES:  # and raised beds of greens
+                bancal_verde(m, r0, r1, hacia + RAD(a0), hacia + RAD(a1), z0)
+        for a0, a1, r0, r1 in BARRAS + VERDES:
+            pasos = max(1, round(RAD(a1 - a0) * r1 / 1.0))
+            for j in range(pasos + 1):
+                para(en((r0 + r1) / 2, a0 + (a1 - a0) * j / pasos), (r1 - r0) / 2 + 0.25)
+        for a0, a1, r0, r1 in BARRAS:  # their produce: bowls of greens, fruit
+            for i, d in enumerate(range(int(a0) + 2, int(a1), 3)):
+                q = en((r0 + r1) / 2, d, 0.96)
+                if (a1 - a0) * 0.16 < (d - a0) % ((a1 - a0) * 0.44) < (a1 - a0) * 0.36:
+                    continue  # (the hob and the sink)
+                if i % 3 == 0:
+                    maceta(m, q, 0.5, 10)
+                else:
+                    for j in range(3):
+                        bola(m, q + polar(0.13, TAU * j / 3 + d, 0.06), 0.07, 6, 4, mat=COLOR, col=((0.9, 0.3, 0.1), (0.95, 0.75, 0.15), (0.35, 0.6, 0.2))[(j + i) % 3])
+    else:
+        for j in range(9):  # the pod's nine beds, heads to the arches, each with its table and lamp, a plant and a rug
+            a = hacia + RAD(60 + 30 * j)
+            q = c + polar((P["Rv"] - 2.6) * ANCHA, a, z0)
+            cama_baja(m, q, a)
+            para(q + polar(0.55, a), 1.15)
+            para(q + polar(1.65, a), 1.15)
+            lado = polar(1, a + math.pi / 2)
+            caja(m, (0, 0, 0), (0.55, 0.55, 0.5), COLOR, (0.95, 0.72, 0.38), M=giro(a, q + polar(1.95, a) + lado * 1.5 + Z * 0.25))
+            bola(m, q + polar(1.95, a) + lado * 1.5 + Z * 0.68, 0.16, 6, 4, mat=LUZ, col=(1.0, 0.86, 0.58))
+            caja(m, (0, 0, 0), (1.6, 2.6, 0.03), TELA, (0.9, 0.86, 0.76), M=giro(a, q + polar(-1.0, a) + Z * 0.015), bisel=0.01)
+            # between it and the next, at the pillar's foot: a low honey console with its plants
+            b = a + RAD(15)
+            t = c + polar(ARCADA_SALA - 1.25, b, z0)
+            caja(m, (0, 0, 0), (0.5, 1.6, 0.7), COLOR, (0.95, 0.72, 0.38), M=giro(b, t + Z * 0.35))
+            caja(m, (0, 0, 0), (0.56, 1.7, 0.05), COLOR, (0.86, 0.6, 0.28), M=giro(b, t + Z * 0.72))
+            for y_ in (-0.5, 0.45):
+                maceta(m, t + polar(y_, b + math.pi / 2, 0.7), 0.6, 10)
+            para(t, 0.9)
+        for i in range(0, 2 * n, 8):  # pale curtains gathered at the glass, here and there
+            a = hacia + TAU * (i + 0.5) / (2 * n)
+            for s_ in (-1, 1):
+                caja(m, (0, 0, 0), (0.7, 0.14, 5.6), TELA, (0.97, 0.95, 0.9), M=giro(a + s_ * 0.05 + math.pi / 2, c + polar(R - 0.35, a + s_ * 0.05, z0 + 2.8)), bisel=0.3)
+        maceta(m, en(6.3, 134), 1.5, 24)  # (S11 N2: a great fern in the corner of its view)
+        para(en(6.3, 134), 0.6)
+        q, a = en(10.2, 22), hacia + RAD(22)  # S11 N2: a daybed by the way in
+        with m.con(giro(a + math.pi / 2, q)):
+            caja(m, (0, 0, 0.2), (2.3, 1.1, 0.4), MADERA, MIEL)
+            caja(m, (0, 0, 0.5), (2.2, 1.0, 0.22), TELA, (0.9, 0.88, 0.84), bisel=0.25)
+            for x_ in (-0.7, 0.0, 0.7):
+                caja(m, (x_, 0.36, 0.78), (0.62, 0.22, 0.5), TELA, (0.62, 0.62, 0.64), bisel=0.4)
+        para(q, 1.3)
+
+
+# the kitchen's counters and beds of greens (from, to in degrees from the way in; radii): counters to the right of its
+# view's path and beds to its left, as S11 N1; more beds in the walk beyond the arches
+BARRAS = ((150, 184, 5.4, 6.3), (155, 172, 7.7, 8.6))
+VERDES = ((180, 187, 8.3, 9.5), (189, 196, 8.3, 9.5), (176, 185, 10.2, 11.4), (187, 196, 10.2, 11.4), (198, 207, 10.2, 11.4), (140, 158, 10.2, 11.4), (180, 198, 13.3, 14.6))
+SALAS_APARTE = {f"sala-{k}": ((lambda m, k=k: sala_colgante(m, k)), None) for k in RADIO_SALA}
 
 
 def platanera(m, p, alto=3.8, n=9):
@@ -1733,7 +1939,7 @@ def dentro_de(m):
 
 def levantar(grupo):
     m = Malla(grupo, sum(map(ord, grupo)))
-    GRUPOS[grupo][0](m)
+    (GRUPOS.get(grupo) or SALAS_APARTE[grupo])[0](m)  # (a room that is a scene apart is no part of the building)
     return m
 
 
@@ -1830,7 +2036,8 @@ for _k, _caja in (("B-n2", (1270, 614, 1530, 682)), ("C-n2", (1270, 534, 1530, 6
     _c = Vector(PISOS[_k]["c"]).to_3d()
     _h = math.atan2(*reversed(tuple(Vector(EJE_ALTO[_k[0]]) - _c.to_2d())))
     SALA_DE[PISOS[_k]["uso"]] = _k
-    VISTAS[PISOS[_k]["uso"]] = ("11-interiores", "persp", _caja, (3.8, 1), tuple(_c + polar(7.6, _h + RAD(202), 72.2)), tuple(_c + polar(4.8, _h + RAD(112), 72.6)), 16)  # across it, its post and stair out of the picture
+    # (its room as a scene apart, `sala-<k>`)
+    VISTAS[PISOS[_k]["uso"]] = ("11-interiores", "persp", _caja, (3.8, 1), tuple(_c + polar(VISTA_SALA[_k][1][0], _h + RAD(VISTA_SALA[_k][1][1]), PISOS[_k]["z"] + 1.4)), tuple(_c + polar(VISTA_SALA[_k][0][0], _h + RAD(VISTA_SALA[_k][0][1]), PISOS[_k]["z"] + 1.4)), 16)
 for _k in ("B-n3",):  # a greenhouse against S05's «producción ligera»
     _c = Vector(PISOS[_k]["c"]).to_3d()
     SALA_DE["invernadero"] = _k
@@ -1873,7 +2080,7 @@ def fondo_de_sala(k, arboles=True, cielo=None):
     f = Malla("fondo-" + k, 3)
     with f.con(Matrix.Translation((*d["c"], d["z"]))):
         if arboles:  # (not behind a section: seen from above without perspective, far trees would stand in the sky)
-            sabana(f, d["R"])
+            sabana(f, RADIO_SALA.get(k, d["R"]))
         r = 70.0  # (small: a section seen from above would show ground up to the sky)
         f.add([(-r, -r, -0.45), (r, -r, -0.45), (r, r, -0.45), (-r, r, -0.45)], [(0, 1, 2, 3)], COLOR, (0.62, 0.6, 0.26), fija=True)
     f.objeto()
@@ -2008,10 +2215,11 @@ if __name__ == "__main__":
     elif modo == "salas":
         # Each glass room its own scene (Berón 2026-12-21 21:52: «una escena de solo interior con exterior ficticio»): the
         # room with its deck, glass and ribs, its floor at 0 round its own middle, and the painted savanna round it
-        # (resto: out dir, [rooms]). The game's interior scene loads them (lengai/domain/salas-matriz.ts).
+        # (resto: out dir, [rooms or «todas»], [the TS file of the rooms that are scenes apart]). The game's interior scene
+        # loads them (lengai/domain/salas-interiores.ts).
         from residencias_salas import sabana
         os.makedirs(resto[0], exist_ok=True)
-        quiero = resto[1].split(",") if len(resto) > 1 else [d["k"] for d in DOMOS]
+        quiero = resto[1].split(",") if len(resto) > 1 and resto[1] != "todas" else [d["k"] for d in DOMOS]
         arboles = {}
         for d in DOMOS:
             if d["k"] not in quiero:
@@ -2019,8 +2227,15 @@ if __name__ == "__main__":
             o = Vector((*d["c"], d["z"]))
             hasta = d["R"] + (2.0 if d["tambor"] else 1.2)
             nodos = []
-            # the room's own part, and its tree's wood that crosses it (the trunk up a greenhouse, a limb through a pod)
-            for g in (d["k"], "arbol" + d["k"][0]):
+            # the room's own part, and its tree's wood that crosses it (the trunk up a greenhouse, a limb through a pod);
+            # or the room built as a scene apart (the hanging pods' wide halls of S11)
+            aparte = d["k"] in RADIO_SALA
+            if aparte:
+                m = levantar("sala-" + d["k"])
+                viejo, m.v = m.v, [v - o for v in m.v]
+                nodos.append((d["k"], m.objeto(L=0)))
+                m.v = viejo
+            for g in () if aparte else (d["k"], "arbol" + d["k"][0]):
                 if g not in arboles:
                     arboles[g] = levantar(g)
                 m = arboles[g]
@@ -2038,10 +2253,26 @@ if __name__ == "__main__":
                 if g == d["k"]:
                     del arboles[g]
             f = Malla("fondo", 3)
-            sabana(f, d["R"])
+            sabana(f, RADIO_SALA.get(d["k"], d["R"]))
             ruta = os.path.join(resto[0], f"matriz-{d['k']}.glb.gz")
             escribir_glb(ruta, nodos + [("sabana", f.objeto(L=1))])
             print("SALA", d["k"], os.path.getsize(ruta), flush=True)
+        if len(resto) > 2:  # the rooms that are scenes apart: where one walks in them (resto[2]: the TS file)
+            num = lambda *v: ", ".join(f"{x:.2f}".rstrip("0").rstrip(".") for x in v)
+            L = ["// Generado por tools/blender/matriz_fundacional.py (modo «salas»): no se edita a mano.",
+                 "// Las salas de la Matriz que son escena aparte, más amplias que su cápsula (S11 N1 y N2): radio que se pisa, alto,",
+                 "// cuánto más lejos de su centro que en la cápsula quedan sus mesas, camas, escalera y gente (`ancha`), dónde se llega",
+                 "// y adónde se mira (la vista de la lámina) y lo que para (x, y, radio); en metros desde su centro (x este, y norte).",
+                 "export const SALAS_APARTE_MATRIZ: Readonly<Record<string, { readonly r: number; readonly alto: number; readonly ancha: number; readonly llegada: readonly [number, number]; readonly mira: readonly [number, number]; readonly paran: readonly (readonly [number, number, number])[] }>> = {"]
+            for k in RADIO_SALA:
+                if k not in PARAN:
+                    levantar("sala-" + k)
+                c = centro_de(k)
+                hacia = math.atan2(*reversed(tuple(Vector(EJE_ALTO[k[0]]) - c.to_2d())))
+                ll, mi = (polar(r_, hacia + RAD(a_)) for r_, a_ in VISTA_SALA[k])
+                L.append(f'  "{k}": {{ r: {num(RADIO_SALA[k] - 0.5)}, alto: {num(ALTO_SALA)}, ancha: {num(ANCHA)}, llegada: [{num(ll.x, ll.y)}], mira: [{num(mi.x, mi.y)}], paran: [{", ".join("[" + num(*q) + "]" for q in PARAN[k])}] }},')
+            L += ["};", ""]
+            open(resto[2], "w").write("\n".join(L))
     elif modo == "interiores":
         # Each glass room's panorama from its eye (only what lies inside it), in one picture, a row each, for the game to
         # paint on its shell; and the rooms' table (resto: picture, TS file).

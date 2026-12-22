@@ -527,8 +527,11 @@ def picos_cuello(c, top, color, z0=1.492, z1=1.432):
                 b = [quad[3][k] + (quad[2][k] - quad[3][k]) * u for k in (0, 1)]
                 x, z = a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w
                 hit, nr = sobre(bt, V((x, -0.6, z)), V((0, 1, 0)))
-                if hit is None:
-                    hit, nr = V((x, -0.10, z)), V((0, -1, 0))
+                if hit is None or hit.y > 0.0:
+                    # (over the shirt's neckline the ray went through the neck's opening and met the shirt's back:
+                    # the points' top corners ended up behind the neck. There the point lies on the neck itself)
+                    hb = c.bvh.ray_cast(V((x, -0.6, z)), V((0, 1, 0)), 1.0)
+                    hit, nr = (hb[0] + hb[1] * 0.006, hb[1]) if hb[0] is not None and hb[0].y < 0.02 else (V((x, -0.10, z)), V((0, -1, 0)))
                 row.append((V(hit), V(nr).normalized()))
             G.append(row)
         v, f = [], []
@@ -572,6 +575,11 @@ def pantalon(c, o):
             puff = 0.010 * max(0.0, 1 - abs(z - zc - 0.04) / 0.04)
             want = ease if z < zc else min(d, ease + 0.004 + puff + 0.05 * pr.smoothstep(zc + 0.02, top, z))
             v.co = v.co.lerp(loc + nrm * want, w)
+            if j.get("bag") and z > zc:
+                # (balloon legs: the cloth bags out over the cuff)
+                hz = V((nrm.x, nrm.y, 0))
+                if hz.length > 1e-4:
+                    v.co += hz.normalized() * (j["bag"] * math.sin(math.pi * min(1.0, (z - zc) / max(0.05, top - zc))) ** 1.5)
         obj.data.update()
     if o.get("cut"):
         # (a hem above the ankle: hang the leg to the ankle, then cut it)
@@ -1177,26 +1185,34 @@ def obra(c):
     arm = lambda p: np.abs(X(p)) > 0.19
     tor = lambda p: ~arm(p)
     parts = chaqueta(c, dict(color=CR, dark=K, trim=OR, panels=("puños", "tapeta"), hemTrim=False, placket=CR, zip=K, zipW=0.0014,
-                             collar=CR, collarLining=OR, collarOpen=24, collarH=0.050, collarZ=1.502, collarOff=0.016, neck=K, neckH=0.050, sleeve=1.07, cuff=OR, cuffW=0.022,
+                             collar=CR, collarLining=OR, collarOpen=40, collarH=0.054, collarZ=1.502, collarOff=0.016, neck=K, neckH=0.050, sleeve=1.07, cuff=OR, cuffW=0.022,
+                             roll=dict(h=0.046, t=0.0075, color=CR, edge=OR, edgeH=0.16),
                              rules=[(K, lambda p, n: tor(p) & (Y(p) > 0) & ((Z(p) < 1.315) | ((np.abs(X(p)) < 0.73 * (Z(p) - 1.29)) & (Z(p) < 1.435)))),
                                     (K, lambda p, n: tor(p) & (np.abs(X(p)) > 0.136) & (Z(p) < 1.345)),
                                     (OR, lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) > 0.054) & (np.abs(X(p)) < 0.078) & (Z(p) < 1.47))],
                              lines=[(OR, lambda p, n: np.where(tor(p) & (Y(p) > 0) & (np.abs(X(p)) > 0.03), np.abs(Z(p) - 1.315), 1), 0.0022)]))
     top = parts[0]
+    # (the hood, down: a padded flap of the jacket's cloth lying on the upper back from the collar, narrower towards
+    # its tip, the harness's straps coming out from under it)
+    hd = parche_torso(surface(top), -0.088, 0.088, 1.388, 1.498, 0.0105, 0.010, CR, tono(CR, -0.14), back=True, forma=2.4, taper=0.50, dome=0.012, trimR=0.0030, nu=12, nv=10)
+    hd += parche_torso(surface(top), -0.070, 0.070, 1.468, 1.502, 0.0190, 0.009, tono(CR, -0.05), None, back=True, forma=3, nu=10, nv=4)
+    if hd: parts.append(piece_object("capucha", hd, 0.85, 0.0, weights_from=c.body, arms=False))
     st = lambda z: 58 + 16 * ss(0.92, 0.40, z)
     seat = lambda p: (Y(p) > 0.03) & (Z(p) > 0.850) & (Z(p) < 1.005)          # (the harness's seat: charcoal outlined in orange)
     sx_ = lambda p: 0.034 + 0.058 * ss(0.850, 0.940, Z(p))
-    lp = cargo(c, dict(color=CR, trim=OR, knee=K, kneeTrim=OR, kneeZ=(0.42, 0.60), cut=0.25, cuff=0.24,
+    lp = cargo(c, dict(color=CR, trim=OR, knee=K, kneeTrim=OR, kneeZ=(0.42, 0.60), cut=0.25, cuff=0.24, bag=0.016,
                        rules=[(K, lambda p, n: seat(p) & (np.abs(X(p)) < sx_(p))),
                               (OR, lambda p, n: (np.abs(A(p) - st(Z(p))) < 7) & (Z(p) > 0.27)),
                               (K, lambda p, n: (np.abs(A(p)) > 125) & (Z(p) > 0.52) & (Z(p) < 0.58))],
                        lines=[(OR, lambda p, n: np.where(seat(p), np.abs(np.abs(X(p)) - sx_(p)), 1), 0.0045),
                               (K, lambda p, n: np.where(Z(p) > 0.27, np.abs(np.abs(A(p) - st(Z(p))) - 7) / 500, 1), 0.0014),
                               (OR, lambda p, n: np.where(np.abs(A(p)) > 125, np.abs(Z(p) - 0.58), 1), 0.0020)],
-                       pockets=[(sx, 48, 0.785, 0.058, 0.104, YL) for sx in (1, -1)], flap=K))
+                       pockets=[], flap=K))
     legs = lp[0]
     parts += lp
-    parts += arnes_kit(c, top, legs, dict(color=K, trim=OR, w=0.024, edge=0.0065, x=0.097, buckle=YL, chest=True, chestZ=1.31, plate=K, plateEdge=OR, plateZ=1.29, plateW=0.050, plateH=0.056, leaf=O, leafSize=0.040, legLoops=False, backStrap=False,
+    # (the tool bags on the thighs: dark, framed in orange, a yellow flap, hung from the belt)
+    parts += bolsas_muslo(c, legs, [(1, 62, 0.800, 0.060, 0.100, 0.032, 0x2c2f33, YL, OR), (-1, 62, 0.800, 0.060, 0.100, 0.032, CR, 0x2c2f33, OR)], OR, glow=T)
+    parts += arnes_kit(c, top, legs, dict(color=OR, trim=K, w=0.026, edge=0.0050, x=0.097, buckle=YL, chest=True, chestZ=1.31, plate=K, plateEdge=OR, plateZ=1.29, plateW=0.050, plateH=0.056, leaf=O, leafSize=0.040, legLoops=False, backStrap=False, backColor=OR, backTrim=K,
                                           back=lambda sx: [(sx * 0.095, 0.10, 1.42), (sx * 0.045, 0.126, 1.35), (0.0, 0.128, 1.29), (-sx * 0.060, 0.124, 1.17), (-sx * 0.100, 0.10, 1.04)]))
     parts.append(cinturon(c, dict(over=parts, flapColor=K, glowClasp=True, z=1.030, color=0x2a2b2e, buckle=0xd8a83a, glow=T, cross=False, maxX=0.17,
                                   pouches=[(33, 0.092, 0.126, 0.026, YL), (-33, 0.092, 0.126, 0.026, YL), (76, 0.060, 0.096, 0.020, K), (-76, 0.060, 0.096, 0.020, K), (142, 0.084, 0.100, 0.020, YL), (-142, 0.084, 0.100, 0.020, YL), (180, 0.070, 0.076, 0.020, K)], flap=K), top))
@@ -1257,6 +1273,26 @@ def obra(c):
     return parts
 
 
+def brazo_fuera(c, z_lo=1.10):
+    """Two measures on a sleeve, from the body: outer(p), how far a point is beyond the arm's own middle at its height
+    (> 0 on the arm's outer face; by the normals that edge came out ragged), and crest(p), how far it is above a line
+    a little under the shoulder's top (> 0 on the strip along the shoulder)."""
+    aw = pr.arm_weight(c.W) > 0.85
+    zt = np.arange(z_lo, 1.47, 0.02)
+    xc = np.array([np.abs(c.co[aw & (np.abs(c.co[:, 2] - z_) < 0.014)][:, 0]).mean() if (aw & (np.abs(c.co[:, 2] - z_) < 0.014)).any() else 0.22 for z_ in zt])
+    xs, top = [], []
+    for x_ in np.arange(0.13, 0.25, 0.015):             # (a narrower body's shoulder may not reach the last columns)
+        col = c.co[(np.abs(np.abs(c.co[:, 0]) - x_) < 0.010) & (c.co[:, 2] > 1.30)]
+        if len(col):
+            xs.append(x_)
+            top.append(col[:, 2].max())
+    if not xs:
+        xs, top = [0.19], [1.44]
+    outer = lambda p: np.abs(X(p)) - np.interp(Z(p), zt, xc)
+    crest = lambda p: Z(p) - np.interp(np.abs(X(p)), xs, top)
+    return outer, crest
+
+
 def pulseras(c, items):
     """Wrist pieces through the people's own code: (side, kind, height over the hand, colour)."""
     parts = pr.build_extras(c.body, c.W, c.co, dict(c.P, bracelets=items, earring=False, watch=None, rings=None, bracelet=None))
@@ -1295,13 +1331,13 @@ def entrenamiento(c):
     tlx = lambda p: np.where(Z(p) < 1.335, fx(p) - 0.013, fx(p) - 0.013 - 0.044 * ss(1.335, 1.452, Z(p)))
     tl = lambda p: np.where((Z(p) > 1.03) & (Z(p) < 1.452), np.abs(np.abs(X(p)) - tlx(p)), 1)
     paint(top, [(CR, lambda p, n: cream(p)),
-                (GL, lambda p, n: brote(p, 0.0, 1.372, 0.074)),
-                (GL, lambda p, n: brote(p, 0.0, 1.360, 0.080, front=False))],
+                (0xe6cf2a, lambda p, n: brote(p, 0.0, 1.372, 0.084, lean=36, width=0.33) | ((Y(p) < 0) & (np.abs(X(p)) < 0.0032) & (Z(p) > 1.348) & (Z(p) < 1.385))),
+                (0xe6cf2a, lambda p, n: brote(p, 0.0, 1.362, 0.092, front=False, lean=36, width=0.33) | ((Y(p) > 0) & (np.abs(X(p)) < 0.0034) & (Z(p) > 1.336) & (Z(p) < 1.376)))],
           K, 0.6, size=1024, lines=[(G, lambda p, n: edge(p), 0.0022),
                                     (T, lambda p, n: tl(p), 0.0020),
                                     (G, lambda p, n: np.where((Y(p) < 0) & (Z(p) > 1.02), np.abs(X(p)), 1), 0.0016),
                                     (G, lambda p, n: np.abs(Z(p) - 1.008), 0.0018)])
-    parts = [top, cuello(c, K, h=0.058, z=1.500, trim=G, garment=top, abierto=9, forro=0x18181c, trimR=0.0028, base=G)]
+    parts = [top, cuello(c, K, h=0.058, z=1.500, trim=G, garment=top, abierto=22, forro=0x18181c, trimR=0.0028, base=G)]
     # the arm bands, a teal light on the outer side
     lit = []
     for side, sx in (("Left", 1), ("Right", -1)):
@@ -1316,12 +1352,13 @@ def entrenamiento(c):
     fb = lambda z: -12 + 16 * ss(0.92, 0.55, z)
     # (behind: charcoal over the seat narrowing down the back of the thigh, wide again behind the knee, then only the inner calf)
     bk = lambda z: np.interp(z, [0.285, 0.40, 0.47, 0.53, 0.60, 0.67, 0.80, 0.95], [178, 176, 150, 118, 122, 158, 150, 115])
-    dark = lambda p: (A(p) < fb(Z(p))) | (A(p) > bk(Z(p))) | (Z(p) < 0.285)
-    lp = cargo(c, dict(color=CR, trim=G, knee=K, kneeTrim=G, kneeZ=(0.43, 0.62), cut=0.24, cuff=0.24,
+    dark = lambda p: (A(p) < fb(Z(p))) | (A(p) > bk(Z(p))) | (Z(p) < 0.285) | ((Z(p) < 0.44) & (A(p) < 24))       # (under the knee the shin's front too)
+    lp = cargo(c, dict(color=CR, trim=G, knee=K, kneeTrim=G, kneeZ=(0.43, 0.62), kneeForma="oct", kneeChaf=1.62, kneeTaper=0.20, kneeA=30, cut=0.24, cuff=0.24, bag=0.014,
                        rules=[(K, lambda p, n: dark(p)),
                               (O, lambda p, n: (Y(p) < 0) & (brote(p, 0.125, 0.690, 0.060) | brote(p, -0.125, 0.690, 0.060))),
                               (O, lambda p, n: (n[:, 0] * np.sign(X(p)) > 0.45) & (Z(p) < 0.47) & (hoja_lado(p, 0.035, 0.335, 0.105) | hoja_lado(p, 0.005, 0.345, 0.075)))],
                        lines=[(G, lambda p, n: np.where((Z(p) > 0.285) & (Z(p) < 0.99), np.minimum(np.abs(A(p) - fb(Z(p))), np.abs(A(p) - bk(Z(p)))) / 500, 1), 0.0022),
+                              (G, lambda p, n: np.where((Z(p) > 0.285) & (Z(p) < 0.44), np.abs(A(p) - 24) / 500, 1), 0.0020),
                               (G, lambda p, n: np.abs(Z(p) - 0.285), 0.0020)],
                        ))
     parts += lp
@@ -1330,6 +1367,7 @@ def entrenamiento(c):
                                   pouches=[(48, 0.060, 0.090, 0.020, K), (-48, 0.060, 0.090, 0.020, K), (100, 0.066, 0.094, 0.020, K), (-100, 0.066, 0.094, 0.020, K)], flap=G), top))
     g = guantes(c, dict(color=K, back=K, cuffColor=K, cuff=0.055, glow=T, knuckles=G))
     parts += g if isinstance(g, list) else [g]
+    parts += [brazalete(c, side, c.wrist_z + 0.050, 0x1c1c20, h=0.038, off=0.0016, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=CR, dark=K, trim=G, glow=T, collar=K, top=0.25, straps=(0.170,), strapColor=G, tongue=38,
                                rules=[(K, lambda p, n: Z(p) > 0.215)]))
     parts += visera(c, dict(alto=0.030))
@@ -1359,7 +1397,9 @@ def faldon(c, o):
             z = zt - (zt - hem(u)) * j / nz
             a0, a1 = (math.radians(t) for t in edges(z))
             th = a0 + (a1 - a0) * u
-            r = rad(th, z) + off + o.get("flare", 0.0) * (zt - z) + 0.003 * math.sin(th * 7 + z * 20) * (zt - z) * o.get("folds", 1.0)
+            # (offTop: closer to the body at its top, where it comes out from under a jacket, so it leaves no ledge there)
+            off_ = off + (o.get("offTop", off) - off) * pr.smoothstep(zt - o.get("offTopH", 0.13), zt, z)
+            r = rad(th, z) + off_ + o.get("flare", 0.0) * (zt - z) + 0.003 * math.sin(th * 7 + z * 20) * (zt - z) * o.get("folds", 1.0)
             v.append(V((math.sin(th) * r, o.get("cy", 0.01) - math.cos(th) * r, z)))
     f = [(j * (na + 1) + i, j * (na + 1) + i + 1, (j + 1) * (na + 1) + i + 1, (j + 1) * (na + 1) + i) for j in range(nz) for i in range(na)]
     me = bpy.data.meshes.new(o.get("name", "faldon"))
@@ -1403,11 +1443,14 @@ def quirofano(c):
     tor = lambda p: ~arm(p)
     xl = lambda z: -0.072 * ss(1.480, 1.405, z)
     parts = chaqueta(c, dict(color=W, dark=TL, trim=G, panels=("espalda", "enrollado"), hemTrim=False, collar=TL, collarH=0.044, collarZ=1.500, sleeve=1.092,
+                             roll=dict(h=0.048, t=0.0075, color=tono(W, -0.06)),
                              xb=lambda z: 0.072 + 0.080 * ss(1.20, 1.42, z) - 0.004 * ss(1.15, 1.0, z), bandTop=1.42, bandWb=0.019,
-                             leaf=O, leafX=0.082, leafZ=1.385, leafSize=0.072, backLeaf=O, backLeafZ=1.385, backLeafSize=0.085,
+                             leafFn=lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=42, width=0.36),
+                             leaf=0x8aa02a, leafX=0.082, leafZ=1.385, leafSize=0.070, backLeaf=0x8aa02a, backLeafZ=1.385, backLeafSize=0.086,
                              rules=[(TL, lambda p, n: tor(p) & (Y(p) < 0) & (Z(p) < 1.49) & (np.abs(X(p) - xl(Z(p)) - 0.004) < 0.0055))],
                              lines=[(G, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.49), np.abs(X(p) - xl(Z(p)) - 0.0105), 1), 0.0012),
-                                    (TL, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.40), np.abs(X(p) - 0.125), 1), 0.0012)]))
+                                    (TL, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.40), np.abs(X(p) - 0.125), 1), 0.0012),
+                                    (TL, lambda p, n: np.where(tor(p) & (np.abs(X(p)) > 0.060) & (np.abs(X(p)) < 0.152) & (Z(p) > 1.35), np.abs((Z(p) - 1.482) + 1.15 * (np.abs(X(p)) - 0.060)) * 0.65, 1), 0.0013)]))
     top = parts[0]
     # a teal patch with a light bar lying on each upper arm
     bt_ = surface(top)
@@ -1434,7 +1477,7 @@ def quirofano(c):
     pk, lt = [], []
     for a0, a1 in ((38, 74), (-76, -40)):
         pk += parche(bs, (0.0, 0.0), 1, a0, a1, 0.63, 0.82, 0.003, 0.005, W, G)
-        pk += parche(bs, (0.0, 0.0), 1, a0 - 2, a1 + 2, 0.772, 0.828, 0.0085, 0.004, TD, G)
+        pk += parche(bs, (0.0, 0.0), 1, a0 - 2, a1 + 2, 0.772, 0.828, 0.0085, 0.004, W, TL)
         am = math.radians((a0 + a1) / 2 + 6)
         fw = V((math.sin(am), -math.cos(am), 0))
         hit, nr = sobre(bs, V((0, 0, 0.80)) + fw * 0.5, -fw)
@@ -1446,14 +1489,14 @@ def quirofano(c):
     bk = lambda p: np.abs(ang(p) % 360 - 180)
     # (behind, two teal godets: pointed at mid-skirt, opening towards the hem)
     gc = lambda z: 22 + 3 * ss(0.95, 0.56, z)
-    gw = lambda z: 10.0 * ss(0.90, 0.58, z)
+    gw = lambda z: 1.5 + 9.5 * ss(0.99, 0.58, z)
     parts.append(faldon(c, dict(name="faldon-detras", **{"from": 100, "to": 260}, top=1.00, bottom=0.555, color=W, off=0.022, flare=0.05, size=1024,
-                                rules=[(TL, lambda p, n: (Z(p) < 0.90) & (np.abs(bk(p) - gc(Z(p))) < gw(Z(p))))],
-                                lines=[(G, lambda p, n: np.where(Z(p) < 0.90, np.abs(np.abs(bk(p) - gc(Z(p))) - gw(Z(p))) / 600, 1), 0.0012),
+                                rules=[(TL, lambda p, n: (Z(p) < 0.99) & (np.abs(bk(p) - gc(Z(p))) < gw(Z(p))))],
+                                lines=[(G, lambda p, n: np.where(Z(p) < 0.99, np.abs(np.abs(bk(p) - gc(Z(p))) - gw(Z(p))) / 600, 1), 0.0012),
                                        (G, lambda p, n: np.abs(Z(p) - 0.562), 0.0018)])))
     A = leg_angle
     side = lambda p: (np.abs(A(p) - 92) < 13 * np.clip(1 - ((Z(p) - 0.60) / 0.115) ** 2, 0, 1) ** 0.5) & (np.abs(Z(p) - 0.60) < 0.115)
-    lp = cargo(c, dict(color=W, trim=G, knee=TL, kneeTrim=TD, kneeZ=(0.42, 0.63), cut=0.24, cuff=0.24, pockets=[], flap=W,
+    lp = cargo(c, dict(color=W, trim=G, knee=TL, kneeTrim=TD, kneeZ=(0.42, 0.63), cut=0.24, cuff=0.24, bag=0.016, pockets=[], flap=W,
                        rules=[(TL, lambda p, n: side(p))]))
     parts += lp
     parts.append(cinturon(c, dict(over=parts, glowClasp=True, z=1.035, color=0x2f4f52, buckle=G, glow=T, cross=True, maxX=0.17,
@@ -1469,6 +1512,7 @@ def quirofano(c):
     if vl: parts.append(glow_object("viales-cinturon", vl, 1.5, weights_from=c.body, arms=False))
     g = guantes(c, dict(color=W, back=W, leaf=O, cuffColor=TL, cuff=0.040, glow=T, rules=[(TL, lambda p, n: Z(p) < c.wrist_z - 0.082)]))
     parts += g if isinstance(g, list) else [g]
+    parts += [brazalete(c, side, c.wrist_z + 0.030, TL, h=0.030, off=0.0042, t=0.0040, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=W, dark=W, panel=TL, heel=TL, trim=G, collar=TL, glow=T, top=0.25, straps=(0.170,), strapColor=W, tongue=38,
                                rules=[(TL, lambda p, n: Z(p) > 0.215)]))
     hy = float(c.co[c.W["Head"] > 0.9][:, 1].mean())
@@ -1476,6 +1520,11 @@ def quirofano(c):
     parts += gorro(c, dict(color=W, rimFront=1.726, rimBack=1.62, knot=W, off=0.014,
                            rules=[(TL, lambda p, n: Z(p) < rimq(p) + 0.034), (O, lambda p, n: (Y(p) < 0) & brote(p, 0.0, 1.764, 0.040))],
                            lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - rimq(p) - 0.034), np.abs(Z(p) - rimq(p) - 0.004)), 0.0016)]))
+    cap = next(o_ for o_ in parts if o_.name.split(".")[0] == "casco")
+    for v in cap.data.vertices:                                # (a low, flat crown, as the sheet's cap: not a dome)
+        if v.co.z > 1.772:
+            v.co.z = 1.772 + 0.55 * (v.co.z - 1.772)
+    cap.data.update()
     return parts
 
 
@@ -1529,7 +1578,7 @@ def medico(c):
     half-belt with two buttons at the back over a vent lined in teal); a light blue shirt with a pointed collar and a
     dark belt with a silver buckle; navy trousers with a crease; white trainers with teal accents on a teal-lit
     sole; the stethoscope round the neck; a smartwatch; the visor."""
-    W, TL, B, BD, NV, T = 0xe8e9e7, 0x16968a, 0x9db3dc, 0x7f96c4, 0x46577e, TEAL_K
+    W, TL, B, BD, NV, T = 0xe8e9e7, 0x16968a, 0x9db3dc, 0x7f96c4, 0x3d4b6c, TEAL_K
     ang = lambda p: np.degrees(np.arctan2(X(p), -Y(p)))
     # the shirt: light blue, tucked in, a stand with collar points, the placket and its buttons
     shirt = camisa(c, dict(name="camisa", color=B, sleeve=1.14, hem=0.98, ease=0.006, neckFront=1.475, neckBack=1.52, crease=0.5))
@@ -1539,7 +1588,7 @@ def medico(c):
     parts = [shirt, cuello(c, B, h=0.026, garment=shirt, abierto=34, name="cuello-camisa"), picos_cuello(c, shirt, B, z0=1.492, z1=1.430)]
     # the coat's body: loose, sleeves rolled at the elbow (a white turn-up piped in teal), cut open down the front
     xo = lambda z: 0.046 + 0.034 * ss(1.29, 1.47, z)                 # (the opening's edge, out to the lapels at the neck)
-    lap = lambda z: 0.048 * ss(1.25, 1.42, z) * (1 - ss(1.455, 1.475, z))     # (the lapel's width folded back)
+    lap = lambda z: 0.060 * ss(1.24, 1.42, z) * (1 - ss(1.455, 1.475, z))     # (the lapel's width folded back)
     inner = lambda p: (Y(p) < 0) & (np.abs(X(p)) < 0.15) & (Z(p) > 0.99) & (Z(p) < 1.49)
     rt = lambda p: (Y(p) < 0) & (X(p) < 0) & (np.hypot(X(p) + xo(Z(p)) + 0.018, ((Z(p) - 1.045) % 0.085) - 0.0425) < 0.0060) & (Z(p) < 1.27)
     pk = lambda p: (Y(p) < 0) & (X(p) > 0.068) & (X(p) < 0.138) & (Z(p) > 1.235) & (Z(p) < 1.318)
@@ -1564,6 +1613,7 @@ def medico(c):
                  (TL, lambda p, n: np.where((Y(p) < 0) & (X(p) > 0.066) & (X(p) < 0.140), np.abs(Z(p) - 1.318), 1), 0.0026),
                  (0xc4c8c8, lambda p, n: np.where((Y(p) > 0) & (np.abs(X(p)) < 0.17) & (Z(p) < 1.42), np.abs(np.abs(X(p)) - 0.072 - 0.060 * ss(1.22, 1.40, Z(p))), 1), 0.0012)])
     coat_parts = chaqueta(c, dict(color=W, dark=W, trim=TL, panels=("puños",), cuff=W, cuffW=0.044, fold=0xc4c8c8, hemTrim=False,
+                                  roll=dict(h=0.050, t=0.0070, color=tono(W, -0.05), trim=TL, at=0.2),
                                   collar=False, sleeve=1.075, loose=True, ease=0.017, prep=abrir, size=2048))
     coat = coat_parts[0]
     # the collar: a white band lying on the shoulders round the back of the neck, from lapel to lapel, piped in teal
@@ -1572,11 +1622,14 @@ def medico(c):
     parts.append(piece_object("cuello-bata", [(ribbon(bt, neck, 0.046, 0.0035, 0.004), TL), (ribbon(bt, neck, 0.039, 0.0045, 0.0045), W)], 0.85, 0.0, weights_from=c.body, arms=False))
     parts += coat_parts
     ocultar_bajo(shirt, coat)
-    cortar(shirt, [], lambda q: q.z < 1.038 or (q.z < 1.07 and (q.y > -0.04 or abs(q.x) > 0.075)) or (q.y > 0.035 and q.z < 1.497))   # (tucked in; under the coat's waist: never seen)
+    # (tucked in; under the coat's waist and behind it: never seen. Behind, cut clean under the coat's collar: whole
+    # faces taken by their centres left blue teeth hanging over the coat)
+    cortar(shirt, [((0, 0, 1.497), (0, 0, 1), lambda q: q.y > 0.008 and 1.44 < q.z < 1.54)],
+           lambda q: q.z < 1.038 or (q.z < 1.07 and (q.y > -0.04 or abs(q.x) > 0.075)) or (q.y > 0.008 and q.z < 1.497))
     # the trousers: navy, straight, a crease down the front, the side seams
     legs = pantalon(c, dict(color=NV, hem=0.072, flare=0.014, waist=1.03))
     A = leg_angle
-    paint(legs, [], NV, 0.8, size=1024, lines=[(0x3a4a6e, lambda p, n: np.where(Z(p) < 0.98, np.abs(A(p) - 4) / 500, 1), 0.0016),
+    paint(legs, [], NV, 0.8, size=1024, lines=[(0x313e5c, lambda p, n: np.where(Z(p) < 0.98, np.abs(A(p) - 4) / 500, 1), 0.0016),
                                                (0x384868, lambda p, n: np.where(Z(p) < 0.98, np.abs(A(p) - 92) / 500, 1), 0.0014),
                                                (0x384868, lambda p, n: np.where((Z(p) > 0.88) & (A(p) > 0) & (A(p) < 70), np.abs(A(p) - 30 - 120 * (Z(p) - 0.88)) / 500, 1), 0.0014)])
     parts.append(legs)
@@ -1592,7 +1645,7 @@ def medico(c):
     vent = lambda p: (np.abs(np.abs(ang(p)) - 180 + gap(Z(p))) < 3.0) & (Z(p) < 0.84)
     for sx, edges in ((1, lambda z: (fr(z), 180 - gap(z))), (-1, lambda z: (-fr(z), -180 + gap(z)))):
         parts.append(faldon(c, dict(name=f"faldon-{'I' if sx > 0 else 'D'}", top=1.105, bottom=hemz, edges=edges, **{"from": 0, "to": 0},
-                                    color=W, off=0.031, flare=0.046, size=1024,
+                                    color=W, off=0.031, offTop=0.0195, flare=0.046, size=1024,
                                     rules=[(TL, lambda p, n: vent(p)),
                                            (0xc9cccc, lambda p, n: (X(p) < 0) & (np.hypot((np.abs(ang(p)) - fr(Z(p)) - 6.5) / 75, Z(p) - 1.030) < 0.0060))],
                                     lines=[(TL, lambda p, n: np.abs(Z(p) - hemz - 0.006), 0.0030),
@@ -1635,7 +1688,7 @@ def medico(c):
     parts += botas_kit(c, dict(color=0xf2f3f2, dark=0xe2e6e6, panel=0xe2e6e6, heel=TL, trim=TL, collar=0xf2f3f2, outsole=TL, sole=0xf2f3f2, glow=None,
                                top=0.125, tongue=44, bulk=0.012, soleH=0.040, shaftOff=0.016, collarR=0.009, collarPush=0.4,
                                rules=[(TL, lambda p, n: (np.abs(Z(p) - 0.105) < 0.006) & (np.abs(X(p)) > 0.0))]))
-    parts += visera(c, dict(alpha=0.16, glass=0xc8f2f2, above=0.015, below=0.017, trim=TL, frame=0x2fb8b0, wide=62))
+    parts += visera(c, dict(alpha=0.16, glass=0xc8f2f2, above=0.015, below=0.017, trim=TL, frame=0x2fb8b0, wide=62, bandColor=0x1d2220))
     return parts
 
 
@@ -1655,9 +1708,11 @@ def sanitario(c):
     tor = lambda p: ~arm(p)
     parts = chaqueta(c, dict(color=CR, dark=TD, trim=LM, panels=("princesa", "espalda", "puños"), hemTrim=False, collar=CR, collarLining=TD, collarOpen=20, collarH=0.056, collarZ=1.502, collarOff=0.016, neck=K, neckH=0.052, collarTrimR=0.0030,
                              sleeve=1.08, cuff=TD, bandW=0.016, bandWb=0.018,
-                             xp=lambda z: 0.094 + 0.070 * ss(1.20, 1.41, z) + 0.004 * ss(1.15, 1.0, z), bandTopF=1.400,
+                             xp=lambda z: np.interp(z, [1.02, 1.12, 1.31, 1.46], [0.098, 0.104, 0.136, 0.122]), bandTopF=1.455,
                              xb=lambda z: 0.072 + 0.080 * ss(1.22, 1.42, z) + 0.022 * ss(1.15, 0.98, z), bandTop=1.405,
-                             leaf=O, leafX=0.072, leafZ=1.395, leafSize=0.050, backLeaf=O, backLeafZ=1.335, backLeafSize=0.110,
+                             roll=dict(h=0.046, t=0.0075, color=CR, edge=TD, edgeH=0.34),
+                             leafFn=lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=42, width=0.36),
+                             leaf=O, leafX=0.066, leafZ=1.380, leafSize=0.054, backLeaf=O, backLeafZ=1.335, backLeafSize=0.112,
                              rules=[(TD, lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) < 0.045)), (K, lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) < 0.034))],
                              lines=[(LM, lambda p, n: np.where(tor(p) & (Y(p) < 0), np.minimum(np.abs(np.abs(X(p)) - 0.034), np.abs(np.abs(X(p)) - 0.045)), 1), 0.0020),
                                     (LM, lambda p, n: np.where(tor(p) & (Y(p) < 0), np.abs(X(p)), 1), 0.0012),
@@ -1679,9 +1734,9 @@ def sanitario(c):
         lit += pegado(bt_, (x_, -0.6, 1.356), (0, 1, 0), 0.0035, 0.014, 0.0012, T, lift=0.0048, r=0.8)
     if lit: parts.append(glow_object("bolsillo-pecho-luces", lit, 1.6, weights_from=c.body, arms=False))
     if alit: parts.append(glow_object("parches-brazo-luces", alit, 1.6, weights_from=c.body, arms=True))
-    lp = cargo(c, dict(color=CR, trim=LM, knee=K, kneeTrim=LM, kneeZ=(0.40, 0.62), cut=0.24, cuff=0.24,
-                       rules=[(K, lambda p, n: np.abs(Z(p) - 0.705) < 0.016),
-                              (K, lambda p, n: (np.abs(A(p)) > 125) & (Z(p) > 0.535) & (Z(p) < 0.595))],
+    lp = cargo(c, dict(color=CR, trim=LM, knee=K, kneeTrim=LM, kneeZ=(0.40, 0.62), kneeForma="oct", kneeChaf=1.62, kneeTaper=0.14, kneeA=30, cut=0.24, cuff=0.24, bag=0.018,
+                       rules=[(K, lambda p, n: np.abs(Z(p) - 0.752) < 0.016),
+                              (K, lambda p, n: (np.abs(A(p)) > 118) & (Z(p) > 0.478) & (Z(p) < 0.548))],
                        lines=[(LM, lambda p, n: np.where((Z(p) > 0.28) & (Z(p) < 0.98), np.abs(A(p) - 72 + 50 * ss(0.50, 0.30, Z(p))) / 500, 1), 0.0040),
                               (LM, lambda p, n: np.where((Z(p) > 0.28) & (Z(p) < 0.47), np.abs(A(p) - 175 + 70 * ss(0.47, 0.30, Z(p))) / 500, 1), 0.0040),
                               (T, lambda p, n: np.where((Z(p) > 0.62) & (Z(p) < 0.98), np.abs(A(p) - 100) / 500, 1), 0.0014)],
@@ -1710,7 +1765,7 @@ def sanitario(c):
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=CR, dark=TD, trim=LM, glow=T, collar=TD, top=0.25, straps=(0.170,), strapColor=CR, tongue=38,
                                rules=[(TD, lambda p, n: Z(p) > 0.212)]))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018, trim=LM))
+    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, trim=LM, bandColor=0x1d2220))
     return parts
 
 
@@ -1721,10 +1776,11 @@ def cocina(c):
     big one on the back; a dark green waist apron to the knee piped in gold under a cream panel with the sprout;
     cream cargo joggers with dark green knee pads, a green band down the back of each thigh to a cargo pocket with a
     green flap; cream gloves with green fingers and green cuffs; cream boots with dark green, a strap at the ankle."""
-    CR, GV, GD, G, T, O = 0xe0ccb4, 0x1f5a3a, 0x184a30, ORO_K, TEAL_K, 0x8fa83a
+    CR, GV, GD, G, T, O = 0xe0ccb4, 0x1f5a3a, 0x184a30, ORO_K, TEAL_K, 0x7c8c2a
     A = leg_angle
     arm = lambda p: np.abs(X(p)) > 0.19
     tor = lambda p: ~arm(p)
+    sprout = lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=40, width=0.42, hollow=0.70)
     xl = lambda z: -0.080 * ss(1.475, 1.395, z)                     # (the jacket's edge: across from the collar, then down)
     rows = (1.375, 1.315, 1.255, 1.195, 1.135)
     def boton(p, x0):
@@ -1733,41 +1789,58 @@ def cocina(c):
             d = np.minimum(d, np.hypot(X(p) - x0, Z(p) - z0))
         return np.where(Y(p) < 0, d, 9.0)
     seam = 0xcdc4b0
-    parts = chaqueta(c, dict(color=CR, dark=GV, trim=G, panels=("enrollado",), hemTrim=False, collar=GV, collarLining=CR, collarH=0.050, collarZ=1.500, collarOpen=10, sleeve=1.092,
-                             leaf=O, leafX=0.088, leafZ=1.392, leafSize=0.056, backLeaf=O, backLeafZ=1.345, backLeafSize=0.100,
-                             rules=[(GV, lambda p, n: tor(p) & ((boton(p, -0.058) < 0.0062) | (boton(p, 0.090) < 0.0062)))],
+    parts = chaqueta(c, dict(color=CR, dark=GV, trim=G, panels=("enrollado",), hemTrim=False, collar=GV, collarLining=CR, collarH=0.050, collarZ=1.500, collarOpen=30, sleeve=1.092,
+                             roll=dict(h=0.050, t=0.0075, color=0xd6c2a8),
+                             leaf=O, leafFn=sprout, leafX=0.088, leafZ=1.392, leafSize=0.062, backLeaf=O, backLeafZ=1.345, backLeafSize=0.105,
+                             rules=[(G, lambda p, n: tor(p) & ((boton(p, -0.058) < 0.0062) | (boton(p, 0.090) < 0.0062)))],
                              lines=[(GV, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.48), np.abs(X(p) - xl(Z(p))), 1), 0.0042),
-                                    (G, lambda p, n: np.where(tor(p), np.minimum(np.abs(boton(p, -0.058) - 0.0062), np.abs(boton(p, 0.090) - 0.0062)), 1), 0.0012),
+                                    (GD, lambda p, n: np.where(tor(p), np.minimum(np.abs(boton(p, -0.058) - 0.0062), np.abs(boton(p, 0.090) - 0.0062)), 1), 0.0010),
                                     (seam, lambda p, n: np.where(tor(p) & (Y(p) > 0), np.abs(np.abs(X(p)) - 0.105 + 0.035 * ss(1.40, 1.15, Z(p))), 1), 0.0011),
-                                    (seam, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.36), np.abs(np.abs(X(p)) - 0.125), 1), 0.0011)]))
+                                    (seam, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (Z(p) < 1.36), np.abs(np.abs(X(p)) - 0.125), 1), 0.0011),
+                                    (seam, lambda p, n: np.where(tor(p) & (Y(p) > 0.03), np.abs(Z(p) - 1.452 + 0.17 * np.abs(X(p))), 1), 0.0012)]))
     # a green patch framed in gold lying on each upper arm
     bt_ = surface(parts[0])
     gear = []
     for sx in (1, -1):
-        gear += parche_brazo(c, bt_, sx, 1.318, 1.356, 46, 134, 0.0012, 0.003, GV, G, forma=4)
+        gear += parche_brazo(c, bt_, sx, 1.310, 1.366, 40, 140, 0.0012, 0.003, GV, G, forma=4)
+        sel = (np.abs(c.co[:, 2] - 1.338) < 0.012) & (c.co[:, 0] * sx > 0.19)
+        if sel.any():
+            gear += pegado(bt_, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.338), (-sx, 0, 0), 0.0045, 0.0045, 0.0030, G, lift=0.0045, r=0.9)
+    # (the pen pocket under the left arm's patch)
+    gear += parche_brazo(c, bt_, 1, 1.222, 1.296, 30, 96, 0.0012, 0.003, CR, G)
     if gear: parts.append(piece_object("parches-brazo", gear, 0.6, 0.0, weights_from=c.body, arms=True))
-    lp = cargo(c, dict(color=CR, trim=G, knee=GV, kneeTrim=GD, kneeZ=(0.42, 0.63), cut=0.24, cuff=0.24,
-                       rules=[(GV, lambda p, n: (A(p) > 112) & (A(p) < 150) & (Z(p) > 0.80) & (Z(p) < 1.0))],
-                       lines=[(G, lambda p, n: np.where((Z(p) > 0.80) & (Z(p) < 1.0), np.minimum(np.abs(A(p) - 112), np.abs(A(p) - 150)) / 500, 1), 0.0016)]))
+    lp = cargo(c, dict(color=CR, trim=G, knee=GD, kneeTrim=0x2f6a44, kneeZ=(0.43, 0.605), kneeForma="oct", kneeChaf=1.55, kneeTaper=0.22, kneeA=30, cut=0.24, cuff=0.24, bag=0.028,
+                       rules=[(GV, lambda p, n: (A(p) > 88) & (A(p) < 152) & (Z(p) > 0.84) & (Z(p) < 0.955)),
+                              (GV, lambda p, n: (A(p) > 52) & (A(p) < 152) & (Z(p) > 0.826) & (Z(p) < 0.862))],
+                       lines=[(G, lambda p, n: np.where((Z(p) > 0.862) & (Z(p) < 0.955), np.minimum(np.abs(A(p) - 88), np.abs(A(p) - 152)) / 500, 1), 0.0016),
+                              (G, lambda p, n: np.where((A(p) > 52) & (A(p) < 152), np.minimum(np.abs(Z(p) - 0.826), np.abs(Z(p) - 0.862)), 1), 0.0014)]))
     parts += lp
-    parts += bolsas_muslo(c, lp[0], [(sx, 104, 0.735, 0.060, 0.088, 0.026, CR, CR, None) for sx in (1, -1)], G)
+    parts += bolsas_muslo(c, lp[0], [(sx, 112, 0.728, 0.076, 0.090, 0.030, CR, CR, None) for sx in (1, -1)], G, glow=GV)
+    # (the long green sheath hanging behind each bag)
+    parts += bolsas_muslo(c, lp[0], [(sx, 156, 0.690, 0.021, 0.112, 0.016, GV, GD, None) for sx in (1, -1)], G, name="fundas")
     ang = lambda p: np.degrees(np.arctan2(X(p), -Y(p)))
     aa = lambda p: np.abs(ang(p))
     # the green waist apron to the knee, piped in gold, and over it the cream panel with the sprout
-    parts.append(faldon(c, dict(name="delantal", **{"from": -50, "to": 50}, top=0.985, bottom=0.615, color=GV, off=0.026, size=1024,
-                                lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.623), np.abs(aa(p) - 49) / 600), 0.0026)])))
-    parts.append(faldon(c, dict(name="delantal-panel", **{"from": -39, "to": 39}, top=0.995, bottom=0.745, color=CR, off=0.036, size=512,
-                                rules=[(O, lambda p, n: brote(p, 0.0, 0.850, 0.076))],
-                                lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.754), np.abs(aa(p) - 37.5) / 600), 0.0026)])))
-    parts.append(cinturon(c, dict(over=parts, z=1.035, color=0x2a2f2a, buckle=G, glow=T, cross=False, maxX=0.17,
-                                  pouches=[(40, 0.074, 0.104, 0.020, CR), (-40, 0.074, 0.104, 0.020, CR), (148, 0.096, 0.124, 0.028, CR), (-148, 0.096, 0.124, 0.028, CR)],
-                                  flap=G, flapColor=GV), parts[0]))
-    g = guantes(c, dict(color=CR, back=CR, cuffColor=GV, cuff=0.050, rules=[(GV, lambda p, n: Z(p) < c.wrist_z - 0.072)],
-                        lines=[(G, lambda p, n: np.abs(Z(p) - c.wrist_z - 0.030), 0.0020)]))
+    stud = lambda p, zz, a_: np.hypot(Z(p) - zz, (aa(p) - a_) / 600) < 0.0052
+    parts.append(faldon(c, dict(name="delantal", **{"from": -60, "to": 60}, top=0.985, bottom=0.605, color=GV, off=0.026, size=1024,
+                                rules=[(G, lambda p, n: stud(p, 0.640, 52))],
+                                lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.613), np.abs(aa(p) - 59) / 600), 0.0026),
+                                       (0x9fc07a, lambda p, n: np.where(aa(p) < 56, np.abs(Z(p) - 0.628), 1), 0.0012)])))
+    parts.append(faldon(c, dict(name="delantal-panel", **{"from": -40, "to": 40}, top=0.995, bottom=0.735, color=CR, off=0.036, size=512,
+                                rules=[(O, lambda p, n: sprout(p, 0.0, 0.855, 0.082)), (G, lambda p, n: stud(p, 0.757, 32.5))],
+                                lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.744), np.abs(aa(p) - 38.5) / 600), 0.0026)])))
+    parts.append(cinturon(c, dict(over=parts, z=1.035, color=0x2a2f2a, buckle=G, glow=T, cross=False, maxX=0.17, back=True, backPlate=(G, 0x2a2f2a),
+                                  pouches=[(54, 0.086, 0.130, 0.022, CR), (24, 0.048, 0.080, 0.018, CR), (-50, 0.090, 0.134, 0.022, CR),
+                                           (150, 0.096, 0.124, 0.028, CR), (-150, 0.096, 0.124, 0.028, CR)],
+                                  flap=G, flapColor=CR, pouchEdge=G, clasp=GV), parts[0]))
+    g = guantes(c, dict(color=CR, back=CR, cuffColor=GV, cuff=0.068, rules=[(GV, lambda p, n: Z(p) < c.wrist_z - 0.072)],
+                        lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - c.wrist_z - 0.018), np.abs(Z(p) - c.wrist_z - 0.060)), 0.0020)]))
     parts += g if isinstance(g, list) else [g]
+    # (the cuffs stand out as thick green wristbands)
+    parts += [brazalete(c, side, c.wrist_z + 0.039, GV, h=0.036, off=0.0042, t=0.0042, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=CR, dark=CR, panel=GV, heel=GV, trim=G, collar=GV, outsole=GD, laces=GV, top=0.26, straps=(0.165,), strapColor=CR, tongue=38,
                                rules=[(GV, lambda p, n: Z(p) > 0.222)]))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
+    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, band=False, temples=True, temple=0x1d2220))
     return parts
 
 
@@ -1787,24 +1860,25 @@ def informatica(c):
     ox = lambda z: 0.048 + 0.010 * ss(1.40, 1.10, z)                    # (the open front's edge)
     chv = lambda p: 1.490 - 0.42 * np.abs(X(p))                         # (the yoke behind: two violet bands falling from the collar to the shoulders)
     hexd = lambda p: np.maximum(np.abs(X(p)) * 0.5 + np.abs(Z(p) - 1.340) * 1.0, np.abs(X(p)) * 0.92) - 0.078   # (the big hexagon between the shoulder blades)
-    rag = lambda p: np.abs(Z(p) - (1.470 - 1.4 * (np.abs(X(p)) - 0.070)))                 # (the violet raglan band in front, from the collar to the armpit)
+    rag = lambda p: np.abs(Z(p) - (1.468 - 0.62 * (np.abs(X(p)) - 0.070))) * 0.85         # (the violet band in front, from the collar along the shoulder)
     fl = lambda p: tor(p) & (np.abs(X(p)) > 0.128 + 0.016 * ss(1.05, 1.33, Z(p))) & (Z(p) < 1.335)   # (the dark panel under the arm)
     pr_ = lambda p: np.abs(np.abs(X(p)) - 0.086 - 0.034 * ss(1.28, 1.04, Z(p)))            # (the seams falling from the hexagon to the belt)
     parts = chaqueta(c, dict(color=CR, dark=P, trim=G, panels=("puños",), hemTrim=False, collar=CR, collarOpen=34, collarH=0.066, collarZ=1.502, collarLining=P, collarOff=0.014, neck=K, sleeve=1.08, cuff=DV, cuffW=0.056,
+                             roll=dict(h=0.052, t=0.0075, color=DV, trim=G),
                              rules=[(K, lambda p, n: fr(p) & (np.abs(X(p)) < ox(Z(p)))),
                                     (P, lambda p, n: fr(p) & (X(p) >= ox(Z(p))) & (X(p) < ox(Z(p)) + 0.026)),
                                     (P, lambda p, n: fr(p) & (-X(p) >= ox(Z(p))) & (-X(p) < ox(Z(p)) + 0.007)),
                                     (DV, lambda p, n: fr(p) & (np.hypot(X(p) + ox(Z(p)) + 0.018, ((Z(p) - 1.06) % 0.078) - 0.039) < 0.0048) & (Z(p) < 1.44)),
                                     (DV, lambda p, n: fl(p)),
                                     (P, lambda p, n: fr(p) & (np.abs(X(p)) > ox(Z(p)) + 0.030) & (np.abs(X(p)) < 0.185) & (rag(p) < 0.017) & ~fl(p)),
-                                    (P, lambda p, n: fr(p) & (np.abs(X(p) - 0.112) < 0.036) & (Z(p) > 1.292 + 0.6 * np.abs(X(p) - 0.112)) & (Z(p) < 1.418)),
-                                    (G, lambda p, n: brote(p, 0.112, 1.352, 0.060)),
+                                    (P, lambda p, n: fr(p) & (np.abs(X(p) - 0.112) < 0.040) & (Z(p) > 1.280 + 0.6 * np.abs(X(p) - 0.112)) & (Z(p) < 1.424)),
+                                    (G, lambda p, n: brote(p, 0.112, 1.352, 0.056, lean=42, width=0.34)),
                                     (0x2f8f96, lambda p, n: tor(p) & (Y(p) > 0) & (hexd(p) > 0.014) & (hexd(p) < 0.040) & (Z(p) > 1.372) & (X(p) > 0.018) & (Z(p) < chv(p) - 0.014)),
                                     (P, lambda p, n: tor(p) & (Y(p) > 0) & (hexd(p) > 0.014) & (hexd(p) < 0.040) & (Z(p) > 1.372) & (X(p) < -0.018) & (Z(p) < chv(p) - 0.014)),
                                     (P, lambda p, n: tor(p) & (Y(p) > 0) & ((np.abs(Z(p) - chv(p)) < 0.014) | (hexd(p) < 0.014))),
                                     (K, lambda p, n: tor(p) & (Y(p) > 0) & (np.abs(X(p)) < 0.052) & (Z(p) > 1.05) & (Z(p) < 1.30)),
                                     (K, lambda p, n: tor(p) & (Y(p) > 0) & (hexd(p) < 0)),
-                                    (G, lambda p, n: brote(p, 0.0, 1.336, 0.088, front=False))],
+                                    (G, lambda p, n: brote(p, 0.0, 1.338, 0.084, front=False, lean=42, width=0.34))],
                              lines=[(T, lambda p, n: np.where(fr(p) & (np.abs(X(p)) < ox(Z(p))), np.abs(np.abs(X(p)) - 0.030), 1), 0.0012),
                                     (G, lambda p, n: np.where(fr(p), np.abs(np.abs(X(p)) - ox(Z(p)) - 0.026), 1), 0.0016),
                                     (T, lambda p, n: np.where(tor(p) & (Y(p) > 0), np.abs(hexd(p)), 1), 0.0016),
@@ -1813,7 +1887,7 @@ def informatica(c):
                                     (T, lambda p, n: np.where(tor(p) & (Y(p) > 0) & (Z(p) > 1.05) & (Z(p) < 1.30), np.abs(np.abs(X(p)) - 0.052), 1), 0.0014),
                                     (DV, lambda p, n: np.where(tor(p) & (Y(p) > 0) & (Z(p) > 1.04) & (Z(p) < 1.292), pr_(p), 1), 0.0022),
                                     (G, lambda p, n: np.where(tor(p) & (Z(p) < 1.335), np.abs(np.abs(X(p)) - 0.128 - 0.016 * ss(1.05, 1.33, Z(p))), 1), 0.0014),
-                                    (G, lambda p, n: np.where(fr(p) & (np.abs(X(p) - 0.112) < 0.036) & (Z(p) > 1.30), np.minimum(np.abs(np.abs(X(p) - 0.112) - 0.036), np.abs(Z(p) - 1.418)), 1), 0.0014)]))
+                                    (G, lambda p, n: np.where(fr(p) & (np.abs(X(p) - 0.112) < 0.040) & (Z(p) > 1.29), np.minimum(np.abs(np.abs(X(p) - 0.112) - 0.040), np.abs(Z(p) - 1.424)), 1), 0.0014)]))
     top = parts[0]
     # a violet shield framed in gold with the gold sprout lying on each upper arm
     bt_ = surface(top)
@@ -1850,7 +1924,7 @@ def informatica(c):
                                            (P, lambda p, n: np.abs(bk(p)) < vent(Z(p)) + 5.5)],
                                     lines=[(G, lambda p, n: np.abs(np.abs(bk(p)) - vent(Z(p)) - 5.5) / 600, 0.0014), (G, lambda p, n: np.abs(Z(p) - 0.632), 0.0014)])))
     dark = lambda p: (A(p) < -8 + 14 * ss(0.92, 0.55, Z(p))) | (np.abs(A(p)) > 122)
-    lp = cargo(c, dict(color=CR, trim=G, knee=K, kneeTrim=P, kneeZ=(0.43, 0.61), cut=0.25, cuff=0.24,
+    lp = cargo(c, dict(color=CR, trim=G, knee=K, kneeTrim=P, kneeZ=(0.43, 0.61), kneeForma=2.8, kneeDome=0.013, cut=0.25, cuff=0.24, bag=0.014,
                        rules=[(DV, lambda p, n: dark(p)), (P, lambda p, n: Z(p) < 0.285)],
                        lines=[(P, lambda p, n: np.where(Z(p) > 0.285, np.minimum(np.abs(A(p) + 8 - 14 * ss(0.92, 0.55, Z(p))), np.abs(np.abs(A(p)) - 122)) / 500, 1), 0.0026)],
                        pockets=[], flap=P))
@@ -1894,7 +1968,7 @@ def informatica(c):
         if dlit: parts.append(glow_object("brazal-pantalla-luz", dlit, 1.4, weights_from=c.body, arms=True))
     parts += botas_kit(c, dict(color=CR, dark=P, panel=P, heel=P, trim=G, glow=T, collar=P, top=0.25, straps=(0.165,), strapColor=CR, tongue=38,
                                rules=[(P, lambda p, n: Z(p) > 0.225)]))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
+    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, band=False, temples=True, temple=0x1d2220))
     return parts
 
 
@@ -1914,12 +1988,13 @@ def mecanico(c):
     flank = lambda p: tor(p) & (np.abs(X(p)) > 0.136) & (Z(p) < 1.335)
     yk = lambda p: 1.470 - 1.25 * np.clip(np.abs(X(p)) - 0.075, 0, 1)        # (the charcoal shoulders' edge: from the collar's side down to the armpit)
     parts = chaqueta(c, dict(color=BE, dark=K, trim=OR, panels=("hombros", "puños", "tapeta"), hemTrim=False, shoulder=K, placket=K, zip=G, zipW=0.0016,
-                             collar=BE, collarLining=OR, collarOpen=24, collarH=0.060, collarOff=0.016, neck=0x2a2a30, neckH=0.056, shoulderZ=1.385, collarZ=1.502, sleeve=1.085, cuff=K, cuffW=0.034,
+                             collar=BE, collarLining=OR, collarOpen=24, collarH=0.060, collarOff=0.016, neck=0x2a2a30, neckH=0.056, shoulderZ=1.408, collarZ=1.502, sleeve=1.085, cuff=K, cuffW=0.034,
+                             roll=dict(h=0.046, t=0.0075, color=BE, edge=K, edgeH=0.34),
                              rules=[(K, lambda p, n: tor(p) & (Y(p) < 0) & (Z(p) > yk(p)) & (np.abs(X(p)) > 0.075)),
                                     (K, lambda p, n: patch(p)),
                                     (K, lambda p, n: flank(p)),
                                     (OR, lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) > 0.014) & (np.abs(X(p)) < 0.040)),
-                                    (0xe8b020, lambda p, n: brote(p, 0.085, 1.340, 0.058))],
+                                    (0xe8b020, lambda p, n: brote(p, 0.085, 1.338, 0.064, lean=40, width=0.42, hollow=0.68))],
                              lines=[(OR, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (np.abs(X(p)) > 0.128), np.abs(Z(p) - yk(p)) * 0.62, 1), 0.0024),
                                     (OR, lambda p, n: np.where(tor(p) & (Y(p) < 0) & (np.abs(X(p)) > 0.034) & (np.abs(X(p)) < 0.128),
                                                                np.abs(Z(p) - np.where(X(p) > 0, 1.292, 1.352) - 0.55 * (0.128 - np.abs(X(p)))) * 0.85, 1), 0.0026),
@@ -1930,27 +2005,29 @@ def mecanico(c):
     top = parts[0]
     seat = lambda p: (Y(p) > 0.03) & (Z(p) > 0.850) & (Z(p) < 1.005)          # (the harness's seat straps: charcoal edged in orange)
     sx_ = lambda p: 0.040 + 0.062 * ss(0.850, 0.940, Z(p))
-    lp = cargo(c, dict(color=BE, trim=OR, knee=K, kneeTrim=OR, kneeZ=(0.385, 0.625), kneeA=30, cut=0.27, cuff=0.24,
+    lp = cargo(c, dict(color=BE, trim=OR, knee=K, kneeTrim=OR, kneeZ=(0.395, 0.625), kneeA=31, kneeForma="oct", kneeChaf=1.62, kneeTaper=0.16, cut=0.27, cuff=0.24, bag=0.018,
                        rules=[(K, lambda p, n: seat(p) & (np.abs(np.abs(X(p)) - sx_(p)) < 0.011)),
                               (OR, lambda p, n: (A(p) > 22) & (A(p) < 96) & (Z(p) > 0.865) & (Z(p) < 1.00)),
-                              (OR, lambda p, n: (np.abs(A(p) - 92) < 8) & (Z(p) > 0.26)),
+                              (OR, lambda p, n: (np.abs(A(p) - 92) < 13) & (Z(p) > 0.26)),
                               (K, lambda p, n: (np.abs(A(p)) > 125) & (Z(p) > 0.53) & (Z(p) < 0.59)),
-                              (K, lambda p, n: np.abs(Z(p) - 0.700) < 0.017)],
+                              (K, lambda p, n: np.abs(Z(p) - 0.765) < 0.017)],
                        lines=[(OR, lambda p, n: np.where(seat(p), np.abs(np.abs(X(p)) - sx_(p) - 0.011), 1), 0.0030),
-                              (K, lambda p, n: np.where(Z(p) > 0.26, np.abs(np.abs(A(p) - 92) - 8) / 500, 1), 0.0016),
-                              (OR, lambda p, n: np.abs(np.abs(Z(p) - 0.700) - 0.017), 0.0014)],
-                       pockets=[(sx, 46, 0.790, 0.070, 0.146, OR) for sx in (1, -1)], flap=0xe9dcc2))
+                              (K, lambda p, n: np.where(Z(p) > 0.26, np.abs(np.abs(A(p) - 92) - 13) / 500, 1), 0.0016),
+                              (OR, lambda p, n: np.abs(np.abs(Z(p) - 0.765) - 0.017), 0.0014)],
+                       pockets=[], flap=0xe9dcc2))
     legs = lp[0]
     parts += lp
-    parts += arnes_kit(c, top, legs, dict(color=K, trim=OR, w=0.032, x=0.100, chest=False, legLoops=False, backStrap=False, plate=OR, plateEdge=K, plateZ=1.36, plateW=0.086, plateH=0.052,
+    # (the orange cargo bags on the thighs, a dark flap, framed in dark, on the dark thigh strap)
+    parts += bolsas_muslo(c, legs, [(sx, 56, 0.752, 0.060, 0.092, 0.032, OR, K, None) for sx in (1, -1)], K, glow=G)
+    parts += arnes_kit(c, top, legs, dict(color=K, trim=OR, w=0.032, x=0.100, chest=False, legLoops=False, backStrap=False, plate=OR, plateEdge=K, plateZ=1.36, plateW=0.100, plateH=0.060,
                                           front=lambda sx: [(sx * 0.100, -0.12, 1.43), (sx * 0.105, -0.07, 1.46), (sx * 0.105, 0.03, 1.47), (sx * 0.095, 0.10, 1.42)],
                                           back=lambda sx: [(sx * 0.095, 0.10, 1.42), (sx * 0.030, 0.128, 1.36), (sx * 0.062, 0.124, 1.22), (sx * 0.095, 0.11, 1.10), (sx * 0.100, 0.10, 1.04)]))
     # the light bar on the back plate (the plate lies on the highest point of its area)
     bt_ = surface(top)
-    ys = [h_.y for h_ in (bt_.ray_cast(V((x_, 0.6, z_)), V((0, -1, 0)))[0] for x_ in np.linspace(-0.086, 0.086, 7) for z_ in np.linspace(1.308, 1.412, 5)) if h_ is not None]
+    ys = [h_.y for h_ in (bt_.ray_cast(V((x_, 0.6, z_)), V((0, -1, 0)))[0] for x_ in np.linspace(-0.100, 0.100, 7) for z_ in np.linspace(1.300, 1.420, 5)) if h_ is not None]
     if ys:
-        parts.append(piece_object("placa-centro", [(caja(V((0, max(ys) + 0.0140, 1.352)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.068, 0.003, 0.036, 0.45), K)], 0.5, 0.0, weights_from=c.body, arms=False))
-        parts.append(glow_object("placa-luz", [(caja(V((0, max(ys) + 0.0172, 1.352)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.034, 0.003, 0.009, 0.8), T)], 1.6, weights_from=c.body, arms=False))
+        parts.append(piece_object("placa-centro", [(caja(V((0, max(ys) + 0.0140, 1.352)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.078, 0.003, 0.040, 0.45), K)], 0.5, 0.0, weights_from=c.body, arms=False))
+        parts.append(glow_object("placa-luz", [(caja(V((0, max(ys) + 0.0172, 1.352)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.044, 0.003, 0.010, 0.8), T)], 1.6, weights_from=c.body, arms=False))
     parts.append(cinturon(c, dict(over=parts, glowClasp=True, z=1.035, color=0x26272a, buckle=G, glow=T, cross=False, maxX=0.17,
                                   pouches=[(36, 0.070, 0.104, 0.020, 0xe2a82a), (-36, 0.070, 0.104, 0.020, K), (70, 0.088, 0.126, 0.028, K), (-70, 0.088, 0.126, 0.028, K), (126, 0.076, 0.100, 0.020, K), (-126, 0.076, 0.100, 0.020, K)], flap=OR), top))
     # two orange pockets slanting over the hips; on each upper arm the charcoal shield with the sprout
@@ -1968,9 +2045,11 @@ def mecanico(c):
                                                                                               (K, lambda p, n: Z(p) < c.wrist_z - 0.102)],
                         lines=[(OR, lambda p, n: np.minimum(np.abs(Z(p) - (c.wrist_z + 0.014)), np.abs(Z(p) - (c.wrist_z + 0.047))), 0.0035)]))
     parts += g if isinstance(g, list) else [g]
+    # (the cuffs: thick dark wristbands, as the sheet's wrist units)
+    parts += [brazalete(c, side, c.wrist_z + 0.034, K, h=0.038, off=0.0042, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=BE, dark=OR, panel=OR, heel=K, trim=K, glow=T, collar=K, top=0.27, straps=(0.160, 0.215), strapColor=OR, tongue=38,
                                rules=[(K, lambda p, n: Z(p) > 0.240)]))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.019, below=0.019, trim=OR))
+    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.017, below=0.019, trim=OR, band=False, temples=True, templeR=0.0036))
     return parts
 
 
@@ -2026,6 +2105,7 @@ def camarero(c):
     out_ = lambda p, n: n[:, 0] * np.sign(X(p)) > 0.25              # (the armband is a tab on the outer arm, not a ring)
     band = lambda p: arm(p) & (Z(p) > 1.270) & (Z(p) < 1.318)
     parts = chaqueta(c, dict(color=C, dark=P, trim=G, panels=("enrollado",), hemTrim=False, collar=C, collarOpen=18, collarH=0.032, collarZ=1.500, sleeve=1.092,
+                             roll=dict(h=0.048, t=0.0075, color=tono(C, -0.05)),
                              rules=[(P, lambda p, n: band(p) & out_(p, n)),
                                     (P, lambda p, n: (np.abs(X(p)) < 0.011) & (Y(p) < 0) & (Z(p) > 1.0) & ~arm(p)),
                                     (G, lambda p, n: band(p) & (np.abs(n[:, 0]) > 0.93) & (np.abs(Z(p) - 1.294) < 0.008))],
@@ -2058,8 +2138,8 @@ def camarero(c):
     paint(vest, [(0x33203f, lambda p, n: qu(p) > 0.44),
                  (0x2e1c3a, lambda p, n: welt(p)),
                  (G, lambda p, n: btn(p)),
-                 (G, lambda p, n: brote(p, 0.076, 1.372, 0.068)),
-                 (G, lambda p, n: brote(p, 0.0, 1.350, 0.105, front=False))],
+                 (0xe6d02a, lambda p, n: brote(p, 0.076, 1.372, 0.066, lean=40, width=0.42, hollow=0.70)),      # (the sheet draws the chest's in outline)
+                 (0xe6d02a, lambda p, n: brote(p, 0.0, 1.352, 0.098, front=False, lean=42, width=0.36))],
           P, 0.6, size=2048, lines=[(G, lambda p, n: edge(p), 0.0030),
                                     (G, lambda p, n: np.where((Y(p) < 0) & (Z(p) < vtip), vx(p), 1), 0.0014),
                                     (G, lambda p, n: np.where(Y(p) < 0, np.abs(np.maximum(np.abs(vx(p) - 0.093) - 0.035, np.abs(Z(p) - 1.160) - 0.008)), 1), 0.0014),
@@ -2069,13 +2149,13 @@ def camarero(c):
     ocultar_bajo(shirt, vest)
     # (the violet panels as the sheet draws them: the inner thigh narrowing to a point at the inner knee; the seat
     # and the back of the thigh narrowing to the back of the knee)
-    fa = lambda z: np.interp(z, [0.40, 0.44, 0.50, 0.58, 0.66, 0.88], [-95, -50, -5, 30, 45, 45])
+    fa = lambda z: np.interp(z, [0.385, 0.425, 0.50, 0.58, 0.66, 0.88], [-95, -45, 8, 34, 48, 48])
     bo = lambda z: np.interp(z, [0.40, 0.50, 0.62, 0.80, 0.95], [179, 152, 130, 118, 108])
-    lp = cargo(c, dict(color=C, trim=G, cut=0.19, cuff=0.20,
-                       rules=[(P, lambda p, n: (Z(p) > 0.40) & (Z(p) < 0.92) & (A(p) < fa(Z(p)))),
+    lp = cargo(c, dict(color=C, trim=G, cut=0.19, cuff=0.20, bag=0.018,
+                       rules=[(P, lambda p, n: (Z(p) > 0.385) & (Z(p) < 0.92) & (A(p) < fa(Z(p)))),
                               (P, lambda p, n: (Z(p) > 0.40) & (Z(p) < 0.97) & (A(p) > bo(Z(p)))),
                               (P, lambda p, n: Z(p) < 0.27)],
-                       lines=[(G, lambda p, n: np.where((Z(p) > 0.40) & (Z(p) < 0.92), np.abs(A(p) - fa(Z(p))) / 500, 1), 0.0022),
+                       lines=[(G, lambda p, n: np.where((Z(p) > 0.385) & (Z(p) < 0.92), np.abs(A(p) - fa(Z(p))) / 500, 1), 0.0022),
                               (G, lambda p, n: np.where((Z(p) > 0.40) & (Z(p) < 0.97), np.abs(A(p) - bo(Z(p))) / 500, 1), 0.0018),
                               (G, lambda p, n: np.abs(Z(p) - 0.27), 0.0022),
                               (G, lambda p, n: np.where((Z(p) > 0.27) & (Z(p) < 0.98), np.abs(A(p) - 95) / 500, 1), 0.0016)],
@@ -2125,6 +2205,7 @@ def camarero(c):
     scr = pegado(surface(parts[-1]), V((0, 0.0, 0.990)) + d_ * 0.6, -d_, 0.024, 0.026, 0.0012, T, lift=0.0015, r=0.25)
     if scr: parts.append(glow_object("comandera-pantalla", scr, 1.3, weights_from=c.body, arms=False))
     g = guantes(c, dict(color=0xeeeae2, back=0xeeeae2, cuffColor=D, cuff=0.045, glow=T, rules=[(D, lambda p, n: Z(p) < c.wrist_z - 0.076)]))
+    parts += [brazalete(c, side, c.wrist_z + 0.046, D, h=0.036, off=0.0016, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=0xf0e6d6, dark=P, trim=G, glow=T, collar=0xf0e6d6, outsole=P, bulk=0.014, soleH=0.048, top=0.20, heel=P, tongue=40, shaftOff=0.020, collarR=0.010, collarPush=0.3))
     parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
@@ -2140,74 +2221,109 @@ def electricista(c):
     yellow backs; beige boots with yellow and graphite; a beige hard hat with a yellow band, brim and side lamps."""
     B, K, Y_, G, T = 0xdccfae, 0x3a3d42, 0xeec21c, ORO_K, TEAL_K
     A = leg_angle
-    parts = chaqueta(c, dict(color=B, dark=K, trim=Y_, shoulder=Y_, panels=("hombros", "puños", "tapeta", "espalda", "princesa"), placket=B, zip=Y_, zipW=0.0025,
-                             collar=B, collarLining=K, collarOpen=16, collarH=0.046, collarZ=1.502,
-                             bandW=0.006, bandWb=0.017, xp=lambda z: 0.088 + 0.012 * ss(1.30, 1.05, z),
-                             xb=lambda z: 0.068 + 0.090 * ss(1.20, 1.43, z) + 0.010 * ss(1.14, 1.0, z), bandTop=1.415,
-                             leaf=0x8fa83a, leafX=0.045, leafSize=0.040, backLeaf=0x8fa83a, backLeafZ=1.345, backLeafSize=0.140))
+    OL = 0x7c8c2a
+    arm = lambda p: np.abs(X(p)) > 0.19
+    sprout = lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=42, width=0.36)       # (solid, as the sheet's)
+    # (the yellow of the shoulders: a strip over the shoulder's top and down the arm's outer face to the arm pad, not the
+    # whole shoulder; and a yellow band outside each brace on the chest)
+    of_, cr_ = brazo_fuera(c)
+    outer = lambda p: of_(p) - 0.006                                               # (beyond the arm's own middle: its outer face)
+    crest = lambda p: cr_(p) + 0.016                                               # (the strip along the shoulder's top)
+    yel = lambda p, n: ((np.abs(X(p)) > 0.150) & (crest(p) > 0)) | (arm(p) & (outer(p) > 0) & (Z(p) > 1.300))
+    yband = lambda p, n: ~arm(p) & (Y(p) < 0) & (np.abs(np.abs(X(p)) - 0.132) < 0.014) & (Z(p) > 1.300) & (Z(p) < 1.475)
+    parts = chaqueta(c, dict(color=B, dark=K, trim=Y_, panels=("puños", "tapeta", "espalda", "princesa"), placket=B, zip=Y_, zipW=0.0048,
+                             collar=B, collarLining=K, collarOpen=34, collarH=0.062, collarZ=1.502, neck=K, collarOff=0.012,
+                             roll=dict(h=0.044, t=0.007, color=B, edge=K),
+                             bandW=0.006, bandWb=0.015, xp=lambda z: 0.088 + 0.012 * ss(1.30, 1.05, z),
+                             xb=lambda z: 0.046 + 0.074 * ss(1.10, 1.43, z), bandTop=1.445,
+                             leaf=OL, leafFn=sprout, leafX=0.050, leafZ=1.352, leafSize=0.058, backLeaf=OL, backLeafZ=1.335, backLeafSize=0.150,
+                             rules=[(Y_, yel), (Y_, yband)],
+                             lines=[(K, lambda p, n: np.where(arm(p) & (Z(p) > 1.300), np.abs(outer(p)), 1), 0.0018),
+                                    (K, lambda p, n: np.where(~arm(p) & (Y(p) < 0) & (Z(p) > 1.300) & (Z(p) < 1.475), np.abs(np.abs(np.abs(X(p)) - 0.132) - 0.014), 1), 0.0014)]))
     top = parts[0]
-    # (the yellow panel beside the knee: a curved shape climbing from under the knee pad round to the back of the knee)
-    sw_t = lambda p: np.clip((A(p) - 35) / 115, 0, 1)
-    sw_in = lambda p: (A(p) > 35) & (A(p) < 150) & (Z(p) > 0.38) & (Z(p) < 0.66)
-    sw_d = lambda p: np.abs(Z(p) - 0.465 - 0.11 * sw_t(p)) - 0.006 - 0.038 * np.sin(np.pi * sw_t(p))
-    lp = cargo(c, dict(color=B, trim=Y_, knee=K, kneeTrim=Y_, kneeBand=K, kneeZ=(0.445, 0.615), kneeDome=0.012, kneeCrescent=Y_,
-                       rules=[(Y_, lambda p, n: sw_in(p) & (sw_d(p) < 0))],
-                       lines=[(K, lambda p, n: np.where(sw_in(p), np.abs(sw_d(p)), 1), 0.002),
-                              (Y_, lambda p, n: np.where((Z(p) > 0.64) & (Z(p) < 0.98), np.abs(A(p) - 95) / 500, 1), 0.0016)],
+    # (behind the knee a dark band that climbs round the outside to the top of the knee pad, and under it, hugging the
+    # pad's outer edge, the yellow panel)
+    zb = lambda p: np.interp(A(p), [-180, -125, -95, 22, 90, 180], [0.555, 0.565, 0.60, 0.668, 0.605, 0.555])
+    onb = lambda p: (A(p) > 22) | (A(p) < -95)
+    ya = lambda p: 36 + 42 * np.sin(np.pi * np.clip((Z(p) - 0.425) / 0.235, 0, 1)) ** 0.8
+    yin = lambda p: (A(p) > 30) & (A(p) < ya(p)) & (Z(p) > 0.425) & (Z(p) < zb(p) - 0.022)
+    lp = cargo(c, dict(color=B, trim=Y_, knee=K, kneeTrim=Y_, kneeZ=(0.445, 0.615), kneeDome=0.012, kneeCrescent=Y_, bag=0.014,
+                       rules=[(Y_, lambda p, n: yin(p)), (K, lambda p, n: onb(p) & (np.abs(Z(p) - zb(p)) < 0.022))],
+                       lines=[(K, lambda p, n: np.where((Z(p) > 0.425) & (Z(p) < zb(p) - 0.022) & (A(p) > 22), np.abs(A(p) - ya(p)) / 500, 1), 0.0016),
+                              (Y_, lambda p, n: np.where((Z(p) > 0.26) & (Z(p) < 0.54), np.abs(A(p) - 95) / 500, 1), 0.0012)],
                        ))
     legs = lp[0]
     parts += lp
-    parts += bolsas_muslo(c, legs, [(sx, 72, 0.792, 0.056, 0.090, 0.026, B, Y_, None) for sx in (1, -1)], Y_, glow=T)
-    parts += arnes_kit(c, top, legs, dict(color=K, trim=Y_, w=0.024, edge=0.0050, x=0.098, chest=False, backStrap=False, plate=None, legZ=0.80,
-                                          back=lambda sx: [(sx * 0.095, 0.10, 1.40), (sx * 0.085, 0.11, 1.33)],
-                                          legStraps=lambda sx: [(sx * 0.110, -0.14, 1.00), (sx * 0.060, -0.14, 0.90), (sx * 0.025, -0.10, 0.82)]))
+    parts += bolsas_muslo(c, legs, [(sx, 74, 0.762, 0.072, 0.098, 0.032, B, B, Y_) for sx in (1, -1)], Y_, glow=T)
+    parts += arnes_kit(c, top, legs, dict(color=K, trim=Y_, w=0.034, edge=0.0050, x=0.094, chest=False, backStrap=False, plate=None, loop=False,
+                                          back=lambda sx: [(sx * 0.095, 0.10, 1.40), (sx * 0.110, 0.105, 1.415)],
+                                          legStraps=lambda sx: [(sx * 0.125, -0.13, 1.00), (sx * 0.070, -0.14, 0.90), (sx * 0.022, -0.10, 0.815)],
+                                          legStrapsBack=lambda sx: [(sx * 0.125, 0.10, 1.00), (sx * 0.085, 0.13, 0.90), (sx * 0.030, 0.10, 0.805)]))
     # the yellow pads on the chest over the braces, a teal meter on the right one
     bt = surface(top)
     pd, lit = [], []
     for sx in (1, -1):
-        hit, nr = sobre(bt, (sx * 0.098, -0.6, 1.36), (0, 1, 0))
+        hit, nr = sobre(bt, (sx * 0.094, -0.6, 1.36), (0, 1, 0))
         if hit is None:
             continue
         fw = V(nr).normalized()
         up = V((0, 0, 1))
         rt = up.cross(fw).normalized()
         if sx < 0:
-            # on the right brace the meter: a pale box framed in dark with its lit screen, a dark pouch under it
-            pd.append((caja(hit + fw * 0.013 + up * 0.004, rt, fw, up, 0.031, 0.009, 0.050, 0.35), K))
-            pd.append((caja(hit + fw * 0.016 + up * 0.004, rt, fw, up, 0.027, 0.009, 0.046, 0.35), B))
-            lit.append((caja(hit + fw * 0.0255 + up * 0.014, rt, fw, up, 0.018, 0.0012, 0.022, 0.3), T))
-            pd.append((caja(hit + fw * 0.0255 - up * 0.026, rt, fw, up, 0.018, 0.0012, 0.006, 0.5), Y_))
-            pd.append((caja(hit + fw * 0.012 - up * 0.092, rt, fw, up, 0.026, 0.008, 0.034, 0.4), K))
-            pd.append((caja(hit + fw * 0.0155 - up * 0.070, rt, fw, up, 0.027, 0.006, 0.012, 0.5), Y_))
+            # on the right brace the meter: a yellow box framed in dark with its tall lit screen, a dark holster under it
+            pd.append((caja(hit + fw * 0.013 + up * 0.006, rt, fw, up, 0.034, 0.009, 0.058, 0.30), K))
+            pd.append((caja(hit + fw * 0.016 + up * 0.006, rt, fw, up, 0.030, 0.009, 0.054, 0.30), Y_))
+            lit.append((caja(hit + fw * 0.0255 + up * 0.012, rt, fw, up, 0.020, 0.0012, 0.034, 0.25), T))
+            pd.append((caja(hit + fw * 0.0262 + up * 0.012, rt, fw, up, 0.012, 0.0010, 0.0022, 0.5), K))
+            pd.append((caja(hit + fw * 0.0262 - up * 0.004, rt, fw, up, 0.012, 0.0010, 0.0022, 0.5), K))
+            pd.append((caja(hit + fw * 0.012 - up * 0.108, rt, fw, up, 0.031, 0.009, 0.046, 0.35), K))
+            pd.append((caja(hit + fw * 0.0165 - up * 0.078, rt, fw, up, 0.032, 0.006, 0.013, 0.5), Y_))
+            pd.append((caja(hit + fw * 0.0222 - up * 0.118, rt, fw, up, 0.010, 0.0012, 0.022, 0.5), Y_))
         else:
-            # on the left one a yellow pad, a small dark pouch under it
-            pd.append((caja(hit + fw * 0.012 + up * 0.004, rt, fw, up, 0.026, 0.008, 0.046, 0.5), Y_))
-            pd.append((caja(hit + fw * 0.012 - up * 0.086, rt, fw, up, 0.024, 0.008, 0.030, 0.4), K))
-            pd.append((caja(hit + fw * 0.0155 - up * 0.066, rt, fw, up, 0.025, 0.006, 0.011, 0.5), Y_))
+            # on the left one a pale device with its lights, a dark pouch under it
+            pd.append((caja(hit + fw * 0.012 + up * 0.046, rt, fw, up, 0.026, 0.008, 0.036, 0.35), K))
+            pd.append((caja(hit + fw * 0.0145 + up * 0.046, rt, fw, up, 0.022, 0.008, 0.032, 0.35), 0xe8e0c8))
+            lit.append((caja(hit + fw * 0.0232 + up * 0.058, rt, fw, up, 0.013, 0.0012, 0.007, 0.4), T))
+            lit.append((caja(hit + fw * 0.0232 + up * 0.034, rt, fw, up, 0.005, 0.0012, 0.005, 0.8), T))
+            pd.append((caja(hit + fw * 0.012 - up * 0.092, rt, fw, up, 0.028, 0.008, 0.036, 0.4), K))
+            pd.append((caja(hit + fw * 0.0155 - up * 0.066, rt, fw, up, 0.029, 0.006, 0.011, 0.5), Y_))
+    # (the yellow canister hanging from the belt at the right hip, its lit cap)
+    hit = sobre(surface(legs), (-0.150, -0.6, 0.930), (0, 1, 0))[0]
+    if hit is not None:
+        fw, up = V((-0.5, -0.87, 0)).normalized(), V((0, 0, 1))
+        rt = up.cross(fw).normalized()
+        pd.append((caja(hit + fw * 0.024, rt, fw, up, 0.022, 0.022, 0.042, 0.85), Y_))
+        pd.append((caja(hit + fw * 0.024 + up * 0.044, rt, fw, up, 0.019, 0.019, 0.008, 0.8), K))
+        lit.append((caja(hit + fw * 0.024 + up * 0.020, rt, fw, up, 0.0235, 0.0235, 0.007, 0.85), T))
     if pd: parts.append(piece_object("almohadillas", pd, 0.5, 0.0, weights_from=c.body, arms=False))
     # an olive patch framed in dark with a light on each yellow shoulder
     agear, alit = [], []
     for sx in (1, -1):
-        agear += parche_brazo(c, bt, sx, 1.292, 1.352, 56, 124, 0.0012, 0.0030, 0x6f8a3a, K, forma=4)
-        sel = (np.abs(c.co[:, 2] - 1.322) < 0.012) & (c.co[:, 0] * sx > 0.19)
+        agear += parche_brazo(c, bt, sx, 1.258, 1.338, 46, 134, 0.0012, 0.0040, Y_, K, forma=6, trimR=0.0026)
+        sel = (np.abs(c.co[:, 2] - 1.290) < 0.012) & (c.co[:, 0] * sx > 0.19)
         if sel.any():
-            alit += pegado(bt, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.322), (-sx, 0, 0), 0.008, 0.008, 0.0012, T, lift=0.0048, r=0.9)
+            y0 = float(c.co[sel][:, 1].mean())
+            agear += pegado(bt, (sx * 0.6, y0, 1.284), (-sx, 0, 0), 0.011, 0.014, 0.0012, 0xe8e0c8, lift=0.0056, r=0.6)
+            agear += pegado(bt, (sx * 0.6, y0, 1.284), (-sx, 0, 0), 0.004, 0.008, 0.0012, 0x3f5a2a, lift=0.0066, r=0.9)
+            alit += pegado(bt, (sx * 0.6, y0 + 0.022, 1.322), (-sx, 0, 0), 0.004, 0.004, 0.0012, T, lift=0.0058, r=0.9)
     if agear: parts.append(piece_object("parches-brazo", agear, 0.6, 0.0, weights_from=c.body, arms=True))
     if alit:
         parts.append(glow_object("parches-brazo-luces", alit, 1.4, weights_from=c.body, arms=True))
     if lit: parts.append(glow_object("medidor", lit, 1.6, weights_from=c.body, arms=False))
     parts.append(cinturon(c, dict(over=parts, flapColor=K, pouchEdge=G, clasp=T, z=1.04, color=0x26282c, buckle=G, glow=T, cross=True, maxX=0.17,
                                   pouches=[(50, 0.074, 0.100, 0.020, Y_), (-50, 0.074, 0.100, 0.020, Y_), (88, 0.058, 0.094, 0.020, K), (-88, 0.058, 0.094, 0.020, K), (135, 0.080, 0.100, 0.020, Y_), (-135, 0.080, 0.100, 0.020, Y_)], flap=K), top))
-    g = guantes(c, dict(color=K, back=Y_, backTo=0.080, backN=0.05, cuffColor=K, cuff=0.065, glow=T, off=0.0035))
+    g = guantes(c, dict(color=K, back=Y_, backTo=0.080, backN=0.05, cuffColor=K, cuff=0.082, glow=T, off=0.0035))
     parts += g if isinstance(g, list) else [g]
-    parts += botas_kit(c, dict(color=B, dark=K, trim=Y_, glow=T, collar=Y_, panel=Y_, heel=Y_))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018, trim=Y_))
-    hat = casco(c, dict(color=B, color2=Y_, rimFront=1.712, rimBack=1.665, brim=0.040, off=0.024, cups=None, glow=None, visor=None,
+    parts += botas_kit(c, dict(color=B, dark=K, trim=Y_, glow=T, collar=K, panel=Y_, heel=Y_))
+    parts += visera(c, dict(alpha=0.22, glass=0x9fe8ea, above=0.016, below=0.018, trim=Y_, band=False, temples=True))
+    hat = casco(c, dict(color=B, color2=Y_, rimFront=1.712, rimBack=1.665, brim=0.024, ala=0.011, droop=0.004, alaColor=Y_, off=0.024, cups=None, glow=None, visor=None,
                         rules=[(Y_, lambda p, n: Z(p) < 1.722 + 0.0 * X(p)),
-                               (Y_, lambda p, n: (np.abs(X(p)) < 0.022) & (Z(p) > 1.79)),
-                               (Y_, lambda p, n: (Y(p) < -0.06) & (np.abs(X(p)) < 0.026) & (Z(p) > 1.73) & (Z(p) < 1.78)),
-                               (0x7f9a30, lambda p, n: (Y(p) < -0.06) & brote(p, 0.0, 1.745, 0.022))],
-                        lines=[(K, lambda p, n: np.abs(Z(p) - 1.722), 0.0018)]))
+                               (Y_, lambda p, n: (np.abs(X(p)) < 0.016) & (Z(p) > 1.79)),
+                               (Y_, lambda p, n: (Y(p) < -0.06) & (np.abs(X(p)) < 0.030) & (Z(p) > 1.728) & (Z(p) < 1.786)),
+                               (0xf2ead2, lambda p, n: (Y(p) < -0.06) & (np.abs(X(p)) < 0.022) & (Z(p) > 1.735) & (Z(p) < 1.779)),
+                               (0x7f9a30, lambda p, n: (Y(p) < -0.06) & brote(p, 0.0, 1.750, 0.024))],
+                        lines=[(K, lambda p, n: np.abs(Z(p) - 1.722), 0.0018),
+                               (0xb4a888, lambda p, n: np.where(Z(p) > 1.74, np.abs(np.abs(X(p)) - 0.040), 1), 0.0022)]))
     for v in hat[0].data.vertices:                             # (a taller, rounder crown, as in the sheet)
         if v.co.z > 1.75:
             v.co.z += 0.55 * (v.co.z - 1.75)
@@ -2239,15 +2355,18 @@ def buceo(c):
     gold pouches, a knife strapped to the right thigh, black gloves with gold cuffs, dive boots with gold straps."""
     K, T, G = 0x1d2023, 0x1f7682, ORO_K
     A = leg_angle
-    suit = ajustado(c, dict(color=K, neck=1.495, sleeves=True, legHem=0.215, off=0.003, name="traje", rough=0.55))
+    suit = ajustado(c, dict(color=K, neck=1.505, neckBack=1.535, sleeves=True, legHem=0.215, off=0.003, name="traje", rough=0.55))
     arm = lambda p: np.abs(X(p)) > 0.19
-    out = lambda p, n: n[:, 0] * np.sign(X(p)) > 0.35
+    # (the arm's outer face: beyond the arm's own middle at each height; by the normals its edge came out ragged)
+    of_ = brazo_fuera(c, c.wrist_z)[0]
+    od = lambda p: of_(p) + 0.004
+    out = lambda p, n: od(p) > 0
     leg = lambda p: (Z(p) < 0.98) & ~arm(p)
     # (the torso's teal is a band curving from the shoulder strap out and down the side, not a filled side; the
     # thigh's and the calf's panels taper to a point instead of ending in a level cut)
-    sx_ = lambda z: 0.104 + 0.034 * ss(1.46, 1.30, z) - 0.022 * ss(1.26, 1.06, z)
-    sw_ = lambda z: 0.030 - 0.010 * ss(1.30, 1.46, z)
-    a0 = lambda z: -12 + 72 * ss(0.58, 0.96, z)                          # the thigh panel's inner edge, round from the hip
+    sx_ = lambda z: 0.072 + 0.072 * ss(1.06, 1.37, z)
+    sw_ = lambda z: 0.004 + 0.036 * np.sin(np.pi * np.clip((z - 1.04) / 0.36, 0, 1)) ** 0.7
+    a0 = lambda z: -25 + 60 * ss(0.56, 0.98, z)                          # the thigh panel's inner edge, round from the hip
     a1 = lambda z: 150 - 62 * ss(0.84, 0.56, z)                          # its back edge, closing in to the side of the knee
     ca = lambda z: 70 * np.sqrt(np.clip(1 - ((z - 0.36) / 0.115) ** 2, 0, 1))
     # (behind, a teal band sweeping from the outside of the hip to the inside of the back of the knee)
@@ -2257,23 +2376,24 @@ def buceo(c):
     bz = lambda p: leg(p) & (Z(p) > 0.52) & (Z(p) < 0.88)
     R = [(T, lambda p, n: arm(p) & out(p, n) & (Z(p) > c.wrist_z + 0.02)),
          (T, lambda p, n: bz(p) & (np.abs(Ab(p) - bc(Z(p))) < bw(Z(p)))),
-         (T, lambda p, n: ~arm(p) & (Z(p) > 1.04) & (Z(p) < 1.46) & (np.abs(X(p)) > sx_(Z(p))) & (np.abs(X(p)) < sx_(Z(p)) + sw_(Z(p)))),
+         (T, lambda p, n: ~arm(p) & (Z(p) > 1.04) & (Z(p) < 1.40) & (np.abs(X(p)) > sx_(Z(p))) & (np.abs(X(p)) < sx_(Z(p)) + sw_(Z(p)))),
          (T, lambda p, n: leg(p) & (Z(p) > 0.56) & (A(p) > a0(Z(p))) & (A(p) < a1(Z(p)))),
-         (T, lambda p, n: leg(p) & (Z(p) > 0.245) & (Z(p) < 0.475) & (np.abs(A(p) - 95) < ca(Z(p)))),
-         (G, lambda p, n: ~arm(p) & brote(p, 0.065, 1.335, 0.050))]
+         (T, lambda p, n: leg(p) & (Z(p) > 0.245) & (Z(p) < 0.475) & (np.abs(A(p) - 116) < ca(Z(p)))),
+         (G, lambda p, n: ~arm(p) & brote(p, 0.065, 1.335, 0.050)),
+         (G, lambda p, n: ~arm(p) & (Y(p) < 0) & (((np.abs(X(p) + 0.064) < 0.021) & (np.abs(Z(p) - 1.347) < 0.0032)) | ((np.abs(X(p) + 0.064) < 0.0045) & (np.abs(Z(p) - 1.347) < 0.012))))]
     L = [(G, lambda p, n: np.where(~arm(p) & (Y(p) < 0) & (Z(p) > 0.86), np.abs(X(p)), 1), 0.0028),
-         (G, lambda p, n: np.where(~arm(p) & (Z(p) > 1.04) & (Z(p) < 1.46), np.minimum(np.abs(np.abs(X(p)) - sx_(Z(p))), np.abs(np.abs(X(p)) - sx_(Z(p)) - sw_(Z(p)))), 1), 0.0022),
+         (G, lambda p, n: np.where(~arm(p) & (Z(p) > 1.04) & (Z(p) < 1.40), np.minimum(np.abs(np.abs(X(p)) - sx_(Z(p))), np.abs(np.abs(X(p)) - sx_(Z(p)) - sw_(Z(p)))), 1), 0.0022),
          (G, lambda p, n: np.where(leg(p) & (Z(p) > 0.56), np.minimum(np.abs(A(p) - a0(Z(p))), np.abs(A(p) - a1(Z(p)))) / 500, 1), 0.0028),
-         (G, lambda p, n: np.where(leg(p) & (Z(p) > 0.245) & (Z(p) < 0.475), np.abs(np.abs(A(p) - 95) - ca(Z(p))) / 500, 1), 0.0025),
+         (G, lambda p, n: np.where(leg(p) & (Z(p) > 0.245) & (Z(p) < 0.475), np.abs(np.abs(A(p) - 116) - ca(Z(p))) / 500, 1), 0.0025),
          (G, lambda p, n: np.where(bz(p) & ((Ab(p) > a1(Z(p)) + 3) | (Z(p) < 0.80)), np.abs(np.abs(Ab(p) - bc(Z(p))) - bw(Z(p))) / 500, 1), 0.0022),
-         (G, lambda p, n: np.where(arm(p) & (Z(p) > c.wrist_z + 0.02), np.abs(n[:, 0] * np.sign(X(p)) - 0.35) / 30, 1), 0.0022)]
+         (G, lambda p, n: np.where(arm(p) & (Z(p) > c.wrist_z + 0.02), np.abs(od(p)), 1), 0.0022)]
     paint(suit, R, K, 0.55, size=1024, lines=L)
-    parts = [suit, cuello(c, T, h=0.050, z=1.505, trim=G, garment=suit, abierto=12, forro=K)]
+    parts = [suit, cuello(c, T, h=0.044, z=1.515, off=0.006, trim=G, garment=suit, abierto=14, forro=K)]
     bsu, kp = surface(suit), []
     for sx in (1, -1):                                  # (teal pads, a rounded oblong rimmed in gold, as the sheet)
         sel = (np.abs(c.co[:, 2] - 0.535) < 0.012) & (c.co[:, 0] * sx > 0.02) & (pr.arm_weight(c.W) < 0.2)
         cx, cy = float(c.co[sel][:, 0].mean()), float(c.co[sel][:, 1].mean())
-        kp += parche(bsu, (cx, cy), sx, -40, 40, 0.450, 0.620, 0.002, 0.004, T, G, nu=14, nv=14, forma=4, dome=0.004, trimR=0.0030)
+        kp += parche(bsu, (cx, cy), sx, -41, 41, 0.452, 0.620, 0.002, 0.004, T, G, nu=14, nv=14, forma=2.0, dome=0.009, trimR=0.0032)
     if kp: parts.append(piece_object("rodilleras", kp, 0.4, 0.0, weights_from=c.body, arms=False))
     bt = surface(suit)
     # the shoulder straps down the chest and over to the rebreather
@@ -2287,18 +2407,30 @@ def buceo(c):
     # light strips down its middle and the gold sprout between them
     hit = bt.ray_cast(V((0, 0.6, 1.28)), V((0, -1, 0)))[0]
     py = (hit.y if hit is not None else 0.11) + 0.044
-    pcs.append((caja(V((0, py, 1.27)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.058, 0.040, 0.130, 0.35), 0x16181b))
+    pcs.append((caja(V((0, py, 1.280)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.076, 0.042, 0.152, 0.35), 0x16181b))
     for sx in (1, -1):
-        pcs.append((caja(V((sx * 0.034, py + 0.028, 1.355)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.030, 0.026, 0.056, 0.95), G))       # the gas canisters
-        pcs.append((caja(V((sx * 0.034, py + 0.050, 1.37)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.012, 0.006, 0.024, 0.9), 0xf2d77a))   # (their shine)
-        pcs.append((caja(V((sx * 0.036, py + 0.022, 1.165)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.024, 0.022, 0.030, 0.95), G))
-    v_, f_ = pr.tube([V((0.035, py, 1.40)), V((0.030, py, 1.43)), V((0, py, 1.445)), V((-0.030, py, 1.43)), V((-0.035, py, 1.40))], 0.006, 8)
+        pcs.append((caja(V((sx * 0.040, py + 0.030, 1.385)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.035, 0.028, 0.064, 0.95), G))       # the gas canisters
+        pcs.append((caja(V((sx * 0.040, py + 0.054, 1.400)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.013, 0.006, 0.026, 0.9), 0xf2d77a))   # (their shine)
+        pcs.append((caja(V((sx * 0.050, py + 0.024, 1.150)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.028, 0.024, 0.032, 0.95), G))
+        pcs.append((caja(V((sx * 0.050, py + 0.046, 1.150)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.012, 0.004, 0.014, 0.9), 0x16181b))
+    v_, f_ = pr.tube([V((0.044, py, 1.43)), V((0.038, py, 1.462)), V((0, py, 1.478)), V((-0.038, py, 1.462)), V((-0.044, py, 1.43))], 0.007, 8)
     pcs.append(((v_, f_), 0x16181b))                                                                                                  # (the handle)
-    pcs += brote_mesh(V((0, py + 0.041, 1.245)), (1, 0, 0), (0, 1, 0), 0.034, G)
+    pcs += brote_mesh(V((0, py + 0.043, 1.262)), (1, 0, 0), (0, 1, 0), 0.042, G)
+    pcs.append((caja(V((0, py + 0.040, 1.172)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.020, 0.004, 0.010, 0.5), T))
+    # (the gold sprout on each upper arm)
+    emb = []
+    for sx in (1, -1):
+        sel = (np.abs(c.co[:, 2] - 1.355) < 0.012) & (c.co[:, 0] * sx > 0.19)
+        hit = sobre(bt, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.355), (-sx, 0, 0))[0] if sel.any() else None
+        if hit is not None:
+            fw_ = V((sx, 0, 0))
+            emb += parche_brazo(c, bt, sx, 1.300, 1.425, 36, 144, 0.0012, 0.0034, T, G, forma=2.2, dome=0.006, trimR=0.0026, nu=12, nv=12)
+            emb += brote_mesh(hit + fw_ * 0.0125, V((0, 0, 1)).cross(fw_), fw_, 0.034, G)
+    if emb: parts.append(piece_object("emblemas-brazo", emb, 0.4, 0.3, weights_from=c.body, arms=True))
     if pcs: parts.append(piece_object("recirculador", pcs, 0.4, 0.3, weights_from=c.body, arms=False))
-    lit = [(caja(V((sx * 0.061, py + 0.012, 1.265)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.006, 0.010, 0.072, 0.9), TEAL_K) for sx in (1, -1)]
+    lit = [(caja(V((sx * 0.079, py + 0.012, 1.275)), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.006, 0.010, 0.085, 0.9), TEAL_K) for sx in (1, -1)]
     if lit: parts.append(glow_object("recirculador-luces", lit, 2.0, weights_from=c.body, arms=False))
-    parts.append(cinturon(c, dict(over=parts, pouchEdge=None, clasp=TEAL_K, z=1.035, color=0x15171a, buckle=G, glow=TEAL_K, cross=True, maxX=0.17,
+    parts.append(cinturon(c, dict(over=parts, pouchEdge=None, clasp=TEAL_K, z=1.035, color=0x15171a, buckle=G, glow=TEAL_K, cross=False, buckleK=1.15, maxX=0.17,
                                   pouches=[(50, 0.064, 0.090, 0.020, G), (-50, 0.064, 0.090, 0.020, G), (95, 0.060, 0.088, 0.020, 0x15171a), (-95, 0.060, 0.088, 0.020, 0x15171a), (142, 0.070, 0.090, 0.020, G), (-142, 0.070, 0.090, 0.020, G)],
                                   flap=0x15171a), suit))
     # the knife on the right thigh: a dark sheath on two gold straps
@@ -2318,9 +2450,11 @@ def buceo(c):
     if kn: parts.append(piece_object("cuchillo", kn, 0.4, 0.3, weights_from=c.body, arms=False))
     g = guantes(c, dict(color=0x15171a, cuffColor=G, cuff=0.055, glow=TEAL_K, off=0.0055, lines=[(TEAL_K, lambda p, n: np.abs(Z(p) - c.wrist_z - 0.030), 0.0018)]))
     parts += g if isinstance(g, list) else [g]
+    # (the cuffs are thick gold bracelets)
+    parts += [brazalete(c, side, c.wrist_z + 0.036, G, h=0.034, off=0.0078, t=0.0045, name="brazal") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=0xdfe6e4, dark=0x15171a, trim=G, glow=TEAL_K, tongue=0, top=0.235, straps=(0.165, 0.205), strapColor=G, panel=T,
                                outsole=0x15171a, footSide=0.010))
-    parts += visera(c, dict(alto=0.030))
+    parts += visera(c, dict(alto=0.030, frame=0x1f8f96))
     parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.011, below=0.018, trim=T, band=False, suf="-gafas"))
     return parts
 
@@ -2339,10 +2473,17 @@ def glow_object(name, pieces, strength=2.0, weights_from=None, joint=None, arms=
     return o
 
 
-def brote(p, x0, z0, s, front=True):
-    """The sanctuary's sprout: an upright leaf between two leaning ones, on the front or back of a garment."""
-    return (hoja_t(p, x0, z0 + 0.30 * s, 0.62 * s, 0, front, width=0.42) | hoja_t(p, x0 + 0.36 * s, z0, 0.50 * s, 52, front, width=0.42)
-            | hoja_t(p, x0 - 0.36 * s, z0, 0.50 * s, -52, front, width=0.42))
+def brote(p, x0, z0, s, front=True, lean=52, width=0.42, hollow=0.0):
+    """The sanctuary's sprout: an upright leaf between two leaning ones, on the front or back of a garment.
+    hollow: leave the inside of each leaf in the cloth's colour (the sheets' outlined sprouts), 0..1 of its size."""
+    k = 0.36 * lean / 52
+    def una(sz, wd):
+        return (hoja_t(p, x0, z0 + 0.30 * s, 0.62 * s * sz, 0, front, width=wd) | hoja_t(p, x0 + k * s, z0, 0.50 * s * sz, lean, front, width=wd)
+                | hoja_t(p, x0 - k * s, z0, 0.50 * s * sz, -lean, front, width=wd))
+    m = una(1.0, width)
+    if hollow:
+        m &= ~una(hollow, width * hollow * 0.85)
+    return m
 
 
 def sobre(bvh, at, toward, reach=1.0):
@@ -2434,10 +2575,11 @@ def chaqueta(c, o):
         L.append((trim, lambda p, n: np.where(tor(p) & (Y(p) > 0.02), np.abs(Z(p) - 1.45), 1), 0.0025))
     if "hombros" in pan:
         R.append((o.get("shoulder", dark), lambda p, n: (np.abs(X(p)) > 0.165) & (Z(p) > o.get("shoulderZ", 1.315) + 0.05 * ss(0.19, 0.16, np.abs(X(p))))))
-        L.append((trim, lambda p, n: np.where(np.abs(X(p)) > 0.165, np.abs(Z(p) - 1.315 - 0.05 * ss(0.19, 0.16, np.abs(X(p)))), 1), 0.0025))
+        L.append((trim, lambda p, n: np.where(np.abs(X(p)) > 0.165, np.abs(Z(p) - o.get("shoulderZ", 1.315) - 0.05 * ss(0.19, 0.16, np.abs(X(p)))), 1), 0.0025))
     if "tapeta" in pan:
-        R.append((o.get("placket", dark), lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) < 0.014)))
-        L.append((trim, lambda p, n: np.where(tor(p) & (Y(p) < 0), np.abs(np.abs(X(p)) - 0.014), 1), 0.0022))
+        pw_ = o.get("placketW", 0.014)
+        R.append((o.get("placket", dark), lambda p, n: tor(p) & (Y(p) < 0) & (np.abs(X(p)) < pw_)))
+        L.append((trim, lambda p, n: np.where(tor(p) & (Y(p) < 0), np.abs(np.abs(X(p)) - pw_), 1), 0.0022))
         L.append((o.get("zip", 0x1a1a1a), lambda p, n: np.where(tor(p) & (Y(p) < 0), np.abs(X(p)), 1), o.get("zipW", 0.0012)))
     if "puños" in pan:
         cw = o.get("cuffW", 0.040)
@@ -2451,9 +2593,9 @@ def chaqueta(c, o):
     if o.get("hemTrim", True):
         L.append((trim, lambda p, n: np.where(tor(p), np.abs(Z(p) - hem - 0.008), 1), 0.0025))
     if o.get("leaf"):
-        R.append((o["leaf"], lambda p, n: tor(p) & brote(p, o.get("leafX", 0.052), o.get("leafZ", 1.335), o.get("leafSize", 0.062))))
+        R.append((o["leaf"], lambda p, n: tor(p) & o.get("leafFn", brote)(p, o.get("leafX", 0.052), o.get("leafZ", 1.335), o.get("leafSize", 0.062))))
     if o.get("backLeaf"):
-        R.append((o["backLeaf"], lambda p, n: tor(p) & brote(p, 0.0, o.get("backLeafZ", 1.27), o.get("backLeafSize", 0.085), front=False)))
+        R.append((o["backLeaf"], lambda p, n: tor(p) & o.get("leafFn", brote)(p, 0.0, o.get("backLeafZ", 1.27), o.get("backLeafSize", 0.085), front=False)))
     R += o.get("rules", [])
     L += o.get("lines", [])
     if o.get("prep"):
@@ -2463,6 +2605,53 @@ def chaqueta(c, o):
         L += l_
     paint(top, R, base, 0.8, size=o.get("size", 1024), lines=L)
     parts = [top]
+    if o.get("roll"):
+        # the sleeve's roll as a piece with its own thickness (the sheets' turned-up cuffs stand out from the sleeve):
+        # a band up the sleeve from its opening, following the sleeve's own girth
+        ro = o["roll"]
+        rh_, rt_ = ro.get("h", 0.048), ro.get("t", 0.007)
+        bt = surface(top)
+        pcs = []
+        for sx, pts in rims.items():
+            if sx not in planes:
+                continue
+            cen, nrm = planes[sx]
+            P = np.array(pts)
+            e1 = np.cross(nrm, (0.0, 1.0, 0.0))
+            e1 /= np.linalg.norm(e1)
+            e2 = np.cross(nrm, e1)
+            rim_r = float(np.hypot((P - cen) @ e1, (P - cen) @ e2).mean())
+            # (a tube of one girth, the sleeve's a little above its opening: a sleeve widens fast up the arm, and a
+            # roll that followed it flared like a funnel)
+            prof = [(-0.006, 0.004), (0.0, -0.003), (rt_, 0.0), (rt_ + 0.0012, rh_ * ro.get("edgeH", 0.26)), (rt_ + 0.0018, rh_ * 0.55), (rt_, rh_), (-0.003, rh_ + 0.004)]
+            n_, m = 28, len(prof)
+            rr = []
+            for i in range(n_):
+                th = 2 * math.pi * i / n_
+                d = e1 * math.cos(th) + e2 * math.sin(th)
+                q = cen + nrm * (rh_ * ro.get("at", 0.45))
+                hit = bt.ray_cast(V(q + d * 0.25), V(-d), 0.25)
+                rr.append(min(rim_r + 0.022, max(rim_r, (0.25 - hit[3]) if hit[0] is not None else rim_r)))
+            rr = np.array(rr)
+            for _ in range(3):
+                rr = (np.roll(rr, 1) + 2 * rr + np.roll(rr, -1)) / 4
+            v, f = [], []
+            for i in range(n_):
+                th = 2 * math.pi * i / n_
+                d = e1 * math.cos(th) + e2 * math.sin(th)
+                for o_, h_ in prof:
+                    v.append(V(cen + nrm * h_ + d * (rr[i] + o_)))
+            # (its lower band can be another colour: the sleeve's dark hem turned up)
+            low = 3 if ro.get("edge") is not None else 0
+            for j0, j1, col_ in ((0, low, ro.get("edge")), (low, m - 1, ro.get("color", base))):
+                f = [(i * m + j, (i + 1) % n_ * m + j, (i + 1) % n_ * m + j + 1, i * m + j + 1) for i in range(n_) for j in range(j0, j1)]
+                if f:
+                    used = sorted({k for q in f for k in q})
+                    ix = {k: n2 for n2, k in enumerate(used)}
+                    pcs.append((([v[k] for k in used], [tuple(ix[k] for k in q) for q in f]), col_))
+            if ro.get("trim") is not None:
+                pcs.append((pr.tube([v[i * m + 5] for i in range(n_)] + [v[5]], 0.0016, 5), ro["trim"]))
+        if pcs: parts.append(piece_object("vueltas-manga", pcs, 0.8, 0.0, weights_from=c.body, arms=True))
     if o.get("collar", dark) is not False:
         parts.append(cuello(c, o.get("collar", dark), h=o.get("collarH", 0.050), z=o.get("collarZ", 1.503), trim=trim, garment=top, abierto=o.get("collarOpen", 0.0), forro=o.get("collarLining"),
                             trimR=o.get("collarTrimR", 0.0022), off=o.get("collarOff", 0.008), base=o.get("collarBase")))
@@ -2496,10 +2685,11 @@ def chaqueta(c, o):
     return parts
 
 
-def parche(bvh, cen, sx, a0, a1, z0, z1, off, thick, color, trim=None, nu=10, nv=10, forma=None, dome=0.0, trimR=0.0017):
+def parche(bvh, cen, sx, a0, a1, z0, z1, off, thick, color, trim=None, nu=10, nv=10, forma=None, dome=0.0, trimR=0.0017, chaf=1.5, taper=0.0):
     """A patch lying on a leg (a pocket, a flap, a pad): a thin slab over the cloth between the angles a0..a1 (0 front,
     90 out, round the leg's centre `cen`) and the heights z0..z1, `off` over the surface, piped round its edge.
-    forma: round its corners into a superellipse of that power (4: a rounded oblong, as the sheets' knee pads);
+    forma: round its corners into a superellipse of that power (4: a rounded oblong, as the sheets' knee pads), or
+    "oct" to cut them (chaf: 2 = a square, 1 = a diamond); taper: narrower towards its bottom (negative: its top);
     dome: how much more its middle stands off (a padded pad)."""
     cx, cy = cen
     G, D = [], []
@@ -2507,9 +2697,15 @@ def parche(bvh, cen, sx, a0, a1, z0, z1, off, thick, color, trim=None, nu=10, nv
         col, dcol = [], []
         for j in range(nv + 1):
             u, w = -1 + 2 * i / nu, -1 + 2 * j / nv
-            if forma and (u or w):
+            if forma == "oct":
+                # (cut corners: the sheets' angular pads)
+                k = min(1.0, chaf / (abs(u) + abs(w))) if (u or w) else 1.0
+                u, w = u * k, w * k
+            elif forma and (u or w):
                 k = max(abs(u), abs(w)) / (abs(u) ** forma + abs(w) ** forma) ** (1 / forma)
                 u, w = u * k, w * k
+            if taper:
+                u *= 1 - taper * max(0.0, -w if taper > 0 else w) * (1 if taper > 0 else -1)
             a = math.radians((a0 + a1) / 2 + u * (a1 - a0) / 2)
             fw = V((sx * math.sin(a), -math.cos(a), 0))
             z = (z0 + z1) / 2 + w * (z1 - z0) / 2
@@ -2578,7 +2774,7 @@ def cargo(c, o):
     above `zlo` outside the side band a0..a1), knee pads with a rim, flap pockets on the thighs with snaps."""
     A = leg_angle
     legs = pantalon(c, dict(color=o["color"], hem=0.07, cut=o.get("cut", 0.268), flare=o.get("flare", 0.022), waist=1.03,
-                            jogger={"from": o.get("gather", 0.46), "ease": 0.008, "cuff": o.get("cuff", 0.22)}, name="pantalon"))
+                            jogger={"from": o.get("gather", 0.46), "ease": 0.008, "cuff": o.get("cuff", 0.22), "bag": o.get("bag", 0.0)}, name="pantalon"))
     R, L = [], []
     trim = o["trim"]
     if o.get("panel"):
@@ -2608,7 +2804,8 @@ def cargo(c, o):
             if o.get("kneeCrescent"):
                 # (the sheets' pads sit in a cradle that shows as a crescent under them)
                 kp += parche(bl, (cx, cy), sx, -ka - 7, ka + 7, z0 - 0.028, z0 + (z1 - z0) * 0.45, 0.002, 0.005, o["kneeCrescent"], None, nu=14, nv=8, forma=4)
-            kp += parche(bl, (cx, cy), sx, -ka, ka, z0, z1, 0.003, 0.005, kc, o.get("kneeTrim", trim), nu=14, nv=14, forma=4, dome=o.get("kneeDome", 0.009), trimR=0.0034)
+            kp += parche(bl, (cx, cy), sx, -ka, ka, z0, z1, 0.003, 0.005, kc, o.get("kneeTrim", trim), nu=14, nv=14, forma=o.get("kneeForma", 4), dome=o.get("kneeDome", 0.009), trimR=0.0034,
+                         chaf=o.get("kneeChaf", 1.5), taper=o.get("kneeTaper", 0.0))
             if o.get("kneeGlow"):
                 hit, nr = sobre(bl, V((cx, cy - 0.5, z0 + (z1 - z0) * 0.16)), (0, 1, 0))
                 if hit is not None:
@@ -2885,6 +3082,22 @@ def visera(c, o):
         pcs.append((caja(at, rt, fw, up, 0.006, 0.004, 0.010, 0.7), fr))
         pcs += marco(at + fw * 0.003, rt, fw, up, 0.0045, 0.008, 0.0012, 0.002, trim)
         lit.append((caja(at + fw * 0.0045, rt, fw, up, 0.003, 0.0012, 0.0045, 0.8), lens))
+    if o.get("temples"):
+        # (glasses: a temple from each end of the lens back over the ear, with its small plate, instead of a band
+        # round the head; the sheets draw most glasses this way)
+        w0, w1 = o.get("wide", 68), o.get("templeTo", 116)
+        for sg in (1, -1):
+            tp, ds = [], []
+            for k in range(9):
+                th = math.radians(sg * (w0 + (w1 - w0) * k / 8))
+                d = V((math.sin(th), -math.cos(th), 0))
+                zz = ez + 0.004
+                hit = c.bvh.ray_cast(V((0, cy0, zz)), d, 0.3)
+                tp.append(V((0, cy0, zz)) + d * ((hit[3] if hit[0] is not None else 0.09) + o.get("templeOff", 0.011)))
+                ds.append(d)
+            pcs.append((pr.tube(tp, o.get("templeR", 0.0030), 6), o.get("temple", fr)))
+            tg = (tp[4] - tp[2]).normalized()
+            pcs.append((caja(tp[3] + ds[3] * 0.0022, tg, ds[3], (0, 0, 1), 0.0085, 0.0018, 0.0024, 0.7), trim))
     suf = o.get("suf", "")                              # (a second pair on the same head: glasses under a brow band)
     glass.name = "visera-cristal" + suf
     mods = piece_object("visera-piezas" + suf, pcs, 0.4, 0.2, joint="Head")
@@ -2892,7 +3105,7 @@ def visera(c, o):
     if not o.get("band", True):
         return [glass, mods, luz]
     head = c.co[(c.W["Head"] > 0.9) & (np.abs(c.co[:, 2] - (ez + 0.006)) < 0.006)]
-    band = pr.hug_ring("cinta-visera" + suf, head, (0, 0, 1), o.get("bandOff", 0.010), [(0, -0.005), (0.0025, -0.0045), (0.0025, 0.0045), (0, 0.005)], fr, 0.5)
+    band = pr.hug_ring("cinta-visera" + suf, head, (0, 0, 1), o.get("bandOff", 0.010), [(0, -0.005), (0.0025, -0.0045), (0.0025, 0.0045), (0, 0.005)], o.get("bandColor", fr), 0.5)
     pr.rigid(band, "Head")
     return [glass, band, mods, luz]
 
@@ -2967,12 +3180,16 @@ def arnes_kit(c, top, legs, o):
                                            (sx * 0.105, 0.03, 1.47), (sx * 0.095, 0.10, 1.40)])(sx)
         pcs += correa(bt, front, w, col, trim, edge=o.get("edge", 0.003))
         back = o.get("back", lambda sx: [(sx * 0.095, 0.10, 1.40), (sx * 0.075, 0.12, pz + ph), (sx * 0.070, 0.12, pz - ph), (sx * 0.085, 0.10, 1.04)])(sx)
-        pcs += correa(bt, back, w, col, trim, edge=o.get("edge", 0.003))
+        pcs += correa(bt, back, w, o.get("backColor", col), o.get("backTrim", trim), edge=o.get("edge", 0.003))
         if not o.get("legLoops", True):
             continue
         if o.get("legStraps"):
             lpath = o["legStraps"](sx) if callable(o["legStraps"]) else [(sx * 0.085, -0.16, 1.00), (sx * 0.090, -0.15, 0.88), (sx * 0.095, -0.13, 0.78)]
             pcs += correa(bl, lpath, o.get("legStrapW", 0.030), o.get("legStrapColor", col), o.get("legStrapTrim", trim), off=0.005)
+        if o.get("legStrapsBack"):
+            pcs += correa(bl, o["legStrapsBack"](sx), o.get("legStrapW", 0.030), o.get("legStrapColor", col), o.get("legStrapTrim", trim), off=0.005)
+        if not o.get("loop", True):
+            continue
         # the thigh loop and its buckle in front
         zl = o.get("legZ", 0.765)
         sel = (np.abs(c.co[:, 2] - zl) < 0.01) & (c.co[:, 0] * sx > 0.02) & (pr.arm_weight(c.W) < 0.2)
@@ -2982,7 +3199,8 @@ def arnes_kit(c, top, legs, o):
         pcs += correa(bl, ring, o.get("loopW", 0.030), o.get("loopColor", col), o.get("loopTrim", trim), off=0.005)
         hit = sobre(bl, (cx + sx * 0.02, cy - 0.5, zl - 0.012), (0, 1, 0))[0]
         if hit is not None:
-            pcs += hebilla(hit + V((0, -0.0075, 0)), (0, -1, 0), bk, 0.015, 0.012, frame=col)
+            lb = o.get("loopBuckle", (0.015, 0.012))
+            pcs += hebilla(hit + V((0, -0.0075, 0)), (0, -1, 0), bk, lb[0], lb[1], frame=col)
     for sx in (1, -1):
         # buckles where the shoulder straps meet the chest strap
         for z_ in ((o.get("chestZ", 1.20),) if o.get("chest", True) else ()):
@@ -3034,28 +3252,39 @@ def huerto(c):
     dark knee pads, gathered in a beige cuff; boots with a dark green shaft and beige straps; beige gloves."""
     B, D, G, T = 0xdccfae, 0x3f6b2e, ORO_K, TEAL_K
     DD, GR = 0x2b4423, 0x44702f
-    parts = chaqueta(c, dict(color=B, dark=D, trim=G, collar=DD, collarOpen=12, collarLining=B, leaf=0xc4aa2e, leafSize=0.058, leafX=0.060, panels=("lados", "tapeta", "enrollado"),
-                             ladosX=(0.134, 0.132), ladosZ=1.405, sleeve=1.08, backLeaf=0xc9bf86, backLeafZ=1.25, backLeafSize=0.08))
+    arm = lambda p: np.abs(X(p)) > 0.19
+    sprout = lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=40, width=0.42, hollow=0.70)
+    # (the green sides: from the armhole down, widening to the waist in a curve, front and back; not a stripe from the
+    # shoulder)
+    sd = lambda z: 0.158 - 0.052 * ss(1.335, 1.06, z)
+    parts = chaqueta(c, dict(color=B, dark=D, trim=G, collar=DD, collarOpen=20, collarH=0.056, collarLining=B, leaf=0xa89a2a, leafFn=sprout, leafSize=0.060, leafX=0.058, leafZ=1.36,
+                             panels=("tapeta", "enrollado"), placketW=0.0085, roll=dict(h=0.048, t=0.0075, color=0xd2c5a2),
+                             sleeve=1.08, backLeaf=0xc9bf86, backLeafZ=1.412, backLeafSize=0.058,
+                             rules=[(D, lambda p, n: ~arm(p) & (Z(p) < 1.345) & ((np.abs(X(p)) > sd(Z(p))) | ((np.abs(n[:, 0]) > 0.86) & (Z(p) < 1.33) & (np.abs(X(p)) > 0.10))))],
+                             lines=[(G, lambda p, n: np.where(~arm(p) & (Z(p) < 1.345), np.abs(np.abs(X(p)) - sd(Z(p))) / np.sqrt(np.clip(1 - n[:, 0] ** 2, 0.03, 1)), 1), 0.0025)]))
     top = parts[0]
     # a green patch framed in gold with a light lying on each upper arm
     bt_ = surface(top)
     gear, lit = [], []
     for sx in (1, -1):
-        gear += parche_brazo(c, bt_, sx, 1.290, 1.366, 56, 124, 0.0012, 0.003, D, G, forma=4)
+        gear += parche_brazo(c, bt_, sx, 1.284, 1.374, 50, 130, 0.0012, 0.003, D, G, forma=4)
         sel = (np.abs(c.co[:, 2] - 1.330) < 0.012) & (c.co[:, 0] * sx > 0.19)
         if sel.any():
-            lit += pegado(bt_, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.330), (-sx, 0, 0), 0.005, 0.014, 0.0012, T, lift=0.0048, r=0.8)
+            y0 = float(c.co[sel][:, 1].mean())
+            gear += pegado(bt_, (sx * 0.6, y0, 1.330), (-sx, 0, 0), 0.011, 0.028, 0.0012, 0xe6dcc0, lift=0.0048, r=0.5)
+            lit += pegado(bt_, (sx * 0.6, y0, 1.336), (-sx, 0, 0), 0.0045, 0.014, 0.0012, T, lift=0.0058, r=0.8)
     if gear: parts.append(piece_object("parches-brazo", gear, 0.6, 0.0, weights_from=c.body, arms=True))
     if lit: parts.append(glow_object("parches-brazo-luces", lit, 1.6, weights_from=c.body, arms=True))
-    lp = cargo(c, dict(color=GR, trim=G, knee=0x252b22, kneeZ=(0.43, 0.60),
-                       rules=[(B, lambda p, n: Z(p) < 0.375)],
-                       lines=[(G, lambda p, n: np.abs(Z(p) - 0.375), 0.0025),
-                              (G, lambda p, n: np.where((Z(p) > 0.375) & (Z(p) < 0.60), np.abs(np.abs(leg_angle(p)) - 90) / 500, 1), 0.0022)],
+    lp = cargo(c, dict(color=GR, trim=G, knee=0x1e231d, kneeTrim=0x2c3a2a, kneeZ=(0.43, 0.615), kneeA=31, kneeForma=3, kneeDome=0.013, bag=0.022,
+                       rules=[(B, lambda p, n: Z(p) < 0.405)],
+                       lines=[(G, lambda p, n: np.abs(Z(p) - 0.405), 0.0025),
+                              (G, lambda p, n: np.where((Z(p) > 0.405) & (Z(p) < 0.60), np.abs(np.abs(leg_angle(p)) - 90) / 500, 1), 0.0022)],
                        pockets=[], flap=B))
     legs = lp[0]
     parts += lp
-    parts += arnes_kit(c, top, legs, dict(color=0x37402f, trim=G, edge=0.0022, w=0.028, x=0.098, chest=False, backStrap=False, legLoops=False, plate=None,
-                                          badge=G, badgeZ=1.355, leaf=0x6fa83a,
+    parts += bolsas_muslo(c, legs, [(sx, 82, 0.770, 0.040, 0.064, 0.024, 0x232a22, 0x232a22, None) for sx in (1, -1)], G, name="fundas")
+    parts += arnes_kit(c, top, legs, dict(color=0x37402f, trim=G, edge=0.0022, w=0.036, x=0.098, chest=False, backStrap=False, legLoops=False, plate=None,
+                                          badge=0x2c3326, badgeZ=1.355, leaf=G,
                                           back=lambda sx: [(sx * 0.095, 0.10, 1.40), (0, 0.125, 1.345), (-sx * 0.075, 0.115, 1.20), (-sx * 0.085, 0.10, 1.04)]))
     # the tool skirt: green with a beige border band and gold piping; the big pocket with the sprout in front
     ang = lambda p: np.degrees(np.arctan2(X(p), -Y(p)))
@@ -3063,39 +3292,40 @@ def huerto(c):
     # (as the sheet: a beige pocket with the sprout under the buckle, and lower a beige band that turns up at its
     # ends round a green middle, both framed in gold)
     aa = lambda p: np.abs(ang(p))
-    pin = lambda p: (aa(p) < 21) & (Z(p) > 0.852) & (Z(p) < 0.985)
-    ub = lambda p: (aa(p) < 35) & (Z(p) > 0.662) & (Z(p) < 0.790) & ~((aa(p) < 21) & (Z(p) > 0.712))
+    pin = lambda p: (aa(p) < 20) & (Z(p) > 0.850) & (Z(p) < 0.985)
+    ub = lambda p: (aa(p) < 38.5) & (Z(p) > 0.656) & (Z(p) < 0.838) & ~((aa(p) < 23) & (Z(p) > 0.716))
     front = faldon(c, dict(name="delantal", **{"from": -44, "to": 44}, top=1.02, bottom=0.635, color=GR, off=0.030, size=1024,
-                           rules=[(B, lambda p, n: pin(p) | ub(p)), (0xc4aa2e, lambda p, n: brote(p, 0.0, 0.916, 0.050))],
-                           lines=[(G, lambda p, n: np.where((Z(p) > 0.852) & (Z(p) < 0.985), np.abs(aa(p) - 21) / 600, 1), 0.003),
-                                  (G, lambda p, n: np.where(aa(p) < 21, np.minimum(np.abs(Z(p) - 0.852), np.abs(Z(p) - 0.985)), 1), 0.003),
-                                  (G, lambda p, n: np.where((Z(p) > 0.662) & (Z(p) < 0.790), np.abs(aa(p) - 35) / 600, 1), 0.0026),
-                                  (G, lambda p, n: np.where((Z(p) > 0.712) & (Z(p) < 0.790), np.abs(aa(p) - 21) / 600, 1), 0.0022),
-                                  (G, lambda p, n: np.where(aa(p) < 35, np.abs(Z(p) - 0.662), 1), 0.0026),
-                                  (G, lambda p, n: np.where(aa(p) < 21, np.abs(Z(p) - 0.712), 1), 0.0022),
-                                  (G, lambda p, n: np.where((aa(p) > 21) & (aa(p) < 35), np.abs(Z(p) - 0.790), 1), 0.0022),
+                           rules=[(B, lambda p, n: pin(p) | ub(p)), (0xa89a2a, lambda p, n: sprout(p, 0.0, 0.912, 0.062))],
+                           lines=[(G, lambda p, n: np.where((Z(p) > 0.850) & (Z(p) < 0.985), np.abs(aa(p) - 20) / 600, 1), 0.003),
+                                  (G, lambda p, n: np.where(aa(p) < 20, np.minimum(np.abs(Z(p) - 0.850), np.abs(Z(p) - 0.985)), 1), 0.003),
+                                  (G, lambda p, n: np.where((Z(p) > 0.656) & (Z(p) < 0.838), np.abs(aa(p) - 38.5) / 600, 1), 0.0026),
+                                  (G, lambda p, n: np.where((Z(p) > 0.716) & (Z(p) < 0.838), np.abs(aa(p) - 23) / 600, 1), 0.0022),
+                                  (G, lambda p, n: np.where(aa(p) < 38.5, np.abs(Z(p) - 0.656), 1), 0.0026),
+                                  (G, lambda p, n: np.where(aa(p) < 23, np.abs(Z(p) - 0.716), 1), 0.0022),
+                                  (G, lambda p, n: np.where((aa(p) > 23) & (aa(p) < 38.5), np.abs(Z(p) - 0.838), 1), 0.0022),
                                   (G, lambda p, n: np.minimum(np.abs(Z(p) - 0.643), np.abs(aa(p) - 42.5) / 600), 0.0025)]))
     # (behind, the skirt goes round the hips; the tool pouches hang on it, the left one higher)
     back = faldon(c, dict(name="faldon-tras", **{"from": 108, "to": 252}, top=1.02, bottom=0.62, color=GR, off=0.030, size=512,
                           lines=[(G, lambda p, n: np.minimum(np.abs(Z(p) - 0.63), np.minimum(np.abs(ang(p) % 360 - 109.5), np.abs(ang(p) % 360 - 250.5)) / 600), 0.0025)]))
     parts += [front, back]
     bs_, pk_, pl_ = surface(back), [], []
-    for a_, z0_, z1_, hw_ in ((134, 0.740, 0.880, 15), (-136, 0.668, 0.812, 15), (-128, 0.838, 0.916, 10)):
-        pk_ += parche(bs_, (0.0, 0.0), 1, a_ - hw_, a_ + hw_, z0_, z1_, 0.003, 0.012, B, G)
-        pk_ += parche(bs_, (0.0, 0.0), 1, a_ - hw_ - 1, a_ + hw_ + 1, z1_ - 0.050, z1_ + 0.006, 0.0155, 0.004, D, G)
+    for a_, z0_, z1_, hw_, col_, fl_ in ((136, 0.752, 0.905, 18, B, B), (-140, 0.650, 0.800, 17, B, B), (-128, 0.842, 0.930, 11, DD, DD)):
+        pk_ += parche(bs_, (0.0, 0.0), 1, a_ - hw_, a_ + hw_, z0_, z1_, 0.003, 0.014, col_, G)
+        pk_ += parche(bs_, (0.0, 0.0), 1, a_ - hw_ - 1, a_ + hw_ + 1, z1_ - 0.050, z1_ + 0.006, 0.0175, 0.004, fl_, G)
         d_ = V((math.sin(math.radians(a_)), -math.cos(math.radians(a_)), 0))
-        pl_ += pegado(bs_, V((0, 0, z0_ + 0.035)) + d_ * 0.6, -d_, 0.010, 0.006, 0.0012, T, lift=0.0160, r=0.3)
+        pl_ += pegado(bs_, V((0, 0, z0_ + 0.035)) + d_ * 0.6, -d_, 0.010, 0.006, 0.0012, T, lift=0.0180, r=0.3)
     if pk_: parts.append(piece_object("bolsas-faldon", pk_, 0.7, 0.0, weights_from=c.body, arms=False))
     if pl_:
         parts.append(glow_object("bolsas-faldon-luces", pl_, 1.2, weights_from=c.body, arms=False))
     parts.append(cinturon(c, dict(over=parts, edge=G, z=1.04, color=0x262b22, buckle=G, glow=T, cross=False, maxX=0.17,
-                                  pouches=[(60, 0.074, 0.104, 0.020, B), (-60, 0.074, 0.104, 0.020, B), (98, 0.060, 0.098, 0.020, DD), (-98, 0.060, 0.098, 0.020, DD), (146, 0.070, 0.094, 0.020, B), (-146, 0.070, 0.094, 0.020, B)],
-                                  flap=G, flapColor=D), top))
+                                  pouches=[(58, 0.076, 0.110, 0.020, B), (-58, 0.076, 0.110, 0.020, B), (96, 0.078, 0.128, 0.022, B), (-96, 0.078, 0.128, 0.022, B)],
+                                  flap=G, flapColor=B, pouchEdge=G, clasp=T, back=True, backPlate=(G, 0x262b22)), top))
     g = guantes(c, dict(color=B, back=B, cuffColor=DD, cuff=0.065, glow=T, rules=[(0x3a4a2e, lambda p, n: Z(p) < c.wrist_z - 0.085)],
                         lines=[(G, lambda p, n: np.abs(Z(p) - c.wrist_z - 0.058), 0.0022)]))
     parts += g if isinstance(g, list) else [g]
+    parts += [brazalete(c, side, c.wrist_z + 0.036, DD, h=0.036, off=0.0042, t=0.0042, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=B, dark=DD, trim=G, glow=T, tongue=0, straps=(0.165, 0.225), strapColor=B, panel=D))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
+    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, bandColor=0x1d2220))
     return parts
 
 
@@ -3212,7 +3442,7 @@ def nuclear(c):
     if lit: parts.append(glow_object("equipo-luces", lit, 1.8, weights_from=c.body, arms=False))
     if agear: parts.append(piece_object("equipo-brazo", agear, 0.55, 0.1, weights_from=c.body, arms=True))
     if alit: parts.append(glow_object("equipo-brazo-luces", alit, 1.8, weights_from=c.body, arms=True))
-    lp = cargo(c, dict(color=B, trim=G, knee=0x24242a, kneeZ=(0.455, 0.640), kneeA=33, kneeDome=0.014, kneeCrescent=G, kneeGlow=T,
+    lp = cargo(c, dict(color=B, trim=G, knee=0x24242a, kneeZ=(0.455, 0.640), kneeA=33, kneeForma=2.8, kneeDome=0.016, kneeCrescent=G, kneeGlow=T, bag=0.020,
                        rules=[(P, lambda p, n: (np.abs(A(p)) > 50) & (Z(p) > 0.470) & (Z(p) < 0.560)),
                               (P, lambda p, n: (np.abs(A(p)) > 112) & (Z(p) > 0.625) & (Z(p) < 0.655)),
                               (P, lambda p, n: (np.abs(X(p)) > 0.085) & (Z(p) > 0.930) & (Z(p) < 1.02)),
@@ -3223,7 +3453,7 @@ def nuclear(c):
     parts += lp
     parts += bolsas_muslo(c, legs, [(sx, 54, 0.800, 0.064, 0.100, 0.034, B, B, G) for sx in (1, -1)], G, glow=T)
     pz, ph = 1.345, 0.118
-    parts += arnes_kit(c, top, legs, dict(color=G, trim=HK, w=0.019, edge=0.0028, x=0.082, legStrapColor=G, legStrapTrim=HK, legStrapW=0.026, loopColor=PD, loopTrim=G, loopW=0.036, loopTilt=0.022, chest=False, backStrap=False, legZ=0.80,
+    parts += arnes_kit(c, top, legs, dict(color=G, trim=HK, w=0.025, edge=0.0030, x=0.084, legStrapColor=G, legStrapTrim=HK, legStrapW=0.026, loopColor=PD, loopTrim=G, loopW=0.036, loopTilt=0.022, chest=False, backStrap=False, legZ=0.765,
                                           front=lambda sx: [(sx * 0.082, -0.16, 1.04), (sx * 0.082, -0.16, 1.20), (sx * 0.086, -0.14, 1.36), (sx * 0.094, -0.07, 1.455),
                                                             (sx * 0.097, 0.03, 1.47), (sx * 0.092, 0.10, 1.425)],
                                           back=lambda sx: [(sx * 0.092, 0.10, 1.425), (sx * 0.078, 0.12, 1.40), (sx * 0.070, 0.125, 1.37)],
@@ -3318,34 +3548,48 @@ def guardias(c):
     # (behind, the yoke stays beige: the dark green comes in from the armholes and closes towards the waist)
     tor = lambda p: np.abs(X(p)) < 0.19
     xbk = lambda z: 0.060 + 0.105 * ss(1.14, 1.40, z)
-    parts = chaqueta(c, dict(color=B, dark=D, trim=G, leaf=0xc4aa2e, leafSize=0.062, leafX=0.052, collarOpen=18, collarLining=0x1c211a, shoulderZ=1.385,
-                             panels=("hombros", "puños", "lados", "tapeta"), ladosX=(0.112, 0.40),
-                             rules=[(D, lambda p, n: tor(p) & (Y(p) > 0) & (Z(p) < 1.405) & (np.abs(X(p)) > xbk(Z(p))))],
-                             lines=[(G, lambda p, n: np.where(tor(p) & (Y(p) > 0) & (Z(p) < 1.405), np.abs(np.abs(X(p)) - xbk(Z(p))), 1), 0.0025)]))
+    sprout = lambda p, x0, z0, s_, front=True: brote(p, x0, z0, s_, front, lean=40, width=0.42, hollow=0.70)
+    # (the dark green of the shoulders: a strip along the shoulder's top and the arm's outer face down to the shield,
+    # not the whole shoulder; behind, dark between the straps too: the beige is left on the shoulder blades)
+    of_, cr_ = brazo_fuera(c)
+    cap = lambda p: ((np.abs(X(p)) > 0.128) & (cr_(p) > -0.040)) | (~tor(p) & (of_(p) > 0.004) & (Z(p) > 1.345))
+    parts = chaqueta(c, dict(color=B, dark=D, trim=G, leaf=0xb0a02c, leafFn=sprout, leafSize=0.066, leafX=0.055, leafZ=1.372,
+                             collarOpen=26, collarH=0.062, collarOff=0.012, collarLining=0x1c211a, neck=0x1c211a,
+                             roll=dict(h=0.046, t=0.0075, color=D, trim=G),
+                             panels=("puños", "lados", "tapeta"), ladosX=(0.112, 0.40), placketW=0.0095,
+                             rules=[(D, lambda p, n: tor(p) & (Y(p) > 0) & (Z(p) < 1.405) & ((np.abs(X(p)) > xbk(Z(p))) | ((np.abs(X(p)) < 0.070) & (Z(p) < 1.30)))),
+                                    (D, lambda p, n: cap(p))],
+                             lines=[(G, lambda p, n: np.where(tor(p) & (Y(p) > 0) & (Z(p) < 1.405), np.abs(np.abs(X(p)) - xbk(Z(p))), 1), 0.0036),
+                                    (G, lambda p, n: np.where(~tor(p) & (Z(p) > 1.345), np.abs(of_(p) - 0.004), 1), 0.0032),
+                                    (G, lambda p, n: np.where((np.abs(X(p)) > 0.128) & tor(p), np.abs(cr_(p) + 0.040), 1), 0.0032)]))
     top = parts[0]
     # a dark green shield framed in gold with a light lying on each upper arm
     bt_ = surface(top)
     gear, lit = [], []
     for sx in (1, -1):
-        gear += parche_brazo(c, bt_, sx, 1.272, 1.366, 50, 130, 0.0012, 0.0032, D, G, forma=3)
-        sel = (np.abs(c.co[:, 2] - 1.318) < 0.012) & (c.co[:, 0] * sx > 0.19)
+        gear += parche_brazo(c, bt_, sx, 1.246, 1.392, 42, 138, 0.0012, 0.0038, D, G, forma=4, trimR=0.0032)
+        sel = (np.abs(c.co[:, 2] - 1.290) < 0.012) & (c.co[:, 0] * sx > 0.19)
         if sel.any():
-            lit += pegado(bt_, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.318), (-sx, 0, 0), 0.006, 0.011, 0.0012, T, lift=0.0050, r=0.8)
+            lit += pegado(bt_, (sx * 0.6, float(c.co[sel][:, 1].mean()), 1.288), (-sx, 0, 0), 0.006, 0.012, 0.0012, T, lift=0.0056, r=0.8)
     if gear: parts.append(piece_object("parches-brazo", gear, 0.6, 0.0, weights_from=c.body, arms=True))
     if lit: parts.append(glow_object("parches-brazo-luces", lit, 1.6, weights_from=c.body, arms=True))
+    # (the teal light at the throat, on the inner collar)
+    ni = [o_ for o_ in parts if o_.name.startswith("cuello-interior")]
+    thr = pegado(surface(ni[0]), (0.0, -0.6, 1.492), (0, 1, 0), 0.0055, 0.0085, 0.0012, T, lift=0.0020) if ni else []
+    if thr: parts.append(glow_object("cuello-luz", thr, 1.6, weights_from=c.body, arms=False))
     # (the joggers: dark green down the inner front of the thigh to the knee pad, over the seat and the inner back;
     # beige on the outside, where the pockets hang; beige and gathered under the knee)
     A = leg_angle
-    fa = lambda z: np.interp(z, [0.47, 0.55, 0.66, 0.95], [-100, -22, 8, 30])
+    fa = lambda z: np.interp(z, [0.47, 0.55, 0.66, 0.95], [-100, -24, 3, 6])
     bk = lambda z: np.interp(z, [0.50, 0.60, 0.75, 0.95], [179, 150, 128, 112])
-    dark = lambda p: ((Z(p) > 0.47) & ((A(p) < fa(Z(p))) | (A(p) > bk(Z(p))))) | ((np.abs(A(p)) > 112) & (Z(p) > 0.500) & (Z(p) < 0.552))
-    lp = cargo(c, dict(color=B, trim=G, knee=D, kneeTrim=G, kneeDome=0.010,
+    dark = lambda p: ((Z(p) > 0.47) & ((A(p) < fa(Z(p))) | (A(p) > bk(Z(p))))) | ((np.abs(A(p)) > 48) & (Z(p) > 0.494) & (Z(p) < 0.560))
+    lp = cargo(c, dict(color=B, trim=G, knee=D, kneeTrim=G, kneeDome=0.012, kneeCrescent=G, bag=0.016,
                        rules=[(D, lambda p, n: dark(p))],
-                       lines=[(G, lambda p, n: np.where((Z(p) > 0.47) & (Z(p) < 0.99), np.minimum(np.abs(A(p) - fa(Z(p))), np.abs(A(p) - bk(Z(p)))) / 500, 1), 0.0024)]))
+                       lines=[(G, lambda p, n: np.where((Z(p) > 0.47) & (Z(p) < 0.99), np.minimum(np.abs(A(p) - fa(Z(p))), np.abs(A(p) - bk(Z(p)))) / 500, 1), 0.0034)]))
     legs = lp[0]
     parts += lp
-    parts += bolsas_muslo(c, legs, [(sx, 80, 0.800, 0.054, 0.088, 0.024, B, B, None) for sx in (1, -1)], G, glow=T)
-    parts += arnes_kit(c, top, legs, dict(color=D, trim=G, leaf=0x6fa83a, plate=B))
+    parts += bolsas_muslo(c, legs, [(sx, 84, 0.775, 0.064, 0.094, 0.030, B, B, None) for sx in (1, -1)], G, glow=T)
+    parts += arnes_kit(c, top, legs, dict(color=D, trim=G, leaf=0x6fa83a, leafSize=0.082, plateW=0.078, plate=B, legZ=0.745, loopTilt=0.026, loopBuckle=(0.024, 0.019)))
     parts.append(cinturon(c, dict(over=parts, edge=G, z=1.04, color=0x262b22, buckle=G, glow=T, cross=True, maxX=0.17,
                                   pouches=[(36, 0.070, 0.100, 0.020, B), (-36, 0.070, 0.100, 0.020, B), (74, 0.070, 0.100, 0.020, B), (-74, 0.070, 0.100, 0.020, B), (130, 0.080, 0.100, 0.020, B), (-130, 0.080, 0.100, 0.020, B)],
                                   flap=G), top))
@@ -3353,7 +3597,7 @@ def guardias(c):
                         lines=[(G, lambda p, n: np.abs(Z(p) - c.wrist_z - 0.058), 0.0022)]))
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=B, dark=D, trim=G, glow=T))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
+    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, bandColor=0x1d2220))
     return parts
 
 

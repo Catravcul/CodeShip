@@ -920,13 +920,15 @@ SOLAR = (0.07, 0.11, 0.42)     # its dark blue solar panels
 TABLON = (0.84, 0.52, 0.3)     # S08's honey boards
 
 
-def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=True):
+def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=True, onda=None):
     """S09's roof: eight membrane petals with gold veins between honey ribs round a gold hub, a curved solar panel
     between each pair of petal tips, the rim beam with its blocks; with patas > 0 it stands on its own legs, an arch
     between each pair and a glowing foot. c is its middle on the floor at z."""
     c, Ry = Vector((c[0], c[1], 0)), Ry or Rx
     zr = z + patas  # the rim
-    P = lambda a, s_, dz=0.0: c + Vector((Rx * s_ * math.cos(a), Ry * s_ * math.sin(a), zr + alto * (1 - s_ * s_) ** 0.75 + dz))
+    onda = alto * 0.3 if onda is None else onda  # the rim rises in a wave between each pair of legs (S09's elevations)
+    sube = lambda a: onda * math.sin(n * (a - a0) / 2) ** 2
+    P = lambda a, s_, dz=0.0: c + Vector((Rx * s_ * math.cos(a), Ry * s_ * math.sin(a), zr + alto * (1 - s_ * s_) ** 0.75 + dz + sube(a) * s_ ** 4))
     b = len(m.nivel)
     paso = TAU / n
     k_ = 14
@@ -945,7 +947,11 @@ def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=
                 mi0, mi1 = A_[i].lerp(B_[i], 0.5) + Z * 0.16 * math.sin(math.pi * i / k_), A_[i + 1].lerp(B_[i + 1], 0.5) + Z * 0.16 * math.sin(math.pi * (i + 1) / k_)
                 m.add([A_[i], mi0, mi1, A_[i + 1]], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, m.var(tono(i), 0.02), fija=True)
                 m.add([mi0, B_[i], B_[i + 1], mi1], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, m.var(tono(i), 0.02), fija=True)
-        tubo(m, izq + der[::-1][1:], 0.14, COLOR, 6, cerrado=True, col=m.var(CANTO, 0.04))
+        tubo(m, izq + der[::-1][1:], 0.19, COLOR, 6, cerrado=True, col=m.var(CANTO, 0.04))
+        tubo(m, [q + Z * 0.17 for q in izq + der[::-1][1:]], 0.03, LUZ, 3, cerrado=True, col=DORADO)  # the rim's glowing line
+        if verde:
+            for q in (izq[k_ - 3], der[k_ - 3], izq[k_ - 6]):
+                mata(m, q + Z * 0.16, (0.3, 0.3, 0.12), 5, 0.26)
         tubo(m, [q + Z * 0.02 for q in eje], 0.022, LUZ, 3, col=DORADO)
         for sg in (-1, 1):  # side veins
             for f0 in (0.3, 0.5, 0.7):
@@ -966,15 +972,15 @@ def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=
             tubo(m, [Q(u / g, i / g) + Z * 0.01 for u in range(g + 1)], 0.012 if 0 < i < g else 0.05, COLOR, 3, col=(0.55, 0.62, 0.85) if 0 < i < g else CANTO)
     torno(m, P(0, 0, -0.1), [(0.9, 0), (0.95, 0.12), (0.7, 0.3), (0.45, 0.34), (0.01, 0.36)], 16, METAL, ORO)
     tubo(m, [P(0, 0, 0.26) + polar(0.6, TAU * i / 16) for i in range(16)], 0.05, LUZ, 4, cerrado=True, col=DORADO)
-    aro = [c + Vector((Rx * math.cos(TAU * i / 64), Ry * math.sin(TAU * i / 64), zr)) for i in range(64)]
+    aro = [c + Vector((Rx * math.cos(TAU * i / 96), Ry * math.sin(TAU * i / 96), zr + sube(TAU * i / 96))) for i in range(96)]
     tubo(m, aro, 0.22, COLOR, 7, cerrado=True, col=m.var(CANTO, 0.04))
-    tubo(m, [q - Z * 0.2 + (q - c - Z * zr).normalized() * 0.12 for q in aro], 0.03, LUZ, 3, cerrado=True, col=DORADO)
+    tubo(m, [q - Z * 0.2 + Vector((q.x - c.x, q.y - c.y, 0)).normalized() * 0.12 for q in aro], 0.03, LUZ, 3, cerrado=True, col=DORADO)
     for j in range(n):
         a = a0 + paso * j
         q = c + Vector((Rx * math.cos(a), Ry * math.sin(a), zr))
         fuera = Vector((math.cos(a), math.sin(a), 0))
         caja(m, q, (0.62, 0.62, 0.56), COLOR, m.var(CANTO, 0.04), M=giro(a, q) @ Matrix.Translation(-q))
-        caja(m, q + fuera * 0.32, (0.04, 0.2, 0.2), LUZ, DORADO, M=giro(a, q) @ Matrix.Translation(-q))
+        caja(m, q + fuera * 0.32, (0.05, 0.36, 0.32), LUZ, DORADO, M=giro(a, q) @ Matrix.Translation(-q))
         if patas <= 0:
             continue
         pie = Vector((q.x, q.y, z))
@@ -985,11 +991,11 @@ def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=
         arco = []
         for i in range(13):
             t = a + paso * i / 12
-            arco.append(c + Vector((Rx * math.cos(t), Ry * math.sin(t), z + patas * (0.32 + 0.66 * math.sin(math.pi * i / 12) ** 0.6))))
+            arco.append(c + Vector((Rx * math.cos(t), Ry * math.sin(t), z + patas * (0.32 + 0.6 * math.sin(math.pi * i / 12) ** 0.6) + sube(t) * 0.9)))
         tubo(m, arco, lambda f: 0.32 - 0.08 * math.sin(math.pi * f), COLOR, 7, col=m.var(CANTO, 0.05))
         tubo(m, [x - Z * 0.16 for x in arco[1:-1]], 0.025, LUZ, 3, col=DORADO)
         if verde:
-            mid = c + Vector((Rx * math.cos(a + paso / 2), Ry * math.sin(a + paso / 2), zr - 0.25))
+            mid = c + Vector((Rx * math.cos(a + paso / 2), Ry * math.sin(a + paso / 2), zr - 0.25 + onda * 0.8))
             for dx in (-0.3, 0.3):
                 colgante(m, mid + Vector((-math.sin(a), math.cos(a), 0)) * dx, m.rng.uniform(0.9, 1.8), 0.5, Vector((math.cos(a + paso / 2), math.sin(a + paso / 2), 0)))
     nivelar(m, b, (0, 1, 2))
@@ -1016,20 +1022,20 @@ def baranda_arcos(m, pts, alto=0.95, cada=3, faroles=True):
 
 def pergola_paso(m, c, lado, u, w, alto=2.9):
     """A leafy arch over a walk (S08): two honey hoops across it joined by rails, leaves on top and wisteria hanging."""
-    for du in (-1.1, 0.0, 1.1):
+    for du in (-0.9, 0.0, 0.9):
         aro = [c + u * du + lado * (w / 2 * math.cos(math.pi * i / 12)) + Z * (1.2 + (alto - 1.2) * math.sin(math.pi * i / 12) ** 0.7) for i in range(13)]
         aro = [c + u * du + lado * (w / 2)] + aro + [c + u * du - lado * (w / 2)]
-        tubo(m, aro, 0.16, COLOR, 6, col=m.var(CANTO, 0.04))
+        tubo(m, aro, 0.1, COLOR, 6, col=m.var(CANTO, 0.04))
         for q in aro[3:12:2]:
-            mata(m, q + Z * 0.15, (0.5, 0.5, 0.3), 7, 0.55)
+            mata(m, q + Z * 0.12, (0.45, 0.45, 0.24), 7, 0.5)
         for q in aro[4:11:2]:
-            for j in range(5):
-                ramo(m, q - Z * (0.3 + 0.26 * j) + Vector((m.rng.uniform(-0.1, 0.1), m.rng.uniform(-0.1, 0.1), 0)), (m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.2), 0.34 * (1 - 0.12 * j), mat=GLICINA)
+            for j in range(6):
+                ramo(m, q - Z * (0.25 + 0.25 * j) + Vector((m.rng.uniform(-0.1, 0.1), m.rng.uniform(-0.1, 0.1), 0)), (m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), 0.2), 0.34 * (1 - 0.12 * j), mat=GLICINA)
     for f in (0.3, 0.5, 0.7):
         q = c + lado * (w / 2 * math.cos(math.pi * f)) + Z * (1.2 + (alto - 1.2) * math.sin(math.pi * f) ** 0.7)
         tubo(m, [q - u * 1.25, q + u * 1.25], 0.07, COLOR, 4, col=CANTO)
-        for k in range(3):
-            mata(m, q + u * (-0.55 + 0.55 * k) + Z * 0.12, (0.45, 0.45, 0.28), 6, 0.55)
+        for k in range(2):
+            mata(m, q + u * (-0.45 + 0.9 * k) + Z * 0.1, (0.4, 0.4, 0.22), 5, 0.5)
 
 
 def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=0.0, faroles=True):
@@ -1056,8 +1062,10 @@ def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=
         for f0, f1 in zip(cortes, cortes[1:]):  # the arch rib of each span and its spandrel
             hondo = min(0.8 * (f1 - f0) * d.length / 2, 3.2 if bajo is None else (p.z - bajo) * 0.78)
             rib = [P(f0 + (f1 - f0) * k / 12) + lado * sg * (w / 2 - 0.1) - Z * (0.4 + hondo * abs(2 * k / 12 - 1) ** 2.0) for k in range(13)]
-            tubo(m, rib, lambda f: 0.26 + 0.16 * abs(2 * f - 1), COLOR, 7, col=m.var(CANTO, 0.05))
+            tubo(m, rib, lambda f: 0.26 + 0.16 * abs(2 * f - 1), COLOR, 7, col=m.var((0.8, 0.5, 0.2), 0.05))
             tubo(m, [x - Z * 0.24 + lado * sg * 0.16 for x in rib[1:-1]], 0.05, LUZ, 4, col=DORADO)
+            for k in (2, 4, 8, 10):
+                mata(m, rib[k] + lado * sg * 0.3 + Z * 0.12, (0.3, 0.2, 0.14), 5, 0.3)
             for k in range(12):
                 a, b_ = rib[k], rib[k + 1]
                 ta, tb = P(f0 + (f1 - f0) * k / 12) + lado * sg * (w / 2 - 0.1) - Z * 0.3, P(f0 + (f1 - f0) * (k + 1) / 12) + lado * sg * (w / 2 - 0.1) - Z * 0.3
@@ -1068,23 +1076,30 @@ def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=
             hondo = min(0.8 * (cortes[1] - cortes[0]) * d.length / 2, (p.z - bajo) * 0.78)
             cruz = top - Z * hondo
             pie = Vector((top.x, top.y, bajo))
-            _rama(m, [pie, pie.lerp(cruz, 0.5), cruz + Z * 0.3], [1.05, 0.72, 0.95], 12, COLOR, m.var(CANTO, 0.05), lobulos=4, hondo=0.08, nivel=(0, 1, 2))
+            _rama(m, [pie, pie.lerp(cruz, 0.5), cruz + Z * 0.3], [1.05, 0.72, 0.95], 12, COLOR, m.var((0.82, 0.53, 0.24), 0.05), lobulos=4, hondo=0.08, nivel=(0, 1, 2))
             caja(m, pie + Z * 0.25, (2.0, 2.0, 0.5), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), pie) @ Matrix.Translation(-pie))
             tubo(m, [pie + polar(1.06, TAU * i / 16, 0.55) for i in range(16)], 0.06, LUZ, 4, cerrado=True, col=DORADO)
             for sg in (-1, 1):
                 _rama(m, [cruz - Z * 0.3, cruz + lado * sg * (w / 3) + Z * hondo * 0.45, top + lado * sg * (w / 2 - 0.1)], [0.6, 0.45, 0.36], 8, COLOR, m.var(CANTO, 0.05), nivel=(0, 1, 2))
+            _rama(m, [cruz - Z * 0.3, cruz.lerp(top, 0.5), top], [0.5, 0.4, 0.34], 8, COLOR, m.var(CANTO, 0.05), nivel=(0, 1, 2))  # the fan's middle limb
+            for k in range(5):
+                mata(m, cruz + polar(0.75, TAU * k / 5, m.rng.uniform(0.2, hondo * 0.6)), (0.3, 0.3, 0.2), 5, 0.3)
             tubo(m, [pie + Z * 0.6 - lado * 0.55, cruz - lado * 0.45], 0.035, LUZ, 3, col=DORADO)
             musgo = cruz.lerp(pie, 0.4)
             for k in range(6):
                 ramo(m, musgo + polar(0.55, TAU * k / 6, m.rng.uniform(-0.6, 0.6)), polar(1, TAU * k / 6, 0.2), 0.6, mat=HIEDRA)
     for f0, f1 in zip(cortes, cortes[1:]):  # the X braces under each span (S08 «vista inferior»)
         for sg in (-1, 1):
-            tubo(m, [P(f0 + (f1 - f0) * 0.08) + lado * sg * (w / 2 - 0.2) - Z * 0.5, P((f0 + f1) / 2) - Z * 0.45, P(f1 - (f1 - f0) * 0.08) - lado * sg * (w / 2 - 0.2) - Z * 0.5], 0.26, COLOR, 6, col=m.var(CANTO, 0.05))
+            tubo(m, [P(f0 + (f1 - f0) * 0.08) + lado * sg * (w / 2 - 0.2) - Z * 0.5, P((f0 + f1) / 2) - Z * 0.45, P(f1 - (f1 - f0) * 0.08) - lado * sg * (w / 2 - 0.2) - Z * 0.5], 0.34, COLOR, 7, col=m.var((0.9, 0.62, 0.3), 0.05))
     for f in pergolas:
         pergola_paso(m, P(f), lado, u, w - 0.2, 2.7)
-    for f in (0.02, 0.98):  # planters at both landings
+    for f in (0.02, 0.98):  # planters at both landings: a honey box of leaves and purple flowers
         for sg in (-1, 1):
-            mata(m, P(f) + lado * sg * (w / 2 + 0.5) + Z * 0.1, (0.6, 0.6, 0.45), 9, 0.6)
+            q = P(f) + lado * sg * (w / 2 + 0.55)
+            caja(m, q + Z * 0.22, (1.0, 0.8, 0.44), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), q) @ Matrix.Translation(-q))
+            mata(m, q + Z * 0.5, (0.55, 0.45, 0.4), 10, 0.6)
+            for k in range(5):
+                ramo(m, q + Vector((m.rng.uniform(-0.35, 0.35), m.rng.uniform(-0.3, 0.3), 0.75)), (m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), 1), 0.3, mat=GLICINA)
     nivelar(m, b, (0, 1, 2))
 
 
@@ -1094,7 +1109,7 @@ def g_tipo_cubierta(m):
 
 def g_tipo_puente(m):
     p, q = Vector((-11.0, 0, 3.4)), Vector((11.0, 0, 3.4))
-    puente_tipo(m, p, q, 3.0, 0.3, bajo=0.0, ese=0.5)
+    puente_tipo(m, p, q, 3.0, 0.3, bajo=0.0, ese=0.85)
     for e, sg in ((p, -1), (q, 1)):  # a piece of deck at each end
         c = e + Vector((sg * 4.0, 0, 0))
         torno(m, c - Z * 0.5, [(0.01, 0), (4.2, 0), (4.3, 0.2), (4.3, 0.5), (0.01, 0.5)], 40, COLOR, m.var(TABLON, 0.05))
@@ -1146,7 +1161,7 @@ VISTAS = {
     "cubierta-posterior": ("S09", (0, 1, 0), (420, 598, 828, 785), (0.0, 0.0, 2.3), 13.6),
     "cubierta-izquierda": ("S09", (-1, 0, 0), (835, 598, 1178, 785), (0.0, 0.0, 2.3), 12.6),
     "cubierta-derecha": ("S09", (1, 0, 0), (1185, 598, 1532, 785), (0.0, 0.0, 2.3), 12.6),
-    "puente-iso": ("S08", (-0.62, -1, 0.6), (5, 58, 1000, 492), (0.0, 0.0, 2.6), 22.5),
+    "puente-iso": ("S08", (-0.75, -1, 0.5), (5, 58, 1000, 492), (0.0, 0.0, 2.4), 21.0),
     "puente-frontal": ("S08", (0, -1, 0), (40, 562, 490, 670), (0.0, 0.0, 3.0), 24.5),
     "puente-posterior": ("S08", (0, 1, 0), (552, 562, 1002, 670), (0.0, 0.0, 3.0), 24.5),
     "puente-izquierda": ("S08", (-1, 0, 0), (72, 698, 228, 832), (0.0, 0.0, 3.1), 7.4, (893.0, 898.0)),

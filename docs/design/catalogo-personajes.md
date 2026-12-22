@@ -289,4 +289,13 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Supuesto:** las piernas, los zapatos y la espalda.
 - **Queda:** las arrugas de la frente y de los lados de la boca, la camisa de cuadros con la camiseta amarilla debajo.
 
+### Tote — primera versión (2026-12-22)
+
+- **Lleva:** hombre mayor y robusto (robust .030) de piel morena, pelo negro corto con raya a un lado, gafas de sol
+  oscuras (opción nueva lens en glasses), cara ancha y seria. Camisa rosa, pantalón gris y zapatos marrones.
+- **De dónde sale:** de tote.jpg.
+- **Supuesto:** los ojos, que las gafas tapan, y la espalda.
+- **Queda:** las gafas son redondas y en la foto son rectangulares; la camisa es de manga larga remangada y a rayas
+  finas; el cinturón y el reloj.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

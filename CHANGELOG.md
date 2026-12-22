@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-22
+- **Residencias: siete salas como sus láminas, en bucles por vista** (Berón: «hasta 10 iteraciones por vista… máxima similitud modelo/diseño»; láminas nuevas N1–N5): vivienda de cúpula (S04), vivienda grande (N1), cocina (N3), salón (N4), baño (N5) y el invernadero rehecho (S06), cada una con su puerta «Entrar» (viviendas pequeñas y grandes, cubiertas de A01, A02 y A03) y muebles que paran; comparativas en project-files/capturas/residencias/tanda3 ([sabana-lengai.md](docs/design/sabana-lengai.md)).
+
 ## 2026-12-21
 - **La Matriz: cada sala de cristal, escena aparte y con gente**: «Entrar» en el suelo de una sala abre su escena (la sala con su cristal y la sabana pintada); dentro se sube a sus galerías; los humanos pasan su tiempo libre en el salón, talleres, salud, formación, energía e invernaderos y se les ve dentro ([sabana-lengai](docs/design/sabana-lengai.md)).
 - **La Matriz: galerías que se pisan y luz cálida**: se sube por su propia escalera a la galería del salón y a la de cada cápsula; la madera de las salas brilla cálida; puertas de cristal al ancho del puente; fuera los aros sueltos dentro del tronco ([sabana-lengai](docs/design/sabana-lengai.md)).

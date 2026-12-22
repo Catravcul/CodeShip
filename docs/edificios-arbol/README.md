@@ -92,7 +92,7 @@ las banderas? ¿Qué está iluminado?
 | `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
 | `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
 | `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta iso, planta y techo con los mismos encuadres que las láminas y las pega debajo de ellas. Es la plantilla para las salas de cualquier edificio |
-| `tools/blender/residencias_salas.py` | Las salas de las Residencias (dormitorio, comedor, huerto), también sueltas |
+| `tools/blender/residencias_salas.py` | Las salas de las Residencias (vivienda, vivienda grande, cocina, salón, baño, comedor, huerto), con la cámara de cada vista de su lámina (`VISTAS`), `exportar` y `obstaculos` |
 | `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |

@@ -31,6 +31,10 @@
   (vivienda S04, vivienda grande N1, cocina N3, salón N4, baño N5, comedor S14, huerto S06 rehecho), todas con puerta y muebles
   que paran (`residencias-obstaculos.ts`). 2026-12-22: S15 crianza hecha (6 bucles por vista). Faltan: el exterior con interiores ficticios y las vistas de noche (N2);
   las correcciones de Berón a las comparativas de project-files/capturas/residencias/tanda3/.
+- [ ] RC3. Exterior N2 (2026-12-22): hecho en bucles (frente 9, las otras seis vistas 6), con la ficción de las salas tras el
+  cristal y la escalera escondida en las raíces. Falta, si Berón lo pide: menos cúpulas a la vista, copas en pisos planos,
+  raíces fundidas en campana, ramas claras bajo las cúpulas (vista de abajo), cúpulas del sur más al norte (planta). Pregunta:
+  N2 pone la pasarela baja a ~10 m (quedan 9,5 m libres; el dossier pedía ≥ 15 m y la fauna va al doble): ¿se sube?
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))

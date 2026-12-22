@@ -346,6 +346,9 @@ function puntoLibre(e: EdificioArbol, pisoId: string, grados: number, ds: readon
   return { ...e.aEscena(p.bx, p.by), y: p.z };
 }
 
+/** A pod's floor radius, from the building's plan. */
+const rPod = (id: string): number => EDIFICIO_RESIDENCIAS.plano.pisos.find((p) => p.id === id)!.r;
+
 /** A door round a clear spot of a floor (its reach `r` round that spot, or round the floor's middle if `todo`). */
 function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, ds: readonly number[], r: number, todo = false): PuertaSala {
   const q = puntoLibre(e, pisoId, grados, ds);
@@ -355,7 +358,7 @@ function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, 
 }
 
 /**
- * The doors in the exteriors. Residencias: each of the 24 homes (its pod) to the S04 home, the big pods (7.4 m and
+ * The doors in the exteriors. Residencias: each of the 18 homes (its pod) to the S04 home, the big pods (7 m and
  * more) to N1's; the dining deck round the great tree to S14; a spot by the rim of the other decks to the kitchen (N3),
  * the lounge (N4) and the bathroom (N5); the two greenhouses to S06; the upbringing pod to S15. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
  * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
@@ -365,15 +368,15 @@ export const PUERTAS_SALAS: readonly PuertaSala[] = [
   ...EDIFICIO_RESIDENCIAS.plano.pisos
     .filter((p) => /^V\d\d$/.test(p.id))
     .map((p) => puerta(p.r >= 7 ? DORMITORIO.id : VIVIENDA.id, EDIFICIO_RESIDENCIAS, p.id, 0, [0, 1, 2], p.r * 0.85, true)),
-  puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 130, [9.6, 8.6, 10.4], 11.5, true),
-  puerta(COCINA.id, EDIFICIO_RESIDENCIAS, "A01-N2", 130, [11, 10, 12, 9], 1.8),
-  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A01-N3", 130, [12, 11, 13, 10], 1.8),
-  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A02-N1", 60, [7.5, 6.5, 8.5], 1.8),
-  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A02-N2", 60, [9, 8, 10, 7], 1.8),
-  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A03-N1", 200, [7.5, 6.5, 8.5], 1.8),
-  puerta(CRIANZA.id, EDIFICIO_RESIDENCIAS, "crianza", 0, [0, 1, 2], 9.4 * 0.85, true),
-  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A01", 0, [0, 1.5, 3], 7.4 * 0.85, true),
-  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A02", 0, [0, 1.5, 3], 8.4 * 0.85, true),
+  puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 70, [6, 7, 5.6], 10.5, true),
+  puerta(COCINA.id, EDIFICIO_RESIDENCIAS, "A01-N2", 0, [8, 7.5, 9], 1.8),
+  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A01-N3", 210, [7.5, 7, 8.5], 1.8),
+  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A02-N1", 180, [7, 6.5, 8], 1.8),
+  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A02-N2", 295, [5.5, 6, 6.5], 1.8),
+  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A03-N1", 90, [4.5, 4, 5], 1.8),
+  puerta(CRIANZA.id, EDIFICIO_RESIDENCIAS, "crianza", 0, [0, 1, 2], rPod("crianza") * 0.85, true),
+  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A01", 0, [0, 1.5, 3], rPod("inv-A01") * 0.85, true),
+  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A02", 0, [0, 1.5, 3], rPod("inv-A02") * 0.85, true),
   ...[25, 45, 135, 155].map((g, i) => puerta(SALAS_CONVIVENCIA[i]!.id, EDIFICIO_CONVIVENCIA, "centro", g, [7.5, 7, 8, 6.5], 1.2)),
   puerta(SALAS_CONVIVENCIA[4]!.id, EDIFICIO_CONVIVENCIA, "centro-4", 200, [1.5, 0, 3], 3, true),
   ...SALAS_CONVIVENCIA.slice(5, 9).map((s, i) => puerta(s.id, EDIFICIO_CONVIVENCIA, "centro-3", 162.5 + 25 * i, [8, 7.5, 8.5, 7], 1.2)),

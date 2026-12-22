@@ -417,6 +417,13 @@ lejos del centro (`ANCHA`): `origen.ancha` lleva así a la gente de la cápsula,
 (`data/matriz-salas.ts`, que escribe el modo `salas` con su tercer argumento); se llega a la vista de la lámina. Los
 pilares-árbol de las cápsulas y del salón llevan ahora el abanico de S11 (fustes, plemento y nervios).
 
+**El salón y los invernaderos, por dentro, como su lámina (2026-12-22, tercera tanda).** Las salas se exportan con
+`por_dentro()`: el salón lleva la cúpula baja de S06 (68 m de ancho, 30 de alto, cristal azul hondo; por fuera sigue la
+burbuja de la imagen original), el árbol de luz abriéndose sobre la galería y suelo claro; los invernaderos, la cúpula
+entera de nervios finos y oscuros de S05, con un jardín de hoja grande donde por fuera pasa el tronco. En esas tres
+escenas no entra la madera de su árbol (`SIN_ARBOL`). Lo que se pisa sigue saliendo del plano del edificio. Cada
+pilar-árbol lleva una franja de luz tronco arriba.
+
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
 Berón 2026-12-21: «no sé la capacidad del edificio maestro para albergar a todos, ahora mismo se pueden distribuir entre el

@@ -105,7 +105,7 @@ pedírselas si no se tienen.
 - **Supuesto:** la cara de frente y de perfil, la nuca, los botones y bolsillos del traje, el pantalón y los zapatos, que no
   se ven en las fotos.
 
-### Gallarle — novena versión (2026-12-21)
+### Gallarle — décima versión (2026-12-22)
 
 - **Lleva:** pelo casi negro, largo y liso, con la raya en medio; cae pegado a la cabeza y por delante de los dos hombros.
   Cara redonda y llena con la frente alta, cejas castañas finas y suaves, ojos almendrados color avellana, nariz fina,
@@ -128,8 +128,12 @@ pedírselas si no se tienen.
 - **Octava versión:** mandíbula y barbilla más anchas, para una cara más cuadrada.
 - **Novena versión:** cuerpo tan ancho como el de Irosene, hombros caídos.
 - **Queda:** las próximas correcciones de Berón.
+- **Quinta tanda (2026-12-22):** la cara vuelve a ser la de la octava versión. El ensanche del cuerpo (robust) movía
+  también el cuello y la parte baja de la cara; ahora se corta por altura (nada por encima de 1,49 m) y el constructor
+  imprime «robust: head moved», que debe dar 0. Los hombros crecen hacia los lados, no hacia arriba, y caen redondos
+  (shoulderBelow=0.13).
 
-### Gohageneis — octava versión (2026-12-21)
+### Gohageneis — undécima versión (2026-12-22)
 
 - **Lleva:** pelo corto castaño muy oscuro, denso y ordenado, con las sienes cubiertas y degradado solo abajo; barba
   corta con bigote por la mandíbula; cejas finas, ojos pequeños entornados por la sonrisa, nariz ancha de punta redonda,
@@ -149,8 +153,18 @@ pedírselas si no se tienen.
   Frente libre, copete hacia arriba y a su derecha, cejas más anguladas al final y ojos más sonrientes.
 - **Octava versión:** sin barba en la cara: solo la sombra bajo la quijada y otra sobre el labio. Frente cuadrada y
   libre salvo su esquina derecha; pómulos más anchos para una cara más ovalada.
+- **Quinta tanda (2026-12-22):** cejas más altas (browY .0205) y sin inclinación, orejas más despegadas (una
+  operación move centrada en la oreja: jaw + (0.026, 0.055, 0.075)), ojos algo más abiertos y el labio de arriba más
+  recto en la sonrisa (smileCurve .0008). La cara sigue la foto de la camisa negra, que es el diseño principal; la
+  ropa sigue siendo la camisa blanca con pantalón y zapatos negros que pidió Berón.
+- **Cejas sin inclinación (Berón, 2026-12-22):** «rectas» quería decir que no estén inclinadas: aunque sonría, las
+  cejas siguen en su posición normal. Con la curva plana la ceja se veía caer hacia fuera, porque la frente se va
+  hacia atrás en las sienes; browSlope .0045 sube el extremo de fuera hasta dejarla nivelada en el render de frente.
+  Como en la foto, son más finas (browThick .0030) y con un arco suave (browArch .30). Lo mismo se hizo en Lale,
+  Yulito y Josedrilo. Antes de tocar un rasgo hay que mirar el diseño con el recorte bien expuesto (lz.py con el
+  último número en 1: es la gamma, no el aumento).
 
-### Goluis — octava versión (2026-12-21)
+### Goluis — décima versión (2026-12-22)
 
 - **Lleva:** cara redonda y llena de mejillas anchas, piel algo más clara, cejas negras arqueadas y más finas, ojos
   oscuros entornados por una sonrisa suave, labios gruesos; bigote fino y perilla redondeada en la barbilla, separada del
@@ -169,8 +183,14 @@ pedírselas si no se tienen.
   misma altura. Cara menos cuadrada.
 - **Octava versión:** más cachetes. Las puntas llegan a media frente y se doblan unas a la izquierda y otras a la
   derecha (spikes.sway). La chiva va más abajo, bajo la quijada, y se ve más (vello de 1 mm, sin relieve).
+- **Quinta tanda (2026-12-22):** el punto «cheek» está a la altura del pómulo; los cachetes van unos 3,5 cm más
+  abajo, junto a la boca, y es ahí donde se engorda para que la cara se vea redonda de frente (antes crecían los
+  pómulos y seguía cuadrada). Esquina de la mandíbula suavizada. Mechones delanteros finos y juntos, como con gel,
+  que salen del mismo pelo de arriba y ondulan (spikes: w .0066, wave .050, waves 1.4, root 1.800). Cejas rectas y en
+  ángulo (browArch .06, browSlope .0028), más párpado de arriba (creaseD .0068, creaseA .38) y la esquina de fuera
+  del ojo algo caída.
 
-### Irosene — tercera versión (2026-12-21)
+### Irosene — cuarta versión (2026-12-22)
 
 - **Lleva:** mujer mayor y gordita, pelo largo ondulado rubio canoso con un mechón de lado sobre la frente, ojos gris
   azulados con pestañas largas y delineado, piel clara y rosada, sonrisa suave. Abrigo de lana caqui sobre un jersey de
@@ -180,8 +200,10 @@ pedírselas si no se tienen.
 - **Segunda versión:** cuerpo más grueso en torso, brazos y piernas; hombros caídos. Saco rojo con textura de lana
   de alpaca y cuello alto. Mide unos 1,5 m (la estatura la pone el juego, looks.ts).
 - **Tercera versión:** cuerpo aún más ancho.
+- **Quinta tanda (2026-12-22):** la cara vuelve a ser la de antes del ensanche; el cuerpo sigue igual de ancho
+  (robust .070) pero ya no toca cabeza ni cuello, y los hombros caen redondos (shoulderBelow=0.13).
 
-### Ivelyna — segunda versión (2026-12-21)
+### Ivelyna — tercera versión (2026-12-22)
 
 - **Lleva:** mujer joven, cara ovalada con mejillas llenas, ojos castaños almendrados, cejas finas y oscuras, sonrisa
   suave con la boca cerrada, piel clara cálida. Pelo negro largo y ondulado con raya al medio, sobre los hombros y el
@@ -194,8 +216,13 @@ pedírselas si no se tienen.
   se copia). Piel como la de Amykhuz. Pelo hacia su derecha hasta el filo de la ceja derecha; el lado izquierdo va
   hacia atrás tras el hombro. Ojos más abiertos y sonrientes, cejas más rectas y altas, sonrisa más alta a su derecha
   (operaciones moveR/moveL).
+- **Quinta tanda (2026-12-22):** el carro rojo se ve de frente y con más detalle (print view="front": parabrisas,
+  retrovisores, capó, faros, rejilla, matrícula y ruedas; es un carro propio, sin cara ni marca). Más volumen de pelo;
+  el mechón derecho baja hasta el pómulo y el izquierdo cubre todo el contorno izquierdo de la cara hasta el cuello y
+  se va hacia atrás (guías rightFront y leftFront). La boca es una línea inclinada y solo los extremos suben
+  (smilePow=5, smileTilt, dientes ocultos con teethHidden). Cejas rectas y más altas; el párpado de abajo sobresale.
 
-### Josedrilo — primera versión (2026-12-21)
+### Josedrilo — segunda versión (2026-12-22)
 
 - **Lleva:** hombre de cara larga y estrecha, pómulos marcados, nariz larga y recta, cejas rectas y bajas, sonrisa
   leve, sombra de barba. Pelo castaño oscuro largo peinado hacia atrás (swept) hasta la nuca. Chaqueta de cuero negra
@@ -204,20 +231,37 @@ pedírselas si no se tienen.
 - **Supuesto:** las piernas y los zapatos, que la mesa tapa.
 - **Ojo:** con chaqueta de manga larga en el cuerpo de hombre hay que poner bodyDecimate=0; si no, el diezmado
   estira el cuello hasta el cuello de la chaqueta.
+- **Quinta tanda (2026-12-22):** rehecho contra la foto. Cara más larga y estrecha (lowerFace .0165, mandíbula a
+  .83), nariz más larga y saliente, cejas gruesas, niveladas y bajas, sonrisa cerrada algo más alta de un lado, piel
+  oliva clara. El pelo ya no va hacia atrás sin raya: es largo, con la raya casi al centro, pasa por detrás de las
+  orejas y cae hasta los hombros (combed con part=-0.10).
+- **Ojo:** estrechar la cara con una escala grande centrada en el puente mueve la piel pero no los ojos ni los
+  dientes, que quedan flotando. Se estrecha solo por los lados (mandíbula y sienes).
 
-### Julian — primera versión (2026-12-21)
+### Yulito (id `julian`) — segunda versión (2026-12-22)
 
 - **Lleva:** hombre joven, pelo castaño oscuro ondulado con flequillo que cae sobre la frente, gafas redondas de montura
   clara (nueva opción glasses), sonrisa amplia con dientes, ojos castaños. Camisa blanca de lino de manga corta con el
   cuello abierto y pantalón oscuro.
 - **De dónde sale:** de julito.jpg.
 - **Supuesto:** el pantalón, los zapatos y la espalda.
+- **Nombre:** Berón aclaró el 2026-12-22 que en realidad es Yulo o Yulito. En el código el id sigue siendo `julian`
+  (modelo, turnos y pruebas); cambiarlo es un trabajo aparte.
+- **Quinta tanda (2026-12-22):** rehecho contra la foto. Cara más estrecha con la barbilla en punta, nariz menos
+  ancha, sonrisa más ancha que enseña los dientes de arriba, cejas suaves y niveladas, gafas redondas grandes de alambre
+  dorado fino, y el pelo ondulado en mechones largos que salen de la coronilla y caen sobre la frente a los dos lados
+  (short: long .060, wave 1.15, messy .28, w .0038).
 
-### Lale — primera versión (2026-12-21)
+### Lale — segunda versión (2026-12-22)
 
 - **Lleva:** hombre joven de cara ovalada y barbilla fina, pelo oscuro corto con volumen peinado hacia arriba y atrás,
   sonrisa amplia con dientes, ojos oscuros. Chaqueta negra con cremallera sobre una camiseta blanca, vaqueros oscuros.
 - **De dónde sale:** de lale.jpg. La chaqueta de la foto es de estilo universitario; aquí va lisa, sin letras ni marcas.
 - **Supuesto:** las piernas, los zapatos y la espalda.
+- **Quinta tanda (2026-12-22):** rehecho contra la foto. Cara más estrecha con la barbilla en punta, nariz más fina,
+  sonrisa más ancha con los dientes de arriba, cejas finas, niveladas y con arco suave, ojos entrecerrados por la
+  sonrisa, pelo negro largo arriba, peinado hacia arriba y a los lados con volumen (short: long .070, top .044), con
+  los lados rapados en degradado (fade), y la chaqueta en dos colores: mangas y hombros negros con el cuerpo crema
+  (yoke=1.34, color2), sin letras ni marcas.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

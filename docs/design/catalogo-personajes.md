@@ -352,8 +352,8 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
   blanca con una prenda verde agua debajo.
 - **De dónde sale:** de sadguru.jpg.
 - **Supuesto:** los ojos abiertos (en la foto están cerrados), las piernas y los zapatos.
-- **Queda:** la barba es lisa y corta, en la foto es larga, rizada y llega al pecho; el turbante parece un casco, sin
-  pliegues ni la banda granate; la ropa debería ser una túnica sin mangas con chal, no una chaqueta.
+- **Segunda vuelta:** barba más larga y ondulada (tip 1.345, puff, curl) y turbante con vueltas (ridge, ridges).
+- **Queda:** la barba sigue siendo una malla lisa, sin fibras; al turbante le falta la banda granate; la ropa debería ser una túnica sin mangas con chal, no una chaqueta.
 
 ### Kushal — primera versión (2026-12-22)
 
@@ -363,5 +363,23 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Sin el arma:** el rifle del dibujo no se modela.
 - **Queda:** el pelo debería llegar a la barbilla; falta el chaleco morado sin mangas; la cara es ancha y en el dibujo
   es alargada; la camiseta lleva cuello y botones que no tocan.
+
+### Lizmibet — primera versión (2026-12-22)
+
+- **Lleva:** mujer mayor de piel clara, cara redonda, pelo corto rizado castaño rojizo, gafas pequeñas, sonrisa suave,
+  blusa blanca suelta y falda blanca larga por capas, zapatos blancos.
+- **De dónde sale:** de lizmibet-y-esposo.jpg (izquierda), en la carpeta del proyecto.
+- **Supuesto:** la espalda.
+- **Queda:** las gafas son rectangulares y tintadas en la foto; la blusa es de manga larga con cuello fruncido; la
+  falda es lisa, sin capas; faltan las pecas y más arrugas.
+
+### Linduarda — primera versión (2026-12-22)
+
+- **Lleva:** mujer joven de piel clara, cara ovalada, cejas negras marcadas, labios rojos, pelo negro tirante en un
+  moño alto, gafas redondas grandes de montura dorada fina, uniforme sanitario azul claro con cuello de pico.
+- **De dónde sale:** de Linduarda.jpg, en la carpeta del proyecto.
+- **Supuesto:** el pantalón, los zapatos y la espalda.
+- **Queda:** el jersey blanco de cuello alto y manga larga bajo el uniforme; la coleta alta en lugar del moño; las
+  mangas no deben ir abullonadas.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

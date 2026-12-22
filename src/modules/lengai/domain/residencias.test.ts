@@ -69,7 +69,7 @@ describe("las Residencias Comunitarias de la sabana (SAB-004)", () => {
   });
 
   // N2 (Berón 2026-12-22: la lámina manda sobre medidas y reglas) dibuja la pasarela baja a unos 10 m: por debajo quedan
-  // ≥ 9,5 m libres (antes, ≥ 15 m). Pendiente de que Berón diga si la sube (pendientes RC3).
+  // ≥ 9,5 m libres (antes, ≥ 15 m): se queda así mientras Berón no la suba; la fauna grande la rodea (hogares.test.ts).
   it("no molestan a la flora ni a la fauna: ≥ 9,5 m libres debajo de cada cubierta, lejos de los hogares y de los otros edificios", () => {
     const { en, llano: ll } = E.sitio;
     for (const p of PLANO_RESIDENCIAS.pisos) expect(p.z - 1.0, p.id).toBeGreaterThanOrEqual(9.5);

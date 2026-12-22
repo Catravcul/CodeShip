@@ -71,6 +71,14 @@ dibujado donde vive (`fuera`: cerca o nómada, como en el polo; Berón 21:03: «
 | Gacela de Thomson | madre y 1 cervatillo | cerca: el macho en su territorio | la hierba más corta |
 | Búfalo | vaca, añojo, 1 ternero | cerca: con dos toros viejos junto al barro | la hierba alta junto al agua |
 
+Los machos nómadas no se meten bajo los edificios-árbol donde no caben (2026-12-22, al bajar las Residencias su pasarela a
+~10 m según N2 y con la fauna al doble): su vuelta (`caminoNomada` en `hogares.ts`, `rodeoDeLazo` en `terreno.ts`) rodea
+cada tramo que pasa bajo un piso más bajo que él (`EdificioArbol.techo`, con 1,2 m de canto) o entre raíces, postes y
+muebles del suelo, por el camino más corto con holgura para sus flancos, en el mismo tiempo; se calcula una vez al nacer.
+Su altura es la de su figura y una décima más (`ALTO_NOMADA_M`: jirafa 5,7 m, elefante 5,9 m, por su escala y por 2). Hoy
+la jirafa (~13 m) pasa bajo los pisos altos de las Residencias sin desviarse y el toro elefante rodea raíces de la Matriz.
+Tras una carga vuelve a su vuelta al trote por un camino libre (`pasoHacia`); la carga tampoco lo mete bajo un piso.
+
 `hogares.test.ts`: cada especie con un hogar dentro de la barrera y en su sitio (también cada miembro), la familia cabe y
 la seguridad de su especie (lejos de sus depredadores, sin escondites alrededor para las presas, cerca del agua para
 quien bebe a diario). Mapa: «Fauna» (Ir al hogar de cada una), «Lugares» y la ventana 🐾 Fauna (globo, Ir, Seguir).

@@ -5,8 +5,8 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_LENGAI } from "@modules/lengai/data/lengai";
 import { TRATOS_LENGAI } from "@modules/lengai/data/tratos-lengai";
-import { HOGARES_LENGAI, LUGARES_DE, dondeFuera, sitioMiembro, type Fuera, type Hogar } from "@modules/lengai/domain/hogares";
-import { agua as aguaLengai, h01, lugar, suelo as sueloLengai, type Opciones } from "@modules/lengai/domain/terreno";
+import { ALTO_NOMADA_M, HOGARES_LENGAI, LUGARES_DE, caminoNomada, dondeFuera, sitioMiembro, type Fuera, type Hogar } from "@modules/lengai/domain/hogares";
+import { agua as aguaLengai, h01, lugar, pasoHacia, rodeaEdificios, suelo as sueloLengai, type Opciones } from "@modules/lengai/domain/terreno";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 
 /**
@@ -38,6 +38,11 @@ interface Animal {
   p: { x: number; z: number };
   meta: { x: number; z: number };
   espera: number;
+  /** A nomad's height as drawn (twice its real size outside), and his loop round the tree-buildings he does not fit under. */
+  alto?: number;
+  camino?: (tMin: number, fase?: number) => { x: number; z: number };
+  /** The way he is on back to his loop after a charge. */
+  vuelta?: { x: number; z: number }[];
 }
 
 export class FaunaLengai {
@@ -83,9 +88,12 @@ export class FaunaLengai {
           const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
           const largo = m.largo.valor * FUERA * mi.escala;
           const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
-          const p0 = dondeFuera(fu, this.t / 60, fase);
+          // A nomad's way round the tree-buildings where he does not fit, worked out once for his height (hogares.ts caminoNomada).
+          const alto = fu.modo !== "nomada" ? undefined : ALTO_NOMADA_M[h.especie] !== undefined ? ALTO_NOMADA_M[h.especie]! * FUERA * mi.escala : 1.1 * new THREE.Box3().setFromObject(f.root).getSize(new THREE.Vector3()).y;
+          const camino = alto !== undefined ? caminoNomada(fu, alto) : undefined;
+          const p0 = camino ? camino(this.t / 60, fase) : dondeFuera(fu, this.t / 60, fase);
           const p = fu.modo === "cerca" ? { x: p0.x + k * largo * 0.8, z: p0.z + k * largo * 0.3 } : p0;
-          this.animales.push({ id, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });
+          this.animales.push({ id, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z), ...(camino ? { alto, camino } : {}) });
           this.root.add(f.root);
         });
       if (!dentro(v, h.x, h.z)) continue;
@@ -177,7 +185,10 @@ export class FaunaLengai {
           const dz = ac.hacia.z - a.p.z;
           const d = Math.hypot(dx, dz) || 1;
           const paso = Math.min(d, ac.speed * dt);
+          const antes = a.p;
           a.p = { x: a.p.x + (dx / d) * paso, z: a.p.z + (dz / d) * paso };
+          // A nomad bull charging or fleeing does not go into a building where he does not fit either.
+          if (a.alto !== undefined) a.p = rodeaEdificios(a.p, a.alto, antes, paso);
           g.rotation.y = Math.atan2(dx, dz);
         } else g.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
         gesto = ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : gesto;
@@ -185,8 +196,13 @@ export class FaunaLengai {
       } else if (a.fuera?.modo === "nomada") {
         // A nomad father on his loop (hogares.ts dondeFuera), facing the way he goes.
         const antes = a.p;
-        a.p = dondeFuera(a.fuera, this.t / 60, a.fase ?? 0);
-        g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
+        // Round the tree-buildings where he does not fit under their floors (caminoNomada); after a charge, back onto it at a
+        // trot by a clear way round them (pasoHacia).
+        const camino = a.camino?.(this.t / 60, a.fase ?? 0) ?? dondeFuera(a.fuera, this.t / 60, a.fase ?? 0);
+        if (a.alto === undefined) a.p = camino;
+        else ({ p: a.p, ruta: a.vuelta } = pasoHacia(a.p, camino, a.alto, 2 * FUERA * Math.max(dt, 1 / 60), a.vuelta));
+        if (Math.hypot(a.p.x - antes.x, a.p.z - antes.z) > 1e-4) g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
+        else gesto = "calma";
       } else {
         // Its own day: walk to a spot of its home, stop there to graze, browse or rest, then another.
         const dx = a.meta.x - a.p.x;

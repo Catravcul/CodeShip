@@ -236,6 +236,328 @@ export function bocasMadriguera(): readonly { readonly x: number; readonly z: nu
   });
 }
 
+/** The floors' depth under their top (a deck's 1 m and its ribs), for what passes under them. */
+const BAJO_PISO_M = 1.2;
+
+/** Whether an animal `alto` metres tall fits at a point: nothing of a tree-building over it lower than it, and no roots. */
+function cabe(x: number, z: number, alto: number): boolean {
+  return EDIFICIOS.every((e) => {
+    if (Math.hypot(x - e.sitio.en.x, z - e.sitio.en.z) > e.sitio.llano.r + 4) return true;
+    const t = e.techo(x, z);
+    return t === undefined || t - BAJO_PISO_M >= alto;
+  });
+}
+
+/** Whether it fits all along a short way from `p` to `q` (every 25 cm: a post can stand between two points). */
+function pasa(p: { x: number; z: number }, q: { x: number; z: number }, alto: number): boolean {
+  const L = Math.hypot(q.x - p.x, q.z - p.z);
+  for (let t = 0.25; t < L; t += 0.25) if (!cabe(p.x + ((q.x - p.x) * t) / L, p.z + ((q.z - p.z) * t) / L, alto)) return false;
+  return cabe(q.x, q.z, alto);
+}
+
+/** The search round a building runs on a 2 m grid, its cells kept (a nomad asks the same ones frame after frame). */
+const RODEO_CELDA = 2;
+const clave = (i: number, j: number): number => (i + 32768) * 65536 + (j + 32768);
+const cabenCeldas = new Map<number, Map<number, boolean>>();
+function cabeCelda(i: number, j: number, alto: number): boolean {
+  let m = cabenCeldas.get(alto);
+  if (!m) cabenCeldas.set(alto, (m = new Map()));
+  const k = clave(i, j);
+  let v = m.get(k);
+  if (v === undefined) m.set(k, (v = cabe((i + 0.5) * RODEO_CELDA, (j + 0.5) * RODEO_CELDA, alto)));
+  return v;
+}
+
+/**
+ * The clear spots nearest `c` (up to 60 m off): of those up to 4 m further than the nearest, the one closest to `antes`
+ * (so it keeps to one side); without `antes`, the nearest. Undefined if none.
+ */
+function claroCerca(c: { x: number; z: number }, alto: number, antes?: { x: number; z: number }): { x: number; z: number } | undefined {
+  const ci = Math.floor(c.x / RODEO_CELDA);
+  const cj = Math.floor(c.z / RODEO_CELDA);
+  const holgura = antes ? 4 : 0;
+  const vistos: { x: number; z: number; d: number }[] = [];
+  let d0 = Infinity;
+  for (let k = 0; (k - 1) * RODEO_CELDA <= Math.min(60, d0 + holgura); k++)
+    for (let di = -k; di <= k; di++)
+      for (let dj = -k; dj <= k; dj++) {
+        if (Math.max(Math.abs(di), Math.abs(dj)) !== k || !cabeCelda(ci + di, cj + dj, alto)) continue;
+        const x = (ci + di + 0.5) * RODEO_CELDA;
+        const z = (cj + dj + 0.5) * RODEO_CELDA;
+        const d = Math.hypot(x - c.x, z - c.z);
+        d0 = Math.min(d0, d);
+        vistos.push({ x, z, d });
+      }
+  let mejor: { x: number; z: number } | undefined;
+  let m = Infinity;
+  for (const v of vistos) {
+    if (v.d > d0 + holgura) continue;
+    const f = antes ? Math.hypot(v.x - antes.x, v.z - antes.z) : v.d;
+    if (f < m) [mejor, m] = [v, f];
+  }
+  return mejor && { x: mejor.x, z: mejor.z };
+}
+
+/**
+ * Where a big animal on its way stands by the tree-buildings (2026-12-22, N2's walkways at ~10 m and the fauna at twice its
+ * size): if its way goes under a floor lower than it (`alto`, metres) or through a tree's roots, a clear spot round it, so
+ * it walks round the building; from `antes` at most `paso` metres a call, so it never jumps (it catches up with its way
+ * afterwards). If it stands where it does not fit (pushed there by a charge, or born there), it walks out the shortest way.
+ */
+export function rodeaEdificios(p: { x: number; z: number }, alto: number, antes?: { x: number; z: number }, paso = Infinity): { x: number; z: number } {
+  const hacia = (de: { x: number; z: number }, a: { x: number; z: number }) => {
+    const d = Math.hypot(a.x - de.x, a.z - de.z);
+    return d <= paso ? a : { x: de.x + ((a.x - de.x) / d) * paso, z: de.z + ((a.z - de.z) / d) * paso };
+  };
+  if (antes && !cabe(antes.x, antes.z, alto)) {
+    const fuera = claroCerca(antes, alto);
+    return fuera ? hacia(antes, fuera) : p;
+  }
+  const q = cabe(p.x, p.z, alto) ? p : (claroCerca(p, alto, antes) ?? antes ?? p);
+  if (!antes || (Math.hypot(q.x - antes.x, q.z - antes.z) <= paso && pasa(antes, q, alto))) return q;
+  // Too far for one step: the clear step nearest it (round the building's edge, not through it; along it at a corner).
+  let mejor = antes;
+  let falta = Infinity;
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
+    const x = antes.x + Math.cos(a) * paso;
+    const z = antes.z + Math.sin(a) * paso;
+    const f = Math.hypot(x - q.x, z - q.z);
+    if (f < falta && pasa(antes, { x, z }, alto)) [mejor, falta] = [{ x, z }, f];
+  }
+  return mejor;
+}
+
+/** Its clearance round it on the grid (cells), for a loop's way round a building: a fifth of its height (an elephant's flank). */
+const holguraDe = (alto: number): number => Math.max(1, Math.round((alto * 0.2) / RODEO_CELDA));
+const holgados = new Map<number, Map<number, boolean>>();
+function cabeHolgado(i: number, j: number, alto: number): boolean {
+  let m = holgados.get(alto);
+  if (!m) holgados.set(alto, (m = new Map()));
+  const k = clave(i, j);
+  let v = m.get(k);
+  if (v === undefined) {
+    const h = holguraDe(alto);
+    v = true;
+    for (let di = -h; di <= h && v; di++) for (let dj = -h; dj <= h && v; dj++) if (di * di + dj * dj <= h * h && !cabeCelda(i + di, j + dj, alto)) v = false;
+    m.set(k, v);
+  }
+  return v;
+}
+
+type Punto = { readonly x: number; readonly z: number };
+
+/** The best way on the grid between two points (A*, eight neighbours, no corner cutting), within `caja`; undefined if none. */
+function caminoEnRejilla(de: Punto, a: Punto, alto: number, caja: { i0: number; j0: number; i1: number; j1: number }, estrecho: boolean, vetadas: ReadonlySet<number>): Punto[] | undefined {
+  const C = RODEO_CELDA;
+  const [si, sj, ti, tj] = [Math.floor(de.x / C), Math.floor(de.z / C), Math.floor(a.x / C), Math.floor(a.z / C)];
+  const w = caja.i1 - caja.i0 + 1;
+  const idx = (i: number, j: number) => (j - caja.j0) * w + (i - caja.i0);
+  const g = new Map<number, number>();
+  const de0 = new Map<number, number>();
+  const monton: [number, number, number, number][] = []; // f, g, i, j
+  const empuja = (e: [number, number, number, number]) => {
+    monton.push(e);
+    for (let k = monton.length - 1; k > 0; ) {
+      const p = (k - 1) >> 1;
+      if (monton[p]![0] <= monton[k]![0]) break;
+      [monton[p], monton[k]] = [monton[k]!, monton[p]!];
+      k = p;
+    }
+  };
+  const saca = (): [number, number, number, number] => {
+    const top = monton[0]!;
+    const fin = monton.pop()!;
+    if (monton.length) {
+      monton[0] = fin;
+      for (let k = 0; ; ) {
+        const [l, r] = [2 * k + 1, 2 * k + 2];
+        let m = k;
+        if (l < monton.length && monton[l]![0] < monton[m]![0]) m = l;
+        if (r < monton.length && monton[r]![0] < monton[m]![0]) m = r;
+        if (m === k) break;
+        [monton[m], monton[k]] = [monton[k]!, monton[m]!];
+        k = m;
+      }
+    }
+    return top;
+  };
+  /** What a cell costs to cross: 1 with room for its flanks; where it only just fits, 20 if `estrecho` (to get out of a tight spot), else never. */
+  const coste = (i: number, j: number) =>
+    i < caja.i0 || i > caja.i1 || j < caja.j0 || j > caja.j1
+      ? Infinity
+      : (i === si && j === sj) || (i === ti && j === tj)
+        ? 1
+        : vetadas.has(clave(i, j))
+          ? Infinity
+          : cabeHolgado(i, j, alto)
+            ? 1
+            : estrecho && cabeCelda(i, j, alto)
+              ? 20
+              : Infinity;
+  const libre = (i: number, j: number) => coste(i, j) < Infinity;
+  g.set(idx(si, sj), 0);
+  empuja([Math.hypot(ti - si, tj - sj), 0, si, sj]);
+  for (let vueltas = 0; monton.length && vueltas < 400000; vueltas++) {
+    const [, gc, i, j] = saca();
+    if (gc > (g.get(idx(i, j)) ?? Infinity)) continue;
+    if (i === ti && j === tj) {
+      const out: Punto[] = [];
+      for (let k: number | undefined = idx(i, j); k !== undefined; k = de0.get(k)) out.push({ x: (caja.i0 + (k % w) + 0.5) * C, z: (caja.j0 + Math.floor(k / w) + 0.5) * C });
+      return out.reverse();
+    }
+    for (let di = -1; di <= 1; di++)
+      for (let dj = -1; dj <= 1; dj++) {
+        if ((!di && !dj) || !libre(i + di, j + dj) || (di && dj && (!libre(i + di, j) || !libre(i, j + dj)))) continue;
+        const ng = gc + (di && dj ? Math.SQRT2 : 1) * coste(i + di, j + dj);
+        const k = idx(i + di, j + dj);
+        if (ng >= (g.get(k) ?? Infinity)) continue;
+        g.set(k, ng);
+        de0.set(k, idx(i, j));
+        empuja([ng + Math.hypot(ti - i - di, tj - j - dj), ng, i + di, j + dj]);
+      }
+  }
+  return undefined;
+}
+
+/** Whether it fits at a point with room for its flanks (far from every building, at once). */
+function cabePunto(p: Punto, alto: number): boolean {
+  const C = RODEO_CELDA;
+  if (EDIFICIOS.every((e) => Math.hypot(p.x - e.sitio.en.x, p.z - e.sitio.en.z) > e.sitio.llano.r + 8 + 2 * holguraDe(alto) * C)) return true;
+  return cabe(p.x, p.z, alto) && cabeHolgado(Math.floor(p.x / C), Math.floor(p.z / C), alto);
+}
+
+/**
+ * A clear way from `de` to `a` round the tree-buildings for an animal `alto` metres tall (A* on the grid, then pulled straight
+ * wherever it sees ahead), searched within 80 m of them and of `tambien`, then within 240 m; undefined if there is none.
+ * `estrecho`: through spots where it only just fits too, if it must (to get out from where a charge left it).
+ */
+export function rutaLibre(de: Punto, a: Punto, alto: number, tambien: readonly Punto[] = [], estrecho = false): Punto[] | undefined {
+  const C = RODEO_CELDA;
+  const ve = (p: Punto, q: Punto) => {
+    const L = Math.hypot(q.x - p.x, q.z - p.z);
+    for (let t = 0.5; t < L; t += 0.5) if (!cabePunto({ x: p.x + ((q.x - p.x) * t) / L, z: p.z + ((q.z - p.z) * t) / L }, alto)) return false;
+    return true;
+  };
+  if (ve(de, a)) return [de, a];
+  const xs = [de.x, a.x, ...tambien.map((p) => p.x)];
+  const zs = [de.z, a.z, ...tambien.map((p) => p.z)];
+  const celda = (p: Punto) => clave(Math.floor(p.x / C), Math.floor(p.z / C));
+  /** The first point of a way where it does not fit (between the grid's cells a thin post can be in the way), with its stretch. */
+  const tropieza = (via: readonly Punto[]): { en: Punto; k: number } | undefined => {
+    for (let k = 0; k < via.length - 1; k++) {
+      const [p, q] = [via[k]!, via[k + 1]!];
+      const L = Math.hypot(q.x - p.x, q.z - p.z);
+      for (let t = 0.25; t < L; t += 0.25) {
+        const en = { x: p.x + ((q.x - p.x) * t) / L, z: p.z + ((q.z - p.z) * t) / L };
+        if (!cabe(en.x, en.z, alto)) return { en, k };
+      }
+    }
+    return undefined;
+  };
+  for (const margen of [80, 240]) {
+    const caja = { i0: Math.floor((Math.min(...xs) - margen) / C), j0: Math.floor((Math.min(...zs) - margen) / C), i1: Math.floor((Math.max(...xs) + margen) / C), j1: Math.floor((Math.max(...zs) + margen) / C) };
+    // Where a way found trips, that cell is left out and it is sought again.
+    const vetadas = new Set<number>();
+    for (let intento = 0; intento < 40; intento++) {
+      const celdas = caminoEnRejilla(de, a, alto, caja, estrecho, vetadas);
+      if (!celdas) break;
+      const bruto = [de, ...celdas.slice(1, -1), a];
+      const via = [de];
+      for (let k = 0; k < bruto.length - 1; ) {
+        let m = k + 1;
+        while (m + 1 < bruto.length && ve(bruto[k]!, bruto[m + 1]!)) m++;
+        via.push(bruto[m]!);
+        k = m;
+      }
+      const t = tropieza(via);
+      if (!t) return via;
+      const c = celda(t.en);
+      // In its first or last cell it is the turn there that trips: leave out the next (or the one before) instead.
+      const otra = c === celda(de) ? via[t.k + 1]! : c === celda(a) ? via[t.k]! : undefined;
+      const veta = otra ? celda(otra) : c;
+      if (veta === celda(de) || veta === celda(a) || vetadas.has(veta)) break;
+      vetadas.add(veta);
+    }
+  }
+  return undefined;
+}
+
+/**
+ * One step, at most `paso` metres, of a big animal from `de` towards `a` (back onto its loop after a charge) along a clear way
+ * round the tree-buildings, `ruta` the way it is on (worked out again when `a` has moved off its end).
+ */
+export function pasoHacia(de: Punto, a: Punto, alto: number, paso: number, ruta?: readonly Punto[]): { p: Punto; ruta?: Punto[] } {
+  if (Math.hypot(a.x - de.x, a.z - de.z) <= paso) return { p: a };
+  const fin = ruta?.[ruta.length - 1];
+  const hallada = fin && Math.hypot(fin.x - a.x, fin.z - a.z) < 6 ? [...ruta!] : rutaLibre(de, a, alto, [], true)?.slice(1);
+  // No way round (shut in between posts closer than the grid sees, or born there): straight on, through them.
+  const via = hallada ?? [a];
+  let p = de;
+  let queda = paso;
+  while (via.length && queda > 0) {
+    const q = via[0]!;
+    const d = Math.hypot(q.x - p.x, q.z - p.z);
+    if (d > queda) {
+      p = { x: p.x + ((q.x - p.x) / d) * queda, z: p.z + ((q.z - p.z) / d) * queda };
+      break;
+    }
+    p = q;
+    queda -= d;
+    via.shift();
+  }
+  if (!hallada) return { p };
+  // A way kept from before can clip a corner: then the clear step nearest it.
+  if (cabe(de.x, de.z, alto) && !pasa(de, p, alto)) p = rodeaEdificios(p, alto, de, paso);
+  return via.length ? { p, ruta: via } : { p };
+}
+
+/**
+ * A big animal's loop (`lazo`, its point at each fraction 0–1 of a round) kept off the tree-buildings where it does not fit
+ * (2026-12-22, N2's walkways at ~10 m and the fauna at twice its size): each stretch that goes under a floor lower than it
+ * (`alto`, metres) or among a tree's roots is walked round instead, the shortest way clear of them with room for its flanks,
+ * in the same time (a little quicker there). Worked out once; the rest of the loop is left as it was. A stretch with no
+ * way round is left as it was too (the test of the nomads' loops catches it).
+ */
+export function rodeoDeLazo(lazo: (u: number) => Punto, alto: number, n = 1440): (u: number) => Punto {
+  const pts = Array.from({ length: n }, (_, k) => lazo(k / n));
+  const ok = pts.map((p) => cabePunto(p, alto));
+  const k0 = ok.indexOf(true);
+  if (k0 < 0 || ok.every(Boolean)) return lazo;
+  /** From sample a to sample b (counted on from k0, so past n at the turn): the way and its length so far at each point. */
+  const tramos: { a: number; b: number; via: Punto[]; largo: number[] }[] = [];
+  for (let s = 0; s < n; ) {
+    if (ok[(k0 + s) % n]) {
+      s++;
+      continue;
+    }
+    let e = s;
+    while (!ok[(k0 + e) % n]) e++;
+    const [a, b] = [k0 + s - 1, k0 + e];
+    const via = rutaLibre(pts[a % n]!, pts[b % n]!, alto, Array.from({ length: e - s }, (_, k) => pts[(k0 + s + k) % n]!));
+    if (via) {
+      const largo = [0];
+      for (let k = 1; k < via.length; k++) largo.push(largo[k - 1]! + Math.hypot(via[k]!.x - via[k - 1]!.x, via[k]!.z - via[k - 1]!.z));
+      tramos.push({ a, b, via, largo });
+    }
+    s = e;
+  }
+  return (u: number) => {
+    const x = (((u % 1) + 1) % 1) * n;
+    for (const t of tramos)
+      for (const xx of [x, x + n]) {
+        if (xx < t.a || xx > t.b) continue;
+        const L = ((xx - t.a) / (t.b - t.a)) * t.largo[t.largo.length - 1]!;
+        let k = 1;
+        while (k < t.largo.length - 1 && t.largo[k]! < L) k++;
+        const [p, q] = [t.via[k - 1]!, t.via[k]!];
+        const f = (L - t.largo[k - 1]!) / (t.largo[k]! - t.largo[k - 1]! || 1);
+        return { x: p.x + (q.x - p.x) * f, z: p.z + (q.z - p.z) * f };
+      }
+    return lazo(u);
+  };
+}
+
 // ── El suelo ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** The plain's swell: gentle rises (±3 m), lower towards the waterhole. */

@@ -109,6 +109,22 @@ export class EdificioArbol {
     return u * u * (3 - 2 * u);
   }
 
+  /**
+   * What is over a point of the scene for an animal walking past: the lowest floor (deck, walkway or stair) over it; 0 where
+   * something stands on the ground (a trunk and its root bell, a post, furniture) or a floor comes down near it (a stair's or
+   * a ramp's low end, a low deck); undefined, open sky (or a way on the ground, which it walks over).
+   */
+  techo(x: number, z: number): number | undefined {
+    const { en, llano } = this.sitio;
+    if (Math.hypot(x - en.x, z - en.z) > llano.r + 4) return undefined;
+    const { bx, by } = this.aPlano(x, z);
+    const { suelo } = this.plano;
+    if (this.plano.troncos.some(([tx, ty, r]) => Math.hypot(bx - tx, by - ty) < r) || solido(suelo.ocupado, suelo.r, suelo.celda, bx, by)) return 0;
+    let t: number | undefined;
+    for (const { z: h } of this.apoyos(bx, by)) if (h > 0.5) t = Math.min(t ?? Infinity, h > 1.5 ? h : 0);
+    return t;
+  }
+
   /** Everything one could stand on at a point of the plan, its edges `mas` metres further out. */
   private apoyos(bx: number, by: number, mas = 0): Apoyo[] {
     const out: Apoyo[] = [];

@@ -37,8 +37,9 @@
   las correcciones de Berón a las comparativas de project-files/capturas/residencias/tanda3/.
 - [ ] RC3. Exterior N2 (2026-12-22): hecho en bucles (frente 9, las otras seis vistas 6), con la ficción de las salas tras el
   cristal y la escalera escondida en las raíces. Falta, si Berón lo pide: menos cúpulas a la vista, copas en pisos planos,
-  raíces fundidas en campana, ramas claras bajo las cúpulas (vista de abajo), cúpulas del sur más al norte (planta). Pregunta:
-  N2 pone la pasarela baja a ~10 m (quedan 9,5 m libres; el dossier pedía ≥ 15 m y la fauna va al doble): ¿se sube?
+  raíces fundidas en campana, ramas claras bajo las cúpulas (vista de abajo), cúpulas del sur más al norte (planta). La
+  pasarela baja se queda a la altura de N2 (~10 m, 9,5 m libres; manda la lámina): se sube si Berón lo pide. La fauna grande
+  no la atraviesa: los machos nómadas rodean los edificios-árbol donde no caben (`caminoNomada`, 2026-12-22).
 - [ ] RC3. Ascensor biológico de S08 (hoy solo escaleras) y BIO-001, el Comandante del Agua, cuando tenga diseño.
 
 ## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))

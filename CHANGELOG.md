@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-22
+- **Centro de Convivencia, segunda tanda contra las láminas** (Berón: «otra tanda con hasta 10 iteraciones por plano»): las 14 salas se pintan en los nueve planos de su lámina (iso, planta, techo, suelo, estructura y cuatro paredes); cáscara nueva en huevo con hombros hacia la puerta, madera miel, postes como troncos, nichos con línea de luz y muebles a la escala de las láminas; jardines con sendero, río e isla de flores; exterior con luz cálida, cúpula volcada, árbol de agua cian y troncos con cintura; lectura, reuniones, comedor y degustación recolocadas para andar hasta el fondo ([convivencia-revision](docs/edificios-arbol/convivencia-revision.md)).
+
 ## 2026-12-21
 - **La Matriz: cada sala de cristal, escena aparte y con gente**: «Entrar» en el suelo de una sala abre su escena (la sala con su cristal y la sabana pintada); dentro se sube a sus galerías; los humanos pasan su tiempo libre en el salón, talleres, salud, formación, energía e invernaderos y se les ve dentro ([sabana-lengai](docs/design/sabana-lengai.md)).
 - **La Matriz: galerías que se pisan y luz cálida**: se sube por su propia escalera a la galería del salón y a la de cada cápsula; la madera de las salas brilla cálida; puertas de cristal al ancho del puente; fuera los aros sueltos dentro del tronco ([sabana-lengai](docs/design/sabana-lengai.md)).

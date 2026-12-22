@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-22
+- **La Matriz, vista a vista contra cada lámina** (Berón: «se debe trabajar en bucles… hasta 10 iteraciones por vista… lo primordial es máxima similitud modelo/diseño»): cápsulas con cúpula de media elipse, galería de frente recto con canto dorado, arcada de pilares-árbol, muro crema con ventanas encendidas, pabellón de estantes y escalera de madera miel (S05/S11); salón con el árbol de agua más fino y barandilla en el estanque (S06); colgantes, invernaderos y exterior repasados; lo hecho y lo que aún difiere, por vista, en [matriz-revision](docs/edificios-arbol/matriz-revision.md).
+
 ## 2026-12-21
 - **La Matriz: cada sala de cristal, escena aparte y con gente**: «Entrar» en el suelo de una sala abre su escena (la sala con su cristal y la sabana pintada); dentro se sube a sus galerías; los humanos pasan su tiempo libre en el salón, talleres, salud, formación, energía e invernaderos y se les ve dentro ([sabana-lengai](docs/design/sabana-lengai.md)).
 - **La Matriz: galerías que se pisan y luz cálida**: se sube por su propia escalera a la galería del salón y a la de cada cápsula; la madera de las salas brilla cálida; puertas de cristal al ancho del puente; fuera los aros sueltos dentro del tronco ([sabana-lengai](docs/design/sabana-lengai.md)).

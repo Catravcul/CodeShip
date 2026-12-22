@@ -38,7 +38,7 @@ const sitio = (id: string, en: (typeof PLANO_RESIDENCIAS.pisos)[number]["id"], d
 /** The Mapa's places in it. */
 export const SITIOS_RESIDENCIAS: readonly SitioCentro[] = [
   { id: "residencias:entrada", nombre: "Las Residencias Comunitarias", desc: "Tres árboles vivos con 18 viviendas en cúpula de cristal, el comedor comunitario, invernaderos, pasarelas y una cascada azul. La escalera sube por dentro de las raíces del árbol mayor", ...EDIFICIO_RESIDENCIAS.aEscena(-4, -20), y: 0, mira: EDIFICIO_RESIDENCIAS.aEscena(0, 0) },
-  sitio("comedor", "A01-N1", 6, 70, "El comedor comunitario", "Mesas redondas alrededor del árbol mayor, en la cubierta más baja, a 10,5 m"),
+  sitio("comedor", "A01-N1", 8, 250, "El comedor comunitario", "Mesas redondas alrededor del árbol mayor, en la cubierta más baja, a 10,5 m"),
   sitio("talleres", "A01-N2", 8, 0, "Talleres e invernadero", "Mesas de trabajo, el gran invernadero y el cáliz de donde cae la cascada, a 19 m"),
   sitio("reunion", "A01-N3", 7.5, 210, "La sala de reunión", "Sofás alrededor del tronco, entre viviendas, a 28,5 m"),
   sitio("biblioteca", "A01-N4", 8, 180, "La biblioteca de barrio", "Estanterías y mesas de estudio en la cubierta más alta, a 35,5 m"),

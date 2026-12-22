@@ -99,7 +99,7 @@ Común a todas, aún difiere:
 Berón: «Lanza nueva tanda», con S07-R03, S08 y S09. Mismo bucle: modelar, pintar con la cámara de cada plano, apuntar
 todas las diferencias, arreglar y volver a mirar.
 
-### Huerto comunitario elevado (S07-R03, sala 15): 6 vueltas
+### Huerto comunitario elevado (S07-R03, sala 15): 9 vueltas
 
 `r33_huerto`: tres bancales curvos elevados (`bancal`: tablas, tierra, canto y línea de oro, cultivos en filas con
 `cultivo`: lechuga, col morada, acelga, tomate en caña, trepadoras), el semillero del fondo con sus aros, la mesa de
@@ -113,17 +113,15 @@ líneas, pérgola con hojas a lo largo de las costillas.
 
 Aún difiere, por plano:
 
-- Isométrica: bancales más bajos y menos llenos; los cultivos de la lámina son más grandes y de más colores; falta el
-  brillo cálido de la madera.
+- Isométrica: falta el brillo cálido de la madera; los cultivos de la lámina tienen más variedad de formas.
 - Planta: las hojas de la arcada tapan parte de los bancales del fondo; la lámina dibuja cada planta.
 - Pérgola (techo): los pétalos de la lámina son aros más anchos; menos hojas colgando.
-- Suelo: faltan el canto de madera con sus tacos alrededor y la segunda capa de pétalos de la flor.
-- Alzados: la baranda de la lámina es un antepecho macizo con arquitos; la arcada, de cuatro arcos más frondosos; aquí se
-  ve el cuello de la puerta (la lámina no lo dibuja); los alzados izquierdo y derecho son el lado corto (la lámina los
-  dibuja tan anchos como el frontal).
+- Suelo: los tacos del canto de la lámina son más grandes y dorados.
+- Alzados: la arcada de la lámina es más frondosa; aquí se ve el cuello de la puerta (la lámina no lo dibuja); los
+  alzados izquierdo y derecho son el lado corto (la lámina los dibuja tan anchos como el frontal).
 - Estructura: las costillas de la lámina se abren en abanico con paños encendidos entre ellas; aquí son ramas sueltas.
 
-### Cubierta tipo (S09): 4 vueltas
+### Cubierta tipo (S09): 6 vueltas
 
 `cubierta_tipo` en `centro_convivencia.py`: ocho pétalos de membrana hinchados (melocotón en el cubo, lila fuera) con
 canto de miel y venas de oro, un panel solar azul con su retícula entre cada par de puntas, cubo dorado, viga del borde con
@@ -131,13 +129,16 @@ tacos y, si se piden patas, patas con pie encendido, arcos al borde, musgo y enr
 `-planta`, `-inferior`, `-frontal`, `-posterior`, `-izquierda`, `-derecha` (grupo `tipo-cubierta`, fuera del modelo
 del juego). En el edificio la lleva el quiosco del oeste.
 
-Aún difiere: el borde de la lámina sube en onda sobre cada arco (aquí es un aro llano); los cantos de los pétalos son
-más gruesos y brillan; hay musgo sobre los cantos; desde abajo la lámina no deja ver los paneles; las patas tienen
-bloques encendidos a media altura. Los detalles de la lámina (panel, membrana, costilla, unión, canalón, conectores y
+Corregido en las vueltas 5 y 6 (Berón: «¿puedes realizar las correcciones?»): el borde sube en onda entre cada par de
+patas (`onda`), cantos de pétalo más gruesos con su línea encendida, matas de musgo en los cantos, taco del borde con
+su placa encendida más grande.
+
+Aún difiere: los arcos y las patas de la lámina son más gruesos y con musgo; desde abajo la lámina no deja ver los
+paneles; falta el brillo de la madera. Los detalles de la lámina (panel, membrana, costilla, unión, canalón, conectores y
 pérgola de jardín) no se han modelado aparte. El pabellón de arcos de N4 y el anfiteatro conservan su cubierta de la
 imagen base.
 
-### Puente tipo (S08): 4 vueltas
+### Puente tipo (S08): 6 vueltas
 
 `puente_tipo`: tablas atravesadas en dos tonos entre dos vigas de miel con línea de oro, baranda de arquitos con postes
 de farol (`baranda_arcos`), arcos frondosos sobre el paso (`pergola_paso`), un arco con su tímpano en cada vano, pilas
@@ -145,10 +146,12 @@ de tronco que se abren en Y y aspas bajo cada vano. Vistas `puente-iso`, `-front
 `-derecha`, `-planta`, `-inferior` (grupo `tipo-puente`). Los dos puentes del edificio (`PUENTES`) usan ya este tipo, sin
 pilas (cuelgan entre plataformas) y rectos, para que se siga andando por ellos.
 
-Aún difiere: la madera es de un tono (la lámina tiene veta, sombra y brillo dorado); la isométrica de la lámina mira
-más de lado y el puente hace una S más marcada; las pérgolas de la lámina son aros finos con la glicina colgando hasta
-el paso; en los alzados de los extremos la pila es un abanico de tres ramas y aquí se ve el tímpano cortado; las aspas
-de abajo son ramas gruesas; faltan las jardineras con flores de los rellanos. Las vistas secundarias de la lámina
+Corregido en las vueltas 5 y 6: S más marcada y cámara de la isométrica más de lado; pérgolas de aros finos con la
+glicina colgando; la pila se abre en abanico de tres ramas; aspas gruesas; jardineras con flores en los rellanos; arcos
+y pilas en un tono más oscuro que las vigas; matas de musgo en arcos y pilas.
+
+Aún difiere: la madera sigue sin veta ni brillo dorado como la lámina; en los alzados de los extremos se ve el tímpano
+cortado por la rebanada; las pérgolas de la lámina tienen hojas amarillas y verdes más grandes. Las vistas secundarias de la lámina
 (detalles de unión y de baranda) no se han modelado aparte.
 
 ### Exterior y salas
@@ -156,3 +159,6 @@ de abajo son ramas gruesas; faltan las jardineras con flores de los rellanos. La
 - Exterior: una vuelta con las piezas nuevas (cubierta del quiosco y los dos puentes). Sigue difiriendo lo apuntado arriba.
 - Las 14 salas: una vuelta común (tablas de pared más oscuras para dar contraste, aro dorado del techo más grueso) y el
   pase final de los nueve planos de las 15.
+- Jardines (correcciones): antepecho macizo detrás de los arquitos de la baranda, canto de miel con tacos alrededor del
+  suelo, segunda capa de pétalos en la flor, bancales más altos y cultivos un 30 % mayores; las coles moradas son una cabeza pequeña con hojas (las bolas grandes
+  se fundían en una mancha morada).

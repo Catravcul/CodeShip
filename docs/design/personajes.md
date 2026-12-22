@@ -254,6 +254,32 @@ naranja en obra; hombros y placa del mecánico; canesú crema del entrenamiento;
 gorro del quirófano; bolsillos del muslo más grandes y adelantados donde la lámina los lleva al frente). Las botas
 siguen genéricas (S5).
 
+**v5, otra tanda por componente (Berón 2026-12-22: «deben quedar iguales las chaquetas, gafas, protectores,
+complementos, cascos, chalecos, mandiles, guantes»).** Cada uniforme se comparó entero, vista por vista, con el giro de
+su lámina y con los paneles de piezas, y lo que difería en estructura se rehízo (de 2 a 4 vueltas por uniforme; listas
+en `revision/diferencias/v5/<uid>.md`). Lo que entra en el kit:
+- **Parches planos** `parche_torso` (pecho o espalda entre dos X) y `parche_brazo` (alrededor del centro del brazo):
+  los bolsillos de manga eran cajas (`armPocket`) y ahora son escudos o parches sobre la tela, con su brote
+  (`brote_mesh`) o su luz. `pegado` pone una pieza pequeña (luz, tacha, pantalla, cruz) donde un rayo toca una
+  superficie, siempre mirando hacia quien la ve (hay caras de bolsa giradas al revés).
+- **Bolsas colgadas del muslo** `bolsas_muslo` (con correa y dos luces) en lugar de bolsillos planos; rodilleras con
+  cuna (`kneeCrescent`) y luz (`kneeGlow`).
+- **Cuellos**: `collarOff`, `collarTrimR`, `collarBase` (segunda viva en la base) y `neck`/`neckH` (un cuello interior
+  ceñido para que no se vea piel en el cuello abierto). **Chaqueta**: `bandTopF` (las bandas de delante pueden nacer
+  en la sisa, como ya hacía `bandTop` detrás).
+- **Gafas**: lente clara (`alpha`, `glass`) con la viva del color de cada lámina; `band=False` y `suf` dejan poner
+  unas gafas bajo la cinta de la frente (buceo).
+- **Arnés**: `edge`, `legStrap*`, `loop*`; **cinturón**: `pouchEdgeW`.
+- **Mangas**: `sleeve` por debajo de 1,10 es manga larga y el bajo queda cerca del valor (1,085–1,092 lo deja en el
+  codo); desde 1,10 es manga corta y el bajo queda en 1,19–1,20 sea cual sea el valor.
+- **Bordes de panel en las piernas**: `leg_angle` suaviza el centro de la pierna a lo alto y los límites se escriben
+  con `np.interp` (curvas), no con rectángulos que dejaban escalones.
+- **Pesos**: cada pieza añadida dice `arms=True` (va en el brazo) o `arms=False` (tronco, cinturón, piernas); las que
+  mezclaban parches de brazo con piezas del pecho se partieron en dos objetos.
+
+Siguen distintas las botas (S5), el pelo bajo cascos y gorros, las herramientas dentro de las bolsas y el cuerpo base,
+más ancho que el figurín de las láminas.
+
 **Pesos de lo que cuelga junto a la mano (`piel`).** Visto en la planta nuclear con los brazos en alto: las bolsas del
 cinturón y los bolsillos del muslo se estiraban hasta las manos, porque en reposo la mano cuelga junto a la cadera y
 `with_skin` les daba los pesos de la piel más cercana, la de la mano (en la base de mujer el antebrazo llega a rozar

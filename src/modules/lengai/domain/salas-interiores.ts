@@ -391,7 +391,7 @@ export const PUERTAS_SALAS: readonly PuertaSala[] = [
   ...EDIFICIO_RESIDENCIAS.plano.pisos
     .filter((p) => /^V\d\d$/.test(p.id))
     .map((p) => puerta(p.r >= 7 ? DORMITORIO.id : VIVIENDA.id, EDIFICIO_RESIDENCIAS, p.id, 0, [0, 1, 2], p.r * 0.85, true)),
-  puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 70, [6, 7, 5.6], 10.5, true),
+  puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 250, [8, 7.5, 8.5], 10.5, true),
   puerta(COCINA.id, EDIFICIO_RESIDENCIAS, "A01-N2", 0, [8, 7.5, 9], 1.8),
   puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A01-N3", 210, [7.5, 7, 8.5], 1.8),
   puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A02-N1", 180, [7, 6.5, 8], 1.8),

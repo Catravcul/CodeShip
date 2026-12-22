@@ -8,9 +8,9 @@ import { EDIFICIO_RESIDENCIAS } from "./residencias";
 import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
-  it("tiene las ocho de las Residencias y las catorce del Centro de Convivencia, cada una con su modelo", () => {
+  it("tiene las ocho de las Residencias y las quince del Centro de Convivencia, cada una con su modelo", () => {
     expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("residencias:")).map((s) => s.id.slice(12))).toEqual(["vivienda", "dormitorio", "cocina", "salon", "bano", "comedor", "huerto", "crianza"]);
-    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(14);
+    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(15);
     expect(new Set(SALAS_INTERIORES.map((s) => s.id)).size).toBe(SALAS_INTERIORES.length);
     for (const s of SALAS_INTERIORES) expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
   });
@@ -73,7 +73,7 @@ describe("las salas interiores, escena aparte", () => {
 
   it("cada sala tiene su puerta fuera, en un suelo que se pisa", () => {
     for (const s of SALAS_INTERIORES) expect(PUERTAS_SALAS.some((p) => p.sala === s.id), s.id).toBe(true);
-    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(24);
+    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(18);
     for (const p of PUERTAS_SALAS) {
       const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : p.sala.startsWith("matriz:") ? EDIFICIO_MATRIZ : EDIFICIO_CONVIVENCIA;
       const h = e.piso(p.x, p.z, p.y);

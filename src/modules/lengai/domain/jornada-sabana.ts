@@ -88,6 +88,23 @@ export const VECINOS_RESIDENCIAS: readonly string[] = [
   ...STAFF.filter((id) => !(VECINOS_MATRIZ as readonly string[]).includes(id) && !(FAMILIA.miembros as readonly string[]).includes(id)),
 ];
 
+/**
+ * The other homes' beds as (home, first sleeping spot of that bed): the first bed of every home before any second one, so
+ * two neighbours sharing a home sleep in beds of their own (a double bed's two spots come one after the other, with the
+ * same head).
+ */
+const PLAZAS_RESIDENCIAS: readonly (readonly [string, number])[] = (() => {
+  const casas = [...CAMAS_POR_VIVIENDA.keys()].filter((v) => v !== FAMILIA.vivienda);
+  const camas = new Map(
+    casas.map((v) => {
+      const s = CAMAS_POR_VIVIENDA.get(v)!;
+      return [v, s.map((p, i) => i).filter((i) => i === 0 || Math.abs(s[i]!.a - s[i - 1]!.a) > 0.01 || Math.hypot(s[i]!.bx - s[i - 1]!.bx, s[i]!.by - s[i - 1]!.by) > 1.2)] as const;
+    }),
+  );
+  const max = Math.max(...[...camas.values()].map((c) => c.length));
+  return Array.from({ length: max }, (_, h) => casas.filter((v) => camas.get(v)!.length > h).map((v) => [v, camas.get(v)![h]!] as const)).flat();
+})();
+
 /** Each one's home: the building, the room and its bed. */
 function casa(id: string): { edificio: EdificioSabana; piso: string; nombre: string; aforo: number; hueco: number; cama: Puesto } {
   const f = (FAMILIA.miembros as readonly string[]).indexOf(id);
@@ -97,10 +114,10 @@ function casa(id: string): { edificio: EdificioSabana; piso: string; nombre: str
   }
   const r = VECINOS_RESIDENCIAS.indexOf(id);
   if (r >= 0) {
-    const casas = [...CAMAS_POR_VIVIENDA.keys()].filter((v) => v !== FAMILIA.vivienda);
-    const v = casas[(r - FAMILIA.miembros.length) % casas.length]!;
+    // One to a home first, then a second one in the homes with more beds (18 homes for 24: N2's fewer, bigger domes).
+    const [v, h] = PLAZAS_RESIDENCIAS[(r - FAMILIA.miembros.length) % PLAZAS_RESIDENCIAS.length]!;
     const camas = CAMAS_POR_VIVIENDA.get(v)!;
-    return { edificio: "residencias", piso: v, nombre: `su vivienda (${v})`, aforo: camas.length, hueco: 0, cama: camas[0]! };
+    return { edificio: "residencias", piso: v, nombre: `su vivienda (${v})`, aforo: camas.length, hueco: h, cama: camas[h]! };
   }
   const i = Math.max(0, (VECINOS_MATRIZ as readonly string[]).indexOf(id)) % CAMAS_MATRIZ.length;
   const c = CAMAS_MATRIZ[i]!;

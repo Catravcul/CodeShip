@@ -15,6 +15,9 @@
 - [ ] M8. Lo que queda de M7 tras la revisión de Berón: gente en las vistas de las salas, cúpula del salón más baja como
   S06, cristal más oscuro por fuera, madera con veta y luz en los pilares. Hecho el 2026-12-22 (segunda tanda): las
   colgantes a la escala de la lámina (salas aparte, 10 vueltas) y los pilares-árbol con abanico como S11.
+  Tercera tanda: luz de lámparas y franja de luz en los pilares, cúpula del salón como S06 por dentro, invernadero entero
+  de nervios oscuros, cristal azul hondo en el salón por fuera. Queda: gente en las vistas, madera con veta, cristal
+  oscuro y cálido en las cápsulas por fuera, luz de sol en la vista exterior.
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [x] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
   con el exterior), y el exterior con interiores ficticios. Hecho en la Matriz: sus 9 salas de cristal son escenas aparte

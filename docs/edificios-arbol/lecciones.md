@@ -180,3 +180,9 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 - El corredor sin npm no comprueba tipos. Lo hace el trabajo «comprobaciones» del CI: míralo después de subir. Los de «experiencia»
   se cancelan cada vez que entra otra subida.
 - Borra `tools/blender/__pycache__` antes de guardar los cambios.
+- **Luz en las vistas de sala sin pagar sombras**: luces puntuales sin sombra (`luces_de_sala`) dan relieve y brillo a
+  la madera de color liso por nada de tiempo; con sombra, cada vista tarda minutos más. A 150 W van bien; a 900 se quema.
+- **La sala que se pinta no es siempre la que se juega**: la vista levanta solo el grupo de la sala, pero el modo `salas`
+  metía además la madera del árbol que cruza la cúpula. Tras tocar una cúpula por dentro (`por_dentro`), entra en el juego
+  y mira arriba antes de darla por buena.
+- En `VISTAS`, una vista en perspectiva lleva primero **adónde mira** y luego **el ojo**.

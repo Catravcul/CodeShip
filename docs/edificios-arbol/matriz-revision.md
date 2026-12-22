@@ -37,9 +37,15 @@ y nervios sobre él, en `arcada` y, en el salón, `pilares_arco(abanico=)`):
   cinco venas por la bóveda. Su vista mira desde un lado, a través de los pilares-árbol, hacia la escalera de la galería y
   la bóveda, con el cielo azul tras el cristal, como la franja.
 
+Tercera tanda (2026-12-22, 2 vueltas en talleres y 2 en formación): luz de lámparas sin sombra en las vistas
+(`luces_de_sala`: la madera, el robot y los muebles ganan relieve y brillo, antes color plano); una **franja de luz** en
+cada pilar-árbol, tronco arriba, como S11; jardineras, mostradores y macetones en miel liso (antes, madera oscura con
+nudos); formación, suelo redondo azul claro.
+
 Aún difiere:
 
 - Sin personas en los renders: en el juego las pone la jornada (`SalaInterior.origen`).
+- S11 dibuja tras los arcos cristal con verde; aquí, el muro crema con ventanas de S05 y su árbol dorado en el vano.
 - La cápsula mide 38 m; la lámina dibuja muebles y personas como para una de unos 26. Los muebles quedan pequeños.
 - Los pilares de S11 son más macizos, con bóvedas de abanico; los nuestros, arcos apuntados con tracería.
 - S11 de talleres tiene suelo de piedra clara; el nuestro es de madera (S05).
@@ -58,9 +64,17 @@ Hecho (3 vueltas el corte, 5 la vista): la vista dejó de mirar desde el suelo h
 la savia azulada; canto dorado grueso en la galería; árboles de la galería más frondosos; baranda alrededor del estanque,
 donde la lámina pone a la gente mirando.
 
+Tercera tanda (3 vueltas cada vista): **por dentro, la cúpula de S06** (`por_dentro`: media elipse baja apoyada en la
+plataforma, 68 m de ancho y 30 de alto; por fuera sigue la burbuja de la imagen original, que interior y exterior son
+mundos aparte); cristal azul hondo y cielo azul hondo detrás; el árbol de luz **se abre justo sobre la galería** y sus
+ramas se tienden enseguida (`arbol_de_luz(abre, sube)`), con una columna de luz azul dentro del agua; suelo claro en aros
+de tablas; árboles anchos en la galería; franja de luz en los pilares; la vista `salon-arbol` mira desde el lado sin
+huecos de escalera, con la galería cruzando a media altura. En el juego, la sala ya no lleva la madera del árbol A
+atravesando el cristal (`SIN_ARBOL`).
+
 Aún difiere:
 
-- La cúpula es más alta que la de S06 (la fijó el encaje con la imagen original del exterior).
+- La columna de agua es más gruesa que la de la lámina y la galería de S06 ocupa casi todo el ancho, con salas debajo.
 - Bajo la plataforma S06 dibuja soportes ramificados con verde; aquí, la losa con lianas.
 - Las salas bajo la galería se leen poco en el corte.
 
@@ -78,6 +92,8 @@ pie de cada pilar, cortinas aquí y allá, un diván; la vista va a lo largo de 
 dos barras curvas de tablas miel con encimera clara, placa y fregadero oscuros y producto; bancales de verdes claros en
 cajones separados a la izquierda del camino, más tras los arcos, el árbol grande al fondo; las cuatro mesas de tres.
 
+Tercera tanda (1 vuelta, la común): luz de lámparas y franja de luz en cada pilar; jardineras en miel liso.
+
 Aún difiere: sin personas en la imagen (en el juego sí están); los arcos de la lámina son más altos y brillan; las camas de
 la lámina se ven más de lado y más grandes; la madera de la lámina tiene veta y luz, la nuestra es color liso; menos verde
 tras el cristal.
@@ -90,8 +106,14 @@ Hecho (6 vueltas): ante la entrada, el bancal redondo sobre patas de la lámina,
 bajos; detrás, un muro de plataneras de hoja grande (`platanera`) de lado a lado sobre el bancal que rodea el tronco, y
 otras junto al cristal; cielo azul tras la cúpula.
 
-Aún difiere: los nervios de la cúpula son dorados y la lámina los dibuja oscuros y finos; arriba se ve el hueco por donde
-pasa el tronco; las hojas son lisas, sin nervios.
+Tercera tanda (4 vueltas, 10 en total): por dentro (`por_dentro`) la cúpula es **entera**, de nervios finos y oscuros que
+se juntan arriba, sin el hueco del tronco (en esa escena no hay tronco: el centro es un jardín de hoja grande,
+`SIN_ARBOL`); suelo de madera miel en aros; mesa redonda más pequeña y en miel liso, con la cámara a su altura como la
+lámina; matas de hoja grande desde el suelo (`platanera(mata=True)`) en maceteros miel a los dos lados, más bajas en medio
+para que se vea el cristal; luz de día.
+
+Aún difiere: el vértice de la cúpula queda algo más bajo en el cuadro que en la lámina; las hojas son lisas, sin nervios
+ni el moteado amarillo; faltan los bancos curvos a la altura de la mesa.
 
 ## Exterior (imagen original + S00)
 
@@ -99,9 +121,13 @@ Vistas: `original` (la cámara de la imagen), `frontal`, `lateral`, `superior`.
 
 Hecho en esta ronda: copas más claras (el verde amarillo de la imagen); las cápsulas con su nueva cúpula.
 
+Tercera tanda (1 vuelta): cristal azul hondo en la cúpula del salón; glicina morada en racimos más gruesos y más
+seguidos bajo los platos y los puentes.
+
 Aún difiere:
 
-- El cristal se pinta claro; en la imagen, el interior es oscuro y cálido (en el juego lo da el interior pintado).
+- El cristal de las cápsulas se pinta claro; en la imagen, el interior es oscuro y cálido (en el juego lo da el interior pintado).
+- Luz plana: la imagen tiene sol dorado con sombras; el cielo y el suelo de la prueba son lisos.
 - Las copas de la imagen son paraguas planos y aireados; aquí, más macizas.
 - Sin fauna, rocas ni hierba alta alrededor (son del escenario, no del modelo).
 

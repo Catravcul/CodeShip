@@ -497,6 +497,11 @@ def suelo(m, flor=(2.0, True), cuello_=True):
             x, corte = xb, xb + m.rng.uniform(2.0, 3.4)
         m.add([(-x1, y - 0.007, 0.004), (x2, y - 0.007, 0.004), (x2, y + 0.007, 0.004), (-x1, y + 0.007, 0.004)], [(0, 1, 2, 3)], COLOR, (0.6, 0.43, 0.27), fija=True)
         y, k = y1, k + 1
+    if JARDIN:  # the deck's honey kerb with its blocks (S07 «suelo»)
+        tubo(m, [E(t, 0.985, 0.05) for t in range(17, 344, 3)], 0.12, COLOR, 6, col=(1.0, 0.8, 0.5))
+        for t in range(40, 340, 40):
+            p = E(t, 0.985, 0.08)
+            caja(m, p, (0.44, 0.44, 0.22), COLOR, (1.0, 0.72, 0.34), M=giro(hacia_centro(p), p) @ Matrix.Translation(-p))
     flor_suelo(m, *(flor if isinstance(flor, tuple) else (flor, True)))
 
 
@@ -522,6 +527,8 @@ def flor_suelo(m, r=2.0, lleno=True, c=(0, 0)):
     if JARDIN:  # the gardens' sheets: eight pointed petals in gold lines, no ring
         for pet in petalos(0.1, r, r * 0.24, k=14):
             tubo(m, [c + Z * 0.006 + p for p in pet], 0.02, LUZ, 4, col=ORO_L, cerrado=True)
+        for pet in petalos(0.1, r * 0.62, r * 0.17, giro_=math.pi / 8, k=14):  # the second, inner layer
+            tubo(m, [c + Z * 0.006 + p for p in pet], 0.016, LUZ, 4, col=ORO_L, cerrado=True)
         return
     for pet in petalos(0.2, r, r * 0.17) if lleno else petalos(0.1, r, r * 0.3, k=14, punta=False):
         if lleno:
@@ -2032,6 +2039,8 @@ def baranda(m, t0, t1, d=0.1, alto=0.86):
     pts = [dentro(t0 + (t1 - t0) * i / (n * 6), d) for i in range(n * 6 + 1)]
     palo(m, [p + Z * alto for p in pts], 0.1, 6, m.var(MAD_C, 0.03))
     palo(m, [p + Z * 0.1 for p in pts], 0.1, 6, m.var(MAD_C, 0.03))
+    for a, b in zip(pts, pts[1:]):  # the solid parapet behind the little arches
+        m.add([a + Z * 0.1, b + Z * 0.1, b + Z * alto, a + Z * alto], [(0, 1, 2, 3), (3, 2, 1, 0)], TABLA, m.var(tuple(c * 0.8 for c in MAD_P), 0.03), fija=True)
     for k in range(n):
         seg = pts[k * 6:(k + 1) * 6 + 1]
         palo(m, [q + Z * (0.18 + (alto - 0.38) * math.sin(math.pi * i / 6) ** 0.8) for i, q in enumerate(seg)], 0.045, 5, MAD_C)
@@ -2240,11 +2249,12 @@ def cultivo(m, p, que):
         for k in range(7):
             f = TAU * k / 7 + m.rng.random()
             ramo(m, p + polar(0.12, f, 0.12), polar(1, f, 0.9), 0.42, mat=FOLLAJE, col=m.var((0.8, 1.0, 0.45), 0.08))
-    elif que == "col":
-        bola(m, p + Z * 0.18, (0.25, 0.19), 8, 5, mat=COLOR, col=m.var((0.52, 0.22, 0.55), 0.06))
-        for k in range(6):
-            f = TAU * k / 6 + m.rng.random()
-            ramo(m, p + polar(0.24, f, 0.12), polar(1, f, 0.7), 0.44, mat=COLOR, col=m.var((0.6, 0.3, 0.62), 0.06))
+    elif que == "col":  # a small purple head, purple leaves round it and a ruff of green ones
+        bola(m, p + Z * 0.14, (0.1, 0.09), 8, 5, mat=COLOR, col=m.var((0.52, 0.22, 0.55), 0.06))
+        for k in range(5):
+            f = TAU * k / 5 + m.rng.random()
+            ramo(m, p + polar(0.13, f, 0.16), polar(1, f, 1.2), 0.2, mat=FOLLAJE, col=m.var((1.0, 0.45, 1.0), 0.06))
+            ramo(m, p + polar(0.22, f + 0.6, 0.14), polar(1, f + 0.6, 0.7), 0.3, mat=FOLLAJE, col=m.var((0.7, 1.0, 0.5), 0.08))
     elif que == "acelga":
         for k in range(6):
             f = TAU * k / 6 + m.rng.random()
@@ -2293,7 +2303,7 @@ def bancal(m, eje, ancho=1.0, alto=0.55, cultivos=("lechuga",), filas=2):
             cara([a + Z * (alto + 0.02), b + Z * (alto + 0.02), ib + Z * (alto + 0.02), ia + Z * (alto + 0.02)], TABLA, m.var(MAD_C, 0.03))
     palo(m, [q + Z * (alto * 0.45) for q in borde], 0.045, 5, m.var(MAD_C, 0.03), cerrado=True)
     tubo(m, [a + Z * 0.04 for a, _ in lados], 0.02, LUZ, 3, col=ORO_L)
-    paso = 0.36
+    paso = 0.44
     for i in range(n):
         a, b = eje[i], eje[i + 1]
         d = (b - a).normalized()
@@ -2303,7 +2313,8 @@ def bancal(m, eje, ancho=1.0, alto=0.55, cultivos=("lechuga",), filas=2):
         for k in range(max(1, round((b - a).length / paso))):
             q = a.lerp(b, (k + 0.5) / max(1, round((b - a).length / paso)))
             for f in ([0.0] if w < 0.12 or filas == 1 else [-1.0, 1.0] if filas == 2 and que in ("trepadora", "tomate") else [-1.0, 0.0, 1.0]):
-                cultivo(m, q + l * (w * f) + Z * (alto - 0.05), que)
+                with en_sitio(m, q + l * (w * f) + Z * (alto - 0.05), 0.0, 1.3):  # the sheet draws them big
+                    cultivo(m, (0, 0, 0), que)
 
 
 def arcada_jardin(m, t0, t1, n, alto=3.0, d=0.15):
@@ -2386,11 +2397,11 @@ def r33_huerto(m):
     """S07-R03 — huerto comunitario elevado: three nested curved beds (climbers along the rim, lettuce and tomato, purple
     cabbage), a seedling bed, the tool cupboard, shelves of pots and sacks, the sink, the seedling table, the pergola."""
     # the outer bed along the rim from the back-left round the windows' end, with its climbers on canes
-    bancal(m, [dentro(t, 1.05) for t in range(98, 206, 6)], 1.35, 0.75, ("trepadora", "col", "lechuga", "trepadora", "acelga"))
+    bancal(m, [dentro(t, 1.05) for t in range(98, 206, 6)], 1.35, 0.9, ("trepadora", "col", "lechuga", "trepadora", "acelga"))
     # the middle bed, sweeping from the middle down to the left: lettuce, then tomatoes at its head
-    bancal(m, suave_abierto([Vector(v) for v in ((0.1, 0.5, 0), (-1.0, 0.45, 0), (-2.1, 0.1, 0), (-2.9, -0.6, 0), (-3.4, -1.4, 0))]), 1.25, 0.6, ("tomate", "tomate", "lechuga", "acelga", "lechuga"))
+    bancal(m, suave_abierto([Vector(v) for v in ((0.1, 0.5, 0), (-1.0, 0.45, 0), (-2.1, 0.1, 0), (-2.9, -0.6, 0), (-3.4, -1.4, 0))]), 1.25, 0.75, ("tomate", "col", "lechuga", "tomate", "lechuga"))
     # the front bed along the rail: greens and purple cabbage
-    bancal(m, suave_abierto([Vector(v) for v in ((-2.6, -2.5, 0), (-1.4, -2.15, 0), (-0.1, -2.1, 0), (1.0, -2.45, 0), (1.7, -2.85, 0))]), 1.15, 0.5, ("lechuga", "col", "lechuga", "col", "acelga"))
+    bancal(m, suave_abierto([Vector(v) for v in ((-2.6, -2.5, 0), (-1.4, -2.15, 0), (-0.1, -2.1, 0), (1.0, -2.45, 0), (1.7, -2.85, 0))]), 1.15, 0.65, ("lechuga", "col", "lechuga", "col", "acelga"))
     # the long seedling bed at the back, with its two hoops
     eje = [Vector((-0.3 + 0.33 * i, 2.85 - 0.05 * i, 0)) for i in range(8)]
     bancal(m, eje, 0.95, 0.5, ("lechuga", "acelga"))

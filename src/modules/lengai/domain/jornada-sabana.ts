@@ -13,7 +13,8 @@ import { CAMAS_POR_VIVIENDA, SILLAS_COMEDOR, type Puesto } from "./residencias";
  * - **Entrenamiento**, en las salas del centro de entrenamiento (yoga, meditación, gimnasio, artes marciales y sus discos
  *   y terrazas de práctica).
  * - **Tareas**, en la escuela: sus laboratorios, el invernadero, la biblioteca, el aula, las terrazas y el observatorio.
- * - **Libre**, en los miradores y jardines de los dos edificios.
+ * - **Libre**, en los miradores y jardines de los dos edificios y en las salas de cristal de la Matriz (su salón, los
+ *   talleres, salud, formación, el control de la energía y los invernaderos: sus láminas las dibujan con gente).
  * - **Desayuno, comida y dormir**, en casa (Berón 2026-12-21: «se pueden distribuir entre el maestro y el nuevo edificio
  *   de residencias»): 24 viven en las Residencias Comunitarias, cada uno en su vivienda (la familia de Ducristin, Gallarle y
  *   Neo, junta) y comen en su comedor comunitario; los otros 9, en la residencia de la Matriz Fundacional (la cápsula
@@ -67,6 +68,14 @@ export const AREAS_LIBRE_SABANA: readonly AreaSabana[] = [
   A("velas", "escuela", "velas", 4, "mirar", "la terraza de las velas"),
   A("lucernario", "escuela", "lucernario", 6, "mirar", "la terraza de la biblioteca"),
   A("estudio", "escuela", "estudio", 4, "estudiar", "la terraza de estudio"),
+  // and the Matriz's glass rooms (Berón 2026-12-21: its rooms with people, as its sheets draw them)
+  A("matriz-salon", "matriz", "A-n4", 6, "mirar", "el salón central de la Matriz"),
+  A("matriz-talleres", "matriz", "A-oeste", 4, "laboratorio", "los talleres de la Matriz"),
+  A("matriz-salud", "matriz", "A-este", 3, "laboratorio", "la sala de salud de la Matriz"),
+  A("matriz-formacion", "matriz", "A-biblioteca", 4, "asana", "la sala de formación de la Matriz"),
+  A("matriz-energia", "matriz", "A-control", 3, "mirar", "el control de la energía de la Matriz"),
+  A("matriz-invernadero-oeste", "matriz", "B-n3", 3, "mirar", "el invernadero oeste de la Matriz"),
+  A("matriz-invernadero-este", "matriz", "C-n3", 3, "mirar", "el invernadero este de la Matriz"),
 ];
 export const AREAS_SABANA: readonly AreaSabana[] = [...AREAS_ENTRENO_SABANA, ...AREAS_TAREAS_SABANA, ...AREAS_LIBRE_SABANA];
 export const areaSabana = (id: string): AreaSabana => AREAS_SABANA.find((a) => a.id === id)!;

@@ -10,9 +10,11 @@
 - [x] M1b. Rehecha desde el concepto original (dossier V2.0), sección a sección con la misma vista que la imagen.
 - [ ] M1c. Correcciones de Berón sobre la versión rehecha (tandas 2–5 hechas: PR #294, #296, #298, #302 y la sexta con el entrelazado y el emblema del árbol de agua; falta su revisión).
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
-- [ ] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
-  con el exterior), y el exterior con interiores ficticios. Hoy la Matriz carga sus salas sobre el exterior al entrar. Las
-  entreplantas y galerías nuevas de la Matriz (salón, cápsulas) aún no se pisan (sin escalera en el plano).
+- [x] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
+  con el exterior), y el exterior con interiores ficticios. Hecho en la Matriz: sus 9 salas de cristal son escenas aparte
+  (`matriz-<sala>.glb.gz`, modo `salas`; «Entrar» en el suelo de cada sala) con galerías y escaleras que se pisan
+  (`SalaInterior.piso`) y la gente de su jornada dentro (`SalaInterior.origen`; en el tiempo libre van al salón, talleres,
+  salud, formación, energía e invernaderos). Falta: lo mismo en el centro, la escuela y las Residencias si se quiere.
 - [ ] M2. Respuestas de Berón: subir por ascensor en el tronco además de los caracoles; N1/N2 como comedor y dormitorios de los humanos (cierra H2). Hecho de momento: 9 camas en la cápsula C (residencia) y 12 sillas en la B (cocina); los otros 24, en las Residencias.
 - [ ] M3. Fase 4, sala por sala con su lámina: cocina (cápsula colgante B), residencia (C), invernaderos, talleres y salud (cápsulas junto al salón), salón con el árbol de luz (S06), biblioteca y control de la energía (cápsulas altas), captadores.
 - [ ] M4. Fase 5: noche y bioluminiscencia (S15), animales y personas como en la imagen, peso (12 + 14 MB) y niveles de detalle.
@@ -27,8 +29,9 @@
 
 - [x] CV1. Exterior (10 vueltas contra la imagen base y las vistas), 14 salas en escena aparte (4–5 vueltas cada una), subida andando a N2–N4, sitio en la sabana.
 - [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
-- [ ] CV3. Cargar la escena interior al entrar en el árbol (cargador común de escena aparte para todos los edificios) y pintar los interiores ficticios del exterior. 2026-12-21: hecho el cargador común (`salas-interiores.ts`, `escena-interior.ts`) y `exportar` en `convivencia_salas.py` (14 GLB con cristal y sabana); las puertas de SAB-005 son provisionales (9 en la cubierta del árbol central, 3 en el domo este, un jardín en cada árbol lateral) y sus salas aún no tienen muebles que paren (`obstaculos`). Faltan los interiores ficticios del exterior. La Matriz sigue con su interior en la misma escena (pasarla a salas sueltas).
+- [x] CV3. Se entra a las 14 salas por puertas en las salas encendidas del exterior (cargador común `salas-interiores.ts`, hilo de las Residencias); los muebles paran (`-- obstaculos` → `convivencia-obstaculos.ts`). Falta: los interiores pintados (panorama) tras los cristales del exterior. 2026-12-21: hecho el cargador común (`salas-interiores.ts`, `escena-interior.ts`) y `exportar` en `convivencia_salas.py` (14 GLB con cristal y sabana); las puertas de SAB-005 son provisionales (9 en la cubierta del árbol central, 3 en el domo este, un jardín en cada árbol lateral) y sus salas aún no tienen muebles que paren (`obstaculos`). Faltan los interiores ficticios del exterior. La Matriz sigue con su interior en la misma escena (pasarla a salas sueltas).
 - [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [x] CV6. Segunda tanda (Berón 2026-12-22): hasta 10 vueltas por plano de cada lámina (nueve planos por sala) y cinco más del exterior; lo que aún difiere, plano por plano, en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
 - [ ] CV5. Correcciones de Berón sección por sección.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))

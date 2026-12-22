@@ -30,6 +30,14 @@ describe("la jornada de los humanos en la sabana (Berón 2026-12-20)", () => {
     }
   });
 
+  it("en las salas de cristal de la Matriz, cada uno está dentro del cristal (no en el balcón)", () => {
+    for (const a of AREAS_SABANA.filter((x) => x.edificio === "matriz")) {
+      const p = EDIFICIO_MATRIZ.plano.pisos.find((q) => q.id === a.piso)!;
+      expect(p.dentro, a.id).toBeDefined();
+      for (const q of CAMINOS.matriz.plazas(a.piso, a.aforo)) expect(Math.hypot(q.bx - p.bx, q.by - p.by), a.id).toBeLessThan(p.dentro! - 0.5);
+    }
+  });
+
   it("cada humano, cada día y en cada actividad de su día, tiene su sitio, y nadie comparte el mismo", () => {
     for (let dia = 0; dia < 10; dia++)
       for (const [, act] of WORKDAY) {

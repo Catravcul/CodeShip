@@ -348,9 +348,12 @@ entre los tallos a −18° y la escalera sube por dentro del tronco (r 10,5–14
 46 m de alto, árbol de luz de 40 m. La cascada cae blanca por fuera del tronco (a 26 m del eje) a cuatro estanques que bajan
 hasta el lago a 160 m (llano de 170 m), con cantos rodados. **Interiores**: desde fuera, cada sala de cristal (salón, cuatro
 cápsulas, dos invernaderos, dos colgantes) es una cáscara dentro del cristal que pinta el panorama de la sala tomado en
-Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Al entrar en el árbol
-(`EdificioArbol.dentro`: en sus cubiertas, puentes o escaleras, o en el hueco de A) se carga `matriz-fundacional-interior.glb.gz`
-(3,9 MB) y las cáscaras desaparecen. Pesa 17 + 17 MB por fuera.
+Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Cada sala es una
+**escena aparte** (cargador común `escena-interior.ts`, registro `salas-interiores.ts`): en el suelo de una sala, el botón
+«Entrar» la abre (`matriz-<sala>.glb.gz`, ~2 MB: la sala con su cristal, la madera de su árbol que la cruza y la sabana
+pintada alrededor; modo `salas` de `matriz_fundacional.py`, centrada y con el suelo a 0). Dentro se anda con el plano del
+edificio llevado a la sala (`SalaInterior.piso`): galerías y escaleras se pisan; el hueco de la escalera de abajo y lo que
+pasa del techo, pared. Pesa 17 + 17 MB por fuera.
 
 **Sexta tanda: entrelazado, troncos rectos y el árbol de agua del diseño (2026-12-21).** Berón: «al central le falta
 riqueza, en el original veo un entrelazado de muchas maderas de modo que casi oculta por completo su agua interior, y los
@@ -381,6 +384,10 @@ bajas; energía con venas de luz azul por la bóveda y consolas. **Colgantes** (
 finos dentro del cristal, techo de nervios de madera miel con aro de luz; la cocina con mostrador de producto y bancales de
 verdura; la residencia con camas de ropa blanca y madera clara. **Invernaderos** (S05 «producción ligera»): bancal elevado
 redondo alrededor del tronco y plantas de hoja grande junto al cristal. Comparaciones: `capturas/matriz/interiores/`.
+Las **galerías se pisan** (`GALERIAS`, pisos `<sala>-galeria` del plano): la del salón por un caracol entre dos pilares
+(`ESCALERA_SALON`, 234°), la de cada cápsula por su escalera curva junto al cristal; su losa deja el hueco de la escalera
+(`corte`; en las cápsulas, el complemento de su media vuelta). La madera de las salas es `calida`: en el juego brilla con la
+luz cálida de las lámparas. Las puertas de cristal abren todos los paños que tocan 3 m a cada lado del puente.
 
 ## Las Residencias Comunitarias, el cuarto edificio-árbol (2026-12-21)
 
@@ -483,10 +490,15 @@ aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10
   huecos alineados hasta el lago); pilares vivos en Y con arcos, faroles, banderas violetas y lianas.
 - **Andar**: del suelo a N2 (la plaza), de N2 a N3 y de N3 a N4 por tres escaleras rectas (`ESCALERAS`, sendas del plano).
   El sitio, (-150, -300), al suroeste del centro; `domain/convivencia.ts`, sitios del Mapa `convivencia:entrada|plaza|agua|oeste|salas|n3|pabellon`.
-- **Salas** (interior): una cáscara común (óvalo con cuello a la puerta, postes en Y con musgo, ventanas en arco, nichos,
-  suelo de tarima con flor, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura, cerámica, música, danza,
-  teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín sensorial. Se pintan con
-  los encuadres de la lámina (iso, planta, techo). Aún no se cargan en el juego (falta el cargador de escena interior).
+- **Salas** (interior): una cáscara común (planta en huevo, más ancha del lado de las ventanas, con hombros curvos hacia
+  el cuello de la puerta; postes como troncos en Y con musgo, ventanas de dos ojivas y tres círculos, nichos hundidos con
+  línea de luz, tarima con flor de líneas doradas, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura,
+  cerámica, música, danza, teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín
+  sensorial. Se pintan los nueve planos de cada lámina con su misma cámara (iso, planta, techo, suelo, estructura y las
+  cuatro paredes). Se entra por el cargador común de salas; los muebles paran y dejan paso hasta el fondo (prueba).
+- **Segunda tanda** (Berón 2026-12-22, hasta 10 vueltas por plano): cáscara rehecha (14 vueltas), muebles a la escala
+  gruesa de las láminas, jardines con sendero, río e isla de flores; exterior con luz cálida, cúpula volcada hacia
+  delante, árbol de agua cian y troncos con cintura.
 - Revisión: rondas y lo que aún difiere en [convivencia-revision.md](../edificios-arbol/convivencia-revision.md).
 
 ## Los humanos y su jornada (2026-12-20)

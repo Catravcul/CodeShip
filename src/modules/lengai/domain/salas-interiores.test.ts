@@ -7,8 +7,8 @@ import { EDIFICIO_RESIDENCIAS } from "./residencias";
 import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
-  it("tiene las tres de las Residencias y las catorce del Centro de Convivencia, cada una con su modelo", () => {
-    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("residencias:")).map((s) => s.id)).toEqual(["residencias:dormitorio", "residencias:comedor", "residencias:huerto"]);
+  it("tiene las siete de las Residencias y las catorce del Centro de Convivencia, cada una con su modelo", () => {
+    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("residencias:")).map((s) => s.id.slice(12))).toEqual(["vivienda", "dormitorio", "cocina", "salon", "bano", "comedor", "huerto"]);
     expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(14);
     expect(new Set(SALAS_INTERIORES.map((s) => s.id)).size).toBe(SALAS_INTERIORES.length);
     for (const s of SALAS_INTERIORES) expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
@@ -32,8 +32,8 @@ describe("las salas interiores, escena aparte", () => {
     expect(sueloSala(pintura, 0, 4.2)).toBeUndefined();
   });
 
-  it("en las salas del Centro de Convivencia los muebles paran, pero desde la puerta se llega al fondo de la sala", () => {
-    for (const s of SALAS_INTERIORES.filter((q) => q.id.startsWith("convivencia:"))) {
+  it("en las salas del Centro de Convivencia y las de las Residencias los muebles paran, pero desde la puerta se llega al fondo", () => {
+    for (const s of SALAS_INTERIORES.filter((q) => q.id.startsWith("convivencia:") || (q.id.startsWith("residencias:") && q.id !== "residencias:comedor"))) {
       expect(s.obstaculos.length, s.id).toBeGreaterThan(20);
       const paso = 0.25;
       const libre = (i: number, j: number) => libreEnSala(s, i * paso, j * paso, 0.05);
@@ -55,22 +55,24 @@ describe("las salas interiores, escena aparte", () => {
       }
       // the full rooms (dining, tasting) leave pockets between chairs: enough that most of the floor and the far end are reached
       expect(visto.size / total, s.id).toBeGreaterThan(0.35);
-      expect(Math.min(...[...visto].map((k) => Number(k.split(",")[0]) * paso)), s.id).toBeLessThan(-3.5);
+      // and the far side: past the middle, away from the door
+      const lejos = Math.max(...[...visto].map((k) => { const [i, j] = k.split(",").map(Number); return -((i! * paso - s.llegada.x) * s.llegada.x + (j! * paso - s.llegada.y) * s.llegada.y) / Math.hypot(s.llegada.x, s.llegada.y); }));
+      expect(lejos, s.id).toBeGreaterThan(Math.hypot(s.llegada.x, s.llegada.y) + (s.id.startsWith("convivencia:") ? 3.5 : 1.5));
     }
   });
 
   it("la cúpula baja hacia la pared; la cámara se queda dentro", () => {
-    const d = salaInterior("residencias:dormitorio")!;
-    expect(techoSala(d, 0, 0)).toBeCloseTo(5, 5);
-    expect(techoSala(d, 5.5, 0)).toBeLessThan(3.5);
-    const c = camaraEnSala(d, { x: 0, y: -5, z: 1.6 }, { x: 0, y: -8.5, z: 2.4 });
-    expect(Math.hypot(c.x, c.y)).toBeLessThanOrEqual(6.2);
+    const d = salaInterior("residencias:huerto")!;
+    expect(techoSala(d, 0, 0)).toBeCloseTo(8.4, 5);
+    expect(techoSala(d, 7.6, 0)).toBeLessThan(3.5);
+    const c = camaraEnSala(d, { x: 0, y: -6, z: 1.6 }, { x: 0, y: -10, z: 2.4 });
+    expect(Math.hypot(c.x, c.y)).toBeLessThanOrEqual(7.6);
     expect(c.z).toBeLessThan(techoSala(d, c.x, c.y));
   });
 
   it("cada sala tiene su puerta fuera, en un suelo que se pisa", () => {
     for (const s of SALAS_INTERIORES) expect(PUERTAS_SALAS.some((p) => p.sala === s.id), s.id).toBe(true);
-    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio")).toHaveLength(24);
+    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(24);
     for (const p of PUERTAS_SALAS) {
       const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : p.sala.startsWith("matriz:") ? EDIFICIO_MATRIZ : EDIFICIO_CONVIVENCIA;
       const h = e.piso(p.x, p.z, p.y);

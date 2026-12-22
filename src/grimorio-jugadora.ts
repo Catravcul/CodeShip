@@ -236,6 +236,11 @@ export class GrimorioJugadora {
     this.e = e;
   }
 
+  /** The same place drawn by another scene (a room entered as a scene apart): the effects go with her, same entorno. */
+  enEscena(scene: THREE.Object3D): void {
+    if (this.capa.parent !== scene) scene.add(this.capa);
+  }
+
   /** T54: su figura para el Cambio de forma, si la escena de ahora la tiene (la sabana no: va en primera persona). */
   private get fig(): FormaFigura | undefined {
     return this.e.figura ? this.formaFig : undefined;

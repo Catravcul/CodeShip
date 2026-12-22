@@ -24,6 +24,7 @@ export class EscenaInterior {
   /** For the live checks: which room is on, and its meshes. */
   cargada = false;
   mallas = 0;
+  private pedidas = 0;
 
   constructor() {
     this.scene.name = "interior";
@@ -40,13 +41,14 @@ export class EscenaInterior {
   async abrir(s: SalaInterior): Promise<void> {
     if (this.sala === s) return;
     this.sala = s;
+    const vez = ++this.pedidas; // A, B, then A again: only the last asking puts its model on
     this.quitar();
     if (typeof document === "undefined") return;
     try {
       const r = await fetch(`${import.meta.env.BASE_URL}modelos/${s.glb}.glb.gz`);
       if (!r.ok) throw new Error(`${r.status} ${s.glb}`);
       const m = (await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "")).scene;
-      if (this.sala !== s) return dispose(m); // another room was asked for meanwhile
+      if (this.pedidas !== vez) return dispose(m); // another room was asked for meanwhile
       m.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
@@ -60,7 +62,7 @@ export class EscenaInterior {
       this.cargada = true;
     } catch (err: unknown) {
       console.warn(`${s.glb}: no se pudo cargar la sala`, err);
-      if (this.sala === s) this.sala = undefined; // the next «Entrar» tries again
+      if (this.pedidas === vez) this.sala = undefined; // the next «Entrar» tries again
     }
   }
 

@@ -1,15 +1,16 @@
 // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { ASIENTOS_MATRIZ, CAMAS_MATRIZ } from "../data/matriz-plano";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
 import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
-  it("tiene las ocho de las Residencias y las catorce del Centro de Convivencia, cada una con su modelo", () => {
+  it("tiene las ocho de las Residencias y las quince del Centro de Convivencia, cada una con su modelo", () => {
     expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("residencias:")).map((s) => s.id.slice(12))).toEqual(["vivienda", "dormitorio", "cocina", "salon", "bano", "comedor", "huerto", "crianza"]);
-    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(14);
+    expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(15);
     expect(new Set(SALAS_INTERIORES.map((s) => s.id)).size).toBe(SALAS_INTERIORES.length);
     for (const s of SALAS_INTERIORES) expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
   });
@@ -106,11 +107,25 @@ describe("las salas interiores, escena aparte", () => {
       const o = s.origen!;
       const q = EDIFICIO_MATRIZ.aEscena(o.bx + 2, o.by + 3);
       const p = enSala(s, q.x, o.z + 1, q.z)!;
-      expect([p.x, p.y, p.z].map((v) => +v.toFixed(6))).toEqual([2, 1, -3]);
+      const k = o.ancha ?? 1; // (a hall drawn wider than its pod: its people, that much farther from its middle)
+      expect([p.x, p.y, p.z].map((v) => +v.toFixed(6))).toEqual([2 * k, 1, -3 * k]);
       const b = deSala(s, p.x, p.y, p.z)!;
       expect(Math.hypot(b.x - q.x, b.z - q.z) + Math.abs(b.y - o.z - 1)).toBeLessThan(1e-9);
       expect(dentroDeSala(s, p), s.id).toBe(true);
       expect(dentroDeSala(s, { ...p, y: -20 }), s.id).toBe(false);
+    }
+    // The hanging pods' rooms are wide halls apart: a flat floor, their furniture as obstacles, their people farther out.
+    for (const id of ["matriz:B-n2", "matriz:C-n2"]) {
+      const s = m.find((x) => x.id === id)!;
+      expect(s.piso, id).toBeUndefined();
+      expect(s.origen!.ancha, id).toBeGreaterThan(1);
+      expect(s.obstaculos.length, id).toBeGreaterThan(20);
+      // The pod's beds and chairs are the hall's: from where one gets on each, moved to the hall, nothing stops her.
+      for (const c of [...CAMAS_MATRIZ, ...ASIENTOS_MATRIZ].filter((x) => `matriz:${x.piso}` === id)) {
+        const q = EDIFICIO_MATRIZ.aEscena(c.ax, c.ay);
+        const p = enSala(s, q.x, c.z, q.z)!;
+        expect(libreEnSala(s, p.x, -p.z), `${id} ${c.bx},${c.by}`).toBe(true);
+      }
     }
   });
 });

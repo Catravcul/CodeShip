@@ -1,5 +1,6 @@
 import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
+import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import type { EdificioArbol } from "./edificio-arbol";
@@ -56,9 +57,10 @@ export interface SalaInterior {
   readonly piso?: (x: number, y: number, pies: number) => number | undefined;
   /**
    * A room cut from its building's own model: where its middle and floor are in that building's plan. The humans there
-   * on their jornada are then seen in it (each where they are, moved to the room).
+   * on their jornada are then seen in it (each where they are, moved to the room). `ancha`: a room drawn wider than
+   * its place in the building has its things, and so its people, that many times as far from its middle.
    */
-  readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number };
+  readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number; readonly ancha?: number };
 }
 
 /**
@@ -168,7 +170,7 @@ const CRIANZA = residencia("crianza", {
 });
 const SALAS_RESIDENCIAS = [VIVIENDA, DORMITORIO, COCINA, SALON, BANO, COMEDOR, HUERTO, CRIANZA];
 
-// ── The Centro de Convivencia's fourteen (tools/blender/convivencia_salas.py: one shell, the door to +x) ─────────────
+// ── The Centro de Convivencia's fifteen (tools/blender/convivencia_salas.py: one shell, the door to +x) ─────────────
 const OVALO = { a: 6.1, b: 4.1, grosor: 0.35, cuello: 6.1 + 1.8, medio: 1.2, alto: 4.1 };
 const CONVIVENCIA: readonly (readonly [string, string, string, "sala" | "jardin"])[] = [
   ["S04-R01", "El taller de pintura", "Caballetes, lienzos y estantes de botes de color", "sala"],
@@ -185,6 +187,7 @@ const CONVIVENCIA: readonly (readonly [string, string, string, "sala" | "jardin"
   ["S06-R03", "La sala de degustación", "El mostrador de frutas y la vitrina", "sala"],
   ["S07-R01", "El jardín", "La terraza de jardineras con su pérgola y sus faroles", "jardin"],
   ["S07-R02", "El jardín sensorial", "Jardineras de aromas y texturas", "jardin"],
+  ["S07-R03", "El huerto comunitario", "Bancales elevados de verdura, el semillero y el armario de herramientas", "jardin"],
 ];
 const SALAS_CONVIVENCIA: readonly SalaInterior[] = CONVIVENCIA.map(([id, nombre, desc, tipo]) => ({
   id: `convivencia:${id}`,
@@ -246,6 +249,24 @@ const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, 
       }
     }
   const [nombre, desc, lamina] = MATRIZ[id]!;
+  // The hanging pods' rooms are wide halls of their own (S11 N1, N2): a flat floor, their furniture as obstacles, and
+  // one arrives at the sheet's view.
+  const aparte = SALAS_APARTE_MATRIZ[id];
+  if (aparte)
+    return {
+      id: `matriz:${id}`,
+      edificio: "Matriz Fundacional",
+      nombre,
+      desc,
+      lamina,
+      glb: `matriz-${id}`,
+      forma: { tipo: "redonda", r: aparte.r },
+      obstaculos: aparte.paran.map(([x, y, r_]) => ({ x, y, r: r_ })),
+      alto: aparte.alto,
+      cupula: false,
+      llegada: { x: aparte.llegada[0], y: aparte.llegada[1], mira: { x: aparte.mira[0], y: aparte.mira[1] } },
+      origen: { edificio: EDIFICIO_MATRIZ, bx: cx, by: cy, z: z0, ancha: aparte.ancha },
+    };
   return {
     id: `matriz:${id}`,
     edificio: "Matriz Fundacional",
@@ -283,14 +304,16 @@ export function enSala(s: SalaInterior, x: number, y: number, z: number): { x: n
   const o = s.origen;
   if (!o) return undefined;
   const p = o.edificio.aPlano(x, z);
-  return { x: p.bx - o.bx, y: y - o.z, z: -(p.by - o.by) };
+  const k = o.ancha ?? 1;
+  return { x: (p.bx - o.bx) * k, y: y - o.z, z: -(p.by - o.by) * k };
 }
 
 /** And back: a point of the room in the exterior scene. */
 export function deSala(s: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined {
   const o = s.origen;
   if (!o) return undefined;
-  const q = o.edificio.aEscena(o.bx + x, o.by - z);
+  const k = o.ancha ?? 1;
+  const q = o.edificio.aEscena(o.bx + x / k, o.by - z / k);
   return { x: q.x, y: y + o.z, z: q.z };
 }
 
@@ -362,7 +385,7 @@ function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, 
  * more) to N1's; the dining deck round the great tree to S14; a spot by the rim of the other decks to the kitchen (N3),
  * the lounge (N4) and the bathroom (N5); the two greenhouses to S06; the upbringing pod to S15. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
  * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
- * by the east glass dome, tasting in the west kiosk — and a garden on each side tree. Matriz: each glass room's floor.
+ * by the east glass dome, tasting in the west kiosk — a garden on each side tree and the vegetable garden on the east tree's upper deck. Matriz: each glass room's floor.
  */
 export const PUERTAS_SALAS: readonly PuertaSala[] = [
   ...EDIFICIO_RESIDENCIAS.plano.pisos
@@ -385,6 +408,7 @@ export const PUERTAS_SALAS: readonly PuertaSala[] = [
   puerta(SALAS_CONVIVENCIA[11]!.id, EDIFICIO_CONVIVENCIA, "kiosco", 0, [0, 1, 2], 2.4, true),
   puerta(SALAS_CONVIVENCIA[12]!.id, EDIFICIO_CONVIVENCIA, "oeste", 90, [5, 4, 6, 3], 1.8),
   puerta(SALAS_CONVIVENCIA[13]!.id, EDIFICIO_CONVIVENCIA, "este", 90, [5, 4, 6, 3], 1.8),
+  puerta(SALAS_CONVIVENCIA[14]!.id, EDIFICIO_CONVIVENCIA, "este-3", 90, [4, 3, 5, 2], 1.8),
   // The Matriz: anywhere on a glass room's floor (its painted inside is seen from it).
   ...SALAS_MATRIZ.map((s, i) => {
     const k = s.id.slice(7);

@@ -48,7 +48,8 @@ puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cám
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
-los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`).
+los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
+en el edificio, se hace aparte y más ancha con `origen.ancha` (las colgantes de la Matriz, `sala_colgante`).
 
 ## El bucle de revisión (Berón, 2026-12-21)
 
@@ -141,4 +142,4 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Centro de formación intelectual (la escuela) | Sabana | `tools/blender/centro_intelectual.py` |
 | Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
-| Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (14 salas) |
+| Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (15 salas) |

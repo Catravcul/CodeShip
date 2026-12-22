@@ -12,8 +12,9 @@
 - [x] M7. Berón 2026-12-22: bucle por VISTA de cada lámina (hasta 10 vueltas: modelar, pintar con el mismo ángulo, apuntar
   todos los arreglos, arreglar, volver a mirar). Hecho en las 16 vistas de la Matriz; lo que aún difiere en cada una, en
   [edificios-arbol/matriz-revision.md](edificios-arbol/matriz-revision.md). 2026-12-22.
-- [ ] M8. Lo que queda de M7 tras la revisión de Berón: gente en las vistas de las salas, pilares-árbol con tracería como
-  S11, cúpula del salón más baja como S06, colgantes a la escala de la lámina, cristal más oscuro por fuera.
+- [ ] M8. Lo que queda de M7 tras la revisión de Berón: gente en las vistas de las salas, cúpula del salón más baja como
+  S06, cristal más oscuro por fuera, madera con veta y luz en los pilares. Hecho el 2026-12-22 (segunda tanda): las
+  colgantes a la escala de la lámina (salas aparte, 10 vueltas) y los pilares-árbol con abanico como S11.
 - [ ] M5. Interiores pintados en los otros edificios-árbol (centro, escuela, residencias): hoy solo la Matriz.
 - [x] M6. Berón 2026-12-21: el interior de cada edificio-árbol como escena aparte con exterior ficticio (sin coherencia
   con el exterior), y el exterior con interiores ficticios. Hecho en la Matriz: sus 9 salas de cristal son escenas aparte
@@ -40,7 +41,8 @@
 ## CV. El Centro de Convivencia, SAB-005 (Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#el-centro-de-convivencia-el-quinto-edificio-árbol-2026-12-21))
 
 - [x] CV1. Exterior (10 vueltas contra la imagen base y las vistas), 14 salas en escena aparte (4–5 vueltas cada una), subida andando a N2–N4, sitio en la sabana.
-- [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
+- [x] CV2. Las tres láminas que faltaban llegaron el 2026-12-22 y están modeladas: huerto S07-R03 (sala 15, se entra desde `este-3`), puente tipo S08 (en los dos puentes) y cubierta tipo S09 (en el quiosco). Tercera tanda en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [ ] CV7. Llevar la cubierta tipo S09 al pabellón de N4 y a las cúpulas laterales si Berón lo quiere (la imagen base las dibuja de otro modo); detalles de S08/S09 (uniones, canalón, conectores) sin modelar.
 - [x] CV3. Se entra a las 14 salas por puertas en las salas encendidas del exterior (cargador común `salas-interiores.ts`, hilo de las Residencias); los muebles paran (`-- obstaculos` → `convivencia-obstaculos.ts`). Falta: los interiores pintados (panorama) tras los cristales del exterior. 2026-12-21: hecho el cargador común (`salas-interiores.ts`, `escena-interior.ts`) y `exportar` en `convivencia_salas.py` (14 GLB con cristal y sabana); las puertas de SAB-005 son provisionales (9 en la cubierta del árbol central, 3 en el domo este, un jardín en cada árbol lateral) y sus salas aún no tienen muebles que paren (`obstaculos`). Faltan los interiores ficticios del exterior. La Matriz sigue con su interior en la misma escena (pasarla a salas sueltas).
 - [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
 - [x] CV6. Segunda tanda (Berón 2026-12-22): hasta 10 vueltas por plano de cada lámina (nueve planos por sala) y cinco más del exterior; lo que aún difiere, plano por plano, en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).

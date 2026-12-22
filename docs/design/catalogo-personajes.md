@@ -382,4 +382,26 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Queda:** el jersey blanco de cuello alto y manga larga bajo el uniforme; la coleta alta en lugar del moño; las
   mangas no deben ir abullonadas.
 
+### Doménica — primera versión (2026-12-22)
+
+- **Lleva:** piel morena, ojos anaranjados, melena lavanda larga y ondulada con raya al medio, chaqueta verde y
+  pantalón oscuro.
+- **De dónde sale:** de su retrato dibujado (src/assets/domenica-face.webp) y de docs/design/personajes.md.
+- **Supuesto:** todo el cuerpo y la ropa por debajo del cuello.
+- **Queda:** el piercing de la nariz y los pendientes; el top verde en lugar de la chaqueta; las cejas gruesas.
+
+### Nevaeh — primera versión (2026-12-22)
+
+- **Lleva:** piel muy clara, ojos castaños, labios morados, pelo azul marino largo y liso, bolero morado sobre blusa
+  blanca, pantalón celeste y botas azul marino.
+- **De dónde sale:** de la lámina magnate2.jpg (carpeta del proyecto).
+- **Queda:** el corte hime (flequillo recto y melena a la altura de la barbilla con mechones largos); el corsé granate
+  con ribete dorado; los bombachos y las mangas abullonadas; la figura de reloj de arena; las botas altas.
+
+### Panterilia — primera versión (2026-12-22)
+
+- **Lleva:** mujer delgada de unos 42 años, melena leonada larga, ojos ámbar, chaqueta y pantalón verde oliva.
+- **De dónde sale:** de su ficha escrita (docs/cold-sanctuary/personajes/panterilia.md); no hay foto ni dibujo.
+- **Supuesto:** la cara entera.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

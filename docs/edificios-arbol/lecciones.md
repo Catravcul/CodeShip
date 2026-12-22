@@ -167,6 +167,23 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 | Un pase largo mezcló versiones del código | Cada sala lee el script al arrancar y se parcheó a mitad del lote | Tras el último parche, un pase entero nuevo antes de la revisión final |
 | El exterior salía lavado al subir la luz del cielo | El mundo ilumina todo por igual | Película transparente sobre blanco, mundo cálido y bajo, y el sol fuerte y cálido |
 
+## Láminas de pieza tipo: puente y cubierta (el Centro de Convivencia, 2026-12-22)
+
+- Una lámina de «pieza tipo» (S08 puente, S09 cubierta) se modela como una función con parámetros (`puente_tipo`,
+  `cubierta_tipo`) y un grupo aparte solo para pintarla (`TIPOS`, fuera del modelo del juego); el edificio llama a la misma
+  función con sus medidas. Así la revisión contra la lámina y el edificio no se separan.
+- Sus vistas son ortográficas con los metros que abarca el recorte (último número de `VISTAS`). La vista desde abajo
+  necesita la cámara volteada y esconder el suelo del estudio, o solo se ve el suelo.
+- Un alzado de extremo de una pieza larga se pinta cortando una rebanada (`clip_start`/`clip_end`); lo que cruce el
+  corte se ve seccionado, así que la rebanada debe abarcar la pila entera.
+- La membrana con material de vidrio se transparenta sobre fondo blanco y deja ver la estructura: los pétalos van con
+  color liso. Un pétalo necesita su ancho en metros sobre el disco, no un ángulo fijo, o se monta con el vecino cerca
+  del cubo.
+- En el puente, los arcos de la lámina bajan casi hasta el suelo (flecha de unas tres cuartas partes de la altura) y hay
+  media pila en cada rellano: con arcos rebajados parece una pasarela.
+- Una sala nueva con sus muebles contra el borde mira al centro con `hacia_centro(p)`; sumar π enseña la espalda.
+- Los ayudantes que cambian de carpeta (`cd` al repositorio) necesitan la carpeta de salida absoluta.
+
 ## Peso y publicación
 
 - Un solo archivo pesaba 20 MB. Ahora son dos: lo que se ve al llegar (9 MB) y el detalle de cerca (14 MB), que usa los

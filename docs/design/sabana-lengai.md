@@ -531,8 +531,8 @@ Capturas: project-files/capturas/residencias/tanda3/.
 ## El Centro de Convivencia, el quinto edificio-árbol (2026-12-21)
 
 Berón mandó el dossier SAB-005 V1.1 y luego las láminas (en `docs/design/referencias/convivencia/`: `original.jpg` es la imagen base
-aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10–S16). Faltan S07-R03 (huerto), S08 (puentes) y S09
-(cubiertas y energía).
+aprobada y manda; `vistas.jpg`, S01–S04, las 15 salas S04-R01 … S07-R03, S08 puentes, S09 cubiertas y S10–S16). El huerto
+S07-R03, el puente tipo S08 y la cubierta tipo S09 llegaron el 2026-12-22 (tercera tanda).
 
 - **Dos escenas** («son mundos aparte»): el exterior (`tools/blender/centro_convivencia.py`) y las salas (`tools/blender/convivencia_salas.py`),
   que no tienen que encajar.

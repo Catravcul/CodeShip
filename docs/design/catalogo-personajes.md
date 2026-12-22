@@ -59,7 +59,7 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Josedrilo | pue-2/outputs/Josedrilo_cola_volumen.blend | 6,8 MB | el más reciente; existe también Josedrilo_recogido.blend |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | tengo-en-blender-un-proyecto-para/outputs/Goluis_biblioteca_detalle.blend | 9,7 MB | |
-| Lale | tengo-en-blender-un-proyecto-para-2/outputs/Lale_rostro_actualizado.blend | sin reemplazar | no lleva ropa y su pelo (3,1 millones de vértices) da un glb de 207 MB, por encima del límite de 100 MB de GitHub |
+| Lale | tengo-en-blender-un-proyecto-para-2/outputs/Lale_ligera_con_ropa.blend | 28 MB | hecho a partir de Lale_rostro_actualizado.blend (que no se toca): se queda una fibra de pelo de cada diez, porque el original da un glb de 207 MB y GitHub admite 100, y lleva la ropa del modelo anterior, porque la copia no tenía |
 
 ## Fichas
 

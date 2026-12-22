@@ -510,8 +510,9 @@ N1–N5, en [referencias/residencias](referencias/residencias/)). Cada vista de 
 | `bano`: lavabo doble, ducha de cristal, bañera exenta, flor de luz | N5 | 9 | A02-N2 y A03-N1 |
 | `comedor` | S14 | (tanda 2) | A01-N1 |
 | `huerto`: rehecho como el corte de S06 (plataforma sobre el árbol, árbol en Y que vierte su copa al depósito, 8 zonas) | S06 | 6 | los dos invernaderos |
+| `crianza`: cúpula baja de 24 × 20 m sobre planta de cuatro lóbulos, árbol de agua en el núcleo (7), seis zonas en óvalos de bordillo dorado (alcobas con dosel, juego con casita del árbol, puente y tobogán, estudio con globos de luz, talleres con cristales morados, salud con burbuja de cristal, convivencia con pecera, nido, percha y cueva), galería sobre arcos | S15 (vista general, corte, planta y las cuatro zonas) | 6 | la cápsula de crianza |
 
-Las funciones de S05 (salón, cocina, baño comunes) quedan en N3–N5 y S14; S15 (crianza) es la sala que falta. Las salas de
+Las funciones de S05 (salón, cocina, baño comunes) quedan en N3–N5 y S14. Las salas de
 hojas (huerto) se pintan en Cycles (`CYCLES_SALA`, ~8 s la vista en vez de ~10 min en EEVEE por software).
 `-- obstaculos <ts>` deja en `data/residencias-obstaculos.ts` las celdas de 0,2 m donde algo se alza entre la rodilla y la
 cabeza, y la llegada de cada sala (junto a su puerta); la prueba exige que desde ella se llegue al otro lado de la sala. Por eso

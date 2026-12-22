@@ -31,7 +31,9 @@ Hecho por vueltas (talleres: 8 en el corte, 5 en la franja; las otras tres, 3 ca
   grandes a los lados.
 - Formación (N5): suelo de aros de luz, mostradores de madera a los lados, pantalla ante los arcos; el poste de la
   escalera de abajo se queda en un remate bajo.
-- Energía (N7): la tracería de los arcos es luz azul; pantallas azules en la galería.
+- Energía (N7, 5 vueltas): la tracería de los arcos es luz azul; pantallas azules en la galería; abanicos de luz de
+  cinco venas por la bóveda. Su vista mira desde un lado, a través de los pilares-árbol, hacia la escalera de la galería y
+  la bóveda, con el cielo azul tras el cristal, como la franja.
 
 Aún difiere:
 
@@ -39,14 +41,18 @@ Aún difiere:
 - La cápsula mide 38 m; la lámina dibuja muebles y personas como para una de unos 26. Los muebles quedan pequeños.
 - Los pilares de S11 son más macizos, con bóvedas de abanico; los nuestros, arcos apuntados con tracería.
 - S11 de talleres tiene suelo de piedra clara; el nuestro es de madera (S05).
-- S11 de energía mira hacia bóvedas azules y una escalera de oro que aquí queda fuera del cuadro.
+- S11 de energía: la escalera es una rampa ancha de oro con baranda de cristal que barre el cuadro; aquí, una escalera
+  recta de madera miel. Las bóvedas de la lámina son abanicos macizos de luz; aquí, venas sobre el cristal.
 - Menos plantas colgando bajo la galería que en S05.
 
 ## Salón (S06)
 
-Vistas: `salon-corte` (corte por el centro) y `salon-arbol` (el «árbol luminoso», desde el suelo).
+Vistas: `salon-corte` (corte por el centro) y `salon-arbol` (el «árbol luminoso», desde el borde interior de la galería:
+el árbol contra la cúpula azul, la galería del fondo cruzando tras el tronco, sus pilares a los lados y la baranda del
+estanque abajo).
 
-Hecho (3 vueltas): el corte sobre papel con cielo azul; árbol de agua más fino, con la columna de agua azul a la vista y
+Hecho (3 vueltas el corte, 5 la vista): la vista dejó de mirar desde el suelo hacia arriba (salía un aro de galería y el
+árbol blanco sobre cristal pálido) y lleva cielo azul tras la cúpula (`CIELO_DE`); pilares-árbol más dorados (`ORO_MIEL`); el corte sobre papel con cielo azul; árbol de agua más fino, con la columna de agua azul a la vista y
 la savia azulada; canto dorado grueso en la galería; árboles de la galería más frondosos; baranda alrededor del estanque,
 donde la lámina pone a la gente mirando.
 
@@ -58,23 +64,24 @@ Aún difiere:
 
 ## Colgantes (S11 N1 cocina, N2 residencia)
 
-Vistas: `cocina`, `residencia` (en diagonal, libres de la escalera que rodea su poste).
+Vistas: `cocina`, `residencia` (en diagonal, con el poste y su escalera fuera del cuadro).
 
-Hecho (3 vueltas): camas anchas con cabecero oscuro, ropa blanca y base clara; isla de cocina con verdes además de la
-barra; las macetas ya no caen sobre las camas.
+Hecho (4 vueltas): camas anchas de madera miel clara con ropa blanca y una planta entre cada dos; isla de cocina con
+verdes además de la barra, bancales de verdura más altos; pilares dorados; el poste ya no tapa un cuarto del cuadro.
 
 Aún difiere: la sala es pequeña (15,6 m) y la lámina la dibuja amplia, con arcos de 4 m; mostradores de nogal y no de
 madera miel; sin personas.
 
 ## Invernadero (S05 «producción ligera»)
 
-Vista: `invernadero` (desde la entrada, ante el bancal).
+Vista: `invernadero` (desde la entrada, ante el bancal redondo).
 
-Hecho (3 vueltas): bancal curvo de canto miel con verdes bajos delante, plantas grandes detrás, helechos a los lados de
-la entrada, nervios de la cúpula arriba.
+Hecho (6 vueltas): ante la entrada, el bancal redondo sobre patas de la lámina, de canto miel grueso y lleno de verdes
+bajos; detrás, un muro de plataneras de hoja grande (`platanera`) de lado a lado sobre el bancal que rodea el tronco, y
+otras junto al cristal; cielo azul tras la cúpula.
 
-Aún difiere: la lámina dibuja un bancal redondo sobre patas en el centro; aquí el centro es el tronco y el bancal lo
-rodea.
+Aún difiere: los nervios de la cúpula son dorados y la lámina los dibuja oscuros y finos; arriba se ve el hueco por donde
+pasa el tronco; las hojas son lisas, sin nervios.
 
 ## Exterior (imagen original + S00)
 

@@ -606,7 +606,7 @@ def arbol_dorado(m, p, alto, r):
 
 
 MIEL = (1.3, 1.02, 0.64)  # the sheets' light honey wood
-ORO_MIEL = (0.82, 0.5, 0.16)  # their smooth golden tree-pillars
+ORO_MIEL = (1.0, 0.7, 0.24)  # their smooth golden tree-pillars
 
 
 def pilares_arco(m, o, r, n, z0, z1, ab=0.0, salta=lambda a: False, a0=0.0, a1=TAU, g=1.0):
@@ -997,9 +997,9 @@ def capsula(m, k):
         for j in range(10):
             b = TAU * j / 10 + 0.2
             pie = o + polar(Rv * 0.7, b, z + 6.0)
-            for s_ in (-0.22, 0.0, 0.22):
+            for s_ in (-0.36, -0.18, 0.0, 0.18, 0.36):  # (S11: fans of light filling the vaults)
                 pts = [pie.lerp(o + polar(radio_burbuja(P, 6.0 + 12.0 * t_, 1.0) * (1 - 0.85 * t_ ** 2) - 0.6, b + s_ * (1 - t_), z + 6.0 + (P["h"] - 7.0) * t_), t_ ** 0.3) for t_ in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
-                tubo(m, pts, 0.16 if s_ == 0 else 0.1, CIAN, 5, col=(0.75, 0.97, 1.0))
+                tubo(m, pts, 0.24 if s_ == 0 else 0.15, CIAN, 5, col=(0.75, 0.97, 1.0))
         for j in range(6):
             b = fondo + (j - 2.5) * 0.3
             caja(m, (0, 0, 0), (2.4, 0.12, 3.6), CIAN, (0.6, 0.9, 1.0), M=giro(au, L((j - 2.5) * 3.0 - 3.0, d0 + 0.6, zm + 2.0)))
@@ -1135,16 +1135,37 @@ def colgante_de(m, k):
                 bola(m, c + polar(Rv - 1.15, hacia + RAD(d + q_ * 3 - 3), z0 + 1.02), 0.12, 6, 4, mat=COLOR, col=((0.9, 0.3, 0.1), (0.95, 0.75, 0.15), (0.35, 0.6, 0.2))[q_])
         with m.con(Matrix.Translation(c)):
             for a0 in (RAD(140), RAD(205)):
-                bancal(m, Rv - 1.7, Rv - 0.7, hacia + a0, hacia + a0 + RAD(14), z0, 0.6, 0.9)
+                bancal(m, Rv - 1.9, Rv - 0.7, hacia + a0, hacia + a0 + RAD(16), z0, 0.6, 1.3)
     else:  # the residence: nine beds, heads to the glass, from one side of the way in to the other
         for j in range(9):
             a = hacia + RAD(60 + 30 * j)
             q = c + polar(Rv - 2.6, a, z0)
-            cama(m, q, a, 1.5, (0.34, 0.25, 0.18), (0.93, 0.91, 0.86), base=(1.0, 0.76, 0.48))  # S11 N2: wide beds, white bedding, light wood, a dark headboard
+            cama(m, q, a, 1.5, (0.92, 0.68, 0.38), (0.93, 0.91, 0.86), base=(1.0, 0.76, 0.48))  # S11 N2: wide beds, white bedding, light honey wood
+            if j < 8:  # and a plant between each two, by the glass
+                maceta(m, c + polar(Rv - 1.1, a + RAD(15), z0), 1.3, 20)
             CAMAS.append((k, *(q + polar(0.15, a)).to_2d(), z0 + 0.62, a))
     for i in range(8):  # small warm wall lights on the pillars
         bola(m, c + polar(Rv - 0.9, hacia + RAD(45 + 30 * i), z0 + 2.2), 0.14, 6, 4, mat=LUZ, col=(1.0, 0.85, 0.6))
     torno(m, c + Z * (P["z"] - 4.0), [(0.7, 0), (0.7, 16.0)], 12, METAL, ORO)  # its gold post, hung from the deck
+
+
+def platanera(m, p, alto=3.8, n=9):
+    """A banana-like plant (S05's greenhouse): great bright paddle leaves arching up from a short green stem."""
+    p = Vector(p)
+    tubo(m, [p, p + Z * alto * 0.45], 0.15, COLOR, 7, col=(0.42, 0.58, 0.2))
+    for i in range(n):
+        a = TAU * i / n * 2.4 + m.rng.uniform(-0.3, 0.3)
+        largo, sube = alto * m.rng.uniform(0.55, 0.8), m.rng.uniform(0.75, 1.1)
+        base, d, lado = p + Z * alto * m.rng.uniform(0.3, 0.45), polar(1, a), polar(1, a + math.pi / 2)
+        vs = []
+        for j in range(6):
+            t = j / 5
+            c = base + d * (largo * 0.75 * t) + Z * (largo * 1.2 * (sube * t - 0.55 * t * t))
+            w = largo * 0.16 * (0.12 + 0.88 * math.sin(math.pi * min(t, 0.97)) ** 0.7)
+            vs += [c - lado * w + Z * w * 0.25, c, c + lado * w + Z * w * 0.25]  # (a shallow V along its midrib)
+        fs = [q for j in range(5) for b in (3 * j, 3 * j + 1) for q in ((b, b + 1, b + 4, b + 3), (b + 3, b + 4, b + 1, b))]  # both sides
+        g = m.rng.uniform(0.8, 1.0)
+        m.add(vs, fs, COLOR, (0.36 * g, 0.78 * g, 0.16 * g), fija=True, nivel=(0,))
 
 
 def invernadero(m, k):
@@ -1157,7 +1178,8 @@ def invernadero(m, k):
     with m.con(Matrix.Translation(c.to_2d().to_3d())):
         for i in range(6):
             a0 = TAU * i / 6 + 0.12
-            bancal(m, 14.2, 16.0, a0, a0 + TAU / 6 - 0.24, z, 0.8, 0.7)  # S05: a honey-rimmed bed of low greens
+            if i != 4:  # (the arc before the way in is the round bed on legs, below)
+                bancal(m, 14.2, 16.0, a0, a0 + TAU / 6 - 0.24, z, 0.8, 0.7)  # S05: a honey-rimmed bed of low greens
     o = c.to_2d().to_3d()
     r0 = P["hueco"] + 1.2  # S05 «producción ligera»: the round raised bed round the trunk in its honey rim
     with m.con(Matrix.Translation(o)):
@@ -1166,8 +1188,26 @@ def invernadero(m, k):
     for i in range(36):
         a = TAU * i / 36 + m.rng.uniform(-0.05, 0.05)
         mata(m, o + polar(r0 + 0.9, a, z + 0.9), (0.9, 0.9, 1.6), 12, 0.8)
-        if i % 2 == 0:  # and behind it, great leafy plants
-            helecho(m, o + polar(r0 + 0.7, a, z + 0.9), 3.2, a)
+        helecho(m, o + polar(r0 + 0.7, a, z + 0.9), 3.2, a)
+        if i % 2 == 0:  # and behind them, a wall of great-leaved plants
+            platanera(m, o + polar(r0 + 0.8, a, z + 0.9), m.rng.uniform(3.2, 4.4))
+    # S05 «producción ligera»: before the way in, the round raised bed on its legs, a thick honey rim full of low greens
+    T = o + polar(17.7, RAD(-90), z)
+    torno(m, T + Z * 0.86, [(2.3, 0.0), (2.6, 0.08), (2.7, 0.24), (2.58, 0.36), (2.36, 0.34), (2.34, 0.3)], 36, MADERA, MIEL)
+    torno(m, T + Z * 1.15, [(2.34, 0.0), (2.34, 0.025)], 36, COLOR, (0.2, 0.13, 0.08))
+    with m.con(Matrix.Translation(T)):
+        anillo(m, [(1.95, 0.25), (2.13, 0.25), (2.13, 0.37), (1.95, 0.37)], 36, MADERA, MIEL)
+    for i in range(8):
+        caja(m, T + polar(2.04, TAU * (i + 0.5) / 8, 0.44), (0.2, 0.2, 0.88), MADERA, MIEL)
+    for i in range(44):
+        q = T + polar(2.1 * math.sqrt(m.rng.random()), m.rng.random() * TAU, 1.18)
+        mata(m, q, (0.46, 0.46, 0.4), 7, 0.46)
+    helecho(m, T + Z * 1.18, 1.3, 0.4)
+    for j in range(15):  # and a wall of great-leaved plants behind it, from side to side
+        b = (j - 7) * 0.1
+        platanera(m, o + polar(r0 + 1.1 + 0.45 * (j % 2), RAD(-90) + b, z + 0.9), m.rng.uniform(4.2, 5.4), 13)  # (on the bed round the trunk)
+    for b in (-0.62, -0.42, 0.42, 0.62):  # and by the glass either side of the way in
+        platanera(m, o + polar(20.6, RAD(-90) + b, z), m.rng.uniform(4.4, 5.4), 11)
     for i in range(round(P["Rv"] * 1.4)):  # big-leaved plants by the glass
         a = m.rng.random() * TAU
         if any(abs(vuelta(a - d)) < 0.12 for d in rumbos(k) + llega + [RAD(-90)]):
@@ -1180,7 +1220,7 @@ def invernadero(m, k):
         if abs(vuelta(a - RAD(-90))) < 0.3:  # the way in stays open
             continue
         if i < 2:  # (and a great fern either side of it)
-            helecho(m, c.to_2d().to_3d() + polar(17.6, RAD(-90) + (0.2 if i else -0.2), z), 3.4, RAD(-90))
+            helecho(m, c.to_2d().to_3d() + polar(18.2, RAD(-90) + (0.26 if i else -0.26), z), 4.2, RAD(-90))
         mata(m, c.to_2d().to_3d() + polar(r, a, z + 0.6), (e, e, e * 2.0), 16, 1.2)
 
 
@@ -1764,9 +1804,11 @@ VISTAS = {
     # the rooms, one at a time (render with only their group): «corte» views cut the model at the centre plane (the
     # camera clips what is in front of it), as the sheets' sections do
     "salon-corte": ("06-sala-central", (0, -1, 0), (470, 595, 800, 800), (71.5, 44.4), (0, 0, 90.6)),
-    "salon-arbol": ("06-sala-central", "persp", (10, 843, 205, 1005), (1.2, 1), (0, 0, 96.0), (0, -13.5, 84.8), 15),
+    # (from the gallery's inner edge, as S06's detail: the far gallery crosses behind the trunk, its pillars at the sides)
+    "salon-arbol": ("06-sala-central", "persp", (10, 843, 205, 1005), (1.2, 1), (0, 0, 92.1), (0, -14.5, 84.8), 16),
 }
 CORTE = {"salon-corte"}
+CIELO_DE = {"salon-arbol": (0.1, 0.36, 0.95), "control": (0.1, 0.36, 0.95), "invernadero": (0.3, 0.6, 1.0)}  # the views whose sheet shows a blue sky through the whole dome
 CORTE_Y = 0.24  # the pods' sections cut this share of their radius in front of the centre (their stair's foot shows)
 SALA_DE = {"salon-corte": "A-n4", "salon-arbol": "A-n4"}  # each room view's room: its painted savanna goes round it
 # each pod: its section against S05's «corte interior de módulo», and a look in from its door against its S11 band
@@ -1781,15 +1823,18 @@ for _k, _P in PISOS.items():
         _lente, _mira = (16, 3.4) if _P["uso"] == "control" else (22, 2.2)  # (N7's band looks up into its vaults)
         _ojo = _c + polar(10.7, _f, _P["z"] + 1.7)  # before the gallery's arches, which fill the band
         VISTAS[_P["uso"]] = ("11-interiores", "persp", _BANDA[_P["uso"]], (3.8, 1), tuple(_c + polar(2.0, _f + math.pi, _P["z"] + _mira)), tuple(_ojo), _lente)
+        if _P["uso"] == "control":  # N7's band: from one side, across the tree-pillars to the gallery's stair and the lit vaults
+            _u, _v = polar(1, _f + math.pi / 2), polar(1, _f + math.pi)
+            VISTAS["control"] = VISTAS["control"][:4] + (tuple(_c + _u * 9.0 + _v * 3.0 + Z * (_P["z"] + 4.5)), tuple(_c - _u * 6.0 - _v * 9.0 + Z * (_P["z"] + 1.7)), 16)
 for _k, _caja in (("B-n2", (1270, 614, 1530, 682)), ("C-n2", (1270, 534, 1530, 602))):  # the hanging pods: from the way in
     _c = Vector(PISOS[_k]["c"]).to_3d()
     _h = math.atan2(*reversed(tuple(Vector(EJE_ALTO[_k[0]]) - _c.to_2d())))
     SALA_DE[PISOS[_k]["uso"]] = _k
-    VISTAS[PISOS[_k]["uso"]] = ("11-interiores", "persp", _caja, (3.8, 1), tuple(_c + polar(6.0, _h + RAD(225), 72.2)), tuple(_c + polar(4.8, _h + RAD(112), 72.6)), 16)  # across it, clear of the stair round its post
+    VISTAS[PISOS[_k]["uso"]] = ("11-interiores", "persp", _caja, (3.8, 1), tuple(_c + polar(7.6, _h + RAD(202), 72.2)), tuple(_c + polar(4.8, _h + RAD(112), 72.6)), 16)  # across it, its post and stair out of the picture
 for _k in ("B-n3",):  # a greenhouse against S05's «producción ligera»
     _c = Vector(PISOS[_k]["c"]).to_3d()
     SALA_DE["invernadero"] = _k
-    VISTAS["invernadero"] = ("05-modulos", "persp", (278, 848, 398, 958), (1.1, 1), tuple(_c + polar(13.0, RAD(-90), 87.3)), tuple(_c + polar(18.6, RAD(-90), 88.0)), 16)
+    VISTAS["invernadero"] = ("05-modulos", "persp", (278, 848, 398, 958), (1.1, 1), tuple(_c + polar(16.0, RAD(-90), 88.7)), tuple(_c + polar(21.9, RAD(-90), 87.75)), 16)
 
 
 def suelo_de_prueba():
@@ -1818,7 +1863,7 @@ def quitar_fondos(mundo):
     w.inputs[0].default_value, w.inputs[1].default_value = mundo
 
 
-def fondo_de_sala(k, arboles=True):
+def fondo_de_sala(k, arboles=True, cielo=None):
     """A room's fake exterior for its views (Berón: «una escena de solo interior con exterior ficticio»): the painted
     savanna and its ground at the room's own floor, as the game's interior scene shows it."""
     if "fondo-" + k in bpy.data.objects:
@@ -1832,6 +1877,23 @@ def fondo_de_sala(k, arboles=True):
         r = 70.0  # (small: a section seen from above would show ground up to the sky)
         f.add([(-r, -r, -0.45), (r, -r, -0.45), (r, r, -0.45), (-r, r, -0.45)], [(0, 1, 2, 3)], COLOR, (0.62, 0.6, 0.26), fija=True)
     f.objeto()
+    if cielo:  # a blue sky (its colour) over a room whose sheet shows it through the whole dome (unlit: the room's light is warm)
+        n, vs, fs = 24, [], []
+        for j in range(7):
+            t = math.pi / 2 * j / 6
+            vs += [(d["c"][0] + 69 * math.cos(t) * math.cos(TAU * i / n), d["c"][1] + 69 * math.cos(t) * math.sin(TAU * i / n), d["z"] + 69 * math.sin(t)) for i in range(n)]
+        fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(6) for i in range(n)]
+        me = bpy.data.meshes.new("fondo-cielo-" + k)
+        me.from_pydata(vs, [], fs)
+        mt = bpy.data.materials.new("cielo")
+        mt.use_nodes = True
+        mt.use_backface_culling = False
+        mt.node_tree.nodes.clear()
+        em, out = mt.node_tree.nodes.new("ShaderNodeEmission"), mt.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        em.inputs[0].default_value = (*cielo, 1)
+        mt.node_tree.links.new(em.outputs[0], out.inputs[0])
+        me.materials.append(mt)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new("fondo-cielo-" + k, me))
 
 
 def luces_de_sala(k):
@@ -2041,7 +2103,7 @@ if __name__ == "__main__":
             elif v in SALA_DE and v in CORTE:
                 fondo_de_corte(SALA_DE[v])
             elif v in SALA_DE:
-                fondo_de_sala(SALA_DE[v], v not in CORTE)
+                fondo_de_sala(SALA_DE[v], v not in CORTE, CIELO_DE.get(v))
                 luces_de_sala(SALA_DE[v])
             if hacia == "persp":
                 foto_lejos(ruta, None, c, w, h, int(os.environ.get("PX", "620")), ojo[0], ojo[1])

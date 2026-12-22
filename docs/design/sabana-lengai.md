@@ -402,7 +402,8 @@ luz con figuras y robot blanco. Salud: pantallas claras sobre pie. Formación: s
 mostrador miel a cada lado. Energía: tracería de luz azul en los arcos y paneles a lo largo de la galería. En las dos altas
 la escalera de abajo sale bajo la galería: de ella a la escalera de la galería se va rodeando el hueco a 6,5 m, y nada se
 planta en ese aro. **Salón**: el árbol de agua más fino, barandilla alrededor del estanque, árboles mayores en la
-entreplanta. **Colgantes e invernaderos**: islas, camas, bancales bajos y helechos. Los cortes se pintan como S05: papel
+entreplanta. **Colgantes**: isla de cocina, camas de madera clara con una planta entre cada dos, pilares dorados.
+**Invernaderos**: ante la entrada, el bancal redondo sobre patas de S05, y detrás un muro de plataneras de hoja grande. Los cortes se pintan como S05: papel
 blanco, contorno dorado del corte y cielo tras el cristal (`fondo_de_corte`); las vistas desde dentro, con la sabana pintada
 alrededor y luz cálida (`fondo_de_sala`, `luces_de_sala`). Lo hecho y lo que aún difiere, vista a vista:
 [edificios-arbol/matriz-revision.md](../edificios-arbol/matriz-revision.md).

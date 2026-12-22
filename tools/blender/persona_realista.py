@@ -882,8 +882,9 @@ def paint_skin(body, eyes, P):
     if P.get("moustache"):
         # a thin, sparse moustache: two arcs over the lip, denser towards the corners, and a shade under the lower lip
         arc = mz + P.get("moustY", 0.0115) - 0.0075 * np.clip((AX - 0.006) / 0.024, 0, 1.2) ** 1.6
-        m_ = soft(np.abs(Z - arc) - 0.0022, 0.0030) * soft(AX - 0.028, 0.006) * (0.45 + 0.55 * np.clip(AX / 0.018, 0, 1)) * (Y < my + 0.03)
-        tuft = 0.45 * np.exp(-(X / 0.006) ** 2 - ((Z - (mz - 0.0165)) / 0.003) ** 2) * front
+        mmin = P.get("moustMin", 0.45)                   # how dense it is in the middle (1 = a full moustache)
+        m_ = soft(np.abs(Z - arc) - P.get("moustThick", 0.0022), 0.0030) * soft(AX - P.get("moustW", 0.028), 0.006) * (mmin + (1 - mmin) * np.clip(AX / 0.018, 0, 1)) * (Y < my + 0.03)
+        tuft = P.get("moustTuft", 0.45) * np.exp(-(X / 0.006) ** 2 - ((Z - (mz - 0.0165)) / 0.003) ** 2) * front
         over((m_ + tuft) * (0.5 + 0.5 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x3a261e), P["moustache"])
     if (P.get("skirt") or {}).get("layered"):
         # shorts under the short skirt, for when a leg goes up
@@ -1626,7 +1627,7 @@ def build_cap(body, P):
         for j in range(m):
             t = j / (m - 1)
             el = el0 + (math.radians(89) - el0) * t
-            r = surf(th, el) + c.get("off", 0.012) + 0.002 * math.sin(math.pi * t)
+            r = surf(th, el) + c.get("off", 0.012) + (0.002 + c.get("bulge", 0.0)) * math.sin(math.pi * t)
             col.append(o + dirn(th, el) * r)
         cols.append(col)
     # two pieces, each a grid of shared vertices (so it shades smooth): the front panels and the sides and back
@@ -1645,7 +1646,12 @@ def build_cap(body, P):
     # the button on top
     top = cols[0][-1]
     v, f = box(top + Vector((0, 0, 0.002)), 0.005, 0.005, 0.002)
-    parts.append(plain_mesh("gorra-boton", v, f, c.get("back", c["color"]), 0.7))
+    if c.get("button", True):
+        parts.append(plain_mesh("gorra-boton", v, f, c.get("back", c["color"]), 0.7))
+    if c.get("brim", 0.072) <= 0:                                 # a beanie or a turban: no brim
+        for o_ in parts:
+            rigid(o_, "Head")
+        return parts
     # the brim: from the front of the rim, out and a little down, its sides curved down
     L, W_ = c.get("brim", 0.072), c.get("brimW", 0.80)
     rows, nb = [], 21
@@ -3988,7 +3994,7 @@ def build_boots(body, W, co, bvh, P):
     return [upper, sole], hidden
 
 
-def ring_mesh(name, center, axis, radius, tube, color, joint, n=24, m=6):
+def ring_mesh(name, center, axis, radius, tube, color, joint, n=24, m=6, flat=1.0):
     axis = Vector(axis).normalized()
     t1 = axis.orthogonal().normalized()
     t2 = axis.cross(t1)
@@ -3998,7 +4004,7 @@ def ring_mesh(name, center, axis, radius, tube, color, joint, n=24, m=6):
         rd = t1 * math.cos(a) + t2 * math.sin(a)
         for j in range(m):
             b = 2 * math.pi * j / m
-            verts.append(Vector(center) + rd * (radius + tube * math.cos(b)) + axis * tube * math.sin(b))
+            verts.append(Vector(center) + rd * (radius + tube * math.cos(b)) + axis * tube * flat * math.sin(b))
     for i in range(n):
         for j in range(m):
             a = i * m + j
@@ -4937,6 +4943,66 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0036), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
+    "luciana": dict(base="mujer", src="gallarle_luciana.jpg (derecha)", armX=0.23, robust=0.0, shoulderDrop=0.035, armDrop=0.015, muscle=-0.012, skin=0xf0c9b6, eyes=0x3a2416, eyeTex=True, eyeScale=0.93, eyeBack=0.0004, lidsOver=True,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.08, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0010, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x3a2a20, browArch=0.55, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0021, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
+                     lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xc8706e, lipAlpha=0.55, blush=0.14, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.0, foldOut=0.014, bodyDecimate=0,
+                     # long straight dark brown hair parted in the middle, falling before both shoulders
+                     hair="largo", hairColor=0x2c1e17, hairRough=0.55, short=dict(top=0.006, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
+                     wavy=dict(amp=0.0016, wave=0.180, rows=18, strands=12, strandsUnder=7, clump=0.0150, w=0.0042, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack", "sweep"),
+                               locks=dict(rightFront=15, rightSide=14, rightBack=30, leftFront=15, leftSide=14, leftBack=30, sweep=20),
+                                rightFront=[[(24, -88, 1718), (-3, -105, 1708), (-35, -101, 1697), (-61, -82, 1685), (-78, -56, 1676), (-87, -27, 1667), (-87, -40, 1600), (-90, -55, 1530), (-104, -85, 1450), (-112, -105, 1360), (-112, -112, 1270)],
+                                            [(24, -68, 1740), (1, -93, 1727), (-33, -94, 1711), (-63, -75, 1694), (-81, -46, 1679), (-87, -12, 1667), (-87, -28, 1600), (-90, -43, 1530), (-104, -71, 1450), (-112, -91, 1360), (-112, -98, 1270)],
+                                            [(24, -46, 1753), (10, -80, 1739), (-27, -91, 1722), (-62, -72, 1701), (-82, -37, 1682), (-87, 3, 1667), (-87, -16, 1600), (-90, -31, 1530), (-104, -57, 1450), (-112, -77, 1360), (-112, -84, 1270)]],
+                                rightSide=[[(24, -36, 1757), (19, -73, 1743), (-15, -92, 1726), (-54, -81, 1704), (-79, -47, 1684), (-87, -6, 1667), (-106, -20, 1650), (-110, -16, 1600), (-110, -12, 1530), (-108, -22, 1445), (-112, -42, 1355), (-112, -52, 1270)],
+                                           [(24, -30, 1758), (24, -68, 1744), (-10, -92, 1728), (-53, -81, 1706), (-80, -45, 1684), (-87, 0, 1667), (-106, -8, 1650), (-110, -4, 1600), (-110, 0, 1530), (-108, -10, 1445), (-112, -30, 1355), (-112, -40, 1270)],
+                                           [(24, -24, 1759), (30, -63, 1745), (-4, -91, 1729), (-51, -83, 1707), (-80, -43, 1685), (-86, 6, 1667), (-106, 4, 1650), (-110, 8, 1600), (-110, 12, 1530), (-108, 2, 1445), (-112, -18, 1355), (-112, -28, 1270)]],
+                                rightBack=[[(24, -24, 1759), (29, -63, 1745), (-5, -91, 1729), (-52, -81, 1707), (-81, -41, 1685), (-86, 9, 1667), (-92, 30, 1590), (-92, 55, 1520), (-92, 80, 1440), (-88, 90, 1350), (-86, 90, 1260)],
+                                           [(24, 0, 1759), (36, 33, 1744), (18, 65, 1729), (-19, 78, 1710), (-57, 63, 1688), (-80, 31, 1668), (-84, 50, 1590), (-84, 67, 1520), (-84, 86, 1440), (-80, 90, 1350), (-80, 90, 1260)],
+                                           [(24, 22, 1753), (22, 53, 1738), (3, 73, 1723), (-24, 79, 1705), (-50, 71, 1686), (-70, 51, 1668), (-72, 70, 1590), (-72, 79, 1520), (-72, 92, 1440), (-70, 90, 1350), (-70, 90, 1260)],
+                                           [(24, 42, 1742), (17, 65, 1728), (1, 79, 1713), (-18, 84, 1698), (-38, 81, 1683), (-56, 70, 1669), (-58, 90, 1590), (-58, 91, 1520), (-58, 98, 1440), (-56, 90, 1350), (-56, 90, 1260)],
+                                           [(24, 60, 1723), (16, 76, 1712), (4, 85, 1701), (-10, 89, 1691), (-25, 88, 1680), (-39, 84, 1670), (-42, 110, 1590), (-42, 103, 1520), (-42, 104, 1440), (-39, 90, 1350), (-39, 90, 1260)],
+                                           [(24, 74, 1698), (18, 85, 1692), (9, 89, 1686), (0, 92, 1681), (-9, 93, 1675), (-18, 93, 1670), (-24, 130, 1590), (-24, 115, 1520), (-24, 110, 1440), (-20, 90, 1350), (-18, 90, 1260)],
+                                           [(24, 84, 1662), (20, 90, 1664), (15, 92, 1666), (9, 94, 1667), (4, 95, 1669), (-2, 95, 1670), (-6, 150, 1590), (-6, 127, 1520), (-6, 116, 1440), (-2, 90, 1350), (-2, 90, 1260)]],
+                                leftFront=[[(28, -88, 1718), (47, -86, 1705), (62, -76, 1694), (74, -61, 1684), (82, -45, 1675), (87, -27, 1667), (87, -40, 1600), (90, -55, 1530), (104, -85, 1450), (112, -105, 1360), (112, -112, 1270)],
+                                           [(28, -68, 1740), (49, -71, 1722), (65, -63, 1706), (77, -48, 1691), (84, -31, 1679), (87, -12, 1667), (87, -28, 1600), (90, -43, 1530), (104, -71, 1450), (112, -91, 1360), (112, -98, 1270)],
+                                           [(28, -46, 1753), (51, -53, 1733), (68, -46, 1714), (79, -32, 1697), (85, -15, 1682), (87, 3, 1667), (87, -16, 1600), (90, -31, 1530), (104, -57, 1450), (112, -77, 1360), (112, -84, 1270)]],
+                                leftSide=[[(28, -36, 1757), (52, -44, 1736), (68, -40, 1717), (78, -31, 1699), (84, -19, 1683), (87, -6, 1667), (106, -20, 1650), (110, -16, 1600), (110, -12, 1530), (108, -22, 1445), (112, -42, 1355), (112, -52, 1270)],
+                                          [(28, -30, 1758), (54, -37, 1738), (69, -32, 1718), (79, -23, 1700), (85, -12, 1683), (87, 0, 1667), (106, -8, 1650), (110, -4, 1600), (110, 0, 1530), (108, -10, 1445), (112, -30, 1355), (112, -40, 1270)],
+                                          [(28, -24, 1759), (55, -28, 1739), (70, -23, 1719), (79, -15, 1701), (84, -5, 1684), (86, 6, 1667), (106, 4, 1650), (110, 8, 1600), (110, 12, 1530), (108, 2, 1445), (112, -18, 1355), (112, -28, 1270)]],
+                                leftBack=[[(28, -24, 1759), (55, -28, 1739), (70, -22, 1719), (79, -13, 1701), (84, -2, 1684), (86, 9, 1667), (92, 30, 1590), (92, 55, 1520), (92, 80, 1440), (88, 90, 1350), (86, 90, 1260)],
+                                          [(28, 0, 1759), (53, 12, 1739), (65, 19, 1720), (73, 24, 1702), (78, 28, 1685), (80, 31, 1668), (84, 50, 1590), (84, 67, 1520), (84, 86, 1440), (80, 90, 1350), (80, 90, 1260)],
+                                          [(28, 22, 1753), (44, 38, 1734), (54, 46, 1717), (61, 50, 1700), (67, 52, 1684), (70, 51, 1668), (72, 70, 1590), (72, 79, 1520), (72, 92, 1440), (70, 90, 1350), (70, 90, 1260)],
+                                          [(28, 42, 1742), (37, 56, 1725), (44, 63, 1710), (48, 67, 1696), (52, 70, 1682), (56, 70, 1669), (58, 90, 1590), (58, 91, 1520), (58, 98, 1440), (56, 90, 1350), (56, 90, 1260)],
+                                          [(28, 60, 1723), (32, 70, 1711), (35, 75, 1700), (36, 79, 1689), (38, 82, 1679), (39, 84, 1670), (42, 110, 1590), (42, 103, 1520), (42, 104, 1440), (39, 90, 1350), (39, 90, 1260)],
+                                          [(28, 74, 1698), (28, 82, 1692), (26, 85, 1686), (23, 88, 1680), (21, 90, 1675), (18, 93, 1670), (24, 130, 1590), (24, 115, 1520), (24, 110, 1440), (20, 90, 1350), (18, 90, 1260)],
+                                          [(28, 84, 1662), (24, 89, 1664), (18, 91, 1666), (13, 93, 1667), (8, 94, 1669), (2, 95, 1670), (6, 150, 1590), (6, 127, 1520), (6, 116, 1440), (2, 90, 1350), (2, 90, 1260)]],
+                                sweep=[[(24, -96, 1738), (0, -110, 1712), (-28, -112, 1688), (-52, -104, 1664), (-70, -88, 1640), (-82, -66, 1612), (-90, -56, 1580), (-96, -62, 1530), (-104, -82, 1450), (-112, -100, 1360), (-112, -108, 1270)],
+                                       [(24, -99, 1742), (0, -113, 1716), (-28, -115, 1692), (-52, -107, 1668), (-70, -91, 1644), (-82, -69, 1616), (-90, -59, 1580), (-96, -65, 1530), (-104, -85, 1450), (-112, -103, 1360), (-112, -111, 1270)],
+                                       [(24, -102, 1746), (0, -116, 1720), (-28, -118, 1696), (-52, -110, 1672), (-70, -94, 1648), (-82, -72, 1620), (-90, -62, 1580), (-96, -68, 1530), (-104, -88, 1450), (-112, -106, 1360), (-112, -114, 1270)],
+                                       [(24, -105, 1750), (0, -119, 1724), (-28, -121, 1700), (-52, -113, 1676), (-70, -97, 1652), (-82, -75, 1624), (-90, -65, 1580), (-96, -71, 1530), (-104, -91, 1450), (-112, -109, 1360), (-112, -117, 1270)]]),
+                     hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
+                     # a cream dress with short puff sleeves and a wide neckline
+                     tee=dict(color=0xf0e8d8, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.985, ease=0.006, slope=0.08, sleeveEase=1.1),
+                     skirt=dict(color=0xf0e8d8, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.560, 0.700, 0.840, 0.940), ruffle=0.006, flare=0.8),
+                     shoes=0xe8dcc8,
+                     face=[
+                         # a young oval face: slim jaw, a small pointed chin, soft full cheeks
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (0.93, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("move", "jaw", (0.026, 0.045, 0.024), (-0.0030, -0.001, 0.0), (-0.006, 0, -0.016)),
+                         ("scale", "chin", (0.024, 0.02, 0.016), (0.92, 1.0, 1.0)),
+                         ("move", "cheek", (0.018, 0.03, 0.018), (-0.0010, 0.0010, 0.0), (0.008, 0.004, -0.034)),
+                         # the ears close to the head, under the hair
+                         ("move", "jaw", (0.012, 0.022, 0.028), (-0.026, 0.008, 0.0), (0.030, 0.074, 0.066)),
+                         ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0040, 0.001), (0, 0.025, 0.080)),
+                         # a small straight nose, a small full mouth
+                         ("scale", "nose_tip", (0.012, 0.013, 0.009), (0.90, 0.95, 0.96), (0, 0.004, 0)),
+                         ("move", "ala", (0.009, 0.012, 0.008), (-0.0018, 0, 0.0)),
+                         ("scale", "mouth", (0.040, 0.025, 0.016), (0.86, 1.0, 1.0)),
+                         # large almond eyes
+                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0030), (0, -0.01, -0.0108)),
+                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0022), (0, -0.008, 0.0085)),
+                     ]),
     "gohageneis": dict(base="hombre", src="gohageneis (2).jpg, gohageneis (3).jpg", armX=0.235, muscle=0.006, skin=0xcc9474, eyes=0x2a1a10, eyeTex=True, eyeScale=0.88, eyeBack=0.0006, lidsOver=True,
                        lowerFace=0.0090, gazeUp=1.0, smile=1.0, teeth=(0.0044, 0.0062), openW=0.044, teethW=0.034, mouthR=0.055, bagW=0.038, smileCurve=0.0008, lipW=0.035, lipUp=0.0026, lipLo=0.0095, teethColor=0xeae4d8, lipColor=0x9a5552, lipAlpha=0.55,
                        browColor=0x1c1410, browArch=0.30, browSlope=0.0045, browPeak=1.3, browY=0.0205, browThick=0.0030, browIn=0.0190, browOut=0.0610, browTail=0.0030, browNoise=0.2, browSoft=0.0018, browAlpha=0.78, lashW=0.0018,
@@ -5036,6 +5102,285 @@ PERSONAS = {
                            ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0078), (0, -0.01, -0.0108)),
                            ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0026), (0, -0.008, 0.0085)),
                        ]),
+    "neo": dict(base="hombre", src="neo.jpg", headScale=1.24, robust=-0.0, armX=0.23, muscle=0.0, skin=0xe8bca0, eyes=0x2a1a10, eyeTex=True, eyeScale=0.98, eyeBack=0.0014, lidsOver=True,
+                       lowerFace=0.0, gazeUp=1.0, smile=0.15, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.052, teethW=0.0325, mouthR=0.055, bagW=0.038, smileCurve=0.0, lipW=0.035, lipUp=0.0026, lipLo=0.0095, teethColor=0xeae4d8, lipColor=0x9a5552, lipAlpha=0.55,
+                       browColor=0x140f0c, browArch=0.40, browSlope=0.0040, browPeak=1.5, browY=0.0150, browThick=0.0024, browIn=0.0190, browOut=0.0610, browTail=0.0050, browNoise=0.2, browSoft=0.0018, browAlpha=0.6, lashW=0.0018,
+                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, moustache=0.0, moustY=0.0120, goatee=0.0, goateeTop=0.020, goateeW=0.015, goateeLow=1.532, candado=None, beardColor=0x16110e,   earringColor=0xeef0f4, watch=0xc0c4c8, blush=0.25, blushColor=0xa85a48,
+                       # short dark hair with volume, swept up and back off the forehead
+                       hair="corto", hairColor=0x2a1c14, hairRough=0.78, short=dict(top=0.036, side=0.012, front=0.024, tuck=0.012, cap=0.30, n=3600, seed=3, over=0.030, long=0.060, longSide=0.028, messy=0.15, wave=0.40, sweep=0.0, w=0.0038, **{"from": (0.0, 0.030, 1.840)}), scalpSoft=0.008,
+                       hairline=[(0.0, 1.726), (0.30, 1.728), (0.50, 1.724), (0.62, 1.702), (0.72, 1.678), (0.85, 1.672), (1.05, 1.676), (1.30, 1.662), (1.60, 1.652), (2.2, 1.648), (3.1416, 1.640)],
+                       tee=dict(color=0xc9b79a, rough=0.70, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6,
+                               jacket=dict(yoke=1.34, quilt=0.11, puff=0.0, color2=0xc9b79a, rough2=0.70, hemBand=0.026, pocket=0x151517,
+                                           under=dict(color=0xb0262a, neck=1.4790, slope=0.9, halfW=0.090)),
+                               collar=dict(color=0xc9b79a, fleece=0xc9b79a, high=0.040, wide=0.142, rise=0.030, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x151517, pull=0x9a9a9a)),
+                       shorts=dict(color=0x1e2230, hem=0.075, flare=0.010, notch=0.0), shoes=0x161616, bodyDecimate=0,
+                       face=[
+                           # a small child's round face: full cheeks, a small chin, a button nose, a small closed mouth
+                           ("move", "cheek", (0.018, 0.03, 0.018), (0.0040, -0.0030, 0.0), (0.008, 0.012, -0.030)),
+                           ("move", "chin", (0.022, 0.03, 0.018), (0, 0.0020, 0.0080)),
+                           ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
+                           ("scale", "nose_tip", (0.016, 0.016, 0.018), (0.88, 0.78, 0.72), (0, 0, 0.012)),
+                           ("move", "nose_tip", (0.012, 0.012, 0.010), (0, 0.0040, 0.0050)),
+                           ("move", "ala", (0.008, 0.012, 0.008), (-0.0010, 0.0020, 0.0040)),
+                           # a short lower face: mouth and chin come up, full round cheeks
+                           ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, 0.0016)),
+                           ("move", "cheek", (0.022, 0.03, 0.022), (0.0045, -0.0020, 0.0), (0.012, 0.020, -0.040)),
+                           ("move", "bridge", (0.010, 0.02, 0.016), (0, 0.0030, 0)),
+                           ("scale", "mouth", (0.040, 0.025, 0.016), (0.80, 1.0, 1.0)),
+                           # no folds beside the nose nor bags under the eyes: smooth, full skin
+                           ("move", "cheek", (0.014, 0.03, 0.014), (0.0, -0.0040, 0.0), (-0.014, -0.004, -0.012)),
+                           ("move", "eye", (0.016, 0.02, 0.008), (0, -0.0030, 0.0), (0, -0.006, -0.016)),
+                       ]),
+    "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0xb27c5a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      browColor=0x3a3430, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0052, moustW=0.033, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x4a4642,
+                      # an older man: short grey-black hair combed straight back, receding at the temples
+                      hair="corto", hairColor=0x3c3936, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a black fleece zip jacket over a white shirt, grey trousers
+                      tee=dict(color=0x18181a, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x18181a, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
+                                           under=dict(color=0xeef0f2, neck=1.4790, slope=0.9, halfW=0.078)),
+                               collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
+                      shorts=dict(color=0x3a3a40, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
+                      face=[
+                          # a broad, weathered face with a square jaw
+                          ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),
+                          ("move", "cheek", (0.016, 0.03, 0.014), (-0.0020, 0.0010, 0.0), (0.0, 0.0, -0.020)),
+                          # a broad nose with a wide base
+                          ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
+                          ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
+                          # a straight, serious mouth with the corners slightly down
+                          ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, -0.0012)),
+                          # heavy upper lids and bags under narrow eyes
+                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
+                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
+                      ]),
+    "tote": dict(base="hombre", src="tote.jpg", robust=0.030, armX=0.235, muscle=0.002, skin=0xb27e60, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=0.6, stubble=0.15, beardColor=0x3a3632, glasses=dict(r=0.0215, wire=0.0018, color=0x1a1a1c, lens=0x121214, off=0.010),
+                      # an older, sturdy man: short black hair with a side part, dark sunglasses
+                      hair="corto", hairColor=0x1e1c1a, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.045, -0.110, 1.710)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a pink striped shirt, grey trousers, brown shoes
+                      tee=dict(color=0xe6c4d0, rough=0.95, vneck=1.360, relief=dict(tile=0.05, strength=0.18, depth=3.0), vslope=1.15, neckBack=1.515, sleeve=1.29, hem=0.880, ease=0.016, slope=0.08,
+                                polo=dict(smooth=9, buttons=(1.300, 1.220, 1.140, 1.060), edge=[(0.055, -0.118, 1.330), (0.104, -0.088, 1.378), (0.124, -0.012, 1.480), (0.084, 0.062, 1.502), (0, 0.090, 1.502)])),
+                       shorts=dict(color=0x8a8681, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3a24,
+                      face=[
+                          # a broad, weathered face with a square jaw
+                          ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),
+                          ("move", "cheek", (0.016, 0.03, 0.014), (-0.0020, 0.0010, 0.0), (0.0, 0.0, -0.020)),
+                          # a broad nose with a wide base
+                          ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
+                          ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
+                          # a straight, serious mouth with the corners slightly down
+                          ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, -0.0012)),
+                          # heavy upper lids and bags under narrow eyes
+                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
+                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
+                      ]),
+    "shalva": dict(base="hombre", src="josedrilo_maite_shalva.jpg (derecha)", armX=0.235, muscle=0.002, skin=0xd9a688, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      browColor=0x33241a, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.25, foldOut=0.016, crow=0.0, stubble=0.12, stubbleLip=0.25, beardColor=0x4a3a30,
+                      # an older man: short grey-black hair combed straight back, receding at the temples
+                      hair="corto", hairColor=0x3a2a1e, hairRough=0.70, short=dict(top=0.016, side=0.006, front=0.010, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.040, longSide=0.016, messy=0.22, wave=0.45, sweep=0.0, w=0.0024, **{"from": (0.0, 0.02, 1.76)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.722), (0.35, 1.722), (0.55, 1.716), (0.72, 1.697), (0.88, 1.668), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a black fleece zip jacket over a white shirt, grey trousers
+                      tee=dict(color=0x4c5426, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x4c5426, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
+                                           under=dict(color=0x4c5426, neck=1.4790, slope=0.9, halfW=0.078)),
+                               collar=dict(color=0x4c5426, fleece=0x4c5426, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
+                      shorts=dict(color=0x7c8894, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
+                      face=[
+                           # a young square face: a firm jaw, full cheeks, a short straight nose, a slight closed smile
+                           ("move", "jaw", (0.026, 0.045, 0.024), (0.0015, 0, -0.0010)),
+                           ("move", "cheek", (0.018, 0.03, 0.018), (0.0012, -0.0010, 0.0), (0.008, 0.004, -0.026)),
+                           ("scale", "nose_tip", (0.014, 0.014, 0.014), (1.04, 0.96, 0.96)),
+                           ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, -0.0016), (0, -0.008, 0.0085)),
+                       ]),
+    "maite": dict(base="mujer", src="josedrilo_maite_shalva.jpg (centro)", armX=0.23, robust=0.0, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0xe6b79c, eyes=0x2e1d12, eyeTex=True, eyeScale=0.97, eyeBack=0.0004, lidsOver=True,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.70, teeth=(0.0034, 0.0044), teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x4a3224, browArch=0.20, browPeak=1.2, browY=0.0240, browInner=0.0, browThick=0.0022, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0020, browNoise=0.12, browSoft=0.0018, browAlpha=0.86,
+                     lashW=0.0016, lashOut=0.20, eyeShadow=0.0, lashColor=0x0c0a0a, lipColor=0xb87872, lipAlpha=0.45, crow=0.0, blush=0.16, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
+                     # long wavy black hair parted in the middle, falling over the shoulders and the chest
+                     hair="largo", hairColor=0x4a2c1c, hairRough=0.62, short=dict(top=0.016, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
+                     wavy=dict(amp=0.0090, wave=0.090, rows=18, strands=13, strandsUnder=8, clump=0.0195, w=0.0042, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack"),
+                               locks=dict(rightFront=15, rightSide=14, rightBack=30, leftFront=15, leftSide=14, leftBack=30),
+                                # (her right front lock crosses the edge of the brow and comes down over the cheekbone before it falls)
+                                rightFront=[[(24, -88, 1718), (-3, -112, 1716), (-35, -106, 1694), (-56, -100, 1668), (-64, -106, 1645), (-66, -108, 1620), (-72, -96, 1595), (-86, -66, 1545), (-104, -85, 1450), (-112, -105, 1360), (-112, -112, 1270)],
+                                            [(24, -68, 1740), (1, -93, 1727), (-33, -96, 1711), (-60, -84, 1690), (-74, -80, 1660), (-76, -84, 1625), (-80, -76, 1595), (-90, -52, 1540), (-104, -71, 1450), (-112, -91, 1360), (-112, -98, 1270)],
+                                            [(24, -46, 1753), (10, -80, 1739), (-27, -91, 1722), (-62, -72, 1701), (-82, -37, 1682), (-87, 3, 1667), (-87, -16, 1600), (-90, -31, 1530), (-104, -57, 1450), (-112, -77, 1360), (-112, -84, 1270)]],
+                                rightSide=[[(24, -36, 1757), (19, -73, 1743), (-15, -92, 1726), (-54, -81, 1704), (-79, -47, 1684), (-87, -6, 1667), (-106, -20, 1650), (-110, -16, 1600), (-110, -12, 1530), (-108, -22, 1445), (-112, -42, 1355), (-112, -52, 1270)],
+                                           [(24, -30, 1758), (24, -68, 1744), (-10, -92, 1728), (-53, -81, 1706), (-80, -45, 1684), (-87, 0, 1667), (-106, -8, 1650), (-110, -4, 1600), (-110, 0, 1530), (-108, -10, 1445), (-112, -30, 1355), (-112, -40, 1270)],
+                                           [(24, -24, 1759), (30, -63, 1745), (-4, -91, 1729), (-51, -83, 1707), (-80, -43, 1685), (-86, 6, 1667), (-106, 4, 1650), (-110, 8, 1600), (-110, 12, 1530), (-108, 2, 1445), (-112, -18, 1355), (-112, -28, 1270)]],
+                                rightBack=[[(24, -24, 1759), (29, -63, 1745), (-5, -91, 1729), (-52, -81, 1707), (-81, -41, 1685), (-86, 9, 1667), (-92, 30, 1590), (-92, 55, 1520), (-92, 80, 1440), (-88, 90, 1350), (-86, 90, 1260)],
+                                           [(24, 0, 1759), (36, 33, 1744), (18, 65, 1729), (-19, 78, 1710), (-57, 63, 1688), (-80, 31, 1668), (-84, 50, 1590), (-84, 67, 1520), (-84, 86, 1440), (-80, 90, 1350), (-80, 90, 1260)],
+                                           [(24, 22, 1753), (22, 53, 1738), (3, 73, 1723), (-24, 79, 1705), (-50, 71, 1686), (-70, 51, 1668), (-72, 70, 1590), (-72, 79, 1520), (-72, 92, 1440), (-70, 90, 1350), (-70, 90, 1260)],
+                                           [(24, 42, 1742), (17, 65, 1728), (1, 79, 1713), (-18, 84, 1698), (-38, 81, 1683), (-56, 70, 1669), (-58, 90, 1590), (-58, 91, 1520), (-58, 98, 1440), (-56, 90, 1350), (-56, 90, 1260)],
+                                           [(24, 60, 1723), (16, 76, 1712), (4, 85, 1701), (-10, 89, 1691), (-25, 88, 1680), (-39, 84, 1670), (-42, 110, 1590), (-42, 103, 1520), (-42, 104, 1440), (-39, 90, 1350), (-39, 90, 1260)],
+                                           [(24, 74, 1698), (18, 85, 1692), (9, 89, 1686), (0, 92, 1681), (-9, 93, 1675), (-18, 93, 1670), (-24, 130, 1590), (-24, 115, 1520), (-24, 110, 1440), (-20, 90, 1350), (-18, 90, 1260)],
+                                           [(24, 84, 1662), (20, 90, 1664), (15, 92, 1666), (9, 94, 1667), (4, 95, 1669), (-2, 95, 1670), (-6, 150, 1590), (-6, 127, 1520), (-6, 116, 1440), (-2, 90, 1350), (-2, 90, 1260)]],
+                                # (her left front hair follows the whole edge of the face down to the neck, then goes back behind the shoulder)
+                                leftFront=[[(28, -88, 1718), (47, -90, 1705), (62, -86, 1690), (72, -82, 1668), (76, -86, 1640), (76, -90, 1610), (72, -92, 1580), (66, -90, 1552), (64, -70, 1510), (80, -30, 1460), (100, 10, 1400), (108, 40, 1330), (106, 60, 1260)],
+                                           [(28, -68, 1740), (49, -74, 1722), (66, -70, 1704), (78, -64, 1680), (82, -70, 1645), (82, -76, 1610), (78, -78, 1580), (72, -74, 1550), (70, -55, 1510), (86, -18, 1460), (104, 22, 1400), (110, 48, 1330), (108, 66, 1260)],
+                                           [(28, -46, 1753), (51, -53, 1733), (68, -48, 1714), (80, -40, 1694), (86, -44, 1660), (88, -52, 1620), (86, -56, 1585), (82, -52, 1550), (80, -38, 1510), (92, -6, 1460), (106, 30, 1400), (110, 54, 1330), (108, 70, 1260)]],
+                                leftSide=[[(28, -36, 1757), (52, -44, 1736), (68, -40, 1717), (78, -31, 1699), (84, -19, 1683), (87, -6, 1667), (106, -20, 1650), (110, -16, 1600), (110, -12, 1530), (108, -22, 1445), (112, -42, 1355), (112, -52, 1270)],
+                                          [(28, -30, 1758), (54, -37, 1738), (69, -32, 1718), (79, -23, 1700), (85, -12, 1683), (87, 0, 1667), (106, -8, 1650), (110, -4, 1600), (110, 0, 1530), (108, -10, 1445), (112, -30, 1355), (112, -40, 1270)],
+                                          [(28, -24, 1759), (55, -28, 1739), (70, -23, 1719), (79, -15, 1701), (84, -5, 1684), (86, 6, 1667), (106, 4, 1650), (110, 8, 1600), (110, 12, 1530), (108, 2, 1445), (112, -18, 1355), (112, -28, 1270)]],
+                                leftBack=[[(28, -24, 1759), (55, -28, 1739), (70, -22, 1719), (79, -13, 1701), (84, -2, 1684), (86, 9, 1667), (92, 30, 1590), (92, 55, 1520), (92, 80, 1440), (88, 90, 1350), (86, 90, 1260)],
+                                          [(28, 0, 1759), (53, 12, 1739), (65, 19, 1720), (73, 24, 1702), (78, 28, 1685), (80, 31, 1668), (84, 50, 1590), (84, 67, 1520), (84, 86, 1440), (80, 90, 1350), (80, 90, 1260)],
+                                          [(28, 22, 1753), (44, 38, 1734), (54, 46, 1717), (61, 50, 1700), (67, 52, 1684), (70, 51, 1668), (72, 70, 1590), (72, 79, 1520), (72, 92, 1440), (70, 90, 1350), (70, 90, 1260)],
+                                          [(28, 42, 1742), (37, 56, 1725), (44, 63, 1710), (48, 67, 1696), (52, 70, 1682), (56, 70, 1669), (58, 90, 1590), (58, 91, 1520), (58, 98, 1440), (56, 90, 1350), (56, 90, 1260)],
+                                          [(28, 60, 1723), (32, 70, 1711), (35, 75, 1700), (36, 79, 1689), (38, 82, 1679), (39, 84, 1670), (42, 110, 1590), (42, 103, 1520), (42, 104, 1440), (39, 90, 1350), (39, 90, 1260)],
+                                          [(28, 74, 1698), (28, 82, 1692), (26, 85, 1686), (23, 88, 1680), (21, 90, 1675), (18, 93, 1670), (24, 130, 1590), (24, 115, 1520), (24, 110, 1440), (20, 90, 1350), (18, 90, 1260)],
+                                          [(28, 84, 1662), (24, 89, 1664), (18, 91, 1666), (13, 93, 1667), (8, 94, 1669), (2, 95, 1670), (6, 150, 1590), (6, 127, 1520), (6, 116, 1440), (2, 90, 1350), (2, 90, 1260)]]),
+                     hairSide=-0.040, hairSideAt=0.42, hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
+                     # an olive-brown jacket over a grey top, dark trousers
+                     tee=dict(color=0x5a5342, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x5a5342, rough2=0.78, under=dict(color=0x8a8a8c, neck=1.316, slope=1.75, halfW=0.100)),
+                              suit=dict(openCollar=1.320, shirt=0x8a8a8c, seam=0x0a0a0c, button=0x0c0c0e, lapel=0.058, buttons=(1.222,))),
+                     shorts=dict(color=0x2a2c34, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0x141416, sole=0x1c1c1e),
+                     face=[
+                         # an oval face with full cheeks, a soft jaw and a rounded chin
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("move", "jaw", (0.022, 0.04, 0.022), (-0.0030, 0, 0.0015), (-0.004, 0, -0.022)),
+                          ("move", "jaw", (0.026, 0.045, 0.024), (-0.0035, -0.002, 0.0), (-0.006, 0, -0.016)),
+                         ("move", "jaw", (0.026, 0.045, 0.03), (0.0010, -0.003, 0.0)),
+                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0012, -0.0030, 0.0040)),
+                         ("move", "cheek", (0.018, 0.03, 0.018), (0.0, -0.0008, -0.002), (0.008, 0.004, -0.026)),
+                         ("scale", "chin", (0.024, 0.02, 0.016), (1.00, 1.0, 1.0)),
+                          ("move", "chin", (0.022, 0.02, 0.016), (0, -0.0030, -0.0045)),
+                         # the ears close to the head, under the hair
+                         ("move", "jaw", (0.012, 0.022, 0.028), (-0.026, 0.008, 0.0), (0.030, 0.074, 0.066)),
+                         # the forehead upright, its corners round
+                         ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0040, 0.001), (0, 0.025, 0.080)),
+                         # a straight nose with a round, full tip
+                         ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0012, 0), (0, 0, -0.006)),
+                         ("scale", "nose_tip", (0.012, 0.013, 0.009), (0.96, 1.0, 1.03), (0, 0.004, 0)),
+                         ("move", "ala", (0.007, 0.012, 0.008), (-0.0008, -0.0004, 0)),
+                          # narrow nostrils
+                          ("move", "ala", (0.009, 0.012, 0.008), (-0.0014, 0, 0.0)),
+                         # a closed, soft smile, higher at her right corner
+                         # (the mouth is a slanted line, not a V: her right half higher, and only the very ends turn up)
+                         ("moveR", "corner", (0.016, 0.015, 0.008), (0.0, 0.0008, 0.0), (-0.006, 0, 0)),
+                         ("moveL", "corner", (0.016, 0.015, 0.008), (0.0, 0.0, 0.0), (-0.006, 0, 0)),
+                         ("scale", "mouth", (0.040, 0.025, 0.016), (0.97, 1.0, 1.0)),
+                         ("move", "mouth", (0.020, 0.012, 0.005), (0, 0.0016, -0.0008), (0, 0, 0.004)),
+                         ("move", "mouth", (0.018, 0.012, 0.006), (0, 0.0055, 0.0), (0, 0, -0.010)),
+                         ("scale", "mouth", (0.016, 0.014, 0.006), (0.86, 1.0, 1.0), (0, 0, -0.010)),
+                         ("move", "corner", (0.0065, 0.011, 0.0060), (0.0012, 0.0020, 0.0015), (0.002, 0, 0)),
+                         ("move", "corner", (0.012, 0.015, 0.012), (0.001, -0.0006, 0.002), (0.013, 0, 0.014)),
+                         # small almond eyes, narrowed by the smile
+                          ("scale", "eye", (0.014, 0.02, 0.009), (0.97, 1.0, 1.0)),
+                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0050), (0, -0.01, -0.0108)),
+                         # the lower lids stand out: a soft roll under each eye
+                         ("move", "eye", (0.011, 0.02, 0.0030), (0, -0.0026, 0.0006), (0, -0.012, -0.0128)),
+                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0008), (0, -0.008, 0.0085)),
+                         ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
+                     ]),
+    "malena": dict(base="mujer", src="ivelyna_malena.jpg (derecha)", armX=0.23, robust=0.020, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xdcaa8c, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.55, teeth=(0.0026, 0.0040), teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0075, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x1c1410, browArch=1.0, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0030, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
+                     lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xcc6672, lipAlpha=0.70, blush=0.30, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
+                     # black hair pulled back tight into a bun
+                     hair="corto", hairColor=0x16110f, hairRough=0.70, short=dict(top=0.006, side=0.003, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(r=0.040, at=(0.0, 0.066, 1.712)),
+                     # a long beige coat over a white high-neck blouse, wide white trousers
+                     tee=dict(color=0xd8c0a6, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.790, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.316, slope=1.75, halfW=0.100)),
+                              suit=dict(openCollar=1.320, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
+                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc),
+                     face=[
+                         # a round, full face: wide cheeks, a soft jaw and a short round chin
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (1.07, 1.0, 1.0), (-0.062, 0, 0)),
+                          ("move", "jaw", (0.026, 0.045, 0.024), (0.0025, -0.002, 0.0), (-0.006, 0, -0.016)),
+                         ("move", "jaw", (0.026, 0.045, 0.03), (0.0010, -0.003, 0.0)),
+                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0030, -0.0030, 0.0036)),
+                         ("move", "cheek", (0.018, 0.03, 0.018), (0.0, -0.0008, -0.002), (0.008, 0.004, -0.026)),
+                         ("scale", "chin", (0.024, 0.02, 0.016), (1.10, 1.0, 1.0)),
+                          ("move", "chin", (0.026, 0.02, 0.018), (0, -0.0010, 0.0060)),
+                         # the ears close to the head, under the hair
+                         ("move", "jaw", (0.012, 0.022, 0.028), (-0.026, 0.008, 0.0), (0.030, 0.074, 0.066)),
+                         # the forehead upright, its corners round
+                         ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0040, 0.001), (0, 0.025, 0.080)),
+                         # a straight nose with a round, full tip
+                         ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0012, 0), (0, 0, -0.006)),
+                         ("scale", "nose_tip", (0.012, 0.013, 0.009), (0.96, 1.0, 1.03), (0, 0.004, 0)),
+                         ("move", "ala", (0.007, 0.012, 0.008), (-0.0008, -0.0004, 0)),
+                          # narrow nostrils
+                          ("move", "ala", (0.009, 0.012, 0.008), (-0.0014, 0, 0.0)),
+                         # a wide, open smile that lifts the cheeks
+                         ("scale", "mouth", (0.040, 0.025, 0.016), (0.97, 1.0, 1.0)),
+                         ("move", "mouth", (0.020, 0.012, 0.005), (0, 0.0016, -0.0040), (0, 0, 0.004)),
+                         ("move", "mouth", (0.018, 0.012, 0.006), (0, 0.0055, 0.0), (0, 0, -0.010)),
+                         ("scale", "mouth", (0.016, 0.014, 0.006), (0.86, 1.0, 1.0), (0, 0, -0.010)),
+                         ("move", "corner", (0.009, 0.013, 0.008), (0.0015, 0.003, 0.0045)),
+                         ("move", "corner", (0.012, 0.015, 0.012), (0.001, -0.0006, 0.002), (0.013, 0, 0.014)),
+                         # small almond eyes, narrowed by the smile
+                          ("scale", "eye", (0.014, 0.02, 0.009), (0.97, 1.0, 1.0)),
+                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0050), (0, -0.01, -0.0108)),
+                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0036), (0, -0.008, 0.0085)),
+                         ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
+                     ]),
+    "sadhguru": dict(base="hombre", src="sadguru.jpg", cap=dict(color=0xeadfca, back=0xeadfca, off=0.014, bulge=0.016, brim=0.0, button=False),
+                       beard=dict(tip=1.425), armX=0.235, muscle=0.002, skin=0x8e5f44, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      browColor=0xdcd8d0, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, stubble=1.0, moustache=1.0, moustY=0.0125, moustThick=0.0070, moustW=0.040, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0xe8e4dc,
+                      # an older man: short grey-black hair combed straight back, receding at the temples
+                      hair="corto", hairColor=0xe6e2da, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.050, longSide=0.050, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a black fleece zip jacket over a white shirt, grey trousers
+                      tee=dict(color=0xf2f0ea, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf2f0ea, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
+                                           under=dict(color=0x86b29c, neck=1.4790, slope=0.9, halfW=0.078)),
+                               collar=dict(color=0xf2f0ea, fleece=0xf2f0ea, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
+                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
+                      face=[
+                          # a broad, weathered face with a square jaw
+                          ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),
+                          ("move", "cheek", (0.016, 0.03, 0.014), (-0.0020, 0.0010, 0.0), (0.0, 0.0, -0.020)),
+                          # a broad nose with a wide base
+                          ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
+                          ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
+                          # a straight, serious mouth with the corners slightly down
+                          ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, -0.0012)),
+                          # heavy upper lids and bags under narrow eyes
+                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
+                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
+                      ]),
+    "kushal": dict(base="hombre", src="kushal.png (dibujo)", robust=-0.012, cap=dict(color=0x8e1c2a, back=0x8e1c2a, off=0.012, bulge=0.010, rim=(1.722, 1.716, 1.700, 1.690, 1.684, 1.680), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xc49a8a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.10, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0012, color=0xcfcabd, off=0.012),
+                      # an older, sturdy man: short black hair with a side part, dark sunglasses
+                      hair="corto", hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.105, longSide=0.105, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
+                                (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
+                      # a pink striped shirt, grey trousers, brown shoes
+                      tee=dict(color=0x17175a, rough=0.95, vneck=1.360, relief=dict(tile=0.05, strength=0.18, depth=3.0), vslope=1.15, neckBack=1.515, sleeve=1.29, hem=0.880, ease=0.016, slope=0.08,
+                                polo=dict(smooth=9, buttons=(1.300, 1.220, 1.140, 1.060), edge=[(0.055, -0.118, 1.330), (0.104, -0.088, 1.378), (0.124, -0.012, 1.480), (0.084, 0.062, 1.502), (0, 0.090, 1.502)])),
+                       shorts=dict(color=0x0f4638, hem=0.075, flare=0.010, notch=0.0), shoes=0x9a9ca4,
+                      face=[
+                          # a broad, weathered face with a square jaw
+                          ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),
+                          ("move", "cheek", (0.016, 0.03, 0.014), (-0.0020, 0.0010, 0.0), (0.0, 0.0, -0.020)),
+                          # a broad nose with a wide base
+                          ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
+                          ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
+                          # a straight, serious mouth with the corners slightly down
+                          ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, -0.0012)),
+                          # heavy upper lids and bags under narrow eyes
+                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
+                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
+                      ]),
     "josedrilo": dict(base="hombre", src="josedrilo_maite_shalva.jpg (izquierda)", armX=0.235, muscle=0.002, skin=0xd2a384, eyes=0x3a2616, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0165, gazeUp=2.0, smile=0.45, teethHidden=True, teeth=(0.0006, 0.0010), openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0040, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0xa86860, lipAlpha=0.40,
                       browColor=0x2a1c14, browArch=0.12, browPeak=1.4, browSlope=0.0040, browY=0.0125, browThick=0.0040, browIn=0.0150, browOut=0.0600, browTail=0.0045, browNoise=0.2, browSoft=0.0016, browAlpha=0.90, lashW=0.0016,
@@ -5185,6 +5530,8 @@ def build_glasses(eyes, P):
     cs.sort(key=lambda q: q.x)
     for i, c in enumerate(cs):
         out.append(ring_mesh(f"gafas{i}", tuple(c), (0, 1, 0), r, wire, col, "Head", n=32, m=6))
+        if g.get("lens") is not None:                    # sunglasses: a dark lens fills the ring
+            out.append(ring_mesh(f"lente{i}", tuple(c), (0, 1, 0), r / 2, r / 2, g["lens"], "Head", n=32, m=6, flat=0.05))
         sx = math.copysign(1, c.x)
         edge = c + Vector((sx * r, 0, 0.004))
         out.append(tube_mesh(f"patilla{i}", [edge, Vector((sx * (abs(c.x) + r + 0.010), c.y + 0.008, c.z + 0.004)),
@@ -5224,6 +5571,50 @@ def make(pid):
     parts += dress(body, P)
     if P.get("glasses"):
         parts += build_glasses(eyes, P)
+    if P.get("beard"):                                   # a long full beard: a soft mass around the jaw, down to a tip
+        bd = P["beard"]
+        na, nr = 29, 12
+        tip, side = bd.get("tip", 1.430), bd.get("side", 1.625)
+        vs = []
+        for sgn in (1.0, 0.94):                              # (outer skin, and an inner one so it is not hollow from behind)
+            for i in range(na):
+                th = math.radians(-105 + 210 * i / (na - 1))
+                k = abs(th) / math.radians(105)
+                top = 1.574 + (side - 1.574) * k ** 1.5
+                bot = tip + (1.545 - tip) * k ** 1.2
+                for j in range(nr):
+                    t = j / (nr - 1)
+                    rr = (1 + bd.get("puff", 0.20) * math.sin(math.pi * min(t * 1.25, 1.0))) * (1 - 0.62 * t ** 2.2) * sgn
+                    vs.append((0.071 * math.sin(th) * rr, -0.030 - 0.126 * math.cos(th) * rr + 0.030 * t, top + (bot - top) * t))
+        fs = []
+        for lay in range(2):
+            o0 = lay * na * nr
+            for i in range(na - 1):
+                for j in range(nr - 1):
+                    q = (o0 + i * nr + j, o0 + (i + 1) * nr + j, o0 + (i + 1) * nr + j + 1, o0 + i * nr + j + 1)
+                    fs.append(q if lay == 0 else q[::-1])
+        bo = plain_mesh("barba", vs, fs, P.get("beardColor", 0xe8e4dc), 0.95)
+        rigid(bo, "Head")
+        parts.append(bo)
+    if P.get("bun"):                                     # hair gathered in a bun behind the head
+        b = P["bun"]
+        parts.append(ring_mesh("mono", b.get("at", (0.0, 0.092, 1.690)), (0, 1, 0.3), b.get("r", 0.034) / 2, b.get("r", 0.034) / 2,
+                               P.get("hairColor", 0x1a1412), "Head", n=24, m=10))
+    if P.get("headScale"):
+        # a child: a bigger head on the same skeleton (the site scales the whole figure by height)
+        k, z0 = P["headScale"], P.get("headScaleZ", 1.490)
+        for o in parts:
+            if o.type != "MESH":
+                continue
+            mw, mi = o.matrix_world, o.matrix_world.inverted()
+            for v in o.data.vertices:
+                w = mw @ v.co
+                t = min(max((w.z - (z0 - 0.03)) / 0.06, 0.0), 1.0)
+                t = t * t * (3 - 2 * t)
+                if t > 0:
+                    f = 1 + (k - 1) * t
+                    v.co = mi @ Vector((w.x * f, (w.y - 0.01) * f + 0.01, z0 + (w.z - z0) * f))
+            o.data.update()
     rig = game_rig(parts)
     return body, eyes, rig
 

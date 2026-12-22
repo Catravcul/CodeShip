@@ -46,6 +46,21 @@ pedírselas si no se tienen.
 | Ropa más ancha o más ajustada | en `tee`: `ease`, `slope` (vuelo hacia abajo), `sleeveEase` |
 | Complexión | `robust`, `muscle` (negativo: brazos y hombros más delgados) |
 
+## Modelos rehechos a mano por Berón (2026-12-22)
+
+Berón rehízo varios personajes en copias de Blender, fuera de `persona_realista.py`. Sus glb mandan: **no se
+reconstruyen desde el código**, porque el constructor los pisaría con la versión anterior. Para retocarlos se abre
+su .blend y se exporta con el esqueleto `esqueleto` y todas las mallas ligadas a él (glb, +Y arriba, con skins, sin
+animaciones). Las entradas de estos personajes en `persona_realista.py` quedan solo como referencia.
+
+| Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
+|---|---|---|---|
+| Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
+| Josedrilo | pue-2/outputs/Josedrilo_cola_volumen.blend | 6,8 MB | el más reciente; existe también Josedrilo_recogido.blend |
+| Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
+| Goluis | tengo-en-blender-un-proyecto-para/outputs/Goluis_biblioteca_detalle.blend | 9,7 MB | |
+| Lale | tengo-en-blender-un-proyecto-para-2/outputs/Lale_ligera_con_ropa.blend | 28 MB | hecho a partir de Lale_rostro_actualizado.blend (que no se toca): se queda una fibra de pelo de cada diez, porque el original da un glb de 207 MB y GitHub admite 100, y lleva la ropa del modelo anterior, porque la copia no tenía |
+
 ## Fichas
 
 ### Karen — aprobada (2026-12-18)
@@ -263,5 +278,90 @@ pedírselas si no se tienen.
   sonrisa, pelo negro largo arriba, peinado hacia arriba y a los lados con volumen (short: long .070, top .044), con
   los lados rapados en degradado (fade), y la chaqueta en dos colores: mangas y hombros negros con el cuerpo crema
   (yoke=1.34, color2), sin letras ni marcas.
+
+### Nesvitor — primera versión (2026-12-22)
+
+- **Lleva:** hombre mayor de piel morena curtida, cara ancha y seria, pelo gris oscuro corto peinado hacia atrás con
+  entradas, bigote gris poblado (opciones nuevas moustThick, moustW, moustMin, moustTuft), sombra de barba gris,
+  nariz ancha, ojos oscuros con párpados pesados. Chaqueta polar negra con cremallera sobre camisa blanca y pantalón
+  gris.
+- **De dónde sale:** de nestor.jpg.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** las arrugas de la frente y de los lados de la boca, la camisa de cuadros con la camiseta amarilla debajo.
+
+### Tote — primera versión (2026-12-22)
+
+- **Lleva:** hombre mayor y robusto (robust .030) de piel morena, pelo negro corto con raya a un lado, gafas de sol
+  oscuras (opción nueva lens en glasses), cara ancha y seria. Camisa rosa, pantalón gris y zapatos marrones.
+- **De dónde sale:** de tote.jpg.
+- **Supuesto:** los ojos, que las gafas tapan, y la espalda.
+- **Queda:** las gafas son redondas y en la foto son rectangulares; la camisa es de manga larga remangada y a rayas
+  finas; el cinturón y el reloj.
+
+### Neo — primera versión (2026-12-22)
+
+- **Lleva:** niño pequeño de piel clara, cara redonda con cachetes llenos, nariz corta, ojos oscuros grandes, pelo
+  castaño oscuro con flequillo. Chaqueta beige con cremallera sobre camiseta roja y pantalón oscuro.
+- **Cabeza de niño:** headScale=1.24 agranda todo lo que hay por encima del cuello (cabeza, ojos, pelo) sobre el mismo
+  esqueleto; el sitio escala la figura entera por su altura. Sin pliegues junto a la nariz ni ojeras (fold=0, crow=0).
+- **De dónde sale:** de neo.jpg.
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Ojo:** lowerFace negativo tuerce la boca hacia abajo; la cara corta se hace subiendo barbilla y nariz.
+- **Queda:** la boca es ancha para un niño; el cuerpo sigue teniendo hombros de adulto.
+
+### Luciana — primera versión (2026-12-22)
+
+- **Lleva:** joven de piel clara, cara ovalada, ojos castaños oscuros, boca pequeña cerrada, pelo castaño oscuro largo
+  y liso con raya al medio (los mismos mechones que Gallarle). Vestido crema de manga corta abullonada (tee con
+  sleeveEase 1.1 más falda lisa por capas del mismo color).
+- **De dónde sale:** de gallarle_luciana.jpg (derecha).
+- **Supuesto:** la falda, las piernas, los zapatos y la espalda.
+- **Queda:** bultos junto a las comisuras; el escote es cuadrado y más abierto en la foto; el pelo cae más suelto.
+
+### Shalva — primera versión (2026-12-22)
+
+- **Lleva:** hombre joven de piel clara, cara cuadrada, pelo castaño corto revuelto hacia delante, cejas rectas
+  oscuras, boca cerrada. Chaqueta verde oliva con cremallera (en la foto es un jersey de punto grueso) y vaqueros.
+- **De dónde sale:** de josedrilo_maite_shalva.jpg (derecha).
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** el jersey de punto en lugar de la chaqueta; la cara es demasiado ancha y seria.
+
+### Maite — primera versión (2026-12-22)
+
+- **Lleva:** mujer joven de piel clara, sonrisa abierta, pelo castaño largo y ondulado con raya al medio (los mechones
+  de Ivelyna). Chaqueta marrón oliva sobre camiseta gris y pantalón oscuro.
+- **De dónde sale:** de josedrilo_maite_shalva.jpg (centro).
+- **Supuesto:** las piernas, los zapatos y la espalda.
+- **Queda:** los dientes tienen el borde irregular; el pelo va peinado hacia atrás y no tapa la frente; la chaqueta
+  lleva capucha y no solapas; hombreras demasiado marcadas.
+
+### Malena — primera versión (2026-12-22)
+
+- **Lleva:** mujer de piel morena clara, cara redonda, sonrisa suave, pelo negro tirante recogido en un moño (opción
+  nueva bun: una bola de pelo detrás de la cabeza sobre pelo "corto" peinado hacia atrás). Abrigo beige sobre blusa
+  blanca, pantalón blanco ancho y zapatillas blancas.
+- **De dónde sale:** de ivelyna_malena.jpg (derecha).
+- **Supuesto:** la espalda y los zapatos.
+- **Ojo:** un bajo de chaqueta por debajo de 0.79 se rompe sobre el pantalón.
+- **Queda:** el abrigo llega a medio muslo en la foto; la blusa es de cuello alto; las gafas de sol sobre la cabeza.
+
+### Sadhguru — primera versión (2026-12-22)
+
+- **Lleva:** hombre mayor de piel oscura, cejas, bigote y pelo blancos, barba blanca llena (opción nueva beard: una
+  malla alrededor de la mandíbula que baja en punta), turbante crema (cap con brim=0, button=False y bulge), ropa
+  blanca con una prenda verde agua debajo.
+- **De dónde sale:** de sadguru.jpg.
+- **Supuesto:** los ojos abiertos (en la foto están cerrados), las piernas y los zapatos.
+- **Queda:** la barba es lisa y corta, en la foto es larga, rizada y llega al pecho; el turbante parece un casco, sin
+  pliegues ni la banda granate; la ropa debería ser una túnica sin mangas con chal, no una chaqueta.
+
+### Kushal — primera versión (2026-12-22)
+
+- **Lleva:** joven delgado de piel clara, pelo negro, gorro rojo sin visera, gafas redondas de montura fina, camiseta
+  azul marino, pantalón verde oscuro y zapatillas grises.
+- **De dónde sale:** de kushal.png, que es un dibujo, no una foto.
+- **Sin el arma:** el rifle del dibujo no se modela.
+- **Queda:** el pelo debería llegar a la barbilla; falta el chaleco morado sin mangas; la cara es ancha y en el dibujo
+  es alargada; la camiseta lleva cuello y botones que no tocan.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

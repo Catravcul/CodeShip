@@ -46,6 +46,21 @@ pedírselas si no se tienen.
 | Ropa más ancha o más ajustada | en `tee`: `ease`, `slope` (vuelo hacia abajo), `sleeveEase` |
 | Complexión | `robust`, `muscle` (negativo: brazos y hombros más delgados) |
 
+## Modelos rehechos a mano por Berón (2026-12-22)
+
+Berón rehízo varios personajes en copias de Blender, fuera de `persona_realista.py`. Sus glb mandan: **no se
+reconstruyen desde el código**, porque el constructor los pisaría con la versión anterior. Para retocarlos se abre
+su .blend y se exporta con el esqueleto `esqueleto` y todas las mallas ligadas a él (glb, +Y arriba, con skins, sin
+animaciones). Las entradas de estos personajes en `persona_realista.py` quedan solo como referencia.
+
+| Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
+|---|---|---|---|
+| Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
+| Josedrilo | pue-2/outputs/Josedrilo_cola_volumen.blend | 6,8 MB | el más reciente; existe también Josedrilo_recogido.blend |
+| Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
+| Goluis | tengo-en-blender-un-proyecto-para/outputs/Goluis_biblioteca_detalle.blend | 9,7 MB | |
+| Lale | tengo-en-blender-un-proyecto-para-2/outputs/Lale_rostro_actualizado.blend | sin reemplazar | no lleva ropa y su pelo (3,1 millones de vértices) da un glb de 207 MB, por encima del límite de 100 MB de GitHub |
+
 ## Fichas
 
 ### Karen — aprobada (2026-12-18)

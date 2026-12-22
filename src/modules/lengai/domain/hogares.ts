@@ -1,7 +1,26 @@
 import { FUENTES_LENGAI } from "../data/lengai";
-import { CHARCA, KOPJES, MADRIGUERA, TERMITEROS, type Lugar } from "./terreno";
-import type { Fuera } from "@modules/polo/domain/hogares";
+import { CHARCA, KOPJES, MADRIGUERA, TERMITEROS, rodeoDeLazo, type Lugar } from "./terreno";
+import { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
 export { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
+
+/**
+ * How tall a nomad father stands at scale 1: as drawn (his figure, adapters/three/morfologia.ts) and a tenth more for a
+ * raised head or trunk. The giraffe's figure stands 5.2 m (Wikipedia: Giraffe, males up to 5.7 m); the elephant's 5.3 m,
+ * his head over his 4 m shoulder (Wikipedia: African bush elephant). Times his scale and the savanna's 2 outside; the
+ * figures' test (adapters/three/nomadas-alto.test.ts) keeps it so.
+ */
+export const ALTO_NOMADA_M: Readonly<Record<string, number>> = { jirafa: 5.7, "elefante-africano": 5.9 };
+
+/**
+ * A nomad father's way (dondeFuera's loop) for one `alto` metres tall: round the tree-buildings where he does not fit under
+ * their floors or among their roots (terreno.ts rodeoDeLazo). Its point at minute `tMin`, `fase` his place in the group.
+ */
+export function caminoNomada(f: Fuera, alto: number): (tMin: number, fase?: number) => { x: number; z: number } {
+  if (f.modo !== "nomada" || !f.ruta) return () => dondeFuera(f, 0);
+  const { vueltaMin } = f.ruta;
+  const lazo = rodeoDeLazo((u) => dondeFuera(f, u * vueltaMin), alto);
+  return (tMin, fase = 0) => lazo(fase / (Math.PI * 2) + tMin / vueltaMin);
+}
 
 /**
  * UNA FAMILIA POR ESPECIE, CADA UNA EN SU HOGAR (Berón 2026-12-17: «nos quedamos con un solo pack o familia por especie de

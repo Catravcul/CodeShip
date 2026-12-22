@@ -36,6 +36,7 @@
 - [ ] CV2. Láminas que faltan: S07-R03 (huerto), S08 (puentes), S09 (cubiertas y energía); modelar cuando lleguen.
 - [x] CV3. Se entra a las 14 salas por puertas en las salas encendidas del exterior (cargador común `salas-interiores.ts`, hilo de las Residencias); los muebles paran (`-- obstaculos` → `convivencia-obstaculos.ts`). Falta: los interiores pintados (panorama) tras los cristales del exterior. 2026-12-21: hecho el cargador común (`salas-interiores.ts`, `escena-interior.ts`) y `exportar` en `convivencia_salas.py` (14 GLB con cristal y sabana); las puertas de SAB-005 son provisionales (9 en la cubierta del árbol central, 3 en el domo este, un jardín en cada árbol lateral) y sus salas aún no tienen muebles que paren (`obstaculos`). Faltan los interiores ficticios del exterior. La Matriz sigue con su interior en la misma escena (pasarla a salas sueltas).
 - [ ] CV4. Escaleras a N1 (anfiteatro y pasos bajos) y a las cubiertas del este; lo que aún difiere en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
+- [x] CV6. Segunda tanda (Berón 2026-12-22): hasta 10 vueltas por plano de cada lámina (nueve planos por sala) y cinco más del exterior; lo que aún difiere, plano por plano, en [edificios-arbol/convivencia-revision.md](edificios-arbol/convivencia-revision.md).
 - [ ] CV5. Correcciones de Berón sección por sección.
 
 ## H. Los humanos en la sabana recreada (Berón 2026-12-20, [design/sabana-lengai.md](design/sabana-lengai.md#los-humanos-y-su-jornada-2026-12-20))

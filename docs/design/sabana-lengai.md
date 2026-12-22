@@ -508,10 +508,15 @@ aprobada y manda; `vistas.jpg`, S01–S04, las 14 salas S04-R01 … S07-R02, S10
   huecos alineados hasta el lago); pilares vivos en Y con arcos, faroles, banderas violetas y lianas.
 - **Andar**: del suelo a N2 (la plaza), de N2 a N3 y de N3 a N4 por tres escaleras rectas (`ESCALERAS`, sendas del plano).
   El sitio, (-150, -300), al suroeste del centro; `domain/convivencia.ts`, sitios del Mapa `convivencia:entrada|plaza|agua|oeste|salas|n3|pabellon`.
-- **Salas** (interior): una cáscara común (óvalo con cuello a la puerta, postes en Y con musgo, ventanas en arco, nichos,
-  suelo de tarima con flor, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura, cerámica, música, danza,
-  teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín sensorial. Se pintan con
-  los encuadres de la lámina (iso, planta, techo). Aún no se cargan en el juego (falta el cargador de escena interior).
+- **Salas** (interior): una cáscara común (planta en huevo, más ancha del lado de las ventanas, con hombros curvos hacia
+  el cuello de la puerta; postes como troncos en Y con musgo, ventanas de dos ojivas y tres círculos, nichos hundidos con
+  línea de luz, tarima con flor de líneas doradas, techo de 8 pétalos traslúcido) amueblada según su lámina: pintura,
+  cerámica, música, danza, teatro, juegos, lectura, reuniones, meditación, comedor, cocina, degustación, jardín y jardín
+  sensorial. Se pintan los nueve planos de cada lámina con su misma cámara (iso, planta, techo, suelo, estructura y las
+  cuatro paredes). Se entra por el cargador común de salas; los muebles paran y dejan paso hasta el fondo (prueba).
+- **Segunda tanda** (Berón 2026-12-22, hasta 10 vueltas por plano): cáscara rehecha (14 vueltas), muebles a la escala
+  gruesa de las láminas, jardines con sendero, río e isla de flores; exterior con luz cálida, cúpula volcada hacia
+  delante, árbol de agua cian y troncos con cintura.
 - Revisión: rondas y lo que aún difiere en [convivencia-revision.md](../edificios-arbol/convivencia-revision.md).
 
 ## Los humanos y su jornada (2026-12-20)

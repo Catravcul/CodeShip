@@ -34,21 +34,22 @@ _rama = rama
 # The picture's palette.
 CANTO = (0.86, 0.6, 0.3)       # the honey-gold living wood of rims, arches and supports
 DORADO = (1.0, 0.78, 0.36)     # the glowing gold lines on every edge
-CORTEZA_T = (0.78, 0.7, 0.55)  # the colossal trees' warm brown bark (round 9: less red)
+CORTEZA_T = (0.95, 0.98, 0.68)  # the colossal trees' warm brown bark (round 9: less red)
 COPA_T = (0.9, 1.08, 0.5)      # their bright yellow-green crowns
 MALVA = (0.72, 0.55, 1.0)      # the translucent violet membranes
 VIOLETA = (0.5, 0.18, 0.62)    # banners
-SUELO_T = (1.0, 0.86, 0.76)
-PILAR = (0.8, 0.52, 0.26)  # the arcades' golden wood    # the decks' rosy boards
+SUELO_T = (0.96, 0.98, 0.84)
+PILAR = (0.92, 0.6, 0.26)  # the arcades' golden wood    # the decks' rosy boards
 
 
 # ── The measures, read off the front view and the plan (vistas.jpg; 0.15 m per pixel) ────────────────────────────────
 
-# Trees: foot, trunk radius at its foot, top of the crown, crown radius, underside of the crown, root reach.
+# Trees: foot, trunk radius at its foot, top of the crown, crown radius, where the limbs reach (zc), root reach, where
+# the limbs leave (horca) and the crown's underside as the front view draws it (zcopa: a thin high umbrella).
 ARBOLES = {
-    "oeste": dict(c=(-34.0, 11.0), rb=4.0, H=35.0, Rc=14.0, zc=21.5, raiz=13.0, horca=12.0),
-    "centro": dict(c=(-3.5, 20.0), rb=4.6, H=43.5, Rc=17.5, zc=26.0, raiz=14.0, horca=17.0),
-    "este": dict(c=(31.0, 10.0), rb=4.0, H=37.5, Rc=17.5, zc=23.0, raiz=13.0, horca=13.0),
+    "oeste": dict(c=(-34.0, 11.0), rb=4.0, H=35.0, Rc=14.0, zc=21.5, raiz=13.0, horca=12.0, zcopa=23.5),
+    "centro": dict(c=(-3.5, 20.0), rb=4.6, H=43.5, Rc=17.5, zc=26.0, raiz=14.0, horca=17.0, zcopa=31.5),
+    "este": dict(c=(31.0, 10.0), rb=4.0, H=37.5, Rc=17.5, zc=23.0, raiz=13.0, horca=13.0, zcopa=25.5),
 }
 N1, N2, N3, N4, N5 = 10.5, 16.5, 21.5, 26.0, 30.5
 
@@ -56,7 +57,7 @@ N1, N2, N3, N4, N5 = 10.5, 16.5, 21.5, 26.0, 30.5
 AGUA_C = (-20.0, 0.0)
 LAGO = ((-19.0, -3.5), 11.0)
 RAMAS_DESDE = 21.0
-COPA_AGUA = (12.0, 37.5)  # its crown's radius and top
+COPA_AGUA = (14.0, 43.0)  # its crown's radius and top
 
 # The decks: each a round lobe (z, centre, radius); lobes at the same height join into one floor. Holes: the trunks that
 # go through and the water tree's aligned rings.
@@ -86,7 +87,7 @@ ANFI = Vector((16.0, -8.0, 0.0))  # the amphitheatre's middle: the stage at N1, 
 ANFI_R = 17.5
 GRADAS = (10.0, 15.2)  # the tiers' inner and outer radius
 DOMO_R = 16.5  # the membrane's columns
-DOMO_H = 24.8  # its top
+DOMO_H = 27.5  # its top (between the front view's 24 m and the picture's taller shell)
 # the walk round the amphitheatre's back at the main level (a ring sector)
 ANILLO_ANFI = (15.0, 18.5, RAD(-5), RAD(185))
 
@@ -189,7 +190,7 @@ def arbol_colosal(m, t):
     rb, H, Rc, zc = A["rb"], A["H"], A["Rc"], A["zc"]
     z0 = A["horca"]  # where the great limbs leave (the sheets: low, the trunk a short massive bole)
     zs = [-2, 0, 2, 4.5, 7, z0 - 2, z0, z0 + 2.5]
-    rr = [1.3, 1.1, 0.92, 0.82, 0.76, 0.74, 0.78, 0.74]  # S01: the bole narrows over its flare, a vase
+    rr = [1.45, 1.18, 0.92, 0.77, 0.68, 0.66, 0.72, 0.72]  # S01: the bole narrows over its flare, a vase
     _rama(m, [eje(t, z) for z in zs], [rb * k for k in rr], 22, MADERA, corteza(), lobulos=8, hondo=0.16)
     # the picture's trunk: stems fused and twisting round each other, standing out of its surface
     n = 9
@@ -228,7 +229,7 @@ def arbol_colosal(m, t):
         q2 = c2 + polar(Rc * 0.55, a + 0.04, zc + 0.5)
         _rama(m, [p + polar(rb * 0.45, a), p + polar(rb * 0.8, a, 2.0), q1, q2], [g * 1.15, g, g * 0.75, g * 0.5], 12, MADERA, corteza(), lobulos=3, hondo=0.08)
         for s in (-1, 1):
-            q3 = c2 + polar(Rc * 0.8, a + s * 0.3, zc + 2.0)
+            q3 = c2 + polar(Rc * 0.8, a + s * 0.3, A["zcopa"] + 1.0)
             _rama(m, [q2, q2.lerp(q3, 0.5) + Z * 1.0, q3], [g * 0.45, g * 0.32, g * 0.18], 8, MADERA, corteza(), nivel=(0, 1))
             lob.append(q3)
             q4 = c2 + polar(Rc * 0.45, a + s * 0.45, cima - 1.0)
@@ -238,8 +239,8 @@ def arbol_colosal(m, t):
     if not os.environ.get("SIN_COPA"):
         ce = Rc * 0.19
         Rd = Rc - ce * 0.5
-        N = round(1.5 * (Rd / ce) ** 2)
-        borde, techo = zc + ce * 0.35, H - ce * 0.7
+        N = round(1.25 * (Rd / ce) ** 2)
+        borde, techo = A["zcopa"] + ce * 0.35, H - ce * 0.7
         for j in range(N):
             f = math.sqrt((j + 0.5) / N)
             alto = borde + (techo - borde) * math.sqrt(max(0.0, 1 - f ** 2.2))
@@ -251,7 +252,8 @@ def arbol_colosal(m, t):
             if m.rng.random() < 0.45 and f > 0.15:  # the picture's purple flower clusters on the clumps' tops
                 flores_copa(m, q + Z * ce * 0.45, ce * 0.75)
         for q in lob:
-            copa(m, q + Z * ce * 0.3, (ce * 0.8, ce * 0.8, ce * 0.5), round(10 * ce), 2.2, COPA_T, 0.25)
+            if q.z > A["zcopa"]:
+                copa(m, q + Z * ce * 0.3, (ce * 0.8, ce * 0.8, ce * 0.5), round(10 * ce), 2.2, COPA_T, 0.25)
     # ivy up the bark, ferns and flowers round the foot
     for i in range(round(zc * rb * 1.4)):
         z, a = zc * m.rng.random() ** 1.1, TAU * m.rng.random()
@@ -489,7 +491,7 @@ def soportes(m, k):
             cols.append((a, z0))
         for a, z0 in cols:
             top = z - min(7.0, (z - z0) * 0.6)
-            pilar(m, P(a, z0), P(a, top), [P(a, z - 0.45, R - 2.5), P(a - 3.5 / R, z - 0.45), P(a + 3.5 / R, z - 0.45)], 1.0 if z - z0 > 8 else 0.75)  # Y-pillars (round 9)
+            pilar(m, P(a, z0), P(a, top), [P(a, z - 0.45, R - 2.5), P(a - 3.5 / R, z - 0.45), P(a + 3.5 / R, z - 0.45)], 1.35 if z - z0 > 8 else 1.0)  # Y-pillars (round 9)
         # the arches: from each pillar's head up to the rim and down to the next (the picture's arcades)
         for (a, z0), (b, z1) in zip(cols, cols[1:]):
             if (b - a) * R > 24:
@@ -497,7 +499,7 @@ def soportes(m, k):
             ta, tb = z - min(7.0, (z - z0) * 0.6), z - min(7.0, (z - z1) * 0.6)
             mid = (a + b) / 2
             arco = suave([P(a, ta), P(a + (mid - a) * 0.3, ta + (z - 0.45 - ta) * 0.72), P(mid, z - 0.45), P(b - (b - mid) * 0.3, tb + (z - 0.45 - tb) * 0.72), P(b, tb)], 5)
-            tubo(m, arco, 0.55, COLOR, 8, col=PILAR)
+            tubo(m, arco, 0.75, COLOR, 8, col=PILAR)
             tubo(m, [x + (x - c).to_2d().normalized().to_3d() * 0.3 for x in arco], 0.06, LUZ, 3, col=DORADO)
 
 
@@ -513,7 +515,7 @@ def arbol_agua(m):
     rnd = random.Random(55)
     top_t = RAMAS_DESDE + 2.0
     # the trunk: a column of moving water, braided strands round a bright core, flaring a little at the lake
-    _rama(m, [c, c + Z * 1.5, c + Z * 6, c + Z * 14, c + Z * top_t], [2.4, 1.8, 1.55, 1.4, 1.3], 18, AGUA, (0.55, 0.9, 1.0))
+    _rama(m, [c, c + Z * 1.5, c + Z * 6, c + Z * 14, c + Z * top_t], [2.4, 1.8, 1.55, 1.4, 1.3], 18, CIAN, (0.12, 0.7, 1.0))
     _rama(m, [c, c + Z * 1.5, c + Z * 6, c + Z * 14, c + Z * top_t], [1.9, 1.3, 1.1, 1.0, 0.95], 12, CIAN, (0.3, 0.75, 1.0))
     for i in range(12):  # the strands of water flowing down it, gently twisting all the same way (S10 «transición tronco–río»)
         a0 = TAU * i / 12
@@ -533,7 +535,7 @@ def arbol_agua(m):
     def brote(p, d, largo, r, nivel):
         q = p + d * largo
         lado0 = Vector((-d.y, d.x, 0)) * rnd.uniform(-0.18, 0.18) * largo
-        tubo(m, suave([p, p.lerp(q, 0.33) + lado0, p.lerp(q, 0.66) - lado0, q], 3), r, CIAN, 5, col=(0.15, 0.7, 1.0) if nivel > 1 else (0.3, 0.82, 1.0))
+        tubo(m, suave([p, p.lerp(q, 0.33) + lado0, p.lerp(q, 0.66) - lado0, q], 3), r, CIAN, 5, col=(0.12, 0.72, 1.0) if nivel > 1 else (0.3, 0.85, 1.0))
         if nivel == 0:
             bola(m, q, 0.22, 6, 4, mat=CIAN, col=(0.55, 0.92, 1))
             f = q + Vector((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 0.8))  # S10 «hilos de extensión»
@@ -542,15 +544,15 @@ def arbol_agua(m):
         h_ = Vector((d.x, d.y, 0))
         lado = Vector((-d.y, d.x, 0)).normalized() if h_.length > 0.05 else Vector((1, 0, 0))
         for s_ in (-1, 1):  # every fork opens sideways and turns a little more to the sky (S10: all branches reach up)
-            if nivel < 4 and rnd.random() < 0.42:
+            if nivel < 4 and rnd.random() < 0.3:
                 continue  # sparse, uneven forks (the picture: open sky between the twigs)
             nd = (d + lado * s_ * rnd.uniform(0.3, 0.75) + Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), rnd.uniform(0.1, 0.35)))).normalized()
             brote(q, nd, largo * rnd.uniform(0.66, 0.82), r * 0.66, nivel - 1)
 
-    for i in range(7):  # round 9: more, thinner limbs and one more fork level (the sheet's fine wavy twigs)
-        a = TAU * i / 7 + 0.4 + rnd.uniform(-0.3, 0.3)
+    for i in range(9):  # round 9: more, thinner limbs and one more fork level (the sheet's fine wavy twigs)
+        a = TAU * i / 9 + 0.4 + rnd.uniform(-0.3, 0.3)
         d = (polar(rnd.uniform(0.55, 0.85), a) + Z * 0.85).normalized()
-        brote(base - Z * rnd.uniform(0, 2.5), d, rnd.uniform(4.8, 6.0), 0.26, 4)
+        brote(base - Z * rnd.uniform(0, 2.5), d, rnd.uniform(6.0, 7.4), 0.4, 4)
 
 
 def lago(m):
@@ -560,7 +562,7 @@ def lago(m):
     perf = lambda a: R * (1 + 0.08 * math.cos(6 * a) + 0.04 * math.sin(3 * a + 0.5))
     n = 72
     pts = [c + polar(perf(TAU * i / n), TAU * i / n, 0.15) for i in range(n)]
-    m.add([c + Z * 0.15] + pts, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], AGUA, (0.45, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
+    m.add([c + Z * 0.15] + pts, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], CIAN, (0.1, 0.72, 0.95), fija=True, nivel=(0, 1, 2))
     # the cells' glowing lines (S10 «detalle de superficie»)
     rnd = random.Random(7)
     for i in range(30):
@@ -598,7 +600,7 @@ def anfiteatro(m):
         r1 = GRADAS[0] + (GRADAS[1] - GRADAS[0]) * (j + 1) / filas
         zt = N1 + paso * (j + 1)
         with m.con(Matrix.Translation((c.x, c.y, 0))):
-            anillo(m, [(r0, N1), (r0, zt), (r1, zt), (r1, N1)], 48, COLOR, m.var((0.66, 0.44, 0.26), 0.03), 0.0, math.pi, nivel=(0, 1, 2))
+            anillo(m, [(r0, N1), (r0, zt), (r1, zt), (r1, N1)], 48, COLOR, m.var((0.84, 0.64, 0.46), 0.03), 0.0, math.pi, nivel=(0, 1, 2))
             anillo(m, [(r0 + 0.02, zt - 0.02), (r0 + 0.02, zt + 0.03), (r0 + 0.18, zt + 0.03), (r0 + 0.18, zt - 0.02)], 48, LUZ, DORADO, 0.0, math.pi, nivel=(0, 1))
     # the stage: a flower of light inlaid in its floor (S11 «flor»), seen from above
     with m.con(Matrix.Translation((c.x, c.y - 1.2, N1 + PISO_M + 0.02))):
@@ -619,7 +621,7 @@ def anfiteatro(m):
         tubo(m, [p, p + Z * (zs - N2)], 0.3, MADERA, 8, col=CANTO)
         tubo(m, [p + polar(0.31, a + math.pi, 0.3), p + polar(0.31, a + math.pi, zs - N2)], 0.05, LUZ, 3, col=DORADO)
         torno(m, p, [(0.55, 0), (0.55, 0.35), (0.32, 0.6)], 10, METAL, ORO)
-    P = lambda a, t: c + polar(DOMO_R * math.cos(t * math.pi / 2) ** 0.75, a, zs + (DOMO_H - zs) * math.sin(t * math.pi / 2) ** 0.8)  # bulging
+    P = lambda a, t: c + polar(DOMO_R * math.cos(t * math.pi / 2) ** 0.75, a, zs + (DOMO_H - zs) * math.sin(t * math.pi / 2) ** 0.8) + Vector((0, -5.5 * math.sin(t * math.pi / 2) ** 1.6, 0))  # bulging, its crown leaning out over the tiers (the picture)
     bahia = lambda a: 0.26 * math.sin(math.pi * ((a / (math.pi / (n - 1))) % 1.0)) ** 0.7  # the pointed cut between columns
     na, nt = 64, 12
     for i in range(na):
@@ -629,9 +631,11 @@ def anfiteatro(m):
             if t1 <= bahia((a0 + a1) / 2):
                 continue
             t0 = max(t0, bahia(a0), bahia(a1)) if t0 < bahia((a0 + a1) / 2) + 0.09 else t0
-            m.add([P(a0, t0), P(a1, t0), P(a1, t1), P(a0, t1)], [(0, 1, 2, 3)], COLOR, m.var((0.8, 0.7, 0.96), 0.04), fija=True, nivel=(0, 1, 2))
+            m.add([P(a0, t0), P(a1, t0), P(a1, t1), P(a0, t1)], [(0, 1, 2, 3)], COLOR, m.var((0.7, 0.58, 0.95), 0.04), fija=True, nivel=(0, 1, 2))
     for a in angs:
-        tubo(m, [P(a, j / 16) for j in range(17)], 0.24 if a in (0.0, math.pi) else 0.16, METAL, 6, col=ORO)
+        tubo(m, [P(a, j / 16) for j in range(17)], 0.6 if a in (0.0, math.pi) else 0.26, COLOR if a in (0.0, math.pi) else METAL, 8, col=CANTO if a in (0.0, math.pi) else ORO)
+        if a in (0.0, math.pi):
+            tubo(m, [P(a, j / 16) + Vector((0, -0.62, 0)) for j in range(17)], 0.09, LUZ, 4, col=DORADO)
     for t in (0.42, 0.75):
         tubo(m, [P(math.pi * j / 48, t) for j in range(49)], 0.11, METAL, 5, col=ORO)
     tubo(m, [P(math.pi * j / 160, bahia(math.pi * j / 160)) for j in range(161)], 0.14, METAL, 5, col=ORO)
@@ -965,27 +969,32 @@ VISTAS = {
 def cielo_y_suelo():
     """A pale studio ground and sky, as the sheets are drawn (white backgrounds)."""
     s = bpy.context.scene
-    s.render.film_transparent = False
+    s.render.film_transparent = True  # `par` lays the render over white: the sky's light can then be warm and low
     s.eevee.taa_render_samples = int(os.environ.get("MUESTRAS", "16"))
-    s.world.node_tree.nodes["Background"].inputs[0].default_value = (1.0, 1.0, 1.0, 1)
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.8
+    s.world.node_tree.nodes["Background"].inputs[0].default_value = (1.0, 0.9, 0.76, 1)
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = float(os.environ.get("CIELO_E", "0.5"))
     me = bpy.data.meshes.new("suelo")
     me.from_pydata([(-2000, -2000, 0), (2000, -2000, 0), (2000, 2000, 0), (-2000, 2000, 0)], [], [(0, 1, 2, 3)])
     mt = bpy.data.materials.new("estudio")
     mt.use_nodes = True
     mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.95, 0.94, 0.94, 1)
+    mt.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    mt.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.55
     me.materials.append(mt)
     s.collection.objects.link(bpy.data.objects.new("suelo", me))
     sol = bpy.data.objects.get("sol")
     if sol:
         sol.rotation_euler = Vector((-0.3, 0.6, -0.75)).to_track_quat("-Z", "Y").to_euler()
+        sol.data.energy, sol.data.color = float(os.environ.get("SOL_E", "3.6")), (1.0, 0.84, 0.6)  # the picture's golden light
 
 
 def par(salida, lamina, caja, ren, alto=620):
     """One view, one image: the sheet's crop above, the render below, the same size and framing."""
     from PIL import Image
     a = Image.open(lamina).convert("RGB").crop(caja)
-    b = Image.open(ren).convert("RGB")
+    b = Image.open(ren).convert("RGBA")
+    blanco = Image.new("RGBA", b.size, (255, 255, 255, 255))
+    b = Image.alpha_composite(blanco, b).convert("RGB")
     w = round(a.width * alto / a.height)
     a, b = a.resize((w, alto)), b.resize((w, alto))
     vertical = w > alto * 1.2

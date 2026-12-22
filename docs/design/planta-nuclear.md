@@ -57,6 +57,9 @@ subcrítico con fuente, potencia = q/−ρ (Cold Sanctuary, `atomic-plant.md` §
 - **Irosene** (5 h, Planta Atómica) y **Lizmibet** (4 h, Central), las que viven en el 2 según la jornada de Cold
   Sanctuary (casa de inicio s2n1). Se las ve en su puesto según la hora (`enLaPlanta`): 9 h consola del TRIGA / sala de
   control, 10 h conejo, 12 h purificación / toma pasiva, 13 h consola del ciclotrón / panel de la roca, 15 h péndulo.
+- **Traje** (Berón 2026-12-22): en la planta visten el uniforme nuclear de la lámina PER-001.10 (traje beige con
+  bandas violetas, casco con pantalla y respirador; `NUCLEAR` en `sanctuary-one/domain/ropa.ts`). Quien tiene modelo
+  realista (Irosene) lleva el modelado; quien aún tiene el modelo antiguo (Lizmibet), la figura con sus colores.
 - **Energía del 2** (consola de la planta del 2, `energiaS2`): da el eVinci (5 000 kW); usa la electrólisis, la ósmosis,
   los racks de LED y las salas de la planta (124 kW, CS §25: 2 × 46 × 30 m × 45 W/m²).
 

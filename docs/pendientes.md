@@ -81,8 +81,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   14 rehechos desde las láminas completas v2 (PER-001.01–.15, sin la .05) y puestos en el juego en turno sobre los
   modelos realistas (obra, entrenamiento, quirófano, médico y veterinario, sanitario, cocina, mecánico, camarero,
   electricista solar, buceo, huerto, informática, nuclear, guardias y cuidadores), cada uno con su lista de diferencias
-  en `referencias/uniformes/revision/diferencias/v2/`. Faltan: correcciones de Berón; un piso para nuclear; que los
-  modelos de la fase 2 también puedan llevarlos (rehacerlos en la fase 3).
+  en `referencias/uniformes/revision/diferencias/v2/` (v3: cuellos, gafas y piezas ceñidas; v4, 2026-12-22: cinturones
+  anchos como en las láminas y tanda por componente, listas en `diferencias/v4/`; el nuclear ya tiene sitio: la planta
+  nuclear del santuario 2). Faltan: correcciones de Berón; que los modelos de la fase 2 también puedan llevarlos
+  (rehacerlos en la fase 3); las botas (S5).
 - [ ] S6. **Trajes de las jornadas y catálogo de prendas** (hasta entonces, en turno el juego enseña la figura antigua con uniforme y el modelo nuevo solo sale fuera de turno; Berón: «tenemos que luego reconstruir los trajes para las
   jornadas… de paso en ese momento podemos obtener diseños de prendas para casos como este»): rehacer los trajes de
   trabajo sobre los modelos realistas (hoy, con `wear`, vuelve la figura esculpida) y sacar de ahí prendas y zapatos

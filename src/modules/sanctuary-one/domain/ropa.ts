@@ -9,7 +9,7 @@
  * The uniforms of Berón's sheets (PER-001.x, 2026-12-21), modelled as garments of their own in Blender
  * (tools/blender/uniformes.py, adapters/three/uniforme-modelo.ts): a person with a realistic model wears the real one;
  * the rest of the outfit below (colours and pieces) dresses the older figures. The v2 sheets (2026-12-21 19:02) added
- * informática, nuclear (no floor of its own yet) and guardias y cuidadores; «medico» is now PER-001.15 médico y
+ * informática, nuclear (worn in the nuclear plant by the ship, in the seabed: NUCLEAR) and guardias y cuidadores; «medico» is now PER-001.15 médico y
  * veterinario (white coat over a blue shirt), worn in the vets' hospital and the labs.
  */
 export const UNIFORMES = [
@@ -47,6 +47,12 @@ const WHITE_SHOES = 0xe8e8e8;
 const SANDALS = 0x8a5a32;
 
 /**
+ * In the nuclear plant by the ship, in the seabed (Berón 2026-12-22: «tenemos la planta nuclear junto a la nave en el
+ * fondo marino»; src/planta-nuclear.ts): the beige suit with violet bands and its helmet (PER-001.10).
+ */
+export const NUCLEAR: Outfit = { label: "Traje de la planta nuclear", uniforme: "nuclear", top: 0xdccfae, pants: 0xdccfae, sleeves: 0xdccfae, shoes: 0xdccfae, gloves: 0x1d1d22, hat: { kind: "casco", color: 0xdccfae } };
+
+/**
  * Work clothes of sanctuary 1's floors (by the floor's furnish id, or its prefix). Sources: what each trade wears —
  * scrubs and caps (OMS, prevención de infecciones), white coats in labs (Prudent Practices 2011), chef's jacket and
  * hat (Reglamento 852/2004, ropa limpia), helmet and high-visibility vest on a building site (RD 1627/1997), overalls in
@@ -65,6 +71,7 @@ const WORK: readonly (readonly [RegExp, Outfit])[] = [
   [/^(textil)/, { label: "Delantal de taller textil", top: 0xc9a07a, pants: 0x4a3a30, shoes: SANDALS, apron: 0x8a5a3a }],
   [/^(campos|huerto|granja)/, { label: "Ropa de campo y sombrero", uniforme: "huerto", top: 0x7a8a5a, pants: 0x5a4a30, shoes: BOOTS, hat: { kind: "petaso", color: 0xd9c38f }, gloves: 0x9a8a60 }],
   [/^(gimnasio|funcional|combate|entrenamiento)/, { label: "Ropa de deporte", uniforme: "entrenamiento", top: 0x2f7f8f, pants: 0x222a30, sleeveless: true, shorts: true, shoes: 0xf0f0f0 }],
+  [/^(planta-nuclear|central-nuclear|planta-atomica)/, NUCLEAR],
   [/^(asambleas-guardia|guardia)/, { label: "Uniforme de guardias y cuidadores", uniforme: "guardias", top: 0x3a4a3a, pants: 0x2a302a, sleeves: 0x3a4a3a, shoes: BOOTS }],
 ];
 

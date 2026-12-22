@@ -335,4 +335,14 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 - **Queda:** los dientes tienen el borde irregular; el pelo va peinado hacia atrás y no tapa la frente; la chaqueta
   lleva capucha y no solapas; hombreras demasiado marcadas.
 
+### Malena — primera versión (2026-12-22)
+
+- **Lleva:** mujer de piel morena clara, cara redonda, sonrisa suave, pelo negro tirante recogido en un moño (opción
+  nueva bun: una bola de pelo detrás de la cabeza sobre pelo "corto" peinado hacia atrás). Abrigo beige sobre blusa
+  blanca, pantalón blanco ancho y zapatillas blancas.
+- **De dónde sale:** de ivelyna_malena.jpg (derecha).
+- **Supuesto:** la espalda y los zapatos.
+- **Ojo:** un bajo de chaqueta por debajo de 0.79 se rompe sobre el pantalón.
+- **Queda:** el abrigo llega a medio muslo en la foto; la blusa es de cuello alto; las gafas de sol sobre la cabeza.
+
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.

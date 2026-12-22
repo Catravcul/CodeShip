@@ -5279,6 +5279,50 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0008), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
+    "malena": dict(base="mujer", src="ivelyna_malena.jpg (derecha)", armX=0.23, robust=0.020, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xdcaa8c, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.55, teeth=(0.0026, 0.0040), teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0075, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x1c1410, browArch=1.0, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0030, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
+                     lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xcc6672, lipAlpha=0.70, blush=0.30, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
+                     # black hair pulled back tight into a bun
+                     hair="corto", hairColor=0x16110f, hairRough=0.70, short=dict(top=0.006, side=0.003, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
+                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(r=0.040, at=(0.0, 0.066, 1.712)),
+                     # a long beige coat over a white high-neck blouse, wide white trousers
+                     tee=dict(color=0xd8c0a6, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.790, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.316, slope=1.75, halfW=0.100)),
+                              suit=dict(openCollar=1.320, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
+                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc),
+                     face=[
+                         # a round, full face: wide cheeks, a soft jaw and a short round chin
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (1.07, 1.0, 1.0), (-0.062, 0, 0)),
+                          ("move", "jaw", (0.026, 0.045, 0.024), (0.0025, -0.002, 0.0), (-0.006, 0, -0.016)),
+                         ("move", "jaw", (0.026, 0.045, 0.03), (0.0010, -0.003, 0.0)),
+                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0030, -0.0030, 0.0036)),
+                         ("move", "cheek", (0.018, 0.03, 0.018), (0.0, -0.0008, -0.002), (0.008, 0.004, -0.026)),
+                         ("scale", "chin", (0.024, 0.02, 0.016), (1.10, 1.0, 1.0)),
+                          ("move", "chin", (0.026, 0.02, 0.018), (0, -0.0010, 0.0060)),
+                         # the ears close to the head, under the hair
+                         ("move", "jaw", (0.012, 0.022, 0.028), (-0.026, 0.008, 0.0), (0.030, 0.074, 0.066)),
+                         # the forehead upright, its corners round
+                         ("move", "bridge", (0.034, 0.05, 0.014), (0, -0.0040, 0.001), (0, 0.025, 0.080)),
+                         # a straight nose with a round, full tip
+                         ("move", "bridge", (0.007, 0.02, 0.014), (0, -0.0012, 0), (0, 0, -0.006)),
+                         ("scale", "nose_tip", (0.012, 0.013, 0.009), (0.96, 1.0, 1.03), (0, 0.004, 0)),
+                         ("move", "ala", (0.007, 0.012, 0.008), (-0.0008, -0.0004, 0)),
+                          # narrow nostrils
+                          ("move", "ala", (0.009, 0.012, 0.008), (-0.0014, 0, 0.0)),
+                         # a wide, open smile that lifts the cheeks
+                         ("scale", "mouth", (0.040, 0.025, 0.016), (0.97, 1.0, 1.0)),
+                         ("move", "mouth", (0.020, 0.012, 0.005), (0, 0.0016, -0.0040), (0, 0, 0.004)),
+                         ("move", "mouth", (0.018, 0.012, 0.006), (0, 0.0055, 0.0), (0, 0, -0.010)),
+                         ("scale", "mouth", (0.016, 0.014, 0.006), (0.86, 1.0, 1.0), (0, 0, -0.010)),
+                         ("move", "corner", (0.009, 0.013, 0.008), (0.0015, 0.003, 0.0045)),
+                         ("move", "corner", (0.012, 0.015, 0.012), (0.001, -0.0006, 0.002), (0.013, 0, 0.014)),
+                         # small almond eyes, narrowed by the smile
+                          ("scale", "eye", (0.014, 0.02, 0.009), (0.97, 1.0, 1.0)),
+                         ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0014, 0.0050), (0, -0.01, -0.0108)),
+                         ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0036), (0, -0.008, 0.0085)),
+                         ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
+                     ]),
     "josedrilo": dict(base="hombre", src="josedrilo_maite_shalva.jpg (izquierda)", armX=0.235, muscle=0.002, skin=0xd2a384, eyes=0x3a2616, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0165, gazeUp=2.0, smile=0.45, teethHidden=True, teeth=(0.0006, 0.0010), openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0040, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0xa86860, lipAlpha=0.40,
                       browColor=0x2a1c14, browArch=0.12, browPeak=1.4, browSlope=0.0040, browY=0.0125, browThick=0.0040, browIn=0.0150, browOut=0.0600, browTail=0.0045, browNoise=0.2, browSoft=0.0016, browAlpha=0.90, lashW=0.0016,
@@ -5469,6 +5513,10 @@ def make(pid):
     parts += dress(body, P)
     if P.get("glasses"):
         parts += build_glasses(eyes, P)
+    if P.get("bun"):                                     # hair gathered in a bun behind the head
+        b = P["bun"]
+        parts.append(ring_mesh("mono", b.get("at", (0.0, 0.092, 1.690)), (0, 1, 0.3), b.get("r", 0.034) / 2, b.get("r", 0.034) / 2,
+                               P.get("hairColor", 0x1a1412), "Head", n=24, m=10))
     if P.get("headScale"):
         # a child: a bigger head on the same skeleton (the site scales the whole figure by height)
         k, z0 = P["headScale"], P.get("headScaleZ", 1.490)

@@ -5234,7 +5234,7 @@ PERSONAS = {
                        browColor=0x140f0c, browArch=0.40, browSlope=0.0040, browPeak=1.5, browY=0.0150, browThick=0.0024, browIn=0.0190, browOut=0.0610, browTail=0.0050, browNoise=0.2, browSoft=0.0018, browAlpha=0.6, lashW=0.0018,
                        irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, moustache=0.0, moustY=0.0120, goatee=0.0, goateeTop=0.020, goateeW=0.015, goateeLow=1.532, candado=None, beardColor=0x16110e,   earringColor=0xeef0f4, watch=0xc0c4c8, blush=0.25, blushColor=0xa85a48,
                        # short dark hair with volume, swept up and back off the forehead
-                       hair="corto", hairColor=0x2a1c14, hairRough=0.78, short=dict(top=0.036, side=0.012, front=0.040, tuck=0.012, cap=0.30, n=3600, seed=3, over=0.030, long=0.060, longSide=0.028, messy=0.15, wave=0.40, sweep=0.0, w=0.0038, **{"from": (0.0, 0.030, 1.840)}), scalpSoft=0.008,
+                       hair="corto", hairColor=0x2a1c14, hairRough=0.78, short=dict(top=0.036, side=0.012, front=0.018, tuck=0.012, cap=0.30, n=3600, seed=3, over=0.012, long=0.044, longSide=0.028, messy=0.15, wave=0.40, sweep=0.5, w=0.0038, **{"from": (0.0, 0.030, 1.840)}), scalpSoft=0.008,
                        hairline=[(0.0, 1.726), (0.30, 1.728), (0.50, 1.724), (0.62, 1.702), (0.72, 1.678), (0.85, 1.672), (1.05, 1.676), (1.30, 1.662), (1.60, 1.652), (2.2, 1.648), (3.1416, 1.640)],
                        tee=dict(color=0xc9b79a, rough=0.70, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6,
                                jacket=dict(yoke=1.34, quilt=0.11, puff=0.0, color2=0xc9b79a, rough2=0.70, hemBand=0.026, pocket=0x151517,
@@ -5259,9 +5259,9 @@ PERSONAS = {
                            ("move", "eye", (0.016, 0.02, 0.008), (0, -0.0030, 0.0), (0, -0.006, -0.016)),
                        ]),
     "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0x99664a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
-                      lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
+                      lowerFace=0.0130, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x3a3430, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
-                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, foreheadLines=0.75, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0064, moustW=0.037, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x2c2826,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, foreheadLines=0.75, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0072, moustW=0.039, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x282422,
                       # an older man: short grey-black hair combed straight back, receding at the temples
                       hair="corto", hairColor=0x3c3936, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),

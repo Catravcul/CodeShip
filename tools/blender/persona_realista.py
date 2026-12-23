@@ -5390,12 +5390,12 @@ PERSONAS = {
                           ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
                       ]),
-    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.010, bulge=0.004, ridge=0.0012, ridges=3, rim=(1.716, 1.708, 1.690, 1.672, 1.662, 1.656), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.016, bulge=0.004, ridge=0.0012, ridges=3, rim=(1.716, 1.708, 1.690, 1.672, 1.662, 1.656), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0012, color=0xcfcabd, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hair="corto", hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.14, wave=0.30, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hair="largo", hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.14, wave=0.30, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers

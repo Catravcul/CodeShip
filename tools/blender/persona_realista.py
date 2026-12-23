@@ -3967,6 +3967,10 @@ def build_skirt(body, W, co, P):
             P_ = 0.5 * P_ + 0.25 * (np.roll(P_, 1, 0) + np.roll(P_, -1, 0))
         for i, p in enumerate(P_):
             verts.append(Vector(p))
+    for _ in range(sk.get("smoothZ", 0)):                          # a coat or a kurta: no ripples from ring to ring
+        V_ = np.array([tuple(v) for v in verts]).reshape(n_z, n_th, 3)
+        V_[1:-1] = 0.5 * V_[1:-1] + 0.25 * (V_[:-2] + V_[2:])
+        verts = [Vector(q) for q in V_.reshape(-1, 3)]
     for k in range(n_z - 1):
         for i in range(n_th):
             a, b = k * n_th + i, k * n_th + (i + 1) % n_th
@@ -5095,7 +5099,7 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a cream dress with short puff sleeves and a wide neckline
                      tee=dict(color=0xf0e8d8, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.985, ease=0.006, slope=0.08, sleeveEase=1.1),
-                     skirt=dict(color=0xf0e8d8, waist=1.010, len=0.500, flare=0.15, folds=False),
+                     skirt=dict(color=0xf0e8d8, waist=1.010, len=0.500, flare=0.15, folds=False, smoothZ=6),
                      shoes=0xe8dcc8,
                      face=[
                          # a young oval face: slim jaw, a small pointed chin, soft full cheeks
@@ -5407,7 +5411,7 @@ PERSONAS = {
                      tee=dict(color=0xd8c0a6, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.790, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.482, slope=0.9, halfW=0.078)),
                               suit=dict(openCollar=1.410, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc), skirt=dict(color=0xd8c0a6, waist=1.010, len=0.500, flare=0.30, folds=False),
+                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc), skirt=dict(color=0xd8c0a6, waist=1.010, len=0.500, flare=0.30, folds=False, smoothZ=6),
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.93, 1.0, 1.0), (-0.062, 0, 0)),
@@ -5454,7 +5458,7 @@ PERSONAS = {
                                jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf2f0ea, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0xf2f0ea,
                                            under=dict(color=0x86b29c, neck=1.4790, slope=0.9, halfW=0.078)),
                                collar=dict(color=0xf2f0ea, fleece=0xf2f0ea, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0xf2f0ea, tape=0xf2f0ea, pull=0xf2f0ea)),
-                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3c26, skirt=dict(color=0xf2f0ea, waist=1.010, len=0.440, flare=0.30, folds=False),
+                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3c26, skirt=dict(color=0xf2f0ea, waist=1.010, len=0.440, flare=0.30, folds=False, smoothZ=6),
                       shawl=dict(color=0xa8552a, hem=1.10, point=0.14, rx=0.350, ry=0.235, neck=1.500), bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw

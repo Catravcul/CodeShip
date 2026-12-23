@@ -1370,7 +1370,6 @@ def entrenamiento(c):
     parts += [brazalete(c, side, c.wrist_z + 0.050, 0x1c1c20, h=0.038, off=0.0016, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=CR, dark=K, trim=G, glow=T, collar=K, top=0.25, straps=(0.170,), strapColor=G, tongue=38,
                                rules=[(K, lambda p, n: Z(p) > 0.215)]))
-    parts += visera(c, dict(alto=0.030))
     return parts
 
 
@@ -1688,7 +1687,6 @@ def medico(c):
     parts += botas_kit(c, dict(color=0xf2f3f2, dark=0xe2e6e6, panel=0xe2e6e6, heel=TL, trim=TL, collar=0xf2f3f2, outsole=TL, sole=0xf2f3f2, glow=None,
                                top=0.125, tongue=44, bulk=0.012, soleH=0.040, shaftOff=0.016, collarR=0.009, collarPush=0.4,
                                rules=[(TL, lambda p, n: (np.abs(Z(p) - 0.105) < 0.006) & (np.abs(X(p)) > 0.0))]))
-    parts += visera(c, dict(alpha=0.16, glass=0xc8f2f2, above=0.015, below=0.017, trim=TL, frame=0x2fb8b0, wide=62, bandColor=0x1d2220))
     return parts
 
 
@@ -1765,7 +1763,6 @@ def sanitario(c):
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=CR, dark=TD, trim=LM, glow=T, collar=TD, top=0.25, straps=(0.170,), strapColor=CR, tongue=38,
                                rules=[(TD, lambda p, n: Z(p) > 0.212)]))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, trim=LM, bandColor=0x1d2220))
     return parts
 
 
@@ -1840,7 +1837,6 @@ def cocina(c):
     parts += [brazalete(c, side, c.wrist_z + 0.039, GV, h=0.036, off=0.0042, t=0.0042, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=CR, dark=CR, panel=GV, heel=GV, trim=G, collar=GV, outsole=GD, laces=GV, top=0.26, straps=(0.165,), strapColor=CR, tongue=38,
                                rules=[(GV, lambda p, n: Z(p) > 0.222)]))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, band=False, temples=True, temple=0x1d2220))
     return parts
 
 
@@ -1968,7 +1964,6 @@ def informatica(c):
         if dlit: parts.append(glow_object("brazal-pantalla-luz", dlit, 1.4, weights_from=c.body, arms=True))
     parts += botas_kit(c, dict(color=CR, dark=P, panel=P, heel=P, trim=G, glow=T, collar=P, top=0.25, straps=(0.165,), strapColor=CR, tongue=38,
                                rules=[(P, lambda p, n: Z(p) > 0.225)]))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, band=False, temples=True, temple=0x1d2220))
     return parts
 
 
@@ -2049,7 +2044,6 @@ def mecanico(c):
     parts += [brazalete(c, side, c.wrist_z + 0.034, K, h=0.038, off=0.0042, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=BE, dark=OR, panel=OR, heel=K, trim=K, glow=T, collar=K, top=0.27, straps=(0.160, 0.215), strapColor=OR, tongue=38,
                                rules=[(K, lambda p, n: Z(p) > 0.240)]))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.017, below=0.019, trim=OR, band=False, temples=True, templeR=0.0036))
     return parts
 
 
@@ -2208,7 +2202,6 @@ def camarero(c):
     parts += [brazalete(c, side, c.wrist_z + 0.046, D, h=0.036, off=0.0016, t=0.0046, name="munequera") for side in ("Left", "Right")]
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=0xf0e6d6, dark=P, trim=G, glow=T, collar=0xf0e6d6, outsole=P, bulk=0.014, soleH=0.048, top=0.20, heel=P, tongue=40, shaftOff=0.020, collarR=0.010, collarPush=0.3))
-    parts += visera(c, dict(alpha=0.20, glass=0xb8f0f2, above=0.018, below=0.018))
     return parts
 
 
@@ -2315,7 +2308,6 @@ def electricista(c):
     g = guantes(c, dict(color=K, back=Y_, backTo=0.080, backN=0.05, cuffColor=K, cuff=0.082, glow=T, off=0.0035))
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=B, dark=K, trim=Y_, glow=T, collar=K, panel=Y_, heel=Y_))
-    parts += visera(c, dict(alpha=0.22, glass=0x9fe8ea, above=0.016, below=0.018, trim=Y_, band=False, temples=True))
     hat = casco(c, dict(color=B, color2=Y_, rimFront=1.712, rimBack=1.665, brim=0.024, ala=0.011, droop=0.004, alaColor=Y_, off=0.024, cups=None, glow=None, visor=None,
                         rules=[(Y_, lambda p, n: Z(p) < 1.722 + 0.0 * X(p)),
                                (Y_, lambda p, n: (np.abs(X(p)) < 0.016) & (Z(p) > 1.79)),
@@ -2454,8 +2446,6 @@ def buceo(c):
     parts += [brazalete(c, side, c.wrist_z + 0.036, G, h=0.034, off=0.0078, t=0.0045, name="brazal") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=0xdfe6e4, dark=0x15171a, trim=G, glow=TEAL_K, tongue=0, top=0.235, straps=(0.165, 0.205), strapColor=G, panel=T,
                                outsole=0x15171a, footSide=0.010))
-    parts += visera(c, dict(alto=0.030, frame=0x1f8f96))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.011, below=0.018, trim=T, band=False, suf="-gafas"))
     return parts
 
 
@@ -3037,7 +3027,9 @@ def visera(c, o):
     """The kit's visor glasses: a clear teal lens wrapped close round the face at the eyes (fitted to the head, clear
     of the nose), a thin dark bar along its top piped in gold and a thinner rim under it, small modules at the
     temples with a light, and a thin band round the head over the hair. (Before, an opaque frame behind the lens
-    hid the eyes and the whole thing stood off the face like a bar.)"""
+    hid the eyes and the whole thing stood off the face like a bar.)
+    No uniform wears it since 2026-12-23: Berón had the glasses taken off all of them (they never read as glasses).
+    The piece stays in the kit for a new design."""
     eye = pr.FACE[c.P["base"]]["eye"]
     ez = eye[2] + o.get("alto", 0.0)                   # (alto: pushed up onto the brow, worn as a headband)
     fr, trim, lens = o.get("frame", 0x1d2220), o.get("trim", ORO_K), o.get("lens", TEAL_K)
@@ -3325,7 +3317,6 @@ def huerto(c):
     parts += g if isinstance(g, list) else [g]
     parts += [brazalete(c, side, c.wrist_z + 0.036, DD, h=0.036, off=0.0042, t=0.0042, name="munequera") for side in ("Left", "Right")]
     parts += botas_kit(c, dict(color=B, dark=DD, trim=G, glow=T, tongue=0, straps=(0.165, 0.225), strapColor=B, panel=D))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, bandColor=0x1d2220))
     return parts
 
 
@@ -3597,7 +3588,6 @@ def guardias(c):
                         lines=[(G, lambda p, n: np.abs(Z(p) - c.wrist_z - 0.058), 0.0022)]))
     parts += g if isinstance(g, list) else [g]
     parts += botas_kit(c, dict(color=B, dark=D, trim=G, glow=T))
-    parts += visera(c, dict(alpha=0.18, glass=0xb8f0f2, above=0.016, below=0.018, frame=0x2fb8b0, trim=0x2fb8b0, bandColor=0x1d2220))
     return parts
 
 

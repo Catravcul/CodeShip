@@ -291,6 +291,9 @@ Lo que entra en el kit:
 - **Gafas** `temples=True` (con `band=False`): patillas hasta detrás de la oreja con su plaquita; `bandColor` para la
   cinta oscura con montura de otro color. Cada lámina dice cuál lleva: patillas en cocina, mecánico, electricista e
   informática; cinta en guardias, huerto, sanitario, médico, camarero y entrenamiento.
+  **Quitadas de todos el 2026-12-23** (Berón: «siguen sin parecer gafas, mejor quítalas»): ningún uniforme llama ya a
+  `visera`, ni sobre los ojos ni subida a la frente (entrenamiento, buceo). La pieza queda en el equipo; si vuelven,
+  que sea con un diseño nuevo de gafas, no con esta lente corrida.
 - **Brote** `hollow` (de contorno, la tela se ve dentro de cada hoja) y `leafFn` en `chaqueta` para elegir el dibujo.
   De contorno en cocina, huerto, guardias, mecánico y el pecho del camarero; macizo en los demás (se pusieron todos de
   contorno y hubo que volver atrás: mirar la lámina de cada uno).

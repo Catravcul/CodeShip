@@ -448,3 +448,7 @@ Añadido más tarde ese día: `shag` (pelo peinado con puntas revueltas, Kushal)
 - `collar.noZip=True`: cuello sin cremallera, para un jersey; Shalva (vuelta 4).
 - Maite vuelta 3: sonrisa con la boca cerrada (`teethHidden`) y `hairVol`. Shalva vuelta 3: pliegues suaves, media sonrisa y jersey sin acolchado.
 - Sin hacer: los rotos del pantalón de Kushal y la chaqueta abierta de Nesvitor; el constructor no abre chaquetas ni pega parches sobre el pantalón.
+- Neo vuelta 3: flequillo corto y ladeado (`short.front=0.018`, `over=0.012`, `sweep=0.5`) que deja ver frente y cejas. Nesvitor vuelta 5: bigote más poblado (`moustThick=0.0072`); con 0.0085 y color casi negro quedaba como un bloque.
+- Panterilia vuelta 7: falda a media pierna (`len=0.630`) y chal granate oscuro con franjas en zigzag azul y ocre, con `fringe`.
+- Nevaeh vuelta 7: dos `strips` con borlas como caídas del fajín (delante a la izquierda y en la cadera derecha) y botas más altas (`boots.top=0.340`).
+

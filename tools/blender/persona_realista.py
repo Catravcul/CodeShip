@@ -5682,7 +5682,9 @@ PERSONAS = {
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=1.1,
                               waistcoat=dict(color=0x3a1c44, armhole=0.150, edge=(0.003, 0.005), buttons=4, top=1.300, gap=0.085, point=0.0, button=0xb08a3a)),
-                     shorts=dict(color=0xa9c0d6, hem=0.410, flare=0.045, notch=0.0), boots=dict(color=0x241a30, sole=0xb08a3a, top=0.240),
+                     shorts=dict(color=0xa9c0d6, hem=0.410, flare=0.045, notch=0.0), boots=dict(color=0x1c1626, sole=0xb08a3a, top=0.340),
+        strips=[dict(path=[(0.060, -0.150, 1.000), (0.075, -0.160, 0.850), (0.085, -0.152, 0.640)], w=0.070, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips"),
+                dict(path=[(-0.178, -0.020, 0.990), (-0.202, -0.012, 0.800), (-0.206, -0.004, 0.600)], w=0.060, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)]},
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin

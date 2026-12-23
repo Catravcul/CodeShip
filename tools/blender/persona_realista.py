@@ -855,6 +855,12 @@ def paint_skin(body, eyes, P):
             over(line * (Y < -0.05), 0xa86a4c, P["crow"])
         bag = np.exp(-((Z - (ez - 0.0125 + 14 * (AX - ex) ** 2)) / 0.0024) ** 2) * soft(np.abs(AX - ex) - 0.013, 0.008) * front
         over(bag, 0x9a6250, 0.8 * P["crow"])
+    if P.get("foreheadLines"):
+        # an older forehead: three fine lines across it, a little arched
+        for k_ in range(3):
+            zz_ = ez + 0.027 + 0.0085 * k_ + 0.0020 * np.cos(np.clip(AX / 0.045, 0, 1) * np.pi / 2)
+            line = np.exp(-((Z - zz_) / 0.0012) ** 2) * soft(AX - 0.036 + 0.004 * k_, 0.010) * front
+            over(line, 0x8a4e3c, P["foreheadLines"])
     if P.get("stubble"):
         # a shaven beard's shadow: jaw, chin and upper lip
         low = soft(Z - (1.585 + 0.55 * np.clip(AX - 0.030, 0, 0.06)), 0.040) * soft(1.532 - Z, 0.01)
@@ -5215,7 +5221,7 @@ PERSONAS = {
     "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0x99664a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x3a3430, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
-                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0052, moustW=0.033, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x4a4642,
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, foreheadLines=0.75, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0064, moustW=0.037, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x2c2826,
                       # an older man: short grey-black hair combed straight back, receding at the temples
                       hair="corto", hairColor=0x3c3936, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
@@ -5223,12 +5229,13 @@ PERSONAS = {
                       # a black fleece zip jacket over a white shirt, grey trousers
                       tee=dict(color=0x18181a, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
                                jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x18181a, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
-                                           under=dict(color=0xeef0f2, neck=1.4790, slope=0.9, halfW=0.078)),
+                                           under=dict(color=0xeef0f2, neck=1.4500, slope=0.9, halfW=0.078)),
                                collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
                       shorts=dict(color=0x3a3a40, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw
-                          ("move", "jaw", (0.022, 0.045, 0.024), (-0.0010, 0, -0.0015)),
+                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
+                          ("move", "jaw", (0.022, 0.045, 0.024), (-0.0030, 0, -0.0015)),
                           ("move", "cheek", (0.018, 0.03, 0.018), (-0.0048, 0.0022, 0.0), (0.0, 0.0, -0.022)),
                           # a broad nose with a wide base
                           ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
@@ -5242,13 +5249,13 @@ PERSONAS = {
     "tote": dict(base="hombre", src="tote.jpg", robust=0.030, armX=0.235, muscle=0.002, skin=0xb27e60, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
-                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=0.6, stubble=0.15, beardColor=0x3a3632, glasses=dict(rect=(0.0250, 0.0135, 3.2), wire=0.0020, color=0x1a1a1c, lens=0x161214, off=0.011, out=0.003, up=0.000),
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=0.6, foreheadLines=0.35, stubble=0.15, beardColor=0x3a3632, glasses=dict(rect=(0.0285, 0.0155, 3.2), wire=0.0014, color=0x1a1a1c, lens=0x161214, off=0.011, out=0.003, up=0.000),
                       # an older, sturdy man: short black hair with a side part, dark sunglasses
                       hair="corto", hairColor=0x1e1c1a, hairRough=0.70, short=dict(top=0.020, side=0.006, front=0.020, tuck=0.012, cap=0.30, n=3600, seed=4, over=0.0, long=0.052, longSide=0.016, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.045, -0.110, 1.710)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a pink striped shirt, grey trousers, brown shoes
-                      tee=dict(color=0xe6c4d0, rough=0.95, vneck=1.360, relief=dict(tile=0.05, strength=0.18, depth=3.0), vslope=1.15, neckBack=1.515, sleeve=1.29, hem=0.880, ease=0.016, slope=0.08,
+                      tee=dict(color=0xe6c4d0, rough=0.95, vneck=1.360, relief=dict(tile=0.05, strength=0.18, depth=3.0), vslope=1.15, neckBack=1.515, sleeve=1.040, hem=0.880, ease=0.016, slope=0.08,
                                 polo=dict(smooth=9, buttons=(1.300, 1.220, 1.140, 1.060), edge=[(0.055, -0.118, 1.330), (0.104, -0.088, 1.378), (0.124, -0.012, 1.480), (0.084, 0.062, 1.502), (0, 0.090, 1.502)])),
                        shorts=dict(color=0x8a8681, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3a24,
                       face=[

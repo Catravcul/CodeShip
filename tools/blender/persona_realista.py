@@ -6121,6 +6121,12 @@ def render(pid, folder):
         bpy.ops.render.render(write_still=True)
 
 
+# Maite's own hairstyle (2026-12-23): the forehead clear, the hair parted in the middle and both front locks following
+# the edge of the face (her right one mirrors the left one instead of crossing the brow like Ivelyna's)
+PERSONAS["maite"]["wavy"] = dict(PERSONAS["maite"]["wavy"])
+PERSONAS["maite"]["wavy"]["rightFront"] = [[(-x, y, z) for x, y, z in g] for g in PERSONAS["maite"]["wavy"]["leftFront"]][::-1]
+
+
 def main():
     ids = ONLY or list(PERSONAS)
     os.makedirs(OUT_DIR, exist_ok=True)

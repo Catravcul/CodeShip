@@ -5457,7 +5457,7 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
     "sadhguru": dict(base="hombre", src="sadguru.jpg", cap=dict(color=0xeadfca, back=0xeadfca, off=0.014, bulge=0.020, ridge=0.0035, ridges=7, brim=0.0, button=False),
-                       beard=dict(tip=1.345, puff=0.30, curl=0.05), armX=0.235, muscle=0.002, skin=0x8e5f44, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+                       beard=dict(tip=1.345, puff=0.30, curl=0.05, locks=0.050), armX=0.235, muscle=0.002, skin=0x8e5f44, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0xdcd8d0, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, stubble=1.0, moustache=1.0, moustY=0.0125, moustThick=0.0070, moustW=0.040, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0xe8e4dc,
@@ -5967,7 +5967,7 @@ def make(pid):
         parts += build_glasses(eyes, P)
     if P.get("beard"):                                   # a long full beard: a soft mass around the jaw, down to a tip
         bd = P["beard"]
-        na, nr = 57, 30
+        na, nr = (113, 44) if bd.get("locks") else (57, 30)   # (locks: wavy strands down it, and an uneven lower edge)
         tip, side = bd.get("tip", 1.430), bd.get("side", 1.625)
         vs = []
         for sgn in (1.0, 0.94):                              # (outer skin, and an inner one so it is not hollow from behind)
@@ -5975,10 +5975,10 @@ def make(pid):
                 th = math.radians(-105 + 210 * i / (na - 1))
                 k = abs(th) / math.radians(105)
                 top = 1.574 + (side - 1.574) * k ** 1.5
-                bot = tip + (1.545 - tip) * k ** 1.2
+                bot = tip + (1.545 - tip) * k ** 1.2 + bd.get("locks", 0.0) * 0.35 * math.sin(th * 19 + 1)
                 for j in range(nr):
                     t = j / (nr - 1)
-                    rr = (1 + bd.get("puff", 0.20) * math.sin(math.pi * min(t * 1.25, 1.0))) * (1 - 0.62 * t ** 2.2) * sgn * (1 + bd.get("curl", 0.0) * math.sin(11 * th + 3) * math.sin(17 * t + 2 * th))
+                    rr = (1 + bd.get("puff", 0.20) * math.sin(math.pi * min(t * 1.25, 1.0))) * (1 - 0.62 * t ** 2.2) * sgn * (1 + bd.get("curl", 0.0) * math.sin(11 * th + 3) * math.sin(17 * t + 2 * th)) * (1 + bd.get("locks", 0.0) * t ** 0.5 * math.sin(th * 34 + 5 * math.sin(9 * t + 3 * th)))
                     vs.append((0.071 * math.sin(th) * rr, -0.030 - 0.126 * math.cos(th) * rr + 0.030 * t, top + (bot - top) * t))
         fs = []
         for lay in range(2):

@@ -3008,6 +3008,47 @@ def build_collar(body, cloth, P):
     return [collar, build_zip(land, cloth, t, c_, tip)] + extra
 
 
+def build_shawl(body, W, co, bvh, P):
+    """A shawl or short poncho: a draped cone from the neck over the shoulders, wider than the body, with soft folds
+    at the hem, which dips to a point front and back. side=-1/1 keeps only that half and a little more (worn across)."""
+    h = P["shawl"]
+    n, m = 64, 14
+    rx, ry = h.get("rx", 0.300), h.get("ry", 0.200)
+    neck, hem, point = h.get("neck", 1.475), h.get("hem", 1.24), h.get("point", 0.10)
+    verts, faces, cols = [], [], []
+    for i in range(n):
+        th = 2 * math.pi * i / n
+        sx_, cy_ = math.sin(th), -math.cos(th)                  # th 0 is the front
+        if h.get("side") and sx_ * h["side"] < -0.30:
+            continue
+        cols.append(i)
+        dip = point * max(abs(cy_), 0.0) ** 3
+        fold = 1 + 0.035 * math.sin(th * 11)
+        for j in range(m):
+            t = j / (m - 1)
+            k = t ** 0.32
+            r_x, r_y = 0.062 + (rx * fold - 0.062) * k, 0.070 + (ry * fold - 0.070) * k
+            verts.append((sx_ * r_x, -0.004 + cy_ * r_y, neck - (neck - hem + dip) * t ** 1.6))
+    nc = len(cols)
+    for c in range(nc if not h.get("side") else nc - 1):
+        if h.get("side") and cols[(c + 1) % nc] != cols[c] + 1:
+            continue
+        for j in range(m - 1):
+            a_, b_ = c * m + j, ((c + 1) % nc) * m + j
+            faces.append((a_, b_, b_ + 1, a_ + 1))
+    me = bpy.data.meshes.new("chal")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    me.shade_smooth()
+    obj = bpy.data.objects.new("chal", me)
+    bpy.context.scene.collection.objects.link(obj)
+    color_material(obj, "chal", h["color"], h.get("rough", 0.95))
+    so = obj.modifiers.new("grosor", "SOLIDIFY")
+    so.thickness = 0.004
+    rigid(obj, "Chest")
+    return obj
+
+
 def build_shorts(body, W, co, bvh, P):
     """Loose sports shorts: each leg hangs as a tube from the thigh, its hem cut up in a curve at the outer side.
     With a hem under the knee they are trousers, which bend with it."""
@@ -4401,6 +4442,8 @@ def dress(body, P):
         o, h = (build_layered_skirt if P["skirt"].get("layered") else build_skirt)(body, W, co, P)
         parts.append(o)
         hidden |= h
+    if P.get("shawl"):
+        parts.append(build_shawl(body, W, co, bvh, P))
     if P.get("boots"):
         o, h = build_boots(body, W, co, bvh, P)
         parts += o
@@ -5529,7 +5572,7 @@ PERSONAS = {
                      tee=dict(color=0x7a3428, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x7a3428, rough2=0.78, under=dict(color=0x7a3428, neck=1.316, slope=1.75, halfW=0.100)),
                               suit=dict(openCollar=1.320, shirt=0x7a3428, seam=0x0a0a0c, button=0x0c0c0e, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x4a3a2c, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
+                     shorts=dict(color=0x4a3a2c, hem=0.070, flare=0.010, notch=0.0), shawl=dict(color=0x8a2c2a, hem=1.22, point=0.14), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
                      bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a)],
                      skirt=dict(color=0x6a5238, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.560, 0.700, 0.840, 0.940)),
                      face=[
@@ -5636,7 +5679,7 @@ PERSONAS = {
                      tee=dict(color=0x1d1f33, rough=0.85, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.900, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x1d1f33, rough2=0.85, under=dict(color=0xefe6d2, neck=1.482, slope=0.9, halfW=0.078)),
                               suit=dict(openCollar=1.320, shirt=0xefe6d2, seam=0x14162a, button=0xb08a3a, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x2a2224, hem=0.070, flare=0.0, notch=0.0), shoes=0x141214,
+                     shorts=dict(color=0x2a2224, hem=0.070, flare=0.0, notch=0.0), shawl=dict(color=0x9a2a2a, hem=1.20, point=0.0, side=-1), shoes=0x141214,
                      skirt=dict(color=0x1d1f33, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.420, 0.600, 0.780, 0.930), ruffle=0.004, flare=0.9),
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin

@@ -5396,7 +5396,7 @@ PERSONAS = {
                      tee=dict(color=0xd8c0a6, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.790, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.482, slope=0.9, halfW=0.078)),
                               suit=dict(openCollar=1.410, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc),
+                     shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc), skirt=dict(color=0xd8c0a6, waist=1.010, len=0.500, flare=0.30, folds=False),
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.93, 1.0, 1.0), (-0.062, 0, 0)),
@@ -5440,10 +5440,10 @@ PERSONAS = {
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a black fleece zip jacket over a white shirt, grey trousers
                       tee=dict(color=0xf2f0ea, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
-                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf2f0ea, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
+                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf2f0ea, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0xf2f0ea,
                                            under=dict(color=0x86b29c, neck=1.4790, slope=0.9, halfW=0.078)),
-                               collar=dict(color=0xf2f0ea, fleece=0xf2f0ea, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
-                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3c26,
+                               collar=dict(color=0xf2f0ea, fleece=0xf2f0ea, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0xf2f0ea, tape=0xf2f0ea, pull=0xf2f0ea)),
+                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3c26, skirt=dict(color=0xf2f0ea, waist=1.010, len=0.440, flare=0.30, folds=False),
                       shawl=dict(color=0xa8552a, hem=1.10, point=0.14, rx=0.350, ry=0.235, neck=1.500), bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw

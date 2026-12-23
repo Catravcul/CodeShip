@@ -3038,7 +3038,7 @@ def build_collar(body, cloth, P):
     select_only([collar], collar)
     bpy.ops.object.modifier_apply(modifier=m.name)
     with_skin(collar, body)
-    return [collar, build_zip(land, cloth, t, c_, tip)] + extra
+    return [collar] + ([] if c_.get("noZip") else [build_zip(land, cloth, t, c_, tip)]) + extra   # (a jumper has no zip)
 
 
 def build_shawl(body, W, co, bvh, P):
@@ -5323,7 +5323,7 @@ PERSONAS = {
                       tee=dict(color=0x4c5426, rough=0.95, relief=dict(tile=0.018, strength=0.9, depth=3.0), vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
                                jacket=dict(yoke=0.3, quilt=0.0, puff=0.0, color2=0x4c5426, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x4c5426,
                                            under=dict(color=0x4c5426, neck=1.4790, slope=0.9, halfW=0.078)),
-                               collar=dict(color=0x4c5426, fleece=0x4c5426, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x4c5426, tape=0x4c5426, pull=0x4c5426)),
+                               collar=dict(color=0x4c5426, fleece=0x4c5426, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, noZip=True, zip=0x4c5426, tape=0x4c5426, pull=0x4c5426)),
                       shorts=dict(color=0x7c8894, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
                       face=[
                            # a young square face: a firm jaw, full cheeks, a short straight nose, a slight closed smile

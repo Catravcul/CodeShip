@@ -441,3 +441,10 @@ Vuelta publicada de cada personaje ese día: Nevaeh 6, Kushal 6, Doménica 6, Pa
 
 Añadido más tarde ese día: `shag` (pelo peinado con puntas revueltas, Kushal), `bracelets` en Nevaeh, Kushal y Tote, `strips` con `taper=True` para plumas (Doménica), `shawl.fringe` para flecos y `skirt.smoothZ` para que un abrigo o una kurta no muestren ondas de anillo en anillo. Vueltas al cierre: Kushal 8, Doménica 8, Sadhguru 5, Malena 4, Luciana 4, Tote 4. Probado y descartado: camisa metida por dentro con cinturón en Tote (la camisa queda como un top corto) y una banda amarilla al cuello para la camiseta de Nesvitor (no se ve bajo la camisa).
 
+### Tarde del 2026-12-23
+
+- `shawl.stripes` admite un quinto valor (amplitud) que convierte la franja en zigzag; Doménica lo usa en el poncho (vuelta 9).
+- `waistcoat.pockets=[(x, z, medioAncho, medioAlto)]` con `pocket` y `flap`: bolsillos de parche con solapa, apoyados sobre la tela del chaleco; Kushal lleva cuatro (vuelta 9).
+- `collar.noZip=True`: cuello sin cremallera, para un jersey; Shalva (vuelta 4).
+- Maite vuelta 3: sonrisa con la boca cerrada (`teethHidden`) y `hairVol`. Shalva vuelta 3: pliegues suaves, media sonrisa y jersey sin acolchado.
+- Sin hacer: los rotos del pantalón de Kushal y la chaqueta abierta de Nesvitor; el constructor no abre chaquetas ni pega parches sobre el pantalón.

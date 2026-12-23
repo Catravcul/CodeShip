@@ -1810,6 +1810,17 @@ def build_hair(body, P):
 
     if P.get("combed"):
         verts, faces, uvs = combed_hair(bvh, P)
+        if P.get("shag"):                                         # a shaggy cut: below the ears the locks wave, flick out and end unevenly
+            for vi, q in enumerate(verts):
+                q = Vector(q)
+                f = smoothstep(1.67, 1.50, q.z) * P["shag"]
+                if f <= 0:
+                    continue
+                an = math.atan2(q.x, -q.y)
+                rad = Vector((q.x, q.y, 0)).normalized()
+                q += rad * f * (0.5 + 0.6 * math.sin(an * 9 + q.z * 40) + 0.4 * math.sin(an * 23 - q.z * 65))
+                q.z += f * 1.2 * math.sin(an * 17)
+                verts[vi] = q
 
     elif P.get("curls") or P.get("short"):
         v2, f2, uv2 = curls(bvh, P) if P.get("curls") else wavy_hair(bvh, P) if P.get("wavy") else short_hair(bvh, P)
@@ -5469,7 +5480,7 @@ PERSONAS = {
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
                  necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hair="largo", hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hair="largo", shag=0.014, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers

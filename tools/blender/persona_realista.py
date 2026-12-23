@@ -2917,8 +2917,8 @@ def build_undershirt(body, co, bvh, u, i=0):
     """What shows of a layer under the open jacket: its front and straps, with their own neckline. i: 0 next to the
     skin, 1 over it…"""
     x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
-    inc = (y < 0.05) & (x < u.get("halfW", 0.115)) & (z > 1.18) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
-    obj, _ = shell(body, inc, 0.0030 + u.get("step", 0.0026) * i, f"camiseta-interior{i or ''}", smooth=4, bvh=bvh, edge_smooth=30)
+    inc = (y < 0.05) & (x < u.get("halfW", 0.115)) & (z > u.get("low", 1.18)) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
+    obj, _ = shell(body, inc, u.get("out", 0.0030 + u.get("step", 0.0026) * i), f"camiseta-interior{i or ''}", smooth=4, bvh=bvh, edge_smooth=30)
     hem_band(obj, 0.0012)
     color_material(obj, f"camiseta-interior{i or ''}", u["color"], 0.9 if i else 0.8)
     obj["decimar"] = 0.6
@@ -5269,8 +5269,8 @@ PERSONAS = {
                       # a black fleece zip jacket over a white shirt, grey trousers
                       tee=dict(color=0x18181a, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
                                jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x18181a, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
-                                           under=dict(color=0xeef0f2, neck=1.4500, slope=0.9, halfW=0.078)),
-                               collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
+                                           under=[dict(color=0xe0b020, neck=1.4550, slope=0.9, halfW=0.050, low=1.300, out=0.0330), dict(color=0xeef0f2, neck=1.3700, slope=1.9, halfW=0.062, low=0.900, out=0.0360)]),
+                               collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, noZip=True, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
                       shorts=dict(color=0x3a3a40, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw

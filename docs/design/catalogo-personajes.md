@@ -452,3 +452,5 @@ Añadido más tarde ese día: `shag` (pelo peinado con puntas revueltas, Kushal)
 - Panterilia vuelta 7: falda a media pierna (`len=0.630`) y chal granate oscuro con franjas en zigzag azul y ocre, con `fringe`.
 - Nevaeh vuelta 7: dos `strips` con borlas como caídas del fajín (delante a la izquierda y en la cadera derecha) y botas más altas (`boots.top=0.340`).
 - `beard.locks`: mechones ondulados y borde inferior irregular en la barba larga; Sadhguru vuelta 6 (`locks=0.050`), antes se veía como un babero liso.
+- `jacket.under` admite `low` y `out` en cada capa: una tira hasta el bajo y más afuera que la chaqueta, para que esta se lea abierta. Nesvitor vuelta 6 (camiseta amarilla `out=0.033`, camisa blanca `out=0.036`, `low=0.900`, `collar.noZip`); con `out` de 0.02 la chaqueta asomaba a través de la camisa. La camisa va lisa, sin cuadros.
+- Kushal vuelta 10: gorro con `knit=0.0009, ribs=44`; con 24 canalés se veía plisado.

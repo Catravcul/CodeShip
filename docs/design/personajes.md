@@ -280,6 +280,38 @@ en `revision/diferencias/v5/<uid>.md`). Lo que entra en el kit:
 Siguen distintas las botas (S5), el pelo bajo cascos y gorros, las herramientas dentro de las bolsas y el cuerpo base,
 más ancho que el figurín de las láminas.
 
+**v6, los bucles hasta 6 vueltas (2026-12-22, misma petición de Berón: no parar en 2).** Cada uniforme siguió su bucle
+(lista entera de diferencias, corregir, renderizar) contra la lámina entera y contra sus secciones ampliadas (torso y
+piernas), hasta 6 vueltas (el camarero, 7); listas en `revision/diferencias/v6/<uid>.md`, comparaciones por vista en `revision/v6/`.
+Lo que entra en el kit:
+- **Manga remangada** `roll=dict(h, t, color, edge, edgeH, trim, at)` en `chaqueta`: la vuelta de tela es una pieza
+  (`vueltas-manga`, `arms=True`), un tubo de un solo contorno medido un poco por encima de la boca de la manga (la manga
+  se ensancha 2,5 cm en 5 cm y la vuelta que la seguía salía en embudo); `edge`/`edgeH` tiñen su franja baja, `trim`
+  pone la viva arriba.
+- **Gafas** `temples=True` (con `band=False`): patillas hasta detrás de la oreja con su plaquita; `bandColor` para la
+  cinta oscura con montura de otro color. Cada lámina dice cuál lleva: patillas en cocina, mecánico, electricista e
+  informática; cinta en guardias, huerto, sanitario, médico, camarero y entrenamiento.
+- **Brote** `hollow` (de contorno, la tela se ve dentro de cada hoja) y `leafFn` en `chaqueta` para elegir el dibujo.
+  De contorno en cocina, huerto, guardias, mecánico y el pecho del camarero; macizo en los demás (se pusieron todos de
+  contorno y hubo que volver atrás: mirar la lámina de cada uno).
+- **Rodilleras** `kneeForma="oct"` con `kneeChaf` y `kneeTaper` (esquinas cortadas, más estrecha abajo);
+  **pantalón** `bag` (abolsado sobre el puño del tobillo).
+- **`brazo_fuera(c)`** devuelve `(outer, crest)`: cuánto queda un punto por fuera del centro del brazo a su altura y
+  cuánto por encima de la línea del hombro. Las hombreras y franjas de brazo se pintan con eso; elegidas por la normal
+  salían con el borde a dientes.
+- **`parche`** `forma="oct"`, `chaf`, `taper`; **`faldon`** `offTop`/`offTopH` (arranca pegado a la chaqueta y se
+  separa más abajo: la bata ya no hace escalón en la cintura); **arnés** `backColor`/`backTrim`, `legStrapsBack`,
+  `loop=False`, `loopBuckle`; **chaqueta** `placketW`; el filo del panel `hombros` sigue a `shoulderZ`.
+- **`picos_cuello`**: por encima del escote el rayo pasaba por la abertura del cuello y daba en la espalda de la
+  camisa, y las esquinas altas de los picos quedaban detrás de la nuca (médico, camarero); ahí el pico se apoya en el
+  cuello del cuerpo.
+- Piezas nuevas por uniforme: capucha tendida en la espalda y correas naranjas (obra), hombreras acolchadas (buceo),
+  luz en la garganta y hombreras anchas (guardias), bolsas de herramientas colgadas (obra, mecánico), muñequeras
+  (entrenamiento, camarero, mecánico, quirófano).
+
+Siguen distintas las botas (S5), el pelo bajo cascos y gorros, las herramientas dentro de las bolsas, el cuerpo base
+(más ancho que el figurín) y detalles pequeños de cada lámina, apuntados en su lista.
+
 **Pesos de lo que cuelga junto a la mano (`piel`).** Visto en la planta nuclear con los brazos en alto: las bolsas del
 cinturón y los bolsillos del muslo se estiraban hasta las manos, porque en reposo la mano cuelga junto a la cadera y
 `with_skin` les daba los pesos de la piel más cercana, la de la mano (en la base de mujer el antebrazo llega a rozar

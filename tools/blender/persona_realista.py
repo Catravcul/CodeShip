@@ -5421,7 +5421,8 @@ PERSONAS = {
                                jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf2f0ea, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
                                            under=dict(color=0x86b29c, neck=1.4790, slope=0.9, halfW=0.078)),
                                collar=dict(color=0xf2f0ea, fleece=0xf2f0ea, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
-                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
+                      shorts=dict(color=0xf2f0ea, hem=0.075, flare=0.010, notch=0.0), shoes=0x5a3c26,
+                      shawl=dict(color=0xa8552a, hem=1.10, point=0.14, rx=0.350, ry=0.235, neck=1.500), bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw
                           ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),

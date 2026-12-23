@@ -29,8 +29,9 @@ describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
   it("the exceptions: the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
     const users = files.filter(({ f, text }) => f !== "src/ui/map-gestures.ts" && /\bmapGestures\(/.test(text)).map(({ f }) => f).sort();
     // The challenge's stage (Berón 2026-11-23: «en el reto se debe poder hacer zoom y mover cámara como en la modal de áreas»).
-    // The morphology gallery (?morfologia, docs/design/morfologia.md): a viewer with no game pad, turned like the maps.
-    expect(users).toEqual(["src/morfologia-galeria.ts", "src/sanctuary-one.ts", "src/ui/map-window.ts"]);
+    // The morphology gallery (?morfologia, docs/design/morfologia.md) and the people catalogue (?personas):
+    // viewers with no game pad, turned like the maps.
+    expect(users).toEqual(["src/morfologia-galeria.ts", "src/personas-galeria.ts", "src/sanctuary-one.ts", "src/ui/map-window.ts"]);
     // The map windows: the start screen, Navigation, Áreas, sanctuary 3's island navigation (Berón, 2026-11-18: one model for all of them)
     // and the polo's Fauna globe (Berón 2026-12-17 16:53: «la idea era que el mapa se convirtiera en una esfera»).
     const windows = files.filter(({ f, text }) => f !== "src/ui/map-window.ts" && /\bnew MapWindow\(/.test(text)).map(({ f }) => f).sort();

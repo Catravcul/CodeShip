@@ -5575,7 +5575,7 @@ PERSONAS = {
                      lashW=0.0016, lashOut=0.20, eyeShadow=0.0, lashColor=0x0c0a0a, lipColor=0x5a2c3a, lipAlpha=0.85, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black braids gathered into a big high bun with a gold band; loose braids hang beside the face and behind
                      hair="corto", hairColor=0x0e0d16, hairRough=0.70, short=dict(top=0.008, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
-                     bands=[dict(at=(0.0, 0.004, 1.468), R=0.060, r=0.005, color=0xc9a23e), dict(at=(0.0, -0.005, 1.000), R=0.180, r=0.026, color=0x5a2a78, ky=0.80, kz=1.6), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],
+                     bands=[dict(at=(0.0, 0.0, 1.455), R=0.066, r=0.006, color=0xc9a23e), dict(at=(0.0, -0.015, 1.000), R=0.172, r=0.026, color=0x5a2a78, ky=0.95, kz=1.6), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],
                      bun=dict(r=0.085, at=(0.0, 0.035, 1.772)),
                      braids=[dict(top=(sx * 0.066, -0.060, 1.720), end=(sx * 0.082, -0.070, 1.520), r=0.0048, turns=9, n=60, bow=0.004, bowDir=(sx, 0, 0), joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
                             + [dict(top=(sx * 0.050, 0.075, 1.690), end=(sx * 0.060, 0.085, 1.500), r=0.0048, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)],

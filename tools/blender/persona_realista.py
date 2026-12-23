@@ -6135,6 +6135,7 @@ def _maite_hair(w):
 
 
 PERSONAS["maite"]["wavy"] = _maite_hair(PERSONAS["maite"]["wavy"])
+PERSONAS["maite"]["hairSide"] = 0.0                               # (the hairline does not dip over her right brow)
 
 
 def main():

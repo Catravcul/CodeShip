@@ -415,3 +415,11 @@ anterior (rugosidad 0,62) y 9 mm más de frente; Yulito con el iris repuesto.
 - **Supuesto:** la cara entera.
 
 Al terminar a alguien se añade aquí su ficha en el mismo commit: qué lleva, qué es supuesto y qué queda.
+
+## Aligerar los glb (2026-12-23)
+
+El visor carga los glb sin Draco ni meshopt, así que el peso se baja por geometría y por el tamaño de los datos de cada vértice:
+
+- `tools/blender/decimar_glb.py -- entrada.glb salida.glb "pelo=0.5"` (con Blender) reduce a la mitad el pelo largo ondulado del constructor (unos 173 mil triángulos) sin cambiar su dibujo.
+- `tools/blender/aligerar_glb.py entrada.glb salida.glb` (Python solo) guarda normales en int8, UV en uint16 y pesos en uint8 (`KHR_mesh_quantization`, que GLTFLoader lee sin decodificador). No cambia la forma. No admite accesores dispersos (Julián se queda como está).
+- Aplicado a Ivelyna, Luciana, Doménica, Gallarle, Irosene y Maite (de 8 a 9 MB a unos 5,7 MB) y, solo el segundo paso, a Lale (15,5 a 9,8 MB), Gohageneis (14,3 a 9,2 MB) y Josedrilo (4,8 a 3,2 MB). Un glb recién salido del constructor vuelve a pesar lo de antes: hay que repetir los dos pasos tras cada reconstrucción de un personaje de pelo largo.

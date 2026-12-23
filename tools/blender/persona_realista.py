@@ -3051,7 +3051,7 @@ def build_shawl(body, W, co, bvh, P):
             t = j / (m - 1)
             k = t ** 0.32
             r_x, r_y = 0.062 + (rx * fold - 0.062) * k, 0.070 + (ry * fold - 0.070) * k
-            verts.append((sx_ * r_x, -0.004 + cy_ * r_y, neck - (neck - hem + dip) * t ** 1.6))
+            verts.append((sx_ * r_x, -0.004 + cy_ * r_y, neck - (neck - hem + dip) * t ** 1.6 - (h.get("fringe", 0.0) * (i % 2) if j == m - 1 else 0.0)))   # (fringe: a sawtooth hem)
     nc = len(cols)
     for c in range(nc if not h.get("side") else nc - 1):
         if h.get("side") and cols[(c + 1) % nc] != cols[c] + 1:
@@ -5608,7 +5608,7 @@ PERSONAS = {
                      tee=dict(color=0xe6dcc4, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xe6dcc4, rough2=0.78, under=dict(color=0xe6dcc4, neck=1.316, slope=1.75, halfW=0.100)),
                               suit=dict(openCollar=1.320, shirt=0xe6dcc4, seam=0xd8ccb0, button=0xd8ccb0, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.20, point=0.22, stripes=[(0.34, 0.40, 0x232a44), (0.46, 0.52, 0xd8c8a8), (0.52, 0.64, 0x232a44), (0.56, 0.64, 0xa83a34, True), (0.64, 0.70, 0xd8c8a8), (0.80, 0.88, 0x232a44, True), (0.90, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
+                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.20, point=0.22, fringe=0.030, stripes=[(0.34, 0.40, 0x232a44), (0.46, 0.52, 0xd8c8a8), (0.52, 0.64, 0x232a44), (0.56, 0.64, 0xa83a34, True), (0.64, 0.70, 0xd8c8a8), (0.80, 0.88, 0x232a44, True), (0.90, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
                      bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a)],
                      # feathers hanging from the hair at her right temple
                      strips=[dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),

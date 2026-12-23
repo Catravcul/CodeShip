@@ -454,3 +454,16 @@ Añadido más tarde ese día: `shag` (pelo peinado con puntas revueltas, Kushal)
 - `beard.locks`: mechones ondulados y borde inferior irregular en la barba larga; Sadhguru vuelta 6 (`locks=0.050`), antes se veía como un babero liso.
 - `jacket.under` admite `low` y `out` en cada capa: una tira hasta el bajo y más afuera que la chaqueta, para que esta se lea abierta. Nesvitor vuelta 6 (camiseta amarilla `out=0.033`, camisa blanca `out=0.036`, `low=0.900`, `collar.noZip`); con `out` de 0.02 la chaqueta asomaba a través de la camisa. La camisa va lisa, sin cuadros.
 - Kushal vuelta 10: gorro con `knit=0.0009, ribs=44`; con 24 canalés se veía plisado.
+
+### Plantillas de Kushal, Nevaeh y Doménica (2026-12-23, tarde)
+
+Berón pidió centrarse en estos tres: Kushal en rostro y cabello, Nevaeh en cabello, ropa, figura y rostro, Doménica en ropa.
+
+- `shawl.open` (radianes): el poncho no cubre el centro del pecho y se lee abierto. De paso se cierra la costura que quedaba delante en los chales con `side`.
+- `waistcoat.ceil`: corta el chaleco por encima de esa altura y queda un corsé en la cintura.
+- `skirt.tiers` son alturas del bajo de cada capa, no largos; `lowest` es hasta dónde se calcula la falda.
+- `shorts.hem` no puede bajar de 0.40 si hay botas: el constructor falla.
+- Mechones sueltos de pelo: `strips` con `taper=True` en el color del pelo y `joint="Head"`; sobre la frente necesitan y entre -0.112 y -0.130, más atrás quedan dentro de la cabeza.
+- Kushal v11: gorro más bajo, `eyeScale=0.80` y párpado superior bajado, mandíbula y mentón más estrechos, mechones sobre frente y orejas.
+- Nevaeh v8: `robust=-0.006`, ojos 1.06 con `eyeShadow` oscuro como delineado, labios más llenos, moño mayor, ocho trenzas gruesas, corsé con `ceil=1.225`, escote 1.370, fajín aplanado.
+- Doménica v10: poncho abierto, falda de tres capas hasta media pierna con las botas a la vista, panel delantero y laterales, pulseras.

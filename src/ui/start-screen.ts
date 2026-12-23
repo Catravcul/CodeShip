@@ -101,7 +101,7 @@ export class StartScreen {
       // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
       view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
       limits: { turnPerPx: 0.01, minElevation: -1.45, minZoom: 0.6, maxZoom: 4 },
-      side: `<div class="nav-card ss-side"><p class="ss-intro">Cada punto es un escenario: entra en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
+      side: `<div class="nav-card ss-side"><p class="ss-intro">Cada punto es un escenario: entra en el que quieras. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small><a class="ss-gallery" href="?personas">Catálogo de personajes humanos</a><small class="ss-gallery-help">Cada persona con su modelo, sus animaciones, sus comportamientos y sus uniformes.</small></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);

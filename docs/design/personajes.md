@@ -338,6 +338,25 @@ del santuario 2 (`NUCLEAR` en `ropa.ts`, puesto en `planta-nuclear.ts`; también
 «el buceo es dentro de los troncos de agua»): lo lleva quien nada por un tronco o rama de agua (`treeWater`), la
 persona en su ruta (`q.swim`) y Doménica.
 
+## Catálogo de personajes humanos (2026-12-23)
+
+Berón: «puedes agregar otro catálogo de humanos como el que tenemos de animales, así además comprobamos animaciones,
+comportamientos, etc». Se abre desde la portada («Catálogo de personajes humanos», bajo la galería de animales) o con
+`?personas` (`?personas=Karen&anim=correr&ropa=cocina`, `&sin-modelo` para la figura esculpida, `&t=2` congela el tiempo).
+
+- **Nada copiado**: cada persona es `personFigure(nombre)`, la misma figura del juego, con su glb de
+  `public/modelos/personas/` en cuanto carga; un modelo nuevo o retocado sale aquí solo.
+- **Qué lista** (`src/adapters/three/personas-animaciones.ts`): personas (`STAFF` y Doménica), ropas (su ropa y cada
+  uniforme con el `Outfit` de su sitio de trabajo), animaciones por grupo (moverse, `POSES`, asanas, máquinas de la nave,
+  `MOTIONS` del 1 por `motion()`, pasos de los retos por `gesture()`, `POSTURAS` del ring) y comportamientos, que encadenan
+  esas animaciones con su desplazamiento (andar a 1,4 m/s, correr, nadar y volar en círculo, saltos con su vuelo, las
+  secuencias de yoga, gimnasio, cocinar, cuidar, taller, combate de sombra, dormir, sentarse a trabajar).
+- **Su guarda**: `personas-animaciones.test.ts` falla si una persona, un modelo, una postura, una asana, un movimiento, una
+  técnica del ring o un uniforme del juego no sale en el catálogo, o si alguna animación rompe la figura. Al añadir una
+  animación al juego, ponerla en su grupo de ese archivo.
+- Solo se ve el cuerpo: las máquinas, la barra, los utensilios y el agua no salen (en las máquinas parece flotar).
+- Para revisar en vivo: `window.codeshipPersonas.ver(nombre, animId, ropaId, t)`, `.camara(th, ph, r)`, `.conModelo()`.
+
 ## Saltos
 
 Berón: «se supone que son hechos a máximo esfuerzo pero no veo que muevan realmente al personaje ni en vertical ni en

@@ -467,3 +467,4 @@ Berón pidió centrarse en estos tres: Kushal en rostro y cabello, Nevaeh en cab
 - Kushal v11: gorro más bajo, `eyeScale=0.80` y párpado superior bajado, mandíbula y mentón más estrechos, mechones sobre frente y orejas.
 - Nevaeh v8: `robust=-0.006`, ojos 1.06 con `eyeShadow` oscuro como delineado, labios más llenos, moño mayor, ocho trenzas gruesas, corsé con `ceil=1.225`, escote 1.370, fajín aplanado.
 - Doménica v10: poncho abierto, falda de tres capas hasta media pierna con las botas a la vista, panel delantero y laterales, pulseras.
+- Cuarta tanda: `build_shorts` admite bombachos por debajo de la rodilla con botas (`hem` 0.33); `boots.soleH` sube la suela; top corto de Doménica con `jacket.hem=1.075`; Kushal con la cara media más estrecha.

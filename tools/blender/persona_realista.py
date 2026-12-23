@@ -3109,7 +3109,7 @@ def build_shorts(body, W, co, bvh, P):
         cy = float((y[sel].min() + y[sel].max()) / 2)
         cx = float((x[sel].min() + x[sel].max()) / 2)
         if hem < 0.40:                                           # the calf stands behind the thigh: the axis follows it
-            zz = np.arange(0.10, 0.76, 0.03)
+            zz = np.arange(max(0.10, hem), 0.76, 0.03)           # (bloomers that end at the calf have no cloth below)
             mid = [[float((q[m].min() + q[m].max()) / 2) for m in [keep & (np.abs(z - h_) < 0.02)]] [0] for q in (x, y) for h_ in zz]
             mx_, my_ = (np.convolve(np.pad(m, 2, "edge"), np.ones(5) / 5, "valid") for m in (mid[:len(zz)], mid[len(zz):]))
             cx, cy = (lambda h_, zz=zz, m=mx_: float(np.interp(h_, zz, m))), (lambda h_, zz=zz, m=my_: float(np.interp(h_, zz, m)))
@@ -5528,6 +5528,7 @@ PERSONAS = {
                       face=[
                           # a young, slim face: a narrow jaw and a small chin
                           ("scale", "jaw", (0.05, 0.08, 0.05), (0.86, 1.0, 1.0), (-0.062, 0, 0)),
+            ("scale", "jaw", (0.055, 0.07, 0.06), (0.93, 1.0, 1.0), (-0.062, 0, 0.045)),
             ("move", "cheek", (0.018, 0.03, 0.018), (-0.0042, 0.0, 0.0)),
             ("move", "jaw", (0.026, 0.045, 0.030), (-0.0050, 0, 0.0)),
             ("move", "jaw", (0.022, 0.04, 0.022), (-0.0045, 0, 0.0), (-0.004, 0, -0.022)),
@@ -5651,7 +5652,7 @@ PERSONAS = {
                                           [(28, 84, 1662), (24, 89, 1664), (18, 91, 1666), (13, 93, 1667), (8, 94, 1669), (2, 95, 1670), (6, 150, 1590), (6, 127, 1520), (6, 116, 1440), (2, 90, 1350), (2, 90, 1260)]]),
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a maroon woven shawl-jacket over a cream top, a layered brown skirt, tall brown boots
-                     tee=dict(color=0xe6dcc4, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=1.200, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
+                     tee=dict(color=0xe6dcc4, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=1.200, hem=1.075, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xe6dcc4, rough2=0.78, under=dict(color=0xe6dcc4, neck=1.316, slope=1.75, halfW=0.100)),
                               suit=dict(openCollar=1.320, shirt=0xe6dcc4, seam=0xd8ccb0, button=0xd8ccb0, lapel=0.058, buttons=(1.222,))),
                      shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.14, point=0.24, open=0.42, fringe=0.030, stripes=[(0.30, 0.37, 0x232a44, False, 0.14), (0.42, 0.47, 0xd8c8a8, False, 0.14), (0.52, 0.62, 0x232a44, False, 0.14), (0.66, 0.71, 0xd8c8a8, False, 0.14), (0.78, 0.86, 0x232a44, True), (0.92, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
@@ -5718,7 +5719,7 @@ PERSONAS = {
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.370, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=1.1,
                               waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.070, point=0.0, button=0xb08a3a)),
-                     shorts=dict(color=0xa9c0d6, hem=0.410, flare=0.075, notch=0.0), boots=dict(color=0x1c1626, sole=0xb08a3a, top=0.340),
+                     shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.075, notch=0.0), boots=dict(color=0x1c1626, sole=0xb08a3a, top=0.340, soleH=0.045),
         strips=[dict(path=[(0.060, -0.150, 1.000), (0.075, -0.160, 0.850), (0.085, -0.152, 0.640)], w=0.070, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips"),
                 dict(path=[(-0.178, -0.020, 0.990), (-0.202, -0.012, 0.800), (-0.206, -0.004, 0.600)], w=0.060, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)]},

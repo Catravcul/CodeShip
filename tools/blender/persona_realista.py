@@ -5608,9 +5608,12 @@ PERSONAS = {
                      tee=dict(color=0xe6dcc4, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xe6dcc4, rough2=0.78, under=dict(color=0xe6dcc4, neck=1.316, slope=1.75, halfW=0.100)),
                               suit=dict(openCollar=1.320, shirt=0xe6dcc4, seam=0xd8ccb0, button=0xd8ccb0, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x8a2c2a, hem=1.22, point=0.14, stripes=[(0.50, 0.56, 0xe6dcc4), (0.56, 0.66, 0x2a7a7a), (0.60, 0.66, 0xd8a838, True), (0.66, 0.72, 0xe6dcc4), (0.84, 0.90, 0xd8a838), (0.90, 1.01, 0x3a2420)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
+                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.20, point=0.22, stripes=[(0.34, 0.40, 0x232a44), (0.46, 0.52, 0xd8c8a8), (0.52, 0.64, 0x232a44), (0.56, 0.64, 0xa83a34, True), (0.64, 0.70, 0xd8c8a8), (0.80, 0.88, 0x232a44, True), (0.90, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
                      bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a)],
-                     skirt=dict(color=0x6a5238, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.560, 0.700, 0.840, 0.940)),
+                     # feathers hanging from the hair at her right temple
+                     strips=[dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
+                             dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
+                     skirt=dict(color=0x2a2e40, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.300, 0.520, 0.740, 0.920)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.92, 1.0, 1.0), (-0.062, 0, 0)),
@@ -6005,7 +6008,7 @@ def make(pid):
             tg = (dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]).normalized()
             nr_ = tg.cross(ac).normalized()
             for u in us:
-                vs.append(q + ac * hw_s * u + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35))
+                vs.append(q + ac * hw_s * u * ((math.sin(math.pi * (0.06 + 0.94 * i / (len(dense) - 1))) ** 0.6) if st.get("taper") else 1.0) + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35))
         for i in range(len(dense) - 1):
             for k in range(len(us) - 1):
                 a_ = i * len(us) + k

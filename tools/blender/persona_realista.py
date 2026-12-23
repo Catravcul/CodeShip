@@ -1622,7 +1622,7 @@ def build_cap(body, P):
     if not c:
         return []
     bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
-    n, m = 48, (36 if c.get("ridge") else 12)
+    n, m = (144 if c.get("knit") else 48), (36 if c.get("ridge") or c.get("knit") else 12)
     rim_a, rim_z = (0.0, 0.7, 1.3, 1.9, 2.5, math.pi), c.get("rim", (1.716, 1.708, 1.682, 1.660, 1.652, 1.650))
     o = Vector((0, -0.012, 1.655))
 
@@ -1646,6 +1646,10 @@ def build_cap(body, P):
             t = j / (m - 1)
             el = el0 + (math.radians(89) - el0) * t
             r = surf(th, el) + c.get("off", 0.012) + (0.002 + c.get("bulge", 0.0)) * math.sin(math.pi * t) + c.get("ridge", 0.0) * math.sin(c.get("ridges", 9) * math.pi * t + 1.5 * th)
+            if c.get("knit"):                                     # a knitted beanie: ribs up to the crown, a turned-up cuff, a taller top
+                r += c["knit"] * math.cos(c.get("ribs", 24) * th) * (1 - 0.7 * t ** 3)
+                r += c.get("cuffOff", 0.005) * (1 - smoothstep(c.get("cuff", 0.30) - 0.02, c.get("cuff", 0.30) + 0.02, t))
+                r += c.get("tall", 0.0) * smoothstep(0.25, 1.0, t)
             col.append(o + dirn(th, el) * r)
         cols.append(col)
     # two pieces, each a grid of shared vertices (so it shades smooth): the front panels and the sides and back
@@ -3533,7 +3537,10 @@ def build_necklace(body, cloth, P):
           for h in [b.ray_cast(Vector((xx, -0.6, tip.z - dz_)), Vector((0, 1, 0)), 0.8)] if h[0] is not None]
     c = Vector((0, min(ys) - 0.002, tip.z - n.get("drop", 0.020)))
     kind = n.get("pendant", "cruz")
-    if kind == "arbol":                                          # a small tree: a trunk with two roots and a round crown
+    if kind == "luna":                                           # a crescent moon, open upwards
+        cross = [bead(c + Vector((0.0085 * math.cos(a_), 0, -0.004 + 0.0085 * math.sin(a_))), 0.0011 + 0.0019 * math.sin(math.pi * k_ / 16), 8, 5)
+                 for k_ in range(17) for a_ in [math.radians(160 + 220 * k_ / 16)]]
+    elif kind == "arbol":                                          # a small tree: a trunk with two roots and a round crown
         cross = [box(c + Vector((0, 0, 0.001)), 0.0017, 0.0010, 0.0055), box(c + Vector((0, 0, -0.0042)), 0.0042, 0.0008, 0.0007),
                  bead(c + Vector((0, 0, 0.0128)), 0.0052, 10, 6), bead(c + Vector((-0.0048, 0, 0.0092)), 0.0042, 10, 6),
                  bead(c + Vector((0.0048, 0, 0.0092)), 0.0042, 10, 6), bead(c + Vector((0, 0, 0.0080)), 0.0040, 10, 6),
@@ -5451,12 +5458,18 @@ PERSONAS = {
                           ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
                       ]),
-    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.016, bulge=0.004, ridge=0.0012, ridges=3, rim=(1.704, 1.698, 1.684, 1.668, 1.660, 1.654), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.95, eyeBack=0.0006, lidsOver=True,
+    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.010, bulge=0.002, knit=0.0016, ribs=24, cuff=0.30, cuffOff=0.006, tall=0.016, rim=(1.722, 1.716, 1.700, 1.682, 1.672, 1.666), brim=0.0, button=False, frontTo=4.0), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.95, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
-                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, bindi=0xb01c24, bands=[dict(at=(0.0, 0.0, 1.495), R=0.068, r=0.024, color=0x6a1c2c, ky=1.05, kz=0.9)], beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0012, color=0xcfcabd, off=0.012),
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, bindi=0xb01c24, bands=[dict(at=(0.0, 0.0, 1.495), R=0.068, r=0.024, color=0x6a1c2c, ky=1.05, kz=0.9),
+                        dict(at=(0.0, 0.005, 0.985), R=0.150, r=0.026, color=0x1e4a3a, ky=0.74, kz=1.5, joint="Hips")],
+                 # the scarf's long end over the left shoulder and down the back, with tassels; the sash's tails at the front
+                 strips=[dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.160, 0.140, 0.800)], w=0.050, color=0x6a1c2c, color2=0xc89a48, tassels=4, tassel=0x8a2430),
+                         dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
+                         dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
+                 necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hair="largo", hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.14, wave=0.30, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hair="largo", hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers
@@ -5969,6 +5982,37 @@ def make(pid):
             v.co.y = rg["at"][1] + (v.co.y - rg["at"][1]) * rg.get("ky", 1.0)
             v.co.z = rg["at"][2] + (v.co.z - rg["at"][2]) * rg.get("kz", 1.0)
         parts.append(ro)
+    for si, st in enumerate(P.get("strips", [])):       # hanging cloth: a scarf's ends, a sash's tails (a ribbon along a path)
+        path = [Vector(q) for q in st["path"]]
+        dense = [path[i].lerp(path[i + 1], k / 6) for i in range(len(path) - 1) for k in range(6)] + [path[-1]]
+        for _ in range(3):
+            dense = [dense[0]] + [(dense[i - 1] + 2 * dense[i] + dense[i + 1]) / 4 for i in range(1, len(dense) - 1)] + [dense[-1]]
+        ac = Vector(st.get("across", (1, 0, 0))).normalized()
+        hw_s, us = st.get("w", 0.05), (-1.0, -0.5, 0.0, 0.5, 1.0)
+        vs, fs = [], []
+        for i, q in enumerate(dense):
+            tg = (dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]).normalized()
+            nr_ = tg.cross(ac).normalized()
+            for u in us:
+                vs.append(q + ac * hw_s * u + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35))
+        for i in range(len(dense) - 1):
+            for k in range(len(us) - 1):
+                a_ = i * len(us) + k
+                fs.append((a_, a_ + 1, a_ + len(us) + 1, a_ + len(us)))
+        so_ = plain_mesh(f"tira{si}", vs, fs, st["color"], 0.9)
+        if st.get("color2"):                             # woven marks: a short bar of the second colour every few rows
+            color_material(so_, f"tira{si}-b", st["color2"], 0.9)
+            for pi_, pol in enumerate(so_.data.polygons):
+                row, k = divmod(pi_, len(us) - 1)
+                if row % st.get("every", 5) == 2 and k in st.get("cols", (1, 2)) or k in st.get("edge", ()) :
+                    pol.material_index = 1
+        sd = so_.modifiers.new("grosor", "SOLIDIFY")
+        sd.thickness = 0.003
+        rigid(so_, st.get("joint", "Chest"))
+        parts.append(so_)
+        for k in range(st.get("tassels", 0)):            # tassels at its end
+            q = dense[-1] + ac * hw_s * (2 * (k + 0.5) / st["tassels"] - 1)
+            parts.append(tube_mesh(f"tira{si}-borla{k}", [q + Vector((0, 0, 0.004)), q + Vector((0, 0, -0.022)), q + Vector((0, 0, -0.060))], 0.0065, st.get("tassel", st["color"]), st.get("joint", "Chest"), m=6, rough=0.9))
     for bi, b in enumerate(([P["braid"]] if P.get("braid") else []) + list(P.get("braids", []))):   # braids: three strands woven
         p0, p1 = Vector(b.get("top", (0.0, 0.088, 1.615))), Vector(b.get("end", (0.0, 0.118, 1.190)))
         turns, r, n_ = b.get("turns", 9), b.get("r", 0.0115), b.get("n", 110)

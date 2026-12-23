@@ -58,8 +58,18 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
 | Josedrilo | pue-2/outputs/Josedrilo_cola_volumen.blend | 6,8 MB | el más reciente; existe también Josedrilo_recogido.blend |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
-| Goluis | tengo-en-blender-un-proyecto-para/outputs/Goluis_biblioteca_detalle.blend | 9,7 MB | |
+| Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
 | Lale | tengo-en-blender-un-proyecto-para-2/outputs/Lale_ligera_con_ropa.blend | 28 MB | hecho a partir de Lale_rostro_actualizado.blend (que no se toca): se queda una fibra de pelo de cada diez, porque el original da un glb de 207 MB y GitHub admite 100, y lleva la ropa del modelo anterior, porque la copia no tenía |
+
+**Al exportar un .blend de Berón hay que hornear las shape keys** (2026-12-23). En Lale van encadenadas (cada una
+relativa a la anterior) y glTF solo sabe de claves relativas a la base: exportadas tal cual, la cara sale rota. Se
+añade una clave con la mezcla (`shape_key_add(from_mix=True)`), se copian sus posiciones a la malla y se borran las
+claves antes de exportar. El pelo de estas copias se aligera con un Decimate antes del Armature (Gohageneis 39 → 14 MB,
+Lale 28 → 15 MB, Yulito 14 → 7,5 MB, Josedrilo 6,7 → 5,2 MB) sin cambio visible.
+
+Retoques del 2026-12-23 sobre las copias: Josedrilo con la raya del pelo a la izquierda (archivo nuevo
+Josedrilo_raya_izquierda.blend, hecho sobre Josedrilo_cola_volumen.blend); Gohageneis con el acabado de piel del modelo
+anterior (rugosidad 0,62) y 9 mm más de frente; Yulito con el iris repuesto.
 
 ## Fichas
 

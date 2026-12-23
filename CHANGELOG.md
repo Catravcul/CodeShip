@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-23
+- **Catálogo de personajes humanos** (Berón: «agregar otro catálogo de humanos como el que tenemos de animales, así además comprobamos animaciones, comportamientos»): en la portada, bajo la galería de animales, o con `?personas`. Las 34 personas (Doménica y el personal del 1) con la misma figura y modelo de Blender que el juego, más de 200 animaciones (moverse, posturas, 48 asanas, máquinas de la nave, el catálogo de animaciones del 1, pasos de los retos, el ring), 17 comportamientos encadenados (pasear, correr, volar en círculo, clases de yoga, gimnasio, cocinar, combate de sombra…) y los 14 uniformes. Todo sale de los datos del juego (`adapters/three/personas-animaciones.ts`; su prueba falla si algo queda fuera). [personajes.md](docs/design/personajes.md#catálogo-de-personajes-humanos-2026-12-23)
 - **Uniformes sin gafas** (Berón: «las he pedido 3 veces y siguen sin parecer gafas, mejor quítalas»): ningún uniforme lleva ya las gafas-visor del equipo, ni sobre los ojos (médico, sanitario, cocina, informática, mecánico, camarero, electricista, buceo, huerto, guardias) ni subidas a la frente (entrenamiento, buceo); los 22 modelos de esos 11 uniformes, reexportados. La pieza `visera` sigue en `tools/blender/uniformes.py` para un diseño nuevo. Ver [docs/design/personajes.md](docs/design/personajes.md).
 
 ## 2026-12-22

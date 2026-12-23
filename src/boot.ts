@@ -236,6 +236,8 @@ const start = new StartScreen(
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
+// El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).
+else if (new URLSearchParams(location.search).has("personas")) void import("./personas-galeria");
 else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).

@@ -438,3 +438,6 @@ Opciones nuevas del constructor (`tools/blender/persona_realista.py`), para reut
 - Una `skirt` lisa desde la cintura (`waist=1.010`, sin `layered`) del color de la chaqueta sirve de abrigo largo (Malena) o de kurta (Sadhguru); con `waist` más bajo se rompe sobre el pantalón. Con pliegues es la falda plisada de Panterilia.
 
 Vuelta publicada de cada personaje ese día: Nevaeh 6, Kushal 6, Doménica 6, Panterilia 6, Sadhguru 4, Nesvitor 3, Tote 3, Malena 3, Luciana 3, Neo 2, Shalva 2, Lizmibet 2, Linduarda 2. Pendiente: pelo revuelto de Kushal, plumas de Doménica, pulseras de Nevaeh, camisa abierta de Tote y Nesvitor.
+
+Añadido más tarde ese día: `shag` (pelo peinado con puntas revueltas, Kushal), `bracelets` en Nevaeh, Kushal y Tote, `strips` con `taper=True` para plumas (Doménica), `shawl.fringe` para flecos y `skirt.smoothZ` para que un abrigo o una kurta no muestren ondas de anillo en anillo. Vueltas al cierre: Kushal 8, Doménica 8, Sadhguru 5, Malena 4, Luciana 4, Tote 4. Probado y descartado: camisa metida por dentro con cinturón en Tote (la camisa queda como un top corto) y una banda amarilla al cuello para la camiseta de Nesvitor (no se ve bajo la camisa).
+

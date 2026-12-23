@@ -5734,8 +5734,8 @@ PERSONAS = {
                      tee=dict(color=0x1d1f33, rough=0.85, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.900, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x1d1f33, rough2=0.85, under=dict(color=0xefe6d2, neck=1.482, slope=0.9, halfW=0.078)),
                               suit=dict(openCollar=1.400, shirt=0xefe6d2, seam=0x14162a, button=0xb08a3a, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x2a2224, hem=0.070, flare=0.0, notch=0.0), shawl=dict(color=0x9a2a2a, hem=1.20, point=0.0, side=-1, stripes=[(0.62, 0.68, 0xd8b040), (0.72, 0.80, 0x2a1a1c, True), (0.88, 1.01, 0x2a1a1c)]), shoes=0x141214,
-                     skirt=dict(color=0x1d1f33, waist=1.010, len=0.500, flare=0.9),
+                     shorts=dict(color=0x2a2224, hem=0.070, flare=0.0, notch=0.0), shawl=dict(color=0x6a2230, hem=1.06, point=0.0, side=-1, fringe=0.028, stripes=[(0.34, 0.39, 0xb8903a, False, 0.10), (0.44, 0.52, 0x232a44, False, 0.10), (0.57, 0.61, 0xb8903a, False, 0.10), (0.68, 0.76, 0x232a44, True), (0.82, 0.87, 0xb8903a), (0.93, 1.01, 0x232a44)]), shoes=0x141214,
+                     skirt=dict(color=0x1d1f33, waist=1.010, len=0.630, flare=1.3, smoothZ=6),
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (0.98, 1.0, 1.0), (-0.062, 0, 0)),

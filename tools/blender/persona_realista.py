@@ -5438,7 +5438,7 @@ PERSONAS = {
                           ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0010, 0.0034), (0, -0.01, -0.0108)),
                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
                       ]),
-    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.016, bulge=0.004, ridge=0.0012, ridges=3, rim=(1.716, 1.708, 1.690, 1.672, 1.662, 1.656), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.95, eyeBack=0.0006, lidsOver=True,
+    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", robust=-0.012, cap=dict(color=0xa01e2e, back=0xa01e2e, off=0.016, bulge=0.004, ridge=0.0012, ridges=3, rim=(1.704, 1.698, 1.684, 1.668, 1.660, 1.654), brim=0.0, button=False), armX=0.235, muscle=0.002, skin=0xb8875f, eyes=0x2a1a10, eyeTex=True, eyeScale=0.95, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, bindi=0xb01c24, bands=[dict(at=(0.0, 0.0, 1.495), R=0.068, r=0.024, color=0x6a1c2c, ky=1.05, kz=0.9)], beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0012, color=0xcfcabd, off=0.012),
@@ -5619,7 +5619,7 @@ PERSONAS = {
                      # black braids gathered into a big high bun with a gold band; loose braids hang beside the face and behind
                      hair="corto", hairColor=0x0e0d16, hairRough=0.70, short=dict(top=0.008, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
                      bands=[dict(at=(0.0, 0.0, 1.455), R=0.066, r=0.006, color=0xc9a23e), dict(at=(0.0, -0.015, 1.000), R=0.172, r=0.026, color=0x5a2a78, ky=0.95, kz=1.6), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],
-                     bun=dict(r=0.085, at=(0.0, 0.035, 1.772)),
+                     bun=dict(at=(0.0, 0.035, 1.752), rope=0.012, twists=9, coils=((0.052, 0.0), (0.040, 0.020), (0.024, 0.038), (0.008, 0.050))),
                      braids=[dict(top=(sx * 0.066, -0.060, 1.720), end=(sx * 0.082, -0.070, 1.520), r=0.0048, turns=9, n=60, bow=0.004, bowDir=(sx, 0, 0), joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
                             + [dict(top=(sx * 0.050, 0.075, 1.690), end=(sx * 0.060, 0.085, 1.500), r=0.0048, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)],
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
@@ -5933,6 +5933,19 @@ def make(pid):
         rigid(bo, "Head")
         parts.append(bo)
     if P.get("bun"):                                     # hair gathered in a bun behind the head
+        b = P["bun"]
+        if b.get("coils"):                               # a bun of braids: twisted ropes coiled one over the other
+            c0 = Vector(b.get("at", (0.0, 0.092, 1.690)))
+            for li, (R_, dz) in enumerate(b["coils"]):
+                for k in range(2):
+                    pts = []
+                    for i in range(97):
+                        an = 2 * math.pi * i / 96
+                        ph = b.get("twists", 9) * an + math.pi * k + li
+                        rr = R_ + b.get("rope", 0.010) * 0.6 * math.cos(ph)
+                        pts.append(c0 + Vector((rr * math.cos(an), rr * math.sin(an), dz + b.get("rope", 0.010) * 0.6 * math.sin(ph))))
+                    parts.append(tube_mesh(f"mono{li}-{k}", pts, b.get("rope", 0.010) * 0.78, P.get("hairColor", 0x1a1412), "Head", m=6, rough=0.6))
+    if P.get("bun") and not P["bun"].get("coils"):
         b = P["bun"]
         parts.append(ring_mesh("mono", b.get("at", (0.0, 0.092, 1.690)), (0, 1, 0.3), b.get("r", 0.034) / 2, b.get("r", 0.034) / 2,
                                P.get("hairColor", 0x1a1412), "Head", n=24, m=10))

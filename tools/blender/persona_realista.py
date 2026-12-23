@@ -3994,17 +3994,31 @@ def build_boots(body, W, co, bvh, P):
     return [upper, sole], hidden
 
 
-def ring_mesh(name, center, axis, radius, tube, color, joint, n=24, m=6, flat=1.0):
+def ring_mesh(name, center, axis, radius, tube, color, joint, n=24, m=6, flat=1.0, shape=None, fill=False):
+    """A ring. shape=(halfW, halfH, power) makes it a rounded rectangle; fill=True makes the flat lens inside it."""
     axis = Vector(axis).normalized()
     t1 = axis.orthogonal().normalized()
     t2 = axis.cross(t1)
+    if shape:
+        t1, t2 = Vector((1, 0, 0)), Vector((0, 0, 1))
+    def rim(a):
+        if not shape:
+            return (t1 * math.cos(a) + t2 * math.sin(a)) * radius, t1 * math.cos(a) + t2 * math.sin(a)
+        e = 2.0 / shape[2]
+        cx, sz = math.cos(a), math.sin(a)
+        q = t1 * shape[0] * math.copysign(abs(cx) ** e, cx) + t2 * shape[1] * math.copysign(abs(sz) ** e, sz)
+        return q, q.normalized()
     verts, faces = [], []
+    if fill:
+        verts = [Vector(center)] + [Vector(center) + rim(2 * math.pi * i / n)[0] for i in range(n)]
+        faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+        n = 0
     for i in range(n):
         a = 2 * math.pi * i / n
-        rd = t1 * math.cos(a) + t2 * math.sin(a)
+        q, rd = rim(a)
         for j in range(m):
             b = 2 * math.pi * j / m
-            verts.append(Vector(center) + rd * (radius + tube * math.cos(b)) + axis * tube * flat * math.sin(b))
+            verts.append(Vector(center) + q + rd * tube * math.cos(b) + axis * tube * flat * math.sin(b))
     for i in range(n):
         for j in range(m):
             a = i * m + j
@@ -5131,7 +5145,7 @@ PERSONAS = {
                            ("move", "cheek", (0.014, 0.03, 0.014), (0.0, -0.0040, 0.0), (-0.014, -0.004, -0.012)),
                            ("move", "eye", (0.016, 0.02, 0.008), (0, -0.0030, 0.0), (0, -0.006, -0.016)),
                        ]),
-    "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0xb27c5a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
+    "nesvitor": dict(base="hombre", src="nestor.jpg", armX=0.235, muscle=0.002, skin=0x99664a, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x3a3430, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=1.0, stubble=0.40, moustache=1.0, moustY=0.0125, moustThick=0.0052, moustW=0.033, moustMin=0.95, moustTuft=0.0, stubbleLip=0.2, beardColor=0x4a4642,
@@ -5147,8 +5161,8 @@ PERSONAS = {
                       shorts=dict(color=0x3a3a40, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
                       face=[
                           # a broad, weathered face with a square jaw
-                          ("move", "jaw", (0.022, 0.045, 0.024), (0.0020, 0, -0.0015)),
-                          ("move", "cheek", (0.016, 0.03, 0.014), (-0.0020, 0.0010, 0.0), (0.0, 0.0, -0.020)),
+                          ("move", "jaw", (0.022, 0.045, 0.024), (-0.0010, 0, -0.0015)),
+                          ("move", "cheek", (0.018, 0.03, 0.018), (-0.0048, 0.0022, 0.0), (0.0, 0.0, -0.022)),
                           # a broad nose with a wide base
                           ("scale", "nose_tip", (0.012, 0.013, 0.010), (1.22, 1.0, 1.04), (0, 0.004, 0)),
                           ("move", "ala", (0.007, 0.012, 0.008), (0.0022, 0.0, 0)),
@@ -5161,9 +5175,9 @@ PERSONAS = {
     "tote": dict(base="hombre", src="tote.jpg", robust=0.030, armX=0.235, muscle=0.002, skin=0xb27e60, eyes=0x2a1a10, eyeTex=True, eyeScale=0.86, eyeBack=0.0006, lidsOver=True,
                       lowerFace=0.0100, gazeUp=2.0, smile=0.10, teeth=(0.0001, 0.0001), teethHidden=True, openW=0.036, teethW=0.032, mouthR=0.052, bagW=0.036, smileCurve=0.0, lipW=0.030, lipUp=0.0022, lipLo=0.0070, teethColor=0xeae4d8, lipColor=0x8a5448, lipAlpha=0.35,
                       browColor=0x1e1a18, browArch=0.30, browSlope=0.0040, browPeak=1.4, browY=0.0130, browThick=0.0036, browIn=0.0170, browOut=0.0600, browTail=0.0040, browNoise=0.2, browSoft=0.0016, browAlpha=0.80, lashW=0.0016,
-                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=0.6, stubble=0.15, beardColor=0x3a3632, glasses=dict(r=0.0215, wire=0.0018, color=0x1a1a1c, lens=0x121214, off=0.010),
+                      irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=1.0, foldOut=0.016, crow=0.6, stubble=0.15, beardColor=0x3a3632, glasses=dict(rect=(0.0250, 0.0135, 3.2), wire=0.0020, color=0x1a1a1c, lens=0x161214, off=0.011, out=0.003, up=0.000),
                       # an older, sturdy man: short black hair with a side part, dark sunglasses
-                      hair="corto", hairColor=0x1e1c1a, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.045, -0.110, 1.710)}), scalpSoft=0.008,
+                      hair="corto", hairColor=0x1e1c1a, hairRough=0.70, short=dict(top=0.020, side=0.006, front=0.020, tuck=0.012, cap=0.30, n=3600, seed=4, over=0.0, long=0.052, longSide=0.016, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.045, -0.110, 1.710)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a pink striped shirt, grey trousers, brown shoes
@@ -5839,8 +5853,13 @@ def build_glasses(eyes, P):
         cs.append(Vector((c.x + math.copysign(g.get("out", 0.002), c.x), front - g.get("off", 0.013), c.z + g.get("up", 0.001))))
     cs.sort(key=lambda q: q.x)
     for i, c in enumerate(cs):
-        out.append(ring_mesh(f"gafas{i}", tuple(c), (0, 1, 0), r, wire, col, "Head", n=32, m=6))
-        if g.get("lens") is not None:                    # sunglasses: a dark lens fills the ring
+        rect = g.get("rect")                              # (halfW, halfH, power): rectangular frames
+        if rect:
+            r = rect[0]
+        out.append(ring_mesh(f"gafas{i}", tuple(c), (0, 1, 0), r, wire, col, "Head", n=40 if rect else 32, m=6, shape=rect))
+        if g.get("lens") is not None and rect:
+            out.append(ring_mesh(f"lente{i}", tuple(c), (0, 1, 0), r, wire, g["lens"], "Head", n=40, shape=rect, fill=True))
+        elif g.get("lens") is not None:                  # sunglasses: a dark lens fills the ring
             out.append(ring_mesh(f"lente{i}", tuple(c), (0, 1, 0), r / 2, r / 2, g["lens"], "Head", n=32, m=6, flat=0.05))
         sx = math.copysign(1, c.x)
         edge = c + Vector((sx * r, 0, 0.004))

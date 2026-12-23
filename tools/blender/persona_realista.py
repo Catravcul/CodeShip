@@ -5031,8 +5031,8 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
     "luciana": dict(base="mujer", src="gallarle_luciana.jpg (derecha)", armX=0.23, robust=0.0, shoulderDrop=0.035, armDrop=0.015, muscle=-0.012, skin=0xf0c9b6, eyes=0x3a2416, eyeTex=True, eyeScale=0.93, eyeBack=0.0004, lidsOver=True,
-                     lowerFace=0.0015, gazeUp=4.0, smile=0.08, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0010, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
-                     browColor=0x3a2a20, browArch=0.55, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0021, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.22, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0010, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     browColor=0x241a14, browArch=0.55, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0021, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.85,
                      lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xc8706e, lipAlpha=0.55, blush=0.14, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.0, foldOut=0.014, bodyDecimate=0,
                      # long straight dark brown hair parted in the middle, falling before both shoulders
                      hair="largo", hairColor=0x2c1e17, hairRough=0.55, short=dict(top=0.006, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
@@ -5075,7 +5075,7 @@ PERSONAS = {
                      shoes=0xe8dcc8,
                      face=[
                          # a young oval face: slim jaw, a small pointed chin, soft full cheeks
-                         ("scale", "jaw", (0.05, 0.08, 0.05), (0.93, 1.0, 1.0), (-0.062, 0, 0)),
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (0.89, 1.0, 1.0), (-0.062, 0, 0)),
                          ("move", "jaw", (0.026, 0.045, 0.024), (-0.0030, -0.001, 0.0), (-0.006, 0, -0.016)),
                          ("scale", "chin", (0.024, 0.02, 0.016), (0.92, 1.0, 1.0)),
                          ("move", "cheek", (0.018, 0.03, 0.018), (-0.0010, 0.0010, 0.0), (0.008, 0.004, -0.034)),
@@ -5372,26 +5372,26 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0008), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
-    "malena": dict(base="mujer", src="ivelyna_malena.jpg (derecha)", armX=0.23, robust=0.020, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xdcaa8c, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
+    "malena": dict(base="mujer", src="ivelyna_malena.jpg (derecha)", armX=0.23, robust=0.008, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xdcaa8c, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
                      lowerFace=0.0015, gazeUp=4.0, smile=0.55, teeth=(0.0026, 0.0040), teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0075, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x1c1410, browArch=1.0, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0030, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
                      lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xcc6672, lipAlpha=0.70, blush=0.30, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black hair pulled back tight into a bun
                      hair="corto", hairColor=0x16110f, hairRough=0.70, short=dict(top=0.006, side=0.003, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
-                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(r=0.040, at=(0.0, 0.066, 1.712)),
+                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(back=True, rope=0.010, twists=7, coils=((0.026, 0.0), (0.012, 0.012)), at=(0.0, 0.078, 1.690)),
                      # a long beige coat over a white high-neck blouse, wide white trousers
                      tee=dict(color=0xd8c0a6, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.790, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
-                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.316, slope=1.75, halfW=0.100)),
-                              suit=dict(openCollar=1.320, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
+                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xd8c0a6, rough2=0.78, under=dict(color=0xf4f2ec, neck=1.482, slope=0.9, halfW=0.078)),
+                              suit=dict(openCollar=1.410, shirt=0xf4f2ec, seam=0xb8a088, button=0xd0b89c, lapel=0.058, buttons=(1.222,))),
                      shorts=dict(color=0xf2f0ea, hem=0.070, flare=0.010, notch=0.0), boots=dict(color=0xeeeae2, sole=0xd8d4cc),
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin
-                         ("scale", "jaw", (0.05, 0.08, 0.05), (1.07, 1.0, 1.0), (-0.062, 0, 0)),
-                          ("move", "jaw", (0.026, 0.045, 0.024), (0.0025, -0.002, 0.0), (-0.006, 0, -0.016)),
+                         ("scale", "jaw", (0.05, 0.08, 0.05), (0.93, 1.0, 1.0), (-0.062, 0, 0)),
+                          ("move", "jaw", (0.026, 0.045, 0.024), (-0.0010, -0.002, 0.0), (-0.006, 0, -0.016)),
                          ("move", "jaw", (0.026, 0.045, 0.03), (0.0010, -0.003, 0.0)),
-                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0030, -0.0030, 0.0036)),
+                         ("move", "cheek", (0.018, 0.03, 0.016), (0.0012, -0.0024, 0.0036)),
                          ("move", "cheek", (0.018, 0.03, 0.018), (0.0, -0.0008, -0.002), (0.008, 0.004, -0.026)),
-                         ("scale", "chin", (0.024, 0.02, 0.016), (1.10, 1.0, 1.0)),
+                         ("scale", "chin", (0.024, 0.02, 0.016), (1.0, 1.0, 1.0)),
                           ("move", "chin", (0.026, 0.02, 0.018), (0, -0.0010, 0.0060)),
                          # the ears close to the head, under the hair
                          ("move", "jaw", (0.012, 0.022, 0.028), (-0.026, 0.008, 0.0), (0.030, 0.074, 0.066)),
@@ -5950,7 +5950,8 @@ def make(pid):
                         an = 2 * math.pi * i / 96
                         ph = b.get("twists", 9) * an + math.pi * k + li
                         rr = R_ + b.get("rope", 0.010) * 0.6 * math.cos(ph)
-                        pts.append(c0 + Vector((rr * math.cos(an), rr * math.sin(an), dz + b.get("rope", 0.010) * 0.6 * math.sin(ph))))
+                        up = dz + b.get("rope", 0.010) * 0.6 * math.sin(ph)
+                        pts.append(c0 + (Vector((rr * math.cos(an), up, rr * math.sin(an))) if b.get("back") else Vector((rr * math.cos(an), rr * math.sin(an), up))))
                     parts.append(tube_mesh(f"mono{li}-{k}", pts, b.get("rope", 0.010) * 0.78, P.get("hairColor", 0x1a1412), "Head", m=6, rough=0.6))
     if P.get("bun") and not P["bun"].get("coils"):
         b = P["bun"]

@@ -5488,6 +5488,7 @@ PERSONAS = {
                      lowerFace=0.0015, gazeUp=4.0, smile=0.0, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x16100e, browArch=0.20, browPeak=1.2, browY=0.0240, browInner=0.0, browThick=0.0036, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0020, browNoise=0.12, browSoft=0.0018, browAlpha=0.86,
                      lashW=0.0016, lashOut=0.20, eyeShadow=0.0, lashColor=0x0c0a0a, lipColor=0x9a6258, lipAlpha=0.55, facePaint=dict(color=0xf2ece0, alpha=0.9),
+                     braids=[dict(top=(sx * 0.072, -0.085, 1.690), end=(sx * 0.085, -0.110, 1.330), r=0.0055, turns=14, n=90, bow=0.006, bowDir=(sx, -0.4, 0), joint="Head", tie=0x2a8a8a, m=6) for sx in (-1, 1)],
                      charms={1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0170, 0x8a7440)], -1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0170, 0x8a7440)]}, crow=0.0, blush=0.16, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # long wavy black hair parted in the middle, falling over the shoulders and the chest
                      hair="largo", hairColor=0x4a2468, hairRough=0.62, short=dict(top=0.016, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
@@ -5577,9 +5578,8 @@ PERSONAS = {
                             + [dict(top=(sx * 0.050, 0.075, 1.690), end=(sx * 0.060, 0.085, 1.500), r=0.0048, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)],
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
-                     tee=dict(color=0x3a1c44, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.960, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
-                              jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xf0ece4, rough2=0.78, under=dict(color=0xf0ece4, neck=1.316, slope=1.75, halfW=0.100)),
-                              suit=dict(openCollar=1.320, shirt=0xf0ece4, seam=0xb08a3a, button=0xb08a3a, lapel=0.058, buttons=(1.222,))),
+                     tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=1.1,
+                              waistcoat=dict(color=0x3a1c44, edge=(0.003, 0.005), buttons=4, top=1.300, gap=0.085, point=0.0, button=0xb08a3a)),
                      shorts=dict(color=0xa9c0d6, hem=0.410, flare=0.045, notch=0.0), boots=dict(color=0x241a30, sole=0x5a3a24),
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)]},
                      face=[

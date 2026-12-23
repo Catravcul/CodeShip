@@ -5466,12 +5466,12 @@ PERSONAS = {
                           ("move", "corner", (0.009, 0.013, 0.008), (0.0, 0.0, 0.0006)),
                       ]),
     "linduarda": dict(base="mujer", src="Linduarda.jpg", glasses=dict(r=0.026, wire=0.0010, color=0xc9a86a, off=0.012), armX=0.23, robust=0.0, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xeec6b0, eyes=0x2e1d12, eyeTex=True, eyeScale=0.94, eyeBack=0.0004, lidsOver=True,
-                     lowerFace=0.0015, gazeUp=4.0, smile=0.05, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.20, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0060, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x1c1410, browArch=0.8, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0034, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.95,
                      lashW=0.0034, lashOut=0.25, eyeShadow=0.0, lipColor=0x9c3a44, lipAlpha=0.90, blush=0.30, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black hair pulled back tight into a high bun, large round gold glasses
                      hair="corto", hairColor=0x16110f, hairRough=0.70, short=dict(top=0.006, side=0.003, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
-                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(r=0.036, at=(0.0, 0.052, 1.752)),
+                      hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)], bun=dict(at=(0.0, 0.052, 1.742), rope=0.011, twists=8, coils=((0.030, 0.0), (0.018, 0.016), (0.006, 0.026))),
                      # a light blue scrub top with a V neck and scrub trousers (the white long-sleeve polo neck under it is pending)
                      tee=dict(color=0x79aee6, rough=0.80, vneck=1.36, vslope=1.6, neckBack=1.500, hem=0.900, ease=0.010, slope=0.08, sleeveEase=0.6),
                      shorts=dict(color=0x79aee6, hem=0.070, flare=0.010, notch=0.0), shoes=0xf0f0f0,
@@ -5492,16 +5492,16 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0042), (0, -0.0012, 0.0030), (0, -0.01, -0.0108)),
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0022), (0, -0.008, 0.0085)),
                      ]),
-    "lizmibet": dict(base="mujer", src="lizmibet-y-esposo.jpg (izquierda)", glasses=dict(r=0.018, wire=0.0012, color=0x7a5a4a, off=0.012), armX=0.23, robust=0.035, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xe6b8a0, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
+    "lizmibet": dict(base="mujer", src="lizmibet-y-esposo.jpg (izquierda)", glasses=dict(r=0.018, wire=0.0011, color=0xc8ccd2, off=0.012), armX=0.23, robust=0.035, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xe6b8a0, eyes=0x2e1d12, eyeTex=True, eyeScale=0.92, eyeBack=0.0004, lidsOver=True,
                      lowerFace=0.0015, gazeUp=4.0, smile=0.20, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0075, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x7a5240, browArch=1.0, browPeak=1.2, browY=0.0175, browInner=0.0014, browThick=0.0030, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0072, browNoise=0.12, browSoft=0.0018, browAlpha=0.68,
                      crow=0.9, lashW=0.0024, lashOut=0.25, eyeShadow=0.0, lipColor=0xcc6672, lipAlpha=0.70, blush=0.30, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.9, foldOut=0.014, bodyDecimate=0,
                      # an older woman: short curly auburn hair, small glasses
-                     hair="corto", hairColor=0x8a4e30, hairRough=0.70, short=dict(top=0.022, side=0.016, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.036, longSide=0.030, messy=0.32, wave=1.20, sweep=0.0, w=0.0036, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                     hair="corto", hairColor=0x8a4e30, hairRough=0.70, short=dict(top=0.036, side=0.026, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.050, longSide=0.040, messy=0.32, wave=1.20, sweep=0.0, w=0.0036, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.686), (0.86, 1.660), (1.00, 1.646), (1.12, 1.640), (1.25, 1.650), (1.48, 1.652), (1.62, 1.632), (3.1416, 1.585)],
                      # a loose white blouse with a wide gathered neck and a long white skirt, white sandals
                      tee=dict(color=0xf4f2ee, rough=0.92, neckFront=1.405, neckBack=1.495, hem=0.960, ease=0.016, slope=0.08, sleeveEase=1.2),
-                     skirt=dict(color=0xf4f2ee, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.300, 0.520, 0.740, 0.920), ruffle=0.004, flare=0.7),
+                     skirt=dict(color=0xf4f2ee, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.140, 0.400, 0.660, 0.900), ruffle=0.004, flare=0.7),
                      shoes=0xf0ece4,
                      face=[
                          # a round, full face: wide cheeks, a soft jaw and a short round chin

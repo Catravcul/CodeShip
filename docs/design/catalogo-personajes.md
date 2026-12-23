@@ -423,3 +423,18 @@ El visor carga los glb sin Draco ni meshopt, así que el peso se baja por geomet
 - `tools/blender/decimar_glb.py -- entrada.glb salida.glb "pelo=0.5"` (con Blender) reduce a la mitad el pelo largo ondulado del constructor (unos 173 mil triángulos) sin cambiar su dibujo.
 - `tools/blender/aligerar_glb.py entrada.glb salida.glb` (Python solo) guarda normales en int8, UV en uint16 y pesos en uint8 (`KHR_mesh_quantization`, que GLTFLoader lee sin decodificador). No cambia la forma. No admite accesores dispersos (Julián se queda como está).
 - Aplicado a Ivelyna, Luciana, Doménica, Gallarle, Irosene y Maite (de 8 a 9 MB a unos 5,7 MB) y, solo el segundo paso, a Lale (15,5 a 9,8 MB), Gohageneis (14,3 a 9,2 MB) y Josedrilo (4,8 a 3,2 MB). Un glb recién salido del constructor vuelve a pesar lo de antes: hay que repetir los dos pasos tras cada reconstrucción de un personaje de pelo largo.
+
+## Vueltas del 2026-12-23
+
+Opciones nuevas del constructor (`tools/blender/persona_realista.py`), para reutilizar en otros personajes:
+
+- `cap=dict(knit=…, ribs=…, cuff=…, cuffOff=…, tall=…)`: gorro de punto con canalé y vuelta (Kushal).
+- `strips=[dict(path=[…], w=…, color=…, color2=…, tassels=…)]`: tiras de tela colgantes, para puntas de bufanda o caídas de fajín.
+- `shawl=dict(stripes=[(t0, t1, color[, True])…])`: franjas tejidas en ponchos y chales (Doménica, Panterilia).
+- `necklace=dict(pendant="luna")`: colgante de media luna.
+- `bun=dict(coils=…, back=True)`: moño de trenza enrollada (Nevaeh, Malena, Linduarda).
+- `foreheadLines`: líneas finas en la frente (Nesvitor, Tote).
+- `waistcoat=dict(armhole=…)`: chaleco o corpiño sin mangas.
+- Una `skirt` lisa desde la cintura (`waist=1.010`, sin `layered`) del color de la chaqueta sirve de abrigo largo (Malena) o de kurta (Sadhguru); con `waist` más bajo se rompe sobre el pantalón. Con pliegues es la falda plisada de Panterilia.
+
+Vuelta publicada de cada personaje ese día: Nevaeh 6, Kushal 6, Doménica 6, Panterilia 6, Sadhguru 4, Nesvitor 3, Tote 3, Malena 3, Luciana 3, Neo 2, Shalva 2, Lizmibet 2, Linduarda 2. Pendiente: pelo revuelto de Kushal, plumas de Doménica, pulseras de Nevaeh, camisa abierta de Tote y Nesvitor.

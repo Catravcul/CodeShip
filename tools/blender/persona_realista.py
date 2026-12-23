@@ -5084,7 +5084,7 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a cream dress with short puff sleeves and a wide neckline
                      tee=dict(color=0xf0e8d8, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.985, ease=0.006, slope=0.08, sleeveEase=1.1),
-                     skirt=dict(color=0xf0e8d8, layered=True, plain=True, cascade=False, waist=1.010, tiers=(0.560, 0.700, 0.840, 0.940), ruffle=0.006, flare=0.8),
+                     skirt=dict(color=0xf0e8d8, waist=1.010, len=0.500, flare=0.15, folds=False),
                      shoes=0xe8dcc8,
                      face=[
                          # a young oval face: slim jaw, a small pointed chin, soft full cheeks

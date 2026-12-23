@@ -3035,7 +3035,7 @@ def build_shawl(body, W, co, bvh, P):
     """A shawl or short poncho: a draped cone from the neck over the shoulders, wider than the body, with soft folds
     at the hem, which dips to a point front and back. side=-1/1 keeps only that half and a little more (worn across)."""
     h = P["shawl"]
-    n, m = 64, 24
+    n, m = 64, 36
     rx, ry = h.get("rx", 0.300), h.get("ry", 0.200)
     neck, hem, point = h.get("neck", 1.475), h.get("hem", 1.24), h.get("point", 0.10)
     verts, faces, cols = [], [], []
@@ -3070,7 +3070,9 @@ def build_shawl(body, W, co, bvh, P):
         color_material(obj, f"chal-franja{si}", col_, h.get("rough", 0.95))
         for pi_, pol in enumerate(me.polygons):
             tj = (pi_ % (m - 1) + 0.5) / (m - 1)
-            if t0 <= tj < t1 and not (zig and (pi_ // (m - 1)) % 2):
+            if len(zig) > 1:                                       # a chevron: the band rises and falls every eight columns
+                tj += zig[1] * (abs((pi_ // (m - 1)) % 8 - 4) / 4.0 - 0.5)
+            if t0 <= tj < t1 and not (zig and zig[0] and (pi_ // (m - 1)) % 2):
                 pol.material_index = si + 1
     so = obj.modifiers.new("grosor", "SOLIDIFY")
     so.thickness = 0.004
@@ -5612,7 +5614,7 @@ PERSONAS = {
                      tee=dict(color=0xe6dcc4, rough=0.78, vneck=1.235, vslope=2.9, neckBack=1.522, sleeve=0.925, hem=0.860, ease=0.008, slope=0.08, sleeveEase=0.5, straightSleeve=0.9, crease=0.25, wrist=0.012, decimate=0.6,
                               jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0xe6dcc4, rough2=0.78, under=dict(color=0xe6dcc4, neck=1.316, slope=1.75, halfW=0.100)),
                               suit=dict(openCollar=1.320, shirt=0xe6dcc4, seam=0xd8ccb0, button=0xd8ccb0, lapel=0.058, buttons=(1.222,))),
-                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.20, point=0.22, fringe=0.030, stripes=[(0.34, 0.40, 0x232a44), (0.46, 0.52, 0xd8c8a8), (0.52, 0.64, 0x232a44), (0.56, 0.64, 0xa83a34, True), (0.64, 0.70, 0xd8c8a8), (0.80, 0.88, 0x232a44, True), (0.90, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
+                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x6e2430, hem=1.20, point=0.22, fringe=0.030, stripes=[(0.30, 0.37, 0x232a44, False, 0.14), (0.42, 0.47, 0xd8c8a8, False, 0.14), (0.52, 0.62, 0x232a44, False, 0.14), (0.66, 0.71, 0xd8c8a8, False, 0.14), (0.78, 0.86, 0x232a44, True), (0.92, 1.01, 0xd8c8a8)]), boots=dict(color=0x5a3c26, sole=0x2c1e14, top=0.440),
                      bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a)],
                      # feathers hanging from the hair at her right temple
                      strips=[dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),

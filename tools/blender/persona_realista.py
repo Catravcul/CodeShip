@@ -2698,6 +2698,16 @@ def build_waistcoat(under, t):
                     pcs.append((box(hit[0] + n_ * 0.0017 + (u_ * dx + v_ * dz) * 0.0011, 0.0005, 0.0005, 0.0005), 0x0c0c0e))
             else:
                 pcs.append((box(hit[0] + n_ * 0.0004, 0.0062, 0.0007, 0.0008), w.get("thread", 0x0d0d10)))
+    for px, pz, hw_p, hh_p in w.get("pockets", []):             # patch pockets with a flap, laid on the cloth
+        for sx in (1, -1):
+            for z0_, z1_, out_, col_ in ((pz - hh_p, pz + hh_p, 0.0030, w.get("pocket", w["color"])), (pz + 0.35 * hh_p, pz + hh_p, 0.0055, w.get("flap", w.get("pocket", w["color"])))):
+                grid = []
+                for a_ in range(6):
+                    for b_ in range(5):
+                        hit = bvh.ray_cast(Vector((sx * px + hw_p * (a_ / 2.5 - 1), -0.5, z0_ + (z1_ - z0_) * b_ / 4)), Vector((0, 1, 0)), 0.6)
+                        grid.append(None if hit[0] is None else hit[0] + Vector((0, -out_, 0)))
+                if all(q is not None for q in grid):
+                    pcs.append(((grid, [(a_ * 5 + b_, (a_ + 1) * 5 + b_, (a_ + 1) * 5 + b_ + 1, a_ * 5 + b_ + 1) for a_ in range(5) for b_ in range(4)]), col_))
     buttons = palette_mesh("botones", pcs, 0.35, 0.25)
     with_skin(buttons, obj, 6)
     return [obj, buttons]
@@ -5490,7 +5500,7 @@ PERSONAS = {
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers
-                      tee=dict(color=0x1c1c44, vneck=1.440, vslope=1.2, neckBack=1.520, sleeve=1.29, ease=0.014, hem=0.89, waistcoat=dict(color=0x5a2a78, armhole=0.165, button=0x3a1a50, buttons=3, top=1.30, gap=0.10)),
+                      tee=dict(color=0x1c1c44, vneck=1.440, vslope=1.2, neckBack=1.520, sleeve=1.29, ease=0.014, hem=0.89, waistcoat=dict(color=0x5a2a78, armhole=0.165, button=0x3a1a50, buttons=3, top=1.30, gap=0.10, pockets=[(0.105, 1.285, 0.030, 0.030), (0.108, 1.070, 0.036, 0.042)], pocket=0x512470, flap=0x47205f)),
                        shorts=dict(color=0x16382e, hem=0.075, flare=0.010, notch=0.0), boots=dict(color=0x3a3048, sole=0xe8e4dc),
                       face=[
                           # a young, slim face: a narrow jaw and a small chin

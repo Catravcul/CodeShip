@@ -2643,6 +2643,8 @@ def build_waistcoat(under, t):
         if c.y < 0 and abs(c.x) < x0 + k * (c.z - hem):
             gone.append(f)
     bmesh.ops.delete(bm, geom=gone, context="FACES")
+    if w.get("armhole"):                                         # a bodice: no sleeves, the layer below shows at the arms
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z)], context="VERTS")
     for v in bm.verts:                                           # longer than the layer below, pointed in front
         g = smoothstep(hem + 0.14, hem, v.co.z)
         point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
@@ -5627,7 +5629,7 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.415, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=1.1,
-                              waistcoat=dict(color=0x3a1c44, edge=(0.003, 0.005), buttons=4, top=1.300, gap=0.085, point=0.0, button=0xb08a3a)),
+                              waistcoat=dict(color=0x3a1c44, armhole=0.150, edge=(0.003, 0.005), buttons=4, top=1.300, gap=0.085, point=0.0, button=0xb08a3a)),
                      shorts=dict(color=0xa9c0d6, hem=0.410, flare=0.045, notch=0.0), boots=dict(color=0x241a30, sole=0x5a3a24),
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0140, 0xc9a23e)]},
                      face=[
@@ -6121,10 +6123,18 @@ def render(pid, folder):
         bpy.ops.render.render(write_still=True)
 
 
-# Maite's own hairstyle (2026-12-23): the forehead clear, the hair parted in the middle and both front locks following
-# the edge of the face (her right one mirrors the left one instead of crossing the brow like Ivelyna's)
-PERSONAS["maite"]["wavy"] = dict(PERSONAS["maite"]["wavy"])
-PERSONAS["maite"]["wavy"]["rightFront"] = [[(-x, y, z) for x, y, z in g] for g in PERSONAS["maite"]["wavy"]["leftFront"]][::-1]
+# Maite's own hairstyle (2026-12-23): the forehead clear, the hair parted in the middle and falling the same way at
+# both sides of the face (the right groups mirror the left ones instead of crossing the brow like Ivelyna's)
+def _maite_hair(w):
+    w = dict(w)
+    for g in ("Front", "Side", "Back"):
+        left = [[(x - 26 * max(0.0, 1 - k / 3.0), y, z) for k, (x, y, z) in enumerate(c)] for c in w["left" + g]]
+        w["left" + g] = left
+        w["right" + g] = [[(-x, y, z) for x, y, z in c] for c in left][::-1]
+    return w
+
+
+PERSONAS["maite"]["wavy"] = _maite_hair(PERSONAS["maite"]["wavy"])
 
 
 def main():

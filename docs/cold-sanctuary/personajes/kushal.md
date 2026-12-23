@@ -15,7 +15,7 @@ codigo: [CharacterLevel]
 
 - Hombre: los docs y el código hablan de él en masculino («él contesta»). *documentada · [KushalVoice.cs:5](../../Assets/Scripts/Dialogue/KushalVoice.cs#L5)*
 - 1,75 m. *documentada (DEVLOG) · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md) · [medidas-muebles.md](../areas/medidas-muebles.md)*
-- Media melena negra, gorro de lana rojo, gafas redondas, barba de unos días, piel clara rosada; chaleco morado con cuello de borrego y chapas sobre camiseta azul marino, vaqueros verde oscuro con cadena, muñequera, zapatillas grises de bota, tatuaje en el brazo y un rifle colgado a la espalda. *atestiguada (su hoja de diseño) · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md) · [CubeHair.cs:143](../../Assets/Scripts/Avatar/CubeHair.cs#L143)*
+- Diseño vigente (lámina de Berón, 2026-12-23, sustituye a la anterior): delgado, piel morena, media melena negra despeinada hasta la barbilla, gorro de punto rojo, gafas redondas finas, punto rojo en la frente, pendiente dorado; chaleco morado abierto con bolsillos y un sol dorado en la espalda sobre camiseta azul marino, bufanda granate con dibujos dorados y borlas, pantalón verde oscuro roto en las rodillas con un pañuelo verde atado a la cintura y cadena, mitones oscuros, pulseras, collar con luna, zapatillas altas moradas de suela blanca. *atestiguada (su hoja de diseño) · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md) · [CubeHair.cs:143](../../Assets/Scripts/Avatar/CubeHair.cs#L143)*
 - Nombre «de origen nepalí/indio». *inventada (inferido) · [CubeHair.cs:139](../../Assets/Scripts/Avatar/CubeHair.cs#L139)*. Nacionalidad y edad: **Falta** ([diseno-personajes.md §Pendiente](../sistemas/diseno-personajes.md)).
 
 ## 2. Origen e historia

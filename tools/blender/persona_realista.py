@@ -2922,7 +2922,25 @@ def build_undershirt(body, co, bvh, u, i=0):
     inc = (y < 0.05) & (x < u.get("halfW", 0.115)) & (z > u.get("low", 1.18)) & (z < np.minimum(1.50, u.get("neck", 1.345) + np.maximum(x - 0.012, 0) * u.get("slope", 1.9)))
     obj, _ = shell(body, inc, u.get("out", 0.0030 + u.get("step", 0.0026) * i), f"camiseta-interior{i or ''}", smooth=4, bvh=bvh, edge_smooth=30)
     hem_band(obj, 0.0012)
-    color_material(obj, f"camiseta-interior{i or ''}", u["color"], 0.9 if i else 0.8)
+    img = None
+    if u.get("checks"):                                          # a windowpane check: thin lines of another colour
+        line, cell, wide = u["checks"]
+        n = 128
+        px = np.empty((n, n, 4), np.float32)
+        px[:] = (*hexrgb(u["color"]), 1)
+        k = max(1, int(n * wide))
+        for a in (0, n // 2):
+            px[a:a + k, :, :3] = px[a:a + k, :, :3] * 0.35 + np.array(hexrgb(line)) * 0.65
+            px[:, a:a + k, :3] = px[:, a:a + k, :3] * 0.35 + np.array(hexrgb(line)) * 0.65
+        img = bpy.data.images.new("cuadros", n, n, alpha=False)
+        img.pixels.foreach_set(px.ravel())
+        img.pack()
+        me = obj.data
+        uvl = me.uv_layers.new(name="cuadros")
+        for lp in me.loops:
+            c_ = me.vertices[lp.vertex_index].co
+            uvl.data[lp.index].uv = (c_.x / (2 * cell), c_.z / (2 * cell))
+    color_material(obj, f"camiseta-interior{i or ''}", u["color"], 0.9 if i else 0.8, img)
     obj["decimar"] = 0.6
     return obj
 
@@ -5282,7 +5300,7 @@ PERSONAS = {
                       # a black fleece zip jacket over a white shirt, grey trousers
                       tee=dict(color=0x18181a, rough=0.95, vneck=1.405, vslope=1.10, neckBack=1.502, sleeve=0.918, hem=0.885, ease=0.016, slope=0.09, sleeveEase=1.0, wrist=0.012, decimate=0.6, 
                                jacket=dict(yoke=0.3, quilt=0.11, puff=0.0, color2=0x18181a, rough2=0.95, hemBand=0.026, pockets=((0.088, 1.115),), pocket=0x0e0e0e,
-                                           under=[dict(color=0xe0b020, neck=1.4550, slope=0.9, halfW=0.050, low=1.300, out=0.0330), dict(color=0xeef0f2, neck=1.3700, slope=1.9, halfW=0.062, low=0.900, out=0.0360)]),
+                                           under=[dict(color=0xe0b020, neck=1.4550, slope=0.9, halfW=0.050, low=1.300, out=0.0330), dict(color=0xeef0f2, neck=1.3700, slope=1.9, halfW=0.062, low=0.900, out=0.0360, checks=(0x8fb0dc, 0.034, 0.05))]),
                                collar=dict(color=0x161414, fleece=0x161414, high=0.030, wide=0.142, rise=0.020, back=0.012, strip=6, tuft=0.0, hoodDrop=1.325, noZip=True, zip=0x2a2a2a, tape=0x101010, pull=0x9a9a9a)),
                       shorts=dict(color=0x3a3a40, hem=0.075, flare=0.010, notch=0.0), shoes=0x1a1612, bodyDecimate=0,
                       face=[
@@ -6239,6 +6257,8 @@ def render(pid, folder):
     shots = {
         "cuerpo": ((0.8, -2.9, 1.15), (0, 0, 0.9), 54),
         "frente": ((0, -3.2, 0.95), (0, 0, 0.92), 50),
+        "pies": ((0.9, -1.2, 0.35), (0, 0, 0.20), 60),
+        "torso": ((0.25, -1.5, 1.25), (0, 0, 1.18), 60),
         "cara": ((0.0, -1.6, 1.645), (0, 0, 1.645), 190),
         # a phone held at arm's length a little above the eyes: the wide-angle look of a selfie, to set beside one
         "selfie": ((0.0, -0.50, 1.700), (0, 0, 1.630), 30),

@@ -210,8 +210,8 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
     else:
         m.add(vs, fs, vidrio, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * n, fija=True)
     arc = [polar(RS - 0.1, G(arco_de(j, i / 16)[0]), arco_de(j, i / 16)[1]) for i in range(17)]
-    arc = [polar(RS - 0.1, G(30 * j - 15), Z_FUSTE - 0.45)] + arc + [polar(RS - 0.1, G(30 * j + 15), Z_FUSTE - 0.45)]  # (each limb leaves its trunk from within it: a fork, not a beam laid against it)
-    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.36 - 0.52 * t * (1 - t)), ORO, 7, False, ORO_C)
+    arc = [polar(RS - 0.1, G(30 * j - 13.9), Z_FUSTE - 0.6)] + arc + [polar(RS - 0.1, G(30 * j + 13.9), Z_FUSTE - 0.6)]  # (each limb runs down into its trunk and thickens it: a tree that forks, not a beam laid on a post)
+    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.31 - 0.4 * t * (1 - t)), ORO, 7, False, ORO_C)
     vs = []
     for i in range(17):  # over the arch, up to the rim beam: the limbs' gilded web
         a, z = arco_de(j, i / 16)
@@ -1692,17 +1692,26 @@ def jardinera(m, x, w=1.3, y=0.0, h=0.5):
 SOFA = (0.9, 0.88, 0.86)
 
 
-def sofa_curvo(m, a, r=8.2, ancho=15.0):
-    """A deep sofa that follows the room's round, its back to the wall, a planter of greens behind it."""
-    sector(m, r - 0.95, r + 0.35, a - ancho, a + ancho, 0.0, 0.22, COLOR, (0.93, 0.66, 0.3))
-    sector(m, r - 1.0, r + 0.35, a - ancho, a + ancho, 0.22, 0.5, COLOR, SOFA)
-    sector(m, r + 0.2, r + 0.65, a - ancho - 0.5, a + ancho + 0.5, 0.22, 1.0, COLOR, SOFA)
-    for s in (-1, 1):
-        sector(m, r - 1.0, r + 0.65, a + s * ancho - 1.4, a + s * ancho + 1.4, 0.22, 0.74, COLOR, SOFA, 2)
-    sector(m, r + 0.65, r + 1.5, a - ancho, a + ancho, 0.0, 0.82, COLOR, (0.8, 0.74, 0.64))
-    for i in range(8):
-        e = m.rng.uniform(0.42, 0.58)
-        mata(m, polar(r + 1.08, G(a - ancho + 2 * ancho * (i + 0.5) / 8), 0.8), (e, e, e), 7, 0.55)
+def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
+    """A plump sofa bent into a C (S07-A's plan and iso views): it turns its back to a tub of greens in its hollow, which
+    opens to the wall; one sits round its outside, looking at the room."""
+    c = tuple(polar(r, G(a)))[:2]
+    a0, a1 = a + 180 - medio, a + 180 + medio
+    sector(m, R - 0.72, R - 0.04, a0, a1, 0.0, 0.27, COLOR, (0.93, 0.66, 0.3), c=c)  # its base: panels of warm wood
+    for k in range(7):
+        b = a0 + (a1 - a0) * k / 6
+        sector(m, R - 0.1, R, b - 1.6, b + 1.6, 0.0, 0.27, COLOR, (0.8, 0.76, 0.72), 2, c=c)
+    sector(m, R - 0.78, R, a0, a1, 0.27, 0.47, COLOR, SOFA, c=c)  # the seat
+    sector(m, R - 1.4, R - 0.68, a0 - 2, a1 + 2, 0.27, 0.98, COLOR, SOFA, c=c)  # its thick back
+    sector(m, R - 1.33, R - 0.75, a0 - 2, a1 + 2, 0.98, 1.04, COLOR, (0.97, 0.96, 0.94), c=c)
+    for b in (a0, a1):
+        sector(m, R - 1.4, R, b - 4, b + 4, 0.27, 0.72, COLOR, SOFA, 2, c=c)  # an arm at either end
+    cilindro(m, (c[0], c[1], 0.0), R - 1.4, 0.8, COLOR, (0.8, 0.74, 0.64), 14)  # the tub
+    disco(m, (c[0], c[1], 0.78), R - 1.48, COLOR, (0.3, 0.22, 0.14), 14)
+    for k in range(7):
+        e = m.rng.uniform(0.4, 0.52)
+        q = polar(0.62 if k else 0.0, TAU * k / 6)
+        mata(m, (c[0] + q.x, c[1] + q.y, 0.8), (e, e, e * 1.5), 6, 0.78)
 
 
 def dispensador(m, x, y=0.0, h=1.6):
@@ -1757,8 +1766,8 @@ def comedor(m):
         buffet(m)
     for a, r, R, n in ((132, 4.6, 1.15, 5), (48, 4.6, 1.15, 5), (180, 5.7, 1.5, 6), (0, 5.7, 1.5, 6), (229, 5.0, 1.15, 5), (311, 5.0, 1.15, 5), (270, 6.7, 1.45, 6)):
         mesa_redonda(m, polar(r, G(a)), R, n)
-    for a in (138, 42, 218, 322):
-        sofa_curvo(m, a, 8.1, 18)
+    for a in (138, 42, 216, 324):
+        sofa_curvo(m, a)
     # by the windows: tables with their stools and planters of greens; the dispensers on B and D; bins by the door
     for a in (120, 60, 240, 300):
         with m.con(W(a)):
@@ -1768,9 +1777,10 @@ def comedor(m):
     # against those of 30, 150, 210 and 330: the floor follows the plan.)
     for a in (0, 180):
         with m.con(W(a)):
-            dispensador(m, 0.0)
-            jardinera(m, -1.6, 1.4)
-            jardinera(m, 1.6, 1.4)
+            dispensador(m, -0.34, h=1.75)  # (the plan and the iso views: a pair of them)
+            dispensador(m, 0.34, h=1.75)
+            jardinera(m, -1.9, 1.4)
+            jardinera(m, 1.9, 1.4)
     with m.con(W(270, 0.6)):
         for x in (-2.5, -1.95, 1.95, 2.5):
             armario(m, x, 0.0, 0.5, 0.95, 0.5)
@@ -1785,31 +1795,41 @@ def mostrador(m, a, r=5.0, ancho=27.0, fondo_=1.4, cols=(ROJO, AMARILLO, ROJO)):
         cilindro(m, polar(r + fondo_ / 2 - 0.12, G(b), 0.9), 0.03, 0.6, ACERO, ACERO_M, 6)
 
 
+def terminal(m, x, y=0.0):
+    """A screen on its pedestal, as S08's elevations draw them between the counters."""
+    cilindro(m, (x, y, 0.0), 0.26, 0.07, ACERO, ACERO_O, 10)
+    torno(m, (x, y, 0.07), [(0.17, 0.0), (0.1, 0.12), (0.085, 0.82), (0.15, 0.9), (0.0, 0.9)], 8, ACERO, ACERO_C)
+    bloque(m, (x, y + 0.02, 1.22), (0.62, 0.1, 0.5), ACERO, ACERO_C)
+    bloque(m, (x, y - 0.035, 1.23), (0.5, 0.012, 0.38), PANTALLA, (0, 0, 0))
+    bloque(m, (x - 0.08, y - 0.042, 1.27), (0.2, 0.012, 0.05), CIAN, (1, 1, 1))
+    bloque(m, (x + 0.02, y - 0.042, 1.17), (0.3, 0.012, 0.04), CIAN, (1, 1, 1))
+
+
 def distribucion(m):
     for a in (90, 270):
         with m.con(W(a, 0.6)):
-            consola(m, -2.2, 0.0, 0.5, 1.25)
-            consola(m, 2.2, 0.0, 0.5, 1.25)
+            terminal(m, -2.2)
+            terminal(m, 2.2)
     # A: cabinets and a counter of produce; the door; a desk, a counter of greens and a rack
     with m.con(W(120)):
         armario(m, -2.2, 0.0, 0.9, 1.8)
         expositor(m, -0.1, 3.0, (ROJO, ROJO, AMARILLO))
-        consola(m, 2.0)
+        terminal(m, 2.0)
     with m.con(W(60)):
-        banco(m, -2.2, 0.8, (("monitor", 0.0),))
+        terminal(m, -2.2)
         expositor(m, -0.2, 3.0, (ROJO, VERDE, VERDE))
         estante(m, 1.2, 1.6, 0.55, 3, "carton", 2.0)
     # B: counters between their kiosks; cabinets and a rack
     with m.con(W(30)):
-        consola(m, -2.4, 0.0, 0.5)
+        terminal(m, -2.4)
         expositor(m, -1.0, 2.0, (ROJO, ROJO))
         expositor(m, 1.2, 2.2, (ROJO, AMARILLO))
     with m.con(W(0)):
-        banco(m, -2.2, 0.8, (("monitor", 0.0),))
+        terminal(m, -2.2)
         expositor(m, -0.6, 2.2, (ROJO, ROJO))
         expositor(m, 1.6, 2.0, (VERDE, VERDE))
     with m.con(W(330)):
-        banco(m, -2.2, 0.8, (("monitor", 0.0),))
+        terminal(m, -2.2)
         armario(m, -1.0, 0.0, 0.9, 1.6)
         armario(m, 0.0, 0.0, 0.9, 1.6)
         estante(m, 1.5, 1.6, 0.55, 3, "carton", 1.5)

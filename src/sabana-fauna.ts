@@ -194,6 +194,11 @@ export class FaunaSabana {
     return this.animales.map((a) => ({ nombre: nombreFauna(a.especie), clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
   }
 
+  /** Its clock, real minutes: where the fathers away are on their loops (domain/habitats.ts `juntoAFauna`). */
+  get minutos(): number {
+    return this.t / 60;
+  }
+
   /** How many are drawn now (the live checks). */
   get dibujados(): number {
     return this.animales.length;

@@ -26,6 +26,26 @@ de los scripts: abajo está qué función usar para cada cosa.
   orientativas; manda lo que se ve en la imagen. Si dos láminas no coinciden, la más rica. Que no falte ningún componente,
   dentro ni fuera, y que las texturas sean las mismas.
 
+## Lo que dice el maestro de la Sabana (V4.8, [../canon/sabana.md](../canon/sabana.md))
+
+Leer del maestro la fila del edificio (§05) y su actualización (§13–§19). Reglas que valen para todos:
+
+- **Códigos estables SAB-001 a SAB-026** (§05), cada uno con su zona (A ciencia NO, B formación física NE, C comunidad
+  E central, D producción O central, E salud y simbiosis SO, F movilidad SE) y su papel RTS y de mundo abierto. En el
+  código: SAB-001 = `centro`, SAB-002 = `escuela` (y su variación `SAB-002`), SAB-003 Matriz, SAB-004 Residencias,
+  SAB-005 Convivencia, SAB-006 Alimentación. El orden de trabajo no cambia los códigos.
+- **El árbol conserva tronco, ramas, copa y follaje completos** (§16): nunca pilares desnudos. Varios pisos útiles antes
+  de ocupar otro punto del suelo; troncos separados, paso de fauna debajo y puentes con destino.
+- **Se lee desde arriba** (§16): silueta, planta, elemento protagonista y emblema grande visible a zoom RTS.
+- **Una plantilla por interior** (§17): código Ixx por sala (sufijos A, B, C si no cabe), planta sin techo, cada pared
+  (las curvas por sectores), suelo, techo, dos isométricas, cortes y componentes aislados; puertas y muebles en la misma
+  posición en todas las vistas; fondo neutro. No juntar salas distintas en una lámina.
+- **Extensión de BIO-001** (§15, §18, §19, [../canon/bio-001.md](../canon/bio-001.md)): agua organizada del mismo ser,
+  sin reactor propio ni papel estructural, subordinada al conjunto; los servicios esenciales del edificio funcionan sin
+  ella (SAB-008).
+- Iluminación localizada, **sin fuego abierto** (§03); paleta orientativa en §03. Blender a 1 unidad = 1 m.
+- Las vistas generadas de caras ocultas son hipótesis; la imagen aprobada y las decisiones de Berón mandan (§11).
+
 ## Exterior e interior: dos mundos aparte (Berón, 2026-12-21)
 
 «Son mundos aparte»: cada edificio tiene **dos escenas** que no tienen que encajar entre sí.

@@ -499,3 +499,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 3: Kushal párpados más caídos y muñequeras de cuero; Nevaeh rastas `r=0.0085` y banda dorada del moño más ancha; Doménica medallón por delante del top (y −0.194) y botas con `soleH=0.034`.
 - Secciones, vuelta 4: Kushal cara más corta (`lowerFace=0.004`), `eyeScale=1.0`, mejillas menos hundidas; Nevaeh gargantilla `R=0.062` con gema por delante; Doménica `browThick=0.0042`.
 - Secciones, vuelta 5: Nevaeh gargantilla `R=0.067, r=0.008` (ya se ve la banda por delante); Doménica cinturones subidos a z 1.052 y 1.022 con hebilla, por encima de la falda.
+- Secciones, vuelta 6: Kushal bufanda `R=0.068, r=0.021` y `shag=0.040`; Nevaeh gargantilla con `kx=1.10`.

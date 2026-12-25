@@ -5566,12 +5566,12 @@ PERSONAS = {
                       face=[
                           # a young, slim face: a narrow jaw and a small chin
                           ("scale", "jaw", (0.05, 0.08, 0.05), (0.81, 1.0, 1.0), (-0.062, 0, 0)),
-            ("scale", "jaw", (0.055, 0.07, 0.06), (0.88, 1.0, 1.0), (-0.062, 0, 0.045)),
-            ("move", "cheek", (0.018, 0.03, 0.018), (-0.0042, 0.0, 0.0)),
+            ("scale", "jaw", (0.055, 0.07, 0.06), (0.82, 1.0, 1.0), (-0.062, 0, 0.045)),
+            ("move", "cheek", (0.022, 0.035, 0.026), (-0.0075, 0.0, 0.0)),
             ("move", "jaw", (0.026, 0.045, 0.030), (-0.0050, 0, 0.0)),
             ("move", "jaw", (0.022, 0.04, 0.022), (-0.0045, 0, 0.0), (-0.004, 0, -0.022)),
             ("scale", "chin", (0.024, 0.02, 0.016), (0.86, 1.0, 1.0)),
-            ("move", "chin", (0.022, 0.02, 0.016), (0, 0.0, -0.0040)),
+            ("move", "chin", (0.026, 0.025, 0.020), (0, 0.0, -0.0075)),
             # sleepy eyes: the upper lids half down
             ("move", "eye", (0.012, 0.02, 0.0040), (0, -0.0010, -0.0034), (0, -0.008, 0.0085)),
                           # a broad nose with a wide base
@@ -5740,9 +5740,9 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
     "nevaeh": dict(base="mujer", src="magnate2.jpg (lámina dibujada)", armX=0.23, robust=-0.012, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0x6a4530, eyes=0x4a2e1a, eyeTex=True, bracelets=[("Left", "banda", 0.030, 0xc9a23e), ("Left", "aro", 0.046, 0xc9a23e), ("Right", "banda", 0.030, 0xc9a23e), ("Right", "aro", 0.046, 0xc9a23e)], eyeScale=1.06, eyeBack=0.0004, lidsOver=True,
-                     lowerFace=0.0015, gazeUp=4.0, smile=0.42, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0072, lipLo=0.0100, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
+                     lowerFace=0.0015, gazeUp=4.0, smile=0.25, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0072, lipLo=0.0100, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x0e0c12, browArch=0.45, browPeak=1.2, browY=0.0240, browInner=0.0, browThick=0.0030, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0020, browNoise=0.12, browSoft=0.0018, browAlpha=0.86,
-                     lashW=0.0026, lashOut=0.20, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x2a1018, lipAlpha=1.0, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
+                     lashW=0.0026, lashOut=0.20, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x5a1630, lipAlpha=0.95, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black braids gathered into a big high bun with a gold band; loose braids hang beside the face and behind
                      hair="corto", hairColor=0x0e0d16, hairRough=0.70, short=dict(top=0.008, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
                      bands=[dict(at=(0.0, 0.0, 1.455), R=0.066, r=0.009, color=0xc9a23e), dict(at=(0.0, -0.015, 1.000), R=0.152, r=0.010, color=0x4a2260, ky=0.93, kz=3.0), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],

@@ -266,6 +266,14 @@ la enseña por ese lado (se ve en las vistas frontal y posterior).
 - Se reexportaron los GLB de cocina, preparación, laboratorio, conservación y distribución, pero no `src/modules/lengai/data/sab006-salas.ts`: `exportar` solo lo reescribe si se construyen todas las salas (`len(OBSTACULOS) == len(SALAS)`). Sus rejillas `ocupado` siguen siendo las de los muebles viejos: en el juego se atraviesan las vitrinas curvas de conservación y los extremos y pantallas nuevos, y paran celdas ya vacías. Correr `exportar` con todas las salas (tabla de órdenes) y subir el `sab006-salas.ts` regenerado.
   Hecho en la décima: exportadas todas las salas y subido el archivo regenerado; además `exportar` renueva ya siempre el archivo, también con una sola sala (cambia solo su línea y deja las demás), e imprime `SALAS … renovadas: <salas>`. Al exportar hay que ver en esa línea las salas cuyos muebles cambian.
 
+## Lo que encontró el revisor en la duodécima tanda (por corregir)
+
+- Invernadero, muro A (90°): la pantalla grande no queda «de pie sobre su mueble». Va en `P(90, RS - 0.4)` (a 10,85–10,95 m
+  del centro), pero el banco va en `W(90)` (a `RS - 0.75 - SEP`) y `mueble` dobla su fondo con `FONDO`, así que su borde de
+  atrás llega a unos 10,23 m: la pantalla flota unos 0,6 m detrás del banco, con el pie a 0,92 m sobre el suelo vacío.
+  Arreglo: ponerla en el marco del propio banco (`W(90)`, y ≈ 0,33, z = 0,9, la encimera) o darle un pie. Los obstáculos no
+  cambian (va por encima del banco).
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

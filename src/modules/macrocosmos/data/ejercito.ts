@@ -103,7 +103,7 @@ export interface Edificio {
 }
 
 export const EDIFICIOS: readonly Edificio[] = [
-  { id: "principal", nombre: "Edificio del santuario", papel: "principal", da: "Grados 1 → 2 → 3 (desbloquea niveles y héroes); recibe los recursos; su población inicial", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: -10, sala: "el edificio entero (exterior)", sab: "SAB-003" },
+  { id: "principal", nombre: "Edificio del santuario", papel: "principal", da: "Grados 1 → 2 → 3 (desbloquea niveles y héroes); recibe los recursos; su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
   { id: "residencias", nombre: "Residencias", papel: "recurso", da: "Población: sube el tope del ejército (como las granjas)", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
   { id: "campos", nombre: "Campos de cosecha", papel: "recurso", da: "Alimentos y biomasa", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "campos para cosechar", sab: "SAB-007" },
   { id: "invernadero", nombre: "Huerto solar", papel: "recurso", da: "Energía", produce: { energia: 60 }, coste: { energia: 120, materiaTecnica: 60 }, solidez: 600, agua: -2, sab: "SAB-011" },

@@ -61,6 +61,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(agua(seco).cubre).toBeLessThan(1);
     expect(agua(seco).cubre).toBeGreaterThanOrEqual(0.25);
     expect(agua([...seco, "depuradora"]).cubre).toBe(1);
+    // A new side (main building + its first producers) is not starved of water before it builds the Gestión hídrica.
+    expect(agua(["principal", "invernadero", "taller", "residencias"]).cubre).toBe(1);
     const b: Bando = { ...base, edificios: seco };
     expect(ingreso({ ...b, edificios: [...seco, "depuradora"] }).alimentos).toBeGreaterThan(ingreso(b).alimentos);
     // The army's upkeep cuts income too.

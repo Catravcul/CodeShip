@@ -61,7 +61,7 @@ números: todo lo de abajo es nuestro.
 | **Conocimiento** | La investigación: paga los avances (`AVANCES`) | Sala de avances (SAB-002) |
 
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
-  `EDIFICIOS`); la Gestión hídrica (SAB-012) la da. Si falta, todos los productores rinden esa parte (nunca menos del
+  `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
   25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
 - **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
   **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son

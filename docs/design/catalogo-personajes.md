@@ -502,3 +502,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 6: Kushal bufanda `R=0.068, r=0.021` y `shag=0.040`; Nevaeh gargantilla con `kx=1.10`.
 - Secciones, vueltas 7 y 8: Kushal bufanda bajada a z 1.478 (ya no tapa la barbilla); Nevaeh gargantilla en `at=(0, -0.003, 1.466), R=0.067` (el cuello está centrado más adelante de lo que suponía: con y +0.012 solo asomaba por la nuca).
 - Secciones, vuelta 9: Doménica pelo con más volumen (`wavy.amp=0.030, clump=0.031`, `short.top=0.022, side=0.014`).
+- Secciones, vueltas 10 a 12: Doménica melena trasera alargada hasta media espalda (dos puntos más por mechón en `rightBack`/`leftBack`, hasta z 1.045). Para que caiga por encima del poncho los puntos por debajo de z 1.48 van a y ≥ 0.135, por debajo de 1.40 a y ≥ 0.168 y por debajo de 1.30 a y ≥ 0.188; con menos queda tapada por el poncho.

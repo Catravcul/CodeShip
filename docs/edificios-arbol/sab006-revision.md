@@ -361,6 +361,12 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
   −0,5 a 0,5 m en x y en y). Un anillo de mesas y sillas o un mostrador hecho en un solo bloque alrededor del árbol crece
   1,3–1,45 veces en lugar de separarse, contra §2.15 («los muebles conservan su tamaño»). Arreglo: a los grupos que rodean
   el medio, mover cada pieza hacia fuera (como a los demás) en lugar de escalar sus vértices. Mirar el comedor (1,45).
+  **Hecho** (2026-12-26): un grupo que rodea el medio se parte en sus muebles sueltos (`racimos`: los trozos cuyas plantas
+  se tocan van juntos; una mesa con sus sillas es uno, dos mesas son dos) y cada uno se mueve por su cuenta sin cambiar
+  de tamaño. Solo crece con la cáscara lo que es una sola cosa alrededor del árbol. Medido con `HOLGAR_VER=1` (dice qué
+  trozos acaban más grandes de como se hicieron): en las once salas, ninguno salvo la barandilla de la jardinera del
+  árbol de procesamiento, que crece con su jardinera. En el comedor las mesas ya conservaban su tamaño (cada una es un
+  grupo propio); los modelos y los obstáculos no cambian.
 - Corregido al fusionar: en SAB-002 la luz de la puerta de cada sala en su terraza quedaba dentro de la sala (el punto del
   catálogo es el de llegada); ahora sale por la misma línea hasta la terraza, dentro del aro donde se ofrece «Entrar».
 - Corregido al fusionar: en las salas de varios niveles (`piso`, la Matriz), «Salir» y «Pasar» se ofrecían también en una

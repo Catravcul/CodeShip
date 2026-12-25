@@ -470,3 +470,13 @@ Berón pidió centrarse en estos tres: Kushal en rostro y cabello, Nevaeh en cab
 - Cuarta tanda: `build_shorts` admite bombachos por debajo de la rodilla con botas (`hem` 0.33); `boots.soleH` sube la suela; top corto de Doménica con `jacket.hem=1.075`; Kushal con la cara media más estrecha.
 - Quinta tanda: `boots.heel`, `heelW`, `heelColor` añaden un tacón de bloque; labios oscuros de Nevaeh con `lipAlpha=1.0`; panel delantero de Doménica más ancho; Kushal con mandíbula y cara media más estrechas.
 - `jacket.under[i].checks=(color de línea, tamaño de cuadro, grosor)`: tela de cuadros de ventana con textura propia. Nesvitor vuelta 7 la lleva en la camisa blanca con líneas celestes. Vistas nuevas `pies` y `torso` para las hojas. El tacón de bloque de Nevaeh queda tapado por la bota vista de frente: un tacón de verdad pide levantar el talón del cuerpo.
+
+### Retoques del 2026-12-25 (Josedrilo, Lale, Goluis)
+
+Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el modelo acabado (script de trabajo `cara_campos.py`: frente adelante `fr`, mejillas `ck`, pómulos atrás `cb`, cejas arriba `brow`, pelo pegado `tight`, pelo en la nuca `nape`), sin tocar los .blend de Berón.
+
+- Josedrilo (archivo nuevo Josedrilo_recogido_nuca.blend, hecho sobre Josedrilo_cara_cuerpo.blend): pelo recogido y pegado a la cabeza, pelo desde la base de la nuca (cáscara del cuero cabelludo con el material del pelo), cejas 9 mm más altas, mejillas rellenas, frente 14 mm más recta de perfil.
+- Lale (sobre el glb publicado): pómulos 12 mm hacia atrás y frente 12 mm más recta de perfil. Los ojos y los dientes no se mueven.
+- Goluis vuelta 11 (constructor): los cuatro `move` de cachete a la mitad, mandíbula 1.04 → 1.01 y un `move` nuevo que adelanta la frente 4 mm.
+- Lección: subir las cejas deslizando las UV de la piel las rompe; se sube la geometría de la ceja con una rampa que no toca el párpado.
+- 2026-12-25, sexta tanda de los tres principales (Berón: sin tope de vueltas): Kushal `robust=-0.035`, `muscle=-0.006`, piel 0x9c6c4a, gorro `tall=0.030`, bufanda plana (`r=0.015, kz=1.9`), pantalón `flare=0.030`; Nevaeh bombachos `flare=0.130`, moño mayor, `robust=-0.012`; Doménica seria (`smileCurve=0`, `fold=0`), cejas `browThick=0.0052` rectas, piel 0xa87250, labios más llenos, `robust=0.010`.

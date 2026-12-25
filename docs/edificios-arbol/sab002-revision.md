@@ -36,6 +36,16 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
   ampliarlos. Hay que dejar paso para tres personas juntas entre los muebles y por las puertas (`docs/design/reglas.md`).
 - Química y física abiertas, como en el concepto (por ahora siguen con sus fachadas de vidrio).
 
+- **Aviso del revisor (fusión de la tanda 3).** El mini Comandante del Agua (`MINI`, 6,6 m a −95° en la recepción) queda bajo
+  la rampa `espiral`, que pasa por −93° a unos 6,7 m del centro y a 9,1 m de alto, 2,7 m sobre la recepción: la rampa
+  atraviesa su chorro y sus ramas. Moverlo fuera de la huella de la espiral (radio de 9 m o más, u otro ángulo).
+- **Aviso del revisor (fusión de la tanda 3).** El emblema atómico cuelga 0,4 m fuera del borde de la terraza del
+  observatorio y 2,4 m por debajo; sus dos soportes suben solo 0,6 m y no tocan nada (`docs/design/reglas.md`: nada en el
+  aire). Llevar los soportes hasta la cara de abajo de la terraza, o subir el emblema hasta que la toquen.
+- Hecho al fusionar (sin Blender): el patio va a 10 m del pie de la rampa con 5 m de radio, fuera de la campana de raíces
+  del árbol izquierdo (lo vigila `edificios.test.ts`), y la puerta del catálogo es la misma que la de la sabana
+  (`PUERTA_PLANO_SAB002`).
+
 ## Reproducir
 
 ```sh

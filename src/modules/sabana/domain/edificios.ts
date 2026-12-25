@@ -30,8 +30,11 @@ const desdePie = (d: number): { bx: number; by: number } => ({ bx: PIE_SAB002[0]
 export const PLANO_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, {
   en: { x: SITIO_SAB002.x, z: SITIO_SAB002.z, yaw: SITIO_SAB002.mira },
   llano: { r: 48, funde: 70 },
-  patio: { ...desdePie(9), r: 6 },
+  patio: { ...desdePie(10), r: 5 }, // (clear of the left tree's root bell, 10.5 m round its trunk at (−23, −8))
 });
+
+/** Its own door on the ground, in its plan: out from the foot of its ramp (the catalogue puts its door there too). */
+export const PUERTA_PLANO_SAB002 = desdePie(12);
 
 export interface PuertaSabana {
   readonly edificio: string;
@@ -55,7 +58,7 @@ const ANTE_SALA = 2.2;
  * walking up to each); and each closed room's, all around its wall on its deck.
  */
 export const PUERTAS_SAB002: readonly PuertaSabana[] = [
-  { edificio: SITIO_SAB002.id, sala: SALA(SALAS_SAB002[0].id), ...PLANO_SAB002.aEscena(desdePie(12).bx, desdePie(12).by), y: 0, r: 4, principal: true },
+  { edificio: SITIO_SAB002.id, sala: SALA(SALAS_SAB002[0].id), ...PLANO_SAB002.aEscena(PUERTA_PLANO_SAB002.bx, PUERTA_PLANO_SAB002.by), y: 0, r: 4, principal: true },
   ...SALAS_SAB002.map((s) => ({ edificio: SITIO_SAB002.id, sala: SALA(s.id), ...PLANO_SAB002.aEscena(s.bx, s.by), y: s.z, r: s.r + ANTE_SALA, principal: false })),
 ];
 

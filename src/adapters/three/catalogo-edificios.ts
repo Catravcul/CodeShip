@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
-import { puertaPlanoSab006 } from "@modules/sabana/domain/edificios";
+import { PUERTA_PLANO_SAB002, puertaPlanoSab006 } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -79,7 +79,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     donde: "Sabana nueva, en su claro del sector D2",
     exterior: () => aqui(new Sab002()),
     puertas: [
-      { x: -1.5, y: 0, z: 46, mira: { x: 0, z: 0 } },
+      { x: PUERTA_PLANO_SAB002.bx, y: 0, z: -PUERTA_PLANO_SAB002.by, mira: { x: 0, z: 0 } }, // (out from the foot of its ramp, as in the sabana)
       ...SALAS_INTERIOR_SAB002.map((s, i) => puertaSala(s, SALAS_SAB002[i]!.bx, SALAS_SAB002[i]!.by, SALAS_SAB002[i]!.z)),
     ],
     salas: SALAS_INTERIOR_SAB002,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/domain/salas-interiores";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
+import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
@@ -87,6 +87,17 @@ describe("SAB-002 en su sitio de la sabana", () => {
       const a = Math.atan2(y - r.by, x - r.bx);
       if (Math.abs(z - r.z) < 1 && d > r0 + 0.1 && d < r1 - 0.1 && a > a0 + 0.02 && a < a1 - 0.02) throw new Error(`pisa el hueco del chorro en ${x}, ${y}`);
     }
+  });
+
+  it("su patio no pisa la campana de raíces de ningún tronco", () => {
+    const { patio } = PLANO_SAB002.sitio;
+    for (const [tx, ty, r] of PLANO_SAB002_MODELO.troncos) expect(Math.hypot(patio.bx - tx, patio.by - ty) - patio.r, `${tx}, ${ty}`).toBeGreaterThan(r);
+  });
+
+  it("su puerta del suelo es PUERTA_PLANO_SAB002 (la que usa también el catálogo)", () => {
+    const p = PUERTAS_SAB002.find((q) => q.principal)!;
+    const { bx, by } = PLANO_SAB002.aPlano(p.x, p.z);
+    expect(Math.hypot(bx - PUERTA_PLANO_SAB002.bx, by - PUERTA_PLANO_SAB002.by)).toBeLessThan(0.01);
   });
 
   it("nada de la sabana tapa el patio al pie de su rampa", () => {

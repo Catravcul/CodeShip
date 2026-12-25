@@ -48,11 +48,15 @@ describe("las salas interiores, escena aparte", () => {
     for (const s of [...SALAS_INTERIORES, ...SALAS_INTERIOR_SAB002, ...SALAS_INTERIOR_SAB006]) {
       const salidas = pasosDe(s).filter((p) => !p.a);
       expect(salidas, s.id).toHaveLength(1);
-      expect(pasoEn(s, s.llegada.x, s.llegada.y), s.id).toBe(salidas[0]); // she arrives on it: she can always turn back
+      expect(pasoEn(s, s.llegada.x, s.llegada.y, sueloSala(s, s.llegada.x, s.llegada.y, 0) ?? 0), s.id).toBe(salidas[0]); // she arrives on it: she can always turn back
       // Away from its points, no button.
       expect(pasoEn(s, s.llegada.x + 400, s.llegada.y), s.id).toBeUndefined();
       expect(pasoEn(s, salidas[0]!.x + salidas[0]!.r + 0.1, salidas[0]!.y), s.id).not.toBe(salidas[0]);
     }
+    // In a room of several levels, not on a gallery over the point (its light is on the floor below).
+    const galeria = { ...SALAS_INTERIORES[0]!, forma: { tipo: "redonda" as const, r: 10 }, piso: (_x: number, _y: number, pies: number) => (pies > 2 ? 3.2 : 0) };
+    expect(pasoEn(galeria, galeria.llegada.x, galeria.llegada.y, 0)).toBeDefined();
+    expect(pasoEn(galeria, galeria.llegada.x, galeria.llegada.y, 3.2)).toBeUndefined();
     const residencia = SALAS_INTERIORES[0]!;
     expect(pasosDe(residencia)[0]).toMatchObject({ x: residencia.llegada.x, y: residencia.llegada.y });
     expect(llegadaPor(residencia, "otra")).toEqual(residencia.llegada); // no door to it: where one always arrives

@@ -415,7 +415,7 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
     },
     aqui: (): AlAlcance | undefined => {
       // Inside, «Salir» only at the room's way out (its light, where she arrived: salas-interiores.ts `pasosDe`).
-      if (dentro) return pasoEn(dentro.sala, paseo.x, -paseo.z) && { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
+      if (dentro) return pasoEn(dentro.sala, paseo.x, -paseo.z, paseo.y) && { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
       const s = salaInterior(puertaCerca(paseo.x, paseo.z, paseo.y)?.sala ?? "");
       return s && { label: `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, pose()) };
     },

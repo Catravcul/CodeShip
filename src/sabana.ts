@@ -558,10 +558,22 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           e.exterior = e.cat.exterior();
           e.casa.add(e.exterior.root);
           // Each room's door on its deck wears its light (the catalogue's doors, in the building's own space).
+          // A door whose catalogue point is inside the room's walls (SAB-002's: the arrival spot) has its light moved out
+          // along the same line to its deck, just within the ring where «Entrar» is offered.
+          e.casa.updateMatrixWorld();
           for (const p of e.cat.puertas) {
             if (!p.sala || p.sala === e.principal.sala) continue;
-            const b = new BalizaPaso("salida", p.x, p.y, p.z);
-            e.casa.add(b.g);
+            const w = e.casa.localToWorld(new THREE.Vector3(p.x, 0, p.z));
+            const q = e.puertas.find((u) => u.sala === p.sala && !u.principal);
+            if (q) {
+              const dx = w.x - q.x;
+              const dz = w.z - q.z;
+              const d = Math.hypot(dx, dz);
+              const fuera = q.r - 1.1;
+              if (d > 0.01 && d < fuera - 1.1) w.set(q.x + (dx / d) * fuera, 0, q.z + (dz / d) * fuera);
+            }
+            const b = new BalizaPaso("salida", w.x, e.y + p.y, w.z);
+            scene.add(b.g);
             e.balizas.push(b);
           }
         }
@@ -631,7 +643,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       if (dentro) {
         // Inside, the button only at the room's points (their lights): its way out, or a door to another room.
         const de = dentro.sala;
-        const p = pasoEn(de, paseo.x, -paseo.z);
+        const p = pasoEn(de, paseo.x, -paseo.z, paseo.y);
         if (!p) return undefined;
         if (!p.a) return { label: `Salir: ${de.nombre}`, word: "Salir", puerta: true, run: salirDe };
         const s = salaDe(p.a);

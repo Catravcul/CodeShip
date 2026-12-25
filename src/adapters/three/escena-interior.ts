@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { pasosDe, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { pasosDe, sueloSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { BalizaPaso } from "./baliza-paso";
 import { descomprimir } from "./centro-entrenamiento";
 
@@ -49,7 +49,7 @@ export class EscenaInterior {
     this.quitar();
     for (const b of this.balizas) b.quitar();
     // The room's plan (x, y) is the scene's (x, −z).
-    this.balizas = pasosDe(s).map((p) => new BalizaPaso(p.a ? "paso" : "salida", p.x, 0, -p.y));
+    this.balizas = pasosDe(s).map((p) => new BalizaPaso(p.a ? "paso" : "salida", p.x, sueloSala(s, p.x, p.y, 0) ?? 0, -p.y));
     for (const b of this.balizas) this.scene.add(b.g);
     if (typeof document === "undefined") return;
     try {

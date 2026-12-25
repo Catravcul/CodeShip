@@ -95,11 +95,15 @@ export function pasosDe(s: SalaInterior): readonly PasoSala[] {
 }
 const SALIDAS = new WeakMap<SalaInterior, readonly PasoSala[]>();
 
-/** The point she stands at (the nearest, if two reach her), or none: then no button. */
-export function pasoEn(s: SalaInterior, x: number, y: number): PasoSala | undefined {
+/**
+ * The point she stands at (the nearest, if two reach her), or none: then no button. pies: her height over the room's
+ * floor; in a room of several levels (`piso`) a point is only on the floor its light stands on, not a gallery over it.
+ */
+export function pasoEn(s: SalaInterior, x: number, y: number, pies = 0): PasoSala | undefined {
   let mejor: PasoSala | undefined;
   let k = 1;
   for (const p of pasosDe(s)) {
+    if (s.piso && Math.abs(pies - (sueloSala(s, p.x, p.y, 0) ?? 0)) > 1) continue;
     const d = Math.hypot(x - p.x, y - p.y) / p.r;
     if (d <= k) [mejor, k] = [p, d];
   }

@@ -355,6 +355,17 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
 - Para probar otra anchura sin exportar: `$BL --python sab006_salas.py -- obstaculos <copia de sab006-salas.ts> <salas> [holgura]`.
 - Queda: las láminas no dibujan estas puertas ni esta anchura; es lo que pide Berón por encima de la lámina.
 
+## Lo que encontró el revisor en la decimosexta tanda
+
+- Por corregir (Blender): `holgar` escala como la envolvente todo grupo de muebles que cruza los dos ejes (su caja pasa de
+  −0,5 a 0,5 m en x y en y). Un anillo de mesas y sillas o un mostrador hecho en un solo bloque alrededor del árbol crece
+  1,3–1,45 veces en lugar de separarse, contra §2.15 («los muebles conservan su tamaño»). Arreglo: a los grupos que rodean
+  el medio, mover cada pieza hacia fuera (como a los demás) en lugar de escalar sus vértices. Mirar el comedor (1,45).
+- Corregido al fusionar: en SAB-002 la luz de la puerta de cada sala en su terraza quedaba dentro de la sala (el punto del
+  catálogo es el de llegada); ahora sale por la misma línea hasta la terraza, dentro del aro donde se ofrece «Entrar».
+- Corregido al fusionar: en las salas de varios niveles (`piso`, la Matriz), «Salir» y «Pasar» se ofrecían también en una
+  galería encima de su punto; `pasoEn` mira ya la altura de su luz.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

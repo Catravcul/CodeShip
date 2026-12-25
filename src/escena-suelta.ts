@@ -44,7 +44,7 @@ import "./ui/aerial.css";
 /**
  * LOS ESCENARIOS QUE SE CARGAN SOLOS (Berón 2026-12-16 21:07: «he probado a entrar directamente en el fondo marino y me ha
  * parecido que ha cargado primero sanctuary2 y luego el fondo-marino… cada escenario debe ser independiente para cargarse
- * directamente desde la portada de inicio»). La sabana del 1 (src/s1-segunda-area.ts), la planta nuclear y el fondo de la
+ * directamente desde la portada de inicio»). La sabana del 1 (hoy la nueva, src/sabana.ts), la planta nuclear y el fondo de la
  * fosa del 2 (src/planta-nuclear.ts, src/fondo-hadal.ts) son trozos aparte que su santuario abre dentro de su página; desde
  * el mapa del mundo, esta página los abre ella sola, con lo que cada uno necesita de un anfitrión (el render, la cámara,
  * los joysticks, el mando con todos sus controles globales, el grimorio, la hoja de retos, los ajustes y el Mapa) y sin

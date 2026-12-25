@@ -4,7 +4,7 @@ import { ESPECIES, type Arboles } from "@modules/sabana/domain/flora";
 import type { Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 import { SAB_MAP } from "@modules/sabana/data/sab-map";
-import { glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
+import { SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
 
 /**
  * LA FLORA DE LA SABANA, dibujada: los árboles sembrados por modules/sabana/domain/flora.ts y la hierba.
@@ -17,9 +17,11 @@ import { glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sa
  */
 
 // --- The species' meshes: a unit-high tree (the instance scales it), y up, its foot at the origin. ---
-function pintar(g: THREE.BufferGeometry, arriba: THREE.Color, abajo: THREE.Color, y0: number, y1: number): THREE.BufferGeometry {
+function pintar(g: THREE.BufferGeometry, arriba: THREE.Color, abajo: THREE.Color, y0: number, y1: number, hoja = false): THREE.BufferGeometry {
   const p = g.getAttribute("position");
   const c = new Float32Array(p.count * 3);
+  // Leaves or wood: the leaves are dappled and ragged at their edge (the material's shader).
+  g.setAttribute("aHoja", new THREE.BufferAttribute(new Float32Array(p.count).fill(hoja ? 1 : 0), 1));
   for (let i = 0; i < p.count; i++) {
     const t = Math.min(1, Math.max(0, (p.getY(i) - y0) / (y1 - y0 || 1)));
     c[i * 3] = abajo.r + (arriba.r - abajo.r) * t;
@@ -40,14 +42,14 @@ function rama(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, col: T
 }
 /** A clump of leaves: a lumpy ball, darker underneath. */
 function copa(c: THREE.Vector3, r: THREE.Vector3, col: THREE.Color, semilla: number, seg = 7): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, seg, 5);
+  const g = new THREE.SphereGeometry(1, seg + 3, 7);
   const p = g.getAttribute("position");
   for (let i = 0; i < p.count; i++) {
-    const k = 0.82 + 0.36 * h01(Math.round(p.getX(i) * 50), Math.round(p.getY(i) * 50) + Math.round(p.getZ(i) * 50) * 131, semilla);
+    const k = 0.86 + 0.28 * h01(Math.round(p.getX(i) * 50), Math.round(p.getY(i) * 50) + Math.round(p.getZ(i) * 50) * 131, semilla);
     p.setXYZ(i, p.getX(i) * k * r.x + c.x, p.getY(i) * k * r.y + c.y, p.getZ(i) * k * r.z + c.z);
   }
   g.computeVertexNormals();
-  return pintar(g, col, col.clone().multiplyScalar(0.45), c.y - r.y, c.y + r.y * 0.6);
+  return pintar(g, col, col.clone().multiplyScalar(0.45), c.y - r.y, c.y + r.y * 0.6, true);
 }
 const hex = (n: number): THREE.Color => new THREE.Color(n);
 const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -124,7 +126,7 @@ function mallaPalmera(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
-    gs.push(pintar(g, hoja, hoja.clone().multiplyScalar(0.7), cima.y - 0.15, cima.y + 0.12));
+    gs.push(pintar(g, hoja, hoja.clone().multiplyScalar(0.7), cima.y - 0.15, cima.y + 0.12, true));
   }
   return junta(gs);
 }
@@ -205,18 +207,34 @@ export class ArbolesSabana {
   /** `radio`: how far the trees are meshes, m; `cupo`: most meshes of one species at once. */
   constructor(
     private readonly a: Arboles,
+    ruido: THREE.Texture,
     o: { readonly radio: number; readonly cupo: number },
   ) {
     this.uCerca.value = o.radio;
     ESPECIES.forEach((e) => {
-      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: e.id === "palmera" ? THREE.DoubleSide : THREE.FrontSide });
+      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
       mat.onBeforeCompile = (s) => {
         s.uniforms.uCerca = this.uCerca;
         s.uniforms.uCam = this.uCam;
+        s.uniforms.uRuido = { value: ruido };
         s.vertexShader = s.vertexShader
-          .replace("#include <common>", "#include <common>\nuniform float uCerca;\nuniform vec2 uCam;")
+          .replace("#include <common>", "#include <common>\nuniform float uCerca;\nuniform vec2 uCam;\nattribute float aHoja;\nvarying float vHoja;\nvarying vec3 vSabP;")
           // Towards the edge of the near ring it shrinks into the ground, while its far point grows in its place.
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= 1.0 - smoothstep(uCerca - 70.0, uCerca, distance(instanceMatrix[3].xz, uCam));");
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= 1.0 - smoothstep(uCerca - 70.0, uCerca, distance(instanceMatrix[3].xz, uCam));\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;");
+        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uRuido;\nvarying float vHoja;\nvarying vec3 vSabP;").replace(
+          "#include <color_fragment>",
+          /* glsl */ `#include <color_fragment>
+          if (vHoja > 0.5) {
+            // Foliage, not a smooth ball: dappled with light and shade, and ragged where the crown turns away (its edge).
+            float n = texture2D(uRuido, vSabP.xz * 0.11 + vSabP.y * vec2(0.083, 0.057)).r;
+            float n2 = texture2D(uRuido, vSabP.xy * 0.47 + vSabP.z * vec2(0.31, 0.23)).g;
+            float borde = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+            if (n * 0.55 + n2 * 0.45 < borde * 1.3 - 0.52) discard;
+            diffuseColor.rgb *= 0.5 + 0.62 * n + 0.42 * n2;
+          } else {
+            diffuseColor.rgb *= 0.78 + 0.44 * texture2D(uRuido, vec2(vSabP.x + vSabP.z, vSabP.y * 0.35) * 0.9).b;
+          }`,
+        );
       };
       mat.customProgramCacheKey = () => "sabana-arbol";
       this.mats.push(mat);
@@ -393,6 +411,41 @@ export class ArbolesSabana {
   }
 }
 
+/** Each species' crown: its radius over the tree's height, and how dark its shade (0 … 1). */
+const COPA_SOMBRA: Record<string, readonly [number, number]> = { acacia: [0.4, 0.5], ribera: [0.36, 0.62], palmera: [0.26, 0.35], baobab: [0.3, 0.4], euforbia: [0.24, 0.4], montano: [0.27, 0.6], arbusto: [0.62, 0.45] };
+
+/**
+ * THE TREES' SHADE on the ground: one soft dark spot under each crown, kept in a texture over the whole map (the ground
+ * and the grass read it, moved away from the sun: sabana-terreno.ts `sabSombra`). Without it the trees float.
+ */
+export function sombrasSabana(a: Arboles): THREE.DataTexture {
+  const N = SOMBRA_N;
+  const d = new Uint8Array(N * N);
+  const px = (2 * SAB_MAP.medio) / (N - 1);
+  for (let i = 0; i < a.n; i++) {
+    const [kr, fuerza] = COPA_SOMBRA[ESPECIES[a.especie[i]!]!.id]!;
+    const r = Math.max(px * 1.1, kr * a.alto[i]!);
+    const cx = (a.x[i]! + SAB_MAP.medio) / px;
+    const cz = (a.z[i]! + SAB_MAP.medio) / px;
+    const rt = r / px;
+    for (let v = Math.max(0, Math.floor(cz - rt)); v <= Math.min(N - 1, Math.ceil(cz + rt)); v++)
+      for (let u = Math.max(0, Math.floor(cx - rt)); u <= Math.min(N - 1, Math.ceil(cx + rt)); u++) {
+        const q = Math.hypot(u - cx, v - cz) / rt;
+        if (q >= 1) continue;
+        // A small crown covers less than a texel: fainter, not smaller.
+        const k = fuerza * (1 - q * q) * Math.min(1, (kr * a.alto[i]!) / (px * 1.1)) * 255;
+        const j = v * N + u;
+        d[j] = Math.min(235, d[j]! + k * (1 - d[j]! / 255));
+      }
+  }
+  const t = new THREE.DataTexture(d, N, N, THREE.RedFormat, THREE.UnsignedByteType);
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
 /** The grass about the camera. `matas`: how many tufts in its square of `lado` m. */
 export class HierbaSabana {
   readonly mesh: THREE.Mesh;
@@ -466,7 +519,7 @@ export class HierbaSabana {
           vec4 r2 = texture2D(uRuido, w / 277.0 + 0.37);
           vec4 r3 = texture2D(uRuido, w / 2311.0 + 0.11);
           vec3 punta = sabHierba(w, m, r2, r3) * (0.95 + 0.3 * fract(aSem.z * 7.3));
-          vColor = mix(punta * 0.5, punta * 1.12, position.y);
+          vColor = mix(punta * 0.5, punta * 1.12, position.y) * (1.0 - sabSombra(w));
           vec4 mvPosition = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mvPosition;
           if (k < 0.03) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);

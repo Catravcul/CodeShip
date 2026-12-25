@@ -203,18 +203,28 @@ export class AguaSabana {
             vec3 V = normalize(cameraPosition - vW);
             bool corre = vTipo > 2.5;
             vec2 q = corre ? vec2(vCinta.x, vCinta.y - uT * vCinta.z) : vCinta.xy + vec2(uT * vCinta.z, uT * 0.05);
-            vec2 n1 = texture2D(uRuido, q / 11.0).rg - 0.5;
-            vec2 n2 = texture2D(uRuido, q / 3.1 + vec2(0.2, uT * 0.03)).ba - 0.5;
+            // Ripples at three sizes, each turned (one noise repeated is seen from the air); the finest only near.
+            float dCam = distance(cameraPosition, vW);
+            float cerca = 1.0 - smoothstep(50.0, 240.0, dCam);
+            // From afar the small ripples are below a pixel (and their repeat would show as a grid): only a broad swell is left.
+            float media = 1.0 - 0.9 * smoothstep(140.0, 650.0, dCam);
+            vec2 n0 = texture2D(uRuido, mat2(0.94, 0.34, -0.34, 0.94) * q / 523.0 + vec2(uT * 0.0015, 0.0)).ar - 0.5;
+            vec2 n1 = texture2D(uRuido, q / 61.0).rg - 0.5;
+            vec2 n2 = texture2D(uRuido, mat2(0.8, -0.6, 0.6, 0.8) * q / 17.3 + vec2(0.2, uT * 0.02)).ba - 0.5;
+            vec2 n3 = texture2D(uRuido, mat2(0.28, 0.96, -0.96, 0.28) * q / 4.1 - vec2(uT * 0.04, 0.0)).gb - 0.5;
             float riza = corre ? 0.34 : 0.2;
-            vec3 N = normalize(vec3((n1.x + n2.x * 0.6) * riza, 1.0, (n1.y + n2.y * 0.6) * riza));
+            vec3 N = normalize(vec3((n0.x * 0.5 + (n1.x * 0.7 + n2.x * 0.6) * media + n3.x * 0.55 * cerca) * riza, 1.0, (n0.y * 0.5 + (n1.y * 0.7 + n2.y * 0.6) * media + n3.y * 0.55 * cerca) * riza));
             float F = 0.03 + 0.97 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
             vec3 R = reflect(-V, N);
             vec3 cielo = mix(uHorizonte, uCenit, pow(clamp(R.y, 0.0, 1.0), 0.5));
             float sol = max(dot(R, uSol), 0.0);
             float brillo = pow(sol, 260.0) * 3.0 + pow(sol, 22.0) * 0.1;
-            vec3 fondo = mix(uSomero, uHondo, smoothstep(0.0, corre ? 2.0 : 3.2, prof)) * uLuz;
+            // Marshes and pans are shallow and murky: their water hides its bed at once, green-brown.
+            bool turbia = vTipo > 0.5 && vTipo < 2.5;
+            vec3 fondo = (turbia ? mix(vec3(0.16, 0.15, 0.08), vec3(0.07, 0.1, 0.07), smoothstep(0.0, 0.7, prof)) : mix(uSomero, uHondo, smoothstep(0.0, corre ? 2.0 : 3.2, prof))) * uLuz;
             c = mix(fondo, cielo, F) + uSolColor * brillo * uLuz;
-            a = mix(smoothstep(0.0, 0.2, prof) * (0.4 + 0.55 * smoothstep(0.0, 1.6, prof)), 1.0, F) * vBorde.y;
+            float cubre = turbia ? smoothstep(0.0, 0.1, prof) * (0.8 + 0.18 * smoothstep(0.0, 0.6, prof)) : smoothstep(0.0, 0.2, prof) * (0.5 + 0.47 * smoothstep(0.0, 1.4, prof));
+            a = mix(cubre, 1.0, F) * vBorde.y;
           }
           gl_FragColor = vec4(c, a);
           #include <colorspace_fragment>

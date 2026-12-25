@@ -20,7 +20,7 @@ import { descomprimir } from "./adapters/three/centro-entrenamiento";
 import { TerrenoSabana, texturasSabana } from "./adapters/three/sabana-terreno";
 import { AguaSabana } from "./adapters/three/sabana-agua";
 import { CieloSabana } from "./adapters/three/sabana-cielo";
-import { ArbolesSabana, HierbaSabana, type LuzSabana } from "./adapters/three/sabana-flora";
+import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./adapters/three/sabana-flora";
 import { hitosSabana } from "./adapters/three/sabana-hitos";
 
 /**
@@ -37,10 +37,13 @@ const SALTO_HORA: Readonly<Record<string, number>> = { "hora:amanecer": 6.4, "ho
 const CARGA_EDIFICIO = SAB_MAP.lod.medio;
 
 export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): Promise<EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown }> {
+  const t0 = performance.now();
   const r = await fetch(`${import.meta.env.BASE_URL}modelos/sabana-relieve.bin.gz`);
   if (!r.ok) throw new Error(`sabana: no se pudo cargar el relieve (${r.status})`);
   const H: Horneado = leerHorneado(await descomprimir(await r.arrayBuffer()));
+  const t1 = performance.now();
   const hid = hidro();
+  const t2 = performance.now();
   const suelo = (x: number, z: number): number => alturaEn(H, x, z);
 
   // A phone draws less of everything (móvil primero): fewer cells per ring, trees as meshes nearer, less grass.
@@ -74,12 +77,15 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const tex = texturasSabana(H);
   const terreno = new TerrenoSabana(H, tex, { celdas: movil ? 96 : 128, niveles: 7 });
   const agua = new AguaSabana(hid, H, tex, cascada());
-  const domo = new CieloSabana();
+  const domo = new CieloSabana(tex.ruido);
   const arb = sembrar(H, (x, z, s) => hid.agua(x, z, s));
-  const arboles = new ArbolesSabana(arb, movil ? { radio: 300, cupo: 1400 } : { radio: 520, cupo: 3200 });
+  terreno.comunes.uSombra!.value = sombrasSabana(arb);
+  const sombraSol = terreno.comunes.uSombraSol!.value as THREE.Vector3;
+  const arboles = new ArbolesSabana(arb, tex.ruido, movil ? { radio: 300, cupo: 1400 } : { radio: 520, cupo: 3200 });
   const hierba = new HierbaSabana(H, tex, terreno.comunes, movil ? { matas: 20000, lado: 70 } : { matas: 70000, lado: 110 });
   const hitos = hitosSabana(suelo);
   scene.add(domo.mesh, terreno.root, agua.mesh, arboles.root, hierba.mesh, hitos.root);
+  const t3 = performance.now();
   const luz: LuzSabana = { ambiente: new THREE.Color(), sol: new THREE.Color(), dir: new THREE.Vector3(0, 1, 0) };
   function aplicarEstacion(e: EstacionSabana): void {
     estacion = e;
@@ -304,7 +310,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       luz.ambiente.copy(hemi.color).multiplyScalar(hemi.intensity);
       luz.sol.copy(sol.color).multiplyScalar(sol.intensity);
       luz.dir.copy(sol.position).normalize();
-      domo.frame(cam, solAhora.dir, solAhora.altura, cielo.dia, f.color);
+      domo.frame(cam, solAhora.dir, solAhora.altura, cielo.dia, f.color, t, estacion.nubes);
+      // The trees' shade: thrown away from the sun (a crown some 7 m up; long when it is low, gone by night).
+      const largo = Math.min(22, 7 / Math.max(0.25, Math.tan((Math.max(1, solAhora.altura) * Math.PI) / 180)));
+      const hs = Math.hypot(solAhora.dir.x, solAhora.dir.z) || 1;
+      sombraSol.set((solAhora.dir.x / hs) * largo, (solAhora.dir.z / hs) * largo, 0.35 + 0.65 * Math.min(1, Math.max(0, solAhora.altura / 12)) * cielo.dia);
       if (calima > 0) domo.cenit.lerp(POLVO, calima);
       terreno.frame(cam);
       agua.frame(t, solAhora.dir, cielo.dia, domo.horizonte, domo.cenit, domo.solColor);
@@ -370,6 +380,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     /** For the live checks. */
     prueba: {
+      /** How long it took to be ready, ms: fetching the relief, tracing the rivers, building the world. */
+      carga: { relieve: Math.round(t1 - t0), rios: Math.round(t2 - t1), mundo: Math.round(t3 - t2) },
       H,
       hid,
       arb,

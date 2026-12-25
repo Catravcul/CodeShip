@@ -43,10 +43,12 @@ export interface EstacionSabana {
   readonly bajaRio: number;
   /** The seasonal pans hold water. */
   readonly charcas: boolean;
+  /** How much of the sky the clouds take, 0 … 1 (fair-weather cumulus in the dry season; heavier in the rains). */
+  readonly nubes: number;
 }
 export const ESTACIONES_SABANA: readonly EstacionSabana[] = [
-  { id: "seca", nombre: "La estación seca (agosto)", declinacion: 14, verde: 0.12, bajaLago: 0.6, bajaRio: 0.5, charcas: false },
-  { id: "lluvias", nombre: "Las lluvias (abril)", declinacion: 9, verde: 0.85, bajaLago: 0, bajaRio: 0, charcas: true },
+  { id: "seca", nombre: "La estación seca (agosto)", declinacion: 14, verde: 0.12, bajaLago: 0.6, bajaRio: 0.5, charcas: false, nubes: 0.3 },
+  { id: "lluvias", nombre: "Las lluvias (abril)", declinacion: 9, verde: 0.85, bajaLago: 0, bajaRio: 0, charcas: true, nubes: 0.62 },
 ];
 
 const COLS = "ABCDEFGH";

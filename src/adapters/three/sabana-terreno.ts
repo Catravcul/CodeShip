@@ -156,6 +156,8 @@ uniform vec3 uBarro;
 uniform vec3 uRoca1;
 uniform vec3 uRoca2;
 uniform vec3 uDosel;
+uniform sampler2D uSombra;
+uniform vec3 uSombraSol;
 /** UV of a point on the map's linear textures of side n (its normals, its masks). */
 vec2 sabUv(vec2 p, float medio, float n) {
   return ((p + medio) / (2.0 * medio) * (n - 1.0) + 0.5) / n;
@@ -173,6 +175,10 @@ vec4 sabMascaras(vec2 p) {
   vec4 m = texture2D(uMasc, sabUv(p, ${f(h.medio)}, ${f(h.nMasc)}));
   float fuera = clamp((max(abs(p.x), abs(p.y)) - ${f(h.medio)}) / 300.0 + 1.0, 0.0, 1.0);
   return mix(m, vec4(0.06, 0.05, 0.08, 0.0), fuera);
+}
+/** How much of the light the trees' crowns take from the ground here (0 … 1): each tree's shade, thrown away from the sun. */
+float sabSombra(vec2 p) {
+  return texture2D(uSombra, sabUv(p + uSombraSol.xy, ${f(h.medio)}, ${f(SOMBRA_N)})).r * uSombraSol.z;
 }
 /** The grass's colour at a point (dry gold to green with the season and the wet), without the ground's fine mottling. */
 vec3 sabHierba(vec2 p, vec4 m, vec4 r2, vec4 r3) {
@@ -199,17 +205,20 @@ vec3 sabColor(vec3 p, vec3 n, float lejos, out vec4 m) {
   vec3 roca = mix(uRoca1, uRoca2, r2.r) * (0.72 + 0.56 * r1.a);
   // Strata: the layers of the mesas' walls.
   roca *= 0.88 + 0.24 * smoothstep(0.35, 0.65, fract(p.y * 0.11 + r2.g * 0.6));
-  return mix(c, roca, kRoca);
+  return mix(c, roca, kRoca) * (1.0 - sabSombra(p.xz));
 }
 `;
 }
+
+/** Side of the trees' shade texture (texels over the 8 km: ~3,9 m each). */
+export const SOMBRA_N = 2048;
 
 /** The ground's colours (sRGB hex): dry grass, green grass, bare soil, mud, rock, far woods. */
 export const COLORES_SUELO = {
   uSeca1: 0xc2a25a,
   uSeca2: 0xa98a4c,
-  uVerde1: 0x6f8a3a,
-  uVerde2: 0x55772f,
+  uVerde1: 0x5c7234,
+  uVerde2: 0x48612c,
   uSuelo1: 0xa4764b,
   uSuelo2: 0x8a5f3c,
   uBarro: 0x4f4032,
@@ -228,6 +237,8 @@ export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform
     uMasc: { value: t.masc },
     uRuido: { value: t.ruido },
     uVerdor: { value: 0.1 },
+    uSombra: { value: null },
+    uSombraSol: { value: new THREE.Vector3() },
   };
   for (const [k, v] of Object.entries(COLORES_SUELO)) u[k] = { value: new THREE.Color(v) };
   return u;

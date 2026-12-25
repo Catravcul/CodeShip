@@ -506,3 +506,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 13: Nevaeh caídas del fajín hasta la rodilla (delantera `w=0.088` hasta z 0.545, lateral `w=0.075` hasta z 0.520).
 - Secciones, vueltas 14 y 15: Doménica tres tiras de tela con flecos colgando del cinturón (roja y verde delante, roja al costado). Para que queden por fuera de los volantes van hasta y −0.285 delante y x −0.310 al costado; pegadas a la cadera quedan tapadas.
 - Secciones, vuelta 16: Kushal mechones laterales de `w=0.0085` a `w=0.015` (el pelo se lee como capas planas de melena en vez de hebras).
+- Secciones, vuelta 17: Nevaeh `waistIn=0.15, hipsOut=0.11` (el corsé recto apenas deja ver el cambio) y pendientes de disco 0.022.

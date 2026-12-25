@@ -1,0 +1,359 @@
+import * as THREE from "three";
+import type { Horneado } from "@modules/sabana/domain/horneado";
+import { h01 } from "@modules/sabana/domain/ruido";
+
+/**
+ * EL SUELO DE LA SABANA (SAB-MAP-001): 8 × 8 km que se pisan y ± 16 km que se ven, dibujados con poca malla. La altura no
+ * va en la malla sino en una textura (el relieve horneado, modules/sabana/domain/horneado.ts): la malla son anillos
+ * cuadrados alrededor de la cámara, cada uno con celdas el doble de grandes que el anterior (3,9 m junto a ella, 250 m
+ * en el horizonte), y cada vértice lee su altura de la textura CON LA MISMA interpolación que usa el juego para pisar:
+ * lo que se ve es lo que se pisa. Donde un anillo acaba, sus vértices se van juntando de dos en dos hasta caer sobre los
+ * del anillo siguiente: no hay grietas ni saltos al andar.
+ *
+ * El color sale de las máscaras horneadas (humedad, dosel, desnudo, roca), de la pendiente y de un ruido: hierba seca u
+ * verde según la estación, suelo desnudo, roca en las paredes. La luz es la de la escena (el sol y el cielo de DayNight).
+ */
+
+/** GLSL: the baked ground's height at a point, as `alturaEn` gives it. Needs the uniforms `uAlt` and `uLejos`. */
+export function glslAltura(h: Horneado): string {
+  const f = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
+  return /* glsl */ `
+uniform highp usampler2D uAlt;
+uniform highp usampler2D uLejos;
+float sabBil(highp usampler2D t, vec2 f, float n) {
+  f = clamp(f, 0.0, n - 1.0);
+  vec2 i = min(floor(f), n - 2.0);
+  vec2 u = f - i;
+  ivec2 q = ivec2(i);
+  float a = float(texelFetch(t, q, 0).r);
+  float b = float(texelFetch(t, q + ivec2(1, 0), 0).r);
+  float c = float(texelFetch(t, q + ivec2(0, 1), 0).r);
+  float d = float(texelFetch(t, q + ivec2(1, 1), 0).r);
+  return a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
+}
+float sabAltura(vec2 p) {
+  bool dentro = p.x > -${f(h.medio)} && p.x < ${f(h.medio)} && p.y > -${f(h.medio)} && p.y < ${f(h.medio)};
+  float v = dentro ? sabBil(uAlt, (p + ${f(h.medio)}) / ${f((2 * h.medio) / (h.n - 1))}, ${f(h.n)}) : sabBil(uLejos, (p + ${f(h.medioLejos)}) / ${f((2 * h.medioLejos) / (h.nLejos - 1))}, ${f(h.nLejos)});
+  return ${f(h.base)} + ${f(h.cuanto)} * v;
+}
+`;
+}
+
+/** The textures every part of the savanna reads: heights (exact, for the geometry) and what covers the ground. */
+export interface TexturasSabana {
+  readonly alt: THREE.DataTexture;
+  readonly lejos: THREE.DataTexture;
+  readonly normal: THREE.DataTexture;
+  readonly normalLejos: THREE.DataTexture;
+  readonly masc: THREE.DataTexture;
+  readonly ruido: THREE.DataTexture;
+}
+
+function texAlturas(v: Uint16Array, n: number): THREE.DataTexture {
+  const t = new THREE.DataTexture(v, n, n, THREE.RedIntegerFormat, THREE.UnsignedShortType);
+  t.internalFormat = "R16UI";
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.unpackAlignment = 2;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** The ground's normals from its heights: (x, z) of the unit normal, square-rooted (fine steps on the flat), dithered. */
+function texNormales(v: Uint16Array, n: number, paso: number, cuanto: number): THREE.DataTexture {
+  const d = new Uint8Array(n * n * 2);
+  const k = cuanto / (2 * paso);
+  for (let j = 0; j < n; j++) {
+    const j0 = j > 0 ? j - 1 : j;
+    const j1 = j < n - 1 ? j + 1 : j;
+    for (let i = 0; i < n; i++) {
+      const i0 = i > 0 ? i - 1 : i;
+      const i1 = i < n - 1 ? i + 1 : i;
+      const sx = (v[j * n + i1]! - v[j * n + i0]!) * k * (i1 - i0 === 2 ? 1 : 2);
+      const sz = (v[j1 * n + i]! - v[j0 * n + i]!) * k * (j1 - j0 === 2 ? 1 : 2);
+      const l = Math.sqrt(sx * sx + sz * sz + 1);
+      const nx = -sx / l;
+      const nz = -sz / l;
+      const o = (j * n + i) * 2;
+      d[o] = Math.max(0, Math.min(255, Math.floor((Math.sign(nx) * Math.sqrt(Math.abs(nx)) * 0.5 + 0.5) * 255 + h01(i, j, 5))));
+      d[o + 1] = Math.max(0, Math.min(255, Math.floor((Math.sign(nz) * Math.sqrt(Math.abs(nz)) * 0.5 + 0.5) * 255 + h01(i, j, 6))));
+    }
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGFormat, THREE.UnsignedByteType);
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.unpackAlignment = 1;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** A tileable noise, four different channels (the ground's mottling at several sizes). */
+function texRuido(): THREE.DataTexture {
+  const N = 256;
+  const d = new Uint8Array(N * N * 4);
+  const capa = (c: number, celdas: number, x: number, y: number): number => {
+    const fx = (x / N) * celdas;
+    const fy = (y / N) * celdas;
+    const i = Math.floor(fx);
+    const j = Math.floor(fy);
+    const u = fx - i;
+    const w = fy - j;
+    const su = u * u * (3 - 2 * u);
+    const sw = w * w * (3 - 2 * w);
+    const g = (a: number, b: number) => h01(((a % celdas) + celdas) % celdas, ((b % celdas) + celdas) % celdas, c * 97 + celdas);
+    return g(i, j) * (1 - su) * (1 - sw) + g(i + 1, j) * su * (1 - sw) + g(i, j + 1) * (1 - su) * sw + g(i + 1, j + 1) * su * sw;
+  };
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++)
+      for (let c = 0; c < 4; c++) {
+        const v = 0.5 * capa(c, 8, x, y) + 0.27 * capa(c, 24, x, y) + 0.15 * capa(c, 64, x, y) + 0.08 * capa(c, 128, x, y);
+        d[(y * N + x) * 4 + c] = Math.max(0, Math.min(255, Math.round((0.5 + (v - 0.5) * 1.7) * 255)));
+      }
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+}
+
+export function texturasSabana(h: Horneado): TexturasSabana {
+  const masc = new THREE.DataTexture(h.masc, h.nMasc, h.nMasc, THREE.RGBAFormat, THREE.UnsignedByteType);
+  masc.minFilter = THREE.LinearMipmapLinearFilter;
+  masc.magFilter = THREE.LinearFilter;
+  masc.generateMipmaps = true;
+  masc.needsUpdate = true;
+  return {
+    alt: texAlturas(h.alt, h.n),
+    lejos: texAlturas(h.lejos, h.nLejos),
+    normal: texNormales(h.alt, h.n, (2 * h.medio) / (h.n - 1), h.cuanto),
+    normalLejos: texNormales(h.lejos, h.nLejos, (2 * h.medioLejos) / (h.nLejos - 1), h.cuanto),
+    masc,
+    ruido: texRuido(),
+  };
+}
+
+/** GLSL: the ground's world normal and its colour (what the terrain paints; the grass reads the same colour at its foot). */
+export function glslSuelo(h: Horneado): string {
+  const f = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
+  return /* glsl */ `
+uniform sampler2D uNorm;
+uniform sampler2D uNormLejos;
+uniform sampler2D uMasc;
+uniform sampler2D uRuido;
+uniform float uVerdor;
+uniform vec3 uSeca1;
+uniform vec3 uSeca2;
+uniform vec3 uVerde1;
+uniform vec3 uVerde2;
+uniform vec3 uSuelo1;
+uniform vec3 uSuelo2;
+uniform vec3 uBarro;
+uniform vec3 uRoca1;
+uniform vec3 uRoca2;
+uniform vec3 uDosel;
+uniform sampler2D uSombra;
+uniform vec3 uSombraSol;
+/** UV of a point on the map's linear textures of side n (its normals, its masks). */
+vec2 sabUv(vec2 p, float medio, float n) {
+  return ((p + medio) / (2.0 * medio) * (n - 1.0) + 0.5) / n;
+}
+vec3 sabNormal(vec2 p) {
+  vec2 a = texture2D(uNorm, sabUv(p, ${f(h.medio)}, ${f(h.n)})).rg;
+  vec2 b = texture2D(uNormLejos, sabUv(p, ${f(h.medioLejos)}, ${f(h.nLejos)})).rg;
+  float dentro = clamp((${f(h.medio)} - max(abs(p.x), abs(p.y))) / 24.0, 0.0, 1.0);
+  vec2 e = mix(b, a, dentro) * 2.0 - 1.0;
+  e *= abs(e);
+  return normalize(vec3(e.x, sqrt(max(0.0, 1.0 - dot(e, e))), e.y));
+}
+/** humedad, dosel, desnudo, roca. Off the map: open dry grass. */
+vec4 sabMascaras(vec2 p) {
+  vec4 m = texture2D(uMasc, sabUv(p, ${f(h.medio)}, ${f(h.nMasc)}));
+  float fuera = clamp((max(abs(p.x), abs(p.y)) - ${f(h.medio)}) / 300.0 + 1.0, 0.0, 1.0);
+  return mix(m, vec4(0.06, 0.05, 0.08, 0.0), fuera);
+}
+/** How much of the light the trees' crowns take from the ground here (0 … 1): each tree's shade, thrown away from the sun. */
+float sabSombra(vec2 p) {
+  return texture2D(uSombra, sabUv(p + uSombraSol.xy, ${f(h.medio)}, ${f(SOMBRA_N)})).r * uSombraSol.z;
+}
+/** The grass's colour at a point (dry gold to green with the season and the wet), without the ground's fine mottling. */
+vec3 sabHierba(vec2 p, vec4 m, vec4 r2, vec4 r3) {
+  vec3 seca = mix(uSeca1, uSeca2, r2.r);
+  vec3 verde = mix(uVerde1, uVerde2, r2.g);
+  float kv = clamp(uVerdor * (0.75 + 0.5 * r3.g) + m.r * (0.55 + 0.4 * uVerdor) + (r3.r - 0.5) * 0.22, 0.0, 1.0);
+  return mix(seca, verde, kv);
+}
+vec3 sabColor(vec3 p, vec3 n, float lejos, out vec4 m) {
+  m = sabMascaras(p.xz);
+  vec4 r1 = texture2D(uRuido, p.xz / 23.0);
+  vec4 r2 = texture2D(uRuido, p.xz / 277.0 + 0.37);
+  vec4 r3 = texture2D(uRuido, p.xz / 2311.0 + 0.11);
+  float pend = 1.0 - n.y;
+  vec3 hierba = sabHierba(p.xz, m, r2, r3) * (0.86 + 0.28 * r1.r);
+  vec3 suelo = mix(uSuelo1, uSuelo2, r2.b) * (0.84 + 0.32 * r1.g);
+  // Wet bare ground is mud: darker.
+  suelo = mix(suelo, uBarro, smoothstep(0.45, 0.9, m.r) * 0.8);
+  float kDes = smoothstep(0.34, 0.66, m.b + (r1.b - 0.5) * 0.45 + (r2.a - 0.5) * 0.25 + pend * 1.2);
+  vec3 c = mix(hierba, suelo, kDes);
+  // From afar the woods read as a darker cover (near, each tree is drawn).
+  c = mix(c, uDosel * (0.8 + 0.4 * r2.g), m.g * 0.5 * lejos);
+  float kRoca = smoothstep(0.32, 0.68, max(m.a, smoothstep(0.2, 0.46, pend)) + (r1.a - 0.5) * 0.4);
+  vec3 roca = mix(uRoca1, uRoca2, r2.r) * (0.72 + 0.56 * r1.a);
+  // Strata: the layers of the mesas' walls.
+  roca *= 0.88 + 0.24 * smoothstep(0.35, 0.65, fract(p.y * 0.11 + r2.g * 0.6));
+  return mix(c, roca, kRoca) * (1.0 - sabSombra(p.xz));
+}
+`;
+}
+
+/** Side of the trees' shade texture (texels over the 8 km: ~3,9 m each). */
+export const SOMBRA_N = 2048;
+
+/** The ground's colours (sRGB hex): dry grass, green grass, bare soil, mud, rock, far woods. */
+export const COLORES_SUELO = {
+  uSeca1: 0xc2a25a,
+  uSeca2: 0xa98a4c,
+  uVerde1: 0x5c7234,
+  uVerde2: 0x48612c,
+  uSuelo1: 0xa4764b,
+  uSuelo2: 0x8a5f3c,
+  uBarro: 0x4f4032,
+  uRoca1: 0x9a8166,
+  uRoca2: 0x7b6a5c,
+  uDosel: 0x4d5f2c,
+} as const;
+
+/** The uniforms the ground's colour needs (shared by the terrain and the grass). */
+export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform> {
+  const u: Record<string, THREE.IUniform> = {
+    uAlt: { value: t.alt },
+    uLejos: { value: t.lejos },
+    uNorm: { value: t.normal },
+    uNormLejos: { value: t.normalLejos },
+    uMasc: { value: t.masc },
+    uRuido: { value: t.ruido },
+    uVerdor: { value: 0.1 },
+    uSombra: { value: null },
+    uSombraSol: { value: new THREE.Vector3() },
+  };
+  for (const [k, v] of Object.entries(COLORES_SUELO)) u[k] = { value: new THREE.Color(v) };
+  return u;
+}
+
+export class TerrenoSabana {
+  readonly root = new THREE.Group();
+  /** Shared by every ring (and handed to the water and the grass): the textures and the season. */
+  readonly comunes: Record<string, THREE.IUniform>;
+  private readonly niveles: { readonly celda: number; readonly u: { uNivel: THREE.IUniform<THREE.Vector3>; uHueco: THREE.IUniform<THREE.Vector4>; uCam: THREE.IUniform<THREE.Vector2> } }[] = [];
+  private readonly medio: number;
+  private readonly geo: THREE.BufferGeometry;
+  private readonly mats: THREE.Material[] = [];
+
+  /** `celdas`: cells per side of each ring (a multiple of 4); `niveles`: how many rings. */
+  constructor(h: Horneado, t: TexturasSabana, o: { readonly celdas: number; readonly niveles: number }) {
+    const M = o.celdas;
+    this.medio = M / 2;
+    this.comunes = uniformesSuelo(t);
+    // One grid for every ring: its vertices are cell indices; the shader puts them in the world.
+    const pos = new Float32Array((M + 1) * (M + 1) * 3);
+    const nor = new Float32Array((M + 1) * (M + 1) * 3);
+    for (let j = 0; j <= M; j++)
+      for (let i = 0; i <= M; i++) {
+        const k = (j * (M + 1) + i) * 3;
+        pos[k] = i - M / 2;
+        pos[k + 2] = j - M / 2;
+        nor[k + 1] = 1;
+      }
+    const idx = new Uint32Array(M * M * 6);
+    let q = 0;
+    for (let j = 0; j < M; j++)
+      for (let i = 0; i < M; i++) {
+        const a = j * (M + 1) + i;
+        idx[q++] = a;
+        idx[q++] = a + M + 1;
+        idx[q++] = a + M + 2;
+        idx[q++] = a;
+        idx[q++] = a + M + 2;
+        idx[q++] = a + 1;
+      }
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    this.geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    this.geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const celda0 = (2 * h.medio) / (h.n - 1);
+    const altura = glslAltura(h);
+    const suelo = glslSuelo(h);
+    for (let l = 0; l < o.niveles; l++) {
+      const u = { uNivel: { value: new THREE.Vector3(0, 0, celda0 * 2 ** l) }, uHueco: { value: new THREE.Vector4(1, 1, -1, -1) }, uCam: { value: new THREE.Vector2() } };
+      const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      mat.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, this.comunes, u, { uMorfo: { value: new THREE.Vector2(M * 0.3, M / 2 - 4) } });
+        s.vertexShader = s.vertexShader
+          .replace("#include <common>", `#include <common>\nuniform vec3 uNivel;\nuniform vec2 uCam;\nuniform vec2 uMorfo;\nvarying vec3 vSabW;\n${altura}`)
+          .replace(
+            "#include <begin_vertex>",
+            /* glsl */ `
+            vec2 pW = uNivel.xy + position.xz * uNivel.z;
+            float dC = max(abs(pW.x - uCam.x), abs(pW.y - uCam.y)) / uNivel.z;
+            float kM = clamp((dC - uMorfo.x) / (uMorfo.y - uMorfo.x), 0.0, 1.0);
+            pW -= fract(position.xz * 0.5) * 2.0 * uNivel.z * kM;
+            vec3 transformed = vec3(pW.x, sabAltura(pW), pW.y);
+            vSabW = transformed;`,
+          );
+        s.fragmentShader = s.fragmentShader
+          .replace("#include <common>", `#include <common>\nuniform vec4 uHueco;\nvarying vec3 vSabW;\n${suelo}`)
+          .replace(
+            "#include <map_fragment>",
+            /* glsl */ `
+            if (vSabW.x > uHueco.x && vSabW.x < uHueco.z && vSabW.z > uHueco.y && vSabW.z < uHueco.w) discard;
+            vec3 sabN = sabNormal(vSabW.xz);
+            float sabLejos = smoothstep(180.0, 900.0, length(vViewPosition));
+            vec4 sabM;
+            diffuseColor.rgb = sabColor(vSabW, sabN, sabLejos, sabM);
+            // Near, the ground's grain tilts the light a little (it is not a billiard table).
+            vec4 sabG = texture2D(uRuido, vSabW.xz / 5.3);
+            sabN = normalize(sabN + vec3(sabG.r - 0.5, 0.0, sabG.g - 0.5) * 0.35 * (1.0 - sabLejos));`,
+          )
+          .replace("#include <normal_fragment_begin>", "vec3 normal = normalize((viewMatrix * vec4(sabN, 0.0)).xyz);\nvec3 nonPerturbedNormal = normal;");
+      };
+      mat.customProgramCacheKey = () => "sabana-terreno";
+      this.mats.push(mat);
+      const mesh = new THREE.Mesh(this.geo, mat);
+      mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false;
+      mesh.name = `sabana-terreno-${l}`;
+      // The nearest ring first: it hides most of the others.
+      mesh.renderOrder = -5 + l * 0.01;
+      this.root.add(mesh);
+      this.niveles.push({ celda: celda0 * 2 ** l, u });
+    }
+  }
+
+  /** Centres the rings on the camera (each on its own lattice, so that their vertices never slide over the ground). */
+  frame(cam: THREE.Vector3): void {
+    let antes: { x: number; z: number; r: number } | undefined;
+    for (const n of this.niveles) {
+      const salto = n.celda * 2;
+      const x = Math.round(cam.x / salto) * salto;
+      const z = Math.round(cam.z / salto) * salto;
+      n.u.uNivel.value.set(x, z, n.celda);
+      n.u.uCam.value.set(cam.x, cam.z);
+      if (antes) n.u.uHueco.value.set(antes.x - antes.r, antes.z - antes.r, antes.x + antes.r, antes.z + antes.r);
+      // What this ring covers, less half a cell of the next (both draw that strip, and there they are the same surface).
+      antes = { x, z, r: this.medio * n.celda - n.celda };
+    }
+  }
+
+  estacion(verde: number): void {
+    this.comunes.uVerdor!.value = verde;
+  }
+
+  dispose(): void {
+    this.geo.dispose();
+    for (const m of this.mats) m.dispose();
+  }
+}

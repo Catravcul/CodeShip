@@ -499,7 +499,56 @@ const PROPUESTAS: readonly Proteccion[] = [
 ];
 
 /** O7b: la de cada santuario y área (las hechas, con su límite, sus textos y su paleta). */
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, LENGAI_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
+/**
+ * La sabana nueva del 1 (SAB-MAP-001, modules/sabana): 8 × 8 km. Su anillo es un cuadrado de esquinas redondas (`forma`),
+ * para que quepan las esquinas del mapa; su techo, alto, para verlo entero volando.
+ */
+export const LIMITE_SAB_MAP: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 3760,
+  bandaAviso: 40,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 90,
+  techoCalma: 1400,
+  bandaTecho: 160,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.45,
+  pasoTorbellino: 90,
+  anchoTorbellino: 16,
+  forma: 6,
+};
+const SAB_MAP_P: Proteccion = {
+  id: "sab-map",
+  santuario: 1,
+  nombre: "La tormenta de polvo de la sabana",
+  estado: "hecha",
+  tipo: "natural",
+  que: "una esfera sin pared: hacia el borde del mapa se levanta el polvo de la llanura en remolinos y, detrás, el muro pardo de la tormenta; empuja de vuelta hacia dentro, cada vez más fuerte, en el suelo y en el aire, y nunca deja llegar al borde",
+  porque: "en una sabana el borde de verdad es el polvo: en la seca el viento levanta el suelo fino en remolinos y en las rachas de las tormentas, y tapa el horizonte; la sabana es un mapa nuestro, y su borde, el mismo fenómeno",
+  fenomenos: [
+    fact("remolinos de polvo (tolvaneras): de menos de 1 m a 90 m de ancho y de pocos metros a más de 1 km de alto, en las horas de calor de la sabana seca", "real", W("Dust_devil")),
+    fact("el haboob: el muro de polvo que levanta la corriente descendente de una tormenta; dentro la visibilidad cae a casi cero y el aire toma el color del suelo", "real", `${W("Haboob")}; ${W("Dust_storm")}`),
+    fact("la esfera, su techo y que nunca deje llegar al borde", "ficcion", "nuestro (Berón 2026-12-17: «el área debe estar limitada como una esfera»)"),
+    exagerado("los remolinos y el muro de polvo"),
+  ],
+  limite: LIMITE_SAB_MAP,
+  textos: {
+    lado: {
+      1: "Polvo: el viento se levanta (la protección del santuario; los animales no pasan de aquí).",
+      2: "Tormenta de polvo: te empuja de vuelta, más cuanto más te acercas.",
+      3: "Muro de polvo: más allá no se pasa.",
+    },
+    arriba: {
+      1: "Arriba sopla el polvo: la protección del santuario también es un techo; los animales no pasan de aquí.",
+      2: "Polvo en lo alto: te baja de vuelta.",
+      3: "Muro de polvo: más arriba no se pasa.",
+    },
+  },
+  paleta: { polvo: [0.8, 0.66, 0.46], chispa: [0.96, 0.86, 0.62] },
+  tormenta: { tipo: "arena", vetas: [0.9, 0.76, 0.54], velo: [0.7, 0.55, 0.36], caida: 0.06, rapidez: 1.4, largo: 0.2 },
+};
+
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, LENGAI_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

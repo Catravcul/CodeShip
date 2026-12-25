@@ -39,9 +39,9 @@ export const ESCENARIOS: readonly Escenario[] = [
   {
     id: "sabana",
     nivel: "terrestre",
-    nombre: "La sabana del Serengeti",
-    desc: "La segunda área del 1: la migración, los depredadores, el deinoterio que la ronda y la esfera del pangolín.",
-    donde: "El Serengeti, Tanzania (2,3° S, 34,8° E; UNESCO, sitio 156)",
+    nombre: "La Sabana (Santuario 01)",
+    desc: "El diseño nuevo de la sabana, 8 × 8 km: las mesetas, la cordillera con su valle colgado y su cascada, el lago central, los ríos y los humedales, con los edificios-árbol lejos unos de otros (el primero, SAB-002, con sus salas aparte).",
+    donde: "Un mapa nuestro (SAB-MAP-001); su sol, el de una sabana de África oriental (2,3° S)",
     geo: { lat: -2.3, lon: 34.8, r: 1 },
     carga: "s1-sabana",
   },

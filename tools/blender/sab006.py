@@ -1373,14 +1373,17 @@ if __name__ == "__main__":
         mallas = {g: levantar(g) for g in GRUPOS}
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
-        choques(mallas.values())
+        # Nothing is written while something clashes (sab006-revision.md: «tiene que dar cero»).
+        if choques(mallas.values()):
+            sys.exit("CHOQUES: no se exporta; arréglalos y vuelve a exportar")
         escribir_grupos(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)
         fotos = escribir_glb(resto[0], lejos, cerca)
         escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos, fotos)
     elif modo == "choques":
-        choques([levantar(g) for g in GRUPOS])
+        if choques([levantar(g) for g in GRUPOS]):
+            sys.exit(1)
     elif modo == "vistas":
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)

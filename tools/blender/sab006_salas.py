@@ -2210,17 +2210,189 @@ SALAS = {
 }
 
 
-def construir(sala, modo="entera", alto=None):
+# ── Room to walk (Berón 2026-12-25: «debería ser posible que 3 personas puedan pasar juntas por entre los muebles de la
+# sala y también por las puertas»; «en los puntos para pasar a otras salas…»). The sheets draw each room 22.6 m across with
+# aisles of 2 m between deep furniture: three abreast (a body 2 m across) do not pass. So the game's room is the sheet's
+# made HOLGURA times as wide: its shell grows (the bays, the doors and the tree with it), and its furniture keeps its
+# size and stands that much further apart (the project's «Separación»: reglas.md §2.4, §2.5, §2.9). And each room has
+# doors to its neighbours: by its own tree (up and down) and along its level. What stands before a door is taken away.
+HOLGURA = 1.3
+# room: {bay angle: the room that door leads to}. 270 is always the way out. 120: up its tree; 60: down; 0, 180: its level.
+PASOS = {
+    "comedor": {0: "distribucion", 120: "escuela"},
+    "distribucion": {180: "comedor", 90: "preparacion"},
+    "almacen": {120: "cocina"},
+    "escuela": {60: "comedor", 120: "laboratorio", 0: "procesamiento"},
+    "preparacion": {60: "distribucion", 120: "camara", 180: "conservacion"},
+    "cocina": {60: "almacen", 120: "invernadero", 180: "procesamiento", 0: "conservacion"},
+    "procesamiento": {180: "escuela", 90: "cocina"},
+    "conservacion": {0: "preparacion", 180: "cocina"},
+    "laboratorio": {60: "escuela", 0: "camara"},
+    "camara": {60: "preparacion", 180: "laboratorio"},
+    "invernadero": {60: "cocina"},
+}
+PASO_DENTRO = 1.5  # a door's spot, this far in from the wall
+_AG = dict(on=False, grupo=0, pieza=0, dg=0, dp=0, trozos=[], ejes={})  # the furniture as it is built: its groups and pieces
+
+
+class _ConG:
+    """Malla.con, noting the furniture's groups: a block opened at a room's top level is one (a bay's row, a station)."""
+
+    def __init__(self, m, c):
+        self.m, self.c = m, c
+
+    def __enter__(self):
+        r = self.c.__enter__()
+        if _AG["on"]:
+            if _AG["dg"] == 0:
+                _AG["grupo"] += 1
+                o = self.m.M.translation
+                _AG["ejes"][_AG["grupo"]] = (o.x, o.y)
+            _AG["dg"] += 1
+        return r
+
+    def __exit__(self, *a):
+        if _AG["on"]:
+            _AG["dg"] -= 1
+        return self.c.__exit__(*a)
+
+
+_con0, _add0 = Malla.con, Malla.add
+
+
+def _con(self, M):
+    return _ConG(self, _con0(self, M))
+
+
+def _add(self, vs, fs, *a, **k):
+    v0, f0 = len(self.v), len(self.f)
+    r = _add0(self, vs, fs, *a, **k)
+    if _AG["on"]:
+        if _AG["dg"] == 0:
+            _AG["grupo"] += 1
+        if _AG["dp"] == 0:
+            _AG["pieza"] += 1
+        _AG["trozos"].append((v0, len(self.v), f0, len(self.f), _AG["grupo"], _AG["pieza"]))
+    return r
+
+
+Malla.con, Malla.add = _con, _add
+
+
+def _pieza(f):
+    """A furniture builder, noting what it makes: called at a room's top level it is a group and a piece of its own;
+    inside a bay's block, a piece of that row."""
+
+    def g(m, *a, **k):
+        if not _AG["on"] or not isinstance(m, Malla):
+            return f(m, *a, **k)
+        if _AG["dg"] == 0:
+            _AG["grupo"] += 1
+        if _AG["dp"] == 0:
+            _AG["pieza"] += 1
+        _AG["dg"] += 1
+        _AG["dp"] += 1
+        try:
+            return f(m, *a, **k)
+        finally:
+            _AG["dg"] -= 1
+            _AG["dp"] -= 1
+
+    g.__name__ = f.__name__
+    return g
+
+
+def puertas_de(sala):
+    """A room's doors: its sheet's, and one of the same kind to each neighbour."""
+    S = SALAS[sala]
+    p = dict(S.get("puertas", {270: "acero"}))
+    for a in PASOS.get(sala, {}):
+        p.setdefault(a, p.get(270, "acero"))
+    return p
+
+
+def holgar(m, sala, nv0, K):
+    """The furniture just built (the vertices from nv0 on; before them, the shell): what stands before a door goes, and
+    with K the shell grows K times across while each group of furniture keeps its size and moves out: a row against the
+    wall stays as near it, the rest K times as far from the middle."""
+    trozos, ejes = _AG["trozos"], _AG["ejes"]
+    fuera = set()
+    piezas = {}
+    for v0, v1, f0, f1, g, p in trozos:
+        piezas.setdefault(p, []).append((v0, v1, f0, f1))
+    for a in puertas_de(sala):
+        c, s = math.cos(G(a)), math.sin(G(a))
+        for p, tz in piezas.items():
+            vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
+            if not vs:
+                continue
+            ro = [v.x * c + v.y * s for v in vs]
+            ta = [-v.x * s + v.y * c for v in vs]
+            if (min(ro) + max(ro)) / 2 > RS - 3.0 and min(ta) < 1.6 and max(ta) > -1.6:
+                fuera.add(p)
+    if K != 1:
+        grupos = {}
+        for v0, v1, f0, f1, g, p in trozos:
+            if p not in fuera:
+                grupos.setdefault(g, []).append((v0, v1))
+        for i in range(nv0):
+            m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
+        for g, tz in grupos.items():
+            idx = [i for v0, v1 in tz for i in range(v0, v1)]
+            xs, ys = [m.v[i].x for i in idx], [m.v[i].y for i in idx]
+            if min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5:  # it rings the middle: it grows with the shell
+                for i in idx:
+                    m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
+                continue
+            cx, cy = ejes.get(g, ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2))
+            if math.hypot(cx, cy) < 1.0:
+                cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+            d = math.hypot(cx, cy) or 1.0
+            lejos = max(math.hypot(x, y) for x, y in zip(xs, ys))
+            paso = (K - 1) * (RS if lejos > RS - 1.9 else d)
+            dv = Vector((cx / d * paso, cy / d * paso, 0))
+            for i in idx:
+                m.v[i] = m.v[i] + dv
+    if fuera:
+        quita = set()
+        for v0, v1, f0, f1, g, p in trozos:
+            if p in fuera:
+                quita.update(range(f0, f1))
+        queda = [i for i in range(len(m.f)) if i not in quita]
+        usados = sorted({q for i in queda for q in m.f[i]})
+        nuevo = {q: n for n, q in enumerate(usados)}
+        for campo in ("mat", "col", "uv", "liso", "fija", "nivel"):
+            setattr(m, campo, [getattr(m, campo)[i] for i in queda])
+        m.f = [[nuevo[q] for q in m.f[i]] for i in queda]
+        m.v = [m.v[q] for q in usados]
+    return len(fuera)
+
+
+def construir(sala, modo="entera", alto=None, holgura=None):
+    """holgura: how many times as wide as its sheet (None: the game's, HOLGURA or the room's own; an elevation, 1)."""
     global CORTE
     S = SALAS[sala]
     m = Malla("sab-006-" + sala, 11 + list(SALAS).index(sala))
     CORTE = modo == "corte"
     globals().update(zip(("Z_FUSTE", "H_ARCO", "H_VIGA", "H_TECHO"), S.get("altos", ALTOS)), SEP=S.get("sep", 0.7), DORADO=bool(S.get("seta")))
-    cascara(m, S, modo, alto)
+    cascara(m, dict(S, puertas=puertas_de(sala)), modo, alto)
+    K = holgura_de(sala) if holgura is None else holgura
     if modo in ("entera", "muros", "corte"):
-        S["hacer"](m)
+        nv0 = len(m.v)
+        _AG.update(on=True, grupo=0, pieza=0, dg=0, dp=0, trozos=[], ejes={})
+        try:
+            S["hacer"](m)
+        finally:
+            _AG["on"] = False
+        holgar(m, sala, nv0, 1 if modo == "muros" else K)
+    elif K != 1 and modo == "entera":
+        m.v = [Vector((v.x * K, v.y * K, v.z)) for v in m.v]
     CORTE = False
     return m
+
+
+def holgura_de(sala):
+    return SALAS[sala].get("holgura", HOLGURA)
 
 
 def desenrollar(m, a0, rmin=8.0, medio=58.0):
@@ -2301,7 +2473,7 @@ def vista_sala(sala, v, salida):
     elif v in ("planta", "suelo"):
         construir(sala, "corte" if v == "planta" else "suelo", lambda a: 1.1).objeto()
         luces((0.3, 0.25, -0.9), (-0.4, -0.5, -0.75), (2.5, 0.55), 0.28)
-        w = S.get("ancho", {}).get(v, 2 * (RS + 0.85) * (1.11 if v == "planta" else 1.06))
+        w = S.get("ancho", {}).get(v, 2 * (RS + 0.85) * (1.11 if v == "planta" else 1.06)) * (holgura_de(sala) if v == "planta" else 1)
         retrato(ruta, (0, 0, 1), (0, 0, 0), w, w * asp, 900)
     elif v == "cupula":  # the greenhouse's dome from the side
         construir(sala, "techo").objeto()
@@ -2320,7 +2492,7 @@ def vista_sala(sala, v, salida):
         mm = construir(sala, "corte", alto)
         if medio_:  # and what stood against the wall that is gone
             dv = polar(1, G(de))
-            lejos_ = lambda p: math.hypot(p.x, p.y) > 8.45 and p.x * dv.x + p.y * dv.y > 0.3
+            lejos_ = lambda p: math.hypot(p.x, p.y) > 8.45 + (holgura_de(sala) - 1) * RS and p.x * dv.x + p.y * dv.y > 0.3
             queda = [i for i, f in enumerate(mm.f) if not (all(lejos_(mm.v[q]) for q in f) and max(mm.v[q].z for q in f) > 0.02)]
             for campo in ("f", "mat", "col", "uv", "liso", "fija", "nivel"):
                 setattr(mm, campo, [getattr(mm, campo)[i] for i in queda])
@@ -2328,7 +2500,7 @@ def vista_sala(sala, v, salida):
         el = S.get("iso_el", 28)
         d = polar(math.cos(G(el)), G(de), math.sin(G(el)))
         luces(-d + Vector((0.35, 0.2, -0.5)), Vector((-0.5, 0.3, -0.6)), (2.6, 0.55), 0.28)
-        w = S.get("ancho", {}).get(v, 2 * (RS + 0.9) * 1.06)
+        w = S.get("ancho", {}).get(v, 2 * (RS + 0.9) * 1.06) * holgura_de(sala)
         retrato(ruta, d, (0, 0, S.get("iso_z", 0.9)), w, w * asp, 620)
     par(os.path.join(salida, f"{sala}-{v}-comparacion.jpg"), os.path.join(PAQUETE, "Referencias", *S["lamina"]), caja_px, ruta, 760 if v not in "ABCD" else 300)
     print("VISTA", sala, v, flush=True)
@@ -2356,13 +2528,14 @@ def obstaculos_de(sala):
     m = construir(sala)
     SIN_ASIENTOS = False
     pts = puntos_de([m], techo=3)
-    pts = pts[(pts[:, 2] > 0.55) & (pts[:, 2] < 1.55) & (np.hypot(pts[:, 0], pts[:, 1]) < RS - 0.35)]
-    n = math.ceil(2 * RS / CELDA_SALA)
-    i, j = np.floor((pts[:, 0] + RS) / CELDA_SALA).astype(int), np.floor((pts[:, 1] + RS) / CELDA_SALA).astype(int)
+    R = round(RS * holgura_de(sala), 2)  # the game's room: the sheet's, widened
+    pts = pts[(pts[:, 2] > 0.55) & (pts[:, 2] < 1.55) & (np.hypot(pts[:, 0], pts[:, 1]) < R - 0.35)]
+    n = math.ceil(2 * R / CELDA_SALA)
+    i, j = np.floor((pts[:, 0] + R) / CELDA_SALA).astype(int), np.floor((pts[:, 1] + R) / CELDA_SALA).astype(int)
     g = np.zeros((n, n), np.uint8)
     g[j, i] = 1
-    lx, ly = 0.0, -(RS - 1.5)  # by the south door, clear of the first table (live: at 2.2 the dining hall's filled her view)
-    libre = lambda x, y: math.hypot(x, y) < RS - 1.4 and (not len(pts) or float(np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y))) > 0.8)
+    lx, ly = 0.0, -(R - PASO_DENTRO)  # by the south door, clear of the first table (live: at 2.2 the dining hall's filled her view)
+    libre = lambda x, y: math.hypot(x, y) < R - 1.4 and (not len(pts) or float(np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y))) > 0.8)
     for r in np.arange(0.0, 6.0, 0.25):
         cand = [(lx + r * math.cos(TAU * q / 24), ly + r * math.sin(TAU * q / 24)) for q in range(24 if r else 1)]
         cand = [c for c in cand if libre(*c)]
@@ -2383,6 +2556,9 @@ def escribir_salas(ruta):
          "// su radio y su alto (m), si la cubre una cúpula de cristal y el radio de lo que ocupa su medio (el árbol o la columna);",
          "// `fuera`, el radio de lo que la guarda vista desde su terraza (su puerta se ofrece alrededor); `llegada`, el sitio libre junto",
          "// a su puerta del sur; `ocupado`, las celdas de su planta con algo sólido entre la rodilla y la cabeza, en bits (base64).",
+         "// La sala del juego es la de la lámina hecha más ancha (`holgura` veces: caben tres personas juntas entre sus muebles, que",
+         "// conservan su tamaño); `salida`, el punto ante su puerta del sur, por donde se sale del edificio; `pasos`, el punto ante",
+         "// cada puerta que da a otra sala ([x, y, sala]: por su árbol, arriba y abajo, y por su nivel).",
          f"export const CELDA_SALAS_SAB006 = {CELDA_SALA};",
          "export const SALAS_SAB006 = ["]
     viejas = {}
@@ -2400,12 +2576,30 @@ def escribir_salas(ruta):
         bx, by, z, fuera = sitios[k]
         oc, lx, ly = OBSTACULOS[k]
         alto = S.get("altos", ALTOS)[2] + 0.3 + (H_CUPULA if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
-        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
-                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], ocupado: "{oc}" }},')
+        K = holgura_de(k)
+        R = round(RS * K, 2)
+        pasos = ", ".join(f'[{round((R - PASO_DENTRO) * math.cos(G(a)), 2)}, {round((R - PASO_DENTRO) * math.sin(G(a)), 2)}, "{d}"]' for a, d in PASOS.get(k, {}).items())
+        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {R}, holgura: {K}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {round((2.1 if S.get("seta") else 2.8) * K, 2)}, '
+                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], salida: [0.0, {round(-(R - PASO_DENTRO), 2)}], pasos: [{pasos}], ocupado: "{oc}" }},')
     L.append("] as const;")
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L) + "\n")
 
+
+# Every builder that takes the mesh first notes its pieces while a room's furniture is built (not the rooms' own
+# builders, which are the top level, nor the shell's).
+import inspect  # noqa: E402
+import types  # noqa: E402
+
+_SALAS_F = {S["hacer"].__name__ for S in SALAS.values()}
+for _k, _f in list(globals().items()):
+    if isinstance(_f, types.FunctionType) and _k not in _SALAS_F and _k not in ("construir", "cascara", "holgar", "_add", "_con") and not _k.startswith("_"):
+        try:
+            _ps = list(inspect.signature(_f).parameters)
+        except (TypeError, ValueError):
+            continue
+        if _ps and _ps[0] == "m":
+            globals()[_k] = _pieza(_f)
 
 if __name__ == "__main__":
     modo, *resto = sys.argv[sys.argv.index("--") + 1:]
@@ -2421,6 +2615,7 @@ if __name__ == "__main__":
         for sala in (resto[2].split(",") if len(resto) > 2 and resto[2] else SALAS):
             limpiar()
             m, f = construir(sala), fondo(sala)
+            f.v = [Vector((v.x * holgura_de(sala), v.y * holgura_de(sala), v.z)) for v in f.v]
             print("SALA", sala, m.tris(0), f.tris(1), flush=True)
             obstaculos_de(sala)
             escribir_glb(os.path.join(resto[0], f"sab-006-{sala}.glb.gz"), [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))], paso=0.002)

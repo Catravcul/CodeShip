@@ -1,12 +1,13 @@
 import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
+import { PLANO_SAB002_MODELO } from "../data/sab002-plano";
 import { SALAS_SAB002 } from "../data/sab002-salas";
 import { CELDA_SALAS_SAB006, SALAS_SAB006 } from "../data/sab006-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_ESCUELA } from "./escuela";
-import type { EdificioArbol } from "./edificio-arbol";
+import { EdificioArbol } from "./edificio-arbol";
 import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
 
@@ -344,10 +345,12 @@ const SAB002: Readonly<Record<string, readonly [string, string]>> = {
   observatorio: ["El observatorio", "El gran telescopio bajo la cúpula abierta"],
 };
 export const EDIFICIO_SAB002 = "SAB-002 · Centro de Formación Intelectual";
+// Its own plan (tools/blender/sab002.py: the school with its package's changes), at the school's site: only its rooms' floors are read.
+const PLAN_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, EDIFICIO_ESCUELA.sitio);
 export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
   const piso = (x: number, y: number, pies: number): number | undefined => {
-    const q = EDIFICIO_ESCUELA.aEscena(bx + x, by + y);
-    const h = EDIFICIO_ESCUELA.piso(q.x, q.z, z + pies);
+    const q = PLAN_SAB002.aEscena(bx + x, by + y);
+    const h = PLAN_SAB002.piso(q.x, q.z, z + pies);
     return typeof h === "number" && h - z > -0.3 && h - z < alto - 2.2 ? (Math.abs(h - z) < 0.05 ? 0 : h - z) : undefined;
   };
   // Where she appears: the clear spot nearest the room's south side (the way in), looking at its middle.

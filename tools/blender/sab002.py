@@ -10,6 +10,7 @@
 #
 # The package stays out of the repository: PAQUETE (or the environment variable SAB002_PAQUETE) points at it.
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -83,9 +84,10 @@ def arbol_vivo(m, cual, copas, *a, **k):
 ci.arbol_vivo = arbol_vivo
 
 
-def telescopio(m, p, a, elev=RAD(30), e=2.2):
+def telescopio(m, p, a, elev=RAD(30), e=1.6, k=1.45):
     """The concept's great telescope, the building's sign from the air (dossier: «telescopio superior … identificable
-    en RTS»): a brass tube in gold rings that leans out through the dome's slot, far longer than the school's silver one."""
+    en RTS»): a brass tube in gold rings that leans out through the dome's slot, far longer than the school's silver one.
+    Its mount is the school's (e), where the school's stands; the tube, k times longer and wider."""
     LATON = (0.86, 0.66, 0.3)
     with m.con(giro(a, p) @ Matrix.Scale(e, 4)):
         torno(m, (0, 0, 0), [(1.4, 0), (1.4, 0.14), (1.28, 0.2), (1.28, 0.3), (1.0, 0.34), (0.86, 0.42), (0.62, 1.1), (0.5, 1.5), (0.64, 1.58), (0.64, 1.74)], 28, METAL, ORO)
@@ -94,16 +96,17 @@ def telescopio(m, p, a, elev=RAD(30), e=2.2):
             salas.rueda(m, (0, q * 0.72, 2.4), (0, 1, 0), 0.62, 22, 0.08)
         d = Vector((math.cos(elev), 0, math.sin(elev)))
         c = Vector((0, 0, 2.4))
-        torno(m, c, [(0.22, -2.0), (0.3, -1.4), (0.36, -0.2), (0.46, 1.6), (0.54, 3.4), (0.58, 4.6), (0.6, 5.0)], 24, METAL, LATON, eje=d)
-        for x0, x1, r in ((-2.3, -2.0, 0.32), (-1.5, -1.25, 0.4), (-0.25, 0.25, 0.5), (1.5, 1.72, 0.56), (3.0, 3.2, 0.64), (4.4, 5.1, 0.7)):
-            torno(m, c, [(r * 0.9, x0), (r, x0 + 0.03), (r, x1 - 0.03), (r * 0.9, x1)], 24, METAL, ORO, eje=d)
-        torno(m, c + d * 5.06, [(0.62, 0), (0.58, 0.05), (0.34, 0.09), (0.01, 0.11)], 20, VIDRIO, (0.7, 0.9, 1), eje=d)
-        torno(m, c + d * 5.04, [(0.01, 0), (0.64, 0), (0.64, 0.02)], 20, METAL, (0.16, 0.24, 0.36), eje=d)
+        T = lambda pts: [(r * k, x * k) for r, x in pts]
+        torno(m, c, T([(0.22, -1.2), (0.3, -0.9), (0.36, -0.2), (0.46, 1.6), (0.54, 3.4), (0.58, 4.6), (0.6, 5.0)]), 24, METAL, LATON, eje=d)
+        for x0, x1, r in ((-1.45, -1.2, 0.32), (-0.9, -0.7, 0.4), (-0.25, 0.25, 0.5), (1.5, 1.72, 0.56), (3.0, 3.2, 0.64), (4.4, 5.1, 0.7)):
+            torno(m, c, T([(r * 0.9, x0), (r, x0 + 0.03), (r, x1 - 0.03), (r * 0.9, x1)]), 24, METAL, ORO, eje=d)
+        torno(m, c + d * 5.06 * k, T([(0.62, 0), (0.58, 0.05), (0.34, 0.09), (0.01, 0.11)]), 20, VIDRIO, (0.7, 0.9, 1), eje=d)
+        torno(m, c + d * 5.04 * k, T([(0.01, 0), (0.64, 0), (0.64, 0.02)]), 20, METAL, (0.16, 0.24, 0.36), eje=d)
         n = Vector((-d.z, 0, d.x))
-        torno(m, c + n * 0.75 - d * 1.2, [(0.08, 0), (0.08, 1.5), (0.12, 1.52), (0.12, 1.9)], 12, METAL, ORO, eje=d)
+        torno(m, c + n * 0.75 * k - d * 0.6, [(0.08, 0), (0.08, 1.5), (0.12, 1.52), (0.12, 1.9)], 12, METAL, ORO, eje=d)
 
 
-ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(1.6, a), a)
+ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(2.0, a), a)
 
 
 # ── Tanda 2: the way up from the ground, round the back of the central tree ─────────────────────────────────────────
@@ -260,6 +263,130 @@ def vista_concepto(ruta):
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
 
 
+# ── Out to the game: GLBs as Berón's pipeline writes them, then tools/blender/sab002_juego.py ───────────────────────
+
+# Berón's SAB-002 (Santuario_V05/GLB_arquitectura): the school's GLBs with his materials. Its materials and pictures are
+# taken by name; the corners go as his do: the school's UVs over each picture's tiles (ESCALA: centro-intelectual.glb.gz's
+# KHR_texture_transform), with no transform of their own.
+LOD_BERON = os.environ.get("SAB002_GLB", r"C:\Users\Blein\Documents\ChatGPT\Civilización de los edificios-árbol — RTS\Santuario_V05\GLB_arquitectura\SAB-002_LOD0.glb")
+ESCALA = {"madera": 11.6931, "piedra": 10.687114, "tela": 4.23214, "corteza": 5.372088, "calida": 9.649088, "musgo": 5.375, "cuerda": 2.872212,
+          "helecho": 1.19799, "libros": 1.4}
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+
+
+def _leer_glb(ruta):
+    import json
+    import struct
+    raw = open(ruta, "rb").read()
+    jl = struct.unpack("<I", raw[12:16])[0]
+    off = 20 + jl
+    return json.loads(raw[20:20 + jl]), raw[off + 8:off + 8 + struct.unpack("<I", raw[off:off + 4])[0]]
+
+
+def _datos(ob):
+    """A level's mesh by material: P, N (glTF axes), UV (as Berón's), colours, triangles over its own corners."""
+    import numpy as np
+    me = ob.data
+    me.calc_loop_triangles()
+    nt, nl = len(me.loop_triangles), len(me.loops)
+    tri, tmat = np.empty(nt * 3, np.int32), np.empty(nt, np.int32)
+    me.loop_triangles.foreach_get("loops", tri)
+    me.loop_triangles.foreach_get("material_index", tmat)
+    lv, co = np.empty(nl, np.int32), np.empty(len(me.vertices) * 3, np.float32)
+    me.loops.foreach_get("vertex_index", lv)
+    me.vertices.foreach_get("co", co)
+    no, uv, col = np.empty(nl * 3, np.float32), np.empty(nl * 2, np.float32), np.empty(nl * 4, np.float32)
+    me.corner_normals.foreach_get("vector", no)
+    me.uv_layers[0].data.foreach_get("uv", uv)
+    me.color_attributes["Color"].data.foreach_get("color", col)
+    P = co.reshape(-1, 3)[lv][:, [0, 2, 1]] * (1, 1, -1)
+    N = no.reshape(-1, 3)[:, [0, 2, 1]] * (1, 1, -1)
+    uv, col, tri = uv.reshape(-1, 2), col.reshape(-1, 4), tri.reshape(-1, 3)
+    out = {}
+    for i, mat in enumerate(me.materials):
+        n = mat.name.split(".")[0]
+        t = tri[tmat == i]
+        if not len(t):
+            continue
+        c = t.ravel()
+        q = uv[t]
+        q = (q - np.floor(q.min(1, keepdims=True))).reshape(-1, 2) / ESCALA.get(n, 1.0)
+        if ESCALA.get(n, 1.0) <= 1:
+            q[:, 1] = 1 - q[:, 1]
+        out.setdefault(n, []).append((P[c], N[c], q.clip(0, 1), col[c], np.arange(len(c)).reshape(-1, 3)))
+    return out
+
+
+def _escribir(ruta, nodos, fuente):
+    """A plain GLB (floats; sab002_juego.py packs it) with Berón's materials and pictures. nodos: [(name, {material: parts})]."""
+    import json
+    import struct
+    import numpy as np
+    j0, b0 = fuente
+    binb = bytearray()
+
+    def vista(datos, objetivo=None):
+        while len(binb) % 4:
+            binb.append(0)
+        v = {"buffer": 0, "byteOffset": len(binb), "byteLength": len(datos)}
+        if objetivo:
+            v["target"] = objetivo
+        binb.extend(datos)
+        vistas.append(v)
+        return len(vistas) - 1
+
+    vistas, acc, mallas, nodos_j = [], [], [], []
+    imgs = []
+    for im in j0["images"]:
+        bv = j0["bufferViews"][im["bufferView"]]
+        imgs.append({"name": im["name"], "mimeType": im["mimeType"], "bufferView": vista(b0[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]])})
+    mats = {re.sub(r"\.\d{3}$", "", m["name"]): i for i, m in enumerate(j0["materials"])}
+    for nombre, por_mat in nodos:
+        prims = []
+        for n, partes in por_mat.items():
+            P = np.concatenate([p[0] for p in partes]).astype(np.float32)
+            N = np.concatenate([p[1] for p in partes]).astype(np.float32)
+            U = np.concatenate([p[2] for p in partes]).astype(np.float32)
+            C = np.concatenate([p[3] for p in partes]).astype(np.float32)
+            I = np.arange(len(P), dtype=np.uint32)
+            b = len(acc)
+            acc += [{"bufferView": vista(P.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
+                    {"bufferView": vista(N.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3"},
+                    {"bufferView": vista(U.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC2"},
+                    {"bufferView": vista(C.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC4"},
+                    {"bufferView": vista(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"}]
+            assert n in mats, f"material {n} no está en el GLB de Berón"
+            prims.append({"attributes": {"POSITION": b, "NORMAL": b + 1, "TEXCOORD_0": b + 2, "COLOR_0": b + 3}, "indices": b + 4, "material": mats[n]})
+        mallas.append({"name": nombre, "primitives": prims})
+        nodos_j.append({"name": nombre, "mesh": len(mallas) - 1})
+    gl = {"asset": {"version": "2.0", "generator": "CodeShip sab002.py"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodos_j)))}], "nodes": nodos_j,
+          "meshes": mallas, "accessors": acc, "bufferViews": vistas, "materials": j0["materials"], "textures": j0["textures"], "images": imgs,
+          "samplers": j0["samplers"], "buffers": [{"byteLength": len(binb) + (-len(binb)) % 4}], "extensionsUsed": j0.get("extensionsUsed", [])}
+    js = json.dumps(gl, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    binb.extend(b"\0" * (-len(binb) % 4))
+    with open(ruta, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(js) + len(binb)) + struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(binb), b"BIN\0") + binb)
+    print("GLB", ruta, os.path.getsize(ruta))
+
+
+def exportar(carpeta):
+    """SAB-002_LOD0/1/2.glb in carpeta, for sab002_juego.py; and its walk plan, src/modules/lengai/data/sab002-plano.ts."""
+    os.makedirs(carpeta, exist_ok=True)
+    fuente = _leer_glb(LOD_BERON)
+    mallas = {g: ci.levantar(g) for g in ci.GRUPOS}
+    for g, m in mallas.items():
+        print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+    for L in range(3):
+        _escribir(os.path.join(carpeta, f"SAB-002_LOD{L}.glb"), [(f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L))) for g, m in mallas.items()], fuente)
+    tmp = os.path.join(carpeta, "plano.ts")
+    ci.escribir_plano(tmp, mallas.values())
+    texto = open(tmp, encoding="utf8").read()
+    texto = texto.replace("tools/blender/centro_intelectual.py", "tools/blender/sab002.py").replace("PLANO_ESCUELA", "PLANO_SAB002_MODELO").replace("GRUPOS_ESCUELA", "GRUPOS_SAB002")
+    with open(os.path.join(REPO, "src", "modules", "lengai", "data", "sab002-plano.ts"), "w", encoding="utf8", newline="\n") as f:
+        f.write(texto)
+
+
 if __name__ == "__main__":
     modo, *resto = sys.argv[sys.argv.index("--") + 1:]
     escena()
@@ -276,3 +403,5 @@ if __name__ == "__main__":
                 vista_concepto(ruta)
                 comparar(os.path.join(salida, "cmp-concepto.jpg"), CONCEPTO, [((0, 0, 1536, 1024), ruta)], 620)
             print("VISTA", v, flush=True)
+    elif modo == "exportar":
+        exportar(resto[0])

@@ -2560,6 +2560,8 @@ def build_tee(body, W, co, bvh, P):
                 q = smoothstep(1.42, 1.30, p.z) * (1 - 0.75 * smoothstep(cuff + 0.06, cuff + 0.02, p.z)) * t.get("sleeveEase", 1.0)
                 q *= 1 + 0.35 * t.get("crease", 1) * math.sin(p.z * 95 + 2.5 * o.y) * smoothstep(0.16, 0.04, abs(p.z - 1.12))
             v.co = p + o * (0.007 * q + 0.0015 * q * math.sin(math.atan2(o.y, o.x) * 5 + p.z * 60))
+            if t.get("sleevePuff") and cuff >= 1.1 and p.z >= cuff - 0.004:      # a puffed short sleeve: full in the middle, gathered at the cuff
+                v.co += o * t["sleevePuff"] * math.sin(math.pi * min(max((1.42 - p.z) / (1.42 - cuff + 0.004), 0.0), 1.0)) ** 0.8
     if t.get("straightSleeve"):
         # a tailored sleeve: an even tube from under the shoulder to the cuff, without the arm's muscles
         zs = np.arange(cuff, 1.40, 0.02)
@@ -5757,7 +5759,7 @@ PERSONAS = {
                      lashW=0.0026, lashOut=0.20, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x5a1630, lipAlpha=0.95, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black braids gathered into a big high bun with a gold band; loose braids hang beside the face and behind
                      hair="corto", hairColor=0x0e0d16, hairRough=0.70, short=dict(top=0.008, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
-                     bands=[dict(at=(0.0, 0.0, 1.455), R=0.066, r=0.009, color=0xc9a23e), dict(at=(0.0, -0.015, 1.000), R=0.152, r=0.010, color=0x4a2260, ky=0.93, kz=3.0), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],
+                     bands=[dict(at=(0.0, 0.0, 1.455), R=0.066, r=0.009, color=0xc9a23e), dict(at=(0.0, -0.015, 1.000), R=0.152, r=0.010, color=0x4a2260, ky=0.93, kz=3.0), dict(at=(0.100, -0.126, 1.000), R=0.013, r=0.015, color=0x4a2260, kz=1.2, joint="Hips"), dict(at=(0.100, -0.146, 0.990), R=0.015, r=0.0035, color=0xc9a23e, axis=(0, 1, 0), joint="Hips"), dict(at=(0.0, 0.035, 1.752), R=0.050, r=0.008, color=0xc9a23e, joint="Head")],
                      bun=dict(at=(0.0, 0.035, 1.756), rope=0.018, twists=9, coils=((0.072, 0.0), (0.056, 0.028), (0.036, 0.054), (0.012, 0.070))),
                      braids=[dict(top=(sx * 0.066, -0.060, 1.720), end=(sx * 0.084, -0.072, 1.480), r=0.0064, turns=9, n=60, bow=0.004, bowDir=(sx, 0, 0), joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
                             + [dict(top=(sx * 0.050, 0.075, 1.690), end=(sx * 0.060, 0.085, 1.470), r=0.0064, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
@@ -5765,7 +5767,7 @@ PERSONAS = {
                + [dict(top=(sx * 0.018, 0.090, 1.680), end=(sx * 0.022, 0.100, 1.450), r=0.0064, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)],
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
-                     tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.370, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=2.0,
+                     tee=dict(color=0xf0ece4, rough=0.90, neckFront=1.370, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeveEase=1.1, sleevePuff=0.022,
                               waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.070, point=0.0, button=0xb08a3a)),
                      shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.130, notch=0.0), boots=dict(color=0x1c1626, sole=0xb08a3a, top=0.340, soleH=0.022, heel=0.0, heelW=0.043, heelColor=0x1c1626),
         strips=[dict(path=[(0.060, -0.150, 1.000), (0.075, -0.160, 0.850), (0.085, -0.152, 0.640)], w=0.070, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips"),

@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 27 vueltas)
+## Exterior (`tools/blender/sab006.py`, 28 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -54,7 +54,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   de la lámina hace una ese pegada a la manzana.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
   lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
-  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás.
+  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás. Los de los dos árboles
+  de delante van altos por el frente y los lados (vuelta 28, `cae = -0.15` donde `sin(a) < 0.3`): la copa queda
+  despegada de su terraza alta y se ven el tronco, las ramas que la llevan y la cúpula pequeña, como en la principal
+  y la frontal; por detrás siguen colgando.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.

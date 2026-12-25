@@ -5548,10 +5548,22 @@ PERSONAS = {
                 dict(path=[(0.026, -0.109, 1.728), (0.030, -0.119, 1.694), (0.034, -0.122, 1.660)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(0.048, -0.100, 1.728), (0.053, -0.107, 1.697), (0.058, -0.108, 1.666)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(0.064, -0.092, 1.728), (0.068, -0.097, 1.689), (0.072, -0.096, 1.650)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
-                dict(path=[(-0.083, -0.030, 1.700), (-0.090, -0.036, 1.630), (-0.086, -0.044, 1.555)], w=0.026, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.074, -0.062, 1.700), (-0.080, -0.074, 1.640), (-0.076, -0.080, 1.585)], w=0.016, color=0x121012, taper=True, across=(0.5, 1, 0), fold=0.002, joint="Head"),
-                dict(path=[(0.083, -0.030, 1.700), (0.090, -0.036, 1.630), (0.086, -0.044, 1.555)], w=0.026, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.074, -0.062, 1.700), (0.080, -0.074, 1.640), (0.076, -0.080, 1.585)], w=0.016, color=0x121012, taper=True, across=(0.5, 1, 0), fold=0.002, joint="Head"),   # (locks of hair over the forehead and the ears, from under the beanie)
+                dict(path=[(-0.074, -0.070, 1.705), (-0.084, -0.074, 1.645), (-0.076, -0.078, 1.585)], w=0.0085, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.078, -0.054, 1.705), (-0.088, -0.055, 1.633), (-0.084, -0.056, 1.560)], w=0.0085, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.082, -0.038, 1.705), (-0.092, -0.042, 1.620), (-0.088, -0.046, 1.535)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, -0.022, 1.705), (-0.094, -0.023, 1.610), (-0.086, -0.024, 1.515)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, -0.006, 1.705), (-0.094, -0.010, 1.615), (-0.090, -0.014, 1.525)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.010, 1.705), (-0.094, 0.009, 1.605), (-0.090, 0.008, 1.505)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.026, 1.705), (-0.094, 0.022, 1.613), (-0.086, 0.018, 1.520)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.042, 1.705), (-0.094, 0.041, 1.603), (-0.090, 0.040, 1.500)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.074, -0.070, 1.705), (0.084, -0.074, 1.645), (0.076, -0.078, 1.585)], w=0.0085, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.078, -0.054, 1.705), (0.088, -0.055, 1.633), (0.084, -0.056, 1.560)], w=0.0085, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.082, -0.038, 1.705), (0.092, -0.042, 1.620), (0.088, -0.046, 1.535)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, -0.022, 1.705), (0.094, -0.023, 1.610), (0.086, -0.024, 1.515)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, -0.006, 1.705), (0.094, -0.010, 1.615), (0.090, -0.014, 1.525)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.505)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.520)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.500)], w=0.0085, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.160, 0.140, 0.800)], w=0.050, color=0x6a1c2c, color2=0xc89a48, tassels=4, tassel=0x8a2430),
                          dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
@@ -5657,8 +5669,8 @@ PERSONAS = {
                      braids=[dict(top=(sx * 0.072, -0.085, 1.690), end=(sx * 0.085, -0.110, 1.330), r=0.0055, turns=14, n=90, bow=0.006, bowDir=(sx, -0.4, 0), joint="Head", tie=0x2a8a8a, m=6) for sx in (-1, 1)],
                      charms={1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0170, 0x8a7440)], -1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0170, 0x8a7440)]}, crow=0.0, blush=0.16, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.0, foldOut=0.014, bodyDecimate=0,
                      # long wavy black hair parted in the middle, falling over the shoulders and the chest
-                     hair="largo", hairColor=0x4a2468, hairRough=0.62, short=dict(top=0.016, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
-                     wavy=dict(amp=0.0180, wave=0.090, rows=18, strands=13, strandsUnder=8, clump=0.0195, w=0.0042, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack"),
+                     bun=dict(at=(0.0, -0.014, 1.738), rope=0.0080, twists=20, ky=1.06, tilt=-0.30, coils=((0.070, 0.0),)), hair="largo", hairColor=0x4a2468, hairRough=0.62, short=dict(top=0.016, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
+                     wavy=dict(amp=0.0230, wave=0.090, rows=18, strands=13, strandsUnder=8, clump=0.0240, w=0.0050, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack"),
                                locks=dict(rightFront=15, rightSide=14, rightBack=30, leftFront=15, leftSide=14, leftBack=30),
                                 # (her right front lock crosses the edge of the brow and comes down over the cheekbone before it falls)
                                 rightFront=[[(24, -88, 1718), (-3, -112, 1716), (-35, -106, 1694), (-56, -100, 1668), (-64, -106, 1645), (-66, -108, 1620), (-72, -96, 1595), (-86, -66, 1545), (-104, -85, 1450), (-112, -105, 1360), (-112, -112, 1270)],
@@ -6077,7 +6089,7 @@ def make(pid):
                         ph = b.get("twists", 9) * an + math.pi * k + li
                         rr = R_ + b.get("rope", 0.010) * 0.6 * math.cos(ph)
                         up = dz + b.get("rope", 0.010) * 0.6 * math.sin(ph)
-                        pts.append(c0 + (Vector((rr * math.cos(an), up, rr * math.sin(an))) if b.get("back") else Vector((rr * math.cos(an), rr * math.sin(an), up))))
+                        pts.append(c0 + (Vector((rr * math.cos(an), up, rr * math.sin(an))) if b.get("back") else Vector((rr * math.cos(an), rr * math.sin(an) * b.get("ky", 1.0), up + b.get("tilt", 0.0) * rr * math.sin(an)))))
                     parts.append(tube_mesh(f"mono{li}-{k}", pts, b.get("rope", 0.010) * 0.78, P.get("hairColor", 0x1a1412), "Head", m=6, rough=0.6))
     if P.get("bun") and not P["bun"].get("coils"):
         b = P["bun"]

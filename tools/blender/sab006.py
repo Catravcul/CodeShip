@@ -990,8 +990,9 @@ def hojas_solares(m):
         tubo(m, [pie - Z * 2.5, pie, nudo], 0.95, ORO, 7, False, ORO_C)
         for base, punta, ancho in hojas:
             ctrl = nudo.lerp(base, 0.45) + Vector((-e * 3.5, 0, 1.5 if base.z > nudo.z + 6 else -1.0))
-            # (the hero view: a stout gold stalk that opens like a trumpet where the leaf begins)
-            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.85 - 0.35 * t + 0.6 * t ** 8, ORO, 6, False, ORO_C)
+            # (the hero view: a stout gold stalk that swells just before the leaf; it ends no wider than the leaf's
+            # own start, half a metre: opened to its very end, its flat cap showed as a gold disc 2.2 m across)
+            tubo(m, bezier(nudo, ctrl, base, 14), lambda t: 0.85 - 0.4 * t + 0.24 * math.exp(-(((t - 0.84) / 0.08) ** 2)), ORO, 6, False, ORO_C)
             hoja_solar(m, base, punta, ancho)
 
 

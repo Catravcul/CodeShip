@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 31 vueltas)
+## Exterior (`tools/blender/sab006.py`, 32 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -308,7 +308,7 @@ semiejes del lago: unido al claro el 97,3 % (antes 96,6 %); por sectores de 45°
 sur queda en el 89 % y el sureste en el 85 %: lo que cierra ahí son las piedras del borde y las de las cuatro
 represas, que la lámina dibuja juntas.
 
-## Lo que encontró el revisor en la decimocuarta tanda (por corregir)
+## Lo que encontró el revisor en la decimocuarta tanda (corregido en la decimoquinta)
 
 - Exterior, hojas solares: el tallo nuevo se abre en trompeta (`0.85 - 0.35 * t + 0.6 * t ** 8`) hasta 1,1 m de radio
   justo donde empieza la hoja, que allí mide unos 0,54 m de medio ancho (`w(0)` con `ancho` 7). `tubo` cierra el extremo
@@ -317,6 +317,21 @@ represas, que la lámina dibuja juntas.
   estrecharla), y dejar el extremo sin tapa o con más lados.
 - Comprobado sin Blender: el 96,8 % de la orilla libre del estanque (entre 1 y 1,6 semiejes) está unido al claro; el
   tramo sur-sureste pasa del 71 % al 95 %.
+
+Hecho en la decimoquinta tanda (vuelta 32 del exterior): el tallo se hincha un poco antes de la hoja y acaba en 0,45 m de
+radio, menos que el medio ancho del arranque de la hoja. `CHOQUES 0`.
+
+## Salas, vuelta 23 (decimoquinta tanda)
+
+- El acero de las láminas es plata claro y sus frentes casi blancos; el del modelo salía gris medio. `ACERO_C` y
+  `ACERO_M` suben a (0,77, 0,79, 0,84) y (0,94, 0,95, 0,98): cambia el tono de las once salas.
+- Estanterías (`estante`): postes de 8 cm y baldas de 6 cm, recios como en los alzados. Ollas con tapa, pomo y asas.
+- Cocina, alzado A: dos fogones (`fogon`) con un horno de cristal oscuro encendido en cada frente y sus mandos, un mueble
+  estrecho entre los dos, seis ollas recias y campanas altas con faldón, cuello y doble tubo (`campana(..., tubos=2)`).
+- Laboratorio, alzado A: la pantalla grande queda de pie sobre su banco, en el marco del banco (colgada de la pared
+  flotaba detrás, como la del invernadero); la primera estantería lleva ollas, botes y vidrio, y la tercera es más baja.
+- Queda: en el laboratorio, la planta y la isométrica dibujan tres neveras juntas en A y una vitrina verde en B, y los
+  alzados (que mandan por ser más ricos) una nevera doble y bancos de máquinas.
 
 ## Órdenes
 

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { ESPECIES, sembrar, subceldaDe, troncoEn } from "./flora";
+import { ESPECIES, sembrar, subceldaDe, tapaVista, troncoEn } from "./flora";
 import { leerHorneado } from "./horneado";
 import { hidro } from "./relieve";
 
@@ -15,6 +15,21 @@ const a = sembrar(h, (x, z, s) => H.agua(x, z, s));
 const de = (id: string): number => ESPECIES.findIndex((e) => e.id === id);
 
 describe("la flora de la sabana (lámina 03)", () => {
+  it("un tronco justo delante tapa la vista; detrás de ella o lejos, no", () => {
+    // A baobab standing alone (no other tree within 80 m).
+    const todos = Array.from({ length: a.n }, (_, i) => i);
+    const b = todos.find((i) => a.especie[i] === de("baobab") && !todos.some((j) => j !== i && Math.hypot(a.x[j]! - a.x[i]!, a.z[j]! - a.z[i]!) < 80))!;
+    expect(b).toBeDefined();
+    const x = a.x[b]!;
+    const z = a.z[b]!;
+    const r = ESPECIES[de("baobab")]!.tronco * a.alto[b]!;
+    // Looking north: its bark 6 m ahead; the same, seeing only 3 m; and with it 6 m behind her.
+    expect(tapaVista(a, x, z + r + 6, x, z - 500, 16)).toBe(true);
+    expect(tapaVista(a, x, z + r + 6, x, z - 500, 3)).toBe(false);
+    expect(tapaVista(a, x, z - r - 6, x, z - 500, 16)).toBe(false);
+    // And beside the way, clear of her shoulders.
+    expect(tapaVista(a, x + r + 3, z + r + 6, x + r + 3, z - 500, 16)).toBe(false);
+  });
   it("siembra decenas de miles de árboles, siempre los mismos", () => {
     expect(a.n).toBeGreaterThan(15000);
     expect(a.n).toBeLessThan(60000);

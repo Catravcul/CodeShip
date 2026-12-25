@@ -125,6 +125,33 @@ export function subceldaDe(a: Arboles, x: number, z: number, medio = SAB_MAP.med
   return c < 0 || f < 0 || c >= a.lado || f >= a.lado ? -1 : f * a.lado + c;
 }
 
+/**
+ * A trunk stands in the first `m` metres of the way from a point towards another (in a corridor a little wider than
+ * she is): looking that way, it would fill the view.
+ */
+export function tapaVista(a: Arboles, x: number, z: number, hx: number, hz: number, m: number): boolean {
+  const d = Math.hypot(hx - x, hz - z) || 1;
+  const ux = (hx - x) / d;
+  const uz = (hz - z) / d;
+  const vistas = new Set<number>();
+  for (const s of [0, m / 2, m])
+    for (let dz = -1; dz <= 1; dz++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const k = subceldaDe(a, x + ux * s + dx * 11, z + uz * s + dz * 11);
+        if (k < 0 || vistas.has(k)) continue;
+        vistas.add(k);
+        for (let i = a.inicio[k]!; i < a.inicio[k + 1]!; i++) {
+          const r = ESPECIES[a.especie[i]!]!.tronco * a.alto[i]!;
+          if (r <= 0) continue;
+          const px = a.x[i]! - x;
+          const pz = a.z[i]! - z;
+          const t = px * ux + pz * uz;
+          if (t > -r && t < m + r && Math.abs(px * uz - pz * ux) < r + 1.2) return true;
+        }
+      }
+  return false;
+}
+
 /** A trunk stands at this point (a wall to her): the tree's index, or −1. */
 export function troncoEn(a: Arboles, x: number, z: number): number {
   for (let dz = -1; dz <= 1; dz++)

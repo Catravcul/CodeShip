@@ -4,6 +4,27 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
+
+Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C10: lo de abajo no las presupone.
+
+- [ ] CN1. Catálogo de edificios con los 26 códigos SAB del maestro (Sabana §05): los que aún no existen, como fichas
+  vacías con su zona (A–F) y su papel RTS / mundo abierto, para que el catálogo `?edificios` y el Mapa los listen.
+- [ ] CN2. BIO-001, el Comandante del Agua (bio-001.md): modelo colosal según la referencia V0.9 y las plantillas 01–24
+  cuando lleguen; su sitio en el mapa (lámina 06: E2, lámina 11: cuenca central, sin decidir, SM5).
+- [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,
+  sin reactor propio, forma según su función (en SAB-007, atrio de agua hasta una copa líquida con lluvia y arcoíris).
+- [ ] CN4. Lectura RTS de cada edificio desde arriba (Sabana §16): silueta, planta, elemento protagonista y emblema
+  grande visible a zoom de juego. Comprobar los ya hechos con una vista cenital.
+- [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
+  sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
+- [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),
+  ya en SM4b; corredores ecológicos con paso bajo las conexiones elevadas (Sabana §21).
+- [ ] CN7. Iluminación de los edificios sin fuego abierto (Sabana §03): revisar velas, antorchas u hogueras en los
+  edificios-árbol de la Sabana.
+- [ ] CN8. Siguientes edificios en el orden del maestro: SAB-007 Agricultura Vertical (concepto V1.0 aprobado, §18),
+  SAB-008 Cultivo Celular (§19, fábrica subterránea solo en la zona D), SAB-009 Biofabricación. Uno por hilo.
+
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 
 - [x] SM1. Primera tanda: relieve horneado, agua, cielo con nubes, flora, estaciones, barrera, Mapa y registro en lugar de la del Serengeti.

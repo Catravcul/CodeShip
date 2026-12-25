@@ -6,6 +6,9 @@
 > realismo para las simulaciones, a cambio el interior no se renderiza desde fuera y el exterior no se renderiza desde
 > dentro […] debe haber una puerta para entrar en el edificio y una salida además del mapa».
 
+Su base escrita es el maestro de la Sabana V4.8, §20–§22 ([../canon/sabana.md](../canon/sabana.md)): escala, coordenadas,
+relieve, emplazamientos, FAU-001–022 y producción 3D. Lo que choque, en [../canon/contradicciones.md](../canon/contradicciones.md).
+
 El diseño es el dossier **SAB-MAP-001 V1.0** de Berón (carpeta `sabana-modelo-3d`, láminas 05 a 13): un mapa nuestro de
 8 × 8 km, no un lugar real. En el mapa del mundo es el escenario `sabana` («La Sabana (Santuario 01)»), que antes abría
 la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y el dragón) sigue igual.

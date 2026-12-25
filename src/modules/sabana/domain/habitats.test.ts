@@ -1,4 +1,10 @@
+// @ts-expect-error: node's fs, in a test only (the project has no @types/node)
+import { readFileSync } from "node:fs";
+// @ts-expect-error: node's zlib, in a test only
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { ESPECIES, sembrar } from "./flora";
+import { leerHorneado } from "./horneado";
 import { dondeFuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS, ESTACIONES_SABANA } from "../data/sab-map";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "../data/fauna";
@@ -53,6 +59,16 @@ describe("los hábitats de la sabana nueva", () => {
     }
     const croc = habitatDe("cocodrilo-nilo")!;
     expect(Math.abs(Math.min(...H.cuerpos.map((c) => H.sdf(c, croc.x, croc.z))))).toBeLessThan(12);
+  });
+
+  it("las jirafas viven entre acacias (lo que ramonean)", () => {
+    const crudo = gunzipSync(readFileSync("public/modelos/sabana-relieve.bin.gz"));
+    const a = sembrar(leerHorneado(crudo.buffer.slice(crudo.byteOffset, crudo.byteOffset + crudo.byteLength) as ArrayBuffer), (x, z, s) => H.agua(x, z, s));
+    const acacia = ESPECIES.findIndex((e) => e.id === "acacia");
+    const j = habitatDe("jirafa")!;
+    let n = 0;
+    for (let i = 0; i < a.n; i++) if (a.especie[i] === acacia && Math.hypot(a.x[i]! - j.x, a.z[i]! - j.z) < 150) n++;
+    expect(n).toBeGreaterThanOrEqual(30);
   });
 
   it("el elefante y el búfalo tienen agua cerca (beben cada día)", () => {

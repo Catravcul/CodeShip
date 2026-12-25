@@ -151,11 +151,11 @@ export const HABITATS: readonly Habitat[] = [
   de("jirafa", {
     codigo: "FAU-008",
     nombre: "El arbolado del centro-este",
-    desc: "Las acacias entre el lago y los humedales: la madre, su cría y un joven ramonean las copas",
-    x: 1450,
-    z: -250,
+    desc: "El bosque de acacias al este del lago: la madre, su cría y un joven ramonean las copas",
+    x: 1200,
+    z: 100,
     manada: "el grupo del arbolado",
-    padreEn: { x: 1500, z: -100, ruta: { r: 200, vueltaMin: 35 } },
+    padreEn: { x: 1250, z: 150, ruta: { r: 200, vueltaMin: 35 } },
   }),
   de("bufalo-cafre", {
     codigo: "FAU-010",

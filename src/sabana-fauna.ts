@@ -50,6 +50,8 @@ export interface MundoFauna {
   /** The water's top at a point this season, or undefined. */
   agua(x: number, z: number): number | undefined;
   pend(x: number, z: number): number;
+  /** A tree's trunk stands at this point: they go round it. */
+  tronco(x: number, z: number): boolean;
   /** From how far a family of a 2.5 m animal is drawn, m (bigger kinds from farther, up to twice; smaller from nearer). */
   readonly alcance: number;
 }
@@ -76,6 +78,7 @@ export class FaunaSabana {
 
   /** Can its kind be at this point, this season? */
   puede(sp: string, x: number, z: number): boolean {
+    if (this.o.tronco(x, z)) return false;
     const s = this.o.suelo(x, z);
     const w = this.o.agua(x, z);
     return puedeEstar(sp, { hondo: w === undefined ? undefined : w - s, pend: this.o.pend(x, z), claro: enClaro(x, z) });

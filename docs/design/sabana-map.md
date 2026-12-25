@@ -39,6 +39,8 @@ la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y
 | Cielo | `adapters/three/sabana-cielo.ts` | Bóveda con el sol, la calima y las nubes; `DayNight` pone la luz, las estrellas y la luna |
 | Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; mallas cerca (un dibujo por especie), siluetas de punto lejos (un dibujo para todas), hierba que acompaña a la cámara y sombra de cada copa en una textura |
 | Edificios | `domain/edificios.ts`, `adapters/three/sabana-hitos.ts` | El plano y las puertas de SAB-002 en su sitio; hitos en los sitios reservados |
+| Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
+| Detalle | `adapters/three/sabana-detalle.ts` | Bloques de granito en los kopjes, carrizos en las orillas (una malla por cuerpo de agua) y bruma en la cascada |
 | Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
 
 **Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
@@ -66,6 +68,41 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
 - Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
   allí, marcar `hecho` en `EMPLAZAMIENTOS` y sus puertas en `domain/edificios.ts`.
 
+## Fauna y hábitats
+
+> Berón, 2026-12-25: «además del mapa que permite movimiento directo a muchos lugares del mapa y el mapa de fauna».
+
+La lámina 04 del dossier («Hábitats y corredores», provisional) reparte el mapa: leones junto a las mesetas, elefantes
+al norte, jirafas en el arbolado del centro-este, cebras al oeste, ñus y búfalos en el centro, hienas al suroeste y
+cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sitio sobre el relieve de verdad:
+
+| Código | Especie | Dónde |
+| --- | --- | --- |
+| FAU-001 | León | El pie sur del kopje del centro (D3) |
+| FAU-002 | Elefante africano | La orilla de la charca de la llanura (E3); el macho da la vuelta a la charca |
+| FAU-003 | Hipopótamo | Una poza de la orilla este del lago, con agua todo el año (E5) |
+| FAU-004 | Ñu azul | La pradera al sur del lago (E7) |
+| FAU-005 | Cebra de llanura | La pradera del oeste (C6) |
+| FAU-006 | Hiena manchada | La madriguera del suroeste (B7) |
+| FAU-007 | Cocodrilo del Nilo | La orilla de los humedales del sur (G6) |
+| FAU-008 | Jirafa masái | El bosque de acacias al este del lago (F5); el macho ronda alrededor |
+| FAU-010 | Búfalo cafre | La hierba alta del suroeste del lago (D6) |
+| FAU-011 | Guepardo | El llano abierto del sureste (E7) |
+| FAU-013 | Gacela de Thomson | La hierba corta del sur (D7) |
+
+- Las familias son las de la sabana recreada (`lengai/domain/hogares.ts`), nunca copias; los cocodrilos llevan la suya.
+  Una familia por especie, como allí. Los sitios son nuestros: el dossier no fija posiciones.
+- Las pruebas (`habitats.test.ts`) guardan que cada hogar esté dentro de la barrera, a más de 250 m del claro de
+  cualquier edificio, en suelo donde su especie puede estar en las dos estaciones (el hipopótamo, con metro y medio de
+  agua en la seca), los cazadores a más de 400 m de sus presas y las jirafas entre acacias.
+- Cada familia se dibuja al acercarse (de 360 m una gacela a 1 200 m un elefante; menos en móvil) y se suelta al
+  alejarse. Los animales rodean los troncos y no entran en el agua, en los cantiles ni en los claros de los edificios.
+- En el juego: botón y ventana de **Fauna** (quién está dónde, «Ir» y «Seguir») y la categoría «Fauna» del Mapa. Los
+  tratos con las personas son los de la sabana del Serengeti (la elefanta con su cría avisa y carga).
+- **Faltan** (sin ficha en la librería de morfología): rinocerontes (FAU-009), leopardos (012), babuinos (014), aves
+  (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y
+  avestruces (022). La guarda de fauna no deja poner un animal sin forma ni conducta.
+
 ## Barrera
 
 La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de esquinas redondas de 3,76 km de medio lado
@@ -77,6 +114,10 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
    los árboles, follaje con claros y bordes rotos, agua turbia en los humedales y verde más natural en las lluvias.
    Comprobado en vivo: salir nadando del lago, cruzar el río, el tronco del baobab como pared, la barrera, la puerta y
    las salas; 30 fps en un portátil con gráfica integrada (Intel HD 620).
+
+2. **2026-12-25, segunda**: la fauna en sus hábitats con su ventana; bloques de granito en los kopjes, carrizos en los
+   humedales y en el lago, espuma y bruma al pie de la cascada, y el agua menos lechosa vista de lado. El Mapa ya no deja
+   a Doménica con un tronco delante de la cara.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

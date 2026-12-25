@@ -102,7 +102,7 @@ export const EMPLAZAMIENTOS: readonly Emplazamiento[] = [
 ];
 export const emplazamiento = (id: string): Emplazamiento | undefined => EMPLAZAMIENTOS.find((e) => e.id === id);
 
-/** The habitats of the dossier (FAU-001 … 022), by group; their fauna comes in a later round. */
+/** The habitats of the dossier (FAU-001 … 022), by group; where each family lives: domain/habitats.ts. */
 export const HABITATS_SAB_MAP: readonly { readonly codigos: string; readonly quienes: string; readonly que: string }[] = [
   { codigos: "FAU-001, 006, 012, 021", quienes: "Leones, hienas, leopardos y licaones", que: "refugios, madrigueras, árboles y corredores" },
   { codigos: "FAU-002, 009, 010", quienes: "Elefantes, rinocerontes y búfalos", que: "pastos, sombra, barro, agua y pasos amplios" },

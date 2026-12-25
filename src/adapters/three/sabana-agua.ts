@@ -12,7 +12,7 @@ import { glslAltura, type TexturasSabana } from "./sabana-terreno";
  * nivel en la estación seca la orilla se retira sola y salen las playas.
  */
 /** How far round the waterfall's foot its foam reaches, m. */
-export const CASCADA_ESPUMA_M = 22;
+export const CASCADA_ESPUMA_M = 16;
 
 export class AguaSabana {
   readonly mesh: THREE.Mesh;
@@ -235,10 +235,12 @@ export class AguaSabana {
             // Where the waterfall lands: churned white, in rings going out and breaking up.
             float dp = distance(vW.xz, uPoza);
             if (dp < ${CASCADA_ESPUMA_M.toFixed(1)}) {
-              float e = texture2D(uRuido, vW.xz / 9.0 + vec2(uT * 0.05, -uT * 0.03)).r;
-              float espuma = smoothstep(${CASCADA_ESPUMA_M.toFixed(1)}, 3.0, dp) * smoothstep(0.25, 0.75, e + 0.35 * sin(dp * 0.9 - uT * 2.2) + 0.5 * smoothstep(9.0, 2.0, dp));
-              c = mix(c, vec3(0.9, 0.93, 0.94) * uLuz, espuma * 0.9);
-              a = max(a, espuma * 0.9 * vBorde.y);
+              float e = texture2D(uRuido, vW.xz / 5.0 + vec2(uT * 0.05, -uT * 0.03)).r;
+              float cae = smoothstep(${CASCADA_ESPUMA_M.toFixed(1)}, 2.0, dp);
+              // Solid white where it lands; farther out, only torn streaks drifting away.
+              float espuma = cae * sqrt(cae) * smoothstep(0.5, 0.8, e * 0.8 + 0.2 * sin(dp * 1.3 - uT * 2.2) + 0.6 * smoothstep(7.0, 1.5, dp));
+              c = mix(c, vec3(0.88, 0.91, 0.92) * uLuz, espuma * 0.85);
+              a = max(a, espuma * 0.85 * vBorde.y);
             }
           }
           gl_FragColor = vec4(c, a);

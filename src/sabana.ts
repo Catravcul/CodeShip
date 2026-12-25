@@ -153,6 +153,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     suelo,
     agua: aguaEn,
     pend: (x, z) => pendienteEn(H, x, z),
+    tronco: (x, z) => troncoEn(arb, x, z) >= 0,
     alcance: movil ? 380 : 600,
   });
   scene.add(fauna.root);

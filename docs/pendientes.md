@@ -22,6 +22,9 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   ya en SM4b; corredores ecológicos con paso bajo las conexiones elevadas (Sabana §21).
 - [ ] CN7. Iluminación de los edificios sin fuego abierto (Sabana §03): revisar velas, antorchas u hogueras en los
   edificios-árbol de la Sabana.
+- [ ] CN9. Macrocosmos: cuando Berón apruebe la propuesta de [decisiones.md](canon/decisiones.md), añadir `profesion` e
+  `inclinacion` (cuerpo/invocación) a las unidades de `data/ejercito.ts`, con pruebas, y que el cuerpo a cuerpo gaste
+  energía como los hechizos.
 - [ ] CN8. Siguientes edificios en el orden del maestro: SAB-007 Agricultura Vertical (concepto V1.0 aprobado, §18),
   SAB-008 Cultivo Celular (§19, fábrica subterránea solo en la zona D), SAB-009 Biofabricación. Uno por hilo.
 

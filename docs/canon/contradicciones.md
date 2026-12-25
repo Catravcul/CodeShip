@@ -5,16 +5,16 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 
 ## RTS (macrocosmos, [../design/macrocosmos.md](../design/macrocosmos.md), `src/modules/macrocosmos/`)
 
-- [ ] **C1. Hechizos o combate físico.** Construido: los guerreros se lanzan hechizos («soplos amistosos») que gastan
+- [x] **C1. Hechizos o combate físico.** *Decidido 2026-12-25 ([D-C1](decisiones.md)): el cuerpo a cuerpo también es hechicería (modificar órganos, células y átomos); dos inclinaciones, cuerpo e invocación.* Construido: los guerreros se lanzan hechizos («soplos amistosos») que gastan
   energía; los fuertes gastan la solidez de los edificios. Sabana §09: «combate físico sin armas, con resistencia,
   fuerza, agilidad, equilibrio, concentración y cooperación». ¿Se cambian los hechizos por combate físico, conviven los
   dos o los hechizos son la forma «física» de los poderes?
-- [ ] **C2. Quiénes son las unidades.** Construido: cinco niveles por tipo de ser (fauna en forma humana, maestros,
+- [x] **C2. Quiénes son las unidades.** *Decidido en parte 2026-12-25 ([D-C2](decisiones.md)): las unidades combinan ambas inclinaciones; la combinación de nivel, profesión e inclinación es una propuesta nuestra pendiente de Berón.* Construido: cinco niveles por tipo de ser (fauna en forma humana, maestros,
   emblemas, guardián con su barrera, héroes como el Wendigo). Sabana §09: unidades por profesión (constructores,
   agricultores, científicos, ingenieros, guerreros, estrategas, médicos, exploradores, pilotos, especialistas en
   simbiosis), «ciudadanos participantes, no seres creados instantáneamente»; héroes físicos, científicos, ingenieros y
   simbióticos. ¿Las profesiones sustituyen a los cinco niveles, o los niveles son el rango y la profesión el oficio?
-- [ ] **C3. Recursos.** Construido: energía, materiales y sustento (el tope del ejército). Sabana §07: biomasa, materia
+- [x] **C3. Recursos.** *Decidido 2026-12-25 ([D-C3](decisiones.md)): los cinco del maestro, con el agua como sistema secundario y la población subida por las Residencias. Hecho en el juego (`src/modules/macrocosmos/`).* Construido: energía, materiales y sustento (el tope del ejército). Sabana §07: biomasa, materia
   técnica, energía, alimentos y conocimiento, con el agua como sistema secundario; el tope de población lo suben las
   Residencias (SAB-004), como las granjas.
 - [ ] **C4. Edificios del RTS.** Construido: las estructuras salen de las salas del edificio del santuario 8 (Casa
@@ -27,12 +27,12 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 
 ## Santuarios
 
-- [ ] **C6. Cuántos santuarios y de qué.** CodeShip: 1 terrestre, 2 acuático, 3 aéreo, 4 subterráneo, 5 nucleico,
+- [x] **C6. Cuántos santuarios y de qué.** *Decidido 2026-12-25 ([D-C6](decisiones.md)): orden Tierra → Agua → Aire → Fuego → Núcleo, luego Espacio y Sol (números provisionales); puede haber más de un santuario por elemento y aún no se sabe cuántos; la historia de Doménica fija su propio orden.* CodeShip: 1 terrestre, 2 acuático, 3 aéreo, 4 subterráneo, 5 nucleico,
   6 espacial y el 8 (Casa Santuario). Universo §08: Tierra, Agua, Aire y Fuego (Fuego = oasis subterráneos y ambientes
   geotérmicos, con humanos normales); Espacio solo como horizonte, «no se fija como quinta civilización aprobada». Sabana
   §01, en cambio, sí pone Espacio (hábitats orbitales) en la lista. ¿El 4 subterráneo es Fuego? ¿Qué son el 5 nucleico,
   el 6 espacial y el 8 dentro del canon?
-- [ ] **C7. El santuario 1 no es solo Tierra.** CodeShip: el 1 tiene la sabana, la selva amazónica y el glaciar del mar de
+- [x] **C7. El santuario 1 no es solo Tierra.** *Decidido 2026-12-25 ([D-C7](decisiones.md)): el hielo es Tierra (fue el primer santuario de Tierra); el glaciar sigue en el 1.* CodeShip: el 1 tiene la sabana, la selva amazónica y el glaciar del mar de
   Ross (el santuario de hielo de Cold Sanctuary), y el polo es otro escenario. Universo §08: los santuarios de Tierra son
   Sabana y Amazonia. ¿El glaciar se queda en el 1 o pasa a otro (Agua)?
 

@@ -1,13 +1,13 @@
-import { EDIFICIOS, HEROES, NIVELES, SUSTENTO, edificio, nivel, type Grado, type Nivel } from "../data/ejercito";
+import { AGUA, AVANCES, EDIFICIOS, HEROES, NIVELES, POBLACION, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Recurso, type Recursos } from "../data/ejercito";
 
 /**
- * Pure rules of the macrocosmos' army (data/ejercito.ts, docs/design/macrocosmos.md): upkeep, what may be recruited and
- * why not, the friendly war (energy spent, never harm: at 0 one gives up and rests) and the rebuilding after it.
+ * Pure rules of the macrocosmos' army (data/ejercito.ts, docs/design/macrocosmos.md): the five resources and water,
+ * the population cap and its upkeep, what may be recruited and why not, the friendly war (energy spent, never harm: at 0
+ * one gives up and rests) and the rebuilding after it.
  */
 
 export interface Bando {
-  readonly energia: number;
-  readonly materiales: number;
+  readonly recursos: Recursos;
   readonly grado: Grado;
   readonly avance: 0 | 1 | 2 | 3;
   /** Buildings standing (ids; repeated ids are repeated buildings). */
@@ -16,20 +16,49 @@ export interface Bando {
   readonly tropas: Readonly<Partial<Record<Nivel, number>>>;
 }
 
-/** Sustento the side has (its cap, by its buildings, never past the hard cap) and what its army uses. */
-export function sustento(b: Bando): { readonly tope: number; readonly usado: number } {
-  const tope = Math.min(SUSTENTO.tope, b.edificios.reduce((s, id) => s + (edificio(id)?.sustento ?? 0), 0));
-  const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.sustento, 0);
+/** Population the side has (its cap, by its buildings — the Residencias raise it — never past the hard cap) and what its army uses. */
+export function poblacion(b: Bando): { readonly tope: number; readonly usado: number } {
+  const tope = Math.min(POBLACION.tope, b.edificios.reduce((s, id) => s + (edificio(id)?.poblacion ?? 0), 0));
+  const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.poblacion, 0);
   return { tope, usado };
 }
 
-/** The share of energy income it keeps at this sustento used (upkeep). */
+/** The share of resource income it keeps at this population used (upkeep). */
 export function manutencion(usado: number): number {
-  for (const t of SUSTENTO.tramos) if (usado <= t.hasta) return t.ingreso;
-  return SUSTENTO.tramos[SUSTENTO.tramos.length - 1]!.ingreso;
+  for (const t of POBLACION.tramos) if (usado <= t.hasta) return t.ingreso;
+  return POBLACION.tramos[POBLACION.tramos.length - 1]!.ingreso;
 }
 
-export type Motivo = "edificio" | "grado" | "avance" | "tope" | "sustento" | "energia" | "materiales";
+/** Water, the secondary system: what the buildings supply and need, and the share every producer yields (1 = enough). */
+export function agua(edificios: readonly string[]): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
+  let oferta = 0;
+  let demanda = 0;
+  for (const id of edificios) {
+    const a = edificio(id)?.agua ?? 0;
+    if (a > 0) oferta += a;
+    else demanda -= a;
+  }
+  const cubre = demanda === 0 ? 1 : Math.max(AGUA.minimo, Math.min(1, oferta / demanda));
+  return { oferta, demanda, cubre };
+}
+
+/** What the side earns per minute: its producers, times the water they get, times the upkeep of its army. */
+export function ingreso(b: Bando): Recursos {
+  const factor = agua(b.edificios).cubre * manutencion(poblacion(b).usado);
+  const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
+  for (const id of b.edificios) {
+    const p = edificio(id)?.produce;
+    if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor;
+  }
+  return r;
+}
+
+/** The first resource the side lacks for this price, if any. */
+export function falta(r: Recursos, p: Precio): Recurso | undefined {
+  return RECURSOS.find((k) => r[k] < (p[k] ?? 0));
+}
+
+export type Motivo = "edificio" | "grado" | "avance" | "tope" | "poblacion" | Recurso;
 
 /** Whether the side may recruit one of level n now, and if not, the first reason why. */
 export function puedeReclutar(b: Bando, n: Nivel): { readonly ok: true } | { readonly ok: false; readonly motivo: Motivo } {
@@ -40,19 +69,22 @@ export function puedeReclutar(b: Bando, n: Nivel): { readonly ok: true } | { rea
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };
   if (b.grado < grado) return { ok: false, motivo: "grado" };
   if (b.avance < v.avance) return { ok: false, motivo: "avance" };
-  const s = sustento(b);
-  if (s.usado + v.coste.sustento > s.tope) return { ok: false, motivo: "sustento" };
-  const c = coste(b, n);
-  if (b.energia < c.energia) return { ok: false, motivo: "energia" };
-  if (b.materiales < c.materiales) return { ok: false, motivo: "materiales" };
-  return { ok: true };
+  const s = poblacion(b);
+  if (s.usado + v.coste.poblacion > s.tope) return { ok: false, motivo: "poblacion" };
+  const k = falta(b.recursos, coste(b, n));
+  return k ? { ok: false, motivo: k } : { ok: true };
 }
 
-/** What one of level n costs this side now: the first hero costs only its sustento. */
-export function coste(b: Bando, n: Nivel): { readonly energia: number; readonly materiales: number } {
-  const v = nivel(n);
-  if (n === 5 && HEROES.primeroGratis && (b.tropas[5] ?? 0) === 0) return { energia: 0, materiales: 0 };
-  return { energia: v.coste.energia, materiales: v.coste.materiales };
+/** What one of level n costs this side now (resources only): the first hero costs only its population. */
+export function coste(b: Bando, n: Nivel): Precio {
+  const { poblacion: _p, ...precio } = nivel(n).coste;
+  if (n === 5 && HEROES.primeroGratis && (b.tropas[5] ?? 0) === 0) return {};
+  return precio;
+}
+
+/** The next research tier: its price (conocimiento first), or undefined when all three are done. */
+export function siguienteAvance(b: Bando): Precio | undefined {
+  return AVANCES[b.avance];
 }
 
 /** One friendly spell on a warrior: it spends energy (never more than it has); at 0 it gives up, laughing, and rests. */
@@ -73,7 +105,7 @@ export function desgaste(solidez: number, fuerza: number): { readonly solidez: n
 }
 
 /** After a war: every absorbed building becomes a rebuilding mission, at its cost, the main building first. */
-export function reconstruccion(absorbidos: readonly string[]): readonly { readonly id: string; readonly energia: number; readonly materiales: number }[] {
+export function reconstruccion(absorbidos: readonly string[]): readonly { readonly id: string; readonly coste: Precio }[] {
   const orden = (id: string) => (id === "principal" ? 0 : 1 + EDIFICIOS.findIndex((e) => e.id === id));
-  return [...absorbidos].sort((a, b) => orden(a) - orden(b)).map((id) => ({ id, ...edificio(id)!.coste }));
+  return [...absorbidos].sort((a, b) => orden(a) - orden(b)).map((id) => ({ id, coste: edificio(id)!.coste }));
 }

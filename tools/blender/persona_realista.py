@@ -4174,6 +4174,24 @@ def build_boots(body, W, co, bvh, P):
                 fs += [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for k in range(3)]
             if fs:
                 pcs.append(((vs, fs), lace))
+        if b.get("toeCap"):                                      # a metal cap laid over the toe
+            ymin_ = float(foot[:, 1].min())
+            cxs = float(foot[foot[:, 1] < ymin_ + 0.05][:, 0].mean())
+            ys_, xs_ = np.linspace(ymin_ + 0.003, ymin_ + b.get("toeLen", 0.040), 7), np.linspace(-0.036, 0.036, 11)
+            vs, fs, idx = [], [], {}
+            for a_, y_ in enumerate(ys_):
+                for c_, dx in enumerate(xs_):
+                    q = land.ray_cast(Vector((cxs + dx, y_, 0.20)), Vector((0, 0, -1)), 0.3)[0]
+                    if q is not None:
+                        idx[(a_, c_)] = len(vs)
+                        vs.append(q + Vector((0, -0.0010, 0.0040)))
+            for a_ in range(len(ys_) - 1):
+                for c_ in range(len(xs_) - 1):
+                    ks = [(a_, c_), (a_, c_ + 1), (a_ + 1, c_ + 1), (a_ + 1, c_)]
+                    if all(k in idx for k in ks):
+                        fs.append(tuple(idx[k] for k in ks))
+            if fs:
+                pcs.append(((vs, fs), b["toeCap"]))
     if b.get("lift"):
         # a heeled boot: behind the ball of the foot the shoe and its sole rise towards the heel (the ankle and the skeleton stay)
         ymax_, yb_, top_ = float(pts[:, 1].max()), b.get("ball", -0.045), b.get("liftTop", 0.115)
@@ -5587,7 +5605,7 @@ PERSONAS = {
                       irisDeg=33, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, foldOut=0.016, crow=0.0, stubble=0.0, bindi=0xb01c24, braids=[dict(top=(0.0, 0.088, 1.585), end=(0.0, 0.112, 1.470), r=0.0075, turns=5, n=40, bow=0.004, bowDir=(0, 1, 0), joint="Head", tie=0x6a1c2c, m=6)], bands=[dict(at=(0.0, 0.0, 1.478), R=0.070, r=0.019, color=0x6a1c2c, ky=1.05, kz=1.9),
                         dict(at=(0.0, 0.005, 0.985), R=0.150, r=0.026, color=0x1e4a3a, ky=0.74, kz=1.5, joint="Hips"), dict(at=(0.0, 0.076, 1.285), R=0.040, r=0.0035, color=0xc89a48, axis=(0, 1, 0)), dict(at=(0.0, 0.074, 1.285), R=0.011, r=0.011, color=0xc89a48, axis=(0, 1, 0), ky=0.4), dict(at=(0.0, 0.0, 1.478), R=0.086, r=0.0025, color=0xc89a48, ky=1.05), dict(at=(0.0, 0.005, 0.985), R=0.178, r=0.003, color=0xc89a48, ky=0.76, joint="Hips"), dict(at=(-0.105, -0.108, 0.925), R=0.034, r=0.0022, color=0xc89a48, axis=(0.4, 1, 0), kz=1.7, joint="Hips"), dict(at=(-0.060, -0.135, 0.955), R=0.014, r=0.003, color=0xc89a48, axis=(0, 1, 0), joint="Hips")] + [dict(at=(0.054 * math.cos(a_ * math.pi / 4), 0.076, 1.285 + 0.054 * math.sin(a_ * math.pi / 4)), R=0.0045, r=0.0035, color=0xc89a48, axis=(0, 1, 0), ky=0.5) for a_ in range(8)],
                  # the scarf's long end over the left shoulder and down the back, with tassels; the sash's tails at the front
-                 strips=[*[dict(path=[(0.046 * c_, 0.0775, 1.285 + 0.046 * s_), (0.060 * c_, 0.0775, 1.285 + 0.060 * s_), (0.076 * c_, 0.0775, 1.285 + 0.076 * s_)], w=0.0075, color=0xc89a48, taper=True, fold=0.0, across=(-s_, 0, c_)) for c_, s_ in [(math.cos(a_ * math.pi / 4), math.sin(a_ * math.pi / 4)) for a_ in range(8)]], dict(path=[(0.095, -0.117, 0.540), (0.096, -0.119, 0.505), (0.095, -0.115, 0.472)], w=0.020, color=0x9c6c4a, taper=True, joint="ThighLeft"), dict(path=[(-0.100, -0.128, 0.700), (-0.103, -0.131, 0.672), (-0.101, -0.127, 0.648)], w=0.016, color=0x9c6c4a, taper=True, joint="ThighRight"), dict(path=[(-0.068, -0.090, 1.728), (-0.072, -0.095, 1.684), (-0.076, -0.093, 1.640)], w=0.013, color=0x121012, taper=True, fold=0.002, joint="Head"),
+                 strips=[*[dict(path=[(0.046 * c_, 0.0835, 1.285 + 0.046 * s_), (0.060 * c_, 0.0835, 1.285 + 0.060 * s_), (0.076 * c_, 0.0835, 1.285 + 0.076 * s_)], w=0.0075, color=0xc89a48, taper=True, fold=0.0, across=(-s_, 0, c_)) for c_, s_ in [(math.cos(a_ * math.pi / 4), math.sin(a_ * math.pi / 4)) for a_ in range(8)]], dict(path=[(0.095, -0.117, 0.540), (0.096, -0.119, 0.505), (0.095, -0.115, 0.472)], w=0.020, color=0x9c6c4a, taper=True, joint="ThighLeft"), dict(path=[(-0.100, -0.128, 0.700), (-0.103, -0.131, 0.672), (-0.101, -0.127, 0.648)], w=0.016, color=0x9c6c4a, taper=True, joint="ThighRight"), dict(path=[(-0.068, -0.090, 1.728), (-0.072, -0.095, 1.684), (-0.076, -0.093, 1.640)], w=0.013, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(-0.048, -0.101, 1.728), (-0.044, -0.114, 1.695), (-0.040, -0.121, 1.662)], w=0.013, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(-0.028, -0.109, 1.728), (-0.031, -0.119, 1.689), (-0.034, -0.123, 1.650)], w=0.013, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(-0.008, -0.113, 1.728), (-0.003, -0.125, 1.698), (0.002, -0.131, 1.668)], w=0.013, color=0x121012, taper=True, fold=0.002, joint="Head"),
@@ -5602,22 +5620,22 @@ PERSONAS = {
                 dict(path=[(0.026, -0.109, 1.728), (0.030, -0.119, 1.694), (0.034, -0.122, 1.660)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(0.048, -0.100, 1.728), (0.053, -0.107, 1.697), (0.058, -0.108, 1.666)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
                 dict(path=[(0.064, -0.092, 1.728), (0.068, -0.097, 1.689), (0.072, -0.096, 1.650)], w=0.011, color=0x121012, taper=True, fold=0.002, joint="Head"),
-                dict(path=[(-0.074, -0.070, 1.705), (-0.084, -0.074, 1.645), (-0.076, -0.078, 1.613)], w=0.0150, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.078, -0.054, 1.705), (-0.088, -0.055, 1.633), (-0.084, -0.056, 1.588)], w=0.0150, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.082, -0.038, 1.705), (-0.092, -0.042, 1.620), (-0.088, -0.046, 1.563)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, -0.022, 1.705), (-0.094, -0.023, 1.610), (-0.086, -0.024, 1.543)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, -0.006, 1.705), (-0.094, -0.010, 1.615), (-0.090, -0.014, 1.553)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.010, 1.705), (-0.094, 0.009, 1.605), (-0.090, 0.008, 1.533)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.026, 1.705), (-0.094, 0.022, 1.613), (-0.086, 0.018, 1.548)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.042, 1.705), (-0.094, 0.041, 1.603), (-0.090, 0.040, 1.528)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.074, -0.070, 1.705), (0.084, -0.074, 1.645), (0.076, -0.078, 1.613)], w=0.0150, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.078, -0.054, 1.705), (0.088, -0.055, 1.633), (0.084, -0.056, 1.588)], w=0.0150, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.082, -0.038, 1.705), (0.092, -0.042, 1.620), (0.088, -0.046, 1.563)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, -0.022, 1.705), (0.094, -0.023, 1.610), (0.086, -0.024, 1.543)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, -0.006, 1.705), (0.094, -0.010, 1.615), (0.090, -0.014, 1.553)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0150, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.074, -0.070, 1.705), (-0.084, -0.074, 1.645), (-0.076, -0.078, 1.613)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.078, -0.054, 1.705), (-0.088, -0.055, 1.633), (-0.084, -0.056, 1.588)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.082, -0.038, 1.705), (-0.092, -0.042, 1.620), (-0.088, -0.046, 1.563)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, -0.022, 1.705), (-0.094, -0.023, 1.610), (-0.086, -0.024, 1.543)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, -0.006, 1.705), (-0.094, -0.010, 1.615), (-0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.010, 1.705), (-0.094, 0.009, 1.605), (-0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.026, 1.705), (-0.094, 0.022, 1.613), (-0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.084, 0.042, 1.705), (-0.094, 0.041, 1.603), (-0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.074, -0.070, 1.705), (0.084, -0.074, 1.645), (0.076, -0.078, 1.613)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.078, -0.054, 1.705), (0.088, -0.055, 1.633), (0.084, -0.056, 1.588)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.082, -0.038, 1.705), (0.092, -0.042, 1.620), (0.088, -0.046, 1.563)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, -0.022, 1.705), (0.094, -0.023, 1.610), (0.086, -0.024, 1.543)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, -0.006, 1.705), (0.094, -0.010, 1.615), (0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc89a48, zig=True, every=9, tassels=4, tassel=0x8a2430),
                          dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
@@ -5821,8 +5839,8 @@ PERSONAS = {
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
                               waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a)),
-                     shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
-        strips=[dict(path=[(0.0, 0.088, 1.452), (0.0, 0.126, 1.385), (0.0, 0.132, 1.300), (0.0, 0.122, 1.215), (0.0, 0.112, 1.165)], w=0.092, color=0x3a1c44, fold=0.0, joint="Chest"), dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
+                     shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
+        strips=[dict(path=[(0.0, 0.088, 1.452), (0.0, 0.126, 1.385), (0.0, 0.132, 1.300), (0.0, 0.122, 1.215), (0.0, 0.112, 1.165)], w=0.112, color=0x3a1c44, fold=0.0, joint="Chest"), dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
                 dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)]},
                      face=[

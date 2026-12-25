@@ -22,7 +22,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   - **Cuerpo** (hacia dentro): se transforma y se vuelve físicamente muy poderoso.
   - **Invocación** (hacia fuera): campos de protección, teletransporte, proyectiles, invocaciones.
 - **D-C2. Las unidades involucran ambas cosas**: cada unidad combina las dos inclinaciones. Cómo se juntan con los cinco
-  niveles y las profesiones del maestro: ver la propuesta de abajo (pendiente de Berón).
+  niveles y las profesiones del maestro: D-C2b (aprobada).
 - **D-C6. Santuarios por elemento, en orden.** El orden de los elementos es Tierra → Agua → Aire → Fuego → Núcleo, y
   después Espacio y Sol (con números provisionales). Ese orden sigue, pero **puede haber más de un santuario por
   elemento**, y aún no se sabe cuántos habrá. Los primeros son los de Tierra. La historia de Doménica propondrá su
@@ -39,16 +39,20 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   `src/modules/macrocosmos/` y [../design/macrocosmos.md](../design/macrocosmos.md) §3.
 - Criterio que se desprende: donde el sistema del juego es más antiguo que el maestro, se propone adoptar el maestro.
 
-## Propuesta nuestra (pendiente de Berón): cómo se combinan nivel, profesión y hechicería
+## 2026-12-25 23:19 — unidades
 
-Cada unidad tiene tres rasgos independientes, que se pueden cambiar por separado en los datos:
+> A la propuesta de que cada unidad tenga nivel, profesión y estilo de combate repartido entre cuerpo e invocación
+> («un guerrero sería 80 % cuerpo y 20 % invocación»): «Sí».
+
+- **D-C2b.** Cada unidad = **nivel** × **profesión** × **inclinación**:
 
 | Rasgo | Qué decide | Valores |
 |---|---|---|
-| **Nivel** (lo construido) | Su rango y su tope: quién es | 1 fauna en forma humana, 2 maestros, 3 emblemas, 4 guardián y barrera, 5 héroes |
-| **Profesión** (maestro Sabana §09) | Su papel fuera del combate: qué hace en la partida | constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador, piloto, especialista en simbiosis |
-| **Inclinación** (D-C1) | Cómo combate | un reparto entre cuerpo e invocación que suma 100 % (p. ej., guerrero 80/20, médico 30/70) |
+| **Nivel** | Su rango, su potencia y su tope: quién es | 1 fauna en forma humana, 2 maestros, 3 emblemas, 4 guardián y barrera, 5 héroes |
+| **Profesión** (maestro Sabana §09) | Su papel fuera del combate | constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador, piloto, especialista en simbiosis |
+| **Inclinación** (D-C1) | Cómo combate | reparto entre cuerpo e invocación que suma 100 % (guerrero 80/20, científico 20/80…) |
 
-La profesión da el reparto de partida y el nivel su potencia; el héroe o el maestro pueden llevarlo más hacia un lado
-con la experiencia. En código sería un campo `inclinacion` (cuerpo 0–1) y otro `profesion` junto a `NIVELES` en
-`src/modules/macrocosmos/data/ejercito.ts`.
+  La profesión da el reparto de partida y el nivel su potencia; con la experiencia, héroes y maestros pueden inclinarse
+  más hacia un lado. El gimnasio refuerza el cuerpo y la sala de yoga las invocaciones. Aplicado en
+  `src/modules/macrocosmos/` (`PROFESIONES`, `COMBATE`, `inclinacion`, `ataque`, `inclinar`) y en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §4.

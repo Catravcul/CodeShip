@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AVANCES, EDIFICIOS, HEROES, NIVELES, RECURSOS } from "../data/ejercito";
-import { agua, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, siguienteAvance, soplo, type Bando } from "./ejercito";
+import { AVANCES, EDIFICIOS, HEROES, NIVELES, PROFESIONES, RECURSOS } from "../data/ejercito";
+import { agua, ataque, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, siguienteAvance, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
 const base: Bando = { recursos: mucho, grado: 1, avance: 0, edificios: ["principal", "residencias", "residencias", "acogida", "salon"], tropas: {} };
@@ -78,5 +78,27 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     const m = reconstruccion(["campos", "principal", "acogida"]);
     expect(m.map((x) => x.id)).toEqual(["principal", "campos", "acogida"]);
     expect(m[0]!.coste.energia).toBeGreaterThan(0);
+  });
+  it("cada unidad es nivel × profesión × inclinación: el cuerpo a cuerpo también es hechicería (Berón 2026-12-25)", () => {
+    expect(PROFESIONES.map((p) => p.id)).toEqual(["constructor", "agricultor", "cientifico", "ingeniero", "guerrero", "estratega", "medico", "explorador", "piloto", "simbiosis"]);
+    for (const p of PROFESIONES) {
+      expect(p.cuerpo).toBeGreaterThan(0);
+      expect(p.cuerpo).toBeLessThan(1);
+    }
+    expect(inclinacion({ nivel: 1, profesion: "guerrero" })).toEqual({ cuerpo: 0.8, invocacion: expect.closeTo(0.2) });
+    const sabio = { nivel: 1 as const, profesion: "cientifico" as const };
+    const guerrero = { nivel: 1 as const, profesion: "guerrero" as const };
+    // The warrior hits harder up close, the scientist from afar; invocation reaches further.
+    expect(ataque(base, guerrero, "cuerpo").fuerza).toBeGreaterThan(ataque(base, sabio, "cuerpo").fuerza);
+    expect(ataque(base, sabio, "invocacion").fuerza).toBeGreaterThan(ataque(base, guerrero, "invocacion").fuerza);
+    expect(ataque(base, sabio, "invocacion").alcanceM).toBeGreaterThan(ataque(base, sabio, "cuerpo").alcanceM);
+    // A higher level strikes harder; the gym strengthens the body and yoga the invocations.
+    expect(ataque(base, { ...guerrero, nivel: 5 }, "cuerpo").fuerza).toBeGreaterThan(ataque(base, guerrero, "cuerpo").fuerza);
+    const gym = { ...base, edificios: [...base.edificios, "gimnasio"] };
+    expect(ataque(gym, guerrero, "cuerpo").fuerza).toBeGreaterThan(ataque(base, guerrero, "cuerpo").fuerza);
+    expect(ataque(gym, guerrero, "invocacion").fuerza).toBe(ataque(base, guerrero, "invocacion").fuerza);
+    // With experience a unit leans further to one side, never past 0–1.
+    expect(inclinacion(inclinar(guerrero, 0.5)).cuerpo).toBe(1);
+    expect(inclinacion(inclinar(sabio, -0.1)).cuerpo).toBeCloseTo(0.1);
   });
 });

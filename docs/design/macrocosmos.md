@@ -14,7 +14,7 @@
 > Lo de abajo sigue construido así hasta que Berón decida.
 > **Decidido 2026-12-25** ([../canon/decisiones.md](../canon/decisiones.md)): el combate cuerpo a cuerpo también es hechicería
 > (el hechicero modifica sus órganos, células y átomos); cada unidad mezcla la inclinación de **cuerpo** y la de
-> **invocación** (campos, teletransporte, proyectiles). Propuesta pendiente: nivel × profesión × inclinación.
+> **invocación** (campos, teletransporte, proyectiles). Aprobado 23:19: cada unidad = nivel × profesión × inclinación (§4).
 
 Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold-sanctuary/sistemas/world-topology-and-planes.md) §1 y §4):
 **microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario
@@ -83,6 +83,14 @@ Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una l�
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
 tope, población o el primer recurso que falte).
 
+**Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
+maestro de la Sabana §09: constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador,
+piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 2 m: el
+hechicero refuerza sus órganos, células y átomos) y la de **invocación** (campos, teletransporte, proyectiles, 14 m).
+La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %…) y la experiencia puede moverlo
+(`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, ×1,15 con gimnasio (cuerpo) o sala de
+yoga (invocación): `PROFESIONES` y `COMBATE` en `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
+
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
 
@@ -109,8 +117,8 @@ macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
 | Salón del grimorio | tropa | nivel 5 (héroes) | residencia (un aposento por residente) |
 | Sala de avances | avance | conocimiento, avances 1→2→3 | — |
 | Hospital | apoyo | los rendidos descansan la mitad | hospital |
-| Gimnasio | apoyo | +energía de las tropas | gimnasio |
-| Sala de yoga | apoyo | soplos más fuertes | yoga |
+| Gimnasio | apoyo | golpes de cuerpo más fuertes | gimnasio |
+| Sala de yoga | apoyo | invocaciones más fuertes | yoga |
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 

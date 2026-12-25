@@ -9,7 +9,7 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   energía; los fuertes gastan la solidez de los edificios. Sabana §09: «combate físico sin armas, con resistencia,
   fuerza, agilidad, equilibrio, concentración y cooperación». ¿Se cambian los hechizos por combate físico, conviven los
   dos o los hechizos son la forma «física» de los poderes?
-- [x] **C2. Quiénes son las unidades.** *Decidido en parte 2026-12-25 ([D-C2](decisiones.md)): las unidades combinan ambas inclinaciones; la combinación de nivel, profesión e inclinación es una propuesta nuestra pendiente de Berón.* Construido: cinco niveles por tipo de ser (fauna en forma humana, maestros,
+- [x] **C2. Quiénes son las unidades.** *Decidido 2026-12-25 ([D-C2b](decisiones.md)): cada unidad = nivel × profesión × inclinación (cuerpo / invocación). Hecho en el juego.* Construido: cinco niveles por tipo de ser (fauna en forma humana, maestros,
   emblemas, guardián con su barrera, héroes como el Wendigo). Sabana §09: unidades por profesión (constructores,
   agricultores, científicos, ingenieros, guerreros, estrategas, médicos, exploradores, pilotos, especialistas en
   simbiosis), «ciudadanos participantes, no seres creados instantáneamente»; héroes físicos, científicos, ingenieros y

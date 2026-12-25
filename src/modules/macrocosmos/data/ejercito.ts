@@ -116,8 +116,8 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "salon", nombre: "Salón del grimorio", papel: "tropa", da: "Nivel 5: los héroes; ahí descansan y vuelven tras rendirse", coste: { energia: 180, biomasa: 40, materiaTecnica: 60 }, solidez: 1200, sala: "residencia (un aposento por residente)" },
   { id: "biblioteca", nombre: "Sala de avances", papel: "avance", da: "Conocimiento y avances 1 → 2 → 3 (investigación)", produce: { conocimiento: 20 }, coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sab: "SAB-002" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
-  { id: "gimnasio", nombre: "Gimnasio", papel: "apoyo", da: "Mejora del cuerpo: +energía de las tropas", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio", sab: "SAB-001" },
-  { id: "yoga", nombre: "Sala de yoga", papel: "apoyo", da: "Mejora de hechizos: los soplos amistosos gastan más energía", coste: { energia: 140, biomasa: 60 }, solidez: 700, agua: -1, sala: "yoga" },
+  { id: "gimnasio", nombre: "Gimnasio", papel: "apoyo", da: "Mejora del cuerpo: los golpes del cuerpo gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio", sab: "SAB-001" },
+  { id: "yoga", nombre: "Sala de yoga", papel: "apoyo", da: "Mejora de las invocaciones: campos, proyectiles e invocaciones gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 60 }, solidez: 700, agua: -1, sala: "yoga" },
 ];
 
 /** What each research tier costs (conocimiento is the research resource). */
@@ -129,3 +129,32 @@ export const AVANCES: readonly Precio[] = [
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;
 export const edificio = (id: string): Edificio | undefined => EDIFICIOS.find((e) => e.id === id);
+
+/**
+ * THE UNITS: level × profession × combat inclination (Berón 2026-12-25 23:19, «sí», to our proposal; docs/canon/decisiones.md).
+ * The level (NIVELES) says who they are and their power; the profession (Sabana master §09) what they do in the match;
+ * the inclination how they fight. Melee is sorcery too (23:12): «cuerpo» casters reshape their own organs, cells and
+ * atoms and grow physically mighty; «invocación» casters raise protection fields, teleport, throw projectiles, summon.
+ * Every unit mixes both: `cuerpo` is the body's share (0–1), invocation the rest.
+ */
+export const PROFESIONES = [
+  { id: "constructor", nombre: "Constructor", hace: "Construye, repara y reconstruye edificios", cuerpo: 0.5 },
+  { id: "agricultor", nombre: "Agricultor", hace: "Cultiva y cosecha: más alimentos y biomasa", cuerpo: 0.4 },
+  { id: "cientifico", nombre: "Científico", hace: "Investiga: más conocimiento", cuerpo: 0.2 },
+  { id: "ingeniero", nombre: "Ingeniero", hace: "Fabrica y mantiene máquinas: más materia técnica", cuerpo: 0.3 },
+  { id: "guerrero", nombre: "Guerrero", hace: "Combate en primera línea", cuerpo: 0.8 },
+  { id: "estratega", nombre: "Estratega", hace: "Coordina: mejora a las tropas cercanas", cuerpo: 0.4 },
+  { id: "medico", nombre: "Médico", hace: "Cura: los rendidos de alrededor descansan menos", cuerpo: 0.3 },
+  { id: "explorador", nombre: "Explorador", hace: "Descubre el mapa y los recursos", cuerpo: 0.6 },
+  { id: "piloto", nombre: "Piloto", hace: "Lleva vehículos y transporta tropas", cuerpo: 0.5 },
+  { id: "simbiosis", nombre: "Especialista en simbiosis", hace: "Coopera con organismos simbióticos y BIO-001: mejora la producción y el agua", cuerpo: 0.3 },
+] as const;
+export type Profesion = (typeof PROFESIONES)[number]["id"];
+
+/** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */
+export const COMBATE = {
+  /** Reach of each inclination (m). */
+  alcanceM: { cuerpo: 2, invocacion: 14 },
+  /** The training buildings: the gym strengthens the body, yoga the invocations. */
+  mejora: { cuerpo: { edificio: "gimnasio", factor: 1.15 }, invocacion: { edificio: "yoga", factor: 1.15 } },
+} as const;

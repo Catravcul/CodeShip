@@ -237,9 +237,10 @@ La primera vez dio 13 avisos, varios de antes. Lo que se cambió:
 La cúpula pequeña del este queda medio tapada por la copa del árbol C vista desde delante: la lámina principal tampoco
 la enseña por ese lado (se ve en las vistas frontal y posterior).
 
-## Lo que encontró el revisor en la octava tanda (por arreglar en la siguiente)
+## Lo que encontró el revisor en la octava tanda (corregido en la novena)
 
 - Cocina y preparación (`sab006_salas.py`, islas con `redonda=True`): cada extremo romo es un cilindro entero centrado en el final de la isla, así que su mitad queda dentro del cuerpo, y la tapa de mármol (z = h) y la franja de oro (z = h − 0,02) caen en el mismo plano que las del cuerpo, con otras UV: pueden parpadear al pasar la cámara. Dibujar solo el medio disco de fuera, o bajar unos milímetros esas tapas.
+  Hecho en la novena: `medio()` dibuja solo la mitad de fuera de cada extremo, abierta por su cara plana, en las islas (`isla`, `mostrador`) y en las vitrinas de conservación (`vitrina_curva`); nada del extremo cae ya en los planos del cuerpo.
 
 ## Órdenes
 

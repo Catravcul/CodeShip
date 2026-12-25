@@ -109,6 +109,18 @@ def cilindro(m, c, r, h, mat=ACERO, col=ACERO_C, n=10, r1=None):
     torno(m, c, [(0.0, 0), (r, 0), (r if r1 is None else r1, h), (0.0, h)], n, mat, col)
 
 
+def medio(m, r, z0, z1, mat=ACERO, col=ACERO_C, lado=1, n=7):
+    """Half a round, standing: the half of a cylinder on the side `lado` of the x axis, from z0 up to z1, open on its
+    flat face. The eased end of an island: only the half beyond the island's body, so that nothing of it lies in the
+    body's own planes (the eighth batch's whole cylinders did, and could flicker)."""
+    t0 = 0.0 if lado > 0 else math.pi
+    aro = [polar(r, t0 + math.pi * i / n) for i in range(n + 1)]
+    vs = [Vector((q.x, q.y, z0)) for q in aro] + [Vector((q.x, q.y, z1)) for q in aro]
+    k = n + 1
+    fs = [(i, i + 1, k + i + 1, k + i) for i in range(n)] + [tuple(range(k, 2 * k)), tuple(range(k - 1, -1, -1))]
+    m.add(vs, fs, mat, col, fija=True)
+
+
 # ── The shell ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 CORTE = False  # a cut-away is being built (a plan, an iso view): nothing hung high (the hoods), as the sheets draw them
@@ -929,15 +941,16 @@ def isla(m, a, r=4.9, ancho=30.0, fondo_=1.6, items=(), h=0.9, oro=False, redond
     r, fondo_ = isla_medidas(r, fondo_)
     r0, r1 = r - fondo_ / 2, r + fondo_ / 2
     if redonda:  # each end a flattened half round: the corners eased, not a ball
-        for b in (a - ancho, a + ancho):
+        for b, s in ((a - ancho, -1), (a + ancho, 1)):  # (the outer half only: see `medio`)
             q = polar(r, G(b))
             with m.con(Matrix.Translation((q.x, q.y, 0)) @ Matrix.Rotation(G(b), 4, "Z") @ Matrix.Diagonal((1, 0.42, 1, 1))):
-                cilindro(m, (0, 0, 0.0), fondo_ / 2 - 0.06, 0.12, ORO if oro else ACERO, ORO_C if oro else ACERO_O, 14)
+                medio(m, fondo_ / 2 - 0.06, 0.0, 0.12, ORO if oro else ACERO, ORO_C if oro else ACERO_O, s)
                 if oro:
-                    cilindro(m, (0, 0, h - 0.34), fondo_ / 2 + 0.14, 0.32, ORO, ORO_V, 14)
-                cilindro(m, (0, 0, 0.12), fondo_ / 2, h - 0.2, ACERO, ACERO_C, 14)
-                cilindro(m, (0, 0, h - 0.08), fondo_ / 2 + 0.06, 0.08, MARMOL, (1.0, 0.95, 0.84) if oro else TAPA, 14)
-    sector(m, r0 + 0.06, r1 - 0.06, a - ancho + 0.5, a + ancho - 0.5, 0.0, 0.12, ORO if oro else ACERO, ORO_C if oro else ACERO_O)
+                    medio(m, fondo_ / 2 + 0.14, h - 0.34, h - 0.02, ORO, ORO_V, s)
+                medio(m, fondo_ / 2, 0.12, h - 0.08, ACERO, ACERO_C, s)
+                medio(m, fondo_ / 2 + 0.06, h - 0.08, h, MARMOL, (1.0, 0.95, 0.84) if oro else TAPA, s)
+    e = 0.0 if redonda else 0.5
+    sector(m, r0 + 0.06, r1 - 0.06, a - ancho + e, a + ancho - e, 0.0, 0.12, ORO if oro else ACERO, ORO_C if oro else ACERO_O)
     if oro and redonda:  # a broad band of gold under its top
         sector(m, r0 - 0.14, r1 + 0.14, a - ancho, a + ancho, h - 0.34, h - 0.02, ORO, ORO_V)
     elif oro:
@@ -1520,12 +1533,12 @@ def vitrina_curva(m, a, r, ancho, fondo_, luz, h=1.32, n=3):
     """A cold case bent round the room's middle, chest high (S06-B): steel, its ends eased, n lit windows on either face
     and as many panes in its top."""
     r0, r1 = r - fondo_ / 2, r + fondo_ / 2
-    for b in (a - ancho, a + ancho):
+    for b, s in ((a - ancho, -1), (a + ancho, 1)):
         q = polar(r, G(b))
         with m.con(Matrix.Translation((q.x, q.y, 0)) @ Matrix.Rotation(G(b), 4, "Z") @ Matrix.Diagonal((1, 0.42, 1, 1))):
-            cilindro(m, (0, 0, 0.0), fondo_ / 2 - 0.05, 0.1, ACERO, ACERO_O, 12)
-            cilindro(m, (0, 0, 0.1), fondo_ / 2, h - 0.1, ACERO, ACERO_C, 12)
-            cilindro(m, (0, 0, h), fondo_ / 2 + 0.04, 0.06, ACERO, ACERO_M, 12)
+            medio(m, fondo_ / 2 - 0.05, 0.0, 0.1, ACERO, ACERO_O, s)
+            medio(m, fondo_ / 2, 0.1, h, ACERO, ACERO_C, s)
+            medio(m, fondo_ / 2 + 0.04, h, h + 0.06, ACERO, ACERO_M, s)
     sector(m, r0 + 0.05, r1 - 0.05, a - ancho, a + ancho, 0.0, 0.1, ACERO, ACERO_O)
     sector(m, r0, r1, a - ancho, a + ancho, 0.1, h, ACERO, ACERO_C)
     sector(m, r0 - 0.04, r1 + 0.04, a - ancho, a + ancho, h, h + 0.06, ACERO, ACERO_M)

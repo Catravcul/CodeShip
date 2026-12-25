@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 30 vueltas)
+## Exterior (`tools/blender/sab006.py`, 31 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -64,7 +64,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - La cascada (vuelta 30) cae en columna y solo se abre al llegar al estanque, hasta unos 5 m: la frontal la dibuja
   en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
   y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
-  en la principal; las piedras siguen siendo grises y talladas, y las de la lámina son redondas y rosadas.
+  en la principal. Las piedras llevan el tono rosado de la lámina (vuelta 31, `roca_calida`); siguen talladas, y las de
+  la lámina son redondas.
+- Las hojas solares (vuelta 31) llevan el borde en cinco lóbulos por lado, un nervio a cada muesca, el nervio central
+  grueso y un tallo dorado recio que se abre como una trompeta donde empieza la hoja, como en la principal y la frontal.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.

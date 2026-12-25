@@ -4,12 +4,16 @@ import { ESPECIES, HIERBA, type Arboles } from "@modules/sabana/domain/flora";
 import type { Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 import { SAB_MAP } from "@modules/sabana/data/sab-map";
+import { VARIANTES, mallaDetalle } from "./sabana-arbol-detalle";
 import { GLSL_NUBE, SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
 
 /**
  * LA FLORA DE LA SABANA, dibujada: los árboles sembrados por modules/sabana/domain/flora.ts y la hierba.
  *
- * - Cerca (unos cientos de metros): cada árbol es una malla de su especie, instanciada (un dibujo por especie).
+ * - A unos pasos (un centenar de metros): la malla con detalle de su especie (sabana-arbol-detalle.ts: ramas que se
+ *   bifurcan, hojas en «cartas» que el viento mece, dos árboles distintos por especie). El paso a la sencilla es por
+ *   tramado (un punto sí y otro no, cada vez más): las dos tienen la misma silueta y no se nota.
+ * - Cerca (unos cientos de metros): cada árbol es una malla sencilla de su especie, instanciada (un dibujo por especie).
  * - Lejos: todos los demás son un punto con la silueta de su especie (un solo dibujo para los 20 000). El paso de uno a
  *   otro es por distancia y sin salto: la malla se encoge mientras el punto crece.
  * - La hierba no está sembrada: es un mismo cuadro de matas que se repite alrededor de la cámara y lee del relieve
@@ -192,9 +196,33 @@ export interface LuzSabana {
   readonly dir: THREE.Vector3;
 }
 
+/** The detailed tree gives way to the plain one over this many metres, m. */
+const BANDA_DET = 18;
+/** The detailed trees are set anew when she has moved this far, m; they are set this much past their radius. */
+const PASO_DET = 8;
+const MARGEN_DET = 12;
+/** A screen-door pattern (interleaved gradient noise): which pixels of a tree in the band are the detailed one's. */
+const GLSL_TRAMA = /* glsl */ `
+float sabTrama(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}`;
+
 export class ArbolesSabana {
   readonly root = new THREE.Group();
   private readonly cerca: THREE.InstancedMesh[] = [];
+  /** The detailed ones: species × VARIANTES. */
+  private readonly detalle: THREE.InstancedMesh[] = [];
+  private readonly listas: number[][] = [];
+  /** Within this the trees are the detailed meshes now, m (0: none). */
+  private readonly uDet = { value: 0 };
+  private readonly uT = { value: 0 };
+  private readonly detMax: number;
+  private ultimoDet = { x: Infinity, z: Infinity };
+  /** The detailed meshes still to be made (none is drawn until all are). */
+  private readonly pendientes: { readonly mesh: THREE.InstancedMesh; readonly especie: string; readonly variante: number }[] = [];
+  get porHacer(): number {
+    return this.pendientes.length;
+  }
   private readonly puntos: THREE.Points;
   private readonly uCerca = { value: 420 };
   private readonly uCam = { value: new THREE.Vector2() };
@@ -210,24 +238,71 @@ export class ArbolesSabana {
   constructor(
     private readonly a: Arboles,
     ruido: THREE.Texture,
-    o: { readonly radio: number; readonly cupo: number },
+    o: { readonly radio: number; readonly cupo: number; readonly detalle?: { readonly radio: number; readonly cupo: number } },
   ) {
     this.uCerca.value = o.radio;
-    ESPECIES.forEach((e) => {
+    this.detMax = o.detalle?.radio ?? 0;
+    const material = (det: boolean): THREE.Material => {
       const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
       mat.onBeforeCompile = (s) => {
         s.uniforms.uCerca = this.uCerca;
         s.uniforms.uCam = this.uCam;
         s.uniforms.uRuido = { value: ruido };
         s.uniforms.uNube = this.uNube;
+        s.uniforms.uDet = this.uDet;
+        s.uniforms.uT = this.uT;
+        const banda = BANDA_DET.toFixed(1);
         s.vertexShader = s.vertexShader
-          .replace("#include <common>", `#include <common>\nuniform float uCerca;\nuniform vec2 uCam;\nuniform sampler2D uRuido;\nattribute float aHoja;\nvarying float vHoja;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_NUBE}`)
-          // Towards the edge of the near ring it shrinks into the ground, while its far point grows in its place.
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= 1.0 - smoothstep(uCerca - 70.0, uCerca, distance(instanceMatrix[3].xz, uCam));\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSabNube = sabNube(instanceMatrix[3].xz);");
-        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uRuido;\nvarying float vHoja;\nvarying vec3 vSabP;\nvarying float vSabNube;").replace(
+          .replace(
+            "#include <common>",
+            `#include <common>\nuniform float uCerca;\nuniform float uDet;\nuniform float uT;\nuniform vec2 uCam;\nuniform sampler2D uRuido;\nattribute float aHoja;\n${det ? "attribute vec3 aCarta;\nvarying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_NUBE}`,
+          )
+          .replace(
+            "#include <begin_vertex>",
+            det
+              ? /* glsl */ `#include <begin_vertex>
+          float sabD = distance(instanceMatrix[3].xz, uCam);
+          // The wind: the whole crown sways (more the higher), and each leaf card trembles on its own.
+          float fase = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
+          transformed.xz += vec2(0.011, 0.006) * position.y * position.y * (sin(uT * 0.9 + fase) + 0.4 * sin(uT * 2.3 + fase * 1.7));
+          if (aHoja > 1.5) transformed += 0.0045 * vec3(sin(uT * 2.1 + aCarta.z * 61.0 + fase), sin(uT * 2.7 + aCarta.z * 37.0), cos(uT * 1.7 + aCarta.z * 47.0));
+          // Past its radius it is the plain mesh's turn.
+          transformed *= step(sabD, uDet);
+          vVis = 1.0 - smoothstep(uDet - ${banda}, uDet, sabD);
+          vCarta = aCarta;
+          vHoja = aHoja;
+          vSabP = (instanceMatrix * vec4(position, 1.0)).xyz;
+          vSabNube = sabNube(instanceMatrix[3].xz);`
+              : // Towards the edge of the near ring it shrinks into the ground, while its far point grows in its place; and
+                // right by her it is the detailed mesh's turn.
+                `#include <begin_vertex>\nfloat sabD = distance(instanceMatrix[3].xz, uCam);\ntransformed *= (1.0 - smoothstep(uCerca - 70.0, uCerca, sabD)) * step(uDet - ${banda}, sabD);\nvVis = smoothstep(uDet - ${banda}, uDet, sabD);\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSabNube = sabNube(instanceMatrix[3].xz);`,
+          );
+        s.fragmentShader = s.fragmentShader
+          .replace("#include <common>", `#include <common>\nuniform sampler2D uRuido;\n${det ? "varying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_TRAMA}`)
+          // A leaf card is lit as its crown, whichever way the card itself faces.
+          .replace("#include <normal_fragment_begin>", det ? "#include <normal_fragment_begin>\nif (vHoja > 1.5) normal = normalize(vNormal);" : "#include <normal_fragment_begin>")
+          .replace(
           "#include <color_fragment>",
           /* glsl */ `#include <color_fragment>
-          if (vHoja > 0.5) {
+          // In the band where the detailed tree gives way to the plain one: each pixel is of one or of the other.
+          if (vVis < 0.999 && ${det ? "1.0 - sabTrama(gl_FragCoord.xy) > vVis" : "sabTrama(gl_FragCoord.xy) >= vVis"}) discard;
+          ${
+            det
+              ? /* glsl */ `if (vHoja > 1.5) {
+            if (vCarta.z >= 0.0) {
+              // A leaf card: cut to a ragged tuft of leaves, full in its middle and open to its edge.
+              vec2 q = vCarta.xy * 2.0 - 1.0;
+              float c1 = texture2D(uRuido, vCarta.xy * 0.23 + vCarta.z * vec2(7.31, 3.17)).r;
+              float c2 = texture2D(uRuido, vCarta.xy * 0.71 + vCarta.z * vec2(1.93, 5.41)).g;
+              float c3 = texture2D(uRuido, vCarta.xy * 2.3 + vCarta.z * vec2(4.73, 8.19)).b;
+              if (c1 * 0.5 + c2 * 0.3 + c3 * 0.2 < 0.15 + 0.78 * dot(q, q)) discard;
+              diffuseColor.rgb *= (0.72 + 0.5 * c2) * (0.8 + 0.4 * c3);
+            }
+            // Seen from underneath or from behind: in the crown's own shade.
+            if (dot(normalize(vNormal), normalize(vViewPosition)) < 0.0) diffuseColor.rgb *= 0.62;
+          } else `
+              : ""
+          }if (vHoja > 0.5) {
             // Foliage, not a smooth ball: dappled with light and shade, and ragged where the crown turns away (its edge).
             float n = texture2D(uRuido, vSabP.xz * 0.11 + vSabP.y * vec2(0.083, 0.057)).r;
             float n2 = texture2D(uRuido, vSabP.xy * 0.47 + vSabP.z * vec2(0.31, 0.23)).g;
@@ -236,19 +311,38 @@ export class ArbolesSabana {
             diffuseColor.rgb *= 0.5 + 0.62 * n + 0.42 * n2;
           } else {
             diffuseColor.rgb *= 0.78 + 0.44 * texture2D(uRuido, vec2(vSabP.x + vSabP.z, vSabP.y * 0.35) * 0.9).b;
+            ${det ? "// Bark: finer furrows, running up it.\n            diffuseColor.rgb *= 0.8 + 0.4 * texture2D(uRuido, vec2((vSabP.x + vSabP.z) * 2.3, vSabP.y * 0.21)).g;" : ""}
           }
           // Under a cloud the whole tree is in its shade (one reading per tree, at its foot).
           diffuseColor.rgb *= 1.0 - vSabNube;`,
         );
       };
-      mat.customProgramCacheKey = () => "sabana-arbol";
+      mat.customProgramCacheKey = () => (det ? "sabana-arbol-detalle" : "sabana-arbol");
       this.mats.push(mat);
-      const m = new THREE.InstancedMesh(MALLAS[e.id]!(), mat, o.cupo);
+      return mat;
+    };
+    const sencillo = material(false);
+    const fino = o.detalle ? material(true) : undefined;
+    ESPECIES.forEach((e) => {
+      const m = new THREE.InstancedMesh(MALLAS[e.id]!(), sencillo, o.cupo);
       m.count = 0;
       m.frustumCulled = false;
       m.name = `sabana-${e.id}`;
       this.cerca.push(m);
       this.root.add(m);
+      if (!fino || !o.detalle) return;
+      for (let k = 0; k < VARIANTES; k++) {
+        // Its mesh is made later, one each frame after opening (`frame`): together they would hold the opening up.
+        const d = new THREE.InstancedMesh(new THREE.BufferGeometry(), fino, o.detalle.cupo);
+        d.visible = false;
+        this.pendientes.push({ mesh: d, especie: e.id, variante: k });
+        d.count = 0;
+        d.frustumCulled = false;
+        d.name = `sabana-${e.id}-detalle-${k}`;
+        this.detalle.push(d);
+        this.listas.push([]);
+        this.root.add(d);
+      }
     });
 
     // --- The far points: every tree, always; the shader hides the ones that are meshes now. ---
@@ -364,10 +458,18 @@ export class ArbolesSabana {
     this.verde = verde;
     this.uVerdor.value = verde;
     this.ultimo = { x: Infinity, z: Infinity };
+    this.ultimoDet = { x: Infinity, z: Infinity };
   }
 
-  frame(cam: THREE.Vector3, luz: LuzSabana): void {
+  /** `t`: the scene's clock, s (the wind in the detailed trees). */
+  frame(cam: THREE.Vector3, luz: LuzSabana, t = 0): void {
     this.uCam.value.set(cam.x, cam.z);
+    this.uT.value = t;
+    const p = this.pendientes.shift();
+    if (p) {
+      p.mesh.geometry = mallaDetalle(p.especie, p.variante);
+      p.mesh.visible = true;
+    } else if (this.detalle.length && Math.hypot(cam.x - this.ultimoDet.x, cam.z - this.ultimoDet.z) > PASO_DET) this.llenarDetalle(cam.x, cam.z);
     const u = this.matPuntos.uniforms;
     (u.uAmbiente!.value as THREE.Color).copy(luz.ambiente);
     (u.uSol!.value as THREE.Color).copy(luz.sol);
@@ -382,12 +484,6 @@ export class ArbolesSabana {
     const r = this.uCerca.value + 55;
     const sub = SAB_MAP.subcelda;
     const cuenta = this.cerca.map(() => 0);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const s = new THREE.Vector3();
-    const p = new THREE.Vector3();
-    const col = new THREE.Color();
-    const seco = new THREE.Color(1.12, 1, 0.72);
     for (let f = Math.max(0, Math.floor((cz - r + SAB_MAP.medio) / sub)); f <= Math.min(a.lado - 1, Math.floor((cz + r + SAB_MAP.medio) / sub)); f++)
       for (let c = Math.max(0, Math.floor((cx - r + SAB_MAP.medio) / sub)); c <= Math.min(a.lado - 1, Math.floor((cx + r + SAB_MAP.medio) / sub)); c++) {
         const k = f * a.lado + c;
@@ -397,14 +493,7 @@ export class ArbolesSabana {
           const mesh = this.cerca[e]!;
           const n = cuenta[e]!;
           if (n >= mesh.instanceMatrix.count) continue;
-          const t = a.tono[i]!;
-          // Each its own: a little wider or narrower, leaning a little.
-          q.setFromEuler(new THREE.Euler((t - 0.5) * 0.12, a.giro[i]!, (h01(i, 3, 31) - 0.5) * 0.12, "YXZ"));
-          s.set(a.alto[i]! * (0.85 + 0.3 * h01(i, 1, 31)), a.alto[i]!, a.alto[i]! * (0.85 + 0.3 * h01(i, 2, 31)));
-          m.compose(p.set(a.x[i]!, a.y[i]! - 0.15, a.z[i]!), q, s);
-          mesh.setMatrixAt(n, m);
-          col.setScalar(0.82 + 0.36 * t).lerp(col.clone().multiply(seco), 0.55 * (1 - this.verde));
-          mesh.setColorAt(n, col);
+          this.poner(mesh, n, i);
           cuenta[e] = n + 1;
         }
       }
@@ -415,6 +504,64 @@ export class ArbolesSabana {
     });
   }
 
+  private readonly tm = new THREE.Matrix4();
+  private readonly tq = new THREE.Quaternion();
+  private readonly te = new THREE.Euler();
+  private readonly ts = new THREE.Vector3();
+  private readonly tp = new THREE.Vector3();
+  private readonly tc = new THREE.Color();
+  /** Tree `i` as instance `n` of a mesh (the plain one or the detailed: the same place, size and tint). */
+  private poner(mesh: THREE.InstancedMesh, n: number, i: number): void {
+    const a = this.a;
+    const t = a.tono[i]!;
+    // Each its own: a little wider or narrower, leaning a little.
+    this.tq.setFromEuler(this.te.set((t - 0.5) * 0.12, a.giro[i]!, (h01(i, 3, 31) - 0.5) * 0.12, "YXZ"));
+    this.ts.set(a.alto[i]! * (0.85 + 0.3 * h01(i, 1, 31)), a.alto[i]!, a.alto[i]! * (0.85 + 0.3 * h01(i, 2, 31)));
+    mesh.setMatrixAt(n, this.tm.compose(this.tp.set(a.x[i]!, a.y[i]! - 0.15, a.z[i]!), this.tq, this.ts));
+    // The dry season yellows the leaves a little.
+    const k = 0.82 + 0.36 * t;
+    const seca = 0.55 * (1 - this.verde);
+    mesh.setColorAt(n, this.tc.setRGB(k * (1 + 0.12 * seca), k, k * (1 - 0.28 * seca)));
+  }
+
+  /**
+   * The detailed trees about a point. If one species has more by her than its meshes hold (the thick of a wood), the
+   * detail draws in to the nearest ones of all species: beyond, they are the plain meshes, never missing.
+   */
+  private llenarDetalle(cx: number, cz: number): void {
+    this.ultimoDet = { x: cx, z: cz };
+    const a = this.a;
+    const r = this.detMax + MARGEN_DET;
+    const sub = SAB_MAP.subcelda;
+    for (const l of this.listas) l.length = 0;
+    for (let f = Math.max(0, Math.floor((cz - r + SAB_MAP.medio) / sub)); f <= Math.min(a.lado - 1, Math.floor((cz + r + SAB_MAP.medio) / sub)); f++)
+      for (let c = Math.max(0, Math.floor((cx - r + SAB_MAP.medio) / sub)); c <= Math.min(a.lado - 1, Math.floor((cx + r + SAB_MAP.medio) / sub)); c++) {
+        const k = f * a.lado + c;
+        for (let i = a.inicio[k]!; i < a.inicio[k + 1]!; i++) if (Math.hypot(a.x[i]! - cx, a.z[i]! - cz) <= r) this.listas[a.especie[i]! * VARIANTES + (h01(i, 5, 31) < 0.5 ? 0 : 1)]!.push(i);
+      }
+    const d = (i: number): number => Math.hypot(a.x[i]! - cx, a.z[i]! - cz);
+    let det = this.detMax;
+    this.detalle.forEach((mesh, k) => {
+      const l = this.listas[k]!;
+      const cupo = mesh.instanceMatrix.count;
+      if (l.length > cupo) {
+        l.sort((p, q) => d(p) - d(q));
+        det = Math.min(det, d(l[cupo]!) - MARGEN_DET);
+        l.length = cupo;
+      }
+      l.forEach((i, n) => this.poner(mesh, n, i));
+      mesh.count = l.length;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
+    this.uDet.value = Math.max(0, det);
+  }
+
+  /** How many trees are detailed meshes now, and within what radius, m (the live checks). */
+  get enDetalle(): { readonly n: number; readonly radio: number; readonly triangulos: number } {
+    return { n: this.detalle.reduce((t, m) => t + m.count, 0), radio: this.uDet.value, triangulos: this.detalle.reduce((t, m) => t + (m.count * (m.geometry.getAttribute("position")?.count ?? 0)) / 3, 0) };
+  }
+
   /** How many trees are meshes now (the live checks). */
   get enMalla(): number {
     return this.cerca.reduce((t, m) => t + m.count, 0);
@@ -422,6 +569,7 @@ export class ArbolesSabana {
 
   dispose(): void {
     for (const m of this.cerca) m.geometry.dispose();
+    for (const m of this.detalle) m.geometry.dispose();
     for (const m of this.mats) m.dispose();
     this.puntos.geometry.dispose();
     this.matPuntos.dispose();

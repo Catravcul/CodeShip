@@ -37,12 +37,13 @@ la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y
 | Terreno | `adapters/three/sabana-terreno.ts` | Siete anillos de detalle alrededor de la cámara que leen la altura de una textura; el suelo que se pisa lee los mismos datos, así que coincide con lo que se ve |
 | Agua | `adapters/three/sabana-agua.ts` | Una sola malla; la profundidad sale de la textura de alturas |
 | Cielo | `adapters/three/sabana-cielo.ts` | Bóveda con el sol, la calima y las nubes; `DayNight` pone la luz, las estrellas y la luna |
-| Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; mallas cerca (un dibujo por especie), siluetas de punto lejos (un dibujo para todas), hierba que acompaña a la cámara y sombra de cada copa en una textura |
+| Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; tres niveles: a unos pasos, mallas con detalle (`sabana-arbol-detalle.ts`: ramaje, hojas sueltas que mece el viento, dos árboles distintos por especie; un dibujo por especie y variante, solo los de alrededor); cerca, mallas sencillas (un dibujo por especie); lejos, siluetas de punto (un dibujo para todas). Hierba que acompaña a la cámara y sombra de cada copa en una textura |
 | Edificios | `domain/edificios.ts`, `adapters/three/sabana-hitos.ts` | El plano y las puertas de SAB-002 en su sitio; hitos en los sitios reservados |
 | Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
 | Detalle | `adapters/three/sabana-detalle.ts` | Carrizos en las orillas (una malla por cuerpo de agua), bruma en la cascada y el dibujo de las rocas |
+| Refugios | `domain/refugios.ts`, `adapters/three/sabana-refugios.ts` | Las madrigueras de licaones y facóqueros y la cueva de la leoparda: de la misma lista salen el dibujo, la roca que se pisa y la tierra desnuda a su pie |
 | Rocas | `domain/rocas.ts` | Los bloques de los kopjes y el pedregal al pie de los cantiles: de la misma lista sale lo que se dibuja y lo que se pisa |
-| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada al abrir en unos 50 ms: el agua de todo el año y la de las lluvias, aparte) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
+| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada poco a poco después de abrir: el agua de todo el año y la de las lluvias, aparte) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
 | Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
 
 **Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
@@ -54,8 +55,31 @@ REPO="$(pwd -W)" node --no-warnings --experimental-transform-types --import "fil
 
 `tools/sabana/vista.ts` saca un plano desde arriba (relieve o máscaras) para comparar con las láminas sin abrir el juego.
 
-En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árboles en malla hasta 300 m en vez de 520,
-20 000 matas de hierba en vez de 70 000).
+En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árboles en malla hasta 300 m en vez de 520 y
+con detalle hasta 70 m en vez de 120, 20 000 matas de hierba en vez de 70 000).
+
+### Árboles con detalle de cerca (séptima tanda)
+
+De lejos un árbol es un punto y a media distancia una malla sencilla (un tronco y una copa de pocas caras). A unos
+pasos esa malla se ve pobre, así que los de alrededor se dibujan con otra (`adapters/three/sabana-arbol-detalle.ts`):
+
+- **Qué tiene cada especie**: la acacia, su tronco, cuatro ramas madre que se abren en abanico, ramas finas y la copa
+  plana hecha de capas de hojas; el baobab, el tronco de botella acanalado y ramas cortas con penachos; la palmera, el
+  tronco anillado y trece frondes con su raquis y sus foliolos; la euforbia, brazos acostillados que suben en
+  candelabro; el sicómoro, el árbol de montaña y el matorral, un corazón oscuro cubierto de hojas sueltas. Dos
+  árboles distintos por especie (`VARIANTES`), repartidos siempre igual. La forma es nuestra: parte de las mismas
+  medidas reales de `domain/flora.ts`.
+- **Las hojas** son tarjetas con el borde recortado por el ruido de siempre (sin texturas nuevas) y las mece el viento:
+  la copa entera se balancea y cada hoja tiembla a su aire.
+- **Cuántos**: los que están a menos de 120 m (70 en un móvil), con un cupo por especie y variante (90, o 40 en un
+  móvil); si en un bosque hay más, el radio se acorta hasta que quepan. La lista se rehace cuando ella anda 8 m.
+  En la llanura son de 10 a 50 árboles y de 20 000 a 110 000 triángulos.
+- **El cambio de una malla a la otra** va en una franja de 18 m, punteado (una malla aparece mientras la otra se
+  va, píxel a píxel), y las dos tienen el mismo tono: no hay salto.
+- Las mallas con detalle se hacen después de abrir, una por fotograma (catorce): juntas retrasaban la apertura 0,15 s.
+
+Comprobado en vivo en un portátil, también con la vista de un móvil: los fotogramas por segundo son los mismos con
+los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un teléfono de verdad.
 
 ## SAB-002 y la regla de los edificios
 
@@ -131,9 +155,19 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   quedan más bajas. En el juego, al doble. Dónde cae cada zona es nuestro: un ruido lento, más corta en suelo seco
   y desnudo. De lejos se leen por el color: la larga seca tira a paja rojiza, el raso es más pálido. En el claro
   de un edificio ya puesto la hierba es siempre corta: el aro de su puerta está en el suelo.
-- **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620): texturas del suelo
-  unos 800, siembra 300, carrizos 350 (antes 630: se pregunta por la orilla verdadera lo último), agua 200, orillas
-  mojadas 250, rocas 95 y termiteros con troncos 140. Lo más caro que queda son las normales del suelo.
+- **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620). Hasta la sexta
+  tanda: texturas del suelo unos 700, siembra 270, carrizos 325, orillas mojadas 210, árboles 170, agua 85, rocas 90
+  y termiteros con troncos 155; el mundo entero, 1,9 s. Desde la séptima, **0,9 s**:
+  - **Las normales del suelo las hace la gráfica** (`sabana-terreno.ts` `normalesEnGrafica`): un dibujo sobre un
+    cuadrado del tamaño de la rejilla, la primera vez que se dibuja el suelo (40 a 60 ms), con el mismo cifrado y el
+    mismo punteado que antes. A mano eran cuatro millones de raíces cuadradas: 0,25 s en el portátil. Las texturas
+    quedan en unos 120 ms (el ruido se saca de sus rejillas ya calculadas: 20 ms en vez de 85).
+  - **Lo que puede esperar se hace después de abrir**, unos 5 ms por fotograma (`luego` en `src/sabana.ts`): los
+    carrizos (no se pisan, y no hay ninguno a la vista donde empieza), la textura que moja las orillas y las mallas
+    de detalle de los árboles. Termina en menos de dos segundos; las pruebas en vivo lo leen en
+    `prueba.carga.luego` (`quedan`: 0).
+  - Lo que queda: siembra 215, termiteros con troncos y refugios 160, texturas 120, rocas 90, agua 85, sombras 50.
+  - Sin medir en un teléfono de verdad.
 
 ## Fauna y hábitats
 
@@ -212,8 +246,20 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
   - **El babuino se sienta en cuclillas** para comer y para dormir (`fauna/data/morfologia/cuclillas.ts`): el
     sentado de los pequeños no le cabe, por sus piernas largas. Lo hace quien tiene piernas largas y juego de cadera
     para ello; los giros salen de su esqueleto.
-  - **Falta el decorado de sus refugios**: la madriguera de los licaones (y las de los facóqueros) y la cueva de la
-    leoparda no se dibujan aún en la sabana; los kopjes sí están.
+  - **Sus refugios** (séptima tanda; `domain/refugios.ts`, con su prueba): la madriguera de los cachorros de los
+    licaones, en medio de su hogar; tres de los facóqueros alrededor de donde pace la piara, con la boca hacia ella;
+    y la cueva de la leoparda, al pie de su kopje y mirando a donde descansa la familia. Real: los facóqueros ocupan
+    madrigueras abandonadas de cerdo hormiguero y entran marcha atrás (Wikipedia: Common warthog); la del licaón
+    suele ser también una de cerdo hormiguero (Animal Diversity Web); la leoparda pare en una cueva o entre bloques
+    (Wikipedia: Leopard). Nuestro: las medidas y la forma. Una madriguera es un montón bajo de tierra con la boca a
+    oscuras (el relieve no está excavado: no se entra); la cueva, dos bloques de granito, una losa encima y otro
+    detrás, que se pisan como los del kopje, y lo oscuro dentro. A su pie la tierra está desnuda y no crece hierba
+    (van en la rejilla de lo suelto, cada uno en sus cuadros: `refugios.test.ts`).
+  - **Recién llegada por el Mapa, no la toman en cuenta mientras no se mueva** (séptima tanda; `habitats.ts`
+    `sigueQuieta`, 2 m). Ñus, gacelas y guepardos huyen de quien tienen dentro de su distancia de huida, que con
+    los animales al doble son de 80 a 160 m, y el Mapa la deja más cerca que eso para que los vea: se iban al llegar.
+    Alejarla hasta ahí los dejaba en puntos. En cuanto da un par de pasos vuelven a tratarla como siempre, y huyen
+    si está así de cerca. Es una regla del juego, nuestra; vale para todas las familias.
 - **Faltan** (sin ficha en la librería de morfología): aves (015), reptiles (016), insectos (017), fauna acuática (018)
   y anfibios (019). La guarda de fauna no deja poner un animal sin forma ni conducta.
 
@@ -244,6 +290,10 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 
 6. **2026-12-25, sexta**: leopardos, licaones y babuinos, con su familia en su hábitat; las madres de la sabana
    defienden a sus crías.
+
+7. **2026-12-25, séptima**: árboles con detalle a unos pasos, la apertura en la mitad de tiempo (las normales del
+   suelo, en la gráfica; carrizos y orillas, después de abrir), las madrigueras y la cueva de la leoparda, y las
+   familias tímidas ya no huyen al llegar por el Mapa.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

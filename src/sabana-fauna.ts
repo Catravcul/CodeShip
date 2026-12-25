@@ -5,7 +5,7 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP, nombreFauna } from "@modules/sabana/data/fauna";
-import { HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/sabana/domain/habitats";
+import { ESCALA_FUERA, HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/sabana/domain/habitats";
 
 /**
  * LOS ANIMALES DE LA SABANA NUEVA: UNA FAMILIA POR ESPECIE, EN SU HÁBITAT (modules/sabana/domain/habitats.ts). El mapa es
@@ -14,7 +14,9 @@ import { HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/s
  * sitio. Cada miembro, con su figura de la librería (fauna/data/morfologia) al ×2 de fuera (reglas.md §6.3) y a su
  * tamaño de cría. Cómo la tratan: fauna/application/tratos-humano.ts con los tratos de la sabana del Serengeti.
  */
-export const FUERA = 2;
+export const FUERA = ESCALA_FUERA;
+/** A grown one is «with young» when one of its own group's is within this, m (as in sanctuary 1: s1-tratos.ts). */
+const CRIAS_M = 60;
 const TRATOS_S = 0.25;
 const VER_S = 0.5;
 
@@ -58,6 +60,8 @@ export interface MundoFauna {
   dentro(x: number, z: number): boolean;
   /** From how far a family of a 2.5 m animal is drawn, m (bigger kinds from farther, up to twice; smaller from nearer). */
   readonly alcance: number;
+  /** Each animal's figure as it is made: the scene dresses it its own way (the clouds' shade). */
+  vestir?(figura: THREE.Object3D): void;
 }
 
 export class FaunaSabana {
@@ -120,9 +124,12 @@ export class FaunaSabana {
           z: h.z,
           poner: () =>
             h.miembros.forEach((mi, i) => {
-              const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+              // Its own figure where its kind has more than one (the ostrich hen and the young, brown and shorter).
+              const mm = (mi.figura ? morfologia(mi.figura) : undefined) ?? m;
+              const f = new FiguraMorfologica(mm, { escala: FUERA * mi.escala });
+              this.o.vestir?.(f.root);
               const p = sitioDe(h, i);
-              this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
+              this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: mm.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
               this.root.add(f.root);
             }),
         },
@@ -135,6 +142,7 @@ export class FaunaSabana {
             poner: () =>
               [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].forEach((mi, k) => {
                 const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+                this.o.vestir?.(f.root);
                 const largo = m.largo.valor * FUERA * mi.escala;
                 const { fase, p } = this.dePadre(fu, k, largo);
                 this.animales.push({ id: `${h.especie}:padre:${k}`, n: this.cuenta++, grupo: `${h.especie}:padre`, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });
@@ -194,6 +202,11 @@ export class FaunaSabana {
     return this.animales.map((a) => ({ nombre: nombreFauna(a.especie), clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
   }
 
+  /** Its clock, real minutes: where the fathers away are on their loops (domain/habitats.ts `juntoAFauna`). */
+  get minutos(): number {
+    return this.t / 60;
+  }
+
   /** How many are drawn now (the live checks). */
   get dibujados(): number {
     return this.animales.length;
@@ -221,9 +234,10 @@ export class FaunaSabana {
   /**
    * `observa`: she is following one of them from the Fauna window, carried along at its side without a step of her own.
    * They take her for no one (else a followed gazelle would flee from her for ever, she always as near); when she
-   * moves, the following ends and they deal with her again.
+   * moves, the following ends and they deal with her again. `quietaCon`: the kind whose family the Mapa has just left
+   * her by, while she stays there (habitats.ts `sigueQuieta`): those take her for no one; the rest, as ever.
    */
-  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false, observa = false): void {
+  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false, observa = false, quietaCon?: string): void {
     this.t += dt;
     this.tratosT += dt;
     this.verT += dt;
@@ -242,9 +256,12 @@ export class FaunaSabana {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a) => {
         const id = a.n;
+        if (a.especie === quietaCon) return;
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: false, escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
-        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+        // With young: a grown one of a group whose young are near it (the leopard by her cubs, the pack by its den).
+        const conCrias = !a.cria && this.animales.some((q) => q.cria && q.grupo === a.grupo && Math.hypot(q.p.x - a.p.x, q.p.z - a.p.z) < CRIAS_M);
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, conCrias, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;

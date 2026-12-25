@@ -143,7 +143,8 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
 | Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (15 salas) |
-| SAB-002, variación de la escuela | Solo en el catálogo (irá en la sabana nueva) | De los GLB de Berón: `tools/blender/sab002_juego.py` (3 niveles y 5 salas aparte) |
+| SAB-002, variación de la escuela | Sabana nueva, sector D2 | De los GLB de Berón: `tools/blender/sab002_juego.py` (3 niveles y 5 salas aparte) |
+| Centro de Alimentación (SAB-006) | Sabana nueva, sector G3 | `tools/blender/sab006.py` (exterior) y `sab006_salas.py` (11 salas aparte); revisión en [sab006-revision.md](sab006-revision.md) |
 
 ## El catálogo de edificios (2026-12-25)
 

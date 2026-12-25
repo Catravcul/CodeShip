@@ -135,4 +135,18 @@ describe("el paseo de los escenarios propios vuela (selva, edificio del ring)", 
     for (let i = 0; i < 60; i++) p.frame(0.05, avanza);
     expect(p.x).toBeGreaterThan(-8.1);
   });
+
+  it("en tercera persona la cámara pide el suelo al terreno con su `this` (una clase, como el polo con árboles)", () => {
+    class Losa implements Terreno {
+      private readonly alto = 2;
+      suelo(): number {
+        return this.alto;
+      }
+    }
+    const camara = new THREE.PerspectiveCamera();
+    const p = new Paseo(camara, new Losa());
+    p.poner(0, 0);
+    expect(() => p.frame(0.05, { ...quieto, tercera: true })).not.toThrow();
+    expect(camara.position.y).toBeGreaterThanOrEqual(2.3);
+  });
 });

@@ -219,3 +219,46 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   metía además la madera del árbol que cruza la cúpula. Tras tocar una cúpula por dentro (`por_dentro`), entra en el juego
   y mira arriba antes de darla por buena.
 - En `VISTAS`, una vista en perspectiva lleva primero **adónde mira** y luego **el ojo**.
+
+## SAB-006 (2026-12-25)
+
+- **`torno` tapa sus dos extremos** con un disco del radio del primer y del último punto del perfil: un aro hecho con
+  `torno` sale macizo (los ventiladores y los quemadores eran discos). Para aros, `sector`.
+- **Lo que solo brilla va con color negro**: en un material emisor el color de vértice se suma; con blanco sale pálido.
+- **El sol del kit quema los colores lisos claros** en las vistas de sala: se oscurecen un punto los colores, no la luz.
+- **Los alzados de una lámina ilustrada no son proyecciones**: vanos desiguales y aplastados. Se da a cada sala su altura
+  de muro y su encuadre, y se compara mueble a mueble, no píxel a píxel.
+- **Antes de calibrar la cámara, medir la lámina**: con la altura de una terraza conocida (N0) sale la escala en píxeles
+  por metro, y de ella el ancho y el alto del encuadre y la altura de las copas. Calibrar a ojo costó varias vueltas.
+- **Cuando dos vistas no casan, apuntarlo y seguir a la más rica**; no promediar sin decirlo (terrazas de 19 m en la
+  principal y de 12 en la inferior).
+- **Una sala por Blender**: once salas con nueve vistas son unos 40 minutos; se lanza el bucle en segundo plano y entre
+  tanto se revisa la vuelta anterior y se escriben las correcciones en una copia del script (no sobre el que está
+  pintando).
+- En este PC no hay `python3` ni PIL: las ediciones en lote van con `sed -f`, y la comprobación de sintaxis, con el Python
+  de Blender (`--python-expr "import ast; ast.parse(open(ruta, encoding='utf8').read())"`).
+- **La planta dice dónde y de qué tamaño; el alzado, qué hay**: los muebles pegados al muro y poco hondos no se parecen
+  a ninguna planta. Se separan del muro (`SEP`) y, al acercarlos al medio, se estrechan en la misma proporción para que
+  sigan entre sus dos pilares.
+- **Si la isométrica de una lámina corta la sala de otra forma (media sala, cámara más baja), la sala lleva su propio
+  corte y su cámara**: comparar la cocina con el corte de las demás no enseñaba nada.
+- **Borrar un tramo con `sed 'a,bd'` contando con el siguiente `def`**: comprobar antes qué hay entre los dos (se
+  llevaron tres funciones). Tras cada edición en lote, además de la sintaxis, mirar que todo lo que se llama exista.
+- **Textura que se tiñe**: una textura clara (media cerca de 0,9) que multiplica el color de cada pieza da veta a todo el
+  dorado y todo el acero sin tocar una sola llamada; con poco contraste y casi sin relieve, o de lejos parece camuflaje y
+  en los tornos, aros. A 256 px y sin mapa de relieve donde no se va a ver (once salas la cargan).
+- **La veta va a lo largo de `u`** en lo que se hace con `tubo` (que cuenta `u` a lo largo): si se pinta «a lo largo de
+  `v`» como la madera del kit, en los tubos sale en anillos.
+- **Una trenza se lee si hay hueco**: ocho tallos que llenan el contorno son un tronco con nervios; con el 85 % del
+  contorno, un corazón oscuro y los tallos pasando por encima y por debajo (radio ± 16 %), se ve la trenza desde lejos.
+- **Dentro de una función que es un cierre, no reusar el nombre de la variable capturada** (`k` del árbol): Python la
+  hace local en toda la función y falla más arriba, lejos del cambio.
+- **Andarlo es revisarlo**: una prueba que anda el plano a pasos de 15 cm desde la puerta del suelo y exige llegar a cada
+  terraza y a cada puerta de sala encuentra lo que ninguna vista enseña (una pieza dibujada en el origen por faltarle su
+  `m.con`, una pasarela que atraviesa una cúpula, un barandal sin hueco). A pasos de 30 cm se cuela por los barandales.
+- **Terrazas que se solapan**: en el arco de una que queda dentro de la otra no va barandal (`lente`), o se cierran el paso
+  entre sí aunque estén al mismo nivel.
+- **Un caracol y su hueco**: el juego da el caracol hasta su radio más 20 cm y la terraza desde el radio del hueco; si
+  entre los dos queda aire, es pared. Y cada tramo necesita su hueco en el barandal donde llega y donde empieza el siguiente.
+- **Los asientos fuera de los obstáculos de una sala**: con los respaldos, las mesas de un comedor no dejan paso; se
+  quitan al leer los muebles (no del modelo).

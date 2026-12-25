@@ -2,6 +2,7 @@ import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-ob
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
 import { SALAS_SAB002 } from "../data/sab002-salas";
+import { CELDA_SALAS_SAB006, SALAS_SAB006 } from "../data/sab006-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_ESCUELA } from "./escuela";
@@ -317,6 +318,48 @@ export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map((
   const [nombre, desc] = SAB002[id]!;
   return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso };
 });
+
+// ── SAB-006, the Centro de Alimentación (Berón 2026-12-25; tools/blender/sab006_salas.py): its eleven round rooms, each a
+// scene apart after its own sheet (S03-C … S08-A), a living trunk (or the kitchen's column) at the middle of each. The way
+// in is the door at its south side; its furniture, the cells its script reads off the model between knee and head.
+const SAB006: Record<string, string> = {
+  escuela: "Los puestos de cocina de los aprendices alrededor del árbol, bajo los arcos dorados",
+  preparacion: "Islas de lavado y corte, cubetas de verdura y fregaderos",
+  procesamiento: "Tanques, cintas y máquinas que transforman la cosecha",
+  laboratorio: "Microscopios, analizadores y vitrinas de muestras",
+  camara: "El evaporador, los arcones de cristal y las estanterías del frío",
+  conservacion: "Depósitos, cámaras y vitrinas donde la comida aguanta",
+  almacen: "Estanterías curvas de cajas, sacos y botes",
+  comedor: "Mesas redondas para todos los tamaños, sofás con jardineras y la línea de servicio",
+  distribucion: "Mostradores con vitrina y dos puertas, por donde sale la comida",
+  invernadero: "Canteros curvos bajo la cúpula de cristal, depósitos y semilleros",
+  cocina: "La gran columna dorada, tres islas y los fogones bajo las campanas, de noche",
+};
+export const EDIFICIO_SAB006 = "SAB-006 · Centro de Alimentación";
+/** A room's cells of furniture (bits, row by row from its south-west corner) as circles of its plan. */
+const celdasSab006 = (ocupado: string, r: number): Obstaculo[] => {
+  const n = Math.ceil((2 * r) / CELDA_SALAS_SAB006);
+  const b = Uint8Array.from(atob(ocupado), (c) => c.charCodeAt(0));
+  const out: Obstaculo[] = [];
+  for (let k = 0; k < n * n; k++) {
+    if (((b[k >> 3]! >> (7 - (k & 7))) & 1) === 0) continue;
+    out.push({ x: ((k % n) + 0.5) * CELDA_SALAS_SAB006 - r, y: (Math.floor(k / n) + 0.5) * CELDA_SALAS_SAB006 - r, r: CELDA_SALAS_SAB006 * 0.7 });
+  }
+  return out;
+};
+export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, ocupado }) => ({
+  id: `sab-006:${id}`,
+  edificio: EDIFICIO_SAB006,
+  nombre,
+  desc: SAB006[id]!,
+  lamina: `SAB-006 ${lamina}`,
+  glb: `sab-006-${id}`,
+  forma: { tipo: "redonda", r },
+  obstaculos: [{ x: 0, y: 0, r: medio }, ...celdasSab006(ocupado, r)],
+  alto,
+  cupula,
+  llegada: { x: llegada[0], y: llegada[1], mira: { x: 0, y: 0 } },
+}));
 
 export const SALAS_INTERIORES: readonly SalaInterior[] = [...SALAS_RESIDENCIAS, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];
 export const salaInterior = (id: string): SalaInterior | undefined => SALAS_INTERIORES.find((s) => s.id === id);

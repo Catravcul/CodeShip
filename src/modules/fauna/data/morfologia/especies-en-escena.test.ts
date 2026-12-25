@@ -18,6 +18,7 @@ import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
 import { FAUNA_POLO } from "@modules/polo/data/hinlopen";
 import { FAUNA_LENGAI } from "@modules/lengai/data/lengai";
+import { FAUNA_SAB_MAP } from "@modules/sabana/data/fauna";
 
 /**
  * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
@@ -81,6 +82,8 @@ function especiesEnEscena(): Map<string, string> {
   for (const f of FAUNA_POLO) add(f.id, "polo");
   // Berón 2026-12-17: la sabana recreada del 1 (los kopjes de Gol), una familia por especie.
   for (const f of FAUNA_LENGAI) add(f.id, "sabana recreada");
+  // SM4b: la sabana nueva (SAB-MAP-001), con las especies que añade a las de la recreada.
+  for (const f of FAUNA_SAB_MAP) add(f.id, "sabana nueva");
   return out;
 }
 

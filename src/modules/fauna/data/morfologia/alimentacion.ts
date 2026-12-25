@@ -191,6 +191,15 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "hiena-manchada": A("desgarrar-presa", "ñus y cebras cazados en clan, carroña y huesos", ADW("Crocuta crocuta")),
   guepardo: A("desgarrar-presa", "gacelas de Thomson", ADW("Acinonyx jubatus")),
   "cocodrilo-nilo": A("morder-sacudir", "peces y los ñus y cebras que cruzan el río", ADW("Crocodylus niloticus")),
+  // SM4b: las que añade la sabana nueva (sabana-map.ts)
+  facoquero: A("pacer-de-rodillas", "hierba corta en las lluvias; en la seca, bulbos, rizomas y raíces que saca con el hocico", ADW("Phacochoerus africanus")),
+  "rinoceronte-negro": A("mordisquear", "ramitas, hojas y brotes de matas y acacias, que agarra con el labio en punta", ADW("Diceros bicornis")),
+  avestruz: A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
+  "leopardo-africano": A("desgarrar-presa", "ungulados medianos (impalas, gacelas) y primates, que sube a un árbol", ADW("Panthera pardus")),
+  licaon: A("desgarrar-presa", "gacelas de Thomson y ñus cazados en jauría", ADW("Lycaon pictus")),
+  babuino: A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
+  "babuino-hembra": A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
+  "avestruz-hembra": A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
   // La selva amazónica del 1, la várzea de Mamirauá (santuario1-selva.ts)
   boto: A("atrapar-tragar", "peces de decenas de especies, cangrejos de río y tortugas pequeñas", ADW("Inia geoffrensis")),
   "manati-amazonico": A("mordisquear", "plantas acuáticas y flotantes: jacinto y lechuga de agua, hierbas", ADW("Trichechus inunguis")),

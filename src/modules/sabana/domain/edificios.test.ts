@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { SALAS_INTERIOR_SAB002 } from "@modules/lengai/domain/salas-interiores";
+import { SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/domain/salas-interiores";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { PLANO_SAB002, PUERTAS_SAB002, SITIO_SAB002, pisoSab002, puertaEn } from "./edificios";
+import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
+import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { altura } from "./relieve";
 
 describe("SAB-002 en su sitio de la sabana", () => {
@@ -45,5 +46,212 @@ describe("SAB-002 en su sitio de la sabana", () => {
     expect(puertaEn(SITIO_SAB002.x + 300, SITIO_SAB002.z, 0)).toBeUndefined();
     expect(pisoSab002(SITIO_SAB002.x + 300, SITIO_SAB002.z, 0)).toBeUndefined();
     expect(PLANO_SAB002.sitio.en.yaw).toBe(SITIO_SAB002.mira);
+  });
+});
+
+describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => {
+  it("está en el sector G3, hecho, mirando al sur y lejos de los demás edificios", () => {
+    expect(SITIO_SAB006.sector).toBe("G3");
+    expect(SITIO_SAB006.hecho).toBe(true);
+    expect(SITIO_SAB006.mira).toBe(0);
+    for (const e of EMPLAZAMIENTOS) if (e.id !== "SAB-006") expect(Math.hypot(e.x - SITIO_SAB006.x, e.z - SITIO_SAB006.z), e.id).toBeGreaterThan(900);
+    // Berón: «siendo que los edificios son tan pesados se colocan separados entre sí».
+    expect(Math.hypot(SITIO_SAB002.x - SITIO_SAB006.x, SITIO_SAB002.z - SITIO_SAB006.z)).toBeGreaterThan(2500);
+  });
+
+  it("su puerta, en el suelo llano bajo el salón, abre una de sus salas; no es un tronco", () => {
+    const p = PUERTAS_SAB006.find((q) => q.principal)!;
+    expect(PUERTAS_SAB006.filter((q) => q.principal).length).toBe(1);
+    expect(Math.hypot(p.x - SITIO_SAB006.x, p.z - SITIO_SAB006.z)).toBeLessThan(15);
+    expect(Math.abs(altura(p.x, p.z) - altura(SITIO_SAB006.x, SITIO_SAB006.z))).toBeLessThan(0.05);
+    expect(SALAS_INTERIOR_SAB006.some((s) => s.id === p.sala)).toBe(true);
+    expect(pisoSab006(p.x, p.z, 0)).toBeUndefined();
+    expect(puertaEn(p.x, p.z, 0, PUERTAS_SAB006)).toBe(p);
+    // Not from the air over it, and not at SAB-002's.
+    expect(puertaEn(p.x, p.z, 20, PUERTAS_SAB006)).toBeUndefined();
+    expect(puertaEn(p.x, p.z, 0)).toBeUndefined();
+  });
+
+  it("sus tres manzanos son pared: uno detrás (al norte) y dos delante; lejos de ellos, el suelo de su claro", () => {
+    expect(TRONCOS_SAB006.length).toBe(3);
+    expect(TRONCOS_SAB006.filter((t) => t.z < SITIO_SAB006.z).length).toBe(1);
+    for (const t of TRONCOS_SAB006) {
+      expect(pisoSab006(t.x, t.z, 0)).toBe("pared");
+      // Over its crown she flies.
+      expect(pisoSab006(t.x, t.z, 80)).toBeUndefined();
+      expect(Math.hypot(t.x - SITIO_SAB006.x, t.z - SITIO_SAB006.z)).toBeLessThan(60);
+    }
+    expect(pisoSab006(SITIO_SAB006.x + 300, SITIO_SAB006.z, 0)).toBeUndefined();
+    expect(PLANO_SAB006.sitio.en.yaw).toBe(SITIO_SAB006.mira);
+  });
+
+  /** A point of its model's plan on the map, and the floor there with her feet at y. */
+  const en = (bx: number, by: number, y: number): number | "pared" | undefined => {
+    const p = PLANO_SAB006.aEscena(bx, by);
+    return pisoSab006(p.x, p.z, y);
+  };
+  /** The same, the clearing's own ground (nothing of the building there) being 0 for her on it. */
+  const en0 = (bx: number, by: number, y: number): number | "pared" | undefined => en(bx, by, y) ?? (y < 0.5 ? 0 : undefined);
+  const piso = (id: string) => PLANO_SAB006.plano.pisos.find((p) => p.id === id)!;
+
+  it("el lago no se atraviesa, ni sus rocas; la orilla de fuera sí se anda", () => {
+    expect(en(0, -37.5, 0)).toBe("pared");
+    expect(en(6, -40, 0)).toBe("pared");
+    expect(en(-8, -36, 0)).toBe("pared");
+    expect(en(0, -60, 0)).toBeUndefined();
+  });
+
+  it("se sube andando por el caracol de bajo el salón hasta N0, se sale a su terraza y se sigue por el otro hasta N1", () => {
+    const [bajo, alto] = PLANO_SAB006.plano.caracoles!;
+    let y = 0;
+    for (const c of [bajo!, alto!]) {
+      const a0 = c.fin - c.vueltas * Math.PI * 2;
+      // Onto its first steps from the deck (or the ground) beside them, then round and up, never more than a step at a time.
+      for (let i = 1; i <= 396; i++) {
+        const a = a0 + (c.vueltas * Math.PI * 2 * i) / 400;
+        const h = en0(c.bx + Math.cos(a) * 2.6, c.by + Math.sin(a) * 2.6, y);
+        expect(typeof h, `${c.id} ${i}`).toBe("number");
+        expect((h as number) - y, `${c.id} ${i}`).toBeLessThan(0.44);
+        expect((h as number) - y, `${c.id} ${i}`).toBeGreaterThan(-0.2);
+        y = h as number;
+      }
+      expect(Math.abs(y - c.z1)).toBeLessThan(0.25);
+      // Off its head onto the deck round the well, through the gap in its rail.
+      for (const r of [4.3, 5.2, 6.5]) expect(en(c.bx + Math.cos(c.fin - 0.12) * r, c.by + Math.sin(c.fin - 0.12) * r, y), `${c.id} sale ${r}`).toBeCloseTo(c.z1, 1);
+      // And the rail elsewhere round the well holds her.
+      expect(en(c.bx + Math.cos(c.fin + 1.6) * 4.3, c.by + Math.sin(c.fin + 1.6) * 4.3, y)).toBe("pared");
+    }
+    // The next stair's foot, from N0's deck: round the well to where it starts.
+    const a1 = alto!.fin - alto!.vueltas * Math.PI * 2 + 0.25;
+    expect(en(alto!.bx + Math.cos(a1) * 4.6, alto!.by + Math.sin(a1) * 4.6, bajo!.z1)).toBeCloseTo(bajo!.z1, 1);
+    expect(en(alto!.bx + Math.cos(a1) * 3.2, alto!.by + Math.sin(a1) * 3.2, bajo!.z1)).toBeGreaterThan(bajo!.z1);
+  });
+
+  it("de terraza en terraza por sus pasarelas, y de N1 a los invernaderos y a la terraza alta por sus escaleras", () => {
+    for (const { p, q } of PLANO_SAB006.plano.puentes!) {
+      for (let i = 0; i <= 20; i++) {
+        const u = -0.15 + (1.3 * i) / 20; // from a little inside one deck to a little inside the other
+        expect(en(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2]), `pasarela ${p} ${i}`).toBeCloseTo(p[2], 1);
+      }
+    }
+    for (const s of PLANO_SAB006.plano.sendas!) {
+      const p = s.pts[0]!;
+      const q = s.pts[1]!;
+      let y: number = p[2];
+      for (let i = 0; i <= 60; i++) {
+        const h = en(p[0] + ((q[0] - p[0]) * i) / 60, p[1] + ((q[1] - p[1]) * i) / 60, y);
+        expect(typeof h, `${s.id} ${i}`).toBe("number");
+        expect(Math.abs((h as number) - y), `${s.id} ${i}`).toBeLessThan(0.44);
+        y = h as number;
+      }
+      expect(y, s.id).toBeCloseTo(q[2], 1);
+    }
+    // A rim's rail holds her; and where two decks of a level overlap there is none: she walks from one to the other.
+    const b = piso("arbolB-n1");
+    expect(en(b.bx - b.r + 0.2, b.by, b.z)).toBe("pared");
+    const g = piso("invernadero-centroO");
+    const d = Math.hypot(g.bx - b.bx, g.by - b.by);
+    const u = (b.r - 0.25) / d;
+    expect(en(b.bx + (g.bx - b.bx) * u - 0.5, b.by + (g.by - b.by) * u + 1.9, b.z)).toBeCloseTo(b.z, 1);
+  });
+
+  it("cada sala tiene su puerta en su terraza, y a todas se llega andando desde la puerta del suelo; la del comedor, además, en el suelo", () => {
+    expect(PUERTAS_SAB006.length).toBe(SALAS_INTERIOR_SAB006.length + 1);
+    // Everywhere she can walk to from the ground door, a step at a time (15 cm: no rail's cell is jumped), never stepping up
+    // more than a step nor down a drop. Of the ground, only the way from the door to the stair's foot.
+    const PASO = 0.15;
+    const inicio = PUERTAS_SAB006.find((p) => p.principal)!;
+    const clave = (i: number, j: number, y: number): string => `${i},${j},${Math.round(y)}`;
+    const vistos = new Map<string, { x: number; z: number; y: number }>();
+    const cola: { i: number; j: number; y: number }[] = [{ i: 0, j: 0, y: 0 }];
+    vistos.set(clave(0, 0, 0), { x: inicio.x, z: inicio.z, y: 0 });
+    for (let k = 0; k < cola.length; k++) {
+      const c = cola[k]!;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const i = c.i + di;
+        const j = c.j + dj;
+        const x = inicio.x + i * PASO;
+        const z = inicio.z + j * PASO;
+        if (Math.hypot(x - SITIO_SAB006.x, z - SITIO_SAB006.z) > (c.y < 0.5 ? 12 : 64)) continue;
+        let h = pisoSab006(x, z, c.y);
+        if (h === undefined && c.y < 0.5) h = 0;
+        if (typeof h !== "number" || c.y - h > 0.6) continue;
+        const q = clave(i, j, h);
+        if (vistos.has(q)) continue;
+        vistos.set(q, { x, z, y: h });
+        cola.push({ i, j, y: h });
+      }
+    }
+    const alcanzados = [...vistos.values()];
+    for (const id of PLANO_SAB006.plano.pisos.map((p) => p.id)) {
+      const p = piso(id);
+      expect(alcanzados.some((a) => Math.abs(a.y - p.z) < 0.1), `terraza ${id}`).toBe(true);
+    }
+    for (const s of SALAS_INTERIOR_SAB006) {
+      const puertas = PUERTAS_SAB006.filter((p) => p.sala === s.id && !p.principal);
+      expect(puertas.length, s.id).toBe(1);
+      const p = puertas[0]!;
+      expect(p.y, s.id).toBeGreaterThan(15);
+      // Where she stands by it on its deck, it is her door (not another room's).
+      const junto = alcanzados.filter((a) => Math.abs(a.y - p.y) < 0.1 && Math.hypot(a.x - p.x, a.z - p.z) < p.r - 0.3);
+      expect(junto.length, s.id).toBeGreaterThan(80);
+      expect(junto.filter((a) => puertaEn(a.x, a.z, a.y, PUERTAS_SAB006)?.sala === s.id).length, s.id).toBeGreaterThan(80);
+    }
+  });
+});
+
+describe("los edificios-árbol que ya están en la sabana", () => {
+  it("cada sitio hecho tiene su edificio (puertas, piso y mirador), y solo ellos", () => {
+    expect(EDIFICIOS_SABANA.map((e) => e.sitio.id).sort()).toEqual(EMPLAZAMIENTOS.filter((e) => e.hecho).map((e) => e.id).sort());
+    for (const e of EDIFICIOS_SABANA) {
+      expect(e.puertas.filter((p) => p.principal).length, e.sitio.id).toBe(1);
+      for (const p of e.puertas) expect(p.edificio, e.sitio.id).toBe(e.sitio.id);
+      // Its viewpoint: in its clearing, south of it, on its flat ground, looking at it.
+      const d = Math.hypot(e.mirador.x - e.sitio.x, e.mirador.z - e.sitio.z);
+      expect(d, e.sitio.id).toBeGreaterThan(60);
+      expect(d, e.sitio.id).toBeLessThan(e.sitio.claro);
+      expect(e.mirador.z, e.sitio.id).toBeGreaterThan(e.sitio.z);
+      expect(e.piso(e.mirador.x, e.mirador.z, 0), e.sitio.id).toBeUndefined();
+    }
+  });
+  it("ninguna puerta de un edificio se ofrece en otro", () => {
+    for (const a of EDIFICIOS_SABANA) for (const b of EDIFICIOS_SABANA) if (a !== b) for (const p of a.puertas) expect(puertaEn(p.x, p.z, p.y, b.puertas), `${a.sitio.id} en ${b.sitio.id}`).toBeUndefined();
+  });
+
+  it("SAB-006: el punto de la puerta de cada sala (el aro del catálogo) está sobre la terraza de su sala, y abre esa sala", () => {
+    for (const d of SALAS_SAB006) {
+      const { bx, by } = puertaPlanoSab006(d);
+      const p = PLANO_SAB006.aEscena(bx, by);
+      expect(PLANO_SAB006.piso(p.x, p.z, d.z), d.id).toBeCloseTo(d.z, 1);
+      expect(puertaEn(p.x, p.z, d.z, PUERTAS_SAB006)?.sala, d.id).toBe(`sab-006:${d.id}`);
+    }
+  });
+  it("SAB-006: a la puerta del suelo se llega andando desde fuera del claro, por los cuatro lados", () => {
+    const door = PUERTAS_SAB006.find((q) => q.principal)!;
+    const S = 0.25;
+    const R = 80;
+    const n = Math.round((2 * R) / S);
+    const di = Math.round((door.x - SITIO_SAB006.x + R) / S);
+    const dj = Math.round((door.z - SITIO_SAB006.z + R) / S);
+    for (const [i0, j0] of [[n / 2, n - 2], [2, n / 2], [n - 2, n / 2], [n / 2, 2]] as const) {
+      const seen = new Uint8Array(n * n);
+      const q = [i0 * n + j0];
+      seen[q[0]!] = 1;
+      let llega = false;
+      while (q.length && !llega) {
+        const k = q.pop()!;
+        const i = Math.floor(k / n);
+        const j = k % n;
+        if (Math.hypot(i - di, j - dj) * S < 2) llega = true;
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const ii = i + a;
+          const jj = j + b;
+          if (ii < 0 || jj < 0 || ii >= n || jj >= n || seen[ii * n + jj]) continue;
+          seen[ii * n + jj] = 1;
+          if (pisoSab006(SITIO_SAB006.x - R + ii * S, SITIO_SAB006.z - R + jj * S, 0) !== "pared") q.push(ii * n + jj);
+        }
+      }
+      expect(llega, `desde ${i0},${j0}`).toBe(true);
+    }
   });
 });

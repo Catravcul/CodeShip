@@ -37,10 +37,13 @@ la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y
 | Terreno | `adapters/three/sabana-terreno.ts` | Siete anillos de detalle alrededor de la cámara que leen la altura de una textura; el suelo que se pisa lee los mismos datos, así que coincide con lo que se ve |
 | Agua | `adapters/three/sabana-agua.ts` | Una sola malla; la profundidad sale de la textura de alturas |
 | Cielo | `adapters/three/sabana-cielo.ts` | Bóveda con el sol, la calima y las nubes; `DayNight` pone la luz, las estrellas y la luna |
-| Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; mallas cerca (un dibujo por especie), siluetas de punto lejos (un dibujo para todas), hierba que acompaña a la cámara y sombra de cada copa en una textura |
+| Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; tres niveles: a unos pasos, mallas con detalle (`sabana-arbol-detalle.ts`: ramaje, hojas sueltas que mece el viento, dos árboles distintos por especie; un dibujo por especie y variante, solo los de alrededor); cerca, mallas sencillas (un dibujo por especie); lejos, siluetas de punto (un dibujo para todas). Hierba que acompaña a la cámara y sombra de cada copa en una textura |
 | Edificios | `domain/edificios.ts`, `adapters/three/sabana-hitos.ts` | El plano y las puertas de SAB-002 en su sitio; hitos en los sitios reservados |
 | Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
-| Detalle | `adapters/three/sabana-detalle.ts` | Bloques de granito en los kopjes, carrizos en las orillas (una malla por cuerpo de agua) y bruma en la cascada |
+| Detalle | `adapters/three/sabana-detalle.ts` | Carrizos en las orillas (una malla por cuerpo de agua), bruma en la cascada y el dibujo de las rocas |
+| Refugios | `domain/refugios.ts`, `adapters/three/sabana-refugios.ts` | Las madrigueras de licaones y facóqueros y la cueva de la leoparda: de la misma lista salen el dibujo, la roca que se pisa y la tierra desnuda a su pie |
+| Rocas | `domain/rocas.ts` | Los bloques de los kopjes y el pedregal al pie de los cantiles: de la misma lista sale lo que se dibuja y lo que se pisa |
+| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada poco a poco después de abrir: el agua de todo el año y la de las lluvias, aparte) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
 | Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
 
 **Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
@@ -52,8 +55,31 @@ REPO="$(pwd -W)" node --no-warnings --experimental-transform-types --import "fil
 
 `tools/sabana/vista.ts` saca un plano desde arriba (relieve o máscaras) para comparar con las láminas sin abrir el juego.
 
-En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árboles en malla hasta 300 m en vez de 520,
-20 000 matas de hierba en vez de 70 000).
+En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árboles en malla hasta 300 m en vez de 520 y
+con detalle hasta 70 m en vez de 120, 20 000 matas de hierba en vez de 70 000).
+
+### Árboles con detalle de cerca (séptima tanda)
+
+De lejos un árbol es un punto y a media distancia una malla sencilla (un tronco y una copa de pocas caras). A unos
+pasos esa malla se ve pobre, así que los de alrededor se dibujan con otra (`adapters/three/sabana-arbol-detalle.ts`):
+
+- **Qué tiene cada especie**: la acacia, su tronco, cuatro ramas madre que se abren en abanico, ramas finas y la copa
+  plana hecha de capas de hojas; el baobab, el tronco de botella acanalado y ramas cortas con penachos; la palmera, el
+  tronco anillado y trece frondes con su raquis y sus foliolos; la euforbia, brazos acostillados que suben en
+  candelabro; el sicómoro, el árbol de montaña y el matorral, un corazón oscuro cubierto de hojas sueltas. Dos
+  árboles distintos por especie (`VARIANTES`), repartidos siempre igual. La forma es nuestra: parte de las mismas
+  medidas reales de `domain/flora.ts`.
+- **Las hojas** son tarjetas con el borde recortado por el ruido de siempre (sin texturas nuevas) y las mece el viento:
+  la copa entera se balancea y cada hoja tiembla a su aire.
+- **Cuántos**: los que están a menos de 120 m (70 en un móvil), con un cupo por especie y variante (90, o 40 en un
+  móvil); si en un bosque hay más, el radio se acorta hasta que quepan. La lista se rehace cuando ella anda 8 m.
+  En la llanura son de 10 a 50 árboles y de 20 000 a 110 000 triángulos.
+- **El cambio de una malla a la otra** va en una franja de 18 m, punteado (una malla aparece mientras la otra se
+  va, píxel a píxel), y las dos tienen el mismo tono: no hay salto.
+- Las mallas con detalle se hacen después de abrir, una por fotograma (catorce): juntas retrasaban la apertura 0,15 s.
+
+Comprobado en vivo en un portátil, también con la vista de un móvil: los fotogramas por segundo son los mismos con
+los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un teléfono de verdad.
 
 ## SAB-002 y la regla de los edificios
 
@@ -66,7 +92,82 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
 - Cada sala (química, física, biología, biblioteca, observatorio) es una escena aparte (`escena-interior.ts`): dentro no
   se dibuja nada del exterior y fuera no se dibuja nada de dentro. En el Mapa están en «Interiores».
 - Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
-  allí, marcar `hecho` en `EMPLAZAMIENTOS` y sus puertas en `domain/edificios.ts`.
+  allí, marcar `hecho` en `EMPLAZAMIENTOS`, su entrada en `EDIFICIOS_SABANA` (`domain/edificios.ts`: puertas, lo que se
+  pisa y el mirador donde deja el Mapa) y su bulto de lejos en `sabana-hitos.ts`. La escena (`sabana.ts`) los recorre
+  todos: no hay nada escrito para uno solo.
+
+### SAB-006, el Centro de Alimentación (quinta tanda)
+
+- En su claro del sector G3 (2050, −1250), mirando al sur, a 2,8 km de SAB-002: nunca hay dos exteriores pesados cerca
+  (Berón: «siendo que los edificios son tan pesados se colocan separados entre sí»). Su exterior (5,7 MB el de lejos) se
+  trae al acercarse a menos de 1 500 m; antes se ve su bulto: tres manzanos y la manzana roja.
+- **Puertas** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo (el aro naranja), abre el comedor
+  comunitario; y cada una de las once salas tiene la suya en su terraza, alrededor de lo que la guarda (el pabellón del
+  tronco, el tronco en una terraza abierta o la cúpula de su invernadero). También desde el Mapa («Interiores»).
+- **Se anda por él** (`PLANO_SAB006`, el plano que escribe `tools/blender/sab006.py` leyendo la malla): el caracol sube
+  del suelo a N0 y otro de N0 a N1; de terraza en terraza por las pasarelas y por donde se solapan; de N1 a los
+  invernaderos y a la terraza alta por sus escaleras. Los barandales, las mesas y las cúpulas paran, y en el suelo las
+  raíces, las rocas y el lago (no se vadea). Los tres troncos (`TRONCOS_SAB006`) siguen siendo pared.
+  `edificios.test.ts` lo anda a pasos de 15 cm desde la puerta del suelo y llega a todas las terrazas y puertas.
+
+## Rocas, orillas mojadas y sombras de nube (tercera tanda)
+
+- **Rocas que se pisan.** Un bloque bajo se sube de un paso (hasta 45 cm, como cualquier escalón), uno alto la detiene
+  como un talud y desde el aire se posa encima; los animales los rodean. Lo que estorba de cada bloque es un elipsoide
+  un poco por dentro de su dibujo. El **pedregal** sale del propio relieve: de cada pared de verdad (pendiente mayor de
+  0,7) baja ladera abajo hasta donde afloja y deja ahí de una a tres piedras, casi todas pequeñas y alguna como una
+  choza. Unas 1 300 en todo el mapa, dentro de la barrera, fuera del agua y de los claros de los edificios.
+- **Orillas mojadas.** El suelo que queda bajo el nivel del agua de al lado, o hasta medio metro por encima, es más
+  oscuro y barroso. La franja la dibuja la altura del propio suelo (ancha en una orilla llana, un hilo en un talud) y
+  se mueve sola con la estación: en la seca el lago baja y deja su cerco de barro; una charca seca no moja nada.
+- **Sombras de las nubes.** Las nubes son una sola capa a 1 000 m sobre el suelo, la misma para el cielo y para el
+  suelo: al andar pasan por encima, y su sombra cae donde toca según el sol. Se apagan con el sol bajo y de noche.
+  Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie) y, desde la cuarta tanda, todo lo
+  que hay encima: rocas, termiteros, troncos, carrizos, animales y el edificio (`conNubes`, cada cosa entera, leída
+  donde está). Los materiales de los animales son de la librería y los comparten las demás escenas: aquí llevan copias.
+- **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`), ni junto al padre que anda fuera, esté donde
+  esté de su vuelta: el kopje del centro es el de los leones, y el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
+
+## Termiteros, troncos caídos y hierba por zonas (cuarta tanda)
+
+- **Termiteros** (`sabana/domain/sueltos.ts`). El dossier los pide en los hábitats FAU-014 a 020 (aves, reptiles,
+  insectos y facóqueros). Talla real al doble, como todo lo vivo: los de *Macrotermes michaelseni* miden unos 2,1 m
+  de alto y 2,4 m de base, un cono con una aguja gruesa encima (según PubMed: R. Soc. Open Sci. 2020,
+  [doi:10.1098/rsos.191332](https://doi.org/10.1098/rsos.191332)). Uno como mucho en cada cuadro de 200 m de pasto
+  seco y llano, así guardan sus distancias; unos 1 000 en el mapa. Son menos que los reales (de 1 a 4 por hectárea,
+  Pomeroy 1977): nuestro, por rendimiento. Se sube por su falda y la aguja es una pared; desde el aire se posa encima.
+  El costado de la aguja es un escalón de verdad (más alto que su paso en el termitero más pequeño), así que la para
+  por despacio que llegue. Toda su base cabe donde está: ningún árbol sale de ella ni toca el agua.
+- **Troncos caídos.** Los elefantes matan cerca del 6 % de los árboles adultos del Serengeti al año (Morrison, Holdo y
+  Anderson 2016). Aquí hay un tronco en el suelo por cada 12 árboles en pie de los que tienen tronco (acacia, higuera,
+  árbol de montaña y palmera): unos 900, junto a uno de su especie, con su grosor, de hasta 12 m, sin cruzar otro
+  tronco (por fino que sea), un termitero ni el agua. Uno fino se salta de un paso; uno grueso se rodea: su flanco
+  también es un escalón. Se afina hacia su cabo (`TRONCO_CAIDO.anillos`), y lo que se pisa se afina igual.
+- **Donde no hay nada suelto** (`despejado`): los claros de los edificios, donde ella aparece al abrir la sabana
+  (`LLEGADA`) y 30 m alrededor de donde se sienta cada familia.
+- **La hierba no los atraviesa** y a su pie la tierra está desnuda. El sombreador lo lee de una rejilla de cuadros de
+  16 m (`rejillaSueltos`): cada cuadro lleva el termitero o el tronco que lo pisa.
+- **La cámara no se mete dentro** de un termitero, un tronco grueso o un bloque: se acerca a ella por su línea hasta
+  quedar fuera (`camaraFuera`). No se sube a su cima, que haría saltar la vista.
+- **Hierba por zonas** (`HIERBA` en `sabana/domain/flora.ts`). Tres clases, como en las llanuras del Serengeti
+  (Watson y Kerfoot 1964): rasos de hierba corta, pastada hasta quedar en césped (10 cm reales); pasto medio (hasta
+  60 cm); y manchas de hierba larga de *Pennisetum* y *Themeda* que tras las lluvias llegan a 1,2 m y en la seca
+  quedan más bajas. En el juego, al doble. Dónde cae cada zona es nuestro: un ruido lento, más corta en suelo seco
+  y desnudo. De lejos se leen por el color: la larga seca tira a paja rojiza, el raso es más pálido. En el claro
+  de un edificio ya puesto la hierba es siempre corta: el aro de su puerta está en el suelo.
+- **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620). Hasta la sexta
+  tanda: texturas del suelo unos 700, siembra 270, carrizos 325, orillas mojadas 210, árboles 170, agua 85, rocas 90
+  y termiteros con troncos 155; el mundo entero, 1,9 s. Desde la séptima, **0,9 s**:
+  - **Las normales del suelo las hace la gráfica** (`sabana-terreno.ts` `normalesEnGrafica`): un dibujo sobre un
+    cuadrado del tamaño de la rejilla, la primera vez que se dibuja el suelo (40 a 60 ms), con el mismo cifrado y el
+    mismo punteado que antes. Viven solo en la gráfica: si un móvil pierde su contexto y lo recupera, se rehacen. A mano eran cuatro millones de raíces cuadradas: 0,25 s en el portátil. Las texturas
+    quedan en unos 120 ms (el ruido se saca de sus rejillas ya calculadas: 20 ms en vez de 85).
+  - **Lo que puede esperar se hace después de abrir**, unos 5 ms por fotograma (`luego` en `src/sabana.ts`): los
+    carrizos (no se pisan, y no hay ninguno a la vista donde empieza), la textura que moja las orillas y las mallas
+    de detalle de los árboles. Termina en menos de dos segundos; las pruebas en vivo lo leen en
+    `prueba.carga.luego` (`quedan`: 0).
+  - Lo que queda: siembra 215, termiteros con troncos y refugios 160, texturas 120, rocas 90, agua 85, sombras 50.
+  - Sin medir en un teléfono de verdad.
 
 ## Fauna y hábitats
 
@@ -86,9 +187,15 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 | FAU-006 | Hiena manchada | La madriguera del suroeste (B7) |
 | FAU-007 | Cocodrilo del Nilo | La orilla de los humedales del sur (G6) |
 | FAU-008 | Jirafa masái | El bosque de acacias al este del lago (F5); el macho ronda alrededor |
+| FAU-009 | Rinoceronte negro | El matorral de la charca del sureste (G7): la madre con su cría; el macho, solo, más al norte |
 | FAU-010 | Búfalo cafre | La hierba alta del suroeste del lago (D6) |
 | FAU-011 | Guepardo | El llano abierto del sureste (E7) |
+| FAU-012 | Leopardo africano | El kopje del este (F6): la hembra con dos cachorros al pie de las rocas; el macho, solo, en el arbolado del noroeste |
 | FAU-013 | Gacela de Thomson | La hierba corta del sur (D7) |
+| FAU-014 | Babuino oliva | El risco del norte (E1), el kopje más alto: una tropa de ocho, dos machos con melena, tres hembras, dos jóvenes y una cría |
+| FAU-020 | Facóquero común | Las madrigueras de la charca del oeste (B5): dos hembras con tres crías; el macho, aparte |
+| FAU-021 | Licaón | La madriguera del llano del norte (E2): la pareja dominante, tres adultos y tres cachorros |
+| FAU-022 | Avestruz masái | El llano abierto del oeste (C4): el macho, negro, con dos hembras pardas y tres pollos |
 
 - Las familias son las de la sabana recreada (`lengai/domain/hogares.ts`), nunca copias; los cocodrilos llevan la suya.
   Una familia por especie, como allí. Los sitios son nuestros: el dossier no fija posiciones.
@@ -103,9 +210,60 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 - Mientras **sigue** a un animal, ninguno la toma en cuenta: va a su lado sin dar un paso, y una gacela seguida huiría
   de ella sin fin. En cuanto se mueve, deja de seguirlo y vuelven a tratarla. Ninguno sale de la barrera, y al cambiar
   de estación el que queda donde su especie no puede estar (el agua subió o bajó) sale de ahí.
-- **Faltan** (sin ficha en la librería de morfología): rinocerontes (FAU-009), leopardos (012), babuinos (014), aves
-  (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y
-  avestruces (022). La guarda de fauna no deja poner un animal sin forma ni conducta.
+- **Las tres primeras sin ficha** (quinta tanda; `fauna/data/morfologia/sabana-map.ts` y `conductas-sabana-map.ts`,
+  con Wikipedia y Animal Diversity Web como fuentes): el facóquero común, el rinoceronte negro y el avestruz masái, cada
+  uno con su forma por huesos, sus conductas, su comida, su grupo y su trato con las personas (`sabana/data/fauna.ts`:
+  los tres se apartan; cargan la facóquera con crías o acorralada, el rinoceronte al que se le acerca, que ve mal, y el
+  avestruz acorralado o con pollos, de una patada hacia delante).
+  - **Rinoceronte negro** y no blanco: es el del Serengeti y el Ngorongoro (`Diceros bicornis michaeli`). El dossier no
+    tiene lámina de FAU-009 («pastos cortos y revolcaderos»): si Berón quiere el blanco, que pace, cambia la especie y
+    el sitio.
+  - **El facóquero come de rodillas** y **el avestruz baja el pico hasta el suelo**: dos modos de comer nuevos en la
+    librería (`pacer-de-rodillas`, `picotear-erguida`), que salen del esqueleto de cada uno.
+  - **El avestruz tiene dos figuras**: el macho (`avestruz`, 2,4 m) y la hembra (`avestruz-hembra`, 1,85 m, parda), que
+    también visten los pollos. Un hábitat puede dar la figura de cada miembro (`miembros[].figura`).
+  - El Mapa deja a Doménica más lejos de lo que cada uno avisa (el rinoceronte, a 110 m: avisa a 30 m de su tamaño,
+    que en el juego, con los animales al doble, son 72).
+- **Leopardo, licaón y babuino** (sexta tanda; `fauna/data/morfologia/sabana-map-2.ts` y
+  `conductas-sabana-map-2.ts`, con Wikipedia y Animal Diversity Web como fuentes): el leopardo africano (rosetas, cola
+  larga blanca por debajo), el licaón (cada costado con sus manchas, orejas enormes) y el babuino oliva, con dos
+  figuras (`babuino`, el macho con melena y colmillos, y `babuino-hembra`, que visten también jóvenes y crías).
+  - **Dónde viven**: el leopardo y los babuinos, al pie de un kopje cada uno (rocas donde esconder cachorros y donde
+    dormir; los dos suben a ellas, como los leones al suyo); los licaones, en el llano más abierto y seco que queda a
+    más de 1,5 km de los leones, que los matan, y de las hienas, que les quitan las presas (lo vigila
+    `habitats.test.ts`; la esquina noreste, la primera idea, es el pie arbolado de la cordillera).
+  - **Cómo la tratan**: el leopardo y el licaón se apartan de la gente; avisan (y cargan si no se aleja) solo junto a
+    sus crías. De los ataques del licaón no hablan Wikipedia ni Animal Diversity Web: el trato sale de IFAW y de
+    National Geographic (raros; de un animal acorralado o que defiende su madriguera). El babuino no es tímido: la
+    deja acercarse, avisa con un bostezo que enseña los colmillos y muerde si lo agobia.
+  - **Las madres defienden a sus crías**: hasta esta tanda ninguna lo hacía en esta sabana, porque no se le decía al
+    motor de tratos quién tenía crías cerca (`sabana-fauna.ts`, `CRIAS_M`: una cría de su grupo a menos de 60 m,
+    como en el santuario 1). Vale para todas: la leona, la facóquera, la rinoceronte, el avestruz. El Mapa la deja
+    fuera de su aviso: a las familias de la sabana recreada, que allí no defienden a nadie, hubo que alejarla
+    (`vistaM` propio en `habitats.ts`: leones 130 m, elefantes 170, hipopótamos y búfalos 125, jirafas 115, hienas
+    65), y una prueba vigila que ninguna familia que avisa sin más la tenga dentro al llegar (`habitats.test.ts`). Para
+    verlos de cerca, «seguir» a uno: mientras lo sigue no la toman en cuenta.
+  - **El babuino se sienta en cuclillas** para comer y para dormir (`fauna/data/morfologia/cuclillas.ts`): el
+    sentado de los pequeños no le cabe, por sus piernas largas. Lo hace quien tiene piernas largas y juego de cadera
+    para ello; los giros salen de su esqueleto.
+  - **Sus refugios** (séptima tanda; `domain/refugios.ts`, con su prueba): la madriguera de los cachorros de los
+    licaones, en medio de su hogar; tres de los facóqueros alrededor de donde pace la piara, con la boca hacia ella;
+    y la cueva de la leoparda, al pie de su kopje y mirando a donde descansa la familia. Real: los facóqueros ocupan
+    madrigueras abandonadas de cerdo hormiguero y entran marcha atrás (Wikipedia: Common warthog); la del licaón
+    suele ser también una de cerdo hormiguero (Animal Diversity Web); la leoparda pare en una cueva o entre bloques
+    (Wikipedia: Leopard). Nuestro: las medidas y la forma. Una madriguera es un montón bajo de tierra con la boca a
+    oscuras (el relieve no está excavado: no se entra); la cueva, dos bloques de granito, una losa encima y otro
+    detrás, que se pisan como los del kopje (los cuatro a un mismo nivel, el del suelo de la cueva: el pie del kopje
+    está en cuesta), y lo oscuro dentro. El montón de una madriguera también se pisa: se rodea, como un termitero. A su pie la tierra está desnuda y no crece hierba
+    (van en la rejilla de lo suelto, cada uno en sus cuadros: `refugios.test.ts`).
+  - **Recién llegada por el Mapa, no la toman en cuenta mientras no se mueva** (séptima tanda; `habitats.ts`
+    `sigueQuieta`, 2 m). Ñus, gacelas y guepardos huyen de quien tienen dentro de su distancia de huida, que con
+    los animales al doble son de 80 a 160 m, y el Mapa la deja más cerca que eso para que los vea: se iban al llegar.
+    Alejarla hasta ahí los dejaba en puntos. En cuanto da un par de pasos vuelven a tratarla como siempre, y huyen
+    si está así de cerca. Vale solo para la familia a la que ha ido (las demás la tratan como siempre) y se acaba
+    también si echa a volar o se defiende con un hechizo. Es una regla del juego, nuestra.
+- **Faltan** (sin ficha en la librería de morfología): aves (015), reptiles (016), insectos (017), fauna acuática (018)
+  y anfibios (019). La guarda de fauna no deja poner un animal sin forma ni conducta.
 
 ## Barrera
 
@@ -122,6 +280,22 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 2. **2026-12-25, segunda**: la fauna en sus hábitats con su ventana; bloques de granito en los kopjes, carrizos en los
    humedales y en el lago, espuma y bruma al pie de la cascada, y el agua menos lechosa vista de lado. El Mapa ya no deja
    a Doménica con un tronco delante de la cara.
+
+3. **2026-12-25, tercera**: rocas que se pisan y pedregal al pie de los cantiles, orillas mojadas que siguen a la
+   estación y sombras de las nubes sobre la llanura.
+
+4. **2026-12-25, cuarta**: termiteros y troncos caídos que se pisan o se rodean, hierba corta, media y larga por
+   zonas, y la sombra de las nubes sobre todo lo que hay en el suelo. Tiempo de apertura medido por partes.
+
+5. **2026-12-25, quinta**: las tres primeras especies sin ficha (facóquero, rinoceronte negro y avestruz), con su
+   familia en su hábitat, y el Centro de Alimentación (SAB-006) en su claro de G3, con su puerta y sus once salas.
+
+6. **2026-12-25, sexta**: leopardos, licaones y babuinos, con su familia en su hábitat; las madres de la sabana
+   defienden a sus crías.
+
+7. **2026-12-25, séptima**: árboles con detalle a unos pasos, la apertura en la mitad de tiempo (las normales del
+   suelo, en la gráfica; carrizos y orillas, después de abrir), las madrigueras y la cueva de la leoparda, y las
+   familias tímidas ya no huyen al llegar por el Mapa.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

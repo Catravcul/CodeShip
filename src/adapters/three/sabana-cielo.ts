@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { NUBES } from "./sabana-terreno";
 
 /**
  * EL CIELO DE LA SABANA: una bóveda que va con la cámara. Abajo, el color de la calima (el mismo de la niebla: las
@@ -28,7 +29,7 @@ export class CieloSabana {
       depthTest: false,
       depthWrite: false,
       fog: false,
-      uniforms: { uHorizonte: { value: this.horizonte }, uCenit: { value: this.cenit }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uSolColor: { value: this.solColor }, uBrillo: { value: 1 }, uDisco: { value: 0.017 }, uRuido: { value: ruido }, uT: { value: 0 }, uNubes: { value: 0.4 }, uNubeLuz: { value: this.nubeLuz } },
+      uniforms: { uHorizonte: { value: this.horizonte }, uCenit: { value: this.cenit }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uSolColor: { value: this.solColor }, uBrillo: { value: 1 }, uDisco: { value: 0.017 }, uRuido: { value: ruido }, uT: { value: 0 }, uCamN: { value: new THREE.Vector2() }, uNubes: { value: 0.4 }, uNubeLuz: { value: this.nubeLuz } },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
         void main() {
@@ -44,6 +45,7 @@ export class CieloSabana {
         uniform float uDisco;
         uniform sampler2D uRuido;
         uniform float uT;
+        uniform vec2 uCamN;
         uniform float uNubes;
         uniform vec3 uNubeLuz;
         varying vec3 vDir;
@@ -59,7 +61,8 @@ export class CieloSabana {
           c = mix(c, min(uSolColor * 2.6, vec3(1.0)), smoothstep(uDisco, uDisco * 0.82, ang) * step(-0.02, d.y) * min(1.0, uBrillo * 4.0));
           // The clouds: a layer of noise seen from below, thinning into the haze at the horizon.
           if (d.y > 0.012) {
-            vec2 w = d.xz / (d.y + 0.11) * 0.05 + vec2(uT * 0.0011, uT * 0.0004);
+            // One layer over the ground (NUBES): walking under it they pass overhead, and their shadows lie where they should.
+            vec2 w = d.xz / (d.y + 0.11) * 0.05 + uCamN + uT * vec2(${NUBES.vx}, ${NUBES.vz});
             float n = texture2D(uRuido, w).r * 0.58 + texture2D(uRuido, w * 3.1 + 0.37).g * 0.28 + texture2D(uRuido, w * 8.3 + 0.11).b * 0.14;
             float corte = 0.74 - 0.3 * uNubes;
             float k = smoothstep(corte, corte + 0.13, n) * smoothstep(0.012, 0.2, d.y);
@@ -92,6 +95,7 @@ export class CieloSabana {
     // Big on the horizon, as the eye sees it (and the photos of the savanna show it).
     u.uDisco!.value = 0.016 + 0.016 * (1 - k);
     u.uT!.value = t;
+    (u.uCamN!.value as THREE.Vector2).set(cam.x * NUBES.k, cam.z * NUBES.k);
     u.uNubes!.value = nubes;
     // The clouds take the sun's colour when it is low, and the night's dark.
     this.nubeLuz.setRGB(1, 1, 1).lerp(this.solColor, 0.75 * (1 - k)).multiplyScalar(0.045 + 0.955 * Math.min(1, Math.max(0, (altura + 5) / 14)));

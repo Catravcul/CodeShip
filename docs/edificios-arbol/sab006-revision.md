@@ -1,0 +1,157 @@
+# Centro de Alimentación (SAB-006): revisión contra las láminas
+
+Bucle de Berón (2026-12-25: «pase bucles sin límite hasta crear un modelo fiel al diseño»): modelar, pintar con la cámara
+de la lámina, lista completa de diferencias, arreglar, repetir. Aquí queda qué se decidió, en qué se contradicen las
+láminas y lo que aún difiere. El paquete (`SAB-006_Paquete_Blender`, en Documentos del PC de Berón) no se toca: se trabaja
+sobre una copia. Las comparaciones (lámina arriba o a la izquierda, render abajo o a la derecha, una imagen por vista) se
+vuelven a sacar con las órdenes del final.
+
+## Láminas
+
+`00_Plantilla_original_V03.png` (manda: vista principal, frontal, posterior, dos laterales, cenital e inferior), S03-C a
+S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, en algunas, techo y suelo), S09-B (núcleo
+vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
+paquete, no órdenes.
+
+## Exterior (`tools/blender/sab006.py`, 23 vueltas)
+
+Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
+(∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
+dos terrazas de cada árbol), `centro` (salón, invernaderos, mirador y ascensor), `cubierta` (membrana, manzana y hojas
+solares) y `agua` (cascada y lago).
+
+Hecho, vuelta a vuelta: troncos gruesos con raíces largas y arcos vivos de tronco a tronco; terrazas N0 y N1 con barandal,
+mesas, palmeras, glicinas y lianas; entre las dos, el pabellón de acero con sus depósitos; cúpulas de invernadero a tres
+alturas; la membrana de cristal con nervios de oro que nace en la manzana y se abre hacia los lados; la manzana roja con su
+marco de oro y su hoja; la cascada que cae de su pie al lago de rocas; cuatro hojas solares azules sobre tallos de oro;
+copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo el salón y el tubo de cristal del ascensor.
+
+### Donde las láminas se contradicen (y qué se siguió)
+
+- **Tamaño de las terrazas**: la vista principal las dibuja anchas (radio de unos 19 m la baja y 15 la alta); la frontal
+  y la inferior, de 12 o 13 m. Manda la principal, que es la más rica: 19 y 15.
+- **Orden de los árboles en las laterales**: las dos laterales ponen el árbol grande en medio y uno menor detrás, lo que
+  no sale de ninguna planta con dos árboles delante y uno detrás. Se sigue la planta (frontal, posterior, cenital e
+  inferior coinciden en ella).
+- **Cenital**: es un esquema (cuatro pétalos solares en cruz con la manzana en medio). En el modelo las hojas están donde
+  las pone la vista principal, y desde arriba se ven las copas.
+- **Hojas solares**: en la frontal son bajas y cortas; en la principal, altas, sobre tallos. Manda la principal.
+- **Árbol de detrás en la principal**: está corrido a la derecha y su copa es mayor de lo que da una proyección con los
+  otros dos. Se centró, como en la frontal y la posterior.
+- **Medidas del dossier** (provisionales, «no cierran»): 108 × 108 m y 85 m de alto, niveles a 22, 29, 36 y 43 m. Con la
+  frontal a 108 m de ancho, la imagen da 58 m de alto y la primera terraza a 17: manda la imagen (111 × 90 × 60 m).
+- **Altura de las copas**: la frontal y la posterior las ponen unos 3 m más altas que la principal; se quedaron entre las
+  dos (centro de copa a 41 m delante y 51,5 detrás).
+
+### Aún difiere
+
+- Los troncos son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
+  corazón oscuro en los rombos), las raíces bajan en campana y, desde la vuelta 23, entre ellas corre por el suelo una
+  maraña de raíces finas y claras con musgo y helechos. Las de la lámina se entrelazan más entre sí.
+- La membrana (vuelta 23) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; cada ala
+  cuelga entre la cresta y su punta, que sube hasta el tallo de las hojas solares; por detrás pasa al sur de las cúpulas
+  pequeñas, y el borde bajo sube recto del pie a la punta. El de la lámina hace una ese y su piel es más azulada.
+- Las hojas solares son azules también por debajo (las laterales las enseñan así).
+- La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
+  y los brillos pintados de la ilustración no se imitan.
+- En la posterior de la lámina no se ven depósitos entre las terrazas; aquí el pabellón da toda la vuelta.
+- En las laterales de la lámina la membrana sale unos 12 m por delante de las terrazas, como una concha sobre la
+  cascada, y las copas quedan muy por encima; aquí la copa del árbol de delante la tapa en parte (la frontal y la
+  principal ponen las copas a esta altura, y mandan).
+- La principal dibuja una sola cúpula grande detrás de la membrana; la frontal y la posterior, dos pequeñas en la
+  terraza alta. Se siguió a estas dos.
+- La inferior de la lámina une los tres discos con galerías curvas acristaladas; aquí los unen las pasarelas y los discos
+  de los invernaderos.
+- La cenital y la inferior se pintan con un encuadre mayor que el de la lámina: el modelo es más hondo (el lago queda
+  delante, como en la principal) y con el encuadre de la lámina se cortaba.
+- Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
+
+## Salas (`tools/blender/sab006_salas.py`, 12 vueltas)
+
+Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
+exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
+11,3 m, cristal azul, y en medio el tronco vivo en su jardinera (en la cocina, la columna dorada). Se entra por la puerta
+del sur (270° del plano).
+
+| Sala | Lámina | Nivel | En el edificio |
+| --- | --- | --- | --- |
+| Comedor comunitario multiespecie | S07-A | N0 | árbol B |
+| Distribución alimentaria | S07-B | N0 | árbol C |
+| Almacén general | S06-C | N0 | árbol A |
+| Escuela gastronómica | S04-A | N1 | árbol B |
+| Preparación | S04-B | N1 | árbol C |
+| Cocina profesional nocturna | S03-C | N1 | árbol A |
+| Procesamiento | S05-A | N1 | invernadero oeste |
+| Conservación | S06-B | N1 | invernadero este |
+| Laboratorio nutricional | S05-B | N2 | invernadero de B |
+| Cámara frigorífica | S06-A | N2 | invernadero de C |
+| Invernadero complementario | S08-A | N3 | terraza alta de A |
+
+El reparto por niveles sale de S11-K (N0 comedor, N1 cocina y escuela, N2 procesamiento y conservación, N3 invernaderos);
+lo que S11-K no nombra se puso junto a lo suyo.
+
+### Decisiones
+
+- **Los alzados están aplastados**: dibujan los doce vanos desiguales y más bajos de lo que da la planta. No se pueden
+  calcar; cada sala lleva su altura de muro (`altos`) y su encuadre (`grados`) para que los muebles casen con su alzado.
+- **Manda el alzado en los muros y la planta en el suelo**: lo que va contra el muro sigue al alzado de su lado; las islas,
+  mesas y canteros siguen a la planta. Donde chocan (por ejemplo, los depósitos de conservación), gana el alzado.
+- **Muebles más hondos que en la realidad y separados del muro** (`FONDO` 2,0 y `SEP` 0,7): las plantas los dibujan así
+  de grandes y con un paso detrás. Al separarlos se estrechan lo justo para seguir entre sus dos pilares, como en el
+  alzado. El comedor no se separa (`sep=0`): sus sofás ya van sueltos.
+- **Las islas, a la medida de la planta**: unos 5 m del medio y 1,5 de fondo (antes, más hondas y pegadas al árbol).
+- **Una puerta a 270° siempre**, aunque la lámina la tape con el corte de la isométrica: hace falta para entrar y salir.
+- **Las isométricas de la lámina cortan el muro**: el render lo corta igual (más bajo delante) y deja la puerta.
+- **La cocina es de noche y más alta** (S03-C): cristal oscuro, suelo gris con aros de oro, encimeras con canto de oro y
+  la columna dorada hasta su aro de luz a 7,2 m. Su isométrica corta la sala por la mitad (medio muro entero detrás, nada
+  delante) y mira desde 20°: el render hace lo mismo.
+- **Procesamiento**: las marmitas son más altas que una persona, con su campana encima, y van metidas en la sala, igual
+  que la cinta con la envasadora, el puesto de lavado y la mesa de control (planta e isométrica). El alzado A no dibuja
+  puerta entre las marmitas y la planta sí: se dejó la puerta.
+- **Escuela**: los seis puestos son rectos, perpendiculares al radio. **Comedor**: sillas con respaldo.
+- **La cámara frigorífica** lleva vanos grises sin cristal al cielo, techo de paneles con las barras de luz y el evaporador.
+
+### Aún difiere
+
+- Los pilares de las láminas tienen el pie ancho y un brote verde en la horquilla; aquí el pie es más sobrio.
+- Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
+  veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
+  los brillos pintados no se imitan.
+- Techo: las ramas doradas son ya gruesas, con su horquilla y el ojo del cubo; las de la lámina se cruzan de un par a
+  otro, aquí cada par va a sus dos bloques.
+- Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
+  que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
+- Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
+- Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
+- Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
+- Laboratorio: la planta pone tres neveras en A; se siguió el alzado (banco, pantalla grande y una nevera).
+- Invernadero: las hojas de la lámina son mayores.
+- Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
+
+## Por dónde se anda (la sabana nueva, sector G3)
+
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 15 terrazas
+con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
+caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
+invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
+de un nivel se solapan no hay barandal (`lente`). `sab006_salas.py` escribe en `sab006-salas.ts` dónde está cada sala
+en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alrededor, en su terraza), sus muebles como
+celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
+
+Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
+a las 15 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
+N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
+
+## Órdenes
+
+`BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.
+La variable de entorno `SAB006` dice dónde está la copia del paquete (sus láminas, en `Referencias/`).
+
+| Para | Orden |
+| --- | --- |
+| Comparar el exterior | `$BL --python sab006.py -- vistas <carpeta> [hero,frontal,…]` (7 vistas, unos 2 min) |
+| Comparar una sala | `$BL --python sab006_salas.py -- vistas <carpeta> <sala> [planta,A,B,C,D,iso1,iso2,techo,suelo]` (2 o 3 min) |
+| Exportar el exterior y su plano de pisar | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
+| Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
+| Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |

@@ -114,6 +114,25 @@ export const PUERTAS_SAB006: readonly PuertaSabana[] = [
   ...SALAS_SAB006.map((s) => ({ edificio: SITIO_SAB006.id, sala: `sab-006:${s.id}`, ...PLANO_SAB006.aEscena(s.bx, s.by), y: s.z, r: alcanceSab006(s), principal: false })),
 ];
 
+/**
+ * Where one stands at a SAB-006 room's door, in its plan (bx, by): on the room's own deck, just past what keeps it,
+ * towards the south if it can (the catalogue's orange ring; its rooms now stand on decks of their own, so the arrival
+ * point inside the room is no longer on the deck outside it).
+ */
+export function puertaPlanoSab006(s: { readonly bx: number; readonly by: number; readonly z: number; readonly fuera: number }): { bx: number; by: number } {
+  for (let r = s.fuera + 0.6; r < s.fuera + 8; r += 0.3)
+    for (let i = 0; i < 48; i++) {
+      // From the south (−by), turning both ways.
+      const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 24);
+      const bx = s.bx + r * Math.cos(a);
+      const by = s.by + r * Math.sin(a);
+      const p = PLANO_SAB006.aEscena(bx, by);
+      const h = PLANO_SAB006.piso(p.x, p.z, s.z);
+      if (typeof h === "number" && Math.abs(h - s.z) < 0.05) return { bx, by };
+    }
+  return { bx: s.bx, by: s.by - s.fuera - ANTE_SALA };
+}
+
 /** The floor of SAB-006 under her (over its clearing's ground), «pared» (a trunk, a root, a rock, the lake, a rail), or undefined off it. */
 export function pisoSab006(x: number, z: number, y: number): number | "pared" | undefined {
   if (y < ALTO_SAB006) for (const t of TRONCOS_SAB006) if (Math.hypot(x - t.x, z - t.z) < t.r) return "pared";

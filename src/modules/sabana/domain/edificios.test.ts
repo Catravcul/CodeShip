@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/domain/salas-interiores";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn } from "./edificios";
+import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
+import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { altura } from "./relieve";
 
 describe("SAB-002 en su sitio de la sabana", () => {
@@ -215,5 +216,42 @@ describe("los edificios-árbol que ya están en la sabana", () => {
   });
   it("ninguna puerta de un edificio se ofrece en otro", () => {
     for (const a of EDIFICIOS_SABANA) for (const b of EDIFICIOS_SABANA) if (a !== b) for (const p of a.puertas) expect(puertaEn(p.x, p.z, p.y, b.puertas), `${a.sitio.id} en ${b.sitio.id}`).toBeUndefined();
+  });
+
+  it("SAB-006: el punto de la puerta de cada sala (el aro del catálogo) está sobre la terraza de su sala, y abre esa sala", () => {
+    for (const d of SALAS_SAB006) {
+      const { bx, by } = puertaPlanoSab006(d);
+      const p = PLANO_SAB006.aEscena(bx, by);
+      expect(PLANO_SAB006.piso(p.x, p.z, d.z), d.id).toBeCloseTo(d.z, 1);
+      expect(puertaEn(p.x, p.z, d.z, PUERTAS_SAB006)?.sala, d.id).toBe(`sab-006:${d.id}`);
+    }
+  });
+  it("SAB-006: a la puerta del suelo se llega andando desde fuera del claro, por los cuatro lados", () => {
+    const door = PUERTAS_SAB006.find((q) => q.principal)!;
+    const S = 0.25;
+    const R = 80;
+    const n = Math.round((2 * R) / S);
+    const di = Math.round((door.x - SITIO_SAB006.x + R) / S);
+    const dj = Math.round((door.z - SITIO_SAB006.z + R) / S);
+    for (const [i0, j0] of [[n / 2, n - 2], [2, n / 2], [n - 2, n / 2], [n / 2, 2]] as const) {
+      const seen = new Uint8Array(n * n);
+      const q = [i0 * n + j0];
+      seen[q[0]!] = 1;
+      let llega = false;
+      while (q.length && !llega) {
+        const k = q.pop()!;
+        const i = Math.floor(k / n);
+        const j = k % n;
+        if (Math.hypot(i - di, j - dj) * S < 2) llega = true;
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const ii = i + a;
+          const jj = j + b;
+          if (ii < 0 || jj < 0 || ii >= n || jj >= n || seen[ii * n + jj]) continue;
+          seen[ii * n + jj] = 1;
+          if (pisoSab006(SITIO_SAB006.x - R + ii * S, SITIO_SAB006.z - R + jj * S, 0) !== "pared") q.push(ii * n + jj);
+        }
+      }
+      expect(llega, `desde ${i0},${j0}`).toBe(true);
+    }
   });
 });

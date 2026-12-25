@@ -97,14 +97,18 @@ describe("las salas interiores, escena aparte", () => {
       const r = s.forma.tipo === "redonda" ? s.forma.r : 0;
       const n = Math.ceil((2 * r) / PASO);
       const en = (v: number): number => Math.floor((v + r) / PASO);
-      // 0 unknown, 1 free for three abreast, 2 not.
-      const libre3 = new Uint8Array(n * n);
-      const cabe = (i: number, j: number): boolean => {
-        if (i < 0 || j < 0 || i >= n || j >= n) return false;
-        const k = j * n + i;
-        if (!libre3[k]) libre3[k] = libreEnSala(s, (i + 0.5) * PASO - r, (j + 0.5) * PASO - r, 1.0) ? 1 : 2;
-        return libre3[k] === 1;
-      };
+      const medio = (i: number): number => (i + 0.5) * PASO - r;
+      // How clear each cell's middle is: to the wall and to the nearest thing that stops her (as `libreEnSala` reads
+      // them, each obstacle spread over the cells round it: asking it cell by cell takes half a minute).
+      const claro = new Float32Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) claro[j * n + i] = r - Math.hypot(medio(i), medio(j));
+      for (const o of s.obstaculos) {
+        const k = Math.ceil((o.r + 1.3) / PASO);
+        for (let j = Math.max(0, en(o.y) - k); j <= Math.min(n - 1, en(o.y) + k); j++)
+          for (let i = Math.max(0, en(o.x) - k); i <= Math.min(n - 1, en(o.x) + k); i++) claro[j * n + i] = Math.min(claro[j * n + i]!, Math.hypot(medio(i) - o.x, medio(j) - o.y) - o.r);
+      }
+      for (const [x, y] of [[0, 0], [s.llegada.x, s.llegada.y], [3, 7], [-8, 2]] as const) expect(claro[en(y) * n + en(x)]! >= 1, s.id).toBe(libreEnSala(s, medio(en(x)), medio(en(y)), 1));
+      const cabe = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < n && j < n && claro[j * n + i]! >= 1.0;
       const salida = pasosDe(s).find((p) => !p.a)!;
       const visto = new Uint8Array(n * n);
       const cola: [number, number][] = [[en(salida.x), en(salida.y)]];
@@ -124,7 +128,7 @@ describe("las salas interiores, escena aparte", () => {
       let cubren = 0;
       for (let j = 0; j < n; j++)
         for (let i = 0; i < n; i++) {
-          if (!libreEnSala(s, (i + 0.5) * PASO - r, (j + 0.5) * PASO - r, 0.35)) continue;
+          if (claro[j * n + i]! < 0.35) continue;
           una++;
           let cerca = false;
           for (let dj = -2; dj <= 2 && !cerca; dj++) for (let di = -2; di <= 2 && !cerca; di++) cerca = i + di >= 0 && j + dj >= 0 && i + di < n && j + dj < n && visto[(j + dj) * n + i + di] === 1;

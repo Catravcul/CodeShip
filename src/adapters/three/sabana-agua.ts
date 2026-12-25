@@ -11,6 +11,9 @@ import { glslAltura, type TexturasSabana } from "./sabana-terreno";
  * textura que pisa el juego) y, donde el suelo asoma, no se pinta; donde hay poco fondo, se transparenta. Así al bajar el
  * nivel en la estación seca la orilla se retira sola y salen las playas.
  */
+/** How far round the waterfall's foot its foam reaches, m. */
+export const CASCADA_ESPUMA_M = 22;
+
 export class AguaSabana {
   readonly mesh: THREE.Mesh;
   private readonly mat: THREE.ShaderMaterial;
@@ -143,6 +146,7 @@ export class AguaSabana {
         uLuz: { value: 1 },
         uSomero: { value: new THREE.Color(0x8a7d55) },
         uHondo: { value: new THREE.Color(0x24484a) },
+        uPoza: { value: new THREE.Vector2(cascada.poza[0], cascada.poza[1]) },
       },
       vertexShader: /* glsl */ `
         attribute float aTipo;
@@ -181,6 +185,7 @@ export class AguaSabana {
         uniform float uLuz;
         uniform vec3 uSomero;
         uniform vec3 uHondo;
+        uniform vec2 uPoza;
         varying vec3 vW;
         varying float vTipo;
         varying vec3 vCinta;
@@ -214,9 +219,11 @@ export class AguaSabana {
             vec2 n3 = texture2D(uRuido, mat2(0.28, 0.96, -0.96, 0.28) * q / 4.1 - vec2(uT * 0.04, 0.0)).gb - 0.5;
             float riza = corre ? 0.34 : 0.2;
             vec3 N = normalize(vec3((n0.x * 0.5 + (n1.x * 0.7 + n2.x * 0.6) * media + n3.x * 0.55 * cerca) * riza, 1.0, (n0.y * 0.5 + (n1.y * 0.7 + n2.y * 0.6) * media + n3.y * 0.55 * cerca) * riza));
-            float F = 0.03 + 0.97 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
+            // Seen along its surface it mirrors the sky, but never as a sheet of milk: the mirror is capped and what it
+            // shows is the sky a little above the haze of the horizon.
+            float F = min(0.72, 0.03 + 0.97 * pow(1.0 - max(dot(V, N), 0.0), 5.0));
             vec3 R = reflect(-V, N);
-            vec3 cielo = mix(uHorizonte, uCenit, pow(clamp(R.y, 0.0, 1.0), 0.5));
+            vec3 cielo = mix(uHorizonte, uCenit, 0.3 + 0.7 * pow(clamp(R.y, 0.0, 1.0), 0.5));
             float sol = max(dot(R, uSol), 0.0);
             float brillo = pow(sol, 260.0) * 3.0 + pow(sol, 22.0) * 0.1;
             // Marshes and pans are shallow and murky: their water hides its bed at once, green-brown.
@@ -225,6 +232,14 @@ export class AguaSabana {
             c = mix(fondo, cielo, F) + uSolColor * brillo * uLuz;
             float cubre = turbia ? smoothstep(0.0, 0.1, prof) * (0.8 + 0.18 * smoothstep(0.0, 0.6, prof)) : smoothstep(0.0, 0.2, prof) * (0.5 + 0.47 * smoothstep(0.0, 1.4, prof));
             a = mix(cubre, 1.0, F) * vBorde.y;
+            // Where the waterfall lands: churned white, in rings going out and breaking up.
+            float dp = distance(vW.xz, uPoza);
+            if (dp < ${CASCADA_ESPUMA_M.toFixed(1)}) {
+              float e = texture2D(uRuido, vW.xz / 9.0 + vec2(uT * 0.05, -uT * 0.03)).r;
+              float espuma = smoothstep(${CASCADA_ESPUMA_M.toFixed(1)}, 3.0, dp) * smoothstep(0.25, 0.75, e + 0.35 * sin(dp * 0.9 - uT * 2.2) + 0.5 * smoothstep(9.0, 2.0, dp));
+              c = mix(c, vec3(0.9, 0.93, 0.94) * uLuz, espuma * 0.9);
+              a = max(a, espuma * 0.9 * vBorde.y);
+            }
           }
           gl_FragColor = vec4(c, a);
           #include <colorspace_fragment>

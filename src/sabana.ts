@@ -26,6 +26,7 @@ import { AguaSabana } from "./adapters/three/sabana-agua";
 import { CieloSabana } from "./adapters/three/sabana-cielo";
 import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./adapters/three/sabana-flora";
 import { hitosSabana } from "./adapters/three/sabana-hitos";
+import { BrumaCascada, CarrizosSabana, rocasSabana } from "./adapters/three/sabana-detalle";
 
 /**
  * SANTUARIO 01 · LA SABANA (SAB-MAP-001), el diseño nuevo de Berón (2026-12-25: «ya tenemos diseño para la sabana,
@@ -92,7 +93,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const arboles = new ArbolesSabana(arb, tex.ruido, movil ? { radio: 300, cupo: 1400 } : { radio: 520, cupo: 3200 });
   const hierba = new HierbaSabana(H, tex, terreno.comunes, movil ? { matas: 20000, lado: 70 } : { matas: 70000, lado: 110 });
   const hitos = hitosSabana(suelo);
-  scene.add(domo.mesh, terreno.root, agua.mesh, arboles.root, hierba.mesh, hitos.root);
+  // The detail: the kopjes' granite, the reeds of the shores and the mist where the waterfall lands.
+  const rocas = rocasSabana(suelo);
+  const carrizos = new CarrizosSabana(hid, suelo, { paso: movil ? 8 : 5.5 });
+  const poza = cascada().poza;
+  const bruma = new BrumaCascada(poza, suelo(poza[0], poza[1]) + 1);
+  scene.add(domo.mesh, terreno.root, agua.mesh, arboles.root, hierba.mesh, hitos.root, rocas, carrizos.root, bruma.puntos);
   const t3 = performance.now();
   const luz: LuzSabana = { ambiente: new THREE.Color(), sol: new THREE.Color(), dir: new THREE.Vector3(0, 1, 0) };
   function aplicarEstacion(e: EstacionSabana): void {
@@ -100,6 +106,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     terreno.estacion(e.verde);
     agua.estacion(e);
     arboles.estacion(e.verde);
+    carrizos.estacion(e.verde);
   }
   aplicarEstacion(estacion);
 
@@ -348,6 +355,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       agua.frame(t, solAhora.dir, cielo.dia, domo.horizonte, domo.cenit, domo.solColor);
       arboles.frame(cam, luz);
       hierba.frame(cam, t, luz);
+      carrizos.frame(t);
+      bruma.frame(t, cielo.dia);
       // The heavy building: fetched when she comes within the middle radius, and from then on drawn (its far level is light).
       const d = Math.hypot(cam.x - SITIO_SAB002.x, cam.z - SITIO_SAB002.z);
       if (!exterior && d < CARGA_EDIFICIO) {
@@ -455,6 +464,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       hierba,
       interior,
       fauna,
+      carrizos,
+      /** Where the waterfall lands. */
+      poza,
       movil,
       especies: ESPECIES.map((e) => e.id),
       suelo,

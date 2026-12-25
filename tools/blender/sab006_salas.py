@@ -2336,7 +2336,14 @@ def escribir_salas(ruta):
          "// a su puerta del sur; `ocupado`, las celdas de su planta con algo sólido entre la rodilla y la cabeza, en bits (base64).",
          f"export const CELDA_SALAS_SAB006 = {CELDA_SALA};",
          "export const SALAS_SAB006 = ["]
+    viejas = {}
+    if len(OBSTACULOS) < len(SALAS):  # only some rooms were built: the others keep the line they had
+        with open(ruta, encoding="utf8") as f:
+            viejas = {q.split('"')[1]: q.rstrip("\r\n") for q in f if q.startswith('  { id: "')}
     for k, S in SALAS.items():
+        if k not in OBSTACULOS:
+            L.append(viejas[k])
+            continue
         bx, by, z, fuera = sitios[k]
         oc, lx, ly = OBSTACULOS[k]
         alto = S.get("altos", ALTOS)[2] + 0.3 + (H_CUPULA if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
@@ -2364,5 +2371,7 @@ if __name__ == "__main__":
             print("SALA", sala, m.tris(0), f.tris(1), flush=True)
             obstaculos_de(sala)
             escribir_glb(os.path.join(resto[0], f"sab-006-{sala}.glb.gz"), [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))], paso=0.002)
-        if len(OBSTACULOS) == len(SALAS):  # only with every room built: the file holds them all
-            escribir_salas(resto[1])
+        # (always: with one room built, its line alone is renewed. Until the tenth batch the file was only written with
+        # every room built, and a room exported alone kept its old furniture's obstacles in the game)
+        escribir_salas(resto[1])
+        print("SALAS", resto[1], "renovadas:", " ".join(OBSTACULOS), flush=True)

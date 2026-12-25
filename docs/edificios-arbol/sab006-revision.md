@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 16 vueltas)
+## Exterior (`tools/blender/sab006.py`, 20 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -45,18 +45,23 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 
 ### Aún difiere
 
-- Los troncos de las láminas son trenzados, con raíces finas y musgo; aquí son lisos con nervios y raíces grandes.
-- La membrana de la principal tiene celdas irregulares; aquí es una vela de gajos regulares (desde la vuelta 15, con las
-  alas abiertas hasta los tallos de las hojas y la panza llena de las laterales).
+- Los troncos ya son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
+  corazón oscuro en los rombos) y las raíces salen altas y bajan en arco; las de la lámina son más finas, más numerosas y
+  con más musgo.
+- La membrana ya tiene costillas desiguales con horquillas y venas de través, piel nacarada con celdas irregulares (una
+  textura) y el borde alto festoneado; la de la lámina es más plana, con las alas más tendidas hacia los lados.
+- La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
+  y los brillos pintados de la ilustración no se imitan.
 - El lago: sin las cascadas pequeñas del borde ni tantos nenúfares.
 - En la posterior de la lámina no se ven depósitos entre las terrazas; aquí el pabellón da toda la vuelta.
 - En las laterales de la lámina la membrana sale unos 12 m por delante de las terrazas, como una concha sobre la
-  cascada; aquí queda más recogida, detrás de la manzana (la principal y la frontal no dan ese vuelo).
+  cascada. Desde la vuelta 18 la manzana, el pie y el lago están 3 m más al sur y los bordes bajos de las alas avanzan a
+  los lados de la manzana (una capucha): se acerca, sin llegar a los 12 m (la principal y la frontal no dan ese vuelo).
 - La cenital y la inferior se pintan con un encuadre mayor que el de la lámina: el modelo es más hondo (el lago queda
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 11 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 12 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -104,7 +109,13 @@ lo que S11-K no nombra se puso junto a lo suyo.
 ### Aún difiere
 
 - Los pilares de las láminas tienen el pie ancho y un brote verde en la horquilla; aquí el pie es más sobrio.
-- Las láminas son ilustraciones con contorno y brillo; el modelo, color liso con la luz del juego.
+- Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
+  veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
+  los brillos pintados no se imitan.
+- Techo: las ramas doradas son ya gruesas, con su horquilla y el ojo del cubo; las de la lámina se cruzan de un par a
+  otro, aquí cada par va a sus dos bloques.
+- Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
+  que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).

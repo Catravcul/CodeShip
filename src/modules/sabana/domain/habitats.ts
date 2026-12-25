@@ -350,6 +350,19 @@ export const HABITATS: readonly Habitat[] = [
 
 export const habitatDe = (especie: string): Habitat | undefined => HABITATS.find((h) => h.especie === especie);
 
+/** How far she can shift from where the Mapa left her by a family before they take her into account again, m. */
+export const QUIETA_M = 2;
+/**
+ * Just come by the Mapa to a family, and still where it left her: that family takes her for no one (sabana-fauna.ts
+ * `quietaCon`; the others deal with her as ever). Not if she takes off or casts at them. The shy ones (wildebeest, gazelles, cheetahs, zebras) run from anyone within
+ * their flight distance, which is further than where she must stand to see them: without this they were gone as she
+ * came. Once she takes a step they deal with her again, and run if she is that near. Nuestro: a rule of the game.
+ */
+export const sigueQuieta = (
+  llegada: { readonly x: number; readonly z: number } | undefined,
+  ella: { readonly x: number; readonly z: number; readonly volando?: boolean; readonly seDefiende?: boolean },
+): boolean => llegada !== undefined && !ella.volando && !ella.seDefiende && Math.hypot(ella.x - llegada.x, ella.z - llegada.z) < QUIETA_M;
+
 /** Where each member sits round its home: a ring, the young inside (as in the recreated savanna). */
 export function sitioDe(h: Habitat, i: number): { x: number; z: number } {
   const m = h.miembros[i]!;

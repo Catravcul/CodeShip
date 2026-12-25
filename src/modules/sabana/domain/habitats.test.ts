@@ -8,7 +8,7 @@ import { leerHorneado } from "./horneado";
 import { dondeFuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS, ESTACIONES_SABANA } from "../data/sab-map";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "../data/fauna";
-import { ESCALA_FUERA, HABITATS, enClaro, habitatDe, juntoAFauna, puedeEstar, sitioDe, type Habitat } from "./habitats";
+import { ESCALA_FUERA, HABITATS, QUIETA_M, enClaro, habitatDe, juntoAFauna, puedeEstar, sigueQuieta, sitioDe, type Habitat } from "./habitats";
 import { KOPJES, altura, enCordillera, hidro, mascaras } from "./relieve";
 
 const H = hidro();
@@ -117,6 +117,20 @@ describe("los hábitats de la sabana nueva", () => {
       // The Mapa leaves her `vistaM` from the middle of the home; its members roam up to `areaM` from it.
       expect(h.vistaM - h.areaM, `${h.codigo} ${h.especie}`).toBeGreaterThanOrEqual(t.avisoM * ESCALA_FUERA);
     }
+  });
+
+  it("recién llegada por el Mapa y quieta, no la toman en cuenta (las tímidas huirían al llegar: las deja dentro de su distancia de huida); en cuanto da un par de pasos, sí", () => {
+    // Why the rule is needed: these are left nearer than they run from.
+    const timidas = HABITATS.filter((h) => TRATOS_SAB_MAP[h.especie]!.sinMotivo === "huye" && h.vistaM < TRATOS_SAB_MAP[h.especie]!.avisoM * ESCALA_FUERA).map((h) => h.especie);
+    expect(timidas).toEqual(expect.arrayContaining(["nu", "gacela-thomson", "guepardo"]));
+    const llegada = { x: 100, z: -40 };
+    expect(sigueQuieta(llegada, llegada)).toBe(true);
+    expect(sigueQuieta(llegada, { x: 100 + QUIETA_M - 0.1, z: -40 })).toBe(true);
+    expect(sigueQuieta(llegada, { x: 100, z: -40 - QUIETA_M - 0.1 })).toBe(false);
+    // Not come by the Mapa: no such grace. Nor if she takes off or casts at them from where she stands.
+    expect(sigueQuieta(undefined, llegada)).toBe(false);
+    expect(sigueQuieta(llegada, { ...llegada, volando: true })).toBe(false);
+    expect(sigueQuieta(llegada, { ...llegada, seDefiende: true })).toBe(false);
   });
 
   it("los licaones viven en lo abierto: llano, seco y casi sin árboles (lámina FAU-021)", () => {

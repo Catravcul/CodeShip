@@ -234,9 +234,10 @@ export class FaunaSabana {
   /**
    * `observa`: she is following one of them from the Fauna window, carried along at its side without a step of her own.
    * They take her for no one (else a followed gazelle would flee from her for ever, she always as near); when she
-   * moves, the following ends and they deal with her again.
+   * moves, the following ends and they deal with her again. `quietaCon`: the kind whose family the Mapa has just left
+   * her by, while she stays there (habitats.ts `sigueQuieta`): those take her for no one; the rest, as ever.
    */
-  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false, observa = false): void {
+  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false, observa = false, quietaCon?: string): void {
     this.t += dt;
     this.tratosT += dt;
     this.verT += dt;
@@ -255,6 +256,7 @@ export class FaunaSabana {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a) => {
         const id = a.n;
+        if (a.especie === quietaCon) return;
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: false, escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
         // With young: a grown one of a group whose young are near it (the leopard by her cubs, the pack by its den).

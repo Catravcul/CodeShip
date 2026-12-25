@@ -240,16 +240,21 @@ function mata(): THREE.BufferGeometry {
 /**
  * The reeds of the shores: stands of papyrus and bulrush in the marshes' shallows and, here and there, on the lake's
  * shore (Wikipedia: Cyperus papyrus, 4–5 m tall in East Africa's swamps; Typha, 1.5–3 m; drawn 3–5 m, as they are).
- * One instanced mesh per water body, so that those out of sight are not drawn.
+ * One instanced mesh per water body, so that those out of sight are not drawn. Made a row at a time (`hacer`): the
+ * scene lays them after opening, a little each frame (to ask each spot for its shore is dear: a third of a second).
  */
 export class CarrizosSabana {
   readonly root = new THREE.Group();
-  private readonly mat: THREE.MeshLambertMaterial;
+  readonly mat: THREE.MeshLambertMaterial;
   private readonly uT = { value: 0 };
   private readonly seco = new THREE.Color(0x9a9152);
   private readonly verde = new THREE.Color(0x5f7a34);
 
-  constructor(H: Hidro, suelo: (x: number, z: number) => number, o: { readonly paso: number }) {
+  constructor(
+    private readonly H: Hidro,
+    private readonly suelo: (x: number, z: number) => number,
+    private readonly o: { readonly paso: number },
+  ) {
     this.root.name = "sabana-carrizos";
     this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.mat.onBeforeCompile = (s) => {
@@ -259,6 +264,11 @@ export class CarrizosSabana {
         // The wind: the tips sway, each clump in its own time.
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat fase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;\ntransformed.x += sin(uT * 1.3 + fase) * 0.07 * position.y * position.y;\ntransformed.z += cos(uT * 0.9 + fase * 1.7) * 0.05 * position.y * position.y;\n#endif");
     };
+  }
+
+  /** Lays the reeds, one water body after another; it stops after each row of each. */
+  *hacer(): Generator<void> {
+    const { H, suelo, o } = this;
     const geo = mata();
     const q = new THREE.Quaternion();
     const arriba = new THREE.Vector3(0, 1, 0);
@@ -284,7 +294,8 @@ export class CarrizosSabana {
         for (const [cx, cz, r] of c.circulos) m = Math.min(m, Math.sqrt((px - cx) * (px - cx) + (pz - cz) * (pz - cz)) - r);
         return m;
       };
-      for (let z = z0; z <= z1; z += o.paso)
+      for (let z = z0; z <= z1; z += o.paso) {
+        yield;
         for (let x = x0; x <= x1; x += o.paso) {
           // First by its plain circles (cheap): far inside the water or far from it there is no shore to look for.
           // (Before its own place within its square is worked out, with that much to spare; then at that place.)
@@ -305,6 +316,7 @@ export class CarrizosSabana {
           q.setFromAxisAngle(arriba, h01(jx, jz + 5) * Math.PI * 2);
           ms.push(new THREE.Matrix4().compose(new THREE.Vector3(jx, s - 0.1, jz), q, new THREE.Vector3(alto * 0.9, alto, alto * 0.9)));
         }
+      }
       if (!ms.length) continue;
       const mesh = new THREE.InstancedMesh(geo, this.mat, ms.length);
       ms.forEach((m, i) => mesh.setMatrixAt(i, m));

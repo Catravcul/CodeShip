@@ -324,12 +324,14 @@ export const REJILLA_SUELTOS = 16;
  * The loose things for the shaders (the grass does not grow through them, the ground is bare at their foot): a grid of
  * squares over the map, each with the one that lies over it (the first, if two do), as four numbers: its middle (x, z)
  * and, a mound, −1 and its radius; a trunk, its turn and its length in tenths of a metre plus a quarter of its radius.
- * A square with nothing: zeros.
+ * A square with nothing: zeros. `mas`: other round things that bare the ground the same way (the fauna's burrows and
+ * cave, refugios.ts), as mounds of their radius; they come first.
  */
-export function rejillaSueltos(r: Sueltos, medio: number): { n: number; datos: Float32Array } {
+export function rejillaSueltos(r: Sueltos, medio: number, mas: readonly { readonly x: number; readonly z: number; readonly radio: number }[] = []): { n: number; datos: Float32Array } {
   const n = Math.ceil((2 * medio) / REJILLA_SUELTOS);
   const datos = new Float32Array(n * n * 4);
-  r.lista.forEach((s) => {
+  const todos: readonly ({ readonly tipo: "termitero"; readonly x: number; readonly z: number; readonly radio: number } | Tronco)[] = [...mas.map((m) => ({ tipo: "termitero" as const, x: m.x, z: m.z, radio: m.radio })), ...r.lista];
+  todos.forEach((s) => {
     // As far as its bare foot reaches (half its radius more).
     const m = s.radio * 1.5;
     const rx = s.tipo === "tronco" ? (Math.abs(Math.cos(s.giro)) * s.largo) / 2 + m : m;

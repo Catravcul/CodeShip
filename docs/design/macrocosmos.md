@@ -11,6 +11,9 @@
 > **Canon (2026-12-25).** El maestro de la Sabana V4.8 (§07, §09) y el del Universo V1.1 (§04) describen el RTS de otra
 > manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5.
 > Lo de abajo sigue construido así hasta que Berón decida.
+> **Decidido 2026-12-25** ([../canon/decisiones.md](../canon/decisiones.md)): el combate cuerpo a cuerpo también es hechicería
+> (el hechicero modifica sus órganos, células y átomos); cada unidad mezcla la inclinación de **cuerpo** y la de
+> **invocación** (campos, teletransporte, proyectiles). Propuesta pendiente: nivel × profesión × inclinación.
 
 Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold-sanctuary/sistemas/world-topology-and-planes.md) §1 y §4):
 **microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario

@@ -10,6 +10,8 @@ del universo, la Sabana o BIO-001 se apoya en estos archivos y, si choca, se ano
 | [sabana.md](sabana.md) | Documento Maestro del Santuario 01 — La Sabana | V4.8, 25 dic 2026 | Catálogo SAB-001 a SAB-026 con su papel RTS y de mundo abierto, zonas A–F, reglas de los edificios-árbol, protocolo de una plantilla por interior, mapa SAB-MAP-001 (8 × 8 km), FAU-001 a 022, producción 3D y rendimiento |
 | [bio-001.md](bio-001.md) | BIO-001, Comandante del Agua | V1.0, 21 dic 2026 | Anatomía aprobada (baobab, hojas negras, frutos-río), esfera basal sumergida, ciclo capullo → flor → fruto-río, variantes A–D, programa de 24 plantillas Blender |
 
+Las respuestas de Berón a esas contradicciones: [decisiones.md](decisiones.md).
+
 Imágenes que traen los documentos: [img/](img/) (SAB-001 frontal, SAB-004 original, BIO-001 V0.9).
 
 ## Jerarquía (Sabana §11, Universo §09)

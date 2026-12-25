@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 24 vueltas)
+## Exterior (`tools/blender/sab006.py`, 25 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -53,7 +53,8 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   un nácar azulado, menos transparente. El borde bajo sube recto del pie a la punta, como en la principal; en la frontal
   de la lámina hace una ese pegada a la manzana.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
-  lámina dejan ver más ramas entre racimo y racimo.
+  lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
+  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -70,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 13 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 14 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -126,19 +127,25 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Techo (vuelta 13): los nervios son bandas anchas y planas que se abren en trompeta hasta su bloque (una rama redonda
   de ese ancho colgaría hasta la cabeza), el cubo mide 3,5 m, el yeso es rosado y, en las salas de luz fría, malva, con
   una barra corta de luz en cada pétalo; los nervios rectos van a los ejes, como en las láminas. En los techos de ramas
-  (escuela), las de la lámina se cruzan de un par a otro; aquí cada par va a sus dos bloques. El laboratorio lleva en la
-  lámina una luz dentro de cada trompeta, que aquí falta.
+  (escuela), las de la lámina se cruzan de un par a otro; aquí cada par va a sus dos bloques. Los techos de nervios rectos sin luz fría
+  (preparación, procesamiento, laboratorio) llevan desde la vuelta 14 una gota de luz cálida en cada trompeta, con el
+  extremo grueso hacia el borde, como la lámina del laboratorio.
 - Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
   que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
-- Mirado en el juego (vuelta 13): el techo malva del comedor queda más oscuro que en la lámina, por la luz de la sala.
+- Mirado en el juego (vuelta 13), los techos quedaban pardos: allí un techo solo recibe la luz de abajo, que es tenue
+  y marrón. Desde la vuelta 14 el yeso de los techos es un material propio (`techo006`) con un brillo suave, que en
+  Blender apenas se nota y en el juego los deja claros y rosados como en las láminas.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
 - Laboratorio: la planta pone tres neveras en A; se siguió el alzado (banco, pantalla grande y una nevera).
-- Invernadero: las hojas de la lámina son mayores.
+- Invernadero (vuelta 14): hojas grandes en los bancales curvos, pocas por bancal, y la jardinera del centro rebosante;
+  las de la lámina son hojas enteras y anchas, y aquí son ramos de hiedra agrandados.
+- Almacén (vuelta 14): las estanterías curvas son tan altas como hondas (1,8 por 1,4 m), con su tapa clara y más hueco
+  entre una y otra; los muebles del muro siguen a los alzados (estantes abiertos) y la planta dibuja cajas cerradas.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
 - Comedor (vuelta 13): las dos pantallas del bufé enseñan la campana y la gota, con sus tuberías a los dispensadores, y
-  hay una mesa con taburetes bajo cada ventana; la lámina pone además termos sobre el mostrador.
+  hay una mesa con taburetes bajo cada ventana; desde la vuelta 14, un mostrador bajo con dos termos a cada lado.
 - En las isométricas y las plantas, el muro cortado lleva ya los dos pasamanos redondos y los bloques de canto romo de
   las láminas, y el tronco cortado es la trompeta alta y hueca. Solo cambia la comparación: en el juego el muro va entero.
 

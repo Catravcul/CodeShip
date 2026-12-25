@@ -159,7 +159,7 @@ PUENTES, SENDAS, CARACOLES = [], [], []  # what the builders lay to walk on, for
 # Each greenhouse's centre, deck and dome, and its deck's height (the front view: two domes either side of the middle
 # trunk, their tops at 42 m; the hero view: the western one the greater, 16 m across)
 INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
-                "altoO": ((-10.0, 18.5), 9.2, 7.6, N3, 5.4), "altoE": ((9.0, 21.5), 7.0, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across on its own ring of deck)
+                "altoO": ((-12.0, 17.2), 9.0, 7.6, N3, 5.4), "altoE": ((10.4, 20.95), 7.0, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across on its own ring of deck; both, and that ring, clear of the back trunk, 5,1 m of it there)
 TAMBOR = {"centroO": 2.6, "centroE": 2.6, "altoO": 1.6}  # the great ones stand on a glazed drum (the rear view, the hero view)
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
@@ -557,7 +557,10 @@ def g_arbol(k):
         m.rng.seed(1200 + ord(k))
         for i in range(7):  # the clumps that droop round its rim (the hero view: a crown of rounded heads, not a flat lens)
             a = TAU * (i + m.rng.uniform(-0.25, 0.25)) / 7
-            o = Vector((math.cos(a) * rx * 0.86, math.sin(a) * ry * 0.86, -rz * m.rng.uniform(0.45, 0.75)))
+            cae = m.rng.uniform(0.45, 0.75)
+            if k == "A" and math.sin(a) < -0.2:  # (the hero view: the back tree's crown stays clear of the great dome before it)
+                cae = -0.2
+            o = Vector((math.cos(a) * rx * 0.86, math.sin(a) * ry * 0.86, -rz * cae))
             copa6(m, cc + o, (rx * 0.3, ry * 0.3, rz * 0.6), A["hojas"] // 12, 4.0, (0.74, 0.88, 0.56), 0.1)
         m.rng.setstate(dados)
         # the apples, red and gold, each on a bough of the crown's outside; most to the front, where the sheets look from

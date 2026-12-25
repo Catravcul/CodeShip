@@ -63,6 +63,10 @@ def yeso_tex():
 
 MARMOL = _nuevo("marmol006", marmol_tex, 0.25, 0, 0, None, 2.4)
 YESO = _nuevo("yeso006", yeso_tex, 0.9, 0, 0, None, 3.0)
+# The ceilings' plaster glows a little: in the page a ceiling gets only the dim brown light from below, and the sheets'
+# are pale and rosy (in Blender, a tenth of it: next to nothing).
+TECHO_Y = _nuevo("techo006", yeso_tex, 0.9, 0, 0.1, (0.42, 0.36, 0.35), 3.0)
+LUZ_T = _nuevo("luz006", None, 0.4, 0, 1.6, (1.0, 0.9, 0.6), 1.0)  # the warm lights set in a ceiling's ribs
 
 
 def P(a, r, giro_=0.0):
@@ -291,7 +295,7 @@ def columna_central(m, entera=True):
         lampara(m, polar(2.3, TAU * i / 6, tope - 0.08), 0.24)
 
 
-def arbol_central(m, entero=True, seta=False):
+def arbol_central(m, entero=True, seta=False, frondoso=False):
     """The living trunk at the room's middle, in its round planter (a drum of steel and glass, a fat gold rim, a bed of
     green); entero: up to the ceiling; cut (a plan, an iso view): a hollow stump, as the sheets draw it."""
     sector(m, 2.25, 2.7, 0, 360, 0, 0.12, ACERO, ACERO_O, 24)
@@ -312,6 +316,10 @@ def arbol_central(m, entero=True, seta=False):
         a = TAU * i / 22 + m.rng.uniform(-0.12, 0.12)
         e = m.rng.uniform(0.42, 0.62)
         mata(m, polar(m.rng.uniform(1.35, 2.0), a, 0.68), (e, e, e * 1.1), 6, 0.6)
+    if frondoso:  # S08-A: the greenhouse's planter brims with great leaves
+        for i in range(12):
+            e = m.rng.uniform(0.7, 0.95)
+            mata(m, polar(m.rng.uniform(1.1, 1.9), TAU * (i + 0.5 * m.rng.random()) / 12, 0.8), (e, e, e * 1.2), 6, 1.05)
     for i in range(6):
         a, z = TAU * m.rng.random(), m.rng.uniform(1.0, 1.8)
         ramo(m, polar(1.0 - 0.22 * z, a, z), polar(1, a, 0.3), m.rng.uniform(0.35, 0.55), (0.75, 1.0, 0.5), HIEDRA, (0,))
@@ -344,7 +352,7 @@ def techo(m, tipo="petalos", col=None):
     if tipo == "cupula":
         m.add(vs, fs, VIDRIO_S, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * len(fs), liso=True, fija=True)
     else:
-        m.add(vs, fs, ACERO if frio else YESO, col, liso=True, fija=True)
+        m.add(vs, fs, ACERO if frio else TECHO_Y, col, liso=True, fija=True)
     H = lambda r, a, dz=0.06: polar(r, a, Zc(r) - dz)
     oro = ORO_C
     mat = ORO
@@ -358,8 +366,17 @@ def techo(m, tipo="petalos", col=None):
             b = 45 * k if recto else 22.5 + 45 * k
             c = b if recto else 90 * round(b / 90)
             costilla(m, [H(1.5 + (RS - 2.2) * q / 12, G(c + (b - c) * (q / 12) ** 1.5), 0.03) for q in range(13)],
-                     (lambda t: 0.34 + 0.72 * max(0.0, (t - 0.5) / 0.5) ** 1.7) if recto else (lambda t: 0.42 - 0.1 * t + 0.3 * max(0.0, (t - 0.8) / 0.2)), ORO_C)
+                     (lambda t: 0.44 + 0.66 * max(0.0, (t - 0.5) / 0.5) ** 1.7) if recto else (lambda t: 0.42 - 0.1 * t + 0.3 * max(0.0, (t - 0.8) / 0.2)), ORO_C)
             if recto:  # straight spokes («radios»): they flare like trumpets into their block, and do not fork
+                if tipo == "radios":  # S05-B's «TECHO»: a long drop of warm light set in each trumpet
+                    s, vl = Vector((-math.sin(G(b)), math.cos(G(b)), 0)), []
+                    for i in range(9):
+                        t = 0.6 + 0.33 * i / 8
+                        w = 0.44 + 0.66 * max(0.0, (t - 0.5) / 0.5) ** 1.7
+                        p = H(1.5 + (RS - 2.2) * t, G(b), 0.03 + 0.1 + 0.16 * w + 0.015)
+                        g_ = 0.42 * w * math.sin(math.pi * (i / 8) ** 1.7) ** 0.8  # (its fat end by the rim)
+                        vl += [p - s * g_, p + s * g_]
+                    m.add(vl, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], LUZ_T, (1, 1, 1), fija=True)
                 continue
             lado = 1 if b > c else -1  # and a lesser limb forks off it, to the rim beside its block
             nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * (5 + 7 * q / 6) / 12, G(c + (b - c) * ((5 + 7 * q / 6) / 12) ** 1.5 + lado * 13 * (q / 6) ** 1.4), 0.12) for q in range(7)], lambda t: 0.2 - 0.08 * t, ORO, 6, False, ORO_C)
@@ -435,7 +452,7 @@ def cascara(m, S, modo="entera", alto=None):
         if S.get("seta"):
             columna_central(m, modo == "entera" or max(corta(30 * j) or 9 for j in range(12)) > 1.12)
         else:
-            arbol_central(m, modo == "entera")
+            arbol_central(m, modo == "entera", frondoso=S.get("techo") == "cupula")
 
 
 def fondo(nombre):
@@ -1542,18 +1559,19 @@ def escalera_mano(m, x, y=0.0, h=1.7):
 def estanteria_curva(m, a, r=4.9, ancho=30.0, fondo_=1.3, h=1.6, cargas=("doradas", "carton", "cajas")):
     """A run of shelving bent round the room's middle: three decks of crates, sacks and boxes."""
     r0, r1 = r - fondo_ / 2, r + fondo_ / 2
-    for z in (0.15, 0.65, 1.15, h):  # (S06-A: pale steel, its top the palest)
-        sector(m, r0, r1, a - ancho, a + ancho, z - 0.03, z + 0.03, ACERO, (0.95, 0.96, 1.0) if z == h else ACERO_C)
+    paso = (h - 0.15) / 3
+    for z in (0.15, 0.15 + paso, 0.15 + 2 * paso, h):  # (S06-A: pale steel, its top the palest)
+        sector(m, r0, r1, a - ancho, a + ancho, z - 0.04, z + 0.04, COLOR if z == h else ACERO, (0.85, 0.87, 0.93) if z == h else ACERO_C)
     for e in (-1, 1):  # its closed ends
         sector(m, r0, r1, a + e * ancho - 0.25, a + e * ancho + 0.25, 0.0, h, ACERO, (0.9, 0.92, 0.96), 1)
     for i in range(5):
         for rr in (r0 + 0.04, r1 - 0.04):
-            cilindro(m, polar(rr, G(a - ancho + 2 * ancho * i / 4), 0.0), 0.04, h, ACERO, ACERO_M, 6)
+            cilindro(m, polar(rr, G(a - ancho + 2 * ancho * i / 4), 0.0), 0.07, h, ACERO, (0.9, 0.92, 0.96), 6)
     n = 5
-    for k, z in enumerate((0.18, 0.68, 1.18)):
+    for k in range(3):
         for i in range(n):
             with m.con(P(a - ancho + 2 * ancho * (i + 0.5) / n, r)):
-                cargar(m, cargas[(i + k) % len(cargas)], 2 * G(ancho) * r / n - 0.2, fondo_ - 0.3, z, 0.4)
+                cargar(m, cargas[(i + k) % len(cargas)], 2 * G(ancho) * r / n - 0.2, fondo_ - 0.3, 0.19 + paso * k, paso - 0.14)
 
 
 def almacen(m):
@@ -1610,7 +1628,7 @@ def almacen(m):
         estante(m, 1.7, 1.5, 0.6, 3, "doradas", -0.5)
         estante(m, 1.7, 1.5, 0.6, 3, "doradas", 1.3)
     for a, c in ((135, ("carton", "cajas", "doradas")), (45, ("doradas", "carton", "cajas")), (225, ("cajas", "doradas", "carton")), (315, ("doradas", "cajas", "carton"))):
-        estanteria_curva(m, a, 5.4, 30, 1.7, 1.55, c)
+        estanteria_curva(m, a, 5.5, 27, 1.4, 1.8, c)  # (S06-C: as tall as deep)
 
 
 # ── S07 «Comedor comunitario multiespecie» and «Distribución» ────────────────────────────────────────────────────────
@@ -1687,6 +1705,14 @@ def dispensador(m, x, y=0.0, h=1.6):
     bloque(m, (x, y - 0.32, h * 0.3), (0.34, 0.03, 0.06), ACERO, ACERO_O)
 
 
+def termo(m, x, y=0.0, z=0.9, r=0.17, h=0.5):
+    """A steel urn on a counter: its domed lid, a strip of light, its tap."""
+    cilindro(m, (x, y, z), r, h, ACERO, ACERO_C, 10)
+    torno(m, (x, y, z + h), [(r, 0.0), (r * 0.62, 0.1), (0.05, 0.14), (0.05, 0.2), (0.0, 0.2)], 10, ACERO, ACERO_M)
+    bloque(m, (x, y - r - 0.004, z + h * 0.55), (0.09, 0.012, h * 0.5), CIAN, (1, 1, 1))
+    bloque(m, (x, y - r - 0.04, z + 0.09), (0.04, 0.08, 0.04), ACERO, ACERO_O)
+
+
 def expositor(m, x, w=3.0, cols=(ROJO, AMARILLO), y=0.0, d=0.9):
     """A display counter: produce in its trays under a slanted glass hood."""
     mueble(m, w, d, 0.85, x=x, y=y)
@@ -1714,7 +1740,9 @@ def buffet(m):
         zp = min(1.75, H_ARCO - 0.84) + 0.33  # the pipes from the screens' wall down to the dispensers
         nivelar(m, (0,), tubo, [Vector((s * 1.95, 0.66, zp)), Vector((s * 3.0, 0.66, zp)), Vector((s * 3.15, 0.66, zp - 0.15)), Vector((s * 3.15, 0.66, 1.55))], 0.07, ACERO, 6, False, ACERO_M)
         dispensador(m, s * 3.15, 0.2)
-        armario(m, s * 3.95, 0.2, 0.7, 1.1, 0.6)
+        armario(m, s * 4.1, 0.2, 1.0, 0.9, 0.6)  # (S07-A: a low counter either side, its urns on it)
+        termo(m, s * 3.87, -0.25)
+        termo(m, s * 4.33, -0.25, r=0.15, h=0.42)
 
 
 def comedor(m):
@@ -1729,9 +1757,8 @@ def comedor(m):
         with m.con(W(a)):
             mesa_larga(m, 1.3 if a in (120, 240) else -1.3, 1.6)
             jardinera(m, -1.2 if a in (120, 240) else 1.2, 1.5)
-    for a in (30, 150, 210, 330):  # (elevations B and D: a table and its stools under every window)
-        with m.con(W(a)):
-            mesa_larga(m, 0.0, 1.6)
+    # (Elevations B and D draw a table under every window; the plan and the iso views, the sofas and their planters
+    # against those of 30, 150, 210 and 330: the floor follows the plan.)
     for a in (0, 180):
         with m.con(W(a)):
             dispensador(m, 0.0)
@@ -1851,15 +1878,15 @@ def cantero(m, a, r=5.6, ancho=32.0, fondo_=2.0, fresas=False):
     for i in range(3):
         b = a - ancho + 2 * ancho * (i + 0.5) / 3
         sector(m, r0 - 0.03, r0, b - 3, b + 3, 0.24, 0.3, CIAN, (1, 1, 1), 2)
-    na = max(3, round(2 * G(ancho) * r / 0.5))
+    na = max(3, round(2 * G(ancho) * r / 0.62))  # (S08-A: great leaves, a few to a bed)
     for i in range(na):
-        for j in range(3):
-            e = m.rng.uniform(0.28, 0.4)
-            p = polar(r0 + 0.35 + (fondo_ - 0.7) * j / 2, G(a - ancho + 1.5 + (2 * ancho - 3) * (i + 0.5) / na), 0.66)
-            bola(m, p + Vector((0, 0, 0.04)), (0.36, 0.24), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
-            mata(m, p + Vector((0, 0, 0.14)), (e * 1.2, e * 1.2, e), 6, 0.5)
+        for j in range(2):
+            e = m.rng.uniform(0.36, 0.5)
+            p = polar(r0 + 0.4 + (fondo_ - 0.8) * j, G(a - ancho + 1.5 + (2 * ancho - 3) * (i + 0.5) / na), 0.66)
+            bola(m, p + Vector((0, 0, 0.06)), (0.46, 0.3), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
+            mata(m, p + Vector((0, 0, 0.18)), (e * 1.2, e * 1.2, e), 6, 0.82)
             if fresas and (i + j) % 2 == 0:
-                bola(m, p + Vector((0.12, 0.12, 0.3)), (0.11, 0.11), 5, 3, mat=COLOR, col=(0.92, 0.12, 0.1))
+                bola(m, p + Vector((0.16, 0.16, 0.36)), (0.13, 0.13), 5, 3, mat=COLOR, col=(0.92, 0.12, 0.1))
 
 
 def invernadero(m):

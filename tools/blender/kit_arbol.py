@@ -1018,6 +1018,7 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=(), paso=None):
     each node in its own box instead, in steps no finer than that; for nodes that do not meet, one far larger than the
     other (a room and the land seen from it: in one box the room's steps were 16 mm, and layers closer than that flickered)."""
     bin_, vistas, acc, mats, imgs, texs, mallas, nodos = bytearray(), [], [], {}, [], [], [], []
+    fotos = {}  # a picture two materials share goes in once
     gl = {"asset": {"version": "2.0", "generator": "CodeShip kit_arbol.py"}}
 
     def vista(datos, objetivo=None, paso=None):
@@ -1074,12 +1075,15 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=(), paso=None):
         g = {"name": n, "doubleSided": n not in UNA_CARA, "pbrMetallicRoughness": {"roughnessFactor": rough, "metallicFactor": metal}}
         tr = {"extensions": {"KHR_texture_transform": {"scale": [ruv[n], ruv[n]]}}}
         if hacer and n not in sin_fotos:
-            col, nrm, *alfa = _textura(hacer)
-            g["pbrMetallicRoughness"]["baseColorTexture"] = {"index": textura(n, col, alfa=alfa[0] if alfa else None), **tr}
+            if hacer not in fotos:
+                col, nrm, *alfa = _textura(hacer)
+                fotos[hacer] = (textura(n, col, alfa=alfa[0] if alfa else None), None if nrm is None else textura(n + "-normal", nrm, True), bool(alfa))
+            ic, inr, alfa = fotos[hacer]
+            g["pbrMetallicRoughness"]["baseColorTexture"] = {"index": ic, **tr}
             if alfa:
                 g["alphaMode"], g["alphaCutoff"] = "MASK", 0.5
-            if nrm is not None:
-                g["normalTexture"] = {"index": textura(n + "-normal", nrm, True), **tr}
+            if inr is not None:
+                g["normalTexture"] = {"index": inr, **tr}
         elif not hacer:
             g["pbrMetallicRoughness"]["baseColorFactor"] = [*plano, ALFA.get(n, 1)]
         if hacer and n in sin_fotos:
@@ -1087,7 +1091,7 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=(), paso=None):
         if n in ALFA:
             g["alphaMode"] = "BLEND"
         if emis:
-            g["emissiveFactor"] = list(plano)
+            g["emissiveFactor"] = list(plano)  # (with a picture too: a plain glow over it)
         mats[n] = (len(mats), g)
         return mats[n][0]
 

@@ -22,7 +22,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   - **Cuerpo** (hacia dentro): se transforma y se vuelve físicamente muy poderoso.
   - **Invocación** (hacia fuera): campos de protección, teletransporte, proyectiles, invocaciones.
 - **D-C2. Las unidades involucran ambas cosas**: cada unidad combina las dos inclinaciones. Cómo se juntan con los cinco
-  niveles y las profesiones del maestro: ver la propuesta de abajo (pendiente de Berón).
+  niveles y las profesiones del maestro: D-C2b (aprobada).
 - **D-C6. Santuarios por elemento, en orden.** El orden de los elementos es Tierra → Agua → Aire → Fuego → Núcleo, y
   después Espacio y Sol (con números provisionales). Ese orden sigue, pero **puede haber más de un santuario por
   elemento**, y aún no se sabe cuántos habrá. Los primeros son los de Tierra. La historia de Doménica propondrá su

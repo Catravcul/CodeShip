@@ -2319,30 +2319,16 @@ def holgar(m, sala, nv0, K):
     with K the shell grows K times across while each group of furniture keeps its size and moves out: a row against the
     wall stays as near it, the rest K times as far from the middle."""
     trozos, ejes = _AG["trozos"], _AG["ejes"]
-    fuera = set()
-    medio = 1.72 * K + 0.3  # half a door, widened with the shell (the furniture keeps its place along the wall), and a hand more
-    piezas = {}
-    for v0, v1, f0, f1, g, p in trozos:
-        piezas.setdefault(p, []).append((v0, v1, f0, f1))
-    for a in puertas_de(sala):
-        c, s = math.cos(G(a)), math.sin(G(a))
-        for p, tz in piezas.items():
-            vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
-            if not vs:
-                continue
-            ro = [v.x * c + v.y * s for v in vs]
-            ta = [-v.x * s + v.y * c for v in vs]
-            if (min(ro) + max(ro)) / 2 > RS - 3.0 and min(ta) < medio and max(ta) > -medio:
-                fuera.add(p)
     if K != 1:
         grupos = {}
         for v0, v1, f0, f1, g, p in trozos:
-            if p not in fuera:
-                grupos.setdefault(g, []).append((v0, v1))
+            grupos.setdefault(g, []).append((v0, v1))
         for i in range(nv0):
             m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
         for g, tz in grupos.items():
             idx = [i for v0, v1 in tz for i in range(v0, v1)]
+            if not idx:
+                continue
             xs, ys = [m.v[i].x for i in idx], [m.v[i].y for i in idx]
             if min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5:  # it rings the middle: it grows with the shell
                 for i in idx:
@@ -2357,6 +2343,23 @@ def holgar(m, sala, nv0, K):
             dv = Vector((cx / d * paso, cy / d * paso, 0))
             for i in idx:
                 m.v[i] = m.v[i] + dv
+    # What stands before a door, where it now is (the sixteenth batch's first try looked before moving the furniture: the
+    # cold room lost its evaporator, a bay away from a door).
+    fuera = set()
+    medio = 1.72 * K + 0.3  # half a door, widened with the shell, and a hand more
+    piezas = {}
+    for v0, v1, f0, f1, g, p in trozos:
+        piezas.setdefault(p, []).append((v0, v1, f0, f1))
+    for a in puertas_de(sala):
+        c, s = math.cos(G(a)), math.sin(G(a))
+        for p, tz in piezas.items():
+            vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
+            if not vs:
+                continue
+            ro = [v.x * c + v.y * s for v in vs]
+            ta = [-v.x * s + v.y * c for v in vs]
+            if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio:
+                fuera.add(p)
     if fuera:
         quita = set()
         for v0, v1, f0, f1, g, p in trozos:

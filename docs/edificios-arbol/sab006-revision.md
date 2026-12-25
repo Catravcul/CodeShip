@@ -351,7 +351,7 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
   pone ante una de esas puertas (o ante la del sur) se quita.
 - **Las sillas también paran** (antes se atravesaban para dejar paso entre las mesas).
 - **Medida final** (`salas-interiores.test.ts`): en las once salas un cuerpo de 2 m va de la salida a todas las puertas
-  y cubre del 88 % al 96 % del suelo; lo que queda son rincones entre muebles del muro.
+  y cubre del 87 % al 96 % del suelo; lo que queda son rincones entre muebles del muro.
 - Para probar otra anchura sin exportar: `$BL --python sab006_salas.py -- obstaculos <copia de sab006-salas.ts> <salas> [holgura]`.
 - Queda: las láminas no dibujan estas puertas ni esta anchura; es lo que pide Berón por encima de la lámina.
 

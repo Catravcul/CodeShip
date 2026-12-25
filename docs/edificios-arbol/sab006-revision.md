@@ -192,6 +192,10 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 - La rejilla de obstáculos del invernadero se vuelve a sacar en cada exportación (`obstaculos_de` reconstruye la sala);
   no cambió porque crecieron las hojas, que no cuentan como obstáculo, y los bancales y la jardinera guardan su planta.
 
+## Lo que encontró el revisor en la sexta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): el anillo de terraza nuevo bajo la cúpula pequeña del este (`invernadero-altoE`, centro 10,95, 20,75, r 6,3) queda encima de la escalera recta que sube del invernadero del este a la terraza alta (de ~11,9, 7,9 a 13, 28,5): hacia y≈26 el peldaño está a ~35,2 m y la cara de abajo del anillo a 35,6, con radios y tubos hasta ~34,95, y una rama de carga a ~1 m sobre los peldaños. Se sube sin altura libre, atravesando vigas y cristal (el plano de pisar no mira la altura libre). Mover la escalera, el anillo o la cúpula para que la escalera quede fuera de su huella.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

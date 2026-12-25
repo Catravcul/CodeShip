@@ -29,7 +29,8 @@ SEP = 0.7  # and standing this far off the wall (a room may say its own: `sep`)
 DORADO = False  # S03-C's kitchen: the worktops edged in gold
 Z_FUSTE, H_ARCO, H_VIGA, H_TECHO = ALTOS  # where a pillar forks, an arch's crown, the rim beam, the ceiling's middle
 CREMA = (0.93, 0.85, 0.7)
-ACERO_C, ACERO_M, ACERO_O = (0.62, 0.64, 0.69), (0.84, 0.85, 0.88), (0.3, 0.32, 0.37)  # the body, the fronts, the shadows
+# (the sheets' steel is pale silver, its fronts almost white: round 23 lifts both tones)
+ACERO_C, ACERO_M, ACERO_O = (0.77, 0.79, 0.84), (0.94, 0.95, 0.98), (0.3, 0.32, 0.37)  # the body, the fronts, the shadows
 TAPA = (0.93, 0.93, 0.91)  # the worktops' pale stone
 AMBAR = (1.0, 0.66, 0.16)
 ORO_C = (1.0, 0.69, 0.13)  # the rooms' gold: under their soft light it wants to be brighter than the outside's
@@ -542,8 +543,11 @@ def tabla(m, x, y=0.0, z=0.9, w=0.5):
 
 
 def olla(m, x, y=0.0, z=0.9, r=0.16):
-    cilindro(m, (x, y, z), r, r * 1.1, ACERO, ACERO_M, 8)
-    bloque(m, (x, y, z + r * 1.15), (r * 2.5, 0.04, 0.03), ACERO, ACERO_O)
+    """A stout steel pot (the kitchens' elevations): its lid and knob, a handle at either side."""
+    cilindro(m, (x, y, z), r, r * 1.2, ACERO, ACERO_M, 8)
+    cilindro(m, (x, y, z + r * 1.2), r * 1.06, r * 0.14, ACERO, ACERO_C, 8)
+    cilindro(m, (x, y, z + r * 1.34), r * 0.2, r * 0.2, ACERO, ACERO_O, 5)
+    bloque(m, (x, y, z + r * 0.95), (r * 2.7, 0.04, 0.03), ACERO, ACERO_O)
 
 
 def bote(m, c, r=0.085, h=0.24, col=AMBAR):
@@ -629,7 +633,7 @@ def estante(m, w=1.6, h=2.0, d=0.5, niveles=4, carga="botes", x=0.0, y=0.0, base
     base: a closed cupboard under it instead of its lowest shelves."""
     for sx in (-1, 1):
         for sy in (-1, 1):
-            bloque(m, (x + sx * (w / 2 - 0.03), y + sy * (d / 2 - 0.03), h / 2), (0.05, 0.05, h), ACERO, ACERO_M)
+            bloque(m, (x + sx * (w / 2 - 0.04), y + sy * (d / 2 - 0.04), h / 2), (0.08, 0.08, h), ACERO, ACERO_M)  # (stout posts: the elevations)
     z0 = 0.2
     if base:
         mueble(m, w - 0.04, d / FONDO, 0.85, x=x, y=y + (d / FONDO) * (FONDO - 1) / 2)
@@ -637,7 +641,7 @@ def estante(m, w=1.6, h=2.0, d=0.5, niveles=4, carga="botes", x=0.0, y=0.0, base
     paso = (h - 0.2 - z0) / max(1, niveles - 1)
     for i in range(niveles):
         z = z0 + paso * i
-        bloque(m, (x, y, z), (w, d, 0.04), ACERO, ACERO_C)
+        bloque(m, (x, y, z), (w, d, 0.06), ACERO, ACERO_C)
         c = carga if isinstance(carga, str) else carga[i % len(carga)]
         if c:
             cargar(m, c, w - 0.2, d - 0.12, z + 0.02, paso - 0.06 if i < niveles - 1 else 0.3, x, y)
@@ -722,16 +726,50 @@ def carro(m, w=0.75, h=1.9, d=0.7, x=0.0, y=0.0, carga="panes"):
     bloque(m, (x, y, h + 0.02), (w, d, 0.04), ACERO, ACERO_C)
 
 
-def campana(m, w=5.0, d=1.6, z=2.45, x=0.0, y=0.0, hasta=None, siempre=False):
-    """An extraction hood: a steel canopy, its duct up, a line of cold light along its lip."""
+def campana(m, w=5.0, d=1.6, z=2.45, x=0.0, y=0.0, hasta=None, siempre=False, alto=0.4, cima=0.72, tubos=1):
+    """An extraction hood: a steel canopy, its duct up, a line of cold light along its lip.
+    alto, cima: the canopy's height and how far it narrows; tubos: 2 for the twin thin ducts of S02's elevation."""
     if CORTE and not siempre:
         return
-    a, b = w / 2, d / 2
-    vs = [(x - a, y - b, z), (x + a, y - b, z), (x + a, y + b, z), (x - a, y + b, z), (x - a * 0.72, y - b * 0.55, z + 0.4), (x + a * 0.72, y - b * 0.55, z + 0.4), (x + a * 0.72, y + b * 0.8, z + 0.4), (x - a * 0.72, y + b * 0.8, z + 0.4)]
+    a, b, k = w / 2, d / 2, cima
+    z0 = z + (0.16 if tubos == 2 else 0.0)  # (a skirt under the tall canopies)
+    vs = [(x - a, y - b, z0), (x + a, y - b, z0), (x + a, y + b, z0), (x - a, y + b, z0), (x - a * k, y - b * 0.55 * k / 0.72, z + alto), (x + a * k, y - b * 0.55 * k / 0.72, z + alto), (x + a * k, y + b * 0.8, z + alto), (x - a * k, y + b * 0.8, z + alto)]
     m.add(vs, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], ACERO, ACERO_C)
+    if tubos == 2:
+        bloque(m, (x, y, z + 0.08), (w, d, 0.16), ACERO, ACERO_M)
     bloque(m, (x, y - b, z + 0.06), (w + 0.04, 0.05, 0.16), ACERO, ACERO_M)
     raya(m, (x, y - b - 0.03, z + 0.06), w * 0.5)
-    bloque(m, (x, y + b * 0.2, (z + 0.4 + (hasta or H_VIGA)) / 2), (0.6, 0.5, (hasta or H_VIGA) - z - 0.4), ACERO, ACERO_M)
+    h1 = hasta or H_VIGA
+    if tubos == 2:
+        yc = y + b * (0.8 - 0.55 * k / 0.72) / 2
+        bloque(m, (x, yc, z + alto + 0.09), (a * k * 2 + 0.06, 0.5, 0.18), ACERO, ACERO_M)  # its collar
+        for s in (-1, 1):
+            bloque(m, (x + s * 0.15, yc, (z + alto + 0.18 + h1) / 2), (0.2, 0.3, h1 - z - alto - 0.18), ACERO, ACERO_C)
+    else:
+        bloque(m, (x, y + b * 0.2, (z + alto + h1) / 2), (0.6, 0.5, h1 - z - alto), ACERO, ACERO_M)
+
+
+def fogon(m, x, w=2.0, d=0.75, h=0.9, y=0.0, n=3):
+    """A range (S02's elevation A): a steel body, an oven of dark glass aglow in each of its fronts under its knobs,
+    the burners on its top."""
+    d, y = d * FONDO, y - d * (FONDO - 1) / 2
+    f = y - d / 2
+    bloque(m, (x, y, 0.06), (w - 0.06, d - 0.08, 0.12), ACERO, ACERO_O)
+    bloque(m, (x, y, 0.12 + (h - 0.18) / 2), (w, d, h - 0.18), ACERO, ACERO_C)
+    bloque(m, (x, y, h - 0.05), (w + 0.08, d + 0.08, 0.1), ACERO, ACERO_M)
+    if DORADO:
+        bloque(m, (x, f - 0.05, h - 0.05), (w + 0.12, 0.04, 0.13), ORO, ORO_V)
+        bloque(m, (x, f - 0.02, 0.06), (w - 0.02, 0.04, 0.12), ORO, ORO_C)
+    for i in range(n):
+        xi, wi = x - w / 2 + w * (i + 0.5) / n, w / n
+        bloque(m, (xi, f - 0.012, 0.41), (wi - 0.06, 0.024, 0.5), ACERO, ACERO_M)
+        bloque(m, (xi, f - 0.028, 0.39), (wi - 0.2, 0.012, 0.32), PANTALLA, (0, 0, 0))
+        bloque(m, (xi, f - 0.036, 0.33), (wi - 0.34, 0.012, 0.1), CIAN, (1, 1, 1))
+        bloque(m, (xi, f - 0.055, 0.61), (wi - 0.16, 0.035, 0.035), ACERO, ACERO_O)
+        for q in (-1, 0, 1):
+            bloque(m, (xi + q * 0.13, f - 0.03, 0.74), (0.06, 0.03, 0.06), ACERO, ACERO_O)
+    for i in range(2):
+        placa(m, x - w / 4 + w / 2 * i, y + d * 0.1, h, min(0.85, w / 2 - 0.12))
 
 
 def pantalla(m, w=3.6, h=1.3, z=1.1, x=0.0, y=0.0, dibujo="chef"):
@@ -1319,17 +1357,16 @@ def procesamiento(m):
 def laboratorio(m):
     # A: a rack and an analyzer; the microscope, the bench under the great screen and the cold cabinet; two racks and a console
     with m.con(W(120)):
-        estante(m, 1.6, 1.8, 0.55, 4, "botes", -1.2)
+        estante(m, 1.6, 1.8, 0.55, 3, ("ollas", "botes", "matraces"), -1.2)  # (elevation A: pots below, jars, glassware on top)
         banco(m, 0.9, 1.3, (("analizador", 0.0),))
     with m.con(W(90)):
         banco(m, -2.0, 1.0, (("microscopio", 0.0),))
         banco(m, -0.4, 2.0, (("matraz", -0.7), ("matraz", 0.7)))
         nevera2(m, 1.6, 2.1, 0.8, 1.6)
-    with m.con(P(90, RS - 0.45)):
-        pantalla(m, 2.0, 0.8, 1.3, -0.4, 0.0, "onda")
+        pantalla(m, 1.9, 0.8, 0.98, -0.4, 0.3, "onda")  # (elevation A: the great screen stands on its bench, a console)
     with m.con(W(60)):
         estante(m, 1.6, 1.8, 0.55, 4, "botes", -1.3)
-        estante(m, 1.6, 1.8, 0.55, 4, "botes", 0.4)
+        estante(m, 1.6, 1.6, 0.55, 3, ("ollas", "botes", "botes"), 0.4)  # (elevation A: the second one lower, its jars larger)
         consola(m, 1.9)
     # B: the washing bench; three benches of analyzers; a still at its sink and a tray of seedlings
     with m.con(W(30)):
@@ -2079,11 +2116,14 @@ def cocina(m):
             lampara(m, polar(RS - 0.55, G(30 * j), H_ARCO + 0.25), 0.3)
     # A: the cooking line under its two hoods, racks of pots and jars beside
     with m.con(W(90)):
-        banco(m, 0.0, 4.8, (("olla", -2.0), ("olla", -1.2), ("olla", 0.0), ("olla", 1.2), ("olla", 2.0)))
-        placa(m, -0.6, -0.05, 0.9, 0.8)
-        placa(m, 0.6, -0.05, 0.9, 0.8)
-        campana(m, 2.0, 1.3, 2.05, -1.3, 0.0, siempre=True)
-        campana(m, 2.0, 1.3, 2.05, 1.3, 0.0, siempre=True)
+        # (elevation A: two ranges, their ovens aglow, a narrow unit between; stout pots on them; tall hoods on twin ducts)
+        fogon(m, -1.4, 2.0)
+        banco(m, 0.0, 0.8, ())
+        fogon(m, 1.4, 2.0)
+        for x, r in ((-2.0, 0.2), (-1.3, 0.17), (-0.8, 0.22), (0.8, 0.22), (1.35, 0.17), (1.95, 0.2)):
+            olla(m, x, -0.5, 0.9, r)
+        campana(m, 2.0, 1.3, 2.05, -1.4, -0.35, siempre=True, alto=0.62, cima=0.3, tubos=2)
+        campana(m, 2.0, 1.3, 2.05, 1.4, -0.35, siempre=True, alto=0.62, cima=0.3, tubos=2)
     with m.con(W(120)):
         estante(m, 1.9, 1.7, 0.55, 4, ("ollas", "botes", "botes", "ollas"), 1.1, base=True)
         banco(m, -1.3, 1.3, (("olla", 0.0),))

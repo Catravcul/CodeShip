@@ -504,3 +504,8 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 9: Doménica pelo con más volumen (`wavy.amp=0.030, clump=0.031`, `short.top=0.022, side=0.014`).
 - Secciones, vueltas 10 a 12: Doménica melena trasera alargada hasta media espalda (dos puntos más por mechón en `rightBack`/`leftBack`, hasta z 1.045). Para que caiga por encima del poncho los puntos por debajo de z 1.48 van a y ≥ 0.135, por debajo de 1.40 a y ≥ 0.168 y por debajo de 1.30 a y ≥ 0.188; con menos queda tapada por el poncho.
 - Secciones, vuelta 13: Nevaeh caídas del fajín hasta la rodilla (delantera `w=0.088` hasta z 0.545, lateral `w=0.075` hasta z 0.520).
+- Secciones, vueltas 14 y 15: Doménica tres tiras de tela con flecos colgando del cinturón (roja y verde delante, roja al costado). Para que queden por fuera de los volantes van hasta y −0.285 delante y x −0.310 al costado; pegadas a la cadera quedan tapadas.
+- Secciones, vuelta 16: Kushal mechones laterales de `w=0.0085` a `w=0.015` (el pelo se lee como capas planas de melena en vez de hebras).
+- Secciones, vuelta 17: Nevaeh `waistIn=0.15, hipsOut=0.11` (el corsé recto apenas deja ver el cambio) y pendientes de disco 0.022.
+- Secciones, vuelta 18: Doménica gesto más fiero (`smileCurve=-0.0022`, `browInner=-0.010`). Ojo: `smileCurve` va en metros (valores de ±0.002 a ±0.008); con −0.35 la boca se deforma entera.
+- Secciones, vueltas 19 a 21: Nevaeh corsé cerrado por delante (`waistcoat.gap=0.014`) y blusa con `hem=1.015` para que no asome blanca por debajo del fajín. Probé `waistIn=0.20` (sacaba la blusa por la cadera, vuelve a 0.15) y un ribete dorado en el borde del corsé como `band` (sobresalía por un costado, lo quité).

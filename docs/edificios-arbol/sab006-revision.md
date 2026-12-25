@@ -179,6 +179,13 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 - Las mesas de ventana del comedor a 30, 150, 210 y 330° se quitaron: caían dentro de los sofás curvos. Los alzados B y
   D dibujan mesa bajo cada ventana y la planta y las isométricas, los sofás con sus jardineras; el suelo sigue a la planta.
 
+## Lo que encontró el revisor en la quinta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): la cúpula pequeña del este (`altoE`, ahora en 10,4, 20,95) queda a 11,16 m del tronco A y su borde llega a 16,76 m: sale de la terraza alta (R_ALTO 15,5) y la barandilla, a 15,25, cruza su cristal. Dejar su centro a menos de ~9,65 m de A, o darle terraza propia con su hueco en la barandilla como `altoO`.
+- Techos (`kit_arbol.py`): `emissiveFactor` toma el color fijo del material, así que todos los techos brillan del mismo rosa (el malva de almacén y conservación se pierde) y los nervios dorados de la cámara fría también brillan. Bajar el brillo o un material por tinte.
+- Almacén: los postes de la estantería curva (r 0,07) siguen a 0,04 del borde y asoman 3 cm por cada cara: ponerlos a 0,07.
+- Invernadero: su rejilla de obstáculos (`ocupado`) no cambió aunque crecieron las hojas de los canteros y la jardinera del medio: comprobar que se volvió a sacar.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

@@ -95,7 +95,7 @@ export const EMPLAZAMIENTOS: readonly Emplazamiento[] = [
   { id: "SAB-003", nombre: "Matriz Fundacional", estado: "Concepto aprobado", sector: "B2", x: -2500, z: -2450, claro: 120, reserva: 200, mira: 0, alternativa: { sector: "E5", x: 950, z: 950, porque: "La lámina 06 la pone en E5; la 11, en la meseta del noroeste. Sin aprobar el traslado" }, hecho: false },
   { id: "SAB-004", nombre: "Residencias", estado: "Concepto aprobado", sector: "B4", x: -2500, z: -250, claro: 120, reserva: 200, mira: 0, hecho: false },
   { id: "SAB-005", nombre: "Convivencia", estado: "Referencia documentada", sector: "F7", x: 1500, z: 2500, claro: 110, reserva: 200, mira: 0, hecho: false },
-  { id: "SAB-006", nombre: "Alimentación", estado: "Referencia documentada", sector: "G3", x: 2050, z: -1250, claro: 110, reserva: 200, mira: 0, hecho: false },
+  { id: "SAB-006", nombre: "Alimentación", estado: "Desarrollo técnico: su modelo, de las láminas (medidas de la imagen, provisionales)", sector: "G3", x: 2050, z: -1250, claro: 110, reserva: 200, mira: 0, hecho: true },
   { id: "SAB-007", nombre: "Agricultura vertical", estado: "Exterior V1.0 aprobado (dossier V1.1)", sector: "G5", x: 2300, z: 850, claro: 110, reserva: 200, mira: 0, hecho: false },
   { id: "SAB-008", nombre: "Cultivo celular", estado: "Concepto provisional: emplazamiento candidato, sin excavar", sector: "B6", x: -2700, z: 1250, claro: 90, reserva: 180, mira: 0, hecho: false },
   { id: "BIO-001", nombre: "Comandante del Agua", estado: "Núcleo independiente, con lago propio", sector: "D4", x: -150, z: -420, claro: 100, reserva: 200, mira: 0, alternativa: { sector: "E2", x: 500, z: -2500, porque: "La lámina 06 lo pone en E2; la 11, en la cuenca central. Sin aprobar el traslado" }, hecho: false },

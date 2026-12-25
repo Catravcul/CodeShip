@@ -13,6 +13,7 @@ export type ModoAlimentacion =
   | "escarbar-picotear"
   | "sondear-grietas"
   | "pastar-ave"
+  | "picotear-erguida"
   | "filtrar-pato"
   | "desgarrar-garras"
   | "tragar-huesos"
@@ -30,6 +31,7 @@ export type ModoAlimentacion =
   | "mordisquear"
   | "desgarrar-presa"
   | "hozar"
+  | "pacer-de-rodillas"
   | "comer-con-manos"
   | "embestida-filtrar"
   | "morder-sacudir"
@@ -150,6 +152,14 @@ export const MODOS_ALIMENTACION: Readonly<Record<ModoAlimentacion, DefModo>> = {
     "con la cabeza baja arranca la hierba a tirones laterales del pico, muy deprisa",
     "Ánsares: Owen 1980, «Wild Geese of the World»",
   ),
+  "picotear-erguida": M(
+    "Picotear desde lo alto",
+    "semilla",
+    6,
+    F(["bajar", 0.15], ["picar", 0.7], ["alzar", 0.82], ["tragar", 1]),
+    "inclina el cuerpo y baja el cuello largo hasta el suelo; picotea escogiendo semillas, flores y brotes, que junta en el gaznate, y alza la cabeza para tragar el bolo, que baja por el cuello",
+    "Struthio camelus: Wikipedia, Common ostrich («they will fill their gullet with food», bolo de hasta 210 ml); Animal Diversity Web («very selective feeders»)",
+  ),
   "filtrar-pato": M(
     "Filtrar (pato de superficie)",
     "alga",
@@ -269,6 +279,14 @@ export const MODOS_ALIMENTACION: Readonly<Record<ModoAlimentacion, DefModo>> = {
     F(["pisar", 0.2], ["tirar", 0.6], ["cortar", 1]),
     "pisa la presa con una pata, muerde y tira hacia atrás sacudiendo la cabeza; corta de lado con las muelas carniceras",
     "Carnívoros: Van Valkenburgh 1996; Mech y Boitani 2003 (lobo)",
+  ),
+  "pacer-de-rodillas": M(
+    "Pacer de rodillas",
+    "raiz",
+    7,
+    F(["arrodillarse", 0.12], ["hozar", 0.72], ["masticar", 0.88], ["alzarse", 1]),
+    "se apoya en las muñecas, que tienen callos, y así pace la hierba corta y levanta bulbos y rizomas con el hocico y los colmillos",
+    "Phacochoerus africanus: Animal Diversity Web («on their wrist joints, which are calloused and padded»); Wikipedia, Common warthog",
   ),
   hozar: M("Hozar", "raiz", 3.5, F(["hozar", 0.7], ["masticar", 1]), "empuja el hocico por la tierra, levanta raíces y lo mastica", "Sus scrofa: Studnitz et al. 2007, conducta de hozar"),
   "comer-con-manos": M(

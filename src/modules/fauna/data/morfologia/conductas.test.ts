@@ -221,21 +221,23 @@ describe("la secuencia en el tiempo", () => {
 
 describe("las poses de las conductas", () => {
   it("ninguna acción saca una articulación de su rango, en ninguna especie", () => {
-    for (const m of MORFOLOGIAS)
+    // SM4b: lo mismo que antes, pero juntando lo que falla en vez de una comprobación por número: con la librería
+    // crecida eran millones de `expect` y rozaba los 30 s del límite con la máquina cargada.
+    const mal: string[] = [];
+    for (const m of MORFOLOGIAS) {
+      const by = new Map(m.esqueleto.map((h) => [h.id, h]));
       for (const ac of ACCIONES_EXTRA)
         for (const t of [0, 0.4, 1.3, 2.7]) {
           const ps = poseAccion(m, ac, t);
           for (const [id, d] of Object.entries(ps.giro)) {
-            const h = m.esqueleto.find((x) => x.id === id);
-            expect(h?.rango, `${m.id} ${ac} ${id}`).toBeDefined();
-            for (let k = 0; k < 3; k++) {
-              expect(d[k]!, `${m.id} ${ac} ${id}`).toBeGreaterThanOrEqual(h!.rango![0][k]! - 1e-9);
-              expect(d[k]!, `${m.id} ${ac} ${id}`).toBeLessThanOrEqual(h!.rango![1][k]! + 1e-9);
-            }
+            const r = by.get(id)?.rango;
+            if (!r) mal.push(`${m.id} ${ac} ${id}: sin rango`);
+            else for (let k = 0; k < 3; k++) if (!(d[k]! >= r[0][k]! - 1e-9 && d[k]! <= r[1][k]! + 1e-9)) mal.push(`${m.id} ${ac} ${id}[${k}] = ${d[k]}`);
           }
-          expect(Number.isFinite(ps.cuerpo.y + ps.cuerpo.pitch + ps.cuerpo.roll), `${m.id} ${ac}`).toBe(true);
+          if (!Number.isFinite(ps.cuerpo.y + ps.cuerpo.pitch + ps.cuerpo.roll)) mal.push(`${m.id} ${ac}: el cuerpo`);
         }
-    // T72: con las 18 especies nuevas del 2 tarda más de 5 s con la máquina cargada.
+    }
+    expect(mal).toEqual([]);
   }, 30_000);
   it("dormir cierra los ojos; los cetáceos, solo uno (duermen con medio cerebro)", () => {
     const oso = morfologia("oso-polar")!;

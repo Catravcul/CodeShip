@@ -5,7 +5,7 @@ import { ASIENTOS_MATRIZ, CAMAS_MATRIZ } from "../data/matriz-plano";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
-import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
+import { PUERTAS_SALAS, SALAS_INTERIORES, SALAS_INTERIOR_SAB006, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
   it("tiene las ocho de las Residencias y las quince del Centro de Convivencia, cada una con su modelo", () => {
@@ -13,6 +13,18 @@ describe("las salas interiores, escena aparte", () => {
     expect(SALAS_INTERIORES.filter((s) => s.id.startsWith("convivencia:"))).toHaveLength(15);
     expect(new Set(SALAS_INTERIORES.map((s) => s.id)).size).toBe(SALAS_INTERIORES.length);
     for (const s of SALAS_INTERIORES) expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
+  });
+
+  it("las once salas de SAB-006 (solo en el catálogo): cada una con su modelo, se llega junto a su puerta del sur y el árbol del medio para", () => {
+    expect(SALAS_INTERIOR_SAB006.map((s) => s.id)).toEqual(["escuela", "preparacion", "procesamiento", "laboratorio", "camara", "conservacion", "almacen", "comedor", "distribucion", "invernadero", "cocina"].map((id) => `sab-006:${id}`));
+    for (const s of SALAS_INTERIOR_SAB006) {
+      expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
+      expect(libreEnSala(s, s.llegada.x, s.llegada.y, 0.2), s.id).toBe(true);
+      expect(s.llegada.y, s.id).toBeLessThan(-8); // by the south door
+      expect(libreEnSala(s, 0, 0), s.id).toBe(false); // the trunk (the kitchen's column)
+      expect(techoSala(s, 0, 9), s.id).toBeGreaterThan(2.1);
+      expect(salaInterior(s.id), s.id).toBeUndefined(); // not in lengai's savanna: that one does not change
+    }
   });
 
   it("se llega a un sitio libre del suelo, mirando dentro de la sala", () => {

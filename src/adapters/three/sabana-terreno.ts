@@ -608,6 +608,12 @@ export class TerrenoSabana {
   /** The ground's normals, made by the graphics card the first time the ground is drawn (and read by all from then on). */
   private hacerNormales(renderer: THREE.WebGLRenderer, h: Horneado): void {
     if (this.normales.length) return;
+    if (!this.lienzo) {
+      // They live in the graphics card alone: if its context is lost and comes back (a phone's tab left in the
+      // background), they are made again at the next drawing.
+      this.lienzo = renderer.domElement;
+      this.lienzo.addEventListener("webglcontextrestored", this.olvidarNormales);
+    }
     const t0 = performance.now();
     this.normales.push(
       normalesEnGrafica(renderer, this.comunes.uAlt!.value as THREE.Texture, h.n, (2 * h.medio) / (h.n - 1), h.cuanto),
@@ -619,6 +625,11 @@ export class TerrenoSabana {
     this.comunes.uNormLejos!.value = this.normales[1]!.texture;
     this.msNormales = Math.round(performance.now() - t0);
   }
+  private lienzo: HTMLCanvasElement | undefined;
+  private readonly olvidarNormales = (): void => {
+    for (const r of this.normales) r.dispose();
+    this.normales.length = 0;
+  };
   /** How long the normals took the graphics card to be asked for, ms (the live checks; undefined: not yet made). */
   msNormales: number | undefined;
 
@@ -667,5 +678,6 @@ export class TerrenoSabana {
     this.geo.dispose();
     for (const m of this.mats) m.dispose();
     for (const r of this.normales) r.dispose();
+    this.lienzo?.removeEventListener("webglcontextrestored", this.olvidarNormales);
   }
 }

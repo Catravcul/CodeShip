@@ -70,6 +70,21 @@ export interface Cueva {
   readonly bloques: readonly Bloque[];
 }
 
+/**
+ * A burrow's heap as it is stepped on: its height at a share of its radius from its middle (1 at its top … 0 at its
+ * rim), a little inside what is drawn. Its flank is steep: like a termite mound, it is gone round.
+ */
+export const perfilMadriguera = (q: number): number => (q >= 1 ? 0 : 0.9 * (1 - Math.max(0, q) ** (8 / 3)) ** 0.575);
+
+/** The top of the burrow over a point, m; undefined: none there. `suelo`: the ground's height. */
+export function altoMadriguera(ms: readonly Madriguera[], suelo: (x: number, z: number) => number, x: number, z: number): number | undefined {
+  for (const m of ms) {
+    const q = Math.hypot(x - m.x, z - m.z) / m.radio;
+    if (q < 1) return suelo(m.x, m.z) + m.alto * perfilMadriguera(q);
+  }
+  return undefined;
+}
+
 /** The squares of the loose things' grid (sueltos.ts `rejillaSueltos`) that a thing of this radius marks. */
 export function celdasDe(x: number, z: number, radio: number): number[] {
   const medio = OPCIONES_HORNEADO.medio;
@@ -122,9 +137,11 @@ export function madrigueras(libre: (x: number, z: number, r: number) => boolean)
 
 /**
  * The leopardess's cave: at the foot of her kopje, on the side where the family rests, its mouth towards them. Two
- * pillars of granite, a slab over them and a block behind; between them, the dark (the drawing's).
+ * pillars of granite, a slab over them and a block behind; between them, the dark (the drawing's). `suelo`: the
+ * ground's height. The four stand on one level, the ground at the middle of its floor (the hill's foot slopes, and
+ * each on its own ground would leave sky between a pillar and the slab): each block's `sobre` is from its own ground.
  */
-export function cuevaLeoparda(): Cueva {
+export function cuevaLeoparda(suelo: (x: number, z: number) => number): Cueva {
   const h = habitat("leopardo-africano");
   const k = KOPJES.reduce((a, b) => (Math.hypot(b.x - h.x, b.z - h.z) < Math.hypot(a.x - h.x, a.z - h.z) ? b : a));
   const d = Math.hypot(h.x - k.x, h.z - k.z);
@@ -135,21 +152,27 @@ export function cuevaLeoparda(): Cueva {
   const z = k.z + fz * (k.r - 1);
   // A block's own east turned to lie along the mouth (a turn about the vertical takes east to (cos, −sin)).
   const ry = Math.atan2(-fx, -fz);
-  const bloque = (lado: number, fuera: number, s: number, ex: number, ey: number, ez: number, sobre: number, i: number): Bloque => ({
-    x: x - fz * lado + fx * fuera,
-    z: z + fx * lado + fz * fuera,
-    s,
-    ex,
-    ey,
-    ez,
-    rx: (h01(i, 1, 62) - 0.5) * 0.12,
-    ry,
-    rz: (h01(i, 2, 62) - 0.5) * 0.12,
-    sobre,
-    forma: i % 3,
-    tono: 0.84 + 0.2 * h01(i, 3, 62),
-    de: "kopje",
-  });
+  const y0 = suelo(x, z);
+  const bloque = (lado: number, fuera: number, s: number, ex: number, ey: number, ez: number, sobre: number, i: number): Bloque => {
+    const bx = x - fz * lado + fx * fuera;
+    const bz = z + fx * lado + fz * fuera;
+    return {
+      x: bx,
+      z: bz,
+      s,
+      ex,
+      ey,
+      ez,
+      rx: (h01(i, 1, 62) - 0.5) * 0.12,
+      ry,
+      rz: (h01(i, 2, 62) - 0.5) * 0.12,
+      // Its middle, `sobre` of its size over the floor's level, told from its own ground.
+      sobre: (y0 + s * sobre - suelo(bx, bz)) / s,
+      forma: i % 3,
+      tono: 0.84 + 0.2 * h01(i, 3, 62),
+      de: "kopje",
+    };
+  };
   const medio = CUEVA.ancho / 2;
   return {
     tipo: "cueva",

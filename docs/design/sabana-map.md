@@ -160,7 +160,7 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
   y termiteros con troncos 155; el mundo entero, 1,9 s. Desde la séptima, **0,9 s**:
   - **Las normales del suelo las hace la gráfica** (`sabana-terreno.ts` `normalesEnGrafica`): un dibujo sobre un
     cuadrado del tamaño de la rejilla, la primera vez que se dibuja el suelo (40 a 60 ms), con el mismo cifrado y el
-    mismo punteado que antes. A mano eran cuatro millones de raíces cuadradas: 0,25 s en el portátil. Las texturas
+    mismo punteado que antes. Viven solo en la gráfica: si un móvil pierde su contexto y lo recupera, se rehacen. A mano eran cuatro millones de raíces cuadradas: 0,25 s en el portátil. Las texturas
     quedan en unos 120 ms (el ruido se saca de sus rejillas ya calculadas: 20 ms en vez de 85).
   - **Lo que puede esperar se hace después de abrir**, unos 5 ms por fotograma (`luego` en `src/sabana.ts`): los
     carrizos (no se pisan, y no hay ninguno a la vista donde empieza), la textura que moja las orillas y las mallas
@@ -253,13 +253,15 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
     suele ser también una de cerdo hormiguero (Animal Diversity Web); la leoparda pare en una cueva o entre bloques
     (Wikipedia: Leopard). Nuestro: las medidas y la forma. Una madriguera es un montón bajo de tierra con la boca a
     oscuras (el relieve no está excavado: no se entra); la cueva, dos bloques de granito, una losa encima y otro
-    detrás, que se pisan como los del kopje, y lo oscuro dentro. A su pie la tierra está desnuda y no crece hierba
+    detrás, que se pisan como los del kopje (los cuatro a un mismo nivel, el del suelo de la cueva: el pie del kopje
+    está en cuesta), y lo oscuro dentro. El montón de una madriguera también se pisa: se rodea, como un termitero. A su pie la tierra está desnuda y no crece hierba
     (van en la rejilla de lo suelto, cada uno en sus cuadros: `refugios.test.ts`).
   - **Recién llegada por el Mapa, no la toman en cuenta mientras no se mueva** (séptima tanda; `habitats.ts`
     `sigueQuieta`, 2 m). Ñus, gacelas y guepardos huyen de quien tienen dentro de su distancia de huida, que con
     los animales al doble son de 80 a 160 m, y el Mapa la deja más cerca que eso para que los vea: se iban al llegar.
     Alejarla hasta ahí los dejaba en puntos. En cuanto da un par de pasos vuelven a tratarla como siempre, y huyen
-    si está así de cerca. Es una regla del juego, nuestra; vale para todas las familias.
+    si está así de cerca. Vale solo para la familia a la que ha ido (las demás la tratan como siempre) y se acaba
+    también si echa a volar o se defiende con un hechizo. Es una regla del juego, nuestra.
 - **Faltan** (sin ficha en la librería de morfología): aves (015), reptiles (016), insectos (017), fauna acuática (018)
   y anfibios (019). La guarda de fauna no deja poner un animal sin forma ni conducta.
 

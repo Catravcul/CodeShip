@@ -30,7 +30,7 @@ import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./ad
 import { hitosSabana } from "./adapters/three/sabana-hitos";
 import { BrumaCascada, CarrizosSabana, rocasSabana, sueltosSabana } from "./adapters/three/sabana-detalle";
 import { refugiosSabana } from "./adapters/three/sabana-refugios";
-import { cuevaLeoparda, madrigueras as madriguerasDe } from "@modules/sabana/domain/refugios";
+import { altoMadriguera, cuevaLeoparda, madrigueras as madriguerasDe } from "@modules/sabana/domain/refugios";
 
 /**
  * SANTUARIO 01 · LA SABANA (SAB-MAP-001), el diseño nuevo de Berón (2026-12-25: «ya tenemos diseño para la sabana,
@@ -118,7 +118,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const enMapa = (px: number, pz: number): boolean => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
   // The scree: where she can walk, out of the water and of the buildings' clearings.
   // (And the rock of the leopardess's cave, stepped on like the kopjes'.)
-  const cueva = cuevaLeoparda();
+  const cueva = cuevaLeoparda(suelo);
   const piedras = ponerRocas([...bloquesKopjes(), ...pedregal(H, (x, z) => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && !enClaro(x, z)), ...cueva.bloques], suelo);
   const rocas = rocasSabana(piedras);
   hecho("rocas");
@@ -139,10 +139,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const refugios = refugiosSabana(madrigueras, cueva, suelo, [COLORES_SUELO.uSuelo1, COLORES_SUELO.uSuelo2]);
   terreno.comunes.uSueltos!.value = texSueltos(rejillaSueltos(sueltos, H.medio, [...madrigueras, cueva]));
   hecho("sueltos");
-  /** The top of whatever loose thing lies over a point (a rock, a mound, a log), or undefined: bare ground. */
+  /** The top of whatever loose thing lies over a point (a rock, a mound, a log, a burrow's heap), or undefined: bare ground. */
   const sobre = (x: number, z: number): number | undefined => {
     const a = altoRoca(piedras, x, z);
-    const b = altoSuelto(sueltos, x, z);
+    const b = altoSuelto(sueltos, x, z) ?? altoMadriguera(madrigueras, suelo, x, z);
     return a === undefined ? b : b === undefined ? a : Math.max(a, b);
   };
   /** A rock, a mound or a log stands here, too high to be stepped over. */
@@ -307,7 +307,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   let calima = 0;
   let antes = { x: paseo.x, z: paseo.z };
   /** Where the Mapa left her by a family: while she stays there they take her for no one (habitats.ts `sigueQuieta`). */
-  let llegada: { x: number; z: number } | undefined;
+  let llegada: { x: number; z: number; especie: string } | undefined;
   const r0 = (x: number, z: number) => Math.hypot(x - LIMITE_SAB_MAP.centro.x, z - LIMITE_SAB_MAP.centro.z);
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
@@ -510,8 +510,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       paseo.frame(dt, m);
       camaraFuera();
       barrera(dt);
-      if (llegada && !sigueQuieta(llegada, paseo)) llegada = undefined;
-      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, siguiendo.activo || llegada !== undefined);
+      const seDefiende = o.seDefiende?.() ?? false;
+      if (llegada && !sigueQuieta(llegada, { x: paseo.x, z: paseo.z, volando: paseo.volando, seDefiende })) llegada = undefined;
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, seDefiende, siguiendo.activo, llegada?.especie);
       o.camera.getWorldPosition(cam);
       luz.ambiente.copy(hemi.color).multiplyScalar(hemi.intensity);
       luz.sol.copy(sol.color).multiplyScalar(sol.intensity);
@@ -585,7 +586,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       const hab = id.startsWith("fauna:") ? habitatDe(id.slice(6)) : undefined;
       llegada = undefined;
       if (hab) {
-        if (ponerJunto(hab.x, hab.z, hab.vistaM, true)) llegada = { x: paseo.x, z: paseo.z };
+        if (ponerJunto(hab.x, hab.z, hab.vistaM, true)) llegada = { x: paseo.x, z: paseo.z, especie: hab.especie };
       } else if (id.startsWith("edificio:") && edificio(id.slice(9))) {
         // South of it, far enough to see its three trees whole.
         const e = edificio(id.slice(9))!;
@@ -711,7 +712,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     salirDe();
     siguiendo.parar();
     const puesta = ponerJunto(p.x, p.z, h.vistaM, true);
-    llegada = puesta ? { x: paseo.x, z: paseo.z } : undefined;
+    llegada = puesta ? { x: paseo.x, z: paseo.z, especie: h.especie } : undefined;
     if (!puesta) o.say("No hay sitio firme junto a ese animal ahora: prueba dentro de un rato", 5);
     antes = { x: paseo.x, z: paseo.z };
     return puesta;

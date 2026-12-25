@@ -127,8 +127,10 @@ describe("los hábitats de la sabana nueva", () => {
     expect(sigueQuieta(llegada, llegada)).toBe(true);
     expect(sigueQuieta(llegada, { x: 100 + QUIETA_M - 0.1, z: -40 })).toBe(true);
     expect(sigueQuieta(llegada, { x: 100, z: -40 - QUIETA_M - 0.1 })).toBe(false);
-    // Not come by the Mapa: no such grace.
+    // Not come by the Mapa: no such grace. Nor if she takes off or casts at them from where she stands.
     expect(sigueQuieta(undefined, llegada)).toBe(false);
+    expect(sigueQuieta(llegada, { ...llegada, volando: true })).toBe(false);
+    expect(sigueQuieta(llegada, { ...llegada, seDefiende: true })).toBe(false);
   });
 
   it("los licaones viven en lo abierto: llano, seco y casi sin árboles (lámina FAU-021)", () => {

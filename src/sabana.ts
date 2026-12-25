@@ -38,9 +38,13 @@ const CARGA_EDIFICIO = SAB_MAP.lod.medio;
 
 export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): Promise<EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown }> {
   const t0 = performance.now();
-  const r = await fetch(`${import.meta.env.BASE_URL}modelos/sabana-relieve.bin.gz`);
-  if (!r.ok) throw new Error(`sabana: no se pudo cargar el relieve (${r.status})`);
-  const H: Horneado = leerHorneado(await descomprimir(await r.arrayBuffer()));
+  const traer = async (cache: RequestCache): Promise<Horneado> => {
+    const r = await fetch(`${import.meta.env.BASE_URL}modelos/sabana-relieve.bin.gz`, { cache });
+    if (!r.ok) throw new Error(`sabana: no se pudo cargar el relieve (${r.status})`);
+    return leerHorneado(await descomprimir(await r.arrayBuffer()));
+  };
+  // A second try past the browser's cache: a copy kept from an older bake (another VERSION) must not lock her out.
+  const H: Horneado = await traer("default").catch(() => traer("reload"));
   const t1 = performance.now();
   const hid = hidro();
   const t2 = performance.now();
@@ -231,20 +235,20 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   /** Beside a point on dry, gentle ground inside the barrier, facing it. */
   function ponerJunto(x: number, z: number, r: number): void {
     const dentro = (px: number, pz: number) => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
-    for (const rr of [r, r * 0.6, r + 25, r + 60, r + 140])
-      for (let i = 0; i < 16; i++) {
-        // South of it first (she looks north at it, the sun behind her or at her side).
-        const a = Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.39;
-        const px = x + Math.cos(a) * rr;
-        const pz = z + Math.sin(a) * rr;
-        if (!dentro(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0) continue;
-        paseo.y = suelo(px, pz);
-        paseo.poner(px, pz, Math.atan2(-(x - px), -(z - pz)));
-        paseo.pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(suelo(x, z) - paseo.y, Math.max(1, rr))));
-        return;
-      }
-    paseo.y = suelo(x, z);
-    paseo.poner(x, z);
+    // A corner sector's centre is past the barrier: nearer the middle of the map, step by step, until a spot is found.
+    for (let k = 1; k > 0.3; k -= 0.03)
+      for (const rr of [r, r * 0.6, r + 25, r + 60, r + 140])
+        for (let i = 0; i < 16; i++) {
+          // South of it first (she looks north at it, the sun behind her or at her side).
+          const a = Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.39;
+          const px = x * k + Math.cos(a) * rr;
+          const pz = z * k + Math.sin(a) * rr;
+          if (!dentro(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0) continue;
+          paseo.y = suelo(px, pz);
+          paseo.poner(px, pz, Math.atan2(-(x - px), -(z - pz)));
+          paseo.pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(suelo(x, z) - paseo.y, Math.max(1, rr))));
+          return;
+        }
   }
 
   // --- The rooms, each a scene apart: «Entrar» at a door or from the Mapa takes her in, «Salir» back out. Inside, only

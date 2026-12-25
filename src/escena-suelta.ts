@@ -149,7 +149,12 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     : lengai
       ? (await import("./lengai")).crearLengai({ camera, say, golpe, seDefiende: () => defiende() })
     : sabana
-      ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende() })
+      ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende() }).catch((err: unknown) => {
+          // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.
+          doneLoading();
+          say("No se pudo abrir la Sabana: revisa la conexión y vuelve a cargar la página", 600);
+          throw err;
+        })
     : QUE === "s1-selva"
       ? (await import("./selva")).crearSelva({ camera, say, golpe, seDefiende: () => defiende() })
       : (await import("./casa-santuario")).crearCasa({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });

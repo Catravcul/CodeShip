@@ -291,7 +291,7 @@ los macizos nuevos del claro (`macizo`, material duro) contaban como pared en `s
 los de la orilla del estanque, entre sus piedras, siguen altos y paran como ellas. **Lo que se añada al suelo del claro
 con material duro, por debajo de la rodilla o en `BLANDO`.**
 
-## Lo que encontró el revisor en la decimotercera tanda (por corregir)
+## Lo que encontró el revisor en la decimotercera tanda (corregido en la decimocuarta)
 
 - Exterior, jardín del estanque: una de las cuatro palmeras nuevas sale del agua del arroyo que lo alimenta. La de
   `E(2.1, 1.5, 0.0)` cae en (−14,4, −22,0), a 1,4 m del eje del primer tramo del arroyo (de `E(2.5, 0.96)` a (−17, −13)),
@@ -300,6 +300,13 @@ con material duro, por debajo de la rodilla o en `BLANDO`.**
 - Comprobado sin Blender: la orilla del estanque se anda. Del suelo libre entre 1 y 1,6 veces los semiejes del lago, el
   95 % está unido al claro (antes, 97 %); el trozo del sur, un poco al este, baja del 95 % al 71 %, con bolsas cerradas
   entre macizos y piedras.
+
+Hecho en la decimocuarta tanda: la palmera va en `E(1.9, 1.5)`, (−9,2, −20,5), a unos 4 m de la orilla del arroyo; mirada
+en el juego desde el estanque, queda en seco detrás de las piedras. Los macizos de la orilla de delante (`sin(a) < 0.1`)
+son cojines bajos como los del claro. Medido sobre `suelo.ocupado` con un cuerpo de 0,35 m, entre 1 y 1,6 veces los
+semiejes del lago: unido al claro el 97,3 % (antes 96,6 %); por sectores de 45°, el suroeste sube del 83 % al 99 %, el
+sur queda en el 89 % y el sureste en el 85 %: lo que cierra ahí son las piedras del borde y las de las cuatro
+represas, que la lámina dibuja juntas.
 
 ## Órdenes
 

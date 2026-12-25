@@ -1147,14 +1147,14 @@ def g_agua(m):
         a = TAU * m.rng.random()
         p = E(a, m.rng.uniform(1.1, 1.45), 0.1)
         e = m.rng.uniform(0.8, 1.6)
-        macizo(m, p, e)
+        macizo(m, p, e, math.sin(a) < 0.1)  # (low along the front bank: tall, they closed pockets between the stones and the weirs)
         mata(m, p, (e, e, e * 1.1), 7, 1.1)
         if i % 3 == 0:
             for j in range(4):
                 ramo(m, p + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.6, 0.6), e * 0.9)), (0, -0.5, 1), 0.8, mat=FLORES)
     dados = m.rng.getstate()
     m.rng.seed(1906)
-    for a in (0.45, 1.05, 2.1, 2.7):  # (the hero view: palms in the garden behind the pool)
+    for a in (0.45, 1.05, 1.9, 2.7):  # (the hero view: palms in the garden behind the pool; none in the stream that feeds it)
         palmera(m, E(a, 1.5, 0.0), m.rng.uniform(3.6, 5.0))
     m.rng.setstate(dados)
     # the Mini Comandante: threads of living water from the membrane's foot down to the lake, braided like a trunk

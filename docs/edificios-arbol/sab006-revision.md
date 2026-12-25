@@ -81,7 +81,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 21 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 22 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -270,13 +270,23 @@ la enseña por ese lado (se ve en las vistas frontal y posterior).
 - Se reexportaron los GLB de cocina, preparación, laboratorio, conservación y distribución, pero no `src/modules/lengai/data/sab006-salas.ts`: `exportar` solo lo reescribe si se construyen todas las salas (`len(OBSTACULOS) == len(SALAS)`). Sus rejillas `ocupado` siguen siendo las de los muebles viejos: en el juego se atraviesan las vitrinas curvas de conservación y los extremos y pantallas nuevos, y paran celdas ya vacías. Correr `exportar` con todas las salas (tabla de órdenes) y subir el `sab006-salas.ts` regenerado.
   Hecho en la décima: exportadas todas las salas y subido el archivo regenerado; además `exportar` renueva ya siempre el archivo, también con una sola sala (cambia solo su línea y deja las demás), e imprime `SALAS … renovadas: <salas>`. Al exportar hay que ver en esa línea las salas cuyos muebles cambian.
 
-## Lo que encontró el revisor en la duodécima tanda (por corregir)
+## Lo que encontró el revisor en la duodécima tanda (corregido en la decimotercera)
 
 - Invernadero, muro A (90°): la pantalla grande no queda «de pie sobre su mueble». Va en `P(90, RS - 0.4)` (a 10,85–10,95 m
   del centro), pero el banco va en `W(90)` (a `RS - 0.75 - SEP`) y `mueble` dobla su fondo con `FONDO`, así que su borde de
   atrás llega a unos 10,23 m: la pantalla flota unos 0,6 m detrás del banco, con el pie a 0,92 m sobre el suelo vacío.
   Arreglo: ponerla en el marco del propio banco (`W(90)`, y ≈ 0,33, z = 0,9, la encimera) o darle un pie. Los obstáculos no
   cambian (va por encima del banco).
+
+Hecho en la decimotercera tanda: la pantalla va en el marco del banco (`W(90)`, y = 0,3, su marco apoyado en la
+encimera). Mirada en el juego desde dentro de la sala: queda de pie sobre el banco. Los cuencos de los otros dos árboles
+se miraron también desde debajo en el juego, sin nada raro (los cruzan las ramas que ya llevaban la terraza).
+
+En esa misma tanda, una prueba de `edificios.test.ts` (la subida por el caracol de bajo el salón) falló tras exportar:
+los macizos nuevos del claro (`macizo`, material duro) contaban como pared en `suelo.ocupado`, que toma lo sólido entre
+0,55 y 1,55 m, y uno quedaba sobre el primer peldaño. Los del claro son ahora cojines de menos de 0,5 m (`bajo=True`);
+los de la orilla del estanque, entre sus piedras, siguen altos y paran como ellas. **Lo que se añada al suelo del claro
+con material duro, por debajo de la rodilla o en `BLANDO`.**
 
 ## Órdenes
 

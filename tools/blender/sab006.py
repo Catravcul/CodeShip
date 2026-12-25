@@ -164,7 +164,7 @@ TAMBOR = {"centroO": 2.6, "centroE": 2.6}  # the great ones stand on a glazed dr
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
 MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
-V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 34.0)), Vector((0, 4, 34.6))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
+V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 36.2)), Vector((0, -6, 36.0))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
 LAGO = ((0, -37.5), 19.0, 12.0, 1.0)  # centre, half axes, the water's height
 AGUA_EJE = (0, -33)
 
@@ -527,6 +527,20 @@ def g_arbol(k):
             L2, w2 = r * m.rng.uniform(2.3, 3.0), m.rng.uniform(-0.4, 0.4)
             pts = [eje(6.5) + polar(pt(6.5) * 0.7, a), eje(3.8) + polar(r * 1.12, a + w2 * 0.2), p + polar(r * 1.75, a + w2 * 0.5, 1.3), p + polar(L2 * 0.85, a + w2 * 0.8, 0.3), p + polar(L2, a + w2, -0.7)]
             rama(m, pts, [r * q for q in (0.17, 0.18, 0.15, 0.1, 0.03)], 6, FICUS, m.var(tuple(0.86 * x for x in TRONCO), 0.1))
+        rr, dados = random.Random(900 + ord(k)), m.rng.getstate()  # (its own dice: the crown and the apples stay where they were)
+        for i in range(44):  # the tangle of fine pale roots over the ground between the great ones (the hero view), winding out
+            a, w3 = TAU * (i + rr.uniform(-0.4, 0.4)) / 44, rr.uniform(-0.5, 0.5)
+            d0, d1 = r * rr.uniform(1.7, 2.6), r * rr.uniform(3.3, 4.9)
+            pts = [p + polar(d0 + (d1 - d0) * t, a + w3 * t + 0.09 * math.sin(7 * t + i), 0.75 * (1 - t) ** 2 + 0.1 - 0.35 * t ** 3) for t in (0, 0.3, 0.55, 0.8, 1)]
+            rama(m, pts, [r * q for q in (0.085, 0.075, 0.06, 0.04, 0.012)], 4, FICUS, m.var((1.0, 0.86, 0.6) if i % 3 else TRONCO, 0.08), nivel=(0, 1) if i % 2 else (0,))
+            if i % 3 == 0:  # and it forks
+                b3 = a + w3 + rr.choice((-1, 1)) * rr.uniform(0.25, 0.5)
+                rama(m, [pts[2], p + polar(d1 * 0.86, (a + w3 * 0.8 + b3) / 2, 0.12), p + polar(d1 * rr.uniform(0.95, 1.1), b3, -0.3)], [r * 0.05, r * 0.035, r * 0.01], 4, FICUS, (1.0, 0.86, 0.6), nivel=(0,))
+        for i in range(18):  # moss and ferns on the ground among them
+            a, d = TAU * rr.random(), r * rr.uniform(1.9, 4.2)
+            luz = rr.uniform(0.6, 1.0)
+            ramo(m, p + polar(d, a, 0.25), (0, 0, 1), rr.uniform(1.4, 2.6), (luz, luz, luz * 0.8), HIEDRA, (0, 1) if i % 2 else (0,))
+        m.rng.setstate(dados)
         cc, (rx, ry, rz) = Vector(A["copa"]), A["rc"]
         for i in range(8):  # the limbs that carry the crown
             a = TAU * (i + 0.5 * m.rng.random()) / 8
@@ -761,16 +775,16 @@ def borde_membrana(t):
     a, b = esq[i], esq[(i + 1) % 4]
     medio = a.lerp(b, 0.5)
     if i in (0, 3):  # foot to tip: hollowed towards the heart
-        ctrl = medio + Vector((medio.x * 0.3, -19.0, -3.6))
+        ctrl = medio + Vector((medio.x * 0.3, -19.0, 4.0))  # (front view: the lower rim rises straight to the tip, it does not belly down)
     else:  # tip to top: a gentle arc up to the peak
-        ctrl = medio + Vector((medio.x * 0.3, 5.0, -2.2))  # a gull's wing: it dips between the peak and the tip (front view)
+        ctrl = medio + Vector((medio.x * 0.3, -5.0, -5.0))  # behind, it dips between the tip and the back, south of the small greenhouses' domes
     return a * (1 - f) ** 2 + ctrl * (2 * f * (1 - f)) + b * (f * f)
 
 
 def membrana(m):
     """«Cubierta principal»: a pale webbed membrane spread like two wings from the foot under the apple, hooded forward
     over it at either side (the side views), its veins uneven as a living wing's (the hero view)."""
-    C = Vector((0, -23.5, 33.4))  # its heart, behind the apple
+    C = Vector((0, -24.5, 38.0))  # its heart and crest, behind the apple: a hood (side views), the peak of the front view
     na = 48.0
     rng = random.Random(606)
     costillas = sorted(na * (k + rng.uniform(-0.28, 0.28)) / 17 for k in range(17))  # where its great ribs reach the rim
@@ -790,7 +804,8 @@ def membrana(m):
         if 1 <= bt < 3:  # the upper edge scalloped from rib to rib
             q = q.lerp(C, 0.07 * math.sin(math.pi * entre(j)[2]))
         ala = min(1.0, max(0.0, (abs(q.x) - 7) / 9)) * min(1.0, max(0.0, (C.y - q.y) / 10))  # the hood: beside the apple, not over it
-        return C.lerp(q, t) + arriba * (1.5 * (1 - t * t)) + frente * (4.5 * ala * math.sin(math.pi * t) ** 0.8)
+        cuelga = min(1.0, max(0.0, (abs(q.x) - 5) / 10)) * min(1.0, max(0.0, (q.z - 22) / 10))  # a gull's wing: each wing hangs between the crest and its tip (front view)
+        return C.lerp(q, t) + arriba * (1.5 * (1 - t * t)) + frente * (4.5 * ala * math.sin(math.pi * t) ** 0.8) - Z * (5.0 * cuelga * math.sin(math.pi * t))
 
     cols = [a + (b - a) * f / 3 for a, b in zip(costillas, costillas[1:] + [costillas[0] + na]) for f in range(3)]
     nr, nc = 8, len(cols)
@@ -824,7 +839,7 @@ def palmera(m, p, alto):
 
 
 def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
-    """A solar leaf from its base to its tip: blue cells above (the side `arriba`), cream below, rimmed and veined in gold."""
+    """A solar leaf from its base to its tip: blue cells above (the side `arriba`) and, dimmer, below, rimmed and veined in gold."""
     M, L = marco(base, punta, up=Vector(arriba))
     nu, nv = 12, 6
     w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7
@@ -835,7 +850,7 @@ def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
         fs = [(i * (nv + 1) + j, (i + 1) * (nv + 1) + j, (i + 1) * (nv + 1) + j + 1, i * (nv + 1) + j + 1) for i in range(nu) for j in range(nv)]
         uvs = [[(vs[q].x / T, vs[q].z / T) for q in f] for f in fs]
         m.add(vs, fs, SOLAR, (1, 1, 1), uvs, liso=True, fija=True, nivel=(0, 1, 2))
-        m.add([v - Vector((0, 0.14, 0)) for v in vs], [f[::-1] for f in fs], COLOR, (0.86, 0.74, 0.48), liso=True, fija=True, nivel=(0, 1, 2))
+        m.add([v - Vector((0, 0.14, 0)) for v in vs], [f[::-1] for f in fs], SOLAR, (0.7, 0.74, 0.9), uvs, liso=True, fija=True, nivel=(0, 1, 2))  # glazed below too (side views)
         for s in (-1, 1):
             nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.24, ORO, 5, False, ORO_C)
         nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], 0.2, ORO, 5, False, ORO_C)
@@ -948,19 +963,31 @@ def g_agua(m):
     m.add([E(TAU * i / n, 1.0, za) for i in range(n)], [tuple(range(n))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
     vs = [E(TAU * i / n, k, z) for i in range(n) for k, z in ((1.0, za + 0.05), (1.22, 0.0))]  # the bank
     m.add(vs, [(2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)) for i in range(n)], MUSGO, (0.8, 0.9, 0.6), fija=True, nivel=(0, 1, 2))
+    presas = (-1.95, -1.57, -1.2, -0.75, -2.4, 3.3)  # the small weirs that spill over it, each in a gap of its stones
+    cerca = lambda a, b: abs((a - b + math.pi) % TAU - math.pi)
     for i in range(28):  # the great stones of its rim
         a = TAU * (i + m.rng.uniform(-0.2, 0.2)) / 28
         s = m.rng.uniform(3.0, 5.0)
-        nivelar(m, (0, 1, 2), roca, E(a, 1.08, 0.0), (s, s * 0.8, m.rng.uniform(1.7, 2.5)), 600 + i, a, 0.5)
-    for i, a in enumerate((-1.95, -1.57, -1.2, -0.75, -2.4, 3.3)):  # the small weirs that spill over it
-        p, q = E(a, 0.99, za), E(a, 1.2, 0.05)
-        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.1
-        m.add([p - lado, p + lado, q + lado * 1.2 + Z * 0.0, q - lado * 1.2], [(0, 1, 2, 3)], SAVIA, (0.8, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
+        alto_ = m.rng.uniform(1.7, 2.5)
+        if any(cerca(a, b) < 0.12 for b in presas):
+            continue
+        nivelar(m, (0, 1, 2), roca, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
+    for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
+        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
+        p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
+        m.add([p0 - lado, p0 + lado, p1 + lado, p1 - lado, p2 - lado * 1.15, p2 + lado * 1.15, p3 + lado * 1.3, p3 - lado * 1.3], [(0, 1, 2, 3), (3, 2, 5, 4), (4, 5, 6, 7)], SAVIA, (0.8, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
+        for s_ in (-0.6, -0.15, 0.3, 0.7):  # its threads of foam
+            m.add([q + lado * s_ + d for q in (p1, p2) for d in (-lado * 0.09 + Z * 0.03, lado * 0.09 + Z * 0.03)][:2] + [p2 + lado * 1.15 * s_ + lado * 0.1 + Z * 0.03, p2 + lado * 1.15 * s_ - lado * 0.1 + Z * 0.03], [(0, 1, 2, 3)], CIAN, (1, 1, 1), fija=True, nivel=(0, 1))
+        with m.con(Matrix.Translation(E(a, 1.36, 0.0))):  # the pool at its foot, ringed in small stones
+            m.add([polar(1.9, TAU * j / 10, 0.07) for j in range(10)], [tuple(range(10))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
+        for j in range(5):
+            b = a + math.pi * (0.5 + j / 4) - math.pi  # round its outer side
+            nivelar(m, (0, 1), roca, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
     eje = Vector((*AGUA_EJE, 0))
     for r_ in (2.2, 3.8, 5.6, 7.6):  # the rings where the water lands
         with m.con(Matrix.Translation(eje)):
             anillo(m, r_ - 0.14, r_ + 0.14, za + 0.04, CIAN, (1, 1, 1), 28, nivel=(0, 1, 2) if r_ < 5 else (0, 1))
-    for i in range(16):  # lilies
+    for i in range(30):  # lilies
         a, k = TAU * m.rng.random(), m.rng.uniform(0.3, 0.9)
         p = E(a, k, za + 0.05)
         if (p - eje).to_2d().length < 2.5:

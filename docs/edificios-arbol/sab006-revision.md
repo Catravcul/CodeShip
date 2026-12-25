@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 22 vueltas)
+## Exterior (`tools/blender/sab006.py`, 23 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -45,19 +45,23 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 
 ### Aún difiere
 
-- Los troncos ya son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
-  corazón oscuro en los rombos) y las raíces bajan en campana (empinadas junto al tronco, tendidas sobre el suelo); las de
-  la lámina son más finas, más numerosas y con más musgo.
-- La membrana ya tiene costillas desiguales con horquillas y venas de través, piel nacarada con celdas irregulares (una
-  textura), el borde alto festoneado y, desde la vuelta 21, el perfil de ala de gaviota de la frontal (baja en medio, las
-  puntas arriba); la de la lámina tiene las alas más estrechas y deja ver las cúpulas de detrás.
+- Los troncos son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
+  corazón oscuro en los rombos), las raíces bajan en campana y, desde la vuelta 23, entre ellas corre por el suelo una
+  maraña de raíces finas y claras con musgo y helechos. Las de la lámina se entrelazan más entre sí.
+- La membrana (vuelta 23) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; cada ala
+  cuelga entre la cresta y su punta, que sube hasta el tallo de las hojas solares; por detrás pasa al sur de las cúpulas
+  pequeñas, y el borde bajo sube recto del pie a la punta. El de la lámina hace una ese y su piel es más azulada.
+- Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
-- El lago: sin las cascadas pequeñas del borde ni tantos nenúfares.
 - En la posterior de la lámina no se ven depósitos entre las terrazas; aquí el pabellón da toda la vuelta.
 - En las laterales de la lámina la membrana sale unos 12 m por delante de las terrazas, como una concha sobre la
-  cascada. Desde la vuelta 18 la manzana, el pie y el lago están 3 m más al sur y los bordes bajos de las alas avanzan a
-  los lados de la manzana (una capucha): se acerca, sin llegar a los 12 m (la principal y la frontal no dan ese vuelo).
+  cascada, y las copas quedan muy por encima; aquí la copa del árbol de delante la tapa en parte (la frontal y la
+  principal ponen las copas a esta altura, y mandan).
+- La principal dibuja una sola cúpula grande detrás de la membrana; la frontal y la posterior, dos pequeñas en la
+  terraza alta. Se siguió a estas dos.
+- La inferior de la lámina une los tres discos con galerías curvas acristaladas; aquí los unen las pasarelas y los discos
+  de los invernaderos.
 - La cenital y la inferior se pintan con un encuadre mayor que el de la lámina: el modelo es más hondo (el lago queda
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.

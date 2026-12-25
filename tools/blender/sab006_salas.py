@@ -2217,6 +2217,9 @@ SALAS = {
 # size and stands that much further apart (the project's «Separación»: reglas.md §2.4, §2.5, §2.9). And each room has
 # doors to its neighbours: by its own tree (up and down) and along its level. What stands before a door is taken away.
 HOLGURA = 1.3
+# (the cold room and the greenhouse: their long chests and beds stand as spokes, and need more)
+# (and the dining hall: its ring of tables, with their chairs, stands close round the tree)
+HOLGURAS = {"camara": 1.45, "invernadero": 1.45, "comedor": 1.45}
 # room: {bay angle: the room that door leads to}. 270 is always the way out. 120: up its tree; 60: down; 0, 180: its level.
 PASOS = {
     "comedor": {0: "distribucion", 120: "escuela"},
@@ -2231,7 +2234,7 @@ PASOS = {
     "camara": {60: "preparacion", 180: "laboratorio"},
     "invernadero": {60: "cocina"},
 }
-PASO_DENTRO = 1.5  # a door's spot, this far in from the wall
+PASO_DENTRO = 2.2  # a door's spot, this far in from the wall (clear of its frame by a body 2 m across)
 _AG = dict(on=False, grupo=0, pieza=0, dg=0, dp=0, trozos=[], ejes={})  # the furniture as it is built: its groups and pieces
 
 
@@ -2317,6 +2320,7 @@ def holgar(m, sala, nv0, K):
     wall stays as near it, the rest K times as far from the middle."""
     trozos, ejes = _AG["trozos"], _AG["ejes"]
     fuera = set()
+    medio = 1.72 * K + 0.3  # half a door, widened with the shell (the furniture keeps its place along the wall), and a hand more
     piezas = {}
     for v0, v1, f0, f1, g, p in trozos:
         piezas.setdefault(p, []).append((v0, v1, f0, f1))
@@ -2328,7 +2332,7 @@ def holgar(m, sala, nv0, K):
                 continue
             ro = [v.x * c + v.y * s for v in vs]
             ta = [-v.x * s + v.y * c for v in vs]
-            if (min(ro) + max(ro)) / 2 > RS - 3.0 and min(ta) < 1.6 and max(ta) > -1.6:
+            if (min(ro) + max(ro)) / 2 > RS - 3.0 and min(ta) < medio and max(ta) > -medio:
                 fuera.add(p)
     if K != 1:
         grupos = {}
@@ -2392,7 +2396,7 @@ def construir(sala, modo="entera", alto=None, holgura=None):
 
 
 def holgura_de(sala):
-    return SALAS[sala].get("holgura", HOLGURA)
+    return SALAS[sala].get("holgura", HOLGURAS.get(sala, HOLGURA))
 
 
 def desenrollar(m, a0, rmin=8.0, medio=58.0):
@@ -2524,7 +2528,7 @@ def obstaculos_de(sala):
     nearest to its south door where one arrives (0,8 m from anything)."""
     import base64
     global SIN_ASIENTOS
-    SIN_ASIENTOS = True  # the seats do not stop her: with them the dining hall's tables leave no way through
+    SIN_ASIENTOS = False  # the seats stop her too (until the sixteenth batch they did not: the tables left no way through; the rooms are wider now)
     m = construir(sala)
     SIN_ASIENTOS = False
     pts = puntos_de([m], techo=3)
@@ -2611,6 +2615,12 @@ if __name__ == "__main__":
             print("SALA", sala, construir(sala).tris(0), flush=True)
             for v in (resto[2].split(",") if len(resto) > 2 and resto[2] else VISTAS_SALA):
                 vista_sala(sala, v, salida)
+    elif modo == "obstaculos":  # <file.ts> <rooms> [holgura]: only the rooms' obstacles, to try a width (no model is written)
+        for sala in resto[1].split(","):
+            if len(resto) > 2:
+                SALAS[sala]["holgura"] = float(resto[2])
+            obstaculos_de(sala)
+        escribir_salas(resto[0])
     elif modo == "exportar":
         for sala in (resto[2].split(",") if len(resto) > 2 and resto[2] else SALAS):
             limpiar()

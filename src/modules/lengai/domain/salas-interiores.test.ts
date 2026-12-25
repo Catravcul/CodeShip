@@ -5,7 +5,7 @@ import { ASIENTOS_MATRIZ, CAMAS_MATRIZ } from "../data/matriz-plano";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
-import { PUERTAS_SALAS, SALAS_INTERIORES, SALAS_INTERIOR_SAB006, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
+import { PUERTAS_SALAS, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, llegadaPor, pasoEn, pasosDe, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
 
 describe("las salas interiores, escena aparte", () => {
   it("tiene las ocho de las Residencias y las quince del Centro de Convivencia, cada una con su modelo", () => {
@@ -40,6 +40,97 @@ describe("las salas interiores, escena aparte", () => {
         }
       }
       expect(vistos.size * PASO * PASO, s.id).toBeGreaterThan(60); // m² of its 400
+    }
+  });
+
+  // Berón 2026-12-25: «dentro del edificio veo el botón de salir siempre en lugar de mostrarse solo en el punto de salida».
+  it("cada sala tiene un solo punto de salida, donde se llega si no declara otro, y el botón solo se ofrece en sus puntos", () => {
+    for (const s of [...SALAS_INTERIORES, ...SALAS_INTERIOR_SAB002, ...SALAS_INTERIOR_SAB006]) {
+      const salidas = pasosDe(s).filter((p) => !p.a);
+      expect(salidas, s.id).toHaveLength(1);
+      expect(pasoEn(s, s.llegada.x, s.llegada.y), s.id).toBe(salidas[0]); // she arrives on it: she can always turn back
+      // Away from its points, no button.
+      expect(pasoEn(s, s.llegada.x + 400, s.llegada.y), s.id).toBeUndefined();
+      expect(pasoEn(s, salidas[0]!.x + salidas[0]!.r + 0.1, salidas[0]!.y), s.id).not.toBe(salidas[0]);
+    }
+    const residencia = SALAS_INTERIORES[0]!;
+    expect(pasosDe(residencia)[0]).toMatchObject({ x: residencia.llegada.x, y: residencia.llegada.y });
+    expect(llegadaPor(residencia, "otra")).toEqual(residencia.llegada); // no door to it: where one always arrives
+  });
+
+  // Berón 2026-12-25: «me ha llevado a un piso, y no veo forma de moverme de ese piso a los demás».
+  it("las salas de SAB-006 comunican entre sí por sus puertas, ida y vuelta, y de cualquiera se llega a todas", () => {
+    const de = new Map(SALAS_INTERIOR_SAB006.map((s) => [s.id, s]));
+    for (const s of SALAS_INTERIOR_SAB006) {
+      const pasos = pasosDe(s).filter((p) => p.a);
+      expect(pasos.length, s.id).toBeGreaterThan(0);
+      expect(new Set(pasos.map((p) => p.a)).size, s.id).toBe(pasos.length);
+      for (const p of pasos) {
+        const otra = de.get(p.a!);
+        expect(otra, `${s.id} → ${p.a}`).toBeDefined();
+        expect(pasosDe(otra!).some((q) => q.a === s.id), `${p.a} → ${s.id}`).toBe(true);
+        // Passing, she appears before the door back, a step into the room, looking at its middle; the button is there.
+        const l = llegadaPor(otra!, s.id);
+        expect(pasoEn(otra!, l.x, l.y)?.a, `${s.id} → ${p.a}`).toBe(s.id);
+        expect(libreEnSala(otra!, l.x, l.y, 0.3), `${s.id} → ${p.a}`).toBe(true);
+        expect(l.mira).toEqual({ x: 0, y: 0 });
+      }
+      // The points do not overlap: at each, one button.
+      for (const p of pasosDe(s)) for (const q of pasosDe(s)) if (p !== q) expect(Math.hypot(p.x - q.x, p.y - q.y), s.id).toBeGreaterThan(p.r + q.r);
+    }
+    const vistas = new Set([SALAS_INTERIOR_SAB006[0]!.id]);
+    const cola = [SALAS_INTERIOR_SAB006[0]!];
+    for (const s of cola)
+      for (const p of pasosDe(s)) {
+        if (!p.a || vistas.has(p.a)) continue;
+        vistas.add(p.a);
+        cola.push(de.get(p.a)!);
+      }
+    expect(vistas.size).toBe(11);
+  });
+
+  // Berón 2026-12-25: «debería ser posible que 3 personas puedan pasar juntas por entre los muebles de la sala y también
+  // por las puertas». Three abreast: a body 2 m across (1 m clear on every side of its middle).
+  it("en las once salas de SAB-006 tres personas juntas van de la salida a todas las puertas y recorren casi todo el suelo", () => {
+    const PASO = 0.3;
+    for (const s of SALAS_INTERIOR_SAB006) {
+      const r = s.forma.tipo === "redonda" ? s.forma.r : 0;
+      const n = Math.ceil((2 * r) / PASO);
+      const en = (v: number): number => Math.floor((v + r) / PASO);
+      // 0 unknown, 1 free for three abreast, 2 not.
+      const libre3 = new Uint8Array(n * n);
+      const cabe = (i: number, j: number): boolean => {
+        if (i < 0 || j < 0 || i >= n || j >= n) return false;
+        const k = j * n + i;
+        if (!libre3[k]) libre3[k] = libreEnSala(s, (i + 0.5) * PASO - r, (j + 0.5) * PASO - r, 1.0) ? 1 : 2;
+        return libre3[k] === 1;
+      };
+      const salida = pasosDe(s).find((p) => !p.a)!;
+      const visto = new Uint8Array(n * n);
+      const cola: [number, number][] = [[en(salida.x), en(salida.y)]];
+      expect(cabe(cola[0]![0], cola[0]![1]), s.id).toBe(true);
+      visto[cola[0]![1] * n + cola[0]![0]] = 1;
+      for (let k = 0; k < cola.length; k++)
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const i = cola[k]![0] + di;
+          const j = cola[k]![1] + dj;
+          if (!cabe(i, j) || visto[j * n + i]) continue;
+          visto[j * n + i] = 1;
+          cola.push([i, j]);
+        }
+      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.a ?? "salida"}`).toBe(1);
+      // What one person alone walks (0,35 m clear), and how much of it the three cover walking by (within 0,65 m).
+      let una = 0;
+      let cubren = 0;
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          if (!libreEnSala(s, (i + 0.5) * PASO - r, (j + 0.5) * PASO - r, 0.35)) continue;
+          una++;
+          let cerca = false;
+          for (let dj = -2; dj <= 2 && !cerca; dj++) for (let di = -2; di <= 2 && !cerca; di++) cerca = i + di >= 0 && j + dj >= 0 && i + di < n && j + dj < n && visto[(j + dj) * n + i + di] === 1;
+          if (cerca) cubren++;
+        }
+      expect(cubren / una, s.id).toBeGreaterThan(0.85);
     }
   });
 

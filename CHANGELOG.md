@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-26
+- **Edificios-árbol: se anda por dentro con holgura y se sabe por dónde salir** (regla §2.15): dentro de una sala, «Salir» solo aparece en su punto de salida, marcado con una luz naranja, y cada puerta a otra sala lleva una luz azul y el botón «Pasar»; las puertas de fuera llevan la misma luz naranja. Va en el cargador común (`salas-interiores.ts`, `escena-interior.ts`, `baliza-paso.ts`) y sirve a todos los edificios. En SAB-006 las once salas son 1,3 veces más anchas (el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, comunican entre sí por su árbol y por su nivel, las sillas paran y tres personas juntas van de la salida a todas las puertas ([sab006-revision.md](docs/edificios-arbol/sab006-revision.md)).
+
 ## 2026-12-25
 - **Canon: los documentos maestros de Berón en el repo**: Universo V1.1, Sabana V4.8 y BIO-001 V1.0 en `docs/canon/` como markdown (con sus imágenes), enlazados desde CLAUDE.md, la guía de edificios-árbol, el mapa de la sabana y el macrocosmos; lo que choca con lo construido, en `docs/canon/contradicciones.md` (C1–C10, para Berón), y lo que piden construir, en `docs/pendientes.md` (CN1–CN8). Sin cambios en el juego.
 - **SAB-002: vuelven sus cúpulas y toldos**: en el catálogo faltaban las cúpulas de cristal del observatorio, la biblioteca y biología y los toldos de química y física; la conversión los quitaba del exterior junto con los muebles de dentro de cada sala. Ahora se quedan fuera las piezas grandes que forman la envoltura de cada sala (paños de cúpula, toldos, costillas), como en Blender (comparado vista a vista con los GLB originales); las máquinas, la vidriería y el telescopio siguen solo dentro. `tools/blender/sab002_juego.py`.

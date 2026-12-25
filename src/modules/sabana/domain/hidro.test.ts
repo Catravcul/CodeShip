@@ -22,12 +22,15 @@ describe("el agua cerca de un punto (lo que moja la orilla)", () => {
         const w = H.agua(x, z, s, e);
         if (w === undefined) continue;
         con++;
-        const n = nivelEn(H.nivelCerca(x, z, MARGEN_AGUA)!, e);
-        expect(n, `${x},${z}`).toBeDefined();
-        // Where two waters meet (a river's mouth, a stream through a marsh) it may be the other one's: near it all the
-        // same, and that only here and there.
-        expect(Math.abs(n! - w), `${x},${z}`).toBeLessThan(3);
-        if (Math.abs(n! - w) > 0.05) lejos++;
+        const fija = H.nivelCerca(x, z, MARGEN_AGUA, false);
+        const temporal = H.nivelCerca(x, z, MARGEN_AGUA, true);
+        const n = Math.max((fija && nivelEn(fija, e)) ?? -Infinity, (temporal && nivelEn(temporal, e)) ?? -Infinity);
+        expect(n, `${x},${z}`).toBeGreaterThan(-Infinity);
+        // Where two waters meet (a river's mouth, a stream through a marsh) it may be the other one's, a little
+        // higher: never under the water there, and that only here and there.
+        expect(n, `${x},${z}`).toBeGreaterThanOrEqual(w - 1e-6);
+        expect(n - w, `${x},${z}`).toBeLessThan(3);
+        if (n - w > 0.05) lejos++;
       }
     }
     expect(con).toBeGreaterThan(200);
@@ -40,18 +43,20 @@ describe("el agua cerca de un punto (lo que moja la orilla)", () => {
     // Out from its middle until the shore is passed: the first dry point.
     let x = cx;
     while (H.sdf(lago, x, cz) < 3) x += 2;
-    const n = H.nivelCerca(x, cz, 30)!;
+    const n = H.nivelCerca(x, cz, 30, false)!;
     expect(n.nivel).toBeCloseTo(lago.nivel, 6);
     expect(n.kLago).toBe(1);
     expect(nivelEn(n, ESTACIONES_SABANA[0])).toBeCloseTo(lago.nivel - ESTACIONES_SABANA[0]!.bajaLago, 6);
     // The open plain south of SAB-002: no water for hundreds of metres.
-    expect(H.nivelCerca(-1700, -900, 30)).toBeUndefined();
+    expect(H.nivelCerca(-1700, -900, 30, false)).toBeUndefined();
+    expect(H.nivelCerca(-1700, -900, 30, true)).toBeUndefined();
   });
 
   it("una charca de temporada no moja nada en la seca", () => {
     const charca = H.cuerpos.find((c) => c.tipo === "charca")!;
     const [cx, cz] = charca.circulos[0]!;
-    const n = H.nivelCerca(cx, cz, 30)!;
+    expect(H.nivelCerca(cx, cz, 30, false)).toBeUndefined();
+    const n = H.nivelCerca(cx, cz, 30, true)!;
     expect(n.estacional).toBe(true);
     expect(nivelEn(n, ESTACIONES_SABANA[0])).toBeUndefined();
     expect(nivelEn(n, ESTACIONES_SABANA[1])).toBeCloseTo(charca.nivel, 6);

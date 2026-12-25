@@ -156,7 +156,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     return r !== undefined && r > g ? r : g;
   };
   const aguaEn = (x: number, z: number): number | undefined => hid.agua(x, z, suelo(x, z), estacion);
-  const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: aguaEn }, avatar);
+  // The camera keeps over the bare ground only: a block behind her must not throw it up onto its top.
+  const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: aguaEn, sueloCamara: suelo }, avatar);
   // She starts in the plain south of SAB-002, its three trees ahead and the mesas behind them.
   paseo.poner(SITIO_SAB002.x + 60, SITIO_SAB002.z + 330, Math.atan2(60, 330));
 
@@ -285,7 +286,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           const px = x * k + Math.cos(a) * rr;
           const pz = z * k + Math.sin(a) * rr;
           // Not in the water, on a cliff or in a trunk, nor with a trunk right before her eyes.
-          if ((!conFauna && juntoAFauna(px, pz)) || !enMapa(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || altoRoca(piedras, px, pz) !== undefined || tapaVista(arb, px, pz, x, z, 18)) continue;
+          if ((!conFauna && juntoAFauna(px, pz, fauna.minutos)) || !enMapa(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || altoRoca(piedras, px, pz) !== undefined || tapaVista(arb, px, pz, x, z, 18)) continue;
           paseo.y = suelo(px, pz);
           paseo.poner(px, pz, Math.atan2(-(x - px), -(z - pz)));
           paseo.pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(suelo(x, z) - paseo.y, Math.max(1, rr))));

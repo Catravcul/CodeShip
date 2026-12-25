@@ -97,6 +97,11 @@ export interface Terreno {
   agua?(x: number, z: number): number | undefined;
   /** Indoors: the ceiling's height over a point (her flight stops 0,3 m under it). */
   techo?(x: number, z: number): number | undefined;
+  /**
+   * The floor the third-person camera keeps over, where it is not `suelo`: a scene whose `suelo` has things she can
+   * stand on that the camera must not be lifted onto (a boulder behind her would throw it metres up).
+   */
+  sueloCamara?(x: number, z: number): number | undefined;
 }
 
 const EYE = 1.6;
@@ -215,7 +220,7 @@ export class Paseo {
     if (m.tercera) {
       const back = look.clone().multiplyScalar(-3.6);
       this.camera.position.copy(eye).add(back).add(new THREE.Vector3(0, 0.5, 0));
-      const floor = this.terreno.suelo(this.camera.position.x, this.camera.position.z);
+      const floor = (this.terreno.sueloCamara ?? this.terreno.suelo)(this.camera.position.x, this.camera.position.z);
       if (floor !== undefined && this.camera.position.y < floor + 0.3) this.camera.position.y = floor + 0.3;
       this.camera.lookAt(eye);
     } else {

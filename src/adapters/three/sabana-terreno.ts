@@ -133,54 +133,64 @@ const CADA = 4;
 export const ladoNivel = (h: Horneado): number => (h.nMasc - 1) / CADA + 1;
 
 /**
- * The water's level near each point of the map (what wets the shores): R, the level at full; G, how the season moves it
- * (0 … 1: that much of the lake's drop; −1 … 0: of the rivers'; 2: gone when the pans are dry). The ground under that
- * level, or just over it, is wet; with the season the band moves with the water, with no new texture. A level is a
- * smooth thing (flat on a lake, a gentle ramp along a river), so a coarse lattice holds it well; the ground's own height
- * is what draws the shore's line. Only where the baked wetness says there is water near is the hydrology asked.
+ * The water's level near each point of the map (what wets the shores). R: the level at full of the water that holds all
+ * year; G and B: how much of the season's drop it takes (of the lake's, of the rivers'); A: the level of the water that
+ * holds only in the rains. Each channel is a thing that can be read between two texels (no codes): the ground under
+ * the higher of the two levels, or just over it, is wet, and with the season the band moves with the water, with no new
+ * texture. A level is smooth (flat on a lake, a gentle ramp along a river), so a coarse lattice holds it well; the
+ * ground's own height is what draws the shore's line. Only where the baked wetness says there is water near is the
+ * hydrology asked. (The rains' waters are taken at full: when they hold, nothing has dropped.)
  */
 export function texNivelAgua(H: Hidro, h: Horneado): THREE.DataTexture {
   const n = ladoNivel(h);
   const paso = (2 * h.medio) / (n - 1);
-  let nivel = new Float32Array(n * n).fill(SIN_AGUA);
-  const como = new Float32Array(n * n);
+  // Four planes: the year-round level, its two drops, the seasonal level.
+  let v = [new Float32Array(n * n).fill(SIN_AGUA), new Float32Array(n * n), new Float32Array(n * n), new Float32Array(n * n).fill(SIN_AGUA)] as const;
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
       // Under a quarter of the wetness there is no water within reach (hidro.ts `humedad`).
       if (h.masc[(j * CADA * h.nMasc + i * CADA) * 4 + CANAL.humedad]! < 56) continue;
-      const c = H.nivelCerca(-h.medio + i * paso, -h.medio + j * paso, MOJA_M);
-      if (!c) continue;
-      nivel[j * n + i] = c.nivel;
-      como[j * n + i] = c.estacional ? 2 : c.kRio > 0 ? -c.kRio : c.kLago;
+      const k = j * n + i;
+      const x = -h.medio + i * paso;
+      const z = -h.medio + j * paso;
+      const { fija, temporal } = H.nivelesCerca(x, z, MOJA_M);
+      if (fija) {
+        v[0][k] = fija.nivel;
+        v[1][k] = fija.kLago;
+        v[2][k] = fija.kRio;
+      }
+      if (temporal) v[3][k] = temporal.nivel;
     }
-  // Two rings more, each from its neighbours that know: between a texel that knows and one that does not the sampler
-  // would give nonsense, and so the band always has its four.
+  // Two rings more, each from its neighbours that know (their mean, level and drops alike): between a texel that knows
+  // and one that does not the sampler gives a level far too low, which wets nothing, and so the band has its four.
   for (let vuelta = 0; vuelta < 2; vuelta++) {
-    const antes = nivel;
-    nivel = antes.slice();
+    const antes = v;
+    v = [antes[0].slice(), antes[1].slice(), antes[2].slice(), antes[3].slice()] as const;
     for (let j = 1; j < n - 1; j++)
       for (let i = 1; i < n - 1; i++) {
         const k = j * n + i;
-        if (antes[k]! > SIN_AGUA) continue;
-        let suma = 0;
-        let cuantos = 0;
-        for (let dj = -1; dj <= 1; dj++)
-          for (let di = -1; di <= 1; di++) {
-            const q = k + dj * n + di;
-            if (antes[q]! <= SIN_AGUA) continue;
-            suma += antes[q]!;
-            cuantos++;
-            como[k] = como[q]!;
-          }
-        if (cuantos) nivel[k] = suma / cuantos;
+        for (const [nivel, ...suyos] of [[0, 1, 2], [3]] as const) {
+          if (antes[nivel][k]! > SIN_AGUA) continue;
+          let cuantos = 0;
+          let suma = 0;
+          const mas = [0, 0];
+          for (let dj = -1; dj <= 1; dj++)
+            for (let di = -1; di <= 1; di++) {
+              const q = k + dj * n + di;
+              if (antes[nivel][q]! <= SIN_AGUA) continue;
+              cuantos++;
+              suma += antes[nivel][q]!;
+              suyos.forEach((c, s) => (mas[s]! += antes[c][q]!));
+            }
+          if (!cuantos) continue;
+          v[nivel][k] = suma / cuantos;
+          suyos.forEach((c, s) => (v[c][k] = mas[s]! / cuantos));
+        }
       }
   }
-  const d = new Uint16Array(n * n * 2);
-  for (let k = 0; k < n * n; k++) {
-    d[k * 2] = THREE.DataUtils.toHalfFloat(nivel[k]!);
-    d[k * 2 + 1] = THREE.DataUtils.toHalfFloat(como[k]!);
-  }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGFormat, THREE.HalfFloatType);
+  const d = new Uint16Array(n * n * 4);
+  for (let k = 0; k < n * n; k++) for (let c = 0; c < 4; c++) d[k * 4 + c] = THREE.DataUtils.toHalfFloat(v[c]![k]!);
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
   t.minFilter = THREE.LinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
@@ -271,10 +281,12 @@ float sabSombra(vec2 p) {
 }
 /** 0 … 1: how wet the ground is at a point by the water beside it: under its level, or up to half a metre over it. */
 float sabMojado(vec3 p) {
-  vec2 a = texture2D(uAguaNivel, sabUv(p.xz, ${f(h.medio)}, ${f(ladoNivel(h))})).rg;
-  float baja = a.g > 1.5 ? uAguaBaja.z : a.g >= 0.0 ? uAguaBaja.x * a.g : -uAguaBaja.y * a.g;
-  float sobre = p.y - (a.r - baja);
-  return smoothstep(0.5, 0.04, sobre) * smoothstep(-2.5, -1.2, sobre);
+  vec4 a = texture2D(uAguaNivel, sabUv(p.xz, ${f(h.medio)}, ${f(ladoNivel(h))}));
+  // The higher of the year-round water (less the season's drop) and the rains' (gone when the pans are dry).
+  float sobre = p.y - max(a.r - uAguaBaja.x * a.g - uAguaBaja.y * a.b, a.a - uAguaBaja.z);
+  // Only on the map: past its edge the texture's last texels would run on to the horizon.
+  float dentro = clamp((${f(h.medio)} - max(abs(p.x), abs(p.z))) / 24.0, 0.0, 1.0);
+  return smoothstep(0.5, 0.04, sobre) * smoothstep(-2.5, -1.2, sobre) * dentro;
 }
 ${GLSL_NUBE}
 /** The grass's colour at a point (dry gold to green with the season and the wet), without the ground's fine mottling. */
@@ -330,7 +342,8 @@ export const COLORES_SUELO = {
 
 /** Until the scene hands the water's levels: no water anywhere. */
 function sinAgua(): THREE.DataTexture {
-  const t = new THREE.DataTexture(new Uint16Array([THREE.DataUtils.toHalfFloat(SIN_AGUA), 0]), 1, 1, THREE.RGFormat, THREE.HalfFloatType);
+  const no = THREE.DataUtils.toHalfFloat(SIN_AGUA);
+  const t = new THREE.DataTexture(new Uint16Array([no, 0, 0, no]), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
   t.needsUpdate = true;
   return t;
 }

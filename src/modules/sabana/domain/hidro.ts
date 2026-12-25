@@ -267,10 +267,12 @@ export interface Hidro {
   humedad(x: number, z: number): number;
   /**
    * The water within `margen` m of a point (of a still water's shore, of a river's edge), whatever the ground there:
-   * what wets the shore. If more than one, the highest of those that hold water all year, else the highest. A river
-   * reaches no farther than its own valley (22 m at least).
+   * what wets the shore. `estacional`: of the waters that hold only in the rains, or of those that hold all year;
+   * the highest, if more than one. A river reaches no farther than its own valley (22 m at least).
    */
-  nivelCerca(x: number, z: number, margen: number): NivelCerca | undefined;
+  nivelCerca(x: number, z: number, margen: number, estacional: boolean): NivelCerca | undefined;
+  /** Both at once (one look at the waters instead of two): the year-round water near, and the rains' own. */
+  nivelesCerca(x: number, z: number, margen: number): { readonly fija: NivelCerca | undefined; readonly temporal: NivelCerca | undefined };
 }
 
 const smin = (a: number, b: number, k: number): number => {
@@ -472,21 +474,31 @@ export function crearHidro(natural: (x: number, z: number) => number, rios: read
     return m;
   }
 
-  /** A water that holds all year wins over a seasonal one; between two alike, the higher. */
-  const gana = (antes: NivelCerca | undefined, nivel: number, estacional: boolean): boolean => !antes || (antes.estacional !== estacional ? antes.estacional : nivel > antes.nivel);
-  function nivelCerca(x: number, z: number, margen: number): NivelCerca | undefined {
-    let out: NivelCerca | undefined;
+  function nivelesCerca(x: number, z: number, margen: number): { fija: NivelCerca | undefined; temporal: NivelCerca | undefined } {
+    let fija: NivelCerca | undefined;
+    let temporal: NivelCerca | undefined;
     for (const c of cuerpos) {
       if (x < c.caja[0] || x > c.caja[1] || z < c.caja[2] || z > c.caja[3]) continue;
-      if (!gana(out, c.nivel, !!c.estacional) || sdf(c, x, z) > margen) continue;
-      out = { nivel: c.nivel, kLago: c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0, kRio: 0, estacional: !!c.estacional };
+      const antes = c.estacional ? temporal : fija;
+      if ((antes && c.nivel <= antes.nivel) || sdf(c, x, z) > margen) continue;
+      const n = { nivel: c.nivel, kLago: c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0, kRio: 0, estacional: !!c.estacional };
+      if (c.estacional) temporal = n;
+      else fija = n;
     }
     const r = cercaRio(x, z, tmp);
-    if (r.rio && r.d < r.ancho + margen && gana(out, r.nivel, !!r.rio.def.estacional)) out = { nivel: r.nivel, kLago: 0, kRio: Math.min(1, r.rio.def.hondo / 2), estacional: !!r.rio.def.estacional };
-    return out;
+    if (r.rio && r.d < r.ancho + margen) {
+      const antes = r.rio.def.estacional ? temporal : fija;
+      if (!antes || r.nivel > antes.nivel) {
+        const n = { nivel: r.nivel, kLago: 0, kRio: Math.min(1, r.rio.def.hondo / 2), estacional: !!r.rio.def.estacional };
+        if (r.rio.def.estacional) temporal = n;
+        else fija = n;
+      }
+    }
+    return { fija, temporal };
   }
+  const nivelCerca = (x: number, z: number, margen: number, estacional: boolean): NivelCerca | undefined => nivelesCerca(x, z, margen)[estacional ? "temporal" : "fija"];
 
-  return { rios: hechos, cuerpos, sdf, cercaRio, tallar, agua, humedad, nivelCerca };
+  return { rios: hechos, cuerpos, sdf, cercaRio, tallar, agua, humedad, nivelCerca, nivelesCerca };
 }
 
 /** How far past a body's shore at full level its water is still drawn and swum (the ground there stands over it). */

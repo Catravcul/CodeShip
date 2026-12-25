@@ -1,5 +1,5 @@
 import { HOGARES_LENGAI, type Hogar, type Miembro } from "@modules/lengai/domain/hogares";
-import type { Fuera } from "@modules/polo/domain/hogares";
+import { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
 import { KOPJES } from "./relieve";
 
@@ -199,13 +199,23 @@ export function enClaro(x: number, z: number): boolean {
   return false;
 }
 
+/** How far from a father away his own group may stand or trail, m. */
+const GRUPO_PADRE_M = 30;
+
 /**
  * Too near a family's home to be dropped there from the Mapa: inside its home, or nearer than its kind's safe distance
- * from its edge. («Ir» to a place of the map must not leave her among the lions that live by it; «Ir» to the family
+ * from its edge; or that near its father away. («Ir» to a place of the map must not leave her among the lions that live by it; «Ir» to the family
  * itself is another matter: there she chose to.)
  */
-export function juntoAFauna(x: number, z: number): boolean {
-  for (const h of HABITATS) if (Math.hypot(x - h.x, z - h.z) < h.areaM + h.vistaM) return true;
+export function juntoAFauna(x: number, z: number, tMin: number): boolean {
+  for (const h of HABITATS) {
+    if (Math.hypot(x - h.x, z - h.z) < h.areaM + h.vistaM) return true;
+    // Its father away, where he is at `tMin` (a nomad goes round his loop), with those that go with him.
+    for (const fu of h.fuera) {
+      const p = dondeFuera(fu, tMin);
+      if (Math.hypot(x - p.x, z - p.z) < GRUPO_PADRE_M + h.vistaM) return true;
+    }
+  }
   return false;
 }
 

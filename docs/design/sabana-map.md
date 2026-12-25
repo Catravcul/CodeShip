@@ -42,7 +42,7 @@ la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y
 | Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
 | Detalle | `adapters/three/sabana-detalle.ts` | Carrizos en las orillas (una malla por cuerpo de agua), bruma en la cascada y el dibujo de las rocas |
 | Rocas | `domain/rocas.ts` | Los bloques de los kopjes y el pedregal al pie de los cantiles: de la misma lista sale lo que se dibuja y lo que se pisa |
-| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada al abrir en unos 50 ms) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
+| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada al abrir en unos 50 ms: el agua de todo el año y la de las lluvias, aparte) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
 | Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
 
 **Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
@@ -84,8 +84,8 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   suelo: al andar pasan por encima, y su sombra cae donde toca según el sol. Se apagan con el sol bajo y de noche.
   Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie); los animales, las rocas y los
   edificios aún no (pendiente).
-- **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`): el kopje del centro es el de los leones, y
-  el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
+- **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`), ni junto al padre que anda fuera, esté donde
+  esté de su vuelta: el kopje del centro es el de los leones, y el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
 
 ## Fauna y hábitats
 

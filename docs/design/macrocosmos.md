@@ -8,6 +8,10 @@
 > los emblemas serían nivel 3, los guardianes y barreras nivel 4 y los héroes nivel 5, los héroes no son gigantes y
 > resaltan por su compleja apariencia».
 
+> **Canon (2026-12-25).** El maestro de la Sabana V4.8 (§07, §09) y el del Universo V1.1 (§04) describen el RTS de otra
+> manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5.
+> Lo de abajo sigue construido así hasta que Berón decida.
+
 Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold-sanctuary/sistemas/world-topology-and-planes.md) §1 y §4):
 **microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario
 a pie, lo que ya se juega) y **macrocosmos** (desde arriba, como dueño: construir, recolectar, reclutar y guerrear entre

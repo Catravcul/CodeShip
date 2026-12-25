@@ -38,6 +38,21 @@ SALAS = [
 ARBOL = {"corteza", "musgo", "hiedra", "follaje", "helecho", "glicina", "flores"}
 # Las cubiertas de cada sala (su alto: lo más alto de ellas sobre el suelo de la sala).
 CUBIERTA = {"vidrio", "tela", "metal"}
+# Su envoltura (envolventes): casillas de PASO_H m de alto y SECTORES gajos; lo que queda a HOLGURA m de lo más lejano de
+# su casilla es la cúpula o el toldo; lo de más adentro (máquinas, vidriería, el telescopio) es de la sala.
+PASO_H = 0.5
+SECTORES = 24
+HOLGURA = 0.6
+# Un hueco en la envoltura (una puerta) no deja fuera lo que hay más de HUECO m por dentro de lo que alcanza a esa altura.
+HUECO = 1.0
+# Hasta BAJO m sobre el suelo, la envoltura es el muro: lo que queda a más de PARED m por dentro de él es mueble.
+BAJO = 2.5
+PARED = 1.5
+# Y solo las piezas grandes (de PIEZA m o más: un paño de cúpula, un toldo, un muro, una costilla): los frascos, las
+# vitrinas y las máquinas junto al muro son piezas pequeñas.
+PIEZA = 2.5
+# Una pieza es de la envoltura si al menos PARTE de sus triángulos dentro de la sala están en ella; entonces va entera.
+PARTE = 0.3
 # Los demás pisos del plano (bx, by, z, r, hueco): lo que está sobre uno de ellos es de ese piso, no de la sala de debajo.
 PISOS = [(0, 0, 6.45, 14, 0), (-22, -9, 11.15, 10.5, 0), (25, -7, 13.15, 10.5, 0), (8.6, -8.6, 13.15, 7, 0), (-19, 3, 22.25, 10.5, 0),
          (17, 5, 22.85, 10.5, 0), (33.6, 5.6, 22.76, 4.5, 0), (-6.6, -4.2, 25.433, 4, 0), (5.6, -5.4, 29.05, 3.6, 0),
@@ -256,16 +271,103 @@ def altos(prims):
     return out
 
 
+def polares(c, sala):
+    """Each middle's distance to the room's axis, its height over the room's floor and its bearing round the axis."""
+    _, bx, by, z = sala[:4]
+    return np.hypot(c[:, 0] - bx, -c[:, 2] - by), c[:, 1] - z, np.arctan2(-c[:, 2] - by, c[:, 0] - bx)
+
+
+def casillas(h, ang):
+    """The cell of each middle: height in steps of PASO_H, bearing in SECTORES slices."""
+    return np.floor(h / PASO_H).astype(np.int64) * 1000 + (np.floor((ang + np.pi) / (2 * np.pi) * SECTORES).astype(np.int64) % SECTORES)
+
+
+def envolventes(prims, alto):
+    """For each room, the shell of its roofing (glass, canvas, frame): in each cell of height and bearing, the farthest of
+    those triangles from the room's axis. A dome or an awning is always the outermost roofing at its height; a machine,
+    a glass vessel or the telescope stands inside it, nearer the axis."""
+    out = {}
+    for sala in SALAS:
+        env = {}
+        for g, mat, P, N, UV, C, I in prims:
+            if mat not in CUBIERTA:
+                continue
+            c = centros(P, I)
+            m = en_sala(c, sala, 0.3, 0.2, alto[sala[0]] + 0.5)
+            if not m.any():
+                continue
+            d, h, ang = polares(c[m], sala)
+            for k, v in zip(casillas(h, ang).tolist(), d.tolist()):
+                if v > env.get(k, -1.0):
+                    env[k] = v
+        out[sala[0]] = env
+    return out
+
+
+def en_cubierta(c, sala, env):
+    """Which middles lie on the room's roofing shell (within HOLGURA of the farthest roofing in their cell)."""
+    d, h, ang = polares(c, sala)
+    k = casillas(h, ang)
+    # Where a gap in the shell (a doorway, an opening) leaves a cell to a machine, the shell's own reach at that height
+    # (the middle of its cells round the axis) still marks it as inside.
+    anillo = {}
+    for kk, v in env.items():
+        anillo.setdefault(kk // 1000, []).append(v)
+    tope = np.array([max(env.get(x, np.inf), float(np.median(anillo[x // 1000])) - HUECO if x // 1000 in anillo else -np.inf)
+                     for x in k.tolist()])
+    # Low down the shell is the wall itself: what stands more than PARED m inside it there is furniture.
+    return (d >= tope - HOLGURA) & ((h >= BAJO) | (d >= sala[4] - PARED))
+
+
+def piezas(P, I):
+    """The piece each triangle belongs to (its connected surface, the vertices welded by position) and that piece's size
+    (the longest side of its box)."""
+    _, v = np.unique(np.round(P, 4), axis=0, return_inverse=True)
+    v = v.reshape(-1)
+    T = v[I]
+    lab = np.arange(v.max() + 1)
+    while True:
+        m = lab[T].min(axis=1)
+        nuevo = lab.copy()
+        for k in range(3):
+            np.minimum.at(nuevo, T[:, k], m)
+        nuevo = nuevo[nuevo]
+        if np.array_equal(nuevo, lab):
+            break
+        lab = nuevo
+    comp = lab[T[:, 0]]
+    lo = np.full((len(lab), 3), np.inf)
+    hi = np.full((len(lab), 3), -np.inf)
+    Pv = np.zeros((len(lab), 3))
+    Pv[v] = P
+    for k in range(3):
+        np.minimum.at(lo, comp, Pv[T[:, k]])
+        np.maximum.at(hi, comp, Pv[T[:, k]])
+    return comp, (hi - lo).max(axis=1)[comp]
+
+
 def exterior(prims, sufijo, alto):
-    """The groups at one level, without what stands inside the rooms (save the tree's own parts)."""
+    """The groups at one level, without what stands inside the rooms: save the tree's own parts, and the roofing that
+    makes each room's shell (its dome or awning, its frame), which is what is seen of the room from outside."""
+    env = envolventes(prims, alto)
     por_grupo = {}
     quitados = 0
     for g, mat, P, N, UV, C, I in prims:
         c = centros(P, I)
         fuera = np.ones(len(I), bool)
-        if mat not in ARBOL and mat not in CUBIERTA:
+        if mat not in ARBOL:
+            pieza, tam = piezas(P, I) if mat in CUBIERTA else (None, None)
             for sala in SALAS:
-                fuera &= ~en_sala(c, sala, -0.5, 0.2, alto[sala[0]] - 0.3)
+                dentro = en_sala(c, sala, -0.5, 0.2, alto[sala[0]] - 0.3)
+                if mat in CUBIERTA and dentro.any():
+                    # A piece is the room's shell if it is large and enough of it lies on the shell: then all of it (a
+                    # canvas's folds, a dome's inner face), and nothing of a machine or the telescope.
+                    pz = pieza[dentro]
+                    en = en_cubierta(c[dentro], sala, env[sala[0]]).astype(float)
+                    ids, inv = np.unique(pz, return_inverse=True)
+                    parte = np.bincount(inv, en) / np.bincount(inv)
+                    dentro[dentro] &= ~((tam[dentro] >= PIEZA) & (parte[inv] >= PARTE))
+                fuera &= ~dentro
         quitados += int((~fuera).sum())
         if fuera.any():
             por_grupo.setdefault(g, []).append((mat, *compactar(P, N, UV, C, I[fuera])))

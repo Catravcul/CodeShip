@@ -6,6 +6,7 @@ import { INTERIORES_MATRIZ } from "@modules/lengai/data/matriz-interiores";
 import { GRUPOS_MATRIZ } from "@modules/lengai/data/matriz-plano";
 import { GRUPOS_CONVIVENCIA } from "@modules/lengai/data/convivencia-plano";
 import { GRUPOS_RESIDENCIAS } from "@modules/lengai/data/residencias-plano";
+import { GRUPOS_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { CENTRO_EN } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "@modules/lengai/domain/escuela";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
@@ -251,5 +252,18 @@ export class Convivencia extends EdificioArbolArte {
 export class Sab002 extends EdificioArbolArte {
   constructor() {
     super({ nombre: "sab-002", en: EDIFICIO_ESCUELA.sitio.en, grupos: GRUPOS_ESCUELA });
+  }
+}
+
+/**
+ * SAB-006, the Centro de Alimentación (Berón 2026-12-25: «pase bucles sin límite hasta crear un modelo fiel al diseño»;
+ * tools/blender/sab006.py, docs/edificios-arbol/sab006-revision.md): three apple trees with their decks, the domed
+ * greenhouses, the membrane and the solar leaves, the apple of its emblem and the waterfall to its lake. It brings its
+ * own pictures. Its eleven rooms are each a scene apart (salas-interiores.ts, SALAS_INTERIOR_SAB006). Where it stands:
+ * its own origin, until the new savanna places it.
+ */
+export class Sab006 extends EdificioArbolArte {
+  constructor() {
+    super({ nombre: "sab-006", en: { x: 0, z: 0, yaw: 0 }, grupos: GRUPOS_SAB006, niveles: NIVELES_RESIDENCIAS });
   }
 }

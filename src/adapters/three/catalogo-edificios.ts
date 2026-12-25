@@ -1,7 +1,8 @@
 import type * as THREE from "three";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
-import { EDIFICIO_SAB002, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
-import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002 } from "./centro-entrenamiento";
+import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
+import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
 /**
  * THE BUILDINGS' CATALOG (Berón 2026-12-25: «nos falta un catálogo de edificios para que me sea más fácil validar los que
@@ -82,6 +83,21 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     ],
     salas: SALAS_INTERIOR_SAB002,
     nota: "506 404 / 261 810 / 86 664 polígonos (cerca, media, lejos). La colisión del GLB es solo una caja: dentro se anda con el plano de la escuela.",
+  },
+  {
+    id: "SAB-006",
+    nombre: EDIFICIO_SAB006,
+    desc: "El Centro de Alimentación: tres manzanos vivos con sus terrazas, los invernaderos de cúpula, la membrana y las hojas solares, la gran manzana de su emblema y la cascada que cae al lago. Sus once salas redondas son escenas aparte, cada una según su lámina: lo de dentro no se dibuja desde fuera.",
+    medidas: "111 × 90 × 60 m (dossier, provisional: 108 × 108 × 85)",
+    donde: "Solo en el catálogo: irá en la sabana nueva",
+    exterior: () => aqui(new Sab006()),
+    puertas: [
+      // the way in from the ground: the gate of the winding stair under the hall (sab006.py, caracol)
+      { x: 6.6, y: 0, z: -1.7, mira: { x: 0, z: -1 } },
+      ...SALAS_INTERIOR_SAB006.map((s, i) => puertaSala(s, SALAS_SAB006[i]!.bx, SALAS_SAB006[i]!.by, SALAS_SAB006[i]!.z)),
+    ],
+    salas: SALAS_INTERIOR_SAB006,
+    nota: "290 986 / 177 550 / 133 716 triángulos (cerca, media, lejos); cada sala, de 32 000 a 66 000 más la sabana de fondo. Medidas de la imagen, no del dossier. Las puertas de las salas se pusieron en la terraza de su nivel: falta su sitio exacto cuando se coloque en la sabana nueva.",
   },
   {
     id: "escuela",

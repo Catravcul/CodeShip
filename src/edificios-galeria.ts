@@ -167,7 +167,8 @@ function entrar(s: SalaInterior): void {
   orb.r = r * 0.82;
   const l = s.llegada;
   orb.th = Math.atan2(l.x, -l.y);
-  orb.ph = 1.22;
+  // A wide low room (SAB-006's are 11 m across under 3,6 m): the camera starts lower, so it is under the ceiling.
+  orb.ph = Math.max(1.22, Math.acos(Math.min(1, Math.max(0, (s.alto - 0.4 - mira.y) / orb.r))));
   pintar();
 }
 

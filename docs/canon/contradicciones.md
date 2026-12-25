@@ -14,7 +14,7 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   agricultores, científicos, ingenieros, guerreros, estrategas, médicos, exploradores, pilotos, especialistas en
   simbiosis), «ciudadanos participantes, no seres creados instantáneamente»; héroes físicos, científicos, ingenieros y
   simbióticos. ¿Las profesiones sustituyen a los cinco niveles, o los niveles son el rango y la profesión el oficio?
-- [ ] **C3. Recursos.** Construido: energía, materiales y sustento (el tope del ejército). Sabana §07: biomasa, materia
+- [x] **C3. Recursos.** *Decidido 2026-12-25 ([D-C3](decisiones.md)): los cinco del maestro, con el agua como sistema secundario y la población subida por las Residencias. Hecho en el juego (`src/modules/macrocosmos/`).* Construido: energía, materiales y sustento (el tope del ejército). Sabana §07: biomasa, materia
   técnica, energía, alimentos y conocimiento, con el agua como sistema secundario; el tope de población lo suben las
   Residencias (SAB-004), como las granjas.
 - [ ] **C4. Edificios del RTS.** Construido: las estructuras salen de las salas del edificio del santuario 8 (Casa

@@ -9,7 +9,8 @@
 > resaltan por su compleja apariencia».
 
 > **Canon (2026-12-25).** El maestro de la Sabana V4.8 (§07, §09) y el del Universo V1.1 (§04) describen el RTS de otra
-> manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5.
+> manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5
+> (C1, C2 y C3 ya decididas; C4 y C5 abiertas).
 > Lo de abajo sigue construido así hasta que Berón decida.
 > **Decidido 2026-12-25** ([../canon/decisiones.md](../canon/decisiones.md)): el combate cuerpo a cuerpo también es hechicería
 > (el hechicero modifica sus órganos, células y átomos); cada unidad mezcla la inclinación de **cuerpo** y la de
@@ -46,30 +47,41 @@ números: todo lo de abajo es nuestro.
   primero (`reconstruccion`). Los edificios nuevos pueden salir más modernos (avance de época, canon §4).
 - Gana quien deja al otro sin edificio principal (fase 2: también por territorio y por acuerdos).
 
-## 3. Recursos
+## 3. Recursos (los del maestro de la Sabana, desde 2026-12-25)
 
-| Recurso | Qué es | De dónde sale |
+> Berón, 2026-12-25 23:14, al proponerle pasar a los cinco recursos del maestro de la Sabana (§07): «Sí, nuestro
+> sistema era más antiguo». Sustituye a energía, materiales y sustento.
+
+| Recurso | Qué es | De dónde sale (código SAB del maestro) |
 |---|---|---|
-| **Energía** | La moneda: hechizos, reclutar, construir | Huerto solar (plantas y sol) |
-| **Materiales** | Madera y piedra | Taller |
-| **Sustento** | El tope del ejército (cada guerrero ocupa sustento mientras vive) | Campos de cosecha y el edificio del santuario |
+| **Biomasa** | Plantas, fibras, resinas, precursores | Campos de cosecha (SAB-007) |
+| **Materia técnica** | Metales, cerámicas, membranas, componentes | Taller (SAB-009) |
+| **Energía** | Hechizos, reclutar, construir; primero solar | Huerto solar (SAB-011) |
+| **Alimentos** | La comida de todos | Campos de cosecha (SAB-007; más adelante SAB-006 la procesa) |
+| **Conocimiento** | La investigación: paga los avances (`AVANCES`) | Sala de avances (SAB-002) |
 
-**Manutención** (nuestros números): tope 120; con ≤ 60 de sustento usado se cobra el 100 % de la energía, con 61–90 el
-70 %, con 91–120 el 45 %. `SUSTENTO` en `data/ejercito.ts`.
+- **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
+  `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
+  25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
+- **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
+  **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
+  recursos que se gastan.
+- **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
+  61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
 
 ## 4. Los cinco niveles de guerreros (Berón)
 
 | Nivel | Quiénes | Edificio | Pide | Tope |
 |---|---|---|---|---|
-| 1 | La **fauna** del santuario en **forma humana** | Acogida de animales (ala de perros, ala de gatos) | grado 1 | sustento |
-| 2 | Los **maestros** | Escuela de maestros | grado 2 + avance 1 | sustento |
-| 3 | Los **emblemas** (nacen de su esfera, en forma animal) | Vivero de esferas | grado 3 + avance 2 | sustento |
+| 1 | La **fauna** del santuario en **forma humana** | Acogida de animales (ala de perros, ala de gatos) | grado 1 | población |
+| 2 | Los **maestros** | Escuela de maestros | grado 2 + avance 1 | población |
+| 3 | Los **emblemas** (nacen de su esfera, en forma animal) | Vivero de esferas | grado 3 + avance 2 | población |
 | 4 | El **guardián** (criatura dracónica o dinosaurio) y su **barrera** natural o artificial | Núcleo del guardián | grado 3 + avance 3 | 1 |
-| 5 | Los **héroes**: no gigantes, de apariencia compleja | Salón del grimorio (ahí descansan y vuelven) | 1.º grado 1 (solo sustento), 2.º grado 2, 3.º grado 3 | 3 |
+| 5 | Los **héroes**: no gigantes, de apariencia compleja | Salón del grimorio (ahí descansan y vuelven) | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
-tope, sustento, energía o materiales).
+tope, población o el primer recurso que falte).
 
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
@@ -84,16 +96,18 @@ macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
 
 | Edificio | Papel | Da | Sala del edificio 8 |
 |---|---|---|---|
-| Edificio del santuario | principal | grados 1→2→3, sustento | el exterior |
-| Campos de cosecha | recurso | sustento | campos para cosechar |
+| Edificio del santuario | principal | grados 1→2→3, población | el exterior |
+| Residencias | recurso | población (SAB-004) | residencia |
+| Campos de cosecha | recurso | alimentos y biomasa | campos para cosechar |
 | Huerto solar | recurso | energía | — |
-| Taller | recurso | materiales, reparaciones | — |
+| Taller | recurso | materia técnica, reparaciones | — |
+| Gestión hídrica | recurso | agua (SAB-012) | — |
 | Acogida de animales | tropa | nivel 1 | acogida de perros y de gatos |
 | Escuela de maestros | tropa | nivel 2 | — |
 | Vivero de esferas | tropa | nivel 3 | — |
 | Núcleo del guardián | defensa | nivel 4 | — |
 | Salón del grimorio | tropa | nivel 5 (héroes) | residencia (un aposento por residente) |
-| Sala de avances | avance | avances 1→2→3 | — |
+| Sala de avances | avance | conocimiento, avances 1→2→3 | — |
 | Hospital | apoyo | los rendidos descansan la mitad | hospital |
 | Gimnasio | apoyo | +energía de las tropas | gimnasio |
 | Sala de yoga | apoyo | soplos más fuertes | yoga |

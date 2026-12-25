@@ -74,7 +74,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 19 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 20 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -131,6 +131,10 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
   comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
   dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 20: los canteros del invernadero van entre 4,75 y 7,7 m del centro (la planta los pone entre 4,8 y 7,9);
+  llegaban a 8,4 m y detrás no cabía un cuerpo, así que el pasillo junto al muro no se podía andar (aviso de la
+  revisión de la décima tanda: solo se alcanzaba el 81 % del suelo libre). Con un cuerpo de 0,35 m se llega ahora al
+  95 %; lo que queda son rendijas entre los muebles y el muro.
 - Vuelta 19: la cúpula del invernadero sigue a su lámina («CÚPULA»): ocho costillas gruesas de la corona a los tacos
   del aro, que se ensanchan al pie, y entre cada dos una costilla menor que baja a la clave de un arco de medio punto
   nacido de sus pies; van en el propio cristal, para verse por dentro y por fuera, con un collarín en la corona. Sube

@@ -2051,8 +2051,10 @@ def invernadero(m):
     with m.con(W(150)):
         bancal(m, 0.0, 4.4)
     for a, f0, f1 in ((135, False, True), (45, False, True), (225, True, True), (315, False, True)):  # two rows a quadrant
-        cantero(m, a, 5.9, 33, 1.55, f0)
-        cantero(m, a, 7.65, 31, 1.55, f1)
+        # (the plan: the beds between 4.8 and 7.9 m from the middle. Until round 19 they reached 8.4 m and left less than a
+        # body's width behind them: the aisle round the wall could not be walked)
+        cantero(m, a, 5.45, 33, 1.4, f0)
+        cantero(m, a, 7.0, 31, 1.4, f1)
     for k in range(12):  # the vines that climb every pillar
         a = G(15 + 30 * k)
         for i in range(9):

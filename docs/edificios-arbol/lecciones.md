@@ -262,3 +262,11 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   entre los dos queda aire, es pared. Y cada tramo necesita su hueco en el barandal donde llega y donde empieza el siguiente.
 - **Los asientos fuera de los obstáculos de una sala**: con los respaldos, las mesas de un comedor no dejan paso; se
   quitan al leer los muebles (no del modelo).
+- **Una sala y su paisaje de fondo no caben en la misma caja de 16 bits**: `escribir_glb` guarda las esquinas en pasos
+  de una sola caja para todos los nodos del archivo (así cierran las piezas que se tocan). Con la sabana de fondo, de
+  más de un kilómetro, los pasos de la sala eran de 16 mm: las capas a menos de eso (el tablero de una mesa y su
+  taracea, una pantalla y su marco) caían a la misma altura y parpadeaban en el juego, aunque en Blender se vieran bien.
+  Con `paso=0.002` cada nodo va en su caja, en pasos de 2 mm (unos 15 kB más por sala). Las salas de SAB-002 siguen en
+  la caja común. Y aun así, dos capas vistas de lejos piden un centímetro entre ellas.
+- **Un nervio de techo ancho va plano**: una rama redonda del ancho que dibuja la lámina (más de un metro) colgaría
+  hasta la cabeza en una sala de 3 m; una banda plana con el lomo algo levantado (`costilla`) da el mismo dibujo.

@@ -66,6 +66,7 @@ YESO = _nuevo("yeso006", yeso_tex, 0.9, 0, 0, None, 3.0)
 # The ceilings' plaster glows a little: in the page a ceiling gets only the dim brown light from below, and the sheets'
 # are pale and rosy (in Blender, a tenth of it: next to nothing).
 TECHO_Y = _nuevo("techo006", yeso_tex, 0.9, 0, 0.1, (0.42, 0.36, 0.35), 3.0)
+ORO_T = _nuevo("orotecho006", oro_tex, 0.3, 0, 0.1, (0.34, 0.19, 0.05), 1.4)  # and its gold limbs, likewise
 LUZ_T = _nuevo("luz006", None, 0.4, 0, 1.6, (1.0, 0.9, 0.6), 1.0)  # the warm lights set in a ceiling's ribs
 
 
@@ -333,7 +334,7 @@ def costilla(m, pts, ancho, col):
         d = pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]
         s, w = Vector((-d.y, d.x, 0)).normalized(), ancho(i / (n - 1))
         vs += [p - s * w, p - s * (w * 0.5) - Z * (0.1 + 0.16 * w), p + s * (w * 0.5) - Z * (0.1 + 0.16 * w), p + s * w]
-    m.add(vs, [(4 * i + j, 4 * i + j + 1, 4 * i + 5 + j, 4 * i + 4 + j) for i in range(n - 1) for j in range(3)], ORO, col, liso=True, fija=True)
+    m.add(vs, [(4 * i + j, 4 * i + j + 1, 4 * i + 5 + j, 4 * i + 4 + j) for i in range(n - 1) for j in range(3)], ORO_T, col, liso=True, fija=True)
 
 
 def techo(m, tipo="petalos", col=None):
@@ -355,7 +356,7 @@ def techo(m, tipo="petalos", col=None):
         m.add(vs, fs, ACERO if frio else TECHO_Y, col, liso=True, fija=True)
     H = lambda r, a, dz=0.06: polar(r, a, Zc(r) - dz)
     oro = ORO_C
-    mat = ORO
+    mat = ORO if tipo == "cupula" else ORO_T
     if tipo == "cupula":
         for i in range(16):
             nivelar(m, (0,), tubo, [H(RS * q / 8, TAU * i / 16) for q in range(1 if i % 2 == 0 else 3, 9)], 0.1 if i % 2 == 0 else 0.06, ORO, 5, False, ORO_C)
@@ -379,7 +380,7 @@ def techo(m, tipo="petalos", col=None):
                     m.add(vl, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], LUZ_T, (1, 1, 1), fija=True)
                 continue
             lado = 1 if b > c else -1  # and a lesser limb forks off it, to the rim beside its block
-            nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * (5 + 7 * q / 6) / 12, G(c + (b - c) * ((5 + 7 * q / 6) / 12) ** 1.5 + lado * 13 * (q / 6) ** 1.4), 0.12) for q in range(7)], lambda t: 0.2 - 0.08 * t, ORO, 6, False, ORO_C)
+            nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * (5 + 7 * q / 6) / 12, G(c + (b - c) * ((5 + 7 * q / 6) / 12) ** 1.5 + lado * 13 * (q / 6) ** 1.4), 0.12) for q in range(7)], lambda t: 0.2 - 0.08 * t, ORO_T, 6, False, ORO_C)
         for k in range(8):  # each petal's veins, faint
             a = G(45 * k + (22.5 if recto else 0))
             for e in (-0.5, 0.5):

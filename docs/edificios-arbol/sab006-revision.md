@@ -134,7 +134,7 @@ lo que S11-K no nombra se puso junto a lo suyo.
   que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
 - Mirado en el juego (vuelta 13), los techos quedaban pardos: allí un techo solo recibe la luz de abajo, que es tenue
-  y marrón. Desde la vuelta 14 el yeso de los techos es un material propio (`techo006`) con un brillo suave, que en
+  y marrón. Desde la vuelta 14 el yeso de los techos y sus nervios dorados son materiales propios (`techo006`, `orotecho006`) con un brillo suave, que en
   Blender apenas se nota y en el juego los deja claros y rosados como en las láminas.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
@@ -145,7 +145,7 @@ lo que S11-K no nombra se puso junto a lo suyo.
   entre una y otra; los muebles del muro siguen a los alzados (estantes abiertos) y la planta dibuja cajas cerradas.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
 - Comedor (vuelta 13): las dos pantallas del bufé enseñan la campana y la gota, con sus tuberías a los dispensadores, y
-  hay una mesa con taburetes bajo cada ventana; desde la vuelta 14, un mostrador bajo con dos termos a cada lado.
+  hay mesas con taburetes bajo las ventanas que no tapan los sofás; desde la vuelta 14, un mostrador bajo con dos termos a cada lado.
 - En las isométricas y las plantas, el muro cortado lleva ya los dos pasamanos redondos y los bloques de canto romo de
   las láminas, y el tronco cortado es la trompeta alta y hueca. Solo cambia la comparación: en el juego el muro va entero.
 
@@ -164,11 +164,15 @@ a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fal
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
-## Choques que encontró el revisor en la cuarta tanda (por arreglar en la siguiente)
+## Choques que encontró el revisor en la cuarta tanda (corregidos en la quinta)
 
-- Exterior (`sab006.py`): la gran cúpula del invernadero alto (centro −10, 18,5; r 7,6) se mete unos 0,17 m en el tronco del árbol A, y su terraza (r 9,2, sin `hueco`) lo atraviesa 1,8 m, con sus radios debajo; el plano de pisar (`invernadero-altoO`) cuenta esa franja como suelo. Alejarla ~0,8 m de A o achicarla, y darle `hueco` donde toca el tronco.
-- Exterior: el macizo colgante de hojas del árbol A hacia los 206° baja hasta unos 40–43 m, dentro de esa cúpula (su cristal, a ~42 m): saltar o subir los macizos que caen sobre `INVERNADEROS["altoO"]`.
-- Comedor (`sab006_salas.py`): las mesas nuevas de ventana a 30, 150, 210 y 330° caen dentro de los arcos de los sofás curvos (42, 138, 218 y 322°, ±18°): sus taburetes de dentro se hunden en las jardineras. Moverlas fuera de los arcos, acortar los sofás o quitar esos taburetes.
+- La gran cúpula del invernadero alto se metía en el tronco del árbol A y su terraza lo atravesaba: va ahora en
+  (−12, 17,2), a 14,3 m del tronco, con su anillo de 9 m (queda a 5,3 m del eje; el hueco de la terraza alta es de 5,1).
+  La cúpula pequeña del este, que también rozaba el tronco, pasó a (10,4, 20,95).
+- Los macizos colgantes del árbol A que caían sobre esa cúpula van por encima de la copa (`cae = -0.2` en `g_arbol`):
+  su hoja más baja queda a unos 46 m y el cristal acaba a 43,5.
+- Las mesas de ventana del comedor a 30, 150, 210 y 330° se quitaron: caían dentro de los sofás curvos. Los alzados B y
+  D dibujan mesa bajo cada ventana y la planta y las isométricas, los sofás con sus jardineras; el suelo sigue a la planta.
 
 ## Órdenes
 

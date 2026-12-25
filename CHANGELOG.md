@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-26
+- **Edificios-árbol: se anda por dentro con holgura y se sabe por dónde salir** (regla §2.15): dentro de una sala, «Salir» solo aparece en su punto de salida, marcado con una luz naranja, y cada puerta a otra sala lleva una luz azul y el botón «Pasar»; las puertas de fuera llevan la misma luz naranja. Va en el cargador común (`salas-interiores.ts`, `escena-interior.ts`, `baliza-paso.ts`) y sirve a todos los edificios. En SAB-006 las once salas son 1,3 veces más anchas (el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, comunican entre sí por su árbol y por su nivel, las sillas paran y tres personas juntas van de la salida a todas las puertas ([sab006-revision.md](docs/edificios-arbol/sab006-revision.md)).
+
 ## 2026-12-25
 - **Macrocosmos: profesión e inclinación de cada unidad**: además de su nivel, cada unidad tiene una de las diez profesiones del maestro de la Sabana y un reparto entre cuerpo (golpes de cerca) e invocación (campos, proyectiles, de lejos); el gimnasio refuerza el cuerpo y el yoga las invocaciones. Solo reglas y datos. Diseño: `docs/design/macrocosmos.md` §4.
 - **Macrocosmos: los cinco recursos de la Sabana**: biomasa, materia técnica, energía, alimentos y conocimiento sustituyen a energía, materiales y sustento; el agua es un sistema secundario (si falta, los productores rinden menos), las Residencias suben el tope de población como las granjas y los avances se pagan con conocimiento. Solo reglas y datos (`src/modules/macrocosmos/`), la vista RTS sigue en fase 2. Diseño: `docs/design/macrocosmos.md` §3.

@@ -65,6 +65,55 @@ export interface SalaInterior {
    * its place in the building has its things, and so its people, that many times as far from its middle.
    */
   readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number; readonly ancha?: number };
+  /**
+   * Its points: the way out of the building and its doors to other rooms. Without them, one point: the way out, where
+   * she arrives (`pasosDe`).
+   */
+  readonly pasos?: readonly PasoSala[];
+}
+
+/**
+ * A POINT OF A ROOM where the button is offered, marked by a light on its floor (Berón 2026-12-25: «veo el botón de salir
+ * siempre en lugar de mostrarse solo en el punto de salida… se debería colocar una luz o similar en los puntos de entrada
+ * y salida y en los puntos para pasar a otras salas sería de otro color»). Without `a`, the way out of the building
+ * («Salir»); with it, the door to that room («Pasar»). Common to every tree-building's rooms.
+ */
+export interface PasoSala {
+  readonly x: number;
+  readonly y: number;
+  /** How near she must stand, m. */
+  readonly r: number;
+  /** The room this door leads to (a `SalaInterior` id); none: the way out. */
+  readonly a?: string;
+}
+/** How near a point she must stand for its button, m. */
+export const ALCANCE_PASO = 2.4;
+
+/** A room's points. One that declares none has its way out where she arrives. */
+export function pasosDe(s: SalaInterior): readonly PasoSala[] {
+  return s.pasos ?? (SALIDAS.get(s) ?? SALIDAS.set(s, [{ x: s.llegada.x, y: s.llegada.y, r: ALCANCE_PASO }]).get(s)!);
+}
+const SALIDAS = new WeakMap<SalaInterior, readonly PasoSala[]>();
+
+/**
+ * The point she stands at (the nearest, if two reach her), or none: then no button. pies: her height over the room's
+ * floor; in a room of several levels (`piso`) a point is only on the floor its light stands on, not a gallery over it.
+ */
+export function pasoEn(s: SalaInterior, x: number, y: number, pies = 0): PasoSala | undefined {
+  let mejor: PasoSala | undefined;
+  let k = 1;
+  for (const p of pasosDe(s)) {
+    if (s.piso && Math.abs(pies - (sueloSala(s, p.x, p.y, 0) ?? 0)) > 1) continue;
+    const d = Math.hypot(x - p.x, y - p.y) / p.r;
+    if (d <= k) [mejor, k] = [p, d];
+  }
+  return mejor;
+}
+
+/** Where she appears in a room coming through the door from another (`desde`, its id): before the door back, looking at the room's middle; from outside, or with no such door, where one always arrives. */
+export function llegadaPor(s: SalaInterior, desde?: string): SalaInterior["llegada"] {
+  const p = desde === undefined ? undefined : pasosDe(s).find((q) => q.a === desde);
+  return p ? { x: p.x, y: p.y, mira: { x: 0, y: 0 } } : s.llegada;
 }
 
 /**
@@ -324,7 +373,9 @@ export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map((
 
 // ── SAB-006, the Centro de Alimentación (Berón 2026-12-25; tools/blender/sab006_salas.py): its eleven round rooms, each a
 // scene apart after its own sheet (S03-C … S08-A), a living trunk (or the kitchen's column) at the middle of each. The way
-// in is the door at its south side; its furniture, the cells its script reads off the model between knee and head.
+// in and out is the door at its south side; its furniture, the cells its script reads off the model between knee and head.
+// Each is its sheet's room made wider, its furniture as large as drawn and further apart, so that three walk abreast
+// through it; and it has doors to its neighbours, up and down its tree and along its level (`pasos`).
 const SAB006: Record<string, string> = {
   escuela: "Los puestos de cocina de los aprendices alrededor del árbol, bajo los arcos dorados",
   preparacion: "Islas de lavado y corte, cubetas de verdura y fregaderos",
@@ -350,7 +401,7 @@ const celdasSab006 = (ocupado: string, r: number): Obstaculo[] => {
   }
   return out;
 };
-export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, ocupado }) => ({
+export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, salida, pasos, ocupado }) => ({
   id: `sab-006:${id}`,
   edificio: EDIFICIO_SAB006,
   nombre,
@@ -362,6 +413,7 @@ export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map((
   alto,
   cupula,
   llegada: { x: llegada[0], y: llegada[1], mira: { x: 0, y: 0 } },
+  pasos: [{ x: salida[0], y: salida[1], r: ALCANCE_PASO }, ...pasos.map(([x, y, a]) => ({ x, y, r: ALCANCE_PASO, a: `sab-006:${a}` }))],
 }));
 
 export const SALAS_INTERIORES: readonly SalaInterior[] = [...SALAS_RESIDENCIAS, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];

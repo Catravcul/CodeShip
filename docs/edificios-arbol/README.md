@@ -66,6 +66,16 @@ alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dó
 una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `lengai.ts`, el botón naranja «Entrar» en una
 puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
+
+**Los puntos de una sala (regla §2.15).** Dentro, el botón solo se ofrece en los puntos de la sala (`SalaInterior.pasos`,
+`pasosDe`, `pasoEn`): el de salida («Salir») y uno ante cada puerta a otra sala («Pasar», con `a`: la sala a la que da;
+`llegadaPor` la deja ante la puerta de vuelta). Una sala que no declara puntos tiene uno, el de salida, donde se llega.
+`EscenaInterior` pone en cada punto su luz (`adapters/three/baliza-paso.ts`): naranja la salida, azul el paso a otra sala;
+fuera, la misma luz naranja marca cada puerta del edificio. Al pasar de sala por una puerta, la salida de la nueva es su
+propia puerta de fuera. Y entre los muebles y por las puertas pasan tres personas juntas (2 m): si la lámina los junta
+más, la sala se exporta más ancha con los muebles a su tamaño (`HOLGURA` y `holgar` en `sab006_salas.py`, que también
+quita lo que queda ante una puerta), y la prueba mide con los obstáculos del juego que un cuerpo de 2 m va de la salida a
+todas las puertas.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
 los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio

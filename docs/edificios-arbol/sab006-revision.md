@@ -333,6 +333,39 @@ radio, menos que el medio ancho del arranque de la hoja. `CHOQUES 0`.
 - Queda: en el laboratorio, la planta y la isométrica dibujan tres neveras juntas en A y una vitrina verde en B, y los
   alzados (que mandan por ser más ricos) una nevera doble y bancos de máquinas.
 
+## Salas más anchas y comunicadas (decimosexta tanda, 2026-12-26)
+
+Berón entró en el juego: no veía cómo pasar de un piso a otro, chocaba con sillas y mesas y el botón de salir salía en
+toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres personas juntas) solo cubría entre el 3 %
+(comedor) y el 75 % del suelo que anda una persona sola.
+
+- **La sala del juego es la de la lámina hecha más ancha** (`HOLGURA` 1,3; el comedor, la cámara fría y el invernadero,
+  1,45): la cáscara crece (bahías, puertas y árbol con ella) y cada grupo de muebles conserva su tamaño y se aleja
+  (`holgar`): una fila contra el muro sigue igual de cerca de él, y lo demás queda esas veces más lejos del medio. Las
+  salas pasan de 22,6 m a 29,4 m (o 32,8 m) de lado a lado. Los alzados se comparan con la sala de la lámina (sin
+  ensanchar); la planta y las isométricas enseñan la del juego.
+- **Puertas a las salas vecinas** (`PASOS`): por su árbol, arriba (120°) y abajo (60°), y por su nivel (0° y 180°; 90° en
+  procesamiento y distribución, que ya la tenían en su lámina). La del sur (270°) es la salida. Comedor ↔ escuela ↔
+  laboratorio; distribución ↔ preparación ↔ cámara; almacén ↔ cocina ↔ invernadero; y por niveles, comedor ↔
+  distribución, escuela ↔ procesamiento ↔ cocina ↔ conservación ↔ preparación y laboratorio ↔ cámara. Lo que la lámina
+  pone ante una de esas puertas (o ante la del sur) se quita.
+- **Las sillas también paran** (antes se atravesaban para dejar paso entre las mesas).
+- **Medida final** (`salas-interiores.test.ts`): en las once salas un cuerpo de 2 m va de la salida a todas las puertas
+  y cubre del 87 % al 96 % del suelo; lo que queda son rincones entre muebles del muro.
+- Para probar otra anchura sin exportar: `$BL --python sab006_salas.py -- obstaculos <copia de sab006-salas.ts> <salas> [holgura]`.
+- Queda: las láminas no dibujan estas puertas ni esta anchura; es lo que pide Berón por encima de la lámina.
+
+## Lo que encontró el revisor en la decimosexta tanda
+
+- Por corregir (Blender): `holgar` escala como la envolvente todo grupo de muebles que cruza los dos ejes (su caja pasa de
+  −0,5 a 0,5 m en x y en y). Un anillo de mesas y sillas o un mostrador hecho en un solo bloque alrededor del árbol crece
+  1,3–1,45 veces en lugar de separarse, contra §2.15 («los muebles conservan su tamaño»). Arreglo: a los grupos que rodean
+  el medio, mover cada pieza hacia fuera (como a los demás) en lugar de escalar sus vértices. Mirar el comedor (1,45).
+- Corregido al fusionar: en SAB-002 la luz de la puerta de cada sala en su terraza quedaba dentro de la sala (el punto del
+  catálogo es el de llegada); ahora sale por la misma línea hasta la terraza, dentro del aro donde se ofrece «Entrar».
+- Corregido al fusionar: en las salas de varios niveles (`piso`, la Matriz), «Salir» y «Pasar» se ofrecían también en una
+  galería encima de su punto; `pasoEn` mira ya la altura de su luz.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

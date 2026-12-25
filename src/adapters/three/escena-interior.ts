@@ -1,13 +1,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { pasosDe, sueloSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { BalizaPaso } from "./baliza-paso";
 import { descomprimir } from "./centro-entrenamiento";
 
 /**
  * THE INTERIOR SCENE, apart from the exterior (Berón 2026-12-21: «una escena de solo interior con exterior ficticio para que
  * se detalle al máximo sin afectar al rendimiento»): one room of a tree-building at a time, its model with the savanna
  * painted round it (lengai/domain/salas-interiores.ts), the plain's ground under it and the sky of the hour. Common to every
- * tree-building: the escenario puts her here on «Entrar» and back outside on «Salir».
+ * tree-building: the escenario puts her here on «Entrar» and back outside on «Salir». Each of the room's points wears
+ * its light (baliza-paso.ts): the way out, the colour of the door outside; a door to another room, another colour.
  */
 
 /** How bright each glowing material of the rooms is (the Blender kit's emission strength, which glTF does not carry). */
@@ -21,6 +23,8 @@ export class EscenaInterior {
   private modelo?: THREE.Object3D;
   private sala?: SalaInterior;
   private brillos: { mat: THREE.MeshStandardMaterial; k: number }[] = [];
+  private balizas: BalizaPaso[] = [];
+  private t = 0;
   /** For the live checks: which room is on, and its meshes. */
   cargada = false;
   mallas = 0;
@@ -43,6 +47,10 @@ export class EscenaInterior {
     this.sala = s;
     const vez = ++this.pedidas; // A, B, then A again: only the last asking puts its model on
     this.quitar();
+    for (const b of this.balizas) b.quitar();
+    // The room's plan (x, y) is the scene's (x, −z).
+    this.balizas = pasosDe(s).map((p) => new BalizaPaso(p.a ? "paso" : "salida", p.x, sueloSala(s, p.x, p.y, 0) ?? 0, -p.y));
+    for (const b of this.balizas) this.scene.add(b.g);
     if (typeof document === "undefined") return;
     try {
       const r = await fetch(`${import.meta.env.BASE_URL}modelos/${s.glb}.glb.gz`);
@@ -84,6 +92,13 @@ export class EscenaInterior {
     this.hemi.intensity = 0.55 + 1.0 * dia;
     this.sol.intensity = 0.15 + 1.4 * dia;
     for (const b of this.brillos) b.mat.emissiveIntensity = b.k * (1.35 - 0.35 * dia);
+    this.t += 1 / 60;
+    for (const b of this.balizas) b.frame(this.t);
+  }
+
+  /** For the live checks: its lights, each with its kind and its place in the room's plan. */
+  get luces(): readonly { readonly tipo: string; readonly x: number; readonly y: number }[] {
+    return this.balizas.map((b) => ({ tipo: b.tipo, x: b.g.position.x, y: -b.g.position.z }));
   }
 }
 

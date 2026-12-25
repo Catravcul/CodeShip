@@ -2021,9 +2021,9 @@ def invernadero(m):
     with m.con(W(90)):
         consola(m, -2.2, 0.0, 0.6, 1.15)
         banco(m, 0.1, 3.0, ())  # (the elevation: nothing on it but its great screen, standing at its back)
+        # (in the bench's own frame, its foot on the worktop: hung on the wall it floated 0.6 m behind the bench)
+        pantalla(m, 2.6, 0.9, 0.98, 0.1, 0.3, "hoja")
         jardinera(m, 2.2, 0.9, 0.0, 0.7)
-    with m.con(P(90, RS - 0.4)):
-        pantalla(m, 2.6, 0.9, 1.0, 0.1, 0.0, "hoja")
     with m.con(W(60)):
         maceta(m, -2.3)
         estante(m, 2.2, 1.6, 0.55, 3, "lechugas", 0.0)

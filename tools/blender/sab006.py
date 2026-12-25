@@ -1074,6 +1074,14 @@ def g_cubierta(m):
 # ── The lake and the Mini Comandante BIO-001 ─────────────────────────────────────────────────────────────────────────
 
 
+def macizo(m, p, e, bajo=False):
+    """(The hero view) a round head of green, bright as the sheet's, under a bush's leaves: the garden is lumps, not sprigs.
+    bajo: a cushion under the knee, for the clearing one walks: the plan's ground takes whatever is hard from knee to
+    head for a wall (round 30: the first of them stood on the first steps of the stair under the hall)."""
+    h = 0.42 if bajo else e * 0.62
+    nivelar(m, (0, 1), bola, Vector(p) + Z * (0.05 if bajo else e * 0.22), (e * 0.8, h), 7, 4, mat=MUSGO, col=m.var((0.8, 1.0, 0.42), 0.1))
+
+
 def g_agua(m):
     (cx, cy), rx, ry, za = LAGO
     c = Vector((cx, cy, 0))
@@ -1119,6 +1127,7 @@ def g_agua(m):
         if ((p.x - cx) / (rx * 1.25)) ** 2 + ((p.y - cy) / (ry * 1.25)) ** 2 < 1 or any((p.to_2d() - Vector(A["c"])).length < A["r"] * 2.4 for A in ARBOLES.values()):
             continue
         e = m.rng.uniform(1.0, 2.0)
+        macizo(m, p, e, True)
         mata(m, p, (e, e, e * 1.1), 8, 1.3)
         if i % 3 == 0:
             helecho(m, p + Vector((1.2, 0.4, 0)), m.rng.uniform(1.6, 2.6), m.rng.random() * TAU)
@@ -1129,14 +1138,21 @@ def g_agua(m):
         a = TAU * m.rng.random()
         p = E(a, m.rng.uniform(1.1, 1.45), 0.1)
         e = m.rng.uniform(0.8, 1.6)
+        macizo(m, p, e)
         mata(m, p, (e, e, e * 1.1), 7, 1.1)
         if i % 3 == 0:
             for j in range(4):
                 ramo(m, p + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.6, 0.6), e * 0.9)), (0, -0.5, 1), 0.8, mat=FLORES)
+    dados = m.rng.getstate()
+    m.rng.seed(1906)
+    for a in (0.45, 1.05, 2.1, 2.7):  # (the hero view: palms in the garden behind the pool)
+        palmera(m, E(a, 1.5, 0.0), m.rng.uniform(3.6, 5.0))
+    m.rng.setstate(dados)
     # the Mini Comandante: threads of living water from the membrane's foot down to the lake, braided like a trunk
-    # (the front view: a fan of white and blue streaks, some 2 m wide under the apple and 7 m where it lands)
+    # (the front view draws a fan that widens all the way down; the hero view, which rules, a column that only opens
+    # where it lands: until round 30 it spread to 7 m, now to some 5)
     alto = V_PIE.z - 0.2
-    ancho = lambda t: 1.1 + 2.0 * t + 4.4 * t ** 2.2
+    ancho = lambda t: 1.3 + 1.0 * t + 2.9 * t ** 2.6
     centro = lambda t: Vector((AGUA_EJE[0], V_PIE.y + (AGUA_EJE[1] - V_PIE.y) * t, za + (alto - za) * (1 - t)))
     orilla = [E(2.5, 0.96, za + 0.03), Vector((-17, -13, 0.7)), Vector((-13, -3, 0.75)), Vector((-5, 6, 0.8)), Vector((3, 13, 0.85))]
     for q in range(len(orilla) - 1):  # the stream that feeds it, from under the hall (the hero view)

@@ -17,6 +17,7 @@ const ESCENAS: Readonly<Record<string, { readonly archivo: string; readonly usa:
   isla: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(ZONA/ },
   polo: { archivo: "src/polo.ts", usa: /new ProteccionEscena\("polo"/ },
   lengai: { archivo: "src/lengai.ts", usa: /new ProteccionEscena\("lengai"/ },
+  "sab-map": { archivo: "src/sabana.ts", usa: /new ProteccionEscena\("sab-map"/ },
   fondo: { archivo: "src/fondo-hadal.ts", usa: /new TormentaPantalla\(s, barreraDe\("fondo"\)\.tormenta/ },
 };
 const leer = (f: string): string => readFileSync(f, "utf8") as string;

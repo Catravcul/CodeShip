@@ -670,6 +670,27 @@ def mensulas(m, k, R, z, n=8, grueso=0.6):
             rama(m, b, [grueso * (0.66 - 0.08 * j) for j in range(5)], 6, FICUS, m.var(TRONCO, 0.08))
 
 
+def cuenco(m, k, R, z, g=1.7, hondo=5.2, n=48, nr=7, radios=16):
+    """(The hero view and the one from below) a tree's lowest deck sits in a dish of gilded wood: the trunk opens into it
+    like the cup of a flower, and from below it is a wheel, gold ribs down it and gold rings round it."""
+    eje, c = eje_de(k), Vector((*ARBOLES[k]["c"], 0))
+    r0 = perfil(ARBOLES[k]["r"], z - g - hondo) * 0.8  # (sunk into the trunk's braid)
+
+    def P(q, a, e=0.0):
+        """A point of the dish: q from the trunk (0) to under the rim (1), e metres out from its skin."""
+        zz = z - g - 0.6 - (hondo - 0.6) * (1 - q) ** 1.6
+        o = eje(zz).lerp(c, q)
+        return Vector((o.x, o.y, zz)) + polar(r0 + (R - 0.7 - r0) * q + e, a)
+
+    vs = [P(j / nr, TAU * i / n) for j in range(nr + 1) for i in range(n)] + [c + polar(R - 0.3, TAU * i / n, z - g) for i in range(n)]
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(nr + 1) for i in range(n)]
+    m.add(vs, fs, ORO, (1.0, 0.6, 0.15), liso=True, fija=True, nivel=(0, 1, 2))  # (pale: it lives in its own shade)
+    for i in range(radios):
+        nivelar(m, (0, 1), tubo, [P(j / 8, TAU * (i + 0.5) / radios, 0.05) for j in range(9)], lambda t_: 0.3 - 0.08 * t_, ORO, 5, False, (1.0, 0.8, 0.34))
+    for q in (0.24, 0.46, 0.68, 0.9):
+        nivelar(m, (0, 1), tubo, [P(q, TAU * i / 40, 0.05) for i in range(40)], 0.2, ORO, 5, True, (1.0, 0.8, 0.34))
+
+
 def g_lobulo(k):
     def g(m):
         c, (R0, R1) = ARBOLES[k]["c"], LOBULOS[k]
@@ -727,6 +748,7 @@ def g_lobulo(k):
                     pa, pb = cv + polar(R1 - 0.5, a, z), cv + polar(R1 - 0.5, b, z)
                     barra(m, pa, pa + Z * (N1 - N0 - 1.0), redondo(0.14, 6), ORO, ORO_C, testa=False)
         mensulas(m, k, R0, N0)
+        cuenco(m, k, R0, N0)
         mensulas(m, k, R1, N1, 6)
         if k in INVERNADEROS:  # its greenhouse, on a deck of its own towards the hall
             ci, Ri, rd, _, hd = INVERNADEROS[k]

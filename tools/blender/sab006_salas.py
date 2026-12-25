@@ -609,6 +609,12 @@ def cargar(m, tipo, w, d, z, alto, x=0.0, y=0.0):
             xi = x - w / 2 + w * (i + 0.5) / n
             bloque(m, (xi, y, z + 0.02), (w / n - 0.08, d * 0.85, 0.04), ACERO, ACERO_M)
             bloque(m, (xi, y, z + 0.09), (w / n - 0.16, d * 0.6, 0.1), COLOR, m.var((0.85, 0.3, 0.28), 0.12))
+    elif tipo == "lechugas":  # (S08-A: a rack full of green heads, each in its crate)
+        n = max(1, round(w / 0.4))
+        for i in range(n):
+            xi = x - w / 2 + w * (i + 0.5) / n
+            bloque(m, (xi, y, z + 0.07), (w / n - 0.05, d * 0.85, 0.14), COLOR, (0.72, 0.82, 0.42))
+            bola(m, (xi, y - d * 0.1, z + 0.2), (0.15, 0.11), 6, 4, mat=COLOR, col=m.var((0.42, 0.72, 0.14), 0.1))
     elif tipo == "plantas":
         n = max(1, round(w / 0.45))
         for i in range(n):
@@ -756,10 +762,11 @@ def pantalla(m, w=3.6, h=1.3, z=1.1, x=0.0, y=0.0, dibujo="chef"):
     elif dibujo == "onda":
         for i in range(8):
             L(-0.1 + 0.03 * i, 0.5 + 0.12 * math.sin(i * 0.9), 0.02, 0.2 + 0.1 * math.cos(i * 1.7))
-    elif dibujo == "hoja":
-        L(0.0, 0.52, 0.05, 0.45)
-        L(-0.05, 0.6, 0.06, 0.1)
-        L(0.05, 0.48, 0.06, 0.1)
+    elif dibujo == "hoja":  # (S08-A: a leaf, its two halves either side of the midrib, on its stalk)
+        for cz, a in ((0.36, 0.03), (0.43, 0.07), (0.5, 0.1), (0.57, 0.11), (0.64, 0.09), (0.71, 0.06), (0.78, 0.025)):
+            for s in (-1, 1):
+                L(s * (a / 4 + 0.004), cz, a / 2 - 0.004, 0.055)
+        L(0.0, 0.26, 0.012, 0.12)
 
 
 def media_luna(m, w, d, h=0.9, col=ACERO_C, n=12):
@@ -2013,13 +2020,13 @@ def invernadero(m):
         bancal(m, 1.8, 1.7, 0.0, True)
     with m.con(W(90)):
         consola(m, -2.2, 0.0, 0.6, 1.15)
-        banco(m, 0.1, 3.0, (("monitor", -0.9), ("planta", 1.1)))
+        banco(m, 0.1, 3.0, ())  # (the elevation: nothing on it but its great screen, standing at its back)
         jardinera(m, 2.2, 0.9, 0.0, 0.7)
     with m.con(P(90, RS - 0.4)):
-        pantalla(m, 2.6, 0.8, 1.42, 0.1, 0.0, "hoja")
+        pantalla(m, 2.6, 0.9, 1.0, 0.1, 0.0, "hoja")
     with m.con(W(60)):
         maceta(m, -2.3)
-        estante(m, 2.2, 1.6, 0.55, 3, "plantas", 0.0)
+        estante(m, 2.2, 1.6, 0.55, 3, "lechugas", 0.0)
         maceta(m, 2.2)
     # B: beds under their lights, a pot and a rack
     with m.con(W(30)):

@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 28 vueltas)
+## Exterior (`tools/blender/sab006.py`, 29 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -58,6 +58,9 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   de delante van altos por el frente y los lados (vuelta 28, `cae = -0.15` donde `sin(a) < 0.3`): la copa queda
   despegada de su terraza alta y se ven el tronco, las ramas que la llevan y la cúpula pequeña, como en la principal
   y la frontal; por detrás siguen colgando.
+- Bajo la terraza baja de cada árbol hay un cuenco de madera dorada (vuelta 29, `cuenco`): el tronco se abre hacia
+  él, y por debajo es una rueda de dieciséis radios y cuatro aros, como en la principal y la inferior. Tapa los
+  radios rectos de la losa y el arranque de las ménsulas. Solo en N0: bajo N1 está el piso de las salas.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -74,7 +77,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 20 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 21 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -131,6 +134,8 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
   comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
   dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 21: en el muro A del invernadero la pantalla grande va de pie sobre su mueble, con una hoja dibujada, y el
+  estante se llena de lechugas en sus cajas (`cargar`, carga «lechugas»), como en el alzado.
 - Vuelta 20: los canteros del invernadero van entre 4,75 y 7,7 m del centro (la planta los pone entre 4,8 y 7,9);
   llegaban a 8,4 m y detrás no cabía un cuerpo, así que el pasillo junto al muro no se podía andar (aviso de la
   revisión de la décima tanda: solo se alcanzaba el 81 % del suelo libre). Con un cuerpo de 0,35 m se llega ahora al

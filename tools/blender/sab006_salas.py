@@ -1181,7 +1181,21 @@ def monitor(m, x, y=0.0, z=0.9, w=0.6):
     bloque(m, (x, y + 0.07, z + 0.3), (w - 0.07, 0.012, 0.35), PANTALLA, (0, 0, 0))
 
 
-COSAS = dict(fregadero=fregadero, placa=placa, tabla=tabla, olla=olla, utensilios=utensilios, cuenco=cuenco, microscopio=microscopio, analizador=analizador, centrifuga=centrifuga,
+def pantallon(m, x, y=0.0, z=0.9):
+    """A bench's great screen, leaning back on its foot (S05-B's iso views)."""
+    bloque(m, (x, y + 0.12, z + 0.03), (0.5, 0.3, 0.06), ACERO, ACERO_O)
+    with m.con(Matrix.Translation((x, y + 0.12, z + 0.06)) @ Matrix.Rotation(-0.3, 4, "X")):
+        bloque(m, (0, 0, 0.36), (1.05, 0.06, 0.72), ACERO, ACERO_M)
+        bloque(m, (0, -0.035, 0.36), (0.95, 0.012, 0.62), PANTALLA, (0, 0, 0))
+
+
+def pantallon_v(m, x, y=0.0, z=0.9):
+    """The same, turned to the room's middle."""
+    with m.con(Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.pi, 4, "Z")):
+        pantallon(m, 0.0, 0.0, z)
+
+
+COSAS = dict(pantallon=pantallon, pantallon_v=pantallon_v, fregadero=fregadero, placa=placa, tabla=tabla, olla=olla, utensilios=utensilios, cuenco=cuenco, microscopio=microscopio, analizador=analizador, centrifuga=centrifuga,
              matraz=matraz, monitor=monitor, rebanadora=rebanadora, balanza=balanza)
 
 
@@ -1315,10 +1329,11 @@ def laboratorio(m):
         banco(m, -0.1, 2.5, (("fregadero", -0.8), ("fregadero", 0.0), ("fregadero", 0.8)))
         armario(m, 1.9, 0.0, 1.1, 1.3)
     # the four curved benches round the tree, each with its screens and tools
-    isla(m, 135, 5.5, 27, 1.25, (("monitor", -0.5), ("microscopio", 0.1), ("tabla", 0.7)))
-    isla(m, 45, 5.5, 27, 1.25, (("microscopio", -0.6), ("monitor", 0.0), ("matraz", 0.6)))
-    isla(m, 225, 5.5, 27, 1.25, (("tabla", -0.6), ("monitor", 0.0), ("matraz", 0.6)))
-    isla(m, 315, 5.5, 27, 1.25, (("matraz", -0.7), ("microscopio", -0.2), ("monitor", 0.5)))
+    # (the iso views: their ends eased, a great leaning screen on each)
+    isla(m, 135, 5.5, 24, 1.25, (("pantallon_v", -0.45), ("microscopio", 0.3), ("tabla", 0.8)), redonda=True)
+    isla(m, 45, 5.5, 24, 1.25, (("microscopio", -0.75), ("pantallon_v", 0.0), ("matraz", 0.75)), redonda=True)
+    isla(m, 225, 5.5, 24, 1.25, (("tabla", -0.75), ("pantallon", 0.0), ("matraz", 0.75)), redonda=True)
+    isla(m, 315, 5.5, 24, 1.25, (("matraz", -0.8), ("microscopio", -0.35), ("pantallon", 0.45)), redonda=True)
 
 
 # ── S06 «Cámara frigorífica», «Conservación» and «Almacén general» ───────────────────────────────────────────────────
@@ -1501,6 +1516,28 @@ def arcon_congelador(m, x, y=0.0, w=1.4):
     raya(m, (x, y - 0.41, 0.5), w * 0.4)
 
 
+def vitrina_curva(m, a, r, ancho, fondo_, luz, h=1.32, n=3):
+    """A cold case bent round the room's middle, chest high (S06-B): steel, its ends eased, n lit windows on either face
+    and as many panes in its top."""
+    r0, r1 = r - fondo_ / 2, r + fondo_ / 2
+    for b in (a - ancho, a + ancho):
+        q = polar(r, G(b))
+        with m.con(Matrix.Translation((q.x, q.y, 0)) @ Matrix.Rotation(G(b), 4, "Z") @ Matrix.Diagonal((1, 0.42, 1, 1))):
+            cilindro(m, (0, 0, 0.0), fondo_ / 2 - 0.05, 0.1, ACERO, ACERO_O, 12)
+            cilindro(m, (0, 0, 0.1), fondo_ / 2, h - 0.1, ACERO, ACERO_C, 12)
+            cilindro(m, (0, 0, h), fondo_ / 2 + 0.04, 0.06, ACERO, ACERO_M, 12)
+    sector(m, r0 + 0.05, r1 - 0.05, a - ancho, a + ancho, 0.0, 0.1, ACERO, ACERO_O)
+    sector(m, r0, r1, a - ancho, a + ancho, 0.1, h, ACERO, ACERO_C)
+    sector(m, r0 - 0.04, r1 + 0.04, a - ancho, a + ancho, h, h + 0.06, ACERO, ACERO_M)
+    paso = 2 * ancho / n
+    for i in range(n):
+        b0, b1 = a - ancho + paso * i + 1.6, a - ancho + paso * (i + 1) - 1.6
+        for ra, rb in ((r1, r1 + 0.02), (r0 - 0.02, r0)):
+            sector(m, ra, rb, b0, b1, 0.5, h - 0.14, COLOR, luz, 3)
+            sector(m, ra - 0.005, rb + 0.005, b0 + 0.6, b1 - 0.6, 0.3, 0.36, CIAN, (1, 1, 1), 2)
+        sector(m, r0 + 0.16, r1 - 0.16, b0, b1, h + 0.06, h + 0.075, COLOR, tuple(0.5 + 0.5 * c for c in luz), 3)
+
+
 def conservacion(m):
     # A: a console and three tanks; a cold cabinet between a tank and two racks; a dryer, a glass cabinet and a kiosk
     with m.con(W(120)):
@@ -1554,10 +1591,10 @@ def conservacion(m):
         estante(m, 1.2, 1.2, 0.55, 3, "botes", 1.0)
         armario(m, 2.2, 0.0, 0.7, 1.5)
     # the four curved counters round the tree, their screens and sealers
-    mostrador(m, 135, 5.35, 27, 1.1, ((1.0, 0.6, 0.12), AMARILLO, (1.0, 0.6, 0.12)))  # the plan: glass-topped by A, screens by C
-    mostrador(m, 45, 5.35, 27, 1.1, (AMARILLO, (1.0, 0.6, 0.12), AMARILLO))
-    isla(m, 225, 5.35, 27, 1.1, (("monitor", -0.6), ("analizador", 0.1), ("monitor", 0.7)))
-    isla(m, 315, 5.35, 27, 1.1, (("monitor", -0.7), ("analizador", -0.1), ("monitor", 0.6)))
+    # (the plan and the iso views draw them chest high, cold cases of steel and glass: amber by A, blue by C; until round
+    # 17 they were low counters)
+    for a, luz in ((135, (1.0, 0.72, 0.28)), (45, (1.0, 0.72, 0.28)), (225, (0.4, 0.68, 1.0)), (315, (0.4, 0.68, 1.0))):
+        vitrina_curva(m, a, 5.1, 23, 1.3, luz)
     for a in (226, 314):  # the plan's banks of three cold boxes, off the wall
         with m.con(P(a, 8.95)):
             for i in (-1, 0, 1):
@@ -1809,7 +1846,7 @@ def comedor(m):
 
 def mostrador(m, a, r=5.0, ancho=27.0, fondo_=1.4, cols=(ROJO, AMARILLO, ROJO)):
     """A curved display counter round the tree: produce under a glass canopy, a kiosk at its end."""
-    isla(m, a, r, ancho, fondo_, tuple(("cubeta", -0.7 + 1.1 * i / max(1, len(cols) - 1), c) for i, c in enumerate(cols)) + (("monitor", 0.95),))
+    isla(m, a, r, ancho, fondo_, tuple(("cubeta", -0.7 + 1.1 * i / max(1, len(cols) - 1), c) for i, c in enumerate(cols)) + (("monitor", 0.95),), redonda=True)  # (its ends eased: the iso views)
     r, fondo_ = isla_medidas(r, fondo_)
     sector(m, r - fondo_ / 2 + 0.1, r + fondo_ / 2 - 0.1, a - ancho * 0.85, a + ancho * 0.55, 1.5, 1.52, VITRINA, (1, 1, 1))
     for b in (a - ancho * 0.85, a - ancho * 0.15, a + ancho * 0.55):
@@ -1876,10 +1913,10 @@ def distribucion(m):
         expositor(m, -0.8, 2.6, (AMARILLO, AMARILLO))
         consola(m, 1.0, 0.0, 0.5)
         estante(m, 1.2, 1.6, 0.55, 3, "doradas", 2.0)
-    mostrador(m, 135, 5.45, 28, 1.2, (AMARILLO, AMARILLO, ROJO))
-    mostrador(m, 45, 5.45, 28, 1.2, (AMARILLO, ROJO, AMARILLO))
-    mostrador(m, 225, 5.45, 28, 1.2, (ROJO, ROJO, ROJO))
-    mostrador(m, 315, 5.45, 28, 1.2, (ROJO, AMARILLO, VERDE))
+    mostrador(m, 135, 5.45, 26, 1.2, (AMARILLO, AMARILLO, ROJO))
+    mostrador(m, 45, 5.45, 26, 1.2, (AMARILLO, ROJO, AMARILLO))
+    mostrador(m, 225, 5.45, 26, 1.2, (ROJO, ROJO, ROJO))
+    mostrador(m, 315, 5.45, 26, 1.2, (ROJO, AMARILLO, VERDE))
 
 
 # ── S08-A «Invernadero complementario» ───────────────────────────────────────────────────────────────────────────────

@@ -71,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 17 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 18 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -128,6 +128,11 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
   comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
   dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 18: los cuatro muebles curvos de conservación son vitrinas frías a la altura del pecho (`vitrina_curva`: acero,
+  extremos romos, tres ventanas encendidas por cara y tres cristales arriba; ámbar junto al muro A y azul junto al C),
+  como en la planta y las isométricas; hasta la vuelta 17 eran mostradores bajos. Las islas del laboratorio llevan los
+  extremos romos y una pantalla grande inclinada cada una (`pantallon`, vuelta al centro en las dos del fondo), y los
+  mostradores de distribución, los extremos romos.
 - Vuelta 17: las islas de la cocina nocturna son las de su planta (una larga de 116° tras la columna y dos de 70°
   delante, de 2,1 m de fondo, con los extremos romos, banda de oro y bandejas anchas de comida) y su columna, de oro más
   claro con las estrías brillantes; las islas de preparación llevan también los extremos romos (`isla(..., redonda=True)`).

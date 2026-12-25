@@ -1,0 +1,191 @@
+# La Sabana del Santuario 01 (SAB-MAP-001)
+
+> Berón, 2026-12-25: «ya tenemos diseño para la sabana, reemplazará el que teníamos más antiguo, de ese modo conservamos
+> el último que ya tiene edificios y el dragón […] esta sabana se está diseñando para optimizar, siendo que los edificios
+> son tan pesados se colocan separados entre sí y el nuevo edificio de estudio se ha diseñado para poder ofrecer más
+> realismo para las simulaciones, a cambio el interior no se renderiza desde fuera y el exterior no se renderiza desde
+> dentro […] debe haber una puerta para entrar en el edificio y una salida además del mapa».
+
+El diseño es el dossier **SAB-MAP-001 V1.0** de Berón (carpeta `sabana-modelo-3d`, láminas 05 a 13): un mapa nuestro de
+8 × 8 km, no un lugar real. En el mapa del mundo es el escenario `sabana` («La Sabana (Santuario 01)»), que antes abría
+la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y el dragón) sigue igual.
+
+## Qué hay
+
+- **Relieve** (lámina 07): las mesetas escalonadas del noroeste, la cordillera del noreste con su valle colgado, el
+  valle central, las colinas del borde y seis kopjes.
+- **Agua** (lámina 10): el lago central, el río principal que le llega por el oeste, el desagüe del sur, la cascada que
+  salta del valle colgado y su río hasta el lago, los humedales del este con su arroyo y cinco charcas de temporada.
+- **Sectores** (lámina 09): 64 de 1 km (A1 a H8), con subceldas de 250 m.
+- **Emplazamientos** (lámina 11): un claro llano para cada edificio-árbol (SAB-001 a SAB-008 y BIO-001), lejos unos de
+  otros. Donde la lámina 06 da otro sitio (SAB-003, BIO-001) se guarda como alternativa, sin decidir: en el juego, una
+  banderola clara.
+- **Flora**: unos 20 000 árboles de siete tipos según la zona (acacia de copa plana, sicómoro de ribera, palmera
+  datilera silvestre, baobab, euforbia candelabro, árbol del bosque de montaña y matorral), a escala ×2 como todo lo
+  vivo, cada especie real con su fuente (`domain/flora.ts`).
+- **Dos estaciones** (la seca y las lluvias: el verde, el nivel del agua, las charcas, las nubes y la altura del sol) y
+  el día completo, con el sol real de 2,3° S. La latitud es hipótesis nuestra: el diseño no la fija.
+- **SAB-002**, la variación nueva del edificio de estudio, en su sector D2.
+
+## Cómo está hecho (para rendir)
+
+| Pieza | Dónde | Idea |
+| --- | --- | --- |
+| Datos del diseño | `modules/sabana/data/sab-map.ts` | Sectores, estaciones, emplazamientos y hábitats; todo «nuestro» |
+| Relieve y agua | `modules/sabana/domain/relieve.ts`, `hidro.ts`, `ruido.ts` | Una función pura `altura(x, z)`; el agua talla sus cauces y da su nivel |
+| Horneado | `domain/horneado.ts`, `tools/sabana/hornear.ts` | El relieve se evalúa una vez y se guarda en `public/modelos/sabana-relieve.bin.gz` (2,1 MB): alturas finas de los 8 km (3,9 m), alturas lejanas hasta 16 km y cuatro máscaras (humedad, arbolado, suelo desnudo, roca) |
+| Terreno | `adapters/three/sabana-terreno.ts` | Siete anillos de detalle alrededor de la cámara que leen la altura de una textura; el suelo que se pisa lee los mismos datos, así que coincide con lo que se ve |
+| Agua | `adapters/three/sabana-agua.ts` | Una sola malla; la profundidad sale de la textura de alturas |
+| Cielo | `adapters/three/sabana-cielo.ts` | Bóveda con el sol, la calima y las nubes; `DayNight` pone la luz, las estrellas y la luna |
+| Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; mallas cerca (un dibujo por especie), siluetas de punto lejos (un dibujo para todas), hierba que acompaña a la cámara y sombra de cada copa en una textura |
+| Edificios | `domain/edificios.ts`, `adapters/three/sabana-hitos.ts` | El plano y las puertas de SAB-002 en su sitio; hitos en los sitios reservados |
+| Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
+| Detalle | `adapters/three/sabana-detalle.ts` | Carrizos en las orillas (una malla por cuerpo de agua), bruma en la cascada y el dibujo de las rocas |
+| Rocas | `domain/rocas.ts` | Los bloques de los kopjes y el pedregal al pie de los cantiles: de la misma lista sale lo que se dibuja y lo que se pisa |
+| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada al abrir en unos 50 ms: el agua de todo el año y la de las lluvias, aparte) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
+| Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
+
+**Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
+archivo quedó viejo):
+
+```
+REPO="$(pwd -W)" node --no-warnings --experimental-transform-types --import "file:///$REPO/tools/pruebas-sin-npm/reg.mjs" tools/sabana/hornear.ts
+```
+
+`tools/sabana/vista.ts` saca un plano desde arriba (relieve o máscaras) para comparar con las láminas sin abrir el juego.
+
+En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árboles en malla hasta 300 m en vez de 520,
+20 000 matas de hierba en vez de 70 000).
+
+## SAB-002 y la regla de los edificios
+
+- Su exterior (tres niveles de detalle, 4 + 5,5 MB) solo se trae al acercarse a menos de 1 500 m (el radio medio de la
+  lámina 09); hasta entonces se ve su bulto de tres árboles.
+- Se anda por sus rampas y terrazas con el plano de la escuela, puesto en su sitio (`PLANO_SAB002`).
+- **Puertas** (`PUERTAS_SAB002`): la principal, en el suelo al sur (el aro naranja), y una alrededor de cada sala cerrada,
+  en su terraza. El botón naranja dice «Entrar»; dentro, «Salir» devuelve a donde se entró, o a la puerta principal si
+  se llegó por el Mapa.
+- Cada sala (química, física, biología, biblioteca, observatorio) es una escena aparte (`escena-interior.ts`): dentro no
+  se dibuja nada del exterior y fuera no se dibuja nada de dentro. En el Mapa están en «Interiores».
+- Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
+  allí, marcar `hecho` en `EMPLAZAMIENTOS` y sus puertas en `domain/edificios.ts`.
+
+## Rocas, orillas mojadas y sombras de nube (tercera tanda)
+
+- **Rocas que se pisan.** Un bloque bajo se sube de un paso (hasta 45 cm, como cualquier escalón), uno alto la detiene
+  como un talud y desde el aire se posa encima; los animales los rodean. Lo que estorba de cada bloque es un elipsoide
+  un poco por dentro de su dibujo. El **pedregal** sale del propio relieve: de cada pared de verdad (pendiente mayor de
+  0,7) baja ladera abajo hasta donde afloja y deja ahí de una a tres piedras, casi todas pequeñas y alguna como una
+  choza. Unas 1 300 en todo el mapa, dentro de la barrera, fuera del agua y de los claros de los edificios.
+- **Orillas mojadas.** El suelo que queda bajo el nivel del agua de al lado, o hasta medio metro por encima, es más
+  oscuro y barroso. La franja la dibuja la altura del propio suelo (ancha en una orilla llana, un hilo en un talud) y
+  se mueve sola con la estación: en la seca el lago baja y deja su cerco de barro; una charca seca no moja nada.
+- **Sombras de las nubes.** Las nubes son una sola capa a 1 000 m sobre el suelo, la misma para el cielo y para el
+  suelo: al andar pasan por encima, y su sombra cae donde toca según el sol. Se apagan con el sol bajo y de noche.
+  Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie) y, desde la cuarta tanda, todo lo
+  que hay encima: rocas, termiteros, troncos, carrizos, animales y el edificio (`conNubes`, cada cosa entera, leída
+  donde está). Los materiales de los animales son de la librería y los comparten las demás escenas: aquí llevan copias.
+- **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`), ni junto al padre que anda fuera, esté donde
+  esté de su vuelta: el kopje del centro es el de los leones, y el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
+
+## Termiteros, troncos caídos y hierba por zonas (cuarta tanda)
+
+- **Termiteros** (`sabana/domain/sueltos.ts`). El dossier los pide en los hábitats FAU-014 a 020 (aves, reptiles,
+  insectos y facóqueros). Talla real al doble, como todo lo vivo: los de *Macrotermes michaelseni* miden unos 2,1 m
+  de alto y 2,4 m de base, un cono con una aguja gruesa encima (según PubMed: R. Soc. Open Sci. 2020,
+  [doi:10.1098/rsos.191332](https://doi.org/10.1098/rsos.191332)). Uno como mucho en cada cuadro de 200 m de pasto
+  seco y llano, así guardan sus distancias; unos 1 000 en el mapa. Son menos que los reales (de 1 a 4 por hectárea,
+  Pomeroy 1977): nuestro, por rendimiento. Se sube por su falda y la aguja es una pared; desde el aire se posa encima.
+  El costado de la aguja es un escalón de verdad (más alto que su paso en el termitero más pequeño), así que la para
+  por despacio que llegue. Toda su base cabe donde está: ningún árbol sale de ella ni toca el agua.
+- **Troncos caídos.** Los elefantes matan cerca del 6 % de los árboles adultos del Serengeti al año (Morrison, Holdo y
+  Anderson 2016). Aquí hay un tronco en el suelo por cada 12 árboles en pie de los que tienen tronco (acacia, higuera,
+  árbol de montaña y palmera): unos 900, junto a uno de su especie, con su grosor, de hasta 12 m, sin cruzar otro
+  tronco (por fino que sea), un termitero ni el agua. Uno fino se salta de un paso; uno grueso se rodea: su flanco
+  también es un escalón. Se afina hacia su cabo (`TRONCO_CAIDO.anillos`), y lo que se pisa se afina igual.
+- **Donde no hay nada suelto** (`despejado`): los claros de los edificios, donde ella aparece al abrir la sabana
+  (`LLEGADA`) y 30 m alrededor de donde se sienta cada familia.
+- **La hierba no los atraviesa** y a su pie la tierra está desnuda. El sombreador lo lee de una rejilla de cuadros de
+  16 m (`rejillaSueltos`): cada cuadro lleva el termitero o el tronco que lo pisa.
+- **La cámara no se mete dentro** de un termitero, un tronco grueso o un bloque: se acerca a ella por su línea hasta
+  quedar fuera (`camaraFuera`). No se sube a su cima, que haría saltar la vista.
+- **Hierba por zonas** (`HIERBA` en `sabana/domain/flora.ts`). Tres clases, como en las llanuras del Serengeti
+  (Watson y Kerfoot 1964): rasos de hierba corta, pastada hasta quedar en césped (10 cm reales); pasto medio (hasta
+  60 cm); y manchas de hierba larga de *Pennisetum* y *Themeda* que tras las lluvias llegan a 1,2 m y en la seca
+  quedan más bajas. En el juego, al doble. Dónde cae cada zona es nuestro: un ruido lento, más corta en suelo seco
+  y desnudo. De lejos se leen por el color: la larga seca tira a paja rojiza, el raso es más pálido. En el claro
+  de un edificio ya puesto la hierba es siempre corta: el aro de su puerta está en el suelo.
+- **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620): texturas del suelo
+  unos 800, siembra 300, carrizos 350 (antes 630: se pregunta por la orilla verdadera lo último), agua 200, orillas
+  mojadas 250, rocas 95 y termiteros con troncos 140. Lo más caro que queda son las normales del suelo.
+
+## Fauna y hábitats
+
+> Berón, 2026-12-25: «además del mapa que permite movimiento directo a muchos lugares del mapa y el mapa de fauna».
+
+La lámina 04 del dossier («Hábitats y corredores», provisional) reparte el mapa: leones junto a las mesetas, elefantes
+al norte, jirafas en el arbolado del centro-este, cebras al oeste, ñus y búfalos en el centro, hienas al suroeste y
+cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sitio sobre el relieve de verdad:
+
+| Código | Especie | Dónde |
+| --- | --- | --- |
+| FAU-001 | León | El pie sur del kopje del centro (D3) |
+| FAU-002 | Elefante africano | La orilla de la charca de la llanura (E3); el macho da la vuelta a la charca |
+| FAU-003 | Hipopótamo | Una poza de la orilla este del lago, con agua todo el año (E5) |
+| FAU-004 | Ñu azul | La pradera al sur del lago (E7) |
+| FAU-005 | Cebra de llanura | La pradera del oeste (C6) |
+| FAU-006 | Hiena manchada | La madriguera del suroeste (B7) |
+| FAU-007 | Cocodrilo del Nilo | La orilla de los humedales del sur (G6) |
+| FAU-008 | Jirafa masái | El bosque de acacias al este del lago (F5); el macho ronda alrededor |
+| FAU-010 | Búfalo cafre | La hierba alta del suroeste del lago (D6) |
+| FAU-011 | Guepardo | El llano abierto del sureste (E7) |
+| FAU-013 | Gacela de Thomson | La hierba corta del sur (D7) |
+
+- Las familias son las de la sabana recreada (`lengai/domain/hogares.ts`), nunca copias; los cocodrilos llevan la suya.
+  Una familia por especie, como allí. Los sitios son nuestros: el dossier no fija posiciones.
+- Las pruebas (`habitats.test.ts`) guardan que cada hogar esté dentro de la barrera, a más de 250 m del claro de
+  cualquier edificio, en suelo donde su especie puede estar en las dos estaciones (el hipopótamo, con metro y medio de
+  agua en la seca), los cazadores a más de 400 m de sus presas y las jirafas entre acacias.
+- Cada familia se dibuja al acercarse (de 360 m una gacela a 1 200 m un elefante; menos en móvil) y se suelta al
+  alejarse. Los animales rodean los troncos y no entran en el agua, en los cantiles ni en los claros de los edificios.
+- En el juego: botón y ventana de **Fauna** (quién está dónde, «Ir» y «Seguir») y la categoría «Fauna» del Mapa. Los
+  tratos con las personas son los de la sabana del Serengeti (la elefanta con su cría avisa y carga); el aviso sale en
+  la línea de estado.
+- Mientras **sigue** a un animal, ninguno la toma en cuenta: va a su lado sin dar un paso, y una gacela seguida huiría
+  de ella sin fin. En cuanto se mueve, deja de seguirlo y vuelven a tratarla. Ninguno sale de la barrera, y al cambiar
+  de estación el que queda donde su especie no puede estar (el agua subió o bajó) sale de ahí.
+- **Faltan** (sin ficha en la librería de morfología): rinocerontes (FAU-009), leopardos (012), babuinos (014), aves
+  (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y
+  avestruces (022). La guarda de fauna no deja poner un animal sin forma ni conducta.
+
+## Barrera
+
+La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de esquinas redondas de 3,76 km de medio lado
+(caben las esquinas del mapa) y un techo a 1 400 m para verlo entero volando.
+
+## Tandas
+
+1. **2026-12-25, primera**: relieve, agua, cielo, flora, SAB-002 y registro. Con una vuelta de realismo: nubes, sombra de
+   los árboles, follaje con claros y bordes rotos, agua turbia en los humedales y verde más natural en las lluvias.
+   Comprobado en vivo: salir nadando del lago, cruzar el río, el tronco del baobab como pared, la barrera, la puerta y
+   las salas; 30 fps en un portátil con gráfica integrada (Intel HD 620).
+
+2. **2026-12-25, segunda**: la fauna en sus hábitats con su ventana; bloques de granito en los kopjes, carrizos en los
+   humedales y en el lago, espuma y bruma al pie de la cascada, y el agua menos lechosa vista de lado. El Mapa ya no deja
+   a Doménica con un tronco delante de la cara.
+
+3. **2026-12-25, tercera**: rocas que se pisan y pedregal al pie de los cantiles, orillas mojadas que siguen a la
+   estación y sombras de las nubes sobre la llanura.
+
+4. **2026-12-25, cuarta**: termiteros y troncos caídos que se pisan o se rodean, hierba corta, media y larga por
+   zonas, y la sombra de las nubes sobre todo lo que hay en el suelo. Tiempo de apertura medido por partes.
+
+Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
+
+## Diferencias con el dossier
+
+- El dossier pedía modelar el terreno en Blender. Aquí el relieve es una función del juego horneada a un archivo: pesa
+  2 MB, se pisa exactamente lo que se ve y se retoca cambiando números. Los originales de Berón no se tocan.
+- Los 8 × 8 km, los radios de detalle y los emplazamientos son las hipótesis del dossier; se cambian en `sab-map.ts`.
+- La sabana del Serengeti (`s1-segunda-area.ts`) ya no se abre desde el mapa del mundo; su código y sus guardas siguen
+  ahí hasta que Berón diga si se retira del todo.

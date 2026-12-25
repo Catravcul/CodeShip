@@ -8,7 +8,7 @@ import { PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones
  * `protecciones.ts`: hecha (con su escena que la monta), sin borde abierto (un interior: su porqué) o, solo las que ya
  * esperaban, propuesta. Un escenario nuevo sin la suya hace fallar esta prueba.
  */
-const PROTECCION_DE: Readonly<Record<string, string>> = { santuario: "hielo", fotosfera: "sol", "polo-dragon": "polo" };
+const PROTECCION_DE: Readonly<Record<string, string>> = { santuario: "hielo", fotosfera: "sol", "polo-dragon": "polo", sabana: "sab-map" };
 
 /** Las que aún son propuesta (no crece: al hacerla, se borra de aquí). */
 const PROPUESTAS_ABIERTAS: ReadonlySet<string> = new Set(["espacio", "fotosfera"]);
@@ -16,7 +16,7 @@ const PROPUESTAS_ABIERTAS: ReadonlySet<string> = new Set(["espacio", "fotosfera"
 /** Dónde se monta cada protección hecha (el texto que lo prueba). */
 const MONTADA: Readonly<Record<string, { archivo: string; usa: RegExp }>> = {
   hielo: { archivo: "src/sanctuary-one.ts", usa: /ProteccionEscena|proteccion\("hielo"\)/ },
-  sabana: { archivo: "src/s1-segunda-area.ts", usa: /new ProteccionEscena\(/ },
+  "sab-map": { archivo: "src/sabana.ts", usa: /new ProteccionEscena\("sab-map"/ },
   selva: { archivo: "src/selva.ts", usa: /LIMITE_SELVA/ },
   polo: { archivo: "src/polo.ts", usa: /new ProteccionEscena\("polo"/ },
   lengai: { archivo: "src/lengai.ts", usa: /new ProteccionEscena\("lengai"/ },

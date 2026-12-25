@@ -4,6 +4,20 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
+
+- [x] SM1. Primera tanda: relieve horneado, agua, cielo con nubes, flora, estaciones, barrera, Mapa y registro en lugar de la del Serengeti.
+- [x] SM2. SAB-002 en su sector D2, con su puerta y sus cinco salas como escenas aparte.
+- [ ] SM3. Revisión de Berón del relieve y del agua contra las láminas 07 y 10 (formas, alturas, por dónde va cada río).
+- [x] SM4. Hábitats y fauna con su ventana de Fauna: las once especies que la librería tiene en detalle (FAU-001 a 008, 010, 011 y 013), una familia cada una.
+- [ ] SM4b. Las especies del dossier sin ficha: rinocerontes (FAU-009), leopardos (012), babuinos (014), aves (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y avestruces (022). Cada una, con `/species-sheet` y su hábitat en `sabana/domain/habitats.ts`.
+- [ ] SM4c. Revisión de Berón de dónde vive cada familia (la lámina 04 es provisional) y si quiere más de una familia por especie en un mapa tan grande (rebaños de ñus y cebras).
+- [ ] SM5. Los demás edificios-árbol en su emplazamiento (hoy un poste con banderola): cada uno, su entrada en `CATALOGO_EDIFICIOS` y sus puertas. Decidir los dos sitios en conflicto (SAB-003 y BIO-001: lámina 06 o lámina 11).
+- [ ] SM6. Más realismo. Hecho: bloques en los kopjes y pedregal al pie de los cantiles (se pisan), carrizos, espuma y bruma de la cascada, orillas mojadas, sombras de las nubes sobre el suelo y sobre todo lo que hay en él, termiteros, troncos caídos y hierba por zonas. Falta: árboles con más detalle de cerca y que los animales usen los termiteros (el guepardo, de atalaya).
+- [ ] SM6b. Abrir más deprisa: las normales del suelo se calculan al abrir (unos 0,8 s en un portátil); hacerlas en la gráfica o traerlas horneadas. Medir en un teléfono de verdad.
+- [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
+- [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
+
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.

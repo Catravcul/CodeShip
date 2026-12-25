@@ -220,7 +220,9 @@ export class Paseo {
     if (m.tercera) {
       const back = look.clone().multiplyScalar(-3.6);
       this.camera.position.copy(eye).add(back).add(new THREE.Vector3(0, 0.5, 0));
-      const floor = (this.terreno.sueloCamara ?? this.terreno.suelo)(this.camera.position.x, this.camera.position.z);
+      // Called on the terreno (not as a detached function): a class's `suelo` (the polo's TerrenoArboles) needs its `this`.
+      const { x: cx, z: cz } = this.camera.position;
+      const floor = this.terreno.sueloCamara ? this.terreno.sueloCamara(cx, cz) : this.terreno.suelo(cx, cz);
       if (floor !== undefined && this.camera.position.y < floor + 0.3) this.camera.position.y = floor + 0.3;
       this.camera.lookAt(eye);
     } else {

@@ -98,7 +98,11 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 - Cada familia se dibuja al acercarse (de 360 m una gacela a 1 200 m un elefante; menos en móvil) y se suelta al
   alejarse. Los animales rodean los troncos y no entran en el agua, en los cantiles ni en los claros de los edificios.
 - En el juego: botón y ventana de **Fauna** (quién está dónde, «Ir» y «Seguir») y la categoría «Fauna» del Mapa. Los
-  tratos con las personas son los de la sabana del Serengeti (la elefanta con su cría avisa y carga).
+  tratos con las personas son los de la sabana del Serengeti (la elefanta con su cría avisa y carga); el aviso sale en
+  la línea de estado.
+- Mientras **sigue** a un animal, ninguno la toma en cuenta: va a su lado sin dar un paso, y una gacela seguida huiría
+  de ella sin fin. En cuanto se mueve, deja de seguirlo y vuelven a tratarla. Ninguno sale de la barrera, y al cambiar
+  de estación el que queda donde su especie no puede estar (el agua subió o bajó) sale de ahí.
 - **Faltan** (sin ficha en la librería de morfología): rinocerontes (FAU-009), leopardos (012), babuinos (014), aves
   (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y
   avestruces (022). La guarda de fauna no deja poner un animal sin forma ni conducta.

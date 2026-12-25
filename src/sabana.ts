@@ -146,6 +146,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // She starts in the plain south of SAB-002, its three trees ahead and the mesas behind them.
   paseo.poner(SITIO_SAB002.x + 60, SITIO_SAB002.z + 330, Math.atan2(60, 330));
 
+  /** Inside the barrier (the rounded square of the dust storm). */
+  const enMapa = (px: number, pz: number): boolean => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
   // --- The fauna: a family of each kind at its habitat, drawn when she is near it (sabana-fauna.ts). ---
   const fauna = new FaunaSabana({
     say: (tx, s) => o.say(tx, s),
@@ -154,6 +156,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     agua: aguaEn,
     pend: (x, z) => pendienteEn(H, x, z),
     tronco: (x, z) => troncoEn(arb, x, z) >= 0,
+    dentro: enMapa,
     alcance: movil ? 380 : 600,
   });
   scene.add(fauna.root);
@@ -256,9 +259,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "hora:noche", label: "Ir a la noche", desc: "Las estrellas del ecuador", x: 0, z: 0, r: 1, cat: "Hora" },
   ];
 
-  /** Beside a point on dry, gentle ground inside the barrier, facing it. */
-  function ponerJunto(x: number, z: number, r: number): void {
-    const dentro = (px: number, pz: number) => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
+  /** Beside a point on dry, gentle ground inside the barrier, facing it; false if no such spot was found (she stays). */
+  function ponerJunto(x: number, z: number, r: number): boolean {
     // A corner sector's centre is past the barrier: nearer the middle of the map, step by step, until a spot is found.
     for (let k = 1; k > 0.3; k -= 0.03)
       for (const rr of [r, r * 0.6, r + 25, r + 60, r + 140])
@@ -268,12 +270,13 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           const px = x * k + Math.cos(a) * rr;
           const pz = z * k + Math.sin(a) * rr;
           // Not in the water, on a cliff or in a trunk, nor with a trunk right before her eyes.
-          if (!dentro(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || tapaVista(arb, px, pz, x, z, 18)) continue;
+          if (!enMapa(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || tapaVista(arb, px, pz, x, z, 18)) continue;
           paseo.y = suelo(px, pz);
           paseo.poner(px, pz, Math.atan2(-(x - px), -(z - pz)));
           paseo.pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(suelo(x, z) - paseo.y, Math.max(1, rr))));
-          return;
+          return true;
         }
+    return false;
   }
 
   // --- The rooms, each a scene apart: «Entrar» at a door or from the Mapa takes her in, «Salir» back out. Inside, only
@@ -341,7 +344,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       paseo.frame(dt, m);
       barrera(dt);
-      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, siguiendo.activo);
       o.camera.getWorldPosition(cam);
       luz.ambiente.copy(hemi.color).multiplyScalar(hemi.intensity);
       luz.sol.copy(sol.color).multiplyScalar(sol.intensity);
@@ -370,7 +373,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     linea: () =>
       dentro
         ? `${dentro.sala.edificio} · ${dentro.sala.nombre}${interior.cargada ? "" : " · cargando…"} · ${hhmm(hora)}`
-        : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}`,
+        : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS.slice(0, EMPLAZAMIENTOS.length),
       // Every closed room of the building (Ir: in it).
@@ -389,6 +392,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       const e = ESTACIONES_SABANA.find((q) => `estacion:${q.id}` === id);
       if (e) {
         aplicarEstacion(e);
+        fauna.inquietar();
         o.say(e.nombre, 3);
         return;
       }
@@ -447,7 +451,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       ella: () => ({ x: paseo.x, z: paseo.z }),
       ir: (id) => irAnimal(id),
       seguir: (id) => {
-        irAnimal(id);
+        // Only from beside it: with no spot found she stays where she was, following no one.
+        if (!irAnimal(id)) return;
         const a = fauna.lista().find((q) => q.id === id);
         if (a) siguiendo.empezar(`${nombreFauna(a.especie)}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
       },
@@ -492,15 +497,20 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     },
   };
   /** «Ir» from the Fauna window: to a home, or beside an animal at its kind's safe distance. */
-  function irAnimal(id: string): void {
-    if (id.startsWith("hogar:")) return api.ir(`fauna:${id.slice(6)}`);
+  function irAnimal(id: string): boolean {
+    if (id.startsWith("hogar:")) {
+      api.ir(`fauna:${id.slice(6)}`);
+      return false;
+    }
     const h = habitatDe(id.split(":")[0]!);
     const p = fauna.posDe(id);
-    if (!p || !h) return;
+    if (!p || !h) return false;
     salirDe();
     siguiendo.parar();
-    ponerJunto(p.x, p.z, h.vistaM);
+    const puesta = ponerJunto(p.x, p.z, h.vistaM);
+    if (!puesta) o.say("No hay sitio firme junto a ese animal ahora: prueba dentro de un rato", 5);
     antes = { x: paseo.x, z: paseo.z };
+    return puesta;
   }
   return api;
 }

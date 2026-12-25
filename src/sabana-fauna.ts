@@ -27,6 +27,8 @@ const h01 = (a: number, b: number): number => {
 interface Animal {
   /** `<kind>:0:<member>`, or `<kind>:padre:<k>` for the father away and his group. */
   readonly id: string;
+  /** Its own number, never reused: its dealings with her are kept by it, whoever else comes and goes. */
+  readonly n: number;
   /** Its group: the family at home, or the father's. */
   readonly grupo: string;
   readonly rol: string;
@@ -52,6 +54,8 @@ export interface MundoFauna {
   pend(x: number, z: number): number;
   /** A tree's trunk stands at this point: they go round it. */
   tronco(x: number, z: number): boolean;
+  /** Inside the barrier of the map: none leaves it. */
+  dentro(x: number, z: number): boolean;
   /** From how far a family of a 2.5 m animal is drawn, m (bigger kinds from farther, up to twice; smaller from nearer). */
   readonly alcance: number;
 }
@@ -71,6 +75,7 @@ export class FaunaSabana {
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
   private t = 0;
+  private cuenta = 0;
 
   constructor(private readonly o: MundoFauna) {
     this.root.name = "fauna-sabana";
@@ -78,7 +83,7 @@ export class FaunaSabana {
 
   /** Can its kind be at this point, this season? */
   puede(sp: string, x: number, z: number): boolean {
-    if (this.o.tronco(x, z)) return false;
+    if (!this.o.dentro(x, z) || this.o.tronco(x, z)) return false;
     const s = this.o.suelo(x, z);
     const w = this.o.agua(x, z);
     return puedeEstar(sp, { hondo: w === undefined ? undefined : w - s, pend: this.o.pend(x, z), claro: enClaro(x, z) });
@@ -88,6 +93,18 @@ export class FaunaSabana {
   private alcanceDe(especie: string): number {
     const l = morfologia(especie)?.largo.valor ?? 2.5;
     return this.o.alcance * Math.min(2, Math.max(0.6, l / 2.5));
+  }
+
+  /** Where the k-th of a father's group is now: the others follow him along the loop, or stand by him. */
+  private dePadre(fu: Fuera, k: number, largo: number): { fase: number; p: { x: number; z: number } } {
+    const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
+    const p0 = dondeFuera(fu, this.t / 60, fase);
+    return { fase, p: fu.modo === "cerca" ? { x: p0.x + k * largo * 0.8, z: p0.z + k * largo * 0.3 } : p0 };
+  }
+
+  /** The season changed (the water rose or fell): whoever is left where its kind cannot be moves on now. */
+  inquietar(): void {
+    for (const a of this.animales) a.espera = 0;
   }
 
   /** Draws the groups she is near and lets go of those she left behind (with slack, so that none flickers at the edge). */
@@ -105,7 +122,7 @@ export class FaunaSabana {
             h.miembros.forEach((mi, i) => {
               const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
               const p = sitioDe(h, i);
-              this.animales.push({ id: `${h.especie}:0:${i}`, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
+              this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
               this.root.add(f.root);
             }),
         },
@@ -119,11 +136,8 @@ export class FaunaSabana {
               [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].forEach((mi, k) => {
                 const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
                 const largo = m.largo.valor * FUERA * mi.escala;
-                // The others of his group follow him along the loop, or stand by him.
-                const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
-                const p0 = dondeFuera(fu, this.t / 60, fase);
-                const p = fu.modo === "cerca" ? { x: p0.x + k * largo * 0.8, z: p0.z + k * largo * 0.3 } : p0;
-                this.animales.push({ id: `${h.especie}:padre:${k}`, grupo: `${h.especie}:padre`, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });
+                const { fase, p } = this.dePadre(fu, k, largo);
+                this.animales.push({ id: `${h.especie}:padre:${k}`, n: this.cuenta++, grupo: `${h.especie}:padre`, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });
                 this.root.add(f.root);
               }),
           };
@@ -141,9 +155,8 @@ export class FaunaSabana {
             this.root.remove(a.f.root);
             a.f.dispose();
           }
+          // The dealings go by each animal's own number: those of the ones that stay are untouched.
           this.animales = this.animales.filter((a) => a.grupo !== g.id);
-          this.tratos.calma();
-          this.ultimas = new Map();
         }
       }
     }
@@ -159,10 +172,11 @@ export class FaunaSabana {
         return { id, especie: h.especie, rol: mi.rol, familia: 0, x: p.x, z: p.z, donde: "casa" as const, vivo: !!a };
       }),
       ...h.fuera.flatMap((fu) =>
-        [{ rol: fu.rol }, ...(fu.grupo ?? [])].map((mi, k) => {
+        [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].map((mi, k) => {
           const id = `${h.especie}:padre:${k}`;
           const a = this.animales.find((q) => q.id === id);
-          const p = a?.p ?? dondeFuera(fu, this.t / 60);
+          // Not drawn: where it will appear, the same sum.
+          const p = a?.p ?? this.dePadre(fu, k, (morfologia(h.especie)?.largo.valor ?? 2.5) * FUERA * mi.escala).p;
           return { id, especie: h.especie, rol: mi.rol, familia: -1, x: p.x, z: p.z, donde: fu.modo, vivo: !!a };
         }),
       ),
@@ -204,7 +218,12 @@ export class FaunaSabana {
     a.meta = { ...a.base };
   }
 
-  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false): void {
+  /**
+   * `observa`: she is following one of them from the Fauna window, carried along at its side without a step of her own.
+   * They take her for no one (else a followed gazelle would flee from her for ever, she always as near); when she
+   * moves, the following ends and they deal with her again.
+   */
+  frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false, observa = false): void {
     this.t += dt;
     this.tratosT += dt;
     this.verT += dt;
@@ -212,9 +231,17 @@ export class FaunaSabana {
       this.verT = 0;
       this.ver(ella);
     }
-    if (this.tratosT >= TRATOS_S) {
+    if (observa) {
+      if (this.ultimas.size || this.aviso) {
+        this.tratos.calma();
+        this.ultimas = new Map();
+        this.aviso = undefined;
+      }
+      this.tratosT = 0;
+    } else if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
-      this.animales.forEach((a, id) => {
+      this.animales.forEach((a) => {
+        const id = a.n;
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: false, escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
         near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
@@ -226,9 +253,12 @@ export class FaunaSabana {
       if (r.mensajes.length) this.o.say(r.mensajes[r.mensajes.length - 1]!, 5);
       this.aviso = r.aviso;
     }
-    this.animales.forEach((a, id) => {
+    this.animales.forEach((a) => {
+      const id = a.n;
       const g = a.f.root;
       const ac = this.ultimas.get(id);
+      // Left where its kind cannot be (the water rose or fell, a trunk where it appeared): any step out is good.
+      const atrapado = !this.puede(a.especie, a.p.x, a.p.z);
       const delAgua = a.especie === "hipopotamo" || a.especie === "cocodrilo-nilo";
       let gesto: GestoId = "andar";
       if (ac) {
@@ -239,8 +269,8 @@ export class FaunaSabana {
           const paso = Math.min(d, ac.speed * dt);
           const nx = a.p.x + (dx / d) * paso;
           const nz = a.p.z + (dz / d) * paso;
-          // A charge or a flight stops at the water, the cliff or a building's clearing.
-          if (this.puede(a.especie, nx, nz)) a.p = { x: nx, z: nz };
+          // A charge or a flight stops at the water, the cliff, a building's clearing or the barrier.
+          if (atrapado || this.puede(a.especie, nx, nz)) a.p = { x: nx, z: nz };
           g.rotation.y = Math.atan2(dx, dz);
         } else g.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);
         gesto = ac.fase === "amenaza" || ac.fase === "vigila" ? "alerta" : ac.fase === "carga" || ac.fase === "huye" || ac.fase === "ataca" ? "correr" : ac.fase === "carino" || ac.fase === "tolera" ? "calma" : gesto;
@@ -267,11 +297,11 @@ export class FaunaSabana {
           const paso = Math.min(d, v * dt);
           const nx = a.p.x + (dx / d) * paso;
           const nz = a.p.z + (dz / d) * paso;
-          if (this.puede(a.especie, nx, nz)) a.p = { x: nx, z: nz };
+          if (atrapado || this.puede(a.especie, nx, nz)) a.p = { x: nx, z: nz };
           else a.meta = { ...a.p };
           g.rotation.y = Math.atan2(dx, dz);
         } else {
-          a.espera -= dt;
+          a.espera = atrapado ? 0 : a.espera - dt;
           // The lions mostly rest (some 20 h a day), like the hippos by day and the crocodiles in the sun; the grazers eat;
           // now and then they look round.
           gesto = a.especie === "leon" || delAgua ? "calma" : Math.sin(this.t * 0.4 + id) > -0.3 ? "comer" : "alerta";

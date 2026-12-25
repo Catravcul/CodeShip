@@ -3913,6 +3913,8 @@ def build_layered_skirt(body, W, co, P):
                 th = -math.pi + 2 * math.pi * i / n_th
                 ph = waves * th + phase + 0.8 * math.sin(2 * th + phase)
                 bottom = hem + slope * math.cos(th - 0.9) + 0.008 * math.sin(ph) + 0.006 * math.sin(3 * th + phase)
+                if sk.get("ragged"):                                # a torn hem: uneven points cut up into the cloth
+                    bottom += sk["ragged"] * 2 * abs(((th * 5.3 + phase * 1.7) % 1.0) - 0.5) * (0.55 + 0.45 * math.sin(11 * th + 2.3 * phase))
                 bottom = min(bottom + sk.get("frontRise", 0.0) * math.exp(-(th / sk.get("frontW", 0.3)) ** 2), max(bottom, waist - 0.10))   # (open at the front: the hem climbs to a point)
                 z = waist + (bottom - waist) * f
                 open_ = smoothstep(0.22, 1.0, f)
@@ -5751,7 +5753,7 @@ PERSONAS = {
                 dict(path=[(0.205, -0.010, 0.990), (0.246, -0.006, 0.720), (0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
                              dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
-                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, tiers=(0.320, 0.520, 0.740)),
+                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, tiers=(0.320, 0.520, 0.740)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),

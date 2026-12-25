@@ -8,7 +8,7 @@ import type { CercaRio } from "@modules/sabana/domain/hidro";
 import { ESPECIES, sembrar, tapaVista, troncoEn } from "@modules/sabana/domain/flora";
 import { altoRoca, bloquesKopjes, pedregal, ponerRocas } from "@modules/sabana/domain/rocas";
 import { altoSuelto, ponerSueltos, rejillaSueltos, sueltosDe } from "@modules/sabana/domain/sueltos";
-import { PUERTAS_SAB002, SITIO_SAB002, pisoSab002, puertaEn } from "@modules/sabana/domain/edificios";
+import { EDIFICIOS_SABANA, SITIO_SAB002, puertaEn, type EdificioEnSitio, type PuertaSabana } from "@modules/sabana/domain/edificios";
 import { HABITATS, enClaro, habitatDe, juntoAFauna } from "@modules/sabana/domain/habitats";
 import { nombreFauna } from "@modules/sabana/data/fauna";
 import { Seguimiento } from "@modules/tasks/application/seguir";
@@ -183,25 +183,43 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   }
   aplicarEstacion(estacion);
 
-  // --- SAB-002, the study building's new variation, at its site (sector D2): its exterior is fetched when she comes
-  // near; its five closed rooms are each a scene apart (adapters/three/catalogo-edificios.ts). ---
-  const sab002 = CATALOGO_EDIFICIOS.find((e) => e.id === SITIO_SAB002.id)!;
-  const y002 = suelo(SITIO_SAB002.x, SITIO_SAB002.z);
-  const casa = new THREE.Group();
-  casa.name = "sab-002-sitio";
-  casa.position.set(SITIO_SAB002.x, y002 + 0.02, SITIO_SAB002.z);
-  casa.rotation.y = SITIO_SAB002.mira;
-  scene.add(casa);
-  let exterior: ExteriorEdificio | undefined;
-  let nublaEn = 0;
-  let edificioNublado = false;
-  const salaDe = (id: string): SalaInterior | undefined => sab002.salas.find((s) => s.id === id);
-  const puertaPrincipal = PUERTAS_SAB002.find((p) => p.principal)!;
-  // Its door on the ground: an orange ring, the colour of the «Entrar» button.
-  const aro = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.1, 40), new THREE.MeshBasicMaterial({ color: 0xe8a33a, side: THREE.DoubleSide }));
-  aro.rotation.x = -Math.PI / 2;
-  aro.position.set(puertaPrincipal.x, y002 + 0.08, puertaPrincipal.z);
-  scene.add(aro);
+  // --- The tree-buildings that stand, each at its site and far from the others (SAB-002 in D2, SAB-006 in G3): its
+  // exterior is fetched when she comes near; its closed rooms are each a scene apart (adapters/three/catalogo-edificios.ts). ---
+  interface EnSitio extends EdificioEnSitio {
+    readonly cat: (typeof CATALOGO_EDIFICIOS)[number];
+    /** Its clearing's ground. */
+    readonly y: number;
+    readonly casa: THREE.Group;
+    readonly principal: PuertaSabana;
+    exterior?: ExteriorEdificio;
+    nublaEn: number;
+    nublado: boolean;
+  }
+  const aroMat = new THREE.MeshBasicMaterial({ color: 0xe8a33a, side: THREE.DoubleSide });
+  const edificios: EnSitio[] = EDIFICIOS_SABANA.map((e) => {
+    const y = suelo(e.sitio.x, e.sitio.z);
+    const casa = new THREE.Group();
+    casa.name = `${e.sitio.id.toLowerCase()}-sitio`;
+    casa.position.set(e.sitio.x, y + 0.02, e.sitio.z);
+    casa.rotation.y = e.sitio.mira;
+    scene.add(casa);
+    const principal = e.puertas.find((p) => p.principal)!;
+    // Its door on the ground: an orange ring, the colour of the «Entrar» button.
+    const aro = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.1, 40), aroMat);
+    aro.rotation.x = -Math.PI / 2;
+    aro.position.set(principal.x, y + 0.08, principal.z);
+    scene.add(aro);
+    return { ...e, cat: CATALOGO_EDIFICIOS.find((c) => c.id === e.sitio.id)!, y, casa, principal, nublaEn: 0, nublado: false };
+  });
+  const edificio = (id: string): EnSitio | undefined => edificios.find((e) => e.sitio.id === id);
+  /** A room and the building it is in. */
+  const salaDe = (id: string): { readonly sala: SalaInterior; readonly de: EnSitio } | undefined => {
+    for (const de of edificios) {
+      const sala = de.cat.salas.find((s) => s.id === id);
+      if (sala) return { sala, de };
+    }
+    return undefined;
+  };
 
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -210,9 +228,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // Where she steps: the building's decks and ramps over its clearing (which storey depends on her height), else the
   // ground; a trunk is a wall to her, unless she flies over the tree.
   const pisa = (x: number, z: number): number | undefined => {
-    const c = pisoSab002(x, z, paseo.y - y002);
-    if (c === "pared") return undefined;
-    if (c !== undefined) return c + y002;
+    for (const e of edificios) {
+      const c = e.piso(x, z, paseo.y - e.y);
+      if (c === "pared") return undefined;
+      if (c !== undefined) return c + e.y;
+    }
     const i = troncoEn(arb, x, z);
     if (i >= 0 && paseo.y < arb.y[i]! + arb.alto[i]!) return undefined;
     // A rock is ground too: a low one she steps onto, a high one stops her like a bank, and from the air she lands on it.
@@ -369,7 +389,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   let dentro: { readonly sala: SalaInterior; readonly vuelta: Pose } | undefined;
   const pose = (): Pose => ({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw });
   /** Out at the building's own door, her back to it. */
-  const enLaPuerta = (): Pose => ({ x: puertaPrincipal.x, y: y002, z: puertaPrincipal.z, yaw: Math.atan2(-(puertaPrincipal.x - SITIO_SAB002.x), -(puertaPrincipal.z - SITIO_SAB002.z)) });
+  const enLaPuerta = (e: EnSitio): Pose => ({ x: e.principal.x, y: e.y, z: e.principal.z, yaw: Math.atan2(-(e.principal.x - e.sitio.x), -(e.principal.z - e.sitio.z)) });
   function entrarEn(sala: SalaInterior, vuelta: Pose): void {
     siguiendo.parar();
     if (paseo.volando) paseo.aterrizar();
@@ -466,20 +486,24 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       hierba.frame(cam, t, luz);
       carrizos.frame(t);
       bruma.frame(t, cielo.dia);
-      // The heavy building: fetched when she comes within the middle radius, and from then on drawn (its far level is light).
-      const d = Math.hypot(cam.x - SITIO_SAB002.x, cam.z - SITIO_SAB002.z);
-      if (!exterior && d < CARGA_EDIFICIO) {
-        exterior = sab002.exterior();
-        casa.add(exterior.root);
+      // Each heavy building: fetched when she comes within the middle radius, and from then on drawn (its far level is
+      // light). They stand kilometres apart, so she is never within that radius of two.
+      for (const e of edificios) {
+        const d = Math.hypot(cam.x - e.sitio.x, cam.z - e.sitio.z);
+        if (!e.exterior && d < CARGA_EDIFICIO) {
+          e.exterior = e.cat.exterior();
+          e.casa.add(e.exterior.root);
+        }
+        // Its materials come with its files (the near detail, later): each is shaded by the clouds as it arrives.
+        if (e.exterior && !e.nublado && (e.nublaEn -= dt) <= 0) {
+          e.nublaEn = 2;
+          e.nublado = e.exterior.arte.detalle;
+          nublar(e.exterior.root);
+        }
+        const bulto = hitos.bultos[e.sitio.id];
+        if (bulto) bulto.visible = !e.exterior?.arte.cargada;
+        e.exterior?.frame?.(o.camera, solAhora.altura);
       }
-      // Its materials come with its files (the near detail, later): each is shaded by the clouds as it arrives.
-      if (exterior && !edificioNublado && (nublaEn -= dt) <= 0) {
-        nublaEn = 2;
-        edificioNublado = exterior.arte.detalle;
-        nublar(exterior.root);
-      }
-      hitos.sab002.visible = !exterior?.arte.cargada;
-      exterior?.frame?.(o.camera, solAhora.altura);
     },
     linea: () =>
       dentro
@@ -487,8 +511,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS.slice(0, EMPLAZAMIENTOS.length),
-      // Every closed room of the building (Ir: in it).
-      ...sab002.salas.map((s) => ({ id: `sala:${s.id}`, label: s.nombre, desc: `${s.edificio}: ${s.desc}`, x: SITIO_SAB002.x, z: SITIO_SAB002.z, r: 2, cat: "Interiores" })),
+      // Every closed room of each building (Ir: in it).
+      ...edificios.flatMap((e) => e.cat.salas.map((s) => ({ id: `sala:${s.id}`, label: `${e.sitio.id} · ${s.nombre}`, desc: `${s.edificio}: ${s.desc}`, x: e.sitio.x, z: e.sitio.z, r: 2, cat: "Interiores" }))),
       // Each family's home (Ir: beside it, at its kind's safe distance); who is where, in the Fauna window.
       ...HABITATS.map((h) => ({ id: `fauna:${h.especie}`, label: `${nombreFauna(h.especie)}: ${h.nombre}`, desc: `${h.codigo}. ${h.desc}`, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
       ...SITIOS.slice(EMPLAZAMIENTOS.length),
@@ -497,7 +521,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       if (id.startsWith("sala:")) {
         const s = salaDe(id.slice(5));
         // From room to room she keeps the way back to where she first went in; from outside, the building's door.
-        if (s) entrarEn(s, dentro?.vuelta ?? enLaPuerta());
+        // (the way back kept is the first building's if she jumps to a room of another: then, that other's door).
+        if (s) entrarEn(s.sala, dentro && dentro.sala.edificio === s.sala.edificio ? dentro.vuelta : enLaPuerta(s.de));
         return;
       }
       const e = ESTACIONES_SABANA.find((q) => `estacion:${q.id}` === id);
@@ -515,10 +540,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       siguiendo.parar();
       const hab = id.startsWith("fauna:") ? habitatDe(id.slice(6)) : undefined;
       if (hab) ponerJunto(hab.x, hab.z, hab.vistaM, true);
-      else if (id === `edificio:${SITIO_SAB002.id}`) {
-        // Before its door, far enough to see its three trees whole.
-        paseo.y = y002;
-        paseo.poner(puertaPrincipal.x + 8, puertaPrincipal.z + 55, Math.atan2(8, 55));
+      else if (id.startsWith("edificio:") && edificio(id.slice(9))) {
+        // South of it, far enough to see its three trees whole.
+        const e = edificio(id.slice(9))!;
+        paseo.y = e.y;
+        paseo.poner(e.mirador.x, e.mirador.z, e.mirador.yaw);
         paseo.pitch = 0.22;
       } else {
         const s = SITIOS.find((q) => q.id === id);
@@ -529,9 +555,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     },
     aqui: (): AlAlcance | undefined => {
       if (dentro) return { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
-      const p = puertaEn(paseo.x, paseo.z, paseo.y - y002);
-      const s = p && salaDe(p.sala);
-      return s && { label: p.principal ? `Entrar: ${sab002.nombre}` : `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, p.principal ? enLaPuerta() : pose()) };
+      for (const e of edificios) {
+        const p = puertaEn(paseo.x, paseo.z, paseo.y - e.y, e.puertas);
+        const s = p && e.cat.salas.find((q) => q.id === p.sala);
+        if (s) return { label: p.principal ? `Entrar: ${e.cat.nombre}` : `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, p.principal ? enLaPuerta(e) : pose()) };
+      }
+      return undefined;
     },
     ocupada: () => false,
     paseo,
@@ -602,8 +631,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       get sala() {
         return dentro?.sala.id;
       },
+      /** Each building's art, once fetched (by its id). */
+      get exteriores() {
+        return Object.fromEntries(edificios.map((e) => [e.sitio.id, e.exterior?.arte]));
+      },
       get exterior() {
-        return exterior?.arte;
+        return edificio(SITIO_SAB002.id)?.exterior?.arte;
       },
       get calima() {
         return calima;

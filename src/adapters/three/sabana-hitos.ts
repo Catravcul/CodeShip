@@ -22,7 +22,7 @@ const color = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
   return g;
 };
 
-export function hitosSabana(suelo: (x: number, z: number) => number): { readonly root: THREE.Group; readonly sab002: THREE.Object3D } {
+export function hitosSabana(suelo: (x: number, z: number) => number): { readonly root: THREE.Group; readonly bultos: Readonly<Record<string, THREE.Object3D>> } {
   const root = new THREE.Group();
   root.name = "sabana-hitos";
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -62,27 +62,37 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
     root.add(mesh);
   }
 
-  // SAB-002 from afar, before its model: three living trees, the middle one the tallest (its real size: ~50 m).
-  const e = EMPLAZAMIENTOS.find((q) => q.id === "SAB-002")!;
-  const y = suelo(e.x, e.z);
-  const bulto: THREE.BufferGeometry[] = [];
-  for (const [dx, dz, alto, copa] of [
-    [0, 0, 50, 22],
-    [-22, -4, 36, 17],
-    [23, -2, 38, 18],
-  ] as const) {
-    const tronco = new THREE.CylinderGeometry(2.2, 3.6, alto * 0.7, 8);
-    tronco.translate(dx, alto * 0.35, dz);
-    bulto.push(color(sinUv(tronco), 0x6b5a48));
-    const hojas = new THREE.SphereGeometry(1, 10, 7);
-    hojas.scale(copa, copa * 0.45, copa);
-    hojas.translate(dx, alto * 0.82, dz);
-    bulto.push(color(sinUv(hojas), 0x4f6a2c));
+  // Each building that stands, from afar and before its model: its three living trees, at their real size and place
+  // (SAB-002: the middle one the tallest, ~50 m; SAB-006: its apple trees, one behind and two in front, with its red apple).
+  const BULTOS: Readonly<Record<string, { readonly arboles: readonly (readonly [number, number, number, number])[]; readonly hojas: number; readonly manzana?: readonly [number, number, number, number] }>> = {
+    "SAB-002": { arboles: [[0, 0, 50, 22], [-22, -4, 36, 17], [23, -2, 38, 18]], hojas: 0x4f6a2c },
+    "SAB-006": { arboles: [[0, -25, 60, 24], [-30, 8, 48, 22], [30, 8, 48, 22]], hojas: 0x4c7a2a, manzana: [0, 13, 11, 5.5] },
+  };
+  const bultos: Record<string, THREE.Object3D> = {};
+  for (const e of EMPLAZAMIENTOS.filter((q) => q.hecho)) {
+    const b = BULTOS[e.id];
+    if (!b) continue;
+    const bulto: THREE.BufferGeometry[] = [];
+    for (const [dx, dz, alto, copa] of b.arboles) {
+      const tronco = new THREE.CylinderGeometry(2.2, 3.6, alto * 0.7, 8);
+      tronco.translate(dx, alto * 0.35, dz);
+      bulto.push(color(sinUv(tronco), 0x6b5a48));
+      const hojas = new THREE.SphereGeometry(1, 10, 7);
+      hojas.scale(copa, copa * 0.45, copa);
+      hojas.translate(dx, alto * 0.82, dz);
+      bulto.push(color(sinUv(hojas), b.hojas));
+    }
+    if (b.manzana) {
+      const m = new THREE.SphereGeometry(b.manzana[3], 10, 8);
+      m.translate(b.manzana[0], b.manzana[1], b.manzana[2]);
+      bulto.push(color(sinUv(m), 0xb3261e));
+    }
+    const malla = new THREE.Mesh(mergeGeometries(bulto) ?? new THREE.BufferGeometry(), mat);
+    malla.name = `${e.id.toLowerCase()}-bulto`;
+    malla.position.set(e.x, suelo(e.x, e.z), e.z);
+    malla.rotation.y = e.mira;
+    root.add(malla);
+    bultos[e.id] = malla;
   }
-  const sab002 = new THREE.Mesh(mergeGeometries(bulto) ?? new THREE.BufferGeometry(), mat);
-  sab002.name = "sab-002-bulto";
-  sab002.position.set(e.x, y, e.z);
-  sab002.rotation.y = e.mira;
-  root.add(sab002);
-  return { root, sab002 };
+  return { root, bultos };
 }

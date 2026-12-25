@@ -72,6 +72,10 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   jirafa: g("rebaño", 2, 50, `${W("Masai_giraffe")}: grupos sueltos de 2 a 20 que cambian`),
   "bufalo-cafre": g("rebaño", 3, 2000, `${W("African_buffalo")}: rebaños de cientos; los machos viejos, en grupos de 3 a 12 junto al agua`),
   hipopotamo: g("manada", 5, 200, `${W("Hippopotamus")}: grupos de 10 a 30 en su poza, hasta 200`),
+  // SM4b: las que añade la sabana nueva (morfologia/sabana-map.ts)
+  facoquero: g("familia", 2, 18, `Animal Diversity Web, https://animaldiversity.org/accounts/Phacochoerus_africanus/: piaras de hembras con sus crías, de hasta 18; los machos adultos, solos o en grupos de solteros`),
+  avestruz: g("manada", 5, 50, "Animal Diversity Web, https://animaldiversity.org/accounts/Struthio_camelus/ («flocks of 5 to 50»); Wikipedia, https://en.wikipedia.org/wiki/Common_ostrich («nomadic groups of 5 to 50 birds»)"),
+  "rinoceronte-negro": g("solitario", 1, 13, `Animal Diversity Web, https://animaldiversity.org/accounts/Diceros_bicornis/: solitario; la hembra, con su cría; a veces se juntan hembras (el mayor grupo visto, de 13, pasajero)`),
   "cocodrilo-nilo": g("agregacion", 1, 100, `${W("Nile_crocodile")}: solitario; decenas se juntan en los vados de la migración (${W("Mara_River")})`),
 
   // ── El 2, la fauna abisal de la nave (los oasis de las fuentes) ──────────────────────────────────────────────────

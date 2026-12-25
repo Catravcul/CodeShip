@@ -422,41 +422,34 @@ const S8 = `
   ${S8_OJO(252, 116, 15, "#b49cff")}
 </svg>`;
 
-/** K7: the 1's second area, the Serengeti savanna (data/sabana-serengeti.ts). */
+/**
+ * The 1's savanna, the new design (SAB-MAP-001, Berón 2026-12-25; modules/sabana): the mesas, the cordillera with its
+ * waterfall, the central lake and the first tree-building. It took the place of the Serengeti's cover.
+ */
 const S1_SABANA = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la sabana del Serengeti: la llanura dorada al amanecer con acacias de copa en parasol, un kopje de granito con una leona, la gran migración de ñus y cebras en fila, una jirafa, el río con los ojos de un cocodrilo y, delante, la madriguera del pangolín con el pangolín de escamas">
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la Sabana: las mesetas escalonadas a la izquierda, la cordillera a la derecha con la cascada que salta de su valle colgado, el lago central con el río que le llega, la llanura dorada con acacias de copa plana y un baobab, y los tres árboles vivos del primer edificio-árbol">
   <defs>
-    <linearGradient id="ld1s-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a8ab8"/><stop offset="0.7" stop-color="#f0c080"/><stop offset="1" stop-color="#f8dca0"/></linearGradient>
-    <linearGradient id="ld1s-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8a858"/><stop offset="1" stop-color="#8a7a3a"/></linearGradient>
+    <linearGradient id="ld1m-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f79b8"/><stop offset="0.62" stop-color="#b9cfe0"/><stop offset="1" stop-color="#e9dcc0"/></linearGradient>
+    <linearGradient id="ld1m-llano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ae62"/><stop offset="1" stop-color="#8f7a3a"/></linearGradient>
+    <linearGradient id="ld1m-lago" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc0d6"/><stop offset="1" stop-color="#3f6f8c"/></linearGradient>
   </defs>
-  <rect width="360" height="300" fill="url(#ld1s-sky)"/>
-  <circle cx="250" cy="132" r="20" fill="#fff0c0" opacity="0.9"/>
-  <!-- The plain, gold, rolling to the horizon. -->
-  <path d="M0 150 C 90 142, 180 154, 270 146 C 310 143, 340 148, 360 147 L360 300 L0 300 Z" fill="url(#ld1s-land)"/>
-  <!-- A granite kopje with a lioness on it. -->
-  <path d="M20 152 C 26 128, 46 118, 64 124 C 78 116, 96 126, 100 152 Z" fill="#9a8a80" stroke="#6a5e58" stroke-width="1"/>
-  <path d="M52 122 l14 0 q4 -6 8 -2 l0 4 l-22 1 Z" fill="#b8884a"/>
-  <!-- Umbrella acacias. -->
-  <g fill="#3e5222">${[[130, 128, 22], [205, 134, 16], [318, 126, 26]].map(([x, y, r]) => `<rect x="${x! - 1.5}" y="${y}" width="3" height="${r! * 0.9}" fill="#4a3a26"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.22}"/>`).join("")}</g>
-  <!-- A giraffe by the acacia. -->
-  <g fill="#c89048"><rect x="222" y="138" width="12" height="7" rx="2"/><path d="M232 140 l6 -22 l3 0 l-5 23 Z"/><ellipse cx="240" cy="117" rx="4" ry="2"/><rect x="223" y="144" width="1.6" height="10"/><rect x="231" y="144" width="1.6" height="10"/></g>
-  <!-- The great migration: wildebeest and zebras in a line. -->
-  <g>${Array.from({ length: 18 }, (_, i) => {
-    const x = 20 + i * 18;
-    const y = 176 + Math.sin(i * 0.8) * 4;
-    return i % 4 === 3
-      ? `<rect x="${x}" y="${y}" width="11" height="6" rx="2" fill="#f2f0ea"/><g stroke="#1a1816" stroke-width="1.2"><path d="M${x + 3} ${y} v6 M${x + 6} ${y} v6 M${x + 9} ${y} v6"/></g>`
-      : `<rect x="${x}" y="${y}" width="11" height="6" rx="2" fill="#3a3634"/><rect x="${x + 9}" y="${y - 2}" width="4" height="4" fill="#3a3634"/>`;
-  }).join("")}</g>
-  <!-- The river with a crocodile's eyes. -->
-  <path d="M0 212 C 80 204, 160 222, 240 210 C 290 204, 330 214, 360 210 L360 226 C 320 230, 280 220, 240 226 C 160 238, 80 220, 0 228 Z" fill="#6a6a44"/>
-  <g fill="#3a3a26"><ellipse cx="186" cy="218" rx="5" ry="2"/><ellipse cx="196" cy="218" rx="5" ry="2"/></g><g fill="#c8b020"><circle cx="186" cy="217" r="1"/><circle cx="196" cy="217" r="1"/></g>
-  <!-- The pangolin's burrow and the pangolin in front of it, its scales overlapping. -->
-  <path d="M10 286 C 30 244, 120 240, 150 286 Z" fill="#9a6a40" stroke="#6a4a2a" stroke-width="1.5"/>
-  <ellipse cx="80" cy="276" rx="22" ry="12" fill="#2a1a10"/>
-  <g transform="translate(160 272)"><path d="M0 8 C 4 -10, 40 -14, 52 0 C 60 6, 74 10, 80 6 C 76 14, 54 16, 40 12 L 0 12 Z" fill="#9a7a52" stroke="#6a5038" stroke-width="1"/>
-  <g stroke="#6a5038" stroke-width="1" fill="none">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${6 + i * 8} ${6 - (i < 3 ? i : 5 - i)} q4 -6 8 0"/>`).join("")}</g>
-  <path d="M0 8 l-8 2 l8 2 Z" fill="#7a5e40"/><circle cx="2" cy="7" r="1" fill="#0a0806"/></g>
+  <rect width="360" height="300" fill="url(#ld1m-cielo)"/>
+  <g fill="#ffffff" opacity="0.9"><ellipse cx="74" cy="46" rx="30" ry="7"/><ellipse cx="92" cy="40" rx="18" ry="7"/><ellipse cx="270" cy="30" rx="24" ry="6"/><ellipse cx="286" cy="26" rx="14" ry="5"/><ellipse cx="180" cy="66" rx="16" ry="4"/></g>
+  <path d="M190 150 L226 112 L246 124 L270 92 L296 110 L318 84 L360 104 L360 160 L190 160 Z" fill="#8d9a94"/>
+  <path d="M214 150 L240 128 L262 134 L286 112 L312 122 L360 116 L360 160 L214 160 Z" fill="#6f8a5c"/>
+  <path d="M286 126 L312 126 L314 152 L284 152 Z" fill="#8a7460"/>
+  <path d="M297 126 L301 126 L302 154 L296 154 Z" fill="#f4f8fa"/>
+  <path d="M0 150 L0 112 L58 112 L62 122 L96 122 L100 134 L128 134 L134 150 Z" fill="#a98c68"/>
+  <path d="M0 116 L58 116 M0 126 L96 126 M0 138 L128 138" stroke="#7d6549" stroke-width="2" fill="none"/>
+  <rect y="148" width="360" height="152" fill="url(#ld1m-llano)"/>
+  <path d="M96 176 C120 164 196 160 250 168 C292 174 300 190 262 198 C214 208 128 206 100 196 C84 190 82 182 96 176 Z" fill="#7b6a4a"/>
+  <path d="M104 178 C126 168 194 165 244 171 C280 176 286 188 256 194 C212 202 134 201 108 193 C94 188 92 182 104 178 Z" fill="url(#ld1m-lago)"/>
+  <path d="M299 154 C296 164 282 166 268 172" stroke="#9fc0d6" stroke-width="2.4" fill="none"/>
+  <path d="M112 150 C104 160 116 166 106 178" stroke="#9fc0d6" stroke-width="2.4" fill="none"/>
+  <g transform="translate(168 150)"><path d="M-9 0 L-8 -12 M0 0 L0 -18 M9 0 L8 -13" stroke="#5a4634" stroke-width="2.6" fill="none"/><ellipse cx="-9" cy="-15" rx="8" ry="5" fill="#4f6a2c"/><ellipse cx="0" cy="-22" rx="10" ry="6" fill="#58742f"/><ellipse cx="9" cy="-16" rx="8" ry="5" fill="#4a6429"/></g>
+  <g transform="translate(52 236) scale(1.5)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g><g transform="translate(310 226) scale(1.25)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g><g transform="translate(228 218) scale(0.8)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g><g transform="translate(138 222) scale(0.7)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g><g transform="translate(332 196) scale(0.55)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g><g transform="translate(30 196) scale(0.5)"><path d="M0 0 L-1 -14 M-1 -9 L-8 -16 M-1 -10 L7 -17" stroke="#4a3a28" stroke-width="1.6" fill="none"/><ellipse cx="-1" cy="-18" rx="15" ry="3.6" fill="#55662c"/><ellipse cx="-9" cy="-17" rx="7" ry="2.6" fill="#62732f"/><ellipse cx="8" cy="-18.5" rx="8" ry="2.8" fill="#4a5a27"/></g>
+  <g transform="translate(266 262)"><path d="M-8 0 L-6 -24 L6 -24 L8 0 Z" fill="#8c7d70"/><path d="M-5 -24 L-14 -36 M0 -24 L0 -40 M5 -24 L14 -35" stroke="#8c7d70" stroke-width="2.6" fill="none"/><ellipse cx="-14" cy="-38" rx="7" ry="3" fill="#66783a"/><ellipse cx="0" cy="-42" rx="8" ry="3.4" fill="#66783a"/><ellipse cx="14" cy="-37" rx="7" ry="3" fill="#66783a"/></g>
+  <g stroke="#a58a44" stroke-width="1.2" opacity="0.7"><path d="M12 290 l3 -12 M20 292 l-2 -11 M88 288 l3 -12 M150 294 l-3 -12 M158 292 l3 -10 M214 288 l2 -11 M318 292 l-3 -12 M342 288 l3 -11"/></g>
 </svg>`;
 
 /** Berón 2026-12-17: the 1's selva, the Mamirauá várzea (modules/selva/data/mamiraua.ts). */
@@ -582,13 +575,13 @@ const S1_LENGAI = `
 
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
- * yet). S1 the ice sanctuary and its second area (K7: the Serengeti); S2 the ship, the plant (behind its gate, part of the
+ * yet). S1 the ice sanctuary and its savanna (the new design, SAB-MAP-001); S2 the ship, the plant (behind its gate, part of the
  * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S6 one (no guardian yet).
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
     { area: "santuario", nombre: "El santuario de hielo", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1 },
-    { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
+    { area: "sabana", nombre: "La Sabana (Santuario 01)", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
     { area: "polo", nombre: "El polo (estrecho de Hinlopen)", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1_POLO },
     { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },

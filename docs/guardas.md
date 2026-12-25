@@ -42,6 +42,8 @@ Reglas: [design/reglas.md](design/reglas.md) (§ = sección); decisiones Dn: los
 | Algo en el santuario 3 | Su sección de [design/santuario3-estructura.md](design/santuario3-estructura.md) | `aerial-sanctuary/data/inventario.test.ts` | santuario3-estructura.md |
 | Algo en el santuario 8 | `sol/data/escena.ts` | `sol/data/escena.test.ts` | D167 |
 | Una instalación en una nave | La misma en la Starship y en la estación | `station/data/parity.test.ts` | §7.0 |
+| El relieve, el agua o un emplazamiento de la Sabana nueva (`sabana/domain/relieve.ts`, `hidro.ts`, `EMPLAZAMIENTOS`) | Volver a hornear `public/modelos/sabana-relieve.bin.gz` con `tools/sabana/hornear.ts` (el juego dibuja y pisa el archivo, no la función) | `sabana/domain/horneado.test.ts` | [design/sabana-map.md](design/sabana-map.md) |
+| Un edificio-árbol en la Sabana nueva | Su entrada en `CATALOGO_EDIFICIOS`, `hecho` en `EMPLAZAMIENTOS` y sus puertas en `sabana/domain/edificios.ts` (su exterior, lejos de los demás; sus salas, escenas aparte) | `sabana/domain/edificios.test.ts` | [design/sabana-map.md](design/sabana-map.md) |
 | Código en `domain/` o `application/` | Nada: no importa Three.js, el DOM ni adaptadores | `npm run lint:arch` (`scripts/check-architecture.mjs`) | [architecture.md](architecture.md) |
 | Un recorrido PX o un presupuesto | `tools/experiencia/presupuestos.mjs`, [testing.md](testing.md), [qa/casos.md](qa/casos.md), [qa/registro.md](qa/registro.md) | `npm run check:docs` (`scripts/check-docs.mjs`) | [testing.md](testing.md) |
 | Un caso de QA (un ID en un título de prueba) | [qa/casos.md](qa/casos.md) y [qa/registro.md](qa/registro.md) | `npm run qa:check` (`scripts/qa-check.mjs`) | [qa/README.md](qa/README.md) |

@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
+
+- [x] SM1. Primera tanda: relieve horneado, agua, cielo con nubes, flora, estaciones, barrera, Mapa y registro en lugar de la del Serengeti.
+- [x] SM2. SAB-002 en su sector D2, con su puerta y sus cinco salas como escenas aparte.
+- [ ] SM3. Revisión de Berón del relieve y del agua contra las láminas 07 y 10 (formas, alturas, por dónde va cada río).
+- [ ] SM4. Hábitats y fauna FAU-001 a FAU-022 (`HABITATS_SAB_MAP`), con su ventana de Fauna (hoy la escena no tiene animales ni botón de Fauna).
+- [ ] SM5. Los demás edificios-árbol en su emplazamiento (hoy un poste con banderola): cada uno, su entrada en `CATALOGO_EDIFICIOS` y sus puertas. Decidir los dos sitios en conflicto (SAB-003 y BIO-001: lámina 06 o lámina 11).
+- [ ] SM6. Más realismo: rocas en los kopjes y al pie de los cantiles, carrizos en los humedales, sombras de las nubes, orillas mojadas, espuma al pie de la cascada, hierba alta por zonas.
+- [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
+- [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
+
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
 - [x] M1. Silueta (fase 2) y por dónde se anda (fase 3): troncos, cubiertas, salas, puentes, captadores, cascada, caracoles, sitios del Mapa.

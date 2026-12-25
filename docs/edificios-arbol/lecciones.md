@@ -274,3 +274,8 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   comparten todas las salas. Dos materiales con la misma textura la guardan una sola vez (`fotos` en `escribir_glb`).
 - **Un nervio de techo ancho va plano**: una rama redonda del ancho que dibuja la lámina (más de un metro) colgaría
   hasta la cabeza en una sala de 3 m; una banda plana con el lomo algo levantado (`costilla`) da el mismo dibujo.
+- **Mover una pieza crea choques que las vistas no enseñan** (SAB-006, tres tandas seguidas). Las vistas de lámina miran
+  de lejos y el plano de pisar no mira la altura libre: una escalera puede pasar bajo una terraza o a través de una
+  membrana y todo sale en verde. El guion del edificio lleva una comprobación propia (`choques` en `sab006.py`): muestrea
+  la malla dura y mira el paso de cada escalera, pasarela y caracol, el interior de cada cúpula y el hueco de cada tronco.
+  Corre en cada exportación y tiene que dar cero. La primera vez encontró 13, la mayoría de vueltas anteriores.

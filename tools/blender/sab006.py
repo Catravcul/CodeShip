@@ -161,6 +161,7 @@ PUENTES, SENDAS, CARACOLES = [], [], []  # what the builders lay to walk on, for
 INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
                 "altoO": ((-12.0, 17.2), 9.0, 7.6, N3, 5.4), "altoE": ((10.95, 20.75), 6.3, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across; each on its own ring of deck, which joins the high terrace; domes and rings clear of the back trunk, 5,1 m of it there)
 TAMBOR = {"centroO": 2.6, "centroE": 2.6, "altoO": 1.6}  # the great ones stand on a glazed drum (the rear view, the hero view)
+SUBIDA_A, SUBIDA_R = math.radians(160), 3.0  # the winding stair up to the high terrace: its angle from the back trunk, its radius
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
 MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
@@ -210,15 +211,23 @@ def lente(c0, R0, c1, R1):
 
 
 def arcos_libres(huecos):
-    """The arcs of a rim left between its openings [(angle, half width in radians)]."""
+    """The arcs of a rim left between its openings [(angle, half width in radians)]; openings that overlap count as one."""
     if not huecos:
         return [(0.0, TAU)]
-    hs = sorted(((a - h) % TAU, 2 * h) for a, h in huecos)
+    seg = []
+    for a, w in sorted(((a - h) % TAU, 2 * h) for a, h in huecos):
+        if seg and a <= seg[-1][1]:
+            seg[-1][1] = max(seg[-1][1], a + w)
+        else:
+            seg.append([a, a + w])
+    if len(seg) > 1 and seg[-1][1] - TAU >= seg[0][0]:  # the last one runs round into the first
+        seg[0] = [seg[-1][0] - TAU, max(seg[0][1], seg[-1][1] - TAU)]
+        seg.pop()
     out = []
-    for i, (a, w) in enumerate(hs):
-        b = hs[(i + 1) % len(hs)][0] + (TAU if i == len(hs) - 1 else 0)
-        if b - (a + w) > 0.05:
-            out.append((a + w, b))
+    for i, (a, fin) in enumerate(seg):
+        b = seg[(i + 1) % len(seg)][0] + (TAU if i == len(seg) - 1 else 0)
+        if b - fin > 0.05:
+            out.append((fin, b))
     return out
 
 
@@ -238,7 +247,8 @@ def losa(m, c, R, z, hueco=0.0, g=1.7, n=56, radios=12):
             a = TAU * i / radios
             viga(m, polar(max(hueco, 1.0), a, z - g - 0.3), polar(R - 0.5, a, z - g - 0.3), 0.55, 0.6, mat=ORO, col=ORO_O, testa=False)
         for q in (0.3, 0.55, 0.78, 0.97):
-            tubo(m, [polar(R * q - 0.2, TAU * i / 32, z - g - 0.35) for i in range(32)], 0.3, ORO, 5, True, ORO_C)
+            if R * q - 0.2 > hueco + 0.5:  # (not across its well: the hall's first ring hung at head height over its winding stair)
+                tubo(m, [polar(R * q - 0.2, TAU * i / 32, z - g - 0.35) for i in range(32)], 0.3, ORO, 5, True, ORO_C)
 
 
 def barandal(m, c, R, z, huecos=(), alto=1.15, paso=3.2, luces=4):
@@ -292,7 +302,7 @@ def escalera(m, p0, p1, ancho=2.2):
     p0, p1 = Vector(p0), Vector(p1)
     if p0.z > p1.z:
         p0, p1 = p1, p0
-    SENDAS.append((p0.copy(), p1.copy(), ancho))
+    SENDAS.append(([p0.copy(), p1.copy()], ancho))
     d = p1 - p0
     s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
     k = max(3, round(d.z / 0.5))
@@ -414,8 +424,17 @@ def pabellon(m, c, rc, z, alto, n=10, equipo="frio", a0=0.0):
     nivelar(m, (0, 1), tubo, [c + polar(rc * 0.5 + 0.04, TAU * i / 20, z + alto * 0.6) for i in range(20)], 0.1, CIAN, 4, True)
 
 
+CUPULAS = []  # each greenhouse built: its mesh and its own faces there, its foot, radius, drum and height (for `choques`)
+
+
 def cupula(m, c, r, z, n=16, k=5, alto=None, tambor=0.0):
     """A greenhouse: a glass dome ribbed in gold on a gold ring (or on a glazed drum), green inside."""
+    i0 = len(m.f)
+    _cupula(m, c, r, z, n, k, alto, tambor)
+    CUPULAS.append((m, i0, len(m.f), Vector((c[0], c[1], z)), r, 0.9 + tambor, alto or r))
+
+
+def _cupula(m, c, r, z, n, k, alto, tambor):
     c = Vector((c[0], c[1], z))
     h = alto or r
     b = 0.9 + tambor
@@ -560,6 +579,8 @@ def g_arbol(k):
             cae = m.rng.uniform(0.45, 0.75)
             if k == "A" and math.sin(a) < -0.2:  # (the hero view: the back tree's crown stays clear of the great dome before it)
                 cae = -0.2
+            if k != "A" and math.sin(a) < 0.3:  # (the hero view: the front trees' crowns stand clear of their upper deck, the limbs showing under them)
+                cae = -0.15
             o = Vector((math.cos(a) * rx * 0.86, math.sin(a) * ry * 0.86, -rz * cae))
             copa6(m, cc + o, (rx * 0.3, ry * 0.3, rz * 0.6), A["hojas"] // 12, 4.0, (0.74, 0.88, 0.56), 0.1)
         m.rng.setstate(dados)
@@ -588,7 +609,42 @@ def g_arbol(k):
                 continue
             luz = m.rng.uniform(0.6, 1.0)
             ramo(m, eje(z) + polar(pt(z) * 0.98, a), polar(1, a, 0.4), m.rng.uniform(1.4, 2.4), (luz, luz, luz * 0.85), HIEDRA, (0, 1, 2) if i % 3 == 0 else (0,))
+        podar(m)
     return g
+
+
+def podar(m):
+    """The crown's leaves that would hang inside a greenhouse's glass are cut away (`choques` found them in four domes)."""
+    domos = [(ci, rd + 0.4, zi, 0.9 + TAMBOR.get(k, 0.0) + 0.4, hd) for k, (ci, _, rd, zi, hd) in INVERNADEROS.items()]
+
+    def dentro(v):
+        for (x, y), r, z, b, h in domos:
+            d = math.hypot(v.x - x, v.y - y)
+            if d < r and z < v.z < z + b + h * math.sqrt(1 - (d / r) ** 2):
+                return True
+        return False
+
+    deja = [i for i, (f, mat) in enumerate(zip(m.f, m.mat)) if not (mat is MANZANO and any(dentro(m.v[j]) for j in f))]
+    if len(deja) < len(m.f):
+        for lista in ("f", "mat", "col", "uv", "liso", "fija", "nivel"):
+            setattr(m, lista, [getattr(m, lista)[i] for i in deja])
+
+
+def hueco_de(c, R, p, q, ancho):
+    """The gap a rail (centre c, radius R) needs where a flight of steps from p (its end at that deck) towards q crosses it:
+    its angle and its half width. (Not simply p's angle: a flight that leaves a rim askew crosses the rail further on.)"""
+    p, q = Vector(p), Vector(q)
+    d = Vector((q.x - p.x, q.y - p.y, 0))
+    L = d.length
+    d /= L
+    a0 = math.atan2(p.y - c[1], p.x - c[0])
+    dev = []
+    for i in range(-360, 361):
+        a = a0 + math.pi * i / 720
+        x, y = c[0] + R * math.cos(a) - p.x, c[1] + R * math.sin(a) - p.y
+        if abs(x * d.y - y * d.x) < ancho / 2 + 0.45 and -1.5 < x * d.x + y * d.y < L / 2:
+            dev.append(a - a0)
+    return a0 + (max(dev) + min(dev)) / 2, (max(dev) - min(dev)) / 2 + 0.02
 
 
 # ── The decks round each tree ────────────────────────────────────────────────────────────────────────────────────────
@@ -614,6 +670,27 @@ def mensulas(m, k, R, z, n=8, grueso=0.6):
             rama(m, b, [grueso * (0.66 - 0.08 * j) for j in range(5)], 6, FICUS, m.var(TRONCO, 0.08))
 
 
+def cuenco(m, k, R, z, g=1.7, hondo=5.2, n=48, nr=7, radios=16):
+    """(The hero view and the one from below) a tree's lowest deck sits in a dish of gilded wood: the trunk opens into it
+    like the cup of a flower, and from below it is a wheel, gold ribs down it and gold rings round it."""
+    eje, c = eje_de(k), Vector((*ARBOLES[k]["c"], 0))
+    r0 = perfil(ARBOLES[k]["r"], z - g - hondo) * 0.8  # (sunk into the trunk's braid)
+
+    def P(q, a, e=0.0):
+        """A point of the dish: q from the trunk (0) to under the rim (1), e metres out from its skin."""
+        zz = z - g - 0.6 - (hondo - 0.6) * (1 - q) ** 1.6
+        o = eje(zz).lerp(c, q)
+        return Vector((o.x, o.y, zz)) + polar(r0 + (R - 0.7 - r0) * q + e, a)
+
+    vs = [P(j / nr, TAU * i / n) for j in range(nr + 1) for i in range(n)] + [c + polar(R - 0.3, TAU * i / n, z - g) for i in range(n)]
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(nr + 1) for i in range(n)]
+    m.add(vs, fs, ORO, (1.0, 0.6, 0.15), liso=True, fija=True, nivel=(0, 1, 2))  # (pale: it lives in its own shade)
+    for i in range(radios):
+        nivelar(m, (0, 1), tubo, [P(j / 8, TAU * (i + 0.5) / radios, 0.05) for j in range(9)], lambda t_: 0.3 - 0.08 * t_, ORO, 5, False, (1.0, 0.8, 0.34))
+    for q in (0.24, 0.46, 0.68, 0.9):
+        nivelar(m, (0, 1), tubo, [P(q, TAU * i / 40, 0.05) for i in range(40)], 0.2, ORO, 5, True, (1.0, 0.8, 0.34))
+
+
 def g_lobulo(k):
     def g(m):
         c, (R0, R1) = ARBOLES[k]["c"], LOBULOS[k]
@@ -622,8 +699,19 @@ def g_lobulo(k):
         pasos0 = [(ab, 2.4 / R0)]
         inv = {"A": ("centroO", "centroE"), "B": ("centroO",), "C": ("centroE",)}[k]  # N1 meets the great greenhouses' decks: A by a bridge, B and C where they overlap
         pasos1 = [(ab, 2.4 / R1)] + [(hacia(k, INVERNADEROS[g][0]), 2.4 / R1) if k == "A" else lente(c, R1 - 0.25, INVERNADEROS[g][0], INVERNADEROS[g][1]) for g in inv]
+        if k == "A":  # and the bridge to the winding stair up to the high terrace
+            pasos1.append((SUBIDA_A - math.atan((0.8 + SUBIDA_R) / 2 / (R1 - 0.6)), 1.6 / R1))
+        libres = list(pasos1)
+        if k != "A":
+            # The stair down from its greenhouse's deck to this terrace, which lies under it: straight out from that deck's
+            # rim on the side away from the membrane (until round 26 it left by the front, beside the membrane's tip, and
+            # went through it: `choques`). No table where it lands.
+            ci, Ri = INVERNADEROS[k][:2]
+            th = hacia(k, ci) + math.pi - (1 if k == "B" else -1) * 0.9
+            cabeza, pie_ = Vector((*ci, 0)) + polar(Ri - 0.1, th, N2), Vector((*ci, 0)) + polar(Ri + 6.3, th, N1)
+            libres.append((math.atan2(pie_.y - c[1], pie_.x - c[0]), 0))
         for z, R, pasos, equipo in ((N0, R0, pasos0, "frio"), (N1, R1, pasos1, "tanques")):
-            losa(m, c, R, z, hueco=perfil(r, z) + 0.7)
+            losa(m, c, R, z, hueco=perfil(r, z) + 0.9)  # (0.9: the trunk's axis sways up to 0.85 m from the deck's middle)
             barandal(m, c, R - 0.25, z, pasos)
             rc = R * 0.56
             if z == N0:  # the cold room round the trunk, under N1
@@ -639,7 +727,7 @@ def g_lobulo(k):
                     mesa(m, cv + polar(R * 0.52, ab + TAU * i / 6, z), ab + TAU * i / 6 + math.pi / 2, 3.2)
             for i in range(nm):  # the terrace's tables, clear of the ways in
                 a = ab + TAU * (i + 0.5) / nm
-                if all(abs((a - b + math.pi) % TAU - math.pi) > 0.3 for b, _ in pasos):
+                if all(abs((a - b + math.pi) % TAU - math.pi) > 0.3 for b, _ in (libres if z == N1 else pasos)):
                     mesa(m, cv + polar(R * 0.8, a, z), a + math.pi / 2, 3.6 if z == N1 else 4.2)
             for i in range(round(R * 2.0)):  # vines and wisteria down from the rim, thickest at its outer end
                 a = ab + math.pi + m.rng.uniform(-1, 1) ** 3 * math.pi
@@ -660,19 +748,19 @@ def g_lobulo(k):
                     pa, pb = cv + polar(R1 - 0.5, a, z), cv + polar(R1 - 0.5, b, z)
                     barra(m, pa, pa + Z * (N1 - N0 - 1.0), redondo(0.14, 6), ORO, ORO_C, testa=False)
         mensulas(m, k, R0, N0)
+        cuenco(m, k, R0, N0)
         mensulas(m, k, R1, N1, 6)
         if k in INVERNADEROS:  # its greenhouse, on a deck of its own towards the hall
             ci, Ri, rd, _, hd = INVERNADEROS[k]
             civ = Vector((ci[0], ci[1], 0))
             losa(m, ci, Ri, N2, g=0.8, n=40, radios=8)
-            barandal(m, ci, Ri - 0.25, N2, [(hacia(k, ci) + math.pi + (1 if k == "B" else -1) * 1.2, 1.5 / Ri)])
+            barandal(m, ci, Ri - 0.25, N2, [hueco_de(ci, Ri - 0.25, cabeza, pie_, 2.2)])
             cupula(m, ci, rd, N2, 14, 4, hd)
             for i in range(10):
                 p = civ + polar(Ri * 0.8, TAU * i / 10)
                 if (p - cv).length < R1 - 1:
                     torno(m, p + Z * N1, [(0.4, 0), (0.26, 0.6), (0.24, N2 - N1 - 1.4), (0.5, N2 - N1 - 0.8)], 8, ORO, ORO_C)
-            a, e = hacia(k, ci), (1 if k == "B" else -1)  # and the stair down to its own terrace, off its outer rim
-            escalera(m, civ + polar(Ri - 0.4, a + math.pi + e * 1.2, N2), cv + polar(R1 - 2.2, a - e * 1.3, N1), 2.2)
+            escalera(m, cabeza, pie_, 2.2)
     return g
 
 
@@ -710,7 +798,7 @@ def g_centro(m):
         losa(m, ci, Ri, zi, g=0.9, n=44, radios=10)
         aA, aL = math.atan2(25 - ci[1], -ci[0]), math.atan2(-8 - ci[1], (-30 if ci[0] < 0 else 30) - ci[0])
         ol = "B" if ci[0] < 0 else "C"
-        barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), lente(ci, Ri - 0.25, ARBOLES[ol]["c"], LOBULOS[ol][1]), (aA - (0.9 if ci[0] < 0 else -0.9), 1.6 / Ri)])
+        barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), lente(ci, Ri - 0.25, ARBOLES[ol]["c"], LOBULOS[ol][1])])
         cupula(m, ci, rd, zi, 18, 5, hd, TAMBOR[k])
         lado = "B" if ci[0] < 0 else "C"
         for o in ("A", lado):  # carried by a limb from each of its two trunks, and by the living arch under it
@@ -722,12 +810,23 @@ def g_centro(m):
             rama(m, lim, [0.95 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
             for s_ in (-1, 1):
                 rama(m, [fin, fin + polar(Ri * 0.5, a + s_ * 1.3, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
-        escalera(m, civ + polar(Ri - 0.4, math.atan2(25 - ci[1], -ci[0]) - (0.9 if ci[0] < 0 else -0.9), zi), Vector((-13.0 if ci[0] < 0 else 13.0, 28.5, N3)), 2.4)  # up to the high terrace, clear of its small domes
     RA = R_ALTO  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
     ca = ARBOLES["A"]["c"]
-    losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.6, g=1.0, n=48, radios=10)
+    losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.9, g=1.0, n=48, radios=10)
     # each dome's own ring of deck, joined to the terrace: no rail where they overlap
-    barandal(m, ca, RA - 0.25, N3, [lente(ca, RA - 0.25, *INVERNADEROS[k_][0:2]) for k_ in ("altoO", "altoE")])
+    us, ut, rm = polar(1, SUBIDA_A), polar(1, SUBIDA_A + math.pi / 2), (0.8 + SUBIDA_R) / 2
+    barandal(m, ca, RA - 0.25, N3, [lente(ca, RA - 0.25, *INVERNADEROS[k_][0:2]) for k_ in ("altoO", "altoE")] + [(SUBIDA_A + math.atan(rm / RA), 1.55 / RA)])
+    # The way up to this terrace: a winding stair hung from a bough of the back tree, out past the rim on its north-west
+    # (the rear view draws its stair on that side); a bridge to its foot from the back tree's N1, another from its head
+    # to the terrace. (Until round 26 two straight flights rose from the great greenhouses' decks: with the domes' rings
+    # in place they ran under them and came up through the deck: the reviewer, 2026-12-25.)
+    cs = Vector((*ca, 0)) + us * (RA + 0.6 + SUBIDA_R)
+    caracol(m, cs, N1, N3, SUBIDA_R, 1.5, SUBIDA_A - math.pi / 2, pie=False)
+    pasarela(m, Vector((*ca, N1)) + us * (LOBULOS["A"][1] - 0.6) - ut * rm, cs - ut * rm + Z * N1, 2.4)
+    pasarela(m, cs + ut * rm + Z * N3, Vector((*ca, N3)) + us * (RA - 0.6) + ut * rm, 2.4)
+    q = ea(N3 + 3.0) + polar(perfil(ARBOLES["A"]["r"], N3 + 3.0) * 0.7, SUBIDA_A)
+    fin = cs + Z * (N3 + 1.6)
+    rama(m, bezier(q, q.lerp(fin, 0.5) + Z * 2.4, fin, 8), [0.85 - 0.05 * j for j in range(9)], 8, FICUS, TRONCO)
     mensulas(m, "A", RA, N3, 6, 0.5)
     for k_ in ("altoO", "altoE"):
         co, Ro = INVERNADEROS[k_][:2]
@@ -861,8 +960,9 @@ def palmera(m, p, alto):
 def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
     """A solar leaf from its base to its tip: blue cells above (the side `arriba`) and, dimmer, below, rimmed and veined in gold."""
     M, L = marco(base, punta, up=Vector(arriba))
-    nu, nv = 12, 6
-    w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7
+    nu, nv = 20, 6
+    # (the hero and front views: its edge in five lobes a side, a vein to each notch between them)
+    w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7 * (0.8 + 0.2 * abs(math.sin(5 * math.pi * t)) ** 0.5)
     P = lambda t, s: Vector((s * w(t), comba * L * 4 * t * (1 - t) + 0.16 * abs(s) ** 2 * w(t), t * L))
     T = TILE[SOLAR]
     with m.con(M):
@@ -872,12 +972,12 @@ def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
         m.add(vs, fs, SOLAR, (1, 1, 1), uvs, liso=True, fija=True, nivel=(0, 1, 2))
         m.add([v - Vector((0, 0.14, 0)) for v in vs], [f[::-1] for f in fs], SOLAR, (0.7, 0.74, 0.9), uvs, liso=True, fija=True, nivel=(0, 1, 2))  # glazed below too (side views)
         for s in (-1, 1):
-            nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.24, ORO, 5, False, ORO_C)
-        nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], 0.2, ORO, 5, False, ORO_C)
-        for i in range(1, 6):
-            t = i / 6.2
+            nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.28, ORO, 5, False, ORO_C)
+        nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], lambda t: 0.42 - 0.26 * t, ORO, 5, False, ORO_C)
+        for i in range(1, 5):
+            t = i / 5
             for s in (-1, 1):
-                nivelar(m, (0, 1), tubo, [P(t + 0.13 * q, s * q) + Vector((0, 0.04, 0)) for q in (0, 0.5, 1)], 0.1, ORO, 4, False, ORO_C)
+                nivelar(m, (0, 1, 2) if i % 2 else (0, 1), tubo, [P(t - 0.13 * (1 - q), s * q) + Vector((0, 0.04, 0)) for q in (0, 0.5, 1)], 0.15, ORO, 4, False, ORO_C)
 
 
 def hojas_solares(m):
@@ -887,10 +987,11 @@ def hojas_solares(m):
                      (1, ((Vector((18, -15, 47.0)), Vector((35.5, -18, 50.0)), 7.0), (Vector((22, -22, 36)), Vector((38.5, -26, 39.5)), 6.2)))):
         pie = Vector((e * abs(V_IZQ.x), V_IZQ.y, V_IZQ.z))
         nudo = pie + Vector((e * 0.5, -2.5, 3.0))
-        tubo(m, [pie - Z * 2.5, pie, nudo], 0.7, ORO, 7, False, ORO_C)
+        tubo(m, [pie - Z * 2.5, pie, nudo], 0.95, ORO, 7, False, ORO_C)
         for base, punta, ancho in hojas:
             ctrl = nudo.lerp(base, 0.45) + Vector((-e * 3.5, 0, 1.5 if base.z > nudo.z + 6 else -1.0))
-            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.62 - 0.3 * t, ORO, 6, False, ORO_C)
+            # (the hero view: a stout gold stalk that opens like a trumpet where the leaf begins)
+            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.85 - 0.35 * t + 0.6 * t ** 8, ORO, 6, False, ORO_C)
             hoja_solar(m, base, punta, ancho)
 
 
@@ -975,6 +1076,21 @@ def g_cubierta(m):
 # ── The lake and the Mini Comandante BIO-001 ─────────────────────────────────────────────────────────────────────────
 
 
+def roca_calida(m, *a, **k):
+    """The kit's boulder warmed to the sheets' stone, a rosy tan (its moss stays green)."""
+    b = len(m.col)
+    roca(m, *a, **k)
+    m.col[b:] = [c if mt == MUSGO else (c[0], c[1] * 0.86, c[2] * 0.76) for c, mt in zip(m.col[b:], m.mat[b:])]
+
+
+def macizo(m, p, e, bajo=False):
+    """(The hero view) a round head of green, bright as the sheet's, under a bush's leaves: the garden is lumps, not sprigs.
+    bajo: a cushion under the knee, for the clearing one walks: the plan's ground takes whatever is hard from knee to
+    head for a wall (round 30: the first of them stood on the first steps of the stair under the hall)."""
+    h = 0.42 if bajo else e * 0.62
+    nivelar(m, (0, 1), bola, Vector(p) + Z * (0.05 if bajo else e * 0.22), (e * 0.8, h), 7, 4, mat=MUSGO, col=m.var((0.8, 1.0, 0.42), 0.1))
+
+
 def g_agua(m):
     (cx, cy), rx, ry, za = LAGO
     c = Vector((cx, cy, 0))
@@ -991,7 +1107,7 @@ def g_agua(m):
         alto_ = m.rng.uniform(1.7, 2.5)
         if any(cerca(a, b) < 0.12 for b in presas):
             continue
-        nivelar(m, (0, 1, 2), roca, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
+        nivelar(m, (0, 1, 2), roca_calida, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
         lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
@@ -1002,7 +1118,7 @@ def g_agua(m):
             m.add([polar(1.9, TAU * j / 10, 0.07) for j in range(10)], [tuple(range(10))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
         for j in range(5):
             b = a + math.pi * (0.5 + j / 4) - math.pi  # round its outer side
-            nivelar(m, (0, 1), roca, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
+            nivelar(m, (0, 1), roca_calida, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
     eje = Vector((*AGUA_EJE, 0))
     for r_ in (2.2, 3.8, 5.6, 7.6):  # the rings where the water lands
         with m.con(Matrix.Translation(eje)):
@@ -1020,6 +1136,7 @@ def g_agua(m):
         if ((p.x - cx) / (rx * 1.25)) ** 2 + ((p.y - cy) / (ry * 1.25)) ** 2 < 1 or any((p.to_2d() - Vector(A["c"])).length < A["r"] * 2.4 for A in ARBOLES.values()):
             continue
         e = m.rng.uniform(1.0, 2.0)
+        macizo(m, p, e, True)
         mata(m, p, (e, e, e * 1.1), 8, 1.3)
         if i % 3 == 0:
             helecho(m, p + Vector((1.2, 0.4, 0)), m.rng.uniform(1.6, 2.6), m.rng.random() * TAU)
@@ -1030,14 +1147,21 @@ def g_agua(m):
         a = TAU * m.rng.random()
         p = E(a, m.rng.uniform(1.1, 1.45), 0.1)
         e = m.rng.uniform(0.8, 1.6)
+        macizo(m, p, e, math.sin(a) < 0.1)  # (low along the front bank: tall, they closed pockets between the stones and the weirs)
         mata(m, p, (e, e, e * 1.1), 7, 1.1)
         if i % 3 == 0:
             for j in range(4):
                 ramo(m, p + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.6, 0.6), e * 0.9)), (0, -0.5, 1), 0.8, mat=FLORES)
+    dados = m.rng.getstate()
+    m.rng.seed(1906)
+    for a in (0.45, 1.05, 1.9, 2.7):  # (the hero view: palms in the garden behind the pool; none in the stream that feeds it)
+        palmera(m, E(a, 1.5, 0.0), m.rng.uniform(3.6, 5.0))
+    m.rng.setstate(dados)
     # the Mini Comandante: threads of living water from the membrane's foot down to the lake, braided like a trunk
-    # (the front view: a fan of white and blue streaks, some 2 m wide under the apple and 7 m where it lands)
+    # (the front view draws a fan that widens all the way down; the hero view, which rules, a column that only opens
+    # where it lands: until round 30 it spread to 7 m, now to some 5)
     alto = V_PIE.z - 0.2
-    ancho = lambda t: 1.1 + 2.0 * t + 4.4 * t ** 2.2
+    ancho = lambda t: 1.3 + 1.0 * t + 2.9 * t ** 2.6
     centro = lambda t: Vector((AGUA_EJE[0], V_PIE.y + (AGUA_EJE[1] - V_PIE.y) * t, za + (alto - za) * (1 - t)))
     orilla = [E(2.5, 0.96, za + 0.03), Vector((-17, -13, 0.7)), Vector((-13, -3, 0.75)), Vector((-5, 6, 0.8)), Vector((3, 13, 0.85))]
     for q in range(len(orilla) - 1):  # the stream that feeds it, from under the hall (the hero view)
@@ -1048,7 +1172,7 @@ def g_agua(m):
         for s in (-1, 1):
             for t in (0.2, 0.7):
                 e = m.rng.uniform(1.4, 2.4)
-                nivelar(m, (0, 1, 2), roca, a_.lerp(b_, t) + lado * s * (wa + 0.8) - Z * 0.6, (e, e * 0.8, e * 0.7), 700 + q * 4 + int(t * 10) + s, 0.0, 0.5)
+                nivelar(m, (0, 1, 2), roca_calida, a_.lerp(b_, t) + lado * s * (wa + 0.8) - Z * 0.6, (e, e * 0.8, e * 0.7), 700 + q * 4 + int(t * 10) + s, 0.0, 0.5)
                 mata(m, a_.lerp(b_, t + 0.15) + lado * s * (wa + 1.6) - Z * 0.5, (1.2, 1.2, 1.3), 7, 1.1)
     for i in range(26):
         a0 = TAU * i / 26
@@ -1181,12 +1305,12 @@ def pisos_plano():
     out = []
     for k, A in ARBOLES.items():
         for i, (z, R) in enumerate(zip((N0, N1), LOBULOS[k])):
-            out.append((f"arbol{k}-n{i}", *A["c"], R, z, perfil(A["r"], z) + 0.7))
+            out.append((f"arbol{k}-n{i}", *A["c"], R, z, perfil(A["r"], z) + 0.9))
     out += [("salon-n0", *SALON, R_SALON0, N0, HUECO_SALON), ("salon-n1", *SALON, R_SALON1, N1, HUECO_SALON)]
     for k in ("centroO", "centroE", "B", "C"):
         ci, Ri, _, zi, _ = INVERNADEROS[k]
         out.append((f"invernadero-{k}", *ci, Ri, zi, 0.0))
-    out.append(("alto-A", *ARBOLES["A"]["c"], R_ALTO, N3, perfil(ARBOLES["A"]["r"], N3) + 0.6))
+    out.append(("alto-A", *ARBOLES["A"]["c"], R_ALTO, N3, perfil(ARBOLES["A"]["r"], N3) + 0.9))
     for k in ("altoO", "altoE"):
         out.append((f"invernadero-{k}", *INVERNADEROS[k][0], INVERNADEROS[k][1], N3, 0.0))
     (mx, my), Rm0, Rm1 = MIRADOR
@@ -1195,6 +1319,69 @@ def pisos_plano():
 
 BLANDO.update({MANZANO, CIAN})  # leaves and strips of light: nothing one bumps into (the water is: the lake is not waded)
 R_SUELO = 62  # the ground the plan reads round the building's middle: its roots, rocks and lake
+
+
+def choques(mallas):
+    """What the views do not show (three batches running, a dome moved made a new clash): something hard in the way up a
+    flight of steps; a trunk, a rail or a deck through a greenhouse's glass, or leaves inside it; a trunk through a deck.
+    Prints each and returns how many."""
+    from types import SimpleNamespace
+    mallas, n = list(mallas), 0
+    P = puntos_de(mallas, N3 + 14, [(0.3, N3 + 14)])
+    for i, (x, y, r0, r1, z0, z1, v, fin) in enumerate(CARACOLES):  # a winding stair: the room over each turn of its treads
+        rho, ang = np.hypot(P[:, 0] - x, P[:, 1] - y), np.arctan2(P[:, 1] - y, P[:, 0] - x)
+        en = (rho > r0 + 0.4) & (rho < r1 - 0.45)  # (clear of its stem and of its own rail)
+        malo = np.zeros(len(P), bool)
+        for k_ in range(math.ceil(v) + 1):
+            t = ((ang - (fin - TAU * v)) % TAU) / TAU + k_
+            h = P[:, 2] - (z0 + (z1 - z0) * t / v)
+            malo |= en & (t > 0.03) & (t < v - 0.03) & (h > 0.5) & (h < 2.1)
+        if malo.any():
+            n += 1
+            print("CHOQUE caracol", i, "en", [round(x, 1), round(y, 1)], ":", int(malo.sum()), "puntos en su paso, hacia", P[malo].mean(0).round(1).tolist(), "; radio", rho[malo].min().round(2), "a", rho[malo].max().round(2), "; alto", P[malo][:, 2].min().round(2), "a", P[malo][:, 2].max().round(2), flush=True)
+    for i, (pts, ancho) in enumerate([([p, q], a) for p, q, a, fl in PUENTES if not fl] + SENDAS):
+        for p, q in zip(pts, pts[1:]):
+            L = math.hypot(q.x - p.x, q.y - p.y)
+            if L < 0.5:
+                continue
+            ux, uy = (q.x - p.x) / L, (q.y - p.y) / L
+            t = ((P[:, 0] - p.x) * ux + (P[:, 1] - p.y) * uy) / L
+            lat = np.abs((P[:, 0] - p.x) * uy - (P[:, 1] - p.y) * ux)
+            h = P[:, 2] - (p.z + (q.z - p.z) * t)
+            malo = (t > 0.04) & (t < 0.96) & (lat < ancho / 2 - 0.4) & (h > 0.75) & (h < 2.35)  # (over the line of its steps' noses: a tread stands up to half a metre over the line from foot to head)
+            s = P[malo]
+            if len(s):
+                n += 1
+                print("CHOQUE paso", i, "(puentes, luego escaleras) de", [round(v, 1) for v in p], "a", [round(v, 1) for v in q], ":", len(s), "puntos en su paso, hacia", s.mean(0).round(1).tolist(), "; a lo largo, por décimas:", np.histogram(t[malo], 10, (0, 1))[0].tolist(), "; de lado:", np.histogram(lat[malo], 4, (0, ancho / 2))[0].tolist(), "; de alto:", np.histogram(h[malo], 4, (0.75, 2.35))[0].tolist(), flush=True)
+    dentro = lambda Q, c, r, b, h, m_: (np.hypot(Q[:, 0] - c.x, Q[:, 1] - c.y) < r - m_) & (Q[:, 2] > c.z + 0.45) & (
+        Q[:, 2] < c.z + b + h * np.sqrt(np.clip(1 - (np.hypot(Q[:, 0] - c.x, Q[:, 1] - c.y) / r) ** 2, 0, 1)) - m_)
+    for m, i0, i1, c, r, b, h in CUPULAS:
+        ajeno = SimpleNamespace(v=m.v, f=m.f[:i0] + m.f[i1:], mat=m.mat[:i0] + m.mat[i1:])
+        Q = puntos_de([x for x in mallas if x is not m] + [ajeno], c.z + b + h + 1, [(c.z + 0.45, c.z + b + h)])
+        s = Q[dentro(Q, c, r, b, h, 0.35)]
+        if len(s):
+            n += 1
+            print("CHOQUE cúpula en", [round(v, 1) for v in c], ":", len(s), "puntos duros ajenos dentro, hacia", s.mean(0).round(1).tolist(), flush=True)
+        for x in mallas:
+            ids = sorted({j for f_, mat in zip(x.f, x.mat) if mat is MANZANO and x is not m for j in f_})
+            if not ids:
+                continue
+            V = np.array([x.v[j] for j in ids], np.float32)
+            s = V[dentro(V, c, r, b, h, 0.2)]
+            if len(s) > 3:
+                n += 1
+                print("CHOQUE cúpula en", [round(v, 1) for v in c], ":", len(s), "vértices de hojas de", x.nombre, "dentro, hacia", s.mean(0).round(1).tolist(), flush=True)
+    for k, x, y, R, z, ri in pisos_plano():
+        for a, A in ARBOLES.items():
+            if z >= A["horca"]:
+                continue
+            e, pr = eje_de(a)(z), perfil(A["r"], z)
+            d = math.hypot(e.x - x, e.y - y)
+            if d < R + pr - 0.1 and not (ri and d + pr < ri + 0.05):
+                n += 1
+                print("CHOQUE terraza", k, "con el tronco", a, ": su eje a", round(d, 2), "m del centro; tronco de", round(pr, 2), "m; terraza de", R, "con hueco", round(ri, 2), flush=True)
+    print("CHOQUES", n, flush=True)
+    return n
 
 
 def escribir_grupos(ruta, mallas):
@@ -1214,8 +1401,8 @@ def escribir_grupos(ruta, mallas):
     for i, (x, y, r0, r1, z0, z1, v, fin) in enumerate(CARACOLES):
         L.append(f'    {{ id: "caracol-{i}", bx: {num(x)}, by: {num(y)}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0)}, z1: {num(z1)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
     L += ["  ],", "  sendas: ["]
-    for i, (p, q, ancho) in enumerate(SENDAS):
-        L.append(f'    {{ id: "escalera-{i}", ancho: {num(ancho)}, pts: [[{num(*p)}], [{num(*q)}]] }},')
+    for i, (pts, ancho) in enumerate(SENDAS):
+        L.append(f'    {{ id: "escalera-{i}", ancho: {num(ancho)}, pts: [{", ".join(f"[{num(*p)}]" for p in pts)}] }},')
     L += ["  ],", f'  suelo: {{ r: {R_SUELO}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, R_SUELO, 0, 0.5)}" }},', "  troncos: ["]
     for k, A in ARBOLES.items():
         L.append(f"    [{num(*A['c'], A['r'] * 2.4)}], // {k}")
@@ -1235,11 +1422,17 @@ if __name__ == "__main__":
         mallas = {g: levantar(g) for g in GRUPOS}
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+        # Nothing is written while something clashes (sab006-revision.md: «tiene que dar cero»).
+        if choques(mallas.values()):
+            sys.exit("CHOQUES: no se exporta; arréglalos y vuelve a exportar")
         escribir_grupos(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)
         fotos = escribir_glb(resto[0], lejos, cerca)
         escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos, fotos)
+    elif modo == "choques":
+        if choques([levantar(g) for g in GRUPOS]):
+            sys.exit(1)
     elif modo == "vistas":
         salida = resto[0]
         os.makedirs(salida, exist_ok=True)

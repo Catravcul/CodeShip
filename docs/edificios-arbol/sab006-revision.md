@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 26 vueltas)
+## Exterior (`tools/blender/sab006.py`, 31 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -54,7 +54,20 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   de la lámina hace una ese pegada a la manzana.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
   lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
-  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás.
+  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás. Los de los dos árboles
+  de delante van altos por el frente y los lados (vuelta 28, `cae = -0.15` donde `sin(a) < 0.3`): la copa queda
+  despegada de su terraza alta y se ven el tronco, las ramas que la llevan y la cúpula pequeña, como en la principal
+  y la frontal; por detrás siguen colgando.
+- Bajo la terraza baja de cada árbol hay un cuenco de madera dorada (vuelta 29, `cuenco`): el tronco se abre hacia
+  él, y por debajo es una rueda de dieciséis radios y cuatro aros, como en la principal y la inferior. Tapa los
+  radios rectos de la losa y el arranque de las ménsulas. Solo en N0: bajo N1 está el piso de las salas.
+- La cascada (vuelta 30) cae en columna y solo se abre al llegar al estanque, hasta unos 5 m: la frontal la dibuja
+  en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
+  y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
+  en la principal. Las piedras llevan el tono rosado de la lámina (vuelta 31, `roca_calida`); siguen talladas, y las de
+  la lámina son redondas.
+- Las hojas solares (vuelta 31) llevan el borde en cinco lóbulos por lado, un nervio a cada muesca, el nervio central
+  grueso y un tallo dorado recio que se abre como una trompeta donde empieza la hoja, como en la principal y la frontal.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -71,7 +84,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 15 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 22 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -125,6 +138,32 @@ lo que S11-K no nombra se puso junto a lo suyo.
   del alféizar y se abren hasta el arco, y un poste bajo el travesaño a cada cuarto; en la horquilla, un brote mayor
   con su fruto verde. En el comedor la lámina pone el alféizar más bajo (0,4 m) que en las demás salas; aquí va a 0,8 m
   en todas.
+- Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
+  comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
+  dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 21: en el muro A del invernadero la pantalla grande va de pie sobre su mueble, con una hoja dibujada, y el
+  estante se llena de lechugas en sus cajas (`cargar`, carga «lechugas»), como en el alzado.
+- Vuelta 20: los canteros del invernadero van entre 4,75 y 7,7 m del centro (la planta los pone entre 4,8 y 7,9);
+  llegaban a 8,4 m y detrás no cabía un cuerpo, así que el pasillo junto al muro no se podía andar (aviso de la
+  revisión de la décima tanda: solo se alcanzaba el 81 % del suelo libre). Con un cuerpo de 0,35 m se llega ahora al
+  95 %; lo que queda son rendijas entre los muebles y el muro.
+- Vuelta 19: la cúpula del invernadero sigue a su lámina («CÚPULA»): ocho costillas gruesas de la corona a los tacos
+  del aro, que se ensanchan al pie, y entre cada dos una costilla menor que baja a la clave de un arco de medio punto
+  nacido de sus pies; van en el propio cristal, para verse por dentro y por fuera, con un collarín en la corona. Sube
+  8,4 m sobre el aro (`H_CUPULA`; antes 4,6 m y una rejilla fina de dieciséis meridianos y tres anillos). La lámina
+  la dibuja casi media esfera (unos 9 m) y la vista «TECHO» solo enseña las ocho costillas gruesas: manda la de
+  lado, que es la más rica. La cúpula del exterior no cambia (sigue a la vista principal). Las plantas de los
+  canteros quedan dentro de sus cubetas, con el borde claro a la vista y las dos filas separadas, como en la planta.
+- Vuelta 18: los cuatro muebles curvos de conservación son vitrinas frías a la altura del pecho (`vitrina_curva`: acero,
+  extremos romos, tres ventanas encendidas por cara y tres cristales arriba; ámbar junto al muro A y azul junto al C),
+  como en la planta y las isométricas; hasta la vuelta 17 eran mostradores bajos. Las islas del laboratorio llevan los
+  extremos romos y una pantalla grande inclinada cada una (`pantallon`, vuelta al centro en las dos del fondo), y los
+  mostradores de distribución, los extremos romos.
+- Vuelta 17: las islas de la cocina nocturna son las de su planta (una larga de 116° tras la columna y dos de 70°
+  delante, de 2,1 m de fondo, con los extremos romos, banda de oro y bandejas anchas de comida) y su columna, de oro más
+  claro con las estrías brillantes; las islas de preparación llevan también los extremos romos (`isla(..., redonda=True)`).
+  En procesamiento, la barandilla de acero alrededor del árbol y las campanas de las marmitas en cono claro. En el
+  comedor, la base de madera de los sofás asoma bajo el cojín y los dispensadores de los lados son anchos.
 - El cristal de los vanos es más azul y menos espejo (vuelta 13); el de las láminas lleva además reflejos pintados.
 - Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
   veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
@@ -158,8 +197,9 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 `sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 17 terrazas
 con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
-caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
-invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
+caracoles del salón (del suelo a N0 y de N0 a N1), el caracol que sube a la terraza alta (colgado de una rama del árbol
+de atrás, al noroeste, con una pasarela a su pie desde N1 y otra de su cabeza a la terraza), las dos escaleras de N1 a
+los invernaderos de B y C y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
 de un nivel se solapan no hay barandal (`lente`). `sab006_salas.py` escribe en `sab006-salas.ts` dónde está cada sala
 en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alrededor, en su terraza), sus muebles como
 celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
@@ -192,9 +232,91 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 - La rejilla de obstáculos del invernadero se vuelve a sacar en cada exportación (`obstaculos_de` reconstruye la sala);
   no cambió porque crecieron las hojas, que no cuentan como obstáculo, y los bancales y la jardinera guardan su planta.
 
-## Lo que encontró el revisor en la sexta tanda (por arreglar en la siguiente)
+## Lo que encontró el revisor en la sexta tanda (corregido en la séptima) y la comprobación de choques
 
-- Exterior (`sab006.py`): el anillo de terraza nuevo bajo la cúpula pequeña del este (`invernadero-altoE`, centro 10,95, 20,75, r 6,3) queda encima de la escalera recta que sube del invernadero del este a la terraza alta (de ~11,9, 7,9 a 13, 28,5): hacia y≈26 el peldaño está a ~35,2 m y la cara de abajo del anillo a 35,6, con radios y tubos hasta ~34,95, y una rama de carga a ~1 m sobre los peldaños. Se sube sin altura libre, atravesando vigas y cristal (el plano de pisar no mira la altura libre). Mover la escalera, el anillo o la cúpula para que la escalera quede fuera de su huella.
+La exportación se para si `choques` no da cero (lo añadió la revisión de la séptima tanda).
+
+El anillo de la cúpula pequeña del este quedaba encima de la escalera recta que subía del invernadero del este a la
+terraza alta: se subía sin altura libre, atravesando vigas y cristal. Era la tercera tanda seguida en la que mover una
+cúpula creaba un choque, porque las vistas no los enseñan y el plano de pisar no mira la altura libre. Desde la vuelta
+27 `sab006.py` lleva `choques`, que corre en cada exportación (y sola: `-- choques`) y tiene que dar `CHOQUES 0`:
+
+- el paso de cada escalera, pasarela y caracol: nada duro entre 0,75 y 2,35 m sobre la línea de sus peldaños;
+- cada cúpula: nada duro ajeno dentro de su cristal (troncos, ramas, barandales, mesas), ni hojas de una copa;
+- cada terraza: ningún tronco fuera de su hueco.
+
+La primera vez dio 13 avisos, varios de antes. Lo que se cambió:
+
+- Las dos escaleras rectas de los invernaderos grandes a la terraza alta pasaban las dos bajo un anillo y salían a través
+  de la losa. Se quitan: sube ahora un caracol colgado de una rama del árbol de atrás, fuera del borde de la terraza, al
+  noroeste (a 160° del tronco, el lado donde la vista posterior dibuja su escalera), con una pasarela a su pie desde el
+  N1 del árbol de atrás y otra de su cabeza a la terraza. La prueba de andar lo sube paso a paso.
+- Las escaleras de los invernaderos de B y C a su terraza salían por delante, junto a la punta de la membrana, y la
+  atravesaban. Salen ahora rectas desde el borde de su cubierta por el lado de atrás y bajan sobre la propia terraza
+  N1, sin mesa donde pisan.
+- Un aro de vigas bajo las losas del salón cruzaba su hueco, a la altura de la cabeza sobre los dos caracoles: `losa` ya
+  no pone aros dentro del hueco.
+- Hojas de las copas de B y C colgaban dentro de cuatro cúpulas: `podar` quita las hojas que caen dentro de un cristal.
+- El hueco de las terrazas alrededor de su tronco se queda a 0,9 m (el eje del tronco se mece hasta 0,85 m).
+- `arcos_libres` une los huecos de barandal que se solapan (antes, dos huecos solapados dejaban barandal donde no debía).
+
+La cúpula pequeña del este queda medio tapada por la copa del árbol C vista desde delante: la lámina principal tampoco
+la enseña por ese lado (se ve en las vistas frontal y posterior).
+
+## Lo que encontró el revisor en la octava tanda (corregido en la novena)
+
+- Cocina y preparación (`sab006_salas.py`, islas con `redonda=True`): cada extremo romo es un cilindro entero centrado en el final de la isla, así que su mitad queda dentro del cuerpo, y la tapa de mármol (z = h) y la franja de oro (z = h − 0,02) caen en el mismo plano que las del cuerpo, con otras UV: pueden parpadear al pasar la cámara. Dibujar solo el medio disco de fuera, o bajar unos milímetros esas tapas.
+  Hecho en la novena: `medio()` dibuja solo la mitad de fuera de cada extremo, abierta por su cara plana, en las islas (`isla`, `mostrador`) y en las vitrinas de conservación (`vitrina_curva`); nada del extremo cae ya en los planos del cuerpo.
+
+## Lo que encontró el revisor en la novena tanda (corregido en la décima)
+
+- Se reexportaron los GLB de cocina, preparación, laboratorio, conservación y distribución, pero no `src/modules/lengai/data/sab006-salas.ts`: `exportar` solo lo reescribe si se construyen todas las salas (`len(OBSTACULOS) == len(SALAS)`). Sus rejillas `ocupado` siguen siendo las de los muebles viejos: en el juego se atraviesan las vitrinas curvas de conservación y los extremos y pantallas nuevos, y paran celdas ya vacías. Correr `exportar` con todas las salas (tabla de órdenes) y subir el `sab006-salas.ts` regenerado.
+  Hecho en la décima: exportadas todas las salas y subido el archivo regenerado; además `exportar` renueva ya siempre el archivo, también con una sola sala (cambia solo su línea y deja las demás), e imprime `SALAS … renovadas: <salas>`. Al exportar hay que ver en esa línea las salas cuyos muebles cambian.
+
+## Lo que encontró el revisor en la duodécima tanda (corregido en la decimotercera)
+
+- Invernadero, muro A (90°): la pantalla grande no queda «de pie sobre su mueble». Va en `P(90, RS - 0.4)` (a 10,85–10,95 m
+  del centro), pero el banco va en `W(90)` (a `RS - 0.75 - SEP`) y `mueble` dobla su fondo con `FONDO`, así que su borde de
+  atrás llega a unos 10,23 m: la pantalla flota unos 0,6 m detrás del banco, con el pie a 0,92 m sobre el suelo vacío.
+  Arreglo: ponerla en el marco del propio banco (`W(90)`, y ≈ 0,33, z = 0,9, la encimera) o darle un pie. Los obstáculos no
+  cambian (va por encima del banco).
+
+Hecho en la decimotercera tanda: la pantalla va en el marco del banco (`W(90)`, y = 0,3, su marco apoyado en la
+encimera). Mirada en el juego desde dentro de la sala: queda de pie sobre el banco. Los cuencos de los otros dos árboles
+se miraron también desde debajo en el juego, sin nada raro (los cruzan las ramas que ya llevaban la terraza).
+
+En esa misma tanda, una prueba de `edificios.test.ts` (la subida por el caracol de bajo el salón) falló tras exportar:
+los macizos nuevos del claro (`macizo`, material duro) contaban como pared en `suelo.ocupado`, que toma lo sólido entre
+0,55 y 1,55 m, y uno quedaba sobre el primer peldaño. Los del claro son ahora cojines de menos de 0,5 m (`bajo=True`);
+los de la orilla del estanque, entre sus piedras, siguen altos y paran como ellas. **Lo que se añada al suelo del claro
+con material duro, por debajo de la rodilla o en `BLANDO`.**
+
+## Lo que encontró el revisor en la decimotercera tanda (corregido en la decimocuarta)
+
+- Exterior, jardín del estanque: una de las cuatro palmeras nuevas sale del agua del arroyo que lo alimenta. La de
+  `E(2.1, 1.5, 0.0)` cae en (−14,4, −22,0), a 1,4 m del eje del primer tramo del arroyo (de `E(2.5, 0.96)` a (−17, −13)),
+  que allí tiene unos 2,4 m de ancho a cada lado: el tronco se levanta en la lámina de agua, entre las piedras de la
+  orilla. Arreglo: moverla (a ≈ 1,9, o k ≈ 1,8) o saltar las palmeras que caigan en la banda de `orilla`.
+- Comprobado sin Blender: la orilla del estanque se anda. Del suelo libre entre 1 y 1,6 veces los semiejes del lago, el
+  95 % está unido al claro (antes, 97 %); el trozo del sur, un poco al este, baja del 95 % al 71 %, con bolsas cerradas
+  entre macizos y piedras.
+
+Hecho en la decimocuarta tanda: la palmera va en `E(1.9, 1.5)`, (−9,2, −20,5), a unos 4 m de la orilla del arroyo; mirada
+en el juego desde el estanque, queda en seco detrás de las piedras. Los macizos de la orilla de delante (`sin(a) < 0.1`)
+son cojines bajos como los del claro. Medido sobre `suelo.ocupado` con un cuerpo de 0,35 m, entre 1 y 1,6 veces los
+semiejes del lago: unido al claro el 97,3 % (antes 96,6 %); por sectores de 45°, el suroeste sube del 83 % al 99 %, el
+sur queda en el 89 % y el sureste en el 85 %: lo que cierra ahí son las piedras del borde y las de las cuatro
+represas, que la lámina dibuja juntas.
+
+## Lo que encontró el revisor en la decimocuarta tanda (por corregir)
+
+- Exterior, hojas solares: el tallo nuevo se abre en trompeta (`0.85 - 0.35 * t + 0.6 * t ** 8`) hasta 1,1 m de radio
+  justo donde empieza la hoja, que allí mide unos 0,54 m de medio ancho (`w(0)` con `ancho` 7). `tubo` cierra el extremo
+  con una tapa plana de seis lados, de cara al tallo: en cada una de las cuatro hojas asoma un disco dorado de unos 2,2 m
+  a los lados de su arranque. Arreglo: acabar la trompeta en el medio ancho de la hoja (o abrirla antes y volver a
+  estrecharla), y dejar el extremo sin tapa o con más lados.
+- Comprobado sin Blender: el 96,8 % de la orilla libre del estanque (entre 1 y 1,6 semiejes) está unido al claro; el
+  tramo sur-sureste pasa del 71 % al 95 %.
 
 ## Órdenes
 

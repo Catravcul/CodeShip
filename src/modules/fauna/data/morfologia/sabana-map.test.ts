@@ -84,6 +84,25 @@ describe("SM4b: las especies que añade la sabana nueva", () => {
     });
   });
 
+  it("los dos modos de comer nuevos no dan saltos: de un instante al siguiente, ningún hueso gira de golpe (tampoco al cambiar de fase ni al repetir el ciclo)", () => {
+    for (const id of ["facoquero", "avestruz", "avestruz-hembra"]) {
+      const x = m(id);
+      const ciclo = MODOS_ALIMENTACION[ALIMENTACION[id]!.modo].ciclo;
+      const dt = 1 / 120;
+      // Three cycles from an odd start: what runs on the clock instead of on its phase would jump at a different place each time.
+      let antes = pose(x, "comer", 0.37);
+      for (let t = 0.37 + dt; t < 0.37 + 3 * ciclo; t += dt) {
+        const p = pose(x, "comer", t);
+        for (const [hueso, g] of Object.entries(p.giro)) {
+          const a = antes.giro[hueso] ?? [0, 0, 0];
+          for (let i = 0; i < 3; i++) expect(Math.abs(g[i]! - a[i]!), `${id} ${hueso} en t = ${t.toFixed(2)}`).toBeLessThan(0.12);
+        }
+        expect(Math.abs(p.cuerpo.pitch - antes.cuerpo.pitch), `${id} el cuerpo en t = ${t.toFixed(2)}`).toBeLessThan(0.05);
+        antes = p;
+      }
+    }
+  });
+
   describe("el rinoceronte negro", () => {
     const x = m("rinoceronte-negro");
     it("mide a la cruz 1,4–1,8 m", () => {

@@ -321,14 +321,17 @@ function comerVertebrado(c: CtxComer): Comida[] {
     case "pacer-de-rodillas": {
       const w = f.id === "arrodillarse" ? s : f.id === "alzarse" ? 1 - s : 1;
       arrodillar(w);
+      // Lo que se mueve dentro de cada fase va con su avance (k), en vueltas enteras: empieza y acaba donde la fase
+      // de al lado lo deja, sin saltos.
       if (f.id === "hozar") {
         // De rodillas, avanza el hocico por la tierra y la levanta.
-        cabeza(0.5, 0.3 + 0.2 * Math.sin(TAU * 1.6 * t), 0.15 * Math.sin(TAU * 0.5 * t));
+        cabeza(0.5, 0.3 + 0.2 * Math.sin(TAU * 6 * k), 0.15 * Math.sin(TAU * 2 * k));
         return [enElSuelo(1.2), enElSuelo(0.4, H * 0.3, "raiz")];
       }
       if (f.id === "masticar") {
-        cabeza(0.3, 0.15);
-        muerde(0.3, 2);
+        const alza = campana(k);
+        cabeza(0.5 - 0.2 * alza, 0.3 - 0.15 * alza);
+        put("mandibula", [0.3 * Math.max(0, Math.sin(TAU * 2 * k)), 0, 0]);
         return [enElSuelo(1.2), enLaBoca(0.4 * (1 - k))];
       }
       cabeza(0.5 * w, 0.3 * w);
@@ -427,11 +430,13 @@ function comerVertebrado(c: CtxComer): Comida[] {
     }
     case "picotear-erguida": {
       const w = f.id === "bajar" ? s : f.id === "picar" ? 1 : f.id === "alzar" ? 1 - s : 0;
-      const pic = f.id === "picar" ? pulso(t, 1.6) : 0;
+      // Cinco picotazos, y la cabeza que mira a un lado y a otro al tragar: con el avance de su fase (k), en vueltas
+      // enteras, para que empiecen y acaben en cero y no haya salto entre una fase y la siguiente.
+      const pic = f.id === "picar" ? Math.max(0, Math.sin(TAU * 5 * k)) : 0;
       bajarCuello(w, pic);
       if (f.id === "tragar") {
         // Erguido otra vez: traga, y el bolo baja por el cuello, de la cabeza al cuerpo.
-        put("craneo", [-0.12 * campana(k), 0.35 * Math.sin(TAU * 0.4 * t), 0]);
+        put("craneo", [-0.12 * campana(k), 0.3 * Math.sin(TAU * k), 0]);
         put("mandibula", [0.2 * campana(Math.min(1, k * 4)), 0, 0]);
         const tramo = k < 0.5 ? "cuello-1" : "cuello";
         const n = by.get(tramo);
@@ -439,7 +444,7 @@ function comerVertebrado(c: CtxComer): Comida[] {
         const baja = k < 0.5 ? k * 2 : (k - 0.5) * 2;
         return [{ tipo: "bulto", hueso: tramo, en: [0, -n.tam[1] * 0.3, n.tam[2] * (1 - baja)], tam: n.tam[1] * 1.3 }];
       }
-      put("mandibula", [0.1 + 0.3 * pic, 0, 0]);
+      put("mandibula", [0.1 * w + 0.3 * pic, 0, 0]);
       const out = [enElSuelo(0.8, H * 0.2)];
       if (f.id === "alzar") out.push(enLaBoca(0.3));
       return out;

@@ -182,7 +182,8 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
     librería (`pacer-de-rodillas`, `picotear-erguida`), que salen del esqueleto de cada uno.
   - **El avestruz tiene dos figuras**: el macho (`avestruz`, 2,4 m) y la hembra (`avestruz-hembra`, 1,85 m, parda), que
     también visten los pollos. Un hábitat puede dar la figura de cada miembro (`miembros[].figura`).
-  - El Mapa deja a Doménica más lejos de lo que cada uno avisa (el rinoceronte, a 75 m: avisa a 30).
+  - El Mapa deja a Doménica más lejos de lo que cada uno avisa (el rinoceronte, a 110 m: avisa a 30 m de su tamaño,
+    que en el juego, con los animales al doble, son 72).
 - **Faltan** (sin ficha en la librería de morfología): leopardos (012), babuinos (014), aves (015), reptiles (016),
   insectos (017), fauna acuática (018), anfibios (019) y licaones (021). La guarda de fauna no deja poner un animal sin
   forma ni conducta.

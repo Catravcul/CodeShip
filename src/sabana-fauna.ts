@@ -58,6 +58,8 @@ export interface MundoFauna {
   dentro(x: number, z: number): boolean;
   /** From how far a family of a 2.5 m animal is drawn, m (bigger kinds from farther, up to twice; smaller from nearer). */
   readonly alcance: number;
+  /** Each animal's figure as it is made: the scene dresses it its own way (the clouds' shade). */
+  vestir?(figura: THREE.Object3D): void;
 }
 
 export class FaunaSabana {
@@ -121,6 +123,7 @@ export class FaunaSabana {
           poner: () =>
             h.miembros.forEach((mi, i) => {
               const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+              this.o.vestir?.(f.root);
               const p = sitioDe(h, i);
               this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
               this.root.add(f.root);
@@ -135,6 +138,7 @@ export class FaunaSabana {
             poner: () =>
               [{ rol: fu.rol, escala: fu.escala }, ...(fu.grupo ?? [])].forEach((mi, k) => {
                 const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+                this.o.vestir?.(f.root);
                 const largo = m.largo.valor * FUERA * mi.escala;
                 const { fase, p } = this.dePadre(fu, k, largo);
                 this.animales.push({ id: `${h.especie}:padre:${k}`, n: this.cuenta++, grupo: `${h.especie}:padre`, rol: mi.rol, f, especie: h.especie, largo, cria: false, hogar: h, fuera: fu, fase, base: p, p: { ...p }, meta: { ...p }, espera: 4 + 8 * h01(k, h.z) });

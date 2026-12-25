@@ -1,0 +1,211 @@
+import { SAB_MAP } from "../data/sab-map";
+import { ESPECIES, troncoEn, type Arboles, type Especie } from "./flora";
+import { CANAL, alturaEn, mascaraEn, pendienteEn, type Horneado } from "./horneado";
+import { h01 } from "./ruido";
+
+/**
+ * LO SUELTO DE LA LLANURA DE LA SABANA NUEVA: los termiteros (el dossier los pide en los hábitats FAU-014 … 020: aves,
+ * reptiles, insectos y facóqueros los usan) y los troncos que los elefantes tumban. Puro y siempre igual: de aquí salen
+ * lo que se dibuja (adapters/three/sabana-detalle.ts) y lo que se pisa, como las rocas (rocas.ts): un tronco fino se
+ * salta de un paso, uno grueso o un termitero se rodean, y desde el aire se posa encima.
+ */
+export const TERMITERO = {
+  /** Height of a grown mound, m (real size; in the game, doubled like all that lives). */
+  alto: [1.2, 3.2],
+  /** The usual one, m. */
+  tipico: 2.1,
+  /** Its base's diameter over its height. */
+  base: 2.4 / 2.1,
+  fuente:
+    "Según PubMed: «How the thermal environment shapes the structure of termite mounds», R. Soc. Open Sci. 2020 (https://doi.org/10.1098/rsos.191332): los de Macrotermes michaelseni miden unos 2,1 m de alto y 2,4 m de base, un cono con una aguja encima (estudio de J. S. Turner, Namibia)",
+  etiqueta: "real",
+  /** One candidate in each square of this side, m: one mound in 4 ha of pasture at most. */
+  celda: 200,
+  densidad:
+    "Real: de 1 a 4 termiteros de más de 1 m por hectárea en casi toda Uganda (Pomeroy 1977, https://www.britishecologicalsociety.org/applied-ecology-resources/document/19771935695/). Nuestro: uno cada 4 ha como mucho; al doble de talla cada uno ocupa cuatro veces su suelo, y son menos por rendimiento",
+} as const;
+
+export const TRONCO_CAIDO = {
+  /** Which trees leave a trunk on the ground (ids of flora.ts ESPECIES). */
+  caen: ["acacia", "ribera", "montano", "palmera"] as readonly Especie["id"][],
+  /** One fallen trunk for every this many standing trees of those kinds. */
+  unoDe: 12,
+  /** No longer than this, m (a longer one breaks as it falls). */
+  largoMax: 12,
+  /** How much of its radius its axis lies over the ground (it has sunk a little). */
+  sobre: 0.8,
+  fuente:
+    "Morrison, Holdo y Anderson 2016, «Elephant damage, not fire or rainfall, explains mortality of overstorey trees in Serengeti», J. Ecol. (datos: https://datadryad.org/dataset/doi:10.5061/dryad.sp72p): los elefantes matan cerca del 6 % de los árboles adultos al año (https://eco.confex.com/eco/2014/webprogram/Paper49240.html), tumbándolos o descortezándolos",
+  etiqueta: "real",
+  cuantos: "Nuestro: un tronco en el suelo por cada 12 árboles en pie (año y medio de los que mueren), junto a uno de su especie",
+} as const;
+
+export interface Termitero {
+  readonly tipo: "termitero";
+  readonly x: number;
+  readonly z: number;
+  /** Its base's radius and its height in the game (already doubled), m. */
+  readonly radio: number;
+  readonly alto: number;
+  readonly giro: number;
+  /** Lighter or darker, about 1. */
+  readonly tono: number;
+  readonly forma: number;
+}
+
+export interface Tronco {
+  readonly tipo: "tronco";
+  /** Its middle. */
+  readonly x: number;
+  readonly z: number;
+  readonly largo: number;
+  readonly radio: number;
+  /** Which way its length lies: along (cos, sin) of this, east towards south. */
+  readonly giro: number;
+  readonly tono: number;
+  readonly forma: number;
+}
+
+export type Suelto = Termitero | Tronco;
+
+/**
+ * The termite mounds: one candidate in each square (so they keep their distances, as the big ones really do), where
+ * there is pasture: dry, level ground that is not rock. `libre`: where one may stand (not in the water, a clearing, a
+ * rock or off the map).
+ */
+export function termiteros(h: Horneado, libre: (x: number, z: number) => boolean): Termitero[] {
+  const out: Termitero[] = [];
+  const c = TERMITERO.celda;
+  const n = Math.floor((2 * h.medio) / c);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      // In the middle half of its square: two neighbours are never close.
+      const x = -h.medio + (i + 0.25 + 0.5 * h01(i, j, 31)) * c;
+      const z = -h.medio + (j + 0.25 + 0.5 * h01(i, j, 32)) * c;
+      if (mascaraEn(h, x, z, CANAL.humedad) > 0.45 || mascaraEn(h, x, z, CANAL.roca) > 0.3 || pendienteEn(h, x, z, 4) > 0.22 || !libre(x, z)) continue;
+      // Most of them about the usual size; one in a while, a tower.
+      const u = h01(i, j, 33);
+      const real = TERMITERO.alto[0] + (TERMITERO.alto[1] - TERMITERO.alto[0]) * u * u;
+      const alto = real * SAB_MAP.escalaVida;
+      out.push({ tipo: "termitero", x, z, alto, radio: (alto * TERMITERO.base * (0.85 + 0.3 * h01(i, j, 34))) / 2, giro: h01(i, j, 35) * Math.PI * 2, tono: 0.85 + 0.3 * h01(i, j, 36), forma: (i + j * 3) % 3 });
+    }
+  return out;
+}
+
+/**
+ * The fallen trunks: beside one tree in every so many of those that shed them, a piece of trunk of its own girth lying
+ * any way, clear of the standing trunks and of the water, on ground it can lie on.
+ */
+export function troncosCaidos(a: Arboles, h: Horneado, libre: (x: number, z: number) => boolean): Tronco[] {
+  const out: Tronco[] = [];
+  for (let i = 0; i < a.n; i++) {
+    const e = ESPECIES[a.especie[i]!]!;
+    if (!TRONCO_CAIDO.caen.includes(e.id) || h01(i, 5, 51) * TRONCO_CAIDO.unoDe > 1) continue;
+    const pie = e.tronco * a.alto[i]!;
+    const largo = Math.min(TRONCO_CAIDO.largoMax, a.alto[i]! * (0.35 + 0.25 * h01(i, 8, 51)));
+    const radio = Math.max(0.12, pie * 0.8);
+    const lejos = pie + radio + 2.5 + 6 * h01(i, 7, 51);
+    const hacia = h01(i, 6, 51) * Math.PI * 2;
+    const x = a.x[i]! + Math.cos(hacia) * lejos;
+    const z = a.z[i]! + Math.sin(hacia) * lejos;
+    const giro = h01(i, 9, 51) * Math.PI;
+    const ux = Math.cos(giro);
+    const uz = Math.sin(giro);
+    if (Math.max(Math.abs(x), Math.abs(z)) > h.medio - 40 || pendienteEn(h, x, z, 4) > 0.3) continue;
+    let vale = true;
+    for (const s of [-0.5, -0.25, 0, 0.25, 0.5]) {
+      const px = x + ux * largo * s;
+      const pz = z + uz * largo * s;
+      // Not across a standing trunk (with its own girth to spare), nor where nothing may lie.
+      if (!libre(px, pz) || troncoEn(a, px, pz) >= 0 || troncoEn(a, px - uz * radio, pz + ux * radio) >= 0 || troncoEn(a, px + uz * radio, pz - ux * radio) >= 0) {
+        vale = false;
+        break;
+      }
+    }
+    // Nor bridging a gully or hanging off a bank.
+    if (!vale || Math.abs(alturaEn(h, x + (ux * largo) / 2, z + (uz * largo) / 2) - alturaEn(h, x - (ux * largo) / 2, z - (uz * largo) / 2)) > largo * 0.3) continue;
+    out.push({ tipo: "tronco", x, z, largo, radio, giro, tono: 0.8 + 0.35 * h01(i, 10, 51), forma: i % 2 });
+  }
+  return out;
+}
+
+/**
+ * A mound's height over its foot, as a share of its own, at a share `q` of its radius from its middle: a cone of
+ * washed-out earth and, on it, its spire, a thick finger with a round top.
+ */
+export function perfilTermitero(q: number): number {
+  if (q >= 1) return 0;
+  return q > AGUJA.radio ? (AGUJA.desde * (1 - q)) / (1 - AGUJA.radio) : AGUJA.desde + (1 - AGUJA.desde) * Math.sqrt(1 - (q / AGUJA.radio) ** 2);
+}
+/** The spire: within this share of the base's radius, from this share of the height up. */
+export const AGUJA = { radio: 0.4, desde: 0.4 } as const;
+
+/** The loose things laid on the ground: each one's foot height, a log's slope along itself, and which lie over each cell. */
+export interface Sueltos {
+  readonly lista: readonly Suelto[];
+  /** The ground under each one's middle, m. */
+  readonly y: Float32Array;
+  /** A log's rise per metre along its length (0 for a mound). */
+  readonly cuesta: Float32Array;
+  readonly celdas: ReadonlyMap<number, readonly number[]>;
+}
+
+const CELDA = 8;
+const clave = (cx: number, cz: number): number => (cx + 4096) * 8192 + (cz + 4096);
+
+export function ponerSueltos(lista: readonly Suelto[], suelo: (x: number, z: number) => number): Sueltos {
+  const y = new Float32Array(lista.length);
+  const cuesta = new Float32Array(lista.length);
+  const celdas = new Map<number, number[]>();
+  lista.forEach((s, i) => {
+    let rx = s.radio;
+    let rz = s.radio;
+    y[i] = suelo(s.x, s.z);
+    if (s.tipo === "tronco") {
+      const dx = (Math.cos(s.giro) * s.largo) / 2;
+      const dz = (Math.sin(s.giro) * s.largo) / 2;
+      // It lies on its two ends: its middle is half way between them, whatever the ground does under it.
+      const a = suelo(s.x - dx, s.z - dz);
+      const b = suelo(s.x + dx, s.z + dz);
+      y[i] = (a + b) / 2;
+      cuesta[i] = (b - a) / s.largo;
+      rx += Math.abs(dx);
+      rz += Math.abs(dz);
+    }
+    for (let cz = Math.floor((s.z - rz) / CELDA); cz <= Math.floor((s.z + rz) / CELDA); cz++)
+      for (let cx = Math.floor((s.x - rx) / CELDA); cx <= Math.floor((s.x + rx) / CELDA); cx++) {
+        const k = clave(cx, cz);
+        const l = celdas.get(k);
+        if (l) l.push(i);
+        else celdas.set(k, [i]);
+      }
+  });
+  return { lista, y, cuesta, celdas };
+}
+
+/** The top of the mound or log over a point, m (the highest, if two cross); undefined: bare ground there. */
+export function altoSuelto(r: Sueltos, x: number, z: number): number | undefined {
+  const l = r.celdas.get(clave(Math.floor(x / CELDA), Math.floor(z / CELDA)));
+  if (!l) return undefined;
+  let top: number | undefined;
+  for (const i of l) {
+    const s = r.lista[i]!;
+    const dx = x - s.x;
+    const dz = z - s.z;
+    let t: number;
+    if (s.tipo === "termitero") {
+      const q = Math.hypot(dx, dz) / s.radio;
+      if (q >= 1) continue;
+      t = r.y[i]! + s.alto * perfilTermitero(q);
+    } else {
+      const ux = Math.cos(s.giro);
+      const uz = Math.sin(s.giro);
+      const a = dx * ux + dz * uz;
+      const c = (dx * uz - dz * ux) / s.radio;
+      if (Math.abs(a) > s.largo / 2 || Math.abs(c) >= 1) continue;
+      t = r.y[i]! + r.cuesta[i]! * a + s.radio * (TRONCO_CAIDO.sobre + Math.sqrt(1 - c * c));
+    }
+    if (top === undefined || t > top) top = t;
+  }
+  return top;
+}

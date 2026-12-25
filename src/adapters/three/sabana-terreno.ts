@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { EMPLAZAMIENTOS } from "@modules/sabana/data/sab-map";
 import type { Hidro } from "@modules/sabana/domain/hidro";
 import { CANAL, type Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
@@ -218,6 +219,32 @@ float sabNube(vec2 p) {
 }
 `;
 
+/**
+ * A lit material of three's own (Lambert, Standard, Phong) darkens under the clouds like the ground: by where its object
+ * (or its instance) stands, the whole of it alike, as a tree does. Its own `onBeforeCompile`, if it has one, runs first.
+ * `comunes`: the terrain's uniforms (their noise and their clouds: the same objects, so they move together).
+ */
+export function conNubes<M extends THREE.Material>(mat: M, comunes: Record<string, THREE.IUniform>): M {
+  const antes = mat.onBeforeCompile;
+  const clave = mat.customProgramCacheKey();
+  mat.onBeforeCompile = (s, r) => {
+    antes.call(mat, s, r);
+    s.uniforms.uNube = comunes.uNube!;
+    const suyo = s.vertexShader.includes("uniform sampler2D uRuido;");
+    if (!suyo) s.uniforms.uRuido = comunes.uRuido!;
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", `#include <common>\n${suyo ? "" : "uniform sampler2D uRuido;"}\nvarying float vSabNube;\n${GLSL_NUBE}`)
+      .replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\n{\nvec4 sabO = vec4(0.0, 0.0, 0.0, 1.0);\n#ifdef USE_INSTANCING\nsabO = instanceMatrix * sabO;\n#endif\nvSabNube = sabNube((modelMatrix * sabO).xz);\n}",
+      );
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSabNube;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - vSabNube;");
+  };
+  mat.customProgramCacheKey = () => `sab-nube|${clave}`;
+  mat.needsUpdate = true;
+  return mat;
+}
+
 export function texturasSabana(h: Horneado): TexturasSabana {
   const masc = new THREE.DataTexture(h.masc, h.nMasc, h.nMasc, THREE.RGBAFormat, THREE.UnsignedByteType);
   masc.minFilter = THREE.LinearMipmapLinearFilter;
@@ -237,6 +264,10 @@ export function texturasSabana(h: Horneado): TexturasSabana {
 /** GLSL: the ground's world normal and its colour (what the terrain paints; the grass reads the same colour at its foot). */
 export function glslSuelo(h: Horneado): string {
   const f = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
+  // The clearing of each building that stands: its grass is kept short (its door's ring is on the ground).
+  const claros = EMPLAZAMIENTOS.filter((e) => e.hecho)
+    .map((e) => `  claro = max(claro, 1.0 - smoothstep(${f(e.claro * 0.7)}, ${f(e.claro)}, distance(p, vec2(${f(e.x)}, ${f(e.z)}))));`)
+    .join("\n");
   return /* glsl */ `
 uniform sampler2D uNorm;
 uniform sampler2D uNormLejos;
@@ -289,10 +320,24 @@ float sabMojado(vec3 p) {
   return smoothstep(0.5, 0.04, sobre) * smoothstep(-2.5, -1.2, sobre) * dentro;
 }
 ${GLSL_NUBE}
+/**
+ * The grass's zone at a point (domain/flora.ts HIERBA): x, how much of a short-grass plain, grazed to a lawn; y, how
+ * much of a long-grass stand. A slow noise; shorter on dry, bare ground, longer on the wet.
+ */
+vec2 sabZona(vec2 p, vec4 m) {
+  float n = texture2D(uRuido, p / 2050.0 + 0.71).b + (m.r - 0.25) * 0.3 - m.b * 0.4;
+  float claro = 0.0;
+${claros}
+  return vec2(max(1.0 - smoothstep(0.36, 0.45, n), claro), smoothstep(0.53, 0.63, n) * (1.0 - claro));
+}
 /** The grass's colour at a point (dry gold to green with the season and the wet), without the ground's fine mottling. */
 vec3 sabHierba(vec2 p, vec4 m, vec4 r2, vec4 r3) {
   vec3 seca = mix(uSeca1, uSeca2, r2.r);
   vec3 verde = mix(uVerde1, uVerde2, r2.g);
+  // The zones read from afar: the long grass dries to a red straw (Themeda is the red oat grass), the grazed lawn is paler.
+  vec2 zona = sabZona(p, m);
+  seca = mix(seca, seca * vec3(1.0, 0.84, 0.64), zona.y * 0.6) * (1.0 + 0.07 * zona.x);
+  verde *= 1.0 - 0.1 * zona.y + 0.06 * zona.x;
   float kv = clamp(uVerdor * (0.75 + 0.5 * r3.g) + m.r * (0.55 + 0.4 * uVerdor) + (r3.r - 0.5) * 0.22, 0.0, 1.0);
   return mix(seca, verde, kv);
 }

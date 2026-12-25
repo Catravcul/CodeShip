@@ -96,10 +96,19 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   [doi:10.1098/rsos.191332](https://doi.org/10.1098/rsos.191332)). Uno como mucho en cada cuadro de 200 m de pasto
   seco y llano, así guardan sus distancias; unos 1 000 en el mapa. Son menos que los reales (de 1 a 4 por hectárea,
   Pomeroy 1977): nuestro, por rendimiento. Se sube por su falda y la aguja es una pared; desde el aire se posa encima.
+  El costado de la aguja es un escalón de verdad (más alto que su paso en el termitero más pequeño), así que la para
+  por despacio que llegue. Toda su base cabe donde está: ningún árbol sale de ella ni toca el agua.
 - **Troncos caídos.** Los elefantes matan cerca del 6 % de los árboles adultos del Serengeti al año (Morrison, Holdo y
   Anderson 2016). Aquí hay un tronco en el suelo por cada 12 árboles en pie de los que tienen tronco (acacia, higuera,
   árbol de montaña y palmera): unos 900, junto a uno de su especie, con su grosor, de hasta 12 m, sin cruzar otro
-  tronco ni el agua. Uno fino se salta de un paso; uno grueso se rodea.
+  tronco (por fino que sea), un termitero ni el agua. Uno fino se salta de un paso; uno grueso se rodea: su flanco
+  también es un escalón. Se afina hacia su cabo (`TRONCO_CAIDO.anillos`), y lo que se pisa se afina igual.
+- **Donde no hay nada suelto** (`despejado`): los claros de los edificios, donde ella aparece al abrir la sabana
+  (`LLEGADA`) y 30 m alrededor de donde se sienta cada familia.
+- **La hierba no los atraviesa** y a su pie la tierra está desnuda. El sombreador lo lee de una rejilla de cuadros de
+  16 m (`rejillaSueltos`): cada cuadro lleva el termitero o el tronco que lo pisa.
+- **La cámara no se mete dentro** de un termitero, un tronco grueso o un bloque: se acerca a ella por su línea hasta
+  quedar fuera (`camaraFuera`). No se sube a su cima, que haría saltar la vista.
 - **Hierba por zonas** (`HIERBA` en `sabana/domain/flora.ts`). Tres clases, como en las llanuras del Serengeti
   (Watson y Kerfoot 1964): rasos de hierba corta, pastada hasta quedar en césped (10 cm reales); pasto medio (hasta
   60 cm); y manchas de hierba larga de *Pennisetum* y *Themeda* que tras las lluvias llegan a 1,2 m y en la seca
@@ -108,7 +117,7 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   de un edificio ya puesto la hierba es siempre corta: el aro de su puerta está en el suelo.
 - **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620): texturas del suelo
   unos 800, siembra 300, carrizos 350 (antes 630: se pregunta por la orilla verdadera lo último), agua 200, orillas
-  mojadas 250, rocas 95 y termiteros con troncos 85. Lo más caro que queda son las normales del suelo.
+  mojadas 250, rocas 95 y termiteros con troncos 140. Lo más caro que queda son las normales del suelo.
 
 ## Fauna y hábitats
 

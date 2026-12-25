@@ -525,6 +525,8 @@ export class HierbaSabana {
           vec3 n = sabNormal(w);
           // Where there is grass: not on bare ground, rock or steep ground; thinning out to the square's edge.
           float k = (1.0 - smoothstep(LADO * 0.3, LADO * 0.48, d)) * (1.0 - smoothstep(0.3, 0.6, m.b)) * (1.0 - smoothstep(0.35, 0.65, m.a)) * smoothstep(0.78, 0.9, n.y);
+          // Nor through a termite mound or a fallen trunk.
+          k *= smoothstep(0.95, 1.3, sabSuelto(w));
           // Its zone: a grazed lawn, middling pasture, or a long-grass stand (taller after the rains), broader too.
           vec2 zona = sabZona(w, m);
           float larga = mix(${HIERBA.largaSeca.toFixed(2)}, ${HIERBA.larga.toFixed(2)}, uVerdor) - 1.0;

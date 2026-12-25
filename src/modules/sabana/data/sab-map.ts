@@ -102,6 +102,12 @@ export const EMPLAZAMIENTOS: readonly Emplazamiento[] = [
 ];
 export const emplazamiento = (id: string): Emplazamiento | undefined => EMPLAZAMIENTOS.find((e) => e.id === id);
 
+/** Where she first stands when the savanna opens: south of SAB-002, far enough to see its three trees whole. */
+export const LLEGADA: { readonly x: number; readonly z: number } = (() => {
+  const e = emplazamiento("SAB-002")!;
+  return { x: e.x + 60, z: e.z + 330 };
+})();
+
 /** The habitats of the dossier (FAU-001 … 022), by group; where each family lives: domain/habitats.ts. */
 export const HABITATS_SAB_MAP: readonly { readonly codigos: string; readonly quienes: string; readonly que: string }[] = [
   { codigos: "FAU-001, 006, 012, 021", quienes: "Leones, hienas, leopardos y licaones", que: "refugios, madrigueras, árboles y corredores" },

@@ -1,5 +1,6 @@
-import { SAB_MAP } from "../data/sab-map";
-import { ESPECIES, troncoEn, type Arboles, type Especie } from "./flora";
+import { EMPLAZAMIENTOS, LLEGADA, SAB_MAP } from "../data/sab-map";
+import { ESPECIES, type Arboles, type Especie } from "./flora";
+import { HABITATS } from "./habitats";
 import { CANAL, alturaEn, mascaraEn, pendienteEn, type Horneado } from "./horneado";
 import { h01 } from "./ruido";
 
@@ -32,8 +33,21 @@ export const TRONCO_CAIDO = {
   unoDe: 12,
   /** No longer than this, m (a longer one breaks as it falls). */
   largoMax: 12,
-  /** How much of its radius its axis lies over the ground (it has sunk a little). */
+  /** How much of its radius its axis lies over the ground at its thick end (it has sunk a little). */
   sobre: 0.8,
+  /** Its girth along itself, from its foot (−0,5) to its thin end (0,5), as shares of its radius: it lies on its underside. */
+  anillos: [
+    [-0.5, 1],
+    [-0.45, 0.86],
+    [-0.1, 0.8],
+    [0.24, 0.7],
+    [0.5, 0.58],
+  ] as readonly (readonly [number, number])[],
+  /**
+   * How far across it (in radii of that point) it is stepped on. Its flank is a step: one whose flank is taller than
+   * she can step stops her, however slowly she comes; a thinner one she steps onto.
+   */
+  pisa: 0.8,
   fuente:
     "Morrison, Holdo y Anderson 2016, «Elephant damage, not fire or rainfall, explains mortality of overstorey trees in Serengeti», J. Ecol. (datos: https://datadryad.org/dataset/doi:10.5061/dryad.sp72p): los elefantes matan cerca del 6 % de los árboles adultos al año (https://eco.confex.com/eco/2014/webprogram/Paper49240.html), tumbándolos o descortezándolos",
   etiqueta: "real",
@@ -68,12 +82,81 @@ export interface Tronco {
 
 export type Suelto = Termitero | Tronco;
 
+/** Circles (the standing trunks, the mounds) by squares, to ask which come near a stretch. */
+class Circulos {
+  private readonly celdas = new Map<number, number[]>();
+  private readonly c: number[] = [];
+  private mayor = 0;
+  constructor(private readonly lado: number) {}
+  pon(x: number, z: number, r: number): void {
+    const k = clave(Math.floor(x / this.lado), Math.floor(z / this.lado));
+    const l = this.celdas.get(k);
+    if (l) l.push(this.c.length);
+    else this.celdas.set(k, [this.c.length]);
+    this.c.push(x, z, r);
+    this.mayor = Math.max(this.mayor, r);
+  }
+  /** Does any come within `m` of the stretch from one point to the other? */
+  toca(x0: number, z0: number, x1: number, z1: number, m: number): boolean {
+    const d = m + this.mayor;
+    const ux = x1 - x0;
+    const uz = z1 - z0;
+    const l2 = ux * ux + uz * uz;
+    for (let cz = Math.floor((Math.min(z0, z1) - d) / this.lado); cz <= Math.floor((Math.max(z0, z1) + d) / this.lado); cz++)
+      for (let cx = Math.floor((Math.min(x0, x1) - d) / this.lado); cx <= Math.floor((Math.max(x0, x1) + d) / this.lado); cx++)
+        for (const i of this.celdas.get(clave(cx, cz)) ?? []) {
+          const px = this.c[i]! - x0;
+          const pz = this.c[i + 1]! - z0;
+          const t = l2 > 0 ? Math.max(0, Math.min(1, (px * ux + pz * uz) / l2)) : 0;
+          if (Math.hypot(px - ux * t, pz - uz * t) < this.c[i + 2]! + m) return true;
+        }
+    return false;
+  }
+}
+
+/** Every standing trunk, as circles. */
+function enPie(a: Arboles): Circulos {
+  const c = new Circulos(16);
+  for (let i = 0; i < a.n; i++) {
+    const r = ESPECIES[a.especie[i]!]!.tronco * a.alto[i]!;
+    if (r > 0) c.pon(a.x[i]!, a.z[i]!, r);
+  }
+  return c;
+}
+
+/** How far round a family's home nothing loose lies: its members sit within 13 m of it, and they are big, m. */
+const HOGAR_M = 30;
+/** How far round where she first stands, m. */
+const LLEGADA_M = 12;
+
+/**
+ * Kept clear of loose things, whatever the ground is like: the buildings' clearings, where she first stands when the
+ * savanna opens, and where each family sits. `r`: how far the thing reaches from the point, m.
+ */
+export function despejado(x: number, z: number, r: number): boolean {
+  if (Math.hypot(x - LLEGADA.x, z - LLEGADA.z) < LLEGADA_M + r) return true;
+  for (const e of EMPLAZAMIENTOS) if (Math.hypot(x - e.x, z - e.z) < e.claro + r) return true;
+  for (const q of HABITATS) if (Math.hypot(x - q.x, z - q.z) < HOGAR_M + r) return true;
+  return false;
+}
+
+/**
+ * The loose things of the whole map: the mounds first, then the trunks, which lie clear of them. `libre`: where one
+ * may be (not in the water, on a rock or off the map).
+ */
+export function sueltosDe(h: Horneado, a: Arboles, libre: (x: number, z: number) => boolean): { termiteros: Termitero[]; troncos: Tronco[] } {
+  const pie = enPie(a);
+  const t = termiteros(h, pie, libre);
+  const montes = new Circulos(64);
+  for (const q of t) montes.pon(q.x, q.z, q.radio);
+  return { termiteros: t, troncos: troncosCaidos(a, h, pie, montes, libre) };
+}
+
 /**
  * The termite mounds: one candidate in each square (so they keep their distances, as the big ones really do), where
- * there is pasture: dry, level ground that is not rock. `libre`: where one may stand (not in the water, a clearing, a
- * rock or off the map).
+ * there is pasture: dry, level ground that is not rock, its whole base clear of the trunks and of the water.
  */
-export function termiteros(h: Horneado, libre: (x: number, z: number) => boolean): Termitero[] {
+function termiteros(h: Horneado, pie: Circulos, libre: (x: number, z: number) => boolean): Termitero[] {
   const out: Termitero[] = [];
   const c = TERMITERO.celda;
   const n = Math.floor((2 * h.medio) / c);
@@ -87,16 +170,22 @@ export function termiteros(h: Horneado, libre: (x: number, z: number) => boolean
       const u = h01(i, j, 33);
       const real = TERMITERO.alto[0] + (TERMITERO.alto[1] - TERMITERO.alto[0]) * u * u;
       const alto = real * SAB_MAP.escalaVida;
-      out.push({ tipo: "termitero", x, z, alto, radio: (alto * TERMITERO.base * (0.85 + 0.3 * h01(i, j, 34))) / 2, giro: h01(i, j, 35) * Math.PI * 2, tono: 0.85 + 0.3 * h01(i, j, 36), forma: (i + j * 3) % 3 });
+      const radio = (alto * TERMITERO.base * (0.85 + 0.3 * h01(i, j, 34))) / 2;
+      // Its whole base, not only its middle: no trunk growing out of it, and none of it in the water or a clearing.
+      if (despejado(x, z, radio) || pie.toca(x, z, x, z, radio + 0.5)) continue;
+      let cabe = true;
+      for (let k = 0; k < 8 && cabe; k++) cabe = libre(x + Math.cos((k * Math.PI) / 4) * radio, z + Math.sin((k * Math.PI) / 4) * radio);
+      if (!cabe) continue;
+      out.push({ tipo: "termitero", x, z, alto, radio, giro: h01(i, j, 35) * Math.PI * 2, tono: 0.85 + 0.3 * h01(i, j, 36), forma: (i + j * 3) % 3 });
     }
   return out;
 }
 
 /**
  * The fallen trunks: beside one tree in every so many of those that shed them, a piece of trunk of its own girth lying
- * any way, clear of the standing trunks and of the water, on ground it can lie on.
+ * any way, clear of the standing trunks, of the mounds and of the water, on ground it can lie on.
  */
-export function troncosCaidos(a: Arboles, h: Horneado, libre: (x: number, z: number) => boolean): Tronco[] {
+function troncosCaidos(a: Arboles, h: Horneado, arboles: Circulos, montes: Circulos, libre: (x: number, z: number) => boolean): Tronco[] {
   const out: Tronco[] = [];
   for (let i = 0; i < a.n; i++) {
     const e = ESPECIES[a.especie[i]!]!;
@@ -111,16 +200,18 @@ export function troncosCaidos(a: Arboles, h: Horneado, libre: (x: number, z: num
     const giro = h01(i, 9, 51) * Math.PI;
     const ux = Math.cos(giro);
     const uz = Math.sin(giro);
-    if (Math.max(Math.abs(x), Math.abs(z)) > h.medio - 40 || pendienteEn(h, x, z, 4) > 0.3) continue;
+    if (Math.max(Math.abs(x), Math.abs(z)) > h.medio - 40 || pendienteEn(h, x, z, 4) > 0.3 || despejado(x, z, largo / 2 + radio)) continue;
+    const ax = (ux * largo) / 2;
+    const az = (uz * largo) / 2;
+    // Not across a standing trunk, however thin (its whole length, with its own girth to spare), nor a mound.
+    if (arboles.toca(x - ax, z - az, x + ax, z + az, radio + 0.3) || montes.toca(x - ax, z - az, x + ax, z + az, radio + 0.5)) continue;
+    // Nor where nothing may lie: asked every metre of it, and at its two flanks.
     let vale = true;
-    for (const s of [-0.5, -0.25, 0, 0.25, 0.5]) {
-      const px = x + ux * largo * s;
-      const pz = z + uz * largo * s;
-      // Not across a standing trunk (with its own girth to spare), nor where nothing may lie.
-      if (!libre(px, pz) || troncoEn(a, px, pz) >= 0 || troncoEn(a, px - uz * radio, pz + ux * radio) >= 0 || troncoEn(a, px + uz * radio, pz - ux * radio) >= 0) {
-        vale = false;
-        break;
-      }
+    const pasos = Math.ceil(largo);
+    for (let k = 0; k <= pasos && vale; k++) {
+      const px = x - ax + (2 * ax * k) / pasos;
+      const pz = z - az + (2 * az * k) / pasos;
+      vale = libre(px, pz) && libre(px - uz * radio, pz + ux * radio) && libre(px + uz * radio, pz - ux * radio);
     }
     // Nor bridging a gully or hanging off a bank.
     if (!vale || Math.abs(alturaEn(h, x + (ux * largo) / 2, z + (uz * largo) / 2) - alturaEn(h, x - (ux * largo) / 2, z - (uz * largo) / 2)) > largo * 0.3) continue;
@@ -131,14 +222,27 @@ export function troncosCaidos(a: Arboles, h: Horneado, libre: (x: number, z: num
 
 /**
  * A mound's height over its foot, as a share of its own, at a share `q` of its radius from its middle: a cone of
- * washed-out earth and, on it, its spire, a thick finger with a round top.
+ * washed-out earth that she can walk up and, on it, its spire, a thick finger with a round top. The spire's side is a
+ * true step (a wall to her however slowly she comes at it; from the air she lands on its top).
  */
 export function perfilTermitero(q: number): number {
   if (q >= 1) return 0;
-  return q > AGUJA.radio ? (AGUJA.desde * (1 - q)) / (1 - AGUJA.radio) : AGUJA.desde + (1 - AGUJA.desde) * Math.sqrt(1 - (q / AGUJA.radio) ** 2);
+  if (q > AGUJA.radio) return (AGUJA.desde * (1 - q)) / (1 - AGUJA.radio);
+  return AGUJA.desde + (1 - AGUJA.desde) * (AGUJA.hombro + (1 - AGUJA.hombro) * Math.sqrt(1 - (q / AGUJA.radio) ** 2));
 }
-/** The spire: within this share of the base's radius, from this share of the height up. */
-export const AGUJA = { radio: 0.4, desde: 0.4 } as const;
+/**
+ * The spire: within this share of the base's radius, from this share of the height up; `hombro`: how much of its own
+ * height its side stands straight up before its top rounds off.
+ */
+export const AGUJA = { radio: 0.4, desde: 0.4, hombro: 0.5 } as const;
+
+/** A fallen trunk's girth at a share `s` of its length from its middle (−0,5, its foot … 0,5), as a share of its radius. */
+export function gruesoTronco(s: number): number {
+  const a = TRONCO_CAIDO.anillos;
+  if (s <= a[0]![0]) return a[0]![1];
+  for (let k = 1; k < a.length; k++) if (s <= a[k]![0]) return a[k - 1]![1] + ((a[k]![1] - a[k - 1]![1]) * (s - a[k - 1]![0])) / (a[k]![0] - a[k - 1]![0]);
+  return a[a.length - 1]![1];
+}
 
 /** The loose things laid on the ground: each one's foot height, a log's slope along itself, and which lie over each cell. */
 export interface Sueltos {
@@ -201,11 +305,45 @@ export function altoSuelto(r: Sueltos, x: number, z: number): number | undefined
       const ux = Math.cos(s.giro);
       const uz = Math.sin(s.giro);
       const a = dx * ux + dz * uz;
-      const c = (dx * uz - dz * ux) / s.radio;
-      if (Math.abs(a) > s.largo / 2 || Math.abs(c) >= 1) continue;
-      t = r.y[i]! + r.cuesta[i]! * a + s.radio * (TRONCO_CAIDO.sobre + Math.sqrt(1 - c * c));
+      if (Math.abs(a) > s.largo / 2) continue;
+      // As thick as it is there; it lies on its underside, so its thin end's back is lower.
+      const g = gruesoTronco(a / s.largo);
+      const c = (dx * uz - dz * ux) / (s.radio * g);
+      if (Math.abs(c) >= TRONCO_CAIDO.pisa) continue;
+      t = r.y[i]! + r.cuesta[i]! * a + s.radio * (TRONCO_CAIDO.sobre - (1 - g) + g * Math.sqrt(1 - c * c));
     }
     if (top === undefined || t > top) top = t;
   }
   return top;
+}
+
+/** The side of a square of the grid the grass and the ground read the loose things from, m. */
+export const REJILLA_SUELTOS = 16;
+
+/**
+ * The loose things for the shaders (the grass does not grow through them, the ground is bare at their foot): a grid of
+ * squares over the map, each with the one that lies over it (the first, if two do), as four numbers: its middle (x, z)
+ * and, a mound, −1 and its radius; a trunk, its turn and its length in tenths of a metre plus a quarter of its radius.
+ * A square with nothing: zeros.
+ */
+export function rejillaSueltos(r: Sueltos, medio: number): { n: number; datos: Float32Array } {
+  const n = Math.ceil((2 * medio) / REJILLA_SUELTOS);
+  const datos = new Float32Array(n * n * 4);
+  r.lista.forEach((s) => {
+    // As far as its bare foot reaches (half its radius more).
+    const m = s.radio * 1.5;
+    const rx = s.tipo === "tronco" ? (Math.abs(Math.cos(s.giro)) * s.largo) / 2 + m : m;
+    const rz = s.tipo === "tronco" ? (Math.abs(Math.sin(s.giro)) * s.largo) / 2 + m : m;
+    for (let cz = Math.floor((s.z - rz + medio) / REJILLA_SUELTOS); cz <= Math.floor((s.z + rz + medio) / REJILLA_SUELTOS); cz++)
+      for (let cx = Math.floor((s.x - rx + medio) / REJILLA_SUELTOS); cx <= Math.floor((s.x + rx + medio) / REJILLA_SUELTOS); cx++) {
+        if (cx < 0 || cz < 0 || cx >= n || cz >= n) continue;
+        const o = (cz * n + cx) * 4;
+        if (datos[o + 3] !== 0) continue;
+        datos[o] = s.x;
+        datos[o + 1] = s.z;
+        datos[o + 2] = s.tipo === "tronco" ? s.giro : -1;
+        datos[o + 3] = s.tipo === "tronco" ? Math.round(s.largo * 10) + Math.min(0.99, s.radio / 4) : s.radio;
+      }
+  });
+  return { n, datos };
 }

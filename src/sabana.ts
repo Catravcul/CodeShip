@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
-import { EMPLAZAMIENTOS, ESTACIONES_SABANA, SAB_MAP, SECTORES, centroSector, sectorDe, type EstacionSabana } from "@modules/sabana/data/sab-map";
+import { EMPLAZAMIENTOS, LLEGADA, ESTACIONES_SABANA, SAB_MAP, SECTORES, centroSector, sectorDe, type EstacionSabana } from "@modules/sabana/data/sab-map";
 import { CANAL, alturaEn, leerHorneado, mascaraEn, pendienteEn, type Horneado } from "@modules/sabana/domain/horneado";
 import { KOPJES, MESETAS, VALLE_COLGADO, cascada, enCordillera, enKopje, hidro } from "@modules/sabana/domain/relieve";
 import type { CercaRio } from "@modules/sabana/domain/hidro";
 import { ESPECIES, sembrar, tapaVista, troncoEn } from "@modules/sabana/domain/flora";
 import { altoRoca, bloquesKopjes, pedregal, ponerRocas } from "@modules/sabana/domain/rocas";
-import { altoSuelto, ponerSueltos, termiteros, troncosCaidos } from "@modules/sabana/domain/sueltos";
+import { altoSuelto, ponerSueltos, rejillaSueltos, sueltosDe } from "@modules/sabana/domain/sueltos";
 import { PUERTAS_SAB002, SITIO_SAB002, pisoSab002, puertaEn } from "@modules/sabana/domain/edificios";
 import { HABITATS, enClaro, habitatDe, juntoAFauna } from "@modules/sabana/domain/habitats";
 import { nombreFauna } from "@modules/sabana/data/fauna";
@@ -23,7 +23,7 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { EscenaInterior } from "./adapters/three/escena-interior";
 import { CATALOGO_EDIFICIOS, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
 import { descomprimir } from "./adapters/three/centro-entrenamiento";
-import { COLORES_SUELO, TerrenoSabana, conNubes, texNivelAgua, texturasSabana } from "./adapters/three/sabana-terreno";
+import { COLORES_SUELO, TerrenoSabana, conNubes, texNivelAgua, texSueltos, texturasSabana } from "./adapters/three/sabana-terreno";
 import { AguaSabana } from "./adapters/three/sabana-agua";
 import { CieloSabana } from "./adapters/three/sabana-cielo";
 import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./adapters/three/sabana-flora";
@@ -116,9 +116,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const rocas = rocasSabana(piedras);
   hecho("rocas");
   // The termite mounds of the pasture and the trunks the elephants fell: clear of the water, the clearings and the rocks.
-  const libre = (x: number, z: number): boolean => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && !enClaro(x, z) && altoRoca(piedras, x, z) === undefined;
-  const sueltos = ponerSueltos([...termiteros(H, (x, z) => libre(x, z) && troncoEn(arb, x, z) < 0), ...troncosCaidos(arb, H, libre)], suelo);
+  const libre = (x: number, z: number): boolean => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && altoRoca(piedras, x, z) === undefined;
+  const deTodo = sueltosDe(H, arb, libre);
+  const sueltos = ponerSueltos([...deTodo.termiteros, ...deTodo.troncos], suelo);
   const lenos = sueltosSabana(sueltos, [COLORES_SUELO.uSuelo1, COLORES_SUELO.uSuelo2]);
+  // The grass does not grow through them, and the ground is bare at their foot.
+  terreno.comunes.uSueltos!.value = texSueltos(rejillaSueltos(sueltos, H.medio));
   hecho("sueltos");
   /** The top of whatever loose thing lies over a point (a rock, a mound, a log), or undefined: bare ground. */
   const sobre = (x: number, z: number): number | undefined => {
@@ -221,7 +224,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // The camera keeps over the bare ground only: a block behind her must not throw it up onto its top.
   const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: aguaEn, sueloCamara: suelo }, avatar);
   // She starts in the plain south of SAB-002, its three trees ahead and the mesas behind them.
-  paseo.poner(SITIO_SAB002.x + 60, SITIO_SAB002.z + 330, Math.atan2(60, 330));
+  paseo.poner(LLEGADA.x, LLEGADA.z, Math.atan2(LLEGADA.x - SITIO_SAB002.x, LLEGADA.z - SITIO_SAB002.z));
 
   // --- The fauna: a family of each kind at its habitat, drawn when she is near it (sabana-fauna.ts). ---
   const fauna = new FaunaSabana({
@@ -400,6 +403,27 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     c.set(q.x, q.z, -q.y);
   }
 
+  /**
+   * The camera behind her never ends up inside a mound, a thick trunk or a block: it comes in along its line to her
+   * until nothing stands between them (it is not thrown up onto their tops: that would swing the view).
+   */
+  function camaraFuera(): void {
+    const c = o.camera.position;
+    const ex = paseo.x;
+    const ey = paseo.y + 1.6;
+    const ez = paseo.z;
+    if (Math.hypot(c.x - ex, c.y - ey, c.z - ez) < 1) return;
+    const PASOS = 12;
+    for (let k = 1; k <= PASOS; k++) {
+      const t = k / PASOS;
+      const top = sobre(ex + (c.x - ex) * t, ez + (c.z - ez) * t);
+      if (top === undefined || ey + (c.y - ey) * t > top + 0.25) continue;
+      const u = Math.max(0.5, k - 1.5) / PASOS;
+      c.set(ex + (c.x - ex) * u, ey + (c.y - ey) * u, ez + (c.z - ez) * u);
+      return;
+    }
+  }
+
   const cam = new THREE.Vector3();
   const api = {
     /** The exterior, or the room she is in. */
@@ -422,6 +446,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         paseo.z = sigo.en.z;
       }
       paseo.frame(dt, m);
+      camaraFuera();
       barrera(dt);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, siguiendo.activo);
       o.camera.getWorldPosition(cam);

@@ -94,57 +94,53 @@ function deCaras(caras: readonly (readonly [number, number, number, number])[]):
  */
 function monticulo(semilla: number): THREE.BufferGeometry {
   const LADOS = 8;
-  const qs = [1, 0.68, AGUJA.radio, AGUJA.radio * 0.96, AGUJA.radio * 0.8, AGUJA.radio * 0.45];
+  // Its rings, from its foot up: how far out (a share of its radius) and how high (a share of its height). The skirt
+  // ends at the spire's foot; the spire's side stands straight up to its shoulder (a step: sueltos.ts), then rounds off.
+  const qs = [1, 1, 0.68, AGUJA.radio, AGUJA.radio * 0.97, AGUJA.radio * 0.8, AGUJA.radio * 0.45];
+  // Its foot goes well into the ground: on the steepest slope it stands on (0,22) its downhill rim is still buried.
+  const ys = [-0.17, 0, perfilTermitero(0.68), AGUJA.desde, perfilTermitero(AGUJA.radio * 0.97), perfilTermitero(AGUJA.radio * 0.8), perfilTermitero(AGUJA.radio * 0.45)];
   type P = readonly [number, number, number, number];
   const punto = (k: number, i: number): P => {
     const q = qs[k]!;
-    const a = ((i % LADOS) / LADOS) * Math.PI * 2 + k * 0.35;
+    const a = ((i % LADOS) / LADOS) * Math.PI * 2 + Math.max(0, k - 1) * 0.3;
     // Buttresses: every other side stands out, the ones between are washed in (more so low down).
-    const r = q * (i % 2 ? 0.98 : Math.min(0.9, 0.62 + 0.1 * k)) * (0.86 + 0.14 * h01((i % LADOS) + semilla * 7, k * 3 + 1));
-    // Its foot goes a little into the ground (it stands on slopes too).
-    const y = k === 0 ? -0.08 : perfilTermitero(q);
-    const cae = Math.max(0, y - AGUJA.desde) * 0.16;
+    const r = q * (i % 2 ? 0.98 : Math.min(0.9, 0.56 + 0.1 * Math.max(1, k))) * (0.86 + 0.14 * h01((i % LADOS) + semilla * 7, k < 2 ? 1 : k * 3 + 1));
+    const y = ys[k]!;
     // Washed pale by the rain above, darker and damp at its foot.
-    return [Math.cos(a) * r + cae, y, Math.sin(a) * r, 0.74 + 0.32 * Math.max(0, y)];
+    return [Math.cos(a) * r, y, Math.sin(a) * r, 0.74 + 0.32 * Math.max(0, y)];
   };
   const caras: P[] = [];
   for (let k = 0; k + 1 < qs.length; k++)
     for (let i = 0; i < LADOS; i++) caras.push(punto(k, i), punto(k + 1, i), punto(k, i + 1), punto(k, i + 1), punto(k + 1, i), punto(k + 1, i + 1));
-  const cima: P = [(1 - AGUJA.desde) * 0.16, 1, 0, 1.06];
+  const cima: P = [0, 1, 0, 1.06];
   for (let i = 0; i < LADOS; i++) caras.push(punto(qs.length - 1, i), cima, punto(qs.length - 1, i + 1));
   return deCaras(caras);
 }
 
 /**
- * A fallen trunk, 1 long (along x) and of radius 1 at its thick end: tapering, a little bent, its two ends sawn pale by
- * the break; `rama`: with the stump of a bough.
+ * A fallen trunk, 1 long (along x) and of radius 1 at its thick end: tapering as it is stepped on (TRONCO_CAIDO.anillos),
+ * lying on its underside, its two ends pale from the break; `rama`: with the stump of a bough.
  */
 function leno(rama: boolean): THREE.BufferGeometry {
   const LADOS = 9;
   type P = readonly [number, number, number, number];
-  // Its rings, from the foot (flaring to its roots) to the thin end: where along it, how thick, how far off the line.
-  const anillos: readonly (readonly [number, number, number])[] = [
-    [-0.5, 1, 0],
-    [-0.45, 0.86, 0],
-    [-0.1, 0.8, 0.14],
-    [0.24, 0.7, -0.09],
-    [0.5, 0.58, 0.04],
-  ];
+  // Its rings, from the foot (flaring to its roots) to the thin end: where along it and how thick.
+  const anillos = TRONCO_CAIDO.anillos;
   const punto = (k: number, i: number): P => {
-    const [x, r, d] = anillos[k]!;
+    const [x, r] = anillos[k]!;
     const a = ((i % LADOS) / LADOS) * Math.PI * 2;
-    // Bark in strips, some fallen off; darker below, where it lies damp.
-    return [x, Math.sin(a) * r, Math.cos(a) * r + d, (0.74 + 0.26 * Math.sin(a)) * (0.8 + 0.4 * h01(i % LADOS, 5))];
+    // Bark in strips, some fallen off; darker below, where it lies damp. Each ring's underside on the same line.
+    return [x, Math.sin(a) * r - (1 - r), Math.cos(a) * r, (0.74 + 0.26 * Math.sin(a)) * (0.8 + 0.4 * h01(i % LADOS, 5))];
   };
   const caras: P[] = [];
   for (let k = 0; k + 1 < anillos.length; k++)
     for (let i = 0; i < LADOS; i++) caras.push(punto(k, i), punto(k + 1, i), punto(k, i + 1), punto(k, i + 1), punto(k + 1, i), punto(k + 1, i + 1));
   for (const k of [0, anillos.length - 1]) {
-    const [x, , d] = anillos[k]!;
+    const [x, r] = anillos[k]!;
     for (let i = 0; i < LADOS; i++) {
       const a = punto(k, i);
       const b = punto(k, i + 1);
-      caras.push([a[0], a[1], a[2], 1.5], [x, 0, d, 1.9], [b[0], b[1], b[2], 1.5]);
+      caras.push([a[0], a[1], a[2], 1.5], [x, r - 1, 0, 1.9], [b[0], b[1], b[2], 1.5]);
     }
   }
   if (rama) {
@@ -155,10 +151,10 @@ function leno(rama: boolean): THREE.BufferGeometry {
       [0.1, -0.4],
       [0.04, -0.1],
     ];
-    const punta: P = [0.16, 2.3, -0.9, 0.95];
+    const punta: P = [0.16, 1.9, -0.9, 0.95];
     pie.forEach(([x, z], i) => {
       const [x1, z1] = pie[(i + 1) % pie.length]!;
-      caras.push([x, 0.7, z, 0.85], punta, [x1, 0.7, z1, 0.85]);
+      caras.push([x, 0.3, z, 0.85], punta, [x1, 0.3, z1, 0.85]);
     });
   }
   return deCaras(caras);

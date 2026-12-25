@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { EMPLAZAMIENTOS } from "@modules/sabana/data/sab-map";
 import type { Hidro } from "@modules/sabana/domain/hidro";
+import { REJILLA_SUELTOS } from "@modules/sabana/domain/sueltos";
 import { CANAL, type Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 
@@ -285,6 +286,7 @@ uniform vec3 uRoca1;
 uniform vec3 uRoca2;
 uniform vec3 uDosel;
 uniform sampler2D uSombra;
+uniform sampler2D uSueltos;
 uniform vec3 uSombraSol;
 uniform sampler2D uAguaNivel;
 uniform vec3 uAguaBaja;
@@ -305,6 +307,20 @@ vec4 sabMascaras(vec2 p) {
   vec4 m = texture2D(uMasc, sabUv(p, ${f(h.medio)}, ${f(h.nMasc)}));
   float fuera = clamp((max(abs(p.x), abs(p.y)) - ${f(h.medio)}) / 300.0 + 1.0, 0.0, 1.0);
   return mix(m, vec4(0.06, 0.05, 0.08, 0.0), fuera);
+}
+/**
+ * How far a point is from the mound or the fallen trunk of its square, in radii of it (under 1: under it; 99: none).
+ * One square of the grid holds one of them: its middle and, a mound, −1 and its radius; a trunk, its turn and its
+ * length (tenths of a metre) with a quarter of its radius.
+ */
+float sabSuelto(vec2 p) {
+  vec4 s = texture2D(uSueltos, (floor((p + ${f(h.medio)}) / ${f(REJILLA_SUELTOS)}) + 0.5) / ${f(Math.ceil((2 * h.medio) / REJILLA_SUELTOS))});
+  if (s.a <= 0.0) return 99.0;
+  vec2 d = p - s.xy;
+  if (s.b < 0.0) return length(d) / s.a;
+  vec2 u = vec2(cos(s.b), sin(s.b));
+  float largo = floor(s.a) / 10.0;
+  return length(vec2(max(abs(dot(d, u)) - largo * 0.5, 0.0), d.x * u.y - d.y * u.x)) / (fract(s.a) * 4.0);
 }
 /** How much of the light the trees' crowns take from the ground here (0 … 1): each tree's shade, thrown away from the sun. */
 float sabSombra(vec2 p) {
@@ -352,6 +368,9 @@ vec3 sabColor(vec3 p, vec3 n, float lejos, out vec4 m) {
   // Wet bare ground is mud: darker.
   suelo = mix(suelo, uBarro, smoothstep(0.45, 0.9, m.r) * 0.8);
   float kDes = smoothstep(0.34, 0.66, m.b + (r1.b - 0.5) * 0.45 + (r2.a - 0.5) * 0.25 + pend * 1.2);
+  // At the foot of a mound, and under a fallen trunk, the earth is bare (washed off it, or shaded dead).
+  float suelto = sabSuelto(p.xz);
+  kDes = max(kDes, 1.0 - smoothstep(1.0, 1.45 + 0.3 * r1.b, suelto));
   vec3 c = mix(hierba, suelo, kDes);
   // From afar the woods read as a darker cover (near, each tree is drawn).
   c = mix(c, uDosel * (0.8 + 0.4 * r2.g), m.g * 0.5 * lejos);
@@ -394,6 +413,24 @@ function sinAgua(): THREE.DataTexture {
 }
 
 /** The uniforms the ground's colour needs (shared by the terrain and the grass). */
+let vacio: THREE.DataTexture | undefined;
+/** No mound or trunk anywhere: one empty square. */
+function sinSueltos(): THREE.DataTexture {
+  if (!vacio) {
+    vacio = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+    vacio.needsUpdate = true;
+  }
+  return vacio;
+}
+
+/** The loose things' grid (modules/sabana/domain/sueltos.ts rejillaSueltos) as a texture: read square by square, never blended. */
+export function texSueltos(r: { readonly n: number; readonly datos: Float32Array }): THREE.DataTexture {
+  const t = new THREE.DataTexture(r.datos, r.n, r.n, THREE.RGBAFormat, THREE.FloatType);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform> {
   const u: Record<string, THREE.IUniform> = {
     uAlt: { value: t.alt },
@@ -404,6 +441,8 @@ export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform
     uRuido: { value: t.ruido },
     uVerdor: { value: 0.1 },
     uSombra: { value: null },
+    // Nothing loose until the scene lays them (texSueltos).
+    uSueltos: { value: sinSueltos() },
     uSombraSol: { value: new THREE.Vector3() },
     uAguaNivel: { value: sinAgua() },
     uAguaBaja: { value: new THREE.Vector3(0, 0, 0) },

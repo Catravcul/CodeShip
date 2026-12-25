@@ -68,7 +68,20 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
 - Cada sala (química, física, biología, biblioteca, observatorio) es una escena aparte (`escena-interior.ts`): dentro no
   se dibuja nada del exterior y fuera no se dibuja nada de dentro. En el Mapa están en «Interiores».
 - Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
-  allí, marcar `hecho` en `EMPLAZAMIENTOS` y sus puertas en `domain/edificios.ts`.
+  allí, marcar `hecho` en `EMPLAZAMIENTOS`, su entrada en `EDIFICIOS_SABANA` (`domain/edificios.ts`: puertas, lo que se
+  pisa y el mirador donde deja el Mapa) y su bulto de lejos en `sabana-hitos.ts`. La escena (`sabana.ts`) los recorre
+  todos: no hay nada escrito para uno solo.
+
+### SAB-006, el Centro de Alimentación (quinta tanda)
+
+- En su claro del sector G3 (2050, −1250), mirando al sur, a 2,8 km de SAB-002: nunca hay dos exteriores pesados cerca
+  (Berón: «siendo que los edificios son tan pesados se colocan separados entre sí»). Su exterior (5,7 MB el de lejos) se
+  trae al acercarse a menos de 1 500 m; antes se ve su bulto: tres manzanos y la manzana roja.
+- **Puerta** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo (el aro naranja). Abre el comedor
+  comunitario; las otras diez salas, desde el Mapa («Interiores», donde cada sala lleva delante su edificio).
+- **Falta su plano de pisar**: el modelo no trae aún las terrazas como suelo (SAB-002 anda con el plano de la escuela).
+  Hoy solo son pared sus tres troncos (`TRONCOS_SAB006`); su lago de rocas se atraviesa andando. Cuando su hilo exporte
+  el plano, se pone en `EDIFICIOS_SABANA` y cada sala tendrá su puerta en su terraza.
 
 ## Rocas, orillas mojadas y sombras de nube (tercera tanda)
 
@@ -137,9 +150,12 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 | FAU-006 | Hiena manchada | La madriguera del suroeste (B7) |
 | FAU-007 | Cocodrilo del Nilo | La orilla de los humedales del sur (G6) |
 | FAU-008 | Jirafa masái | El bosque de acacias al este del lago (F5); el macho ronda alrededor |
+| FAU-009 | Rinoceronte negro | El matorral de la charca del sureste (G7): la madre con su cría; el macho, solo, más al norte |
 | FAU-010 | Búfalo cafre | La hierba alta del suroeste del lago (D6) |
 | FAU-011 | Guepardo | El llano abierto del sureste (E7) |
 | FAU-013 | Gacela de Thomson | La hierba corta del sur (D7) |
+| FAU-020 | Facóquero común | Las madrigueras de la charca del oeste (B5): dos hembras con tres crías; el macho, aparte |
+| FAU-022 | Avestruz masái | El llano abierto del oeste (C4): el macho, negro, con dos hembras pardas y tres pollos |
 
 - Las familias son las de la sabana recreada (`lengai/domain/hogares.ts`), nunca copias; los cocodrilos llevan la suya.
   Una familia por especie, como allí. Los sitios son nuestros: el dossier no fija posiciones.
@@ -154,9 +170,22 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 - Mientras **sigue** a un animal, ninguno la toma en cuenta: va a su lado sin dar un paso, y una gacela seguida huiría
   de ella sin fin. En cuanto se mueve, deja de seguirlo y vuelven a tratarla. Ninguno sale de la barrera, y al cambiar
   de estación el que queda donde su especie no puede estar (el agua subió o bajó) sale de ahí.
-- **Faltan** (sin ficha en la librería de morfología): rinocerontes (FAU-009), leopardos (012), babuinos (014), aves
-  (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y
-  avestruces (022). La guarda de fauna no deja poner un animal sin forma ni conducta.
+- **Las tres primeras sin ficha** (quinta tanda; `fauna/data/morfologia/sabana-map.ts` y `conductas-sabana-map.ts`,
+  con Wikipedia y Animal Diversity Web como fuentes): el facóquero común, el rinoceronte negro y el avestruz masái, cada
+  uno con su forma por huesos, sus conductas, su comida, su grupo y su trato con las personas (`sabana/data/fauna.ts`:
+  los tres se apartan; cargan la facóquera con crías o acorralada, el rinoceronte al que se le acerca, que ve mal, y el
+  avestruz acorralado o con pollos, de una patada hacia delante).
+  - **Rinoceronte negro** y no blanco: es el del Serengeti y el Ngorongoro (`Diceros bicornis michaeli`). El dossier no
+    tiene lámina de FAU-009 («pastos cortos y revolcaderos»): si Berón quiere el blanco, que pace, cambia la especie y
+    el sitio.
+  - **El facóquero come de rodillas** y **el avestruz baja el pico hasta el suelo**: dos modos de comer nuevos en la
+    librería (`pacer-de-rodillas`, `picotear-erguida`), que salen del esqueleto de cada uno.
+  - **El avestruz tiene dos figuras**: el macho (`avestruz`, 2,4 m) y la hembra (`avestruz-hembra`, 1,85 m, parda), que
+    también visten los pollos. Un hábitat puede dar la figura de cada miembro (`miembros[].figura`).
+  - El Mapa deja a Doménica más lejos de lo que cada uno avisa (el rinoceronte, a 75 m: avisa a 30).
+- **Faltan** (sin ficha en la librería de morfología): leopardos (012), babuinos (014), aves (015), reptiles (016),
+  insectos (017), fauna acuática (018), anfibios (019) y licaones (021). La guarda de fauna no deja poner un animal sin
+  forma ni conducta.
 
 ## Barrera
 
@@ -179,6 +208,9 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 
 4. **2026-12-25, cuarta**: termiteros y troncos caídos que se pisan o se rodean, hierba corta, media y larga por
    zonas, y la sombra de las nubes sobre todo lo que hay en el suelo. Tiempo de apertura medido por partes.
+
+5. **2026-12-25, quinta**: las tres primeras especies sin ficha (facóquero, rinoceronte negro y avestruz), con su
+   familia en su hábitat, y el Centro de Alimentación (SAB-006) en su claro de G3, con su puerta y sus once salas.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

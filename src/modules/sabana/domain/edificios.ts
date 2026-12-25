@@ -1,5 +1,6 @@
 import { PLANO_ESCUELA } from "@modules/lengai/data/escuela-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
+import { GRUPOS_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
 import { emplazamiento, type Emplazamiento } from "../data/sab-map";
 
@@ -9,7 +10,9 @@ import { emplazamiento, type Emplazamiento } from "../data/sab-map";
  * exterior no se renderiza desde dentro… debe haber una puerta para entrar en el edificio y una salida»).
  *
  * El primero, SAB-002 (la variación del edificio de estudio): su modelo trae el plano de la escuela, por el que se anda
- * (sus rampas y terrazas), girado y puesto en su sector. Aquí, dónde quedan sus puertas en el mapa. Puro.
+ * (sus rampas y terrazas), girado y puesto en su sector. Aquí, dónde quedan sus puertas en el mapa. El segundo, SAB-006
+ * (el Centro de Alimentación), en G3: aún sin plano de pisar, así que de él solo son pared sus tres troncos y se entra
+ * por su puerta del suelo o desde el Mapa. Puro.
  */
 export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
 
@@ -60,3 +63,48 @@ export function puertaEn(x: number, z: number, y: number, puertas: readonly Puer
 
 /** The floor of SAB-002 under her (over the clearing's ground), «pared», or undefined off it. */
 export const pisoSab002 = (x: number, z: number, y: number): number | "pared" | undefined => PLANO_SAB002.piso(x, z, y);
+
+// ── SAB-006, el Centro de Alimentación (sector G3) ──────────────────────────────────────────────────────────────────
+export const SITIO_SAB006: Emplazamiento = emplazamiento("SAB-006")!;
+
+/** From its model's plan (x east, y north; its front, the apple and the lake, south) to the map, turned as it stands. */
+const aMapa006 = (bx: number, by: number): { x: number; z: number } => {
+  const c = Math.cos(SITIO_SAB006.mira);
+  const s = Math.sin(SITIO_SAB006.mira);
+  return { x: SITIO_SAB006.x + bx * c - by * s, z: SITIO_SAB006.z - bx * s - by * c };
+};
+
+/** How thick its apple trees are where she walks (tools/blender/sab006.py: thick trunks on long roots), m. */
+const TRONCO_SAB006 = 4.5;
+/** Its three living trunks (A behind; B and C in front): walls to her. Their tops, about 60 m up. */
+export const TRONCOS_SAB006: readonly { readonly x: number; readonly z: number; readonly r: number }[] = GRUPOS_SAB006.filter((g) => g.id.startsWith("arbol")).map((g) => ({ ...aMapa006(g.bx, g.by), r: TRONCO_SAB006 }));
+const ALTO_SAB006 = 60;
+
+/**
+ * SAB-006's door: the gate of the winding stair under its hall (catalogo-edificios.ts: model x 6,6, z −1,7), on the
+ * ground. It opens its community dining hall; the other ten rooms, from the Mapa («Interiores»): its decks are not
+ * walked yet (it brings no plan to step on).
+ */
+export const PUERTAS_SAB006: readonly PuertaSabana[] = [{ edificio: SITIO_SAB006.id, sala: "sab-006:comedor", ...aMapa006(6.6, 1.7), y: 0, r: 4, principal: true }];
+
+/** What of SAB-006 stops her: its trunks (unless she flies over the tree). No floor of its own yet. */
+export function pisoSab006(x: number, z: number, y: number): "pared" | undefined {
+  if (y > ALTO_SAB006) return undefined;
+  for (const t of TRONCOS_SAB006) if (Math.hypot(x - t.x, z - t.z) < t.r) return "pared";
+  return undefined;
+}
+
+/** A tree-building standing in the savanna: its site, its doors, what of it she steps on, and from where it is seen whole. */
+export interface EdificioEnSitio {
+  readonly sitio: Emplazamiento;
+  readonly puertas: readonly PuertaSabana[];
+  /** Its floor under her (over its clearing's ground), «pared», or undefined off it. */
+  piso(x: number, z: number, y: number): number | "pared" | undefined;
+  /** Where the Mapa leaves her: south of it, far enough to see its trees whole, looking at it (`yaw` as `Paseo.poner`). */
+  readonly mirador: { readonly x: number; readonly z: number; readonly yaw: number };
+}
+const principal002 = PUERTAS_SAB002.find((p) => p.principal)!;
+export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
+  { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: principal002.x + 8, z: principal002.z + 55, yaw: Math.atan2(8, 55) } },
+  { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },
+];

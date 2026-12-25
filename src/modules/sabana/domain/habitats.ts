@@ -176,7 +176,8 @@ export const HABITATS: readonly Habitat[] = [
     m2PorMiembro: 500,
     manada: { familias: 1, nombre: "la madre de la charca", porque: "El rinoceronte negro es solitario: la única unión que dura es la de la madre con su cría. Por ahora una sola madre." },
     seguridad: "entre matas que ramonear y con barro cerca para refrescarse; ve mal y se fía del olfato y del oído",
-    vistaM: 50,
+    // Beyond where it warns (30 m) even with the mother at the near edge of her home: the Mapa must not leave her charged.
+    vistaM: 75,
     fuente: `Animal Diversity Web, https://animaldiversity.org/accounts/Diceros_bicornis/ (solitario; la hembra con su cría, que anda detrás; se revuelca en el barro); el dossier no tiene lámina de FAU-009: «pastos cortos y revolcaderos», provisional`,
   },
   de("bufalo-cafre", {
@@ -223,7 +224,7 @@ export const HABITATS: readonly Habitat[] = [
     m2PorMiembro: 80,
     manada: { familias: 1, nombre: "la piara de la charca", porque: "Las hembras viven en piaras con sus crías (hasta 18); los machos adultos, aparte. Por ahora una sola piara." },
     seguridad: "con sus madrigueras a una carrera: su defensa es correr a ellas y entrar marcha atrás",
-    vistaM: 30,
+    vistaM: 40,
     fuente: `Animal Diversity Web, https://animaldiversity.org/accounts/Phacochoerus_africanus/ (piaras de hembras con crías; duermen en madrigueras; se revuelcan en el barro); lámina FAU-020 del dossier (madrigueras, revolcadero, rocas, acacias y un tronco caído)`,
   },
   {
@@ -247,7 +248,7 @@ export const HABITATS: readonly Habitat[] = [
     m2PorMiembro: 250,
     manada: { familias: 1, nombre: "el grupo del llano", porque: "Viven en grupos de 5 a 50; en la cría, un macho con su territorio y de dos a siete hembras. Por ahora un solo grupo." },
     seguridad: "en lo abierto, donde su altura y sus ojos de 5 cm ven venir al depredador de lejos y hay sitio para correr",
-    vistaM: 45,
+    vistaM: 55,
     fuente: `Wikipedia, https://en.wikipedia.org/wiki/Common_ostrich (grupos de 5 a 50; un macho con dos a siete hembras; el macho defiende a los pollos y les enseña a comer; a los cuatro o cinco meses miden la mitad que un adulto); Animal Diversity Web, https://animaldiversity.org/accounts/Struthio_camelus/; el dossier no tiene lámina de FAU-022: «llanuras abiertas», provisional`,
   },
 ];

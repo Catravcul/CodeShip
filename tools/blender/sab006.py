@@ -107,7 +107,7 @@ def membrana_tex():
     d1, d2, idx = voronoi(n, 46, 91)
     vena = np.clip(1 - (d2 - d1) / 0.018, 0, 1)
     a, b = pnoise(n, 3, 3, 1.3, 92), pnoise(n, 5, 5, 1.2, 93)
-    col = lerp(np.broadcast_to(c255(96, 160, 255), (n, n, 3)), c255(226, 240, 255), 0.45 + 0.6 * a)
+    col = lerp(np.broadcast_to(c255(96, 160, 255), (n, n, 3)), c255(226, 240, 255), 0.18 + 0.6 * a)
     col = lerp(col, c255(250, 206, 236), np.clip(0.4 * b, 0, 1))
     col = col * (0.94 + 0.1 * (idx % 5) / 4)[..., None]
     col = lerp(col, c255(236, 150, 30), vena)
@@ -130,7 +130,7 @@ ORO = _nuevo("oro", oro_tex, 0.3, 0, 0, None, 1.4)  # the gilded living wood of 
 ESMALTE = _nuevo("esmalte", None, 0.12, 0, 0, (1, 1, 1), 1.0)  # the apples' gloss
 LOSA = _nuevo("losa", losa_tex, 0.55, 0, 0, None, 6.0)
 SOLAR = _nuevo("solar", solar_tex, 0.18, 0, 0.25, (0.1, 0.2, 0.9), 3.0)
-MEMBRANA = _nuevo("membrana", membrana_tex, 0.3, 0, 0, None, 1.0, alfa=0.72)
+MEMBRANA = _nuevo("membrana", membrana_tex, 0.3, 0, 0, None, 1.0, alfa=0.84)
 AGUAVIVA = _nuevo("aguaviva", None, 0.45, 0, 0.5, (0.012, 0.2, 0.8), 1.0)  # the Mini Comandante's blue water, aglow
 ACERO = _nuevo("acero", acero_tex, 0.35, 0.3, 0, None, 1.6)
 LAGUNA = _nuevo("laguna", laguna_tex, 0.5, 0, 0.3, (0.01, 0.12, 0.5), 9.0)  # the lake's own blue
@@ -159,12 +159,12 @@ PUENTES, SENDAS, CARACOLES = [], [], []  # what the builders lay to walk on, for
 # Each greenhouse's centre, deck and dome, and its deck's height (the front view: two domes either side of the middle
 # trunk, their tops at 42 m; the hero view: the western one the greater, 16 m across)
 INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
-                "altoO": ((-9.0, 21.5), 7.0, 5.6, N3, 5.2), "altoE": ((9.0, 21.5), 7.0, 5.6, N3, 5.2)}
-TAMBOR = {"centroO": 2.6, "centroE": 2.6}  # the great ones stand on a glazed drum (the rear view)
+                "altoO": ((-10.0, 18.5), 9.2, 7.6, N3, 5.4), "altoE": ((9.0, 21.5), 7.0, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across on its own ring of deck)
+TAMBOR = {"centroO": 2.6, "centroE": 2.6, "altoO": 1.6}  # the great ones stand on a glazed drum (the rear view, the hero view)
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
 MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
-V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 36.2)), Vector((0, -6, 36.0))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
+V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 33.0)), Vector((0, -6, 36.0))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
 LAGO = ((0, -37.5), 19.0, 12.0, 1.0)  # centre, half axes, the water's height
 AGUA_EJE = (0, -33)
 
@@ -300,7 +300,7 @@ def escalera(m, p0, p1, ancho=2.2):
         a, b = p0 + d * (i / k), p0 + d * ((i + 1) / k)
         q0, q1 = Vector((a.x, a.y, b.z)), b
         m.add([q0 - s, q1 - s, q1 + s, q0 + s], [(0, 1, 2, 3)], LOSA, fija=True, nivel=(0, 1, 2))
-        m.add([a - s, a + s, q0 + s, q0 - s], [(0, 1, 2, 3)], ORO, ORO_O, fija=True, nivel=(0, 1))
+        m.add([a - s, a + s, q0 + s, q0 - s], [(0, 1, 2, 3)], ORO, (0.66, 0.36, 0.04), fija=True, nivel=(0, 1))
     for e in (-1, 1):
         nivelar(m, (0, 1, 2), tubo, [p0 + s * e - Z * 0.1, p1 + s * e - Z * 0.1], 0.22, ORO, 5, False, ORO_C)
         nivelar(m, (0, 1), tubo, [p0 + s * e + Z * 1.2, p1 + s * e + Z * 1.2], 0.08, ORO, 5, False, ORO_C)
@@ -553,6 +553,13 @@ def g_arbol(k):
             a = TAU * (i + 0.5) / 5 + 0.4
             o = Vector((math.cos(a) * rx * 0.55, math.sin(a) * ry * 0.55, rz * 0.4)) if i < 5 else Vector((0, 0, rz * 0.6))
             hojas += copa6(m, cc + o, (rx * 0.4, ry * 0.4, rz * 0.55), A["hojas"] // 6, 4.0, (0.84, 0.95, 0.66), 0.26)
+        dados = m.rng.getstate()  # (its own dice: the rest of the tree stays as it was)
+        m.rng.seed(1200 + ord(k))
+        for i in range(7):  # the clumps that droop round its rim (the hero view: a crown of rounded heads, not a flat lens)
+            a = TAU * (i + m.rng.uniform(-0.25, 0.25)) / 7
+            o = Vector((math.cos(a) * rx * 0.86, math.sin(a) * ry * 0.86, -rz * m.rng.uniform(0.45, 0.75)))
+            copa6(m, cc + o, (rx * 0.3, ry * 0.3, rz * 0.6), A["hojas"] // 12, 4.0, (0.74, 0.88, 0.56), 0.1)
+        m.rng.setstate(dados)
         # the apples, red and gold, each on a bough of the crown's outside; most to the front, where the sheets look from
         fuera = [(q, q - cc) for q in hojas if math.sqrt(((q.x - cc.x) / rx) ** 2 + ((q.y - cc.y) / ry) ** 2 + ((q.z - cc.z) / rz) ** 2) > 0.7 and q.z > cc.z - 0.8 * rz]
         m.rng.shuffle(fuera)
@@ -716,11 +723,19 @@ def g_centro(m):
     RA = R_ALTO  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
     ca = ARBOLES["A"]["c"]
     losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.6, g=1.0, n=48, radios=10)
-    barandal(m, ca, RA - 0.25, N3)
+    co, Ro = INVERNADEROS["altoO"][:2]  # the great dome's own ring of deck, joined to the terrace: no rail where they overlap
+    barandal(m, ca, RA - 0.25, N3, [lente(ca, RA - 0.25, co, Ro)])
     mensulas(m, "A", RA, N3, 6, 0.5)
+    losa(m, co, Ro, N3, g=0.9, n=44, radios=10)
+    barandal(m, co, Ro - 0.25, N3, [lente(co, Ro - 0.25, ca, RA)])
+    fin = Vector((*co, N3 - 1.4)).lerp(Vector((*ca, N3 - 1.4)), 0.2)  # a limb of the back trunk carries it
+    q = ea(N3 - 9.0) + polar(perfil(ARBOLES["A"]["r"], N3 - 9.0) * 0.7, hacia("A", co))
+    rama(m, bezier(q, q.lerp(fin, 0.55) + Z * 1.0, fin, 8), [0.9 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
+    for s_ in (-1, 1):
+        rama(m, [fin, fin + polar(Ro * 0.55, hacia("A", co) + s_ * 1.2, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
     for k in ("altoO", "altoE"):
         ci, Ri, rd, zi, hd = INVERNADEROS[k]
-        cupula(m, ci, rd, zi, 14, 4, hd)
+        cupula(m, ci, rd, zi, 18 if k in TAMBOR else 14, 5 if k in TAMBOR else 4, hd, TAMBOR.get(k, 0.0))
     for i in range(5):
         a = math.pi / 2 + (i - 2) * 0.42
         mesa(m, Vector((*ca, N3)) + polar(RA * 0.72, a), a + math.pi / 2, 3.4)
@@ -777,7 +792,7 @@ def borde_membrana(t):
     if i in (0, 3):  # foot to tip: hollowed towards the heart
         ctrl = medio + Vector((medio.x * 0.3, -19.0, 4.0))  # (front view: the lower rim rises straight to the tip, it does not belly down)
     else:  # tip to top: a gentle arc up to the peak
-        ctrl = medio + Vector((medio.x * 0.3, -5.0, -5.0))  # behind, it dips between the tip and the back, south of the small greenhouses' domes
+        ctrl = medio + Vector((medio.x * 0.3, -5.0, 0.8))  # (front and hero views: its outline falls from the peak to the tips, it does not sag between them)
     return a * (1 - f) ** 2 + ctrl * (2 * f * (1 - f)) + b * (f * f)
 
 
@@ -805,7 +820,7 @@ def membrana(m):
             q = q.lerp(C, 0.07 * math.sin(math.pi * entre(j)[2]))
         ala = min(1.0, max(0.0, (abs(q.x) - 7) / 9)) * min(1.0, max(0.0, (C.y - q.y) / 10))  # the hood: beside the apple, not over it
         cuelga = min(1.0, max(0.0, (abs(q.x) - 5) / 10)) * min(1.0, max(0.0, (q.z - 22) / 10))  # a gull's wing: each wing hangs between the crest and its tip (front view)
-        return C.lerp(q, t) + arriba * (1.5 * (1 - t * t)) + frente * (4.5 * ala * math.sin(math.pi * t) ** 0.8) - Z * (5.0 * cuelga * math.sin(math.pi * t))
+        return C.lerp(q, t) + arriba * (1.5 * (1 - t * t)) + frente * (4.5 * ala * math.sin(math.pi * t) ** 0.8) - Z * (3.0 * cuelga * math.sin(math.pi * t))
 
     cols = [a + (b - a) * f / 3 for a, b in zip(costillas, costillas[1:] + [costillas[0] + na]) for f in range(3)]
     nr, nc = 8, len(cols)
@@ -1167,6 +1182,7 @@ def pisos_plano():
         ci, Ri, _, zi, _ = INVERNADEROS[k]
         out.append((f"invernadero-{k}", *ci, Ri, zi, 0.0))
     out.append(("alto-A", *ARBOLES["A"]["c"], R_ALTO, N3, perfil(ARBOLES["A"]["r"], N3) + 0.6))
+    out.append(("invernadero-altoO", *INVERNADEROS["altoO"][0], INVERNADEROS["altoO"][1], N3, 0.0))
     (mx, my), Rm0, Rm1 = MIRADOR
     return out + [("mirador-n0", mx, my, Rm0, N0, 2.1), ("mirador-n1", mx, my, Rm1, N1, 2.1)]
 

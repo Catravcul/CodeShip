@@ -1010,10 +1010,13 @@ def _bytes_imagen(img, jpeg, calidad=84):
         return f.read()
 
 
-def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
+def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=(), paso=None):
     """niveles: [(node name, mesh object)]. Metres, +Y up; a primitive per material; textures JPEG, cut-outs PNG. For a model
     in two files: vecinos, the other file's nodes (their materials must tile alike), and sin_fotos, the materials whose
-    textures the other file brings. Returns its materials' names."""
+    textures the other file brings. Returns its materials' names.
+    The corners are kept as 16-bit steps of one box round all the nodes, so that pieces that meet stay closed. paso (metres):
+    each node in its own box instead, in steps no finer than that; for nodes that do not meet, one far larger than the
+    other (a room and the land seen from it: in one box the room's steps were 16 mm, and layers closer than that flickered)."""
     bin_, vistas, acc, mats, imgs, texs, mallas, nodos = bytearray(), [], [], {}, [], [], [], []
     gl = {"asset": {"version": "2.0", "generator": "CodeShip kit_arbol.py"}}
 
@@ -1098,6 +1101,9 @@ def escribir_glb(ruta, niveles, vecinos=(), sin_fotos=()):
             q = (q - np.floor(q.min(1, keepdims=True))).reshape(-1, 2) / ruv[n]
             c = t.ravel()
             fila = np.zeros(len(c), np.dtype([("p", "<i2", 4), ("n", "i1", 4), ("t", "<u2", 2), ("c", "u1", 4)]))
+            if paso:  # its own box
+                lo, hi = p.min(0), p.max(0)
+                centro, esc = (lo + hi) / 2, max(float((hi - lo).max() / 2), paso * 32767)
             fila["p"][:, :3] = np.round((p[c] - centro) / esc * 32767)
             fila["n"][:, :3] = np.round(no[c] * 127)
             if ruv[n] <= 1:  # one picture, not tiles: glTF counts v from its top

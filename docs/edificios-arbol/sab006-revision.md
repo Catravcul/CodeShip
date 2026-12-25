@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 23 vueltas)
+## Exterior (`tools/blender/sab006.py`, 24 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -48,9 +48,12 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - Los troncos son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
   corazón oscuro en los rombos), las raíces bajan en campana y, desde la vuelta 23, entre ellas corre por el suelo una
   maraña de raíces finas y claras con musgo y helechos. Las de la lámina se entrelazan más entre sí.
-- La membrana (vuelta 23) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; cada ala
-  cuelga entre la cresta y su punta, que sube hasta el tallo de las hojas solares; por detrás pasa al sur de las cúpulas
-  pequeñas, y el borde bajo sube recto del pie a la punta. El de la lámina hace una ese y su piel es más azulada.
+- La membrana (vueltas 23 y 24) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; su
+  contorno cae del pico a las puntas (a 33 m, junto al tallo de las hojas solares) sin hundirse entre ellos, y su piel es
+  un nácar azulado, menos transparente. El borde bajo sube recto del pie a la punta, como en la principal; en la frontal
+  de la lámina hace una ese pegada a la manzana.
+- Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
+  lámina dejan ver más ramas entre racimo y racimo.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -59,14 +62,15 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   cascada, y las copas quedan muy por encima; aquí la copa del árbol de delante la tapa en parte (la frontal y la
   principal ponen las copas a esta altura, y mandan).
 - La principal dibuja una sola cúpula grande detrás de la membrana; la frontal y la posterior, dos pequeñas en la
-  terraza alta. Se siguió a estas dos.
+  terraza alta. Desde la vuelta 24 hay las dos cosas, que es lo más rico: al oeste, la grande de la principal (15 m de
+  ancho, sobre su tambor de cristal y su propio anillo de terraza, unido a la terraza alta), y al este, la pequeña.
 - La inferior de la lámina une los tres discos con galerías curvas acristaladas; aquí los unen las pasarelas y los discos
   de los invernaderos.
 - La cenital y la inferior se pintan con un encuadre mayor que el de la lámina: el modelo es más hondo (el lago queda
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 12 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 13 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -85,7 +89,7 @@ del sur (270° del plano).
 | Conservación | S06-B | N1 | invernadero este |
 | Laboratorio nutricional | S05-B | N2 | invernadero de B |
 | Cámara frigorífica | S06-A | N2 | invernadero de C |
-| Invernadero complementario | S08-A | N3 | terraza alta de A |
+| Invernadero complementario | S08-A | N3 | cúpula grande de la terraza alta |
 
 El reparto por niveles sale de S11-K (N0 comedor, N1 cocina y escuela, N2 procesamiento y conservación, N3 invernaderos);
 lo que S11-K no nombra se puso junto a lo suyo.
@@ -113,24 +117,34 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 ### Aún difiere
 
-- Los pilares de las láminas tienen el pie ancho y un brote verde en la horquilla; aquí el pie es más sobrio.
+- Los pilares (vuelta 13) son finos, de 0,4 m, sobre un pie en campana, como en los alzados; el brote verde de la
+  horquilla es aquí un ramo de hiedra.
+- El cristal de los vanos es más azul y menos espejo (vuelta 13); el de las láminas lleva además reflejos pintados.
 - Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
   veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
   los brillos pintados no se imitan.
-- Techo: las ramas doradas son ya gruesas, con su horquilla y el ojo del cubo; las de la lámina se cruzan de un par a
-  otro, aquí cada par va a sus dos bloques.
+- Techo (vuelta 13): los nervios son bandas anchas y planas que se abren en trompeta hasta su bloque (una rama redonda
+  de ese ancho colgaría hasta la cabeza), el cubo mide 3,5 m, el yeso es rosado y, en las salas de luz fría, malva, con
+  una barra corta de luz en cada pétalo; los nervios rectos van a los ejes, como en las láminas. En los techos de ramas
+  (escuela), las de la lámina se cruzan de un par a otro; aquí cada par va a sus dos bloques. El laboratorio lleva en la
+  lámina una luz dentro de cada trompeta, que aquí falta.
 - Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
   que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
+- Mirado en el juego (vuelta 13): el techo malva del comedor queda más oscuro que en la lámina, por la luz de la sala.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
 - Laboratorio: la planta pone tres neveras en A; se siguió el alzado (banco, pantalla grande y una nevera).
 - Invernadero: las hojas de la lámina son mayores.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
+- Comedor (vuelta 13): las dos pantallas del bufé enseñan la campana y la gota, con sus tuberías a los dispensadores, y
+  hay una mesa con taburetes bajo cada ventana; la lámina pone además termos sobre el mostrador.
+- En las isométricas y las plantas, el muro cortado lleva ya los dos pasamanos redondos y los bloques de canto romo de
+  las láminas, y el tronco cortado es la trompeta alta y hueca. Solo cambia la comparación: en el juego el muro va entero.
 
 ## Por dónde se anda (la sabana nueva, sector G3)
 
-`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 15 terrazas
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 16 terrazas
 con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
 caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
 invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
@@ -139,9 +153,15 @@ en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alred
 celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
 
 Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
-a las 15 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
+
+## Choques que encontró el revisor en la cuarta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): la gran cúpula del invernadero alto (centro −10, 18,5; r 7,6) se mete unos 0,17 m en el tronco del árbol A, y su terraza (r 9,2, sin `hueco`) lo atraviesa 1,8 m, con sus radios debajo; el plano de pisar (`invernadero-altoO`) cuenta esa franja como suelo. Alejarla ~0,8 m de A o achicarla, y darle `hueco` donde toca el tronco.
+- Exterior: el macizo colgante de hojas del árbol A hacia los 206° baja hasta unos 40–43 m, dentro de esa cúpula (su cristal, a ~42 m): saltar o subir los macizos que caen sobre `INVERNADEROS["altoO"]`.
+- Comedor (`sab006_salas.py`): las mesas nuevas de ventana a 30, 150, 210 y 330° caen dentro de los arcos de los sofás curvos (42, 138, 218 y 322°, ±18°): sus taburetes de dentro se hunden en las jardineras. Moverlas fuera de los arcos, acortar los sofás o quitar esos taburetes.
 
 ## Órdenes
 

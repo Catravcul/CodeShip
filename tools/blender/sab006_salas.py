@@ -2338,8 +2338,12 @@ def escribir_salas(ruta):
          "export const SALAS_SAB006 = ["]
     viejas = {}
     if len(OBSTACULOS) < len(SALAS):  # only some rooms were built: the others keep the line they had
-        with open(ruta, encoding="utf8") as f:
-            viejas = {q.split('"')[1]: q.rstrip("\r\n") for q in f if q.startswith('  { id: "')}
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf8") as f:
+                viejas = {q.split('"')[1]: q.rstrip("\r\n") for q in f if q.startswith('  { id: "')}
+        faltan = [k for k in SALAS if k not in OBSTACULOS and k not in viejas]
+        if faltan:  # a room never exported (a new one) cannot keep a line it never had
+            sys.exit(f"exportar: {', '.join(faltan)} no tiene línea en {ruta}: exporta todas las salas")
     for k, S in SALAS.items():
         if k not in OBSTACULOS:
             L.append(viejas[k])

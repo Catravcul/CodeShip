@@ -8,9 +8,10 @@ const ADW = (p: string): string => `Animal Diversity Web, https://animaldiversit
 /**
  * LA FAUNA DE LA SABANA NUEVA (SAB-MAP-001, hábitats FAU-001 … 022). De las especies del dossier, las que la librería
  * tiene en detalle: las diez de la sabana recreada y el cocodrilo del Nilo (fauna/data/morfologia/santuario1-sabana.ts)
- * y, desde SM4b, las que se van añadiendo para ella (fauna/data/morfologia/sabana-map.ts): el facóquero y el rinoceronte
- * negro. Las demás (leopardos, licaones, avestruces, babuinos, aves, reptiles, anfibios e insectos) esperan su ficha
- * (docs/pendientes.md SM4b): la guarda de fauna no deja poner un animal sin forma ni conducta.
+ * y, desde SM4b, las que se van añadiendo para ella (fauna/data/morfologia/sabana-map.ts y sabana-map-2.ts): el
+ * facóquero, el rinoceronte negro y el avestruz; el leopardo, el licaón y el babuino. Las demás (aves, reptiles,
+ * anfibios, insectos y fauna acuática) esperan su ficha (docs/pendientes.md SM4b): la guarda de fauna no deja poner un
+ * animal sin forma ni conducta.
  */
 export const FAUNA_SAB_MAP: readonly FaunaLengai[] = [
   ...FAUNA_LENGAI,
@@ -18,13 +19,18 @@ export const FAUNA_SAB_MAP: readonly FaunaLengai[] = [
   { id: "rinoceronte-negro", nombre: "Rinoceronte negro", una: false, medio: "tierra", fuente: `${ADW("Diceros_bicornis")}; ${W("Black_rhinoceros")}` },
   { id: "facoquero", nombre: "Facóquero", una: false, medio: "tierra", fuente: `${ADW("Phacochoerus_africanus")}; ${W("Common_warthog")}` },
   { id: "avestruz", nombre: "Avestruz", una: false, medio: "tierra", fuente: `${ADW("Struthio_camelus")}; ${W("Common_ostrich")}` },
+  { id: "leopardo-africano", nombre: "Leopardo", una: false, medio: "tierra", fuente: `${ADW("Panthera_pardus")}; ${W("Leopard")}` },
+  { id: "licaon", nombre: "Licaón", una: false, medio: "tierra", fuente: `${ADW("Lycaon_pictus")}; ${W("African_wild_dog")}` },
+  { id: "babuino", nombre: "Babuino", una: false, medio: "tierra", fuente: `${ADW("Papio_anubis")}; ${W("Olive_baboon")}` },
 ];
 
 /**
  * How the kinds this savanna adds treat a person (real, with source; the distances, licence as in the Serengeti's). The
  * warthog flees; only the sow with piglets, or one cornered, charges. The black rhino sees poorly and charges at what
  * it cannot make out, often to stop short. The ostrich keeps away and runs; cornered, or the cock with his chicks, it
- * kicks forward.
+ * kicks forward. The leopard avoids people and turns on one only when threatened (here: cornered, or by its cubs). The
+ * wild dog withdraws; its rare attacks are of one cornered or defending its den. The baboon is not timid: it lets her
+ * near, warns with a yawn that shows its canines and bites if she keeps crowding it.
  */
 const TRATOS_PROPIOS: Readonly<Record<string, TratoHumano>> = {
   facoquero: {
@@ -38,6 +44,24 @@ const TRATOS_PROPIOS: Readonly<Record<string, TratoHumano>> = {
     aviso: "abre las alas, alza la cola y viene hacia ti a zancadas", ataque: "te da una patada hacia delante con la uña del dedo grande", dano: { kind: "herida", severidad: 0.6 },
     acoso: { golpes: 2, cadenciaS: 2, como: "te cocea otra vez", despues: "se-marcha" },
     fuente: `${W("Common_ostrich")} («Common ostriches typically avoid humans in the wild»; «very aggressive when threatened, especially if cornered»; «slashing kicks with their powerful feet»; «Their legs can only kick forward»; dos o tres ataques graves al año en la zona de Oudtshoorn, donde se crían); ${ADW("Struthio_camelus")} («if cornered they can deliver a powerful blow with their legs»); distancias, licencia`, reality: "real",
+  },
+  "leopardo-africano": {
+    sinMotivo: "huye", motivos: ["crias", "acorralado"], medios: ["tierra"], avisoM: 25, ataqueM: 8, avisoS: 4, cargaMs: 16, faroles: 1,
+    aviso: "gruñe y bufa con las orejas pegadas y enseña los colmillos", ataque: "salta sobre ti y te muerde buscando el cuello", dano: { kind: "herida", severidad: 0.55, mordedura: true },
+    acoso: { golpes: 3, cadenciaS: 2, como: "te sujeta y te muerde otra vez", despues: "se-marcha" },
+    fuente: `${W("Leopard_attack")} («While leopards generally avoid humans»; «leopards typically bite their prey's throat or the nape of the neck»); ${W("Leopard")} («may be emboldened to attack people or other animals when threatened»; «They can run at over 58 km/h»); ${ADW("Panthera_pardus")} («growling, roaring, and spitting when aggravated»); que la amenaza sea verse acorralado o con los cachorros cerca, y las distancias, licencia`, reality: "real",
+  },
+  licaon: {
+    sinMotivo: "huye", motivos: ["crias", "acorralado"], medios: ["tierra"], avisoM: 15, ataqueM: 5, avisoS: 4, cargaMs: 18, faroles: 1,
+    aviso: "gruñe con la cabeza baja y las orejas pegadas, delante de su madriguera", ataque: "se lanza y te muerde la pierna", dano: { kind: "herida", severidad: 0.35, mordedura: true },
+    acoso: { golpes: 2, cadenciaS: 2, como: "te muerde otra vez", despues: "se-marcha" },
+    fuente: `IFAW, https://www.ifaw.org/animals/african-wild-dogs (ante la gente se retira; sus ataques, raros, son de un animal acorralado, provocado o que defiende su madriguera o su presa); National Geographic 2012, https://www.nationalgeographic.com/animals/article/121105-african-wild-dogs-pittsburgh-zoo-animals-science (los investigadores de campo: en libertad nunca los han amenazado); ${W("African_wild_dog")} (66 km/h; ni esta ni Animal Diversity Web recogen ataques a personas); distancias, licencia`, reality: "real",
+  },
+  babuino: {
+    sinMotivo: "tolera", motivos: ["invadido", "acorralado"], medios: ["tierra"], avisoM: 8, ataqueM: 3, avisoS: 4, cargaMs: 11, faroles: 2,
+    aviso: "te mira fijo y bosteza despacio, enseñando los colmillos", ataque: "carga y te muerde con los colmillos", dano: { kind: "herida", severidad: 0.45, mordedura: true },
+    acoso: { golpes: 2, cadenciaS: 2, como: "te muerde otra vez", despues: "se-marcha" },
+    fuente: `${ADW("Papio_anubis")} («can attack and injure humans if provoked»; «not particularly timid of humans»; «Canine tooth display through a tension yawn»; «Males have large canine teeth»); distancias, velocidad y amagos, licencia`, reality: "real",
   },
   "rinoceronte-negro": {
     sinMotivo: "huye", motivos: ["invadido", "crias"], medios: ["tierra"], avisoM: 30, ataqueM: 12, avisoS: 4, cargaMs: 15, faroles: 2,

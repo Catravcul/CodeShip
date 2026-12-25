@@ -195,6 +195,10 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   facoquero: A("pacer-de-rodillas", "hierba corta en las lluvias; en la seca, bulbos, rizomas y raíces que saca con el hocico", ADW("Phacochoerus africanus")),
   "rinoceronte-negro": A("mordisquear", "ramitas, hojas y brotes de matas y acacias, que agarra con el labio en punta", ADW("Diceros bicornis")),
   avestruz: A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
+  "leopardo-africano": A("desgarrar-presa", "ungulados medianos (impalas, gacelas) y primates, que sube a un árbol", ADW("Panthera pardus")),
+  licaon: A("desgarrar-presa", "gacelas de Thomson y ñus cazados en jauría", ADW("Lycaon pictus")),
+  babuino: A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
+  "babuino-hembra": A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
   "avestruz-hembra": A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
   // La selva amazónica del 1, la várzea de Mamirauá (santuario1-selva.ts)
   boto: A("atrapar-tragar", "peces de decenas de especies, cangrejos de río y tortugas pequeñas", ADW("Inia geoffrensis")),

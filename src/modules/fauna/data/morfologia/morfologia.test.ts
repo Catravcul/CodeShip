@@ -1,6 +1,7 @@
 import { EXPLOTADOS } from "./explotados";
 import { FAUNA_SABANA_MORF } from "./santuario1-sabana";
 import { FAUNA_SABANA_MAP_MORF } from "./sabana-map";
+import { FAUNA_SABANA_MAP_MORF_2 } from "./sabana-map-2";
 import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import { describe, expect, it } from "vitest";
 import { MORFOLOGIAS, PENDIENTES, morfologia } from "./index";
@@ -47,7 +48,7 @@ describe("la librería de morfología", () => {
     // amazónica (Mamirauá), que dibuja su escena.
     // Ni el Wendigo (R9), que dibuja wendigo.ts a su talla de guardián. Ni las que añade la sabana nueva (SM4b), que dibuja
     // sabana-fauna.ts.
-    const fuera = ["pulpo", "anaconda", "wendigo", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id), ...FAUNA_SABANA_MAP_MORF.map((m) => m.id), ...FAUNA_SELVA_MORF.map((m) => m.id)];
+    const fuera = ["pulpo", "anaconda", "wendigo", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id), ...FAUNA_SABANA_MAP_MORF.map((m) => m.id), ...FAUNA_SABANA_MAP_MORF_2.map((m) => m.id), ...FAUNA_SELVA_MORF.map((m) => m.id)];
     const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);

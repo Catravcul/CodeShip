@@ -15,6 +15,8 @@ import { HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/s
  * tamaño de cría. Cómo la tratan: fauna/application/tratos-humano.ts con los tratos de la sabana del Serengeti.
  */
 export const FUERA = 2;
+/** A grown one is «with young» when one of its own group's is within this, m (as in sanctuary 1: s1-tratos.ts). */
+const CRIAS_M = 60;
 const TRATOS_S = 0.25;
 const VER_S = 0.5;
 
@@ -255,7 +257,9 @@ export class FaunaSabana {
         const id = a.n;
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: false, escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
-        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+        // With young: a grown one of a group whose young are near it (the leopard by her cubs, the pack by its den).
+        const conCrias = !a.cria && this.animales.some((q) => q.cria && q.grupo === a.grupo && Math.hypot(q.p.x - a.p.x, q.p.z - a.p.z) < CRIAS_M);
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, conCrias, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;

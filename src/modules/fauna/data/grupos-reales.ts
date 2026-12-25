@@ -75,6 +75,9 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   // SM4b: las que añade la sabana nueva (morfologia/sabana-map.ts)
   facoquero: g("familia", 2, 18, `Animal Diversity Web, https://animaldiversity.org/accounts/Phacochoerus_africanus/: piaras de hembras con sus crías, de hasta 18; los machos adultos, solos o en grupos de solteros`),
   avestruz: g("manada", 5, 50, "Animal Diversity Web, https://animaldiversity.org/accounts/Struthio_camelus/ («flocks of 5 to 50»); Wikipedia, https://en.wikipedia.org/wiki/Common_ostrich («nomadic groups of 5 to 50 birds»)"),
+  "leopardo-africano": g("solitario", 1, 4, "Wikipedia, https://en.wikipedia.org/wiki/Leopard («It is a solitary animal outside the mating season»; la hembra, con sus 2–4 cachorros); Animal Diversity Web, https://animaldiversity.org/accounts/Panthera_pardus/ («Leopards are solitary, nocturnal carnivores»)"),
+  licaon: g("manada", 2, 27, "Wikipedia, https://en.wikipedia.org/wiki/African_wild_dog («It lives in permanent packs consisting of two to 27 adults and yearling pups»); Animal Diversity Web, https://animaldiversity.org/accounts/Lycaon_pictus/ («An average pack size, currently, is 7 to 15 members»)"),
+  babuino: g("manada", 15, 150, "Wikipedia, https://en.wikipedia.org/wiki/Olive_baboon («The olive baboon lives in groups of 15 to 150»); Animal Diversity Web, https://animaldiversity.org/accounts/Papio_anubis/ («An average troop may be comprised of 39 to 97 animals»)"),
   "rinoceronte-negro": g("solitario", 1, 13, `Animal Diversity Web, https://animaldiversity.org/accounts/Diceros_bicornis/: solitario; la hembra, con su cría; a veces se juntan hembras (el mayor grupo visto, de 13, pasajero)`),
   "cocodrilo-nilo": g("agregacion", 1, 100, `${W("Nile_crocodile")}: solitario; decenas se juntan en los vados de la migración (${W("Mara_River")})`),
 

@@ -9,7 +9,7 @@ import { dondeFuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS, ESTACIONES_SABANA } from "../data/sab-map";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "../data/fauna";
 import { HABITATS, enClaro, habitatDe, juntoAFauna, puedeEstar, sitioDe, type Habitat } from "./habitats";
-import { altura, hidro } from "./relieve";
+import { KOPJES, altura, enCordillera, hidro, mascaras } from "./relieve";
 
 const H = hidro();
 const pend = (x: number, z: number): number => Math.hypot(altura(x + 4, z) - altura(x - 4, z), altura(x, z + 4) - altura(x, z - 4)) / 8;
@@ -99,9 +99,40 @@ describe("los hábitats de la sabana nueva", () => {
   });
 
   it("los cazadores no viven junto a sus presas", () => {
-    const caza = ["leon", "guepardo", "hiena-manchada"];
-    const presas = ["nu", "cebra", "gacela-thomson", "bufalo-cafre", "jirafa"];
+    const caza = ["leon", "guepardo", "hiena-manchada", "leopardo-africano", "licaon"];
+    const presas = ["nu", "cebra", "gacela-thomson", "bufalo-cafre", "jirafa", "facoquero", "babuino"];
     for (const c of caza) for (const p of presas) expect(Math.hypot(habitatDe(c)!.x - habitatDe(p)!.x, habitatDe(c)!.z - habitatDe(p)!.z), `${c} de ${p}`).toBeGreaterThan(400);
+  });
+
+  it("los licaones viven lejos de los leones, que los matan, y de las hienas, que les quitan las presas; el leopardo, lejos de los dos", () => {
+    const d = (a: string, b: string): number => Math.hypot(habitatDe(a)!.x - habitatDe(b)!.x, habitatDe(a)!.z - habitatDe(b)!.z);
+    for (const c of ["licaon", "leopardo-africano"]) for (const r of ["leon", "hiena-manchada"]) expect(d(c, r), `${c} de ${r}`).toBeGreaterThan(1500);
+  });
+
+  it("los licaones viven en lo abierto: llano, seco y casi sin árboles (lámina FAU-021)", () => {
+    const h = habitatDe("licaon")!;
+    const m = { humedad: 0, dosel: 0, desnudo: 0, roca: 0 };
+    let dosel = 0;
+    let n = 0;
+    for (let a = 0; a < 16; a++)
+      for (const r of [0, 60, 120]) {
+        const x = h.x + Math.cos((a / 16) * Math.PI * 2) * r;
+        const z = h.z + Math.sin((a / 16) * Math.PI * 2) * r;
+        const pend = Math.hypot(altura(x + 4, z) - altura(x - 4, z), altura(x, z + 4) - altura(x, z - 4)) / 8;
+        expect(pend, `pendiente en ${Math.round(x)}, ${Math.round(z)}`).toBeLessThan(0.15);
+        dosel += mascaras(x, z, altura(x, z), pend, m).dosel;
+        n++;
+      }
+    expect(dosel / n).toBeLessThan(0.08);
+    expect(enCordillera(h.x, h.z)).toBe(0);
+  });
+
+  it("el leopardo y los babuinos viven al pie de un kopje (rocas donde esconderse y donde dormir), cada uno del suyo", () => {
+    const pie = (id: string) => KOPJES.filter((k) => Math.abs(Math.hypot(habitatDe(id)!.x - k.x, habitatDe(id)!.z - k.z) - k.r) < 40).map((k) => k.id);
+    expect(pie("leopardo-africano")).toHaveLength(1);
+    expect(pie("babuino")).toHaveLength(1);
+    expect(pie("leopardo-africano")).not.toEqual(pie("babuino"));
+    expect(pie("leopardo-africano")).not.toEqual(pie("leon"));
   });
 
   it("el padre que no vive en casa está donde puede estar; el nómada, en toda su vuelta", () => {

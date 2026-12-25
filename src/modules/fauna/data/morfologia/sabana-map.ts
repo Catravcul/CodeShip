@@ -10,14 +10,14 @@ import { dato, real, supuesto, type Fuente, type GestoId, type Medida, type Morf
  * su altura). Cada medida, con su fuente; lo que ninguna fuente da (el largo de la cola del facóquero), dicho como
  * nuestro.
  */
-const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
-const ADW = (p: string): string => `Animal Diversity Web, https://animaldiversity.org/accounts/${p}/`;
-const med = (que: string, fuente: Fuente): Medida => ({ que, fuente });
-const PROP = supuesto("nuestro, de fotos y esqueletos de museo: largos relativos de cráneo, columna y extremidades");
-const BLOQUES = supuesto("Cold Sanctuary, CubeCreature.cs: la columna en bloques, cada uno de varias vértebras; la cara de cubos (CubeFace.cs)");
-const COMUN = { boca: 0x3a2a2a, lengua: 0xb86070, brillo: 0xffffff };
+export const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
+export const ADW = (p: string): string => `Animal Diversity Web, https://animaldiversity.org/accounts/${p}/`;
+export const med = (que: string, fuente: Fuente): Medida => ({ que, fuente });
+export const PROP = supuesto("nuestro, de fotos y esqueletos de museo: largos relativos de cráneo, columna y extremidades");
+export const BLOQUES = supuesto("Cold Sanctuary, CubeCreature.cs: la columna en bloques, cada uno de varias vértebras; la cara de cubos (CubeFace.cs)");
+export const COMUN = { boca: 0x3a2a2a, lengua: 0xb86070, brillo: 0xffffff };
 const PACE: readonly GestoId[] = ["andar", "correr", "comer", "alerta", "calma"];
-const mov = (paso: [number, Fuente], marcha: [string, Fuente], come: [string, Fuente], extra: Partial<Movimiento> = {}): Movimiento => ({
+export const mov = (paso: [number, Fuente], marcha: [string, Fuente], come: [string, Fuente], extra: Partial<Movimiento> = {}): Movimiento => ({
   gestos: PACE,
   pasoHz: dato(paso[0], paso[1]),
   marcha: dato(marcha[0], marcha[1]),

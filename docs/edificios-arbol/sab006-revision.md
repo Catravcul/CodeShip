@@ -308,6 +308,16 @@ semiejes del lago: unido al claro el 97,3 % (antes 96,6 %); por sectores de 45°
 sur queda en el 89 % y el sureste en el 85 %: lo que cierra ahí son las piedras del borde y las de las cuatro
 represas, que la lámina dibuja juntas.
 
+## Lo que encontró el revisor en la decimocuarta tanda (por corregir)
+
+- Exterior, hojas solares: el tallo nuevo se abre en trompeta (`0.85 - 0.35 * t + 0.6 * t ** 8`) hasta 1,1 m de radio
+  justo donde empieza la hoja, que allí mide unos 0,54 m de medio ancho (`w(0)` con `ancho` 7). `tubo` cierra el extremo
+  con una tapa plana de seis lados, de cara al tallo: en cada una de las cuatro hojas asoma un disco dorado de unos 2,2 m
+  a los lados de su arranque. Arreglo: acabar la trompeta en el medio ancho de la hoja (o abrirla antes y volver a
+  estrecharla), y dejar el extremo sin tapa o con más lados.
+- Comprobado sin Blender: el 96,8 % de la orilla libre del estanque (entre 1 y 1,6 semiejes) está unido al claro; el
+  tramo sur-sureste pasa del 71 % al 95 %.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

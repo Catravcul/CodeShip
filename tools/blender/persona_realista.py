@@ -5804,8 +5804,8 @@ PERSONAS = {
                + [dict(top=(sx * 0.018, 0.090, 1.680), end=(sx * 0.022, 0.100, 1.450), r=0.0085, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)],
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
-                     tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=0.960, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
-                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.070, point=0.0, button=0xb08a3a)),
+                     tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
+                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a)),
                      shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
         strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, every=6, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips"),
                 dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, every=6, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels

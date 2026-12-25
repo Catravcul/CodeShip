@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ESPECIES, type Arboles } from "@modules/sabana/domain/flora";
+import { ESPECIES, HIERBA, type Arboles } from "@modules/sabana/domain/flora";
 import type { Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 import { SAB_MAP } from "@modules/sabana/data/sab-map";
@@ -525,10 +525,16 @@ export class HierbaSabana {
           vec3 n = sabNormal(w);
           // Where there is grass: not on bare ground, rock or steep ground; thinning out to the square's edge.
           float k = (1.0 - smoothstep(LADO * 0.3, LADO * 0.48, d)) * (1.0 - smoothstep(0.3, 0.6, m.b)) * (1.0 - smoothstep(0.35, 0.65, m.a)) * smoothstep(0.78, 0.9, n.y);
-          float alto = aSem.w * (0.75 + 0.7 * m.r) * k;
+          // Nor through a termite mound or a fallen trunk.
+          k *= smoothstep(0.95, 1.3, sabSuelto(w));
+          // Its zone: a grazed lawn, middling pasture, or a long-grass stand (taller after the rains), broader too.
+          vec2 zona = sabZona(w, m);
+          float larga = mix(${HIERBA.largaSeca.toFixed(2)}, ${HIERBA.larga.toFixed(2)}, uVerdor) - 1.0;
+          float alto = aSem.w * (0.75 + 0.7 * m.r) * (1.0 - ${(1 - HIERBA.corta).toFixed(2)} * zona.x + larga * zona.y) * k;
           float cs = cos(aSem.z);
           float sn = sin(aSem.z);
           vec3 l = vec3(position.x * cs - position.z * sn, position.y, position.x * sn + position.z * cs);
+          l.xz *= 1.0 + 0.55 * zona.y;
           vec3 p = vec3(w.x + l.x, sabAltura(w) + l.y * alto, w.y + l.z);
           // The wind: the tips sway.
           float viento = sin(uT * 1.6 + w.x * 0.21 + w.y * 0.17) * 0.5 + sin(uT * 2.9 + w.x * 0.53) * 0.25;

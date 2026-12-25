@@ -37,6 +37,23 @@ const N_EUFORBIA = 4;
 const N_MONTANO = 5;
 const N_ARBUSTO = 6;
 
+/**
+ * LA HIERBA POR ZONAS: la llanura no es toda igual. Hay rasos de hierba corta, pastada hasta quedar en césped; pasto
+ * medio; y manchas de hierba larga (Pennisetum y Themeda) que tras las lluvias llegan al pecho. Cuánto se alza una mata
+ * en cada zona, respecto de la mata media (que en el juego, al doble, mide de 0,3 a 1,2 m: la hierba de transición).
+ */
+export const HIERBA = {
+  /** On a short-grass plain (real: under 10 cm). */
+  corta: 0.3,
+  /** In a long-grass stand after the rains (real: 1,2 m), and in the dry season, grazed and trodden. */
+  larga: 1.9,
+  largaSeca: 1.45,
+  fuente:
+    "Watson y Kerfoot 1964, «A short note on the intensity of grazing of the Serengeti plains by plains-game», Z. Säugetierkunde 29: 317–320 (https://archive.org/details/biostor-182413): la hierba corta, pastada, rara vez pasa de 4 pulgadas (10 cm); la de transición, de 2 pies (60 cm); la larga, de Pennisetum mezianum y Themeda triandra, llega a 4 pies (1,2 m) tras las lluvias",
+  etiqueta: "real",
+  zonas: "Nuestro: dónde cae cada zona (un ruido lento de unos 250 m; más corta en suelo seco y desnudo, más larga en el húmedo)",
+} as const;
+
 export interface Arboles {
   readonly n: number;
   readonly x: Float32Array;

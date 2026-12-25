@@ -82,10 +82,42 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   se mueve sola con la estación: en la seca el lago baja y deja su cerco de barro; una charca seca no moja nada.
 - **Sombras de las nubes.** Las nubes son una sola capa a 1 000 m sobre el suelo, la misma para el cielo y para el
   suelo: al andar pasan por encima, y su sombra cae donde toca según el sol. Se apagan con el sol bajo y de noche.
-  Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie); los animales, las rocas y los
-  edificios aún no (pendiente).
+  Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie) y, desde la cuarta tanda, todo lo
+  que hay encima: rocas, termiteros, troncos, carrizos, animales y el edificio (`conNubes`, cada cosa entera, leída
+  donde está). Los materiales de los animales son de la librería y los comparten las demás escenas: aquí llevan copias.
 - **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`), ni junto al padre que anda fuera, esté donde
   esté de su vuelta: el kopje del centro es el de los leones, y el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
+
+## Termiteros, troncos caídos y hierba por zonas (cuarta tanda)
+
+- **Termiteros** (`sabana/domain/sueltos.ts`). El dossier los pide en los hábitats FAU-014 a 020 (aves, reptiles,
+  insectos y facóqueros). Talla real al doble, como todo lo vivo: los de *Macrotermes michaelseni* miden unos 2,1 m
+  de alto y 2,4 m de base, un cono con una aguja gruesa encima (según PubMed: R. Soc. Open Sci. 2020,
+  [doi:10.1098/rsos.191332](https://doi.org/10.1098/rsos.191332)). Uno como mucho en cada cuadro de 200 m de pasto
+  seco y llano, así guardan sus distancias; unos 1 000 en el mapa. Son menos que los reales (de 1 a 4 por hectárea,
+  Pomeroy 1977): nuestro, por rendimiento. Se sube por su falda y la aguja es una pared; desde el aire se posa encima.
+  El costado de la aguja es un escalón de verdad (más alto que su paso en el termitero más pequeño), así que la para
+  por despacio que llegue. Toda su base cabe donde está: ningún árbol sale de ella ni toca el agua.
+- **Troncos caídos.** Los elefantes matan cerca del 6 % de los árboles adultos del Serengeti al año (Morrison, Holdo y
+  Anderson 2016). Aquí hay un tronco en el suelo por cada 12 árboles en pie de los que tienen tronco (acacia, higuera,
+  árbol de montaña y palmera): unos 900, junto a uno de su especie, con su grosor, de hasta 12 m, sin cruzar otro
+  tronco (por fino que sea), un termitero ni el agua. Uno fino se salta de un paso; uno grueso se rodea: su flanco
+  también es un escalón. Se afina hacia su cabo (`TRONCO_CAIDO.anillos`), y lo que se pisa se afina igual.
+- **Donde no hay nada suelto** (`despejado`): los claros de los edificios, donde ella aparece al abrir la sabana
+  (`LLEGADA`) y 30 m alrededor de donde se sienta cada familia.
+- **La hierba no los atraviesa** y a su pie la tierra está desnuda. El sombreador lo lee de una rejilla de cuadros de
+  16 m (`rejillaSueltos`): cada cuadro lleva el termitero o el tronco que lo pisa.
+- **La cámara no se mete dentro** de un termitero, un tronco grueso o un bloque: se acerca a ella por su línea hasta
+  quedar fuera (`camaraFuera`). No se sube a su cima, que haría saltar la vista.
+- **Hierba por zonas** (`HIERBA` en `sabana/domain/flora.ts`). Tres clases, como en las llanuras del Serengeti
+  (Watson y Kerfoot 1964): rasos de hierba corta, pastada hasta quedar en césped (10 cm reales); pasto medio (hasta
+  60 cm); y manchas de hierba larga de *Pennisetum* y *Themeda* que tras las lluvias llegan a 1,2 m y en la seca
+  quedan más bajas. En el juego, al doble. Dónde cae cada zona es nuestro: un ruido lento, más corta en suelo seco
+  y desnudo. De lejos se leen por el color: la larga seca tira a paja rojiza, el raso es más pálido. En el claro
+  de un edificio ya puesto la hierba es siempre corta: el aro de su puerta está en el suelo.
+- **Tiempo de apertura, por partes** (`prueba.carga.partes`, en ms, portátil con Intel HD 620): texturas del suelo
+  unos 800, siembra 300, carrizos 350 (antes 630: se pregunta por la orilla verdadera lo último), agua 200, orillas
+  mojadas 250, rocas 95 y termiteros con troncos 140. Lo más caro que queda son las normales del suelo.
 
 ## Fauna y hábitats
 
@@ -144,6 +176,9 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 
 3. **2026-12-25, tercera**: rocas que se pisan y pedregal al pie de los cantiles, orillas mojadas que siguen a la
    estación y sombras de las nubes sobre la llanura.
+
+4. **2026-12-25, cuarta**: termiteros y troncos caídos que se pisan o se rodean, hierba corta, media y larga por
+   zonas, y la sombra de las nubes sobre todo lo que hay en el suelo. Tiempo de apertura medido por partes.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

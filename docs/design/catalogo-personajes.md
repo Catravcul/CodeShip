@@ -479,3 +479,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Lale (sobre el glb publicado): pómulos 12 mm hacia atrás y frente 12 mm más recta de perfil. Los ojos y los dientes no se mueven.
 - Goluis vuelta 11 (constructor): los cuatro `move` de cachete a la mitad, mandíbula 1.04 → 1.01 y un `move` nuevo que adelanta la frente 4 mm.
 - Lección: subir las cejas deslizando las UV de la piel las rompe; se sube la geometría de la ceja con una rampa que no toca el párpado.
+- 2026-12-25, sexta tanda de los tres principales (Berón: sin tope de vueltas): Kushal `robust=-0.035`, `muscle=-0.006`, piel 0x9c6c4a, gorro `tall=0.030`, bufanda plana (`r=0.015, kz=1.9`), pantalón `flare=0.030`; Nevaeh bombachos `flare=0.130`, moño mayor, `robust=-0.012`; Doménica seria (`smileCurve=0`, `fold=0`), cejas `browThick=0.0052` rectas, piel 0xa87250, labios más llenos, `robust=0.010`.

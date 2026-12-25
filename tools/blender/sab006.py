@@ -1,0 +1,1068 @@
+# SAB-006 «Centro de Alimentación»: three living fruit trees in a triangle carrying the kitchens, the school, the stores and
+# the greenhouses, under a membrane roof with four solar leaves and the great apple; before it, the lake where the Mini
+# Comandante BIO-001's water falls. Modelled after Berón's package (SAB-006_Paquete_Blender), whose «Plantilla 00 V0.3»
+# rules: its hero view first, then its elevations; the measures are orientative («la imagen manda»).
+#
+#   blender -b --factory-startup --python tools/blender/sab006.py -- vistas <out dir> [hero,frontal,...] [grupos]
+#   ... -- exportar public/modelos/sab-006.glb.gz src/modules/lengai/data/sab006-grupos.ts
+#
+# Metres; +x east, +y north, the front (the apple, the lake) to the south. The rooms are another scene: sab006_salas.py.
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from edificio_arbol import *  # noqa: F401,F403
+
+PAQUETE = os.environ.get("SAB006", r"C:\Users\Blein\Documents\sabana-modelo-3d\sab006-trabajo\paquete")
+PLANTILLA = os.path.join(PAQUETE, "Referencias", "00")
+
+
+def _nuevo(nombre, hacer, rough, metal, emis, plano, tile, alfa=None):
+    if nombre not in DEF_MAT:
+        DEF_MAT[nombre] = (hacer, rough, metal, emis, plano)
+        MATS.append(nombre)
+    i = MATS.index(nombre)
+    TILE[i] = tile
+    if alfa is not None:
+        ALFA[nombre] = alfa
+    return i
+
+
+def losa_tex():
+    """The decks' floor: pale beige tiles, their joints a thin gold line."""
+    n, k = TEX, 8
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    fu, fv = (xx * k) % 1, (yy * k) % 1
+    junta = (fu < 0.045) | (fv < 0.045)
+    tinte = np.random.default_rng(61).uniform(0.95, 1.04, (k, k))
+    col = c255(224, 196, 150)[None, None, :] * tinte[(yy * k).astype(int) % k, (xx * k).astype(int) % k][..., None]
+    col[junta] = c255(204, 164, 104)
+    return np.clip(col, 0, 1), normal_de(np.where(junta, -1.0, 0.0), 1.5)
+
+
+def solar_tex():
+    """A solar leaf's cells: deep blue glass, lighter towards each cell's heart, fine dark joints."""
+    n, k = TEX, 6
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    fu, fv = (xx * k) % 1, (yy * k) % 1
+    borde = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
+    luz = np.clip(borde / 0.5, 0, 1) ** 0.6
+    col = lerp(np.broadcast_to(c255(34, 58, 190), (n, n, 3)), c255(92, 128, 255), luz)
+    col = col * (1 + 0.06 * pnoise(n, 6, 6, 1, 71))[..., None]
+    col[borde < 0.03] = c255(22, 34, 120)
+    return np.clip(col, 0, 1), normal_de(np.where(borde < 0.03, -1.0, 0.0), 1.0)
+
+
+def manzano_tex():
+    """A bough of the apple trees: a score of great leaves, bright yellow-green over dark, each with its midrib."""
+    n = 256
+    Y, X = np.mgrid[0:n, 0:n]
+    X, Y = X / n * 2 - 1, 1 - Y / n * 2
+    rng = np.random.default_rng(77)
+    col, alfa = np.zeros((n, n, 3)) + c255(30, 62, 16), np.zeros((n, n))
+    for i in range(30):
+        r, a = 0.72 * math.sqrt(rng.random()), rng.random() * TAU
+        ox, oy, g = r * math.cos(a), r * math.sin(a), a + rng.uniform(-0.9, 0.9)
+        largo, ancho = rng.uniform(0.42, 0.62), rng.uniform(0.11, 0.16)
+        u = (X - ox) * math.cos(g) + (Y - oy) * math.sin(g) + largo / 2
+        w = -(X - ox) * math.sin(g) + (Y - oy) * math.cos(g)
+        t = np.clip(u / largo, 0, 1)
+        dentro_ = (u > 0) & (u < largo) & (np.abs(w) < ancho * np.sin(np.pi * t ** 0.75))
+        k = 0.3 + 0.7 * i / 30
+        hoja = lerp(c255(44, 104, 22), c255(186, 222, 52), np.full((n, n), k * (0.6 + 0.4 * rng.random()))) * (0.78 + 0.3 * t)[..., None]
+        hoja = np.where((np.abs(w) < 0.012)[..., None], hoja * 1.25 + 0.05, hoja)
+        hoja = hoja * (1 - 0.35 * np.clip(np.abs(w) / (ancho + 1e-6), 0, 1) ** 3)[..., None]
+        col, alfa = np.where(dentro_[..., None], hoja, col), np.where(dentro_, 1.0, alfa)
+    return np.clip(col, 0, 1), None, alfa
+
+
+MANZANO = _nuevo("manzano", manzano_tex, 0.7, 0, 0, None, 1.0)
+ORO = _nuevo("oro", None, 0.3, 0, 0, (1, 1, 1), 1.0)  # the gilded living wood of every frame, post and rim
+ESMALTE = _nuevo("esmalte", None, 0.12, 0, 0, (1, 1, 1), 1.0)  # the apples' gloss
+LOSA = _nuevo("losa", losa_tex, 0.55, 0, 0, None, 6.0)
+SOLAR = _nuevo("solar", solar_tex, 0.18, 0, 0.25, (0.1, 0.2, 0.9), 3.0)
+MEMBRANA = _nuevo("membrana", None, 0.3, 0, 0, (0.34, 0.5, 1.0), 1.0, alfa=0.66)
+AGUAVIVA = _nuevo("aguaviva", None, 0.45, 0, 0.5, (0.012, 0.2, 0.8), 1.0)  # the Mini Comandante's blue water, aglow
+ACERO = _nuevo("acero", None, 0.35, 0.3, 0, (0.74, 0.74, 0.76), 1.0)
+LAGUNA = _nuevo("laguna", None, 0.5, 0, 0.3, (0.01, 0.12, 0.5), 1.0)  # the lake's own blue
+CASCADA = _nuevo("cascada", None, 0.4, 0, 0.6, (0.06, 0.42, 0.9), 1.0)  # the falling water: lighter than the lake
+ORO_C, ORO_O, CREMA_C = (0.8, 0.46, 0.05), (0.46, 0.22, 0.03), (0.97, 0.86, 0.62)
+ROJO, AMARILLO, VERDE = (0.86, 0.05, 0.04), (0.98, 0.7, 0.08), (0.2, 0.72, 0.1)
+TRONCO = (1.0, 0.78, 0.42)  # the pale bark warmed to the sheet's golden brown
+
+# ── The measures (read off the plantilla's hero and front views) ─────────────────────────────────────────────────────
+
+# The front view (orthographic) gives the widths and heights at 0,079 m/px of its 760-px crop: the side trunks 60 m apart,
+# the decks' rims 43 m from the middle, N0 at 16,6 m, N1 at 26 m, the side crowns' tops at 46,6 m, the middle one's at
+# 55,7 m, the apple 17,4 x 15,8 m with its heart at 24,9 m and its frame's foot at 14,6 m.
+N0, N1, N2, N3 = 16.6, 26.0, 31.5, 36.5  # the three decks, and the great greenhouses' own
+ARBOLES = {  # where, the trunk's waist radius, where it forks, its crown's centre and radii, leaves, fruit
+    "A": dict(c=(0, 25), r=5.0, horca=40.5, copa=(0, 26, 51.5), rc=(21, 17.5, 8.2), hojas=900, frutos=46),
+    "B": dict(c=(-30, -8), r=4.8, horca=29, copa=(-35.5, -5, 41.3), rc=(20, 17, 8.4), hojas=820, frutos=42),
+    "C": dict(c=(30, -8), r=4.8, horca=29, copa=(35.5, -5, 41.3), rc=(20, 17, 8.4), hojas=820, frutos=42),
+}
+LOBULOS = {"A": (15.0, 12.0), "B": (19.0, 15.0), "C": (19.0, 15.0)}  # each tree's decks: N0's and N1's radius
+SALON = (0.0, 1.0)  # the central hall's centre; its decks:
+R_SALON0, R_SALON1 = 11.0, 9.0
+# Each greenhouse's centre, deck and dome, and its deck's height (the front view: two domes either side of the middle
+# trunk, their tops at 42 m; the hero view: the western one the greater, 16 m across)
+INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
+                "altoO": ((-9.0, 21.5), 7.0, 5.6, N3, 5.2), "altoE": ((9.0, 21.5), 7.0, 5.6, N3, 5.2)}
+TAMBOR = {"centroO": 2.6, "centroE": 2.6}  # the great ones stand on a glazed drum (the rear view)
+MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
+EMBLEMA = Vector((0, -30.0, 24.9))  # the apple's heart
+MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
+V_PIE, V_IZQ, V_ALTO = Vector((0, -29.0, 14.6)), Vector((-26, -13, 34.0)), Vector((0, 6, 39.0))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
+LAGO = ((0, -35), 19.0, 12.0, 1.0)  # centre, half axes, the water's height
+AGUA_EJE = (0, -30)
+
+
+# ── Small helpers ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def nivelar(m, niv, f, *a, **k):
+    """Runs f(m, ...) and puts all it added in the levels of detail niv, whatever its size."""
+    b = len(m.nivel)
+    f(m, *a, **k)
+    m.nivel[b:] = [niv] * (len(m.nivel) - b)
+
+
+def bezier(p0, p1, p2, n):
+    p0, p1, p2 = Vector(p0), Vector(p1), Vector(p2)
+    return [p0 * (1 - t) ** 2 + p1 * (2 * t * (1 - t)) + p2 * (t * t) for t in (i / n for i in range(n + 1))]
+
+
+def anillo(m, r0, r1, z, mat, col=(1, 1, 1), n=48, a0=0.0, a1=TAU, abajo=False, nivel=None):
+    """A flat ring (or a sector of it) looking up, or down."""
+    k = max(2, round(n * (a1 - a0) / TAU))
+    vs = [polar(r, a0 + (a1 - a0) * i / k, z) for i in range(k + 1) for r in (r0, r1)]
+    fs = [((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) if abajo else (2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)) for i in range(k)]
+    m.add(vs, fs, mat, col, fija=True, nivel=nivel)
+
+
+def banda(m, r, z0, z1, mat, col=(1, 1, 1), n=48, a0=0.0, a1=TAU, dentro=False, nivel=None, r1=None):
+    """A standing band round the axis: a rim's face, a wall (r1: its radius at the top)."""
+    k = max(2, round(n * (a1 - a0) / TAU))
+    vs = [polar(q, a0 + (a1 - a0) * i / k, z) for i in range(k + 1) for q, z in ((r, z0), (r1 or r, z1))]
+    fs = [((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) if dentro else (2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)) for i in range(k)]
+    T = TILE.get(mat, 1.0)
+    uvs = [[(r * (a0 + (a1 - a0) * (i + di) / k) / T, z / T) for di, z in (((0, z0), (0, z1), (1, z1), (1, z0)) if dentro else ((0, z0), (1, z0), (1, z1), (0, z1)))] for i in range(k)]
+    m.add(vs, fs, mat, col, uvs, liso=True, fija=True, nivel=nivel)
+
+
+def arcos_libres(huecos):
+    """The arcs of a rim left between its openings [(angle, half width in radians)]."""
+    if not huecos:
+        return [(0.0, TAU)]
+    hs = sorted(((a - h) % TAU, 2 * h) for a, h in huecos)
+    out = []
+    for i, (a, w) in enumerate(hs):
+        b = hs[(i + 1) % len(hs)][0] + (TAU if i == len(hs) - 1 else 0)
+        if b - (a + w) > 0.05:
+            out.append((a + w, b))
+    return out
+
+
+def losa(m, c, R, z, hueco=0.0, g=1.7, n=56, radios=12):
+    """A deck: beige tiles, its rim a deep band of gold with a pale stripe, and under it the gold spokes of a wheel."""
+    niv = (0, 1, 2)
+    with m.con(Matrix.Translation((c[0], c[1], 0))):
+        anillo(m, hueco, R - 0.45, z, LOSA, (1, 1, 1), n, nivel=niv)
+        anillo(m, R - 0.45, R, z + 0.14, ORO, ORO_C, n, nivel=niv)
+        banda(m, R - 0.45, z, z + 0.14, ORO, ORO_C, n, dentro=True, nivel=niv)
+        banda(m, R, z - g, z + 0.14, ORO, ORO_C, n, nivel=niv)
+        banda(m, R + 0.03, z - g * 0.66, z - g * 0.34, COLOR, CREMA_C, n, nivel=(0, 1))
+        anillo(m, hueco, R, z - g, ORO, ORO_C, n, abajo=True, nivel=niv)
+        if hueco:
+            banda(m, hueco, z - g, z, ORO, ORO_O, n, dentro=True, nivel=niv)
+        for i in range(radios):
+            a = TAU * i / radios
+            viga(m, polar(max(hueco, 1.0), a, z - g - 0.3), polar(R - 0.5, a, z - g - 0.3), 0.55, 0.6, mat=ORO, col=ORO_O, testa=False)
+        for q in (0.3, 0.55, 0.78, 0.97):
+            tubo(m, [polar(R * q - 0.2, TAU * i / 32, z - g - 0.35) for i in range(32)], 0.3, ORO, 5, True, ORO_C)
+
+
+def barandal(m, c, R, z, huecos=(), alto=1.15, paso=3.2, luces=4):
+    """A rim's railing: gold posts, a gold rail above and below, glass between; a small lamp on some posts."""
+    c = Vector((c[0], c[1], 0))
+    for a0, a1 in arcos_libres(huecos):
+        k = max(1, round(R * (a1 - a0) / paso))
+        entero = a1 - a0 > TAU - 0.01
+        for i in range(k if entero else k + 1):
+            a = a0 + (a1 - a0) * i / k
+            p = c + polar(R, a, z)
+            barra(m, p, p + Z * alto, redondo(0.1, 6), ORO, ORO_C, testa=False)
+            if i % luces == 0:
+                barra(m, p + Z * alto, p + Z * (alto + 0.75), redondo(0.045, 5), ORO, ORO_C, testa=False)
+                nivelar(m, (0, 1), bola, p + Z * (alto + 0.95), 0.24, 7, 4, mat=LUZ, col=(1, 0.95, 0.8))
+            else:
+                bola(m, p + Z * (alto + 0.08), 0.15, 6, 4, mat=ORO, col=ORO_C)
+            if i < k:
+                b = a0 + (a1 - a0) * (i + 1) / k
+                q = c + polar(R, b, z)
+                m.add([p + Z * 0.22, q + Z * 0.22, q + Z * (alto - 0.1), p + Z * (alto - 0.1)], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
+        fino = max(2, round(R * (a1 - a0) / 1.2))
+        for dz, r in ((alto, 0.085), (0.16, 0.06)):
+            nivelar(m, (0, 1, 2) if dz > 1 else (0, 1), tubo, [c + polar(R, a0 + (a1 - a0) * i / fino, z + dz) for i in range(fino + (0 if entero else 1))], r, ORO, 5, entero, ORO_C)
+
+
+def pasarela(m, p0, p1, ancho=4.0, flecha=0.0, g=0.7):
+    """A bridge between two decks: the same tiles and gold rim, glass rails; flecha, how much its middle rises."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
+    k = max(2, round(d.length / 2.7))
+    pts = [p0.lerp(p1, i / k) + Z * (flecha * 4 * (i / k) * (1 - i / k)) for i in range(k + 1)]
+    for a, b in zip(pts, pts[1:]):
+        m.add([a - s, b - s, b + s, a + s], [(0, 1, 2, 3)], LOSA, fija=True, nivel=(0, 1, 2))
+        m.add([a - s - Z * g, a + s - Z * g, b + s - Z * g, b - s - Z * g], [(0, 1, 2, 3)], ORO, ORO_O, fija=True, nivel=(0, 1, 2))
+        for e in (-1, 1):
+            q0, q1 = a + s * e, b + s * e
+            m.add([q0 - Z * g, q1 - Z * g, q1 + Z * 0.14, q0 + Z * 0.14][::e], [(0, 1, 2, 3)], ORO, ORO_C, fija=True, nivel=(0, 1, 2))
+            m.add([q0 + Z * 0.22, q1 + Z * 0.22, q1 + Z * 1.2, q0 + Z * 1.2], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
+    for e in (-1, 1):
+        for i, p in enumerate(pts):
+            barra(m, p + s * e, p + s * e + Z * 1.3, redondo(0.1, 6), ORO, ORO_C, testa=False)
+            bola(m, p + s * e + Z * 1.38, 0.15, 6, 4, mat=ORO, col=ORO_C)
+        nivelar(m, (0, 1, 2), tubo, [p + s * e + Z * 1.3 for p in pts], 0.085, ORO, 5, False, ORO_C)
+
+
+def escalera(m, p0, p1, ancho=2.2):
+    """A flight of steps from p0 to p1: tiled treads between two gold strings, a rail either side."""
+    p0, p1 = Vector(p0), Vector(p1)
+    if p0.z > p1.z:
+        p0, p1 = p1, p0
+    d = p1 - p0
+    s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
+    k = max(3, round(d.z / 0.5))
+    for i in range(k):
+        a, b = p0 + d * (i / k), p0 + d * ((i + 1) / k)
+        q0, q1 = Vector((a.x, a.y, b.z)), b
+        m.add([q0 - s, q1 - s, q1 + s, q0 + s], [(0, 1, 2, 3)], LOSA, fija=True, nivel=(0, 1, 2))
+        m.add([a - s, a + s, q0 + s, q0 - s], [(0, 1, 2, 3)], ORO, ORO_O, fija=True, nivel=(0, 1))
+    for e in (-1, 1):
+        nivelar(m, (0, 1, 2), tubo, [p0 + s * e - Z * 0.1, p1 + s * e - Z * 0.1], 0.22, ORO, 5, False, ORO_C)
+        nivelar(m, (0, 1), tubo, [p0 + s * e + Z * 1.2, p1 + s * e + Z * 1.2], 0.08, ORO, 5, False, ORO_C)
+        for i in range(0, k + 1, 3):
+            q = p0 + d * (i / k) + s * e
+            barra(m, q, q + Z * 1.2, redondo(0.08, 5), ORO, ORO_C, testa=False)
+
+
+def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0):
+    """A winding stair round a gold stem, from the ground to a deck: the building's way up."""
+    c = Vector((c[0], c[1], 0))
+    rama(m, [c + Z * (z0 - 1.0), c + Z * (z0 + 1.5), c + Z * (z0 + 6), c + Z * (z1 - 3), c + Z * (z1 + 1.2)], [1.7, 1.0, 0.85, 0.85, 0.7], 10, FICUS, TRONCO, lobulos=6, hondo=0.14)
+    k = round((z1 - z0) / 0.42)
+    for i in range(k):
+        a, b = a0 + TAU * vueltas * i / k, a0 + TAU * vueltas * (i + 1) / k
+        z = z0 + (z1 - z0) * (i + 1) / k
+        m.add([c + polar(0.8, a, z), c + polar(r, a, z), c + polar(r, b, z), c + polar(0.8, b, z)], [(0, 1, 2, 3)], LOSA, fija=True, nivel=(0, 1, 2))
+        m.add([c + polar(0.8, a, z - 0.42), c + polar(0.8, a, z), c + polar(r, a, z), c + polar(r, a, z - 0.42)], [(0, 3, 2, 1)], ORO, ORO_O, fija=True, nivel=(0, 1))
+        if i % 3 == 0:
+            barra(m, c + polar(r, a, z), c + polar(r, a, z + 1.2), redondo(0.07, 5), ORO, ORO_C, testa=False)
+    H = lambda t, dz: c + polar(r, a0 + TAU * vueltas * t, z0 + (z1 - z0) * t + dz)
+    nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), 1.2) for i in range(k // 2 + 1)], 0.09, ORO, 5, False, ORO_C)
+    nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), -0.15) for i in range(k // 2 + 1)], 0.2, ORO, 5, False, ORO_C)
+    p = c + polar(r + 1.2, a0 - 0.5, z0)  # its gate at the foot: a gold arch, a lamp over it
+    t = Vector((-math.sin(a0 - 0.5), math.cos(a0 - 0.5), 0)) * 1.6
+    nivelar(m, (0, 1, 2), tubo, [p - t, p - t + Z * 2.6, p + Z * 4.0, p + t + Z * 2.6, p + t], 0.26, ORO, 6, False, ORO_C)
+    nivelar(m, (0, 1), bola, p + Z * 4.5, 0.35, 8, 5, mat=LUZ, col=(1, 0.95, 0.8))
+
+
+def ascensor(m, c, z1, a0=0.0):
+    """«Núcleo de circulación vertical» (S09-B): a tube of blue glass from the ground up through the decks, its cabin,
+    four gold limbs flared at the foot and at the head, a door at the ground."""
+    c = Vector((c[0], c[1], 0))
+    alto = z1 + 3.4
+    with m.con(Matrix.Translation(c)):
+        banda(m, 1.5, 0.3, alto, VIDRIO, (0.45, 0.78, 1.0), 16, nivel=(0, 1, 2))
+        nivelar(m, (0, 1, 2), tubo, [Vector((0, 0, 0.3)), Vector((0, 0, alto))], 0.42, SAVIA, 6, False, (0.8, 0.94, 1.0))
+        torno(m, (0, 0, 0), [(2.6, 0), (2.6, 0.3), (1.6, 0.3)], 16, ORO, ORO_C)
+        z = 4.0
+        while z < alto:
+            nivelar(m, (0, 1, 2), tubo, [polar(1.53, TAU * i / 16, z) for i in range(16)], 0.14, ORO, 5, True, ORO_C)
+            z += 4.2
+        torno(m, (0, 0, 7.0), [(0.0, 0), (1.3, 0), (1.3, 2.7), (0.0, 2.7)], 12, ACERO, (0.84, 0.86, 0.9))  # the cabin on its way
+        nivelar(m, (0, 1), tubo, [polar(1.32, TAU * i / 12, 9.3) for i in range(12)], 0.07, CIAN, 4, True)
+        torno(m, (0, 0, alto), [(1.7, 0), (1.9, 0.3), (1.2, 0.9), (0.0, 1.2)], 16, ORO, ORO_C)
+        for i in range(4):
+            a = a0 + TAU * (i + 0.5) / 4
+            pts = [polar(4.2, a, -0.3), polar(2.6, a, 2.2), polar(1.95, a, 6.0), polar(1.85, a, z1 - 1.0), polar(1.95, a, alto - 1.6), polar(3.4, a, alto + 0.6)]
+            nivelar(m, (0, 1, 2), tubo, pts, lambda t: 0.62 - 0.6 * t + 0.5 * t * t, ORO, 7, False, ORO_C)
+            nivelar(m, (0, 1), tubo, [polar(2.42, a, 1.6), polar(2.16, a, 4.2)], 0.09, CIAN, 4, False)
+        with m.con(giro(a0)):  # its door at the ground
+            caja(m, (1.62, 0, 1.6), (0.3, 2.2, 3.2), ACERO, (0.8, 0.82, 0.86), bisel=0.04)
+            caja(m, (1.79, 0, 1.6), (0.04, 0.05, 2.9), ACERO, (0.45, 0.47, 0.5))
+            caja(m, (1.79, 0, 3.0), (0.04, 1.5, 0.12), CIAN, (1, 1, 1))
+
+
+def mesa(m, p, a, largo=4.2):
+    """A long gold table with its two benches (the terraces' dining)."""
+    with m.con(giro(a, p)):
+        caja(m, (0, 0, 1.15), (largo, 1.7, 0.18), ORO, (1.0, 0.72, 0.2))
+        for s in (-1, 1):
+            caja(m, (0, s * 1.3, 0.55), (largo, 0.5, 0.12), ORO, ORO_C)
+            for x in (-largo * 0.38, largo * 0.38):
+                caja(m, (x, s * 0.5, 0.5), (0.16, 0.16, 1.0), ORO, ORO_O)
+                caja(m, (x, s * 1.3, 0.27), (0.14, 0.4, 0.54), ORO, ORO_O)
+
+
+def nevera(m, p, a, w=2.6, h=4.2):
+    """A steel cold cabinet: two doors, their handles and a line of cold light."""
+    with m.con(giro(a, p)):
+        caja(m, (0, 0, h / 2), (w, 1.5, h), ACERO, (0.84, 0.86, 0.9), bisel=0.04)
+        caja(m, (0, -0.76, h / 2), (0.05, 0.04, h * 0.92), ACERO, (0.45, 0.47, 0.5))
+        for s in (-1, 1):
+            caja(m, (s * 0.22, -0.8, h * 0.55), (0.08, 0.08, h * 0.3), ACERO, (0.55, 0.57, 0.6))
+        caja(m, (0, -0.77, h - 0.25), (w * 0.8, 0.03, 0.1), CIAN, (1, 1, 1))
+
+
+def tanque(m, p, r=1.3, h=4.6):
+    """A steel tank on three legs, its top a dome with a valve."""
+    p = Vector(p)
+    torno(m, p, [(r * 0.5, 0.7), (r, 1.1), (r, h - r * 0.55), (r * 0.72, h - r * 0.18), (r * 0.2, h), (r * 0.2, h + 0.25), (0.0, h + 0.25)], 12, ACERO, (0.82, 0.84, 0.88))
+    for i in range(3):
+        barra(m, p + polar(r * 0.8, TAU * i / 3), p + polar(r * 0.7, TAU * i / 3, 1.0), redondo(0.1, 5), ACERO, (0.6, 0.62, 0.66), testa=False)
+    nivelar(m, (0, 1), tubo, [p + polar(r + 0.02, TAU * i / 12, h * 0.55) for i in range(12)], 0.06, ACERO, 4, True, (0.55, 0.57, 0.62))
+
+
+def pabellon(m, c, rc, z, alto, n=10, equipo="frio", a0=0.0):
+    """A deck's open room round the trunk: gold columns and their arches, the steel equipment between them and the core."""
+    c = Vector((c[0], c[1], 0))
+    tops = []
+    for i in range(n):
+        a = a0 + TAU * i / n
+        p = c + polar(rc, a, z)
+        torno(m, p, [(0.55, 0), (0.42, 0.3), (0.3, 0.8), (0.27, alto - 1.2), (0.45, alto - 0.4), (0.62, alto)], 8, ORO, ORO_C)
+        tops.append(p + Z * (alto - 1.3))
+    for i in range(n):
+        p, q = tops[i], tops[(i + 1) % n]
+        medio = p.lerp(q, 0.5) + Z * 1.15
+        nivelar(m, (0, 1, 2), tubo, bezier(p, medio + Z * 1.15, q, 8), 0.17, ORO, 5, False, ORO_C)
+        a = a0 + TAU * (i + 0.5) / n
+        pe = c + polar(rc * 0.72, a, z)
+        if equipo == "frio":
+            (nevera(m, pe, a + math.pi / 2, 3.3, 5.4) if i % 3 else tanque(m, pe, 1.6, 5.6))
+        elif equipo == "tanques":
+            (tanque(m, pe, 1.6, 5.6) if i % 2 else nevera(m, pe, a + math.pi / 2, 3.0, 4.8))
+    banda(m, rc * 0.5, z, z + alto, COLOR, (0.42, 0.28, 0.16), 20, nivel=(0, 1, 2))
+    nivelar(m, (0, 1), tubo, [c + polar(rc * 0.5 + 0.04, TAU * i / 20, z + alto * 0.6) for i in range(20)], 0.1, CIAN, 4, True)
+
+
+def cupula(m, c, r, z, n=16, k=5, alto=None, tambor=0.0):
+    """A greenhouse: a glass dome ribbed in gold on a gold ring (or on a glazed drum), green inside."""
+    c = Vector((c[0], c[1], z))
+    h = alto or r
+    b = 0.9 + tambor
+    with m.con(Matrix.Translation(c)):
+        banda(m, r, 0, 0.9, ORO, ORO_C, n * 2, nivel=(0, 1, 2))
+        if tambor:
+            banda(m, r - 0.05, 0.9, b - 0.35, VIDRIO, (0.7, 0.9, 1.0), n * 2, nivel=(0, 1, 2))
+            banda(m, r, b - 0.35, b, ORO, ORO_C, n * 2, nivel=(0, 1, 2))
+            for i in range(n):
+                barra(m, polar(r, TAU * i / n, 0.9), polar(r, TAU * i / n, b - 0.3), redondo(0.13, 5), ORO, ORO_C, testa=False)
+        P = lambda i, j: polar(r * math.cos(math.pi / 2 * j / k), TAU * i / n, b + h * math.sin(math.pi / 2 * j / k))
+        vs = [P(i, j) for j in range(k + 1) for i in range(n)]
+        fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)]
+        m.add(vs, fs, VIDRIO, (0.7, 0.9, 1.0), liso=True, fija=True, nivel=(0, 1, 2))
+        for i in range(n):
+            nivelar(m, (0, 1, 2) if i % 2 == 0 else (0, 1), tubo, [P(i, j) for j in range(k + 1)], 0.1, ORO, 4, False, ORO_C)
+        for j in range(1, k):
+            nivelar(m, (0, 1), tubo, [P(i, j) for i in range(n)], 0.08, ORO, 4, True, ORO_C)
+        bola(m, (0, 0, b + h + 0.2), 0.4, 8, 5, mat=ORO, col=ORO_C)
+        anillo(m, 0, r, 0.5, COLOR, (0.3, 0.42, 0.16), 16, nivel=(0, 1, 2))
+        for i in range(round(r * 5)):
+            a, q = m.rng.random() * TAU, r * 0.85 * math.sqrt(m.rng.random())
+            e = m.rng.uniform(0.9, 1.7)
+            mata(m, polar(q, a, 0.6), (e, e, e * 1.4), 7, 1.3)
+        for i in range(round(r)):
+            a, q = m.rng.random() * TAU, r * 0.6 * math.sqrt(m.rng.random())
+            barra(m, polar(q, a, 0.5), polar(q, a, 0.5 + h * 0.45), redondo(0.12, 5), ORO, ORO_O, testa=False)
+            copa(m, polar(q, a, 0.5 + h * 0.5), (1.5, 1.5, 1.0), 16, 1.5, (0.8, 1.0, 0.45), 0.1)
+
+
+# ── The trees ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def copa6(m, c, r, n=90, t=1.5, tinte=(1.0, 1.0, 1.0), claro=0.0):
+    """The kit's crown (copa) in the apple trees' own great leaves; returns where each bough went."""
+    c = Vector(c)
+    lobulos = [(Vector((0, 0, 0.25 * r[2])), 0.72)]
+    for i in range(7):
+        a, q = TAU * i / 7 + m.rng.uniform(-0.3, 0.3), m.rng.uniform(0.55, 0.85)
+        lobulos.append((Vector((math.cos(a) * q * r[0], math.sin(a) * q * r[1], m.rng.uniform(-0.35, 0.3) * r[2])), m.rng.uniform(0.38, 0.58)))
+    out = []
+    for o, e in lobulos:
+        cuantas = round(n * e * 0.28)
+        for i in range(cuantas):
+            z = 1 - 1.6 * (i + 0.5) / cuantas
+            a, q = i * 2.39996 + m.rng.uniform(-0.4, 0.4), math.sqrt(max(0, 1 - z * z))
+            d = Vector((q * math.cos(a), q * math.sin(a), z))
+            p = c + o + Vector((d.x * r[0], d.y * r[1], d.z * r[2] * 0.9)) * (e * m.rng.uniform(0.6, 1.05))
+            luz = 0.5 + claro + 0.42 * max(0.0, z) + 0.14 * (p.z - c.z) / r[2] + m.rng.uniform(-0.1, 0.1)
+            nr = d + Vector([m.rng.uniform(-0.5, 0.5) for _ in range(3)]) + Vector((0, 0, 0.3))
+            out.append(p)
+            for f, niv in ((1.0, (0,)), (1.7, (1, 2))) if i % 3 == 0 else ((1.0, (0,)),):
+                ramo(m, p, nr, t * f * m.rng.uniform(0.75, 1.3), (min(1, luz * tinte[0]), min(1, luz * tinte[1]), min(1, luz * tinte[2])), MANZANO, niv)
+    return out
+
+
+def perfil(r, z):
+    """The trunk's radius at a height: a wide flared foot."""
+    return r * (0.9 + 1.2 * math.exp(-max(z, 0) / 2.8))
+
+
+def eje_de(k):
+    p = Vector((*ARBOLES[k]["c"], 0))
+    return lambda z: p + Vector((0.6 * math.sin(z * 0.11 + p.x), 0.6 * math.cos(z * 0.09 + p.y), z))
+
+
+def g_arbol(k):
+    def g(m):
+        A = ARBOLES[k]
+        p, r, H, eje = Vector((*A["c"], 0)), A["r"], A["horca"], eje_de(k)
+        zs = [-2.5, 0, 1.5, 3.5, 6, 9, 13, 18, 23, H - 3, H]
+        rama(m, [eje(z) for z in zs], [perfil(r, z) * (0.66 if z > 7 else 0.5) for z in zs], 18, FICUS, tuple(0.55 * x for x in TRONCO), lobulos=9, hondo=0.1)
+        for i in range(8):  # the stems that braid round it, light and dark by turns
+            pts, rad, z = [], [], -1.0
+            while z <= H + 0.1:
+                q = perfil(r, z)
+                pts.append(eje(z) + polar(q * 0.8, TAU * i / 8 + 0.085 * z + 0.25 * math.sin(z * 0.21 + i)))
+                rad.append(q * 0.25)
+                z += 2.4
+            rama(m, pts, rad, 7, FICUS, m.var(TRONCO if i % 2 else tuple(0.84 * x for x in TRONCO), 0.06))
+        for i in range(18):  # the great roots
+            a, L, w = TAU * (i + m.rng.uniform(-0.25, 0.25)) / 18, r * m.rng.uniform(3.0, 3.8), m.rng.uniform(-0.35, 0.35)
+            pts = [eje(9.5) + polar(perfil(r, 9.5) * 0.6, a), eje(5.5) + polar(perfil(r, 5.5) * 0.95 + 0.5, a + w * 0.1), p + polar(r * 2.3, a + w * 0.25, 2.3),
+                   p + polar(max(r * 2.9, L * 0.72), a + w * 0.6, 0.75), p + polar(L * 0.9, a + w, 0.15), p + polar(L, a + w * 1.3, -0.9)]
+            rama(m, pts, [r * q for q in (0.26, 0.28, 0.27, 0.21, 0.13, 0.04)], 8, FICUS, m.var(TRONCO if i % 2 else tuple(0.72 * x for x in TRONCO), 0.1))
+            for j in range(3):  # its rootlets, pale over the ground
+                b2 = a + w * 0.8 + m.rng.uniform(-0.6, 0.6)
+                rama(m, [pts[4], p + polar(L * 1.02, (a + w + b2) / 2, 0.12), p + polar(L * m.rng.uniform(1.1, 1.3), b2, -0.4)], [r * 0.1, r * 0.07, r * 0.02], 5, FICUS, (1.0, 0.86, 0.6), nivel=(0, 1))
+            b = a + w * 0.6 + m.rng.choice((-1, 1)) * m.rng.uniform(0.3, 0.5)
+            rama(m, [pts[3], p + polar(L * 0.94, (a + w * 0.6 + b) / 2, 0.3), p + polar(L * m.rng.uniform(1.05, 1.25), b, -0.7)], [r * 0.2, r * 0.13, r * 0.04], 6, FICUS, TRONCO)
+            for j in range(5):  # moss and small green on it
+                t = m.rng.uniform(0.3, 0.95)
+                luz = m.rng.uniform(0.6, 1.0)
+                ramo(m, p + polar(L * t, a + w * t, 0.9 - 0.6 * t + r * 0.25 * (1 - t)), (0, 0, 1), m.rng.uniform(1.2, 2.2), (luz, luz, luz * 0.8), HIEDRA, (0, 1) if j else (0, 1, 2))
+        cc, (rx, ry, rz) = Vector(A["copa"]), A["rc"]
+        for i in range(8):  # the limbs that carry the crown
+            a = TAU * (i + 0.5 * m.rng.random()) / 8
+            q = eje(H - m.rng.uniform(0, 4))
+            fin = cc + Vector((math.cos(a) * rx * 0.66, math.sin(a) * ry * 0.66, m.rng.uniform(-0.3, 0.2) * rz))
+            rama(m, [q, q.lerp(fin, 0.3) + Z * 1.5, q.lerp(fin, 0.65) + Z * 1.2, fin], [r * 0.44, r * 0.34, r * 0.22, r * 0.08], 8, FICUS, TRONCO)
+        rama(m, [eje(H), cc + Z * (rz * 0.2)], [perfil(r, H) * 0.6, r * 0.15], 8, FICUS, TRONCO)
+        hojas = copa6(m, cc, (rx, ry, rz), A["hojas"], 4.3, (0.84, 0.95, 0.66), 0.2)
+        for i in range(6):  # the heads of foliage that give it its clouded outline
+            a = TAU * (i + 0.5) / 5 + 0.4
+            o = Vector((math.cos(a) * rx * 0.55, math.sin(a) * ry * 0.55, rz * 0.4)) if i < 5 else Vector((0, 0, rz * 0.6))
+            hojas += copa6(m, cc + o, (rx * 0.4, ry * 0.4, rz * 0.55), A["hojas"] // 6, 4.0, (0.84, 0.95, 0.66), 0.26)
+        # the apples, red and gold, each on a bough of the crown's outside; most to the front, where the sheets look from
+        fuera = [(q, q - cc) for q in hojas if math.sqrt(((q.x - cc.x) / rx) ** 2 + ((q.y - cc.y) / ry) ** 2 + ((q.z - cc.z) / rz) ** 2) > 0.7 and q.z > cc.z - 0.8 * rz]
+        m.rng.shuffle(fuera)
+        puestos = []
+        for q, d in fuera:
+            if len(puestos) >= A["frutos"]:
+                break
+            if (d.y > 0.25 * ry and m.rng.random() < 0.6) or any((q - o).length < 4.4 for o in puestos):
+                continue
+            puestos.append(q)
+            pf = q + d.normalized() * 0.9
+            nivelar(m, (0, 1, 2), bola, pf, (1.7, 1.55), 10, 6, mat=ESMALTE, col=ROJO if len(puestos) % 8 < 5 else AMARILLO)
+            barra(m, pf + Z * 1.4, pf + Z * 2.0, redondo(0.08, 4), ORO, ORO_O, testa=False)
+        for i in range(round(r * 9)):  # the green at its foot: bushes and ferns among the roots
+            a, q = TAU * m.rng.random(), r * m.rng.uniform(2.2, 5.5)
+            e = m.rng.uniform(0.9, 1.8)
+            mata(m, p + polar(q, a, 0.1), (e, e, e * 1.1), 7, 1.2)
+            if i % 4 == 0:
+                helecho(m, p + polar(q + 1.0, a + 0.2, 0.1), m.rng.uniform(1.6, 2.6), a)
+        for i in range(round(r * 14)):  # ivy up the trunk, in patches
+            z, a = H * 0.8 * m.rng.random() ** 0.8, TAU * m.rng.random()
+            if noise.noise(Vector((math.cos(a) * 1.3 + p.x, math.sin(a) * 1.3 + p.y, z * 0.16))) < 0.05:
+                continue
+            luz = m.rng.uniform(0.6, 1.0)
+            ramo(m, eje(z) + polar(perfil(r, z) * 1.02, a), polar(1, a, 0.4), m.rng.uniform(1.4, 2.4), (luz, luz, luz * 0.85), HIEDRA, (0, 1, 2) if i % 3 == 0 else (0,))
+    return g
+
+
+# ── The decks round each tree ────────────────────────────────────────────────────────────────────────────────────────
+
+
+def hacia(k, q):
+    """The plan angle from tree k's foot towards the point q."""
+    c = ARBOLES[k]["c"]
+    return math.atan2(q[1] - c[1], q[0] - c[0])
+
+
+def mensulas(m, k, R, z, n=8, grueso=0.6):
+    """The gold limbs that branch from the trunk to carry a deck: each a Y under its rim."""
+    eje, r = eje_de(k), ARBOLES[k]["r"]
+    for i in range(n):
+        a = TAU * (i + 0.5) / n
+        p0 = eje(z - 8.5) + polar(perfil(r, z - 8.5) * 0.7, a)
+        nudo = eje(z - 3.4) + polar(R * 0.46, a)
+        b = bezier(p0, eje(z - 5.5) + polar(R * 0.2, a), nudo, 5)
+        rama(m, b, [grueso * (1 - 0.3 * j / 5) for j in range(6)], 7, FICUS, m.var(TRONCO, 0.08))
+        for s in (-1, 1):
+            b = bezier(nudo, eje(z - 1.7) + polar(R * 0.7, a + s * 0.12), eje(z - 1.35) + polar(R * 0.9, a + s * 0.3), 4)
+            rama(m, b, [grueso * (0.66 - 0.08 * j) for j in range(5)], 6, FICUS, m.var(TRONCO, 0.08))
+
+
+def g_lobulo(k):
+    def g(m):
+        c, (R0, R1) = ARBOLES[k]["c"], LOBULOS[k]
+        cv, r = Vector((*c, 0)), ARBOLES[k]["r"]
+        ab = hacia(k, SALON)
+        pasos0 = [(ab, 2.4 / R0)]
+        pasos1 = [(ab, 2.4 / R1)] + [(hacia(k, ARBOLES[o]["c"]), 2.4 / R1) for o in ARBOLES if o != k and "A" in (k, o)]
+        for z, R, pasos, equipo in ((N0, R0, pasos0, "frio"), (N1, R1, pasos1, "tanques")):
+            losa(m, c, R, z, hueco=perfil(r, z) + 0.7)
+            barandal(m, c, R - 0.25, z, pasos)
+            rc = R * 0.56
+            if z == N0:  # the cold room round the trunk, under N1
+                pabellon(m, c, rc, z, N1 - N0 - 1.0, 10, equipo, ab)
+            else:  # N1 is an open terrace (the hero view): a few tanks against the trunk, the tables round them
+                for i in range(0):
+                    a = ab + math.pi + (i - 3) * 0.5
+                    tanque(m, cv + polar(perfil(r, z) + 2.2, a, z), 1.35, 3.8)
+                nivelar(m, (0, 1), tubo, [cv + polar(perfil(r, z) + 0.75, TAU * i / 20, z + 0.5) for i in range(20)], 0.12, CIAN, 4, True)
+            nm = round(R * 0.5)
+            if z == N1:  # and a ring of them nearer the trunk
+                for i in range(6):
+                    mesa(m, cv + polar(R * 0.52, ab + TAU * i / 6, z), ab + TAU * i / 6 + math.pi / 2, 3.2)
+            for i in range(nm):  # the terrace's tables, clear of the ways in
+                a = ab + TAU * (i + 0.5) / nm
+                if all(abs((a - b + math.pi) % TAU - math.pi) > 0.3 for b, _ in pasos):
+                    mesa(m, cv + polar(R * 0.8, a, z), a + math.pi / 2, 3.6 if z == N1 else 4.2)
+            for i in range(round(R * 2.0)):  # vines and wisteria down from the rim, thickest at its outer end
+                a = ab + math.pi + m.rng.uniform(-1, 1) ** 3 * math.pi
+                fuera_ = abs((a - ab) % TAU - math.pi) < 0.9
+                colgante(m, cv + polar(R + 0.15, a, z - 1.0), m.rng.uniform(1.2, 2.9 if fuera_ else 2.2) ** 2, 1.0, polar(1, a))
+                if i % 4 == 0 and z == N0 and fuera_:
+                    for j in range(3):
+                        glicina(m, cv + polar(R + 0.2, a + 0.1 + 0.05 * j, z - 1.0), m.rng.uniform(2.5, 4.5))
+            for i in range(round(R * 0.5)):  # planters at the rim, a palm in some
+                a = TAU * (i + 0.3) / round(R * 0.5)
+                e = m.rng.uniform(0.9, 1.4)
+                mata(m, cv + polar(R - 1.2, a, z + 0.1), (e, e, e * 1.3), 8, 1.1)
+            if z == N0:  # a palm at each of its outer ends (the front view)
+                for da in (-0.5, 0.6):
+                    palmera(m, cv + polar(R - 1.2, ab + math.pi + da, z), m.rng.uniform(4.2, 5.2))
+                for i in range(10):  # the slender posts that carry N1's rim, an arch between each two
+                    a, b = TAU * i / 10, TAU * (i + 1) / 10
+                    pa, pb = cv + polar(R1 - 0.5, a, z), cv + polar(R1 - 0.5, b, z)
+                    barra(m, pa, pa + Z * (N1 - N0 - 1.0), redondo(0.14, 6), ORO, ORO_C, testa=False)
+        mensulas(m, k, R0, N0)
+        mensulas(m, k, R1, N1, 6)
+        if k in INVERNADEROS:  # its greenhouse, on a deck of its own towards the hall
+            ci, Ri, rd, _, hd = INVERNADEROS[k]
+            civ = Vector((ci[0], ci[1], 0))
+            losa(m, ci, Ri, N2, g=0.8, n=40, radios=8)
+            barandal(m, ci, Ri - 0.25, N2, [(hacia(k, ci) + math.pi + (1 if k == "B" else -1) * 1.2, 1.5 / Ri)])
+            cupula(m, ci, rd, N2, 14, 4, hd)
+            for i in range(10):
+                p = civ + polar(Ri * 0.8, TAU * i / 10)
+                if (p - cv).length < R1 - 1:
+                    torno(m, p + Z * N1, [(0.4, 0), (0.26, 0.6), (0.24, N2 - N1 - 1.4), (0.5, N2 - N1 - 0.8)], 8, ORO, ORO_C)
+            a, e = hacia(k, ci), (1 if k == "B" else -1)  # and the stair down to its own terrace, off its outer rim
+            escalera(m, civ + polar(Ri - 0.4, a + math.pi + e * 1.2, N2), cv + polar(R1 - 2.2, a - e * 1.3, N1), 2.2)
+    return g
+
+
+# ── The central hall ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def g_centro(m):
+    sx, sy = SALON
+    s = Vector((sx, sy, 0))
+    ang = {k: math.atan2(ARBOLES[k]["c"][1] - sy, ARBOLES[k]["c"][0] - sx) for k in ARBOLES}
+    for z, R, hueco in ((N0, R_SALON0, 4.2), (N1, R_SALON1, 3.6)):
+        losa(m, SALON, R, z, hueco=hueco)
+        pasos = [(a, 2.4 / R) for a in ang.values()]
+        barandal(m, SALON, R - 0.25, z, pasos)
+        if hueco:
+            barandal(m, SALON, hueco + 0.3, z, [(0.6 + math.pi, 0.45)] if z == N0 else (), paso=1.9, luces=99)
+        for k, a in ang.items():  # the bridges to each tree's deck
+            c, Rk = Vector((*ARBOLES[k]["c"], 0)), LOBULOS[k][0 if z == N0 else 1]
+            p0, p1 = s + polar(R - 0.6, a, z), c + polar(Rk - 0.6, a + math.pi, z)
+            if (p1 - p0).dot(polar(1, a)) > 0.5:
+                pasarela(m, p0, p1, 4.0, 0.0)
+    caracol(m, SALON, 0.0, N0, 3.8, 2.5, 0.6)  # the way up from the ground, under the hall's middle
+    for k in "BC":  # the long arcs from the back tree's N1 to each side tree's
+        a, b = Vector((*ARBOLES["A"]["c"], N1)), Vector((*ARBOLES[k]["c"], N1))
+        d = (b - a).normalized()
+        pasarela(m, a + d * (LOBULOS["A"][1] - 0.6), b - d * (LOBULOS[k][1] - 0.6), 4.4, 0.0)
+    for i in range(6):  # the hall's columns, N0 to N1
+        p = s + polar(R_SALON1 - 0.9, TAU * (i + 0.5) / 6, N0)
+        torno(m, p, [(0.6, 0), (0.42, 0.5), (0.3, 1.2), (0.28, N1 - N0 - 2.4), (0.6, N1 - N0 - 1.0)], 8, ORO, ORO_C)
+    ea = eje_de("A")
+    for k in ("centroO", "centroE"):  # the two great greenhouses over its rear, either side of the back trunk
+        ci, Ri, rd, zi, hd = INVERNADEROS[k]
+        civ = Vector((ci[0], ci[1], 0))
+        losa(m, ci, Ri, zi, g=0.9, n=44, radios=10)
+        aA, aL = math.atan2(25 - ci[1], -ci[0]), math.atan2(-8 - ci[1], (-30 if ci[0] < 0 else 30) - ci[0])
+        barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), (aL, 3.2 / Ri), (aA - (0.9 if ci[0] < 0 else -0.9), 1.6 / Ri)])
+        cupula(m, ci, rd, zi, 18, 5, hd, TAMBOR[k])
+        lado = "B" if ci[0] < 0 else "C"
+        for o in ("A", lado):  # carried by a limb from each of its two trunks, and by the living arch under it
+            eo = eje_de(o)
+            a = hacia(o, ci)
+            q = eo(13.5) + polar(perfil(ARBOLES[o]["r"], 13.5) * 0.7, a)
+            fin = civ.lerp(Vector((*ARBOLES[o]["c"], 0)), 0.22) + Z * (zi - 1.4)
+            lim = bezier(q, q.lerp(fin, 0.55) + Z * 1.0, fin, 8)
+            rama(m, lim, [0.95 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
+            for s_ in (-1, 1):
+                rama(m, [fin, fin + polar(Ri * 0.5, a + s_ * 1.3, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
+        escalera(m, civ + polar(Ri - 0.4, math.atan2(25 - ci[1], -ci[0]) - (0.9 if ci[0] < 0 else -0.9), zi), Vector((ci[0] * 0.6, 19.5, N3)), 2.4)
+    RA = 15.5  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
+    ca = ARBOLES["A"]["c"]
+    losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.6, g=1.0, n=48, radios=10)
+    barandal(m, ca, RA - 0.25, N3)
+    mensulas(m, "A", RA, N3, 6, 0.5)
+    for k in ("altoO", "altoE"):
+        ci, Ri, rd, zi, hd = INVERNADEROS[k]
+        cupula(m, ci, rd, zi, 14, 4, hd)
+    for i in range(5):
+        a = math.pi / 2 + (i - 2) * 0.42
+        mesa(m, Vector((*ca, N3)) + polar(RA * 0.72, a), a + math.pi / 2, 3.4)
+    for i in range(12):
+        a = TAU * m.rng.random()
+        colgante(m, Vector((*ca, 0)) + polar(RA + 0.15, a, N3 - 0.9), m.rng.uniform(1.2, 2.4) ** 2, 0.9, polar(1, a))
+    (mx, my), Rm0, Rm1 = MIRADOR  # the front terrace under the membrane, behind the apple
+    mv = Vector((mx, my, 0))
+    for z, R, Rs in ((N0, Rm0, R_SALON0), (N1, Rm1, R_SALON1)):
+        losa(m, MIRADOR[0], R, z, hueco=2.1, radios=8)
+        barandal(m, MIRADOR[0], R - 0.25, z, [(math.pi / 2, 2.4 / R)])
+        pasarela(m, mv + Vector((0, R - 0.6, z)), s + Vector((0, -(Rs - 0.6), z)), 4.0, 0.0)
+        for i in range(3):
+            mesa(m, mv + polar(R * 0.55, math.pi * (1.25 + 0.25 * i), z), math.pi * (1.25 + 0.25 * i) + math.pi / 2, 3.4)
+    ascensor(m, MIRADOR[0], N1, -math.pi / 2)  # the lift's glass tube up through its middle (S09-B)
+    for i in range(6):  # its posts, N0 to N1
+        p = mv + polar(Rm1 - 0.5, TAU * (i + 0.5) / 6, N0)
+        barra(m, p, p + Z * (N1 - N0 - 1.0), redondo(0.16, 6), ORO, ORO_C, testa=False)
+    for e in (-1, 1):  # and the two limbs that reach under it from the side trees
+        k = "B" if e < 0 else "C"
+        q = eje_de(k)(8.5) + polar(perfil(ARBOLES[k]["r"], 8.5) * 0.7, hacia(k, MIRADOR[0]))
+        fin = mv + Vector((e * Rm0 * 0.55, 0, N0 - 1.3))
+        rama(m, bezier(q, q.lerp(fin, 0.6) + Z * 1.0, fin, 8), [0.85 - 0.05 * j for j in range(9)], 8, FICUS, TRONCO)
+        for s_ in (-1, 1):
+            rama(m, [fin, fin + Vector((-e * 1.5, s_ * 3.2, 0.3))], [0.5, 0.3], 6, FICUS, TRONCO)
+    for a_, b_ in (("B", "C"), ("B", "A"), ("C", "A")):  # the living arches from trunk to trunk that carry the hall
+        e0, e1 = eje_de(a_), eje_de(b_)
+        p0, p1 = e0(7.0), e1(7.0)
+        d = (p1 - p0).normalized()
+        p0, p1 = p0 + d * perfil(ARBOLES[a_]["r"], 7) * 0.6, p1 - d * perfil(ARBOLES[b_]["r"], 7) * 0.6
+        medio = p0.lerp(p1, 0.5).lerp(Vector((sx, sy, 0)), 0.3)
+        medio.z = N0 + 3.0
+        arco_ = bezier(p0, medio, p1, 14)
+        rama(m, arco_, [1.15 - 0.45 * math.sin(math.pi * i / 14) for i in range(15)], 9, FICUS, TRONCO)
+        for t in (0.3, 0.7):
+            q = arco_[round(14 * t)]
+            rama(m, [q, Vector((q.x, q.y, N0 - 1.2))], [0.45, 0.35], 6, FICUS, TRONCO)
+        rama(m, [arco_[7], arco_[7].lerp(s + Z * (N0 - 1.2), 0.5) + Z * 0.6, s + polar(4, math.atan2(arco_[7].y - sy, arco_[7].x - sx), N0 - 1.2)], [0.6, 0.5, 0.4], 6, FICUS, TRONCO)
+    for i in range(14):
+        a = TAU * m.rng.random()
+        colgante(m, s + polar(R_SALON0 + 0.15, a, N0 - 1.0), m.rng.uniform(1.2, 2.8) ** 2, 0.9, polar(1, a))
+
+
+# ── The roof: the membrane, the solar leaves and the apple ───────────────────────────────────────────────────────────
+
+
+def borde_membrana(t):
+    """The membrane's rim, t in 0..4 round its four corners: foot, east, top, west; the lower edges hollow, the upper full."""
+    der = Vector((-V_IZQ.x, V_IZQ.y, V_IZQ.z))
+    esq = [V_PIE, der, V_ALTO, V_IZQ]
+    i, f = int(t) % 4, t - int(t)
+    a, b = esq[i], esq[(i + 1) % 4]
+    medio = a.lerp(b, 0.5)
+    if i in (0, 3):  # foot to tip: hollowed towards the heart
+        ctrl = medio + Vector((medio.x * 0.3, -9.0, -3.6))
+    else:  # tip to top: a gentle arc up to the peak
+        ctrl = medio + Vector((medio.x * 0.45, 5.0, 1.6))
+    return a * (1 - f) ** 2 + ctrl * (2 * f * (1 - f)) + b * (f * f)
+
+
+def membrana(m):
+    """«Cubierta principal»: a pale webbed membrane spread like two wings from the foot under the apple."""
+    C = Vector((0, -21.0, 36.8))  # its heart, behind the apple
+    nr, na = 7, 32
+    fuera = Vector((0, -0.5, 0.87))
+    P = lambda i, j: C.lerp(borde_membrana(4 * j / na), i / nr) + fuera * (4.0 * (1 - (i / nr) ** 2))  # a full shell, as the side views draw it
+    vs = [P(i, j) for i in range(nr + 1) for j in range(na)]
+    fs = [(i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j) for i in range(nr) for j in range(na)]
+    uvs = [[(0, 0), (1, 0), (1, 1), (0, 1)]] * len(fs)
+    m.add(vs, fs, MEMBRANA, (1, 1, 1), uvs, liso=True, fija=True, nivel=(0, 1, 2))
+    nivelar(m, (0, 1, 2), tubo, [P(nr, j) for j in range(na)], lambda t: 0.9 if t < 0.26 or t > 0.74 else 0.45, ORO, 6, True, ORO_C)
+    for j in range(na):
+        nivelar(m, (0, 1, 2), tubo, [P(i, j) for i in range(1, nr + 1)], 0.2, ORO, 4, False, ORO_C)
+    for i in range(1, nr):  # the web between the ribs, each span sagging towards the heart
+        pts = [P(i, j).lerp(P(i - 1, j), 0.0 if j % 2 == 0 else 0.3) for j in range(na)]
+        nivelar(m, (0, 1, 2) if i % 2 == 0 else (0, 1), tubo, pts, 0.14, ORO, 4, True, ORO_C)
+
+
+def palmera(m, p, alto):
+    """A small palm in a rim's planter."""
+    p = Vector(p)
+    cima = p + Vector((m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), alto))
+    tubo(m, bezier(p, p.lerp(cima, 0.5) + Vector((0.3, 0, 0)), cima, 5), lambda t: 0.2 - 0.07 * t, COLOR, 5, False, (0.5, 0.36, 0.2))
+    for i in range(9):
+        a = TAU * i / 9 + m.rng.uniform(-0.2, 0.2)
+        for j in range(4):
+            t = (j + 0.5) / 4
+            ramo(m, cima + polar(2.3 * t, a, 0.7 * math.sin(math.pi * t * 0.9) - 1.0 * t * t), polar(0.3, a, 1), 1.2, (0.75, 1.0, 0.5), FOLLAJE, (0, 1) if j % 2 else (0, 1, 2))
+
+
+def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
+    """A solar leaf from its base to its tip: blue cells above (the side `arriba`), cream below, rimmed and veined in gold."""
+    M, L = marco(base, punta, up=Vector(arriba))
+    nu, nv = 12, 6
+    w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7
+    P = lambda t, s: Vector((s * w(t), comba * L * 4 * t * (1 - t) + 0.16 * abs(s) ** 2 * w(t), t * L))
+    T = TILE[SOLAR]
+    with m.con(M):
+        vs = [P(i / nu, j / nv * 2 - 1) for i in range(nu + 1) for j in range(nv + 1)]
+        fs = [(i * (nv + 1) + j, (i + 1) * (nv + 1) + j, (i + 1) * (nv + 1) + j + 1, i * (nv + 1) + j + 1) for i in range(nu) for j in range(nv)]
+        uvs = [[(vs[q].x / T, vs[q].z / T) for q in f] for f in fs]
+        m.add(vs, fs, SOLAR, (1, 1, 1), uvs, liso=True, fija=True, nivel=(0, 1, 2))
+        m.add([v - Vector((0, 0.14, 0)) for v in vs], [f[::-1] for f in fs], COLOR, (0.86, 0.74, 0.48), liso=True, fija=True, nivel=(0, 1, 2))
+        for s in (-1, 1):
+            nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.24, ORO, 5, False, ORO_C)
+        nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], 0.2, ORO, 5, False, ORO_C)
+        for i in range(1, 6):
+            t = i / 6.2
+            for s in (-1, 1):
+                nivelar(m, (0, 1), tubo, [P(t + 0.13 * q, s * q) + Vector((0, 0.04, 0)) for q in (0, 0.5, 1)], 0.1, ORO, 4, False, ORO_C)
+
+
+def hojas_solares(m):
+    """«Cuatro pétalos solares»: two forked gold stalks, one from each tip of the membrane, a leaf on each arm."""
+    # (the hero view draws the high ones, 22 and 17 m long; the front view the low ones, 15 m long at 36 m)
+    for e, hojas in ((-1, ((Vector((-22.5, -15, 51.0)), Vector((-45, -19, 56.0)), 7.4), (Vector((-22, -22, 37)), Vector((-40, -26, 41.5)), 6.4))),
+                     (1, ((Vector((18, -15, 47.0)), Vector((35.5, -18, 50.0)), 7.0), (Vector((22, -22, 36)), Vector((38.5, -26, 39.5)), 6.2)))):
+        pie = Vector((e * abs(V_IZQ.x), V_IZQ.y, V_IZQ.z))
+        nudo = pie + Vector((e * 0.5, -2.5, 3.0))
+        tubo(m, [pie - Z * 2.5, pie, nudo], 0.7, ORO, 7, False, ORO_C)
+        for base, punta, ancho in hojas:
+            ctrl = nudo.lerp(base, 0.45) + Vector((-e * 3.5, 0, 1.5 if base.z > nudo.z + 6 else -1.0))
+            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.62 - 0.3 * t, ORO, 6, False, ORO_C)
+            hoja_solar(m, base, punta, ancho)
+
+
+def silueta(t):
+    """The apple's outline (unit half width), t round from its top: shoulders, the dip at the stalk, a narrower foot."""
+    d = abs((t + math.pi) % TAU - math.pi)
+    c = math.cos(t)
+    x = math.sin(t) * (1 + 0.2 * c)
+    z = math.copysign(abs(c) ** 0.82, c) - 0.24 * math.exp(-(d / 0.5) ** 2) + 0.07 * math.exp(-((math.pi - d) / 0.2) ** 2)
+    return x, z
+
+
+def marco_manzana(t):
+    """The gold frame's outer line: the apple's, 1,3 m out, drawn down to a point at the membrane's foot."""
+    a, b, _ = MANZANA
+    d = math.pi - abs((t + math.pi) % TAU - math.pi)  # from the foot
+    lado = 1.0 if (t % TAU) < math.pi else -1.0
+    zona = 0.8
+
+    def fuera(u):
+        x, z = silueta(u)
+        x, z = x * a, z * b
+        q = math.hypot(x, z)
+        return x * (1 + 1.7 / q), z * (1 + 1.7 / q)
+
+    if d >= zona:
+        return fuera(t)
+    x, z = fuera(math.pi - lado * zona)  # below there, straight (a little hollow) to the point
+    s = 1 - d / zona
+    return x * (1 - s) ** 1.25, z + (V_PIE.z - EMBLEMA.z - z) * s
+
+
+def emblema_manzana(m):
+    """The great apple before the membrane: glossy red, its gold frame, its leaf and stalk, the struts that hold it."""
+    a, b, d = MANZANA
+    nt, nr = 48, 9
+    for cara in (-1, 1):
+        vs = [EMBLEMA + Vector((silueta(TAU * j / nt)[0] * a * math.sin(math.pi / 2 * i / nr), cara * d * math.cos(math.pi / 2 * i / nr), silueta(TAU * j / nt)[1] * b * math.sin(math.pi / 2 * i / nr))) for i in range(nr + 1) for j in range(nt)]
+        fs = [(i * nt + j, i * nt + (j + 1) % nt, (i + 1) * nt + (j + 1) % nt, (i + 1) * nt + j)[::cara] for i in range(nr) for j in range(nt)]
+        b0 = len(m.col)
+        m.add(vs, fs, ESMALTE, ROJO, [[(0, 0)] * 4] * len(fs), liso=True, fija=True, nivel=(0, 1, 2))
+        for q, f in enumerate(fs):  # the sheet's painted gloss: lighter up and to the west, a white shine, deep red below
+            c = sum((vs[v] for v in f), Vector()) / 4 - EMBLEMA
+            x, z = c.x / a, c.z / b
+            luz = max(0.0, min(1.0, 0.5 - 0.35 * x + 0.55 * z))
+            brillo = max(0.0, 1 - math.hypot((x + 0.42) / 0.3, (z - 0.42) / 0.2)) ** 0.7 * 0.75
+            col = Vector((0.6, 0.02, 0.03)).lerp(Vector((0.97, 0.12, 0.08)), luz).lerp(Vector((1, 0.9, 0.86)), brillo)
+            m.col[b0 + q] = tuple(col)
+    # the frame: a broad band of gold round it, pointed at its foot
+    ext, inte = [marco_manzana(TAU * j / nt) for j in range(nt)], [(silueta(TAU * j / nt)[0] * a * 0.97, silueta(TAU * j / nt)[1] * b * 0.97) for j in range(nt)]
+    for y, cara in ((-0.75, 1), (0.75, -1)):
+        vs = [EMBLEMA + Vector((x, y, z)) for q in (inte, ext) for x, z in q]
+        m.add(vs, [(j, (j + 1) % nt, nt + (j + 1) % nt, nt + j)[::cara] for j in range(nt)], ORO, ORO_C, fija=True, nivel=(0, 1, 2))
+    vs = [EMBLEMA + Vector((x, y, z)) for y in (-0.75, 0.75) for x, z in ext]
+    m.add(vs, [(j, nt + j, nt + (j + 1) % nt, (j + 1) % nt) for j in range(nt)], ORO, ORO_O, fija=True, nivel=(0, 1, 2))
+    nivelar(m, (0, 1), tubo, [EMBLEMA + Vector((x * 0.6 + xi * 0.4, -0.8, z * 0.6 + zi * 0.4)) for (x, z), (xi, zi) in zip(ext, inte)], 0.16, ORO, 4, True, (1.0, 0.8, 0.35))
+    cima = EMBLEMA + Vector((0, 0, b * 0.72))
+    nivelar(m, (0, 1, 2), tubo, bezier(cima, cima + Vector((0.2, 0, 2.2)), cima + Vector((1.2, 0, 3.6)), 6), lambda t: 0.4 - 0.12 * t, ORO, 6, False, ORO_O)
+    # the leaf: a green almond up and to the east of the stalk
+    base, punta = cima + Vector((0.9, -0.3, 1.6)), cima + Vector((7.2, -0.6, 5.6))
+    M, L = marco(base, punta, up=Vector((0, -1, 0)))
+    w = lambda t: 1.75 * math.sin(math.pi * min(1, t * 0.96 + 0.04)) ** 0.75
+    with m.con(M):
+        for cara in (-1, 1):
+            vs = [Vector((s * w(i / 10), cara * 0.5 * (1 - s * s) * math.sin(math.pi * i / 10) ** 0.5, i / 10 * L)) for i in range(11) for s in (-1, -0.5, 0, 0.5, 1)]
+            fs = [(i * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j + 1, (i + 1) * 5 + j)[::cara] for i in range(10) for j in range(4)]
+            m.add(vs, fs, ESMALTE, VERDE, [[(0, 0)] * 4] * len(fs), liso=True, fija=True, nivel=(0, 1, 2))
+        for s in (-1, 1):
+            nivelar(m, (0, 1, 2), tubo, [Vector((s * w(i / 10), 0, i / 10 * L)) for i in range(11)], 0.2, ORO, 5, False, ORO_C)
+        nivelar(m, (0, 1), tubo, [Vector((0, 0.5 * math.sin(math.pi * i / 10) ** 0.5 + 0.03, i / 10 * L)) for i in range(11)], 0.09, ORO, 4, False, (0.5, 0.85, 0.2))
+    for x, z in ((-5, 3), (5, 3), (-4, -3.5), (4, -3.5), (0, 0)):  # the struts back to the membrane
+        p = EMBLEMA + Vector((x, d * 0.5, z))
+        tubo(m, [p, p + Vector((0, 4.2, 2.0))], 0.28, ORO, 5, False, ORO_O)
+
+
+def g_cubierta(m):
+    membrana(m)
+    hojas_solares(m)
+    emblema_manzana(m)
+
+
+# ── The lake and the Mini Comandante BIO-001 ─────────────────────────────────────────────────────────────────────────
+
+
+def g_agua(m):
+    (cx, cy), rx, ry, za = LAGO
+    c = Vector((cx, cy, 0))
+    E = lambda a, k=1.0, z=0.0: c + Vector((rx * k * math.cos(a), ry * k * math.sin(a), z))
+    n = 40
+    m.add([E(TAU * i / n, 1.0, za) for i in range(n)], [tuple(range(n))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
+    vs = [E(TAU * i / n, k, z) for i in range(n) for k, z in ((1.0, za + 0.05), (1.22, 0.0))]  # the bank
+    m.add(vs, [(2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)) for i in range(n)], MUSGO, (0.8, 0.9, 0.6), fija=True, nivel=(0, 1, 2))
+    for i in range(28):  # the great stones of its rim
+        a = TAU * (i + m.rng.uniform(-0.2, 0.2)) / 28
+        s = m.rng.uniform(3.0, 5.0)
+        nivelar(m, (0, 1, 2), roca, E(a, 1.08, 0.0), (s, s * 0.8, m.rng.uniform(1.7, 2.5)), 600 + i, a, 0.5)
+    for i, a in enumerate((-1.95, -1.57, -1.2, -0.75, -2.4, 3.3)):  # the small weirs that spill over it
+        p, q = E(a, 0.99, za), E(a, 1.2, 0.05)
+        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.1
+        m.add([p - lado, p + lado, q + lado * 1.2 + Z * 0.0, q - lado * 1.2], [(0, 1, 2, 3)], SAVIA, (0.8, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
+    eje = Vector((*AGUA_EJE, 0))
+    for r_ in (2.2, 3.8, 5.6, 7.6):  # the rings where the water lands
+        with m.con(Matrix.Translation(eje)):
+            anillo(m, r_ - 0.14, r_ + 0.14, za + 0.04, CIAN, (1, 1, 1), 28, nivel=(0, 1, 2) if r_ < 5 else (0, 1))
+    for i in range(16):  # lilies
+        a, k = TAU * m.rng.random(), m.rng.uniform(0.3, 0.9)
+        p = E(a, k, za + 0.05)
+        if (p - eje).to_2d().length < 2.5:
+            continue
+        m.add([p + polar(0.9, TAU * j / 8) for j in range(8)], [tuple(range(8))], COLOR, (0.3, 0.62, 0.16), fija=True, nivel=(0, 1))
+        if i % 2:
+            bola(m, p + Z * 0.25, (0.3, 0.25), 6, 4, mat=COLOR, col=(1.0, 0.7, 0.8))
+    for i in range(70):  # the green of the clearing between the three trees: bushes, ferns and flowers on the ground
+        p = Vector((m.rng.uniform(-34, 34), m.rng.uniform(-22, 24), 0.05))
+        if ((p.x - cx) / (rx * 1.25)) ** 2 + ((p.y - cy) / (ry * 1.25)) ** 2 < 1 or any((p.to_2d() - Vector(A["c"])).length < A["r"] * 2.4 for A in ARBOLES.values()):
+            continue
+        e = m.rng.uniform(1.0, 2.0)
+        mata(m, p, (e, e, e * 1.1), 8, 1.3)
+        if i % 3 == 0:
+            helecho(m, p + Vector((1.2, 0.4, 0)), m.rng.uniform(1.6, 2.6), m.rng.random() * TAU)
+        if i % 4 == 0:
+            for j in range(4):
+                ramo(m, p + Vector((m.rng.uniform(-0.8, 0.8), m.rng.uniform(-0.8, 0.8), e * 0.9)), (0, -0.5, 1), 0.9, mat=FLORES)
+    for i in range(40):  # the green and the flowers of its bank
+        a = TAU * m.rng.random()
+        p = E(a, m.rng.uniform(1.1, 1.45), 0.1)
+        e = m.rng.uniform(0.8, 1.6)
+        mata(m, p, (e, e, e * 1.1), 7, 1.1)
+        if i % 3 == 0:
+            for j in range(4):
+                ramo(m, p + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.6, 0.6), e * 0.9)), (0, -0.5, 1), 0.8, mat=FLORES)
+    # the Mini Comandante: threads of living water from the membrane's foot down to the lake, braided like a trunk
+    # (the front view: a fan of white and blue streaks, some 2 m wide under the apple and 7 m where it lands)
+    alto = V_PIE.z - 0.2
+    ancho = lambda t: 1.1 + 2.0 * t + 4.4 * t ** 2.2
+    centro = lambda t: Vector((AGUA_EJE[0], V_PIE.y + (AGUA_EJE[1] - V_PIE.y) * t, za + (alto - za) * (1 - t)))
+    orilla = [E(2.5, 0.96, za + 0.03), Vector((-17, -13, 0.7)), Vector((-13, -3, 0.75)), Vector((-5, 6, 0.8)), Vector((3, 13, 0.85))]
+    for q in range(len(orilla) - 1):  # the stream that feeds it, from under the hall (the hero view)
+        a_, b_ = orilla[q], orilla[q + 1]
+        lado = (b_ - a_).cross(Z).normalized()
+        wa, wb = 2.6 - 0.45 * q, 2.6 - 0.45 * (q + 1)
+        m.add([a_ - lado * wa, a_ + lado * wa, b_ + lado * wb, b_ - lado * wb], [(0, 3, 2, 1)], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
+        for s in (-1, 1):
+            for t in (0.2, 0.7):
+                e = m.rng.uniform(1.4, 2.4)
+                nivelar(m, (0, 1, 2), roca, a_.lerp(b_, t) + lado * s * (wa + 0.8) - Z * 0.6, (e, e * 0.8, e * 0.7), 700 + q * 4 + int(t * 10) + s, 0.0, 0.5)
+                mata(m, a_.lerp(b_, t + 0.15) + lado * s * (wa + 1.6) - Z * 0.5, (1.2, 1.2, 1.3), 7, 1.1)
+    for i in range(26):
+        a0 = TAU * i / 26
+        pts = [centro(j / 14) + polar(ancho(j / 14) * (0.55 + 0.45 * math.sin(i * 2.3 + j * 0.5) ** 2), a0 + 1.6 * j / 14 + 0.4 * math.sin(i + 5 * j / 14)) for j in range(15)]
+        nivelar(m, (0, 1, 2) if i % 2 == 0 else (0, 1), tubo, pts, lambda t: 0.3 - 0.12 * abs(t - 0.5), (CASCADA, SAVIA, AGUAVIVA, SAVIA, CASCADA)[i % 5], 5, False, (0.8, 0.94, 1.0) if i % 5 in (1, 3) else (1, 1, 1))
+    torno(m, eje + Z * za, [(ancho(1 - j / 6) * 0.42, (alto - za) * j / 6) for j in range(7)], 12, CASCADA, (1, 1, 1))
+    for i in range(3):  # and what climbs the frame's foot: the water's veins up either edge
+        for e in (-1, 1):
+            pts = [EMBLEMA + Vector((x * (1.0 + 0.03 * i), -0.9, z * (1.0 + 0.03 * i))) for x, z in (marco_manzana(math.pi + e * (0.04 + 0.42 * j / 6)) for j in range(7))]
+            nivelar(m, (0, 1), tubo, pts, 0.11, SAVIA, 4, False, (0.8, 0.94, 1.0))
+    for i in range(10):  # the spray at its foot
+        a = TAU * i / 10
+        nivelar(m, (0, 1), tubo, bezier(eje + polar(1.2, a, za + 0.2), eje + polar(2.2, a, za + 2.0), eje + polar(3.4, a, za + 0.1), 6), 0.1, SAVIA, 4, False, (0.8, 0.95, 1.0))
+
+
+# ── The groups, each with its centre (they pick their level of detail apart) ─────────────────────────────────────────
+
+GRUPOS = {
+    **{"arbol" + k: (g_arbol(k), (*A["c"], 26)) for k, A in ARBOLES.items()},
+    **{"lobulo" + k: (g_lobulo(k), (*A["c"], 22)) for k, A in ARBOLES.items()},
+    "centro": (g_centro, (0, 6, 24)),
+    "cubierta": (g_cubierta, (0, -12, 32)),
+    "agua": (g_agua, (0, -21, 6)),
+}
+
+
+def levantar(grupo):
+    m = Malla(grupo, sum(map(ord, grupo)))
+    GRUPOS[grupo][0](m)
+    return m
+
+
+# ── The plantilla's views ────────────────────────────────────────────────────────────────────────────────────────────
+
+# view: its box in the plantilla (1536 x 1024), then either the direction it looks from, metres across and up and the
+# centre; or "persp", the target, the eye and the lens.
+VISTAS = {
+    "hero": ((0, 60, 670, 440), "persp", (-1, -4, 22.0), (101, -898, 180.5), 262.0),
+    "frontal": ((680, 10, 1090, 225), (0, -1, 0), (123.0, 64.7), (0, 0, 28.5)),
+    "posterior": ((1100, 10, 1530, 225), (0, 1, 0), (126.0, 63.0), (0, 0, 27.8)),
+    "lateral-izq": ((680, 235, 1090, 435), (-1, 0, 0), (126.0, 61.5), (0, 2, 27.1)),
+    "lateral-der": ((1100, 235, 1530, 435), (1, 0, 0), (132.0, 61.5), (0, 2, 27.1)),
+    "cenital": ((5, 445, 355, 675), (0, 0, 1), (141.0, 92.6), (0, -2, 0)),  # (wider than the sheet: the model is deeper, the lake out in front as in the hero view)
+    "inferior": ((365, 445, 690, 675), (0, 0, -1), (131.0, 92.7), (0, -2, 0)),
+}
+
+
+def luces_de_lamina():
+    """The sheet's look: a bright day over white, the sun from the front and the west, a fill from the front and the east
+    (the renders only: the game lights it its own way)."""
+    s = bpy.context.scene
+    s.render.film_transparent = True
+    s.eevee.taa_render_samples = int(os.environ.get("MUESTRAS", "16"))
+    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.93, 1.0, 1)
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = float(os.environ.get("CIELO_E", "0.8"))
+    for i, o in enumerate([o for o in s.objects if o.type == "LIGHT"]):
+        o.data.use_shadow = i == 0 and os.environ.get("SOMBRAS", "1") == "1"
+        if i:
+            o.data.energy, o.data.color = 1.5, (1.0, 0.95, 0.85)
+            o.rotation_euler = Vector((-0.5, 0.75, -0.42)).to_track_quat("-Z", "Y").to_euler()
+    bajo = bpy.data.objects.new("bajo", bpy.data.lights.new("bajo", "SUN"))  # and a glow from the ground: the gold under the decks
+    bajo.data.energy, bajo.data.color, bajo.data.use_shadow = 1.6, (1.0, 0.9, 0.72), False
+    bajo.rotation_euler = (math.pi, 0, 0)
+    s.collection.objects.link(bajo)
+    for n in ("laguna", "aguaviva", "savia"):  # the waters keep their own colour, whatever sky they would mirror
+        if n in bpy.data.materials:
+            bpy.data.materials[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
+
+
+def bajo_tierra():
+    """What lies under the ground (the trunks' feet, the roots' ends) is not drawn in the sheet's views: a holdout box."""
+    mat = bpy.data.materials.new("nada")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out, h = nt.nodes.new("ShaderNodeOutputMaterial"), nt.nodes.new("ShaderNodeHoldout")
+    nt.links.new(h.outputs[0], out.inputs[0])
+    L, z0, z1 = 400.0, -40.0, -0.06
+    vs = [(x, y, z) for z in (z0, z1) for x, y in ((-L, -L), (L, -L), (L, L), (-L, L))]
+    fs = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    me = bpy.data.meshes.new("nada")
+    me.from_pydata(vs, [], fs)
+    me.materials.append(mat)
+    ob = bpy.data.objects.new("nada", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def foto_lejos(ruta, hacia_, centro, ancho, alto, px=620, persp=None, lente=50):
+    s = bpy.context.scene
+    cam = s.camera
+    cam.data.clip_start, cam.data.clip_end = 0.5, 3000
+    s.render.resolution_y, s.render.resolution_x = px, round(px * ancho / alto)
+    c = Vector(centro)
+    if persp:
+        cam.data.type, cam.data.lens, cam.location = "PERSP", lente, Vector(persp)
+        cam.data.sensor_fit = "HORIZONTAL"
+        cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+    else:
+        d = Vector(hacia_)
+        cam.data.type, cam.data.ortho_scale, cam.location = "ORTHO", max(ancho, alto), c + d * 900
+        cam.data.clip_start = 900 + 10.5 if d.z < -0.9 else 0.5  # from below: the structure, cut over the roots (the sheet's «estructura»)
+        cam.rotation_euler = (0, 0, 0) if d.z > 0.9 else (math.pi, 0, math.pi) if d.z < -0.9 else (-d).to_track_quat("-Z", "Y").to_euler()
+    s.render.filepath = ruta
+    bpy.ops.render.render(write_still=True)
+
+
+def par(salida, lamina, caja_px, ren, alto=760):
+    """One view, one image: the sheet's crop and the render at the same size and framing (above and below when wide)."""
+    hoja = leer(lamina)
+    r = leer(ren)
+    r = r[..., :3] * r[..., 3:4] + (1 - r[..., 3:4])  # over white
+    h, w = r.shape[:2]
+    w = round(w * alto / h)
+    x0, y0, x1, y1 = caja_px
+    a = escalar(hoja[y0:y1, x0:x1, :3], w, alto)
+    b = escalar(r, w, alto)
+    if w > alto * 1.25:
+        out = np.concatenate([a, np.ones((10, w, 3), np.float32), b], 0)
+    else:
+        out = np.concatenate([a, np.ones((alto, 10, 3), np.float32), b], 1)
+    im = imagen("par", np.clip(out, 0, 1))
+    im.filepath_raw, im.file_format = salida, "JPEG"
+    im.save()
+    bpy.data.images.remove(im)
+
+
+def escribir_grupos(ruta):
+    num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
+    L = ["// Generado por tools/blender/sab006.py al exportar el modelo: no se edita a mano. Metros del plano del modelo (x al este,",
+         "// y al norte; el frente, al sur).", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_SAB006 = ["]
+    for g, (_, c) in GRUPOS.items():
+        L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+    L += ["] as const;", ""]
+    with open(ruta, "w", encoding="utf8", newline="\n") as f:
+        f.write("\n".join(L))
+
+
+if __name__ == "__main__":
+    modo, *resto = sys.argv[sys.argv.index("--") + 1:]
+    escena()
+    if modo == "exportar":
+        mallas = {g: levantar(g) for g in GRUPOS}
+        for g, m in mallas.items():
+            print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+        escribir_grupos(resto[1])
+        nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
+        lejos, cerca = nodos(1, 2), nodos(0)
+        fotos = escribir_glb(resto[0], lejos, cerca)
+        escribir_glb(resto[0].replace(".glb", "-cerca.glb"), cerca, lejos, fotos)
+    elif modo == "vistas":
+        salida = resto[0]
+        os.makedirs(salida, exist_ok=True)
+        for g in (resto[2].split(",") if len(resto) > 2 and resto[2] else GRUPOS):
+            m = levantar(g)
+            print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+            m.objeto(L=int(os.environ.get("NIVEL", "0")))
+        luces_de_lamina()
+        nada = bajo_tierra()
+        lamina = os.path.join(PLANTILLA, os.environ.get("LAMINA", "00_Plantilla_original_V03.png"))
+        for v in (resto[1].split(",") if len(resto) > 1 and resto[1] else VISTAS):
+            caja_px, hacia_, *q = VISTAS[v]
+            nada.hide_render = v == "inferior"
+            ruta = os.path.join(salida, v + ".png")
+            px = int(os.environ.get("PX", "760"))
+            if hacia_ == "persp":
+                c, ojo, lente = q
+                x0, y0, x1, y1 = caja_px
+                foto_lejos(ruta, None, c, x1 - x0, y1 - y0, px=px, persp=ojo, lente=lente)
+            else:
+                (w, h), c = q
+                foto_lejos(ruta, hacia_, c, w, h, px=px)
+            par(os.path.join(salida, v + "-comparacion.jpg"), lamina, caja_px, ruta)
+            print("VISTA", v, flush=True)

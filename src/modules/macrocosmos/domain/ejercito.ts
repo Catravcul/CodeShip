@@ -1,4 +1,4 @@
-import { AGUA, AVANCES, EDIFICIOS, HEROES, NIVELES, POBLACION, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Recurso, type Recursos } from "../data/ejercito";
+import { AGUA, AVANCES, COMBATE, EDIFICIOS, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 
 /**
  * Pure rules of the macrocosmos' army (data/ejercito.ts, docs/design/macrocosmos.md): the five resources and water,
@@ -108,4 +108,32 @@ export function desgaste(solidez: number, fuerza: number): { readonly solidez: n
 export function reconstruccion(absorbidos: readonly string[]): readonly { readonly id: string; readonly coste: Precio }[] {
   const orden = (id: string) => (id === "principal" ? 0 : 1 + EDIFICIOS.findIndex((e) => e.id === id));
   return [...absorbidos].sort((a, b) => orden(a) - orden(b)).map((id) => ({ id, coste: edificio(id)!.coste }));
+}
+
+/** A unit: its level, its profession and, if it moved away from its profession's default, its own inclination (body share 0–1). */
+export interface Unidad {
+  readonly nivel: Nivel;
+  readonly profesion: Profesion;
+  readonly cuerpo?: number;
+}
+
+/** The unit's inclination: its own, else its profession's (always within 0–1). */
+export function inclinacion(u: Unidad): { readonly cuerpo: number; readonly invocacion: number } {
+  const c = Math.min(1, Math.max(0, u.cuerpo ?? PROFESIONES.find((p) => p.id === u.profesion)!.cuerpo));
+  return { cuerpo: c, invocacion: 1 - c };
+}
+
+/**
+ * How hard the unit strikes with each inclination (energy it spends on a rival per blow, for `soplo`): its level's
+ * energy × its share × the side's training building for that side (gym: body, yoga: invocation), and its reach.
+ */
+export function ataque(b: Bando, u: Unidad, modo: "cuerpo" | "invocacion"): { readonly fuerza: number; readonly alcanceM: number } {
+  const m = COMBATE.mejora[modo];
+  const mejora = b.edificios.includes(m.edificio) ? m.factor : 1;
+  return { fuerza: (nivel(u.nivel).energia / 10) * inclinacion(u)[modo] * mejora, alcanceM: COMBATE.alcanceM[modo] };
+}
+
+/** Moving a unit towards one side with experience (heroes and masters): its body share shifts by d, within 0–1. */
+export function inclinar(u: Unidad, d: number): Unidad {
+  return { ...u, cuerpo: Math.min(1, Math.max(0, inclinacion(u).cuerpo + d)) };
 }

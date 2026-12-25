@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 25 vueltas)
+## Exterior (`tools/blender/sab006.py`, 26 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -156,7 +156,7 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 ## Por dónde se anda (la sabana nueva, sector G3)
 
-`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 16 terrazas
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 17 terrazas
 con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
 caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
 invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
@@ -165,7 +165,7 @@ en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alred
 celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
 
 Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
-a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+a las 17 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
@@ -179,12 +179,18 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 - Las mesas de ventana del comedor a 30, 150, 210 y 330° se quitaron: caían dentro de los sofás curvos. Los alzados B y
   D dibujan mesa bajo cada ventana y la planta y las isométricas, los sofás con sus jardineras; el suelo sigue a la planta.
 
-## Lo que encontró el revisor en la quinta tanda (por arreglar en la siguiente)
+## Lo que encontró el revisor en la quinta tanda (corregido en la sexta)
 
-- Exterior (`sab006.py`): la cúpula pequeña del este (`altoE`, ahora en 10,4, 20,95) queda a 11,16 m del tronco A y su borde llega a 16,76 m: sale de la terraza alta (R_ALTO 15,5) y la barandilla, a 15,25, cruza su cristal. Dejar su centro a menos de ~9,65 m de A, o darle terraza propia con su hueco en la barandilla como `altoO`.
-- Techos (`kit_arbol.py`): `emissiveFactor` toma el color fijo del material, así que todos los techos brillan del mismo rosa (el malva de almacén y conservación se pierde) y los nervios dorados de la cámara fría también brillan. Bajar el brillo o un material por tinte.
-- Almacén: los postes de la estantería curva (r 0,07) siguen a 0,04 del borde y asoman 3 cm por cada cara: ponerlos a 0,07.
-- Invernadero: su rejilla de obstáculos (`ocupado`) no cambió aunque crecieron las hojas de los canteros y la jardinera del medio: comprobar que se volvió a sacar.
+- La cúpula pequeña del este salía de la terraza alta y la barandilla le cruzaba el cristal: tiene ahora su propio
+  anillo de terraza, como la grande (centro 10,95, 20,75; cúpula de 5,6 m, anillo de 6,3), unido a la terraza alta sin
+  barandal donde se solapan, con su rama del tronco debajo y su entrada en el plano de pisar (`invernadero-altoE`, 17
+  terrazas). El anillo queda a 5,45 m del eje del tronco y no llega a la escalera que sube del invernadero del este.
+- Los techos brillaban todos del mismo rosa: hay un material de yeso por tinte (`techo006-0` a `-3`: rosado, malva de
+  las salas de luz fría, el del comedor y el de distribución), cada uno con el brillo de su color; el techo de la cámara
+  fría y sus piezas doradas no brillan.
+- Los postes de la estantería curva del almacén van a 9 cm del borde, dentro de sus baldas.
+- La rejilla de obstáculos del invernadero se vuelve a sacar en cada exportación (`obstaculos_de` reconstruye la sala);
+  no cambió porque crecieron las hojas, que no cuentan como obstáculo, y los bancales y la jardinera guardan su planta.
 
 ## Órdenes
 

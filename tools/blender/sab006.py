@@ -153,6 +153,9 @@ ARBOLES = {  # where, the trunk's waist radius, where it forks, its crown's cent
 LOBULOS = {"A": (15.0, 12.0), "B": (19.0, 15.0), "C": (19.0, 15.0)}  # each tree's decks: N0's and N1's radius
 SALON = (0.0, 1.0)  # the central hall's centre; its decks:
 R_SALON0, R_SALON1 = 11.0, 9.0
+HUECO_SALON = 4.0  # the well of its winding stairs, through both decks
+R_ALTO = 15.5  # the high terrace round the back trunk
+PUENTES, SENDAS, CARACOLES = [], [], []  # what the builders lay to walk on, for the plan (escribir_grupos)
 # Each greenhouse's centre, deck and dome, and its deck's height (the front view: two domes either side of the middle
 # trunk, their tops at 42 m; the hero view: the western one the greater, 16 m across)
 INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
@@ -197,6 +200,13 @@ def banda(m, r, z0, z1, mat, col=(1, 1, 1), n=48, a0=0.0, a1=TAU, dentro=False, 
     T = TILE.get(mat, 1.0)
     uvs = [[(r * (a0 + (a1 - a0) * (i + di) / k) / T, z / T) for di, z in (((0, z0), (0, z1), (1, z1), (1, z0)) if dentro else ((0, z0), (1, z0), (1, z1), (0, z1)))] for i in range(k)]
     m.add(vs, fs, mat, col, uvs, liso=True, fija=True, nivel=nivel)
+
+
+def lente(c0, R0, c1, R1):
+    """Where one deck's rail (its centre and radius) runs inside another deck of its level: the angle to that one and half
+    the arc. There the rail is left out: one walks from deck to deck."""
+    d = math.hypot(c1[0] - c0[0], c1[1] - c0[1])
+    return math.atan2(c1[1] - c0[1], c1[0] - c0[0]), math.acos(max(-1.0, min(1.0, (d * d + R0 * R0 - R1 * R1) / (2 * d * R0))))
 
 
 def arcos_libres(huecos):
@@ -258,6 +268,7 @@ def barandal(m, c, R, z, huecos=(), alto=1.15, paso=3.2, luces=4):
 def pasarela(m, p0, p1, ancho=4.0, flecha=0.0, g=0.7):
     """A bridge between two decks: the same tiles and gold rim, glass rails; flecha, how much its middle rises."""
     p0, p1 = Vector(p0), Vector(p1)
+    PUENTES.append((p0.copy(), p1.copy(), ancho, flecha))
     d = p1 - p0
     s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
     k = max(2, round(d.length / 2.7))
@@ -281,6 +292,7 @@ def escalera(m, p0, p1, ancho=2.2):
     p0, p1 = Vector(p0), Vector(p1)
     if p0.z > p1.z:
         p0, p1 = p1, p0
+    SENDAS.append((p0.copy(), p1.copy(), ancho))
     d = p1 - p0
     s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
     k = max(3, round(d.z / 0.5))
@@ -297,10 +309,11 @@ def escalera(m, p0, p1, ancho=2.2):
             barra(m, q, q + Z * 1.2, redondo(0.08, 5), ORO, ORO_C, testa=False)
 
 
-def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0):
+def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0, pie=True):
     """A winding stair round a gold stem, from the ground to a deck: the building's way up."""
     c = Vector((c[0], c[1], 0))
-    rama(m, [c + Z * (z0 - 1.0), c + Z * (z0 + 1.5), c + Z * (z0 + 6), c + Z * (z1 - 3), c + Z * (z1 + 1.2)], [1.7, 1.0, 0.85, 0.85, 0.7], 10, FICUS, TRONCO, lobulos=6, hondo=0.14)
+    CARACOLES.append((c.x, c.y, 0.8, r, z0, z1, vueltas, a0 + TAU * vueltas))
+    rama(m, [c + Z * (z0 - 1.0), c + Z * (z0 + 1.5), c + Z * (z0 + 6), c + Z * (z1 - 3), c + Z * (z1 + 1.2)], [1.7 if pie else 0.8, 1.0 if pie else 0.8, 0.85, 0.85, 0.7], 10, FICUS, TRONCO, lobulos=6, hondo=0.14)
     k = round((z1 - z0) / 0.42)
     for i in range(k):
         a, b = a0 + TAU * vueltas * i / k, a0 + TAU * vueltas * (i + 1) / k
@@ -312,6 +325,8 @@ def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0):
     H = lambda t, dz: c + polar(r, a0 + TAU * vueltas * t, z0 + (z1 - z0) * t + dz)
     nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), 1.2) for i in range(k // 2 + 1)], 0.09, ORO, 5, False, ORO_C)
     nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), -0.15) for i in range(k // 2 + 1)], 0.2, ORO, 5, False, ORO_C)
+    if not pie:
+        return
     p = c + polar(r + 1.2, a0 - 0.5, z0)  # its gate at the foot: a gold arch, a lamp over it
     t = Vector((-math.sin(a0 - 0.5), math.cos(a0 - 0.5), 0)) * 1.6
     nivelar(m, (0, 1, 2), tubo, [p - t, p - t + Z * 2.6, p + Z * 4.0, p + t + Z * 2.6, p + t], 0.26, ORO, 6, False, ORO_C)
@@ -394,7 +409,8 @@ def pabellon(m, c, rc, z, alto, n=10, equipo="frio", a0=0.0):
             (nevera(m, pe, a + math.pi / 2, 3.3, 5.4) if i % 3 else tanque(m, pe, 1.6, 5.6))
         elif equipo == "tanques":
             (tanque(m, pe, 1.6, 5.6) if i % 2 else nevera(m, pe, a + math.pi / 2, 3.0, 4.8))
-    banda(m, rc * 0.5, z, z + alto, COLOR, (0.42, 0.28, 0.16), 20, nivel=(0, 1, 2))
+    with m.con(Matrix.Translation(c)):  # its core wall, round the trunk
+        banda(m, rc * 0.5, z, z + alto, COLOR, (0.42, 0.28, 0.16), 20, nivel=(0, 1, 2))
     nivelar(m, (0, 1), tubo, [c + polar(rc * 0.5 + 0.04, TAU * i / 20, z + alto * 0.6) for i in range(20)], 0.1, CIAN, 4, True)
 
 
@@ -580,7 +596,8 @@ def g_lobulo(k):
         cv, r = Vector((*c, 0)), ARBOLES[k]["r"]
         ab = hacia(k, SALON)
         pasos0 = [(ab, 2.4 / R0)]
-        pasos1 = [(ab, 2.4 / R1)] + [(hacia(k, ARBOLES[o]["c"]), 2.4 / R1) for o in ARBOLES if o != k and "A" in (k, o)]
+        inv = {"A": ("centroO", "centroE"), "B": ("centroO",), "C": ("centroE",)}[k]  # N1 meets the great greenhouses' decks: A by a bridge, B and C where they overlap
+        pasos1 = [(ab, 2.4 / R1)] + [(hacia(k, INVERNADEROS[g][0]), 2.4 / R1) if k == "A" else lente(c, R1 - 0.25, INVERNADEROS[g][0], INVERNADEROS[g][1]) for g in inv]
         for z, R, pasos, equipo in ((N0, R0, pasos0, "frio"), (N1, R1, pasos1, "tanques")):
             losa(m, c, R, z, hueco=perfil(r, z) + 0.7)
             barandal(m, c, R - 0.25, z, pasos)
@@ -642,22 +659,23 @@ def g_centro(m):
     sx, sy = SALON
     s = Vector((sx, sy, 0))
     ang = {k: math.atan2(ARBOLES[k]["c"][1] - sy, ARBOLES[k]["c"][0] - sx) for k in ARBOLES}
-    for z, R, hueco in ((N0, R_SALON0, 4.2), (N1, R_SALON1, 3.6)):
+    for z, R, hueco in ((N0, R_SALON0, HUECO_SALON), (N1, R_SALON1, HUECO_SALON)):
         losa(m, SALON, R, z, hueco=hueco)
-        pasos = [(a, 2.4 / R) for a in ang.values()]
+        pasos = [(a, 2.4 / R) for a in ang.values()] + [(-math.pi / 2, 2.4 / R)]  # to each tree, and to the front terrace
         barandal(m, SALON, R - 0.25, z, pasos)
         if hueco:
-            barandal(m, SALON, hueco + 0.3, z, [(0.6 + math.pi, 0.45)] if z == N0 else (), paso=1.9, luces=99)
+            barandal(m, SALON, hueco + 0.3, z, [(0.6 + math.pi, 0.45), (1.0, 0.45)] if z == N0 else [(0.6 + math.pi, 0.45)], paso=1.9, luces=99)  # open where each stair lands, and at N0 where the next one starts
         for k, a in ang.items():  # the bridges to each tree's deck
             c, Rk = Vector((*ARBOLES[k]["c"], 0)), LOBULOS[k][0 if z == N0 else 1]
             p0, p1 = s + polar(R - 0.6, a, z), c + polar(Rk - 0.6, a + math.pi, z)
             if (p1 - p0).dot(polar(1, a)) > 0.5:
                 pasarela(m, p0, p1, 4.0, 0.0)
     caracol(m, SALON, 0.0, N0, 3.8, 2.5, 0.6)  # the way up from the ground, under the hall's middle
-    for k in "BC":  # the long arcs from the back tree's N1 to each side tree's
-        a, b = Vector((*ARBOLES["A"]["c"], N1)), Vector((*ARBOLES[k]["c"], N1))
+    caracol(m, SALON, N0, N1, 3.8, 1.5, 0.6, pie=False)  # and on up to N1, through the hall
+    for k in ("centroO", "centroE"):  # from the back tree's N1 to each great greenhouse's deck (and across it, to the side tree's)
+        a, b = Vector((*ARBOLES["A"]["c"], N1)), Vector((*INVERNADEROS[k][0], N1))
         d = (b - a).normalized()
-        pasarela(m, a + d * (LOBULOS["A"][1] - 0.6), b - d * (LOBULOS[k][1] - 0.6), 4.4, 0.0)
+        pasarela(m, a + d * (LOBULOS["A"][1] - 0.6), b - d * (INVERNADEROS[k][1] - 0.6), 4.0, 0.0)
     for i in range(6):  # the hall's columns, N0 to N1
         p = s + polar(R_SALON1 - 0.9, TAU * (i + 0.5) / 6, N0)
         torno(m, p, [(0.6, 0), (0.42, 0.5), (0.3, 1.2), (0.28, N1 - N0 - 2.4), (0.6, N1 - N0 - 1.0)], 8, ORO, ORO_C)
@@ -667,7 +685,8 @@ def g_centro(m):
         civ = Vector((ci[0], ci[1], 0))
         losa(m, ci, Ri, zi, g=0.9, n=44, radios=10)
         aA, aL = math.atan2(25 - ci[1], -ci[0]), math.atan2(-8 - ci[1], (-30 if ci[0] < 0 else 30) - ci[0])
-        barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), (aL, 3.2 / Ri), (aA - (0.9 if ci[0] < 0 else -0.9), 1.6 / Ri)])
+        ol = "B" if ci[0] < 0 else "C"
+        barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), lente(ci, Ri - 0.25, ARBOLES[ol]["c"], LOBULOS[ol][1]), (aA - (0.9 if ci[0] < 0 else -0.9), 1.6 / Ri)])
         cupula(m, ci, rd, zi, 18, 5, hd, TAMBOR[k])
         lado = "B" if ci[0] < 0 else "C"
         for o in ("A", lado):  # carried by a limb from each of its two trunks, and by the living arch under it
@@ -679,8 +698,8 @@ def g_centro(m):
             rama(m, lim, [0.95 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
             for s_ in (-1, 1):
                 rama(m, [fin, fin + polar(Ri * 0.5, a + s_ * 1.3, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
-        escalera(m, civ + polar(Ri - 0.4, math.atan2(25 - ci[1], -ci[0]) - (0.9 if ci[0] < 0 else -0.9), zi), Vector((ci[0] * 0.6, 19.5, N3)), 2.4)
-    RA = 15.5  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
+        escalera(m, civ + polar(Ri - 0.4, math.atan2(25 - ci[1], -ci[0]) - (0.9 if ci[0] < 0 else -0.9), zi), Vector((-13.0 if ci[0] < 0 else 13.0, 28.5, N3)), 2.4)  # up to the high terrace, clear of its small domes
+    RA = R_ALTO  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
     ca = ARBOLES["A"]["c"]
     losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.6, g=1.0, n=48, radios=10)
     barandal(m, ca, RA - 0.25, N3)
@@ -1110,10 +1129,49 @@ def par(salida, lamina, caja_px, ren, alto=760):
     bpy.data.images.remove(im)
 
 
-def escribir_grupos(ruta):
+def pisos_plano():
+    """Every deck one walks on: its name, centre, radius, height and the radius of the well at its middle."""
+    out = []
+    for k, A in ARBOLES.items():
+        for i, (z, R) in enumerate(zip((N0, N1), LOBULOS[k])):
+            out.append((f"arbol{k}-n{i}", *A["c"], R, z, perfil(A["r"], z) + 0.7))
+    out += [("salon-n0", *SALON, R_SALON0, N0, HUECO_SALON), ("salon-n1", *SALON, R_SALON1, N1, HUECO_SALON)]
+    for k in ("centroO", "centroE", "B", "C"):
+        ci, Ri, _, zi, _ = INVERNADEROS[k]
+        out.append((f"invernadero-{k}", *ci, Ri, zi, 0.0))
+    out.append(("alto-A", *ARBOLES["A"]["c"], R_ALTO, N3, perfil(ARBOLES["A"]["r"], N3) + 0.6))
+    (mx, my), Rm0, Rm1 = MIRADOR
+    return out + [("mirador-n0", mx, my, Rm0, N0, 2.1), ("mirador-n1", mx, my, Rm1, N1, 2.1)]
+
+
+BLANDO.update({MANZANO, CIAN})  # leaves and strips of light: nothing one bumps into (the water is: the lake is not waded)
+R_SUELO = 62  # the ground the plan reads round the building's middle: its roots, rocks and lake
+
+
+def escribir_grupos(ruta, mallas):
+    """The model's groups and where one walks: the decks with what stands on each between knee and head (read off the
+    mesh), the bridges, the winding stairs under the hall, the flights of steps, and what is solid on the ground."""
     num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
+    P = puntos_de(mallas, N3 + 2, [(z + 0.5, z + 1.6) for z in (0.0, N0, N1, N2, N3)])
     L = ["// Generado por tools/blender/sab006.py al exportar el modelo: no se edita a mano. Metros del plano del modelo (x al este,",
-         "// y al norte; el frente, al sur).", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_SAB006 = ["]
+         "// y al norte; el frente, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
+         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "export const PLANO_SAB006 = {", f"  celda: {CELDA},", "  pisos: ["]
+    for k, x, y, R, z, ri in pisos_plano():
+        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r: {num(R)}, z: {num(z)}, hueco: {num(ri)}, ocupado: "{ocupado(P, x, y, R, z, CELDA)}" }},')
+    L += ["  ],", "  puentes: ["]
+    for p, q, ancho, flecha in PUENTES:
+        L.append(f"    {{ p: [{num(*p)}], q: [{num(*q)}], ancho: {num(ancho)}, cae: {num(-flecha)} }},")
+    L += ["  ],", "  caracoles: ["]
+    for i, (x, y, r0, r1, z0, z1, v, fin) in enumerate(CARACOLES):
+        L.append(f'    {{ id: "caracol-{i}", bx: {num(x)}, by: {num(y)}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0)}, z1: {num(z1)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
+    L += ["  ],", "  sendas: ["]
+    for i, (p, q, ancho) in enumerate(SENDAS):
+        L.append(f'    {{ id: "escalera-{i}", ancho: {num(ancho)}, pts: [[{num(*p)}], [{num(*q)}]] }},')
+    L += ["  ],", f'  suelo: {{ r: {R_SUELO}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, R_SUELO, 0, 0.5)}" }},', "  troncos: ["]
+    for k, A in ARBOLES.items():
+        L.append(f"    [{num(*A['c'], A['r'] * 2.4)}], // {k}")
+    L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_SAB006 = ["]
+    print("PLANO", len(P), "puntos;", len(PUENTES), "puentes,", len(CARACOLES), "caracoles,", len(SENDAS), "escaleras", flush=True)
     for g, (_, c) in GRUPOS.items():
         L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
     L += ["] as const;", ""]
@@ -1128,7 +1186,7 @@ if __name__ == "__main__":
         mallas = {g: levantar(g) for g in GRUPOS}
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
-        escribir_grupos(resto[1])
+        escribir_grupos(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)
         fotos = escribir_glb(resto[0], lejos, cerca)

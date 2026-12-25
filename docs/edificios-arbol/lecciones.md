@@ -253,3 +253,12 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   contorno, un corazón oscuro y los tallos pasando por encima y por debajo (radio ± 16 %), se ve la trenza desde lejos.
 - **Dentro de una función que es un cierre, no reusar el nombre de la variable capturada** (`k` del árbol): Python la
   hace local en toda la función y falla más arriba, lejos del cambio.
+- **Andarlo es revisarlo**: una prueba que anda el plano a pasos de 15 cm desde la puerta del suelo y exige llegar a cada
+  terraza y a cada puerta de sala encuentra lo que ninguna vista enseña (una pieza dibujada en el origen por faltarle su
+  `m.con`, una pasarela que atraviesa una cúpula, un barandal sin hueco). A pasos de 30 cm se cuela por los barandales.
+- **Terrazas que se solapan**: en el arco de una que queda dentro de la otra no va barandal (`lente`), o se cierran el paso
+  entre sí aunque estén al mismo nivel.
+- **Un caracol y su hueco**: el juego da el caracol hasta su radio más 20 cm y la terraza desde el radio del hueco; si
+  entre los dos queda aire, es pared. Y cada tramo necesita su hueco en el barandal donde llega y donde empieza el siguiente.
+- **Los asientos fuera de los obstáculos de una sala**: con los respaldos, las mesas de un comedor no dejan paso; se
+  quitan al leer los muebles (no del modelo).

@@ -2,7 +2,7 @@ import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-ob
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
 import { SALAS_SAB002 } from "../data/sab002-salas";
-import { SALAS_SAB006 } from "../data/sab006-salas";
+import { CELDA_SALAS_SAB006, SALAS_SAB006 } from "../data/sab006-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_ESCUELA } from "./escuela";
@@ -321,7 +321,7 @@ export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map((
 
 // ── SAB-006, the Centro de Alimentación (Berón 2026-12-25; tools/blender/sab006_salas.py): its eleven round rooms, each a
 // scene apart after its own sheet (S03-C … S08-A), a living trunk (or the kitchen's column) at the middle of each. The way
-// in is the door at its south side.
+// in is the door at its south side; its furniture, the cells its script reads off the model between knee and head.
 const SAB006: Record<string, string> = {
   escuela: "Los puestos de cocina de los aprendices alrededor del árbol, bajo los arcos dorados",
   preparacion: "Islas de lavado y corte, cubetas de verdura y fregaderos",
@@ -336,7 +336,18 @@ const SAB006: Record<string, string> = {
   cocina: "La gran columna dorada, tres islas y los fogones bajo las campanas, de noche",
 };
 export const EDIFICIO_SAB006 = "SAB-006 · Centro de Alimentación";
-export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina }) => ({
+/** A room's cells of furniture (bits, row by row from its south-west corner) as circles of its plan. */
+const celdasSab006 = (ocupado: string, r: number): Obstaculo[] => {
+  const n = Math.ceil((2 * r) / CELDA_SALAS_SAB006);
+  const b = Uint8Array.from(atob(ocupado), (c) => c.charCodeAt(0));
+  const out: Obstaculo[] = [];
+  for (let k = 0; k < n * n; k++) {
+    if (((b[k >> 3]! >> (7 - (k & 7))) & 1) === 0) continue;
+    out.push({ x: ((k % n) + 0.5) * CELDA_SALAS_SAB006 - r, y: (Math.floor(k / n) + 0.5) * CELDA_SALAS_SAB006 - r, r: CELDA_SALAS_SAB006 * 0.7 });
+  }
+  return out;
+};
+export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, ocupado }) => ({
   id: `sab-006:${id}`,
   edificio: EDIFICIO_SAB006,
   nombre,
@@ -344,10 +355,10 @@ export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map((
   lamina: `SAB-006 ${lamina}`,
   glb: `sab-006-${id}`,
   forma: { tipo: "redonda", r },
-  obstaculos: [{ x: 0, y: 0, r: medio }],
+  obstaculos: [{ x: 0, y: 0, r: medio }, ...celdasSab006(ocupado, r)],
   alto,
   cupula,
-  llegada: { x: 0, y: -(r - 2.2), mira: { x: 0, y: 0 } },
+  llegada: { x: llegada[0], y: llegada[1], mira: { x: 0, y: 0 } },
 }));
 
 export const SALAS_INTERIORES: readonly SalaInterior[] = [...SALAS_RESIDENCIAS, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];

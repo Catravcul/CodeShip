@@ -77,11 +77,14 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
 - En su claro del sector G3 (2050, −1250), mirando al sur, a 2,8 km de SAB-002: nunca hay dos exteriores pesados cerca
   (Berón: «siendo que los edificios son tan pesados se colocan separados entre sí»). Su exterior (5,7 MB el de lejos) se
   trae al acercarse a menos de 1 500 m; antes se ve su bulto: tres manzanos y la manzana roja.
-- **Puerta** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo (el aro naranja). Abre el comedor
-  comunitario; las otras diez salas, desde el Mapa («Interiores», donde cada sala lleva delante su edificio).
-- **Falta su plano de pisar**: el modelo no trae aún las terrazas como suelo (SAB-002 anda con el plano de la escuela).
-  Hoy solo son pared sus tres troncos (`TRONCOS_SAB006`); su lago de rocas se atraviesa andando. Cuando su hilo exporte
-  el plano, se pone en `EDIFICIOS_SABANA` y cada sala tendrá su puerta en su terraza.
+- **Puertas** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo (el aro naranja), abre el comedor
+  comunitario; y cada una de las once salas tiene la suya en su terraza, alrededor de lo que la guarda (el pabellón del
+  tronco, el tronco en una terraza abierta o la cúpula de su invernadero). También desde el Mapa («Interiores»).
+- **Se anda por él** (`PLANO_SAB006`, el plano que escribe `tools/blender/sab006.py` leyendo la malla): el caracol sube
+  del suelo a N0 y otro de N0 a N1; de terraza en terraza por las pasarelas y por donde se solapan; de N1 a los
+  invernaderos y a la terraza alta por sus escaleras. Los barandales, las mesas y las cúpulas paran, y en el suelo las
+  raíces, las rocas y el lago (no se vadea). Los tres troncos (`TRONCOS_SAB006`) siguen siendo pared.
+  `edificios.test.ts` lo anda a pasos de 15 cm desde la puerta del suelo y llega a todas las terrazas y puertas.
 
 ## Rocas, orillas mojadas y sombras de nube (tercera tanda)
 

@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 20 vueltas)
+## Exterior (`tools/blender/sab006.py`, 22 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -46,10 +46,11 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 ### Aún difiere
 
 - Los troncos ya son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
-  corazón oscuro en los rombos) y las raíces salen altas y bajan en arco; las de la lámina son más finas, más numerosas y
-  con más musgo.
+  corazón oscuro en los rombos) y las raíces bajan en campana (empinadas junto al tronco, tendidas sobre el suelo); las de
+  la lámina son más finas, más numerosas y con más musgo.
 - La membrana ya tiene costillas desiguales con horquillas y venas de través, piel nacarada con celdas irregulares (una
-  textura) y el borde alto festoneado; la de la lámina es más plana, con las alas más tendidas hacia los lados.
+  textura), el borde alto festoneado y, desde la vuelta 21, el perfil de ala de gaviota de la frontal (baja en medio, las
+  puntas arriba); la de la lámina tiene las alas más estrechas y deja ver las cúpulas de detrás.
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
 - El lago: sin las cascadas pequeñas del borde ni tantos nenúfares.
@@ -123,6 +124,21 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Invernadero: las hojas de la lámina son mayores.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
 
+## Por dónde se anda (la sabana nueva, sector G3)
+
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 15 terrazas
+con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
+caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
+invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
+de un nivel se solapan no hay barandal (`lente`). `sab006_salas.py` escribe en `sab006-salas.ts` dónde está cada sala
+en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alrededor, en su terraza), sus muebles como
+celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
+
+Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
+a las 15 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
+N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.
@@ -132,6 +148,6 @@ La variable de entorno `SAB006` dice dónde está la copia del paquete (sus lám
 | --- | --- |
 | Comparar el exterior | `$BL --python sab006.py -- vistas <carpeta> [hero,frontal,…]` (7 vistas, unos 2 min) |
 | Comparar una sala | `$BL --python sab006_salas.py -- vistas <carpeta> <sala> [planta,A,B,C,D,iso1,iso2,techo,suelo]` (2 o 3 min) |
-| Exportar el exterior | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
-| Exportar las salas | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
+| Exportar el exterior y su plano de pisar | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
+| Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
 | Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |

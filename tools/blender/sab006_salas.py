@@ -1589,6 +1589,9 @@ def almacen(m):
 MADERA, TELA = (0.93, 0.74, 0.46), (0.9, 0.84, 0.74)
 
 
+SIN_ASIENTOS = False  # building a room's plan of obstacles: stools and chairs are left out (one walks between the tables)
+
+
 def taburete(m, x, y, z=0.0, e=1.0):
     """A stout wooden stool."""
     cilindro(m, (x, y, z), 0.2 * e, 0.4, COLOR, (0.86, 0.6, 0.3), 8)
@@ -1607,6 +1610,8 @@ def mesa_redonda(m, c, r=1.0, n=5):
     for i in range(n):
         b = TAU * (i + 0.5) / n
         taburete(m, cx + (r + 0.42) * math.cos(b), cy + (r + 0.42) * math.sin(b), 0.0, 1.0 + 0.25 * (r - 1.0))
+        if SIN_ASIENTOS:
+            continue
         e = 1.0 + 0.25 * (r - 1.0)  # S07-A seats them on chairs: a back to each, away from the table
         with m.con(giro(b, polar(r + 0.42 + 0.21 * e, b))):
             bloque(m, (cx * math.cos(b) + cy * math.sin(b), cy * math.cos(b) - cx * math.sin(b), 0.62 * e), (0.06 * e, 0.4 * e, 0.5 * e), COLOR, (0.86, 0.6, 0.3))
@@ -2105,19 +2110,63 @@ def vista_sala(sala, v, salida):
     print("VISTA", sala, v, flush=True)
 
 
+CELDA_SALA = 0.3  # the side of a cell of a room's own plan of obstacles
+OBSTACULOS = {}  # room: (its cells with something solid between knee and head, as bits; where one arrives, clear of it all)
+
+
+def en_edificio():
+    """Where each room is in the building (sab006.py's own measures) and the radius of what holds it there, seen from its
+    deck: the pavilion round the trunk, the trunk itself on an open terrace, or its glass dome. Its door is offered round it."""
+    arbol = lambda k, i: (*ARBOLES[k]["c"], (N0, N1)[i], LOBULOS[k][0] * 0.56 if i == 0 else perfil(ARBOLES[k]["r"], N1) + 0.7)
+    cupula_ = lambda k: (*INVERNADEROS[k][0], INVERNADEROS[k][3], INVERNADEROS[k][2])
+    return {"comedor": arbol("B", 0), "distribucion": arbol("C", 0), "almacen": arbol("A", 0), "escuela": arbol("B", 1), "preparacion": arbol("C", 1), "cocina": arbol("A", 1),
+            "procesamiento": cupula_("centroO"), "conservacion": cupula_("centroE"), "laboratorio": cupula_("B"), "camara": cupula_("C"), "invernadero": cupula_("altoO")}
+
+
+def obstaculos_de(sala):
+    """What stands in a room between knee and head, as cells of its plan (bits, as a building's decks), and the clear spot
+    nearest to its south door where one arrives (0,8 m from anything)."""
+    import base64
+    global SIN_ASIENTOS
+    SIN_ASIENTOS = True  # the seats do not stop her: with them the dining hall's tables leave no way through
+    m = construir(sala)
+    SIN_ASIENTOS = False
+    pts = puntos_de([m], techo=3)
+    pts = pts[(pts[:, 2] > 0.55) & (pts[:, 2] < 1.55) & (np.hypot(pts[:, 0], pts[:, 1]) < RS - 0.35)]
+    n = math.ceil(2 * RS / CELDA_SALA)
+    i, j = np.floor((pts[:, 0] + RS) / CELDA_SALA).astype(int), np.floor((pts[:, 1] + RS) / CELDA_SALA).astype(int)
+    g = np.zeros((n, n), np.uint8)
+    g[j, i] = 1
+    lx, ly = 0.0, -(RS - 1.5)  # by the south door, clear of the first table (live: at 2.2 the dining hall's filled her view)
+    libre = lambda x, y: math.hypot(x, y) < RS - 1.4 and (not len(pts) or float(np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y))) > 0.8)
+    for r in np.arange(0.0, 6.0, 0.25):
+        cand = [(lx + r * math.cos(TAU * q / 24), ly + r * math.sin(TAU * q / 24)) for q in range(24 if r else 1)]
+        cand = [c for c in cand if libre(*c)]
+        if cand:
+            lx, ly = min(cand, key=lambda c: abs(c[0]))
+            break
+    OBSTACULOS[sala] = (base64.b64encode(np.packbits(g.ravel()).tobytes()).decode(), round(float(lx), 2), round(float(ly), 2))
+    print("OBST", sala, int(g.sum()), "celdas; llegada", OBSTACULOS[sala][1:], flush=True)
+
+
 def escribir_salas(ruta):
     """The rooms' data for the game: each one's middle and floor in the building's plan (by levels, sheet S11-K: N0 the
     dining halls and the store, N1 the kitchens and the school, the greenhouses' decks the works and the cold, the high
     terrace the greenhouse), its radius and height, what stands at its middle."""
+    sitios = en_edificio()
     L = ["// Generado por tools/blender/sab006_salas.py al exportar: no se edita a mano. Las salas de SAB-006, cada una un modelo",
          "// aparte (public/modelos/sab-006-<id>.glb.gz): su medio y su suelo en el plano del edificio (por niveles, lámina S11-K),",
-         "// su radio y su alto (m), si la cubre una cúpula de cristal y el radio de lo que ocupa su medio (el árbol o la columna).",
+         "// su radio y su alto (m), si la cubre una cúpula de cristal y el radio de lo que ocupa su medio (el árbol o la columna);",
+         "// `fuera`, el radio de lo que la guarda vista desde su terraza (su puerta se ofrece alrededor); `llegada`, el sitio libre junto",
+         "// a su puerta del sur; `ocupado`, las celdas de su planta con algo sólido entre la rodilla y la cabeza, en bits (base64).",
+         f"export const CELDA_SALAS_SAB006 = {CELDA_SALA};",
          "export const SALAS_SAB006 = ["]
     for k, S in SALAS.items():
-        bx, by, z = S["sitio"]
+        bx, by, z, fuera = sitios[k]
+        oc, lx, ly = OBSTACULOS[k]
         alto = S.get("altos", ALTOS)[2] + 0.3 + (4.6 if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
-        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
-                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}" }},')
+        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
+                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], ocupado: "{oc}" }},')
     L.append("] as const;")
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L) + "\n")
@@ -2138,5 +2187,7 @@ if __name__ == "__main__":
             limpiar()
             m, f = construir(sala), fondo(sala)
             print("SALA", sala, m.tris(0), f.tris(1), flush=True)
+            obstaculos_de(sala)
             escribir_glb(os.path.join(resto[0], f"sab-006-{sala}.glb.gz"), [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))])
-        escribir_salas(resto[1])
+        if len(OBSTACULOS) == len(SALAS):  # only with every room built: the file holds them all
+            escribir_salas(resto[1])

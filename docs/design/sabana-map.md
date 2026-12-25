@@ -156,8 +156,11 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 | FAU-009 | Rinoceronte negro | El matorral de la charca del sureste (G7): la madre con su cría; el macho, solo, más al norte |
 | FAU-010 | Búfalo cafre | La hierba alta del suroeste del lago (D6) |
 | FAU-011 | Guepardo | El llano abierto del sureste (E7) |
+| FAU-012 | Leopardo africano | El kopje del este (F6): la hembra con dos cachorros al pie de las rocas; el macho, solo, en el arbolado del noroeste |
 | FAU-013 | Gacela de Thomson | La hierba corta del sur (D7) |
+| FAU-014 | Babuino oliva | El risco del norte (E1), el kopje más alto: una tropa de ocho, dos machos con melena, tres hembras, dos jóvenes y una cría |
 | FAU-020 | Facóquero común | Las madrigueras de la charca del oeste (B5): dos hembras con tres crías; el macho, aparte |
+| FAU-021 | Licaón | La madriguera del llano del norte (E2): la pareja dominante, tres adultos y tres cachorros |
 | FAU-022 | Avestruz masái | El llano abierto del oeste (C4): el macho, negro, con dos hembras pardas y tres pollos |
 
 - Las familias son las de la sabana recreada (`lengai/domain/hogares.ts`), nunca copias; los cocodrilos llevan la suya.
@@ -187,9 +190,32 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
     también visten los pollos. Un hábitat puede dar la figura de cada miembro (`miembros[].figura`).
   - El Mapa deja a Doménica más lejos de lo que cada uno avisa (el rinoceronte, a 110 m: avisa a 30 m de su tamaño,
     que en el juego, con los animales al doble, son 72).
-- **Faltan** (sin ficha en la librería de morfología): leopardos (012), babuinos (014), aves (015), reptiles (016),
-  insectos (017), fauna acuática (018), anfibios (019) y licaones (021). La guarda de fauna no deja poner un animal sin
-  forma ni conducta.
+- **Leopardo, licaón y babuino** (sexta tanda; `fauna/data/morfologia/sabana-map-2.ts` y
+  `conductas-sabana-map-2.ts`, con Wikipedia y Animal Diversity Web como fuentes): el leopardo africano (rosetas, cola
+  larga blanca por debajo), el licaón (cada costado con sus manchas, orejas enormes) y el babuino oliva, con dos
+  figuras (`babuino`, el macho con melena y colmillos, y `babuino-hembra`, que visten también jóvenes y crías).
+  - **Dónde viven**: el leopardo y los babuinos, al pie de un kopje cada uno (rocas donde esconder cachorros y donde
+    dormir; los dos suben a ellas, como los leones al suyo); los licaones, en el llano más abierto y seco que queda a
+    más de 1,5 km de los leones, que los matan, y de las hienas, que les quitan las presas (lo vigila
+    `habitats.test.ts`; la esquina noreste, la primera idea, es el pie arbolado de la cordillera).
+  - **Cómo la tratan**: el leopardo y el licaón se apartan de la gente; avisan (y cargan si no se aleja) solo junto a
+    sus crías. De los ataques del licaón no hablan Wikipedia ni Animal Diversity Web: el trato sale de IFAW y de
+    National Geographic (raros; de un animal acorralado o que defiende su madriguera). El babuino no es tímido: la
+    deja acercarse, avisa con un bostezo que enseña los colmillos y muerde si lo agobia.
+  - **Las madres defienden a sus crías**: hasta esta tanda ninguna lo hacía en esta sabana, porque no se le decía al
+    motor de tratos quién tenía crías cerca (`sabana-fauna.ts`, `CRIAS_M`: una cría de su grupo a menos de 60 m,
+    como en el santuario 1). Vale para todas: la leona, la facóquera, la rinoceronte, el avestruz. El Mapa la deja
+    fuera de su aviso: a las familias de la sabana recreada, que allí no defienden a nadie, hubo que alejarla
+    (`vistaM` propio en `habitats.ts`: leones 130 m, elefantes 170, hipopótamos y búfalos 125, jirafas 115, hienas
+    65), y una prueba vigila que ninguna familia que avisa sin más la tenga dentro al llegar (`habitats.test.ts`). Para
+    verlos de cerca, «seguir» a uno: mientras lo sigue no la toman en cuenta.
+  - **El babuino se sienta en cuclillas** para comer y para dormir (`fauna/data/morfologia/cuclillas.ts`): el
+    sentado de los pequeños no le cabe, por sus piernas largas. Lo hace quien tiene piernas largas y juego de cadera
+    para ello; los giros salen de su esqueleto.
+  - **Falta el decorado de sus refugios**: la madriguera de los licaones (y las de los facóqueros) y la cueva de la
+    leoparda no se dibujan aún en la sabana; los kopjes sí están.
+- **Faltan** (sin ficha en la librería de morfología): aves (015), reptiles (016), insectos (017), fauna acuática (018)
+  y anfibios (019). La guarda de fauna no deja poner un animal sin forma ni conducta.
 
 ## Barrera
 
@@ -215,6 +241,9 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 
 5. **2026-12-25, quinta**: las tres primeras especies sin ficha (facóquero, rinoceronte negro y avestruz), con su
    familia en su hábitat, y el Centro de Alimentación (SAB-006) en su claro de G3, con su puerta y sus once salas.
+
+6. **2026-12-25, sexta**: leopardos, licaones y babuinos, con su familia en su hábitat; las madres de la sabana
+   defienden a sus crías.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

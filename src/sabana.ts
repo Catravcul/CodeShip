@@ -365,7 +365,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   function ponerJunto(x: number, z: number, r: number, conFauna = false): boolean {
     // A corner sector's centre is past the barrier: nearer the middle of the map, step by step, until a spot is found.
     for (let k = 1; k > 0.3; k -= 0.03)
-      for (const rr of [r, r * 0.6, r + 25, r + 60, r + 140])
+      // (By a family, never nearer than its safe distance.)
+      for (const rr of conFauna ? [r, r + 25, r + 60, r + 140] : [r, r * 0.6, r + 25, r + 60, r + 140])
         for (let i = 0; i < 16; i++) {
           // South of it first (she looks north at it, the sun behind her or at her side).
           const a = Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.39;

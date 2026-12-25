@@ -2,6 +2,7 @@ import { MODOS_ALIMENTACION, campana, faseComer, suave, type ModoAlimentacion, t
 import { ALIMENTACION } from "./alimentacion";
 import { comerSerpiente } from "./comer-serpiente";
 import { comerInvertebrado } from "./comer-invertebrados";
+import { cuclillas, type Cuclillas } from "./cuclillas";
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
 
 /**
@@ -100,8 +101,18 @@ function comerVertebrado(c: CtxComer): Comida[] {
   };
   // Los párpados: entornados mientras come, con su parpadeo.
   for (const h of m.esqueleto) if (h.rol === "parpado") escala[h.id] = [1, t % 3.7 > 3.55 ? 4.4 : 1.6, 1];
-  /** Sentado sobre las traseras (como la liebre al erguirse): las manos libres. */
-  const sentarse = (k2: number): void => {
+  /**
+   * Sentado sobre las traseras (como la liebre al erguirse): las manos libres. El de piernas largas que dobla del todo
+   * la cadera (el babuino) se sienta en cuclillas (`cuclillas.ts`): devuelve cómo, para poner sus brazos; si no, nada.
+   */
+  const sentarse = (k2: number): Cuclillas | undefined => {
+    const cuc = cuclillas(m.esqueleto, by, k2);
+    if (cuc) {
+      cuerpo.pitch = cuc.cuerpo.pitch;
+      cuerpo.y = cuc.cuerpo.y;
+      for (const [id, g] of Object.entries(cuc.giros)) put(id, [g, 0, 0]);
+      return cuc;
+    }
     const p = -0.85 * k2;
     const c0 = by.get("columna-0");
     const zPie = (c0?.en[2] ?? 0) - (c0?.tam[2] ?? 0) / 2 - (by.get("columna-1")?.tam[2] ?? 0) - (by.get("pelvis")?.tam[2] ?? 0) * 0.45;
@@ -112,6 +123,7 @@ function comerVertebrado(c: CtxComer): Comida[] {
       put(`tibia-v-${l}`, [-0.5 * k2, 0, 0]);
       put(`pie-${l}`, [0.85 * k2, 0, 0]);
     }
+    return undefined;
   };
 
   /** Dónde pisan sus pies de atrás, a lo largo del cuerpo (z, L): sobre ellos gira al inclinarse sin levantarlos. */
@@ -261,15 +273,20 @@ function comerVertebrado(c: CtxComer): Comida[] {
       return [{ ...enLaBoca(0.8, H * 0.3), rumbo: TAU * 0.4 * t }];
     }
     case "comer-con-manos": {
-      sentarse(1);
-      put("cuello", [0.5, 0, 0]);
-      put("craneo", [0.25, 0.1 * Math.sin(TAU * 0.4 * t), 0]);
+      const cuc = sentarse(1);
+      // (El que se yergue de más baja la cabeza otro tanto: mira lo que coge.)
+      put("cuello", [0.5 + 0.6 * (cuc?.erguido ?? 0), 0, 0]);
+      put("craneo", [0.25 + 0.4 * (cuc?.erguido ?? 0), 0.1 * Math.sin(TAU * 0.4 * t), 0]);
       // Una mano coge del suelo y la lleva a la boca; la otra apoya.
       const lleva = f.id === "coger" ? 0 : f.id === "llevar" ? s : 1;
-      // (x negativo adelanta la mano: la pata cuelga hacia −y.)
-      put("escapula-der", [0.3 - 1.2 * lleva, 0, 0]);
-      put("radio-cubito-der", [-0.2 - 0.7 * lleva, 0, 0]);
-      put("escapula-izq", [0.3, 0, 0]);
+      if (cuc) {
+        for (const [id, g] of Object.entries({ ...cuc.brazo("der", lleva), ...cuc.brazo("izq", 0) })) put(id, [g, 0, 0]);
+      } else {
+        // (x negativo adelanta la mano: la pata cuelga hacia −y.)
+        put("escapula-der", [0.3 - 1.2 * lleva, 0, 0]);
+        put("radio-cubito-der", [-0.2 - 0.7 * lleva, 0, 0]);
+        put("escapula-izq", [0.3, 0, 0]);
+      }
       if (f.id === "masticar") {
         muerde(0.3, 2);
         // Lo que no cabe se guarda en los abazones: se le hinchan las mejillas.

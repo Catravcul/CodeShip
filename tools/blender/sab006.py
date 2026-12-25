@@ -159,7 +159,7 @@ PUENTES, SENDAS, CARACOLES = [], [], []  # what the builders lay to walk on, for
 # Each greenhouse's centre, deck and dome, and its deck's height (the front view: two domes either side of the middle
 # trunk, their tops at 42 m; the hero view: the western one the greater, 16 m across)
 INVERNADEROS = {"centroO": ((-20, 10), 8.8, 7.0, N1, 4.8), "centroE": ((20, 10), 8.8, 7.0, N1, 4.8), "B": ((-20, -7), 8.2, 5.4, N2, 4.6), "C": ((20, -7), 8.2, 5.4, N2, 4.6),
-                "altoO": ((-12.0, 17.2), 9.0, 7.6, N3, 5.4), "altoE": ((10.4, 20.95), 7.0, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across on its own ring of deck; both, and that ring, clear of the back trunk, 5,1 m of it there)
+                "altoO": ((-12.0, 17.2), 9.0, 7.6, N3, 5.4), "altoE": ((10.95, 20.75), 6.3, 5.6, N3, 5.2)}  # (the hero view rules: the western one, 15 m across; each on its own ring of deck, which joins the high terrace; domes and rings clear of the back trunk, 5,1 m of it there)
 TAMBOR = {"centroO": 2.6, "centroE": 2.6, "altoO": 1.6}  # the great ones stand on a glazed drum (the rear view, the hero view)
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
@@ -726,16 +726,18 @@ def g_centro(m):
     RA = R_ALTO  # the high terrace round the back trunk, under its crown, and its two small greenhouses (the front and rear views)
     ca = ARBOLES["A"]["c"]
     losa(m, ca, RA, N3, hueco=perfil(ARBOLES["A"]["r"], N3) + 0.6, g=1.0, n=48, radios=10)
-    co, Ro = INVERNADEROS["altoO"][:2]  # the great dome's own ring of deck, joined to the terrace: no rail where they overlap
-    barandal(m, ca, RA - 0.25, N3, [lente(ca, RA - 0.25, co, Ro)])
+    # each dome's own ring of deck, joined to the terrace: no rail where they overlap
+    barandal(m, ca, RA - 0.25, N3, [lente(ca, RA - 0.25, *INVERNADEROS[k_][0:2]) for k_ in ("altoO", "altoE")])
     mensulas(m, "A", RA, N3, 6, 0.5)
-    losa(m, co, Ro, N3, g=0.9, n=44, radios=10)
-    barandal(m, co, Ro - 0.25, N3, [lente(co, Ro - 0.25, ca, RA)])
-    fin = Vector((*co, N3 - 1.4)).lerp(Vector((*ca, N3 - 1.4)), 0.2)  # a limb of the back trunk carries it
-    q = ea(N3 - 9.0) + polar(perfil(ARBOLES["A"]["r"], N3 - 9.0) * 0.7, hacia("A", co))
-    rama(m, bezier(q, q.lerp(fin, 0.55) + Z * 1.0, fin, 8), [0.9 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
-    for s_ in (-1, 1):
-        rama(m, [fin, fin + polar(Ro * 0.55, hacia("A", co) + s_ * 1.2, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
+    for k_ in ("altoO", "altoE"):
+        co, Ro = INVERNADEROS[k_][:2]
+        losa(m, co, Ro, N3, g=0.9, n=44 if k_ == "altoO" else 36, radios=10 if k_ == "altoO" else 8)
+        barandal(m, co, Ro - 0.25, N3, [lente(co, Ro - 0.25, ca, RA)])
+        fin = Vector((*co, N3 - 1.4)).lerp(Vector((*ca, N3 - 1.4)), 0.2)  # a limb of the back trunk carries it
+        q = ea(N3 - 9.0) + polar(perfil(ARBOLES["A"]["r"], N3 - 9.0) * 0.7, hacia("A", co))
+        rama(m, bezier(q, q.lerp(fin, 0.55) + Z * 1.0, fin, 8), [0.9 - 0.06 * j for j in range(9)], 8, FICUS, TRONCO)
+        for s_ in (-1, 1):
+            rama(m, [fin, fin + polar(Ro * 0.55, hacia("A", co) + s_ * 1.2, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
     for k in ("altoO", "altoE"):
         ci, Ri, rd, zi, hd = INVERNADEROS[k]
         cupula(m, ci, rd, zi, 18 if k in TAMBOR else 14, 5 if k in TAMBOR else 4, hd, TAMBOR.get(k, 0.0))
@@ -1185,7 +1187,8 @@ def pisos_plano():
         ci, Ri, _, zi, _ = INVERNADEROS[k]
         out.append((f"invernadero-{k}", *ci, Ri, zi, 0.0))
     out.append(("alto-A", *ARBOLES["A"]["c"], R_ALTO, N3, perfil(ARBOLES["A"]["r"], N3) + 0.6))
-    out.append(("invernadero-altoO", *INVERNADEROS["altoO"][0], INVERNADEROS["altoO"][1], N3, 0.0))
+    for k in ("altoO", "altoE"):
+        out.append((f"invernadero-{k}", *INVERNADEROS[k][0], INVERNADEROS[k][1], N3, 0.0))
     (mx, my), Rm0, Rm1 = MIRADOR
     return out + [("mirador-n0", mx, my, Rm0, N0, 2.1), ("mirador-n1", mx, my, Rm1, N1, 2.1)]
 

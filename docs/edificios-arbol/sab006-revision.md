@@ -71,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 14 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 15 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -120,6 +120,11 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 - Los pilares (vuelta 13) son finos, de 0,4 m, sobre un pie en campana, como en los alzados; el brote verde de la
   horquilla es aquí un ramo de hiedra.
+- Vanos (vuelta 15, según los alzados de S07-A, los más claros): las dos ramas de cada arco nacen de dentro del tronco,
+  como una horquilla, y no apoyadas en él; el ventanal lleva un travesaño a media altura, dos ramas que salen del centro
+  del alféizar y se abren hasta el arco, y un poste bajo el travesaño a cada cuarto; en la horquilla, un brote mayor
+  con su fruto verde. En el comedor la lámina pone el alféizar más bajo (0,4 m) que en las demás salas; aquí va a 0,8 m
+  en todas.
 - El cristal de los vanos es más azul y menos espejo (vuelta 13); el de las láminas lleva además reflejos pintados.
 - Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
   veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y

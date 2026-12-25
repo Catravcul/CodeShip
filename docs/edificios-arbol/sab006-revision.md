@@ -71,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 16 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 17 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -128,6 +128,11 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
   comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
   dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 17: las islas de la cocina nocturna son las de su planta (una larga de 116° tras la columna y dos de 70°
+  delante, de 2,1 m de fondo, con los extremos romos, banda de oro y bandejas anchas de comida) y su columna, de oro más
+  claro con las estrías brillantes; las islas de preparación llevan también los extremos romos (`isla(..., redonda=True)`).
+  En procesamiento, la barandilla de acero alrededor del árbol y las campanas de las marmitas en cono claro. En el
+  comedor, la base de madera de los sofás asoma bajo el cojín y los dispensadores de los lados son anchos.
 - El cristal de los vanos es más azul y menos espejo (vuelta 13); el de las láminas lleva además reflejos pintados.
 - Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
   veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
@@ -198,6 +203,8 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 
 ## Lo que encontró el revisor en la sexta tanda (corregido en la séptima) y la comprobación de choques
 
+La exportación se para si `choques` no da cero (lo añadió la revisión de la séptima tanda).
+
 El anillo de la cúpula pequeña del este quedaba encima de la escalera recta que subía del invernadero del este a la
 terraza alta: se subía sin altura libre, atravesando vigas y cristal. Era la tercera tanda seguida en la que mover una
 cúpula creaba un choque, porque las vistas no los enseñan y el plano de pisar no mira la altura libre. Desde la vuelta
@@ -224,6 +231,10 @@ La primera vez dio 13 avisos, varios de antes. Lo que se cambió:
 
 La cúpula pequeña del este queda medio tapada por la copa del árbol C vista desde delante: la lámina principal tampoco
 la enseña por ese lado (se ve en las vistas frontal y posterior).
+
+## Lo que encontró el revisor en la octava tanda (por arreglar en la siguiente)
+
+- Cocina y preparación (`sab006_salas.py`, islas con `redonda=True`): cada extremo romo es un cilindro entero centrado en el final de la isla, así que su mitad queda dentro del cuerpo, y la tapa de mármol (z = h) y la franja de oro (z = h − 0,02) caen en el mismo plano que las del cuerpo, con otras UV: pueden parpadear al pasar la cámara. Dibujar solo el medio disco de fuera, o bajar unos milímetros esas tapas.
 
 ## Órdenes
 

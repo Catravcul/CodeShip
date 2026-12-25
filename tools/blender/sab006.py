@@ -579,6 +579,8 @@ def g_arbol(k):
             cae = m.rng.uniform(0.45, 0.75)
             if k == "A" and math.sin(a) < -0.2:  # (the hero view: the back tree's crown stays clear of the great dome before it)
                 cae = -0.2
+            if k != "A" and math.sin(a) < 0.3:  # (the hero view: the front trees' crowns stand clear of their upper deck, the limbs showing under them)
+                cae = -0.15
             o = Vector((math.cos(a) * rx * 0.86, math.sin(a) * ry * 0.86, -rz * cae))
             copa6(m, cc + o, (rx * 0.3, ry * 0.3, rz * 0.6), A["hojas"] // 12, 4.0, (0.74, 0.88, 0.56), 0.1)
         m.rng.setstate(dados)

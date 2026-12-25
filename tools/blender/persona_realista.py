@@ -3123,8 +3123,9 @@ def build_shawl(body, W, co, bvh, P):
         color_material(obj, f"chal-franja{si}", col_, h.get("rough", 0.95))
         for pi_, pol in enumerate(me.polygons):
             tj = (pi_ % (m - 1) + 0.5) / (m - 1)
-            if len(zig) > 1:                                       # a chevron: the band rises and falls every eight columns
-                tj += zig[1] * (abs((pi_ // (m - 1)) % 8 - 4) / 4.0 - 0.5)
+            if len(zig) > 1:                                       # a chevron: the band rises and falls every eight columns (or zig[2])
+                per_ = zig[2] if len(zig) > 2 else 8
+                tj += zig[1] * (abs((pi_ // (m - 1)) % per_ - per_ / 2) / (per_ / 2.0) - 0.5)
             if t0 <= tj < t1 and not (zig and zig[0] and (pi_ // (m - 1)) % 2):
                 pol.material_index = si + 1
     so = obj.modifiers.new("grosor", "SOLIDIFY")
@@ -3726,6 +3727,18 @@ def build_charms(co, W, P):
                 for lay in range(3):
                     f += [(1 + lay * m_ + q, 1 + (lay + 1) * m_ + q, 1 + (lay + 1) * m_ + (q + 1) % m_, 1 + lay * m_ + (q + 1) % m_) for q in range(m_)]
                 f += [(len(v) - 1, 1 + 3 * m_ + (q + 1) % m_, 1 + 3 * m_ + q) for q in range(m_)]
+                if P.get("discoSol"):                            # a sun in relief on the coin: a boss and eight rays
+                    up_ = Vector((0, 0, 1))
+                    for q in range(8):
+                        a = q * math.pi / 4
+                        d_, t_ = u_ * math.cos(a) + up_ * math.sin(a), up_ * math.cos(a) - u_ * math.sin(a)
+                        b_ = len(v)
+                        v += [c + d_ * size * 0.30 + t_ * size * 0.075 + n_ * 0.0010, c + d_ * size * 0.30 - t_ * size * 0.075 + n_ * 0.0010,
+                              c + d_ * size * 0.66 + n_ * 0.0010, c + d_ * size * 0.42 + n_ * 0.0032]
+                        f += [(b_, b_ + 1, b_ + 3), (b_ + 1, b_ + 2, b_ + 3), (b_ + 2, b_, b_ + 3), (b_ + 3, b_ + 1, b_), (b_ + 3, b_ + 2, b_ + 1), (b_ + 3, b_, b_ + 2)]
+                    b_ = len(v)
+                    v += [c + (u_ * math.cos(q * math.pi / 4) + up_ * math.sin(q * math.pi / 4)) * size * 0.21 + n_ * 0.0010 for q in range(8)] + [c + n_ * 0.0036]
+                    f += [(b_ + q, b_ + (q + 1) % 8, b_ + 8) for q in range(8)] + [(b_ + 8, b_ + (q + 1) % 8, b_ + q) for q in range(8)]
             elif kind == "sol":                                  # a small sun or daisy, facing out and front
                 n_ = Vector((sx * 0.5, -0.85, 0)).normalized()
                 u_ = n_.cross(Vector((0, 0, 1))).normalized()
@@ -5744,7 +5757,7 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a maroon woven shawl-jacket over a cream top, a layered brown skirt, tall brown boots
                      tee=dict(color=0xe6dcc4, rough=0.90, neckFront=1.385, neckBack=1.500, hem=1.075, ease=0.006, slope=0.08, sleeveEase=0.25),   # (a cream crop top)
-                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x7a3426, hem=1.05, point=0.32, open=0.42, fringe=0.060, stripes=[(0.30, 0.37, 0x24484a, False, 0.14), (0.42, 0.47, 0xd8c8a8, False, 0.14), (0.52, 0.62, 0x24484a, False, 0.14), (0.66, 0.71, 0xd8c8a8, False, 0.14), (0.78, 0.86, 0x24484a, True), (0.92, 1.01, 0xd8c8a8)]), boots=dict(color=0x4e3422, sole=0x2c1e14, top=0.440, soleH=0.034),
+                     shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x7a3426, hem=1.05, point=0.32, open=0.42, fringe=0.060, stripes=[(0.30, 0.37, 0x2a3450, False, 0.20, 16), (0.42, 0.47, 0xd8c8a8, False, 0.20, 16), (0.52, 0.62, 0x2a3450, False, 0.20, 16), (0.66, 0.71, 0xd8c8a8, False, 0.20, 16), (0.78, 0.86, 0x2a3450, False, 0.16, 16), (0.92, 1.01, 0xd8c8a8)]), boots=dict(color=0x4e3422, sole=0x2c1e14, top=0.440, soleH=0.034),
                      bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a), dict(at=(0.0, -0.053, 1.388), R=0.148, r=0.0040, color=0x2a8a8a, axis=(0, -0.66, 1), kx=0.55), dict(at=(0.0, -0.042, 1.416), R=0.124, r=0.0040, color=0xd8c8a8, axis=(0, -0.48, 1), kx=0.60), dict(at=(0.0, -0.194, 1.280), R=0.022, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45), dict(at=(0.0, -0.010, 1.052), R=0.166, r=0.009, color=0x5a3c26, ky=0.90, kz=1.6, joint="Hips"), dict(at=(0.0, -0.010, 1.022), R=0.172, r=0.008, color=0x7a4a2c, ky=0.90, kz=1.5, axis=(0.14, 0, 1), joint="Hips"), dict(at=(0.0, -0.170, 1.038), R=0.021, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45, joint="Hips"), dict(at=(0.100, 0.015, 0.405), R=0.068, r=0.017, color=0x8a6a4a, ky=1.12, kz=1.3, joint="ShinLeft"), dict(at=(0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinLeft"), dict(at=(0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(-0.100, 0.015, 0.405), R=0.068, r=0.017, color=0x8a6a4a, ky=1.12, kz=1.3, joint="ShinRight"), dict(at=(-0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinRight"), dict(at=(-0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinRight"), dict(at=(-0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinRight")],
         bracelets=[("Left", "miton", 0.150, 0xa89070), ("Right", "miton", 0.150, 0xa89070), ("Left", "miton", 0.235, 0x6a4a34), ("Right", "miton", 0.235, 0x6a4a34), ("Left", "banda", 0.030, 0x5a3c26), ("Left", "cuentas", 0.046, 0x8a7440), ("Right", "banda", 0.030, 0x5a3c26), ("Right", "cuentas", 0.046, 0x8a7440)],
                      # feathers hanging from the hair at her right temple
@@ -5792,7 +5805,7 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0008), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
-    "nevaeh": dict(base="mujer", src="magnate2.jpg (lámina dibujada)", armX=0.23, robust=-0.012, waistIn=0.15, hipsOut=0.11, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0x6a4530, eyes=0x4a2e1a, eyeTex=True, bracelets=[("Left", "aro", 0.060, 0xc9a23e), ("Right", "aro", 0.060, 0xc9a23e), ("Left", "banda", 0.030, 0xc9a23e), ("Left", "aro", 0.046, 0xc9a23e), ("Right", "banda", 0.030, 0xc9a23e), ("Right", "aro", 0.046, 0xc9a23e)], eyeScale=1.15, eyeBack=0.0004, lidsOver=True,
+    "nevaeh": dict(base="mujer", src="magnate2.jpg (lámina dibujada)", armX=0.23, robust=-0.012, discoSol=True, waistIn=0.15, hipsOut=0.11, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0x6a4530, eyes=0x4a2e1a, eyeTex=True, bracelets=[("Left", "aro", 0.060, 0xc9a23e), ("Right", "aro", 0.060, 0xc9a23e), ("Left", "banda", 0.030, 0xc9a23e), ("Left", "aro", 0.046, 0xc9a23e), ("Right", "banda", 0.030, 0xc9a23e), ("Right", "aro", 0.046, 0xc9a23e)], eyeScale=1.15, eyeBack=0.0004, lidsOver=True,
                      lowerFace=0.0015, gazeUp=4.0, smile=0.38, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0072, lipLo=0.0100, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x0e0c12, browArch=0.45, browPeak=1.2, browY=0.0240, browInner=0.0, browThick=0.0036, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0020, browNoise=0.12, browSoft=0.0018, browAlpha=0.86,
                      lashW=0.0030, lashOut=0.90, wing=0.017, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x5a1630, lipAlpha=0.95, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,

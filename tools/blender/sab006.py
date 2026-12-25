@@ -960,8 +960,9 @@ def palmera(m, p, alto):
 def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
     """A solar leaf from its base to its tip: blue cells above (the side `arriba`) and, dimmer, below, rimmed and veined in gold."""
     M, L = marco(base, punta, up=Vector(arriba))
-    nu, nv = 12, 6
-    w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7
+    nu, nv = 20, 6
+    # (the hero and front views: its edge in five lobes a side, a vein to each notch between them)
+    w = lambda t: ancho / 2 * math.sin(math.pi * min(1, t * 0.97 + 0.03)) ** 0.7 * (0.8 + 0.2 * abs(math.sin(5 * math.pi * t)) ** 0.5)
     P = lambda t, s: Vector((s * w(t), comba * L * 4 * t * (1 - t) + 0.16 * abs(s) ** 2 * w(t), t * L))
     T = TILE[SOLAR]
     with m.con(M):
@@ -971,12 +972,12 @@ def hoja_solar(m, base, punta, ancho, comba=0.1, arriba=(0, -0.75, 0.66)):
         m.add(vs, fs, SOLAR, (1, 1, 1), uvs, liso=True, fija=True, nivel=(0, 1, 2))
         m.add([v - Vector((0, 0.14, 0)) for v in vs], [f[::-1] for f in fs], SOLAR, (0.7, 0.74, 0.9), uvs, liso=True, fija=True, nivel=(0, 1, 2))  # glazed below too (side views)
         for s in (-1, 1):
-            nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.24, ORO, 5, False, ORO_C)
-        nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], 0.2, ORO, 5, False, ORO_C)
-        for i in range(1, 6):
-            t = i / 6.2
+            nivelar(m, (0, 1, 2), tubo, [P(i / nu, s) for i in range(nu + 1)], 0.28, ORO, 5, False, ORO_C)
+        nivelar(m, (0, 1, 2), tubo, [P(i / nu, 0) + Vector((0, 0.05, 0)) for i in range(nu + 1)], lambda t: 0.42 - 0.26 * t, ORO, 5, False, ORO_C)
+        for i in range(1, 5):
+            t = i / 5
             for s in (-1, 1):
-                nivelar(m, (0, 1), tubo, [P(t + 0.13 * q, s * q) + Vector((0, 0.04, 0)) for q in (0, 0.5, 1)], 0.1, ORO, 4, False, ORO_C)
+                nivelar(m, (0, 1, 2) if i % 2 else (0, 1), tubo, [P(t - 0.13 * (1 - q), s * q) + Vector((0, 0.04, 0)) for q in (0, 0.5, 1)], 0.15, ORO, 4, False, ORO_C)
 
 
 def hojas_solares(m):
@@ -986,10 +987,11 @@ def hojas_solares(m):
                      (1, ((Vector((18, -15, 47.0)), Vector((35.5, -18, 50.0)), 7.0), (Vector((22, -22, 36)), Vector((38.5, -26, 39.5)), 6.2)))):
         pie = Vector((e * abs(V_IZQ.x), V_IZQ.y, V_IZQ.z))
         nudo = pie + Vector((e * 0.5, -2.5, 3.0))
-        tubo(m, [pie - Z * 2.5, pie, nudo], 0.7, ORO, 7, False, ORO_C)
+        tubo(m, [pie - Z * 2.5, pie, nudo], 0.95, ORO, 7, False, ORO_C)
         for base, punta, ancho in hojas:
             ctrl = nudo.lerp(base, 0.45) + Vector((-e * 3.5, 0, 1.5 if base.z > nudo.z + 6 else -1.0))
-            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.62 - 0.3 * t, ORO, 6, False, ORO_C)
+            # (the hero view: a stout gold stalk that opens like a trumpet where the leaf begins)
+            tubo(m, bezier(nudo, ctrl, base, 10), lambda t: 0.85 - 0.35 * t + 0.6 * t ** 8, ORO, 6, False, ORO_C)
             hoja_solar(m, base, punta, ancho)
 
 
@@ -1074,6 +1076,13 @@ def g_cubierta(m):
 # ── The lake and the Mini Comandante BIO-001 ─────────────────────────────────────────────────────────────────────────
 
 
+def roca_calida(m, *a, **k):
+    """The kit's boulder warmed to the sheets' stone, a rosy tan (its moss stays green)."""
+    b = len(m.col)
+    roca(m, *a, **k)
+    m.col[b:] = [c if mt == MUSGO else (c[0], c[1] * 0.86, c[2] * 0.76) for c, mt in zip(m.col[b:], m.mat[b:])]
+
+
 def macizo(m, p, e, bajo=False):
     """(The hero view) a round head of green, bright as the sheet's, under a bush's leaves: the garden is lumps, not sprigs.
     bajo: a cushion under the knee, for the clearing one walks: the plan's ground takes whatever is hard from knee to
@@ -1098,7 +1107,7 @@ def g_agua(m):
         alto_ = m.rng.uniform(1.7, 2.5)
         if any(cerca(a, b) < 0.12 for b in presas):
             continue
-        nivelar(m, (0, 1, 2), roca, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
+        nivelar(m, (0, 1, 2), roca_calida, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
         lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
@@ -1109,7 +1118,7 @@ def g_agua(m):
             m.add([polar(1.9, TAU * j / 10, 0.07) for j in range(10)], [tuple(range(10))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
         for j in range(5):
             b = a + math.pi * (0.5 + j / 4) - math.pi  # round its outer side
-            nivelar(m, (0, 1), roca, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
+            nivelar(m, (0, 1), roca_calida, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
     eje = Vector((*AGUA_EJE, 0))
     for r_ in (2.2, 3.8, 5.6, 7.6):  # the rings where the water lands
         with m.con(Matrix.Translation(eje)):
@@ -1138,14 +1147,14 @@ def g_agua(m):
         a = TAU * m.rng.random()
         p = E(a, m.rng.uniform(1.1, 1.45), 0.1)
         e = m.rng.uniform(0.8, 1.6)
-        macizo(m, p, e)
+        macizo(m, p, e, math.sin(a) < 0.1)  # (low along the front bank: tall, they closed pockets between the stones and the weirs)
         mata(m, p, (e, e, e * 1.1), 7, 1.1)
         if i % 3 == 0:
             for j in range(4):
                 ramo(m, p + Vector((m.rng.uniform(-0.6, 0.6), m.rng.uniform(-0.6, 0.6), e * 0.9)), (0, -0.5, 1), 0.8, mat=FLORES)
     dados = m.rng.getstate()
     m.rng.seed(1906)
-    for a in (0.45, 1.05, 2.1, 2.7):  # (the hero view: palms in the garden behind the pool)
+    for a in (0.45, 1.05, 1.9, 2.7):  # (the hero view: palms in the garden behind the pool; none in the stream that feeds it)
         palmera(m, E(a, 1.5, 0.0), m.rng.uniform(3.6, 5.0))
     m.rng.setstate(dados)
     # the Mini Comandante: threads of living water from the membrane's foot down to the lake, braided like a trunk
@@ -1163,7 +1172,7 @@ def g_agua(m):
         for s in (-1, 1):
             for t in (0.2, 0.7):
                 e = m.rng.uniform(1.4, 2.4)
-                nivelar(m, (0, 1, 2), roca, a_.lerp(b_, t) + lado * s * (wa + 0.8) - Z * 0.6, (e, e * 0.8, e * 0.7), 700 + q * 4 + int(t * 10) + s, 0.0, 0.5)
+                nivelar(m, (0, 1, 2), roca_calida, a_.lerp(b_, t) + lado * s * (wa + 0.8) - Z * 0.6, (e, e * 0.8, e * 0.7), 700 + q * 4 + int(t * 10) + s, 0.0, 0.5)
                 mata(m, a_.lerp(b_, t + 0.15) + lado * s * (wa + 1.6) - Z * 0.5, (1.2, 1.2, 1.3), 7, 1.1)
     for i in range(26):
         a0 = TAU * i / 26

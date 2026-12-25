@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 30 vueltas)
+## Exterior (`tools/blender/sab006.py`, 31 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -64,7 +64,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - La cascada (vuelta 30) cae en columna y solo se abre al llegar al estanque, hasta unos 5 m: la frontal la dibuja
   en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
   y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
-  en la principal; las piedras siguen siendo grises y talladas, y las de la lámina son redondas y rosadas.
+  en la principal. Las piedras llevan el tono rosado de la lámina (vuelta 31, `roca_calida`); siguen talladas, y las de
+  la lámina son redondas.
+- Las hojas solares (vuelta 31) llevan el borde en cinco lóbulos por lado, un nervio a cada muesca, el nervio central
+  grueso y un tallo dorado recio que se abre como una trompeta donde empieza la hoja, como en la principal y la frontal.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -288,7 +291,7 @@ los macizos nuevos del claro (`macizo`, material duro) contaban como pared en `s
 los de la orilla del estanque, entre sus piedras, siguen altos y paran como ellas. **Lo que se añada al suelo del claro
 con material duro, por debajo de la rodilla o en `BLANDO`.**
 
-## Lo que encontró el revisor en la decimotercera tanda (por corregir)
+## Lo que encontró el revisor en la decimotercera tanda (corregido en la decimocuarta)
 
 - Exterior, jardín del estanque: una de las cuatro palmeras nuevas sale del agua del arroyo que lo alimenta. La de
   `E(2.1, 1.5, 0.0)` cae en (−14,4, −22,0), a 1,4 m del eje del primer tramo del arroyo (de `E(2.5, 0.96)` a (−17, −13)),
@@ -297,6 +300,23 @@ con material duro, por debajo de la rodilla o en `BLANDO`.**
 - Comprobado sin Blender: la orilla del estanque se anda. Del suelo libre entre 1 y 1,6 veces los semiejes del lago, el
   95 % está unido al claro (antes, 97 %); el trozo del sur, un poco al este, baja del 95 % al 71 %, con bolsas cerradas
   entre macizos y piedras.
+
+Hecho en la decimocuarta tanda: la palmera va en `E(1.9, 1.5)`, (−9,2, −20,5), a unos 4 m de la orilla del arroyo; mirada
+en el juego desde el estanque, queda en seco detrás de las piedras. Los macizos de la orilla de delante (`sin(a) < 0.1`)
+son cojines bajos como los del claro. Medido sobre `suelo.ocupado` con un cuerpo de 0,35 m, entre 1 y 1,6 veces los
+semiejes del lago: unido al claro el 97,3 % (antes 96,6 %); por sectores de 45°, el suroeste sube del 83 % al 99 %, el
+sur queda en el 89 % y el sureste en el 85 %: lo que cierra ahí son las piedras del borde y las de las cuatro
+represas, que la lámina dibuja juntas.
+
+## Lo que encontró el revisor en la decimocuarta tanda (por corregir)
+
+- Exterior, hojas solares: el tallo nuevo se abre en trompeta (`0.85 - 0.35 * t + 0.6 * t ** 8`) hasta 1,1 m de radio
+  justo donde empieza la hoja, que allí mide unos 0,54 m de medio ancho (`w(0)` con `ancho` 7). `tubo` cierra el extremo
+  con una tapa plana de seis lados, de cara al tallo: en cada una de las cuatro hojas asoma un disco dorado de unos 2,2 m
+  a los lados de su arranque. Arreglo: acabar la trompeta en el medio ancho de la hoja (o abrirla antes y volver a
+  estrecharla), y dejar el extremo sin tapa o con más lados.
+- Comprobado sin Blender: el 96,8 % de la orilla libre del estanque (entre 1 y 1,6 semiejes) está unido al claro; el
+  tramo sur-sureste pasa del 71 % al 95 %.
 
 ## Órdenes
 

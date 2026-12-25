@@ -268,5 +268,9 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   taracea, una pantalla y su marco) caían a la misma altura y parpadeaban en el juego, aunque en Blender se vieran bien.
   Con `paso=0.002` cada nodo va en su caja, en pasos de 2 mm (unos 15 kB más por sala). Las salas de SAB-002 siguen en
   la caja común. Y aun así, dos capas vistas de lejos piden un centímetro entre ellas.
+- **Un techo, en el juego, solo recibe la luz de abajo**: la escena interior lo alumbra con el color del suelo de su luz
+  de hemisferio, tenue y marrón, y un yeso rosado sale pardo oscuro. Un material propio para el techo con brillo
+  (`emis` pequeño en Blender, donde casi no se nota; en el glTF va el color entero) lo deja claro sin tocar la luz que
+  comparten todas las salas. Dos materiales con la misma textura la guardan una sola vez (`fotos` en `escribir_glb`).
 - **Un nervio de techo ancho va plano**: una rama redonda del ancho que dibuja la lámina (más de un metro) colgaría
   hasta la cabeza en una sala de 3 m; una banda plana con el lomo algo levantado (`costilla`) da el mismo dibujo.

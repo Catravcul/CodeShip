@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 24 vueltas)
+## Exterior (`tools/blender/sab006.py`, 25 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -53,7 +53,8 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   un nácar azulado, menos transparente. El borde bajo sube recto del pie a la punta, como en la principal; en la frontal
   de la lámina hace una ese pegada a la manzana.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
-  lámina dejan ver más ramas entre racimo y racimo.
+  lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
+  altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.
@@ -70,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 13 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 14 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -126,19 +127,25 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Techo (vuelta 13): los nervios son bandas anchas y planas que se abren en trompeta hasta su bloque (una rama redonda
   de ese ancho colgaría hasta la cabeza), el cubo mide 3,5 m, el yeso es rosado y, en las salas de luz fría, malva, con
   una barra corta de luz en cada pétalo; los nervios rectos van a los ejes, como en las láminas. En los techos de ramas
-  (escuela), las de la lámina se cruzan de un par a otro; aquí cada par va a sus dos bloques. El laboratorio lleva en la
-  lámina una luz dentro de cada trompeta, que aquí falta.
+  (escuela), las de la lámina se cruzan de un par a otro; aquí cada par va a sus dos bloques. Los techos de nervios rectos sin luz fría
+  (preparación, procesamiento, laboratorio) llevan desde la vuelta 14 una gota de luz cálida en cada trompeta, con el
+  extremo grueso hacia el borde, como la lámina del laboratorio.
 - Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
   que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
-- Mirado en el juego (vuelta 13): el techo malva del comedor queda más oscuro que en la lámina, por la luz de la sala.
+- Mirado en el juego (vuelta 13), los techos quedaban pardos: allí un techo solo recibe la luz de abajo, que es tenue
+  y marrón. Desde la vuelta 14 el yeso de los techos y sus nervios dorados son materiales propios (`techo006`, `orotecho006`) con un brillo suave, que en
+  Blender apenas se nota y en el juego los deja claros y rosados como en las láminas.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
 - Laboratorio: la planta pone tres neveras en A; se siguió el alzado (banco, pantalla grande y una nevera).
-- Invernadero: las hojas de la lámina son mayores.
+- Invernadero (vuelta 14): hojas grandes en los bancales curvos, pocas por bancal, y la jardinera del centro rebosante;
+  las de la lámina son hojas enteras y anchas, y aquí son ramos de hiedra agrandados.
+- Almacén (vuelta 14): las estanterías curvas son tan altas como hondas (1,8 por 1,4 m), con su tapa clara y más hueco
+  entre una y otra; los muebles del muro siguen a los alzados (estantes abiertos) y la planta dibuja cajas cerradas.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
 - Comedor (vuelta 13): las dos pantallas del bufé enseñan la campana y la gota, con sus tuberías a los dispensadores, y
-  hay una mesa con taburetes bajo cada ventana; la lámina pone además termos sobre el mostrador.
+  hay mesas con taburetes bajo las ventanas que no tapan los sofás; desde la vuelta 14, un mostrador bajo con dos termos a cada lado.
 - En las isométricas y las plantas, el muro cortado lleva ya los dos pasamanos redondos y los bloques de canto romo de
   las láminas, y el tronco cortado es la trompeta alta y hueca. Solo cambia la comparación: en el juego el muro va entero.
 
@@ -157,11 +164,22 @@ a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fal
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
-## Choques que encontró el revisor en la cuarta tanda (por arreglar en la siguiente)
+## Choques que encontró el revisor en la cuarta tanda (corregidos en la quinta)
 
-- Exterior (`sab006.py`): la gran cúpula del invernadero alto (centro −10, 18,5; r 7,6) se mete unos 0,17 m en el tronco del árbol A, y su terraza (r 9,2, sin `hueco`) lo atraviesa 1,8 m, con sus radios debajo; el plano de pisar (`invernadero-altoO`) cuenta esa franja como suelo. Alejarla ~0,8 m de A o achicarla, y darle `hueco` donde toca el tronco.
-- Exterior: el macizo colgante de hojas del árbol A hacia los 206° baja hasta unos 40–43 m, dentro de esa cúpula (su cristal, a ~42 m): saltar o subir los macizos que caen sobre `INVERNADEROS["altoO"]`.
-- Comedor (`sab006_salas.py`): las mesas nuevas de ventana a 30, 150, 210 y 330° caen dentro de los arcos de los sofás curvos (42, 138, 218 y 322°, ±18°): sus taburetes de dentro se hunden en las jardineras. Moverlas fuera de los arcos, acortar los sofás o quitar esos taburetes.
+- La gran cúpula del invernadero alto se metía en el tronco del árbol A y su terraza lo atravesaba: va ahora en
+  (−12, 17,2), a 14,3 m del tronco, con su anillo de 9 m (queda a 5,3 m del eje; el hueco de la terraza alta es de 5,1).
+  La cúpula pequeña del este, que también rozaba el tronco, pasó a (10,4, 20,95).
+- Los macizos colgantes del árbol A que caían sobre esa cúpula van por encima de la copa (`cae = -0.2` en `g_arbol`):
+  su hoja más baja queda a unos 46 m y el cristal acaba a 43,5.
+- Las mesas de ventana del comedor a 30, 150, 210 y 330° se quitaron: caían dentro de los sofás curvos. Los alzados B y
+  D dibujan mesa bajo cada ventana y la planta y las isométricas, los sofás con sus jardineras; el suelo sigue a la planta.
+
+## Lo que encontró el revisor en la quinta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): la cúpula pequeña del este (`altoE`, ahora en 10,4, 20,95) queda a 11,16 m del tronco A y su borde llega a 16,76 m: sale de la terraza alta (R_ALTO 15,5) y la barandilla, a 15,25, cruza su cristal. Dejar su centro a menos de ~9,65 m de A, o darle terraza propia con su hueco en la barandilla como `altoO`.
+- Techos (`kit_arbol.py`): `emissiveFactor` toma el color fijo del material, así que todos los techos brillan del mismo rosa (el malva de almacén y conservación se pierde) y los nervios dorados de la cámara fría también brillan. Bajar el brillo o un material por tinte.
+- Almacén: los postes de la estantería curva (r 0,07) siguen a 0,04 del borde y asoman 3 cm por cada cara: ponerlos a 0,07.
+- Invernadero: su rejilla de obstáculos (`ocupado`) no cambió aunque crecieron las hojas de los canteros y la jardinera del medio: comprobar que se volvió a sacar.
 
 ## Órdenes
 

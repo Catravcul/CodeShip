@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
+import { puertaPlanoSab006 } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -75,7 +76,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     nombre: EDIFICIO_SAB002,
     desc: "La variación del edificio de estudio: la escuela con sus materiales rehechos (madera, piedra, corteza, musgo, tela y cristal con su relieve) y tres niveles de detalle. Sus cinco salas cerradas son escenas aparte: lo de dentro no se dibuja desde fuera, y desde dentro no se dibuja el exterior.",
     medidas: "92 × 67 × 53 m (lámina 01: 76 × 54 × 68)",
-    donde: "Solo en el catálogo: irá en la sabana nueva",
+    donde: "Sabana nueva, en su claro del sector D2",
     exterior: () => aqui(new Sab002()),
     puertas: [
       { x: -1.5, y: 0, z: 46, mira: { x: 0, z: 0 } },
@@ -89,15 +90,20 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     nombre: EDIFICIO_SAB006,
     desc: "El Centro de Alimentación: tres manzanos vivos con sus terrazas, los invernaderos de cúpula, la membrana y las hojas solares, la gran manzana de su emblema y la cascada que cae al lago. Sus once salas redondas son escenas aparte, cada una según su lámina: lo de dentro no se dibuja desde fuera.",
     medidas: "111 × 90 × 60 m (dossier, provisional: 108 × 108 × 85)",
-    donde: "Solo en el catálogo: irá en la sabana nueva",
+    donde: "Sabana nueva, en su claro del sector G3",
     exterior: () => aqui(new Sab006()),
     puertas: [
       // the way in from the ground: the gate of the winding stair under the hall (sab006.py, caracol)
       { x: 6.6, y: 0, z: -1.7, mira: { x: 0, z: -1 } },
-      ...SALAS_INTERIOR_SAB006.map((s, i) => puertaSala(s, SALAS_SAB006[i]!.bx, SALAS_SAB006[i]!.by, SALAS_SAB006[i]!.z)),
+      // Each on its room's own deck, just outside it (not the arrival point inside the room: off the smaller decks).
+      ...SALAS_INTERIOR_SAB006.map((s, i) => {
+        const d = SALAS_SAB006[i]!;
+        const p = puertaPlanoSab006(d);
+        return { x: p.bx, y: d.z, z: -p.by, mira: { x: d.bx, z: -d.by }, sala: s.id };
+      }),
     ],
     salas: SALAS_INTERIOR_SAB006,
-    nota: "290 986 / 177 550 / 133 716 triángulos (cerca, media, lejos); cada sala, de 32 000 a 66 000 más la sabana de fondo. Medidas de la imagen, no del dossier. Las puertas de las salas se pusieron en la terraza de su nivel: falta su sitio exacto cuando se coloque en la sabana nueva.",
+    nota: "292 334 / 179 998 / 137 406 triángulos (cerca, media, lejos); cada sala, de 32 000 a 66 000 más la sabana de fondo. Medidas de la imagen, no del dossier. En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
   },
   {
     id: "escuela",

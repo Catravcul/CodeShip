@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 16 vueltas)
+## Exterior (`tools/blender/sab006.py`, 22 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -45,18 +45,24 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 
 ### Aún difiere
 
-- Los troncos de las láminas son trenzados, con raíces finas y musgo; aquí son lisos con nervios y raíces grandes.
-- La membrana de la principal tiene celdas irregulares; aquí es una vela de gajos regulares (desde la vuelta 15, con las
-  alas abiertas hasta los tallos de las hojas y la panza llena de las laterales).
+- Los troncos ya son una trenza (cuatro tallos gruesos giran a un lado y cuatro al otro, por encima y por debajo, con el
+  corazón oscuro en los rombos) y las raíces bajan en campana (empinadas junto al tronco, tendidas sobre el suelo); las de
+  la lámina son más finas, más numerosas y con más musgo.
+- La membrana ya tiene costillas desiguales con horquillas y venas de través, piel nacarada con celdas irregulares (una
+  textura), el borde alto festoneado y, desde la vuelta 21, el perfil de ala de gaviota de la frontal (baja en medio, las
+  puntas arriba); la de la lámina tiene las alas más estrechas y deja ver las cúpulas de detrás.
+- La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
+  y los brillos pintados de la ilustración no se imitan.
 - El lago: sin las cascadas pequeñas del borde ni tantos nenúfares.
 - En la posterior de la lámina no se ven depósitos entre las terrazas; aquí el pabellón da toda la vuelta.
 - En las laterales de la lámina la membrana sale unos 12 m por delante de las terrazas, como una concha sobre la
-  cascada; aquí queda más recogida, detrás de la manzana (la principal y la frontal no dan ese vuelo).
+  cascada. Desde la vuelta 18 la manzana, el pie y el lago están 3 m más al sur y los bordes bajos de las alas avanzan a
+  los lados de la manzana (una capucha): se acerca, sin llegar a los 12 m (la principal y la frontal no dan ese vuelo).
 - La cenital y la inferior se pintan con un encuadre mayor que el de la lámina: el modelo es más hondo (el lago queda
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 11 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 12 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -104,13 +110,34 @@ lo que S11-K no nombra se puso junto a lo suyo.
 ### Aún difiere
 
 - Los pilares de las láminas tienen el pie ancho y un brote verde en la horquilla; aquí el pie es más sobrio.
-- Las láminas son ilustraciones con contorno y brillo; el modelo, color liso con la luz del juego.
+- Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
+  veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
+  los brillos pintados no se imitan.
+- Techo: las ramas doradas son ya gruesas, con su horquilla y el ojo del cubo; las de la lámina se cruzan de un par a
+  otro, aquí cada par va a sus dos bloques.
+- Suelo: ocho rayos dorados (cuatro rectos y cuatro diagonales) y dos aros; la lámina «SUELO» pone los aros más adentro
+  que las isométricas, y se siguió a estas (el aro pequeño quedaría bajo la jardinera).
 - Cada alzado se ve algo más ancho o estrecho que el suyo: es el aplastamiento de arriba.
 - Las isométricas de las láminas agrandan los muebles frente a la sala; aquí guardan su medida.
 - Preparación: la planta pone dos neveras dobles en B y cubetas en D; se siguieron los alzados (tres neveras; lavado en D).
 - Laboratorio: la planta pone tres neveras en A; se siguió el alzado (banco, pantalla grande y una nevera).
 - Invernadero: las hojas de la lámina son mayores.
 - Distribución: las vitrinas del muro son mostradores abiertos; en la lámina, cajas de cristal.
+
+## Por dónde se anda (la sabana nueva, sector G3)
+
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 15 terrazas
+con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
+caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
+invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
+de un nivel se solapan no hay barandal (`lente`). `sab006_salas.py` escribe en `sab006-salas.ts` dónde está cada sala
+en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alrededor, en su terraza), sus muebles como
+celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
+
+Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
+a las 15 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
+N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
 ## Órdenes
 
@@ -121,6 +148,6 @@ La variable de entorno `SAB006` dice dónde está la copia del paquete (sus lám
 | --- | --- |
 | Comparar el exterior | `$BL --python sab006.py -- vistas <carpeta> [hero,frontal,…]` (7 vistas, unos 2 min) |
 | Comparar una sala | `$BL --python sab006_salas.py -- vistas <carpeta> <sala> [planta,A,B,C,D,iso1,iso2,techo,suelo]` (2 o 3 min) |
-| Exportar el exterior | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
-| Exportar las salas | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
+| Exportar el exterior y su plano de pisar | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
+| Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
 | Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |

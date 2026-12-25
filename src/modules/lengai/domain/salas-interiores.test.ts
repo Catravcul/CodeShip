@@ -15,7 +15,7 @@ describe("las salas interiores, escena aparte", () => {
     for (const s of SALAS_INTERIORES) expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
   });
 
-  it("las once salas de SAB-006 (solo en el catálogo): cada una con su modelo, se llega junto a su puerta del sur y el árbol del medio para", () => {
+  it("las once salas de SAB-006: cada una con su modelo, se llega a un sitio libre junto a su puerta del sur, el árbol del medio y los muebles paran, y se anda por ella", () => {
     expect(SALAS_INTERIOR_SAB006.map((s) => s.id)).toEqual(["escuela", "preparacion", "procesamiento", "laboratorio", "camara", "conservacion", "almacen", "comedor", "distribucion", "invernadero", "cocina"].map((id) => `sab-006:${id}`));
     for (const s of SALAS_INTERIOR_SAB006) {
       expect(existsSync(`public/modelos/${s.glb}.glb.gz`), s.glb).toBe(true);
@@ -24,6 +24,22 @@ describe("las salas interiores, escena aparte", () => {
       expect(libreEnSala(s, 0, 0), s.id).toBe(false); // the trunk (the kitchen's column)
       expect(techoSala(s, 0, 9), s.id).toBeGreaterThan(2.1);
       expect(salaInterior(s.id), s.id).toBeUndefined(); // not in lengai's savanna: that one does not change
+      // Its furniture, read off its model (Berón 2026-12-25: entering the dining hall, the camera stood on a table).
+      expect(s.obstaculos.length, s.id).toBeGreaterThan(900);
+      // And from where she arrives she walks a good part of it, between the furniture (a step at a time).
+      const PASO = 0.3;
+      const vistos = new Set<string>(["0,0"]);
+      const cola: [number, number][] = [[0, 0]];
+      for (let k = 0; k < cola.length; k++) {
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const i = cola[k]![0] + di;
+          const j = cola[k]![1] + dj;
+          if (vistos.has(`${i},${j}`) || !libreEnSala(s, s.llegada.x + i * PASO, s.llegada.y + j * PASO, 0.1)) continue;
+          vistos.add(`${i},${j}`);
+          cola.push([i, j]);
+        }
+      }
+      expect(vistos.size * PASO * PASO, s.id).toBeGreaterThan(60); // m² of its 400
     }
   });
 

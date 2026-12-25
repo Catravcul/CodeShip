@@ -244,3 +244,21 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   corte y su cámara**: comparar la cocina con el corte de las demás no enseñaba nada.
 - **Borrar un tramo con `sed 'a,bd'` contando con el siguiente `def`**: comprobar antes qué hay entre los dos (se
   llevaron tres funciones). Tras cada edición en lote, además de la sintaxis, mirar que todo lo que se llama exista.
+- **Textura que se tiñe**: una textura clara (media cerca de 0,9) que multiplica el color de cada pieza da veta a todo el
+  dorado y todo el acero sin tocar una sola llamada; con poco contraste y casi sin relieve, o de lejos parece camuflaje y
+  en los tornos, aros. A 256 px y sin mapa de relieve donde no se va a ver (once salas la cargan).
+- **La veta va a lo largo de `u`** en lo que se hace con `tubo` (que cuenta `u` a lo largo): si se pinta «a lo largo de
+  `v`» como la madera del kit, en los tubos sale en anillos.
+- **Una trenza se lee si hay hueco**: ocho tallos que llenan el contorno son un tronco con nervios; con el 85 % del
+  contorno, un corazón oscuro y los tallos pasando por encima y por debajo (radio ± 16 %), se ve la trenza desde lejos.
+- **Dentro de una función que es un cierre, no reusar el nombre de la variable capturada** (`k` del árbol): Python la
+  hace local en toda la función y falla más arriba, lejos del cambio.
+- **Andarlo es revisarlo**: una prueba que anda el plano a pasos de 15 cm desde la puerta del suelo y exige llegar a cada
+  terraza y a cada puerta de sala encuentra lo que ninguna vista enseña (una pieza dibujada en el origen por faltarle su
+  `m.con`, una pasarela que atraviesa una cúpula, un barandal sin hueco). A pasos de 30 cm se cuela por los barandales.
+- **Terrazas que se solapan**: en el arco de una que queda dentro de la otra no va barandal (`lente`), o se cierran el paso
+  entre sí aunque estén al mismo nivel.
+- **Un caracol y su hueco**: el juego da el caracol hasta su radio más 20 cm y la terraza desde el radio del hueco; si
+  entre los dos queda aire, es pared. Y cada tramo necesita su hueco en el barandal donde llega y donde empieza el siguiente.
+- **Los asientos fuera de los obstáculos de una sala**: con los respaldos, las mesas de un comedor no dejan paso; se
+  quitan al leer los muebles (no del modelo).

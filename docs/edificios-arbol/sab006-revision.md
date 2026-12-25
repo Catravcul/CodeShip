@@ -157,6 +157,12 @@ a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fal
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
+## Choques que encontró el revisor en la cuarta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): la gran cúpula del invernadero alto (centro −10, 18,5; r 7,6) se mete unos 0,17 m en el tronco del árbol A, y su terraza (r 9,2, sin `hueco`) lo atraviesa 1,8 m, con sus radios debajo; el plano de pisar (`invernadero-altoO`) cuenta esa franja como suelo. Alejarla ~0,8 m de A o achicarla, y darle `hueco` donde toca el tronco.
+- Exterior: el macizo colgante de hojas del árbol A hacia los 206° baja hasta unos 40–43 m, dentro de esa cúpula (su cristal, a ~42 m): saltar o subir los macizos que caen sobre `INVERNADEROS["altoO"]`.
+- Comedor (`sab006_salas.py`): las mesas nuevas de ventana a 30, 150, 210 y 330° caen dentro de los arcos de los sofás curvos (42, 138, 218 y 322°, ±18°): sus taburetes de dentro se hunden en las jardineras. Moverlas fuera de los arcos, acortar los sofás o quitar esos taburetes.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

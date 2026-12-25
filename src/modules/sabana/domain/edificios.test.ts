@@ -3,6 +3,9 @@ import { SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/do
 import { EMPLAZAMIENTOS } from "../data/sab-map";
 import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
+import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
+import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
+import type { PisoPlano } from "@modules/lengai/domain/edificio-arbol";
 import { altura } from "./relieve";
 
 describe("SAB-002 en su sitio de la sabana", () => {
@@ -12,9 +15,12 @@ describe("SAB-002 en su sitio de la sabana", () => {
     for (const e of EMPLAZAMIENTOS) if (e.id !== "SAB-002") expect(Math.hypot(e.x - SITIO_SAB002.x, e.z - SITIO_SAB002.z), e.id).toBeGreaterThan(900);
   });
 
-  it("su puerta principal está al sur, en el suelo llano de su claro", () => {
+  it("su puerta principal está fuera del pie de su rampa, en el suelo llano de su claro", () => {
     const p = PUERTAS_SAB002.find((q) => q.principal)!;
-    expect(p.z).toBeGreaterThan(SITIO_SAB002.z + 30);
+    const pie = PLANO_SAB002_MODELO.sendas.find((q) => q.id === "entrada")!.pts[0];
+    const { bx, by } = PLANO_SAB002.aPlano(p.x, p.z);
+    expect(Math.hypot(bx - pie[0], by - pie[1])).toBeLessThan(14);
+    expect(Math.hypot(bx, by)).toBeGreaterThan(Math.hypot(pie[0], pie[1]));
     expect(Math.hypot(p.x - SITIO_SAB002.x, p.z - SITIO_SAB002.z)).toBeLessThan(SITIO_SAB002.claro);
     expect(Math.abs(altura(p.x, p.z) - altura(SITIO_SAB002.x, SITIO_SAB002.z))).toBeLessThan(0.05);
     expect(pisoSab002(p.x, p.z, 0)).toBeUndefined(); // the clearing's own ground
@@ -40,6 +46,59 @@ describe("SAB-002 en su sitio de la sabana", () => {
       // Under it, on the ground, it is not offered.
       expect(puertaEn(p.x, p.z, 0)).toBeUndefined();
     }
+  });
+
+  it("se anda desde su puerta al pie de la rampa, a la recepción y a sus cinco salas, sin pisar el hueco del chorro", () => {
+    // Every place she can walk to from the door (steps of 30 cm, up to 45 cm of rise, as Paseo), by plan cells and heights.
+    const PASO = 0.3;
+    const p = PUERTAS_SAB002.find((q) => q.principal)!;
+    const p0 = PLANO_SAB002.aPlano(p.x, p.z);
+    const visto = new Set<string>();
+    const llega: [number, number, number][] = [];
+    const cola: [number, number, number][] = [[Math.round(p0.bx / PASO), Math.round(p0.by / PASO), 0]];
+    while (cola.length) {
+      const [i, j, y] = cola.pop()!;
+      const k = `${i},${j},${Math.round(y * 2)}`;
+      if (visto.has(k)) continue;
+      visto.add(k);
+      llega.push([i * PASO, j * PASO, y]);
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const bx = (i + di) * PASO;
+        const by = (j + dj) * PASO;
+        if (Math.hypot(bx, by) > 46) continue;
+        const e = PLANO_SAB002.aEscena(bx, by);
+        const c = PLANO_SAB002.piso(e.x, e.z, y);
+        const g = c === "pared" ? undefined : (c ?? 0);
+        if (g === undefined || g - y > 0.45 || y - g > 0.45) continue;
+        cola.push([i + di, j + dj, g]);
+      }
+    }
+    const piso = (id: string): PisoPlano => PLANO_SAB002_MODELO.pisos.find((q) => q.id === id)!;
+    const pisa = (id: string) => llega.some(([x, y, z]) => Math.abs(z - piso(id).z) < 0.3 && Math.hypot(x - piso(id).bx, y - piso(id).by) < piso(id).r - 1);
+    const pie = PLANO_SAB002_MODELO.sendas.find((q) => q.id === "entrada")!.pts[1];
+    expect(llega.some(([x, y]) => Math.hypot(x - pie[0], y - pie[1]) < 1), "el pie de la rampa").toBe(true);
+    expect(pisa("recepcion"), "la recepción").toBe(true);
+    for (const s of SALAS_SAB002) expect(pisa(s.id), s.id).toBe(true);
+    // The opening the stream falls through, railed: no one stands in it at the reception's height.
+    const r = piso("recepcion");
+    const [r0, r1, a0, a1] = r.corte!;
+    for (const [x, y, z] of llega) {
+      const d = Math.hypot(x - r.bx, y - r.by);
+      const a = Math.atan2(y - r.by, x - r.bx);
+      if (Math.abs(z - r.z) < 1 && d > r0 + 0.1 && d < r1 - 0.1 && a > a0 + 0.02 && a < a1 - 0.02) throw new Error(`pisa el hueco del chorro en ${x}, ${y}`);
+    }
+  });
+
+  it("nada de la sabana tapa el patio al pie de su rampa", () => {
+    const { patio } = PLANO_SAB002.sitio;
+    for (let a = 0; a < 16; a++)
+      for (const d of [0, patio.r / 2, patio.r]) {
+        const e = PLANO_SAB002.aEscena(patio.bx + Math.cos(a * 0.3927) * d, patio.by + Math.sin(a * 0.3927) * d);
+        // The clearing's ground, or the ramp's foot where it comes in; never roots or rocks.
+        const c = PLANO_SAB002.piso(e.x, e.z, 0);
+        expect(c === undefined || (typeof c === "number" && c < 0.45), `${a} ${d}: ${c}`).toBe(true);
+        expect(Math.abs(altura(e.x, e.z) - altura(SITIO_SAB002.x, SITIO_SAB002.z))).toBeLessThan(0.05);
+      }
   });
 
   it("lejos del edificio no hay puerta ni piso", () => {

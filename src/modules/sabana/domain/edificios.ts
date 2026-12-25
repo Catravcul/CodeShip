@@ -1,4 +1,4 @@
-import { PLANO_ESCUELA } from "@modules/lengai/data/escuela-plano";
+import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
@@ -10,18 +10,27 @@ import { emplazamiento, type Emplazamiento } from "../data/sab-map";
  * exterior en su claro y sus salas como escenas aparte (Berón 2026-12-25: «el interior no se renderiza desde fuera y el
  * exterior no se renderiza desde dentro… debe haber una puerta para entrar en el edificio y una salida»).
  *
- * El primero, SAB-002 (la variación del edificio de estudio): su modelo trae el plano de la escuela, por el que se anda
- * (sus rampas y terrazas), girado y puesto en su sector. Aquí, dónde quedan sus puertas en el mapa. El segundo, SAB-006
+ * El primero, SAB-002 (la variación del edificio de estudio): su modelo (tools/blender/sab002.py) trae su plano, el de la
+ * escuela con su subida por detrás del tronco central, por el que se anda (sus rampas y terrazas), girado y puesto en su
+ * sector. Aquí, dónde quedan sus puertas en el mapa. El segundo, SAB-006
  * (el Centro de Alimentación), en G3: con su plano (terrazas, pasarelas, el caracol bajo el salón y sus escaleras) y una
  * puerta por sala en su terraza, además de la del suelo. Puro.
  */
 export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
 
+/**
+ * The foot of its ramp from the ground (the plan's way «entrada», which sab002.py moves round the back of the central
+ * tree), and the way out from it, away from the trunk: the patio and the building's own door follow the model.
+ */
+const PIE_SAB002 = PLANO_SAB002_MODELO.sendas.find((s) => s.id === "entrada")!.pts[0];
+const FUERA_SAB002 = Math.atan2(PIE_SAB002[1], PIE_SAB002[0]);
+const desdePie = (d: number): { bx: number; by: number } => ({ bx: PIE_SAB002[0] + Math.cos(FUERA_SAB002) * d, by: PIE_SAB002[1] + Math.sin(FUERA_SAB002) * d });
+
 /** Its decks, ramps and trunks, at its site: heights over its clearing's ground. */
-export const PLANO_SAB002 = new EdificioArbol(PLANO_ESCUELA, {
+export const PLANO_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, {
   en: { x: SITIO_SAB002.x, z: SITIO_SAB002.z, yaw: SITIO_SAB002.mira },
   llano: { r: 48, funde: 70 },
-  patio: { bx: -1.5, by: -23, r: 7 },
+  patio: { ...desdePie(9), r: 6 },
 });
 
 export interface PuertaSabana {
@@ -42,11 +51,11 @@ const SALA = (id: string): string => `sab-002:${id}`;
 const ANTE_SALA = 2.2;
 
 /**
- * SAB-002's doors. Its own, on the ground at the foot of its ramp, opens its lowest room (the others, from the Mapa or
+ * SAB-002's doors. Its own, on the ground out from the foot of its ramp, opens its lowest room (the others, from the Mapa or
  * walking up to each); and each closed room's, all around its wall on its deck.
  */
 export const PUERTAS_SAB002: readonly PuertaSabana[] = [
-  { edificio: SITIO_SAB002.id, sala: SALA(SALAS_SAB002[0].id), ...PLANO_SAB002.aEscena(-1.5, -46), y: 0, r: 4, principal: true },
+  { edificio: SITIO_SAB002.id, sala: SALA(SALAS_SAB002[0].id), ...PLANO_SAB002.aEscena(desdePie(12).bx, desdePie(12).by), y: 0, r: 4, principal: true },
   ...SALAS_SAB002.map((s) => ({ edificio: SITIO_SAB002.id, sala: SALA(s.id), ...PLANO_SAB002.aEscena(s.bx, s.by), y: s.z, r: s.r + ANTE_SALA, principal: false })),
 ];
 
@@ -148,8 +157,7 @@ export interface EdificioEnSitio {
   /** Where the Mapa leaves her: south of it, far enough to see its trees whole, looking at it (`yaw` as `Paseo.poner`). */
   readonly mirador: { readonly x: number; readonly z: number; readonly yaw: number };
 }
-const principal002 = PUERTAS_SAB002.find((p) => p.principal)!;
 export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
-  { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: principal002.x + 8, z: principal002.z + 55, yaw: Math.atan2(8, 55) } },
+  { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: SITIO_SAB002.x + 8, z: SITIO_SAB002.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },
 ];

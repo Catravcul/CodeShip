@@ -114,7 +114,8 @@ ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(2.0, a), 
 # The concept shows neither the school's gate on the ground (sheet 07) nor the great ramp that winds round the front of the
 # central tree: from the front one sees the reception's open deck. The ramp from the ground goes round the back instead
 # (from the west, 170°, clockwise by the north to the east, 4°, where it meets the reception as before: 166° at 17,2 m,
-# 50 m for its 6,4 m, a slope of 13 %), and the gate goes. ENTRADA_ESCUELA = True brings back the school's way in.
+# 50 m for its 6,4 m, a slope of 13 %), and the gate goes. ENTRADA_ESCUELA = True brings back the school's way in: export
+# again, and the walk plan (sab002-plano.ts) follows, and with it the patio and the door (sabana/domain/edificios.ts).
 ENTRADA_ESCUELA = False
 PIE_RAMPA = 170.0  # the plan angle of the ramp's foot (degrees), where the roots leave it room
 if not ENTRADA_ESCUELA:

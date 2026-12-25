@@ -201,8 +201,11 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
     deja acercarse, avisa con un bostezo que enseña los colmillos y muerde si lo agobia.
   - **Las madres defienden a sus crías**: hasta esta tanda ninguna lo hacía en esta sabana, porque no se le decía al
     motor de tratos quién tenía crías cerca (`sabana-fauna.ts`, `CRIAS_M`: una cría de su grupo a menos de 60 m,
-    como en el santuario 1). Vale para todas: la leona, la facóquera, la rinoceronte, el avestruz. El Mapa sigue
-    dejándola fuera de su aviso (`vistaM`).
+    como en el santuario 1). Vale para todas: la leona, la facóquera, la rinoceronte, el avestruz. El Mapa la deja
+    fuera de su aviso: a las familias de la sabana recreada, que allí no defienden a nadie, hubo que alejarla
+    (`vistaM` propio en `habitats.ts`: leones 130 m, elefantes 170, hipopótamos y búfalos 125, jirafas 115, hienas
+    65), y una prueba vigila que ninguna familia que avisa sin más la tenga dentro al llegar (`habitats.test.ts`). Para
+    verlos de cerca, «seguir» a uno: mientras lo sigue no la toman en cuenta.
   - **El babuino se sienta en cuclillas** para comer y para dormir (`fauna/data/morfologia/cuclillas.ts`): el
     sentado de los pequeños no le cabe, por sus piernas largas. Lo hace quien tiene piernas largas y juego de cadera
     para ello; los giros salen de su esqueleto.

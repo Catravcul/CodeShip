@@ -39,6 +39,9 @@ export interface Habitat {
   readonly fuente: string;
 }
 
+/** The animals are drawn this many times their size out here (reglas.md §6.3), and their reaches grow with them. */
+export const ESCALA_FUERA = 2;
+
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 const kopje = (id: string) => KOPJES.find((k) => k.id === id)!;
 
@@ -49,6 +52,11 @@ interface Sitio {
   readonly x: number;
   readonly z: number;
   readonly manada: string;
+  /**
+   * How far from its home the Mapa leaves her, when the recreated savanna's distance falls short here: there no one
+   * defends its young from her; here the grown ones with young do, from `avisoM` × `ESCALA_FUERA` (habitats.test.ts).
+   */
+  readonly vistaM?: number;
   /** Where the father away goes here, when not at the same offset from home as in the recreated savanna. */
   readonly padreEn?: { readonly x: number; readonly z: number; readonly ruta?: { readonly r: number; readonly vueltaMin: number } };
 }
@@ -70,7 +78,7 @@ function de(especie: string, s: Sitio): Habitat {
     m2PorMiembro: b.m2PorMiembro,
     manada: { familias: 1, nombre: s.manada, porque: b.manada.porque },
     seguridad: b.seguridad.motivo,
-    vistaM: b.vistaM,
+    vistaM: s.vistaM ?? b.vistaM,
     fuente: b.fuente,
   };
 }
@@ -87,6 +95,7 @@ export const HABITATS: readonly Habitat[] = [
     x: kLeon.x + 8,
     z: kLeon.z + kLeon.r + 14,
     manada: "la manada del kopje",
+    vistaM: 130,
   }),
   de("elefante-africano", {
     codigo: "FAU-002",
@@ -95,6 +104,7 @@ export const HABITATS: readonly Habitat[] = [
     x: 330,
     z: -1860,
     manada: "la familia de la charca",
+    vistaM: 170,
     padreEn: { x: 450, z: -1900, ruta: { r: 260, vueltaMin: 45 } },
   }),
   de("hipopotamo", {
@@ -104,6 +114,7 @@ export const HABITATS: readonly Habitat[] = [
     x: 870,
     z: 640,
     manada: "la poza del este",
+    vistaM: 125,
     padreEn: { x: 838, z: 598 },
   }),
   de("nu", {
@@ -129,6 +140,7 @@ export const HABITATS: readonly Habitat[] = [
     x: -2450,
     z: 2750,
     manada: "el clan del suroeste",
+    vistaM: 65,
   }),
   {
     codigo: "FAU-007",
@@ -159,6 +171,7 @@ export const HABITATS: readonly Habitat[] = [
     x: 1200,
     z: 100,
     manada: "el grupo del arbolado",
+    vistaM: 115,
     padreEn: { x: 1250, z: 150, ruta: { r: 200, vueltaMin: 35 } },
   }),
   {
@@ -190,6 +203,7 @@ export const HABITATS: readonly Habitat[] = [
     x: -950,
     z: 1400,
     manada: "la vacada del lago",
+    vistaM: 125,
   }),
   de("guepardo", {
     codigo: "FAU-011",

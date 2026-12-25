@@ -5,7 +5,7 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
 import { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP, nombreFauna } from "@modules/sabana/data/fauna";
-import { HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/sabana/domain/habitats";
+import { ESCALA_FUERA, HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/sabana/domain/habitats";
 
 /**
  * LOS ANIMALES DE LA SABANA NUEVA: UNA FAMILIA POR ESPECIE, EN SU HÁBITAT (modules/sabana/domain/habitats.ts). El mapa es
@@ -14,7 +14,7 @@ import { HABITATS, enClaro, puedeEstar, sitioDe, type Habitat } from "@modules/s
  * sitio. Cada miembro, con su figura de la librería (fauna/data/morfologia) al ×2 de fuera (reglas.md §6.3) y a su
  * tamaño de cría. Cómo la tratan: fauna/application/tratos-humano.ts con los tratos de la sabana del Serengeti.
  */
-export const FUERA = 2;
+export const FUERA = ESCALA_FUERA;
 /** A grown one is «with young» when one of its own group's is within this, m (as in sanctuary 1: s1-tratos.ts). */
 const CRIAS_M = 60;
 const TRATOS_S = 0.25;

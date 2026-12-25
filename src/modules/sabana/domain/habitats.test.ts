@@ -8,7 +8,7 @@ import { leerHorneado } from "./horneado";
 import { dondeFuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS, ESTACIONES_SABANA } from "../data/sab-map";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "../data/fauna";
-import { HABITATS, enClaro, habitatDe, juntoAFauna, puedeEstar, sitioDe, type Habitat } from "./habitats";
+import { ESCALA_FUERA, HABITATS, enClaro, habitatDe, juntoAFauna, puedeEstar, sitioDe, type Habitat } from "./habitats";
 import { KOPJES, altura, enCordillera, hidro, mascaras } from "./relieve";
 
 const H = hidro();
@@ -107,6 +107,16 @@ describe("los hábitats de la sabana nueva", () => {
   it("los licaones viven lejos de los leones, que los matan, y de las hienas, que les quitan las presas; el leopardo, lejos de los dos", () => {
     const d = (a: string, b: string): number => Math.hypot(habitatDe(a)!.x - habitatDe(b)!.x, habitatDe(a)!.z - habitatDe(b)!.z);
     for (const c of ["licaon", "leopardo-africano"]) for (const r of ["leon", "hiena-manchada"]) expect(d(c, r), `${c} de ${r}`).toBeGreaterThan(1500);
+  });
+
+  it("el Mapa la deja fuera del aviso de toda familia que la avisaría sin más: la que defiende a sus crías y la que no deja que se le acerquen", () => {
+    for (const h of HABITATS) {
+      const t = TRATOS_SAB_MAP[h.especie]!;
+      const conCrias = h.miembros.some((m) => m.escala < 0.5);
+      if (!t.motivos.includes("invadido") && !(conCrias && t.motivos.includes("crias"))) continue;
+      // The Mapa leaves her `vistaM` from the middle of the home; its members roam up to `areaM` from it.
+      expect(h.vistaM - h.areaM, `${h.codigo} ${h.especie}`).toBeGreaterThanOrEqual(t.avisoM * ESCALA_FUERA);
+    }
   });
 
   it("los licaones viven en lo abierto: llano, seco y casi sin árboles (lámina FAU-021)", () => {

@@ -17,7 +17,7 @@
 - [ ] SM6b. Abrir más deprisa. Hecho en la séptima tanda: las normales del suelo las hace la gráfica y los carrizos, las orillas mojadas y los árboles de detalle se hacen después de abrir (el mundo, de 1,9 s a 0,9 s en un portátil). Falta: medir en un teléfono de verdad; lo más caro que queda es la siembra de los árboles (0,2 s), que se podría traer horneada.
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
-- [ ] SM9. Las salas de SAB-002 parpadean en sus capas finas: el GLB guarda las esquinas en pasos de 16 bits de una sola caja que abarca la sala y la sabana de fondo, unos 16 mm, y las capas más juntas que eso parpadean. Arreglo: exportarlas de nuevo con `escribir_glb(..., paso=...)` (`tools/blender/kit_arbol.py`), una caja por nodo, como las de SAB-006 en su cuarta tanda.
+- [ ] SM9. Las salas de SAB-002 parpadean en sus capas finas: el GLB guarda las esquinas en pasos de 16 bits de una sola caja que abarca la sala y la sabana de fondo, unos 16 mm, y las capas más juntas que eso parpadean. Arreglo: exportarlas de nuevo con `escribir_glb(..., paso=...)` (`tools/blender/kit_arbol.py`), una caja por nodo, como las de SAB-006 en su cuarta tanda. Revisado (2026-12-25): los GLB de las salas de SAB-002 ya guardan una caja por sala, en pasos de 0,3 mm, así que el parpadeo, si se ve, viene de capas casi juntas en el modelo original, no del archivo.
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 

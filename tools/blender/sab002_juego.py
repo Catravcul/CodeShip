@@ -6,7 +6,8 @@
 #   src/modules/lengai/data/sab002-salas.ts  medio, suelo, radio y alto de cada sala
 # «El interior no se renderiza desde fuera y el exterior no se renderiza desde dentro» (Berón 2026-12-25): lo que hay
 # dentro de cada sala (muebles, máquinas) se quita de los tres niveles del exterior y va solo a su archivo de sala, que se
-# carga al entrar (escena-interior.ts); el árbol (corteza, musgo, hojas) se queda en el exterior.
+# carga al entrar (escena-interior.ts); el árbol (corteza, musgo, hojas) y las cubiertas (cúpulas de cristal, toldos y su
+# armazón) se quedan en el exterior: son lo que se ve de cada sala desde fuera.
 # Las posiciones, normales y colores se cuantizan (KHR_mesh_quantization, como los demás edificios); nada más cambia.
 #
 # Corre con el Python de Blender (lleva numpy), sin abrir Blender:
@@ -262,7 +263,7 @@ def exterior(prims, sufijo, alto):
     for g, mat, P, N, UV, C, I in prims:
         c = centros(P, I)
         fuera = np.ones(len(I), bool)
-        if mat not in ARBOL:
+        if mat not in ARBOL and mat not in CUBIERTA:
             for sala in SALAS:
                 fuera &= ~en_sala(c, sala, -0.5, 0.2, alto[sala[0]] - 0.3)
         quitados += int((~fuera).sum())

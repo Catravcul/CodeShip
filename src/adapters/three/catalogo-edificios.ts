@@ -103,7 +103,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
       }),
     ],
     salas: SALAS_INTERIOR_SAB006,
-    nota: "330 304 / 210 178 / 145 760 triángulos (cerca, media, lejos); cada sala, de 32 000 a 66 000 más la sabana de fondo. Medidas de la imagen, no del dossier. En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
+    nota: "330 496 / 210 370 / 145 952 triángulos (cerca, media, lejos); cada sala, de 32 000 a 66 000 más la sabana de fondo. Medidas de la imagen, no del dossier. En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
   },
   {
     id: "escuela",

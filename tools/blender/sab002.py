@@ -106,6 +106,37 @@ def telescopio(m, p, a, elev=RAD(30), e=2.2):
 ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(1.6, a), a)
 
 
+# ── Tanda 2: the way up from the ground, round the back of the central tree ─────────────────────────────────────────
+
+# The concept shows neither the school's gate on the ground (sheet 07) nor the great ramp that winds round the front of the
+# central tree: from the front one sees the reception's open deck. The ramp from the ground goes round the back instead
+# (from the west, 170°, clockwise by the north to the east, 4°, where it meets the reception as before: 166° at 17,2 m,
+# 50 m for its 6,4 m, a slope of 13 %), and the gate goes. ENTRADA_ESCUELA = True brings back the school's way in.
+ENTRADA_ESCUELA = False
+PIE_RAMPA = 170.0  # the plan angle of the ramp's foot (degrees), where the roots leave it room
+if not ENTRADA_ESCUELA:
+    ci.SENDAS["entrada"] = ([Vector((0, 0, 0)) + polar(21.5, RAD(PIE_RAMPA)), Vector((0, 0, 0)) + polar(19.5, RAD(PIE_RAMPA))]
+                            + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18)) + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False)
+
+
+def g_centro(m):
+    """The central tree with the ramps that wind up it (the school's g_centro, its way in round the back)."""
+    if ENTRADA_ESCUELA:
+        return _g_centro(m)
+    z5, z6 = H(50), H(56)
+    arbol_vivo(m, "centro", copas=[((-13, 13, H(61)), 9.5, 0.42), ((-21, 8.5, H(59)), 8.5, 0.42), ((-15, 2.5, H(63)), 7.0, 0.4), ((-5, 18, H(62)), 7.0, 0.42)],
+               brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(47), (3, 14, z6 - 0.8), 0.9), (H(42), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
+                       (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(42), (-8.7, 5.4, H(50) - 3.8), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
+               libre=(PIE_RAMPA - 20, PIE_RAMPA + 20), raiz=0.6)
+    for s, v in (("entrada", 0.3), ("espiral", 0.5), ("subida", 0.5), ("ronda", 0.7), ("paseo", 1.2), ("a-estudio", 0.7), ("galeria", 0.6)):
+        senda(m, s, v, desde_tronco=s not in ("galeria",))
+
+
+_g_centro = ci.g_centro
+ci.g_centro = g_centro
+ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
+
+
 def vista_concepto(ruta):
     ojo, c, lente = CAM_CONCEPTO
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)

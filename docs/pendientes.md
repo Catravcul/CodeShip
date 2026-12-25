@@ -9,9 +9,11 @@
 - [x] SM1. Primera tanda: relieve horneado, agua, cielo con nubes, flora, estaciones, barrera, Mapa y registro en lugar de la del Serengeti.
 - [x] SM2. SAB-002 en su sector D2, con su puerta y sus cinco salas como escenas aparte.
 - [ ] SM3. Revisión de Berón del relieve y del agua contra las láminas 07 y 10 (formas, alturas, por dónde va cada río).
-- [ ] SM4. Hábitats y fauna FAU-001 a FAU-022 (`HABITATS_SAB_MAP`), con su ventana de Fauna (hoy la escena no tiene animales ni botón de Fauna).
+- [x] SM4. Hábitats y fauna con su ventana de Fauna: las once especies que la librería tiene en detalle (FAU-001 a 008, 010, 011 y 013), una familia cada una.
+- [ ] SM4b. Las especies del dossier sin ficha: rinocerontes (FAU-009), leopardos (012), babuinos (014), aves (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y avestruces (022). Cada una, con `/species-sheet` y su hábitat en `sabana/domain/habitats.ts`.
+- [ ] SM4c. Revisión de Berón de dónde vive cada familia (la lámina 04 es provisional) y si quiere más de una familia por especie en un mapa tan grande (rebaños de ñus y cebras).
 - [ ] SM5. Los demás edificios-árbol en su emplazamiento (hoy un poste con banderola): cada uno, su entrada en `CATALOGO_EDIFICIOS` y sus puertas. Decidir los dos sitios en conflicto (SAB-003 y BIO-001: lámina 06 o lámina 11).
-- [ ] SM6. Más realismo: rocas en los kopjes y al pie de los cantiles, carrizos en los humedales, sombras de las nubes, orillas mojadas, espuma al pie de la cascada, hierba alta por zonas.
+- [ ] SM6. Más realismo. Hecho: bloques en los kopjes, carrizos, espuma y bruma de la cascada. Falta: rocas al pie de los cantiles, sombras de las nubes, orillas mojadas, hierba alta por zonas, que los bloques de los kopjes se pisen (hoy son adorno) y árboles con más detalle de cerca.
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 

@@ -43,6 +43,28 @@ NOCHE = _nuevo("noche006", None, 0.3, 0, 0.5, (0.015, 0.04, 0.16), 1.0)  # S03-C
 BRASA = _nuevo("brasa006", None, 0.4, 0, 1.2, (1.0, 0.5, 0.1), 1.0)  # an oven's window, a warm lamp
 
 
+def marmol_tex():
+    """Polished pale stone, to be tinted (the floors' tiles, the worktops): clouds, a few thin veins, a fine speckle."""
+    n = 256
+    nube, grano = pnoise(n, 3, 3, 1.3, 101), pnoise(n, 80, 80, 0.9, 102)
+    vena = np.clip(1 - np.abs(pnoise(n, 5, 5, 1.2, 103)) / 0.03, 0, 1)
+    col = lerp(np.broadcast_to(c255(222, 214, 204), (n, n, 3)), c255(255, 255, 255), 0.78 + 0.22 * nube + 0.1 * grano)
+    col = lerp(col, c255(206, 194, 180), 0.5 * vena)
+    return np.clip(col, 0, 1), None
+
+
+def yeso_tex():
+    """Smooth plaster, to be tinted (the ceilings' petals, the dado, a blind bay): slow clouds, the trowel's faint strokes."""
+    n = 256
+    nube, trazo = pnoise(n, 2.5, 2.5, 1.3, 105), pnoise(n, 3, 30, 1.0, 106)
+    col = lerp(np.broadcast_to(c255(224, 216, 206), (n, n, 3)), c255(255, 255, 255), 0.78 + 0.18 * nube + 0.12 * trazo)
+    return np.clip(col, 0, 1), None
+
+
+MARMOL = _nuevo("marmol006", marmol_tex, 0.25, 0, 0, None, 2.4)
+YESO = _nuevo("yeso006", yeso_tex, 0.9, 0, 0, None, 3.0)
+
+
 def P(a, r, giro_=0.0):
     """Where a thing stands at the plan angle a (degrees), r from the middle: its front (−y) to the middle, its x to the
     right as seen from there (so, in an elevation, to the right too)."""
@@ -155,7 +177,7 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
             sector(m, RS - 0.3, RS + 0.3, 30 * j - 15, 30 * j + 15, alto + 0.1, alto + 0.14, ORO, ORO_V, 5)
         return
     if not puerta:
-        sector(m, RS - 0.14, RS + 0.1, 30 * j - 15, 30 * j + 15, 0, ZD, COLOR, tuple(0.9 * x for x in ciego) if frio else CREMA, 5)
+        sector(m, RS - 0.14, RS + 0.1, 30 * j - 15, 30 * j + 15, 0, ZD, ACERO if frio else YESO, tuple(0.9 * x for x in ciego) if frio else CREMA, 5)
         if not frio:
             nivelar(m, (0,), tubo, [polar(RS - 0.16, G(30 * j - 15 + 30 * i / 6), ZD + 0.02) for i in range(7)], 0.07, ORO, 5, False, ORO_C)
             nivelar(m, (0,), tubo, [polar(RS - 0.16, G(30 * j - 15 + 30 * i / 6), 0.07) for i in range(7)], 0.06, ORO, 5, False, ORO_C)
@@ -171,7 +193,7 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
         vs += [polar(RS, G(a), zb), polar(RS, G(a), max(zb + 0.02, techo_(a)))]
     fs = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]
     if ciego:
-        m.add(vs, fs, COLOR, ciego, fija=True)
+        m.add(vs, fs, ACERO if frio else YESO, ciego, fija=True)
     else:
         m.add(vs, fs, vidrio, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * n, fija=True)
     arc = [polar(RS - 0.1, G(arco_de(j, i / 16)[0]), arco_de(j, i / 16)[1]) for i in range(17)]
@@ -216,9 +238,9 @@ def puerta_acero(m, j):
 
 def suelo(m, gris=False):
     """The floor: pale tiles in rings, two rings and eight rays of gold («SUELO»)."""
-    base = (0.36, 0.34, 0.33) if gris else (1.0, 0.9, 0.84)
+    base = (0.36, 0.34, 0.33) if gris else (1.0, 0.92, 0.86)
     for i, (r0, r1) in enumerate(((0, 3.9), (3.9, 8.4), (8.4, RS + 0.12))):
-        anillo(m, r0, r1, 0.0, COLOR, tuple(x * (1.0, 0.965, 1.0)[i] for x in base), 48, nivel=(0,))
+        anillo(m, r0, r1, 0.0, MARMOL, tuple(x * (1.0, 0.965, 1.0)[i] for x in base), 48, nivel=(0,))
     oro = (0.9, 0.6, 0.12) if gris else (0.98, 0.66, 0.14)
     junta = tuple(x * 0.9 for x in base)
     for r in (3.9, 8.4):
@@ -228,9 +250,10 @@ def suelo(m, gris=False):
     for i in range(24):
         a = G(15 * i)
         gordo = i % 6 == 0
+        diagonal = i % 6 == 3  # «SUELO»: eight gold rays, the four diagonals from the first ring out
         r0 = 2.6 if gordo else 3.9 if i % 3 == 0 else 5.4 if i % 2 == 0 else 8.4
-        s = Vector((-math.sin(a), math.cos(a), 0)) * (0.04 if gordo else 0.015)
-        m.add([polar(r0, a, 0.007) - s, polar(RS - 0.3, a, 0.007) - s, polar(RS - 0.3, a, 0.007) + s, polar(r0, a, 0.007) + s], [(0, 1, 2, 3)], ORO if gordo else COLOR, oro if gordo else junta, fija=True)
+        s = Vector((-math.sin(a), math.cos(a), 0)) * (0.04 if gordo else 0.03 if diagonal else 0.015)
+        m.add([polar(r0, a, 0.007) - s, polar(RS - 0.3, a, 0.007) - s, polar(RS - 0.3, a, 0.007) + s, polar(r0, a, 0.007) + s], [(0, 1, 2, 3)], ORO if gordo or diagonal else COLOR, oro if gordo or diagonal else junta, fija=True)
 
 
 def lampara(m, p, r=0.28):
@@ -296,7 +319,7 @@ def techo(m, tipo="petalos"):
     Zc = lambda r: H_TECHO - (H_TECHO - zr) * (r / RS) ** 2
     nr, na = 6, 32
     frio = tipo == "frio"
-    col = (0.74, 0.77, 0.82) if frio else (0.96, 0.84, 0.72)
+    col = (0.88, 0.89, 0.94) if frio else (0.96, 0.84, 0.72)
     if tipo == "cupula":  # S08-A: the greenhouse's glass dome, ribbed in gold
         Zc = lambda r: zr + 4.6 * math.sqrt(max(0.0, 1 - (r / RS) ** 2))
         nr = 8
@@ -305,7 +328,7 @@ def techo(m, tipo="petalos"):
     if tipo == "cupula":
         m.add(vs, fs, VIDRIO_S, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * len(fs), liso=True, fija=True)
     else:
-        m.add(vs, fs, COLOR, col, liso=True, fija=True)
+        m.add(vs, fs, ACERO if frio else YESO, col, liso=True, fija=True)
     H = lambda r, a, dz=0.06: polar(r, a, Zc(r) - dz)
     oro = ORO_C
     mat = ORO
@@ -318,7 +341,11 @@ def techo(m, tipo="petalos"):
         for k in range(8):  # the limbs: they leave the hub in four pairs and part, each to its block
             b = 22.5 + 45 * k
             c = b if tipo in ("radios", "cian") else 90 * round(b / 90)
-            nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * q / 12, G(c + (b - c) * (q / 12) ** 1.5), 0.12) for q in range(13)], 0.17, ORO, 6, False, ORO_C)
+            nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * q / 12, G(c + (b - c) * (q / 12) ** 1.5), 0.2) for q in range(13)], (lambda t: 0.24 + 0.3 * max(0.0, t - 0.72) / 0.28) if b == c else (lambda t: 0.34 - 0.12 * t), ORO, 7, False, ORO_C)
+            if b == c:  # straight spokes («radios»): they flare into their block, and do not fork
+                continue
+            lado = 1 if b > c else -1  # and a lesser limb forks off it, to the rim beside its block
+            nivelar(m, (0,), tubo, [H(0.9 + (RS - 1.3) * (5 + 7 * q / 6) / 12, G(c + (b - c) * ((5 + 7 * q / 6) / 12) ** 1.5 + lado * 13 * (q / 6) ** 1.4), 0.12) for q in range(7)], lambda t: 0.2 - 0.08 * t, ORO, 6, False, ORO_C)
         for k in range(8):  # each petal's veins, faint
             a = G(45 * k)
             for e in (-0.5, 0.5):
@@ -332,24 +359,25 @@ def techo(m, tipo="petalos"):
         for i in range(8):
             a = TAU * i / 8
             nivelar(m, (0,), tubo, [H(RS * q / 8, a, 0.05) for q in range(1, 9)], 0.07 if i % 2 == 0 else 0.03, ACERO, 5, False, ACERO_M)
-            p0, p1 = H(4.4 if i % 2 else 5.0, a, 0.09), H(7.6 if i % 2 else 7.8, a, 0.09)
-            s = Vector((-math.sin(a), math.cos(a), 0)) * 0.3
+            p0, p1 = H(3.6 if i % 2 else 4.2, a, 0.09), H(7.4 if i % 2 else 7.6, a, 0.09)
+            s = Vector((-math.sin(a), math.cos(a), 0)) * 0.42
             if i not in (2, 6):  # none towards A (the evaporator) nor C (the door)
                 m.add([p0 - s, p1 - s, p1 + s, p0 + s], [(0, 1, 2, 3)], CIAN, (1, 1, 1), fija=True)
         for a in (45, 135, 225, 315):  # a duct unit under each diagonal's end, the two by A piped to the evaporator
             with m.con(P(a, RS - 1.9) @ Matrix.Translation((0, 0, Zc(RS - 1.9) - 0.5))):
-                bloque(m, (0, 0, 0.2), (2.7, 1.1, 0.4), ACERO, ACERO_M)
-                bloque(m, (0, 0, -0.02), (2.3, 0.75, 0.05), ACERO, ACERO_O)
+                bloque(m, (0, 0, 0.2), (3.8, 1.7, 0.4), ACERO, ACERO_M)
+                bloque(m, (0, 0, -0.02), (3.3, 1.2, 0.05), ACERO, ACERO_O)
         zt = Zc(RS - 2.4) - 0.5
         with m.con(P(90, RS - 2.3) @ Matrix.Translation((0, 0, zt))):  # the evaporator's head, seen from below
-            bloque(m, (0, 0, 0.22), (5.0, 2.0, 0.44), ACERO, ACERO_C)
-            bloque(m, (0, 0, -0.02), (4.6, 1.6, 0.05), ACERO, ACERO_O)
+            bloque(m, (0, 0, 0.22), (6.6, 2.5, 0.44), ACERO, ACERO_C)
+            bloque(m, (0, 0, -0.02), (6.2, 2.1, 0.05), ACERO, ACERO_O)
             for i in (-1, 0, 1):
-                with m.con(Matrix.Translation((i * 1.45, 0, -0.06)) @ Matrix.Rotation(math.pi / 2, 4, "X")):
-                    ventilador(m, (0, 0, 0), 0.6)
+                with m.con(Matrix.Translation((i * 1.95, 0, -0.06)) @ Matrix.Rotation(math.pi / 2, 4, "X")):
+                    ventilador(m, (0, 0, 0), 0.82)
         for e in (-1, 1):
             nivelar(m, (0,), tubo, [polar(RS - 1.5, G(90 + e * (14 + 26 * q / 6)), Zc(RS - 1.5) - 0.3) for q in range(7)], 0.2, ACERO, 6, False, ACERO_M)
     torno(m, (0, 0, Zc(0) - 0.55), [(0.0, 0.0), (0.45, 0.0), (0.45, 0.12), (0.95, 0.12), (1.2, 0.3), (1.2, 0.5)], 16, mat, oro)
+    disco(m, (0, 0, Zc(0) - 0.56), 0.42, COLOR, tuple(0.45 * x for x in oro), 14, abajo=True)  # the hub's eye
     sector(m, RS - 0.45, RS + 0.25, 0, 360, H_VIGA, H_VIGA + 0.36, mat, oro, 48)
     nivelar(m, (0,), tubo, [polar(RS - 0.75, TAU * i / 48, H_VIGA + 0.3) for i in range(48)], 0.08, COLOR, 5, True, (0.6, 0.7, 0.82))
     nivelar(m, (0,), tubo, [polar(RS - 1.0, TAU * i / 48, H_VIGA + 0.34) for i in range(48)], 0.1, mat, 5, True, oro)
@@ -412,7 +440,7 @@ def mueble(m, w, d=0.75, h=0.9, puertas=None, tapa=TAPA, cian=True, x=0.0, y=0.0
     """A steel base cabinet: its plinth, the doors with their handles, a dash of light on each, the worktop."""
     bloque(m, (x, y, 0.06), (w - 0.06, d - 0.08, 0.12), ACERO, ACERO_O)
     bloque(m, (x, y, 0.12 + (h - 0.18) / 2), (w, d, h - 0.18), ACERO, ACERO_C)
-    bloque(m, (x, y, h - 0.05), (w + 0.08, d + 0.08, 0.1), ACERO, tapa)
+    bloque(m, (x, y, h - 0.05), (w + 0.08, d + 0.08, 0.1), MARMOL, tapa)
     if DORADO:
         bloque(m, (x, y - d / 2 - 0.05, h - 0.05), (w + 0.12, 0.04, 0.13), ORO, ORO_V)
         bloque(m, (x, y - d / 2 - 0.02, 0.06), (w - 0.02, 0.04, 0.12), ORO, ORO_C)
@@ -660,15 +688,15 @@ def pantalla(m, w=3.6, h=1.3, z=1.1, x=0.0, y=0.0, dibujo="chef"):
 
 def media_luna(m, w, d, h=0.9, col=ACERO_C, n=12):
     """A counter with a straight back (+y) and a rounded front: its body and its worktop."""
-    def anillo_(k, z0, z1, c, e=0.0):
+    def anillo_(k, z0, z1, c, e=0.0, mat=ACERO):
         pts = [(-(w / 2 + e), 0.0 + e)] + [(-(w / 2 + e) * math.cos(math.pi * i / n), -(d + e) * math.sin(math.pi * i / n) ** 0.7) for i in range(n + 1)] + [((w / 2 + e), 0.0 + e)]
         vs = [(px, py, z) for z in (z0, z1) for px, py in pts]
         q = len(pts)
         fs = [(i, (i + 1) % q, q + (i + 1) % q, q + i) for i in range(q)] + [tuple(range(q))[::-1], tuple(range(q, 2 * q))]
-        m.add(vs, fs, ACERO, c)
+        m.add(vs, fs, mat, c)
     anillo_(0, 0.0, 0.12, ACERO_O, -0.06)
     anillo_(0, 0.12, h - 0.06, col)
-    anillo_(0, h - 0.06, h, TAPA, 0.05)
+    anillo_(0, h - 0.06, h, TAPA, 0.05, MARMOL)
     for i in range(1, n, 2):
         a = math.pi * i / n
         raya(m, (-(w / 2) * math.cos(a) * 1.0, -d * math.sin(a) ** 0.7 - 0.02, 0.3), 0.01, True) if False else None
@@ -702,7 +730,7 @@ def estacion(m, a, r=5.9, largo=4.0, fondo_=2.0, items=("fregadero", "placa", "t
     """A student's station at the angle a, r from the middle: a steel island with rounded ends, its sink, hob and board."""
     pastilla(m, a, r, largo - 0.2, fondo_ - 0.2, 0.0, 0.12, ACERO_O, recta=True)
     pastilla(m, a, r, largo, fondo_, 0.12, 0.8, ACERO_C, recta=True)
-    pastilla(m, a, r, largo, fondo_, 0.8, 0.9, TAPA, e=0.07, recta=True)
+    pastilla(m, a, r, largo, fondo_, 0.8, 0.9, TAPA, MARMOL, e=0.07, recta=True)
     al = lambda x: Matrix.Translation((x * math.sin(G(a)), -x * math.cos(G(a)), 0.0))  # x along the station
     for s in (-1, 1):  # the cold dashes on both long faces, a handle between
         for x in (-largo * 0.28, largo * 0.28):
@@ -851,7 +879,7 @@ def isla(m, a, r=4.9, ancho=30.0, fondo_=1.6, items=(), h=0.9, oro=False):
     if oro:
         sector(m, r0 - 0.2, r1 + 0.2, a - ancho - 2.4, a + ancho + 2.4, h - 0.2, h - 0.02, ORO, ORO_V)
     sector(m, r0, r1, a - ancho, a + ancho, 0.12, h - 0.08, ACERO, ACERO_C)
-    sector(m, r0 - 0.06, r1 + 0.06, a - ancho - 0.6, a + ancho + 0.6, h - 0.08, h, COLOR if oro else ACERO, (1.0, 0.95, 0.84) if oro else TAPA)
+    sector(m, r0 - 0.06, r1 + 0.06, a - ancho - 0.6, a + ancho + 0.6, h - 0.08, h, MARMOL, (1.0, 0.95, 0.84) if oro else TAPA)
     for i in range(3):
         b = a - ancho + 2 * ancho * (i + 0.5) / 3
         sector(m, r1, r1 + 0.03, b - ancho * 0.12, b + ancho * 0.12, 0.42, 0.5, CIAN, (1, 1, 1), 2)
@@ -1561,6 +1589,9 @@ def almacen(m):
 MADERA, TELA = (0.93, 0.74, 0.46), (0.9, 0.84, 0.74)
 
 
+SIN_ASIENTOS = False  # building a room's plan of obstacles: stools and chairs are left out (one walks between the tables)
+
+
 def taburete(m, x, y, z=0.0, e=1.0):
     """A stout wooden stool."""
     cilindro(m, (x, y, z), 0.2 * e, 0.4, COLOR, (0.86, 0.6, 0.3), 8)
@@ -1579,6 +1610,8 @@ def mesa_redonda(m, c, r=1.0, n=5):
     for i in range(n):
         b = TAU * (i + 0.5) / n
         taburete(m, cx + (r + 0.42) * math.cos(b), cy + (r + 0.42) * math.sin(b), 0.0, 1.0 + 0.25 * (r - 1.0))
+        if SIN_ASIENTOS:
+            continue
         e = 1.0 + 0.25 * (r - 1.0)  # S07-A seats them on chairs: a back to each, away from the table
         with m.con(giro(b, polar(r + 0.42 + 0.21 * e, b))):
             bloque(m, (cx * math.cos(b) + cy * math.sin(b), cy * math.cos(b) - cx * math.sin(b), 0.62 * e), (0.06 * e, 0.4 * e, 0.5 * e), COLOR, (0.86, 0.6, 0.3))
@@ -2077,19 +2110,63 @@ def vista_sala(sala, v, salida):
     print("VISTA", sala, v, flush=True)
 
 
+CELDA_SALA = 0.3  # the side of a cell of a room's own plan of obstacles
+OBSTACULOS = {}  # room: (its cells with something solid between knee and head, as bits; where one arrives, clear of it all)
+
+
+def en_edificio():
+    """Where each room is in the building (sab006.py's own measures) and the radius of what holds it there, seen from its
+    deck: the pavilion round the trunk, the trunk itself on an open terrace, or its glass dome. Its door is offered round it."""
+    arbol = lambda k, i: (*ARBOLES[k]["c"], (N0, N1)[i], LOBULOS[k][0] * 0.56 if i == 0 else perfil(ARBOLES[k]["r"], N1) + 0.7)
+    cupula_ = lambda k: (*INVERNADEROS[k][0], INVERNADEROS[k][3], INVERNADEROS[k][2])
+    return {"comedor": arbol("B", 0), "distribucion": arbol("C", 0), "almacen": arbol("A", 0), "escuela": arbol("B", 1), "preparacion": arbol("C", 1), "cocina": arbol("A", 1),
+            "procesamiento": cupula_("centroO"), "conservacion": cupula_("centroE"), "laboratorio": cupula_("B"), "camara": cupula_("C"), "invernadero": cupula_("altoO")}
+
+
+def obstaculos_de(sala):
+    """What stands in a room between knee and head, as cells of its plan (bits, as a building's decks), and the clear spot
+    nearest to its south door where one arrives (0,8 m from anything)."""
+    import base64
+    global SIN_ASIENTOS
+    SIN_ASIENTOS = True  # the seats do not stop her: with them the dining hall's tables leave no way through
+    m = construir(sala)
+    SIN_ASIENTOS = False
+    pts = puntos_de([m], techo=3)
+    pts = pts[(pts[:, 2] > 0.55) & (pts[:, 2] < 1.55) & (np.hypot(pts[:, 0], pts[:, 1]) < RS - 0.35)]
+    n = math.ceil(2 * RS / CELDA_SALA)
+    i, j = np.floor((pts[:, 0] + RS) / CELDA_SALA).astype(int), np.floor((pts[:, 1] + RS) / CELDA_SALA).astype(int)
+    g = np.zeros((n, n), np.uint8)
+    g[j, i] = 1
+    lx, ly = 0.0, -(RS - 1.5)  # by the south door, clear of the first table (live: at 2.2 the dining hall's filled her view)
+    libre = lambda x, y: math.hypot(x, y) < RS - 1.4 and (not len(pts) or float(np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y))) > 0.8)
+    for r in np.arange(0.0, 6.0, 0.25):
+        cand = [(lx + r * math.cos(TAU * q / 24), ly + r * math.sin(TAU * q / 24)) for q in range(24 if r else 1)]
+        cand = [c for c in cand if libre(*c)]
+        if cand:
+            lx, ly = min(cand, key=lambda c: abs(c[0]))
+            break
+    OBSTACULOS[sala] = (base64.b64encode(np.packbits(g.ravel()).tobytes()).decode(), round(float(lx), 2), round(float(ly), 2))
+    print("OBST", sala, int(g.sum()), "celdas; llegada", OBSTACULOS[sala][1:], flush=True)
+
+
 def escribir_salas(ruta):
     """The rooms' data for the game: each one's middle and floor in the building's plan (by levels, sheet S11-K: N0 the
     dining halls and the store, N1 the kitchens and the school, the greenhouses' decks the works and the cold, the high
     terrace the greenhouse), its radius and height, what stands at its middle."""
+    sitios = en_edificio()
     L = ["// Generado por tools/blender/sab006_salas.py al exportar: no se edita a mano. Las salas de SAB-006, cada una un modelo",
          "// aparte (public/modelos/sab-006-<id>.glb.gz): su medio y su suelo en el plano del edificio (por niveles, lámina S11-K),",
-         "// su radio y su alto (m), si la cubre una cúpula de cristal y el radio de lo que ocupa su medio (el árbol o la columna).",
+         "// su radio y su alto (m), si la cubre una cúpula de cristal y el radio de lo que ocupa su medio (el árbol o la columna);",
+         "// `fuera`, el radio de lo que la guarda vista desde su terraza (su puerta se ofrece alrededor); `llegada`, el sitio libre junto",
+         "// a su puerta del sur; `ocupado`, las celdas de su planta con algo sólido entre la rodilla y la cabeza, en bits (base64).",
+         f"export const CELDA_SALAS_SAB006 = {CELDA_SALA};",
          "export const SALAS_SAB006 = ["]
     for k, S in SALAS.items():
-        bx, by, z = S["sitio"]
+        bx, by, z, fuera = sitios[k]
+        oc, lx, ly = OBSTACULOS[k]
         alto = S.get("altos", ALTOS)[2] + 0.3 + (4.6 if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
-        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
-                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}" }},')
+        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
+                 f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], ocupado: "{oc}" }},')
     L.append("] as const;")
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L) + "\n")
@@ -2110,5 +2187,7 @@ if __name__ == "__main__":
             limpiar()
             m, f = construir(sala), fondo(sala)
             print("SALA", sala, m.tris(0), f.tris(1), flush=True)
+            obstaculos_de(sala)
             escribir_glb(os.path.join(resto[0], f"sab-006-{sala}.glb.gz"), [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))])
-        escribir_salas(resto[1])
+        if len(OBSTACULOS) == len(SALAS):  # only with every room built: the file holds them all
+            escribir_salas(resto[1])

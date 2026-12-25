@@ -30,6 +30,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **D-C7. El hielo es Tierra.** Al principio, el único santuario de Tierra era el del hielo; Sabana, Amazonia y el
   glaciar son santuarios de Tierra, y el glaciar sigue en el 1.
 
+## 2026-12-25 23:14 — recursos
+
+> Al proponerle pasar a los cinco recursos del maestro de la Sabana: «Sí, nuestro sistema era más antiguo».
+
+- **D-C3.** El macrocosmos usa biomasa, materia técnica, energía, alimentos y conocimiento (Sabana §07); el agua es
+  un sistema secundario y el tope de población lo suben las Residencias (SAB-004). Aplicado en
+  `src/modules/macrocosmos/` y [../design/macrocosmos.md](../design/macrocosmos.md) §3.
+- Criterio que se desprende: donde el sistema del juego es más antiguo que el maestro, se propone adoptar el maestro.
+
 ## Propuesta nuestra (pendiente de Berón): cómo se combinan nivel, profesión y hechicería
 
 Cada unidad tiene tres rasgos independientes, que se pueden cambiar por separado en los datos:

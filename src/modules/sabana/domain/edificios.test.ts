@@ -128,12 +128,29 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
   });
 
   it("de terraza en terraza por sus pasarelas, y de N1 a los invernaderos y a la terraza alta por sus escaleras", () => {
+    // An end of a bridge on a winding stair (the one up to the high terrace hangs out past its rim, a bridge to its foot and
+    // another from its head) goes no further: past it the floor climbs.
+    const enCaracol = (x: number, y: number): boolean => PLANO_SAB006.plano.caracoles!.some((c) => Math.hypot(x - c.bx, y - c.by) < c.r1 + 0.2);
+    expect(PLANO_SAB006.plano.puentes!.filter(({ p, q }) => enCaracol(p[0], p[1]) || enCaracol(q[0], q[1])).length).toBe(2);
     for (const { p, q } of PLANO_SAB006.plano.puentes!) {
+      const u0 = enCaracol(p[0], p[1]) ? 0 : -0.15;
+      const u1 = enCaracol(q[0], q[1]) ? 1 : 1.15;
       for (let i = 0; i <= 20; i++) {
-        const u = -0.15 + (1.3 * i) / 20; // from a little inside one deck to a little inside the other
+        const u = u0 + ((u1 - u0) * i) / 20; // from a little inside one deck to a little inside the other
         expect(en(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2]), `pasarela ${p} ${i}`).toBeCloseTo(p[2], 1);
       }
     }
+    // Up that winding stair, a step at a time, from its bridge at N1 to the one at the high terrace.
+    const sube = PLANO_SAB006.plano.caracoles!.find((c) => c.z1 > 30)!;
+    let alto: number = sube.z0;
+    for (let i = 0; i <= 400; i++) {
+      const a = sube.fin - (sube.vueltas * 2 * Math.PI * (400 - i)) / 400;
+      const h = en(sube.bx + ((sube.r0 + sube.r1) / 2) * Math.cos(a), sube.by + ((sube.r0 + sube.r1) / 2) * Math.sin(a), alto);
+      expect(typeof h, `caracol alto ${i}`).toBe("number");
+      expect(Math.abs((h as number) - alto), `caracol alto ${i}`).toBeLessThan(0.44);
+      alto = h as number;
+    }
+    expect(alto).toBeCloseTo(sube.z1, 1);
     for (const s of PLANO_SAB006.plano.sendas!) {
       const p = s.pts[0]!;
       const q = s.pts[1]!;

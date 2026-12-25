@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { carruselGaleria } from "./ui/carrusel-galeria";
 import { mapGestures } from "./ui/map-gestures";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { EscenaConducta } from "./adapters/three/morfologia-escena";
@@ -122,14 +123,14 @@ css.textContent = `
 .mg-b.on{background:#e8a33a;color:#1a1a1a;border-color:#e8a33a}
 .mg-t{flex:1;text-align:center;line-height:1.25}
 .mg-t b{font-size:18px}.mg-t i{opacity:.8;font-size:14px}.mg-t small{display:block;opacity:.75;font-size:12px}
-.mg-g{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
+.mg-g{position:fixed;left:0;right:0;bottom:calc(var(--carrusel-alto, 0px) + 8px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
 .mg-g .mg-b{padding:0 12px}
 a.mg-b{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
 .mg-g .mg-fila{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
 .mg-g .mg-fila .mg-b{flex:0 0 auto}
 .mg-g .mg-yoga{background:#3a6a8a40}
 .mg-g .mg-b.on{background:#e8a33a;color:#1a1a1a}
-.mg-f{position:fixed;top:124px;left:8px;right:8px;max-height:calc(100vh - 230px);overflow:auto;background:#0e141be8;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;display:none}
+.mg-f{position:fixed;top:124px;left:8px;right:8px;max-height:calc(100vh - 230px - var(--carrusel-alto, 0px));overflow:auto;background:#0e141be8;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;display:none}
 .mg-f.on{display:block}
 .mg-f li{margin:4px 0}.mg-e{font-size:11px;padding:1px 6px;border-radius:8px;margin-right:4px}
 .mg-e.real{background:#2f7a4a}.mg-e.supuesto{background:#7a5a2f}
@@ -138,7 +139,7 @@ a.mg-b{display:flex;align-items:center;justify-content:center;text-decoration:no
 .mg-rot{position:fixed;top:126px;left:12px;right:12px;text-align:center;pointer-events:none}
 .mg-rot span{display:inline-block;background:#0e141bcc;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3}
 .mg-rot span:empty{display:none}
-.mg-fil{position:fixed;top:124px;left:8px;right:8px;bottom:8px;overflow:auto;background:#0e141bf2;border-radius:12px;padding:10px 12px;display:none;z-index:5}
+.mg-fil{position:fixed;top:124px;left:8px;right:8px;bottom:calc(var(--carrusel-alto, 0px) + 8px);overflow:auto;background:#0e141bf2;border-radius:12px;padding:10px 12px;display:none;z-index:5}
 .mg-fil.on{display:block}
 .mg-fil h4{margin:12px 0 6px;font-size:13px;opacity:.8;font-weight:600}
 .mg-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -170,6 +171,12 @@ rotulo.innerHTML = "<span></span>";
 const filtros = document.createElement("div");
 filtros.className = "mg-fil";
 document.body.append(top, modo, rotulo, gestos, ficha, filtros);
+// Al pie, las especies que pasan los filtros, por su nombre: un toque y se pasa a ella (carrusel-galeria.ts, común).
+const carrusel = carruselGaleria(ORDEN.map((m) => m.nombre), idx, (i) => {
+  idx = i;
+  if (conductaId !== null) conductaId = conductasVisibles(ORDEN[idx]!.id)[0]?.id ?? null;
+  mostrar();
+});
 
 let fig: FiguraMorfologica | null = null;
 /** H10: su escultura (B8), si la tiene (el tiburón de Groenlandia, animal y en forma humana; los de la segunda parte). */
@@ -277,6 +284,7 @@ function aplicarFiltros(): void {
   ORDEN = TODAS.filter(pasa);
   if (!ORDEN.length) ORDEN = TODAS;
   idx = Math.max(0, ORDEN.findIndex((m) => m.id === antes));
+  carrusel.poner(ORDEN.map((m) => m.nombre), idx);
   if (conductaId !== null || filtro.cat) {
     const cs = conductasVisibles(ORDEN[idx]!.id);
     conductaId = cs.find((c) => c.id === conductaId)?.id ?? cs[0]?.id ?? null;
@@ -287,6 +295,7 @@ function aplicarFiltros(): void {
 
 function mostrar(): void {
   const base = ORDEN[idx]!;
+  carrusel.marcar(idx);
   if (!conHumana(base)) humano = false;
   const cond = conductaId !== null ? (conductaDe(base.id, conductaId) ?? conductasVisibles(base.id)[0] ?? null) : null;
   conductaId = cond?.id ?? null;
@@ -425,7 +434,7 @@ function mostrar(): void {
   const y = Math.round(top.getBoundingClientRect().bottom) + 4;
   modo.style.top = `${y}px`;
   for (const el of [rotulo, ficha, filtros]) el.style.top = `${y + 52}px`;
-  ficha.style.maxHeight = `calc(100vh - ${y + 160}px)`;
+  ficha.style.maxHeight = `calc(100vh - ${y + 160}px - var(--carrusel-alto, 0px))`;
   rotulo.firstElementChild!.textContent = cond ? momento : "";
   const fs = `${filtro.s ? `&s=${filtro.s}` : ""}${filtro.plan ? `&plan=${filtro.plan}` : ""}${filtro.cat ? `&cat=${filtro.cat}` : ""}`;
   history.replaceState(null, "", `?morfologia=${base.id}&${cond ? `conducta=${cond.id}` : humano ? `humano&tarea=${tarea}` : `gesto=${gesto}`}${huesos && !cond ? "&huesos" : ""}${persona && !humano && !cond ? `&persona=${encodeURIComponent(persona)}` : ""}${fs}`);

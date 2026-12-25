@@ -241,3 +241,15 @@ export class Convivencia extends EdificioArbolArte {
     super({ nombre: "convivencia", en: EDIFICIO_CONVIVENCIA.sitio.en, grupos: GRUPOS_CONVIVENCIA, viste: centro, niveles: NIVELES_RESIDENCIAS });
   }
 }
+
+/**
+ * SAB-002, the variation of the school (Berón 2026-12-24: «se ha creado una variación del edificio de estudio»): the same
+ * model and plan, its materials remade, with its own pictures (public/modelos/sab-002/, tools/blender/sab002_juego.py).
+ * What stands inside its five closed rooms is not in it: each room is a scene apart (salas-interiores.ts,
+ * SALAS_INTERIOR_SAB002). Where it stands: the school's site, until the new savanna places it.
+ */
+export class Sab002 extends EdificioArbolArte {
+  constructor() {
+    super({ nombre: "sab-002", en: EDIFICIO_ESCUELA.sitio.en, grupos: GRUPOS_ESCUELA });
+  }
+}

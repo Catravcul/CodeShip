@@ -65,7 +65,8 @@ MARMOL = _nuevo("marmol006", marmol_tex, 0.25, 0, 0, None, 2.4)
 YESO = _nuevo("yeso006", yeso_tex, 0.9, 0, 0, None, 3.0)
 # The ceilings' plaster glows a little: in the page a ceiling gets only the dim brown light from below, and the sheets'
 # are pale and rosy (in Blender, a tenth of it: next to nothing).
-TECHO_Y = _nuevo("techo006", yeso_tex, 0.9, 0, 0.1, (0.42, 0.36, 0.35), 3.0)
+TINTES_TECHO = ((0.97, 0.88, 0.83), (0.92, 0.83, 0.82), (0.83, 0.72, 0.69), (0.8, 0.76, 0.8))  # rosy; mauve under the cold bars; the dining hall's; distribution's
+TECHO_Y = {c: _nuevo(f"techo006-{i}", yeso_tex, 0.9, 0, 0.1, tuple(round(0.44 * x, 3) for x in c), 3.0) for i, c in enumerate(TINTES_TECHO)}  # (the glow is the material's own colour: one for each tint)
 ORO_T = _nuevo("orotecho006", oro_tex, 0.3, 0, 0.1, (0.34, 0.19, 0.05), 1.4)  # and its gold limbs, likewise
 LUZ_T = _nuevo("luz006", None, 0.4, 0, 1.6, (1.0, 0.9, 0.6), 1.0)  # the warm lights set in a ceiling's ribs
 
@@ -141,7 +142,9 @@ def pilar(m, k, alto=None):
     z0, z1 = (Z_FUSTE + 0.75, H_ARCO + 0.12) if not alto else (alto - 0.1, alto + 0.4)
     for i in range(8):  # the leaves in its fork
         b = a + m.rng.uniform(-1.1, 1.1) + math.pi
-        ramo(m, p + polar(0.3, b, m.rng.uniform(z0, z1)), polar(1, b, 0.6), m.rng.uniform(0.55, 0.85) * (H_ARCO / 2.85), (0.75, 1.0, 0.5), HIEDRA, (0,))
+        ramo(m, p + polar(0.3, b, m.rng.uniform(z0, z1)), polar(1, b, 0.6), m.rng.uniform(0.75, 1.1) * (H_ARCO / 2.85), (0.75, 1.0, 0.5), HIEDRA, (0,))
+    if not alto:  # (S07-A: a round green fruit amid them)
+        bola(m, p + polar(0.36, a + math.pi, H_ARCO - 0.3), (0.16, 0.16), 8, 5, mat=COLOR, col=(0.58, 0.8, 0.2))
 
 
 PUERTA_ORO = (9.0, 1.4, 2.62)
@@ -207,7 +210,8 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
     else:
         m.add(vs, fs, vidrio, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * n, fija=True)
     arc = [polar(RS - 0.1, G(arco_de(j, i / 16)[0]), arco_de(j, i / 16)[1]) for i in range(17)]
-    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.33 - 0.5 * t * (1 - t)), ORO, 7, False, ORO_C)
+    arc = [polar(RS - 0.1, G(30 * j - 15), Z_FUSTE - 0.45)] + arc + [polar(RS - 0.1, G(30 * j + 15), Z_FUSTE - 0.45)]  # (each limb leaves its trunk from within it: a fork, not a beam laid against it)
+    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.36 - 0.52 * t * (1 - t)), ORO, 7, False, ORO_C)
     vs = []
     for i in range(17):  # over the arch, up to the rim beam: the limbs' gilded web
         a, z = arco_de(j, i / 16)
@@ -220,13 +224,15 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
     R_ = RS - 0.04
     Q = lambda da, z: polar(R_, G(30 * j + da), z)
     k = (H_ARCO - ZD) / 2.05  # the mullions' heights, by the arch's
-    # the window's mullions: a forked stem up its middle, a bar across, a branch to either side
-    nivelar(m, (0,), tubo, [Q(0, ZD), Q(0, ZD + 0.75 * k), Q(0, H_ARCO)], 0.07, ORO, 5, False, ORO_C)
-    nivelar(m, (0,), tubo, [Q(-11.6, ZD + 0.62 * k), Q(11.6, ZD + 0.62 * k)], 0.04, ORO, 4, False, ORO_C)
+    # The window's mullions (S07-A's elevations draw them clearest): a bar across at mid height, two boughs that leave
+    # the sill's middle and part, each curving out to the arch, a post under the bar at either quarter.
+    zt = ZD + 0.92 * k
+    da_t = 13.2 * (1 - 2 * math.asin(min(1.0, max(0.0, (zt - Z_FUSTE) / (H_ARCO - Z_FUSTE)) ** (1 / 0.55))) / math.pi)  # where the arch is as high as the bar
+    nivelar(m, (0,), tubo, [Q(-da_t + 0.5, zt), Q(-da_t / 2, zt), Q(0, zt), Q(da_t / 2, zt), Q(da_t - 0.5, zt)], 0.05, ORO, 4, False, ORO_C)
     for e in (-1, 1):
-        nivelar(m, (0,), tubo, [Q(0, ZD + 0.7 * k), Q(e * 2.4, ZD + 1.3 * k), Q(e * 5.6, arco_de(j, 0.5 + e * 0.22)[1] - 0.12)], 0.055, ORO, 4, False, ORO_C)
-        nivelar(m, (0,), tubo, [Q(e * 6.0, ZD), Q(e * 6.0, arco_de(j, 0.5 + e * 0.235)[1] - 0.1)], 0.04, ORO, 4, False, ORO_C)
-        nivelar(m, (0,), tubo, [Q(e * 12.0, ZD + 0.9 * k), Q(e * 8.8, ZD + 1.15 * k), Q(e * 6.0, ZD + 0.75 * k)], 0.035, ORO, 4, False, ORO_C)
+        fin = arco_de(j, 0.5 + e * 0.19)
+        nivelar(m, (0,), tubo, [Q(e * 0.9, ZD), Q(e * 1.1, ZD + 0.6 * k), Q(e * 1.9, ZD + 1.2 * k), Q(e * 3.3, ZD + 1.65 * k), Q(fin[0] - 30 * j, fin[1] - 0.14)], 0.06, ORO, 5, False, ORO_C)
+        nivelar(m, (0,), tubo, [Q(e * 7.0, ZD), Q(e * 7.0, zt)], 0.045, ORO, 4, False, ORO_C)
 
 
 def puerta_acero(m, j):
@@ -353,10 +359,10 @@ def techo(m, tipo="petalos", col=None):
     if tipo == "cupula":
         m.add(vs, fs, VIDRIO_S, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * len(fs), liso=True, fija=True)
     else:
-        m.add(vs, fs, ACERO if frio else TECHO_Y, col, liso=True, fija=True)
+        m.add(vs, fs, ACERO if frio else TECHO_Y.get(col, TECHO_Y[TINTES_TECHO[0]]), col, liso=True, fija=True)
     H = lambda r, a, dz=0.06: polar(r, a, Zc(r) - dz)
     oro = ORO_C
-    mat = ORO if tipo == "cupula" else ORO_T
+    mat = ORO if tipo == "cupula" or frio else ORO_T  # (the cold room's and the dome's do not glow)
     if tipo == "cupula":
         for i in range(16):
             nivelar(m, (0,), tubo, [H(RS * q / 8, TAU * i / 16) for q in range(1 if i % 2 == 0 else 3, 9)], 0.1 if i % 2 == 0 else 0.06, ORO, 5, False, ORO_C)
@@ -1566,7 +1572,7 @@ def estanteria_curva(m, a, r=4.9, ancho=30.0, fondo_=1.3, h=1.6, cargas=("dorada
     for e in (-1, 1):  # its closed ends
         sector(m, r0, r1, a + e * ancho - 0.25, a + e * ancho + 0.25, 0.0, h, ACERO, (0.9, 0.92, 0.96), 1)
     for i in range(5):
-        for rr in (r0 + 0.04, r1 - 0.04):
+        for rr in (r0 + 0.09, r1 - 0.09):  # (within its decks)
             cilindro(m, polar(rr, G(a - ancho + 2 * ancho * i / 4), 0.0), 0.07, h, ACERO, (0.9, 0.92, 0.96), 6)
     n = 5
     for k in range(3):

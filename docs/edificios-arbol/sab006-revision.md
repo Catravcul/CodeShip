@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 25 vueltas)
+## Exterior (`tools/blender/sab006.py`, 26 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -71,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 14 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 15 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -120,6 +120,11 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 - Los pilares (vuelta 13) son finos, de 0,4 m, sobre un pie en campana, como en los alzados; el brote verde de la
   horquilla es aquí un ramo de hiedra.
+- Vanos (vuelta 15, según los alzados de S07-A, los más claros): las dos ramas de cada arco nacen de dentro del tronco,
+  como una horquilla, y no apoyadas en él; el ventanal lleva un travesaño a media altura, dos ramas que salen del centro
+  del alféizar y se abren hasta el arco, y un poste bajo el travesaño a cada cuarto; en la horquilla, un brote mayor
+  con su fruto verde. En el comedor la lámina pone el alféizar más bajo (0,4 m) que en las demás salas; aquí va a 0,8 m
+  en todas.
 - El cristal de los vanos es más azul y menos espejo (vuelta 13); el de las láminas lleva además reflejos pintados.
 - Las láminas son ilustraciones con contorno y brillo. Desde la vuelta 12 el modelo lleva textura (madera dorada con
   veta, acero cepillado, mármol claro en suelos y encimeras, yeso en techos y muros), con la luz del juego; el contorno y
@@ -151,7 +156,7 @@ lo que S11-K no nombra se puso junto a lo suyo.
 
 ## Por dónde se anda (la sabana nueva, sector G3)
 
-`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 16 terrazas
+`sab006.py` escribe al exportar, en `sab006-grupos.ts`, el plano de pisar (`PLANO_SAB006`), leído de la malla: 17 terrazas
 con lo sólido de cada una entre la rodilla y la cabeza (barandales, mesas, pabellones, cúpulas), las pasarelas, los dos
 caracoles del salón (del suelo a N0 y, nuevo, de N0 a N1), las cuatro escaleras (de N1 a los invernaderos de B y C, y de los
 invernaderos grandes a la terraza alta) y lo sólido del suelo (raíces, rocas y el lago: no se vadea). Donde dos terrazas
@@ -160,7 +165,7 @@ en el edificio, el radio de lo que la guarda (`fuera`: su puerta se ofrece alred
 celdas (`ocupado`; los asientos no paran) y el sitio libre junto a su puerta del sur donde se llega.
 
 Lo vigila `src/modules/sabana/domain/edificios.test.ts`: anda a pasos de 15 cm desde la puerta del suelo y tiene que llegar
-a las 16 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
+a las 17 terrazas y a la puerta de las once salas. Esa prueba encontró tres fallos del modelo que las vistas no enseñaban:
 el muro del núcleo de cada pabellón se dibujaba en el origen (un tambor en medio del salón), las dos pasarelas largas de
 N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del salón cerraba el paso a la terraza del mirador.
 
@@ -174,12 +179,22 @@ N1 atravesaban las cúpulas de los invernaderos grandes, y el barandal del saló
 - Las mesas de ventana del comedor a 30, 150, 210 y 330° se quitaron: caían dentro de los sofás curvos. Los alzados B y
   D dibujan mesa bajo cada ventana y la planta y las isométricas, los sofás con sus jardineras; el suelo sigue a la planta.
 
-## Lo que encontró el revisor en la quinta tanda (por arreglar en la siguiente)
+## Lo que encontró el revisor en la quinta tanda (corregido en la sexta)
 
-- Exterior (`sab006.py`): la cúpula pequeña del este (`altoE`, ahora en 10,4, 20,95) queda a 11,16 m del tronco A y su borde llega a 16,76 m: sale de la terraza alta (R_ALTO 15,5) y la barandilla, a 15,25, cruza su cristal. Dejar su centro a menos de ~9,65 m de A, o darle terraza propia con su hueco en la barandilla como `altoO`.
-- Techos (`kit_arbol.py`): `emissiveFactor` toma el color fijo del material, así que todos los techos brillan del mismo rosa (el malva de almacén y conservación se pierde) y los nervios dorados de la cámara fría también brillan. Bajar el brillo o un material por tinte.
-- Almacén: los postes de la estantería curva (r 0,07) siguen a 0,04 del borde y asoman 3 cm por cada cara: ponerlos a 0,07.
-- Invernadero: su rejilla de obstáculos (`ocupado`) no cambió aunque crecieron las hojas de los canteros y la jardinera del medio: comprobar que se volvió a sacar.
+- La cúpula pequeña del este salía de la terraza alta y la barandilla le cruzaba el cristal: tiene ahora su propio
+  anillo de terraza, como la grande (centro 10,95, 20,75; cúpula de 5,6 m, anillo de 6,3), unido a la terraza alta sin
+  barandal donde se solapan, con su rama del tronco debajo y su entrada en el plano de pisar (`invernadero-altoE`, 17
+  terrazas). El anillo queda a 5,45 m del eje del tronco y no llega a la escalera que sube del invernadero del este.
+- Los techos brillaban todos del mismo rosa: hay un material de yeso por tinte (`techo006-0` a `-3`: rosado, malva de
+  las salas de luz fría, el del comedor y el de distribución), cada uno con el brillo de su color; el techo de la cámara
+  fría y sus piezas doradas no brillan.
+- Los postes de la estantería curva del almacén van a 9 cm del borde, dentro de sus baldas.
+- La rejilla de obstáculos del invernadero se vuelve a sacar en cada exportación (`obstaculos_de` reconstruye la sala);
+  no cambió porque crecieron las hojas, que no cuentan como obstáculo, y los bancales y la jardinera guardan su planta.
+
+## Lo que encontró el revisor en la sexta tanda (por arreglar en la siguiente)
+
+- Exterior (`sab006.py`): el anillo de terraza nuevo bajo la cúpula pequeña del este (`invernadero-altoE`, centro 10,95, 20,75, r 6,3) queda encima de la escalera recta que sube del invernadero del este a la terraza alta (de ~11,9, 7,9 a 13, 28,5): hacia y≈26 el peldaño está a ~35,2 m y la cara de abajo del anillo a 35,6, con radios y tubos hasta ~34,95, y una rama de carga a ~1 m sobre los peldaños. Se sube sin altura libre, atravesando vigas y cristal (el plano de pisar no mira la altura libre). Mover la escalera, el anillo o la cúpula para que la escalera quede fuera de su huella.
 
 ## Órdenes
 

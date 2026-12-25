@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import type { Hidro } from "@modules/sabana/domain/hidro";
-import { KOPJES } from "@modules/sabana/domain/relieve";
+import type { Rocas } from "@modules/sabana/domain/rocas";
 import { CASCADA_ESPUMA_M } from "./sabana-agua";
 
 /**
  * EL DETALLE DE LA SABANA NUEVA (tanda 2): los bloques de granito de los kopjes, los carrizos de las orillas y la bruma
- * al pie de la cascada. Todo en mallas instanciadas (un dibujo por forma), sembrado siempre igual. Es adorno: no se pisa
- * ni estorba (los bloques van medio enterrados en el cerro que ya hace el relieve, relieve.ts `enKopje`).
+ * al pie de la cascada. Todo en mallas instanciadas (un dibujo por forma), sembrado siempre igual. Los carrizos y la bruma son
+ * adorno; las rocas se pisan (dónde está cada una lo dice modules/sabana/domain/rocas.ts).
  */
 
 /** A cheap hash, 0 … 1. */
@@ -39,10 +39,10 @@ function bloque(semilla: number): THREE.BufferGeometry {
 }
 
 /**
- * The kopjes' granite: big rounded blocks piled at the top of each, smaller ones down its flanks and loose at its foot
- * (Wikipedia: Kopje / Inselberg; the Serengeti's are of weathered granite, grey with a pink cast).
+ * The loose rocks (modules/sabana/domain/rocas.ts): the kopjes' granite, grey with a pink cast, and the cliffs' own
+ * brown rock fallen at their feet. One drawing per shape; what is drawn is what is stepped on.
  */
-export function rocasSabana(suelo: (x: number, z: number) => number): THREE.Group {
+export function rocasSabana(r: Rocas): THREE.Group {
   const root = new THREE.Group();
   root.name = "sabana-rocas";
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -50,25 +50,12 @@ export function rocasSabana(suelo: (x: number, z: number) => number): THREE.Grou
   const puestos: { m: THREE.Matrix4; c: THREE.Color }[][] = Array.from({ length: FORMAS }, () => []);
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
-  KOPJES.forEach((k, ki) => {
-    const n = Math.round(34 + k.r * 0.7);
-    for (let i = 0; i < n; i++) {
-      const u = h01(i, ki * 7 + 1);
-      const v = h01(i * 3 + 2, ki * 5 + 3);
-      // Two in three on the hill, the bigger the higher; the rest loose round its foot.
-      const suelta = i % 3 === 2;
-      const d = suelta ? k.r * (0.85 + 0.6 * u) : k.r * 0.8 * Math.sqrt(u);
-      const a = v * Math.PI * 2;
-      const x = k.x + Math.cos(a) * d;
-      const z = k.z + Math.sin(a) * d;
-      const alto = 1 - Math.min(1, d / k.r);
-      const s = suelta ? 0.5 + 1.6 * h01(i, ki + 40) : 1.6 + (2.2 + 5.5 * alto) * h01(i + 9, ki + 20);
-      e.set((h01(i, ki + 60) - 0.5) * 0.7, h01(i, ki + 61) * Math.PI * 2, (h01(i, ki + 62) - 0.5) * 0.7);
-      q.setFromEuler(e);
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(x, suelo(x, z) + s * (suelta ? 0.15 : 0.22), z), q, new THREE.Vector3(s * (0.85 + 0.5 * h01(i, ki + 70)), s * (0.7 + 0.45 * h01(i, ki + 71)), s * (0.85 + 0.5 * h01(i, ki + 72))));
-      const t = 0.85 + 0.25 * h01(i, ki + 80);
-      puestos[(i + ki) % FORMAS]!.push({ m, c: new THREE.Color(0.6 * t, 0.53 * t, 0.47 * t) });
-    }
+  r.lista.forEach((b, i) => {
+    e.set(b.rx, b.ry, b.rz);
+    q.setFromEuler(e);
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(b.x, r.y[i]!, b.z), q, new THREE.Vector3(b.s * b.ex, b.s * b.ey, b.s * b.ez));
+    const c = b.de === "kopje" ? new THREE.Color(0.6 * b.tono, 0.53 * b.tono, 0.47 * b.tono) : new THREE.Color(0.52 * b.tono, 0.43 * b.tono, 0.35 * b.tono);
+    puestos[b.forma % FORMAS]!.push({ m, c });
   });
   puestos.forEach((ps, f) => {
     const mesh = new THREE.InstancedMesh(bloque(f + 1), mat, ps.length);

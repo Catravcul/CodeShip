@@ -4,7 +4,7 @@ import { ESPECIES, type Arboles } from "@modules/sabana/domain/flora";
 import type { Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 import { SAB_MAP } from "@modules/sabana/data/sab-map";
-import { SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
+import { GLSL_NUBE, SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
 
 /**
  * LA FLORA DE LA SABANA, dibujada: los árboles sembrados por modules/sabana/domain/flora.ts y la hierba.
@@ -199,6 +199,8 @@ export class ArbolesSabana {
   private readonly uCerca = { value: 420 };
   private readonly uCam = { value: new THREE.Vector2() };
   private readonly uVerdor = { value: 0.1 };
+  /** Where the clouds' shadows fall (the ground's own uniform, once `nubes` hands it; until then, none). */
+  private readonly uNube = { value: new THREE.Vector4(0, 0, 2, 0) };
   private readonly matPuntos: THREE.ShaderMaterial;
   private readonly mats: THREE.Material[] = [];
   private ultimo = { x: Infinity, z: Infinity };
@@ -217,11 +219,12 @@ export class ArbolesSabana {
         s.uniforms.uCerca = this.uCerca;
         s.uniforms.uCam = this.uCam;
         s.uniforms.uRuido = { value: ruido };
+        s.uniforms.uNube = this.uNube;
         s.vertexShader = s.vertexShader
-          .replace("#include <common>", "#include <common>\nuniform float uCerca;\nuniform vec2 uCam;\nattribute float aHoja;\nvarying float vHoja;\nvarying vec3 vSabP;")
+          .replace("#include <common>", `#include <common>\nuniform float uCerca;\nuniform vec2 uCam;\nuniform sampler2D uRuido;\nattribute float aHoja;\nvarying float vHoja;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_NUBE}`)
           // Towards the edge of the near ring it shrinks into the ground, while its far point grows in its place.
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= 1.0 - smoothstep(uCerca - 70.0, uCerca, distance(instanceMatrix[3].xz, uCam));\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;");
-        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uRuido;\nvarying float vHoja;\nvarying vec3 vSabP;").replace(
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= 1.0 - smoothstep(uCerca - 70.0, uCerca, distance(instanceMatrix[3].xz, uCam));\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSabNube = sabNube(instanceMatrix[3].xz);");
+        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uRuido;\nvarying float vHoja;\nvarying vec3 vSabP;\nvarying float vSabNube;").replace(
           "#include <color_fragment>",
           /* glsl */ `#include <color_fragment>
           if (vHoja > 0.5) {
@@ -233,7 +236,9 @@ export class ArbolesSabana {
             diffuseColor.rgb *= 0.5 + 0.62 * n + 0.42 * n2;
           } else {
             diffuseColor.rgb *= 0.78 + 0.44 * texture2D(uRuido, vec2(vSabP.x + vSabP.z, vSabP.y * 0.35) * 0.9).b;
-          }`,
+          }
+          // Under a cloud the whole tree is in its shade (one reading per tree, at its foot).
+          diffuseColor.rgb *= 1.0 - vSabNube;`,
         );
       };
       mat.customProgramCacheKey = () => "sabana-arbol";
@@ -275,15 +280,20 @@ export class ArbolesSabana {
         uSol: { value: new THREE.Color(1, 1, 1) },
         uSolY: { value: 1 },
         uColor: { value: sil.map((s) => new THREE.Color(s.color)) },
+        uRuido: { value: ruido },
+        uNube: this.uNube,
       },
       vertexShader: /* glsl */ `
         attribute vec3 aDato;
         uniform float uCerca;
         uniform vec2 uCam;
         uniform float uEscala;
+        uniform sampler2D uRuido;
         varying float vEspecie;
         varying float vTono;
         varying float vK;
+        varying float vNube;
+        ${GLSL_NUBE}
         #include <fog_pars_vertex>
         const float LADO[${n}] = float[${n}](${sil.map((s) => f(s.lado)).join(", ")});
         void main() {
@@ -293,6 +303,7 @@ export class ArbolesSabana {
           vTono = aDato.z;
           float k = smoothstep(uCerca - 70.0, uCerca, distance(position.xz, uCam));
           vK = k;
+          vNube = sabNube(position.xz);
           vec4 mvPosition = viewMatrix * vec4(position.x, position.y + lado * 0.5, position.z, 1.0);
           gl_Position = projectionMatrix * mvPosition;
           gl_PointSize = k * lado * uEscala / max(1.0, -mvPosition.z);
@@ -308,6 +319,7 @@ export class ArbolesSabana {
         varying float vEspecie;
         varying float vTono;
         varying float vK;
+        varying float vNube;
         #include <common>
         #include <fog_pars_fragment>
         const vec4 COPA[${n}] = vec4[${n}](${sil.map((s) => `vec4(${s.copa.map(f).join(", ")})`).join(", ")});
@@ -326,7 +338,7 @@ export class ArbolesSabana {
           // Lit from above: the crown's top catches the sun, its underside is in shade.
           float luz = enCopa >= 0.0 ? 0.55 + 0.6 * clamp(-q.y * 0.6 + 0.4, 0.0, 1.0) : 0.5;
           vec3 base = enCopa >= 0.0 ? hoja : vec3(0.15, 0.12, 0.1);
-          vec3 col = base * (uAmbiente + uSol * max(0.2, uSolY) * luz) * 0.3183;
+          vec3 col = base * (uAmbiente + uSol * max(0.2, uSolY) * luz) * 0.3183 * (1.0 - vNube);
           gl_FragColor = vec4(col, 1.0);
           #include <colorspace_fragment>
           #include <fog_fragment>
@@ -341,6 +353,11 @@ export class ArbolesSabana {
       this.matPuntos.uniforms.uEscala!.value = (renderer.getDrawingBufferSize(tam).y / 2) * camara.projectionMatrix.elements[5]!;
     };
     this.root.add(this.puntos);
+  }
+
+  /** The clouds' shadows: the ground's own uniform value (sabana-terreno.ts `nubes` keeps it), shared. */
+  nubes(u: THREE.Vector4): void {
+    this.uNube.value = u;
   }
 
   estacion(verde: number): void {
@@ -519,7 +536,7 @@ export class HierbaSabana {
           vec4 r2 = texture2D(uRuido, w / 277.0 + 0.37);
           vec4 r3 = texture2D(uRuido, w / 2311.0 + 0.11);
           vec3 punta = sabHierba(w, m, r2, r3) * (0.95 + 0.3 * fract(aSem.z * 7.3));
-          vColor = mix(punta * 0.5, punta * 1.12, position.y) * (1.0 - sabSombra(w));
+          vColor = mix(punta * 0.5, punta * 1.12, position.y) * (1.0 - sabSombra(w)) * (1.0 - sabNube(w));
           vec4 mvPosition = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mvPosition;
           if (k < 0.03) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);

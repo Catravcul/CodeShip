@@ -40,7 +40,9 @@ la sabana del Serengeti. La sabana recreada (`lengai`, con sus cinco edificios y
 | Flora | `domain/flora.ts`, `adapters/three/sabana-flora.ts` | Sembrada siempre igual desde las máscaras; mallas cerca (un dibujo por especie), siluetas de punto lejos (un dibujo para todas), hierba que acompaña a la cámara y sombra de cada copa en una textura |
 | Edificios | `domain/edificios.ts`, `adapters/three/sabana-hitos.ts` | El plano y las puertas de SAB-002 en su sitio; hitos en los sitios reservados |
 | Fauna | `data/fauna.ts`, `domain/habitats.ts`, `src/sabana-fauna.ts` | Una familia por especie en su hábitat; cada una se dibuja solo cuando ella anda cerca |
-| Detalle | `adapters/three/sabana-detalle.ts` | Bloques de granito en los kopjes, carrizos en las orillas (una malla por cuerpo de agua) y bruma en la cascada |
+| Detalle | `adapters/three/sabana-detalle.ts` | Carrizos en las orillas (una malla por cuerpo de agua), bruma en la cascada y el dibujo de las rocas |
+| Rocas | `domain/rocas.ts` | Los bloques de los kopjes y el pedregal al pie de los cantiles: de la misma lista sale lo que se dibuja y lo que se pisa |
+| Orillas y nubes | `domain/hidro.ts` (`nivelCerca`), `adapters/three/sabana-terreno.ts` | El nivel del agua cerca de cada punto (una textura de 257², calculada al abrir en unos 50 ms) moja la orilla; la sombra de las nubes es la misma capa que el cielo dibuja |
 | Escena | `src/sabana.ts` | Lo junta todo: paseo, Mapa, barrera, estaciones, puertas |
 
 **Si cambia el relieve, el agua o un emplazamiento hay que volver a hornear** (unos 40 s; `horneado.test.ts` falla si el
@@ -67,6 +69,23 @@ En un móvil se dibuja menos de todo (anillos de 96 celdas en vez de 128, árbol
   se dibuja nada del exterior y fuera no se dibuja nada de dentro. En el Mapa están en «Interiores».
 - Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
   allí, marcar `hecho` en `EMPLAZAMIENTOS` y sus puertas en `domain/edificios.ts`.
+
+## Rocas, orillas mojadas y sombras de nube (tercera tanda)
+
+- **Rocas que se pisan.** Un bloque bajo se sube de un paso (hasta 45 cm, como cualquier escalón), uno alto la detiene
+  como un talud y desde el aire se posa encima; los animales los rodean. Lo que estorba de cada bloque es un elipsoide
+  un poco por dentro de su dibujo. El **pedregal** sale del propio relieve: de cada pared de verdad (pendiente mayor de
+  0,7) baja ladera abajo hasta donde afloja y deja ahí de una a tres piedras, casi todas pequeñas y alguna como una
+  choza. Unas 1 300 en todo el mapa, dentro de la barrera, fuera del agua y de los claros de los edificios.
+- **Orillas mojadas.** El suelo que queda bajo el nivel del agua de al lado, o hasta medio metro por encima, es más
+  oscuro y barroso. La franja la dibuja la altura del propio suelo (ancha en una orilla llana, un hilo en un talud) y
+  se mueve sola con la estación: en la seca el lago baja y deja su cerco de barro; una charca seca no moja nada.
+- **Sombras de las nubes.** Las nubes son una sola capa a 1 000 m sobre el suelo, la misma para el cielo y para el
+  suelo: al andar pasan por encima, y su sombra cae donde toca según el sol. Se apagan con el sol bajo y de noche.
+  Oscurecen el suelo, la hierba y los árboles (cada árbol entero, leído a su pie); los animales, las rocas y los
+  edificios aún no (pendiente).
+- **«Ir» a un lugar nunca la deja junto a una familia** (`juntoAFauna`): el kopje del centro es el de los leones, y
+  el Mapa la deja al otro lado. «Ir» a la familia misma sí la lleva a su distancia segura.
 
 ## Fauna y hábitats
 
@@ -122,6 +141,9 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 2. **2026-12-25, segunda**: la fauna en sus hábitats con su ventana; bloques de granito en los kopjes, carrizos en los
    humedales y en el lago, espuma y bruma al pie de la cascada, y el agua menos lechosa vista de lado. El Mapa ya no deja
    a Doménica con un tronco delante de la cara.
+
+3. **2026-12-25, tercera**: rocas que se pisan y pedregal al pie de los cantiles, orillas mojadas que siguen a la
+   estación y sombras de las nubes sobre la llanura.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

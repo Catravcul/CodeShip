@@ -236,6 +236,23 @@ export interface CercaRio {
   rio: Rio | undefined;
 }
 
+/** The water there is near a point, whatever the ground's height: its level at full and how the season moves it. */
+export interface NivelCerca {
+  readonly nivel: number;
+  /** How much of the season's `bajaLago` it drops (the lake all of it, a marsh half, a pan none). */
+  readonly kLago: number;
+  /** How much of the season's `bajaRio` it drops (a river, by its depth). */
+  readonly kRio: number;
+  /** It holds water only when the pans do. */
+  readonly estacional: boolean;
+}
+
+/** The water's top by a level near it and a season (what `agua` gives where the ground is under it). */
+export function nivelEn(n: NivelCerca, e?: { readonly bajaLago: number; readonly bajaRio: number; readonly charcas: boolean }): number | undefined {
+  if (n.estacional && e && !e.charcas) return undefined;
+  return n.nivel - (e ? e.bajaLago * n.kLago + e.bajaRio * n.kRio : 0);
+}
+
 export interface Hidro {
   readonly rios: readonly Rio[];
   readonly cuerpos: readonly (DefCuerpo & { readonly nivel: number })[];
@@ -248,6 +265,12 @@ export interface Hidro {
   agua(x: number, z: number, suelo: number, estacion?: { readonly bajaLago: number; readonly bajaRio: number; readonly charcas: boolean }): number | undefined;
   /** 0 … 1: how wet the ground is here by its nearness to water (the green of the banks). */
   humedad(x: number, z: number): number;
+  /**
+   * The water within `margen` m of a point (of a still water's shore, of a river's edge), whatever the ground there:
+   * what wets the shore. If more than one, the highest of those that hold water all year, else the highest. A river
+   * reaches no farther than its own valley (22 m at least).
+   */
+  nivelCerca(x: number, z: number, margen: number): NivelCerca | undefined;
 }
 
 const smin = (a: number, b: number, k: number): number => {
@@ -449,7 +472,21 @@ export function crearHidro(natural: (x: number, z: number) => number, rios: read
     return m;
   }
 
-  return { rios: hechos, cuerpos, sdf, cercaRio, tallar, agua, humedad };
+  /** A water that holds all year wins over a seasonal one; between two alike, the higher. */
+  const gana = (antes: NivelCerca | undefined, nivel: number, estacional: boolean): boolean => !antes || (antes.estacional !== estacional ? antes.estacional : nivel > antes.nivel);
+  function nivelCerca(x: number, z: number, margen: number): NivelCerca | undefined {
+    let out: NivelCerca | undefined;
+    for (const c of cuerpos) {
+      if (x < c.caja[0] || x > c.caja[1] || z < c.caja[2] || z > c.caja[3]) continue;
+      if (!gana(out, c.nivel, !!c.estacional) || sdf(c, x, z) > margen) continue;
+      out = { nivel: c.nivel, kLago: c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0, kRio: 0, estacional: !!c.estacional };
+    }
+    const r = cercaRio(x, z, tmp);
+    if (r.rio && r.d < r.ancho + margen && gana(out, r.nivel, !!r.rio.def.estacional)) out = { nivel: r.nivel, kLago: 0, kRio: Math.min(1, r.rio.def.hondo / 2), estacional: !!r.rio.def.estacional };
+    return out;
+  }
+
+  return { rios: hechos, cuerpos, sdf, cercaRio, tallar, agua, humedad, nivelCerca };
 }
 
 /** How far past a body's shore at full level its water is still drawn and swum (the ground there stands over it). */

@@ -8,7 +8,7 @@ import { leerHorneado } from "./horneado";
 import { dondeFuera } from "@modules/polo/domain/hogares";
 import { EMPLAZAMIENTOS, ESTACIONES_SABANA } from "../data/sab-map";
 import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "../data/fauna";
-import { HABITATS, enClaro, habitatDe, puedeEstar, sitioDe, type Habitat } from "./habitats";
+import { HABITATS, enClaro, habitatDe, puedeEstar, sitioDe, type Habitat, juntoAFauna } from "./habitats";
 import { altura, hidro } from "./relieve";
 
 const H = hidro();
@@ -76,6 +76,15 @@ describe("los hábitats de la sabana nueva", () => {
       const h = habitatDe(id)!;
       expect(Math.min(...H.cuerpos.filter((c) => !c.estacional || id === "elefante-africano").map((c) => H.sdf(c, h.x, h.z))), id).toBeLessThan(m);
     }
+  });
+
+  it("junto a una familia: dentro de su hogar o a menos de la distancia segura de su borde", () => {
+    const l = habitatDe("leon")!;
+    expect(juntoAFauna(l.x, l.z)).toBe(true);
+    expect(juntoAFauna(l.x + l.areaM + l.vistaM - 1, l.z)).toBe(true);
+    expect(juntoAFauna(l.x + l.areaM + l.vistaM + 1, l.z)).toBe(false);
+    // The middle of the lake: no one's home.
+    expect(juntoAFauna(0, 400)).toBe(false);
   });
 
   it("los cazadores no viven junto a sus presas", () => {

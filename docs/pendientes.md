@@ -13,7 +13,7 @@
 - [ ] SM4b. Las especies del dossier sin ficha: rinocerontes (FAU-009), leopardos (012), babuinos (014), aves (015), reptiles (016), insectos (017), fauna acuática (018), anfibios (019), facóqueros (020), licaones (021) y avestruces (022). Cada una, con `/species-sheet` y su hábitat en `sabana/domain/habitats.ts`.
 - [ ] SM4c. Revisión de Berón de dónde vive cada familia (la lámina 04 es provisional) y si quiere más de una familia por especie en un mapa tan grande (rebaños de ñus y cebras).
 - [ ] SM5. Los demás edificios-árbol en su emplazamiento (hoy un poste con banderola): cada uno, su entrada en `CATALOGO_EDIFICIOS` y sus puertas. Decidir los dos sitios en conflicto (SAB-003 y BIO-001: lámina 06 o lámina 11).
-- [ ] SM6. Más realismo. Hecho: bloques en los kopjes, carrizos, espuma y bruma de la cascada. Falta: rocas al pie de los cantiles, sombras de las nubes, orillas mojadas, hierba alta por zonas, que los bloques de los kopjes se pisen (hoy son adorno) y árboles con más detalle de cerca.
+- [ ] SM6. Más realismo. Hecho: bloques en los kopjes y pedregal al pie de los cantiles (se pisan), carrizos, espuma y bruma de la cascada, orillas mojadas y sombras de las nubes en el suelo. Falta: que la sombra de las nubes oscurezca también animales, rocas y edificios, hierba alta por zonas, árboles con más detalle de cerca, termiteros y troncos caídos.
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 

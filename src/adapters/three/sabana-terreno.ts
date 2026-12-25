@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { Horneado } from "@modules/sabana/domain/horneado";
+import type { Hidro } from "@modules/sabana/domain/hidro";
+import { CANAL, type Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 
 /**
@@ -121,6 +122,92 @@ function texRuido(): THREE.DataTexture {
   return t;
 }
 
+/** How far from a shore the water's level is asked of the hydrology, m (two rings of texels more are filled from it). */
+const MOJA_M = 40;
+/** A texel with no water near: a level far under any ground. */
+const SIN_AGUA = -1000;
+/** How far a dry pan's water «drops» (uAguaBaja.z): under any ground of its shore. */
+export const BAJA_SECA = 60;
+/** One point of the water levels' texture for every so many of the masks' lattice (4: one every 31 m, 257 a side). */
+const CADA = 4;
+export const ladoNivel = (h: Horneado): number => (h.nMasc - 1) / CADA + 1;
+
+/**
+ * The water's level near each point of the map (what wets the shores): R, the level at full; G, how the season moves it
+ * (0 … 1: that much of the lake's drop; −1 … 0: of the rivers'; 2: gone when the pans are dry). The ground under that
+ * level, or just over it, is wet; with the season the band moves with the water, with no new texture. A level is a
+ * smooth thing (flat on a lake, a gentle ramp along a river), so a coarse lattice holds it well; the ground's own height
+ * is what draws the shore's line. Only where the baked wetness says there is water near is the hydrology asked.
+ */
+export function texNivelAgua(H: Hidro, h: Horneado): THREE.DataTexture {
+  const n = ladoNivel(h);
+  const paso = (2 * h.medio) / (n - 1);
+  let nivel = new Float32Array(n * n).fill(SIN_AGUA);
+  const como = new Float32Array(n * n);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      // Under a quarter of the wetness there is no water within reach (hidro.ts `humedad`).
+      if (h.masc[(j * CADA * h.nMasc + i * CADA) * 4 + CANAL.humedad]! < 56) continue;
+      const c = H.nivelCerca(-h.medio + i * paso, -h.medio + j * paso, MOJA_M);
+      if (!c) continue;
+      nivel[j * n + i] = c.nivel;
+      como[j * n + i] = c.estacional ? 2 : c.kRio > 0 ? -c.kRio : c.kLago;
+    }
+  // Two rings more, each from its neighbours that know: between a texel that knows and one that does not the sampler
+  // would give nonsense, and so the band always has its four.
+  for (let vuelta = 0; vuelta < 2; vuelta++) {
+    const antes = nivel;
+    nivel = antes.slice();
+    for (let j = 1; j < n - 1; j++)
+      for (let i = 1; i < n - 1; i++) {
+        const k = j * n + i;
+        if (antes[k]! > SIN_AGUA) continue;
+        let suma = 0;
+        let cuantos = 0;
+        for (let dj = -1; dj <= 1; dj++)
+          for (let di = -1; di <= 1; di++) {
+            const q = k + dj * n + di;
+            if (antes[q]! <= SIN_AGUA) continue;
+            suma += antes[q]!;
+            cuantos++;
+            como[k] = como[q]!;
+          }
+        if (cuantos) nivel[k] = suma / cuantos;
+      }
+  }
+  const d = new Uint16Array(n * n * 2);
+  for (let k = 0; k < n * n; k++) {
+    d[k * 2] = THREE.DataUtils.toHalfFloat(nivel[k]!);
+    d[k * 2 + 1] = THREE.DataUtils.toHalfFloat(como[k]!);
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGFormat, THREE.HalfFloatType);
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * The clouds are one layer `alto` m up, the same for the sky that shows them and the ground they shade: `k`, noise
+ * turns per metre of it; `vx`, `vz`, its drift, turns per second (some 20 m/s: a fresh trade wind).
+ */
+export const NUBES = { alto: 1000, k: 0.045 / 1000, vx: 0.0008, vz: 0.0003 } as const;
+
+/**
+ * GLSL: how much of the light a cloud takes at a point of the map (0 … 1): the sky's own clouds, thrown down along the
+ * sun. For the ground, the grass and the trees alike. Needs `uRuido` declared; `uNube`: xy, where the layer is now
+ * (its drift and the sun's slant); z, the cut; w, how dark.
+ */
+export const GLSL_NUBE = /* glsl */ `
+uniform vec4 uNube;
+float sabNube(vec2 p) {
+  vec2 w = p * ${NUBES.k} + uNube.xy;
+  float n = texture2D(uRuido, w).r * 0.58 + texture2D(uRuido, w * 3.1 + 0.37).g * 0.28 + texture2D(uRuido, w * 8.3 + 0.11).b * 0.14;
+  // A cloud's edge is soft on the ground (the sun is a disc), but it is an edge.
+  return smoothstep(uNube.z + 0.01, uNube.z + 0.1, n) * uNube.w;
+}
+`;
+
 export function texturasSabana(h: Horneado): TexturasSabana {
   const masc = new THREE.DataTexture(h.masc, h.nMasc, h.nMasc, THREE.RGBAFormat, THREE.UnsignedByteType);
   masc.minFilter = THREE.LinearMipmapLinearFilter;
@@ -158,6 +245,8 @@ uniform vec3 uRoca2;
 uniform vec3 uDosel;
 uniform sampler2D uSombra;
 uniform vec3 uSombraSol;
+uniform sampler2D uAguaNivel;
+uniform vec3 uAguaBaja;
 /** UV of a point on the map's linear textures of side n (its normals, its masks). */
 vec2 sabUv(vec2 p, float medio, float n) {
   return ((p + medio) / (2.0 * medio) * (n - 1.0) + 0.5) / n;
@@ -180,6 +269,14 @@ vec4 sabMascaras(vec2 p) {
 float sabSombra(vec2 p) {
   return texture2D(uSombra, sabUv(p + uSombraSol.xy, ${f(h.medio)}, ${f(SOMBRA_N)})).r * uSombraSol.z;
 }
+/** 0 … 1: how wet the ground is at a point by the water beside it: under its level, or up to half a metre over it. */
+float sabMojado(vec3 p) {
+  vec2 a = texture2D(uAguaNivel, sabUv(p.xz, ${f(h.medio)}, ${f(ladoNivel(h))})).rg;
+  float baja = a.g > 1.5 ? uAguaBaja.z : a.g >= 0.0 ? uAguaBaja.x * a.g : -uAguaBaja.y * a.g;
+  float sobre = p.y - (a.r - baja);
+  return smoothstep(0.5, 0.04, sobre) * smoothstep(-2.5, -1.2, sobre);
+}
+${GLSL_NUBE}
 /** The grass's colour at a point (dry gold to green with the season and the wet), without the ground's fine mottling. */
 vec3 sabHierba(vec2 p, vec4 m, vec4 r2, vec4 r3) {
   vec3 seca = mix(uSeca1, uSeca2, r2.r);
@@ -205,7 +302,11 @@ vec3 sabColor(vec3 p, vec3 n, float lejos, out vec4 m) {
   vec3 roca = mix(uRoca1, uRoca2, r2.r) * (0.72 + 0.56 * r1.a);
   // Strata: the layers of the mesas' walls.
   roca *= 0.88 + 0.24 * smoothstep(0.35, 0.65, fract(p.y * 0.11 + r2.g * 0.6));
-  return mix(c, roca, kRoca) * (1.0 - sabSombra(p.xz));
+  vec3 fin = mix(c, roca, kRoca);
+  // The shore: wet ground is darker and muddier, grass and rock alike.
+  float moj = sabMojado(p) * (1.0 - 0.6 * lejos);
+  fin = mix(fin, fin * 0.42 + uBarro * 0.2, moj);
+  return fin * (1.0 - sabSombra(p.xz)) * (1.0 - sabNube(p.xz));
 }
 `;
 }
@@ -227,6 +328,13 @@ export const COLORES_SUELO = {
   uDosel: 0x4d5f2c,
 } as const;
 
+/** Until the scene hands the water's levels: no water anywhere. */
+function sinAgua(): THREE.DataTexture {
+  const t = new THREE.DataTexture(new Uint16Array([THREE.DataUtils.toHalfFloat(SIN_AGUA), 0]), 1, 1, THREE.RGFormat, THREE.HalfFloatType);
+  t.needsUpdate = true;
+  return t;
+}
+
 /** The uniforms the ground's colour needs (shared by the terrain and the grass). */
 export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform> {
   const u: Record<string, THREE.IUniform> = {
@@ -239,6 +347,10 @@ export function uniformesSuelo(t: TexturasSabana): Record<string, THREE.IUniform
     uVerdor: { value: 0.1 },
     uSombra: { value: null },
     uSombraSol: { value: new THREE.Vector3() },
+    uAguaNivel: { value: sinAgua() },
+    uAguaBaja: { value: new THREE.Vector3(0, 0, 0) },
+    // No cloud until the scene says where they are (z: the cut, over any noise).
+    uNube: { value: new THREE.Vector4(0, 0, 2, 0) },
   };
   for (const [k, v] of Object.entries(COLORES_SUELO)) u[k] = { value: new THREE.Color(v) };
   return u;
@@ -350,6 +462,28 @@ export class TerrenoSabana {
 
   estacion(verde: number): void {
     this.comunes.uVerdor!.value = verde;
+  }
+
+  /** The water's levels near each point (`texNivelAgua`): what wets the shores. */
+  aguas(t: THREE.Texture): void {
+    this.comunes.uAguaNivel!.value = t;
+  }
+
+  /** The season's water: how far the lake and the rivers stand under their full level, and whether the pans hold any. */
+  nivel(e: { readonly bajaLago: number; readonly bajaRio: number; readonly charcas: boolean }): void {
+    (this.comunes.uAguaBaja!.value as THREE.Vector3).set(e.bajaLago, e.bajaRio, e.charcas ? 0 : BAJA_SECA);
+  }
+
+  /**
+   * Where the clouds' shadows fall now: `sol`, towards the sun; `t`, s; `nubes`, 0 clear … 1 overcast; `dia`, 0 night … 1.
+   * The same layer and drift as the sky's (sabana-cielo.ts), so that a cloud and its shadow go together.
+   */
+  nubes(sol: { readonly x: number; readonly y: number; readonly z: number }, t: number, nubes: number, dia: number): void {
+    const y = Math.max(0.2, sol.y);
+    const k = NUBES.alto * NUBES.k;
+    // Gone as the sun goes down: a low sun's shadows are long and faint, and at night there are none.
+    const fuerza = 0.5 * dia * Math.min(1, Math.max(0, (sol.y - 0.1) / 0.2));
+    (this.comunes.uNube!.value as THREE.Vector4).set((sol.x / y) * k + t * NUBES.vx, (sol.z / y) * k + t * NUBES.vz, 0.74 - 0.3 * nubes, fuerza);
   }
 
   dispose(): void {

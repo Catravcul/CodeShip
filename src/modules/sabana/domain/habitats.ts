@@ -199,6 +199,16 @@ export function enClaro(x: number, z: number): boolean {
   return false;
 }
 
+/**
+ * Too near a family's home to be dropped there from the Mapa: inside its home, or nearer than its kind's safe distance
+ * from its edge. («Ir» to a place of the map must not leave her among the lions that live by it; «Ir» to the family
+ * itself is another matter: there she chose to.)
+ */
+export function juntoAFauna(x: number, z: number): boolean {
+  for (const h of HABITATS) if (Math.hypot(x - h.x, z - h.z) < h.areaM + h.vistaM) return true;
+  return false;
+}
+
 /** How deep each kind wades, m (the rest keep their feet dry). */
 const VADEA: Readonly<Record<string, number>> = { "elefante-africano": 1.2, "bufalo-cafre": 0.6 };
 

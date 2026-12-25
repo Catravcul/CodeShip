@@ -6,8 +6,9 @@ import { CANAL, alturaEn, leerHorneado, mascaraEn, pendienteEn, type Horneado } 
 import { KOPJES, MESETAS, VALLE_COLGADO, cascada, enCordillera, enKopje, hidro } from "@modules/sabana/domain/relieve";
 import type { CercaRio } from "@modules/sabana/domain/hidro";
 import { ESPECIES, sembrar, tapaVista, troncoEn } from "@modules/sabana/domain/flora";
+import { altoRoca, bloquesKopjes, pedregal, ponerRocas } from "@modules/sabana/domain/rocas";
 import { PUERTAS_SAB002, SITIO_SAB002, pisoSab002, puertaEn } from "@modules/sabana/domain/edificios";
-import { HABITATS, habitatDe } from "@modules/sabana/domain/habitats";
+import { HABITATS, enClaro, habitatDe, juntoAFauna } from "@modules/sabana/domain/habitats";
 import { nombreFauna } from "@modules/sabana/data/fauna";
 import { Seguimiento } from "@modules/tasks/application/seguir";
 import { FaunaSabana } from "./sabana-fauna";
@@ -21,7 +22,7 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { EscenaInterior } from "./adapters/three/escena-interior";
 import { CATALOGO_EDIFICIOS, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
 import { descomprimir } from "./adapters/three/centro-entrenamiento";
-import { TerrenoSabana, texturasSabana } from "./adapters/three/sabana-terreno";
+import { TerrenoSabana, texNivelAgua, texturasSabana } from "./adapters/three/sabana-terreno";
 import { AguaSabana } from "./adapters/three/sabana-agua";
 import { CieloSabana } from "./adapters/three/sabana-cielo";
 import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./adapters/three/sabana-flora";
@@ -94,16 +95,25 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const hierba = new HierbaSabana(H, tex, terreno.comunes, movil ? { matas: 20000, lado: 70 } : { matas: 70000, lado: 110 });
   const hitos = hitosSabana(suelo);
   // The detail: the kopjes' granite, the reeds of the shores and the mist where the waterfall lands.
-  const rocas = rocasSabana(suelo);
+  /** Inside the barrier (the rounded square of the dust storm). */
+  const enMapa = (px: number, pz: number): boolean => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
+  // The scree: where she can walk, out of the water and of the buildings' clearings.
+  const piedras = ponerRocas([...bloquesKopjes(), ...pedregal(H, (x, z) => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && !enClaro(x, z))], suelo);
+  const rocas = rocasSabana(piedras);
+  /** A rock stands here, too high to be stepped over. */
+  const enRoca = (x: number, z: number): boolean => (altoRoca(piedras, x, z) ?? -Infinity) > suelo(x, z) + 0.45;
   const carrizos = new CarrizosSabana(hid, suelo, { paso: movil ? 8 : 5.5 });
   const poza = cascada().poza;
   const bruma = new BrumaCascada(poza, suelo(poza[0], poza[1]) + 1);
   scene.add(domo.mesh, terreno.root, agua.mesh, arboles.root, hierba.mesh, hitos.root, rocas, carrizos.root, bruma.puntos);
   const t3 = performance.now();
   const luz: LuzSabana = { ambiente: new THREE.Color(), sol: new THREE.Color(), dir: new THREE.Vector3(0, 1, 0) };
+  terreno.aguas(texNivelAgua(hid, H));
+  arboles.nubes(terreno.comunes.uNube!.value as THREE.Vector4);
   function aplicarEstacion(e: EstacionSabana): void {
     estacion = e;
     terreno.estacion(e.verde);
+    terreno.nivel(e);
     agua.estacion(e);
     arboles.estacion(e.verde);
     carrizos.estacion(e.verde);
@@ -139,15 +149,17 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     if (c === "pared") return undefined;
     if (c !== undefined) return c + y002;
     const i = troncoEn(arb, x, z);
-    return i >= 0 && paseo.y < arb.y[i]! + arb.alto[i]! ? undefined : suelo(x, z);
+    if (i >= 0 && paseo.y < arb.y[i]! + arb.alto[i]!) return undefined;
+    // A rock is ground too: a low one she steps onto, a high one stops her like a bank, and from the air she lands on it.
+    const g = suelo(x, z);
+    const r = altoRoca(piedras, x, z);
+    return r !== undefined && r > g ? r : g;
   };
   const aguaEn = (x: number, z: number): number | undefined => hid.agua(x, z, suelo(x, z), estacion);
   const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: aguaEn }, avatar);
   // She starts in the plain south of SAB-002, its three trees ahead and the mesas behind them.
   paseo.poner(SITIO_SAB002.x + 60, SITIO_SAB002.z + 330, Math.atan2(60, 330));
 
-  /** Inside the barrier (the rounded square of the dust storm). */
-  const enMapa = (px: number, pz: number): boolean => (px / 3350) ** 6 + (pz / 3350) ** 6 < 1.9;
   // --- The fauna: a family of each kind at its habitat, drawn when she is near it (sabana-fauna.ts). ---
   const fauna = new FaunaSabana({
     say: (tx, s) => o.say(tx, s),
@@ -155,7 +167,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     suelo,
     agua: aguaEn,
     pend: (x, z) => pendienteEn(H, x, z),
-    tronco: (x, z) => troncoEn(arb, x, z) >= 0,
+    tronco: (x, z) => troncoEn(arb, x, z) >= 0 || enRoca(x, z),
     dentro: enMapa,
     alcance: movil ? 380 : 600,
   });
@@ -259,8 +271,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "hora:noche", label: "Ir a la noche", desc: "Las estrellas del ecuador", x: 0, z: 0, r: 1, cat: "Hora" },
   ];
 
-  /** Beside a point on dry, gentle ground inside the barrier, facing it; false if no such spot was found (she stays). */
-  function ponerJunto(x: number, z: number, r: number): boolean {
+  /**
+   * Beside a point on dry, gentle ground inside the barrier, facing it; false if no such spot was found (she stays).
+   * `conFauna`: the point is a family's (she chose to go to it); else never beside a family's home.
+   */
+  function ponerJunto(x: number, z: number, r: number, conFauna = false): boolean {
     // A corner sector's centre is past the barrier: nearer the middle of the map, step by step, until a spot is found.
     for (let k = 1; k > 0.3; k -= 0.03)
       for (const rr of [r, r * 0.6, r + 25, r + 60, r + 140])
@@ -270,7 +285,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           const px = x * k + Math.cos(a) * rr;
           const pz = z * k + Math.sin(a) * rr;
           // Not in the water, on a cliff or in a trunk, nor with a trunk right before her eyes.
-          if (!enMapa(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || tapaVista(arb, px, pz, x, z, 18)) continue;
+          if ((!conFauna && juntoAFauna(px, pz)) || !enMapa(px, pz) || aguaEn(px, pz) !== undefined || pendienteEn(H, px, pz) > 0.55 || troncoEn(arb, px, pz) >= 0 || altoRoca(piedras, px, pz) !== undefined || tapaVista(arb, px, pz, x, z, 18)) continue;
           paseo.y = suelo(px, pz);
           paseo.poner(px, pz, Math.atan2(-(x - px), -(z - pz)));
           paseo.pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(suelo(x, z) - paseo.y, Math.max(1, rr))));
@@ -350,6 +365,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       luz.sol.copy(sol.color).multiplyScalar(sol.intensity);
       luz.dir.copy(sol.position).normalize();
       domo.frame(cam, solAhora.dir, solAhora.altura, cielo.dia, f.color, t, estacion.nubes);
+      terreno.nubes(solAhora.dir, t, estacion.nubes, cielo.dia);
       // The trees' shade: thrown away from the sun (a crown some 7 m up; long when it is low, gone by night).
       const largo = Math.min(22, 7 / Math.max(0.25, Math.tan((Math.max(1, solAhora.altura) * Math.PI) / 180)));
       const hs = Math.hypot(solAhora.dir.x, solAhora.dir.z) || 1;
@@ -403,7 +419,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       salirDe(); // anywhere else is outside
       siguiendo.parar();
       const hab = id.startsWith("fauna:") ? habitatDe(id.slice(6)) : undefined;
-      if (hab) ponerJunto(hab.x, hab.z, hab.vistaM);
+      if (hab) ponerJunto(hab.x, hab.z, hab.vistaM, true);
       else if (id === `edificio:${SITIO_SAB002.id}`) {
         // Before its door, far enough to see its three trees whole.
         paseo.y = y002;
@@ -471,6 +487,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       interior,
       fauna,
       carrizos,
+      /** The loose rocks: the kopjes' blocks and the scree. */
+      piedras,
       /** Where the waterfall lands. */
       poza,
       movil,
@@ -507,7 +525,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     if (!p || !h) return false;
     salirDe();
     siguiendo.parar();
-    const puesta = ponerJunto(p.x, p.z, h.vistaM);
+    const puesta = ponerJunto(p.x, p.z, h.vistaM, true);
     if (!puesta) o.say("No hay sitio firme junto a ese animal ahora: prueba dentro de un rato", 5);
     antes = { x: paseo.x, z: paseo.z };
     return puesta;

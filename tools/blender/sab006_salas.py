@@ -355,6 +355,9 @@ def costilla(m, pts, ancho, col):
     m.add(vs, [(4 * i + j, 4 * i + j + 1, 4 * i + 5 + j, 4 * i + 4 + j) for i in range(n - 1) for j in range(3)], ORO_T, col, liso=True, fija=True)
 
 
+H_CUPULA = 8.4  # the greenhouse dome's rise over its rim (S08-A draws it nearly a half ball; the hero view's, 0.6 of its radius)
+
+
 def techo(m, tipo="petalos", col=None):
     """The ceiling («TECHO»): cream petals between the gold limbs that leave its hub in four pairs, each to a block at the
     rim; or its variants (cian: a strip of cold light in each petal; frio: steel panels; cupula: the greenhouse's glass)."""
@@ -363,10 +366,12 @@ def techo(m, tipo="petalos", col=None):
     nr, na = 6, 32
     frio, recto = tipo == "frio", tipo in ("radios", "cian")
     col = (0.88, 0.89, 0.94) if frio else col or ((0.92, 0.83, 0.82) if tipo == "cian" else (0.97, 0.88, 0.83))  # (the sheets: a rosy plaster, mauve where the cold bars light it)
+    rr = [RS * i / nr for i in range(nr + 1)]
     if tipo == "cupula":  # S08-A: the greenhouse's glass dome, ribbed in gold
-        Zc = lambda r: zr + 4.6 * math.sqrt(max(0.0, 1 - (r / RS) ** 2))
-        nr = 8
-    vs = [polar(RS * i / nr, TAU * j / na, Zc(RS * i / nr)) for i in range(nr + 1) for j in range(na)]
+        Zc = lambda r: zr + H_CUPULA * math.sqrt(max(0.0, 1 - (r / RS) ** 2))
+        nr = 9
+        rr = [RS * math.sin(math.pi / 2 * i / nr) for i in range(nr + 1)]  # (even along its curve: it stands upright at the rim)
+    vs = [polar(r, TAU * j / na, Zc(r)) for r in rr for j in range(na)]
     fs = [(i * na + j, (i + 1) * na + j, (i + 1) * na + (j + 1) % na, i * na + (j + 1) % na) for i in range(nr) for j in range(na)]
     if tipo == "cupula":
         m.add(vs, fs, VIDRIO_S, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * len(fs), liso=True, fija=True)
@@ -376,10 +381,18 @@ def techo(m, tipo="petalos", col=None):
     oro = ORO_C
     mat = ORO if tipo == "cupula" or frio else ORO_T  # (the cold room's and the dome's do not glow)
     if tipo == "cupula":
-        for i in range(16):
-            nivelar(m, (0,), tubo, [H(RS * q / 8, TAU * i / 16) for q in range(1 if i % 2 == 0 else 3, 9)], 0.1 if i % 2 == 0 else 0.06, ORO, 5, False, ORO_C)
-        for q in (0.35, 0.6, 0.82):
-            nivelar(m, (0,), tubo, [H(RS * q, TAU * i / 32) for i in range(32)], 0.07, ORO, 5, True, ORO_C)
+        # «CÚPULA» and «TECHO»: eight stout ribs from the crown to the rim's blocks, flaring at their feet; between each
+        # two, a lesser rib that comes down onto the crown of a round arch sprung from their feet. (Until round 18 it
+        # was a thin grid of sixteen meridians and three rings, and a flatter dome.)
+        D = lambda az, fi: polar(RS * math.sin(fi), az, zr + H_CUPULA * math.cos(fi))  # (in the glass itself: seen from both sides)
+        f0, fa = G(7), G(63)  # where the ribs leave the crown; the arches' crown
+        for k in range(8):
+            az = TAU * k / 8
+            nivelar(m, (0,), tubo, [D(az, f0 + (G(90) - f0) * q / 12) for q in range(13)], lambda t: 0.3 + 0.2 * max(0.0, (t - 0.72) / 0.28) ** 1.6, ORO, 6, False, ORO_C)
+            am = az + TAU / 16
+            nivelar(m, (0,), tubo, [D(am, f0 + (fa - f0) * q / 7) for q in range(8)], 0.24, ORO, 6, False, ORO_C)
+            nivelar(m, (0,), tubo, [D(am + G(20.5) * s, G(90) - (G(90) - fa) * math.sqrt(max(0.0, 1 - s * s))) for s in (-1 + 2 * q / 14 for q in range(15))], 0.24, ORO, 6, False, ORO_C)
+        torno(m, (0, 0, Zc(0) - 0.08), [(0.75, 0.0), (1.4, 0.0), (1.4, 0.34), (1.15, 0.5), (0.75, 0.5)], 16, ORO, ORO_C)  # the crown's collar, outside
     elif not frio:
         for k in range(8):  # the limbs: they leave the hub in four pairs and part, each to its block
             b = 45 * k if recto else 22.5 + 45 * k
@@ -437,7 +450,7 @@ def techo(m, tipo="petalos", col=None):
     nivelar(m, (0,), tubo, [polar(RS - 0.75, TAU * i / 48, H_VIGA + 0.3) for i in range(48)], 0.1, COLOR, 5, True, (0.5, 0.6, 0.72))
     nivelar(m, (0,), tubo, [polar(RS - 1.05, TAU * i / 48, H_VIGA + 0.36) for i in range(48)], 0.17, mat, 6, True, oro)
     for k in range(8):  # a gold block where each limb lands
-        with m.con(P((0 if recto else 22.5) + 45 * k, RS - 0.55)):
+        with m.con(P((0 if recto or tipo == "cupula" else 22.5) + 45 * k, RS - 0.55)):
             bloque(m, (0, 0, H_VIGA + 0.22), (2.2, 1.5, 0.56), mat, (1.0, 0.74, 0.22))
 
 
@@ -1979,10 +1992,10 @@ def cantero(m, a, r=5.6, ancho=32.0, fondo_=2.0, fresas=False):
     na = max(3, round(2 * G(ancho) * r / 0.62))  # (S08-A: great leaves, a few to a bed)
     for i in range(na):
         for j in range(2):
-            e = m.rng.uniform(0.36, 0.5)
-            p = polar(r0 + 0.4 + (fondo_ - 0.8) * j, G(a - ancho + 1.5 + (2 * ancho - 3) * (i + 0.5) / na), 0.66)
-            bola(m, p + Vector((0, 0, 0.06)), (0.46, 0.3), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
-            mata(m, p + Vector((0, 0, 0.18)), (e * 1.2, e * 1.2, e), 6, 0.82)
+            e = m.rng.uniform(0.3, 0.4)  # (kept within the trough: the sheets show its pale rim all round)
+            p = polar(r0 + 0.46 + (fondo_ - 0.92) * j, G(a - ancho + 2.2 + (2 * ancho - 4.4) * (i + 0.5) / na), 0.66)
+            bola(m, p + Vector((0, 0, 0.06)), (0.4, 0.28), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
+            mata(m, p + Vector((0, 0, 0.16)), (e, e, e), 6, 0.6)
             if fresas and (i + j) % 2 == 0:
                 bola(m, p + Vector((0.16, 0.16, 0.36)), (0.13, 0.13), 5, 3, mat=COLOR, col=(0.92, 0.12, 0.1))
 
@@ -2245,7 +2258,7 @@ def vista_sala(sala, v, salida):
         construir(sala, "techo").objeto()
         luces((0.3, 0.7, -0.6), (-0.5, 0.5, -0.3), sombras=False)
         w = 2 * (RS + 0.5) * 1.1
-        retrato(ruta, (0, -0.96, 0.28), (0, 0, H_VIGA + 2.2), w, w * asp, 620)
+        retrato(ruta, (0, -0.994, 0.11), (0, 0, H_VIGA + 0.3 + H_CUPULA * 0.47), w, w * asp, 620)  # (the sheet sees it almost side on)
     elif v == "techo":
         construir(sala, "techo").objeto()
         luces((0.2, 0.2, 0.95), (-0.3, -0.3, 0.9), sombras=False)
@@ -2323,10 +2336,21 @@ def escribir_salas(ruta):
          "// a su puerta del sur; `ocupado`, las celdas de su planta con algo sólido entre la rodilla y la cabeza, en bits (base64).",
          f"export const CELDA_SALAS_SAB006 = {CELDA_SALA};",
          "export const SALAS_SAB006 = ["]
+    viejas = {}
+    if len(OBSTACULOS) < len(SALAS):  # only some rooms were built: the others keep the line they had
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf8") as f:
+                viejas = {q.split('"')[1]: q.rstrip("\r\n") for q in f if q.startswith('  { id: "')}
+        faltan = [k for k in SALAS if k not in OBSTACULOS and k not in viejas]
+        if faltan:  # a room never exported (a new one) cannot keep a line it never had
+            sys.exit(f"exportar: {', '.join(faltan)} no tiene línea en {ruta}: exporta todas las salas")
     for k, S in SALAS.items():
+        if k not in OBSTACULOS:
+            L.append(viejas[k])
+            continue
         bx, by, z, fuera = sitios[k]
         oc, lx, ly = OBSTACULOS[k]
-        alto = S.get("altos", ALTOS)[2] + 0.3 + (4.6 if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
+        alto = S.get("altos", ALTOS)[2] + 0.3 + (H_CUPULA if S.get("techo") == "cupula" else 0.0)  # the ceiling at the wall (the camera stays under it); a dome's crown
         L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {RS}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
                  f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], ocupado: "{oc}" }},')
     L.append("] as const;")
@@ -2351,5 +2375,7 @@ if __name__ == "__main__":
             print("SALA", sala, m.tris(0), f.tris(1), flush=True)
             obstaculos_de(sala)
             escribir_glb(os.path.join(resto[0], f"sab-006-{sala}.glb.gz"), [(sala, m.objeto(L=0)), ("sabana", f.objeto(L=1))], paso=0.002)
-        if len(OBSTACULOS) == len(SALAS):  # only with every room built: the file holds them all
-            escribir_salas(resto[1])
+        # (always: with one room built, its line alone is renewed. Until the tenth batch the file was only written with
+        # every room built, and a room exported alone kept its old furniture's obstacles in the game)
+        escribir_salas(resto[1])
+        print("SALAS", resto[1], "renovadas:", " ".join(OBSTACULOS), flush=True)

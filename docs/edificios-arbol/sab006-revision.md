@@ -71,7 +71,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   delante, como en la principal) y con el encuadre de la lámina se cortaba.
 - Paneles de la plantilla que no se compararon: plantas, esquema de componentes y leyenda.
 
-## Salas (`tools/blender/sab006_salas.py`, 18 vueltas)
+## Salas (`tools/blender/sab006_salas.py`, 19 vueltas)
 
 Once salas redondas, cada una un GLB y una escena aparte (`sab-006-<sala>.glb.gz`): no se dibujan desde el exterior ni el
 exterior desde ellas. Todas comparten la envolvente de las láminas: doce vanos de arco dorado sobre pilares en Y, radio
@@ -128,6 +128,13 @@ lo que S11-K no nombra se puso junto a lo suyo.
 - Vuelta 16: cada rama de un arco baja dentro de su tronco y lo engruesa (antes hacían una V sobre un poste fino). El
   comedor lleva los sofás de la planta y la isométrica: gruesos, en C, de espaldas a una maceta en su hueco, y los
   dispensadores de B y D en pareja. En distribución las pantallas van sobre su pedestal, como en los alzados.
+- Vuelta 19: la cúpula del invernadero sigue a su lámina («CÚPULA»): ocho costillas gruesas de la corona a los tacos
+  del aro, que se ensanchan al pie, y entre cada dos una costilla menor que baja a la clave de un arco de medio punto
+  nacido de sus pies; van en el propio cristal, para verse por dentro y por fuera, con un collarín en la corona. Sube
+  8,4 m sobre el aro (`H_CUPULA`; antes 4,6 m y una rejilla fina de dieciséis meridianos y tres anillos). La lámina
+  la dibuja casi media esfera (unos 9 m) y la vista «TECHO» solo enseña las ocho costillas gruesas: manda la de
+  lado, que es la más rica. La cúpula del exterior no cambia (sigue a la vista principal). Las plantas de los
+  canteros quedan dentro de sus cubetas, con el borde claro a la vista y las dos filas separadas, como en la planta.
 - Vuelta 18: los cuatro muebles curvos de conservación son vitrinas frías a la altura del pecho (`vitrina_curva`: acero,
   extremos romos, tres ventanas encendidas por cara y tres cristales arriba; ámbar junto al muro A y azul junto al C),
   como en la planta y las isométricas; hasta la vuelta 17 eran mostradores bajos. Las islas del laboratorio llevan los
@@ -242,9 +249,10 @@ la enseña por ese lado (se ve en las vistas frontal y posterior).
 - Cocina y preparación (`sab006_salas.py`, islas con `redonda=True`): cada extremo romo es un cilindro entero centrado en el final de la isla, así que su mitad queda dentro del cuerpo, y la tapa de mármol (z = h) y la franja de oro (z = h − 0,02) caen en el mismo plano que las del cuerpo, con otras UV: pueden parpadear al pasar la cámara. Dibujar solo el medio disco de fuera, o bajar unos milímetros esas tapas.
   Hecho en la novena: `medio()` dibuja solo la mitad de fuera de cada extremo, abierta por su cara plana, en las islas (`isla`, `mostrador`) y en las vitrinas de conservación (`vitrina_curva`); nada del extremo cae ya en los planos del cuerpo.
 
-## Lo que encontró el revisor en la novena tanda (por arreglar en la siguiente)
+## Lo que encontró el revisor en la novena tanda (corregido en la décima)
 
 - Se reexportaron los GLB de cocina, preparación, laboratorio, conservación y distribución, pero no `src/modules/lengai/data/sab006-salas.ts`: `exportar` solo lo reescribe si se construyen todas las salas (`len(OBSTACULOS) == len(SALAS)`). Sus rejillas `ocupado` siguen siendo las de los muebles viejos: en el juego se atraviesan las vitrinas curvas de conservación y los extremos y pantallas nuevos, y paran celdas ya vacías. Correr `exportar` con todas las salas (tabla de órdenes) y subir el `sab006-salas.ts` regenerado.
+  Hecho en la décima: exportadas todas las salas y subido el archivo regenerado; además `exportar` renueva ya siempre el archivo, también con una sola sala (cambia solo su línea y deja las demás), e imprime `SALAS … renovadas: <salas>`. Al exportar hay que ver en esa línea las salas cuyos muebles cambian.
 
 ## Órdenes
 

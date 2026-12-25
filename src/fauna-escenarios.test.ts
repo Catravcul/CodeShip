@@ -8,6 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { FAUNA_LENGAI } from "@modules/lengai/data/lengai";
 import { TRATOS_LENGAI } from "@modules/lengai/data/tratos-lengai";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
+import { FAUNA_SAB_MAP, TRATOS_SAB_MAP } from "@modules/sabana/data/fauna";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 
 /**
@@ -32,7 +33,9 @@ const ESCENARIOS_FAUNA: Readonly<Record<string, FaunaEscenario>> = {
   selva: { especies: FAUNA_SELVA.map((f) => f.id), escena: "src/selva-fauna.ts", usa: "FAUNA_SELVA", tratos: TRATOS_SELVA },
   polo: { especies: FAUNA_POLO.map((f) => f.id), escena: "src/polo-fauna.ts", usa: "FAUNA_POLO", tratos: TRATOS_POLO },
   lengai: { especies: FAUNA_LENGAI.map((f) => f.id), escena: "src/lengai-fauna.ts", usa: "FAUNA_LENGAI", tratos: TRATOS_LENGAI },
-  sabana: { especies: [...new Set(AREA2_S1.fauna.map((f) => f.id))], escena: "src/s1-segunda-area.ts", usa: "AREA2_S1", tratos: AREA2_S1.tratos },
+  // The new savanna (SAB-MAP-001) is the escenario `sabana` now; the Serengeti's scene is kept, no longer opened.
+  sabana: { especies: FAUNA_SAB_MAP.map((f) => f.id), escena: "src/sabana-fauna.ts", usa: "FAUNA_SAB_MAP", tratos: TRATOS_SAB_MAP },
+  serengeti: { especies: [...new Set(AREA2_S1.fauna.map((f) => f.id))], escena: "src/s1-segunda-area.ts", usa: "AREA2_S1", tratos: AREA2_S1.tratos },
 };
 
 /** Huecos que ya existían cuando nació la guarda (no crece: cada uno se cierra y se borra de aquí). */

@@ -1,8 +1,10 @@
 import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
+import { SALAS_SAB002 } from "../data/sab002-salas";
 import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
+import { EDIFICIO_ESCUELA } from "./escuela";
 import type { EdificioArbol } from "./edificio-arbol";
 import { EDIFICIO_MATRIZ } from "./matriz";
 import { EDIFICIO_RESIDENCIAS } from "./residencias";
@@ -282,6 +284,38 @@ const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, 
     piso,
     origen: { edificio: EDIFICIO_MATRIZ, bx: cx, by: cy, z: z0 },
   };
+});
+
+// ── SAB-002, the variation of the school (Berón 2026-12-24; tools/blender/sab002_juego.py): its five closed rooms, each
+// cut from its model (what stands inside them is no longer drawn outside). The school's own plan, moved to the room: its
+// furniture stops her. Not in the savanna yet: seen from the buildings' catalog (edificios-galeria.ts) and, later, the
+// new savanna. ───────────────────────────────────────────────────────────────────────────────────────────────────────
+const SAB002: Readonly<Record<string, readonly [string, string]>> = {
+  quimica: ["El pabellón de química", "Matraces de luz, bancos de laboratorio y reactivos bajo la carpa"],
+  fisica: ["El pabellón de física y mecánica", "La bobina de Tesla, el péndulo, el banco óptico, los engranajes y la esfera armilar"],
+  biologia: ["El invernadero de biología", "Cultivos, estanque de nenúfares y microscopios bajo la cúpula de cristal"],
+  biblioteca: ["La biblioteca", "Estanterías, mesas de lectura, aula de matemáticas y archivo de luz"],
+  observatorio: ["El observatorio", "El gran telescopio bajo la cúpula abierta"],
+};
+export const EDIFICIO_SAB002 = "SAB-002 · Centro de Formación Intelectual";
+export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
+  const piso = (x: number, y: number, pies: number): number | undefined => {
+    const q = EDIFICIO_ESCUELA.aEscena(bx + x, by + y);
+    const h = EDIFICIO_ESCUELA.piso(q.x, q.z, z + pies);
+    return typeof h === "number" && h - z > -0.3 && h - z < alto - 2.2 ? (Math.abs(h - z) < 0.05 ? 0 : h - z) : undefined;
+  };
+  // Where she appears: the clear spot nearest the room's south side (the way in), looking at its middle.
+  let llegada = { x: 0, y: -(r - 1.5) };
+  busca: for (const d of [r - 1.5, r - 2.5, r - 3.5, r - 5])
+    for (const g of [-90, -70, -110, -45, -135, 0, 180, 90]) {
+      const p = { x: Math.cos(g * RAD) * d, y: Math.sin(g * RAD) * d };
+      if ([[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].every(([u, v]) => piso(p.x + u!, p.y + v!, 0) === 0)) {
+        llegada = p;
+        break busca;
+      }
+    }
+  const [nombre, desc] = SAB002[id]!;
+  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso };
 });
 
 export const SALAS_INTERIORES: readonly SalaInterior[] = [...SALAS_RESIDENCIAS, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];

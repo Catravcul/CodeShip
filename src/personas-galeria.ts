@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { carruselGaleria } from "./ui/carrusel-galeria";
 import { mapGestures } from "./ui/map-gestures";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { ANIMACIONES, GRUPOS_ANIMACION, PERSONAS_CATALOGO, ROPAS, animacion, type AnimacionCatalogo } from "./adapters/three/personas-animaciones";
@@ -68,12 +69,12 @@ a.pg-b{display:flex;align-items:center;justify-content:center;text-decoration:no
 .pg-rot{position:fixed;left:12px;right:12px;text-align:center;pointer-events:none}
 .pg-rot span{display:inline-block;background:#0e141bcc;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;max-width:520px}
 .pg-rot span:empty{display:none}
-.pg-g{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-direction:column;gap:6px;padding:0 8px}
+.pg-g{position:fixed;left:0;right:0;bottom:calc(var(--carrusel-alto, 0px) + 8px);display:flex;flex-direction:column;gap:6px;padding:0 8px}
 .pg-fila{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
 .pg-fila .pg-b{flex:0 0 auto;padding:0 12px;max-width:220px;white-space:normal;line-height:1.1}
 .pg-fila.grupos .pg-b{font-size:13px;min-height:36px;background:#24303ccc}
 .pg-fila.grupos .pg-b.on{background:#3a6a8a;color:#fff;border-color:#3a6a8a}
-.pg-p{position:fixed;left:8px;right:8px;bottom:8px;overflow:auto;background:#0e141bf2;border-radius:12px;padding:10px 12px;display:none;z-index:5;font-size:14px;line-height:1.4}
+.pg-p{position:fixed;left:8px;right:8px;bottom:calc(var(--carrusel-alto, 0px) + 8px);overflow:auto;background:#0e141bf2;border-radius:12px;padding:10px 12px;display:none;z-index:5;font-size:14px;line-height:1.4}
 .pg-p.on{display:block}
 .pg-p h4{margin:10px 0 6px;font-size:13px;opacity:.8;font-weight:600}
 .pg-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -109,6 +110,8 @@ const panel = document.createElement("div");
 panel.className = "pg-p";
 document.body.append(top, modo, rotulo, abajo, panel);
 let abierto: "personas" | "ropa" | "ficha" | null = null;
+// Al pie, todas las personas por su nombre: un toque y se pasa a ella (carrusel-galeria.ts, común a las galerías).
+const carrusel = carruselGaleria(PERSONAS_CATALOGO.map((p) => p.rotulo), idx, (i) => elegir(i));
 
 // ── La persona ──
 const sitio = new THREE.Group();
@@ -122,6 +125,7 @@ let teniaModelo = false;
 function ponerPersona(): void {
   if (fig) sitio.remove(fig.root);
   const p = PERSONAS_CATALOGO[idx]!;
+  carrusel.marcar(idx);
   fig = personFigure(p.nombre, conModelo);
   fig.root.traverse((o) => {
     const m = o as THREE.Mesh;

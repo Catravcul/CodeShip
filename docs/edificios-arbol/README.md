@@ -143,3 +143,19 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
 | Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (15 salas) |
+| SAB-002, variación de la escuela | Solo en el catálogo (irá en la sabana nueva) | De los GLB de Berón: `tools/blender/sab002_juego.py` (3 niveles y 5 salas aparte) |
+
+## El catálogo de edificios (2026-12-25)
+
+`?edificios` (portada: «Catálogo de edificios») enseña cada edificio de la tabla común `src/adapters/three/catalogo-edificios.ts`
+(`CATALOGO_EDIFICIOS`: su exterior con los niveles, sus puertas y sus salas, en coordenadas del modelo). **Un edificio nuevo
+es una entrada allí**, y así se revisa antes de ponerlo en una sabana; la sabana nueva lee la misma tabla. «Entrar» abre sus
+salas (`EscenaInterior`), «Salir» vuelve a su puerta; abajo se fuerza un nivel de detalle (cerca, media, lejos) para mirarlos
+uno a uno. En consola: `codeshipEdificios.ver("SAB-002", "sab-002:biblioteca", "cerca")`, `.estado()`.
+
+**Un edificio que llega en GLB ya hecho** (como SAB-002, de `Santuario_V05/GLB_arquitectura/`): `sab002_juego.py` es la
+receta. Renombra los nodos a `<grupo>-cerca|media|lejos`, junta media y lejos en un archivo, cuantiza (de 85 a 9,5 MB),
+saca las texturas una vez a `public/modelos/<nombre>/` y corta cada sala cerrada del plano (`dentro`) en su propio GLB,
+quitando del exterior lo que hay dentro (menos el árbol). El techo de cada sala lo dan su cristal y su tela, y lo que está
+sobre otro piso del plano no es de la sala.
+

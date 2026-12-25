@@ -238,6 +238,8 @@ const start = new StartScreen(
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).
 else if (new URLSearchParams(location.search).has("personas")) void import("./personas-galeria");
+// El catálogo de edificios (edificios-galeria.ts): `?edificios` (o `?edificios=<id>&sala=<id>`).
+else if (new URLSearchParams(location.search).has("edificios")) void import("./edificios-galeria");
 else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).

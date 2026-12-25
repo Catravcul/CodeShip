@@ -1,0 +1,136 @@
+import type * as THREE from "three";
+import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
+import { EDIFICIO_SAB002, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002 } from "./centro-entrenamiento";
+
+/**
+ * THE BUILDINGS' CATALOG (Berón 2026-12-25: «nos falta un catálogo de edificios para que me sea más fácil validar los que
+ * se vayan agregando»). One entry per tree-building, the one table that the catalog scene (edificios-galeria.ts) and any
+ * scene placing them (the new savanna's EMPLAZAMIENTOS) read: its exterior with its levels of detail, its doors and its
+ * rooms (each a scene apart, escena-interior.ts). A new building is one entry here.
+ *
+ * Model space: metres, +Y up, y = 0 its ground, the origin at its middle; its way in to the south (+z).
+ */
+export interface PuertaEdificio {
+  /** Where she stands at it and where she looks (model space). */
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly mira: { readonly x: number; readonly z: number };
+  /** The room it opens (an id of `salas`); none: the building's own way in, from the ground. */
+  readonly sala?: string;
+}
+
+export interface ExteriorEdificio {
+  readonly root: THREE.Object3D;
+  /** Each frame: its lanterns by the sun's height (degrees). Its levels of detail pick themselves by the camera. */
+  frame?(camara: THREE.Camera, alturaSol: number): void;
+  /** Resolves when the first file is on (media, lejos) and when the close detail is too. */
+  readonly listo: Promise<void>;
+  readonly arte: EdificioArbolArte;
+}
+
+export interface EdificioCatalogo {
+  readonly id: string;
+  readonly nombre: string;
+  readonly desc: string;
+  /** Width × depth × height (m), as its sheet gives it. */
+  readonly medidas: string;
+  /** Where it stands today (or «solo en el catálogo»). */
+  readonly donde: string;
+  exterior(): ExteriorEdificio;
+  readonly puertas: readonly PuertaEdificio[];
+  readonly salas: readonly SalaInterior[];
+  /** What is new or still to check, for the one reviewing it. */
+  readonly nota?: string;
+}
+
+/** The training centre wears its pictures to the others: one for all of them. */
+let centro: CentroEntrenamiento | undefined;
+const elCentro = (): CentroEntrenamiento => (centro ??= new CentroEntrenamiento());
+
+/** A building's art set at the model's own origin (the savanna's site and turn undone). */
+function aqui(arte: EdificioArbolArte): ExteriorEdificio {
+  arte.root.position.set(0, 0, 0);
+  arte.root.rotation.set(0, 0, 0);
+  return { root: arte.root, arte, listo: arte.listo, frame: (_c, alturaSol) => arte.frame(alturaSol) };
+}
+
+/** A room's door on its floor (the plan's middle and floor: model x = bx, z = −by), where she arrives in it. */
+const puertaSala = (s: SalaInterior, bx: number, by: number, z: number): PuertaEdificio => ({
+  x: bx + s.llegada.x,
+  y: z,
+  z: -(by + s.llegada.y),
+  mira: { x: bx, z: -by },
+  sala: s.id,
+});
+
+const delEdificio = (nombre: string): readonly SalaInterior[] => SALAS_INTERIORES.filter((s) => s.edificio === nombre);
+
+
+export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
+  {
+    id: "SAB-002",
+    nombre: EDIFICIO_SAB002,
+    desc: "La variación del edificio de estudio: la escuela con sus materiales rehechos (madera, piedra, corteza, musgo, tela y cristal con su relieve) y tres niveles de detalle. Sus cinco salas cerradas son escenas aparte: lo de dentro no se dibuja desde fuera, y desde dentro no se dibuja el exterior.",
+    medidas: "92 × 67 × 53 m (lámina 01: 76 × 54 × 68)",
+    donde: "Solo en el catálogo: irá en la sabana nueva",
+    exterior: () => aqui(new Sab002()),
+    puertas: [
+      { x: -1.5, y: 0, z: 46, mira: { x: 0, z: 0 } },
+      ...SALAS_INTERIOR_SAB002.map((s, i) => puertaSala(s, SALAS_SAB002[i]!.bx, SALAS_SAB002[i]!.by, SALAS_SAB002[i]!.z)),
+    ],
+    salas: SALAS_INTERIOR_SAB002,
+    nota: "506 404 / 261 810 / 86 664 polígonos (cerca, media, lejos). La colisión del GLB es solo una caja: dentro se anda con el plano de la escuela.",
+  },
+  {
+    id: "escuela",
+    nombre: "Centro de Formación Intelectual (la escuela)",
+    desc: "La escuela de la sabana: tres árboles vivos con laboratorios, biblioteca y observatorio. La versión que está hoy en la sabana.",
+    medidas: "76 × 54 × 48 m",
+    donde: "Sabana, en su claro",
+    exterior: () => aqui(new Escuela(elCentro())),
+    puertas: [{ x: -1.5, y: 0, z: 46, mira: { x: 0, z: 0 } }],
+    salas: [],
+  },
+  {
+    id: "centro",
+    nombre: "Centro de entrenamiento físico",
+    desc: "El primer edificio-árbol: plataforma, torre, yoga, gimnasio, marciales y observación.",
+    medidas: "72 × 65 × 48 m",
+    donde: "Sabana",
+    exterior: () => aqui(elCentro()),
+    puertas: [],
+    salas: [],
+  },
+  {
+    id: "SAB-003",
+    nombre: "Matriz Fundacional",
+    desc: "El núcleo del santuario, con sus nueve salas de cristal.",
+    medidas: "260 × 200 × 180 m",
+    donde: "Sabana",
+    exterior: () => aqui(new MatrizFundacional(elCentro())),
+    puertas: [],
+    salas: delEdificio("Matriz Fundacional"),
+  },
+  {
+    id: "SAB-004",
+    nombre: "Residencias Comunitarias",
+    desc: "Las viviendas de los humanos: dieciocho cápsulas, comedor, cocina, salón, baño, crianza e invernaderos.",
+    medidas: "110 × 57 × 52 m",
+    donde: "Sabana",
+    exterior: () => aqui(new Residencias(elCentro())),
+    puertas: [],
+    salas: delEdificio("Residencias Comunitarias"),
+  },
+  {
+    id: "SAB-005",
+    nombre: "Centro de Convivencia",
+    desc: "Talleres, teatro, juegos, lectura, comedor, cocina y jardines; sus quince salas, aparte.",
+    medidas: "85 × 50 × 45 m",
+    donde: "Sabana",
+    exterior: () => aqui(new Convivencia(elCentro())),
+    puertas: [],
+    salas: delEdificio("Centro de Convivencia"),
+  },
+];

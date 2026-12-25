@@ -5708,8 +5708,8 @@ PERSONAS = {
                      braids=[dict(top=(sx * 0.072, -0.085, 1.690), end=(sx * 0.085, -0.110, 1.330), r=0.0055, turns=14, n=90, bow=0.006, bowDir=(sx, -0.4, 0), joint="Head", tie=0x2a8a8a, m=6) for sx in (-1, 1)],
                      charms={1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0235, 0x8a7440)], -1: [("aro", 0.0030, 0x8a7440), ("disco", 0.0235, 0x8a7440)]}, crow=0.0, blush=0.16, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.0, foldOut=0.014, bodyDecimate=0,
                      # long wavy black hair parted in the middle, falling over the shoulders and the chest
-                     bun=dict(at=(0.0, -0.014, 1.738), rope=0.0080, twists=20, ky=1.06, tilt=-0.30, coils=((0.070, 0.0),)), hair="largo", hairColor=0x4c2a6a, hairRough=0.62, short=dict(top=0.016, side=0.008, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
-                     wavy=dict(amp=0.0230, wave=0.090, rows=18, strands=13, strandsUnder=8, clump=0.0240, w=0.0050, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack"),
+                     bun=dict(at=(0.0, -0.014, 1.738), rope=0.0080, twists=20, ky=1.06, tilt=-0.30, coils=((0.070, 0.0),)), hair="largo", hairColor=0x4c2a6a, hairRough=0.62, short=dict(top=0.022, side=0.014, front=0.0, tuck=0.030, cap=0.40, n=0), scalpSoft=0.010,
+                     wavy=dict(amp=0.0300, wave=0.090, rows=18, strands=13, strandsUnder=8, clump=0.0310, w=0.0050, root=0.35, long=("rightFront", "rightSide", "rightBack", "leftFront", "leftSide", "leftBack"),
                                locks=dict(rightFront=15, rightSide=14, rightBack=30, leftFront=15, leftSide=14, leftBack=30),
                                 # (her right front lock crosses the edge of the brow and comes down over the cheekbone before it falls)
                                 rightFront=[[(24, -88, 1718), (-3, -112, 1716), (-35, -106, 1694), (-56, -100, 1668), (-64, -106, 1645), (-66, -108, 1620), (-72, -96, 1595), (-86, -66, 1545), (-104, -85, 1450), (-112, -105, 1360), (-112, -112, 1270)],

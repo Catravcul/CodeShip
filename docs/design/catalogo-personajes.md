@@ -501,3 +501,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 5: Nevaeh gargantilla `R=0.067, r=0.008` (ya se ve la banda por delante); Doménica cinturones subidos a z 1.052 y 1.022 con hebilla, por encima de la falda.
 - Secciones, vuelta 6: Kushal bufanda `R=0.068, r=0.021` y `shag=0.040`; Nevaeh gargantilla con `kx=1.10`.
 - Secciones, vueltas 7 y 8: Kushal bufanda bajada a z 1.478 (ya no tapa la barbilla); Nevaeh gargantilla en `at=(0, -0.003, 1.466), R=0.067` (el cuello está centrado más adelante de lo que suponía: con y +0.012 solo asomaba por la nuca).
+- Secciones, vuelta 9: Doménica pelo con más volumen (`wavy.amp=0.030, clump=0.031`, `short.top=0.022, side=0.014`).

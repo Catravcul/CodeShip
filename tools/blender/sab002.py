@@ -137,6 +137,124 @@ ci.g_centro = g_centro
 ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
 
 
+# ── Tanda 3: the mini Commander of the Water, its stream and spring, and the atom emblem ───────────────────────────
+
+# Dossier 03: «Un solo mini Comandante del Agua … hilos de agua compactados con apariencia translúcida/holográfica …
+# ramas desde la mitad superior, orientadas hacia el cielo … en el centro de la sala de monitoreo en un eje separado del
+# tronco portante. El río nace en el mini Comandante y cae por aberturas alineadas de los niveles inferiores hasta un
+# manantial naturalizado, nunca desde la cúpula. Proteger los huecos con barandillas». The monitoring room (I01) is the
+# reception's open deck, its lowest level: the Commander stands on it before the trunk (where the concept draws its cyan
+# hologram), its stream falls through a railed opening in the deck to a spring among the roots, in front (as M15).
+MINI = (6.6, -95.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
+HUECO = (8.9, 11.1, -102.0, -88.0)  # the opening in the deck: radii and angles
+MANANTIAL = (10.0, -95.0)  # the spring's middle on the ground, under the opening
+AGUA_C = (0.62, 0.95, 1.0)
+ci.CORTES["recepcion"] = HUECO
+
+
+def mini_comandante(m, c):
+    """The water's small tree on its gold basin: twisted threads of water up to half its height, then branches to the sky,
+    each ending in a drop of light."""
+    c = Vector(c)
+    torno(m, c, [(0.01, 0), (1.25, 0), (1.42, 0.42), (1.48, 0.56), (1.36, 0.6), (1.18, 0.42)], 28, METAL, ORO)
+    torno(m, c, [(0.01, 0.44), (1.2, 0.44), (1.2, 0.46)], 28, VIDRIO, AGUA_C)
+    for i in range(9):  # the lit ring at its foot
+        caja(m, (0, 0, 0), (0.04, 0.3, 0.06), CIAN, (1, 1, 1), M=giro(TAU * i / 9, c + polar(1.45, TAU * i / 9, 0.3)))
+    alto = 5.2
+    for k in range(7):  # the trunk: threads of water that twist round each other
+        a0 = TAU * k / 7
+        pts = [c + polar(0.32 - 0.08 * t, a0 + 2.4 * t, 0.45 + t * alto * 0.5) for t in (i / 10 for i in range(11))]
+        tubo(m, pts, 0.11, VIDRIO, 6, col=AGUA_C)
+    barra(m, c + Z * 0.45, c + Z * (alto * 0.55), redondo(0.07, 6), CIAN, (0.85, 1, 1), testa=False)  # its light within
+    for j in range(9):  # from its upper half, the branches, up to the sky
+        a = TAU * j / 9 + 0.3
+        z0 = alto * (0.42 + 0.06 * (j % 3))
+        p0 = c + Z * z0
+        p1 = c + polar(0.7 + 0.25 * (j % 2), a, z0 + 1.0)
+        p2 = c + polar(1.3 + 0.3 * (j % 3), a + 0.25, alto * (0.85 + 0.05 * (j % 3)))
+        p3 = c + polar(1.5 + 0.35 * (j % 3), a + 0.4, alto * (0.98 + 0.05 * (j % 2)))
+        tubo(m, [p0, p1, p2, p3], 0.075, VIDRIO, 5, col=AGUA_C)
+        torno(m, p3, [(0.01, -0.16), (0.12, -0.08), (0.14, 0.02), (0.08, 0.12), (0.01, 0.16)], 8, CIAN, (1, 1, 1))
+        q = p1.lerp(p2, 0.5)  # and the twigs off them
+        tubo(m, [q, q + polar(0.6, a - 0.5, 0.7)], 0.04, VIDRIO, 4, col=AGUA_C)
+
+
+def chorro(m, arriba, abajo):
+    """A falling stream: braided ribbons of water round a thread of light."""
+    arriba, abajo = Vector(arriba), Vector(abajo)
+    L = arriba.z - abajo.z
+    for k in range(5):
+        a0 = TAU * k / 5
+        pts = [abajo.lerp(arriba, 1 - t) + polar(0.28 + 0.12 * t, a0 + 1.6 * t) for t in (i / 12 for i in range(13))]
+        tubo(m, pts, 0.13, VIDRIO, 6, col=AGUA_C)
+    barra(m, abajo, arriba, redondo(0.06, 6), CIAN, (0.85, 1, 1), testa=False)
+
+
+def manantial(m, c):
+    """The spring where the stream lands: a pool among stones and ferns, at the roots' level."""
+    c = Vector(c)
+    torno(m, c, [(0.01, 0.08), (2.3, 0.08), (2.5, 0.0)], 28, VIDRIO, (0.32, 0.62, 0.72))
+    torno(m, c, [(0.01, -0.3), (2.4, -0.3), (2.5, 0.02)], 28, PIEDRA, (0.5, 0.48, 0.44))
+    for i in range(13):
+        a = TAU * i / 13 + m.rng.uniform(-0.1, 0.1)
+        e = m.rng.uniform(0.45, 0.8)
+        roca(m, c + polar(2.65, a, -0.1), (e * 1.3, e, e * 0.7), 900 + i, a)
+        if i % 2:
+            helecho(m, c + polar(3.4, a + 0.2), m.rng.uniform(0.9, 1.4), a)
+    for i in range(10):  # the ripples where it falls
+        tubo(m, [c + polar(0.6 + 0.12 * (i % 3), TAU * k / 12, 0.1) for k in range(13)], 0.02, CIAN, 3, col=(0.85, 1, 1))
+
+
+def g_recepcion(m):
+    _g_recepcion(m)
+    z = H(18) + ci.PISO_M
+    mini_comandante(m, polar(MINI[0], RAD(MINI[1]), z))
+    r0, r1, a0, a1 = HUECO
+    pts = ([polar(r0 - 0.15, RAD(a0 + (a1 - a0) * k / 8), z) for k in range(9)] + [polar(r1 + 0.15, RAD(a1 - (a1 - a0) * k / 8), z) for k in range(9)])
+    pretil(m, pts + pts[:1], 3)
+    rc = (r0 + r1) / 2  # the gilded runnel from the basin's lip to the opening
+    ini, fin = polar(MINI[0] + 1.4, RAD(MINI[1]), z + 0.45), polar(r0 - 0.1, RAD(MINI[1]), z + 0.3)
+    tubo(m, [ini, fin], 0.16, METAL, 6, col=ORO)
+    tubo(m, [ini + Z * 0.1, fin + Z * 0.1], 0.1, VIDRIO, 6, col=AGUA_C)
+    chorro(m, polar(rc, RAD(MINI[1]), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
+    manantial(m, polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.0))
+
+
+_g_recepcion = ci.g_recepcion
+ci.g_recepcion = g_recepcion
+ci.GRUPOS["recepcion"] = (g_recepcion, ci.GRUPOS["recepcion"][1])
+
+
+def emblema(m, c, ancho=5.6):
+    """The great golden atom (dossier: «gran emblema atómico dorado … simbólico»), upright, facing south: three orbits
+    round a cyan nucleus, on two brackets."""
+    c = Vector(c)
+    a, b = ancho / 2, ancho / 2 * 0.36
+    for g in (0, math.pi / 3, -math.pi / 3):
+        pts = []
+        for k in range(49):
+            t = TAU * k / 48
+            u, v = a * math.cos(t), b * math.sin(t)
+            pts.append(c + Vector((u * math.cos(g) - v * math.sin(g), 0, u * math.sin(g) + v * math.cos(g))))
+        tubo(m, pts, 0.17, METAL, 6, col=ORO)
+    torno(m, c, [(0.01, -0.62), (0.44, -0.44), (0.62, 0.0), (0.44, 0.44), (0.01, 0.62)], 18, CIAN, (1, 1, 1))
+    torno(m, c, [(0.01, -0.7), (0.5, -0.5), (0.7, 0.0), (0.5, 0.5), (0.01, 0.7)], 18, VIDRIO, (0.8, 0.95, 1))
+    for sx in (-1, 1):
+        q = c + Vector((sx * a * 0.55, 0, -b * 0.4))
+        viga(m, q, q + Vector((0, 1.8, 0.6)), 0.14, 0.14, mat=METAL, col=ORO, testa=False)
+
+
+def g_observatorio(m):
+    _g_observatorio(m)
+    x, y, _, z, _ = ci.CUBIERTAS["observatorio"]
+    emblema(m, (x, y - 10.4, z - 2.4))
+
+
+_g_observatorio = ci.g_observatorio
+ci.g_observatorio = g_observatorio
+ci.GRUPOS["observatorio"] = (g_observatorio, ci.GRUPOS["observatorio"][1])
+
+
 def vista_concepto(ruta):
     ojo, c, lente = CAM_CONCEPTO
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)

@@ -122,10 +122,12 @@ export class FaunaSabana {
           z: h.z,
           poner: () =>
             h.miembros.forEach((mi, i) => {
-              const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
+              // Its own figure where its kind has more than one (the ostrich hen and the young, brown and shorter).
+              const mm = (mi.figura ? morfologia(mi.figura) : undefined) ?? m;
+              const f = new FiguraMorfologica(mm, { escala: FUERA * mi.escala });
               this.o.vestir?.(f.root);
               const p = sitioDe(h, i);
-              this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: m.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
+              this.animales.push({ id: `${h.especie}:0:${i}`, n: this.cuenta++, grupo: `${h.especie}:0`, rol: mi.rol, f, especie: h.especie, largo: mm.largo.valor * FUERA * mi.escala, cria: mi.escala < 0.5, hogar: h, base: p, p: { ...p }, meta: { ...p }, espera: 2 + 6 * h01(i, h.x) });
               this.root.add(f.root);
             }),
         },

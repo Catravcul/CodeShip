@@ -3,13 +3,14 @@ import { TRATOS_S1 } from "@modules/sanctuary-one/data/tratos-humano";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { CONDUCTAS_EN_ESCENA } from "@modules/sanctuary-one/data/conductas-escena";
 import { TRATOS_SELVA } from "@modules/selva/data/tratos-selva";
+import { TRATOS_SAB_MAP } from "@modules/sabana/data/fauna";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 
 /**
  * GUARDA (2026-12-16, Berón: «la revisión de comportamiento se debe aplicar sobre todos los animales»): cómo trata cada
  * animal a una persona, en todas las áreas que lo tienen, es real y entero. Un catálogo nuevo de tratos entra en `AREAS`.
  */
-const AREAS: Readonly<Record<string, Readonly<Record<string, TratoHumano>>>> = { "s1:hielo": TRATOS_S1, [`s1:${AREA2_S1.id}`]: AREA2_S1.tratos, "s1:selva": TRATOS_SELVA };
+const AREAS: Readonly<Record<string, Readonly<Record<string, TratoHumano>>>> = { "s1:hielo": TRATOS_S1, [`s1:${AREA2_S1.id}`]: AREA2_S1.tratos, "s1:selva": TRATOS_SELVA, "sabana nueva": TRATOS_SAB_MAP };
 
 describe("los tratos con las personas, reales y enteros en todas las áreas", () => {
   for (const [area, tratos] of Object.entries(AREAS))

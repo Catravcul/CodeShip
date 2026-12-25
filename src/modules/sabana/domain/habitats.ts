@@ -11,7 +11,8 @@ import { KOPJES } from "./relieve";
  * una charca, la orilla del lago), lejos de los claros de los edificios-árbol: el suelo entre ellos queda para la fauna.
  *
  * Las familias son las de la sabana recreada (lengai/domain/hogares.ts: quién forma cada una, a qué tamaño van las crías
- * y dónde anda el padre), nunca copias; el cocodrilo, que allí no está, lleva la suya. Una familia por especie, como allí
+ * y dónde anda el padre), nunca copias; el cocodrilo, el rinoceronte negro y el facóquero, que allí no están, llevan la
+ * suya. Una familia por especie, como allí
  * (Berón 2026-12-17). Los sitios son nuestros: el dossier no fija posiciones. Puro.
  */
 export interface Habitat {
@@ -22,7 +23,8 @@ export interface Habitat {
   readonly desc: string;
   readonly x: number;
   readonly z: number;
-  readonly miembros: readonly Miembro[];
+  /** Each with its size; and its own figure of the library where the kind has more than one (the brown ostrich hen). */
+  readonly miembros: readonly (Miembro & { readonly figura?: string })[];
   readonly padre: string;
   /** The father away from home: by it (`cerca`) or going round his loop (`nomada`). */
   readonly fuera: readonly Fuera[];
@@ -157,6 +159,26 @@ export const HABITATS: readonly Habitat[] = [
     manada: "el grupo del arbolado",
     padreEn: { x: 1250, z: 150, ruta: { r: 200, vueltaMin: 35 } },
   }),
+  {
+    codigo: "FAU-009",
+    especie: "rinoceronte-negro",
+    nombre: "El matorral de la charca del sureste",
+    desc: "Matas y acacias bajas a un paseo de la charca del sureste, su revolcadero en las lluvias: la madre ramonea con la cría siempre detrás; el macho anda solo, más al norte",
+    x: 2000,
+    z: 2750,
+    miembros: [
+      { rol: "madre", escala: 1 },
+      { rol: "cría", escala: 0.45 },
+    ],
+    padre: "El macho vive solo y solo busca a la hembra para aparearse; la cría sigue a su madre de dos a cuatro años",
+    fuera: [{ rol: "macho", escala: 1.05, modo: "cerca", x: 2250, z: 2500, desc: "Solo, en lo abierto al norte de la charca: marca su zona con estiércol y orina" }],
+    areaM: 30,
+    m2PorMiembro: 500,
+    manada: { familias: 1, nombre: "la madre de la charca", porque: "El rinoceronte negro es solitario: la única unión que dura es la de la madre con su cría. Por ahora una sola madre." },
+    seguridad: "entre matas que ramonear y con barro cerca para refrescarse; ve mal y se fía del olfato y del oído",
+    vistaM: 50,
+    fuente: `Animal Diversity Web, https://animaldiversity.org/accounts/Diceros_bicornis/ (solitario; la hembra con su cría, que anda detrás; se revuelca en el barro); el dossier no tiene lámina de FAU-009: «pastos cortos y revolcaderos», provisional`,
+  },
   de("bufalo-cafre", {
     codigo: "FAU-010",
     nombre: "La hierba alta del suroeste del lago",
@@ -181,6 +203,53 @@ export const HABITATS: readonly Habitat[] = [
     z: 2250,
     manada: "las gacelas del sur",
   }),
+  {
+    codigo: "FAU-020",
+    especie: "facoquero",
+    nombre: "Las madrigueras de la charca del oeste",
+    desc: "Un claro entre acacias junto a la charca del oeste: la piara pace de rodillas la hierba corta, se revuelca en el barro de la charca y duerme en sus madrigueras",
+    x: -2750,
+    z: 500,
+    miembros: [
+      { rol: "hembra", escala: 0.92 },
+      { rol: "hembra", escala: 0.9 },
+      { rol: "cría", escala: 0.4 },
+      { rol: "cría", escala: 0.38 },
+      { rol: "cría", escala: 0.36 },
+    ],
+    padre: "El macho adulto vive solo o con otros solteros y solo se une a la piara para el celo; no cuida de las crías",
+    fuera: [{ rol: "macho", escala: 1.08, modo: "cerca", x: -2500, z: 250, desc: "Solo, en lo abierto al este de la charca" }],
+    areaM: 15,
+    m2PorMiembro: 80,
+    manada: { familias: 1, nombre: "la piara de la charca", porque: "Las hembras viven en piaras con sus crías (hasta 18); los machos adultos, aparte. Por ahora una sola piara." },
+    seguridad: "con sus madrigueras a una carrera: su defensa es correr a ellas y entrar marcha atrás",
+    vistaM: 30,
+    fuente: `Animal Diversity Web, https://animaldiversity.org/accounts/Phacochoerus_africanus/ (piaras de hembras con crías; duermen en madrigueras; se revuelcan en el barro); lámina FAU-020 del dossier (madrigueras, revolcadero, rocas, acacias y un tronco caído)`,
+  },
+  {
+    codigo: "FAU-022",
+    especie: "avestruz",
+    nombre: "El llano abierto del oeste",
+    desc: "Hierba corta y vista larga en todas direcciones: el macho, negro, con sus hembras pardas y los pollos de la temporada, que le siguen a él",
+    x: -2000,
+    z: -1000,
+    miembros: [
+      { rol: "macho", escala: 1 },
+      { rol: "hembra", escala: 1, figura: "avestruz-hembra" },
+      { rol: "hembra", escala: 0.97, figura: "avestruz-hembra" },
+      { rol: "pollo", escala: 0.48, figura: "avestruz-hembra" },
+      { rol: "pollo", escala: 0.46, figura: "avestruz-hembra" },
+      { rol: "pollo", escala: 0.44, figura: "avestruz-hembra" },
+    ],
+    padre: "El macho no vive aparte: defiende el territorio y a los pollos, les enseña a comer e incuba de noche; las hembras incuban de día",
+    fuera: [],
+    areaM: 25,
+    m2PorMiembro: 250,
+    manada: { familias: 1, nombre: "el grupo del llano", porque: "Viven en grupos de 5 a 50; en la cría, un macho con su territorio y de dos a siete hembras. Por ahora un solo grupo." },
+    seguridad: "en lo abierto, donde su altura y sus ojos de 5 cm ven venir al depredador de lejos y hay sitio para correr",
+    vistaM: 45,
+    fuente: `Wikipedia, https://en.wikipedia.org/wiki/Common_ostrich (grupos de 5 a 50; un macho con dos a siete hembras; el macho defiende a los pollos y les enseña a comer; a los cuatro o cinco meses miden la mitad que un adulto); Animal Diversity Web, https://animaldiversity.org/accounts/Struthio_camelus/; el dossier no tiene lámina de FAU-022: «llanuras abiertas», provisional`,
+  },
 ];
 
 export const habitatDe = (especie: string): Habitat | undefined => HABITATS.find((h) => h.especie === especie);

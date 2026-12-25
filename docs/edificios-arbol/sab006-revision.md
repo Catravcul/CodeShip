@@ -13,7 +13,7 @@ S08-A (una lámina por sala: planta, cuatro alzados A–D, dos isométricas y, e
 vertical) y S11-K (plantas por nivel). `INDICE.csv` las lista. `PROMPT_CODEX.md` y los `.docx` son documentación del
 paquete, no órdenes.
 
-## Exterior (`tools/blender/sab006.py`, 29 vueltas)
+## Exterior (`tools/blender/sab006.py`, 30 vueltas)
 
 Ejes: x al este, y al norte, el frente (la manzana y el lago) al sur. Tres manzanos: A detrás (0, 25) y B, C delante
 (∓30, −8). Niveles: N0 16,6 m, N1 26, N2 31,5 y N3 36,5. Grupos con su nivel de detalle: `arbolA|B|C`, `lobuloA|B|C` (las
@@ -61,6 +61,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - Bajo la terraza baja de cada árbol hay un cuenco de madera dorada (vuelta 29, `cuenco`): el tronco se abre hacia
   él, y por debajo es una rueda de dieciséis radios y cuatro aros, como en la principal y la inferior. Tapa los
   radios rectos de la losa y el arranque de las ménsulas. Solo en N0: bajo N1 está el piso de las salas.
+- La cascada (vuelta 30) cae en columna y solo se abre al llegar al estanque, hasta unos 5 m: la frontal la dibuja
+  en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
+  y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
+  en la principal; las piedras siguen siendo grises y talladas, y las de la lámina son redondas y rosadas.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
 - La madera dorada, el acero, el lago y la membrana llevan textura (veta, cepillado, ondas, nácar); el trazo de contorno
   y los brillos pintados de la ilustración no se imitan.

@@ -37,6 +37,7 @@ export interface PersonaCatalogo {
 /** Los nombres del juego que se leen de otro modo (el GameObject de Tote en Cold Sanctuary; Julian es «Yulito» para Berón). */
 const ROTULO: Readonly<Record<string, string>> = { JefeConstruccion: "Tote (jefe de construcción)", Julian: "Julian (Yulito)" };
 
+/** Doménica primero, luego el personal del santuario 1 por orden alfabético, y los dos Wendigos en su forma humana. */
 /** Doménica primero, luego el personal del santuario 1 por orden alfabético, y los jefes finales. */
 export const PERSONAS_CATALOGO: readonly PersonaCatalogo[] = [
   { nombre: "Doménica", rotulo: "Doménica", modelo: modeloDePersona("Doménica"), altura: DOMENICA_LOOK.height },
@@ -45,6 +46,8 @@ export const PERSONAS_CATALOGO: readonly PersonaCatalogo[] = [
     .map((n) => ({ nombre: n, rotulo: ROTULO[n] ?? n, modelo: modeloDePersona(n), altura: lookOf(n).height })),
   // The pole's guardian as a man (his sheet, Berón 2026-12-26); freed, he is in the animals' catalogue.
   { nombre: "Wendigo", rotulo: "El Wendigo (forma humana)", modelo: modeloDePersona("Wendigo"), altura: lookOf("Wendigo").height },
+  // The pole's other final boss (Berón 2026-12-26: «en cada santuario tendremos 2 jefes-finales, un hombre y una mujer»), from her sheet.
+  { nombre: "Wendigo mujer", rotulo: "La Wendigo (forma humana)", modelo: modeloDePersona("Wendigo mujer"), altura: lookOf("Wendigo mujer").height },
   // The Savannah's two final bosses, in both their forms.
   ...([["Sabana mujer", "Sabana, la jefa final (forma humana)"], ["Sabana mujer libre", "Sabana, la jefa final (forma liberada)"], ["Sabana hombre", "Sabana, el jefe final (forma humana)"], ["Sabana hombre libre", "Sabana, el jefe final (forma liberada)"]] as const).map(
     ([nombre, rotulo]) => ({ nombre, rotulo, modelo: modeloDePersona(nombre), altura: lookOf(nombre).height }),

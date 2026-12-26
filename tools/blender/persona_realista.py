@@ -2686,6 +2686,11 @@ def build_waistcoat(under, t):
             gone.append(f)
     bmesh.ops.delete(bm, geom=gone, context="FACES")
     if w.get("armhole"):                                         # a bodice: no sleeves, the layer below shows at the arms
+        if w.get("armCut"):                                      # (armCut: cut the cloth along the armhole line first, for a clean edge)
+            for sx in (1, -1):
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(sx * w["armhole"], 0, 1.40), plane_no=Vector((sx, 0, 0.10)).normalized())
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(sx * w["armhole"], 0, 1.40), plane_no=(sx, 0, 0))
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z) + 1e-5], context="VERTS")
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z)], context="VERTS")
     if w.get("ceil"):                                            # a corset: nothing above the ribs
         if w.get("piping") is not None:                          # (piping: cut the cloth level first, so the cord has a clean edge to follow)
@@ -2701,6 +2706,10 @@ def build_waistcoat(under, t):
         g = smoothstep(hem + 0.14, hem, v.co.z)
         point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
         v.co.z -= g * (0.012 + w.get("point", 0.030) * point)
+    if w.get("fray"):                                            # a worn hem: its edge in uneven tatters
+        for v in bm.verts:
+            if v.is_boundary and v.co.z < hem + 0.02:
+                v.co.z += w["fray"] * (((math.sin(v.co.x * 913.7 + v.co.y * 517.3) * 43758.5453) % 1.0) - 0.75)
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
@@ -5695,7 +5704,7 @@ PERSONAS = {
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers
-                      tee=dict(color=0x1c1c44, vneck=1.440, vslope=1.2, neckBack=1.520, sleeve=1.29, ease=0.014, hem=0.89, waistcoat=dict(color=0x5a2a78, armhole=0.165, button=0x3a1a50, buttons=3, top=1.30, gap=0.10, pockets=[(0.105, 1.285, 0.030, 0.030), (0.108, 1.070, 0.036, 0.042)], pocket=0x512470, flap=0x47205f)),
+                      tee=dict(color=0x1c1c44, vneck=1.440, vslope=1.2, neckBack=1.520, sleeve=1.29, ease=0.014, hem=0.89, waistcoat=dict(color=0x5a2a78, armhole=0.165, fray=0.034, button=0x3a1a50, buttons=3, top=1.30, gap=0.10, pockets=[(0.105, 1.285, 0.030, 0.030), (0.108, 1.070, 0.036, 0.042)], pocket=0x512470, flap=0x47205f)),
                        shorts=dict(color=0x16382e, hem=0.085, flare=0.045, gather=0.85, notch=0.0), boots=dict(color=0x3a3048, sole=0xe8e4dc, laces=0xe8e4dc, top=0.205, toeCap=0xe8e4dc, toeLen=0.040),
                       face=[
                           # a young, slim face: a narrow jaw and a small chin
@@ -5888,7 +5897,7 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
-                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, ceilBack=1.455, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a, piping=0xc9a23e)),
+                              waistcoat=dict(color=0x3a1c44, armhole=0.150, armCut=True, ceil=1.225, ceilBack=1.455, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a, piping=0xc9a23e)),
                      shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, toeLen=0.036, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
         strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, motif=True, drape=(0.5, 0.011), tasselR=0.014, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, motif=True, drape=(0.5, 0.011), tasselR=0.014, tassels=3, tassel=0xc9a23e, joint="Hips"),
                 dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, motif=True, drape=(0.5, 0.011), tasselR=0.014, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels

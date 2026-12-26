@@ -488,7 +488,7 @@ def vestir(body, eyes, P, C):
     partes.append(cuero.objeto(C, material("cuero", tex, rough=.7)))
 
     M = Monton("pestanas")                                                 # (heavy upper lids: the line of the lashes and the crease)
-    pestanas(M, C, eyes, .0022, .006, -.15, sobre=True, pliegue=.0070)
+    pestanas(M, C, eyes, .0026, .006, .10, sobre=True, pliegue=.0080)
     partes.append(M.objeto(C, material("pestanas", None, 0x15100f, .7)))
 
     # the skin under it all goes away, save what the torn knees show

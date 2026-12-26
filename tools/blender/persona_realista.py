@@ -510,6 +510,24 @@ def sculpt(body, eyes, P):
         co[:, 2] -= P["shoulderDrop"] * k
         me.vertices.foreach_set("co", co.ravel())
         me.update()
+    if P.get("cuello"):
+        # the neck ends where the shoulders begin: the slope between them, a straight cone from under the jaw, hangs
+        # instead like a rope, steep by the neck and gentle towards the shoulder
+        #   cuello  (the neck's half width, where the shoulder begins, the heights of both ends[, how steep, how much of
+        #           it is rope: with less, more of the straight slope stays, so that it meets the shoulder without a corner])
+        c = tuple(P["cuello"])
+        rn, xs, zt, zb, p_, a_ = c + (5.0, 0.8)[len(c) - 4:]
+        co = np.array([tuple(v.co) for v in me.vertices])
+        W = vgroup_weights(body)
+        t = np.clip((np.abs(co[:, 0]) - rn) / (xs - rn), 0, 1)
+        recta = zt - (zt - zb) * t
+        cuerda = zb + (zt - zb) * (a_ * (1 - t) ** p_ + (1 - a_) * (1 - t))
+        z0 = zb - 0.10
+        k = (cuerda - z0) / (recta - z0)
+        q = smoothstep_np(recta + 0.030, recta + 0.005, co[:, 2]) * (co[:, 2] > z0) * np.clip(1 - 1.5 * W["Head"], 0, 1)
+        co[:, 2] += q * (z0 + (co[:, 2] - z0) * k - co[:, 2])
+        me.vertices.foreach_set("co", co.ravel())
+        me.update()
     k = P.get("eyeScale", 1.0)
     back = P.get("eyeBack", 0.0)
     for e in eyes:
@@ -907,7 +925,7 @@ def paint_skin(body, eyes, P):
     blush = np.exp(-((AX - L["cheek"][0]) ** 2) / (2 * P.get("blushR", 0.018) ** 2) - ((Z - L["cheek"][2] + 0.008) ** 2) / (2 * (P.get("blushR", 0.018) * 0.78) ** 2)) * (soft(Y + 0.072, 0.030) if P.get("blushR") else front)
     over(blush, P.get("blushColor", 0xc0605a), P.get("blush", 0.22))
     if P.get("bindi"):                                           # a small dot between the brows
-        over(soft((np.abs(X) / 0.0036) ** 1.6 + (np.abs(Z - ez - 0.030) / 0.0072) ** 1.6 - 1, 0.35) * front if P.get("lamina") else np.exp(-(X ** 2 + (Z - ez - 0.030) ** 2) / (2 * 0.0026 ** 2)) * front, P["bindi"], 0.95)
+        over(soft((np.abs(X) / 0.0034) ** 1.6 + (np.abs(Z - ez - 0.029) / 0.0054) ** 1.6 - 1, 0.35) * front if P.get("lamina") else np.exp(-(X ** 2 + (Z - ez - 0.030) ** 2) / (2 * 0.0026 ** 2)) * front, P["bindi"], 0.95)
     if P.get("facePaint"):                                       # painted lines: forehead to nose, lip to chin, dashes under the eyes
         fp = P["facePaint"]
         w_ = fp.get("w", 0.0022)
@@ -5821,28 +5839,28 @@ PERSONAS = {
     # (clothes, hair and shoes in lamina_kushal.py)
     "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
                    talle=dict(brazo=(0.162, 0.78, 0), cabeza=(0.86, 1.490),
-                              ancho=[(0, .75, .76, 0), (.20, .74, .78, 0), (.60, .72, .78, 0), (.95, .72, .78, 0), (1.10, .70, .78, 0), (1.25, .71, .80, 0), (1.40, .84, .84, 0), (1.47, .72, .78, 0), (1.50, .66, .74, 0), (1.54, .66, .74, 0), (1.62, .84, .85, 0)]),
-                   molde=dict(ojo=(0, .0055, 0), ojera=(0.026,),
+                              ancho=[(0, .75, .76, 0), (.20, .74, .78, 0), (.60, .72, .78, 0), (.95, .72, .78, 0), (1.10, .70, .78, 0), (1.25, .71, .80, 0), (1.40, .84, .84, 0), (1.47, .76, .80, 0), (1.50, .74, .80, 0), (1.54, .74, .80, 0), (1.62, .84, .85, 0)]),
+                   molde=dict(ojo=(.0015, .0055, 0), ojera=(0.026,),
                               perfil=[(1.695, 1.695, -.140), (1.679, 1.679, -.144), (1.655, 1.652, -.142), (1.630, 1.630, -.155), (1.612, 1.609, -.168), (1.599, 1.597, -.150),
                                       (1.585, 1.585, -.1505), (1.573, 1.573, -.1455), (1.560, 1.560, -.1385), (1.546, 1.546, -.139)]),
-                   robust=-0.018, bodyDecimate=0, armX=0.200, muscle=-0.008, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.18, eyeBack=0.0036, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-17.0, lidDeep=0.010, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0052, lipLo=0.0066, lipColor=0x7c4a40, lipAlpha=0.38,
-                   browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
-                   lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
-                   glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0165, out=0.0, arm=0.003, earX=0.078, earY=0.010),
-                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.62), (1.548, 0.49), (1.565, 0.67), (1.590, 0.80), (1.620, 0.92), (1.650, 0.97), (1.690, 1.0)],
+                   robust=-0.018, bodyDecimate=0, armX=0.200, muscle=-0.008, shoulderDrop=0.024, skin=0xa3725a, eyes=0x4c2f1c, eyeTex=True,
+                   eyeScale=1.34, eyeBack=0.0062, lidsOver=True, neckSlim=0.06, cuello=(0.050, 0.150, 1.535, 1.436, 6.0, 0.55), lowerFace=0.0085, gazeUp=-5.0, lidDeep=0.010, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0236, lipUp=0.0086, lipLo=0.0112, lipColor=0x8a5648, lipAlpha=0.68,
+                   browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0150, browThick=0.0050, browMid=True, browIn=0.0100, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
+                   lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=37, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
+                   glasses=dict(r=0.0250, wire=0.0010, color=0x5a4a3c, off=0.012, up=-0.0100, out=0.0, arm=0.003, earX=0.078, earY=0.010),
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.80), (1.548, 0.70), (1.565, 0.75), (1.590, 0.81), (1.620, 0.88), (1.650, 0.92), (1.690, 0.95), (1.730, 1.0)],
                    face=[
-                       ("scale", "eye", (0.022, 0.03, 0.014), (1.16, 1.0, 1.16)),
+                       ("scale", "eye", (0.024, 0.03, 0.014), (1.50, 1.0, 1.34)),
                        # sleepy eyes, the lids half down; a long narrow nose, its tip a little lower; a small quiet mouth
-                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0016, -0.0103), (0, -0.006, 0.0088)),
-                       ("move", "eye", (0.015, 0.02, 0.0035), (0, 0.0, 0.0012), (0, -0.004, -0.0080)),
+                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0012, -0.0066), (0, -0.006, 0.0088)),
+                       ("move", "eye", (0.015, 0.02, 0.0035), (0, 0.0, 0.0006), (0, -0.004, -0.0080)),
                        ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.62, 1.0, 0.92), (0, 0.004, -0.004)),
                        ("scale", "bridge", (0.012, 0.018, 0.016), (0.66, 1.0, 1.0), (0, 0, -0.012)),
                        ("move", "nose_tip", (0.012, 0.015, 0.008), (0, -0.0040, -0.0080), (0, 0.004, -0.002)),
-                       ("move", "ala", (0.008, 0.012, 0.006), (0, 0, -0.0022)),
+                       ("move", "ala", (0.008, 0.012, 0.006), (-0.0014, 0, -0.0022)),
                        ("move", "bridge", (0.007, 0.014, 0.012), (0, -0.0030, 0), (0, 0, -0.012)),
                        ("move", "cheek", (0.020, 0.030, 0.014), (-0.0012, 0.0012, 0), (0.004, 0, -0.026)),
-                       ("move", "chin", (0.012, 0.02, 0.012), (0, -0.0055, -0.0060)),
+                       ("move", "chin", (0.014, 0.02, 0.012), (0, -0.0040, -0.0035)),
                    ]),
     "linduarda": dict(base="mujer", src="Linduarda.jpg", glasses=dict(r=0.026, wire=0.0010, color=0xc9a86a, off=0.012), armX=0.23, robust=0.0, shoulderDrop=0.035, shoulderBelow=0.13, armDrop=0.015, muscle=-0.010, skin=0xeec6b0, eyes=0x2e1d12, eyeTex=True, eyeScale=0.94, eyeBack=0.0004, lidsOver=True,
                      lowerFace=0.0015, gazeUp=4.0, smile=0.20, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0060, lipW=0.024, lipUp=0.0060, lipLo=0.0085, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
@@ -5922,30 +5940,30 @@ PERSONAS = {
                                 partes={"poncho": [(0, .90, .92, 0), (1.12, 1.08, .90, 0), (1.25, 1.02, .88, 0), (1.35, .82, .84, 0), (1.43, .66, .80, 0), (1.50, .66, .76, 0)],
                                         "falda": [(0, .64, .88, 0), (.40, .68, .84, 0), (.60, .82, .82, 0), (.78, .95, .78, 0), (.92, .88, .72, 0), (1.0, .72, .64, 0), (1.1, .70, .62, 0)],
                                         "panos": [(0, .75, .74, 0), (.60, .74, .74, 0), (.88, .74, .68, 0), (1.0, .71, .62, 0), (1.1, .70, .62, 0)]}),
-                     molde=dict(ojo=(0, .005, 0),
+                     molde=dict(ojo=(0, .005, 0), ojera=(0.028,),
                                 perfil=[(1.688, 1.688, -.138), (1.657, 1.657, -.146), (1.645, 1.641, -.142), (1.628, 1.628, -.151), (1.612, 1.614, -.166), (1.598, 1.598, -.1565),
                                         (1.588, 1.5905, -.162), (1.571, 1.574, -.161), (1.558, 1.565, -.154), (1.548, 1.549, -.1575), (1.540, 1.538, -.150)]),
-                     armX=0.215, robust=0.002, muscle=0.0, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x4e3c26, eyeTex=True, bodyDecimate=0,
-                     eyeScale=1.12, eyeBack=0.0022, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0285, lipUp=0.0160, lipLo=0.0180, lipCurve=0.0004, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
-                     browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0062, browThick=0.0058, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
+                     armX=0.215, robust=0.002, muscle=0.0, shoulderDrop=0.018, cuello=(0.060, 0.236, 1.535, 1.440, 6.0, 0.5), waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x5a4a2e, eyeTex=True, bodyDecimate=0,
+                     eyeScale=1.04, eyeBack=0.0010, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0252, lipUp=0.0160, lipLo=0.0180, lipCurve=0.0004, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=40, eyeWhite=(0.82, 0.77, 0.72),
+                     browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0062, browThick=0.0052, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
                      lashW=0.0034, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
-                     faceX=[(1.500, 1.0), (1.530, 0.96), (1.548, 0.92), (1.565, 0.98), (1.590, 0.99), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
+                     jawFade=(1.600, 1.515), neckSlim=0.07, faceX=[(1.500, 1.0), (1.530, 0.90), (1.548, 0.84), (1.565, 0.85), (1.590, 0.88), (1.620, 0.92), (1.650, 0.95), (1.690, 0.98), (1.730, 1.0)],
                      face=[
                          # a strong square jaw, heavy lids, a straight nose with a round tip, full lips
-                         ("scale", "eye", (0.024, 0.03, 0.013), (1.26, 1.0, 1.06)),
+                         ("scale", "eye", (0.024, 0.03, 0.013), (1.14, 1.0, 0.90)),
                          ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0026), (0.016, 0, 0.002)),
-                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0018), (0, -0.006, 0.0090)),
+                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0032), (0, -0.006, 0.0090)),
                          ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0026), (0, -0.004, -0.0085)),
                          ("move", "brow", (0.022, 0.02, 0.008), (0, -0.0030, -0.0020)),
                          ("scale", "nose_tip", (0.016, 0.018, 0.013), (1.02, 1.0, 1.0), (0, 0.004, -0.004)),
                          ("scale", "bridge", (0.012, 0.018, 0.016), (0.88, 1.0, 1.0), (0, 0, -0.012)),
-                         ("move", "nose_tip", (0.010, 0.013, 0.010), (0, 0.0005, -0.0040)),
-                         ("move", "ala", (0.008, 0.012, 0.006), (0.0018, 0, -0.0026)),
+                         ("move", "nose_tip", (0.010, 0.013, 0.010), (0, 0.0005, -0.0008)),
+                         ("move", "ala", (0.008, 0.012, 0.006), (0.0012, 0, 0.0018)),
                          ("move", "mouth", (0.018, 0.012, 0.0050), (0, -0.0024, 0.0078), (0, 0, -0.0045)),
                          ("move", "mouth", (0.018, 0.012, 0.0055), (0, -0.0028, -0.0076), (0, 0, -0.0145)),
                          ("move", "corner", (0.012, 0.013, 0.008), (-0.0028, 0, 0.0068)),
                          ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0045)),
-                         ("move", "jaw", (0.018, 0.030, 0.018), (0.0010, 0, 0)),
+                         ("move", "jaw", (0.018, 0.030, 0.018), (0.0, 0, 0)),
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
     "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
@@ -5955,17 +5973,18 @@ PERSONAS = {
                                      (1.23, .67, .80, -.006), (1.32, .74, .92, -.004), (1.42, .66, .80, 0), (1.46, .62, .74, 0), (1.49, .60, .70, 0), (1.53, .64, .74, 0), (1.62, .84, .85, 0)],
                               piernas=[(0, .012), (.40, .014), (.70, .010), (.88, 0), (2, 0)]),
                    molde=dict(ojo=(0.0030, 0.0070, -0.0030), ojera=(0.030,),
-                              perfil=[(1.712, 1.712, -.1385), (1.688, 1.688, -.148), (1.665, 1.665, -.1435), (1.645, 1.643, -.138), (1.630, 1.629, -.146), (1.612, 1.614, -.160), (1.598, 1.597, -.149),
-                                      (1.586, 1.587, -.153), (1.570, 1.571, -.147), (1.557, 1.559, -.139), (1.543, 1.543, -.139)],
-                              lados=[(.035, 1.690, (0, -.006, 0)), (.045, 1.605, (0, .004, 0)), (.022, 1.583, (0, .006, 0)), (.022, 1.548, (0, .006, 0)), (.027, 1.583, (.001, .003, .0035))]),
+                              perfil=[(1.735, 1.735, -.1360), (1.712, 1.712, -.1435), (1.688, 1.688, -.1450), (1.665, 1.665, -.1430), (1.645, 1.643, -.138), (1.630, 1.629, -.146), (1.612, 1.614, -.160), (1.598, 1.597, -.149),
+                                      (1.586, 1.587, -.153), (1.570, 1.572, -.147), (1.557, 1.562, -.139), (1.543, 1.551, -.139)],
+                              lados=[(.014, 1.531, (0, 0, .007)), (.035, 1.690, (0, -.006, 0)), (.045, 1.605, (0, .004, 0)), (.022, 1.583, (0, .006, 0)), (.022, 1.548, (0, .006, 0)), (.027, 1.583, (.001, .003, .0035))]),
                    armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x3e2114, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.62, eyeBack=0.0088, lidsOver=True, neckSlim=0.28, lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0100, lipLo=0.0135, lipColor=0x643440, lipAlpha=0.85, irisDeg=28, pupilDeg=12, eyeWhite=(0.86, 0.82, 0.78),
+                   eyeScale=1.62, eyeBack=0.0088, lidsOver=True, neckSlim=0.28, cuello=(0.040, 0.154, 1.535, 1.440, 6.0, 0.6), lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0100, lipLo=0.0135, lipColor=0x643440, lipAlpha=0.85, irisDeg=28, pupilDeg=12, eyeWhite=(0.86, 0.82, 0.78),
                    browColor=0x0e0c14, browArch=1.45, browPeak=0.95, browY=0.0310, browThick=0.0044, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
                    lashW=0.0040, lashOut=0.70, eyeShadow=0.15, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
-                   hairline=[(0.0, 1.735), (0.30, 1.729), (0.52, 1.717), (0.70, 1.696), (0.86, 1.670), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
-                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.70), (1.548, 0.58), (1.565, 0.70), (1.590, 0.86), (1.620, 1.0), (1.650, 0.98), (1.690, 1.0)],
+                   hairline=[(0.0, 1.735), (0.30, 1.729), (0.52, 1.727), (0.70, 1.714), (0.86, 1.694), (1.00, 1.670), (1.12, 1.648), (1.22, 1.622), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.520, 0.80), (1.536, 0.66), (1.551, 0.64), (1.563, 0.75), (1.576, 0.89), (1.588, 0.96), (1.600, 1.0), (1.620, 1.0), (1.650, 0.98), (1.690, 1.02), (1.730, 1.08), (1.790, 1.08)],
                    face=[
                        # large lifted eyes, a small nose, full lips, a soft pointed chin
+                       ("move", "brow", (0.060, 0.040, 0.022), (0, -0.028, 0), (-0.036, 0, 0.080)),       # (a straight forehead, up to the hair)
                        ("scale", "eye", (0.026, 0.03, 0.015), (1.80, 1.0, 1.42)),
                        ("move", "eye", (0.010, 0.02, 0.008), (0.0010, 0, 0.0040), (0.019, 0, 0.002)),
                        ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, -0.0010), (0, -0.006, 0.0075)),

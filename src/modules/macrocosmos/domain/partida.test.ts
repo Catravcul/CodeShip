@@ -101,6 +101,25 @@ describe("una partida de la guerra amistosa", () => {
       for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo) - 0.5);
     }
   });
+  it("mandados a un edificio en obras, llegan a su lado y vuelven a trabajar; mandados a casa, dejan la pelea", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    p.construir(b, "biblioteca");
+    const obra = p.edificios.at(-1)!;
+    const us = suya(p).filter((u) => u.profesion === "constructor");
+    p.mandar(b, us.map((u) => u.id), { x: obra.x, z: obra.z });
+    p.avanza(25);
+    for (const u of us) expect(u.orden.tipo).toBe("quieto");
+    const [a] = suya(p).filter((u) => u.profesion === "guerrero");
+    const [c] = suya(p, 1);
+    Object.assign(a!, { x: 0, z: 0 });
+    Object.assign(c!, { x: 0, z: -8, energia: 1e9 });
+    p.avanza(1);
+    expect(a!.rival).toBe(c!.id);
+    p.mandar(b, [a!.id], { x: 0, z: 40 });
+    p.avanza(3);
+    expect(a!.z).toBeGreaterThan(14);
+  });
   it("sin edificio principal un bando queda fuera, gana el último, y lo absorbido se reconstruye (el principal, primero)", () => {
     const p = dos();
     for (const u of suya(p, 1)) u.descansa = 9999;

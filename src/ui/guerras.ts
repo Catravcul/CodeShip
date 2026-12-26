@@ -55,6 +55,7 @@ export class Guerras {
     { id: 2, nombre: "Rival IA", tipo: "ia", escenario: "polo-dragon", color: "violeta" },
   ];
   private siguiente = 3;
+  private aviso = "";
 
   constructor(
     root: HTMLElement,
@@ -91,6 +92,12 @@ export class Guerras {
     this.el.classList.add("hidden");
   }
 
+  /** A line under «Crear sala» (a war that could not load). */
+  avisa(texto: string): void {
+    this.aviso = texto;
+    this.render();
+  }
+
   close(): void {
     this.el.remove();
   }
@@ -122,6 +129,7 @@ export class Guerras {
     const colores = biomas.map((e) => COLOR_ESCENARIO[e.id] ?? COLOR_ELEMENTO[elementoDe(e.nivel)?.id ?? "tierra"]!);
     const franjas = colores.map((c, i) => `${c} ${(i / colores.length) * 100}% ${((i + 1) / colores.length) * 100}%`).join(", ");
     const falta = faltaSala(this.bandos);
+    const nota = falta ?? this.aviso;
     const humanos = this.bandos.filter((b) => b.tipo === "humano").length;
     this.el.innerHTML = `
       <header class="pg-cabeza"><button class="pg-volver" data-volver aria-label="Volver a la portada">← Portada</button><span class="pg-marca"><b>CODESHIP</b><small>GUERRAS</small></span></header>
@@ -141,7 +149,7 @@ export class Guerras {
           <p><small class="pg-ceja">OBJETIVO</small> Derribar el edificio principal rival</p>
           <p><small class="pg-ceja">FORMATO</small> Escaramuza, todos contra todos · ${humanos} ${humanos === 1 ? "persona" : "personas"}</p>
           <button class="pg-primario" data-crear${falta ? " disabled" : ""}>Crear sala</button>
-          ${falta ? `<i class="pg-candado"><b aria-hidden="true">⊘</b> ${esc(falta)}</i>` : ""}
+          ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
         </section>
       </div>`;
   }

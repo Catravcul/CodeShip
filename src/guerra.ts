@@ -49,7 +49,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   const elegidas = new Set<number>();
   let obra: string | undefined;
   let velocidad = 1;
-  let parada = false;
   let acabada = false;
 
   const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && u.descansa === 0);
@@ -98,7 +97,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     },
     velocidad: () => velocidad,
     cambiaVelocidad: () => void (velocidad = velocidad === 1 ? 2 : velocidad === 2 ? 3 : 1),
-    pausa: (si) => void (parada = si),
     otra: () => void (cierra(), empezarGuerra(bandos, volver)),
     salir: () => void (cierra(), volver()),
     mirada: () => ({ x: mira.x, z: mira.z, r: mira.alto * 0.45 }),
@@ -219,6 +217,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     return (n === 3 ? s.insignia.nombre : n === 4 ? s.guardian.nombre : (s.jefe?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
   };
 
+  /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */
+  const parada = (): boolean => hud.hoja?.tipo === "pausa" || hud.hoja?.tipo === "ayuda";
   let antes = performance.now();
   let vivo = true;
   const cuadro = (ahora: number): void => {
@@ -226,7 +226,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     requestAnimationFrame(cuadro);
     const dt = Math.min(0.1, (ahora - antes) / 1000);
     antes = ahora;
-    if (!parada && !acabada) {
+    const quieta = parada();
+    if (!quieta && !acabada) {
       partida.avanza(dt * velocidad);
       for (const r of rivales) r.piensa();
     }
@@ -248,7 +249,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
     camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
     camara.lookAt(mira.x, 0, mira.z);
-    vista.frame(parada ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined);
     renderer.render(vista.escena, camara);
     const antesR = nitidez.pixelRatio;
     nitidez.frame(ahora);

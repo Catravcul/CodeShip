@@ -63,7 +63,6 @@ export interface MandoGuerra {
   irA(x: number, z: number): void;
   velocidad(): number;
   cambiaVelocidad(): void;
-  pausa(si: boolean): void;
   otra(): void;
   salir(): void;
   /** Where the camera looks and how much it takes in (m), for the map. */
@@ -138,8 +137,13 @@ export class GuerraHud {
     this.partes.set(p, html);
     const el = this.el.querySelector<HTMLElement>(`[data-p="${p}"]`)!;
     const y = el.scrollTop;
+    const x = el.querySelector(".gu-oficios")?.scrollLeft ?? 0;
     el.innerHTML = html;
     el.scrollTop = y;
+    const fila = el.querySelector(".gu-oficios");
+    if (fila) fila.scrollLeft = x;
+    // Its own parts (what runs by the second) are new.
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -160,6 +164,7 @@ export class GuerraHud {
     el.classList.toggle("barra", barra);
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
+    if (this.hoja?.tipo === "edificio") this.marcha(p.blanco(this.hoja.id)!.e!);
     this.mapa();
   }
 
@@ -202,17 +207,16 @@ export class GuerraHud {
     const d = edificio(e.tipo)!;
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
-    const estado = e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${d.solidez}`;
-    let html = this.cabeza(esc(d.nombre), `${mio ? "" : `De ${esc(dueno.nombre)} · `}${estado}`);
+    let html = this.cabeza(esc(d.nombre), `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>`;
     const mejora = (que: "grado" | "avance", titulo: string, texto: string) => {
-      if (b.mejora?.que === que) return `<div class="gu-progreso"><span>${titulo}: faltan ${Math.ceil(b.mejora.falta)} s</span><i style="--k:${(1 - b.mejora.falta / b.mejora.total).toFixed(2)}"></i></div>`;
+      if (b.mejora?.que === que) return "";
       const c = p.precioMejora(b, que);
       if (!c) return `<p class="gu-texto">✓ ${que === "grado" ? "Grado" : "Avances"} al máximo</p>`;
       const r = p.puedeMejorar(b, que);
       return `<button class="gu-carta" data-mejora="${que}"${r.ok ? "" : " disabled"}><b>${titulo}</b><small>${texto}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
     };
-    html += `<p class="gu-texto">${esc(d.da)}</p>`;
+    html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>`;
     if (e.tipo === "principal") html += mejora("grado", `Subir a grado ${b.grado + 1}`, b.grado === 1 ? "Abre la Escuela de maestros y el Hospital" : "Abre el Vivero de esferas y el Núcleo del guardián");
     if (e.tipo === "biblioteca") html += mejora("avance", `Avance ${b.avance + 1} de ${AVANCES.length}`, ["Para los maestros (nivel 2)", "Para las insignias (nivel 3)", "Para el guardián (nivel 4)"][b.avance] ?? "");
     const v = NIVELES.find((n) => n.edificio === e.tipo);
@@ -222,9 +226,21 @@ export class GuerraHud {
     if (v.nivel <= 2) html += `<div class="gu-oficios" role="group" aria-label="Profesión">${PROFESIONES.map((o) => `<button data-oficio="${o.id}" aria-pressed="${o.id === this.oficio}">${esc(o.nombre)}</button>`).join("")}</div><p class="gu-texto">${esc(PROFESIONES.find((o) => o.id === this.oficio)!.hace)}</p>`;
     const r = p.puedeUnirse(b, v.nivel);
     html += `<button class="gu-carta" data-recluta="${v.nivel}"${r.ok ? "" : " disabled"}><b>Se une: ${esc(quien ?? PROFESIONES.find((o) => o.id === this.oficio)!.nombre)} <em>nivel ${v.nivel}</em></b><small>${v.energia} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[v.nivel]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), v.nivel), b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
-    const cola = b.colas.filter((c) => c.nivel === v.nivel);
-    if (cola.length) html += `<div class="gu-progreso"><span>En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0]!.falta)} s</span><i style="--k:${(1 - cola[0]!.falta / PARTIDA.reclutaS[v.nivel]).toFixed(2)}"></i></div>`;
     return html;
+  }
+
+  /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
+  private marcha(e: EdificioGuerra): void {
+    const { mio: b } = this.m;
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${edificio(e.tipo)!.solidez}`);
+    if (e.bando !== b.id || e.obra < 1) return;
+    const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
+    let html = "";
+    const m = b.mejora;
+    if (m && e.tipo === (m.que === "grado" ? "principal" : "biblioteca")) html += barra(`${m.que === "grado" ? "Subiendo de grado" : "Investigando"}: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
+    const cola = b.colas.filter((c) => nivel(c.nivel).edificio === e.tipo);
+    if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / PARTIDA.reclutaS[cola[0].nivel]);
+    this.pon("marcha", html);
   }
 
   private htmlTropa(us: readonly UnidadGuerra[]): string {
@@ -268,10 +284,9 @@ export class GuerraHud {
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "velocidad") m.cambiaVelocidad();
     else if (d.a === "cancelar") m.construir(undefined);
-    else if (d.a === "pausa") m.pausa(true), (this.hoja = { tipo: "pausa" });
+    else if (d.a === "pausa") this.hoja = { tipo: "pausa" };
     else if (d.a === "cerrar") {
       if (this.hoja?.tipo === "tropa") m.soltar();
-      m.pausa(false);
       this.hoja = undefined;
     } else if (d.a === "otra") m.otra();
     else if (d.a === "salir") m.salir();

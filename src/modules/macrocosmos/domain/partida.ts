@@ -236,15 +236,27 @@ export class Partida {
   }
 
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
-  mandar(b: BandoGuerra, ids: readonly number[], a: { readonly x: number; readonly z: number } | { readonly id: number }): void {
+  mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
     const us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0);
+    let a = destino;
+    // A place inside a building is nobody's to stand on: beside it, on the troop's side.
+    if (!("id" in a)) {
+      const e = this.edificios.find((o) => Math.hypot(o.x - a.x, o.z - a.z) < radioDe(o.tipo) + 2);
+      const u = us[0];
+      if (e && u) {
+        const d = Math.hypot(u.x - e.x, u.z - e.z) || 1;
+        const r = radioDe(e.tipo) + 4;
+        a = { x: e.x + ((u.x - e.x) / d) * r, z: e.z + ((u.z - e.z) / d) * r };
+      }
+    }
+    const fin = a;
     us.forEach((u, i) => {
       u.rival = undefined;
-      if ("id" in a) return void (u.orden = { tipo: "atacar", a: a.id });
+      if ("id" in fin) return void (u.orden = { tipo: "atacar", a: fin.id });
       // A sunflower's spiral: everyone has their place, without a grid.
       const r = 1.9 * Math.sqrt(i);
       const g = i * 2.39996;
-      u.orden = { tipo: "ir", ...this.dentro(a.x + Math.cos(g) * r, a.z + Math.sin(g) * r) };
+      u.orden = { tipo: "ir", ...this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r)) };
     });
   }
 
@@ -354,6 +366,12 @@ export class Partida {
     this.aparta(u, quien);
   }
 
+  /** On its way somewhere it takes on only who is on that way: told to leave, it leaves whoever is behind. */
+  private alPaso(u: UnidadGuerra, x: number, z: number): boolean {
+    const o = u.orden;
+    return o.tipo !== "ir" || Math.hypot(x - o.x, z - o.z) < Math.hypot(u.x - o.x, u.z - o.z);
+  }
+
   /** Whom it takes on: the one it was told to, else the nearest rival in sight (people before buildings). */
   private elige(u: UnidadGuerra): Blanco | undefined {
     if (u.orden.tipo === "atacar") {
@@ -363,16 +381,16 @@ export class Partida {
     }
     // Looked for twice a second, each at their own turn.
     const ya = u.rival === undefined ? undefined : this.porId.get(u.rival);
-    const vale = ya && this.vale(ya, u.bando) ? ya : undefined;
+    const vale = ya && this.vale(ya, u.bando) && this.alPaso(u, (ya.u ?? ya.e).x, (ya.u ?? ya.e).z) ? ya : undefined;
     const turno = Math.round(this.tiempo / PARTIDA.pasoS) % 5 === u.id % 5;
     if (!turno) return vale;
     const vista = PARTIDA.vistaM * (u.profesion === "explorador" ? OFICIOS.explorador.vista : 1);
-    const persona = this.masCerca(u.x, u.z, vista, u.bando);
+    const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z));
     if (persona) return (u.rival = persona.id), { u: persona };
     let mejor: EdificioGuerra | undefined;
     let dm: number = vista;
     for (const e of this.edificios) {
-      if (e.bando === u.bando || !this.enPie(e)) continue;
+      if (e.bando === u.bando || !this.enPie(e) || !this.alPaso(u, e.x, e.z)) continue;
       const d = Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo);
       if (d < dm) (dm = d), (mejor = e);
     }
@@ -523,10 +541,10 @@ export class Partida {
     return out;
   }
 
-  private masCerca(x: number, z: number, r: number, bando: number): UnidadGuerra | undefined {
+  private masCerca(x: number, z: number, r: number, bando: number, f: (o: UnidadGuerra) => boolean = () => true): UnidadGuerra | undefined {
     let mejor: UnidadGuerra | undefined;
     let dm = Infinity;
-    for (const u of this.cerca(x, z, r, (o) => o.bando !== bando)) {
+    for (const u of this.cerca(x, z, r, (o) => o.bando !== bando && f(o))) {
       const d = (u.x - x) ** 2 + (u.z - z) ** 2;
       if (d < dm) (dm = d), (mejor = u);
     }
@@ -536,6 +554,16 @@ export class Partida {
   /** A side that is out leaves its buildings standing, out of the game. */
   enPie(e: EdificioGuerra): boolean {
     return !this.bandos[e.bando]!.fuera;
+  }
+
+  /** The nearest place outside every building. */
+  private fueraDe(q: { x: number; z: number }): { x: number; z: number } {
+    for (const e of this.edificios) {
+      const d = Math.hypot(q.x - e.x, q.z - e.z) || 0.01;
+      const r = radioDe(e.tipo) + 1.6;
+      if (d < r) return { x: e.x + ((q.x - e.x) / d) * r, z: e.z + ((q.z - e.z) / d) * r };
+    }
+    return q;
   }
 
   private dentro(x: number, z: number): { x: number; z: number } {

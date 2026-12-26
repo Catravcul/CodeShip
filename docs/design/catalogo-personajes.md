@@ -726,16 +726,20 @@ tope. La lámina no está en el repo.
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujerlibre.glb
 
 - **Lleva:** el mismo cuerpo, la piel vuelta sombra; por cara, un cráneo de ciervo con hocico largo, dientes, cresta, una
-  hoja de hueso sobre la frente y una luz en cada cuenca; astas grandes, abiertas a los lados, con una fila de puntas;
+  hoja de hueso sobre la frente, las cuencas oscuras (su lámina no les pone luz) y la quijada abierta; astas como un
+  árbol seco: una viga a cada lado que baja y sube, puntas que se tuercen y se bifurcan, un asta menor desde la coronilla
+  y espinas bajo la viga; el hueso, hierro viejo (oscuro, claro solo en los filos; el cráneo, lo más claro);
   un collar de espinas tras el cráneo; hombreras erizadas de colmillos sobre plumas; costillas de hueso de la espalda al
   esternón con luz entre ellas, y las puntas del espinazo; flecos de piel y plumas que cuelgan del brazo como el borde de
-  un ala; manos mayores con garras largas de hueso; la falda más larga; pieles y puntas en los muslos, una punta en la
+  un ala; manos mucho mayores con garras largas y oscuras, abiertas; la falda más larga, abierta hacia los lados, con púas de
+  hueso colgando delante; una placa de hueso en la rodilla; pieles y puntas en los muslos, una punta en la
   rodilla, garras en los pies; vetas de luz azul por brazos y piernas.
 - **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
   y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
   (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 203.000 triángulos y 4,8 MB.
+- **Peso:** 210.000 triángulos y 5,6 MB.
 - **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
   sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
-- **Pendiente de las vueltas:** el cráneo más anguloso y oscuro, las puntas de las astas menos en peine, brazos más largos
-  (las manos de la lámina llegan a las rodillas), más harapos en la silueta, la pose abierta de la lámina.
+- **Pendiente de las vueltas:** el cráneo más anguloso (planos y grietas), hombreras de placas en vez de colmillos,
+  el flequillo de púas alrededor del cuello en lugar de la melena lisa, más harapos en brazos y espinillas, la pose
+  abierta de la lámina.

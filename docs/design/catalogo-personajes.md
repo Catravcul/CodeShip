@@ -533,3 +533,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 43: el fajín verde de Kushal y su ribete dorado pasan a `fit` sobre camiseta, chaleco y pantalón, inclinados con `axis=(-0.10, 0, 1)` y `out=0.016`.
 - Secciones, vuelta 44: melena de Kushal con `jag=0.046, locks=6.5, frontUp=0.080, front=1.32` (más picos y borde junto a la cara más abierto). Queda algún pico negro asomando sobre el borde del gorro por detrás de la sien.
 - Secciones, vuelta 45: en `hairShell` el dobladillo nunca sube por encima del arranque (`bottom <= top - 0.03`); con `frontUp` y `jag` altos se daba la vuelta y asomaba en picos sobre el gorro.
+- Secciones, vuelta 46: `hairShell.ramp` (a qué ritmo se abre la melena bajo el arranque; Kushal 1.3). Sigue un bloque negro sobre el borde del gorro detrás de la oreja, que no es de la melena nueva (medido: `melena*` y `pelo` quedan dentro del gorro a z 1.69–1.71); falta localizar la pieza.

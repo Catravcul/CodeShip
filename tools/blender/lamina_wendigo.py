@@ -22,7 +22,7 @@ from pelo_lamina import hair
 from ropa_lamina import ss
 
 HUESO = E.HUESO
-ASTA = (0x140c08, 0x4c382b, 0x9c8269)
+ASTA = (0x100a08, 0x3b2d25, 0x806d5b)
 CUERO = (0x050507, 0x18171d, 0x35333d)
 PLACA = (0x030305, 0x121218, 0x3a3b4a)
 ORO = (0x170d07, 0x5e452c, 0xb4926a)
@@ -381,6 +381,13 @@ def casco(P, body, Q):
         # beads threaded in the locks beside the face
         for x, y, z in ((.090, -.074, 1.655), (.098, -.062, 1.560), (.105, -.055, 1.505)):
             P.pon(talla(E.barrido([(x * s, y, z + .009), (x * s, y - .001, z - .009)], [.0060, .0068, .0060]), .0014, 160, ORO, radio=.004), C)
+    for s in SX:                                                       # hooked bones clasped on the locks beside the face, over the hair (his sheet)
+        for th, z, e in ((52, 1.612, .038), (60, 1.540, .044)):
+            t = math.radians(th)
+            o = np.array((s * math.sin(t) * .143, -.012 - math.cos(t) * .143, z))
+            d = np.array((s * math.sin(t), -math.cos(t), 0))
+            P.pon(llevar(talla(garra(1, .11), .03, 240, HUESO, radio=.1), o, np.stack([np.cross(-d, (0, 0, 1)), -d, np.array((0, 0, 1.0))], 1), e), C)
+            P.pon(talla(E.barrido([o + (0, 0, .010), o + (0, 0, -.003)], [.0044, .0050, .0044]), .0014, 160, ORO, radio=.004), C)
     for i in range(16):                                                # black feathers among the antlers, behind
         a = r.uniform(-1.0, 1.0)
         p = np.array((math.sin(a) * .080, -.030 + .05 * r.random(), 1.745 + .02 * r.random()))
@@ -865,6 +872,9 @@ def curtir(body, Q):
 def wendigo():
     """The whole figure on the game's skeleton. Needs persona_realista's base bundle open."""
     import persona_realista as Q
+    # The smoke round his eyes (his sheet) goes on here and not in CARAS["wendigo"]: the Sabana's man copies that face
+    # (lamina_sabana_el.py) and his sheet shows none.
+    L.CARAS["wendigo"].update(eyeShadow=.55, shadowColor=0x17131b)
     body, eyes, teeth = L.desnudo("wendigo")
     curtir(body, Q)
     for o in eyes:                                                     # his eyes hold a little light of their own

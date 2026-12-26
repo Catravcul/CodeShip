@@ -67,7 +67,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Pedido de Berón:** «recuerda que debes realizar bucles sin limite de iteración para dejarlos completamente
   iguales»; en cada santuario, dos jefes finales, hombre y mujer; la forma «humana-desatada» de ella no se hace.
 - **Hecho:** las cuatro formas en el juego y en el Polo con sus espíritus y su postura
-  ([jefes-finales.md](design/jefes-finales.md) «En el Polo»). Vueltas: hombre humano 8, hombre liberado 7, mujer humana
+  ([jefes-finales.md](design/jefes-finales.md) «En el Polo»). Vueltas: hombre humano 9, hombre liberado 7, mujer humana
   6, mujer liberada 7; qué hizo cada una, en [catalogo-personajes.md](design/catalogo-personajes.md).
 - **Pendiente** (diferencias que aún se ven, por forma, lo más visible primero):
   1. Hombre liberado: de frente la lámina lo dibuja erguido y en el juego siempre anda encorvado o vuela (haría falta
@@ -77,7 +77,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
      las personas manda); la melena menos lisa por delante.
   3. Mujer humana: proporciones (piernas más largas, cabeza menor: el esqueleto manda); piernas a la vista entre las
      tiras por detrás.
-  4. Hombre humano: sombra de ojos; placas de la cadera más grandes; la falda cuelga solo de la cadera.
+  4. Hombre humano: placas de la cadera más grandes; la falda cuelga solo de la cadera.
   5. En el Polo los jefes no se liberan ante un animal (FaunaPolo no da `amenaza`).
 - **Decisiones de Berón:** sin contestar, la altura de ella (1,80 m humana; 2,75 m a la coronilla liberada: son
   estimaciones mías sobre la lámina). El coordinador eligió, y es fácil de cambiar, que él vaya liberado al volar con el

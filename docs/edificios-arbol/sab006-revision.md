@@ -391,6 +391,20 @@ plano de pisar cambia en el suelo (las piedras, más grandes) y en el borde de l
 sigue andando por el otro lado). Peso: 6,42 MB el de lejos (antes 6,50) y 5,14 MB el de cerca (antes 5,11). Mirado en el juego (sabana nueva): la
 manzana con su marco amarillo y, junto al estanque, las piedras redondas con su musgo.
 
+Avisos del revisor al fusionarla (piden Blender; el plano del juego está comprobado: el anillo de B y C conserva su
+mayor trozo andable para un cuerpo de 2 m, 856 y 791 celdas, en los mismos sectores, y los rellanos de las escaleras
+no cambian):
+- `racimos` (sab006_salas.py) une los trozos por sus cajas en planta: si en un grupo hay una pieza que rodea el árbol
+  (barandilla, mostrador en anillo), su caja cubre el medio y arrastra a su racimo todo lo que hay dentro, que vuelve a
+  crecer con la cáscara. Hoy no pasa (`HOLGAR_VER=1`: solo la barandilla de la jardinera), pero se puede colar en otra
+  sala. Arreglo: apartar antes lo que rodea el medio, o juntar por la huella y no por la caja.
+- `canto` (sab006.py) lee `f.normal` después de mover los vértices llamando solo a `recalc_face_normals`; si no se
+  recalculan las normales, el tono claro de arriba y el musgo caen donde miraba la esfera sin deformar. Añadir
+  `bm.normal_update()` tras el bucle de vértices y mirar de cerca una piedra aplastada por debajo.
+- Las piedras del estanque, ahora de 4,2–6,2 m, solo dejan libre 0,12 rad alrededor de cada salto: en el eje corto
+  (ry 12) eso es 1,5 m y una piedra vecina puede tapar la cascada y media poza. Hacer el hueco según la piedra
+  (`cerca(a, b) < (s / 2 + 2) / (rx * 1.08)`) y mirar los seis saltos.
+
 ## Salas, vuelta 25 (decimoctava tanda)
 
 Comparados otra vez los alzados de distribución, almacén, conservación y la escuela con sus láminas:

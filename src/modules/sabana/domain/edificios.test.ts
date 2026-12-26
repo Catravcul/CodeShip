@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/domain/salas-interiores";
+import { SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006 } from "@modules/lengai/domain/salas-interiores";
+import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
+import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { EDIFICIOS_SABANA, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
+import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, exteriorCerca, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
@@ -92,6 +95,12 @@ describe("SAB-002 en su sitio de la sabana", () => {
   it("su patio no pisa la campana de raíces de ningún tronco", () => {
     const { patio } = PLANO_SAB002.sitio;
     for (const [tx, ty, r] of PLANO_SAB002_MODELO.troncos) expect(Math.hypot(patio.bx - tx, patio.by - ty) - patio.r, `${tx}, ${ty}`).toBeGreaterThan(r);
+  });
+
+  // (The central trunk's bell is where the ramp winds round it, on its stilts: the other two are what it must keep off.)
+  it("el pie de su rampa arranca fuera de la campana de raíces de los troncos de los lados", () => {
+    const [x, y] = PLANO_SAB002_MODELO.sendas.find((s) => s.id === "entrada")!.pts[0]!;
+    for (const [tx, ty, r] of PLANO_SAB002_MODELO.troncos.filter(([tx, ty]) => Math.hypot(tx, ty) > 1)) expect(Math.hypot(x - tx, y - ty), `${tx}, ${ty}`).toBeGreaterThan(r);
   });
 
   it("su puerta del suelo es PUERTA_PLANO_SAB002 (la que usa también el catálogo)", () => {
@@ -301,6 +310,35 @@ describe("los edificios-árbol que ya están en la sabana", () => {
       expect(e.piso(e.mirador.x, e.mirador.z, 0), e.sitio.id).toBeUndefined();
     }
   });
+  it("solo se trae y se dibuja un exterior a la vez: el del edificio más cercano, a menos del radio medio (Berón: «tan pesados, se colocan separados entre sí»)", () => {
+    const R = 1500;
+    const de = (id: string) => EMPLAZAMIENTOS.find((e) => e.id === id)!;
+    const a = de("SAB-002");
+    const b = de("SAB-003");
+    expect(exteriorCerca(a.x, a.z + 300, R)).toBe("SAB-002");
+    expect(exteriorCerca(b.x, b.z + 190, R)).toBe("SAB-003");
+    // Between the two, 2 km apart: the nearer one only (both are within the radius there).
+    const en = (t: number) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+    expect(Math.hypot(en(0.4).x - b.x, en(0.4).z - b.z)).toBeLessThan(R);
+    expect(exteriorCerca(en(0.4).x, en(0.4).z, R)).toBe("SAB-002");
+    expect(exteriorCerca(en(0.6).x, en(0.6).z, R)).toBe("SAB-003");
+    // On the line between them she keeps the one she has, until the other is clearly nearer (no flicker).
+    expect(exteriorCerca(en(0.505).x, en(0.505).z, R, "SAB-002")).toBe("SAB-002");
+    expect(exteriorCerca(en(0.495).x, en(0.495).z, R, "SAB-003")).toBe("SAB-003");
+    expect(exteriorCerca(en(0.53).x, en(0.53).z, R, "SAB-002")).toBe("SAB-003");
+    // Far from all of them, none; a site with no building yet does not count.
+    expect(exteriorCerca(0, 0, R)).toBeUndefined();
+    const sin = EMPLAZAMIENTOS.find((e) => !e.hecho)!;
+    expect(exteriorCerca(sin.x, sin.z, 600)).toBeUndefined();
+    // And over the whole map, whichever it gives is the nearest building, within the radius.
+    for (let x = -3900; x <= 3900; x += 300)
+      for (let z = -3900; z <= 3900; z += 300) {
+        const id = exteriorCerca(x, z, R);
+        const ds = EDIFICIOS_SABANA.map((e) => Math.hypot(x - e.sitio.x, z - e.sitio.z));
+        if (id === undefined) expect(Math.min(...ds)).toBeGreaterThanOrEqual(R);
+        else expect(Math.hypot(x - de(id).x, z - de(id).z)).toBe(Math.min(...ds));
+      }
+  });
   it("ninguna puerta de un edificio se ofrece en otro", () => {
     for (const a of EDIFICIOS_SABANA) for (const b of EDIFICIOS_SABANA) if (a !== b) for (const p of a.puertas) expect(puertaEn(p.x, p.z, p.y, b.puertas), `${a.sitio.id} en ${b.sitio.id}`).toBeUndefined();
   });
@@ -339,6 +377,176 @@ describe("los edificios-árbol que ya están en la sabana", () => {
         }
       }
       expect(llega, `desde ${i0},${j0}`).toBe(true);
+    }
+  });
+});
+
+describe("la Matriz, las Residencias y la Convivencia, traídas de la sabana de Lengai a su sitio", () => {
+  const TRES = [
+    { id: "SAB-003", sector: "B2", de: EDIFICIO_MATRIZ, nombre: "Matriz Fundacional", salas: 9 },
+    { id: "SAB-004", sector: "B4", de: EDIFICIO_RESIDENCIAS, nombre: "Residencias Comunitarias", salas: 8 },
+    { id: "SAB-005", sector: "F7", de: EDIFICIO_CONVIVENCIA, nombre: "Centro de Convivencia", salas: 15 },
+  ] as const;
+  const traido = (id: string) => EDIFICIOS_TRAIDOS.find((t) => t.sitio.id === id)!;
+  const enSitio = (id: string) => EDIFICIOS_SABANA.find((e) => e.sitio.id === id)!;
+
+  it("cada uno está en su sector, hecho, con la entrada al sur, y lo que tiene en el suelo cabe en su claro llano", () => {
+    expect(EDIFICIOS_TRAIDOS.map((t) => t.sitio.id)).toEqual(TRES.map((t) => t.id));
+    for (const { id, sector, de } of TRES) {
+      const t = traido(id);
+      expect([t.sitio.sector, t.sitio.hecho, t.sitio.mira], id).toEqual([sector, true, 0]);
+      expect(t.plano.plano, id).toBe(de.plano);
+      expect(t.plano.sitio.en, id).toEqual({ x: t.sitio.x, z: t.sitio.z, yaw: 0 });
+      expect(de.plano.suelo.r, id).toBeLessThanOrEqual(t.sitio.claro);
+      for (const [tx, ty, r] of de.plano.troncos) expect(Math.hypot(tx, ty) + r, id).toBeLessThan(t.sitio.claro);
+      // (the ground is level out to its clearing's edge: relieve.test.ts «cada edificio tiene su claro llano y seco»)
+      for (const [dx, dz] of [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]] as const) expect(Math.abs(altura(t.sitio.x + dx * t.sitio.claro, t.sitio.z + dz * t.sitio.claro) - altura(t.sitio.x, t.sitio.z)), id).toBeLessThan(0.05);
+    }
+  });
+
+  it("se pisa lo mismo que en Lengai, movido a su sitio: cada cubierta, y el suelo con sus raíces y su agua", () => {
+    for (const { id, de } of TRES) {
+      const t = traido(id);
+      const igual = (bx: number, by: number, y: number): void => {
+        const a = t.plano.aEscena(bx, by);
+        const b = de.aEscena(bx, by);
+        const alli = de.piso(b.x, b.z, y);
+        for (const aqui of [t.plano.piso(a.x, a.z, y), enSitio(id).piso(a.x, a.z, y)]) {
+          if (typeof alli === "number") expect(aqui, `${id} ${bx},${by} a ${y}`).toBeCloseTo(alli, 6);
+          else expect(aqui, `${id} ${bx},${by} a ${y}`).toBe(alli);
+        }
+      };
+      let pisados = 0;
+      for (const p of de.plano.pisos)
+        for (const d of [0.0131, 0.4317, 0.8291, 1.0713])
+          for (let i = 0; i < 8; i++) {
+            const bx = p.bx + Math.cos(i * 0.785 + 0.3) * p.r * d;
+            const by = p.by + Math.sin(i * 0.785 + 0.3) * p.r * d;
+            igual(bx, by, p.z);
+            const a = t.plano.aEscena(bx, by);
+            if (t.plano.piso(a.x, a.z, p.z) === p.z) pisados++;
+          }
+      expect(pisados, id).toBeGreaterThan(de.plano.pisos.length * 6);
+      let paredes = 0;
+      const R = de.plano.suelo.r;
+      // (off the cells' edges, where the last bit of the turn would decide)
+      for (let bx = -R + 0.137; bx <= R; bx += R / 23)
+        for (let by = -R + 0.137; by <= R; by += R / 23) {
+          igual(bx, by, 0);
+          const a = t.plano.aEscena(bx, by);
+          if (t.plano.piso(a.x, a.z, 0) === "pared") paredes++;
+        }
+      expect(paredes, id).toBeGreaterThan(20);
+    }
+  });
+
+  it("su puerta, en el suelo de su claro y fuera de lo que para, abre una de sus salas; se llega a ella andando desde fuera del claro por los cuatro lados", () => {
+    for (const { id, nombre } of TRES) {
+      const e = enSitio(id);
+      const door = e.puertas.find((p) => p.principal)!;
+      expect(door.y, id).toBe(0);
+      expect(e.piso(door.x, door.z, 0), id).toBeUndefined();
+      expect(Math.hypot(door.x - e.sitio.x, door.z - e.sitio.z), id).toBeLessThan(e.sitio.claro);
+      expect(SALAS_INTERIORES.find((s) => s.id === door.sala)?.edificio, id).toBe(nombre);
+      expect(puertaEn(door.x, door.z, 0, e.puertas), id).toBe(door);
+      const R = e.sitio.claro;
+      const S = R / 200;
+      const n = Math.round((2 * R) / S);
+      const di = Math.round((door.x - e.sitio.x + R) / S);
+      const dj = Math.round((door.z - e.sitio.z + R) / S);
+      for (const [i0, j0] of [[n / 2, n - 2], [2, n / 2], [n - 2, n / 2], [n / 2, 2]] as const) {
+        const seen = new Uint8Array(n * n);
+        const q = [i0 * n + j0];
+        seen[q[0]!] = 1;
+        let llega = false;
+        while (q.length && !llega) {
+          const k = q.pop()!;
+          const i = Math.floor(k / n);
+          const j = k % n;
+          if (Math.hypot(i - di, j - dj) * S < 2) llega = true;
+          for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+            const ii = i + a;
+            const jj = j + b;
+            if (ii < 0 || jj < 0 || ii >= n || jj >= n || seen[ii * n + jj]) continue;
+            seen[ii * n + jj] = 1;
+            if (e.piso(e.sitio.x - R + ii * S, e.sitio.z - R + jj * S, 0) === undefined) q.push(ii * n + jj);
+          }
+        }
+        expect(llega, `${id} desde ${i0},${j0}`).toBe(true);
+      }
+    }
+  });
+
+  it("desde su puerta se llega andando al pie de su subida y se sube por ella (pasos de 10 cm, nunca más de un escalón)", () => {
+    for (const { id, de } of TRES) {
+      const t = traido(id);
+      const e = enSitio(id);
+      const door = t.modelo[0]!;
+      // The way, in its plan: its door, its yard, and up its first stair (a winding one from its foot, or its first flight).
+      const ruta: [number, number][] = [[door.x, -door.z], [de.sitio.patio.bx, de.sitio.patio.by]];
+      const c = de.plano.caracoles?.find((q) => q.z0 === 0);
+      if (c) {
+        const rm = (c.r0 + c.r1) / 2;
+        const sube = Math.min(c.vueltas - 0.02, (10 / (c.z1 - c.z0)) * c.vueltas);
+        for (let v = 0.005; v <= sube; v += 1 / 90) {
+          const ang = c.fin - (c.vueltas - v) * Math.PI * 2;
+          ruta.push([c.bx + Math.cos(ang) * rm, c.by + Math.sin(ang) * rm]);
+        }
+      } else {
+        const s1 = de.plano.sendas!.find((q) => q.pts[0]![2] < 0.5)!;
+        ruta.push([s1.pts[0]![0], s1.pts[0]![1]], [s1.pts[1]![0], s1.pts[1]![1]]);
+      }
+      let [bx, by] = ruta[0]!;
+      let y = 0;
+      for (const [tx, ty] of ruta.slice(1)) {
+        const n = Math.max(1, Math.ceil(Math.hypot(tx - bx, ty - by) / 0.1));
+        const dx = (tx - bx) / n;
+        const dy = (ty - by) / n;
+        for (let i = 0; i < n; i++) {
+          const p = t.plano.aEscena(bx + dx, by + dy);
+          const h = e.piso(p.x, p.z, y);
+          const g = h === "pared" ? undefined : (h ?? 0);
+          if (g === undefined || g - y > 0.45) throw new Error(`${id}: parada en ${bx.toFixed(1)}, ${by.toFixed(1)} a ${y.toFixed(1)} (${String(h)})`);
+          bx += dx;
+          by += dy;
+          y = g;
+        }
+      }
+      expect(y, id).toBeGreaterThan(9);
+    }
+  });
+
+  it("cada sala tiene su puerta arriba, en su cubierta: donde se está ante ella hay suelo y es su puerta", () => {
+    for (const { id, nombre, salas } of TRES) {
+      const t = traido(id);
+      const suyas = SALAS_INTERIORES.filter((s) => s.edificio === nombre).map((s) => s.id);
+      expect(suyas.length, id).toBe(salas);
+      const arriba = t.puertas.filter((p) => !p.principal);
+      expect([...new Set(arriba.map((p) => p.sala))].sort(), id).toEqual([...suyas].sort());
+      // The model's doors (the catalogue's: where she stands at each, in the building's own space): the ground one first.
+      expect(t.modelo.length, id).toBe(t.puertas.length);
+      expect(t.modelo[0]!.sala, id).toBeUndefined();
+      const p0 = t.plano.aEscena(t.modelo[0]!.x, -t.modelo[0]!.z);
+      const door = t.puertas.find((p) => p.principal)!;
+      expect(Math.hypot(p0.x - door.x, p0.z - door.z), id).toBeLessThan(0.01);
+      t.modelo.slice(1).forEach((m, i) => {
+        const p = arriba[i]!;
+        expect(m.sala, id).toBe(p.sala);
+        expect(m.y, `${id} ${p.sala}`).toBeGreaterThan(9);
+        const a = t.plano.aEscena(m.x, -m.z);
+        expect(t.plano.piso(a.x, a.z, m.y), `${id} ${p.sala} ${i}`).toBeCloseTo(m.y, 1);
+        expect(puertaEn(a.x, a.z, m.y, t.puertas), `${id} ${p.sala} ${i}`).toBe(p);
+      });
+    }
+  });
+
+  it("su mirador deja ver sus árboles enteros: más lejos cuanto más alto, y mirando a su mitad", () => {
+    const ALTOS: Readonly<Record<string, number>> = { "SAB-003": 180, "SAB-004": 52, "SAB-005": 45 };
+    for (const { id } of TRES) {
+      const e = enSitio(id);
+      const d = Math.hypot(e.mirador.x - e.sitio.x, e.mirador.z - e.sitio.z);
+      // Its top within the view: the camera's upper edge, its pitch and half its 50° of view (Paseo).
+      expect(Math.atan2(ALTOS[id]!, d), id).toBeLessThan((e.mirador.pitch ?? 0.22) + 0.45);
     }
   });
 });

@@ -78,7 +78,9 @@ def arbol_vivo(m, cual, copas, *a, **k):
         if p < 0.45 and R > 5:  # the crown proper, not the low tufts
             c, R, p = _libre((c[0], c[1], c[2] + dz), R * kr, plano), R * kr, plano
         nuevas.append((c, R, p))
-    return _arbol_vivo(m, cual, nuevas, *a, **k)
+    b = len(m.f)
+    _arbol_vivo(m, cual, nuevas, *a, **k)
+    m.arbol = (b, len(m.f))  # the living tree's own faces: exportar gives them a node apart
 
 
 ci.arbol_vivo = arbol_vivo
@@ -1290,11 +1292,14 @@ def exportar(carpeta):
     if choques(mallas.values(), SENDAS_NUEVAS):
         sys.exit("SAB-002: hay choques; no se exporta")
     for L in range(3):
-        # Each group in up to three nodes, for sab002_juego.py: what is built, «*mueble» its furniture (of a closed room, only
+        # Each group in up to four nodes, for sab002_juego.py: what is built, «*arbol» its living tree, «*mueble» its furniture (of a closed room, only
         # inside it) and «*fuera» what is drawn only from outside.
         nodos = []
         for g, m in mallas.items():
-            nodos.append((f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: i < muebles[g]))))
+            a0, a1 = getattr(m, "arbol", (0, 0))
+            nodos.append((f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: i < muebles[g] and not a0 <= i < a1))))
+            if a1:
+                nodos.append((f"SAB-002 | {g}*arbol | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: a0 <= i < a1))))
             if muebles[g] < len(m.f):
                 nodos.append((f"SAB-002 | {g}*mueble | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: i >= muebles[g]))))
         for g, ks in (("izquierda", ("quimica", "biologia")), ("derecha", ("fisica",)), ("biblioteca", ("biblioteca",))):

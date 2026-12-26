@@ -42,7 +42,7 @@ PLANTAS = ARBOL - {"glicina"}
 # Las cubiertas de cada sala (su alto: lo más alto de ellas sobre el suelo de la sala).
 CUBIERTA = {"vidrio", "tela", "metal"}
 # Lo construido que lleva la escena de cada sala: el de su propio grupo hasta ALCANCE m de su eje (su terraza entera; en el
-# observatorio, también el telescopio), y el árbol vivo que la cruza, de cualquier grupo, hasta ARBOL_R m y ARBOL_H m por
+# observatorio, también el telescopio), y el árbol vivo que la cruza (nodos «*arbol»), de cualquier grupo, hasta ARBOL_R m y ARBOL_H m por
 # encima (sus hojas, HOJAS_R y HOJAS_H). Lo que cruza el borde se corta limpio por él (recortar): a triángulos enteros, los troncos acababan en astillas,
 # el piso en dientes de sierra, y asomaban trozos sueltos de las terrazas vecinas.
 GRUPO_DE = {"quimica": "izquierda", "biologia": "izquierda", "fisica": "derecha", "biblioteca": "biblioteca", "observatorio": "observatorio"}
@@ -337,15 +337,18 @@ def de_la_sala(g, mat, datos, sala, alto, nivel=0):
             return None
         I = I[en_sala(c, sala, ALCANCE[sid] - dentro, -0.1, alto[sid] + 0.5)]
         return (P, N, UV, C, I) if len(I) else None
-    arbol = mat in ARBOL
+    arbol = parte == "arbol"  # the living tree itself, not the ivy and the planters of other decks
     if not arbol and g != GRUPO_DE[sid]:
         return None
     R, techo = (ARBOL_R, z + alto[sid] + ARBOL_H) if arbol else (ALCANCE[sid], z + alto[sid] + 1.5)
     # Leaves whole (cards: cut, they would show a straight edge); the rest, cut.
     radio = np.hypot(c[:, 0] - bx, -c[:, 2] - by)
-    hojas = arbol and mat != "corteza"
+    hojas = mat in ARBOL - {"corteza", "musgo"}
     if nivel and not hojas:
         return None
+    if hojas and not arbol:
+        I = I[(radio < R) & (c[:, 1] > z - BAJO_SUELO) & (c[:, 1] < techo)] if not nivel else I[:0]
+        return (P, N, UV, C, I) if len(I) else None
     if hojas:
         lejos = radio >= ALCANCE[sid]
         I = I[(lejos if nivel else ~lejos) & (radio < HOJAS_R) & (c[:, 1] > z - BAJO_SUELO) & (c[:, 1] < z + alto[sid] + HOJAS_H)]

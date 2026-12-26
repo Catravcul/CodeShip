@@ -564,6 +564,10 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
   - Nevaeh: `eyeScale` 1,62 y el hueco del ojo más ancho que alto (1,80 por 1,42), con el iris más pequeño para que se vea el blanco; `faceX` afila la mandíbula. Las rastas de delante salen de una raya al medio, corren por la frente y vuelven al moño.
   - Doménica: labios más altos, no más anchos, con las comisuras menos caídas; mechones que salen de la raya y cubren las esquinas de la frente.
   - `jawFade=(z alto, z bajo)`: dónde pasa `faceX` de la cara al cuello. Con el paso corto de siempre, una mandíbula muy fina dejaba un escalón en el cuello.
+- **Sexta ronda, mismo día** (Berón: el párpado que resalta es el alto; Kushal es introspectivo y mira hacia abajo; Nevaeh tiene más frente y el iris más pequeño, sin agrandar más los ojos):
+  - `ojera` en `molde`: rellena el hueco bajo el ojo, que hacía resaltar el párpado bajo (`sin_ojera`).
+  - `pestanas(..., pliegue=)`: la línea fina del pliegue sobre el párpado alto. Kushal lleva también línea de pestañas.
+  - Kushal: `gazeUp=-17` y el párpado alto casi cerrado; `lidDeep` evita que el globo asome. Nevaeh: `irisDeg` 28 (antes 38) y el nacimiento del pelo unos 2 cm más arriba.
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 

@@ -183,7 +183,7 @@ def vestir(body, eyes, P, C):
     partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
     partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0044, .010, .60, sobre=True)
+    pestanas(M, C, eyes, .0040, .012, .55, sobre=True, pliegue=.0090)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
 
     c, W = C.co, C.W
@@ -406,7 +406,7 @@ def rastas(partes, C, oro):
         h = C.cabeza.ray_cast(Vector(cen + d * .4), Vector(-d), .5)[0]
         return (np.array(h) if h is not None else cen + d * .1) + d * sale
     # rows from the hairline to the bun, lying on the skull
-    linea_pelo = [(0.0, 1.726), (.12, 1.719), (.30, 1.716), (.52, 1.706), (.70, 1.690), (.86, 1.670), (1.00, 1.655), (1.15, 1.640), (1.35, 1.650), (1.65, 1.650), (1.95, 1.600), (2.3, 1.585), (3.1416, 1.578)]
+    linea_pelo = [(0.0, 1.745), (.12, 1.738), (.30, 1.734), (.52, 1.722), (.70, 1.702), (.86, 1.676), (1.00, 1.655), (1.15, 1.640), (1.35, 1.650), (1.65, 1.650), (1.95, 1.600), (2.3, 1.585), (3.1416, 1.578)]
     db = np.array([0, .82, .57])
     B = craneo(db, -.004)
     n = 40

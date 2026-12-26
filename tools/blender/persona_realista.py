@@ -490,13 +490,18 @@ def sculpt(body, eyes, P):
         me.update()
     if P.get("busto"):
         # a fuller bust, set higher: each breast swells forwards about its own middle (the blouse is made over it)
-        #   busto  (how far out, the height of its middle[, its half width and half height])
+        #   busto  (how far out, the height of its middle[, its half width and half height[, how far each moves towards
+        #          the other and how far from the middle its own middle stays]])
         c = tuple(P["busto"])
-        out_, z0_, rx_, rz_ = c + (0.045, 0.042)[len(c) - 2:]
+        out_, z0_, rx_, rz_, jun_, x0_ = c + (0.045, 0.042, 0.0, 0.080)[len(c) - 2:]
         co = np.array([tuple(v.co) for v in me.vertices])
         W = vgroup_weights(body)
         arm_ = sum(W[f"{j}{q}"] for q in ("Left", "Right") for j in ("Shoulder", "Forearm", "Hand"))
-        g = np.exp(-(((np.abs(co[:, 0]) - 0.080) / rx_) ** 2 + ((co[:, 2] - z0_) / rz_) ** 2) ** 1.5) * smoothstep_np(-0.050, -0.090, co[:, 1]) * np.clip(1 - arm_ * 2, 0, 1)
+        pecho_ = smoothstep_np(-0.050, -0.090, co[:, 1]) * np.clip(1 - arm_ * 2, 0, 1)
+        if jun_:                                         # (they look ahead, not aside: each whole breast goes inwards)
+            gj = np.exp(-((np.abs(co[:, 0]) - 0.082) / 0.060) ** 2 - ((co[:, 2] - 1.296) / 0.060) ** 2) * pecho_
+            co[:, 0] -= np.sign(co[:, 0]) * np.minimum(jun_ * gj, 0.8 * np.abs(co[:, 0]))
+        g = np.exp(-(((np.abs(co[:, 0]) - x0_) / rx_) ** 2 + ((co[:, 2] - z0_) / rz_) ** 2) ** 1.5) * pecho_
         co[:, 1] -= out_ * g
         co[:, 2] += 0.15 * out_ * g
         me.vertices.foreach_set("co", co.ravel())
@@ -5983,7 +5988,7 @@ PERSONAS = {
     # (clothes, hair and shoes in lamina_nevaeh.py)
     "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
                    talle=dict(brazo=(0.148, 1.0, 0.05), cabeza=(0.86, 1.490),
-                              alto=[(0, 0), (.80, .82), (.95, 1.0), (1.0, 1.055), (1.082, 1.150), (1.225, 1.275), (1.34, 1.35), (1.42, 1.42), (2, 2)],
+                              alto=[(0, 0), (.80, .82), (.95, 1.0), (1.0, 1.055), (1.082, 1.150), (1.225, 1.275), (1.34, 1.356), (1.42, 1.431), (1.47, 1.475), (1.50, 1.50), (2, 2)],
                               ancho=[(0, .78, .84, .004), (.30, .78, .84, .004), (.42, .88, .90, .006), (.62, .78, .84, .006), (.80, .80, .86, .012), (.90, .865, .87, .016), (.975, .88, .90, .020), (1.02, .90, .90, .016), (1.05, .83, .84, .006), (1.12, .76, .76, -.004),
                                      (1.19, .70, .80, -.006), (1.26, .85, .92, -.006), (1.32, .88, .95, -.006), (1.42, .72, .84, 0), (1.46, .68, .80, 0), (1.49, .66, .76, 0), (1.53, .68, .78, 0), (1.62, .84, .85, 0)],
                               piernas=[(0, .012), (.40, .014), (.70, .010), (.88, 0), (2, 0)]),
@@ -5991,7 +5996,7 @@ PERSONAS = {
                               perfil=[(1.735, 1.735, -.1360), (1.712, 1.712, -.1435), (1.688, 1.688, -.1450), (1.665, 1.665, -.1430), (1.645, 1.643, -.138), (1.630, 1.629, -.146), (1.612, 1.614, -.160), (1.598, 1.597, -.149),
                                       (1.586, 1.587, -.153), (1.570, 1.572, -.147), (1.557, 1.559, -.139), (1.543, 1.546, -.140)],
                               lados=[(.014, 1.531, (0, 0, .003)), (.035, 1.690, (0, -.006, 0)), (.045, 1.605, (0, .004, 0)), (.022, 1.583, (0, .006, 0)), (.022, 1.548, (0, .006, 0)), (.027, 1.583, (.001, .003, .0035))]),
-                   busto=(0.012, 1.318, 0.056, 0.052), armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x3e2114, eyeTex=True, bodyDecimate=0,
+                   busto=(0.012, 1.318, 0.056, 0.052, 0.018, 0.064), armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x3e2114, eyeTex=True, bodyDecimate=0,
                    eyeScale=1.62, eyeBack=0.0088, lidsOver=True, neckSlim=0.28, cuello=(0.040, 0.154, 1.535, 1.440, 6.0, 0.6), lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0100, lipLo=0.0135, lipColor=0x643440, lipAlpha=0.85, irisDeg=28, pupilDeg=12, eyeWhite=(0.86, 0.82, 0.78),
                    browColor=0x0e0c14, browArch=1.45, browPeak=0.95, browY=0.0310, browThick=0.0044, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
                    lashW=0.0040, lashOut=0.70, eyeShadow=0.15, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,

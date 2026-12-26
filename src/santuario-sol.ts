@@ -569,10 +569,15 @@ function frame(now: number): void {
   // Camera.
   const dist = modo === "tierra" ? 4.5 : camDist;
   if (terceraPersona || modo === "tierra") {
-    const fx = -Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
+    const lb = walker.libre(dt, pitch, -1.3, 1.2);
+    const cy = yaw + lb.yaw, cp = pitch + lb.pitch;
+    const fx = -Math.sin(cy) * Math.cos(cp), fy = Math.sin(cp), fz = -Math.cos(cy) * Math.cos(cp);
+    camera.rotation.set(cp, cy, 0);
     camera.position.set(yoMundo.x - fx * dist, Math.max(modo === "tierra" ? 0.4 : -1e9, yoMundo.y - fy * dist + (modo === "tierra" ? 0.5 : 2.2)), yoMundo.z - fz * dist);
-  } else camera.position.copy(yoMundo);
-  camera.rotation.set(pitch, yaw, 0);
+  } else {
+    camera.position.copy(yoMundo);
+    camera.rotation.set(pitch, yaw, 0);
+  }
   Cine.camara(camera, dt);
   if (modo === "fotosfera") region.update(reloj, origen, { x: camera.position.x + origen.x, h: pos.h + camera.position.y, z: camera.position.z + origen.z }, camera.position);
   interior.update(reloj, -dentro.h, camera.position, renderer.getPixelRatio());

@@ -1039,7 +1039,10 @@ export class AcademiaMicro {
       }
     } else if (this.thirdPerson || this.riding) {
       const d = this.camDist;
-      cam.position.set(this.body.x + Math.sin(this.yaw) * d * Math.cos(this.pitch), eye + 0.4 - Math.sin(this.pitch) * d, this.body.z + Math.cos(this.yaw) * d * Math.cos(this.pitch));
+      const lb = walker.libre(dt, this.pitch, -1.3, 1.3);
+      const cy = this.yaw + lb.yaw;
+      const cp = this.pitch + lb.pitch;
+      cam.position.set(this.body.x + Math.sin(cy) * d * Math.cos(cp), eye + 0.4 - Math.sin(cp) * d, this.body.z + Math.cos(cy) * d * Math.cos(cp));
       cam.lookAt(this.body.x, eye - 0.2, this.body.z);
       this.rig.visible = true;
     } else {

@@ -55,7 +55,7 @@ export class TripPreview {
       this.open = false;
       this.onClose?.();
     });
-    // Full screen, its camera joystick turns round the vehicle and «+»/«−» zoom (reglas.md §5.7: never a drag or a pinch).
+    // Full screen, its camera joystick turns round the vehicle and «+»/«−» zoom.
     this.camStick = new CameraStick(this.frame, "trip-look", (yaw, pitch, zoom) => {
       this.orbit(yaw, -pitch);
       if (zoom !== 1) this.zoom(zoom);

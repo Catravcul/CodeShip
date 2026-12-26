@@ -1401,7 +1401,10 @@ export class StationInteriorMode {
       this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
       return;
     }
-    const d3 = new THREE.Vector3(dir.x, dir.y, dir.z);
+    const lb = this.walker.libre(1 / 60, this.pitch);
+    const cy = this.yaw + lb.yaw;
+    const cp = this.pitch + lb.pitch;
+    const d3 = new THREE.Vector3(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
     const cam = new THREE.Vector3();
     // In the hangar she can be seen from further back; in a narrow aisle the camera may not fit behind her.
     const far = this.interior.volumeAt(this.p)?.kind === "hangar" ? 4 : 2.4;

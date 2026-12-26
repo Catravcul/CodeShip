@@ -74,4 +74,4 @@ esa estructura al detalle** antes de poner al animal. Luego:
 - Formas cuadradas vistas desde el cielo y tamaños pequeños: mirar desde arriba en la primera ronda.
 - Puntos de vista demasiado cerca de un animal que ataca: colocarlos con el radio de seguridad de su especie.
 - Varias familias o animales en el mismo sitio: el mapa los separa (corro), pero el hogar debe tener sitio para todos.
-- Una ventana nueva que gira con el dedo rompe la guarda UI-07 si no se apunta en `camera-stick.test.ts` y reglas §5.7.
+- Una escena nueva en tercera persona coloca su cámara con `Walker.libre` (el dedo la gira: reglas §5.7) y se apunta en la guarda UI-07 (`camera-stick.test.ts`); una ventana con mapa 3D que gira con el dedo, también.

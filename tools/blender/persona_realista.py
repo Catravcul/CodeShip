@@ -5672,18 +5672,18 @@ PERSONAS = {
                 dict(path=[(-0.078, -0.054, 1.705), (-0.088, -0.055, 1.633), (-0.084, -0.056, 1.588)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(-0.082, -0.038, 1.705), (-0.092, -0.042, 1.620), (-0.088, -0.046, 1.563)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(-0.084, -0.022, 1.705), (-0.094, -0.023, 1.610), (-0.086, -0.024, 1.543)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, -0.006, 1.705), (-0.094, -0.010, 1.615), (-0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.010, 1.705), (-0.094, 0.009, 1.605), (-0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.026, 1.705), (-0.094, 0.022, 1.613), (-0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(-0.084, 0.042, 1.705), (-0.094, 0.041, 1.603), (-0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.076, -0.006, 1.690), (-0.094, -0.010, 1.615), (-0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.076, 0.010, 1.680), (-0.094, 0.009, 1.605), (-0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.076, 0.026, 1.672), (-0.094, 0.022, 1.613), (-0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(-0.076, 0.042, 1.664), (-0.094, 0.041, 1.603), (-0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.074, -0.070, 1.705), (0.084, -0.074, 1.645), (0.076, -0.078, 1.613)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.078, -0.054, 1.705), (0.088, -0.055, 1.633), (0.084, -0.056, 1.588)], w=0.0190, color=0x121012, taper=True, across=(0.4, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.082, -0.038, 1.705), (0.092, -0.042, 1.620), (0.088, -0.046, 1.563)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.084, -0.022, 1.705), (0.094, -0.023, 1.610), (0.086, -0.024, 1.543)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, -0.006, 1.705), (0.094, -0.010, 1.615), (0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.076, -0.006, 1.690), (0.094, -0.010, 1.615), (0.090, -0.014, 1.553)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.076, 0.010, 1.680), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.076, 0.026, 1.672), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
+                dict(path=[(0.076, 0.042, 1.664), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc08a44, motif=True, tassels=4, tassel=0x8a2430),
                          dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
@@ -6273,7 +6273,7 @@ def make(pid):
                     bottom = hem_ + hs.get("jag", 0.030) * tri * (0.6 + 0.4 * math.sin(7 * th + li)) + hs.get("sideUp", 0.03) * math.sin(th) ** 2
                     edge_ = min(th - th0, 2 * math.pi - th0 - th)             # near the face the hair is shorter and lies closer: no hard front edge
                     bottom += hs.get("frontUp", 0.055) * smoothstep(0.45, 0.0, edge_)
-                    bottom = min(bottom, top_ - 0.030)                          # (never above its own top: it would stand up over the hat)
+                    bottom = min(bottom, top_ - 0.004)                          # (never above its own top: it would stand up over the hat)
                     z_ = top_ + (bottom - top_) * f
                     tuck = 1.0 - hs.get("tuck", 0.10) * smoothstep(1.62, 1.50, z_)
                     o_ = (out_ * min(1.0, f * hs.get("ramp", 3)) + 0.004 * math.sin(th * 9 + li * 2) * f) * (0.35 + 0.65 * smoothstep(0.0, 0.40, edge_))

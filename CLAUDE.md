@@ -1,4 +1,4 @@
-# Codeship
+# CastLove (repositorio Codeship)
 
 Juego Three.js + TypeScript (móvil primero) del mismo mundo que Cold Sanctuary (`videnacry/Cold-Sanctuary`, Unity).
 El diseñador es Berón; escribe en español: responder en español, corto.

@@ -68,8 +68,8 @@ export function girarVista(win: MapWindow, to: Partial<MapView>, ms = 450, hecho
  * EL FOCO DE UN PUNTO DEL MAPA (Berón 2026-12-26: «cuando se hace clic en uno de ellos se realiza un zoom automático al
  * punto del mapa, se ocultan los demás y se muestran diálogos alrededor con los datos del lugar y en el centro los
  * botones de ir y cancelar, si se cancela se hace zoom out y se vuelven a mostrar los demás puntos… este sistema también
- * debería aplicarse en el mapa de fauna»). Una sola pieza para toda ventana de mapa (map-window.ts): el mapamundi de la
- * página de santuarios (start-screen.ts) y la ventana «Fauna» de los escenarios (fauna-window.ts).
+ * debería aplicarse en el mapa de fauna»). Pieza para toda ventana de mapa (map-window.ts): el mapamundi de la
+ * página de santuarios, hasta que su lámina lo cambió por una ficha (start-screen.ts), y la ventana «Fauna» de los escenarios (fauna-window.ts).
  *
  * `abrir` guarda la vista, gira el mapa hasta poner el punto en el centro del lienzo y lo acerca; encima del lienzo pone
  * su capa: los diálogos alrededor (dos arriba, dos abajo) y en el centro, bajo el punto, sus botones. Mientras está

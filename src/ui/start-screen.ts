@@ -6,10 +6,12 @@ import TIERRA from "@modules/levels/data/tierra.json";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow } from "./map-window";
-import { MapFocus, girarVista } from "./map-focus";
-import { MapSelection, nearestPick, orbitProjector, vistaHacia, type MapLimits, type MapPoint, type MapVec } from "./map-window-model";
-import { MARCA, barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
-import { GLIFO_ELEMENTO } from "./iconos-menu";
+import { girarVista } from "./map-focus";
+import { GloboTierra } from "./globo-tierra";
+import { accionesHtml, fichaHtml, marcaDe, type AccionFicha } from "./ficha-santuario";
+import { MapSelection, nearestPick, orbitProjector, vistaHacia, type MapLimits, type MapPoint, type MapVec, type MapView } from "./map-window-model";
+import { MARCA, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
+import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
 import { startFullscreen } from "./pantalla-completa";
 import "./start-screen.css";
 
@@ -47,13 +49,15 @@ const LAND = TIERRA as readonly (readonly number[])[];
 /** The globe's radius in map units; the Sun (geo.r 1,9) and the orbit (1,45) set the zoom. */
 const VIEW_R = 2;
 const RAD = Math.PI / 180;
+/** The radius of a point's emblem, in px. */
+const RADIO = 19;
 /** An escenario's name on the globe: without its brackets («El glaciar», «La órbita»). */
 const corto = (nombre: string) => nombre.replace(/\s*\(.*\)$/, "");
 /** A point at latitude, longitude (degrees) and `r` Earth radii, in the map's axes (y up). */
 const geoXyz = (lat: number, lon: number, r: number) => ({ x: r * Math.cos(lat * RAD) * Math.cos(lon * RAD), y: r * Math.sin(lat * RAD), z: -r * Math.cos(lat * RAD) * Math.sin(lon * RAD) });
 const LIMITS: MapLimits = { turnPerPx: 0.01, minElevation: -1.45, minZoom: 0.6, maxZoom: 4 };
-/** How close the focus comes to a point (Berón 2026-12-26: «zoom automático al punto»). */
-const ZOOM_FOCO = 2.6;
+/** How much closer the map comes to a chosen point (Berón 2026-12-26: «zoom automático al punto»). */
+const ZOOM_FOCO = 1.1;
 
 /** A point of the map: an escenario (as its level allows) or a level with none yet (4, 5), locked. */
 interface Punto {
@@ -68,19 +72,26 @@ interface Punto {
  * §5): la ventana de mapa antes del juego; desde 2026-12-16 su mapa es el MUNDO con un punto por ESCENARIO
  * (levels/data/escenarios.ts): la Tierra girando, cada uno donde está (en ella, bajo ella, sobre ella, y el Sol más allá).
  *
- * Berón 2026-12-26: «en la página de santuarios se retiran los botones de catálogos y partidas (los catálogos salen a la
- * portada principal y las partidas a la página de historia); además retira la lista actual con los sanctuarys, en su lugar
- * deja solo un carrousel horizontal con cada elemento y en el mapa mundi solo se mostrarían los que pertenecen a ese
- * elemento». Abajo, el carrusel de los elementos (levels/data/elementos.ts); en el globo, solo los escenarios del elegido.
- * Tocar uno lo enfoca (map-focus.ts, la pieza que comparte con la ventana «Fauna»): el mapa gira y se acerca hasta él,
- * los demás se ocultan, alrededor salen sus diálogos (dónde, qué es, su santuario, su estado) y en el centro «Ir» y
- * «Cancelar»; «Cancelar» aleja y vuelve a mostrar los del elemento. Los santuarios sin escenario aún (4, 5) se enfocan
- * igual, con «Ir» apagado y su candado. El marco (marca, páginas, ajustes y vuelta) es el de todos los menús (marco.ts).
+ * Berón 2026-12-26: «deja solo un carrousel horizontal con cada elemento y en el mapa mundi solo se mostrarían los que
+ * pertenecen a ese elemento», y su lámina (docs/design/referencias/menus/mapa-del-mundo.jpg; docs/design/portada.md): la
+ * Tierra con la imagen real (globo-tierra.ts) sobre el reino flotante, cada escenario con su emblema y su nombre, y abajo
+ * los elementos (levels/data/elementos.ts). Tocar un escenario gira el mapa hasta él, lo acerca un poco y abre su ficha
+ * (ficha-santuario.ts): a la derecha, unida a él con un hilo dorado; en el móvil, bajo el mapa. «Entrar» empieza (o
+ * sigue la partida guardada de ese santuario) y «Cancelar» vuelve a la vista de antes. Los santuarios sin escenario aún
+ * (4, 5) tienen también su ficha, con «Entrar» apagado y su candado.
  */
 export class StartScreen {
   private readonly win: MapWindow;
   private readonly carrusel: HTMLElement;
-  private readonly foco: MapFocus;
+  private readonly ficha: HTMLElement;
+  private readonly globo: GloboTierra;
+  /** The point whose card is open, and the view to go back to. */
+  private enfocado: string | undefined;
+  /** When a finger opened the card: the click of that same tap falls on what has moved under it (onClick ignores it). */
+  private tocado = -Infinity;
+  private antes: MapView | undefined;
+  /** Where the map is turning to by itself: a card opened meanwhile goes back there, not to halfway. */
+  private yendo: MapView | undefined;
   private choices: readonly LevelChoice[] = [];
   private puntos: readonly Punto[] = [];
   private readonly sel: MapSelection;
@@ -104,30 +115,36 @@ export class StartScreen {
       className: "start-screen",
       label: `${MARCA} · los santuarios en el mapa del mundo`,
       canvasLabel: "El mapa del mundo: los escenarios del elemento elegido, encima, debajo o sobre la Tierra",
-      hint: "Arrastra para girar · toca un escenario",
+      hint: "Arrastra para girar · toca un santuario",
       // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
       view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
       limits: LIMITS,
-      side: `<div class="ss-elementos" role="toolbar" aria-label="Elementos de los santuarios"></div>`,
+      side: `<b class="ss-rotulo">Elementos:</b><button class="ss-paso" data-paso="-1" aria-label="Elemento anterior">${GLIFO.anterior}</button><div class="ss-elementos" role="toolbar" aria-label="Elementos de los santuarios"></div><button class="ss-paso" data-paso="1" aria-label="Elemento siguiente">${GLIFO.siguiente}</button>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
-        if (hit) this.enfocar(hit.id);
+        if (!hit) return;
+        this.tocado = performance.now();
+        this.enfocar(hit.id);
       },
       click: (t) => this.onClick(t),
     });
     // The menus' frame (marco.ts), with the settings under its gear, instead of the map window's own head.
     this.win.el.querySelector(".nav-head")!.remove();
-    this.win.el.insertAdjacentHTML("afterbegin", cabeceraHtml("simulacion"));
-    this.win.el.insertAdjacentHTML("beforeend", barraHtml("simulacion"));
-    this.win.el.querySelector(".nav-canvas")!.insertAdjacentHTML("beforeend", `<div class="ss-titulo"><h1>Simulación</h1><p>Explora, planifica y descubre los santuarios.</p></div>`);
+    this.win.el.insertAdjacentHTML("afterbegin", cabeceraHtml("simulacion", "Santuarios"));
+    this.win.el.querySelector(".nav-canvas")!.insertAdjacentHTML("beforeend", `<div class="ss-titulo"><h1>Mapa del mundo</h1></div>`);
     this.cerrarAjustes = conectarMarco(this.win.el, ir);
     this.carrusel = this.win.el.querySelector(".ss-elementos")!;
-    this.foco = new MapFocus(this.win, {
-      limits: LIMITS,
-      accion: (id, accion) => this.ir(id, accion === "nueva"),
-      cerrado: () => this.win.draw(),
+    this.ficha = document.createElement("section");
+    this.ficha.className = "ss-ficha";
+    this.ficha.hidden = true;
+    this.win.el.querySelector(".nav-body")!.append(this.ficha);
+    this.win.el.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !this.enfocado) return;
+      e.stopPropagation();
+      this.cerrarFicha();
     });
+    this.globo = new GloboTierra(`${import.meta.env.BASE_URL}portada/tierra-nasa.webp`, () => this.win.visible && this.win.draw());
     startFullscreen();
     this.renderPuntos();
     // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level): its element comes first.
@@ -162,13 +179,13 @@ export class StartScreen {
     this.puntos = puntos;
   }
 
-  /** The elements' carousel: one chip each, with its glyph, its name and how many escenarios it has. */
+  /** The elements' carousel: one chip each, with its glyph and its name (on the phone, only the chosen one's). */
   private renderCarrusel(): void {
     this.carrusel.innerHTML = ELEMENTOS.map((e) => {
       const n = this.puntos.filter((p) => p.elemento === e.id && escenario(p.id)).length;
       const on = e.id === this.elemento;
       const cuantos = n ? `${n} ${n === 1 ? "escenario" : "escenarios"}` : "Próximamente";
-      return `<button class="ss-elemento${on ? " on" : ""}" data-elemento="${e.id}" aria-pressed="${on}" aria-label="${esc(`${e.nombre}: ${cuantos}`)}"><i aria-hidden="true">${GLIFO_ELEMENTO[e.id]}</i><b>${esc(e.nombre)}</b><small>${esc(cuantos)}</small></button>`;
+      return `<button class="ss-elemento${on ? " on" : ""}" data-elemento="${e.id}" aria-pressed="${on}" aria-label="${esc(`${e.nombre}: ${cuantos}`)}"><i aria-hidden="true">${GLIFO_ELEMENTO[e.id]}</i><b>${esc(e.nombre)}</b></button>`;
     }).join("");
     this.carrusel.querySelector<HTMLElement>(".ss-elemento.on")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
@@ -189,8 +206,9 @@ export class StartScreen {
     }).reduce((a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }), { x: 0, y: 0, z: 0 });
     // The core (at the Earth's centre) has no direction of its own: the globe's usual face.
     const v = Math.hypot(m.x, m.y, m.z) > 0.3 ? vistaHacia(m, LIMITS) : { yaw: 0.75, elevation: 0.25 };
+    // As close as its farthest point allows: the orbit and the Sun are out of the globe.
     // Seen a little from above, so a point on the equator does not sit on the rim of the orbit.
-    return { yaw: v.yaw, elevation: Math.max(LIMITS.minElevation, Math.min(1.2, v.elevation)), zoom: 1.2 };
+    return { yaw: v.yaw, elevation: Math.max(LIMITS.minElevation, Math.min(1.2, v.elevation)), zoom: 1.96 / Math.max(1, ...ps.map((p) => 0.92 * (escenario(p.id)?.geo ?? this.levelOf(p.id)!.geo).r)) };
   }
 
   /** The map on an element, as picked on the main cover. */
@@ -200,12 +218,12 @@ export class StartScreen {
 
   private elegirElemento(id: string): void {
     if (!ELEMENTOS.some((e) => e.id === id)) return;
-    this.foco.cerrar(false);
+    this.cerrarFicha(false);
     this.elemento = id as Elemento["id"];
     this.sel.keep();
     this.renderCarrusel();
     this.parar?.();
-    this.parar = girarVista(this.win, this.vistaElemento(), 500);
+    this.irA(this.vistaElemento(), 500);
   }
 
   /** What each escenario has of the law and what it lacks (pendientes LS6), once asked for: its data is the whole fauna's. */
@@ -216,18 +234,17 @@ export class StartScreen {
       ([d, { resumenLey }]) => {
         this.ley = new Map(d.LEY_ESCENARIOS.map((x) => [x.escenario, resumenLey(x)]));
         // A point already open gets its lines where it is: its buttons are not touched (one may be under a finger).
-        const lineas = this.visible && this.state.foco ? this.ley.get(this.state.foco) : undefined;
-        const estado = lineas && [...document.querySelectorAll(".mf-capa:not([hidden]) .mf-dialogo")].find((d) => d.querySelector("h3")?.textContent === "Estado");
-        estado?.querySelector("p")?.after(...lineas!.map((t) => Object.assign(document.createElement("p"), { textContent: t })));
+        if (this.enfocado) this.pintarLey(this.enfocado);
       },
       () => undefined,
     );
   }
 
-  /**
-   * Focuses a point (map-focus.ts): the map turns and comes close to it, the others hide, and round it its dialogs:
-   * where it is, what it is, its sanctuary and whether it can be entered; in the middle «Ir» and «Cancelar».
-   */
+  private pintarLey(id: string): void {
+    this.ficha.querySelector(".ss-ley")?.replaceChildren(...(this.ley?.get(id) ?? []).map((t) => Object.assign(document.createElement("p"), { textContent: t })));
+  }
+
+  /** Opens a point's card (ficha-santuario.ts): the map turns to it and comes a little closer; its element's others stay. */
   enfocar(id: string): void {
     const q = this.puntos.find((p) => p.id === id && p.elemento === this.elemento);
     const l = this.levelOf(id);
@@ -236,30 +253,46 @@ export class StartScreen {
     const e = escenario(id);
     const c = this.choices.find((x) => x.id === l.id)!;
     const sigue = c.action === "Continuar" && this.latest?.level === l.number;
-    const estado = q.locked ?? (sigue ? `Sigue tu partida ${this.latest!.id} (día ${this.latest!.boardDay})` : "Se puede entrar ya: una partida nueva");
+    // With a kept game of its sanctuary «Entrar» continues it, and «Nueva» starts a new one there without touching the
+    // kept ones (until 2026-12-26, «Jugar sin partida guardada» in the saved games' panel).
+    const acciones: AccionFicha[] = [
+      { id: "ir", texto: sigue ? "Continuar" : "Entrar", etiqueta: `Entrar: ${e?.nombre ?? l.name}${sigue ? ` (sigue la partida ${this.latest!.id})` : ""}`, apagada: !!q.locked },
+      ...(sigue && !q.locked ? [{ id: "nueva" as const, texto: "Nueva", etiqueta: `Partida nueva en ${e?.nombre ?? l.name}` }] : []),
+      { id: "cancelar", texto: "Cancelar", etiqueta: "Cancelar y volver al mapa" },
+    ];
+    this.antes ??= { ...(this.yendo ?? this.win.view) };
+    this.enfocado = id;
+    this.ficha.setAttribute("aria-label", e ? corto(e.nombre) : l.name);
+    this.ficha.innerHTML =
+      fichaHtml({ id, level: l, escenario: e, nombre: e ? corto(e.nombre) : l.name, candado: q.locked, nota: sigue && !q.locked ? `Sigue tu partida ${this.latest!.id} (día ${this.latest!.boardDay})` : undefined }) + accionesHtml(acciones);
+    this.pintarLey(id);
+    this.ficha.hidden = false;
+    this.ficha.scrollTop = 0;
+    this.win.el.classList.add("ss-con-ficha");
     this.parar?.();
-    this.foco.abrir({
-      id,
-      titulo: e ? corto(e.nombre) : l.name,
-      dir: this.dirDe(id),
-      zoom: ZOOM_FOCO,
-      dialogos: [
-        { titulo: "Dónde", lineas: [e?.donde ?? l.geo.donde] },
-        { titulo: "Qué es", lineas: [e?.desc ?? l.desc] },
-        { titulo: `Santuario ${l.number}`, lineas: [l.name, `Peligro ${l.danger}`, `Forma: ${l.topology}`], pie: l.source },
-        { titulo: "Estado", lineas: [estado, ...(this.ley?.get(id) ?? []), l.reality === "ficcion" ? "Mundo de ficción; lo que se construye en él es real donde las reglas lo piden." : ""].filter(Boolean) },
-      ],
-      // With a kept game of its sanctuary «Ir» continues it, and «Nueva» starts a new one there without touching the
-      // kept ones (until 2026-12-26, «Jugar sin partida guardada» in the saved games' panel).
-      acciones: [
-        { id: "ir", texto: "Ir", etiqueta: `Ir: ${e?.nombre ?? l.name}${sigue ? ` (sigue la partida ${this.latest!.id})` : ""}`, tipo: "ir", ...(q.locked ? { bloqueo: q.locked } : {}) },
-        ...(sigue && !q.locked ? [{ id: "nueva", texto: "Nueva", etiqueta: `Partida nueva en ${e?.nombre ?? l.name}`, tipo: "seguir" as const }] : []),
-        { id: "cancelar", texto: "Cancelar", etiqueta: "Cancelar y volver al mapa", tipo: "cancelar" },
-      ],
-    });
+    this.yendo = undefined;
+    this.parar = girarVista(this.win, { ...vistaHacia(this.dirDe(id), LIMITS), zoom: Math.min(LIMITS.maxZoom, this.antes.zoom * ZOOM_FOCO) }, 550);
+    this.ficha.querySelector<HTMLElement>(".ss-acciones button:not([disabled])")?.focus({ preventScroll: true });
   }
 
-  /** «Ir» on the focused point: its escenario, continuing the newest kept game if it is of that sanctuary; «Nueva», a new one. */
+  private irA(vista: MapView, ms: number): void {
+    this.yendo = vista;
+    this.parar = girarVista(this.win, vista, ms, () => (this.yendo = undefined));
+  }
+
+  /** Closes the card, back to the view before it (turning, unless `animar` is false). */
+  private cerrarFicha(animar = true): void {
+    if (!this.enfocado) return;
+    this.enfocado = undefined;
+    this.ficha.hidden = true;
+    this.win.el.classList.remove("ss-con-ficha");
+    this.parar?.();
+    if (animar) this.irA(this.antes!, 450);
+    else Object.assign(this.win.view, this.antes);
+    this.antes = undefined;
+  }
+
+  /** «Entrar» on the open card: its escenario, continuing the newest kept game if it is of that sanctuary; «Nueva», a new one. */
   private ir(id: string, nueva = false): void {
     const r = this.sel.act(id);
     const level = r.ok ? this.levelOf(r.id) : undefined;
@@ -278,7 +311,7 @@ export class StartScreen {
   /** How the map is seen, what is picked and focused, and where each node is drawn (read by tools/experiencia/inicio.mjs). */
   get state(): { yaw: number; elevation: number; zoom: number; picked: string | undefined; foco: string | undefined; elemento: string; nodes: { id: string; x: number; y: number }[] } {
     const r = this.win.canvas.getBoundingClientRect();
-    return { ...this.win.view, picked: this.sel.picked, foco: this.foco.activo, elemento: this.elemento, nodes: this.screen.map((n) => ({ id: n.id, x: r.left + n.x, y: r.top + n.y })) };
+    return { ...this.win.view, picked: this.sel.picked, foco: this.enfocado, elemento: this.elemento, nodes: this.screen.map((n) => ({ id: n.id, x: r.left + n.x, y: r.top + n.y })) };
   }
 
   /** The element whose points the map shows, and the focused point's (for tools/experiencia: the same as a tap). */
@@ -305,7 +338,7 @@ export class StartScreen {
   /** Hidden, back to the main cover (ui/portada.ts): it can be opened again. */
   hide(): void {
     this.cerrarAjustes();
-    this.foco.cerrar(false);
+    this.cerrarFicha(false);
     this.win.show(false);
     document.body.classList.remove("in-start");
   }
@@ -315,20 +348,139 @@ export class StartScreen {
     window.removeEventListener("resize", this.onResize);
     document.body.classList.remove("in-start");
     this.win.el.remove();
+    this.globo.cerrar();
   }
 
   private onClick(t: HTMLElement): void {
+    if (performance.now() - this.tocado < 350) return;
     const el = t.closest<HTMLElement>("[data-elemento]");
-    if (el) this.elegirElemento(el.dataset.elemento!);
+    if (el) return this.elegirElemento(el.dataset.elemento!);
+    const paso = t.closest<HTMLElement>("[data-paso]");
+    if (paso) {
+      const i = ELEMENTOS.findIndex((e) => e.id === this.elemento);
+      return this.elegirElemento(ELEMENTOS[(i + Number(paso.dataset.paso) + ELEMENTOS.length) % ELEMENTOS.length]!.id);
+    }
+    const b = t.closest<HTMLButtonElement>("[data-mf]");
+    if (!b || b.disabled || !this.enfocado) return;
+    if (b.dataset.mf === "cancelar") this.cerrarFicha();
+    else this.ir(this.enfocado, b.dataset.mf === "nueva");
   }
 
   private draw(g: CanvasRenderingContext2D, w: number, h: number): void {
     this.screen = [];
     const view = this.win.view;
-    const s = ((0.46 * Math.min(w * 1.1, h)) / VIEW_R) * view.zoom;
-    const P = orbitProjector(view, s, w / 2, h * 0.5);
+    // On the phone the title is over the middle of the map: the globe goes under it.
+    const top = w < 700 && !this.enfocado ? 50 : 0;
+    const s = ((0.46 * Math.min(w, h - top)) / VIEW_R) * view.zoom;
+    const P = orbitProjector(view, s, this.medio(w, s), top + (h - top) / 2);
     const R = s;
     const c = P({ x: 0, y: 0, z: 0 });
+    const aire = g.createRadialGradient(c.x, c.y, R * 0.97, c.x, c.y, R * 1.1);
+    aire.addColorStop(0, "#5cc4ffaa");
+    aire.addColorStop(0.35, "#3a9bea44");
+    aire.addColorStop(1, "#3a9bea00");
+    g.fillStyle = aire;
+    g.beginPath();
+    g.arc(c.x, c.y, R * 1.1, 0, Math.PI * 2);
+    g.fill();
+    if (!this.globo.pintar(g, c.x, c.y, R, view)) this.silueta(g, P, c, R);
+    // The parallels and meridians, faint, and the rim.
+    g.strokeStyle = "#7fdcff1c";
+    g.lineWidth = 1;
+    for (let lat = -60; lat <= 60; lat += 30) this.geoLine(g, P, (t) => geoXyz(lat, t * 360 - 180, 1));
+    for (let lon = -180; lon < 180; lon += 30) this.geoLine(g, P, (t) => geoXyz(t * 180 - 90, lon, 1));
+    g.beginPath();
+    g.arc(c.x, c.y, R, 0, Math.PI * 2);
+    g.strokeStyle = "#a5dcff";
+    g.lineWidth = 1.6;
+    g.stroke();
+    // The orbit of the 6 round the Earth, and the launch from the 3 up to it.
+    const a3 = this.levels.find((l) => l.id === "aereo");
+    const a6 = this.levels.find((l) => l.id === "espacio");
+    if (a6) {
+      g.strokeStyle = "#58d6ff55";
+      g.setLineDash([3, 5]);
+      this.geoLine(g, P, (t) => geoXyz(0, t * 360 - 180, a6.geo.r), true);
+      if (a3) {
+        g.strokeStyle = "#ffd27f99";
+        const p = P(geoXyz(a3.geo.lat, a3.geo.lon, a3.geo.r));
+        const q = P(geoXyz(a6.geo.lat, a6.geo.lon, a6.geo.r));
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        g.lineTo(q.x, q.y);
+        g.stroke();
+      }
+      g.setLineDash([]);
+    }
+    // The hint's corner is taken: no text over it.
+    const hint = this.win.el.querySelector(".nav-hint")?.getBoundingClientRect();
+    const box = this.win.canvas.getBoundingClientRect();
+    const taken: Box[] = hint?.width ? [{ l: hint.left - box.left, r: hint.right - box.left, t: hint.top - box.top - 2, b: hint.bottom - box.top }] : [];
+    // Each sanctuary, far ones first; one behind the Earth is dimmed (its number still says it).
+    // Each escenario's point (and the levels with none yet: 4, 5), far ones first.
+    // Only the chosen element's points (Berón 2026-12-26).
+    const nodes = this.puntos
+      .filter((q) => q.elemento === this.elemento)
+      .map((q) => {
+        const e = escenario(q.id);
+        const l = this.levelOf(q.id)!;
+        const geo = e?.geo ?? l.geo;
+        const p = P(geoXyz(geo.lat, geo.lon, geo.r));
+        const hidden = p.depth < 0 && Math.hypot(p.x - c.x, p.y - c.y) < R;
+        return { id: q.id, l, nombre: e ? corto(e.nombre) : l.name.replace(/^Santuario /, ""), r: geo.r, c: this.choices.find((x) => x.id === l.id)!, p: { ...p, gy: p.y }, hidden };
+      })
+      .sort((a, b) => a.p.depth - b.p.depth);
+    // The escenarios of one sanctuary sit close (the ship under the trench floor, the kingdom over the island): pushed
+    // apart on the screen to be tapped, each with a thin line to where it really is.
+    const real = new Map(nodes.map((n) => [n.id, { x: n.p.x, y: n.p.y }]));
+    const visibles = nodes.filter((n) => !n.hidden);
+    for (let it = 0; it < 12; it++)
+      for (let i = 0; i < visibles.length; i++)
+        for (let j = i + 1; j < visibles.length; j++) {
+          const A = visibles[i]!.p;
+          const B = visibles[j]!.p;
+          const dx = B.x - A.x || 0.5 - (i % 2);
+          const dy = B.y - A.y || 0.5;
+          const d = Math.hypot(dx, dy);
+          const min = 48;
+          if (d >= min) continue;
+          const k = (min - d) / 2 / d;
+          visibles[i]!.p = { ...A, x: A.x - dx * k, y: A.y - dy * k };
+          visibles[j]!.p = { ...B, x: B.x + dx * k, y: B.y + dy * k };
+        }
+    g.strokeStyle = "#e6f6ff66";
+    g.lineWidth = 1;
+    for (const n of visibles) {
+      const q = real.get(n.id)!;
+      if (Math.hypot(q.x - n.p.x, q.y - n.p.y) < 2) continue;
+      g.beginPath();
+      g.moveTo(q.x, q.y);
+      g.lineTo(n.p.x, n.p.y);
+      g.stroke();
+      g.beginPath();
+      g.arc(q.x, q.y, 2, 0, Math.PI * 2);
+      g.fillStyle = "#e6f6ff99";
+      g.fill();
+    }
+    this.hilo(g, nodes.find((n) => n.id === this.enfocado)?.p, box);
+    for (const n of nodes) {
+      g.globalAlpha = n.hidden ? 0.45 : 1;
+      if (n.id === "fotosfera") this.drawSun(g, n.p);
+      this.drawNode(g, n.id, n.l, n.c.locked, n.c.selectable, n.p, n.id === this.sel.picked);
+      g.globalAlpha = 1;
+    }
+    this.drawLabels(g, nodes.filter((n) => !n.hidden), taken);
+  }
+
+
+  /** The middle of the map: of what the card leaves free, when it would cover the globe. */
+  private medio(w: number, R: number): number {
+    const libre = this.enfocado ? this.ficha.getBoundingClientRect().left - this.win.canvas.getBoundingClientRect().left : 0;
+    return libre > 100 && w / 2 + R > libre ? libre / 2 : w / 2;
+  }
+
+  /** The Earth as flat shapes, until its picture is here (or for good, without WebGL). */
+  private silueta(g: CanvasRenderingContext2D, P: (p: MapVec) => MapPoint, c: MapPoint, R: number): void {
     // The sea: the globe's disc, see-through enough to show the sanctuaries under the ground (the 4 and the core).
     const sea = g.createRadialGradient(c.x - R * 0.35, c.y - R * 0.35, R * 0.1, c.x, c.y, R);
     sea.addColorStop(0, "#1d5a7acc");
@@ -361,93 +513,7 @@ export class StartScreen {
       g.fill();
       g.stroke();
     }
-    // The parallels and meridians, faint, and the rim.
-    g.strokeStyle = "#7fdcff22";
-    g.lineWidth = 1;
-    for (let lat = -60; lat <= 60; lat += 30) this.geoLine(g, P, (t) => geoXyz(lat, t * 360 - 180, 1));
-    for (let lon = -180; lon < 180; lon += 30) this.geoLine(g, P, (t) => geoXyz(t * 180 - 90, lon, 1));
-    g.beginPath();
-    g.arc(c.x, c.y, R, 0, Math.PI * 2);
-    g.strokeStyle = "#7fdcff66";
-    g.stroke();
-    // The orbit of the 6 round the Earth, and the launch from the 3 up to it.
-    const a3 = this.levels.find((l) => l.id === "aereo");
-    const a6 = this.levels.find((l) => l.id === "espacio");
-    if (a6) {
-      g.strokeStyle = "#58d6ff55";
-      g.setLineDash([3, 5]);
-      this.geoLine(g, P, (t) => geoXyz(0, t * 360 - 180, a6.geo.r), true);
-      if (a3) {
-        g.strokeStyle = "#ffd27f99";
-        const p = P(geoXyz(a3.geo.lat, a3.geo.lon, a3.geo.r));
-        const q = P(geoXyz(a6.geo.lat, a6.geo.lon, a6.geo.r));
-        g.beginPath();
-        g.moveTo(p.x, p.y);
-        g.lineTo(q.x, q.y);
-        g.stroke();
-      }
-      g.setLineDash([]);
-    }
-    // The hint's corner is taken: no text over it.
-    const hint = this.win.el.querySelector(".nav-hint")?.getBoundingClientRect();
-    const box = this.win.canvas.getBoundingClientRect();
-    const taken: Box[] = hint?.width ? [{ l: hint.left - box.left, r: hint.right - box.left, t: hint.top - box.top - 2, b: hint.bottom - box.top }] : [];
-    // Each sanctuary, far ones first; one behind the Earth is dimmed (its number still says it).
-    // Each escenario's point (and the levels with none yet: 4, 5), far ones first.
-    // Only the chosen element's points (Berón 2026-12-26), and while one is focused, only it (map-focus.ts).
-    const foco = this.foco.activo;
-    const nodes = this.puntos
-      .filter((q) => q.elemento === this.elemento && (!foco || q.id === foco))
-      .map((q) => {
-        const e = escenario(q.id);
-        const l = this.levelOf(q.id)!;
-        const geo = e?.geo ?? l.geo;
-        const p = P(geoXyz(geo.lat, geo.lon, geo.r));
-        const hidden = p.depth < 0 && Math.hypot(p.x - c.x, p.y - c.y) < R;
-        return { id: q.id, l, nombre: e ? corto(e.nombre) : l.name.replace(/^Santuario /, ""), r: geo.r, c: this.choices.find((x) => x.id === l.id)!, p: { ...p, gy: p.y }, hidden };
-      })
-      .sort((a, b) => a.p.depth - b.p.depth);
-    // The escenarios of one sanctuary sit close (the ship under the trench floor, the kingdom over the island): pushed
-    // apart on the screen to be tapped, each with a thin line to where it really is.
-    const real = new Map(nodes.map((n) => [n.id, { x: n.p.x, y: n.p.y }]));
-    const visibles = nodes.filter((n) => !n.hidden);
-    for (let it = 0; it < 12; it++)
-      for (let i = 0; i < visibles.length; i++)
-        for (let j = i + 1; j < visibles.length; j++) {
-          const A = visibles[i]!.p;
-          const B = visibles[j]!.p;
-          const dx = B.x - A.x || 0.5 - (i % 2);
-          const dy = B.y - A.y || 0.5;
-          const d = Math.hypot(dx, dy);
-          const min = 30;
-          if (d >= min) continue;
-          const k = (min - d) / 2 / d;
-          visibles[i]!.p = { ...A, x: A.x - dx * k, y: A.y - dy * k };
-          visibles[j]!.p = { ...B, x: B.x + dx * k, y: B.y + dy * k };
-        }
-    g.strokeStyle = "#e6f6ff66";
-    g.lineWidth = 1;
-    for (const n of visibles) {
-      const q = real.get(n.id)!;
-      if (Math.hypot(q.x - n.p.x, q.y - n.p.y) < 2) continue;
-      g.beginPath();
-      g.moveTo(q.x, q.y);
-      g.lineTo(n.p.x, n.p.y);
-      g.stroke();
-      g.beginPath();
-      g.arc(q.x, q.y, 2, 0, Math.PI * 2);
-      g.fillStyle = "#e6f6ff99";
-      g.fill();
-    }
-    for (const n of nodes) {
-      g.globalAlpha = n.hidden || n.r < 1 ? 0.6 : 1;
-      if (n.id === "fotosfera") this.drawSun(g, n.p);
-      this.drawNode(g, n.id, n.l, n.c.locked, n.c.selectable, n.p, n.id === this.sel.picked);
-      g.globalAlpha = 1;
-    }
-    if (!foco) this.drawLabels(g, nodes.filter((n) => !n.hidden), taken);
   }
-
 
   private geoLine(g: CanvasRenderingContext2D, P: (p: { x: number; y: number; z: number }) => MapPoint, at: (t: number) => { x: number; y: number; z: number }, all = false): void {
     g.beginPath();
@@ -476,80 +542,85 @@ export class StartScreen {
     g.fill();
   }
 
-  private drawNode(g: CanvasRenderingContext2D, id: string, l: Level, locked: string | undefined, selectable: boolean, p: MapPoint, picked: boolean): void {
-    const r = l.state === "jugable" ? 11 : 9;
-    const fill = l.state === "jugable" ? "#58d6ff" : l.state === "en-construccion" ? "#ffd27f" : "#5d6b73";
+  /** The gold thread from the open point to its card, when the card is beside the map. */
+  private hilo(g: CanvasRenderingContext2D, p: MapPoint | undefined, box: DOMRect): void {
+    const f = this.ficha.getBoundingClientRect();
+    if (!p || !f.width || f.left <= box.left + p.x + 30 || f.top >= box.bottom) return;
     g.beginPath();
-    if (id === "espacio") {
-      // Space: a ring for the orbit round its node.
-      g.ellipse(p.x, p.y, r + 7, (r + 7) * 0.4, -0.3, 0, Math.PI * 2);
-      g.strokeStyle = "#58d6ff88";
-      g.stroke();
+    g.moveTo(p.x, p.y);
+    g.lineTo(f.left - box.left, f.top - box.top + Math.min(110, f.height / 2));
+    g.strokeStyle = "#ffd884";
+    g.lineWidth = 2;
+    g.shadowColor = "#e9b14f";
+    g.shadowBlur = 8;
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+
+  /** A point: its emblem in its ring; the picked one, in gold light. */
+  private drawNode(g: CanvasRenderingContext2D, id: string, l: Level, locked: string | undefined, selectable: boolean, p: MapPoint, picked: boolean): void {
+    const m = marcaDe(id, l.id, () => this.win.visible && this.win.draw());
+    const r = RADIO;
+    if (picked) {
+      const luz = g.createRadialGradient(p.x, p.y, r, p.x, p.y, r * 2.1);
+      luz.addColorStop(0, "#ffd884cc");
+      luz.addColorStop(1, "#ffb02a00");
+      g.fillStyle = luz;
       g.beginPath();
+      g.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2);
+      g.fill();
     }
+    g.beginPath();
     g.arc(p.x, p.y, r, 0, Math.PI * 2);
-    g.fillStyle = fill;
+    g.fillStyle = "#07202ef2";
     g.fill();
+    g.strokeStyle = picked ? "#ffe2a0" : m.color;
+    g.lineWidth = picked ? 3 : 2.2;
+    // Being built: a dashed ring; later: struck through (shape, not only colour: reglas.md §5.6).
+    if (locked) g.setLineDash([4, 4]);
+    g.stroke();
+    g.setLineDash([]);
+    if (m.img) g.drawImage(m.img, p.x - 13, p.y - 13, 26, 26);
     if (!selectable) {
-      // Later: a struck-through ring (shape, not only colour: reglas.md §5.6).
       g.strokeStyle = "#c9d4da";
-      g.lineWidth = 1.5;
+      g.lineWidth = 2;
       g.beginPath();
       g.moveTo(p.x - r * 0.7, p.y + r * 0.7);
       g.lineTo(p.x + r * 0.7, p.y - r * 0.7);
       g.stroke();
-    } else if (locked) {
-      // Being built: a dashed ring.
-      g.setLineDash([3, 3]);
-      g.strokeStyle = "#ffd27f";
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
-      g.stroke();
-      g.setLineDash([]);
     }
-    if (picked) {
-      g.beginPath();
-      g.arc(p.x, p.y, r + 7, 0, Math.PI * 2);
-      g.strokeStyle = "#ffd23f";
-      g.lineWidth = 2;
-      g.stroke();
-    }
-    g.fillStyle = "#001018";
-    g.font = "bold 11px ui-monospace, Menlo, monospace";
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(String(l.number), p.x, p.y + 0.5);
-    g.textAlign = "left";
-    g.textBaseline = "alphabetic";
     this.screen.push({ id, x: p.x, y: p.y });
   }
 
   /**
-   * The names beside the nodes: the picked one first, then the playable one, then the nearest; a name that would
-   * cover one already written, or the hint, is left out (its node's number and its card still say it).
+   * The names beside the points, each on its plate: the picked one first, then the playable ones, then the nearest. At
+   * the right or, if it does not fit there, at the left, under or over; one that would cover another name, a point or the hint is left out.
    */
   private drawLabels(g: CanvasRenderingContext2D, nodes: readonly { id: string; l: Level; nombre: string; c: LevelChoice; p: MapPoint }[], taken: Box[]): void {
     const rank = (n: { id: string; l: Level }) => (n.id === this.sel.picked ? 2 : n.l.state === "jugable" ? 1 : 0);
+    const w = this.win.canvas.clientWidth;
+    const puntos = nodes.map((n) => ({ id: n.id, l: n.p.x - RADIO, r: n.p.x + RADIO, t: n.p.y - RADIO, b: n.p.y + RADIO }));
     g.textBaseline = "middle";
     g.textAlign = "left";
+    g.font = '600 17px "Crimson Pro", Georgia, serif';
     for (const n of [...nodes].sort((a, b) => rank(b) - rank(a) || b.p.depth - a.p.depth)) {
       const picked = n.id === this.sel.picked;
-      const r = n.l.state === "jugable" ? 11 : 9;
-      const text = n.nombre;
-      g.font = `${picked ? "700 " : ""}12px system-ui, sans-serif`;
-      const wText = g.measureText(text).width;
-      // On its left if it would go past the canvas' right edge.
-      const izq = n.p.x + r + 8 + wText > this.win.canvas.clientWidth - 4;
-      const x = izq ? n.p.x - r - 8 - wText : n.p.x + r + 8;
-      const box = { l: x - 2, r: x + wText + 2, t: n.p.y - 8, b: n.p.y + 8 };
-      if (taken.some((o) => overlaps(box, o))) continue;
-      taken.push(box);
-      g.lineWidth = 3;
-      g.strokeStyle = "#02060acc";
-      g.strokeText(text, x, n.p.y);
-      g.fillStyle = picked ? "#ffd23f" : n.c.selectable ? "#e6f6ff" : "#9fb3bd";
-      g.fillText(text, x, n.p.y);
+      const ancho = g.measureText(n.nombre).width + 22;
+      const enMedio = Math.max(4, Math.min(w - 4 - ancho, n.p.x - ancho / 2));
+      const cabe = ([[n.p.x + RADIO + 5, 0], [n.p.x - RADIO - 5 - ancho, 0], [enMedio, RADIO + 20], [enMedio, -RADIO - 20]] as const)
+        .map(([x, dy]) => ({ l: x, r: x + ancho, t: n.p.y + dy - 15, b: n.p.y + dy + 15 }))
+        .find((b) => b.l >= 2 && b.r <= w - 2 && !taken.some((o) => overlaps(b, o)) && !puntos.some((o) => o.id !== n.id && overlaps(b, o)));
+      if (!cabe) continue;
+      taken.push(cabe);
+      g.beginPath();
+      g.roundRect(cabe.l, cabe.t, ancho, 30, 7);
+      g.fillStyle = "#06151ee0";
+      g.fill();
+      g.strokeStyle = picked ? "#ffd884" : "#b98f4a77";
+      g.lineWidth = 1;
+      g.stroke();
+      g.fillStyle = picked ? "#ffe9b8" : n.c.selectable ? "#f3e9d2" : "#b4bcb6";
+      g.fillText(n.nombre, cabe.l + 11, cabe.t + 16);
     }
     g.textBaseline = "alphabetic";
   }

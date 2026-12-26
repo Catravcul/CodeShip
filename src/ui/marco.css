@@ -14,7 +14,7 @@
 .mc-marca { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-right: auto; }
 .mc-marca svg { width: 46px; height: 46px; color: var(--mc-oro-claro); }
 .mc-marca b { font-size: 26px; font-weight: 500; color: var(--mc-oro-claro); }
-.mc-nav { display: none; }
+.mc-nav, .mc-rotulo { display: none; }
 .mc-mandos { display: flex; gap: 8px; }
 .mc-redondo { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; color: var(--mc-oro-claro) !important; background: #0a1a22; border: 1.5px solid var(--mc-linea); border-radius: 50%; cursor: pointer; }
 .mc-redondo svg { width: 22px; height: 22px; }
@@ -57,6 +57,7 @@
   .mc-marca { margin-right: 0; padding-right: clamp(12px, 2.4vw, 36px); border-right: 1px solid #b98f4a66; }
   .mc-marca svg { width: 56px; height: 56px; }
   .mc-marca b { font-size: 34px; }
+  .mc-rotulo { display: block; margin-right: auto; font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; }
   .mc-nav { display: flex; align-items: stretch; align-self: stretch; gap: clamp(6px, 1vw, 16px); margin-right: auto; }
   .mc-nav a { position: relative; display: inline-flex; align-items: center; padding: 0 8px; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; }
   .mc-nav a:hover { color: #fff; }

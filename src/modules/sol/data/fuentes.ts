@@ -25,8 +25,8 @@ export const FUENTE = {
   bucles: "Reale 2014, «Coronal Loops: Observations and Modeling of Confined Plasma», Living Rev. Solar Phys. 11, 4: bucles de región activa de 10 000–100 000 km, de 1 a 3 MK",
   lluvia: "Antolin & Rouppe van der Voort 2012, ApJ 745, 152 (arXiv:1112.0656): gotas de lluvia coronal de ~310 km de ancho y ~710 km de largo, < 7 000 K, caen a ~70 km/s",
   color: "Scientific American, «What color is the Sun?»: blanco visto desde el espacio; el aire lo amarillea y al atardecer lo enrojece, https://www.scientificamerican.com/article/what-color-is-the-sun",
-  codeship: "Codeship, D167 (Berón 2026-12-15), docs/plan-2026-12-15.md",
-  mision: "Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md",
+  codeship: "CastLove, D167 (Berón 2026-12-15), docs/plan-2026-12-15.md",
+  mision: "CastLove, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md",
 } as const;
 
 /** Un dato con su etiqueta y su fuente. */

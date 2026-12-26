@@ -2,9 +2,9 @@
 // simulaciones, historia y guerras»; docs/design/portada.md), on an iPhone 13 with taps. Every load opens the main
 // cover (src/ui/portada.ts); «Simulación» opens the sanctuaries' page (src/ui/start-screen.ts): the world map with
 // only the points of the element picked in the horizontal carousel (tierra, agua, aire, fuego, núcleo, espacio, sol).
-// A tap on a point zooms onto it, hides the rest and shows its dialogs around it with «Ir» and «Cancelar» in the
-// centre (src/ui/map-focus.ts, shared with the savanna's fauna map); «Cancelar» zooms back out. A finger turns the
-// map, a pinch zooms. With a kept game, the focus's «Ir» continues it and «Nueva» starts over (the saved games
+// A tap on a point turns the map to it, comes a little closer and opens its card with «Entrar» and «Cancelar»
+// (src/ui/ficha-santuario.ts); «Cancelar» goes back to the view before. A finger turns the
+// map, a pinch zooms. With a kept game, the card's «Continuar» continues it and «Nueva» starts over (the saved games
 // themselves are in Historia: PX-50). Captures in docs/screenshots/inicio-<pantalla>-movil.png.
 import { mkdirSync } from "node:fs";
 
@@ -41,9 +41,10 @@ const start = (p) =>
       ...s,
       canvas: { w: Math.round(c.width), h: Math.round(c.height), bottom: Math.round(c.bottom) },
       chips: [...w.querySelectorAll(".ss-elemento")].map((b) => ({ id: b.dataset.elemento, on: b.getAttribute("aria-pressed") === "true", texto: b.textContent.replace(/\s+/g, " ").trim(), ...box(b) })),
-      dialogos: [...w.querySelectorAll(".mf-capa .mf-dialogo")].length,
-      botones: [...w.querySelectorAll(".mf-capa [data-mf]")].map((b) => ({ id: b.dataset.mf, off: b.disabled, ...box(b) })),
-      bloqueo: w.querySelector(".mf-capa .mf-bloqueo")?.textContent.trim() ?? "",
+      ficha: w.querySelector(".ss-ficha:not([hidden]) h2")?.textContent.trim() ?? "",
+      datos: w.querySelectorAll(".ss-ficha:not([hidden]) .ss-datos li").length,
+      botones: [...w.querySelectorAll(".ss-ficha:not([hidden]) [data-mf]")].map((b) => ({ id: b.dataset.mf, off: b.disabled, ...box(b) })),
+      bloqueo: w.querySelector(".ss-ficha:not([hidden]) .ss-candado")?.textContent.trim() ?? "",
       tools: [...w.querySelectorAll(".nav-tools button")].map((b) => ({ label: b.getAttribute("aria-label") ?? b.textContent, ...box(b) })),
       viejos: w.querySelectorAll(".mw-row, .ss-partidas, .ss-saves .ss-save").length,
     };
@@ -153,20 +154,22 @@ export async function inicio(j) {
   const s4 = await start(p);
   j.check("pellizcar hacia dentro lo aleja", s4.zoom < s3.zoom, `${s3.zoom} → ${s4.zoom}`);
 
-  // 4. A tap on a point: zoom onto it, the rest hidden, dialogs around and «Ir»/«Cancelar» in the centre.
-  await j.tap('.start-screen .ss-elemento[data-elemento="espacio"]', "Elemento: espacio");
+  // 4. A tap on a point: the map turns to it and its card opens, with «Entrar» and «Cancelar».
+  await j.tap('.start-screen .ss-elemento[data-elemento="tierra"]', "Elemento: tierra");
   await p.waitForTimeout(900);
   const s5 = await start(p);
-  await tapNode(p, s5, "espacio");
+  await tapNode(p, s5, "sabana");
   const f1 = await start(p);
-  const centro = f1.nodes[0] && { dx: Math.abs(f1.nodes[0].x - (canvas.x + canvas.width / 2)), dy: Math.abs(f1.nodes[0].y - (canvas.y + canvas.height / 2)) };
-  j.check("tocar el espacio lo enfoca: se acerca, solo queda su punto y queda en el centro", f1.foco === "espacio" && f1.zoom > s5.zoom * 1.5 && f1.nodes.length === 1 && centro && centro.dx < 30 && centro.dy < 30, JSON.stringify({ foco: f1.foco, zoom: [s5.zoom, f1.zoom], nodes: f1.nodes.map((n) => n.id), centro }));
-  j.check("alrededor, sus diálogos con los datos del sitio; en el centro «Ir» y «Cancelar» de 44 px", f1.dialogos >= 3 && f1.botones.map((b) => b.id).join("/") === "ir/cancelar" && f1.botones.every((b) => b.w >= 44 && b.h >= 44 && !b.off), JSON.stringify({ dialogos: f1.dialogos, botones: f1.botones }));
-  await capture(j, "foco", "Santuarios: el espacio enfocado");
+  const lienzo = await p.locator(".start-screen .nav-canvas canvas").boundingBox();
+  const suyo = nodeAt(f1, "sabana");
+  const centro = suyo && { dx: Math.abs(suyo.x - (lienzo.x + lienzo.width / 2)), dy: Math.abs(suyo.y - (lienzo.y + lienzo.height / 2)) };
+  j.check("tocar la sabana gira el mapa hasta ella, lo acerca y deja a la vista las demás", f1.foco === "sabana" && f1.zoom > s5.zoom * 1.05 && f1.nodes.length === s5.nodes.length && centro && centro.dx < 30 && centro.dy < 30, JSON.stringify({ foco: f1.foco, zoom: [s5.zoom, f1.zoom], nodes: f1.nodes.map((n) => n.id), centro }));
+  j.check("su ficha dice su nombre, dónde está, su santuario y su clima, con «Entrar» y «Cancelar» de 44 px", f1.ficha === "La Sabana" && f1.datos === 3 && f1.botones.map((b) => b.id).join("/") === "ir/cancelar" && f1.botones.every((b) => b.w >= 44 && b.h >= 44 && !b.off), JSON.stringify({ ficha: f1.ficha, datos: f1.datos, botones: f1.botones }));
+  await capture(j, "foco", "Mapa del mundo: la ficha de la sabana");
   await j.tap('.start-screen [data-mf="cancelar"]', "Cancelar");
   await p.waitForTimeout(900);
   const s6 = await start(p);
-  j.check("«Cancelar» aleja el mapa y vuelven los puntos del elemento", !s6.foco && s6.zoom < f1.zoom && s6.nodes.length === s5.nodes.length && s6.botones.length === 0, JSON.stringify({ foco: s6.foco, zoom: s6.zoom, n: s6.nodes.length }));
+  j.check("«Cancelar» cierra la ficha y el mapa vuelve a su vista", !s6.foco && Math.abs(s6.zoom - s5.zoom) < 0.01 && s6.botones.length === 0, JSON.stringify({ foco: s6.foco, zoom: [s5.zoom, s6.zoom] }));
 
   // 5. One that comes later (fire, 4): its focus says why and «Ir» is off.
   await j.tap('.start-screen .ss-elemento[data-elemento="fuego"]', "Elemento: fuego");
@@ -175,7 +178,7 @@ export async function inicio(j) {
   await tapNode(p, s7, "subterraneo");
   const f2 = await start(p);
   const ir2 = f2.botones.find((b) => b.id === "ir");
-  j.check("el fuego (4) se enfoca pero «Ir» está apagado y dice por qué (⊘)", f2.foco === "subterraneo" && !!ir2 && ir2.off && /⊘/.test(f2.bloqueo), JSON.stringify({ foco: f2.foco, botones: f2.botones, bloqueo: f2.bloqueo }));
+  j.check("el fuego (4) abre su ficha, pero «Entrar» está apagado y dice por qué (⊘)", f2.foco === "subterraneo" && !!ir2 && ir2.off && /⊘/.test(f2.bloqueo), JSON.stringify({ foco: f2.foco, botones: f2.botones, bloqueo: f2.bloqueo }));
   await j.tap('.start-screen [data-mf="cancelar"]', "Cancelar");
   await p.waitForTimeout(700);
 
@@ -203,7 +206,7 @@ export async function inicio(j) {
   await p.waitForTimeout(900);
   await tapNode(p, await start(p), "espacio");
   const f3 = await start(p);
-  j.check("con una partida guardada, el foco del espacio ofrece «Ir» (la sigue), «Nueva» y «Cancelar»", f3.botones.map((b) => b.id).join("/") === "ir/nueva/cancelar", JSON.stringify(f3.botones));
+  j.check("con una partida guardada, la ficha del espacio ofrece «Continuar», «Nueva» y «Cancelar»", f3.botones.map((b) => b.id).join("/") === "ir/nueva/cancelar", JSON.stringify(f3.botones));
   await capture(j, "continuar", "El foco con una partida guardada");
   await j.tap('.start-screen [data-mf="ir"]', "Ir (sigue la partida)");
   await p.waitForFunction(() => window.codeship, null, { timeout: 120000 }).catch(() => {});

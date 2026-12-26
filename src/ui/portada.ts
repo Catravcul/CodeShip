@@ -49,7 +49,7 @@ export class Portada {
     this.el.innerHTML = `${cabeceraHtml("portada")}
       <main class="pt-portada">
         <section class="pt-heroe">
-          <img class="pt-arte" src="${arte}mundo.webp" alt="Doménica, Kushal y Nevaeh ante los santuarios, con un dragón de cada elemento" width="1184" height="522" />
+          <picture><source media="(max-width: 899px)" srcset="${arte}mundo-movil.webp" /><img class="pt-arte" src="${arte}mundo.webp" alt="Doménica, Kushal y Nevaeh ante los santuarios, con un dragón de cada elemento" width="1672" height="590" /></picture>
           <div class="pt-titulo">
             <p class="pt-ceja">Tierra · Agua · Aire · Fuego · Núcleo · Espacio · Sol</p>
             <h1>Un mundo <br />por descubrir</h1>

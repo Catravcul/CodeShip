@@ -213,7 +213,7 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
 - **El dragón al bajar a su témpano** sigue su círculo (`haciaPosadero`): en línea recta cruzaba la ventisca y los edificios.
 - **Maestros**: uno por especie (`maestros/data/polo.ts`), puestos por `polo/domain/puestos.ts`.
 - **Jefe final: el Wendigo**, en su ronda por la banquisa: de hombre mientras anda, liberado mientras vuela.
-- **La otra jefa final: la Wendigo** (dos por santuario, un hombre y una mujer; Berón 2026-12-26). Su forma humana está modelada (catálogo de personas, `Wendigo mujer`); aún no anda por el Polo.
+- **La otra jefa final: la Wendigo** (dos por santuario, un hombre y una mujer; Berón 2026-12-26): de pie en el centro de la ronda del Wendigo, con sus espíritus; se libera si se lo pides. Los dos cambian de forma con el sistema común ([jefes-finales.md](jefes-finales.md) «En el Polo»). En el Mapa, Personajes.
 
 ## La vida del santuario: tareas, duelos y partida (2026-12-26)
 

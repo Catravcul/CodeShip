@@ -20,6 +20,9 @@ import { Wendigo } from "./adapters/three/wendigo";
 import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { dondeGuardianPolo, formaGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { JefeFinalVista } from "./adapters/three/jefe-final";
+import { JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -297,6 +300,36 @@ export function crearPolo(o: {
   guardianHumano.g.add(guardianHumano.f.root);
   scene.add(guardianHumano.g);
   let zancadaGuardian = 0;
+  // Near, he is one of the pole's two final bosses (modules/jefes): one form burns away while the other comes, and the
+  // spirits of his animals go with him (adapters/three/jefe-final.ts). The beast keeps its own place and turn on its
+  // round: `liberado` undoes them under the vista, which stands there.
+  /** From how near he is one of the bosses (his spirits' models are fetched then), and from how near they are drawn, m: as in jefes-escena.ts. */
+  const VER_JEFE_M = 120;
+  const LUZ_JEFE_M = 45;
+  const jefeWendigo = jefesDe("polo-dragon").find((j) => !j.figuras)!;
+  const liberado = new THREE.Group();
+  liberado.matrixAutoUpdate = false;
+  let vistaGuardian: JefeFinalVista | undefined;
+  const hacerVistaGuardian = (): JefeFinalVista => {
+    guardianHumano.g.position.set(0, 0, 0);
+    guardianHumano.g.rotation.y = 0;
+    guardianHumano.g.visible = true;
+    guardian.root.visible = true;
+    liberado.add(guardian.root);
+    const v = new JefeFinalVista(jefeWendigo, { humana: guardianHumano.g, liberada: () => guardian.listo.then(() => liberado) });
+    scene.add(v.root);
+    void guardianHumano.f.modeloListo.then(() => v.vestir());
+    return v;
+  };
+  // The other one, the woman (her sheet, Berón 2026-12-26), stands in the middle of his round, facing where she arrives.
+  const jefes = new JefesEscena({
+    jefes: jefesDe("polo-dragon"),
+    sitio: () => ({ x: RONDA_POLO.x, z: RONDA_POLO.z, yaw: Math.atan2(-170 - RONDA_POLO.x, 210 - RONDA_POLO.z) }),
+    libre: (x, z) => puedeEstar(x, z, opciones()),
+    suelo: alt,
+    say: (tx, s) => o.say(tx, s),
+  });
+  scene.add(jefes.root);
 
   // The cold water (Giesbrecht's 1-10-1: a minute of cold shock, ten of useful movement, an hour to lose consciousness).
   let avisoFrio = false;
@@ -412,16 +445,32 @@ export function crearPolo(o: {
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
       const humano = formaGuardianPolo(guardian.enVuelo) === "humana";
-      guardian.root.visible = !humano;
-      // (Past 300 m the man is a dot: not drawn, nor moved.)
-      const cerca = humano && guardian.root.position.distanceToSquared(o.camera.position) < 300 * 300;
-      guardianHumano.g.visible = cerca;
-      if (cerca) {
-        guardianHumano.g.position.copy(guardian.root.position);
-        guardianHumano.g.rotation.y = guardian.root.rotation.y;
-        guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
-        guardianHumano.f.update(dt);
+      const lejos = guardian.root.position.distanceTo(o.camera.position);
+      if (!vistaGuardian && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
+      if (vistaGuardian) {
+        const r = guardian.root;
+        vistaGuardian.root.position.copy(r.position);
+        vistaGuardian.root.rotation.y = r.rotation.y;
+        vistaGuardian.root.updateMatrix();
+        liberado.matrix.copy(vistaGuardian.root.matrix).invert();
+        vistaGuardian.frame(dt, !humano, Math.min(1, Math.max(0, (LUZ_JEFE_M - lejos) / 10)));
+        if (vistaGuardian.mezcla < 1) {
+          guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
+          guardianHumano.f.update(dt);
+        }
+      } else {
+        // From afar: the beast while it flies, the man while he walks (past 300 m a dot: not drawn, nor moved).
+        guardian.root.visible = !humano;
+        const cerca = humano && lejos < 300;
+        guardianHumano.g.visible = cerca;
+        if (cerca) {
+          guardianHumano.g.position.copy(guardian.root.position);
+          guardianHumano.g.rotation.y = guardian.root.rotation.y;
+          guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
+          guardianHumano.f.update(dt);
+        }
       }
+      jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
       personas.frame(dt, hora, dia, o.camera.position);
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);
@@ -487,6 +536,7 @@ export function crearPolo(o: {
     sitios: () => [
       ...SITIOS,
       ...maestros.sitios(),
+      ...jefes.sitios(),
       ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
     ],
     ir(id: string) {
@@ -533,6 +583,9 @@ export function crearPolo(o: {
       } else if (id === "fauna:gaviota-marfil") {
         // Below the nunatak's nests, on the glacier.
         paseo.poner(640, -60, Math.atan2(640 - 612, -60 + 105));
+      } else if (jefes.anteEl(id)) {
+        const p = jefes.anteEl(id)!;
+        paseo.poner(p.x, p.z, p.yaw);
       } else if (id === "guardian") {
         // A few metres from the hero, facing it.
         const g = guardian.pos;
@@ -550,13 +603,13 @@ export function crearPolo(o: {
     aqui: () => {
       if (viaje) return undefined;
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
-      if (!st) return paseo.volando ? undefined : maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
+      if (!st) return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
     ocupada: () => alfombras.window.visible,
     paseo,
-    seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres()],
+    seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()],
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour, the season.
     prueba: {

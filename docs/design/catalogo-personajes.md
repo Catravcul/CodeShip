@@ -715,8 +715,27 @@ tope. La lámina no está en el repo.
 - **Peso:** 221.000 triángulos y 5,1 MB.
 - **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
   modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
-  1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). Aún no está en el Polo: entra
-  con el sistema común de jefes finales (`src/modules/jefes`, del hilo de la Sabana).
+  1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
+  la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
-  astas más abiertas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle,
-  sus espíritus (lobo, oso, ciervo, cuervo) y la forma liberada.
+  astas más abiertas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
+
+### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
+
+    python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb libre
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujerlibre.glb
+
+- **Lleva:** el mismo cuerpo, la piel vuelta sombra; por cara, un cráneo de ciervo con hocico largo, dientes, cresta, una
+  hoja de hueso sobre la frente y una luz en cada cuenca; astas grandes, abiertas a los lados, con una fila de puntas;
+  un collar de espinas tras el cráneo; hombreras erizadas de colmillos sobre plumas; costillas de hueso de la espalda al
+  esternón con luz entre ellas, y las puntas del espinazo; flecos de piel y plumas que cuelgan del brazo como el borde de
+  un ala; manos mayores con garras largas de hueso; la falda más larga; pieles y puntas en los muslos, una punta en la
+  rodilla, garras en los pies; vetas de luz azul por brazos y piernas.
+- **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
+  y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
+  (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
+- **Peso:** 203.000 triángulos y 4,8 MB.
+- **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
+  sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
+- **Pendiente de las vueltas:** el cráneo más anguloso y oscuro, las puntas de las astas menos en peine, brazos más largos
+  (las manos de la lámina llegan a las rodillas), más harapos en la silueta, la pose abierta de la lámina.

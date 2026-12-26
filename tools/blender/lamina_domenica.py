@@ -181,7 +181,7 @@ def vestir(body, eyes, P, C):
 
     c, W = C.co, C.W
     arm = sum(W[f"{j}{s}"] for j in ("Shoulder", "Forearm", "Hand") for _, s in LADOS)
-    tap = (c[:, 2] > 1.215) & (c[:, 2] < 1.33) & (arm < .3) | (c[:, 2] < .455) | (c[:, 2] > .80) & (c[:, 2] < 1.05) & (arm < .3)
+    tap = (c[:, 2] > 1.215) & (c[:, 2] < 1.33) & (arm < .3) & ((c[:, 2] < 1.262) | (np.abs(c[:, 0]) < .122)) | (c[:, 2] < .455) | (c[:, 2] > .80) & (c[:, 2] < 1.05) & (arm < .3)
     # the shoulders the poncho covers: from the skin outwards it is the first thing met
     nr = np.array([tuple(q.normal) for q in body.data.vertices])
     for i in np.nonzero((c[:, 2] > 1.20) & (c[:, 2] < 1.47) & (np.abs(c[:, 0]) > .10))[0]:
@@ -241,15 +241,15 @@ def vendas(partes, C, metal, cuero, hueso):
     # what hangs from the belt: medals, leaves of metal, beads on strings
     g = np.random.default_rng(6)
     for i, x in enumerate((-.165, -.150, -.134, -.118, -.103, -.088, -.072, -.056, -.040, .050, .072, .094, .112, .132, .152)):
-        z0, l = .992 + .05 * abs(x), g.uniform(.030, .085)
+        z0, l = .992 + .05 * abs(x), g.uniform(.040, .125)
         p = frente(x, max(z0 - .010, .985), .016)
-        fin = (p[0] + g.uniform(-.004, .004), p[1] - .014 - .10 * l, z0 - l)
+        fin = (p[0] + g.uniform(-.004, .004), min(p[1] - .026 - .10 * l, -.012 - math.sqrt(.286 ** 2 - x * x)), z0 - l)
         cuero.tubo([p, ((p[0] + fin[0]) / 2, (p[1] + fin[1]) / 2 - .003, (p[2] + fin[2]) / 2), fin], .0014, CADERA, m=5)
         for b in range(3):
             t = .35 + .2 * b
             cuenta(hueso, tuple(np.array(p) * (1 - t) + np.array(fin) * t), .0040, i + b * 3, CADERA)
         if i % 3 != 1:
-            R = g.uniform(.012, .022)
+            R = g.uniform(.014, .024)
             metal.disco((fin[0], fin[1], fin[2] - R), (g.uniform(-.3, .3), -1, 0), (0, 0, 1), R, .005, CADERA, uv=(.5, 1, .5, 1), n=24)
         else:
             mechon(metal, [(fin[0], fin[1], fin[2] + .004), (fin[0], fin[1] - .003, fin[2] - .020), (fin[0], fin[1], fin[2] - .050)], .020, .004, (0, -1, 0), CADERA, n=8, raiz=.4)
@@ -287,7 +287,7 @@ def falda(partes, C, hueso):
         pl = (.004 + .040 * caida) * np.sin(npl * 2 * T + 1.1 * np.sin(3 * T) + max(idx, 1) * 1.7) * .62 * hondo * (1 - .7 * np.sin(T) ** 2 * suave(.70, .82, S))
         G = np.stack([rad * np.sin(T) * 1.0 + pl * np.sin(T), -.005 - rad * np.cos(T) * .94 - pl * np.cos(T), S], -1)
         w, h = int(2048 * (caja[1] - caja[0])), int(2048 * (caja[3] - caja[2]))
-        L = Lienzo(w, h, {"forro": 0x4c4039, "larga": FALDA, "corta": AZUL}[nom], G)
+        L = Lienzo(w, h, {"forro": 0x3e3531, "larga": FALDA, "corta": AZUL}[nom], G)
         m = L.Z - L.campo(np.broadcast_to(zf, S.shape))
         q = L.campo(T) * .24
         L.pliegues(pl, .22)
@@ -303,7 +303,7 @@ def falda(partes, C, hueso):
             L.tinta(suave(.012, .004, m), 0x7a4038, .8)
         else:
             L.tela(.2, 27, .08)
-            L.tinta((ruido(w, h, 90, 4, 28) > .62) * 1.0, 0x3c322e, .55), L.tinta((ruido(w, h, 150, 60, 29) > .80) * 1.0, 0x7c6a58, .4)
+            L.tinta((ruido(w, h, 90, 4, 28) > .62) * 1.0, 0x322a28, .55), L.tinta((ruido(w, h, 150, 60, 29) > .80) * 1.0, 0x64564a, .4)
             L.tinta(suave(.10, 0, m), 0x4a3a34, .5)
         L.c = L.c * .75 + L.c * (base / (np.array(rgbs(FALDA)) + 1e-3)).clip(.5, 1.4) * .25
         # torn into strips at the hem
@@ -350,6 +350,18 @@ def falda(partes, C, hueso):
         inc = corte * np.linspace(-1, 1, 11)
         G[:12, :, 2] += inc[None] * np.linspace(1, .04, 12)[:, None]
         M.rejilla(G, pierna(G, .85), uv=(caja[0], caja[1], 0, 1), dentro=.002)
+    # over the hips, short pointed cloths one over the other, from the belt round to the sides
+    g = np.random.default_rng(12)
+    for i, a in enumerate((-1.36, -1.20, -1.04, -.88, -.74, -.60, .42, .56, .70, .84, 1.00, 1.18, 1.36)):
+        l, an = .105 + .075 * ((i * 7) % 5) / 4, g.uniform(.070, .100)
+
+        def en(z, sale, a=a):
+            r = min(.248 + sale, .190 / abs(math.sin(a)) + .5 * sale)
+            return (r * math.sin(a), -.005 - r * math.cos(a), z)
+        x0 = .008 * (i % 2)
+        G, _ = cinta([en(1.008, -.012), en(.975, .012 + x0), en(.94, .018 + x0), en(1.0 - l, .022 + x0)], [(0, an), (.35, an * 1.05), (1, .012)], (math.cos(a), math.sin(a), 0), 14, 9, (.003, 1.0, i))
+        c = ((.67, .995), (.338, .662), (.67, .995), (.338, .662), (.338, .662))[i % 5]
+        M.rejilla(G, pierna(G, .4), uv=(c[0], c[1], .02 if c[0] > .6 else .28, .22 if c[0] > .6 else .56))
     # cords and narrow rags between them
     g = np.random.default_rng(9)
     for i in range(16):
@@ -383,8 +395,8 @@ def poncho(partes, C):
     """Over both shoulders and open in front: from the neck it follows the shoulder and the arm, then hangs; short at
     the arms, down to a point behind."""
     nu, nv = 132, 44
-    ab = .74
-    th = ab + (TAU - 2 * ab) * np.linspace(0, 1, nu)
+    ab, ai = .74, .98                                                     # (it has slipped off her left shoulder)
+    th = ai + (TAU - ab - ai) * np.linspace(0, 1, nu)
     f = np.abs(np.where(th > math.pi, TAU - th, th))                       # (0 in front, π behind)
     bajo = curva([(.74, 1.235), (1.05, 1.180), (1.5, 1.150), (1.95, 1.090), (2.35, .985), (2.75, .850), (math.pi, .715)], f)
     cy = -.004
@@ -415,7 +427,7 @@ def poncho(partes, C):
     largo_ = np.zeros(nu)
     for j, t in enumerate(th):
         q = np.linspace(.070, borde[j], 24)
-        q0 = .070 + .062 * suave(2.25, 1.45, f[j])                         # (in front it leaves the neck and collarbones bare)
+        q0 = .070 + (.062 + .050 * (t < math.pi)) * suave(2.25, 1.45, f[j])                         # (in front it leaves the neck and collarbones bare)
         zc = np.interp(np.linspace(q0, borde[j], 24), q, tab[j]) + .016
         q = np.linspace(q0, borde[j], 24)
         zc = np.minimum(zc, zc[0] + .004)

@@ -72,17 +72,20 @@ def sol(L, x, y, R, color, donde):
 
     def anillo(q, w):
         L.tinta(np.clip(.5 - (np.abs(r - q) - w / 2) / .0008, 0, 1) * donde, color, .92)
-    anillo(.60 * R, .045 * R), anillo(.50 * R, .02 * R), anillo(.20 * R, .05 * R)
+    anillo(.52 * R, .040 * R), anillo(.435 * R, .018 * R), anillo(.17 * R, .045 * R)
     for i in range(16):
         d = np.abs((a - TAU * i / 16 + math.pi) % TAU - math.pi) * r
-        largo = R if i % 4 == 0 else .92 * R if i % 2 == 0 else .82 * R
-        an = .058 * R * np.clip((largo - r) / (largo - .64 * R), 0, 1)
-        L.tinta(np.clip(.5 + (an - d) / .0008, 0, 1) * (r > .64 * R) * (r < largo) * donde, color, .92)
+        largo = R if i % 4 == 0 else .90 * R if i % 2 == 0 else .76 * R
+        an = (.062 if i % 2 == 0 else .044) * R * np.clip((largo - r) / (largo - .56 * R), 0, 1)
+        L.tinta(np.clip(.5 + (an - d) / .0008, 0, 1) * (r > .56 * R) * (r < largo) * donde, color, .92)
+    for q in range(4):                                                     # the broken inner ring, turning
+        t = np.linspace(.25, 1.35, 10) + q * math.pi / 2
+        L.trazo(np.c_[x + (.33 - .05 * (t - t[0])) * R * np.cos(t), y + (.33 - .05 * (t - t[0])) * R * np.sin(t)], .030 * R, color, donde=donde)
     for s in (1, -1):
         t = np.linspace(0, math.pi, 12)
-        L.trazo(np.c_[x + .40 * R * np.cos(t), y + s * .24 * R * np.sin(t)], .035 * R, color, donde=donde)
-        L.trazo([(x + s * .40 * R, y), (x + s * .50 * R, y)], .05 * R, color, donde=donde)
-        L.trazo([(x, y + s * .24 * R), (x, y + s * .50 * R)], .05 * R, color, donde=donde)
+        L.trazo(np.c_[x + .36 * R * np.cos(t), y + s * .21 * R * np.sin(t)], .030 * R, color, donde=donde)
+        L.trazo([(x + s * .36 * R, y), (x + s * .435 * R, y)], .04 * R, color, donde=donde)
+        L.trazo([(x, y + s * .21 * R), (x, y + s * .435 * R)], .04 * R, color, donde=donde)
 
 
 def vestir(body, eyes, P, C):
@@ -128,7 +131,7 @@ def vestir(body, eyes, P, C):
         o, d, r = torno(C.brazo[k], C.eje_brazo[k], T, Sz, 1.385, .15)
         hol = .004 + .010 * suave(1.40, 1.22, Sz) + .013 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
         arr = .0022 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
-        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .056, 9)), 6, True) + hol + arr)[..., None]
+        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .045 + .010 * suave(1.24, 1.38, Sz), 9)), 6, True) + hol + arr)[..., None]
         A[..., 0] = np.where(A[..., 0] * k < .13, .13 * k, A[..., 0])
         M.rejilla(A, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003, uv=(.05, .45, .04, .5))
     partes.append(M.objeto(C, material("camiseta", L, rough=.9)))
@@ -186,7 +189,7 @@ def vestir(body, eyes, P, C):
     L.trazo([(.0, 1.418), (.17, 1.405)], .0022, osc, X, Z, L.Y > .0)       # the yoke's seam behind, and the side seams
     L.trazo([(1.72, 1.0), (1.60, 1.24)], .012, osc, ath, Z, alfa=.8)
     atras = L.Y > .01
-    sol(L, 0.0, 1.268, .083, ORO, atras)
+    sol(L, -.012, 1.275, .096, ORO, atras)
     # the armholes: an oval cut through the cloth, with a grey ragged edge
     g = ruido(2048, 1024, 260, 130, 21) * .55 + ruido(2048, 1024, 600, 280, 22) * .45
     ax, bz = np.abs(L.X) - .148 - .012 * suave(1.36, 1.44, L.Z), L.Z - 1.262

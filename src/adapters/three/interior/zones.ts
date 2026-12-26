@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import type { SpinRing } from "@modules/gravity/domain/spin-gravity";
 import { RailGraph, type Handrail } from "@modules/gravity/domain/handrails";
-import { ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
+import { enMarcha, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
 import { HopGraph, type LandingPoint } from "@modules/gravity/domain/hops";
 import { SPOKE_CAR, spineFits, spineHandrails, spineLaunchers, spinePois, type SpinePoi } from "@modules/gravity/data/spine";
 import { RING_ELEVATOR, RING_REACH_M } from "@modules/habitat/data/ring-module";
@@ -299,6 +299,11 @@ export class GravityZones {
     this.ui.querySelector(".updown")!.classList.toggle("hidden", this.zone !== "radio");
     if (!(this.enabled && this.zone === "eje")) this.hop.hide();
     document.body.classList.toggle("in-zero-g", this.enabled && this.zone === "eje");
+  }
+
+  /** Off along the axis: hopping or gliding. */
+  get enMarcha(): boolean {
+    return this.zone === "eje" && enMarcha(this.iva.motion);
   }
 
   /** Come aboard through the docking hatch at the end of the spine (floating, weightless). */

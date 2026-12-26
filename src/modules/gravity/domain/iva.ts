@@ -161,6 +161,9 @@ export interface IvaState {
   readonly motion: Motion;
 }
 
+/** On her way through the air or about to catch (a hop, a push, a glide): not holding on nor adrift. */
+export const enMarcha = (m: Motion): boolean => m.kind === "salto" || m.kind === "impulso" || m.kind === "planeo" || m.kind === "agarrando";
+
 export interface IvaWorld {
   readonly graph: RailGraph;
   /** Whether her body centre may be at p. */

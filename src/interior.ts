@@ -716,7 +716,7 @@ export class Interior {
     if (this.session && this.yogaCamera()) return;
     const third = this.thirdPerson && !this.session;
     this.avatarRig.visible = third;
-    const lb = third ? this.walker.libre(dt, this.pitch) : { yaw: 0, pitch: 0 };
+    const lb = third ? this.walker.libre(dt, this.pitch, -1.2, 1.2, this.walkTo !== null || !!this.zones?.enMarcha) : { yaw: 0, pitch: 0 };
     if (this.zones?.placeCamera(this.camera, this.avatarRig, this.avatar, this.yaw, this.pitch, third, lb)) return;
     this.avatarRig.quaternion.identity();
     if (!third) {

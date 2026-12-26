@@ -31,7 +31,7 @@ describe("UI-09 the camera joystick turns the camera in third person too (Berón
 
   it("the LM cabin and the flight deck (walk-room.ts) feed the stick to the orbit in third person and seated", () => {
     expect(walkRoom).toMatch(/this\.orbitYaw \+= look\.yaw/);
-    expect(walkRoom).toMatch(/orbitAround\(from, aim, this\.orbitYaw, this\.orbitPitch\)/);
+    expect(walkRoom).toMatch(/orbitAround\(from, aim, this\.orbitYaw \+ lb\.yaw, this\.orbitPitch \+ lb\.pitch\)/);
   });
 
 });

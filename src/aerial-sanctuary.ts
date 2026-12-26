@@ -3353,7 +3353,7 @@ function updateCamera(dt: number): void {
     const d = 3.6 * T;
     // T56 (D52): small (the «Insecto» size, 7 cm) the camera's lift shrinks with her, so that she is still in sight.
     const k = Math.min(1, T);
-    const lb = walker.libre(dt, pitch, -1.3, 1.3);
+    const lb = walker.libre(dt, pitch, -1.3, 1.3, moving);
     const cy = yaw + lb.yaw;
     const cp = pitch + lb.pitch;
     camera.position.set(body.x + Math.sin(cy) * d * Math.cos(cp), eye - hop * 0.75 + 0.4 * k - Math.sin(cp) * d, body.z + Math.cos(cy) * d * Math.cos(cp));

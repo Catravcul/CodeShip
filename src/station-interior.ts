@@ -6,7 +6,7 @@ import { CatalogLaptopModel } from "./adapters/three/interior/catalog-laptop";
 import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import { RailGraph } from "@modules/gravity/domain/handrails";
-import { IVA, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
+import { enMarcha, IVA, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
 import { HopGraph } from "@modules/gravity/domain/hops";
 import { stationHandrails, stationPortals } from "@modules/station/data/handrails";
 import type { CraftSpec, MachineId } from "@modules/station/domain/blueprint";
@@ -1401,7 +1401,7 @@ export class StationInteriorMode {
       this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
       return;
     }
-    const lb = this.walker.libre(1 / 60, this.pitch);
+    const lb = this.walker.libre(1 / 60, this.pitch, -1.2, 1.2, enMarcha(this.iva.motion));
     const cy = this.yaw + lb.yaw;
     const cp = this.pitch + lb.pitch;
     const d3 = new THREE.Vector3(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
@@ -1435,7 +1435,7 @@ export class StationInteriorMode {
       // Too tight to see her from behind: look through her eyes until there is room.
       this.rig.visible = false;
       this.camera.position.copy(p);
-      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      this.camera.rotation.set(cp, cy, 0, "YXZ");
       return;
     }
     this.camera.position.copy(cam);

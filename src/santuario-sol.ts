@@ -569,7 +569,7 @@ function frame(now: number): void {
   // Camera.
   const dist = modo === "tierra" ? 4.5 : camDist;
   if (terceraPersona || modo === "tierra") {
-    const lb = walker.libre(dt, pitch, -1.3, 1.2);
+    const lb = walker.libre(dt, pitch, -1.3, 1.2, !!ruta || !!bajarA);
     const cy = yaw + lb.yaw, cp = pitch + lb.pitch;
     const fx = -Math.sin(cy) * Math.cos(cp), fy = Math.sin(cp), fz = -Math.cos(cy) * Math.cos(cp);
     camera.rotation.set(cp, cy, 0);

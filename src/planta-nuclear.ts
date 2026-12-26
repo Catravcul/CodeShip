@@ -830,7 +830,7 @@ class PlantaNuclear implements EscenaCompuerta {
       const tercera = this.host.terceraPersona();
       this.yo.root.visible = tercera;
       if (tercera) {
-        const lb = w.libre(dt, this.pitch, -0.9, 0.6);
+        const lb = w.libre(dt, this.pitch, -0.9, 0.6, auto);
         const gy = this.yaw + lb.yaw;
         const gp = this.pitch + lb.pitch;
         const gx = -Math.sin(gy) * Math.cos(gp);

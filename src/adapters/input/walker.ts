@@ -75,13 +75,14 @@ export class Walker {
 
   /**
    * Third person only, once a frame: what the finger on the scene adds to her look (`pitch`, kept with it within
-   * `min`–`max`) to place the camera round her. Her own look and her way do not change; walking brings it back behind.
+   * `min`–`max`) to place the camera round her. Her own look and her way do not change; walking brings it back behind,
+   * and so does going by herself (`va`: a hop in 0 g, a route), which the stick does not say.
    */
-  libre(dt: number, pitch = 0, min = -1.2, max = 1.2): { yaw: number; pitch: number } {
+  libre(dt: number, pitch = 0, min = -1.2, max = 1.2, va = false): { yaw: number; pitch: number } {
     if (!this.mirando) this.dedo.suelta();
     this.pedida = performance.now();
     const m = this.move();
-    return this.dedo.giro(dt, m.forward !== 0 || m.right !== 0, pitch, min, max);
+    return this.dedo.giro(dt, va || m.forward !== 0 || m.right !== 0, pitch, min, max);
   }
 
   /** A short word over the moving stick (VirtualStick.tag: the flying gear), or none. */

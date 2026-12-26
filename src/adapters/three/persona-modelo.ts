@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { CUBE_FIGURE, JOINTS, type JointId } from "@modules/body/domain/skeleton";
+import { Vec3 } from "@core/math/vec3";
+import { CUBE_FIGURE, JOINTS, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { lookKey } from "@modules/sanctuary-one/data/looks";
 
 /**
@@ -57,18 +58,29 @@ export interface Talle {
   readonly brazo: number;
   /** How far the arms open going down (metres per metre). */
   readonly abre: number;
+  /** How much of the head's size stays, about the height CUELLO_Y of the neck. */
+  readonly cabeza: number;
 }
 
 /** `talle` in tools/blender/persona_realista.py: their own models already come in it, a uniform is taken in to it. */
 export const TALLE: Partial<Record<PersonaModelada, Talle>> = {
-  nevaeh: { hombro: 0.136, tronco: 0.74, brazo: 0.84, abre: 0.05 },
-  kushal: { hombro: 0.162, tronco: 0.74, brazo: 0.78, abre: 0 },
-  domenica: { hombro: 0.2, tronco: 0.86, brazo: 0.82, abre: 0.055 },
+  nevaeh: { hombro: 0.136, tronco: 0.74, brazo: 0.84, abre: 0.05, cabeza: 0.86 },
+  kushal: { hombro: 0.162, tronco: 0.74, brazo: 0.78, abre: 0, cabeza: 0.86 },
+  domenica: { hombro: 0.2, tronco: 0.86, brazo: 0.82, abre: 0.055, cabeza: 0.86 },
 };
+
+const hombroDe = (id?: PersonaModelada): number => (id && TALLE[id]?.hombro) ?? REPOSO.ShoulderLeft.x;
+
+/** The figure's skeleton with this person's shoulders: their hands are solved from there (asanas, exercises). */
+export function articulacionesDe(id?: PersonaModelada): readonly JointSpec[] {
+  const x = hombroDe(id) - REPOSO.ScapulaLeft.x;
+  if (!id || !TALLE[id]) return CUBE_FIGURE.joints;
+  return CUBE_FIGURE.joints.map((j) => (j.id === "ShoulderLeft" || j.id === "ShoulderRight" ? { ...j, pivot: new Vec3(Math.sign(j.pivot.x) * x, j.pivot.y, j.pivot.z) } : j));
+}
 
 /** Puts the shoulders where this person's model has them, or back where the figure's are. */
 export function ponerHombros(articulaciones: Readonly<Record<JointId, THREE.Object3D>>, id?: PersonaModelada): void {
-  const x = ((id && TALLE[id]?.hombro) ?? REPOSO.ShoulderLeft.x) - REPOSO.ScapulaLeft.x;
+  const x = hombroDe(id) - REPOSO.ScapulaLeft.x;
   articulaciones.ShoulderLeft.position.x = x;
   articulaciones.ShoulderRight.position.x = -x;
 }
@@ -77,22 +89,36 @@ const BRAZO = /^(Shoulder|Forearm|Hand)/;
 /** Where a garment made for everyone has its arms, and the height their opening starts from. */
 const BRAZO_X = 0.22;
 const BRAZO_Y = 1.42;
+const CUELLO_Y = 1.49;
+const estrechadas = new WeakMap<THREE.BufferGeometry, Map<Talle, THREE.BufferGeometry>>();
 
-/** A garment made for everyone, taken in to someone's build (model space, at rest): a new geometry. */
+/** A garment made for everyone, taken in to someone's build (model space, at rest). Made once and shared, like the garment itself. */
 export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle): THREE.BufferGeometry {
+  const hechas = estrechadas.get(geo) ?? new Map<Talle, THREE.BufferGeometry>();
+  estrechadas.set(geo, hechas);
+  const hecha = hechas.get(t);
+  if (hecha) return hecha;
   const out = geo.clone();
+  hechas.set(t, out);
   const p = out.getAttribute("position");
   const si = out.getAttribute("skinIndex");
   const sw = out.getAttribute("skinWeight");
   const esBrazo = huesos.map((h) => BRAZO.test(h));
+  const head = huesos.indexOf("Head");
   for (let v = 0; v < p.count; v++) {
-    let b = 0;
-    for (let k = 0; k < 4; k++) if (esBrazo[si.getComponent(v, k)]) b += sw.getComponent(v, k);
+    let b = 0, c = 0;                                                    // the arm's and the head's share
+    for (let k = 0; k < 4; k++) {
+      const h = si.getComponent(v, k);
+      if (esBrazo[h]) b += sw.getComponent(v, k);
+      else if (h === head) c += sw.getComponent(v, k);
+    }
+    const tr = 1 - b - c;
     const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
     const lado = Math.sign(x) || 1;
     const xBrazo = lado * (t.hombro + t.abre * Math.max(BRAZO_Y - y, 0)) + (x - lado * BRAZO_X) * t.brazo;
-    p.setX(v, x * t.tronco * (1 - b) + xBrazo * b);
-    p.setZ(v, z * (t.tronco * (1 - b) + t.brazo * b));
+    p.setX(v, x * (t.tronco * tr + t.cabeza * c) + xBrazo * b);
+    p.setY(v, y + (y - CUELLO_Y) * (t.cabeza - 1) * c);
+    p.setZ(v, z * (t.tronco * tr + t.brazo * b + t.cabeza * c));
   }
   p.needsUpdate = true;
   out.boundingBox = null;
@@ -150,7 +176,7 @@ export function montarPartes(
   material?: (p: Parte) => THREE.Material | THREE.Material[] | undefined,
   persona?: PersonaModelada,
 ): THREE.Group {
-  const hombro = (persona && TALLE[persona]?.hombro) ?? REPOSO.ShoulderLeft.x;
+  const hombro = hombroDe(persona);
   const x = (h: JointId) => (BRAZO.test(h) ? Math.sign(REPOSO[h].x) * hombro : REPOSO[h].x);
   const grupo = new THREE.Group();
   grupo.name = nombre;

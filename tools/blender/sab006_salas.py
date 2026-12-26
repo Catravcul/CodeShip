@@ -171,14 +171,27 @@ def puerta_oro(m, j):
     arco_ = [Q(-w * math.cos(math.pi * i / 16), z1 + (z2 - z1) * math.sin(math.pi * i / 16)) for i in range(17)]
     nivelar(m, (0,), tubo, [Q(-w, 0)] + arco_ + [Q(w, 0)], 0.15, ORO, 7, False, ORO_C)
     nivelar(m, (0,), tubo, [Q(0, 0), Q(0, z2)], 0.1, ORO, 6, False, ORO_C)
+    nivelar(m, (0,), tubo, [Q(-w + 2 * w * i / 6, 0.13) for i in range(7)], 0.13, ORO, 6, False, ORO_C)  # (round 25) the leaves' bottom rail
     vs = [Q(-w, 0)] + arco_ + [Q(w, 0)]
     m.add(vs, [tuple(range(len(vs)))], VIDRIO_S, (1, 1, 1), fija=True)
+    def rama(pts, r):
+        """A bough through those (degrees from the door's middle, height): bent, never broken (S04-A's elevation A draws
+        each leaf's branch as a plant's, all curves; until round 25 they were straight twigs)."""
+        q = [pts[0]] + list(pts) + [pts[-1]]
+        cr = lambda a, b, c, d, u: 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+        fino = [(cr(q[i][0], q[i + 1][0], q[i + 2][0], q[i + 3][0], u / 3), cr(q[i][1], q[i + 1][1], q[i + 2][1], q[i + 3][1], u / 3)) for i in range(len(pts) - 1) for u in range(3)] + [pts[-1]]
+        nivelar(m, (0,), tubo, [Q(da, z) for da, z in fino], lambda s: r * (1 - 0.35 * s), ORO, 5, False, ORO_C)
+
+    k = z2 / 2.62  # (the arch's height, if a room's door were another's)
     for e in (-1, 1):
-        nivelar(m, (0,), tubo, [Q(e * 1.2, 0.0), Q(e * 2.6, 0.9), Q(e * 4.2, 1.5), Q(e * 4.6, 2.25)], 0.06, ORO, 5, False, ORO_C)
-        nivelar(m, (0,), tubo, [Q(e * 2.6, 0.9), Q(e * 1.6, 1.5), Q(e * 1.2, 2.2)], 0.05, ORO, 5, False, ORO_C)
-        nivelar(m, (0,), tubo, [Q(e * 3.4, 1.2), Q(e * 5.6, 1.5), Q(e * 7.0, 1.9)], 0.05, ORO, 5, False, ORO_C)
-        nivelar(m, (0,), tubo, [Q(e * 2.0, 0.5), Q(e * 5.0, 0.7), Q(e * 7.4, 0.5)], 0.045, ORO, 5, False, ORO_C)
+        rama([(e * 3.3, 0.0), (e * 2.9, 0.75 * k), (e * 3.9, 1.5 * k), (e * 4.7, 2.2 * k)], 0.07)  # the stem, an ess
+        rama([(e * 2.95, 0.7 * k), (e * 1.9, 1.15 * k), (e * 1.15, 1.8 * k), (e * 1.0, 2.4 * k)], 0.05)  # in and up, to the crown
+        rama([(e * 3.5, 1.2 * k), (e * 5.2, 1.35 * k), (e * 6.5, 1.75 * k), (e * 7.0, 2.05 * k)], 0.05)  # out and up
+        rama([(e * 2.95, 0.4 * k), (e * 4.6, 0.5 * k), (e * 6.4, 0.85 * k), (e * 7.6, 1.35 * k)], 0.045)  # out, low
         cilindro(m, Q(e * 0.75, 1.0) - polar(0.1, G(30 * j)), 0.045, 0.34, ORO, (1.0, 0.78, 0.3), 6)
+
+
+ZOCALO = [CREMA]  # the dado's colour in the room being built (a room's "zocalo": S07-B's is a pale grey stone)
 
 
 def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
@@ -203,7 +216,7 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
             nivelar(m, (0,), tubo, arco_r(alto + 0.26), 0.12, ORO, 5, False, ORO_V)  # its highlight
         return
     if not puerta:
-        sector(m, RS - 0.14, RS + 0.1, 30 * j - 15, 30 * j + 15, 0, ZD, ACERO if frio else YESO, tuple(0.9 * x for x in ciego) if frio else CREMA, 5)
+        sector(m, RS - 0.14, RS + 0.1, 30 * j - 15, 30 * j + 15, 0, ZD, ACERO if frio else YESO, tuple(0.9 * x for x in ciego) if frio else ZOCALO[0], 5)
         if not frio:
             nivelar(m, (0,), tubo, [polar(RS - 0.16, G(30 * j - 15 + 30 * i / 6), ZD + 0.02) for i in range(7)], 0.07, ORO, 5, False, ORO_C)
             nivelar(m, (0,), tubo, [polar(RS - 0.16, G(30 * j - 15 + 30 * i / 6), 0.07) for i in range(7)], 0.06, ORO, 5, False, ORO_C)
@@ -461,6 +474,7 @@ def cascara(m, S, modo="entera", alto=None):
     puertas = S.get("puertas", {270: "acero"})
     vidrio = NOCHE if S.get("noche") else VIDRIO_S
     ciegos = S.get("ciegos", {})
+    ZOCALO[0] = S.get("zocalo", CREMA)
     if modo != "techo":
         suelo(m, S.get("gris", False))
         sector(m, RS + 0.1, RS + 0.5, 0, 360, -0.3, 0.1, ORO, ORO_C, 48)
@@ -1677,7 +1691,15 @@ def cartones(m, x, y=0.0, n=2, filas=2, col=None):
             bloque(m, (x + (i - (n - 1) / 2) * 0.62, y, 0.28 + 0.56 * j), (0.58, 0.58, 0.54), COLOR, m.var(col or (0.8, 0.6, 0.36), 0.08))
 
 
-def bidon(m, x, y=0.0, r=0.27, h=0.85):
+def bidon(m, x, y=0.0, r=0.27, h=0.85, palido=False):
+    """A drum. palido: S09-A's, of pale enamel with two hoops and a knob on its lid, no light (round 25: they were steel)."""
+    if palido:
+        cilindro(m, (x, y, 0.0), r, h, COLOR, (0.93, 0.92, 0.87), 12)
+        for z in (h * 0.32, h * 0.66):
+            cilindro(m, (x, y, z), r * 1.05, 0.05, COLOR, (0.8, 0.8, 0.78), 12)
+        cilindro(m, (x, y, h), r * 1.05, 0.06, COLOR, (0.86, 0.86, 0.83), 12)
+        cilindro(m, (x, y, h + 0.06), r * 0.28, 0.07, ACERO, ACERO_C, 8)
+        return
     cilindro(m, (x, y, 0.0), r, h, ACERO, ACERO_M, 10)
     cilindro(m, (x, y, h), r * 1.04, 0.05, ACERO, ACERO_C, 10)
     bloque(m, (x, y - r - 0.01, h * 0.5), (0.06, 0.02, h * 0.45), CIAN, (1, 1, 1))
@@ -1714,14 +1736,14 @@ def almacen(m):
     with m.con(W(120)):
         estante(m, 1.8, 1.6, 0.6, 3, ("doradas", "carton", "doradas"), -1.2)
         estante(m, 1.8, 1.6, 0.6, 3, ("carton", "doradas", "carton"), 0.8)
-    with m.con(W(270, 0.6)):
-        consola(m, -2.2, 0.0, 0.5, 1.25)
-        consola(m, 2.2, 0.0, 0.5, 1.25)
+    with m.con(W(270, 0.6)):  # (round 25: S09's screens stand on a pedestal, as S08's; they were boxes with a screen on)
+        terminal(m, -2.2)
+        terminal(m, 2.2)
     with m.con(W(90)):  # three pale drums, two screens on their stands, a low double cabinet (the elevation; the plan's steel unit)
         for i in range(3):
-            bidon(m, -2.15 + 0.66 * i, 0.0, 0.31, 1.05)
-        consola(m, -0.15, 0.0, 0.95, 1.55)
-        consola(m, 0.9, 0.0, 0.95, 1.55)
+            bidon(m, -2.15 + 0.66 * i, 0.0, 0.31, 1.05, True)
+        terminal(m, -0.15, 0.0, 0.8, 0.9)
+        terminal(m, 0.9, 0.0, 0.8, 0.9)
         nevera2(m, 1.6, 1.15, 0.7, 2.05, 0.0, False)
     with m.con(W(60)):
         cartones(m, -2.1, 0.0, 1, 2)
@@ -1874,6 +1896,39 @@ def expositor(m, x, w=3.0, cols=(ROJO, AMARILLO), y=0.0, d=0.9):
     m.add([(x - w / 2, y - d * 0.48, 0.9), (x + w / 2, y - d * 0.48, 0.9), (x + w / 2, y - d * 0.05, 1.55), (x - w / 2, y - d * 0.05, 1.55)], [(0, 1, 2, 3)], VITRINA, (1, 1, 1), fija=True)
 
 
+def expositor_caja(m, x, w=3.0, cols=(ROJO, AMARILLO), y=0.0, d=0.9):
+    """(Round 25, S07-B's elevations) a cold display case: a low steel body on its plinth, the produce on a tray under a
+    tall hood of glass rounded at its brow, and over it a lamp on two posts, its light along it. (`expositor` is a
+    cabinet with doors and a small slanted pane: the sheet's case is more glass than steel.)"""
+    # The body's top and the glass's. The body stands over the knee (0.55 m): lower, as the first try (0.6), the plan of
+    # what stops her took the case for clear floor (the glass is not counted) and one walked through it.
+    zb, zg = 0.72, 1.42
+    bloque(m, (x, y, 0.07), (w - 0.14, d - 0.14, 0.14), ACERO, ACERO_O)
+    bloque(m, (x, y, 0.14 + (zb - 0.2) / 2), (w, d, zb - 0.2), ACERO, ACERO_C)
+    bloque(m, (x, y - d / 2 - 0.012, 0.3), (w - 0.1, 0.024, 0.2), ACERO, ACERO_M)  # its pale front panel
+    bloque(m, (x, y, zb - 0.03), (w + 0.08, d + 0.08, 0.06), ACERO, ACERO_M)
+    n = len(cols)
+    for i, c in enumerate(cols):
+        cubeta(m, x - w / 2 + w * (i + 0.5) / n, y - 0.04, zb, w / n - 0.1, d * 0.62, c, 0.13)
+    # the hood's outline, from its front foot up, round the brow and back to its rear foot
+    yf, yb, r = y - d / 2 + 0.03, y + d / 2 - 0.05, 0.3
+    perfil = [(yf, zb), (yf, zg - r)] + [(yf + r - r * math.cos(math.pi / 2 * i / 4), zg - r + r * math.sin(math.pi / 2 * i / 4)) for i in range(1, 5)] + [(yb, zg), (yb, zb)]
+    k = len(perfil)
+    vs = [(x + s * w / 2, py, pz) for s in (-1, 1) for py, pz in perfil]
+    m.add(vs, [(i, k + i, k + i + 1, i + 1) for i in range(k - 2)], VITRINA, (1, 1, 1), fija=True)
+    for s in (-1, 1):  # its ends: a pane each, and the steel that frames them
+        m.add([(x + s * w / 2, py, pz) for py, pz in perfil], [tuple(range(k))], VITRINA, (1, 1, 1), fija=True)
+        tubo(m, [Vector((x + s * w / 2, py, pz)) for py, pz in perfil], 0.028, ACERO, 4, False, ACERO_M)
+    bloque(m, (x, yb, (zb + zg) / 2), (w, 0.04, zg - zb), COLOR, (0.8, 0.9, 1.0))  # its back: pale and cold, as lit glass (steel, it hid the hood)
+    tubo(m, [Vector((x - w / 2, yf, zb + 0.02)), Vector((x + w / 2, yf, zb + 0.02))], 0.03, ACERO, 4, False, ACERO_M)
+    tubo(m, [Vector((x - w / 2, yf + r, zg)), Vector((x + w / 2, yf + r, zg))], 0.025, ACERO, 4, False, ACERO_M)
+    for s in (-1, 1):  # the lamp over it
+        bloque(m, (x + s * (w / 2 - 0.25), yb - 0.04, zg + 0.14), (0.05, 0.05, 0.28), ACERO, ACERO_M)
+    bloque(m, (x, y + 0.02, zg + 0.42), (w * 0.84, d * 0.62, 0.26), COLOR, (0.78, 0.88, 0.98))  # (the sheet's lamp is a pale blue hood as deep as a third of the glass)
+    bloque(m, (x, y + 0.02 - d * 0.31 - 0.012, zg + 0.42), (w * 0.7, 0.024, 0.09), CIAN, (1, 1, 1))
+    bloque(m, (x, y + 0.02, zg + 0.285), (w * 0.7, d * 0.4, 0.012), CIAN, (1, 1, 1))
+
+
 def buffet(m):
     """S07-A's serving line: a long counter of dishes under glass, two screens over it, a dispenser at either end."""
     expositor(m, 0.0, 5.4, (AMARILLO, ROJO, VERDE, AMARILLO, ROJO), 0.0, 1.0)
@@ -1923,14 +1978,22 @@ def mostrador(m, a, r=5.0, ancho=27.0, fondo_=1.4, cols=(ROJO, AMARILLO, ROJO)):
         cilindro(m, polar(r + fondo_ / 2 - 0.12, G(b), 0.9), 0.03, 0.6, ACERO, ACERO_M, 6)
 
 
-def terminal(m, x, y=0.0):
-    """A screen on its pedestal, as S08's elevations draw them between the counters."""
-    cilindro(m, (x, y, 0.0), 0.26, 0.07, ACERO, ACERO_O, 10)
-    torno(m, (x, y, 0.07), [(0.17, 0.0), (0.1, 0.12), (0.085, 0.82), (0.15, 0.9), (0.0, 0.9)], 8, ACERO, ACERO_C)
-    bloque(m, (x, y + 0.02, 1.22), (0.62, 0.1, 0.5), ACERO, ACERO_C)
-    bloque(m, (x, y - 0.035, 1.23), (0.5, 0.012, 0.38), PANTALLA, (0, 0, 0))
-    bloque(m, (x - 0.08, y - 0.042, 1.27), (0.2, 0.012, 0.05), CIAN, (1, 1, 1))
-    bloque(m, (x + 0.02, y - 0.042, 1.17), (0.3, 0.012, 0.04), CIAN, (1, 1, 1))
+def terminal(m, x, y=0.0, w=0.52, z=0.97):
+    """A screen on its pedestal, as S08's elevations draw them between the counters (and S09's, larger, by its drums):
+    w its glass's width, z where its frame starts. (Round 25) its frame fat and pale, a line of text and bars of light
+    that climb on it, a strip of light down the pedestal's waist: until then a thin steel frame and two dashes."""
+    h = w * 0.76
+    cilindro(m, (x, y, 0.0), 0.2 + w * 0.12, 0.07, ACERO, ACERO_O, 10)
+    torno(m, (x, y, 0.07), [(0.12 + w * 0.1, 0.0), (0.1, 0.12), (0.085, z - 0.22), (0.16, z - 0.1), (0.0, z - 0.1)], 8, ACERO, (0.9, 0.92, 0.95))
+    bloque(m, (x, y - 0.094, 0.19 + (z - 0.45) / 2), (0.045, 0.012, z - 0.5), CIAN, (1, 1, 1))
+    zc = z + h / 2 + 0.08
+    bloque(m, (x, y + 0.02, zc), (w + 0.16, 0.1, h + 0.16), ACERO, (0.9, 0.92, 0.95))
+    bloque(m, (x, y - 0.035, zc), (w, 0.012, h), PANTALLA, (0, 0, 0))
+    L = lambda cx, cz, a, b: bloque(m, (x + cx * w, y - 0.042, zc + cz * h), (a * w, 0.012, b * h), CIAN, (1, 1, 1))
+    L(-0.2, 0.26, 0.34, 0.1)
+    L(-0.25, 0.06, 0.24, 0.08)
+    for i in range(4):
+        L(0.1 + 0.1 * i, -0.36 + 0.07 * (i + 1), 0.065, 0.14 * (i + 1))
 
 
 def distribucion(m):
@@ -1941,21 +2004,21 @@ def distribucion(m):
     # A: cabinets and a counter of produce; the door; a desk, a counter of greens and a rack
     with m.con(W(120)):
         armario(m, -2.2, 0.0, 0.9, 1.8)
-        expositor(m, -0.1, 3.0, (ROJO, ROJO, AMARILLO))
+        expositor_caja(m, -0.1, 3.0, (ROJO, ROJO, AMARILLO))
         terminal(m, 2.0)
     with m.con(W(60)):
         terminal(m, -2.2)
-        expositor(m, -0.2, 3.0, (ROJO, VERDE, VERDE))
+        expositor_caja(m, -0.2, 3.0, (ROJO, VERDE, VERDE))
         estante(m, 1.2, 1.6, 0.55, 3, "carton", 2.0)
     # B: counters between their kiosks; cabinets and a rack
     with m.con(W(30)):
         terminal(m, -2.4)
-        expositor(m, -1.0, 2.0, (ROJO, ROJO))
-        expositor(m, 1.2, 2.2, (ROJO, AMARILLO))
+        expositor_caja(m, -1.0, 2.0, (ROJO, ROJO))
+        expositor_caja(m, 1.2, 2.2, (ROJO, AMARILLO))
     with m.con(W(0)):
         terminal(m, -2.2)
-        expositor(m, -0.6, 2.2, (ROJO, ROJO))
-        expositor(m, 1.6, 2.0, (VERDE, VERDE))
+        expositor_caja(m, -0.6, 2.2, (ROJO, ROJO))
+        expositor_caja(m, 1.6, 2.0, (VERDE, VERDE))
     with m.con(W(330)):
         terminal(m, -2.2)
         armario(m, -1.0, 0.0, 0.9, 1.6)
@@ -1974,13 +2037,13 @@ def distribucion(m):
     with m.con(W(210)):
         estante(m, 1.2, 1.6, 0.55, 3, "doradas", -2.0)
         consola(m, -1.0, 0.0, 0.5)
-        expositor(m, 0.8, 2.6, (AMARILLO, AMARILLO))
+        expositor_caja(m, 0.8, 2.6, (AMARILLO, AMARILLO))
     with m.con(W(180)):
-        expositor(m, -1.4, 2.3, (ROJO, ROJO))
+        expositor_caja(m, -1.4, 2.3, (ROJO, ROJO))
         consola(m, 0.1, 0.0, 0.5)
-        expositor(m, 1.6, 2.2, (ROJO, AMARILLO))
+        expositor_caja(m, 1.6, 2.2, (ROJO, AMARILLO))
     with m.con(W(150)):
-        expositor(m, -0.8, 2.6, (AMARILLO, AMARILLO))
+        expositor_caja(m, -0.8, 2.6, (AMARILLO, AMARILLO))
         consola(m, 1.0, 0.0, 0.5)
         estante(m, 1.2, 1.6, 0.55, 3, "doradas", 2.0)
     mostrador(m, 135, 5.45, 26, 1.2, (AMARILLO, AMARILLO, ROJO))
@@ -2189,16 +2252,16 @@ SALAS = {
     "camara": dict(nombre="Cámara frigorífica", lamina=("S06", "S06-A_Camara_frigorifica.png"), hacer=camara, sitio=(20, -3.9, 31.5), lados=dict(A=90, B=0, C=270, D=180), ciego=GRIS_PANEL, techo="frio", grados=106, altos=BAJOS,
                    cajas=dict(planta=(30, 5, 530, 505), A=(588, 8, 1530, 120), B=(588, 130, 1530, 246), C=(588, 256, 1530, 372), D=(588, 380, 1530, 497), iso1=(5, 518, 466, 795),
                               iso2=(474, 518, 935, 795), techo=(943, 518, 1232, 795), suelo=(1240, 518, 1530, 795)), iso=(270, 285)),
-    "conservacion": dict(nombre="Conservación", lamina=("S06", "S06-B_Conservacion.png"), hacer=conservacion, sitio=(20, 12.5, 26.0), lados=dict(A=90, B=0, C=270, D=180), techo="cian", grados=134, altos=BAJOS,
+    "conservacion": dict(nombre="Conservación", lamina=("S06", "S06-B_Conservacion.png"), hacer=conservacion, zocalo=(0.74, 0.75, 0.79), sitio=(20, 12.5, 26.0), lados=dict(A=90, B=0, C=270, D=180), techo="cian", grados=134, altos=BAJOS,
                          cajas=dict(planta=(40, 5, 455, 435), A=(508, 8, 1530, 97), B=(508, 110, 1530, 207), C=(508, 217, 1530, 315), D=(508, 325, 1530, 430), iso1=(5, 445, 455, 710),
                                     iso2=(463, 445, 922, 710), techo=(930, 445, 1235, 710), suelo=(1243, 445, 1530, 710)), iso=(270, 100)),
-    "almacen": dict(nombre="Almacén general", lamina=("S06", "S06-C_Almacen_general.png"), hacer=almacen, sitio=(0, 25, 16.6), lados=dict(A=90, B=0, C=270, D=180), techo="cian", grados=130,
+    "almacen": dict(nombre="Almacén general", lamina=("S06", "S06-C_Almacen_general.png"), hacer=almacen, zocalo=(0.74, 0.75, 0.79), sitio=(0, 25, 16.6), lados=dict(A=90, B=0, C=270, D=180), techo="cian", grados=130,
                     cajas=dict(planta=(30, 45, 470, 475), A=(557, 8, 1530, 112), B=(557, 122, 1530, 225), C=(557, 236, 1530, 342), D=(557, 352, 1530, 460), iso1=(5, 485, 472, 755),
                                iso2=(480, 485, 950, 755), techo=(958, 485, 1242, 755), suelo=(1250, 485, 1530, 755)), iso=(270, 290)),
     "comedor": dict(nombre="Comedor comunitario multiespecie", lamina=("S07", "S07-A_Comedor_multiespecie.png"), hacer=comedor, sitio=(-30, -8, 16.6), sep=0.0, lados=dict(A=90, B=0, C=270, D=180), ciegos={90: CREMA}, techo="cian", techo_col=(0.83, 0.72, 0.69), grados=112, altos=BAJOS,
                     cajas=dict(planta=(30, 40, 505, 490), A=(570, 8, 1530, 117), B=(570, 127, 1530, 235), C=(570, 245, 1530, 357), D=(570, 368, 1530, 487), iso1=(5, 498, 473, 768),
                                iso2=(482, 498, 962, 768), techo=(970, 498, 1256, 768), suelo=(1264, 498, 1530, 768)), iso=(270, 110), rmin=dict(A=lambda d: 8.6 if abs(d) < 24 else 9.75, B=9.75, C=9.75, D=9.75)),
-    "distribucion": dict(nombre="Distribución alimentaria", lamina=("S07", "S07-B_Distribucion.png"), hacer=distribucion, sitio=(30, -8, 16.6), lados=dict(A=90, B=0, C=270, D=180), puertas={90: "acero", 270: "acero"}, techo="cian", techo_col=(0.8, 0.76, 0.8), grados=120, altos=BAJOS,
+    "distribucion": dict(nombre="Distribución alimentaria", lamina=("S07", "S07-B_Distribucion.png"), hacer=distribucion, zocalo=(0.74, 0.75, 0.79), sitio=(30, -8, 16.6), lados=dict(A=90, B=0, C=270, D=180), puertas={90: "acero", 270: "acero"}, techo="cian", techo_col=(0.8, 0.76, 0.8), grados=120, altos=BAJOS,
                          cajas=dict(planta=(35, 35, 495, 465), A=(577, 8, 1530, 108), B=(577, 118, 1530, 222), C=(577, 232, 1530, 335), D=(577, 345, 1530, 450), iso1=(5, 475, 468, 753),
                                     iso2=(476, 475, 915, 753), techo=(922, 475, 1225, 753), suelo=(1232, 475, 1530, 753)), iso=(270, 250)),
     "invernadero": dict(nombre="Invernadero complementario", lamina=("S08", "S08-A_Invernadero.png"), hacer=invernadero, sitio=(0, 25, 36.5), lados=dict(A=90, B=0, C=270, D=180), techo="cupula", grados=115, altos=BAJOS,
@@ -2314,13 +2377,18 @@ def puertas_de(sala):
     return p
 
 
-def racimos(m, tz, hueco=0.15):
+def racimos(m, tz, hueco=0.15, aparte=None):
     """A group's furniture that stands apart: its bits (each a run of vertices) joined when their plans overlap or come
-    within `hueco` of each other. A table with its stools and chairs is one; two tables, two."""
-    cajas = []
+    within `hueco` of each other. A table with its stools and chairs is one; two tables, two. aparte(xs, ys): a bit it
+    holds true of goes alone and joins nothing (a rail round the tree: its box covers the middle, and would gather into
+    its cluster everything that stands inside it, to grow with the shell; the reviewer of round 33 saw it coming)."""
+    cajas, solos = [], []
     for v0, v1 in tz:
         if v1 > v0:
             xs, ys = [m.v[i].x for i in range(v0, v1)], [m.v[i].y for i in range(v0, v1)]
+            if aparte and aparte(xs, ys):
+                solos.append([(v0, v1)])
+                continue
             cajas.append((min(xs) - hueco, min(ys) - hueco, max(xs) + hueco, max(ys) + hueco, v0, v1))
     padre = list(range(len(cajas)))
 
@@ -2337,7 +2405,7 @@ def racimos(m, tz, hueco=0.15):
     juntos = {}
     for a, c in enumerate(cajas):
         juntos.setdefault(raiz(a), []).append((c[4], c[5]))
-    return list(juntos.values())
+    return solos + list(juntos.values())
 
 
 def holgar(m, sala, nv0, K):
@@ -2362,7 +2430,7 @@ def holgar(m, sala, nv0, K):
         for g, tz in grupos.items():
             idx = [i for v0, v1 in tz for i in range(v0, v1)]
             if idx and rodea([m.v[i].x for i in idx], [m.v[i].y for i in idx]):
-                partes = racimos(m, tz)
+                partes = racimos(m, tz, aparte=rodea)
                 if os.environ.get("HOLGAR_VER"):
                     print("RODEA", sala, "grupo", g, "partes", len(partes), flush=True)
                 sueltos += [(None, p) for p in partes]

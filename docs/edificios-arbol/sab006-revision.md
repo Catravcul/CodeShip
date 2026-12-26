@@ -398,12 +398,58 @@ no cambian):
   (barandilla, mostrador en anillo), su caja cubre el medio y arrastra a su racimo todo lo que hay dentro, que vuelve a
   crecer con la cáscara. Hoy no pasa (`HOLGAR_VER=1`: solo la barandilla de la jardinera), pero se puede colar en otra
   sala. Arreglo: apartar antes lo que rodea el medio, o juntar por la huella y no por la caja.
+  **Hecho** (decimoctava tanda): `racimos(..., aparte=rodea)` deja solo, sin juntarlo con nada, cada trozo cuya caja
+  rodea el medio; el resto se junta entre sí. Los obstáculos de las once salas salen idénticos.
 - `canto` (sab006.py) lee `f.normal` después de mover los vértices llamando solo a `recalc_face_normals`; si no se
   recalculan las normales, el tono claro de arriba y el musgo caen donde miraba la esfera sin deformar. Añadir
   `bm.normal_update()` tras el bucle de vértices y mirar de cerca una piedra aplastada por debajo.
+  **Hecho** (decimoctava tanda): añadido; en el juego el musgo queda en lo alto de cada piedra.
 - Las piedras del estanque, ahora de 4,2–6,2 m, solo dejan libre 0,12 rad alrededor de cada salto: en el eje corto
   (ry 12) eso es 1,5 m y una piedra vecina puede tapar la cascada y media poza. Hacer el hueco según la piedra
   (`cerca(a, b) < (s / 2 + 2) / (rx * 1.08)`) y mirar los seis saltos.
+  **Hecho** (decimoctava tanda): el hueco se mide en metros sobre el borde (de la piedra al medio del salto más
+  cercano, no en radianes: en una elipse no valen lo mismo en cada eje). Una piedra a la que le falta sitio se hace tan
+  pequeña como quepa (su mitad con sus bultos y los 2 m del salto) y, si quedara en menos de un tercio, no se pone.
+  Mirados los seis saltos en el juego (sabana nueva), de frente y desde fuera: los seis se ven enteros con su poza.
+  `CHOQUES 0`. Peso: 6,41 MB el de lejos y 5,13 MB el de cerca.
+  Queda: en la vista principal las piedras del frente, entre los saltos, salen más pequeñas que las de la lámina, que
+  las dibuja grandes y tocándose con el salto en un hueco estrecho; a ese tamaño tapaban el salto en el juego.
+
+## Salas, vuelta 25 (decimoctava tanda)
+
+Comparados otra vez los alzados de distribución, almacén, conservación y la escuela con sus láminas:
+
+- Distribución (S08-B, alzados): las vitrinas del muro eran mostradores abiertos con una visera; la lámina dibuja un
+  cuerpo bajo de acero, la bandeja de género bajo una campana alta de cristal con la frente redondeada, y encima una
+  lámpara azul claro sobre dos postes. Es `expositor_caja` (las diez del muro; el bufé del comedor sigue con
+  `expositor`). Su cuerpo sube hasta 0,72 m: con 0,6 m el plano de lo que estorba (entre la rodilla, 0,55 m, y la
+  cabeza) no veía la vitrina, porque el cristal no cuenta, y se la habría atravesado.
+- Zócalo: bajo los ventanales, distribución, almacén y conservación llevan en sus láminas una piedra gris clara donde
+  las demás salas lo llevan crema. Una sala lo dice con `zocalo=(color)` en `SALAS`; `cascara` lo deja en `ZOCALO`
+  para `bahia`.
+- Puertas doradas (S04-A, alzado A, y las demás salas que las llevan): las ramas de cada hoja eran palos rectos; la
+  lámina las dibuja como una planta, todas curvas (un tallo en ese, una rama hacia la clave y dos hacia fuera), y con
+  un travesaño de oro abajo. Las ramas pasan por una curva suave (`rama`, dentro de `puerta_oro`) y adelgazan hacia
+  la punta. Solo en el nivel de cerca.
+- Pantallas de pie (S08-B y S09-A): `terminal` lleva el marco claro y ancho, una línea de texto y barras de luz que
+  suben, y una tira de luz en el pie; admite ancho y altura. El almacén usa `terminal` donde su lámina dibuja pantallas
+  sobre un pie (junto a la puerta y junto a los bidones); llevaba `consola`, una caja con la pantalla encima.
+- Almacén (S09-A, alzado A): los tres bidones son de esmalte claro con dos aros y un pomo en la tapa, sin luz
+  (`bidon(..., palido=True)`); eran de acero con una tira de luz.
+- Queda: la lámina de conservación no dibuja puerta donde el juego la necesita (alzado C: en su sitio hay tres arcones
+  y una pantalla); el azul de las pantallas es más vivo en las láminas (`PANTALLA` es de todas las salas: no se tocó).
+
+Comprobado: el paso de tres personas no cambia (87 % a 96 % del suelo libre, todas las puertas con paso). Peso de las
+salas que cambian: escuela, preparación y procesamiento suben unos 35 KB cada una (las ramas curvas de sus puertas).
+
+Avisos del revisor al fusionar la vuelta 25 de las salas (piden Blender):
+- Junto a los saltos, el hueco de las piedras (`hueco < s * 0.5 + 2.0`) cuenta la media piedra sin los bultos de
+  `canto`, que la estiran hasta ~1,3 veces, y la lámina de agua se abre a 1,95 m al pie: una piedra de 6 m con dos
+  bultos a lo largo de la orilla puede volver a tapar parte de la cascada. Contar `s * 0.5 * 1.35` (o que `canto` diga
+  su bulto mayor) frente al ancho mayor del salto.
+- El travesaño bajo de las puertas doradas (`sab006_salas.py`, un tubo de 0,13 m de radio a 0,13 m de altura de punta a
+  punta) cruza también el umbral: se pasa por encima de una barra de oro de 26 cm que el plano no ve (está bajo la
+  rodilla). Ponerlo solo bajo cada hoja, o subirlo y adelgazarlo como parte del marco.
 
 ## Órdenes
 

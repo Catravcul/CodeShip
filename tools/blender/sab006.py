@@ -57,25 +57,26 @@ def solar_tex():
 
 
 def manzano_tex():
-    """A bough of the apple trees: a score of great leaves, bright yellow-green over dark, each with its midrib."""
+    """A rosette of the apple trees (the hero view, enlarged): long pointed leaves that spread from one heart, dark ones
+    under, bright yellow-green ones over, each with its midrib and its lit tip (round 36; they were leaves strewn at random)."""
     n = 256
     Y, X = np.mgrid[0:n, 0:n]
     X, Y = X / n * 2 - 1, 1 - Y / n * 2
     rng = np.random.default_rng(77)
-    col, alfa = np.zeros((n, n, 3)) + c255(30, 62, 16), np.zeros((n, n))
-    for i in range(30):
-        r, a = 0.72 * math.sqrt(rng.random()), rng.random() * TAU
-        ox, oy, g = r * math.cos(a), r * math.sin(a), a + rng.uniform(-0.9, 0.9)
-        largo, ancho = rng.uniform(0.42, 0.62), rng.uniform(0.11, 0.16)
-        u = (X - ox) * math.cos(g) + (Y - oy) * math.sin(g) + largo / 2
-        w = -(X - ox) * math.sin(g) + (Y - oy) * math.cos(g)
-        t = np.clip(u / largo, 0, 1)
-        dentro_ = (u > 0) & (u < largo) & (np.abs(w) < ancho * np.sin(np.pi * t ** 0.75))
-        k = 0.3 + 0.7 * i / 30
-        hoja = lerp(c255(44, 104, 22), c255(186, 222, 52), np.full((n, n), k * (0.6 + 0.4 * rng.random()))) * (0.78 + 0.3 * t)[..., None]
-        hoja = np.where((np.abs(w) < 0.012)[..., None], hoja * 1.25 + 0.05, hoja)
-        hoja = hoja * (1 - 0.35 * np.clip(np.abs(w) / (ancho + 1e-6), 0, 1) ** 3)[..., None]
-        col, alfa = np.where(dentro_[..., None], hoja, col), np.where(dentro_, 1.0, alfa)
+    col, alfa = np.zeros((n, n, 3)) + c255(46, 86, 20), np.zeros((n, n))
+    for cuantas, l0, l1, ancho, k in ((11, 0.86, 0.99, 0.15, 0.1), (10, 0.76, 0.92, 0.145, 0.45), (8, 0.55, 0.72, 0.135, 0.75), (5, 0.3, 0.45, 0.11, 1.0)):
+        a0 = rng.random() * TAU
+        for i in range(cuantas):
+            g, largo = a0 + TAU * (i + rng.uniform(-0.2, 0.2)) / cuantas, rng.uniform(l0, l1)
+            u, w = X * math.cos(g) + Y * math.sin(g), -X * math.sin(g) + Y * math.cos(g)
+            w = w - 0.1 * rng.uniform(-1, 1) * np.clip(u, 0, 1) ** 2  # a little bent
+            t = np.clip(u / largo, 0, 1)
+            medio = ancho * np.sin(np.pi * t ** 0.8) ** 0.85
+            dentro_ = (u > 0) & (u < largo) & (np.abs(w) < medio)
+            hoja = lerp(c255(68, 132, 26), c255(208, 234, 64), np.full((n, n), k * rng.uniform(0.75, 1.0))) * (0.62 + 0.5 * t)[..., None]
+            hoja = np.where((np.abs(w) < 0.011)[..., None], hoja * 1.25 + 0.05, hoja)
+            hoja = hoja * (1 - 0.45 * np.clip(np.abs(w) / (medio + 1e-6), 0, 1) ** 4)[..., None]
+            col, alfa = np.where(dentro_[..., None], hoja, col), np.where(dentro_, 1.0, alfa)
     return np.clip(col, 0, 1), None, alfa
 
 
@@ -566,6 +567,11 @@ def g_arbol(k):
             if i % 3 == 0:  # and it forks
                 b3 = a + w3 + rr.choice((-1, 1)) * rr.uniform(0.25, 0.5)
                 rama(m, [pts[2], p + polar(d1 * 0.86, (a + w3 * 0.8 + b3) / 2, 0.12), p + polar(d1 * rr.uniform(0.95, 1.1), b3, -0.3)], [r * 0.05, r * 0.035, r * 0.01], 4, FICUS, (1.0, 0.86, 0.6), nivel=(0,))
+        for i in range(12):  # (round 36) and roots that cross from one great root's back to its neighbour's foot: they interlace
+            a, s_ = TAU * (i + rr.uniform(-0.2, 0.2)) / 12, 1 if i % 2 else -1
+            b4 = a + s_ * rr.uniform(0.55, 0.85)
+            rama(m, [p + polar(r * 1.75, a, 2.3), p + polar(r * 2.2, a + (b4 - a) * 0.3, 1.45), p + polar(r * 2.7, a + (b4 - a) * 0.65, 0.75), p + polar(r * 3.2, b4, 0.2), p + polar(r * 3.7, b4 + s_ * 0.12, -0.3)],
+                 [r * q for q in (0.1, 0.12, 0.1, 0.07, 0.02)], 5, FICUS, m.var((1.0, 0.86, 0.6), 0.08), nivel=(0, 1))
         for i in range(18):  # moss and ferns on the ground among them
             a, d = TAU * rr.random(), r * rr.uniform(1.9, 4.2)
             luz = rr.uniform(0.6, 1.0)
@@ -1165,25 +1171,25 @@ def g_agua(m):
     m.add(vs, [(2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)) for i in range(n)], MUSGO, (0.8, 0.9, 0.6), fija=True, nivel=(0, 1, 2))
     presas = (-2.6, -1.85, -1.33, -0.7)  # the small weirs that spill over it, each in a gap of its stones
     # The great stones of its rim (the hero view: big, and touching). They fill what each two weirs leave between them, the
-    # last one beside a weir clear of its fall by 2 m from its middle, lumps and all (a stone's lumps stretch it to 1.35).
+    # last one beside a weir clear of its fall by 1.45 m from its middle, lumps and all (a stone's lumps stretch it to 1.35).
     piedras, bordes = [], sorted(presas) + [min(presas) + TAU]
     for a0, a1 in zip(bordes, bordes[1:]):
         fino = [a0 + (a1 - a0) * j / 400 for j in range(401)]
         largo = [0.0]
         for u, v in zip(fino, fino[1:]):
             largo.append(largo[-1] + (E(u, 1.08) - E(v, 1.08)).length)
-        libre = largo[-1] - 4.0
+        libre = largo[-1] - 2.9
         s = min(5.4, libre / 1.35)
-        n_ = 1 + max(0, math.ceil((libre - 1.35 * s) / (s * 0.86)))
+        n_ = 1 + max(0, math.ceil((libre - 1.35 * s) / (s * 0.76)))
         for j in range(n_):
-            d = 2.0 + (0.675 * s + (libre - 1.35 * s) * j / (n_ - 1) if n_ > 1 else libre / 2)
+            d = 1.45 + (0.675 * s + (libre - 1.35 * s) * j / (n_ - 1) if n_ > 1 else libre / 2)
             q_ = m.rng.uniform(0.86, 1.0)
             piedras.append((fino[min(range(401), key=lambda i_: abs(largo[i_] - d))], s * q_, m.rng.uniform(2.3, 3.0) * min(1, s / 4.5)))
     for i, (a, s, alto_) in enumerate(piedras):
         nivelar(m, (0,), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 3)
         nivelar(m, (1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 2)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
-        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
+        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.05
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
         m.add([p0 - lado, p0 + lado, p1 + lado, p1 - lado, p2 - lado * 1.15, p2 + lado * 1.15, p3 + lado * 1.3, p3 - lado * 1.3], [(0, 1, 2, 3), (3, 2, 5, 4), (4, 5, 6, 7)], SAVIA, (0.8, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
         for s_ in (-0.6, -0.15, 0.3, 0.7):  # its threads of foam

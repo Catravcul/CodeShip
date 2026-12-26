@@ -5,9 +5,9 @@
 #   public/modelos/sab-002/<imagen>.png   las texturas, una vez para todos (los GLB las nombran por su ruta)
 #   src/modules/lengai/data/sab002-salas.ts  medio, suelo, radio y alto de cada sala
 # «El interior no se renderiza desde fuera y el exterior no se renderiza desde dentro» (Berón 2026-12-25): lo que hay
-# dentro de cada sala (muebles, máquinas) se quita de los tres niveles del exterior y va solo a su archivo de sala, que se
-# carga al entrar (escena-interior.ts); el árbol (corteza, musgo, hojas) y las cubiertas (cúpulas de cristal, toldos y su
-# armazón) se quedan en el exterior: son lo que se ve de cada sala desde fuera.
+# dentro de cada sala (los muebles, que sab002.py exporta en nodos «*mueble») se quita de los tres niveles del exterior y va
+# solo a su archivo de sala, que se carga al entrar (escena-interior.ts); lo construido (árbol, cúpulas, toldos, telescopio)
+# se queda entero en el exterior, con los nodos «*fuera» (lo poco que se ve desde fuera de los dos laboratorios abiertos).
 # Las posiciones, normales y colores se cuantizan (KHR_mesh_quantization, como los demás edificios); nada más cambia.
 #
 # Corre con el Python de Blender (lleva numpy), sin abrir Blender:
@@ -36,23 +36,20 @@ SALAS = [
 ]
 # Lo que es del árbol vivo, que pasa por las salas y se ve desde fuera: se queda en el exterior.
 ARBOL = {"corteza", "musgo", "hiedra", "follaje", "helecho", "glicina", "flores"}
+# De los muebles de estas salas de cristal, lo que se sigue viendo desde fuera: sus plantas, como en el concepto.
+CON_PLANTAS = {"biologia", "biblioteca"}
+PLANTAS = ARBOL - {"glicina"}
 # Las cubiertas de cada sala (su alto: lo más alto de ellas sobre el suelo de la sala).
 CUBIERTA = {"vidrio", "tela", "metal"}
-# Su envoltura (envolventes): casillas de PASO_H m de alto y SECTORES gajos; lo que queda a HOLGURA m de lo más lejano de
-# su casilla es la cúpula o el toldo; lo de más adentro (máquinas, vidriería, el telescopio) es de la sala.
-PASO_H = 0.5
-SECTORES = 24
-HOLGURA = 0.6
-# Un hueco en la envoltura (una puerta) no deja fuera lo que hay más de HUECO m por dentro de lo que alcanza a esa altura.
-HUECO = 1.0
-# Hasta BAJO m sobre el suelo, la envoltura es el muro: lo que queda a más de PARED m por dentro de él es mueble.
-BAJO = 2.5
-PARED = 1.5
-# Y solo las piezas grandes (de PIEZA m o más: un paño de cúpula, un toldo, un muro, una costilla): los frascos, las
-# vitrinas y las máquinas junto al muro son piezas pequeñas.
-PIEZA = 2.5
-# Una pieza es de la envoltura si al menos PARTE de sus triángulos dentro de la sala están en ella; entonces va entera.
-PARTE = 0.3
+# Lo construido que lleva la escena de cada sala: el de su propio grupo hasta ALCANCE m de su eje (su terraza entera; en el
+# observatorio, también el telescopio), y el árbol vivo que la cruza (nodos «*arbol»), de cualquier grupo, hasta ARBOL_R m y ARBOL_H m por
+# encima (sus hojas, HOJAS_R y HOJAS_H). Lo que cruza el borde se corta limpio por él (recortar): a triángulos enteros, los troncos acababan en astillas,
+# el piso en dientes de sierra, y asomaban trozos sueltos de las terrazas vecinas.
+GRUPO_DE = {"quimica": "izquierda", "biologia": "izquierda", "fisica": "derecha", "biblioteca": "biblioteca", "observatorio": "observatorio"}
+ALCANCE = {"quimica": 11.3, "fisica": 11.3, "biologia": 11.3, "biblioteca": 11.3, "observatorio": 14.5}
+ARBOL_R, ARBOL_H = 30.0, 40.0  # troncos y ramas enteros: su corte no se ve
+HOJAS_R, HOJAS_H = 24.0, 16.0  # sus hojas, las del nivel medio más allá de la terraza
+BAJO_SUELO = 0.8  # bajo el suelo de la sala, el terreno pintado de su escena lo tapa todo
 # Los demás pisos del plano (bx, by, z, r, hueco): lo que está sobre uno de ellos es de ese piso, no de la sala de debajo.
 PISOS = [(0, 0, 6.45, 14, 0), (-22, -9, 11.15, 10.5, 0), (25, -7, 13.15, 10.5, 0), (8.6, -8.6, 13.15, 7, 0), (-19, 3, 22.25, 10.5, 0),
          (17, 5, 22.85, 10.5, 0), (33.6, 5.6, 22.76, 4.5, 0), (-6.6, -4.2, 25.433, 4, 0), (5.6, -5.4, 29.05, 3.6, 0),
@@ -261,7 +258,7 @@ def altos(prims):
     for sala in SALAS:
         top = 0.0
         for g, mat, P, N, UV, C, I in prims:
-            if mat not in CUBIERTA:
+            if mat not in CUBIERTA or g != GRUPO_DE[sala[0]]:
                 continue
             c = centros(P, I)
             m = en_sala(c, sala, 0.3, 0.5, 18)
@@ -271,108 +268,102 @@ def altos(prims):
     return out
 
 
-def polares(c, sala):
-    """Each middle's distance to the room's axis, its height over the room's floor and its bearing round the axis."""
-    _, bx, by, z = sala[:4]
-    return np.hypot(c[:, 0] - bx, -c[:, 2] - by), c[:, 1] - z, np.arctan2(-c[:, 2] - by, c[:, 0] - bx)
-
-
-def casillas(h, ang):
-    """The cell of each middle: height in steps of PASO_H, bearing in SECTORES slices."""
-    return np.floor(h / PASO_H).astype(np.int64) * 1000 + (np.floor((ang + np.pi) / (2 * np.pi) * SECTORES).astype(np.int64) % SECTORES)
-
-
-def envolventes(prims, alto):
-    """For each room, the shell of its roofing (glass, canvas, frame): in each cell of height and bearing, the farthest of
-    those triangles from the room's axis. A dome or an awning is always the outermost roofing at its height; a machine,
-    a glass vessel or the telescope stands inside it, nearer the axis."""
-    out = {}
-    for sala in SALAS:
-        env = {}
-        for g, mat, P, N, UV, C, I in prims:
-            if mat not in CUBIERTA:
-                continue
-            c = centros(P, I)
-            m = en_sala(c, sala, 0.3, 0.2, alto[sala[0]] + 0.5)
-            if not m.any():
-                continue
-            d, h, ang = polares(c[m], sala)
-            for k, v in zip(casillas(h, ang).tolist(), d.tolist()):
-                if v > env.get(k, -1.0):
-                    env[k] = v
-        out[sala[0]] = env
-    return out
-
-
-def en_cubierta(c, sala, env):
-    """Which middles lie on the room's roofing shell (within HOLGURA of the farthest roofing in their cell)."""
-    d, h, ang = polares(c, sala)
-    k = casillas(h, ang)
-    # Where a gap in the shell (a doorway, an opening) leaves a cell to a machine, the shell's own reach at that height
-    # (the middle of its cells round the axis) still marks it as inside.
-    anillo = {}
-    for kk, v in env.items():
-        anillo.setdefault(kk // 1000, []).append(v)
-    tope = np.array([max(env.get(x, np.inf), float(np.median(anillo[x // 1000])) - HUECO if x // 1000 in anillo else -np.inf)
-                     for x in k.tolist()])
-    # Low down the shell is the wall itself: what stands more than PARED m inside it there is furniture.
-    return (d >= tope - HOLGURA) & ((h >= BAJO) | (d >= sala[4] - PARED))
-
-
-def piezas(P, I):
-    """The piece each triangle belongs to (its connected surface, the vertices welded by position) and that piece's size
-    (the longest side of its box)."""
-    _, v = np.unique(np.round(P, 4), axis=0, return_inverse=True)
-    v = v.reshape(-1)
-    T = v[I]
-    lab = np.arange(v.max() + 1)
-    while True:
-        m = lab[T].min(axis=1)
-        nuevo = lab.copy()
-        for k in range(3):
-            np.minimum.at(nuevo, T[:, k], m)
-        nuevo = nuevo[nuevo]
-        if np.array_equal(nuevo, lab):
-            break
-        lab = nuevo
-    comp = lab[T[:, 0]]
-    lo = np.full((len(lab), 3), np.inf)
-    hi = np.full((len(lab), 3), -np.inf)
-    Pv = np.zeros((len(lab), 3))
-    Pv[v] = P
-    for k in range(3):
-        np.minimum.at(lo, comp, Pv[T[:, k]])
-        np.maximum.at(hi, comp, Pv[T[:, k]])
-    return comp, (hi - lo).max(axis=1)[comp]
-
-
 def exterior(prims, sufijo, alto):
-    """The groups at one level, without what stands inside the rooms: save the tree's own parts, and the roofing that
-    makes each room's shell (its dome or awning, its frame), which is what is seen of the room from outside."""
-    env = envolventes(prims, alto)
+    """The groups at one level, without the furniture of the closed rooms (the «*mueble» nodes of sab002.py, within a room's
+    walls): what is built stays whole, the telescope that leans out of its dome too."""
     por_grupo = {}
     quitados = 0
     for g, mat, P, N, UV, C, I in prims:
-        c = centros(P, I)
+        g, _, parte = g.partition("*")
         fuera = np.ones(len(I), bool)
-        if mat not in ARBOL:
-            pieza, tam = piezas(P, I) if mat in CUBIERTA else (None, None)
+        if parte == "mueble":
+            c = centros(P, I)
             for sala in SALAS:
-                dentro = en_sala(c, sala, -0.5, 0.2, alto[sala[0]] - 0.3)
-                if mat in CUBIERTA and dentro.any():
-                    # A piece is the room's shell if it is large and enough of it lies on the shell: then all of it (a
-                    # canvas's folds, a dome's inner face), and nothing of a machine or the telescope.
-                    pz = pieza[dentro]
-                    en = en_cubierta(c[dentro], sala, env[sala[0]]).astype(float)
-                    ids, inv = np.unique(pz, return_inverse=True)
-                    parte = np.bincount(inv, en) / np.bincount(inv)
-                    dentro[dentro] &= ~((tam[dentro] >= PIEZA) & (parte[inv] >= PARTE))
-                fuera &= ~dentro
+                if sala[0] in CON_PLANTAS and mat in PLANTAS:
+                    continue
+                fuera &= ~en_sala(c, sala, 0.1, -0.1, alto[sala[0]])
         quitados += int((~fuera).sum())
         if fuera.any():
-            por_grupo.setdefault(g, []).append((mat, *compactar(P, N, UV, C, I[fuera])))
-    print(f"  {sufijo}: {quitados} triángulos de dentro de las salas, fuera del exterior")
-    return por_grupo
+            por_grupo.setdefault(g, {}).setdefault(mat, []).append(compactar(P, N, UV, C, I[fuera]))
+    print(f"  {sufijo}: {quitados} triángulos de muebles de las salas, fuera del exterior")
+    return {g: [(mat, *unir(partes)) for mat, partes in mats.items()] for g, mats in por_grupo.items()}
+
+
+def unir(partes):
+    """Several (P, N, UV, C, I) as one primitive."""
+    base, Is = 0, []
+    for p in partes:
+        Is.append(p[4] + base)
+        base += len(p[0])
+    return (*(np.concatenate([p[k] for p in partes]) for k in range(4)), np.concatenate(Is))
+
+
+def recortar(datos, plano):
+    """The part of a mesh on the inner side of a cut: plano(points) → signed distance (≥ 0, inside). Triangles across it
+    are split along it."""
+    P, N, UV, C, I = datos
+    d = plano(P, P[I].mean(axis=1), I)  # by corner of each triangle: (n, 3)
+    dentro = (d >= 0).all(axis=1)
+    cruza = (d >= 0).any(axis=1) & ~dentro
+    V = np.concatenate([P, N, UV, C], axis=1)
+    nuevos, caras, base = [], [], len(V)
+    for t, dt in zip(I[cruza], d[cruza]):
+        pol = []
+        for k in range(3):
+            a, b, da, db = V[t[k]], V[t[(k + 1) % 3]], dt[k], dt[(k + 1) % 3]
+            if da >= 0:
+                pol.append(a)
+            if (da >= 0) != (db >= 0):
+                pol.append(a + (b - a) * (da / (da - db)))
+        caras += [(base, base + k, base + k + 1) for k in range(1, len(pol) - 1)]
+        nuevos += pol
+        base += len(pol)
+    if nuevos:
+        V = np.concatenate([V, np.array(nuevos)])
+    Is = np.concatenate([I[dentro], np.array(caras, np.int64).reshape(-1, 3)])
+    return V[:, :3], V[:, 3:6], V[:, 6:8], V[:, 8:], Is
+
+
+def de_la_sala(g, mat, datos, sala, alto, nivel=0):
+    """What a room's scene takes of one primitive, or None. nivel 1 gives only the leaves beyond its deck, nivel 0 the rest."""
+    sid, bx, by, z, dentro = sala
+    g, _, parte = g.partition("*")
+    P, N, UV, C, I = datos
+    c = centros(P, I)
+    if parte == "fuera":
+        return None
+    if parte == "mueble":
+        if nivel or g != GRUPO_DE[sid]:
+            return None
+        I = I[en_sala(c, sala, ALCANCE[sid] - dentro, -0.1, alto[sid] + 0.5)]
+        return (P, N, UV, C, I) if len(I) else None
+    arbol = parte == "arbol"  # the living tree itself, not the ivy and the planters of other decks
+    if not arbol and g != GRUPO_DE[sid]:
+        return None
+    R, techo = (ARBOL_R, z + alto[sid] + ARBOL_H) if arbol else (ALCANCE[sid], z + alto[sid] + 1.5)
+    # Leaves whole (cards: cut, they would show a straight edge); the rest, cut.
+    radio = np.hypot(c[:, 0] - bx, -c[:, 2] - by)
+    hojas = mat in ARBOL - {"corteza", "musgo"}
+    if nivel and not hojas:
+        return None
+    if hojas and not arbol:
+        I = I[(radio < R) & (c[:, 1] > z - BAJO_SUELO) & (c[:, 1] < techo)] if not nivel else I[:0]
+        return (P, N, UV, C, I) if len(I) else None
+    if hojas:
+        lejos = radio >= ALCANCE[sid]
+        I = I[(lejos if nivel else ~lejos) & (radio < HOJAS_R) & (c[:, 1] > z - BAJO_SUELO) & (c[:, 1] < z + alto[sid] + HOJAS_H)]
+        return (P, N, UV, C, I) if len(I) else None
+    I = I[(radio < R + 6) & (c[:, 1] > z - 8) & (c[:, 1] < techo + 8)]
+
+    def cilindro(P, m, I):  # the tangent plane of the cylinder at each triangle's own bearing
+        u = np.stack([m[:, 0] - bx, m[:, 2] + by], axis=1)
+        u /= np.maximum(np.linalg.norm(u, axis=1, keepdims=True), 1e-6)
+        return R - ((P[I][:, :, 0] - bx) * u[:, None, 0] + (P[I][:, :, 2] + by) * u[:, None, 1])
+
+    datos = recortar((P, N, UV, C, I), cilindro)
+    datos = recortar(datos, lambda P, m, I: P[I][:, :, 1] - (z - BAJO_SUELO))
+    datos = recortar(datos, lambda P, m, I: techo - P[I][:, :, 1])
+    return datos if len(datos[4]) else None
 
 
 def main(carpeta):
@@ -382,9 +373,10 @@ def main(carpeta):
     print("altos de las salas:", alto)
 
     # The main file: media and lejos.
-    w = Escritor(j0, rutas)
+    w, lod1 = Escritor(j0, rutas), None
     for archivo, nivel in (("SAB-002_LOD1.glb", "media"), ("SAB-002_LOD2.glb", "lejos")):
         _, _, prims = triangulos(os.path.join(carpeta, archivo))
+        lod1 = prims if nivel == "media" else lod1
         for g, ps in exterior(prims, nivel, alto).items():
             w.nodo(f"{g}-{nivel}", ps)
     w.guardar(os.path.join(MODELOS, f"{NOMBRE}.glb.gz"))
@@ -393,28 +385,18 @@ def main(carpeta):
         w.nodo(f"{g}-cerca", ps)
     w.guardar(os.path.join(MODELOS, f"{NOMBRE}-cerca.glb.gz"))
 
-    # Each room apart: all that is within its walls (and a little round them), its middle at 0, its floor at 0.
+    # Each room apart: its furniture, its deck and the tree through it (de_la_sala), its middle at 0, its floor at 0.
     lineas = []
     for sala in SALAS:
         sid, bx, by, z, dentro = sala
-        prims = []
-        for g, mat, P, N, UV, C, I in lod0:
-            m = en_sala(centros(P, I), sala, 1.5, -0.8, alto[sid] + 0.5)
-            if m.any():
-                Pc, Nc, UVc, Cc, Ic = compactar(P, N, UV, C, I[m])
-                prims.append((mat, Pc - np.array([bx, z, -by]), Nc, UVc, Cc, Ic))
-        # One primitive per material.
         juntos = {}
-        for mat, *rest in prims:
-            juntos.setdefault(mat, []).append(rest)
-        unidos = []
-        for mat, partes in juntos.items():
-            base = 0
-            Is = []
-            for p in partes:
-                Is.append(p[4] + base)
-                base += len(p[0])
-            unidos.append((mat, *(np.concatenate([p[k] for p in partes]) for k in range(4)), np.concatenate(Is)))
+        for nivel, prims in enumerate((lod0, lod1)):
+            for g, mat, *datos in prims:
+                suyo = de_la_sala(g, mat, datos, sala, alto, nivel)
+                if suyo:
+                    Pc, *resto = compactar(*suyo)
+                    juntos.setdefault(mat, []).append((Pc - np.array([bx, z, -by]), *resto))
+        unidos = [(mat, *unir(partes)) for mat, partes in juntos.items()]
         w = Escritor(j0, rutas)
         w.nodo("sala", unidos)
         w.guardar(os.path.join(MODELOS, f"{NOMBRE}-{sid}.glb.gz"))

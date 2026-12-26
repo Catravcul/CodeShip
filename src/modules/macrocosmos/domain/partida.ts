@@ -238,18 +238,17 @@ export class Partida {
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
   mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
     const us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0);
-    let a = destino;
     // A place inside a building is nobody's to stand on: beside it, on the troop's side.
-    if (!("id" in a)) {
-      const e = this.edificios.find((o) => Math.hypot(o.x - a.x, o.z - a.z) < radioDe(o.tipo) + 2);
+    let fin = destino;
+    if (!("id" in destino)) {
+      const e = this.edificios.find((o) => Math.hypot(o.x - destino.x, o.z - destino.z) < radioDe(o.tipo) + 2);
       const u = us[0];
       if (e && u) {
         const d = Math.hypot(u.x - e.x, u.z - e.z) || 1;
         const r = radioDe(e.tipo) + 4;
-        a = { x: e.x + ((u.x - e.x) / d) * r, z: e.z + ((u.z - e.z) / d) * r };
+        fin = { x: e.x + ((u.x - e.x) / d) * r, z: e.z + ((u.z - e.z) / d) * r };
       }
     }
-    const fin = a;
     us.forEach((u, i) => {
       u.rival = undefined;
       if ("id" in fin) return void (u.orden = { tipo: "atacar", a: fin.id });

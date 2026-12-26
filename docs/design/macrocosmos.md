@@ -152,8 +152,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
 | El campo (un bioma por bando y la catástrofe en los límites), la vista y los mandos | `guerra-campo.ts`, `guerra-vista.ts`, `ui/guerra-hud.ts`, `src/guerra.ts` |
 
-- **Mandos** (móvil primero): joystick para la cámara (reglas §5.7: no se arrastra la pantalla), +/− para el
-  zoom y el mapa redondo para saltar a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
+- **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
+  zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal.
 - **Oficios** (`OFICIOS`): el constructor acelera y repara; agricultor, científico, ingeniero y simbiosis suben lo que se
   produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.

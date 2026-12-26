@@ -129,7 +129,7 @@ export class StationOutside {
     this.view.onClose = () => undefined;
     this.rest();
     // During an arm challenge the camera frames the step by itself, and the view's camera joystick turns it round
-    // what it frames (reglas.md §5.3 and §5.7: the camera is always controllable, never by dragging the screen).
+    // what it frames (reglas.md §5.3: the camera is always controllable).
     this.view.steer = (yaw, pitch) => {
       if (!this.framing && !this.manualOn) return false;
       this.orbitYaw += yaw;

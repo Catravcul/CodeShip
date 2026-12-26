@@ -930,7 +930,12 @@ class FondoHadal implements EscenaCompuerta {
     this.pintarHechizos(activos);
     // La cámara, detrás y encima (T117: o en sus ojos, con la Vista en primera persona).
     const cam = this.host.camera;
-    const cp = Math.cos(this.pitch);
+    // In third person, turned round her by the finger on the free part of the screen (Walker.libre).
+    const lb = this.primera ? { yaw: 0, pitch: 0 } : w.libre(dt, this.pitch, -1.1, 0.9);
+    const gp = this.pitch + lb.pitch;
+    const gx = -Math.sin(this.yaw + lb.yaw);
+    const gz = -Math.cos(this.yaw + lb.yaw);
+    const cp = Math.cos(gp);
     // T119 (D157): the ship's view (first person by default), from her eyes or the submarine's dome.
     if (this.primera) {
       const ojo = nado ? { atras: -0.4, arriba: 0.3 } : { atras: -2.4, arriba: 1.6 };
@@ -938,11 +943,11 @@ class FondoHadal implements EscenaCompuerta {
     } else {
       const atras = nado ? ATRAS_NADO : ATRAS;
       const lado = nado ? 0.8 : LADO_CAM;
-      cam.position.set(sub.position.x - fx * atras * cp - fz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(this.pitch) * atras, sub.position.z - fz * atras * cp + fx * lado);
+      cam.position.set(sub.position.x - gx * atras * cp - gz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(gp) * atras, sub.position.z - gz * atras * cp + gx * lado);
     }
     cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
     const o = this.primera ? cam.position : sub.position;
-    cam.lookAt(o.x + fx * 24 * cp, o.y + Math.sin(this.pitch) * 24, o.z + fz * 24 * cp);
+    cam.lookAt(o.x + gx * 24 * cp, o.y + Math.sin(gp) * 24, o.z + gz * 24 * cp);
     // O7: the edge's current rocks her and the camera, more and more as she goes in (it eases in and out: no jolt).
     // O7b: the same sway as every sanctuary's protection (protecciones/application/proteccion-viva.ts).
     this.mece = prot.mece;

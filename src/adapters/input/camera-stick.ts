@@ -37,7 +37,7 @@ export function addZoomButtons(host: HTMLElement, onHold: (dir: -1 | 0 | 1) => v
 }
 
 /**
- * The camera joystick (reglas.md §5.7: the camera moves only by joystick, never by dragging the screen):
+ * The camera joystick:
  * a round stick and, if the view can zoom, «+» and «−» buttons beside it. While the stick or a button is
  * held it calls `onMove` every animation frame with that frame's yaw, pitch and zoom (cameraStep), so the
  * view that owns it needs no loop of its own. `show(on)` puts it on screen; the owner says when.

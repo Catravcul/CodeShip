@@ -301,7 +301,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     const mv = walker.move();
     const lk = walker.look(dt);
     const ocupada = e.ocupada() || duel.visible || !!santuario?.ocupada;
-    e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana(medio(), marchas, vueloGear) });
+    e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, ...(ocupada ? {} : { libre: (...q) => walker.libre(...q) }), velocidad: ritmoSabana(medio(), marchas, vueloGear) });
     santuario?.frame(dt, { forward: mv.forward, right: mv.right, tercera: terceraPersona }, lk);
     if (medio() !== medioVisto) {
       medioVisto = medio();

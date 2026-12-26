@@ -4646,6 +4646,8 @@ def dress(body, P):
         parts += build_bag(body, [q for q in parts if q.name.startswith(("camiseta", "pantal"))][::-1], P)
     if P.get("necklace"):
         parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], P))
+    for nk in P.get("necklaces", []):                    # more strands: each one a necklace of its own
+        parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], dict(P, necklace=nk)))
     if P.get("charms"):
         parts += build_charms(co, W, P)
     if P.get("skirt"):
@@ -5832,7 +5834,7 @@ PERSONAS = {
                 dict(path=[(0.205, -0.010, 0.990), (0.246, -0.006, 0.720), (0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
                              dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
-                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
+                     necklaces=[dict(low=1.345, half=0.078, r=0.0048, pow=1.3, beads=(0x6e2430, 0x2a8a8a), pendant=None), dict(low=1.305, half=0.092, r=0.0048, pow=1.3, beads=(0xd8c8a8, 0x8a7440), pendant=None)], skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),

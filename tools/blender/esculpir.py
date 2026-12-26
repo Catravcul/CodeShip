@@ -317,7 +317,7 @@ def juntar(nombre, piezas, mat):
     return o
 
 
-def cadena(camino, largo, grosor, tonos=(0x1d130d, 0x7a5c3f, 0xc9a986), lados=3, vueltas=6):
+def cadena(camino, largo, grosor, tonos=(0x1d130d, 0x7a5c3f, 0xc9a986), lados=3, vueltas=5):
     """Oval links along a line, one flat and the next on edge. Vertices, faces, colours."""
     P = R.dense(camino, .002)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])

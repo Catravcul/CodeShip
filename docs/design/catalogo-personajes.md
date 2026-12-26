@@ -657,8 +657,8 @@ está en el repo.
   (las botas de la vuelta 2). `marcos` elige otro lado cuando la normal es paralela a la tangente.
 - **Lección:** la superficie de `marching_cubes` salía con las normales hacia dentro (todo negro): va con
   `gradient_direction="ascent"` y las caras invertidas.
-- **Peso:** 311.000 triángulos (660.000 en la vuelta 2): eslabones de 36 triángulos, menos caras por pieza esculpida.
-  `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte. Aún por bajar hacia los 226.000 de Lale.
+- **Peso:** 268.000 triángulos y 7 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
+  `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
 - **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
   mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
 - **Pendiente de las vueltas:** labios y sombra de ojos, placas de la cadera más grandes, la falda aún cuelga solo de la

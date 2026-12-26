@@ -413,8 +413,10 @@ export function crearPolo(o: {
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
       const humano = formaGuardianPolo(guardian.enVuelo) === "humana";
       guardian.root.visible = !humano;
-      guardianHumano.g.visible = humano;
-      if (humano) {
+      // (Past 300 m the man is a dot: not drawn, nor moved.)
+      const cerca = humano && guardian.root.position.distanceToSquared(o.camera.position) < 300 * 300;
+      guardianHumano.g.visible = cerca;
+      if (cerca) {
         guardianHumano.g.position.copy(guardian.root.position);
         guardianHumano.g.rotation.y = guardian.root.rotation.y;
         guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);

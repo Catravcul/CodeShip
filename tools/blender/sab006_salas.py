@@ -2196,8 +2196,9 @@ def cantero(m, a, r=5.6, ancho=32.0, fondo_=2.0, fresas=False):
             p = polar(r0 + 0.46 + (fondo_ - 0.92) * j, G(a - ancho + 2.2 + (2 * ancho - 4.4) * (i + 0.5) / na), 0.66)
             bola(m, p + Vector((0, 0, 0.06)), (0.4, 0.28), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
             mata(m, p + Vector((0, 0, 0.16)), (e, e, e), 6, 0.6)
-            if fresas and (i + j) % 2 == 0:
-                bola(m, p + Vector((0.16, 0.16, 0.36)), (0.13, 0.13), 5, 3, mat=COLOR, col=(0.92, 0.12, 0.1))
+            if fresas and j == 0 and i % 3 < 2:  # (round 32: the plan and the iso views, great tomatoes along the edge by the tree)
+                for q in (-0.2, 0.18):
+                    bola(m, p + Vector((q, 0.16 - q, 0.4)), (0.19, 0.18), 6, 4, mat=COLOR, col=(0.92, 0.14, 0.08))
 
 
 def invernadero(m):
@@ -2512,6 +2513,9 @@ def racimos(m, tz, hueco=0.15, aparte=None):
     return solos + list(juntos.values())
 
 
+ISLA = {"preparacion": 0.3, "comedor": 0.0, "conservacion": 1.15, "almacen": 1.0, "procesamiento": 1.0, "invernadero": 0.7, "distribucion": 0.75, "camara": 0.5}  # how much of its room's widening each room's islands take, where 0.75 would leave no way round them
+
+
 def holgar(m, sala, nv0, K):
     """The furniture just built (the vertices from nv0 on; before them, the shell): what stands before a door goes, and
     with K the shell grows K times across while each group of furniture keeps its size and moves out: a row against the
@@ -2569,8 +2573,13 @@ def holgar(m, sala, nv0, K):
             lejos = max(math.hypot(x, y) for x, y in zip(xs, ys))
             paso = (K - 1) * (RS if lejos > RS - 1.9 else d)
             dv = Vector((cx / d * paso, cy / d * paso, 0))
+            # (Round 32) an island out on the floor grows in plan with its room (not in height: a counter stays a counter), or
+            # the widened floor reads empty beside the sheets' plans, where the islands fill the ring round the tree.
+            crece = 1.0 if lejos > RS - 1.9 else 1 + (K - 1) * ISLA.get(sala, 0.75)
+            ox, oy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
             for i in idx:
-                m.v[i] = m.v[i] + dv
+                v = m.v[i]
+                m.v[i] = Vector((ox + (v.x - ox) * crece, oy + (v.y - oy) * crece, v.z)) + dv
     if ver:
         crecen = [(q[4], round(a, 2), round(diag(q[0], q[1]), 2)) for q, a in zip(trozos, antes) if a > 0.05 and diag(q[0], q[1]) > a * 1.02]
         print("CRECEN", sala, len(crecen), "de", len(trozos), "grupos", sorted({c[0] for c in crecen}), crecen[:6], flush=True)
@@ -2603,6 +2612,7 @@ def holgar(m, sala, nv0, K):
         ta = [-x * s + y * c for x, y in pts]
         return (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio
 
+    delante = []  # what stood before a door: each thing with its pieces
     finas = []  # (the door, its side, the slim thing's pieces, its edge on the door's side, its width, its reach from the middle)
     for a, tipo, c, s in puertas:
         medio, propia = media_de(tipo) + 0.3, propia_de(tipo)
@@ -2637,6 +2647,8 @@ def holgar(m, sala, nv0, K):
                 finas.append((a, tipo, c, s, lado, {q[0] for q in qs}, t0 if lado > 0 else -t1, t1 - t0, r0, r1))
             else:
                 fuera |= {p for p, _, _, u0, u1 in qs if u0 < medio and u1 > -medio}
+                if fuera & {q[0] for q in qs}:
+                    delante.append({q[0] for q in qs})
     corridas = 0
     esperan = {p for q in finas for p in q[5]} - fuera  # the slim ones not yet looked at: one that slides may push them on
     libre = {}  # where a slim one may start, by door and side: beside the portal
@@ -2670,6 +2682,46 @@ def holgar(m, sala, nv0, K):
         movidas |= suyas
         libre[(a, lado)] = fin + 0.03
         corridas += 1
+    # (Round 32) What stood before a door, sooner than lose it, goes round along the wall to the nearest bay with room for it.
+    def polar_de(ix):
+        """Its reach from the middle, its span round it about its own bearing, its heights."""
+        x, y = sum(m.v[i].x for i in ix) / len(ix), sum(m.v[i].y for i in ix) / len(ix)
+        th = math.atan2(y, x)
+        rs, ts, zs = [math.hypot(m.v[i].x, m.v[i].y) for i in ix], [math.remainder(math.atan2(m.v[i].y, m.v[i].x) - th, TAU) for i in ix], [m.v[i].z for i in ix]
+        return min(rs), max(rs), th + min(ts), th + max(ts), min(zs), max(zs)
+
+    if K != 1:
+        otras = {p: polar_de(ix) for p, ix in indices.items() if p not in fuera}
+        for suyas in sorted(delante, key=lambda q: -sum(len(indices[p]) for p in q)):
+            if not suyas <= set(indices) or not suyas & fuera or suyas & movidas:
+                continue
+            ix = [i for p in suyas for i in indices[p]]
+            r0, r1, t0, t1, z0, z1 = polar_de(ix)
+            if t1 - t0 > G(27) or r0 < 3.6:
+                continue
+            for paso_ in (g_ * u for g_ in range(3, 61, 3) for u in (1, -1)):
+                d = G(paso_)
+                a0, a1 = t0 + d - 0.012, t1 + d + 0.012
+                if r1 > (RS - 0.65) * K:  # clear of the pillars' feet, which stand between the bays
+                    pie, bahia = 0.6 / RS, round(math.degrees((a0 + a1) / 2) / 30)
+                    if a0 < G(30 * bahia - 15) + pie or a1 > G(30 * bahia + 15) - pie:
+                        continue
+                if any(z0 < b[5] and b[4] < z1 and r0 < b[1] + 0.05 and b[0] < r1 + 0.05 and abs(math.remainder((a0 + a1 - b[2] - b[3]) / 2, TAU)) < (a1 - a0 + b[3] - b[2]) / 2 for q, b in otras.items() if q not in suyas):
+                    continue
+                cd, sd = math.cos(d), math.sin(d)
+                pts = [(m.v[i].x * cd - m.v[i].y * sd, m.v[i].x * sd + m.v[i].y * cd) for i in ix]
+                if any(barre(c2, s2, media_de(t2) + (1.3 if sala == "procesamiento" else 0.6), pts) for _, t2, c2, s2 in puertas):  # (procesamiento: its washing station stands out before the school's door, and three abreast go round it)
+                    continue
+                for i, (x, y) in zip(ix, pts):
+                    m.v[i] = Vector((x, y, m.v[i].z))
+                fuera -= suyas
+                otras.update({p: polar_de(indices[p]) for p in suyas})
+                if ver:
+                    print("  SALVADO", sala, "de", round(math.degrees((t0 + t1) / 2)), "a", paso_, "grados; ancho", round((t1 - t0) * r1, 2), flush=True)
+                break
+            else:
+                if ver:
+                    print("  SIN HUECO", sala, "en", round(math.degrees((t0 + t1) / 2)), "ancho", round((t1 - t0) * r1, 2), "alto", round(z1 - z0, 2), flush=True)
     if ver and corridas:
         print("CORRIDAS", sala, corridas, flush=True)
     if fuera:

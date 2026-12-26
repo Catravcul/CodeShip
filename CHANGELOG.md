@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **SAB-006, exterior (vuelta 38) y salas (vuelta 32)**: las ramas se abren bajo la copa y dejan ver el cielo, cuelgan hojas del borde, hay más manzanas y las raíces tienen hebras claras; en las salas, las islas llenan el suelo como en la planta de su lámina y vuelven 37 muebles que quitaban las puertas (`docs/edificios-arbol/sab006-revision.md`).
 
 - **La ley, en el mapa de santuarios**: al tocar uno, «Estado» dice qué tiene y qué le falta (guardián, catástrofe, insignia, jefe final, maestros).
 - **Guerras se juega**: «Crear sala» abre la guerra amistosa desde arriba, con la Sabana y el Polo del dragón contra la IA:

@@ -542,7 +542,7 @@ Falta:
 
 Diferencias que siguen apuntadas para las vueltas siguientes:
 
-- Exterior: ver «Exterior, vuelta 35» y «vueltas 36 y 37».
+- Exterior: ver «Exterior, vuelta 35» y «vueltas 36 a 38».
 - Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
   pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
   que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas.
@@ -588,7 +588,7 @@ Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, m�
 mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
 sin tarjeta gráfica, más de un minuto.
 
-## Exterior, vueltas 36 y 37 (26 de diciembre)
+## Exterior, vueltas 36 a 38 (26 de diciembre)
 
 - **Copas**: la textura (`manzano_tex`) dibuja rosetas de hojas puntiagudas, como en la principal; eran manchas redondas.
 - **Raíces**: doce más por árbol, que se cruzan por encima y por debajo de las gruesas.
@@ -596,7 +596,14 @@ sin tarjeta gráfica, más de un minuto.
 - **Vuelta 37**: hojas de un verde más claro y amarillo; saltos del estanque más estrechos (2,1 m), para que sus piedras
   lleguen hasta ellos y se toquen entre salto y salto.
 
-Queda distinto: las copas y las raíces son más sencillas que las de la lámina, con menos hojas y raíces finas.
+- **Vuelta 38**, con las siete vistas delante. Las ramas que llevan la copa se abren desde abajo, se bifurcan bajo las hojas y
+  dejan ver el cielo entre ellas (`rama_libre` las aparta de los invernaderos y de la cabeza de las escaleras); bajo el centro
+  de la copa ya no hay hojas (`quitar_hojas`) y de su borde cuelgan tiras. Cada mata, clara por arriba y oscura en el pliegue.
+  Manzanas: 60 y 54, algo mayores (eran 46 y 42). Raíces: hebras claras por el lomo de cada raíz grande, que se separan al
+  llegar al suelo, sobre las menores en sombra; curvas, sin codos (`suave`).
+
+Queda distinto: las copas son más anchas y bajas que en la vista posterior y las laterales, donde se ve más tronco: suben y se
+estrechan solo si suben también las hojas solares, que se apoyan junto a ellas, y la vista principal, que manda, ya coincide.
 
 ## Salas, vuelta 29 (26 de diciembre)
 
@@ -632,7 +639,7 @@ La variable de entorno `SAB006` dice dónde está la copia del paquete (sus lám
 | Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
 | Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |
 
-## Salas, vueltas 30 y 31 (26 de diciembre)
+## Salas, vueltas 30 a 32 (26 de diciembre)
 
 Miradas las once en sus alzados B, C y D. Corregido:
 
@@ -643,5 +650,15 @@ Miradas las once en sus alzados B, C y D. Corregido:
 - **Vuelta 31**: el sofá del comedor es más bajo y abraza más su jardinera, que asoma por la boca de la C; las marmitas de
   procesamiento, más bajas, en su bastidor con travesaños.
 
-Queda distinto: hay puertas donde la lámina dibuja muebles (los pasos obligan) y las salas se ven más vacías por estar
-ensanchadas.
+- **Vuelta 32**, con las once plantas e isométricas delante. Las islas crecen en planta con su sala (`ISLA` en `holgar`; no en
+  alto), y el anillo alrededor del árbol se llena como en la lámina. Lo que quedaba ante una puerta ya no se quita sin más: va
+  por el muro al hueco libre más cercano, hasta 60° (37 muebles recuperados). Tomates en los canteros del invernadero.
+
+Queda distinto, y no se puede corregir sin perder el paso de tres personas (`salas-interiores.test.ts` pide las puertas libres y
+más del 85 % del suelo):
+
+- **Muebles sin hueco** en su muro, porque hay una puerta en su sitio y los tramos vecinos están llenos: escuela 5, preparación
+  4, cámara y comedor 3 cada una, conservación, distribución e invernadero 2, cocina, laboratorio y procesamiento 1. Se
+  listan con `HOLGAR_VER=1` al exportar («SIN HUECO»).
+- **Islas que crecen menos**: las de preparación (cubría el 84 % con más) y la cámara. Las mesas del comedor no crecen: sus sillas saldrían
+  mayores que una persona sentada.

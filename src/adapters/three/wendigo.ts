@@ -30,7 +30,7 @@ const PELVIS_Y = 2.0;
 const COLA = { vertebras: 18, largo: 0.2, raiz: 0.8, rectas: 12, rizo: 0.24 } as const;
 
 /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
-const ALTO_ESCULPIDO = 4.04;
+const ALTO_ESCULPIDO = 3.7;
 
 /** The sculpted pieces by their bone's name, fetched once: what glows (`<bone>_brillo`) with its own light, and all of
  * it past the fog like the rest of him. */

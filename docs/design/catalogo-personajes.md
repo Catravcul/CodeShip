@@ -676,13 +676,18 @@ está en el repo.
   pieza por hueso (`cabeza`, `mandibula`, `cuello`, `torso`, `pelvis`, `brazo`, `antebrazo`, `mano`, `dedo`, `una`, `muslo`,
   `pierna`, `pie`, `cola0`…`cola2`, `cola-punta`), cada una en el espacio de su hueso y con las medidas del código; lo que
   brilla en azul va en `<hueso>_brillo`. El juego las cuelga de cada hueso (`vestir`) y refleja las de un lado.
-- **Medidas:** 127.000 triángulos dibujados (las piezas repetidas se comparten) y 1,9 MB. De pie mide 4,04 de las
-  unidades del código, que el juego lleva a sus 4,6 de siempre; a escala de héroe, 3,50 m con las astas.
+- **Medidas:** 141.000 triángulos dibujados (las piezas repetidas se comparten) y 2,0 MB. De pie mide 3,70 de las
+  unidades del código (`ALTO_ESCULPIDO` en `wendigo.ts`: si cambian las astas o la postura, se vuelve a medir sobre el
+  `.blend`), que el juego lleva a sus 4,6 de siempre; a escala de héroe, 3,50 m con las astas.
+- **Las astas** son una lira, como en la vista de frente de su lámina: suben entre un sexto y un quinto de su altura
+  sobre el cráneo y abren como sus hombros (antes eran un cuarto de él, y el cuerpo quedaba pequeño dentro de los 3,50 m).
+- **Brazos y piernas** llevan filas de placas pequeñas de hueso, una fila sobre la siguiente, por fuera, delante y
+  detrás (`escamas`); por dentro se ve el tendón negro.
 - **La cola** baja hacia atrás hasta cerca del suelo y riza la punta (`COLA` en `wendigo.ts`, la misma en el script).
 - **`WENDIGO_SOLO=cabeza,torso`** esculpe solo esas piezas, para mirar antes una parte.
 - **Postura:** el tronco va muy encorvado (`ENCORVA` en `wendigo.ts`, la misma en el script), casi a cuatro patas como en su lámina.
-- **Pendiente de las vueltas:** placas en capas a lo largo de brazos y piernas, runas azules en el tendón, llamas y
-  espíritus; el modelo ligero de las guerras.
+- **Pendiente de las vueltas:** las placas, más largas y con arista como las dibuja la lámina; la cola desde más abajo;
+  runas azules en el tendón; el modelo ligero de las guerras.
 
 ### La Wendigo, forma humana, desde su lámina (2026-12-26, en curso)
 

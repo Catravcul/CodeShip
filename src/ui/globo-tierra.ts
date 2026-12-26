@@ -34,7 +34,7 @@ export class GloboTierra {
   private readonly px: WebGLUniformLocation | null = null;
   private lista = false;
 
-  constructor(url: string, alCargar: () => void) {
+  constructor(imagen: { readonly avif: string; readonly webp: string }, alCargar: () => void) {
     const gl = (this.gl = this.lienzo.getContext("webgl", { premultipliedAlpha: true, preserveDrawingBuffer: true }));
     if (!gl) return;
     const programa = gl.createProgram()!;
@@ -65,7 +65,12 @@ export class GloboTierra {
       this.lista = true;
       alCargar();
     };
-    img.src = url;
+    // A browser without AVIF asks for the other.
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = imagen.webp;
+    };
+    img.src = imagen.avif;
   }
 
   /** Paints the globe on `g`, its centre at (cx, cy) with radius `R` (CSS px); says whether it could. */

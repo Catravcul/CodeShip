@@ -24,6 +24,10 @@ siguen siendo `codeship`.
   `retrato-*` y `cara-*` (cada protagonista, con fondo transparente: Historia en el móvil, Guerras y el catálogo),
   `fondo-simulacion`, `fondo-historia`, `guerras` y `fondo-catalogos` (el fondo de cada página), `mini-*` (partidas y
   fichas del mapa) y `flores` (el pie). `tierra-nasa` es la Blue Marble de la NASA (dominio público).
+  Van en AVIF (calidad 50) con WebP (70) para los navegadores sin él (`src/ui/imagenes-menu.ts`); `cara-*`, `mini-*` y
+  `flores`, solo en WebP. Para que lleguen pronto: `index.html` pide la de la página que se abre antes que el código,
+  la portada no monta las suyas hasta abrirse y, con la suya puesta, trae de fondo las de las demás. Una ilustración
+  principal nueva se apunta en los dos sitios.
 
 ## Las páginas
 

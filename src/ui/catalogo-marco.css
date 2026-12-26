@@ -2,6 +2,10 @@
    frame (marco.css). On the phone: categories, search, the model, its card and the strip; from 900 px on, the desktop
    design, with the categories at the left and the card at the right. The page itself does not scroll. */
 .cm { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; font: 17px/1.28 var(--mc-letra); color: var(--mc-papel); background: radial-gradient(ellipse at 50% 42%, #1f5570b0, #0b2430dd 52%, #07141bf5 86%), url("/portada/fondo-catalogos.webp") center / cover, #07141b; }
+/* Apart, so the build does not drop the WebP of the browsers without it. */
+@supports (background-image: image-set(url("x.avif") type("image/avif"))) {
+  .cm { background-image: radial-gradient(ellipse at 50% 42%, #1f5570b0, #0b2430dd 52%, #07141bf5 86%), image-set(url("/portada/fondo-catalogos.avif") type("image/avif"), url("/portada/fondo-catalogos.webp") type("image/webp")); }
+}
 .cm, .cm * { box-sizing: border-box; }
 .cm :where(button, a, input) { font: inherit; color: inherit; }
 .cm button { cursor: pointer; }

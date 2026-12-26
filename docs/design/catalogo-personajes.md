@@ -683,3 +683,40 @@ está en el repo.
 - **Postura:** el tronco va muy encorvado (`ENCORVA` en `wendigo.ts`, la misma en el script), casi a cuatro patas como en su lámina.
 - **Pendiente de las vueltas:** placas en capas a lo largo de brazos y piernas, runas azules en el tendón, llamas y
   espíritus; el modelo ligero de las guerras.
+
+### La Wendigo, forma humana, desde su lámina (2026-12-26, en curso)
+
+Berón: «en cada santuario tendremos 2 jefes-finales, un hombre y una mujer» y «te comparto lamina de wendigo mujer»; de
+su lámina se hacen la forma humana y la liberada («la forma humana-desatada fue un error, no se hace»), con bucles sin
+tope. La lámina no está en el repo.
+
+    python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb    # pip install bpy scipy scikit-image
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
+
+- **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente, trazos bajo los ojos y en el mentón,
+  líneas en brazos y muslos, un rombo en cada rodilla), humo negro alrededor de los ojos claros que brillan; melena negra
+  muy larga, con raya en medio, hasta la cadera; corona de astas claras con un cerco de huesos y espinas, un tridente de
+  hueso sobre la frente y sartas con colmillos y plumas junto a las orejas; gargantilla de colmillos y collar de huesos
+  con su rombo de bronce; corpiño de piel con dientes en el bajo; penachos de plumas y puntas de hueso en los hombros;
+  cinta con puntas en cada brazo y brazales de piel enrollada con una cresta de colmillos; cinturón bajo con cráneo astado,
+  huesos y dientes, del que cuelgan una punta larga delante y otra detrás, tiras rotas y plumas (cortas sobre los muslos);
+  polainas de piel enrollada con colmillos, pies descalzos; garras oscuras.
+- **Cómo está hecho:** el cuerpo es el de mujer de la base (`CARAS["wendigo-ella"]`, `base="mujer"`; `personas_lamina.desnudo`
+  toma la base de la ficha y, sin `RETOQUES`, da la cara con su `molde`). La pintura de la piel es `pintar` del propio
+  guion. Reusa las herramientas del hombre (`lamina_wendigo.py`: `Percha`, `talla`, `tira`, `pluma`, `Torso`) y añade
+  `Miembro` (el eje y el grosor de un brazo o una pierna medidos sobre la piel, con sus cortes perpendiculares al miembro),
+  `cinta` y `venda` (bandas pegadas a la piel o enrolladas), `pega` (el punto de piel más cercano) y `Huesos` (colmillo,
+  espina, huesito y rombo esculpidos una vez y copiados).
+- **Lección:** el antebrazo de la base cuelga inclinado hacia delante: medido con cortes horizontales, y desde el eje del
+  brazo del hombre, los brazales salían como barriles. El eje se saca de los puntos con peso del brazo y los cortes van
+  perpendiculares a él.
+- **Lección:** las tiras de la falda que bajan rectas desde el cinturón atraviesan los glúteos (se veían dos huecos de
+  piel por detrás): `baja` abulta el arranque, más por detrás.
+- **Peso:** 221.000 triángulos y 5,1 MB.
+- **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
+  modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
+  1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). Aún no está en el Polo: entra
+  con el sistema común de jefes finales (`src/modules/jefes`, del hilo de la Sabana).
+- **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
+  astas más abiertas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle,
+  sus espíritus (lobo, oso, ciervo, cuervo) y la forma liberada.

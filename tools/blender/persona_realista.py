@@ -852,7 +852,7 @@ def paint_skin(body, eyes, P):
     e = (X / lw) ** 2 + (dz / hh) ** 2
     # cupid's bow: the upper lip's edge dips at the middle
     e = e + np.where(dz > 0, 0.25 * np.exp(-(X ** 2) / (2 * 0.003 ** 2)), 0)
-    if P.get("lamina"):
+    if P.get("lamina") and fields is None:
         # drawn on the mouth's own line (`lipZ` below the landmark): a cupid's bow above, one full curve below
         dz = Z - mz - P.get("lipZ", -0.0085) - P.get("lipCurve", 0.0) * np.clip(AX / lw, 0, 1.2) ** 2
         k_ = np.clip(1 - (AX / lw) ** 2, 0, 1)
@@ -5670,7 +5670,7 @@ PERSONAS = {
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
     "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.200, muscle=-0.015, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.19, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
                    glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0095, out=0.0, arm=0.003, earX=0.078, earY=0.010),
@@ -5781,7 +5781,7 @@ PERSONAS = {
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
     "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x4a2a18, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.21, eyeBack=0.0036, lidsOver=True, neckSlim=0.15, lowerFace=0.0, gazeUp=0.0, smile=0.9, lipW=0.0300, lipUp=0.0092, lipLo=0.0112, lipCurve=0.0088, lipColor=0x643440, lipAlpha=0.85, irisDeg=42, eyeWhite=(0.86, 0.82, 0.78),
+                   eyeScale=1.21, eyeBack=0.0036, lidsOver=True, neckSlim=0.15, lowerFace=0.0, gazeUp=0.0, smile=0.9, teeth=(0.0016, 0.0070), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0088, teethColor=0xece4d6, lipW=0.0330, lipUp=0.0085, lipLo=0.0120, lipColor=0x643440, lipAlpha=0.85, irisDeg=42, eyeWhite=(0.86, 0.82, 0.78),
                    browColor=0x0e0c14, browArch=0.95, browPeak=0.95, browY=0.0245, browThick=0.0030, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
                    lashW=0.0028, lashOut=0.70, eyeShadow=0.30, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
                    hairline=[(0.0, 1.716), (0.30, 1.710), (0.52, 1.700), (0.70, 1.684), (0.86, 1.664), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
@@ -5798,7 +5798,7 @@ PERSONAS = {
                        ("move", "ala", (0.008, 0.012, 0.006), (0, 0, -0.0016)),
                        ("move", "mouth", (0.013, 0.012, 0.0050), (0, -0.0040, 0.0012), (0, 0, -0.0045)),
                        ("move", "mouth", (0.013, 0.012, 0.0055), (0, -0.0048, -0.0016), (0, 0, -0.0145)),
-                       ("move", "corner", (0.011, 0.013, 0.008), (0.0040, 0.0020, 0.0078), (0.001, 0, -0.008)),
+                       ("move", "corner", (0.011, 0.013, 0.008), (0.0040, 0.0010, 0.0010), (0.001, 0, -0.008)),
                        ("move", "cheek", (0.018, 0.030, 0.014), (0.0008, -0.0032, 0.0030)),
                        ("move", "chin", (0.013, 0.02, 0.012), (0, -0.0040, -0.0045)),
                    ]),
@@ -6034,6 +6034,8 @@ def make(pid):
         import importlib
         from lamina_base import Cuerpo
         parts += importlib.import_module("lamina_" + pid).vestir(body, eyes, P, Cuerpo(body, vgroup_weights(body)))
+        if P.get("teeth"):
+            parts += build_teeth(P)
         if P.get("glasses"):
             parts += build_glasses(eyes, P)
         rig = game_rig(parts)

@@ -518,29 +518,37 @@ def botas(partes, C, metal):
         bota = bvh_rejilla(P)
         th = np.linspace(-math.pi, math.pi, 44, endpoint=False)
 
+        def tobillo(G):                                                   # (as the boot under them, or they part when the foot bends)
+            q = suave(.10, .18, G[..., 2]).ravel()
+            return {"Foot" + s: 1 - q, "Shin" + s: q}
+
         def correa(z, h, inc, fila, sale=.005, fa=0.0):
             tt = np.array([-1, -.86, 0, .86, 1])                          # (flat strips, with an edge)
             Tc, Tt = np.meshgrid(th, tt)
             Sc = z + inc * .06 * np.sin(Tc * k + fa) + h * Tt
             o, d, r = torno(bota, eje, Tc, Sc, lejos=.2)
-            V.rejilla(o + d * (alisar(r, 3, True) + sale * np.interp(np.abs(Tt), [0, .86, 1], [1.0, .85, .05]) + .0008 + .0016 * Tt)[..., None], "Shin" + s, True, uv=(0, 1, fila / 6 + .006, (fila + 1) / 6 - .006))
+            G = o + d * (alisar(r, 3, True) + sale * np.interp(np.abs(Tt), [0, .86, 1], [1.0, .85, .05]) + .0008 + .0016 * Tt)[..., None]
+            V.rejilla(G, tobillo(G), True, uv=(0, 1, fila / 6 + .006, (fila + 1) / 6 - .006))
         for z, h, inc, fila, fa in ((.112, .010, .10, 0, .3), (.126, .013, -.20, 1, .9), (.142, .012, .30, 4, .3), (.158, .013, -.38, 0, 1.1), (.174, .011, .42, 5, .2), (.190, .014, -.36, 1, 2.6), (.206, .012, .46, 4, .7), (.222, .011, -.48, 2, .8), (.238, .014, .40, 0, 1.4),
                                     (.252, .012, -.46, 5, 3.0), (.266, .013, .52, 1, 2.2), (.282, .012, -.42, 4, .4), (.296, .014, .44, 0, 2.8), (.310, .011, -.40, 3, 3.6), (.324, .013, .36, 5, 1.2), (.336, .014, .30, 1, .1), (.350, .027, -.16, 2, .4), (.374, .009, .30, 0, 2.0), (.404, .012, -.20, 3, 1.0), (.420, .008, .16, 2, 2.0), (.462, .015, .08, 0, 0)):
             correa(z, h, inc, fila, .0055, fa)
         for z, a0 in ((.118, .9), (.205, 1.2), (.300, .7), (.440, .5)):           # buckles, on the outer side
             o, d, r = torno(bota, eje, np.array([[a0 * k]]), np.array([[z]]), lejos=.2)
             q = (o + d * (r[0, 0] + .0045))[0, 0]
-            metal.disco(q, d[0, 0], (0, 0, 1), .0105, .005, ("Foot" if z < .13 else "Shin") + s, uv=(.5, 1, .5, 1), n=20)
+            al_ = float(suave(.10, .18, z))
+            metal.disco(q, d[0, 0], (0, 0, 1), .0105, .005, {"Foot" + s: 1 - al_, "Shin" + s: al_}, uv=(.5, 1, .5, 1), n=20)
         # the buckled strap: from the heel, over the instep
         tt = np.array([-1, -.86, 0, .86, 1])
         Tc, Tt = np.meshgrid(th, tt)
         for alto_, inc, h, sale in ((.098, .034, .0085, .0060), (.086, .008, .0060, .0045)):
             Sc = alto_ + inc * np.cos(Tc) + h * Tt
             o, d, r = torno(bota, eje, Tc, Sc, lejos=.3)
-            V.rejilla(o + d * (alisar(r, 2, True) + sale * np.interp(np.abs(Tt), [0, .86, 1], [1, .85, .05]) + .0008)[..., None], "Foot" + s, True, uv=(0, 1, .006, 1 / 6 - .006))
+            G = o + d * (alisar(r, 2, True) + sale * np.interp(np.abs(Tt), [0, .86, 1], [1, .85, .05]) + .0008)[..., None]
+            V.rejilla(G, tobillo(G), True, uv=(0, 1, .006, 1 / 6 - .006))
         for a0, l in ((.55 * k, .0110), (1.05 * k, .0045), (1.35 * k, .0045), (.10 * k, .0045), (-.35 * k, .0045)):
             o, d, r = torno(bota, eje, np.array([[a0]]), np.array([[.098 + .034 * math.cos(a0)]]), lejos=.3)
-            metal.disco((o + d * (r[0, 0] + .0060))[0, 0], d[0, 0], (0, 0, 1), l, .004, "Foot" + s, uv=(.5, 1, .5, 1), n=18 if l > .01 else 8)
+            al_ = float(suave(.10, .18, .098 + .034 * math.cos(a0)))
+            metal.disco((o + d * (r[0, 0] + .0060))[0, 0], d[0, 0], (0, 0, 1), l, .004, {"Foot" + s: 1 - al_, "Shin" + s: al_}, uv=(.5, 1, .5, 1), n=18 if l > .01 else 8)
         # fur: tufts that hang from two cuffs
         g = np.random.default_rng(4 + k)
         for z0, l in ((.448, .026), (.440, .034), (.396, .022), (.388, .028)):

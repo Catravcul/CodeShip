@@ -449,7 +449,7 @@ def sculpt(body, eyes, P):
     if P.get("faceX"):                                       # how wide the face is at each height (behind the ears it stays)
         zs, ks = zip(*P["faceX"])
         k = np.interp(out[:, 2], zs, ks)
-        low = smoothstep_np(1.560, 1.545, out[:, 2])           # (under the jaw only the chin: the neck keeps its shape)
+        low = smoothstep_np(*P.get("jawFade", (1.560, 1.545)), out[:, 2])           # (under the jaw only the chin: the neck keeps its shape)
         out[:, 0] *= 1 + (k - 1) * (smoothstep_np(0.030, -0.030, out[:, 1]) * (1 - low) + smoothstep_np(-0.055, -0.095, out[:, 1]) * low)
     if P.get("neckSlim"):
         k = P["neckSlim"] * smoothstep_np(1.425, 1.480, out[:, 2]) * smoothstep_np(1.600, 1.545, out[:, 2]) * smoothstep_np(-0.085, -0.050, out[:, 1])
@@ -5738,15 +5738,15 @@ PERSONAS = {
                               perfil=[(1.695, 1.695, -.140), (1.679, 1.679, -.144), (1.655, 1.652, -.142), (1.630, 1.630, -.155), (1.612, 1.609, -.168), (1.599, 1.597, -.150),
                                       (1.585, 1.585, -.1505), (1.573, 1.573, -.1455), (1.560, 1.560, -.1385), (1.546, 1.546, -.139)]),
                    robust=-0.018, bodyDecimate=0, armX=0.200, muscle=-0.008, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.18, eyeBack=0.0036, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+                   eyeScale=1.18, eyeBack=0.0036, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0052, lipLo=0.0066, lipColor=0x7c4a40, lipAlpha=0.38,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
                    glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0165, out=0.0, arm=0.003, earX=0.078, earY=0.010),
-                   faceX=[(1.500, 1.0), (1.530, 0.72), (1.548, 0.56), (1.565, 0.67), (1.590, 0.80), (1.620, 0.92), (1.650, 0.97), (1.690, 1.0)],
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.62), (1.548, 0.49), (1.565, 0.67), (1.590, 0.80), (1.620, 0.92), (1.650, 0.97), (1.690, 1.0)],
                    face=[
                        ("scale", "eye", (0.022, 0.03, 0.014), (1.16, 1.0, 1.16)),
                        # sleepy eyes, the lids half down; a long narrow nose, its tip a little lower; a small quiet mouth
-                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0008, -0.0088), (0, -0.006, 0.0088)),
+                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0016, -0.0094), (0, -0.006, 0.0088)),
                        ("move", "eye", (0.015, 0.02, 0.0035), (0, 0.0, 0.0012), (0, -0.004, -0.0080)),
                        ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.62, 1.0, 0.92), (0, 0.004, -0.004)),
                        ("scale", "bridge", (0.012, 0.018, 0.016), (0.66, 1.0, 1.0), (0, 0, -0.012)),
@@ -5838,24 +5838,25 @@ PERSONAS = {
                                 perfil=[(1.688, 1.688, -.138), (1.657, 1.657, -.146), (1.645, 1.641, -.142), (1.628, 1.628, -.151), (1.612, 1.614, -.166), (1.598, 1.598, -.1565),
                                         (1.588, 1.5905, -.162), (1.571, 1.574, -.161), (1.558, 1.565, -.154), (1.548, 1.549, -.1575), (1.540, 1.538, -.150)]),
                      armX=0.215, robust=0.002, muscle=0.0, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x4e3c26, eyeTex=True, bodyDecimate=0,
-                     eyeScale=1.0, eyeBack=0.0004, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0285, lipUp=0.0135, lipLo=0.0150, lipCurve=-0.0014, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
+                     eyeScale=1.12, eyeBack=0.0022, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0285, lipUp=0.0160, lipLo=0.0180, lipCurve=0.0004, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
                      browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0062, browThick=0.0058, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
-                     lashW=0.0024, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
-                     faceX=[(1.500, 1.0), (1.530, 0.90), (1.548, 0.84), (1.565, 0.90), (1.590, 0.95), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
+                     lashW=0.0034, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
+                     faceX=[(1.500, 1.0), (1.530, 0.96), (1.548, 0.92), (1.565, 0.98), (1.590, 0.99), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
                      face=[
                          # a strong square jaw, heavy lids, a straight nose with a round tip, full lips
-                         ("scale", "eye", (0.022, 0.03, 0.013), (1.06, 1.0, 1.04)),
-                         ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0016), (0.016, 0, 0.002)),
-                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0036), (0, -0.006, 0.0090)),
-                         ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0014), (0, -0.004, -0.0085)),
+                         ("scale", "eye", (0.024, 0.03, 0.013), (1.26, 1.0, 1.06)),
+                         ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0026), (0.016, 0, 0.002)),
+                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0018), (0, -0.006, 0.0090)),
+                         ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0026), (0, -0.004, -0.0085)),
                          ("move", "brow", (0.022, 0.02, 0.008), (0, -0.0030, -0.0020)),
                          ("scale", "nose_tip", (0.016, 0.018, 0.013), (1.02, 1.0, 1.0), (0, 0.004, -0.004)),
                          ("scale", "bridge", (0.012, 0.018, 0.016), (0.88, 1.0, 1.0), (0, 0, -0.012)),
                          ("move", "nose_tip", (0.010, 0.013, 0.010), (0, 0.0005, -0.0040)),
                          ("move", "ala", (0.008, 0.012, 0.006), (0.0018, 0, -0.0026)),
-                         ("move", "mouth", (0.018, 0.012, 0.0050), (0, -0.0020, 0.0052), (0, 0, -0.0045)),
-                         ("move", "mouth", (0.018, 0.012, 0.0055), (0, -0.0024, -0.0050), (0, 0, -0.0145)),
-                         ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0030)),
+                         ("move", "mouth", (0.018, 0.012, 0.0050), (0, -0.0024, 0.0078), (0, 0, -0.0045)),
+                         ("move", "mouth", (0.018, 0.012, 0.0055), (0, -0.0028, -0.0076), (0, 0, -0.0145)),
+                         ("move", "corner", (0.012, 0.013, 0.008), (-0.0028, 0, 0.0068)),
+                         ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0045)),
                          ("move", "jaw", (0.018, 0.030, 0.018), (0.0010, 0, 0)),
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
@@ -5870,16 +5871,16 @@ PERSONAS = {
                                       (1.586, 1.587, -.153), (1.570, 1.571, -.147), (1.557, 1.559, -.139), (1.543, 1.543, -.139)],
                               lados=[(.035, 1.690, (0, -.006, 0)), (.045, 1.605, (0, .004, 0)), (.022, 1.583, (0, .006, 0)), (.022, 1.548, (0, .006, 0)), (.027, 1.583, (.001, .003, .0035))]),
                    armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x3e2114, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.42, eyeBack=0.0060, lidsOver=True, neckSlim=0.15, lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0085, lipLo=0.0120, lipColor=0x643440, lipAlpha=0.85, irisDeg=47, pupilDeg=22, eyeWhite=(0.86, 0.82, 0.78),
-                   browColor=0x0e0c14, browArch=1.25, browPeak=0.95, browY=0.0310, browThick=0.0054, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
+                   eyeScale=1.62, eyeBack=0.0088, lidsOver=True, neckSlim=0.28, lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0100, lipLo=0.0135, lipColor=0x643440, lipAlpha=0.85, irisDeg=38, pupilDeg=17, eyeWhite=(0.86, 0.82, 0.78),
+                   browColor=0x0e0c14, browArch=1.45, browPeak=0.95, browY=0.0310, browThick=0.0044, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
                    lashW=0.0040, lashOut=0.70, eyeShadow=0.15, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
                    hairline=[(0.0, 1.716), (0.30, 1.710), (0.52, 1.700), (0.70, 1.684), (0.86, 1.664), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
-                   faceX=[(1.500, 1.0), (1.530, 0.84), (1.548, 0.74), (1.565, 0.85), (1.590, 0.95), (1.620, 1.0), (1.650, 0.98), (1.690, 1.0)],
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.70), (1.548, 0.58), (1.565, 0.70), (1.590, 0.86), (1.620, 1.0), (1.650, 0.98), (1.690, 1.0)],
                    face=[
                        # large lifted eyes, a small nose, full lips, a soft pointed chin
-                       ("scale", "eye", (0.024, 0.03, 0.015), (1.40, 1.0, 1.50)),
-                       ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0020), (0.016, 0, 0.002)),
-                       ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, 0.0026), (0, -0.006, 0.0065)),
+                       ("scale", "eye", (0.026, 0.03, 0.015), (1.80, 1.0, 1.42)),
+                       ("move", "eye", (0.010, 0.02, 0.008), (0.0010, 0, 0.0040), (0.019, 0, 0.002)),
+                       ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, -0.0010), (0, -0.006, 0.0075)),
                        ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, -0.0024), (0, -0.004, -0.0060)),
                        ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.68, 0.90, 0.85), (0, 0.004, -0.004)),
                        ("scale", "bridge", (0.012, 0.018, 0.016), (0.82, 0.94, 1.0), (0, 0, -0.012)),

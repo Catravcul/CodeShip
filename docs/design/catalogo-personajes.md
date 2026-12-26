@@ -560,6 +560,10 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
   - **En el juego**, `TALLE` (`persona-modelo.ts`) pone los hombros de la figura donde los tiene su modelo y estrecha los uniformes; si cambia `brazo` en la ficha, cambiarlo también ahí (lo vigila `persona-modelo.test.ts`).
   - **Lección**: medir la silueta antes que los detalles. Poner lámina y modelo a la misma escala, de la suela al mentón, enseñó que los tres eran un 30 % más anchos; tres rondas de detalles no lo habían visto.
   - **Lección**: una pernera ancha no lleva pesos de la otra pierna (`otra_pierna`): al correr se rasgaba por dentro.
+- **Quinta ronda, mismo día** (caras y peinado, midiendo de frente contra la lámina):
+  - Nevaeh: `eyeScale` 1,62 y el hueco del ojo más ancho que alto (1,80 por 1,42), con el iris más pequeño para que se vea el blanco; `faceX` afila la mandíbula. Las rastas de delante salen de una raya al medio, corren por la frente y vuelven al moño.
+  - Doménica: labios más altos, no más anchos, con las comisuras menos caídas; mechones que salen de la raya y cubren las esquinas de la frente.
+  - `jawFade=(z alto, z bajo)`: dónde pasa `faceX` de la cara al cuello. Con el paso corto de siempre, una mandíbula muy fina dejaba un escalón en el cuello.
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 

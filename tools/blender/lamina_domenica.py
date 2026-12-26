@@ -176,7 +176,7 @@ def vestir(body, eyes, P, C):
     partes.append(hueso.aparte("cuentas-pelo").objeto(C, mat))
     partes.append(hueso.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0014, .006, .25)
+    pestanas(M, C, eyes, .0018, .007, .30, sobre=True)
     partes.append(M.objeto(C, material("pestanas", None, 0x120a0a, .6)))
 
     c, W = C.co, C.W
@@ -688,10 +688,14 @@ def melena(partes, C, pon, hueso):
             p = [craneo((.007 * k, -.118 + .02 * t, 1.775), .009), craneo((.036 * k, -.118 + .025 * t, 1.752), .013 + .004 * t), craneo((x1 * k, y1, 1.700), .012), np.array([x2 * k, y2, 1.635]), np.array([(x2 + .006 + .004 * j) * k, y2 - .002, (1.64 + fin) / 2]), np.array([(x2 + .012 + .008 * j) * k, y2 - .012 - .010 * t, fin])]
             mechon(M, p, g.uniform(.008, .017), .008, "eje", None, n=26, onda=(g.uniform(.004, .009), g.uniform(2, 3), g.uniform(0, 6)), uv=uv(), raiz=.7, pesos=caida)
 
+        for i in range(6):                                                # over the corners of the forehead, down past the cheek
+            t, j = i / 5, g.uniform(-1, 1)
+            p = [craneo((.003 * k, -.13, 1.728 + .008 * t), .004), craneo(((.030 + .006 * t) * k, -.125, 1.722 + .004 * t), .009), craneo(((.060 + .006 * t) * k, -.100, 1.692 + .004 * t), .009), np.array([(.084 + .006 * t) * k, -.092 + .016 * t, 1.640]), np.array([(.092 + .008 * t + .003 * j) * k, -.090 + .018 * t, 1.570]), np.array([(.100 + .010 * t + .004 * j) * k, -.092 + .016 * t, 1.47 + .05 * math.sin(i * 2.1)])]
+            mechon(M, p, g.uniform(.012, .020), .008, "eje", None, n=28, onda=(.005, 2.4, g.uniform(0, 6)), uv=uv(), raiz=.4, pesos=caida)
         # from the very edge of the forehead, up and aside; and over the back of the skull
         for i in range(9):
             t, j = i / 8, g.uniform(-1, 1)
-            p = [craneo(((.001 + .052 * t) * k, -.13, 1.726 - .010 * t * t + .004 * j), -.001), craneo(((.020 + .050 * t) * k, -.122, 1.744 - .018 * t + .004 * j), .010 + .002 * j), craneo(((.054 + .026 * t) * k, -.082, 1.735 - .030 * t), .013 + .002 * j), craneo((.082 * k, -.030 + .02 * t, 1.695 - .03 * t), .012), craneo((.084 * k, .020, 1.650), .010)]
+            p = [craneo(((.001 + .010 * t) * k, -.13, 1.724 + .066 * t), .003 + .006 * t), craneo(((.030 + .010 * t) * k, -.122 + .02 * t, 1.722 + .058 * t + .003 * j), .010 + .002 * j), craneo(((.054 + .026 * t) * k, -.082, 1.735 - .030 * t), .013 + .002 * j), craneo((.082 * k, -.030 + .02 * t, 1.695 - .03 * t), .012), craneo((.084 * k, .020, 1.650), .010)]
             mechon(M, p, g.uniform(.015, .030), .008, "eje", "Head", n=18, onda=(.005, 1.5, g.uniform(0, 6)), uv=uv(), raiz=.25, punta=.2)
         for i in range(9):
             t = i / 8

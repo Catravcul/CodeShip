@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon,
+from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon, otra_pierna, pestanas,
                          quitar_piel, ruido, suave, torno, zapato_corte)
 
 MORADO, MORADO_OSC, MARINO, VERDE, VINO = 0x54205f, 0x33183f, 0x201d3c, 0x1b3432, 0x66213f
@@ -126,12 +126,12 @@ def vestir(body, eyes, P, C):
     L.c[:, int(.985 * 512):] = rgbf(MARINO)
     for k, s in LADOS:
         th = np.linspace(-math.pi, math.pi, 32, endpoint=False)
-        z = np.linspace(1.215, 1.535, 22)
+        z = np.linspace(1.245, 1.535, 22)
         T, Sz = np.meshgrid(th, z)
         o, d, r = torno(C.brazo[k], C.eje_brazo[k], T, Sz, 1.385, .15)
-        hol = .004 + .003 * suave(1.40, 1.22, Sz) + .006 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
+        hol = .004 + .003 * suave(1.40, 1.22, Sz) + .003 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
         arr = .0022 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
-        A = o + d * (alisar(np.where(Sz < 1.385, .048 - .006 * suave(1.385, 1.215, Sz), np.maximum(r, .034)), 6, True) + hol + arr)[..., None]
+        A = o + d * (alisar(np.where(Sz < 1.385, .0475 + .009 * suave(1.385, 1.245, Sz), np.maximum(r, .034)), 6, True) + hol + arr)[..., None]
         A[..., 0] = np.where(A[..., 0] * k < .13, .13 * k, A[..., 0])
         M.rejilla(A, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003, uv=(.05, .45, .04, .5))
     partes.append(M.objeto(C, material("camiseta", L, rough=.9)))
@@ -294,7 +294,7 @@ def vestir(body, eyes, P, C):
         filo = L.Z < .177 + .004 * g
         L.a = np.where(filo, 0, L.a)
         Ls.append(L)
-        M.rejilla(G, ("piel", ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight")), True, uv=(0, .5, 0, 1) if k > 0 else (.5, 1, 0, 1))
+        M.rejilla(G, ("piel", ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight") + otra_pierna(k)), True, uv=(0, .5, 0, 1) if k > 0 else (.5, 1, 0, 1))
     J = Lienzo(1536, 1024, VERDE)
     J.c, J.a = np.concatenate([Ls[0].c, Ls[1].c], 1), np.concatenate([Ls[0].a, Ls[1].a], 1)
     partes.append(M.objeto(C, material("pantalon", J, rough=.92, corte=True)))
@@ -487,12 +487,16 @@ def vestir(body, eyes, P, C):
     tex.tela(.2, 6)
     partes.append(cuero.objeto(C, material("cuero", tex, rough=.7)))
 
+    M = Monton("pestanas")                                                 # (heavy upper lids: the line of the lashes and the crease)
+    pestanas(M, C, eyes, .0022, .006, -.15, sobre=True, pliegue=.0070)
+    partes.append(M.objeto(C, material("pestanas", None, 0x15100f, .7)))
+
     # the skin under it all goes away, save what the torn knees show
     c, W = C.co, C.W
     arm = sum(W[f"{j}{s}"] for j in ("Shoulder", "Forearm", "Hand") for _, s in LADOS)
-    tap = (c[:, 2] > 1.235) & (c[:, 2] < 1.50) & (np.abs(c[:, 0]) > .086)              # (shoulders and armpits: they came out with the arms up)
+    tap = (c[:, 2] > 1.262) & (c[:, 2] < 1.50) & (np.abs(c[:, 0]) > .086)              # (shoulders and armpits: they came out with the arms up)
     tap |= (c[:, 2] < 1.40) & (c[:, 2] > 1.0) & (arm < .5) & (np.abs(c[:, 0]) < .15)
-    tap |= (c[:, 2] < 1.02) & (arm < .4) & ~((c[:, 2] > .34) & (c[:, 2] < .62))
+    tap |= (c[:, 2] < 1.02) & (arm < .4) & ~((c[:, 2] > .34) & (c[:, 2] < .62) & (np.abs(c[:, 0]) > .080))
     quitar_piel(body, tap)
     return partes
 
@@ -640,7 +644,7 @@ def gorro(partes, C):
         R = r * 0.905 + .0042 * c * (costilla - .6)
         x, y = R * np.sin(a) * .985, -R * np.cos(a) * 1.06
         incl = (-.075 * y - .02 * x)
-        G[i] = np.stack([x, y - .032 + .10 * h * .6, 1.716 + h * .96 + incl - .010 * (y > 0) * (y / .12) ** 2 * (1 if h < .06 else .5)], -1)
+        G[i] = np.stack([x, y - .032 + .10 * h * .6, 1.714 + h * .84 + incl - .010 * (y > 0) * (y / .12) ** 2 * (1 if h < .06 else .5)], -1)
     L = Lienzo(1024, 512, ROJO, G, True)
     L.tela(.10, 81)
     c = 1 - np.abs(np.cos((L.U * TAU - math.pi) * n_ / 2)) ** 14

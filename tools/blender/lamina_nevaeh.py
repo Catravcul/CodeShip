@@ -3,10 +3,10 @@ import math
 
 import numpy as np
 
-from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, linea, material, pestanas,
+from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, linea, material, otra_pierna, pestanas,
                          quitar_piel, ruido, suave, tope, torno, zapato_corte)
 
-CREMA, MORADO, CORSE, FAJIN, AZUL, BOTA = 0xd8cabd, 0x3a1c36, 0x33182e, 0x4c2142, 0x8fa3ba, 0x2a2030
+CREMA, MORADO, CORSE, FAJIN, AZUL, BOTA = 0xd8cabd, 0x3a1c36, 0x33182e, 0x4c2142, 0x8b9cb2, 0x2a2030
 ORO, TACON, PELO = 0xc4964c, 0x744a36, 0x1d1a2a
 BRAZOS = ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight")
 PECHO = ("piel", BRAZOS + ("Head",))                                       # (a blouse goes with the skin of the shoulder)
@@ -88,13 +88,13 @@ def vestir(body, eyes, P, C):
         t = np.linspace(0, 1, 26)
         cz = C.eje_brazo[k](np.array(1.36))
         z = 1.196 + (1.462 - 1.196) * t
-        rad = curva([(0, .046), (.035, .047), (.07, .070), (.20, .094), (.38, .100), (.60, .092), (.80, .070), (.93, .044), (1, .018)], t)
+        rad = curva([(0, .046), (.035, .047), (.07, .066), (.16, .084), (.29, .086), (.45, .076), (.62, .061), (.78, .049), (.92, .036), (1, .012)], t)
         Tt, Tz = np.meshgrid(th, t)
         pl = np.sin(11 * Tt + 1.5 * np.sin(2 * Tt)) * .0050 * (suave(.42, .05, Tz) * suave(0, .05, Tz) + .8 * suave(.55, .85, Tz) * suave(1, .93, Tz))
         pl += .0045 * np.sin(4 * Tt + 9 * Tz)* suave(.1, .3, Tz)
         R = rad[:, None] + pl
-        cx = cz[0] + k * (.012 * np.sin(np.pi * t) - .020 * suave(.6, 1, t))
-        G = np.stack([cx[:, None] + R * np.sin(Tt) * .98, cz[1] - R * np.cos(Tt) * 1.02, np.broadcast_to(z[:, None], Tt.shape) - .010 * suave(.05, .25, Tz) * suave(.6, .2, Tz)], -1)
+        cx = cz[0] + k * (.010 * np.exp(-((t - .28) / .2) ** 2) - .024 * suave(.5, 1, t))
+        G = np.stack([cx[:, None] + R * np.sin(Tt) * .98, cz[1] - R * np.cos(Tt) * 1.06, np.broadcast_to(z[:, None], Tt.shape) - .010 * suave(.05, .25, Tz) * suave(.6, .2, Tz)], -1)
         G[..., 0] = np.where(G[..., 0] * k < .118, .118 * k + .1 * (G[..., 0] - .118 * k), G[..., 0])
         M.rejilla(G, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003)
     L = Lienzo(1024, 512, CREMA, G, True)
@@ -162,7 +162,7 @@ def vestir(body, eyes, P, C):
             L.tinta(np.exp(-(d_ / .009) ** 2) * f_, 0x54657c, .45), L.tinta(np.clip(.5 + (.0010 - d_) / .0008, 0, 1) * f_, 0x3a4658, .75)
         L.tinta((np.abs(L.Z - .352) < .0022) * 1.0, 0x3a4658, .7)
         Ls.append(L)
-        M.rejilla(G, ("piel", BRAZOS), True, uv=(0, .5, 0, 1) if k > 0 else (.5, 1, 0, 1))
+        M.rejilla(G, ("piel", BRAZOS + otra_pierna(k)), True, uv=(0, .5, 0, 1) if k > 0 else (.5, 1, 0, 1))
     J = Lienzo(1536, 1024, AZUL)
     J.c = np.concatenate([Ls[0].c, Ls[1].c], 1)
     partes.append(M.objeto(C, material("pantalon", J, rough=.9)))
@@ -183,7 +183,7 @@ def vestir(body, eyes, P, C):
     partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
     partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0021, .013, .50, sobre=True)
+    pestanas(M, C, eyes, .0040, .012, .55, sobre=True, pliegue=.0090)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
 
     c, W = C.co, C.W
@@ -192,7 +192,7 @@ def vestir(body, eyes, P, C):
     tap = (c[:, 2] < 1.02) & (arm < .4) | (c[:, 2] > 1.05) & (c[:, 2] < 1.185) & (arm < .4)
     tap |= (c[:, 2] > 1.22) & (c[:, 2] < 1.27) & (arm < .4) & (ath < 1.5)
     tap |= (c[:, 2] > 1.31) & (c[:, 2] < 1.44) & (arm < .4) & (ath > 2.0)
-    tap |= (arm > .6) & (c[:, 2] > 1.235) & (c[:, 2] < 1.43)                # (the arm inside the puffed sleeve)
+    tap |= (arm > .6) & (c[:, 2] > 1.235) & (c[:, 2] < 1.43) | (c[:, 2] > 1.27) & (c[:, 2] < 1.52) & (np.abs(c[:, 0]) > .104)      # (the arm inside the puffed sleeve)
     quitar_piel(body, tap)
     return partes
 
@@ -203,17 +203,21 @@ def fajin(partes, C, oro, telas):
     a = np.linspace(-math.pi, math.pi, n, endpoint=False)
     t = np.linspace(0, 1, 13)
     T, Tt = np.meshgrid(a, t)
-    alto = 1.082 + .010 * np.sin(T) * -1
-    bajo = 1.000 - .015 * np.sin(-T) - .075 * suave(1.6, 2.7, np.abs(T)) * (1 - .5 * np.sin(T))
+    alto = 1.078 - .026 * np.sin(T)
+    bajo = 1.002 - .018 * np.sin(T) - .075 * suave(1.6, 2.7, np.abs(T)) * (1 - .5 * np.sin(T))
     S = bajo + (alto - bajo) * Tt
     o, d, r = torno(C.tronco, (0, -.005), T, np.maximum(S, .80))
     for b in telas:
         r = np.maximum(r, np.nan_to_num(torno(b, (0, -.005), T, np.clip(S, .80, 1.04))[2]))
-    r = np.maximum(alisar(r, 4, True), .10)
+    r = np.maximum(alisar(r, 4, True) - .006 * Tt, .10 * suave(.6, .1, Tt))
+
+    def anillo(c, lado, rx=.0330, rz=.0190):                               # (oval here: her narrow waist makes it round)
+        a_, l = np.linspace(0, TAU, 37), np.array(lado) / np.linalg.norm(lado)
+        oro.tubo([np.array(c) + l * rx * math.cos(q) + np.array([0, 0, rz * math.sin(q)]) for q in a_], [.0062] * 37, CADERA, m=8)
     arr = .0045 * np.sin(4.5 * TAU * Tt * .8 + 1.8 * np.sin(T + .6)) + .0015 * np.sin(20 * Tt + 3 * T)
-    G = o + d * (r + .012 + .012 * np.sin(np.pi * Tt) + arr)[..., None]
+    G = o + d * (r + .012 - .008 * Tt + .012 * np.sin(np.pi * Tt) + arr)[..., None]
     G[..., 2] = S
-    M.rejilla(G, CADERA, True, dentro=.004, uv=(0, 1, .01, .24))
+    M.rejilla(G, {"Hips": 1 - .5 * Tt.ravel(), "Back": .5 * Tt.ravel()}, True, dentro=.004, uv=(0, 1, .01, .24))
     tex = Lienzo(1024, 2048, FAJIN)
     fr = greca(256, 1024, .085, .42, FAJIN, 5, False)
     # the front of the band carries the drawing along it; the rest is plain cloth in folds
@@ -250,9 +254,9 @@ def fajin(partes, C, oro, telas):
     L.c *= (.58 + .55 * (np.sin(L.U * 55) * .5 + .5))[..., None]
     L.c[34:] = np.array([.80, .60, .30], np.float32)
     partes.append(bor.objeto(C, material("borlas", L, rough=.7)))
-    oro.aro((.048, -.178, 1.036), (.15, 1, .1), .0245, .0062, CADERA, n=36)
+    anillo((.048, -.180, 1.036), (1, -.15, 0))
     oro.bola((.048, -.176, 1.036), (.010, .005, .010), CADERA)
-    oro.aro((.128, -.122, .985), (.7, 1, 0), .0250, .0056, CADERA, n=36)
+    anillo((.128, -.124, .985), (1, -.7, 0))
     oro.tubo([(.131, -.128, .965), (.134, -.134, .935), (.135, -.134, .895)], [.0030, .0042, .0036], CADERA)
 
 
@@ -373,8 +377,8 @@ def joyas(partes, C, oro):
         # earrings: the hook and the engraved disc
         x, y, z = .0905 * k, -.012, 1.594
         oro.aro((x, y, z), (1, 0, 0), .0075, .0022, "Head", n=18, m=6)
-        oro.disco((x + .008 * k, y, z - .038), (k, -.62, 0), (0, 0, 1), .0300, .006, "Head", uv=(.5, 1, .5, 1), n=40)
-        oro.aro((x + .008 * k, y, z - .038), (k, -.62, 0), .0292, .0030, "Head", n=40, m=8)
+        oro.disco((x + .008 * k, y, z - .042), (.62 * k, -1, 0), (0, 0, 1), .0340, .006, "Head", uv=(.5, 1, .5, 1), n=40)
+        oro.aro((x + .008 * k, y, z - .042), (.62 * k, -1, 0), .0332, .0032, "Head", n=40, m=8)
 
 
 def rastas(partes, C, oro):
@@ -385,7 +389,7 @@ def rastas(partes, C, oro):
         p = linea(pts, n)
         l = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
         t = np.linspace(0, 1, n)
-        rr = r * np.interp(t, [0, .06, .9, 1], [ini, 1, .9, fin]) * (1 + .07 * np.sin(np.arange(n) * 2.3 + g.uniform(0, 6)))
+        rr = r * np.interp(t, [0, .06, .9, 1], [ini, 1, .9, fin]) * (1 + .03 * np.sin(np.arange(n) * 2.3 + g.uniform(0, 6)))
         M.tubo(p, rr, peso, m=7, v=(0, max(1, round(l / .055))))
         return p
 
@@ -402,23 +406,47 @@ def rastas(partes, C, oro):
         h = C.cabeza.ray_cast(Vector(cen + d * .4), Vector(-d), .5)[0]
         return (np.array(h) if h is not None else cen + d * .1) + d * sale
     # rows from the hairline to the bun, lying on the skull
-    linea_pelo = [(0.0, 1.722), (.30, 1.716), (.52, 1.706), (.70, 1.690), (.86, 1.670), (1.00, 1.655), (1.15, 1.640), (1.35, 1.650), (1.65, 1.650), (1.95, 1.600), (2.3, 1.585), (3.1416, 1.578)]
+    linea_pelo = [(0.0, 1.745), (.12, 1.738), (.30, 1.734), (.52, 1.722), (.70, 1.702), (.86, 1.676), (1.00, 1.655), (1.15, 1.640), (1.35, 1.650), (1.65, 1.650), (1.95, 1.600), (2.3, 1.585), (3.1416, 1.578)]
     db = np.array([0, .82, .57])
     B = craneo(db, -.004)
-    n = 30
-    for i in range(n):
-        th = -math.pi + TAU * (i + .5) / n
+    n = 40
+
+    def nacimiento(th):
         z = float(np.interp(abs(th), *zip(*linea_pelo)))
         h = C.cabeza.ray_cast(Vector((.4 * math.sin(th), -.035 - .4 * math.cos(th), z)), Vector((-math.sin(th), math.cos(th), 0)), .5)[0]
-        d0 = (np.array(h) - cen) / np.linalg.norm(np.array(h) - cen)
+        return (np.array(h) - cen) / np.linalg.norm(np.array(h) - cen)
+    # the front ones leave a parting in the middle, run aside along the forehead and turn back to the bun
+    corona = db / np.linalg.norm(db)
+    for k in (1, -1):
+        for j in range(9):
+            f0, lado = .015 + .082 * j, 1.02 - .06 * j
+            pts = []
+            for u in np.linspace(0, 1, 6):
+                d = nacimiento(k * (.045 + (lado - .045) * u))
+                f = f0 + (.20 + .025 * j) * u ** 2
+                pts.append(craneo(d * (1 - f) + corona * f, .0035 + .0045 * math.sin(math.pi * min(1, u + .15))))
+            d1 = nacimiento(k * lado)
+            f1 = f0 + .20 + .025 * j
+            for t in np.linspace(f1, .93, 4)[1:]:
+                d = d1 * (1 - t) + corona * t
+                d[0] += .08 * k * math.sin(math.pi * t)
+                pts.append(craneo(d, .0045 + .004 * t))
+            rasta(pts, .0098, 26, 1.0, ini=.45)
+    for i in range(n):
+        th = -math.pi + TAU * (i + .5) / n
+        if abs(th) < .92:
+            continue
+        d0 = nacimiento(th)
         pts = []
         for t in np.linspace(0, .93, 8):
             d = d0 * (1 - t) + db * t
             d[0] += .10 * math.sin(math.pi * t) * math.sin(th) * (1 if abs(th) < 1.6 else .3)
             pts.append(craneo(d, .0035 + .004 * t))
-        rasta(pts, .0112 if abs(th) < 1.8 else .0125, 18, 1.0, ini=.45)
-        if i % 5 == 2 and abs(th) < 1.5:
-            cuenta(linea(pts, 18), 6, .0112, .004)
+        if abs(th) < 1.7:                                                  # (the crown behind the parting, between row and row)
+            rasta([p + (0, 0, .001) for p in linea(pts, 24)[7:]], .0098, 14, 1.0, ini=.5)
+            q = [craneo((d0 * (1 - t) + db * t) + (.17 * math.sin(math.pi * t) * math.sin(th), 0, .10 * math.sin(math.pi * t)), .004) for t in np.linspace(.22, .93, 6)]
+            rasta(q, .0098, 16, 1.0, ini=.5)
+        rasta(pts, .0092 if abs(th) < 1.8 else .0102, 18, 1.0, ini=.12)
     # the bun: long loops that swirl from its foot over the edge to the heart, like a rose
     e1 = np.array([1.0, 0, 0])
     e2 = np.cross(eje, e1)
@@ -438,17 +466,17 @@ def rastas(partes, C, oro):
     a = np.linspace(-math.pi, math.pi, 64, endpoint=False)
     dbn = db / np.linalg.norm(db)
     c2 = np.cross(dbn, e1)
-    G = np.array([[craneo(dbn * math.cos(f) + (e1 * math.cos(q) + c2 * math.sin(q)) * math.sin(f), sale) for q in a] for f, sale in ((.80, .004), (.81, .0205), (.84, .0225), (.93, .0225), (.96, .0205), (.97, .004))])
+    G = np.array([[craneo(dbn * math.cos(f) + (e1 * math.cos(q) + c2 * math.sin(q)) * math.sin(f), sale) for q in a] for f, sale in ((.66, .004), (.67, .0190), (.70, .0210), (.79, .0210), (.82, .0190), (.83, .004))])
     for _ in range(3):
         G = (np.roll(G, 1, 1) + 2 * G + np.roll(G, -1, 1)) / 4
     oro.rejilla(G, "Head", True)
     for q in (0.6, 1.5, 2.5, 3.8, 5.0):
-        p = np.array([polar(q + .28 - .1, .084, .034), polar(q + .28, .0885, .040), polar(q + .28 + .1, .084, .050)])
-        cuenta(p, 1, .0185, .006)
+        p = np.array([polar(q + .28 - .1, .087, .034), polar(q + .28, .0915, .040), polar(q + .28 + .1, .087, .050)])
+        cuenta(p, 1, .0200, .006)
     # loose ones: beside the face, behind the ears, and from the bun down the nape
     sueltas = []
     for k in (1, -1):
-        sueltas += [([(.066 * k, -.108, 1.702), (.086 * k, -.092, 1.665), (.0955 * k, -.070, 1.610), (.094 * k, -.066, 1.545), (.088 * k, -.080, 1.470), (.084 * k, -.100, 1.400)], .0084, (19, 25)),
+        sueltas += [([(.066 * k, -.108, 1.702), (.086 * k, -.092, 1.665), (.0955 * k, -.070, 1.610), (.094 * k, -.066, 1.545), (.088 * k, -.080, 1.470), (.084 * k, -.100, 1.400)], .0070, (19, 25)),
                     ([(.074 * k, .035, 1.690), (.096 * k, .040, 1.630), (.094 * k, .042, 1.560), (.098 * k, .044, 1.480)], .0082, (23,)),
                     ([(.050 * k, .080, 1.760), (.092 * k, .098, 1.735), (.110 * k, .096, 1.675), (.116 * k, .086, 1.600)], .0085, (22,)),
                     ([(.026 * k, .086, 1.705), (.034 * k, .108, 1.650), (.036 * k, .092, 1.575), (.040 * k, .094, 1.505)], .0085, (23,))]
@@ -459,7 +487,7 @@ def rastas(partes, C, oro):
             cuenta(p, i, r * 1.28)
     L = Lienzo(64, 128, PELO)
     s = (L.V * 3 + L.U * .5) % 1.0                                         # (the twist of the locks)
-    L.c *= (.78 + .32 * np.sin(np.pi * s) ** .7)[..., None]
-    L.tinta(np.exp(-((s - .55) / .16) ** 2) * suave(.3, .9, L.U), 0x4a4666, .55)
+    L.c *= (.90 + .14 * np.sin(np.pi * s) ** .7)[..., None]
+    L.tinta(np.exp(-((s - .55) / .16) ** 2) * suave(.3, .9, L.U), 0x4a4666, .22)
     L.c *= (.9 + .2 * np.random.default_rng(2).random((128, 64), np.float32))[..., None]
     partes.append(M.objeto(C, material("pelo", L, rough=.68)))

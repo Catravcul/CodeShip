@@ -76,6 +76,12 @@ def marcos(p, ref):
 
 
 # ── The body under the clothes ──────────────────────────────────────────────────────────────────────────────────────
+def otra_pierna(k):
+    """The joints of the other leg: a trouser leg must not follow it."""
+    s = "Right" if k > 0 else "Left"
+    return ("Thigh" + s, "Shin" + s, "Foot" + s)
+
+
 class Cuerpo:
     def __init__(self, body, pesos):
         self.obj, self.W = body, pesos
@@ -573,9 +579,10 @@ def tope(C, th, holgura, fuera, desde=1.30, hasta=1.60, z0=1.30, eje=(0, -.01), 
     return out
 
 
-def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=False):
+def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=False, pliegue=0):
     """The line of the upper lashes, laid on the very edge of the lid (where, looking from the front, the skin gives
-    way to the eyeball), thickening outwards and leaving in a wing."""
+    way to the eyeball), thickening outwards and leaving in a wing.
+    pliegue: the crease of the upper lid, a fine line this far above it."""
     for e in eyes:
         c = np.array([tuple(e.matrix_world @ v.co) for v in e.data.vertices])
         cen = (c.min(0) + c.max(0)) / 2
@@ -594,12 +601,22 @@ def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=Fa
         p = linea(np.array(pts)[[0, *range(2, len(pts) - 2, 3), -1]], 20)
         for _ in range(3):
             p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+        if sobre:                                                          # (a thick line sits on the lid, not under it)
+            for q in p:
+                h = [C.todo.ray_cast(Vector((q[0], cen[1] - .06, q[2] + dz)), (0, 1, 0), .1)[0] for dz in (0, .0012, .0024)]
+                q[1] = min([q[1]] + [v.y - .0004 for v in h if v is not None and abs(v.y - q[1]) < .008])
         fin = p[-1]
-        w = np.array([fin + np.array([sg * ala * t, .55 * ala * t, sube * ala * t]) for t in (.33, .66, 1.0)])
+        w = np.array([fin + np.array([sg * ala * t, .55 * ala * t, sube * ala * t]) for t in np.linspace(.12, 1, 7)])
         if sobre:                                                          # (the wing laid on the skin, not through it)
             for q in w:
-                h = C.todo.ray_cast(Vector((q[0], cen[1] - .06, q[2])), (0, 1, 0), .1)[0]
-                q[1] = h.y - .0006 if h is not None else q[1]
+                h = [C.todo.ray_cast(Vector((q[0], cen[1] - .06, q[2] + dz)), (0, 1, 0), .1)[0] for dz in (-.0015, 0, .0015)]
+                q[1] = min([v.y - .0006 for v in h if v is not None], default=q[1])
+        if pliegue:
+            q = p[1:-1] + np.array([0, 0, 1]) * (pliegue * np.sin(np.linspace(.18, .86, len(p) - 2) * math.pi) ** .6)[:, None]
+            for v in q:
+                h = C.todo.ray_cast(Vector((v[0], cen[1] - .06, v[2])), (0, 1, 0), .1)[0]
+                v[1] = h.y - .0001 if h is not None else v[1]
+            M.tubo(q, .0010 * np.sin(np.linspace(.06, .94, len(q)) * math.pi) ** .5, peso, m=5, ref=(0, 0, 1))
         p = np.vstack([p, w])
-        t = np.linspace(0, 1, len(p))
+        t = np.concatenate([np.linspace(0, .82, len(p) - len(w)), np.linspace(.85, 1, len(w))])
         M.tubo(p, grueso * np.interp(t, [0, .3, .82, .9, 1], [.35, .8, 1.35, 1.1, .1]), peso, m=6, ref=(0, 0, 1), plano=.8)

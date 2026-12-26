@@ -607,7 +607,9 @@ export abstract class WalkRoom<Id extends string> {
       // Seated in lotus under the settings sheet: aim low so she shows in the top of the screen.
       const aim = new THREE.Vector3(this.pos.x * 0.85 * k, this.seated ? -0.2 : 0.55, (this.pos.z + (rear ? -0.2 : 0.2)) * k);
       const from = new THREE.Vector3(this.pos.x * 0.4 * k, this.opts.layout.heightM * k + 0.85, rear ? f.maxZ * k + back : f.minZ * k - back);
-      this.camera.position.copy(orbitAround(from, aim, this.orbitYaw, this.orbitPitch));
+      // The finger on the free part of the screen turns it too (Walker.libre), from where the stick left it.
+      const lb = this.busy() ? { yaw: 0, pitch: 0 } : this.walker.libre(1 / 60, this.orbitPitch, -0.5, 0.6);
+      this.camera.position.copy(orbitAround(from, aim, this.orbitYaw + lb.yaw, this.orbitPitch + lb.pitch));
       this.camera.lookAt(aim);
       this.cutaway();
     } else {

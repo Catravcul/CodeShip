@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { JointId } from "@modules/body/domain/skeleton";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
-import { cargarPartes, montarPartes } from "./persona-modelo";
+import { cargarPartes, estrechar, montarPartes, TALLE, type PersonaModelada } from "./persona-modelo";
 
 /**
  * WORK UNIFORMS AS GARMENTS OF THEIR OWN (Berón 2026-12-20: «crear los uniformes de manera que sea fácil colocarlos
@@ -74,8 +74,11 @@ export async function uniformeSobre(
   const cuerpo = cuerpoDe(modelo);
   if (!cuerpo) return undefined;
   try {
-    const partes = await cargarPartes(urlUniforme(id, baseDe(cuerpo)));
-    const grupo = montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined));
+    const persona = modelo.userData.persona as PersonaModelada | undefined;
+    const t = persona && TALLE[persona];
+    const enteras = await cargarPartes(urlUniforme(id, baseDe(cuerpo)));
+    const partes = t ? enteras.map((p) => ({ ...p, geometry: estrechar(p.geometry, p.huesos, t) })) : enteras;
+    const grupo = montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined), persona);
     const piel = cuerpoDe(grupo);
     if (piel) piel.geometry = sinCabeza(piel.geometry, (piel.userData as { huesos?: readonly JointId[] }).huesos ?? []);
     return grupo;

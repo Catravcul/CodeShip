@@ -139,7 +139,7 @@ export class ShipBay {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-view]");
       if (b) this.setView(b.dataset.view as BayView);
     });
-    // The camera joystick orbits and zooms (reglas.md §5.7: never a drag or a pinch on the screen); a tap on a part selects it.
+    // The camera joystick orbits and zooms; a tap on a part selects it.
     this.stick = new CameraStick(
       root,
       "bay-look",

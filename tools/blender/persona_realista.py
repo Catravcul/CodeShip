@@ -449,7 +449,7 @@ def sculpt(body, eyes, P):
     if P.get("faceX"):                                       # how wide the face is at each height (behind the ears it stays)
         zs, ks = zip(*P["faceX"])
         k = np.interp(out[:, 2], zs, ks)
-        low = smoothstep_np(1.560, 1.545, out[:, 2])           # (under the jaw only the chin: the neck keeps its shape)
+        low = smoothstep_np(*P.get("jawFade", (1.560, 1.545)), out[:, 2])           # (under the jaw only the chin: the neck keeps its shape)
         out[:, 0] *= 1 + (k - 1) * (smoothstep_np(0.030, -0.030, out[:, 1]) * (1 - low) + smoothstep_np(-0.055, -0.095, out[:, 1]) * low)
     if P.get("neckSlim"):
         k = P["neckSlim"] * smoothstep_np(1.425, 1.480, out[:, 2]) * smoothstep_np(1.600, 1.545, out[:, 2]) * smoothstep_np(-0.085, -0.050, out[:, 1])
@@ -519,18 +519,126 @@ def sculpt(body, eyes, P):
         e.data.vertices.foreach_set("co", c.ravel())
         e.data.update()
         if P.get("lidsOver"):
-            # moved lids must not sink into the eyeball: whatever did is laid over it, keeping its order in depth
-            cen = (c.min(0) + c.max(0)) / 2
-            r = float(np.linalg.norm(c - cen, axis=1).max())
-            co = np.array([tuple(v.co) for v in me.vertices])
-            off = co - cen
-            d = np.linalg.norm(off, axis=1)
-            lo, hi = r - 0.007, r + 0.0025
-            inside = (d > lo) & (d < hi) & (off[:, 1] < (0.10 if P.get("lamina") else -0.25) * r)      # (the outer corner too)
-            new = r + 0.0004 + (d - lo) / (hi - lo) * 0.0021
-            co[inside] = cen + off[inside] * (new[inside] / d[inside])[:, None]
-            me.vertices.foreach_set("co", co.ravel())
-            me.update()
+            lids_over(body, e, P)
+
+
+def lids_over(body, e, P):
+    """Moved lids must not sink into the eyeball: whatever did is laid over it, keeping its order in depth."""
+    me = body.data
+    c = np.array([v.co for v in e.data.vertices])
+    cen = (c.min(0) + c.max(0)) / 2
+    r = float(np.linalg.norm(c - cen, axis=1).max())
+    co = np.array([tuple(v.co) for v in me.vertices])
+    off = co - cen
+    d = np.linalg.norm(off, axis=1)
+    lo, hi = r - P.get("lidDeep", 0.007), r + 0.0025
+    inside = (d > lo) & (d < hi) & (off[:, 1] < (0.10 if P.get("lamina") else -0.25) * r)      # (the outer corner too)
+    new = r + 0.0004 + (d - lo) / (hi - lo) * 0.0021
+    co[inside] = cen + off[inside] * (new[inside] / d[inside])[:, None]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+
+
+def molde(body, eyes, P):
+    """The face takes the sheet's own shape, once painted: a smooth symmetric field carries points of its surface to
+    where the sheet has them, and all that lies between follows.
+      perfil  [(z, z', y')]: the point of the profile at height z goes to height z' and depth y'
+      lados   [(x, z, (dx, dy, dz))]: a point beside it (its mirror too) moves this much
+      ojo     (dx, dy, dz): the eyes, whole, with their lids
+      ojera   (how far down[, half width]): the hollow under the eye is filled, see `sin_ojera`"""
+    M = P.get("molde")
+    if not M:
+        return
+    me = body.data
+    co = np.array([tuple(v.co) for v in me.vertices])
+    bvh = BVHTree.FromPolygons([Vector(c) for c in co], [tuple(f.vertices) for f in me.polygons])
+
+    def delante(x, z):
+        h = bvh.ray_cast(Vector((x, -0.4, z)), Vector((0, 1, 0)))[0]
+        return np.array(h)
+    pts, mov = [], []
+    for z, z1, y1 in M["perfil"]:
+        q = delante(0.0003, z)
+        q[0] = 0
+        pts.append(q), mov.append((0, y1 - q[1], z1 - z))
+    for x, z, (dx, dy, dz) in M.get("lados", []):
+        q = delante(x, z)
+        for k in (1, -1):
+            pts.append(q * (k, 1, 1)), mov.append((dx * k, dy, dz))
+    cen = [np.array([v.co for v in e.data.vertices]) for e in eyes]
+    cen = [(c.min(0) + c.max(0)) / 2 for c in cen]
+    ojo = np.array(M.get("ojo", (0, 0, 0)), float)
+    for c in cen:                                                        # (the skin round each eye goes with it)
+        k = np.sign(c[0])
+        for dx, dz in ((0, 0), (.016, 0), (-.013, 0), (0, .012), (0, -.012)):
+            pts.append(c + (dx * k, -.013, dz)), mov.append(ojo * (k, 1, 1))
+    pts, mov = np.array(pts), np.array(mov, float)
+    sig = np.array(M.get("sigma", (0.020, 0.034, 0.011)))
+
+    def nucleo(a, b):
+        return np.exp(-0.5 * (((a[:, None] - b[None]) / sig) ** 2).sum(-1))
+    peso = np.linalg.solve(nucleo(pts, pts) + M.get("suave", 0.03) * np.eye(len(pts)), mov)
+    cara = np.nonzero((co[:, 2] > 1.46) & (co[:, 1] < 0.03))[0]
+    d = nucleo(co[cara], pts) @ peso
+    d *= smoothstep_np(1.500, 1.535, co[cara, 2])[:, None] * smoothstep_np(0.02, -0.05, co[cara, 1])[:, None]      # (the neck and the ears stay)
+    co[cara] += d
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    for e, c in zip(eyes, cen):
+        q = np.array([v.co for v in e.data.vertices]) + ojo * (np.sign(c[0]), 1, 1)
+        e.data.vertices.foreach_set("co", q.ravel())
+        e.data.update()
+        lids_over(body, e, P)
+        if M.get("ojera"):
+            sin_ojera(body, e, *M["ojera"])
+
+
+def sin_ojera(body, e, baja, ancho=0.027):
+    """Below the eye the skin goes straight from the edge of the lower lid to the cheek, `baja` metres under the eye's
+    centre: the hollow that made the lower lid stand out is filled."""
+    me = body.data
+    co = np.array([tuple(v.co) for v in me.vertices])
+    piel = BVHTree.FromPolygons([Vector(c) for c in co], [tuple(f.vertices) for f in me.polygons])
+    c = np.array([tuple(v.co) for v in e.data.vertices])
+    globo = BVHTree.FromPolygons([Vector(q) for q in c], [tuple(f.vertices) for f in e.data.polygons])
+    cen = (c.min(0) + c.max(0)) / 2
+
+    def y(bvh, x, z):
+        h = bvh.ray_cast(Vector((x, -0.4, z)), Vector((0, 1, 0)), 0.45)[0]
+        return h.y if h is not None else 9.0
+    xs = np.linspace(-ancho, ancho, 41) + cen[0]
+    borde = np.full(len(xs), np.nan)
+    for i, x in enumerate(xs):
+        ve = [z for z in np.arange(cen[2] - 0.016, cen[2] + 0.012, 0.0004) if y(globo, x, z) < y(piel, x, z)]
+        if ve:
+            borde[i] = ve[0] - 0.0008
+    hay = np.nonzero(~np.isnan(borde))[0]
+    if not len(hay):
+        return
+    borde = np.interp(np.arange(len(xs)), hay, borde[hay])               # (past the corners, as at the corner)
+    zc = cen[2] - baja
+    y0, y1 = (np.array([y(piel, x, z) for x, z in zip(xs, zz)]) for zz in (borde, np.full(len(xs), zc)))
+    for a in (borde, y0, y1):
+        for _ in range(4):
+            a[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4
+    zr, a0, a1 = (np.interp(co[:, 0], xs, a) for a in (borde, y0, y1))
+    s = (zr - co[:, 2]) / (zr - zc)
+    recta = a0 * (1 - s) + a1 * s
+    q = (np.abs(co[:, 0] - cen[0]) < ancho) & (s > 0) & (s < 1) & (co[:, 1] < cen[1] + 0.004) & (co[:, 1] > recta)
+    fuera = np.linalg.norm(co - cen, axis=1) > np.linalg.norm(c - cen, axis=1).max() + 0.0028
+    for i in np.nonzero(q & ~fuera)[0]:                                    # (the lid's inner side, on the eyeball, stays behind)
+        q[i] = co[i, 1] - y(piel, co[i, 0], co[i, 2]) < 0.0012
+    w = smoothstep_np(ancho, ancho * 0.55, np.abs(co[:, 0] - cen[0]))
+    co[q, 1] += (recta - co[:, 1])[q] * w[q]
+    ar = np.array([tuple(a.vertices) for a in me.edges])                   # (and the fold's mesh, spread out flat)
+    ar = ar[q[ar].any(1)]
+    for _ in range(25):
+        su, n = np.zeros_like(co), np.zeros(len(co))
+        for a, b in (ar.T, ar.T[::-1]):
+            np.add.at(su, a, co[b]), np.add.at(n, a, 1)
+        co[q] += 0.5 * w[q, None] * (su[q] / n[q, None] - co[q])
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
 
 
 def face_to_head(body):
@@ -799,7 +907,7 @@ def paint_skin(body, eyes, P):
     blush = np.exp(-((AX - L["cheek"][0]) ** 2) / (2 * P.get("blushR", 0.018) ** 2) - ((Z - L["cheek"][2] + 0.008) ** 2) / (2 * (P.get("blushR", 0.018) * 0.78) ** 2)) * (soft(Y + 0.072, 0.030) if P.get("blushR") else front)
     over(blush, P.get("blushColor", 0xc0605a), P.get("blush", 0.22))
     if P.get("bindi"):                                           # a small dot between the brows
-        over(soft(np.abs(X) / 0.0026 + np.abs(Z - ez - 0.030) / 0.0060 - 1, 0.35) * front if P.get("lamina") else np.exp(-(X ** 2 + (Z - ez - 0.030) ** 2) / (2 * 0.0026 ** 2)) * front, P["bindi"], 0.95)
+        over(soft((np.abs(X) / 0.0036) ** 1.6 + (np.abs(Z - ez - 0.030) / 0.0072) ** 1.6 - 1, 0.35) * front if P.get("lamina") else np.exp(-(X ** 2 + (Z - ez - 0.030) ** 2) / (2 * 0.0026 ** 2)) * front, P["bindi"], 0.95)
     if P.get("facePaint"):                                       # painted lines: forehead to nose, lip to chin, dashes under the eyes
         fp = P["facePaint"]
         w_ = fp.get("w", 0.0022)
@@ -5711,15 +5819,22 @@ PERSONAS = {
                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
-    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.200, muscle=-0.015, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
+                   talle=dict(brazo=(0.162, 0.78, 0), cabeza=(0.86, 1.490),
+                              ancho=[(0, .75, .76, 0), (.20, .74, .78, 0), (.60, .72, .78, 0), (.95, .72, .78, 0), (1.10, .70, .78, 0), (1.25, .71, .80, 0), (1.40, .84, .84, 0), (1.47, .72, .78, 0), (1.50, .66, .74, 0), (1.54, .66, .74, 0), (1.62, .84, .85, 0)]),
+                   molde=dict(ojo=(0, .0055, 0), ojera=(0.026,),
+                              perfil=[(1.695, 1.695, -.140), (1.679, 1.679, -.144), (1.655, 1.652, -.142), (1.630, 1.630, -.155), (1.612, 1.609, -.168), (1.599, 1.597, -.150),
+                                      (1.585, 1.585, -.1505), (1.573, 1.573, -.1455), (1.560, 1.560, -.1385), (1.546, 1.546, -.139)]),
+                   robust=-0.018, bodyDecimate=0, armX=0.200, muscle=-0.008, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
+                   eyeScale=1.18, eyeBack=0.0036, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-17.0, lidDeep=0.010, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0052, lipLo=0.0066, lipColor=0x7c4a40, lipAlpha=0.38,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
-                   glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0095, out=0.0, arm=0.003, earX=0.078, earY=0.010),
-                   faceX=[(1.500, 1.0), (1.530, 0.80), (1.548, 0.65), (1.565, 0.73), (1.590, 0.84), (1.620, 0.93), (1.650, 0.97), (1.690, 1.0)],
+                   glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0165, out=0.0, arm=0.003, earX=0.078, earY=0.010),
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.62), (1.548, 0.49), (1.565, 0.67), (1.590, 0.80), (1.620, 0.92), (1.650, 0.97), (1.690, 1.0)],
                    face=[
+                       ("scale", "eye", (0.022, 0.03, 0.014), (1.16, 1.0, 1.16)),
                        # sleepy eyes, the lids half down; a long narrow nose, its tip a little lower; a small quiet mouth
-                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0008, -0.0056), (0, -0.006, 0.0088)),
+                       ("move", "eye", (0.015, 0.02, 0.0045), (0, -0.0016, -0.0103), (0, -0.006, 0.0088)),
                        ("move", "eye", (0.015, 0.02, 0.0035), (0, 0.0, 0.0012), (0, -0.004, -0.0080)),
                        ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.62, 1.0, 0.92), (0, 0.004, -0.004)),
                        ("scale", "bridge", (0.012, 0.018, 0.016), (0.66, 1.0, 1.0), (0, 0, -0.012)),
@@ -5800,47 +5915,68 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
     # (clothes, hair and shoes in lamina_domenica.py)
-    "domenica": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.215, robust=0.014, muscle=0.004, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x4e3c26, eyeTex=True, bodyDecimate=0,
-                     eyeScale=1.0, eyeBack=0.0004, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0235, lipUp=0.0100, lipLo=0.0132, lipCurve=-0.0014, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
+    "domenica": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
+                     talle=dict(brazo=(0.200, 0.82, 0.055), cabeza=(0.86, 1.490),
+                                ancho=[(0, .75, .78, 0), (.60, .72, .76, 0), (.85, .74, .72, 0), (.95, .73, .69, 0), (1.05, .69, .72, 0), (1.15, .67, .74, 0), (1.25, .69, .86, 0), (1.33, .75, .98, 0), (1.43, .76, .82, 0), (1.49, .70, .76, 0), (1.53, .70, .76, 0), (1.62, .84, .85, 0)],
+                                piernas=[(0, .050), (.45, .044), (.88, 0), (2, 0)],
+                                partes={"poncho": [(0, .90, .92, 0), (1.12, 1.08, .90, 0), (1.25, 1.02, .88, 0), (1.35, .82, .84, 0), (1.43, .66, .80, 0), (1.50, .66, .76, 0)],
+                                        "falda": [(0, .64, .88, 0), (.40, .68, .84, 0), (.60, .82, .82, 0), (.78, .95, .78, 0), (.92, .88, .72, 0), (1.0, .72, .64, 0), (1.1, .70, .62, 0)],
+                                        "panos": [(0, .75, .74, 0), (.60, .74, .74, 0), (.88, .74, .68, 0), (1.0, .71, .62, 0), (1.1, .70, .62, 0)]}),
+                     molde=dict(ojo=(0, .005, 0),
+                                perfil=[(1.688, 1.688, -.138), (1.657, 1.657, -.146), (1.645, 1.641, -.142), (1.628, 1.628, -.151), (1.612, 1.614, -.166), (1.598, 1.598, -.1565),
+                                        (1.588, 1.5905, -.162), (1.571, 1.574, -.161), (1.558, 1.565, -.154), (1.548, 1.549, -.1575), (1.540, 1.538, -.150)]),
+                     armX=0.215, robust=0.002, muscle=0.0, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x4e3c26, eyeTex=True, bodyDecimate=0,
+                     eyeScale=1.12, eyeBack=0.0022, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0285, lipUp=0.0160, lipLo=0.0180, lipCurve=0.0004, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
                      browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0062, browThick=0.0058, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
-                     lashW=0.0024, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
-                     faceX=[(1.500, 1.0), (1.530, 0.86), (1.548, 0.78), (1.565, 0.84), (1.590, 0.91), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
+                     lashW=0.0034, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
+                     faceX=[(1.500, 1.0), (1.530, 0.96), (1.548, 0.92), (1.565, 0.98), (1.590, 0.99), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
                      face=[
                          # a strong square jaw, heavy lids, a straight nose with a round tip, full lips
-                         ("scale", "eye", (0.022, 0.03, 0.013), (1.06, 1.0, 1.04)),
-                         ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0016), (0.016, 0, 0.002)),
-                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0036), (0, -0.006, 0.0090)),
-                         ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0014), (0, -0.004, -0.0085)),
+                         ("scale", "eye", (0.024, 0.03, 0.013), (1.26, 1.0, 1.06)),
+                         ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0026), (0.016, 0, 0.002)),
+                         ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0018), (0, -0.006, 0.0090)),
+                         ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0026), (0, -0.004, -0.0085)),
                          ("move", "brow", (0.022, 0.02, 0.008), (0, -0.0030, -0.0020)),
-                         ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.84, 1.0, 0.94), (0, 0.004, -0.004)),
+                         ("scale", "nose_tip", (0.016, 0.018, 0.013), (1.02, 1.0, 1.0), (0, 0.004, -0.004)),
                          ("scale", "bridge", (0.012, 0.018, 0.016), (0.88, 1.0, 1.0), (0, 0, -0.012)),
                          ("move", "nose_tip", (0.010, 0.013, 0.010), (0, 0.0005, -0.0040)),
-                         ("move", "ala", (0.008, 0.012, 0.006), (-0.0012, 0, -0.0026)),
-                         ("move", "mouth", (0.013, 0.012, 0.0050), (0, -0.0068, 0.0034), (0, 0, -0.0045)),
-                         ("move", "mouth", (0.013, 0.012, 0.0055), (0, -0.0076, -0.0036), (0, 0, -0.0145)),
-                         ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0030)),
+                         ("move", "ala", (0.008, 0.012, 0.006), (0.0018, 0, -0.0026)),
+                         ("move", "mouth", (0.018, 0.012, 0.0050), (0, -0.0024, 0.0078), (0, 0, -0.0045)),
+                         ("move", "mouth", (0.018, 0.012, 0.0055), (0, -0.0028, -0.0076), (0, 0, -0.0145)),
+                         ("move", "corner", (0.012, 0.013, 0.008), (-0.0028, 0, 0.0068)),
+                         ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0045)),
                          ("move", "jaw", (0.018, 0.030, 0.018), (0.0010, 0, 0)),
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
-    "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x4a2a18, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.21, eyeBack=0.0036, lidsOver=True, neckSlim=0.15, lowerFace=0.0, gazeUp=0.0, smile=0.9, teeth=(0.0016, 0.0070), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0088, teethColor=0xece4d6, lipW=0.0330, lipUp=0.0085, lipLo=0.0120, lipColor=0x643440, lipAlpha=0.85, irisDeg=42, eyeWhite=(0.86, 0.82, 0.78),
-                   browColor=0x0e0c14, browArch=0.95, browPeak=0.95, browY=0.0245, browThick=0.0030, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
-                   lashW=0.0028, lashOut=0.70, eyeShadow=0.30, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
-                   hairline=[(0.0, 1.716), (0.30, 1.710), (0.52, 1.700), (0.70, 1.684), (0.86, 1.664), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
-                   faceX=[(1.500, 1.0), (1.530, 0.76), (1.548, 0.62), (1.565, 0.72), (1.590, 0.85), (1.620, 0.95), (1.650, 0.98), (1.690, 1.0)],
+    "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
+                   talle=dict(brazo=(0.136, 0.84, 0.05), cabeza=(0.86, 1.490),
+                              alto=[(0, 0), (.80, .82), (.95, 1.0), (1.0, 1.055), (1.082, 1.150), (1.225, 1.275), (1.34, 1.35), (1.42, 1.42), (2, 2)],
+                              ancho=[(0, .78, .84, .004), (.30, .78, .84, .004), (.42, .88, .90, .006), (.62, .76, .82, .006), (.80, .76, .82, .010), (.90, .80, .84, .014), (.98, .74, .78, .008), (1.08, .60, .66, -.004), (1.16, .62, .68, -.006),
+                                     (1.23, .67, .80, -.006), (1.32, .74, .92, -.004), (1.42, .66, .80, 0), (1.46, .62, .74, 0), (1.49, .60, .70, 0), (1.53, .64, .74, 0), (1.62, .84, .85, 0)],
+                              piernas=[(0, .012), (.40, .014), (.70, .010), (.88, 0), (2, 0)]),
+                   molde=dict(ojo=(0.0030, 0.0070, -0.0030), ojera=(0.030,),
+                              perfil=[(1.712, 1.712, -.1385), (1.688, 1.688, -.148), (1.665, 1.665, -.1435), (1.645, 1.643, -.138), (1.630, 1.629, -.146), (1.612, 1.614, -.160), (1.598, 1.597, -.149),
+                                      (1.586, 1.587, -.153), (1.570, 1.571, -.147), (1.557, 1.559, -.139), (1.543, 1.543, -.139)],
+                              lados=[(.035, 1.690, (0, -.006, 0)), (.045, 1.605, (0, .004, 0)), (.022, 1.583, (0, .006, 0)), (.022, 1.548, (0, .006, 0)), (.027, 1.583, (.001, .003, .0035))]),
+                   armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x3e2114, eyeTex=True, bodyDecimate=0,
+                   eyeScale=1.62, eyeBack=0.0088, lidsOver=True, neckSlim=0.28, lowerFace=0.0, gazeUp=3.0, smile=0.35, teeth=(0.0001, 0.0001), openW=0.0255, teethW=0.0275, slitZ=1.5795, mouthR=0.055, smileCurve=0.0085, teethColor=0xece4d6, lipW=0.0310, lipUp=0.0100, lipLo=0.0135, lipColor=0x643440, lipAlpha=0.85, irisDeg=28, pupilDeg=12, eyeWhite=(0.86, 0.82, 0.78),
+                   browColor=0x0e0c14, browArch=1.45, browPeak=0.95, browY=0.0310, browThick=0.0044, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
+                   lashW=0.0040, lashOut=0.70, eyeShadow=0.15, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
+                   hairline=[(0.0, 1.735), (0.30, 1.729), (0.52, 1.717), (0.70, 1.696), (0.86, 1.670), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
+                   jawFade=(1.600, 1.515), faceX=[(1.500, 1.0), (1.530, 0.70), (1.548, 0.58), (1.565, 0.70), (1.590, 0.86), (1.620, 1.0), (1.650, 0.98), (1.690, 1.0)],
                    face=[
                        # large lifted eyes, a small nose, full lips, a soft pointed chin
-                       ("scale", "eye", (0.024, 0.03, 0.015), (1.20, 1.0, 1.32)),
-                       ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0020), (0.016, 0, 0.002)),
-                       ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, -0.0022), (0, -0.006, 0.0095)),
-                       ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0014), (0, -0.004, -0.0090)),
+                       ("scale", "eye", (0.026, 0.03, 0.015), (1.80, 1.0, 1.42)),
+                       ("move", "eye", (0.010, 0.02, 0.008), (0.0010, 0, 0.0040), (0.019, 0, 0.002)),
+                       ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, -0.0010), (0, -0.006, 0.0075)),
+                       ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, -0.0024), (0, -0.004, -0.0060)),
                        ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.68, 0.90, 0.85), (0, 0.004, -0.004)),
-                       ("scale", "bridge", (0.012, 0.018, 0.016), (0.66, 0.92, 1.0), (0, 0, -0.012)),
+                       ("scale", "bridge", (0.012, 0.018, 0.016), (0.82, 0.94, 1.0), (0, 0, -0.012)),
                        ("move", "nose_tip", (0.012, 0.015, 0.008), (0, 0.0010, -0.0062), (0, 0.004, -0.002)),
                        ("move", "ala", (0.008, 0.012, 0.006), (0, 0, -0.0016)),
                        ("move", "mouth", (0.013, 0.012, 0.0050), (0, -0.0040, 0.0012), (0, 0, -0.0045)),
                        ("move", "mouth", (0.013, 0.012, 0.0055), (0, -0.0048, -0.0016), (0, 0, -0.0145)),
-                       ("move", "corner", (0.011, 0.013, 0.008), (0.0040, 0.0010, 0.0010), (0.001, 0, -0.008)),
+                       ("move", "corner", (0.011, 0.013, 0.008), (0.0015, 0.0006, 0.0010), (0.001, 0, -0.008)),
                        ("move", "cheek", (0.018, 0.030, 0.014), (0.0008, -0.0032, 0.0030)),
                        ("move", "chin", (0.013, 0.02, 0.012), (0, -0.0040, -0.0045)),
                    ]),
@@ -6059,6 +6195,57 @@ def build_glasses(eyes, P):
     out.append(tube_mesh("puente", [a + Vector((r, 0, 0.005)), (a + b) / 2 + Vector((0, -0.002, 0.009)), b + Vector((-r, 0, 0.005))], wire * 0.9, col, "Head"))
     return out
 
+def talle(parts, P):
+    """The sheet's proportions, given at the end to the dressed person: her skin, clothes, hair and jewels move together.
+    Each vertex moves as the trunk, the arm or the head does, by its own skin weights.
+      ancho    [(z, kx, ky, dy)]: how much of the width and of the depth stays at each height (the trunk and the legs),
+               and how far back it goes
+      piernas  [(z, dx)]: how far apart the legs go at each height
+      alto     [(z, z')]: where each height of the trunk goes
+      brazo    (x, k, a): where the arms hang, how much of their thickness stays, and how far they open going down
+      cabeza   (k, z0): the head's size about the height z0 of the neck
+      partes   {name: [(z, kx, ky, dy)]}: garments with a width of their own"""
+    T = P.get("talle")
+    if not T:
+        return
+    ax0, (ax1, kb, ab), (kh, z0) = P.get("armX", 0.22), T["brazo"], T["cabeza"]
+    alto = np.array(T.get("alto", [(0, 0), (2, 2)]), float)
+    zh = float(np.interp(z0, *alto.T))
+    for o in parts:
+        me, n = o.data, len(o.data.vertices)
+        c = np.empty(n * 3)
+        me.vertices.foreach_get("co", c)
+        mw = np.array(o.matrix_world)
+        c = c.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+        grupos = [g.name for g in o.vertex_groups]
+        w = np.zeros((n, 3))                                            # (the arm's, the head's and the legs' share)
+        tot = np.full(n, 1e-9)
+        for v in me.vertices:
+            for g in v.groups:
+                j = grupos[g.group]
+                tot[v.index] += g.weight
+                if j.startswith(("Shoulder", "Forearm", "Hand")):
+                    w[v.index, 0] += g.weight
+                elif j == "Head":
+                    w[v.index, 1] += g.weight
+                elif j.startswith(("Thigh", "Shin", "Foot")):
+                    w[v.index, 2] += g.weight * (1 if j.endswith("Left") else -1)
+        w /= tot[:, None]
+        tabla = next((t for q, t in T.get("partes", {}).items() if o.name.startswith(q)), T["ancho"])
+        zs, kx, ky, dy = np.array(tabla, float).T
+        x, y, z = c.T
+        z1 = np.interp(z, *alto.T)
+        pasos = np.interp(z, *np.array(T.get("piernas", [(0, 0), (2, 0)]), float).T) * w[:, 2]
+        tronco = np.stack([x * np.interp(z, zs, kx) + pasos, y * np.interp(z, zs, ky) + np.interp(z, zs, dy), z1], 1)
+        lado = np.where(x > 0, 1.0, -1.0)
+        brazo = np.stack([lado * (ax1 + ab * np.maximum(1.42 - z, 0)) + (x - lado * ax0) * kb, y * kb, z], 1)
+        cabeza = np.stack([x * kh, y * kh, zh + (z - z0) * kh], 1)
+        c = tronco * (1 - w[:, 0] - w[:, 1])[:, None] + brazo * w[:, :1] + cabeza * w[:, 1:2]
+        mi = np.linalg.inv(mw)
+        me.vertices.foreach_set("co", (c @ mi[:3, :3].T + mi[:3, 3]).ravel())
+        me.update()
+
+
 def make(pid):
     P = PERSONAS[pid]
     body, eyes, nmap = body_mesh(P["base"])
@@ -6070,16 +6257,16 @@ def make(pid):
         rigid(e, "Head")
     skin_material(body, P, paint_skin(body, eyes, P))
     eye_material(eyes, P)
+    molde(body, eyes, P)
     parts = [body] + eyes
     if P.get("lamina"):                                  # drawn on a design sheet: its own clothes, hair and shoes
         sys.path.insert(0, HERE)
         import importlib
         from lamina_base import Cuerpo
         parts += importlib.import_module("lamina_" + pid).vestir(body, eyes, P, Cuerpo(body, vgroup_weights(body)))
-        if P.get("teeth"):
-            parts += build_teeth(P)
         if P.get("glasses"):
             parts += build_glasses(eyes, P)
+        talle(parts, P)
         rig = game_rig(parts)
         return body, eyes, rig
     if P.get("teeth") and not P.get("teethHidden"):

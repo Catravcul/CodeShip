@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Vec3 } from "@core/math/vec3";
 import { aisleRails, RailGraph } from "./handrails";
-import { aimThroughPortal, airDragAccel, armForceN, freePath, holdAt, inGear, IVA, ivaStep, planGlide, pushDurationS, startAt, wallNormal, type IvaIntent, type IvaState, type IvaWorld } from "./iva";
+import { aimThroughPortal, airDragAccel, armForceN, enMarcha, freePath, holdAt, inGear, IVA, ivaStep, planGlide, pushDurationS, startAt, wallNormal, type IvaIntent, type IvaState, type IvaWorld } from "./iva";
 
 /** A Destiny-like aisle, 2 × 2 m, 6,3 m long, from z = 0 to 6,3, rails on both sides. */
 const box = { id: "lab", centre: new Vec3(0, 0, 3.15), half: new Vec3(1, 1, 3.15) };
@@ -187,5 +187,13 @@ describe("las marchas en 0 g (Berón 2026-12-16: «las marchas son para cualquie
       return s.position.z - holding().position.z;
     };
     expect(far(3)).toBeCloseTo(far(1) * 3, 3);
+  });
+
+  it("is on her way in a push and its glide, not while she holds on", () => {
+    const s = holding();
+    expect(enMarcha(s.motion)).toBe(false);
+    expect(enMarcha({ kind: "impulso", dir: Vec3.Z, speed: 1, elapsed: 0 })).toBe(true);
+    expect(enMarcha({ kind: "planeo" })).toBe(true);
+    expect(enMarcha({ kind: "deriva" })).toBe(false);
   });
 });

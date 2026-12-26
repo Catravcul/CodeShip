@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import type { SpinRing } from "@modules/gravity/domain/spin-gravity";
 import { RailGraph, type Handrail } from "@modules/gravity/domain/handrails";
-import { ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
+import { enMarcha, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
 import { HopGraph, type LandingPoint } from "@modules/gravity/domain/hops";
 import { SPOKE_CAR, spineFits, spineHandrails, spineLaunchers, spinePois, type SpinePoi } from "@modules/gravity/data/spine";
 import { RING_ELEVATOR, RING_REACH_M } from "@modules/habitat/data/ring-module";
@@ -301,6 +301,11 @@ export class GravityZones {
     document.body.classList.toggle("in-zero-g", this.enabled && this.zone === "eje");
   }
 
+  /** Off along the axis: hopping or gliding. */
+  get enMarcha(): boolean {
+    return this.zone === "eje" && enMarcha(this.iva.motion);
+  }
+
   /** Come aboard through the docking hatch at the end of the spine (floating, weightless). */
   arriveAtHatch(): void {
     this.zone = "eje";
@@ -489,7 +494,7 @@ export class GravityZones {
   }
 
   /** Place the avatar and camera off the ring. Returns false on the ring (interior.ts does it). */
-  placeCamera(camera: THREE.PerspectiveCamera, rig: THREE.Group, avatar: CubeFigure, yaw: number, pitch: number, third: boolean): boolean {
+  placeCamera(camera: THREE.PerspectiveCamera, rig: THREE.Group, avatar: CubeFigure, yaw: number, pitch: number, third: boolean, libre = { yaw: 0, pitch: 0 }): boolean {
     this.camera = camera;
     if (this.zone === "anillo") return false;
     const L = this.layout;
@@ -506,7 +511,7 @@ export class GravityZones {
         return true;
       }
       // From low in the car, looking up the shaft past her: the spoke runs up to the axis.
-      const side = new THREE.Vector3(-Math.sin(yaw + 0.9), 0, -Math.cos(yaw + 0.9)).multiplyScalar(0.7);
+      const side = new THREE.Vector3(-Math.sin(yaw + libre.yaw + 0.9), 0, -Math.cos(yaw + libre.yaw + 0.9)).multiplyScalar(0.7);
       const portrait = camera.aspect < 1;
       camera.position.set(L.x + side.x, this.carY + (portrait ? 0.9 : 0.25), L.z + side.z);
       camera.up.set(0, 1, 0);
@@ -526,6 +531,10 @@ export class GravityZones {
     const seen = this.body.centre();
     const at = this.insideFloat(seen, 0.15) ? seen : this.p;
     const cam = new THREE.Vector3();
+    // Round her, where the finger on the free part of the screen turned it (Walker.libre).
+    const cy = yaw + libre.yaw;
+    const cp = pitch + libre.pitch;
+    dir.set(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
     // In flight, from a little higher, so her stretched-out body reads from the side and not only from her soles.
     const k = this.iva.motion.kind;
     const lift = k === "planeo" || k === "impulso" || k === "agarrando" || k === "salto" ? 0.8 : 0;

@@ -140,7 +140,7 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
 
 ## 7. La vista: una guerra jugable (hecha, 2026-12-26)
 
-Portada → Guerras → «Crear sala»: una persona contra de 1 a 7 rivales de IA, con la **Sabana** y el **Polo del dragón**
+Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales de IA, con la **Sabana** y el **Polo del dragón**
 (los demás escenarios salen con su porqué, `faltaSala` en `ui/guerras.ts`). Todos los números de la partida son nuestros.
 
 | Qué | Dónde |
@@ -152,8 +152,8 @@ Portada → Guerras → «Crear sala»: una persona contra de 1 a 7 rivales de I
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
 | El campo (un bioma por bando y la catástrofe en los límites), la vista y los mandos | `guerra-campo.ts`, `guerra-vista.ts`, `ui/guerra-hud.ts`, `src/guerra.ts` |
 
-- **Mandos** (móvil primero): joystick para la cámara (reglas §5.7: no se arrastra la pantalla), +/− para el
-  zoom y el mapa redondo para saltar a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
+- **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
+  zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal.
 - **Oficios** (`OFICIOS`): el constructor acelera y repara; agricultor, científico, ingeniero y simbiosis suben lo que se
   produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.

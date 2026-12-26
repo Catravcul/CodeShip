@@ -10,7 +10,9 @@
 - [ ] Perfiles, copia en Drive u OneDrive e importar o exportar partidas (de la plantilla `tools/civilizacion`): no hechos
 - [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
 - [x] La vista de la guerra (macrocosmos): «Crear sala» de Guerras empieza una guerra con la Sabana y el Polo
-- [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
+- [x] Los menús según las cuatro láminas de Berón (El Mundo, Historia, Guerras, Catálogos 3D), en móvil y escritorio
+- [ ] De Berón: las ilustraciones sin textos y los protagonistas sueltos (hoy, recortes de las láminas; nombres en design/portada.md), la lámina de Simulación y la de El Mundo en el móvil, y si «CastLove» pasa a todo el juego
+- [ ] El jaguar (y los demás animales de bloques) esculpido como en la lámina de Catálogos: hoy es la figura de bloques
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
 > **Traspaso 2026-12-26:** empezar por [traspaso-2026-12-26.md](traspaso-2026-12-26.md) (sabana, polo, guerras).
@@ -948,5 +950,10 @@ Lo que todavía se aparta de la lámina, por lo que más se nota:
 
 - [x] Segunda ronda: caras de Kushal y Nevaeh más cerca del dibujo, sonrisa de Nevaeh y su fajín de una sola tela en la cadera; brazos, cuello y emblema de Kushal; capas, colgantes y hombro izquierdo abierto de Doménica.
 - [x] Tercera ronda: sonrisa abierta de Nevaeh; cuello, pantalón, bufanda y cadena de la espalda de Kushal; la falda de Doménica, abierta sobre el muslo izquierdo.
-- No se corrige, y por qué: el tamaño de los ojos (la Fase 3 de [personajes.md](design/personajes.md) pide caras realistas); la pose, la cabeza ladeada de Nevaeh y la mirada baja de Kushal (el esqueleto y la pose neutra son los mismos para todos).
-- [ ] **Doménica** pesa 6,8 MB (Kushal 4,5; Nevaeh 3,8): lo que más ocupa es la melena y la falda.
+- [x] Cuarta ronda (Berón, 2026-12-26): proporciones de la lámina en los tres, brazos normales de Kushal, perfiles según el dibujo y ojos grandes de Nevaeh.
+- [x] Quinta ronda: ojos, barbilla y raya al medio de Nevaeh; labios, ojos y flequillo de Doménica; barbilla, labios y párpados de Kushal.
+- [x] Sexta ronda (Berón, 2026-12-26): párpado alto marcado y bajo liso en Kushal y Nevaeh, mirada baja de Kushal, más frente e iris más pequeño de Nevaeh.
+- [ ] El moño de Nevaeh, más suelto que el actual (en la lámina, bucles más finos y desordenados).
+- [ ] Las botas de Doménica, con más vueltas de cuero.
+- No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la agachada de Kushal (el esqueleto y la pose neutra son los mismos para todos).
+- [ ] **Doménica** pesa 6,9 MB (Kushal 4,5; Nevaeh 3,9): lo que más ocupa es la melena y la falda.

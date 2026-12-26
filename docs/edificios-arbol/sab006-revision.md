@@ -447,9 +447,37 @@ Avisos del revisor al fusionar la vuelta 25 de las salas (piden Blender):
   `canto`, que la estiran hasta ~1,3 veces, y la lámina de agua se abre a 1,95 m al pie: una piedra de 6 m con dos
   bultos a lo largo de la orilla puede volver a tapar parte de la cascada. Contar `s * 0.5 * 1.35` (o que `canto` diga
   su bulto mayor) frente al ancho mayor del salto.
+  **Hecho** (decimonovena tanda): el hueco cuenta `s * 0.675` más los 2 m del salto.
 - El travesaño bajo de las puertas doradas (`sab006_salas.py`, un tubo de 0,13 m de radio a 0,13 m de altura de punta a
   punta) cruza también el umbral: se pasa por encima de una barra de oro de 26 cm que el plano no ve (está bajo la
   rodilla). Ponerlo solo bajo cada hoja, o subirlo y adelgazarlo como parte del marco.
+  **Hecho** (decimonovena tanda): queda como un umbral bajo y fino (un tubo de 6 cm de radio a 5 cm del suelo).
+
+## Salas, vuelta 26 (decimonovena tanda)
+
+Comparados los alzados C (el de la puerta) de la cámara fría y del comedor, y con ellos las puertas de todas las salas:
+
+- Puertas de acero (todas las láminas, alzado C): eran un marco oscuro y plano en el plano del muro, de 3 m de hojas y
+  con el dintel en la clave del arco, de modo que las ramas del arco le cruzaban las esquinas. La lámina dibuja un
+  portal que ocupa medio vano, más bajo que la clave, con un marco de tubo claro y grueso de hombros redondos.
+  `puerta_acero` es ahora ese portal: sale del muro por delante de las ramas del arco, mide `XF_ACERO` (1,38 m) de
+  medio ancho y su tubo llega a nueve décimos de la clave.
+- Cámara fría (S06-A, alzado C): los copos de nieve de las hojas y su marco de tubo eran muebles puestos ante la
+  puerta, y desde la decimosexta tanda se quitaban con todo lo que queda ante una puerta. Son ya de la puerta
+  (`copos=True` en `SALAS`): un copo en cada hoja y una tira de luz al pie.
+- Comedor (S07-A, alzado C): junto a la puerta, dos papeleras a la izquierda y dos quioscos a la derecha
+  (`papelera`, `quiosco`); eran cuatro armarios iguales. Las jardineras llevan una cabeza de verde bajo las hojas y
+  más hojas (`jardinera`): la lámina las dibuja rebosantes.
+- Lo que flanquea una puerta ya no se quita al ensanchar la sala: en `holgar`, una cosa fina (hasta 1 m de ancho, con
+  lo que la toca) que la lámina pone al lado de la puerta y no delante se corre a lo largo del muro hasta quedar junto
+  al portal, una tras otra por cada lado, si cabe en su vano y no hay nada en ese sitio; si no cabe, se quita como
+  antes. Lo que ya está libre no se mueve. Antes, en la sala ensanchada, la puerta crecía con la cáscara y alcanzaba a
+  las pantallas, papeleras y quioscos de sus lados, que desaparecían todos en el juego. `HOLGAR_VER=1` dice cuántas
+  se corren (`CORRIDAS`) y cuáles no caben (`SIN SITIO`, `TOPA`): cámara 2, conservación 1, almacén 2, comedor 3,
+  distribución 4, invernadero 3; ninguna se queda sin sitio.
+- Lo que se barre ante una puerta de acero es su propio ancho (el portal es más estrecho que la puerta vieja) y un
+  palmo más; ante una dorada, como antes.
+- Cámara fría: el banco con su pantalla pasa de −2,35 a −2,5 (quedaba dentro de lo que se barre ante la puerta).
 
 ## Órdenes
 

@@ -171,7 +171,9 @@ def puerta_oro(m, j):
     arco_ = [Q(-w * math.cos(math.pi * i / 16), z1 + (z2 - z1) * math.sin(math.pi * i / 16)) for i in range(17)]
     nivelar(m, (0,), tubo, [Q(-w, 0)] + arco_ + [Q(w, 0)], 0.15, ORO, 7, False, ORO_C)
     nivelar(m, (0,), tubo, [Q(0, 0), Q(0, z2)], 0.1, ORO, 6, False, ORO_C)
-    nivelar(m, (0,), tubo, [Q(-w + 2 * w * i / 6, 0.13) for i in range(7)], 0.13, ORO, 6, False, ORO_C)  # (round 25) the leaves' bottom rail
+    # (Round 25) the leaves' bottom rail; (the reviewer of that round) a sill, low and slim: a bar of 26 cm across the
+    # threshold was a step nobody saw (the plan of what stops her starts at the knee).
+    nivelar(m, (0,), tubo, [Q(-w + 2 * w * i / 6, 0.05) for i in range(7)], 0.06, ORO, 6, False, ORO_C)
     vs = [Q(-w, 0)] + arco_ + [Q(w, 0)]
     m.add(vs, [tuple(range(len(vs)))], VIDRIO_S, (1, 1, 1), fija=True)
     def rama(pts, r):
@@ -2521,39 +2523,67 @@ def holgar(m, sala, nv0, K):
         c, s = math.cos(G(a)), math.sin(G(a))
         medio = medio_de(tipo)
         propia = (XF_ACERO + 0.13) if tipo == "acero" else 1.72  # the door's own half width in the sheet's room
-        delante = []
+        cerca = []  # what stands by this door's wall, before it or to its sides: (piece, its reach from the middle, along the wall)
         for p, tz in piezas.items():
             vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
             if not vs:
                 continue
             ro = [v.x * c + v.y * s for v in vs]
             ta = [-v.x * s + v.y * c for v in vs]
-            if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio:
-                delante.append((p, min(ro), max(ro), min(ta), max(ta)))
-        libre = {1: medio + 0.05, -1: medio + 0.05}  # where the next one may start, on each side
-        for p, r0, r1, t0, t1 in sorted(delante, key=lambda q: abs(q[3] + q[4])):
+            if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio + 1.5 and max(ta) > -medio - 1.5:
+                cerca.append((p, min(ro), max(ro), min(ta), max(ta)))
+        # The things there, each with whatever touches it (a pot and its plant, a bowl on its counter: they stay together).
+        padre = list(range(len(cerca)))
+
+        def raiz(i):
+            while padre[i] != i:
+                padre[i] = padre[padre[i]]
+                i = padre[i]
+            return i
+
+        for i, A in enumerate(cerca):
+            for j in range(i):
+                B = cerca[j]
+                if A[3] < B[4] + 0.02 and B[3] < A[4] + 0.02 and A[1] < B[2] + 0.02 and B[1] < A[2] + 0.02:
+                    padre[raiz(i)] = raiz(j)
+        juntas = {}
+        for i, q in enumerate(cerca):
+            juntas.setdefault(raiz(i), []).append(q)
+        cosas = []
+        for qs in juntas.values():
+            r0, r1, t0, t1 = min(q[1] for q in qs), max(q[2] for q in qs), min(q[3] for q in qs), max(q[4] for q in qs)
             lado = 1 if t0 + t1 > 0 else -1
             dentro = t0 if lado > 0 else -t1  # its edge on the door's side, as a distance from the door's middle
-            ancho = t1 - t0
-            if ancho > 1.0 or dentro < propia or K == 1:
-                fuera.add(p)
+            fina = K != 1 and t1 - t0 <= 1.0 and dentro >= propia  # slim, and beside the door in the sheet's room
+            cosas.append((dentro, lado, t1 - t0, r0, r1, fina, qs))
+        esperan = {q[0] for u in cosas if u[5] for q in u[6]}  # the slim ones not yet looked at: one that slides may push them on
+        libre = {1: propia * K + 0.1, -1: propia * K + 0.1}  # where a slim one may start: beside the portal
+        for dentro, lado, ancho, r0, r1, fina, qs in sorted(cosas, key=lambda u: u[0]):
+            if not fina:
+                for p, _, _, t0, t1 in qs:
+                    if t0 < medio and t1 > -medio:
+                        fuera.add(p)
+                continue
+            suyas = {q[0] for q in qs}
+            esperan -= suyas
+            if dentro >= libre[lado]:  # clear as it stands
                 continue
             paso_ = libre[lado] - dentro
             fin = libre[lado] + ancho
-            if fin > r0 * math.tan(G(15)) - (0.6 * K if r1 > (RS - 0.65) * K else 0.0):  # out of its bay, or into the pillar's foot if it stands that near the wall
-                fuera.add(p)
-                continue
             dx, dy = -s * paso_ * lado, c * paso_ * lado
-            x0, y0, x1, y1 = cajas[p]
-            nueva = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
-            if any(q != p and q not in fuera and nueva[0] < b[2] and b[0] < nueva[2] and nueva[1] < b[3] and b[1] < nueva[3] for q, b in cajas.items() if q not in {d_[0] for d_ in delante}):
-                fuera.add(p)
+            nuevas = {p: (cajas[p][0] + dx, cajas[p][1] + dy, cajas[p][2] + dx, cajas[p][3] + dy) for p in suyas}
+            topa = any(q not in suyas and q not in fuera and q not in esperan and n[0] < b[2] and b[0] < n[2] and n[1] < b[3] and b[1] < n[3] for n in nuevas.values() for q, b in cajas.items())
+            if topa or fin > r0 * math.tan(G(15)) - (0.6 * K if r1 > (RS - 0.65) * K else 0.0):  # something stands there; or out of its bay, or into the pillar's foot if it stands that near the wall
+                fuera |= suyas
+                if ver:
+                    print("  TOPA" if topa else "  SIN SITIO", sala, a, round(dentro * lado, 2), round(ancho, 2), flush=True)
                 continue
-            for v0, v1, _, _ in piezas[p]:
-                for i in range(v0, v1):
-                    m.v[i] = m.v[i] + Vector((dx, dy, 0))
-            cajas[p] = nueva
-            libre[lado] = fin + 0.05
+            for p in suyas:
+                for v0, v1, _, _ in piezas[p]:
+                    for i in range(v0, v1):
+                        m.v[i] = m.v[i] + Vector((dx, dy, 0))
+            cajas.update(nuevas)
+            libre[lado] = fin + 0.03
             corridas += 1
     if ver and corridas:
         print("CORRIDAS", sala, corridas, flush=True)

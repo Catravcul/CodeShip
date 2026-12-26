@@ -1149,9 +1149,10 @@ def g_agua(m):
         # (The reviewer of round 33) a fixed gap of 0.12 rad was 1.5 m on the short axis: a great stone beside a weir hid
         # its fall and half its pool. The gap is the stone's: beside a weir it is made as small as fits (its half, lumps
         # and all, and the fall's 2 m), or left out.
+        # (and the reviewer of round 25 of the rooms: a stone's lumps stretch it to 1.35 times; they count)
         hueco = min((E(a, 1.08) - E(b, 1.08)).length for b in presas)
-        if hueco < s * 0.5 + 2.0:
-            k_ = (hueco - 2.0) / 0.5 / s
+        if hueco < s * 0.675 + 2.0:
+            k_ = (hueco - 2.0) / 0.675 / s
             if k_ < 0.3:
                 continue
             s, alto_ = s * k_, max(0.9, alto_ * k_)

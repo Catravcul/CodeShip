@@ -11,7 +11,6 @@ import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
  * su escena aquí, o una escena que deja de montarla, falla.
  */
 const ESCENAS: Readonly<Record<string, { readonly archivo: string; readonly usa: RegExp }>> = {
-  hielo: { archivo: "src/sanctuary-one.ts", usa: /new ProteccionEscena\("hielo"/ },
   sabana: { archivo: "src/s1-segunda-area.ts", usa: /new ProteccionEscena\(B\.id/ },
   reino: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(ZONA/ },
   isla: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(ZONA/ },
@@ -23,7 +22,7 @@ const leer = (f: string): string => readFileSync(f, "utf8") as string;
 
 describe("O17: la tormenta del borde, en cada escena con protección", () => {
   // The selva's has no wall to draw: its mist thickens instead (src/selva.ts, bosque-en-circulos.ts).
-  const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha" && !p.circulos);
+  const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha" && !p.circulos && !p.guardada);
 
   it("cada protección hecha tiene su vista de tormenta y su escena registrada aquí", () => {
     expect(hechas.filter((p) => !p.tormenta).map((p) => p.id)).toEqual([]);

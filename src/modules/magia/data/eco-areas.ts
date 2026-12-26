@@ -28,17 +28,17 @@ export type EcoArea =
 
 export const ECO_AREAS: Readonly<Record<AreaCatalogo, EcoArea>> = {
   s1: {
-    escena: "src/sanctuary-one.ts",
-    suelo: "el hielo de los casquetes, el glaciar, la laguna y el mar, los pisos y lo alto de cada cosa (su `mar`)",
-    formas: "las paredes de los edificios-árbol y lo construido, y el iceberg a la deriva (`cajasDeEco`)",
-    seres: ["las personas sobre su figura", "cada animal de los rebaños sobre su cuerpo (y los cercanos sobre su esqueleto)", "la anaconda", "los cerdos gigantes y las gallinas"],
+    // El polo del dragón, que tomó el sitio del glaciar (2026-12-26); los demás escenarios sueltos del 1, igual.
+    escena: "src/escena-suelta.ts",
+    suelo: "el hielo, la tierra, los pisos de los edificios-árbol o el agua bajo cada punto (`ecoSuelo`)",
+    formas: "las paredes, el cristal y los troncos de los edificios-árbol (`cajasDeEco`)",
+    seres: ["las personas sobre su figura", "cada animal sobre su cuerpo", "los maestros", "los lobos invitados"],
   },
   "s1-area2": {
-    // Su entorno del grimorio (`entornoArea2`) lo arma el 1 con lo que da la sabana (src/s1-segunda-area.ts).
-    escena: "src/sanctuary-one.ts",
-    suelo: "el terreno tal como se dibuja y el agua del río y las pozas",
-    formas: "los kopjes y los árboles",
-    seres: ["la fauna de base ×2 sobre su cuerpo", "el protector (el deinoterio)", "el emblema (el pangolín) y su cría"],
+    escena: "src/escena-suelta.ts",
+    suelo: "el terreno de la Sabana y el agua de sus ríos y su lago",
+    formas: "— (sus salas, cada una en su escena)",
+    seres: ["las personas sobre su figura", "la fauna sobre su cuerpo", "los maestros"],
   },
   "s2-nave": {
     escena: "src/aerial-sanctuary.ts",

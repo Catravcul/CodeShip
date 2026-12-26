@@ -42,11 +42,9 @@ describe("el eco en todas partes (guarda)", () => {
   });
 
   it("en las escenas del 1 y el 3, los rebaños y los cuerpos grandes; en la sabana, el grimorio de la jugadora", () => {
-    const s1 = fuente("src/sanctuary-one.ts");
-    expect(s1).toContain("ecoCuerpos: ");
-    expect(s1).toContain("ecoSeres: ");
-    expect(s1).toMatch(/grimorio\.cambiarEscena\(a2\.scene, entornoArea2\(a2\)\)/);
-    expect(s1).toMatch(/GamePad\.use\(root, "s1-segunda-area", \{\s*grimorio: grimorio\.pad\(\)/);
+    const s1 = fuente("src/escena-suelta.ts");
+    expect(s1).toContain("ecoSuelo: ");
+    expect(s1).toContain("cajasDeEco(escenaPolo.mundo.solidos");
     const s3 = fuente("src/aerial-sanctuary.ts");
     expect(s3).toContain("ecoCuerpos: ");
     expect(s3).toMatch(/ecoSeres: .*dragon\?\.root/);

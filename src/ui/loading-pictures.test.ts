@@ -1,4 +1,3 @@
-import { GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/data/guardian-emblema";
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "@modules/levels/data/levels";
 import { DESTINOS_COMPUERTA_AREA, PORTADAS, TITULO, portadaDe } from "./loading-pictures";
@@ -17,7 +16,7 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     // El 3: sus dos zonas (nivel-escena.ts ZonaEscena); el 2: la nave y la escena tras cada compuerta (data/compuertas.ts).
     expect(areas("aereo")).toEqual(["reino", "isla"]);
     expect(areas("marino")).toEqual(["nave", ...Object.values(DESTINOS_COMPUERTA_AREA)]);
-    expect(areas("terrestre")).toEqual(["santuario", "sabana", "selva", "polo-dragon"]);
+    expect(areas("terrestre")).toEqual(["polo-dragon", "sabana", "selva"]);
     expect(portadaDe("terrestre", "selva")!.guardian).toBe("anaconda");
     expect(portadaDe("terrestre", "sabana")!.guardian).toBe("deinoterio");
     expect(portadaDe("aereo", "reino")!.guardian).toBe("dragon");
@@ -25,8 +24,8 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     expect(portadaDe("marino", "nave")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "planta")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");
-    // R9: the ice sanctuary's guardian is the one that receives the pig (the Wendigo; personajes.ts can swap it back).
-    expect(portadaDe("terrestre")!.guardian).toBe(GUARDIAN_DE_EMBLEMA_S1);
+    // Where a new game of the 1 starts (its initiation): the pole of the dragon.
+    expect(portadaDe("terrestre")!.guardian).toBe("dragon-hielo");
     expect(areas("sol")).toEqual(["fotosfera", "ring"]);
     // The 6 has no guardian yet, nor the 8 (D167: its protector is Berón's to define, pendientes.md I7).
     for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio" && q.id !== "sol"))

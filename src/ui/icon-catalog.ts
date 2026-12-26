@@ -49,7 +49,6 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
       { where: "Santuario 1: Tareas (Misiones | Jornada, T74)", file: "src/sanctuary-one.ts" },
       { where: "Estación: tareas", file: "src/station-interior.ts" },
       { where: "Ventanas de mapa: volver a la lista", file: "src/ui/map-window.ts" },
-      { where: "Portada: volver al mapa desde los ajustes o las partidas", file: "src/ui/start-screen.ts" },
       { where: "Lista de tareas: volver", file: "src/ui/task-board.ts" },
       { where: "Salas a pie: tareas", file: "src/walk-room.ts" },
     ],
@@ -57,14 +56,14 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
   partidas: {
     drawing: "Un disquete",
     meaning: "Partidas guardadas",
-    usedIn: [{ where: "Portada: botón bajo el engranaje", file: "src/ui/start-screen.ts" }],
+    usedIn: [], // free since 2026-12-26: the saved games moved to Historia (ui/historia.ts), which names them in words
   },
   gear: {
     drawing: "Un engranaje",
     meaning: "Ajustes",
     usedIn: [
       { where: "Ventanas de mapa: ajustes", file: "src/ui/map-window.ts" },
-      { where: "Portada: engranaje de los ajustes", file: "src/ui/start-screen.ts" },
+      { where: "Portada principal: engranaje de los ajustes", file: "src/ui/portada.ts" },
       { where: "Menú en árbol: botón raíz", file: "src/ui/root-menu.ts" },
       { where: "Lista de tareas: ajustes", file: "src/ui/task-board.ts" },
     ],

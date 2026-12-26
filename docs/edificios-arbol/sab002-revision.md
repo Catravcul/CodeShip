@@ -52,16 +52,53 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    09 y 12, los acristala). `SAB002_LABS_CERRADOS=1` vuelve al cristal. En el observatorio, las dos consolas junto a la
    pared sur salen y el atril se aparta, para que haya 2 m de paso hasta cada pieza.
 8. **Avisos del revisor, resueltos.** El mini Comandante va a 11 m del eje (a −100°), fuera del alcance de la espiral
-   con sus ramas, y su hueco con barandilla queda a su lado (de −90° a −80°), con el manantial debajo. `choques` mira
+   con sus ramas (su hueco, en el punto 10). `choques` mira
    ahora cada camino del edificio junto al Comandante, por debajo de su copa y una cabeza por encima, así que la
    espiral cuenta, y también en `exportar`. El pie de la rampa se alarga solo 1,5 m por la curva y arranca a 11,1 m del
    tronco izquierdo, fuera de su campana de raíces (lo vigila `edificios.test.ts`).
+
+9. **Lo que el dossier pide y aún no estaba (tanda 6).** La recepción es la sala de monitoreo (I01). El mini Comandante
+   queda libre en su frente, con dos puestos de monitoreo que lo miran desde el lado del tronco. El mostrador de la
+   escuela pisaba el hueco del agua y se aparta al este. Junto al hueco está el banco de investigación hídrica (I22). Al
+   fondo de la cubierta van los aseos (I24: dos cabinas cerradas, puertas anchas y a ras del suelo) y las instalaciones
+   técnicas (I23: depósitos de agua potable y de riego, bombas y cuadros). La terraza de investigación es el taller de
+   ingeniería (I12), diseño y simulación (I13) y robótica (I14), con su banco de engranajes, un puesto de dos pantallas,
+   el brazo y un pequeño robot de seis ruedas. El estudio colectivo (I18) es la terraza de estudio, y el control
+   astronómico (I21), las consolas del observatorio. Con eso, las 24 actividades tienen su sitio.
+   `sab002.py vistas <carpeta> agua,terrazas` las pinta de cerca.
+
+10. **Láminas I01 y E05.** Como en I01-A, el mini Comandante sale del propio hueco con barandilla (de −110° a −90°,
+    entre 9 y 13 m del eje): su tronco de agua es el chorro que cae hasta el manantial. Los puestos de monitoreo lo
+    miran desde los dos lados del hueco. Como en E05-A, el manantial lleva nenúfares, juncos y un arroyo que sale hacia
+    la sabana entre piedras, el agua a la que llegan los animales.
+
+11. **Lámina I20-D.** El emblema lleva el núcleo de oro, con un brillo cian en la cintura, y un electrón cian en cada
+    órbita. El núcleo se sujeta con dos barras a la órbita horizontal, para que no flote. Las banderas siguen verdes,
+    como en el concepto: azules solo aparecen en esa lámina tardía. Lámina E03 (accesos): un rellano redondo al pie de
+    la rampa quedaba encajado entre las raíces de los dos árboles, así que no se pone. `vistas … pie,emblema` los
+    enseña.
 
 ## Pendiente
 
 - Nada abierto de las vueltas anteriores. El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de
   radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),
   y la del catálogo es la misma que la de la sabana (`PUERTA_PLANO_SAB002`).
+
+- **Avisos del revisor (fusión de la comparación, `recepcion` en sab002.py).** Piden volver a exportar:
+  - I22: `S.mesa_lab(m, 12.3, G(-64), …)` pasa el ángulo ya convertido y `mesa_lab` lo vuelve a convertir con `G`:
+    la mesa de investigación hídrica sale a −1° (≈ (12,3, −0,2)), justo donde se baja de la rampa (`entrada` llega a
+    (15,6, 0) → (13, 0)), y no junto al hueco. Pasar `-64`.
+  - I01: los dos puestos de monitoreo llevan `g + math.pi`, y `puesto` sienta a la persona del lado `a`: queda entre la
+    mesa y el Comandante, de espaldas a él. Pasar `g`, para que mire por encima de las pantallas hacia él.
+  - El anillo del suelo `S.rosa_suelo(m, 9.4, 9.75, 0)` es entero y el hueco nuevo va de 9 a 13 m entre −110° y −90°:
+    una tira dorada de unos 3,5 m queda en el aire sobre el hueco (se ve en la vista `agua`). Saltar esos ángulos o
+    empezar el hueco por encima de 9,85 m.
+  - I24: los aseos en `polar(11.9, G(-173))` (3,4 m de ancho) tocan la mesa redonda de −160° (una silla atraviesa la
+    pared) y dos postes de las velas de `ci.g_recepcion` (−156° y 176°) caen dentro de la cabina. Mover la cabina
+    (unos −178°) o la mesa (unos −150°) y las velas, y repetir `choques` y `paso`.
+  - El arco dorado del mostrador, ahora en `polar(10.4, G(-52))` girado 38°, pone su columna este y su maceta a 0,47 m
+    del poste bajo de la vela de −24°, y la esquina baja de la vela (unos 3,1 m) toca el arco. Buscarle otro sitio o
+    mover esa vela.
 
 ## Reproducir
 

@@ -228,6 +228,10 @@ Los conceptos de código siguen [indice-de-estudio.md](../research/indice-de-est
 
 ## 5. Pantalla de inicio y mapa de niveles
 
+> **2026-12-26 (Berón), manda sobre todo §5**: cada carga abre la **portada principal** y el mapa del mundo pasa a la
+> página Simulación, sin lista (un carrusel de elementos filtra los puntos) y con el foco compartido al tocar un punto;
+> las partidas pasan a Historia. Ver [portada.md](portada.md).
+
 > **2026-12-16 (Berón 19:18), manda sobre lo de abajo**: el mapa de niveles es ahora el **mapa del mundo** (§5.4).
 
 ### 5.4 El mapa del mundo (Berón 2026-12-16)

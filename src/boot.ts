@@ -6,7 +6,11 @@ import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/a
 import { ZONA_KEY, fijarNivelEscena, fijarPuntoNave, fijarZonaEscena, type LlegadaEscena, type ZonaEscena } from "./nivel-escena";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
-import { StartScreen } from "./ui/start-screen";
+import { StartScreen, type StartChoice, type StartSaves } from "./ui/start-screen";
+import { Portada, type DestinoPortada } from "./ui/portada";
+import { Historia } from "./ui/historia";
+import { Guerras } from "./ui/guerras";
+import type { Level } from "@modules/levels/domain/level";
 import { withMagnate } from "./ui/settings-magnate";
 import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
 import { ESCENARIO_KEY, fijarEscenaSuelta, fijarHistoria, type SaltoEscenario } from "./escena-suelta-estado";
@@ -205,42 +209,80 @@ function zonaInicial(slot: SaveSlot | undefined): ZonaEscena | undefined {
   return z === "isla" || z === "reino" ? z : undefined;
 }
 
-const start = new StartScreen(
-  document.body,
-  LEVELS,
-  {
-    list: () => book.list(),
-    why: cannotResume,
-    remove: (id) => book.remove(id),
-    freeSlot: () => book.newSlot(),
-    // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21); 2, once a game of 1 surpassed the whale (T22).
-    opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL || s.level === MARINO_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
-  },
-  (level, choice) => {
-    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre" && level.id !== "sol") return;
-    // How long the player looked at the start screen is not loading time (tools/experiencia measures from here).
-    performance.mark("codeship-inicio-elegido");
-    if (choice.kind === "continuar") {
-      restoreSettings(choice.slot);
-      startSession({ slotId: choice.slot.id, resume: choice.slot });
-    } else startSession({ slotId: book.newSlot(), resume: undefined });
-    start.close();
-    // The escenario chosen on the world map (Berón 2026-12-16 21:07), each loaded on its own; with none, the level's own
-    // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
-    const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
-    const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
-    // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
-    // starts at its own start (the campus), not at the Mapa's arrival.
-    if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });
-  },
-);
+const saves: StartSaves = {
+  list: () => book.list(),
+  why: cannotResume,
+  remove: (id) => book.remove(id),
+  freeSlot: () => book.newSlot(),
+  // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21); 2, once a game of 1 surpassed the whale (T22).
+  opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL || s.level === MARINO_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
+};
+
+/** A game starts, from the sanctuaries' page (an escenario's «Ir») or from Historia (a kept game, a new story). */
+function jugar(level: Level, choice: StartChoice): void {
+  if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre" && level.id !== "sol") return;
+  // How long the player looked at the start screens is not loading time (tools/experiencia measures from here).
+  performance.mark("codeship-inicio-elegido");
+  if (choice.kind === "continuar") {
+    restoreSettings(choice.slot);
+    startSession({ slotId: choice.slot.id, resume: choice.slot });
+  } else startSession({ slotId: book.newSlot(), resume: undefined });
+  window.removeEventListener("hashchange", alCambiarHash);
+  window.removeEventListener("popstate", alCambiarHash);
+  for (const p of [portada, start, historia, guerras]) p.close();
+  document.body.classList.remove("in-start");
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  // The escenario chosen on the world map (Berón 2026-12-16 21:07), each loaded on its own; with none, the level's own
+  // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
+  const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
+  const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
+  // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
+  // starts at its own start (the campus), not at the Mapa's arrival.
+  if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });
+}
+
+/**
+ * LA ENTRADA AL JUEGO (Berón 2026-12-26; docs/design/portada.md): la portada principal y sus páginas, cada una con su
+ * dirección (`#santuarios`, `#historia`, `#guerras`; sin ella, la portada), así que el «atrás» del móvil vuelve a la
+ * portada. Simulación es la página de santuarios (el mapamundi por elementos); Historia, las partidas y los
+ * protagonistas; Guerras, la sala del macrocosmos; los catálogos, sus páginas (`?morfologia`, `?personas`, `?edificios`).
+ */
+type Pagina = "portada" | DestinoPortada;
+const HASH: Readonly<Record<Pagina, string>> = { portada: "", simulacion: "#santuarios", historia: "#historia", guerras: "#guerras" };
+const paginaDe = (hash: string): Pagina => (Object.entries(HASH).find(([, h]) => h && h === hash)?.[0] as Pagina | undefined) ?? "portada";
+function mostrar(p: Pagina): void {
+  portada.hide();
+  start.hide();
+  historia.hide();
+  guerras.hide();
+  if (p === "simulacion") start.open();
+  else if (p === "historia") historia.open();
+  else if (p === "guerras") guerras.open();
+  else portada.open();
+}
+function ir(p: Pagina): void {
+  if (location.hash === HASH[p] || (!location.hash && p === "portada")) return mostrar(p);
+  // Back to the cover goes back in the history when the page was reached from it, so «atrás» does not loop.
+  if (p === "portada" && history.state?.desdePortada) return history.back();
+  if (p === "portada") return void (history.replaceState(null, "", location.pathname + location.search), mostrar(p));
+  history.pushState({ desdePortada: !location.hash }, "", location.pathname + location.search + HASH[p]);
+  mostrar(p);
+}
+const alCambiarHash = () => mostrar(paginaDe(location.hash));
+window.addEventListener("popstate", alCambiarHash);
+window.addEventListener("hashchange", alCambiarHash);
+
+const portada = new Portada(document.body, (d) => ir(d));
+const start = new StartScreen(document.body, LEVELS, saves, jugar, () => ir("portada"));
+const historia = new Historia(document.body, LEVELS, saves, jugar, () => ir("portada"));
+const guerras = new Guerras(document.body, () => ir("portada"));
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).
 else if (new URLSearchParams(location.search).has("personas")) void import("./personas-galeria");
 // El catálogo de edificios (edificios-galeria.ts): `?edificios` (o `?edificios=<id>&sala=<id>`).
 else if (new URLSearchParams(location.search).has("edificios")) void import("./edificios-galeria");
-else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) start.open();
+else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) mostrar(paginaDe(location.hash));
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
-if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;
+if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipInicio: start, codeshipPortada: { ir, portada, historia, guerras } });

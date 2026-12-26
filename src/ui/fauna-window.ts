@@ -1,7 +1,8 @@
 import type { VistaFauna } from "../escena-propia";
 import { onCloseRequest, windowState } from "./hud-windows";
 import { MapWindow } from "./map-window";
-import { nearestPick, orbitProjector, type MapPoint, type MapVec } from "./map-window-model";
+import { MapFocus, girarVista } from "./map-focus";
+import { nearestPick, orbitProjector, vistaHacia, type MapLimits, type MapPoint, type MapVec } from "./map-window-model";
 import "./fauna-window.css";
 
 /**
@@ -11,8 +12,8 @@ import "./fauna-window.css";
  * de mapa que el mapamundi y el Mapa (map-window.ts): un dedo gira, el pellizco o la rueda acercan. El escenario es su
  * esfera (la barrera) con el suelo dentro, muestreado una vez; encima, cada hogar (cuadrado, con su nombre) y cada animal
  * donde está ahora (círculo; el grupo del padre que va de un sitio a otro, con borde discontinuo; sus nombres al
- * acercarse o al filtrar) y ella (triángulo naranja). Abajo, los filtros por especie. Tocar un punto abre su globo con
- * «Ir», «Seguir» (los animales) e «Info».
+ * acercarse o al filtrar) y ella (triángulo naranja). Abajo, los filtros por especie. Tocar un punto lo enfoca (desde el
+ * 2026-12-26, map-focus.ts, la misma pieza que el mapamundi): zoom hasta él, sus datos alrededor e «Ir», «Seguir» y «Cancelar».
  *
  * 16:53 («la idea era que el mapa se convirtiera en una esfera… un punto por cada animal»): el disco del escenario se
  * envuelve sobre un globo (su centro en el polo de arriba, su borde a 135°), que gira entero como el mapamundi; los
@@ -62,13 +63,17 @@ interface Punto {
 }
 type Celda = { readonly v: MapVec; readonly color: string };
 
+/** A sentence with its full stop, once (some texts already end with one). */
+const fin = (s: string) => (/[.!?…]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+const LIMITES: MapLimits = { turnPerPx: 0.01, minElevation: -1.5, minZoom: 0.7, maxZoom: 14 };
+/** How close the focus comes to an animal or a home. */
+const ZOOM_FOCO = 3;
+
 export class FaunaWindow {
   private readonly win: MapWindow;
-  private readonly globo: HTMLDivElement;
-  private readonly info: HTMLDivElement;
+  private readonly foco: MapFocus;
   private suelo: Celda[] | undefined;
-  private giro: number | undefined;
-  private elegido: string | undefined;
+  private parar: (() => void) | undefined;
   private filtro: string | undefined;
   private puntos: Punto[] = [];
   private timer: number | undefined;
@@ -84,7 +89,7 @@ export class FaunaWindow {
       canvasLabel: "El escenario en su esfera, con los hogares y los animales",
       hint: "Arrastra para girar · pellizca para acercar · toca un punto",
       view: { yaw: 0, elevation: 1.1, zoom: 1 },
-      limits: { turnPerPx: 0.01, minElevation: -1.5, minZoom: 0.7, maxZoom: 14 },
+      limits: LIMITES,
       closeLabel: "Cerrar la fauna",
       side: `<div class="fw-filtros" role="toolbar" aria-label="Filtrar por animal"></div>`,
       draw: (g, w, h) => this.dibujar(g, w, h),
@@ -92,19 +97,28 @@ export class FaunaWindow {
       click: (t) => this.clic(t),
       onClose: () => this.close(),
     });
-    const lienzo = this.win.el.querySelector(".nav-canvas")!;
-    this.globo = document.createElement("div");
-    this.globo.className = "fw-globo";
-    this.globo.hidden = true;
-    this.info = document.createElement("div");
-    this.info.className = "fw-info";
-    this.info.hidden = true;
-    lienzo.append(this.globo, this.info);
+    // Berón 2026-12-26: the same focus as the world map's (map-focus.ts): round the point its dialogs, in the middle
+    // «Ir», «Seguir» (an animal) and «Cancelar».
+    this.foco = new MapFocus(this.win, {
+      limits: LIMITES,
+      accion: (id, accion) => {
+        if (accion === "ir") this.v().ir(id);
+        else if (accion === "seguir") this.v().seguir(id);
+        else return;
+        this.close();
+      },
+      cerrado: () => this.win.draw(),
+    });
     onCloseRequest("fauna", () => this.close());
   }
 
   get visible(): boolean {
     return this.win.visible;
+  }
+
+  /** The focused point's id (an animal or a home), if any. */
+  get enfocado(): string | undefined {
+    return this.foco.activo;
   }
 
   open(): void {
@@ -120,12 +134,10 @@ export class FaunaWindow {
 
   close(): void {
     if (!this.win.visible) return;
+    this.foco.cerrar(false);
     this.win.show(false);
     window.clearInterval(this.timer);
-    if (this.giro) cancelAnimationFrame(this.giro);
-    this.elegido = undefined;
-    this.globo.hidden = true;
-    this.info.hidden = true;
+    this.parar?.();
     windowState("fauna", false);
   }
 
@@ -152,10 +164,20 @@ export class FaunaWindow {
       chip(undefined, "Todos", an.length) + v.hogares().map((h) => chip(h.especie, h.nombreEspecie, an.filter((a) => a.especie === h.especie).length, COLOR[h.especie])).join("");
   }
 
+  /** Where an animal or a home is now, on the escenario's ground. */
+  private sitio(id: string): { x: number; z: number } | undefined {
+    const v = this.v();
+    return v.animales().find((a) => a.id === id) ?? v.hogares().find((a) => a.id === id);
+  }
+
   private dibujar(g: CanvasRenderingContext2D, w: number, h: number): void {
     const v = this.v();
     const R = v.radio;
     const view = this.win.view;
+    // A focused animal keeps moving: the globe turns with it so it stays in the middle.
+    const foco = this.foco.activo;
+    const sitio = foco ? this.sitio(foco) : undefined;
+    if (sitio) this.foco.seguir(enEsfera(sitio.x, sitio.z, R, 1));
     // A globe as big as the canvas allows, turning round its middle like the world map.
     const r = 0.45 * Math.min(w, h) * view.zoom;
     const P = orbitProjector(view, 1, w / 2, h / 2);
@@ -228,7 +250,8 @@ export class FaunaWindow {
         .filter((q) => ok(q.especie))
         .map((q) => punto({ id: q.id, especie: q.especie, nombre: `${q.nombreEspecie}: ${q.rol}`, hogar: false, donde: q.donde, p: E(q.x, q.z, 4) })),
     ]
-      .filter((q) => q.p.depth > 0)
+      // While one is focused (map-focus.ts), only it.
+      .filter((q) => q.p.depth > 0 && (!foco || q.id === foco))
       .sort((a, b) => a.p.depth - b.p.depth);
     enCorro(pts);
     apartar(pts);
@@ -246,9 +269,9 @@ export class FaunaWindow {
         g.fillRect(q.p.x - 1.5, q.p.y - 1.5, 3, 3);
       }
     // The names under the points, so no point hides under a name.
-    this.nombres(g, w, view.zoom >= NOMBRES_ZOOM || !!this.filtro);
+    if (!foco) this.nombres(g, w, view.zoom >= NOMBRES_ZOOM || !!this.filtro);
     for (const q of pts) {
-      const on = q.id === this.elegido;
+      const on = q.id === this.foco.activo;
       g.fillStyle = COLOR[q.especie] ?? "#ccc";
       g.strokeStyle = on ? "#ff8a00" : "#02060a";
       g.lineWidth = on ? 3 : 1.2;
@@ -273,47 +296,89 @@ export class FaunaWindow {
       g.fill();
       g.stroke();
     }
-    if (this.elegido) this.ponerGlobo();
-  }
-
-  /** Turns the globe (in about half a second) until the escenario's point (x, z) faces the eye. */
-  private mirarA(x: number, z: number): void {
-    this.mirarHacia([enEsfera(x, z, this.v().radio, 1)]);
   }
 
   /** Turns the globe until the middle of these directions (unit vectors) faces the eye. */
   private mirarHacia(us: readonly MapVec[]): void {
     const m = us.reduce((a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }), { x: 0, y: 0, z: 0 });
-    const l = Math.hypot(m.x, m.y, m.z) || 1;
-    const u = { x: m.x / l, y: m.y / l, z: m.z / l };
-    const view = this.win.view;
-    const y0 = view.yaw;
-    const e0 = view.elevation;
-    let dy = Math.atan2(u.x, u.z) - y0;
-    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    const e1 = Math.max(-1.5, Math.asin(Math.max(-1, Math.min(1, u.y))));
-    const t0 = performance.now();
-    if (this.giro) cancelAnimationFrame(this.giro);
-    const paso = () => {
-      const t = Math.min(1, (performance.now() - t0) / 450);
-      const k = t * t * (3 - 2 * t);
-      view.yaw = y0 + dy * k;
-      view.elevation = e0 + (e1 - e0) * k;
-      this.win.draw();
-      this.giro = t < 1 ? requestAnimationFrame(paso) : undefined;
-    };
-    this.giro = requestAnimationFrame(paso);
+    this.parar?.();
+    this.parar = girarVista(this.win, vistaHacia(m, LIMITES), 450);
   }
 
-  /** The names over the points, like the world map's: the chosen one first, then the homes, then (near) the animals. */
+  private tocar(x: number, y: number): void {
+    const q = nearestPick(
+      this.puntos.map((p) => ({ id: p.id, x: p.x, y: p.y })),
+      x,
+      y,
+      22,
+    );
+    if (q) this.enfocar(q.id);
+  }
+
+  private clic(t: HTMLElement): void {
+    const b = t.closest<HTMLElement>("[data-filtro]");
+    if (!b) return;
+    this.foco.cerrar(false);
+    this.filtro = b.dataset.filtro || undefined;
+    const v = this.v();
+    this.filtros(v);
+    // Turn to the middle (on the globe) of every home and animal of that kind, so they all show together.
+    const sitios = [...v.hogares(), ...v.animales()].filter((q) => q.especie === this.filtro);
+    // Each spot once: a family at home weighs as much as its father far away.
+    const unicos = [...new Map(sitios.map((q) => [`${Math.round(q.x / 10)},${Math.round(q.z / 10)}`, q])).values()];
+    if (unicos.length) this.mirarHacia(unicos.map((q) => enEsfera(q.x, q.z, v.radio, 1)));
+    else this.win.draw();
+  }
+
+  /**
+   * Focuses an animal or a home (map-focus.ts, Berón 2026-12-26): the globe turns and comes close to it, the other
+   * points hide, and round it what there is to read (who and where, its home, why there, its pack and its father); in the
+   * middle «Ir», «Seguir» (an animal) and «Cancelar». Until 2026-12-26 this was a tooltip with «Ir», «Seguir» and «Info».
+   */
+  enfocar(id: string): void {
+    const v = this.v();
+    const a = v.animales().find((q) => q.id === id);
+    const h = v.hogares().find((q) => q.id === id || q.especie === a?.especie);
+    const donde = a ?? v.hogares().find((q) => q.id === id);
+    if (!h || !donde) return;
+    this.parar?.();
+    const familia = a ? v.animales().filter((q) => q.especie === a.especie && q.familia === a.familia && q.donde === a.donde) : [];
+    const con = a && familia.length > 1 ? `Con ${familia.filter((q) => q.id !== a.id).map((q) => q.rol).join(", ")}.` : "";
+    // Its father, wherever he is (at home, near, or a nomad): «padre», or «padre (familia N)» in a pack.
+    const suPadre = a && a.donde === "casa" && !/^padre/.test(a.rol) ? v.animales().find((q) => q.especie === a.especie && (q.rol === `padre (familia ${a.familia + 1})` || (q.rol.startsWith("padre") && !q.rol.includes("(familia") && (q.donde !== "casa" || q.familia === a.familia)))) : undefined;
+    const padreTxt = suPadre ? `El padre de su familia: ${suPadre.rol}, ${suPadre.donde === "casa" ? "en casa" : DONDE[suPadre.donde]}.` : "";
+    const quien = a
+      ? { titulo: "Dónde está", lineas: [`${DONDE[a.donde]}${a.donde === "casa" ? ` (familia ${a.familia + 1} de ${h.manada.familias})` : ""}.`, con, padreTxt].filter(Boolean) }
+      : { titulo: "Su hogar", lineas: [fin(h.desc), `Cabe: hasta ${h.caben}.`] };
+    this.foco.abrir({
+      id,
+      titulo: a ? `${a.nombreEspecie}: ${a.rol}` : `${h.nombreEspecie}: ${h.nombre}`,
+      dir: enEsfera(donde.x, donde.z, v.radio, 1),
+      zoom: Math.max(this.win.view.zoom, ZOOM_FOCO),
+      dialogos: [
+        quien,
+        a ? { titulo: "Su hogar", lineas: [`${h.nombre}. ${fin(h.desc)}`, `Cabe: hasta ${h.caben}.`] } : { titulo: "Por qué aquí", lineas: [fin(h.seguridad)] },
+        a ? { titulo: "Por qué aquí", lineas: [fin(h.seguridad)] } : { titulo: h.manada.familias > 1 ? `En manada (${h.manada.familias} familias)` : "Sin manada", lineas: [fin(h.manada.porque)] },
+        a
+          ? { titulo: h.manada.familias > 1 ? `En manada (${h.manada.familias} familias)` : "Sin manada", lineas: [fin(h.manada.porque), `El padre: ${fin(h.padre)}`], pie: h.fuente }
+          : { titulo: "El padre", lineas: [fin(h.padre)], pie: h.fuente },
+      ],
+      acciones: [
+        { id: "ir", texto: "Ir", etiqueta: `Ir a ${a ? `${a.nombreEspecie}: ${a.rol}` : h.nombre}`, tipo: "ir" },
+        ...(a ? [{ id: "seguir", texto: "Seguir", etiqueta: `Seguir a ${a.nombreEspecie}: ${a.rol}`, tipo: "seguir" as const }] : []),
+        { id: "cancelar", texto: "Cancelar", etiqueta: "Cancelar y volver al mapa", tipo: "cancelar" },
+      ],
+    });
+  }
+
   private nombres(g: CanvasRenderingContext2D, w: number, animales: boolean): void {
     const tomado: Box[] = [];
-    const rango = (q: Punto) => (q.id === this.elegido ? 3 : q.hogar ? 2 : 1);
+    const rango = (q: Punto) => (q.id === this.foco.activo ? 3 : q.hogar ? 2 : 1);
     g.textBaseline = "bottom";
     g.textAlign = "center";
     for (const q of [...this.puntos].sort((a, b) => rango(b) - rango(a) || b.p.depth - a.p.depth)) {
-      if (!q.hogar && !animales && q.id !== this.elegido) continue;
-      const on = q.id === this.elegido;
+      if (!q.hogar && !animales && q.id !== this.foco.activo) continue;
+      const on = q.id === this.foco.activo;
       g.font = `${on || q.hogar ? "700 " : ""}${q.hogar ? 12 : 11}px system-ui, sans-serif`;
       const ancho = g.measureText(q.nombre).width;
       const x = Math.min(w - ancho / 2 - 4, Math.max(ancho / 2 + 4, q.x));
@@ -330,89 +395,6 @@ export class FaunaWindow {
     g.textBaseline = "alphabetic";
   }
 
-  private tocar(x: number, y: number): void {
-    const q = nearestPick(
-      this.puntos.map((p) => ({ id: p.id, x: p.x, y: p.y })),
-      x,
-      y,
-      22,
-    );
-    this.elegir(q?.id);
-  }
-
-  private clic(t: HTMLElement): void {
-    const b = t.closest<HTMLElement>("[data-filtro], [data-ir], [data-seguir], [data-info], [data-cerrar-info]");
-    if (!b) return;
-    const d = b.dataset;
-    if (d.filtro !== undefined) {
-      this.filtro = d.filtro || undefined;
-      this.elegido = undefined;
-      this.globo.hidden = true;
-      const v = this.v();
-      this.filtros(v);
-      // Turn to the middle (on the globe) of every home and animal of that kind, so they all show together.
-      const sitios = [...v.hogares(), ...v.animales()].filter((q) => q.especie === this.filtro);
-      // Each spot once: a family at home weighs as much as its father far away.
-      const unicos = [...new Map(sitios.map((q) => [`${Math.round(q.x / 10)},${Math.round(q.z / 10)}`, q])).values()];
-      if (unicos.length) this.mirarHacia(unicos.map((q) => enEsfera(q.x, q.z, v.radio, 1)));
-      else this.win.draw();
-    } else if (d.ir) {
-      this.v().ir(d.ir);
-      this.close();
-    } else if (d.seguir) {
-      this.v().seguir(d.seguir);
-      this.close();
-    } else if (d.info) this.mostrarInfo(d.info);
-    else if (d.cerrarInfo !== undefined) this.info.hidden = true;
-  }
-
-  private elegir(id: string | undefined): void {
-    this.elegido = id;
-    if (!id) this.globo.hidden = true;
-    this.win.draw();
-    if (!id) return;
-    this.ponerGlobo(true);
-    const v = this.v();
-    const q = v.animales().find((a) => a.id === id) ?? v.hogares().find((a) => a.id === id);
-    if (q) this.mirarA(q.x, q.z);
-  }
-
-  /** The tooltip over the chosen point: its name, where it is, «Ir», «Seguir» (an animal) and «Info». */
-  private ponerGlobo(nuevo = false): void {
-    const q = this.puntos.find((p) => p.id === this.elegido);
-    if (!q) return void (this.globo.hidden = true);
-    const w = this.win.canvas.clientWidth;
-    this.globo.style.left = `${Math.min(w - 120, Math.max(120, q.x))}px`;
-    this.globo.style.top = `${q.y}px`;
-    this.globo.classList.toggle("abajo", q.y < 120);
-    if (nuevo || this.globo.hidden)
-      this.globo.innerHTML = `<b>${esc(q.nombre)}</b><small>${q.hogar ? "su hogar" : DONDE[q.donde]}</small><div><button data-ir="${q.id}">Ir</button>${q.hogar ? "" : `<button data-seguir="${q.id}">Seguir</button>`}<button data-info="${q.id}">Info</button></div>`;
-    this.globo.hidden = false;
-  }
-
-  /** «Info»: what there is to read about it (its kind, its family, its home and why it chose it, the pack, its father). */
-  private mostrarInfo(id: string): void {
-    const v = this.v();
-    const a = v.animales().find((q) => q.id === id);
-    const h = v.hogares().find((q) => q.id === id || q.especie === a?.especie);
-    if (!h) return;
-    const familia = a ? v.animales().filter((q) => q.especie === a.especie && q.familia === a.familia && q.donde === a.donde) : [];
-    const con = a && familia.length > 1 ? ` Con ${familia.filter((q) => q.id !== a.id).map((q) => esc(q.rol)).join(", ")}.` : "";
-    // Its father, wherever he is (at home, near, or a nomad): «padre», or «padre (familia N)» in a pack.
-    const suPadre = a && a.donde === "casa" && !/^padre/.test(a.rol) ? v.animales().find((q) => q.especie === a.especie && (q.rol === `padre (familia ${a.familia + 1})` || (q.rol.startsWith("padre") && !q.rol.includes("(familia") && (q.donde !== "casa" || q.familia === a.familia)))) : undefined;
-    const padreTxt = suPadre ? ` El padre de su familia: ${esc(suPadre.rol)}, ${suPadre.donde === "casa" ? "en casa" : DONDE[suPadre.donde]}.` : "";
-    this.info.innerHTML = `<button class="fw-x" data-cerrar-info aria-label="Cerrar la información">×</button>
-      <h3>${esc(a ? `${a.nombreEspecie}: ${a.rol}` : `${h.nombreEspecie}: ${h.nombre}`)}</h3>
-      ${a ? `<p><b>Dónde está:</b> ${DONDE[a.donde]}${a.donde === "casa" ? ` (familia ${a.familia + 1} de ${h.manada.familias})` : ""}.${con}${padreTxt}</p>` : ""}
-      <p><b>Su hogar:</b> ${esc(h.nombre)}. ${esc(h.desc)}.</p>
-      <p><b>Por qué aquí:</b> ${esc(h.seguridad)}.</p>
-      <p><b>${h.manada.familias > 1 ? `En manada (${h.manada.familias} familias)` : "Sin manada"}:</b> ${esc(h.manada.porque)}.</p>
-      <p><b>El padre:</b> ${esc(h.padre)}.</p>
-      <p><b>Cabe:</b> hasta ${h.caben} en su hogar.</p>
-      <p class="fw-fuente">${esc(h.fuente)}</p>`;
-    this.info.hidden = false;
-    this.info.scrollTop = 0;
-  }
 }
 
 /** Pushes apart, on screen, the points that fall together (a mother and her cubs in the den), a few rounds. */

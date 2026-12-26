@@ -682,7 +682,11 @@ def mascara(P, Z, r):
     quijada = E.espejo(E.barrido([(.062, -.050, 1.585), (.044, -.110, 1.528), (.024, -.164, 1.482), (.006, -.196, 1.462)], [.008, .009, .008, .007], [.006, .006, .0055, .005], (1, 0, 0)))
     abajo = [E.espejo(E.barrido([(x, y, z), (x, y - .004, z + l)], [.0046, .0010])) for x, y, z, l in
                 ((.007, -.194, 1.466, .024), (.014, -.180, 1.472, .020), (.021, -.166, 1.482, .016), (.029, -.148, 1.496, .014))]
-    a = E.une(.008, hocico, arco, ceja, cresta, hoja, domo, *dientes)
+    # Points of bone back from the cheek and the brow, and one down from each cheek: the skull's outline is all corners.
+    puas = E.espejo(E.une(.004, E.barrido([(.080, -.020, 1.690), (.104, .016, 1.708), (.122, .050, 1.742)], [.011, .008, .0012], [.008, .006, .0012], (1, 0, 0)),
+                          E.barrido([(.084, -.076, 1.708), (.108, -.050, 1.736), (.124, -.026, 1.780)], [.010, .007, .0012], [.007, .005, .0012], (1, 0, 0)),
+                          E.barrido([(.066, -.112, 1.646), (.080, -.104, 1.612), (.084, -.094, 1.574)], [.009, .007, .0012], [.006, .005, .0012], (1, 0, 0))))
+    a = E.une(.008, hocico, arco, ceja, cresta, hoja, domo, puas, *dientes)
     cuenca = E.espejo(E.elipsoide((.040, -.170, 1.682), (.027, .034, .024), E.eje((.35, -.8, .5))))
     nariz = E.une(.004, E.elipsoide((0, -.228, 1.538), (.0065, .020, .028)), E.espejo(E.elipsoide((.013, -.210, 1.592), (.0045, .012, .024))),
                   E.espejo(E.elipsoide((.036, -.150, 1.628), (.008, .030, .016), E.eje((.4, -.5, .8)))))
@@ -737,6 +741,13 @@ def corona_libre(P, S, B, r):
         d = p - np.array((0, -.034, 1.640))
         d = d / np.linalg.norm(d) + (0, 0, r.uniform(.1, .9)) + r.normal(0, .25, 3)
         B.pon(P, "espina" if r.random() < .6 else "colmillo", p, d, r.uniform(.035, .085), w, (0, 0, 1))
+    wn = P.fijo(Head=.5, Neck=.5)
+    for i in range(40):                                                # quills down and out round the neck, behind the jaw
+        th = r.uniform(55, 305)
+        p = np.array(S.at(th, r.uniform(-28, -6), .020)[0])
+        d = p - np.array((0, -.020, 1.640))
+        d = d / np.linalg.norm(d) * (1, 1, 0) + (0, 0, -r.uniform(.5, 1.4)) + r.normal(0, .15, 3)
+        B.pon(P, "pua", p, d, r.uniform(.09, .21), wn, (0, 0, 1))
     for s in SX:
         for k, (dy, l) in enumerate(((-.040, .19), (-.012, .27), (.016, .22))):
             a_ = np.array(S.at(s * 80, 4, .014)[0]) + (s * .006, dy, -.02)
@@ -774,7 +785,8 @@ def costillas(P, T, B, Z, r):
 
 
 def hombreras_libre(P, bv, B, r):
-    """Each shoulder a burst of bone: long points up and out over a ruff of feathers and torn hide."""
+    """Each shoulder a burst of bone: pointed plates one over the other, up and out, a few thin spines between them, over a
+    ruff of dark feathers and torn hide."""
     for s in SX:
         w = P.fijo(**{f"Scapula{LADO[s]}": .55, f"Shoulder{LADO[s]}": .45})
         for k in range(34):
@@ -783,9 +795,18 @@ def hombreras_libre(P, bv, B, r):
             d = np.array((math.cos(a) * .9, math.sin(a) * .9, -.5))
             l = r.uniform(.080, .160)
             P.pon(W.llevar(W.pluma(o, o + d * l * .6 + n * .014 + (0, 0, -l * .4), n, r.uniform(.013, .021), r, .10, 0, .12), lado=s), w)
-        for a, l, up in ((-1.2, .130, .7), (-.6, .190, .9), (-.1, .240, 1.0), (.5, .200, .9), (1.1, .150, .8), (1.7, .120, .6), (-1.8, .110, .4), (.2, .170, .25), (-.8, .140, .2), (.9, .130, .2), (-.3, .150, -.1), (.5, .120, -.15)):
-            o, n = pega(bv, (.188 + .024 * math.cos(a), .004 + .050 * math.sin(a), 1.468), .002)
-            B.pon(P, "colmillo", o, (math.cos(a) * .9, math.sin(a) * .9, up), l, w, (0, 0, -1), s)
+        H = []
+        for a, l, up, an in ((-1.3, .120, .55, .040), (-.7, .165, .75, .046), (-.1, .200, .85, .050), (.5, .175, .75, .046), (1.1, .135, .60, .040), (1.7, .105, .45, .034),
+                             (-1.0, .120, .15, .042), (-.3, .150, .20, .048), (.4, .140, .15, .046), (1.0, .110, .10, .040), (-.5, .100, -.25, .040), (.3, .100, -.25, .040)):
+            o = np.array((.180 + .030 * math.cos(a), .004 + .052 * math.sin(a), 1.462 + .020 * up))
+            d = np.array((math.cos(a) * .9, math.sin(a) * .9, up))
+            d /= np.linalg.norm(d)
+            n = np.cross(d, np.cross((0, 0, 1.0), d)) + (.001, 0, 0)
+            H.append(E.barrido([o, o + d * l * .45 + n / np.linalg.norm(n) * .012, o + d * l], [an * .7, an, .0015], [.0075, .0065, .0015], n))
+        P.pon(W.llevar(W.talla(E.rugosa(E.une(.003, *H), .0012, 120, 5, (1, 0, .3)), .0034, 2600, HUESO_L, (1, 0, .4), 60, 5, .5, .014), lado=s), w)
+        for a, l, up in ((-.9, .150, 1.0), (.2, .190, 1.1), (.9, .140, .9), (-.2, .110, .5)):
+            o, n = pega(bv, (.186 + .020 * math.cos(a), .004 + .044 * math.sin(a), 1.470), .002)
+            B.pon(P, "espina", o, (math.cos(a) * .8, math.sin(a) * .8, up), l, w, (0, 0, -1), s)
 
 
 def puntas_dedos(P, s, aparte=.0135):

@@ -154,21 +154,26 @@ ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
 # reception's open deck, its lowest level: the Commander stands on it before the trunk (where the concept draws its cyan
 # hologram), its stream falls through a railed opening in the deck to a spring among the roots, in front (as M15).
 # It stands out of the way of the spiral ramp that winds over the reception (r 5.2–8.2 from −14° to −135°, 2.7 m up).
+# As sheet I01-A draws it, it rises out of the railed opening itself: its trunk of water is the stream that falls.
 MINI = (11.0, -100.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
-HUECO = (10.2, 11.8, -90.0, -80.0)  # the opening in the deck, beside it: radii and angles
-MANANTIAL = (11.0, -85.0)  # the spring's middle on the ground, under the opening
+HUECO = (9.0, 13.0, -110.0, -90.0)  # the opening in the deck, round it: radii and angles
+MANANTIAL = (11.0, -100.0)  # the spring's middle on the ground, under the opening
 AGUA_C = (0.62, 0.95, 1.0)
 ci.CORTES["recepcion"] = HUECO
 
 
-def mini_comandante(m, c):
-    """The water's small tree on its gold basin: twisted threads of water up to half its height, then branches to the sky,
-    each ending in a drop of light."""
+def mini_comandante(m, c, cuenco=False):
+    """The water's small tree: twisted threads of water up to half its height, then branches to the sky, each ending in
+    a drop of light. Its foot is the stream that falls through the opening (with cuenco, a gold basin on the deck)."""
     c = Vector(c)
-    torno(m, c, [(0.01, 0), (1.25, 0), (1.42, 0.42), (1.48, 0.56), (1.36, 0.6), (1.18, 0.42)], 28, METAL, ORO)
-    torno(m, c, [(0.01, 0.44), (1.2, 0.44), (1.2, 0.46)], 28, VIDRIO, AGUA_C)
-    for i in range(9):  # the lit ring at its foot
-        caja(m, (0, 0, 0), (0.04, 0.3, 0.06), CIAN, (1, 1, 1), M=giro(TAU * i / 9, c + polar(1.45, TAU * i / 9, 0.3)))
+    if cuenco:
+        torno(m, c, [(0.01, 0), (1.25, 0), (1.42, 0.42), (1.48, 0.56), (1.36, 0.6), (1.18, 0.42)], 28, METAL, ORO)
+        torno(m, c, [(0.01, 0.44), (1.2, 0.44), (1.2, 0.46)], 28, VIDRIO, AGUA_C)
+        for i in range(9):  # the lit ring at its foot
+            caja(m, (0, 0, 0), (0.04, 0.3, 0.06), CIAN, (1, 1, 1), M=giro(TAU * i / 9, c + polar(1.45, TAU * i / 9, 0.3)))
+    else:
+        for k in range(3):  # the water widening where the trunk becomes the falling stream
+            tubo(m, [c + polar(0.5 + 0.12 * k, TAU * i / 16 + k, 0.1 + 0.18 * k) for i in range(17)], 0.05, VIDRIO, 4, col=AGUA_C)
     alto = 5.2
     for k in range(7):  # the trunk: threads of water that twist round each other
         a0 = TAU * k / 7
@@ -212,6 +217,28 @@ def manantial(m, c):
             helecho(m, c + polar(3.4, a + 0.2), m.rng.uniform(0.9, 1.4), a)
     for i in range(10):  # the ripples where it falls
         tubo(m, [c + polar(0.6 + 0.12 * (i % 3), TAU * k / 12, 0.1) for k in range(13)], 0.02, CIAN, 3, col=(0.85, 1, 1))
+    # Sheet E05-A: lilies on the still side, reeds at its rim, and the brook that leaves it for the savanna (the water
+    # the animals reach: dossier 01, «preservar … acceso al agua»).
+    for i in range(9):
+        q = c + polar(1.2 + 0.9 * m.rng.random(), 0.6 * i + 1.0, 0.09)
+        e, t0 = m.rng.uniform(0.18, 0.3), m.rng.random() * TAU
+        m.add([q] + [q + polar(e, t0 + 0.2 + (TAU - 0.4) * k / 9, 0.004) for k in range(10)], [(0, k + 1, k + 2) for k in range(9)], COLOR, m.var((0.26, 0.48, 0.16)), fija=True)
+    for i in range(6):
+        q = c + polar(2.3, TAU * i / 6 + 0.5)
+        for k in range(7):
+            t = TAU * k / 7
+            tubo(m, [q + polar(0.05, t), q + polar(0.12, t, 0.8 + 0.4 * (k % 3)), q + polar(0.2, t + 0.2, 1.2 + 0.4 * (k % 3))], 0.02, COLOR, 3, col=(0.42, 0.58, 0.22))
+        barra(m, q + Z * 1.0, q + Z * 1.35, S.redondo(0.04, 6), COLOR, (0.45, 0.3, 0.16), testa=False)
+    fuera = math.atan2(c.y, c.x)  # out from the trunk
+    pts = [c + polar(2.4 + 1.6 * k, fuera + 0.18 * math.sin(k * 1.3), 0.04 - 0.012 * k) for k in range(7)]
+    for p_, q_ in zip(pts, pts[1:]):
+        L = (q_ - p_).length
+        u = (q_ - p_) / L
+        n_ = Vector((-u.y, u.x, 0))
+        w = 0.6
+        m.add([p_ - n_ * w, p_ + n_ * w, q_ + n_ * w, q_ - n_ * w], [(0, 1, 2, 3)], VIDRIO, (0.32, 0.62, 0.72), fija=True)
+        for s_ in (-1, 1):
+            roca(m, p_ + n_ * s_ * (w + 0.25), (0.45, 0.35, 0.25), 960 + int(L * 10) + s_, fuera)
 
 
 def g_recepcion(m):
@@ -221,11 +248,7 @@ def g_recepcion(m):
     r0, r1, a0, a1 = HUECO
     pts = ([polar(r0 - 0.15, RAD(a0 + (a1 - a0) * k / 8), z) for k in range(9)] + [polar(r1 + 0.15, RAD(a1 - (a1 - a0) * k / 8), z) for k in range(9)])
     pretil(m, pts + pts[:1], 3)
-    rc = (r0 + r1) / 2  # the gilded runnel from the basin's lip to the opening
-    ini, fin = polar(MINI[0], RAD(MINI[1] + 7.2), z + 0.45), polar(rc, RAD(a0 - 0.6), z + 0.3)
-    tubo(m, [ini, fin], 0.16, METAL, 6, col=ORO)
-    tubo(m, [ini + Z * 0.1, fin + Z * 0.1], 0.1, VIDRIO, 6, col=AGUA_C)
-    chorro(m, polar(rc, RAD((a0 + a1) / 2), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
+    chorro(m, polar(MINI[0], RAD(MINI[1]), z + 0.6), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
     manantial(m, polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.0))
 
 
@@ -246,8 +269,13 @@ def emblema(m, c, z_bajo, ancho=5.6):
             u, v = a * math.cos(t), b * math.sin(t)
             pts.append(c + Vector((u * math.cos(g) - v * math.sin(g), 0, u * math.sin(g) + v * math.cos(g))))
         tubo(m, pts, 0.17, METAL, 6, col=ORO)
-    torno(m, c, [(0.01, -0.62), (0.44, -0.44), (0.62, 0.0), (0.44, 0.44), (0.01, 0.62)], 18, CIAN, (1, 1, 1))
-    torno(m, c, [(0.01, -0.7), (0.5, -0.5), (0.7, 0.0), (0.5, 0.5), (0.01, 0.7)], 18, VIDRIO, (0.8, 0.95, 1))
+        e = pts[(8 + 16 * round(g / (math.pi / 3))) % 48]  # its electron (sheet I20-D: a cyan bead on each orbit)
+        torno(m, e, [(0.01, -0.3), (0.22, -0.2), (0.3, 0.0), (0.22, 0.2), (0.01, 0.3)], 12, CIAN, (1, 1, 1))
+    # the nucleus: a gold sphere (sheet I20-D), a cyan glow round its waist
+    torno(m, c, [(0.01, -0.7)] + [(0.7 * math.sin(math.pi * k / 10), -0.7 * math.cos(math.pi * k / 10)) for k in range(1, 10)] + [(0.01, 0.7)], 20, METAL, ORO)
+    torno(m, c, [(0.71, -0.05), (0.74, 0.0), (0.71, 0.05)], 20, CIAN, (1, 1, 1))
+    for s_ in (-1, 1):  # held to the level orbit, over and under it
+        barra(m, c + Z * s_ * 0.6, c + Z * s_ * (b + 0.05), redondo(0.08, 8), METAL, ORO, testa=False)
     for sx in (-1, 1):
         q = c + Vector((sx * 1.2, 0, 0.6))
         barra(m, q, Vector((q.x, q.y, z_bajo + 0.1)), redondo(0.09, 8), METAL, ORO, testa=False)
@@ -298,6 +326,14 @@ def fachada(m, R, z, h, n, puertas=(), abierta=None):
 
 
 ci.fachada = fachada
+
+
+VISTAS_PROPIAS = {
+    "agua": ((4, -30, H(18) + 7.5), (-0.5, -10.5, H(18) + 1.5), 30),  # the reception's front: the Commander, its stream
+    "terrazas": ((-26, -16, H(50) + 9), (-8, 1, H(48)), 34),
+    "pie": ((-44, 16, 7), (-17, 0, 1.0), 40),
+    "emblema": ((2, -12, H(56) - 2), (2, -3.4, H(56) - 3), 40),  # the foot of the ramp from the ground, the left tree beside it
+}
 
 
 def vista_concepto(ruta):
@@ -591,6 +627,111 @@ def observatorio(m):
 S.observatorio = observatorio
 
 
+# ── Tanda 6: what the dossier asks for and no room had yet (I01, I12–I14, I22–I24) ─────────────────────────────────
+
+
+def aseos(m, p, a, w=3.4, d=2.0, h=2.6):
+    """I24: two closed cubicles in a timber cabin (privacy), their doors wide and level with the deck (any anatomy), a
+    gold sign over each; a basin between them outside."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0.1, h / 2), (w, d - 0.2, h), MADERA, S.NOGAL)
+        caja(m, (0, 0.1, h + 0.08), (w + 0.3, d, 0.16), COLOR, S.MARFIL)
+        for s_ in (-1, 1):
+            x = s_ * w / 4
+            caja(m, (x, -d / 2 + 0.17, 1.05), (1.05, 0.06, 2.1), MADERA, (0.55, 0.38, 0.24))  # the door
+            barra(m, (x + s_ * 0.38, -d / 2 + 0.12, 1.0), (x + s_ * 0.38, -d / 2 + 0.06, 1.0), S.redondo(0.03, 6), METAL, ORO, testa=False)
+            caja(m, (x, -d / 2 + 0.12, 2.32), (0.3, 0.03, 0.18), CIAN, (1, 1, 1))
+        caja(m, (0, -d / 2 + 0.05, 0.85), (0.5, 0.32, 0.12), PIEDRA, (0.9, 0.88, 0.84))
+        caja(m, (0, -d / 2 + 0.17, 0.4), (0.16, 0.12, 0.8), METAL, ORO)
+
+
+def instalaciones(m, p, a):
+    """I23: water, power and air: two tanks (drinking, irrigation), the pumps' and the panels' cabinet, the pipes up."""
+    with S.en_sitio(m, p, a):
+        for x, col in ((-1.1, (0.55, 0.78, 0.9)), (1.1, (0.5, 0.72, 0.42))):
+            torno(m, (x, 0.2, 0), [(0.55, 0), (0.62, 0.1), (0.62, 1.7), (0.5, 1.9), (0.08, 1.95)], 18, METAL, col)
+            for k in (0.4, 1.3):
+                torno(m, (x, 0.2, k), [(0.64, 0), (0.64, 0.06)], 18, METAL, ORO)
+            barra(m, (x, 0.2, 1.95), (x, 0.2, 3.2), S.redondo(0.07, 8), METAL, BRONCE, testa=False)
+        caja(m, (0, 0.25, 0.8), (0.9, 0.6, 1.6), METAL, (0.35, 0.4, 0.42))
+        for k in range(3):
+            caja(m, (0, -0.06, 0.45 + 0.4 * k), (0.6, 0.02, 0.1), CIAN if k == 2 else METAL, (1, 1, 1) if k == 2 else ORO)
+
+
+def rover(m, p, a):
+    """I14: a small six-wheeled robot on its test mat."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, 0.01), (1.4, 1.0, 0.02), COLOR, (0.2, 0.3, 0.32))
+        caja(m, (0, 0, 0.32), (0.7, 0.45, 0.18), METAL, ORO)
+        for x in (-0.28, 0, 0.28):
+            for s_ in (-1, 1):
+                barra(m, (x, s_ * 0.26, 0.12), (x, s_ * 0.34, 0.12), S.redondo(0.11, 10), METAL, (0.2, 0.2, 0.2), testa=False)
+        barra(m, (0.2, 0, 0.41), (0.2, 0, 0.75), S.redondo(0.03, 6), METAL, BRONCE, testa=False)
+        caja(m, (0.2, -0.02, 0.8), (0.18, 0.1, 0.1), CIAN, (1, 1, 1))
+
+
+def recepcion(m):
+    """The school's reception, made the monitoring room (I01) with the mini Commander at its middle-front: the desk
+    moves east of it, out of the way of its stream; two monitoring desks face it; the water-research bench (I22) by its
+    opening; the toilets (I24) and the technical plant (I23) at the back of the deck."""
+    S.rosa_suelo(m, 9.4, 9.75, 0)
+    with m.con(Matrix.Translation(polar(10.4, G(-52))) @ Matrix.Rotation(G(38), 4, "Z")):  # the desk, its atom over it
+        S.mostrador(m, 1.7, G(170), G(370), 0)
+        S.rosa_suelo(m, 2.15, 2.35, 0)
+        for s_ in (-1, 1):
+            q = Vector((s_ * 3.1, -0.9, 0))
+            barra(m, q, q + Z * 2.6, S.redondo(0.2, 10), COLOR, ORO, r1=0.8, testa=False)
+            barra(m, q, q + Z * 0.4, S.redondo(0.32, 10), METAL, BRONCE, r1=0.8, testa=False)
+            barra(m, q + Z * 1.5, q + Z * 1.9, S.redondo(0.2, 10), CIAN, (1, 1, 1), testa=False)
+            S.maceta(m, q + Vector((0, 0.7, 0)), 1.5, 26)
+        tubo(m, [(3.1 * math.cos(t), -0.9, 2.5 + 2.1 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.16, COLOR, 8, col=ORO)
+        tubo(m, [(2.75 * math.cos(t), -0.9, 2.5 + 1.8 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.06, METAL, 6, col=BRONCE)
+        barra(m, (0, -1.12, 4.55), (0, -0.68, 4.55), S.redondo(0.46, 18), COLOR, ORO, testa=False)
+        barra(m, (0, -1.16, 4.55), (0, -0.64, 4.55), S.redondo(0.3, 14), CIAN, (1, 1, 1), testa=False)
+        for a in (222, 318):
+            S.terminal(m, polar(1.48, G(a), 1.05), G(a) + math.pi, 0.55)
+        torno(m, (0, -1.35, 1.05), [(0.36, 0), (0.36, 0.06), (0.2, 0.1), (0.14, 0.4)], 14, METAL, ORO)
+        S.atomo(m, (0, -1.35, 2.3), 0.85)
+        S.silla(m, (-0.5, -0.4, 0), G(-115))
+        S.silla(m, (0.5, -0.4, 0), G(-65))
+    c = polar(MINI[0], RAD(MINI[1]))
+    for d in (-90, 90):  # I01: the monitoring desks, either side of the Commander's opening, facing it
+        g = RAD(MINI[1] + d)
+        S.puesto(m, c + polar(3.7, g), g + math.pi, 1.7, 0.75, 2)
+    S.mesa_lab(m, 12.3, G(-64), 1.8, 0.8, 1, 1)  # I22: the water-research bench by the opening
+    for a in (-134, -147):  # orientation and enrolment
+        S.puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
+    for a, r in ((-160, 11.3), (-12, 11.6), (26, 11.6)):  # the original's open tables
+        S.mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
+    aseos(m, polar(11.9, G(-173)), G(7))
+    instalaciones(m, polar(12.2, G(132)), G(132 + 180))
+    for a in (110, 50):  # the waiting area, behind the trunk
+        q = polar(11.5, G(a))
+        S.sofa(m, q, 1.75, G(a) - 1.45, G(a) + 1.45, 0, 5)
+        S.puf(m, q - polar(0.1, G(a)), 0.62)
+    with m.con(Matrix.Translation(polar(11.6, G(155)))):
+        S.isla(m, (0, 0, 0), 0.95, 0.8, lambda q: S.holograma(q, (0, 0, 0), 0.62))
+    S.pizarra(m, polar(12.9, G(81)), G(81) + math.pi, 2.4, 1.5)
+    S.verdes(m, 13.2, (-140, -156, 166, 96, 66, 30, 2, -22, -42), 1.25)
+
+
+S.recepcion = recepcion
+
+
+def investigacion(m):
+    """The open workshop (I12 engineering, I13 design and simulation, I14 robotics) under its sail, where the school
+    has its workshop of ideas."""
+    S.mesa(m, (-1.6, 0.6, 0), G(60), 2.4, 1.2, 0.9, lambda q: S.engranajes(q, (0, 0.1, 0), 0, 0.32), 0)  # I12
+    S.puesto(m, polar(4.4, G(190)), G(10), 1.8, 0.75, 2)  # I13
+    S.brazo(m, polar(3.6, G(-58)), G(122), 0.7)  # I14
+    rover(m, polar(2.9, G(-125)), G(55))
+    S.vela(m, polar(4.9, G(140)), G(-40), 4.0, 3.2)
+    S.verdes(m, 5.4, (-35, -78, -125, 165, 215, 100, 62), 1.0)
+
+
+S.investigacion = investigacion
+
+
 def paso_sala(m, sala, salida=None):
     """Is there a way PASO wide from the room's door to its furniture? From what is solid between knee and head (as the
     walk plan reads it); a picture of it in salida: red, furniture; green, the wide way from the door; blue, wide but cut off."""
@@ -867,6 +1008,12 @@ if __name__ == "__main__":
             if v == "concepto":
                 vista_concepto(ruta)
                 comparar(os.path.join(salida, "cmp-concepto.jpg"), CONCEPTO, [((0, 0, 1536, 1024), ruta)], 620)
+            elif v in VISTAS_PROPIAS:  # (eye, middle, lens: a close look of its own)
+                ojo, c, lente = VISTAS_PROPIAS[v]
+                foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
+            else:  # the school's views, after its sheets
+                hoja, hacia, caja_px, (w, h), c, *ojo = ci.VISTAS[v]
+                foto(ruta, None, c, w, h, 620, ojo[0], ojo[1]) if hacia == "persp" else foto(ruta, hacia, c, w, h, 620)
             print("VISTA", v, flush=True)
     elif modo == "paso":
         os.makedirs(resto[0], exist_ok=True)

@@ -400,6 +400,7 @@ export class CubeFigure {
     void p.then((u) => {
       if (token !== this.cargaUniforme) return;
       this.esperaUniforme = false;
+      if (!u) this.uniformes.delete(id); // worn again, it is asked for again
       this.mostrarUniforme(u, u ? id : undefined);
     });
   }

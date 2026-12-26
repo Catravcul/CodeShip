@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Espera } from "./adapters/three/descarga";
+import { Espera, type Avance } from "./adapters/three/descarga";
 import { centrar, datosHtml, montarCatalogo } from "./ui/catalogo-marco";
 import { GLIFO } from "./ui/iconos-menu";
 import { mapGestures } from "./ui/map-gestures";
@@ -109,9 +109,10 @@ function estadoFigura(): string {
 /** Mientras falta algo suyo, el indicador en su sitio: nunca la figura antigua. */
 function vigilarCarga(): void {
   const esperando = !!fig?.esperando;
-  if (esperando) espera ??= new Espera();
-  let avance = espera?.avance(fig?.archivos ?? []);
-  if (!esperando && !avance?.fallo) espera = avance = undefined;
+  // Sin esperar a haberla visto en camino: sin red, una carga falla entre un fotograma y el siguiente.
+  espera ??= new Espera();
+  let avance: Avance | undefined = espera.avance(fig?.archivos ?? []);
+  if (!esperando && !avance.fallo) espera = avance = undefined;
   marco.cargando(PERSONAS_CATALOGO[idx]!.rotulo, avance);
   if (estadoFigura() !== estadoVisto) pintar();
 }

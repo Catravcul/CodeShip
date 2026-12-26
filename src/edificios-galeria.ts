@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CATALOGO_EDIFICIOS, type EdificioCatalogo, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
-import { Espera } from "./adapters/three/descarga";
+import { Espera, type Avance } from "./adapters/three/descarga";
 import { EscenaInterior, urlSala } from "./adapters/three/escena-interior";
 import type { SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { datosHtml, montarCatalogo } from "./ui/catalogo-marco";
@@ -176,7 +176,8 @@ function salir(repintar = true): void {
 /** The level each group is drawn at now: «cerca 3 · media 5», or the forced one. */
 function estadoNiveles(): string {
   if (!ext) return "";
-  if (!ext.arte.cargada) return new Espera().avance(ext.arte.archivos).fallo ? "no se pudo cargar" : "cargando…";
+  if (new Espera().avance(ext.arte.archivos).fallo) return "no se pudo cargar";
+  if (!ext.arte.cargada) return "cargando…";
   const nombres = ["cerca", "media", "lejos"];
   const cuenta = new Map<string, number>();
   for (const lv of ext.arte.niveles) cuenta.set(nombres[lv] ?? "?", (cuenta.get(nombres[lv] ?? "?") ?? 0) + 1);
@@ -295,18 +296,20 @@ marco.alMedir(() => {
 });
 
 /** La espera del edificio o de la sala que se ve: hasta que llega, el indicador en su sitio, no un llano vacío. */
-let espera: Espera | null = null;
+let espera: Espera | undefined;
 let esperado = "";
 function vigilarCarga(): void {
   const archivos = sala ? [urlSala(sala)] : (ext?.arte.archivos ?? []);
   const cual = archivos.join();
   if (cual !== esperado) {
     esperado = cual;
-    espera = null;
+    espera = undefined;
   }
-  const falta = sala ? !dentro.cargada : !ext?.arte.cargada;
-  espera = falta ? (espera ?? new Espera()) : null;
-  marco.cargando(sala ? sala.nombre : edificio().nombre, espera?.avance(archivos));
+  espera ??= new Espera();
+  let avance: Avance | undefined = espera.avance(archivos);
+  // Un edificio al que le faltan los materiales que toma de otro tampoco se enseña: saldría sin sus texturas.
+  if ((sala ? dentro.cargada : ext?.arte.cargada) && !avance.fallo) espera = avance = undefined;
+  marco.cargando(sala ? sala.nombre : edificio().nombre, avance);
 }
 
 let vez = 0;

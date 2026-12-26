@@ -830,9 +830,14 @@ class PlantaNuclear implements EscenaCompuerta {
       const tercera = this.host.terceraPersona();
       this.yo.root.visible = tercera;
       if (tercera) {
-        cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
+        const lb = w.libre(dt, this.pitch, -0.9, 0.6, auto);
+        const gy = this.yaw + lb.yaw;
+        const gp = this.pitch + lb.pitch;
+        const gx = -Math.sin(gy) * Math.cos(gp);
+        const gz = -Math.cos(gy) * Math.cos(gp);
+        cam.position.set(this.x - gx * ATRAS, sy + ARRIBA + 1.0 - Math.sin(gp) * ATRAS, this.z - gz * ATRAS);
         this.camaraDentro(cam.position);
-        cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+        cam.lookAt(this.x + gx * 6, sy + 1.2 + Math.sin(gp) * 6, this.z + gz * 6);
       } else {
         cam.position.set(this.x, sy + OJOS, this.z);
         cam.lookAt(this.x + fx * 6 * cp, sy + OJOS + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);

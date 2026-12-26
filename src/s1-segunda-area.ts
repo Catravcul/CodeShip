@@ -597,7 +597,10 @@ export class SegundaAreaEscena {
       fig.rotation.set(0, this.yaw + Math.PI, 0);
       const ojo = pies + OJOS_M * this.talla;
       const d = T3.dist * this.talla;
-      cam.position.set(this.yo.x + Math.sin(this.yaw) * d * Math.cos(this.pitch), ojo + 0.4 * Math.min(1, this.talla) - Math.sin(this.pitch) * d, this.yo.z + Math.cos(this.yaw) * d * Math.cos(this.pitch));
+      const lb = w.libre(dt, this.pitch);
+      const cy = this.yaw + lb.yaw;
+      const cp = this.pitch + lb.pitch;
+      cam.position.set(this.yo.x + Math.sin(cy) * d * Math.cos(cp), ojo + 0.4 * Math.min(1, this.talla) - Math.sin(cp) * d, this.yo.z + Math.cos(cy) * d * Math.cos(cp));
       cam.lookAt(this.yo.x, ojo - 0.2 * Math.min(1, this.talla), this.yo.z);
       T3.anima(Math.hypot(this.yo.x - antes.x, this.yo.z - antes.z), dt, this.volando);
     }

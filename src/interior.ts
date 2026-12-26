@@ -716,7 +716,8 @@ export class Interior {
     if (this.session && this.yogaCamera()) return;
     const third = this.thirdPerson && !this.session;
     this.avatarRig.visible = third;
-    if (this.zones?.placeCamera(this.camera, this.avatarRig, this.avatar, this.yaw, this.pitch, third)) return;
+    const lb = third ? this.walker.libre(dt, this.pitch, -1.2, 1.2, this.walkTo !== null || !!this.zones?.enMarcha) : { yaw: 0, pitch: 0 };
+    if (this.zones?.placeCamera(this.camera, this.avatarRig, this.avatar, this.yaw, this.pitch, third, lb)) return;
     this.avatarRig.quaternion.identity();
     if (!third) {
       this.camera.position.set(this.pos.x, 1.6, this.pos.z);
@@ -731,7 +732,9 @@ export class Interior {
     else if (moving) this.avatar.walk(this.stride, 1);
     else this.avatar.pose("stand");
     this.avatar.update(1 / 60, 10);
-    const dir = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
+    const cy = this.yaw + lb.yaw;
+    const cp = this.pitch + lb.pitch;
+    const dir = new THREE.Vector3(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
     const head = new THREE.Vector3(this.pos.x, 1.55, this.pos.z);
     let d = 2.0;
     const cam = new THREE.Vector3();

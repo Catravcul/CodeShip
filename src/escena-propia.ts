@@ -36,6 +36,8 @@ export interface Mando {
   readonly yaw: number;
   readonly pitch: number;
   readonly tercera: boolean;
+  /** Third person: what the finger on the free part of the screen adds to her look (Walker.libre), radians. */
+  libre?(dt: number, pitch: number, min: number, max: number): { readonly yaw: number; readonly pitch: number };
   /** m/s of her gear now. */
   readonly velocidad: number;
 }
@@ -220,7 +222,10 @@ export class Paseo {
       f.update(dt, 6);
     }
     if (m.tercera) {
-      const back = look.clone().multiplyScalar(-3.6);
+      const lb = m.libre?.(dt, this.pitch, -1.2, 1.1) ?? { yaw: 0, pitch: 0 };
+      const cy = this.yaw + lb.yaw;
+      const cp = this.pitch + lb.pitch;
+      const back = new THREE.Vector3(Math.sin(cy) * Math.cos(cp), -Math.sin(cp), Math.cos(cy) * Math.cos(cp)).multiplyScalar(3.6);
       this.camera.position.copy(eye).add(back).add(new THREE.Vector3(0, 0.5, 0));
       // Called on the terreno (not as a detached function): a class's `suelo` (the polo's TerrenoArboles) needs its `this`.
       const { x: cx, z: cz } = this.camera.position;

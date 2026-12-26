@@ -307,7 +307,7 @@ export class GuerraHud {
     return this.mando.value;
   }
 
-  /** A tap on the round map takes the camera there; no dragging (reglas.md §5.7). */
+  /** A tap or a drag on the round map takes the camera there. */
   private mapaTocado(): void {
     const c = this.el.querySelector<HTMLCanvasElement>(".gu-mapa")!;
     const va = (e: PointerEvent) => {
@@ -315,7 +315,8 @@ export class GuerraHud {
       const R = this.m.partida.radio;
       this.m.irA(((e.clientX - r.left) / r.width - 0.5) * 2 * R, ((e.clientY - r.top) / r.height - 0.5) * 2 * R);
     };
-    c.addEventListener("pointerdown", va);
+    c.addEventListener("pointerdown", (e) => (c.setPointerCapture(e.pointerId), va(e)));
+    c.addEventListener("pointermove", (e) => e.buttons && va(e));
   }
 
   private mapa(): void {

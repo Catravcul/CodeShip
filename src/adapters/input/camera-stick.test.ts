@@ -5,7 +5,7 @@ import { AREA_MOTION, moveJoystick, type AreaId } from "@core/realism";
 /** Every TypeScript source of the game, as text (tests left out). */
 const SOURCES = import.meta.glob<string>(["/src/**/*.ts", "!/src/**/*.test.ts"], { query: "?raw", import: "default", eager: true });
 
-describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
+describe("UI-07 the sticks direct her; the camera, by the finger in third person (reglas.md §5.7)", () => {
   const files = Object.entries(SOURCES).map(([f, text]) => ({ f: f.slice(1), text }));
 
   it("reads the game's sources", () => {
@@ -17,25 +17,16 @@ describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
     expect(bad).toEqual([]);
   });
 
-  it("only the on-screen sticks follow a moving finger: no pointermove, touchmove or mousemove on the screen", () => {
-    // A camera that follows a finger needs move events; the stick (stick.ts) is the one place that may listen to them,
-    // and the 3D maps' finger (map-gestures.ts), the rule's one exception.
-    // The drawing sheet of sanctuary 3 follows the finger to trace a glyph (retos-trazos.md), not the camera.
-    // The war's finger draws the box that chooses people (macrocosmos.md §7): its camera has its stick and its buttons.
-    const allowed = new Set(["src/adapters/input/stick.ts", "src/ui/map-gestures.ts", "src/ui/trace-view.ts", "src/guerra.ts"]);
-    const bad = files.filter(({ f, text }) => !allowed.has(f) && /["'](pointermove|touchmove|mousemove)["']/.test(text)).map(({ f }) => f);
-    expect(bad).toEqual([]);
+  it("every third-person view asks the shared Walker for the free camera, turned by a finger on the free screen", () => {
+    // Berón, 2026-12-26: «en tercera persona la cámara se movería sin mando, sobre el espacio libre de la pantalla».
+    const vistas = ["src/aerial-sanctuary.ts", "src/escena-suelta.ts", "src/s1-segunda-area.ts", "src/santuario-sol.ts", "src/microcosmos-academia.ts", "src/planta-nuclear.ts", "src/fondo-hadal.ts", "src/walk-room.ts", "src/station-interior.ts", "src/interior.ts", "src/eva-mode.ts"];
+    for (const v of vistas) expect(files.find(({ f }) => f === v)?.text, v).toMatch(/(walker|\bw)\.libre\(/);
+    // Whoever reads the look stick of a Walker is one of them: a new scene cannot forget it.
+    const lee = files.filter(({ text }) => /\b(walker|w)\.look\(dt\)/.test(text)).map(({ f }) => f).sort();
+    expect(lee).toEqual([...vistas].sort());
   });
 
-  it("the war's finger chooses people and never moves its camera", () => {
-    const g = files.find(({ f }) => f === "src/guerra.ts")!.text;
-    const mueve = /addEventListener\("pointermove", \(e\) => \{([\s\S]*?)\n  \}\);/.exec(g)?.[1];
-    expect(mueve).toContain("recuadro");
-    expect(mueve).not.toMatch(/\bmira\b|\bcamara\b/);
-    expect(files.find(({ f }) => f === "src/ui/guerra-hud.ts")!.text).toMatch(/new VirtualStick\(/);
-  });
-
-  it("the exceptions: the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
+  it("the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
     const users = files.filter(({ f, text }) => f !== "src/ui/map-gestures.ts" && /\bmapGestures\(/.test(text)).map(({ f }) => f).sort();
     // The challenge's stage (Berón 2026-11-23: «en el reto se debe poder hacer zoom y mover cámara como en la modal de áreas»).
     // The morphology gallery (?morfologia, docs/design/morfologia.md), the people catalogue (?personas) and the buildings one (?edificios):

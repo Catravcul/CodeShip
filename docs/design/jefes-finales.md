@@ -36,10 +36,13 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
 
 Ids: `sabanamujer`, `sabanahombre`, `sabanamujerlibre`, `sabanahombrelibre` (también en el catálogo de personas). Las láminas no
 están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=3.2&pose=imponente" foto.png`
-(`pose`: la del juego; ella `imponente`, él `acechante`, encorvado: `poseLiberada` en `jefes.ts`).
+(`pose`: la del juego; en paz `serena` y `firme`; liberados, ella `imponente` y él `acechante`: `poses` en `jefes.ts`).
 
 - **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas; con la línea quebrada
   (`quiebro`) y pegadas al músculo parecen madera. Las que se levantan son ramas (`rama`), no astillas.
+- **Cabeza** (`menor`): reducida al 90 % sobre el mismo cuerpo (86 % él liberado); las láminas los dibujan de unas ocho cabezas.
+- **Pintura fuera de la cara** (`rayas`): tiras pegadas a la piel; en la textura los bordes salían a cuadros.
+- **Pesos** (`solo`): junto a la cadera, la piel más cercana a la muñeca no siempre es del brazo; al abrir los brazos salían púas.
 - **Melena** (`melena_raices`): los mechones sueltos salen a lo largo de toda la melena; todos a la misma altura hacían un sombrero.
 - **Manos** (`manazas`): crecidas y giradas (`GIRO`) para que enseñen el dorso de frente, como en las láminas.
 - **Tallas a facetas** (`astillada`): la máscara, los cuernos y los pies, lisos, parecían de plástico.

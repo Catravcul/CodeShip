@@ -26,7 +26,7 @@ CORTEZA, HONDA, CLARA = (0x170b06, 0x54301b), (0x0d0705, 0x351d10), (0x28140a, 0
 PIEDRA = (0x171310, 0x4b433b, 0x968a7b)
 MADERA = (0x100805, 0x3a2415, 0x8a6038)
 VERDE = ((0x141c0b, 0x3f5524), (0x1c240e, 0x5f7232), (0x231f0d, 0x7b7236))
-FILO = 0xe89a45                                                       # the splinters' lit edges
+FILO = 0xffb45a                                                       # the splinters' lit edges
 BRASA = 0xff9a34
 
 
@@ -42,10 +42,10 @@ def astilla(C, n, ancho, tonos, r, m=5, grueso=.42, filo=.5, punta=.03, borde=FI
     a, b, e = E.rgb(tonos[0]), E.rgb(tonos[1]), E.rgb(borde)
     k = r.normal(0, quiebro, m) * ((s > 0) & (s < .95))                # it breaks its line, like wood and not like a feather
     P = P + A * (k * ancho)[:, None] + N * (np.roll(k, 1) * ancho * .35 * (s > .2))[:, None]
-    lit, k1, k2 = r.random() < filo, r.uniform(.75, 1.25), r.uniform(.30, .62)
+    lit, k1, k2 = r.random() < filo ** .5, r.uniform(.75, 1.25), r.uniform(.30, .62)
     q = r.uniform(-.35, .35)
     j = 1 - rasgo * r.random((m, 2)) * ((s > 0) & (s < .9))[:, None]
-    luz = min(.24, .0038 / ancho)                                      # the rim is as thin on a wide blade as on a narrow one
+    luz = min(.30, .0054 / ancho)                                      # the rim is as thin on a wide blade as on a narrow one
     filas = [(-1, 0, 0), (q, 1, 0), (q, 1, 1)] + ([(1 - luz, luz, 1), (1 - luz, luz, 2)] if lit else []) + [(1, 0, 2 if lit else 1)]
     V = np.stack([P + A * (x * w * np.where(x < 0, j[:, 0], j[:, 1]) if abs(x) > .36 else x * w)[:, None] + N * ((h * grueso - (1 - h) * .10) * w)[:, None] for x, h, _ in filas], 1)
     tono = (a + (b - a) * k1, a + (b - a) * k2, e * r.uniform(.7, 1.3))
@@ -829,6 +829,7 @@ def terminar(Q, P, B, body, eyes, teeth, pelo, sin_cabeza=False):
         L.luz_suave(body, eyes)
     E.oclusion([traje] + pelo[1:], [traje, body] + pelo, .07, 12, .60)
     todo = [body] + eyes + teeth + pelo + [traje, brasas]
+    S_.menor(todo, .86 if sin_cabeza else .90)
     Q.game_rig(todo)
     return todo
 

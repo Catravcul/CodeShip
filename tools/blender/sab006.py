@@ -137,6 +137,7 @@ LAGUNA = _nuevo("laguna", laguna_tex, 0.5, 0, 0.3, (0.01, 0.12, 0.5), 9.0)  # th
 CASCADA = _nuevo("cascada", None, 0.4, 0, 0.6, (0.06, 0.42, 0.9), 1.0)  # the falling water: lighter than the lake
 ORO_C, ORO_O, CREMA_C = (0.8, 0.46, 0.05), (0.46, 0.22, 0.03), (0.97, 0.86, 0.62)
 ROJO, AMARILLO, VERDE = (0.86, 0.05, 0.04), (0.98, 0.7, 0.08), (0.2, 0.72, 0.1)
+ORO_MARCO = (1.0, 0.74, 0.14)  # (round 33) the apple's frame: the sheets' bright yellow gold, where the rest is a warmer wood
 TRONCO = (1.0, 0.78, 0.42)  # the pale bark warmed to the sheet's golden brown
 
 # ── The measures (read off the plantilla's hero and front views) ─────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ SUBIDA_A, SUBIDA_R = math.radians(160), 3.0  # the winding stair up to the high 
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
 MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
-V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 33.0)), Vector((0, -6, 36.0))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
+V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -19, 30.6)), Vector((0, -6, 38.2))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
 LAGO = ((0, -37.5), 19.0, 12.0, 1.0)  # centre, half axes, the water's height
 AGUA_EJE = (0, -33)
 
@@ -894,6 +895,8 @@ def borde_membrana(t):
     a, b = esq[i], esq[(i + 1) % 4]
     medio = a.lerp(b, 0.5)
     if i in (0, 3):  # foot to tip: hollowed towards the heart
+        # (Round 33 tried it climbing beside the apple and turning out at its shoulder: the sheets, enlarged, draw it
+        # straight from the tip to the frame's lower side, as here.)
         ctrl = medio + Vector((medio.x * 0.3, -19.0, 4.0))  # (front view: the lower rim rises straight to the tip, it does not belly down)
     else:  # tip to top: a gentle arc up to the peak
         ctrl = medio + Vector((medio.x * 0.3, -5.0, 0.8))  # (front and hero views: its outline falls from the peak to the tips, it does not sag between them)
@@ -903,7 +906,7 @@ def borde_membrana(t):
 def membrana(m):
     """«Cubierta principal»: a pale webbed membrane spread like two wings from the foot under the apple, hooded forward
     over it at either side (the side views), its veins uneven as a living wing's (the hero view)."""
-    C = Vector((0, -24.5, 38.0))  # its heart and crest, behind the apple: a hood (side views), the peak of the front view
+    C = Vector((0, -24.5, 40.4))  # (round 33: 2,4 m higher and its tips 2,8 m lower: in the hero view the tips are level with the apple's top and the crest stands 0,6 of the apple above them) its heart and crest, behind the apple: a hood (side views), the peak of the front view
     na = 48.0
     rng = random.Random(606)
     costillas = sorted(na * (k + rng.uniform(-0.28, 0.28)) / 17 for k in range(17))  # where its great ribs reach the rim
@@ -987,7 +990,7 @@ def hojas_solares(m):
                      (1, ((Vector((18, -15, 47.0)), Vector((35.5, -18, 50.0)), 7.0), (Vector((22, -22, 36)), Vector((38.5, -26, 39.5)), 6.2)))):
         pie = Vector((e * abs(V_IZQ.x), V_IZQ.y, V_IZQ.z))
         nudo = pie + Vector((e * 0.5, -2.5, 3.0))
-        tubo(m, [pie - Z * 2.5, pie, nudo], 0.95, ORO, 7, False, ORO_C)
+        tubo(m, [pie - Z * 0.8, pie, nudo], 0.95, ORO, 7, False, ORO_C)  # (round 33: the tips came down 2,4 m; its stub stays over the heads on the high terrace)
         for base, punta, ancho in hojas:
             ctrl = nudo.lerp(base, 0.45) + Vector((-e * 3.5, 0, 1.5 if base.z > nudo.z + 6 else -1.0))
             # (the hero view: a stout gold stalk that swells just before the leaf; it ends no wider than the leaf's
@@ -1045,7 +1048,7 @@ def emblema_manzana(m):
     ext, inte = [marco_manzana(TAU * j / nt) for j in range(nt)], [(silueta(TAU * j / nt)[0] * a * 0.97, silueta(TAU * j / nt)[1] * b * 0.97) for j in range(nt)]
     for y, cara in ((-0.75, 1), (0.75, -1)):
         vs = [EMBLEMA + Vector((x, y, z)) for q in (inte, ext) for x, z in q]
-        m.add(vs, [(j, (j + 1) % nt, nt + (j + 1) % nt, nt + j)[::cara] for j in range(nt)], ORO, ORO_C, fija=True, nivel=(0, 1, 2))
+        m.add(vs, [(j, (j + 1) % nt, nt + (j + 1) % nt, nt + j)[::cara] for j in range(nt)], ORO, ORO_MARCO, fija=True, nivel=(0, 1, 2))
     vs = [EMBLEMA + Vector((x, y, z)) for y in (-0.75, 0.75) for x, z in ext]
     m.add(vs, [(j, nt + j, nt + (j + 1) % nt, (j + 1) % nt) for j in range(nt)], ORO, ORO_O, fija=True, nivel=(0, 1, 2))
     nivelar(m, (0, 1), tubo, [EMBLEMA + Vector((x * 0.6 + xi * 0.4, -0.8, z * 0.6 + zi * 0.4)) for (x, z), (xi, zi) in zip(ext, inte)], 0.16, ORO, 4, True, (1.0, 0.8, 0.35))
@@ -1084,6 +1087,41 @@ def roca_calida(m, *a, **k):
     m.col[b:] = [c if mt == MUSGO else (c[0], c[1] * 0.86, c[2] * 0.76) for c, mt in zip(m.col[b:], m.mat[b:])]
 
 
+def canto(m, c, s, semilla, rz=0.0, musgo=0.35):
+    """(Round 33) a river boulder of size s = (x, y, z) sitting on its c: round and worn, as the sheets' stones are (the
+    kit's is chiselled), a few soft lumps to it, lighter above, moss on some of what looks up."""
+    import bmesh
+
+    rng = random.Random(semilla)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    lob = [(Vector([rng.uniform(-1, 1) for _ in range(3)]).normalized(), rng.uniform(-0.16, 0.22)) for _ in range(5)]
+    for v in bm.verts:
+        d = v.co.normalized()
+        k = 1 + sum(a * max(0.0, d.dot(n)) ** 2 for n, a in lob)
+        z = max(d.z * k, -0.45 + (d.z * k + 0.45) * 0.15)  # it sits: its underside nearly flat
+        v.co = Vector((d.x * k * s[0] / 2, d.y * k * s[1] / 2, (z + 0.5) / 1.5 * s[2]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.verts.index_update()
+    M = giro(rz, c)
+    vs = [M @ v.co for v in bm.verts]
+    tono = rng.uniform(0.86, 1.04)
+    for verde in (False, True):
+        fs, cols = [], []
+        for f in bm.faces:
+            if (f.normal.z > 0.55 and rng.random() < musgo) != verde:
+                continue
+            k = tono * (0.66 + 0.3 * max(0.0, f.normal.z) + rng.uniform(-0.03, 0.03))
+            fs.append(tuple(v.index for v in f.verts))
+            cols.append((min(1, k), min(1, k * 0.86), min(1, k * 0.76)))
+        if fs:
+            b = len(m.col)
+            m.add(vs, fs, MUSGO if verde else PIEDRA, (1, 1, 1), liso=True, fija=True)
+            if not verde:
+                m.col[b:] = cols
+    bm.free()
+
+
 def macizo(m, p, e, bajo=False):
     """(The hero view) a round head of green, bright as the sheet's, under a bush's leaves: the garden is lumps, not sprigs.
     bajo: a cushion under the knee, for the clearing one walks: the plan's ground takes whatever is hard from knee to
@@ -1104,11 +1142,11 @@ def g_agua(m):
     cerca = lambda a, b: abs((a - b + math.pi) % TAU - math.pi)
     for i in range(28):  # the great stones of its rim
         a = TAU * (i + m.rng.uniform(-0.2, 0.2)) / 28
-        s = m.rng.uniform(3.0, 5.0)
-        alto_ = m.rng.uniform(1.7, 2.5)
+        s = m.rng.uniform(4.2, 6.2)  # (round 33: the hero view's stones are half as large again, and touch)
+        alto_ = m.rng.uniform(2.2, 3.1)
         if any(cerca(a, b) < 0.12 for b in presas):
             continue
-        nivelar(m, (0, 1, 2), roca_calida, E(a, 1.08, 0.0), (s, s * 0.8, alto_), 600 + i, a, 0.5)
+        nivelar(m, (0, 1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
         lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
@@ -1119,7 +1157,7 @@ def g_agua(m):
             m.add([polar(1.9, TAU * j / 10, 0.07) for j in range(10)], [tuple(range(10))], LAGUNA, (1, 1, 1), fija=True, nivel=(0, 1, 2))
         for j in range(5):
             b = a + math.pi * (0.5 + j / 4) - math.pi  # round its outer side
-            nivelar(m, (0, 1), roca_calida, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7), (1.3, 1.1, 0.6), 640 + 5 * i + j, b, 0.5)
+            nivelar(m, (0, 1), canto, E(a, 1.36, 0.0) + polar(2.1, a + (j - 2) * 0.7) - Z * 0.15, (1.5, 1.3, 0.9), 640 + 5 * i + j, b, 0.5)
     eje = Vector((*AGUA_EJE, 0))
     for r_ in (2.2, 3.8, 5.6, 7.6):  # the rings where the water lands
         with m.con(Matrix.Translation(eje)):

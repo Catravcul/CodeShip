@@ -213,9 +213,10 @@ export class StartScreen {
     void Promise.all([import("@modules/levels/data/ley-santuarios"), import("@modules/levels/domain/ley-santuarios")]).then(
       ([d, { resumenLey }]) => {
         this.ley = new Map(d.LEY_ESCENARIOS.map((x) => [x.escenario, resumenLey(x)]));
-        // A point already open gets its lines.
-        const foco = this.state.foco;
-        if (foco && this.ley.has(foco)) this.enfocar(foco);
+        // A point already open gets its lines where it is: its buttons are not touched (one may be under a finger).
+        const lineas = this.visible && this.state.foco ? this.ley.get(this.state.foco) : undefined;
+        const estado = lineas && [...document.querySelectorAll(".mf-capa:not([hidden]) .mf-dialogo")].find((d) => d.querySelector("h3")?.textContent === "Estado");
+        estado?.querySelector("p")?.after(...lineas!.map((t) => Object.assign(document.createElement("p"), { textContent: t })));
       },
       () => undefined,
     );

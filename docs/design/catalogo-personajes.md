@@ -693,9 +693,10 @@ tope. La lámina no está en el repo.
     python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb    # pip install bpy scipy scikit-image
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
 
-- **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente, trazos bajo los ojos y en el mentón,
+- **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente con dos alas en V, trazos bajo los ojos y en el mentón,
   líneas en brazos y muslos, un rombo en cada rodilla), humo negro alrededor de los ojos claros que brillan; melena negra
-  muy larga, con raya en medio, hasta la cadera; corona de astas claras con un cerco de huesos y espinas, un tridente de
+  muy larga, con raya en medio, hasta la cadera; astas curtidas (oscuras, claras solo donde les da la luz) que salen de la sien hacia fuera y suben, con una punta
+  hacia la frente y otra atrás, un cerco de huesos con pocas espinas, un tridente de
   hueso sobre la frente y sartas con colmillos y plumas junto a las orejas; gargantilla de colmillos y collar de huesos
   con su rombo de bronce; corpiño de piel con dientes en el bajo; penachos de plumas y puntas de hueso en los hombros;
   cinta con puntas en cada brazo y brazales de piel enrollada con una cresta de colmillos; cinturón bajo con cráneo astado,
@@ -718,7 +719,7 @@ tope. La lámina no está en el repo.
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
   la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
-  astas más abiertas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
+  ramitas y huesos enredados en el pelo junto a las astas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
 
 ### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
 
@@ -726,16 +727,20 @@ tope. La lámina no está en el repo.
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujerlibre.glb
 
 - **Lleva:** el mismo cuerpo, la piel vuelta sombra; por cara, un cráneo de ciervo con hocico largo, dientes, cresta, una
-  hoja de hueso sobre la frente y una luz en cada cuenca; astas grandes, abiertas a los lados, con una fila de puntas;
+  hoja de hueso sobre la frente, las cuencas oscuras (su lámina no les pone luz) y la quijada abierta; astas como un
+  árbol seco: una viga a cada lado que baja y sube, puntas que se tuercen y se bifurcan, un asta menor desde la coronilla
+  y espinas bajo la viga; el hueso, hierro viejo (oscuro, claro solo en los filos; el cráneo, lo más claro);
   un collar de espinas tras el cráneo; hombreras erizadas de colmillos sobre plumas; costillas de hueso de la espalda al
   esternón con luz entre ellas, y las puntas del espinazo; flecos de piel y plumas que cuelgan del brazo como el borde de
-  un ala; manos mayores con garras largas de hueso; la falda más larga; pieles y puntas en los muslos, una punta en la
+  un ala; manos mucho mayores con garras largas y oscuras, abiertas; la falda más larga, abierta hacia los lados, con púas de
+  hueso colgando delante; una placa de hueso en la rodilla; pieles y puntas en los muslos, una punta en la
   rodilla, garras en los pies; vetas de luz azul por brazos y piernas.
 - **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
   y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
   (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 203.000 triángulos y 4,8 MB.
+- **Peso:** 210.000 triángulos y 5,6 MB.
 - **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
   sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
-- **Pendiente de las vueltas:** el cráneo más anguloso y oscuro, las puntas de las astas menos en peine, brazos más largos
-  (las manos de la lámina llegan a las rodillas), más harapos en la silueta, la pose abierta de la lámina.
+- **Pendiente de las vueltas:** el cráneo más anguloso (planos y grietas), hombreras de placas en vez de colmillos,
+  el flequillo de púas alrededor del cuello en lugar de la melena lisa, más harapos en brazos y espinillas, la pose
+  abierta de la lámina.

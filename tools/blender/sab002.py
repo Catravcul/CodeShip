@@ -42,7 +42,7 @@ def _domos():
 # The concept's crowns stand higher, rounder and fuller than the school's flat ones (cmp-concepto: the left one's top is
 # over the biology dome, the central one rises behind the observatory to the top of the picture): for each tree, how
 # much higher (m), how much wider, and how round (the school: 0.42).
-COPAS = {"centro": (9.0, 1.12, 0.62), "izquierdo": (7.0, 1.12, 0.6), "derecho": (4.0, 1.08, 0.6)}
+COPAS = {"centro": (9.0, 1.12, 0.62), "izquierdo": (3.0, 1.12, 0.6), "derecho": (4.0, 1.08, 0.6)}
 
 
 def _libre(c, R, plano, holgura=1.5):
@@ -84,10 +84,11 @@ def arbol_vivo(m, cual, copas, *a, **k):
 ci.arbol_vivo = arbol_vivo
 
 
-def telescopio(m, p, a, elev=RAD(30), e=1.6, k=1.45):
+def telescopio(m, p, a, elev=RAD(30), e=1.6, k=1.45, kr=1.1):
     """The concept's great telescope, the building's sign from the air (dossier: «telescopio superior … identificable
     en RTS»): a brass tube in gold rings that leans out through the dome's slot, far longer than the school's silver one.
-    Its mount is the school's (e), where the school's stands; the tube, k times longer and wider."""
+    Its mount is the school's (e), where the school's stands; the tube, k times longer and kr times wider (the concept's mouth
+    is 2,5 m across: 45 px of its picture)."""
     LATON = (0.86, 0.66, 0.3)
     with m.con(giro(a, p) @ Matrix.Scale(e, 4)):
         torno(m, (0, 0, 0), [(1.4, 0), (1.4, 0.14), (1.28, 0.2), (1.28, 0.3), (1.0, 0.34), (0.86, 0.42), (0.62, 1.1), (0.5, 1.5), (0.64, 1.58), (0.64, 1.74)], 28, METAL, ORO)
@@ -96,14 +97,14 @@ def telescopio(m, p, a, elev=RAD(30), e=1.6, k=1.45):
             salas.rueda(m, (0, q * 0.72, 2.4), (0, 1, 0), 0.62, 22, 0.08)
         d = Vector((math.cos(elev), 0, math.sin(elev)))
         c = Vector((0, 0, 2.4))
-        T = lambda pts: [(r * k, x * k) for r, x in pts]
+        T = lambda pts: [(r * kr, x * k) for r, x in pts]
         torno(m, c, T([(0.22, -1.2), (0.3, -0.9), (0.36, -0.2), (0.46, 1.6), (0.54, 3.4), (0.58, 4.6), (0.6, 5.0)]), 24, METAL, LATON, eje=d)
-        for x0, x1, r in ((-1.45, -1.2, 0.32), (-0.9, -0.7, 0.4), (-0.25, 0.25, 0.5), (1.5, 1.72, 0.56), (3.0, 3.2, 0.64), (4.4, 5.1, 0.7)):
+        for x0, x1, r in ((-1.45, -1.2, 0.32), (-0.9, -0.7, 0.4), (-0.25, 0.25, 0.5), (1.5, 1.72, 0.56), (2.5, 2.62, 0.6), (3.0, 3.2, 0.64), (3.7, 3.8, 0.64), (4.4, 5.1, 0.7)):
             torno(m, c, T([(r * 0.9, x0), (r, x0 + 0.03), (r, x1 - 0.03), (r * 0.9, x1)]), 24, METAL, ORO, eje=d)
         torno(m, c + d * 5.06 * k, T([(0.62, 0), (0.58, 0.05), (0.34, 0.09), (0.01, 0.11)]), 20, VIDRIO, (0.7, 0.9, 1), eje=d)
         torno(m, c + d * 5.04 * k, T([(0.01, 0), (0.64, 0), (0.64, 0.02)]), 20, METAL, (0.16, 0.24, 0.36), eje=d)
         n = Vector((-d.z, 0, d.x))
-        torno(m, c + n * 0.75 * k - d * 0.6, [(0.08, 0), (0.08, 1.5), (0.12, 1.52), (0.12, 1.9)], 12, METAL, ORO, eje=d)
+        torno(m, c + n * 0.75 * kr - d * 0.6, [(0.08, 0), (0.08, 1.5), (0.12, 1.52), (0.12, 1.9)], 12, METAL, ORO, eje=d)
 
 
 ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(2.0, a), a)
@@ -230,15 +231,24 @@ def manantial(m, c):
             tubo(m, [q + polar(0.05, t), q + polar(0.12, t, 0.8 + 0.4 * (k % 3)), q + polar(0.2, t + 0.2, 1.2 + 0.4 * (k % 3))], 0.02, COLOR, 3, col=(0.42, 0.58, 0.22))
         barra(m, q + Z * 1.0, q + Z * 1.35, S.redondo(0.04, 6), COLOR, (0.45, 0.3, 0.16), testa=False)
     fuera = math.atan2(c.y, c.x)  # out from the trunk
-    pts = [c + polar(2.4 + 1.6 * k, fuera + 0.18 * math.sin(k * 1.3), 0.04 - 0.012 * k) for k in range(7)]
-    for p_, q_ in zip(pts, pts[1:]):
-        L = (q_ - p_).length
-        u = (q_ - p_) / L
-        n_ = Vector((-u.y, u.x, 0))
-        w = 0.6
-        m.add([p_ - n_ * w, p_ + n_ * w, q_ + n_ * w, q_ - n_ * w], [(0, 1, 2, 3)], VIDRIO, (0.32, 0.62, 0.72), fija=True)
-        for s_ in (-1, 1):
-            roca(m, p_ + n_ * s_ * (w + 0.25), (0.45, 0.35, 0.25), 960 + int(L * 10) + s_, fuera)
+    # The brook: one ribbon winding out over the plain, just above it (sunk, the ground hid it), narrower to its end.
+    n, L = 24, 11.0
+    eje = lambda t: c + polar(2.2 + L * t, fuera + 0.2 * math.sin(t * 5.2) * (1 - 0.4 * t), 0.07)
+    lado = []
+    for i in range(n + 1):
+        t = i / n
+        u = (eje(min(1, t + 0.02)) - eje(max(0, t - 0.02))).normalized()
+        w = 0.95 * (1 - t) ** 0.6 + 0.06 + 0.1 * math.sin(i * 1.7) * (1 - t)
+        lado.append((eje(t), Vector((-u.y, u.x, 0)), w))
+    for capa, (mas, dz, mat, col) in enumerate(((0.3, -0.03, PIEDRA, (0.5, 0.46, 0.38)), (0.0, 0.0, AGUA, (0.55, 0.85, 0.9)))):  # its bed, its water
+        m.add([p_ + n_ * s_ * (w + mas * min(1, w)) + Z * dz for p_, n_, w in lado for s_ in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], mat, col, fija=True, nivel=(0, 1, 2))
+    for i in range(1, n - 3, 2):
+        p_, n_, w = lado[i]
+        s_ = 1 if i % 4 == 1 else -1
+        e = m.rng.uniform(0.3, 0.55)
+        roca(m, p_ + n_ * s_ * (w + 0.3) - Z * 0.1, (e * 1.2, e, e * 0.6), 960 + i, fuera + i)
+        if i % 3 == 0:
+            helecho(m, p_ - n_ * s_ * (w + 0.5) - Z * 0.07, m.rng.uniform(0.6, 0.9), i)
 
 
 # The school's sails on the reception (by the angle of their mast): where they go in SAB-002 (r, angle, facing, all in
@@ -248,6 +258,7 @@ VELAS = {-156: (8.4, -141, -141), 176: None}
 
 def g_recepcion(m):
     vela = ci.vela
+    fin = [0]
 
     def vela_movida(m_, p, a, *r, **k):
         t = round(math.degrees(math.atan2(p[1], p[0])))
@@ -257,12 +268,17 @@ def g_recepcion(m):
             r_, t_, a_ = VELAS[t]
             p, a = polar(r_, RAD(t_), p[2]), RAD(a_)
         vela(m_, p, a, *r, **k)
+        fin[0] = len(m_.f)
 
     ci.vela = vela_movida
     try:
         _g_recepcion(m)
     finally:
         ci.vela = vela
+    # The concept's deck is open, its sails alone over it: the arcade of posts and arches round it (sheet 06), which the
+    # school adds after its sails, goes. It also crossed the mini Commander's crown as seen from the front.
+    for lista in (m.f, m.mat, m.col, m.uv, m.liso, m.fija, m.nivel):
+        del lista[fin[0]:]
     z = H(18) + ci.PISO_M
     mini_comandante(m, polar(MINI[0], RAD(MINI[1]), z))
     r0, r1, a0, a1 = HUECO
@@ -346,6 +362,112 @@ def fachada(m, R, z, h, n, puertas=(), abierta=None):
 
 
 ci.fachada = fachada
+S = ci.salas
+
+
+# ── Tanda 7: the concept's rails, awnings and glass ─────────────────────────────────────────────────────────────────
+
+
+def pretil(m, pts, lamparas=3):
+    """The concept's railing: slender posts, a handrail and three wires, open between them (the school's, after its sheets,
+    is glazed: from afar the panes read as pale blue bands round every deck, which the concept has nowhere)."""
+    b = len(m.f)
+    _pretil(m, pts, lamparas)
+    quita = [i for i in range(b, len(m.f)) if m.mat[i] == VIDRIO]
+    for lista in (m.f, m.mat, m.col, m.uv, m.liso, m.fija, m.nivel):
+        for i in reversed(quita):
+            del lista[i]
+    if len(pts) > 1:
+        for h, L in ((0.4, (0,)), (0.7, (0, 1))):
+            b = len(m.nivel)
+            tubo(m, [p + Z * h for p in pts], 0.025, METAL, 3, col=BRONCE)
+            ci.nivelar(m, b, L)
+
+
+_pretil = ci.pretil
+ci.pretil = pretil
+
+
+def carpa(m, rc, z, alero, punta, n=8, vuelo=1.6, crema=(), a0=0.0):
+    """The concept's awnings: green bays with cream seams, the front one (crema) all cream; the school's come out the other
+    way round, cream with green seams."""
+    b = len(m.f)
+    _carpa(m, rc, z, alero, punta, n, vuelo, crema, a0)
+    tiras, trozos = 6, 5  # of each bay, across it and from the peak down (centro_intelectual.carpa: S, T)
+    assert all(m.mat[b + i] == ci.TELA for i in range(n * tiras * trozos))
+    for i in range(n):
+        for t in range(tiras):
+            col = m.var(ci.CREMA_T if i in crema or t in (0, tiras - 1) else ci.VERDE, 0.05)
+            for k in range(trozos):
+                m.col[b + (i * tiras + t) * trozos + k] = col
+
+
+_carpa = ci.carpa
+ci.carpa = carpa
+
+# The concept's glass is a deep teal in the observatory and the library, clear over the plants.
+CRISTAL = {7.4: (0.12, 0.36, 0.4), 7.5: (0.12, 0.4, 0.4)}  # by the dome's radius
+
+
+def cupula(m, R, *a, **k):
+    b = len(m.f)
+    if R == 7.4:  # the observatory's has canvas over two bays, on the side of the central tree
+        k.setdefault("tela", (-128, -92))
+    _cupula(m, R, *a, **k)
+    if R in CRISTAL:
+        for i in range(b, len(m.f)):
+            if m.mat[i] == VIDRIO:
+                m.col[i] = m.var(CRISTAL[R], 0.15)
+
+
+_cupula = ci.cupula
+ci.cupula = cupula
+
+
+# What of the rooms is seen from outside. Berón: «lo de dentro no se dibuja desde fuera»; the dossier: «exterior con
+# interiores ficticios (malla simple)». Without it the open labs and the glass halls looked empty, where the concept shows
+# the tall cyan vessels of chemistry, the great golden armillary sphere of physics, the plants of the glasshouse and the
+# library's walls of books: those alone, simple, and drawn only from outside.
+def vista_sala(m, k):
+    with m.con(ci.en_c(k)):
+        if k == "biologia":
+            for i in range(44):  # beds of ferns and flowers, all round but for the door
+                a = RAD(8 + 324 * i / 43)
+                q = polar(5.0 + 1.5 * m.rng.random(), a, 0.1)
+                if i % 3 == 0:
+                    helecho(m, q, m.rng.uniform(1.3, 2.2), i)
+                for j in range(2):
+                    S.ramo(m, q + polar(0.5, a + 2 * j, 0.5), polar(0.4, a + j, 0.9), m.rng.uniform(0.9, 1.3), mat=FLORES if i % 3 else HELECHO)
+            return
+        if k == "biblioteca":
+            for i in range(9):
+                a = RAD(24 + 15 * i)
+                S.estanteria(m, polar(6.9, a), a + math.pi, 1.7, 3.0, 0.38, 5)
+            return
+        for i in range(9):  # the labs' bench, along the front
+            a = RAD(-128 + 8 * i)
+            caja(m, (0, 0, 0), (0.86, 0.9, 0.95), MADERA, S.NOGAL, M=giro(a, polar(5.9, a, 0.48)))
+            caja(m, (0, 0, 0), (1.05, 0.92, 0.08), COLOR, S.MARFIL, M=giro(a, polar(5.9, a, 0.99)))
+        if k == "quimica":
+            vasos = ((-124, 0.42, 2.0), (-112, 0.5, 2.1), (-96, 0.48, 1.9), (-86, 0.3, 1.2), (-74, 0.26, 0.9))
+        else:
+            vasos = ((-126, 0.3, 1.2), (-118, 0.36, 1.6), (-110, 0.3, 1.1))
+            c = polar(5.9, RAD(-78), 2.85)  # the armillary sphere, over the bench's east end
+            for j, eje in enumerate(((1, 0.2, 0.1), (0.2, 1, 0.3), (0.1, 0.3, 1), (0.6, -0.6, 0.5))):
+                w = Vector(eje).normalized()
+                u = w.cross(Vector((0.3, 0.2, 1))).normalized()
+                v = w.cross(u)
+                r = 1.65 - 0.14 * j
+                tubo(m, [c + (u * math.cos(TAU * t / 28) + v * math.sin(TAU * t / 28)) * r for t in range(28)], 0.06, METAL, 5, cerrado=True, col=ORO)
+            torno(m, c, [(0.01, -0.5)] + [(0.5 * math.sin(math.pi * t / 8), -0.5 * math.cos(math.pi * t / 8)) for t in range(1, 8)] + [(0.01, 0.5)], 14, METAL, ORO)
+            torno(m, c - Z * 1.84, [(0.45, 0), (0.4, 0.08), (0.12, 0.16), (0.1, 0.3)], 12, METAL, ORO)
+        for a, r, h in vasos:
+            p = polar(5.9, RAD(a), 1.03)
+            torno(m, p, [(0.01, 0), (r, 0), (r, h * 0.8), (r * 0.45, h * 0.92), (r * 0.45, h)], 12, VIDRIO, (0.7, 1, 1))
+            torno(m, p, [(0.01, 0.03), (r * 0.85, 0.03), (r * 0.85, h * 0.62), (0.01, h * 0.62)], 12, CIAN, (0.8, 1, 1))
+            torno(m, p, [(r * 0.5, h), (r * 0.5, h + 0.08), (0.01, h + 0.1)], 10, METAL, ORO)
+        for a in (28, 40, 165, 177) if k == "quimica" else (118, 130, 28, 40):  # shelves at the back
+            S.estanteria(m, polar(7.6, RAD(a)), RAD(a) + math.pi, 1.5, 2.3, 0.36, 4)
 
 
 VISTAS_PROPIAS = {
@@ -369,7 +491,6 @@ def vista_concepto(ruta):
 # pavilions there are («no ampliar ni rediseñar los pabellones»). Berón (2026-12-25, docs/design/reglas.md): between the
 # furniture and through the doors, room for three people side by side: PASO m, from the door to every piece.
 PASO = 2.0
-S = ci.salas
 G = math.radians
 PUERTAS_SALA = {"quimica": [3.0], "fisica": [185.0], "biologia": [math.degrees(math.atan2(-1.8, 9.4))],
                 "biblioteca": [math.degrees(math.atan2(-8.8, -4.4)), 160.0, 2.0], "observatorio": [150.0]}
@@ -901,6 +1022,41 @@ def _leer_glb(ruta):
     return json.loads(raw[20:20 + jl]), raw[off + 8:off + 8 + struct.unpack("<I", raw[off:off + 4])[0]]
 
 
+def _fuente():
+    """Berón's materials and pictures: from his GLB, or, where that is not at hand, from what was already published from it."""
+    if os.path.exists(LOD_BERON):
+        return _leer_glb(LOD_BERON)
+    import glob
+    import gzip
+    import json
+    import struct
+    j = {"materials": [], "textures": [], "images": [], "bufferViews": [], "samplers": [], "extensionsUsed": []}
+    binb, vistos, fotos = bytearray(), set(), {}
+    for ruta in sorted(glob.glob(os.path.join(REPO, "public", "modelos", "sab-002*.glb.gz"))):
+        raw = gzip.open(ruta).read()
+        k = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+        j["samplers"] = j["samplers"] or k["samplers"]
+        for mat in k["materials"]:
+            if mat["name"] in vistos:
+                continue
+            vistos.add(mat["name"])
+            pbr = mat.get("pbrMetallicRoughness", {})
+            for t in (mat.get("normalTexture"), mat.get("emissiveTexture"), mat.get("occlusionTexture"), pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture")):
+                if not t:
+                    continue
+                uri = k["images"][k["textures"][t["index"]]["source"]]["uri"]
+                if uri not in fotos:
+                    datos = open(os.path.join(REPO, "public", uri), "rb").read()
+                    j["bufferViews"].append({"buffer": 0, "byteOffset": len(binb), "byteLength": len(datos)})
+                    binb.extend(datos)
+                    j["images"].append({"name": os.path.splitext(os.path.basename(uri))[0], "mimeType": "image/png", "bufferView": len(j["bufferViews"]) - 1})
+                    j["textures"].append({"sampler": 0, "source": len(j["images"]) - 1})
+                    fotos[uri] = len(j["textures"]) - 1
+                t["index"] = fotos[uri]
+            j["materials"].append(mat)
+    return j, bytes(binb)
+
+
 def _datos(ob):
     """A level's mesh by material: P, N (glTF axes), UV (as Berón's), colours, triangles over its own corners."""
     import numpy as np
@@ -1123,14 +1279,30 @@ SENDAS_NUEVAS = ("entrada",)
 def exportar(carpeta):
     """SAB-002_LOD0/1/2.glb in carpeta, for sab002_juego.py; and its walk plan, src/modules/lengai/data/sab002-plano.ts."""
     os.makedirs(carpeta, exist_ok=True)
-    fuente = _leer_glb(LOD_BERON)
-    mallas = {g: ci.levantar(g) for g in ci.GRUPOS}
+    fuente = _fuente()
+    mallas, muebles = {}, {}
+    for g in ci.GRUPOS:
+        n = len(ci.levantar(g, muebles=False).f)
+        mallas[g] = ci.levantar(g)
+        muebles[g] = n  # its faces from here on are furniture
     for g, m in mallas.items():
         print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
     if choques(mallas.values(), SENDAS_NUEVAS):
         sys.exit("SAB-002: hay choques; no se exporta")
     for L in range(3):
-        _escribir(os.path.join(carpeta, f"SAB-002_LOD{L}.glb"), [(f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L))) for g, m in mallas.items()], fuente)
+        # Each group in up to three nodes, for sab002_juego.py: what is built, «*mueble» its furniture (of a closed room, only
+        # inside it) and «*fuera» what is drawn only from outside.
+        nodos = []
+        for g, m in mallas.items():
+            nodos.append((f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: i < muebles[g]))))
+            if muebles[g] < len(m.f):
+                nodos.append((f"SAB-002 | {g}*mueble | LOD{L}", _datos(m.objeto(L=L, filtro=lambda i: i >= muebles[g]))))
+        for g, ks in (("izquierda", ("quimica", "biologia")), ("derecha", ("fisica",)), ("biblioteca", ("biblioteca",))):
+            m = Malla(f"vista-{g}", 7)
+            for k in ks:
+                vista_sala(m, k)
+            nodos.append((f"SAB-002 | {g}*fuera | LOD{L}", _datos(m.objeto(L=L))))
+        _escribir(os.path.join(carpeta, f"SAB-002_LOD{L}.glb"), nodos, fuente)
     tmp = os.path.join(carpeta, "plano.ts")
     ci.escribir_plano(tmp, mallas.values())
     texto = open(tmp, encoding="utf8").read()

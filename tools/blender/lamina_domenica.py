@@ -24,16 +24,18 @@ def pintar(X, Y, Z, over, L):
 
     def franja(d, w, s=.0008):
         return np.clip(.5 + (w / 2 - np.abs(d)) / s, 0, 1)
-    for a, b, w in ((.018, .0245, .0030), (.028, .037, .0040), (.041, .056, .0036)):
-        over(franja(X + borde * .4, w) * (Z > ez + a) * (Z < ez + b) * cara, blanco, .85)
+    for a, b, w in ((.037, .048, .0042), (.0310, .0337, .0032), (.0203, .0283, .0060), (.0145, .0174, .0032), (.0065, .0102, .0037), (.0012, .0035, .0026)):
+        r_ = np.hypot((X + borde * .4) / (w / 2), (Z - ez - (a + b) / 2) / ((b - a) / 2))      # (a long mark, and dots down to between the brows)
+        over(np.clip(.5 + (1 - r_) / .3, 0, 1) * cara, blanco, .85)
     cz = L["mouth"][2]
-    over(franja(X + borde * .4, .0052) * (Z < cz - .0195) * (Z > cz - .050) * cara, blanco, .88)
+    over(franja(X + borde * .4, .0042) * (Z < cz - .0195) * (Z > cz - .050) * cara, blanco, .88)
     # below the eyes: a band following the lid, its lower edge torn into points
     u = AX - ex
     arriba = ez - .0165 + 9.0 * u * u * (u > 0) + .10 * u
-    dientes = .0022 + .0050 * np.abs(((AX * 145 + .15) % 1.0) - .5) * 2 * (.6 + .4 * np.sin(AX * 330))
-    m = np.clip(.5 + (arriba - Z) / .0008, 0, 1) * np.clip(.5 + (Z - (arriba - dientes)) / .0008, 0, 1)
-    over(m * (AX > .0235) * (AX < .058) * cara, blanco, .82)
+    m = np.zeros(X.shape, np.float32)                                     # (a row of points, each one hanging from the line)
+    for i, h in enumerate((.0048, .0064, .0076, .0074, .0060, .0044)):
+        m = np.maximum(m, np.clip(.5 + (h * (1 - 2 * np.abs(AX - .0245 - .0066 * i) / .0060) - (arriba - Z)) / .0007, 0, 1))
+    over(m * np.clip(.5 + (arriba - Z) / .0007, 0, 1) * cara, blanco, .85)
     g = np.random.default_rng(5)                                          # freckles
     for _ in range(60):
         x, z = g.normal(0, .026), L["cheek"][2] + g.normal(.006, .009)

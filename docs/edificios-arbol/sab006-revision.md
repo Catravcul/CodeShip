@@ -484,14 +484,40 @@ Avisos del revisor al fusionar la vuelta 26 de las salas (piden Blender):
   las salas `BAJOS` (cámara, conservación, comedor, distribución, laboratorio): menos que una persona de 1,85 m, y en
   las salas de K = 1,45 la puerta queda mucho más ancha (~4,4 m) que alta. Poner un mínimo de paso libre
   (`max(2.1, …)`) o subir solo el marco.
+  **Hecho** (vigésima tanda): `h = max(2.15, …)` (el dintel queda a 2,10 m por debajo) y la puerta de acero conserva
+  el tamaño de la lámina en la sala ensanchada: la cáscara apunta sus vértices (`ACEROS`) y `holgar` la lleva afuera con
+  su muro, como a una fila de muebles, en vez de ensancharla. Mide 2,76 m de ancho en todas las salas.
 - `fina` (lo fino junto a la puerta) compara la posición ya ensanchada con el ancho de puerta de la lámina: un grupo que
   no va en fila de pared y estaba delante de la puerta puede acabar contando como «al lado» y salvarse. Decidirlo con la
   posición de antes de `holgar`.
+  **Hecho** (vigésima tanda): `en_lamina` guarda dónde está todo antes de mover nada, y «al lado» se decide con eso.
 - `topa` mira cajas en planta a cualquier altura y también piezas de la misma puerta que aún no han pasado a `fuera`:
   una lámpara colgada o una alfombra bastan para que un quiosco o una papelera se quiten en vez de correrse. Contar solo
   lo que se solapa en altura y llenar `fuera` antes de correr lo fino.
+  **Hecho** (vigésima tanda): las cajas llevan su altura, y primero se quita lo que está ante cualquier puerta y solo
+  después se corre lo fino.
 - Cada puerta hace su pasada y mueve de verdad: lo corrido para una puede caer en el barrido de otra y quitarse después
   (sale como CORRIDAS, no SIN SITIO). Al probar el hueco nuevo, mirar también los barridos de las otras puertas.
+  **Hecho** (vigésima tanda): un hueco que barre otra puerta no vale (`OTRA PUERTA` con `HOLGAR_VER=1`).
+
+## Salas, vuelta 27 (vigésima tanda)
+
+- Pantallas (todas las láminas): cada monitor, pantalla grande, consola y analizador muestra algo encendido, y eran
+  cristal azul liso. `grafica` les pone dos líneas de texto y cuatro barras que suben, como ya llevaban las pantallas
+  de pie; el marco de monitores y consolas es claro y grueso.
+- Cámara fría (S06-A, isométricas): los arcones llevan en la base cristales azules bajo cada pozo y en los extremos;
+  eran dos rayas de luz sobre acero.
+- Estanterías (S09 y las demás): las cajas de `cargar` llevan tapa y etiqueta; eran bloques lisos de color.
+- Con la puerta de acero a su tamaño de lámina, lo que la flanquea ya no necesita correrse: solo se corre una cosa en
+  conservación (junto a una puerta dorada, que sí crece con su arco).
+
+Avisos del revisor al fusionar la vuelta 27 de las salas (piden Blender):
+- `finas` guarda `dentro`, `r0` y `r1` de cada grupo fino para cada puerta antes de mover nada: un quiosco en la
+  ventana de dos puertas se corre para la primera y luego otra vez para la segunda con los datos viejos (puede acabar en
+  la pared o fuera del vano). Tras correr un grupo, saltar sus otras entradas o recalcularlas desde `cajas`/`m.v`.
+- `holgar` toma los vértices de las puertas de acero del `ACEROS` global que llena `cascara`; solo funciona porque
+  `construir` llama a las dos seguidas sobre la misma malla. Pasar los tramos de `cascara` a `holgar` (o guardarlos en
+  `m`) o comprobar que todos quedan por debajo de `nv0`.
 
 ## Órdenes
 

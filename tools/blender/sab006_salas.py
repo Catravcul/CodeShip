@@ -193,6 +193,7 @@ def puerta_oro(m, j):
         cilindro(m, Q(e * 0.75, 1.0) - polar(0.1, G(30 * j)), 0.045, 0.34, ORO, (1.0, 0.78, 0.3), 6)
 
 
+ACEROS = []  # the steel doors of the shell being built: (its first vertex, its last and one more, its bay's angle)
 ZOCALO = [CREMA]  # the dado's colour in the room being built (a room's "zocalo": S07-B's is a pale grey stone)
 
 
@@ -276,7 +277,10 @@ def puerta_acero(m, j, copos=False):
     whatever stands before a door (the sixteenth batch): they are the door's own now."""
     # Its size is the sheets': half its bay across, its pipe's top at nine tenths of the arch's crown (it was three metres
     # of leaves under a lintel at the crown itself: the frame filled the bay and left no room for what flanks it).
-    h = 0.93 * H_ARCO - 0.33
+    # (The reviewer of round 26) never lower than someone passes under: in the low rooms (BAJOS) nine tenths of the crown
+    # left the leaves at 1.87 m and the lintel's underside at 1.82, less than a person; there the portal stands a little
+    # over its arch's crown, before it.
+    h = max(2.15, 0.93 * H_ARCO - 0.33)
     xf, hf, rc, d = XF_ACERO, h + 0.1, 0.36, 0.5
     with m.con(P(30 * j, RS - 0.3)):
         bloque(m, (0, 0, h / 2), (2 * xf - 0.2, 0.3, h), ACERO, ACERO_M)
@@ -498,6 +502,7 @@ def cascara(m, S, modo="entera", alto=None):
     vidrio = NOCHE if S.get("noche") else VIDRIO_S
     ciegos = S.get("ciegos", {})
     ZOCALO[0] = S.get("zocalo", CREMA)
+    ACEROS.clear()
     if modo != "techo":
         suelo(m, S.get("gris", False))
         sector(m, RS + 0.1, RS + 0.5, 0, 360, -0.3, 0.1, ORO, ORO_C, 48)
@@ -517,7 +522,9 @@ def cascara(m, S, modo="entera", alto=None):
             continue
         bahia(m, j, h, tipo, vidrio, ciegos.get(30 * j, S.get("ciego") if tipo != "oro" else None) if tipo != "acero" else ciegos.get(30 * j, S.get("ciego") or CREMA))
         if tipo == "acero":
+            v0_ = len(m.v)
             puerta_acero(m, j, S.get("copos", False) and 30 * j == 270)
+            ACEROS.append((v0_, len(m.v), 30 * j))
     if modo != "suelo" and S.get("arbol", True):
         if S.get("seta"):
             columna_central(m, modo == "entera" or max(corta(30 * j) or 9 for j in range(12)) > 1.12)
@@ -616,7 +623,13 @@ def cargar(m, tipo, w, d, z, alto, x=0.0, y=0.0):
         n = max(1, round(w / 0.55))
         for i in range(n):
             h = min(alto * 0.8, 0.34)
-            bloque(m, (x - w / 2 + w * (i + 0.5) / n, y, z + h / 2), (w / n - 0.08, d * 0.85, h), COLOR, m.rng.choice(CARGAS[tipo]))
+            xi, wi, c_ = x - w / 2 + w * (i + 0.5) / n, w / n - 0.08, m.rng.choice(CARGAS[tipo])
+            bloque(m, (xi, y, z + h / 2), (wi, d * 0.85, h), COLOR, c_)
+            # (Round 27) a crate has its lid and its label, as the sheets' racks draw them: they were bare blocks of colour.
+            if tipo != "carton":
+                bloque(m, (xi, y, z + h + 0.02), (wi + 0.03, d * 0.85 + 0.03, 0.04), COLOR, tuple(min(1.0, q * 0.8 + 0.2) for q in c_))
+            yf = y - d * 0.425 - 0.004
+            m.add([(xi - wi * 0.28, yf, z + h * 0.3), (xi + wi * 0.28, yf, z + h * 0.3), (xi + wi * 0.28, yf, z + h * 0.72), (xi - wi * 0.28, yf, z + h * 0.72)], [(0, 1, 2, 3)], COLOR, (1.0, 0.95, 0.82) if tipo != "carton" else (0.93, 0.86, 0.7))
     elif tipo == "ollas":
         n = max(1, round(w / 0.4))
         for i in range(n):
@@ -1190,11 +1203,25 @@ def marmita(m, x, y=0.0, r=1.2):
         bloque(m, (x + s * r * 0.5, y - r * 0.97, 2.57), (0.3, 0.03, 0.06), CIAN, (1, 1, 1))
 
 
+def grafica(m, x, y, zc, w, h):
+    """What a screen shows (round 27; the sheets draw every one lit with it, and they were plain blue glass): a line of
+    text, a shorter one, and bars of light that climb. Its glass is w by h, its middle at (x, zc), its face at y. Only
+    seen from near."""
+    def f(m):
+        L = lambda cx, cz, a, b: bloque(m, (x + cx * w, y - 0.007, zc + cz * h), (a * w, 0.012, b * h), CIAN, (1, 1, 1))
+        L(-0.2, 0.26, 0.34, 0.1)
+        L(-0.25, 0.06, 0.24, 0.08)
+        for i in range(4):
+            L(0.1 + 0.1 * i, -0.36 + 0.07 * (i + 1), 0.065, 0.14 * (i + 1))
+    nivelar(m, (0,), f)
+
+
 def consola(m, x, y=0.0, w=0.7, h=1.3):
     """A control kiosk: a steel pedestal, its screen aglow."""
     bloque(m, (x, y, 0.45), (w, 0.5, 0.9), ACERO, ACERO_C)
-    bloque(m, (x, y + 0.1, 0.85 + (h - 0.85) / 2), (w, 0.24, h - 0.85), ACERO, ACERO_O)
+    bloque(m, (x, y + 0.1, 0.85 + (h - 0.85) / 2), (w, 0.24, h - 0.85), ACERO, ACERO_M)
     bloque(m, (x, y - 0.025, 0.87 + (h - 0.85) / 2), (w - 0.12, 0.012, h - 0.95), PANTALLA, (0, 0, 0))
+    grafica(m, x, y - 0.025, 0.87 + (h - 0.85) / 2, w - 0.12, h - 0.95)
     raya(m, (x, y - 0.26, 0.35), w * 0.5)
 
 
@@ -1271,6 +1298,7 @@ def microscopio(m, x, y=0.0, z=0.9):
 def analizador(m, x, y=0.0, z=0.9, w=0.9, h=0.6):
     bloque(m, (x, y, z + h / 2), (w, 0.6, h), ACERO, ACERO_M)
     bloque(m, (x + w * 0.12, y - 0.305, z + h * 0.58), (w * 0.5, 0.012, h * 0.5), PANTALLA, (0, 0, 0))
+    grafica(m, x + w * 0.12, y - 0.305, z + h * 0.58, w * 0.5, h * 0.5)
     raya(m, (x - w * 0.3, y - 0.31, z + h * 0.25), w * 0.2)
 
 
@@ -1285,8 +1313,9 @@ def matraz(m, x, y=0.0, z=0.9, r=0.1, col=(0.2, 0.55, 1.0)):
 
 def monitor(m, x, y=0.0, z=0.9, w=0.6):
     bloque(m, (x, y + 0.1, z + 0.02), (0.3, 0.2, 0.04), ACERO, ACERO_O)
-    bloque(m, (x, y + 0.1, z + 0.3), (w, 0.05, 0.42), ACERO, ACERO_O)
-    bloque(m, (x, y + 0.07, z + 0.3), (w - 0.07, 0.012, 0.35), PANTALLA, (0, 0, 0))
+    bloque(m, (x, y + 0.1, z + 0.3), (w, 0.07, 0.42), ACERO, ACERO_M)  # (round 27) its frame pale and fat, as the sheets'
+    bloque(m, (x, y + 0.06, z + 0.3), (w - 0.09, 0.012, 0.33), PANTALLA, (0, 0, 0))
+    grafica(m, x, y + 0.06, z + 0.3, w - 0.09, 0.33)
 
 
 def pantallon(m, x, y=0.0, z=0.9):
@@ -1295,6 +1324,7 @@ def pantallon(m, x, y=0.0, z=0.9):
     with m.con(Matrix.Translation((x, y + 0.12, z + 0.06)) @ Matrix.Rotation(-0.3, 4, "X")):
         bloque(m, (0, 0, 0.36), (1.05, 0.06, 0.72), ACERO, ACERO_M)
         bloque(m, (0, -0.035, 0.36), (0.95, 0.012, 0.62), PANTALLA, (0, 0, 0))
+        grafica(m, 0, -0.035, 0.36, 0.95, 0.62)
 
 
 def pantallon_v(m, x, y=0.0, z=0.9):
@@ -1546,9 +1576,13 @@ def arcon(m, a, r, giro_=0.0, w=4.6, d=1.9, carga="crema"):
     with m.con(P(a, r, giro_)):
         bloque(m, (0, 0, 0.05), (w - 0.2, d - 0.2, 0.1), ACERO, ACERO_O)
         bloque(m, (0, 0, 0.36), (w, d, 0.52), ACERO, ACERO_C)
+        # (Round 27) its base glazed too, as the sheet's iso views draw it: under each well a frosted pane of cold blue on
+        # either long side, and one on each end; they were two dashes of light on bare steel.
+        HIELO = (0.62, 0.82, 0.97)
         for s in (-1, 1):
-            raya(m, (s * w * 0.25, -d / 2 - 0.01, 0.3), w * 0.16)
-            raya(m, (s * w * 0.25, d / 2 + 0.01, 0.3), w * 0.16)
+            for e in (-1, 1):
+                bloque(m, (s * w * 0.25, e * (d / 2 + 0.004), 0.36), (w * 0.4, 0.012, 0.34), COLOR, HIELO)
+            bloque(m, (s * (w / 2 + 0.004), 0, 0.36), (0.012, d * 0.74, 0.34), COLOR, HIELO)
         for sx in (-1, 0, 1):
             for sy in (-1, 1):
                 bloque(m, (sx * (w / 2 - 0.06), sy * (d / 2 - 0.06), 0.98), (0.12, 0.12, 0.72), ACERO, ACERO_M)
@@ -1591,6 +1625,7 @@ def camara(m):
     with m.con(W(330, 0.3)):  # B's control panel
         bloque(m, (-2.35, 0, 1.25), (0.36, 0.08, 0.46), ACERO, ACERO_M)
         bloque(m, (-2.35, -0.045, 1.27), (0.26, 0.012, 0.3), PANTALLA, (0, 0, 0))
+        grafica(m, -2.35, -0.045, 1.27, 0.26, 0.3)
     # C: the cold door with its snowflakes in its frame of pipe (the shell's: `copos`), a desk and a kiosk beside it; cabinets in the bays to either side
     with m.con(W(270)):
         banco(m, -2.5, 0.95, (("monitor", 0.0),))  # (round 26: at -2.35 it stood within the hand swept before the door, and went)
@@ -2034,11 +2069,7 @@ def terminal(m, x, y=0.0, w=0.52, z=0.97):
     zc = z + h / 2 + 0.08
     bloque(m, (x, y + 0.02, zc), (w + 0.16, 0.1, h + 0.16), ACERO, (0.9, 0.92, 0.95))
     bloque(m, (x, y - 0.035, zc), (w, 0.012, h), PANTALLA, (0, 0, 0))
-    L = lambda cx, cz, a, b: bloque(m, (x + cx * w, y - 0.042, zc + cz * h), (a * w, 0.012, b * h), CIAN, (1, 1, 1))
-    L(-0.2, 0.26, 0.34, 0.1)
-    L(-0.25, 0.06, 0.24, 0.08)
-    for i in range(4):
-        L(0.1 + 0.1 * i, -0.36 + 0.07 * (i + 1), 0.065, 0.14 * (i + 1))
+    grafica(m, x, y - 0.035, zc, w, h)
 
 
 def distribucion(m):
@@ -2461,12 +2492,19 @@ def holgar(m, sala, nv0, K):
     ver = os.environ.get("HOLGAR_VER")  # to check: which bits of furniture end larger than they were built
     diag = lambda v0, v1: math.hypot(max(m.v[i].x for i in range(v0, v1)) - min(m.v[i].x for i in range(v0, v1)), max(m.v[i].y for i in range(v0, v1)) - min(m.v[i].y for i in range(v0, v1)))
     antes = [diag(q[0], q[1]) if q[1] > q[0] else 0.0 for q in trozos] if ver else []
+    en_lamina = [(v.x, v.y) for v in m.v]  # where everything stands in the sheet's room, before any of it moves
     if K != 1:
         grupos = {}
         for v0, v1, f0, f1, g, p in trozos:
             grupos.setdefault(g, []).append((v0, v1))
+        # (The reviewer of round 26) a steel door keeps the sheet's size and goes out with its wall, as a row of furniture
+        # does: grown with the shell, in the widest rooms it stood 4.4 m across and under two high.
+        suya = {i: a for v0, v1, a in ACEROS for i in range(v0, v1)}
         for i in range(nv0):
-            m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
+            if i in suya:
+                m.v[i] = m.v[i] + Vector((math.cos(G(suya[i])) * (K - 1) * RS, math.sin(G(suya[i])) * (K - 1) * RS, 0))
+            else:
+                m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
         rodea = lambda xs, ys: min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5
         # A group laid all round the tree in one go (the dining hall's tables, a ring of beds): each thing of it that
         # stands apart is moved on its own, or the whole ring would grow with the shell, its tables half as large again
@@ -2505,31 +2543,39 @@ def holgar(m, sala, nv0, K):
     # What stands before a door, where it now is (the sixteenth batch's first try looked before moving the furniture: the
     # cold room lost its evaporator, a bay away from a door).
     fuera = set()
-    medio_de = lambda tipo: ((XF_ACERO + 0.13) if tipo == "acero" else 1.72) * K + 0.3  # half a door (a steel one's portal is the narrower), widened with the shell, and a hand more
+    # Half a door: in the sheet's room, and in this one (a gold door grows with the shell, its arch its bay's own; a steel
+    # portal keeps its size). What is swept before it is that and a hand more.
+    propia_de = lambda tipo: (XF_ACERO + 0.13) if tipo == "acero" else 1.72
+    media_de = lambda tipo: propia_de(tipo) * (1 if tipo == "acero" else K)
     piezas = {}
     for v0, v1, f0, f1, g, p in trozos:
         piezas.setdefault(p, []).append((v0, v1, f0, f1))
+    indices = {p: [i for v0, v1, _, _ in tz for i in range(v0, v1)] for p, tz in piezas.items()}
+    indices = {p: ix for p, ix in indices.items() if ix}
     # (Round 26) What flanks a door steps aside instead of going: a slim thing (a kiosk, a bin, a screen on its stand)
     # that the sheet stands beside the door, not before it, is slid along the wall until it clears the swept width, one
     # after another on each side, if the bay has the room and nothing stands there. Until then the widened rooms lost
-    # every one of them: a wall's row moves straight out with the shell, the door grows with it and overtakes them.
-    cajas = {}
-    for p, tz in piezas.items():
-        vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
-        if vs:
-            cajas[p] = (min(v.x for v in vs), min(v.y for v in vs), max(v.x for v in vs), max(v.y for v in vs))
-    corridas = 0
-    for a, tipo in puertas_de(sala).items():
-        c, s = math.cos(G(a)), math.sin(G(a))
-        medio = medio_de(tipo)
-        propia = (XF_ACERO + 0.13) if tipo == "acero" else 1.72  # the door's own half width in the sheet's room
+    # every one of them: a wall's row moves straight out with the shell, a gold door grows with it and overtakes them.
+    # (The reviewer of that round) beside or before is told where the sheet stands it, not where it ends; everything
+    # before any door goes first, and only then are the slim ones slid; one is in another's way only if they meet in
+    # height too; and a place another door sweeps is no place.
+    caja_de = lambda ix: (min(m.v[i].x for i in ix), min(m.v[i].y for i in ix), max(m.v[i].x for i in ix), max(m.v[i].y for i in ix), min(m.v[i].z for i in ix), max(m.v[i].z for i in ix))
+    cajas = {p: caja_de(ix) for p, ix in indices.items()}
+    puertas = [(a, tipo, math.cos(G(a)), math.sin(G(a))) for a, tipo in puertas_de(sala).items()]
+
+    def barre(c, s, medio, pts):
+        """Whether the door that looks along (c, s) sweeps what has these points (x, y)."""
+        ro = [x * c + y * s for x, y in pts]
+        ta = [-x * s + y * c for x, y in pts]
+        return (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio
+
+    finas = []  # (the door, its side, the slim thing's pieces, its edge on the door's side, its width, its reach from the middle)
+    for a, tipo, c, s in puertas:
+        medio, propia = media_de(tipo) + 0.3, propia_de(tipo)
         cerca = []  # what stands by this door's wall, before it or to its sides: (piece, its reach from the middle, along the wall)
-        for p, tz in piezas.items():
-            vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
-            if not vs:
-                continue
-            ro = [v.x * c + v.y * s for v in vs]
-            ta = [-v.x * s + v.y * c for v in vs]
+        for p, ix in indices.items():
+            ro = [m.v[i].x * c + m.v[i].y * s for i in ix]
+            ta = [-m.v[i].x * s + m.v[i].y * c for i in ix]
             if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio + 1.5 and max(ta) > -medio - 1.5:
                 cerca.append((p, min(ro), max(ro), min(ta), max(ta)))
         # The things there, each with whatever touches it (a pot and its plant, a bowl on its counter: they stay together).
@@ -2549,42 +2595,41 @@ def holgar(m, sala, nv0, K):
         juntas = {}
         for i, q in enumerate(cerca):
             juntas.setdefault(raiz(i), []).append(q)
-        cosas = []
         for qs in juntas.values():
             r0, r1, t0, t1 = min(q[1] for q in qs), max(q[2] for q in qs), min(q[3] for q in qs), max(q[4] for q in qs)
-            lado = 1 if t0 + t1 > 0 else -1
-            dentro = t0 if lado > 0 else -t1  # its edge on the door's side, as a distance from the door's middle
-            fina = K != 1 and t1 - t0 <= 1.0 and dentro >= propia  # slim, and beside the door in the sheet's room
-            cosas.append((dentro, lado, t1 - t0, r0, r1, fina, qs))
-        esperan = {q[0] for u in cosas if u[5] for q in u[6]}  # the slim ones not yet looked at: one that slides may push them on
-        libre = {1: propia * K + 0.1, -1: propia * K + 0.1}  # where a slim one may start: beside the portal
-        for dentro, lado, ancho, r0, r1, fina, qs in sorted(cosas, key=lambda u: u[0]):
-            if not fina:
-                for p, _, _, t0, t1 in qs:
-                    if t0 < medio and t1 > -medio:
-                        fuera.add(p)
-                continue
-            suyas = {q[0] for q in qs}
-            esperan -= suyas
-            if dentro >= libre[lado]:  # clear as it stands
-                continue
-            paso_ = libre[lado] - dentro
-            fin = libre[lado] + ancho
-            dx, dy = -s * paso_ * lado, c * paso_ * lado
-            nuevas = {p: (cajas[p][0] + dx, cajas[p][1] + dy, cajas[p][2] + dx, cajas[p][3] + dy) for p in suyas}
-            topa = any(q not in suyas and q not in fuera and q not in esperan and n[0] < b[2] and b[0] < n[2] and n[1] < b[3] and b[1] < n[3] for n in nuevas.values() for q, b in cajas.items())
-            if topa or fin > r0 * math.tan(G(15)) - (0.6 * K if r1 > (RS - 0.65) * K else 0.0):  # something stands there; or out of its bay, or into the pillar's foot if it stands that near the wall
-                fuera |= suyas
-                if ver:
-                    print("  TOPA" if topa else "  SIN SITIO", sala, a, round(dentro * lado, 2), round(ancho, 2), flush=True)
-                continue
-            for p in suyas:
-                for v0, v1, _, _ in piezas[p]:
-                    for i in range(v0, v1):
-                        m.v[i] = m.v[i] + Vector((dx, dy, 0))
-            cajas.update(nuevas)
-            libre[lado] = fin + 0.03
-            corridas += 1
+            ta0 = [-en_lamina[i][0] * s + en_lamina[i][1] * c for q in qs for i in indices[q[0]]]  # along the wall, in the sheet's room
+            lado = 1 if min(ta0) + max(ta0) > 0 else -1
+            if K != 1 and t1 - t0 <= 1.0 and (min(ta0) if lado > 0 else -max(ta0)) >= propia:  # slim, and beside the door as the sheet has it
+                finas.append((a, tipo, c, s, lado, {q[0] for q in qs}, t0 if lado > 0 else -t1, t1 - t0, r0, r1))
+            else:
+                fuera |= {p for p, _, _, u0, u1 in qs if u0 < medio and u1 > -medio}
+    corridas = 0
+    esperan = {p for q in finas for p in q[5]} - fuera  # the slim ones not yet looked at: one that slides may push them on
+    libre = {}  # where a slim one may start, by door and side: beside the portal
+    for a, tipo, c, s, lado, suyas, dentro, ancho, r0, r1 in sorted(finas, key=lambda q: q[6]):
+        esperan -= suyas
+        if suyas & fuera:  # a part of it stood before another door
+            fuera |= suyas
+            continue
+        desde = libre.get((a, lado), media_de(tipo) + 0.1)
+        if dentro >= desde:  # clear as it stands
+            continue
+        paso_, fin = desde - dentro, desde + ancho
+        dx, dy = -s * paso_ * lado, c * paso_ * lado
+        nuevas = {p: (cajas[p][0] + dx, cajas[p][1] + dy, cajas[p][2] + dx, cajas[p][3] + dy, cajas[p][4], cajas[p][5]) for p in suyas}
+        topa = any(q not in suyas and q not in fuera and q not in esperan and n[0] < b[2] and b[0] < n[2] and n[1] < b[3] and b[1] < n[3] and n[4] < b[5] and b[4] < n[5] for n in nuevas.values() for q, b in cajas.items())
+        otra = any(a2 != a and barre(c2, s2, media_de(t2) + 0.3, [(m.v[i].x + dx, m.v[i].y + dy) for p in suyas for i in indices[p]]) for a2, t2, c2, s2 in puertas)
+        if topa or otra or fin > r0 * math.tan(G(15)) - (0.6 * K if r1 > (RS - 0.65) * K else 0.0):  # something stands there; or another door sweeps it; or out of its bay, or into the pillar's foot if it stands that near the wall
+            fuera |= suyas
+            if ver:
+                print("  TOPA" if topa else "  OTRA PUERTA" if otra else "  SIN SITIO", sala, a, round(dentro * lado, 2), round(ancho, 2), flush=True)
+            continue
+        for p in suyas:
+            for i in indices[p]:
+                m.v[i] = m.v[i] + Vector((dx, dy, 0))
+        cajas.update(nuevas)
+        libre[(a, lado)] = fin + 0.03
+        corridas += 1
     if ver and corridas:
         print("CORRIDAS", sala, corridas, flush=True)
     if fuera:

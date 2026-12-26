@@ -101,6 +101,8 @@ export class GuerraHud {
     this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.mapaTocado();
     this.mando = new VirtualStick(this.el, "gu-palanca", "");
+    // Where the sheet and the end's screen, which come later, cover it.
+    this.el.querySelector(".gu-zoom")!.before(this.mando.el);
     this.mando.el.setAttribute("aria-label", "Mover la cámara");
     for (const b of this.el.querySelectorAll<HTMLElement>("[data-zoom]")) {
       b.addEventListener("pointerdown", () => (this.zoom = Number(b.dataset.zoom) as 1 | -1));
@@ -294,6 +296,11 @@ export class GuerraHud {
     else if (d.a === "salir") m.salir();
     else return;
     this.pinta(true);
+  }
+
+  cierra(): void {
+    this.mando.dispose();
+    this.el.remove();
   }
 
   get palanca(): { readonly x: number; readonly y: number } {

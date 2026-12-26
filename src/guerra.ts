@@ -103,7 +103,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   };
   const hud = new GuerraHud(document.body, mando);
 
-  // ── The finger on the field: a tap chooses or sends, a drag draws a box round one's people, two zoom ──
+  // ── The finger on the field: a tap chooses or sends, a drag draws a box round one's people ──
   const rayo = new THREE.Raycaster();
   const suelo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const punto = (cx: number, cy: number): THREE.Vector3 | undefined => {
@@ -255,7 +255,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     removeEventListener("resize", tamano);
     removeEventListener("keydown", tecla);
     removeEventListener("keyup", tecla);
-    hud.el.remove();
+    hud.cierra();
     recuadro.remove();
     lienzo.remove();
     vista.escena.traverse((o) => (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).dispose());

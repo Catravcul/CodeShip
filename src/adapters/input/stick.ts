@@ -6,6 +6,7 @@ export class VirtualStick {
   readonly el: HTMLElement;
   private readonly knob: HTMLElement;
   private id: number | null = null;
+  private readonly fuera = new AbortController();
   value = { x: 0, y: 0 };
 
   constructor(root: HTMLElement, className: string, label: string) {
@@ -35,12 +36,21 @@ export class VirtualStick {
     this.el.addEventListener("contextmenu", (e) => e.preventDefault());
     // Safety nets for the ends Safari drops: a lift anywhere on the screen, the last finger off the glass, the page
     // hidden (app switcher, notification) or the window losing focus all let the stick go.
-    window.addEventListener("pointerup", end, true);
-    window.addEventListener("pointercancel", end, true);
-    window.addEventListener("touchend", (e) => e.touches.length === 0 && this.release(), true);
-    window.addEventListener("touchcancel", (e) => e.touches.length === 0 && this.release(), true);
-    window.addEventListener("blur", () => this.release());
-    document.addEventListener("visibilitychange", () => document.hidden && this.release());
+    const { signal } = this.fuera;
+    const pronto = { capture: true, signal };
+    window.addEventListener("pointerup", end, pronto);
+    window.addEventListener("pointercancel", end, pronto);
+    window.addEventListener("touchend", (e) => e.touches.length === 0 && this.release(), pronto);
+    window.addEventListener("touchcancel", (e) => e.touches.length === 0 && this.release(), pronto);
+    window.addEventListener("blur", () => this.release(), { signal });
+    document.addEventListener("visibilitychange", () => document.hidden && this.release(), { signal });
+  }
+
+  /** For good: off the screen, and the page no longer holds it (a view that is opened many times, as the wars). */
+  dispose(): void {
+    this.release();
+    this.fuera.abort();
+    this.el.remove();
   }
 
   /** Lets go: no finger holds it, the knob back in the middle. */

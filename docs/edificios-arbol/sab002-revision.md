@@ -72,6 +72,12 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
     miran desde los dos lados del hueco. Como en E05-A, el manantial lleva nenúfares, juncos y un arroyo que sale hacia
     la sabana entre piedras, el agua a la que llegan los animales.
 
+11. **Lámina I20-D.** El emblema lleva el núcleo de oro, con un brillo cian en la cintura, y un electrón cian en cada
+    órbita. El núcleo se sujeta con dos barras a la órbita horizontal, para que no flote. Las banderas siguen verdes,
+    como en el concepto: azules solo aparecen en esa lámina tardía. Lámina E03 (accesos): un rellano redondo al pie de
+    la rampa quedaba encajado entre las raíces de los dos árboles, así que no se pone. `vistas … pie,emblema` los
+    enseña.
+
 ## Pendiente
 
 - Nada abierto de las vueltas anteriores. El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de

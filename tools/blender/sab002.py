@@ -269,8 +269,13 @@ def emblema(m, c, z_bajo, ancho=5.6):
             u, v = a * math.cos(t), b * math.sin(t)
             pts.append(c + Vector((u * math.cos(g) - v * math.sin(g), 0, u * math.sin(g) + v * math.cos(g))))
         tubo(m, pts, 0.17, METAL, 6, col=ORO)
-    torno(m, c, [(0.01, -0.62), (0.44, -0.44), (0.62, 0.0), (0.44, 0.44), (0.01, 0.62)], 18, CIAN, (1, 1, 1))
-    torno(m, c, [(0.01, -0.7), (0.5, -0.5), (0.7, 0.0), (0.5, 0.5), (0.01, 0.7)], 18, VIDRIO, (0.8, 0.95, 1))
+        e = pts[(8 + 16 * round(g / (math.pi / 3))) % 48]  # its electron (sheet I20-D: a cyan bead on each orbit)
+        torno(m, e, [(0.01, -0.3), (0.22, -0.2), (0.3, 0.0), (0.22, 0.2), (0.01, 0.3)], 12, CIAN, (1, 1, 1))
+    # the nucleus: a gold sphere (sheet I20-D), a cyan glow round its waist
+    torno(m, c, [(0.01, -0.7)] + [(0.7 * math.sin(math.pi * k / 10), -0.7 * math.cos(math.pi * k / 10)) for k in range(1, 10)] + [(0.01, 0.7)], 20, METAL, ORO)
+    torno(m, c, [(0.71, -0.05), (0.74, 0.0), (0.71, 0.05)], 20, CIAN, (1, 1, 1))
+    for s_ in (-1, 1):  # held to the level orbit, over and under it
+        barra(m, c + Z * s_ * 0.6, c + Z * s_ * (b + 0.05), redondo(0.08, 8), METAL, ORO, testa=False)
     for sx in (-1, 1):
         q = c + Vector((sx * 1.2, 0, 0.6))
         barra(m, q, Vector((q.x, q.y, z_bajo + 0.1)), redondo(0.09, 8), METAL, ORO, testa=False)
@@ -326,6 +331,8 @@ ci.fachada = fachada
 VISTAS_PROPIAS = {
     "agua": ((4, -30, H(18) + 7.5), (-0.5, -10.5, H(18) + 1.5), 30),  # the reception's front: the Commander, its stream
     "terrazas": ((-26, -16, H(50) + 9), (-8, 1, H(48)), 34),
+    "pie": ((-44, 16, 7), (-17, 0, 1.0), 40),
+    "emblema": ((2, -12, H(56) - 2), (2, -3.4, H(56) - 3), 40),  # the foot of the ramp from the ground, the left tree beside it
 }
 
 

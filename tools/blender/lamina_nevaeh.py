@@ -183,7 +183,7 @@ def vestir(body, eyes, P, C):
     partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
     partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0036, .015, .55, sobre=True)
+    pestanas(M, C, eyes, .0044, .010, .60, sobre=True)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
 
     c, W = C.co, C.W
@@ -410,19 +410,43 @@ def rastas(partes, C, oro):
     db = np.array([0, .82, .57])
     B = craneo(db, -.004)
     n = 40
-    for i in range(n):
-        th = -math.pi + TAU * (i + .5) / n
+
+    def nacimiento(th):
         z = float(np.interp(abs(th), *zip(*linea_pelo)))
         h = C.cabeza.ray_cast(Vector((.4 * math.sin(th), -.035 - .4 * math.cos(th), z)), Vector((-math.sin(th), math.cos(th), 0)), .5)[0]
-        d0 = (np.array(h) - cen) / np.linalg.norm(np.array(h) - cen)
+        return (np.array(h) - cen) / np.linalg.norm(np.array(h) - cen)
+    # the front ones leave a parting in the middle, run aside along the forehead and turn back to the bun
+    corona = db / np.linalg.norm(db)
+    for k in (1, -1):
+        for j in range(9):
+            f0, lado = .015 + .082 * j, 1.02 - .06 * j
+            pts = []
+            for u in np.linspace(0, 1, 6):
+                d = nacimiento(k * (.045 + (lado - .045) * u))
+                f = f0 + (.20 + .025 * j) * u ** 2
+                pts.append(craneo(d * (1 - f) + corona * f, .0035 + .0045 * math.sin(math.pi * min(1, u + .15))))
+            d1 = nacimiento(k * lado)
+            f1 = f0 + .20 + .025 * j
+            for t in np.linspace(f1, .93, 4)[1:]:
+                d = d1 * (1 - t) + corona * t
+                d[0] += .08 * k * math.sin(math.pi * t)
+                pts.append(craneo(d, .0045 + .004 * t))
+            rasta(pts, .0098, 26, 1.0, ini=.45)
+    for i in range(n):
+        th = -math.pi + TAU * (i + .5) / n
+        if abs(th) < .92:
+            continue
+        d0 = nacimiento(th)
         pts = []
         for t in np.linspace(0, .93, 8):
             d = d0 * (1 - t) + db * t
             d[0] += .10 * math.sin(math.pi * t) * math.sin(th) * (1 if abs(th) < 1.6 else .3)
             pts.append(craneo(d, .0035 + .004 * t))
+        if abs(th) < 1.7:                                                  # (the crown behind the parting, between row and row)
+            rasta([p + (0, 0, .001) for p in linea(pts, 24)[7:]], .0098, 14, 1.0, ini=.5)
+            q = [craneo((d0 * (1 - t) + db * t) + (.17 * math.sin(math.pi * t) * math.sin(th), 0, .10 * math.sin(math.pi * t)), .004) for t in np.linspace(.22, .93, 6)]
+            rasta(q, .0098, 16, 1.0, ini=.5)
         rasta(pts, .0092 if abs(th) < 1.8 else .0102, 18, 1.0, ini=.12)
-        if i % 7 == 2 and abs(th) < 1.5:
-            cuenta(linea(pts, 18), 6, .0112, .004)
     # the bun: long loops that swirl from its foot over the edge to the heart, like a rose
     e1 = np.array([1.0, 0, 0])
     e2 = np.cross(eje, e1)
@@ -442,17 +466,17 @@ def rastas(partes, C, oro):
     a = np.linspace(-math.pi, math.pi, 64, endpoint=False)
     dbn = db / np.linalg.norm(db)
     c2 = np.cross(dbn, e1)
-    G = np.array([[craneo(dbn * math.cos(f) + (e1 * math.cos(q) + c2 * math.sin(q)) * math.sin(f), sale) for q in a] for f, sale in ((.80, .004), (.81, .0205), (.84, .0225), (.93, .0225), (.96, .0205), (.97, .004))])
+    G = np.array([[craneo(dbn * math.cos(f) + (e1 * math.cos(q) + c2 * math.sin(q)) * math.sin(f), sale) for q in a] for f, sale in ((.66, .004), (.67, .0190), (.70, .0210), (.79, .0210), (.82, .0190), (.83, .004))])
     for _ in range(3):
         G = (np.roll(G, 1, 1) + 2 * G + np.roll(G, -1, 1)) / 4
     oro.rejilla(G, "Head", True)
     for q in (0.6, 1.5, 2.5, 3.8, 5.0):
-        p = np.array([polar(q + .28 - .1, .084, .034), polar(q + .28, .0885, .040), polar(q + .28 + .1, .084, .050)])
-        cuenta(p, 1, .0185, .006)
+        p = np.array([polar(q + .28 - .1, .087, .034), polar(q + .28, .0915, .040), polar(q + .28 + .1, .087, .050)])
+        cuenta(p, 1, .0200, .006)
     # loose ones: beside the face, behind the ears, and from the bun down the nape
     sueltas = []
     for k in (1, -1):
-        sueltas += [([(.066 * k, -.108, 1.702), (.086 * k, -.092, 1.665), (.0955 * k, -.070, 1.610), (.094 * k, -.066, 1.545), (.088 * k, -.080, 1.470), (.084 * k, -.100, 1.400)], .0084, (19, 25)),
+        sueltas += [([(.066 * k, -.108, 1.702), (.086 * k, -.092, 1.665), (.0955 * k, -.070, 1.610), (.094 * k, -.066, 1.545), (.088 * k, -.080, 1.470), (.084 * k, -.100, 1.400)], .0070, (19, 25)),
                     ([(.074 * k, .035, 1.690), (.096 * k, .040, 1.630), (.094 * k, .042, 1.560), (.098 * k, .044, 1.480)], .0082, (23,)),
                     ([(.050 * k, .080, 1.760), (.092 * k, .098, 1.735), (.110 * k, .096, 1.675), (.116 * k, .086, 1.600)], .0085, (22,)),
                     ([(.026 * k, .086, 1.705), (.034 * k, .108, 1.650), (.036 * k, .092, 1.575), (.040 * k, .094, 1.505)], .0085, (23,))]

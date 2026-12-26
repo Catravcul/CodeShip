@@ -1,7 +1,7 @@
 """The man of the Savannah's two final bosses in his human form (Berón, 2026-12-26), from his sheet.
 
     python3 tools/blender/lamina_sabana_el.py <human_base_meshes_bundle.blend> salida.glb      # pip install bpy scikit-image scipy
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabana-el.glb
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabanahombre.glb
 
 Horns and plate on the brow, a mantle and a train of feathers, white paint; the rest, like hers (lamina_sabana.py).
 Blender space: x his left, -y front, z up; 1.78 m to the crown, arms down. (The game draws him 1.92 m tall.)

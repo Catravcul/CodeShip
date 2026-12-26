@@ -61,6 +61,8 @@ const JUMP_POSES = {
 /** Shapes of the yoga data `pose` keys (approximate, like Cold Sanctuary's cube rig). */
 export const POSES: Record<string, PoseAngles> = {
   stand: STAND,
+  // A final boss in the freed form: wide on the feet, the clawed hands away from the body (his sheets).
+  imponente: P({ rootY: 0.945, torso: 0.07, headX: -0.05, shoulderX: [0.05, 0.05], shoulderZ: [0.36, -0.36], elbow: [-0.38, -0.38], hipZ: [0.12, -0.12] }),
   prayer: P({ shoulderX: [-0.35, -0.35], shoulderZ: [-0.35, 0.35], elbow: [-2.0, -2.0] }),
   "arms-up": P({ torso: -0.15, headX: -0.25, shoulderX: [-3.0, -3.0], shoulderZ: [0, 0] }),
   fold: P({ rootY: 0.92, torso: 2.3, headX: 0.3, shoulderX: [-2.1, -2.1] }),
@@ -333,6 +335,8 @@ export class CubeFigure {
   /** The skeleton the asanas and the exercises are solved on: the figure's, or with the shoulders of the model on show. */
   private readonly esqueleto: { joints: readonly JointSpec[] } = { joints: CUBE_FIGURE.joints };
   private cargaModelo = 0;
+  /** Settles once the model is on (or could not be fetched, and the sculpted figure stays). */
+  modeloListo: Promise<void> = Promise.resolve();
 
   /**
    * Dress the figure in `nombre`'s Blender model, if they have one (tools/blender/personajes.py): it loads in the
@@ -344,7 +348,7 @@ export class CubeFigure {
     const token = ++this.cargaModelo;
     this.modeloPedido = id;
     this.esperaModelo = true;
-    void modeloSobre(id, (this.jointMap ??= this.joints())).then((m) => {
+    this.modeloListo = modeloSobre(id, (this.jointMap ??= this.joints())).then((m) => {
       if (token !== this.cargaModelo) return;
       this.esperaModelo = false;
       if (!m) return;

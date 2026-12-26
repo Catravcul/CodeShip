@@ -78,6 +78,11 @@ export class FaunaSabana {
   private verT = VER_S;
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
+  /** Whether some animal is threatening her or coming at her now. */
+  get amenaza(): boolean {
+    for (const a of this.ultimas.values()) if (a.fase === "amenaza" || a.fase === "carga" || a.fase === "ataca") return true;
+    return false;
+  }
   private t = 0;
   private cuenta = 0;
 

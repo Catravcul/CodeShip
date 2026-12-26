@@ -17,9 +17,21 @@ export interface JefeFinal {
   /** The animals whose spirits go with it: the ids of public/modelos/espiritus/<id>.glb. */
   readonly espiritus: Readonly<Record<FormaJefe, readonly string[]>>;
   /** Their light: the lines and the inside. */
+  /** Who wears each form (personFigure's names), where both are people on the game's skeleton. */
+  readonly figuras?: Readonly<Record<FormaJefe, string>>;
   readonly luz: { readonly borde: number; readonly dentro: number };
   readonly fuente: string;
 }
+
+/** The savannah's six, the same for both of them (Berón: «le puedes poner los mismos que tiene la mujer»). */
+const DE_LA_SABANA = ["elefante", "jirafa", "leon", "rinoceronte", "guepardo", "chacal"] as const;
+const JEFE_SABANA = {
+  escenario: "sabana",
+  alto: { humana: 1.92, liberada: 3.2 },
+  espiritus: { humana: DE_LA_SABANA, liberada: DE_LA_SABANA },
+  luz: { borde: 0xffd08a, dentro: 0xc8651c },
+  fuente: "Láminas de Berón (2026-12-26): «Sabana», forma humana y forma liberada",
+} as const;
 
 export const JEFES: readonly JefeFinal[] = [
   {
@@ -35,6 +47,9 @@ export const JEFES: readonly JefeFinal[] = [
     luz: { borde: 0x9fd0ff, dentro: 0x2f6fd8 },
     fuente: "Láminas de Berón (2026-12-26): «Wendigo Spirit Concept Sheet» y «Wendigo: Liberated Form»",
   },
+  // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)
+  { ...JEFE_SABANA, id: "sabana-mujer", nombre: "Sabana, la jefa final", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" } },
+  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "Sabana, el jefe final", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

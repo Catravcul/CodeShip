@@ -44,22 +44,23 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
 ## LS. La ley de los santuarios (Berón 2026-12-26, [canon/decisiones.md](canon/decisiones.md))
 
 Cada escenario: un **guardián al nivel del dragón** (el kraken, el Ichthyotitan y el Quetzalcoatlus cuentan), la
-**catástrofe natural** de sus límites, sus **insignias** (animales de su hábitat explotados por los humanos), su **jefe
-final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx tools/canon/ley-santuarios.ts` (datos en
+**catástrofe natural** de sus límites, sus **insignias** (animales de su hábitat explotados por los humanos), sus **dos jefes
+finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx tools/canon/ley-santuarios.ts` (datos en
 `src/modules/levels/data/ley-santuarios.ts`); la tabla es su resumen del 2026-12-26.
 
-| Escenario | Guardián | Catástrofe | Insignia | Jefe final | Maestros por especie |
+| Escenario | Guardián | Catástrofe | Insignia | Jefes finales | Maestros por especie |
 |---|---|---|---|---|---|
 | 1 · hielo (`santuario`) | — | el piteraq | — (el cerdo se guarda para otro santuario) | el Wendigo | — (los de granja se guardan) |
-| 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | — | 17 de 17 |
+| 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | la mujer y el hombre (sin nombre propio aún) | 17 de 17 |
 | 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
-| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo | 10 de 10 |
+| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo; falta la mujer | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |
 | 3 · reino | el dragón | viento de la membrana | abeja | — | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía | — | sin lista de especies |
 
-- [ ] LS1. Un jefe final por santuario, diseñado con Berón (el Wendigo es el modelo).
+- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana.
+- [ ] LS12. Nombre propio de los dos jefes de la Sabana (sus láminas solo dicen «Sabana»), y llevarlos a las guerras (modelo ligero en `santuarios-guerra.ts`).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).

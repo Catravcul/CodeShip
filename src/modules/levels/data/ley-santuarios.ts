@@ -32,8 +32,8 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
     escenario: "sabana", santuario: 1, guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
     insignias: [{ id: EMBLEMA_SABANA.id, especie: EMBLEMA_SABANA.especie, explotada: EXPLOTADA_PANGOLIN }],
-    especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: SIN_JEFES,
-    jefesFinales: jefes("sabana"), nota: "sus dos jefes finales, en curso desde sus láminas (LS1)",
+    especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: [],
+    jefesFinales: jefes("sabana"),
   },
   { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: [], especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
   {

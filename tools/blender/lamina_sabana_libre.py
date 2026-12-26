@@ -1,7 +1,7 @@
 """The Savannah's two final bosses in their freed form (Berón, 2026-12-26), from his sheets: «Sabana, forma liberada».
 
     python3 tools/blender/lamina_sabana_libre.py <human_base_meshes_bundle.blend> salida.glb [ella|el]      # pip install bpy scikit-image scipy
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabana-<ella|el>-libre.glb
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabana<mujer|hombre>libre.glb
 
 Their own bodies turned to bark: splinters over the limbs, cracks that glow, claws of root. She keeps her face, under a crown
 of branches; he has a beaked mask, stone on his chest and a great tail. On the game's skeleton, like their human forms.

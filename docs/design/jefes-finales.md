@@ -1,0 +1,40 @@
+# Jefes finales (nivel 5)
+
+Regla de Berón (2026-12-26, [canon/decisiones.md](../canon/decisiones.md)): cada santuario tiene **dos, un hombre y una mujer**.
+En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale cuando es necesario.
+
+| Santuario | Hombre | Mujer |
+|---|---|---|
+| Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | por diseñar |
+| Sabana | «Sabana, el jefe final» (1,92 m; 3,20 m) | «Sabana, la jefa final» (1,92 m; 3,20 m) |
+
+Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
+
+## Cómo está hecho
+
+- **Datos:** `src/modules/jefes/data/jefes.ts` (`JEFES`); uno nuevo es una entrada, y la ley de los santuarios la lee.
+- **Cambio de forma** (`jefes/domain/forma.ts`, `adapters/three/jefe-final.ts` `JefeFinalVista`): 2,4 s; una luz sube de los pies y
+  quema una forma mientras aparece la otra, que crece. Vuelve a la humana tras 8 s de calma. La luz de sus espíritus los ilumina
+  un poco: a contraluz se les ve la cara.
+- **Espíritus** (`jefes/domain/espiritus.ts`, `adapters/three/espiritus.ts`, modelos de `tools/blender/espiritus.py`): elefante, jirafa,
+  león, rinoceronte, guepardo y chacal, los mismos para los dos de la Sabana. Nunca pasan por delante de la cara.
+- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 160 m; la forma liberada, solo al hacer falta.
+
+## Cuándo es «necesario» (*elección nuestra*)
+
+1. Un animal amenaza a Doménica a menos de 60 m de uno de ellos: se libera y, mientras la guarda, los animales la dejan.
+2. Ella se lo pide con el botón naranja («Liberar», 20 s; «Calmar» lo termina antes).
+
+## Los modelos de la Sabana
+
+    python3 tools/blender/lamina_sabana.py <human_base_meshes_bundle.blend> salida.glb             # ella, humana
+    python3 tools/blender/lamina_sabana_el.py <bundle> salida.glb                                  # él, humano
+    python3 tools/blender/lamina_sabana_libre.py <bundle> salida.glb ella|el                       # liberados
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/<id>.glb
+
+Ids: `sabanamujer`, `sabanahombre`, `sabanamujerlibre`, `sabanahombrelibre` (también en el catálogo de personas). Las láminas no
+están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=3.2" foto.png`.
+
+- **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas.
+- **Tallas a facetas** (`astillada`): la máscara, los cuernos y los pies, lisos, parecían de plástico.
+- **Grietas** (`Brasas`): cintas con luz propia pegadas a la piel; dan mejor lectura de lejos que la pintura.

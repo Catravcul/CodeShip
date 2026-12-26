@@ -105,3 +105,13 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - El cerdo y los maestros de granja quedan guardados para otro santuario donde encaje esa fauna.
 - Es regla de creación de santuarios: cada escenario declara lo suyo en `src/modules/levels/data/ley-santuarios.ts`
   y `npx tsx tools/canon/ley-santuarios.ts` dice lo que le falta (la prueba solo falla si algo que ya tenía se pierde).
+
+## 2026-12-26 — dos jefes finales por santuario
+
+> «crearemos una nueva regla de los santuarios en cada santuario tendremos 2 jefes-finales, un hombre y una mujer».
+
+- Cada santuario tiene **dos jefes finales, un hombre y una mujer** (antes, uno). La ley lo comprueba
+  (`levels/domain/ley-santuarios.ts`) y dice a cuál le falta uno.
+- Cada jefe tiene **dos formas**: «la forma humana es como se vería en el santuario en tiempos de paz, la forma liberada es
+  más poderosa y solo la usa cuando es necesario».
+- En la Sabana, los espíritus del hombre son los mismos que los de la mujer en su forma base.

@@ -133,6 +133,12 @@ const NAMED: Readonly<Record<string, Look>> = {
   // The Wendigo as a man (Berón's sheet «Wendigo Spirit Concept Sheet», 2026-12-26: 1,92 m, pale grey skin, long
   // black hair, pale blue eyes, all in black); his bones, feathers and chains are only on his model.
   wendigo: base({ hairStyle: "largo", hair: 0x121116, skin: 0xa69a9b, eyes: 0x7c9fd0, jaw: 0.74, height: 1.92, build: -0.05, top: 0x18171d, sleeveless: true, pants: 0x1d1c22, shoes: 0x19181d }, "Hoja de diseño de Berón (2026-12-26)"),
+  // The Savannah's two final bosses (Berón's sheets, 2026-12-26), as humans and freed: what they wear is on their models.
+  // (The freed ones first: lookKey takes the first name it finds inside.)
+  sabanamujerlibre: base({ hairStyle: "largo", hair: 0x1c130d, skin: 0x4a2f22, eyes: 0xffc45a, feminine: true, jaw: 0.74, height: 3.2, build: 0, top: 0x3f2818, pants: 0x2c1b11, shoes: 0x3a2415 }, "Lámina de Berón (2026-12-26)"),
+  sabanahombrelibre: base({ hairStyle: "largo", hair: 0x1c130d, skin: 0x3a2415, eyes: 0xffa53a, jaw: 0.85, height: 3.2, build: 0.1, top: 0x3f2818, pants: 0x2c1b11, shoes: 0x3a2415 }, "Lámina de Berón (2026-12-26)"),
+  sabanamujer: base({ hairStyle: "largo", hair: 0x17110e, skin: 0x5a3828, eyes: 0xb87a34, feminine: true, jaw: 0.74, height: 1.92, build: 0, top: 0x6b4a30, sleeveless: true, pants: 0x4a3322, shoes: 0x3a281c }, "Lámina de Berón (2026-12-26)"),
+  sabanahombre: base({ hairStyle: "largo", hair: 0x17110e, skin: 0x4e3022, eyes: 0xb87a34, jaw: 0.85, height: 1.92, build: 0.1, top: 0x4e3022, sleeveless: true, pants: 0x4a3322, shoes: 0x3a281c }, "Lámina de Berón (2026-12-26)"),
   lale: base({ hairStyle: "corto", hair: 0x16120f, skin: 0xd6a07e, eyes: 0x2a1c12, jaw: 0.8, height: 1.75, build: -0.05, top: 0xefefef, jacket: 0x151517, pants: 0x18181a }, BERON),
   ivelyna: base({ hairStyle: "largo", hair: 0x0e0c0c, skin: 0xd9a88c, eyes: 0x2a1c12, feminine: true, jaw: 0.7, lips: 0xc06a70, height: 1.58, build: -0.05, top: 0xf2f2f2, skirt: { color: 0xf4f1ea, len: 0.3, flare: 1.6 }, pants: 0xf4f1ea, shoes: 0xf2f2f2 }, BERON),
   malena: base({ hairStyle: "mono", hair: 0x3a2a22, skin: 0xdcae8e, eyes: 0x3a2a1c, feminine: true, jaw: 0.76, lips: 0xb8646a, height: 1.6, build: 0, top: 0xefe8dc, jacket: 0xd6c2a4, pants: 0xefe9dd, shoes: 0xe8e2d8 }, BERON),

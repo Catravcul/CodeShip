@@ -58,6 +58,8 @@ function quemable(m: THREE.Material, q: Quema, sale: boolean): THREE.Material {
       .replace(
         "#include <opaque_fragment>",
         /* glsl */ `#include <opaque_fragment>
+        // The light of the spirits round it: with the sun behind, its face and its clothes are still seen.
+        gl_FragColor.rgb += diffuseColor.rgb * (.35 + .65 * uLuz) * .55;
         gl_FragColor.rgb += uLuz * exp(-abs(quema) / (uAlto * .022)) * 2.4 * step(.001, uK) * step(uK, .999);`,
       );
   };

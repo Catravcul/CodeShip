@@ -2,7 +2,7 @@
 and what both wear; he, in lamina_sabana_el.py.
 
     python3 tools/blender/lamina_sabana.py <human_base_meshes_bundle.blend> salida.glb      # pip install bpy scikit-image scipy
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabana-ella.glb
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabanamujer.glb
 
 The body is the base one, sculpted and painted like the others' (personas_lamina.py); locks, wraps, rags, beads and medals
 follow the skin they lie on, with the tools of esculpir.py and lamina_wendigo.py. The sheets are not in the repository.

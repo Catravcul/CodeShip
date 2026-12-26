@@ -4,7 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Kushal, Nevaeh y Doménica, rehechos desde sus láminas**: ropa, pelo y calzado nuevos pieza a pieza (chaleco deshilachado y rotos de Kushal, moño con su aro y fajín de Nevaeh, poncho, falda rasgada, melena con trenzas y pinturas de Doménica). Se ven en `?personas` (`docs/design/catalogo-personajes.md`).
+- **Guerras, la cámara solo con su joystick** (reglas §5.7), el mismo de todos los niveles, y «+» y «−»: el pellizco y arrastrar el mapa ya no la mueven; con el dedo se elige gente y tocar el mapa sigue llevando allí.
+- **SAB-006, exterior (vuelta 39)**: por detrás, las copas ya no cuelgan y dejan ver las ramas y el tronco, como en la vista posterior. Terminado (`docs/edificios-arbol/sab006-revision.md`).
+- **SAB-006, exterior (vuelta 38) y salas (vuelta 32)**: las ramas se abren bajo la copa y dejan ver el cielo, cuelgan hojas del borde, hay más manzanas y las raíces tienen hebras claras; en las salas, las islas llenan el suelo como en la planta de su lámina y vuelven 37 muebles que quitaban las puertas (`docs/edificios-arbol/sab006-revision.md`).
 
+- **La ley, en el mapa de santuarios**: al tocar uno, «Estado» dice qué tiene y qué le falta (guardián, catástrofe, insignia, jefe final, maestros).
 - **Guerras se juega**: «Crear sala» abre la guerra amistosa desde arriba, con la Sabana y el Polo del dragón contra la IA:
   construir, investigar, reclutar y derribar el edificio principal rival, con versiones ligeras de los edificios reales.
 - **SAB-006, exterior (vuelta 37) y salas (vuelta 31)**: copas de un verde más claro, piedras del estanque que se tocan, sofás del comedor más bajos en torno a su jardinera y marmitas en un bastidor con travesaños (`docs/edificios-arbol/sab006-revision.md`).

@@ -540,3 +540,14 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 50: los tres paños delanteros de Doménica más estrechos y oscuros (granate `0x6e2430` y azul `0x232a44`) con `motif=True`; el central crema más estrecho.
 - Secciones, vuelta 51: botas de Doménica envueltas en cuatro vendas `fit` por pierna (`on=("zapatos",)`). Opción nueva `reach` en las vendas `fit`: distancia desde la que se lanzan los rayos (0.6 por defecto); con 0.095 la venda no alcanza la otra pierna.
 - Secciones, vuelta 52: `strips[].drape=(recogido, fondo)`: la tira nace recogida y se abre hacia abajo, con pliegues hondos que se apagan. Colas del fajín de Nevaeh con `drape=(0.5, 0.011)` y borlas `tasselR=0.014`.
+
+### Rehechos desde su lámina (2026-12-26): Kushal, Nevaeh y Doménica
+
+Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ropa se recortaba de las caras del cuerpo, que son grandes e irregulares. Ahora cada uno tiene su guion, `tools/blender/lamina_<id>.py`, con su ropa, su pelo y su calzado:
+
+- **Prendas como rejillas** (`lamina_base.py`): `torno` lanza rayos desde fuera sobre el cuerpo y cada prenda es una superficie limpia, con su bajo, su escote y su abertura dibujados como curvas. Lo que va encima lanza los rayos sobre lo de debajo (`bvh_rejilla`).
+- **Telas pintadas en metros** (`Lienzo`): cada punto de la imagen sabe en qué sitio de la prenda cae; costuras, bolsillos, grecas y emblemas se dibujan donde están en la lámina. Los rotos, flecos y bajos deshilachados los corta el alfa de la imagen (MASK), y las imágenes van en WebP dentro del glb.
+- **Cara**: `lamina=True` en su ficha de `PERSONAS`; `faceX` da el ancho de la cara por alturas, y los labios se dibujan sobre la línea real de la boca (`lipZ`). `pintar`, si su guion lo tiene, pinta sobre la piel (Doménica: cara, antebrazos y manos).
+- **Lección**: si un punto de la malla queda sin peso, Blender añade el hueso `neutral_bone` y el juego descarta el modelo sin avisar. El constructor ahora falla («puntos sin peso») y lo vigila `src/adapters/three/persona-modelo.test.ts`.
+- **Lección**: la tela que toca el hombro lleva los mismos pesos que la piel (también los del hombro); si no, la piel asoma al mover los brazos. Mirar siempre andando, corriendo y con los brazos en alto en `?personas`.
+- Las opciones viejas (`waistcoat`, `strips`, `hairShell`…) siguen para los demás personajes.

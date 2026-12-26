@@ -103,7 +103,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   };
   const hud = new GuerraHud(document.body, mando);
 
-  // ── The finger on the field: a tap chooses or sends, a drag draws a box round one's people, two zoom ──
+  // ── The finger on the field: a tap chooses or sends, a drag draws a box round one's people ──
   const rayo = new THREE.Raycaster();
   const suelo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const punto = (cx: number, cy: number): THREE.Vector3 | undefined => {
@@ -141,12 +141,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   recuadro.hidden = true;
   document.body.appendChild(recuadro);
   const dedos = new Map<number, { x: number; y: number; x0: number; y0: number }>();
-  let pellizco = 0;
   let varios = false;
-  const abierto = () => {
-    const [a, b] = [...dedos.values()];
-    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
-  };
   const lienzo = renderer.domElement;
   const alza = (e: PointerEvent, cancela: boolean): void => {
     const d = dedos.get(e.pointerId);
@@ -169,18 +164,15 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   lienzo.addEventListener("pointerdown", (e) => {
     lienzo.setPointerCapture(e.pointerId);
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
-    if (dedos.size === 2) (varios = true), (pellizco = abierto()), (recuadro.hidden = true);
+    if (dedos.size === 2) (varios = true), (recuadro.hidden = true);
   });
+  // The finger draws the box that chooses people; it never moves the camera (reglas.md §5.7: that is the stick).
   lienzo.addEventListener("pointermove", (e) => {
     const d = dedos.get(e.pointerId);
     if (!d) return;
     d.x = e.clientX;
     d.y = e.clientY;
-    if (varios) {
-      const a = abierto();
-      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, (mira.alto * pellizco) / a));
-      pellizco = a;
-    } else if (!obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
+    if (!varios && !obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
       recuadro.hidden = false;
       Object.assign(recuadro.style, { left: `${Math.min(d.x, d.x0)}px`, top: `${Math.min(d.y, d.y0)}px`, width: `${Math.abs(d.x - d.x0)}px`, height: `${Math.abs(d.y - d.y0)}px` });
     }
@@ -263,7 +255,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     removeEventListener("resize", tamano);
     removeEventListener("keydown", tecla);
     removeEventListener("keyup", tecla);
-    hud.el.remove();
+    hud.cierra();
     recuadro.remove();
     lienzo.remove();
     vista.escena.traverse((o) => (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).dispose());

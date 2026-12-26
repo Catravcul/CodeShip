@@ -60,7 +60,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
-- [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
+- [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).
@@ -87,7 +87,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 - [x] SM9. Las salas de SAB-002 parpadeaban. No era el paso de 16 bits (son 0,3 mm por sala): eran los troncos cortados en astillas a ras del suelo. Desde 2026-12-26 se cortan limpios; medido con cinco vistas por sala, queda bajo 200 píxeles de 960 000 (`docs/edificios-arbol/sab002-revision.md`, punto 13).
-- [ ] SM10. SAB-006, a la espera de la revisión de Berón: las copas y las raíces siguen más sencillas que en la lámina; en las salas, puertas donde la lámina dibuja muebles y más suelo vacío por el ensanche ([sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 37 y salas 31).
+- [x] SM10. SAB-006, terminado (2026-12-26). Lo que difiere es porque las láminas se contradicen o porque 24 muebles cerrarían el paso: [sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 39 y salas 32.
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
@@ -934,27 +934,17 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Registrar el dragón de hielo en `fauna/application/guardias.ts` (censo y emblema que juegue con él).
 - [ ] Decidir con Berón si los pisos de cristal pasan también al santuario 1 y al 3 (código ya compartido en `compartimentos/domain/pisos-cristal.ts`).
 
-## Personajes realistas en Blender: Kushal, Nevaeh y Doménica (pausa 2026-12-26)
+## Personajes realistas en Blender: Kushal, Nevaeh y Doménica (rehechos el 2026-12-26)
 
-Bucle por secciones sin tope de vueltas, pedido por Berón: comparar cara, torso y piernas con la lámina de diseño, apuntar todas las diferencias y corregir. Publicadas en `integracion` las vueltas 1 a 52. El bucle sigue en otra sesión.
+Publicados en `integracion`: la ropa, el pelo y el calzado de los tres, hechos de nuevo desde su lámina. Cómo están hechos:
+[catalogo-personajes.md](design/catalogo-personajes.md), «Rehechos desde su lámina»; cómo construir y comparar:
+[`tools/blender/revision/`](../tools/blender/revision/README.md). Láminas: fuera del repo, en
+`Documents/Cold Sanctuary/hojas-personajes/ref/` del PC de Berón.
 
-- Constructor: `tools/blender/persona_realista.py` (entradas `"kushal"`, `"nevaeh"`, `"domenica"` en `PERSONAS`). Rama `personajes-blender`, igual que `integracion` en esta fecha.
-- Guiones de revisión: [`tools/blender/revision/`](../tools/blender/revision/README.md). La copia de `goa.sh` del repo está adaptada (pide `SP`) y no se ha probado con una construcción.
-- Historial de cada vuelta y de cada opción nueva: [catalogo-personajes.md](design/catalogo-personajes.md), apartado «Bucles por secciones sin tope».
-- Láminas de diseño: fuera del repo, en `Documents/Cold Sanctuary/hojas-personajes/ref/` del PC de Berón.
-- Modelos publicados: `public/modelos/personas/{kushal,nevaeh,domenica}.glb`.
-- **Vuelta 53 sin probar**, en la rama `personajes-vuelta53` (un commit sobre `personajes-blender`, solo el constructor): `waistcoat.armCut=True` (corta la tela por la línea de la sisa antes de borrar, para un borde limpio; puesto en Nevaeh) y `waistcoat.fray=0.034` (bajo en jirones; puesto en Kushal). Construir los dos, mirar frente y espalda, y fusionar solo si mejora.
+Lo que todavía se aparta de la lámina, por lo que más se nota:
 
-Hecho en las vueltas 50 a 52:
-
-- [x] **Doménica**: paños delanteros estrechos, granate y azul oscuro, con dibujo tejido (vuelta 50).
-- [x] **Doménica**: botas envueltas en cuatro vendas de tela por pierna (vuelta 51; opción `reach` en las vendas `fit`).
-- [x] **Nevaeh**: colas del fajín drapeadas y borlas más grandes (vuelta 52; opción `strips[].drape`). De frente se nota poco.
-
-Diferencias que quedan, por lo que más se nota:
-
-- [ ] **Doménica**: el poncho por delante cae como dos tiras; en la lámina cubre los hombros como una capa corta. Pendientes grandes de disco poco visibles. Marcas blancas pintadas en los brazos sin hacer.
-- [ ] **Nevaeh**: las colas del fajín siguen siendo tres tiras; en la lámina es una sola tela ancha que cae por la cadera izquierda y por detrás. Falta el adorno dorado en lo alto de la bota. Pico de la puntera hacia los cordones.
-- [ ] **Nevaeh**: bordes de la sisa del chaleco con picos por detrás (vuelta 53, sin probar). La cintura sigue menos marcada que en la lámina (`waistIn=0.18, hipsOut=0.14`; subir de poco en poco y mirar que la blusa no asome).
-- [ ] **Kushal**: bajo del chaleco sin deshilachar (vuelta 53, sin probar). Línea fina de la melena junto a la sien (`hairShell`, tope `top - 0.004`). Dedos finos. Las zapatillas de caña alta quedan tapadas por el pantalón.
-- [ ] **Los tres**: los modelos publicados no se han abierto en el visor del sitio; solo se han revisado en renders de Blender.
+- [ ] **Los tres**: las caras son realistas (la base de Blender) y las láminas de Kushal y Nevaeh son dibujos: ojos más grandes, nariz más fina y mentón más en punta. La pose es la neutra del juego.
+- [ ] **Nevaeh**: la sonrisa casi no se ve; el fajín cae en cuatro colas y en la lámina la de la cadera derecha es una sola tela ancha que vuela.
+- [ ] **Kushal**: brazos y cuello algo más anchos que en la lámina; el emblema de la espalda es más simple.
+- [ ] **Doménica**: en la lámina asoman más capas estampadas y colgantes en la cadera, y el poncho deja abierto el hombro izquierdo; aquí cubre los dos por igual.
+- [ ] **Doménica** pesa 6,8 MB (Kushal 4,5; Nevaeh 3,8): lo que más ocupa es la melena y la falda.

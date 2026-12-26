@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ESCENARIOS } from "../data/escenarios";
 import { LEY_ESCENARIOS } from "../data/ley-santuarios";
-import { FALTA, falta, informe, nuevasFaltas, type LeyEscenario } from "./ley-santuarios";
+import { FALTA, falta, informe, nuevasFaltas, resumenLey, type LeyEscenario } from "./ley-santuarios";
 
 const completo: LeyEscenario = {
   escenario: "x", santuario: 1, guardian: "dragón", catastrofe: "tormenta", jefeFinal: "jefe",
@@ -15,6 +15,11 @@ describe("la ley de los santuarios (Berón 2026-12-26)", () => {
     expect(falta({ ...completo, guardian: undefined, maestros: [{ especie: "a", id: "ma" }] })).toEqual([FALTA.guardian, FALTA.maestro("b")]);
     expect(falta({ ...completo, especies: undefined })).toEqual([FALTA.especies]);
     expect(informe([completo])).toBe("x (S1): cumple la ley");
+  });
+  it("se cuenta en dos líneas en el mapa de santuarios: lo que tiene y lo que le falta", () => {
+    expect(resumenLey(completo)).toEqual(["✓ Cumple la ley de los santuarios.", "✓ Tiene: guardián, catástrofe en los límites, insignia, jefe final, un maestro por especie."]);
+    expect(resumenLey({ ...completo, jefeFinal: undefined, maestros: [{ especie: "a", id: "ma" }] })[0]).toBe("○ Le falta: jefe final, maestros de 1 especie.");
+    expect(resumenLey({ ...completo, especies: undefined, maestros: [] })[0]).toBe("○ Le falta: sus maestros, uno por especie.");
   });
   it("cada escenario de la ley existe y cada insignia dice cómo la explotan los humanos", () => {
     for (const e of LEY_ESCENARIOS) {

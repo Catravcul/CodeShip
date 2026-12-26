@@ -29,9 +29,9 @@ button.gu-aviso { min-height: 44px; }
 .gu-pista span { padding: 8px 12px; background: var(--panel); border-radius: 18px; font-size: 13px; }
 .gu-pista button { min-height: 44px; padding: 0 14px; background: #7c2f24; border: 1px solid #ff9a88; border-radius: 22px; }
 
-.gu-palanca { position: absolute; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: 112px; height: 112px; display: grid; place-items: center; pointer-events: auto; touch-action: none; background: #0c141066; border: 2px solid #ffffff55; border-radius: 50%; }
-.gu-palanca i { width: 48px; height: 48px; background: #f3eddab8; border-radius: 50%; }
-.gu-zoom { position: absolute; left: 138px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.vstick.gu-palanca { display: block; z-index: auto; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); background: #0c141066; border: 2px solid #ffffff55; pointer-events: auto; }
+.vstick.gu-palanca .knob { background: #f3eddab8; }
+.gu-zoom { position: absolute; left: 146px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
 .gu-zoom button { width: 48px; height: 48px; font-size: 22px; background: var(--panel); border: 1px solid var(--linea); border-radius: 50%; touch-action: none; }
 .gu-acciones { position: absolute; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
 .gu-acciones button { width: 76px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 24px; background: var(--panel); border: 2px solid var(--oro); border-radius: 50%; }

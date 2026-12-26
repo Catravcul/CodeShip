@@ -15,6 +15,7 @@
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
 // docs/screenshots/s3b-<sitio>-movil.png.
+import { entrarEscenario } from "./lib.mjs";
 import { mkdirSync } from "node:fs";
 import { lookAt, tilt, walkTo } from "./s3-detalle.mjs";
 
@@ -88,8 +89,7 @@ const around = (p, r, life = "life") =>
 
 export async function s3Bioma(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="reino"]', "Escenario: el reino de las nubes");
-  await j.tap('.start-screen .mw-go[data-go="reino"]', "Entrar: el reino de las nubes");
+  await entrarEscenario(j.page, "reino"); // Entrar: el reino de las nubes (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

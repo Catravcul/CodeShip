@@ -127,10 +127,11 @@ const selector = (p) =>
     return { open: !!el?.checkVisibility(), formas: [...(el?.querySelectorAll('[data-hz="opcion"]') ?? [])].map((b) => b.dataset.v), ahora: el?.querySelector(".hz-op.on")?.dataset.v ?? "" };
   });
 
+import { entrarEscenario } from "./lib.mjs";
+
 export async function hechizos(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="reino"]', "Escenario: el reino de las nubes");
-  await j.tap('.start-screen .mw-go[data-go="reino"]', "Entrar: el reino de las nubes");
+  await entrarEscenario(j.page, "reino"); // Entrar: el reino de las nubes (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

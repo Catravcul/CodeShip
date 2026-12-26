@@ -13,6 +13,7 @@
 // and, from the take-off apron, the clouds of the floors round the summit. In each she walks a few
 // steps with «Moverse» and looks with «Mirar»: the capture must look full.
 // Captures in docs/screenshots/s3d-<área>-movil.png.
+import { entrarEscenario } from "./lib.mjs";
 import { mkdirSync } from "node:fs";
 
 async function capture(j, label, title) {
@@ -165,8 +166,7 @@ const SHOTS = [
 
 export async function s3Detalle(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="reino"]', "Escenario: el reino de las nubes");
-  await j.tap('.start-screen .mw-go[data-go="reino"]', "Entrar: el reino de las nubes");
+  await entrarEscenario(j.page, "reino"); // Entrar: el reino de las nubes (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

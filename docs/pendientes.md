@@ -159,7 +159,9 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S3f. **Gohageneis** (segunda versión, 2026-12-21, con fotos nuevas): rizos cortos con degradado, barba corta, camisa blanca, pantalón y zapatos negros; espera las correcciones de Berón.
 - [ ] S3g. **Goluis** (segunda versión, 2026-12-21, con fotos nuevas): cara más llena, sonrisa suave, bigote fino, perilla, degradado y polo claro; faltan los tatuajes; espera las correcciones de Berón.
 - [ ] S3. Los demás con foto: Irosene, Ivelyna,
-  Josedrilo, Julian, Lale, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
+  Julian, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
+- [x] S3h. **Josedrilo y Lale**: rehechos desde sus láminas (2026-12-26). Queda, si Berón lo pide: puntas del pelo de
+  Josedrilo más onduladas y flequillo de Lale más suelto.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.
 - [ ] S6a. **Uniformes desde las láminas PER-001.x** (2026-12-21, `tools/blender/uniformes.py`, `uniforme-modelo.ts`):

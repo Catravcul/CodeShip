@@ -517,19 +517,23 @@ def cadera(P, T, bv, B, r, mas=1.0):
     for capa, (f, n_, e, w) in enumerate(((.010, 40, .85, .044), (.018, 40, 1.0, .034), (.026, 30, .75, .026))):
         for i in range(n_):
             t = -math.pi + 2 * math.pi * (i + r.random() * .7) / n_
-            l = float(largo(t)) * e * r.uniform(.78, 1.12) * (mas if abs(t) > .9 else 1)
+            # (freed: open over the thighs, as her sheet, and longer from the sides round the back, down to the shins)
+            l = float(largo(t)) * e * r.uniform(.78, 1.12)
+            if mas > 1:                                                # (no step at the hip's side, and none below the shins)
+                corto = 1 - .2 * float(ss(.2, .4, abs(t)))
+                l = min(l * (corto + (mas * (1 + .15 * float(ss(1.6, 2.6, abs(t)))) - corto) * float(ss(1.0, 1.5, abs(t)))), .72)
             c, d = baja(t, l, f, .006 + .018 * r.random() + .024 * float(ss(1.5, 2.3, abs(t))) + (mas - 1) * .20 * float(ss(.7, 1.5, abs(t))) * r.uniform(.3, 1))
             q = W.tira(c, w * r.uniform(.8, 1.2), d, (PIEL[0], PIEL[1]) if r.random() < .8 else (0x15131a, 0x3a333b), r, 14)
             P.pon(q, sigue(q[0]))
     for i in range(56):                                                # feathers over it, more at the sides and behind
-        t = r.uniform(.9, math.pi) * r.choice(SX)
+        t = r.uniform(.9 if mas == 1 else 1.35, math.pi) * r.choice(SX)   # (freed, none over the bare thighs)
         z = r.uniform(.62, .93)
         c, d = baja(t, .95 - z, .026, .015 + .022 * float(ss(1.5, 2.3, abs(t))))
         p = c[-1]
         q = W.pluma(p, p + d * .008 + (0, 0, -r.uniform(.09, .16)), d, r.uniform(.012, .019), r, .06, .10, .25)
         P.pon(q, sigue(q[0]))
     if mas > 1:                                                        # freed: long quills of bone hang in front
-        for t in np.linspace(-.62, .62, 11):
+        for t in np.linspace(-.40, .40, 9):
             p, d = en(t, .944, .024)
             q = W.llevar(B.pua, p, hacia((0, 0, -1) + d * .12, d), r.uniform(.12, .30))
             P.pon(q, sigue(q[0]))

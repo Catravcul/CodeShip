@@ -775,5 +775,7 @@ tope. La lámina no está en el repo.
 - **Vuelta 6:** las astas salen lejos hacia los lados antes de subir (abren más del doble que sus hombros, como en la
   lámina; antes subían casi rectas), el cráneo es más oscuro y lleva grietas (`grietas` en `mascara`) y la piel es más
   oscura.
-- **Pendiente de las vueltas:** más hueso claro en torso y brazos, los muslos más a la vista por delante, la melena
-  menos lisa por delante, los brazos tan largos como los dibuja la lámina (el esqueleto del juego manda).
+- **Vuelta 7:** la falda se abre sobre los muslos (tiras cortas por delante, menos púas) y baja hasta las espinillas
+  de los costados hacia atrás (`cadera` con `mas`), como en la lámina.
+- **Pendiente de las vueltas:** más hueso claro en torso y brazos, la melena menos lisa por delante, los brazos tan
+  largos como los dibuja la lámina (el esqueleto del juego manda).

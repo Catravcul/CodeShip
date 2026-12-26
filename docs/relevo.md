@@ -59,3 +59,37 @@ y relee el contexto, así que repartir ahorra tiempo, no tokens. Los comandos ex
    `git branch -D <rama>` (ver el porqué en [agentes.md](agentes.md)).
 
 Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al PR del otro.
+
+## Relevo 2026-12-26 21:30 — Los dos Wendigos del Polo, bucle contra sus láminas
+
+- **Rama / worktree:** `claude/project-thread-ahjsqd` (se reinicia desde `integracion` tras cada PR; fusionados 420,
+  422, 424 y 427 a 434, y el de esta vuelta).
+- **Pedido de Berón:** «recuerda que debes realizar bucles sin limite de iteración para dejarlos completamente
+  iguales»; en cada santuario, dos jefes finales, hombre y mujer; la forma «humana-desatada» de ella no se hace.
+- **Hecho:** las cuatro formas en el juego y en el Polo con sus espíritus y su postura
+  ([jefes-finales.md](design/jefes-finales.md) «En el Polo»). Vueltas: hombre humano 8, hombre liberado 7, mujer humana
+  6, mujer liberada 7; qué hizo cada una, en [catalogo-personajes.md](design/catalogo-personajes.md).
+- **Pendiente** (diferencias que aún se ven, por forma, lo más visible primero):
+  1. Hombre liberado: de frente la lámina lo dibuja erguido y en el juego siempre anda encorvado o vuela (haría falta
+     una postura de reposo en `wendigo.ts`); sus placas son menos y más lisas que las de la lámina; runas azules en el
+     tendón; el modelo ligero de las guerras (`HEROES` en `macrocosmos/data/ejercito.ts` aún dice 3 m).
+  2. Mujer liberada: más hueso claro en torso y brazos; brazos y garras tan largos como en la lámina (el esqueleto de
+     las personas manda); la melena menos lisa por delante.
+  3. Mujer humana: proporciones (piernas más largas, cabeza menor: el esqueleto manda); piernas a la vista entre las
+     tiras por detrás.
+  4. Hombre humano: sombra de ojos; placas de la cadera más grandes; la falda cuelga solo de la cadera.
+  5. En el Polo los jefes no se liberan ante un animal (FaunaPolo no da `amenaza`).
+- **Decisiones de Berón:** sin contestar, la altura de ella (1,80 m humana; 2,75 m a la coronilla liberada: son
+  estimaciones mías sobre la lámina). El coordinador eligió, y es fácil de cambiar, que él vaya liberado al volar con el
+  grimorio y en el duelo de jefe final, y de hombre en las guerras.
+- **Cómo seguir:** `python3 tools/blender/lamina_wendigo.py <bundle.blend> salida.glb`,
+  `lamina_wendigo_ella.py <bundle.blend> salida.glb [libre]`, `wendigo_liberado.py salida.glb|salida.blend`, y
+  `aligerar_glb.py` a `public/modelos/…`. Pruebas: `npx vitest run src/adapters/three/persona-modelo.test.ts
+  src/adapters/three/jefes-modelos.test.ts src/modules/sanctuary-one/domain/wendigo.test.ts`. En vivo:
+  `?personas=Wendigo`, `Wendigo mujer`, `Wendigo mujer libre`, y el Polo (`codeshipPropia.ir('jefe:wendigo-mujer')`,
+  `ir('guardian')`). Los guiones de render y de comparación con la lámina y los recortes de las láminas no van al
+  repositorio: están en los archivos del proyecto, carpeta `wendigos-herramientas`.
+- **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para las vistas en vivo).
+- **Ojo:** la cola de la bestia no puede colgar a plomo tras las patas (su vaivén la cruza con la espinilla): sus
+  números salen de la cuenta de la zancada. Si cambian astas o postura de la bestia, medir otra vez `ALTO_ESCULPIDO`.
+  Lo que cuelga solo de la espinilla no debe acercarse al gozne de la rodilla más que el grueso del muslo.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INTERIORES, SALAS_A_LA_VEZ, enLocal, enPlano, enTramo, type InteriorEdificio } from "./interior-edificio";
-import { SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, sueloSala } from "./salas-interiores";
+import { SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, sueloSala, techoSala } from "./salas-interiores";
 
 const TODOS = Object.values(INTERIORES);
 /** Everywhere she walks from the way in, a short step at a time (longer in the Matriz's wide halls), a little clear round her. */
@@ -98,13 +98,41 @@ describe("el interior de cada edificio: sus salas unidas por pasillos", () => {
     }
   });
 
+  it("si la deja el Mapa en una sala que tarda en llegar, anda por ella, con las puertas cerradas", () => {
+    for (const e of TODOS)
+      for (const s of e.salas) {
+        const l = e.llegada(s.sala.id)!;
+        const pisa = (x: number, y: number): boolean => e.suelo(x, y, 0, () => false) !== undefined;
+        expect(pisa(l.x, l.y), s.sala.id).toBe(true);
+        expect([0, 1, 2, 3].filter((k) => pisa(l.x + 0.4 * Math.cos((k * Math.PI) / 2), l.y + 0.4 * Math.sin((k * Math.PI) / 2))).length, s.sala.id).toBeGreaterThan(1);
+        for (const h of s.huecos) {
+          const p = enPlano(s, { x: h.desde.x + h.dir.x * h.muro, y: h.desde.y + h.dir.y * h.muro });
+          expect(pisa(p.x, p.y), s.sala.id).toBe(false);
+        }
+      }
+  });
+
+  it("volando en un pasillo o en una puerta, hasta su techo, sigue teniendo el suelo debajo: puede bajar y seguir", () => {
+    const COLGADA = 1.9; // Paseo: her eyes, 1.6 m up, stop 0.3 m under the ceiling
+    for (const e of TODOS)
+      for (const t of e.tramos)
+        for (let i = 1; i < t.eje.length; i++)
+          for (let k = 0; k <= 1; k += 0.1) {
+            const [a, b] = [t.eje[i - 1]!, t.eje[i]!];
+            const p = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+            expect(e.suelo(p.x, p.y, e.techo(p.x, p.y) - COLGADA), `${e.id} ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`).toBeDefined();
+          }
+  });
+
   it("la cámara no sale de los muros ni pasa el techo, en las salas y en los pasillos", () => {
     for (const e of TODOS)
       for (const p of [...e.tramos.flatMap((t) => t.eje), ...e.salas.map((s) => enPlano(s, s.sala.llegada))])
         for (let k = 0; k < 8; k++) {
           const a = (k * Math.PI) / 4;
           const c = e.camara({ ...p, z: 1.6 }, { x: p.x + Math.cos(a) * 5, y: p.y + Math.sin(a) * 5, z: 3.4 });
-          expect(c.z, e.id).toBeLessThanOrEqual(e.techo(c.x, c.y));
+          const en = e.en(c.x, c.y); // (over a doorway, still under its room's ceiling)
+          const q = en && enLocal(en, c.x, c.y);
+          expect(c.z, e.id).toBeLessThanOrEqual(Math.max(e.techo(c.x, c.y), q ? techoSala(en.sala, q.x, q.y) : 0));
           expect(e.salas.some((s) => { const q = enLocal(s, c.x, c.y); return Math.hypot(q.x, q.y) < s.fuera; }) || e.tramos.some((t) => enTramo(t, c.x, c.y, 0.1)), e.id).toBe(true);
         }
   });

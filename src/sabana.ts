@@ -699,7 +699,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     },
     linea: () =>
       dentro
-        ? `${dentro.sala.sala.edificio} · ${dentro.en.en(paseo.x, -paseo.z)?.sala.nombre ?? (dentro.en.vestibulo ? "la galería" : "un pasillo")}${interior.cargada ? "" : " · cargando…"} · ${hhmm(hora)}`
+        ? `${dentro.sala.sala.edificio} · ${dentro.en.en(paseo.x, -paseo.z)?.sala.nombre ?? (dentro.en.vestibulo ? "la galería" : "un pasillo")}${interior.cargada && interior.abierta(dentro.sala.sala.id) ? "" : " · cargando…"} · ${hhmm(hora)}`
         : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS.filter((q) => q.id.startsWith("edificio:")),

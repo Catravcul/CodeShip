@@ -49,6 +49,8 @@ export interface ExtremoTramo {
   readonly hueco: Hueco;
 }
 
+/** With her feet over this, m, she does not pass through a doorway: the wall above it is in the way. */
+const BAJO_DINTEL = 2.5;
 /** Half the width walked through a door and along a corridor: three abreast (docs/design/reglas.md §2.15), m. */
 export const MEDIO_PASILLO = 1.1;
 export const ALTO_PASILLO = 3;
@@ -143,7 +145,7 @@ export class InteriorEdificio {
 
   /**
    * Her floor with her feet at `pies`, or undefined where something stops her. abierta: whether a room is on; one that
-   * is not has its doors closed.
+   * is not has its doors closed (she walks inside it all the same, if the Mapa left her there).
    */
   suelo(x: number, y: number, pies = 0, abierta: (id: string) => boolean = () => true): number | undefined {
     for (const s of this.salas) {
@@ -151,25 +153,32 @@ export class InteriorEdificio {
       const p = enLocal(s, x, y);
       for (const h of s.huecos) {
         const [dx, dy] = [p.x - h.desde.x, p.y - h.desde.y];
-        if (dx * h.dir.x + dy * h.dir.y < h.muro + ANTE_PUERTA && Math.abs(dx * h.dir.y - dy * h.dir.x) < 2) return undefined;
+        const d = dx * h.dir.x + dy * h.dir.y;
+        if (d > h.muro - 0.4 && d < h.muro + ANTE_PUERTA && Math.abs(dx * h.dir.y - dy * h.dir.x) < 2) return undefined;
       }
     }
-    if (pies < 1.2 && this.tramos.some((t) => enTramo(t, x, y))) return 0;
+    const pasillo = pies < BAJO_DINTEL && this.tramos.some((t) => enTramo(t, x, y));
+    if (pasillo && pies < 1.2) return 0;
     for (const s of this.salas) {
-      if (Math.hypot(x - s.x, y - s.y) > s.fuera || !abierta(s.sala.id)) continue;
+      if (Math.hypot(x - s.x, y - s.y) > s.fuera) continue;
       const p = enLocal(s, x, y);
       const h = sueloSala(s.sala, p.x, p.y, pies);
       if (h !== undefined) return h;
     }
-    return undefined;
+    // (flying in a corridor, its floor is still under her)
+    return pasillo ? 0 : undefined;
   }
 
-  /** The ceiling over a point: its room's or its corridor's, the higher where both reach. */
+  /** The ceiling over a point: its room's or its corridor's, the higher where both reach; in a doorway, where only the corridor has a floor, the corridor's. */
   techo(x: number, y: number): number {
     let t = 0;
-    for (const s of this.salas) if (this.dentroDe(s, x, y)) t = Math.max(t, this.techoDe(s, x, y));
+    for (const s of this.salas) if (this.dentroDe(s, x, y) && !this.enElUmbral(s, x, y)) t = Math.max(t, this.techoDe(s, x, y));
     for (const q of this.tramos) if (enTramo(q, x, y, 0.05)) t = Math.max(t, q.alto);
     return t || ALTO_PASILLO;
+  }
+  private enElUmbral(s: SalaEnPlano, x: number, y: number): boolean {
+    const p = enLocal(s, x, y);
+    return sueloSala(s.sala, p.x, p.y, 0) === undefined && this.tramos.some((q) => enTramo(q, x, y));
   }
   private techoDe(s: SalaEnPlano, x: number, y: number): number {
     const p = enLocal(s, x, y);

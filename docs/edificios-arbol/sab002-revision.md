@@ -59,6 +59,16 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
   del árbol izquierdo (lo vigila `edificios.test.ts`), y la puerta del catálogo es la misma que la de la sabana
   (`PUERTA_PLANO_SAB002`).
 
+- **Avisos del revisor (fusión de las salas con actividades).**
+  - `sab002.py choques` no ve el choque para el que se hizo: mira de 5,8 a 7 m sobre la recepción y `exportar` solo
+    comprueba la senda `entrada`, no `espiral`, que pasa a 2,7–2,9 m. El mini Comandante (radio 9,6 m, ramas hasta 2,2 m)
+    llega a 7,4 m del centro, y la espiral va de 5,2 a 8,2 m hacia −100°: si sus ramas cruzan el borde de la rampa, la
+    guarda da 0. Mirar desde la rampa (unos 2,7 m) hasta la cabeza (unos 4,9 m), sin contar la malla del propio Comandante,
+    o añadir `espiral` a las sendas que se comprueban junto a `MINI`.
+  - El pie nuevo de la rampa (`entrada` pts[0] = (−17,46, 0,03), alargada por la tangente `_ini - _tan * 3.0`) queda a
+    9,76 m del tronco izquierdo (−23, −8), dentro de su campana de raíces de 10,5 m. En el plano se anda (no la bloquea),
+    pero puede arrancar entre raíces o piedras: acortar o girar ese tramo y vigilarlo con una prueba como la del patio.
+
 ## Reproducir
 
 ```sh

@@ -1,4 +1,4 @@
-# quant.py <in.glb> <out.glb>   lossless-looking size cut without any decoder: normals int8, uvs uint16, weights uint8
+# quant.py <in.glb> <out.glb>   lossless-looking size cut without any decoder: normals int8, uvs uint16, weights and colours uint8
 # (KHR_mesh_quantization, which three.js GLTFLoader reads natively). Positions, indices, images and morph targets stay.
 import json, struct, sys
 import numpy as np
@@ -39,6 +39,8 @@ for ai, a in enumerate(j["accessors"]):
         order = np.argsort(-(x * 255 - q), 1)
         for c in range(4): q[np.arange(len(q)), order[:, c]] += (rem > c)
         x = q.astype(np.uint8); a["componentType"], a["normalized"] = 5121, True
+    elif a["componentType"] == 5123 and r.startswith("COLOR") and a["type"] == "VEC4" and a.get("normalized"):
+        x = np.round(x / 257).astype(np.uint8); a["componentType"] = 5121; a.pop("min", None); a.pop("max", None)
     elif a["componentType"] == 5123 and r.startswith("JOINTS") and x.max() < 256:
         x = x.astype(np.uint8); a["componentType"] = 5121
     a["bufferView"] = put(x.tobytes(), **kw); a.pop("byteOffset", None)

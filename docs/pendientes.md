@@ -163,7 +163,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S3. Los demás con foto: Irosene, Ivelyna,
   Julian, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [x] S3h. **Josedrilo y Lale**: rehechos desde sus láminas (2026-12-26). Los revisa Berón en la
-  web de pruebas. Caras y cintura corregidas con sus notas (perfil, sonrisas). Lo que no se iguala y su
+  web de pruebas. Caras y cintura corregidas con sus notas (perfil, sonrisas). Pelo rehecho con mechones finos. Lo que no se iguala y su
   motivo está en ese mismo apartado del catálogo.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.

@@ -148,12 +148,8 @@ export function cargarPartes(url: string): Promise<Cargado> {
         if (!sk.isSkinnedMesh) return;
         const huesos = sk.skeleton.bones.map((b) => b.name as JointId);
         for (const h of huesos) if (!(JOINTS as readonly string[]).includes(h)) throw new Error(`${url}: hueso desconocido ${h}`);
-        // Cloth, hair and petals are open shells: both sides drawn.
-        const mats = (Array.isArray(sk.material) ? sk.material : [sk.material]).map((m) => {
-          m.side = THREE.DoubleSide;
-          return m;
-        });
-        partes.push({ nombre: sk.name, geometry: sk.geometry, material: mats.length === 1 ? mats[0]! : mats, huesos });
+        // Each material's `doubleSided` in the glb is kept: cloth, hair and petals are open shells, a skin may not be.
+        partes.push({ nombre: sk.name, geometry: sk.geometry, material: sk.material, huesos });
       });
       if (!partes.length) throw new Error(`${url} no trae malla con esqueleto`);
       return partes;

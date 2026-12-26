@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Josedrilo y Lale, pelo nuevo**: mechones finos terminados en punta que siguen el peinado de sus láminas, ojos sin rabillo marcado y piel sin puntos oscuros; la chaqueta de Lale dice CAST LOVE, el nombre nuevo del juego (`docs/design/catalogo-personajes.md`).
 - **Los menús, con los diseños de Berón**: El Mundo, Simulación, Historia, Guerras y los tres catálogos comparten marco, letra y colores, con diseño de móvil y de escritorio; Guerras dibuja la isla de los santuarios elegidos y los catálogos tienen ficha, buscador y miniaturas. Las ilustraciones son recortes provisionales (`docs/design/portada.md`).
 - **Nevaeh y Doménica, séptima ronda**: el moño de Nevaeh es más suelto, de bucles finos y desiguales; las botas de Doménica llevan más tiras de cuero cruzadas, de varios tonos, y la correa con hebilla del empeine (`docs/design/catalogo-personajes.md`).
 - **Kushal y Nevaeh, sexta ronda**: el párpado que resalta es el alto, como en sus láminas, y bajo el ojo la piel queda lisa. Kushal entorna los ojos y mira hacia abajo; Nevaeh tiene más frente y el iris más pequeño (`docs/design/catalogo-personajes.md`).

@@ -4,6 +4,15 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## PT. La portada principal y el foco de los mapas (Berón 2026-12-26, [design/portada.md](design/portada.md))
+
+- [x] Portada con Simulación, Historia, Guerras y catálogos; santuarios con carrusel de elementos; foco compartido en el mapa mundi y en la fauna de la sabana; partidas en Historia
+- [ ] Perfiles, copia en Drive u OneDrive e importar o exportar partidas (de la plantilla `tools/civilizacion`): no hechos
+- [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
+- [ ] La vista de la guerra (macrocosmos, fase 2): «Crear sala» de Guerras sigue con candado
+- [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
+- [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
+
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
 
 Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C10: lo de abajo no las presupone.

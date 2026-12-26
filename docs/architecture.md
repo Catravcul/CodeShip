@@ -24,7 +24,9 @@ dominio importe adaptadores.
 
 ## Entradas
 
-`index.html` → `src/boot.ts`: pantalla de inicio (`ui/start-screen.ts`, niveles en `modules/levels/data/levels.ts`) y,
+`index.html` → `src/boot.ts`: portada principal (`ui/portada.ts`, que lleva a Simulación `ui/start-screen.ts`, Historia
+`ui/historia.ts` y Guerras `ui/guerras.ts`; [design/portada.md](design/portada.md); niveles en `modules/levels/data/levels.ts`
+y elementos en `modules/levels/data/elementos.ts`) y,
 al elegir, carga dinámica de un juego:
 
 | Nivel | Archivo | Qué |

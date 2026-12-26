@@ -60,7 +60,7 @@ export function turnBy(v: MapView, dx: number, dy: number, l: MapLimits): void {
   v.elevation = clampElevation(v.elevation + dy * l.turnPerPx, l);
 }
 
-export const clampElevation = (e: number, l: MapLimits) => Math.max(l.minElevation, Math.min(Math.PI / 2, e));
+export const clampElevation = (e: number, l: Pick<MapLimits, "minElevation">) => Math.max(l.minElevation, Math.min(Math.PI / 2, e));
 export const clampZoom = (z: number, l: MapLimits) => Math.max(l.minZoom, Math.min(l.maxZoom, z));
 
 /** The nearest of `pts` to (x, y) within `radius` px, if any. */
@@ -125,3 +125,16 @@ export class MapSelection {
     return { ok: true, id: c.id };
   }
 }
+
+/**
+ * The turn that brings the direction `u` (from the map's centre) in front of the eye, so its point is drawn in the
+ * middle of the canvas (orbitProjector is orthographic): the shared focus of the world map and of the «Fauna» globe
+ * (map-focus.ts, Berón 2026-12-26). The elevation stays within the window's limits.
+ */
+export function vistaHacia(u: MapVec, l: Pick<MapLimits, "minElevation">): { yaw: number; elevation: number } {
+  const n = Math.hypot(u.x, u.y, u.z) || 1;
+  return { yaw: Math.atan2(u.x / n, u.z / n), elevation: clampElevation(Math.asin(Math.max(-1, Math.min(1, u.y / n))), l) };
+}
+
+/** The shortest turn from yaw `a` to yaw `b` (radians, in −π…π). */
+export const giroCorto = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));

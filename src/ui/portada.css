@@ -1,0 +1,120 @@
+/* The main cover and its pages (portada.ts, historia.ts, guerras.ts; Berón 2026-12-26, after his template
+   tools/civilizacion/): forest and gold, a serif title; phone first (390 × 664), every target 44 px or more. */
+.pg-pagina { --bosque: #101a16; --hoja: #95a879; --oro: #d7b76b; --oro-claro: #f0d99a; --papel: #eee8d7; --gris: #a7ad9c; --linea: #ffffff1b; --panel: #151f1aee;
+  position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; color: var(--papel); background: var(--bosque); font-family: "Aptos", "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+.pg-pagina.hidden { display: none; }
+.pg-pagina *, .pg-pagina *::before, .pg-pagina *::after { box-sizing: border-box; }
+.pg-pagina :where(button, a, input, select) { font: inherit; color: inherit; }
+.pg-pagina :is(button, a, input, select):focus-visible { outline: 2px solid var(--oro-claro); outline-offset: 2px; }
+.pg-cabeza { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); background: linear-gradient(#101a16f2, #101a16cc 70%, transparent); }
+.pg-marca { display: flex; flex-direction: column; gap: 2px; letter-spacing: 0.12em; }
+.pg-marca b { font: 600 15px Georgia, "Times New Roman", serif; }
+.pg-marca small { font-size: 9px; letter-spacing: 0.29em; color: #b6b99d; }
+.pg-icono, .pg-volver { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; color: var(--papel); background: #ffffff0d; border: 1px solid #d7b76b55; border-radius: 10px; }
+.pg-icono svg { width: 22px; height: 22px; }
+.pg-icono { font-size: 22px; }
+.pg-ceja { margin: 0; font-size: 10px; font-weight: 750; letter-spacing: 0.2em; color: var(--oro); }
+.pg-primario { min-height: 50px; padding: 0 18px; font-weight: 750; color: #192016; background: var(--oro); border: 1px solid var(--oro); border-radius: 4px; }
+.pg-primario:disabled { color: var(--gris); background: #23302a; border: 1px dashed #a7ad9c88; }
+.pg-ayuda { margin: 0; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--gris); }
+.pg-candado { display: block; font-style: normal; font-size: 12px; color: #ffb347; }
+.pg-candado b { color: #ffb347; }
+.pg-contenido { display: flex; flex-direction: column; gap: 26px; width: min(920px, 100%); margin: 0 auto; padding: 4px 14px 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.pg-encabezado h1 { margin: 10px 0 8px; font: 500 clamp(36px, 10vw, 64px)/0.95 Georgia, "Times New Roman", serif; letter-spacing: -0.04em; color: #f3edda; }
+.pg-encabezado h1 em { font-weight: 400; color: #c9c28e; }
+.pg-encabezado p:last-child { margin: 0; font-size: 13px; line-height: 1.55; color: #bec3b4; }
+.pg-seccion { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font: 500 22px Georgia, "Times New Roman", serif; color: #f3edda; }
+.pg-seccion small { margin-left: auto; }
+/* The settings sheet (the same rows as the sanctuaries' gear). */
+.pg-hoja { position: absolute; z-index: 4; top: max(64px, calc(env(safe-area-inset-top) + 56px)); left: 10px; right: 10px; max-width: 520px; margin-left: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: #101a16f7; border: 1px solid #d7b76b55; border-radius: 12px; box-shadow: 0 10px 30px #000a; }
+.pg-hoja.hidden { display: none; }
+.pg-pagina .ss-saves-title { margin: 0; font: 500 18px Georgia, serif; color: #f3edda; }
+.pg-pagina .ss-saves-help { margin: 0 0 4px; font-size: 12px; color: var(--gris); }
+
+/* ---- The cover ---- */
+.portada { background: radial-gradient(ellipse at 78% 22%, #69825c42 0, transparent 40%), radial-gradient(ellipse at 20% 70%, #aa8b3c1c 0, transparent 42%), linear-gradient(180deg, #121d18, #0e1713 60%, #101a16); }
+.pt-cielo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pt-sol { position: absolute; top: 4%; right: 22%; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, #ffe9a8, #f2c14e 55%, #f2c14e00 72%); opacity: 0.7; }
+/* The world with its sanctuaries round it: a globe and a ring of seven points. */
+.pt-globo { position: absolute; top: 15%; right: -18%; width: min(78vw, 520px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #2c6f96, #0a2738 70%); box-shadow: inset -24px -18px 50px #0009, 0 0 0 1px #7fdcff33, 0 0 60px #2c6f9633; opacity: 0.55; }
+.pt-globo::after { content: ""; position: absolute; inset: -9%; border: 1px dashed #d7b76b66; border-radius: 50%; transform: rotate(-18deg) scaleY(0.38); }
+.pt-portada { position: relative; display: flex; flex-direction: column; gap: 22px; width: min(1080px, 100%); margin: 0 auto; padding: 2vh 16px 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.pt-titulo h1 { margin: 12px 0 10px; font: 500 clamp(54px, 16vw, 104px)/0.9 Georgia, "Times New Roman", serif; letter-spacing: -0.05em; color: #f3edda; text-shadow: 0 2px 20px #000a; }
+.pt-lema { max-width: 380px; margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #bec3b4; }
+.pt-jugar { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 240px; min-height: 58px; text-align: left; }
+.pt-jugar span { font-size: 17px; }
+.pt-jugar small { font-size: 11px; font-weight: 500; color: #4a503d; }
+.pt-entradas { display: flex; flex-direction: column; gap: 8px; }
+.pt-modos, .pt-catalogos { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
+.pt-entrada { position: relative; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 64px; padding: 10px 14px; text-align: left; text-decoration: none; color: var(--papel); background: var(--panel); border: 1px solid var(--linea); border-left: 3px solid var(--oro); border-radius: 6px; }
+.pt-entrada i { grid-row: 1 / 3; font-style: normal; font-size: 24px; color: var(--oro); text-align: center; }
+.pt-entrada b { font: 500 18px Georgia, "Times New Roman", serif; }
+.pt-entrada small { font-size: 12px; color: var(--gris); }
+.pt-num { position: absolute; top: 8px; right: 10px; font-size: 10px; letter-spacing: 0.15em; color: #d7b76b99; }
+.pt-historia { border-left-color: #c9a0dc; }
+.pt-guerras { border-left-color: #cf7164; }
+.pt-catalogo { border-left-color: var(--hoja); }
+.pt-catalogo i { color: var(--hoja); }
+@media (min-width: 640px) {
+  .pt-modos, .pt-catalogos { grid-template-columns: repeat(3, 1fr); }
+  .pt-entrada { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 120px; align-content: start; }
+  .pt-entrada i { grid-row: auto; text-align: left; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .pt-portada { min-height: 100%; justify-content: space-between; padding-top: 8vh; }
+}
+
+/* ---- Historia ---- */
+.hs-lista { display: flex; flex-direction: column; gap: 8px; }
+.hs-partida { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; }
+.hs-partida.bloqueada { border-style: dashed; }
+.hs-partida.confirmando { border-color: #ff8a7a; background: #2a1414; }
+.hs-avatar { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font: 600 18px Georgia, serif; color: #192016; background: var(--oro); border-radius: 50%; }
+.hs-info { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.hs-info b { font-size: 14px; color: #fff; }
+.hs-info em { font-style: normal; font-size: 10px; font-weight: 700; color: #192016; background: var(--hoja); border-radius: 3px; padding: 0 4px; }
+.hs-info small { color: #d9dccd; }
+.hs-info span { color: var(--gris); }
+.hs-acciones { flex: none; display: flex; gap: 6px; margin-left: auto; }
+.hs-continuar { min-height: 44px; }
+.hs-borrar, .hs-borrar-no { min-width: 64px; min-height: 44px; padding: 0 10px; font-weight: 700; color: #ffb3a7; background: transparent; border: 1px solid #ff8a7a; border-radius: 4px; }
+.hs-borrar-no { color: var(--papel); border-color: var(--gris); }
+.hs-borrar-si { color: #1a0a08; background: #ff8a7a; }
+.hs-confirmar { flex: 1 1 180px; margin: 0; font-size: 13px; color: #ffd9d2; }
+.hs-confirmar b { color: #ff8a7a; }
+.hs-personajes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: thin; }
+.hs-personaje { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; display: flex; flex-direction: column; padding: 0; text-align: left; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+.hs-personaje.on { border-color: var(--oro); box-shadow: 0 0 0 1px var(--oro); }
+.hs-personaje.bloqueado img { filter: grayscale(0.7) brightness(0.75); }
+.hs-arte { position: relative; display: block; aspect-ratio: 3 / 2; background: #c9c9c9; }
+.hs-arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hs-indice { position: absolute; top: 6px; left: 8px; font-size: 11px; font-weight: 700; color: #192016; background: #eee8d7cc; border-radius: 3px; padding: 1px 5px; }
+.hs-meta { display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 8px 12px; }
+.hs-meta b { font: 500 18px Georgia, serif; }
+.hs-meta small { font-size: 12px; color: var(--gris); }
+.hs-personaje.bloqueado .hs-meta small { color: #ffb347; }
+.hs-barra { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+
+/* ---- Guerras ---- */
+.gr-bandos { display: flex; flex-direction: column; gap: 10px; }
+.gr-bando { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 12px 52px; background: var(--panel); border: 1px solid var(--linea); border-left: 4px solid var(--bando); border-radius: 8px; }
+.gr-sello { position: absolute; top: 12px; left: 10px; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 800; color: #192016; background: var(--bando); border-radius: 50%; }
+.gr-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gr-campo small { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
+.gr-campo input, .gr-campo select { width: 100%; min-height: 44px; padding: 0 8px; color: var(--papel); background: #0c1410; border: 1px solid #ffffff2a; border-radius: 4px; }
+.gr-ancho { grid-column: 1 / -1; }
+.gr-paleta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-color { width: 44px; height: 44px; background: var(--muestra); border: 2px solid #0008; border-radius: 50%; }
+.gr-color[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--muestra); }
+.gr-color[aria-pressed="true"]::after { content: "✓"; color: #192016; font-weight: 900; }
+.gr-color:disabled { opacity: 0.35; }
+.gr-quitar { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0 12px; color: #ffb3a7; background: transparent; border: 1px solid #ff8a7a88; border-radius: 4px; }
+.gr-anadir { width: 100%; min-height: 48px; margin-top: 10px; font-weight: 700; color: var(--oro-claro); background: transparent; border: 1px dashed #d7b76b88; border-radius: 6px; }
+.gr-anadir:disabled { color: var(--gris); border-color: #a7ad9c55; }
+.gr-mapa { position: relative; height: 180px; margin-bottom: 8px; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+.gr-mapa::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#0002 1px, transparent 1px), linear-gradient(90deg, #0002 1px, transparent 1px); background-size: 24px 24px; }
+/* Each side's base, round the field (one at each end when there are two). */
+.gr-marca { position: absolute; left: calc(50% + 38% * cos(calc(var(--i) / var(--n) * 360deg + 180deg))); top: calc(50% + 34% * sin(calc(var(--i) / var(--n) * 360deg + 180deg))); width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; font-weight: 800; color: #192016; background: var(--bando); border: 2px solid #101a16; border-radius: 50%; }
+.gr-reglas { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; }
+.gr-reglas p { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.gr-color:disabled::after { content: "×"; font-size: 22px; font-weight: 900; color: #101a16; }

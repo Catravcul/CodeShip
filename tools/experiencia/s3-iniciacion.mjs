@@ -6,6 +6,7 @@
 // lengths of the survival pool, the raft and the hoist, the mask in the hypobaric chamber, the EMU and the divers' lead
 // at the bottom of the NBL. At lunch nobody is on shift and the post waits: the card says when the next shift starts.
 // (The island flights by helicopter went with D118: everyone flies.) Captures in docs/screenshots/s3i-<paso>-movil.png.
+import { entrarEscenario } from "./lib.mjs";
 import { mkdirSync } from "node:fs";
 
 async function capture(j, label, title, overlaps = true) {
@@ -135,8 +136,7 @@ async function doPost(j, n, title, label, expectThings) {
 export async function s3Iniciacion(j) {
   const p = j.page;
   // D119 (T95): the training's posts are the 2's cuartel.
-  await j.tap('.start-screen .mw-pick[data-pick="nave"]', "Escenario: la nave del 2");
-  await j.tap('.start-screen .mw-go[data-go="nave"]', "Entrar: la nave del 2");
+  await entrarEscenario(j.page, "nave"); // Entrar: la nave del 2 (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

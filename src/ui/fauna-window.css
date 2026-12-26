@@ -1,5 +1,5 @@
 /* «Fauna» (ui/fauna-window.ts): the shared map window (map-window.ts, like the world map) with the kinds' filters
-   at the bottom (Berón 2026-12-17 16:32), the tooltip over the chosen point and its «Info» sheet. */
+   at the bottom (Berón 2026-12-17 16:32); a tapped point is focused by map-focus.ts (Berón 2026-12-26). */
 .nav-map.fauna-map { z-index: 11; }
 .fauna-map .mw-title { margin: 0 auto 0 4px; font-size: 16px; color: #fff; }
 /* The filters always under the map, even in landscape. */
@@ -10,16 +10,3 @@
 .fauna-map .fw-chip i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #02060a; }
 .fauna-map .fw-chip small { opacity: 0.65; }
 .fauna-map .fw-chip.on { background: #ffd23f; color: #02060a; border-color: #ffd23f; }
-.fauna-map .fw-globo { position: absolute; transform: translate(-50%, calc(-100% - 14px)); min-width: 180px; max-width: 240px; background: #04121aee; color: #e6f6ff; border: 1px solid #ffd23f; border-radius: 12px; padding: 6px 8px; box-shadow: 0 4px 14px #0008; z-index: 3; font-size: 13px; }
-.fauna-map .fw-globo.abajo { transform: translate(-50%, 14px); }
-.fauna-map .fw-globo b { display: block; }
-.fauna-map .fw-globo small { display: block; opacity: 0.7; margin: 2px 0 6px; }
-.fauna-map .fw-globo div { display: flex; gap: 6px; }
-.fauna-map .fw-globo button { flex: 1; min-height: 40px; font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid #58d6ff; background: #0b2a36; color: #bff0ff; }
-.fauna-map .fw-globo button[data-ir] { background: #58d6ff; color: #001018; font-weight: 600; }
-.fauna-map .fw-globo button[data-seguir] { background: #ffb02a; border-color: #ffb02a; color: #1a1206; font-weight: 600; }
-.fauna-map .fw-info { position: absolute; inset: 8px; max-width: 520px; margin: 0 auto; overflow-y: auto; background: #04121af2; border: 1px solid #7fdcff66; border-radius: 12px; padding: 10px 14px; z-index: 4; font-size: 13px; line-height: 1.4; }
-.fauna-map .fw-info h3 { margin: 0 40px 8px 0; font-size: 16px; color: #fff; }
-.fauna-map .fw-info p { margin: 0 0 6px; }
-.fauna-map .fw-info .fw-fuente { font-size: 11px; opacity: 0.6; word-break: break-word; }
-.fauna-map .fw-x { position: sticky; float: right; top: 0; min-width: 44px; min-height: 44px; font-size: 20px; color: #d8f6ff; background: #0b2a36; border: 1px solid #7fdcff66; border-radius: 10px; }

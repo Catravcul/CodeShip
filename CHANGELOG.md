@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Portada principal nueva**: cada carga abre una portada con Simulación (el mapa de santuarios), Historia (las partidas guardadas y la protagonista, Doménica; Kushal y Nevaeh con candado), Guerras (preparar de 2 a 8 bandos; la sala aún con candado) y los catálogos. En el mapa de santuarios la lista se cambia por un carrusel de elementos (tierra, agua, aire, fuego, núcleo, espacio y sol) que filtra los puntos; tocar uno acerca el mapa a él, oculta los demás y muestra sus datos alrededor con «Ir» y «Cancelar». El mismo foco sustituye al globo «ir / seguir / info» del mapa de fauna de la sabana. [docs/design/portada.md](docs/design/portada.md)
 - **Edificios-árbol: se anda por dentro con holgura y se sabe por dónde salir** (regla §2.15): dentro de una sala, «Salir» solo aparece en su punto de salida, marcado con una luz naranja, y cada puerta a otra sala lleva una luz azul y el botón «Pasar»; las puertas de fuera llevan la misma luz naranja. Va en el cargador común (`salas-interiores.ts`, `escena-interior.ts`, `baliza-paso.ts`) y sirve a todos los edificios. En SAB-006 las once salas son 1,3 veces más anchas (el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, comunican entre sí por su árbol y por su nivel, las sillas paran y tres personas juntas van de la salida a todas las puertas ([sab006-revision.md](docs/edificios-arbol/sab006-revision.md)).
 
 ## 2026-12-25

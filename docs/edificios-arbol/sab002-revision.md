@@ -84,6 +84,22 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
   radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),
   y la del catálogo es la misma que la de la sabana (`PUERTA_PLANO_SAB002`).
 
+- **Avisos del revisor (fusión de la comparación, `recepcion` en sab002.py).** Piden volver a exportar:
+  - I22: `S.mesa_lab(m, 12.3, G(-64), …)` pasa el ángulo ya convertido y `mesa_lab` lo vuelve a convertir con `G`:
+    la mesa de investigación hídrica sale a −1° (≈ (12,3, −0,2)), justo donde se baja de la rampa (`entrada` llega a
+    (15,6, 0) → (13, 0)), y no junto al hueco. Pasar `-64`.
+  - I01: los dos puestos de monitoreo llevan `g + math.pi`, y `puesto` sienta a la persona del lado `a`: queda entre la
+    mesa y el Comandante, de espaldas a él. Pasar `g`, para que mire por encima de las pantallas hacia él.
+  - El anillo del suelo `S.rosa_suelo(m, 9.4, 9.75, 0)` es entero y el hueco nuevo va de 9 a 13 m entre −110° y −90°:
+    una tira dorada de unos 3,5 m queda en el aire sobre el hueco (se ve en la vista `agua`). Saltar esos ángulos o
+    empezar el hueco por encima de 9,85 m.
+  - I24: los aseos en `polar(11.9, G(-173))` (3,4 m de ancho) tocan la mesa redonda de −160° (una silla atraviesa la
+    pared) y dos postes de las velas de `ci.g_recepcion` (−156° y 176°) caen dentro de la cabina. Mover la cabina
+    (unos −178°) o la mesa (unos −150°) y las velas, y repetir `choques` y `paso`.
+  - El arco dorado del mostrador, ahora en `polar(10.4, G(-52))` girado 38°, pone su columna este y su maceta a 0,47 m
+    del poste bajo de la vela de −24°, y la esquina baja de la vela (unos 3,1 m) toca el arco. Buscarle otro sitio o
+    mover esa vela.
+
 ## Reproducir
 
 ```sh

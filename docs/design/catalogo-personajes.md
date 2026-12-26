@@ -665,9 +665,10 @@ está en el repo.
   mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
 - **Vuelta 6:** el tocado en marfil con las alas en punta (antes una varilla de la cinta se leía como un hueso cruzado
   sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
-- **Pendiente de las vueltas:** sombra de ojos, pelo ondulado y revuelto, botas más oscuras, placas de la cadera más grandes, la falda aún cuelga solo de la
-  cadera (las piernas la atraviesan al andar), los espíritus azules que lo rodean y la forma liberada (3,50 m en su lámina,
-  frente a los 3 m del héroe: por resolver con Berón).
+- **Pendiente de las vueltas:** sombra de ojos, pelo ondulado y revuelto, botas más oscuras, placas de la cadera más
+  grandes; la falda aún cuelga solo de la cadera (las piernas la atraviesan al andar). Sus espíritus y su forma liberada
+  ya están ([jefes-finales.md](jefes-finales.md)); en las guerras el héroe sigue midiendo 3 m (`macrocosmos/data/ejercito.ts`),
+  por resolver.
 
 ### El Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
 

@@ -1,4 +1,4 @@
-import type { Grado, Nivel, Papel, Precio, Profesion, Recursos } from "./ejercito";
+import type { Grado, Nivel, Papel, Precio, Produccion, Profesion, Recursos } from "./ejercito";
 
 /**
  * LOS NÚMEROS DE UNA PARTIDA (docs/design/macrocosmos.md §7): lo que `ejercito.ts` (el canon: costes, niveles, edificios)
@@ -26,8 +26,7 @@ export const PARTIDA = {
   /** Time each level takes to join (s). */
   reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 40 } as Readonly<Record<Nivel, number>>,
   /** The main building's next tier: what it costs and how long it takes (its price per tier was not in the canon). */
-  grados: { 2: { coste: { energia: 300, biomasa: 120, materiaTecnica: 160 }, s: 25 }, 3: { coste: { energia: 600, biomasa: 240, materiaTecnica: 360, conocimiento: 120 }, s: 40 } } as Readonly<Record<2 | 3, { readonly coste: Precio; readonly s: number }>>,
-  avanceS: [20, 35, 50],
+  grados: { 2: { coste: { energia: 300, biomasa: 120, materiaTecnica: 160 }, s: 25 }, 3: { coste: { energia: 600, biomasa: 240, materiaTecnica: 360 }, s: 40 } } as Readonly<Record<2 | 3, { readonly coste: Precio; readonly s: number }>>,
   /** Between one spell and the next (s), and the share of a spell a building feels. */
   golpeS: 1.2,
   contraEdificio: 0.4,
@@ -48,7 +47,7 @@ export const PARTIDA = {
 /** What each trade does in a match besides fighting (Sabana master §09, `PROFESIONES`.hace), in numbers. */
 export const OFICIOS = {
   /** Share a worker at home adds to a resource, and how many count. */
-  produce: { agricultor: { alimentos: 0.05, biomasa: 0.05 }, cientifico: { conocimiento: 0.08 }, ingeniero: { materiaTecnica: 0.06 }, simbiosis: { biomasa: 0.03, alimentos: 0.03, energia: 0.03, materiaTecnica: 0.03, conocimiento: 0.03 } } as Readonly<Partial<Record<Profesion, Precio>>>,
+  produce: { agricultor: { alimentos: 0.05, biomasa: 0.05 }, cientifico: { conocimiento: 0.08 }, ingeniero: { materiaTecnica: 0.06 }, simbiosis: { biomasa: 0.03, alimentos: 0.03, energia: 0.03, materiaTecnica: 0.03, conocimiento: 0.03 } } as Readonly<Partial<Record<Profesion, Produccion>>>,
   cuentan: 10,
   /** The strategist's troops nearby strike this much harder; the pilot's go faster; the medic's give energy back. */
   estratega: { radioM: 16, fuerza: 1.15 },

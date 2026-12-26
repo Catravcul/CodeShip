@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { AVANCES, EDIFICIOS, HEROES, NIVELES, PROFESIONES, RECURSOS, SIN_NIVEL } from "../data/ejercito";
-import { agua, ataque, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, siguienteAvance, soplo, type Bando } from "./ejercito";
+import { EDIFICIOS, GASTABLES, HEROES, NIVELES, PROFESIONES, RECURSOS, SIN_NIVEL } from "../data/ejercito";
+import { MARCAS, agua, ataque, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
-const base: Bando = { recursos: mucho, grado: 1, avance: 0, edificios: ["principal", "residencias", "residencias", "acogida", "salon"], tropas: {} };
+const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "acogida", "salon"], tropas: {} };
 
 describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   it("cinco niveles por poder (Berón 2026-12-26): iniciados, maestros, insignias, guardianes y jefes finales; la Magnate, sin nivel", () => {
@@ -33,13 +33,13 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(puedeReclutar({ ...base, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: true });
     expect(puedeReclutar({ ...base, grado: 3, tropas: { 5: 3 } }, 5)).toEqual({ ok: false, motivo: "tope" });
   });
-  it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y los avances", () => {
+  it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y el conocimiento reunido", () => {
     expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "edificio" });
     const escuela = { ...base, edificios: [...base.edificios, "escuela"] };
     expect(puedeReclutar(escuela, 2)).toEqual({ ok: false, motivo: "grado" });
-    expect(puedeReclutar({ ...escuela, grado: 2 }, 2)).toEqual({ ok: false, motivo: "avance" });
-    expect(puedeReclutar({ ...escuela, grado: 2, avance: 1 }, 2)).toEqual({ ok: true });
-    const todo = { ...base, grado: 3 as const, avance: 3 as const, edificios: [...base.edificios, "nucleo"] };
+    expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) - 1 } }, 2)).toEqual({ ok: false, motivo: "conocimiento" });
+    expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) } }, 2)).toEqual({ ok: true });
+    const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "nucleo"] };
     expect(puedeReclutar(todo, 4)).toEqual({ ok: true });
     expect(puedeReclutar({ ...todo, tropas: { 4: 1 } }, 4)).toEqual({ ok: false, motivo: "tope" });
   });
@@ -55,9 +55,18 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect([...RECURSOS]).toEqual(["biomasa", "materiaTecnica", "energia", "alimentos", "conocimiento"]);
     for (const r of RECURSOS) expect(EDIFICIOS.some((e) => (e.produce?.[r] ?? 0) > 0), r).toBe(true);
     expect(EDIFICIOS.find((e) => e.id === "residencias")).toMatchObject({ sab: "SAB-004" });
-    expect(siguienteAvance(base)).toBe(AVANCES[0]);
-    expect(AVANCES.every((a) => (a.conocimiento ?? 0) > 0)).toBe(true);
-    expect(siguienteAvance({ ...base, avance: 3 })).toBeUndefined();
+  });
+  it("el conocimiento desbloquea y no se gasta: ningún precio lo pide, y cada marca abre algo (Berón 2026-12-26)", () => {
+    expect(GASTABLES).not.toContain("conocimiento");
+    for (const x of [...EDIFICIOS, ...NIVELES]) expect(x.coste, x.nombre).not.toHaveProperty("conocimiento");
+    expect(MARCAS.map((m) => m.saber)).toEqual([...MARCAS.map((m) => m.saber)].sort((a, b) => a - b));
+    for (const m of MARCAS) expect(m.edificios.length + m.niveles.length).toBeGreaterThan(0);
+    // Each level's building is unlocked before the level itself, and a higher level never before a lower one.
+    for (const n of NIVELES) expect(EDIFICIOS.find((e) => e.id === n.edificio)!.conocimiento ?? 0, n.nombre).toBeLessThanOrEqual(n.conocimiento);
+    expect(saberNivel(4)).toBeGreaterThan(saberNivel(3));
+    expect(saberNivel(3)).toBeGreaterThan(saberNivel(2));
+    // The first final boss asks for none; the next ones, for more and more.
+    expect([0, 1, 2].map((t) => saberNivel(5, t))).toEqual([...HEROES.conocimientoPorHeroe]);
   });
   it("el agua es un sistema secundario: no se gasta, pero sin ella los productores rinden menos", () => {
     const seco = ["principal", "campos", "campos", "invernadero"];

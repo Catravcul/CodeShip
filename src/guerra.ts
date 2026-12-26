@@ -6,7 +6,8 @@ import { Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modu
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
-import { GuerraHud, porque, type MandoGuerra } from "./ui/guerra-hud";
+import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
+import { GuerraHud, desbloquea, porque, type MandoGuerra } from "./ui/guerra-hud";
 
 /**
  * LA GUERRA, JUGABLE (Berón 2026-12-26: «la vista jugable que falta tras “Crear sala”»; docs/design/macrocosmos.md §7): the
@@ -75,8 +76,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const r = partida.reclutar(mio, n, p);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
     },
-    mejorar(que) {
-      const r = partida.mejorar(mio, que);
+    mejorar() {
+      const r = partida.mejorar(mio);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
     },
     tropa() {
@@ -208,7 +209,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       if (s.tipo === "ataque" && Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
       else if (s.tipo === "hecho") hud.aviso(`${edificio(s.edificio)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
-      else if (s.tipo === "mejora") hud.aviso(s.que === "grado" ? `Tu santuario ya es de grado ${s.n}` : `Avance ${s.n} descubierto`, "bien");
+      else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
+      else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel)}`, "bien", s);
     }
   };

@@ -60,7 +60,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
-- [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
+- [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).

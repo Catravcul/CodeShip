@@ -206,6 +206,21 @@ export class StartScreen {
     this.parar = girarVista(this.win, this.vistaElemento(), 500);
   }
 
+  /** What each escenario has of the law and what it lacks (pendientes LS6), once asked for: its data is the whole fauna's. */
+  private ley: ReadonlyMap<string, readonly string[]> | undefined;
+  private pideLey(): void {
+    if (this.ley) return;
+    void Promise.all([import("@modules/levels/data/ley-santuarios"), import("@modules/levels/domain/ley-santuarios")]).then(
+      ([d, { resumenLey }]) => {
+        this.ley = new Map(d.LEY_ESCENARIOS.map((x) => [x.escenario, resumenLey(x)]));
+        // A point already open gets its lines.
+        const foco = this.state.foco;
+        if (foco && this.ley.has(foco)) this.enfocar(foco);
+      },
+      () => undefined,
+    );
+  }
+
   /**
    * Focuses a point (map-focus.ts): the map turns and comes close to it, the others hide, and round it its dialogs:
    * where it is, what it is, its sanctuary and whether it can be entered; in the middle «Ir» and «Cancelar».
@@ -229,7 +244,7 @@ export class StartScreen {
         { titulo: "Dónde", lineas: [e?.donde ?? l.geo.donde] },
         { titulo: "Qué es", lineas: [e?.desc ?? l.desc] },
         { titulo: `Santuario ${l.number}`, lineas: [l.name, `Peligro ${l.danger}`, `Forma: ${l.topology}`], pie: l.source },
-        { titulo: "Estado", lineas: [estado, l.reality === "ficcion" ? "Mundo de ficción; lo que se construye en él es real donde las reglas lo piden." : ""].filter(Boolean) },
+        { titulo: "Estado", lineas: [estado, ...(this.ley?.get(id) ?? []), l.reality === "ficcion" ? "Mundo de ficción; lo que se construye en él es real donde las reglas lo piden." : ""].filter(Boolean) },
       ],
       // With a kept game of its sanctuary «Ir» continues it, and «Nueva» starts a new one there without touching the
       // kept ones (until 2026-12-26, «Jugar sin partida guardada» in the saved games' panel).
@@ -278,6 +293,7 @@ export class StartScreen {
     this.renderPuntos();
     this.renderCarrusel();
     this.win.show(true);
+    this.pideLey();
     document.body.classList.add("in-start");
     this.carrusel.querySelector<HTMLElement>(".ss-elemento.on")?.scrollIntoView({ block: "nearest", inline: "center" });
     this.win.draw();

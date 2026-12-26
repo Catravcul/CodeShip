@@ -1105,6 +1105,7 @@ def canto(m, c, s, semilla, rz=0.0, musgo=0.35, sub=2):
         k = 1 + sum(a * max(0.0, d.dot(n)) ** 2 for n, a in lob)
         z = max(d.z * k, -0.45 + (d.z * k + 0.45) * 0.15)  # it sits: its underside nearly flat
         v.co = Vector((d.x * k * s[0] / 2, d.y * k * s[1] / 2, (z + 0.5) / 1.5 * s[2]))
+    bm.normal_update()  # (the reviewer of round 33) or f.normal below is the sphere's, and the light top and the moss fall where it looked before it was squashed
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.verts.index_update()
     M = giro(rz, c)
@@ -1141,13 +1142,19 @@ def g_agua(m):
     vs = [E(TAU * i / n, k, z) for i in range(n) for k, z in ((1.0, za + 0.05), (1.22, 0.0))]  # the bank
     m.add(vs, [(2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)) for i in range(n)], MUSGO, (0.8, 0.9, 0.6), fija=True, nivel=(0, 1, 2))
     presas = (-1.95, -1.57, -1.2, -0.75, -2.4, 3.3)  # the small weirs that spill over it, each in a gap of its stones
-    cerca = lambda a, b: abs((a - b + math.pi) % TAU - math.pi)
     for i in range(28):  # the great stones of its rim
         a = TAU * (i + m.rng.uniform(-0.2, 0.2)) / 28
         s = m.rng.uniform(4.2, 6.2)  # (round 33: the hero view's stones are half as large again, and touch)
         alto_ = m.rng.uniform(2.2, 3.1)
-        if any(cerca(a, b) < 0.12 for b in presas):
-            continue
+        # (The reviewer of round 33) a fixed gap of 0.12 rad was 1.5 m on the short axis: a great stone beside a weir hid
+        # its fall and half its pool. The gap is the stone's: beside a weir it is made as small as fits (its half, lumps
+        # and all, and the fall's 2 m), or left out.
+        hueco = min((E(a, 1.08) - E(b, 1.08)).length for b in presas)
+        if hueco < s * 0.5 + 2.0:
+            k_ = (hueco - 2.0) / 0.5 / s
+            if k_ < 0.3:
+                continue
+            s, alto_ = s * k_, max(0.9, alto_ * k_)
         nivelar(m, (0,), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 3)
         nivelar(m, (1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 2)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)

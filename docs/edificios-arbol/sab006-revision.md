@@ -398,12 +398,20 @@ no cambian):
   (barandilla, mostrador en anillo), su caja cubre el medio y arrastra a su racimo todo lo que hay dentro, que vuelve a
   crecer con la cáscara. Hoy no pasa (`HOLGAR_VER=1`: solo la barandilla de la jardinera), pero se puede colar en otra
   sala. Arreglo: apartar antes lo que rodea el medio, o juntar por la huella y no por la caja.
+  **Hecho** (decimoctava tanda): `racimos(..., aparte=rodea)` deja solo, sin juntarlo con nada, cada trozo cuya caja
+  rodea el medio; el resto se junta entre sí. Los obstáculos de las once salas salen idénticos.
 - `canto` (sab006.py) lee `f.normal` después de mover los vértices llamando solo a `recalc_face_normals`; si no se
   recalculan las normales, el tono claro de arriba y el musgo caen donde miraba la esfera sin deformar. Añadir
   `bm.normal_update()` tras el bucle de vértices y mirar de cerca una piedra aplastada por debajo.
+  **Hecho** (decimoctava tanda): añadido; en el juego el musgo queda en lo alto de cada piedra.
 - Las piedras del estanque, ahora de 4,2–6,2 m, solo dejan libre 0,12 rad alrededor de cada salto: en el eje corto
   (ry 12) eso es 1,5 m y una piedra vecina puede tapar la cascada y media poza. Hacer el hueco según la piedra
   (`cerca(a, b) < (s / 2 + 2) / (rx * 1.08)`) y mirar los seis saltos.
+  **Hecho** (decimoctava tanda): el hueco se mide en metros sobre el borde (de la piedra al medio del salto más
+  cercano, no en radianes: en una elipse no valen lo mismo en cada eje). Una piedra a la que le falta sitio se hace tan
+  pequeña como quepa (su mitad con sus bultos y los 2 m del salto) y, si quedara en menos de un tercio, no se pone.
+  Mirados los seis saltos en el juego (sabana nueva), de frente y desde fuera: los seis se ven enteros con su poza.
+  `CHOQUES 0`. Peso: 6,41 MB el de lejos y 5,13 MB el de cerca.
 
 ## Salas, vuelta 25 (decimoctava tanda)
 

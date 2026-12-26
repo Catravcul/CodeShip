@@ -2377,13 +2377,18 @@ def puertas_de(sala):
     return p
 
 
-def racimos(m, tz, hueco=0.15):
+def racimos(m, tz, hueco=0.15, aparte=None):
     """A group's furniture that stands apart: its bits (each a run of vertices) joined when their plans overlap or come
-    within `hueco` of each other. A table with its stools and chairs is one; two tables, two."""
-    cajas = []
+    within `hueco` of each other. A table with its stools and chairs is one; two tables, two. aparte(xs, ys): a bit it
+    holds true of goes alone and joins nothing (a rail round the tree: its box covers the middle, and would gather into
+    its cluster everything that stands inside it, to grow with the shell; the reviewer of round 33 saw it coming)."""
+    cajas, solos = [], []
     for v0, v1 in tz:
         if v1 > v0:
             xs, ys = [m.v[i].x for i in range(v0, v1)], [m.v[i].y for i in range(v0, v1)]
+            if aparte and aparte(xs, ys):
+                solos.append([(v0, v1)])
+                continue
             cajas.append((min(xs) - hueco, min(ys) - hueco, max(xs) + hueco, max(ys) + hueco, v0, v1))
     padre = list(range(len(cajas)))
 
@@ -2400,7 +2405,7 @@ def racimos(m, tz, hueco=0.15):
     juntos = {}
     for a, c in enumerate(cajas):
         juntos.setdefault(raiz(a), []).append((c[4], c[5]))
-    return list(juntos.values())
+    return solos + list(juntos.values())
 
 
 def holgar(m, sala, nv0, K):
@@ -2425,7 +2430,7 @@ def holgar(m, sala, nv0, K):
         for g, tz in grupos.items():
             idx = [i for v0, v1 in tz for i in range(v0, v1)]
             if idx and rodea([m.v[i].x for i in idx], [m.v[i].y for i in idx]):
-                partes = racimos(m, tz)
+                partes = racimos(m, tz, aparte=rodea)
                 if os.environ.get("HOLGAR_VER"):
                     print("RODEA", sala, "grupo", g, "partes", len(partes), flush=True)
                 sueltos += [(None, p) for p in partes]

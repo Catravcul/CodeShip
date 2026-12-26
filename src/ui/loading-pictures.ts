@@ -1,4 +1,3 @@
-import { GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/data/guardian-emblema";
 import type { LevelId } from "@modules/levels/data/levels";
 import type { DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { Guardian } from "./loading-guardians";
@@ -81,39 +80,7 @@ function arbol(x: number, base: number, h: number, floors: readonly string[], k 
  * pig's foetus inside (the womb, D145), the giant pig on the land cap (the emblem), a flying carpet. One area: its two
  * parts are not defined yet (pendientes.md B6).
  */
-const S1 = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el santuario de hielo: los edificios-árbol con troncos de agua y pisos sobre el mar entre los casquetes, el globo de agua con el feto del cerdo dentro, el cerdo gigante en el hielo y la aurora">
-  <defs>
-    <linearGradient id="ld1-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081428"/><stop offset="0.7" stop-color="#1d4a6e"/><stop offset="1" stop-color="#6fa8c8"/></linearGradient>
-    <linearGradient id="ld1-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9e"/><stop offset="1" stop-color="#082840"/></linearGradient>
-    <radialGradient id="ld1-globe" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#9fe0f8" stop-opacity="0.6"/><stop offset="1" stop-color="#14507e" stop-opacity="0.45"/></radialGradient>
-    <linearGradient id="ld1-aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ff0b0" stop-opacity="0"/><stop offset="0.5" stop-color="#5ff0b0" stop-opacity="0.4"/><stop offset="1" stop-color="#8f7ff0" stop-opacity="0"/></linearGradient>
-    <linearGradient id="ld1-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#a9cfe2"/></linearGradient>
-  </defs>
-  <rect width="360" height="300" fill="url(#ld1-sky)"/>
-  <path class="ld-aurora" d="M-10 56 C 60 16, 140 86, 220 36 S 340 46, 380 26 L 380 66 C 300 86, 220 56, 150 106 S 30 86, -10 96 Z" fill="url(#ld1-aurora)"/>
-  ${estrellas(28, 120)}
-  <!-- The sea between the two ice caps; the caps with their cliffs. -->
-  <path d="M0 226 L360 222 L360 300 L0 300 Z" fill="url(#ld1-sea)"/>
-  <path d="M0 214 L40 206 L74 210 L92 228 L0 240 Z" fill="url(#ld1-ice)"/><path d="M74 210 L92 228 L86 236 L70 222 Z" fill="#7fb0c8"/>
-  <path d="M252 222 L270 204 L316 198 L360 204 L360 236 L262 234 Z" fill="url(#ld1-ice)"/><path d="M252 222 L262 234 L270 236 L262 222 Z" fill="#7fb0c8"/>
-  <path class="ld-wave" d="M96 236 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9fd6f0" stroke-width="1.2" fill="none" opacity="0.6"/>
-  <!-- The water globe on its nozzle: the pig's womb (D145), its foetus curled inside, a whale going round it. -->
-  <path d="M174 228 C 178 204, 180 190, 182 170 L 192 170 C 194 190, 196 204, 200 228 Z" fill="#2b7fb0" opacity="0.65"/>
-  <circle cx="187" cy="118" r="54" fill="url(#ld1-globe)" stroke="#bfefff" stroke-opacity="0.55" stroke-width="1.5"/>
-  <path d="M160 86 q14 -14 34 -10" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g class="ld-egg"><circle cx="190" cy="124" r="17" fill="#f6c8c0" fill-opacity="0.35" stroke="#f6c8c0" stroke-opacity="0.6"/><path d="M182 132 q-4 -14 8 -18 q12 -2 12 10 q0 8 -8 10 q-4 1 -6 -3" fill="#f2a99a"/><circle cx="196" cy="118" r="1.3" fill="#7a3a3a"/><path d="M188 134 q-2 6 2 10" stroke="#d98a7a" stroke-width="1.5" fill="none"/></g>
-  <path class="ld-whale" d="M150 98 q10 -6 22 0 q-10 5 -22 0 m22 0 l6 -4 l-1 4 l1 4 z" fill="#2a4d6b"/>
-  <!-- The tree-buildings: trunks of water, floors and fruit trees. -->
-  ${arbol(46, 230, 150, ["#c98a5a", "#8fb3c9", "#d9c38f", "#a7c98f"], 0.95)}
-  ${arbol(118, 232, 104, ["#c9b38f", "#8fa7c9", "#c9c98f"], 0.75)}
-  ${arbol(318, 202, 156, ["#9f8fc9", "#c9a78f", "#8fc9b8", "#c98fa7", "#b3c98f"], 0.95)}
-  <!-- The giant pig, the emblem, on the land cap: pink body, snout, ear, legs and curly tail. -->
-  <g class="ld-pig" fill="#f2a99a" transform="translate(-48 10)"><ellipse cx="330" cy="190" rx="18" ry="9"/><rect x="344" y="186" width="9" height="7" rx="2"/><circle cx="351" cy="189" r="0.9" fill="#9a4a4a"/><path d="M340 182 l4 -6 l3 6 z"/><rect x="318" y="195" width="3" height="8"/><rect x="325" y="196" width="3" height="7"/><rect x="335" y="196" width="3" height="7"/><rect x="341" y="195" width="3" height="8"/><path d="M312 186 q-5 -3 -2 -6" stroke="#f2a99a" stroke-width="1.5" fill="none"/></g>
-  <!-- Snow falling, a carpet crossing between the trees. -->
-  <g class="ld-nieve" fill="#ffffff" opacity="0.7">${puntos(18, 360, 200, 97, 61).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${p.i % 3 ? 0.8 : 1.3}"/>`).join("")}</g>
-  <g class="ld-carpet"><path d="M0 0 l22 0 l-3 4 l-22 0 z" fill="#c84f4f"/><path d="M-3 4 l22 0" stroke="#f2c96a" stroke-width="1" stroke-dasharray="2 2"/><circle cx="8" cy="-3" r="2.2" fill="#2f7f8f"/></g>
-</svg>`;
+
 
 /**
  * SANCTUARY 2 · THE SHIP (santuario2.md): a section of the seabed at the trench (7 434 m): the ship, a sphere dug under
@@ -531,10 +498,9 @@ const S1_POLO_DRAGON = `
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
-    { area: "santuario", nombre: "El santuario de hielo", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1 },
+    { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
     { area: "sabana", nombre: "La Sabana (Santuario 01)", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
-    { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

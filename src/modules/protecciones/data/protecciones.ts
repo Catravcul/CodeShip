@@ -46,6 +46,8 @@ export interface Proteccion {
   readonly santuario: 1 | 2 | 3 | 4 | 5 | 6 | 8;
   readonly nombre: string;
   readonly estado: "hecha" | "propuesta" | "no-hace-falta";
+  /** Su escenario se retiró y ella se guarda por si vuelve (cuándo y por qué): ninguna escena la monta. */
+  readonly guardada?: string;
   readonly tipo: "natural" | "artificial";
   /** Qué es y cómo se ve. */
   readonly que: string;
@@ -96,6 +98,7 @@ const HIELO: Proteccion = {
   santuario: 1,
   nombre: "El piteraq (el viento que baja del hielo)",
   estado: "hecha",
+  guardada: "2026-12-26: el glaciar se retiró; su sitio lo tiene el polo del dragón, con la ventisca (`polo`)",
   tipo: "natural",
   que: "pasado el hielo y el mar de las ballenas, la nieve empieza a correr a ras del suelo y a girar en remolinos de nieve; más allá, la ventisca del viento catabático empuja de vuelta hacia el santuario, en tierra, en el agua y en el aire",
   porque: "el viento del Ártico de verdad: el aire frío y pesado que cae del casquete de Groenlandia por los fiordos (el piteraq) y se encauza por el estrecho de Nares",

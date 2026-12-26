@@ -36,6 +36,7 @@ import { PUNTO_COMPUERTA_PLANTA } from "@modules/aerial-sanctuary/data/planta-s2
 import { FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { ECOVISION } from "@modules/magia/data/hechizos";
+import { cajasDeEco } from "@modules/magia/domain/eco-escena";
 import { MANDO_VUELO, alLanzarVolar } from "@modules/magia/domain/vuelo";
 import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
@@ -186,7 +187,13 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     estrecho: () => !selva,
     libre: () => !e.ocupada() && !santuario?.ocupada,
     ...(e.seres ? { seres: () => [...e.seres!(), ...(santuario?.seres() ?? [])] } : {}),
-    ...(polo ? { rumbo: () => santuario?.destino() } : {}),
+    // The echo's floor: the ground (or the water) under each point; in the pole, the tree-buildings' walls too.
+    ecoSuelo: (x, z) => {
+      // (No floor where a wall stands: the walls echo on their own.)
+      const y = P.terreno.suelo(x, z);
+      return y === undefined ? undefined : Math.max(y, P.terreno.agua?.(x, z) ?? -Infinity);
+    },
+    ...(escenaPolo ? { ecoFormas: (o, alcance) => cajasDeEco(escenaPolo.mundo.solidos, o, alcance), rumbo: () => santuario?.destino() } : {}),
     cuerpo: domenica,
     cuerpoMira: () => P.yaw,
     mirada: () => ({ rumbo: P.yaw, inclinacion: P.pitch }),
@@ -207,7 +214,6 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   const grimorio = new GrimorioJugadora(e.scene, entornoPropio, guardado?.grimorio);
   defiende = () => grimorio.defendiendo();
   const otrosDel1 = [
-    { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
@@ -216,7 +222,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     ? otrosDel1
     : [
         { id: "selva", label: "La selva amazónica", desc: "El santuario 1: se carga en su página", ir: () => irA("selva") },
-        { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "El santuario 1: se carga en su página", ir: () => irA("santuario") },
+        { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "El santuario 1: se carga en su página", ir: () => irA("polo-dragon") },
       ];
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),

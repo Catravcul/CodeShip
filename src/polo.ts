@@ -21,7 +21,7 @@ import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
-import type { Floor } from "@modules/aerial-sanctuary/domain/walk";
+import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
 import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { EMBLEMA_POLO, EXPLOTADA_MORSA } from "@modules/polo/application/personajes";
@@ -74,6 +74,8 @@ export interface PoloMundo {
   readonly terreno: TerrenoArboles;
   /** The trees' drawing (sanctuary 1's heights: `SUBE_M` under the scene's). */
   readonly arboles: THREE.Object3D;
+  /** What is built, for the echo (walls, glass, trunks), at the pole's heights. */
+  readonly solidos: readonly Solid[];
   /** Someone else moves her and the camera now (a challenge's stage, the great tank, a duel): her walk waits. */
   actuando: boolean;
   reloj(): { readonly dia: number; readonly hora: number };
@@ -341,6 +343,7 @@ export function crearPolo(o: {
     personas,
     terreno,
     arboles: arboles.root,
+    solidos: AP.world.solids,
     actuando: false,
     reloj: () => ({ dia, hora }),
     ponerReloj: (d, h) => {

@@ -1,7 +1,10 @@
 """The Wendigo woman in her human form (Berón, 2026-12-26: «te comparto lamina de wendigo mujer»), from her sheet.
 
-    python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb      # pip install bpy scikit-image scipy
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
+    python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb [libre]     # pip install bpy scikit-image scipy
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer[libre].glb
+
+Freed (`libre`), she is the same body gone dark under a deer's skull with great antlers: ribs and spikes of bone, long
+claws, a longer ragged skirt, and lines and eyes of blue light.
 
 The body is the base woman's, fitted to the game's skeleton and painted (personas_lamina.py); bone and horn are sculpted
 with esculpir.py, and every band, strip and feather follows the skin it hangs from, with the tools of the man's sheet
@@ -437,7 +440,7 @@ def brazales(P, bv, B, r):
         B.pon(P, "colmillo", o + (0, 0, .020), np.array((.5, 0, .9)), .034, H_, (0, 0, -1), s)
 
 
-def cadera(P, T, bv, B, r):
+def cadera(P, T, bv, B, r, mas=1.0):
     """Low on the hips: a belt of hide with a horned skull, bones and teeth; from it a long point in front and behind, and
     ragged strips and feathers, short over the thighs, long at the sides and the back."""
     H = P.fijo(Hips=1)
@@ -481,7 +484,7 @@ def cadera(P, T, bv, B, r):
     for capa, (f, n_, e, w) in enumerate(((.010, 40, .85, .044), (.018, 40, 1.0, .034), (.026, 30, .75, .026))):
         for i in range(n_):
             t = -math.pi + 2 * math.pi * (i + r.random() * .7) / n_
-            l = float(largo(t)) * e * r.uniform(.78, 1.12)
+            l = float(largo(t)) * e * r.uniform(.78, 1.12) * (mas if abs(t) > .9 else 1)
             c, d = baja(t, l, f, .006 + .018 * r.random() + .062 * float(ss(1.5, 2.3, abs(t))))
             q = W.tira(c, w * r.uniform(.8, 1.2), d, (PIEL[0], PIEL[1]) if r.random() < .8 else (0x15131a, 0x3a333b), r, 14)
             P.pon(q, sigue(q[0]))
@@ -581,12 +584,295 @@ def ella():
     return todo
 
 
+# ── Her freed form ────────────────────────────────────────────────────────────────────────────
+
+IDL = "wendigo-ella-libre"
+AZUL = 0x9fd0ff                                                        # the light of her spirits
+
+
+def pintar_libre(x, y, z, over, L_):
+    """The skin gone to shadow: darker still on the face (under the skull), the hands and the feet."""
+    ax = np.abs(x)
+    n = R.noise3(np.c_[x.ravel(), y.ravel(), z.ravel() * .4], 30, 4).reshape(x.shape)
+    over(ss(-.25, .5, n) * .55, 0x0a090c, 1)
+    over(((z > 1.50) & (y < -.02)) * 1.0, 0x070608, .85)
+    over(ss(.95, .80, z) * (ax > .15), 0x070608, .85)
+    over(ss(.14, .02, z), 0x070608, .8)
+
+
+L.CARAS[IDL] = dict(L.CARAS[ID], skin=0x3a3236, eyes=0xd6e8ff, lipColor=0x120e12, eyeShadow=.9, blush=0)
+sys.modules["lamina_" + IDL] = types.SimpleNamespace(pintar=pintar_libre)
+
+
+class Luz:
+    """What glows: thin ribbons on the skin and beads, in one mesh of one light."""
+
+    def __init__(self, P):
+        self.P = W.Percha.__new__(W.Percha)
+        self.P.__dict__.update(P.__dict__, V=[], F=[], C=[], P=[], cuenta={})
+
+    def hilo(self, C, D, ancho, w=None, lado=1):
+        C, D = np.asarray(C, float) * (lado, 1, 1), np.asarray(D, float) * (lado, 1, 1)
+        T, A, N = E.marcos(C, D)
+        m = len(C)
+        g = ancho * np.sin(math.pi * np.linspace(.10, 1, m)) ** .7 + .0002
+        V = np.stack([C - A * g[:, None], C + A * g[:, None]], 1).reshape(-1, 3)
+        self.P.pon((V, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(m - 1)] + [(i * 2 + 2, i * 2 + 3, i * 2 + 1, i * 2) for i in range(m - 1)], np.ones((len(V), 3))),
+                   self.P.piel(V, 8) if w is None else w)
+
+    def veta(self, M, t, z, largo, r, lado=1, ancho=.0030, f=.004, sube=-1, ramas=2, tuerce=.14, w=None):
+        """A jagged line down (or up) the limb M from (t, z), with branches."""
+        n = max(int(largo / .014), 4)
+        C, D = [], []
+        for i in range(n):
+            p, d = M.en(t, z, f)
+            C.append(p), D.append(d)
+            t += r.choice((-1, 1)) * r.uniform(.3, 1) * tuerce
+            z += sube * largo / n
+        self.hilo(C, D, ancho, w, lado)
+        for _ in range(ramas):
+            i = int(r.integers(1, n))
+            self.veta(M, t + r.uniform(-.5, .5), z - sube * largo * (n - i) / n, largo * r.uniform(.25, .45), r, lado, ancho * .6, f, sube, 0, tuerce * 2, w)
+
+    def gota(self, p, radio, w):
+        p = np.asarray(p, float)
+        V = [p + np.array(d) * radio for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+        F = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+        self.P.pon((V, F, np.ones((6, 3))), w)
+
+    def malla(self):
+        o = self.P.malla("luz", R.material("luz", AZUL, 1))
+        n = o.data.materials[0].node_tree.nodes["Principled BSDF"]
+        n.inputs["Emission Color"].default_value = (*E.rgb(AZUL), 1)
+        n.inputs["Emission Strength"].default_value = 1.0
+        return o
+
+
+def mascara(P, Z, r):
+    """The deer's skull she wears for a face: a dome over her brow, the long muzzle down past her chin, deep sockets with a
+    light in each, a crest, a blade up from the brow, and the upper teeth."""
+    w = P.fijo(Head=1)
+    lomo = [(0, -.085, 1.752), (0, -.132, 1.722), (0, -.172, 1.668), (0, -.198, 1.608), (0, -.212, 1.552), (0, -.212, 1.508)]
+    n = (0, -1, .45)
+    hocico = E.barrido(lomo, [.058, .064, .047, .031, .022, .014], [.030, .040, .036, .030, .024, .015], n)
+    arco = E.espejo(E.barrido([(.040, -.150, 1.640), (.076, -.118, 1.648), (.094, -.066, 1.664), (.092, -.010, 1.690)], [.014, .017, .015, .011], [.012, .014, .012, .010], (1, -.3, 0)))
+    ceja = E.espejo(E.barrido([(.014, -.158, 1.708), (.046, -.150, 1.718), (.078, -.118, 1.716), (.096, -.070, 1.706)], [.012, .014, .013, .009], [.010, .011, .010, .008], (0, -1, .3)))
+    cresta = E.barrido([(0, -.070, 1.790), (0, -.128, 1.752), (0, -.178, 1.690), (0, -.210, 1.610), (0, -.224, 1.548)], [.008, .011, .010, .007, .004], [.012, .014, .012, .009, .006], n)
+    hoja = E.barrido([(0, -.120, 1.742), (0, -.128, 1.800), (0, -.120, 1.872), (0, -.104, 1.950)], [.017, .014, .009, .0012], [.008, .007, .005, .0012], (0, -1, 0))
+    domo = E.corta(E.cascara(E.elipsoide((0, -.040, 1.690), (.094, .118, .100)), .010), E.elipsoide((0, -.120, 1.742), (.110, .090, .075)))
+    dientes = [E.espejo(E.barrido([(x, y, z), (x * 1.05, y - .003, z - l)], [.0052, .0010])) for x, y, z, l in
+               ((.007, -.214, 1.502, .026), (.014, -.206, 1.512, .036), (.019, -.195, 1.528, .024), (.023, -.184, 1.546, .020), (.027, -.173, 1.564, .018), (.031, -.163, 1.584, .016))]
+    a = E.une(.008, hocico, arco, ceja, cresta, hoja, domo, *dientes)
+    cuenca = E.espejo(E.elipsoide((.046, -.160, 1.676), (.023, .030, .021), E.eje((.5, -.6, .5))))
+    nariz = E.une(.004, E.elipsoide((0, -.228, 1.538), (.0065, .020, .028)), E.espejo(E.elipsoide((.013, -.210, 1.592), (.0045, .012, .024))),
+                  E.espejo(E.elipsoide((.036, -.150, 1.628), (.008, .030, .016), E.eje((.4, -.5, .8)))), E.espejo(E.elipsoide((.030, -.140, 1.735), (.010, .030, .012))))
+    dentro = E.elipsoide((0, -.036, 1.672), (.086, .114, .112))         # her own head, under it
+    bajo = E.barrido([(0, -.150, 1.560), (0, -.150, 1.440)], .034, .050, (0, -1, 0))   # open underneath, over her mouth and chin
+    P.pon(W.talla(E.rugosa(E.resta(.004, a, cuenca, nariz, dentro, bajo), .0012, 90, 3, (0, 1, .2)), .0026, 5200, (0x0d0a09, 0x4f4740, 0xb3a898), (0, .3, 1), 70, 3, .55, .02), w)
+    for s in SX:
+        Z.gota((s * .040, -.150, 1.676), .0085, w)
+
+
+def astas_libre():
+    """Her left antler, freed: a beam out to the side that turns up, a row of long tines along it, a brow tine forward."""
+    v = [(.072, -.056, 1.752), (.150, -.046, 1.770), (.270, -.036, 1.806), (.390, -.030, 1.870), (.462, -.030, 1.972), (.452, -.036, 2.080)]
+    P = [E.barrido(v, [.0200, .0185, .0165, .0140, .0105, .0016])]
+    C, _ = E.curva(v, 40)
+    for k, (u, l, x, y) in enumerate(((.10, .200, -.030, -.020), (.24, .250, -.020, .020), (.38, .230, .020, -.024), (.52, .200, .030, .016), (.66, .160, .050, -.010), (.80, .110, .060, .010),
+                                      (.30, .110, .060, -.090), (.46, .100, .100, .060), (.60, .090, .120, -.020))):
+        p = C[int(u * 39)]
+        P.append(E.barrido([p, p + (x * .4, y * .5, l * .55), p + (x, y, l)], [.0130 - .0006 * k, .0095, .0013]))
+    P.append(E.barrido([v[0], (.100, -.130, 1.790), (.120, -.200, 1.850), (.110, -.230, 1.930)], [.0130, .0105, .0075, .0012]))
+    P.append(E.barrido([v[1], (.200, .010, 1.740), (.280, .040, 1.730), (.340, .050, 1.760)], [.0115, .0095, .0070, .0012]))
+    return E.rugosa(E.une(.010, *P), .0010, 170, 4, (1, 0, .2))
+
+
+def corona_libre(P, S, B, r):
+    """The great antlers, a ruff of thorns behind the skull, and what hangs beside it."""
+    w = P.fijo(Head=1)
+    a = W.talla(astas_libre(), .0050, 4200, (0x0b0908, 0x3f3832, 0x9a8f80), (0, 0, 1), 50, 3, .45, .016)
+    for s in SX:
+        P.pon(W.llevar(a, lado=s), w)
+    for i in range(54):
+        th = r.uniform(40, 320)
+        p = S.at(th, r.uniform(8, 62), .016)[0]
+        d = p - np.array((0, -.034, 1.640))
+        d = d / np.linalg.norm(d) + (0, 0, r.uniform(.1, .9)) + r.normal(0, .25, 3)
+        B.pon(P, "espina" if r.random() < .6 else "colmillo", p, d, r.uniform(.035, .085), w, (0, 0, 1))
+    for s in SX:
+        for k, (dy, l) in enumerate(((-.040, .19), (-.012, .27), (.016, .22))):
+            a_ = np.array(S.at(s * 80, 4, .014)[0]) + (s * .006, dy, -.02)
+            b_ = a_ + (s * (.020 + .012 * k), -.010, -l)
+            wb = P.fijo(Head=.6, Neck=.4)
+            P.pon(E.cadena([a_, (a_ + b_) / 2 + (s * .004, 0, 0), b_], .0125, .0017), wb)
+            B.pon(P, "colmillo", b_, (0, 0, -1), .044, wb, (s, 0, 0))
+
+
+def costillas(P, T, B, Z, r):
+    """Bone over her trunk: ribs from the spine round to the breastbone, a blade down the breastbone, spines down the back."""
+    c = P.fijo(Chest=.6, Back=.4)
+    for k, z0 in enumerate((1.214, 1.178, 1.142, 1.106, 1.072)):
+        a1 = .16 + .10 * k
+        pts = []
+        for a in np.linspace(2.85, a1, 14):
+            u = (2.85 - a) / (2.85 - a1)
+            pts.append(T.en(a, z0 + .030 * (1 - u) ** 1.5 - .022 * math.sin(math.pi * u) + .012 * u ** 4, .0075 + .004 * math.sin(math.pi * u), CY)[0])
+        g = np.interp(np.linspace(0, 1, 14), (0, .2, .8, 1), (.0060, .0078, .0064, .0016))
+        q = W.talla(E.barrido(pts, g, g * .72, (0, 0, 1), 90), .0024, 420, HUESO, (1, 0, 0), 90, k, .3, .012)
+        for s in SX:
+            P.pon(W.llevar(q, lado=s), c)
+    p = lambda z, f=.012: T.en(0, z, f, CY)[0]
+    P.pon(W.talla(E.une(.004, E.barrido([p(1.262), p(1.200, .014), p(1.130, .012), p(1.060, .010)], [.0105, .0090, .0065, .0015], [.0050, .0045, .0035, .0015], (0, -1, 0)),
+                        E.espejo(E.barrido([p(1.232) + (.004, 0, 0), p(1.238) + (.026, -.004, .006), p(1.262) + (.044, -.004, .020)], [.0050, .0042, .0010]))), .0022, 520, HUESO, (0, 0, 1), 90, 2, radio=.012), c)
+    for z in np.arange(1.40, 1.02, -.038):                             # the spine's points
+        q, d = T.en(math.pi, z, .004, CY)
+        B.pon(P, "colmillo", q, d + (0, 0, .55), .060 + .050 * math.sin(math.pi * (1.40 - z) / .38), P.piel(q)[0][None], (0, 0, -1))
+    for s in SX:                                                       # light between the ribs, and down the belly
+        for z0 in (1.196, 1.160, 1.124):
+            C = [T.en(s * a, z0 + .010 * math.sin(a * 5), .0045, CY) for a in np.linspace(.5, 1.7, 9)]
+            Z.hilo([q for q, _ in C], [d for _, d in C], .0026)
+    C = [T.en(0, z, .0045, CY) for z in np.linspace(1.05, .99, 6)]
+    Z.hilo([q for q, _ in C], [d for _, d in C], .0030)
+
+
+def hombreras_libre(P, bv, B, r):
+    """Each shoulder a burst of bone: long points up and out over a ruff of feathers and torn hide."""
+    for s in SX:
+        w = P.fijo(**{f"Scapula{LADO[s]}": .55, f"Shoulder{LADO[s]}": .45})
+        for k in range(34):
+            a = r.uniform(-2.2, 2.2)
+            o, n = pega(bv, (.186 + .034 * math.cos(a), .004 + .064 * math.sin(a), 1.458 + r.uniform(-.016, .012)), .004)
+            d = np.array((math.cos(a) * .9, math.sin(a) * .9, -.5))
+            l = r.uniform(.080, .160)
+            P.pon(W.llevar(W.pluma(o, o + d * l * .6 + n * .014 + (0, 0, -l * .4), n, r.uniform(.013, .021), r, .10, .06, .25), lado=s), w)
+        for a, l, up in ((-1.2, .130, .7), (-.6, .190, .9), (-.1, .240, 1.0), (.5, .200, .9), (1.1, .150, .8), (1.7, .120, .6), (-1.8, .110, .4), (.2, .170, .25), (-.8, .140, .2), (.9, .130, .2), (-.3, .150, -.1), (.5, .120, -.15)):
+            o, n = pega(bv, (.188 + .024 * math.cos(a), .004 + .050 * math.sin(a), 1.468), .002)
+            B.pon(P, "colmillo", o, (math.cos(a) * .9, math.sin(a) * .9, up), l, w, (0, 0, -1), s)
+
+
+def puntas_dedos(P, s):
+    """The four fingertips and the thumb's, on the body of side s."""
+    c = R.coords(P.body)[P.W[f"Hand{LADO[s]}"] > .5]
+    libres, puntas = c.copy(), []
+    for _ in range(4):
+        q = libres[np.argmin(libres[:, 2])]
+        puntas.append(q)
+        libres = libres[np.linalg.norm((libres - q)[:, :2], axis=1) > .0135]
+        if not len(libres):
+            break
+    k = c[c[:, 2] > np.quantile(c[:, 2], .35)]
+    return puntas, k[np.argmin(k[:, 1] + .3 * k[:, 2])]
+
+
+def brazos_libre(P, bv, B, Z, r):
+    """The arms: bands and points like before, more of them; ragged hide and feathers hang from the forearm like a wing's
+    edge; long claws of bone; light down the arm."""
+    brazales(P, bv, B, r)
+    c, Wg = R.coords(P.body), P.W
+    suyo = sum(Wg[f"{j}Left"] for j in ("Shoulder", "Forearm", "Hand")) > .5
+    zs = np.arange(.90, 1.40, .02)
+    medio = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(c[suyo & (np.abs(c[:, 2] - z) < .012)]) for z in zs])
+    M = Miembro(bv, lambda z: (np.interp(z, zs, medio[:, 0]), np.interp(z, zs, medio[:, 1])), zs)
+    for s in SX:
+        Bz, F, H_ = (P.fijo(**{f"{j}{LADO[s]}": 1}) for j in ("Shoulder", "Forearm", "Hand"))
+        for k in range(46):                                            # the wing's edge: behind and outside, from the upper arm to the wrist
+            z = r.uniform(.93, 1.32)
+            p, d = M.en(r.uniform(.3, 2.1), z, .006)
+            l = r.uniform(.18, .46)
+            w = Bz if z > 1.17 else F
+            if k % 3:
+                q = W.tira([p, p + d * .020 + (0, 0, -l * .4), p + d * .030 + (0, .010, -l)], r.uniform(.016, .030), d, (PIEL[0], PIEL[1]), r, 10)
+            else:
+                q = W.pluma(p, p + d * .035 + (0, .010, -l * .8), d, r.uniform(.014, .022), r, .08, .06, .22)
+            P.pon(W.llevar(q, lado=s), w)
+        for a, z, l in ((.2, 1.33, .09), (-.5, 1.31, .07), (.9, 1.25, .08), (.3, 1.20, .07)):
+            p, d = M.en(a, z, .003)
+            B.pon(P, "colmillo", p, d + (0, 0, .5), l, Bz, (0, 0, -1), s)
+        puntas, pulgar = puntas_dedos(P, s)
+        for j, q in enumerate(puntas + [pulgar]):
+            v = np.array((0, -.22, -1.0)) if j < 4 else np.array((-.2 * s, -.8, -.7))
+            v /= np.linalg.norm(v)
+            l = (.150, .165, .155, .125, .095)[j]
+            g = E.barrido([q - v * .020, q + v * l * .4 + (0, .006, 0), q + v * l * .8 + (0, .002, 0), q + v * l + (0, -.022, 0)], [.0078, .0066, .0042, .0008])
+            P.pon(W.talla(g, .0020, 150, (0x0d0a09, 0x5c5046, 0xc9bca8), (0, 0, 1), 60, j, radio=.008), H_)
+        for t, z, l in ((.2, 1.36, .26), (-.9, 1.30, .20), (1.1, 1.12, .16)):
+            Z.veta(M, t, z, l, r, s, w=None)
+
+
+def piernas_libre(P, bv, B, Z, r):
+    """The legs: hide and bone on the thigh's outside, a point at the knee, the wound shins with greater points, claws at the
+    toes; light down the thighs."""
+    polainas(P, bv, B, r)
+    M = Miembro(bv, lambda z: (.104, -.018), np.arange(.44, .82, .03))
+    c = R.coords(P.body)
+    for s in SX:
+        Th, Sh, F = (P.fijo(**{f"{j}{LADO[s]}": 1}) for j in ("Thigh", "Shin", "Foot"))
+        for k in range(3):
+            P.pon(venda(M, .780 - .012 * k, .640 + .02 * k, 1.1 * k, (1.4 + .3 * k) * (1 if k % 2 else -1), .050 - .006 * k, (PIEL[0], PIEL[1 + k % 2]), r, .0035 + .0014 * k, s), Th)
+        for a, z, l in ((.1, .770, .075), (.6, .730, .060), (-.4, .720, .055), (.2, .670, .050), (1.0, .680, .045)):
+            p, d = M.en(a, z, .006)
+            B.pon(P, "colmillo", p, d + (0, 0, .5), l, Th, (0, 0, -1), s)
+        p, d = M.en(-math.pi / 2, .475, .004)
+        B.pon(P, "colmillo", p, d + (0, 0, .7), .085, Sh, (0, 0, -1), s)
+        for t, z, l in ((-1.2, .78, .26), (-2.0, .74, .22), (-.5, .62, .14)):
+            Z.veta(M, t, z, l, r, s)
+        pie = c[(c[:, 0] * s > .02) & (c[:, 2] < .045) & (c[:, 1] < -.10)]
+        for x in np.linspace(pie[:, 0].min() + .008 * s, pie[:, 0].max() - .008 * s, 5) if len(pie) else ():
+            q = pie[np.abs(pie[:, 0] - x) < .010]
+            if len(q):
+                o = q[q[:, 1].argmin()] * (s, 1, 1)                    # (built on her left, mirrored)
+                g = E.barrido([o + (0, .020, .006), o + (0, -.030, .010), o + (0, -.064, -.004), o + (0, -.082, -.024)], [.0105, .0090, .0058, .0010])
+                P.pon(W.llevar(W.talla(g, .0024, 150, (0x0d0a09, 0x5c5046, 0xc9bca8), (0, 1, 0), 60, 1, radio=.008), lado=s), F)
+
+
+def libre():
+    """Her freed form on the game's skeleton. Needs persona_realista's base bundle open."""
+    import persona_realista as Q
+    Q.PERSONAS[IDL] = L.CARAS[IDL]
+    body, eyes, teeth = L.desnudo(IDL)
+    c, Wg = R.coords(body), Q.vgroup_weights(body)                     # greater hands, grown about the wrist
+    for lado in ("Left", "Right"):
+        m = Wg[f"Hand{lado}"] > .5
+        o = c[m][np.argsort(-c[m][:, 2])[:30]].mean(0)
+        c = c + (c - o) * (.22 * ss(.2, .9, Wg[f"Hand{lado}"]))[:, None]
+    R.put(body, c)
+    T, P, r, B = W.Torso(body), W.Percha(body, Q), np.random.default_rng(73), Huesos()
+    P.body = body
+    Z = Luz(P)
+    bv = R.bvh_of([body])[0]
+    pelo = melena()
+    for o in pelo:
+        c = R.coords(o)
+        k, b = ss(1.56, 1.42, c[:, 2]), ss(1.30, 1.08, c[:, 2])
+        for j, w in (("Head", 1 - k), ("Neck", k * .4 * (1 - b)), ("Chest", k * (.6 + .4 * b) * (1 - b * .6)), ("Back", k * b * .6)):
+            g = o.vertex_groups.new(name=j)
+            for i in np.where(w > .01)[0]:
+                g.add([int(i)], float(w[i]), "REPLACE")
+    sin = os.environ.get("WENDIGO_SIN", "").split(",")
+    S = R.Skull()
+    for f, a in ((mascara, (P, Z, r)), (corona_libre, (P, S, B, r)), (collar, (P, T, bv, B, r)), (corpino, (P, T, bv, B, r)), (costillas, (P, T, B, Z, r)), (hombreras_libre, (P, bv, B, r)),
+                 (brazos_libre, (P, bv, B, Z, r)), (cadera, (P, T, bv, B, r, 1.6)), (piernas_libre, (P, bv, B, Z, r))):
+        if f.__name__ not in sin:
+            f(*a)
+    print("TRI por parte", P.cuenta)
+    traje, luz = P.malla("traje", E.material("traje", .62, 0, .25)), Z.malla()
+    L.quitar(body, P.W["Head"] > .8)                                   # (under the skull)
+    R.apply_mod(body, "DECIMATE", ratio=.20)
+    E.oclusion([traje], [traje, body], .07, 20, .62)
+    todo = [body] + pelo + [traje, luz]
+    for o in eyes + teeth:
+        bpy.data.objects.remove(o)
+    Q.game_rig(todo)
+    return todo
+
+
+
 if __name__ == "__main__":
     os.environ["PERSONA_SIN_MAIN"] = "1"
     a = sys.argv[1:]
     bpy.ops.wm.open_mainfile(filepath=a[0])
     import persona_realista as Q
-    todo = ella()
+    todo = libre() if len(a) > 2 and a[2] == "libre" else ella()
     for p in todo:
         print("TRI", p.name, sum(len(f.vertices) - 2 for f in p.data.polygons))
     if a[1].endswith(".glb"):

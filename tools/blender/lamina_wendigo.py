@@ -123,7 +123,7 @@ class Percha:
         """Adds (vertices, faces, colours) with weights: one row for the whole piece, or one per vertex."""
         v, f, c = pieza
         k = sys._getframe(1)
-        while k.f_back and k.f_back.f_code.co_name not in ("wendigo", "ella", "el"):
+        while k.f_back and k.f_back.f_code.co_name not in ("wendigo", "ella", "el", "libre"):
             k = k.f_back
         self.cuenta[k.f_code.co_name] = self.cuenta.get(k.f_code.co_name, 0) + sum(len(q) - 2 for q in f)
         b = sum(len(q) for q in self.V)

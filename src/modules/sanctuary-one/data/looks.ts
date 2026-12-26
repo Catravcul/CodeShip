@@ -133,7 +133,10 @@ const NAMED: Readonly<Record<string, Look>> = {
   // The Wendigo woman, the pole's other final boss (Berón's sheet «Wendigo Guardian Character Sheet», 2026-12-26: dark
   // grey skin painted with pale light, very long black hair, pale eyes); her antlers, bones and feathers are only on
   // her model. Her height is read off the sheet's figures against the man's (its own number is not legible): estimate.
-  // (Before `wendigo`: lookKey takes the first key it finds inside a name.)
+  // Freed (2,75 m to the crown, 3,20 m with her antlers: read off her sheet's silhouettes, estimate), she is the same
+  // body gone dark under a deer's skull. (The freed one first, and both before `wendigo`: lookKey takes the first key it
+  // finds inside a name.)
+  wendigomujerlibre: base({ hairStyle: "largo", hair: 0x191820, skin: 0x3a3236, eyes: 0xd6e8ff, feminine: true, jaw: 0.7, height: 2.75, build: 0, top: 0x211c20, pants: 0x211c20, shoes: 0x211c20 }, "Hoja de diseño de Berón (2026-12-26)"),
   wendigomujer: base({ hairStyle: "largo", hair: 0x191820, skin: 0x6f5f64, eyes: 0x9cc0ee, feminine: true, jaw: 0.7, lips: 0x33232a, height: 1.8, build: -0.05, top: 0x211c20, sleeveless: true, pants: 0x211c20, shoes: 0x211c20 }, "Hoja de diseño de Berón (2026-12-26)"),
   // The Wendigo as a man (Berón's sheet «Wendigo Spirit Concept Sheet», 2026-12-26: 1,92 m, pale grey skin, long
   // black hair, pale blue eyes, all in black); his bones, feathers and chains are only on his model.

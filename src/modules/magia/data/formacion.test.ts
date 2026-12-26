@@ -56,7 +56,7 @@ describe("T78 (D102): el árbol de la formación con los hechizos del juego", ()
     expect(t.casillas).toHaveLength(nodos.length);
     const k = t.casillas.map((c) => `${c.col},${c.fila}`);
     expect(new Set(k).size).toBe(k.length);
-    expect(t.cols).toBeLessThanOrEqual(24);
+    expect(t.cols).toBeLessThanOrEqual(26);
     expect(t.filas).toBeLessThanOrEqual(10);
   });
 });

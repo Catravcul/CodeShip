@@ -58,11 +58,14 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía | — | sin lista de especies |
 
 - [ ] LS1. Un jefe final por santuario, diseñado con Berón (el Wendigo es el modelo).
-- [ ] LS2. Guardián donde falta (hielo, sabana nueva, selva, polo).
+- [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
-- [ ] LS4. Insignias donde faltan (todo el 1).
-- [ ] LS5. Un maestro por especie en cada escenario, y la lista de especies del 2 y el 3 en la ley.
+- [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín, *propuesta nuestra*).
+- [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana), y la lista de especies del 2 y el 3 en la ley.
 - [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
+- [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
+  el de la sabana del Serengeti sí nace y crece).
+- [ ] LS8. Lo aprendido de los maestros de la Sabana se guarda en la ranura cuando los escenarios sueltos guarden (P5).
 
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 

@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
-import { PUERTA_PLANO_SAB002, puertaPlanoSab006, puertasModelo } from "@modules/sabana/domain/edificios";
+import { PUERTA_PLANO_SAB001, PUERTA_PLANO_SAB002, puertaPlanoSab006, puertasModelo } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -116,13 +116,13 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     salas: [],
   },
   {
-    id: "centro",
+    id: "SAB-001",
     nombre: "Centro de entrenamiento físico",
-    desc: "El primer edificio-árbol: plataforma, torre, yoga, gimnasio, marciales y observación.",
+    desc: "El primer edificio-árbol: plataforma, torre, yoga, gimnasio, marciales y observación. Todo se recorre andando, al aire libre: no tiene salas aparte.",
     medidas: "72 × 65 × 48 m",
-    donde: "Sabana",
+    donde: "Sabana nueva, en su claro del sector C7",
     exterior: () => aqui(elCentro()),
-    puertas: [],
+    puertas: [{ x: PUERTA_PLANO_SAB001.bx, y: 0, z: -PUERTA_PLANO_SAB001.by, mira: { x: 0, z: 0 } }],
     salas: [],
   },
   {

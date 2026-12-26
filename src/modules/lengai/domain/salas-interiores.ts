@@ -398,7 +398,7 @@ const SALAS_SAB002_SUELTAS: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx
     }
   }
   const [nombre, desc] = SAB002[id]!;
-  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso, pasos };
+  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso, pasos, origen: { edificio: PLAN_SAB002, bx, by, z } };
 });
 // A door only where the other room has its door back (one with no clear spot for it keeps the way round).
 export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002_SUELTAS.map((s) => ({

@@ -67,6 +67,7 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
   // the Matriz: its central tree of 180 m between the two of its sides; the Residencias: three in a row, west of its
   // origin; the Convivencia: its three colossal trees). Each tree: east, south, height and crown radius, m.
   const BULTOS: Readonly<Record<string, { readonly arboles: readonly (readonly [number, number, number, number])[]; readonly hojas: number; readonly manzana?: readonly [number, number, number, number] }>> = {
+    "SAB-001": { arboles: [[0, 0, 40, 15], [0, -24, 48, 14], [-26, -16, 44, 14], [-26, 13, 44, 14], [30, 25, 44, 13], [30, -26, 46, 12]], hojas: 0x54702e },
     "SAB-002": { arboles: [[0, 0, 50, 22], [-22, -4, 36, 17], [23, -2, 38, 18]], hojas: 0x4f6a2c },
     "SAB-006": { arboles: [[0, -25, 60, 24], [-30, 8, 48, 22], [30, 8, 48, 22]], hojas: 0x4c7a2a, manzana: [0, 13, 11, 5.5] },
     "SAB-003": { arboles: [[0, 0, 185, 62], [-110, -30, 112, 40], [110, -30, 112, 40]], hojas: 0x4a6b2e },

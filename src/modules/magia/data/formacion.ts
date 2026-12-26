@@ -6,6 +6,8 @@ import { CAMBIO_DE_FORMA, ELEMENTAL, HECHIZOS, TALLA } from "./hechizos";
 import { GRUPOS_FORMA, formasDelGrupo } from "./formas";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
+import { MAESTROS_POLO } from "@modules/maestros/data/polo";
+import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 
 /**
@@ -62,6 +64,8 @@ export function quienEnsena(id: string): string | undefined {
   if (p) return `${p.el}, poderoso del santuario 1, al quedar vinculados en su duelo amistoso`;
   const m1 = MAESTROS_S1.find((x) => x.id === id);
   if (m1) return `${m1.el}, de los maestros del santuario 1: acércate y pídeselo`;
+  const fauna = [...MAESTROS_SABANA.map((m) => ({ m, donde: "de la Sabana" })), ...MAESTROS_POLO.map((m) => ({ m, donde: "del polo (aún por llegar)" }))].find((x) => x.m.id === id);
+  if (fauna) return `${fauna.m.nombre.replace(/^[EL]/, (c) => c.toLowerCase())}, de los maestros ${fauna.donde}, en el santuario 1: supera su lección junto a los suyos`;
   const m2 = MAESTROS_S2.find((x) => x.id === id);
   if (m2) return `${m2.nombre}, de los maestros del santuario 2`;
   const m3 = MAESTROS.find((x) => x.id === id);
@@ -115,6 +119,8 @@ function queHaceOpcion(h: Hechizo, o: OpcionHechizo): { que: string; nota?: stri
   return { que: o.efecto || h.efecto };
 }
 
+/** Cuántas opciones encadena una rama antes de seguir en otra columna. */
+const CADENA = 9;
 /** Los nodos de un hechizo con opciones: cada rama encadena sus opciones (la primera cuelga del hechizo). */
 function nodosDeOpciones(h: Hechizo, familia: string): NodoBase[] {
   const ops = h.opciones ?? [];
@@ -124,8 +130,12 @@ function nodosDeOpciones(h: Hechizo, familia: string): NodoBase[] {
   if (h.id === ELEMENTAL.id) orden = [...info].sort((a, b) => ORDEN_ELEMENTOS.indexOf(a.o.id) - ORDEN_ELEMENTOS.indexOf(b.o.id));
   else if (info.some((x) => x.rama)) orden = [...info].sort((a, b) => (a.rama ?? "").localeCompare(b.rama ?? "") || peso(a.o) - peso(b.o));
   const ultimo = new Map<string, string>();
+  const enRama = new Map<string, number>();
   return orden.map(({ o, que, nota, rama }) => {
-    const r = h.id === ELEMENTAL.id ? "elemento" : (rama ?? o.id);
+    // A branch longer than `CADENA` goes on in another column (the table keeps its ten rows on a phone).
+    const n = rama === undefined ? 0 : (enRama.get(rama) ?? 0);
+    if (rama !== undefined) enRama.set(rama, n + 1);
+    const r = h.id === ELEMENTAL.id ? "elemento" : rama === undefined ? o.id : `${rama}#${Math.floor(n / CADENA)}`;
     const padre = ultimo.get(r) ?? h.id;
     const id = claveOpcion(h.id, o.id);
     ultimo.set(r, id);

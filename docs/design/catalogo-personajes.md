@@ -56,10 +56,10 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
 |---|---|---|---|
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
-| Josedrilo | (ya no) | 6,2 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Josedrilo | (ya no) | 7,4 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
-| Lale | (ya no) | 4,9 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Lale | (ya no) | 6,0 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 
 **Al exportar un .blend de Berón hay que hornear las shape keys** (2026-12-23). En Lale van encadenadas (cada una
 relativa a la anterior) y glTF solo sabe de claves relativas a la base: exportadas tal cual, la cara sale rota. Se
@@ -556,7 +556,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
-Hechos por código desde las dos láminas de Berón (no están en el repo), en 15 vueltas de comparación vista por vista. La
+Hechos por código desde las dos láminas de Berón (no están en el repo), en 22 vueltas de comparación vista por vista. La
 ropa y el pelo salen de `tools/blender/personas_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
 y las manos, del cuerpo base con los campos de escultura de `persona_realista.py` (fichas en `CARAS`).
 
@@ -576,4 +576,15 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   Cada punto guarda cuánto es manga (`manga`): el brazo solo mueve la manga.
 - **Lección:** el antebrazo del cuerpo base va hacia delante; la manga sigue su eje (`arm_centre`) o la mano no sale del puño.
 - **Peso:** el diezmado va antes de los cortes (los bordes entre colores quedan limpios) y las piezas pequeñas se unen en
-  una (`detalles`): 182.000 triángulos Lale (antes 368.000) y 226.000 Josedrilo.
+  una (`detalles`): 214.000 triángulos Lale (antes 368.000) y 264.000 Josedrilo.
+- **Cara:** `craneo` baja la bóveda de la cabeza; `shadows` y `mouthLine` (en `persona_realista.py`) pintan las sombras
+  suaves y la línea de la boca. En una sonrisa abierta, `openW` va por dentro de la comisura (.035): más ancha, deja
+  esquinas negras; y `mouthR` amplio (.085), o el borde se hunde en las mejillas como dos manchas.
+- **Pelo:** mechones largos, finos y planos que nacen arriba y comparten la onda. Los cortos y gruesos parecen escamas, y
+  los que caen entre los 95 y los 114 grados tapan la oreja.
+- **Lección:** toda pieza pequeña de la manga (`puno`, `broche`…) toma los pesos de la chaqueta entera; con los del tronco
+  se queda flotando al mover el brazo.
+- **Lo que no se puede igualar a la lámina, y por qué:** el contorno de tinta y el sombreado plano (el juego ilumina a todos
+  con materiales realistas); las manos en los bolsillos y el cuerpo apoyado en una pierna (la postura la ponen las animaciones
+  comunes); la cinturilla y la caña del calzado, que tapan la camiseta y el pantalón; y los rótulos de marca, sustituidos.
+- **Lo que queda algo distinto por peso en el móvil:** el dibujo del pelo, hilo a hilo, es más fino que los mechones.

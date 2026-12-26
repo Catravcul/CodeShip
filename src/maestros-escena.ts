@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { CubeFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
+import type { SerEnEscena } from "./grimorio-jugadora";
 import type { AlAlcance, Sitio } from "./escena-propia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
@@ -48,6 +49,7 @@ interface Maestro {
   readonly p: Puesto;
   readonly at: THREE.Vector3;
   fig?: Figura;
+  cerca?: boolean;
 }
 
 /** El nombre de lo que enseña («Rugido del león»). */
@@ -94,13 +96,6 @@ export class MaestrosEscena {
     return { g, f, animal };
   }
 
-  private soltar(q: Maestro): void {
-    if (!q.fig) return;
-    this.root.remove(q.fig.g, q.fig.animal.fig.root);
-    q.fig.animal.fig.dispose();
-    q.fig = undefined;
-  }
-
   frame(dt: number, t: number, hora: number, ella: { readonly x: number; readonly z: number }): void {
     this.espera -= dt;
     const mira = this.espera <= 0;
@@ -108,10 +103,16 @@ export class MaestrosEscena {
     for (const q of this.todos) {
       if (mira) {
         const d = Math.hypot(q.p.x - ella.x, q.p.z - ella.z);
-        if (!q.fig && d < VER_M) q.fig = this.hacer(q);
-        else if (q.fig && d > VER_M * 1.25) this.soltar(q);
+        // (once made, a master is kept and only hidden: the scene's clothes for its materials are kept too)
+        if (d < VER_M) q.fig ??= this.hacer(q);
+        if (q.fig && (d < VER_M || d > VER_M * 1.25)) q.cerca = d < VER_M;
       }
       if (!q.fig) continue;
+      q.fig.g.visible = !!q.cerca;
+      if (!q.cerca) {
+        q.fig.animal.fig.root.visible = false;
+        continue;
+      }
       const forma = formaA(hora);
       q.fig.animal.tomar(forma);
       q.fig.animal.update(dt, t, q.at, q.p.yaw, "calma");
@@ -122,6 +123,11 @@ export class MaestrosEscena {
         q.fig.f.update(dt);
       }
     }
+  }
+
+  /** Los que están a la vista (los hechizos que revelan). */
+  seres(): SerEnEscena[] {
+    return this.todos.flatMap((q) => (q.fig && q.cerca ? [{ nombre: q.m.nombre, clase: "persona" as const, x: q.at.x, y: q.at.y, z: q.at.z, objeto: q.fig.animal.forma === "animal" ? q.fig.animal.fig.root : q.fig.g, largoM: q.fig.animal.forma === "animal" ? q.fig.animal.largoM : 1.7 }] : []));
   }
 
   /** Lo que ofrece el botón naranja junto a uno de ellos. */

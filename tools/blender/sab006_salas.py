@@ -193,7 +193,6 @@ def puerta_oro(m, j):
         cilindro(m, Q(e * 0.75, 1.0) - polar(0.1, G(30 * j)), 0.045, 0.34, ORO, (1.0, 0.78, 0.3), 6)
 
 
-ACEROS = []  # the steel doors of the shell being built: (its first vertex, its last and one more, its bay's angle)
 ZOCALO = [CREMA]  # the dado's colour in the room being built (a room's "zocalo": S07-B's is a pale grey stone)
 
 
@@ -239,8 +238,12 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
     else:
         m.add(vs, fs, vidrio, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * n, fija=True)
     arc = [polar(RS - 0.1, G(arco_de(j, i / 16)[0]), arco_de(j, i / 16)[1]) for i in range(17)]
-    arc = [polar(RS - 0.1, G(30 * j - 13.9), Z_FUSTE - 0.6)] + arc + [polar(RS - 0.1, G(30 * j + 13.9), Z_FUSTE - 0.6)]  # (each limb runs down into its trunk and thickens it: a tree that forks, not a beam laid on a post)
-    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.31 - 0.4 * t * (1 - t)), ORO, 7, False, ORO_C)
+    # (Each limb runs down into its trunk and thickens it: a tree that forks, not a beam laid on a post. Round 28: it ends
+    # on the trunk's own axis and thinner than it, within it; it ended beside the axis and as fat as the trunk, and its
+    # flat end stuck out under the fork, most of all in the low rooms.)
+    arc = [polar(RS - 0.1, G(30 * j - 14.9), Z_FUSTE - 0.75)] + arc + [polar(RS - 0.1, G(30 * j + 14.9), Z_FUSTE - 0.75)]
+    punta = lambda t: 0.66 if t in (0.0, 1.0) else 1.0
+    nivelar(m, (0,), tubo, arc, (lambda t: (0.3 - 0.86 * t * (1 - t)) * punta(t)) if frio else (lambda t: (0.31 - 0.4 * t * (1 - t)) * punta(t)), ORO, 7, False, ORO_C)
     vs = []
     for i in range(17):  # over the arch, up to the rim beam: the limbs' gilded web
         a, z = arco_de(j, i / 16)
@@ -502,7 +505,7 @@ def cascara(m, S, modo="entera", alto=None):
     vidrio = NOCHE if S.get("noche") else VIDRIO_S
     ciegos = S.get("ciegos", {})
     ZOCALO[0] = S.get("zocalo", CREMA)
-    ACEROS.clear()
+    m.aceros = []  # this shell's steel doors: (its first vertex, its last and one more, its bay's angle). (The reviewer of round 27: kept in the mesh itself, it was a list of the module's that only held while holgar followed cascara on the same mesh.)
     if modo != "techo":
         suelo(m, S.get("gris", False))
         sector(m, RS + 0.1, RS + 0.5, 0, 360, -0.3, 0.1, ORO, ORO_C, 48)
@@ -524,7 +527,7 @@ def cascara(m, S, modo="entera", alto=None):
         if tipo == "acero":
             v0_ = len(m.v)
             puerta_acero(m, j, S.get("copos", False) and 30 * j == 270)
-            ACEROS.append((v0_, len(m.v), 30 * j))
+            m.aceros.append((v0_, len(m.v), 30 * j))
     if modo != "suelo" and S.get("arbol", True):
         if S.get("seta"):
             columna_central(m, modo == "entera" or max(corta(30 * j) or 9 for j in range(12)) > 1.12)
@@ -2499,7 +2502,7 @@ def holgar(m, sala, nv0, K):
             grupos.setdefault(g, []).append((v0, v1))
         # (The reviewer of round 26) a steel door keeps the sheet's size and goes out with its wall, as a row of furniture
         # does: grown with the shell, in the widest rooms it stood 4.4 m across and under two high.
-        suya = {i: a for v0, v1, a in ACEROS for i in range(v0, v1)}
+        suya = {i: a for v0, v1, a in getattr(m, "aceros", ()) for i in range(v0, min(v1, nv0))}
         for i in range(nv0):
             if i in suya:
                 m.v[i] = m.v[i] + Vector((math.cos(G(suya[i])) * (K - 1) * RS, math.sin(G(suya[i])) * (K - 1) * RS, 0))
@@ -2606,10 +2609,15 @@ def holgar(m, sala, nv0, K):
     corridas = 0
     esperan = {p for q in finas for p in q[5]} - fuera  # the slim ones not yet looked at: one that slides may push them on
     libre = {}  # where a slim one may start, by door and side: beside the portal
+    movidas = set()
     for a, tipo, c, s, lado, suyas, dentro, ancho, r0, r1 in sorted(finas, key=lambda q: q[6]):
         esperan -= suyas
         if suyas & fuera:  # a part of it stood before another door
             fuera |= suyas
+            continue
+        if suyas & movidas:  # (the reviewer of round 27) slid already for another door: what was measured of it here is stale
+            if ver:
+                print("  YA CORRIDA", sala, a, flush=True)
             continue
         desde = libre.get((a, lado), media_de(tipo) + 0.1)
         if dentro >= desde:  # clear as it stands
@@ -2628,6 +2636,7 @@ def holgar(m, sala, nv0, K):
             for i in indices[p]:
                 m.v[i] = m.v[i] + Vector((dx, dy, 0))
         cajas.update(nuevas)
+        movidas |= suyas
         libre[(a, lado)] = fin + 0.03
         corridas += 1
     if ver and corridas:

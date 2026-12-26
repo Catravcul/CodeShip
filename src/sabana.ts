@@ -807,7 +807,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     },
     ocupada: () => false,
     paseo,
-    seres: () => (dentro ? [] : fauna.seres()),
+    seres: () => (dentro ? [] : [...fauna.seres(), ...personas.seres(), ...maestros.seres()]),
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({

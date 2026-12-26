@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { SerEnEscena } from "./grimorio-jugadora";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { motion } from "./adapters/three/interior/step-show";
 import { STAFF } from "@modules/sanctuary-one/data/site";
@@ -261,6 +262,11 @@ export class PersonasSabana {
   /** Of those drawn, only the ones standing where `f` says (their scene position). */
   solo(f: (x: number, y: number, z: number) => boolean): void {
     for (const p of this.gente) p.g.visible &&= f(p.g.position.x, p.g.position.y, p.g.position.z);
+  }
+
+  /** Those drawn now (the spells that reveal). */
+  seres(): SerEnEscena[] {
+    return this.gente.filter((p) => p.g.visible).map((p) => ({ nombre: p.nombre, clase: "persona" as const, x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, objeto: p.g, largoM: 1.7 }));
   }
 
   /** Each one, where they are now and what they do (the Mapa's «Personajes»). */

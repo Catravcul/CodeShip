@@ -532,7 +532,8 @@ def g_arbol(k):
             g_ = 1.0 if i % 2 else 0.74
             pts = [eje(10.5) + polar(pt(10.5) * 0.62, a), eje(6.6) + polar(r * 1.08, a + w * 0.1), p + polar(r * 1.62, a + w * 0.25, 3.1),  # a bell: steep by the trunk, then sweeping flat over the ground
                    p + polar(max(r * 2.5, L * 0.66), a + w * 0.6, 1.05), p + polar(L * 0.9, a + w, 0.2), p + polar(L, a + w * 1.3, -0.9)]
-            rama(m, pts, [r * g_ * q for q in (0.3, 0.32, 0.29, 0.22, 0.13, 0.04)], 8, FICUS, m.var(TRONCO if i % 2 else tuple(0.72 * x for x in TRONCO), 0.1))
+            # (Round 34 of the exterior: a quarter fatter, as the hero view's: each great root nearly as thick as a stem of the braid where it leaves it.)
+            rama(m, pts, [r * g_ * q for q in (0.375, 0.4, 0.36, 0.275, 0.16, 0.05)], 8, FICUS, m.var(TRONCO if i % 2 else tuple(0.72 * x for x in TRONCO), 0.1))
             for j in range(3):  # its rootlets, pale over the ground
                 b2 = a + w * 0.8 + m.rng.uniform(-0.6, 0.6)
                 rama(m, [pts[4], p + polar(L * 1.02, (a + w + b2) / 2, 0.12), p + polar(L * m.rng.uniform(1.1, 1.3), b2, -0.4)], [r * 0.1, r * 0.07, r * 0.02], 5, FICUS, (1.0, 0.86, 0.6), nivel=(0, 1))
@@ -546,7 +547,7 @@ def g_arbol(k):
             a = TAU * (i + 0.5 + m.rng.uniform(-0.2, 0.2)) / 12
             L2, w2 = r * m.rng.uniform(2.3, 3.0), m.rng.uniform(-0.4, 0.4)
             pts = [eje(6.5) + polar(pt(6.5) * 0.7, a), eje(3.8) + polar(r * 1.12, a + w2 * 0.2), p + polar(r * 1.75, a + w2 * 0.5, 1.3), p + polar(L2 * 0.85, a + w2 * 0.8, 0.3), p + polar(L2, a + w2, -0.7)]
-            rama(m, pts, [r * q for q in (0.17, 0.18, 0.15, 0.1, 0.03)], 6, FICUS, m.var(tuple(0.86 * x for x in TRONCO), 0.1))
+            rama(m, pts, [r * q for q in (0.2, 0.215, 0.18, 0.12, 0.035)], 6, FICUS, m.var(tuple(0.86 * x for x in TRONCO), 0.1))
         rr, dados = random.Random(900 + ord(k)), m.rng.getstate()  # (its own dice: the crown and the apples stay where they were)
         for i in range(44):  # the tangle of fine pale roots over the ground between the great ones (the hero view), winding out
             a, w3 = TAU * (i + rr.uniform(-0.4, 0.4)) / 44, rr.uniform(-0.5, 0.5)

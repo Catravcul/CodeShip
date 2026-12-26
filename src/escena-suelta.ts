@@ -113,11 +113,12 @@ const tareas = (donde: string): PadSetup["plus"] => ({ label: "Tareas", open: ()
 
 // --- El Mapa: los sitios de este escenario (su «Ir») y los otros escenarios de su santuario (su página) ---
 const box = (x: number, z: number, r: number) => ({ centre: { x, y: 1, z }, half: { x: r, y: 1, z: r } });
-function mapa(nodos: AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir: (id: string) => void, otros: readonly { readonly id: string; readonly label: string; readonly desc: string; readonly ir: () => void }[]): AreasWindow {
-  const lejos = Math.max(60, ...nodos.map((n) => Math.hypot(n.centre.x, n.centre.z) + n.half.x)) * 1.2;
+function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir: (id: string) => void, otros: readonly { readonly id: string; readonly label: string; readonly desc: string; readonly ir: () => void }[]): { open(): void } {
+  const lejos = Math.max(60, ...nodos().map((n) => Math.hypot(n.centre.x, n.centre.z) + n.half.x)) * 1.2;
   const extra: AreaNode[] = otros.map((o, i) => ({ id: `escenario:${o.id}`, label: o.label, desc: o.desc, goal: o.id, fixture: o.id, ...box(lejos, (i - (otros.length - 1) / 2) * 30, 8), category: "Escenarios" }));
-  const M: AreaMap = { vehicle, nodes: [...nodos, ...extra], links: [] };
-  return new AreasWindow(root, {
+  // (asked again as it opens: someone's place there is where they are now)
+  let M: AreaMap = { vehicle, nodes: [...nodos(), ...extra], links: [] };
+  const ventana = new AreasWindow(root, {
     here: () => vehicle,
     map: () => M,
     whole,
@@ -127,6 +128,12 @@ function mapa(nodos: AreaNode[], vehicle: AreaMap["vehicle"], whole: string, ir:
       ir(n.id);
     },
   });
+  return {
+    open: () => {
+      M = { ...M, nodes: [...nodos(), ...extra] };
+      ventana.open();
+    },
+  };
 }
 
 let frameEscena: (dt: number) => void = () => {};
@@ -216,7 +223,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
         { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "El santuario 1: se carga en su página", ir: () => irA("santuario") },
       ];
   const mapaPropio = mapa(
-    e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
+    () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
     poloDragon ? "El polo del dragón" : polo ? "El polo" : lengai ? "La sabana recreada" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => e.ir(id),
@@ -300,7 +307,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     ? sitiosFondo().map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, ...box(q.x, q.z, q.r), category: "Fondo" }))
     : SALAS_PN.filter((q) => q.id !== "esclusa").map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, centre: { x: (q.x0 + q.x1) / 2, y: 1, z: (q.z0 + q.z1) / 2 }, half: { x: (q.x1 - q.x0) / 2, y: 1, z: (q.z1 - q.z0) / 2 }, category: "Salas" }));
   const aLaNave = (): void => irA("nave", fondo ? "autosustento:esclusa" : PUNTO_COMPUERTA_PLANTA);
-  const mapaEscena = mapa(sitios, "entrenamiento", fondo ? "El fondo de la fosa" : "La planta nuclear", (id) => void escena?.ir?.(id), [
+  const mapaEscena = mapa(() => sitios, "entrenamiento", fondo ? "El fondo de la fosa" : "La planta nuclear", (id) => void escena?.ir?.(id), [
     { id: "nave", label: "La nave de agua", desc: "Por la compuerta, a la nave (se carga en su página)", ir: aLaNave },
     ...(fondo ? [{ id: "planta", label: "La planta nuclear", desc: "Tras su compuerta, en la roca (se carga en su página)", ir: () => irA("planta") }] : [{ id: "fondo", label: "El fondo de la fosa", desc: "Por la compuerta de arriba, nadando (se carga en su página)", ir: () => irA("fondo") }]),
   ]);

@@ -675,9 +675,10 @@ está en el repo.
   pieza por hueso (`cabeza`, `mandibula`, `cuello`, `torso`, `pelvis`, `brazo`, `antebrazo`, `mano`, `dedo`, `una`, `muslo`,
   `pierna`, `pie`, `cola0`…`cola2`, `cola-punta`), cada una en el espacio de su hueso y con las medidas del código; lo que
   brilla en azul va en `<hueso>_brillo`. El juego las cuelga de cada hueso (`vestir`) y refleja las de un lado.
-- **Medidas:** 124.000 triángulos dibujados (las piezas repetidas se comparten) y 1,8 MB. De pie mide 4,28 de las
+- **Medidas:** 127.000 triángulos dibujados (las piezas repetidas se comparten) y 1,9 MB. De pie mide 4,04 de las
   unidades del código, que el juego lleva a sus 4,6 de siempre; a escala de héroe, 3,50 m con las astas.
 - **La cola** baja hacia atrás hasta cerca del suelo y riza la punta (`COLA` en `wendigo.ts`, la misma en el script).
 - **`WENDIGO_SOLO=cabeza,torso`** esculpe solo esas piezas, para mirar antes una parte.
-- **Pendiente de las vueltas:** muslos y gemelos más gruesos, placas del pecho, runas azules en el tendón, llamas y
+- **Postura:** el tronco va muy encorvado (`ENCORVA` en `wendigo.ts`, la misma en el script), casi a cuatro patas como en su lámina.
+- **Pendiente de las vueltas:** placas en capas a lo largo de brazos y piernas, runas azules en el tendón, llamas y
   espíritus; el modelo ligero de las guerras.

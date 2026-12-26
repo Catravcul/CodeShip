@@ -21,6 +21,8 @@ import { descargar, montarGlb } from "./descarga";
  */
 const tau = Math.PI * 2;
 
+/** How far its trunk bends forward, walking (rad): nearly on all fours, as his sheet. */
+const ENCORVA = 0.85;
 /** The pelvis over the ground, standing (the code's metres): its feet on it. */
 const PELVIS_Y = 2.0;
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down, how many go on
@@ -28,7 +30,7 @@ const PELVIS_Y = 2.0;
 const COLA = { vertebras: 18, largo: 0.2, raiz: 0.8, rectas: 12, rizo: 0.24 } as const;
 
 /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
-const ALTO_ESCULPIDO = 4.28;
+const ALTO_ESCULPIDO = 4.04;
 
 /** The sculpted pieces by their bone's name, fetched once: what glows (`<bone>_brillo`) with its own light, and all of
  * it past the fog like the rest of him. */
@@ -156,7 +158,7 @@ export class Wendigo {
 
     // --- Spine and trunk: hunched forward, ribs showing ---
     this.pelvis.add(this.torso);
-    this.torso.rotation.x = 0.55;
+    this.torso.rotation.x = ENCORVA;
     const vientre = hueso(0.5, 0.17, 0.2, piel, 12);
     vientre.rotation.x = Math.PI;
     this.torso.add(vientre);
@@ -299,8 +301,8 @@ export class Wendigo {
       const dedos: THREE.Group[] = [];
       for (let k = 0; k < 4; k++) {
         const d = new THREE.Group();
-        d.position.set((k - 1.5) * 0.03, -0.16, 0);
-        d.rotation.z = (k - 1.5) * 0.1;
+        d.position.set((k - 1.5) * 0.046, -0.17, 0);
+        d.rotation.z = (k - 1.5) * 0.16;
         d.add(hueso(0.22, 0.016, 0.012, pielOsc, 6));
         const d2 = new THREE.Group();
         d2.position.y = -0.22;
@@ -325,7 +327,8 @@ export class Wendigo {
     // --- Legs: digitigrade (thigh, shin, the long foot bone, toes with claws) ---
     for (const s of [-1, 1]) {
       const cad = new THREE.Group();
-      cad.position.set(s * 0.17, -0.05, 0);
+      cad.position.set(s * 0.26, -0.05, 0);
+      cad.rotation.z = s * 0.1; // (a wide stance, as his sheet)
       this.pelvis.add(cad);
       cad.add(hueso(0.78, 0.1, 0.06, pielOsc));
       const rodilla = new THREE.Group();
@@ -503,9 +506,9 @@ export class Wendigo {
     const paso = this.paso;
     const respira = Math.sin(t * 0.6) * 0.02;
     // Walking: hunched, arms hanging low and swinging; flying: leaning into the flight, arms back, legs trailing.
-    this.torso.rotation.x = 0.55 + vuelo * 0.6 + respira + rec * 0.35;
+    this.torso.rotation.x = ENCORVA + vuelo * 0.35 + respira + rec * 0.2;
     this.cuerpo.rotation.x = vuelo * 0.5;
-    this.cuello.rotation.x = -0.25 - vuelo * 0.6 - rec * 0.2;
+    this.cuello.rotation.x = -0.4 - vuelo * 0.45 - rec * 0.2;
     this.cabeza.rotation.y = Math.sin(t * 0.23) * 0.25 * (1 - rec);
     this.mandibula.rotation.x = 0.3 + 0.08 * Math.sin(t * 1.3);
     this.pelvis.position.y = PELVIS_Y - (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso));

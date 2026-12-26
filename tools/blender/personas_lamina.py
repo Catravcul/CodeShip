@@ -470,9 +470,8 @@ def aligerar(body, ropa):
     return grande + [r]
 
 
-def persona(pid, con_ropa=True):
-    """Build the whole figure on the game's skeleton. Needs persona_realista's base bundle open."""
-    import bpy
+def desnudo(pid):
+    """The body without hair or clothes, sculpted and painted, with its eyes and teeth. Needs persona_realista's base bundle open."""
     import persona_realista as Q
     P = CARAS[pid]
     Q.BASE_LEVEL = 2
@@ -500,6 +499,14 @@ def persona(pid, con_ropa=True):
     for o in eyes:
         R.put(o, retocar(R.coords(o), RETOQUES[pid], True))
     R.Skull.skin = R.bvh_of([body])[0]
+    return body, eyes, teeth
+
+
+def persona(pid, con_ropa=True):
+    """Build the whole figure on the game's skeleton."""
+    import bpy
+    import persona_realista as Q
+    body, eyes, teeth = desnudo(pid)
     pelo = PELO[pid]()
     for o in pelo:
         Q.rigid(o, "Head")

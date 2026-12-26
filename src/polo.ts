@@ -262,7 +262,7 @@ export function crearPolo(o: {
     ventisca.mecer(o.camera, paseo.yaw);
   }
 
-  // --- The Wendigo, now a 3 m HERO (Berón 21:03; before, 17:34, the 1's giant guardian outside the ventisca): its short
+  // --- The Wendigo, a HERO (3,5 m freed, 1,92 m as a man; Berón 21:03 and his sheets of 12-26; before, 17:34, the 1's giant guardian outside the ventisca): its short
   // round on the pack near where she arrives, flying low now and then with the grimorio (modules/polo/domain/guardian.ts). ---
   // --- The ice dragon, the pole's guardian (Berón 2026-12-18, «idéntico a la foto»): its dance round the pole, outside
   // the ventisca, high over the trees (modules/polo/data/dragon-hielo.ts). ---
@@ -320,7 +320,7 @@ export function crearPolo(o: {
       .filter((q) => q.kind !== "copa")
       .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
     { id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
-    { id: "guardian", label: "El Wendigo (héroe)", desc: "Héroe de 3 m (ya no es gigante): anda su ronda por la banquisa y vuela bajo con el grimorio de la magnate", x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
+    { id: "guardian", label: "El Wendigo (héroe)", desc: `En paz anda su ronda por la banquisa como hombre (${HEROE_WENDIGO.altoHumanoM.value.toLocaleString("es")} m); liberado (${HEROE_WENDIGO.altoM.value.toLocaleString("es")} m con las astas) vuela bajo con el grimorio de la magnate`, x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
     { id: "hora:tarde", label: "Ir a la tarde (18:00)", desc: "El sol rasante del atardecer polar", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -534,7 +534,7 @@ export function crearPolo(o: {
         // Below the nunatak's nests, on the glacier.
         paseo.poner(640, -60, Math.atan2(640 - 612, -60 + 105));
       } else if (id === "guardian") {
-        // A few metres from the hero, facing it (it is 3 m tall).
+        // A few metres from the hero, facing it.
         const g = guardian.pos;
         ponerJunto(g.x, g.z, 7);
       } else if (id === "torellneset") {

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { WENDIGO, faseWendigo } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_S, dondeWendigo, pasoWendigo, type EstadoWendigo } from "@modules/sanctuary-one/domain/wendigo";
+import { descargar, montarGlb } from "./descarga";
 
 /**
  * THE WENDIGO, the glacier's guardian (modules/sanctuary-one/data/wendigo.ts), sculpted after Berón's picture: a deer's
@@ -12,8 +13,46 @@ import { ZANCADA_S, dondeWendigo, pasoWendigo, type EstadoWendigo } from "@modul
  * Built in metres of a 4,6 m creature, then the anaconda's guardian scale (s1-anaconda.ts): 3,6 km tall. Its bones are
  * groups, so it walks (hunched, arms swinging low), flies (the magnate grimorio: body leaning forward, arms back, legs
  * and tail trailing) and breathes. Drawn past the fog, like every guardian.
+ *
+ * This is his FREED form (Berón 2026-12-26, with its sheet: «la forma liberada es más poderosa y solo la usa cuando es
+ * necesario»). What the code draws here is only what is seen while his sculpted body comes (`vestir`): a beast of old
+ * bone over black sinew, plates and blades of bone, long claws, a tail of vertebrae to the ground and torn black cloth,
+ * blue fire in its sockets (public/modelos/wendigo-liberado.glb, from tools/blender/wendigo_liberado.py).
  */
 const tau = Math.PI * 2;
+
+/** How far its trunk bends forward, walking (rad): nearly on all fours, as his sheet. */
+const ENCORVA = 0.85;
+/** The pelvis over the ground, standing (the code's metres): its feet on it. */
+const PELVIS_Y = 2.0;
+/** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down, how many go on
+ * straight and how much each of the last ones curls up. (tools/blender/wendigo_liberado.py stands it the same way.) */
+const COLA = { vertebras: 18, largo: 0.2, raiz: 0.8, rectas: 12, rizo: 0.24 } as const;
+
+/** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
+const ALTO_ESCULPIDO = 4.04;
+
+/** The sculpted pieces by their bone's name, fetched once: what glows (`<bone>_brillo`) with its own light, and all of
+ * it past the fog like the rest of him. */
+let piezas: Promise<ReadonlyMap<string, THREE.Object3D>> | undefined;
+function piezasLiberado(): Promise<ReadonlyMap<string, THREE.Object3D>> {
+  const url = `${import.meta.env.BASE_URL}modelos/wendigo-liberado.glb`;
+  piezas ??= descargar(url, async (datos, texturas) => {
+    const gltf = await montarGlb(datos, texturas);
+    const brillo = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, fog: false });
+    const m = new Map<string, THREE.Object3D>();
+    gltf.scene.traverse((o) => {
+      const malla = o as THREE.Mesh;
+      if (!malla.isMesh) return;
+      if (o.name.endsWith("_brillo")) malla.material = brillo;
+      else (malla.material as THREE.MeshStandardMaterial).fog = false;
+      m.set(o.name, o);
+    });
+    return m;
+  });
+  piezas.catch(() => (piezas = undefined));
+  return piezas;
+}
 
 function mat(color: number, o: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.8, fog: false, ...o });
@@ -96,7 +135,7 @@ export class Wendigo {
 
     this.root.add(this.cuerpo);
     this.cuerpo.add(this.pelvis);
-    this.pelvis.position.y = 2.15;
+    this.pelvis.position.y = PELVIS_Y;
 
     // --- Pelvis, loincloth ---
     const cadera = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), piel);
@@ -119,7 +158,7 @@ export class Wendigo {
 
     // --- Spine and trunk: hunched forward, ribs showing ---
     this.pelvis.add(this.torso);
-    this.torso.rotation.x = 0.55;
+    this.torso.rotation.x = ENCORVA;
     const vientre = hueso(0.5, 0.17, 0.2, piel, 12);
     vientre.rotation.x = Math.PI;
     this.torso.add(vientre);
@@ -262,8 +301,8 @@ export class Wendigo {
       const dedos: THREE.Group[] = [];
       for (let k = 0; k < 4; k++) {
         const d = new THREE.Group();
-        d.position.set((k - 1.5) * 0.03, -0.16, 0);
-        d.rotation.z = (k - 1.5) * 0.1;
+        d.position.set((k - 1.5) * 0.046, -0.17, 0);
+        d.rotation.z = (k - 1.5) * 0.16;
         d.add(hueso(0.22, 0.016, 0.012, pielOsc, 6));
         const d2 = new THREE.Group();
         d2.position.y = -0.22;
@@ -288,7 +327,8 @@ export class Wendigo {
     // --- Legs: digitigrade (thigh, shin, the long foot bone, toes with claws) ---
     for (const s of [-1, 1]) {
       const cad = new THREE.Group();
-      cad.position.set(s * 0.17, -0.05, 0);
+      cad.position.set(s * 0.26, -0.05, 0);
+      cad.rotation.z = s * 0.1; // (a wide stance, as his sheet)
       this.pelvis.add(cad);
       cad.add(hueso(0.78, 0.1, 0.06, pielOsc));
       const rodilla = new THREE.Group();
@@ -316,11 +356,11 @@ export class Wendigo {
 
     // --- The tail Berón asked for: long and thin from the base of the spine, its tip a black tuft ---
     let padre: THREE.Object3D = this.pelvis;
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < COLA.vertebras; i++) {
       const seg = new THREE.Group();
-      seg.position.set(0, i ? -0.17 : 0.02, i ? 0 : -0.2);
-      if (!i) seg.rotation.x = 2.2;
-      seg.add(hueso(0.17, 0.06 - i * 0.0042, 0.056 - i * 0.0042, piel, 8));
+      seg.position.set(0, i ? -COLA.largo : 0.02, i ? 0 : -0.2);
+      if (!i) seg.rotation.x = COLA.raiz;
+      seg.add(hueso(COLA.largo, 0.06 - i * 0.0028, 0.056 - i * 0.0028, piel, 8));
       padre.add(seg);
       this.cola.push(seg);
       padre = seg;
@@ -334,13 +374,85 @@ export class Wendigo {
       mechon.push(c);
     }
     const borla = new THREE.Mesh(mergeAll(mechon), pelo);
-    borla.position.y = -0.17;
+    borla.position.y = -COLA.largo;
     padre.add(borla);
 
     this.root.scale.setScalar(escala);
     this.root.traverse((n) => {
       n.frustumCulled = false;
     });
+    // What the code drew stands as tall as the creature too, so it does not grow when its sculpted body comes.
+    this.root.updateMatrixWorld(true);
+    const dibujado = new THREE.Box3().setFromObject(this.cuerpo).max.y / escala;
+    if (dibujado > 0) this.cuerpo.scale.setScalar(WENDIGO.altoM.value / dibujado);
+    this.listo = this.vestir();
+  }
+
+  /** Done once its sculpted body is on its bones, or once it is known not to come. */
+  readonly listo: Promise<void>;
+
+  /**
+   * Its sculpted body (the freed form of Berón's sheet, 2026-12-26; tools/blender/wendigo_liberado.py): once the pieces
+   * are here, each one takes the place of what the code drew on its bone, and the bones go on as they were. If they do
+   * not come, it stays as the code drew it.
+   */
+  private async vestir(): Promise<void> {
+    let P: ReadonlyMap<string, THREE.Object3D>;
+    try {
+      P = await piezasLiberado();
+    } catch {
+      return;
+    }
+    const viejas: THREE.Mesh[] = [];
+    this.cuerpo.traverse((n) => {
+      if ((n as THREE.Mesh).isMesh) viejas.push(n as THREE.Mesh);
+    });
+    for (const m of viejas) {
+      m.removeFromParent();
+      m.geometry.dispose();
+    }
+    const pon = (g: THREE.Object3D, nombre: string, espejo = false, k = 1): void => {
+      for (const n of [nombre, `${nombre}_brillo`]) {
+        const o = P.get(n);
+        if (!o) continue;
+        const c = o.clone();
+        c.position.set(0, 0, 0);
+        c.scale.set(espejo ? -k : k, k, k);
+        c.traverse((q) => (q.frustumCulled = false));
+        g.add(c);
+      }
+    };
+    pon(this.pelvis, "pelvis");
+    pon(this.torso, "torso");
+    pon(this.cuello, "cuello");
+    pon(this.cabeza, "cabeza");
+    pon(this.mandibula, "mandibula");
+    // (The pieces are his left's; the first of each pair is his right.)
+    this.brazos.forEach((b, i) => {
+      pon(b.hombro, "brazo", !i);
+      pon(b.codo, "antebrazo", !i);
+      pon(b.mano, "mano", !i);
+      for (const d of b.dedos) {
+        pon(d, "dedo");
+        const punta = d.children.find((q) => (q as THREE.Group).isGroup);
+        if (punta) pon(punta, "una");
+      }
+    });
+    this.piernas.forEach((p, i) => {
+      pon(p.cadera, "muslo", !i);
+      pon(p.rodilla, "pierna", !i);
+      pon(p.tobillo, "pie", !i);
+    });
+    const n = this.cola.length;
+    this.cola.forEach((c, i) => pon(c, `cola${Math.min(2, Math.floor((i * 3) / n))}`, false, COLA.largo / 0.17));
+    const fin = this.cola[n - 1];
+    if (fin) {
+      const g = new THREE.Group();
+      g.position.y = -COLA.largo;
+      fin.add(g);
+      pon(g, "cola-punta");
+    }
+    this.cuerpo.scale.setScalar(WENDIGO.altoM.value / ALTO_ESCULPIDO);
   }
 
   /** R9: its guard's clock while it walks its ring (the pigs follow it); undefined while it waits for a newborn (they wait). */
@@ -401,12 +513,12 @@ export class Wendigo {
     const paso = this.paso;
     const respira = Math.sin(t * 0.6) * 0.02;
     // Walking: hunched, arms hanging low and swinging; flying: leaning into the flight, arms back, legs trailing.
-    this.torso.rotation.x = 0.55 + vuelo * 0.6 + respira + rec * 0.35;
+    this.torso.rotation.x = ENCORVA + vuelo * 0.35 + respira + rec * 0.2;
     this.cuerpo.rotation.x = vuelo * 0.5;
-    this.cuello.rotation.x = -0.25 - vuelo * 0.6 - rec * 0.2;
+    this.cuello.rotation.x = -0.4 - vuelo * 0.45 - rec * 0.2;
     this.cabeza.rotation.y = Math.sin(t * 0.23) * 0.25 * (1 - rec);
     this.mandibula.rotation.x = 0.3 + 0.08 * Math.sin(t * 1.3);
-    this.pelvis.position.y = 2.15 - (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso));
+    this.pelvis.position.y = PELVIS_Y - (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso));
     this.brazos.forEach((b, i) => {
       const s = i ? 1 : -1;
       const swing = Math.sin(paso + (i ? 0 : Math.PI)) * 0.45;
@@ -430,8 +542,9 @@ export class Wendigo {
       p.tobillo.rotation.x = mueve * (-0.95 - swing * 0.2) + vuelo * -0.2 + rec * (rodilla ? -0.4 : -0.6);
     });
     this.cola.forEach((c, i) => {
-      if (i === 0) c.rotation.x = 2.2 - vuelo * 0.6;
-      else c.rotation.x = 0.06 + 0.05 * Math.sin(t * 0.8 - i * 0.5);
+      // Down and back to near the ground, its end curled up (his sheet); flying, it trails behind.
+      if (i === 0) c.rotation.x = COLA.raiz + vuelo * 0.6;
+      else c.rotation.x = (i < COLA.rectas ? 0.02 : COLA.rizo * (1 - vuelo * 0.7)) + 0.05 * Math.sin(t * 0.8 - i * 0.5);
       c.rotation.z = Math.sin(t * (0.7 + vuelo * 0.8) - i * 0.45) * (0.08 + i * 0.012);
     });
   }

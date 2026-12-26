@@ -48,7 +48,7 @@ const BASE = cuadrupedo({
     med("gigante demacrado del invierno: la piel tensa sobre los huesos, los labios comidos, los ojos hundidos; en algunos relatos, con cornamenta de ciervo", real(`${WE}; Johnston 1990, «Ojibway Heritage» (Basil Johnston), cap. «Windigo»`)),
     med("cráneo de ciervo con cornamenta ancha de muchas puntas, crin negra, piel gris rojiza con las costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído", supuesto("la imagen de Berón (2026-12-17)")),
     med("la cola larga y fina con un mechón al final", supuesto("Berón 2026-12-17: «agrégale una cola»")),
-    med("héroe: de pie mide 3 m (en escena, el cuerpo esculpido de 4,6 m dibujado a 3 m); ya no es gigante", supuesto("Berón 2026-12-17 21:03: «dejará de ser un gigante y pasará a ser 3 m de alto y pasa a ser héroe»")),
+    med("héroe: liberado mide 3,5 m con las astas (en escena, el cuerpo esculpido de 4,6 m dibujado a 3,5 m); ya no es gigante", supuesto("lámina de Berón de su forma liberada (2026-12-26): 3,50 m (aprox.); antes 3 m (Berón 2026-12-17 21:03: «dejará de ser un gigante y pasará a ser 3 m de alto y pasa a ser héroe»)")),
     med("las patas digitígradas (anda sobre los dedos, el talón alto), como los ciervos y los lobos", real(W("Digitigrade"))),
     med("columna en bloques; cara de cubos", BLOQUES),
     med("proporciones del cuerpo", PROP),

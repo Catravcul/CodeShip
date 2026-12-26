@@ -391,6 +391,33 @@ plano de pisar cambia en el suelo (las piedras, más grandes) y en el borde de l
 sigue andando por el otro lado). Peso: 6,42 MB el de lejos (antes 6,50) y 5,14 MB el de cerca (antes 5,11). Mirado en el juego (sabana nueva): la
 manzana con su marco amarillo y, junto al estanque, las piedras redondas con su musgo.
 
+## Salas, vuelta 25 (decimoctava tanda)
+
+Comparados otra vez los alzados de distribución, almacén, conservación y la escuela con sus láminas:
+
+- Distribución (S08-B, alzados): las vitrinas del muro eran mostradores abiertos con una visera; la lámina dibuja un
+  cuerpo bajo de acero, la bandeja de género bajo una campana alta de cristal con la frente redondeada, y encima una
+  lámpara azul claro sobre dos postes. Es `expositor_caja` (las diez del muro; el bufé del comedor sigue con
+  `expositor`). Su cuerpo sube hasta 0,72 m: con 0,6 m el plano de lo que estorba (entre la rodilla, 0,55 m, y la
+  cabeza) no veía la vitrina, porque el cristal no cuenta, y se la habría atravesado.
+- Zócalo: bajo los ventanales, distribución, almacén y conservación llevan en sus láminas una piedra gris clara donde
+  las demás salas lo llevan crema. Una sala lo dice con `zocalo=(color)` en `SALAS`; `cascara` lo deja en `ZOCALO`
+  para `bahia`.
+- Puertas doradas (S04-A, alzado A, y las demás salas que las llevan): las ramas de cada hoja eran palos rectos; la
+  lámina las dibuja como una planta, todas curvas (un tallo en ese, una rama hacia la clave y dos hacia fuera), y con
+  un travesaño de oro abajo. Las ramas pasan por una curva suave (`rama`, dentro de `puerta_oro`) y adelgazan hacia
+  la punta. Solo en el nivel de cerca.
+- Pantallas de pie (S08-B y S09-A): `terminal` lleva el marco claro y ancho, una línea de texto y barras de luz que
+  suben, y una tira de luz en el pie; admite ancho y altura. El almacén usa `terminal` donde su lámina dibuja pantallas
+  sobre un pie (junto a la puerta y junto a los bidones); llevaba `consola`, una caja con la pantalla encima.
+- Almacén (S09-A, alzado A): los tres bidones son de esmalte claro con dos aros y un pomo en la tapa, sin luz
+  (`bidon(..., palido=True)`); eran de acero con una tira de luz.
+- Queda: la lámina de conservación no dibuja puerta donde el juego la necesita (alzado C: en su sitio hay tres arcones
+  y una pantalla); el azul de las pantallas es más vivo en las láminas (`PANTALLA` es de todas las salas: no se tocó).
+
+Comprobado: el paso de tres personas no cambia (87 % a 96 % del suelo libre, todas las puertas con paso). Peso de las
+salas que cambian: escuela, preparación y procesamiento suben unos 35 KB cada una (las ramas curvas de sus puertas).
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

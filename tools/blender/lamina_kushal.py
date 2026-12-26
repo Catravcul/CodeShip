@@ -129,9 +129,9 @@ def vestir(body, eyes, P, C):
         z = np.linspace(1.215, 1.535, 22)
         T, Sz = np.meshgrid(th, z)
         o, d, r = torno(C.brazo[k], C.eje_brazo[k], T, Sz, 1.385, .15)
-        hol = .004 + .010 * suave(1.40, 1.22, Sz) + .013 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
+        hol = .004 + .003 * suave(1.40, 1.22, Sz) + .006 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
         arr = .0022 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
-        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .045 + .010 * suave(1.24, 1.38, Sz), 9)), 6, True) + hol + arr)[..., None]
+        A = o + d * (alisar(np.where(Sz < 1.385, .048 - .006 * suave(1.385, 1.215, Sz), np.maximum(r, .034)), 6, True) + hol + arr)[..., None]
         A[..., 0] = np.where(A[..., 0] * k < .13, .13 * k, A[..., 0])
         M.rejilla(A, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003, uv=(.05, .45, .04, .5))
     partes.append(M.objeto(C, material("camiseta", L, rough=.9)))
@@ -244,6 +244,7 @@ def vestir(body, eyes, P, C):
 
     # ── Trousers: loose, low crotch, creased, gathered over the shoe; the torn knees show the leg ──
     M = Monton("pantalon")
+    telas = []
     Ls = []
     for k, s in LADOS:
         th = np.linspace(-math.pi, math.pi, 56, endpoint=False)
@@ -256,7 +257,7 @@ def vestir(body, eyes, P, C):
             f = suave(.60, .86, q)[..., None]
             return c * (1 - f) + np.stack([np.full(q.shape, .070 * k), np.full(q.shape, -.012)], -1) * f
         o, d, r = torno(C.pierna[k], eje, T, Sz, plano=k)
-        rad = curva([(.17, .050), (.20, .058), (.235, .072), (.285, .080), (.36, .071), (.50, .073), (.66, .084), (.80, .095), (.90, .098), (.98, .080), (1.08, .040)], Sz)
+        rad = curva([(.17, .050), (.20, .058), (.235, .068), (.285, .074), (.36, .064), (.50, .066), (.66, .076), (.80, .087), (.90, .092), (.98, .080), (1.08, .040)], Sz)
         r = np.maximum(alisar(r, 4, True) + .012, rad * (1 + .05 * np.cos(T)))
         lim = np.where(d[..., 0] * k < -1e-6, o[..., 0] * k / np.maximum(-d[..., 0] * k, 1e-6), 9)
         r = np.where(Sz > .74, np.minimum(r, np.maximum(lim - .001, .01)), np.minimum(r, np.maximum(lim - .006 - .02 * suave(.74, .55, Sz), .01)))
@@ -266,6 +267,7 @@ def vestir(body, eyes, P, C):
         arr += .0035 * np.sin(5 * tb - 21 * Sz) * suave(.26, .40, Sz) * suave(1.0, .85, Sz)
         arr += .0028 * np.sin(TAU * Sz / .085 + 2.2 * np.abs(tb)) * suave(.62, .72, Sz) * suave(.88, .78, Sz) * suave(1.8, .2, np.abs(tb))
         G = o + d * (r + arr * suave(0, .02, lim - r + .012))[..., None]
+        telas.append(G)
         L = Lienzo(768, 1024, VERDE, G, True)
         L.tela(.03, 30 + k), L.pliegues(arr, .13)
         L.c *= (.96 + .08 * ruido(768, 1024, 60, 90, 6))[..., None]
@@ -345,7 +347,7 @@ def vestir(body, eyes, P, C):
     ga = np.sin(TAU * 2.2 * tex.U + 1.5 * np.sin(tex.V * 7))
     tex.c *= (1 - .22 * suave(-.1, -1, ga))[..., None]
     nu, m = 46, 15
-    cam = linea([(-.150, .020, 1.462), (-.112, .058, 1.500), (-.055, .080, 1.518), (.010, .086, 1.522), (.070, .076, 1.518), (.120, .058, 1.500), (.150, .060, 1.462)], nu)
+    cam = linea([(-.128, .040, 1.468), (-.100, .062, 1.496), (-.055, .080, 1.518), (.010, .086, 1.522), (.070, .076, 1.518), (.120, .058, 1.500), (.150, .060, 1.462)], nu)
     debajo = (bvh_rejilla(V, False), bvh_rejilla(K, False))
     for q in cam:                                                         # (it lies on the vest, not in the air)
         h = [b.ray_cast((q[0], q[1] + e, 1.75), (0, 0, -1), .6)[0] for b in debajo for e in (-.015, 0, .010)]
@@ -361,7 +363,7 @@ def vestir(body, eyes, P, C):
         s = float(suave(.080, .135, abs(cam[i, 0])))                       # (upright at the nape, flat on the shoulders)
         cruza = np.array([0, -s, 1 - s]) / math.hypot(s, 1 - s)
         fuera = fuera * (1 - s) + np.array([0, 0, s])
-        an = .040 * (.45 + .55 * math.sin(math.pi * min(1, max(0, .08 + .9 * t))) ** .5)
+        an = .047 * (.45 + .55 * math.sin(math.pi * min(1, max(0, .08 + .9 * t))) ** .5)
         for j in range(m):
             G[j, i] = cam[i] + cruza * (-w[j] * an * .9) + fuera * (.004 + .020 * (w[j] * .5 + .5) ** 1.3 + .0065 * math.sin(6.5 * w[j] + 5 * t))
     M.rejilla(G[::-1], ("piel", ("Head", "ShoulderLeft", "ShoulderRight", "ForearmLeft", "ForearmRight")), dentro=.004, uv=(0, 1, .55, .68))
@@ -403,9 +405,20 @@ def vestir(body, eyes, P, C):
     for x, y, z, l in ((.074, -.158, 1.012, .030), (.055, -.162, 1.000, .040)):
         oro.tubo([(x, y, z + .008), (x, y, z - l * .4)], .0011, cad, m=5)
         oro.disco((x, y - .002, z - l), (0, -1, 0), (0, 0, 1), .0125, .004, cad, uv=(.5, 1, .5, 1))
-    cadena([(.020, .098, 1.005), (.035, .106, .955), (.075, .110, .915), (.115, .098, .925), (.142, .070, .985)], 26, .0060)
-    cadena([(.045, .100, 1.005), (.075, .106, .965), (.120, .092, .968), (.146, .060, 1.005)], 20, .0050)
-    cuero.tubo(linea([(-.03, .098, 1.005), (.03, .104, .980), (.09, .100, .985), (.14, .066, 1.01)], 16), .0050, cad, m=6, plano=.5)
+    # behind, on his right: the belt, a chain swinging from its ring and a loop of cord
+    atras_ = [bvh_rejilla(q) for q in telas]
+
+    def detras(pts, n, sale):
+        out = []
+        for x, z in linea([(x, 0, z) for x, z in pts], n)[:, [0, 2]]:
+            h = [b.ray_cast((x, .5, z), (0, -1, 0), .7)[0] for b in atras_]
+            out.append((x, max([q.y for q in h if q is not None], default=.09) + sale, z))
+        return out
+    muslo = {"Hips": .55, "ThighRight": .45}
+    cadena(detras([(-.008, .955), (-.030, .905), (-.066, .855), (-.104, .832), (-.136, .846)], 30, .006), 30, .0072, .0019, muslo)
+    cuero.tubo(linea(detras([(.004, .998), (-.040, .972), (-.085, .958), (-.135, .962)], 16, .005), 16), .0055, cad, m=6, plano=.5)
+    cuero.tubo(linea(detras([(-.090, .958), (-.092, .915), (-.108, .892), (-.124, .912), (-.128, .960)], 18, .005), 18), .0028, cad, m=6)
+    oro.aro(detras([(-.008, .966), (-.0081, .966)], 2, .006)[0], (0, 1, 0), .011, .0026, cad)
     for x, y, z in ((-.140, -.080, 1.012), (-.160, -.030, 1.006)):
         oro.disco((x - .004, y - .010, z - .030), (x, y, 0), (0, 0, 1), .0120, .004, cad, uv=(.5, 1, .5, 1))
 

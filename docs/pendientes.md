@@ -946,8 +946,6 @@ Publicados en `integracion`: la ropa, el pelo y el calzado de los tres, hechos d
 Lo que todavía se aparta de la lámina, por lo que más se nota:
 
 - [x] Segunda ronda: caras de Kushal y Nevaeh más cerca del dibujo, sonrisa de Nevaeh y su fajín de una sola tela en la cadera; brazos, cuello y emblema de Kushal; capas, colgantes y hombro izquierdo abierto de Doménica.
-- [ ] **Los tres**: la piel y la malla de la cara siguen siendo realistas (Fase 3 de [personajes.md](design/personajes.md)): los ojos no llegan al tamaño del dibujo. La pose es la neutra del juego.
-- [ ] **Nevaeh**: en la lámina de frente sonríe con la boca abierta; aquí sonríe cerrada, como en su retrato. El delineado en ala es más fino.
-- [ ] **Kushal**: el cuello y el pantalón, algo más anchos que en la lámina, y la bufanda, más suelta.
-- [ ] **Doménica**: en la lámina la falda se abre desde la cadera sobre el muslo izquierdo; aquí un paño oscuro lo tapa en parte.
+- [x] Tercera ronda: sonrisa abierta de Nevaeh; cuello, pantalón, bufanda y cadena de la espalda de Kushal; la falda de Doménica, abierta sobre el muslo izquierdo.
+- No se corrige, y por qué: el tamaño de los ojos (la Fase 3 de [personajes.md](design/personajes.md) pide caras realistas); la pose, la cabeza ladeada de Nevaeh y la mirada baja de Kushal (el esqueleto y la pose neutra son los mismos para todos).
 - [ ] **Doménica** pesa 6,8 MB (Kushal 4,5; Nevaeh 3,8): lo que más ocupa es la melena y la falda.

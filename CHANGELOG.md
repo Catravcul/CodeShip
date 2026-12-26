@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Kushal, Nevaeh y Doménica, tercera ronda**: Nevaeh sonríe con la boca abierta, como en su lámina; Kushal, con el cuello y el pantalón más estrechos, la bufanda recogida y la cadena a la espalda; la falda de Doménica se abre sobre el muslo izquierdo (`docs/design/catalogo-personajes.md`).
 - **Kushal, Nevaeh y Doménica, segunda ronda**: caras más cerca del dibujo y sonrisa de Nevaeh, su fajín en una sola tela que vuela; brazos, cuello y emblema de Kushal; telas en pico, colgantes y hombro abierto de Doménica (`docs/design/catalogo-personajes.md`).
 - **Josedrilo y Lale, rehechos desde sus láminas**: cara, pelo, ropa y calzado nuevos (chaqueta de cuero gastado y botines de Josedrilo; chaqueta negra y crema, bolsa de tela y pantalón cargo de Lale). Lale pesa la mitad que antes. Se ven en `?personas` (`docs/design/catalogo-personajes.md`).
 - **Kushal, Nevaeh y Doménica, rehechos desde sus láminas**: ropa, pelo y calzado nuevos pieza a pieza (chaleco deshilachado y rotos de Kushal, moño con su aro y fajín de Nevaeh, poncho, falda rasgada, melena con trenzas y pinturas de Doménica). Se ven en `?personas` (`docs/design/catalogo-personajes.md`).

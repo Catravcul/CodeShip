@@ -412,7 +412,8 @@ def melena():
         q = q / (np.linalg.norm(q, axis=1)[:, None] + 1e-9) * (1 - frente) + np.array((0, -frente))      # `frente`: its face turned to the front
         T, L_, N = E.marcos(C, np.c_[q, .06 + 0 * q[:, 0]])
         f = r.uniform(0, 6.28)
-        C = C + (L_ * np.sin(s * vuelta * 6.28 + f)[:, None] + N * .5 * np.sin(s * vuelta * 6.28 + f + 1.2)[:, None]) * (onda * s ** .7)[:, None]
+        # (wavy and unruly, as his sheet draws it: wider waves, more of them)
+        C = C + (L_ * np.sin(s * vuelta * 1.5 * 6.28 + f)[:, None] + N * .5 * np.sin(s * vuelta * 1.5 * 6.28 + f + 1.2)[:, None]) * (onda * 1.7 * s ** .7)[:, None]
         K.append((C, N, w, h))
     for i in range(150):                                               # behind and at the sides, to the shoulder blades
         th = r.uniform(74, 286)
@@ -434,7 +435,7 @@ def melena():
         if abs(t2) < 46:
             continue
         mecha(th, r.uniform(44, 88), t2, r.uniform(.110, .140), r.uniform(1.58, 1.71), r.uniform(.012, .020), .0044, r.uniform(.006, .012), r.uniform(.018, .030), r.uniform(.7, 1.2), 12)
-    for i in range(26):                                                # loose ones that stand off the mass
+    for i in range(44):                                                # loose ones that stand off the mass
         th = r.uniform(50, 310)
         mecha(th + g(20), r.uniform(20, 85), th + g(14), r.uniform(.130, .185), r.uniform(1.40, 1.68), r.uniform(.0045, .0075), .0026, r.uniform(.010, .020), r.uniform(.022, .036), r.uniform(.8, 1.6), 18)
     base = R.scalp(lambda a: np.interp(abs(a), (0, 30, 50, 62, 80, 100, 180), (38, 36, 26, 4, -14, -20, -52)), R.material("pelo-raiz", 0x0d0c10, .9), .004)
@@ -745,7 +746,8 @@ def pantalon_corto():
 
 
 def botas(P, body, r):
-    """Black runners with a bone sole, and over them leather to the knee bound with bones and buckles."""
+    """Black runners (the sole dark too, pale only its laces and trim: his sheet), and over them leather to the knee bound
+    with bones and buckles."""
     out = []
     def pinta(p):
         x, y, z = np.abs(p[:, 0] - .003), p[:, 1], p[:, 2]
@@ -755,7 +757,7 @@ def botas(P, body, r):
         talon = (y > .064) & (z > .045) & (z < .098)
         ojal = (np.abs(x - .026) < .0045) & (y > -.105) & (y < -.012) & (z > .055)
         return (punta | lado | lado2 | talon | ojal).astype(int)
-    Z = dict(top=.150, soleH=.032, paint=pinta, rough=.45, name="zapatilla", sole=R.material("suela", 0xb8a792, .7), outsole=R.material("piso", 0x1b1a1f, .85), lace=R.material("cordones", 0xc9b9a4, .85))
+    Z = dict(top=.150, soleH=.032, paint=pinta, rough=.45, name="zapatilla", sole=R.material("suela", 0x4b443e, .7), outsole=R.material("piso", 0x1b1a1f, .85), lace=R.material("cordones", 0xc9b9a4, .85))
     bv = R.bvh_of([body])[0]
     from mathutils import Vector
     for s in SX:

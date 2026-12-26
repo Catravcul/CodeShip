@@ -300,6 +300,12 @@ def fachada(m, R, z, h, n, puertas=(), abierta=None):
 ci.fachada = fachada
 
 
+VISTAS_PROPIAS = {
+    "agua": ((4, -30, H(18) + 7.5), (-0.5, -10.5, H(18) + 1.5), 30),  # the reception's front: the Commander, its stream
+    "terrazas": ((-26, -16, H(50) + 9), (-8, 1, H(48)), 34),
+}
+
+
 def vista_concepto(ruta):
     ojo, c, lente = CAM_CONCEPTO
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
@@ -591,6 +597,111 @@ def observatorio(m):
 S.observatorio = observatorio
 
 
+# ── Tanda 6: what the dossier asks for and no room had yet (I01, I12–I14, I22–I24) ─────────────────────────────────
+
+
+def aseos(m, p, a, w=3.4, d=2.0, h=2.6):
+    """I24: two closed cubicles in a timber cabin (privacy), their doors wide and level with the deck (any anatomy), a
+    gold sign over each; a basin between them outside."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0.1, h / 2), (w, d - 0.2, h), MADERA, S.NOGAL)
+        caja(m, (0, 0.1, h + 0.08), (w + 0.3, d, 0.16), COLOR, S.MARFIL)
+        for s_ in (-1, 1):
+            x = s_ * w / 4
+            caja(m, (x, -d / 2 + 0.17, 1.05), (1.05, 0.06, 2.1), MADERA, (0.55, 0.38, 0.24))  # the door
+            barra(m, (x + s_ * 0.38, -d / 2 + 0.12, 1.0), (x + s_ * 0.38, -d / 2 + 0.06, 1.0), S.redondo(0.03, 6), METAL, ORO, testa=False)
+            caja(m, (x, -d / 2 + 0.12, 2.32), (0.3, 0.03, 0.18), CIAN, (1, 1, 1))
+        caja(m, (0, -d / 2 + 0.05, 0.85), (0.5, 0.32, 0.12), PIEDRA, (0.9, 0.88, 0.84))
+        caja(m, (0, -d / 2 + 0.17, 0.4), (0.16, 0.12, 0.8), METAL, ORO)
+
+
+def instalaciones(m, p, a):
+    """I23: water, power and air: two tanks (drinking, irrigation), the pumps' and the panels' cabinet, the pipes up."""
+    with S.en_sitio(m, p, a):
+        for x, col in ((-1.1, (0.55, 0.78, 0.9)), (1.1, (0.5, 0.72, 0.42))):
+            torno(m, (x, 0.2, 0), [(0.55, 0), (0.62, 0.1), (0.62, 1.7), (0.5, 1.9), (0.08, 1.95)], 18, METAL, col)
+            for k in (0.4, 1.3):
+                torno(m, (x, 0.2, k), [(0.64, 0), (0.64, 0.06)], 18, METAL, ORO)
+            barra(m, (x, 0.2, 1.95), (x, 0.2, 3.2), S.redondo(0.07, 8), METAL, BRONCE, testa=False)
+        caja(m, (0, 0.25, 0.8), (0.9, 0.6, 1.6), METAL, (0.35, 0.4, 0.42))
+        for k in range(3):
+            caja(m, (0, -0.06, 0.45 + 0.4 * k), (0.6, 0.02, 0.1), CIAN if k == 2 else METAL, (1, 1, 1) if k == 2 else ORO)
+
+
+def rover(m, p, a):
+    """I14: a small six-wheeled robot on its test mat."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, 0.01), (1.4, 1.0, 0.02), COLOR, (0.2, 0.3, 0.32))
+        caja(m, (0, 0, 0.32), (0.7, 0.45, 0.18), METAL, ORO)
+        for x in (-0.28, 0, 0.28):
+            for s_ in (-1, 1):
+                barra(m, (x, s_ * 0.26, 0.12), (x, s_ * 0.34, 0.12), S.redondo(0.11, 10), METAL, (0.2, 0.2, 0.2), testa=False)
+        barra(m, (0.2, 0, 0.41), (0.2, 0, 0.75), S.redondo(0.03, 6), METAL, BRONCE, testa=False)
+        caja(m, (0.2, -0.02, 0.8), (0.18, 0.1, 0.1), CIAN, (1, 1, 1))
+
+
+def recepcion(m):
+    """The school's reception, made the monitoring room (I01) with the mini Commander at its middle-front: the desk
+    moves east of it, out of the way of its stream; two monitoring desks face it; the water-research bench (I22) by its
+    opening; the toilets (I24) and the technical plant (I23) at the back of the deck."""
+    S.rosa_suelo(m, 9.4, 9.75, 0)
+    with m.con(Matrix.Translation(polar(10.4, G(-52))) @ Matrix.Rotation(G(38), 4, "Z")):  # the desk, its atom over it
+        S.mostrador(m, 1.7, G(170), G(370), 0)
+        S.rosa_suelo(m, 2.15, 2.35, 0)
+        for s_ in (-1, 1):
+            q = Vector((s_ * 3.1, -0.9, 0))
+            barra(m, q, q + Z * 2.6, S.redondo(0.2, 10), COLOR, ORO, r1=0.8, testa=False)
+            barra(m, q, q + Z * 0.4, S.redondo(0.32, 10), METAL, BRONCE, r1=0.8, testa=False)
+            barra(m, q + Z * 1.5, q + Z * 1.9, S.redondo(0.2, 10), CIAN, (1, 1, 1), testa=False)
+            S.maceta(m, q + Vector((0, 0.7, 0)), 1.5, 26)
+        tubo(m, [(3.1 * math.cos(t), -0.9, 2.5 + 2.1 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.16, COLOR, 8, col=ORO)
+        tubo(m, [(2.75 * math.cos(t), -0.9, 2.5 + 1.8 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.06, METAL, 6, col=BRONCE)
+        barra(m, (0, -1.12, 4.55), (0, -0.68, 4.55), S.redondo(0.46, 18), COLOR, ORO, testa=False)
+        barra(m, (0, -1.16, 4.55), (0, -0.64, 4.55), S.redondo(0.3, 14), CIAN, (1, 1, 1), testa=False)
+        for a in (222, 318):
+            S.terminal(m, polar(1.48, G(a), 1.05), G(a) + math.pi, 0.55)
+        torno(m, (0, -1.35, 1.05), [(0.36, 0), (0.36, 0.06), (0.2, 0.1), (0.14, 0.4)], 14, METAL, ORO)
+        S.atomo(m, (0, -1.35, 2.3), 0.85)
+        S.silla(m, (-0.5, -0.4, 0), G(-115))
+        S.silla(m, (0.5, -0.4, 0), G(-65))
+    c = polar(MINI[0], RAD(MINI[1]))
+    for d in (-38, 38):  # I01: the monitoring desks, on the trunk's side of the Commander, facing it
+        g = RAD(MINI[1] + 180 + d)
+        S.puesto(m, c + polar(3.4, g), g + math.pi, 1.7, 0.75, 2)
+    S.mesa_lab(m, 12.3, G(-70), 1.8, 0.8, 1, 1)  # I22: the water-research bench by the opening
+    for a in (-128, -114):  # orientation and enrolment
+        S.puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
+    for a, r in ((-147, 11.3), (-12, 11.6), (26, 11.6)):  # the original's open tables
+        S.mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
+    aseos(m, polar(11.9, G(-173)), G(7))
+    instalaciones(m, polar(12.2, G(132)), G(132 + 180))
+    for a in (110, 50):  # the waiting area, behind the trunk
+        q = polar(11.5, G(a))
+        S.sofa(m, q, 1.75, G(a) - 1.45, G(a) + 1.45, 0, 5)
+        S.puf(m, q - polar(0.1, G(a)), 0.62)
+    with m.con(Matrix.Translation(polar(11.6, G(155)))):
+        S.isla(m, (0, 0, 0), 0.95, 0.8, lambda q: S.holograma(q, (0, 0, 0), 0.62))
+    S.pizarra(m, polar(12.9, G(81)), G(81) + math.pi, 2.4, 1.5)
+    S.verdes(m, 13.2, (-140, -156, 166, 96, 66, 30, 2, -22, -42), 1.25)
+
+
+S.recepcion = recepcion
+
+
+def investigacion(m):
+    """The open workshop (I12 engineering, I13 design and simulation, I14 robotics) under its sail, where the school
+    has its workshop of ideas."""
+    S.mesa(m, (-1.6, 0.6, 0), G(60), 2.4, 1.2, 0.9, lambda q: S.engranajes(q, (0, 0.1, 0), 0, 0.32), 0)  # I12
+    S.puesto(m, polar(4.4, G(190)), G(10), 1.8, 0.75, 2)  # I13
+    S.brazo(m, polar(3.6, G(-58)), G(122), 0.7)  # I14
+    rover(m, polar(2.9, G(-125)), G(55))
+    S.vela(m, polar(4.9, G(140)), G(-40), 4.0, 3.2)
+    S.verdes(m, 5.4, (-35, -78, -125, 165, 215, 100, 62), 1.0)
+
+
+S.investigacion = investigacion
+
+
 def paso_sala(m, sala, salida=None):
     """Is there a way PASO wide from the room's door to its furniture? From what is solid between knee and head (as the
     walk plan reads it); a picture of it in salida: red, furniture; green, the wide way from the door; blue, wide but cut off."""
@@ -867,6 +978,12 @@ if __name__ == "__main__":
             if v == "concepto":
                 vista_concepto(ruta)
                 comparar(os.path.join(salida, "cmp-concepto.jpg"), CONCEPTO, [((0, 0, 1536, 1024), ruta)], 620)
+            elif v in VISTAS_PROPIAS:  # (eye, middle, lens: a close look of its own)
+                ojo, c, lente = VISTAS_PROPIAS[v]
+                foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
+            else:  # the school's views, after its sheets
+                hoja, hacia, caja_px, (w, h), c, *ojo = ci.VISTAS[v]
+                foto(ruta, None, c, w, h, 620, ojo[0], ojo[1]) if hacia == "persp" else foto(ruta, hacia, c, w, h, 620)
             print("VISTA", v, flush=True)
     elif modo == "paso":
         os.makedirs(resto[0], exist_ok=True)

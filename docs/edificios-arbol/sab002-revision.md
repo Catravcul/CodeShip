@@ -57,6 +57,16 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    espiral cuenta, y también en `exportar`. El pie de la rampa se alarga solo 1,5 m por la curva y arranca a 11,1 m del
    tronco izquierdo, fuera de su campana de raíces (lo vigila `edificios.test.ts`).
 
+9. **Lo que el dossier pide y aún no estaba (tanda 6).** La recepción es la sala de monitoreo (I01). El mini Comandante
+   queda libre en su frente, con dos puestos de monitoreo que lo miran desde el lado del tronco. El mostrador de la
+   escuela pisaba el hueco del agua y se aparta al este. Junto al hueco está el banco de investigación hídrica (I22). Al
+   fondo de la cubierta van los aseos (I24: dos cabinas cerradas, puertas anchas y a ras del suelo) y las instalaciones
+   técnicas (I23: depósitos de agua potable y de riego, bombas y cuadros). La terraza de investigación es el taller de
+   ingeniería (I12), diseño y simulación (I13) y robótica (I14), con su banco de engranajes, un puesto de dos pantallas,
+   el brazo y un pequeño robot de seis ruedas. El estudio colectivo (I18) es la terraza de estudio, y el control
+   astronómico (I21), las consolas del observatorio. Con eso, las 24 actividades tienen su sitio.
+   `sab002.py vistas <carpeta> agua,terrazas` las pinta de cerca.
+
 ## Pendiente
 
 - Nada abierto de las vueltas anteriores. El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de

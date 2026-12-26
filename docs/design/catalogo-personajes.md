@@ -531,3 +531,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 41: top de Doménica con `armhole=0.150` (sin mangas; ya no asoman hombreras crema fuera del poncho, se ve el hombro).
 - Secciones, vuelta 42: `fit` admite `on=(nombres de prenda)` y `out` (abombado), con cinco filas. El fajín de Nevaeh pasa de aro rígido (separado 5 cm por detrás) a tela inclinada que sigue la cadera sobre camiseta, chaleco y pantalón, con sus dos ribetes dorados.
 - Secciones, vuelta 43: el fajín verde de Kushal y su ribete dorado pasan a `fit` sobre camiseta, chaleco y pantalón, inclinados con `axis=(-0.10, 0, 1)` y `out=0.016`.
+- Secciones, vuelta 44: melena de Kushal con `jag=0.046, locks=6.5, frontUp=0.080, front=1.32` (más picos y borde junto a la cara más abierto). Queda algún pico negro asomando sobre el borde del gorro por detrás de la sien.

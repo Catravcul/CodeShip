@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **SAB-006, exterior (vuelta 38) y salas (vuelta 32)**: las ramas se abren bajo la copa y dejan ver el cielo, cuelgan hojas del borde, hay más manzanas y las raíces tienen hebras claras; en las salas, las islas llenan el suelo como en la planta de su lámina y vuelven 37 muebles que quitaban las puertas (`docs/edificios-arbol/sab006-revision.md`).
 - **SAB-006, exterior (vuelta 37) y salas (vuelta 31)**: copas de un verde más claro, piedras del estanque que se tocan, sofás del comedor más bajos en torno a su jardinera y marmitas en un bastidor con travesaños (`docs/edificios-arbol/sab006-revision.md`).
 - **SAB-002, pizarras por materia y pendones con la hoja dorada**: cada sala enseña en sus pizarras y pantallas lo suyo (moléculas, órbitas, ADN, figuras, galaxia), y los pendones llevan la hoja del concepto. Texturas nuevas; las originales se conservan. `docs/edificios-arbol/sab002-revision.md`.
 - **SAB-006, exterior (vuelta 36) y salas (vuelta 30)**: las copas tienen hojas en roseta y las raíces se entrelazan; la cocina recupera sus cámaras frías, sus dos hornos grandes y sus muros oscuros, y las jardineras y macetas de las salas están llenas de verde (`docs/edificios-arbol/sab006-revision.md`).

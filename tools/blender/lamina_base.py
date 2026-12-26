@@ -76,6 +76,12 @@ def marcos(p, ref):
 
 
 # ── The body under the clothes ──────────────────────────────────────────────────────────────────────────────────────
+def otra_pierna(k):
+    """The joints of the other leg: a trouser leg must not follow it."""
+    s = "Right" if k > 0 else "Left"
+    return ("Thigh" + s, "Shin" + s, "Foot" + s)
+
+
 class Cuerpo:
     def __init__(self, body, pesos):
         self.obj, self.W = body, pesos
@@ -594,6 +600,10 @@ def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=Fa
         p = linea(np.array(pts)[[0, *range(2, len(pts) - 2, 3), -1]], 20)
         for _ in range(3):
             p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+        if sobre:                                                          # (a thick line sits on the lid, not under it)
+            for q in p:
+                h = [C.todo.ray_cast(Vector((q[0], cen[1] - .06, q[2] + dz)), (0, 1, 0), .1)[0] for dz in (0, .0012, .0024)]
+                q[1] = min([q[1]] + [v.y - .0004 for v in h if v is not None and abs(v.y - q[1]) < .008])
         fin = p[-1]
         w = np.array([fin + np.array([sg * ala * t, .55 * ala * t, sube * ala * t]) for t in (.33, .66, 1.0)])
         if sobre:                                                          # (the wing laid on the skin, not through it)

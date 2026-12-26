@@ -48,6 +48,58 @@ const REPOSO: Readonly<Record<JointId, THREE.Vector3>> = (() => {
   return out;
 })();
 
+/** The narrower build of someone drawn on a design sheet, against the figure's and the uniforms' own. */
+export interface Talle {
+  /** How far from the middle their shoulders are (the figure's: 0.25 m). Their arms hang and turn from there. */
+  readonly hombro: number;
+  /** How much of a garment's width and depth stays on the trunk and the legs, and on the arms. */
+  readonly tronco: number;
+  readonly brazo: number;
+  /** How far the arms open going down (metres per metre). */
+  readonly abre: number;
+}
+
+/** `talle` in tools/blender/persona_realista.py: their own models already come in it, a uniform is taken in to it. */
+export const TALLE: Partial<Record<PersonaModelada, Talle>> = {
+  nevaeh: { hombro: 0.136, tronco: 0.74, brazo: 0.84, abre: 0.05 },
+  kushal: { hombro: 0.162, tronco: 0.74, brazo: 0.78, abre: 0 },
+  domenica: { hombro: 0.2, tronco: 0.86, brazo: 0.82, abre: 0.055 },
+};
+
+/** Puts the shoulders where this person's model has them, or back where the figure's are. */
+export function ponerHombros(articulaciones: Readonly<Record<JointId, THREE.Object3D>>, id?: PersonaModelada): void {
+  const x = ((id && TALLE[id]?.hombro) ?? REPOSO.ShoulderLeft.x) - REPOSO.ScapulaLeft.x;
+  articulaciones.ShoulderLeft.position.x = x;
+  articulaciones.ShoulderRight.position.x = -x;
+}
+
+const BRAZO = /^(Shoulder|Forearm|Hand)/;
+/** Where a garment made for everyone has its arms, and the height their opening starts from. */
+const BRAZO_X = 0.22;
+const BRAZO_Y = 1.42;
+
+/** A garment made for everyone, taken in to someone's build (model space, at rest): a new geometry. */
+export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle): THREE.BufferGeometry {
+  const out = geo.clone();
+  const p = out.getAttribute("position");
+  const si = out.getAttribute("skinIndex");
+  const sw = out.getAttribute("skinWeight");
+  const esBrazo = huesos.map((h) => BRAZO.test(h));
+  for (let v = 0; v < p.count; v++) {
+    let b = 0;
+    for (let k = 0; k < 4; k++) if (esBrazo[si.getComponent(v, k)]) b += sw.getComponent(v, k);
+    const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
+    const lado = Math.sign(x) || 1;
+    const xBrazo = lado * (t.hombro + t.abre * Math.max(BRAZO_Y - y, 0)) + (x - lado * BRAZO_X) * t.brazo;
+    p.setX(v, x * t.tronco * (1 - b) + xBrazo * b);
+    p.setZ(v, z * (t.tronco * (1 - b) + t.brazo * b));
+  }
+  p.needsUpdate = true;
+  out.boundingBox = null;
+  out.boundingSphere = null;
+  return out;
+}
+
 export interface Parte {
   readonly nombre: string;
   readonly geometry: THREE.BufferGeometry;
@@ -88,20 +140,25 @@ export function cargarPartes(url: string): Promise<Cargado> {
 
 /**
  * Parts skinned on these joints (a CubeFigure's groups), in a group called `nombre`: each mesh keeps its joints'
- * names in `userData.huesos`. `material` may swap a part's material (by the part).
+ * names in `userData.huesos`. `material` may swap a part's material (by the part). With `persona`, the arms are bound to
+ * their own shoulders (ponerHombros).
  */
 export function montarPartes(
   nombre: string,
   partes: Cargado,
   articulaciones: Readonly<Record<JointId, THREE.Object3D>>,
   material?: (p: Parte) => THREE.Material | THREE.Material[] | undefined,
+  persona?: PersonaModelada,
 ): THREE.Group {
+  const hombro = (persona && TALLE[persona]?.hombro) ?? REPOSO.ShoulderLeft.x;
+  const x = (h: JointId) => (BRAZO.test(h) ? Math.sign(REPOSO[h].x) * hombro : REPOSO[h].x);
   const grupo = new THREE.Group();
   grupo.name = nombre;
+  grupo.userData.persona = persona;
   for (const p of partes) {
     // Bones are the figure's own groups; each one's inverse bind is its rest place (the joints rest unrotated).
     const huesos = p.huesos.map((h) => articulaciones[h] as THREE.Bone);
-    const inversas = p.huesos.map((h) => new THREE.Matrix4().makeTranslation(-REPOSO[h].x, -REPOSO[h].y, -REPOSO[h].z));
+    const inversas = p.huesos.map((h) => new THREE.Matrix4().makeTranslation(-x(h), -REPOSO[h].y, -REPOSO[h].z));
     const mesh = new THREE.SkinnedMesh(p.geometry, material?.(p) ?? p.material);
     mesh.name = `${nombre}-${p.nombre}`;
     mesh.userData.huesos = p.huesos;
@@ -121,7 +178,7 @@ export function montarPartes(
 export async function modeloSobre(id: PersonaModelada, articulaciones: Readonly<Record<JointId, THREE.Object3D>>): Promise<THREE.Object3D | undefined> {
   if (typeof window === "undefined" || typeof document === "undefined") return undefined;
   try {
-    return montarPartes(`persona-${id}`, await cargarPartes(urlModeloPersona(id)), articulaciones);
+    return montarPartes(`persona-${id}`, await cargarPartes(urlModeloPersona(id)), articulaciones, undefined, id);
   } catch {
     return undefined;
   }

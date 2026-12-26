@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { JOINTS } from "@modules/body/domain/skeleton";
-import { PERSONAS_MODELADAS } from "./persona-modelo";
+import * as THREE from "three";
+import { estrechar, PERSONAS_MODELADAS, TALLE } from "./persona-modelo";
 
 /** The JSON chunk of a binary glTF. */
 function jsonDeGlb(ruta: string): { nodes: { name: string; mesh?: number }[]; skins: { joints: number[] }[] } {
@@ -24,5 +25,25 @@ describe("los modelos de Blender de las personas", () => {
   it.each(["kushal", "nevaeh", "domenica"] as const)("%s guarda sus pendientes con el uniforme puesto", (id) => {
     const partes = jsonDeGlb(`public/modelos/personas/${id}.glb`).nodes.filter((n) => n.mesh !== undefined).map((n) => n.name);
     expect(partes).toContain("pendientes");
+  });
+
+  it("un uniforme se estrecha a su talle: el tronco se encoge y el brazo se acerca entero", () => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([0.2, 1.1, 0.1, 0.22, 1.42, 0, -0.26, 1.42, 0], 3));
+    geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute([0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0], 4));
+    geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+    const p = estrechar(geo, ["Chest", "ShoulderLeft", "ShoulderRight"], { hombro: 0.14, tronco: 0.75, brazo: 0.5, abre: 0.1 }).getAttribute("position");
+    expect(p.getX(0)).toBeCloseTo(0.15);
+    expect(p.getZ(0)).toBeCloseTo(0.075);
+    expect(p.getX(1)).toBeCloseTo(0.14);
+    expect(p.getX(2)).toBeCloseTo(-0.16);
+    expect(geo.getAttribute("position").getX(0)).toBeCloseTo(0.2);
+  });
+
+  it("los hombros del juego son los de su ficha de Blender", () => {
+    const py: string = readFileSync("tools/blender/persona_realista.py", "utf8");
+    const fichas = [...py.matchAll(/^ {4}"(\w+)": dict\(base=[^\n]*\n\s+talle=dict\(brazo=\(([\d.]+), ([\d.]+), ([\d.]+)\)/gm)].map((m) => [m[1], +m[2]!, +m[3]!, +m[4]!]);
+    expect(fichas.length).toBeGreaterThan(0);
+    expect(fichas.sort()).toEqual(Object.entries(TALLE).map(([id, t]) => [id, t.hombro, t.brazo, t.abre]).sort());
   });
 });

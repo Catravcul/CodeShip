@@ -10,7 +10,7 @@ import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
-import { modeloDePersona, modeloSobre } from "../persona-modelo";
+import { modeloDePersona, modeloSobre, ponerHombros, type PersonaModelada } from "../persona-modelo";
 import { uniformeSobre, vestirModelo } from "../uniforme-modelo";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
@@ -329,6 +329,7 @@ export class CubeFigure {
   }
   /** The person's Blender model (persona-modelo.ts), skinned on this figure's joints, once it has loaded. */
   private modelo?: THREE.Object3D;
+  private modeloDe?: PersonaModelada;
   private cargaModelo = 0;
 
   /**
@@ -343,6 +344,7 @@ export class CubeFigure {
       if (!m || token !== this.cargaModelo) return;
       this.root.add(m);
       this.modelo = m;
+      this.modeloDe = id;
       this.uniformes.clear();
       this.verModelo();
       this.vestirUniforme();
@@ -397,6 +399,8 @@ export class CubeFigure {
     // the model shows out of work, or at work in its modelled uniform; work clothes otherwise go on the sculpted figure
     const usar = !!this.modelo && (!this.wornKey || !!this.uniformeVisto);
     if (this.modelo) this.modelo.visible = usar;
+    // (their own shoulders; the sculpted figure is made on the figure's)
+    ponerHombros((this.jointMap ??= this.joints()), usar ? this.modeloDe : undefined);
     const garment = new Set(this.garments);
     for (const o of this.drawn) o.visible = !usar && !(this.wornKey && garment.has(o));
     for (const o of this.worn) o.visible = !usar;

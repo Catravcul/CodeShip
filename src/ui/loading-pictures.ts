@@ -547,32 +547,6 @@ const S1_POLO_DRAGON = `
   </g>
 </svg>`;
 
-/** Berón 2026-12-17: the 1's savanna recreated (modules/lengai/data/lengai.ts), from his photos. */
-const S1_LENGAI = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la sabana recreada: el volcán blanco de Ol Doinyo Lengai con su columna de ceniza tras la llanura dorada, un kopje de granito rojizo, una acacia de parasol recortada contra el sol del atardecer y elefantes bebiendo en una charca que refleja el cielo">
-  <defs>
-    <linearGradient id="lengai-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f6f99"/><stop offset="0.5" stop-color="#e0a05e"/><stop offset="0.75" stop-color="#f7c46a"/></linearGradient>
-    <linearGradient id="lengai-hierba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b062"/><stop offset="1" stop-color="#9a7434"/></linearGradient>
-    <radialGradient id="lengai-sol"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="360" height="300" fill="url(#lengai-cielo)"/>
-  <circle cx="250" cy="150" r="46" fill="url(#lengai-sol)"/><circle cx="250" cy="150" r="13" fill="#fff4cf"/>
-  <g fill="#8d8578" opacity="0.75"><ellipse cx="128" cy="40" rx="34" ry="18"/><ellipse cx="104" cy="52" rx="26" ry="14"/><ellipse cx="150" cy="30" rx="30" ry="15"/></g>
-  <path d="M30 168 L112 66 Q 122 58 132 66 L210 168 Z" fill="#9a8d7c"/>
-  <path d="M84 102 L112 66 Q 122 58 132 66 L160 102 L150 110 L140 98 L128 114 L118 98 L106 112 L96 100 Z" fill="#f2efe8"/>
-  <path d="M-5 170 Q 60 158 120 166 T 365 164 L365 175 L-5 175 Z" fill="#8a7a5e"/>
-  <rect y="170" width="360" height="130" fill="url(#lengai-hierba)"/>
-  <path d="M0 176 Q 20 140 48 146 Q 64 130 82 150 Q 100 148 104 176 Z" fill="#b0623e"/><ellipse cx="60" cy="142" rx="12" ry="9" fill="#c27a50"/>
-  <g transform="translate(292 186)"><path d="M0 0 L-2 -34 L-10 -48 M-2 -34 L6 -50" stroke="#2b221b" stroke-width="3" fill="none"/><ellipse cx="-2" cy="-52" rx="34" ry="7" fill="#3a3b1e"/></g>
-  <ellipse cx="170" cy="246" rx="120" ry="18" fill="#f0b35c" opacity="0.85"/>
-  <g fill="#3b3128">
-    <g transform="translate(120 232)"><ellipse cx="0" cy="0" rx="14" ry="10"/><circle cx="14" cy="-2" r="7"/><path d="M19 0 q4 10 -1 14" stroke="#3b3128" stroke-width="3" fill="none"/><rect x="-10" y="6" width="4" height="12"/><rect x="6" y="6" width="4" height="12"/></g>
-    <g transform="translate(176 236)"><ellipse cx="0" cy="0" rx="12" ry="9"/><circle cx="12" cy="-2" r="6"/><path d="M16 0 q4 9 -1 12" stroke="#3b3128" stroke-width="3" fill="none"/><rect x="-8" y="5" width="4" height="11"/><rect x="5" y="5" width="4" height="11"/></g>
-    <g transform="translate(212 240)"><ellipse cx="0" cy="0" rx="7" ry="5"/><circle cx="7" cy="-1" r="3.5"/></g>
-  </g>
-  <g fill="#3b3128" opacity="0.35"><ellipse cx="120" cy="262" rx="14" ry="6"/><ellipse cx="176" cy="262" rx="12" ry="5"/></g>
-</svg>`;
-
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its savanna (the new design, SAB-MAP-001); S2 the ship, the plant (behind its gate, part of the
@@ -585,7 +559,6 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
     { area: "polo", nombre: "El polo (estrecho de Hinlopen)", guardian: GUARDIAN_DE_EMBLEMA_S1, svg: S1_POLO },
     { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
-    { area: "lengai", nombre: "La sabana recreada (Ol Doinyo Lengai)", guardian: "deinoterio", svg: S1_LENGAI },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

@@ -1,9 +1,18 @@
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
-import { FAUNA_LENGAI, type FaunaLengai } from "@modules/lengai/data/lengai";
 import { SABANA_SERENGETI } from "@modules/sanctuary-one/data/sabana-serengeti";
 
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 const ADW = (p: string): string => `Animal Diversity Web, https://animaldiversity.org/accounts/${p}/`;
+
+export interface FaunaSabMap {
+  readonly id: string;
+  readonly nombre: string;
+  /** Feminine article in Spanish (una cebra, una jirafa…). */
+  readonly una: boolean;
+  /** Where it moves: on the ground, or in the water too (the hippo by day). */
+  readonly medio: "tierra" | "anfibio";
+  readonly fuente: string;
+}
 
 /**
  * LA FAUNA DE LA SABANA NUEVA (SAB-MAP-001, hábitats FAU-001 … 022). De las especies del dossier, las que la librería
@@ -13,8 +22,17 @@ const ADW = (p: string): string => `Animal Diversity Web, https://animaldiversit
  * anfibios, insectos y fauna acuática) esperan su ficha (docs/pendientes.md SM4b): la guarda de fauna no deja poner un
  * animal sin forma ni conducta.
  */
-export const FAUNA_SAB_MAP: readonly FaunaLengai[] = [
-  ...FAUNA_LENGAI,
+export const FAUNA_SAB_MAP: readonly FaunaSabMap[] = [
+  { id: "leon", nombre: "León", una: false, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Lion; Africa Dream Safaris, «Gol Kopjes» (en el Serengeti este, a ~30 min de Naabi Hill: islas de granito en llanuras planas enriquecidas por la ceniza volcánica; la manada de leones de Gol usa uno de los kopjes como guarida; muchos guepardos en la estación de lluvias; la migración, de noviembre a febrero), https://africadreamsafaris.com/region/gol-kopjes; Wikipedia, https://en.wikipedia.org/wiki/Serengeti (los kopjes: granito precámbrico que asoma en la llanura de ceniza)" },
+  { id: "guepardo", nombre: "Guepardo", una: false, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Cheetah; Wikipedia, https://en.wikipedia.org/wiki/Macrotermes (los termiteros de Macrotermes: montículos de 1–3 m de alto y varios m de ancho; los guepardos los usan de atalaya); Caro 1994, «Cheetahs of the Serengeti Plains» (las madres esconden las crías en hierba alta o en kopjes las primeras ~8 semanas y cambian de escondite cada pocos días)" },
+  { id: "hiena-manchada", nombre: "Hiena manchada", una: true, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Spotted_hyena (madriguera comunal: varias bocas de antiguas madrigueras de oricteropo o facóquero ampliadas, túneles demasiado estrechos para los adultos de otros animales; las crías se quedan en ella hasta ~8 meses); Kruuk 1972, «The Spotted Hyena» (Serengeti y Ngorongoro)" },
+  { id: "elefante-africano", nombre: "Elefante africano", una: false, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/African_bush_elephant; Wikipedia, https://en.wikipedia.org/wiki/Waterhole (las charcas de la sabana: se llenan en las lluvias, se encogen en la seca y en ellas beben todos al atardecer); Key Biodiversity Areas, «Lake Natron and Engaruka basin» (6994): https://www.keybiodiversityareas.org/site/factsheet/6994" },
+  { id: "jirafa", nombre: "Jirafa masái", una: true, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Masai_giraffe; Wikipedia, https://en.wikipedia.org/wiki/Vachellia_tortilis (la acacia de parasol: copa plana de hasta 20 m de ancho, 4–20 m de alta, espinas rectas y ganchudas; las jirafas comen sus hojas); Wikipedia, https://en.wikipedia.org/wiki/Acacia_drepanolobium (la acacia silbadora de las zonas con suelo negro)" },
+  { id: "nu", nombre: "Ñu azul", una: false, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Blue_wildebeest; Wikipedia, https://en.wikipedia.org/wiki/Serengeti (las llanuras de hierba corta del sureste, sobre la ceniza del Ngorongoro y del Lengai: donde los ñus paren de enero a marzo); Estes 2014, «The Serengeti's Big Cats» y «The Gnu's World» (la parición: el 80 % en 2–3 semanas de febrero)" },
+  { id: "cebra", nombre: "Cebra de llanura", una: true, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Plains_zebra" },
+  { id: "gacela-thomson", nombre: "Gacela de Thomson", una: true, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Thomson%27s_gazelle; Wikipedia, https://en.wikipedia.org/wiki/Serengeti (las llanuras de hierba corta del sureste, sobre la ceniza del Ngorongoro y del Lengai: donde los ñus paren de enero a marzo); Estes 2014, «The Serengeti's Big Cats» y «The Gnu's World» (la parición: el 80 % en 2–3 semanas de febrero)" },
+  { id: "bufalo-cafre", nombre: "Búfalo cafre", una: false, medio: "tierra", fuente: "Wikipedia, https://en.wikipedia.org/wiki/African_buffalo" },
+  { id: "hipopotamo", nombre: "Hipopótamo", una: false, medio: "anfibio", fuente: "Wikipedia, https://en.wikipedia.org/wiki/Hippopotamus; Wikipedia, https://en.wikipedia.org/wiki/Waterhole (las charcas de la sabana: se llenan en las lluvias, se encogen en la seca y en ellas beben todos al atardecer); Key Biodiversity Areas, «Lake Natron and Engaruka basin» (6994): https://www.keybiodiversityareas.org/site/factsheet/6994" },
   { id: "cocodrilo-nilo", nombre: "Cocodrilo del Nilo", una: false, medio: "anfibio", fuente: W("Nile_crocodile") },
   { id: "rinoceronte-negro", nombre: "Rinoceronte negro", una: false, medio: "tierra", fuente: `${ADW("Diceros_bicornis")}; ${W("Black_rhinoceros")}` },
   { id: "facoquero", nombre: "Facóquero", una: false, medio: "tierra", fuente: `${ADW("Phacochoerus_africanus")}; ${W("Common_warthog")}` },

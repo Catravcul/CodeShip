@@ -63,7 +63,7 @@ Así cada escena se modela contra sus propias láminas y se revisa por separado.
 `<edificio>_salas.py`, que llama a `residencias_salas.sabana`). `src/modules/lengai/domain/salas-interiores.ts` la da de
 alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dónde aparece y qué mira) y `PUERTAS_SALAS`
 (en qué piso del exterior se ofrece «Entrar»). `src/adapters/three/escena-interior.ts` (`EscenaInterior`) es la escena aparte:
-una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `lengai.ts`, el botón naranja «Entrar» en una
+una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `sabana.ts`, el botón naranja «Entrar» en una
 puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
 
@@ -135,8 +135,8 @@ las banderas? ¿Qué está iluminado?
 
 **Un edificio nuevo** copia la forma de `centro_convivencia.py` (exterior: tablas `LOBULOS`, `PUENTES`, `ESCALERAS`, una función
 por grupo, `exportar` y `vistas`) y de `convivencia_salas.py` (interior). Las subidas rectas entre niveles van en `ESCALERAS`
-y salen al plano como `sendas`; sus huecos en la baranda los abre `en_puente`. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, sumarlo a `EDIFICIOS`
-de `terreno.ts`, una subclase de `EdificioArbolArte` con `viste: centro`, y en `lengai.ts` la escena, `pisa` y los sitios.
+y salen al plano como `sendas`; sus huecos en la baranda los abre `en_puente`. En el juego son cuatro pasos: su `domain/<nombre>.ts` con `new EdificioArbol(plano, sitio)`, su sitio en
+`EDIFICIOS_SABANA` (`sabana/domain/edificios.ts`), una subclase de `EdificioArbolArte` con `viste: centro` y su entrada en `CATALOGO_EDIFICIOS`.
 
 Si tocas el código común, exporta el centro de entrenamiento: tienen que salir los mismos triángulos (cerca, media, lejos) y `git diff`
 no debe enseñar cambios en `centro-plano.ts`: plataforma 70494 33615 18712; torre 195907 73539 31156; yoga 126190 46919 20188;

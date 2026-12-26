@@ -1,5 +1,9 @@
 # La sabana recreada del santuario 1 (kopjes de Gol y Ol Doinyo Lengai)
 
+> **Retirada el 2026-12-26** (Berón: «puedes retirar la sabana de lengai»): sus edificios, sus humanos, su dragón y sus diez
+> familias viven ahora en [la Sabana nueva](sabana-map.md). Este documento se conserva por el diseño de los edificios-árbol,
+> del dragón y de la jornada, que siguen en `modules/lengai`; lo del terreno, el volcán y la charca está solo en git.
+
 Berón 2026-12-17: «el siguiente escenario que vamos a recrear es la sabana, nos quedamos con un solo pack o familia por
 especie de momento». Escenario `lengai` (nivel terrestre, carga `s1-lengai`), hecho desde cero con la receta del polo
 ([receta-escenario.md](../receta-escenario.md)); la sabana del Serengeti de antes (`sabana`, `src/s1-segunda-area.ts`,

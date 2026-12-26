@@ -1,5 +1,5 @@
-import { HOGARES_LENGAI, type Hogar, type Miembro } from "@modules/lengai/domain/hogares";
 import { dondeFuera, type Fuera } from "@modules/polo/domain/hogares";
+import { FAMILIAS_SABANA, type Miembro } from "../data/familias";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
 import { KOPJES } from "./relieve";
 
@@ -10,7 +10,7 @@ import { KOPJES } from "./relieve";
  * cocodrilos y los hipopótamos en las aguas del este. Aquí cada uno tiene su sitio sobre el relieve de verdad (un kopje,
  * una charca, la orilla del lago), lejos de los claros de los edificios-árbol: el suelo entre ellos queda para la fauna.
  *
- * Las familias son las de la sabana recreada (lengai/domain/hogares.ts: quién forma cada una, a qué tamaño van las crías
+ * Las familias son las de data/familias.ts (quién forma cada una, a qué tamaño van las crías
  * y dónde anda el padre), nunca copias; el cocodrilo, el rinoceronte negro y el facóquero, que allí no están, llevan la
  * suya. Una familia por especie, como allí
  * (Berón 2026-12-17). Los sitios son nuestros: el dossier no fija posiciones. Puro.
@@ -63,7 +63,7 @@ interface Sitio {
 
 /** A family of the recreated savanna, at its place here. */
 function de(especie: string, s: Sitio): Habitat {
-  const b: Hogar = HOGARES_LENGAI.find((h) => h.especie === especie)!;
+  const b = FAMILIAS_SABANA.find((h) => h.especie === especie)!;
   return {
     codigo: s.codigo,
     especie,
@@ -73,11 +73,11 @@ function de(especie: string, s: Sitio): Habitat {
     z: s.z,
     miembros: b.miembros,
     padre: b.padre,
-    fuera: b.fuera.map((f) => ({ ...f, x: s.padreEn?.x ?? s.x + (f.x - b.x), z: s.padreEn?.z ?? s.z + (f.z - b.z), ...(s.padreEn?.ruta ? { ruta: s.padreEn.ruta } : {}) })),
+    fuera: b.fuera.map(({ dx, dz, ...f }) => ({ ...f, x: s.padreEn?.x ?? s.x + dx, z: s.padreEn?.z ?? s.z + dz, ...(s.padreEn?.ruta ? { ruta: s.padreEn.ruta } : {}) })),
     areaM: b.areaM,
     m2PorMiembro: b.m2PorMiembro,
-    manada: { familias: 1, nombre: s.manada, porque: b.manada.porque },
-    seguridad: b.seguridad.motivo,
+    manada: { familias: 1, nombre: s.manada, porque: b.porque },
+    seguridad: b.seguridad,
     vistaM: s.vistaM ?? b.vistaM,
     fuente: b.fuente,
   };

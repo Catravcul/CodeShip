@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "s1-polo-dragon" | "s1-lengai" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -71,15 +71,6 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "Estrecho de Hinlopen, Svalbard (su copia: 80,1° N, 20,4° E; nuestro)",
     geo: { lat: 80.1, lon: 20.4, r: 1 },
     carga: "s1-polo-dragon",
-  },
-  {
-    id: "lengai",
-    nivel: "terrestre",
-    nombre: "La sabana recreada (Ol Doinyo Lengai)",
-    desc: "Los kopjes de granito de Gol en la llanura dorada, la charca de los elefantes con su baobab, el bosque de acacias de parasol y el volcán blanco de Ol Doinyo Lengai al fondo: una familia por especie, cada una en su hogar.",
-    donde: "Kopjes de Gol, este del Serengeti, Área de Conservación del Ngorongoro, Tanzania (2,7° S, 35,1° E)",
-    geo: { lat: -2.68, lon: 35.13, r: 1 },
-    carga: "s1-lengai",
   },
   {
     id: "nave",

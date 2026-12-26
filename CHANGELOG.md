@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Retirada la sabana de Lengai**: comparadas las dos, la nueva tiene sus diez especies (y siete más), sus cinco edificios con sus salas y sus pisos, los humanos, el dragón y la tormenta de polvo; Lengai no tenía misiones propias. Solo se pierde el volcán blanco del fondo, que el dossier de la Sabana no dibuja. Sus familias pasan a `sabana/data/familias.ts` ([sabana-lengai.md](docs/design/sabana-lengai.md)).
 - **La Sabana, habitada y con su ley casi completa**: los 33 humanos hacen su jornada en SAB-001 a SAB-004 (entre edificios viajan por el Mapa), el centro de entrenamiento está en C7, el dragón ronda por fuera de la tormenta de polvo con el pangolín, la insignia, junto a su cabeza, y hay un maestro por cada una de las 17 especies: de día en forma humana, de noche en la de animal; superando su lección enseñan un hechizo. El Mapa lleva a los humanos, a los maestros, al dragón y a 47 pisos de los edificios ([sabana-map.md](docs/design/sabana-map.md)).
 - **22 opciones nuevas de hechizo** para Rastrear, Impulso y Cuidar, sacadas de lo que hace cada especie de la sabana y del polo; la tabla de Formación gana una columna.
 - **SAB-006, salas (vuelta 28) y exterior (vuelta 34)**: en los pilares, las ramas del arco acaban dentro del tronco en vez de asomar cortadas bajo la horquilla; en el exterior, las raíces de los tres árboles son más gruesas, como en la lámina (`docs/edificios-arbol/sab006-revision.md`).

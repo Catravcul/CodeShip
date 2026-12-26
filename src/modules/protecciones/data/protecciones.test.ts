@@ -29,7 +29,7 @@ describe("O7b: la protección de cada santuario", () => {
       for (const f of p.fenomenos) expect(["real", "en-desarrollo", "licencia", "ficcion"], p.id).toContain(f.reality);
     }
     const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha").map((p) => p.id);
-    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "lengai", "sab-map", "fondo", "reino", "isla"]);
+    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "sab-map", "fondo", "reino", "isla"]);
     // What is made says, in its corner messages, that it is the sanctuary's protection; what is exaggerated, ficción.
     for (const id of hechas) {
       const p = id === "fondo" ? barreraDe(id) : id === "selva" ? PROTECCIONES_SANTUARIOS.find((q) => q.id === id)! : proteccion(id);

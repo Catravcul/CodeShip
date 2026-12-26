@@ -2,7 +2,7 @@
 // view: side | top | front | three | head | under. t: its clock (s). pliegue: its round's state is replaced (0–1).
 import * as THREE from "three";
 import { DragonSabana } from "../../src/adapters/three/dragon-sabana";
-import { rondaDragonSabana } from "../../src/modules/lengai/domain/guardian";
+import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
 
 const q = new URLSearchParams(location.search);
 const view = q.get("view") ?? "three";
@@ -17,7 +17,7 @@ scene.add(new THREE.HemisphereLight(0xf2ead6, 0x6a5532, 1.3));
 const sun = new THREE.DirectionalLight(0xffeccc, 2.4);
 sun.position.set(-4, 3, -6);
 scene.add(sun);
-const d = new DragonSabana(rondaDragonSabana());
+const d = new DragonSabana(rondaDragonSabMap());
 scene.add(d.root);
 await d.listo;
 d.update(t, new THREE.Vector3(-0.6, 0.15, -0.78).normalize(), new THREE.Vector3(6, 0, 8));

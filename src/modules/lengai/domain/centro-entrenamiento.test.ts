@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARACOLES_CENTRO, PISOS_CENTRO, PUENTES_CENTRO } from "../data/centro-plano";
 import { CENTRO_EN, LLANO_CENTRO, PATIO_CENTRO, SITIOS_CENTRO, aEscena, aPlano, ocupaCentro, pisoCentro } from "./centro-entrenamiento";
-import { HOGARES_LENGAI } from "./hogares";
-import { acacias, llano, lugar, roca, suelo, uCharca } from "./terreno";
 
 /** Walks from a point towards others of the model's plan as Paseo does (steps of 10 cm, up to 45 cm of rise). */
 function anda(desde: [number, number], y0: number, ...hasta: [number, number][]): { bx: number; by: number; y: number; parada: boolean } {
@@ -15,7 +13,7 @@ function anda(desde: [number, number], y0: number, ...hasta: [number, number][])
     for (let i = 0; i < n; i++) {
       const p = aEscena(bx + dx, by + dy);
       const c = pisoCentro(p.x, p.z, y);
-      const g = c === "pared" ? undefined : (c ?? suelo(p.x, p.z));
+      const g = c === "pared" ? undefined : (c ?? 0);
       if (g === undefined || g - y > 0.45) return { bx, by, y, parada: true };
       bx += dx;
       by += dy;
@@ -45,25 +43,6 @@ describe("el centro de entrenamiento de la sabana", () => {
       expect(p.bx).toBeCloseTo(bx, 6);
       expect(p.by).toBeCloseTo(by, 6);
     }
-  });
-
-  it("no molesta a la flora ni a la fauna: todo se pisa por encima de la acacia más alta, y debajo sigue la sabana", () => {
-    const alta = Math.max(...acacias().map((t) => t.alto));
-    for (const p of PISOS_CENTRO) expect(p.z - alta, p.id).toBeGreaterThan(3);
-    for (const t of acacias()) expect(ocupaCentro(t.x, t.z, t.copa)).toBe(false);
-    for (const h of HOGARES_LENGAI) expect(Math.hypot(h.x - CENTRO_EN.x, h.z - CENTRO_EN.z), h.especie).toBeGreaterThan(LLANO_CENTRO.r + h.areaM);
-    for (let a = 0; a < 24; a++)
-      for (const r of [0, 14, 28, 43]) {
-        const x = CENTRO_EN.x + Math.cos(a) * r;
-        const z = CENTRO_EN.z + Math.sin(a) * r;
-        expect(Math.abs(llano(x, z))).toBeLessThan(1e-9);
-        expect(roca(x, z)).toBeUndefined();
-        expect(uCharca(x, z)).toBeGreaterThan(1.35);
-      }
-    const patio = aEscena(PATIO_CENTRO.bx, PATIO_CENTRO.by);
-    expect(lugar(patio.x, patio.z)).toBe("claro");
-    const centro = aEscena(0, 0);
-    expect(lugar(centro.x, centro.z)).not.toBe("claro");
   });
 
   it("se sube andando desde la llanura por el caracol del árbol del sur", () => {
@@ -119,7 +98,7 @@ describe("el centro de entrenamiento de la sabana", () => {
     for (const s of SITIOS_CENTRO) {
       const c = pisoCentro(s.x, s.z, s.y);
       expect(c, s.id).not.toBe("pared");
-      expect((c as number | undefined) ?? suelo(s.x, s.z), s.id).toBeCloseTo(s.y, 0);
+      expect((c as number | undefined) ?? 0, s.id).toBeCloseTo(s.y, 0);
       const { bx, by } = aPlano(s.x, s.z);
       const libres = Array.from({ length: 16 }, (_, i) => anda([bx, by], s.y, [bx + Math.cos((i * Math.PI) / 8), by + Math.sin((i * Math.PI) / 8)])).filter((f) => !f.parada);
       expect(libres.length, s.id).toBeGreaterThan(4);

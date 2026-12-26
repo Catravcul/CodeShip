@@ -1,5 +1,4 @@
 import { HABITATS } from "../../sabana/domain/habitats";
-import { FAUNA_LENGAI } from "../../lengai/data/lengai";
 import { FAUNA_POLO } from "../../polo/data/hinlopen";
 import { FAUNA_SELVA } from "../../selva/data/mamiraua";
 import { MAESTROS_SABANA } from "../../maestros/data/sabana";
@@ -34,7 +33,6 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: ["jefe final"],
     nota: "su jefe final se diseña con Berón (LS1)",
   },
-  { escenario: "lengai", santuario: 1, guardian: "el dragón guardián", catastrofe: catastrofe("lengai"), insignias: [], especies: ids(FAUNA_LENGAI), maestros: [], faltaConocida: ["insignia", "jefe final", "maestros"], nota: "se retira cuando la sabana nueva lo tenga todo" },
   { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: [], especies: ids(FAUNA_SELVA), maestros: [], faltaConocida: TODO },
   { escenario: "polo", santuario: 1, catastrofe: catastrofe("polo"), insignias: [], jefeFinal: "el Wendigo", especies: ids(FAUNA_POLO), maestros: [], faltaConocida: ["guardián (dragón)", "insignia", "maestros"], nota: "Berón: se borran los polos antiguos y se queda el más nuevo" },
   { escenario: "polo-dragon", santuario: 1, guardian: "el dragón de hielo", catastrofe: catastrofe("polo"), insignias: [], especies: ids(FAUNA_POLO), maestros: [], faltaConocida: ["insignia", "jefe final", "maestros"] },

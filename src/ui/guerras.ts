@@ -167,7 +167,7 @@ export class Guerras {
       return `<span class="gr-marca" style="--bando:${PALETA.find((p) => p.id === b.color)?.color ?? "#fff"};left:${50 + s.x * 50}%;top:${50 + s.y * 50}%">${i + 1}</span>`;
     };
     this.cuerpo.innerHTML = `
-      <section class="gr-heroe"><img src="${import.meta.env.BASE_URL}portada/guerras.webp" alt="" width="867" height="214" /><div><h1>Guerras</h1><p>Crea partidas personalizadas y disfruta de la estrategia.</p></div></section>
+      <section class="gr-heroe"><img src="${import.meta.env.BASE_URL}portada/guerras.webp" alt="" width="738" height="480" /><div><h1>Guerras</h1><p>Crea partidas personalizadas y disfruta de la estrategia.</p></div></section>
       <section class="gr-config mc-panel" aria-labelledby="gr-config-t">
         <h2 class="pg-seccion" id="gr-config-t">Configuración de la partida</h2>
         <div class="gr-ajustes">

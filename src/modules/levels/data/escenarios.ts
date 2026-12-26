@@ -22,6 +22,11 @@ export interface Escenario {
   readonly desc: string;
   /** Where it is in words, and on the globe: degrees and Earth radii (1 the surface; heights exaggerated to be seen). */
   readonly donde: string;
+  /** The same, in a few words, for its card on the map; and its weather, in a word or two. */
+  readonly lugar: string;
+  readonly clima: string;
+  /** Its line on that card, instead of `desc`, when Berón has given one. */
+  readonly lema?: string;
   readonly geo: { readonly lat: number; readonly lon: number; readonly r: number };
   readonly carga: CargaEscenario;
 }
@@ -33,6 +38,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "El polo del dragón de hielo",
     desc: "El hielo a la deriva del estrecho de Hinlopen, con sus icebergs azules, el acantilado de aves y la playa de las morsas; los edificios-árbol con sus humanos, un maestro por especie, el Wendigo, y el dragón de hielo con la morsa, la insignia, bailando su ronda alrededor.",
     donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
+    lugar: "Svalbard, océano Ártico",
+    clima: "Polar",
     geo: { lat: 79.8, lon: 18.9, r: 1 },
     carga: "s1-polo-dragon",
   },
@@ -42,6 +49,9 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La Sabana (Santuario 01)",
     desc: "El diseño nuevo de la sabana, 8 × 8 km: las mesetas, la cordillera con su valle colgado y su cascada, el lago central, los ríos y los humedales, con los edificios-árbol lejos unos de otros (el primero, SAB-002, con sus salas aparte).",
     donde: "Un mapa nuestro (SAB-MAP-001); su sol, el de una sabana de África oriental (2,3° S)",
+    lugar: "África oriental",
+    clima: "Cálido",
+    lema: "La majestuosidad de la sabana se refleja en un santuario donde la vida prospera en equilibrio.",
     geo: { lat: -2.3, lon: 34.8, r: 1 },
     carga: "s1-sabana",
   },
@@ -51,6 +61,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La selva amazónica (Mamirauá)",
     desc: "La várzea: el bosque que se inunda 10-12 m cada año, el río de aguas blancas, el lago con las victorias regias y la anaconda.",
     donde: "Reserva Mamirauá, entre el Solimões y el Japurá, Amazonas, Brasil (2,3° S, 65,7° O; sitio Ramsar 623)",
+    lugar: "Amazonas, Brasil",
+    clima: "Cálido y húmedo",
     geo: { lat: -2.27, lon: -65.68, r: 1 },
     carga: "s1-selva",
   },
@@ -60,6 +72,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La nave de agua",
     desc: "La esfera llena de agua bajo el fondo, con el Sol y los planetas en sus burbujas y el kraken.",
     donde: "Bajo el fondo de la fosa de las Sandwich del Sur, en la roca",
+    lugar: "Bajo la fosa de las Sandwich del Sur",
+    clima: "Interior, a cubierto",
     geo: { lat: -60.5, lon: -25, r: 0.93 },
     carga: "s2-nave",
   },
@@ -69,6 +83,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La planta nuclear",
     desc: "Las cavernas de la central, excavadas en la roca tras la compuerta de la nave.",
     donde: "En la roca junto a la nave de agua (nuestro)",
+    lugar: "En la roca, junto a la nave de agua",
+    clima: "Interior, a cubierto",
     geo: { lat: -58.5, lon: -29, r: 0.9 },
     carga: "s2-planta",
   },
@@ -78,6 +94,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "El fondo de la fosa",
     desc: "El fondo hadal a ~7 300 m: las chimeneas, el volcán, el pez borrón y el Ichthyotitan.",
     donde: "La fosa de las Sandwich del Sur, lo más hondo del océano Austral (~8 265 m)",
+    lugar: "Fosa de las Sandwich del Sur",
+    clima: "Agua casi helada, sin luz",
     geo: { lat: -60.5, lon: -25, r: 0.975 },
     carga: "s2-fondo",
   },
@@ -87,6 +105,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "El reino de las nubes",
     desc: "Los pisos de madera a 40 km, la esfera de la abeja, el dragón y el lanzacohetes.",
     donde: "Sobre Galápagos, a ~40 km, por encima del mar de nubes",
+    lugar: "Sobre Galápagos, a 40 km",
+    clima: "Frío, con el aire muy fino",
     geo: { lat: -0.6, lon: -90.5, r: 1.12 },
     carga: "s3-reino",
   },
@@ -96,6 +116,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La isla",
     desc: "La isla de Galápagos bajo las nubes: los molinos-árbol, la caída de agua y el Quetzalcoatlus.",
     donde: "Una isla de Galápagos, al nivel del mar",
+    lugar: "Islas Galápagos",
+    clima: "Cálido",
     geo: { lat: -0.6, lon: -90.5, r: 1 },
     carga: "s3-isla",
   },
@@ -105,6 +127,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La órbita (Starship, estación y módulo)",
     desc: "La nodriza Starship, la estación y el módulo lunar junto a Bennu, con los asteroides y sus mentes.",
     donde: "En órbita, sobre el lanzacohetes del 3 (la distancia a Bennu, sin escala)",
+    lugar: "En órbita",
+    clima: "Sin aire",
     geo: { lat: -0.6, lon: -90.5, r: 1.45 },
     carga: "s6",
   },
@@ -114,6 +138,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La fotosfera del Sol",
     desc: "La civilización de plasma de los ofanim sobre la región activa 13664; la primera misión baja al núcleo.",
     donde: "El Sol (su distancia, sin escala)",
+    lugar: "El Sol",
+    clima: "Plasma a unos 5500 °C",
     geo: { lat: 35, lon: -150, r: 1.9 },
     carga: "s8",
   },
@@ -123,6 +149,8 @@ export const ESCENARIOS: readonly Escenario[] = [
     nombre: "La Casa Santuario",
     desc: "El edificio autosuficiente (Berón 2026-12-18: el ring ampliado): torre de cristal con terrazas ajardinadas; en el sótano el octágono de MMA donde Doménica despierta del sueño del Sol, el restaurante con grandes ventanales, campos, hospital, residencia, acogida de perros y gatos, gimnasio y yoga, cada planta un compartimento.",
     donde: "En una ciudad de la Tierra (por definir, Berón); su punto, provisional, en Manaos",
+    lugar: "Manaos (provisional)",
+    clima: "Cálido y húmedo",
     geo: { lat: -3.1, lon: -60.0, r: 1 },
     carga: "edificio-ring",
   },

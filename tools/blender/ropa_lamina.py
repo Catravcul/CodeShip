@@ -849,56 +849,6 @@ def flat_strap(name, path, w, h, mat, centre, bvhs=None):
 
 # ── Hair ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def lock(path, w, h, nrm, tip=4.5, root=5.0):
-    """One lock of hair: an arched strip that swells and ends in a point (the lower tip, the longer the point). Returns vertices and faces."""
-    P = np.asarray(path, float)
-    m = len(P)
-    T = np.gradient(P, axis=0)
-    T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9
-    N = np.asarray(nrm, float)
-    N = N - T * (N * T).sum(1)[:, None]
-    N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
-    A = np.cross(T, N)
-    s = np.linspace(0, 1, m)
-    k = np.minimum(1, 0.06 + s * root) * np.clip(1 - s ** tip, 0, 1) ** 0.9
-    prof = [(-1, -0.15), (-0.45, 0.80), (0.45, 0.80), (1, -0.15)]
-    vs = [P[i] + A[i] * w * a * k[i] + N[i] * h * b * (0.08 + 0.92 * k[i]) for i in range(m) for a, b in prof]
-    q = len(prof)
-    fs = [(i * q + j, i * q + j + 1, (i + 1) * q + j + 1, (i + 1) * q + j) for i in range(m - 1) for j in range(q - 1)]
-    return vs, fs
-
-
-def strands(color, seed=2, w=128, h=256):
-    """The locks' picture: fine hairs along v, darker at the root and at both edges."""
-    r = np.random.default_rng(seed)
-    base = np.array([(color >> q) & 255 for q in (16, 8, 0)], float)
-    x = r.normal(size=w)
-    x = 0.55 * x + 0.45 * (np.roll(x, 1) + np.roll(x, -1)) / 1.4
-    k = 1 + 0.20 * np.tile(x, (h, 1))
-    v = np.linspace(1, 0, h)[:, None]                                # the first row is the tip
-    k = k * (0.62 + 0.50 * np.sin(math.pi * np.clip(1 - v, 0, 1) ** 0.8)) * (0.74 + 0.30 * np.sin(math.pi * np.linspace(0.04, 0.96, w))[None])
-    return image("mechon", np.clip(base * k[..., None], 0, 255).astype(np.uint8))
-
-
-def hair(name, locks, color, rough=0.62, seed=1, tip=4.5, root=5.0):
-    """locks: (path, normals, half width, thickness), each a little lighter or darker than the next."""
-    r = np.random.default_rng(seed)
-    vs, fs, uv, sh = [], [], [], []
-    for pth, nr, w, h in locks:
-        v, f = lock(pth, w, h, nr, tip, root)
-        k = len(vs)
-        vs += v
-        fs += [tuple(i + k for i in q) for q in f]
-        m = len(v) // 4
-        uv += [(u, i / (m - 1)) for i in range(m) for u in (0, .28, .72, 1)]
-        sh += [min(1.0, r.uniform(0.62, 1.05))] * len(v)
-    m = material(name, rough=rough, img=strands(color))
-    m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.28
-    o = mesh(name, vs, fs, m, uv=uv)
-    shade(o, np.repeat(np.array(sh)[:, None], 3, 1))
-    see_shade(m)
-    return o
-
 
 class Skull:
     """The head as an ellipsoid, addressed by azimuth (0 the front, + his left) and elevation in degrees."""

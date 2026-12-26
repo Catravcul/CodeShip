@@ -42,8 +42,9 @@ const SIN_CAMPANA = "Su campaña aún no existe";
 /** A kept game's picture: the design's for the earth and the air, the area's own cover (loading-pictures.ts) for the others. */
 function miniatura(level: Level | undefined): string {
   const base = `${import.meta.env.BASE_URL}portada/`;
-  if (level?.id === "terrestre") return `${base}mini-tierra.webp`;
+  if (level?.id === "terrestre") return `${base}modo-simulacion.webp`;
   if (level?.id === "aereo") return `${base}mini-aire.webp`;
+  if (level?.id === "marino") return `${base}mini-agua.webp`;
   const svg = level && PORTADAS[level.id as keyof typeof PORTADAS]?.[0]?.svg.trim();
   return svg ? `data:image/svg+xml,${encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}` : `${base}mini-hielo.webp`;
 }
@@ -146,7 +147,8 @@ export class Historia {
         : "Las ranuras están llenas: esta partida no se guardará (borra una para guardarla).";
     this.cuerpo.innerHTML = `
       <section class="hs-heroe" aria-label="Elige protagonista">
-        <picture><source media="(max-width: 899px)" srcset="${arte}retrato-${p.id}.webp" /><img class="hs-arte" src="${arte}historia.webp" alt="Doménica, Kushal y Nevaeh ante un santuario" width="944" height="532" /></picture>
+        <picture><source media="(max-width: 899px)" srcset="${arte}fondo-historia.webp" /><img class="hs-arte" src="${arte}historia.webp" alt="" width="1672" height="941" /></picture>
+        <img class="hs-retrato" src="${arte}retrato-${p.id}.webp" alt="${esc(p.nombre)}" width="460" height="620" />
         <div class="hs-intro"><h1>Historia</h1><p>Elige a tu protagonista y continúa tu aventura en un mundo lleno de misterios y posibilidades.</p></div>
         <div class="hs-personajes" role="group" aria-label="Protagonistas">${PROTAGONISTAS.map(personaje).join("")}</div>
         <button class="hs-flecha hs-antes" data-paso="-1" aria-label="Protagonista anterior">${GLIFO.anterior}</button><button class="hs-flecha hs-despues" data-paso="1" aria-label="Protagonista siguiente">${GLIFO.siguiente}</button>

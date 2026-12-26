@@ -11,7 +11,8 @@
 - [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
 - [x] La vista de la guerra (macrocosmos): «Crear sala» de Guerras empieza una guerra con la Sabana y el Polo
 - [x] Los menús según las cuatro láminas de Berón (El Mundo, Historia, Guerras, Catálogos 3D), en móvil y escritorio
-- [ ] De Berón: las ilustraciones sin textos y los protagonistas sueltos (hoy, recortes de las láminas; nombres en design/portada.md), la lámina de Simulación y la de El Mundo en el móvil, y si «CastLove» pasa a todo el juego
+- [x] Las ilustraciones y la lámina del mapa del mundo que dio Berón el 2026-12-26, puestas; el juego se llama CastLove
+- [ ] De Berón: la imagen de la ficha del mapa para la selva, la nave de agua, la planta, la isla, la órbita, el Sol, la Casa Santuario, el Subterráneo y el Núcleo (hoy, su portada de carga); y la lámina de El Mundo en el móvil
 - [ ] El jaguar (y los demás animales de bloques) esculpido como en la lámina de Catálogos: hoy es la figura de bloques
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
@@ -163,7 +164,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] S3. Los demás con foto: Irosene, Ivelyna,
   Julian, Linduarda, Lizmibet, Luciana, Maite, Malena, Neo, Nesvitor, Sadhguru, Shalva, Tote.
 - [x] S3h. **Josedrilo y Lale**: rehechos desde sus láminas (2026-12-26). Los revisa Berón en la
-  web de pruebas. Caras y cintura corregidas con sus notas (perfil, sonrisas). Lo que no se iguala y su
+  web de pruebas. Caras y cintura corregidas con sus notas (perfil, sonrisas). Pelo rehecho con mechones finos. Lo que no se iguala y su
   motivo está en ese mismo apartado del catálogo.
 - [ ] S4. Los de hoja de diseño o sin foto: Doménica, Nevaeh, Kushal y Panterilia.
 - [ ] S5. **Zapatos** (Berón: «quedan pendientes para después»): hoy son genéricos; se diseñan con S6.

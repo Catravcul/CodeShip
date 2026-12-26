@@ -39,7 +39,7 @@ export const S3_SOURCES = {
   unionCamp: "Wikipedia, Union Glacier Camp: junto a la pista; dos comedores con calefacción, tiendas dobles, 160 personas en verano: https://en.wikipedia.org/wiki/Union_Glacier_Camp",
   pyramidTent: "Australian Antarctic Division, «Polar pyramid tents»: unos 30 kg, para dos o tres (cuatro en emergencia): https://www.antarctica.gov.au/antarctic-operations/field/tents-shelters-and-huts/tents/polar-pyramid-tents/",
   tsf18Gondola: "TechInsider (ЦФ-18): la cabina, para una o dos personas, va en un anillo sujeto con cardanes a la horquilla del extremo del brazo, y puede girar dentro del anillo; sala redonda y vacía; 305 t de metal; no da las medidas de la cabina: https://www.techinsider.ru/technologies/11540-karusel-dlya-geroev-kruzhenie/",
-  robotics: "Codeship, docs/design/brazo-robotico.md (Canadarm2: CSA y NASA; la captura de un Cygnus, NG-19) y Space Center Houston, «How NASA uses virtual reality to train astronauts» (Generic Robotics Trainer y VR Lab): https://spacecenter.org/how-nasa-uses-virtual-reality-to-train-astronauts",
+  robotics: "CastLove, docs/design/brazo-robotico.md (Canadarm2: CSA y NASA; la captura de un Cygnus, NG-19) y Space Center Houston, «How NASA uses virtual reality to train astronauts» (Generic Robotics Trainer y VR Lab): https://spacecenter.org/how-nasa-uses-virtual-reality-to-train-astronauts",
   moonFacts: "NASA, Moon Fact Sheet (NSSDCA): gravedad en la superficie 1,62 m/s²: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
   apollo11Landing: "NASA, Apollo 11 Lunar Surface Journal, «The First Lunar Landing»: Armstrong pasa a P66 (aterrizaje a mano) a unos 500 ft y toca con unos 45 s de propelente: https://www.nasa.gov/history/alsj/a11/a11.landing.html",
   lmGear: "NASA TN D-6850, The Apollo LM landing gear subsystem: diseñado para tocar a un máximo de 10 ft/s (3,05 m/s) en vertical y 4 ft/s (1,22 m/s) en horizontal: https://www.nasa.gov/wp-content/uploads/static/history/alsj/tnD6850LMLandingGearSubsytem.pdf",
@@ -82,7 +82,7 @@ export const S3_SOURCES = {
   andrea: "Cold Sanctuary, docs/personajes/andrea.md: 1,78 m, pelo castaño oscuro ondulado, camisa negra y pantalón gris marengo; entrenador del gimnasio (GymProgramming.cs) y comunicación",
   irosene: "Cold Sanctuary, docs/personajes/irosene.md: 1,55 m, melena larga ondulada rubia con canas, piel clara, tejido andino coral; letras y textil (Professions.cs)",
   generic: "Equipo corriente de su clase (medidas de catálogo, aproximadas); el modelo exacto no está publicado",
-  ours: "Codeship, docs/design/santuario3-escena.md: distribución nuestra (no hay plano publicado)",
+  ours: "CastLove, docs/design/santuario3-escena.md: distribución nuestra (no hay plano publicado)",
 } as const;
 
 /** A number of sanctuary 3 with its label and its source (reglas.md §1.1). */

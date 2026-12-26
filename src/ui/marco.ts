@@ -24,11 +24,11 @@ const PAGINAS: readonly { readonly id: PaginaMenu; readonly nombre: string; read
 const enlace = (p: (typeof PAGINAS)[number], activa: PaginaMenu, dentro: string) =>
   `<a href="${location.pathname}${p.hash}" data-nav="${p.id}"${p.id === activa ? ' class="on" aria-current="page"' : ""}>${dentro}</a>`;
 
-/** The top bar. */
-export function cabeceraHtml(activa: PaginaMenu): string {
+/** The top bar; with `rotulo`, that name in place of the pages (the world map's, in Berón's design). */
+export function cabeceraHtml(activa: PaginaMenu, rotulo?: string): string {
   const volver = activa === "portada" ? "" : `<a class="mc-redondo" data-volver href="${location.pathname}" aria-label="Volver a El Mundo" title="Volver a El Mundo">${GLIFO.volver}</a>`;
   return `<header class="mc-cabeza"><a class="mc-marca" data-nav="portada" href="${location.pathname}" aria-label="${MARCA}: El Mundo">${GLIFO.marca}<b>${MARCA}</b></a>
-    <nav class="mc-nav" aria-label="Páginas">${PAGINAS.map((p) => enlace(p, activa, p.nombre)).join("<i aria-hidden=\"true\"></i>")}</nav>
+    ${rotulo ? `<span class="mc-rotulo">${rotulo}</span>` : `<nav class="mc-nav" aria-label="Páginas">${PAGINAS.map((p) => enlace(p, activa, p.nombre)).join("<i aria-hidden=\"true\"></i>")}</nav>`}
     <div class="mc-mandos">${volver}<button class="mc-redondo" data-ajustes aria-label="Ajustes" aria-expanded="false" title="Ajustes">${ICON.gear}</button></div></header>
     <div class="mc-ajustes hidden" role="region" aria-label="Ajustes"></div>`;
 }

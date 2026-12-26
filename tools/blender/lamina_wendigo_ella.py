@@ -537,9 +537,7 @@ def garras(P, body, B):
     c = R.coords(body)
     for s in SX:
         H_ = P.fijo(**{f"Hand{LADO[s]}": 1})
-        q = c[(c[:, 0] * s > .15) & (c[:, 2] < .80)]
-        if not len(q):
-            continue
+        q = c[P.W[f"Hand{LADO[s]}"] > .5]
         for y in np.linspace(q[:, 1].min() + .006, q[:, 1].max() - .006, 4):       # the four fingers hang side by side, front to back
             f = q[np.abs(q[:, 1] - y) < .008]
             if len(f):

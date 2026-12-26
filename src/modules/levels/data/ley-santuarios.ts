@@ -36,7 +36,6 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     nota: "su jefe final se diseña con Berón (LS1)",
   },
   { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: [], especies: ids(FAUNA_SELVA), maestros: [], faltaConocida: TODO },
-  { escenario: "polo", santuario: 1, catastrofe: catastrofe("polo"), insignias: [], jefeFinal: "el Wendigo", especies: ids(FAUNA_POLO), maestros: [], faltaConocida: ["guardián (dragón)", "insignia", "maestros"], nota: "Berón: se borran los polos antiguos y se queda el más nuevo" },
   {
     escenario: "polo-dragon", santuario: 1, guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: [{ id: EMBLEMA_POLO.id, especie: EMBLEMA_POLO.especie, explotada: EXPLOTADA_MORSA }],

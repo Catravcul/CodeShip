@@ -1,7 +1,7 @@
 # El polo del santuario 1 (estrecho de Hinlopen)
 
 Berón 2026-12-17: «crea un nuevo escenario solo del polo en base a las imágenes que te pase, sin reutilizar el glacial
-actual, que sea al detalle y realista». Escenario `polo` (nivel terrestre, carga `s1-polo`), aparte del glaciar: no usa
+actual, que sea al detalle y realista». Escenario `polo-dragon` (nivel terrestre, carga `s1-polo-dragon`; el `polo` sin dragón, retirado el 2026-12-26), aparte del glaciar: no usa
 nada de su escena. Se abre desde el mapa del mundo o desde el Mapa de la selva y el ring.
 
 ## El sitio
@@ -186,7 +186,7 @@ Berón: «Copia el polo y agrégale el dragón de hielo (que se haga idéntico a
 tienen la base en el agua, entonces debes buscar o crear espacios… cubrir con cristal dejando una puerta para que las
 alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-hielo.jpg](referencias/dragon-hielo.jpg).
 
-- Escenario `polo-dragon` (carga `s1-polo-dragon`): el mismo `src/polo.ts` con `dragon: true`; el polo de antes no cambia.
+- Escenario `polo-dragon` (carga `s1-polo-dragon`): `src/polo.ts`. (Nació como copia del `polo` sin dragón, retirado el 2026-12-26: no tenía nada que no esté aquí.)
 - Edificios-árbol: los cinco árboles del santuario 1 (`buildTowers`) en aguas libres del estrecho
   (`polo/data/arboles-polo.ts`, con el porqué de cada sitio); `abrirClaros` (domain/hielo.ts) quita los témpanos de su
   base + 12 m. `TerrenoArboles` suma sus pisos, paredes y agua de tronco al terreno del polo.

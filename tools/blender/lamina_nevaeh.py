@@ -148,7 +148,7 @@ def vestir(body, eyes, P, C):
             return c * (1 - f) + np.stack([np.full(q.shape, .080 * k), np.full(q.shape, .0)], -1) * f
         o, d, r = torno(C.pierna[k], eje, T, Sz, plano=k)
         rad = curva([(.335, .067), (.350, .072), (.375, .098), (.42, .118), (.50, .120), (.60, .113), (.70, .103), (.80, .092), (.88, .082), (.98, .060), (1.08, .040)], Sz)
-        r = np.maximum(alisar(r, 4, True) + .010, rad)
+        r = np.maximum(alisar(r, 2, True) + .005, rad)                    # (close to her figure from the hip to the knee)
         lim = np.where(d[..., 0] * k < -1e-6, o[..., 0] * k / np.maximum(-d[..., 0] * k, 1e-6), 9)
         r = np.minimum(r, np.maximum(lim - .001 - .006 * suave(.76, .60, Sz), .01))
         tb = T * k

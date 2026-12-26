@@ -668,7 +668,8 @@ está en el repo.
 - **Vuelta 7:** la melena en ondas (`melena`: más vueltas y más onda por mechón) con 44 mechones sueltos que se
   salen de la masa, y la suela del calzado oscura.
 - **Vuelta 8:** el cuero de las botas sube hasta debajo de la rodilla (antes, a media pantorrilla), con la hebilla y
-  las cadenas arriba y un par de colmillos más en la caña; la puntera del calzado es negra, clara solo en su borde.
+  las cadenas arriba y un par de colmillos más en la caña (cuelga solo de la espinilla: su boca queda a 6,5 cm del
+  gozne de la rodilla, el grueso del muslo, para no clavarse en él al sentarse); la puntera del calzado es negra, clara solo en su borde.
 - **Pendiente de las vueltas:** sombra de ojos, placas de la cadera más
   grandes; la falda aún cuelga solo de la cadera (las piernas la atraviesan al andar). Sus espíritus y su forma liberada
   ya están ([jefes-finales.md](jefes-finales.md)); en las guerras el héroe sigue midiendo 3 m (`macrocosmos/data/ejercito.ts`),

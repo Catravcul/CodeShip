@@ -49,7 +49,6 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 | 1 · hielo (`santuario`) | — | el piteraq | — (el cerdo se guarda para otro santuario) | el Wendigo | — (los de granja se guardan) |
 | 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | — | 17 de 17 |
 | 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
-| 1 · polo (`polo`) | — | la ventisca | — | el Wendigo | 0 de 10 |
 | 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |

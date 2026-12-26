@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -55,21 +55,12 @@ export const ESCENARIOS: readonly Escenario[] = [
     carga: "s1-selva",
   },
   {
-    id: "polo",
-    nivel: "terrestre",
-    nombre: "El polo (estrecho de Hinlopen)",
-    desc: "El hielo a la deriva entre Spitsbergen y Nordaustlandet: témpanos, la banquisa con sus charcas, los icebergs azules, el acantilado de aves de Alkefjellet, el frente de Austfonna y la playa de las morsas.",
-    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
-    geo: { lat: 79.8, lon: 18.9, r: 1 },
-    carga: "s1-polo",
-  },
-  {
     id: "polo-dragon",
     nivel: "terrestre",
     nombre: "El polo del dragón de hielo",
-    desc: "Una copia del polo de Hinlopen con los edificios-árbol del 1 en claros del estrecho, sus pisos cerrados en cristal con puertas para las alfombras, y el dragón de hielo, su guardián, bailando su ronda alrededor.",
-    donde: "Estrecho de Hinlopen, Svalbard (su copia: 80,1° N, 20,4° E; nuestro)",
-    geo: { lat: 80.1, lon: 20.4, r: 1 },
+    desc: "El hielo a la deriva del estrecho de Hinlopen, con sus icebergs azules, el acantilado de aves y la playa de las morsas; los edificios-árbol con sus humanos, un maestro por especie, el Wendigo, y el dragón de hielo con la morsa, la insignia, bailando su ronda alrededor.",
+    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
+    geo: { lat: 79.8, lon: 18.9, r: 1 },
     carga: "s1-polo-dragon",
   },
   {

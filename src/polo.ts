@@ -69,13 +69,8 @@ export function crearPolo(o: {
   say(t: string, s?: number): void;
   golpe?(g: Golpe): void;
   seDefiende?(): boolean;
-  /**
-   * El polo del dragón (Berón 2026-12-18: «copia el polo y agrégale el dragón de hielo… como guardián y los
-   * edificios-árbol»): el mismo polo con los edificios-árbol del 1 en claros del estrecho, sus pisos cerrados en cristal,
-   * sus alfombras y el dragón de hielo bailando su ronda alrededor. `root`: donde abre la ventana de las alfombras.
-   */
-  readonly dragon?: boolean;
-  readonly root?: HTMLElement;
+  /** Donde abre la ventana de las alfombras. */
+  readonly root: HTMLElement;
   /** Las lecciones de sus maestros (maestros-escena.ts). */
   readonly aula?: AulaMaestros;
 }): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown } {
@@ -106,8 +101,8 @@ export function crearPolo(o: {
   });
 
   // The pole of the dragon: its trees, each in a clearing of the strait (no floe under its base).
-  const AP = o.dragon ? arbolesPolo() : undefined;
-  abrirClaros(AP?.claros ?? []);
+  const AP = arbolesPolo();
+  abrirClaros(AP.claros);
 
   // --- What is big and seen from everywhere: drawn once ---
   const agua = mar();
@@ -139,18 +134,14 @@ export function crearPolo(o: {
 
   // --- The tree-buildings (the pole of the dragon): sanctuary 1's own, drawn by its own code, `SUBE_M` up to the pole's
   // sea; their floors closed in glass with a door to each carpet station; the stations' carpets alive near her. ---
-  let cristal: PisosCristalVista | undefined;
-  let alfombrasVista: CarpetStationsView | undefined;
-  if (AP) {
-    const arboles = buildS1Scene(AP.TL, { globe: false, merge: true });
-    for (const n of ["mar", "mar-desde-abajo"]) arboles.root.getObjectByName(n)?.removeFromParent();
-    arboles.root.position.y = SUBE_M;
-    arboles.root.name = "edificios-arbol";
-    scene.add(arboles.root);
-    cristal = new PisosCristalVista(AP.cuartos);
-    scene.add(cristal.root);
-    alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
-  }
+  const arboles = buildS1Scene(AP.TL, { globe: false, merge: true });
+  for (const n of ["mar", "mar-desde-abajo"]) arboles.root.getObjectByName(n)?.removeFromParent();
+  arboles.root.position.y = SUBE_M;
+  arboles.root.name = "edificios-arbol";
+  scene.add(arboles.root);
+  const cristal = new PisosCristalVista(AP.cuartos);
+  scene.add(cristal.root);
+  const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
 
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -158,8 +149,8 @@ export function crearPolo(o: {
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, avatar);
   // With the trees, the floor depends on her height (the floor under her feet, the glass at her height, the slab overhead).
-  const terreno = AP ? new TerrenoArboles({ suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, AP.world, AP.cajas, () => paseo.y) : undefined;
-  if (terreno) paseo.terreno = terreno;
+  const terreno = new TerrenoArboles({ suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, AP.world, AP.cajas, () => paseo.y);
+  paseo.terreno = terreno;
   // She starts on the pack's edge, looking north-east over the strait to the bergs (the photos' view).
   paseo.poner(-170, 210, Math.atan2(-(250 + 170), -(-330 - 210)));
 
@@ -170,7 +161,6 @@ export function crearPolo(o: {
   alfombra.visible = false;
   scene.add(alfombra);
   const volarAlfombra = (from: CarpetStation, to: CarpetStation): void => {
-    if (!AP) return;
     siguiendo.parar();
     viaje = { way: route(carpetRoute({ ...AP.world, towers: AP.TL.towers }, from, to)), s: 0, to };
     o.say(`En alfombra hacia ${to.kind === "piso" ? to.label : `${to.label.toLowerCase()} de ${to.building}`}`, 3);
@@ -180,15 +170,13 @@ export function crearPolo(o: {
     paseo.y = st.y + 0.05;
     paseo.poner(st.x, st.z, Math.atan2(-st.out.x, -st.out.z) + Math.PI);
   };
-  const alfombras = AP && o.root
-    ? new CarpetStations(o.root, {
-        vehicle: "santuario-1",
-        stations: AP.estaciones,
-        node: (s, st) => ({ label: s.kind === "piso" ? s.label : `${s.label} (${s.building})`, desc: s.kind === "piso" ? `Piso de ${s.building}, cerrado en cristal: se entra por su puerta` : s.kind === "copa" ? "La copa del árbol: desde aquí las alfombras van a las copas y pies de los otros" : "El pie del árbol, en su base sobre el agua", category: st.reach === "santuario" ? s.building : s.kind === "piso" ? "Pisos" : "Copa y pie" }),
-        fly: volarAlfombra,
-        teleport: (to) => ponerEn(to),
-      })
-    : undefined;
+  const alfombras = new CarpetStations(o.root, {
+    vehicle: "santuario-1",
+    stations: AP.estaciones,
+    node: (s, st) => ({ label: s.kind === "piso" ? s.label : `${s.label} (${s.building})`, desc: s.kind === "piso" ? `Piso de ${s.building}, cerrado en cristal: se entra por su puerta` : s.kind === "copa" ? "La copa del árbol: desde aquí las alfombras van a las copas y pies de los otros" : "El pie del árbol, en su base sobre el agua", category: st.reach === "santuario" ? s.building : s.kind === "piso" ? "Pisos" : "Copa y pie" }),
+    fly: volarAlfombra,
+    teleport: (to) => ponerEn(to),
+  });
 
   // --- The compartments: only her section's small things and animals ---
   // A blow knocks her down for real (escena-propia.ts `derribar`), and her body takes it (the host's health).
@@ -250,32 +238,28 @@ export function crearPolo(o: {
   // round on the pack near where she arrives, flying low now and then with the grimorio (modules/polo/domain/guardian.ts). ---
   // --- The ice dragon, the pole's guardian (Berón 2026-12-18, «idéntico a la foto»): its dance round the pole, outside
   // the ventisca, high over the trees (modules/polo/data/dragon-hielo.ts). ---
-  const dragon = AP ? new DragonHieloVista(rondaDragonPolo()) : undefined;
-  if (dragon) scene.add(dragon.root);
+  const dragon = new DragonHieloVista(rondaDragonPolo());
+  scene.add(dragon.root);
   // By its head the insignia, the walrus (O1/O16: fauna/application/guardias.ts), whose young grows in its sphere.
   const pareja = PAREJAS[EMBLEMA_POLO.id]!;
-  const morsa = AP ? new InsigniaVuelo({ especie: EMBLEMA_POLO.especie, cuerpo: enLaEstela(EMBLEMA_POLO.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_MORSA, gesto: "nadar", sinNiebla: true }) : undefined;
-  if (morsa) {
-    scene.add(morsa.root);
-    morsa.update(0);
-  }
+  const morsa = new InsigniaVuelo({ especie: EMBLEMA_POLO.especie, cuerpo: enLaEstela(EMBLEMA_POLO.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_MORSA, gesto: "nadar", sinNiebla: true });
+  scene.add(morsa.root);
+  morsa.update(0);
 
   // --- The sanctuary's humans, on their jornada in the tree-buildings (polo-personas.ts), and its masters, one per
   // species by its family's home, on the ice or the shore nearest it (maestros-escena.ts). ---
-  const personas = AP ? new PersonasPolo(AP.TL, SUBE_M, hora) : undefined;
-  if (personas) scene.add(personas.root);
+  const personas = new PersonasPolo(AP.TL, SUBE_M, hora);
+  scene.add(personas.root);
   const alt = (x: number, z: number): number => sueloPolo(x, z, opciones()) ?? 0;
-  const maestros = AP
-    ? new MaestrosEscena({
-        maestros: MAESTROS_POLO,
-        hogar: hogarMaestroPolo,
-        libre: (x, z) => puedeEstar(x, z, opciones()),
-        suelo: alt,
-        say: (tx, s) => o.say(tx, s),
-        ...(o.aula ? { aula: o.aula } : {}),
-      })
-    : undefined;
-  if (maestros) scene.add(maestros.root);
+  const maestros = new MaestrosEscena({
+    maestros: MAESTROS_POLO,
+    hogar: hogarMaestroPolo,
+    libre: (x, z) => puedeEstar(x, z, opciones()),
+    suelo: alt,
+    say: (tx, s) => o.say(tx, s),
+    ...(o.aula ? { aula: o.aula } : {}),
+  });
+  scene.add(maestros.root);
 
   const guardian = new Wendigo(ESCALA_HEROE_WENDIGO, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo, { vueloM: HEROE_WENDIGO.vueloM.value, zancadaS: ZANCADA_HEROE_S });
   scene.add(guardian.root);
@@ -297,15 +281,11 @@ export function crearPolo(o: {
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
-    ...(AP
-      ? [
-          ...(dragon ? [{ id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" }] : []),
-          ...AP.estaciones
-            .filter((q) => q.kind !== "copa")
-            .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
-        ]
-      : []),
-    ...(morsa ? [{ id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" }] : []),
+    { id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...AP.estaciones
+      .filter((q) => q.kind !== "copa")
+      .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
+    { id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
     { id: "guardian", label: "El Wendigo (héroe)", desc: "Héroe de 3 m (ya no es gigante): anda su ronda por la banquisa y vuela bajo con el grimorio de la magnate", x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -333,8 +313,8 @@ export function crearPolo(o: {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
-      dragon?.update(t);
-      morsa?.update(t);
+      dragon.update(t);
+      morsa.update(t);
       const h = hora + (24 * dt) / S1_DAY_REAL_S;
       if (h >= 24) dia++;
       hora = h % 24;
@@ -350,8 +330,8 @@ export function crearPolo(o: {
       guardian.frame(dt);
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
-      personas?.frame(dt, hora, dia, o.camera.position);
-      maestros?.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
+      personas.frame(dt, hora, dia, o.camera.position);
+      maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);
       calving.frame(dt);
       // Calving: now and then a block falls from the front (heard far: a crack like a gunshot, then the splash).
@@ -396,10 +376,8 @@ export function crearPolo(o: {
         paseo.y = q.y;
       }
       barrera(dt);
-      if (AP) {
-        alfombrasVista?.update(dt, t, paseo.x, paseo.y, paseo.z);
-        cristal?.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
-      }
+      alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
+      cristal.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
         avisoFrio = true;
         o.say(`Agua a ${String(HINLOPEN.aguaC.value).replace(".", ",")} °C: sin el grimorio, el choque del frío corta el aliento el primer minuto`, 5);
@@ -413,11 +391,11 @@ export function crearPolo(o: {
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `${AP ? "Polo del dragón" : "Polo"} · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      `Polo del dragón · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
-      ...(maestros?.sitios() ?? []),
-      ...(personas?.lista() ?? []).map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
+      ...maestros.sitios(),
+      ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
     ],
     ir(id: string) {
       const e = ESTACIONES.find((q) => `estacion:${q.id}` === id);
@@ -430,12 +408,12 @@ export function crearPolo(o: {
         hora = SALTO_HORA[id]!;
         return;
       }
-      const persona = id.startsWith("persona:") ? personas?.lista().find((q) => q.nombre === id.slice(8)) : undefined;
-      const maestro = maestros?.anteEl(id);
-      if (id === "dragon-hielo" && dragon) {
+      const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
+      const maestro = maestros.anteEl(id);
+      if (id === "dragon-hielo") {
         mirarAlCielo(dragon.vista.estado.en);
         o.say("El dragón de hielo, guardián del polo: baila su ronda fuera de la ventisca", 4);
-      } else if (id === "insignia" && morsa) {
+      } else if (id === "insignia") {
         mirarAlCielo(morsa.en());
         o.say("La morsa, la insignia del polo, junto a la cabeza del dragón", 4);
       } else if (persona) {
@@ -446,7 +424,7 @@ export function crearPolo(o: {
         paseo.y = alt(maestro.x, maestro.z);
         paseo.poner(maestro.x, maestro.z, maestro.yaw);
         paseo.pitch = 0;
-      } else if (id.startsWith("arbol:") && AP) {
+      } else if (id.startsWith("arbol:")) {
         // To the tree's foot, and up by carpet to the floor's door (no jump: the carpet flies her there).
         const st = AP.estaciones.find((q) => `arbol:${q.id}` === id);
         if (!st) return;
@@ -478,15 +456,15 @@ export function crearPolo(o: {
       if (s !== seccion) abrir(s);
     },
     aqui: () => {
-      if (!alfombras || viaje) return undefined;
+      if (viaje) return undefined;
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
-      if (!st) return paseo.volando ? undefined : maestros?.aqui({ x: paseo.x, z: paseo.z }, hora);
+      if (!st) return paseo.volando ? undefined : maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
-    ocupada: () => !!alfombras?.window.visible,
+    ocupada: () => alfombras.window.visible,
     paseo,
-    seres: () => [...fauna.seres(), ...(personas?.seres() ?? []), ...(maestros?.seres() ?? [])],
+    seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres()],
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour, the season.
     prueba: {
@@ -547,8 +525,8 @@ export function crearPolo(o: {
       for (let i = 0; i < 12; i++) {
         const x = p.x + Math.sin((i * Math.PI) / 6) * d;
         const z = p.z + Math.cos((i * Math.PI) / 6) * d;
-        const f = terreno?.piso(x, z, p.y + 0.3);
-        if (!f || p.y - f.y > 1.2 || terreno!.pared(x, f.y, z)) continue;
+        const f = terreno.piso(x, z, p.y + 0.3);
+        if (!f || p.y - f.y > 1.2 || terreno.pared(x, f.y, z)) continue;
         y = f.y;
         en = { x, z };
         break busca;
@@ -559,7 +537,7 @@ export function crearPolo(o: {
   }
   /** The floor she is on in a tree («Servicios: Restaurante»), if any. */
   function pisoAhora(): string | undefined {
-    if (!terreno || !AP || paseo.volando) return undefined;
+    if (paseo.volando) return undefined;
     const f = terreno.piso(paseo.x, paseo.z);
     if (!f || Math.abs(f.y - paseo.y) > 0.7 || f.y < 1) return undefined;
     // (Its rooms in glass; the crown, open to the sky, has no carpet stop of its own floor's name.)

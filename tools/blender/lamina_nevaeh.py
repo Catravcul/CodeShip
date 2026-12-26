@@ -57,7 +57,13 @@ def vestir(body, eyes, P, C):
     T, S = np.broadcast_to(th0, (48, 80)), bajo + (top - bajo) * v
     o, d, r = torno(C.tronco, (0, -.01), T, S, 1.30)
     arr = .0022 * np.sin(7 * T + 30 * S) * suave(.9, 1.4, np.abs(T)) * suave(2.3, 1.8, np.abs(T))
-    r = np.maximum(alisar(r, 3, True), r - .002)                          # (smooth, but never under the bust)
+    r = np.maximum(alisar(r, 5, True), r - .001)                          # (smooth, but never under the bust)
+    # under the bust the cloth hangs from its fullest point and is only gathered in at the bodice: a round, full bust in profile
+    fil = np.arange(48)[:, None]
+    ap = np.where(S < 1.36, r, 0).argmax(0)[None]
+    u = np.clip((ap - fil) / np.maximum(ap, 1), 0, 1)
+    cae = r[:1] + (np.take_along_axis(r, ap, 0) - r[:1]) * (1 - u ** 2.5)
+    r = np.where(fil < ap, r + (np.maximum(r, cae) - r) * suave(1.35, .95, np.abs(T)), r)
     G = o + d * (r + .006 + arr)[..., None]
     L = Lienzo(1024, 1024, CREMA, G, True)
     L.tela(.03, 3)
@@ -140,7 +146,7 @@ def vestir(body, eyes, P, C):
             f = suave(.60, .86, q)[..., None]
             return c * (1 - f) + np.stack([np.full(q.shape, .080 * k), np.full(q.shape, .0)], -1) * f
         o, d, r = torno(C.pierna[k], eje, T, Sz, plano=k)
-        rad = curva([(.335, .067), (.350, .072), (.375, .098), (.42, .118), (.50, .120), (.62, .112), (.75, .108), (.88, .100), (.98, .070), (1.08, .040)], Sz)
+        rad = curva([(.335, .067), (.350, .072), (.375, .098), (.42, .118), (.50, .120), (.62, .124), (.75, .126), (.88, .118), (.98, .082), (1.08, .040)], Sz)
         r = np.maximum(alisar(r, 4, True) + .010, rad)
         lim = np.where(d[..., 0] * k < -1e-6, o[..., 0] * k / np.maximum(-d[..., 0] * k, 1e-6), 9)
         r = np.minimum(r, np.maximum(lim - .001 - .006 * suave(.76, .60, Sz), .01))

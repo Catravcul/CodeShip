@@ -453,14 +453,18 @@ def rastas(partes, C, oro):
 
     def polar(a, r, h):
         return B + eje * h + (e1 * math.cos(a) + e2 * math.sin(a)) * r
-    for i in range(15):
-        a = TAU * i / 15 + g.uniform(-.06, .06)
-        k = g.uniform(.95, 1.08)
-        rasta([polar(a, .040, .000), polar(a + .10, .074 * k, .016), polar(a + .28, .090 * k, .040), polar(a + .50, .080 * k, .066), polar(a + .80, .050, .078), polar(a + 1.15, .022, .072)], .0185, 18, .7)
-    for i in range(9):
-        a = TAU * i / 9
-        rasta([polar(a, .058, .060), polar(a + .35, .054, .080), polar(a + .9, .036, .092), polar(a + 1.5, .014, .090)], .0140, 12, .6)
-    rasta([polar(q * .9, .026 - .0036 * q, .092 + .0015 * q) for q in range(8)], .0110, 18, .6)
+    # (loose: no two loops of a size, some of them standing out; a lower ring, an upper one between them, and the heart)
+    sale = (1.0, 1.13, .95, 1.06, .92, 1.16, 1.02, .94, 1.12, .98, 1.08, .93, 1.14, 1.0, 1.07, .95, 1.10)
+    for i, k in enumerate(sale):
+        a, h = TAU * i / len(sale) + g.uniform(-.09, .09), g.uniform(-.006, .008)
+        rasta([polar(a, .044, .000), polar(a + .05, .074 * k, .010 + h), polar(a + .20, .093 * k, .030 + h), polar(a + .42, .088 * k, .054 + h), polar(a + .62, .066, .068), polar(a + .85, .040, .064)], .0150, 20, .7)
+    for i in range(12):
+        a, k, h = TAU * (i + .5) / 12 + g.uniform(-.10, .10), g.uniform(.90, 1.14), g.uniform(-.004, .007)
+        rasta([polar(a, .060, .046), polar(a + .16, .074 * k, .064 + h), polar(a + .42, .068 * k, .084 + h), polar(a + .75, .044, .090), polar(a + 1.10, .022, .080)], .0138, 18, .7)
+    for i in range(7):
+        a, k = TAU * i / 7 + g.uniform(-.10, .10), g.uniform(.92, 1.10)
+        rasta([polar(a, .044, .078), polar(a + .30, .046 * k, .094), polar(a + .80, .032, .102), polar(a + 1.45, .012, .096)], .0125, 14, .6)
+    rasta([polar(q * .9, .024 - .0033 * q, .100 + .0012 * q) for q in range(8)], .0100, 18, .6)
     M.bola(polar(0, 0, .040), (.070, .060, .060), "Head", 16, 10)
     # the golden band round its foot
     a = np.linspace(-math.pi, math.pi, 64, endpoint=False)
@@ -471,8 +475,8 @@ def rastas(partes, C, oro):
         G = (np.roll(G, 1, 1) + 2 * G + np.roll(G, -1, 1)) / 4
     oro.rejilla(G, "Head", True)
     for q in (0.6, 1.5, 2.5, 3.8, 5.0):
-        p = np.array([polar(q + .28 - .1, .087, .034), polar(q + .28, .0915, .040), polar(q + .28 + .1, .087, .050)])
-        cuenta(p, 1, .0200, .006)
+        p = np.array([polar(q - .1, .089, .030), polar(q, .094, .040), polar(q + .1, .090, .052)])
+        cuenta(p, 1, .0172, .006)
     # loose ones: beside the face, behind the ears, and from the bun down the nape
     sueltas = []
     for k in (1, -1):

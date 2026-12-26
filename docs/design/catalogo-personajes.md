@@ -568,6 +568,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
   - `ojera` en `molde`: rellena el hueco bajo el ojo, que hacía resaltar el párpado bajo (`sin_ojera`).
   - `pestanas(..., pliegue=)`: la línea fina del pliegue sobre el párpado alto. Kushal lleva también línea de pestañas.
   - Kushal: `gazeUp=-17` y el párpado alto casi cerrado; `lidDeep` evita que el globo asome. Nevaeh: `irisDeg` 28 (antes 38) y el nacimiento del pelo unos 2 cm más arriba.
+- **Séptima ronda, mismo día**: el moño de Nevaeh son tres anillos de bucles de tamaños distintos (`rastas`), no una sola corona igual; las correas de Doménica son tiras planas con canto, en seis tonos, y la del empeine lleva hebilla y remaches (`botas`).
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 

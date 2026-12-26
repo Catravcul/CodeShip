@@ -616,7 +616,7 @@ def g_arbol(k):
         m.rng.seed(1200 + ord(k))
         for i in range(7):  # the clumps that droop round its rim (the hero view: a crown of rounded heads, not a flat lens)
             a = TAU * (i + m.rng.uniform(-0.25, 0.25)) / 7
-            cae = m.rng.uniform(0.45, 0.75)
+            cae = 0.3 * m.rng.uniform(0.45, 0.75) - 0.12  # (round 39, the rear and the side views: behind, too, the limbs show under it; it hung 3 m lower there)
             if k == "A" and math.sin(a) < -0.2:  # (the hero view: the back tree's crown stays clear of the great dome before it)
                 cae = -0.2
             if k != "A" and math.sin(a) < 0.3:  # (the hero view: the front trees' crowns stand clear of their upper deck, the limbs showing under them)

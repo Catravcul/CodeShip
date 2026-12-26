@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { POSES, type CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
-import type { JefeFinal, PoseLiberada } from "@modules/jefes/data/jefes";
+import type { JefeFinal, PoseJefe } from "@modules/jefes/data/jefes";
 import { puestoDe, type Puesto } from "@modules/maestros/domain/maestro";
 import type { AlAlcance, Sitio } from "./escena-propia";
 import type { SerEnEscena } from "./grimorio-jugadora";
@@ -48,7 +48,7 @@ interface Jefe {
 }
 
 /** Standing, breathing slowly: the trunk sways a little and the arms with it. */
-function respirar(f: CubeFigure, pose: "stand" | PoseLiberada, t: number, dt: number): void {
+function respirar(f: CubeFigure, pose: "stand" | PoseJefe, t: number, dt: number): void {
   const p = POSES[pose]!;
   const k = Math.sin(t * 1.4);
   f.poseAngles({ ...p, torso: p.torso + 0.018 * k, headX: p.headX - 0.014 * k, shoulderZ: [p.shoulderZ[0] + 0.02 * k, p.shoulderZ[1] - 0.02 * k] });
@@ -124,8 +124,8 @@ export class JefesEscena {
       const giro = d < 3 * ALCANCE_M ? Math.atan2(ella.x - q.p.x, ella.z - q.p.z) : q.p.yaw;
       const falta = Math.atan2(Math.sin(giro - v.root.rotation.y), Math.cos(giro - v.root.rotation.y));
       v.root.rotation.y += falta * Math.min(1, 2.5 * dt);
-      respirar(q.humana!, "stand", this.t, dt);
-      if (q.liberada) respirar(q.liberada, q.j.poseLiberada ?? "imponente", this.t * 0.7, dt);
+      respirar(q.humana!, q.j.poses?.humana ?? "stand", this.t, dt);
+      if (q.liberada) respirar(q.liberada, q.j.poses?.liberada ?? "imponente", this.t * 0.7, dt);
       if (q.lista && d < PREPARA_M) v.pedir();
       // (what she asked for counts from when it can be seen)
       if (v.liberable) q.pedida = Math.max(0, q.pedida - dt);

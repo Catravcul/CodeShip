@@ -21,7 +21,7 @@ from lamina_sabana import CREMA, FILO, ORO, OSCURO, PARDO, ROJIZO, ROJO, SX, car
 from ropa_lamina import ss
 
 CUERNO = (0x24130a, 0x8a6238, 0xe0bb84)
-P_CREMA, P_ROJA, P_AZUL, P_PARDA, P_NEGRA = (0x5e4a36, 0xb8a27e), (0x2c0e08, 0x7a3222), (0x0e1018, 0x282d3f), (0x20140d, 0x553a28), (0x0b090a, 0x241f1e)
+P_CREMA, P_ROJA, P_AZUL, P_PARDA, P_NEGRA = (0x5e4a36, 0xb8a27e), (0x2c0e08, 0x74331f), (0x0d0e13, 0x22242c), (0x20140d, 0x553a28), (0x0b090a, 0x241f1e)
 
 
 # ── Skin ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -44,8 +44,7 @@ def pintar_cuerpo(body, Q):
     X, Y, Z = p[..., 0], p[..., 1], p[..., 2]
     ax, t, m = np.abs(X), S_.trazos, np.zeros(X.shape)
     cuerpo = (Y < -.02) & (ax < .16) & (Z > 1.00) & (Z < 1.50)
-    m = np.maximum(m, t(X, cuerpo, ax, Z, [([(.0002, 1.330), (.0002, 1.290), (.0002, 1.235)], .0034), ([(.0002, 1.215), (.0002, 1.195), (.0002, 1.175)], .0020), ([(.070, 1.045), (.088, 1.070), (.098, 1.110)], .0036), ([(.086, 1.040), (.104, 1.062), (.114, 1.095)], .0032),
-                                           ([(.100, 1.036), (.118, 1.052), (.128, 1.078)], .0026)]))
+    m = np.maximum(m, t(X, cuerpo, ax, Z, [([(.0002, 1.330), (.0002, 1.290), (.0002, 1.235)], .0034), ([(.0002, 1.215), (.0002, 1.195), (.0002, 1.175)], .0020)]))
     cx, cy = R.arm_centre(Z)
     th = np.arctan2(Y - cy, ax - cx) * .045
     brazo = (ax > .15) & (Z > .98) & (Z < 1.40) & (np.hypot(ax - cx, Y - cy) < .08)
@@ -82,26 +81,26 @@ def rastas_el(Q):
         th = r.uniform(96, 264)
         lado = abs(((th + 180) % 360) - 180)
         z1 = r.uniform(1.36, 1.50) if lado > 125 else r.uniform(1.42, 1.56)
-        mecha(th + g(12), r.uniform(6, 74), th + g(9), r.uniform(.112, .150) + (.040 * r.random() if lado < 125 else 0), z1, r.uniform(.0044, .0068), r.uniform(.012, .030), r.uniform(.010, .022), 15, int(r.random() < .30), 0, r.random() < .06, r.uniform(0, .05))
-    for i in range(30):                                                # in front of the ears, some down to the chest
+        mecha(th + g(12), r.uniform(6, 74), th + g(9), r.uniform(.120, .165) + (.055 * r.random() if lado < 125 else .015), z1, r.uniform(.0056, .0088), r.uniform(.012, .030), r.uniform(.010, .022), 15, int(r.random() < .45), 0, r.random() < .08, r.uniform(.01, .09))
+    for i in range(40):                                                # in front of the ears, some down to the chest
         s = SX[i % 2]
-        th = r.uniform(50, 60) if i < 8 else r.uniform(98, 118)
-        z1 = r.uniform(1.24, 1.36) if i < 8 else r.uniform(1.40, 1.55)
-        mecha(s * (th - 6), r.uniform(24, 60), s * (th - (10 if i < 8 else -6) + g(5)), r.uniform(.104, .138), z1, r.uniform(.0042, .0060), r.uniform(.012, .022), .012, 17, int(r.integers(0, 3)), 0, r.random() < .1, r.uniform(0, .03))
+        th = r.uniform(52, 74) if i < 16 else r.uniform(98, 118)
+        z1 = r.uniform(1.24, 1.36) if i < 16 else r.uniform(1.40, 1.55)
+        mecha(s * (th - 6), r.uniform(24, 60), s * (th - (10 if i < 16 else -6) + g(5)), r.uniform(.110, .160), z1, r.uniform(.0052, .0078), r.uniform(.012, .022), .018, 19, int(r.integers(1, 5)), 0, False, r.uniform(0, .05))
     for i in range(8):                                                 # thin ones that escape beside the forehead
         s = SX[i % 2]
         th = r.uniform(26, 46)
         mecha(s * th * .8, 42, s * (th + 22 + g(4)), .106 + .008 * r.random(), r.uniform(1.58, 1.66), .0028, .012, .006, 11, int(r.random() < .4))
     for i in range(104):                                                # combed up from all round into the knot
         a = r.uniform(-180, 180) if i < 60 else r.uniform(-80, 80)
-        C, _ = E.curva([S.at(a, r.uniform(38, 46) if abs(a) < 60 else r.uniform(12, 40), .001)[0], S.at(a, 58, .010)[0], S.at(a + 8, 74, .012)[0], np.array((.016 * math.sin(math.radians(a)), .010 - .016 * math.cos(math.radians(a)), 1.800))], 10)
-        pon(rasta(C, r.uniform(.0048, .0066), r, punta=.8))
+        C, _ = E.curva([S.at(a, r.uniform(38, 46) if abs(a) < 60 else r.uniform(12, 40), .001)[0], S.at(a, 58, .014)[0], S.at(a + 8, 74, .018)[0], np.array((.016 * math.sin(math.radians(a)), .010 - .016 * math.cos(math.radians(a)), 1.800))], 10)
+        pon(rasta(C, r.uniform(.0066, .0090), r, punta=.8, oros=int(r.random() < .12)))
     for i in range(26):                                                # the knot: turns over one another, and ends that spring out
         a0, h = r.uniform(0, 6.28), r.uniform(-.018, .026)
         t = np.linspace(0, r.uniform(2.6, 4.6), 13)
-        q = r.uniform(.024, .038)
+        q = r.uniform(.026, .046)
         C = np.c_[q * np.cos(t + a0), .012 + q * np.sin(t + a0), 1.806 + h + .010 * np.sin(t * 1.4 + a0)]
-        pon(rasta(C, r.uniform(.0056, .0078), r, oros=int(r.random() < .25), punta=.8))
+        pon(rasta(C, r.uniform(.0068, .0098), r, oros=int(r.random() < .35), punta=.8))
     for i in range(16):
         a = r.uniform(-2.6, 2.6)
         d = np.array((math.sin(a), .55 - .45 * math.cos(a), 0))
@@ -122,12 +121,12 @@ def corona(P, J, r):
     nervio = E.barrido([c(-.118, 1.824), c(-.150, 1.785), c(-.166, 1.700)], [.0010, .0028, .0010], [.002, .004, .002], n)
     alas = E.espejo(E.une(.003, E.barrido([(.010, -.143, 1.784), (.030, -.140, 1.798), (.040, -.132, 1.832)], [.0065, .0065, .0010]), E.barrido([(.014, -.150, 1.752), (.036, -.146, 1.746), (.050, -.142, 1.722), (.044, -.146, 1.704)], [.0060, .0065, .0050, .0010]),
                          E.barrido([(.010, -.156, 1.728), (.022, -.156, 1.712), (.022, -.158, 1.694)], [.0045, .0040, .0008])))
-    P.pon(W.talla(E.resta(.0015, E.une(.0035, placa, alas), rombo(1.0, .0016, .009)), .0013, 3400, CUERNO, (0, -.4, 1), 170, 2, .25, .005), C)
+    P.pon(W.talla(E.resta(.0015, E.une(.0035, placa, alas), rombo(1.0, .0016, .009)), .0013, 3400, CUERNO, (0, -.4, 1), 170, 2, .45, .005), C)
     P.pon(W.talla(E.une(.0015, nervio, rombo(.62, .0022, .010), E.elipsoide((0, -.163, 1.757), (.0055, .005, .008))), .0011, 1100, ORO, radio=.004), C)
     grande = E.barrido([(.026, -.136, 1.772), (.068, -.124, 1.776), (.116, -.106, 1.768), (.162, -.092, 1.788), (.188, -.088, 1.836), (.176, -.094, 1.892)], [.0105, .0130, .0140, .0125, .0085, .0010])
     chico = E.barrido([(.050, -.128, 1.764), (.098, -.118, 1.744), (.142, -.108, 1.742), (.170, -.104, 1.762), (.172, -.106, 1.790)], [.0080, .0095, .0085, .0055, .0008])
     fino = E.une(.003, E.barrido([(.040, -.118, 1.786), (.066, -.100, 1.812), (.084, -.090, 1.846), (.080, -.090, 1.878)], [.0075, .0070, .0045, .0008]), E.barrido([(.112, -.106, 1.776), (.118, -.098, 1.806), (.108, -.096, 1.834)], [.0070, .0050, .0008]))
-    P.pon(W.talla(E.rugosa(E.espejo(E.une(.006, grande, chico, fino)), .0007, 180, 4, (1, 0, .2)), .0015, 5200, CUERNO, (1, 0, .2), 130, 3, .30, .006), C)
+    P.pon(W.talla(E.rugosa(E.espejo(E.une(.006, grande, chico, fino)), .0007, 180, 4, (1, 0, .2)), .0015, 5200, CUERNO, (1, 0, .2), 130, 3, .60, .006), C)
     for s in SX:
         for q, g, l in (([(.016, -.156, 1.744), (.072, -.128, 1.728), (.108, -.062, 1.722), (.112, .016, 1.728)], .0058, 420), ([(.030, -.146, 1.776), (.078, -.110, 1.752), (.108, -.040, 1.712), (.104, .036, 1.690)], .0052, 420), ([(.050, -.144, 1.700), (.084, -.110, 1.734), (.100, -.060, 1.764)], .0050, 300)):
             P.pon(W.talla(E.barrido([(x * s, y, z) for x, y, z in q], [g * .8, g, g * .9, g * 1.1][:len(q)]), .0016, l, CUERNO, (0, 1, 0), 150, 5, .3, .006), C)
@@ -293,11 +292,12 @@ def el():
     manto(P, body, J, r)
     cadera_el(P, T, J, r)
     for s in SX:
+        S_.rayas(P, T, s, lambda k, u: (.62 + .20 * k + .20 * u, 1.045 + .062 * u - .004 * k), ("Hips", "Back"), 0xe6dac6, .0050)
         S_.vendas_brazo(P, br[s], s, J, r, 1.045)
         lado = "Left" if s > 0 else "Right"
         for z, w, tn in ((1.236, .007, ORO[:2]), (1.222, .009, OSCURO), (1.208, .006, ORO[:2])):
             q = venda(br[s], z, z - .004 * s, r.uniform(0, 6), 1.04, w, tn, r, .005)
-            P.pon(q, P.piel(np.array(q[0]), 10))
+            P.pon(q, S_.solo(P, P.piel(np.array(q[0]), 10), f"Shoulder{lado}", f"Forearm{lado}"))
         for k in range(3):
             p, d = br[s].en(s * (1.0 + .5 * k), 1.212, .008)
             colgante(P, J, p, d, lambda V: P.fijo(**{f"Shoulder{lado}": 1}), r, .016, 1, .008, (P_CREMA, ROJIZO))

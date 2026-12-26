@@ -24,8 +24,8 @@ from ropa_lamina import ss
 
 SX = (1, -1)
 ORO = (0x1c0d05, 0x7d4f26, 0xdba75e)
-PARDO, OSCURO, ROJO, OLIVA, CREMA, ROJIZO = (0x1c110b, 0x573a25), (0x110b09, 0x33251d), (0x210a07, 0x64231a), (0x1a170e, 0x47412a), (0x4a3726, 0xa98d69), (0x26120b, 0x6b3a22)
-FILO = 0xa87642                                                       # the light edge the sheets draw on every wrap
+PARDO, OSCURO, ROJO, OLIVA, CREMA, ROJIZO = (0x1f110a, 0x643f25), (0x110b09, 0x33251d), (0x210a07, 0x64231a), (0x1a170e, 0x47412a), (0x4a3726, 0xa98d69), (0x26120b, 0x6b3a22)
+FILO = 0xb8864c                                                       # the light edge the sheets draw on every wrap
 
 
 # ── What both of them wear ─────────────────────────────────────────────────────────────────────────────────────────
@@ -164,11 +164,11 @@ def pluma(raiz, punta, fuera, ancho, tonos, r, comba=.10, m=8):
     C, _ = E.curva([a, a * .5 + b * .5 + n * np.linalg.norm(b - a) * comba, b], m)
     T, A, N = E.marcos(C, n + r.normal(0, .20, 3))
     s = np.linspace(0, 1, m)
-    w = ancho * np.interp(s, (0, .10, .35, .65, .85, 1), (.10, .45, .92, 1, .66, .03))
+    w = ancho * np.interp(s, (0, .10, .35, .60, .82, 1), (.10, .45, .95, 1, .56, .02))
     o, c = E.rgb(tonos[0]), E.rgb(tonos[1])
     V, Cc = [], []
     for i in range(m):
-        v = (.72, 1.12)[i % 2] * r.uniform(.85, 1.15) * (.55 + .6 * s[i])
+        v = (.93, 1.05)[i % 2] * r.uniform(.94, 1.06) * (.50 + .7 * s[i])
         for x in (-1, -.5, 0, .5, 1):
             q = 1 - (.30 * r.random() if abs(x) == 1 and i % 2 and i > 1 else 0)
             V.append(C[i] + A[i] * x * w[i] * q + N[i] * w[i] * (0, .08, -.06)[int(abs(x) * 2)] - T[i] * w[i] * .55 * abs(x) * (i > 0))
@@ -246,7 +246,7 @@ def cinturon(P, T, H, r, filas, tonos, bulto=.012):
     M = type("M", (), {"en": staticmethod(lambda t, z, f: T.en(t, z - .012 * math.cos(t), f))})
     for k, (z0, z1, w, f) in enumerate(filas):
         q = venda(M, z0, z1, r.uniform(0, 6), 1.04, w, tonos[k % len(tonos)], r, f + bulto * .3, arruga=.45, paso=.10, ladea=.004 + .012 * r.random())
-        P.pon(q, P.piel(np.array(q[0])) * .3 + H * .7)
+        P.pon(q, H)                                                    # (by the skin's weights the hands beside it pulled it out)
 
 
 def faldon(P, F, r):
@@ -290,15 +290,11 @@ def trazos(X, zona, u, v, lista):
 
 
 def pintar_ella(x, y, z, over, L_):
-    """Gold on her skin: a split dart on the forehead, strokes on each cheek, three stripes on the shoulders."""
+    """Gold on her skin: a split dart on the forehead, strokes on each cheek (the shoulders' stripes, in `rayas`)."""
     ax = np.abs(x)
     cara = (y < -.05) & (ax < .085) & (z > 1.54) & (z < 1.75)
     m = trazos(x, cara, ax, z, [([(.0078, 1.668), (.0110, 1.688), (.0140, 1.712)], .0024), ([(.0180, 1.690), (.0210, 1.706), (.0220, 1.722)], .0013),
                                 ([(.020, 1.620), (.036, 1.6245), (.052, 1.632), (.068, 1.645)], .0022), ([(.047, 1.627), (.052, 1.610), (.050, 1.592)], .0023), ([(.060, 1.634), (.066, 1.616), (.066, 1.600)], .0017), ([(.056, 1.590), (.060, 1.578), (.058, 1.566)], .0013)])
-    cx, cy = R.arm_centre(z)
-    th = np.arctan2(y - cy, ax - cx) * .045
-    brazo = (ax > .15) & (z > 1.28) & (z < 1.44) & (np.hypot(ax - cx, y - cy) < .08)
-    m = np.maximum(m, trazos(x, brazo, th, z, [([(-.040 + d, 1.345 + d * .3), (-.018 + d, 1.365 + d * .3), (.006 + d, 1.392 + d * .3)], .0024) for d in (0, .013, .026)]))
     over(m, 0xe0a85e, .80)
     musculos(x, y, z, over, .55)
 
@@ -386,26 +382,26 @@ def rastas_ella(Q):
         th = r.uniform(70, 290)
         lado = abs(((th + 180) % 360) - 180)
         z1 = r.uniform(1.22, 1.42) if lado > 125 else r.uniform(1.38, 1.50)
-        mecha(th + g(12), r.uniform(8, 78), th + g(9), r.uniform(.118, .150) + (.035 * r.random() if lado < 125 else 0), z1, r.uniform(.0060, .0092), r.uniform(.014, .034), r.uniform(.012, .026), 18, int(r.random() < .35) + int(r.random() < .15), .25 * (r.random() < .10), r.random() < .10, r.uniform(0, .045))
+        mecha(th + g(12), r.uniform(8, 78), th + g(9), r.uniform(.124, .165) + (.055 * r.random() if lado < 125 else .02 * r.random()), z1, r.uniform(.0072, .0112), r.uniform(.014, .034), r.uniform(.012, .026), 18, int(r.random() < .55) + int(r.random() < .30), .25 * (r.random() < .16), r.random() < .16, r.uniform(.01, .10))
     for i in range(22):                                                # in front of the ears, over the collarbones
         s = SX[i % 2]
         th = r.uniform(56, 86)
-        mecha(s * (th - 8), r.uniform(20, 62), s * (th - 6 + g(7)), r.uniform(.108, .140), r.uniform(1.36, 1.50), r.uniform(.0055, .0080), r.uniform(.014, .024), .010, 18, int(r.integers(0, 2)), .3 * (r.random() < .2), r.random() < .2, r.uniform(0, .03))
+        mecha(s * (th - 8), r.uniform(20, 62), s * (th - 6 + g(7)), r.uniform(.108, .140), r.uniform(1.36, 1.50), r.uniform(.0055, .0080), r.uniform(.014, .024), .010, 18, int(r.integers(1, 4)), .3 * (r.random() < .3), r.random() < .25, r.uniform(0, .05))
     for s in SX:                                                       # the two that frame her face, braided with gold
         for th, e, z, k in ((42, 38, 1.24, .9), (50, 32, 1.31, 0)):
             mecha(s * th, e, s * (th + 10), .104 + .004 * k, z, .0056, .014, .004, 20, 6, k)
     for s, th, z in ((1, 20, 1.625), (-1, 23, 1.610), (-1, 32, 1.590), (1, 34, 1.600)):     # thin ends loose on the forehead's sides
         mecha(s * th * .6, 44, s * (th + 14), .108, z, .0030, .012, .004, 12, 1)
-    for i in range(46):                                                # the crown: they spring up from the ring, loop and fall outwards
+    for i in range(64):                                                # the crown: they spring up from the ring, loop and fall outwards
         a = math.radians(r.uniform(24, 336))
         e = r.uniform(50, 84)
         b = S.at(math.degrees(a), e, .000)[0]
         d = np.array((math.sin(a), -math.cos(a) * .8 + .35, 0))
         d /= np.linalg.norm(d)
-        h, l = r.uniform(.026, .052), r.uniform(.050, .085)
-        fin = b + d * l + (0, 0, -r.uniform(.010, .070))
+        h, l = r.uniform(.026, .058), r.uniform(.040, .080)
+        fin = b + d * (l + .02) + (0, 0, -r.uniform(.030, .200))          # (some to the ears, some hardly down)
         C, _ = E.curva([b, b + d * l * .22 + (0, 0, h * .85), b + d * l * .62 + (0, 0, h), fin], 14)
-        pon(rasta(C, r.uniform(.0062, .0090), r, oros=int(r.random() < .35)))
+        pon(rasta(C, r.uniform(.0070, .0105), r, oros=int(r.random() < .5)))
     for i in range(16):                                                # the parting: drawn back from the forehead under the ring
         s = SX[i % 2]
         th = r.uniform(2, 34)
@@ -465,12 +461,12 @@ def corpino(P, T, body, r):
             c.append(c[-1] + np.array((.004 * s, .004 * de, -l * .45)))
             q = pano(c, w, (0, .4 * de, 1), tn, r, 13, 5, .16, filo=FILO)
             P.pon(q, P.piel(np.array(c[1]), 40))
-        for i in range(13):
+        for i in range(26):
             a0 = r.uniform(-1.2, 1.2)
             p = np.array(R.land(R.bvh_of([body]), (.165 * s, .05 * math.sin(a0), 1.45), (.45 * s, .3 * math.sin(a0), 1), .10)[0])
             d = np.array((s * 1.0, .8 * math.sin(a0), 0))
-            l = r.uniform(.07, .15)
-            q = W.tira([p + (0, 0, .006), p + d * .034 + (0, 0, -.012), p + d * .052 + (0, 0, -l)], r.uniform(.008, .014), d + (0, 0, .5), (PARDO, ROJIZO, OSCURO, ROJO)[i % 4], r, 9)
+            l = r.uniform(.07, .19)
+            q = W.tira([p + (0, 0, .008), p + d * .040 + (0, 0, -.008), p + d * r.uniform(.055, .085) + (0, 0, -l)], r.uniform(.010, .019), d + (0, 0, .5), (PARDO, ROJIZO, OSCURO, ROJO)[i % 4], r, 9)
             P.pon(q, P.piel(np.array((.16 * s, 0, 1.44)), 40))
 
 
@@ -497,7 +493,7 @@ def collares(P, T, J, r):
             pon(W.llevar(J.cuenta if i % 4 == 1 else J.hueso, c[i], E.eje(c[i + 1] - c[i - 1]), .0145 if i % 4 == 1 else .017))
             k += 1
     pon(W.llevar(J.moneda, c[20] + (0, -.004, -.004), None, .030))
-    pon(W.llevar(W.talla(E.elipsoide((0, 0, 0), (.4, .25, .4)), .06, 160, (0x0c1218, 0x2c4354, 0x7fa3b4), radio=.1), c[20] + (0, -.009, -.004), None, .018))
+    pon(W.llevar(W.talla(E.elipsoide((0, 0, 0), (.4, .25, .4)), .06, 160, (0x2a1206, 0x8a4a1c, 0xe8a860), radio=.1), c[20] + (0, -.009, -.004), None, .018))
     c = lazo(.098, 1.470, .150, .008)
     pon(E.barrido and W.talla(E.barrido(c, .0032), .0016, 900, (0x170d08, 0x4a3020, 0x8a6240), radio=.004))
     pon(W.llevar(J.medalla, c[20] + (0, -.006, -.014), None, .042))
@@ -538,18 +534,25 @@ def cadera_ella(P, T, J, r):
             t = r.uniform(.62, 2.6)
             c, d = F.baja(s * t, r.uniform(.12, .22), .018 + .001 * i, .020 + .03 * r.random(), .02)
             F.pon(pano(c, r.uniform(.022, .036), d, tn[i % 7], r, 8, 5, cola=.5, filo=FILO if i % 4 == 0 else None))
-        for t, l, w, q in ((.92, .32, .017, ROJIZO), (1.12, .50, .018, OSCURO), (1.35, .58, .016, ROJO), (1.55, .44, .018, PARDO), (1.80, .54, .018, OSCURO), (2.1, .48, .020, PARDO), (2.4, .52, .020, ROJIZO)):
-            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .024, .10, .03)                # and the long ones that fly out
-            F.pon(pano(c, w, d, q, r, 14, 4, .35, .3, .4, FILO if q is ROJIZO else None))
+        for t, l, w, q in ((.80, .40, .030, PARDO), (.92, .36, .028, ROJIZO), (1.12, .52, .034, OSCURO), (1.35, .60, .030, ROJO), (1.55, .48, .034, PARDO), (1.80, .58, .034, OSCURO), (2.1, .54, .036, PARDO), (2.4, .56, .036, ROJIZO)):
+            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .024, .11, .03)                # and the long ones that fly out
+            F.pon(pano(c, w, d, q, r, 14, 4, .30, .3, .4, FILO if q in (ROJIZO, OSCURO) else None))
         for t, l in ((.36, .20), (.75, .11), (1.05, .16), (1.7, .13), (2.5, .15)):
             c, d = F.baja(s * t, .03, .040, .01, .01)
             colgante(P, J, c[-1], d, F.pesos, r, l * .6, 1 + int(r.random() < .5), .011, (PARDO, CREMA, ROJIZO), .020 * (r.random() < .6))
 
 
+def solo(P, w, *huesos):
+    """The weights `w` with only these joints': beside the hip, the skin's nearest points are not always the arm's."""
+    w = np.atleast_2d(w) * (sum(P.fijo(**{h: 1}) for h in huesos) > 0)
+    s = w.sum(1, keepdims=True)
+    return np.where(s > 1e-6, w / np.maximum(s, 1e-6), P.fijo(**{huesos[0]: 1}))
+
+
 def vendas_brazo(P, M, s, J, r, alto, muneca=True):
     """The forearm bound from under the elbow to the hand, in many turns, with golden hoops and loose ends."""
     lado = "Left" if s > 0 else "Right"
-    pon = lambda q: P.pon(q, P.piel(np.array(q[0]), 10))
+    pon = lambda q: P.pon(q, solo(P, P.piel(np.array(q[0]), 10), *(f"{h}{lado}" for h in ("Forearm", "Hand", "Shoulder"))))
     n = 9
     zs = np.linspace(alto, .892, n)
     tn = (PARDO, ROJIZO, OSCURO, PARDO, CREMA, ROJIZO, PARDO, OSCURO, PARDO)
@@ -603,6 +606,23 @@ def vendas_pierna(P, M, s, J, r, alto=.42):
             pass
 
 
+def rayas(P, M, s, linea, huesos, color=0xe0a85e, ancho=.0042):
+    """Three stripes of paint laid on the skin, whose picture is too coarse off the face for a clean edge. `linea`: of the
+    stripe k at u, 0 to 1, the angle and the height."""
+    for k in range(3):
+        n = 14
+        V, C = [], []
+        for i in range(n):
+            u = i / (n - 1)
+            t, z = linea(k, u)
+            w = ancho * math.sin(math.pi * min(u * .9 + .1, 1)) ** .7 + .0003
+            for q in (-1, 0, 1):
+                V.append(M.en(s * t, z + q * w, .0016 if q == 0 else .0010)[0])
+                C.append(E.rgb(color) * (1 if q == 0 else .8))
+        F = [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(n - 1) for j in range(2)]
+        P.pon((V, F if s < 0 else [f[::-1] for f in F], C), solo(P, P.piel(np.array(V), 10), *huesos))
+
+
 def ella():
     import persona_realista as Q
     Q.PERSONAS["sabana-ella"] = L.CARAS["sabana-ella"]
@@ -617,10 +637,11 @@ def ella():
     collares(P, T, J, r)
     cadera_ella(P, T, J, r)
     for s in SX:
+        rayas(P, br[s], s, lambda k, u: (.55 + .95 * u, 1.335 - .020 * k + .052 * u - .012 * math.sin(u * 3)), tuple(f"{h}{'Left' if s > 0 else 'Right'}" for h in ("Shoulder", "Scapula")) + ("Chest",))
         vendas_brazo(P, br[s], s, J, r, 1.075 if s > 0 else 1.090)
         for z, w, tn in ((1.262, .010, ROJIZO), (1.246, .009, ORO[:2]), (1.275, .007, PARDO)):
             q = venda(br[s], z, z - .010 * s, r.uniform(0, 6), 1.04, w, tn, r, .005)
-            P.pon(q, P.piel(np.array(q[0]), 10))
+            P.pon(q, solo(P, P.piel(np.array(q[0]), 10), *(("ShoulderLeft", "ForearmLeft") if s > 0 else ("ShoulderRight", "ForearmRight"))))
         for k in range(4):
             p, d = br[s].en(s * (1.0 + .4 * k), 1.245, .008)
             colgante(P, J, p, d, lambda V: P.fijo(**{f"Shoulder{'Left' if s > 0 else 'Right'}": 1}), r, .020, 1, .008)
@@ -656,6 +677,21 @@ def brillo(eyes, k=.16):
         n.inputs["Emission Strength"].default_value = k
 
 
+def menor(todo, k, z0=1.500):
+    """A smaller head on the same body, as the sheets draw them (some eight heads tall): what the head carries, drawn in to the neck."""
+    for o in todo:
+        g = o.vertex_groups.get("Head")
+        if not g:
+            continue
+        w = np.zeros(len(o.data.vertices))
+        for v in o.data.vertices:
+            for q in v.groups:
+                if q.group == g.index:
+                    w[v.index] = q.weight
+        c = R.coords(o)
+        R.put(o, c + (c - (0, -.020, z0)) * ((k - 1) * w)[:, None])
+
+
 def terminar(Q, P, body, eyes, teeth, pelo, cuerpo=.10):
     """The outfit as one mesh, the hollows darkened, and everything on the game's skeleton."""
     print("TRI por parte", P.cuenta)
@@ -664,6 +700,7 @@ def terminar(Q, P, body, eyes, teeth, pelo, cuerpo=.10):
     L.luz_suave(body, eyes)
     E.oclusion([traje] + pelo[1:], [traje, body] + pelo, .06, 14, .55)
     todo = [body] + eyes + teeth + pelo + [traje]
+    menor(todo, .90)
     Q.game_rig(todo)
     return todo
 

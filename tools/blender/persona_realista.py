@@ -5877,7 +5877,7 @@ PERSONAS = {
                      lashW=0.0030, lashOut=0.90, wing=0.017, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x5a1630, lipAlpha=0.95, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,
                      # black braids gathered into a big high bun with a gold band; loose braids hang beside the face and behind
                      hair="corto", hairColor=0x0e0d16, hairRough=0.70, short=dict(top=0.008, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.034, longSide=0.014, messy=0.06, wave=0.15, sweep=0.0, w=0.0024, **{"from": (0.0, -0.125, 1.700)}), scalpSoft=0.008,
-                     bands=[dict(at=(0.0, -0.003, 1.466), R=0.067, r=0.008, color=0xc9a23e, kz=2.2), dict(at=(0.0, -0.074, 1.464), R=0.0065, r=0.0065, color=0xd8d0f0, axis=(0, 1, 0), ky=0.6), dict(at=(0.100, 0.015, 0.332), R=0.057, r=0.006, color=0xc9a23e, kz=1.6, joint="ShinLeft"), dict(at=(-0.100, 0.015, 0.332), R=0.057, r=0.006, color=0xc9a23e, kz=1.6, joint="ShinRight"), dict(at=(0.0, -0.015, 1.000), R=0.156, r=0.010, color=0x4a2260, ky=0.93, kz=5.5), dict(at=(0.0, -0.015, 1.050), R=0.164, r=0.003, color=0xc9a23e, ky=0.93, joint="Hips"), dict(at=(0.0, -0.015, 0.950), R=0.166, r=0.003, color=0xc9a23e, ky=0.93, joint="Hips"), dict(at=(0.100, -0.126, 1.000), R=0.013, r=0.015, color=0x4a2260, kz=1.2, joint="Hips"), dict(at=(0.100, -0.172, 0.972), R=0.019, r=0.0040, color=0xc9a23e, axis=(0, 1, 0), joint="Hips"), dict(at=(0.0, 0.035, 1.750), R=0.056, r=0.009, color=0xc9a23e, kz=1.5, joint="Head")],
+                     bands=[dict(at=(0.0, -0.003, 1.466), R=0.067, r=0.008, color=0xc9a23e, kz=2.2), dict(at=(0.0, -0.074, 1.464), R=0.0065, r=0.0065, color=0xd8d0f0, axis=(0, 1, 0), ky=0.6), dict(at=(0.100, 0.015, 0.332), R=0.057, r=0.006, color=0xc9a23e, kz=1.6, joint="ShinLeft"), dict(at=(-0.100, 0.015, 0.332), R=0.057, r=0.006, color=0xc9a23e, kz=1.6, joint="ShinRight"), dict(at=(0.0, -0.040, 1.000), R=0.156, r=0.010, color=0x4a2260, kz=5.5, axis=(0.14, 0, 1), fit=True, on=("camiseta", "chaleco", "pantalon"), out=0.013, joint="Hips"), dict(at=(0.0, -0.040, 1.047), R=0.156, r=0.0035, color=0xc9a23e, axis=(0.14, 0, 1), fit=True, on=("camiseta", "chaleco", "pantalon"), out=0.0125, joint="Hips"), dict(at=(0.0, -0.040, 0.953), R=0.156, r=0.0035, color=0xc9a23e, axis=(0.14, 0, 1), fit=True, on=("camiseta", "chaleco", "pantalon"), out=0.0125, joint="Hips"), dict(at=(0.100, -0.126, 1.000), R=0.013, r=0.015, color=0x4a2260, kz=1.2, joint="Hips"), dict(at=(0.100, -0.172, 0.972), R=0.019, r=0.0040, color=0xc9a23e, axis=(0, 1, 0), joint="Hips"), dict(at=(0.0, 0.035, 1.750), R=0.056, r=0.009, color=0xc9a23e, kz=1.5, joint="Head")],
                      bun=dict(at=(0.0, 0.040, 1.760), rope=0.022, twists=9, coils=((0.092, 0.0), (0.074, 0.034), (0.050, 0.066), (0.020, 0.088))),
                      braids=[dict(top=(sx * 0.066, -0.060, 1.720), end=(sx * 0.084, -0.072, 1.480), r=0.0085, turns=9, n=60, bow=0.004, bowDir=(sx, 0, 0), joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
                             + [dict(top=(sx * 0.050, 0.075, 1.690), end=(sx * 0.060, 0.085, 1.470), r=0.0085, turns=9, n=60, bow=0.004, joint="Head", tie=0xc9a23e, m=6) for sx in (-1, 1)]
@@ -6218,17 +6218,18 @@ def make(pid):
     for ri, rg in enumerate(P.get("bands", [])):        # plain bands: a scarf, a choker, a sash (ky squashes it front to back)
         if rg.get("fit"):                                # a cloth wrap that follows the garment below: each point laid on it from outside
             dg_ = bpy.context.evaluated_depsgraph_get()
-            bv_ = [BVHTree.FromObject(o, dg_) for o in ([o for o in parts if o.name.startswith("camiseta")] or [body])]
+            bv_ = [BVHTree.FromObject(o, dg_) for o in ([o for o in parts if o.name.startswith(tuple(rg.get("on", ("camiseta",))))] or [body])]
             ax_, hh_, nn = Vector(rg.get("axis", (0, 0, 1))), rg["r"] * rg.get("kz", 1.0), 72
             vs = []
             for i in range(nn):
                 d_ = Vector((math.cos(2 * math.pi * i / nn), math.sin(2 * math.pi * i / nn), 0.0))
                 zc = rg["at"][2] - (ax_.x * d_.x + ax_.y * d_.y) * rg["R"] / ax_.z
-                for dz, off in ((-hh_, 0.0025), (0.0, 0.0065), (hh_, 0.0025)):
+                out_ = rg.get("out", 0.0065)
+                for dz, off in ((-hh_, 0.0025), (-0.55 * hh_, 0.8 * out_), (0.0, out_), (0.55 * hh_, 0.8 * out_), (hh_, 0.0025)):
                     mid_ = Vector((rg["at"][0], rg["at"][1], zc + dz))
                     hits = [h[0] for h in (b.ray_cast(mid_ + d_ * 0.6, -d_, 0.6) for b in bv_) if h[0] is not None]
                     vs.append((max(hits, key=lambda h: (h - mid_).length) if hits else mid_ + d_ * rg["R"]) + d_ * off)
-            fs = [(i * 3 + r, ((i + 1) % nn) * 3 + r, ((i + 1) % nn) * 3 + r + 1, i * 3 + r + 1) for i in range(nn) for r in range(2)]
+            fs = [(i * 5 + r, ((i + 1) % nn) * 5 + r, ((i + 1) % nn) * 5 + r + 1, i * 5 + r + 1) for i in range(nn) for r in range(4)]
             ro = plain_mesh(f"banda{ri}", vs, fs, rg["color"], 0.9)
             rigid(ro, rg.get("joint", "Chest"))
             parts.append(ro)

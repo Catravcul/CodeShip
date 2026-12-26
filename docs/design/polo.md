@@ -25,7 +25,7 @@ medio, el hielo a la deriva. Fuentes y cifras: `modules/polo/data/hinlopen.ts` (
 | El dibujo | `src/adapters/three/polo-arte.ts` |
 | La escena y la fauna | `src/polo.ts`, `src/polo-fauna.ts` |
 | La barrera: la ventisca (la tormenta de borde del hielo, con techo) | `protecciones.ts` `LIMITE_POLO`, `ProteccionEscena("polo")` |
-| El Wendigo, héroe de 3 m (Berón 21:03; antes guardián gigante): su ronda corta en la banquisa; el guardián del polo, pendiente. En paz anda en su forma humana (1,92 m, su lámina del 2026-12-26) y se libera solo para volar (`formaGuardianPolo`; que volar sea «cuando es necesario» es lectura nuestra, por confirmar) | `modules/polo/domain/guardian.ts`, `adapters/three/wendigo.ts`, `public/modelos/personas/wendigo.glb` |
+| El Wendigo, héroe (3,50 m liberado, con las astas; Berón 21:03 y su lámina del 12-26; antes guardián gigante): su ronda corta en la banquisa; el guardián del polo, pendiente. En paz anda en su forma humana (1,92 m, su lámina del 2026-12-26) y se libera solo para volar (`formaGuardianPolo`; que volar sea «cuando es necesario» es lectura nuestra, por confirmar) | `modules/polo/domain/guardian.ts`, `adapters/three/wendigo.ts`, `public/modelos/personas/wendigo.glb` |
 
 Lo que se ve es lo que se pisa: témpanos y banquisa se andan, los icebergs y los acantilados son paredes (se suben
 volando), bajo el arco del iceberg pasa el mar.

@@ -176,7 +176,11 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await d.listo;
     root = d.root;
   } else if (id === "dragon-hielo") root = new DragonHieloVista(rondaDragonPolo()).vista.root;
-  else if (id === "wendigo") root = new Wendigo(1).root;
+  else if (id === "wendigo") {
+    const w = new Wendigo(1);
+    await w.listo;
+    root = w.root;
+  }
   else {
     const e = CATALOGO_EDIFICIOS.find((x) => x.id === id)!.exterior();
     await e.listo;

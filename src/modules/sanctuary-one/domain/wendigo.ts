@@ -78,7 +78,7 @@ export function pasoWendigo(e: EstadoWendigo, dt: number, parto: boolean, tRecib
   return { t: e.t + dt, modo: "va" };
 }
 
-/** The hero (data/wendigo.ts HEROE_WENDIGO, Berón 21:03): 3 m tall, the sculpted 4,6 m body scaled by this. */
+/** The hero (data/wendigo.ts HEROE_WENDIGO, Berón 21:03 and his freed sheet): 3,5 m with its antlers, the sculpted 4,6 m body scaled by this. */
 export const ALTO_HEROE_WENDIGO = HEROE_WENDIGO.altoM.value;
 export const ESCALA_HEROE_WENDIGO = ALTO_HEROE_WENDIGO / WENDIGO.altoM.value;
 /** One stride's time (s) of the hero: 0,45 of its height at its pace. */

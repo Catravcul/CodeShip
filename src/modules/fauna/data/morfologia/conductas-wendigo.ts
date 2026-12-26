@@ -12,7 +12,7 @@ const PI = Math.PI;
 export const CONDUCTAS_WENDIGO: readonly Conducta[] = [
   {
     id: "ronda", especie: "wendigo", categoria: "defensa", tambien: ["social"], nombre: "Anda su ronda por el hielo",
-    describe: "Encorvado, con los brazos larguísimos colgando y balanceándose, da su ronda de héroe (3 m) por el casquete de los osos; en el polo, por la banquisa.",
+    describe: "Encorvado, con los brazos larguísimos colgando y balanceándose, da su ronda de héroe (3,5 m liberado) por el casquete de los osos; en el polo, por la banquisa.",
     fuente: supuesto("nuestro (Berón 2026-12-17 21:03: ya no es gigante ni guardián, es héroe de 3 m); su andar, el de los relatos: un gigante que vaga por la nieve"), medio: "tierra", duracion: 12,
     reparto: [actor("wendigo", "adulto", [p(0, "andar", [-2, 0, 0], PI / 2), p(6, undefined, [0, 0, 0]), p(12, undefined, [2, 0, 0])])],
     momentos: momentos([[0, "Sale a su ronda"], [6, "Rodea los casquetes por fuera"]]),

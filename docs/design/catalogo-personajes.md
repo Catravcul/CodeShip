@@ -665,3 +665,21 @@ está en el repo.
 - **Pendiente de las vueltas:** labios y sombra de ojos, placas de la cadera más grandes, la falda aún cuelga solo de la
   cadera (las piernas la atraviesan al andar), los espíritus azules que lo rodean y la forma liberada (3,50 m en su lámina,
   frente a los 3 m del héroe: por resolver con Berón).
+
+### El Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
+
+    python3 tools/blender/wendigo_liberado.py salida.glb       # las piezas, para el juego
+    python3 tools/blender/wendigo_liberado.py salida.blend     # de pie como anda, para mirarlo
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/wendigo-liberado.glb
+
+- **No es una persona:** es el cuerpo de `adapters/three/wendigo.ts`, con sus huesos de siempre. El script esculpe una
+  pieza por hueso (`cabeza`, `mandibula`, `cuello`, `torso`, `pelvis`, `brazo`, `antebrazo`, `mano`, `dedo`, `una`, `muslo`,
+  `pierna`, `pie`, `cola0`…`cola2`, `cola-punta`), cada una en el espacio de su hueso y con las medidas del código; lo que
+  brilla en azul va en `<hueso>_brillo`. El juego las cuelga de cada hueso (`vestir`) y refleja las de un lado.
+- **Medidas:** 127.000 triángulos dibujados (las piezas repetidas se comparten) y 1,9 MB. De pie mide 4,04 de las
+  unidades del código, que el juego lleva a sus 4,6 de siempre; a escala de héroe, 3,50 m con las astas.
+- **La cola** baja hacia atrás hasta cerca del suelo y riza la punta (`COLA` en `wendigo.ts`, la misma en el script).
+- **`WENDIGO_SOLO=cabeza,torso`** esculpe solo esas piezas, para mirar antes una parte.
+- **Postura:** el tronco va muy encorvado (`ENCORVA` en `wendigo.ts`, la misma en el script), casi a cuatro patas como en su lámina.
+- **Pendiente de las vueltas:** placas en capas a lo largo de brazos y piernas, runas azules en el tendón, llamas y
+  espíritus; el modelo ligero de las guerras.

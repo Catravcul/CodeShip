@@ -90,9 +90,31 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
     otra ni del edificio (postes, barandillas, tronco, velas) entre 8 cm y 4,8 m sobre el suelo, ninguna sobre el
     hueco y ninguna en una senda. Con la colocación anterior encontraba diez choques, y ahora ninguno.
 
+13. **Revisión final (2026-12-26, tanda 7).** Vista por vista contra el concepto, y mirando los GLB del juego, no solo los
+    renders de Blender. Diferencias encontradas y corregidas:
+    - **Telescopio.** `sab002_juego.py` adivinaba por la forma qué era mueble y qué cúpula, y cortaba el tubo dentro de
+      la cúpula: flotaba, con el borde hecho tiras. Ahora `sab002.py` exporta los muebles en nodos aparte (`*mueble`) y lo
+      construido queda entero. El tubo es más fino (boca de 2,5 m) y lleva más aros.
+    - **Toldos** verdes con costuras crema y el paño del frente crema (salían al revés). **Barandillas** abiertas, de
+      postes y cables, sin cristal. **Recepción** sin la arcada de la lámina 06, que cruzaba la copa del mini Comandante.
+      **Cristal** verde azulado oscuro en el observatorio y la biblioteca, y dos paños de lona en la cúpula.
+    - **Salas vistas desde fuera.** Los laboratorios abiertos se veían vacíos, con armarios a medio cortar. Los nodos
+      `*fuera` (`vista_sala`) ponen solo lo que enseña el concepto: vasijas cian, esfera armilar, plantas y libros. Es
+      el «interior ficticio, malla simple» del dossier; el interior de verdad sigue sin dibujarse desde fuera.
+    - **Arroyo** en una sola cinta curva, a ras del suelo (antes se hundía). **Copa izquierda** 4 m más baja.
+    - **Dentro de las salas.** Cada escena lleva su terraza entera y los árboles que la cruzan, cortados limpios
+      (`de_la_sala`, `recortar`). Antes los troncos acababan en astillas, el piso en dientes de sierra y asomaban trozos de
+      otras terrazas. Con eso se va el parpadeo de SM9.
+    - Comprobado: `choques` 0; `paso`, todo al alcance en las cinco salas; polígonos, 435 265 / 244 173 / 77 524.
+    - `exportar` ya no necesita el GLB de Berón: si no está, toma los materiales y texturas de lo publicado.
+
 ## Pendiente
 
-- Nada abierto de las vueltas anteriores. El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de
+- Las pizarras y pantallas de todas las salas llevan el mismo dibujo (órbitas): las láminas piden moléculas en química,
+  ADN en biología y figuras en matemáticas. Es una textura de los materiales de Berón (`pantalla.png`).
+- Los pendones llevan el átomo sobre verde; en el concepto llevan una hoja dorada y en la lámina I20-D el átomo sobre azul.
+
+- El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de
   radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),
   y la del catálogo es la misma que la de la sabana (`PUERTA_PLANO_SAB002`).
 

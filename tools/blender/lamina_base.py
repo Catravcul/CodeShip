@@ -303,6 +303,29 @@ class Monton:
                 f += [q, g] if sg > 0 else [q[::-1], g[::-1]]
         self.pon(v, f, np.array(uvs), peso, crudo=True)
 
+    def aparte(self, nombre, peso="Head"):
+        """Its pieces that hang only from `peso`, taken out into a mesh of their own (the game keeps what is on the head
+        when a uniform hides the clothes, and knows it by its name: uniforme-modelo.ts)."""
+        otro, v, w, nuevo, n = Monton(nombre), [], [], {}, 0
+        for (i0, k, p), q in zip(self.w, self.v):
+            if p == {peso: 1.0}:
+                nuevo.update((i0 + i, otro.n + i) for i in range(k))
+                otro.v.append(q), otro.w.append((otro.n, k, p))
+                otro.n += k
+            else:
+                nuevo.update((i0 + i, -1 - (n + i)) for i in range(k))
+                v.append(q), w.append((n, k, p))
+                n += k
+        f, uv = [], []
+        for c, t in zip(self.f, self.uv):
+            i = [nuevo[a] for a in c]
+            if i[0] >= 0:
+                otro.f.append(tuple(i)), otro.uv.append(t)
+            else:
+                f.append(tuple(-1 - a for a in i)), uv.append(t)
+        self.v, self.w, self.n, self.f, self.uv = v, w, n, f, uv
+        return otro
+
     def objeto(self, cuerpo, mat, suave_=True):
         me = bpy.data.meshes.new(self.nombre)
         V = np.vstack(self.v)

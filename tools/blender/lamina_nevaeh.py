@@ -170,14 +170,18 @@ def vestir(body, eyes, P, C):
     fajin(partes, C, oro, telas)
     botas(partes, C, oro)
     joyas(partes, C, oro)
-    rastas(partes, C, oro)
+    mechas = Monton("mechas-oro", oro.caja)
+    rastas(partes, C, mechas)
 
     def solar(L, x, y, r_, a, osc):                                       # the sun engraved on her discs
         L.tinta(np.exp(-((r_ - .30) / .035) ** 2), osc, .85), L.tinta((r_ < .13) * 1.0, osc, .55)
         for q in range(8):
             dd = np.abs((a - TAU * q / 8 + math.pi) % TAU - math.pi) * r_
             L.tinta(np.clip(.5 + (.045 * (.6 + .6 * r_) - dd) / .02, 0, 1) * (r_ > .34) * (r_ < .74), osc, .8)
-    partes.append(oro.objeto(C, material("metal", lienzo_metal(ORO, solar), rough=.34, metal=.55)))
+    mat = material("metal", lienzo_metal(ORO, solar), rough=.34, metal=.55)
+    partes.append(oro.aparte("pendientes").objeto(C, mat))
+    partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
+    partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
     pestanas(M, C, eyes, .0017, .011, .55)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
@@ -188,6 +192,7 @@ def vestir(body, eyes, P, C):
     tap = (c[:, 2] < 1.02) & (arm < .4) | (c[:, 2] > 1.05) & (c[:, 2] < 1.185) & (arm < .4)
     tap |= (c[:, 2] > 1.22) & (c[:, 2] < 1.27) & (arm < .4) & (ath < 1.5)
     tap |= (c[:, 2] > 1.31) & (c[:, 2] < 1.44) & (arm < .4) & (ath > 2.0)
+    tap |= (arm > .6) & (c[:, 2] > 1.235) & (c[:, 2] < 1.43)                # (the arm inside the puffed sleeve)
     quitar_piel(body, tap)
     return partes
 

@@ -90,7 +90,7 @@ export function vestirModelo(modelo: THREE.Object3D, id: UniformeId | undefined)
   for (const o of modelo.children) {
     if (o === cuerpo) continue;
     const nombre = String(o.userData.parte ?? o.name);
-    if (!id || /ojo|eye|diente/i.test(nombre)) o.visible = true;
+    if (!id || /ojo|eye|diente|pestana/i.test(nombre)) o.visible = true;
     else if (/pelo|hair|rizo|mech/i.test(nombre)) o.visible = pelo;
     else {
       // what hangs only from the head (earrings, a headband, a flower) stays; a headband or flower goes under a cap

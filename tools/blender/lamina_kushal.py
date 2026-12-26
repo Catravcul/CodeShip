@@ -458,7 +458,9 @@ def vestir(body, eyes, P, C):
         b = (r_ * 5.2 - a / TAU) % 1.0
         L.tinta(np.exp(-((b - .5) / .13) ** 2) * (r_ < .70), osc, .85)
     tex = lienzo_metal(ORO, espiral)
-    partes.append(oro.objeto(C, material("metal", tex, rough=.38, metal=.55)))
+    mat = material("metal", tex, rough=.38, metal=.55)
+    partes.append(oro.aparte("pendientes").objeto(C, mat))
+    partes.append(oro.objeto(C, mat))
     tex = Lienzo(64, 256, CUERO)
     tex.c *= (.65 + .6 * (np.sin(tex.U * 40 + 6 * tex.V) * .5 + .5) ** 2)[..., None]
     tex.tela(.2, 6)

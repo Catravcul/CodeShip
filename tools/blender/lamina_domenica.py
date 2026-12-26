@@ -163,14 +163,18 @@ def vestir(body, eyes, P, C):
             L.tinta(np.clip(.5 + (.085 * (1.02 - r_) - dd) / .02, 0, 1) * (r_ > .26) * (r_ < .78), 0xa88c58, .75)
             L.tinta(np.exp(-((dd - .085 * (1.02 - r_) - .02) / .02) ** 2) * (r_ > .26) * (r_ < .78), osc, .7)
         L.tinta((np.sin(a * 40) > .3) * (r_ > .84) * (r_ < .92), osc, .7)
-    partes.append(metal.objeto(C, material("metal", lienzo_metal(BRONCE, rueda), rough=.45, metal=.45)))
+    mat = material("metal", lienzo_metal(BRONCE, rueda), rough=.45, metal=.45)
+    partes.append(metal.aparte("pendientes").objeto(C, mat))
+    partes.append(metal.objeto(C, mat))
     L = Lienzo(64, 256, CUERO)
     L.c *= (.65 + .6 * (np.sin(L.U * 40 + 6 * L.V) * .5 + .5) ** 2)[..., None]
     partes.append(cuero.objeto(C, material("cuero", L, rough=.8)))
     L = Lienzo(256, 32, CREMA)                                            # beads: a strip of colours, one per bead
     for i, c in enumerate((0x7c2c30, 0x2c5560, 0xc8b8a0, 0x3a2a24, 0x9a5a34, 0x34384e, 0xd8ccb8, 0x5a1c26)):
         L.c[:, i * 32:(i + 1) * 32] = rgbs(c)
-    partes.append(hueso.objeto(C, material("cuentas", L, rough=.5)))
+    mat = material("cuentas", L, rough=.5)
+    partes.append(hueso.aparte("cuentas-pelo").objeto(C, mat))
+    partes.append(hueso.objeto(C, mat))
     M = Monton("pestanas")
     pestanas(M, C, eyes, .0014, .006, .25)
     partes.append(M.objeto(C, material("pestanas", None, 0x120a0a, .6)))

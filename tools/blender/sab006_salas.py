@@ -684,7 +684,8 @@ def cargar(m, tipo, w, d, z, alto, x=0.0, y=0.0):
         for i in range(n):
             xi = x - w / 2 + w * (i + 0.5) / n
             bloque(m, (xi, y, z + 0.05), (w / n - 0.06, d * 0.8, 0.1), ACERO, ACERO_M)
-            mata(m, (xi, y, z + 0.1), (0.17, 0.17, min(0.3, alto * 0.7)), 5, 0.3)
+            bola(m, (xi, y - 0.05, z + 0.17), (0.17, 0.12), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
+            mata(m, (xi, y, z + 0.14), (0.17, 0.17, min(0.3, alto * 0.7)), 5, 0.32)
 
 
 def estante(m, w=1.6, h=2.0, d=0.5, niveles=4, carga="botes", x=0.0, y=0.0, base=False):
@@ -1902,7 +1903,7 @@ def jardinera(m, x, w=1.3, y=0.0, h=0.5):
         # (Round 26) a head of green under the leaves, and more of them: the sheets' planters brim (S07-A, C); these
         # were a few sprigs with the tub's rim in sight between them.
         bola(m, (xi, y, h + 0.02), (0.27, 0.3), 7, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.18), 0.1))
-        mata(m, (xi, y, h + 0.12), (e, e * 0.8, e * 1.15), 9, 0.5)
+        mata(m, (xi, y, h + 0.14), (e, e * 0.8, e * 1.15), 10, 0.68)
 
 
 SOFA = (0.9, 0.88, 0.86)
@@ -1927,7 +1928,8 @@ def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
     for k in range(7):
         e = m.rng.uniform(0.4, 0.52)
         q = polar(0.62 if k else 0.0, TAU * k / 6)
-        mata(m, (c[0] + q.x, c[1] + q.y, 0.8), (e, e, e * 1.5), 6, 0.78)
+        bola(m, (c[0] + q.x, c[1] + q.y, 0.84), (0.4, 0.34), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))  # (round 30: it brims, as the plan and the iso views)
+        mata(m, (c[0] + q.x, c[1] + q.y, 0.95), (e, e, e * 1.3), 10, 0.95)
 
 
 def dispensador(m, x, y=0.0, h=1.6, w=0.6):
@@ -2143,7 +2145,8 @@ def distribucion(m):
 
 def maceta(m, x, y=0.0, e=0.45):
     torno(m, (x, y, 0.0), [(0.22, 0.0), (0.32, 0.36), (0.34, 0.42), (0.28, 0.42), (0.0, 0.38)], 10, COLOR, TELA)
-    mata(m, (x, y, 0.4), (e, e, e * 1.2), 8, e)
+    bola(m, (x, y, 0.5), (0.3, 0.26), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))
+    mata(m, (x, y, 0.5), (e, e, e * 1.2), 9, e * 1.3)
 
 
 def verdor(m, c, w, d, fresas=False):
@@ -2288,11 +2291,10 @@ def cocina(m):
         estante(m, 1.9, 1.7, 0.55, 4, ("botes", "botes", "ollas", "botes"), -1.1, base=True)
         banco(m, 1.3, 1.3, (("botes", 0.0),))
     # B: a rack; the wall of cold cabinets; the control desk and its units
+    # (round 30: the doors to the rooms beside it stand at 0 and 180 degrees, and took away the two pieces each side is
+    # known by, the wall of cold cabinets and the ovens: they stand now in the free bay next to it)
     with m.con(W(30)):
-        estante(m, 2.2, 1.7, 0.55, 4, "botes", 0.0, base=True)
-    with m.con(W(0)):
-        nevera2(m, 2.0, 2.3, 0.85, -1.02, 0.0, False)
-        nevera2(m, 2.0, 2.3, 0.85, 1.02, 0.0, False)
+        nevera3(m, 3.6, 2.5, 0.85, 0.0)
     with m.con(W(330)):
         consola(m, -2.0)
         banco(m, -0.9, 1.1, (("monitor", 0.0),))
@@ -2305,16 +2307,20 @@ def cocina(m):
     with m.con(W(240)):
         estante(m, 1.0, 1.7, 0.55, 4, "botes", -2.0)
         banco(m, 0.4, 3.6, (("fregadero", -1.1), ("fregadero", 0.0), ("fregadero", 1.1)))
-    # D: racks of jars; the ovens; a low oven and a rack
+    # D: the two great ovens; the console, a glazed cabinet and a rack of jars
     with m.con(W(210)):
-        estante(m, 2.0, 1.7, 0.55, 4, "botes", -0.9, base=True)
-        consola(m, 1.2)
-    with m.con(W(180)):
-        horno(m, 1.7, 1.9, 0.85, -0.9, 0.0, 1)
-        horno(m, 1.7, 1.9, 0.85, 0.9, 0.0, 1)
+        horno(m, 1.8, 2.1, 0.85, -0.95, 0.0, 1)
+        horno(m, 1.8, 2.1, 0.85, 0.95, 0.0, 1)
+        for x in (-0.95, 0.95):  # the trays of loaves in sight behind their glass
+            for k in range(4):
+                z = 0.62 + 0.32 * k
+                bloque(m, (x, -0.47, z), (1.24, 0.05, 0.03), ACERO, ACERO_O)
+                for q in (-0.42, -0.14, 0.14, 0.42):
+                    bola(m, (x + q, -0.46, z + 0.07), (0.12, 0.065), 6, 4, mat=COLOR, col=m.var((0.86, 0.5, 0.14), 0.1))
     with m.con(W(150)):
-        horno(m, 1.5, 1.2, 0.8, -1.2, 0.0, 2)
-        estante(m, 2.0, 1.7, 0.55, 4, "botes", 0.8, base=True)
+        consola(m, -1.9, 0.0, 0.7, 1.5)
+        vitrina(m, 1.5, 1.6, 0.7, -0.6, 0.0, "panes")
+        estante(m, 1.9, 1.7, 0.55, 4, "botes", 1.3, base=True)
     # the three curved islands round the great column, trimmed in gold
     # (the plan: a long one behind the column, 116 degrees of the ring, and two of 70 before it, 2.1 m deep, their ends
     # eased; trays of food along each)
@@ -2361,7 +2367,7 @@ SALAS = {
     "invernadero": dict(nombre="Invernadero complementario", lamina=("S08", "S08-A_Invernadero.png"), hacer=invernadero, sitio=(0, 25, 36.5), lados=dict(A=90, B=0, C=270, D=180), techo="cupula", grados=115, altos=BAJOS,
                         cajas=dict(planta=(40, 35, 460, 465), A=(562, 8, 1530, 115), B=(562, 125, 1530, 230), C=(562, 240, 1530, 347), D=(562, 357, 1530, 465), iso1=(5, 478, 405, 720),
                                    iso2=(412, 478, 808, 720), cupula=(815, 478, 1097, 685), techo=(1104, 478, 1318, 685), suelo=(1325, 478, 1530, 685)), iso=(270, 250)),
-    "cocina": dict(nombre="Cocina profesional nocturna", lamina=("S03", "S03-C_Cocina_nocturna.png"), hacer=cocina, sitio=(0, 25, 26.0), lados=dict(A=90, B=0, C=270, D=180), noche=True, gris=True, seta=True, grados=66, altos=(2.0, 3.9, 4.6, 7.2), iso_fondo=True, iso_el=20, iso_z=2.9, ancho=dict(iso1=23.8, iso2=23.8),
+    "cocina": dict(nombre="Cocina profesional nocturna", lamina=("S03", "S03-C_Cocina_nocturna.png"), hacer=cocina, sitio=(0, 25, 26.0), lados=dict(A=90, B=0, C=270, D=180), noche=True, gris=True, seta=True, zocalo=(0.42, 0.26, 0.13), ciegos={j: (0.42, 0.26, 0.13) for j in (0, 60, 120, 180, 270)}, grados=66, altos=(2.0, 3.9, 4.6, 7.2), iso_fondo=True, iso_el=20, iso_z=2.9, ancho=dict(iso1=23.8, iso2=23.8),
                    cajas=dict(planta=(950, 8, 1375, 383), A=(8, 398, 508, 552), B=(518, 398, 1008, 552), C=(8, 562, 508, 725), D=(518, 562, 1008, 725), iso1=(1018, 395, 1380, 565),
                               iso2=(1018, 570, 1380, 735)), iso=(270, 90)),
 }

@@ -542,11 +542,10 @@ Falta:
 
 Diferencias que siguen apuntadas para las vueltas siguientes:
 
-- Exterior: ver «Exterior, vuelta 35».
+- Exterior: ver «Exterior, vuelta 35» y «vuelta 36».
 - Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
   pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
-  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas; en el invernadero faltan
-  las enredaderas que suben por el cristal; los tanques de la conservación son más gordos que los de la lámina.
+  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas.
 
 Para seguir desde otra sesión: rama nueva desde la última `sab-006-<letra>` (trayendo antes `integracion`), en el
 worktree `sabana-modelo-3d\CodeShip-sab006`; los renders de cada vuelta están en
@@ -589,6 +588,14 @@ Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, m�
 mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
 sin tarjeta gráfica, más de un minuto.
 
+## Exterior, vuelta 36 (26 de diciembre)
+
+- **Copas**: la textura (`manzano_tex`) dibuja rosetas de hojas puntiagudas, como en la principal; eran manchas redondas.
+- **Raíces**: doce más por árbol, que se cruzan por encima y por debajo de las gruesas.
+
+Queda distinto: las copas son algo más oscuras y sencillas que las de la lámina, y las piedras de delante del estanque no se
+tocan.
+
 ## Salas, vuelta 29 (26 de diciembre)
 
 Miradas las once en su isométrica 1 y su alzado A; las demás vistas no se repasaron en esta vuelta. Corregido:
@@ -622,3 +629,15 @@ La variable de entorno `SAB006` dice dónde está la copia del paquete (sus lám
 | Exportar el exterior y su plano de pisar | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
 | Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
 | Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |
+
+## Salas, vuelta 30 (26 de diciembre)
+
+Miradas las once en sus alzados B, C y D. Corregido:
+
+- **Cocina**: al abrir puertas se habían quitado sus muebles propios. Vuelven a los tramos libres las cámaras frías, los dos
+  hornos grandes con sus bandejas de pan a la vista, la consola, la vitrina y el estante; zócalo y paños altos, marrón oscuro.
+- **Plantas**: jardineras, macetas y estantes de cultivo llenos de verde en el comedor, el invernadero, el laboratorio y
+  el procesamiento.
+
+Queda distinto: hay puertas donde la lámina dibuja muebles (los pasos obligan), las salas se ven más vacías por estar
+ensanchadas, el sofá del comedor abraza menos su jardinera y las marmitas tienen las patas largas.

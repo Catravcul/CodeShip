@@ -645,7 +645,8 @@ está en el repo.
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigo.glb
 
 - **Lleva:** piel gris pálida con cuchillas negras tatuadas en los brazos y grietas finas bajo los ojos azul claro; melena
-  negra hasta el pecho; tocado de cráneo de ave con el pico entre los ojos, dos cuernos claros y astas; chaleco negro de
+  negra hasta el pecho; tocado de cráneo de ave en marfil (más blanco que sus otros huesos) con el pico entre los ojos, un ala a cada lado que
+  baja en punta sobre la sien, dos cuernos claros y astas; chaleco negro de
   cuello alto, manto de plumas (negras, azul marino y crema), hombreras de placas negras con canto de hueso y colmillos;
   cadena con cráneo astado al pecho; cinturón con cráneo de lobo, placas, cadenas y el medallón del oso; pantalón corto
   negro y falda de tiras y plumas; un espinazo a la espalda que sigue como cola de hueso; brazales de cuero y placas;
@@ -662,7 +663,9 @@ está en el repo.
   `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
 - **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
   mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
-- **Pendiente de las vueltas:** labios y sombra de ojos, placas de la cadera más grandes, la falda aún cuelga solo de la
+- **Vuelta 6:** el tocado en marfil con las alas en punta (antes una varilla de la cinta se leía como un hueso cruzado
+  sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
+- **Pendiente de las vueltas:** sombra de ojos, pelo ondulado y revuelto, botas más oscuras, placas de la cadera más grandes, la falda aún cuelga solo de la
   cadera (las piernas la atraviesan al andar), los espíritus azules que lo rodean y la forma liberada (3,50 m en su lámina,
   frente a los 3 m del héroe: por resolver con Berón).
 

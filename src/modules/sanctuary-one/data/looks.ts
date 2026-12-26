@@ -140,7 +140,7 @@ const NAMED: Readonly<Record<string, Look>> = {
   wendigomujer: base({ hairStyle: "largo", hair: 0x191820, skin: 0x6f5f64, eyes: 0x9cc0ee, feminine: true, jaw: 0.7, lips: 0x33232a, height: 1.8, build: -0.05, top: 0x211c20, sleeveless: true, pants: 0x211c20, shoes: 0x211c20 }, "Hoja de diseño de Berón (2026-12-26)"),
   // The Wendigo as a man (Berón's sheet «Wendigo Spirit Concept Sheet», 2026-12-26: 1,92 m, pale grey skin, long
   // black hair, pale blue eyes, all in black); his bones, feathers and chains are only on his model.
-  wendigo: base({ hairStyle: "largo", hair: 0x121116, skin: 0xa69a9b, eyes: 0x7c9fd0, jaw: 0.74, height: 1.92, build: -0.05, top: 0x18171d, sleeveless: true, pants: 0x1d1c22, shoes: 0x19181d }, "Hoja de diseño de Berón (2026-12-26)"),
+  wendigo: base({ hairStyle: "largo", hair: 0x121116, skin: 0xa08e8f, eyes: 0x7c9fd0, jaw: 0.74, height: 1.92, build: -0.05, top: 0x18171d, sleeveless: true, pants: 0x1d1c22, shoes: 0x19181d }, "Hoja de diseño de Berón (2026-12-26)"),
   // The Savannah's two final bosses (Berón's sheets, 2026-12-26), as humans and freed: what they wear is on their models.
   // (The freed ones first: lookKey takes the first name it finds inside.)
   sabanamujerlibre: base({ hairStyle: "largo", hair: 0x1c130d, skin: 0x4a2f22, eyes: 0xffc45a, feminine: true, jaw: 0.74, height: 3.2, build: 0, top: 0x3f2818, pants: 0x2c1b11, shoes: 0x3a2415 }, "Lámina de Berón (2026-12-26)"),

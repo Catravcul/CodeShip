@@ -77,10 +77,10 @@ def marcas(X, Y, Z):
 
 
 L.CARAS["wendigo"] = dict(
-    base="hombre", craneo=.90, armX=R.ARM_X, skin=0xa69a9b, eyes=0x7c9fd0, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=0.0, irisDeg=27, pupilDeg=10, eyeWhite=(.70, .68, .70), lidShade=.5, nostril=.5, nostrilZ=1.6078,
-    muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0008, lipW=.0240, lipUp=.0076, lipLo=.0096, lipColor=0x5e3d44, lipAlpha=.70, lipLine=.45, mouthLine=.30, lowerFace=.0120,
+    base="hombre", craneo=.90, armX=R.ARM_X, skin=0xa08e8f, eyes=0x7c9fd0, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=0.0, irisDeg=27, pupilDeg=10, eyeWhite=(.70, .68, .70), lidShade=.5, nostril=.5, nostrilZ=1.6078,
+    muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0008, lipW=.0228, lipUp=.0112, lipLo=.0134, lipColor=0x6c3c42, lipAlpha=.78, lipLine=.45, mouthLine=.30, lowerFace=.0120,
     browColor=0x0c0a0c, browArch=.40, browPeak=1.6, browY=.0128, browThick=.0056, browIn=.0118, browOut=.0620, browTail=.0010, browSlope=.0100, browInner=-.0010, browNoise=.2, browHairs=.22, browFade=.007, browSoft=.0013, browAlpha=.97, lashW=.0034, creaseA=.6,
-    blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .30)],
+    blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .20)],
     raiz=marcas, rootColor=0x0b0a0e,
     face=[("scale", "jaw", (.05, .08, .05), (.80, 1, 1), (-.062, 0, 0)), ("move", "jaw", (.016, .05, .035), (-.0060, 0, 0), (.016, 0, .045)), ("move", "cheek", (.018, .03, .016), (-.0050, .0020, 0), (0, 0, -.018)),
           ("move", "cheek", (.014, .03, .012), (.0016, -.0015, .0020), (.014, .004, .008)), ("scale", "chin", (.030, .03, .022), (.72, 1, 1)), ("move", "chin", (.018, .02, .014), (0, -.0040, -.0030)),
@@ -206,8 +206,9 @@ def tocado():
     n = (0, -1, .55)
     base = E.barrido(lomo, [.012, .036, .041, .023, .0125, .0022], [.013, .017, .019, .015, .011, .0022], n)
     filo = E.barrido(lomo, [.004, .006, .006, .0045, .0035, .001], [.018, .024, .026, .021, .0155, .0022], n)
-    ceja = E.espejo(E.barrido([(.016, -.176, 1.725), (.042, -.160, 1.722), (.068, -.136, 1.712), (.094, -.104, 1.716)], [.010, .0095, .009, .0075], [.008, .008, .007, .006], (0, -1, 0)))
-    gancho = E.espejo(E.barrido([(.070, -.134, 1.712), (.082, -.122, 1.698), (.096, -.104, 1.700)], [.007, .006, .004], None))
+    # the brow's wing: out over the temple and down to a point, like a fang (his sheet); a lesser point up from it
+    ceja = E.espejo(E.barrido([(.016, -.176, 1.725), (.042, -.160, 1.724), (.068, -.136, 1.717), (.090, -.106, 1.704), (.099, -.090, 1.676)], [.010, .0095, .0082, .0056, .0012], [.008, .008, .0068, .0048, .0012], (0, -1, 0)))
+    gancho = E.espejo(E.barrido([(.066, -.138, 1.718), (.084, -.118, 1.734), (.094, -.100, 1.756)], [.0062, .0048, .0011], None))
     cuerno = E.espejo(E.barrido([(.022, -.158, 1.745), (.048, -.150, 1.760), (.072, -.128, 1.786), (.084, -.105, 1.825), (.078, -.088, 1.868)], [.013, .012, .0095, .0065, .0012], [.010, .009, .0075, .0055, .0012], (0, -1, .3)))
     aro = E.espejo(E.barrido([(.006, -.150, 1.772), (.026, -.140, 1.786), (.036, -.146, 1.768), (.026, -.160, 1.748), (.010, -.168, 1.744)], .0045, None))
     cresta = E.barrido([(0, -.150, 1.768), (0, -.140, 1.792), (0, -.120, 1.812)], [.009, .010, .0015], [.007, .007, .0015], (0, -1, .4))
@@ -356,13 +357,13 @@ class Torso:
 def casco(P, body, Q):
     """Everything on the head: skull, antlers, gem, bands, ear cuffs and what hangs from them."""
     C = P.fijo(Head=1)
-    P.pon(talla(tocado(), .0011, 5400, HUESO, (0, -.4, 1), 160, 2, .30, .006), C)
+    P.pon(talla(tocado(), .0011, 5400, (0x1a1614, 0x857e77, 0xdcd7d0), (0, -.4, 1), 160, 2, .30, .006), C)   # (whiter than his other bones: weathered ivory)
     P.pon(talla(E.espejo(astas()), .0014, 3740, ASTA, (1, 0, .2), 150, 3, .30, .006), C)
     P.pon(talla(E.une(.003, E.elipsoide((0, -.164, 1.766), (.0065, .006, .018)), E.espejo(E.barrido([(.001, -.166, 1.792), (.0125, -.163, 1.770), (.001, -.172, 1.742)], .0022))), .0010, 430, ORO, radio=.004), C)
     r = np.random.default_rng(3)
     for s in SX:                                                       # bone rods round the head, clasped in bronze
         c, _ = E.curva([(.088 * s, -.112, 1.708), (.103 * s, -.060, 1.703), (.112 * s, .000, 1.690), (.100 * s, .060, 1.678), (.060 * s, .106, 1.672), (0, .122, 1.670)], 60)
-        for k in range(5):
+        for k in range(1, 5):                                          # (from behind the wing's point: before it, a rod read as a bone laid across his brow)
             a, b = c[k * 12 + 1], c[min(k * 12 + 11, 59)]
             m = c[k * 12 + 6]
             P.pon(talla(E.barrido([a, m, b], [.0062, .0040, .0060], None), .0011, 300, HUESO, b - a, 160, k), C)

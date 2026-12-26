@@ -17,11 +17,11 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 - [x] **C3. Recursos.** *Decidido 2026-12-25 ([D-C3](decisiones.md)): los cinco del maestro, con el agua como sistema secundario y la población subida por las Residencias. Hecho en el juego (`src/modules/macrocosmos/`).* Construido: energía, materiales y sustento (el tope del ejército). Sabana §07: biomasa, materia
   técnica, energía, alimentos y conocimiento, con el agua como sistema secundario; el tope de población lo suben las
   Residencias (SAB-004), como las granjas.
-- [ ] **C4. Edificios del RTS.** Construido: las estructuras salen de las salas del edificio del santuario 8 (Casa
+- [x] **C4. Edificios del RTS.** *Decidido 2026-12-26 ([D-C4](decisiones.md)): cada santuario con su propio catálogo; la Sabana, los 26 SAB.* Construido: las estructuras salen de las salas del edificio del santuario 8 (Casa
   Santuario). Sabana §05: cada uno de los 26 edificios SAB tiene su papel RTS (SAB-003 núcleo con los trabajadores,
   SAB-004 población, SAB-001 guerreros, SAB-002 investigación…). ¿La Sabana usa su propio catálogo y el santuario 8 el
   suyo?
-- [ ] **C5. La fauna como guerreros.** Construido: el nivel 1 es la fauna del santuario en forma humana. Sabana §01: la
+- [x] **C5. La fauna como guerreros.** *Decidido 2026-12-26 ([D-C5](decisiones.md)): los niveles van por el poder; nivel 1 = humanos normales recién llegados, los animales transformados son nivel 2. Hecho en el juego.* Construido: el nivel 1 es la fauna del santuario en forma humana. Sabana §01: la
   forma humanoide es voluntaria y la fauna silvestre conserva sus ciclos naturales; los ciudadanos son los moradores con
   cognición avanzada. ¿El nivel 1 son solo moradores ciudadanos que eligen la forma humana?
 
@@ -38,14 +38,14 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 
 ## La Sabana
 
-- [ ] **C8. Dos sabanas con los mismos edificios.** Los SAB-003, 004 y 005 están construidos en la sabana recreada
-  (`lengai`, la que tiene el dragón); el maestro los sitúa en el mapa SAB-MAP-001 (`sabana`). Berón (2026-12-26):
-  llevarlos a su sitio del mapa nuevo y conservar la de Lengai, con su dragón, mientras tanto. Hecho en la octava
-  tanda de la sabana nueva: hoy están en las dos. Queda abierto qué hacer al final con `lengai`.
-- [ ] **C9. Guardianes, emblemas y protectores.** El dragón guardián, la tormenta de polvo, la anaconda protectora y el
+- [x] **C8. Dos sabanas con los mismos edificios.** *Decidido 2026-12-26 ([D-C8](decisiones.md)): pasan al mapa nuevo; lengai se conserva hasta entonces.* Los SAB-003, 004 y 005 están construidos en la sabana recreada
+  (`lengai`, la que tiene el dragón); el maestro los sitúa en el mapa SAB-MAP-001 (`sabana`), donde hoy son postes. Ya
+  estaba en [pendientes SM5](../pendientes.md); el maestro no dice qué hacer con `lengai`. Hecho en la octava tanda de
+  la sabana nueva (2026-12-26): hoy están en las dos.
+- [x] **C9. Guardianes, emblemas y protectores.** *Decidido 2026-12-26 ([D-C9](decisiones.md)): BIO-001 es el segundo núcleo; el dragón sigue de guardián. Ley de los santuarios: dragón, catástrofe natural, insignias y jefe final.* El dragón guardián, la tormenta de polvo, la anaconda protectora y el
   cerdo emblema del 1 no aparecen en los maestros; BIO-001 sí, como «segundo núcleo». No chocan, pero ¿BIO-001 es el
   guardián del agua del 1 o convive con el dragón?
-- [ ] **C10. Escala ×2 de lo vivo.** Regla nuestra (2026-12-11): fauna y flora de exterior al doble. Los maestros piden
+- [x] **C10. Escala ×2 de lo vivo.** *Decidido 2026-12-26 ([D-C10](decisiones.md)): se mantiene.* Regla nuestra (2026-12-11): fauna y flora de exterior al doble. Los maestros piden
   biodiversidad autóctona sin decir escala; Blender va a 1 unidad = 1 m. Sin cambio salvo que Berón diga.
 
 ## Dentro de los propios maestros

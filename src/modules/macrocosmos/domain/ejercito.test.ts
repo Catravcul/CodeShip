@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { AVANCES, EDIFICIOS, HEROES, NIVELES, PROFESIONES, RECURSOS } from "../data/ejercito";
+import { AVANCES, EDIFICIOS, HEROES, NIVELES, PROFESIONES, RECURSOS, SIN_NIVEL } from "../data/ejercito";
 import { agua, ataque, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, siguienteAvance, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
 const base: Bando = { recursos: mucho, grado: 1, avance: 0, edificios: ["principal", "residencias", "residencias", "acogida", "salon"], tropas: {} };
 
 describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
-  it("cinco niveles: fauna humana, maestros, emblemas, guardianes y barreras, héroes; cada uno con su edificio", () => {
+  it("cinco niveles por poder (Berón 2026-12-26): iniciados, maestros, insignias, guardianes y jefes finales; la Magnate, sin nivel", () => {
     expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5]);
     for (const n of NIVELES) expect(EDIFICIOS.some((e) => e.id === n.edificio), n.nombre).toBe(true);
-    // Stronger levels cost more and last longer (heroes: the strongest single units after the guardian).
-    for (let i = 1; i < 4; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
+    // Power in times the most powerful normal animal: a normal human, ×1, ×1000, ×1 000 000, ×1 sexdecillion (10^96, long scale).
+    expect(NIVELES.map((n) => n.poder)).toEqual([0, 1, 1e3, 1e6, 1e96]);
+    expect(SIN_NIVEL.find((p) => p.id === "nevaeh")!.poder).toBe(Infinity);
+    // Each level lasts longer in the match than the one below.
+    for (let i = 1; i < 5; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
     expect(NIVELES[4]!.tope).toBe(3);
     expect(HEROES.lista[0]).toMatchObject({ id: "wendigo", altoM: 3 });
   });

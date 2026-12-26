@@ -49,10 +49,10 @@ describe("R9: el Wendigo en su guardia", () => {
   });
 });
 
-describe("el Wendigo, héroe de 3 m (Berón 2026-12-17 21:03)", () => {
-  it("mide 3 m y ya no recibe al cerdo: lo recibe la anaconda", () => {
-    expect(ALTO_HEROE_WENDIGO).toBe(3);
-    expect(ESCALA_HEROE_WENDIGO).toBeCloseTo(3 / 4.6, 5);
+describe("el Wendigo, héroe (Berón 2026-12-17 21:03; su lámina liberada, 2026-12-26)", () => {
+  it("liberado mide 3,5 m con las astas (antes 3 m) y ya no recibe al cerdo: lo recibe la anaconda", () => {
+    expect(ALTO_HEROE_WENDIGO).toBe(3.5);
+    expect(ESCALA_HEROE_WENDIGO).toBeCloseTo(3.5 / 4.6, 5);
     expect(GUARDIAN_DE_EMBLEMA_S1).toBe("anaconda");
   });
   it("anda su ronda entera sobre el hielo del casquete de los osos", () => {

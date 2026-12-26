@@ -37,7 +37,8 @@ export const WENDIGO = {
  * (data/guardian-emblema.ts).
  */
 export const HEROE_WENDIGO = {
-  altoM: { value: 3, label: "nuestro", source: "Berón 2026-12-17 21:03 («3 m de alto»)" } as Hecho<number>,
+  /** With its antlers, freed (his sheet). Before, 3 m (Berón 2026-12-17 21:03, «3 m de alto»). */
+  altoM: { value: 3.5, label: "nuestro", source: "lámina de Berón «Wendigo: forma liberada» (2026-12-26): 3,50 m (aprox.), con las astas" } as Hecho<number>,
   /** His height as a man, the form of the sanctuary in peace (m). */
   altoHumanoM: { value: 1.92, label: "nuestro", source: "lámina de Berón «Wendigo Spirit Concept Sheet» (2026-12-26): 1.920 mm" } as Hecho<number>,
   /** Its round on the ice (centre and radius, m): the bears' cap, south-west of the sea (data/site.ts NESTS), all on land. */

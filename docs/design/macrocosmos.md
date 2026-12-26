@@ -137,6 +137,12 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
 - **Polo**: anda una ronda corta por la banquisa junto a donde ella llega; el Mapa («Personajes») la lleva a su lado.
   **El guardián del polo queda pendiente** (dracónico o dinosaurio, con la ventisca como barrera).
 - Su catálogo: «Duelo amistoso con otro Wendigo» sustituye a «Recoge al cerdo».
+- **Sus dos formas (Berón 2026-12-26, con sus láminas):** la humana, de paz (1,92 m; persona `Wendigo`,
+  [catalogo-personajes.md](catalogo-personajes.md)), y la **liberada**, «más poderosa y solo la usa cuando es necesario»:
+  la bestia de hueso de este cuerpo, que ahora mide **3,50 m con las astas** como en su lámina (antes 3 m, del 12-17).
+  Su cuerpo esculpido es `public/modelos/wendigo-liberado.glb` (`tools/blender/wendigo_liberado.py`): una pieza por hueso
+  de `wendigo.ts`, que conserva sus huesos, su ronda y su vuelo; mientras no llega, se ve el dibujado por código. En el
+  Polo se libera solo para volar; en las guerras sigue pendiente (el modelo ligero y los 3 m de `HEROES` son los de antes).
 
 ## 7. La vista: una guerra jugable (hecha, 2026-12-26)
 

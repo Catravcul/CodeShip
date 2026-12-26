@@ -17,7 +17,7 @@ export const PALETA = [
 ] as const;
 
 /** A biome's colour on the preview: its own, else its element's (ours, to tell them apart). */
-const COLOR_ESCENARIO: Readonly<Record<string, string>> = { santuario: "#a9d0d5", sabana: "#c2a15b", selva: "#6e9a61", polo: "#d6e6ee", "polo-dragon": "#8fb4d9", nave: "#2f6f86", planta: "#7a7f86", fondo: "#23485a", reino: "#d9e6f0", isla: "#8fb07a", espacio: "#3c4170", fotosfera: "#f2a73b", ring: "#b08a6e" };
+const COLOR_ESCENARIO: Readonly<Record<string, string>> = { santuario: "#a9d0d5", sabana: "#c2a15b", selva: "#6e9a61", "polo-dragon": "#8fb4d9", nave: "#2f6f86", planta: "#7a7f86", fondo: "#23485a", reino: "#d9e6f0", isla: "#8fb07a", espacio: "#3c4170", fotosfera: "#f2a73b", ring: "#b08a6e" };
 const COLOR_ELEMENTO: Readonly<Record<string, string>> = { tierra: "#a7b86a", agua: "#4d8c9a", aire: "#b9d6e8", fuego: "#c8643c", nucleo: "#e0a040", espacio: "#5a5f8a", sol: "#f2c14e" };
 
 interface Bando {

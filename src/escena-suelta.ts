@@ -72,7 +72,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -138,11 +138,9 @@ function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: strin
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring") {
+if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1 y el edificio del ring, con el mismo anfitrión ---
-  const polo = QUE === "s1-polo" || QUE === "s1-polo-dragon";
-  // Its copy with the ice dragon and the tree-buildings (Berón 2026-12-18).
-  const poloDragon = QUE === "s1-polo-dragon";
+  const polo = QUE === "s1-polo-dragon";
   // The new savanna (SAB-MAP-001, Berón 2026-12-25): it takes the place of the oldest one (the Serengeti's).
   const sabana = QUE === "s1-sabana";
   // The Casa Santuario of the 8 (Berón 2026-12-17/18): the self-sustaining building, the ring in its basement.
@@ -166,7 +164,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   };
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
   const e: EscenaPropia = polo
-    ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root })
+    ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), root, aula })
     : sabana
       ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende(), aula }).catch((err: unknown) => {
           // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.
@@ -208,9 +206,8 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
-    { id: "polo", label: "El polo (estrecho de Hinlopen)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
-  ].filter((q) => q.id !== (poloDragon ? "polo-dragon" : polo ? "polo" : sabana ? "sabana" : "selva"));
+  ].filter((q) => q.id !== (polo ? "polo-dragon" : sabana ? "sabana" : "selva"));
   const otros = selva
     ? otrosDel1
     : [
@@ -220,7 +217,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    poloDragon ? "El polo del dragón" : polo ? "El polo" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
+    polo ? "El polo del dragón" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => e.ir(id),
     otros,
   );

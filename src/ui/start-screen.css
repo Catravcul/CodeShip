@@ -1,30 +1,42 @@
-/* The sanctuaries' page (start-screen.ts): the world map window, with only the elements' carousel under it (Berón
-   2026-12-26); a tapped point is focused by map-focus.ts. */
-.nav-map.start-screen { z-index: 30; background: radial-gradient(ellipse at 50% 35%, #0c2030, #02060a 75%); }
-.start-screen .nav-head { justify-content: space-between; }
+/* The sanctuaries' page (start-screen.ts): the world map window inside the menus' frame (marco.css), with only the
+   elements' carousel under it (Berón 2026-12-26); a tapped point is focused by map-focus.ts. */
+.nav-map.start-screen { z-index: 30; font-family: var(--mc-letra); font-size: 16px; color: var(--mc-papel); background: radial-gradient(ellipse at 50% 42%, #12303f, #07141b 72%); }
 .start-screen .nav-canvas { flex: 1 1 auto; }
 /* The carousel stays under the map, even in landscape. */
 .start-screen .nav-body { flex-direction: column !important; }
-.start-screen .nav-side { flex: none !important; max-height: none; border-left: 0 !important; border-top: 1px solid #7fdcff33; }
-.start-screen .ss-elementos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-.start-screen .ss-elemento { flex: none; scroll-snap-align: center; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; min-width: 104px; min-height: 52px; padding: 6px 12px; font: inherit; text-align: left; color: #e6f6ff; background: #0b2a36cc; border: 1px solid #7fdcff55; border-radius: 14px; }
-.start-screen .ss-elemento i { grid-row: 1 / 3; font-style: normal; font-size: 20px; }
-.start-screen .ss-elemento b { font-size: 14px; }
-.start-screen .ss-elemento small { font-size: 11px; opacity: 0.7; }
-.start-screen .ss-elemento.on { color: #02060a; background: #ffd23f; border-color: #ffd23f; }
-.start-screen .ss-elemento:focus-visible { outline: 2px solid #7fdcff; outline-offset: 2px; }
-.start-screen .ss-volver-portada { font-size: 20px; }
-/* The gear's settings (settings-magnate.ts), also on the main cover. */
-.start-screen .ss-saves:not(.hidden) { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; color: #e6dfd3; }
-.start-screen .ss-saves > * { flex-shrink: 0; }
-.ss-saves-title { margin: 0; font-size: 16px; color: #fff; }
-.ss-saves-help { margin: 0; font-size: 12px; color: #9fc6d6; }
-/* D35: the grimorio magnate's switch and the other rows, like a row of the general settings. */
-:is(.start-screen, .pg-pagina) .ss-magnate { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 0; padding: 8px 12px; font: inherit; text-align: left; color: #e8e4ff; background: #b57cff1f; border: 1px solid #b57cff77; border-radius: 12px; }
-:is(.start-screen, .pg-pagina) .ss-magnate span { display: flex; flex-direction: column; gap: 2px; }
-:is(.start-screen, .pg-pagina) .ss-magnate b { font-size: 14px; color: #fff; }
-:is(.start-screen, .pg-pagina) .ss-magnate small { font-size: 11px; color: #c9bfe8; }
-:is(.start-screen, .pg-pagina) .ss-magnate em { font-style: normal; font-weight: 700; color: #7dffb0; white-space: nowrap; }
-:is(.start-screen, .pg-pagina) .ss-magnate em.off { color: #ffb347; }
-:is(.start-screen, .pg-pagina) .ss-magnate[aria-checked="true"] { border-color: #b57cff; background: #b57cff33; }
-:is(.start-screen, .pg-pagina) .ss-magnate:focus-visible { outline: 2px solid #7fdcff; outline-offset: 2px; }
+.start-screen .nav-side { flex: none !important; max-height: none; border-left: 0 !important; border-top: 1px solid #b98f4a88; background: #07131ae6; }
+.start-screen .nav-hint { font-family: var(--mc-letra); font-size: 14px; }
+.ss-titulo { position: absolute; top: 10px; left: 16px; right: 16px; text-align: center; pointer-events: none; }
+.ss-titulo h1 { margin: 0; font-size: 34px; font-weight: 500; line-height: 1; color: var(--mc-oro-claro); text-shadow: 0 2px 5px #000; }
+.ss-titulo p { margin: 4px 0 0; font-size: 16px; text-shadow: 0 1px 4px #000; }
+.start-screen .ss-elementos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 9px 10px; }
+.start-screen .ss-elemento { flex: none; scroll-snap-align: center; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; min-width: 116px; min-height: 54px; padding: 5px 20px 5px 13px; font: inherit; line-height: 1.1; text-align: left; color: var(--mc-papel); background: #0a1a22; border: 1px solid #b98f4a88; border-radius: 27px; cursor: pointer; }
+.start-screen .ss-elemento i { grid-row: 1 / 3; line-height: 0; }
+.start-screen .ss-elemento svg { width: 27px; height: 27px; }
+.start-screen .ss-elemento b { font-size: 18px; font-weight: 600; }
+.start-screen .ss-elemento small { font-size: 14px; opacity: 0.85; }
+.start-screen .ss-elemento.on { color: var(--mc-tinta); background: var(--mc-metal); border-color: #ffe9b8; box-shadow: 0 0 12px #e9b14f77; }
+.start-screen .ss-elemento:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* The focus (map-focus.css), in the menus' colours. */
+.start-screen .mf-dialogo { font-size: 14px; color: var(--mc-papel); background: #07141bf2; border-color: #b98f4aaa; }
+.start-screen .mf-dialogo h3 { font-size: 14px; color: var(--mc-oro-claro); }
+.start-screen .mf-dialogo small { font-size: 12px; opacity: 0.75; }
+.start-screen .mf-nombre { font-size: 21px; font-weight: 600; color: #ffe2a0; }
+.start-screen .mf-b { font-size: 18px; font-weight: 600; color: var(--mc-papel); background: #0a1a22; border-color: var(--mc-linea); }
+.start-screen .mf-b.mf-ir { color: var(--mc-tinta); background: var(--mc-metal); border-color: #ffe9b8; }
+.start-screen .mf-b:disabled { color: var(--mc-gris); background: #1c2a30; border: 1px dashed #b4bcb688; }
+@container navmap (min-width: 900px) {
+  .start-screen .ss-elementos { justify-content: center; gap: 14px; padding: 14px; }
+  .ss-titulo { top: 28px; left: clamp(24px, 4vw, 90px); right: auto; text-align: left; }
+  .ss-titulo h1 { font-size: 64px; }
+  .ss-titulo p { max-width: 300px; margin-top: 12px; padding-top: 12px; font-size: 21px; border-top: 1px solid #b98f4a99; }
+}
+/* A phone held sideways: the map gives way, so the carousel stays above the bottom bar. */
+@media (max-height: 520px) {
+  .start-screen .nav-canvas { min-height: 0; }
+  .start-screen .ss-elementos { padding-block: 4px; }
+  .start-screen .ss-elemento { min-height: 44px; padding-block: 2px; }
+  .ss-titulo { right: auto; text-align: left; }
+  .ss-titulo h1 { font-size: 30px; }
+  .ss-titulo p { display: none; }
+}

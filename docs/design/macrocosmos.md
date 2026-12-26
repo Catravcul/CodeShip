@@ -140,7 +140,7 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
 
 ## 7. La vista: una guerra jugable (hecha, 2026-12-26)
 
-Portada → Guerras → «Crear sala»: una persona contra de 1 a 7 rivales de IA, con la **Sabana** y el **Polo del dragón**
+Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales de IA, con la **Sabana** y el **Polo del dragón**
 (los demás escenarios salen con su porqué, `faltaSala` en `ui/guerras.ts`). Todos los números de la partida son nuestros.
 
 | Qué | Dónde |

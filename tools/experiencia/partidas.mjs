@@ -113,7 +113,7 @@ export async function partidas(j) {
   j.check("la portada tiene la entrada a Historia, de 44 px o más", !!entry && entry.width >= 44 && entry.height >= 44, JSON.stringify(entry));
   await aHistoria(j);
   const s0 = await saves(p);
-  j.check("sin partidas: Historia lo dice y ofrece «Crear partida con Doménica» (44 px), que se guardaría en la ranura 1", !!s0 && /Todavía no hay ninguna partida guardada/.test(s0.none) && s0.fresh && s0.fresh.h >= 44 && !s0.fresh.off && /ranura 1/.test(s0.freshHelp), JSON.stringify(s0));
+  j.check("sin partidas: Historia lo dice y ofrece «Nueva Aventura» (44 px), que se guardaría en la ranura 1", !!s0 && /Todavía no hay ninguna partida guardada/.test(s0.none) && s0.fresh && s0.fresh.h >= 44 && !s0.fresh.off && /ranura 1/.test(s0.freshHelp), JSON.stringify(s0));
   await capture(j, "vacia", "Partidas guardadas, sin ninguna");
   await j.tap(".historia [data-volver]", "Volver a la portada");
 
@@ -164,11 +164,11 @@ export async function partidas(j) {
   await p.waitForTimeout(500);
   const s1 = await saves(p);
   const r1 = s1?.rows.find((r) => r.id === "1");
-  j.check("Historia lista la partida: santuario, día, vehículo y sitio, cuándo se guardó, «La más reciente» y «Continuar»", !!r1 && /Partida 1 · Santuario Espacio/.test(r1.text) && /Día \d+ · Starship · Cubierta/.test(r1.text) && /Guardada el/.test(r1.text) && /La más reciente/.test(r1.text) && /Continuar/.test(r1.text), r1?.text);
+  j.check("Historia lista la partida: santuario, día, vehículo y sitio, cuándo se guardó, «La más reciente» y «Continuar»", !!r1 && /Partida 1 · Santuario Espacio/.test(r1.text) && /Día \d+ · Starship · Cubierta/.test(r1.text) && /Hace |Ahora mismo/.test(r1.text) && /La más reciente/.test(r1.text) && /Continuar/.test(r1.text), r1?.text);
   j.check("cada partida tiene «Continuar» y «Borrar» de 44 px", !!r1 && r1.buttons.length === 2 && r1.buttons.every((b) => b.w >= 44 && b.h >= 44 && !b.off), JSON.stringify(r1?.buttons));
   const bad = s1?.rows.find((r) => r.id === "3");
   j.check("la ranura dañada sale con ⊘ y por qué, solo con «Borrar», y no rompe nada", !!bad && /^Partida 3/.test(bad.text) && /⊘ \S/.test(bad.text) && bad.buttons.length === 1 && bad.buttons[0].label === "Borrar", bad?.text);
-  j.check("con la 3 ocupada, «Crear partida» usaría la 2 (no pisa ninguna)", /ranura 2/.test(s1?.freshHelp ?? ""), s1?.freshHelp);
+  j.check("con la 3 ocupada, «Nueva Aventura» usaría la 2 (no pisa ninguna)", /ranura 2/.test(s1?.freshHelp ?? ""), s1?.freshHelp);
   await capture(j, "lista", "Partidas guardadas");
 
   // 5. Delete: asked inside the page, never with the browser's dialog; «Cancelar» keeps it.

@@ -61,7 +61,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     meaning: "Ajustes",
     usedIn: [
       { where: "Ventanas de mapa: ajustes", file: "src/ui/map-window.ts" },
-      { where: "Portada principal: engranaje de los ajustes", file: "src/ui/portada.ts" },
+      { where: "Marco de los menús: engranaje de los ajustes", file: "src/ui/marco.ts" },
       { where: "Menú en árbol: botón raíz", file: "src/ui/root-menu.ts" },
       { where: "Lista de tareas: ajustes", file: "src/ui/task-board.ts" },
     ],
@@ -72,6 +72,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     usedIn: [
       { where: "Elegir reto: cerrar", file: "src/ui/reto-picker.ts" },
       { where: "Menú en árbol: cerrar", file: "src/ui/root-menu.ts" },
+      { where: "Marco de los menús: cerrar los ajustes", file: "src/ui/marco.ts" },
     ],
   },
   areas: {

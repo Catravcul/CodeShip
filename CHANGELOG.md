@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Los menús, con los diseños de Berón**: El Mundo, Simulación, Historia, Guerras y los tres catálogos comparten marco, letra y colores, con diseño de móvil y de escritorio; Guerras dibuja la isla de los santuarios elegidos y los catálogos tienen ficha, buscador y miniaturas. Las ilustraciones son recortes provisionales (`docs/design/portada.md`).
 - **Kushal, Nevaeh y Doménica, cuarta ronda**: los tres tienen ya las proporciones de su lámina (hombros, cintura, piernas y cabeza más estrechos; Nevaeh, cintura alta y fajín en diagonal), Kushal brazos normales, y los perfiles siguen el dibujo (frente, nariz, labios y mentón). Nevaeh, con los ojos grandes de su lámina y sonrisa cerrada. Los uniformes se estrechan a su talle (`docs/design/catalogo-personajes.md`).
 - **Kushal, Nevaeh y Doménica, tercera ronda**: Nevaeh sonríe con la boca abierta, como en su lámina; Kushal, con el cuello y el pantalón más estrechos, la bufanda recogida y la cadena a la espalda; la falda de Doménica se abre sobre el muslo izquierdo (`docs/design/catalogo-personajes.md`).
 - **Kushal, Nevaeh y Doménica, segunda ronda**: caras más cerca del dibujo y sonrisa de Nevaeh, su fajín en una sola tela que vuela; brazos, cuello y emblema de Kushal; telas en pico, colgantes y hombro abierto de Doménica (`docs/design/catalogo-personajes.md`).

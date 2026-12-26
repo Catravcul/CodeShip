@@ -99,8 +99,25 @@ export async function inicio(j) {
   j.check("al cargar sale la portada principal, antes de la partida y sin menú árbol", !!c0 && !c0.game && !c0.menu, JSON.stringify(c0 && { game: c0.game, menu: c0.menu }));
   if (!c0) return;
   const modos = c0.entradas.filter((e) => ["simulacion", "historia", "guerras"].includes(e.ir));
-  j.check("la portada lleva a Simulación, Historia y Guerras, y a los catálogos, con entradas de 44 px", modos.length === 3 && c0.entradas.length >= 6 && c0.entradas.every((e) => e.w >= 44 && e.h >= 44), JSON.stringify(c0.entradas));
+  j.check("la portada lleva a Simulación, Historia y Guerras, y a los catálogos, con entradas de 44 px", modos.length === 3 && c0.entradas.some((e) => e.ir === "?morfologia") && c0.entradas.every((e) => e.w >= 44 && e.h >= 44), JSON.stringify(c0.entradas));
   await capture(j, "portada", "La portada principal");
+
+  // 1b. The phone's bar goes from page to page, and the arrow comes back.
+  await j.tap('.portada .mc-barra [data-nav="guerras"]', "Barra: Guerras");
+  await p.waitForSelector(".guerras:not(.hidden) .gr-mapa canvas", { timeout: 15000 });
+  await j.tap(".guerras .gr-hueco", "Añadir jugador");
+  const g = await p.evaluate(() => ({ n: document.querySelectorAll(".guerras .gr-bando").length, crear: document.querySelector(".guerras [data-crear]").disabled }));
+  j.check("la barra de abajo abre Guerras; «Añadir jugador» deja tres y la partida se puede crear", g.n === 3 && !g.crear, JSON.stringify(g));
+  await capture(j, "guerras", "Guerras");
+  await j.tap(".guerras [data-volver]", "Volver");
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 15000 });
+  await j.tap('.portada [data-elige="agua"]', "Filtrar por agua");
+  await j.tap(".portada [data-explorar]", "Explorar el mundo");
+  await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 15000 });
+  const agua = await start(p);
+  j.check("«Explorar el mundo» abre el mapa en el elemento elegido", agua?.elemento === "agua", agua?.elemento);
+  await j.setup("se recarga, para empezar en el elemento de la partida nueva", () => (history.replaceState(null, "", location.pathname + location.search), location.reload()));
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 120000 });
 
   // 2. «Simulación»: the sanctuaries' page, its carousel and only the picked element's points.
   await j.tap('.portada .pt-entrada[data-ir="simulacion"]', "Simulación");

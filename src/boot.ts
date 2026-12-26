@@ -270,10 +270,13 @@ const alCambiarHash = () => mostrar(paginaDe(location.hash));
 window.addEventListener("popstate", alCambiarHash);
 window.addEventListener("hashchange", alCambiarHash);
 
-const portada = new Portada(document.body, (d) => ir(d));
-const start = new StartScreen(document.body, LEVELS, saves, jugar, () => ir("portada"));
-const historia = new Historia(document.body, LEVELS, saves, jugar, () => ir("portada"));
-const guerras = new Guerras(document.body, () => ir("portada"), (sala) => {
+const portada = new Portada(document.body, (d, elemento) => {
+  ir(d);
+  if (d === "simulacion" && elemento) start.verElemento(elemento);
+});
+const start = new StartScreen(document.body, LEVELS, saves, jugar, ir);
+const historia = new Historia(document.body, LEVELS, saves, jugar, ir);
+const guerras = new Guerras(document.body, ir, (sala) => {
   // Loaded only when a war starts; if she has left the page meanwhile, it does not. Back from it, to its page.
   void import("./guerra").then(
     ({ empezarGuerra }) => {

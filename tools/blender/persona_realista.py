@@ -4646,6 +4646,8 @@ def dress(body, P):
         parts += build_bag(body, [q for q in parts if q.name.startswith(("camiseta", "pantal"))][::-1], P)
     if P.get("necklace"):
         parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], P))
+    for nk in P.get("necklaces", []):                    # more strands: each one a necklace of its own
+        parts.append(build_necklace(body, [q for q in parts if q.name.startswith("camiseta")], dict(P, necklace=nk)))
     if P.get("charms"):
         parts += build_charms(co, W, P)
     if P.get("skirt"):
@@ -5832,7 +5834,7 @@ PERSONAS = {
                 dict(path=[(0.205, -0.010, 0.990), (0.246, -0.006, 0.720), (0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
                              dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
-                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
+                     necklaces=[dict(low=1.345, half=0.078, r=0.0048, pow=1.3, beads=(0x6e2430, 0x2a8a8a), pendant=None), dict(low=1.305, half=0.092, r=0.0048, pow=1.3, beads=(0xd8c8a8, 0x8a7440), pendant=None)], skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),
@@ -5871,7 +5873,7 @@ PERSONAS = {
                          ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0010, -0.0008), (0, -0.008, 0.0085)),
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
-    "nevaeh": dict(base="mujer", src="magnate2.jpg (lámina dibujada)", armX=0.23, robust=-0.012, discoSol=True, waistIn=0.15, hipsOut=0.11, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0x6a4530, eyes=0x4a2e1a, eyeTex=True, bracelets=[("Left", "aro", 0.060, 0xc9a23e), ("Right", "aro", 0.060, 0xc9a23e), ("Left", "banda", 0.030, 0xc9a23e), ("Left", "aro", 0.046, 0xc9a23e), ("Right", "banda", 0.030, 0xc9a23e), ("Right", "aro", 0.046, 0xc9a23e)], eyeScale=1.15, eyeBack=0.0004, lidsOver=True,
+    "nevaeh": dict(base="mujer", src="magnate2.jpg (lámina dibujada)", armX=0.23, robust=-0.012, discoSol=True, waistIn=0.18, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.035, armDrop=0.015, skin=0x6a4530, eyes=0x4a2e1a, eyeTex=True, bracelets=[("Left", "aro", 0.060, 0xc9a23e), ("Right", "aro", 0.060, 0xc9a23e), ("Left", "banda", 0.030, 0xc9a23e), ("Left", "aro", 0.046, 0xc9a23e), ("Right", "banda", 0.030, 0xc9a23e), ("Right", "aro", 0.046, 0xc9a23e)], eyeScale=1.15, eyeBack=0.0004, lidsOver=True,
                      lowerFace=0.0015, gazeUp=4.0, smile=0.38, teeth=(0.0001, 0.0001), teethHidden=True, teethLow=0.0010, openW=0.034, teethW=0.0330, mouthR=0.056, bagW=0.039, slitZ=1.5730, smileCurve=0.0085, lipW=0.024, lipUp=0.0072, lipLo=0.0100, teethColor=0xe4d9c0, irisDeg=33, eyeWhite=(0.78, 0.73, 0.68), charmOut=0.013,
                      browColor=0x0e0c12, browArch=0.45, browPeak=1.2, browY=0.0240, browInner=0.0, browThick=0.0036, browMid=True, browFade=0.010, browIn=0.0160, browOut=0.0650, browTail=0.0020, browNoise=0.12, browSoft=0.0018, browAlpha=0.86,
                      lashW=0.0030, lashOut=0.90, wing=0.017, eyeShadow=0.40, shadowColor=0x140c10, lashColor=0x0c0a0a, lipColor=0x5a1630, lipAlpha=0.95, crow=0.0, blush=0.06, blushR=0.026, rosy=0.10, blushColor=0xe07a7a, fold=0.15, foldOut=0.014, bodyDecimate=0,

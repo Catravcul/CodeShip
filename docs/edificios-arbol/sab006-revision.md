@@ -511,6 +511,14 @@ Avisos del revisor al fusionar la vuelta 26 de las salas (piden Blender):
 - Con la puerta de acero a su tamaño de lámina, lo que la flanquea ya no necesita correrse: solo se corre una cosa en
   conservación (junto a una puerta dorada, que sí crece con su arco).
 
+Avisos del revisor al fusionar la vuelta 27 de las salas (piden Blender):
+- `finas` guarda `dentro`, `r0` y `r1` de cada grupo fino para cada puerta antes de mover nada: un quiosco en la
+  ventana de dos puertas se corre para la primera y luego otra vez para la segunda con los datos viejos (puede acabar en
+  la pared o fuera del vano). Tras correr un grupo, saltar sus otras entradas o recalcularlas desde `cajas`/`m.v`.
+- `holgar` toma los vértices de las puertas de acero del `ACEROS` global que llena `cascara`; solo funciona porque
+  `construir` llama a las dos seguidas sobre la misma malla. Pasar los tramos de `cascara` a `holgar` (o guardarlos en
+  `m`) o comprobar que todos quedan por debajo de `nv0`.
+
 ## Salas, vuelta 28, y exterior, vuelta 34 (a medias: pausa del 26 de diciembre)
 
 Hecho y exportado (las once salas; paso de tres personas 87 % a 96 % y todas las puertas con paso; `tsc`,
@@ -529,6 +537,8 @@ Hecho en el script y **sin exportar ni comprobar**:
 
 Falta de esta vuelta:
 
+- Los dos avisos del revisor sobre la vuelta 27 (arriba: `finas` con datos viejos tras correr un grupo, y `ACEROS`
+  global), sin tocar todavía.
 - Ver en el juego las horquillas de los pilares (no se ha abierto el juego con estas salas).
 - Pintar las vistas de las salas (solo se pintaron dos alzados de prueba, el D de distribución y el del almacén) y actualizar la
   galería de comparaciones; la galería tiene las vistas de la vuelta 27.

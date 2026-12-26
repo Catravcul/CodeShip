@@ -917,3 +917,24 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [x] Dragón como la foto: fleco de carámbanos que cuelga siempre hacia abajo (alas, barbilla, cuello, pecho) y descanso sentado en su témpano con el cuello erguido y las alas alzadas (2026-12-18).
 - [ ] Registrar el dragón de hielo en `fauna/application/guardias.ts` (censo y emblema que juegue con él).
 - [ ] Decidir con Berón si los pisos de cristal pasan también al santuario 1 y al 3 (código ya compartido en `compartimentos/domain/pisos-cristal.ts`).
+
+## Personajes realistas en Blender: Kushal, Nevaeh y Doménica (pausa 2026-12-26)
+
+Bucle por secciones sin tope de vueltas, pedido por Berón: comparar cara, torso y piernas con la lámina de diseño, apuntar todas las diferencias y corregir. Publicadas las vueltas 1 a 49 en `integracion` (último commit de modelos: vuelta 49). La vuelta 50 no se hizo.
+
+- Constructor: `tools/blender/persona_realista.py` (entradas `"kushal"`, `"nevaeh"`, `"domenica"` en `PERSONAS`). Rama `personajes-blender`, igual que `integracion` en esta fecha.
+- Guiones de revisión: [`tools/blender/revision/`](../tools/blender/revision/README.md).
+- Historial de cada vuelta y de cada opción nueva: [catalogo-personajes.md](design/catalogo-personajes.md), apartado «Bucles por secciones sin tope».
+- Láminas de diseño: fuera del repo, en `Documents/Cold Sanctuary/hojas-personajes/ref/` del PC de Berón.
+- Modelos publicados: `public/modelos/personas/{kushal,nevaeh,domenica}.glb`.
+
+Diferencias que quedan, por lo que más se nota:
+
+- [ ] **Doménica**: los tres paños que cuelgan por delante son anchos, de colores vivos y con rectángulos crema; en la lámina son estrechos, granate y azul oscuro, con dibujos finos (probar `motif=True`, `w` menor y colores `0x6e2430` y `0x232a44`; era la vuelta 50).
+- [ ] **Doménica**: botas lisas; en la lámina van envueltas en tiras de tela con dibujo bajo el puño de piel. Probar vendas `fit=True` con `on=("zapatos",)` o el nombre de la malla de la bota.
+- [ ] **Doménica**: el poncho por delante cae como dos tiras; en la lámina cubre los hombros como una capa corta. Pendientes grandes de disco poco visibles. Marcas blancas pintadas en los brazos sin hacer.
+- [ ] **Nevaeh**: las colas del fajín son tiras rectas; en la lámina son tela drapeada que cae por la cadera izquierda y por detrás, con borlas grandes. Falta el adorno dorado en lo alto de la bota.
+- [ ] **Nevaeh**: bordes de la sisa del chaleco con picos por detrás. La cintura sigue menos marcada que en la lámina (`waistIn=0.18, hipsOut=0.14`; subir de poco en poco y mirar que la blusa no asome).
+- [ ] **Kushal**: línea fina de la melena junto a la sien (`hairShell`, tope `top - 0.004`). Dedos finos. Las zapatillas de caña alta quedan tapadas por el pantalón. El chaleco no tiene los bordes deshilachados de la lámina en el bajo.
+- [ ] **Los tres**: los modelos publicados no se han abierto en el visor del sitio; solo se han revisado en renders de Blender.
+

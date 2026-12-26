@@ -88,3 +88,20 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   SAB-006; `lengai` se conserva hasta que estén (lo lleva el hilo de la sabana).
 - **D-C9.** BIO-001 es el segundo núcleo (el Comandante del Agua) junto a la Matriz; el dragón sigue de guardián.
 - **D-C10.** Se mantiene la escala ×2 de la fauna y la flora de exterior; los edificios siguen a 1 unidad = 1 m.
+
+## 2026-12-26 04:44 — guardianes, insignias y maestros
+
+> «Sí cuentan como guardianes al nivel del dragón; […] los insignia se supone que son animales del hábitat que
+> representa el santuario, que han sido explotados por los humanos y merecen visibilidad y justicia […] el cerdo
+> insignia y maestros (animales de granja con forma humana) quedan para otro santuario […] los maestros deben ser
+> animales de la misma fauna del santuario que han obtenido la inteligencia humana y adquirido los poderes de
+> hechiceros con lo cual pueden adoptar la forma humana y debe haber uno por cada especie, debe ser parte de las reglas
+> de creación/existencia de santuarios».
+
+- **Guardianes:** el kraken, el Ichthyotitan y el Quetzalcoatlus cuentan como guardianes al nivel del dragón.
+- **Insignias:** animales del hábitat del santuario, explotados por los humanos, que merecen visibilidad y justicia.
+- **Maestros:** animales de la fauna del propio santuario que han obtenido inteligencia humana y poderes de hechicero, y
+  por eso pueden tomar forma humana; **uno por cada especie**.
+- El cerdo y los maestros de granja quedan guardados para otro santuario donde encaje esa fauna.
+- Es regla de creación de santuarios: cada escenario declara lo suyo en `src/modules/levels/data/ley-santuarios.ts`
+  y `npx tsx tools/canon/ley-santuarios.ts` dice lo que le falta (la prueba solo falla si algo que ya tenía se pierde).

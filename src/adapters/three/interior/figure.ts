@@ -61,6 +61,9 @@ const JUMP_POSES = {
 /** Shapes of the yoga data `pose` keys (approximate, like Cold Sanctuary's cube rig). */
 export const POSES: Record<string, PoseAngles> = {
   stand: STAND,
+  // A final boss in peace: planted, the open hands a little away from the body (her sheet; his, closer).
+  serena: P({ rootY: 0.935, shoulderX: [0.04, 0.04], shoulderZ: [0.34, -0.34], elbow: [-0.24, -0.24], hipZ: [0.17, -0.17] }),
+  firme: P({ rootY: 0.943, shoulderX: [0.04, 0.04], shoulderZ: [0.2, -0.2], elbow: [-0.2, -0.2], hipZ: [0.11, -0.11] }),
   // A final boss in the freed form: wide on the feet, the clawed hands away from the body (his sheets).
   imponente: P({ rootY: 0.93, torso: 0.05, headX: -0.03, shoulderX: [0.1, 0.1], shoulderZ: [0.43, -0.43], elbow: [-0.4, -0.4], hipZ: [0.19, -0.19] }),
   // The same, stooping forward with the head low (the man's sheet).

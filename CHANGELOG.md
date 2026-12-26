@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Los jefes de la Sabana, otra vuelta contra sus láminas**: cabezas más pequeñas, pelo más abundante y con más oro, plantados con las piernas abiertas y las manos sueltas en paz; liberados, los bordes de la corteza brillan más (`docs/design/jefes-finales.md`).
 - **Las formas liberadas de la Sabana, más cerca de sus láminas**: ella con melena de raíces que se abre por toda la espalda, ramas en los hombros, manos grandes de dedos abiertos, corpiño liso con filos dorados y cinturón en V; él encorvado con la cabeza adelante, pico corto y claro, hojas en su hombro derecho y la cola encendida por dentro (`docs/design/jefes-finales.md`).
 - **La Wendigo, la otra jefa final del Polo, tiene su forma humana**, hecha desde su lámina: piel oscura pintada con luz pálida, melena hasta la cadera, corona de astas, huesos, plumas y pieles; está en el catálogo de personas y anda como cualquiera. Sigue en bucle contra la lámina; su forma liberada viene después (`docs/design/catalogo-personajes.md`).
 - **La Sabana tiene sus dos jefes finales**, una mujer y un hombre, hechos desde las láminas de Berón y con los seis espíritus animales alrededor: en paz son humanos (1,92 m) y se liberan (3,20 m) si un animal amenaza a Doménica junto a ellos o si se les pide con «Liberar». Regla nueva: cada santuario tiene dos jefes finales, un hombre y una mujer (`docs/design/jefes-finales.md`).

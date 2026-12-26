@@ -26,6 +26,9 @@ const h01 = (a: number, b: number): number => {
   return s - Math.floor(s);
 };
 
+/** One that threatened her goes on being a threat while it is this near her, m (a lion's comes at some 40). */
+const AMENAZA_M = 55;
+
 interface Animal {
   /** `<kind>:0:<member>`, or `<kind>:padre:<k>` for the father away and his group. */
   readonly id: string;
@@ -78,10 +81,11 @@ export class FaunaSabana {
   private verT = VER_S;
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
-  /** Whether some animal is threatening her or coming at her now. */
+  /** The grown ones that have threatened her or come at her, while they are still near her. */
+  private readonly amenazan = new Set<Animal>();
+  /** Whether some animal threatens her: also while someone guards her (`observa`) and it is still there. */
   get amenaza(): boolean {
-    for (const a of this.ultimas.values()) if (a.fase === "amenaza" || a.fase === "carga" || a.fase === "ataca") return true;
-    return false;
+    return this.amenazan.size > 0;
   }
   private t = 0;
   private cuenta = 0;
@@ -250,6 +254,7 @@ export class FaunaSabana {
       this.verT = 0;
       this.ver(ella);
     }
+    for (const a of this.amenazan) if (!this.animales.includes(a) || Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > AMENAZA_M) this.amenazan.delete(a);
     if (observa) {
       if (this.ultimas.size || this.aviso) {
         this.tratos.calma();
@@ -271,6 +276,11 @@ export class FaunaSabana {
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
       this.ultimas = r.acciones;
+      this.amenazan.clear();
+      this.animales.forEach((a) => {
+        const fase = this.ultimas.get(a.n)?.fase;
+        if (fase === "amenaza" || fase === "carga" || fase === "ataca") this.amenazan.add(a);
+      });
       for (const g of r.golpes) this.o.golpe?.(g);
       if (r.mensajes.length) this.o.say(r.mensajes[r.mensajes.length - 1]!, 5);
       this.aviso = r.aviso;

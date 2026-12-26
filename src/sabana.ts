@@ -343,12 +343,31 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   });
   scene.add(maestros.root);
 
-  // --- Its two final bosses, a woman and a man (jefes-escena.ts), on either side of the way north from where she
-  // arrives, facing her. ---
+  // --- Its two final bosses, a woman and a man (jefes-escena.ts), side by side on the way from where she arrives to the
+  // lions' kopje and facing her, out of the lions' reach but near enough to guard her
+  // from them. ---
+  const leones = habitatDe("leon")!;
+  const haciaElla = Math.atan2(LLEGADA.x - leones.x, LLEGADA.z - leones.z);
+  const libreJefe = (x: number, z: number): boolean => enMapa(x, z) && aguaEn(x, z) === undefined && pendienteEn(H, x, z) < 0.3 && troncoEn(arb, x, z) < 0 && sobre(x, z) === undefined;
+  /** The two places, at `giro` from that way and `lejos` from the lions' home. */
+  const puestos = (giro: number, lejos: number) => {
+    const yaw = haciaElla + giro;
+    return [-5, 5].map((lado) => ({ x: leones.x + Math.sin(yaw) * lejos + Math.cos(yaw) * lado, z: leones.z + Math.cos(yaw) * lejos - Math.sin(yaw) * lado, yaw }));
+  };
+  /** No trunk in the 9 m before that place, 2 m to each side: one standing there is seen whole. */
+  const despejado = (p: { x: number; z: number; yaw: number }): boolean => {
+    for (let d = 1; d <= 9; d += 0.5)
+      for (let l = -2; l <= 2; l += 0.5) if (troncoEn(arb, p.x + Math.sin(p.yaw) * d + Math.cos(p.yaw) * l, p.z + Math.cos(p.yaw) * d - Math.sin(p.yaw) * l) >= 0) return false;
+    return true;
+  };
+  // The first place where both have firm ground, open to the sides too, so that they are always together.
+  const ambos = [0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5, 0.75, -0.75, 1, -1]
+    .flatMap((giro) => [120, 127, 134].map((lejos) => puestos(giro, lejos)))
+    .find((ps) => ps.every((p) => despejado(p) && [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].every(([dx, dz]) => libreJefe(p.x + dx!, p.z + dz!)))) ?? puestos(0, 120);
   const jefes = new JefesEscena({
     jefes: jefesDe("sabana"),
-    sitio: (i) => ({ x: LLEGADA.x + (i % 2 ? 5 : -5), z: LLEGADA.z - 24, yaw: i % 2 ? -0.2 : 0.2 }),
-    libre: (x, z) => enMapa(x, z) && aguaEn(x, z) === undefined && pendienteEn(H, x, z) < 0.3 && troncoEn(arb, x, z) < 0 && sobre(x, z) === undefined,
+    sitio: (i) => ambos[i % 2]!,
+    libre: libreJefe,
     suelo,
     say: (tx, s) => o.say(tx, s),
   });

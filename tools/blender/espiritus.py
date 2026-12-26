@@ -205,7 +205,7 @@ def a_lo_largo(P, F, cabeza):
     return d
 
 
-def hacer(nombre, salida, h=.0085, caras=14000):
+def hacer(nombre, salida, h=.0085, caras=6000):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     forma, ojos, lineas, escala = ANIMALES[nombre]()
     m = R.material("luz", 0xffffff, .6)
@@ -216,7 +216,7 @@ def hacer(nombre, salida, h=.0085, caras=14000):
     b = bmesh.new()                                                  # and no long edge over the flat parts: the lines are drawn by the points
     b.from_mesh(o.data)
     for _ in range(3):
-        bmesh.ops.subdivide_edges(b, edges=[e for e in b.edges if e.calc_length() > .040], cuts=1)
+        bmesh.ops.subdivide_edges(b, edges=[e for e in b.edges if e.calc_length() > .070], cuts=1)
         bmesh.ops.triangulate(b, faces=[q for q in b.faces if len(q.verts) > 3])
     b.to_mesh(o.data)
     b.free()

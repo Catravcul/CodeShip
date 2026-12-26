@@ -13,10 +13,14 @@ import type { SerEnEscena } from "./grimorio-jugadora";
  * ella anda cerca, y su forma liberada, solo cuando hace falta.
  */
 const ALTURA_FIGURA_M = 1.78;
-const VER_M = 160;
+const VER_M = 120;
 const VER_S = 0.4;
+/** From how far their spirits are drawn, m. */
+const LUZ_M = 45;
+/** From how near their freed form is fetched, to be ready when it is needed, m. */
+const PREPARA_M = 70;
 /** Within this of one of them, he or she guards her, m. */
-export const GUARDA_M = 60;
+export const GUARDA_M = 90;
 /** How long the freed form stays when she asks for it, s. */
 export const PEDIDA_S = 20;
 const ALCANCE_M = 5;
@@ -116,14 +120,16 @@ export class JefesEscena {
       const v = q.vista;
       if (!v) continue;
       v.root.visible = q.cerca;
-      q.pedida = Math.max(0, q.pedida - dt);
       if (!q.cerca) continue;
       const giro = d < 3 * ALCANCE_M ? Math.atan2(ella.x - q.p.x, ella.z - q.p.z) : q.p.yaw;
       const falta = Math.atan2(Math.sin(giro - v.root.rotation.y), Math.cos(giro - v.root.rotation.y));
       v.root.rotation.y += falta * Math.min(1, 2.5 * dt);
       respirar(q.humana!, "stand", this.t, dt);
       if (q.liberada) respirar(q.liberada, "imponente", this.t * 0.7, dt);
-      v.frame(dt, !!q.lista && (q.pedida > 0 || (amenaza && d < GUARDA_M)));
+      if (q.lista && d < PREPARA_M) v.pedir();
+      // (what she asked for counts from when it can be seen)
+      if (v.liberable) q.pedida = Math.max(0, q.pedida - dt);
+      v.frame(dt, !!q.lista && (q.pedida > 0 || (amenaza && d < GUARDA_M)), Math.min(1, Math.max(0, (LUZ_M - d) / 10)));
     }
   }
 
@@ -134,7 +140,7 @@ export class JefesEscena {
 
   /** What the orange button offers by one of them. */
   aqui(ella: { readonly x: number; readonly z: number }): AlAlcance | undefined {
-    const q = this.todos.find((w) => w.lista && w.cerca && Math.hypot(w.p.x - ella.x, w.p.z - ella.z) < ALCANCE_M);
+    const q = this.todos.find((w) => w.vista?.liberable && w.cerca && Math.hypot(w.p.x - ella.x, w.p.z - ella.z) < ALCANCE_M);
     if (!q?.vista) return undefined;
     if (q.pedida > 0) return { label: `${q.j.nombre}: volver a la calma`, word: "Calmar", run: () => void (q.pedida = 0) };
     if (q.vista.mezcla > 0) return undefined;

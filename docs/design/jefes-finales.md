@@ -18,11 +18,13 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
   un poco: a contraluz se les ve la cara.
 - **Espíritus** (`jefes/domain/espiritus.ts`, `adapters/three/espiritus.ts`, modelos de `tools/blender/espiritus.py`): elefante, jirafa,
   león, rinoceronte, guepardo y chacal, los mismos para los dos de la Sabana. Nunca pasan por delante de la cara.
-- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 160 m; la forma liberada, solo al hacer falta.
+- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
+  (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
 ## Cuándo es «necesario» (*elección nuestra*)
 
-1. Un animal amenaza a Doménica a menos de 60 m de uno de ellos: se libera y, mientras la guarda, los animales la dejan.
+1. Un animal amenaza a Doménica a menos de 90 m de uno de ellos: se libera y, mientras el animal siga cerca, la
+   guarda y la dejan. En la Sabana están a unos 120 m del hogar de los leones, fuera de su alcance, para que pase de verdad.
 2. Ella se lo pide con el botón naranja («Liberar», 20 s; «Calmar» lo termina antes).
 
 ## Los modelos de la Sabana

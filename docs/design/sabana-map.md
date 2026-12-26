@@ -314,8 +314,8 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
   encima de las montañas de fuera.
 - **Insignia** (*propuesta nuestra*): el pangolín, el mamífero salvaje más traficado del mundo, junto a la cabeza del dragón
   (`adapters/three/insignia-vuelo.ts`, pareja en `fauna/application/guardias.ts`); la cría siguiente, en su esfera al norte.
-- **Jefes finales** (`src/jefes-escena.ts`, [jefes-finales.md](jefes-finales.md)): la mujer y el hombre, a los lados del camino al
-  norte del punto de llegada; en paz, humanos; ante una amenaza o si se les pide, liberados.
+- **Jefes finales** (`src/jefes-escena.ts`, [jefes-finales.md](jefes-finales.md)): la mujer y el hombre, juntos entre la
+  llegada y el kopje de los leones, a unos 120 m de su hogar; en paz, humanos; ante una amenaza o si se les pide, liberados.
 
 ## Barrera
 

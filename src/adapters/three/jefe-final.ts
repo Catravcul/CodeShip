@@ -81,6 +81,8 @@ function arder(o: THREE.Object3D, q: Quema, sale: boolean): THREE.Material[] {
   return [...hechos.values()];
 }
 
+const REINTENTO_S = 6;
+
 export class JefeFinalVista {
   readonly root = new THREE.Group();
   private readonly humana = new THREE.Group();
@@ -88,7 +90,9 @@ export class JefeFinalVista {
   private readonly espiritus: Readonly<Record<FormaJefe, EspiritusJefe>>;
   private readonly q: Quema;
   private e: EstadoForma = EN_PAZ;
-  private pedida: "no" | "viene" | "aqui" | "falla" = "no";
+  private pedida: "no" | "viene" | "aqui" = "no";
+  /** After a failed download, how long until it is asked for again, s. */
+  private espera = 0;
   private propios: THREE.Material[] = [];
   private ido = false;
 
@@ -120,8 +124,14 @@ export class JefeFinalVista {
     return altoEn(this.e, this.jefe.alto);
   }
 
-  private pedir(): void {
-    if (this.pedida !== "no") return;
+  /** Whether its freed form is here: until then it cannot change. */
+  get liberable(): boolean {
+    return this.pedida === "aqui";
+  }
+
+  /** Fetches its freed form, if it is not here yet (so that it is ready when it is needed). */
+  pedir(): void {
+    if (this.pedida !== "no" || this.espera > 0) return;
     this.pedida = "viene";
     this.cuerpos.liberada().then(
       (o) => {
@@ -130,12 +140,19 @@ export class JefeFinalVista {
         this.propios.push(...arder(o, this.q, false));
         this.pedida = "aqui";
       },
-      () => (this.pedida = "falla"),
+      () => {
+        this.pedida = "no";
+        this.espera = REINTENTO_S;
+      },
     );
   }
 
-  /** `necesita`: whether its freed form is needed now (the scene says so: its sanctuary is under attack). */
-  frame(dt: number, necesita: boolean): void {
+  /**
+   * `necesita`: whether its freed form is needed now (the scene says so: its sanctuary is under attack). `luz`: how much of
+   * its spirits is seen, 0 … 1 (from afar, none: they are not drawn).
+   */
+  frame(dt: number, necesita: boolean, luz = 1): void {
+    this.espera = Math.max(0, this.espera - dt);
     if (necesita) this.pedir();
     this.e = pasoForma(this.e, dt, necesita && this.pedida === "aqui");
     const k = suave(this.e.mezcla);
@@ -148,8 +165,8 @@ export class JefeFinalVista {
     this.q.uAlto.value = alto;
     this.q.uBase.value = this.root.getWorldPosition(V).y;
     // The spirits thicken in the middle of the change; the freed form's are more of each animal.
-    this.espiritus.humana.fuerza = Math.max(0, 1 - 1.6 * k);
-    this.espiritus.liberada.fuerza = Math.max(0, 1.6 * k - 0.6) * (1 + 0.6 * Math.sin(Math.PI * k));
+    this.espiritus.humana.fuerza = luz * Math.max(0, 1 - 1.6 * k);
+    this.espiritus.liberada.fuerza = luz * Math.max(0, 1.6 * k - 0.6) * (1 + 0.6 * Math.sin(Math.PI * k));
     this.espiritus.humana.frame(dt);
     this.espiritus.liberada.frame(dt);
   }

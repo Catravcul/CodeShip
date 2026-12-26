@@ -61,6 +61,8 @@ export const JEFES: readonly JefeFinal[] = [
     espiritus: { humana: ["lobo", "oso-polar", "reno", "cuervo"], liberada: ["lobo", "oso-polar", "reno", "cuervo"] },
     luz: { borde: 0x9fd0ff, dentro: 0x2f6fd8 },
     figuras: { humana: "Wendigo mujer", liberada: "Wendigo mujer libre" },
+    // (her sheet: planted with the feet apart in both; freed, the clawed hands well away from the body)
+    poses: { humana: "firme", liberada: "imponente" },
     fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo; las alturas, estimadas)",
   },
   // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)

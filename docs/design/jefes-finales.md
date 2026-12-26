@@ -30,6 +30,7 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
 ## En el Polo
 
 - **La Wendigo** está de pie en el centro de la ronda del Wendigo, mirando a donde llega Doménica (`JefesEscena` en `src/polo.ts`).
+  Plantada con los pies separados, como en su lámina (`poses`: `firme` en paz, `imponente` liberada).
   Hoy solo se libera si se lo piden con el botón naranja: la fauna del Polo aún no avisa de una amenaza (pendiente).
 - **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`): de hombre mientras anda, liberado mientras vuela con el grimorio
   (`formaGuardianPolo`): se libera al despegar y vuelve a hombre en cuanto se posa, sin los 8 s de calma de quien se libera

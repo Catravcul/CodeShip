@@ -727,8 +727,10 @@ tope. La lámina no está en el repo.
   modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
   la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).
+- **Vuelta 5:** ramitas del color de las astas (`Huesos.ramita`) enredadas en el pelo donde sale cada asta y por espinas
+  del cerco (antes, espinas gruesas y claras: una diadema), y huesecillos ensartados en las sartas junto a la cara.
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
-  ramitas y huesos enredados en el pelo junto a las astas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
+  trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
 
 ### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
 

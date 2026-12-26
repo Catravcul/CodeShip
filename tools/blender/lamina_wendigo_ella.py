@@ -626,7 +626,7 @@ def ella():
 
 HUESO_L = (0x08070a, 0x25262d, 0x70727e)                               # freed, her bones are old iron: dark, pale only at the edges
 ASTA_L = (0x050506, 0x1f2026, 0x62646f)
-CRANEO_L = (0x09080b, 0x33343d, 0x8b8e9c)                              # the skull, the palest thing on her
+CRANEO_L = (0x060608, 0x25262d, 0x82858f)                              # the skull, the palest thing on her
 GARRA_L = (0x050506, 0x26262c, 0x74767f)
 MANO_L = 1.42                                                          # how much greater her hands are, freed
 IDL = "wendigo-ella-libre"
@@ -644,7 +644,7 @@ def pintar_libre(x, y, z, over, L_):
     over(ss(.14, .02, z), 0x070608, .8)
 
 
-L.CARAS[IDL] = dict(L.CARAS[ID], skin=0x54484a, eyes=0xd6e8ff, lipColor=0x120e12, eyeShadow=.9, blush=0)
+L.CARAS[IDL] = dict(L.CARAS[ID], skin=0x463c42, eyes=0xd6e8ff, lipColor=0x120e12, eyeShadow=.9, blush=0)
 sys.modules["lamina_" + IDL] = types.SimpleNamespace(pintar=pintar_libre)
 
 
@@ -715,12 +715,23 @@ def mascara(P, Z, r):
                           E.barrido([(.084, -.076, 1.708), (.108, -.050, 1.736), (.124, -.026, 1.780)], [.010, .007, .0012], [.007, .005, .0012], (1, 0, 0)),
                           E.barrido([(.066, -.112, 1.646), (.080, -.104, 1.612), (.084, -.094, 1.574)], [.009, .007, .0012], [.006, .005, .0012], (1, 0, 0))))
     a = E.une(.008, hocico, arco, ceja, cresta, hoja, domo, puas, *dientes)
+    # Cracks down the brow and the muzzle, each a thin groove on the bone's face (her sheet's skull is old and split).
+    nn = np.array(n) / np.linalg.norm(n)
+    Lm, anch, grue = np.array(lomo), np.array([.058, .072, .062, .036, .024, .015]), np.array([.030, .040, .036, .030, .024, .015])
+    u = np.linspace(0, 1, len(Lm))
+
+    def sobre(t, fi):
+        """A point on the muzzle's face: t along it, fi round it from its ridge (rad)."""
+        c = np.array([np.interp(t, u, Lm[:, k]) for k in range(3)])
+        return c + np.array((1, 0, 0)) * np.interp(t, u, anch) * math.sin(fi) + nn * np.interp(t, u, grue) * math.cos(fi)
+    grietas = E.espejo(E.une(.001, *[E.barrido([sobre(t, f) for t, f in g], .0026) for g in (
+        ((.10, .35), (.22, .50), (.33, .42), (.46, .62)), ((.30, .95), (.42, .80), (.55, .95), (.70, .78)), ((.52, .30), (.64, .42), (.78, .30), (.92, .45)), ((.08, .85), (.16, 1.05), (.26, .95)))]))
     cuenca = E.espejo(E.elipsoide((.037, -.176, 1.688), (.023, .034, .027), E.eje((.25, -.85, .45), (1, 0, -.5))))   # (great slanted sockets that look ahead)
     nariz = E.une(.004, E.elipsoide((0, -.228, 1.538), (.0065, .020, .028)), E.espejo(E.elipsoide((.013, -.210, 1.592), (.0045, .012, .024))),
                   E.espejo(E.elipsoide((.036, -.150, 1.628), (.008, .030, .016), E.eje((.4, -.5, .8)))))
     dentro = E.elipsoide((0, -.036, 1.672), (.086, .114, .112))         # her own head, under it
     bajo = E.barrido([(0, -.150, 1.560), (0, -.150, 1.440)], .034, .050, (0, -1, 0))   # open underneath, over her mouth and chin
-    P.pon(W.talla(E.rugosa(E.une(.004, E.resta(.004, a, cuenca, nariz, dentro, bajo), quijada, *abajo), .0012, 90, 3, (0, 1, .2)), .0026, 6000, CRANEO_L, (0, .3, 1), 110, 3, .75, .02), w)
+    P.pon(W.talla(E.rugosa(E.une(.004, E.resta(.004, E.resta(.0012, a, grietas), cuenca, nariz, dentro, bajo), quijada, *abajo), .0012, 90, 3, (0, 1, .2)), .0026, 6000, CRANEO_L, (0, .3, 1), 110, 3, .75, .02), w)
 
 
 def astas_libre(r):
@@ -745,8 +756,9 @@ def astas_libre(r):
                 e *= l * .38 / np.linalg.norm(e)
                 P.append(E.barrido([a, a + e * .55 + (0, 0, .012), a + e + (0, 0, .045)], [g0 * .62, g0 * .45, .0011]))
         return P
-    viga = [(.060, -.056, 1.752), (.140, -.048, 1.748), (.240, -.040, 1.756), (.340, -.034, 1.800), (.430, -.030, 1.880), (.492, -.030, 1.985)]
-    P = rama(viga, [.0165, .0155, .0140, .0120, .0090, .0014], (.14, .26, .38, .50, .62, .74, .86), .20)
+    # (the beam goes far out before it turns up: her sheet's antlers span more than twice her shoulders)
+    viga = [(.060, -.056, 1.752), (.160, -.048, 1.768), (.290, -.040, 1.805), (.420, -.034, 1.865), (.540, -.030, 1.935), (.615, -.030, 2.010)]
+    P = rama(viga, [.0180, .0170, .0150, .0125, .0092, .0014], (.12, .23, .34, .45, .56, .67, .78, .89), .21)
     P += rama([(.046, -.050, 1.775), (.090, -.060, 1.850), (.150, -.052, 1.930), (.176, -.040, 2.020)], [.0125, .0110, .0085, .0013], (.35, .60, .82), .12)
     P += rama([(.060, -.060, 1.750), (.110, -.130, 1.752), (.150, -.185, 1.790), (.156, -.200, 1.860)], [.0110, .0095, .0070, .0012], (.6,), .06)   # the brow tine
     P += rama([(.130, -.046, 1.748), (.200, .010, 1.730), (.270, .045, 1.745), (.320, .055, 1.800)], [.0100, .0090, .0065, .0012], (.5, .8), .08)   # one behind

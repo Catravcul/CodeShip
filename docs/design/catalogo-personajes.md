@@ -682,18 +682,25 @@ está en el repo.
   pieza por hueso (`cabeza`, `mandibula`, `cuello`, `torso`, `pelvis`, `brazo`, `antebrazo`, `mano`, `dedo`, `una`, `muslo`,
   `pierna`, `pie`, `cola0`…`cola2`, `cola-punta`), cada una en el espacio de su hueso y con las medidas del código; lo que
   brilla en azul va en `<hueso>_brillo`. El juego las cuelga de cada hueso (`vestir`) y refleja las de un lado.
-- **Medidas:** 141.000 triángulos dibujados (las piezas repetidas se comparten) y 2,0 MB. De pie mide 3,70 de las
+- **Medidas:** 142.000 triángulos dibujados (las piezas repetidas se comparten) y 2,0 MB. De pie mide 3,70 de las
   unidades del código (`ALTO_ESCULPIDO` en `wendigo.ts`: si cambian las astas o la postura, se vuelve a medir sobre el
   `.blend`), que el juego lleva a sus 4,6 de siempre; a escala de héroe, 3,50 m con las astas.
 - **Las astas** son una lira, como en la vista de frente de su lámina: suben entre un sexto y un quinto de su altura
   sobre el cráneo y abren como sus hombros (antes eran un cuarto de él, y el cuerpo quedaba pequeño dentro de los 3,50 m).
-- **Brazos y piernas** llevan filas de placas pequeñas de hueso, una fila sobre la siguiente, por fuera, delante y
+- **Brazos y piernas** llevan filas de placas de hueso, una fila sobre la siguiente, por fuera, delante y
   detrás (`escamas`); por dentro se ve el tendón negro.
-- **La cola** baja hacia atrás hasta cerca del suelo y riza la punta (`COLA` en `wendigo.ts`, la misma en el script).
+- **La cola** sale hacia atrás, se arquea hasta correr cerca del suelo y riza la punta hacia arriba, como en su
+  vista de perfil (`COLA` en `wendigo.ts`, la misma en el script). Sus números salen de las cuentas de la zancada: con
+  el vaivén de la cola queda a 0,15 o más de la espinilla que va atrás y a 0,3 del suelo; colgando a plomo detrás de las
+  patas, como la dibuja la lámina, las atravesaba. Arrodillado (santuario 1), la raíz sube (`arrodillado`) porque el
+  cuerpo baja.
+- **Vuelta 7:** es más negro que hueso, como lo pinta la lámina: el hueso es gris (medido sobre ella) en vez de pardo,
+  las placas de los miembros (`ESCAMA`) y las manos son casi negras con la arista gris, y las garras (`GARRA`), oscuras,
+  más gruesas y curvas. Los miembros son más finos, con menos placas y más largas, y las hombreras acaban en punta.
 - **`WENDIGO_SOLO=cabeza,torso`** esculpe solo esas piezas, para mirar antes una parte.
 - **Postura:** el tronco va muy encorvado (`ENCORVA` en `wendigo.ts`, la misma en el script), casi a cuatro patas como en su lámina.
-- **Pendiente de las vueltas:** las placas, más largas y con arista como las dibuja la lámina; la cola desde más abajo;
-  runas azules en el tendón; el modelo ligero de las guerras.
+- **Pendiente de las vueltas:** de pie y erguido como en su vista de frente (en el juego siempre anda encorvado o
+  vuela); runas azules en el tendón; el modelo ligero de las guerras.
 
 ### La Wendigo, forma humana, desde su lámina (2026-12-26, en curso)
 
@@ -754,7 +761,7 @@ tope. La lámina no está en el repo.
 - **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
   y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
   (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 219.000 triángulos y 5,9 MB.
+- **Peso:** 218.000 triángulos y 5,9 MB.
 - **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
   sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
 - **Vuelta 4:** las hombreras son placas puntiagudas, una sobre otra, hacia arriba y hacia fuera, con pocas espinas
@@ -762,5 +769,8 @@ tope. La lámina no está en el repo.
   desde el pómulo y la ceja, y una hacia abajo en cada mejilla.
 - **Vuelta 5:** el cráneo tiene el hocico más ancho y las cuencas grandes, rasgadas y mirando al frente (antes, dos
   puntos a los lados); las espinillas llevan harapos y espinas (`piernas_libre`), como los antebrazos.
-- **Pendiente de las vueltas:** el cráneo con planos y grietas, más hueso claro en torso y brazos, los muslos más a la
-  vista por delante, la melena menos lisa por delante.
+- **Vuelta 6:** las astas salen lejos hacia los lados antes de subir (abren más del doble que sus hombros, como en la
+  lámina; antes subían casi rectas), el cráneo es más oscuro y lleva grietas (`grietas` en `mascara`) y la piel es más
+  oscura.
+- **Pendiente de las vueltas:** más hueso claro en torso y brazos, los muslos más a la vista por delante, la melena
+  menos lisa por delante, los brazos tan largos como los dibuja la lámina (el esqueleto del juego manda).

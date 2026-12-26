@@ -25,9 +25,11 @@ const tau = Math.PI * 2;
 const ENCORVA = 0.85;
 /** The pelvis over the ground, standing (the code's metres): its feet on it. */
 const PELVIS_Y = 2.0;
-/** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down, how many go on
- * straight and how much each of the last ones curls up. (tools/blender/wendigo_liberado.py stands it the same way.) */
-const COLA = { vertebras: 18, largo: 0.2, raiz: 0.8, rectas: 12, rizo: 0.24 } as const;
+/** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
+ * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
+ * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down
+ * 12 % of his height then). (tools/blender/wendigo_liberado.py stands it the same way.) */
+const COLA = { vertebras: 18, largo: 0.2, raiz: 1.0, rectas: 10, cae: -0.05, rizo: 0.3, arrodillado: 0.3 } as const;
 
 /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
 const ALTO_ESCULPIDO = 3.7;
@@ -543,8 +545,8 @@ export class Wendigo {
     });
     this.cola.forEach((c, i) => {
       // Down and back to near the ground, its end curled up (his sheet); flying, it trails behind.
-      if (i === 0) c.rotation.x = COLA.raiz + vuelo * 0.6;
-      else c.rotation.x = (i < COLA.rectas ? 0.02 : COLA.rizo * (1 - vuelo * 0.7)) + 0.05 * Math.sin(t * 0.8 - i * 0.5);
+      if (i === 0) c.rotation.x = COLA.raiz + vuelo * 0.6 + rec * COLA.arrodillado;
+      else c.rotation.x = (i < COLA.rectas ? COLA.cae : COLA.rizo * (1 - vuelo * 0.7)) + 0.05 * Math.sin(t * 0.8 - i * 0.5);
       c.rotation.z = Math.sin(t * (0.7 + vuelo * 0.8) - i * 0.45) * (0.08 + i * 0.012);
     });
   }

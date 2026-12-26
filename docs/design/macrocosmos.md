@@ -10,7 +10,7 @@
 
 > **Canon (2026-12-25).** El maestro de la Sabana V4.8 (§07, §09) y el del Universo V1.1 (§04) describen el RTS de otra
 > manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5
-> (C1, C2 y C3 ya decididas; C4 y C5 abiertas).
+> (todas decididas; ver [../canon/decisiones.md](../canon/decisiones.md)).
 > Lo de abajo sigue construido así hasta que Berón decida.
 > **Decidido 2026-12-25** ([../canon/decisiones.md](../canon/decisiones.md)): el combate cuerpo a cuerpo también es hechicería
 > (el hechicero modifica sus órganos, células y átomos); cada unidad mezcla la inclinación de **cuerpo** y la de
@@ -69,15 +69,21 @@ números: todo lo de abajo es nuestro.
 - **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
   61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
 
-## 4. Los cinco niveles de guerreros (Berón)
+## 4. Los cinco niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
-| Nivel | Quiénes | Edificio | Pide | Tope |
-|---|---|---|---|---|
-| 1 | La **fauna** del santuario en **forma humana** | Acogida de animales (ala de perros, ala de gatos) | grado 1 | población |
-| 2 | Los **maestros** | Escuela de maestros | grado 2 + avance 1 | población |
-| 3 | Los **emblemas** (nacen de su esfera, en forma animal) | Vivero de esferas | grado 3 + avance 2 | población |
-| 4 | El **guardián** (criatura dracónica o dinosaurio) y su **barrera** natural o artificial | Núcleo del guardián | grado 3 + avance 3 | 1 |
-| 5 | Los **héroes**: no gigantes, de apariencia compleja | Salón del grimorio (ahí descansan y vuelven) | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
+> «Los niveles de ejército van por el poder». El poder se mide en veces «el animal normal más poderoso que exista o haya
+> existido» (`poder` en `NIVELES`; es canon, no los números de la partida).
+
+| Nivel | Quiénes | Poder | Edificio | Pide | Tope |
+|---|---|---|---|---|---|
+| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Residencias | grado 1 | población |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Escuela de maestros | grado 2 + avance 1 | población |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Vivero de esferas | grado 3 + avance 2 | población |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Núcleo del guardián | grado 3 + avance 3 | 1 |
+| 5 | **Jefes finales** (antes «héroes»): como el Wendigo del santuario de hielo | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Salón del grimorio | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
+| — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
+
+La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros.
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
@@ -94,8 +100,8 @@ yoga (invocación): `PROFESIONES` y `COMBATE` en `data/ejercito.ts`, `inclinacio
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
 
-**Héroes**: el primero es **el Wendigo** (abajo). Los siguientes, por diseñar con Berón (uno por santuario, de
-apariencia compleja; subirán de nivel con experiencia del duelo amistoso).
+**Jefes finales**: el primero es **el Wendigo** (abajo), el del santuario de hielo. Uno por santuario, por diseñar con
+Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
 
 ## 5. Los edificios (la base: el edificio del santuario 8)
 
@@ -105,16 +111,16 @@ macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
 | Edificio | Papel | Da | Sala del edificio 8 |
 |---|---|---|---|
 | Edificio del santuario | principal | grados 1→2→3, población | el exterior |
-| Residencias | recurso | población (SAB-004) | residencia |
+| Residencias | tropa | población (SAB-004) y nivel 1 | residencia |
 | Campos de cosecha | recurso | alimentos y biomasa | campos para cosechar |
 | Huerto solar | recurso | energía | — |
 | Taller | recurso | materia técnica, reparaciones | — |
 | Gestión hídrica | recurso | agua (SAB-012) | — |
-| Acogida de animales | tropa | nivel 1 | acogida de perros y de gatos |
+| Acogida de animales | apoyo | cuida animales; los transformados pasan al nivel 2 | acogida de perros y de gatos |
 | Escuela de maestros | tropa | nivel 2 | — |
 | Vivero de esferas | tropa | nivel 3 | — |
 | Núcleo del guardián | defensa | nivel 4 | — |
-| Salón del grimorio | tropa | nivel 5 (héroes) | residencia (un aposento por residente) |
+| Salón del grimorio | tropa | nivel 5 (jefes finales) | residencia (un aposento por residente) |
 | Sala de avances | avance | conocimiento, avances 1→2→3 | — |
 | Hospital | apoyo | los rendidos descansan la mitad | hospital |
 | Gimnasio | apoyo | golpes de cuerpo más fuertes | gimnasio |

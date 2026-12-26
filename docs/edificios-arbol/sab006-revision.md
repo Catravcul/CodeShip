@@ -442,6 +442,15 @@ Comparados otra vez los alzados de distribución, almacén, conservación y la e
 Comprobado: el paso de tres personas no cambia (87 % a 96 % del suelo libre, todas las puertas con paso). Peso de las
 salas que cambian: escuela, preparación y procesamiento suben unos 35 KB cada una (las ramas curvas de sus puertas).
 
+Avisos del revisor al fusionar la vuelta 25 de las salas (piden Blender):
+- Junto a los saltos, el hueco de las piedras (`hueco < s * 0.5 + 2.0`) cuenta la media piedra sin los bultos de
+  `canto`, que la estiran hasta ~1,3 veces, y la lámina de agua se abre a 1,95 m al pie: una piedra de 6 m con dos
+  bultos a lo largo de la orilla puede volver a tapar parte de la cascada. Contar `s * 0.5 * 1.35` (o que `canto` diga
+  su bulto mayor) frente al ancho mayor del salto.
+- El travesaño bajo de las puertas doradas (`sab006_salas.py`, un tubo de 0,13 m de radio a 0,13 m de altura de punta a
+  punta) cruza también el umbral: se pasa por encima de una barra de oro de 26 cm que el plano no ve (está bajo la
+  rodilla). Ponerlo solo bajo cada hoja, o subirlo y adelgazarlo como parte del marco.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

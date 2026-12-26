@@ -463,7 +463,7 @@ def trousers(P):
     """Straight trousers that stack over the shoe. P: waist, hem, leg radii, folds."""
     r = P["legs"]                                                     # half widths: hip, thigh, knee, shin, hem
     w = P["waist"]
-    pelvis = [(0, 0.006, 0.815, 0.060, 0.050, 2.0), (0, 0.004, 0.845, 0.120, 0.090, 2.2), (0, 0.006, 0.90, r[0], 0.108, 2.3), (0, 0.004, 0.96, r[0] - 0.006, 0.106, 2.3), (0, 0.0, w, P.get("waistR", 0.140), 0.096, 2.2)]
+    pelvis = [(0, 0.006, 0.815, 0.060, 0.050, 2.0), (0, 0.004, 0.845, 0.120, 0.090, 2.2), (0, 0.006, 0.90, r[0], 0.108, 2.3), (0, 0.004, 0.96, r[0] - 0.004, 0.109, 2.3), (0, 0.0, w, P.get("waistR", 0.140), P.get("waistD", 0.096), 2.2)]
     legs = [[(s * 0.108, 0.026, P["hem"], r[4], r[4] * 1.12), (s * 0.107, 0.028, 0.16, r[4] * 0.98, r[4] * 1.10), (s * 0.104, 0.024, 0.30, r[3], r[3] * 1.10), (s * 0.101, 0.004, 0.46, r[2], r[2] * 1.12),
              (s * 0.097, -0.002, 0.64, r[1] * 0.97, r[1] * 1.14), (s * 0.090, 0.002, 0.80, r[1], r[1] * 1.17), (s * 0.080, 0.004, 0.90, r[1] * 0.9, r[1] * 1.08)] for s in (1, -1)]
     apart = lambda z: 0.24 * np.clip(0.85 - z, 0, None)              # joined with the legs apart: two surfaces up to the crotch
@@ -517,7 +517,7 @@ def stand_collar(P, mat):
             fr = 0.5 - 0.5 * c
             z0 = P["base"] - 0.036 * (0.5 + 0.5 * math.cos(a)) - 0.004
             zz = z0 + (P["height"] + 0.012 * (0.5 + 0.5 * math.cos(a))) * t
-            k = 1 + 0.52 * (1 - t) ** 3 + 0.03 * t
+            k = 1 + P.get("flare", 0.52) * (1 - t) ** 3 + 0.03 * t
             bulge = 0.0025 * math.sin(math.pi * t) + 0.0016 * math.sin(3 * a + 5 * t) * t
             vs.append((s * (P["rx"] * k + bulge), P["cy"] + c * (P["ry"] * k + bulge) - 0.012 * (1 - t) * (c < 0) * abs(c), zz))
     fs = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(rows - 1) for i in range(n)]

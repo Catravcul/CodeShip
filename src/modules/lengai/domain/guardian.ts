@@ -1,4 +1,4 @@
-import { baileDe, froude, planRonda, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { baileDe, froude, planRonda, type Obstaculo, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { LIMITE_LENGAI } from "@modules/protecciones/data/protecciones";
 import { ESCALA_DRAGON_SABANA, RONDA_DRAGON_SABANA, TALLA_DRAGON_SABANA, VUELO_DRAGON_SABANA } from "../data/dragon-sabana";
 
@@ -19,14 +19,15 @@ export function alturaMinimaAla(): number {
   return R.holguraSueloM + media * Math.sin(R.aleteoAmp - R.diedro + R.alabeoMax);
 }
 
-export function rondaDragonSabana(): RondaDragon {
+/** Su ronda alrededor de `tormenta` (su círculo por fuera), volando por encima de lo más alto que hay debajo (`techo`, m). */
+export function rondaDragonSabana(tormenta: Obstaculo = OBSTACULO_TORMENTA, techo = 0): RondaDragon {
   const R = RONDA_DRAGON_SABANA;
   const T = TALLA_DRAGON_SABANA;
   const F = froude(ESCALA_DRAGON_SABANA);
   return planRonda({
-    centro: { x: OBSTACULO_TORMENTA.x, z: OBSTACULO_TORMENTA.z },
-    obstaculos: [OBSTACULO_TORMENTA],
-    techo: 0,
+    centro: { x: tormenta.x, z: tormenta.z },
+    obstaculos: [tormenta],
+    techo,
     sobreTecho: alturaMinimaAla(),
     subeDescanso: R.subeDescanso,
     margen: R.margen,

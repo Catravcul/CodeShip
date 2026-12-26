@@ -13,7 +13,17 @@ import { HABITATS, enClaro, habitatDe, juntoAFauna, sigueQuieta } from "@modules
 import { nombreFauna } from "@modules/sabana/data/fauna";
 import { Seguimiento } from "@modules/tasks/application/seguir";
 import { FaunaSabana } from "./sabana-fauna";
-import { camaraEnSala, llegadaPor, pasoEn, pasosDe, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { PersonasSabana } from "./sabana-personas";
+import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
+import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
+import { EDIFICIOS_JORNADA, PISOS_EDIFICIOS, enSalaDe } from "@modules/sabana/domain/pisos-edificios";
+import { ESFERA_PANGOLIN, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN } from "@modules/sabana/application/personajes";
+import { PAREJAS, enLaEstela } from "@modules/fauna/application/guardias";
+import { posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
+import { DragonSabana } from "./adapters/three/dragon-sabana";
+import { InsigniaVuelo } from "./adapters/three/insignia-vuelo";
+import { camaraEnSala, dentroDeSala, llegadaPor, pasoEn, pasosDe, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { solReal } from "@modules/polo/domain/sol";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { LIMITE_SAB_MAP } from "@modules/protecciones/data/protecciones";
@@ -46,7 +56,7 @@ const SALTO_HORA: Readonly<Record<string, number>> = { "hora:amanecer": 6.4, "ho
 /** From how far a building's exterior is fetched and drawn, m (the dossier's middle radius, plate 09). */
 const CARGA_EDIFICIO = SAB_MAP.lod.medio;
 
-export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): Promise<EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown }> {
+export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros }): Promise<EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown }> {
   const t0 = performance.now();
   const traer = async (cache: RequestCache): Promise<Horneado> => {
     const r = await fetch(`${import.meta.env.BASE_URL}modelos/sabana-relieve.bin.gz`, { cache });
@@ -309,6 +319,35 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   scene.add(fauna.root);
   const siguiendo = new Seguimiento();
 
+  // --- The sanctuary's humans, on their jornada in the tree-buildings (sabana-personas.ts). ---
+  const suelosJornada = Object.fromEntries(Object.entries(EDIFICIOS_JORNADA).map(([k, e]) => [k, edificio(e.id)!.y + 0.02])) as ConstructorParameters<typeof PersonasSabana>[1];
+  const personas = new PersonasSabana(hora, suelosJornada);
+  scene.add(personas.root);
+  let dia = 0;
+  // --- Its masters: one per species, by its family's home (maestros-escena.ts). ---
+  const maestros = new MaestrosEscena({
+    maestros: MAESTROS_SABANA,
+    hogar: (sp) => {
+      const h = habitatDe(sp);
+      return h && { x: h.x, z: h.z, lejos: Math.max(h.vistaM, h.areaM) };
+    },
+    libre: (x, z) => enMapa(x, z) && aguaEn(x, z) === undefined && hid.agua(x, z, suelo(x, z), ESTACIONES_SABANA.find((e) => e.id !== "seca")) === undefined && pendienteEn(H, x, z) < 0.3 && troncoEn(arb, x, z) < 0 && sobre(x, z) === undefined && !enClaro(x, z),
+    suelo,
+    say: (tx, s) => o.say(tx, s),
+    vestir: vestirAnimal,
+    ...(o.aula ? { aula: o.aula } : {}),
+  });
+  scene.add(maestros.root);
+
+  // --- Its guardian, the dragon, dancing its round outside the dust storm (sabana/domain/guardian.ts); and by its head
+  // the insignia, the pangolin (O1/O16: fauna/application/guardias.ts), whose young grows in its sphere. ---
+  const dragon = new DragonSabana(rondaDragonSabMap());
+  const pareja = PAREJAS[EMBLEMA_SABANA.id]!;
+  const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_PANGOLIN, pose: (s) => posePangolin(0.12 * s, s) });
+  scene.add(dragon.root, pangolin.root);
+  pangolin.update(0);
+  const solV = new THREE.Vector3();
+
   // --- The barrier: the dust storm at the edge (protecciones.ts LIMITE_SAB_MAP), a square of round corners so that the
   // map's corners are inside. It pushes her back harder the nearer she gets, on the ground and in the air. ---
   const polvo = new ProteccionEscena("sab-map", scene, suelo, Math.min(2, window.devicePixelRatio || 1), (t, sec) => o.say(t, sec));
@@ -378,6 +417,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     return que.length ? `Aquí: ${que.join(", ")}` : "Un kilómetro cuadrado de la sabana";
   };
   const SITIOS: Sitio[] = [
+    { id: "guardian", label: "El dragón guardián", desc: "El guardián de la Sabana, a la talla de los protectores (3,6 km del morro a la cola, 4,6 km de alas): melena de placas, cuernos y colmillos de marfil, armadura de piedra cuarteada y alas ámbar que se encienden a contraluz. Baila su ronda por fuera de la tormenta de polvo", x: 0, z: 0, r: 1, cat: "Personajes" },
+    { id: "insignia", label: "El pangolín, la insignia", desc: `El pangolín terrestre: ${EXPLOTADA_PANGOLIN}. El santuario lo defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...PISOS_EDIFICIOS.map((q) => ({ id: `piso:${q.id}`, label: `${q.edificio} · ${q.nombre}`, desc: q.desc, x: q.x, z: q.z, r: 5, cat: "Pisos" })),
     ...EMPLAZAMIENTOS.map((e) => ({
       id: `edificio:${e.id}`,
       label: `${e.id} · ${e.nombre}`,
@@ -436,6 +478,16 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // the room is drawn and walked; outside, nothing of its inside. ---
   const interior = new EscenaInterior();
   const fuera = paseo.terreno;
+  // In a room cut from its building's model, the humans in it on their jornada: the exterior's, moved to the room by its
+  // transform, only those inside it shown.
+  const genteDentro = new THREE.Group();
+  genteDentro.matrixAutoUpdate = false;
+  /** A point of the scene in a room's own space, if its building's humans can be seen in it. */
+  const enSala = (sala: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined => {
+    const de = salaDe(sala.id)?.de;
+    const e = de && Object.values(EDIFICIOS_JORNADA).find((q) => q.id === de.sitio.id);
+    return e && enSalaDe(sala, e.plano, x, y - de.y - 0.02, z);
+  };
   type Pose = { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
   let dentro: { readonly sala: SalaInterior; readonly vuelta: Pose } | undefined;
   const pose = (): Pose => ({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw });
@@ -461,6 +513,16 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     dentro = { sala, vuelta };
     void interior.abrir(sala);
     interior.scene.add(avatar.g);
+    const [c, ex, ez] = [enSala(sala, 0, 0, 0), enSala(sala, 1, 0, 0), enSala(sala, 0, 0, 1)];
+    if (c && ex && ez) {
+      genteDentro.matrix.makeBasis(new THREE.Vector3(ex.x - c.x, 0, ex.z - c.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(ez.x - c.x, 0, ez.z - c.z)).setPosition(c.x, c.y, c.z);
+      genteDentro.add(personas.root);
+      personas.ancha(sala.origen?.ancha ?? 1);
+      interior.scene.add(genteDentro);
+    } else {
+      scene.add(personas.root);
+      personas.ancha(1);
+    }
     // The room's plan (x, y) is the scene's (x, −z).
     paseo.terreno = { suelo: (x, z) => sueloSala(sala, x, -z, paseo.y), techo: (x, z) => techoSala(sala, x, -z) };
     const l = llegadaPor(sala, desde);
@@ -475,13 +537,21 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     dentro = undefined;
     if (paseo.volando) paseo.aterrizar();
     scene.add(avatar.g);
+    scene.add(personas.root);
+    personas.ancha(1);
     paseo.terreno = fuera;
     paseo.y = v.y; // first her storey: the floor under her is looked up from it
     paseo.poner(v.x, v.z, v.yaw);
     antes = { x: paseo.x, z: paseo.z };
   }
+  const aFuera = new THREE.Matrix4();
   function frameDentro(dt: number, m: Mando, sala: SalaInterior): void {
     interior.frame(solAhora.altura);
+    if (personas.root.parent === genteDentro) {
+      const e = salaDe(sala.id)!.de;
+      personas.frame(dt, hora, dia, cam.copy(o.camera.position).applyMatrix4(aFuera.copy(genteDentro.matrix).invert()), e.sitio.id);
+      personas.solo((x, y, z) => dentroDeSala(sala, enSala(sala, x, y, z)!));
+    } else personas.frame(dt, hora, dia, cam, undefined);
     paseo.frame(dt, m);
     const c = o.camera.position;
     const q = camaraEnSala(sala, { x: paseo.x, y: -paseo.z, z: paseo.y + 1.6 }, { x: c.x, y: -c.z, z: c.y });
@@ -510,6 +580,43 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   }
 
   const cam = new THREE.Vector3();
+
+  /** Up in the air at the side of the map nearest something of the sky (the dragon, the pangolin), looking at it. */
+  function volarHacia(c: THREE.Vector3): void {
+    const d = Math.hypot(c.x, c.z);
+    const x = (c.x / d) * 3200;
+    const z = (c.z / d) * 3200;
+    paseo.despegar();
+    paseo.poner(x, z, Math.atan2(-(c.x - x), -(c.z - z)));
+    paseo.y = Math.max(700, suelo(x, z) + 250);
+    paseo.pitch = Math.atan2(c.y - paseo.y, Math.hypot(c.x - x, c.z - z));
+    antes = { x, z };
+  }
+  /** Its exterior is fetched when she comes near: up on a floor, she is told while it arrives. */
+  function avisarCarga(e: EnSitio): void {
+    if (!e.exterior?.arte.cargada) o.say(`Cargando ${e.sitio.id}…`, 5);
+  }
+  /** On a floor of a building at height `y`, looking at `mira`. */
+  function enElPiso(y: number, p: { readonly x: number; readonly z: number }, mira: { readonly x: number; readonly z: number }): void {
+    if (paseo.volando) paseo.aterrizar();
+    paseo.y = y; // first her storey: the floor under her is looked up from it
+    paseo.poner(p.x, p.z, Math.atan2(-(mira.x - p.x), -(mira.z - p.z)));
+    paseo.pitch = 0;
+    antes = { x: paseo.x, z: paseo.z };
+  }
+  /** A few steps from a human towards the middle of where they are, on their floor, looking at them. */
+  function juntoA(p: ReturnType<typeof personas.lista>[number]): void {
+    const e = edificio(p.edificio)!;
+    const a = Math.hypot(p.mira.x - p.x, p.mira.z - p.z) > 0.1 ? Math.atan2(p.mira.x - p.x, p.mira.z - p.z) : 0;
+    // The first of these distances where there is floor at their height (not a shelf or a railing).
+    const k =
+      [3.5, 2.6, 4.5, 1.8].find((q) => {
+        const c = e.piso(p.x + Math.sin(a) * q, p.z + Math.cos(a) * q, p.y - e.y);
+        return typeof c === "number" && Math.abs(c + e.y - p.y) < 0.5;
+      }) ?? 1.6;
+    avisarCarga(e);
+    enElPiso(p.y, { x: p.x + Math.sin(a) * k, z: p.z + Math.cos(a) * k }, p);
+  }
   const api = {
     /** The exterior, or the room she is in. */
     get scene(): THREE.Scene {
@@ -517,7 +624,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     },
     frame(dt: number, m: Mando) {
       t += dt;
-      hora = (hora + (24 * dt) / S1_DAY_REAL_S) % 24;
+      const h = hora + (24 * dt) / S1_DAY_REAL_S;
+      if (h >= 24) dia++;
+      hora = h % 24;
       solAhora = solReal(hora, SAB_MAP.lat, estacion.declinacion);
       if (dentro) return frameDentro(dt, m, dentro.sala);
       cielo.update(hora, o.camera);
@@ -557,6 +666,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       // Each heavy building: fetched when she comes within the middle radius of it and it is the nearest, and drawn only
       // while it is (never two heavy exteriors at once: two sites can both be within that radius). The others, their bulk.
       dibujado = exteriorCerca(cam.x, cam.z, CARGA_EDIFICIO, dibujado);
+      personas.frame(dt, hora, dia, cam, dibujado);
+      maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
+      dragon.update(t, solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z), cam);
+      pangolin.update(t);
       for (const e of edificios) {
         const cerca = e.sitio.id === dibujado;
         if (!e.exterior && cerca) {
@@ -595,7 +708,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         // (a building once fetched stays in memory: coming back to it, it is drawn at once)
         if (e.exterior) e.exterior.root.visible = cerca;
         const bulto = hitos.bultos[e.sitio.id];
-        if (bulto) bulto.visible = !(cerca && e.exterior?.arte.cargada);
+        // (taken by the Mapa up to one of its floors, she is not left inside its bulk while its files arrive)
+        const arriba = cerca && cam.y > e.y + 8 && Math.hypot(cam.x - e.sitio.x, cam.z - e.sitio.z) < 0.6 * e.sitio.claro;
+        if (bulto) bulto.visible = !(cerca && (arriba || e.exterior?.arte.cargada));
         e.exterior?.frame?.(o.camera, solAhora.altura);
       }
     },
@@ -604,12 +719,15 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         ? `${dentro.sala.edificio} · ${dentro.sala.nombre}${interior.cargada ? "" : " · cargando…"} · ${hhmm(hora)}`
         : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
-      ...SITIOS.slice(0, EMPLAZAMIENTOS.length),
+      ...SITIOS.filter((q) => q.id.startsWith("edificio:")),
       // Every closed room of each building (Ir: in it).
       ...edificios.flatMap((e) => e.cat.salas.map((s) => ({ id: `sala:${s.id}`, label: `${e.sitio.id} · ${s.nombre}`, desc: `${s.edificio}: ${s.desc}`, x: e.sitio.x, z: e.sitio.z, r: 2, cat: "Interiores" }))),
       // Each family's home (Ir: beside it, at its kind's safe distance); who is where, in the Fauna window.
       ...HABITATS.map((h) => ({ id: `fauna:${h.especie}`, label: `${nombreFauna(h.especie)}: ${h.nombre}`, desc: `${h.codigo}. ${h.desc}`, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
-      ...SITIOS.slice(EMPLAZAMIENTOS.length),
+      ...maestros.sitios(),
+      // Each human, where they are now (Ir: beside them).
+      ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}, en ${p.edificio}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
+      ...SITIOS.filter((q) => !q.id.startsWith("edificio:")),
     ],
     ir(id: string) {
       if (id.startsWith("sala:")) {
@@ -632,6 +750,26 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       salirDe(); // anywhere else is outside
       siguiendo.parar();
+      if (id === "guardian" || id === "insignia") return volarHacia(id === "guardian" ? dragon.cabezaEn() : pangolin.en());
+      const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
+      if (persona) return juntoA(persona);
+      const piso = PISOS_EDIFICIOS.find((q) => `piso:${q.id}` === id);
+      if (piso) {
+        const e = edificio(piso.edificio)!;
+        avisarCarga(e);
+        return enElPiso(e.y + piso.y, piso, piso.mira);
+      }
+      const maestro = maestros.anteEl(id);
+      if (maestro) {
+        if (paseo.volando) paseo.aterrizar();
+        paseo.y = suelo(maestro.x, maestro.z);
+        paseo.poner(maestro.x, maestro.z, maestro.yaw);
+        paseo.pitch = 0;
+        // (his own know she comes to him)
+        llegada = { x: maestro.x, z: maestro.z, especie: maestro.especie };
+        antes = { x: paseo.x, z: paseo.z };
+        return;
+      }
       const hab = id.startsWith("fauna:") ? habitatDe(id.slice(6)) : undefined;
       llegada = undefined;
       if (hab) {
@@ -665,7 +803,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         const s = p && e.cat.salas.find((q) => q.id === p.sala);
         if (s) return { label: p.principal ? `Entrar: ${e.cat.nombre}` : `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, p.principal ? enLaPuerta(e) : pose()) };
       }
-      return undefined;
+      return paseo.volando ? undefined : maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
     },
     ocupada: () => false,
     paseo,
@@ -724,6 +862,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       hierba,
       interior,
       fauna,
+      dragon,
+      pangolin,
+      personas,
+      maestros,
+      /** Moves the scene's clock on (the guardian's round with it). */
+      avanzar: (s: number) => void (t += s),
       carrizos,
       /** The loose rocks: the kopjes' blocks and the scree. */
       piedras,
@@ -777,3 +921,6 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   }
   return api;
 }
+
+/** As the 1 names them (JefeConstruccion is Tote; Nevaeh, the Magnate). */
+const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);

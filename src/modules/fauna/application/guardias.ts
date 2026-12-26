@@ -12,6 +12,9 @@ import { ANCHO_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "@modules/aerial-sanc
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { alturaFosa } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { censoS1, EMBLEMA_AREA2_S1, GUARDIANES_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, GUARDIAN_DE_EMBLEMA_S1, type GuardianS1Id } from "@modules/sanctuary-one/application/personajes";
+import { EMBLEMA_SABANA, GUARDIAN_SABANA, censoSabana } from "@modules/sabana/application/personajes";
+import { ESFERA_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { PANGOLIN_REAL } from "@modules/sanctuary-one/data/sabana-serengeti";
 import { CICLO_WENDIGO, huellaWendigo } from "@modules/sanctuary-one/domain/wendigo";
 import { AREA2_S1, guardiaGigante, vientreArea } from "@modules/sanctuary-one/data/segunda-area";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
@@ -42,7 +45,7 @@ import { estadoDragon, puntosDragon, type Obstaculo, type RondaDragon } from "@m
  * if one has no guard.
  */
 export const CENSOS: Readonly<Record<LevelId, (() => readonly Personaje[]) | null>> = {
-  terrestre: () => censoS1(),
+  terrestre: () => [...censoS1(), ...censoSabana()],
   marino: () => censoS2(),
   aereo: () => censoS3(),
   subterraneo: null,
@@ -74,6 +77,12 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
     // O16: its body is a line of points: its young keeps clear of its half width.
     grosor: R.ancho / 2,
   };
+}
+
+/** The new savanna's dragon: round its dust storm (sabana/domain/guardian.ts). */
+function guardiaDragonSabana(): Guardia {
+  const obs = [TORMENTA_SABANA];
+  return guardiaEnRonda(GUARDIAN_SABANA.id, "la Sabana, por fuera de su tormenta de polvo", rondaDragonSabMap(), obs, obs);
 }
 
 /** What the 1's guardian rounds (the caps) and what stands in its sea (the trees' bases, the two icebergs, the caps). */
@@ -166,6 +175,7 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
   [PROTECTOR_S1.id]: GUARDIAS_S1[GUARDIAN_DE_EMBLEMA_S1],
   // K7: the 1's second area (data/segunda-area.ts; today the Serengeti's deinothere), round everything in it.
   [GUARDIAN_AREA2_S1.id]: () => guardiaGigante(AREA2_S1, GUARDIAN_AREA2_S1.id),
+  [GUARDIAN_SABANA.id]: guardiaDragonSabana,
   [PROTECTOR_S2]: guardiaKraken,
   [GUARDIAN_FONDO_S2]: () => guardiaEnRonda(GUARDIAN_FONDO_S2, "la cuenca del fondo de la fosa", rondaIchthyotitan(), obstaculosFondo(), obstaculosFondo().filter((o) => o.id !== "cuenca")),
   [PROTECTOR_S3]: () => {
@@ -240,6 +250,8 @@ export const PAREJAS: Readonly<Record<string, Pareja>> = {
   [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35, juega: 0, enFila: true },
   // K7: the 1's second area: the pangolin, born in its burrow; the deinothere comes by it and takes it along.
   [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true, costado: { lado: 1, mas: 0 } },
+  // The new savanna: the pangolin, out of its sphere over the dragon's round; it flies by the dragon's head.
+  [EMBLEMA_SABANA.id]: { protector: GUARDIAN_SABANA.id, vientre: () => ESFERA_PANGOLIN, nace: PANGOLIN_REAL.criaM.value * ESCALA_EMBLEMA, adulto: PANGOLIN_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, costado: { lado: -1, mas: 10 } },
   // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it. O16: it plays ahead of its mantle
   // (the kraken swims mantle first, its arms sweeping behind and round).
   [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO, juega: 0.08, porLaPrimera: true, costado: { lado: 0, mas: 0 } },

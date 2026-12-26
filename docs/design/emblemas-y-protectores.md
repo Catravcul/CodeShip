@@ -318,6 +318,7 @@ esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son lo
 | --- | --- | --- | --- | --- |
 | 1 | el cerdo (217 m al nacer) | el Wendigo (R9; antes la anaconda) | de rodillas en su anillo, la mano tendida bajo la esfera de agua | ~800 m |
 | 1 · sabana (K7) | el pangolín terrestre (116 m al nacer) | el deinoterio | junto a su madriguera (`MADRIGUERA_PANGOLIN`); va bajo su vientre | 388 m |
+| 1 · Sabana nueva (*propuesta nuestra*) | el pangolín terrestre (116 m al nacer) | el dragón de la sabana | su esfera, sobre la ronda del dragón al norte; va junto a su cabeza | 388 m |
 | 2 · nave | el cangrejo herradura (larva 2,7 m) | el kraken | junto al agujero negro | 466 m |
 | 2 · fondo | el pez borrón (larva) | el Ichthyotitan | su nido (`NIDO_BORRON`) | 233 m |
 | 3 · reino | la abeja | el dragón | su esfera | 8,3 m |

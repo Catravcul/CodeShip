@@ -91,7 +91,7 @@ export interface Emplazamiento {
  * widest: its three trees span 260 m and its model's ground (roots, spring and lake) reaches 185 m from its middle.
  */
 export const EMPLAZAMIENTOS: readonly Emplazamiento[] = [
-  { id: "SAB-001", nombre: "Entrenamiento físico", estado: "Modelo del autor", sector: "C7", x: -1500, z: 2500, claro: 110, reserva: 200, mira: 0, hecho: false },
+  { id: "SAB-001", nombre: "Entrenamiento físico", estado: "Modelo del autor", sector: "C7", x: -1500, z: 2500, claro: 110, reserva: 200, mira: 0, hecho: true },
   { id: "SAB-002", nombre: "Formación intelectual", estado: "Desarrollo técnico: su variación nueva (Biblioteca SAB-002 V1.0)", sector: "D2", x: -500, z: -2500, claro: 120, reserva: 200, mira: 0, hecho: true },
   { id: "SAB-003", nombre: "Matriz Fundacional", estado: "Concepto aprobado", sector: "B2", x: -2500, z: -2450, claro: 200, reserva: 280, mira: 0, alternativa: { sector: "E5", x: 950, z: 950, porque: "La lámina 06 la pone en E5; la 11, en la meseta del noroeste, donde está hoy su modelo. Sin aprobar el traslado" }, hecho: true },
   { id: "SAB-004", nombre: "Residencias", estado: "Concepto aprobado", sector: "B4", x: -2500, z: -250, claro: 120, reserva: 200, mira: 0, hecho: true },

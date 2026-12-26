@@ -19,6 +19,8 @@ import { abrirRetoHoja } from "./ui/reto-hoja";
 import { CompuertaHost, type EscenaCompuerta } from "./compuerta-host";
 import { enHistoria, escenaSuelta, saltarAEscenario, type EscenaSuelta } from "./escena-suelta-estado";
 import type { EscenaPropia } from "./escena-propia";
+import { deQuien } from "@modules/maestros/domain/maestro";
+import { nombreHechizo, type AulaMaestros } from "./maestros-escena";
 import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { offerReto } from "./ui/interaction";
@@ -143,13 +145,27 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   // Open air (the selva, the pole): the grimorio is not narrow there.
   const selva = QUE === "s1-selva" || polo || lengai || sabana;
   let defiende = (): boolean => false;
+  // A master's lesson (modules/maestros): the challenge with what its species really does; done, it teaches its spell.
+  const aula: AulaMaestros = {
+    sabe: (h) => grimorio.g.conoce(h),
+    leccion: (m) => {
+      const r = procedureReto({ id: `maestro:${m.id}`, title: `La lección ${deQuien(m)}`, scenario: `Enseña ${m.materia}`, steps: m.leccion.pasos, wrong: m.leccion.mal, kind: "trabajar", reward: "compania", reality: "real", source: m.leccion.fuente }, undefined, []);
+      abrirRetoHoja({ duel, trace, sheet: SHEET }, r.chore, () => {}, (ok) => {
+        if (!ok) return say("La lección queda a medias: vuelve cuando quieras", 4);
+        applyReward(domenica, r.reward);
+        const nuevo = grimorio.aprender(m.hechizo);
+        GamePad.refreshGrimorio();
+        say(nuevo ? `${m.nombre} te enseña «${nombreHechizo(m.hechizo)}»: ${m.materia}` : `${m.nombre}: bien recordado`, 7);
+      });
+    },
+  };
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
   const e: EscenaPropia = polo
     ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root })
     : lengai
       ? (await import("./lengai")).crearLengai({ camera, say, golpe, seDefiende: () => defiende() })
     : sabana
-      ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende() }).catch((err: unknown) => {
+      ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende(), aula }).catch((err: unknown) => {
           // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.
           doneLoading();
           say("No se pudo abrir la Sabana: revisa la conexión y vuelve a cargar la página", 600);
@@ -218,7 +234,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
     },
     home: ajustes,
-    paused: () => e.ocupada() || settingsPanel.visible || !!ventanaFauna?.visible,
+    paused: () => e.ocupada() || duel.visible || settingsPanel.visible || !!ventanaFauna?.visible,
     ...(ventanaFauna ? { extra: { label: "Fauna", icon: "🐾", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", press: () => ventanaFauna.open() } } : {}),
     moves: [
       { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void ((no?: string) => no && say(no, 2))(P.despegar()) : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
@@ -244,7 +260,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   frameEscena = (dt) => {
     const mv = walker.move();
     const lk = walker.look(dt);
-    const ocupada = e.ocupada();
+    const ocupada = e.ocupada() || duel.visible;
     e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana(medio(), marchas, vueloGear) });
     if (medio() !== medioVisto) {
       medioVisto = medio();
@@ -328,7 +344,8 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
 let last = performance.now();
 let primero = true;
 function frame(now: number): void {
-  const dt = Math.min((now - last) / 1000, 0.1);
+  // (the first frame's time can be a little before `last`: never back in time)
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
   last = now;
   dynRes.frame(now);
   frameEscena(dt);

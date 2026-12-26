@@ -2,6 +2,7 @@ import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
+import { EDIFICIO_CENTRO } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
@@ -44,8 +45,8 @@ export const PUERTA_PLANO_SAB002 = desdePie(13.5);
 
 export interface PuertaSabana {
   readonly edificio: string;
-  /** The room it opens (a `SalaInterior` id). */
-  readonly sala: string;
+  /** The room it opens (a `SalaInterior` id); none: the foot of its stair (SAB-001, all of it walked in the open). */
+  readonly sala?: string;
   /** Its middle on the map, its floor over the clearing's ground, and its reach, m. */
   readonly x: number;
   readonly z: number;
@@ -244,6 +245,21 @@ const enSitio = (t: EdificioTraido): EdificioEnSitio => {
   };
 };
 
+// ── SAB-001, el Centro de Entrenamiento Físico (sector C7), traído también de Lengai ────────────────────────────────
+export const SITIO_SAB001: Emplazamiento = emplazamiento("SAB-001")!;
+/**
+ * The training centre (Berón 2026-12-26: «trae de Lengai… el edificio de entrenamiento»): its plan at its site, its stair to the south. It has no closed
+ * rooms: its tower, halls, discs and terraces are all walked in the open, up the winding stair of the south tree.
+ */
+export const PLANO_SAB001 = new EdificioArbol(EDIFICIO_CENTRO.plano, {
+  en: { x: SITIO_SAB001.x, z: SITIO_SAB001.z, yaw: SITIO_SAB001.mira },
+  llano: EDIFICIO_CENTRO.sitio.llano,
+  patio: EDIFICIO_CENTRO.sitio.patio,
+});
+/** Its way in, in its plan: the yard at the stair's foot. */
+export const PUERTA_PLANO_SAB001 = { bx: EDIFICIO_CENTRO.sitio.patio.bx, by: EDIFICIO_CENTRO.sitio.patio.by } as const;
+export const PUERTAS_SAB001: readonly PuertaSabana[] = [{ edificio: SITIO_SAB001.id, ...PLANO_SAB001.aEscena(PUERTA_PLANO_SAB001.bx, PUERTA_PLANO_SAB001.by), y: 0, r: 4, principal: true }];
+
 /** A tree-building standing in the savanna: its site, its doors, what of it she steps on, and from where it is seen whole. */
 export interface EdificioEnSitio {
   readonly sitio: Emplazamiento;
@@ -272,6 +288,7 @@ export function exteriorCerca(x: number, z: number, radio: number, ahora?: strin
 }
 
 export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
+  { sitio: SITIO_SAB001, puertas: PUERTAS_SAB001, piso: (x, z, y) => PLANO_SAB001.piso(x, z, y), mirador: { x: SITIO_SAB001.x + 8, z: SITIO_SAB001.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: SITIO_SAB002.x + 8, z: SITIO_SAB002.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },
   ...EDIFICIOS_TRAIDOS.map(enSitio),

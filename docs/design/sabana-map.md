@@ -298,6 +298,24 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 - **Faltan** (sin ficha en la librería de morfología): aves (015), reptiles (016), insectos (017), fauna acuática (018)
   y anfibios (019). La guarda de fauna no deja poner un animal sin forma ni conducta.
 
+## Los suyos: humanos, maestros, guardián e insignia
+
+- **Humanos** (`src/sabana-personas.ts`): los del santuario 1 con la jornada de `lengai/domain/jornada-sabana.ts`; sus cuatro
+  edificios son aquí SAB-001 (entrenamiento), SAB-002 (estudio), SAB-003 (Matriz) y SAB-004 (Residencias):
+  `sabana/domain/pisos-edificios.ts`. Dentro de un edificio van andando por sus escaleras; de uno a otro, a 2–3 km, viajan
+  por el Mapa, de puerta a puerta. Solo se dibujan los del edificio cuyo exterior está cargado; en una sala cortada del
+  modelo de su edificio se ve a quien está en ella.
+- **SAB-001** en C7: el centro de entrenamiento, con su plano de siempre y sin salas aparte (todo se anda al aire). El Mapa
+  lleva a sus pisos y a los de los demás («Pisos»).
+- **Maestros** (`modules/maestros`, `src/maestros-escena.ts`): uno por especie, a la distancia segura del hogar de los suyos.
+  De 6:00 a 19:00 en forma humana; de noche, en la de animal. «Aprender» abre su lección, los pasos de lo que su especie
+  hace de verdad (con su fuente); al superarla enseña su hechizo.
+- **Guardián** (`sabana/domain/guardian.ts`): el dragón, por fuera de las esquinas de la tormenta (~7,7 km del centro) y por
+  encima de las montañas de fuera.
+- **Insignia** (*propuesta nuestra*): el pangolín, el mamífero salvaje más traficado del mundo, junto a la cabeza del dragón
+  (`adapters/three/insignia-vuelo.ts`, pareja en `fauna/application/guardias.ts`); la cría siguiente, en su esfera al norte.
+- **Falta:** su jefe final, que se diseña con Berón.
+
 ## Barrera
 
 La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de esquinas redondas de 3,76 km de medio lado

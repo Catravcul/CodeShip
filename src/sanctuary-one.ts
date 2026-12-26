@@ -287,7 +287,7 @@ maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   const act = activityAt(hour);
   const carpet = carpetMesh(RUGS[(people.length + i) % RUGS.length]!);
   g.add(carpet);
-  const animal = new MaestroAnimal(m, scene, f.root);
+  const animal = new MaestroAnimal(m.id, scene, f.root);
   const p: Person = { f, g, sign, plan, act, at: plan[act], s: 0, stride: 0, wait: 0, carpet, name: m.nombre, maestro: { m, animal } };
   settle(p);
   people.push(p);

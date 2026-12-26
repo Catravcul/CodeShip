@@ -40,7 +40,8 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 
 - [x] **C8. Dos sabanas con los mismos edificios.** *Decidido 2026-12-26 ([D-C8](decisiones.md)): pasan al mapa nuevo; lengai se conserva hasta entonces.* Los SAB-003, 004 y 005 están construidos en la sabana recreada
   (`lengai`, la que tiene el dragón); el maestro los sitúa en el mapa SAB-MAP-001 (`sabana`), donde hoy son postes. Ya
-  estaba en [pendientes SM5](../pendientes.md); el maestro no dice qué hacer con `lengai`.
+  estaba en [pendientes SM5](../pendientes.md); el maestro no dice qué hacer con `lengai`. Hecho en la octava tanda de
+  la sabana nueva (2026-12-26): hoy están en las dos.
 - [x] **C9. Guardianes, emblemas y protectores.** *Decidido 2026-12-26 ([D-C9](decisiones.md)): BIO-001 es el segundo núcleo; el dragón sigue de guardián. Ley de los santuarios: dragón, catástrofe natural, insignias y jefe final.* El dragón guardián, la tormenta de polvo, la anaconda protectora y el
   cerdo emblema del 1 no aparecen en los maestros; BIO-001 sí, como «segundo núcleo». No chocan, pero ¿BIO-001 es el
   guardián del agua del 1 o convive con el dragón?

@@ -11,6 +11,10 @@ guardada o jugar sin ninguna (una partida nueva). Cierra HC-06 ([casos.md](../qa
   (también el duelo de la mente) y al despertar. En el móvil también al ocultarse la página (bloquear la pantalla,
   cambiar de app, recargar o cerrar la pestaña). Dos ocasiones seguidas en menos de 5 s guardan una vez.
   Valores de juego en `src/modules/saves/application/auto-save.ts`.
+- **Desde 2026-12-26** ([portada.md](portada.md)) las partidas guardadas están en la página **Historia** de la portada
+  principal, con «Continuar» y «Borrar»; «Crear partida con Doménica» sustituye a «Jugar sin partida guardada», y en
+  el mapa de santuarios el foco de un santuario con partida guardada ofrece «Ir» (la sigue) y «Nueva». Lo de abajo
+  describe la pantalla de antes donde difiera.
 - **«Continuar»** en la tarjeta del santuario reanuda la partida guardada más reciente que se pueda reanudar.
 - **El botón de partidas** (bajo el engranaje desde 2026-12-17) de la pantalla de inicio cambia la lista de santuarios por las partidas guardadas y pasa a icono
   de lista («Volver a los santuarios»). Cada partida dice su número, su santuario, el día a bordo, el vehículo y el

@@ -2688,7 +2688,15 @@ def build_waistcoat(under, t):
     if w.get("armhole"):                                         # a bodice: no sleeves, the layer below shows at the arms
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z)], context="VERTS")
     if w.get("ceil"):                                            # a corset: nothing above the ribs
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > w["ceil"]], context="VERTS")
+        if w.get("piping") is not None:                          # (piping: cut the cloth level first, so the cord has a clean edge to follow)
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, w["ceil"]), plane_no=(0, 0, 1))
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > (w["ceilBack"] if w.get("ceilBack") and v.co.y > w.get("backFrom", 0.02) else w["ceil"]) + 1e-5], context="VERTS")   # (ceilBack: the back panel rises between the shoulder blades)
+    pipe_ = []
+    if w.get("ceil") and w.get("piping") is not None:
+        bm.normal_update()
+        for e_ in bm.edges:
+            if e_.is_boundary and all(abs(v_.co.z - w["ceil"]) < 2e-4 for v_ in e_.verts):
+                pipe_.append([(v_.co.copy(), Vector((v_.normal.x, v_.normal.y, 0.0))) for v_ in e_.verts])
     for v in bm.verts:                                           # longer than the layer below, pointed in front
         g = smoothstep(hem + 0.14, hem, v.co.z)
         point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
@@ -2731,6 +2739,12 @@ def build_waistcoat(under, t):
                         grid.append(None if hit[0] is None else hit[0] + Vector((0, -out_, 0)))
                 if all(q is not None for q in grid):
                     pcs.append(((grid, [(a_ * 5 + b_, (a_ + 1) * 5 + b_, (a_ + 1) * 5 + b_ + 1, a_ * 5 + b_ + 1) for a_ in range(5) for b_ in range(4)]), col_))
+    for end_a, end_b in pipe_:                                   # the piping: a four-sided cord along the top edge
+        vs, r_ = [], w.get("pipingR", 0.0042)
+        for q_, d_ in (end_a, end_b):
+            d_ = d_.normalized() if d_.length > 1e-6 else Vector((0, -1, 0))
+            vs += [q_ + d_ * (0.0015 + r_), q_ + d_ * 0.0015 + Vector((0, 0, r_)), q_ + d_ * (0.0015 - r_), q_ + d_ * 0.0015 - Vector((0, 0, r_))]
+        pcs.append(((vs, [(i_, (i_ + 1) % 4, 4 + (i_ + 1) % 4, 4 + i_) for i_ in range(4)]), w["piping"]))
     buttons = palette_mesh("botones", pcs, 0.35, 0.25)
     with_skin(buttons, obj, 6)
     return [obj, buttons]
@@ -3918,6 +3932,7 @@ def build_layered_skirt(body, W, co, P):
     def uv(th, z, shift):
         return ((th + math.pi) / (2 * math.pi) + shift, 1 - (waist - z) / 0.55)
 
+    tags, tier_n = [], [0]                                # (for patchwork: which tier, column and row each face is)
     def layer(hem, gap, waves, amp, phase, rows, shift, slope):
         base = len(verts)
         for r in range(rows):
@@ -3938,6 +3953,8 @@ def build_layered_skirt(body, W, co, P):
             for i in range(n_th):
                 a = base + r * (n_th + 1) + i
                 faces.append((a, a + n_th + 1, a + n_th + 2, a + 1))
+                tags.append((tier_n[0], i, r, rows))
+        tier_n[0] += 1
     if sk.get("tiers"):
         # a tiered skirt: each tier hangs from the waist a little outside the one under it, waving at its hem
         for j, h_ in enumerate(sk["tiers"]):
@@ -3984,6 +4001,15 @@ def build_layered_skirt(body, W, co, P):
             gl.add([v.index], k * left, "REPLACE")
             gr.add([v.index], k * (1 - left), "REPLACE")
     color_material(obj, "falda", sk["color"], 0.8, None if sk.get("plain") else daisy_texture(P))
+    if sk.get("patches"):                                  # patchwork: blocks of other cloths sewn into the lower part of each tier
+        for ci, c_ in enumerate(sk["patches"]):
+            color_material(obj, f"falda-parche{ci}", c_, 0.85)
+        for pi_, pol in enumerate(me.polygons):
+            if pi_ < len(tags):
+                j_, i_, r_, rows_ = tags[pi_]
+                kq = ((i_ + 5 * j_) // sk.get("patchW", 9) * 7 + j_ * 3) % (len(sk["patches"]) + 2)
+                if kq < len(sk["patches"]) and r_ >= rows_ * (0.40 + 0.15 * ((i_ // sk.get("patchW", 9)) % 2)):
+                    pol.material_index = kq + 1
     z = co[:, 2]
     return obj, keep & (z > sk.get("hideFrom", 0.95)) & (z < waist - 0.02)
 
@@ -4081,6 +4107,14 @@ def build_skirt(body, W, co, P):
     return obj, hidden
 
 
+STRIP_SIGNS = [s_.split("|") for s_ in (             # the signs woven into a `motif` strip, eight by eight
+    "..XXXX..|.X....X.|X......X|X..XX..X|X..XX..X|X......X|.X....X.|..XXXX..",
+    "...XX...|..X..X..|.X....X.|X......X|X......X|.X....X.|..X..X..|...XX...",
+    "..XXXX..|.X......|X.......|X.......|X.......|X.......|.X......|..XXXX..",
+    "X......X|.X....X.|..X..X..|...XX...|...XX...|..X..X..|.X....X.|X......X",
+    "...XX...|...XX...|X..XX..X|.XXXXXX.|.XXXXXX.|X..XX..X|...XX...|...XX...")]
+
+
 def build_shoes(body, W, co, bvh, P):
     z = co[:, 2]
     inc = z < P.get("shoeTop", 0.095)
@@ -4174,23 +4208,37 @@ def build_boots(body, W, co, bvh, P):
                 fs += [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for k in range(3)]
             if fs:
                 pcs.append(((vs, fs), lace))
-        if b.get("toeCap"):                                      # a metal cap laid over the toe
+        if b.get("toeCap"):                                      # a metal toe cap, its own piece: a wall round the sole's toe that climbs the boot and closes over it
             ymin_ = float(foot[:, 1].min())
-            cxs = float(foot[foot[:, 1] < ymin_ + 0.05][:, 0].mean())
-            ys_, xs_ = np.linspace(ymin_ + 0.011, ymin_ + b.get("toeLen", 0.040), 7), np.linspace(-0.026, 0.026, 11)
-            vs, fs, idx = [], [], {}
-            for a_, y_ in enumerate(ys_):
-                for c_, dx in enumerate(xs_):
-                    q = land.ray_cast(Vector((cxs + dx, y_, 0.20)), Vector((0, 0, -1)), 0.3)[0]
-                    if q is not None:
-                        idx[(a_, c_)] = len(vs)
-                        vs.append(q + Vector((0, -0.0010, 0.0040)))
-            for a_ in range(len(ys_) - 1):
-                for c_ in range(len(xs_) - 1):
-                    ks = [(a_, c_), (a_, c_ + 1), (a_ + 1, c_ + 1), (a_ + 1, c_)]
-                    if all(k in idx for k in ks):
-                        fs.append(tuple(idx[k] for k in ks))
-            if fs:
+            tl_ = b.get("toeLen", 0.040)
+            sel_ = [q.y < ymin_ + tl_ for q, _ in line]
+            if any(sel_) and not all(sel_):
+                i0 = next(i for i in range(n) if sel_[i] and not sel_[i - 1])
+                arc = []
+                while sel_[i0 % n] and len(arc) < n:
+                    arc.append(line[i0 % n])
+                    i0 += 1
+                m_ = len(arc)
+                vs, fs = [], []
+                for z_ in (0.002, h_ * 0.55, h_ + 0.004):         # the wall, outside the sole's edge
+                    vs += [Vector((q.x, q.y, z_)) + d * 0.0080 for q, d in arc]
+                prev = vs[-m_:]
+                for dz in (0.011, 0.020, 0.030, 0.040):          # up the boot's own shape
+                    row = []
+                    for k_, (q, d) in enumerate(arc):
+                        e = land.ray_cast(Vector((q.x, q.y, h_ + dz)) + d * 0.04, -d, 0.09)[0]
+                        row.append(e + d * 0.0030 if e is not None else Vector((prev[k_].x - d.x * 0.007, prev[k_].y - d.y * 0.007, h_ + dz - 0.004)))
+                    vs += row
+                    prev = row
+                rows_n = len(vs) // m_
+                for r_ in range(rows_n - 1):
+                    fs += [(r_ * m_ + k_, r_ * m_ + k_ + 1, (r_ + 1) * m_ + k_ + 1, (r_ + 1) * m_ + k_) for k_ in range(m_ - 1)]
+                cq = sum((Vector((q.x, q.y, 0.0)) for q, _ in arc), Vector()) / m_
+                top = land.ray_cast(Vector((cq.x, cq.y + 0.004, 0.25)), Vector((0, 0, -1)), 0.4)[0]
+                if top is not None:
+                    vs.append(top + Vector((0, 0, 0.0032)))
+                    fs += [((rows_n - 1) * m_ + k_, (rows_n - 1) * m_ + k_ + 1, len(vs) - 1) for k_ in range(m_ - 1)]
+                    fs.append(((rows_n - 1) * m_ + m_ - 1, (rows_n - 1) * m_, len(vs) - 1))
                 pcs.append(((vs, fs), b["toeCap"]))
     if b.get("lift"):
         # a heeled boot: behind the ball of the foot the shoe and its sole rise towards the heel (the ankle and the skeleton stay)
@@ -5636,12 +5684,12 @@ PERSONAS = {
                 dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc89a48, zig=True, every=9, tassels=4, tassel=0x8a2430),
+                dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc08a44, motif=True, tassels=4, tassel=0x8a2430),
                          dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
                  necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hairShell=dict(top=1.686, tiers=[(1.590, 0.016), (1.550, 0.011), (1.505, 0.006)]), hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers
@@ -5776,15 +5824,15 @@ PERSONAS = {
                      # a maroon woven shawl-jacket over a cream top, a layered brown skirt, tall brown boots
                      tee=dict(color=0xe6dcc4, rough=0.90, neckFront=1.385, neckBack=1.500, hem=1.075, ease=0.006, slope=0.08, sleeveEase=0.25),   # (a cream crop top)
                      shorts=dict(color=0x4a3a2c, hem=0.450, flare=0.010, notch=0.0), shawl=dict(color=0x7a3426, hem=1.05, point=0.44, open=0.42, fringe=0.060, stripes=[(0.30, 0.37, 0x2a3450, False, 0.20, 16), (0.42, 0.47, 0xd8c8a8, False, 0.20, 16), (0.52, 0.62, 0x2a3450, False, 0.20, 16), (0.66, 0.71, 0xd8c8a8, False, 0.20, 16), (0.78, 0.86, 0x2a3450, False, 0.16, 16), (0.92, 1.01, 0xd8c8a8)]), boots=dict(color=0x4e3422, sole=0x2c1e14, top=0.440, soleH=0.034),
-                     bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a), dict(at=(0.0, -0.053, 1.388), R=0.148, r=0.0040, color=0x2a8a8a, axis=(0, -0.66, 1), kx=0.55), dict(at=(0.0, -0.042, 1.416), R=0.124, r=0.0040, color=0xd8c8a8, axis=(0, -0.48, 1), kx=0.60), dict(at=(0.0, -0.194, 1.280), R=0.022, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45), dict(at=(0.0, -0.010, 1.052), R=0.166, r=0.009, color=0x5a3c26, ky=0.90, kz=1.6, joint="Hips"), dict(at=(0.0, -0.010, 1.022), R=0.172, r=0.008, color=0x7a4a2c, ky=0.90, kz=1.5, axis=(0.14, 0, 1), joint="Hips"), dict(at=(0.0, -0.170, 1.038), R=0.021, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45, joint="Hips"), dict(at=(0.100, 0.015, 0.405), R=0.068, r=0.017, color=0x8a6a4a, ky=1.12, kz=1.3, joint="ShinLeft"), dict(at=(0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(0.097, 0.026, 0.290), R=0.052, r=0.0045, color=0x6a4a34, ky=1.08, axis=(0.0, -0.30, 1), joint="ShinLeft"), dict(at=(0.0955, 0.033, 0.222), R=0.047, r=0.0045, color=0x6a4a34, ky=1.12, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(-0.097, 0.026, 0.290), R=0.052, r=0.0045, color=0x6a4a34, ky=1.08, axis=(0.0, -0.30, 1), joint="ShinRight"), dict(at=(-0.0955, 0.033, 0.222), R=0.047, r=0.0045, color=0x6a4a34, ky=1.12, axis=(0.0, 0.30, 1), joint="ShinRight"), dict(at=(0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinLeft"), dict(at=(0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(-0.100, 0.015, 0.405), R=0.068, r=0.017, color=0x8a6a4a, ky=1.12, kz=1.3, joint="ShinRight"), dict(at=(-0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinRight"), dict(at=(-0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinRight"), dict(at=(-0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinRight")],
+                     bands=[dict(at=(0.0, 0.0, 1.470), R=0.062, r=0.007, color=0x2a8a8a), dict(at=(0.0, -0.053, 1.388), R=0.148, r=0.0040, color=0x2a8a8a, axis=(0, -0.66, 1), kx=0.55), dict(at=(0.0, -0.042, 1.416), R=0.124, r=0.0040, color=0xd8c8a8, axis=(0, -0.48, 1), kx=0.60), dict(at=(0.0, -0.194, 1.280), R=0.022, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45), dict(at=(0.0, -0.052, 1.100), R=0.173, r=0.0060, color=0x6a4a34, ky=0.86, axis=(0.20, 0, 1)), dict(at=(0.0, -0.052, 1.100), R=0.173, r=0.0060, color=0x5a3c26, ky=0.86, axis=(-0.20, 0, 1)), dict(at=(0.0, -0.052, 1.128), R=0.173, r=0.0040, color=0x8a7440, ky=0.86), dict(at=(0.0, -0.010, 1.052), R=0.166, r=0.009, color=0x5a3c26, ky=0.90, kz=1.6, joint="Hips"), dict(at=(0.0, -0.184, 1.048), R=0.019, r=0.009, color=0x8a7440, axis=(0, 1, 0), ky=0.45, joint="Hips"), dict(at=(0.0, -0.010, 1.022), R=0.172, r=0.008, color=0x7a4a2c, ky=0.90, kz=1.5, axis=(0.14, 0, 1), joint="Hips"), dict(at=(0.0, -0.170, 1.038), R=0.021, r=0.010, color=0x8a7440, axis=(0, 1, 0), ky=0.45, joint="Hips"), dict(at=(0.100, 0.015, 0.405), R=0.068, r=0.017, color=0xa08a68, ky=1.12, kz=1.5, fur=0.014, joint="ShinLeft"), dict(at=(0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(0.097, 0.026, 0.290), R=0.052, r=0.0045, color=0x6a4a34, ky=1.08, axis=(0.0, -0.30, 1), joint="ShinLeft"), dict(at=(0.0955, 0.033, 0.222), R=0.047, r=0.0045, color=0x6a4a34, ky=1.12, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(-0.097, 0.026, 0.290), R=0.052, r=0.0045, color=0x6a4a34, ky=1.08, axis=(0.0, -0.30, 1), joint="ShinRight"), dict(at=(-0.0955, 0.033, 0.222), R=0.047, r=0.0045, color=0x6a4a34, ky=1.12, axis=(0.0, 0.30, 1), joint="ShinRight"), dict(at=(0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinLeft"), dict(at=(0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinLeft"), dict(at=(-0.100, 0.015, 0.405), R=0.068, r=0.017, color=0xa08a68, ky=1.12, kz=1.5, fur=0.014, joint="ShinRight"), dict(at=(-0.098, 0.022, 0.325), R=0.054, r=0.005, color=0x3e2818, ky=1.05, axis=(0.0, 0.30, 1), joint="ShinRight"), dict(at=(-0.096, 0.030, 0.255), R=0.048, r=0.005, color=0x3e2818, ky=1.10, axis=(0.0, -0.30, 1), joint="ShinRight"), dict(at=(-0.095, 0.036, 0.190), R=0.044, r=0.005, color=0x3e2818, ky=1.15, axis=(0.0, 0.30, 1), joint="ShinRight")],
         bracelets=[("Left", "miton", 0.150, 0xa89070), ("Right", "miton", 0.150, 0xa89070), ("Left", "miton", 0.235, 0x6a4a34), ("Right", "miton", 0.235, 0x6a4a34), ("Left", "banda", 0.030, 0x5a3c26), ("Left", "cuentas", 0.046, 0x8a7440), ("Right", "banda", 0.030, 0x5a3c26), ("Right", "cuentas", 0.046, 0x8a7440), ("Left", "aro", 0.062, 0x8a7440), ("Right", "aro", 0.062, 0x8a7440), ("Left", "banda", 0.078, 0x3e2818), ("Right", "banda", 0.078, 0x3e2818)],
                      # feathers hanging from the hair at her right temple
-                     strips=[dict(path=[(0.195, -0.020, 1.030), (0.275, -0.015, 0.840), (0.305, -0.010, 0.690)], w=0.045, color=0x24484a, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, across=(0, 1, 0), joint="Hips"), dict(path=[(0.100, 0.200, 1.020), (0.125, 0.262, 0.800), (0.140, 0.300, 0.600)], w=0.055, color=0x7a3426, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.110, 0.200, 1.020), (-0.140, 0.262, 0.830), (-0.155, 0.295, 0.660)], w=0.050, color=0x24484a, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.098, -0.040, 1.690), (-0.128, -0.050, 1.600), (-0.150, -0.045, 1.490)], w=0.013, color=0xe8e4dc, taper=True, joint="Head"), dict(path=[(-0.104, -0.020, 1.670), (-0.142, -0.025, 1.560), (-0.172, -0.020, 1.440)], w=0.012, color=0x2c2a30, taper=True, joint="Head"), dict(path=[(0.105, -0.182, 1.030), (0.150, -0.245, 0.800), (0.170, -0.285, 0.560)], w=0.060, color=0x7a3426, color2=0xd8c8a8, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.105, -0.182, 1.030), (-0.150, -0.245, 0.820), (-0.165, -0.275, 0.620)], w=0.055, color=0x24484a, color2=0xd8c8a8, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.195, -0.020, 1.030), (-0.275, -0.015, 0.820), (-0.310, -0.010, 0.640)], w=0.050, color=0x7a3426, color2=0x24484a, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(0.0, -0.150, 1.000), (0.0, -0.190, 0.800), (0.0, -0.236, 0.470)], w=0.095, color=0xd8c8a8, color2=0x6e2430, every=5, joint="Hips"),   # (the front panel, and longer ragged panels at the sides)
+                     strips=[dict(path=[(0.195, -0.020, 1.030), (0.275, -0.015, 0.840), (0.305, -0.010, 0.690)], w=0.045, color=0x24484a, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, across=(0, 1, 0), joint="Hips"), dict(path=[(0.100, 0.200, 1.020), (0.125, 0.262, 0.800), (0.140, 0.300, 0.600)], w=0.055, color=0x7a3426, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.110, 0.200, 1.020), (-0.140, 0.262, 0.830), (-0.155, 0.295, 0.660)], w=0.050, color=0x24484a, color2=0xd8c8a8, zig=True, every=7, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.098, -0.040, 1.690), (-0.128, -0.050, 1.600), (-0.150, -0.045, 1.490)], w=0.013, color=0xe8e4dc, taper=True, joint="Head"), dict(path=[(-0.104, -0.020, 1.670), (-0.142, -0.025, 1.560), (-0.172, -0.020, 1.440)], w=0.012, color=0x2c2a30, taper=True, joint="Head"), dict(path=[(0.105, -0.182, 1.030), (0.150, -0.245, 0.800), (0.170, -0.285, 0.560)], w=0.060, color=0x7a3426, color2=0xd8c8a8, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.105, -0.182, 1.030), (-0.150, -0.245, 0.820), (-0.165, -0.275, 0.620)], w=0.055, color=0x24484a, color2=0xd8c8a8, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.195, -0.020, 1.030), (-0.275, -0.015, 0.820), (-0.310, -0.010, 0.640)], w=0.050, color=0x7a3426, color2=0x24484a, every=5, tassels=3, tassel=0x5a3c26, joint="Hips"), dict(path=[(-0.030, -0.150, 1.000), (-0.034, -0.190, 0.800), (-0.040, -0.226, 0.600)], w=0.062, color=0xc8b896, color2=0x6e2430, every=5, joint="Hips"),   # (the front panel, and longer ragged panels at the sides)
                 dict(path=[(-0.205, -0.010, 0.990), (-0.246, -0.006, 0.720), (-0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(0.205, -0.010, 0.990), (0.246, -0.006, 0.720), (0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
                              dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
-                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, tiers=(0.320, 0.520, 0.740)),
+                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),
@@ -5838,10 +5886,10 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
-                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a)),
-                     shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, toeLen=0.046, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
-        strips=[dict(path=[(0.0, 0.088, 1.452), (0.0, 0.126, 1.385), (0.0, 0.132, 1.300), (0.0, 0.122, 1.215), (0.0, 0.112, 1.165)], w=0.112, color=0x3a1c44, fold=0.0, joint="Chest"), dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
-                dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
+                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, ceilBack=1.455, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a, piping=0xc9a23e)),
+                     shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, toeLen=0.036, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
+        strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=3, tassel=0xc9a23e, joint="Hips"),
+                dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)]},
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
@@ -6173,20 +6221,58 @@ def make(pid):
             v.co.y = rg["at"][1] + (v.co.y - rg["at"][1]) * rg.get("ky", 1.0)
             v.co.x = rg["at"][0] + (v.co.x - rg["at"][0]) * rg.get("kx", 1.0)
             v.co.z = rg["at"][2] + (v.co.z - rg["at"][2]) * rg.get("kz", 1.0)
+        if rg.get("fur"):                                # a fur cuff: tufts pushed out at random, the lower ones hanging
+            for v in ro.data.vertices:
+                h1 = (math.sin(v.index * 12.9898 + ri * 3.1) * 43758.5453) % 1.0
+                h2 = (math.sin(v.index * 78.233 + ri * 1.7) * 12543.123) % 1.0
+                d_ = Vector((v.co.x - rg["at"][0], v.co.y - rg["at"][1], 0.0))
+                d_ = d_.normalized() if d_.length > 1e-6 else Vector((0, -1, 0))
+                v.co += d_ * rg["fur"] * (h1 - 0.25)
+                v.co.z += rg["fur"] * ((h2 - 0.5) * 1.2 - (1.4 * h1 if v.co.z < rg["at"][2] else 0.0))
+            for pol in ro.data.polygons:
+                pol.use_smooth = False
         parts.append(ro)
+    hs = P.get("hairShell")                             # a layered bob modelled over the skull: tiers of hair hanging from under the hat, sides and back only
+    if hs:
+        cy_, a_x, b_y, top_, th0 = hs.get("cy", -0.035), hs.get("a", 0.088), hs.get("b", 0.108), hs.get("top", 1.700), hs.get("front", 1.15)
+        n_th, rows_ = 72, 10
+        for li, (hem_, out_) in enumerate(hs["tiers"]):
+            vs, fs = [], []
+            for r in range(rows_):
+                f = r / (rows_ - 1)
+                for i in range(n_th + 1):
+                    th = th0 + (2 * math.pi - 2 * th0) * i / n_th
+                    tri = 2 * abs(((th * hs.get("locks", 4.1) + li * 0.37) % 1.0) - 0.5)
+                    bottom = hem_ + hs.get("jag", 0.030) * tri * (0.6 + 0.4 * math.sin(7 * th + li)) + hs.get("sideUp", 0.03) * math.sin(th) ** 2
+                    edge_ = min(th - th0, 2 * math.pi - th0 - th)             # near the face the hair is shorter and lies closer: no hard front edge
+                    bottom += hs.get("frontUp", 0.055) * smoothstep(0.45, 0.0, edge_)
+                    z_ = top_ + (bottom - top_) * f
+                    tuck = 1.0 - hs.get("tuck", 0.10) * smoothstep(1.62, 1.50, z_)
+                    o_ = (out_ * min(1.0, f * 3) + 0.004 * math.sin(th * 9 + li * 2) * f) * (0.35 + 0.65 * smoothstep(0.0, 0.40, edge_))
+                    vs.append(Vector((math.sin(th) * (a_x * tuck + o_), cy_ - math.cos(th) * (b_y * tuck + o_), z_)))
+            for r in range(rows_ - 1):
+                for i in range(n_th):
+                    q = r * (n_th + 1) + i
+                    fs.append((q, q + 1, q + n_th + 2, q + n_th + 1))
+            ho = plain_mesh(f"melena{li}", vs, fs, hs.get("color", P.get("hairColor", 0x121012)), 0.7)
+            sd = ho.modifiers.new("grosor", "SOLIDIFY")
+            sd.thickness = 0.002
+            rigid(ho, "Head")
+            parts.append(ho)
     for si, st in enumerate(P.get("strips", [])):       # hanging cloth: a scarf's ends, a sash's tails (a ribbon along a path)
         path = [Vector(q) for q in st["path"]]
-        dense = [path[i].lerp(path[i + 1], k / 6) for i in range(len(path) - 1) for k in range(6)] + [path[-1]]
+        nd_ = 14 if st.get("motif") else 6               # (motif: a finer weave, so thin drawn signs fit on it)
+        dense = [path[i].lerp(path[i + 1], k / nd_) for i in range(len(path) - 1) for k in range(nd_)] + [path[-1]]
         for _ in range(3):
             dense = [dense[0]] + [(dense[i - 1] + 2 * dense[i] + dense[i + 1]) / 4 for i in range(1, len(dense) - 1)] + [dense[-1]]
         ac = Vector(st.get("across", (1, 0, 0))).normalized()
-        hw_s, us = st.get("w", 0.05), (-1.0, -0.5, 0.0, 0.5, 1.0)
+        hw_s, us = st.get("w", 0.05), (tuple(-1.0 + i / 6 for i in range(13)) if st.get("motif") else (-1.0, -0.5, 0.0, 0.5, 1.0))
         vs, fs = [], []
         for i, q in enumerate(dense):
             tg = (dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]).normalized()
             nr_ = tg.cross(ac).normalized()
             for u in us:
-                vs.append(q + ac * hw_s * u * ((math.sin(math.pi * (0.06 + 0.94 * i / (len(dense) - 1))) ** 0.6) if st.get("taper") else 1.0) + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35))
+                vs.append(q + ac * hw_s * u * ((math.sin(math.pi * (0.06 + 0.94 * i / (len(dense) - 1))) ** 0.6) if st.get("taper") else 1.0) + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35 * 6 / nd_))
         for i in range(len(dense) - 1):
             for k in range(len(us) - 1):
                 a_ = i * len(us) + k
@@ -6197,7 +6283,8 @@ def make(pid):
             for pi_, pol in enumerate(so_.data.polygons):
                 row, k = divmod(pi_, len(us) - 1)
                 zig_ = st.get("zig") and row % 4 == (k if (row // 4) % 2 == 0 else len(us) - 2 - k)   # a woven zigzag running down the cloth
-                if zig_ or row % st.get("every", 5) == 2 and k in st.get("cols", (1, 2)) or k in st.get("edge", ()) :
+                mot_ = st.get("motif") and (k in (1, 10) or 2 <= k <= 9 and row % 12 < 8 and STRIP_SIGNS[(row // 12 + si) % len(STRIP_SIGNS)][row % 12][k - 2] == "X")   # thin signs of the second colour between two edge lines
+                if mot_ or not st.get("motif") and zig_ or not st.get("motif") and row % st.get("every", 5) == 2 and k in st.get("cols", (1, 2)) or k in st.get("edge", ()) :
                     pol.material_index = 1
         sd = so_.modifiers.new("grosor", "SOLIDIFY")
         sd.thickness = 0.003

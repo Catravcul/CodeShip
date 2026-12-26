@@ -63,10 +63,15 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
   }
 
   // Each building that stands, from afar and before its model: its three living trees, at their real size and place
-  // (SAB-002: the middle one the tallest, ~50 m; SAB-006: its apple trees, one behind and two in front, with its red apple).
+  // (SAB-002: the middle one the tallest, ~50 m; SAB-006: its apple trees, one behind and two in front, with its red apple;
+  // the Matriz: its central tree of 180 m between the two of its sides; the Residencias: three in a row, west of its
+  // origin; the Convivencia: its three colossal trees). Each tree: east, south, height and crown radius, m.
   const BULTOS: Readonly<Record<string, { readonly arboles: readonly (readonly [number, number, number, number])[]; readonly hojas: number; readonly manzana?: readonly [number, number, number, number] }>> = {
     "SAB-002": { arboles: [[0, 0, 50, 22], [-22, -4, 36, 17], [23, -2, 38, 18]], hojas: 0x4f6a2c },
     "SAB-006": { arboles: [[0, -25, 60, 24], [-30, 8, 48, 22], [30, 8, 48, 22]], hojas: 0x4c7a2a, manzana: [0, 13, 11, 5.5] },
+    "SAB-003": { arboles: [[0, 0, 185, 62], [-110, -30, 112, 40], [110, -30, 112, 40]], hojas: 0x4a6b2e },
+    "SAB-004": { arboles: [[0, 0, 52, 17], [-40, 3, 21, 9], [-68, -1, 43, 14]], hojas: 0x4f6f2c },
+    "SAB-005": { arboles: [[-34, -11, 44, 17], [-3.5, -20, 46, 18], [31, -10, 44, 17]], hojas: 0x4d6e2d },
   };
   const bultos: Record<string, THREE.Object3D> = {};
   for (const e of EMPLAZAMIENTOS.filter((q) => q.hecho)) {
@@ -74,7 +79,9 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
     if (!b) continue;
     const bulto: THREE.BufferGeometry[] = [];
     for (const [dx, dz, alto, copa] of b.arboles) {
-      const tronco = new THREE.CylinderGeometry(2.2, 3.6, alto * 0.7, 8);
+      // (a trunk as thick as its tree is tall: the Matriz's, four times the others')
+      const k = Math.max(1, alto / 55);
+      const tronco = new THREE.CylinderGeometry(2.2 * k, 3.6 * k, alto * 0.7, 8);
       tronco.translate(dx, alto * 0.35, dz);
       bulto.push(color(sinUv(tronco), 0x6b5a48));
       const hojas = new THREE.SphereGeometry(1, 10, 7);

@@ -156,7 +156,7 @@ def ropa_lale():
     im = letters([("CAST", 14, 6, 150), ("LOVE", 14, 146, 150), ("TEC", 178, 338, 96)], 460, 460, NEGRO, (92, 394, 50))
     ImageDraw.Draw(im).line([(16, 316), (440, 316)], fill=(*[int(v) for v in rgb(0x8d8984)], 255), width=4)
     out.append(decal("rotulo", b, im, (.062, -.13, 1.262), .092, .092, base=CREMA))
-    side = letters([("CASTLOVE", 6, 4, 92)], 480, 120, CREMA).rotate(90, expand=True)
+    side = letters([("CASTLOVE", 6, 12, 82)], 480, 120, CREMA).rotate(90, expand=True)
     out.append(decal("rotulo-manga", b, side, (.28, 0, 1.285), .026, .150, d=(1, -.12, 0), n=(6, 24), base=NEGRO))
     # the backpack's straps: over each shoulder, down the front and under the arm
     for s in (1, -1):

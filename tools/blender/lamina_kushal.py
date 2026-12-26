@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon,
+from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon,
                          quitar_piel, ruido, suave, torno, zapato_corte)
 
 MORADO, MORADO_OSC, MARINO, VERDE, VINO = 0x54205f, 0x33183f, 0x201d3c, 0x1b3432, 0x66213f
@@ -72,17 +72,20 @@ def sol(L, x, y, R, color, donde):
 
     def anillo(q, w):
         L.tinta(np.clip(.5 - (np.abs(r - q) - w / 2) / .0008, 0, 1) * donde, color, .92)
-    anillo(.60 * R, .045 * R), anillo(.50 * R, .02 * R), anillo(.20 * R, .05 * R)
+    anillo(.52 * R, .040 * R), anillo(.435 * R, .018 * R), anillo(.17 * R, .045 * R)
     for i in range(16):
         d = np.abs((a - TAU * i / 16 + math.pi) % TAU - math.pi) * r
-        largo = R if i % 4 == 0 else .92 * R if i % 2 == 0 else .82 * R
-        an = .058 * R * np.clip((largo - r) / (largo - .64 * R), 0, 1)
-        L.tinta(np.clip(.5 + (an - d) / .0008, 0, 1) * (r > .64 * R) * (r < largo) * donde, color, .92)
+        largo = R if i % 4 == 0 else .90 * R if i % 2 == 0 else .76 * R
+        an = (.062 if i % 2 == 0 else .044) * R * np.clip((largo - r) / (largo - .56 * R), 0, 1)
+        L.tinta(np.clip(.5 + (an - d) / .0008, 0, 1) * (r > .56 * R) * (r < largo) * donde, color, .92)
+    for q in range(4):                                                     # the broken inner ring, turning
+        t = np.linspace(.25, 1.35, 10) + q * math.pi / 2
+        L.trazo(np.c_[x + (.33 - .05 * (t - t[0])) * R * np.cos(t), y + (.33 - .05 * (t - t[0])) * R * np.sin(t)], .030 * R, color, donde=donde)
     for s in (1, -1):
         t = np.linspace(0, math.pi, 12)
-        L.trazo(np.c_[x + .40 * R * np.cos(t), y + s * .24 * R * np.sin(t)], .035 * R, color, donde=donde)
-        L.trazo([(x + s * .40 * R, y), (x + s * .50 * R, y)], .05 * R, color, donde=donde)
-        L.trazo([(x, y + s * .24 * R), (x, y + s * .50 * R)], .05 * R, color, donde=donde)
+        L.trazo(np.c_[x + .36 * R * np.cos(t), y + s * .21 * R * np.sin(t)], .030 * R, color, donde=donde)
+        L.trazo([(x + s * .36 * R, y), (x + s * .435 * R, y)], .04 * R, color, donde=donde)
+        L.trazo([(x, y + s * .21 * R), (x, y + s * .435 * R)], .04 * R, color, donde=donde)
 
 
 def vestir(body, eyes, P, C):
@@ -128,7 +131,7 @@ def vestir(body, eyes, P, C):
         o, d, r = torno(C.brazo[k], C.eje_brazo[k], T, Sz, 1.385, .15)
         hol = .004 + .010 * suave(1.40, 1.22, Sz) + .013 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
         arr = .0022 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
-        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .056, 9)), 6, True) + hol + arr)[..., None]
+        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .045 + .010 * suave(1.24, 1.38, Sz), 9)), 6, True) + hol + arr)[..., None]
         A[..., 0] = np.where(A[..., 0] * k < .13, .13 * k, A[..., 0])
         M.rejilla(A, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003, uv=(.05, .45, .04, .5))
     partes.append(M.objeto(C, material("camiseta", L, rough=.9)))
@@ -186,7 +189,7 @@ def vestir(body, eyes, P, C):
     L.trazo([(.0, 1.418), (.17, 1.405)], .0022, osc, X, Z, L.Y > .0)       # the yoke's seam behind, and the side seams
     L.trazo([(1.72, 1.0), (1.60, 1.24)], .012, osc, ath, Z, alfa=.8)
     atras = L.Y > .01
-    sol(L, 0.0, 1.268, .083, ORO, atras)
+    sol(L, -.012, 1.275, .096, ORO, atras)
     # the armholes: an oval cut through the cloth, with a grey ragged edge
     g = ruido(2048, 1024, 260, 130, 21) * .55 + ruido(2048, 1024, 600, 280, 22) * .45
     ax, bz = np.abs(L.X) - .148 - .012 * suave(1.36, 1.44, L.Z), L.Z - 1.262
@@ -343,9 +346,11 @@ def vestir(body, eyes, P, C):
     tex.c *= (1 - .22 * suave(-.1, -1, ga))[..., None]
     nu, m = 46, 15
     cam = linea([(-.150, .020, 1.462), (-.112, .058, 1.500), (-.055, .080, 1.518), (.010, .086, 1.522), (.070, .076, 1.518), (.120, .058, 1.500), (.150, .060, 1.462)], nu)
+    debajo = (bvh_rejilla(V, False), bvh_rejilla(K, False))
     for q in cam:                                                         # (it lies on the vest, not in the air)
-        h = C.tronco.ray_cast((q[0], q[1] - .030, 1.75), (0, 0, -1), .6)
-        q[2] = h[0].z + .030 if h[0] is not None and abs(q[0]) > .075 else q[2]
+        h = [b.ray_cast((q[0], q[1] + e, 1.75), (0, 0, -1), .6)[0] for b in debajo for e in (-.015, 0, .010)]
+        h = [p.z for p in h if p is not None]
+        q[2] = max(h) + .016 if h and abs(q[0]) > .075 else q[2]
     cam = linea(cam[[0, 6, 13, 20, 26, 33, 39, 45]], nu)
     G = np.zeros((m, nu, 3))
     w = np.linspace(-1, 1, m)
@@ -353,9 +358,12 @@ def vestir(body, eyes, P, C):
         t = i / (nu - 1)
         fuera = np.array([cam[i, 0], cam[i, 1] + .02, 0])
         fuera /= np.linalg.norm(fuera)
+        s = float(suave(.080, .135, abs(cam[i, 0])))                       # (upright at the nape, flat on the shoulders)
+        cruza = np.array([0, -s, 1 - s]) / math.hypot(s, 1 - s)
+        fuera = fuera * (1 - s) + np.array([0, 0, s])
         an = .040 * (.45 + .55 * math.sin(math.pi * min(1, max(0, .08 + .9 * t))) ** .5)
         for j in range(m):
-            G[j, i] = cam[i] + np.array([0, 0, 1]) * (-w[j] * an * .9) + fuera * (.004 + .020 * (w[j] * .5 + .5) ** 1.3 + .0065 * math.sin(6.5 * w[j] + 5 * t))
+            G[j, i] = cam[i] + cruza * (-w[j] * an * .9) + fuera * (.004 + .020 * (w[j] * .5 + .5) ** 1.3 + .0065 * math.sin(6.5 * w[j] + 5 * t))
     M.rejilla(G[::-1], ("piel", ("Head", "ShoulderLeft", "ShoulderRight", "ForearmLeft", "ForearmRight")), dentro=.004, uv=(0, 1, .55, .68))
     for pts, an, fa, bor in (([(.118, .078, 1.485), (.122, .122, 1.44), (.120, .142, 1.30), (.122, .160, 1.05), (.130, .172, .80), (.136, .170, .600)], [(0, .085), (.15, .120), (1, .150)], .4, 3),
                              ([(.142, .052, 1.480), (.160, .098, 1.42), (.166, .118, 1.28), (.176, .128, 1.05), (.184, .128, .86), (.186, .124, .745)], [(0, .06), (.2, .090), (1, .115)], 1.9, 3)):

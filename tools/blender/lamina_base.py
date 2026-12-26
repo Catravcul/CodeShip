@@ -573,7 +573,7 @@ def tope(C, th, holgura, fuera, desde=1.30, hasta=1.60, z0=1.30, eje=(0, -.01), 
     return out
 
 
-def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head"):
+def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=False):
     """The line of the upper lashes, laid on the very edge of the lid (where, looking from the front, the skin gives
     way to the eyeball), thickening outwards and leaving in a wing."""
     for e in eyes:
@@ -596,6 +596,10 @@ def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head"):
             p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
         fin = p[-1]
         w = np.array([fin + np.array([sg * ala * t, .55 * ala * t, sube * ala * t]) for t in (.33, .66, 1.0)])
+        if sobre:                                                          # (the wing laid on the skin, not through it)
+            for q in w:
+                h = C.todo.ray_cast(Vector((q[0], cen[1] - .06, q[2])), (0, 1, 0), .1)[0]
+                q[1] = h.y - .0006 if h is not None else q[1]
         p = np.vstack([p, w])
         t = np.linspace(0, 1, len(p))
         M.tubo(p, grueso * np.interp(t, [0, .3, .82, .9, 1], [.35, .8, 1.35, 1.1, .1]), peso, m=6, ref=(0, 0, 1), plano=.8)

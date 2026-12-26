@@ -154,21 +154,26 @@ ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
 # reception's open deck, its lowest level: the Commander stands on it before the trunk (where the concept draws its cyan
 # hologram), its stream falls through a railed opening in the deck to a spring among the roots, in front (as M15).
 # It stands out of the way of the spiral ramp that winds over the reception (r 5.2–8.2 from −14° to −135°, 2.7 m up).
+# As sheet I01-A draws it, it rises out of the railed opening itself: its trunk of water is the stream that falls.
 MINI = (11.0, -100.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
-HUECO = (10.2, 11.8, -90.0, -80.0)  # the opening in the deck, beside it: radii and angles
-MANANTIAL = (11.0, -85.0)  # the spring's middle on the ground, under the opening
+HUECO = (9.0, 13.0, -110.0, -90.0)  # the opening in the deck, round it: radii and angles
+MANANTIAL = (11.0, -100.0)  # the spring's middle on the ground, under the opening
 AGUA_C = (0.62, 0.95, 1.0)
 ci.CORTES["recepcion"] = HUECO
 
 
-def mini_comandante(m, c):
-    """The water's small tree on its gold basin: twisted threads of water up to half its height, then branches to the sky,
-    each ending in a drop of light."""
+def mini_comandante(m, c, cuenco=False):
+    """The water's small tree: twisted threads of water up to half its height, then branches to the sky, each ending in
+    a drop of light. Its foot is the stream that falls through the opening (with cuenco, a gold basin on the deck)."""
     c = Vector(c)
-    torno(m, c, [(0.01, 0), (1.25, 0), (1.42, 0.42), (1.48, 0.56), (1.36, 0.6), (1.18, 0.42)], 28, METAL, ORO)
-    torno(m, c, [(0.01, 0.44), (1.2, 0.44), (1.2, 0.46)], 28, VIDRIO, AGUA_C)
-    for i in range(9):  # the lit ring at its foot
-        caja(m, (0, 0, 0), (0.04, 0.3, 0.06), CIAN, (1, 1, 1), M=giro(TAU * i / 9, c + polar(1.45, TAU * i / 9, 0.3)))
+    if cuenco:
+        torno(m, c, [(0.01, 0), (1.25, 0), (1.42, 0.42), (1.48, 0.56), (1.36, 0.6), (1.18, 0.42)], 28, METAL, ORO)
+        torno(m, c, [(0.01, 0.44), (1.2, 0.44), (1.2, 0.46)], 28, VIDRIO, AGUA_C)
+        for i in range(9):  # the lit ring at its foot
+            caja(m, (0, 0, 0), (0.04, 0.3, 0.06), CIAN, (1, 1, 1), M=giro(TAU * i / 9, c + polar(1.45, TAU * i / 9, 0.3)))
+    else:
+        for k in range(3):  # the water widening where the trunk becomes the falling stream
+            tubo(m, [c + polar(0.5 + 0.12 * k, TAU * i / 16 + k, 0.1 + 0.18 * k) for i in range(17)], 0.05, VIDRIO, 4, col=AGUA_C)
     alto = 5.2
     for k in range(7):  # the trunk: threads of water that twist round each other
         a0 = TAU * k / 7
@@ -212,6 +217,28 @@ def manantial(m, c):
             helecho(m, c + polar(3.4, a + 0.2), m.rng.uniform(0.9, 1.4), a)
     for i in range(10):  # the ripples where it falls
         tubo(m, [c + polar(0.6 + 0.12 * (i % 3), TAU * k / 12, 0.1) for k in range(13)], 0.02, CIAN, 3, col=(0.85, 1, 1))
+    # Sheet E05-A: lilies on the still side, reeds at its rim, and the brook that leaves it for the savanna (the water
+    # the animals reach: dossier 01, «preservar … acceso al agua»).
+    for i in range(9):
+        q = c + polar(1.2 + 0.9 * m.rng.random(), 0.6 * i + 1.0, 0.09)
+        e, t0 = m.rng.uniform(0.18, 0.3), m.rng.random() * TAU
+        m.add([q] + [q + polar(e, t0 + 0.2 + (TAU - 0.4) * k / 9, 0.004) for k in range(10)], [(0, k + 1, k + 2) for k in range(9)], COLOR, m.var((0.26, 0.48, 0.16)), fija=True)
+    for i in range(6):
+        q = c + polar(2.3, TAU * i / 6 + 0.5)
+        for k in range(7):
+            t = TAU * k / 7
+            tubo(m, [q + polar(0.05, t), q + polar(0.12, t, 0.8 + 0.4 * (k % 3)), q + polar(0.2, t + 0.2, 1.2 + 0.4 * (k % 3))], 0.02, COLOR, 3, col=(0.42, 0.58, 0.22))
+        barra(m, q + Z * 1.0, q + Z * 1.35, S.redondo(0.04, 6), COLOR, (0.45, 0.3, 0.16), testa=False)
+    fuera = math.atan2(c.y, c.x)  # out from the trunk
+    pts = [c + polar(2.4 + 1.6 * k, fuera + 0.18 * math.sin(k * 1.3), 0.04 - 0.012 * k) for k in range(7)]
+    for p_, q_ in zip(pts, pts[1:]):
+        L = (q_ - p_).length
+        u = (q_ - p_) / L
+        n_ = Vector((-u.y, u.x, 0))
+        w = 0.6
+        m.add([p_ - n_ * w, p_ + n_ * w, q_ + n_ * w, q_ - n_ * w], [(0, 1, 2, 3)], VIDRIO, (0.32, 0.62, 0.72), fija=True)
+        for s_ in (-1, 1):
+            roca(m, p_ + n_ * s_ * (w + 0.25), (0.45, 0.35, 0.25), 960 + int(L * 10) + s_, fuera)
 
 
 def g_recepcion(m):
@@ -221,11 +248,7 @@ def g_recepcion(m):
     r0, r1, a0, a1 = HUECO
     pts = ([polar(r0 - 0.15, RAD(a0 + (a1 - a0) * k / 8), z) for k in range(9)] + [polar(r1 + 0.15, RAD(a1 - (a1 - a0) * k / 8), z) for k in range(9)])
     pretil(m, pts + pts[:1], 3)
-    rc = (r0 + r1) / 2  # the gilded runnel from the basin's lip to the opening
-    ini, fin = polar(MINI[0], RAD(MINI[1] + 7.2), z + 0.45), polar(rc, RAD(a0 - 0.6), z + 0.3)
-    tubo(m, [ini, fin], 0.16, METAL, 6, col=ORO)
-    tubo(m, [ini + Z * 0.1, fin + Z * 0.1], 0.1, VIDRIO, 6, col=AGUA_C)
-    chorro(m, polar(rc, RAD((a0 + a1) / 2), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
+    chorro(m, polar(MINI[0], RAD(MINI[1]), z + 0.6), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
     manantial(m, polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.0))
 
 
@@ -665,13 +688,13 @@ def recepcion(m):
         S.silla(m, (-0.5, -0.4, 0), G(-115))
         S.silla(m, (0.5, -0.4, 0), G(-65))
     c = polar(MINI[0], RAD(MINI[1]))
-    for d in (-38, 38):  # I01: the monitoring desks, on the trunk's side of the Commander, facing it
-        g = RAD(MINI[1] + 180 + d)
-        S.puesto(m, c + polar(3.4, g), g + math.pi, 1.7, 0.75, 2)
-    S.mesa_lab(m, 12.3, G(-70), 1.8, 0.8, 1, 1)  # I22: the water-research bench by the opening
-    for a in (-128, -114):  # orientation and enrolment
+    for d in (-90, 90):  # I01: the monitoring desks, either side of the Commander's opening, facing it
+        g = RAD(MINI[1] + d)
+        S.puesto(m, c + polar(3.7, g), g + math.pi, 1.7, 0.75, 2)
+    S.mesa_lab(m, 12.3, G(-64), 1.8, 0.8, 1, 1)  # I22: the water-research bench by the opening
+    for a in (-134, -147):  # orientation and enrolment
         S.puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
-    for a, r in ((-147, 11.3), (-12, 11.6), (26, 11.6)):  # the original's open tables
+    for a, r in ((-160, 11.3), (-12, 11.6), (26, 11.6)):  # the original's open tables
         S.mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
     aseos(m, polar(11.9, G(-173)), G(7))
     instalaciones(m, polar(12.2, G(132)), G(132 + 180))

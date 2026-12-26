@@ -52,7 +52,7 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    09 y 12, los acristala). `SAB002_LABS_CERRADOS=1` vuelve al cristal. En el observatorio, las dos consolas junto a la
    pared sur salen y el atril se aparta, para que haya 2 m de paso hasta cada pieza.
 8. **Avisos del revisor, resueltos.** El mini Comandante va a 11 m del eje (a −100°), fuera del alcance de la espiral
-   con sus ramas, y su hueco con barandilla queda a su lado (de −90° a −80°), con el manantial debajo. `choques` mira
+   con sus ramas (su hueco, en el punto 10). `choques` mira
    ahora cada camino del edificio junto al Comandante, por debajo de su copa y una cabeza por encima, así que la
    espiral cuenta, y también en `exportar`. El pie de la rampa se alarga solo 1,5 m por la curva y arranca a 11,1 m del
    tronco izquierdo, fuera de su campana de raíces (lo vigila `edificios.test.ts`).
@@ -66,6 +66,11 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    el brazo y un pequeño robot de seis ruedas. El estudio colectivo (I18) es la terraza de estudio, y el control
    astronómico (I21), las consolas del observatorio. Con eso, las 24 actividades tienen su sitio.
    `sab002.py vistas <carpeta> agua,terrazas` las pinta de cerca.
+
+10. **Láminas I01 y E05.** Como en I01-A, el mini Comandante sale del propio hueco con barandilla (de −110° a −90°,
+    entre 9 y 13 m del eje): su tronco de agua es el chorro que cae hasta el manantial. Los puestos de monitoreo lo
+    miran desde los dos lados del hueco. Como en E05-A, el manantial lleva nenúfares, juncos y un arroyo que sale hacia
+    la sabana entre piedras, el agua a la que llegan los animales.
 
 ## Pendiente
 

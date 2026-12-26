@@ -17,7 +17,7 @@
 /* ---- El Mundo ---- */
 .pt-portada { display: flex; flex-direction: column; }
 .pt-heroe { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 432px; padding: 0 16px 14px; overflow: hidden; }
-.pt-arte { position: absolute; top: 0; left: 0; width: 100%; height: 300px; object-fit: cover; object-position: 27% 0; -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent); }
+.pt-arte { position: absolute; top: 0; left: 0; width: 100%; height: 330px; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent); }
 .pt-titulo { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .pt-ceja { display: none; margin: 0; }
 .pt-titulo h1 br { display: none; }
@@ -48,8 +48,10 @@
 /* ---- Historia ---- */
 .hs-cuerpo { display: flex; flex-direction: column; gap: 10px; }
 .hs-heroe { position: relative; min-height: 396px; overflow: hidden; }
-.hs-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(transparent 6%, #000 34%, #000 74%, transparent); mask-image: linear-gradient(transparent 6%, #000 34%, #000 74%, transparent); }
-.hs-heroe picture { position: absolute; inset: 60px 0 0; }
+.hs-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0.75; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+/* The chosen one, cut out, over the sanctuary (on the desktop design the three are in the picture). */
+.hs-retrato { position: absolute; left: 50%; top: 96px; width: auto; height: 470px; object-fit: cover; object-position: 50% 0; transform: translateX(-50%); -webkit-mask-image: linear-gradient(#000 44%, transparent 63%); mask-image: linear-gradient(#000 44%, transparent 63%); filter: drop-shadow(0 4px 14px #0009); }
+.hs-heroe picture { position: absolute; inset: 0; }
 .hs-intro { position: relative; padding: 8px 20px 0; text-align: center; }
 .hs-intro h1 { font-variant-caps: small-caps; }
 .hs-intro p { max-width: 330px; margin: 6px auto 0; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
@@ -100,7 +102,7 @@
 /* ---- Guerras ---- */
 .gr-cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 0 10px 14px; }
 .gr-heroe { position: relative; margin: 0 -10px; padding: 14px 16px 12px; text-align: center; overflow: hidden; }
-.gr-heroe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0.55; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.gr-heroe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; opacity: 0.6; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 .gr-heroe div { position: relative; }
 .gr-heroe p { max-width: 280px; margin: 6px auto 0; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
 .gr-config, .gr-previa, .gr-resumen { padding: 14px; }
@@ -150,7 +152,9 @@
   .pg-seccion { font-size: 25px; }
 
   .pt-heroe { min-height: clamp(380px, 31.5vw, 640px); justify-content: center; padding: 0 clamp(24px, 4vw, 90px) 26px; }
-  .pt-arte { left: auto; right: 0; width: auto; max-width: 80%; height: 100%; aspect-ratio: 1184 / 522; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+  .pt-arte { height: 100%; -webkit-mask-image: none; mask-image: none; }
+  .pt-heroe::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, #07141be0, #07141b99 24%, transparent 42%); }
+  .pt-titulo { z-index: 1; }
   .pt-titulo { align-items: flex-start; text-align: left; }
   .pt-ceja { display: block; margin-bottom: 8px; font-size: clamp(14px, 1.05vw, 18px); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mc-oro-claro); }
   .pt-titulo h1 br { display: inline; }
@@ -179,8 +183,9 @@
 
   .hs-cuerpo { position: relative; gap: 0; padding-bottom: 0; }
   .hs-heroe { min-height: clamp(470px, 34.5vw, 720px); padding: clamp(20px, 1.9vw, 44px) clamp(24px, 3.4vw, 80px) 30px; }
-  .hs-heroe picture { inset: 0 0 0 auto; width: 80%; }
-  .hs-arte { object-position: 50% 12%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+  .hs-heroe picture { inset: 0 0 0 auto; width: 86%; }
+  .hs-arte { object-position: 50% 14%; opacity: 1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+  .hs-retrato { display: none; }
   .hs-intro { padding: 0; text-align: left; }
   .hs-intro p { max-width: 350px; margin: 12px 0 0; padding-top: 14px; font-size: 21px; border-top: 1px solid #b98f4a99; }
   .hs-personajes { position: relative; bottom: auto; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 24px; }
@@ -205,7 +210,7 @@
 
   .gr-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 21.5vw, 420px); grid-template-rows: auto 1fr auto; gap: 14px 16px; padding: 0 clamp(18px, 2vw, 40px) 24px; }
   .gr-heroe { grid-column: 1 / -1; margin: 0 calc(-1 * clamp(18px, 2vw, 40px)); padding: clamp(16px, 1.5vw, 40px) clamp(30px, 3.6vw, 90px); text-align: left; }
-  .gr-heroe img { left: auto; width: 74%; opacity: 1; object-position: 50% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .gr-heroe img { left: auto; width: 74%; opacity: 1; object-position: 50% 36%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   .gr-heroe p { max-width: 360px; margin: 10px 0 0; padding-top: 12px; font-size: 21px; border-top: 1px solid #b98f4a99; }
   .gr-config { padding: 18px 26px; }
   .gr-ajustes { grid-template-columns: minmax(0, 1.4fr) 150px minmax(0, 1.4fr); gap: 26px; }

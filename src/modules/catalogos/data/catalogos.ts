@@ -51,7 +51,7 @@ const humano = (id: string, fuente: string): EntradaCatalogo => entrada("persona
 const criatura = (id: string, doc: string): EntradaCatalogo => {
   const reg = NOMBRES.get(id)?.registro ?? id;
   const f = fichaEspecie(reg);
-  return entrada("personaje", id, pjNombre(id), "ficcion", `Codeship, ${doc} (su papel; su especie, ${f?.nombre ?? reg}: ${f?.fuente ?? "sin ficha"})`, doc);
+  return entrada("personaje", id, pjNombre(id), "ficcion", `CastLove, ${doc} (su papel; su especie, ${f?.nombre ?? reg}: ${f?.fuente ?? "sin ficha"})`, doc);
 };
 
 const MAESTROS_S1_DOC = "docs/design/maestros-s1.md";
@@ -76,13 +76,13 @@ const JAMIESON_2021 = fichaEspecie("pez-caracol-hadal")?.fuente ?? "";
 const FONDO_DOC = "docs/design/santuario2.md";
 /** Los sitios del fondo (sitiosFondo), con su fuente; su etiqueta es la del sitio. */
 const FONDO_FUENTE: Readonly<Record<string, [string, string]>> = {
-  compuerta: ["Codeship, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
+  compuerta: ["CastLove, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
   "limiting-factor": ["Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019)", "https://en.wikipedia.org/wiki/DSV_Limiting_Factor"],
   chimeneas: ["White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent", "https://en.wikipedia.org/wiki/Hydrothermal_vent"],
   volcan: ["Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa)", "https://en.wikipedia.org/wiki/South_Sandwich_Islands"],
   carrona: [`${JAMIESON_2021}; ${RECORD_PEZ.source}`, "https://en.wikipedia.org/wiki/Snailfish"],
-  borron: ["Codeship, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus", "https://en.wikipedia.org/wiki/Blobfish"],
-  guardian: ["Codeship, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia", "https://en.wikipedia.org/wiki/Ichthyotitan"],
+  borron: ["CastLove, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus", "https://en.wikipedia.org/wiki/Blobfish"],
+  guardian: ["CastLove, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia", "https://en.wikipedia.org/wiki/Ichthyotitan"],
   xenofioforos: [XENOFIOFOROS.tamM.source, "https://en.wikipedia.org/wiki/Xenophyophorea"],
 };
 
@@ -135,7 +135,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     entrada("sitio", "agujero-negro", "Sagitario A*, en el polo de abajo", "real", "Event Horizon Telescope Collaboration 2022, ApJL 930: L12 (la sombra de Sagitario A*); su tamaño en la nave, nuestro (D58)", "https://en.wikipedia.org/wiki/Sagittarius_A*"),
     ...["compuerta-arriba", "compuerta-planta"].map((id) => {
       const g = porId(COMPUERTAS_S2, id);
-      return entrada("objeto", id, g?.nombre ?? id, g?.reality ?? "ficcion", `Codeship, D123 y D138: ${g?.cruzar ?? ""}`, FONDO_DOC);
+      return entrada("objeto", id, g?.nombre ?? id, g?.reality ?? "ficcion", `CastLove, D123 y D138: ${g?.cruzar ?? ""}`, FONDO_DOC);
     }),
   ],
   "s2-fondo": [
@@ -156,7 +156,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...S3_INSECTOS.map((id) => criatura(`insecto:${id}`, MAESTROS_S3_DOC)),
     criatura("emblema:abeja", "docs/design/pupa-abeja.md"),
     criatura("protector:dragon", "docs/design/dragon.md"),
-    ...S3_ISLAS_REINO.map((id) => entrada("sitio", id, buildLayout(1, "nubes").islands.find((i) => i.id === id)?.name ?? id, "ficcion", "Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube)", "docs/design/nubes.md")),
+    ...S3_ISLAS_REINO.map((id) => entrada("sitio", id, buildLayout(1, "nubes").islands.find((i) => i.id === id)?.name ?? id, "ficcion", "CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube)", "docs/design/nubes.md")),
   ],
   "s3-isla": [
     ...especies(ISLA_ESPECIES),

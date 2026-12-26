@@ -90,7 +90,7 @@ export async function entrarEscenario(page, id, { nueva = false } = {}) {
   if (n) await page.touchscreen.tap(n.x, n.y).catch(() => page.mouse.click(n.x, n.y));
   // A point under another one's label: focused through the same call a tap makes.
   if ((await page.evaluate(() => window.codeshipInicio.state.foco)) !== id) await page.evaluate((x) => window.codeshipInicio.probar.enfocar(x), id);
-  await page.waitForSelector(".start-screen .mf-capa:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector(".start-screen .ss-ficha:not([hidden])", { timeout: 15000 });
   const nuevaBtn = page.locator('.start-screen [data-mf="nueva"]');
   await tapIt(nueva && (await nuevaBtn.count()) ? nuevaBtn : page.locator('.start-screen [data-mf="ir"]'));
 }

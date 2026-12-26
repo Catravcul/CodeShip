@@ -1,7 +1,7 @@
 /* The 3D catalogues (catalogo-marco.ts; Berón 2026-12-26, docs/design/referencias/menus/catalogos.jpg), inside the menus'
    frame (marco.css). On the phone: categories, search, the model, its card and the strip; from 900 px on, the desktop
    design, with the categories at the left and the card at the right. The page itself does not scroll. */
-.cm { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; font: 17px/1.28 var(--mc-letra); color: var(--mc-papel); background: radial-gradient(ellipse at 50% 42%, #2b6079, #0e2733 48%, #07141b 82%); }
+.cm { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; font: 17px/1.28 var(--mc-letra); color: var(--mc-papel); background: radial-gradient(ellipse at 50% 42%, #1f5570b0, #0b2430dd 52%, #07141bf5 86%), url("/portada/fondo-catalogos.webp") center / cover, #07141b; }
 .cm, .cm * { box-sizing: border-box; }
 .cm :where(button, a, input) { font: inherit; color: inherit; }
 .cm button { cursor: pointer; }

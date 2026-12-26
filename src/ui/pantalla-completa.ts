@@ -80,7 +80,7 @@ export function fullscreenValue(): string {
 
 export const FULLSCREEN_HELP_API = "Sin las barras del navegador: más mapa y más escena en móviles pequeños. Se puede salir con el mismo ajuste";
 export const FULLSCREEN_HELP_IPHONE =
-  "En iPhone, Safari no deja poner una página a pantalla completa: toca Compartir → «Añadir a pantalla de inicio» y abre Codeship desde su icono; se abre sin barras";
+  "En iPhone, Safari no deja poner una página a pantalla completa: toca Compartir → «Añadir a pantalla de inicio» y abre CastLove desde su icono; se abre sin barras";
 export const FULLSCREEN_HELP_INSTALLED = "Abierto desde el icono de la pantalla de inicio: ya está sin las barras del navegador";
 
 export function fullscreenHelp(): string {

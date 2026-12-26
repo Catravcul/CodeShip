@@ -90,7 +90,7 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     geo: { lat: -0.6, lon: -90.5, r: 1.45, donde: "En órbita, sobre el lanzacohetes del 3 (la distancia a Bennu, sin escala)" },
     state: "jugable",
     reality: "ficcion",
-    source: "Codeship, docs/design/santuario3-iniciacion.md §5 (el sexto, encima de los cinco de Cold Sanctuary)",
+    source: "CastLove, docs/design/santuario3-iniciacion.md §5 (el sexto, encima de los cinco de Cold Sanctuary)",
   },
   {
     // D167 (Berón 2026-12-15): beside space, at its height. D168 (T126): a new game starts here (`FIRST_LEVEL`).
@@ -104,7 +104,7 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     geo: { lat: 35, lon: -150, r: 1.9, donde: "El Sol (su distancia, sin escala)" },
     state: "jugable",
     reality: "ficcion",
-    source: "Codeship, D167, docs/plan-2026-12-15.md y docs/design/santuario8-sol.md",
+    source: "CastLove, D167, docs/plan-2026-12-15.md y docs/design/santuario8-sol.md",
   },
 ];
 

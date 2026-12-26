@@ -538,3 +538,4 @@ Pedidos por Berón. Josedrilo y Lale se retocan con campos de escultura sobre el
 - Secciones, vuelta 48: `necklaces=[…]` (varios collares, cada uno con las opciones de `necklace`). Doménica lleva dos de cuentas (granate y turquesa; crema y bronce) apoyados sobre el pecho; los aros que hacían de collar quedaban hundidos.
 - Secciones, vuelta 49: Nevaeh con `waistIn=0.18, hipsOut=0.14` (antes 0.15 y 0.11); revisada de frente y de espalda, la blusa no asoma. El cambio es pequeño.
 - Secciones, vuelta 50: los tres paños delanteros de Doménica más estrechos y oscuros (granate `0x6e2430` y azul `0x232a44`) con `motif=True`; el central crema más estrecho.
+- Secciones, vuelta 51: botas de Doménica envueltas en cuatro vendas `fit` por pierna (`on=("zapatos",)`). Opción nueva `reach` en las vendas `fit`: distancia desde la que se lanzan los rayos (0.6 por defecto); con 0.095 la venda no alcanza la otra pierna.

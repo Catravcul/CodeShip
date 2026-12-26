@@ -6,7 +6,8 @@
  *   Quetzalcoatlus) and the natural catastrophe that covers the map's limits (both level 4);
  * - its insignias (level 3): animals of the sanctuary's own habitat, exploited by humans, that deserve visibility and
  *   justice;
- * - its final boss (level 5), like the Wendigo of the ice sanctuary;
+ * - its TWO final bosses (level 5), a man and a woman (Berón 2026-12-26: «en cada santuario tendremos 2 jefes finales, un
+ *   hombre y una mujer»), like the Wendigo of the ice sanctuary;
  * - its masters (level 2): ONE PER SPECIES of the sanctuary's own fauna, animals that gained human intelligence and a
  *   sorcerer's powers, and so can take human form.
  */
@@ -27,7 +28,8 @@ export interface LeyEscenario {
   /** Its natural catastrophe on the map's limits (the protecciones entry), if built. */
   readonly catastrofe?: string;
   readonly insignias: readonly Insignia[];
-  readonly jefeFinal?: string;
+  /** Its two final bosses, by name (jefes/data/jefes.ts). */
+  readonly jefesFinales: { readonly hombre?: string; readonly mujer?: string };
   /** The species of its fauna, from the game's data; undefined while the escenario has no fauna list tied to the law. */
   readonly especies?: readonly string[];
   /** Its masters, by the species they come from. */
@@ -42,7 +44,8 @@ export const FALTA = {
   guardian: "guardián (dragón)",
   catastrofe: "catástrofe natural en los límites",
   insignia: "insignia",
-  jefeFinal: "jefe final",
+  jefeHombre: "jefe final (hombre)",
+  jefeMujer: "jefa final (mujer)",
   especies: "lista de especies de su fauna",
   maestro: (especie: string) => `maestro: ${especie}`,
 } as const;
@@ -53,7 +56,8 @@ export function falta(e: LeyEscenario): readonly string[] {
   if (!e.guardian) f.push(FALTA.guardian);
   if (!e.catastrofe) f.push(FALTA.catastrofe);
   if (e.insignias.length === 0) f.push(FALTA.insignia);
-  if (!e.jefeFinal) f.push(FALTA.jefeFinal);
+  if (!e.jefesFinales.hombre) f.push(FALTA.jefeHombre);
+  if (!e.jefesFinales.mujer) f.push(FALTA.jefeMujer);
   if (!e.especies) f.push(FALTA.especies);
   else for (const s of e.especies) if (!e.maestros.some((m) => m.especie === s)) f.push(FALTA.maestro(s));
   return f;
@@ -82,10 +86,13 @@ export function resumenLey(e: LeyEscenario): readonly string[] {
     e.guardian && "guardián",
     e.catastrofe && "catástrofe en los límites",
     e.insignias.length > 0 && "insignia",
-    e.jefeFinal && "jefe final",
-    con > 0 && (sin ? `maestros de ${con} especies` : "un maestro por especie"),
+    e.jefesFinales.hombre && e.jefesFinales.mujer ? "sus dos jefes finales" : e.jefesFinales.hombre ? "jefe final (hombre)" : e.jefesFinales.mujer && "jefa final (mujer)",
+    con > 0 && (sin ? `maestros de ${con} ${con === 1 ? "especie" : "especies"}` : "un maestro por especie"),
   ].filter((x): x is string => !!x);
-  const lacks = f.filter((x) => !x.startsWith("maestro: ") && x !== FALTA.especies);
+  const jefes = (x: string) => x === FALTA.jefeHombre || x === FALTA.jefeMujer;
+  const ninguno = f.filter(jefes).length === 2;
+  // (with neither, one item: «sus dos jefes finales»)
+  const lacks = f.filter((x) => !x.startsWith("maestro: ") && x !== FALTA.especies && !(ninguno && x === FALTA.jefeMujer)).map((x) => (ninguno && x === FALTA.jefeHombre ? "sus dos jefes finales (hombre y mujer)" : x));
   if (sin) lacks.push(`maestros de ${sin} ${sin === 1 ? "especie" : "especies"}`);
   else if (!e.especies) lacks.push("sus maestros, uno por especie");
   // First what is missing: it is what one looks for, and the dialog is small.

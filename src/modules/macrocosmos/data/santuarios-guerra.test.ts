@@ -9,7 +9,7 @@ import { SANTUARIOS_GUERRA, conJefes } from "./santuarios-guerra";
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
     const ley = LEY_ESCENARIOS.find((l) => l.escenario === id)!;
-    expect(!!s.jefe).toBe(!!ley.jefeFinal);
+    if (s.jefe) expect(Object.values(ley.jefesFinales)).toContain(s.jefe.nombre);
     expect(!!s.guardian).toBe(!!ley.guardian);
     for (const id of Object.keys(s.modelos)) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(true);
     const maestros = [...MAESTROS_SABANA, ...MAESTROS_POLO].map((m) => m.id);

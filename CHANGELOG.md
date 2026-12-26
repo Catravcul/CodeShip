@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **La Sabana tiene sus dos jefes finales**, una mujer y un hombre, hechos desde las láminas de Berón y con los seis espíritus animales alrededor: en paz son humanos (1,92 m) y se liberan (3,20 m) si un animal amenaza a Doménica junto a ellos o si se les pide con «Liberar». Regla nueva: cada santuario tiene dos jefes finales, un hombre y una mujer (`docs/design/jefes-finales.md`).
 - **El Wendigo liberado es ahora la bestia de su lámina**: cráneo de ciervo con fuego azul en las cuencas, astas, placas y cuchillas de hueso sobre tendón negro, garras largas, cola de vértebras hasta el suelo y tela rota; 3,50 m con las astas. Conserva sus huesos, su ronda y su vuelo (`docs/design/macrocosmos.md` §6).
 - **El Wendigo tiene su forma humana**, hecha desde la lámina de Berón: en paz anda así su ronda por el Polo (1,92 m) y solo se libera para volar; también está en el catálogo de personas. Sigue en bucle contra la lámina; la forma liberada y la Wendigo mujer vienen después (`docs/design/catalogo-personajes.md`).
 - **Los edificios de la Sabana se recorren enteros por dentro**: de sala en sala por puertas abiertas y pasillos con rótulo, sin aros ni botones entre ellas; un solo aro para entrar y uno para salir en cada edificio; solo se dibujan la sala actual y las contiguas (`docs/edificios-arbol/README.md`).

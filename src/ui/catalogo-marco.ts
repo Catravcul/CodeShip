@@ -1,5 +1,6 @@
 import { barraHtml, cabeceraHtml, conectarMarco } from "./marco";
 import { GLIFO } from "./iconos-menu";
+import { indicadorCarga, type EstadoCarga } from "./indicador-carga";
 import "./catalogo-marco.css";
 
 /**
@@ -23,6 +24,8 @@ export interface OpcionesCatalogo {
   elegir(i: number): void;
   /** The view's + and − (`f` > 1 comes closer). */
   acercar(f: number): void;
+  /** «Volver a intentar», after a model could not be loaded. */
+  reintentar?(): void;
   /** «Ver detalles» was pressed. */
   detalles(): void;
   /** The picture of number `i` for the strip, asked for once it is in sight; none, the category's glyph. */
@@ -45,6 +48,10 @@ export interface MarcoCatalogo {
   readonly opciones: HTMLElement;
   /** A line over the model (what is happening in it). */
   readonly rotulo: HTMLElement;
+  /**
+   * The wait for the model `nombre`: while there is one (or it failed), the scene is hidden and the indicator shows.
+   */
+  cargando(nombre: string, e: EstadoCarga | undefined): void;
   /** Whether the model turns by itself. */
   readonly gira: boolean;
   readonly ancho: number;
@@ -183,6 +190,8 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
   uno('[data-vista="girar"]').setAttribute("aria-pressed", "true");
   uno(".cm-detalles").addEventListener("click", () => o.detalles());
   poner(o.nombres, o.actual);
+  const espera = indicadorCarga(() => o.reintentar?.());
+  lienzo.after(espera.el);
 
   return {
     lienzo,
@@ -190,6 +199,10 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
     modo: uno(".cm-modo"),
     opciones: uno(".cm-opciones"),
     rotulo: uno(".cm-rotulo"),
+    cargando(nombre, e) {
+      lienzo.style.visibility = uno(".cm-rotulo").style.visibility = e ? "hidden" : "";
+      espera.poner(nombre, e);
+    },
     get gira() {
       return gira;
     },

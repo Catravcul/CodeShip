@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Los catálogos avisan mientras cargan**: el árbol dorado de CastLove gira sobre su pedestal con un aro de progreso real, en personas, edificios y salas; ya no sale la figura antigua, y si algo falla se puede volver a intentar (`docs/design/portada.md`).
 - **En las guerras el conocimiento ya no se gasta**: al juntar más se desbloquean edificios y niveles (la Sala de avances enseña la lista), también para la rival. Los «avances» de pago desaparecen.
 - **Los menús cargan antes**: ilustraciones a menos de la mitad de peso, pedidas desde el primer momento, y las de las otras páginas llegan de fondo (`docs/design/portada.md`).
 - **Cocinar y trabajar en ingravidez se ve bien con el poncho de Doménica**: el envase, la comida, las tijeras y la cuchara los sostiene por delante, no tapados por la ropa (Starship y estación).

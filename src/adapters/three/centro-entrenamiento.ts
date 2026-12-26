@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { descargar, montarGlb } from "./descarga";
 import { PISOS_CENTRO } from "@modules/lengai/data/centro-plano";
 import { GRUPOS_ESCUELA } from "@modules/lengai/data/escuela-plano";
 import { INTERIORES_MATRIZ } from "@modules/lengai/data/matriz-interiores";
@@ -38,9 +38,7 @@ export async function descomprimir(datos: ArrayBuffer): Promise<ArrayBuffer> {
 }
 
 async function cargar(url: string): Promise<THREE.Object3D> {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return (await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "")).scene;
+  return descargar(url, async (datos, texturas) => (await montarGlb(await descomprimir(datos), texturas)).scene);
 }
 
 /** A tree-building's model: its file, where it stands, and its level-of-detail groups with their middles (plan metres). */
@@ -83,12 +81,26 @@ export class EdificioArbolArte {
         : this.traer().finally(() => this.abrir()).catch((err: unknown) => console.warn(`${modelo.nombre}: no se pudo cargar el modelo`, err));
   }
 
+  private url(que = ""): string {
+    return `${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}${que}.glb.gz`;
+  }
+
+  /** What has to arrive before it is seen (whoever waits for it asks descarga.ts how they go). */
+  get archivos(): readonly string[] {
+    return [...(this.modelo.viste?.archivos ?? []), this.url()];
+  }
+
+  /** Its close detail's file, that comes after. */
+  get archivoDetalle(): string {
+    return this.url("-cerca");
+  }
+
   private async traer(): Promise<void> {
     await this.modelo.viste?.primera;
-    this.montar(await cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}.glb.gz`), ["media", "lejos"]);
+    this.montar(await cargar(this.url()), ["media", "lejos"]);
     this.cargada = true;
     this.abrir();
-    this.montar(await cargar(`${import.meta.env.BASE_URL}modelos/${this.modelo.nombre}-cerca.glb.gz`), ["cerca"]);
+    this.montar(await cargar(this.url("-cerca")), ["cerca"]);
     this.detalle = true;
   }
 

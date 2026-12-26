@@ -43,6 +43,13 @@ Cada carga abre la **portada principal**; el resto se llega desde ella o desde e
 | Guerras | `src/ui/guerras.ts` | Preparar una guerra de 2 a 8 jugadores (nombre, humano o IA, santuario y color), con la isla de sus biomas dibujada (`src/ui/mapa-guerra.ts`) y el resumen. «Crear partida» empieza la guerra (`src/guerra.ts`, [macrocosmos.md](macrocosmos.md) §7), o dice por qué no se puede. El nombre de la partida solo se ve al prepararla |
 | Catálogos 3D | `src/ui/catalogo-marco.ts` | El marco de los tres (`?morfologia`, `?personas`, `?edificios`): categorías con sus modelos contados (`MODELOS`, los vigila `catalogo-marco.test.ts`), buscador, el modelo con sus mandos, su ficha, «Ver detalles» y la tira de todos; las miniaturas de los animales se dibujan solas (`src/morfologia-miniaturas.ts`) |
 
+**La carga de un modelo** (Berón 2026-12-26: «en los catálogos parece que para humanos se muestra la versión antigua hasta
+que cargue el modelo 3d, en su lugar deberíamos tener un indicador de carga y lo mismo con los edificios»). Mientras
+llega una persona, su uniforme, un edificio o una sala no se ve la escena: sale el árbol dorado de CastLove girando
+sobre su pedestal, con un aro que se llena con los bytes que han llegado de verdad (`src/ui/indicador-carga.ts`, solo
+CSS y SVG; `src/adapters/three/descarga.ts` lleva la cuenta). Si falla, el árbol se apaga y hay «Volver a intentar». La
+figura esculpida queda para quien aún no tiene modelo, para la ropa que su modelo no lleva y para el botón «Esculpida».
+
 Estilos de las páginas en `src/ui/portada.css` y `catalogo-marco.css` (objetivos de 44 px, móvil primero; el diseño de
 escritorio, desde 900 px).
 

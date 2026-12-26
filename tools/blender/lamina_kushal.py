@@ -153,7 +153,6 @@ def vestir(body, eyes, P, C):
     V = o + d * r[..., None]
     L = Lienzo(2048, 1024, MORADO, V)
     ath = np.abs(L.campo(np.where(T > math.pi, TAU - T, T)))
-    Ss = L.campo(S)
     esp = suave(1.75, 1.95, ath)
     L.tinta(esp, MORADO_OSC, .62)
     L.tela(.05, 11), L.pliegues(arr, .20)
@@ -311,9 +310,8 @@ def vestir(body, eyes, P, C):
         G = o + d * q[..., None]
         G[..., 2] = S
         M.rejilla(G, CADERA, True, uv=(0, .98, .01 + .16 * i, .165 + .16 * i))
-    W_, H_ = .80, .52
+    W_ = .80
     tex = Lienzo(1024, 1536, VERDE)
-    cu, cv = tex.U * 1.0, tex.V
     banda = tex.V < 1 / 3
     tex.tela(.14, 50)
     g = np.random.default_rng(4)
@@ -323,7 +321,6 @@ def vestir(body, eyes, P, C):
     # (upper half of the picture: the tails)
     cola = tela_oro(1024, 1024, .13, .52, 0x1f3d38, 12)
     tex.c[512:] = cola.c
-    sx = -1
     colas = [([(-.060, -.140, 1.040), (-.066, -.168, .985), (-.072, -.166, .86), (-.080, -.158, .70)], [(0, .040), (.25, .075), (1, .105)], .010, .0),
              ([(-.085, -.128, 1.035), (-.112, -.150, .96), (-.135, -.140, .80), (-.150, -.118, .575)], [(0, .036), (.3, .080), (1, .115)], .012, 1.2),
              ([(-.150, -.060, 1.02), (-.178, -.060, .92), (-.182, -.040, .74), (-.178, -.020, .50)], [(0, .040), (.4, .085), (1, .090)], .012, 2.1)]
@@ -485,7 +482,6 @@ def guante(body, C, partes):
     """The glove: the hand's own faces, cut clean across the first finger joints and above the wrist, a little out."""
     import bmesh
     import bpy
-    from mathutils import Vector
     bm = bmesh.new()
     bm.from_mesh(body.data)
     lay = bm.verts.layers.deform.active
@@ -531,6 +527,7 @@ def zapatillas(partes, C):
     def ancho(z, y):
         f = np.interp(z, [.02, .05, .08, .115, .15, .19], [1.0, .97, .88, .81, .84, .92])
         return curva(suela, y) * f * (1 - .16 * suave(.12, .06, z) * suave(.2, .29, y)) + .003 * suave(.12, .17, z)
+    Pl = None
     U, S, K = Monton("zapatos"), Monton("suelas"), Monton("cordones")
     nu = 48
     for k, s in LADOS:

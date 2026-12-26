@@ -60,7 +60,6 @@ def vestir(body, eyes, P, C):
     r = alisar(r, 3, True)
     G = o + d * (r + .006 + arr)[..., None]
     L = Lienzo(1024, 1024, CREMA, G, True)
-    aT = np.abs(L.campo(np.where(T < -math.pi + 1e-6, math.pi, np.abs(T))))
     L.tela(.03, 3)
     ax = np.abs(L.X)
     sombra = np.exp(-((ax - .012) / .014) ** 2) * (L.Y < -.05) * suave(1.24, 1.30, L.Z)

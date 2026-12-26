@@ -2705,11 +2705,6 @@ def build_waistcoat(under, t):
             gone.append(f)
     bmesh.ops.delete(bm, geom=gone, context="FACES")
     if w.get("armhole"):                                         # a bodice: no sleeves, the layer below shows at the arms
-        if w.get("armCut"):                                      # (armCut: cut the cloth along the armhole line first, for a clean edge)
-            for sx in (1, -1):
-                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(sx * w["armhole"], 0, 1.40), plane_no=Vector((sx, 0, 0.10)).normalized())
-                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(sx * w["armhole"], 0, 1.40), plane_no=(sx, 0, 0))
-            bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z) + 1e-5], context="VERTS")
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z)], context="VERTS")
     if w.get("ceil"):                                            # a corset: nothing above the ribs
         if w.get("piping") is not None:                          # (piping: cut the cloth level first, so the cord has a clean edge to follow)
@@ -2725,10 +2720,6 @@ def build_waistcoat(under, t):
         g = smoothstep(hem + 0.14, hem, v.co.z)
         point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
         v.co.z -= g * (0.012 + w.get("point", 0.030) * point)
-    if w.get("fray"):                                            # a worn hem: its edge in uneven tatters
-        for v in bm.verts:
-            if v.is_boundary and v.co.z < hem + 0.02:
-                v.co.z += w["fray"] * (((math.sin(v.co.x * 913.7 + v.co.y * 517.3) * 43758.5453) % 1.0) - 0.75)
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()

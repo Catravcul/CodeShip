@@ -7,7 +7,8 @@ Guiones para el bucle de modelado, revisión y corrección de `tools/blender/per
 - `espalda.py -- glb salida.png`: cuerpo entero por detrás. `pie.py -- glb salida.png`: botas.
 - `cabeza.py -- glb z1,z2,...`: rangos x e y de cada malla a esas alturas. Sirve para colocar piezas sin que se hundan.
 - `lado.py -- glb prefijo`: cabeza desde ambos lados con cada malla de un color. Sirve para saber qué pieza es la que sobra.
+- `construir.py base.blend salida <id>`: lo mismo sin Blender instalado, con el módulo de Python `bpy` (Kushal, Nevaeh y Doménica, menos de un minuto cada uno). `base.blend` es el de Human Base Meshes, fuera del repo.
 
-Doménica se publica aligerada: `decimar_glb.py -- glb salida "pelo=0.5"` y después `aligerar_glb.py`. Kushal y Nevaeh se publican tal cual salen.
+Kushal, Nevaeh y Doménica tienen su ropa, su pelo y su calzado en `../lamina_<id>.py` y se publican tal cual salen. Para compararlos: su lámina al lado de la galería del juego (`npx vite` y `?personas=Kushal&anim=quieta`), quietos, andando, corriendo y saltando.
 
 Las fotos y las hojas de comparación con fotos no se suben nunca al repo.

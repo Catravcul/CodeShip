@@ -149,8 +149,8 @@ def vestir(body, eyes, P, C):
     M.rejilla(G, ("piel", BRAZOS + ("Head",)), True, dentro=.003)
     partes.append(M.objeto(C, material("top", L, rough=.95, corte=True)))
 
-    faja, capas = vendas(partes, C, metal, cuero, hueso)
-    falda(partes, C, capas, metal, hueso)
+    vendas(partes, C, metal, cuero, hueso)
+    falda(partes, C, hueso)
     pon = poncho(partes, C)
     botas(partes, C, metal)
     joyas(partes, C, metal, cuero, hueso)
@@ -207,7 +207,6 @@ def vendas(partes, C, metal, cuero, hueso):
             tex.trazo([(x, b * .1), (x + g.uniform(.02, .07), b * .1 + g.uniform(-.02, .02))], g.uniform(.005, .016), c2, u, vv * .1, z, alfa=g.uniform(.4, .9), borde=.003)
         tex.c = np.where(z[..., None], tex.c * (1 - .45 * np.maximum(suave(.16, 0, vv), suave(.84, 1, vv)))[..., None], tex.c)
     tex.tela(.14, 12, .06)
-    capas = [(1.0, C.tronco)]
 
     def vuelta(z, h, sale, inc, fila, fa=0.0, frente=0.0, pli=.0024):
         t = np.linspace(-1, 1, 9)
@@ -250,10 +249,9 @@ def vendas(partes, C, metal, cuero, hueso):
             metal.disco((fin[0], fin[1], fin[2] - R), (g.uniform(-.3, .3), -1, 0), (0, 0, 1), R, .005, CADERA, uv=(.5, 1, .5, 1), n=24)
         else:
             mechon(metal, [(fin[0], fin[1], fin[2] + .004), (fin[0], fin[1] - .003, fin[2] - .020), (fin[0], fin[1], fin[2] - .050)], .020, .004, (0, -1, 0), CADERA, n=8, raiz=.4)
-    return fuera, fuera
 
 
-def falda(partes, C, fuera, metal, hueso):
+def falda(partes, C, hueso):
     """The skirt: long and torn behind and at the sides, open over both thighs, with loose panels in front."""
     M = Monton("falda")
     tex = Lienzo(2048, 2048, FALDA)
@@ -275,7 +273,7 @@ def falda(partes, C, fuera, metal, hueso):
         v = np.linspace(0, 1, n)[:, None]
         T, S = np.broadcast_to(th, (n, 104)), zf + (1.012 - zf) * v
         o, d, r = torno(C.tronco, (0, -.005), T, np.clip(S, .86, 1.1))
-        r0 = r[-1] * 0 + alisar(r, 5)[S.argmax(0), np.arange(104)]
+        r0 = alisar(r, 5)[S.argmax(0), np.arange(104)]
         cad = alisar(r, 5).max(0)
         caida = np.clip((1.012 - S), 0, 1)
         rad = np.where(caida < .10, r0 + (cad - r0) * suave(0, .10, caida), cad) + .010 + sale * .30 + vuelo * caida
@@ -329,7 +327,6 @@ def falda(partes, C, fuera, metal, hueso):
     L = Lienzo(512, 1024, ROJO)
     u, vv = (L.U - .5) * .075, L.V * .52
     telar(L, np.abs(u), vv, [(.0, .014, 0x3a2430, None), (.030, .034, CREMA, None), (.0345, .040, 0x7a2c38, None)], 33, .05)
-    zz = np.abs(((vv / .052) % 1) - .5) * 2
     for q in range(10):
         L.trazo(np.array(SIGNOS[q % 5]) * (.034, .040) + (0, .030 + q * .052), .0050, [CREMA, 0xa0503c, 0x3a5c68][q % 3], u, vv)
     L.c *= (.8 + .4 * ruido(512, 1024, 90, 160, 6))[..., None]

@@ -693,9 +693,10 @@ tope. La lámina no está en el repo.
     python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb    # pip install bpy scipy scikit-image
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
 
-- **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente, trazos bajo los ojos y en el mentón,
+- **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente con dos alas en V, trazos bajo los ojos y en el mentón,
   líneas en brazos y muslos, un rombo en cada rodilla), humo negro alrededor de los ojos claros que brillan; melena negra
-  muy larga, con raya en medio, hasta la cadera; corona de astas claras con un cerco de huesos y espinas, un tridente de
+  muy larga, con raya en medio, hasta la cadera; astas curtidas (oscuras, claras solo donde les da la luz) que salen de la sien hacia fuera y suben, con una punta
+  hacia la frente y otra atrás, un cerco de huesos con pocas espinas, un tridente de
   hueso sobre la frente y sartas con colmillos y plumas junto a las orejas; gargantilla de colmillos y collar de huesos
   con su rombo de bronce; corpiño de piel con dientes en el bajo; penachos de plumas y puntas de hueso en los hombros;
   cinta con puntas en cada brazo y brazales de piel enrollada con una cresta de colmillos; cinturón bajo con cráneo astado,
@@ -718,7 +719,7 @@ tope. La lámina no está en el repo.
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
   la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
-  astas más abiertas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
+  ramitas y huesos enredados en el pelo junto a las astas, trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
 
 ### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
 

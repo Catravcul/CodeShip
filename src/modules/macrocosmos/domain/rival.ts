@@ -50,16 +50,14 @@ export class Rival {
         espera = true;
         break;
       }
-      if (!r.ok && (r.motivo === "jefe" || r.motivo === "sitio" || r.motivo === "existe")) continue;
+      if (!r.ok && (r.motivo === "jefe" || r.motivo === "sitio" || r.motivo === "existe" || r.motivo === "conocimiento")) continue;
       if (r.ok) p.construir(b, t);
       ahorra = !r.ok;
       break;
     }
-    // A tier up when its plan asks for it, then the research its tier uses; what it wants next, it saves for.
-    for (const [que, toca] of [["grado", espera], ["avance", b.avance < b.grado]] as const) {
-      const r = toca ? p.mejorar(b, que) : undefined;
-      if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo" && r.motivo !== "edificio") ahorra = true;
-    }
+    // A tier up when its plan asks for it; what it wants next, it saves for. Conocimiento is not saved for: it only grows.
+    const r = espera ? p.mejorar(b) : undefined;
+    if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
     // People: the highest level it can; saving, only while it is short of them.
     const pocos = this.libres().length < RIVAL.gente[0] + p.tiempo / RIVAL.gente[1];
     if (ahorra && !pocos) return;

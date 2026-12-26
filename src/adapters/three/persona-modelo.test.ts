@@ -43,6 +43,18 @@ describe("los modelos de Blender de las personas", () => {
     expect(geo.getAttribute("position").getX(0)).toBeCloseTo(0.2);
   });
 
+  it("un uniforme se abulta por detrás sobre los glúteos de quien los tiene marcados, y no por delante", () => {
+    const talle = { hombro: 0.14, tronco: 1, brazo: 1, abre: 0, cabeza: 1, gluteo: 0.03 };
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([0.08, 0.94, -0.1, 0.08, 0.94, 0.1, 0.08, 1.3, -0.1], 3));
+    geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+    geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+    const p = estrechar(geo, ["Hips"], talle).getAttribute("position");
+    expect(p.getZ(0)).toBeCloseTo(-0.13);
+    expect(p.getZ(1)).toBeCloseTo(0.1);
+    expect(p.getZ(2)).toBeCloseTo(-0.1, 4);
+  });
+
   it("los hombros del juego son los de su ficha de Blender", () => {
     const py: string = readFileSync("tools/blender/persona_realista.py", "utf8");
     const fichas = [...py.matchAll(/^ {4}"(\w+)": dict\(base=[^\n]*\n\s+talle=dict\(brazo=\(([\d.]+), ([\d.]+), ([\d.]+)\), cabeza=\(([\d.]+)/gm)].map((m) => [m[1], +m[2]!, +m[3]!, +m[4]!, +m[5]!]);

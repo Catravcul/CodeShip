@@ -142,7 +142,10 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
   la bestia de hueso de este cuerpo, que ahora mide **3,50 m con las astas** como en su lámina (antes 3 m, del 12-17).
   Su cuerpo esculpido es `public/modelos/wendigo-liberado.glb` (`tools/blender/wendigo_liberado.py`): una pieza por hueso
   de `wendigo.ts`, que conserva sus huesos, su ronda y su vuelo; mientras no llega, se ve el dibujado por código. En el
-  Polo se libera solo para volar; en las guerras sigue pendiente (el modelo ligero y los 3 m de `HEROES` son los de antes).
+  Polo se libera solo para volar; en las guerras sigue pendiente (el modelo ligero y los 3 m de `HEROES` son los de antes;
+  `tools/guerra/ligeros-pagina.ts` ya espera al cuerpo esculpido, `listo`). **Pendiente:** la postura de rodillas con la
+  mano bajo la esfera (recibir al cerdo) se ajustó al cuerpo anterior; si `GUARDIAN_DE_EMBLEMA_S1` vuelve a `wendigo`,
+  hay que reajustarla al nuevo (más encorvado, caderas más anchas).
 
 ## 7. La vista: una guerra jugable (hecha, 2026-12-26)
 

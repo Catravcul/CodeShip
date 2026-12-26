@@ -381,8 +381,15 @@ export class Wendigo {
     this.root.traverse((n) => {
       n.frustumCulled = false;
     });
-    void this.vestir();
+    // What the code drew stands as tall as the creature too, so it does not grow when its sculpted body comes.
+    this.root.updateMatrixWorld(true);
+    const dibujado = new THREE.Box3().setFromObject(this.cuerpo).max.y / escala;
+    if (dibujado > 0) this.cuerpo.scale.setScalar(WENDIGO.altoM.value / dibujado);
+    this.listo = this.vestir();
   }
+
+  /** Done once its sculpted body is on its bones, or once it is known not to come. */
+  readonly listo: Promise<void>;
 
   /**
    * Its sculpted body (the freed form of Berón's sheet, 2026-12-26; tools/blender/wendigo_liberado.py): once the pieces

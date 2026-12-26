@@ -22,7 +22,7 @@ from pelo_lamina import hair
 from ropa_lamina import ss
 
 HUESO = E.HUESO
-ASTA = (0x140c08, 0x4c382b, 0x9c8269)
+ASTA = (0x100a08, 0x3b2d25, 0x806d5b)
 CUERO = (0x050507, 0x18171d, 0x35333d)
 PLACA = (0x030305, 0x121218, 0x3a3b4a)
 ORO = (0x170d07, 0x5e452c, 0xb4926a)
@@ -80,7 +80,7 @@ L.CARAS["wendigo"] = dict(
     base="hombre", craneo=.90, armX=R.ARM_X, skin=0xa08e8f, eyes=0x7c9fd0, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=0.0, irisDeg=27, pupilDeg=10, eyeWhite=(.70, .68, .70), lidShade=.5, nostril=.5, nostrilZ=1.6078,
     muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0008, lipW=.0228, lipUp=.0112, lipLo=.0134, lipColor=0x6c3c42, lipAlpha=.78, lipLine=.45, mouthLine=.30, lowerFace=.0120,
     browColor=0x0c0a0c, browArch=.40, browPeak=1.6, browY=.0128, browThick=.0056, browIn=.0118, browOut=.0620, browTail=.0010, browSlope=.0100, browInner=-.0010, browNoise=.2, browHairs=.22, browFade=.007, browSoft=.0013, browAlpha=.97, lashW=.0034, creaseA=.6,
-    blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .20)],
+    eyeShadow=.55, shadowColor=0x17131b, blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .20)],
     raiz=marcas, rootColor=0x0b0a0e,
     face=[("scale", "jaw", (.05, .08, .05), (.80, 1, 1), (-.062, 0, 0)), ("move", "jaw", (.016, .05, .035), (-.0060, 0, 0), (.016, 0, .045)), ("move", "cheek", (.018, .03, .016), (-.0050, .0020, 0), (0, 0, -.018)),
           ("move", "cheek", (.014, .03, .012), (.0016, -.0015, .0020), (.014, .004, .008)), ("scale", "chin", (.030, .03, .022), (.72, 1, 1)), ("move", "chin", (.018, .02, .014), (0, -.0040, -.0030)),
@@ -381,6 +381,13 @@ def casco(P, body, Q):
         # beads threaded in the locks beside the face
         for x, y, z in ((.090, -.074, 1.655), (.098, -.062, 1.560), (.105, -.055, 1.505)):
             P.pon(talla(E.barrido([(x * s, y, z + .009), (x * s, y - .001, z - .009)], [.0060, .0068, .0060]), .0014, 160, ORO, radio=.004), C)
+    for s in SX:                                                       # hooked bones clasped on the locks beside the face, over the hair (his sheet)
+        for th, z, e in ((52, 1.612, .038), (60, 1.540, .044)):
+            t = math.radians(th)
+            o = np.array((s * math.sin(t) * .143, -.012 - math.cos(t) * .143, z))
+            d = np.array((s * math.sin(t), -math.cos(t), 0))
+            P.pon(llevar(talla(garra(1, .11), .03, 240, HUESO, radio=.1), o, np.stack([np.cross(-d, (0, 0, 1)), -d, np.array((0, 0, 1.0))], 1), e), C)
+            P.pon(talla(E.barrido([o + (0, 0, .010), o + (0, 0, -.003)], [.0044, .0050, .0044]), .0014, 160, ORO, radio=.004), C)
     for i in range(16):                                                # black feathers among the antlers, behind
         a = r.uniform(-1.0, 1.0)
         p = np.array((math.sin(a) * .080, -.030 + .05 * r.random(), 1.745 + .02 * r.random()))

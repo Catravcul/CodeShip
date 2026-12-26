@@ -72,7 +72,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "s1-lengai" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -138,19 +138,17 @@ function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: strin
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "s1-lengai" || QUE === "edificio-ring") {
+if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1 y el edificio del ring, con el mismo anfitrión ---
   const polo = QUE === "s1-polo" || QUE === "s1-polo-dragon";
   // Its copy with the ice dragon and the tree-buildings (Berón 2026-12-18).
   const poloDragon = QUE === "s1-polo-dragon";
-  // The savanna recreated (Berón 2026-12-17), with the pole's recipe.
-  const lengai = QUE === "s1-lengai";
   // The new savanna (SAB-MAP-001, Berón 2026-12-25): it takes the place of the oldest one (the Serengeti's).
   const sabana = QUE === "s1-sabana";
   // The Casa Santuario of the 8 (Berón 2026-12-17/18): the self-sustaining building, the ring in its basement.
   const casa = QUE === "edificio-ring";
   // Open air (the selva, the pole): the grimorio is not narrow there.
-  const selva = QUE === "s1-selva" || polo || lengai || sabana;
+  const selva = QUE === "s1-selva" || polo || sabana;
   let defiende = (): boolean => false;
   // A master's lesson (modules/maestros): the challenge with what its species really does; done, it teaches its spell.
   const aula: AulaMaestros = {
@@ -169,8 +167,6 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
   const e: EscenaPropia = polo
     ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root })
-    : lengai
-      ? (await import("./lengai")).crearLengai({ camera, say, golpe, seDefiende: () => defiende() })
     : sabana
       ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende(), aula }).catch((err: unknown) => {
           // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.
@@ -214,8 +210,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
     { id: "polo", label: "El polo (estrecho de Hinlopen)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
-    { id: "lengai", label: "La sabana recreada (Ol Doinyo Lengai)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("lengai") },
-  ].filter((q) => q.id !== (poloDragon ? "polo-dragon" : polo ? "polo" : lengai ? "lengai" : sabana ? "sabana" : "selva"));
+  ].filter((q) => q.id !== (poloDragon ? "polo-dragon" : polo ? "polo" : sabana ? "sabana" : "selva"));
   const otros = selva
     ? otrosDel1
     : [
@@ -225,7 +220,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    poloDragon ? "El polo del dragón" : polo ? "El polo" : lengai ? "La sabana recreada" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
+    poloDragon ? "El polo del dragón" : polo ? "El polo" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => e.ir(id),
     otros,
   );
@@ -273,7 +268,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
       medioVisto = medio();
       mostrar();
     }
-    grimorio.enEscena(e.scene); // a room entered is a scene apart (lengai's `scene` follows her in)
+    grimorio.enEscena(e.scene); // a room entered is a scene apart (the savanna's `scene` follows her in)
     grimorio.frame(dt, e.pies());
     // O16: the stick says she is following (the Fauna window's «Seguir»).
     if (e.siguiendo) walker.sigue(e.siguiendo());

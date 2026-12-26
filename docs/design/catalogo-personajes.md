@@ -56,10 +56,10 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
 |---|---|---|---|
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
-| Josedrilo | (ya no) | 8,0 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Josedrilo | (ya no) | 7,0 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
-| Lale | (ya no) | 6,6 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Lale | (ya no) | 5,7 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 
 **Al exportar un .blend de Berón hay que hornear las shape keys** (2026-12-23). En Lale van encadenadas (cada una
 relativa a la anterior) y glTF solo sabe de claves relativas a la base: exportadas tal cual, la cara sale rota. Se
@@ -575,7 +575,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
-Hechos por código desde las dos láminas de Berón (no están en el repo), en unas 45 vueltas de comparación vista por vista. La
+Hechos por código desde las dos láminas de Berón (no están en el repo), en unas 50 vueltas de comparación vista por vista. La
 ropa sale de `tools/blender/personas_lamina.py` y el pelo de `tools/blender/pelo_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
 y las manos, del cuerpo base con los campos de escultura de `persona_realista.py` (fichas en `CARAS`).
 
@@ -596,29 +596,22 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
 - **Lección:** el antebrazo del cuerpo base va hacia delante; la manga sigue su eje (`arm_centre`) o la mano no sale del puño.
 - **Peso:** el diezmado va antes de los cortes (los bordes entre colores quedan limpios) y las piezas pequeñas se unen en
   una (`detalles`): 226.000 triángulos Lale (antes 368.000) y 266.000 Josedrilo.
-- **Cara, ajustada a los dos retratos de la lámina** (Berón: «frentes y bocas no encajan»): los retoques sueltos dejaban los
-  labios 1 cm por delante de la frente. Ahora solo se esculpen los párpados; la piel se pinta sobre la cara sin más
-  retoques, y al final un empuje suave (`molde`, datos en `caras_lamina.json`) lleva la cabeza a los puntos leídos en la
-  lámina. Los calcula `ajustar_cara.py`, que también saca la postura de cada retrato:
-
-      python3 tools/blender/ajustar_cara.py <human_base_meshes_bundle.blend> lale josedrilo    # con bpy y scipy
-
+- **Cara:** la ficha de `CARAS` más unos empujes suaves al final (`RETOQUES`, `retocar`), medidos en la lámina de frente y de
+  perfil. Lale: 4,5 mm más de cara bajo los ojos, pómulos más anchos que la frente, ángulo de la mandíbula más ancho y
+  labios más atrás. Josedrilo: boca y mejillas más anchas. El ojo y sus párpados no se mueven.
+- **Lección (Berón prefirió la vuelta 22 a la 45):** ajustar la cara de forma automática a los puntos de los dos retratos
+  acertaba en esa postura, pero de frente dejaba una cara ancha, sin párpados y con demasiada sonrisa. Va mejor partir del
+  modelo que gusta y dar pocos empujes medidos; y mirar siempre de frente, de tres cuartos y de perfil.
 - **Lección:** los «perfiles» de las láminas están girados unos 75 grados, no 90. Se compara con el modelo en esa misma
   postura, no de perfil puro.
-- **Lección:** el ojo y sus párpados se mueven con la cara como una sola pieza; si se quedan quietos, salen ojos saltones
-  con bolsas. `alisar` quita la bolsa y no deja que la piel se hunda en el globo del ojo.
-- **Luz:** `luz_suave` inclina las normales de la cara hacia un óvalo; sin eso, la luz de arriba del juego deja las cuencas
-  de los ojos negras y las mejillas hundidas, cosa que la lámina no tiene.
-- **Pintura:** `lidLine` (raya de pestañas medida desde el borde del párpado), `foldLine` (pliegue de la sonrisa),
-  `mouthLine` y `mouthTick` (boca cerrada), `raiz` (la piel toma el color del pelo entre las raíces), `nostril`.
+- **Luz:** la luz de arriba del juego deja negras las cuencas y apaga la parte baja de la cara, que en la lámina es tan clara
+  como la frente. `luz_suave` inclina hacia un óvalo solo las normales de las cuencas, y las de la parte baja un poco hacia
+  arriba y al frente. Inclinar toda la cara hacia el óvalo la oscurecía entera, como si le cayera una sombra.
 - **Cintura:** el pantalón baja recto de la cinturilla a la cadera (`waistR`, `waistD`), y los bajos de chaqueta y
   camiseta van medio centímetro por fuera.
-- **Pelo** (`pelo_lamina.py`, segunda versión): penachos de dos a cuatro mechones finos que nacen juntos, se cierran y se abren en
-  la punta (`Mata.tuft`). Las líneas de cada penacho salen de mezclar dos guías (la de la raya y la de la sien), así los
-  vecinos fluyen juntos. Unos 80.000 triángulos por cabeza, como antes.
-- **Lección:** lo que hacía parecer cuerdas a los mechones era la luz de cada uno: ahora sus normales miran hacia fuera de la
-  cabeza, y los bordes oscuros van pintados en la imagen del mechón, como la tinta de la lámina.
-- **Lección:** junto a la oreja (95 a 130 grados) el cráneo va un paso más adentro; `tras_oreja` saca el mechón lo mismo.
+- **Pelo** (`pelo_lamina.py`): mechones anchos con hebras pintadas que nacen en la línea del pelo (`hairline`: altura de la raíz
+  según el ángulo). De frente no pasa del ancho que da la lámina; una versión de penachos finos ensanchaba la cabeza (está
+  en git, commit c01fd26).
 - **Piel por una sola cara:** dibujada por las dos, los bordes de sus pliegues salían como puntos oscuros bajo los ojos. El juego
   respeta ahora el `doubleSided` de cada material del glb. En Chromium sin GPU aún sale algún píxel suelto: es su suavizado por
   programa (sin `antialias` no hay ninguno, y la malla de la cara no tiene bordes abiertos).

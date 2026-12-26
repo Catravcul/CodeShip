@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Espera } from "./adapters/three/descarga";
 import { centrar, datosHtml, montarCatalogo } from "./ui/catalogo-marco";
 import { GLIFO } from "./ui/iconos-menu";
 import { mapGestures } from "./ui/map-gestures";
@@ -9,8 +10,8 @@ import { ANIMACIONES, GRUPOS_ANIMACION, PERSONAS_CATALOGO, ROPAS, animacion, typ
  * EL CATÁLOGO DE HUMANOS (Berón 2026-12-23: «puedes agregar otro catálogo de humanos como el que tenemos de animales, así
  * además comprobamos animaciones, comportamientos, etc»). Una escena de desarrollo, como la galería de animales
  * (morfologia-galeria.ts), que se abre con `?personas` desde la portada (o `?personas=<nombre>&anim=<id>&ropa=<id>`).
- * Enseña a una persona a la vez con la misma figura que el juego (`personFigure`: su modelo de Blender en cuanto carga;
- * mientras, o sin modelo, la figura esculpida), con todas las animaciones y comportamientos del juego y cada uniforme
+ * Enseña a una persona a la vez con la misma figura que el juego (`personFigure`: su modelo de Blender; mientras carga, el
+ * árbol dorado con su progreso y nunca la figura esculpida, que queda para quien no tiene modelo y para «Esculpida»), con todas las animaciones y comportamientos del juego y cada uniforme
  * (lo que lista adapters/three/personas-animaciones.ts). Se gira con el dedo y se acerca con el pellizco o la rueda.
  */
 const q = new URLSearchParams(location.search);
@@ -34,6 +35,7 @@ const marco = montarCatalogo({
   actual: idx,
   elegir: (i) => elegir(i),
   acercar,
+  reintentar: () => ponerPersona(),
   detalles: () => abrir("ficha"),
   mini: (i) => {
     const cara = CARAS[PERSONAS_CATALOGO[i]?.nombre ?? ""];
@@ -90,8 +92,29 @@ scene.add(sitio);
 let fig: CubeFigure | null = null;
 let t0 = performance.now();
 let ultimoRotulo = "";
-/** Si la figura llevaba ya su modelo la última vez que se pintó el título. */
-let teniaModelo = false;
+/** La espera de su modelo o de su uniforme, si la hay, y cómo estaba la última vez que se pintó el título. */
+let espera: Espera | undefined;
+let estadoVisto = "";
+
+/** Cómo está lo que se ve: su modelo en camino, sin poder cargar, o ya puesto (o la figura esculpida, si es lo que toca). */
+function estadoFigura(): string {
+  const p = PERSONAS_CATALOGO[idx]!;
+  if (!conModelo) return "figura esculpida";
+  if (!p.modelo) return "sin modelo aún: figura esculpida";
+  if (fig?.esperando) return "cargando…";
+  if (espera) return "no se pudo cargar";
+  return fig?.conModelo ? "modelo de Blender" : "figura esculpida (su modelo aún no lleva esta ropa)";
+}
+
+/** Mientras falta algo suyo, el indicador en su sitio: nunca la figura antigua. */
+function vigilarCarga(): void {
+  const esperando = !!fig?.esperando;
+  if (esperando) espera ??= new Espera();
+  let avance = espera?.avance(fig?.archivos ?? []);
+  if (!esperando && !avance?.fallo) espera = avance = undefined;
+  marco.cargando(PERSONAS_CATALOGO[idx]!.rotulo, avance);
+  if (estadoFigura() !== estadoVisto) pintar();
+}
 
 function ponerPersona(): void {
   if (fig) sitio.remove(fig.root);
@@ -103,7 +126,7 @@ function ponerPersona(): void {
     if (m.isMesh) m.castShadow = true;
   });
   sitio.add(fig.root);
-  teniaModelo = false;
+  espera = undefined;
   fig.wear(ropa.outfit);
   ponerAnimacion(anim);
 }
@@ -127,13 +150,13 @@ const tiempo = (): number => pausa ?? (performance.now() - t0) / 1000;
 
 function pintar(): void {
   const p = PERSONAS_CATALOGO[idx]!;
-  const estado = !conModelo ? "figura esculpida" : p.modelo ? (fig?.conModelo ? "modelo de Blender" : "cargando su modelo…") : "sin modelo aún: figura esculpida";
+  estadoVisto = estadoFigura();
   titulo.innerHTML =
     `<h2>${GLIFO.persona}${p.rotulo}</h2><span class="cm-etiqueta">Persona</span>` +
     datosHtml([
       ["Altura", `${p.altura.toLocaleString("es", { maximumFractionDigits: 2 })} m`],
       ["Ropa", ropa.nombre],
-      ["Modelo", estado],
+      ["Modelo", estadoVisto],
     ]);
   modo.innerHTML = "";
   modo.append(
@@ -231,10 +254,7 @@ renderer.setAnimationLoop(() => {
     const l = anim.lugar?.(t) ?? { x: 0, y: 0, z: 0, rumbo: 0 };
     sitio.position.set(l.x, l.y, l.z);
     sitio.rotation.y = l.rumbo;
-    if (fig.conModelo !== teniaModelo) {
-      teniaModelo = fig.conModelo;
-      pintar();
-    }
+    vigilarCarga();
   }
   // La cámara sigue a la persona (los comportamientos que se desplazan) y gira sola si no se toca.
   if (marco.gira && performance.now() - quieto > 4000 && pausa === null && !anim.lugar) orb.th += 0.002;
@@ -244,7 +264,7 @@ renderer.setAnimationLoop(() => {
   const r = anim.ahora?.(t) ?? "";
   if (r !== ultimoRotulo) rotulo.textContent = ultimoRotulo = r;
   ponCamara();
-  renderer.render(scene, camera);
+  if (!espera) renderer.render(scene, camera);
 });
 ponerPersona();
 
@@ -270,6 +290,7 @@ ponerPersona();
     Object.assign(orb, { th, ph, r });
     quieto = performance.now() + 1e9;
   },
+  estado: () => estadoFigura(),
   /** Si la persona que se ve lleva ya su modelo de Blender. */
   conModelo: (): boolean => !!fig?.conModelo,
 };

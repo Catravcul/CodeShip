@@ -10,8 +10,8 @@ import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
-import { articulacionesDe, modeloDePersona, modeloSobre, ponerHombros, type PersonaModelada } from "../persona-modelo";
-import { uniformeSobre, vestirModelo } from "../uniforme-modelo";
+import { articulacionesDe, modeloDePersona, modeloSobre, ponerHombros, urlModeloPersona, type PersonaModelada } from "../persona-modelo";
+import { uniformeSobre, urlUniformePara, vestirModelo } from "../uniforme-modelo";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
   type BodyShape,
@@ -342,8 +342,12 @@ export class CubeFigure {
     const id = modeloDePersona(nombre);
     if (!id) return;
     const token = ++this.cargaModelo;
+    this.modeloPedido = id;
+    this.esperaModelo = true;
     void modeloSobre(id, (this.jointMap ??= this.joints())).then((m) => {
-      if (!m || token !== this.cargaModelo) return;
+      if (token !== this.cargaModelo) return;
+      this.esperaModelo = false;
+      if (!m) return;
       this.root.add(m);
       this.modelo = m;
       this.modeloDe = id;
@@ -358,6 +362,22 @@ export class CubeFigure {
   private uniformes = new Map<string, Promise<THREE.Object3D | undefined>>();
   private uniformeVisto?: THREE.Object3D;
   private cargaUniforme = 0;
+  private modeloPedido?: PersonaModelada;
+  private esperaModelo = false;
+  private esperaUniforme = false;
+
+  /** Whether her Blender model, or the uniform she has to wear on it, is still on its way. */
+  get esperando(): boolean {
+    return this.esperaModelo || this.esperaUniforme;
+  }
+
+  /** The files her look needs now (descarga.ts tells how they go); "" is a uniform's, unknown until her model is here. */
+  get archivos(): readonly string[] {
+    if (!this.modeloPedido) return [];
+    const u = this.outfit?.uniforme;
+    const uniforme = !u ? undefined : this.modelo ? urlUniformePara(this.modelo, u) : "";
+    return [urlModeloPersona(this.modeloPedido), ...(uniforme === undefined ? [] : [uniforme])];
+  }
 
   /**
    * The outfit's modelled uniform (uniforme-modelo.ts) on the Blender model, once both have loaded: meanwhile, or for
@@ -367,6 +387,7 @@ export class CubeFigure {
     const id = this.outfit?.uniforme;
     const m = this.modelo;
     const token = ++this.cargaUniforme;
+    this.esperaUniforme = !!id && !!m;
     if (!id || !m) {
       this.mostrarUniforme(undefined, undefined);
       return;
@@ -377,7 +398,9 @@ export class CubeFigure {
       this.uniformes.set(id, p);
     }
     void p.then((u) => {
-      if (token === this.cargaUniforme) this.mostrarUniforme(u, u ? id : undefined);
+      if (token !== this.cargaUniforme) return;
+      this.esperaUniforme = false;
+      this.mostrarUniforme(u, u ? id : undefined);
     });
   }
 

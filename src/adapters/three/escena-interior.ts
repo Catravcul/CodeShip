@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { pasosDe, sueloSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { BalizaPaso } from "./baliza-paso";
 import { descomprimir } from "./centro-entrenamiento";
+import { descargar, montarGlb } from "./descarga";
 
 /**
  * THE INTERIOR SCENE, apart from the exterior (Berón 2026-12-21: «una escena de solo interior con exterior ficticio para que
@@ -14,6 +14,9 @@ import { descomprimir } from "./centro-entrenamiento";
 
 /** How bright each glowing material of the rooms is (the Blender kit's emission strength, which glTF does not carry). */
 const BRILLO: Readonly<Record<string, number>> = { agualuz: 1.5, nucleo: 1.9, luz: 1.6, cian: 1.3, calidez: 0.8 };
+
+/** A room's model. */
+export const urlSala = (s: SalaInterior): string => `${import.meta.env.BASE_URL}modelos/${s.glb}.glb.gz`;
 
 export class EscenaInterior {
   readonly scene = new THREE.Scene();
@@ -53,9 +56,7 @@ export class EscenaInterior {
     for (const b of this.balizas) this.scene.add(b.g);
     if (typeof document === "undefined") return;
     try {
-      const r = await fetch(`${import.meta.env.BASE_URL}modelos/${s.glb}.glb.gz`);
-      if (!r.ok) throw new Error(`${r.status} ${s.glb}`);
-      const m = (await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "")).scene;
+      const m = await descargar(urlSala(s), async (datos, texturas) => (await montarGlb(await descomprimir(datos), texturas)).scene);
       if (this.pedidas !== vez) return dispose(m); // another room was asked for meanwhile
       m.traverse((o) => {
         const mesh = o as THREE.Mesh;

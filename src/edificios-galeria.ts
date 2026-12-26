@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CATALOGO_EDIFICIOS, type EdificioCatalogo, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
-import { EscenaInterior } from "./adapters/three/escena-interior";
+import { Espera } from "./adapters/three/descarga";
+import { EscenaInterior, urlSala } from "./adapters/three/escena-interior";
 import type { SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { datosHtml, montarCatalogo } from "./ui/catalogo-marco";
 import { GLIFO } from "./ui/iconos-menu";
@@ -37,6 +38,8 @@ const marco = montarCatalogo({
   actual: idx,
   elegir: (i) => elegir(i),
   acercar,
+  // Un edificio puede llevar los materiales de otro que también falló: se empieza de nuevo, en el mismo.
+  reintentar: () => (sala ? entrar(sala) : location.reload()),
   detalles: () => abrir("ficha"),
 });
 const { titulo, modo, opciones: abajo } = marco;
@@ -173,12 +176,12 @@ function salir(repintar = true): void {
 /** The level each group is drawn at now: «cerca 3 · media 5», or the forced one. */
 function estadoNiveles(): string {
   if (!ext) return "";
-  if (!ext.arte.cargada) return "cargando…";
+  if (!ext.arte.cargada) return new Espera().avance(ext.arte.archivos).fallo ? "no se pudo cargar" : "cargando…";
   const nombres = ["cerca", "media", "lejos"];
   const cuenta = new Map<string, number>();
   for (const lv of ext.arte.niveles) cuenta.set(nombres[lv] ?? "?", (cuenta.get(nombres[lv] ?? "?") ?? 0) + 1);
   const t = [...cuenta].map(([n, k]) => `${n} ${k}`).join(" · ");
-  return `${t}${ext.arte.detalle ? "" : " · cargando el detalle…"}`;
+  return `${t}${ext.arte.detalle ? "" : (new Espera().avance([ext.arte.archivoDetalle]).fallo ? " · sin el detalle: no se pudo cargar" : " · cargando el detalle…")}`;
 }
 
 /** A forced level: in each group, only the level whose node is «<grupo>-<nivel>» (if it has it). */
@@ -204,7 +207,7 @@ function pintar(): void {
   titulo.innerHTML =
     `<h2>${GLIFO.edificio}${sala ? sala.nombre : e.nombre}</h2><span class="cm-etiqueta">${sala ? "Sala" : "Edificio"}</span>` +
     (sala
-      ? `<p>${sala.desc}</p>${datosHtml([["Edificio", e.nombre], ["Mallas", dentro.cargada ? String(dentro.mallas) : "cargando…"]])}`
+      ? `<p>${sala.desc}</p>${datosHtml([["Edificio", e.nombre], ["Mallas", dentro.cargada ? String(dentro.mallas) : new Espera().avance([urlSala(sala)]).fallo ? "no se pudo cargar" : "cargando…"]])}`
       : datosHtml([["Medidas", e.medidas], ["Dónde", e.donde], ["Salas", String(e.salas.length)], ["Detalle", ultimoEstado]]));
   if (desplegada !== undefined) titulo.querySelector("details")!.open = desplegada;
   modo.innerHTML = "";
@@ -291,11 +294,28 @@ marco.alMedir(() => {
   camera.updateProjectionMatrix();
 });
 
+/** La espera del edificio o de la sala que se ve: hasta que llega, el indicador en su sitio, no un llano vacío. */
+let espera: Espera | null = null;
+let esperado = "";
+function vigilarCarga(): void {
+  const archivos = sala ? [urlSala(sala)] : (ext?.arte.archivos ?? []);
+  const cual = archivos.join();
+  if (cual !== esperado) {
+    esperado = cual;
+    espera = null;
+  }
+  const falta = sala ? !dentro.cargada : !ext?.arte.cargada;
+  espera = falta ? (espera ?? new Espera()) : null;
+  marco.cargando(sala ? sala.nombre : edificio().nombre, espera?.avance(archivos));
+}
+
 let vez = 0;
 renderer.setAnimationLoop(() => {
   // Not at a door: the orbit is centred on the facade there, and turning would take the camera through the trunk.
   if (marco.gira && !enPuerta && performance.now() - quieto > 4000) orb.th += 0.0012;
   ponCamara();
+  vigilarCarga();
+  if (espera) return;
   if (sala) renderer.render(dentro.scene, camera);
   else {
     ext?.frame?.(camera, 50);

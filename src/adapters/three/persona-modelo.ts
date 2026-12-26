@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Vec3 } from "@core/math/vec3";
 import { CUBE_FIGURE, JOINTS, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
+import { descargar, montarGlb } from "./descarga";
 import { lookKey } from "@modules/sanctuary-one/data/looks";
 
 /**
@@ -141,7 +141,8 @@ const cargas = new Map<string, Promise<Cargado>>();
 export function cargarPartes(url: string): Promise<Cargado> {
   let c = cargas.get(url);
   if (!c) {
-    c = new GLTFLoader().loadAsync(url).then((gltf) => {
+    c = descargar(url, async (datos, texturas) => {
+      const gltf = await montarGlb(datos, texturas, THREE.LoaderUtils.extractUrlBase(url));
       const partes: Parte[] = [];
       gltf.scene.traverse((o) => {
         const sk = o as THREE.SkinnedMesh;

@@ -21,6 +21,12 @@ const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirof
 
 export const urlUniforme = (id: UniformeId, base: Base): string => `${import.meta.env.BASE_URL}modelos/uniformes/${id}-${base}.glb`;
 
+/** The file of the uniform `id` for this person's model; undefined, it cannot wear one (an older model). */
+export function urlUniformePara(modelo: THREE.Object3D, id: UniformeId): string | undefined {
+  const cuerpo = cuerpoDe(modelo);
+  return cuerpo && urlUniforme(id, baseDe(cuerpo));
+}
+
 /** A model's body (its skin material is called «piel»), if it is a realistic one. */
 function cuerpoDe(modelo: THREE.Object3D): THREE.SkinnedMesh | undefined {
   let out: THREE.SkinnedMesh | undefined;

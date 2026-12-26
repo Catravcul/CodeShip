@@ -18,10 +18,13 @@ export const CALMA_S = 8;
 
 export const EN_PAZ: EstadoForma = { mezcla: 0, calma: CALMA_S };
 
-/** One step of dt seconds; `necesaria`: whether the freed form is needed now. */
-export function pasoForma(e: EstadoForma, dt: number, necesaria: boolean): EstadoForma {
+/**
+ * One step of dt seconds; `necesaria`: whether the freed form is needed now. `calmaS`: how long the calm must last before
+ * the human form comes back (0: at once, for one who frees it for a flight and not against a threat).
+ */
+export function pasoForma(e: EstadoForma, dt: number, necesaria: boolean, calmaS = CALMA_S): EstadoForma {
   const calma = necesaria ? 0 : Math.min(CALMA_S, e.calma + dt);
-  const libre = calma < CALMA_S;
+  const libre = necesaria || calma < calmaS;
   const paso = dt / CAMBIO_S;
   return { mezcla: libre ? Math.min(1, e.mezcla + paso) : Math.max(0, e.mezcla - paso), calma };
 }

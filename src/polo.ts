@@ -319,6 +319,9 @@ export function crearPolo(o: {
     const v = new JefeFinalVista(jefeWendigo, { humana: guardianHumano.g, liberada: () => guardian.listo.then(() => liberado) });
     scene.add(v.root);
     void guardianHumano.f.modeloListo.then(() => v.vestir());
+    // He frees it to fly, not against a threat: back to the man as soon as he is on the ice; and the beast, fetched now.
+    v.calmaS = 0;
+    v.pedir();
     return v;
   };
   // The other one, the woman (her sheet, Berón 2026-12-26), stands in the middle of his round, facing where she arrives.
@@ -446,7 +449,8 @@ export function crearPolo(o: {
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
       const humano = formaGuardianPolo(guardian.enVuelo) === "humana";
       const lejos = guardian.root.position.distanceTo(o.camera.position);
-      if (!vistaGuardian && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
+      // Made while he walks as a man: a vista starts in the human form, and in flight the beast would vanish to change again.
+      if (!vistaGuardian && humano && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
       if (vistaGuardian) {
         const r = guardian.root;
         vistaGuardian.root.position.copy(r.position);
@@ -454,7 +458,9 @@ export function crearPolo(o: {
         vistaGuardian.root.updateMatrix();
         liberado.matrix.copy(vistaGuardian.root.matrix).invert();
         vistaGuardian.frame(dt, !humano, Math.min(1, Math.max(0, (LUZ_JEFE_M - lejos) / 10)));
-        if (vistaGuardian.mezcla < 1) {
+        // Past 300 m the man is a dot: not drawn, nor moved (the beast in flight is seen from afar, as before).
+        guardianHumano.g.visible = lejos < 300;
+        if (vistaGuardian.mezcla < 1 && lejos < 300) {
           guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
           guardianHumano.f.update(dt);
         }

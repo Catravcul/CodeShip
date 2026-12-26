@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { JefeFinal } from "@modules/jefes/data/jefes";
-import { EN_PAZ, altoEn, formaDe, pasoForma, suave, type EstadoForma, type FormaJefe } from "@modules/jefes/domain/forma";
+import { CALMA_S, EN_PAZ, altoEn, formaDe, pasoForma, suave, type EstadoForma, type FormaJefe } from "@modules/jefes/domain/forma";
 import { EspiritusJefe } from "./espiritus";
 
 /**
@@ -90,6 +90,8 @@ export class JefeFinalVista {
   private readonly espiritus: Readonly<Record<FormaJefe, EspiritusJefe>>;
   private readonly q: Quema;
   private e: EstadoForma = EN_PAZ;
+  /** How long the calm must last before the human form comes back, s (0: as soon as it is not needed). */
+  calmaS = CALMA_S;
   private pedida: "no" | "viene" | "aqui" = "no";
   /** After a failed download, how long until it is asked for again, s. */
   private espera = 0;
@@ -154,7 +156,7 @@ export class JefeFinalVista {
   frame(dt: number, necesita: boolean, luz = 1): void {
     this.espera = Math.max(0, this.espera - dt);
     if (necesita) this.pedir();
-    this.e = pasoForma(this.e, dt, necesita && this.pedida === "aqui");
+    this.e = pasoForma(this.e, dt, necesita && this.pedida === "aqui", this.calmaS);
     const k = suave(this.e.mezcla);
     const alto = this.alto;
     this.humana.visible = this.e.mezcla < 1;

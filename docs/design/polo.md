@@ -203,3 +203,13 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
   garganta y el pecho. En su descanso baja a sentarse en su témpano (`POSADERO_DRAGON_HIELO`, al sur, fuera de la
   ventisca, mirando al polo) en la pose de la foto (`posePosadoDragonHielo`); `DragonVista` admite `posar` para
   cualquier volador (`pesoPosado`, aerial-sanctuary/domain/dragon.ts).
+
+## Humanos, insignia y maestros (2026-12-26)
+
+- **Humanos** (`src/polo-personas.ts`): los 33 del 1 con su jornada de siempre (`sanctuary-one/data/jornada.ts`) en estos
+  edificios-árbol; van en alfombra por las puertas del cristal. Se dibujan a menos de 160 m de la cámara. En el Mapa, uno a uno.
+- **Insignia: la morsa** (*propuesta nuestra*; `polo/application/personajes.ts`): cazada por su marfil, su grasa y su piel.
+  A la escala de los emblemas (×776: 2,3 km), por fuera y junto a la cabeza del dragón. Su esfera: `ESFERA_MORSA`.
+- **El dragón al bajar a su témpano** sigue su círculo (`haciaPosadero`): en línea recta cruzaba la ventisca y los edificios.
+- **Maestros**: uno por especie (`maestros/data/polo.ts`), puestos por `polo/domain/puestos.ts`.
+- **Jefe final: el Wendigo**, en su ronda por la banquisa.

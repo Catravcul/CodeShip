@@ -1,6 +1,7 @@
 import { ESCALA_DRAGON, RONDA_DRAGON, TALLA_DRAGON, VUELO_REAL } from "@modules/aerial-sanctuary/data/dragon";
-import { baileDe, froude, planRonda, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { baileDe, estadoDragon, froude, haciaPosadero, planRonda, puntosDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
+import { arbolesPolo } from "./arboles-polo";
 
 /**
  * EL DRAGÓN DE HIELO, GUARDIÁN DEL POLO DEL DRAGÓN (Berón 2026-12-18; su cuerpo: fauna/data/morfologia/dragon-hielo.ts).
@@ -48,6 +49,9 @@ export function rondaDragonHielo(techoArboles: number): RondaDragon {
   });
 }
 
+/** Su ronda en el polo, sobre los edificios-árbol como están (la escena y su guardia, la misma). */
+export const rondaDragonPolo = (): RondaDragon => rondaDragonHielo(Math.max(...arbolesPolo().world.floors.map((f) => f.y)));
+
 /**
  * SU POSADERO (Berón 2026-12-18, «idéntico a la foto»: la foto lo muestra sentado en la nieve): en su descanso deja de
  * planear dormido y baja a sentarse sobre su propio témpano, en su círculo y fuera de la ventisca, mirando al polo que
@@ -66,3 +70,50 @@ export function posaderoDragonHielo(r: RondaDragon): { readonly x: number; reado
   const z = r.centro.z + r.radio * Math.sin(a);
   return { x, z, mira: Math.atan2(r.centro.x - x, r.centro.z - z) };
 }
+
+/** Its floe's freeboard (m): a thick multi-year floe stands a few metres out of the sea (Timco y Weeks 2010, Cold Reg. Sci. Technol. 60: 107). */
+export const TEMPANO_DRAGON_M = 6;
+
+/**
+ * SU CUERPO, VUELE O ESTÉ SENTADO, para quien va a su lado (la insignia: fauna/application/guardias.ts). Volando, los
+ * puntos del dragón del 3 (`puntosDragon`); sentado, los de su pose de la foto, medidos en su figura (m, respecto a la
+ * raíz de sus alas: x a su lado de fuera, y arriba, z adelante), en el mismo orden: del morro a la cola y las dos puntas
+ * de ala. dragon-hielo.test.ts (adapters/three) los compara con los del dibujo.
+ */
+export const ALTO_POSADO_M = 616;
+const SENTADO: readonly (readonly [number, number, number])[] = [
+  [0, 437, 398], [0, 469, 205], [0, 188, 79], [0, -93, -47], [0, -174, -237], [0, -215, -436], [0, -244, -745],
+  [0, -414, -1021], [-29, -578, -1261], [-111, -727, -1479], [-246, -852, -1661], [-429, -942, -1794], [-806, -978, -1860],
+  [481, 580, -163], [-481, 580, -163],
+];
+
+type P3 = { readonly x: number; readonly y: number; readonly z: number };
+export interface DragonHieloEn {
+  /** La raíz de sus alas y hacia dónde mira (rad, desde +z hacia +x). */
+  readonly en: P3;
+  readonly mira: number;
+  readonly puntos: readonly P3[];
+}
+/** Dónde está a la hora `t` de su escena (s), con su bajada al témpano: como lo dibuja `DragonVista`. */
+export function dragonHieloEn(r: RondaDragon, t: number): DragonHieloEn {
+  const e = estadoDragon(r, t);
+  const { w, en, mira } = haciaPosadero(r, t, { ...posaderoDragonHielo(r), y: TEMPANO_DRAGON_M + ALTO_POSADO_M }, POSADERO_DRAGON_HIELO.bajaS);
+  if (w <= 0) return { en, mira, puntos: puntosDragon(r, e) };
+  const hacia = (a: number, b: number) => a + (b - a) * w;
+  const s = Math.sin(mira);
+  const c = Math.cos(mira);
+  const volando = puntosDragon(r, { ...e, en, rumbo: { x: s, z: c }, fuera: { x: c, z: -s }, cabeceo: e.cabeceo * (1 - w), alabeo: e.alabeo * (1 - w) });
+  const puntos = volando.map((v, i) => {
+    const [x, y, z] = SENTADO[i]!;
+    return { x: hacia(v.x, en.x + x * c + z * s), y: hacia(v.y, en.y + y), z: hacia(v.z, en.z - x * s + z * c) };
+  });
+  return { en, mira, puntos };
+}
+
+/**
+ * La esfera donde se gesta la insignia, la morsa (O3: «todos los emblemas nacen de esferas»): flota sobre el lado de
+ * dentro de la ronda del dragón, que la tiene al lado al pasar, y por donde ni él ni la morsa la tocan. Nuestra (ficción).
+ */
+export const ESFERA_MORSA = { x: 0, y: 3600, z: 3500, r: 560 } as const;
+/** La morsa: ~1,13 m al nacer (Fay 1982, North American Fauna 74) y ~3 m adulta (fauna/data/morfologia: 2,2–3,5 m). */
+export const MORSA_REAL = { criaM: 1.13, largoM: 3 } as const;

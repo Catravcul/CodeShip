@@ -20,6 +20,7 @@ const ESCENAS: Readonly<Record<string, { readonly archivos: readonly string[]; r
   "emblema:cerdo": { archivos: ["src/sanctuary-one.ts"], usa: /enLaEstela\(EMBLEMA_S1\.id/ },
   "emblema:pangolin": { archivos: ["src/s1-segunda-area.ts"], usa: /enLaEstela\(EMBLEMA_AREA2_S1\.id/ },
   "emblema:pangolin-sabana": { archivos: ["src/sabana.ts"], usa: /enLaEstela\(EMBLEMA_SABANA\.id/ },
+  "emblema:morsa-polo": { archivos: ["src/polo.ts"], usa: /enLaEstela\(EMBLEMA_POLO\.id/ },
   "emblema:limulus": { archivos: ["src/s2-emblema.ts"], usa: /juntoAlKraken\(/ },
   "emblema:borron": { archivos: ["src/fondo-hadal.ts", "src/s2-nido-borron.ts"], usa: /enLaEstela\(EMBLEMA_FONDO_S2/ },
   "emblema:abeja": { archivos: ["src/aerial-sanctuary.ts"], usa: /enLaEstela\(EMBLEMA_ANIMAL_S3/ },

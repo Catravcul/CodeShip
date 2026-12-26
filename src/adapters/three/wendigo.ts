@@ -370,6 +370,11 @@ export class Wendigo {
    * walking hunched, flying with the grimorio now and then (never while it receives), or down on one knee, facing the
    * globe, one long arm held out under the sphere.
    */
+  /** How far off the ground it is: 0 walking … 1 at its flying height. */
+  get enVuelo(): number {
+    return this.vuelo;
+  }
+
   frame(dt: number, parto = false, tRecibe = 0): void {
     this.t += dt;
     const t = this.t;

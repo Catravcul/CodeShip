@@ -19,7 +19,7 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { Wendigo } from "./adapters/three/wendigo";
 import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
-import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
+import { dondeGuardianPolo, formaGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -291,6 +291,12 @@ export function crearPolo(o: {
 
   const guardian = new Wendigo(ESCALA_HEROE_WENDIGO, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo, { vueloM: HEROE_WENDIGO.vueloM.value, zancadaS: ZANCADA_HEROE_S });
   scene.add(guardian.root);
+  // In peace he walks his round as a man (his sheet, Berón 2026-12-26); freed, the beast above, only to fly.
+  const guardianHumano = { g: new THREE.Group(), f: personFigure("Wendigo") };
+  guardianHumano.g.scale.setScalar(HEROE_WENDIGO.altoHumanoM.value / 1.78); // (the figure is 1,78 m tall)
+  guardianHumano.g.add(guardianHumano.f.root);
+  scene.add(guardianHumano.g);
+  let zancadaGuardian = 0;
 
   // The cold water (Giesbrecht's 1-10-1: a minute of cold shock, ten of useful movement, an hour to lose consciousness).
   let avisoFrio = false;
@@ -405,6 +411,15 @@ export function crearPolo(o: {
       guardian.frame(dt);
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
+      const humano = formaGuardianPolo(guardian.enVuelo) === "humana";
+      guardian.root.visible = !humano;
+      guardianHumano.g.visible = humano;
+      if (humano) {
+        guardianHumano.g.position.copy(guardian.root.position);
+        guardianHumano.g.rotation.y = guardian.root.rotation.y;
+        guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
+        guardianHumano.f.update(dt);
+      }
       personas.frame(dt, hora, dia, o.camera.position);
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);

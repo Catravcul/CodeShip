@@ -78,9 +78,9 @@ def marcas(X, Y, Z):
 
 L.CARAS["wendigo"] = dict(
     base="hombre", craneo=.90, armX=R.ARM_X, skin=0xa69a9b, eyes=0x7c9fd0, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=0.0, irisDeg=27, pupilDeg=10, eyeWhite=(.70, .68, .70), lidShade=.5, nostril=.5, nostrilZ=1.6078,
-    muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0012, lipW=.0250, lipUp=.0060, lipLo=.0086, lipColor=0x5e3d44, lipAlpha=.70, mouthLine=.45, lowerFace=.0120,
+    muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0008, lipW=.0240, lipUp=.0076, lipLo=.0096, lipColor=0x5e3d44, lipAlpha=.70, lipLine=.45, mouthLine=.30, lowerFace=.0120,
     browColor=0x0c0a0c, browArch=.40, browPeak=1.6, browY=.0128, browThick=.0056, browIn=.0118, browOut=.0620, browTail=.0010, browSlope=.0100, browInner=-.0010, browNoise=.2, browHairs=.22, browFade=.007, browSoft=.0013, browAlpha=.97, lashW=.0034, creaseA=.6,
-    blush=.05, blushColor=0x7a4a48, shadows=[("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .30)],
+    blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .30)],
     raiz=marcas, rootColor=0x0b0a0e,
     face=[("scale", "jaw", (.05, .08, .05), (.80, 1, 1), (-.062, 0, 0)), ("move", "jaw", (.016, .05, .035), (-.0060, 0, 0), (.016, 0, .045)), ("move", "cheek", (.018, .03, .016), (-.0050, .0020, 0), (0, 0, -.018)),
           ("move", "cheek", (.014, .03, .012), (.0016, -.0015, .0020), (.014, .004, .008)), ("scale", "chin", (.030, .03, .022), (.72, 1, 1)), ("move", "chin", (.018, .02, .014), (0, -.0040, -.0030)),
@@ -303,8 +303,8 @@ def placas(P, w, lista, lado=1, canto=None, h=.0024):
     """Plates (the arguments of `escama`) with their rims, on the percha with the weights w."""
     for k, a in enumerate(lista):
         cu, ca = escama(*a[:5], **(a[5] if len(a) > 5 else {}))
-        P.pon(llevar(talla(cu, h, 420, PLACA, (0, 0, 1), 140, k, .25, .008), lado=lado), w)
-        P.pon(llevar(talla(ca, h * .8, 420, canto or (ORO if k % 3 == 1 else HUESO), (1, 0, 0), 160, k, .25, .006), lado=lado), w)
+        P.pon(llevar(talla(cu, h, 200, PLACA, (0, 0, 1), 140, k, .25, .008), lado=lado), w)
+        P.pon(llevar(talla(ca, h * .8, 240, canto or (ORO if k % 3 == 1 else HUESO), (1, 0, 0), 160, k, .25, .006), lado=lado), w)
 
 
 def garra(largo=1.0, r=.13):
@@ -356,24 +356,24 @@ class Torso:
 def casco(P, body, Q):
     """Everything on the head: skull, antlers, gem, bands, ear cuffs and what hangs from them."""
     C = P.fijo(Head=1)
-    P.pon(talla(tocado(), .0011, 11000, HUESO, (0, -.4, 1), 160, 2, .30, .006), C)
-    P.pon(talla(E.espejo(astas()), .0014, 8000, ASTA, (1, 0, .2), 150, 3, .30, .006), C)
-    P.pon(talla(E.une(.003, E.elipsoide((0, -.164, 1.766), (.0065, .006, .018)), E.espejo(E.barrido([(.001, -.166, 1.792), (.0125, -.163, 1.770), (.001, -.172, 1.742)], .0022))), .0010, 1500, ORO, radio=.004), C)
+    P.pon(talla(tocado(), .0011, 7500, HUESO, (0, -.4, 1), 160, 2, .30, .006), C)
+    P.pon(talla(E.espejo(astas()), .0014, 5200, ASTA, (1, 0, .2), 150, 3, .30, .006), C)
+    P.pon(talla(E.une(.003, E.elipsoide((0, -.164, 1.766), (.0065, .006, .018)), E.espejo(E.barrido([(.001, -.166, 1.792), (.0125, -.163, 1.770), (.001, -.172, 1.742)], .0022))), .0010, 600, ORO, radio=.004), C)
     r = np.random.default_rng(3)
     for s in SX:                                                       # bone rods round the head, clasped in bronze
         c, _ = E.curva([(.088 * s, -.112, 1.708), (.103 * s, -.060, 1.703), (.112 * s, .000, 1.690), (.100 * s, .060, 1.678), (.060 * s, .106, 1.672), (0, .122, 1.670)], 60)
         for k in range(5):
             a, b = c[k * 12 + 1], c[min(k * 12 + 11, 59)]
             m = c[k * 12 + 6]
-            P.pon(talla(E.barrido([a, m, b], [.0062, .0040, .0060], None), .0011, 500, HUESO, b - a, 160, k), C)
+            P.pon(talla(E.barrido([a, m, b], [.0062, .0040, .0060], None), .0011, 300, HUESO, b - a, 160, k), C)
             P.pon(talla(E.barrido([b - (b - a) * .10, b + (b - a) * .10], .0072, None), .0014, 160, ORO, radio=.004), C)
         o = np.array((.083 * s, -.004, 1.625))                         # the ear: a small beast's skull for a cuff
-        P.pon(llevar(talla(craneo_lobo(), .035, 1400, HUESO, radio=.12), o + (.006 * s, -.010, -.012), E.eje((s * .25, .15, 1), (.35, s * -.95, 0)), .036), C)
+        P.pon(llevar(talla(craneo_lobo(), .035, 800, HUESO, radio=.12), o + (.006 * s, -.010, -.012), E.eje((s * .25, .15, 1), (.35, s * -.95, 0)), .036), C)
         baja = [o + (.008 * s, -.006, -.026), o + (.012 * s, -.012, -.060), o + (.010 * s, -.016, -.088)]
         P.pon(E.cadena(baja, .0085, .0011), C)
         t = np.linspace(0, 2 * math.pi, 24)
         q = baja[-1] + np.array((0, 0, -.013))
-        P.pon(talla(E.une(.002, E.barrido(np.c_[q[0] + 0 * t, q[1] + .0095 * np.cos(t), q[2] + .013 * np.sin(t)], .0018, None, (1, 0, 0)), E.elipsoide(q, (.004, .005, .010))), .0010, 700, ORO, radio=.004), C)
+        P.pon(talla(E.une(.002, E.barrido(np.c_[q[0] + 0 * t, q[1] + .0095 * np.cos(t), q[2] + .013 * np.sin(t)], .0018, None, (1, 0, 0)), E.elipsoide(q, (.004, .005, .010))), .0010, 320, ORO, radio=.004), C)
         P.pon(E.cadena([q + (0, 0, -.013), q + (0, .001, -.036)], .0080, .0010), C)
         P.pon(llevar(talla(garra(1, .16), .035, 220, HUESO, radio=.1), q + (0, .001, -.034), None, .036), C)
         P.pon(pluma(q + (0, .002, -.034), q + (.006 * s, .004, -.098), (s, -.4, 0), .0085, r, .04, 1, 0), C)
@@ -521,15 +521,15 @@ def hombreras(P, T, r):
                      ([(.215, .020, 1.506), (.266, .012, 1.500), (.302, -.008, 1.462), (.306, -.030, 1.400)], [.010, .013, .011, .0012]),
                      ([(.150, .104, 1.468), (.214, .120, 1.440), (.264, .104, 1.414), (.292, .074, 1.366)], [.009, .013, .011, .0012]),
                      ([(.118, -.066, 1.498), (.165, -.098, 1.482), (.218, -.096, 1.462), (.266, -.060, 1.474)], [.007, .010, .009, .002])):
-            P.pon(llevar(talla(E.barrido(c, g), .0022, 800, HUESO, (1, 0, 0), 90, 4, radio=.012), lado=s), w)
+            P.pon(llevar(talla(E.barrido(c, g), .0022, 360, HUESO, (1, 0, 0), 90, 4, radio=.012), lado=s), w)
         for k in range(7):                                             # small things that hang among the feathers
             t = -1.5 + 3.0 * k / 6
             p = np.array((.205 + .092 * math.cos(t), .104 * math.sin(t), 1.375 + r.normal(0, .010)))
             P.pon(llevar(E.cadena([p, p + (.004, 0, -.030)], .0095, .0013), lado=s), w)
             P.pon(llevar(pluma(p + (.004, 0, -.030), p + (.012 * math.cos(t), .012 * math.sin(t), -.110), (math.cos(t), math.sin(t), 0), .0115, r, .05, .8, .2), lado=s), w)
-    m = talla(medallon(), .016, 2400, ORO, radio=.06)
+    m = talla(medallon(), .016, 1400, ORO, radio=.06)
     P.pon(llevar(m, (.128, -.128, 1.442), E.eje((.1, -.35, 1)), .046), P.fijo(Chest=1))
-    P.pon(llevar(talla(oso(), .010, 900, HUESO, radio=.05), (.128, -.1295, 1.442), E.eje((.1, -.35, 1)), .046), P.fijo(Chest=1))
+    P.pon(llevar(talla(oso(), .010, 420, HUESO, radio=.05), (.128, -.1295, 1.442), E.eje((.1, -.35, 1)), .046), P.fijo(Chest=1))
 
 
 def collar(P, T, r):
@@ -542,10 +542,10 @@ def collar(P, T, r):
     P.pon(E.cadena(E.curva(c, 60)[0], .0170, .0026), w)
     c = [sobre(x, z, .012) for x, z in ((-.062, 1.452), (-.040, 1.425), (0, 1.408), (.040, 1.425), (.062, 1.452))]
     for a, b in zip(E.curva(c, 9)[0][:-1], E.curva(c, 9)[0][1:]):       # a gorget of small bones
-        P.pon(talla(E.barrido([a, (a + b) / 2 + (0, -.002, -.002), b], [.0062, .0042, .0062]), .0013, 320, HUESO, b - a, radio=.005), w)
+        P.pon(talla(E.barrido([a, (a + b) / 2 + (0, -.002, -.002), b], [.0062, .0042, .0062]), .0013, 192, HUESO, b - a, radio=.005), w)
     r_ = lambda p, e: llevar(p, sobre(0, 1.368, .016), E.eje((0, .12, 1)), e)
     a = E.une(.03, craneo_lobo(), E.espejo(E.barrido([(.22, .02, .26), (.55, -.02, .34), (.78, -.08, .62)], [.085, .07, .010])))
-    P.pon(r_(talla(a, .016, 3200, HUESO, f=9, radio=.10), .072), w)
+    P.pon(r_(talla(a, .016, 2000, HUESO, f=9, radio=.10), .072), w)
     for k in range(13):
         u = k / 6 - 1
         p = sobre(u * .052, 1.362 - .012 * (1 - abs(u)), .007)
@@ -568,8 +568,8 @@ def cintura(P, T, r):
     P.pon((V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(filas) - 1) for i in range(n)], C), P.piel(np.array(V)) * .3 + H * .7)
     en = lambda t, z, f=.030: T.en(t, z - .012 * math.cos(t), f)
     p, d = en(0, .985, .040)
-    P.pon(llevar(talla(craneo_lobo(), .011, 5000, HUESO, f=9, radio=.09), p + (0, 0, -.006), E.eje((0, .10, 1)), .150), H)
-    ga = talla(garra(1, .15), .02, 320, HUESO, f=8, radio=.08)
+    P.pon(llevar(talla(craneo_lobo(), .011, 3000, HUESO, f=9, radio=.09), p + (0, 0, -.006), E.eje((0, .10, 1)), .150), H)
+    ga = talla(garra(1, .15), .02, 192, HUESO, f=8, radio=.08)
     L_ = []
     for t, z, an, al, gi in ((.50, .978, .080, .105, .30), (.84, .962, .100, .130, .15), (1.22, .972, .110, .140, 0), (1.62, .958, .105, .135, -.05), (2.04, .970, .100, .125, -.15), (2.46, .964, .095, .115, -.2), (2.84, .975, .085, .105, -.3)):
         p, d = en(t, z, .012 + .006 * (len(L_) % 2))
@@ -590,8 +590,8 @@ def cintura(P, T, r):
     P.pon(E.cadena(colgada(en(-1.3, .950, .044)[0], en(-.45, .950, .042)[0], .085), .0160, .0025), H)
     m = np.array((0, en(0, .93, .055)[0][1] - .040, .800))
     P.pon(E.cadena([m + (0, .012, .104), m + (0, 0, .050)], .0165, .0028), H)
-    P.pon(llevar(talla(medallon(), .010, 5200, ORO, radio=.06), m, None, .094), H)
-    P.pon(llevar(talla(oso(), .008, 1500, HUESO, radio=.05), m + (0, -.004, -.002), None, .110), H)
+    P.pon(llevar(talla(medallon(), .010, 3000, ORO, radio=.06), m, None, .094), H)
+    P.pon(llevar(talla(oso(), .008, 600, HUESO, radio=.05), m + (0, -.004, -.002), None, .110), H)
     P.pon(E.cadena([m + (0, 0, -.050), m + (0, 0, -.092)], .0110, .0017), H)
     P.pon(pluma(m + (0, 0, -.090), m + (0, .004, -.175), (0, -1, 0), .011, r, .02, 0, .3), H)
     # the skirt: long torn strips and feathers, short in front of the thighs, down to the shins at the sides and behind
@@ -644,7 +644,7 @@ def cintura(P, T, r):
 
 def espinazo(P, T, r):
     """The spine worn down his back, that goes on as a tail to the shins, a little to his right."""
-    ver = [talla(E.rugosa(E.vertebra(a), .012, 9, k), .026, 1100, HUESO, f=6, semilla=k, radio=.13) for k, a in enumerate((.9, 1.05, 1.2))]
+    ver = [talla(E.rugosa(E.vertebra(a), .012, 9, k), .026, 620, HUESO, f=6, semilla=k, radio=.13) for k, a in enumerate((.9, 1.05, 1.2))]
     c = [(0, .128, 1.500)] + [T.en(math.pi, z, .046)[0] for z in (1.44, 1.36, 1.27, 1.18, 1.09)] + [(0, .150, 1.00), (-.002, .180, .92), (-.006, .215, .82), (-.024, .255, .70), (-.062, .300, .57), (-.110, .335, .44), (-.140, .355, .33)]
     C, s = E.curva(c, 240)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
@@ -662,7 +662,7 @@ def espinazo(P, T, r):
         P.pon(llevar(ver[k % 3], p, G, e * 1.10 * a), w)
         x += e * .98
         k += 1
-    P.pon(llevar(talla(garra(1, .2), .03, 300, HUESO, radio=.1), C[-1], E.eje((.3, -.4, 1)), .07), P.fijo(Hips=1))
+    P.pon(llevar(talla(garra(1, .2), .03, 180, HUESO, radio=.1), C[-1], E.eje((.3, -.4, 1)), .07), P.fijo(Hips=1))
 
 
 def brazales(P, body, r):
@@ -674,7 +674,7 @@ def brazales(P, body, r):
         tubo = E.barrido([eje(z) for z in zs], [.0365, .0385, .0425, .0455, .0485, .0500, .0490], None, (0, 1, 0), tapa=.006)
         aros = [E.barrido([eje(z - .010), eje(z), eje(z + .010)], [g - .003, g, g - .003], tapa=.003) for z, g in ((.900, .0425), (.925, .0425), (.985, .0475), (1.050, .0525), (1.094, .0545))]
         dentro = E.barrido([eje(z) for z in np.linspace(.86, 1.15, 5)], [.030, .032, .036, .040, .042])
-        P.pon(llevar(talla(E.rugosa(E.resta(.002, E.une(.004, tubo, *aros), dentro), .0014, 120, 2, (1, 0, .3)), .0024, 2600, CUERO, (1, 0, 0), 120, radio=.010), lado=s), F)
+        P.pon(llevar(talla(E.rugosa(E.resta(.002, E.une(.004, tubo, *aros), dentro), .0014, 120, 2, (1, 0, .3)), .0024, 1400, CUERO, (1, 0, 0), 120, radio=.010), lado=s), F)
         # bone: a cuff of blades at the elbow, plates down the outside
         def en(t, z, f=0.0):
             c = eje(z)
@@ -707,7 +707,7 @@ def brazales(P, body, r):
         P.pon((V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)[::s] for j in range(6) for i in range(n)], C), P.piel(np.array(V), 8))
         for z, g in ((1.262, .0530), (1.276, .0540)) if s > 0 else ((1.285, .0545),):    # the wrap on the upper arm
             a = E.resta(.001, E.barrido([eje(z - .011), eje(z), eje(z + .011)], [g - .004, g, g - .004], tapa=.003), E.barrido([eje(z - .05), eje(z + .05)], .040))
-            P.pon(llevar(talla(a, .0022, 700, CUERO, (1, 0, 0), 120, radio=.008), lado=s), B)
+            P.pon(llevar(talla(a, .0022, 320, CUERO, (1, 0, 0), 120, radio=.008), lado=s), B)
         for k in range(3):
             p, d = eje(1.27) + np.array((.050, .012 - .012 * k, -.012)), np.array((1, .1, 0))
             P.pon(llevar(tira([p, p + (.008, 0, -.035), p + (.006, .004, -.075 - .012 * k)], .006, d, (CUERO[0], CUERO[1]), r, 7), lado=s), B)
@@ -782,12 +782,12 @@ def botas(P, body, r):
             q, g_ = en(z)
             aros.append(E.barrido([q - (0, 0, .011), q, q + (0, 0, .011)], [g_ + g - .003, g_ + g, g_ + g - .003], tapa=.003))
         boca = E.barrido([c[-1] + (0, 0, -.02), c[-1] + (0, 0, .06)], rr[-1] - .004, tapa=.004)
-        P.pon(talla(E.rugosa(E.resta(.002, E.une(.005, cana, *aros), boca), .0016, 95, 3, (1, 0, .2)), .0030, 3000, CUERO, (0, 0, 1), 110, radio=.012), S)
+        P.pon(talla(E.rugosa(E.resta(.002, E.une(.005, cana, *aros), boca), .0016, 95, 3, (1, 0, .2)), .0030, 1600, CUERO, (0, 0, 1), 110, radio=.012), S)
         # the buckle under the knee
         q, g = en(.300)
         t = np.linspace(0, 2 * math.pi, 26)
         P.pon(talla(E.une(.003, E.barrido(np.c_[q[0] + .021 * np.cos(t), q[1] - g - .010 + 0 * t, .300 + .024 * np.sin(t)], .0040, None, (0, 1, 0)), E.barrido([(q[0], q[1] - g - .014, .320), (q[0], q[1] - g - .014, .280)], [.004, .009, .002]),
-                         E.barrido([(q[0] - .015, q[1] - g - .012, .312), (q[0], q[1] - g - .015, .304), (q[0] + .015, q[1] - g - .012, .312)], .0035)), .0016, 1500, ORO, radio=.006), S)
+                         E.barrido([(q[0] - .015, q[1] - g - .012, .312), (q[0], q[1] - g - .015, .304), (q[0] + .015, q[1] - g - .012, .312)], .0035)), .0016, 600, ORO, radio=.006), S)
         for z in (.318, .284):
             a = np.linspace(0, 2 * math.pi, 50)
             q, g = en(z)
@@ -800,7 +800,7 @@ def botas(P, body, r):
                 k = np.linspace(0, 1, 5)
                 g_ = g + .013 + .010 * np.sin(math.pi * k)
                 C = np.c_[q[0] + g_ * np.cos(a), q[1] + g_ * np.sin(a), z + .012 - cae * k + .012 * np.sin(math.pi * k)]
-                P.pon(talla(E.barrido(C, [e * .55, e, e * .95, e * .6, .0015], [e * .5, e * .75, e * .7, e * .5, .0015], (0, 0, 1)), .0022, 700, HUESO, (1, 0, 0), 90, int(z * 1000), radio=.012), w)
+                P.pon(talla(E.barrido(C, [e * .55, e, e * .95, e * .6, .0015], [e * .5, e * .75, e * .7, e * .5, .0015], (0, 0, 1)), .0022, 320, HUESO, (1, 0, 0), 90, int(z * 1000), radio=.012), w)
         for t, z in ((3.6, .270), (5.9, .262), (1.2, .275), (4.71, .262)):        # small plates and charms
             q, g = en(z)
             d = np.array((math.cos(t), math.sin(t), 0))
@@ -878,22 +878,18 @@ def wendigo():
     corto = pantalon_corto()
     Q.with_skin(corto, body, 10)
     L.cada_pierna(corto, Q)
+    sin = os.environ.get("WENDIGO_SIN", "").split(",")                 # to look at one part sooner: the pieces to leave out
     zap = botas(P, body, r)
-    casco(P, body, Q)
-    hombreras(P, T, r)
-    espinazo(P, T, r)
-    brazales(P, body, r)
-    collar(P, T, r)
-    cintura(P, T, r)
-    chaleco(P, T, r)
-    manto(P, T, r)
+    for f, a in ((casco, (P, body, Q)), (hombreras, (P, T, r)), (espinazo, (P, T, r)), (brazales, (P, body, r)), (collar, (P, T, r)), (cintura, (P, T, r)), (chaleco, (P, T, r)), (manto, (P, T, r))):
+        if f.__name__ not in sin:
+            f(*a)
     print("TRI por parte", P.cuenta)
     traje = P.malla("traje", E.material("traje", .62, 0, .25))
     c = R.coords(body)                                                 # under the boots and the shorts there is no body
     w = Q.vgroup_weights(body)
     mano = sum(w[f"{j}{q}"] for j in ("Hand", "Forearm", "Shoulder") for q in ("Left", "Right")) > .5
     L.quitar(body, ~mano & ((c[:, 2] < .30) | (c[:, 2] > .65) & (c[:, 2] < .96)))
-    R.apply_mod(body, "DECIMATE", ratio=.34)
+    R.apply_mod(body, "DECIMATE", ratio=.30)
     L.luz_suave(body, eyes)
     E.oclusion([traje, corto], [traje, corto, body], .07, 20, .62)
     todo = [body] + eyes + teeth + pelo + [corto, traje] + zap

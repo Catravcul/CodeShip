@@ -37,12 +37,14 @@ export interface PersonaCatalogo {
 /** Los nombres del juego que se leen de otro modo (el GameObject de Tote en Cold Sanctuary; Julian es «Yulito» para Berón). */
 const ROTULO: Readonly<Record<string, string>> = { JefeConstruccion: "Tote (jefe de construcción)", Julian: "Julian (Yulito)" };
 
-/** Doménica primero, luego el personal del santuario 1 por orden alfabético. */
+/** Doménica primero, luego el personal del santuario 1 por orden alfabético, y el Wendigo en su forma humana. */
 export const PERSONAS_CATALOGO: readonly PersonaCatalogo[] = [
   { nombre: "Doménica", rotulo: "Doménica", modelo: modeloDePersona("Doménica"), altura: DOMENICA_LOOK.height },
   ...[...STAFF]
     .sort((a, b) => (ROTULO[a] ?? a).localeCompare(ROTULO[b] ?? b, "es"))
     .map((n) => ({ nombre: n, rotulo: ROTULO[n] ?? n, modelo: modeloDePersona(n), altura: lookOf(n).height })),
+  // The pole's guardian as a man (his sheet, Berón 2026-12-26); freed, he is in the animals' catalogue.
+  { nombre: "Wendigo", rotulo: "El Wendigo (forma humana)", modelo: modeloDePersona("Wendigo"), altura: lookOf("Wendigo").height },
 ];
 
 // ── La ropa ──────────────────────────────────────────────────────────────────────────────────

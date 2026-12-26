@@ -273,7 +273,17 @@ window.addEventListener("hashchange", alCambiarHash);
 const portada = new Portada(document.body, (d) => ir(d));
 const start = new StartScreen(document.body, LEVELS, saves, jugar, () => ir("portada"));
 const historia = new Historia(document.body, LEVELS, saves, jugar, () => ir("portada"));
-const guerras = new Guerras(document.body, () => ir("portada"));
+const guerras = new Guerras(document.body, () => ir("portada"), (sala) => {
+  // Loaded only when a war starts; if she has left the page meanwhile, it does not. Back from it, to its page.
+  void import("./guerra").then(
+    ({ empezarGuerra }) => {
+      if (!guerras.visible) return;
+      guerras.hide();
+      empezarGuerra(sala, () => mostrar("guerras"));
+    },
+    () => guerras.avisa("No se ha podido cargar la guerra. Comprueba la conexión y recarga la página."),
+  );
+});
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).

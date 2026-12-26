@@ -71,3 +71,23 @@ export function informe(ley: readonly LeyEscenario[]): string {
     })
     .join("\n");
 }
+
+/** The law in two short lines for the player (the sanctuaries' map): what the escenario still lacks and what it has. */
+export function resumenLey(e: LeyEscenario): readonly string[] {
+  const f = falta(e);
+  const especies = new Set(e.especies ?? []);
+  const con = new Set(e.maestros.filter((m) => especies.has(m.especie)).map((m) => m.especie)).size;
+  const sin = especies.size - con;
+  const tiene = [
+    e.guardian && "guardián",
+    e.catastrofe && "catástrofe en los límites",
+    e.insignias.length > 0 && "insignia",
+    e.jefeFinal && "jefe final",
+    con > 0 && (sin ? `maestros de ${con} especies` : "un maestro por especie"),
+  ].filter((x): x is string => !!x);
+  const lacks = f.filter((x) => !x.startsWith("maestro: ") && x !== FALTA.especies);
+  if (sin) lacks.push(`maestros de ${sin} ${sin === 1 ? "especie" : "especies"}`);
+  else if (!e.especies) lacks.push("sus maestros, uno por especie");
+  // First what is missing: it is what one looks for, and the dialog is small.
+  return [lacks.length ? `○ Le falta: ${lacks.join(", ")}.` : "✓ Cumple la ley de los santuarios.", ...(tiene.length ? [`✓ Tiene: ${tiene.join(", ")}.`] : [])];
+}

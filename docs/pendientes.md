@@ -9,7 +9,7 @@
 - [x] Portada con Simulación, Historia, Guerras y catálogos; santuarios con carrusel de elementos; foco compartido en el mapa mundi y en la fauna de la sabana; partidas en Historia
 - [ ] Perfiles, copia en Drive u OneDrive e importar o exportar partidas (de la plantilla `tools/civilizacion`): no hechos
 - [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
-- [ ] La vista de la guerra (macrocosmos, fase 2): «Crear sala» de Guerras sigue con candado
+- [x] La vista de la guerra (macrocosmos): «Crear sala» de Guerras empieza una guerra con la Sabana y el Polo
 - [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
@@ -60,7 +60,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
-- [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
+- [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).
@@ -183,7 +183,9 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   vuelve a recibir al cerdo.
 - [x] M2. Diseño del macrocosmos (guerra amistosa estilo RTS, 5 niveles, recursos, manutención, edificios) y sus datos
   y reglas con pruebas (`src/modules/macrocosmos/`).
-- [ ] M3. Vista del macrocosmos desde arriba y la primera guerra jugable (fase 2).
+- [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
+- [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
+- [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).
 

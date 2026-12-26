@@ -1,0 +1,277 @@
+import * as THREE from "three";
+import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
+import { conJefes, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { Rival } from "@modules/macrocosmos/domain/rival";
+import { GuerraVista } from "./adapters/three/guerra-vista";
+import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
+import { GuerraHud, porque, type MandoGuerra } from "./ui/guerra-hud";
+
+/**
+ * LA GUERRA, JUGABLE (Berón 2026-12-26: «la vista jugable que falta tras “Crear sala”»; docs/design/macrocosmos.md §7): the
+ * match (modules/macrocosmos/domain/partida.ts), the rivals' heads (rival.ts), its view (adapters/three/guerra-vista.ts)
+ * and its controls (ui/guerra-hud.ts), put together. The first side is the person's; the others, the machine's.
+ */
+export interface BandoSala {
+  readonly nombre: string;
+  readonly escenario: string;
+  readonly color: string;
+  readonly ia: boolean;
+}
+
+/** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
+const CAMARA = { min: 34, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
+
+export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void): void {
+  document.body.classList.remove("in-start");
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const mio = partida.bandos[0]!;
+  const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
+  const colores = bandos.map((b) => b.color);
+  const vista = new GuerraVista(partida, colores);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.domElement.className = "gu-lienzo";
+  document.body.appendChild(renderer.domElement);
+  const nitidez = new DynamicResolution(renderer);
+  const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, 4, 1400);
+  const mira = { x: mio.x * 0.93, z: mio.z * 0.93, alto: CAMARA.inicio as number };
+  const tamano = () => {
+    renderer.setPixelRatio(nitidez.pixelRatio);
+    renderer.setSize(innerWidth, innerHeight, false);
+    camara.aspect = innerWidth / innerHeight;
+    camara.updateProjectionMatrix();
+  };
+  tamano();
+  addEventListener("resize", tamano);
+
+  const elegidas = new Set<number>();
+  let obra: string | undefined;
+  let velocidad = 1;
+  let acabada = false;
+
+  const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && u.descansa === 0);
+  const elige = (us: readonly UnidadGuerra[]): void => {
+    elegidas.clear();
+    for (const u of us) elegidas.add(u.id);
+    hud.abre(us.length ? { tipo: "tropa" } : undefined);
+  };
+  const mando: MandoGuerra = {
+    partida,
+    mio,
+    colores,
+    elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
+    construir(tipo) {
+      obra = tipo;
+      vista.solares = tipo ? partida.libres(mio) : [];
+      if (!tipo) return hud.pista("");
+      hud.hoja = undefined;
+      elegidas.clear();
+      Object.assign(mira, { x: mio.x, z: mio.z, alto: Math.max(mira.alto, 130) });
+      hud.pista(`${edificio(tipo)!.nombre}: toca un solar amarillo`, true);
+    },
+    reclutar(n: Nivel, p: Profesion) {
+      const r = partida.reclutar(mio, n, p);
+      if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+    },
+    mejorar(que) {
+      const r = partida.mejorar(mio, que);
+      if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+    },
+    tropa() {
+      mando.construir(undefined);
+      const us = suyas().filter((u) => u.profesion !== "constructor" && (u.nivel >= 2 || ["guerrero", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      if (!us.length) return hud.aviso("Aún no tienes tropa: recluta guerreros en las Residencias", "mal");
+      elige(us);
+    },
+    soltar: () => elegidas.clear(),
+    soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),
+    despedir() {
+      for (const u of mando.elegidas()) partida.despide(mio, u.id);
+      elige([]);
+    },
+    irA(x, z) {
+      mira.x = x;
+      mira.z = z;
+    },
+    velocidad: () => velocidad,
+    cambiaVelocidad: () => void (velocidad = velocidad === 1 ? 2 : velocidad === 2 ? 3 : 1),
+    otra: () => void (cierra(), empezarGuerra(bandos, volver)),
+    salir: () => void (cierra(), volver()),
+    mirada: () => ({ x: mira.x, z: mira.z, r: mira.alto * 0.45 }),
+  };
+  const hud = new GuerraHud(document.body, mando);
+
+  // ── The finger on the field: a tap chooses or sends, a drag draws a box round one's people, two zoom ──
+  const rayo = new THREE.Raycaster();
+  const suelo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const punto = (cx: number, cy: number): THREE.Vector3 | undefined => {
+    rayo.setFromCamera(new THREE.Vector2((cx / innerWidth) * 2 - 1, 1 - (cy / innerHeight) * 2), camara);
+    return rayo.ray.intersectPlane(suelo, new THREE.Vector3()) ?? undefined;
+  };
+  const toca = (cx: number, cy: number): void => {
+    const q = punto(cx, cy);
+    if (!q || acabada) return;
+    if (obra) {
+      const solar = vista.solares.map((i) => [i, partida.solar(mio, i)] as const).find(([, s]) => Math.hypot(s.x - q.x, s.z - q.z) < 10)?.[0];
+      if (solar === undefined) return hud.pista("Toca uno de los solares amarillos", true);
+      const r = partida.construir(mio, obra, solar);
+      if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+      return mando.construir(undefined);
+    }
+    const t = vista.bajo(q.x, q.z);
+    const mias = mando.elegidas();
+    if (t && t.bando !== mio.id && mias.length) {
+      partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
+      return vista.senala(t.x, t.z, true);
+    }
+    if (t && "nivel" in t && t.bando === mio.id) return elige([t]);
+    if (t && "tipo" in t && !(mias.length && t.bando === mio.id && t.obra < 1)) {
+      elegidas.clear();
+      return hud.abre({ tipo: "edificio", id: t.id });
+    }
+    if (mias.length) {
+      partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
+      vista.senala(q.x, q.z, false);
+    } else if (hud.hoja) hud.abre(undefined);
+  };
+  const recuadro = document.createElement("div");
+  recuadro.className = "gu-recuadro";
+  recuadro.hidden = true;
+  document.body.appendChild(recuadro);
+  const dedos = new Map<number, { x: number; y: number; x0: number; y0: number }>();
+  let pellizco = 0;
+  let varios = false;
+  const abierto = () => {
+    const [a, b] = [...dedos.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  const lienzo = renderer.domElement;
+  const alza = (e: PointerEvent, cancela: boolean): void => {
+    const d = dedos.get(e.pointerId);
+    dedos.delete(e.pointerId);
+    recuadro.hidden = true;
+    if (!d || cancela || varios) return void (varios = dedos.size > 0);
+    if (Math.hypot(d.x - d.x0, d.y - d.y0) < 10) return toca(d.x, d.y);
+    if (obra || acabada) return;
+    const [x0, x1] = [Math.min(d.x, d.x0), Math.max(d.x, d.x0)];
+    const [y0, y1] = [Math.min(d.y, d.y0), Math.max(d.y, d.y0)];
+    const v = new THREE.Vector3();
+    const dentro = suyas().filter((u) => {
+      v.set(u.x, 1.5, u.z).project(camara);
+      const x = ((v.x + 1) / 2) * innerWidth;
+      const y = ((1 - v.y) / 2) * innerHeight;
+      return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    });
+    if (dentro.length) elige(dentro);
+  };
+  lienzo.addEventListener("pointerdown", (e) => {
+    lienzo.setPointerCapture(e.pointerId);
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    if (dedos.size === 2) (varios = true), (pellizco = abierto()), (recuadro.hidden = true);
+  });
+  lienzo.addEventListener("pointermove", (e) => {
+    const d = dedos.get(e.pointerId);
+    if (!d) return;
+    d.x = e.clientX;
+    d.y = e.clientY;
+    if (varios) {
+      const a = abierto();
+      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, (mira.alto * pellizco) / a));
+      pellizco = a;
+    } else if (!obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
+      recuadro.hidden = false;
+      Object.assign(recuadro.style, { left: `${Math.min(d.x, d.x0)}px`, top: `${Math.min(d.y, d.y0)}px`, width: `${Math.abs(d.x - d.x0)}px`, height: `${Math.abs(d.y - d.y0)}px` });
+    }
+  });
+  lienzo.addEventListener("pointerup", (e) => alza(e, false));
+  lienzo.addEventListener("pointercancel", (e) => alza(e, true));
+  const rueda = (e: WheelEvent): void => void (mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * (1 + e.deltaY * 0.001))));
+  lienzo.addEventListener("wheel", rueda, { passive: true });
+  // On a keyboard: the arrows or WASD move the camera, + and − zoom, Escape lets go.
+  const teclas = new Set<string>();
+  const tecla = (e: KeyboardEvent): void => {
+    if (e.type === "keyup") return void teclas.delete(e.code);
+    teclas.add(e.code);
+    if (e.code === "Escape") mando.construir(undefined), elige([]);
+  };
+  addEventListener("keydown", tecla);
+  addEventListener("keyup", tecla);
+  const eje = (mas: readonly string[], menos: readonly string[]) => Number(mas.some((k) => teclas.has(k))) - Number(menos.some((k) => teclas.has(k)));
+
+  // ── What happens, told ──
+  const cuenta = (ss: readonly Suceso[]): void => {
+    for (const s of ss) {
+      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} se queda sin edificio principal`, s.bando === mio.id ? "mal" : "bien");
+      if (s.bando !== mio.id) continue;
+      if (s.tipo === "ataque" && Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
+      else if (s.tipo === "hecho") hud.aviso(`${edificio(s.edificio)!.nombre}: en pie`, "bien");
+      else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
+      else if (s.tipo === "mejora") hud.aviso(s.que === "grado" ? `Tu santuario ya es de grado ${s.n}` : `Avance ${s.n} descubierto`, "bien");
+      else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel)}`, "bien", s);
+    }
+  };
+  const quien = (b: BandoGuerra, n: Nivel): string => {
+    const s = santuarioGuerra(b.santuario)!;
+    return (n === 3 ? s.insignia.nombre : n === 4 ? s.guardian.nombre : (s.jefe?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
+  };
+
+  /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */
+  const parada = (): boolean => hud.hoja?.tipo === "pausa" || hud.hoja?.tipo === "ayuda";
+  let antes = performance.now();
+  let vivo = true;
+  const cuadro = (ahora: number): void => {
+    if (!vivo) return;
+    requestAnimationFrame(cuadro);
+    const dt = Math.min(0.1, (ahora - antes) / 1000);
+    antes = ahora;
+    const quieta = parada();
+    if (!quieta && !acabada) {
+      partida.avanza(dt * velocidad);
+      for (const r of rivales) r.piensa();
+    }
+    const ss = partida.sucesos.splice(0);
+    vista.sucede(ss);
+    cuenta(ss);
+    if (!acabada && (mio.fuera || partida.ganador !== undefined)) {
+      acabada = true;
+      elegidas.clear();
+      const caido = partida.bandos.find((b) => (mio.fuera ? b === mio : b.fuera))!;
+      Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
+      setTimeout(() => vivo && hud.acaba(!mio.fuera), 2600);
+    }
+    const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
+    mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
+    mira.x += (hud.palanca.x || eje(["ArrowRight", "KeyD"], ["ArrowLeft", "KeyA"])) * mira.alto * CAMARA.paso * dt;
+    mira.z += (hud.palanca.y || eje(["ArrowDown", "KeyS"], ["ArrowUp", "KeyW"])) * mira.alto * CAMARA.paso * dt;
+    const d = Math.hypot(mira.x, mira.z);
+    if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
+    camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
+    camara.lookAt(mira.x, 0, mira.z);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined);
+    renderer.render(vista.escena, camara);
+    const antesR = nitidez.pixelRatio;
+    nitidez.frame(ahora);
+    if (nitidez.pixelRatio !== antesR) tamano();
+    hud.frame(ahora);
+  };
+  const cierra = (): void => {
+    if (!vivo) return;
+    vivo = false;
+    removeEventListener("popstate", cierra);
+    removeEventListener("resize", tamano);
+    removeEventListener("keydown", tecla);
+    removeEventListener("keyup", tecla);
+    hud.el.remove();
+    recuadro.remove();
+    lienzo.remove();
+    vista.escena.traverse((o) => (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).dispose());
+    renderer.dispose();
+  };
+  // The phone's «back»: the cover's own pages answer it; the war only leaves.
+  addEventListener("popstate", cierra);
+  hud.abre({ tipo: "ayuda" });
+  requestAnimationFrame(cuadro);
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, mira, camara, hud, mando, elige } });
+}

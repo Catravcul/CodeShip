@@ -20,12 +20,12 @@ export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
 
 /** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
 const CAP_GENTE = 480;
-const CAP_HECHIZOS = 320;
+const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
 const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
 
-interface Hechizo { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; t: number }
+interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; t: number }
 interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
 
 const _m = new THREE.Matrix4();
@@ -82,7 +82,7 @@ export class GuerraVista {
   private readonly sitios: Tanda;
   private readonly emblemas = new Map<number, THREE.Sprite>();
   private readonly texturas = new Map<string, THREE.Texture>();
-  private hechizos: Hechizo[] = [];
+  private destellos: Destello[] = [];
   private agujeros: Agujero[] = [];
   private readonly negro = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0x05030a }));
   private readonly negros: THREE.Mesh[] = [];
@@ -110,8 +110,8 @@ export class GuerraVista {
     this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), 1400, true));
     this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), 300));
     this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
-    this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_HECHIZOS, true));
-    this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_HECHIZOS, true));
+    this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
+    this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55 }), 24));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
@@ -173,7 +173,7 @@ export class GuerraVista {
   sucede(ss: readonly Suceso[]): void {
     for (const s of ss) {
       if (s.tipo === "hechizo") {
-        if (this.hechizos.length < CAP_HECHIZOS) this.hechizos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
+        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
       } else if (s.tipo === "absorbido") {
         const b = this.p.bandos[s.bando]!;
         const geo = this.geo.get(`${b.santuario}|${s.edificio}`);
@@ -182,7 +182,7 @@ export class GuerraVista {
         if (malla) (malla.frustumCulled = false), this.escena.add(malla);
         this.agujeros.push({ x: s.x, z: s.z, r: radioDe(s.edificio), malla, geo, t: 0 });
       } else if (s.tipo === "rendido" || s.tipo === "vuelve" || s.tipo === "llega") {
-        this.hechizos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
+        this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
       }
     }
   }
@@ -293,7 +293,7 @@ export class GuerraVista {
   }
 
   private luces(dt: number): void {
-    for (const h of this.hechizos) {
+    for (const h of this.destellos) {
       h.t += dt;
       const k = Math.min(1, h.t / VUELO_S);
       if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
@@ -302,7 +302,7 @@ export class GuerraVista {
         this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.r * (1 + e * 2.2), 1, undefined, h.color);
       }
     }
-    this.hechizos = this.hechizos.filter((h) => h.t < VUELO_S);
+    this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
     // A building at zero gives off light, and a black hole takes it.
     this.agujeros.forEach((a, i) => {
       a.t += dt;

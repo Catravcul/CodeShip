@@ -1,3 +1,4 @@
+import { VirtualStick } from "../adapters/input/stick";
 import { AVANCES, EDIFICIOS, NIVELES, PROFESIONES, RECURSOS, edificio, nivel, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
@@ -72,7 +73,8 @@ export interface MandoGuerra {
 export class GuerraHud {
   readonly el = document.createElement("div");
   /** The joystick's push (−1…1) and the zoom held. */
-  readonly palanca = { x: 0, y: 0 };
+  /** The camera's stick: the same one as every level's (reglas.md §5.7). */
+  private readonly mando: VirtualStick;
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
   private oficio: Profesion = "guerrero";
@@ -91,7 +93,6 @@ export class GuerraHud {
       <canvas class="gu-mapa" width="208" height="208" role="img" aria-label="Mapa: toca para llevar la cámara"></canvas>
       <div class="gu-avisos" role="status" aria-live="polite"></div>
       <div class="gu-pista" data-p="pista"></div>
-      <div class="gu-palanca" aria-label="Mover la cámara"><i></i></div>
       <div class="gu-zoom"><button data-zoom="1" aria-label="Acercar">+</button><button data-zoom="-1" aria-label="Alejar">−</button></div>
       <nav class="gu-acciones"><button data-a="tropa">⚔<small>Tropa</small></button><button data-a="construir" class="gu-naranja">🔨<small>Construir</small></button></nav>
       <section class="gu-hoja hidden" data-p="hoja" aria-label="Panel"></section>
@@ -99,7 +100,10 @@ export class GuerraHud {
     root.appendChild(this.el);
     this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.mapaTocado();
-    this.joystick();
+    this.mando = new VirtualStick(this.el, "gu-palanca", "");
+    // Where the sheet and the end's screen, which come later, cover it.
+    this.el.querySelector(".gu-zoom")!.before(this.mando.el);
+    this.mando.el.setAttribute("aria-label", "Mover la cámara");
     for (const b of this.el.querySelectorAll<HTMLElement>("[data-zoom]")) {
       b.addEventListener("pointerdown", () => (this.zoom = Number(b.dataset.zoom) as 1 | -1));
       for (const f of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(f, () => (this.zoom = 0));
@@ -294,35 +298,16 @@ export class GuerraHud {
     this.pinta(true);
   }
 
-  private joystick(): void {
-    const base = this.el.querySelector<HTMLElement>(".gu-palanca")!;
-    const bola = base.querySelector("i")!;
-    let id: number | undefined;
-    const mueve = (e: PointerEvent) => {
-      const r = base.getBoundingClientRect();
-      const R = r.width / 2;
-      const x = (e.clientX - r.left - R) / R;
-      const y = (e.clientY - r.top - R) / R;
-      const k = Math.max(1, Math.hypot(x, y));
-      this.palanca.x = x / k;
-      this.palanca.y = y / k;
-      bola.style.transform = `translate(${(x / k) * R * 0.6}px, ${(y / k) * R * 0.6}px)`;
-    };
-    base.addEventListener("pointerdown", (e) => {
-      id = e.pointerId;
-      base.setPointerCapture(id);
-      mueve(e);
-    });
-    base.addEventListener("pointermove", (e) => e.pointerId === id && mueve(e));
-    for (const f of ["pointerup", "pointercancel"] as const)
-      base.addEventListener(f, (e) => {
-        if (e.pointerId !== id) return;
-        id = undefined;
-        this.palanca.x = this.palanca.y = 0;
-        bola.style.transform = "";
-      });
+  cierra(): void {
+    this.mando.dispose();
+    this.el.remove();
   }
 
+  get palanca(): { readonly x: number; readonly y: number } {
+    return this.mando.value;
+  }
+
+  /** A tap on the round map takes the camera there; no dragging (reglas.md §5.7). */
   private mapaTocado(): void {
     const c = this.el.querySelector<HTMLCanvasElement>(".gu-mapa")!;
     const va = (e: PointerEvent) => {
@@ -330,8 +315,7 @@ export class GuerraHud {
       const R = this.m.partida.radio;
       this.m.irA(((e.clientX - r.left) / r.width - 0.5) * 2 * R, ((e.clientY - r.top) / r.height - 0.5) * 2 * R);
     };
-    c.addEventListener("pointerdown", (e) => (c.setPointerCapture(e.pointerId), va(e)));
-    c.addEventListener("pointermove", (e) => e.buttons && va(e));
+    c.addEventListener("pointerdown", va);
   }
 
   private mapa(): void {

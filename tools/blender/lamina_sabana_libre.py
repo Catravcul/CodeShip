@@ -804,7 +804,7 @@ def el():
     ls += [(t + r.uniform(-.1, .1), r.uniform(.46, .74), r.uniform(.050, .080), .022, .17) for t in np.linspace(.62, 2 * math.pi - .62, 24)]
     ls += [(t, l, w, .026, .03) for t, l, w in ((0, .60, .034), (.16, .50, .028), (-.16, .52, .028), (.32, .44, .026), (-.32, .46, .026))]
     ls += [(r.uniform(-math.pi, math.pi), r.uniform(.30, .62), r.uniform(.014, .024), .036, .17) for _ in range(16)]
-    ls = [q for q in ls if not (.22 < abs(q[0]) < .62 and q[1] > .42)]   # open over the thighs
+    ls = [q for q in ls if not (.22 < abs((q[0] + math.pi) % (2 * math.pi) - math.pi) < .66 and q[1] > .42)]   # open over the thighs
     falda_hojas(P, F, r, ls, (CORTEZA, HONDA, CORTEZA, CLARA), .02)
     for t in (.4, -.5, 1.0, -1.2, 1.8, -1.9, 2.6, -2.7):
         c, d = F.baja(t, .48, .040, .10)

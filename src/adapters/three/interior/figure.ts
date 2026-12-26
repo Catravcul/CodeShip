@@ -64,7 +64,7 @@ export const POSES: Record<string, PoseAngles> = {
   // A final boss in the freed form: wide on the feet, the clawed hands away from the body (his sheets).
   imponente: P({ rootY: 0.93, torso: 0.05, headX: -0.03, shoulderX: [0.1, 0.1], shoulderZ: [0.43, -0.43], elbow: [-0.4, -0.4], hipZ: [0.19, -0.19] }),
   // The same, stooping forward with the head low (the man's sheet).
-  acechante: P({ rootY: 0.92, torso: 0.3, headX: -0.2, shoulderX: [-0.2, -0.2], shoulderZ: [0.4, -0.4], elbow: [-0.28, -0.28], hip: [-0.06, -0.06], hipZ: [0.17, -0.17], knee: [0.12, 0.12] }),
+  acechante: P({ rootY: 0.938, torso: 0.3, headX: -0.2, shoulderX: [-0.2, -0.2], shoulderZ: [0.4, -0.4], elbow: [-0.28, -0.28], hip: [-0.06, -0.06], hipZ: [0.17, -0.17], knee: [0.06, 0.06] }),
   prayer: P({ shoulderX: [-0.35, -0.35], shoulderZ: [-0.35, 0.35], elbow: [-2.0, -2.0] }),
   "arms-up": P({ torso: -0.15, headX: -0.25, shoulderX: [-3.0, -3.0], shoulderZ: [0, 0] }),
   fold: P({ rootY: 0.92, torso: 2.3, headX: 0.3, shoulderX: [-2.1, -2.1] }),

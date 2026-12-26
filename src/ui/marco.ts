@@ -39,9 +39,10 @@ export const barraHtml = (activa: PaginaMenu): string =>
 
 /**
  * Wires a page that has `cabeceraHtml` and `barraHtml`: the gear's settings, and the links. With `ir` they change the page
- * in place; without it (the catalogues, pages of their own) they are plain links.
+ * in place; without it (the catalogues, pages of their own) they are plain links. Returns what closes the settings: a page
+ * hidden by the browser's back must not come back with them open.
  */
-export function conectarMarco(el: HTMLElement, ir?: (p: Exclude<PaginaMenu, "catalogos">) => void): void {
+export function conectarMarco(el: HTMLElement, ir?: (p: Exclude<PaginaMenu, "catalogos">) => void): () => void {
   const hoja = el.querySelector<HTMLElement>(".mc-ajustes")!;
   const engranaje = el.querySelector<HTMLElement>("[data-ajustes]")!;
   const abrir = (on: boolean): void => {
@@ -72,4 +73,5 @@ export function conectarMarco(el: HTMLElement, ir?: (p: Exclude<PaginaMenu, "cat
   onFullscreenChange(() => {
     if (!hoja.classList.contains("hidden")) hoja.innerHTML = portadaRowsHtml();
   });
+  return () => abrir(false);
 }

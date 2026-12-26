@@ -89,6 +89,8 @@ export class StartScreen {
   private latest: SaveSlot | undefined;
   private elemento: Elemento["id"];
   private parar: (() => void) | undefined;
+  private readonly cerrarAjustes: () => void;
+
   constructor(
     root: HTMLElement,
     private readonly levels: readonly Level[],
@@ -119,7 +121,7 @@ export class StartScreen {
     this.win.el.insertAdjacentHTML("afterbegin", cabeceraHtml("simulacion"));
     this.win.el.insertAdjacentHTML("beforeend", barraHtml("simulacion"));
     this.win.el.querySelector(".nav-canvas")!.insertAdjacentHTML("beforeend", `<div class="ss-titulo"><h1>Simulación</h1><p>Explora, planifica y descubre los santuarios.</p></div>`);
-    conectarMarco(this.win.el, ir);
+    this.cerrarAjustes = conectarMarco(this.win.el, ir);
     this.carrusel = this.win.el.querySelector(".ss-elementos")!;
     this.foco = new MapFocus(this.win, {
       limits: LIMITS,
@@ -302,6 +304,7 @@ export class StartScreen {
 
   /** Hidden, back to the main cover (ui/portada.ts): it can be opened again. */
   hide(): void {
+    this.cerrarAjustes();
     this.foco.cerrar(false);
     this.win.show(false);
     document.body.classList.remove("in-start");

@@ -31,3 +31,12 @@
   .ss-titulo h1 { font-size: 64px; }
   .ss-titulo p { max-width: 300px; margin-top: 12px; padding-top: 12px; font-size: 21px; border-top: 1px solid #b98f4a99; }
 }
+/* A phone held sideways: the map gives way, so the carousel stays above the bottom bar. */
+@media (max-height: 520px) {
+  .start-screen .nav-canvas { min-height: 0; }
+  .start-screen .ss-elementos { padding-block: 4px; }
+  .start-screen .ss-elemento { min-height: 44px; padding-block: 2px; }
+  .ss-titulo { right: auto; text-align: left; }
+  .ss-titulo h1 { font-size: 30px; }
+  .ss-titulo p { display: none; }
+}

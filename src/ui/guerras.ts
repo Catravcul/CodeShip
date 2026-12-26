@@ -74,6 +74,8 @@ export class Guerras {
   private dibujado = "";
   private readonly lienzo = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
 
+  private readonly cerrarAjustes: () => void;
+
   constructor(
     root: HTMLElement,
     ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
@@ -86,7 +88,7 @@ export class Guerras {
     this.el.innerHTML = `${cabeceraHtml("guerras")}<main class="gr-cuerpo"></main>${barraHtml("guerras")}`;
     this.cuerpo = this.el.querySelector(".gr-cuerpo")!;
     root.appendChild(this.el);
-    conectarMarco(this.el, ir);
+    this.cerrarAjustes = conectarMarco(this.el, ir);
     this.cuerpo.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.cuerpo.addEventListener("change", (e) => this.cambio(e.target as HTMLElement));
     this.cuerpo.addEventListener("input", (e) => {
@@ -111,6 +113,7 @@ export class Guerras {
   }
 
   hide(): void {
+    this.cerrarAjustes();
     this.el.classList.add("hidden");
   }
 

@@ -79,7 +79,7 @@
 .cm-e.supuesto { background: #75521f; }
 .cm-amplia :is(.cm-lado, .cm-ficha, .cm-tira) { display: none; }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 521px) {
   .cm { font-size: 18px; }
   .cm-cuerpo { display: grid; grid-template-columns: clamp(230px, 18.5vw, 330px) minmax(0, 1fr) clamp(290px, 21vw, 400px); grid-template-rows: minmax(0, 1fr) auto; column-gap: 14px; padding: 0 clamp(14px, 1.7vw, 34px); }
   .cm-lado { position: relative; z-index: 1; padding: 22px 0 14px; }
@@ -109,5 +109,26 @@
   .cm-tira i svg { width: 48px; height: 48px; }
   .cm-tira span { padding: 12px 6px 5px; font-size: 17px; }
   .cm-hoja { inset: 20px clamp(330px, 24vw, 450px) 170px clamp(270px, 21.5vw, 390px); padding: 20px 24px; }
+  .cm-amplia .cm-escena { grid-column: 1 / -1; }
+}
+/* A laptop's window: the categories in one line each. */
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 800px) {
+  .cm-lado { padding-top: 14px; overflow-y: auto; }
+  .cm-lema { display: none; }
+  .cm-categorias { margin-top: 14px; }
+  .cm-categorias a { min-height: 56px; }
+  .cm-categorias svg { width: 32px; height: 32px; }
+  .cm-tira button { flex-basis: 120px; height: 88px; }
+  .cm-hoja { bottom: 134px; }
+}
+/* A phone held sideways: the model stays at the left; the rest scrolls at the right. */
+@media (max-height: 520px) {
+  .cm-cuerpo { container-type: size; display: grid; grid-template: max-content max-content minmax(max-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr); overflow-y: auto; }
+  .cm-cuerpo:has(> .cm-hoja:not([hidden])) { overflow: hidden; }
+  .cm-escena { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 0; align-self: start; height: 100cqh; min-height: 0; }
+  .cm-lado { grid-area: 1 / 2; padding-bottom: 7px; }
+  .cm-tira { grid-area: 2 / 2; }
+  .cm-ficha { grid-area: 3 / 2; max-height: none; overflow: visible; }
+  .cm-categorias a > svg { display: none; }
   .cm-amplia .cm-escena { grid-column: 1 / -1; }
 }

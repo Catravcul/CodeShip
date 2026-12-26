@@ -61,12 +61,12 @@ export interface MarcoCatalogo {
 const llano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Whether the card shows its data unfolded: there is room for them from the desktop design on. */
-export const datosAbiertos = (): boolean => matchMedia("(min-width: 900px)").matches;
+export const datosAbiertos = (): boolean => matchMedia("(min-width: 900px) and (min-height: 521px)").matches;
 
 /** Slides a row until its picked button is in the middle, without moving anything else. */
 export function centrar(fila: HTMLElement): void {
   const b = fila.querySelector<HTMLElement>(".on");
-  if (b) fila.scrollLeft += b.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - b.offsetWidth) / 2;
+  if (b && !b.hidden) fila.scrollLeft += b.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - b.offsetWidth) / 2;
 }
 
 /** The data of a card (name → value), foldable. */
@@ -159,13 +159,21 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
   buscar.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
     const i = botones.findIndex((b) => !b.hidden);
-    if (i >= 0) o.elegir(i);
+    if (buscar.value.trim() && i >= 0) o.elegir(i);
     buscar.blur();
   });
+  /** The next model at that side, among those the search leaves in the strip. */
+  const pasar = (d: number): void => {
+    const n = botones.length;
+    for (let k = 1; k < n; k++) {
+      const i = (cur + d * k + n * k) % n;
+      if (!botones[i]!.hidden) return o.elegir(i);
+    }
+  };
   uno(".cm-escena").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-paso], [data-vista]");
     if (!b) return;
-    if (b.dataset.paso) return o.elegir((cur + Number(b.dataset.paso) + botones.length) % botones.length);
+    if (b.dataset.paso) return pasar(Number(b.dataset.paso));
     if (b.dataset.vista === "girar") {
       gira = !gira;
       b.setAttribute("aria-pressed", String(gira));
@@ -199,6 +207,8 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
       uno(".cm-cuerpo").appendChild(caja);
       const poner = (on: boolean): void => {
         caja.hidden = !on;
+        // On a sideways phone the body scrolls, and the sheet covers its top.
+        if (on) uno(".cm-cuerpo").scrollTop = 0;
       };
       caja.querySelector("button")!.onclick = () => {
         poner(false);

@@ -65,3 +65,12 @@
   .mc-nav i { align-self: center; width: 7px; height: 7px; border: 1px solid var(--mc-oro); transform: rotate(45deg); }
 }
 @media (min-width: 900px) and (max-width: 1080px) { .mc-nav a { font-size: 15px; padding: 0 3px; } .mc-marca b { font-size: 28px; } }
+/* A phone held sideways: both bars at their least, the names beside the icons. */
+@media (max-height: 520px) {
+  .mc-cabeza { min-height: 50px; padding-block: 2px; padding-top: max(2px, env(safe-area-inset-top)); }
+  .mc-marca { min-height: 44px; }
+  .mc-marca svg { width: 38px; height: 38px; }
+  .mc-barra { padding-top: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .mc-barra a { flex-direction: row; gap: 7px; min-height: 44px; }
+  .mc-ajustes { top: calc(54px + env(safe-area-inset-top)); max-height: calc(100dvh - 62px); }
+}

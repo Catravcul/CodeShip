@@ -64,6 +64,8 @@ export class Historia {
   /** The slot whose deletion is being confirmed. */
   private confirmando: string | undefined;
 
+  private readonly cerrarAjustes: () => void;
+
   constructor(
     root: HTMLElement,
     private readonly levels: readonly Level[],
@@ -78,7 +80,7 @@ export class Historia {
     this.el.innerHTML = `${cabeceraHtml("historia")}<main class="hs-cuerpo"></main>${barraHtml("historia")}`;
     this.cuerpo = this.el.querySelector(".hs-cuerpo")!;
     root.appendChild(this.el);
-    conectarMarco(this.el, ir);
+    this.cerrarAjustes = conectarMarco(this.el, ir);
     this.cuerpo.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
   }
 
@@ -95,6 +97,7 @@ export class Historia {
   }
 
   hide(): void {
+    this.cerrarAjustes();
     this.el.classList.add("hidden");
   }
 

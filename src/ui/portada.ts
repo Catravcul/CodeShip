@@ -31,6 +31,8 @@ export class Portada {
   readonly el: HTMLElement;
   private elemento: Elemento["id"] = "tierra";
 
+  private readonly cerrarAjustes: () => void;
+
   constructor(
     root: HTMLElement,
     private readonly ir: (d: DestinoPortada | "portada", elemento?: Elemento["id"]) => void,
@@ -63,7 +65,7 @@ export class Portada {
         </section>
       </main>${barraHtml("portada")}`;
     root.appendChild(this.el);
-    conectarMarco(this.el, (p) => this.ir(p));
+    this.cerrarAjustes = conectarMarco(this.el, (p) => this.ir(p));
     this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.elegir(this.elemento);
   }
@@ -78,6 +80,7 @@ export class Portada {
   }
 
   hide(): void {
+    this.cerrarAjustes();
     this.el.classList.add("hidden");
   }
 

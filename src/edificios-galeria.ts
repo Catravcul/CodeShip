@@ -24,6 +24,8 @@ let abierto: "salas" | "ficha" | null = null;
 let sala: SalaInterior | null = null;
 
 let quieto = 0;
+/** Looking at a door from outside, after leaving a room. */
+let enPuerta = false;
 const acercar = (f: number): void => {
   quieto = performance.now();
   orb.r = Math.min(rMax, Math.max(rMin, orb.r / f));
@@ -121,6 +123,8 @@ function encuadrar(): void {
   rMin = 3;
   rMax = Math.max(300, s.radius * 8);
   orb.r = Math.min(rMax, Math.max(s.radius * 2.1, 40));
+  enPuerta = false;
+  quieto = performance.now();
 }
 
 function elegir(i: number): void {
@@ -133,6 +137,8 @@ function elegir(i: number): void {
 
 function entrar(s: SalaInterior): void {
   sala = s;
+  enPuerta = false;
+  quieto = performance.now();
   abierto = null;
   void dentro.abrir(s).then(pintar);
   // Dentro: la cámara gira alrededor de su medio, sin salir de sus muros ni pasar su techo.
@@ -156,6 +162,7 @@ function salir(repintar = true): void {
   encuadrar();
   if (p) {
     mira.set(p.x, p.y + 1.6, p.z);
+    enPuerta = true;
     orb.r = 30;
     orb.th = Math.atan2(p.x - p.mira.x, p.z - p.mira.z);
     orb.ph = 1.2;
@@ -192,11 +199,14 @@ function aplicarNivel(): void {
 function pintar(): void {
   const e = edificio();
   if (!sala) ultimoEstado = estadoNiveles();
+  // As she left it: it also repaints by itself, when the building has loaded.
+  const desplegada = titulo.querySelector("details")?.open;
   titulo.innerHTML =
     `<h2>${GLIFO.edificio}${sala ? sala.nombre : e.nombre}</h2><span class="cm-etiqueta">${sala ? "Sala" : "Edificio"}</span>` +
     (sala
       ? `<p>${sala.desc}</p>${datosHtml([["Edificio", e.nombre], ["Mallas", dentro.cargada ? String(dentro.mallas) : "cargando…"]])}`
       : datosHtml([["Medidas", e.medidas], ["Dónde", e.donde], ["Salas", String(e.salas.length)], ["Detalle", ultimoEstado]]));
+  if (desplegada !== undefined) titulo.querySelector("details")!.open = desplegada;
   modo.innerHTML = "";
   if (sala) modo.append(boton("Salir", true, () => salir()));
   else if (e.salas.length) modo.append(boton(`Entrar (${e.salas.length} salas)`, true, () => abrir("salas")));
@@ -218,6 +228,14 @@ function pintar(): void {
       );
   pintarPanel();
   history.replaceState(null, "", `?edificios=${encodeURIComponent(e.id)}${sala ? `&sala=${encodeURIComponent(sala.id)}` : ""}${nivel !== "auto" && !sala ? `&nivel=${nivel}` : ""}`);
+}
+
+/** Only the levels' line of the card: a whole repaint would fold the data she is reading and swap the buttons under her finger. */
+function pintarDetalle(): void {
+  ultimoEstado = estadoNiveles();
+  const dd = titulo.querySelector("dd:last-of-type");
+  if (dd) dd.textContent = ultimoEstado;
+  if (abierto === "ficha") pintarPanel();
 }
 
 function abrir(que: "salas" | "ficha"): void {
@@ -275,7 +293,8 @@ marco.alMedir(() => {
 
 let vez = 0;
 renderer.setAnimationLoop(() => {
-  if (marco.gira && performance.now() - quieto > 4000) orb.th += 0.0012;
+  // Not at a door: the orbit is centred on the facade there, and turning would take the camera through the trunk.
+  if (marco.gira && !enPuerta && performance.now() - quieto > 4000) orb.th += 0.0012;
   ponCamara();
   if (sala) renderer.render(dentro.scene, camera);
   else {
@@ -283,7 +302,7 @@ renderer.setAnimationLoop(() => {
     if (nivel !== "auto") aplicarNivel();
     renderer.render(fuera, camera);
     // The levels change with the distance: the title follows (every half second).
-    if (++vez % 30 === 0 && estadoNiveles() !== ultimoEstado) pintar();
+    if (++vez % 30 === 0 && estadoNiveles() !== ultimoEstado) pintarDetalle();
   }
 });
 ponerEdificio();

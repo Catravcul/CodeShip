@@ -515,7 +515,8 @@ def sculpt(body, eyes, P):
         # instead like a rope, steep by the neck and gentle towards the shoulder
         #   cuello  (the neck's half width, where the shoulder begins, the heights of both ends[, how steep, how much of
         #           it is rope: with less, more of the straight slope stays, so that it meets the shoulder without a corner])
-        rn, xs, zt, zb, p_, a_ = (tuple(P["cuello"]) + (5.0, 0.8))[:6]
+        c = tuple(P["cuello"])
+        rn, xs, zt, zb, p_, a_ = c + (5.0, 0.8)[len(c) - 4:]
         co = np.array([tuple(v.co) for v in me.vertices])
         W = vgroup_weights(body)
         t = np.clip((np.abs(co[:, 0]) - rn) / (xs - rn), 0, 1)

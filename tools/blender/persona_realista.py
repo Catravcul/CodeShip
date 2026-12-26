@@ -3918,6 +3918,7 @@ def build_layered_skirt(body, W, co, P):
     def uv(th, z, shift):
         return ((th + math.pi) / (2 * math.pi) + shift, 1 - (waist - z) / 0.55)
 
+    tags, tier_n = [], [0]                                # (for patchwork: which tier, column and row each face is)
     def layer(hem, gap, waves, amp, phase, rows, shift, slope):
         base = len(verts)
         for r in range(rows):
@@ -3938,6 +3939,8 @@ def build_layered_skirt(body, W, co, P):
             for i in range(n_th):
                 a = base + r * (n_th + 1) + i
                 faces.append((a, a + n_th + 1, a + n_th + 2, a + 1))
+                tags.append((tier_n[0], i, r, rows))
+        tier_n[0] += 1
     if sk.get("tiers"):
         # a tiered skirt: each tier hangs from the waist a little outside the one under it, waving at its hem
         for j, h_ in enumerate(sk["tiers"]):
@@ -3984,6 +3987,15 @@ def build_layered_skirt(body, W, co, P):
             gl.add([v.index], k * left, "REPLACE")
             gr.add([v.index], k * (1 - left), "REPLACE")
     color_material(obj, "falda", sk["color"], 0.8, None if sk.get("plain") else daisy_texture(P))
+    if sk.get("patches"):                                  # patchwork: blocks of other cloths sewn into the lower part of each tier
+        for ci, c_ in enumerate(sk["patches"]):
+            color_material(obj, f"falda-parche{ci}", c_, 0.85)
+        for pi_, pol in enumerate(me.polygons):
+            if pi_ < len(tags):
+                j_, i_, r_, rows_ = tags[pi_]
+                kq = ((i_ + 5 * j_) // sk.get("patchW", 9) * 7 + j_ * 3) % (len(sk["patches"]) + 2)
+                if kq < len(sk["patches"]) and r_ >= rows_ * (0.40 + 0.15 * ((i_ // sk.get("patchW", 9)) % 2)):
+                    pol.material_index = kq + 1
     z = co[:, 2]
     return obj, keep & (z > sk.get("hideFrom", 0.95)) & (z < waist - 0.02)
 
@@ -5798,7 +5810,7 @@ PERSONAS = {
                 dict(path=[(0.205, -0.010, 0.990), (0.246, -0.006, 0.720), (0.262, 0.0, 0.400)], w=0.055, color=0x6e2430, color2=0x232a44, every=4, across=(0, 1, 0), taper=True, joint="Hips"),
                 dict(path=[(-0.088, -0.030, 1.730), (-0.100, -0.020, 1.640), (-0.106, -0.012, 1.520)], w=0.017, color=0xe8e0d0, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head"),
                              dict(path=[(-0.092, 0.000, 1.720), (-0.108, 0.010, 1.620), (-0.118, 0.018, 1.480)], w=0.015, color=0x4a3e3a, taper=True, across=(0.25, 1, 0), fold=0.002, joint="Head")],
-                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, tiers=(0.320, 0.520, 0.740)),
+                     skirt=dict(color=0x2c3436, layered=True, plain=True, cascade=False, waist=1.010, lowest=0.30, ruffle=0.045, frontRise=0.52, frontW=0.44, ragged=0.085, patches=(0x6e2430, 0x232a44, 0x24484a, 0x8a7a5a), tiers=(0.320, 0.520, 0.740)),
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
                          ("scale", "jaw", (0.05, 0.08, 0.05), (1.01, 1.0, 1.0), (-0.062, 0, 0)),

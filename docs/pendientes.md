@@ -87,6 +87,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 - [ ] SM9. Las salas de SAB-002 parpadean en sus capas finas: el GLB guarda las esquinas en pasos de 16 bits de una sola caja que abarca la sala y la sabana de fondo, unos 16 mm, y las capas más juntas que eso parpadean. Arreglo: exportarlas de nuevo con `escribir_glb(..., paso=...)` (`tools/blender/kit_arbol.py`), una caja por nodo, como las de SAB-006 en su cuarta tanda. Revisado (2026-12-25): los GLB de las salas de SAB-002 ya guardan una caja por sala, en pasos de 0,3 mm, así que el parpadeo, si se ve, viene de capas casi juntas en el modelo original, no del archivo.
+- [ ] SM10. SAB-006, siguiente vuelta: hojas de las copas en rosetas puntiagudas, raíces más entrelazadas, piedras de delante del estanque que se toquen; en las salas, repasar los alzados B, C y D, las plantas, el sofá del comedor y las patas de las marmitas ([sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 35 y salas 29).
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 

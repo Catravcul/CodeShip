@@ -589,6 +589,27 @@ Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, m�
 mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
 sin tarjeta gráfica, más de un minuto.
 
+## Salas, vuelta 29 (26 de diciembre)
+
+Miradas las once en su isométrica 1 y su alzado A; las demás vistas no se repasaron en esta vuelta. Corregido:
+
+- **El árbol del centro** crecía con la sala ensanchada (hasta 1,45 veces) y sus raíces tapaban la jardinera. Guarda ya el
+  tamaño de la lámina (`m.centro` en `holgar`; solo su copa sigue al techo): tronco esbelto, cinco raíces y cojines de verde a
+  la vista. `medio` pasa a 2,8 m (2,1 en la cocina) y queda más suelo libre. La barandilla de procesamiento va con él.
+- **Brotes de los pilares**: un brote, como en los alzados; eran un arbusto.
+- **Conservación**: tanques más altos y finos, sobre pies cortos.
+- **Invernadero**: enredaderas a lo largo de cada arco, sobre el cristal.
+- **Comedor**: las cuatro mesas pequeñas, unos centímetros más afuera, para que tres personas juntas rodeen el árbol.
+
+Comprobado: `salas-interiores.test.ts` (tres personas juntas llegan a todas las puertas y cubren más del 85 % del suelo) y
+miradas en el juego comedor, invernadero, conservación y procesamiento.
+
+Queda: las salas del juego son más anchas que las de la lámina, así que se ven más vacías (lo pidió Berón para caber tres);
+el sofá curvo del comedor abraza menos su jardinera; las marmitas de procesamiento llevan patas más largas; hay puertas
+donde la lámina dibuja muebles.
+
+Para exportar en paralelo, cada proceso con su copia de `sab006-salas.ts` (el archivo se reescribe entero) y juntar las líneas.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

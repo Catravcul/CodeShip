@@ -21,7 +21,7 @@ import { lookKey } from "@modules/sanctuary-one/data/looks";
 export const PERSONAS_MODELADAS = [
   "domenica", "nevaeh", "kushal", "linduarda", "lizmibet", "tote", "sadhguru", "andrea", "goluis", "gohageneis", "irosene",
   "panterilia", "nesvitor", "amykhuz", "karen", "alicita", "ducristin", "josedrilo", "maite", "shalva", "adaguchi", "lale",
-  "ivelyna", "malena", "julian", "neo", "gallarle", "luciana",
+  "ivelyna", "malena", "julian", "neo", "gallarle", "luciana", "wendigo",
 ] as const;
 export type PersonaModelada = (typeof PERSONAS_MODELADAS)[number];
 

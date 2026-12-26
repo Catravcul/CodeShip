@@ -1030,7 +1030,7 @@ def paint_skin(body, eyes, P):
         lips = soft(np.abs(dz) - lim, 0.0012) * (AX < lw) * (Y < my + 0.026)
         over(lips, P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
         over(np.exp(-((dz + 0.45 * lo_h) / (0.22 * lo_h)) ** 2 - (X / (0.45 * lw)) ** 2) * lips, rgbv(P.get("lipColor", 0x9a5458)) * 1.6, 0.45)
-        over(soft(np.abs(dz) - 0.0005, 0.0010) * (AX < lw * 1.04) * (Y < my + 0.026), 0x1c0c0e, 0.8)
+        over(soft(np.abs(dz) - 0.0005, 0.0010) * (AX < lw * 1.04) * (Y < my + 0.026), 0x1c0c0e, P.get("lipLine", 0.8))
     elif fields is not None:
         # an open smile: the lips and the mouth's inside were marked on the mesh before it opened
         over(np.clip(fields[..., 0], 0, 1), P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))

@@ -81,6 +81,8 @@ export class MapFocus {
   private actual: Foco | undefined;
   private antes: MapView | undefined;
   private parar: (() => void) | undefined;
+  /** Where a running close animation is going (a new focus or a stop starts from there, not from halfway). */
+  private cerrandoA: MapView | undefined;
 
   constructor(
     private readonly win: MapWindow,
@@ -119,9 +121,10 @@ export class MapFocus {
   }
 
   abrir(f: Foco): void {
-    if (!this.actual) this.antes = { ...this.win.view };
+    if (!this.actual) this.antes = this.cerrandoA ? { ...this.cerrandoA } : { ...this.win.view };
     this.actual = f;
     this.parar?.();
+    this.cerrandoA = undefined;
     const v = vistaHacia(f.dir, this.o.limits);
     this.parar = girarVista(this.win, { ...v, zoom: clampZoom(f.zoom, this.o.limits) }, 550, () => (this.parar = undefined));
     const dialogo = (d: FocoDialogo) =>
@@ -150,14 +153,30 @@ export class MapFocus {
 
   /** Closes the focus: back to the view before it (animated unless `animar` is false) with every point again. */
   cerrar(animar = true): void {
-    if (!this.actual) return;
+    if (!this.actual) {
+      // Still going back from the last one: without animation, land on that view now.
+      if (!animar && this.cerrandoA) {
+        this.parar?.();
+        this.parar = undefined;
+        Object.assign(this.win.view, this.cerrandoA);
+        this.cerrandoA = undefined;
+        this.win.draw();
+      }
+      return;
+    }
     this.actual = undefined;
     this.capa.hidden = true;
     this.capa.innerHTML = "";
     this.parar?.();
     const antes = this.antes;
     this.antes = undefined;
-    if (antes && animar) this.parar = girarVista(this.win, antes, 450, () => (this.parar = undefined));
+    if (antes && animar) {
+      this.cerrandoA = antes;
+      this.parar = girarVista(this.win, antes, 450, () => {
+        this.parar = undefined;
+        this.cerrandoA = undefined;
+      });
+    }
     else {
       if (antes) Object.assign(this.win.view, antes);
       this.parar = undefined;

@@ -31,7 +31,8 @@ const saves = (p) =>
     return {
       rows: [...box.querySelectorAll(".hs-partida")].map((row) => ({
         id: row.dataset.slot,
-        text: row.textContent.replace(/\s+/g, " ").trim(),
+        // (Without the avatar: its level, or «?» for a broken slot, would come before the title.)
+        text: [...row.children].filter((c) => !c.classList.contains("hs-avatar")).map((c) => c.textContent).join(" ").replace(/\s+/g, " ").trim(),
         confirming: row.classList.contains("confirmando"),
         buttons: [...row.querySelectorAll("button")].map((b) => ({ label: b.textContent.trim(), aria: b.getAttribute("aria-label"), off: b.disabled, ...r(b) })),
       })),

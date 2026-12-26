@@ -1,5 +1,6 @@
 import { portadaClick, portadaRowsHtml } from "./settings-magnate";
 import { ICON } from "./icons";
+import { onFullscreenChange } from "./pantalla-completa";
 import "./portada.css";
 
 /** Where the main cover leads (Berón 2026-12-26: «una portada principal que lleve a los catálogos, simulaciones, historia y guerras»). */
@@ -63,6 +64,10 @@ export class Portada {
     root.appendChild(this.el);
     this.ajustes = this.el.querySelector(".pt-ajustes")!;
     this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
+    // Full screen comes and goes asynchronously (and by the system's gesture): redraw its row when it does.
+    onFullscreenChange(() => {
+      if (!this.ajustes.classList.contains("hidden")) this.ajustes.innerHTML = portadaRowsHtml();
+    });
   }
 
   get visible(): boolean {

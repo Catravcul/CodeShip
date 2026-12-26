@@ -447,8 +447,6 @@ def rastas(partes, C, oro):
             q = [craneo((d0 * (1 - t) + db * t) + (.17 * math.sin(math.pi * t) * math.sin(th), 0, .10 * math.sin(math.pi * t)), .004) for t in np.linspace(.22, .93, 6)]
             rasta(q, .0098, 16, 1.0, ini=.5)
         rasta(pts, .0092 if abs(th) < 1.8 else .0102, 18, 1.0, ini=.12)
-        if i % 7 == 2 and abs(th) < 1.5:
-            cuenta(linea(pts, 18), 6, .0112, .004)
     # the bun: long loops that swirl from its foot over the edge to the heart, like a rose
     e1 = np.array([1.0, 0, 0])
     e2 = np.cross(eje, e1)

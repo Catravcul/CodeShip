@@ -27,7 +27,7 @@ const ENCORVA = 0.85;
 const PELVIS_Y = 2.0;
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down, how many go on
  * straight and how much each of the last ones curls up. (tools/blender/wendigo_liberado.py stands it the same way.) */
-const COLA = { vertebras: 18, largo: 0.2, raiz: 0.8, rectas: 12, rizo: 0.24 } as const;
+const COLA = { vertebras: 18, largo: 0.2, raiz: 0.45, rectas: 7, rizo: 0.18 } as const;
 
 /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
 const ALTO_ESCULPIDO = 3.7;

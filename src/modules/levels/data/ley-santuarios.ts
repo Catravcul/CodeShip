@@ -25,11 +25,6 @@ const TODO = ["guardián (dragón)", "insignia", "jefe final", "maestros"];
 
 export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
-    escenario: "santuario", santuario: 1, catastrofe: catastrofe("hielo"), insignias: [], jefeFinal: "el Wendigo", maestros: [],
-    faltaConocida: ["guardián (dragón)", "insignia", "lista de especies de su fauna"],
-    nota: "el cerdo y los maestros de granja se guardan para otro santuario donde encaje esa fauna (Berón 2026-12-26 04:44)",
-  },
-  {
     escenario: "sabana", santuario: 1, guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
     insignias: [{ id: EMBLEMA_SABANA.id, especie: EMBLEMA_SABANA.especie, explotada: EXPLOTADA_PANGOLIN }],
     especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: ["jefe final"],

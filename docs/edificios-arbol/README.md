@@ -187,6 +187,6 @@ uno a uno. En consola: `codeshipEdificios.ver("SAB-002", "sab-002:biblioteca", "
 **Un edificio que llega en GLB ya hecho** (como SAB-002, de `Santuario_V05/GLB_arquitectura/`): `sab002_juego.py` es la
 receta. Renombra los nodos a `<grupo>-cerca|media|lejos`, junta media y lejos en un archivo, cuantiza (de 85 a 9,5 MB),
 saca las texturas una vez a `public/modelos/<nombre>/` y corta cada sala cerrada del plano (`dentro`) en su propio GLB,
-quitando del exterior lo que hay dentro (menos el árbol). El techo de cada sala lo dan su cristal y su tela, y lo que está
+quitando del exterior sus muebles (los nodos `*mueble` de `sab002.py`). El techo de cada sala lo dan su cristal y su tela, y lo que está
 sobre otro piso del plano no es de la sala.
 

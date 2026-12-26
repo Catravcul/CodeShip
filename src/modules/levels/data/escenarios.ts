@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-hielo" | "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -28,13 +28,13 @@ export interface Escenario {
 
 export const ESCENARIOS: readonly Escenario[] = [
   {
-    id: "santuario",
+    id: "polo-dragon",
     nivel: "terrestre",
-    nombre: "El glaciar (santuario de hielo)",
-    desc: "Los casquetes, la lengua del glaciar, la laguna y los edificios-árbol de Cold Sanctuary.",
-    donde: "Noreste de Groenlandia, frente al glaciar 79N (docs/design/santuario1.md)",
-    geo: { lat: 79.5, lon: -22, r: 1 },
-    carga: "s1-hielo",
+    nombre: "El polo del dragón de hielo",
+    desc: "El hielo a la deriva del estrecho de Hinlopen, con sus icebergs azules, el acantilado de aves y la playa de las morsas; los edificios-árbol con sus humanos, un maestro por especie, el Wendigo, y el dragón de hielo con la morsa, la insignia, bailando su ronda alrededor.",
+    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
+    geo: { lat: 79.8, lon: 18.9, r: 1 },
+    carga: "s1-polo-dragon",
   },
   {
     id: "sabana",
@@ -53,15 +53,6 @@ export const ESCENARIOS: readonly Escenario[] = [
     donde: "Reserva Mamirauá, entre el Solimões y el Japurá, Amazonas, Brasil (2,3° S, 65,7° O; sitio Ramsar 623)",
     geo: { lat: -2.27, lon: -65.68, r: 1 },
     carga: "s1-selva",
-  },
-  {
-    id: "polo-dragon",
-    nivel: "terrestre",
-    nombre: "El polo del dragón de hielo",
-    desc: "El hielo a la deriva del estrecho de Hinlopen, con sus icebergs azules, el acantilado de aves y la playa de las morsas; los edificios-árbol con sus humanos, un maestro por especie, el Wendigo, y el dragón de hielo con la morsa, la insignia, bailando su ronda alrededor.",
-    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
-    geo: { lat: 79.8, lon: 18.9, r: 1 },
-    carga: "s1-polo-dragon",
   },
   {
     id: "nave",

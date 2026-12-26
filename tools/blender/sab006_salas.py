@@ -2314,9 +2314,9 @@ def cocina(m):
         for x in (-0.95, 0.95):  # the trays of loaves in sight behind their glass
             for k in range(4):
                 z = 0.62 + 0.32 * k
-                bloque(m, (x, -0.47, z), (1.24, 0.05, 0.03), ACERO, ACERO_O)
+                bloque(m, (x, -1.33, z), (1.24, 0.05, 0.03), ACERO, ACERO_O)
                 for q in (-0.42, -0.14, 0.14, 0.42):
-                    bola(m, (x + q, -0.46, z + 0.07), (0.12, 0.065), 6, 4, mat=COLOR, col=m.var((0.86, 0.5, 0.14), 0.1))
+                    bola(m, (x + q, -1.35, z + 0.07), (0.12, 0.065), 6, 4, mat=COLOR, col=m.var((0.86, 0.5, 0.14), 0.1))
     with m.con(W(150)):
         consola(m, -1.9, 0.0, 0.7, 1.5)
         vitrina(m, 1.5, 1.6, 0.7, -0.6, 0.0, "panes")

@@ -100,6 +100,6 @@ Una medida que falta (sin fotogramas, sin el gancho de dibujo, sin `performance.
 
 La memoria JS es solo el montón: las texturas y geometrías en la GPU no cuentan (en la nave, montón 40–80 MB con la página en ~410 MB; [conocimiento/chromium-movil.md](conocimiento/chromium-movil.md)).
 
-Estos son los presupuestos de cualquier escena. Algunas tienen uno más estricto y su herramienta (el santuario 1, `tools/rendimiento-s1.mjs`; la nave del 2, `tools/rendimiento-nave.mjs`): la lista, qué hacer antes de añadir algo a una escena y cómo medirlo sin GPU están en [design/rendimiento-nave.md](design/rendimiento-nave.md) «Antes de añadir algo a una escena».
+Estos son los presupuestos de cualquier escena. Algunas tienen uno más estricto y su herramienta (la nave del 2, `tools/rendimiento-nave.mjs`): la lista, qué hacer antes de añadir algo a una escena y cómo medirlo sin GPU están en [design/rendimiento-nave.md](design/rendimiento-nave.md) «Antes de añadir algo a una escena».
 
 Los presupuestos de **carga, fotogramas y tareas largas dependen de la GPU**. En un contenedor sin GPU Chromium dibuja con SwiftShader (por software) y la escena va a 2–6 fps aunque el juego vaya bien en un teléfono: ahí esos tres se informan como «informativo» y no hacen fallar la ejecución. Memoria, llamadas de dibujo y triángulos no dependen de la GPU y siempre aplican. En una máquina con GPU (o con `EXPERIENCIA_ESTRICTO=1`) aplican todos.

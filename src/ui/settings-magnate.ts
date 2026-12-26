@@ -49,7 +49,7 @@ export function setFondo(on: boolean): void {
 }
 
 /** Berón 2026-12-17: «misiones-libres en modo "on"»: the story missions in any order (every luminous point at once). */
-export const MISIONES_LIBRES_TEXT = "Las misiones de historia (la iniciación del glaciar, el microcosmos, el ring) sin orden: todos sus puntos luminosos a la vez, para probar o resolver cualquiera";
+export const MISIONES_LIBRES_TEXT = "Las misiones de historia (la iniciación del santuario 1, el microcosmos, el ring) sin orden: todos sus puntos luminosos a la vez, para probar o resolver cualquiera";
 
 export function libresOn(): boolean {
   return read().misionesLibres === true;

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Pantalla completa (src/ui/pantalla-completa.ts): on iPhone the only way is the page added to the Home Screen. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CastLove" />
+    <meta name="theme-color" content="#02060a" />
+    <link rel="apple-touch-icon" href="./icono-180.png" />
+    <title>CastLove</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/crimson-pro-latin-BF6_VKok.woff2" />
+    <!-- La ilustración de la página de menús que se abre (src/ui/imagenes-menu.ts), sin esperar al código; un salto entre
+         escenarios (src/boot.ts) no abre ninguna. -->
+    <script>
+      (function () {
+        try {
+          if (["seguir", "zona-s3", "desde-sol", "escenario"].some(function (k) { return sessionStorage.getItem("codeship." + k); })) return;
+        } catch (e) {}
+        var m = matchMedia("(max-width: 899px)").matches;
+        var n = /[?&](morfologia|personas|edificios)\b/.test(location.search)
+          ? ["fondo-catalogos"]
+          : { "#santuarios": ["fondo-simulacion", "tierra-nasa"], "#historia": m ? ["fondo-historia", "retrato-domenica"] : ["historia"], "#guerras": ["guerras"] }[location.hash] || [m ? "mundo-movil" : "mundo"];
+        n.forEach(function (x) {
+          document.head.appendChild(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "portada/" + x + ".avif" }));
+        });
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-DEM6CIqy.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/snapshot-DN8tZM3X.js">
+    <link rel="modulepreload" crossorigin href="./assets/hechizos-z0L8-kSC.js">
+    <link rel="modulepreload" crossorigin href="./assets/saved-games-DwmjWQ_P.js">
+    <link rel="modulepreload" crossorigin href="./assets/nivel-escena-B3jd2-Qs.js">
+    <link rel="modulepreload" crossorigin href="./assets/loading-screen-D9b0iWat.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-gestures-DzgfhUbV.js">
+    <link rel="modulepreload" crossorigin href="./assets/icons-B3pnhVHA.js">
+    <link rel="modulepreload" crossorigin href="./assets/vec3-DvKCHT3i.js">
+    <link rel="modulepreload" crossorigin href="./assets/presentation-CdYk2etE.js">
+    <link rel="modulepreload" crossorigin href="./assets/ring-module-CeCeul1s.js">
+    <link rel="modulepreload" crossorigin href="./assets/equipment-CQrLswu2.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-window-CF6Sh7PF.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-focus-DDPHs_bi.js">
+    <link rel="modulepreload" crossorigin href="./assets/settings-DeABnGRi.js">
+    <link rel="modulepreload" crossorigin href="./assets/settings-magnate-Cw9lzUOJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/marco-4FnHfm7R.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-DclECHGd.js">
+    <link rel="modulepreload" crossorigin href="./assets/santuarios-guerra-CwFaM4KC.js">
+    <link rel="modulepreload" crossorigin href="./assets/escena-suelta-estado-BBm9lFcP.js">
+    <link rel="stylesheet" crossorigin href="./assets/loading-screen-gXDz3Efw.css">
+    <link rel="stylesheet" crossorigin href="./assets/map-window-DrVXHyiX.css">
+    <link rel="stylesheet" crossorigin href="./assets/map-focus-BodrDaQr.css">
+    <link rel="stylesheet" crossorigin href="./assets/marco-B7bB7AUT.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-5Ae50jBu.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

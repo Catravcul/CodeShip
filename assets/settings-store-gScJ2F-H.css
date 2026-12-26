@@ -1,0 +1,1 @@
+body.in-duel>:not(#app,script,style),body.in-duel #app>:not(canvas,.duel,.trace){display:none!important}

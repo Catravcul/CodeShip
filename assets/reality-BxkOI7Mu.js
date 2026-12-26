@@ -1,0 +1,1 @@
+var e={real:`real`,"en-desarrollo":`en desarrollo`,licencia:`licencia`,ficcion:`ficción`};export{e as t};

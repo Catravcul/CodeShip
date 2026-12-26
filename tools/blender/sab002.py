@@ -264,6 +264,41 @@ ci.g_observatorio = g_observatorio
 ci.GRUPOS["observatorio"] = (g_observatorio, ci.GRUPOS["observatorio"][1])
 
 
+# ── Tanda 5: chemistry and physics open, as the concept draws them ───────────────────────────────────────────────────
+
+# The concept draws the two labs as open pavilions: the tent on slim posts and pointed arches, a low rail between them,
+# the furniture seen from outside (the school, after sheets 09 and 12, glazes them). The bays keep their posts, arches
+# and beam; the glass gives way to a rail at the hand's height, none in the doorways.
+ABIERTAS = os.environ.get("SAB002_LABS_CERRADOS") != "1"
+_fachada = ci.fachada
+
+
+def fachada(m, R, z, h, n, puertas=(), abierta=None):
+    if not ABIERTAS or R != ci.PAREDES["quimica"]:
+        return _fachada(m, R, z, h, n, puertas, abierta)
+    g = TAU / n
+    puerta = {int((a % TAU) / g) for a in puertas}
+    for i in range(n):
+        if abierta and (RAD(abierta[0]) - g) % TAU <= ((i + 0.5) * g) % TAU <= RAD(abierta[1]) + g:
+            continue
+        p, q = polar(R, i * g, z), polar(R, (i + 1) * g, z)
+        viga(m, p, p + Z * h, 0.2, 0.2, mat=COLOR, col=CANTO)
+        viga(m, p + Z * (h - 0.1), q + Z * (h - 0.1), 0.2, 0.3, mat=COLOR, col=CANTO)
+        u = q - p
+        en = lambda s_, k: p + u * s_ + Z * k
+        tubo(m, [en(s_, 2.7 + (h - 3.3) * (1 - abs(2 * s_ - 1) ** 1.7)) for s_ in (0, 0.12, 0.3, 0.5, 0.7, 0.88, 1)], 0.06, METAL, 4, col=BRONCE)
+        tubo(m, [en(s_, h - 0.2 - 0.5 * (1 - abs(2 * s_ - 1) ** 1.2)) for s_ in (0, 0.2, 0.5, 0.8, 1)], 0.04, METAL, 4, col=ORO)
+        if i in puerta:
+            continue
+        for k in (0.98, 0.55):
+            viga(m, en(0, k), en(1, k), 0.07 if k > 0.9 else 0.04, 0.09 if k > 0.9 else 0.04, mat=METAL, col=ORO if k > 0.9 else BRONCE, testa=False)
+        for s_ in (0.25, 0.5, 0.75):
+            viga(m, en(s_, 0.05), en(s_, 0.98), 0.04, 0.04, mat=METAL, col=BRONCE, testa=False)
+
+
+ci.fachada = fachada
+
+
 def vista_concepto(ruta):
     ojo, c, lente = CAM_CONCEPTO
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
@@ -526,6 +561,33 @@ def biblioteca(m):
 
 
 S.biblioteca = biblioteca
+
+
+def observatorio(m):
+    """The school's observatory, its two consoles nearest the south wall and the lectern drawn back to the rest, so that
+    three walk abreast to each piece (the school's crowd them by the wall)."""
+    S.rosa_suelo(m, 2.6, 2.95, 0, (0.14, 0.2, 0.42))
+    S.rosa_suelo(m, 4.5, 4.65, 0)
+    for a in (20, 48, 252, 322, 344):
+        S.puesto(m, polar(6.3, G(a)), G(a) + math.pi, 2.0, 0.75, 2)
+    S.puesto(m, polar(6.2, G(84)), G(84) + math.pi, 2.6, 0.8, 3)  # the telescope's own console
+    for a in (182, 196, 210, 112):
+        S.estanteria(m, polar(6.6, G(a)), G(a) + math.pi, 1.4, 2.3, 0.36, 5)
+    S.astrolabio(m, polar(5.5, G(232)), G(52), 0.75)
+    S.celeste(m, polar(5.0, G(66)), 1.15)
+    S.armilar(m, polar(4.2, G(190)), 0.7, 0.9)
+    S.atril(m, polar(5.6, G(296)), G(116))
+    for i in range(8):
+        a = G(130 + 23 * i)
+        S.lampara(m, polar(5.6, a, 3.4), 0.24, 1.6)
+    for a in (140, 175, 205, 235, 262):  # wisteria under the canvas bays
+        S.glicina(m, polar(5.7, G(a), 5.6), m.rng.uniform(0.9, 1.7))
+    for a in (60, 100, 215, 260):
+        S.banco(m, polar(9.1, G(a)), G(a) + math.pi / 2, 1.8, tela=S.TURQUESA)
+    S.verdes(m, 9.3, (42, 80, 190, 238, 285), 1.2)
+
+
+S.observatorio = observatorio
 
 
 def paso_sala(m, sala, salida=None):

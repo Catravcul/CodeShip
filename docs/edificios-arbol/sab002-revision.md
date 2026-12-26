@@ -47,9 +47,13 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    rampas propias de la escuela (`espiral`, `ronda`, `paseo`…) tienen pasos con la cabeza justa bajo su terraza que la
    escuela de Lengai también tiene; no se tocan aquí.
 
+7. **Química y física abiertas.** Como en el concepto, son pabellones abiertos: la carpa sobre postes finos y arcos
+   apuntados, con una baranda baja de oro y bronce entre los postes en lugar del cristal (la escuela, por las láminas
+   09 y 12, los acristala). `SAB002_LABS_CERRADOS=1` vuelve al cristal. En el observatorio, las dos consolas junto a la
+   pared sur salen y el atril se aparta, para que haya 2 m de paso hasta cada pieza.
+
 ## Pendiente
 
-- Química y física abiertas, como en el concepto (por ahora siguen con sus fachadas de vidrio).
 
 - Hecho al fusionar (sin Blender): el patio va a 10 m del pie de la rampa con 5 m de radio, fuera de la campana de raíces
   del árbol izquierdo (lo vigila `edificios.test.ts`), y la puerta del catálogo es la misma que la de la sabana

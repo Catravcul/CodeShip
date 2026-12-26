@@ -57,7 +57,7 @@ def vestir(body, eyes, P, C):
     T, S = np.broadcast_to(th0, (48, 80)), bajo + (top - bajo) * v
     o, d, r = torno(C.tronco, (0, -.01), T, S, 1.30)
     arr = .0022 * np.sin(7 * T + 30 * S) * suave(.9, 1.4, np.abs(T)) * suave(2.3, 1.8, np.abs(T))
-    r = alisar(r, 3, True)
+    r = np.maximum(alisar(r, 3, True), r - .002)                          # (smooth, but never under the bust)
     G = o + d * (r + .006 + arr)[..., None]
     L = Lienzo(1024, 1024, CREMA, G, True)
     L.tela(.03, 3)
@@ -183,7 +183,7 @@ def vestir(body, eyes, P, C):
     partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
     partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0040, .012, .55, sobre=True, pliegue=.0090)
+    pestanas(M, C, eyes, .0040, .012, .55, sobre=True, pliegue=.0090, abajo=.0020)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
 
     c, W = C.co, C.W
@@ -203,19 +203,19 @@ def fajin(partes, C, oro, telas):
     a = np.linspace(-math.pi, math.pi, n, endpoint=False)
     t = np.linspace(0, 1, 13)
     T, Tt = np.meshgrid(a, t)
-    alto = 1.078 - .026 * np.sin(T)
+    alto = 1.095 - .026 * np.sin(T)
     bajo = 1.002 - .018 * np.sin(T) - .075 * suave(1.6, 2.7, np.abs(T)) * (1 - .5 * np.sin(T))
     S = bajo + (alto - bajo) * Tt
     o, d, r = torno(C.tronco, (0, -.005), T, np.maximum(S, .80))
-    for b in telas:
-        r = np.maximum(r, np.nan_to_num(torno(b, (0, -.005), T, np.clip(S, .80, 1.04))[2]))
-    r = np.maximum(alisar(r, 4, True) - .006 * Tt, .10 * suave(.6, .1, Tt))
+    for b in telas:                                                       # (over the trousers below; above them it hugs the waist)
+        r = np.maximum(r, np.nan_to_num(torno(b, (0, -.005), T, np.clip(S, .80, 1.04))[2]) - .30 * suave(1.035, 1.075, S))
+    r = np.maximum(alisar(r, 2, True), .10 * suave(.6, .1, Tt))
 
     def anillo(c, lado, rx=.0330, rz=.0190):                               # (oval here: her narrow waist makes it round)
         a_, l = np.linspace(0, TAU, 37), np.array(lado) / np.linalg.norm(lado)
         oro.tubo([np.array(c) + l * rx * math.cos(q) + np.array([0, 0, rz * math.sin(q)]) for q in a_], [.0062] * 37, CADERA, m=8)
     arr = .0045 * np.sin(4.5 * TAU * Tt * .8 + 1.8 * np.sin(T + .6)) + .0015 * np.sin(20 * Tt + 3 * T)
-    G = o + d * (r + .012 - .008 * Tt + .012 * np.sin(np.pi * Tt) + arr)[..., None]
+    G = o + d * (r + .011 - .003 * Tt + .005 * np.sin(np.pi * Tt) + arr)[..., None]
     G[..., 2] = S
     M.rejilla(G, {"Hips": 1 - .5 * Tt.ravel(), "Back": .5 * Tt.ravel()}, True, dentro=.004, uv=(0, 1, .01, .24))
     tex = Lienzo(1024, 2048, FAJIN)
@@ -424,14 +424,16 @@ def rastas(partes, C, oro):
             for u in np.linspace(0, 1, 6):
                 d = nacimiento(k * (.045 + (lado - .045) * u))
                 f = f0 + (.20 + .025 * j) * u ** 2
-                pts.append(craneo(d * (1 - f) + corona * f, .0035 + .0045 * math.sin(math.pi * min(1, u + .15))))
+                pts.append(craneo(d * (1 - f) + corona * f, 0))
             d1 = nacimiento(k * lado)
             f1 = f0 + .20 + .025 * j
             for t in np.linspace(f1, .93, 4)[1:]:
                 d = d1 * (1 - t) + corona * t
                 d[0] += .08 * k * math.sin(math.pi * t)
-                pts.append(craneo(d, .0045 + .004 * t))
-            rasta(pts, .0098, 26, 1.0, ini=.45)
+                pts.append(craneo(d, 0))
+            # (they stand off the skull on their way: the hair has body over the head, it is not a cap)
+            pts = [p + (p - cen) / np.linalg.norm(p - cen) * (.0050 + .0110 * math.sin(math.pi * q / 8) ** .8) for q, p in enumerate(pts)]
+            rasta(pts, .0112, 26, 1.0, ini=.45)
     for i in range(n):
         th = -math.pi + TAU * (i + .5) / n
         if abs(th) < .92:
@@ -441,12 +443,12 @@ def rastas(partes, C, oro):
         for t in np.linspace(0, .93, 8):
             d = d0 * (1 - t) + db * t
             d[0] += .10 * math.sin(math.pi * t) * math.sin(th) * (1 if abs(th) < 1.6 else .3)
-            pts.append(craneo(d, .0035 + .004 * t))
+            pts.append(craneo(d, .0040 + .0075 * math.sin(math.pi * t / .93) ** .8))
         if abs(th) < 1.7:                                                  # (the crown behind the parting, between row and row)
             rasta([p + (0, 0, .001) for p in linea(pts, 24)[7:]], .0098, 14, 1.0, ini=.5)
             q = [craneo((d0 * (1 - t) + db * t) + (.17 * math.sin(math.pi * t) * math.sin(th), 0, .10 * math.sin(math.pi * t)), .004) for t in np.linspace(.22, .93, 6)]
             rasta(q, .0098, 16, 1.0, ini=.5)
-        rasta(pts, .0092 if abs(th) < 1.8 else .0102, 18, 1.0, ini=.12)
+        rasta(pts, .0102, 18, 1.0, ini=.12)
     # the bun: long loops that swirl from its foot over the edge to the heart, like a rose
     e1 = np.array([1.0, 0, 0])
     e2 = np.cross(eje, e1)
@@ -480,8 +482,11 @@ def rastas(partes, C, oro):
     # loose ones: beside the face, behind the ears, and from the bun down the nape
     sueltas = []
     for k in (1, -1):
-        raiz = nacimiento(k * .56)                                         # (the ones beside the face are born in the rows of the forehead)
-        sueltas += [([craneo(raiz * .80 + corona * .20, .002), craneo(raiz * .93 + corona * .07, .006), craneo(raiz, .008), (.086 * k, -.092, 1.665), (.0955 * k, -.070, 1.610), (.094 * k, -.066, 1.545), (.088 * k, -.080, 1.470), (.084 * k, -.100, 1.400)], .0080, (19, 25)),
+        # (the ones beside the face are born in the rows of the forehead, stand up and out before they fall, and reach the middle of the bust)
+        raiz = nacimiento(k * 1.22)                                        # (at the temple: the round forehead stays clear)
+        alza = craneo(raiz, .015)
+        sueltas += [([craneo(raiz * .78 + corona * .22, .004), craneo(raiz * .92 + corona * .08, .011), alza, (.102 * k, -.078, 1.612), (.101 * k, -.074, 1.580),
+                      (.096 * k, -.068, 1.545), (.095 * k, -.080, 1.480), (.101 * k, -.104, 1.430), (.109 * k, -.142, 1.380), (.113 * k, -.180, 1.332)], .0105, (22, 26)),
                     ([(.074 * k, .035, 1.690), (.096 * k, .040, 1.630), (.094 * k, .042, 1.560), (.098 * k, .044, 1.480)], .0082, (23,)),
                     ([(.050 * k, .080, 1.760), (.092 * k, .098, 1.735), (.110 * k, .096, 1.675), (.116 * k, .086, 1.600)], .0085, (22,)),
                     ([(.026 * k, .086, 1.705), (.034 * k, .108, 1.650), (.036 * k, .092, 1.575), (.040 * k, .094, 1.505)], .0085, (23,))]

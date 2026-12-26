@@ -108,11 +108,14 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
     - Comprobado: `choques` 0; `paso`, todo al alcance en las cinco salas; polígonos, 435 265 / 244 173 / 77 524.
     - `exportar` ya no necesita el GLB de Berón: si no está, toma los materiales y texturas de lo publicado.
 
-## Pendiente
+14. **Pizarras por materia y hoja dorada (2026-12-26).** Cada pizarra y pantalla enseña lo de su sala, como en I02, I05,
+    I08, I17 e I20: moléculas, órbitas y onda, planta y ADN, figuras, galaxia y fases de la luna; en la recepción, el mini
+    Comandante y sus lecturas. Los pendones llevan la hoja dorada del concepto, no el átomo de I20-D (el concepto manda).
+    Son dos texturas nuevas, `pizarras.png` y `pendon-hoja.png` (`tools/blender/texturas_sab002.py`). Las de Berón,
+    `pantalla.png` y `pendon.png`, siguen en `public/modelos/sab-002/`; para volver a ellas, exportar con
+    `SAB002_TEXTURAS_ORIGINALES=1`.
 
-- Las pizarras y pantallas de todas las salas llevan el mismo dibujo (órbitas): las láminas piden moléculas en química,
-  ADN en biología y figuras en matemáticas. Es una textura de los materiales de Berón (`pantalla.png`).
-- Los pendones llevan el átomo sobre verde; en el concepto llevan una hoja dorada y en la lámina I20-D el átomo sobre azul.
+## Pendiente
 
 - El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de
   radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),

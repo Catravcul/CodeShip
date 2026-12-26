@@ -6273,6 +6273,7 @@ def make(pid):
                     bottom = hem_ + hs.get("jag", 0.030) * tri * (0.6 + 0.4 * math.sin(7 * th + li)) + hs.get("sideUp", 0.03) * math.sin(th) ** 2
                     edge_ = min(th - th0, 2 * math.pi - th0 - th)             # near the face the hair is shorter and lies closer: no hard front edge
                     bottom += hs.get("frontUp", 0.055) * smoothstep(0.45, 0.0, edge_)
+                    bottom = min(bottom, top_ - 0.030)                          # (never above its own top: it would stand up over the hat)
                     z_ = top_ + (bottom - top_) * f
                     tuck = 1.0 - hs.get("tuck", 0.10) * smoothstep(1.62, 1.50, z_)
                     o_ = (out_ * min(1.0, f * 3) + 0.004 * math.sin(th * 9 + li * 2) * f) * (0.35 + 0.65 * smoothstep(0.0, 0.40, edge_))

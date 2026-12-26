@@ -100,7 +100,7 @@ yoga (invocación): `PROFESIONES` y `COMBATE` en `data/ejercito.ts`, `inclinacio
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
 
-**Jefes finales**: el primero es **el Wendigo** (abajo), el del santuario de hielo. Uno por santuario, por diseñar con
+**Jefes finales** ([jefes-finales.md](jefes-finales.md)): el primero es **el Wendigo** (abajo), el del santuario de hielo. Dos por santuario, un hombre y una mujer, por diseñar con
 Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
 
 ## 5. Los edificios (la base: el edificio del santuario 8)

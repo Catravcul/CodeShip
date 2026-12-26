@@ -1,7 +1,7 @@
 """The Wendigo woman in her human form (Berón, 2026-12-26: «te comparto lamina de wendigo mujer»), from her sheet.
 
     python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb      # pip install bpy scikit-image scipy
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigo-ella.glb
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
 
 The body is the base woman's, fitted to the game's skeleton and painted (personas_lamina.py); bone and horn are sculpted
 with esculpir.py, and every band, strip and feather follows the skin it hangs from, with the tools of the man's sheet

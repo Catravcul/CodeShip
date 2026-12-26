@@ -691,7 +691,7 @@ su lámina se hacen la forma humana y la liberada («la forma humana-desatada fu
 tope. La lámina no está en el repo.
 
     python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb    # pip install bpy scipy scikit-image
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigo-ella.glb
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujer.glb
 
 - **Lleva:** piel gris parda oscura pintada con luz pálida (un dardo en la frente, trazos bajo los ojos y en el mentón,
   líneas en brazos y muslos, un rombo en cada rodilla), humo negro alrededor de los ojos claros que brillan; melena negra
@@ -713,8 +713,8 @@ tope. La lámina no está en el repo.
 - **Lección:** las tiras de la falda que bajan rectas desde el cinturón atraviesan los glúteos (se veían dos huecos de
   piel por detrás): `baja` abulta el arranque, más por detrás.
 - **Peso:** 221.000 triángulos y 5,1 MB.
-- **En el juego:** persona `WendigoElla` del catálogo (`?personas=WendigoElla`); la clave de su look es `wendigoella`
-  (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene) y su modelo `wendigo-ella`. Mide
+- **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
+  modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). Aún no está en el Polo: entra
   con el sistema común de jefes finales (`src/modules/jefes`, del hilo de la Sabana).
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),

@@ -84,14 +84,14 @@ export class StartScreen {
   private readonly win: MapWindow;
   private readonly carrusel: HTMLElement;
   private readonly ficha: HTMLElement;
-  private readonly globo: GloboTierra;
+  /** Only while the page is open: its WebGL context would share the phone's memory with the game's. */
+  private globo: GloboTierra | undefined;
   /** The point whose card is open, and the view to go back to. */
   private enfocado: string | undefined;
-  /** When a finger opened the card: the click of that same tap falls on what has moved under it (onClick ignores it). */
-  private tocado = -Infinity;
   private antes: MapView | undefined;
   /** Where the map is turning to by itself: a card opened meanwhile goes back there, not to halfway. */
   private yendo: MapView | undefined;
+  private readonly tamano: ResizeObserver;
   private choices: readonly LevelChoice[] = [];
   private puntos: readonly Punto[] = [];
   private readonly sel: MapSelection;
@@ -124,7 +124,6 @@ export class StartScreen {
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
         if (!hit) return;
-        this.tocado = performance.now();
         this.enfocar(hit.id);
       },
       click: (t) => this.onClick(t),
@@ -144,7 +143,19 @@ export class StartScreen {
       e.stopPropagation();
       this.cerrarFicha();
     });
-    this.globo = new GloboTierra(`${import.meta.env.BASE_URL}portada/tierra-nasa.webp`, () => this.win.visible && this.win.draw());
+    const { canvas } = this.win;
+    // The click that follows a tap would fall on what the opening card has put under the finger (a button of it).
+    canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+    // A finger or the wheel takes the map from its own turning.
+    const suelta = () => {
+      this.parar?.();
+      this.yendo = undefined;
+    };
+    canvas.addEventListener("pointermove", (e) => e.buttons && suelta());
+    canvas.addEventListener("wheel", suelta, { passive: true });
+    // The card under the map takes its height (also when «Más datos» unfolds).
+    this.tamano = new ResizeObserver(() => this.win.visible && this.win.draw());
+    this.tamano.observe(canvas);
     startFullscreen();
     this.renderPuntos();
     // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level): its element comes first.
@@ -327,6 +338,7 @@ export class StartScreen {
 
   open(): void {
     this.renderPuntos();
+    this.globo ??= new GloboTierra(`${import.meta.env.BASE_URL}portada/tierra-nasa.webp`, () => this.win.visible && this.win.draw());
     this.renderCarrusel();
     this.win.show(true);
     this.pideLey();
@@ -340,7 +352,13 @@ export class StartScreen {
     this.cerrarAjustes();
     this.cerrarFicha(false);
     this.win.show(false);
+    this.soltarGlobo();
     document.body.classList.remove("in-start");
+  }
+
+  private soltarGlobo(): void {
+    this.globo?.cerrar();
+    this.globo = undefined;
   }
 
   /** Gone for good: the game is starting. */
@@ -348,11 +366,11 @@ export class StartScreen {
     window.removeEventListener("resize", this.onResize);
     document.body.classList.remove("in-start");
     this.win.el.remove();
-    this.globo.cerrar();
+    this.tamano.disconnect();
+    this.soltarGlobo();
   }
 
   private onClick(t: HTMLElement): void {
-    if (performance.now() - this.tocado < 350) return;
     const el = t.closest<HTMLElement>("[data-elemento]");
     if (el) return this.elegirElemento(el.dataset.elemento!);
     const paso = t.closest<HTMLElement>("[data-paso]");
@@ -383,7 +401,7 @@ export class StartScreen {
     g.beginPath();
     g.arc(c.x, c.y, R * 1.1, 0, Math.PI * 2);
     g.fill();
-    if (!this.globo.pintar(g, c.x, c.y, R, view)) this.silueta(g, P, c, R);
+    if (!this.globo?.pintar(g, c.x, c.y, R, view)) this.silueta(g, P, c, R);
     // The parallels and meridians, faint, and the rim.
     g.strokeStyle = "#7fdcff1c";
     g.lineWidth = 1;
@@ -476,7 +494,7 @@ export class StartScreen {
   /** The middle of the map: of what the card leaves free, when it would cover the globe. */
   private medio(w: number, R: number): number {
     const libre = this.enfocado ? this.ficha.getBoundingClientRect().left - this.win.canvas.getBoundingClientRect().left : 0;
-    return libre > 100 && w / 2 + R > libre ? libre / 2 : w / 2;
+    return libre > 100 ? Math.min(w / 2, Math.max(libre / 2, libre - R - 8)) : w / 2;
   }
 
   /** The Earth as flat shapes, until its picture is here (or for good, without WebGL). */

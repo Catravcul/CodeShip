@@ -183,7 +183,7 @@ export async function inicio(j) {
   await p.waitForTimeout(700);
 
   // 6. «Ir» on the space: the game of now starts, and the start pages are gone.
-  await j.tap('.start-screen .ss-elemento[data-elemento="espacio"]', "Elemento: espacio");
+  for (const cual of ["núcleo", "espacio"]) await j.tap('.start-screen .ss-paso[data-paso="1"]', `Elemento siguiente: ${cual}`);
   await p.waitForTimeout(900);
   await tapNode(p, await start(p), "espacio");
   await j.tap('.start-screen [data-mf="ir"]', "Ir: el espacio");

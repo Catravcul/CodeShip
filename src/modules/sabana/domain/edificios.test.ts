@@ -4,7 +4,7 @@ import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
+import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, exteriorCerca, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, puertaPlanoSab006 } from "./edificios";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
@@ -303,6 +303,35 @@ describe("los edificios-árbol que ya están en la sabana", () => {
       expect(e.mirador.z, e.sitio.id).toBeGreaterThan(e.sitio.z);
       expect(e.piso(e.mirador.x, e.mirador.z, 0), e.sitio.id).toBeUndefined();
     }
+  });
+  it("solo se trae y se dibuja un exterior a la vez: el del edificio más cercano, a menos del radio medio (Berón: «tan pesados, se colocan separados entre sí»)", () => {
+    const R = 1500;
+    const de = (id: string) => EMPLAZAMIENTOS.find((e) => e.id === id)!;
+    const a = de("SAB-002");
+    const b = de("SAB-003");
+    expect(exteriorCerca(a.x, a.z + 300, R)).toBe("SAB-002");
+    expect(exteriorCerca(b.x, b.z + 190, R)).toBe("SAB-003");
+    // Between the two, 2 km apart: the nearer one only (both are within the radius there).
+    const en = (t: number) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+    expect(Math.hypot(en(0.4).x - b.x, en(0.4).z - b.z)).toBeLessThan(R);
+    expect(exteriorCerca(en(0.4).x, en(0.4).z, R)).toBe("SAB-002");
+    expect(exteriorCerca(en(0.6).x, en(0.6).z, R)).toBe("SAB-003");
+    // On the line between them she keeps the one she has, until the other is clearly nearer (no flicker).
+    expect(exteriorCerca(en(0.505).x, en(0.505).z, R, "SAB-002")).toBe("SAB-002");
+    expect(exteriorCerca(en(0.495).x, en(0.495).z, R, "SAB-003")).toBe("SAB-003");
+    expect(exteriorCerca(en(0.53).x, en(0.53).z, R, "SAB-002")).toBe("SAB-003");
+    // Far from all of them, none; a site with no building yet does not count.
+    expect(exteriorCerca(0, 0, R)).toBeUndefined();
+    const sin = EMPLAZAMIENTOS.find((e) => !e.hecho)!;
+    expect(exteriorCerca(sin.x, sin.z, 600)).toBeUndefined();
+    // And over the whole map, whichever it gives is the nearest building, within the radius.
+    for (let x = -3900; x <= 3900; x += 300)
+      for (let z = -3900; z <= 3900; z += 300) {
+        const id = exteriorCerca(x, z, R);
+        const ds = EDIFICIOS_SABANA.map((e) => Math.hypot(x - e.sitio.x, z - e.sitio.z));
+        if (id === undefined) expect(Math.min(...ds)).toBeGreaterThanOrEqual(R);
+        else expect(Math.hypot(x - de(id).x, z - de(id).z)).toBe(Math.min(...ds));
+      }
   });
   it("ninguna puerta de un edificio se ofrece en otro", () => {
     for (const a of EDIFICIOS_SABANA) for (const b of EDIFICIOS_SABANA) if (a !== b) for (const p of a.puertas) expect(puertaEn(p.x, p.z, p.y, b.puertas), `${a.sitio.id} en ${b.sitio.id}`).toBeUndefined();

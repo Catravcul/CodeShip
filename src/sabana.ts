@@ -8,7 +8,7 @@ import type { CercaRio } from "@modules/sabana/domain/hidro";
 import { ESPECIES, sembrar, tapaVista, troncoEn } from "@modules/sabana/domain/flora";
 import { altoRoca, bloquesKopjes, pedregal, ponerRocas } from "@modules/sabana/domain/rocas";
 import { altoSuelto, ponerSueltos, rejillaSueltos, sueltosDe } from "@modules/sabana/domain/sueltos";
-import { EDIFICIOS_SABANA, SITIO_SAB002, puertaEn, type EdificioEnSitio, type PuertaSabana } from "@modules/sabana/domain/edificios";
+import { EDIFICIOS_SABANA, SITIO_SAB002, exteriorCerca, puertaEn, type EdificioEnSitio, type PuertaSabana } from "@modules/sabana/domain/edificios";
 import { HABITATS, enClaro, habitatDe, juntoAFauna, sigueQuieta } from "@modules/sabana/domain/habitats";
 import { nombreFauna } from "@modules/sabana/data/fauna";
 import { Seguimiento } from "@modules/tasks/application/seguir";
@@ -258,6 +258,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     return { ...e, cat: CATALOGO_EDIFICIOS.find((c) => c.id === e.sitio.id)!, y, casa, principal, balizas: [baliza], nublaEn: 0, nublado: false };
   });
   const edificio = (id: string): EnSitio | undefined => edificios.find((e) => e.sitio.id === id);
+  /** The one whose exterior is drawn now (domain/edificios.ts exteriorCerca). */
+  let dibujado: string | undefined;
   /** A room and the building it is in. */
   const salaDe = (id: string): { readonly sala: SalaInterior; readonly de: EnSitio } | undefined => {
     for (const de of edificios) {
@@ -444,6 +446,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
    * others, its door on its deck (the catalogue's, in the building's own space).
    */
   const anteLaSala = (sala: SalaInterior, e: EnSitio): Pose => {
+    // (of a room with several doors outside, as the Residencias' homes, its first)
     const p = e.principal.sala === sala.id ? undefined : e.cat.puertas.find((q) => q.sala === sala.id);
     if (!p) return enLaPuerta(e);
     e.casa.updateMatrixWorld();
@@ -551,11 +554,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       carrizos.frame(t);
       if (luego.length) seguirLuego(5);
       bruma.frame(t, cielo.dia);
-      // Each heavy building: fetched when she comes within the middle radius, and from then on drawn (its far level is
-      // light). They stand kilometres apart, so she is never within that radius of two.
+      // Each heavy building: fetched when she comes within the middle radius of it and it is the nearest, and drawn only
+      // while it is (never two heavy exteriors at once: two sites can both be within that radius). The others, their bulk.
+      dibujado = exteriorCerca(cam.x, cam.z, CARGA_EDIFICIO, dibujado);
       for (const e of edificios) {
-        const d = Math.hypot(cam.x - e.sitio.x, cam.z - e.sitio.z);
-        if (!e.exterior && d < CARGA_EDIFICIO) {
+        const cerca = e.sitio.id === dibujado;
+        if (!e.exterior && cerca) {
           e.exterior = e.cat.exterior();
           e.casa.add(e.exterior.root);
           // Each room's door on its deck wears its light (the catalogue's doors, in the building's own space).
@@ -563,10 +567,13 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           // along the same line to its deck, just within the ring where «Entrar» is offered.
           e.casa.updateMatrixWorld();
           for (const p of e.cat.puertas) {
-            if (!p.sala || p.sala === e.principal.sala) continue;
+            // (the one on the ground is the building's own, which already has its light)
+            if (!p.sala || p.y < 1) continue;
             const w = e.casa.localToWorld(new THREE.Vector3(p.x, 0, p.z));
-            const q = e.puertas.find((u) => u.sala === p.sala && !u.principal);
-            if (q) {
+            // Its door here: of that room's (the Residencias' homes share two rooms), the one this point is at.
+            let q: PuertaSabana | undefined;
+            for (const u of e.puertas) if (u.sala === p.sala && !u.principal && Math.abs(u.y - p.y) < 1.5 && (!q || Math.hypot(w.x - u.x, w.z - u.z) < Math.hypot(w.x - q.x, w.z - q.z))) q = u;
+            if (q && !q.luzEnSuPunto) {
               const dx = w.x - q.x;
               const dz = w.z - q.z;
               const d = Math.hypot(dx, dz);
@@ -584,9 +591,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           e.nublado = e.exterior.arte.detalle;
           nublar(e.exterior.root);
         }
-        if (d < CARGA_EDIFICIO) for (const b of e.balizas) b.frame(t);
-        // Out of that radius it is not drawn: from there, its bulk (a building once fetched stays in memory).
-        const cerca = d < CARGA_EDIFICIO * 1.15;
+        if (cerca) for (const b of e.balizas) b.frame(t);
+        // (a building once fetched stays in memory: coming back to it, it is drawn at once)
         if (e.exterior) e.exterior.root.visible = cerca;
         const bulto = hitos.bultos[e.sitio.id];
         if (bulto) bulto.visible = !(cerca && e.exterior?.arte.cargada);

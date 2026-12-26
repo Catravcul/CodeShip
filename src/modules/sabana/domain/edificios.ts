@@ -52,6 +52,8 @@ export interface PuertaSabana {
   readonly r: number;
   /** The building's own way in from the ground (the others are each room's, up on its deck). */
   readonly principal: boolean;
+  /** Its light stands where the catalogue has her stand at it (a free spot of its floor), not moved out to its ring. */
+  readonly luzEnSuPunto?: true;
 }
 
 const SALA = (id: string): string => `sab-002:${id}`;
@@ -198,7 +200,7 @@ function traer(id: string, de: EdificioArbol, prefijo: string, entrada: { readon
     plano,
     puertas: [
       { edificio: id, sala: abre, ...plano.aEscena(entrada.bx, entrada.by), y: 0, r: 4, principal: true },
-      ...arriba.map(({ p, c }) => ({ edificio: id, sala: p.sala, ...plano.aEscena(c.bx, c.by), y: p.y, r: p.r, principal: false })),
+      ...arriba.map(({ p, c }) => ({ edificio: id, sala: p.sala, ...plano.aEscena(c.bx, c.by), y: p.y, r: p.r, principal: false, luzEnSuPunto: true as const })),
     ],
     modelo: [
       { x: entrada.bx, y: 0, z: -entrada.by, mira: { x: 0, z: 0 } },
@@ -250,6 +252,24 @@ export interface EdificioEnSitio {
   /** Where the Mapa leaves her: south of it, far enough to see its trees whole, looking at it (`yaw` as `Paseo.poner`; `pitch`: how far up, if not the usual). */
   readonly mirador: { readonly x: number; readonly z: number; readonly yaw: number; readonly pitch?: number };
 }
+/** How much nearer another building must be to take over from the one drawn (walking the line between two, no flicker), m. */
+const HOLGURA_EXTERIOR = 40;
+/**
+ * The one building whose heavy exterior is fetched and drawn from a point: the nearest, within `radio` (the plate's
+ * middle radius); none beyond it. Never two (Berón 2026-12-25: «siendo que los edificios son tan pesados se colocan
+ * separados entre sí»): two sites can both be within that radius (SAB-002 and the Matriz stand 2 km apart), and then
+ * the farther one is seen as its bulk. `ahora`: the one drawn so far, kept until another is clearly nearer.
+ */
+export function exteriorCerca(x: number, z: number, radio: number, ahora?: string): string | undefined {
+  let mejor: string | undefined;
+  let dm = radio;
+  for (const e of EDIFICIOS_SABANA) {
+    const d = Math.hypot(x - e.sitio.x, z - e.sitio.z) - (e.sitio.id === ahora ? HOLGURA_EXTERIOR : 0);
+    if (d < dm) [mejor, dm] = [e.sitio.id, d];
+  }
+  return mejor;
+}
+
 export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
   { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: SITIO_SAB002.x + 8, z: SITIO_SAB002.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },

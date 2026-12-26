@@ -135,7 +135,10 @@ en la sabana de Lengai; aquella, con su dragón, se conserva tal cual mientras t
 - **Mirador**: el Mapa deja a 192 m de la Matriz y mirando más arriba (mide 180 m); ante las Residencias, frente a la
   mitad de su fila de tres árboles, que queda al oeste de su origen.
 - **De lejos** se ve su bulto (`sabana-hitos.ts`): el de la Matriz, con su árbol central de 185 m, asoma sobre la
-  meseta desde media sabana. Un exterior ya traído deja de dibujarse a más de 1 725 m y vuelve a verse su bulto.
+  meseta desde media sabana.
+- **Nunca dos exteriores a la vez** (`exteriorCerca`): SAB-002 y la Matriz están a 2 km, así que hay una franja donde
+  las dos quedan a menos de 1 500 m. Solo se trae y se dibuja el del edificio más cercano; del otro se ve su bulto. Al
+  cruzar la mitad del camino cambia (con 40 m de holgura para que no parpadee). Vale para todos los edificios.
 - **Peso**: los tres visten las texturas del centro de entrenamiento, así que el primero que se trae descarga además
   ese modelo (9 MB, más 14 MB de su detalle, que aquí no se dibuja). La Matriz son 17 + 18 MB; las Residencias, 9 + 8;
   la Convivencia, 7 + 5. Queda apuntado en SM6b: traer solo las texturas.

@@ -1024,6 +1024,55 @@ def _leer_glb(ruta):
     return json.loads(raw[20:20 + jl]), raw[off + 8:off + 8 + struct.unpack("<I", raw[off:off + 4])[0]]
 
 
+# The pictures the sheets ask for and his materials do not have (texturas_sab002.py): a board for each subject, the banner's
+# golden leaf. His own stay in public/modelos/sab-002; ORIGINALES puts them back on the next export.
+ORIGINALES = os.environ.get("SAB002_TEXTURAS_ORIGINALES") == "1"
+CELDA = ("quimica", "fisica", "biologia", "matematicas", "astronomia", "agua")  # pizarras.png, 2 across, 3 down
+MATERIA = {"biblioteca": "matematicas", "observatorio": "astronomia", "recepcion": "agua", "aula": "fisica", "investigacion": "fisica", "estudio": "matematicas"}
+FOTOS = {"pantalla": ("pantalla", 0.4, [0.02, 0.12, 0.14]), "pendon": ("pendon", 0.9, None),
+         "pizarras": ("pizarras", 0.4, "suya"), "pendon-hoja": ("pendon-hoja", 0.9, None)}  # material: (picture, roughness, glow: a flat colour, or its own picture's, so the board stays dark)
+RENOMBRE = {} if ORIGINALES else {"pantalla": "pizarras", "pendon": "pendon-hoja"}
+
+
+def poner_materias(m):
+    """Each board and screen shows its deck's subject: its picture's corners go to that cell of pizarras.png."""
+    if ORIGINALES:
+        return
+    for i, f in enumerate(m.f):
+        if m.mat[i] != PANTALLA:
+            continue
+        c = sum((m.v[v] for v in f), Vector()) / len(f)
+        k = min((k for k, q in ci.CUBIERTAS.items() if -0.2 < c.z - q[3] < 6), key=lambda k: math.dist((c.x, c.y), ci.CUBIERTAS[k][:2]) - ci.CUBIERTAS[k][2])
+        n = CELDA.index(MATERIA.get(k, k))
+        m.uv[i] = [((n % 2 + u) / 2, 1 - (n // 2 + 1 - v) / 3) for u, v in m.uv[i]]
+
+
+def _con_fotos(fuente):
+    """fuente with the materials of FOTOS: his where it lacks them, ours always as defined here (not as last published)."""
+    j, b = fuente
+    b = bytearray(b)
+    nuestras = {"pizarras", "pendon-hoja"}
+    j["materials"] = [x for x in j["materials"] if x["name"] not in nuestras]
+    hay = {re.sub(r"\.\d{3}$", "", x["name"]) for x in j["materials"]}
+    for nombre, (foto_, rugoso, brillo) in FOTOS.items():
+        if nombre in hay:
+            continue
+        datos = open(os.path.join(REPO, "public", "modelos", "sab-002", foto_ + ".png"), "rb").read()
+        b.extend(b"\0" * (-len(b) % 4))
+        j["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(datos)})
+        b.extend(datos)
+        j["images"].append({"name": foto_, "mimeType": "image/png", "bufferView": len(j["bufferViews"]) - 1})
+        j["textures"].append({"sampler": 0, "source": len(j["images"]) - 1})
+        mat = {"doubleSided": True, "name": nombre, "pbrMetallicRoughness": {"baseColorTexture": {"index": len(j["textures"]) - 1}, "metallicFactor": 0, "roughnessFactor": rugoso}}
+        if brillo == "suya":
+            mat["emissiveFactor"], mat["emissiveTexture"] = [0.75] * 3, {"index": len(j["textures"]) - 1}
+            mat["pbrMetallicRoughness"]["baseColorFactor"] = [0.35, 0.35, 0.35, 1]
+        elif brillo:
+            mat["emissiveFactor"] = brillo
+        j["materials"].append(mat)
+    return j, bytes(b)
+
+
 def _fuente():
     """Berón's materials and pictures: from his GLB, or, where that is not at hand, from what was already published from it."""
     if os.path.exists(LOD_BERON):
@@ -1089,7 +1138,7 @@ def _datos(ob):
         q = (q - np.floor(q.min(1, keepdims=True))).reshape(-1, 2) / ESCALA.get(n, 1.0)
         if ESCALA.get(n, 1.0) <= 1:
             q[:, 1] = 1 - q[:, 1]
-        out.setdefault(n, []).append((P[c], N[c], q.clip(0, 1), col[c], np.arange(len(c)).reshape(-1, 3)))
+        out.setdefault(RENOMBRE.get(n, n), []).append((P[c], N[c], q.clip(0, 1), col[c], np.arange(len(c)).reshape(-1, 3)))
     return out
 
 
@@ -1281,11 +1330,12 @@ SENDAS_NUEVAS = ("entrada",)
 def exportar(carpeta):
     """SAB-002_LOD0/1/2.glb in carpeta, for sab002_juego.py; and its walk plan, src/modules/lengai/data/sab002-plano.ts."""
     os.makedirs(carpeta, exist_ok=True)
-    fuente = _fuente()
+    fuente = _con_fotos(_fuente())
     mallas, muebles = {}, {}
     for g in ci.GRUPOS:
         n = len(ci.levantar(g, muebles=False).f)
         mallas[g] = ci.levantar(g)
+        poner_materias(mallas[g])
         muebles[g] = n  # its faces from here on are furniture
     for g, m in mallas.items():
         print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)

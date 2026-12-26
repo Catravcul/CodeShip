@@ -579,10 +579,11 @@ def tope(C, th, holgura, fuera, desde=1.30, hasta=1.60, z0=1.30, eje=(0, -.01), 
     return out
 
 
-def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=False, pliegue=0):
+def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=False, pliegue=0, abajo=0):
     """The line of the upper lashes, laid on the very edge of the lid (where, looking from the front, the skin gives
     way to the eyeball), thickening outwards and leaving in a wing.
-    pliegue: the crease of the upper lid, a fine line this far above it."""
+    pliegue: the crease of the upper lid, a fine line this far above it.
+    abajo: the lashes of the lower lid too, a line this thick along its outer two thirds."""
     for e in eyes:
         c = np.array([tuple(e.matrix_world @ v.co) for v in e.data.vertices])
         cen = (c.min(0) + c.max(0)) / 2
@@ -598,6 +599,20 @@ def pestanas(M, C, eyes, grueso=.0016, ala=.010, sube=.45, peso="Head", sobre=Fa
                     break
         if len(pts) < 6:
             continue
+        if abajo:
+            inf = []
+            for x in np.linspace(-.60, .96, 18) * r:
+                for z in np.linspace(-.95, .5, 60) * r:
+                    q = Vector((cen[0] + sg * x, cen[1] - .06, cen[2] + z))
+                    a, b = ojo.ray_cast(q, (0, 1, 0), .1)[0], C.todo.ray_cast(q, (0, 1, 0), .1)[0]
+                    if a is not None and (b is None or a.y < b.y):
+                        inf.append((q.x, min(a.y, b.y if b is not None else a.y) - .0008, q.z - .0006))
+                        break
+            if len(inf) >= 6:
+                q = linea(np.array(inf)[::2], 14)
+                for _ in range(3):
+                    q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+                M.tubo(q, abajo * np.interp(np.linspace(0, 1, len(q)), [0, .5, .9, 1], [.25, .8, 1, .3]), peso, m=5, ref=(0, 0, 1), plano=.8)
         p = linea(np.array(pts)[[0, *range(2, len(pts) - 2, 3), -1]], 20)
         for _ in range(3):
             p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4

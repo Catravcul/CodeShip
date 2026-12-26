@@ -659,13 +659,15 @@ está en el repo.
   (las botas de la vuelta 2). `marcos` elige otro lado cuando la normal es paralela a la tangente.
 - **Lección:** la superficie de `marching_cubes` salía con las normales hacia dentro (todo negro): va con
   `gradient_direction="ascent"` y las caras invertidas.
-- **Peso:** 268.000 triángulos y 7 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
+- **Peso:** 269.000 triángulos y 7 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
   `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
 - **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
   mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
 - **Vuelta 6:** el tocado en marfil con las alas en punta (antes una varilla de la cinta se leía como un hueso cruzado
   sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
-- **Pendiente de las vueltas:** sombra de ojos, pelo ondulado y revuelto, botas más oscuras, placas de la cadera más
+- **Vuelta 7:** la melena en ondas (`melena`: más vueltas y más onda por mechón) con 44 mechones sueltos que se
+  salen de la masa, y la suela del calzado oscura.
+- **Pendiente de las vueltas:** sombra de ojos, la puntera del calzado aún clara, placas de la cadera más
   grandes; la falda aún cuelga solo de la cadera (las piernas la atraviesan al andar). Sus espíritus y su forma liberada
   ya están ([jefes-finales.md](jefes-finales.md)); en las guerras el héroe sigue midiendo 3 m (`macrocosmos/data/ejercito.ts`),
   por resolver.
@@ -722,15 +724,18 @@ tope. La lámina no está en el repo.
   perpendiculares a él.
 - **Lección:** las tiras de la falda que bajan rectas desde el cinturón atraviesan los glúteos (se veían dos huecos de
   piel por detrás): `baja` abulta el arranque, más por detrás.
-- **Peso:** 221.000 triángulos y 5,1 MB.
+- **Peso:** 226.000 triángulos y 5,2 MB.
 - **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
   modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
   la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).
 - **Vuelta 5:** ramitas del color de las astas (`Huesos.ramita`) enredadas en el pelo donde sale cada asta y por espinas
   del cerco (antes, espinas gruesas y claras: una diadema), y huesecillos ensartados en las sartas junto a la cara.
+- **Vuelta 6:** por detrás, como su vista de espalda: la melena llega a la cintura y no es más ancha que la espalda
+  (antes tapaba los brazos y la cadera), lleva huesecillos atados (`huesos_del_pelo`) y la falda cae recta desde el
+  cinto en vez de abultar a los lados.
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
-  trenzas con huesos en la melena por detrás, falda más ceñida a la cadera, manos y garras al detalle.
+  las piernas a la vista entre las tiras de la falda por detrás, manos y garras al detalle.
 
 ### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
 
@@ -749,11 +754,13 @@ tope. La lámina no está en el repo.
 - **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
   y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
   (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 217.000 triángulos y 5,8 MB.
+- **Peso:** 219.000 triángulos y 5,9 MB.
 - **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
   sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
 - **Vuelta 4:** las hombreras son placas puntiagudas, una sobre otra, hacia arriba y hacia fuera, con pocas espinas
   finas entre ellas; púas largas bajan alrededor del cuello, detrás de la quijada; el cráneo saca puntas hacia atrás
   desde el pómulo y la ceja, y una hacia abajo en cada mejilla.
-- **Pendiente de las vueltas:** el cráneo con planos y grietas, más harapos en brazos y espinillas, la melena menos lisa
-  por delante, la pose abierta de la lámina.
+- **Vuelta 5:** el cráneo tiene el hocico más ancho y las cuencas grandes, rasgadas y mirando al frente (antes, dos
+  puntos a los lados); las espinillas llevan harapos y espinas (`piernas_libre`), como los antebrazos.
+- **Pendiente de las vueltas:** el cráneo con planos y grietas, más hueso claro en torso y brazos, los muslos más a la
+  vista por delante, la melena menos lisa por delante.

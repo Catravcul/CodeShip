@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Cocinar y trabajar en ingravidez se ve bien con el poncho de Doménica**: el envase, la comida, las tijeras y la cuchara los sostiene por delante, no tapados por la ropa (Starship y estación).
 - **El juego se llama CastLove**, con icono nuevo; y los menús llevan las ilustraciones de Berón. Simulación es ahora el mapa del mundo de su lámina: la Tierra con su imagen real, los santuarios con su emblema y una ficha con «Entrar» y «Cancelar» (`docs/design/portada.md`).
 - **Josedrilo y Lale, pelo nuevo**: mechones finos terminados en punta que siguen el peinado de sus láminas, ojos sin rabillo marcado y piel sin puntos oscuros; la chaqueta de Lale dice CAST LOVE, el nombre nuevo del juego (`docs/design/catalogo-personajes.md`).
 - **Los menús, con los diseños de Berón**: El Mundo, Simulación, Historia, Guerras y los tres catálogos comparten marco, letra y colores, con diseño de móvil y de escritorio; Guerras dibuja la isla de los santuarios elegidos y los catálogos tienen ficha, buscador y miniaturas. Las ilustraciones son recortes provisionales (`docs/design/portada.md`).

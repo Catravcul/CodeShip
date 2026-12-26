@@ -64,9 +64,9 @@ export interface Talle {
 
 /** `talle` in tools/blender/persona_realista.py: their own models already come in it, a uniform is taken in to it. */
 export const TALLE: Partial<Record<PersonaModelada, Talle>> = {
-  nevaeh: { hombro: 0.136, tronco: 0.74, brazo: 0.84, abre: 0.05, cabeza: 0.86 },
-  kushal: { hombro: 0.162, tronco: 0.74, brazo: 0.78, abre: 0, cabeza: 0.86 },
-  domenica: { hombro: 0.2, tronco: 0.86, brazo: 0.82, abre: 0.055, cabeza: 0.86 },
+  nevaeh: { hombro: 0.148, tronco: 0.8, brazo: 1, abre: 0.05, cabeza: 0.86 },
+  kushal: { hombro: 0.162, tronco: 0.77, brazo: 0.84, abre: 0, cabeza: 0.86 },
+  domenica: { hombro: 0.2, tronco: 0.9, brazo: 1, abre: 0.055, cabeza: 0.86 },
 };
 
 const hombroDe = (id?: PersonaModelada): number => (id && TALLE[id]?.hombro) ?? REPOSO.ShoulderLeft.x;

@@ -479,6 +479,20 @@ Comparados los alzados C (el de la puerta) de la cámara fría y del comedor, y 
   palmo más; ante una dorada, como antes.
 - Cámara fría: el banco con su pantalla pasa de −2,35 a −2,5 (quedaba dentro de lo que se barre ante la puerta).
 
+Avisos del revisor al fusionar la vuelta 26 de las salas (piden Blender):
+- **Puertas de acero bajas**: `h = 0.93 * H_ARCO - 0.33` deja las hojas a 1,87 m y el dintel por debajo a ~1,82 m en
+  las salas `BAJOS` (cámara, conservación, comedor, distribución, laboratorio): menos que una persona de 1,85 m, y en
+  las salas de K = 1,45 la puerta queda mucho más ancha (~4,4 m) que alta. Poner un mínimo de paso libre
+  (`max(2.1, …)`) o subir solo el marco.
+- `fina` (lo fino junto a la puerta) compara la posición ya ensanchada con el ancho de puerta de la lámina: un grupo que
+  no va en fila de pared y estaba delante de la puerta puede acabar contando como «al lado» y salvarse. Decidirlo con la
+  posición de antes de `holgar`.
+- `topa` mira cajas en planta a cualquier altura y también piezas de la misma puerta que aún no han pasado a `fuera`:
+  una lámpara colgada o una alfombra bastan para que un quiosco o una papelera se quiten en vez de correrse. Contar solo
+  lo que se solapa en altura y llenar `fuera` antes de correr lo fino.
+- Cada puerta hace su pasada y mueve de verdad: lo corrido para una puede caer en el barrido de otra y quitarse después
+  (sale como CORRIDAS, no SIN SITIO). Al probar el hueco nuevo, mirar también los barridos de las otras puertas.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

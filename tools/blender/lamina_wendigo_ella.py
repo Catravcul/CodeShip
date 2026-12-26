@@ -180,11 +180,12 @@ def hacia(v, ref=(0, 0, 1)):
 
 
 class Huesos:
-    """The small bones, sculpted once and copied: a tusk, a straight spike, a little bone with its two heads."""
+    """The small bones, sculpted once and copied: a tusk, a straight spike, a thin quill, a little bone with its two heads."""
 
     def __init__(self, rombo=(0x120b07, 0x4a3828, 0x97805f)):
         self.colmillo = W.talla(W.garra(1, .14), .03, 150, HUESO, f=8, radio=.1)
         self.espina = W.talla(E.barrido([(0, 0, 0), (0, .02, -.5), (0, 0, -1)], [.11, .085, .008]), .03, 110, HUESO, f=8, radio=.1)
+        self.pua = W.talla(E.barrido([(0, 0, 0), (0, .012, -.5), (0, 0, -1)], [.036, .030, .005]), .011, 120, HUESO, f=8, radio=.04)
         self.huesito = W.talla(E.une(.05, E.barrido([(0, 0, 0), (0, 0, -1)], [.07, .05, .07]), E.elipsoide((0, 0, 0), (.12, .09, .09)), E.elipsoide((0, 0, -1), (.12, .09, .09))), .03, 130, HUESO, f=8, radio=.1)
         k = E.Forma(lambda p: (np.abs(p[..., 0]) / .34 + np.abs(p[..., 2]) / .5 + np.abs(p[..., 1]) / .10 - 1) * .09, (-.4, -.15, -.55), (.4, .15, .55))
         self.rombo = W.talla(E.une(.03, k, E.elipsoide((0, -.03, 0), (.11, .08, .16))), .025, 140, rombo, f=8, radio=.1)
@@ -502,7 +503,8 @@ def cadera(P, T, bv, B, r, mas=1.0):
     if mas > 1:                                                        # freed: long quills of bone hang in front
         for t in np.linspace(-.62, .62, 11):
             p, d = en(t, .944, .024)
-            B.pon(P, "espina", p, (0, 0, -1) + d * .12, r.uniform(.12, .30), H, d)
+            q = W.llevar(B.pua, p, hacia((0, 0, -1) + d * .12, d), r.uniform(.12, .30))
+            P.pon(q, sigue(q[0]))
     for t, l, an in ((0, .68, .052), (.07, .56, .034), (-.08, .52, .034), (math.pi, .78, .050), (2.98, .70, .040), (-2.98, .70, .040)):   # the long points, front and back
         c, d = baja(t, l, .030, .030 if abs(t) < 1 else .11)
         q = E.pluma(E.curva(c, 14)[0], d, an, E.rgb(PIEL[0]), E.rgb(PIEL[2]), r)
@@ -598,6 +600,7 @@ HUESO_L = (0x08070a, 0x25262d, 0x70727e)                               # freed, 
 ASTA_L = (0x050506, 0x1f2026, 0x62646f)
 CRANEO_L = (0x09080b, 0x33343d, 0x8b8e9c)                              # the skull, the palest thing on her
 GARRA_L = (0x050506, 0x26262c, 0x74767f)
+MANO_L = 1.42                                                          # how much greater her hands are, freed
 IDL = "wendigo-ella-libre"
 AZUL = 0x9fd0ff                                                        # the light of her spirits
 
@@ -607,7 +610,7 @@ def pintar_libre(x, y, z, over, L_):
     ax = np.abs(x)
     n = R.noise3(np.c_[x.ravel(), y.ravel(), z.ravel() * .4], 30, 4).reshape(x.shape)
     over(ss(-.25, .5, n) * .40, 0x0a090c, 1)
-    over(ss(1.02, 1.12, z) * .7, 0x0c0a0d, 1)                           # (the trunk and arms darker than the thighs)
+    over(np.maximum(ss(1.02, 1.12, z), (ax > .15) * ss(.80, .90, z)) * .7, 0x0c0a0d, 1)   # (the trunk and the arms, down to the hands, darker than the thighs)
     over(((z > 1.50) & (y < -.02)) * 1.0, 0x070608, .85)
     over(ss(.95, .80, z) * (ax > .15), 0x070608, .85)
     over(ss(.14, .02, z), 0x070608, .8)
@@ -785,18 +788,19 @@ def hombreras_libre(P, bv, B, r):
             B.pon(P, "colmillo", o, (math.cos(a) * .9, math.sin(a) * .9, up), l, w, (0, 0, -1), s)
 
 
-def puntas_dedos(P, s):
-    """The four fingertips and the thumb's, on the body of side s."""
+def puntas_dedos(P, s, aparte=.0135):
+    """The four fingertips, from the index back to the little one, and the thumb's, on the body of side s. `aparte`: how far
+    apart two tips are at least (a greater hand, a greater gap)."""
     c = R.coords(P.body)[P.W[f"Hand{LADO[s]}"] > .5]
     libres, puntas = c.copy(), []
     for _ in range(4):
         q = libres[np.argmin(libres[:, 2])]
         puntas.append(q)
-        libres = libres[np.linalg.norm((libres - q)[:, :2], axis=1) > .0135]
+        libres = libres[np.linalg.norm((libres - q)[:, :2], axis=1) > aparte]
         if not len(libres):
             break
     k = c[c[:, 2] > np.quantile(c[:, 2], .35)]
-    return puntas, k[np.argmin(k[:, 1] + .3 * k[:, 2])]
+    return sorted(puntas, key=lambda q: q[1]), k[np.argmin(k[:, 1] + .3 * k[:, 2])]   # (the arm hangs: the fingers are a row from front to back)
 
 
 def brazos_libre(P, bv, B, Z, r):
@@ -823,11 +827,12 @@ def brazos_libre(P, bv, B, Z, r):
         for a, z, l in ((.2, 1.33, .09), (-.5, 1.31, .07), (.9, 1.25, .08), (.3, 1.20, .07)):
             p, d = M.en(a, z, .003)
             B.pon(P, "colmillo", p, d + (0, 0, .5), l, Bz, (0, 0, -1), s)
-        puntas, pulgar = puntas_dedos(P, s)
+        puntas, pulgar = puntas_dedos(P, s, .0135 * MANO_L)
         for j, q in enumerate(puntas + [pulgar]):
             v = np.array((0, -.22, -1.0)) if j < 4 else np.array((-.2 * s, -.8, -.7))
             v /= np.linalg.norm(v)
-            v = v + (s * (.10 * (j - 1.5) if j < 4 else 0), 0, 0)               # (the fingers spread)
+            v = v + (0, .10 * (j - 1.5) if j < 4 else 0, 0)                   # (the fingers spread, front to back)
+            v /= np.linalg.norm(v)
             l = (.215, .245, .225, .180, .130)[j]
             g = E.barrido([q - v * .026, q + v * l * .4 + (0, .008, 0), q + v * l * .8 + (0, .002, 0), q + v * l + (0, -.034, 0)], [.0118, .0100, .0062, .0009])
             P.pon(W.talla(g, .0026, 170, GARRA_L, (0, 0, 1), 60, j, radio=.012), H_)
@@ -851,7 +856,7 @@ def piernas_libre(P, bv, B, Z, r):
         p, d = M.en(-math.pi / 2, .475, .004)
         B.pon(P, "colmillo", p, d + (0, 0, .7), .085, Sh, (0, 0, -1), s)
         p, d = M.en(-math.pi / 2, .520, .006)                              # the plate of bone on the knee
-        B.pon(P, "rombo", p + (0, 0, .055), (0, 0, -1), .115, Sh, d, s)
+        B.pon(P, "rombo", p + (0, 0, .060), (0, 0, -1), .115, Th, d, s)   # (on the thigh, down to the joint: it does not bend with the shin)
         for t, z, l in ((-1.2, .78, .26), (-2.0, .74, .22), (-.5, .62, .14), (-1.6, .80, .20), (-.9, .74, .18), (-2.3, .66, .14)):
             Z.veta(M, t, z, l, r, s, ancho=.0042)
         pie = c[(c[:, 0] * s > .02) & (c[:, 2] < .045) & (c[:, 1] < -.10)]
@@ -872,7 +877,7 @@ def libre():
     for lado in ("Left", "Right"):
         m = Wg[f"Hand{lado}"] > .5
         o = c[m][np.argsort(-c[m][:, 2])[:30]].mean(0)
-        c = c + (c - o) * (.42 * ss(.2, .9, Wg[f"Hand{lado}"]))[:, None]
+        c = c + (c - o) * ((MANO_L - 1) * ss(.2, .9, Wg[f"Hand{lado}"]))[:, None]
     R.put(body, c)
     global HUESO
     HUESO = HUESO_L                                                    # (every piece shared with her human form takes it)

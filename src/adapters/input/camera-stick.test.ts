@@ -21,9 +21,18 @@ describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
     // A camera that follows a finger needs move events; the stick (stick.ts) is the one place that may listen to them,
     // and the 3D maps' finger (map-gestures.ts), the rule's one exception.
     // The drawing sheet of sanctuary 3 follows the finger to trace a glyph (retos-trazos.md), not the camera.
-    const allowed = new Set(["src/adapters/input/stick.ts", "src/ui/map-gestures.ts", "src/ui/trace-view.ts"]);
+    // The war's finger draws the box that chooses people (macrocosmos.md §7): its camera has its stick and its buttons.
+    const allowed = new Set(["src/adapters/input/stick.ts", "src/ui/map-gestures.ts", "src/ui/trace-view.ts", "src/guerra.ts"]);
     const bad = files.filter(({ f, text }) => !allowed.has(f) && /["'](pointermove|touchmove|mousemove)["']/.test(text)).map(({ f }) => f);
     expect(bad).toEqual([]);
+  });
+
+  it("the war's finger chooses people and never moves its camera", () => {
+    const g = files.find(({ f }) => f === "src/guerra.ts")!.text;
+    const mueve = /addEventListener\("pointermove", \(e\) => \{([\s\S]*?)\n  \}\);/.exec(g)?.[1];
+    expect(mueve).toContain("recuadro");
+    expect(mueve).not.toMatch(/\bmira\b|\bcamara\b/);
+    expect(files.find(({ f }) => f === "src/ui/guerra-hud.ts")!.text).toMatch(/new VirtualStick\(/);
   });
 
   it("the exceptions: the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {

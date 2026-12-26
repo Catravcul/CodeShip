@@ -412,6 +412,8 @@ no cambian):
   pequeña como quepa (su mitad con sus bultos y los 2 m del salto) y, si quedara en menos de un tercio, no se pone.
   Mirados los seis saltos en el juego (sabana nueva), de frente y desde fuera: los seis se ven enteros con su poza.
   `CHOQUES 0`. Peso: 6,41 MB el de lejos y 5,13 MB el de cerca.
+  Queda: en la vista principal las piedras del frente, entre los saltos, salen más pequeñas que las de la lámina, que
+  las dibuja grandes y tocándose con el salto en un hueco estrecho; a ese tamaño tapaban el salto en el juego.
 
 ## Salas, vuelta 25 (decimoctava tanda)
 

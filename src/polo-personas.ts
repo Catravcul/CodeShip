@@ -172,12 +172,12 @@ export class PersonasPolo {
     return this.gente.filter((p) => p.g.visible).map((p) => ({ nombre: p.nombre, clase: "persona" as const, x: p.g.position.x, y: p.g.position.y + dy, z: p.g.position.z, objeto: p.g, largoM: 1.7 }));
   }
 
-  /** Each one, the floor they are on or going to and their place in it, in the scene (the Mapa's «Personajes»). */
+  /** Each one, the floor they are on or going to and their place in it (on their way, the one they go to), in the scene (the Mapa's «Personajes»). */
   lista(): { nombre: string; que: string; area: string; x: number; y: number; z: number }[] {
     const dy = this.root.position.y;
     return this.gente.map((p) => {
       const n = this.areas.get(p.at.area)?.label ?? "su edificio";
-      return { nombre: p.nombre, que: p.camino ? `de camino a ${n}` : `en ${n}`, area: p.at.area, x: p.g.position.x, y: p.g.position.y + dy, z: p.g.position.z };
+      return { nombre: p.nombre, que: p.camino ? `de camino a ${n}` : `en ${n}`, area: p.at.area, x: p.at.x, y: p.at.y + dy, z: p.at.z };
     });
   }
 }

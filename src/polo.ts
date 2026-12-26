@@ -440,6 +440,7 @@ export function crearPolo(o: {
         o.say("La morsa, la insignia del polo, junto a la cabeza del dragón", 4);
       } else if (persona) {
         juntoA(persona);
+        if (persona.que.startsWith("de camino")) o.say(`${nombreHumano(persona.nombre)} viene ${persona.que}`, 3);
       } else if (maestro) {
         if (paseo.volando) paseo.aterrizar();
         paseo.y = alt(maestro.x, maestro.z);
@@ -541,7 +542,7 @@ export function crearPolo(o: {
     if (paseo.volando) paseo.aterrizar();
     // (Their feet, or the machine or bed they are on: the floor is a little below.)
     let y = p.y;
-    let en = { x: p.x, z: p.z + 1.5 };
+    let en = { x: p.x, z: p.z };
     busca: for (const d of [2.6, 3.5, 1.8, 1.3])
       for (let i = 0; i < 12; i++) {
         const x = p.x + Math.sin((i * Math.PI) / 6) * d;

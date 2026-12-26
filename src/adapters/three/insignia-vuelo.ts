@@ -45,10 +45,20 @@ export class InsigniaVuelo {
     this.root.add(vientre);
     for (const c of this.cuerpos) c.update();
     // It is seen whole from afar, like its guardian: the scene's haze (its storm is far nearer) does not cover it.
+    // (Its own copies: the blocks' materials are shared with every animal of that colour.)
+    const propios = new Map<THREE.Material, THREE.Material>();
+    const propio = (m: THREE.Material): THREE.Material => {
+      let q = propios.get(m);
+      if (!q) {
+        propios.set(m, (q = m.clone()));
+        (q as THREE.MeshStandardMaterial).fog = false;
+      }
+      return q;
+    };
     if (o.sinNiebla)
       this.root.traverse((n) => {
-        const m = (n as THREE.Mesh).material;
-        for (const q of Array.isArray(m) ? m : m ? [m] : []) (q as THREE.MeshStandardMaterial).fog = false;
+        const k = n as THREE.Mesh;
+        if (k.material) k.material = Array.isArray(k.material) ? k.material.map(propio) : propio(k.material);
       });
   }
 

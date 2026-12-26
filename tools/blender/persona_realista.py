@@ -6195,6 +6195,30 @@ def build_glasses(eyes, P):
     out.append(tube_mesh("puente", [a + Vector((r, 0, 0.005)), (a + b) / 2 + Vector((0, -0.002, 0.009)), b + Vector((-r, 0, 0.005))], wire * 0.9, col, "Head"))
     return out
 
+def luz_cara(body, eyes, P):
+    """The sheet lights the face as one plane. Its normals lean towards those of a plain oval, so that the game's light
+    from above leaves no dark sockets nor hollow cheeks; the shape stays. (The same idea as `luz_suave`, for Lale.)
+      luz     (all over the face, how much more round the eyes)"""
+    base, ojos = P.get("luz", (0.45, 0.35))
+    me = body.data
+    c = np.array([tuple(v.co) for v in me.vertices])
+    n = np.array([tuple(v.normal) for v in me.vertices])
+    L = {k: np.array(v, float) for k, v in FACE[P["base"]].items()}
+    e = np.array([tuple(v.co) for v in eyes[0].data.vertices])
+    ex, _, ez = np.abs((e.min(0) + e.max(0)) / 2)
+    t = (c - (0, -0.020, 1.625)) / np.array([0.080, 0.125, 0.135]) ** 2
+    t /= np.linalg.norm(t, axis=1)[:, None]
+
+    def mancha(x, z, a, b):
+        return np.exp(-((np.abs(c[:, 0]) - x) / a) ** 2 - ((c[:, 2] - z) / b) ** 2)
+    k = base + ojos * np.clip(mancha(ex, ez - 0.012, 0.026, 0.020) + mancha(ex - 0.008, ez + 0.012, 0.022, 0.012), 0, 1)
+    k *= 1 - 0.75 * mancha(0, L["nose_tip"][2], 0.018, 0.020)
+    k *= 1 - 0.60 * mancha(0, L["mouth"][2] - 0.0085, 0.036, 0.013)
+    k *= smoothstep_np(-0.035, -0.075, c[:, 1]) * smoothstep_np(1.535, 1.555, c[:, 2])      # (neither the ears nor the neck)
+    v = n + (t - n) * k[:, None]
+    me.normals_split_custom_set_from_vertices((v / np.linalg.norm(v, axis=1)[:, None]).tolist())
+
+
 def talle(parts, P):
     """The sheet's proportions, given at the end to the dressed person: her skin, clothes, hair and jewels move together.
     Each vertex moves as the trunk, the arm or the head does, by its own skin weights.
@@ -6266,6 +6290,7 @@ def make(pid):
         parts += importlib.import_module("lamina_" + pid).vestir(body, eyes, P, Cuerpo(body, vgroup_weights(body)))
         if P.get("glasses"):
             parts += build_glasses(eyes, P)
+        luz_cara(body, eyes, P)
         talle(parts, P)
         rig = game_rig(parts)
         return body, eyes, rig

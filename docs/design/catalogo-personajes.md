@@ -56,7 +56,7 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
 |---|---|---|---|
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
-| Josedrilo | (ya no) | 5,8 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Josedrilo | (ya no) | 6,2 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
 | Lale | (ya no) | 4,9 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
@@ -554,7 +554,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
-Hechos por código desde las dos láminas de Berón (no están en el repo), en 14 vueltas de comparación vista por vista. La
+Hechos por código desde las dos láminas de Berón (no están en el repo), en 15 vueltas de comparación vista por vista. La
 ropa y el pelo salen de `tools/blender/personas_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
 y las manos, del cuerpo base con los campos de escultura de `persona_realista.py` (fichas en `CARAS`).
 
@@ -574,4 +574,4 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   Cada punto guarda cuánto es manga (`manga`): el brazo solo mueve la manga.
 - **Lección:** el antebrazo del cuerpo base va hacia delante; la manga sigue su eje (`arm_centre`) o la mano no sale del puño.
 - **Peso:** el diezmado va antes de los cortes (los bordes entre colores quedan limpios) y las piezas pequeñas se unen en
-  una (`detalles`): 181.000 triángulos Lale (antes 368.000) y 213.000 Josedrilo.
+  una (`detalles`): 182.000 triángulos Lale (antes 368.000) y 226.000 Josedrilo.

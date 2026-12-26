@@ -207,6 +207,12 @@ def ropa_lale():
 
 def ropa_josedrilo():
     cu = np.clip(weave(1024, 1024, CUERO, 4, 2, .45, 0x5c4b42), 0, 255).astype(np.uint8)
+    g = np.random.default_rng(12)
+    fy, fx = np.fft.fftfreq(1024)[:, None] * 1024, np.fft.fftfreq(1024)[None] * 1024
+    q = np.maximum(np.hypot(fy * .45 + fx * .25, fx * 1.0 - fy * .35), 1)
+    v = np.fft.ifft2(np.fft.fft2(g.normal(size=(1024, 1024))) * q ** -1.7 * (q > 5)).real
+    v = np.exp(-(v / v.std() / .16) ** 2) * np.clip(np.roll(v, 300, 1) / v.std() + .1, 0, 1)   # where the wave crosses zero: thin lines
+    cu = np.clip(cu * (1 - .55 * v[..., None]) + rgb(0x806a5c) * .55 * v[..., None], 0, 255).astype(np.uint8)
     cuero = R.material("cuero", rough=.68, img=R.image("cuero", cu))
     ribete, laton = R.material("cuero-borde", 0x3a2e29, .5), R.material("laton", LATON, .42, .30)
     neg, marron, hilo = R.material("algodon", 0x272424, .92), R.material("sarga", MARRON, .88), R.material("costura", 0x2f201a, .95)
@@ -314,7 +320,7 @@ def pelo_lale():
     for i in range(16):                                            # the parting: straight back
         a = r.uniform(-20, 8)
         add([(a, float(line(a)) + j(2), -.002), (a + j(4), 50, .020), (a + j(8), 68, .034), (180 + j(40), 82, .024), (180 + j(30), 60, .018)], 12, r.uniform(.0120, .0190), .0050, .006, 1.0)
-    for a, bend, drop, w in ((-40, -10, 18, .0070), (-27, -13, 10, .0060), (14, 14, 12, .0060), (28, 15, 14, .0060), (42, 12, 20, .0070), (-50, -8, 22, .0065)):
+    for a, bend, drop, w in ((-40, -12, 24, .0100), (-30, -15, 17, .0090), (-18, -14, 12, .0080), (-8, -12, 9, .0070), (8, 14, 10, .0070), (18, 16, 14, .0085), (30, 15, 18, .0090), (42, 12, 24, .0100), (-50, -8, 26, .0085), (52, 8, 26, .0085)):
         add([(a - bend * .8, 52, .016), (a - bend * .2, 50, .030), (a + bend * .5, 42, .026), (a + bend, 42 - drop, .012), (a + bend * 1.1, 37 - drop, .010)], 12, w * .8, .0030)
     return [R.scalp(line, R.material("pelo-raiz", 0x17151a, .9), .004), R.hair("pelo", L, 0x2a272d, .66, 3, 3.2)]
 
@@ -325,16 +331,18 @@ def pelo_josedrilo():
     line = hairline([(0, 36), (10, 38), (28, 40), (44, 33), (58, 18), (72, 2), (82, -8), (92, -24), (98, -18), (104, -3), (122, -3), (129, -30), (150, -50), (180, -56)])
     j = lambda a: r.uniform(-a, a)
     L = []
-    add = lambda c, m, w, h, wv=.004, tn=1.3: L.append((*S.path(c, m, wv * r.uniform(.5, 1.3), tn, 1.1 * math.sin(math.radians(c[-1][0]) * 3) + r.uniform(-.9, .9)), w, h))
+    # neighbours wave together, one side mirrored on the other
+    onda = lambda th: 1.3 * math.cos(math.radians(th) * 7) + (math.pi if math.sin(math.radians(th)) < 0 else 0)
+    add = lambda c, m, w, h, wv=.004, tn=1.3: L.append((*S.path(c, m, wv * r.uniform(.5, 1.3), tn, onda(c[-1][0]) + r.uniform(-.6, .6)), w, h))
     for i in range(70):                                           # the crown and the back, falling
         a = r.uniform(112, 248)
         e0 = r.uniform(20, 80)
         el = -46 - 32 * r.random()
-        flick = r.random() ** 2.6
+        flick = r.random() ** 1.7
         el = r.uniform(-76, -50) if r.random() < .75 else r.uniform(-50, -24)
         q = j(16)
         f = .003 + .034 * flick * float(ss(-46, -62, el))           # only the long ones flick out
-        add([(a, e0, .008), (a + j(6), e0 * .5, .017), (a + j(8), el * .35, .018), (a + q * .4, el * .75, .014), (a + q, el, .014 + f * .55), (a + q * 1.2, el - 4, .014 + f)], 15, r.uniform(.0200, .0330), .0090, .026, 1.25)
+        add([(a, e0, .008), (a + j(6), e0 * .5, .017), (a + j(8), el * .35, .018), (a + q * .4, el * .75, .014), (a + q, el, .014 + f * .55), (a + q * 1.3, el - 1, .014 + f * 1.15)], 24, r.uniform(.0200, .0330), .0095, .025, 1.9)
     for i in range(104):                                           # from the front hairline, up and back
         th = r.uniform(-62, 62)
         s = 1 if th > 8 else -1                                    # parted a little to his left
@@ -345,21 +353,21 @@ def pelo_josedrilo():
         z3 = 133 + 32 * (1 - a) + j(6)
         z2 = A + (z3 - A) * .45
         el = r.uniform(-76, -50) if r.random() < .75 else r.uniform(-50, -24)
-        flick = r.random() ** 2.6
+        flick = r.random() ** 1.7
         q = j(14)
         f = .003 + .034 * flick * float(ss(-46, -62, el))
-        add([(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 26 - 14 * a, v * .9), (s * (z3 + 5), -16, .014 + .006 * r.random()), (s * (z3 + q * .4), el * .75, .015), (s * (z3 + q), el, .015 + f * .55), (s * (z3 + q * 1.2), el - 4, .014 + f)] if el < -26 else [(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 24 - 14 * a, v * .9), (s * (z3 + 5 + q), el, .013)], 19, r.uniform(.0180, .0310), .0086, .021, 1.4)
+        add([(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 26 - 14 * a, v * .9), (s * (z3 + 5), -16, .014 + .006 * r.random()), (s * (z3 + q * .4), el * .75, .015), (s * (z3 + q), el, .015 + f * .55), (s * (z3 + q * 1.3), el - 1, .014 + f * 1.15)] if el < -26 else [(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 24 - 14 * a, v * .9), (s * (z3 + 5 + q), el, .013)], 28, r.uniform(.0180, .0310), .0090, .022, 2.1)
     for i in range(26):                                            # over the crown, front to back
         a = r.uniform(-34, 34)
         b = 180 + a * .5 + j(26)
         el = r.uniform(-60, 0)
-        add([(a, 62 + j(5), .008), (a * 1.6, 80, .016), (b, 82, .015), (b, 52, .017), (b + j(6), 12, .019), (b + j(12), el, .017 + r.uniform(0, .012))], 18, r.uniform(.0190, .0300), .0080, .020, 1.3)
+        add([(a, 62 + j(5), .008), (a * 1.6, 80, .016), (b, 82, .015), (b, 52, .017), (b + j(6), 12, .019), (b + j(12), el, .017 + r.uniform(0, .012))], 25, r.uniform(.0190, .0300), .0084, .020, 1.9)
     for i in range(40):                                            # over the ears, from the temples back
         s = 1 if i % 2 else -1
         t = r.uniform(62, 91)
         e = float(line(t)) + r.uniform(0, 26)
         el = r.uniform(-72, -30)
-        add([(s * t, e, .004), (s * (t + 12), max(e, 4) + 7, .012), (s * (t + 26), max(e * .8, 6) + 4, .017), (s * 124, 13, .019), (s * 136, -6, .018), (s * (138 + j(6)), el * .7, .017), (s * (133 + j(8)), el - 4, .016 + .032 * r.random() ** 3)], 16, r.uniform(.0150, .0240), .0074, .015, 1.3)
+        add([(s * t, e, .004), (s * (t + 12), max(e, 4) + 7, .012), (s * (t + 26), max(e * .8, 6) + 4, .017), (s * 124, 13, .019), (s * 136, -6, .018), (s * (138 + j(6)), el * .7, .017), (s * (133 + j(8)), el - 4, .016 + .032 * r.random() ** 3)], 23, r.uniform(.0150, .0240), .0078, .017, 1.8)
     for s in (1, -1):
         for k in range(11):                                        # sideburns, combed back over the ear
             t = 70 + 2.5 * k
@@ -368,10 +376,10 @@ def pelo_josedrilo():
         for k in range(10):                                        # locks that fall behind the ear and flick out by the jaw
             t = 129 + 3 * k
             e = -48 - 24 * r.random()
-            add([(s * (t - 14), 34, .012), (s * t, 12, .018), (s * (t + 2), -14, .020), (s * (t - 3), e * .7, .021), (s * (t - 12), e, .030)], 14, r.uniform(.0100, .0160), .0056, .008, 1.4)
+            add([(s * (t - 14), 34, .012), (s * t, 12, .018), (s * (t + 2), -14, .020), (s * (t - 3), e * .7, .021), (s * (t - 12), e, .030)], 20, r.uniform(.0100, .0160), .0056, .008, 1.4)
         add([(s * 26, 44, .004), (s * 38, 48, .020), (s * 52, 36, .022), (s * 60, 14, .016), (s * 60, -8, .013), (s * 64, -18, .016)], 15, .0040, .0026)
         add([(s * 34, 42, .004), (s * 46, 44, .020), (s * 60, 28, .020), (s * 68, 6, .014), (s * 70, -10, .016)], 14, .0048, .0028)
-    return [R.scalp(line, R.material("pelo-raiz", 0x33231b, .9), .004), R.hair("pelo", L, 0x614536, .70, 3, 2.4)]
+    return [R.scalp(line, R.material("pelo-raiz", 0x33231b, .9), .004), R.hair("pelo", L, 0x614536, .70, 3, 3.0)]
 
 
 MENOS = {"cuerpo": .36, "pantalon": .34, "camiseta": .30}

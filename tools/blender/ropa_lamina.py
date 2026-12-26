@@ -847,7 +847,7 @@ def strands(color, seed=2, w=128, h=256):
     base = np.array([(color >> q) & 255 for q in (16, 8, 0)], float)
     x = r.normal(size=w)
     x = 0.55 * x + 0.45 * (np.roll(x, 1) + np.roll(x, -1)) / 1.4
-    k = 1 + 0.30 * np.tile(x, (h, 1))
+    k = 1 + 0.20 * np.tile(x, (h, 1))
     v = np.linspace(1, 0, h)[:, None]                                # the first row is the tip
     k = k * (0.62 + 0.50 * np.sin(math.pi * np.clip(1 - v, 0, 1) ** 0.8)) * (0.74 + 0.30 * np.sin(math.pi * np.linspace(0.04, 0.96, w))[None])
     return image("mechon", np.clip(base * k[..., None], 0, 255).astype(np.uint8))

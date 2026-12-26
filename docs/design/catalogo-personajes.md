@@ -743,9 +743,11 @@ tope. La lámina no está en el repo.
 - **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
   y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
   (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 210.000 triángulos y 5,6 MB.
+- **Peso:** 217.000 triángulos y 5,8 MB.
 - **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
   sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
-- **Pendiente de las vueltas:** el cráneo más anguloso (planos y grietas), hombreras de placas en vez de colmillos,
-  el flequillo de púas alrededor del cuello en lugar de la melena lisa, más harapos en brazos y espinillas, la pose
-  abierta de la lámina.
+- **Vuelta 4:** las hombreras son placas puntiagudas, una sobre otra, hacia arriba y hacia fuera, con pocas espinas
+  finas entre ellas; púas largas bajan alrededor del cuello, detrás de la quijada; el cráneo saca puntas hacia atrás
+  desde el pómulo y la ceja, y una hacia abajo en cada mejilla.
+- **Pendiente de las vueltas:** el cráneo con planos y grietas, más harapos en brazos y espinillas, la melena menos lisa
+  por delante, la pose abierta de la lámina.

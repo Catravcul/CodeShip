@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **La Wendigo liberada, vuelta 4**: hombreras de placas puntiagudas en vez de colmillos, púas largas alrededor del cuello y un cráneo con más aristas.
 - **El Wendigo liberado, otra vuelta contra su lámina**: las astas son la lira que ella dibuja (menores, y el cuerpo crece dentro de sus 3,50 m) y brazos y piernas van cubiertos de filas de placas de hueso.
 - **La Wendigo, otra vuelta contra su lámina en sus dos formas**: en la humana, astas más abiertas y oscuras desde la sien, la marca de la frente en V, la sombra de los ojos más honda y la falda más corta a los lados; liberada, el hueso es ahora hierro viejo y no marfil, las astas se ramifican como un árbol seco, el cráneo abre la quijada y deja las cuencas oscuras, las manos y sus garras son mucho mayores y la falda se abre a los lados.
 - **Los dos Wendigos están en el Polo con sus espíritus**: la Wendigo, de pie en el centro de la ronda del Wendigo, se libera si se lo pides (cráneo de ciervo, astas grandes, costillas de hueso y luz azul); él cambia de forma al volar con el mismo fuego que los jefes de la Sabana. Con ellos van los espíritus de sus láminas: oso polar, ballena, pingüino, foca, reno y morsa; lobo, oso, reno y cuervo (`docs/design/jefes-finales.md`).

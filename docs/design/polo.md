@@ -213,3 +213,20 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
 - **El dragón al bajar a su témpano** sigue su círculo (`haciaPosadero`): en línea recta cruzaba la ventisca y los edificios.
 - **Maestros**: uno por especie (`maestros/data/polo.ts`), puestos por `polo/domain/puestos.ts`.
 - **Jefe final: el Wendigo**, en su ronda por la banquisa.
+
+## La vida del santuario: tareas, duelos y partida (2026-12-26)
+
+Berón: «borra los polos antiguos… sin perder misiones ni lo que usen otros niveles». Lo que solo se jugaba en el glaciar
+está en los mismos edificios-árbol del polo: `src/polo-santuario.ts` (`PoloSantuario`), que mueve la escena por
+`crearPolo().mundo` (`PoloMundo`).
+
+- **Tareas** (＋): Misiones (la iniciación, 15 pasos, y después los poderosos) y Jornada (40 misiones con sus horas). «Ir»
+  lleva en alfombra al piso, o de un salto si el ajuste es teletransporte, y el reto de la misión se abre al llegar.
+- **Retos**: los de cada cosa y cada animal a 1,4 m, representados en su escena (`StepShow`); los de equipo, en la estación
+  de alfombras de su piso, con los humanos del piso en sus papeles (`PersonasPolo.papel`).
+- **Poderosos**: los duelos del santuario 1 con la fauna del polo (`src/polo-poderosos.ts`). Los lobos árticos son invitados
+  (ficción: en Svalbard no hay; `polo/data/lobos-invitados.ts`). Con vínculo, su especie deja de atacarla. A la osa se le
+  deja la foca desde más lejos (30 m más), porque carga antes.
+- **Partida**: nivel 1, con `escenario: "polo-dragon"`. Una partida sin ese campo es del glaciar: se abre con su día, su
+  iniciación, sus vínculos y su grimorio, al borde de la banquisa; lo del cerdo gigante se conserva en la ranura.
+- Pruebas: `santuario-en-arboles.test.ts` (nada sin su sitio ni sin alfombra) y `lobos-invitados.test.ts`.

@@ -5,7 +5,7 @@ import { AQUARIUM_AREA, type S1Layout } from "@modules/sanctuary-one/data/layout
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { PODEROSOS, poderosoDe as retoDe, type Poderoso } from "@modules/sanctuary-one/data/poderosos";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
-import { aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
+import { VINCULO_JUEGO, aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
 import type { Accion } from "@modules/duelo-amistoso/domain/duelo";
 import { DueloGrupo } from "@modules/duelo-amistoso/domain/grupo";
 import { YAW_AGUA, enElAgua, encuadreAgua } from "@modules/duelo-amistoso/domain/encuadre";
@@ -109,7 +109,7 @@ export class PoderososPlay {
     private readonly root: HTMLElement,
     private readonly scene: THREE.Object3D,
     private readonly animals: readonly Animal[],
-    private readonly wild: Wildlife,
+    private readonly wild: Pick<Wildlife, "get">,
     private readonly avatar: Avatar,
     private readonly rig: THREE.Object3D,
     private readonly deps: {
@@ -121,6 +121,8 @@ export class PoderososPlay {
       readonly backToPad: () => void;
       /** Something worth saving happened. */
       readonly mark: () => void;
+      /** How much farther than its size asks she can offer it food, m (one whose mother charges: from a distance). */
+      readonly cuidaDesde?: (especie: string) => number;
       /** It teaches her its spell (the grimorio, T23): its name, if she did not know it. */
       readonly aprender: (quien: string) => string | undefined;
       /** T31: her grimorio on the duel's pad; each spell's duel effect goes to `aplicar`. */
@@ -164,7 +166,7 @@ export class PoderososPlay {
       if (!now || !juega(now)) continue;
       const L = largo(a.it, now.scale);
       const d = Math.hypot(now.x - b.x, now.z - b.z);
-      if (d > L * 0.5 + 6 || Math.abs(now.y - b.y) > 4 + L * 0.3) continue;
+      if (d > L * 0.5 + 6 + (this.vinculo(p.id) < VINCULO_JUEGO && !this.superados.has(p.id) ? (this.deps.cuidaDesde?.(p.especie) ?? 0) : 0) || Math.abs(now.y - b.y) > 4 + L * 0.3) continue;
       if (!best || d < best.d) best = { p, a, now, d };
     }
     return best;

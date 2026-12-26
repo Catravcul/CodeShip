@@ -233,7 +233,9 @@ function jugar(level: Level, choice: StartChoice): void {
   // The escenario chosen on the world map (Berón 2026-12-16 21:07), each loaded on its own; with none, the level's own
   // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
   const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
-  const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
+  // Sanctuary 1's kept game says which escenario its place is in (saves/domain/terrestre-state.ts `escenario`).
+  const suyo = choice.kind === "continuar" && isRecord(choice.slot.state) && typeof choice.slot.state.escenario === "string" ? escenario(choice.slot.state.escenario) : undefined;
+  const e = choice.escenario ?? suyo ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
   // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
   // starts at its own start (the campus), not at the Mapa's arrival.
   if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });

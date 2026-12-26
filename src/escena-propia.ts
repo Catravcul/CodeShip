@@ -25,6 +25,8 @@ export interface AlAlcance {
   /** The button's one word («Combate», «Puerta»). */
   readonly word?: string;
   readonly puerta?: boolean;
+  /** Its own picture (without it, a challenge's or the door's). */
+  readonly icon?: string;
   run(): void;
 }
 

@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import type { SerEnEscena } from "./grimorio-jugadora";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
-import { STEP_SECONDS, gesture } from "./adapters/three/interior/step-show";
+import { STEP_SECONDS, gesture, motion } from "./adapters/three/interior/step-show";
+import { STAR_POSE } from "./adapters/three/sim-tank";
 import { STATIONS } from "@modules/sanctuary-one/data/estaciones";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
@@ -44,6 +45,16 @@ interface Persona {
   zancada: number;
   espera: number;
   vestida?: boolean;
+  papel?: Papel;
+}
+
+/** Someone's part in a team challenge (or beside her): their place, in the scene, and the motion they repeat there. */
+export interface Papel {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly motion: string;
 }
 
 /** The steps a person is seen doing at a thing (its first challenge's), by model; on a machine, only its exercise. */
@@ -70,6 +81,8 @@ export class PersonasPolo {
   private reloj = 0;
   private dia = 0;
   private readonly ojo = new THREE.Vector3();
+  /** Where she acts a challenge out (in the scene): whoever works on that very spot steps out of the shot. */
+  escena: { readonly x: number; readonly y: number; readonly z: number } | undefined;
 
   /** `L`: the trees as sanctuary 1 builds them; `subeM`: how much higher they stand here. */
   constructor(
@@ -116,7 +129,19 @@ export class PersonasPolo {
     const ojo = this.ojo.copy(cam).sub(this.root.position);
     const act = activityAt(hora);
     let calculado = false;
+    const dy = this.root.position.y;
+    const e = this.escena;
     this.gente.forEach((p, i) => {
+      if (p.papel) {
+        // Playing their part: at their place, the part's motion over and over (as in sanctuary 1's team challenges).
+        p.alfombra.visible = false;
+        p.g.visible = true;
+        p.g.position.set(p.papel.x, p.papel.y - dy, p.papel.z);
+        p.g.rotation.y = p.papel.yaw;
+        p.f.poseAngles(p.papel.motion === "estrella" ? STAR_POSE : motion(p.papel.motion, this.reloj + i));
+        p.f.update(dt, 10);
+        return;
+      }
       if (act !== p.act || !p.vestida) {
         if (act !== p.act) p.espera = hash01(i + 1, Math.floor(hora * 10) + 7) * SALIDA_S;
         p.act = act;
@@ -161,9 +186,30 @@ export class PersonasPolo {
           p.f.poseAngles(gesture(actos[Math.floor(k) % actos.length]!, Math.min(1, (k % 1) * (ciclo / STEP_SECONDS)), this.reloj, false));
         }
       }
-      p.g.visible = ve;
+      const estorba = !!e && Math.hypot(p.g.position.x - e.x, p.g.position.z - e.z) < 1.3 && Math.abs(p.g.position.y + dy - e.y) < 1.5;
+      p.g.visible = ve && !estorba;
       if (ve) p.f.update(dt);
     });
+  }
+
+  /** Someone takes a part (undefined: back to their day, from where the part left them). */
+  papel(nombre: string, papel: Papel | undefined): void {
+    const p = this.gente.find((q) => q.nombre === nombre);
+    if (!p || (!papel && !p.papel)) return;
+    p.papel = papel;
+    if (!papel) this.poner(p);
+  }
+
+  /** Who would join a team challenge on a floor: first those who work or train there, then whoever is nearest. */
+  equipo(area: string, x: number, z: number): string[] {
+    const suyo = (p: Persona) => Number(p.plan.tareas.area === area || p.plan.entrenamiento.area === area);
+    return [...this.gente].sort((a, b) => suyo(b) - suyo(a) || Math.hypot(a.g.position.x - x, a.g.position.z - z) - Math.hypot(b.g.position.x - x, b.g.position.z - z)).map((p) => p.nombre);
+  }
+
+  /** Those round a point of the scene, within `r` m (and 6 m of its height), with no part of their own. */
+  alrededor(q: { readonly x: number; readonly y: number; readonly z: number }, r: number): string[] {
+    const dy = this.root.position.y;
+    return this.gente.filter((p) => !p.papel && Math.abs(p.g.position.y + dy - q.y) < 6 && Math.hypot(p.g.position.x - q.x, p.g.position.z - q.z) < r).map((p) => p.nombre);
   }
 
   /** Those drawn now (the spells that reveal). */

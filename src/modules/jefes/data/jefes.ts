@@ -7,6 +7,9 @@ import type { FormaJefe } from "../domain/forma";
  */
 export type SexoJefe = "hombre" | "mujer";
 
+/** How they stand once freed (POSES of figure.ts): upright with the arms open, or stooping forward. */
+export type PoseLiberada = "imponente" | "acechante";
+
 export interface JefeFinal {
   readonly id: string;
   readonly nombre: string;
@@ -19,6 +22,7 @@ export interface JefeFinal {
   /** Their light: the lines and the inside. */
   /** Who wears each form (personFigure's names), where both are people on the game's skeleton. */
   readonly figuras?: Readonly<Record<FormaJefe, string>>;
+  readonly poseLiberada?: PoseLiberada;
   readonly luz: { readonly borde: number; readonly dentro: number };
   readonly fuente: string;
 }
@@ -61,7 +65,7 @@ export const JEFES: readonly JefeFinal[] = [
   },
   // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)
   { ...JEFE_SABANA, id: "sabana-mujer", nombre: "Sabana, la jefa final", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" } },
-  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "Sabana, el jefe final", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" } },
+  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "Sabana, el jefe final", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" }, poseLiberada: "acechante" },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

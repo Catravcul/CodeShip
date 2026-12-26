@@ -29,7 +29,7 @@ from lamina_wendigo import garra, llevar, medallon, oso, talla, tira
 HUESO, TENDON = (0x08070a, 0x34312f, 0x979087), E.TENDON                 # his bone is old and grey, as his sheet paints it (measured on it)
 CRANEO = (0x0e0c0b, 0x57524d, 0xc2baac)                                # the skull, the palest of it
 VIEJO = (0x070608, 0x29272a, 0x777169)                                 # bone gone darker, for what lies under
-GARRA = (0x050505, 0x211f21, 0x6f6961)                                 # the claws: dark, as his sheet's
+GARRA = (0x040404, 0x18171a, 0x504c48)                                 # the claws: dark, as his sheet's
 ESCAMA = (0x040405, 0x1e1d21, 0x77726b)                                # the small plates over the limbs: nearly black, grey only at their ridges
 TELA = (0x040406, 0x101016)
 AZUL = np.array((.30, .62, 1.0))
@@ -348,7 +348,7 @@ def espejo_x():
 
 
 ENCORVA = .85                                                          # how far its trunk bends forward (the game's)
-COLA = (.45, 18, 7, .02, .18)                                                 # the tail (the game's): its root's turn, how many vertebrae of 0,2, how many go straight, their turn, the curl's
+COLA = (1.0, 18, 10, -.05, .30)                                        # the tail (the game's): its root's turn, how many vertebrae of 0,2, how many arch down, their turn, the curl's
 
 
 def de_pie(paso=0.0):

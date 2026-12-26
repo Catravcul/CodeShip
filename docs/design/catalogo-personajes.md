@@ -689,8 +689,11 @@ está en el repo.
   sobre el cráneo y abren como sus hombros (antes eran un cuarto de él, y el cuerpo quedaba pequeño dentro de los 3,50 m).
 - **Brazos y piernas** llevan filas de placas de hueso, una fila sobre la siguiente, por fuera, delante y
   detrás (`escamas`); por dentro se ve el tendón negro.
-- **La cola** baja casi a plomo detrás de las patas, corre cerca del suelo y riza la punta hacia arriba, como en su
-  vista de perfil (`COLA` en `wendigo.ts`, la misma en el script; con su vaivén no baja de 0,15 sobre el suelo).
+- **La cola** sale hacia atrás, se arquea hasta correr cerca del suelo y riza la punta hacia arriba, como en su
+  vista de perfil (`COLA` en `wendigo.ts`, la misma en el script). Sus números salen de las cuentas de la zancada: con
+  el vaivén de la cola queda a 0,15 o más de la espinilla que va atrás y a 0,3 del suelo; colgando a plomo detrás de las
+  patas, como la dibuja la lámina, las atravesaba. Arrodillado (santuario 1), la raíz sube (`arrodillado`) porque el
+  cuerpo baja.
 - **Vuelta 7:** es más negro que hueso, como lo pinta la lámina: el hueso es gris (medido sobre ella) en vez de pardo,
   las placas de los miembros (`ESCAMA`) y las manos son casi negras con la arista gris, y las garras (`GARRA`), oscuras,
   más gruesas y curvas. Los miembros son más finos, con menos placas y más largas, y las hombreras acaban en punta.

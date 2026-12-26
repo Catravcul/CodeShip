@@ -189,8 +189,9 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     ...(e.seres ? { seres: () => [...e.seres!(), ...(santuario?.seres() ?? [])] } : {}),
     // The echo's floor: the ground (or the water) under each point; in the pole, the tree-buildings' walls too.
     ecoSuelo: (x, z) => {
-      const y = Math.max(P.terreno.suelo(x, z) ?? -Infinity, P.terreno.agua?.(x, z) ?? -Infinity);
-      return Number.isFinite(y) ? y : undefined;
+      // (No floor where a wall stands: the walls echo on their own.)
+      const y = P.terreno.suelo(x, z);
+      return y === undefined ? undefined : Math.max(y, P.terreno.agua?.(x, z) ?? -Infinity);
     },
     ...(escenaPolo ? { ecoFormas: (o, alcance) => cajasDeEco(escenaPolo.mundo.solidos, o, alcance), rumbo: () => santuario?.destino() } : {}),
     cuerpo: domenica,

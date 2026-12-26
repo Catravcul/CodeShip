@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * stick while it does (`sigue` on its walker: adapters/input/walker.ts → stick.ts). A scene with «Personajes» that does
  * not, or a follower that forgets the stick, fails here.
  */
-const SIGUEN = ["src/sanctuary-one.ts", "src/aerial-sanctuary.ts", "src/santuario-sol.ts", "src/fondo-hadal.ts", "src/s1-segunda-area.ts"];
+const SIGUEN = ["src/aerial-sanctuary.ts", "src/santuario-sol.ts", "src/fondo-hadal.ts", "src/s1-segunda-area.ts"];
 const leer = (f: string): string => readFileSync(f, "utf8") as string;
 
 describe("O16: seguir a quien se va a ver desde el Mapa, en todas las escenas", () => {

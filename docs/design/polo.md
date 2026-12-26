@@ -1,7 +1,7 @@
 # El polo del santuario 1 (estrecho de Hinlopen)
 
 Berón 2026-12-17: «crea un nuevo escenario solo del polo en base a las imágenes que te pase, sin reutilizar el glacial
-actual, que sea al detalle y realista». Escenario `polo` (nivel terrestre, carga `s1-polo`), aparte del glaciar: no usa
+actual, que sea al detalle y realista». Escenario `polo-dragon` (nivel terrestre, carga `s1-polo-dragon`; el `polo` sin dragón, retirado el 2026-12-26), aparte del glaciar: no usa
 nada de su escena. Se abre desde el mapa del mundo o desde el Mapa de la selva y el ring.
 
 ## El sitio
@@ -186,7 +186,7 @@ Berón: «Copia el polo y agrégale el dragón de hielo (que se haga idéntico a
 tienen la base en el agua, entonces debes buscar o crear espacios… cubrir con cristal dejando una puerta para que las
 alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-hielo.jpg](referencias/dragon-hielo.jpg).
 
-- Escenario `polo-dragon` (carga `s1-polo-dragon`): el mismo `src/polo.ts` con `dragon: true`; el polo de antes no cambia.
+- Escenario `polo-dragon` (carga `s1-polo-dragon`): `src/polo.ts`. (Nació como copia del `polo` sin dragón, retirado el 2026-12-26: no tenía nada que no esté aquí.)
 - Edificios-árbol: los cinco árboles del santuario 1 (`buildTowers`) en aguas libres del estrecho
   (`polo/data/arboles-polo.ts`, con el porqué de cada sitio); `abrirClaros` (domain/hielo.ts) quita los témpanos de su
   base + 12 m. `TerrenoArboles` suma sus pisos, paredes y agua de tronco al terreno del polo.
@@ -203,3 +203,30 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
   garganta y el pecho. En su descanso baja a sentarse en su témpano (`POSADERO_DRAGON_HIELO`, al sur, fuera de la
   ventisca, mirando al polo) en la pose de la foto (`posePosadoDragonHielo`); `DragonVista` admite `posar` para
   cualquier volador (`pesoPosado`, aerial-sanctuary/domain/dragon.ts).
+
+## Humanos, insignia y maestros (2026-12-26)
+
+- **Humanos** (`src/polo-personas.ts`): los 33 del 1 con su jornada de siempre (`sanctuary-one/data/jornada.ts`) en estos
+  edificios-árbol; van en alfombra por las puertas del cristal. Se dibujan a menos de 160 m de la cámara. En el Mapa, uno a uno.
+- **Insignia: la morsa** (*propuesta nuestra*; `polo/application/personajes.ts`): cazada por su marfil, su grasa y su piel.
+  A la escala de los emblemas (×776: 2,3 km), por fuera y junto a la cabeza del dragón. Su esfera: `ESFERA_MORSA`.
+- **El dragón al bajar a su témpano** sigue su círculo (`haciaPosadero`): en línea recta cruzaba la ventisca y los edificios.
+- **Maestros**: uno por especie (`maestros/data/polo.ts`), puestos por `polo/domain/puestos.ts`.
+- **Jefe final: el Wendigo**, en su ronda por la banquisa.
+
+## La vida del santuario: tareas, duelos y partida (2026-12-26)
+
+Berón: «borra los polos antiguos… sin perder misiones ni lo que usen otros niveles». Lo que solo se jugaba en el glaciar
+está en los mismos edificios-árbol del polo: `src/polo-santuario.ts` (`PoloSantuario`), que mueve la escena por
+`crearPolo().mundo` (`PoloMundo`).
+
+- **Tareas** (＋): Misiones (la iniciación, 15 pasos, y después los poderosos) y Jornada (40 misiones con sus horas). «Ir»
+  lleva en alfombra al piso, o de un salto si el ajuste es teletransporte, y el reto de la misión se abre al llegar.
+- **Retos**: los de cada cosa y cada animal a 1,4 m, representados en su escena (`StepShow`); los de equipo, en la estación
+  de alfombras de su piso, con los humanos del piso en sus papeles (`PersonasPolo.papel`).
+- **Poderosos**: los duelos del santuario 1 con la fauna del polo (`src/polo-poderosos.ts`). Los lobos árticos son invitados
+  (ficción: en Svalbard no hay; `polo/data/lobos-invitados.ts`). Con vínculo, su especie deja de atacarla. A la osa se le
+  deja la foca desde más lejos (30 m más), porque carga antes.
+- **Partida**: nivel 1, con `escenario: "polo-dragon"`. Una partida sin ese campo es del glaciar: se abre con su día, su
+  iniciación, sus vínculos y su grimorio, al borde de la banquisa; lo del cerdo gigante se conserva en la ranura.
+- Pruebas: `santuario-en-arboles.test.ts` (nada sin su sitio ni sin alfombra) y `lobos-invitados.test.ts`.

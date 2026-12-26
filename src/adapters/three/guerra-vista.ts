@@ -1,0 +1,346 @@
+import * as THREE from "three";
+import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { radioDe, solaresDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { CampoGuerra } from "./guerra-campo";
+import { POSES_GENTE, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+
+/**
+ * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
+ * for all the buildings of a kind, one for all the people of a kind in a pose. It decides nothing.
+ */
+export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
+  constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b,
+  estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0x9a6b3f, piloto: 0x3f7fd0, simbiosis: 0x3fc7d6,
+};
+export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
+  principal: "🏛️", residencias: "🏠", campos: "🌾", invernadero: "☀️", taller: "⚙️", depuradora: "💧", acogida: "🐾", escuela: "🎓",
+  vivero: "🥚", nucleo: "🐉", salon: "📖", biblioteca: "🔬", hospital: "➕", gimnasio: "💪", yoga: "🧘",
+};
+
+/** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
+const CAP_GENTE = 480;
+const CAP_DESTELLOS = 320;
+const VUELO_S = 0.32;
+const ABSORBE_S = 2.4;
+const GUARDIAN_ALTO = 13;
+
+interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; t: number }
+interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
+
+const _m = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+const _s = new THREE.Vector3();
+const _c = new THREE.Color();
+const Y = new THREE.Vector3(0, 1, 0);
+
+/** An instanced mesh filled anew each frame. */
+class Tanda {
+  readonly mesh: THREE.InstancedMesh;
+  n = 0;
+  constructor(g: THREE.BufferGeometry, m: THREE.Material, readonly cap: number, color = false) {
+    this.mesh = new THREE.InstancedMesh(g, m, cap);
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+    if (color) this.mesh.setColorAt(0, _c.set(0xffffff));
+  }
+  pon(x: number, y: number, z: number, yaw: number, sx: number, sy = sx, sz = sx, color?: THREE.Color): void {
+    if (this.n >= this.cap) return;
+    this.mesh.setMatrixAt(this.n, _m.compose(_v.set(x, y, z), _q.setFromAxisAngle(Y, yaw), _s.set(sx, sy, sz)));
+    if (color) this.mesh.setColorAt(this.n, color);
+    this.n++;
+  }
+  acaba(): void {
+    this.mesh.count = this.n;
+    this.mesh.visible = this.n > 0;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.n = 0;
+  }
+}
+
+export class GuerraVista {
+  readonly escena = new THREE.Scene();
+  readonly campo: CampoGuerra;
+  /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
+  readonly listo: Promise<void>;
+  /** The plots to choose from while one builds (side's plots; empty: none shown). */
+  solares: readonly number[] = [];
+  private readonly mat = materialGuerra();
+  private readonly geo = new Map<string, THREE.BufferGeometry>();
+  private readonly edificios = new Map<string, Tanda>();
+  private readonly obras = new Map<string, Tanda>();
+  private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
+  private readonly gente = new Map<string, Tanda>();
+  private readonly criaturas = new Map<string, Tanda>();
+  private readonly discos: Tanda;
+  private readonly elegidos: Tanda;
+  private readonly barras: Tanda;
+  private readonly bolas: Tanda;
+  private readonly ondas: Tanda;
+  private readonly sitios: Tanda;
+  private readonly emblemas = new Map<number, THREE.Sprite>();
+  private readonly texturas = new Map<string, THREE.Texture>();
+  private destellos: Destello[] = [];
+  private agujeros: Agujero[] = [];
+  private readonly negro = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0x05030a }));
+  private readonly negros: THREE.Mesh[] = [];
+  private readonly colores: THREE.Color[];
+  private marca: { x: number; z: number; ataque: boolean; t: number } | undefined;
+  private readonly marcaMesh: THREE.Mesh;
+  private t = 0;
+
+  constructor(
+    private readonly p: Partida,
+    colores: readonly string[],
+  ) {
+    this.colores = colores.map((c) => new THREE.Color(c));
+    this.campo = new CampoGuerra(p.bandos, p.radio);
+    this.escena.add(this.campo.root);
+    this.escena.background = this.campo.niebla;
+    this.escena.fog = new THREE.Fog(this.campo.niebla, 220, 620);
+    this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
+    const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
+    sol.position.set(-60, 120, 50);
+    this.escena.add(sol);
+
+    const plano = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o });
+    const disco = new THREE.RingGeometry(0.62, 1, 22).rotateX(-Math.PI / 2);
+    this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), 1400, true));
+    this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), 300));
+    this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
+    this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
+    this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
+    this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55 }), 24));
+    this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
+    this.marcaMesh.visible = false;
+    this.escena.add(this.marcaMesh);
+
+    for (const pose of POSES_GENTE) {
+      const g = gente(pose);
+      this.gente.set(`${pose}-cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
+      this.gente.set(`${pose}-ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
+      this.gente.set(`${pose}-gorro`, this.nueva(new Tanda(g.gorro, this.mat, CAP_GENTE, true)));
+    }
+    // The models that exist, meanwhile, one made here; each side's people of more power.
+    const pedidos: Promise<unknown>[] = [];
+    for (const s of new Set(p.bandos.map((b) => b.santuario))) {
+      const sg = santuarioGuerra(s)!;
+      for (const e of EDIFICIOS) {
+        const k = `${s}|${e.id}`;
+        const r = radioDe(e.id);
+        this.geo.set(k, encaja(edificioHecho(e.id, s), { ancho: r * 1.96 }));
+        const id = sg.modelos[e.id];
+        if (id) pedidos.push(ligero(id).then((g) => this.cambia(k, encaja(g, { ancho: r * 2.05, alto: r * 1.75 })), (err: unknown) => console.warn("guerra:", id, err)));
+      }
+      sg.maestros.forEach((m) => this.criaturas.set(`2|${m}`, this.nueva(new Tanda(maestro(m), this.mat, 120))));
+      this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
+      const grande = (n: 4 | 5, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
+        pedidos.push(ligero(id).then((g) => void this.criaturas.set(`${n}|${s}`, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
+      grande(4, sg.guardian.modelo, { ancho: 26 }, false);
+      if (sg.jefe) grande(5, sg.jefe.modelo, { alto: 9 }, true);
+    }
+    this.listo = Promise.all(pedidos).then(() => undefined);
+  }
+
+  private nueva(t: Tanda): Tanda {
+    this.escena.add(t.mesh);
+    return t;
+  }
+
+  private cambia(k: string, g: THREE.BufferGeometry): void {
+    this.geo.get(k)?.dispose();
+    this.geo.set(k, g);
+    for (const m of [this.edificios, this.obras]) {
+      const t = m.get(k);
+      if (t) t.mesh.geometry = g;
+    }
+  }
+
+  private tanda(m: Map<string, Tanda>, k: string, mat: THREE.Material): Tanda {
+    let t = m.get(k);
+    if (!t) m.set(k, (t = this.nueva(new Tanda(this.geo.get(k)!, mat, 48))));
+    return t;
+  }
+
+  /** A mark on the ground where the troop was sent (red, with a cross's shape in its turning: at a rival). */
+  senala(x: number, z: number, ataque: boolean): void {
+    this.marca = { x, z, ataque, t: 0 };
+  }
+
+  /** What just happened, as light: spells flying, buildings into their black hole. */
+  sucede(ss: readonly Suceso[]): void {
+    for (const s of ss) {
+      if (s.tipo === "hechizo") {
+        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
+      } else if (s.tipo === "absorbido") {
+        const b = this.p.bandos[s.bando]!;
+        const geo = this.geo.get(`${b.santuario}|${s.edificio}`);
+        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+        const malla = geo && new THREE.InstancedMesh(geo, mat, 1);
+        if (malla) (malla.frustumCulled = false), this.escena.add(malla);
+        this.agujeros.push({ x: s.x, z: s.z, r: radioDe(s.edificio), malla, geo, t: 0 });
+      } else if (s.tipo === "rendido" || s.tipo === "vuelve" || s.tipo === "llega") {
+        this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
+      }
+    }
+  }
+
+  private emblema(e: EdificioGuerra): THREE.Sprite {
+    const k = `${e.tipo}|${e.bando}`;
+    let tex = this.texturas.get(k);
+    if (!tex) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 96;
+      const g = c.getContext("2d")!;
+      g.beginPath();
+      g.arc(48, 48, 43, 0, 7);
+      g.fillStyle = "#fffaf0";
+      g.fill();
+      g.lineWidth = 9;
+      g.strokeStyle = `#${this.colores[e.bando]!.getHexString()}`;
+      g.stroke();
+      g.font = "46px system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#1c241f";
+      g.fillText(ICONO_EDIFICIO[e.tipo] ?? "•", 48, 52);
+      tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.texturas.set(k, tex);
+    }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false }));
+    s.renderOrder = 5;
+    s.scale.setScalar(e.tipo === "principal" ? 9 : 6);
+    this.escena.add(s);
+    return s;
+  }
+
+  /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
+  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number): void {
+    this.t += dt;
+    this.campo.frame(this.t);
+    const { p } = this;
+    const vistos = new Set<number>();
+    for (const e of p.edificios) {
+      vistos.add(e.id);
+      const b = p.bandos[e.bando]!;
+      const k = `${b.santuario}|${e.tipo}`;
+      const r = radioDe(e.tipo);
+      const yaw = Math.atan2(-b.x, -b.z);
+      if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, 0, e.z, yaw, 1);
+      const sube = e.obra < 1 ? 0.05 + 0.95 * e.obra : b.fuera ? 0.6 : 1;
+      this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, 1, sube, 1);
+      this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
+      if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
+      const alto = r * 1.75 * Math.max(0.4, sube) + 5;
+      let s = this.emblemas.get(e.id);
+      if (!s) this.emblemas.set(e.id, (s = this.emblema(e)));
+      s.position.set(e.x, alto, e.z);
+      s.material.opacity = b.fuera ? 0.25 : 1;
+      const queda = e.obra < 1 ? e.obra : e.solidez / edificio(e.tipo)!.solidez;
+      if (queda < 0.999 && !b.fuera) this.barra(e.x, alto - (e.tipo === "principal" ? 6 : 4.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
+    }
+    for (const [id, s] of this.emblemas) if (!vistos.has(id)) {
+      s.removeFromParent();
+      s.material.dispose();
+      this.emblemas.delete(id);
+    }
+    for (const u of p.unidades) if (u.descansa === 0) this.alguien(u, elegidas.has(u.id));
+    if (this.solares.length) {
+      const todos = solaresDe(p.bandos[0]!);
+      const late = 1 + 0.06 * Math.sin(this.t * 5);
+      for (const i of this.solares) this.sitios.pon(todos[i]!.x, 0.25, todos[i]!.z, 0, 7.5 * late);
+    }
+    this.luces(dt);
+    for (const m of [this.edificios, this.obras, this.gente, this.criaturas]) for (const t of m.values()) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios]) t.acaba();
+  }
+
+  private barra(x: number, y: number, z: number, ancho: number, k: number, color?: number): void {
+    // The whole, dark, and in front what is left (green, amber, red; its length says it too).
+    this.barras.pon(x, y, z, 0, ancho, 1, 0.8, _c.set(0x1b1f1d));
+    this.barras.pon(x - (ancho * (1 - k)) / 2, y, z + 0.12, 0, ancho * k, 0.8, 1, _c.set(color ?? (k > 0.6 ? 0x6ee06a : k > 0.3 ? 0xffc23a : 0xff5a46)));
+  }
+
+  private alguien(u: UnidadGuerra, elegida: boolean): void {
+    const c = this.colores[u.bando]!;
+    const s = this.p.bandos[u.bando]!.santuario;
+    const r = [0, 1.1, 1.7, 3.4, 6, 3.6][u.nivel]!;
+    this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
+    if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
+    const lanza = u.proximo - this.p.tiempo > 0.75;
+    const ritmo = this.t * 9 + u.id;
+    let alto = 4.6;
+    if (u.nivel === 1) {
+      const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
+      const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
+      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
+      this.gente.get(`${pose}-ropa`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, c);
+      this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
+    } else {
+      const ms = santuarioGuerra(s)!.maestros;
+      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : `${u.nivel}|${s}`);
+      const vuela = u.nivel === 4;
+      const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
+      const k = lanza ? 1.1 : 1;
+      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11][u.nivel]!;
+    }
+    const lleno = nivel(u.nivel).energia;
+    if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
+  }
+
+  private luces(dt: number): void {
+    for (const h of this.destellos) {
+      h.t += dt;
+      const k = Math.min(1, h.t / VUELO_S);
+      if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
+      if (h.cuerpo || k > 0.7) {
+        const e = h.cuerpo ? k : (k - 0.7) / 0.3;
+        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.r * (1 + e * 2.2), 1, undefined, h.color);
+      }
+    }
+    this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
+    // A building at zero gives off light, and a black hole takes it.
+    this.agujeros.forEach((a, i) => {
+      a.t += dt;
+      const k = Math.min(1, a.t / ABSORBE_S);
+      const hoyo = (this.negros[i] ??= this.escena.add(this.negro.clone()).children.at(-1) as THREE.Mesh);
+      hoyo.visible = true;
+      hoyo.position.set(a.x, a.r * 0.8, a.z);
+      hoyo.scale.setScalar(Math.max(0.01, a.r * 0.45 * Math.sin(Math.min(1, k * 1.05) * Math.PI)));
+      const e = Math.max(0.001, 1 - k * k);
+      a.malla?.setMatrixAt(0, _m.compose(_v.set(a.x, a.r * 0.8 * (1 - e), a.z), _q.setFromAxisAngle(Y, k * k * 9), _s.set(e, e, e)));
+      if (a.malla) (a.malla.instanceMatrix.needsUpdate = true), (a.malla.material as THREE.MeshBasicMaterial).color.setScalar(1 + 1.6 * Math.sin(k * Math.PI));
+      this.ondas.pon(a.x, 1 + k * 6, a.z, 0, a.r * (1.6 - k), 1, undefined, _c.set(0xfff2c0));
+    });
+    for (const a of this.agujeros) if (a.t >= ABSORBE_S && a.malla) {
+      a.malla.removeFromParent();
+      (a.malla.material as THREE.Material).dispose();
+      a.malla.dispose();
+    }
+    this.agujeros = this.agujeros.filter((a) => a.t < ABSORBE_S);
+    for (let i = this.agujeros.length; i < this.negros.length; i++) this.negros[i]!.visible = false;
+    if (this.marca) {
+      this.marca.t += dt;
+      const k = this.marca.t / 0.7;
+      this.marcaMesh.visible = k < 1;
+      this.marcaMesh.position.set(this.marca.x, 0.4, this.marca.z);
+      this.marcaMesh.scale.setScalar(1.6 - k);
+      (this.marcaMesh.material as THREE.MeshBasicMaterial).color.set(this.marca.ataque ? 0xff4a3a : 0xffffff);
+    }
+  }
+
+  /** What is under a point of the ground: a unit, a building, or nobody. */
+  bajo(x: number, z: number): UnidadGuerra | EdificioGuerra | undefined {
+    let mejor: UnidadGuerra | undefined;
+    let dm = 9;
+    for (const u of this.p.unidades) {
+      const d = u.descansa === 0 ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3][u.nivel]! : 99;
+      if (d < 2.4 && d < dm) (dm = d), (mejor = u);
+    }
+    return mejor ?? this.p.edificios.find((e) => this.p.enPie(e) && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);
+  }
+}

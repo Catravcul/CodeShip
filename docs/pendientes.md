@@ -9,7 +9,7 @@
 - [x] Portada con Simulación, Historia, Guerras y catálogos; santuarios con carrusel de elementos; foco compartido en el mapa mundi y en la fauna de la sabana; partidas en Historia
 - [ ] Perfiles, copia en Drive u OneDrive e importar o exportar partidas (de la plantilla `tools/civilizacion`): no hechos
 - [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
-- [ ] La vista de la guerra (macrocosmos, fase 2): «Crear sala» de Guerras sigue con candado
+- [x] La vista de la guerra (macrocosmos): «Crear sala» de Guerras empieza una guerra con la Sabana y el Polo
 - [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
@@ -49,8 +49,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 | 1 · hielo (`santuario`) | — | el piteraq | — (el cerdo se guarda para otro santuario) | el Wendigo | — (los de granja se guardan) |
 | 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | — | 17 de 17 |
 | 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
-| 1 · polo (`polo`) | — | la ventisca | — | el Wendigo | 0 de 10 |
-| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | — | ¿? | 0 de 10 |
+| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |
 | 3 · reino | el dragón | viento de la membrana | abeja | — | sin lista de especies |
@@ -59,13 +58,20 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS1. Un jefe final por santuario, diseñado con Berón (el Wendigo es el modelo).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
-- [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín, *propuesta nuestra*).
-- [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana), y la lista de especies del 2 y el 3 en la ley.
-- [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
+- [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).
+- [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
+- [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).
-- [ ] LS8. Lo aprendido de los maestros de la Sabana se guarda en la ranura cuando los escenarios sueltos guarden (P5).
+- [ ] LS10. La morsa insignia, esculpida como el pangolín (hoy, la figura de bloques de la librería), y su ciclo de vida.
+- [ ] LS8. Lo aprendido de los maestros de la Sabana se guarda en la ranura cuando los escenarios sueltos guarden (P5); en el polo, ya.
+- [ ] LS11. **Guardado del glaciar, sin escena** (2026-12-26; su página entera, en el commit `aa9a4d4b`, `src/sanctuary-one.ts`):
+  el cerdo gigante con su gestación y sus lecciones (`adapters/three/s1-cerdo.ts`, `sanctuary-one/domain/cerdo*.ts`) y los
+  maestros de granja (`sanctuary-one/data/maestros.ts`), para otro santuario; la protección `hielo` (el piteraq); la segunda
+  área del Serengeti (`src/s1-segunda-area.ts`), que la Sabana sustituye: si Berón no la quiere, borrarla con sus datos.
+- [ ] LS12. Retos de animales y plantas que solo tenía el glaciar (buey almizclero, liebre ártica, tundra): siguen en el
+  catálogo; ponerlos en un escenario cuando su especie tenga uno.
 
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 
@@ -80,7 +86,8 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] SM6b. Abrir más deprisa. Hecho en la séptima tanda: las normales del suelo las hace la gráfica y los carrizos, las orillas mojadas y los árboles de detalle se hacen después de abrir (el mundo, de 1,9 s a 0,9 s en un portátil). Falta: medir en un teléfono de verdad; lo más caro que queda es la siembra de los árboles (0,2 s), que se podría traer horneada. Y de los edificios: la Matriz, las Residencias y la Convivencia descargan el modelo entero del centro de entrenamiento (23 MB) solo para vestir sus texturas, y un exterior traído se queda en memoria aunque se deje de dibujar.
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
-- [ ] SM9. Las salas de SAB-002 parpadean en sus capas finas: el GLB guarda las esquinas en pasos de 16 bits de una sola caja que abarca la sala y la sabana de fondo, unos 16 mm, y las capas más juntas que eso parpadean. Arreglo: exportarlas de nuevo con `escribir_glb(..., paso=...)` (`tools/blender/kit_arbol.py`), una caja por nodo, como las de SAB-006 en su cuarta tanda. Revisado (2026-12-25): los GLB de las salas de SAB-002 ya guardan una caja por sala, en pasos de 0,3 mm, así que el parpadeo, si se ve, viene de capas casi juntas en el modelo original, no del archivo.
+- [x] SM9. Las salas de SAB-002 parpadeaban. No era el paso de 16 bits (son 0,3 mm por sala): eran los troncos cortados en astillas a ras del suelo. Desde 2026-12-26 se cortan limpios; medido con cinco vistas por sala, queda bajo 200 píxeles de 960 000 (`docs/edificios-arbol/sab002-revision.md`, punto 13).
+- [x] SM10. SAB-006, terminado (2026-12-26). Lo que difiere es porque las láminas se contradicen o porque 24 muebles cerrarían el paso: [sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 39 y salas 32.
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 
@@ -176,8 +183,10 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   vuelve a recibir al cerdo.
 - [x] M2. Diseño del macrocosmos (guerra amistosa estilo RTS, 5 niveles, recursos, manutención, edificios) y sus datos
   y reglas con pruebas (`src/modules/macrocosmos/`).
-- [ ] M3. Vista del macrocosmos desde arriba y la primera guerra jugable (fase 2).
-- [ ] M4. Guardián propio del polo (dracónico o dinosaurio) y gigantes elementales por santuario.
+- [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
+- [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
+- [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
+- [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).
 
 ## R. Ronda de Berón 2026-12-17 09:37 (arreglos) y 10:20 (Wendigo)
@@ -196,7 +205,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] R8. Glaciar como en las fotos (icebergs esculpidos, montes de Svalbard, charcos turquesa).
 - [x] R9. El Wendigo recoge al cerdo (de rodillas, la mano bajo la esfera) y lo lleva en su guardia; la anaconda sale del
   glaciar. Un dato lo cambia: `GUARDIAN_DE_EMBLEMA_S1` (`sanctuary-one/data/guardian-emblema.ts`).
-- [ ] R10. Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
+- [x] R10. (Ya no aplica: el glaciar se retiró el 2026-12-26.) Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
   aún cajas, la base de los montes cae al agua como pared.
 - [x] R12. **El polo de nuevo, primer paso** (Berón 11:25): los casquetes por su contorno real con borde esculpido (fuera
   las cajas planas), hummocks y sastrugi esculpidos, y el macizo de Svalbard en el mar del medio, que se pisa.
@@ -234,7 +243,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] P4. **Un punto por escenario y cada uno se carga solo** (21:07: «mostremos directamente los puntos… de cada
   escenario»; «cada escenario debe ser independiente»): la sabana, la planta y el fondo de la fosa ya no cargan antes su
   santuario ([santuario3-iniciacion.md §5.4](design/santuario3-iniciacion.md#54-el-mapa-del-mundo-berón-2026-12-16)).
-- [ ] P5. La sabana, la planta y el fondo cargados solos aún no guardan la partida (al salir, la ranura sigue como estaba);
+- [ ] P5. (El polo del dragón ya guarda, 2026-12-26: `src/polo-santuario.ts`.) La sabana, la planta y el fondo cargados solos aún no guardan la partida (al salir, la ranura sigue como estaba);
   sus «Tareas» dicen dónde están las del santuario.
 - [ ] P3b. El 4 y el 5 no tienen sitio en Cold Sanctuary: el 4 va bajo el 1 y el 5 en el núcleo (nuestro); el 6 y el Sol, sin escala.
 
@@ -896,7 +905,7 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Los hechizos no ayudan en el reto de su puesto y un elemental no toca nada (T21, T31).
 - [ ] En el duelo del hielo, el aviso del ataque tapa el cuerpo de Doménica (T34).
 - [ ] `tools/rendimiento-nave.mjs` entra por el 3 (`data-pick="aereo"`), que ya no construye la nave: debe entrar por el 2; el agua (T60) y el giro (T131) están sin medir.
-- [ ] `src/sanctuary-one.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
+- [ ] `src/escena-suelta.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
 - [ ] `tools/fusionar-docs.py` no reconoce las filas `| Tnn |` de los planes desde el 14 ni resuelve `pendientes.md` ([agentes.md](agentes.md)).
 
 ## La sabana recreada (escenario `lengai`, 2026-12-17)

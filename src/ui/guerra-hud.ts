@@ -1,0 +1,352 @@
+import { VirtualStick } from "../adapters/input/stick";
+import { AVANCES, EDIFICIOS, NIVELES, PROFESIONES, RECURSOS, edificio, nivel, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { coste } from "@modules/macrocosmos/domain/ejercito";
+import type { BandoGuerra, EdificioGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import "./guerra.css";
+
+/**
+ * THE WAR'S CONTROLS (docs/design/macrocosmos.md §7), phone first: what one has, above; the field's map, which takes the
+ * camera there; a joystick for the camera (reglas.md §5.7) and its zoom; the troop; and one sheet at the foot with what
+ * was asked for: what may be built, a building's own, or those chosen. Every thing one cannot do says why.
+ */
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
+  energia: { icono: "⚡", nombre: "Energía" },
+  biomasa: { icono: "🌿", nombre: "Biomasa" },
+  materiaTecnica: { icono: "🔩", nombre: "Materia técnica" },
+  alimentos: { icono: "🍎", nombre: "Alimentos" },
+  conocimiento: { icono: "📘", nombre: "Conocimiento" },
+};
+const ORDEN: readonly Recurso[] = ["energia", "biomasa", "materiaTecnica", "alimentos", "conocimiento"];
+
+/** Why something cannot be done now, in words. */
+export function porque(m: string, p: Partida, b: BandoGuerra): string {
+  if ((RECURSOS as readonly string[]).includes(m)) return `Falta ${RECURSO[m as Recurso].nombre.toLowerCase()}`;
+  const sinJefe = p.bandos.map((x) => santuarioGuerra(x.santuario)!).find((s) => !s.jefe);
+  return (
+    {
+      existe: "Ya lo tienes",
+      sitio: "No quedan solares",
+      grado: `Pide subir de grado el edificio principal (ahora, ${b.grado})`,
+      avance: `Pide más avances (ahora, ${b.avance})`,
+      edificio: "Falta su edificio",
+      poblacion: "Falta población: construye Residencias",
+      tope: "Ya tienes todos los que puede haber",
+      maximo: "Al máximo",
+      ocupado: "Ya hay una mejora en marcha",
+      jefe: `${sinJefe?.nombre ?? "Un santuario"} aún no tiene su jefe final: en esta guerra no juega nadie de nivel 5`,
+    }[m] ?? m
+  );
+}
+
+const precio = (c: Precio, r: BandoGuerra["recursos"]): string =>
+  ORDEN.filter((k) => c[k]).map((k) => `<span class="gu-precio${r[k] < c[k]! ? " falta" : ""}" title="${RECURSO[k].nombre}">${RECURSO[k].icono}${c[k]}</span>`).join("") || "<span class=\"gu-precio\">Gratis</span>";
+const reloj = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
+
+export interface MandoGuerra {
+  readonly partida: Partida;
+  readonly mio: BandoGuerra;
+  readonly colores: readonly string[];
+  elegidas(): readonly UnidadGuerra[];
+  /** Starts choosing a plot for this building (or stops, with none). */
+  construir(tipo: string | undefined): void;
+  reclutar(n: Nivel, p: Profesion): void;
+  mejorar(que: "grado" | "avance"): void;
+  tropa(): void;
+  soltar(): void;
+  soloNivel(n: Nivel): void;
+  despedir(): void;
+  irA(x: number, z: number): void;
+  velocidad(): number;
+  cambiaVelocidad(): void;
+  otra(): void;
+  salir(): void;
+  /** Where the camera looks and how much it takes in (m), for the map. */
+  mirada(): { readonly x: number; readonly z: number; readonly r: number };
+}
+
+export class GuerraHud {
+  readonly el = document.createElement("div");
+  /** The joystick's push (−1…1) and the zoom held. */
+  /** The camera's stick: the same one as every level's (reglas.md §5.7). */
+  private readonly mando: VirtualStick;
+  zoom: -1 | 0 | 1 = 0;
+  hoja: Hoja | undefined;
+  private oficio: Profesion = "guerrero";
+  private readonly partes = new Map<string, string>();
+  private ultimo = 0;
+  private final = false;
+
+  constructor(
+    root: HTMLElement,
+    private readonly m: MandoGuerra,
+  ) {
+    this.el.className = "gu-hud";
+    this.el.innerHTML = `
+      <header class="gu-arriba"><div class="gu-recursos" data-p="recursos"></div><div class="gu-estado" data-p="estado"></div></header>
+      <button class="gu-pausa" data-a="pausa" aria-label="Pausa y ayuda">❚❚</button>
+      <canvas class="gu-mapa" width="208" height="208" role="img" aria-label="Mapa: toca para llevar la cámara"></canvas>
+      <div class="gu-avisos" role="status" aria-live="polite"></div>
+      <div class="gu-pista" data-p="pista"></div>
+      <div class="gu-zoom"><button data-zoom="1" aria-label="Acercar">+</button><button data-zoom="-1" aria-label="Alejar">−</button></div>
+      <nav class="gu-acciones"><button data-a="tropa">⚔<small>Tropa</small></button><button data-a="construir" class="gu-naranja">🔨<small>Construir</small></button></nav>
+      <section class="gu-hoja hidden" data-p="hoja" aria-label="Panel"></section>
+      <section class="gu-final hidden" data-p="final" role="dialog" aria-label="Fin de la guerra"></section>`;
+    root.appendChild(this.el);
+    this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
+    this.mapaTocado();
+    this.mando = new VirtualStick(this.el, "gu-palanca", "");
+    // Where the sheet and the end's screen, which come later, cover it.
+    this.el.querySelector(".gu-zoom")!.before(this.mando.el);
+    this.mando.el.setAttribute("aria-label", "Mover la cámara");
+    for (const b of this.el.querySelectorAll<HTMLElement>("[data-zoom]")) {
+      b.addEventListener("pointerdown", () => (this.zoom = Number(b.dataset.zoom) as 1 | -1));
+      for (const f of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(f, () => (this.zoom = 0));
+    }
+  }
+
+  abre(h: Hoja | undefined): void {
+    this.hoja = h;
+    this.pinta(true);
+  }
+
+  aviso(texto: string, clase: "bien" | "mal" | "" = "", sitio?: { readonly x: number; readonly z: number }): void {
+    const caja = this.el.querySelector(".gu-avisos")!;
+    // The same notice again takes the place of the one before.
+    for (const x of [...caja.children]) if ((x as HTMLElement).dataset.texto === texto) x.remove();
+    const b = document.createElement(sitio ? "button" : "p");
+    b.className = `gu-aviso ${clase}`;
+    b.dataset.texto = texto;
+    b.textContent = texto + (sitio ? " · Ver" : "");
+    if (sitio) b.addEventListener("click", () => this.m.irA(sitio.x, sitio.z));
+    caja.prepend(b);
+    while (caja.children.length > 3) caja.lastElementChild!.remove();
+    window.setTimeout(() => b.remove(), 5000);
+  }
+
+  /** Called every frame; draws a few times a second, and only what changed (a button under a finger is not replaced). */
+  frame(ahora: number): void {
+    if (ahora - this.ultimo < 220) return;
+    this.ultimo = ahora;
+    this.pinta();
+  }
+
+  private pon(p: string, html: string): void {
+    if (this.partes.get(p) === html) return;
+    this.partes.set(p, html);
+    const el = this.el.querySelector<HTMLElement>(`[data-p="${p}"]`)!;
+    const y = el.scrollTop;
+    const x = el.querySelector(".gu-oficios")?.scrollLeft ?? 0;
+    el.innerHTML = html;
+    el.scrollTop = y;
+    const fila = el.querySelector(".gu-oficios");
+    if (fila) fila.scrollLeft = x;
+    // Its own parts (what runs by the second) are new.
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha"]) this.partes.delete(k);
+  }
+
+  private pinta(yaEsta = false): void {
+    const { partida: p, mio: b } = this.m;
+    if (yaEsta) this.partes.delete("hoja");
+    const g = p.gana(b);
+    this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join(""));
+    const gente = p.gente(b);
+    this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>Avance ${b.avance}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
+    // What was chosen may have gone.
+    if (this.hoja?.tipo === "edificio" && !p.blanco(this.hoja.id)) this.hoja = undefined;
+    const us = this.m.elegidas();
+    if (this.hoja?.tipo === "tropa" && !us.length) this.hoja = undefined;
+    const el = this.el.querySelector(".gu-hoja")!;
+    el.classList.toggle("hidden", !this.hoja);
+    // Those chosen take one line over the controls: the camera and the field stay at hand to send them.
+    const barra = this.hoja?.tipo === "tropa";
+    el.classList.toggle("barra", barra);
+    this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
+    if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
+    if (this.hoja?.tipo === "edificio") this.marcha(p.blanco(this.hoja.id)!.e!);
+    this.mapa();
+  }
+
+  /** One line over the controls: what to do now (none: hidden). */
+  pista(texto: string, cancelar = false): void {
+    this.pon("pista", texto ? `<span>${esc(texto)}</span>${cancelar ? `<button data-a="cancelar">Cancelar</button>` : ""}` : "");
+  }
+
+  private cabeza(titulo: string, sub = ""): string {
+    return `<header><div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button data-a="cerrar" aria-label="Cerrar">✕</button></header>`;
+  }
+
+  private htmlHoja(h: Hoja, us: readonly UnidadGuerra[]): string {
+    const { partida: p, mio: b } = this.m;
+    if (h.tipo === "construir") {
+      return `${this.cabeza("Construir", `${p.libres(b).length} solares libres`)}<div class="gu-lista">${EDIFICIOS.filter((e) => e.papel !== "principal")
+        .map((e) => {
+          const r = p.puedeConstruir(b, e.id);
+          const n = p.edificios.filter((x) => x.bando === b.id && x.tipo === e.id).length;
+          return `<button class="gu-carta" data-obra="${e.id}"${r.ok ? "" : " disabled"}><b>${esc(e.nombre)}${n ? ` <em>×${n}</em>` : ""}</b><small>${esc(e.da)}</small><span class="gu-pie">${precio(e.coste, b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
+        })
+        .join("")}</div>`;
+    }
+    if (h.tipo === "edificio") return this.htmlEdificio(p.blanco(h.id)!.e!);
+    if (h.tipo === "tropa") return this.htmlTropa(us);
+    if (h.tipo === "ayuda" || h.tipo === "pausa") {
+      return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
+        <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
+        <li><b>Toca un edificio</b> tuyo para reclutar, investigar o subir de grado.</li>
+        <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
+        <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
+        <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
+        <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
+    }
+    return "";
+  }
+
+  private htmlEdificio(e: EdificioGuerra): string {
+    const { partida: p, mio: b } = this.m;
+    const d = edificio(e.tipo)!;
+    const mio = e.bando === b.id;
+    const dueno = p.bandos[e.bando]!;
+    let html = this.cabeza(esc(d.nombre), `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
+    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>`;
+    const mejora = (que: "grado" | "avance", titulo: string, texto: string) => {
+      if (b.mejora?.que === que) return "";
+      const c = p.precioMejora(b, que);
+      if (!c) return `<p class="gu-texto">✓ ${que === "grado" ? "Grado" : "Avances"} al máximo</p>`;
+      const r = p.puedeMejorar(b, que);
+      return `<button class="gu-carta" data-mejora="${que}"${r.ok ? "" : " disabled"}><b>${titulo}</b><small>${texto}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
+    };
+    html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>`;
+    if (e.tipo === "principal") html += mejora("grado", `Subir a grado ${b.grado + 1}`, b.grado === 1 ? "Abre la Escuela de maestros y el Hospital" : "Abre el Vivero de esferas y el Núcleo del guardián");
+    if (e.tipo === "biblioteca") html += mejora("avance", `Avance ${b.avance + 1} de ${AVANCES.length}`, ["Para los maestros (nivel 2)", "Para las insignias (nivel 3)", "Para el guardián (nivel 4)"][b.avance] ?? "");
+    const v = NIVELES.find((n) => n.edificio === e.tipo);
+    if (!v) return html;
+    const s = santuarioGuerra(b.santuario)!;
+    const quien = v.nivel === 3 ? s.insignia.nombre : v.nivel === 4 ? s.guardian.nombre : v.nivel === 5 ? s.jefe?.nombre : undefined;
+    if (v.nivel <= 2) html += `<div class="gu-oficios" role="group" aria-label="Profesión">${PROFESIONES.map((o) => `<button data-oficio="${o.id}" aria-pressed="${o.id === this.oficio}">${esc(o.nombre)}</button>`).join("")}</div><p class="gu-texto">${esc(PROFESIONES.find((o) => o.id === this.oficio)!.hace)}</p>`;
+    const r = p.puedeUnirse(b, v.nivel);
+    html += `<button class="gu-carta" data-recluta="${v.nivel}"${r.ok ? "" : " disabled"}><b>Se une: ${esc(quien ?? PROFESIONES.find((o) => o.id === this.oficio)!.nombre)} <em>nivel ${v.nivel}</em></b><small>${v.energia} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[v.nivel]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), v.nivel), b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
+    return html;
+  }
+
+  /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
+  private marcha(e: EdificioGuerra): void {
+    const { mio: b } = this.m;
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${edificio(e.tipo)!.solidez}`);
+    if (e.bando !== b.id || e.obra < 1) return;
+    const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
+    let html = "";
+    const m = b.mejora;
+    if (m && e.tipo === (m.que === "grado" ? "principal" : "biblioteca")) html += barra(`${m.que === "grado" ? "Subiendo de grado" : "Investigando"}: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
+    const cola = b.colas.filter((c) => nivel(c.nivel).edificio === e.tipo);
+    if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / PARTIDA.reclutaS[cola[0].nivel]);
+    this.pon("marcha", html);
+  }
+
+  private htmlTropa(us: readonly UnidadGuerra[]): string {
+    const por = NIVELES.map((n) => [n, us.filter((u) => u.nivel === n.nivel)] as const).filter(([, l]) => l.length);
+    const uno = us.length === 1 ? us[0]! : undefined;
+    const quien = uno ? `${esc(PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${nivel(uno.nivel).energia} de energía` : `${us.length} elegidos`;
+    return `<p><b>${quien}</b> Toca adónde van, o a un rival</p>
+      <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
+  }
+
+  /** The end: who won, and what each side has to rebuild. */
+  acaba(gano: boolean): void {
+    if (this.final) return;
+    this.final = true;
+    const { partida: p, mio: b } = this.m;
+    this.abre(undefined);
+    const obras = (x: BandoGuerra) => p.porReconstruir(x);
+    const lista = (x: BandoGuerra) =>
+      `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificio(o.id)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
+    this.pon("final", `<div><p class="gu-ceja">GUERRA AMISTOSA · ${reloj(p.tiempo)}</p><h2>${gano ? "Has ganado" : "Esta vez, no"}</h2>
+      <p>${gano ? "El edificio principal rival se lo llevó un agujero negro. Nadie se hizo daño: ahora se reconstruye juntos." : `Un agujero negro se llevó tu edificio principal. ${esc(b.nombre)} vuelve a casa a descansar y a reconstruir.`}</p>
+      <h3>Por reconstruir</h3><ul>${p.bandos.map(lista).join("")}</ul>
+      <div class="gu-fila"><button class="gu-si" data-a="otra">Otra guerra igual</button><button data-a="salir">Volver a Guerras</button></div></div>`);
+    this.el.querySelector(".gu-final")!.classList.remove("hidden");
+  }
+
+  private clic(t: HTMLElement): void {
+    const b = t.closest<HTMLButtonElement>("button");
+    if (!b || b.disabled) return;
+    const { m } = this;
+    const d = b.dataset;
+    if (d.obra) m.construir(d.obra);
+    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, Number(d.recluta) <= 2 ? this.oficio : "guerrero");
+    else if (d.mejora) m.mejorar(d.mejora as "grado" | "avance");
+    else if (d.oficio) this.oficio = d.oficio as Profesion;
+    else if (d.nivel) m.soloNivel(Number(d.nivel) as Nivel);
+    else if (d.a === "construir") {
+      m.construir(undefined);
+      this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
+    } else if (d.a === "tropa") m.tropa();
+    else if (d.a === "despedir") m.despedir();
+    else if (d.a === "velocidad") m.cambiaVelocidad();
+    else if (d.a === "cancelar") m.construir(undefined);
+    else if (d.a === "pausa") this.hoja = { tipo: "pausa" };
+    else if (d.a === "cerrar") {
+      if (this.hoja?.tipo === "tropa") m.soltar();
+      this.hoja = undefined;
+    } else if (d.a === "otra") m.otra();
+    else if (d.a === "salir") m.salir();
+    else return;
+    this.pinta(true);
+  }
+
+  cierra(): void {
+    this.mando.dispose();
+    this.el.remove();
+  }
+
+  get palanca(): { readonly x: number; readonly y: number } {
+    return this.mando.value;
+  }
+
+  /** A tap on the round map takes the camera there; no dragging (reglas.md §5.7). */
+  private mapaTocado(): void {
+    const c = this.el.querySelector<HTMLCanvasElement>(".gu-mapa")!;
+    const va = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      const R = this.m.partida.radio;
+      this.m.irA(((e.clientX - r.left) / r.width - 0.5) * 2 * R, ((e.clientY - r.top) / r.height - 0.5) * 2 * R);
+    };
+    c.addEventListener("pointerdown", va);
+  }
+
+  private mapa(): void {
+    const c = this.el.querySelector<HTMLCanvasElement>(".gu-mapa")!;
+    const g = c.getContext("2d")!;
+    const { partida: p, colores } = this.m;
+    const k = c.width / 2 / p.radio;
+    const X = (v: number) => c.width / 2 + v * k;
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = "#22301ed8";
+    g.beginPath();
+    g.arc(X(0), X(0), c.width / 2 - 2, 0, 7);
+    g.fill();
+    for (const e of p.edificios) {
+      g.fillStyle = p.enPie(e) ? colores[e.bando]! : "#777";
+      const r = e.tipo === "principal" ? 9 : 4.5;
+      g.fillRect(X(e.x) - r, X(e.z) - r, r * 2, r * 2);
+    }
+    for (const u of p.unidades) {
+      if (u.descansa > 0) continue;
+      g.fillStyle = colores[u.bando]!;
+      g.strokeStyle = "#0009";
+      g.beginPath();
+      g.arc(X(u.x), X(u.z), 2.2 + u.nivel * 0.7, 0, 7);
+      g.fill();
+      g.stroke();
+    }
+    const v = this.m.mirada();
+    g.strokeStyle = "#fff";
+    g.lineWidth = 2;
+    g.strokeRect(X(v.x) - v.r * k * 0.6, X(v.z) - v.r * k, v.r * k * 1.2, v.r * k * 2);
+    g.lineWidth = 1;
+  }
+}

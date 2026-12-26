@@ -36,6 +36,7 @@ import { PUNTO_COMPUERTA_PLANTA } from "@modules/aerial-sanctuary/data/planta-s2
 import { FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { ECOVISION } from "@modules/magia/data/hechizos";
+import { cajasDeEco } from "@modules/magia/domain/eco-escena";
 import { MANDO_VUELO, alLanzarVolar } from "@modules/magia/domain/vuelo";
 import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
 import type { SegundaAreaEscena } from "./s1-segunda-area";
@@ -53,8 +54,8 @@ import "./ui/aerial.css";
  * construir el hielo ni la nave. Las mismas escenas, nunca copias: la del 2 la abre el mismo `CompuertaHost` de la nave.
  *
  * Salir por su camino (la compuerta, o un sitio del otro escenario en el Mapa) carga ese escenario en su página
- * (escena-suelta-estado.ts `saltarAEscenario`, boot.ts) con la misma ranura. Aún no se guarda la partida aquí
- * (docs/pendientes.md P5).
+ * (escena-suelta-estado.ts `saltarAEscenario`, boot.ts) con la misma ranura. El polo guarda la partida del santuario 1
+ * (src/polo-santuario.ts); los demás, aún no (docs/pendientes.md P5).
  */
 const QUE: EscenaSuelta = escenaSuelta() ?? "s2-fondo";
 const root = document.getElementById("app")!;
@@ -72,7 +73,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -138,11 +139,9 @@ function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: strin
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s1-polo-dragon" || QUE === "edificio-ring") {
+if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1 y el edificio del ring, con el mismo anfitrión ---
-  const polo = QUE === "s1-polo" || QUE === "s1-polo-dragon";
-  // Its copy with the ice dragon and the tree-buildings (Berón 2026-12-18).
-  const poloDragon = QUE === "s1-polo-dragon";
+  const polo = QUE === "s1-polo-dragon";
   // The new savanna (SAB-MAP-001, Berón 2026-12-25): it takes the place of the oldest one (the Serengeti's).
   const sabana = QUE === "s1-sabana";
   // The Casa Santuario of the 8 (Berón 2026-12-17/18): the self-sustaining building, the ring in its basement.
@@ -165,8 +164,9 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     },
   };
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
-  const e: EscenaPropia = polo
-    ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root })
+  const escenaPolo = polo ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), root, aula }) : undefined;
+  const e: EscenaPropia = escenaPolo
+    ? escenaPolo
     : sabana
       ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende(), aula }).catch((err: unknown) => {
           // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.
@@ -180,11 +180,20 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
   // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.
   const P = e.paseo;
+  // The sanctuary's life (its initiation, jornada, duels and kept game), made below once there is a pad and a grimorio.
+  let santuario: import("./polo-santuario").PoloSantuario | undefined;
   const entornoPropio: GrimorioEntorno = {
     say,
     estrecho: () => !selva,
-    libre: () => !e.ocupada(),
-    ...(e.seres ? { seres: () => e.seres!() } : {}),
+    libre: () => !e.ocupada() && !santuario?.ocupada,
+    ...(e.seres ? { seres: () => [...e.seres!(), ...(santuario?.seres() ?? [])] } : {}),
+    // The echo's floor: the ground (or the water) under each point; in the pole, the tree-buildings' walls too.
+    ecoSuelo: (x, z) => {
+      // (No floor where a wall stands: the walls echo on their own.)
+      const y = P.terreno.suelo(x, z);
+      return y === undefined ? undefined : Math.max(y, P.terreno.agua?.(x, z) ?? -Infinity);
+    },
+    ...(escenaPolo ? { ecoFormas: (o, alcance) => cajasDeEco(escenaPolo.mundo.solidos, o, alcance), rumbo: () => santuario?.destino() } : {}),
     cuerpo: domenica,
     cuerpoMira: () => P.yaw,
     mirada: () => ({ rumbo: P.yaw, inclinacion: P.pitch }),
@@ -205,51 +214,54 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   const grimorio = new GrimorioJugadora(e.scene, entornoPropio, guardado?.grimorio);
   defiende = () => grimorio.defendiendo();
   const otrosDel1 = [
-    { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("santuario") },
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
-    { id: "polo", label: "El polo (estrecho de Hinlopen)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
-  ].filter((q) => q.id !== (poloDragon ? "polo-dragon" : polo ? "polo" : sabana ? "sabana" : "selva"));
+  ].filter((q) => q.id !== (polo ? "polo-dragon" : sabana ? "sabana" : "selva"));
   const otros = selva
     ? otrosDel1
     : [
         { id: "selva", label: "La selva amazónica", desc: "El santuario 1: se carga en su página", ir: () => irA("selva") },
-        { id: "santuario", label: "El glaciar (santuario de hielo)", desc: "El santuario 1: se carga en su página", ir: () => irA("santuario") },
+        { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "El santuario 1: se carga en su página", ir: () => irA("polo-dragon") },
       ];
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    poloDragon ? "El polo del dragón" : polo ? "El polo" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
-    (id) => e.ir(id),
+    polo ? "El polo del dragón" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
+    (id) => {
+      santuario?.dejarDuelo();
+      e.ir(id);
+    },
     otros,
   );
   // Its fauna's own window and button (the polo, Berón 2026-12-17 15:44 / 16:18): over the grimorio's switch, F on the keyboard.
   const ventanaFauna = e.vistaFauna ? new (await import("./ui/fauna-window")).FaunaWindow(root, () => e.vistaFauna!()) : undefined;
-  const pad = GamePad.use(root, "escena-suelta", {
+  const cambiaMarcha = (dir: 1 | -1): void => {
+    const md = medio();
+    if (md === "aire") vueloGear = gearShift(vueloGear, dir);
+    else marchas.shift(md, dir);
+    say(`Marcha ${md === "aire" ? `x${vueloGear}` : `«${marchas.etiqueta(md)}»`}: ${ritmoSabana(md, marchas, vueloGear).toFixed(1).replace(".", ",")} m/s`, 2);
+    mostrar();
+  };
+  const mando: PadSetup = {
     grimorio: grimorio.pad(),
     zoom: (dir) => walker.holdZoom(dir),
     areas: () => mapaPropio.open(),
-    plus: tareas(selva ? "el glaciar" : "el ring (sótano): acércate a la jaula (su punto luminoso) para el asalto"),
+    plus: polo ? { label: "Tareas", open: () => santuario?.tareas() } : tareas(selva ? "el polo del dragón" : "el ring (sótano): acércate a la jaula (su punto luminoso) para el asalto"),
     view: () => {
       terceraPersona = !terceraPersona;
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
     },
     home: ajustes,
-    paused: () => e.ocupada() || duel.visible || settingsPanel.visible || !!ventanaFauna?.visible,
+    paused: () => e.ocupada() || !!santuario?.ocupada || duel.visible || settingsPanel.visible || !!ventanaFauna?.visible,
     ...(ventanaFauna ? { extra: { label: "Fauna", icon: "🐾", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", press: () => ventanaFauna.open() } } : {}),
     moves: [
       { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando ? void (P.subir = on) : on && grimorio.vuela ? void ((no?: string) => no && say(no, 2))(P.despegar()) : on ? say("A sube con «Volar» activo (en los hechizos)", 2) : undefined) },
       { letter: "X", ...MANDO_VUELO.X, key: "KeyC", run: (on) => void (P.bajar = on) },
-      ...gearMoves((dir) => {
-        const md = medio();
-        if (md === "aire") vueloGear = gearShift(vueloGear, dir);
-        else marchas.shift(md, dir);
-        say(`Marcha ${md === "aire" ? `x${vueloGear}` : `«${marchas.etiqueta(md)}»`}: ${ritmoSabana(md, marchas, vueloGear).toFixed(1).replace(".", ",")} m/s`, 2);
-        mostrar();
-      }),
+      ...gearMoves((dir) => cambiaMarcha(dir)),
     ],
-  });
+  };
+  const pad = GamePad.use(root, "escena-suelta", mando);
   const medio = (): "suelo" | "agua" | "aire" => (P.volando ? "aire" : P.nada ? "agua" : "suelo");
   const mostrar = (): void => {
     const md = medio();
@@ -259,11 +271,38 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   mostrar();
   let medioVisto = medio();
   let ofrecido = "";
+  let oferta: ReturnType<EscenaPropia["aqui"]>;
+  if (escenaPolo) {
+    const { PoloSantuario } = await import("./polo-santuario");
+    santuario = new PoloSantuario(escenaPolo, {
+      root,
+      ui,
+      renderer,
+      camera,
+      walker,
+      duel,
+      sheet: SHEET,
+      domenica,
+      grimorio,
+      say,
+      ajustes,
+      areas: () => mapaPropio.open(),
+      mando: () => {
+        GamePad.use(root, "escena-suelta", mando);
+        mostrar();
+      },
+      marcha: cambiaMarcha,
+      muestraMarchas: mostrar,
+    });
+    (escenaPolo.prueba as { santuario?: unknown }).santuario = santuario;
+  }
   frameEscena = (dt) => {
+    if (santuario?.dentro(dt)) return grimorio.pasaElTiempo(dt);
     const mv = walker.move();
     const lk = walker.look(dt);
-    const ocupada = e.ocupada() || duel.visible;
+    const ocupada = e.ocupada() || duel.visible || !!santuario?.ocupada;
     e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, velocidad: ritmoSabana(medio(), marchas, vueloGear) });
+    santuario?.frame(dt, { forward: mv.forward, right: mv.right, tercera: terceraPersona }, lk);
     if (medio() !== medioVisto) {
       medioVisto = medio();
       mostrar();
@@ -274,15 +313,18 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
     if (e.siguiendo) walker.sigue(e.siguiendo());
     renderer.render(e.scene, camera);
     // The orange button: what is at hand (a door, the cage's challenge).
-    const a = ocupada ? undefined : e.aqui();
+    const a = ocupada ? undefined : santuario ? santuario.aqui(e.aqui()) : e.aqui();
+    // (The button runs what is at hand now: two machines side by side may have the same name.)
+    oferta = a;
     const k = a ? a.label : "";
     if (k !== ofrecido) {
       ofrecido = k;
       if (!a) offerReto(undefined, () => {});
-      else if (a.puerta) RootMenu.interact({ icon: ICON.door, label: a.label, word: a.word, onClick: () => a.run() });
-      else offerReto(a.label.replace(/^Reto: /, ""), () => a.run(), a.word);
+      else if (a.icon) RootMenu.interact({ icon: a.icon, label: a.label, ...(a.word ? { word: a.word } : {}), onClick: () => oferta?.run() });
+      else if (a.puerta) RootMenu.interact({ icon: ICON.door, label: a.label, word: a.word, onClick: () => oferta?.run() });
+      else offerReto(a.label.replace(/^Reto: /, ""), () => oferta?.run(), a.word);
     }
-    const l = e.linea();
+    const l = `${e.linea()}${santuario?.lineaGuerra ?? ""}`;
     if (whereEl.textContent !== l) whereEl.textContent = l;
   };
 } else {

@@ -542,20 +542,97 @@ Falta:
 
 Diferencias que siguen apuntadas para las vueltas siguientes:
 
-- Exterior: copas más ralas que en la lámina; cuencos bajo las terrazas donde la lámina dibuja tornapuntas; piedras
-  del arroyo y del borde delantero del estanque más pequeñas; menos enredaderas y glicinas colgando de las terrazas; la
-  membrana es un rombo más alto que el de la vista frontal; las raíces finas del suelo son menos y más cortas que en la
-  vista hero.
+- Exterior: ver «Exterior, vuelta 35» y «vueltas 36 a 39».
 - Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
   pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
-  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas; en el invernadero faltan
-  las enredaderas que suben por el cristal; los tanques de la conservación son más gordos que los de la lámina.
+  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas.
 
 Para seguir desde otra sesión: rama nueva desde la última `sab-006-<letra>` (trayendo antes `integracion`), en el
 worktree `sabana-modelo-3d\CodeShip-sab006`; los renders de cada vuelta están en
 `sabana-modelo-3d\sab006-trabajo\renders` (`salas28`, `v35` los últimos) y la fuente de la galería en
 `sab006-trabajo\galeria` (se copian los `*-comparacion.jpg` a `galeria\img\<parte>-<vista>.jpg` y se reescribe la
 frase de `index.html`).
+
+## Exterior, vuelta 35: el Comandante del Agua, entero (26 de diciembre)
+
+Berón: «el Comandante del Agua que está tras la manzana parece no tener copa». Era verdad: el modelo tenía solo una
+columna de agua que acababa en el pie de la manzana. Los cortes A-A y B-B, las dos laterales y S10-C y S10-D dibujan un
+árbol de agua entero, y las laterales sacan la membrana por delante de las terrazas, con el tronco de agua debajo.
+
+- **La cubierta sale unos 12 m**: el pie de la membrana pasa de y = −32 a −44,6, su cresta de −24,5 a −36,5 y la manzana
+  de −33 a −44,8. La manzana sube 2,5 m: la vista principal mira desde arriba y así cae en el mismo sitio de la lámina.
+  Las puntas no se mueven. La membrana es una concha redonda (la altura cae con `t ** 1.7`); era una carpa de lados rectos.
+- **El Comandante (`g_comandante`, grupo propio)** está en el lago, 10 m detrás de la manzana y 10 m delante del mirador:
+  raíces sobre el agua, tronco de hebras trenzadas y 24 ramas en tres pisos (hasta 13,5 m a los lados y 36 m de alto)
+  que se arquean y caen, con flores lilas y gotas. En la principal asoman a los dos lados del marco, como en la lámina.
+- **`choques` lo vigila**: ninguna cara del Comandante corta a la manzana, la membrana, las terrazas o los árboles.
+- **La manzana** sigue el contorno de la principal (`SILUETA`): dos hombros redondos, el hueco del rabo y el pie estrecho;
+  el marco es más fino, y el rabo y la hoja, mayores.
+- **El oro** de la madera es más amarillo (el de la lámina mide 222, 180, 62; el del modelo daba 233, 166, 95).
+- **Cuencos**: bajo la terraza baja, madera parda con dieciséis ramas doradas que se abren en arco hacia el borde.
+- **Mesas** de las terrazas: redondas y doradas, con sus taburetes; eran bancos corridos. Con ellas pasan mejor tres
+  personas juntas: el mayor trozo andable sube de 44 a 97 m² en N1 de B y C y de 305 a 381 en N0; ninguna terraza baja
+  más de 2 m².
+- **Estanque**: cuatro saltos delante, donde los pone la principal, y las piedras repartidas entre ellos a su medida.
+- **Raíces** con dedos largos y claros sobre el suelo, más lianas y glicinas, y copas de un verde más amarillo. Los tallos
+  de las hojas solares pasan por delante de las copas, que los tapaban.
+
+Comprobado: `CHOQUES 0`, `edificios.test.ts` (se anda hasta las 17 terrazas y las once puertas) y mirado en el juego
+desde el catálogo. Peso: 6,38 MB el de lejos (antes 6,41) y 5,85 MB el de cerca (antes 5,13).
+
+Queda: las piedras de delante del estanque no se tocan entre sí (el hueco de 2 m a cada lado de un salto lo pidió el
+revisor de la vuelta 33); las hojas de las copas no son las rosetas puntiagudas de la lámina; las raíces de la lámina se
+entrelazan más. Lo de «Aún difiere» sobre la cascada, las laterales y el tamaño de las piedras queda sustituido por esto.
+
+Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, más `libegl1` y `libgl1-mesa-dri`) y las
+mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
+sin tarjeta gráfica, más de un minuto.
+
+## Exterior, vueltas 36 a 39 (26 de diciembre)
+
+- **Copas**: la textura (`manzano_tex`) dibuja rosetas de hojas puntiagudas, como en la principal; eran manchas redondas.
+- **Raíces**: doce más por árbol, que se cruzan por encima y por debajo de las gruesas.
+
+- **Vuelta 37**: hojas de un verde más claro y amarillo; saltos del estanque más estrechos (2,1 m), para que sus piedras
+  lleguen hasta ellos y se toquen entre salto y salto.
+
+- **Vuelta 38**, con las siete vistas delante. Las ramas que llevan la copa se abren desde abajo, se bifurcan bajo las hojas y
+  dejan ver el cielo entre ellas (`rama_libre` las aparta de los invernaderos y de la cabeza de las escaleras); bajo el centro
+  de la copa ya no hay hojas (`quitar_hojas`) y de su borde cuelgan tiras. Cada mata, clara por arriba y oscura en el pliegue.
+  Manzanas: 60 y 54, algo mayores (eran 46 y 42). Raíces: hebras claras por el lomo de cada raíz grande, que se separan al
+  llegar al suelo, sobre las menores en sombra; curvas, sin codos (`suave`).
+
+- **Vuelta 39**: por detrás, las matas del borde colgaban unos 2,5 m más; ya no, y las copas son el mismo paraguas por delante y
+  por detrás, con las ramas y el tronco a la vista (posterior y laterales). Repasadas las siete vistas.
+
+Queda distinto porque las láminas se contradicen entre sí (manda la principal):
+
+- **Ancho de la copa del árbol de atrás**: unos 40 m en la frontal, la posterior y las laterales; en la principal es más ancha
+  que las de delante. El modelo, 49 m, queda en medio.
+- **La cenital** pone la manzana tumbada en el centro, con cuatro hojas en cruz; la frontal y la principal, de pie y delante,
+  con las hojas a los lados.
+- **Las laterales** ponen el árbol más alto en medio; la frontal y la posterior, detrás.
+
+## Salas, vuelta 29 (26 de diciembre)
+
+Miradas las once en su isométrica 1 y su alzado A; las demás vistas no se repasaron en esta vuelta. Corregido:
+
+- **El árbol del centro** crecía con la sala ensanchada (hasta 1,45 veces) y sus raíces tapaban la jardinera. Guarda ya el
+  tamaño de la lámina (`m.centro` en `holgar`; solo su copa sigue al techo): tronco esbelto, cinco raíces y cojines de verde a
+  la vista. `medio` pasa a 2,8 m (2,1 en la cocina) y queda más suelo libre. La barandilla de procesamiento va con él.
+- **Brotes de los pilares**: un brote, como en los alzados; eran un arbusto.
+- **Conservación**: tanques más altos y finos, sobre pies cortos.
+- **Invernadero**: enredaderas a lo largo de cada arco, sobre el cristal.
+- **Comedor**: las cuatro mesas pequeñas, unos centímetros más afuera, para que tres personas juntas rodeen el árbol.
+
+Comprobado: `salas-interiores.test.ts` (tres personas juntas llegan a todas las puertas y cubren más del 85 % del suelo) y
+miradas en el juego comedor, invernadero, conservación y procesamiento.
+
+Queda: las salas del juego son más anchas que las de la lámina, así que se ven más vacías (lo pidió Berón para caber tres);
+el sofá curvo del comedor abraza menos su jardinera; las marmitas de procesamiento llevan patas más largas; hay puertas
+donde la lámina dibuja muebles.
+
+Para exportar en paralelo, cada proceso con su copia de `sab006-salas.ts` (el archivo se reescribe entero) y juntar las líneas.
 
 ## Órdenes
 
@@ -569,3 +646,27 @@ La variable de entorno `SAB006` dice dónde está la copia del paquete (sus lám
 | Exportar el exterior y su plano de pisar | `$BL --python sab006.py -- exportar ../../public/modelos/sab-006.glb.gz ../../src/modules/lengai/data/sab006-grupos.ts` |
 | Exportar las salas y sus obstáculos | `$BL --python sab006_salas.py -- exportar ../../public/modelos ../../src/modules/lengai/data/sab006-salas.ts` |
 | Verlo | `?edificios=SAB-006` (y «Entrar» para cada sala) |
+
+## Salas, vueltas 30 a 32 (26 de diciembre)
+
+Miradas las once en sus alzados B, C y D. Corregido:
+
+- **Cocina**: al abrir puertas se habían quitado sus muebles propios. Vuelven a los tramos libres las cámaras frías, los dos
+  hornos grandes con sus bandejas de pan a la vista, la consola, la vitrina y el estante; zócalo y paños altos, marrón oscuro.
+- **Plantas**: jardineras, macetas y estantes de cultivo llenos de verde en el comedor, el invernadero, el laboratorio y
+  el procesamiento.
+- **Vuelta 31**: el sofá del comedor es más bajo y abraza más su jardinera, que asoma por la boca de la C; las marmitas de
+  procesamiento, más bajas, en su bastidor con travesaños.
+
+- **Vuelta 32**, con las once plantas e isométricas delante. Las islas crecen en planta con su sala (`ISLA` en `holgar`; no en
+  alto), y el anillo alrededor del árbol se llena como en la lámina. Lo que quedaba ante una puerta ya no se quita sin más: va
+  por el muro al hueco libre más cercano, hasta 60° (37 muebles recuperados). Tomates en los canteros del invernadero.
+
+Queda distinto, y no se puede corregir sin perder el paso de tres personas (`salas-interiores.test.ts` pide las puertas libres y
+más del 85 % del suelo):
+
+- **Muebles sin hueco** en su muro, porque hay una puerta en su sitio y los tramos vecinos están llenos: escuela 5, preparación
+  4, cámara y comedor 3 cada una, conservación, distribución e invernadero 2, cocina, laboratorio y procesamiento 1. Se
+  listan con `HOLGAR_VER=1` al exportar («SIN HUECO»).
+- **Islas que crecen menos**: las de preparación (cubría el 84 % con más) y la cámara. Las mesas del comedor no crecen: sus sillas saldrían
+  mayores que una persona sentada.

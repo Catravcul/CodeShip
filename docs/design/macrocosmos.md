@@ -20,7 +20,7 @@ Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold
 **microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario
 a pie, lo que ya se juega) y **macrocosmos** (desde arriba, como dueño: construir, recolectar, reclutar y guerrear entre
 santuarios). Este documento es el diseño del macrocosmos en CodeShip; los datos y las reglas puras ya están en código
-(`src/modules/macrocosmos/`, con pruebas). La vista RTS (cámara desde arriba, selección de unidades) es la fase 2.
+(`src/modules/macrocosmos/`, con pruebas), y la vista desde arriba se juega en Guerras (§7).
 
 ## 1. Lo que se investigó del género (Warcraft III)
 
@@ -138,9 +138,33 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
   **El guardián del polo queda pendiente** (dracónico o dinosaurio, con la ventisca como barrera).
 - Su catálogo: «Duelo amistoso con otro Wendigo» sustituye a «Recoge al cerdo».
 
-## 7. Fase 2 (pendiente)
+## 7. La vista: una guerra jugable (hecha, 2026-12-26)
 
-- Vista del macrocosmos: el mapa de los santuarios contiguos desde arriba, casi 2D, con paredes invisibles (canon §5).
-- Trabajadores asignados a los edificios (aporte activo además del pasivo, canon §4).
-- La primera guerra guionizada (canon §6) y la IA del bando rival.
-- Los héroes 2 y 3, los guardianes de cada escenario (el del polo) y los gigantes elementales.
+Portada → Guerras → «Crear sala»: una persona contra de 1 a 7 rivales de IA, con la **Sabana** y el **Polo del dragón**
+(los demás escenarios salen con su porqué, `faltaSala` en `ui/guerras.ts`). Todos los números de la partida son nuestros.
+
+| Qué | Dónde |
+|---|---|
+| La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
+| El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
+| Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
+| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios, los dragones y el Wendigo reales | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
+| Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
+| El campo (un bioma por bando y la catástrofe en los límites), la vista y los mandos | `guerra-campo.ts`, `guerra-vista.ts`, `ui/guerra-hud.ts`, `src/guerra.ts` |
+
+- **Mandos** (móvil primero): joystick para la cámara (reglas §5.7: no se arrastra la pantalla), +/− para el
+  zoom y el mapa redondo para saltar a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
+  que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal.
+- **Oficios** (`OFICIOS`): el constructor acelera y repara; agricultor, científico, ingeniero y simbiosis suben lo que se
+  produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.
+- **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana aún no (LS1), así que contra
+  ella el Polo tampoco lleva al Wendigo (*decisión nuestra, por equilibrio*).
+- **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
+- El santuario SAB-006 hace de campos hasta que SAB-007 tenga modelo, y SAB-005, de acogida de animales.
+
+## 8. Lo que queda
+
+- Los demás santuarios en la guerra (selva, nave, reino…), cada uno con sus edificios.
+- Los edificios reales que falten (hoy los de `SENAS`), y guerras entre personas.
+- Que lo absorbido se reconstruya de verdad en el santuario (hoy, la lista al final), territorio y acuerdos.
+- La primera guerra guionizada (canon §6), más dificultades del rival y los gigantes elementales.

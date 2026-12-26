@@ -75,7 +75,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     id: "SAB-002",
     nombre: EDIFICIO_SAB002,
     desc: "La variación del edificio de estudio: la escuela con sus materiales rehechos (madera, piedra, corteza, musgo, tela y cristal con su relieve) y tres niveles de detalle. Sus cinco salas cerradas son escenas aparte: lo de dentro no se dibuja desde fuera, y desde dentro no se dibuja el exterior.",
-    medidas: "92 × 67 × 53 m (lámina 01: 76 × 54 × 68)",
+    medidas: "94 × 53 × 60 m (lámina 01: 76 × 54 × 68)",
     donde: "Sabana nueva, en su claro del sector D2",
     exterior: () => aqui(new Sab002()),
     puertas: [
@@ -83,7 +83,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
       ...SALAS_INTERIOR_SAB002.map((s, i) => puertaSala(s, SALAS_SAB002[i]!.bx, SALAS_SAB002[i]!.by, SALAS_SAB002[i]!.z)),
     ],
     salas: SALAS_INTERIOR_SAB002,
-    nota: "506 404 / 261 810 / 86 664 polígonos (cerca, media, lejos). La colisión del GLB es solo una caja: dentro se anda con el plano de la escuela.",
+    nota: "435 265 / 244 173 / 77 524 polígonos (cerca, media, lejos). La colisión del GLB es solo una caja: dentro se anda con el plano de la escuela.",
   },
   {
     id: "SAB-006",

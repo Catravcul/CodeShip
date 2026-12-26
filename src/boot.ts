@@ -125,26 +125,24 @@ function goFromSun(): boolean {
     cargarEscenario(e);
     return true;
   }
-  if (to !== "terrestre") return false;
+  const polo = to === "terrestre" ? escenario("polo-dragon") : undefined;
+  if (!polo) return false;
   startSession({ slotId: book.newSlot(), resume: undefined });
   performance.mark("codeship-inicio-elegido");
-  showLoading("terrestre");
-  void import("./sanctuary-one");
+  cargarEscenario(polo);
   return true;
 }
 
 /**
  * LOADS AN ESCENARIO ON ITS OWN (Berón 2026-12-16 21:07: «cada escenario debe ser independiente para cargarse
- * directamente desde la portada de inicio»; levels/data/escenarios.ts): its cover, then its page: the ice, the 2's ship,
- * the 3's kingdom or island (the same scene, its level or zone fixed first), the 6, the Sun; the savanna, the plant and
- * the trench floor in src/escena-suelta.ts, without loading their sanctuary first. `seguir`: the 3's zone her game is
+ * directamente desde la portada de inicio»; levels/data/escenarios.ts): its cover, then its page: the 2's ship,
+ * the 3's kingdom or island (the same scene, its level or zone fixed first), the 6, the Sun; the 1's (the pole, the
+ * savanna, the selva), the plant and the trench floor in src/escena-suelta.ts, without loading their sanctuary first. `seguir`: the 3's zone her game is
  * in (no arrival of the door); `punto`: in the 2's ship, the way point she arrives at (back from a gate's escenario).
  */
 function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly punto?: string } = {}): void {
   showLoading(e.nivel, document.body, e.id);
   switch (e.carga) {
-    case "s1-hielo":
-      return void import("./sanctuary-one");
     case "s2-nave":
       fijarNivelEscena(2);
       if (o.punto) fijarPuntoNave(o.punto);
@@ -159,7 +157,6 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
       return void import("./santuario-sol");
     case "s1-sabana":
     case "s1-selva":
-    case "s1-polo":
     case "s1-polo-dragon":
     case "edificio-ring":
     case "s2-planta":
@@ -234,7 +231,9 @@ function jugar(level: Level, choice: StartChoice): void {
   // The escenario chosen on the world map (Berón 2026-12-16 21:07), each loaded on its own; with none, the level's own
   // start (its kept game's place; the 3: the zone of her game, `?zona=` or the kingdom).
   const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
-  const e = choice.escenario ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
+  // Sanctuary 1's kept game says which escenario its place is in (saves/domain/terrestre-state.ts `escenario`).
+  const suyo = choice.kind === "continuar" && isRecord(choice.slot.state) && typeof choice.slot.state.escenario === "string" ? escenario(choice.slot.state.escenario) : undefined;
+  const e = choice.escenario ?? suyo ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
   // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
   // starts at its own start (the campus), not at the Mapa's arrival.
   if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });
@@ -274,7 +273,17 @@ window.addEventListener("hashchange", alCambiarHash);
 const portada = new Portada(document.body, (d) => ir(d));
 const start = new StartScreen(document.body, LEVELS, saves, jugar, () => ir("portada"));
 const historia = new Historia(document.body, LEVELS, saves, jugar, () => ir("portada"));
-const guerras = new Guerras(document.body, () => ir("portada"));
+const guerras = new Guerras(document.body, () => ir("portada"), (sala) => {
+  // Loaded only when a war starts; if she has left the page meanwhile, it does not. Back from it, to its page.
+  void import("./guerra").then(
+    ({ empezarGuerra }) => {
+      if (!guerras.visible) return;
+      guerras.hide();
+      empezarGuerra(sala, () => mostrar("guerras"));
+    },
+    () => guerras.avisa("No se ha podido cargar la guerra. Comprueba la conexión y recarga la página."),
+  );
+});
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).

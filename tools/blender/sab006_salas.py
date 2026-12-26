@@ -153,9 +153,9 @@ def pilar(m, k, alto=None):
     else:
         torno(m, p, pie + [(0.26, Z_FUSTE - 0.15), (0.37, Z_FUSTE + 0.1), (0.35, Z_FUSTE + 0.4), (0.18, H_ARCO - 0.25), (0.13, H_VIGA)], 10, ORO, ORO_C)
     z0, z1 = (Z_FUSTE + 0.75, H_ARCO + 0.12) if not alto else (alto - 0.1, alto + 0.4)
-    for i in range(8):  # the leaves in its fork
+    for i in range(6):  # the leaves in its fork (round 29: a bud, as the elevations; it was a bush)
         b = a + m.rng.uniform(-1.1, 1.1) + math.pi
-        ramo(m, p + polar(0.3, b, m.rng.uniform(z0, z1)), polar(1, b, 0.6), m.rng.uniform(0.75, 1.1) * (H_ARCO / 2.85), (0.75, 1.0, 0.5), HIEDRA, (0,))
+        ramo(m, p + polar(0.3, b, m.rng.uniform(z0, z1)), polar(1, b, 0.6), m.rng.uniform(0.42, 0.66) * (H_ARCO / 2.85), (0.75, 1.0, 0.5), HIEDRA, (0,))
     if not alto:  # (S07-A: a round green fruit amid them)
         bola(m, p + polar(0.36, a + math.pi, H_ARCO - 0.3), (0.16, 0.16), 8, 5, mat=COLOR, col=(0.58, 0.8, 0.2))
 
@@ -368,13 +368,17 @@ def arbol_central(m, entero=True, seta=False, frondoso=False):
     nivelar(m, (0,), tubo, [polar(2.38, TAU * i / 28, 0.78) for i in range(28)], 0.3, ORO, 7, True, ORO_C)
     disco(m, (0, 0, 0.7), 2.3, COLOR, (0.22, 0.3, 0.1), 20)
     tope = H_TECHO - 0.15 if entero else 3.1  # (cut, the sheets draw it a tall slender trumpet, hollow at its mouth)
-    perfil_ = [(1.5, 0.6), (1.05, 0.95), (0.72, 1.4), (0.56, 1.9)] + ([(0.5, tope - 1.3), (0.7, tope - 0.5), (1.3 if not seta else 3.4, tope)] if entero else [(0.47, tope - 0.7), (0.52, tope - 0.25), (0.66, tope), (0.46, tope), (0.4, tope - 0.5)])
+    perfil_ = [(0.86, 0.6), (0.7, 0.95), (0.58, 1.4), (0.5, 1.9)]  # (round 29: slender, its bed of green in sight between the roots)
+    perfil_ += ([(0.5, tope - 1.3), (0.7, tope - 0.5), (1.3 if not seta else 3.4, tope)] if entero else [(0.47, tope - 0.7), (0.52, tope - 0.25), (0.66, tope), (0.46, tope), (0.4, tope - 0.5)])
     torno(m, (0, 0, 0), perfil_, 14, ORO, ORO_C)
     if not entero:
         disco(m, (0, 0, tope - 0.45), 0.38, COLOR, (0.45, 0.26, 0.05), 12)
-    for i in range(4):  # the roots that buttress it
-        a0 = TAU * i / 4 + 0.6
-        nivelar(m, (0,), tubo, [polar(2.15, a0, 0.68), polar(1.55, a0 + 0.06, 0.95), polar(0.95, a0 + 0.14, 1.5), polar(0.58, a0 + 0.22, 2.0)], lambda t: 0.36 - 0.17 * t, ORO, 7, False, (1.0, 0.74, 0.22))
+    for i in range(5):  # the roots that buttress it
+        a0 = TAU * i / 5 + 0.6
+        nivelar(m, (0,), tubo, [polar(1.95, a0, 0.66), polar(1.5, a0 + 0.04, 0.86), polar(0.98, a0 + 0.09, 1.25), polar(0.62, a0 + 0.14, 1.75), polar(0.42, a0 + 0.18, 2.35)], lambda t: 0.3 - 0.1 * t, ORO, 7, False, (1.0, 0.74, 0.22))
+    for i in range(20):  # the bed: round cushions of green (the iso views)
+        a, q = i * 2.39996, 0.75 + 1.2 * math.sqrt(i / 20)
+        nivelar(m, (0,), bola, polar(q, a, 0.74), (0.34, 0.2), 7, 4, mat=COLOR, col=(0.24 + 0.05 * (i % 3), 0.46 + 0.05 * (i % 2), 0.1))
     for i in range(22):  # the green at its foot
         a = TAU * i / 22 + m.rng.uniform(-0.12, 0.12)
         e = m.rng.uniform(0.42, 0.62)
@@ -505,6 +509,7 @@ def cascara(m, S, modo="entera", alto=None):
     vidrio = NOCHE if S.get("noche") else VIDRIO_S
     ciegos = S.get("ciegos", {})
     ZOCALO[0] = S.get("zocalo", CREMA)
+    m.centro = (0, 0)  # the vertices of the tree (or the column) at its middle
     m.aceros = []  # this shell's steel doors: (its first vertex, its last and one more, its bay's angle). (The reviewer of round 27: kept in the mesh itself, it was a list of the module's that only held while holgar followed cascara on the same mesh.)
     if modo != "techo":
         suelo(m, S.get("gris", False))
@@ -528,11 +533,13 @@ def cascara(m, S, modo="entera", alto=None):
             v0_ = len(m.v)
             puerta_acero(m, j, S.get("copos", False) and 30 * j == 270)
             m.aceros.append((v0_, len(m.v), 30 * j))
+    v0_ = len(m.v)
     if modo != "suelo" and S.get("arbol", True):
         if S.get("seta"):
             columna_central(m, modo == "entera" or max(corta(30 * j) or 9 for j in range(12)) > 1.12)
         else:
             arbol_central(m, modo == "entera", frondoso=S.get("techo") == "cupula")
+    m.centro = (v0_, len(m.v))
 
 
 def fondo(nombre):
@@ -677,7 +684,8 @@ def cargar(m, tipo, w, d, z, alto, x=0.0, y=0.0):
         for i in range(n):
             xi = x - w / 2 + w * (i + 0.5) / n
             bloque(m, (xi, y, z + 0.05), (w / n - 0.06, d * 0.8, 0.1), ACERO, ACERO_M)
-            mata(m, (xi, y, z + 0.1), (0.17, 0.17, min(0.3, alto * 0.7)), 5, 0.3)
+            bola(m, (xi, y - 0.05, z + 0.17), (0.17, 0.12), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
+            mata(m, (xi, y, z + 0.14), (0.17, 0.17, min(0.3, alto * 0.7)), 5, 0.32)
 
 
 def estante(m, w=1.6, h=2.0, d=0.5, niveles=4, carga="botes", x=0.0, y=0.0, base=False):
@@ -1195,15 +1203,18 @@ def marmita(m, x, y=0.0, r=1.2):
     for i in range(4):
         b = TAU * i / 4 + 0.785
         px, py = x + r * 1.02 * math.cos(b), y + r * 1.02 * math.sin(b)
-        bloque(m, (px, py, 0.95), (0.12, 0.12, 1.9), ACERO, ACERO_C)
+        bloque(m, (px, py, 0.8), (0.14, 0.14, 1.6), ACERO, ACERO_C)
+        with m.con(Matrix.Translation((x, y, 0.0)) @ Matrix.Rotation(TAU * i / 4, 4, 'Z')):  # the low rails that join them
+            for z in (0.2, 0.42):
+                bloque(m, (r * 0.72, 0.0, z), (0.08, r * 1.44, 0.08), ACERO, ACERO_C)
         cilindro(m, (px, py, 0.0), 0.12, 0.12, ORO, ORO_C, 6)
-    torno(m, (x, y, 0.55), [(0.0, 0.0), (r * 0.5, 0.06 * k), (r * 0.85, 0.3 * k), (r, 0.62 * k), (r, 0.85 * k), (r * 1.07, 0.85 * k), (r * 1.07, 0.95 * k), (r * 0.9, 1.0 * k), (0.26, 1.08 * k), (0.26, 1.3 * k), (0.0, 1.3 * k)], 14, ACERO, ACERO_M)
-    torno(m, (x, y, 0.55 + 0.4 * k), [(r + 0.02, 0.0), (r + 0.02, 0.08)], 14, ORO, ORO_C)
-    bloque(m, (x, y - r - 0.03, 0.55 + 0.72 * k), (0.5, 0.02, 0.09), CIAN, (1, 1, 1))
+    torno(m, (x, y, 0.25), [(0.0, 0.0), (r * 0.5, 0.06 * k), (r * 0.85, 0.3 * k), (r, 0.62 * k), (r, 0.85 * k), (r * 1.07, 0.85 * k), (r * 1.07, 0.95 * k), (r * 0.9, 1.0 * k), (0.26, 1.08 * k), (0.26, 1.3 * k), (0.0, 1.3 * k)], 14, ACERO, ACERO_M)
+    torno(m, (x, y, 0.25 + 0.4 * k), [(r + 0.02, 0.0), (r + 0.02, 0.08)], 14, ORO, ORO_C)
+    bloque(m, (x, y - r - 0.03, 0.25 + 0.72 * k), (0.5, 0.02, 0.09), CIAN, (1, 1, 1))
     # (its hood a tall bright cone, as the iso views draw it: it was a flat lid)
-    torno(m, (x, y, 2.5), [(r * 1.12, 0.0), (r * 1.12, 0.14), (r * 0.78, 0.5), (0.4, 1.02), (0.24, 1.06), (0.24, 1.3 if CORTE else 1.9)], 14, ACERO, ACERO_M)
+    torno(m, (x, y, 2.2), [(r * 1.12, 0.0), (r * 1.12, 0.14), (r * 0.78, 0.5), (0.4, 1.02), (0.24, 1.06), (0.24, 1.3 if CORTE else 2.2)], 14, ACERO, ACERO_M)
     for s in (-1, 1):
-        bloque(m, (x + s * r * 0.5, y - r * 0.97, 2.57), (0.3, 0.03, 0.06), CIAN, (1, 1, 1))
+        bloque(m, (x + s * r * 0.5, y - r * 0.97, 2.27), (0.3, 0.03, 0.06), CIAN, (1, 1, 1))
 
 
 def grafica(m, x, y, zc, w, h):
@@ -1682,7 +1693,7 @@ def conservacion(m):
     with m.con(W(120)):
         consola(m, -2.2)
         for i in range(3):
-            deposito(m, (-0.85, 0.6, 1.85)[i], 0.0, (0.7, 0.52, 0.52)[i], (2.15, 1.85, 1.85)[i])
+            deposito(m, (-0.85, 0.6, 1.85)[i], 0.0, (0.54, 0.5, 0.46)[i], (2.35, 2.2, 2.05)[i], 0.22)  # (round 29: tall and slim, on short feet)
     with m.con(W(90)):
         deposito(m, -2.3, 0.0, 0.25, 1.2, 0.2)
         nevera3(m, 2.6, 2.1, 0.8, -0.8)
@@ -1717,8 +1728,8 @@ def conservacion(m):
     # D: the tanks; a cabinet, the bottling bench and a unit; racks of produce and a cabinet
     with m.con(W(210)):
         deposito(m, -2.2, 0.0, 0.3, 1.3, 0.2)
-        deposito(m, -1.0, 0.0, 0.55, 1.9)
-        deposito(m, 0.4, 0.0, 0.55, 1.9)
+        deposito(m, -1.0, 0.0, 0.5, 2.2, 0.22)
+        deposito(m, 0.4, 0.0, 0.5, 2.2, 0.22)
         deposito(m, 1.6, 0.0, 0.3, 1.3, 0.2)
     with m.con(W(180)):
         armario(m, -2.0, 0.0, 0.8, 1.3)
@@ -1895,13 +1906,13 @@ def jardinera(m, x, w=1.3, y=0.0, h=0.5):
         # (Round 26) a head of green under the leaves, and more of them: the sheets' planters brim (S07-A, C); these
         # were a few sprigs with the tub's rim in sight between them.
         bola(m, (xi, y, h + 0.02), (0.27, 0.3), 7, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.18), 0.1))
-        mata(m, (xi, y, h + 0.12), (e, e * 0.8, e * 1.15), 9, 0.5)
+        mata(m, (xi, y, h + 0.14), (e, e * 0.8, e * 1.15), 10, 0.68)
 
 
 SOFA = (0.9, 0.88, 0.86)
 
 
-def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
+def sofa_curvo(m, a, r=9.3, R=2.6, medio=98.0):
     """A plump sofa bent into a C (S07-A's plan and iso views): it turns its back to a tub of greens in its hollow, which
     opens to the wall; one sits round its outside, looking at the room."""
     c = tuple(polar(r, G(a)))[:2]
@@ -1911,16 +1922,18 @@ def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
         b = a0 + (a1 - a0) * k / 6
         sector(m, R - 0.1, R + 0.01, b - 1.6, b + 1.6, 0.0, 0.33, COLOR, (0.8, 0.76, 0.72), 2, c=c)
     sector(m, R - 0.78, R + 0.04, a0, a1, 0.33, 0.48, COLOR, SOFA, c=c)  # the seat
-    sector(m, R - 1.4, R - 0.68, a0 - 2, a1 + 2, 0.33, 0.98, COLOR, SOFA, c=c)  # its thick back
-    sector(m, R - 1.33, R - 0.75, a0 - 2, a1 + 2, 0.98, 1.04, COLOR, (0.97, 0.96, 0.94), c=c)
+    sector(m, R - 1.16, R - 0.68, a0 - 2, a1 + 2, 0.33, 0.86, COLOR, SOFA, c=c)  # its back
+    sector(m, R - 1.1, R - 0.74, a0 - 2, a1 + 2, 0.86, 0.92, COLOR, (0.97, 0.96, 0.94), c=c)
     for b in (a0, a1):
-        sector(m, R - 1.4, R + 0.04, b - 4, b + 4, 0.0, 0.72, COLOR, SOFA, 2, c=c)  # an arm at either end, down to the floor
-    cilindro(m, (c[0], c[1], 0.0), R - 1.4, 0.8, COLOR, (0.8, 0.74, 0.64), 14)  # the tub
-    disco(m, (c[0], c[1], 0.78), R - 1.48, COLOR, (0.3, 0.22, 0.14), 14)
+        sector(m, R - 1.16, R + 0.04, b - 4, b + 4, 0.0, 0.72, COLOR, SOFA, 2, c=c)  # an arm at either end, down to the floor
+    c = tuple(polar(r + 0.3, G(a)))[:2]  # the tub, lower than the back and towards the wall: its green spills out of the C's mouth
+    cilindro(m, (c[0], c[1], 0.0), R - 1.48, 0.55, COLOR, (0.8, 0.74, 0.64), 14)
+    disco(m, (c[0], c[1], 0.53), R - 1.56, COLOR, (0.3, 0.22, 0.14), 14)
     for k in range(7):
         e = m.rng.uniform(0.4, 0.52)
         q = polar(0.62 if k else 0.0, TAU * k / 6)
-        mata(m, (c[0] + q.x, c[1] + q.y, 0.8), (e, e, e * 1.5), 6, 0.78)
+        bola(m, (c[0] + q.x, c[1] + q.y, 0.6), (0.4, 0.34), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))  # (round 30: it brims, as the plan and the iso views)
+        mata(m, (c[0] + q.x, c[1] + q.y, 0.72), (e, e, e * 1.3), 10, 0.95)
 
 
 def dispensador(m, x, y=0.0, h=1.6, w=0.6):
@@ -2006,10 +2019,10 @@ def buffet(m):
 def comedor(m):
     with m.con(P(90, RS - 1.75)):
         buffet(m)
-    for a, r, R, n in ((132, 4.6, 1.15, 5), (48, 4.6, 1.15, 5), (180, 5.7, 1.5, 6), (0, 5.7, 1.5, 6), (229, 5.0, 1.15, 5), (311, 5.0, 1.15, 5), (270, 6.7, 1.45, 6)):
+    for a, r, R, n in ((132, 4.85, 1.15, 5), (48, 4.85, 1.15, 5), (180, 5.7, 1.5, 6), (0, 5.7, 1.5, 6), (229, 5.15, 1.15, 5), (311, 5.15, 1.15, 5), (270, 6.7, 1.45, 6)):
         mesa_redonda(m, polar(r, G(a)), R, n)
-    for a in (138, 42, 216, 324):
-        sofa_curvo(m, a)
+    for a, medio in ((143, 86.0), (42, 98.0), (216, 98.0), (324, 98.0)):
+        sofa_curvo(m, a, medio=medio)  # (the first keeps clear of the school's door, at 120: what stands before a door is taken away whole)
     # by the windows: tables with their stools and planters of greens; the dispensers on B and D; bins by the door
     for a in (120, 60, 240, 300):
         with m.con(W(a)):
@@ -2136,7 +2149,8 @@ def distribucion(m):
 
 def maceta(m, x, y=0.0, e=0.45):
     torno(m, (x, y, 0.0), [(0.22, 0.0), (0.32, 0.36), (0.34, 0.42), (0.28, 0.42), (0.0, 0.38)], 10, COLOR, TELA)
-    mata(m, (x, y, 0.4), (e, e, e * 1.2), 8, e)
+    bola(m, (x, y, 0.5), (0.3, 0.26), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))
+    mata(m, (x, y, 0.5), (e, e, e * 1.2), 9, e * 1.3)
 
 
 def verdor(m, c, w, d, fresas=False):
@@ -2182,8 +2196,9 @@ def cantero(m, a, r=5.6, ancho=32.0, fondo_=2.0, fresas=False):
             p = polar(r0 + 0.46 + (fondo_ - 0.92) * j, G(a - ancho + 2.2 + (2 * ancho - 4.4) * (i + 0.5) / na), 0.66)
             bola(m, p + Vector((0, 0, 0.06)), (0.4, 0.28), 6, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.13), 0.12))
             mata(m, p + Vector((0, 0, 0.16)), (e, e, e), 6, 0.6)
-            if fresas and (i + j) % 2 == 0:
-                bola(m, p + Vector((0.16, 0.16, 0.36)), (0.13, 0.13), 5, 3, mat=COLOR, col=(0.92, 0.12, 0.1))
+            if fresas and j == 0 and i % 3 < 2:  # (round 32: the plan and the iso views, great tomatoes along the edge by the tree)
+                for q in (-0.2, 0.18):
+                    bola(m, p + Vector((q, 0.16 - q, 0.4)), (0.19, 0.18), 6, 4, mat=COLOR, col=(0.92, 0.14, 0.08))
 
 
 def invernadero(m):
@@ -2241,6 +2256,14 @@ def invernadero(m):
         # body's width behind them: the aisle round the wall could not be walked)
         cantero(m, a, 5.45, 33, 1.4, f0)
         cantero(m, a, 7.0, 31, 1.4, f1)
+    for j in range(12):  # (round 29: the elevations) and those that hang along each arch, over its glass
+        if 30 * j in (0, 60, 90, 180, 270):
+            continue
+        for i in range(9):
+            t = (i + m.rng.uniform(0.1, 0.9)) / 9
+            a, z = arco_de(j, t)
+            cae = m.rng.uniform(0.1, 0.35) + 0.7 * abs(2 * t - 1) ** 2 * m.rng.random()
+            ramo(m, polar(RS - 0.45, G(a), z - cae), polar(1, G(a) + math.pi, 0.2), m.rng.uniform(0.4, 0.7), (0.7, 1.0, 0.45), HIEDRA, (0,))
     for k in range(12):  # the vines that climb every pillar
         a = G(15 + 30 * k)
         for i in range(9):
@@ -2273,11 +2296,10 @@ def cocina(m):
         estante(m, 1.9, 1.7, 0.55, 4, ("botes", "botes", "ollas", "botes"), -1.1, base=True)
         banco(m, 1.3, 1.3, (("botes", 0.0),))
     # B: a rack; the wall of cold cabinets; the control desk and its units
+    # (round 30: the doors to the rooms beside it stand at 0 and 180 degrees, and took away the two pieces each side is
+    # known by, the wall of cold cabinets and the ovens: they stand now in the free bay next to it)
     with m.con(W(30)):
-        estante(m, 2.2, 1.7, 0.55, 4, "botes", 0.0, base=True)
-    with m.con(W(0)):
-        nevera2(m, 2.0, 2.3, 0.85, -1.02, 0.0, False)
-        nevera2(m, 2.0, 2.3, 0.85, 1.02, 0.0, False)
+        nevera3(m, 3.6, 2.5, 0.85, 0.0)
     with m.con(W(330)):
         consola(m, -2.0)
         banco(m, -0.9, 1.1, (("monitor", 0.0),))
@@ -2290,16 +2312,20 @@ def cocina(m):
     with m.con(W(240)):
         estante(m, 1.0, 1.7, 0.55, 4, "botes", -2.0)
         banco(m, 0.4, 3.6, (("fregadero", -1.1), ("fregadero", 0.0), ("fregadero", 1.1)))
-    # D: racks of jars; the ovens; a low oven and a rack
+    # D: the two great ovens; the console, a glazed cabinet and a rack of jars
     with m.con(W(210)):
-        estante(m, 2.0, 1.7, 0.55, 4, "botes", -0.9, base=True)
-        consola(m, 1.2)
-    with m.con(W(180)):
-        horno(m, 1.7, 1.9, 0.85, -0.9, 0.0, 1)
-        horno(m, 1.7, 1.9, 0.85, 0.9, 0.0, 1)
+        horno(m, 1.8, 2.1, 0.85, -0.95, 0.0, 1)
+        horno(m, 1.8, 2.1, 0.85, 0.95, 0.0, 1)
+        for x in (-0.95, 0.95):  # the trays of loaves in sight behind their glass
+            for k in range(4):
+                z = 0.62 + 0.32 * k
+                bloque(m, (x, -1.33, z), (1.24, 0.05, 0.03), ACERO, ACERO_O)
+                for q in (-0.42, -0.14, 0.14, 0.42):
+                    bola(m, (x + q, -1.35, z + 0.07), (0.12, 0.065), 6, 4, mat=COLOR, col=m.var((0.86, 0.5, 0.14), 0.1))
     with m.con(W(150)):
-        horno(m, 1.5, 1.2, 0.8, -1.2, 0.0, 2)
-        estante(m, 2.0, 1.7, 0.55, 4, "botes", 0.8, base=True)
+        consola(m, -1.9, 0.0, 0.7, 1.5)
+        vitrina(m, 1.5, 1.6, 0.7, -0.6, 0.0, "panes")
+        estante(m, 1.9, 1.7, 0.55, 4, "botes", 1.3, base=True)
     # the three curved islands round the great column, trimmed in gold
     # (the plan: a long one behind the column, 116 degrees of the ring, and two of 70 before it, 2.1 m deep, their ends
     # eased; trays of food along each)
@@ -2346,7 +2372,7 @@ SALAS = {
     "invernadero": dict(nombre="Invernadero complementario", lamina=("S08", "S08-A_Invernadero.png"), hacer=invernadero, sitio=(0, 25, 36.5), lados=dict(A=90, B=0, C=270, D=180), techo="cupula", grados=115, altos=BAJOS,
                         cajas=dict(planta=(40, 35, 460, 465), A=(562, 8, 1530, 115), B=(562, 125, 1530, 230), C=(562, 240, 1530, 347), D=(562, 357, 1530, 465), iso1=(5, 478, 405, 720),
                                    iso2=(412, 478, 808, 720), cupula=(815, 478, 1097, 685), techo=(1104, 478, 1318, 685), suelo=(1325, 478, 1530, 685)), iso=(270, 250)),
-    "cocina": dict(nombre="Cocina profesional nocturna", lamina=("S03", "S03-C_Cocina_nocturna.png"), hacer=cocina, sitio=(0, 25, 26.0), lados=dict(A=90, B=0, C=270, D=180), noche=True, gris=True, seta=True, grados=66, altos=(2.0, 3.9, 4.6, 7.2), iso_fondo=True, iso_el=20, iso_z=2.9, ancho=dict(iso1=23.8, iso2=23.8),
+    "cocina": dict(nombre="Cocina profesional nocturna", lamina=("S03", "S03-C_Cocina_nocturna.png"), hacer=cocina, sitio=(0, 25, 26.0), lados=dict(A=90, B=0, C=270, D=180), noche=True, gris=True, seta=True, zocalo=(0.42, 0.26, 0.13), ciegos={j: (0.42, 0.26, 0.13) for j in (0, 60, 120, 180, 270)}, grados=66, altos=(2.0, 3.9, 4.6, 7.2), iso_fondo=True, iso_el=20, iso_z=2.9, ancho=dict(iso1=23.8, iso2=23.8),
                    cajas=dict(planta=(950, 8, 1375, 383), A=(8, 398, 508, 552), B=(518, 398, 1008, 552), C=(8, 562, 508, 725), D=(518, 562, 1008, 725), iso1=(1018, 395, 1380, 565),
                               iso2=(1018, 570, 1380, 735)), iso=(270, 90)),
 }
@@ -2487,6 +2513,9 @@ def racimos(m, tz, hueco=0.15, aparte=None):
     return solos + list(juntos.values())
 
 
+ISLA = {"preparacion": 0.3, "comedor": 0.0, "conservacion": 1.15, "almacen": 1.0, "procesamiento": 1.0, "invernadero": 0.7, "distribucion": 0.75, "camara": 0.5}  # how much of its room's widening each room's islands take, where 0.75 would leave no way round them
+
+
 def holgar(m, sala, nv0, K):
     """The furniture just built (the vertices from nv0 on; before them, the shell): what stands before a door goes, and
     with K the shell grows K times across while each group of furniture keeps its size and moves out: a row against the
@@ -2502,10 +2531,14 @@ def holgar(m, sala, nv0, K):
             grupos.setdefault(g, []).append((v0, v1))
         # (The reviewer of round 26) a steel door keeps the sheet's size and goes out with its wall, as a row of furniture
         # does: grown with the shell, in the widest rooms it stood 4.4 m across and under two high.
+        centro = range(*getattr(m, "centro", (0, 0)))
         suya = {i: a for v0, v1, a in getattr(m, "aceros", ()) for i in range(v0, min(v1, nv0))}
         for i in range(nv0):
             if i in suya:
                 m.v[i] = m.v[i] + Vector((math.cos(G(suya[i])) * (K - 1) * RS, math.sin(G(suya[i])) * (K - 1) * RS, 0))
+            elif i in centro:  # (round 29) the tree keeps the sheet's girth up to the arches; only its crown follows the ceiling out
+                k_ = 1 + (K - 1) * min(1.0, max(0.0, (m.v[i].z - H_ARCO) / max(0.1, H_TECHO - H_ARCO)))
+                m.v[i] = Vector((m.v[i].x * k_, m.v[i].y * k_, m.v[i].z))
             else:
                 m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
         rodea = lambda xs, ys: min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5
@@ -2527,6 +2560,8 @@ def holgar(m, sala, nv0, K):
             if not idx:
                 continue
             xs, ys = [m.v[i].x for i in idx], [m.v[i].y for i in idx]
+            if max(math.hypot(x, y) for x, y in zip(xs, ys)) < 3.6:  # what hugs the tree's planter (its guard rail) stays with it
+                continue
             if rodea(xs, ys):  # one thing that rings the middle: it grows with the shell
                 for i in idx:
                     m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
@@ -2538,8 +2573,13 @@ def holgar(m, sala, nv0, K):
             lejos = max(math.hypot(x, y) for x, y in zip(xs, ys))
             paso = (K - 1) * (RS if lejos > RS - 1.9 else d)
             dv = Vector((cx / d * paso, cy / d * paso, 0))
+            # (Round 32) an island out on the floor grows in plan with its room (not in height: a counter stays a counter), or
+            # the widened floor reads empty beside the sheets' plans, where the islands fill the ring round the tree.
+            crece = 1.0 if lejos > RS - 1.9 else 1 + (K - 1) * ISLA.get(sala, 0.75)
+            ox, oy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
             for i in idx:
-                m.v[i] = m.v[i] + dv
+                v = m.v[i]
+                m.v[i] = Vector((ox + (v.x - ox) * crece, oy + (v.y - oy) * crece, v.z)) + dv
     if ver:
         crecen = [(q[4], round(a, 2), round(diag(q[0], q[1]), 2)) for q, a in zip(trozos, antes) if a > 0.05 and diag(q[0], q[1]) > a * 1.02]
         print("CRECEN", sala, len(crecen), "de", len(trozos), "grupos", sorted({c[0] for c in crecen}), crecen[:6], flush=True)
@@ -2572,6 +2612,7 @@ def holgar(m, sala, nv0, K):
         ta = [-x * s + y * c for x, y in pts]
         return (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio
 
+    delante = []  # what stood before a door: each thing with its pieces
     finas = []  # (the door, its side, the slim thing's pieces, its edge on the door's side, its width, its reach from the middle)
     for a, tipo, c, s in puertas:
         medio, propia = media_de(tipo) + 0.3, propia_de(tipo)
@@ -2606,6 +2647,8 @@ def holgar(m, sala, nv0, K):
                 finas.append((a, tipo, c, s, lado, {q[0] for q in qs}, t0 if lado > 0 else -t1, t1 - t0, r0, r1))
             else:
                 fuera |= {p for p, _, _, u0, u1 in qs if u0 < medio and u1 > -medio}
+                if fuera & {q[0] for q in qs}:
+                    delante.append({q[0] for q in qs})
     corridas = 0
     esperan = {p for q in finas for p in q[5]} - fuera  # the slim ones not yet looked at: one that slides may push them on
     libre = {}  # where a slim one may start, by door and side: beside the portal
@@ -2639,6 +2682,46 @@ def holgar(m, sala, nv0, K):
         movidas |= suyas
         libre[(a, lado)] = fin + 0.03
         corridas += 1
+    # (Round 32) What stood before a door, sooner than lose it, goes round along the wall to the nearest bay with room for it.
+    def polar_de(ix):
+        """Its reach from the middle, its span round it about its own bearing, its heights."""
+        x, y = sum(m.v[i].x for i in ix) / len(ix), sum(m.v[i].y for i in ix) / len(ix)
+        th = math.atan2(y, x)
+        rs, ts, zs = [math.hypot(m.v[i].x, m.v[i].y) for i in ix], [math.remainder(math.atan2(m.v[i].y, m.v[i].x) - th, TAU) for i in ix], [m.v[i].z for i in ix]
+        return min(rs), max(rs), th + min(ts), th + max(ts), min(zs), max(zs)
+
+    if K != 1:
+        otras = {p: polar_de(ix) for p, ix in indices.items() if p not in fuera}
+        for suyas in sorted(delante, key=lambda q: -sum(len(indices[p]) for p in q)):
+            if not suyas <= set(indices) or not suyas & fuera or suyas & movidas:
+                continue
+            ix = [i for p in suyas for i in indices[p]]
+            r0, r1, t0, t1, z0, z1 = polar_de(ix)
+            if t1 - t0 > G(27) or r0 < 3.6:
+                continue
+            for paso_ in (g_ * u for g_ in range(3, 61, 3) for u in (1, -1)):
+                d = G(paso_)
+                a0, a1 = t0 + d - 0.012, t1 + d + 0.012
+                if r1 > (RS - 0.65) * K:  # clear of the pillars' feet, which stand between the bays
+                    pie, bahia = 0.6 / RS, round(math.degrees((a0 + a1) / 2) / 30)
+                    if a0 < G(30 * bahia - 15) + pie or a1 > G(30 * bahia + 15) - pie:
+                        continue
+                if any(z0 < b[5] and b[4] < z1 and r0 < b[1] + 0.05 and b[0] < r1 + 0.05 and abs(math.remainder((a0 + a1 - b[2] - b[3]) / 2, TAU)) < (a1 - a0 + b[3] - b[2]) / 2 for q, b in otras.items() if q not in suyas):
+                    continue
+                cd, sd = math.cos(d), math.sin(d)
+                pts = [(m.v[i].x * cd - m.v[i].y * sd, m.v[i].x * sd + m.v[i].y * cd) for i in ix]
+                if any(barre(c2, s2, media_de(t2) + (1.3 if sala == "procesamiento" else 0.6), pts) for _, t2, c2, s2 in puertas):  # (procesamiento: its washing station stands out before the school's door, and three abreast go round it)
+                    continue
+                for i, (x, y) in zip(ix, pts):
+                    m.v[i] = Vector((x, y, m.v[i].z))
+                fuera -= suyas
+                otras.update({p: polar_de(indices[p]) for p in suyas})
+                if ver:
+                    print("  SALVADO", sala, "de", round(math.degrees((t0 + t1) / 2)), "a", paso_, "grados; ancho", round((t1 - t0) * r1, 2), flush=True)
+                break
+            else:
+                if ver:
+                    print("  SIN HUECO", sala, "en", round(math.degrees((t0 + t1) / 2)), "ancho", round((t1 - t0) * r1, 2), "alto", round(z1 - z0, 2), flush=True)
     if ver and corridas:
         print("CORRIDAS", sala, corridas, flush=True)
     if fuera:
@@ -2867,7 +2950,7 @@ def escribir_salas(ruta):
         K = holgura_de(k)
         R = round(RS * K, 2)
         pasos = ", ".join(f'[{round((R - PASO_DENTRO) * math.cos(G(a)), 2)}, {round((R - PASO_DENTRO) * math.sin(G(a)), 2)}, "{d}"]' for a, d in PASOS.get(k, {}).items())
-        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {R}, holgura: {K}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {round((2.1 if S.get("seta") else 2.8) * K, 2)}, '
+        L.append(f'  {{ id: "{k}", bx: {bx}, by: {by}, z: {z}, fuera: {round(fuera, 2)}, r: {R}, holgura: {K}, alto: {round(alto, 2)}, cupula: {"true" if S.get("techo") == "cupula" else "false"}, medio: {2.1 if S.get("seta") else 2.8}, '
                  f'nombre: "{S["nombre"]}", lamina: "{S["lamina"][1][:5]}", llegada: [{lx}, {ly}], salida: [0.0, {round(-(R - PASO_DENTRO), 2)}], pasos: [{pasos}], ocupado: "{oc}" }},')
     L.append("] as const;")
     with open(ruta, "w", encoding="utf8", newline="\n") as f:

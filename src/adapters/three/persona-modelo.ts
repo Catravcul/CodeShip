@@ -21,12 +21,13 @@ import { lookKey } from "@modules/sanctuary-one/data/looks";
 export const PERSONAS_MODELADAS = [
   "domenica", "nevaeh", "kushal", "linduarda", "lizmibet", "tote", "sadhguru", "andrea", "goluis", "gohageneis", "irosene",
   "panterilia", "nesvitor", "amykhuz", "karen", "alicita", "ducristin", "josedrilo", "maite", "shalva", "adaguchi", "lale",
-  "ivelyna", "malena", "julian", "neo", "gallarle", "luciana", "wendigo",
+  "ivelyna", "malena", "julian", "neo", "gallarle", "luciana", "wendigo", "wendigo-ella",
 ] as const;
 export type PersonaModelada = (typeof PERSONAS_MODELADAS)[number];
 
-/** Who in looks.ts has a Blender model (Tote's GameObject in Cold Sanctuary is «JefeConstruccion»). */
-const ALIAS: Readonly<Record<string, PersonaModelada>> = { jefeconstruccion: "tote" };
+/** Who in looks.ts has a Blender model under another name (Tote's GameObject in Cold Sanctuary is «JefeConstruccion»;
+ * a look's key has only letters). */
+const ALIAS: Readonly<Record<string, PersonaModelada>> = { jefeconstruccion: "tote", wendigoella: "wendigo-ella" };
 
 /** The model of someone by their name, if they have one. */
 export function modeloDePersona(nombre: string): PersonaModelada | undefined {

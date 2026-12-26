@@ -475,8 +475,8 @@ def desnudo(pid):
     import persona_realista as Q
     P = CARAS[pid]
     Q.BASE_LEVEL = 2
-    body, eyes, _ = Q.body_mesh("hombre")
-    body, eyes = Q.fit_to_skeleton(body, eyes, "hombre", P)
+    body, eyes, _ = Q.body_mesh(P["base"])
+    body, eyes = Q.fit_to_skeleton(body, eyes, P["base"], P)
     Q.sculpt(body, eyes, P)
     c = R.coords(body)                                             # the sheets' skulls are lower over the brow
     k = P["craneo"]
@@ -493,11 +493,14 @@ def desnudo(pid):
         R.put(o, R.coords(o) + (0, .0042, .0016))
         o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .06
     body.data.materials[0].use_backface_culling = True             # drawn on both sides, its folds show as dark dots
-    for o in [body] + teeth:                                       # (painted before)
-        R.put(o, retocar(R.coords(o), RETOQUES[pid]))
-    R.put(body, dorso_recto(R.coords(body), *RETOQUES[pid]["dorso"]))
-    for o in eyes:
-        R.put(o, retocar(R.coords(o), RETOQUES[pid], True))
+    if pid in RETOQUES:
+        for o in [body] + teeth:                                   # (painted before)
+            R.put(o, retocar(R.coords(o), RETOQUES[pid]))
+        R.put(body, dorso_recto(R.coords(body), *RETOQUES[pid]["dorso"]))
+        for o in eyes:
+            R.put(o, retocar(R.coords(o), RETOQUES[pid], True))
+    else:                                                          # (the woman's base has its face elsewhere: its touches are a `molde`)
+        Q.molde(body, eyes, P)
     R.Skull.skin = R.bvh_of([body])[0]
     return body, eyes, teeth
 

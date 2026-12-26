@@ -116,11 +116,15 @@ ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(2.0, a), 
 # (from the west, 170°, clockwise by the north to the east, 4°, where it meets the reception as before: 166° at 17,2 m,
 # 50 m for its 6,4 m, a slope of 13 %), and the gate goes. ENTRADA_ESCUELA = True brings back the school's way in: export
 # again, and the walk plan (sab002-plano.ts) follows, and with it the patio and the door (sabana/domain/edificios.ts).
-ENTRADA_ESCUELA = False
-PIE_RAMPA = 170.0  # the plan angle of the ramp's foot (degrees), where the roots leave it room
+ENTRADA_ESCUELA = os.environ.get("SAB002_ENTRADA_ESCUELA") == "1"
+PIE_RAMPA = float(os.environ.get("SAB002_PIE", 170.0))  # the plan angle of the ramp's foot (degrees), where the roots leave it room
 if not ENTRADA_ESCUELA:
-    ci.SENDAS["entrada"] = ([Vector((0, 0, 0)) + polar(21.5, RAD(PIE_RAMPA)), Vector((0, 0, 0)) + polar(19.5, RAD(PIE_RAMPA))]
-                            + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18)) + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False)
+    # Its foot runs on along the curve (a square corner put each run's railing across the other's way: choques), 1,5 m:
+    # further, it starts among the left tree's roots (edificios.test.ts watches it).
+    _ini = polar(17.2, RAD(PIE_RAMPA))
+    _tan = Vector((math.sin(RAD(PIE_RAMPA)), -math.cos(RAD(PIE_RAMPA)), 0))  # the way up: clockwise
+    ci.SENDAS["entrada"] = ([_ini - _tan * 1.5] + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18))
+                            + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False)
 
 
 def g_centro(m):
@@ -149,9 +153,10 @@ ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
 # manantial naturalizado, nunca desde la cúpula. Proteger los huecos con barandillas». The monitoring room (I01) is the
 # reception's open deck, its lowest level: the Commander stands on it before the trunk (where the concept draws its cyan
 # hologram), its stream falls through a railed opening in the deck to a spring among the roots, in front (as M15).
-MINI = (6.6, -95.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
-HUECO = (8.9, 11.1, -102.0, -88.0)  # the opening in the deck: radii and angles
-MANANTIAL = (10.0, -95.0)  # the spring's middle on the ground, under the opening
+# It stands out of the way of the spiral ramp that winds over the reception (r 5.2–8.2 from −14° to −135°, 2.7 m up).
+MINI = (11.0, -100.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
+HUECO = (10.2, 11.8, -90.0, -80.0)  # the opening in the deck, beside it: radii and angles
+MANANTIAL = (11.0, -85.0)  # the spring's middle on the ground, under the opening
 AGUA_C = (0.62, 0.95, 1.0)
 ci.CORTES["recepcion"] = HUECO
 
@@ -217,10 +222,10 @@ def g_recepcion(m):
     pts = ([polar(r0 - 0.15, RAD(a0 + (a1 - a0) * k / 8), z) for k in range(9)] + [polar(r1 + 0.15, RAD(a1 - (a1 - a0) * k / 8), z) for k in range(9)])
     pretil(m, pts + pts[:1], 3)
     rc = (r0 + r1) / 2  # the gilded runnel from the basin's lip to the opening
-    ini, fin = polar(MINI[0] + 1.4, RAD(MINI[1]), z + 0.45), polar(r0 - 0.1, RAD(MINI[1]), z + 0.3)
+    ini, fin = polar(MINI[0], RAD(MINI[1] + 7.2), z + 0.45), polar(rc, RAD(a0 - 0.6), z + 0.3)
     tubo(m, [ini, fin], 0.16, METAL, 6, col=ORO)
     tubo(m, [ini + Z * 0.1, fin + Z * 0.1], 0.1, VIDRIO, 6, col=AGUA_C)
-    chorro(m, polar(rc, RAD(MINI[1]), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
+    chorro(m, polar(rc, RAD((a0 + a1) / 2), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
     manantial(m, polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.0))
 
 
@@ -229,9 +234,9 @@ ci.g_recepcion = g_recepcion
 ci.GRUPOS["recepcion"] = (g_recepcion, ci.GRUPOS["recepcion"][1])
 
 
-def emblema(m, c, ancho=5.6):
+def emblema(m, c, z_bajo, ancho=5.6):
     """The great golden atom (dossier: «gran emblema atómico dorado … simbólico»), upright, facing south: three orbits
-    round a cyan nucleus, on two brackets."""
+    round a cyan nucleus, hung on two gold rods from the underside of the deck over it (z_bajo)."""
     c = Vector(c)
     a, b = ancho / 2, ancho / 2 * 0.36
     for g in (0, math.pi / 3, -math.pi / 3):
@@ -244,14 +249,15 @@ def emblema(m, c, ancho=5.6):
     torno(m, c, [(0.01, -0.62), (0.44, -0.44), (0.62, 0.0), (0.44, 0.44), (0.01, 0.62)], 18, CIAN, (1, 1, 1))
     torno(m, c, [(0.01, -0.7), (0.5, -0.5), (0.7, 0.0), (0.5, 0.5), (0.01, 0.7)], 18, VIDRIO, (0.8, 0.95, 1))
     for sx in (-1, 1):
-        q = c + Vector((sx * a * 0.55, 0, -b * 0.4))
-        viga(m, q, q + Vector((0, 1.8, 0.6)), 0.14, 0.14, mat=METAL, col=ORO, testa=False)
+        q = c + Vector((sx * 1.2, 0, 0.6))
+        barra(m, q, Vector((q.x, q.y, z_bajo + 0.1)), redondo(0.09, 8), METAL, ORO, testa=False)
+        torno(m, Vector((q.x, q.y, z_bajo - 0.06)), [(0.22, 0), (0.22, 0.06), (0.12, 0.1)], 10, METAL, ORO)
 
 
 def g_observatorio(m):
     _g_observatorio(m)
     x, y, _, z, _ = ci.CUBIERTAS["observatorio"]
-    emblema(m, (x, y - 10.4, z - 2.4))
+    emblema(m, (x, y - 9.0, z - 3.0), z - 0.55)  # under the deck, within its rim (10 m)
 
 
 _g_observatorio = ci.g_observatorio
@@ -259,9 +265,416 @@ ci.g_observatorio = g_observatorio
 ci.GRUPOS["observatorio"] = (g_observatorio, ci.GRUPOS["observatorio"][1])
 
 
+# ── Tanda 5: chemistry and physics open, as the concept draws them ───────────────────────────────────────────────────
+
+# The concept draws the two labs as open pavilions: the tent on slim posts and pointed arches, a low rail between them,
+# the furniture seen from outside (the school, after sheets 09 and 12, glazes them). The bays keep their posts, arches
+# and beam; the glass gives way to a rail at the hand's height, none in the doorways.
+ABIERTAS = os.environ.get("SAB002_LABS_CERRADOS") != "1"
+_fachada = ci.fachada
+
+
+def fachada(m, R, z, h, n, puertas=(), abierta=None):
+    if not ABIERTAS or R != ci.PAREDES["quimica"]:
+        return _fachada(m, R, z, h, n, puertas, abierta)
+    g = TAU / n
+    puerta = {int((a % TAU) / g) for a in puertas}
+    for i in range(n):
+        if abierta and (RAD(abierta[0]) - g) % TAU <= ((i + 0.5) * g) % TAU <= RAD(abierta[1]) + g:
+            continue
+        p, q = polar(R, i * g, z), polar(R, (i + 1) * g, z)
+        viga(m, p, p + Z * h, 0.2, 0.2, mat=COLOR, col=CANTO)
+        viga(m, p + Z * (h - 0.1), q + Z * (h - 0.1), 0.2, 0.3, mat=COLOR, col=CANTO)
+        u = q - p
+        en = lambda s_, k: p + u * s_ + Z * k
+        tubo(m, [en(s_, 2.7 + (h - 3.3) * (1 - abs(2 * s_ - 1) ** 1.7)) for s_ in (0, 0.12, 0.3, 0.5, 0.7, 0.88, 1)], 0.06, METAL, 4, col=BRONCE)
+        tubo(m, [en(s_, h - 0.2 - 0.5 * (1 - abs(2 * s_ - 1) ** 1.2)) for s_ in (0, 0.2, 0.5, 0.8, 1)], 0.04, METAL, 4, col=ORO)
+        if i in puerta:
+            continue
+        for k in (0.98, 0.55):
+            viga(m, en(0, k), en(1, k), 0.07 if k > 0.9 else 0.04, 0.09 if k > 0.9 else 0.04, mat=METAL, col=ORO if k > 0.9 else BRONCE, testa=False)
+        for s_ in (0.25, 0.5, 0.75):
+            viga(m, en(s_, 0.05), en(s_, 0.98), 0.04, 0.04, mat=METAL, col=BRONCE, testa=False)
+
+
+ci.fachada = fachada
+
+
 def vista_concepto(ruta):
     ojo, c, lente = CAM_CONCEPTO
     foto(ruta, None, c, 15.36, 10.24, 1024, ojo, lente)
+
+
+# ── Tanda 4: the rooms, with their activities (I01–I24) and room for three abreast ─────────────────────────────────
+
+# Dossier 04: each code is an activity, «no necesariamente un recinto físico independiente»; they are grouped in the
+# pavilions there are («no ampliar ni rediseñar los pabellones»). Berón (2026-12-25, docs/design/reglas.md): between the
+# furniture and through the doors, room for three people side by side: PASO m, from the door to every piece.
+PASO = 2.0
+S = ci.salas
+G = math.radians
+PUERTAS_SALA = {"quimica": [3.0], "fisica": [185.0], "biologia": [math.degrees(math.atan2(-1.8, 9.4))],
+                "biblioteca": [math.degrees(math.atan2(-8.8, -4.4)), 160.0, 2.0], "observatorio": [150.0]}
+AMARILLO, GRIS = (0.95, 0.74, 0.16), (0.82, 0.84, 0.86)
+
+
+def vitrina_gases(m, p, a, w=1.5, d=0.85):
+    """I03's fume cupboard: a cabinet, a glazed box with its sash and flasks inside, a steel hood and its duct up."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, 0.45), (w, d, 0.9), MADERA, S.MARFIL)
+        caja(m, (0, -d / 2 - 0.005, 0.45), (w - 0.1, 0.02, 0.7), MADERA, m.var(S.NOGAL))
+        caja(m, (0, 0, 0.93), (w + 0.04, d + 0.04, 0.06), COLOR, S.ORO)
+        for sx in (-1, 1):
+            caja(m, (sx * (w / 2 - 0.03), 0, 1.5), (0.06, d, 1.1), METAL, GRIS)
+        caja(m, (0, d / 2 - 0.03, 1.5), (w, 0.06, 1.1), METAL, GRIS)
+        caja(m, (0, -d / 2 + 0.03, 1.72), (w - 0.1, 0.02, 0.66), VIDRIO, (0.8, 0.95, 1))
+        caja(m, (0, -d / 2 + 0.03, 1.38), (w - 0.1, 0.05, 0.04), METAL, S.ORO)
+        for i in range(3):
+            S.matraz(m, (-w / 3 + i * w / 3, 0.05, 0.96), 0.9, i)
+        caja(m, (0, 0, 2.15), (w + 0.06, d + 0.06, 0.2), METAL, GRIS)
+        torno(m, (0, 0, 2.25), [(w / 2, 0), (0.25, 0.35), (0.2, 0.4)], 4, METAL, GRIS)
+        barra(m, (0, 0, 2.6), (0, 0, 3.8), redondo(0.18, 10), METAL, GRIS, testa=False)
+        caja(m, (0, -d / 2 - 0.01, 2.15), (w * 0.4, 0.02, 0.08), CIAN, (1, 1, 1))
+
+
+def armario(m, p, a, que="vidrio", w=1.1, d=0.55, h=2.0):
+    """I04's cabinets: glazed ones with flasks, the yellow one for what burns, the cold one."""
+    with S.en_sitio(m, p, a):
+        col = {"vidrio": S.NOGAL, "seguridad": AMARILLO, "frio": GRIS}[que]
+        caja(m, (0, 0, h / 2), (w, d, h), MADERA if que == "vidrio" else METAL, col)
+        caja(m, (0, 0, h + 0.03), (w + 0.04, d + 0.04, 0.06), COLOR, S.ORO)
+        if que == "seguridad":
+            caja(m, (0, -d / 2 - 0.006, h / 2), (0.01, 0.01, h - 0.1), METAL, (0.3, 0.25, 0.1))
+            for sx in (-1, 1):
+                torno(m, (sx * 0.27, -d / 2 - 0.01, 1.35), [(0.13, 0), (0.0, 0.02)], 3, COLOR, (0.12, 0.12, 0.1))
+        else:
+            for k in range(4):
+                z = 0.25 + k * (h - 0.4) / 4
+                for i in range(4):
+                    S.matraz(m, (-w / 2 + 0.2 + i * (w - 0.4) / 3, 0, z), 0.55, (i + k) % 3)
+            caja(m, (0, -d / 2 + 0.01, h / 2), (w - 0.1, 0.02, h - 0.12), VIDRIO, (0.75, 0.92, 1) if que == "vidrio" else (0.55, 0.8, 1))
+            if que == "frio":
+                caja(m, (0, -d / 2 - 0.01, h - 0.2), (0.3, 0.02, 0.12), CIAN, (1, 1, 1))
+
+
+def quimica(m):
+    """I02 (the class), I03 (the laboratory) and I04 (the store) in the chemistry tent. Its door to the east (3°), the
+    trunk through it at 105–145°. The great round bench at the middle; the class to the west before its big screen, in
+    two rows with an aisle down the middle; the fume cupboards and the sinks on the north wall, the benches on the south,
+    the store's cabinets to the south-west. Between all that and the middle bench, a ring PASO wide; the door's way, too."""
+    S.rosa_suelo(m, 3.0, 3.25, 0)
+    S.isla(m, (0, 0, 0), 2.0, 0.92, lambda q: S.matraces_grandes(q))
+    for i in range(7):
+        S.taburete(m, polar(2.3, TAU * i / 7 + 0.9))
+    S.aro_luz(m, (0, 0, 0), 2.8, 4.3, 8.4)
+    for x, h in ((-0.55, 3.4), (0.6, 2.9)):
+        torno(m, (x, 0.5, 0.92), [(0.22, 0), (0.24, 0.3), (0.12, 0.6), (0.08, h)], 14, VIDRIO, (0.75, 1, 1))
+        torno(m, (x, 0.5, 0.95), [(0.18, 0), (0.2, 0.28), (0.08, 0.5)], 12, CIAN, (1, 1, 1))
+    # I02: the screen on the west wall, the class before it.
+    S.pizarra(m, (-8.35, 0, 0), 0.0, 3.4, 1.9)
+    for x in (-6.7, -5.4):
+        for y in (2.25, -2.25):
+            S.mesa(m, (x, y, 0), math.pi, 2.4, 0.6, 0.74)
+            for k in range(3):
+                S.silla(m, (x + 0.55, y + (k - 1) * 0.75, 0), math.pi)
+    # I03: the fume cupboards and the sink on the north wall; benches to the south.
+    for a in (54, 68, 82, 96):
+        vitrina_gases(m, polar(7.95, G(a)), G(a) + math.pi)
+    S.mesa_lab(m, 7.9, 34, 2.2, 0.85, 2, 0)
+    for a, q in ((-28, 0), (-50, 1), (-72, 0)):
+        S.mesa_lab(m, 7.9, a, 2.3, 0.85, 2, q)
+    S.puesto(m, polar(7.9, G(-92)), G(-92) + math.pi, 1.6, 0.75, 2)
+    # I04: the store, to the south-west.
+    for a, q in ((-110, "vidrio"), (-121, "seguridad"), (-132, "vidrio"), (-143, "frio")):
+        armario(m, polar(8.1, G(a)), G(a) + math.pi, q)
+    S.verdes(m, 9.75, (-22, -68, -112, -158, 170, 68, 26), 1.1)
+    for a in (-22, -68, -112, -158, 170, 68, 26):
+        q = polar(9.75, G(a))
+        for j in range(5):
+            S.ramo(m, q + polar(0.3, j, 0.7), polar(0.6, j, 0.8), 0.7, mat=FLORES)
+    S.faroles(m, 5.8, 3.6, 6, 0.4, 0.26, 1.6)
+
+
+S.quimica = quimica
+
+
+def fisica(m):
+    """I05 (the class), I06 (the laboratory) and I11 (mechanics) in the physics tent. Its door to the west (185°), the
+    trunk through it at 58–102°. The hologram's bench at the middle; the class to the east before its screen; the
+    instruments of the laboratory round the south wall (Tesla coil, optical bench, plasma and vacuum, pendulum); the
+    mechanics on the north (gears, the armillary sphere, the arm, the parts' shelves)."""
+    S.rosa_suelo(m, 3.0, 3.25, 0)
+    S.isla(m, (0, 0, 0), 1.9, 0.92, lambda q: S.holograma(q, (0, 0, 0), 1.5, "ruedas"))
+    S.aro_luz(m, (0, 0, 0), 2.3, 4.3, 8.2)
+    # I05: the screen on the east wall, the class before it.
+    S.pizarra(m, (8.35, 0, 0), math.pi, 3.4, 1.9)
+    for x in (6.7, 5.4):
+        for y in (2.25, -2.25):
+            S.mesa(m, (x, y, 0), 0.0, 2.4, 0.6, 0.74)
+            for k in range(3):
+                S.silla(m, (x - 0.55, y + (k - 1) * 0.75, 0), 0.0)
+    # I06: the laboratory, round the south wall.
+    S.tesla(m, polar(7.0, G(-158)), 1.15)
+    S.mesa(m, polar(7.6, G(-134)), G(-134), 2.4, 0.95, 0.9, lambda q: S.banco_optico(q, 2.0))
+    S.mesa(m, polar(7.6, G(-112)), G(-112), 2.0, 0.95, 0.9, lambda q: (S.plasma(q, (-0.5, 0, 0), 0.3), S.vacio(q, (0.45, 0.1, 0))))
+    for a in (-90, -67):
+        S.mesa_lab(m, 7.9, a, 2.6, 0.85, 2, 2)
+    S.pendulo(m, polar(7.0, G(-44)), G(-44) + math.pi, 2.2)
+    # I11: mechanics, on the north side.
+    S.engranajes(m, polar(7.6, G(36)), G(36) + math.pi, 1.15)
+    S.puesto(m, polar(7.8, G(50)), G(50) + math.pi, 1.6, 0.7, 2)
+    S.armilar(m, polar(6.0, G(122)), 1.25, 1.0)
+    S.brazo(m, polar(7.0, G(147)), G(147) + math.pi * 0.75, 2.3)
+    S.estanteria(m, polar(8.3, G(163)), G(163) + math.pi, 1.55, 2.4, 0.4, 4, "piezas")
+    S.verdes(m, 9.75, (-22, -68, -112, -158, 158, 112, 22), 1.1)
+    S.faroles(m, 5.8, 3.6, 6, 0.2, 0.26, 1.6)
+
+
+S.fisica = fisica
+
+
+def cabina_bio(m, p, a, w=1.4, d=0.8):
+    """I09's safety cabinet: a white cabinet, the inclined glass front over the bench, its blue light, the filter above."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, 0.42), (w, d, 0.84), METAL, GRIS)
+        caja(m, (0, 0, 0.87), (w, d, 0.06), METAL, (0.7, 0.72, 0.74))
+        for sx in (-1, 1):
+            caja(m, (sx * (w / 2 - 0.03), 0.05, 1.45), (0.06, d - 0.1, 1.1), METAL, GRIS)
+        caja(m, (0, d / 2 - 0.03, 1.45), (w, 0.06, 1.1), METAL, GRIS)
+        m.add([(-w / 2 + 0.06, -d / 2 + 0.1, 1.15), (w / 2 - 0.06, -d / 2 + 0.1, 1.15), (w / 2 - 0.06, -d / 2 + 0.3, 1.95), (-w / 2 + 0.06, -d / 2 + 0.3, 1.95)], [(0, 1, 2, 3)], VIDRIO, (0.8, 0.95, 1), fija=True)
+        caja(m, (0, 0.05, 2.1), (w, d - 0.1, 0.3), METAL, GRIS)
+        caja(m, (0, -d / 2 + 0.25, 2.0), (w * 0.8, 0.02, 0.05), CIAN, (1, 1, 1))
+        for i in range(3):
+            torno(m, (-0.35 + 0.35 * i, 0.05, 0.9), [(0.07, 0), (0.07, 0.015)], 10, VIDRIO, (0.9, 1, 0.95))
+        S.microscopio(m, (0.3, 0.12, 0.9), -math.pi / 2, 0.9)
+
+
+def acuario(m, p, a, w=2.6, d=0.8, h=1.0):
+    """I10's tanks: on a cream cabinet, glass round water, weed, a root and stones, the gold trim."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, 0.4), (w, d, 0.8), MADERA, S.MARFIL)
+        caja(m, (0, 0, 0.82), (w + 0.04, d + 0.04, 0.04), COLOR, S.ORO)
+        caja(m, (0, 0, 0.84 + h * 0.44), (w - 0.06, d - 0.06, h * 0.86), AGUA, (0.45, 0.85, 0.85))
+        caja(m, (0, 0, 0.84 + h / 2), (w, d, h), VIDRIO, (0.8, 0.97, 1))
+        caja(m, (0, 0, 0.86 + h), (w + 0.04, d + 0.04, 0.04), COLOR, S.ORO)
+        for i in range(7):
+            x = -w / 2 + 0.25 + i * (w - 0.5) / 6
+            S.ramo(m, (x, m.rng.uniform(-0.2, 0.2), 0.9 + m.rng.uniform(0.2, 0.5)), (0, 0, 1), 0.45, mat=HELECHO)
+            roca(m, (x + 0.1, 0.15, 0.9), (0.12, 0.1, 0.07), 700 + i)
+        caja(m, (0, -d / 2 - 0.005, 0.5), (w * 0.3, 0.01, 0.1), CIAN, (1, 1, 1))
+
+
+def biologia(m):
+    """I07 (the glasshouse), I08 (the laboratory), I09 (microbiology) and I10 (water ecosystems) under the biology dome.
+    Its door to the east (−11°). The lily pond at the middle, in its railing; a ring PASO wide round it. The crops and the
+    tall plants to the west, the side of the living tree; microbiology to the north-east (growth cabinet, bioreactor,
+    safety cabinet); the microscope benches and the board to the south-east; the tanks and their analysis to the south."""
+    S.estanque(m, (0, 0, 0), 2.0, 0.5)
+    for i in range(24):
+        a = TAU * i / 24
+        barra(m, polar(2.55, a), polar(2.55, a, 0.75), redondo(0.035, 5), METAL, S.ORO, testa=False)
+    for h in (0.4, 0.75):
+        S.anillo_de(m, (0, 0, h), 2.55, (0, 0, 1), 0.03, n=36)
+    S.rosa_suelo(m, 2.8, 3.0, 0)
+    # I07: the crops and the tall plants, west.
+    S.bancal(m, 5.2, 6.9, G(98), G(162), 0, 0.5, 2.0)
+    S.bancal(m, 5.2, 6.9, G(178), G(238), 0, 0.5, 2.0)
+    for a, r, h in ((170, 6.4, 4.2), (92, 6.3, 3.4), (132, 6.5, 3.6)):
+        S.palmera(m, polar(r, G(a)), h)
+    # I09: microbiology, north-east.
+    cabina_bio(m, polar(6.75, G(22)), G(22) + math.pi)
+    S.camara_cultivo(m, polar(6.9, G(40)), G(40) + math.pi)
+    S.biorreactor(m, polar(6.6, G(55)), 1.15)
+    S.puesto(m, polar(6.8, G(72)), G(72) + math.pi, 1.5, 0.7, 2)
+    # I08: the laboratory, south-east: the microscopes, the board.
+    for a in (-38, -60):
+        S.mesa_lab(m, 6.75, a, 2.2, 0.8, 2, 1)
+    S.pizarra(m, polar(7.0, G(-82)), G(-82) + math.pi, 2.3, 1.5)
+    # I10: the tanks and what measures them, south.
+    acuario(m, polar(6.8, G(-108)), G(-108) + math.pi, 2.4)
+    acuario(m, polar(6.8, G(-132)), G(-132) + math.pi, 2.0)
+    for i in range(10):
+        a = TAU * i / 10
+        S.ramo(m, polar(1.3, a, 0.52), Z, 0.4, mat=FLORES)
+        torno(m, polar(1.0 + 0.5 * (i % 2), a + 0.3, 0.5), [(0.01, 0), (0.28, 0), (0.28, 0.01)], 8, HELECHO, (0.6, 0.85, 0.5))
+    for i in range(16):
+        a = TAU * i / 16 + 0.15
+        S.glicina(m, polar(5.4, a, 5.4), m.rng.uniform(0.9, 1.8))
+    for i in range(9):
+        S.maceta_colgante(m, polar(4.4 + (i % 2) * 1.2, TAU * i / 9 + 0.4, 6.0 - (i % 2) * 0.8), 1.2)
+    for a in (-38, -60):
+        with S.en_sitio(m, polar(6.9, G(a)), G(a) + math.pi):
+            S.hoja(m, (0, 0.3, 2.45), 1.5, 0.95, PANTALLA)
+            for sx in (-0.7, 0.7):
+                barra(m, (sx, 0.3, 2.9), (sx, 0.3, 4.6), redondo(0.015, 4), METAL, S.ORO, testa=False)
+    S.faroles(m, 3.4, 4.0, 4, 0.2, 0.26, 2.4)
+    for a in (-60, -100, 40, 85):
+        S.banco(m, polar(9.5, G(a)), G(a) + math.pi / 2, 1.8, tela=S.TURQUESA)
+    S.verdes(m, 9.75, (-80, -120, -40, 22, 62), 1.2)
+
+
+S.biologia = biologia
+
+
+def servidor(m, p, a, w=0.7, d=0.8, h=2.1):
+    """I19's digital archive: a dark rack in a timber case, rows of cyan lights, a gold crest."""
+    with S.en_sitio(m, p, a):
+        caja(m, (0, 0, h / 2), (w, d, h), MADERA, m.var(S.NOGAL))
+        caja(m, (0, -d / 2 + 0.02, h / 2), (w - 0.12, 0.02, h - 0.2), METAL, (0.12, 0.16, 0.2))
+        for k in range(12):
+            caja(m, (0, -d / 2 - 0.005, 0.25 + k * 0.14), (w - 0.24, 0.01, 0.03), CIAN if k % 3 else LUZ, (1, 1, 1))
+        caja(m, (0, 0, h + 0.03), (w + 0.04, d + 0.04, 0.06), COLOR, S.ORO)
+
+
+PUERTAS_B = (-116.6, 160, 2)
+
+
+def biblioteca(m):
+    """I15 (the scientific library), I16 (reading), I17 (mathematics) and I19 (the digital archive) under the library's
+    dome, round its tree. Doors at −117°, 160° and 2°. A ring PASO wide round the tree's bed; the reading tables beyond
+    it, end on to the walls of books; the mathematics class before its board to the south-east; the archive's racks
+    beside it."""
+    lejos_de = lambda a, d: all(abs((a - q + 180) % 360 - 180) > d for q in PUERTAS_B)
+    S.rosa_suelo(m, 1.75, 1.95, 0)
+    for i in range(32):
+        a = 360 * i / 32
+        if lejos_de(a, 13) and not -84 < (a + 180) % 360 - 180 < -22:
+            S.estanteria(m, polar(7.35, G(a)), G(a) + math.pi, 1.36, 1.05, 0.38, 2)
+    S.arbol_sala(m)
+    S.aro_luz(m, (0, 0, 0), 2.6, 4.2, 9.6, 36)
+    # I16: reading, round the tree.
+    for a in (45, 95, 205):
+        S.mesa(m, polar(5.55, G(a)), G(a), 2.0, 0.9, 0.75, lambda q: (S.libros_abiertos(q, 1.4, 0.6), S.lamparita(q, (0, 0, 0))), 2)
+    # I17: mathematics, its board on the south-east wall and a row of desks.
+    S.pizarra(m, polar(7.1, G(-46)), G(-46) + math.pi, 3.4, 2.0)
+    for k in (-1, 1):  # either side of the way to the board
+        t = G(-46) + k * 2.2 / 5.7
+        S.mesa(m, polar(5.7, t), t, 1.7, 0.6, 0.74, lambda q: (S.abierto(q, (-0.4, 0.05, 0)), S.abierto(q, (0.4, 0.05, 0))))
+        for u in (-0.42, 0.42):
+            S.silla(m, polar(5.15, t) + polar(u, t + math.pi / 2), t)
+    # I19: the digital archive, its racks (each with its own screens) by the south door.
+    for a in (-88, -98):
+        servidor(m, polar(7.3, G(a)), G(a) + math.pi)
+    S.faroles(m, 5.4, 4.0, 8, 0.2, 0.26, 1.0)
+    for a in (40, 80, 120, -60):
+        S.banco(m, polar(9.75, G(a)), G(a) + math.pi / 2, 1.8, tela=S.TURQUESA)
+    S.verdes(m, 9.8, (22, 60, 100, 140, -40, -80), 1.1)
+
+
+S.biblioteca = biblioteca
+
+
+def observatorio(m):
+    """The school's observatory, its two consoles nearest the south wall and the lectern drawn back to the rest, so that
+    three walk abreast to each piece (the school's crowd them by the wall)."""
+    S.rosa_suelo(m, 2.6, 2.95, 0, (0.14, 0.2, 0.42))
+    S.rosa_suelo(m, 4.5, 4.65, 0)
+    for a in (20, 48, 252, 322, 344):
+        S.puesto(m, polar(6.3, G(a)), G(a) + math.pi, 2.0, 0.75, 2)
+    S.puesto(m, polar(6.2, G(84)), G(84) + math.pi, 2.6, 0.8, 3)  # the telescope's own console
+    for a in (182, 196, 210, 112):
+        S.estanteria(m, polar(6.6, G(a)), G(a) + math.pi, 1.4, 2.3, 0.36, 5)
+    S.astrolabio(m, polar(5.5, G(232)), G(52), 0.75)
+    S.celeste(m, polar(5.0, G(66)), 1.15)
+    S.armilar(m, polar(4.2, G(190)), 0.7, 0.9)
+    S.atril(m, polar(5.6, G(296)), G(116))
+    for i in range(8):
+        a = G(130 + 23 * i)
+        S.lampara(m, polar(5.6, a, 3.4), 0.24, 1.6)
+    for a in (140, 175, 205, 235, 262):  # wisteria under the canvas bays
+        S.glicina(m, polar(5.7, G(a), 5.6), m.rng.uniform(0.9, 1.7))
+    for a in (60, 100, 215, 260):
+        S.banco(m, polar(9.1, G(a)), G(a) + math.pi / 2, 1.8, tela=S.TURQUESA)
+    S.verdes(m, 9.3, (42, 80, 190, 238, 285), 1.2)
+
+
+S.observatorio = observatorio
+
+
+def paso_sala(m, sala, salida=None):
+    """Is there a way PASO wide from the room's door to its furniture? From what is solid between knee and head (as the
+    walk plan reads it); a picture of it in salida: red, furniture; green, the wide way from the door; blue, wide but cut off."""
+    import numpy as np
+    x0, y0, _, z, _ = ci.CUBIERTAS[sala]
+    R = ci.PAREDES[sala]
+    P = ci.puntos_de([m], 90)
+    cel = 0.2
+    n = math.ceil(2 * R / cel)
+    s = P[(P[:, 2] > z + ci.PISO_M + 0.55) & (P[:, 2] < z + ci.PISO_M + 1.55)]
+    i, j = np.floor((s[:, 0] - x0 + R) / cel).astype(int), np.floor((s[:, 1] - y0 + R) / cel).astype(int)
+    k = (i >= 0) & (i < n) & (j >= 0) & (j < n)
+    g = np.zeros((n, n), bool)
+    g[j[k], i[k]] = True
+    c = (np.arange(n) + 0.5) * cel - R
+    X, Y = np.meshgrid(c, c)
+    dentro = np.hypot(X, Y) < R - 0.3
+    obst = g & dentro
+    libre = dentro & ~g
+    pts = np.c_[X[obst], Y[obst]]
+    fx, fy = X[libre], Y[libre]
+    claro = R - np.hypot(fx, fy)
+    for a in range(0, len(pts), 1500):
+        q = pts[a:a + 1500]
+        claro = np.minimum(claro, np.sqrt((fx[:, None] - q[None, :, 0]) ** 2 + (fy[:, None] - q[None, :, 1]) ** 2).min(1))
+    C = np.zeros((n, n))
+    C[libre] = claro
+    ancho = libre & (C >= PASO / 2 - 0.05)
+    visto = np.zeros((n, n), bool)
+    pila = []
+    for a in PUERTAS_SALA[sala]:
+        for r in np.arange(R - 1.6, R - 0.3, 0.2):
+            ii, jj = int((math.cos(G(a)) * r + R) / cel), int((math.sin(G(a)) * r + R) / cel)
+            pila.append((jj, ii))
+    puerta = any(ancho[q] for q in pila)
+    while pila:
+        jj, ii = pila.pop()
+        if not (0 <= jj < n and 0 <= ii < n) or visto[jj, ii] or not ancho[jj, ii]:
+            continue
+        visto[jj, ii] = True
+        pila += [(jj + 1, ii), (jj - 1, ii), (jj, ii + 1), (jj, ii - 1)]
+    rx, ry = X[visto], Y[visto]
+    alcance = np.full(len(pts), 99.0)
+    for a in range(0, len(rx), 1500):
+        q = np.c_[rx[a:a + 1500], ry[a:a + 1500]]
+        alcance = np.minimum(alcance, np.sqrt((pts[:, None, 0] - q[None, :, 0]) ** 2 + (pts[:, None, 1] - q[None, :, 1]) ** 2).min(1))
+    # By pieces (touching furniture cells): a piece is within reach if some of it is an arm's length from the wide way.
+    pieza = np.full((n, n), -1)
+    piezas = 0
+    for q in zip(*np.nonzero(obst)):
+        if pieza[q] >= 0:
+            continue
+        pila2 = [q]
+        while pila2:
+            jj, ii = pila2.pop()
+            if not (0 <= jj < n and 0 <= ii < n) or pieza[jj, ii] >= 0 or not obst[jj, ii]:
+                continue
+            pieza[jj, ii] = piezas
+            pila2 += [(jj + 1, ii), (jj - 1, ii), (jj, ii + 1), (jj, ii - 1)]
+        piezas += 1
+    cerca = np.zeros(piezas, bool)
+    cerca[pieza[obst][alcance <= PASO / 2 + 0.8]] = True
+    # The wall's own posts and ribs (small pieces against it) are not furniture.
+    tam = np.bincount(pieza[obst], minlength=piezas)
+    radio = np.bincount(pieza[obst], np.hypot(X[obst], Y[obst]), minlength=piezas) / np.maximum(tam, 1)
+    cerca |= (tam <= 6) & (radio > R - 1.2)
+    llega = float(cerca.mean()) if piezas else 1.0
+    lejos = [(round(float(X[pieza == k].mean()), 1), round(float(Y[pieza == k].mean()), 1)) for k in np.nonzero(~cerca)[0]]
+    print(f"PASO {sala}: puerta {'sí' if puerta else 'NO'}, piezas al alcance de un paso de {PASO} m: {cerca.sum()} de {piezas}; lejos: {lejos}", flush=True)
+    if salida:
+        import struct
+        import zlib
+        img = np.zeros((n, n, 3), np.uint8)
+        img[libre] = (60, 60, 60)
+        img[ancho] = (80, 80, 160)
+        img[visto] = (80, 200, 80)
+        img[obst] = (200, 60, 60)
+        img = img[::-1].repeat(4, 0).repeat(4, 1)
+        h, w = img.shape[:2]
+        raw = b"".join(b"\0" + img[y].tobytes() for y in range(h))
+        ch = lambda t, b: struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xffffffff)
+        with open(os.path.join(salida, f"paso-{sala}.png"), "wb") as f:
+            f.write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw)) + ch(b"IEND", b""))
+    return puerta, llega
 
 
 # ── Out to the game: GLBs as Berón's pipeline writes them, then tools/blender/sab002_juego.py ───────────────────────
@@ -371,6 +784,55 @@ def _escribir(ruta, nodos, fuente):
     print("GLB", ruta, os.path.getsize(ruta))
 
 
+def choques(mallas, sendas=None):
+    """What the views may not show (as sab006.py's): something hard in the way of a ramp or a stair, from the feet to a
+    head's height over it. Prints each and returns how many; exportar stops if there are any."""
+    import numpy as np
+    P = ci.puntos_de(list(mallas), 90)
+    n = 0
+    for s, (pts, ancho, _) in ci.SENDAS.items():
+        if sendas and s not in sendas:
+            continue
+        for p, q in zip(pts, pts[1:]):
+            L = math.hypot(q.x - p.x, q.y - p.y)
+            if L < 0.3:
+                continue
+            ux, uy = (q.x - p.x) / L, (q.y - p.y) / L
+            t = ((P[:, 0] - p.x) * ux + (P[:, 1] - p.y) * uy) / L
+            lat = np.abs((P[:, 0] - p.x) * uy - (P[:, 1] - p.y) * ux)
+            h = P[:, 2] - (p.z + ci.PISO_M + (q.z - p.z) * t)
+            malo = (t > 0.02) & (t < 0.98) & (lat < ancho / 2 - 0.4) & (h > 0.75) & (h < 2.2)
+            if malo.any():
+                n += 1
+                print("CHOQUE", s, "de", [round(v, 1) for v in p], "a", [round(v, 1) for v in q], ":", int(malo.sum()), "puntos, hacia", P[malo].mean(0).round(1).tolist(), flush=True)
+    # Clear round the mini Commander (the spiral ramp went through it): no way of the building (its ramp with its
+    # rails) passes within its branches' reach (2,2 m) below its top (5,8 m over the reception) and a head over it; and no
+    # hard point from just over its top to 7 m.
+    c = polar(MINI[0], RAD(MINI[1]), H(18) + ci.PISO_M)
+    for s, (pts, ancho, _) in ci.SENDAS.items():
+        for p, q in zip(pts, pts[1:]):
+            for t in np.linspace(0, 1, 9):
+                v = p.lerp(q, t)
+                if math.hypot(v.x - c.x, v.y - c.y) < ancho / 2 + 0.2 + 2.2 and c.z - 2.2 < v.z + ci.PISO_M < c.z + 5.8:
+                    n += 1
+                    print("CHOQUE", s, "junto al mini Comandante en", [round(v.x, 1), round(v.y, 1), round(v.z, 1)], flush=True)
+                    break
+            else:
+                continue
+            break
+    malo = (np.hypot(P[:, 0] - c.x, P[:, 1] - c.y) < 2.2) & (P[:, 2] > c.z + 5.8) & (P[:, 2] < c.z + 7.0)
+    if malo.any():
+        n += 1
+        print("CHOQUE sobre el mini Comandante:", int(malo.sum()), "puntos, hacia", P[malo].mean(0).round(1).tolist(), flush=True)
+    print("CHOQUES", n, flush=True)
+    return n
+
+
+# What SAB-002 changes against the school, which exportar checks; the school's own ways keep the clashes they have
+# (docs/edificios-arbol/sab002-revision.md lists them).
+SENDAS_NUEVAS = ("entrada",)
+
+
 def exportar(carpeta):
     """SAB-002_LOD0/1/2.glb in carpeta, for sab002_juego.py; and its walk plan, src/modules/lengai/data/sab002-plano.ts."""
     os.makedirs(carpeta, exist_ok=True)
@@ -378,6 +840,8 @@ def exportar(carpeta):
     mallas = {g: ci.levantar(g) for g in ci.GRUPOS}
     for g, m in mallas.items():
         print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+    if choques(mallas.values(), SENDAS_NUEVAS):
+        sys.exit("SAB-002: hay choques; no se exporta")
     for L in range(3):
         _escribir(os.path.join(carpeta, f"SAB-002_LOD{L}.glb"), [(f"SAB-002 | {g} | LOD{L}", _datos(m.objeto(L=L))) for g, m in mallas.items()], fuente)
     tmp = os.path.join(carpeta, "plano.ts")
@@ -404,5 +868,14 @@ if __name__ == "__main__":
                 vista_concepto(ruta)
                 comparar(os.path.join(salida, "cmp-concepto.jpg"), CONCEPTO, [((0, 0, 1536, 1024), ruta)], 620)
             print("VISTA", v, flush=True)
+    elif modo == "paso":
+        os.makedirs(resto[0], exist_ok=True)
+        for g in (resto[1].split(",") if len(resto) > 1 else ci.GRUPOS):
+            m = ci.levantar(g)
+            for k in ci.MUEBLES.get(g, ()):
+                if k in PUERTAS_SALA:
+                    paso_sala(m, k, resto[0])
+    elif modo == "choques":
+        choques([ci.levantar(g) for g in (resto[0].split(",") if resto else ci.GRUPOS)], resto[1].split(",") if len(resto) > 1 else None)
     elif modo == "exportar":
         exportar(resto[0])

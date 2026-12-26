@@ -56,3 +56,35 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   más hacia un lado. El gimnasio refuerza el cuerpo y la sala de yoga las invocaciones. Aplicado en
   `src/modules/macrocosmos/` (`PROFESIONES`, `COMBATE`, `inclinacion`, `ataque`, `inclinar`) y en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.
+
+## 2026-12-26 01:37 — niveles por poder, la ley de los santuarios y el resto
+
+> «Los niveles de ejército van por el poder, los primeros serían humanos normales que han llegado al santuario, el
+> segundo humanos con la capacidad para enfrentarse al animal normal más poderoso que exista o haya existido; también
+> los animales que han aprendido la transformación […] serían las de nivel 2; los personajes que tienen el poder para
+> enfrentarse al animal más poderoso del mundo por mil serían nivel 3, aquellos que pudieran derrotar a un millón serían
+> nivel 4, si pueden derrotar a un sexdecillón serían nivel 5 y la magnate y quizás algún otro personaje no tiene nivel
+> porque su poder es infinito; las demás recomendaciones me parecen bien; recuerda que es ley de los santuarios tener
+> de guardianes, el dragón, el que hace de catástrofe natural para cubrir los límites del mapa, los insignia y los
+> jefes-finales como es el caso del santuario de hielo que tiene una criatura fantástica de terror humanoide […]; por lo
+> general en un santuario los recién iniciados son nivel 1, los maestros que son animales o microorganismos con
+> apariencia humana nivel 2, los insignia nivel 3, los guardianes (dragón y catástrofe natural) nivel 4 y los
+> jefes-finales nivel 5».
+
+- **D-C5. Los niveles van por el poder** (en veces el animal normal más poderoso que exista o haya existido):
+  1 recién iniciados, humanos normales (—); 2 maestros, humanos con ese poder y animales o microorganismos que han
+  aprendido la transformación (×1); 3 insignias (×1 000); 4 guardianes, el dragón y la catástrofe natural (×10^6);
+  5 jefes finales (×1 sexdecillón). **Sin nivel**: la Magnate y quizá algún otro, poder infinito. «Sexdecillón» se toma
+  en la escala larga del español: 10^96 (en la corta, la inglesa, sería 10^51). Sustituye a «la fauna en forma humana»
+  como nivel 1. Aplicado en `src/modules/macrocosmos/` (`poder`, `SIN_NIVEL`) y en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §4.
+- **La ley de los santuarios.** Cada santuario tiene: un **dragón** (guardián), una **catástrofe natural** que cubre los
+  límites del mapa (también guardián), sus **insignias** y su **jefe final**. El del santuario de hielo es **el
+  Wendigo**, la criatura fantástica de terror humanoide (comprobado en el código: `sanctuary-one/data/wendigo.ts`, de
+  3 m). Lo que falta en cada escenario: [../pendientes.md](../pendientes.md), sección LS.
+- **D-C4.** Cada santuario con su propio catálogo de edificios RTS: en la Sabana, los 26 SAB (SAB-003 núcleo, SAB-004
+  población…); en el santuario 8, los suyos.
+- **D-C8.** La Matriz, las Residencias y la Convivencia pasan a sus sitios del mapa nuevo de la Sabana, como SAB-002 y
+  SAB-006; `lengai` se conserva hasta que estén (lo lleva el hilo de la sabana).
+- **D-C9.** BIO-001 es el segundo núcleo (el Comandante del Agua) junto a la Matriz; el dragón sigue de guardián.
+- **D-C10.** Se mantiene la escala ×2 de la fauna y la flora de exterior; los edificios siguen a 1 unidad = 1 m.

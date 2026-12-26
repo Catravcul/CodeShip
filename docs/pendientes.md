@@ -35,6 +35,31 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
 - [ ] CN8. Siguientes edificios en el orden del maestro: SAB-007 Agricultura Vertical (concepto V1.0 aprobado, §18),
   SAB-008 Cultivo Celular (§19, fábrica subterránea solo en la zona D), SAB-009 Biofabricación. Uno por hilo.
 
+## LS. La ley de los santuarios (Berón 2026-12-26 01:37, [canon/decisiones.md](canon/decisiones.md))
+
+Cada santuario: un **dragón** (guardián, nivel 4), una **catástrofe natural** que cubre los límites del mapa (nivel 4),
+sus **insignias** (nivel 3) y su **jefe final** (nivel 5). Inventario por escenario según los documentos de diseño (a
+comprobar en el juego al tocar cada uno); «?» = no consta.
+
+| Escenario | Dragón | Catástrofe en los límites | Insignia | Jefe final |
+|---|---|---|---|---|
+| 1 · hielo (glaciar) | ? | ? | el cerdo | **el Wendigo** |
+| 1 · sabana recreada (`lengai`) | el dragón guardián | la tormenta de polvo | ? | ? |
+| 1 · sabana nueva (`sabana`) | ? | la barrera del borde | ? (el pangolín era de la del Serengeti) | ? |
+| 1 · selva amazónica | ? | el bosque que da vueltas | ? | ? |
+| polo del dragón de hielo | el dragón de hielo | la ventisca | ? | ? |
+| 2 · nave | — (el kraken, no dracónico) | ? | el cangrejo herradura | ? |
+| 2 · fondo marino | el Ichthyotitan (reptil marino, ¿vale?) | el muro de corrientes | el pez borrón | ? |
+| 3 · reino | el dragón | ? (¿el mar de nubes?) | la abeja | ? |
+| 3 · isla | el Quetzalcoatlus (pterosaurio, ¿vale?) | ? | la paloma bravía | ? |
+| 8 · Casa Santuario | ? | ? | ? | ? |
+
+- [ ] LS1. Un jefe final por santuario, diseñado con Berón (criatura fantástica; el Wendigo es el modelo).
+- [ ] LS2. Dragón donde falta (hielo, sabana nueva, selva, nave del 2, isla del 3, santuario 8), o que Berón diga si el
+  kraken, el Ichthyotitan y el Quetzalcoatlus cuentan como su «dragón».
+- [ ] LS3. Catástrofe natural en los límites donde falta (hielo, nave del 2, reino e isla del 3, santuario 8).
+- [ ] LS4. Insignia donde falta (las sabanas, la selva, el polo, el santuario 8).
+
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 
 - [x] SM1. Primera tanda: relieve horneado, agua, cielo con nubes, flora, estaciones, barrera, Mapa y registro en lugar de la del Serengeti.

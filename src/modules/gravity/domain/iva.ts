@@ -161,6 +161,9 @@ export interface IvaState {
   readonly motion: Motion;
 }
 
+/** On her way through the air or about to catch (a hop, a push, a glide): not holding on nor adrift. */
+export const enMarcha = (m: Motion): boolean => m.kind === "salto" || m.kind === "impulso" || m.kind === "planeo" || m.kind === "agarrando";
+
 export interface IvaWorld {
   readonly graph: RailGraph;
   /** Whether her body centre may be at p. */
@@ -206,6 +209,17 @@ export interface IvaIntent {
   readonly grab?: boolean;
   /** Hop to a landing point (only while holding a rail or braced; hops.ts). */
   readonly hop?: HopPlan;
+  /**
+   * Her gear (L / R on the pad; aerial-sanctuary/domain/gears.ts `GEARS`, Berón 2026-12-16: «las marchas son para
+   * cualquier movimiento»): multiplies the speed of her own moves (hop, push, hand over hand). x1 (the default) is the
+   * real pace; above it, fiction. A launcher's spring is a machine's, not hers: its speed stays.
+   */
+  readonly gear?: number;
+}
+
+/** The speed of her own move `speed` in gear `gear` (x1 the real one). */
+export function inGear(speed: number, gear = 1): number {
+  return speed * Math.max(1, gear);
 }
 
 export type IvaEvent =
@@ -311,7 +325,7 @@ export function ivaStep(s: IvaState, intent: IvaIntent, world: IvaWorld, dt: num
       path: h.path,
       rail: h.rail,
       t: h.t,
-      speed: h.speed,
+      speed: h.launcher ? h.speed : inGear(h.speed, intent.gear),
       length,
       s: 0,
       v: 0,
@@ -321,7 +335,7 @@ export function ivaStep(s: IvaState, intent: IvaIntent, world: IvaWorld, dt: num
       catchM: h.catchM ?? IVA.catchM,
       ...(h.launcher ? { launcher: h.launcher } : {}),
     };
-    if (motion.aimS <= 0) events.push({ kind: "impulso", speed: h.speed, forceN: armForceN(h.speed, hopStroke(motion).push) });
+    if (motion.aimS <= 0) events.push({ kind: "impulso", speed: motion.speed, forceN: armForceN(motion.speed, hopStroke(motion).push) });
     return { state: { position: h.path[0]!, velocity: Vec3.ZERO, motion }, events };
   }
 
@@ -338,7 +352,7 @@ export function ivaStep(s: IvaState, intent: IvaIntent, world: IvaWorld, dt: num
       if (d.length() < 0.2) events.push({ kind: "sin-impulso", why: "contra-la-pared" });
       else {
         d = aimThroughPortal(world, s.position, d.normalize());
-        const speed = IVA.glide[intent.push.strength];
+        const speed = inGear(IVA.glide[intent.push.strength], intent.gear);
         const skip = m.kind === "sujeta" ? m.rail : undefined;
         const plan = planGlide(world, s.position, d, skip);
         events.push({ kind: "impulso", speed, forceN: armForceN(speed, IVA.strokeM) });
@@ -349,7 +363,7 @@ export function ivaStep(s: IvaState, intent: IvaIntent, world: IvaWorld, dt: num
 
   switch (m.kind) {
     case "sujeta":
-      return { state: handOverHand(s, m, intent.along, world, dt), events };
+      return { state: handOverHand(s, m, intent.along, world, dt, intent.gear), events };
     case "mano-a-mano": {
       const to = holdAt(g, m.rail, m.t);
       const dist = Math.max(0.05, to.grip.sub(m.from).length());
@@ -426,7 +440,7 @@ function hopStep(s: IvaState, m: Extract<Motion, { kind: "salto" }>, dt: number,
   return { position: at.p, velocity: at.dir.scale(v), motion: { ...m, s: sNext, v, elapsed: m.elapsed + dt } };
 }
 
-function handOverHand(s: IvaState, m: Extract<Motion, { kind: "sujeta" }>, along: Vec3 | undefined, world: IvaWorld, dt: number): IvaState {
+function handOverHand(s: IvaState, m: Extract<Motion, { kind: "sujeta" }>, along: Vec3 | undefined, world: IvaWorld, dt: number, gear?: number): IvaState {
   const g = world.graph;
   if (!along || along.length() < 0.15) return s;
   const r = g.rail(m.rail);
@@ -440,7 +454,7 @@ function handOverHand(s: IvaState, m: Extract<Motion, { kind: "sujeta" }>, along
   // Slide the grip along this bar while the wish is mostly along it and there is bar left.
   const room = k > 0 ? m.t < 1 : m.t > 0;
   if (Math.abs(k) > 0.6 && room) {
-    const speed = r.ladder ? IVA.ladderSpeed : IVA.handSpeed;
+    const speed = inGear(r.ladder ? IVA.ladderSpeed : IVA.handSpeed, gear);
     const t = Math.max(0, Math.min(1, m.t + (Math.sign(k) * speed * Math.min(1, along.length()) * dt) / len));
     const body = holdAt(g, m.rail, t).body;
     if (!world.fits(body)) return s;

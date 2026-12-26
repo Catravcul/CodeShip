@@ -150,3 +150,49 @@ describe("el vínculo (bond de Cold Sanctuary) baja la agresión hasta que no at
     expect(["juega", "carino"]).not.toContain(e.fase);
   });
 });
+
+describe("el ataque sigue al alcanzarla (2026-12-16: «me atacaron y se fueron, en la vida real sería diferente»)", () => {
+  const LEONA: TratoHumano = { ...OSA, motivos: ["presa", "crias"], faroles: 1, acoso: { golpes: 4, cadenciaS: 2, como: "te sujeta por el cuello", despues: "vigila", vigilaS: 20 } };
+
+  it("el depredador no se va tras el primer golpe: sigue mordiendo mientras la tiene", () => {
+    const { ev } = corre(LEONA, () => ctx(1, { hambre: 0.9 }), 12);
+    const hasta = ev.findIndex((x) => x.tipo === "suelta");
+    expect(ev.slice(0, hasta).filter((x) => x.tipo === "golpe")).toHaveLength(4);
+    expect(ev[hasta]).toEqual({ tipo: "suelta", por: "harto" });
+    expect(ev[hasta + 1]).toEqual({ tipo: "vigila" });
+  });
+
+  it("cada golpe de después hace menos daño que el primero", () => {
+    const g = corre(LEONA, () => ctx(1, { hambre: 0.9 }), 6).ev.filter((x): x is Extract<EventoTrato, { tipo: "golpe" }> => x.tipo === "golpe");
+    expect(g[1]!.dano.severidad).toBeLessThan(g[0]!.dano.severidad);
+  });
+
+  it("un depredador suelta a quien le planta cara", () => {
+    const { ev, e } = corre(LEONA, (s) => ctx(1, { hambre: 0.9, seDefiende: s > 2.6 }), 4);
+    expect(ev).toContainEqual({ tipo: "suelta", por: "defensa" });
+    expect(e.fase).toBe("retirada");
+  });
+
+  it("la madre deja a quien se queda quieta, y se queda vigilando", () => {
+    const { ev, e } = corre(LEONA, () => ctx(1, { conCrias: true, quieta: true }), 30);
+    expect(ev.filter((x) => x.tipo === "golpe").length).toBeLessThan(4);
+    expect(ev).toContainEqual({ tipo: "suelta", por: "quieta" });
+    expect(e.fase === "vigila" || e.fase === "retirada").toBe(true);
+  });
+
+  it("si ella se zafa, el depredador con hambre vuelve a cargar; si vuelve a acercarse a la que vigila, carga sin farol", () => {
+    const r = pasoTrato({ fase: "ataca", t: 0, motivo: "presa", faroles: 0, golpesDados: 1 }, LEONA, ctx(80, { hambre: 0.9 }), 0.25);
+    expect(r.estado.fase).toBe("carga");
+    const v = pasoTrato({ fase: "vigila", t: 0, faroles: 0 }, LEONA, ctx(5, { conCrias: true }), 0.25);
+    expect(v.estado).toMatchObject({ fase: "carga", faroles: 0 });
+  });
+
+  it("sin acoso en sus datos: un golpe y se va (como antes)", () => {
+    expect(corre(OSA, () => ctx(10, { hambre: 1 }), 4).ev.filter((x) => x.tipo === "golpe")).toHaveLength(1);
+  });
+
+  it("cada especie puede tener su umbral de hambre para cazar personas", () => {
+    expect(motivoDe({ ...OSA, hambrePresa: 0.35 }, ctx(50, { hambre: 0.4 }))).toBe("presa");
+    expect(motivoDe(OSA, ctx(50, { hambre: 0.4 }))).toBeUndefined();
+  });
+});

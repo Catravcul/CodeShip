@@ -11,7 +11,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
-| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el pangolín terrestre** (*Smutsia temminckii*) en la sabana del Serengeti (K7; antes, K5, el lemming de la tundra) | el globo de agua; su madriguera | la anaconda (`sanctuary-one/domain/anaconda.ts`), en el santuario de hielo; **el deinoterio** (*Deinotherium bozasi*) en la sabana (K7, nuestro, propuesto a Berón; antes el mamut) |
+| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el pangolín terrestre** (*Smutsia temminckii*) en la sabana del Serengeti (K7; antes, K5, el lemming de la tundra) | el globo de agua; su madriguera | **el Wendigo** (ficción, R9: `sanctuary-one/domain/wendigo.ts`; antes la anaconda, que vuelve cambiando `GUARDIAN_DE_EMBLEMA_S1` en `sanctuary-one/application/personajes.ts`), en el santuario de hielo; **el deinoterio** (*Deinotherium bozasi*) en la sabana (K7, nuestro, propuesto a Berón; antes el mamut) |
 | 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
 
@@ -221,23 +221,48 @@ pulpo para sus brazos (`CABEZA_KRAKEN` = 3 / 2,4 = 1,25). En la librería de mor
 
 **Dónde va: su ronda por toda la nave (D166, T124; antes, T115, agarrado a la cúpula)** (`data/ronda-kraken.ts`
 `RONDA_KRAKEN`, `rondaKraken`; `domain/kraken.ts` `rondaCerrada`, `krakenEnRonda`). Nada una ronda cerrada de **~24 km**
-(curva suave por 15 puntos), **de cara** desde D171 (Berón 2026-12-15: «mira hacia donde nada»; antes, con el manto
-por delante): los brazos juntos por delante, que salen de su corona cerrada y se cierran en un haz (como el calamar que
-nada con los brazos por delante, Bartol et al. 2001), la cabeza con los ojos mirando hacia donde va (`miradaKraken`) y el
-manto detrás; nada a **~30 m/s** (antes 8: no se le veía moverse), su ronda en ~13 min, con un chorro del sifón cada 30 s
-hasta ~75 m/s. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
+(curva suave por 15 puntos), **a chorro, como un pulpo de verdad** (Berón 2026-12-16; ver «Cómo se mueve» abajo): el
+manto por delante, la cabeza detrás y los catorce brazos juntos arrastrados detrás, en estela. Antes, D171, nadaba de
+cara con los brazos juntos por delante: ningún pulpo lo hace deprisa. Nada a **~30 m/s** de media (antes 8: no se le veía
+moverse), su ronda en ~13 min. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
 Marte, sube junto a la compuerta de arriba, sobre Saturno y la Tierra, cruza el plano de los planetas entre la Tierra
 y Urano, baja hasta el agujero negro (la cuna del emblema), vuelve a subir por Urano, sobre Venus, junto a las
 compuertas del sur, sobre Júpiter y Mercurio. Su lomo mira a la pared y su vientre (los corazones) al centro de la nave.
-Todo su cuerpo cabe en `radioKraken` (~530 m) alrededor de la línea; `ronda-kraken.test.ts` lo comprueba con la nave
+Todo su cuerpo cabe en `radioKraken` (~390 m) alrededor de la línea; `ronda-kraken.test.ts` lo comprueba con la nave
 real: pasa a menos de **un cuarto de su largo** (892 m) de cada burbuja de pisos (el Sol y los 8 planetas), de las
 compuertas y de la cuna, y **no atraviesa nada** (la pared, el Sol y los planetas, el agujero negro, las compuertas y sus
 túneles) con 30 m de margen; nunca entra en la columna del eje (`NAVE_KRAKEN`), esté donde esté de su ronda. Su mirador del Mapa (en el eje) queda
 libre de él.
 
-**Cómo se mueve y cómo guarda** (`tramoKraken`, `MUEVE_KRAKEN`, `velKraken`; dibujo en `src/s2-kraken.ts`): nada a
-**~30 m/s** (D171; una vuelta, ~13 min) y cada 30 s se impulsa con un **chorro del sifón** (hasta ~75 m/s; el manto se
-contrae); sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
+**Cómo se mueve: como un cefalópodo (Berón 2026-12-16: «nadaba con los tentáculos por delante juntos, ¿es así como se
+mueve un pulpo? Se debe recrear su movimiento realista»)** (`MODOS_KRAKEN`, `modoKraken`, `pulsoKraken`, `PULSO_KRAKEN`,
+`GIRO_KRAKEN`, `krakenEnRonda`, `miradaKraken`, `velKraken` en `domain/kraken.ts`; dibujo en `src/s2-kraken.ts`; pruebas
+en `kraken.test.ts`, «se mueve como un pulpo de verdad»).
+
+![En vivo (iPhone 13, de lado): arriba, lleno de agua, el manto hinchado mientras planea; abajo, se contrae y el chorro sale por el sifón hacia atrás; el manto por delante y los catorce brazos juntos detrás, en estela](../screenshots/kraken-chorro-manto-delante.jpg)
+
+- **Real** (con fuente en `MODOS_KRAKEN`): un pulpo deprisa va **a chorro**: el **manto por delante** y los **brazos
+  juntos arrastrados detrás**, en estela (Huffard 2006, *Abdopus aculeatus*). A pulsos: el manto **se hincha al tomar
+  agua** y **se contrae al expulsarla por el sifón**; cada contracción es un empujón y luego planea mientras se llena
+  (Anderson y DeMont 2000; Wells 1990: respira y nada con el mismo bombeo). Despacio o al girar **dirige el sifón** y
+  abre los brazos, que hacen de timón (Bartol et al. 2001; Wells 1978). Sobre el fondo o una pared **repta** con los
+  brazos, el manto encima (Levy et al. 2015), y hasta anda sobre dos (Huffard et al. 2005). Quieto, solo respira.
+- **Cómo lo elige el kraken** (`modoKraken`): nadando por lo recto, **chorro**; en las curvas cerradas de su ronda
+  (radio de menos de ~800 m, `GIRO_KRAKEN`), **sifón**: el sifón girado hacia fuera de la curva (el chorro lo empuja hacia
+  dentro), los brazos algo abiertos y los ojos hacia dentro de la curva; quieto (recibe, acecha), solo **respira**: el manto
+  se hincha y deshincha despacio, sin chorros. **Reptar no se usa en la nave**: su ronda pasa siempre a más de su radio
+  de toda superficie (pared, burbujas, compuertas; `ronda-kraken.test.ts`); para que repte haría falta llevarlo a una
+  superficie (por ejemplo, de noche a una pared libre de compuertas, como en T115): propuesta para Berón.
+- **Nuestro**: el ritmo a su escala (`PULSO_KRAKEN`: un ciclo cada 6 s, el 70 % llenándose despacio y el 30 % expulsando
+  deprisa; el manto encoge un 14 % al vaciarse y nunca pasa de su talla); la velocidad late con él (empuja al contraerse
+  y planea al llenarse; media, `VEL_KRAKEN`) y cada 30 s da un chorro más fuerte (hasta ~75 m/s); los brazos se separan un
+  poco al planear y se juntan con el empujón; el chorro se ve como un penacho claro que sale del sifón. Los ojos, altos a
+  los lados de la cabeza, miran hacia delante **por fuera del manto** (la prueba comprueba que el manto no les tapa la
+  vista) y nunca a la pared de su espalda.
+- El cangrejo herradura sigue en su estela, ahora detrás de las puntas de los brazos (`aprendizDelKraken` no cambia: el
+  cuerpo ocupa el mismo tramo de ronda), y lo recibe junto al agujero negro como antes (`recepcionKraken`).
+
+**Cómo guarda**: sus brazos ondulan y exploran con la punta. Su piel cambia con lo que hace:
 - **guarda** (crece un cangrejo en el agujero negro): nada su ronda, que pasa por la cuna;
 - **ronda** (de día, cuna vacía): nada su ronda;
 - **recibe** (K2: el cangrejo va a nacer): nada su ronda hasta el sitio donde lo recibe y lo espera **quieto**, pálido;
@@ -291,8 +316,10 @@ esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son lo
 
 | Área | Emblema | Protector | Dónde nace (lo recibe) | Adulto |
 | --- | --- | --- | --- | --- |
-| 1 | el cerdo (217 m al nacer) | la anaconda | al pie de la boquilla del globo de agua | 1 242 m |
+| 1 | el cerdo (217 m al nacer) | el Wendigo (R9; antes la anaconda) | de rodillas en su anillo, la mano tendida bajo la esfera de agua | ~800 m |
 | 1 · sabana (K7) | el pangolín terrestre (116 m al nacer) | el deinoterio | junto a su madriguera (`MADRIGUERA_PANGOLIN`); va bajo su vientre | 388 m |
+| 1 · Polo del dragón (*propuesta nuestra*) | la morsa (877 m al nacer) | el dragón de hielo | su esfera, sobre la ronda del dragón al sur; va por fuera, junto a su cabeza, también cuando él se sienta en su témpano | 2 328 m |
+| 1 · Sabana nueva (*propuesta nuestra*) | el pangolín terrestre (116 m al nacer) | el dragón de la sabana | su esfera, sobre la ronda del dragón al norte; va junto a su cabeza | 388 m |
 | 2 · nave | el cangrejo herradura (larva 2,7 m) | el kraken | junto al agujero negro | 466 m |
 | 2 · fondo | el pez borrón (larva) | el Ichthyotitan | su nido (`NIDO_BORRON`) | 233 m |
 | 3 · reino | la abeja | el dragón | su esfera | 8,3 m |
@@ -440,6 +467,23 @@ Triángulos: 3 800–5 500 cada uno (la prueba pide ≤ 8 000); no hizo falta LO
 `docs/screenshots/b1-paloma-bravia-isla.jpg`, `b2-quetzalcoatlus-isla.jpg`, `b4-ichthyotitan-fondo.jpg` (en vivo, de cerca y
 de lejos) y `b3-pez-borron.jpg` (aparte, iluminado: en la fosa casi no se ve).
 
+**B8 (2026-12-16), el cangrejo herradura, no una mantarraya.** Berón: «el emblema de la nave me ha parecido que se veía
+más bien como una mantarraya». Su escultura (`esculturas-limulo.ts`, J1) era una sola cúpula que se afilaba atrás, sin
+nada debajo. Ahora, con su anatomía (Shuster, Barlow y Brockmann 2003; Battelle 2006): el **prosoma en herradura**
+(redondo delante, lo más ancho atrás, el borde de la bisagra recto), su quilla con una espinita, las crestas con los
+**dos ojos compuestos** laterales y los **dos ocelos** delante de la quilla, las **espinas genales**; la bisagra y el
+**opistosoma** más estrecho y hexagonal con sus **seis espinas móviles por lado** (cada una en su hueso), las fijas entre
+ellas y las tres del medio; el **telson**, una espina tan larga como el cuerpo; y **debajo**: los quelíceros, **cinco
+pares de patas** plegadas bajo el prosoma (cuatro con pinza, las empujadoras con su flabelo) y **cinco pares de
+branquias en libro** que laten al nadar. Su ancho, el real (0,45 de su largo, `ANCHO_LIMULO`). La larva y el joven
+también van esculpidos (`s2-emblema.ts`): **el joven nada boca arriba** (real) y crecido va del derecho, como anda por el
+fondo. ~6 800 triángulos (prueba ≤ 7 000). Nuestro: las patas no se mueven con el gesto (dibujadas en el prosoma: el giro
+de la coxa las sacaba por el caparazón). Captura: `docs/screenshots/b8-deinoterio-pangolin-limulo.jpg` (abajo a la
+derecha, en la galería: por arriba y por debajo).
+
+**Los tubos ya no se retuercen** (B8): cada anillo lleva el lado del anterior (transporte paralelo); antes, donde un tubo
+se ponía vertical (una pata) el lado cambiaba de referencia y el tubo se estrangulaba, como roto por las rodillas.
+
 ## El maestro que entra: el gusano de Pompeya
 
 El cangrejo herradura deja su sitio de maestro; para no bajar de 14 entra **el gusano de Pompeya** (*Alvinella
@@ -481,3 +525,174 @@ fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale
 (hoy ya está).
+
+
+## O (2026-12-16): con su guardián, bailando y nacidos de esferas
+
+Berón (17:37): «el emblema del fondo marino no viaja con el guardián… ¿tenemos un guard?… los guardianes son las
+criaturas hechiceras de más alto nivel… muy amigables y juguetonas… sus guardias deberían ser como bailes… y juegan con
+los emblemas cuando se les unen… Todos los emblemas deben nacer de esferas… [sin forma humana ni jornadas] de momento
+pasarán en su forma animal jugando con el guardián de su área».
+
+- **En la escena, en su estela** (O1): cada escena coloca a su emblema con `enLaEstela` (`fauna/application/guardias.ts`,
+  la estela que vigila `guardias.test.ts`, guardada por talla); `src/emblemas-en-escena.test.ts` exige a cada emblema de
+  «Personajes» su escena y que esta use esa estela. Antes el pez borrón y la paloma adultos estaban quietos junto a su
+  nido y las abejas cumplían su jornada.
+- **Bailes** (O2, nuestro): `BaileRonda` en `aerial-sanctuary/domain/dragon.ts`: olas arriba y abajo (`alto`, `ondas`
+  por vuelta), barridas hacia fuera (`fuera`; nunca hacia dentro, donde está lo que guarda) y toneles (`giros` cada
+  `giroS` s), suaves al empezar y acabar la ronda. Dragón: `baileDe(largo)` (olas de 8 % de su largo, barridas de 15 %,
+  un tonel por minuto); Quetzalcoatlus: olas de 2 % y sin toneles (las alas tocarían las nubes); Ichthyotitan: olas de
+  60 m, sin barridas ni toneles (su cuenca y las paredes no dejan más). La guarda de cada protector lo comprueba.
+- **Bailes mientras recorren** (O10, Berón 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario, no
+  es un baile estático en un lugar»; nuestro, cada uno a su modo realista): todos bailan a lo largo de su ronda, y la
+  guardia registrada de cada uno (`guardias.ts`) lleva su baile, así que la prueba común comprueba que bailando no
+  atraviesa nada y su emblema sigue en su estela.
+  - *Anaconda* (`domain/anaconda.ts` `BAILE_ANACONDA`, `ondulaAnaconda`, `alzaAnaconda`, `anilloBailando`): nada por
+    ondulación lateral (real: la serpiente se desliza por la S que traza), su S ancha y lenta, 5 olas por vuelta y hasta
+    180 m **hacia fuera** de su anillo (dentro, los árboles y los icebergs a ras); su cuerpo se mide por ese camino
+    (`estiraAnaconda`: tan larga como es). Cuatro veces por vuelta alza la cabeza una cabeza de alto, a nivel (D28), el
+    cuello subiendo en cuatro cabezas; al dejar el anillo (canal, orilla) la S se apaga en 200 m y la cabeza se
+    zambulle en 1 s. Escena: `s1-anaconda.ts` `caminoBailando`.
+  - *Kraken* (`domain/kraken.ts`): cada 40 s una voltereta entera alrededor de la línea de su ronda en 8 s
+    (`VOLTERETA_KRAKEN`), del manto a los brazos (el giro corre por él a 600 m/s); girando alrededor de su línea nada
+    de él se aleja de ella (su ronda ya le deja sitio). Solo nadando (quieto o acechando, no). Su chorro cambia de ritmo
+    (`relojPulso`: pulsos de ~4 a ~11 s en un ciclo de 55 s; su velocidad media no cambia).
+  - *Deinoterio* (`segunda-area.ts` `rondaGigante`): a pie, sin olas: se abre hacia fuera y vuelve (20 % de su largo,
+    4 por vuelta), trota y afloja (± 40 % cada 16 s; sus patas, por lo andado) y cada 45 s alza la cabeza y la trompa
+    9 s, balanceándola (`trompaAlzada`, `poseDeinoterio(…, alza)`).
+  - *Dragón, Quetzalcoatlus, Ichthyotitan* (`BaileRonda`): todos con trote (`trote`, ± 35 % cada 20 s). Dragón, olas de
+    12 % de su largo; Quetzalcoatlus, olas de 6 % solo hacia abajo (`olaSolo`: el ala alabeada casi toca las nubes);
+    Ichthyotitan, olas de 12 % solo hacia arriba (debajo, las paredes) y sin barridas (alrededor de su cuenca pequeña su
+    cría se quedaría lejos).
+- **Juego** (O2, nuestro): el emblema gira en espiral alrededor de su sitio en la estela (`JUEGO`: una vuelta cada 24 s,
+  a 0,6 de su largo; a los lados y por encima y debajo; por tierra solo a los lados), un poco más atrás para no tocarlo.
+  El cerdo no (va en fila tras la anaconda) y el cangrejo apenas (0,08: la nave está llena).
+- **La estela, siempre y al reloj de su escena** (O11, revisión en el navegador): la estela (`domain/guardia.ts` `enEstela`)
+  muestreaba un ciclo y volvía a él (`t mod ciclo`); como la ronda del dragón, del Quetzalcoatlus, del Ichthyotitan y del
+  deinoterio no se repite en su ciclo, pasado el primero el emblema volvía a la línea de entonces, a kilómetros de su
+  guardián. Ahora una línea que no se repite se recorre hacia atrás desde el mismo `t` (`estelaViva`); la que se repite
+  (la anaconda) sigue con su ciclo. Y la guardia en ronda va al reloj de su escena (`estadoDragon(R, t)`, antes un ciclo
+  por delante: el Ichthyotitan dibujado y el que seguía el pez borrón estaban en lados opuestos de la cuenca); antes de
+  t = 0 ya estaba en su ronda. El kraken: su estela deja sitio a sus volteretas enteras y al juego de su cría
+  (`ESTELA_KRAKEN.margen` 100 m). La guarda común lo mira también ciclos después (`guardias.test.ts`).
+- **El cuerpo, en su punto** (O11): el gesto «volar» de la galería alza el cuerpo 1,2 largos sobre el suelo; en la estela
+  la paloma (y el pichón, y el pez borrón) se baja eso (`FiguraMorfologica.altura`): iba ~300 m por encima de su sitio.
+  «Ir» a la paloma (Mapa y «Personajes») lleva junto a su cuerpo, fuera de sus alas (1,5 de su largo).
+- **Esferas** (O3): `src/adapters/three/esfera-vientre.ts`, común: membrana translúcida que respira y brilla un poco;
+  al nacer se abre y se desvanece. Pez borrón (40 m de radio, sobre el sedimento), paloma (70 m, en el hueco de la
+  cornisa, con el huevo dentro) y pangolín (sobre el suelo de la sabana; la madre pangolín ya no está: le hace de madre
+  el deinoterio, K2).
+- **Sin forma humana ni jornada** (O4): `FORMA_HUMANA_EMBLEMAS = false` en `fauna/domain/emblema.ts`.
+
+## O14 (2026-12-16): caras felices y baile juguetón
+
+Berón (21:07): «he ido al fondo marino y no he visto que guardián baile, no parecía divertirse, quizás deberíamos darle
+más expresión a las caras de los guardianes y emblemas para poder reconocer lo que sienten… con un tipo de sonrisa». Sus
+modelos: el delfín y el perro (corre feliz de un lado a otro, da vueltas, la reverencia de juego y vuelve a ella).
+
+![El Ichthyotitan sonriendo en la fosa: la comisura que sube tras el ojo, la boca abierta y el ojo que sonríe](../screenshots/caras-ichthyotitan-sonrisa.jpg)
+![El Ichthyotitan a mitad de una vuelta, de lado, con las aletas recogidas](../screenshots/caras-ichthyotitan-vuelta.jpg)
+
+- **La expresión común** (`fauna/domain/expresion.ts`, pura, `expresion.test.ts`): cada emoción (`calma`, `alegria`,
+  `juego`) da su cara (comisura, boca abierta, ojos que sonríen, ceja, ritmo de parpadeo; `caraEn`, `mezclaCara`) y las
+  señales del cuerpo que juega (`juegoEn`: la cola, la reverencia, la vuelta). Un guardián en su ronda juega; descansando,
+  calma (`emocionDeRonda`). La cara de un gigante se exagera con su talla (`exageraCara`: ×1 hasta 10 m, ×2,3 a 3,6 km,
+  nunca más de ×3). Dónde va la cara sale de sus huesos (`anclasCara`: los `ojo-*`; la boca a cada lado de la
+  `mandibula`, de la punta a la comisura, o de frente entre las dos mandíbulas de un insecto).
+
+  | Lo que hace | Etiqueta | Fuente |
+  | --- | --- | --- |
+  | La «sonrisa» del delfín: la línea de su boca sube hacia atrás (anatómica, no una emoción) | real | Wikipedia (delfín mular); Kuczaj y Eskelinen 2014 |
+  | La reverencia de juego del perro, que invita a jugar y se repite | real | Bekoff 1977 (*Science* 197); Bekoff 1995 (*Behaviour* 132) |
+  | La cara de juego: la boca abierta y relajada | real | van Hooff 1972; Fox 1970 (*Behaviour* 36) |
+  | Contento, el perro menea la cola más hacia la derecha | real | Quaranta, Siniscalchi y Vallortigara 2007 (*Curr. Biol.* 17) |
+  | La sonrisa que llega a los ojos (mejillas que suben) | real | Ekman, Davidson y Friesen 1990; DogFACS (Waller et al. 2013) |
+  | Las carreras locas y las vueltas del perro contento («zoomies») | real | Wikipedia |
+  | Los números de cada emoción, la exageración y que un ictiosaurio o un pez sonría | nuestro | — |
+
+- **Una sola cara para todos** (`adapters/three/cara-expresiva.ts`, `caraDeFigura`; prueba
+  `cara-expresiva.test.ts`): en sus propios huesos, a cada lado de la mandíbula una línea de boca (labio de arriba y de
+  abajo) que con la sonrisa se curva hacia arriba tras la comisura (como el delfín) y al jugar se abre por delante; en
+  cada ojo un párpado que parpadea, una mejilla que sube y el «∩» del ojo que sonríe. Las líneas se pegan a su piel (un
+  rayo desde fuera, una vez, contra la escultura o sus bloques). Donde está oscuro (la fosa) las líneas brillan como su
+  plancton. Los doce: anaconda, cerdo, deinoterio, pangolín, kraken (solo los ojos: no se le ve boca, D164), cangrejo
+  herradura (solo los ojos: su boca está debajo), Ichthyotitan, pez borrón, dragón, abejas, Quetzalcoatlus y paloma.
+  Los emblemas juegan en la estela de su guardián (`juego`); recién nacidos, alegría; dentro de su esfera, calma.
+- **El baile del Ichthyotitan, juguetón** (`BaileRonda.crestas`, `domain/dragon.ts`; nuestro): sus olas, 8 por vuelta (antes
+  5); en una cresta sí y otra no da una **vuelta entera** sobre su eje con las aletas de delante recogidas a los lados
+  (`pliegue`: su alcance baja a un quinto, así cabe sobre las paredes aun sin la ola), y en las otras, pasada la cresta,
+  la **reverencia**: la cabeza baja y la cola sube 0,12 rad (`cabeceo`; lo que deja el techo de la calma). Su cola menea
+  sobre el nado (la del perro, a su talla por Froude: un meneo cada ~15 s). La guardia lo comprueba: `puntosDragon`
+  lleva el cabeceo y el pliegue, y `ichthyotitan.test.ts` pide vueltas y reverencias en cada ronda y ninguna aleta ni
+  vientre contra las paredes en tres días. Los demás guardianes ya tenían su golpe juguetón (los toneles del dragón, las
+  volteretas del kraken, la cabeza alzada de la anaconda, la trompa del deinoterio); la reverencia y la carrera del perro
+  en todos, fase 2 (O15).
+- **Fase 2** (O15): la personalidad de cada especie (el gato ronronea, se acerca despacio y se frota…).
+
+## O16 (2026-12-16): cerca de su guardián, y con él desde el Mapa
+
+Berón (21:41): «los emblemas deben estar CERCA… en el Mapa seleccioné el emblema (la abeja) y me teletransportó al piso
+de la Residencia y no vi a la abeja cerca… el jugador se teletransporta cerca del personaje y lo SIGUE hasta que use el
+stick… quizás el stick toma un color especial o muestra un icono o palabra en su centro… [en el fondo] el botón con el
+mensaje para abrir la escotilla… solo debe mostrarse en un radio de la escotilla».
+
+- **A su costado** (nuestro): ya no en la estela (detrás de la cola de un guardián de ~3,6 km: la abeja iba a ~1 km del
+  dragón, el pangolín a ~1,4 km del centro del deinoterio), sino junto a su cabeza (`fauna/domain/guardia.ts`
+  `alCostado`): a su izquierda, a nivel, a `MARGEN_APRENDIZ` (30 m) más su juego de la piel; si un brazo o el cuello
+  pasa, un poco más fuera por ese lado (lo justo, sin saltos). La cabeza es la bola más adelantada (en tierra, de las que
+  pisan: el pie delantero del deinoterio, porque su trompa sube y baja); el guardián en puntos (el dragón, el
+  Quetzalcoatlus, el Ichthyotitan) da su `grosor`. Cada pareja guarda su lado (`PAREJAS[…].costado`, hallado una vez con
+  `aSuCostado`: izquierda, derecha, encima, debajo o delante, el primero que no atraviesa nada): el pangolín, el pez
+  borrón, la abeja y la paloma a la izquierda; el cangrejo **delante del manto** (`porLaPrimera`: los brazos del kraken
+  barren todo alrededor), por el kraken tal como lo tiene su escena (`juntoAlKraken`; antes su estela seguía la ronda
+  aunque el kraken fuera a la cuna: O12a). El cerdo sigue en fila tras la anaconda (`enFila`: ya a 40–80 m de su piel).
+- **La guarda**: `juntoMaximo(largo)` = 2 × 30 m + 1,5 × su talla, de piel a piel (la abeja, 72 m; el pez borrón, 409 m),
+  en `guardias.test.ts` (cada talla, y ciclos después) y en `src/emblemas-en-escena.test.ts` (lo que coloca cada escena:
+  `enLaEstela`, y el cangrejo con el kraken en 24 puntos de su ronda).
+- **Seguir desde el Mapa** (`tasks/application/seguir.ts`): `Seguimiento` guarda el hueco con él al aparecer (`empezar(…,
+  yo)`, `fijar`) y cada fotograma da dónde va ella (`en`), así va con él aunque vuele a 300–600 m/s (antes solo volvía a
+  aparecer al alejarse 20 m: con el dragón, cada fotograma, y lejos); `lejos` si algo la deja atrás. Lo suelta mover el
+  joystick, que mientras tanto se pone ámbar y dice «Siguiendo · mueve para soltar» (`Walker.sigue` → `VirtualStick.sigue`,
+  `style.css` `.vs-sigue`). «Personajes» siempre lleva así (ya no solo con teletransporte elegido), en el 1, el 2/3, el
+  Sol, el fondo (el pez borrón y el Ichthyotitan, bajo su vientre) y la sabana (el deinoterio y la cría: `SITIO_CRIA`);
+  guarda `src/seguir-escenas.test.ts`. En el 2/3, el dragón, el Quetzalcoatlus, el kraken, el cangrejo, la abeja y la
+  paloma (sus filas y sus sitios del Mapa) van a ellos donde estén; a las abejas y la paloma se llega por su lado de
+  fuera, con su guardián detrás, a la vista. «La abeja» (emblema) va a la primera viva; sin ninguna, a su esfera.
+  (Ojo: la fila «La abeja · animal mágico» es la maestra insecto, en su forma humana, y va a su puesto.)
+- **El botón de la compuerta del fondo** (`aerial-sanctuary/domain/boton-compuerta.ts`): solo a 22 m de su boca, en 3D
+  (antes, en planta y por debajo de 30 m de altura); prueba que no sale en ningún punto de la barrera.
+
+![La abeja junto al dragón, siguiéndola](../screenshots/cerca-abeja-dragon.jpg)
+![En la barrera del fondo, sin el botón de la compuerta](../screenshots/cerca-fondo-barrera.jpg)
+## O17 (2026-12-16): la tormenta del borde, filtro de cámara y empuje que nunca deja llegar
+
+Berón (21:41), de la ventisca del hielo: «también se ve irreal… mucha nieve a gran velocidad cubriendo toda el área…
+quizás un filtro de cámara: aunque no haya una barrera 3D, a medida que se acerca a los límites la pantalla se va
+llenando de nieve violenta y el personaje es empujado… mientras más cerca del límite más fuerte el empuje, de modo que
+no importa qué tan rápido vaya el personaje nunca pueda llegar a los límites». Su referencia: vetas blancas diagonales,
+muy deprisa, que apenas dejan ver los árboles. Una sola implementación para todos (`modules/protecciones`):
+
+- **El empuje nunca deja llegar** (`domain/limite-escalonado.ts`): en la banda, `b²/(1 − b)` (b, lo entrado en ella):
+  80 m/s al 90 % (`B_TOPE`) y sin tope después; a cualquier marcha se para antes (`alcanceBorde`), también la más rápida
+  del juego (×9 con Impulso ×1,8 y la talla colosal) y 5 000 m/s, con fotogramas de 1/60 o 1/10 s
+  (`application/proteccion-viva.test.ts`). Por si acaso, nunca más allá del 98 % de la banda (`radioNunca`) y un
+  fotograma largo no la lanza más allá de la calma.
+- **Rachas** (`domain/tormenta-borde.ts` `racha`, `conRacha`): el viento se tuerce hasta ±0,85 rad (menos de 90°:
+  siempre hacia dentro) y se refuerza o afloja (0,75–1,25).
+- **El filtro de cámara** (`adapters/three/tormenta-pantalla.ts`): un cuadro a pantalla completa (una llamada de dibujo,
+  sin texturas; invisible en la calma, en su capa 7 para que no salga en los reflejos): vetas en tres capas que corren
+  con el viento visto desde la cámara (`filtroTormenta`: de lado cruzan en diagonal; de cara salen del centro) y el velo
+  del color de la tormenta, que tapa nada en la calma, 30 % al acabar el aviso y 97 % a donde llega lo más rápido
+  (`tapaTormenta`); entra y se va suave (`ProteccionViva.tapa`, ~1 s al salir).
+- **Cada uno su tormenta** (`data/protecciones.ts` `tormenta`): el hielo, **nieve** (la ventisca y el «whiteout»: real,
+  Wikipedia, Blizzard y Whiteout); la sabana, **arena** pardo-ocre (el haboob, que deja la visibilidad a casi cero: real,
+  Wikipedia, Haboob); la isla, **aguacero** gris de las trombas; el reino, **nube** de cristales; el fondo del 2 guarda
+  su esfera y le añade su **turbidez** en la pantalla (`fondo-hadal.ts`). Las palabras de la esquina, cortas y por zona
+  («Piteraq», «Ventisca», «Ventisca cerrada»; «Polvo», «Tormenta de arena», «Haboob»…). La intensidad y que lo tape todo,
+  ficción nuestra.
+- **Fuera**: las columnas de remolinos (`TorbellinosVista`), «irreales»; queda la corriente de motas a su alrededor
+  (`CorrienteVista`), barata y con profundidad.
+- **Guarda**: `src/tormentas-de-borde.test.ts` (cada protección hecha, con su tormenta y su escena que la monta).
+- Capturas (iPhone 13): `docs/screenshots/ventisca-medio.jpg`, `ventisca-maximo.jpg`, `arena-medio.jpg`,
+  `arena-maximo.jpg`.
+

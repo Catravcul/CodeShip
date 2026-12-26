@@ -3,7 +3,7 @@ import { enlaceDe, type EntradaCatalogo } from "../domain/catalogo";
 import type { AreaCatalogo } from "./en-escena";
 import { fichaEspecie } from "./fichas";
 import { LOBES_SOURCE, STAFF_SOURCE, TOWERS, CAP_NAME } from "@modules/sanctuary-one/data/site";
-import { censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { censoS2, censoS3 } from "@modules/aerial-sanctuary/application/personajes";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
@@ -16,7 +16,7 @@ import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { FUENTE } from "@modules/sol/data/fuentes";
-import { ALTURA_EDIFICIOS, DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, MANCHA_REAL, PUNTO_DESCENSO } from "@modules/sol/data/escena";
+import { DOMENICA_ID, GRUPOS, MANCHAS, MANCHA_REAL, PUNTO_DESCENSO } from "@modules/sol/data/escena";
 
 /**
  * LOS CATÁLOGOS DE CADA SANTUARIO (D176, T135; docs/design/catalogos.md, generado de aquí). Cada área lista, una a una, sus
@@ -51,7 +51,7 @@ const humano = (id: string, fuente: string): EntradaCatalogo => entrada("persona
 const criatura = (id: string, doc: string): EntradaCatalogo => {
   const reg = NOMBRES.get(id)?.registro ?? id;
   const f = fichaEspecie(reg);
-  return entrada("personaje", id, pjNombre(id), "ficcion", `Codeship, ${doc} (su papel; su especie, ${f?.nombre ?? reg}: ${f?.fuente ?? "sin ficha"})`, doc);
+  return entrada("personaje", id, pjNombre(id), "ficcion", `CastLove, ${doc} (su papel; su especie, ${f?.nombre ?? reg}: ${f?.fuente ?? "sin ficha"})`, doc);
 };
 
 const MAESTROS_S1_DOC = "docs/design/maestros-s1.md";
@@ -61,7 +61,7 @@ const EMBLEMAS_DOC = "docs/design/emblemas-y-protectores.md";
 const AREA2_DOC = "docs/design/santuario1-sabana.md";
 
 // ── Santuario 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────
-const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca-anillada", "morsa", "orca", "beluga", "ballena", "arao", "gaviota-marfil", "pinguino", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", "anaconda", "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
+const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca-anillada", "morsa", "orca", "beluga", "ballena", "arao", "gaviota-marfil", "pinguino", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", PROTECTOR_S1.especie, "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
 const S1_HUMANOS = ["Linduarda", "Lizmibet", "Goluis", "Panterilia", "Gohageneis", "Irosene", "JefeConstruccion", "Andrea", "Nesvitor", "Amykhuz", "Karen", "Alicita", "Ducristin", "Josedrilo", "Maite", "Shalva", "Adaguchi", "Gallarle", "Julian", "Fausto", "David", "Adonis", "Yulo", "Lale", "Ivelyna", "Luciana", "Malena", "Consol", "Fernando", "Kushal", "Nevaeh", "Sadhguru", "Neo"];
 const S1_MAESTROS = ["La gallina", "La vaca", "La oveja", "La cabra", "El pato", "El pavo", "El conejo", "El visón", "El zorro ártico", "El ratón", "La rata", "La cobaya", "El beagle", "El macaco"];
 const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNorte", "Glaciar", "Costa"];
@@ -70,19 +70,19 @@ const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNo
 const S2_MAESTROS = ["pulpo", "hydra", "coscinasterias", "turritopsis", "tardigrado", "rotifero", "alvinella", "monorhaphis", "arctica", "somniosus", "lamellibrachia", "nautilo", "celacanto", "hallucigenia"];
 const S2_FAUNA = ["gamba-hidrotermal", "cerdito-de-mar", "pez-linterna", "calamar-vampiro", "isopodo-gigante", "medusa-atolla", "pulpo-dumbo", "pez-vibora", "rape-abisal", "tiburon-duende"];
 const S2_CUERPOS = ["sol", "mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"];
-const FONDO_ESPECIES = ["elpidia", "hirondellea-dubia", "eurythenes-andhakarae", "pez-caracol-hadal"];
+const FONDO_ESPECIES = ["elpidia", "hirondellea-dubia", "eurythenes-andhakarae", "pez-caracol-hadal", "bathycallisoma-schellenbergi", "ofiura-hadal", "enypniastes", "macellicephala", "bassozetus", "hyalonema", "bathycrinus", "umbellula", "bathypathes", "keratoisis"];
 /** Jamieson et al. 2021 (la fauna de esta fosa), como lo cita la ficha del pez caracol hadal. */
 const JAMIESON_2021 = fichaEspecie("pez-caracol-hadal")?.fuente ?? "";
 const FONDO_DOC = "docs/design/santuario2.md";
 /** Los sitios del fondo (sitiosFondo), con su fuente; su etiqueta es la del sitio. */
 const FONDO_FUENTE: Readonly<Record<string, [string, string]>> = {
-  compuerta: ["Codeship, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
+  compuerta: ["CastLove, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
   "limiting-factor": ["Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019)", "https://en.wikipedia.org/wiki/DSV_Limiting_Factor"],
   chimeneas: ["White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent", "https://en.wikipedia.org/wiki/Hydrothermal_vent"],
   volcan: ["Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa)", "https://en.wikipedia.org/wiki/South_Sandwich_Islands"],
   carrona: [`${JAMIESON_2021}; ${RECORD_PEZ.source}`, "https://en.wikipedia.org/wiki/Snailfish"],
-  borron: ["Codeship, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus", "https://en.wikipedia.org/wiki/Blobfish"],
-  guardian: ["Codeship, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia", "https://en.wikipedia.org/wiki/Ichthyotitan"],
+  borron: ["CastLove, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus", "https://en.wikipedia.org/wiki/Blobfish"],
+  guardian: ["CastLove, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia", "https://en.wikipedia.org/wiki/Ichthyotitan"],
   xenofioforos: [XENOFIOFOROS.tamM.source, "https://en.wikipedia.org/wiki/Xenophyophorea"],
 };
 
@@ -108,7 +108,8 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...S1_HUMANOS.map((id) => humano(id, STAFF_SOURCE)),
     ...S1_MAESTROS.map((id) => criatura(id, MAESTROS_S1_DOC)),
     criatura("emblema:cerdo", "docs/design/cerdo-gigante.md"),
-    criatura("protector:anaconda", EMBLEMAS_DOC),
+    // R9: the guardian that receives the pig (the Wendigo; `GUARDIAN_DE_EMBLEMA_S1` swaps it back to the anaconda).
+    criatura(PROTECTOR_S1.id, PROTECTOR_S1.especie === "wendigo" ? "docs/design/santuario1.md" : EMBLEMAS_DOC),
     ...["servicios", "entrenamiento", "ciencias", "produccion", "campos"].map((id) => {
       const t = porId(TOWERS, id);
       return entrada("sitio", id, t ? `Edificio-árbol: ${t.building}` : id, "licencia", t?.source ?? "", "docs/design/santuario1.md");
@@ -134,7 +135,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     entrada("sitio", "agujero-negro", "Sagitario A*, en el polo de abajo", "real", "Event Horizon Telescope Collaboration 2022, ApJL 930: L12 (la sombra de Sagitario A*); su tamaño en la nave, nuestro (D58)", "https://en.wikipedia.org/wiki/Sagittarius_A*"),
     ...["compuerta-arriba", "compuerta-planta"].map((id) => {
       const g = porId(COMPUERTAS_S2, id);
-      return entrada("objeto", id, g?.nombre ?? id, g?.reality ?? "ficcion", `Codeship, D123 y D138: ${g?.cruzar ?? ""}`, FONDO_DOC);
+      return entrada("objeto", id, g?.nombre ?? id, g?.reality ?? "ficcion", `CastLove, D123 y D138: ${g?.cruzar ?? ""}`, FONDO_DOC);
     }),
   ],
   "s2-fondo": [
@@ -155,7 +156,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...S3_INSECTOS.map((id) => criatura(`insecto:${id}`, MAESTROS_S3_DOC)),
     criatura("emblema:abeja", "docs/design/pupa-abeja.md"),
     criatura("protector:dragon", "docs/design/dragon.md"),
-    ...S3_ISLAS_REINO.map((id) => entrada("sitio", id, buildLayout(1, "nubes").islands.find((i) => i.id === id)?.name ?? id, "ficcion", "Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube)", "docs/design/nubes.md")),
+    ...S3_ISLAS_REINO.map((id) => entrada("sitio", id, buildLayout(1, "nubes").islands.find((i) => i.id === id)?.name ?? id, "ficcion", "CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube)", "docs/design/nubes.md")),
   ],
   "s3-isla": [
     ...especies(ISLA_ESPECIES),
@@ -174,6 +175,6 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...CAPAS_SOL.map((c) => entrada("sitio", `capa:${c.id}`, c.nombre, "real", c.desdeKm.fuente)),
     ...MANCHAS.map((m) => entrada("sitio", m.id, m.nombre, "real", MANCHA_REAL.tamanoKm.fuente)),
     entrada("sitio", PUNTO_DESCENSO.id, PUNTO_DESCENSO.nombre, "ficcion", FUENTE.mision, S8_DOC),
-    ...EDIFICIOS.map((e) => entrada("objeto", e.id, e.nombre, "ficcion", `Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: ${ALTURA_EDIFICIOS.fuente}`, S8_DOC)),
+    // L4: los edificios de plasma (D167), pendientes: fuera de la escena a escala real hasta rehacerlos.
   ],
 };

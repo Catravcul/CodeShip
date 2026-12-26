@@ -55,7 +55,7 @@ export class WalkIndex {
     const w = this.flat(x, z);
     const lo = (band - 2) * (SOLID_BAND / 2);
     const hi = (band + 3) * (SOLID_BAND / 2);
-    const out: WalkWorld = { floors: w.floors, waters: w.waters, solids: w.solids.filter((s) => s.y1 > lo && s.y0 < hi) };
+    const out: WalkWorld = { ...w, solids: w.solids.filter((s) => s.y1 > lo && s.y0 < hi) };
     if (this.cache.size >= WALK_CACHE_MAX) this.cache.clear();
     this.cache.set(key, out);
     return out;
@@ -77,7 +77,8 @@ export class WalkIndex {
       for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const it of (this.cells.get(`${i},${j}`)?.[k] ?? []) as T[]) s.add(it);
       return all.filter((it) => s.has(it));
     };
-    const w: WalkWorld = { floors: pick("floors", this.world.floors), waters: pick("waters", this.world.waters), solids: pick("solids", this.world.solids) };
+    // (Grounds — the massif of the middle — are few and each knows its own box: all of them, every cell.)
+    const w: WalkWorld = { floors: pick("floors", this.world.floors), waters: pick("waters", this.world.waters), solids: pick("solids", this.world.solids), ...(this.world.grounds?.length ? { grounds: this.world.grounds } : {}) };
     if (this.cache.size >= WALK_CACHE_MAX) this.cache.clear();
     this.cache.set(key, w);
     return w;

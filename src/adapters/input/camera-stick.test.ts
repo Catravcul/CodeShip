@@ -5,7 +5,7 @@ import { AREA_MOTION, moveJoystick, type AreaId } from "@core/realism";
 /** Every TypeScript source of the game, as text (tests left out). */
 const SOURCES = import.meta.glob<string>(["/src/**/*.ts", "!/src/**/*.test.ts"], { query: "?raw", import: "default", eager: true });
 
-describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
+describe("UI-07 the sticks direct her; the camera, by the finger in third person (reglas.md §5.7)", () => {
   const files = Object.entries(SOURCES).map(([f, text]) => ({ f: f.slice(1), text }));
 
   it("reads the game's sources", () => {
@@ -17,23 +17,25 @@ describe("UI-07 camera only by joystick (reglas.md §5.7)", () => {
     expect(bad).toEqual([]);
   });
 
-  it("only the on-screen sticks follow a moving finger: no pointermove, touchmove or mousemove on the screen", () => {
-    // A camera that follows a finger needs move events; the stick (stick.ts) is the one place that may listen to them,
-    // and the 3D maps' finger (map-gestures.ts), the rule's one exception.
-    // The drawing sheet of sanctuary 3 follows the finger to trace a glyph (retos-trazos.md), not the camera.
-    const allowed = new Set(["src/adapters/input/stick.ts", "src/ui/map-gestures.ts", "src/ui/trace-view.ts"]);
-    const bad = files.filter(({ f, text }) => !allowed.has(f) && /["'](pointermove|touchmove|mousemove)["']/.test(text)).map(({ f }) => f);
-    expect(bad).toEqual([]);
+  it("every third-person view asks the shared Walker for the free camera, turned by a finger on the free screen", () => {
+    // Berón, 2026-12-26: «en tercera persona la cámara se movería sin mando, sobre el espacio libre de la pantalla».
+    const vistas = ["src/aerial-sanctuary.ts", "src/escena-suelta.ts", "src/s1-segunda-area.ts", "src/santuario-sol.ts", "src/microcosmos-academia.ts", "src/planta-nuclear.ts", "src/fondo-hadal.ts", "src/walk-room.ts", "src/station-interior.ts", "src/interior.ts", "src/eva-mode.ts"];
+    for (const v of vistas) expect(files.find(({ f }) => f === v)?.text, v).toMatch(/(walker|\bw)\.libre\(/);
+    // Whoever reads the look stick of a Walker is one of them: a new scene cannot forget it.
+    const lee = files.filter(({ text }) => /\b(walker|w)\.look\(dt\)/.test(text)).map(({ f }) => f).sort();
+    expect(lee).toEqual([...vistas].sort());
   });
 
-  it("the exceptions: the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
+  it("the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
     const users = files.filter(({ f, text }) => f !== "src/ui/map-gestures.ts" && /\bmapGestures\(/.test(text)).map(({ f }) => f).sort();
     // The challenge's stage (Berón 2026-11-23: «en el reto se debe poder hacer zoom y mover cámara como en la modal de áreas»).
-    // The morphology gallery (?morfologia, docs/design/morfologia.md): a viewer with no game pad, turned like the maps.
-    expect(users).toEqual(["src/morfologia-galeria.ts", "src/sanctuary-one.ts", "src/ui/map-window.ts"]);
-    // The map windows: the start screen, Navigation, Áreas and sanctuary 3's island navigation (Berón, 2026-11-18: one model for all of them).
+    // The morphology gallery (?morfologia, docs/design/morfologia.md), the people catalogue (?personas) and the buildings one (?edificios):
+    // viewers with no game pad, turned like the maps.
+    expect(users).toEqual(["src/edificios-galeria.ts", "src/morfologia-galeria.ts", "src/personas-galeria.ts", "src/polo-santuario.ts", "src/ui/map-window.ts"]);
+    // The map windows: the start screen, Navigation, Áreas, sanctuary 3's island navigation (Berón, 2026-11-18: one model for all of them)
+    // and the polo's Fauna globe (Berón 2026-12-17 16:53: «la idea era que el mapa se convirtiera en una esfera»).
     const windows = files.filter(({ f, text }) => f !== "src/ui/map-window.ts" && /\bnew MapWindow\(/.test(text)).map(({ f }) => f).sort();
-    expect(windows).toEqual(["src/ui/areas-window.ts", "src/ui/island-nav.ts", "src/ui/nav-map.ts", "src/ui/start-screen.ts"]);
+    expect(windows).toEqual(["src/ui/areas-window.ts", "src/ui/fauna-window.ts", "src/ui/island-nav.ts", "src/ui/nav-map.ts", "src/ui/start-screen.ts"]);
   });
 
   it("the stick listens to moves on its own element only, never on the window or the canvas", () => {

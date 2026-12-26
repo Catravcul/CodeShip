@@ -1,0 +1,28 @@
+/* The focus of a map's point (map-focus.ts, Berón 2026-12-26): over the canvas, the point in the middle, its name above
+   it, its buttons under it, and its dialogs round it (two above, two under). The layer takes the fingers: no turning. */
+.mf-capa { position: absolute; inset: 0; z-index: 5; touch-action: none; background: radial-gradient(circle at 50% 50%, transparent 0 46px, #02060a66 120px, #02060acc 100%); }
+.mf-capa[hidden] { display: none; }
+.mf-fila { position: absolute; left: 8px; right: 8px; display: flex; gap: 8px; }
+/* Above: from the top down to the name; under: from the buttons down to the bottom. */
+.mf-arriba { top: 8px; bottom: calc(50% + 50px); align-items: flex-end; }
+.mf-abajo { top: calc(50% + 96px); bottom: 8px; align-items: flex-start; }
+.mf-dialogo { flex: 1 1 0; min-width: 0; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 8px 10px; font-size: 12px; line-height: 1.35; color: #e6f6ff; background: #04121af0; border: 1px solid #7fdcff66; border-radius: 12px; box-shadow: 0 4px 14px #0008; }
+.mf-dialogo h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #9fe8c4; }
+.mf-dialogo p { margin: 0 0 4px; }
+.mf-dialogo p:last-of-type { margin-bottom: 0; }
+.mf-dialogo small { display: block; margin-top: 6px; font-size: 10.5px; opacity: 0.6; word-break: break-word; }
+.mf-nombre { position: absolute; left: 8px; right: 8px; bottom: calc(50% + 16px); margin: 0; font-size: 16px; text-align: center; color: #ffd23f; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+/* A ring round where the point is drawn (the window draws the point itself). */
+.mf-punto { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid #ffd23f; border-radius: 50%; box-shadow: 0 0 12px #ffd23f88; pointer-events: none; }
+.mf-centro { position: absolute; left: 8px; right: 8px; top: calc(50% + 22px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mf-botones { display: flex; gap: 8px; }
+.mf-b { min-width: 96px; min-height: 46px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 700; border-radius: 12px; border: 1px solid #9fb3bd; color: #e6f6ff; background: #0b2a36; }
+.mf-b.mf-ir { color: #001018; background: #58d6ff; border-color: #58d6ff; }
+.mf-b.mf-seguir { color: #1a1206; background: #ffb02a; border-color: #ffb02a; }
+.mf-b:disabled { color: #9fb3bd; background: #23343c; border: 1px dashed #9fb3bd88; }
+.mf-b:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+.mf-bloqueo { font-style: normal; font-size: 12px; color: #ffb347; text-shadow: 0 1px 2px #000; }
+/* Wide screens: the dialogs in the corners, not across the whole width. */
+@container navmap (min-width: 700px) {
+  .mf-fila { left: max(8px, calc(50% - 360px)); right: max(8px, calc(50% - 360px)); }
+}

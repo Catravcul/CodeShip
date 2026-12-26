@@ -126,7 +126,7 @@ const NAMED: Readonly<Record<string, Look>> = {
   karen: base({ hairStyle: "largo", hair: 0x2a1a12, skin: 0xd09a7a, eyes: 0x2a1c12, feminine: true, jaw: 0.72, lips: 0xb0606a, height: 1.58, build: -0.05, top: 0xf4f2ee, sleeveless: true, skirt: { color: 0x2e2433, len: 0.42, flare: 1.5 }, pants: 0x2e2433, shoes: 0x2a2a2e }, BERON),
   alicita: base({ hairStyle: "largo", hair: 0x141210, skin: 0xe0a888, eyes: 0x2a1c12, feminine: true, jaw: 0.74, lips: 0xb8646a, height: 1.56, build: 0, top: 0x6a8c3a, jacket: 0x18191c, pants: 0x2a2a30 }, BERON),
   ducristin: base({ hairStyle: "corto", hair: 0x1a1a1e, skin: 0xc89272, eyes: 0x2a1c12, jaw: 0.82, height: 1.72, build: 0.05, top: 0xf4f4f4, jacket: 0x22283a, tie: 0x5a8fc0, pants: 0x22283a, shoes: 0x141416 }, BERON),
-  josedrilo: base({ hairStyle: "media-melena", hair: 0x4a3426, skin: 0xdcae90, eyes: 0x3a2a1c, jaw: 0.74, beard: "de-dias", height: 1.78, build: -0.1, top: 0x3a3a3e, jacket: 0x1c1a1a, pants: 0x4a3a32 }, BERON),
+  josedrilo: base({ hairStyle: "media-melena", hair: 0x4a3426, skin: 0xdcae90, eyes: 0x3a2a1c, jaw: 0.74, beard: "de-dias", height: 1.78, build: -0.1, top: 0x272424, jacket: 0x2d1f1a, pants: 0x452d23 }, BERON),
   maite: base({ hairStyle: "largo-ondulado", hair: 0x7a4a30, skin: 0xe8bca0, eyes: 0x4a2c1c, feminine: true, jaw: 0.72, lips: 0xc0706e, height: 1.62, build: 0, top: 0x2a2a2e, jacket: 0x5a4030, pants: 0x2a3450 }, BERON),
   shalva: base({ hairStyle: "corto", hair: 0x4a3a2c, skin: 0xd9a888, eyes: 0x3a2a1c, jaw: 0.85, height: 1.74, build: 0.05, top: 0x3c4a2e, sleeves: 0x3c4a2e, pants: 0x5a6a80 }, BERON),
   adaguchi: base({ hairStyle: "corto", hair: 0x1e1612, skin: 0xc08a6a, eyes: 0x2a1c12, jaw: 0.78, earring: true, height: 1.65, build: 0.05, top: 0x18181a, sleeveless: true, necklace: 0xc0c0c8, pants: 0x1c1c1c }, BERON),
@@ -137,14 +137,25 @@ const NAMED: Readonly<Record<string, Look>> = {
   julian: base({ hairStyle: "rizado", hair: 0x2a1c14, skin: 0xd9a88c, eyes: 0x2a1c12, jaw: 0.74, glasses: 0xc8b48a, roundGlasses: true, height: 1.75, build: -0.1, top: 0xf4f1ea, pants: 0xc8b89a }, BERON),
   // Neo, Ducristin and Gallarle's child (1,23 m in Cold Sanctuary's scene): a fringe, a red top under a beige jacket.
   neo: base({ hairStyle: "corto", bangs: true, hair: 0x2a1c14, skin: 0xe8bca0, eyes: 0x3a2a1c, jaw: 0.7, height: 1.23, build: -0.15, top: 0xb0262a, jacket: 0xc9b79a, pants: 0x2a2a30 }, BERON),
+  // Gallarle and Luciana (gallarle_luciana.jpg, left to right): Gallarle's dark hair to the shoulders, a black blazer
+  // over a white top; Luciana's long straight brown hair parted in the middle, a cream dress with puffed sleeves.
+  gallarle: base({ hairStyle: "media-melena", hair: 0x1e1612, skin: 0xe6b898, eyes: 0x3a2416, feminine: true, jaw: 0.78, lips: 0xb06a6a, earring: true, height: 1.62, build: 0.08, top: 0xf2efe8, jacket: 0x18181a, pants: 0x1c1c20 }, BERON),
+  luciana: base({ hairStyle: "largo", parted: true, hair: 0x3a2418, skin: 0xefcab0, eyes: 0x4a2c1a, feminine: true, jaw: 0.68, lips: 0xc07f7a, height: 1.63, build: -0.15, top: 0xf2ecdc, puff: true, sleeves: 0xf2ecdc, skirt: { color: 0xf2ecdc, len: 0.5, flare: 1.35 }, pants: 0xf2ecdc, shoes: 0xd8cbb4 }, BERON),
 };
+
+/** The key of someone Cold Sanctuary or Berón dressed by name («domenica», «nevaeh», «jefeconstruccion»…), if any. */
+export function lookKey(name: string): string | undefined {
+  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
+  if (n === "doménica" || n === "domenica") return "domenica";
+  for (const k of Object.keys(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return k;
+  return undefined;
+}
 
 /** The look of someone Cold Sanctuary or Berón dressed by name, if any. */
 export function namedLook(name: string): Look | undefined {
-  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
-  if (n === "doménica" || n === "domenica") return DOMENICA_LOOK;
-  for (const [k, l] of Object.entries(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return l;
-  return undefined;
+  const k = lookKey(name);
+  if (k === "domenica") return DOMENICA_LOOK;
+  return k ? NAMED[k] : undefined;
 }
 
 /** A stable hash of a name (Cold Sanctuary uses .NET's string hash; any stable one keeps each look fixed). */

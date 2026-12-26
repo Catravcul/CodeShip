@@ -9,12 +9,15 @@ import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/l
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { FAUNA_ABISAL } from "./santuario2";
 import { FAUNA_HADAL } from "./santuario2-hadal";
-import { ESPECIES_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
+import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
+import { FAUNA_POLO } from "@modules/polo/data/hinlopen";
+import { FAUNA_SAB_MAP } from "@modules/sabana/data/fauna";
 
 /**
  * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
@@ -63,11 +66,21 @@ function especiesEnEscena(): Map<string, string> {
   // T96 (D123): la fauna hadal del fondo de la fosa (la escena de la compuerta de arriba).
   for (const e of ESPECIES_HADAL) add(e.id, "santuario 2, fondo de la fosa");
   for (const id of FAUNA_HADAL) add(id, "santuario 2, fondo de la fosa");
+  // K10: el bosque fijo del fondo (esponjas, lirios y plumas de mar, corales).
+  for (const f of FIJOS_HADAL) add(f.id, "santuario 2, fondo de la fosa (fijo)");
   for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
   // T101 (D129, D130): el emblema del 2 (el cangrejo herradura, en el agujero negro y en el fondo de la fosa) y su protector, el kraken.
   for (const id of ["limulus", "kraken"]) add(id, "santuario 2, emblema y protector");
   // T104 (D135): el protector del 3, el dragón, alrededor del reino de las nubes.
   add("dragon", "santuario 3, protector");
+  // R5, R9: el guardián del glaciar del 1, el Wendigo (ficción).
+  add("wendigo", "santuario 1, héroe (3 m) en el glaciar y el polo");
+  // Berón 2026-12-17: la selva amazónica del 1 (la várzea de Mamirauá) y su fauna real.
+  for (const f of FAUNA_SELVA) add(f.id, "selva amazónica");
+  // Berón 2026-12-17: el polo del 1 (el estrecho de Hinlopen) y su fauna real.
+  for (const f of FAUNA_POLO) add(f.id, "polo");
+  // SM4b: la sabana nueva (SAB-MAP-001).
+  for (const f of FAUNA_SAB_MAP) add(f.id, "sabana nueva");
   return out;
 }
 
@@ -91,7 +104,7 @@ describe("D22: toda especie que aparece en una escena tiene su catálogo propio"
     }
     expect(fallos, fallos.join("\n")).toEqual([]);
     // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
-    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "foca-anillada", "gaviota-marfil", "arao", "beluga", "tortuga", "iguana-marina", "malamute"]) expect(todas.has(id), id).toBe(true);
+    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "foca-anillada", "gaviota-marfil", "arao", "beluga", "tortuga", "iguana-marina", "malamute", "boto", "manati-amazonico", "caiman-negro", "jaguar", "uacari-blanco", "capibara", "hoatzin", "pirarucu", "charapa"]) expect(todas.has(id), id).toBe(true);
   });
 
   it("las hembras con figura propia (las cabras del Karakórum, retiradas de la isla en T81) están en la librería y tienen sus conductas", () => {

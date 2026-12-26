@@ -8,6 +8,7 @@ import { BARRAS_TRIGA, cherenkovBrillo, energiaS2, enLaPlanta, estadoTriga, posi
 import { BALANCE_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { namedLook } from "@modules/sanctuary-one/data/looks";
+import { NUCLEAR } from "@modules/sanctuary-one/domain/ropa";
 import { REALITY_NAME } from "@core/reality";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
@@ -172,7 +173,8 @@ class PlantaNuclear implements EscenaCompuerta {
     this.say(`${c.cruzar}. La esclusa se ha vaciado: estás en seco. Coge tu dosímetro en la taquilla.`, 7);
     // T108 (D138): from the ship's Mapa, on to the room she chose (its first piece of equipment).
     const ir = host.destino ? EQUIPOS_PN.find((e) => e.sala === host.destino) : undefined;
-    if (ir) this.irA(ir);
+    // (Revisión O11: by teleport if it was so when she chose it, as from the world map's «Entrar».)
+    if (ir) this.irA(ir, host.salto);
     this.debug = { planta: this };
   }
 
@@ -526,6 +528,9 @@ class PlantaNuclear implements EscenaCompuerta {
     const fig = new CubeFigure(t.skin, t.clothes, t.hair, t.longHair);
     const own = namedLook(t.name);
     if (own) fig.dress(own);
+    // at work in the plant, its suit (PER-001.10): the modelled one on a realistic model, its colours on the older figure
+    fig.modelar(t.name);
+    fig.wear(NUCLEAR);
     fig.root.scale.setScalar((t.heightM / 1.6) * 0.92);
     const root = new THREE.Group();
     root.add(fig.root);
@@ -626,9 +631,9 @@ class PlantaNuclear implements EscenaCompuerta {
   }
 
   /** Walks her to the piece `e` by the gallery and the doors (stops if she moves). */
-  irA(e: EquipoPN): void {
+  irA(e: EquipoPN, salto: boolean = settings.value.taskTravel === "teletransporte"): void {
     // A4 (Berón 2026-12-14: «se teletransportaban en la entrada»): by teleport, straight in front of it, facing it.
-    if (settings.value.taskTravel === "teletransporte") {
+    if (salto) {
       const f = this.frente(e);
       this.x = f.x;
       this.z = f.z;
@@ -825,9 +830,14 @@ class PlantaNuclear implements EscenaCompuerta {
       const tercera = this.host.terceraPersona();
       this.yo.root.visible = tercera;
       if (tercera) {
-        cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
+        const lb = w.libre(dt, this.pitch, -0.9, 0.6, auto);
+        const gy = this.yaw + lb.yaw;
+        const gp = this.pitch + lb.pitch;
+        const gx = -Math.sin(gy) * Math.cos(gp);
+        const gz = -Math.cos(gy) * Math.cos(gp);
+        cam.position.set(this.x - gx * ATRAS, sy + ARRIBA + 1.0 - Math.sin(gp) * ATRAS, this.z - gz * ATRAS);
         this.camaraDentro(cam.position);
-        cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+        cam.lookAt(this.x + gx * 6, sy + 1.2 + Math.sin(gp) * 6, this.z + gz * 6);
       } else {
         cam.position.set(this.x, sy + OJOS, this.z);
         cam.lookAt(this.x + fx * 6 * cp, sy + OJOS + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);

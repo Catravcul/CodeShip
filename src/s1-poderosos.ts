@@ -5,7 +5,7 @@ import { AQUARIUM_AREA, type S1Layout } from "@modules/sanctuary-one/data/layout
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { PODEROSOS, poderosoDe as retoDe, type Poderoso } from "@modules/sanctuary-one/data/poderosos";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
-import { aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
+import { VINCULO_JUEGO, aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
 import type { Accion } from "@modules/duelo-amistoso/domain/duelo";
 import { DueloGrupo } from "@modules/duelo-amistoso/domain/grupo";
 import { YAW_AGUA, enElAgua, encuadreAgua } from "@modules/duelo-amistoso/domain/encuadre";
@@ -18,6 +18,7 @@ import type { GuideStep } from "./ui/mission-guide";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { DueloView, COMO_TEXTO } from "./ui/duelo-view";
 import { GamePad } from "./ui/game-pad";
+import { gearMoves } from "./ui/gear-pad";
 import { ICON } from "./ui/icons";
 
 /**
@@ -38,20 +39,21 @@ type It = S1Layout["instances"][number];
 type Animal = { readonly herd: { hide(i: number): void }; readonly index: number; readonly it: It };
 type Avatar = { pose(name: string): void; update(dt: number, k?: number): void; swim(phase: number, moving: boolean): void };
 
-/** Her answers on the pad (reglas.md §5.1), as in sanctuary 3's duel. */
-const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
+/**
+ * Her answers on the pad (reglas.md §5.1), as in sanctuary 3's duel. 2026-12-16 (Berón: «los controles son globales…
+ * sin excepciones»): L and R are the gears here too, so Broma and Alabar went to ZL and ZR, and «Premio» and «A quién»
+ * (in a group) to the duel's screen, under its bars (ui/duelo-view.ts; keys G and Z).
+ */
+const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "ZL" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
   { letter: "B", label: "Bloquear", aria: "Bloquear el golpe (lo de todo su peso no se bloquea)", key: "KeyB", a: "bloquear" },
   { letter: "left", label: "Esquivar", aria: "Esquivar hacia la izquierda", key: "ArrowLeft", a: "esquivar-izquierda" },
   { letter: "right", label: "Esquivar", aria: "Esquivar hacia la derecha", key: "ArrowRight", a: "esquivar-derecha" },
   { letter: "A", label: "Recibir", aria: "Recibir el ataque a propósito, para que atine y no se frustre", key: "Space", a: "recibir" },
   { letter: "Y", label: "Caricia", aria: "Una caricia", key: "KeyE", a: "caricia" },
   { letter: "X", label: "Jugar", aria: "Jugar: moverle la mano para que la cace", key: "KeyC", a: "juego" },
-  { letter: "L", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
-  { letter: "R", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
-  { letter: "ZR", label: "Premio", aria: "Darle un premio comestible", key: "KeyG", a: "premio" },
+  { letter: "ZL", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
+  { letter: "ZR", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
 ];
-/** In a group, ZL picks whom her kindness goes to (in turn; then back to «the one who needs it most»). */
-const FOCO_PAD = { letter: "ZL" as const, label: "A quién", aria: "Elegir a quién van tus respuestas amistosas en el grupo", key: "KeyZ" };
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 /** Her height as drawn (Doménica, 1,60 m, the figure at 0,92). */
 const HER_HEIGHT_M = 1.47;
@@ -107,7 +109,7 @@ export class PoderososPlay {
     private readonly root: HTMLElement,
     private readonly scene: THREE.Object3D,
     private readonly animals: readonly Animal[],
-    private readonly wild: Wildlife,
+    private readonly wild: Pick<Wildlife, "get">,
     private readonly avatar: Avatar,
     private readonly rig: THREE.Object3D,
     private readonly deps: {
@@ -119,10 +121,24 @@ export class PoderososPlay {
       readonly backToPad: () => void;
       /** Something worth saving happened. */
       readonly mark: () => void;
+      /** How much farther than its size asks she can offer it food, m (one whose mother charges: from a distance). */
+      readonly cuidaDesde?: (especie: string) => number;
       /** It teaches her its spell (the grimorio, T23): its name, if she did not know it. */
       readonly aprender: (quien: string) => string | undefined;
       /** T31: her grimorio on the duel's pad; each spell's duel effect goes to `aplicar`. */
       readonly grimorio?: (aplicar: (ef: EfectoDuelo, h: { readonly nombre: string }) => void) => PadGrimorio;
+      /**
+       * The sanctuary's global controls on the duel's pad too (Berón 2026-12-16: «los controles son globales (marchas,
+       * mapa, tareas, grimorio, etc.)… sin excepciones»): «+» its list, «−» its Mapa, home its settings, and L and R its
+       * gears (`marcha`, the same as on its own pad; `muestraMarchas` writes the gear now on them).
+       */
+      readonly globales: {
+        readonly plus: { readonly label: string; open(): void };
+        areas(): void;
+        home(): void;
+        marcha(dir: 1 | -1): void;
+        muestraMarchas(): void;
+      };
     },
   ) {
     this.view = new DueloView(root);
@@ -150,7 +166,7 @@ export class PoderososPlay {
       if (!now || !juega(now)) continue;
       const L = largo(a.it, now.scale);
       const d = Math.hypot(now.x - b.x, now.z - b.z);
-      if (d > L * 0.5 + 6 || Math.abs(now.y - b.y) > 4 + L * 0.3) continue;
+      if (d > L * 0.5 + 6 + (this.vinculo(p.id) < VINCULO_JUEGO && !this.superados.has(p.id) ? (this.deps.cuidaDesde?.(p.especie) ?? 0) : 0) || Math.abs(now.y - b.y) > 4 + L * 0.3) continue;
       if (!best || d < best.d) best = { p, a, now, d };
     }
     return best;
@@ -247,19 +263,35 @@ export class PoderososPlay {
     this.view.open();
     this.view.onSalir = () => this.end("Duelo dejado: se puede volver a jugar cuando quieras");
     this.view.onFin = () => this.end();
+    this.view.onPremio = () => void this.act("premio");
+    this.view.onFoco = k > 1 ? () => this.cambiaFoco() : undefined;
+    const g = this.deps.globales;
     GamePad.use(this.root, "duelo-amistoso", {
       zoom: (dir) => this.deps.zoom(dir),
+      // The global controls (Berón 2026-12-16): the sanctuary's Tareas, Mapa and settings on top of the duel («Ir» leaves
+      // it first: sanctuary-one.ts `dejarDuelo`), the Vista turns the duel's camera to the other side.
+      plus: g.plus,
+      areas: () => g.areas(),
+      home: () => g.home(),
+      view: () => this.otroLado(),
       moves: [
         ...DUELO_PAD.map((q) => ({ letter: q.letter, label: q.label, aria: q.aria, key: q.key, run: (on: boolean) => on && this.act(q.a) })),
-        ...(k > 1 ? [{ ...FOCO_PAD, run: (on: boolean) => on && this.cambiaFoco() }] : []),
+        // The sanctuary's gears on L and R (ui/gear-pad.ts), the same as on its own pad.
+        ...gearMoves((dir) => g.marcha(dir)),
       ],
       ...(this.deps.grimorio ? { grimorio: this.deps.grimorio((ef, h) => void this.hechizo(ef, h.nombre)) } : {}),
     });
+    g.muestraMarchas();
     const quien = k > 1 ? `${cap(p.el)} (${k}) entra entera en el juego: atacan a la vez` : `${cap(p.el)} juega con toda su fuerza`;
-    this.deps.say(`${quien}: bloquea, esquiva o recibe; entre ataques, cariño${k > 1 ? " (ZL: a quién)" : ""}. Le gusta ${GUSTA[p.gusta.respuesta]}; su premio: ${p.premio.que}`, 6);
+    this.deps.say(`${quien}: bloquea, esquiva o recibe; entre ataques, cariño${k > 1 ? " («A quién», bajo las barras)" : ""}. Le gusta ${GUSTA[p.gusta.respuesta]}; su premio: ${p.premio.que}`, 6);
   }
 
-  /** ZL: her kindness to the next one still playing; after the last, back to the one who needs it most. */
+  /** The Vista on the duel's pad: the camera to the other side of the two of them. */
+  otroLado(): void {
+    if (this.duelo) this.camYaw += Math.PI;
+  }
+
+  /** «A quién» (the duel's screen, key Z): her kindness to the next one still playing; after the last, back to the one who needs it most. */
   cambiaFoco(): void {
     const m = this.duelo;
     if (!m || m.done) return;
@@ -287,7 +319,7 @@ export class PoderososPlay {
     return r.como;
   }
 
-  /** T31: a spell of hers in the duel (duelo-amistoso/domain/grupo.ts `hechizo`): to her pick (ZL) or who needs it. */
+  /** T31: a spell of hers in the duel (duelo-amistoso/domain/grupo.ts `hechizo`): to her pick («A quién») or who needs it. */
   hechizo(ef: EfectoDuelo, nombre?: string): string | undefined {
     const m = this.duelo;
     if (!m || m.done) return undefined;
@@ -422,7 +454,8 @@ export class PoderososPlay {
     if (m.agua && (m.poseT -= dt) <= 0) this.avatar.swim(m.t * 2.5, false);
     this.avatar.update(dt, m.agua ? 8 : 3);
     const nombre = m.js.length > 1 ? `${m.p.el} · vinculados ${m.d.vinculados}/${m.js.length}${f !== undefined ? ` · tu cariño: ${m.d.miembros[f]!.criatura.nombre}` : ""}` : m.p.el;
-    if (!m.done) this.view.pintar(nombre, m.d.estado, m.d.tension0, m.d.umbral, m.d.ataque, m.d.ultimo);
+    const foco = m.js.length > 1 ? (f !== undefined ? m.d.miembros[f]!.criatura.nombre : "el que más lo necesite") : undefined;
+    if (!m.done) this.view.pintar(nombre, m.d.estado, m.d.tension0, m.d.umbral, m.d.ataque, m.d.ultimo, foco);
     return true;
   }
 

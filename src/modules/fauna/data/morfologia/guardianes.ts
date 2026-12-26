@@ -245,13 +245,13 @@ export const PEZ_BORRON: Morfologia = {
  */
 const DEINO_W = W("Deinotherium");
 const DEINO_PIEZAS: Pieza[] = [
-  // La trompa: corta (no se sabe su largo; bastaba para beber), cuatro tramos que bajan del hocico.
-  ...[0, 1, 2, 3].map((i): Pieza => ({ id: `trompa-${i}`, padre: i ? `trompa-${i - 1}` : "hocico", rol: "adorno", en: i ? [0, 0.05, 0] : [0, -0.02, 0.04], reposo: i ? [i === 3 ? -0.35 : -0.05, 0, 0] : [2.9, 0, 0], centro: [0, 0.025, 0], tam: [0.045 - i * 0.006, 0.05, 0.045 - i * 0.006], color: "pelo" })),
-  // Los colmillos, de la mandíbula de abajo: bajan y se curvan hacia atrás (hasta 1,4 m).
-  { id: "colmillo-0", padre: "mandibula", rol: "colmillo", en: [0.03, -0.01, 0.07], reposo: [3.0, 0, 0.05], centro: [0, 0.05, 0], tam: [0.022, 0.1, 0.026], color: "colmillos", espejo: true },
-  { id: "colmillo-1", padre: "colmillo-0-{l}", rol: "colmillo", en: [0, 0.1, 0], reposo: [0.9, 0, 0], centro: [0, 0.04, 0], tam: [0.018, 0.08, 0.02], color: "colmillos", espejo: true },
+  // La trompa: corta y gruesa (su largo se discute; bastaba para beber y arrancar hojas), cuatro tramos que bajan del hocico.
+  ...[0, 1, 2, 3].map((i): Pieza => ({ id: `trompa-${i}`, padre: i ? `trompa-${i - 1}` : "hocico", rol: "adorno", en: i ? [0, 0.045, 0] : [0, -0.005, 0.05], reposo: i ? [i === 3 ? -0.3 : -0.08, 0, 0] : [2.75, 0, 0], centro: [0, 0.0225, 0], tam: [0.05 - i * 0.006, 0.045, 0.045 - i * 0.005], color: "pelo", rango: R([-0.5, -0.35, -0.2], [0.5, 0.35, 0.2]) })),
+  // Los colmillos, de la punta de la mandíbula de abajo: bajan y se curvan hacia atrás, hacia el pecho (hasta 1,4 m).
+  { id: "colmillo-0", padre: "mandibula", rol: "colmillo", en: [0.025, -0.02, 0.13], reposo: [2.85, 0, 0.06], centro: [0, 0.045, 0], tam: [0.022, 0.09, 0.026], color: "colmillos", espejo: true },
+  { id: "colmillo-1", padre: "colmillo-0-{l}", rol: "colmillo", en: [0, 0.09, 0], reposo: [0.85, 0, 0], centro: [0, 0.04, 0], tam: [0.018, 0.08, 0.02], color: "colmillos", espejo: true },
 ];
-const DT = 0.3;
+const DT = 0.22;
 export const DEINOTERIO: Morfologia = {
   ...cuadrupedo({
     id: "deinoterio",
@@ -259,21 +259,23 @@ export const DEINOTERIO: Morfologia = {
     latin: "Deinotherium bozasi",
     donde: "la sabana del Serengeti, la segunda área del santuario 1 (guardián)",
     largo: dato(7, supuesto(`nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (${DEINO_W}; Larramendi 2016) con la proporción del elefante africano`)),
-    cabeza: { craneo: { l: 0.13, w: 0.14, h: 0.15 }, hocico: { l: 0.05, w: 0.08, h: 0.07 }, mandibula: { l: 0.14, w: 0.08, h: 0.05 }, ojo: 0.01, ojoEn: [0.92, 0.2, 0.6], orejas: { tam: [0.02, 0.12, 0.1] } },
-    cuello: { l: 0.06, w: 0.17, h: 0.2 },
-    cuelloAlza: 0.05,
-    toracica: { l: 0.3, w: 0.24, h: DT },
-    lumbar: { l: 0.22, w: 0.22, h: 0.26 },
-    pelvis: { l: 0.1, w: 0.22, h: 0.24 },
-    cola: [{ l: 0.1, w: 0.02, h: 0.02 }],
-    delanteras: [0.16, 0.22, 0.2, 0.05],
-    traseras: [0.24, 0.22, 0.06],
-    grosorPata: 0.075,
+    // El cráneo, bajo, largo y plano (sin la bóveda alta del elefante); la mandíbula, larga, con su sínfisis doblada abajo.
+    cabeza: { craneo: { l: 0.14, w: 0.12, h: 0.1 }, hocico: { l: 0.06, w: 0.075, h: 0.055 }, mandibula: { l: 0.15, w: 0.07, h: 0.04 }, ojo: 0.008, ojoEn: [0.92, 0.25, 0.55], orejas: { tam: [0.015, 0.1, 0.085] } },
+    cuello: { l: 0.05, w: 0.15, h: 0.17 },
+    cuelloAlza: -0.02,
+    toracica: { l: 0.27, w: 0.22, h: DT },
+    lumbar: { l: 0.2, w: 0.2, h: 0.2 },
+    pelvis: { l: 0.09, w: 0.2, h: 0.19 },
+    cola: [{ l: 0.08, w: 0.018, h: 0.018 }, { l: 0.06, w: 0.012, h: 0.012 }],
+    // Patas largas y columnares (las de un andarín): escápula, húmero, radio y cúbito (largos), mano; fémur, tibia, pie.
+    delanteras: [0.12, 0.15, 0.14, 0.05],
+    traseras: [0.19, 0.155, 0.05],
+    grosorPata: 0.065,
     plantigrado: false,
-    colaReposo: -1,
+    colaReposo: -1.1,
     piezas: DEINO_PIEZAS,
-    adornos: [{ id: "arrugas", padre: "columna-0", en: [0, 0, 0.12], tam: [0.245, DT + 0.004, 0.01], color: "arrugas" }],
-    paleta: { pelo: 0x7a6a5e, cabeza: 0x7a6a5e, arrugas: 0x6a5a50, hocico: 0x6a5a50, nariz: 0x2a1e14, mandibula: 0x6a5a50, pies: 0x5a4a40, ojo: 0x120c08, parpado: 0x5a4a40, boca: 0x3a2a2a, lengua: 0x8a5a5a, colmillos: 0xe8dcc0, brillo: 0xffffff },
+    adornos: [{ id: "arrugas", padre: "columna-0", en: [0, 0, 0.1], tam: [DT + 0.004, DT + 0.004, 0.01], color: "arrugas" }],
+    paleta: { pelo: 0x7a6e64, cabeza: 0x7a6e64, arrugas: 0x6a5e54, hocico: 0x6a5e54, nariz: 0x2a1e14, mandibula: 0x6a5e54, pies: 0x5a4e44, ojo: 0x120c08, parpado: 0x5a4a40, boca: 0x3a2a2a, lengua: 0x8a5a5a, colmillos: 0xe8dcc0, brillo: 0xffffff },
     movimiento: {
       gestos: ["andar", "comer", "alerta", "calma"],
       pasoHz: dato(0.55, supuesto("nuestro: el paso lento de un proboscídeo alto de patas")),
@@ -314,8 +316,9 @@ export const PANGOLIN: Morfologia = {
     lumbar: { l: 0.26, w: 0.26, h: 0.23 },
     pelvis: { l: 0.12, w: 0.22, h: 0.2 },
     cola: [0.2, 0.2, 0.19, 0.18, 0.16].map((l, i) => ({ l, w: 0.2 - i * 0.03, h: 0.12 - i * 0.015 })),
+    // Las de delante, cortas y fuertes (cavan); las de atrás, más largas: anda sobre ellas.
     delanteras: [0.05, 0.07, 0.07, 0.05],
-    traseras: [0.08, 0.08, 0.08],
+    traseras: [0.12, 0.12, 0.09],
     grosorPata: 0.05,
     plantigrado: true,
     colaReposo: -0.15,

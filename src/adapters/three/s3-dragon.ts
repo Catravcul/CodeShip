@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { DRAGON, poseVueloDragon } from "@modules/fauna/data/morfologia/dragon";
 import { ESCALA_DRAGON } from "@modules/aerial-sanctuary/data/dragon";
-import { estadoDragon, type EstadoDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { estadoDragon, haciaPosadero, type EstadoDragon, type P3, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { mezclarPoses, type Pose } from "@modules/fauna/data/morfologia/gestos";
 import { FiguraMorfologica } from "./morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { Escultura } from "@modules/fauna/domain/escultura";
 import { CuerpoEsculpido } from "./esculpido";
 import { conGiros } from "@modules/fauna/data/morfologia/esculturas";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /** B2 (D163): another flier on the same round and the same wings (the island's Quetzalcoatlus): its body, scale and name. */
 export interface OpcionesVolador {
@@ -19,6 +22,17 @@ export interface OpcionesVolador {
   readonly escultura?: Escultura;
   /** B8: turns added to its flight pose (rad, from rest; the Quetzalcoatlus holds its head in line with its neck). */
   readonly giros?: Readonly<Record<string, readonly [number, number, number]>>;
+  /** Berón 2026-12-18 (the ice dragon): it rests sitting on a perch instead of gliding asleep (`pesoPosado`). */
+  readonly posar?: Posar;
+}
+
+/** Its perch: its pose there, the ground point it sits on (m of the scene; its feet's lowest claw there), which way it looks (rad, yaw) and its label. */
+export interface Posar {
+  readonly pose: (t: number) => Pose;
+  readonly en: P3;
+  readonly mira: number;
+  readonly bajaS: number;
+  readonly label: string;
 }
 
 /**
@@ -35,6 +49,11 @@ export class DragonVista {
   estado: EstadoDragon;
   /** B8: its sculpted body, if it has one. */
   readonly esculpido: CuerpoEsculpido | undefined;
+  /** O14: its face (fauna/domain/expresion.ts): at play on its round, calm resting. */
+  readonly cara: CaraExpresiva;
+  private ultimo = 0;
+  /** Sitting on its perch, how high its wings' roots stand over its lowest claw (m), measured on its own pose. */
+  readonly altoPosado: number = 0;
   /** Its cloud body (the flash now, for the live checks). */
   get nube() {
     return this.fig.nube;
@@ -61,18 +80,39 @@ export class DragonVista {
     this.fig.root.position.copy(this.raiz).multiplyScalar(-1);
     this.esculpido = o.escultura ? new CuerpoEsculpido(this.fig, o.escultura) : undefined;
     this.estado = estadoDragon(ronda, 0);
+    if (o.posar) {
+      this.fig.aplicar(o.posar.pose(0), 0);
+      this.root.updateMatrixWorld(true);
+      const p = new THREE.Vector3();
+      let bajo = 0;
+      this.root.traverse((n) => {
+        if (!/^(garra-(pie|mano)|pie|mano)-/.test(n.name)) return;
+        bajo = Math.min(bajo, n.getWorldPosition(p).y);
+      });
+      this.altoPosado = -bajo;
+    }
+    this.cara = caraDeFigura(this.fig, { largoM: ronda.largo, ...(o.escultura ? { escultura: o.escultura, mallas: [this.esculpido!.root] } : {}) });
   }
 
   /** Each frame, at the scene's clock (s). */
   update(clock: number): void {
-    const e = estadoDragon(this.ronda, clock);
+    const e0 = estadoDragon(this.ronda, clock);
+    const P = this.o.posar;
+    const v = P && haciaPosadero(this.ronda, clock, { x: P.en.x, y: P.en.y + this.altoPosado, z: P.en.z, mira: P.mira }, P.bajaS);
+    const w = v?.w ?? 0;
+    const e: EstadoDragon = P && v && w > 0
+      ? { ...e0, en: v.en, label: w > 0.5 ? P.label : e0.label, cabeceo: e0.cabeceo * (1 - w), alabeo: e0.alabeo * (1 - w) }
+      : e0;
     this.estado = e;
-    const p = poseVueloDragon(this.o.morf, e.alas, clock, e.aleteando, e.fase === "descanso");
+    const vuelo = poseVueloDragon(this.o.morf, e.alas, clock, e.aleteando && w < 0.5, e.fase === "descanso" && !P);
+    const p = P && w > 0 ? mezclarPoses(vuelo, P.pose(clock), w) : vuelo;
     const conBoca = this.o.boca === undefined ? p : { ...p, giro: { ...p.giro, mandibula: [this.o.boca, 0, 0] as [number, number, number] } };
     this.fig.aplicar(this.o.giros ? conGiros(conBoca, this.o.giros) : conBoca, clock);
     this.esculpido?.update();
+    this.cara.update(clock, emocionDeRonda(e.fase), Math.max(0, clock - this.ultimo));
+    this.ultimo = clock;
     this.root.position.set(e.en.x, e.en.y, e.en.z);
-    // Facing its way; its right (outward) side up in the turn round the middle.
-    this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
+    // Facing its way; its right (outward) side up in the turn round the middle (O14: and its bows, if it makes them).
+    this.root.rotation.set(-e.cabeceo, v && w > 0 ? v.mira : Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
   }
 }

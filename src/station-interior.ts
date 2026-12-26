@@ -6,7 +6,7 @@ import { CatalogLaptopModel } from "./adapters/three/interior/catalog-laptop";
 import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import { RailGraph } from "@modules/gravity/domain/handrails";
-import { IVA, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
+import { enMarcha, IVA, ivaStep, type IvaEvent, type IvaState, type IvaWorld } from "@modules/gravity/domain/iva";
 import { HopGraph } from "@modules/gravity/domain/hops";
 import { stationHandrails, stationPortals } from "@modules/station/data/handrails";
 import type { CraftSpec, MachineId } from "@modules/station/domain/blueprint";
@@ -32,6 +32,8 @@ import "./ui/lander-cabin.css";
 import { cornerHud } from "./ui/corner-hud";
 import { moveJoystick } from "@core/realism";
 import "./ui/station-interior.css";
+import { gearMoves, showGears } from "./ui/gear-pad";
+import { gearShift, type Gear } from "@modules/aerial-sanctuary/domain/gears";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -162,6 +164,8 @@ export class StationInteriorMode {
   private p = Vec3.ZERO;
   /** How she moves about: holding rails, pushing off, gliding (docs/design/ingravidez.md). */
   private iva: IvaState = { position: Vec3.ZERO, velocity: Vec3.ZERO, motion: { kind: "deriva" } };
+  /** Her gear (L / R; Berón 2026-12-16: «las marchas son para cualquier movimiento»): × the speed of her hops and pushes. */
+  private gear: Gear = 1;
   private graph!: RailGraph;
   private hops!: HopGraph;
   private hopsSuited = false;
@@ -631,8 +635,24 @@ export class StationInteriorMode {
     document.body.classList.add(`in-${this.look.prefix ?? "sti"}-interior`);
     // The Switch pad (ui/game-pad.ts), as in the sanctuaries: zoom, + Tareas, − Áreas, capture Vista, home Ajustes.
     // In 0 g there is no running, jumping nor climbing (reglas.md §2.6): she hops with the arrows, so A, B and X are faded.
-    GamePad.use(this.root, this, { zoom: (dir) => this.walker.holdZoom(dir), plus: { label: "Tareas", open: () => this.deps.openTasks() }, view: () => this.viewBtn.click(), paused: () => this.steps.framing });
+    // L and R are her gears, as everywhere (x1 the real pace, then x3, x6, x9: iva.ts `inGear`), over the stick.
+    const pad = GamePad.use(this.root, this, {
+      zoom: (dir) => this.walker.holdZoom(dir),
+      plus: { label: "Tareas", open: () => this.deps.openTasks() },
+      view: () => this.viewBtn.click(),
+      paused: () => this.steps.framing,
+      moves: gearMoves((dir) => this.shiftGear(dir)),
+    });
+    showGears(pad, (t) => this.walker.moveTag(t), this.gear, "impulso");
     this.resize();
+  }
+
+  /** L / R: one gear down or up; her next hops and pushes go at it (the one under way keeps its speed). */
+  private shiftGear(dir: 1 | -1): void {
+    this.gear = gearShift(this.gear, dir);
+    const pad = GamePad.pad;
+    if (pad) showGears(pad, (t) => this.walker.moveTag(t), this.gear, "impulso");
+    this.say(this.gear === 1 ? "Marcha x1: impulsos a paso real" : `Marcha x${this.gear}: impulsos ${this.gear} veces más rápidos`, 2);
   }
 
   /** Hide it (to open the station screen, or to leave). */
@@ -1013,7 +1033,7 @@ export class StationInteriorMode {
     const fwd = this.lookDir();
     const right = new Vec3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const intent = this.hop.update(this.iva, { forward: fwd, right }, this.active && this.cycling === 0 && !this.sleeping, dt, this.camera.position);
-    const r = ivaStep(this.iva, intent, this.world, dt);
+    const r = ivaStep(this.iva, { ...intent, gear: this.gear }, this.world, dt);
     this.iva = r.state;
     this.p = r.state.position;
     for (const e of r.events) this.tell(e);
@@ -1381,7 +1401,10 @@ export class StationInteriorMode {
       this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
       return;
     }
-    const d3 = new THREE.Vector3(dir.x, dir.y, dir.z);
+    const lb = this.walker.libre(1 / 60, this.pitch, -1.2, 1.2, enMarcha(this.iva.motion));
+    const cy = this.yaw + lb.yaw;
+    const cp = this.pitch + lb.pitch;
+    const d3 = new THREE.Vector3(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
     const cam = new THREE.Vector3();
     // In the hangar she can be seen from further back; in a narrow aisle the camera may not fit behind her.
     const far = this.interior.volumeAt(this.p)?.kind === "hangar" ? 4 : 2.4;
@@ -1412,7 +1435,7 @@ export class StationInteriorMode {
       // Too tight to see her from behind: look through her eyes until there is room.
       this.rig.visible = false;
       this.camera.position.copy(p);
-      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      this.camera.rotation.set(cp, cy, 0, "YXZ");
       return;
     }
     this.camera.position.copy(cam);

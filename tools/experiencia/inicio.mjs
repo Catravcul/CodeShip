@@ -1,9 +1,11 @@
-// PX-44 The start screen (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md §5), on an iPhone 13 with taps.
-// It comes before the game on every load: the map window (src/ui/map-window.ts) with the six sanctuaries on Cold
-// Sanctuary's «depth = danger» axis on top, which a finger turns and a pinch zooms (reglas.md §5.7), and a card for
-// each under it with its description and a 44 px button. 6 and 3 start (3's card still says its training challenges
-// are being built; its game: PX-45); 4 and 5 say «Próximamente» (2 is played since D61: the ship of water). No tree menu: there is no game yet. «Jugar» on 6 starts the game of
-// now; with a kept game the button is «Continuar» (the gear's saved games: PX-50). Captures in docs/screenshots/inicio-<pantalla>-movil.png.
+// PX-44 The way in (Berón 2026-11-18, rehecho el 2026-12-26: «una portada principal que lleve a los catálogos,
+// simulaciones, historia y guerras»; docs/design/portada.md), on an iPhone 13 with taps. Every load opens the main
+// cover (src/ui/portada.ts); «Simulación» opens the sanctuaries' page (src/ui/start-screen.ts): the world map with
+// only the points of the element picked in the horizontal carousel (tierra, agua, aire, fuego, núcleo, espacio, sol).
+// A tap on a point turns the map to it, comes a little closer and opens its card with «Entrar» and «Cancelar»
+// (src/ui/ficha-santuario.ts); «Cancelar» goes back to the view before. A finger turns the
+// map, a pinch zooms. With a kept game, the card's «Continuar» continues it and «Nueva» starts over (the saved games
+// themselves are in Historia: PX-50). Captures in docs/screenshots/inicio-<pantalla>-movil.png.
 import { mkdirSync } from "node:fs";
 
 async function capture(j, label, title) {
@@ -15,26 +17,36 @@ async function capture(j, label, title) {
   j.check(`${title}: ningún botón se solapa con otro`, over.length === 0, over.slice(0, 4).join("; "));
 }
 
-/** What the start screen shows: the map's view and nodes, the cards and the tools. */
+/** The main cover: its entries (modes and catalogues) and whether the game is running. */
+const portada = (p) =>
+  p.evaluate(() => {
+    const w = document.querySelector(".portada:not(.hidden)");
+    if (!w) return null;
+    return {
+      entradas: [...w.querySelectorAll(".pt-entrada")].map((b) => { const r = b.getBoundingClientRect(); return { ir: b.dataset.ir ?? b.getAttribute("href"), texto: b.textContent.replace(/\s+/g, " ").trim(), w: r.width, h: r.height }; }),
+      game: !!window.codeship,
+      menu: [...document.querySelectorAll(".root-menu")].some((m) => m.checkVisibility()),
+    };
+  });
+
+/** The sanctuaries' page: the map's view and nodes, the carousel, the focus and its buttons. */
 const start = (p) =>
   p.evaluate(() => {
     const w = document.querySelector(".start-screen:not(.hidden)");
     if (!w) return null;
     const s = window.codeshipInicio.state;
     const c = w.querySelector(".nav-canvas canvas").getBoundingClientRect();
-    const side = w.querySelector(".nav-side").getBoundingClientRect();
+    const box = (el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
     return {
       ...s,
-      canvas: { w: Math.round(c.width), h: Math.round(c.height), top: Math.round(c.top), bottom: Math.round(c.bottom) },
-      side: { top: Math.round(side.top), bottom: Math.round(side.bottom) },
-      rows: [...w.querySelectorAll(".mw-row")].map((r) => {
-        const go = r.querySelector(".mw-go");
-        const g = go.getBoundingClientRect();
-        return { id: r.dataset.row, name: r.querySelector(".mw-pick b")?.textContent ?? "", desc: `${r.querySelector(".mw-pick span")?.textContent ?? ""} ${r.querySelector(".mw-mas p")?.textContent ?? ""}`.trim(), /* A6: the rest behind «más» */ lock: r.querySelector(".mw-lock")?.textContent.trim() ?? "", action: go.textContent, off: go.disabled, gw: g.width, gh: g.height, on: r.classList.contains("on") };
-      }),
-      tools: [...w.querySelectorAll(".nav-tools button")].map((b) => { const r = b.getBoundingClientRect(); return { label: b.getAttribute("aria-label") ?? b.textContent, w: r.width, h: r.height }; }),
-      menu: [...document.querySelectorAll(".root-menu")].some((m) => m.checkVisibility()),
-      game: !!window.codeship,
+      canvas: { w: Math.round(c.width), h: Math.round(c.height), bottom: Math.round(c.bottom) },
+      chips: [...w.querySelectorAll(".ss-elemento")].map((b) => ({ id: b.dataset.elemento, on: b.getAttribute("aria-pressed") === "true", texto: b.textContent.replace(/\s+/g, " ").trim(), ...box(b) })),
+      ficha: w.querySelector(".ss-ficha:not([hidden]) h2")?.textContent.trim() ?? "",
+      datos: w.querySelectorAll(".ss-ficha:not([hidden]) .ss-datos li").length,
+      botones: [...w.querySelectorAll(".ss-ficha:not([hidden]) [data-mf]")].map((b) => ({ id: b.dataset.mf, off: b.disabled, ...box(b) })),
+      bloqueo: w.querySelector(".ss-ficha:not([hidden]) .ss-candado")?.textContent.trim() ?? "",
+      tools: [...w.querySelectorAll(".nav-tools button")].map((b) => ({ label: b.getAttribute("aria-label") ?? b.textContent, ...box(b) })),
+      viejos: w.querySelectorAll(".mw-row, .ss-partidas, .ss-saves .ss-save").length,
     };
   });
 
@@ -73,83 +85,130 @@ async function pinchIn(p, box) {
 }
 
 const nodeAt = (s, id) => s.nodes.find((n) => n.id === id);
+const tapNode = async (p, s, id) => {
+  const n = nodeAt(s, id);
+  if (n) await p.touchscreen.tap(n.x, n.y);
+  else await p.evaluate((x) => window.codeshipInicio.probar.enfocar(x), id);
+  await p.waitForTimeout(900); // the zoom onto the point
+};
 
 export async function inicio(j) {
   const p = j.page;
-  // 1. Before the game: the start screen, with no game and no tree menu.
+  // 1. Before the game: the main cover, with the three modes and the catalogues, no game and no tree menu.
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 120000 });
+  const c0 = await portada(p);
+  j.check("al cargar sale la portada principal, antes de la partida y sin menú árbol", !!c0 && !c0.game && !c0.menu, JSON.stringify(c0 && { game: c0.game, menu: c0.menu }));
+  if (!c0) return;
+  const modos = c0.entradas.filter((e) => ["simulacion", "historia", "guerras"].includes(e.ir));
+  j.check("la portada lleva a Simulación, Historia y Guerras, y a los catálogos, con entradas de 44 px", modos.length === 3 && c0.entradas.some((e) => e.ir === "?morfologia") && c0.entradas.every((e) => e.w >= 44 && e.h >= 44), JSON.stringify(c0.entradas));
+  await capture(j, "portada", "La portada principal");
+
+  // 1b. The phone's bar goes from page to page, and the arrow comes back.
+  await j.tap('.portada .mc-barra [data-nav="guerras"]', "Barra: Guerras");
+  await p.waitForSelector(".guerras:not(.hidden) .gr-mapa canvas", { timeout: 15000 });
+  await j.tap(".guerras .gr-hueco", "Añadir jugador");
+  const g = await p.evaluate(() => ({ n: document.querySelectorAll(".guerras .gr-bando").length, crear: document.querySelector(".guerras [data-crear]").disabled }));
+  j.check("la barra de abajo abre Guerras; «Añadir jugador» deja tres y la partida se puede crear", g.n === 3 && !g.crear, JSON.stringify(g));
+  await capture(j, "guerras", "Guerras");
+  await j.tap(".guerras [data-volver]", "Volver");
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 15000 });
+  await j.tap('.portada [data-elige="agua"]', "Filtrar por agua");
+  await j.tap(".portada [data-explorar]", "Explorar el mundo");
+  await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 15000 });
+  const agua = await start(p);
+  j.check("«Explorar el mundo» abre el mapa en el elemento elegido", agua?.elemento === "agua", agua?.elemento);
+  await j.setup("se recarga, para empezar en el elemento de la partida nueva", () => (history.replaceState(null, "", location.pathname + location.search), location.reload()));
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 120000 });
+
+  // 2. «Simulación»: the sanctuaries' page, its carousel and only the picked element's points.
+  await j.tap('.portada .pt-entrada[data-ir="simulacion"]', "Simulación");
+  await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 30000 });
+  await p.waitForTimeout(600);
   const s0 = await start(p);
-  j.check("al cargar sale la pantalla de inicio, antes de la partida", !!s0 && !s0.game, JSON.stringify(s0 && { game: s0.game }));
+  j.check("Simulación abre la página de santuarios con el mapa (al menos 300×150)", !!s0 && s0.canvas.w >= 300 && s0.canvas.h >= 150, JSON.stringify(s0?.canvas));
   if (!s0) return;
-  j.check("en el inicio no hay menú árbol", !s0.menu);
-  j.check("arriba el mapa 3D de los santuarios (al menos 300×150) y debajo la lista, sin pisarse, en 390×664", s0.canvas.w >= 300 && s0.canvas.h >= 150 && s0.side.top >= s0.canvas.bottom - 1 && s0.side.bottom <= 664, JSON.stringify({ canvas: s0.canvas, side: s0.side }));
-  j.check("su única herramienta es el engranaje de las partidas guardadas, de 44 px (sin +, −, Cenital ni ×: se gira y amplía con los dedos, se sale eligiendo)", s0.tools.length === 1 && s0.tools[0].label === "Partidas guardadas" && s0.tools.every((t) => t.w >= 44 && t.h >= 44), JSON.stringify(s0.tools));
-  j.check("el mapa dibuja los siete santuarios (el 8, el Sol, D167)", s0.nodes.length === 7, JSON.stringify(s0.nodes.map((n) => n.id)));
-  // The «depth = danger» axis: space on top, then the air, the land, the sea, the rock and the core at the bottom.
-  // The Sun (8, D167) sits beside space, off the axis.
-  const order = [...s0.nodes].filter((n) => n.id !== "sol").sort((a, b) => a.y - b.y).map((n) => n.id);
-  j.check("en el eje profundidad = peligro: el espacio arriba, luego el aéreo y el terrestre; el núcleo abajo del todo", order[0] === "espacio" && order[1] === "aereo" && order[order.length - 1] === "nucleo", order.join(" > "));
-  // 2. The cards: one per sanctuary, with what it is and a 44 px button; 6 and 3 start.
-  j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 7 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
-  const row = (s, id) => s.rows.find((r) => r.id === id);
-  j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo), el 2 (Marino: la nave de agua, D61), el 1 (Terrestre) y el 8 (el Sol, D167); el 8 empieza elegido (D168: la partida nueva empieza en el Sol)", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "marino")?.off && !row(s0, "terrestre")?.off && !row(s0, "sol")?.off && s0.rows.filter((r) => !r.off).length === 5 && s0.picked === "sol" && row(s0, "sol")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
-  // Plan 2026-12-12 (D119): el entrenamiento pasó al 2; el 3 dice lo que le falta (el dragón como protector).
-  j.check("el 3 dice en su descripción lo que está «En construcción», sin candado", !row(s0, "aereo")?.lock && /En construcción: /.test(row(s0, "aereo")?.desc ?? ""), row(s0, "aereo")?.desc);
-  j.check("4 y 5 dicen «Próximamente», con su candado; el 1 y el 2 se juegan", ["subterraneo", "nucleo"].every((id) => row(s0, id)?.off && /⊘\s*Próximamente/.test(row(s0, id)?.lock ?? "")), JSON.stringify(s0.rows.map((r) => [r.id, r.lock])));
-  await capture(j, "mapa", "Inicio: mapa de santuarios y tarjetas");
+  j.check("ya no hay lista de santuarios, ni botón de partidas ni enlaces a catálogos", s0.viejos === 0 && !s0.tools.some((t) => /Partidas/.test(t.label)), JSON.stringify(s0.tools));
+  const orden = s0.chips.map((c) => c.id);
+  j.check("el carrusel tiene los elementos en orden: tierra, agua, aire, fuego, núcleo, espacio y sol, de 44 px", orden.join(",") === "tierra,agua,aire,fuego,nucleo,espacio,sol" && s0.chips.every((c) => c.w >= 44 && c.h >= 44), orden.join(","));
+  const delSol = await p.evaluate((ids) => ids.every((id) => window.codeshipInicio.probar.elementoDe(id) === "sol"), s0.nodes.map((n) => n.id));
+  j.check("empieza en el Sol (D168: la partida nueva empieza en el Sol), y el mapa solo dibuja sus puntos", s0.elemento === "sol" && s0.chips.find((c) => c.on)?.id === "sol" && s0.nodes.some((n) => n.id === "fotosfera") && delSol, JSON.stringify(s0.nodes.map((n) => n.id)));
+  await j.tap('.start-screen .ss-elemento[data-elemento="tierra"]', "Elemento: tierra");
+  await p.waitForTimeout(900);
+  const s1 = await start(p);
+  const deTierra = await p.evaluate((ids) => ids.every((id) => window.codeshipInicio.probar.elementoDe(id) === "tierra"), s1.nodes.map((n) => n.id));
+  j.check("tocar Tierra en el carrusel deja en el mapa solo los santuarios de tierra (varios)", s1.elemento === "tierra" && s1.nodes.length >= 2 && deTierra, JSON.stringify(s1.nodes.map((n) => n.id)));
+  await capture(j, "tierra", "Santuarios: el elemento tierra");
 
   // 3. A finger turns the map, a pinch zooms it in and out.
   const canvas = await p.locator(".start-screen .nav-canvas canvas").boundingBox();
   await dragAcross(p, canvas);
   await p.waitForTimeout(200);
-  const s1 = await start(p);
-  j.check("arrastrar el dedo por el mapa lo gira", Math.abs(s1.yaw - s0.yaw) > 0.05, `${s0.yaw} → ${s1.yaw}`);
+  const s2 = await start(p);
+  j.check("arrastrar el dedo por el mapa lo gira", Math.abs(s2.yaw - s1.yaw) > 0.05, `${s1.yaw} → ${s2.yaw}`);
   await pinchOut(p, canvas);
   await p.waitForTimeout(200);
-  const s2 = await start(p);
-  j.check("pellizcar hacia fuera lo amplía", s2.zoom > s1.zoom * 1.3, `${s1.zoom} → ${s2.zoom}`);
-  // No «+» or «−» since 2026-11-20 (Berón: «fuera el joystick de cámara y los botones de zoom e Inclinada»): a pinch in.
+  const s3 = await start(p);
+  j.check("pellizcar hacia fuera lo amplía", s3.zoom > s2.zoom * 1.3, `${s2.zoom} → ${s3.zoom}`);
   await pinchIn(p, canvas);
   await p.waitForTimeout(200);
-  const s3 = await start(p);
-  j.check("pellizcar hacia dentro lo aleja", s3.zoom < s2.zoom, `${s2.zoom} → ${s3.zoom}`);
-
-  // 4. A tap on a node: one that comes later is not picked; 3 is, and its card can start.
-  const later = nodeAt(s3, "nucleo");
-  if (later) await p.touchscreen.tap(later.x, later.y);
-  await p.waitForTimeout(250);
   const s4 = await start(p);
-  j.check("tocar en el mapa un santuario que viene más tarde no lo elige", s4.picked === "sol", s4.picked);
-  const air = nodeAt(s4, "aereo");
-  if (air) await p.touchscreen.tap(air.x, air.y);
-  await p.waitForTimeout(300);
-  const s5 = await start(p);
-  j.check("tocar el 3 en el mapa lo elige y su tarjeta se marca, con «Jugar» encendido", s5.picked === "aereo" && row(s5, "aereo")?.on && !row(s5, "aereo")?.off, JSON.stringify({ picked: s5.picked, air }));
-  await capture(j, "girado", "Inicio: el mapa girado y el 3 elegido");
-  // A tap on a later card does not pick it either (it is marked aria-disabled: a finger on it all the same).
-  await j.tapAt(p.locator('.start-screen .mw-pick[data-pick="nucleo"]'));
-  const s6 = await start(p);
-  j.check("tocar la tarjeta de un santuario que viene más tarde no lo elige", s6.picked === "aereo" && !s6.game, s6.picked);
+  j.check("pellizcar hacia dentro lo aleja", s4.zoom < s3.zoom, `${s3.zoom} → ${s4.zoom}`);
 
-  // 5. «Jugar» on 6: the game of now starts, and the start screen is gone.
-  await j.tap('.start-screen .mw-pick[data-pick="espacio"]', "Tarjeta: Santuario Espacio");
-  await j.tap('.start-screen .mw-go[data-go="espacio"]', "Jugar: Santuario Espacio");
+  // 4. A tap on a point: the map turns to it and its card opens, with «Entrar» and «Cancelar».
+  await j.tap('.start-screen .ss-elemento[data-elemento="tierra"]', "Elemento: tierra");
+  await p.waitForTimeout(900);
+  const s5 = await start(p);
+  await tapNode(p, s5, "sabana");
+  const f1 = await start(p);
+  const lienzo = await p.locator(".start-screen .nav-canvas canvas").boundingBox();
+  const suyo = nodeAt(f1, "sabana");
+  const centro = suyo && { dx: Math.abs(suyo.x - (lienzo.x + lienzo.width / 2)), dy: Math.abs(suyo.y - (lienzo.y + lienzo.height / 2)) };
+  j.check("tocar la sabana gira el mapa hasta ella, lo acerca y deja a la vista las demás", f1.foco === "sabana" && f1.zoom > s5.zoom * 1.05 && f1.nodes.length === s5.nodes.length && centro && centro.dx < 30 && centro.dy < 30, JSON.stringify({ foco: f1.foco, zoom: [s5.zoom, f1.zoom], nodes: f1.nodes.map((n) => n.id), centro }));
+  j.check("su ficha dice su nombre, dónde está, su santuario y su clima, con «Entrar» y «Cancelar» de 44 px", f1.ficha === "La Sabana" && f1.datos === 3 && f1.botones.map((b) => b.id).join("/") === "ir/cancelar" && f1.botones.every((b) => b.w >= 44 && b.h >= 44 && !b.off), JSON.stringify({ ficha: f1.ficha, datos: f1.datos, botones: f1.botones }));
+  await capture(j, "foco", "Mapa del mundo: la ficha de la sabana");
+  await j.tap('.start-screen [data-mf="cancelar"]', "Cancelar");
+  await p.waitForTimeout(900);
+  const s6 = await start(p);
+  j.check("«Cancelar» cierra la ficha y el mapa vuelve a su vista", !s6.foco && Math.abs(s6.zoom - s5.zoom) < 0.01 && s6.botones.length === 0, JSON.stringify({ foco: s6.foco, zoom: [s5.zoom, s6.zoom] }));
+
+  // 5. One that comes later (fire, 4): its focus says why and «Ir» is off.
+  await j.tap('.start-screen .ss-elemento[data-elemento="fuego"]', "Elemento: fuego");
+  await p.waitForTimeout(900);
+  const s7 = await start(p);
+  await tapNode(p, s7, "subterraneo");
+  const f2 = await start(p);
+  const ir2 = f2.botones.find((b) => b.id === "ir");
+  j.check("el fuego (4) abre su ficha, pero «Entrar» está apagado y dice por qué (⊘)", f2.foco === "subterraneo" && !!ir2 && ir2.off && /⊘/.test(f2.bloqueo), JSON.stringify({ foco: f2.foco, botones: f2.botones, bloqueo: f2.bloqueo }));
+  await j.tap('.start-screen [data-mf="cancelar"]', "Cancelar");
+  await p.waitForTimeout(700);
+
+  // 6. «Ir» on the space: the game of now starts, and the start pages are gone.
+  for (const cual of ["núcleo", "espacio"]) await j.tap('.start-screen .ss-paso[data-paso="1"]', `Elemento siguiente: ${cual}`);
+  await p.waitForTimeout(900);
+  await tapNode(p, await start(p), "espacio");
+  await j.tap('.start-screen [data-mf="ir"]', "Ir: el espacio");
   await p.waitForFunction(() => window.codeship, null, { timeout: 120000 }).catch(() => {});
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(1500);
-  const inGame = await p.evaluate(() => ({ game: !!window.codeship, start: !!document.querySelector(".start-screen"), menu: [...document.querySelectorAll(".root-menu")].some((m) => m.checkVisibility()), first: performance.getEntriesByName("codeship-primer-fotograma").length > 0 }));
-  j.check("«Jugar» en el 6 empieza la partida de ahora y el inicio desaparece", inGame.game && inGame.first && !inGame.start, JSON.stringify(inGame));
+  const inGame = await p.evaluate(() => ({ game: !!window.codeship, start: !!document.querySelector(".start-screen:not(.hidden), .pg-pagina:not(.hidden)"), menu: [...document.querySelectorAll(".root-menu")].some((m) => m.checkVisibility()), first: performance.getEntriesByName("codeship-primer-fotograma").length > 0 }));
+  j.check("«Ir» en el espacio empieza la partida de ahora y las páginas de inicio desaparecen", inGame.game && inGame.first && !inGame.start, JSON.stringify(inGame));
   j.check("en la partida vuelve el menú árbol", inGame.menu, JSON.stringify(inGame));
   await capture(j, "partida", "La partida tras el inicio");
 
-  // 6. A kept game (docs/design/partidas.md; PX-50 plays it whole): the game saved itself when the page was hidden
-  // by the reload, so its level's button says «Continuar», and it starts the game too.
+  // 7. A kept game (docs/design/partidas.md; PX-50 plays it whole): the reload saved it, so the space's focus
+  // offers «Ir» (continue) and «Nueva»; other sanctuaries keep only «Ir».
   await p.reload();
-  await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 120000 });
-  await p.waitForTimeout(500);
-  const s7 = await start(p);
-  j.check("con una partida guardada, el botón del 6 dice «Continuar» (el único); el 3, el 2 y el 1 siguen con «Jugar»", row(s7, "espacio")?.action === "Continuar" && s7.rows.filter((r) => r.action === "Continuar").length === 1 && row(s7, "aereo")?.action === "Jugar" && row(s7, "marino")?.action === "Jugar" && row(s7, "terrestre")?.action === "Jugar" && s7.rows.filter((r) => !r.off).length === 5, JSON.stringify(s7.rows.map((r) => [r.id, r.action, r.off])));
-  await capture(j, "continuar", "Inicio con una partida guardada");
-  await j.tap('.start-screen .mw-go[data-go="espacio"]', "Continuar");
+  await p.waitForSelector(".portada:not(.hidden)", { timeout: 120000 });
+  await j.tap('.portada .pt-entrada[data-ir="simulacion"]', "Simulación");
+  await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 30000 });
+  await p.waitForTimeout(600);
+  await p.evaluate(() => window.codeshipInicio.probar.elemento("espacio"));
+  await p.waitForTimeout(900);
+  await tapNode(p, await start(p), "espacio");
+  const f3 = await start(p);
+  j.check("con una partida guardada, la ficha del espacio ofrece «Continuar», «Nueva» y «Cancelar»", f3.botones.map((b) => b.id).join("/") === "ir/nueva/cancelar", JSON.stringify(f3.botones));
+  await capture(j, "continuar", "El foco con una partida guardada");
+  await j.tap('.start-screen [data-mf="ir"]', "Ir (sigue la partida)");
   await p.waitForFunction(() => window.codeship, null, { timeout: 120000 }).catch(() => {});
-  j.check("«Continuar» entra en la partida", await p.evaluate(() => !!window.codeship && !document.querySelector(".start-screen")));
+  j.check("«Ir» entra en la partida", await p.evaluate(() => !!window.codeship && !document.querySelector(".start-screen:not(.hidden)")));
 }

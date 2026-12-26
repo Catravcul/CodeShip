@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Vec3 } from "@core/math/vec3";
 import { aisleRails, RailGraph } from "./handrails";
-import { aimThroughPortal, airDragAccel, armForceN, freePath, holdAt, IVA, ivaStep, planGlide, pushDurationS, startAt, wallNormal, type IvaIntent, type IvaState, type IvaWorld } from "./iva";
+import { aimThroughPortal, airDragAccel, armForceN, enMarcha, freePath, holdAt, inGear, IVA, ivaStep, planGlide, pushDurationS, startAt, wallNormal, type IvaIntent, type IvaState, type IvaWorld } from "./iva";
 
 /** A Destiny-like aisle, 2 × 2 m, 6,3 m long, from z = 0 to 6,3, rails on both sides. */
 const box = { id: "lab", centre: new Vec3(0, 0, 3.15), half: new Vec3(1, 1, 3.15) };
@@ -168,5 +168,32 @@ describe("ivaStep", () => {
     expect(freePath(from, d, twoRooms)).toBeGreaterThan(2);
     // Far off the hatch's bearing, no help.
     expect(aimThroughPortal(w, from, new Vec3(-1, 0, 0.3)).z).toBeCloseTo(new Vec3(-1, 0, 0.3).normalize().z);
+  });
+});
+
+describe("las marchas en 0 g (Berón 2026-12-16: «las marchas son para cualquier movimiento»)", () => {
+  it("x1 is the real pace; each gear multiplies her own push, and a missing or lower gear is x1", () => {
+    expect(inGear(0.5)).toBe(0.5);
+    expect(inGear(0.5, 3)).toBeCloseTo(1.5);
+    expect(inGear(0.5, 0)).toBe(0.5);
+    const r = ivaStep(holding(), { push: { dir: new Vec3(1, 0, 1), strength: "suave" }, gear: 6 }, world, 1 / 60);
+    expect(r.state.motion.kind === "impulso" && r.state.motion.speed).toBeCloseTo(IVA.glide.suave * 6);
+  });
+
+  it("hand over hand goes faster in a higher gear", () => {
+    const far = (gear: number) => {
+      let s = holding();
+      for (let i = 0; i < 10; i++) s = ivaStep(s, { along: Vec3.Z, gear }, world, 1 / 60).state;
+      return s.position.z - holding().position.z;
+    };
+    expect(far(3)).toBeCloseTo(far(1) * 3, 3);
+  });
+
+  it("is on her way in a push and its glide, not while she holds on", () => {
+    const s = holding();
+    expect(enMarcha(s.motion)).toBe(false);
+    expect(enMarcha({ kind: "impulso", dir: Vec3.Z, speed: 1, elapsed: 0 })).toBe(true);
+    expect(enMarcha({ kind: "planeo" })).toBe(true);
+    expect(enMarcha({ kind: "deriva" })).toBe(false);
   });
 });

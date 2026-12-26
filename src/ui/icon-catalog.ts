@@ -19,7 +19,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
   chest: {
     drawing: "Un cofre",
     meaning: "La guerra de almohadas: empezarla, coger un tesoro o dejarlo en tu castillo",
-    usedIn: [{ where: "Santuario 1: cima de la Residencia", file: "src/sanctuary-one.ts" }],
+    usedIn: [{ where: "Santuario 1: cima de la Residencia", file: "src/polo-santuario.ts" }],
   },
   eye: {
     drawing: "Un ojo",
@@ -28,7 +28,6 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
       { where: "Menú de vuelo: vista", file: "src/adapters/three/flight-view.ts" },
       { where: "Santuario 3: vista", file: "src/aerial-sanctuary.ts" },
       { where: "Interiores: vista", file: "src/interior.ts" },
-      { where: "Santuario 1: vista", file: "src/sanctuary-one.ts" },
       { where: "Estación: vista", file: "src/station-interior.ts" },
       { where: "Salas a pie: vista", file: "src/walk-room.ts" },
     ],
@@ -46,18 +45,23 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     usedIn: [
       { where: "Menú de vuelo: tareas", file: "src/adapters/three/flight-view.ts" },
       { where: "Santuario 3: Tareas (Misiones | Jornada, T74)", file: "src/aerial-sanctuary.ts" },
-      { where: "Santuario 1: Tareas (Misiones | Jornada, T74)", file: "src/sanctuary-one.ts" },
       { where: "Estación: tareas", file: "src/station-interior.ts" },
       { where: "Ventanas de mapa: volver a la lista", file: "src/ui/map-window.ts" },
       { where: "Lista de tareas: volver", file: "src/ui/task-board.ts" },
       { where: "Salas a pie: tareas", file: "src/walk-room.ts" },
     ],
   },
+  partidas: {
+    drawing: "Un disquete",
+    meaning: "Partidas guardadas",
+    usedIn: [], // free since 2026-12-26: the saved games moved to Historia (ui/historia.ts), which names them in words
+  },
   gear: {
     drawing: "Un engranaje",
     meaning: "Ajustes",
     usedIn: [
       { where: "Ventanas de mapa: ajustes", file: "src/ui/map-window.ts" },
+      { where: "Marco de los menús: engranaje de los ajustes", file: "src/ui/marco.ts" },
       { where: "Menú en árbol: botón raíz", file: "src/ui/root-menu.ts" },
       { where: "Lista de tareas: ajustes", file: "src/ui/task-board.ts" },
     ],
@@ -68,6 +72,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     usedIn: [
       { where: "Elegir reto: cerrar", file: "src/ui/reto-picker.ts" },
       { where: "Menú en árbol: cerrar", file: "src/ui/root-menu.ts" },
+      { where: "Marco de los menús: cerrar los ajustes", file: "src/ui/marco.ts" },
     ],
   },
   areas: {
@@ -76,11 +81,10 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     usedIn: [
       { where: "Santuario 3: Mapa", file: "src/aerial-sanctuary.ts" },
       { where: "Santuario 6: Mapa", file: "src/main.ts" },
-      { where: "Santuario 1: Mapa", file: "src/sanctuary-one.ts" },
     ],
   },
   route: { drawing: "Un camino de puntos a una meta", meaning: "Un viaje o una ruta", usedIn: [{ where: "Santuario 6: navegación", file: "src/main.ts" }] },
-  door: { drawing: "Una escotilla cuadrada con su volante", meaning: "Abrir o cruzar una escotilla", usedIn: [{ where: "Estación: escotilla", file: "src/station-interior.ts" }, { where: "Santuario 3: la puerta del mar de nubes («Bajar», «Subir»)", file: "src/aerial-sanctuary.ts" }] },
+  door: { drawing: "Una escotilla cuadrada con su volante", meaning: "Abrir o cruzar una escotilla", usedIn: [{ where: "Estación: escotilla", file: "src/station-interior.ts" }, { where: "Santuario 3: la puerta del mar de nubes («Bajar», «Subir»)", file: "src/aerial-sanctuary.ts" }, { where: "Edificio del ring: la puerta entre la arena y el restaurante", file: "src/escena-suelta.ts" }] },
   locked: { drawing: "La escotilla con un candado", meaning: "Cerrado o bloqueado", usedIn: [{ where: "Estación: escotilla cerrada", file: "src/station-interior.ts" }] },
   food: { drawing: "Un cuenco humeante", meaning: "Comer o cocinar", usedIn: [{ where: "Estación: comida", file: "src/station-interior.ts" }, { where: "Santuario 1: dar de comer a un poderoso para ganar su vínculo", file: "src/s1-poderosos.ts" }] },
   bed: { drawing: "Un saco de dormir", meaning: "Dormir", usedIn: [{ where: "Estación: dormir", file: "src/station-interior.ts" }] },
@@ -96,7 +100,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
       { where: "Estación: máquina", file: "src/station-interior.ts" },
       { where: "Naves y santuario 3: botón naranja de una máquina o consola sin reto (puerta, pantalla, ascensor)", file: "src/ui/machine-panel.ts" },
       { where: "Microcosmos de la Academia: botón naranja «Subir al carro»", file: "src/microcosmos-academia.ts" },
-      { where: "Santuario 1: botón naranja del paso de la iniciación", file: "src/sanctuary-one.ts" },
+      { where: "Santuario 1: botón naranja del paso de la iniciación", file: "src/polo-santuario.ts" },
     ],
   },
   suit: { drawing: "Un traje espacial", meaning: "Trajes y esclusa (EVA)", usedIn: [{ where: "Estación: esclusa", file: "src/station-interior.ts" }] },

@@ -228,6 +228,36 @@ Los conceptos de código siguen [indice-de-estudio.md](../research/indice-de-est
 
 ## 5. Pantalla de inicio y mapa de niveles
 
+> **2026-12-26 (Berón), manda sobre todo §5**: cada carga abre la **portada principal** y el mapa del mundo pasa a la
+> página Simulación, sin lista (un carrusel de elementos filtra los puntos) y con el foco compartido al tocar un punto;
+> las partidas pasan a Historia. Ver [portada.md](portada.md).
+
+> **2026-12-16 (Berón 19:18), manda sobre lo de abajo**: el mapa de niveles es ahora el **mapa del mundo** (§5.4).
+
+### 5.4 El mapa del mundo (Berón 2026-12-16)
+
+«En lugar de ofrecer un mapa de santuarios y opciones para entrar, ofrecerá el mapa del mundo con cada santuario y al hacer
+clic muestra las áreas, así es posible entrar directamente en un área desde el principio.»
+
+- **El mapa** (`src/ui/start-screen.ts`): la Tierra, que el dedo gira (también por los polos), con la tierra firme de
+  Natural Earth 1:110m (world-atlas, dominio público; `levels/data/tierra.json`, redondeada a 1°). Cada santuario en su
+  sitio (`Level.geo`: latitud, longitud y radio en radios terrestres): el 1 en el noreste de Groenlandia (glaciar 79N), el 2
+  bajo la fosa de las Sandwich del Sur, el 3 sobre Galápagos, el 4 bajo el 1 y el 5 en el núcleo (nuestro, se ven a través
+  del mar), el 6 en órbita sobre el lanzacohetes del 3 y el Sol fuera, sin escala.
+- **Un punto por escenario** (Berón 21:07, manda sobre la lista de lugares de las 19:18: «cada sanctuary tiene varios
+  escenarios… mostremos directamente los puntos… de cada escenario… solo la opción de ir a cualquier escenario»):
+  `levels/data/escenarios.ts` `ESCENARIOS`, los mismos que las portadas (`PORTADAS`, prueba `ui/escenarios.test.ts`): el
+  glaciar y la sabana (1), la nave de agua, la planta nuclear y el fondo de la fosa (2), el reino y la isla (3), la órbita
+  (6) y la fotosfera (8); el 4 y el 5, puntos apagados. Los de un mismo santuario se separan en la pantalla, con una línea
+  a su sitio. La lista, por santuario, con «Entrar» («Continuar» con una partida de ese santuario).
+- **Cada escenario se carga solo** («cada escenario debe ser independiente para cargarse directamente desde la portada»):
+  boot.ts `cargarEscenario`. El hielo, la nave, el reino o la isla, la órbita y el Sol, su página como siempre; la sabana,
+  la planta y el fondo, en `src/escena-suelta.ts`, que los abre sin cargar el hielo ni la nave: las mismas escenas (la del 2
+  con el mismo `CompuertaHost`), con todos los controles globales, el grimorio, la hoja de retos (`ui/reto-hoja.ts`,
+  compartida con la nave) y un Mapa con sus sitios y los otros escenarios de su santuario. Salir por la compuerta o ir a
+  otro escenario carga el suyo con la misma ranura (`escena-suelta-estado.ts`; a la nave, delante de esa compuerta). Dentro
+  de su santuario se sigue pasando de uno a otro como antes (la compuerta, el Mapa del hielo).
+
 ### 5.1 Cómo se ve (móvil, 390 × 664)
 
 | Parte | Qué tiene |

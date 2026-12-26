@@ -6,6 +6,7 @@
 // journey bar with «Parar»); a task on the island (post 11, the glacier's meteorites) takes her through the cloud layer
 // to the other scene; the Mapa's «Ir» to the crew pad brings her back up to the kingdom, where the Mapa shows every area
 // of the 3 with its category chips. Captures in docs/screenshots/s3-<paso>-movil.png.
+import { entrarEscenario } from "./lib.mjs";
 import { mkdirSync } from "node:fs";
 
 async function capture(j, label, title) {
@@ -99,8 +100,7 @@ async function track(j, ok, ms, maxMs) {
 export async function s3Recorrido(j) {
   const p = j.page;
   // 1. The start screen: «Jugar» on 3.
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  await entrarEscenario(j.page, "reino"); // Entrar: el reino de las nubes (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();

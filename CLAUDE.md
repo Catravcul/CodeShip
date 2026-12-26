@@ -1,4 +1,4 @@
-# Codeship
+# CastLove (repositorio Codeship)
 
 Juego Three.js + TypeScript (móvil primero) del mismo mundo que Cold Sanctuary (`videnacry/Cold-Sanctuary`, Unity).
 El diseñador es Berón; escribe en español: responder en español, corto.
@@ -9,7 +9,9 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 1. [docs/architecture.md](docs/architecture.md): mapa del código, comandos y patrones.
 2. [docs/design/reglas.md](docs/design/reglas.md): reglas de diseño sin excepciones; su lista se revisa en cada rama.
 3. [CHANGELOG.md](CHANGELOG.md): qué cambió últimamente. Añade una línea al terminar algo visible.
-4. El documento de diseño del sistema que toques (`docs/design/<sistema>.md`); en el santuario 3, primero
+4. El canon del mundo ([docs/canon/README.md](docs/canon/README.md)): los documentos maestros de Berón (Universo, Sabana,
+   BIO-001) y sus [contradicciones](docs/canon/contradicciones.md) con lo construido, que no se resuelven en silencio.
+5. El documento de diseño del sistema que toques (`docs/design/<sistema>.md`); en el santuario 3, primero
    [docs/design/santuario3-estructura.md](docs/design/santuario3-estructura.md) (todo lo que debe tener, con su prueba de inventario).
 
 ## Cómo se trabaja aquí
@@ -25,6 +27,9 @@ El diseñador es Berón; escribe en español: responder en español, corto.
   sin choques y con las comprobaciones locales en verde, el PR a `integracion` se fusiona solo, sin pedir permiso ([docs/agentes.md](docs/agentes.md)).
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
+- Escenario nuevo y realista (como el polo): seguir [docs/receta-escenario.md](docs/receta-escenario.md).
+- Edificio-árbol (nuevo o retoques): empezar por [docs/edificios-arbol/README.md](docs/edificios-arbol/README.md).
+- Dragón 3D (nuevo o retoques): empezar por [docs/dragones-3d/README.md](docs/dragones-3d/README.md), el plan con su índice.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
   escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
 - Trabajo largo e independiente (un ítem de una ronda): un hilo del proyecto con su rama y su PR; partes cortas de una

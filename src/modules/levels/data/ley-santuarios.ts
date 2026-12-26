@@ -1,0 +1,59 @@
+import { HABITATS } from "../../sabana/domain/habitats";
+import { FAUNA_POLO } from "../../polo/data/hinlopen";
+import { FAUNA_SELVA } from "../../selva/data/mamiraua";
+import { MAESTROS_SABANA } from "../../maestros/data/sabana";
+import { MAESTROS_POLO } from "../../maestros/data/polo";
+import { EMBLEMA_POLO, EXPLOTADA_MORSA, GUARDIAN_POLO } from "../../polo/application/personajes";
+import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN, GUARDIAN_SABANA } from "../../sabana/application/personajes";
+import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
+import type { LeyEscenario } from "../domain/ley-santuarios";
+
+/**
+ * What each natural escenario has of the law of the sanctuaries (domain/ley-santuarios.ts). The species and the
+ * catastrophes come from the game's data; guardians, insignias, final bosses and masters are written here, one line each,
+ * as each escenario gets them. `faltaConocida` is the known debt (docs/pendientes.md LS): shrink it when something is done.
+ * Interiors and escenarios without fauna (planta, espacio, fotosfera, ring) are out until Berón says otherwise.
+ */
+
+/** The catastrophe of an escenario, if built (the protecciones entry with that id and state «hecha»). */
+const catastrofe = (id: string): string | undefined => PROTECCIONES_SANTUARIOS.find((p) => p.id === id && p.estado === "hecha")?.nombre;
+const ids = (xs: readonly { readonly id: string }[]): readonly string[] => [...new Set(xs.map((x) => x.id))];
+
+const maestros = (xs: readonly { readonly id: string }[]): LeyEscenario["maestros"] => xs.map((m) => ({ especie: m.id, id: `maestro:${m.id}` }));
+
+const TODO = ["guardián (dragón)", "insignia", "jefe final", "maestros"];
+
+export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
+  {
+    escenario: "sabana", santuario: 1, guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
+    insignias: [{ id: EMBLEMA_SABANA.id, especie: EMBLEMA_SABANA.especie, explotada: EXPLOTADA_PANGOLIN }],
+    especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: ["jefe final"],
+    nota: "su jefe final se diseña con Berón (LS1)",
+  },
+  { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: [], especies: ids(FAUNA_SELVA), maestros: [], faltaConocida: TODO },
+  {
+    escenario: "polo-dragon", santuario: 1, guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
+    insignias: [{ id: EMBLEMA_POLO.id, especie: EMBLEMA_POLO.especie, explotada: EXPLOTADA_MORSA }],
+    jefeFinal: "el Wendigo", especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [],
+  },
+  {
+    escenario: "nave", santuario: 2, guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [],
+    insignias: [{ id: "emblema:limulus", especie: "cangrejo herradura", explotada: "se le extrae la sangre azul para el LAL de las pruebas médicas" }],
+    faltaConocida: ["catástrofe natural en los límites", "jefe final", "lista de especies de su fauna"],
+  },
+  {
+    escenario: "fondo", santuario: 2, guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [],
+    insignias: [{ id: "emblema:borron", especie: "pez borrón", explotada: "muere como captura accidental de la pesca de arrastre de fondo" }],
+    faltaConocida: ["jefe final", "lista de especies de su fauna"],
+  },
+  {
+    escenario: "reino", santuario: 3, guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [],
+    insignias: [{ id: "emblema:abeja", especie: "abeja melífera", explotada: "colmenas explotadas por su miel y alquiladas para polinizar cultivos" }],
+    faltaConocida: ["jefe final", "lista de especies de su fauna"],
+  },
+  {
+    escenario: "isla", santuario: 3, guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [],
+    insignias: [{ id: "emblema:paloma", especie: "paloma bravía", explotada: "criada para mensajería, carreras y carne, y perseguida en las ciudades" }],
+    faltaConocida: ["jefe final", "lista de especies de su fauna"],
+  },
+];

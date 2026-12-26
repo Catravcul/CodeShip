@@ -2,8 +2,9 @@ import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
 import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, CERDO_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
 import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
-import { FONDO_ILUMINADO_TEXT } from "./settings-magnate";
+import { FONDO_ILUMINADO_TEXT, MISIONES_LIBRES_TEXT } from "./settings-magnate";
 import { settings } from "./settings-store";
+import { fullscreenRowHtml, onFullscreenChange, startFullscreen, toggleFullscreen } from "./pantalla-completa";
 import "./settings.css";
 
 const CAMERA_LABEL: Readonly<Record<StartCamera, string>> = { cabina: "Cabina (1ª persona)", exterior: "Exterior (3ª persona)", ventral: "Ventral", trasera: "Trasera" };
@@ -88,7 +89,7 @@ const ROWS: readonly Row[] = [
   {
     key: "cerdoMinutes",
     label: "Gestación del cerdo",
-    help: "Santuario 1: cuánto tarda el cerdo gigante en pasar de embrión a lechón en su bolsa del globo de agua (114 días reales), por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
+    help: "Santuario 1: cuánto tarda el cerdo gigante en pasar de embrión a lechón en su bolsa de la esfera de agua (114 días reales), por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
     value: (s) => (s.cerdoMinutes === "120" ? "2 horas" : `${s.cerdoMinutes} min`),
     next: (s) => CERDO_MINUTES[(CERDO_MINUTES.indexOf(s.cerdoMinutes) + 1) % CERDO_MINUTES.length]!,
   },
@@ -113,6 +114,13 @@ const ROWS: readonly Row[] = [
     value: (s) => yes(s.fondoIluminado),
     next: (s) => !s.fondoIluminado,
   },
+  {
+    key: "misionesLibres",
+    label: "Misiones libres",
+    help: MISIONES_LIBRES_TEXT,
+    value: (s) => yes(s.misionesLibres),
+    next: (s) => !s.misionesLibres,
+  },
   { key: "sound", label: "Sonido", help: "Alarmas de embestida e impactos", value: (s) => yes(s.sound), next: (s) => !s.sound },
 ];
 
@@ -135,6 +143,7 @@ export class SettingsPanel {
     this.el.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-close]")) return this.close();
+      if (t.closest("[data-fs]")) return void toggleFullscreen().then(() => this.render());
       const x = t.closest<HTMLElement>("[data-extra]");
       if (x) {
         this.extras.find((r) => r.id === x.dataset.extra)?.next();
@@ -147,6 +156,8 @@ export class SettingsPanel {
       this.render();
     });
     window.addEventListener("keydown", (e) => this.visible && e.code === "Escape" && this.close());
+    startFullscreen();
+    onFullscreenChange(() => this.visible && this.render());
   }
 
   /** A row for a setting another module keeps (shown after the general ones). */
@@ -181,6 +192,7 @@ export class SettingsPanel {
     this.el.classList.toggle("set-hud", s.challengeView === "hud");
     this.el.innerHTML = `<div class="set-top"><div class="set-title">Ajustes generales</div><div class="set-where">${this.where}</div>
       <div class="set-tools"><button data-key="challengeView">${s.challengeView === "hud" ? "Vista panel" : "Vista HUD"}</button><button class="x" data-close aria-label="Levantarse y cerrar los ajustes">×</button></div></div>
+      ${fullscreenRowHtml("set-row")}
       ${ROWS.map((r) => {
         const on = typeof s[r.key] === "boolean" ? String(s[r.key]) : undefined;
         return `<button class="set-row" data-key="${r.key}" ${on ? `role="switch" aria-checked="${on}"` : ""} aria-label="${r.label}: ${r.value(s)}"><span><b>${r.label}</b><small>${r.help}</small></span><em class="${on === "false" ? "off" : ""}">${r.value(s)}</em></button>`;

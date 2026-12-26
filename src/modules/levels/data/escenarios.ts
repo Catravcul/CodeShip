@@ -1,0 +1,160 @@
+import type { LevelId } from "./levels";
+
+/**
+ * LOS ESCENARIOS (Berón 2026-12-16 21:07: «en mi mente cada sanctuary tiene varios escenarios, por ejemplo el de tierra
+ * tiene la sabana y el glaciar, el agua tiene el fondo marino y la nave… el de aire tiene el reino de nubes y la isla…
+ * en el mapa mundi mejor mostremos directamente los puntos… de cada escenario… solo la opción de ir a cualquier
+ * escenario»; «cada escenario debe ser independiente para cargarse directamente desde la portada de inicio»).
+ *
+ * Cada escenario es un punto del mapa del mundo y se carga solo (`carga`, boot.ts): el santuario de hielo, la nave del 2,
+ * el reino y la isla del 3, la órbita del 6 y el Sol, cada uno su página; la sabana, la planta y el fondo de la fosa, en
+ * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
+ * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
+ */
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+
+export interface Escenario {
+  /** Its area id, the same as its cover's. */
+  readonly id: string;
+  readonly nivel: LevelId;
+  readonly nombre: string;
+  /** A short line: what it is. */
+  readonly desc: string;
+  /** Where it is in words, and on the globe: degrees and Earth radii (1 the surface; heights exaggerated to be seen). */
+  readonly donde: string;
+  /** The same, in a few words, for its card on the map; and its weather, in a word or two. */
+  readonly lugar: string;
+  readonly clima: string;
+  /** Its line on that card, instead of `desc`, when Berón has given one. */
+  readonly lema?: string;
+  readonly geo: { readonly lat: number; readonly lon: number; readonly r: number };
+  readonly carga: CargaEscenario;
+}
+
+export const ESCENARIOS: readonly Escenario[] = [
+  {
+    id: "polo-dragon",
+    nivel: "terrestre",
+    nombre: "El polo del dragón de hielo",
+    desc: "El hielo a la deriva del estrecho de Hinlopen, con sus icebergs azules, el acantilado de aves y la playa de las morsas; los edificios-árbol con sus humanos, un maestro por especie, el Wendigo, y el dragón de hielo con la morsa, la insignia, bailando su ronda alrededor.",
+    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E; reserva natural de Nordaustlandet)",
+    lugar: "Svalbard, océano Ártico",
+    clima: "Polar",
+    geo: { lat: 79.8, lon: 18.9, r: 1 },
+    carga: "s1-polo-dragon",
+  },
+  {
+    id: "sabana",
+    nivel: "terrestre",
+    nombre: "La Sabana (Santuario 01)",
+    desc: "El diseño nuevo de la sabana, 8 × 8 km: las mesetas, la cordillera con su valle colgado y su cascada, el lago central, los ríos y los humedales, con los edificios-árbol lejos unos de otros (el primero, SAB-002, con sus salas aparte).",
+    donde: "Un mapa nuestro (SAB-MAP-001); su sol, el de una sabana de África oriental (2,3° S)",
+    lugar: "África oriental",
+    clima: "Cálido",
+    lema: "La majestuosidad de la sabana se refleja en un santuario donde la vida prospera en equilibrio.",
+    geo: { lat: -2.3, lon: 34.8, r: 1 },
+    carga: "s1-sabana",
+  },
+  {
+    id: "selva",
+    nivel: "terrestre",
+    nombre: "La selva amazónica (Mamirauá)",
+    desc: "La várzea: el bosque que se inunda 10-12 m cada año, el río de aguas blancas, el lago con las victorias regias y la anaconda.",
+    donde: "Reserva Mamirauá, entre el Solimões y el Japurá, Amazonas, Brasil (2,3° S, 65,7° O; sitio Ramsar 623)",
+    lugar: "Amazonas, Brasil",
+    clima: "Cálido y húmedo",
+    geo: { lat: -2.27, lon: -65.68, r: 1 },
+    carga: "s1-selva",
+  },
+  {
+    id: "nave",
+    nivel: "marino",
+    nombre: "La nave de agua",
+    desc: "La esfera llena de agua bajo el fondo, con el Sol y los planetas en sus burbujas y el kraken.",
+    donde: "Bajo el fondo de la fosa de las Sandwich del Sur, en la roca",
+    lugar: "Bajo la fosa de las Sandwich del Sur",
+    clima: "Interior, a cubierto",
+    geo: { lat: -60.5, lon: -25, r: 0.93 },
+    carga: "s2-nave",
+  },
+  {
+    id: "planta",
+    nivel: "marino",
+    nombre: "La planta nuclear",
+    desc: "Las cavernas de la central, excavadas en la roca tras la compuerta de la nave.",
+    donde: "En la roca junto a la nave de agua (nuestro)",
+    lugar: "En la roca, junto a la nave de agua",
+    clima: "Interior, a cubierto",
+    geo: { lat: -58.5, lon: -29, r: 0.9 },
+    carga: "s2-planta",
+  },
+  {
+    id: "fondo",
+    nivel: "marino",
+    nombre: "El fondo de la fosa",
+    desc: "El fondo hadal a ~7 300 m: las chimeneas, el volcán, el pez borrón y el Ichthyotitan.",
+    donde: "La fosa de las Sandwich del Sur, lo más hondo del océano Austral (~8 265 m)",
+    lugar: "Fosa de las Sandwich del Sur",
+    clima: "Agua casi helada, sin luz",
+    geo: { lat: -60.5, lon: -25, r: 0.975 },
+    carga: "s2-fondo",
+  },
+  {
+    id: "reino",
+    nivel: "aereo",
+    nombre: "El reino de las nubes",
+    desc: "Los pisos de madera a 40 km, la esfera de la abeja, el dragón y el lanzacohetes.",
+    donde: "Sobre Galápagos, a ~40 km, por encima del mar de nubes",
+    lugar: "Sobre Galápagos, a 40 km",
+    clima: "Frío, con el aire muy fino",
+    geo: { lat: -0.6, lon: -90.5, r: 1.12 },
+    carga: "s3-reino",
+  },
+  {
+    id: "isla",
+    nivel: "aereo",
+    nombre: "La isla",
+    desc: "La isla de Galápagos bajo las nubes: los molinos-árbol, la caída de agua y el Quetzalcoatlus.",
+    donde: "Una isla de Galápagos, al nivel del mar",
+    lugar: "Islas Galápagos",
+    clima: "Cálido",
+    geo: { lat: -0.6, lon: -90.5, r: 1 },
+    carga: "s3-isla",
+  },
+  {
+    id: "espacio",
+    nivel: "espacio",
+    nombre: "La órbita (Starship, estación y módulo)",
+    desc: "La nodriza Starship, la estación y el módulo lunar junto a Bennu, con los asteroides y sus mentes.",
+    donde: "En órbita, sobre el lanzacohetes del 3 (la distancia a Bennu, sin escala)",
+    lugar: "En órbita",
+    clima: "Sin aire",
+    geo: { lat: -0.6, lon: -90.5, r: 1.45 },
+    carga: "s6",
+  },
+  {
+    id: "fotosfera",
+    nivel: "sol",
+    nombre: "La fotosfera del Sol",
+    desc: "La civilización de plasma de los ofanim sobre la región activa 13664; la primera misión baja al núcleo.",
+    donde: "El Sol (su distancia, sin escala)",
+    lugar: "El Sol",
+    clima: "Plasma a unos 5500 °C",
+    geo: { lat: 35, lon: -150, r: 1.9 },
+    carga: "s8",
+  },
+  {
+    id: "ring",
+    nivel: "sol",
+    nombre: "La Casa Santuario",
+    desc: "El edificio autosuficiente (Berón 2026-12-18: el ring ampliado): torre de cristal con terrazas ajardinadas; en el sótano el octágono de MMA donde Doménica despierta del sueño del Sol, el restaurante con grandes ventanales, campos, hospital, residencia, acogida de perros y gatos, gimnasio y yoga, cada planta un compartimento.",
+    donde: "En una ciudad de la Tierra (por definir, Berón); su punto, provisional, en Manaos",
+    lugar: "Manaos (provisional)",
+    clima: "Cálido y húmedo",
+    geo: { lat: -3.1, lon: -60.0, r: 1 },
+    carga: "edificio-ring",
+  },
+];
+
+/** The escenario of an id. */
+export const escenario = (id: string | undefined): Escenario | undefined => ESCENARIOS.find((e) => e.id === id);

@@ -91,22 +91,22 @@ que aquí se cruza por sus especies.
 | Nevaeh | licencia | Cold Sanctuary, Assets/Scripts/Progression/WorkdayDirector.cs (Staff: el personal en su orden fijo) y docs/personajes/ | [README.md](../cold-sanctuary/personajes/README.md) |
 | Sadhguru | licencia | Cold Sanctuary, Assets/Scripts/Progression/WorkdayDirector.cs (Staff: el personal en su orden fijo) y docs/personajes/ | [sadhguru.md](../cold-sanctuary/personajes/sadhguru.md) |
 | Neo | licencia | Cold Sanctuary, Assets/Scripts/Progression/WorkdayDirector.cs (Staff: el personal en su orden fijo) y docs/personajes/ | [neo.md](../cold-sanctuary/personajes/neo.md) |
-| La gallina | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Gallina (Gallus gallus domesticus): https://en.wikipedia.org/wiki/Chicken) | [maestros-s1.md](../design/maestros-s1.md) |
-| La vaca | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Vaca (Bos taurus): Wikipedia, https://en.wikipedia.org/wiki/Cattle: una vaca adulta mide 1,8–2,5 m de cabeza y cuerpo y pesa 500–800 kg (Holstein)) | [maestros-s1.md](../design/maestros-s1.md) |
-| La oveja | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Oveja (Ovis aries): Wikipedia, https://en.wikipedia.org/wiki/Sheep: 1,2–1,8 m de cabeza y cuerpo; 45–100 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| La cabra | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Cabra (Capra hircus): Wikipedia, https://en.wikipedia.org/wiki/Goat: 1–1,5 m; 25–80 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El pato | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Pato (Anas platyrhynchos domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_duck: el pato de Pekín, la raza de carne más criada, mide unos 60 cm; W… | [maestros-s1.md](../design/maestros-s1.md) |
-| El pavo | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Pavo (Meleagris gallopavo): Wikipedia, https://en.wikipedia.org/wiki/Domestic_turkey: unos 100 cm; el blanco de engorde, hasta 30 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El conejo | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Conejo (Oryctolagus cuniculus): Wikipedia, https://en.wikipedia.org/wiki/European_rabbit: 34–50 cm; 1,2–2,5 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El visón | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Visón (Neogale vison): Wikipedia, https://en.wikipedia.org/wiki/American_mink: 34–45 cm de cabeza y cuerpo, cola de 15–23 cm; 0,5–1,5 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El zorro ártico | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Zorro ártico (Vulpes lagopus): Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox: «The average head-to-rear length of males is 55 cm, ranging from 46–68 cm») | [maestros-s1.md](../design/maestros-s1.md) |
-| El ratón | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Ratón (Mus musculus): https://en.wikipedia.org/wiki/House_mouse) | [maestros-s1.md](../design/maestros-s1.md) |
-| La rata | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Rata (Rattus norvegicus): Wikipedia, https://en.wikipedia.org/wiki/Brown_rat: 20–28 cm de cabeza y cuerpo, cola algo más corta; 250–500 g) | [maestros-s1.md](../design/maestros-s1.md) |
-| La cobaya | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Cobaya (Cavia porcellus): Wikipedia, https://en.wikipedia.org/wiki/Guinea_pig: 20–25 cm; 0,7–1,2 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El beagle | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Beagle (Canis lupus familiaris): Wikipedia, https://en.wikipedia.org/wiki/Beagle: 33–41 cm a la cruz; 9–11 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El macaco | ficción | Codeship, docs/design/maestros-s1.md (su papel; su especie, Macaco rhesus (Macaca mulatta): Wikipedia, https://en.wikipedia.org/wiki/Rhesus_macaque: 47–53 cm de cabeza y cuerpo, cola de 20–23 cm; 5–8 kg) | [maestros-s1.md](../design/maestros-s1.md) |
-| El cerdo (emblema) | ficción | Codeship, docs/design/cerdo-gigante.md (su papel; su especie, Cerdo (Sus scrofa domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_pig: «adult pigs… body length of 0.9–1.8 m»; pesan 50–350 kg) | [cerdo-gigante.md](../design/cerdo-gigante.md) |
-| La anaconda (protectora) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Anaconda verde (la colosal del santuario 1) (Eunectes murinus): Wikipedia, Green anaconda, https://en.wikipedia.org/wiki/Green_anaconda: hembras ~4,… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| La gallina | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Gallina (Gallus gallus domesticus): https://en.wikipedia.org/wiki/Chicken) | [maestros-s1.md](../design/maestros-s1.md) |
+| La vaca | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Vaca (Bos taurus): Wikipedia, https://en.wikipedia.org/wiki/Cattle: una vaca adulta mide 1,8–2,5 m de cabeza y cuerpo y pesa 500–800 kg (Holstein)) | [maestros-s1.md](../design/maestros-s1.md) |
+| La oveja | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Oveja (Ovis aries): Wikipedia, https://en.wikipedia.org/wiki/Sheep: 1,2–1,8 m de cabeza y cuerpo; 45–100 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| La cabra | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Cabra (Capra hircus): Wikipedia, https://en.wikipedia.org/wiki/Goat: 1–1,5 m; 25–80 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El pato | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Pato (Anas platyrhynchos domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_duck: el pato de Pekín, la raza de carne más criada, mide unos 60 cm; W… | [maestros-s1.md](../design/maestros-s1.md) |
+| El pavo | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Pavo (Meleagris gallopavo): Wikipedia, https://en.wikipedia.org/wiki/Domestic_turkey: unos 100 cm; el blanco de engorde, hasta 30 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El conejo | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Conejo (Oryctolagus cuniculus): Wikipedia, https://en.wikipedia.org/wiki/European_rabbit: 34–50 cm; 1,2–2,5 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El visón | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Visón (Neogale vison): Wikipedia, https://en.wikipedia.org/wiki/American_mink: 34–45 cm de cabeza y cuerpo, cola de 15–23 cm; 0,5–1,5 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El zorro ártico | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Zorro ártico (Vulpes lagopus): Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox: «The average head-to-rear length of males is 55 cm, ranging from 46–68 cm») | [maestros-s1.md](../design/maestros-s1.md) |
+| El ratón | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Ratón (Mus musculus): https://en.wikipedia.org/wiki/House_mouse) | [maestros-s1.md](../design/maestros-s1.md) |
+| La rata | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Rata (Rattus norvegicus): Wikipedia, https://en.wikipedia.org/wiki/Brown_rat: 20–28 cm de cabeza y cuerpo, cola algo más corta; 250–500 g) | [maestros-s1.md](../design/maestros-s1.md) |
+| La cobaya | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Cobaya (Cavia porcellus): Wikipedia, https://en.wikipedia.org/wiki/Guinea_pig: 20–25 cm; 0,7–1,2 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El beagle | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Beagle (Canis lupus familiaris): Wikipedia, https://en.wikipedia.org/wiki/Beagle: 33–41 cm a la cruz; 9–11 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El macaco | ficción | CastLove, docs/design/maestros-s1.md (su papel; su especie, Macaco rhesus (Macaca mulatta): Wikipedia, https://en.wikipedia.org/wiki/Rhesus_macaque: 47–53 cm de cabeza y cuerpo, cola de 20–23 cm; 5–8 kg) | [maestros-s1.md](../design/maestros-s1.md) |
+| El cerdo (emblema) | ficción | CastLove, docs/design/cerdo-gigante.md (su papel; su especie, Cerdo (Sus scrofa domesticus): Wikipedia, https://en.wikipedia.org/wiki/Domestic_pig: «adult pigs… body length of 0.9–1.8 m»; pesan 50–350 kg) | [cerdo-gigante.md](../design/cerdo-gigante.md) |
+| La anaconda (protectora) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Anaconda verde (la colosal del santuario 1) (Eunectes murinus): Wikipedia, Green anaconda, https://en.wikipedia.org/wiki/Green_anaconda: hembras ~4,… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (13)
 
@@ -150,8 +150,8 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| El pangolín terrestre (emblema de la sabana) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Pangolín terrestre (emblema de la sabana del santuario 1) (Smutsia temminckii): EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/arti… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
-| El deinoterio (guardián de la sabana) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Deinoterio (guardián de la sabana del santuario 1) (Deinotherium bozasi): nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (Wikipedia, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El pangolín terrestre (emblema de la sabana) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Pangolín terrestre (emblema de la sabana del santuario 1) (Smutsia temminckii): EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/arti… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El deinoterio (guardián de la sabana) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Deinoterio (guardián de la sabana del santuario 1) (Deinotherium bozasi): nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (Wikipedia, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (12)
 
@@ -207,25 +207,25 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| El pulpo | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Pulpo común (el gigante del globo) (Octopus vulgaris): Jereb, Roper, Norman y Finn 2016, FAO Cephalopods of the World 3 (Octopus vulgaris): largo del manto has… | [maestros-s2.md](../design/maestros-s2.md) |
-| La hydra | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Hydra (maestra del santuario 2) (Hydra vulgaris): Wikipedia, https://en.wikipedia.org/wiki/Hydra_(genus): «usually 10 mm long when fully extended»; la columna,… | [maestros-s2.md](../design/maestros-s2.md) |
-| La estrella de mar | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Estrella de mar que se divide (maestro del santuario 2) (Coscinasterias tenuispina): Wikipedia, https://en.wikipedia.org/wiki/Coscinasterias_tenuispina: hasta … | [maestros-s2.md](../design/maestros-s2.md) |
-| La medusa inmortal | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Medusa inmortal (maestro del santuario 2) (Turritopsis dohrnii): Wikipedia, https://en.wikipedia.org/wiki/Turritopsis_dohrnii: la campana, ~4,5 mm de diámetro,… | [maestros-s2.md](../design/maestros-s2.md) |
-| El tardígrado | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Tardígrado (maestro del santuario 2) (Milnesium tardigradum): https://www.sciencedaily.com/releases/2008/09/080908135906.htm) | [maestros-s2.md](../design/maestros-s2.md) |
-| El rotífero | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Rotífero (maestro del santuario 2) (Philodina roseola): Wikipedia, https://en.wikipedia.org/wiki/Bdelloidea: los bdeloideos miden de 0,15 a 0,7 mm; Philodina r… | [maestros-s2.md](../design/maestros-s2.md) |
-| El gusano de Pompeya | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Gusano de Pompeya (maestro del santuario 2) (Alvinella pompejana): Wikipedia, https://en.wikipedia.org/wiki/Pompeii_worm: de ~10 cm, hasta 13 cm) | [maestros-s2.md](../design/maestros-s2.md) |
-| La esponja de vidrio | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Esponja de vidrio gigante (maestro del santuario 2) (Monorhaphis chuni): Wikipedia, https://en.wikipedia.org/wiki/Monorhaphis: la espícula basal, hasta ~3 m) | [maestros-s2.md](../design/maestros-s2.md) |
-| La almeja de Islandia | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Almeja de Islandia (maestro del santuario 2) (Arctica islandica): Wikipedia, https://en.wikipedia.org/wiki/Ocean_quahog: la concha, hasta ~12 cm) | [maestros-s2.md](../design/maestros-s2.md) |
-| El tiburón de Groenlandia | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Tiburón de Groenlandia (maestro del santuario 2) (Somniosus microcephalus): Wikipedia, https://en.wikipedia.org/wiki/Greenland_shark: de 2,4 a 4,8 m, hasta 6,4… | [maestros-s2.md](../design/maestros-s2.md) |
-| El gusano de tubo | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Gusano de tubo de las filtraciones frías (maestro del santuario 2) (Lamellibrachia luymesi): Wikipedia, https://en.wikipedia.org/wiki/Lamellibrachia_luymesi: e… | [maestros-s2.md](../design/maestros-s2.md) |
-| El nautilo | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Nautilo (maestro del santuario 2) (Nautilus pompilius): Wikipedia, https://en.wikipedia.org/wiki/Chambered_nautilus: la concha, hasta ~20 cm de diámetro) | [maestros-s2.md](../design/maestros-s2.md) |
-| El celacanto | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Celacanto (maestro del santuario 2) (Latimeria chalumnae): Wikipedia, https://en.wikipedia.org/wiki/West_Indian_Ocean_coelacanth: hasta ~2 m) | [maestros-s2.md](../design/maestros-s2.md) |
-| La hallucigenia | ficción | Codeship, docs/design/maestros-s2.md (su papel; su especie, Hallucigenia (maestra del santuario 2; extinta) (Hallucigenia sparsa): Smith y Caron 2015, Nature 523: 75–78: de 10 a 35 mm (aquí, 25 mm)) | [maestros-s2.md](../design/maestros-s2.md) |
-| El cangrejo herradura | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus): Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hast… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El pulpo | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Pulpo común (el gigante del globo) (Octopus vulgaris): Jereb, Roper, Norman y Finn 2016, FAO Cephalopods of the World 3 (Octopus vulgaris): largo del manto has… | [maestros-s2.md](../design/maestros-s2.md) |
+| La hydra | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Hydra (maestra del santuario 2) (Hydra vulgaris): Wikipedia, https://en.wikipedia.org/wiki/Hydra_(genus): «usually 10 mm long when fully extended»; la columna,… | [maestros-s2.md](../design/maestros-s2.md) |
+| La estrella de mar | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Estrella de mar que se divide (maestro del santuario 2) (Coscinasterias tenuispina): Wikipedia, https://en.wikipedia.org/wiki/Coscinasterias_tenuispina: hasta … | [maestros-s2.md](../design/maestros-s2.md) |
+| La medusa inmortal | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Medusa inmortal (maestro del santuario 2) (Turritopsis dohrnii): Wikipedia, https://en.wikipedia.org/wiki/Turritopsis_dohrnii: la campana, ~4,5 mm de diámetro,… | [maestros-s2.md](../design/maestros-s2.md) |
+| El tardígrado | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Tardígrado (maestro del santuario 2) (Milnesium tardigradum): https://www.sciencedaily.com/releases/2008/09/080908135906.htm) | [maestros-s2.md](../design/maestros-s2.md) |
+| El rotífero | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Rotífero (maestro del santuario 2) (Philodina roseola): Wikipedia, https://en.wikipedia.org/wiki/Bdelloidea: los bdeloideos miden de 0,15 a 0,7 mm; Philodina r… | [maestros-s2.md](../design/maestros-s2.md) |
+| El gusano de Pompeya | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Gusano de Pompeya (maestro del santuario 2) (Alvinella pompejana): Wikipedia, https://en.wikipedia.org/wiki/Pompeii_worm: de ~10 cm, hasta 13 cm) | [maestros-s2.md](../design/maestros-s2.md) |
+| La esponja de vidrio | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Esponja de vidrio gigante (maestro del santuario 2) (Monorhaphis chuni): Wikipedia, https://en.wikipedia.org/wiki/Monorhaphis: la espícula basal, hasta ~3 m) | [maestros-s2.md](../design/maestros-s2.md) |
+| La almeja de Islandia | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Almeja de Islandia (maestro del santuario 2) (Arctica islandica): Wikipedia, https://en.wikipedia.org/wiki/Ocean_quahog: la concha, hasta ~12 cm) | [maestros-s2.md](../design/maestros-s2.md) |
+| El tiburón de Groenlandia | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Tiburón de Groenlandia (maestro del santuario 2) (Somniosus microcephalus): Wikipedia, https://en.wikipedia.org/wiki/Greenland_shark: de 2,4 a 4,8 m, hasta 6,4… | [maestros-s2.md](../design/maestros-s2.md) |
+| El gusano de tubo | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Gusano de tubo de las filtraciones frías (maestro del santuario 2) (Lamellibrachia luymesi): Wikipedia, https://en.wikipedia.org/wiki/Lamellibrachia_luymesi: e… | [maestros-s2.md](../design/maestros-s2.md) |
+| El nautilo | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Nautilo (maestro del santuario 2) (Nautilus pompilius): Wikipedia, https://en.wikipedia.org/wiki/Chambered_nautilus: la concha, hasta ~20 cm de diámetro) | [maestros-s2.md](../design/maestros-s2.md) |
+| El celacanto | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Celacanto (maestro del santuario 2) (Latimeria chalumnae): Wikipedia, https://en.wikipedia.org/wiki/West_Indian_Ocean_coelacanth: hasta ~2 m) | [maestros-s2.md](../design/maestros-s2.md) |
+| La hallucigenia | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Hallucigenia (maestra del santuario 2; extinta) (Hallucigenia sparsa): Smith y Caron 2015, Nature 523: 75–78: de 10 a 35 mm (aquí, 25 mm)) | [maestros-s2.md](../design/maestros-s2.md) |
+| El cangrejo herradura | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus): Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hast… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | Irosene | licencia | Cold Sanctuary, docs/sistemas/jornada-y-rotacion.md («Casa de inicio: Irosene y Lizmibet en s2n1»; Planta Atómica 5 h, Central Nuclear 4 h) y tareas-por-area.md («Marino (s2): la planta nuclear») | [irosene.md](../cold-sanctuary/personajes/irosene.md) |
 | Lizmibet | licencia | Cold Sanctuary, docs/sistemas/jornada-y-rotacion.md («Casa de inicio: Irosene y Lizmibet en s2n1»; Planta Atómica 5 h, Central Nuclear 4 h) y tareas-por-area.md («Marino (s2): la planta nuclear») | [lizmibet.md](../cold-sanctuary/personajes/lizmibet.md) |
-| El cangrejo herradura (emblema) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus): Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hast… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
-| El kraken (protector) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Kraken (protector del santuario 2; un pulpo gigante) (Kraken (ficción sobre Octopus vulgaris; la leyenda noruega, Pontoppidan 1752–53)): nuestro: su… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El cangrejo herradura (emblema) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus): Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hast… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El kraken (protector) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Kraken (protector del santuario 2; un pulpo gigante) (Kraken (ficción sobre Octopus vulgaris; la leyenda noruega, Pontoppidan 1752–53)): nuestro: su… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (10)
 
@@ -246,12 +246,12 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| Compuerta de arriba: el fondo de la fosa | ficción | Codeship, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
-| Compuerta de la planta nuclear | ficción | Codeship, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
+| Compuerta de arriba: el fondo de la fosa | ficción | CastLove, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
+| Compuerta de la planta nuclear | ficción | CastLove, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
 
-## Santuario 2: el fondo de la fosa (`s2-fondo`, 17)
+## Santuario 2: el fondo de la fosa (`s2-fondo`, 27)
 
-### Especies (7)
+### Especies (17)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -259,6 +259,16 @@ que aquí se cruza por sus especies.
 | Anfípodo Hirondellea (Hirondellea dubia) | real | Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: Wikipedia, https://en.wikipedia.org/wiki/Hirondellea_gigas); Jamieson, Stewart, West… | <https://gbif.org/species/5864208> |
 | Anfípodo gigante Eurythenes (Eurythenes andhakarae) | real | d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: Wikipedia, https://en.wikipedia.org/wiki/Eurythenes); Jamieson, Ste… | <https://gbif.org/species/127691975> |
 | Pez caracol hadal (Liparidae sp.) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |
+| Anfípodo Bathycallisoma (Bathycallisoma schellenbergi) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Amphipoda> |
+| Ofiura hadal (Ophiuroidea (Ophiuridae)) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Brittle_star> |
+| Enypniastes (holoturia nadadora) (Enypniastes eximia) | real | Wikipedia, https://en.wikipedia.org/wiki/Enypniastes (hasta ~25 cm, del océano Austral; vive de ~500 a más de 5 000 m: aquí, a 8 000 m, licencia del fondo cuidado) | <https://en.wikipedia.org/wiki/Enypniastes> |
+| Poliqueto de escamas Macellicephala (Macellicephala sp. (Polynoidae)) | real | ~5 cm, del género (Wikipedia, https://en.wikipedia.org/wiki/Polynoidae); los polinoides viven en todas las fosas (Jamieson 2015, The Hadal Zone) | <https://en.wikipedia.org/wiki/Polynoidae> |
+| Bassozetus (pez cusk) (Bassozetus sp. (Ophidiidae)) | real | Wikipedia, https://en.wikipedia.org/wiki/Bassozetus (de 20 a 60 cm); los ofídidos llegan a lo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Abyssobrotula galatheae, 8 370 m en Puerto Rico); en esta fosa no… | <https://en.wikipedia.org/wiki/Bassozetus> |
+| Hyalonema (esponja de vidrio) (Hyalonema sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Hyalonema (el cuerpo de unos 10–20 cm sobre su manojo de espículas, de hasta medio metro) | <https://en.wikipedia.org/wiki/Hyalonema> |
+| Lirio de mar Bathycrinus (Bathycrinus sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Bathycrinus (crinoideos con tallo de las fosas, hasta más de 9 000 m); el alto, ~40 cm, supuesto | <https://en.wikipedia.org/wiki/Bathycrinus> |
+| Pluma de mar Umbellula (Umbellula sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Umbellula (los tallos más largos pasan de 2 m); el alto, 1,2 m, supuesto | <https://en.wikipedia.org/wiki/Umbellula> |
+| Bathypathes (coral negro) (Bathypathes sp. (Antipatharia)) | real | Wikipedia, https://en.wikipedia.org/wiki/Antipatharia (los corales negros llegan hasta ~8 600 m); el alto, 80 cm, supuesto | <https://en.wikipedia.org/wiki/Antipatharia> |
+| Keratoisis (coral bambú) (Keratoisis sp. (Isididae)) | real | Wikipedia, https://en.wikipedia.org/wiki/Isididae (los corales bambú, de hasta unos metros); el alto, 1 m, supuesto | <https://en.wikipedia.org/wiki/Isididae> |
 | Xenofióforos (Xenophyophorea) | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
 | Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus) | real | Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: hasta ~30 cm | <https://en.wikipedia.org/wiki/Psychrolutes_marcidus> |
 | Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 m (22–26 m), por sus surangulares comparados con Shonisaurus sikanniensis; Lomax, de la Salle, Perillo, Reynolds, Reynolds y Waldron 2024, «A giant Late Triassi… | <https://en.wikipedia.org/wiki/Ichthyotitan> |
@@ -267,20 +277,20 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| El pez borrón (emblema del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus): Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: h… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
-| El Ichthyotitan (guardián del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis): Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El pez borrón (emblema del fondo) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus): Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: h… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El Ichthyotitan (guardián del fondo) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis): Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (8)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| La compuerta del fondo | ficción | Codeship, D123: la esclusa de la nave abre al fondo de la fosa | [santuario2.md](../design/santuario2.md) |
+| La compuerta del fondo | ficción | CastLove, D123: la esclusa de la nave abre al fondo de la fosa | [santuario2.md](../design/santuario2.md) |
 | El submarino: el DSV Limiting Factor | real | Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019) | <https://en.wikipedia.org/wiki/DSV_Limiting_Factor> |
 | Las chimeneas hidrotermales | real | White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent | <https://en.wikipedia.org/wiki/Hydrothermal_vent> |
 | El volcán submarino | real | Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa) | <https://en.wikipedia.org/wiki/South_Sandwich_Islands> |
 | La carroña y la fauna hadal | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |
-| El emblema del fondo: el pez borrón | ficción | Codeship, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus | <https://en.wikipedia.org/wiki/Blobfish> |
-| El guardián: el Ichthyotitan | ficción | Codeship, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia | <https://en.wikipedia.org/wiki/Ichthyotitan> |
+| El emblema del fondo: el pez borrón | ficción | CastLove, D163 (B3): el emblema del fondo; la especie, Wikipedia, Psychrolutes marcidus | <https://en.wikipedia.org/wiki/Blobfish> |
+| El guardián: el Ichthyotitan | ficción | CastLove, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia | <https://en.wikipedia.org/wiki/Ichthyotitan> |
 | El campo de xenofióforos | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
 
 ## Santuario 3: el reino de las nubes (`s3-reino`, 59)
@@ -328,36 +338,36 @@ que aquí se cruza por sus especies.
 | Gohageneis | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [gohageneis.md](../cold-sanctuary/personajes/gohageneis.md) |
 | Nesvitor | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [nesvitor.md](../cold-sanctuary/personajes/nesvitor.md) |
 | Irosene | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [irosene.md](../cold-sanctuary/personajes/irosene.md) |
-| La mosca de la fruta | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Mosca de la fruta (Drosophila melanogaster): Wikipedia, https://en.wikipedia.org/wiki/Drosophila_melanogaster: las hembras miden unos 2,5 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La langosta | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Langosta migratoria (Locusta migratoria): https://en.wikipedia.org/wiki/Schistocerca_melanocera (el gran saltamontes pintado, endémico de Galápagos; come hojas… | [maestros-s3.md](../design/maestros-s3.md) |
-| La hormiga | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Hormiga de los bosques (reina) (Formica): Wikipedia, https://en.wikipedia.org/wiki/Formica: las reinas, de unos 9–10 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La mariposa apolo | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Apolo del Himalaya (Parnassius epaphus): Wikipedia, https://en.wikipedia.org/wiki/Parnassius: envergadura de ~5,5 cm; el cuerpo, ~40 % de ella (nuestro, como I… | [maestros-s3.md](../design/maestros-s3.md) |
-| La mariquita | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Mariquita de siete puntos (Coccinella septempunctata): Wikipedia, https://en.wikipedia.org/wiki/Coccinella_septempunctata: 7–8 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La crisopa | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Crisopa verde (Chrysoperla carnea): Wikipedia, https://en.wikipedia.org/wiki/Chrysoperla_carnea: el adulto, de 1 a 2 cm con las alas plegadas) | [maestros-s3.md](../design/maestros-s3.md) |
-| La abeja | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Abeja melífera asiática (Apis cerana): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [maestros-s3.md](../design/maestros-s3.md) |
-| El abejorro | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Abejorro de Gilgit (Bombus tunicatus): Wikipedia, https://en.wikipedia.org/wiki/Bumblebee: las reinas, de unos 2 cm) | [maestros-s3.md](../design/maestros-s3.md) |
-| El escarabajo pelotero | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Escarabajo del estiércol (Aphodius (Aphodiinae)): Wikipedia, https://en.wikipedia.org/wiki/Aphodiinae: de 3 a 15 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| El avispón | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Avispón asiático (Vespa velutina): Wikipedia, https://en.wikipedia.org/wiki/Asian_hornet: reinas de ~30 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La mantis | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Mantis religiosa (Mantis religiosa): Wikipedia, https://en.wikipedia.org/wiki/European_mantis: 6–7 cm la hembra) | [maestros-s3.md](../design/maestros-s3.md) |
-| La cucaracha | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Cucaracha americana (Periplaneta americana): https://en.wikipedia.org/wiki/Nadezhda_(cockroach)) | [maestros-s3.md](../design/maestros-s3.md) |
-| El asílido | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Mosca ladrona (Asilidae (como Machimus)): Wikipedia, https://en.wikipedia.org/wiki/Asilidae: Machimus, de unos 2 cm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La libélula | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Libélula migradora (Pantala flavescens): Wikipedia, https://en.wikipedia.org/wiki/Pantala_flavescens: cuerpo de 4,5–5 cm, envergadura de 72–84 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La mosca | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Mosca común (Musca domestica): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [maestros-s3.md](../design/maestros-s3.md) |
-| El sírfido | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Sírfido de bandas (Episyrphus balteatus): Wikipedia, https://en.wikipedia.org/wiki/Episyrphus_balteatus: 9–12 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| El escarabajo enterrador | ficción | Codeship, docs/design/maestros-s3.md (su papel; su especie, Escarabajo enterrador (Nicrophorus nepalensis): Wikipedia, https://en.wikipedia.org/wiki/Nicrophorus_nepalensis: ~20 mm) | [maestros-s3.md](../design/maestros-s3.md) |
-| La abeja (emblema) | ficción | Codeship, docs/design/pupa-abeja.md (su papel; su especie, Abeja melífera asiática (Apis cerana): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [pupa-abeja.md](../design/pupa-abeja.md) |
-| El dragón (protector) | ficción | Codeship, docs/design/dragon.md (su papel; su especie, Dragón (protector del santuario 3; el cuerpo, de un azdárquido) (Draco (ficción; cuerpo de Quetzalcoatlus northropi)): nuestro: 5 m de hocico a cadera y 6 m de cola… | [dragon.md](../design/dragon.md) |
+| La mosca de la fruta | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Mosca de la fruta (Drosophila melanogaster): Wikipedia, https://en.wikipedia.org/wiki/Drosophila_melanogaster: las hembras miden unos 2,5 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La langosta | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Langosta migratoria (Locusta migratoria): https://en.wikipedia.org/wiki/Schistocerca_melanocera (el gran saltamontes pintado, endémico de Galápagos; come hojas… | [maestros-s3.md](../design/maestros-s3.md) |
+| La hormiga | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Hormiga de los bosques (reina) (Formica): Wikipedia, https://en.wikipedia.org/wiki/Formica: las reinas, de unos 9–10 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La mariposa apolo | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Apolo del Himalaya (Parnassius epaphus): Wikipedia, https://en.wikipedia.org/wiki/Parnassius: envergadura de ~5,5 cm; el cuerpo, ~40 % de ella (nuestro, como I… | [maestros-s3.md](../design/maestros-s3.md) |
+| La mariquita | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Mariquita de siete puntos (Coccinella septempunctata): Wikipedia, https://en.wikipedia.org/wiki/Coccinella_septempunctata: 7–8 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La crisopa | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Crisopa verde (Chrysoperla carnea): Wikipedia, https://en.wikipedia.org/wiki/Chrysoperla_carnea: el adulto, de 1 a 2 cm con las alas plegadas) | [maestros-s3.md](../design/maestros-s3.md) |
+| La abeja | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Abeja melífera asiática (Apis cerana): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [maestros-s3.md](../design/maestros-s3.md) |
+| El abejorro | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Abejorro de Gilgit (Bombus tunicatus): Wikipedia, https://en.wikipedia.org/wiki/Bumblebee: las reinas, de unos 2 cm) | [maestros-s3.md](../design/maestros-s3.md) |
+| El escarabajo pelotero | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Escarabajo del estiércol (Aphodius (Aphodiinae)): Wikipedia, https://en.wikipedia.org/wiki/Aphodiinae: de 3 a 15 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| El avispón | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Avispón asiático (Vespa velutina): Wikipedia, https://en.wikipedia.org/wiki/Asian_hornet: reinas de ~30 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La mantis | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Mantis religiosa (Mantis religiosa): Wikipedia, https://en.wikipedia.org/wiki/European_mantis: 6–7 cm la hembra) | [maestros-s3.md](../design/maestros-s3.md) |
+| La cucaracha | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Cucaracha americana (Periplaneta americana): https://en.wikipedia.org/wiki/Nadezhda_(cockroach)) | [maestros-s3.md](../design/maestros-s3.md) |
+| El asílido | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Mosca ladrona (Asilidae (como Machimus)): Wikipedia, https://en.wikipedia.org/wiki/Asilidae: Machimus, de unos 2 cm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La libélula | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Libélula migradora (Pantala flavescens): Wikipedia, https://en.wikipedia.org/wiki/Pantala_flavescens: cuerpo de 4,5–5 cm, envergadura de 72–84 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La mosca | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Mosca común (Musca domestica): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [maestros-s3.md](../design/maestros-s3.md) |
+| El sírfido | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Sírfido de bandas (Episyrphus balteatus): Wikipedia, https://en.wikipedia.org/wiki/Episyrphus_balteatus: 9–12 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| El escarabajo enterrador | ficción | CastLove, docs/design/maestros-s3.md (su papel; su especie, Escarabajo enterrador (Nicrophorus nepalensis): Wikipedia, https://en.wikipedia.org/wiki/Nicrophorus_nepalensis: ~20 mm) | [maestros-s3.md](../design/maestros-s3.md) |
+| La abeja (emblema) | ficción | CastLove, docs/design/pupa-abeja.md (su papel; su especie, Abeja melífera asiática (Apis cerana): https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf) | [pupa-abeja.md](../design/pupa-abeja.md) |
+| El dragón (protector) | ficción | CastLove, docs/design/dragon.md (su papel; su especie, Dragón (protector del santuario 3; el cuerpo, de un azdárquido) (Draco (ficción; cuerpo de Quetzalcoatlus northropi)): nuestro: 5 m de hocico a cadera y 6 m de cola… | [dragon.md](../design/dragon.md) |
 
 ### Sitios (6)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| Reino de las nubes | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
-| Lanzadera de cohetes | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
-| Parque energético | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
-| Muelle aéreo | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
-| Plataforma de tripulación | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
-| Glaciar | ficción | Codeship, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Reino de las nubes | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Lanzadera de cohetes | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Parque energético | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Muelle aéreo | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Plataforma de tripulación | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
+| Glaciar | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
 
 ## Santuario 3: la Isla de las alturas (`s3-isla`, 26)
 
@@ -393,8 +403,8 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| La paloma bravía (emblema de la isla) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Paloma bravía (emblema de la isla del santuario 3) (Columba livia): Wikipedia, https://en.wikipedia.org/wiki/Rock_dove: 29–37 cm, 62–72 cm de alas, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
-| El Quetzalcoatlus (guardián de la isla) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Quetzalcoatlus (guardián de la isla del santuario 3) (Quetzalcoatlus northropi): nuestro: ~7,7 m del pico a la cola: Paul 2022 da ~3,5 m a Q. lawson… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| La paloma bravía (emblema de la isla) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Paloma bravía (emblema de la isla del santuario 3) (Columba livia): Wikipedia, https://en.wikipedia.org/wiki/Rock_dove: 29–37 cm, 62–72 cm de alas, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El Quetzalcoatlus (guardián de la isla) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Quetzalcoatlus (guardián de la isla del santuario 3) (Quetzalcoatlus northropi): nuestro: ~7,7 m del pico a la cola: Paul 2022 da ~3,5 m a Q. lawson… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
 ### Sitios (1)
 
@@ -464,7 +474,7 @@ que aquí se cruza por sus especies.
 | Bacterias nitrificantes del biofiltro | real | https://iss.jaxa.jp/en/kiboexp/pm/aqh | <https://iss.jaxa.jp/en/kiboexp/pm/aqh> |
 | Bacterias del hidrógeno (Cupriavidus necator y afines) | licencia | https://en.wikipedia.org/wiki/Solar_Foods | <https://en.wikipedia.org/wiki/Solar_Foods> |
 
-## Santuario 8: el Sol (`s8`, 37)
+## Santuario 8: el Sol (`s8`, 38)
 
 ### Especies (1)
 
@@ -476,7 +486,7 @@ que aquí se cruza por sus especies.
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| Doménica, ofan | ficción | Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |
+| Doménica, ofan | ficción | CastLove, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Zohar (Los constructores: levanta arcos) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Ardén (Los constructores: levanta arcos) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Selá (Los constructores: calcula campos) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
@@ -496,7 +506,7 @@ que aquí se cruza por sus especies.
 | Kaelo (Los que descansan en la mancha: sueña con el núcleo) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 | Ninar (Los que descansan en la mancha: vigila la mancha grande) | ficción | Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167) | [santuario8-sol.md](../design/santuario8-sol.md) |
 
-### Sitios (10)
+### Sitios (18)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -507,18 +517,14 @@ que aquí se cruza por sus especies.
 | La cromosfera | real | NASA MSFC, The Photosphere, https://solarscience.msfc.nasa.gov/surface.shtml | <https://solarscience.msfc.nasa.gov/surface.shtml> |
 | La región de transición | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La corona | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La mancha de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| La segunda umbra de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra norte | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El delta, umbra sur | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
 | La mancha grande | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
-| La mancha chica | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
-| El punto de descenso | ficción | Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |
-
-### Objetos (7)
-
-| Qué | Etiqueta | Fuente | Enlace |
-| --- | --- | --- | --- |
-| La Cúpula de los Hilos | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Nave de la Memoria | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Torre del Núcleo | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| El Arco de la Acogida | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Escuela de los Quarks | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| Los Puentes de la Paciencia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
-| La Sala de la Constancia | ficción | Codeship, D167 (edificios de plasma); su plasma, el de las protuberancias: Mackay et al. 2010, «Physics of Solar Prominences: II», Space Sci. Rev. 151, 333–399 | [santuario8-sol.md](../design/santuario8-sol.md) |
+| La mancha de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del oeste | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro del centro | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cabeza | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| Un poro de cola | real | NASA, Sun facts, https://science.nasa.gov/sun/facts | <https://science.nasa.gov/sun/facts> |
+| El punto de descenso | ficción | CastLove, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md | [santuario8-sol.md](../design/santuario8-sol.md) |

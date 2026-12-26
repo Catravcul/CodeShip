@@ -127,8 +127,8 @@ export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label:
 /** When a young one grows in the globe (since D80 the pig's sac; before, the octopus egg) or its newborn leaves it, she waits outside. */
 export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
 
-/** K2: going to receive the newborn pig at the foot of the globe's nozzle (day or night). */
-export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal hasta el pie de la boquilla del globo y lo espera allí, en el agua; será lo primero que vea, y luego irá con ella en su guardia" };
+/** K2: going to receive the newborn pig under the floating sphere (K9; the foot of the globe's nozzle until then), day or night. */
+export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal y lo espera bajo el agua, bajo la esfera; cuando caiga al mar lo ayudará a nadar y a salir a la superficie jugando; será lo primero que vea, y luego irá con ella en su guardia" };
 /**
  * How long before the birth she sets off to receive it (s; nuestro): a lap of her ring at `NADA_ANACONDA` (~5 min) and
  * her way in by the channel (~1,5 min), so she is there wherever she was.
@@ -343,6 +343,74 @@ export function entrada(a: number, ring: { x: number; z: number; r: number }, g:
   return remuestrea(pts, paso);
 }
 
+/**
+ * O10 (Berón 2026-12-16 17:37: «los guardianes… muy amigables y juguetonas… sus guardias deberían ser como bailes, donde
+ * se mueven por el área… llenas de vivacidad»; 19:18: «el baile es mientras se mueven por el mapa rodeando al santuario,
+ * no es un baile estático»): HER DANCE AS SHE SWIMS HER RING. Real: a swimming snake goes by lateral undulation, its
+ * body sliding along an S it draws in the water (Wikipedia, Undulatory locomotion; anacondas swim this way). Ours, her
+ * play: her S wide and slow, `ondas` waves a lap, out to `lado` m from her ring and never in (inside are the trees and
+ * the icebergs), and `alzaVeces` times a lap she raises her head `alza` head-lengths out of the water, level (D28: she
+ * never looks up), her neck rising over `cuello` head-lengths behind it, for `alzaDura` of the while.
+ */
+export const BAILE_ANACONDA = {
+  ondas: 5,
+  lado: 180,
+  alza: 1,
+  alzaVeces: 4,
+  alzaDura: 0.35,
+  cuello: 4,
+  fuente: "Wikipedia, Undulatory locomotion (ondulación lateral de las serpientes al nadar), https://en.wikipedia.org/wiki/Undulatory_locomotion; su baile, nuestro",
+} as const;
+
+/** O10: how far out of her ring her way waves (m) at `w` m round it (from angle 0), her ring of radius `r`. */
+export const ondulaAnaconda = (w: number, r: number): number => (BAILE_ANACONDA.lado * (1 - Math.cos((BAILE_ANACONDA.ondas * w) / r))) / 2;
+
+/** O10: how high she has raised her head (m) at `s` m behind her snout, her snout at `w` m round her ring of radius `r` (her head `cabeza` m long). */
+export function alzaAnaconda(w: number, s: number, r: number, cabeza: number): number {
+  const B = BAILE_ANACONDA;
+  const vuelta = 2 * Math.PI * r;
+  const k = ((((w * B.alzaVeces) / vuelta) % 1) + 1) % 1 / B.alzaDura;
+  if (k >= 1) return 0;
+  const cuanto = Math.sin(Math.PI * k) ** 2;
+  if (s <= cabeza) return B.alza * cabeza * cuanto;
+  const u = (s - cabeza) / ((B.cuello - 1) * cabeza);
+  if (u >= 1) return 0;
+  return B.alza * cabeza * cuanto * (1 - u * u * (3 - 2 * u));
+}
+
+/**
+ * O10: how much longer her waving way is than her ring of radius `r` (its S, and out of it): her body, as long as
+ * ever, takes up that much less of her ring.
+ */
+export function estiraAnaconda(r: number): number {
+  const n = 2000;
+  let l = 0;
+  let q = { x: r + ondulaAnaconda(0, r), z: 0 };
+  for (let i = 1; i <= n; i++) {
+    const a = (2 * Math.PI * i) / n;
+    const d = r + ondulaAnaconda(a * r, r);
+    const p = { x: Math.cos(a) * d, z: Math.sin(a) * d };
+    l += Math.hypot(p.x - q.x, p.z - q.z);
+    q = p;
+  }
+  return l / (2 * Math.PI * r);
+}
+
+/**
+ * O10: her body on her ring dancing (as `anilloDesde`, tail first, her snout at angle `a`, a point every `paso` m of her
+ * ring): her way's S (her body as long as ever: `estiraAnaconda`) and her head raised (her head `cabeza` m long).
+ */
+export function anilloBailando(a: number, ring: { x: number; z: number; r: number }, y: number, largo: number, paso: number, cabeza: number): P3[] {
+  const k = estiraAnaconda(ring.r);
+  const P = anilloDesde(a - largo / k / ring.r, ring, y, largo / k, paso);
+  const n = P.length - 1;
+  return P.map((p, i) => {
+    const ai = a - largo / k / ring.r + (i * paso) / ring.r;
+    const d = ondulaAnaconda(ai * ring.r, ring.r);
+    return { x: p.x + Math.cos(ai) * d, y: p.y + alzaAnaconda(a * ring.r, Math.max(0, (n - i) * paso * k), ring.r, cabeza), z: p.z + Math.sin(ai) * d };
+  });
+}
+
 /** Her ring ahead of angle a (she swims anticlockwise seen from above: +x towards +z), `largo` m of it, every `paso` m. */
 export function anilloDesde(a: number, ring: { x: number; z: number; r: number }, y: number, largo: number, paso: number): P3[] {
   const n = Math.max(1, Math.ceil(largo / paso));
@@ -487,4 +555,49 @@ export function bailaCobra(t: number, s: number, alto: number, cabeza: number, g
   // The swing runs down her neck: a quarter beat later every 20 head-lengths behind her snout.
   const fase = w * t - (s / (20 * cabeza)) * (Math.PI / 2);
   return { lado: k * BAILE_COBRA.lado * Math.sin(fase), arriba: k * BAILE_COBRA.alza * Math.sin(2 * fase), frente: k * BAILE_COBRA.avance * Math.sin(2 * fase) };
+}
+
+/**
+ * Her back as the newborn pig's way down (Berón 2026-12-16 13:31: «la anaconda se colocaría bajo el globo para que el
+ * cerdo se pose sobre ella y así pueda bajar»): from the highest point of her back under the sphere (within `radio` of
+ * its axis `eje`; of those, the nearest the axis), towards
+ * her tail, down to the water's level `aguaY` (where she lies in the sea). Empty if she is not there.
+ */
+export function bajadaPorElLomo(lomo: readonly PuntoLomo[], eje: { readonly x: number; readonly z: number }, aguaY: number, radio = Infinity): P3[] {
+  if (lomo.length === 0) return [];
+  // Where it lands: the highest of her back under the sphere (within `radio` of its axis), the nearest the axis of those.
+  const d = (p: P3): number => Math.hypot(p.x - eje.x, p.z - eje.z);
+  let i0 = -1;
+  for (let i = 0; i < lomo.length; i++) {
+    const p = lomo[i]!;
+    if (d(p) > radio) continue;
+    const q = lomo[i0];
+    if (!q || p.y > q.y + 0.5 || (Math.abs(p.y - q.y) <= 0.5 && d(p) < d(q))) i0 = i;
+  }
+  if (i0 < 0) return [];
+  const out: P3[] = [];
+  for (let i = i0; i < lomo.length; i++) {
+    const p = lomo[i]!;
+    out.push({ x: p.x, y: Math.max(aguaY, p.y), z: p.z });
+    if (p.y <= aguaY) break;
+  }
+  return out;
+}
+
+/** The point at fraction `u` (0..1) of a way's length. */
+export function enLaBajada(camino: readonly P3[], u: number): P3 {
+  if (camino.length === 0) return { x: 0, y: 0, z: 0 };
+  const largos = camino.slice(1).map((p, i) => Math.hypot(p.x - camino[i]!.x, p.y - camino[i]!.y, p.z - camino[i]!.z));
+  let resta = Math.max(0, Math.min(1, u)) * largos.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < largos.length; i++) {
+    const l = largos[i]!;
+    if (resta <= l || i === largos.length - 1) {
+      const k = l > 0 ? Math.min(1, resta / l) : 1;
+      const a = camino[i]!;
+      const b = camino[i + 1]!;
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
+    }
+    resta -= l;
+  }
+  return { ...camino[camino.length - 1]! };
 }

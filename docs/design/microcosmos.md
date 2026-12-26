@@ -95,6 +95,13 @@ dibujo), y eso ocurre haya reto o no.
 - **Misiones**: el botón «＋ Misiones» abre el plano de la Academia con los pasos numerados, dónde está ella y su lista
   en dibujos con «Ir»; una baliza de luz sobre el sitio del paso y una flecha con la distancia; cada paso alcanzado
   muestra su tarjeta con su dibujo.
+- **Mapa** (botón «−», Berón 2026-12-16: «los controles son globales»): la ventana común del Mapa
+  (`ui/areas-window.ts`) con los sitios del microcosmos abierto (`application/mapa.ts` `mapaMicrocosmos`, de sus datos):
+  cada edificio, sus estancias y patios, los lugares al aire libre, las aguas, los altares y el portal; «Aquí» marca
+  dónde está ella (`sitioEn`). «Ir» sigue el ajuste compartido: Teletransporte la pone allí al momento; Viaje apunta la
+  baliza y la flecha (📍) hasta que llega andando. Cada sitio tiene su punto donde estar (dentro de su sala, o junto al
+  altar, el agua o el portal, fuera de su corazón), probado en cada microcosmos (`application/mapa.test.ts`). En pausa
+  mientras hay un reto o diálogo abierto.
 - **Ajustes** (botón de inicio) abre los ajustes, como en el santuario 1; **la salida es el portal** (agujero negro en una
   galaxia, como el GalaxyPortal de Cold Sanctuary) junto al final del Dromos.
 - **Ropa**: quitón y manto; exomis en la palestra y la pista; quitón corto para trabajar.

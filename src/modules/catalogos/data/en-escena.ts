@@ -5,20 +5,20 @@ import { GUARDADAS_POLO_IDS } from "@modules/fauna/data/morfologia";
 import { LOBES, SPECIES_MODEL, TOWERS } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
-import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1, GUARDIAN_DE_EMBLEMA_S1 } from "@modules/sanctuary-one/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { ESPECIES_S2 } from "@modules/aerial-sanctuary/data/fauna-s2";
-import { ESPECIES_HADAL, sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL, sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
-import { DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
+import { DOMENICA_ID, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
 
 /**
  * LO QUE SALE EN LA ESCENA DE CADA SANTUARIO, POR ÁREAS (D176, T135; docs/design/catalogos.md), sacado de los mismos
@@ -55,8 +55,8 @@ export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> 
 /** Las crías del catálogo de modelos del 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
 export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", "cria-foca": "foca-anillada", "polluelo-pinguino": "pinguino", "cachorro-malamute": "malamute" };
 
-/** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y la anaconda del globo. */
-export const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"] as const;
+/** Los colosales del 1 que no son modelos del catálogo: el cerdo gigante, la gallina maestra y su guardián (R9: el Wendigo, o la anaconda si `GUARDIAN_DE_EMBLEMA_S1` la elige). */
+export const COLOSALES_S1: readonly string[] = ["cerdo", "gallina", GUARDIAN_DE_EMBLEMA_S1];
 
 /** Los personajes de la fosa y de la isla (las segundas partes, D163): salen allí, no en la nave ni en el reino. */
 const DE_AREA2 = new Set<string>([EMBLEMA_AREA2_S1.id, GUARDIAN_AREA2_S1.id]);
@@ -113,6 +113,7 @@ function s2Nave(): EnEscena[] {
 function s2Fondo(): EnEscena[] {
   const l = lista();
   for (const e of ESPECIES_HADAL) l.add("especie", e.id, "fauna hadal");
+  for (const f of FIJOS_HADAL) l.add("especie", f.id, "el bosque fijo del fondo (K10)");
   l.add("especie", "xenofioforos", "el campo de xenofióforos");
   for (const p of censoS2().filter((x) => DE_FONDO.has(x.id))) {
     l.add("especie", p.registro, p.clase);
@@ -158,7 +159,7 @@ function s8(): EnEscena[] {
   for (const c of CAPAS_SOL) l.add("sitio", `capa:${c.id}`, "las capas del Sol (la misión al núcleo)");
   for (const m of MANCHAS) l.add("sitio", m.id, "la fotosfera");
   l.add("sitio", PUNTO_DESCENSO.id, "la mancha grande");
-  for (const e of EDIFICIOS) l.add("objeto", e.id, "edificio de plasma");
+  // L4: los edificios de plasma, fuera de la escena a escala real hasta rehacerlos (pendientes); siguen en el catálogo.
   return l.all();
 }
 

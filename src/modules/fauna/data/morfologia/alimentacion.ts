@@ -166,6 +166,18 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "hirondellea-dubia": A("masticar-mandibulas", "carroña y madera hundida", real("Kobayashi et al. 2012")),
   "eurythenes-andhakarae": A("masticar-mandibulas", "carroña", real("Weston et al. 2021")),
   "pez-caracol-hadal": A("succion", "anfípodos", real("Gerringer et al. 2017")),
+  // K10: el fondo cuidado, más rico (santuario2-hadal-rico.ts)
+  "bathycallisoma-schellenbergi": A("masticar-mandibulas", "carroña", real("Jamieson et al. 2021")),
+  "ofiura-hadal": A("depositivoro", "nieve marina y restos del sedimento", real("Wikipedia, Brittle star")),
+  enypniastes: A("depositivoro", "la capa de arriba del sedimento", real("Wikipedia, Enypniastes")),
+  macellicephala: A("masticar-mandibulas", "animales pequeños y carroña", real("Wikipedia, Polynoidae")),
+  bassozetus: A("succion", "gusanos, crustáceos y equinodermos pequeños", real("Wikipedia, Cusk-eel; Linley et al. 2016")),
+  hyalonema: A("filtrador-sesil", "bacterias y nieve marina fina", real("Wikipedia, Hexactinellid")),
+  bathycrinus: A("filtrador-sesil", "nieve marina que atrapan sus brazos", real("Wikipedia, Crinoid")),
+  umbellula: A("tentaculos-a-boca", "animales pequeños y nieve marina", real("Wikipedia, Umbellula")),
+  bathypathes: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Antipatharia")),
+  keratoisis: A("filtrador-sesil", "plancton y nieve marina", real("Wikipedia, Isididae")),
+  wendigo: A("comer-con-manos", "lo que comen todos en el santuario (en el cuento, un hambre que nunca se sacia; ficción)", supuesto("Wikipedia, «Wendigo»; R9, nuestro")),
   kraken: A("brazos-pico", "lo que coge con los brazos (un pulpo gigante)", supuesto("como el pulpo: Mather 2008; el kraken es ficción")),
   // K7: la sabana del Serengeti, la segunda área del 1 (santuario1-sabana.ts)
   nu: A("pastar-rumiar", "hierba corta y tierna de las llanuras", ADW("Connochaetes taurinus")),
@@ -179,6 +191,25 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "hiena-manchada": A("desgarrar-presa", "ñus y cebras cazados en clan, carroña y huesos", ADW("Crocuta crocuta")),
   guepardo: A("desgarrar-presa", "gacelas de Thomson", ADW("Acinonyx jubatus")),
   "cocodrilo-nilo": A("morder-sacudir", "peces y los ñus y cebras que cruzan el río", ADW("Crocodylus niloticus")),
+  // SM4b: las que añade la sabana nueva (sabana-map.ts)
+  facoquero: A("pacer-de-rodillas", "hierba corta en las lluvias; en la seca, bulbos, rizomas y raíces que saca con el hocico", ADW("Phacochoerus africanus")),
+  "rinoceronte-negro": A("mordisquear", "ramitas, hojas y brotes de matas y acacias, que agarra con el labio en punta", ADW("Diceros bicornis")),
+  avestruz: A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
+  "leopardo-africano": A("desgarrar-presa", "ungulados medianos (impalas, gacelas) y primates, que sube a un árbol", ADW("Panthera pardus")),
+  licaon: A("desgarrar-presa", "gacelas de Thomson y ñus cazados en jauría", ADW("Lycaon pictus")),
+  babuino: A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
+  "babuino-hembra": A("comer-con-manos", "hierba, raíces, frutos, semillas, insectos y, a veces, una cría de antílope", ADW("Papio anubis")),
+  "avestruz-hembra": A("picotear-erguida", "semillas, flores, hierba, brotes y frutos que escoge; a veces langostas; traga piedras para molerlo", ADW("Struthio camelus")),
+  // La selva amazónica del 1, la várzea de Mamirauá (santuario1-selva.ts)
+  boto: A("atrapar-tragar", "peces de decenas de especies, cangrejos de río y tortugas pequeñas", ADW("Inia geoffrensis")),
+  "manati-amazonico": A("mordisquear", "plantas acuáticas y flotantes: jacinto y lechuga de agua, hierbas", ADW("Trichechus inunguis")),
+  "caiman-negro": A("morder-sacudir", "peces (pirañas incluidas), aves, tortugas y capibaras", ADW("Melanosuchus niger")),
+  jaguar: A("desgarrar-presa", "caimanes, perezosos y monos (en la várzea)", real("Ramalho et al. 2021, Ecology 102: e03286; ADW Panthera onca")),
+  "uacari-blanco": A("comer-con-manos", "semillas de frutos verdes, frutas, flores e insectos", ADW("Cacajao calvus")),
+  capibara: A("mordisquear", "hierbas y plantas acuáticas", ADW("Hydrochoerus hydrochaeris")),
+  charapa: A("ramonear-reptil", "frutos, semillas y hojas que caen al agua", ADW("Podocnemis expansa")),
+  hoatzin: A("picotear", "hojas y brotes tiernos, fermentados en el buche", real("Grajal et al. 1989, Science 245: 1236")),
+  pirarucu: A("succion", "peces, que aspira; algún invertebrado, ave o fruto", real("Wikipedia, Arapaima gigas")),
 };
 
 export const alimentacionDe = (id: string): Alimentacion | undefined => ALIMENTACION[id];

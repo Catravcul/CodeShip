@@ -1,4 +1,5 @@
 import type { Personaje } from "@modules/tasks/application/personajes";
+import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "../data/maestros";
 import { TRAINERS } from "../data/trainers";
 import { PERSONAL_PN } from "../data/planta-nuclear";
@@ -60,7 +61,7 @@ export function censoS3(abejas: readonly number[] = []): PersonajeS23[] {
   return [
     ...TRAINERS.map((t): PersonajeS23 => ({ id: t.id, nombre: t.name, clase: "humano", registro: t.id })),
     ...MAESTROS.map((m): PersonajeS23 => ({ id: `insecto:${m.id}`, nombre: may(m.nombre), clase: "maestro", forma: "humana", registro: m.id })),
-    ...abejas.map((n): PersonajeS23 => ({ id: idAbejaPersonaje(n), nombre: `Abeja n.º ${n}`, clase: "emblema", forma: "humana", registro: idAbeja(n), area: PUPA_AREA })),
+    ...abejas.map((n): PersonajeS23 => ({ id: idAbejaPersonaje(n), nombre: `Abeja n.º ${n}`, clase: "emblema", ...(FORMA_HUMANA_EMBLEMAS ? { forma: "humana" as const } : {}), registro: idAbeja(n), area: PUPA_AREA })),
     { id: EMBLEMA_ANIMAL_S3, nombre: "La abeja (emblema)", clase: "emblema", forma: "animal", registro: "abeja", area: PUPA_AREA },
     { id: PROTECTOR_S3, nombre: "El dragón (protector)", clase: "protector", registro: "dragon", area: DRAGON_AREA },
     { id: EMBLEMA_ISLA_S3, nombre: "La paloma bravía (emblema de la isla)", clase: "emblema", forma: "animal", registro: "paloma-bravia", area: PALOMA_AREA },

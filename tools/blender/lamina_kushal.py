@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon,
+from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon,
                          quitar_piel, ruido, suave, torno, zapato_corte)
 
 MORADO, MORADO_OSC, MARINO, VERDE, VINO = 0x54205f, 0x33183f, 0x201d3c, 0x1b3432, 0x66213f
@@ -346,9 +346,11 @@ def vestir(body, eyes, P, C):
     tex.c *= (1 - .22 * suave(-.1, -1, ga))[..., None]
     nu, m = 46, 15
     cam = linea([(-.150, .020, 1.462), (-.112, .058, 1.500), (-.055, .080, 1.518), (.010, .086, 1.522), (.070, .076, 1.518), (.120, .058, 1.500), (.150, .060, 1.462)], nu)
+    debajo = (bvh_rejilla(V, False), bvh_rejilla(K, False))
     for q in cam:                                                         # (it lies on the vest, not in the air)
-        h = C.tronco.ray_cast((q[0], q[1] - .030, 1.75), (0, 0, -1), .6)
-        q[2] = h[0].z + .030 if h[0] is not None and abs(q[0]) > .075 else q[2]
+        h = [b.ray_cast((q[0], q[1] + e, 1.75), (0, 0, -1), .6)[0] for b in debajo for e in (-.015, 0, .010)]
+        h = [p.z for p in h if p is not None]
+        q[2] = max(h) + .016 if h and abs(q[0]) > .075 else q[2]
     cam = linea(cam[[0, 6, 13, 20, 26, 33, 39, 45]], nu)
     G = np.zeros((m, nu, 3))
     w = np.linspace(-1, 1, m)
@@ -356,9 +358,12 @@ def vestir(body, eyes, P, C):
         t = i / (nu - 1)
         fuera = np.array([cam[i, 0], cam[i, 1] + .02, 0])
         fuera /= np.linalg.norm(fuera)
+        s = float(suave(.080, .135, abs(cam[i, 0])))                       # (upright at the nape, flat on the shoulders)
+        cruza = np.array([0, -s, 1 - s]) / math.hypot(s, 1 - s)
+        fuera = fuera * (1 - s) + np.array([0, 0, s])
         an = .040 * (.45 + .55 * math.sin(math.pi * min(1, max(0, .08 + .9 * t))) ** .5)
         for j in range(m):
-            G[j, i] = cam[i] + np.array([0, 0, 1]) * (-w[j] * an * .9) + fuera * (.004 + .020 * (w[j] * .5 + .5) ** 1.3 + .0065 * math.sin(6.5 * w[j] + 5 * t))
+            G[j, i] = cam[i] + cruza * (-w[j] * an * .9) + fuera * (.004 + .020 * (w[j] * .5 + .5) ** 1.3 + .0065 * math.sin(6.5 * w[j] + 5 * t))
     M.rejilla(G[::-1], ("piel", ("Head", "ShoulderLeft", "ShoulderRight", "ForearmLeft", "ForearmRight")), dentro=.004, uv=(0, 1, .55, .68))
     for pts, an, fa, bor in (([(.118, .078, 1.485), (.122, .122, 1.44), (.120, .142, 1.30), (.122, .160, 1.05), (.130, .172, .80), (.136, .170, .600)], [(0, .085), (.15, .120), (1, .150)], .4, 3),
                              ([(.142, .052, 1.480), (.160, .098, 1.42), (.166, .118, 1.28), (.176, .128, 1.05), (.184, .128, .86), (.186, .124, .745)], [(0, .06), (.2, .090), (1, .115)], 1.9, 3)):

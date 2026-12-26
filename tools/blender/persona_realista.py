@@ -857,10 +857,10 @@ def paint_skin(body, eyes, P):
         dz = Z - mz - P.get("lipZ", -0.0085) - P.get("lipCurve", 0.0) * np.clip(AX / lw, 0, 1.2) ** 2
         k_ = np.clip(1 - (AX / lw) ** 2, 0, 1)
         lim = np.where(dz > 0, up_h * k_ ** 0.75 * (1 - 0.28 * np.exp(-(X / 0.0035) ** 2)) * (1 - 0.25 * (AX / lw)), lo_h * k_ ** 0.6)
-        lips = soft(np.abs(dz) - lim, 0.0012) * (AX < lw) * (Y < my + 0.016)
+        lips = soft(np.abs(dz) - lim, 0.0012) * (AX < lw) * (Y < my + 0.026)
         over(lips, P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
         over(np.exp(-((dz + 0.45 * lo_h) / (0.22 * lo_h)) ** 2 - (X / (0.45 * lw)) ** 2) * lips, rgbv(P.get("lipColor", 0x9a5458)) * 1.6, 0.45)
-        over(soft(np.abs(dz) - 0.0005, 0.0010) * (AX < lw * 1.04) * (Y < my + 0.016), 0x1c0c0e, 0.8)
+        over(soft(np.abs(dz) - 0.0005, 0.0010) * (AX < lw * 1.04) * (Y < my + 0.026), 0x1c0c0e, 0.8)
     elif fields is not None:
         # an open smile: the lips and the mouth's inside were marked on the mesh before it opened
         over(np.clip(fields[..., 0], 0, 1), P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
@@ -5670,7 +5670,7 @@ PERSONAS = {
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
     "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.200, muscle=-0.015, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.33, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.19, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
                    glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0095, out=0.0, arm=0.003, earX=0.078, earY=0.010),
@@ -5781,9 +5781,9 @@ PERSONAS = {
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
     "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x4a2a18, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.21, eyeBack=0.0036, lidsOver=True, neckSlim=0.20, lowerFace=0.0, gazeUp=0.0, smile=0.9, lipW=0.0300, lipUp=0.0092, lipLo=0.0112, lipCurve=0.0088, lipColor=0x643440, lipAlpha=0.85, irisDeg=42, eyeWhite=(0.86, 0.82, 0.78),
+                   eyeScale=1.21, eyeBack=0.0036, lidsOver=True, neckSlim=0.15, lowerFace=0.0, gazeUp=0.0, smile=0.9, lipW=0.0300, lipUp=0.0092, lipLo=0.0112, lipCurve=0.0088, lipColor=0x643440, lipAlpha=0.85, irisDeg=42, eyeWhite=(0.86, 0.82, 0.78),
                    browColor=0x0e0c14, browArch=0.95, browPeak=0.95, browY=0.0245, browThick=0.0030, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
-                   wing=0.012, lashW=0.0028, lashOut=0.70, eyeShadow=0.30, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
+                   lashW=0.0028, lashOut=0.70, eyeShadow=0.30, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
                    hairline=[(0.0, 1.716), (0.30, 1.710), (0.52, 1.700), (0.70, 1.684), (0.86, 1.664), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
                    faceX=[(1.500, 1.0), (1.530, 0.76), (1.548, 0.62), (1.565, 0.72), (1.590, 0.85), (1.620, 0.95), (1.650, 0.98), (1.690, 1.0)],
                    face=[

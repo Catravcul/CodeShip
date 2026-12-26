@@ -243,11 +243,12 @@ def vendas(partes, C, metal, cuero, hueso):
     for i, x in enumerate((-.165, -.150, -.134, -.118, -.103, -.088, -.072, -.056, -.040, .050, .072, .094, .112, .132, .152)):
         z0, l = .992 + .05 * abs(x), g.uniform(.040, .125)
         p = frente(x, max(z0 - .010, .985), .016)
-        fin = (p[0] + g.uniform(-.004, .004), min(p[1] - .026 - .10 * l, -.012 - math.sqrt(.286 ** 2 - x * x)), z0 - l)
-        cuero.tubo([p, ((p[0] + fin[0]) / 2, (p[1] + fin[1]) / 2 - .003, (p[2] + fin[2]) / 2), fin], .0014, CADERA, m=5)
+        fin = (p[0] + g.uniform(-.004, .004), min(p[1] - .012, -.012 - math.sqrt(.280 ** 2 - x * x)), z0 - l)
+        borde = (p[0], fin[1] + .002, z0 - .014)                           # (over the edge of the hip cloths, then straight down)
+        cuero.tubo([p, borde, fin], .0014, CADERA, m=5)
         for b in range(3):
             t = .35 + .2 * b
-            cuenta(hueso, tuple(np.array(p) * (1 - t) + np.array(fin) * t), .0040, i + b * 3, CADERA)
+            cuenta(hueso, tuple(np.array(borde) * (1 - t) + np.array(fin) * t), .0040, i + b * 3, CADERA)
         if i % 3 != 1:
             R = g.uniform(.014, .024)
             metal.disco((fin[0], fin[1], fin[2] - R), (g.uniform(-.3, .3), -1, 0), (0, 0, 1), R, .005, CADERA, uv=(.5, 1, .5, 1), n=24)
@@ -352,11 +353,11 @@ def falda(partes, C, hueso):
         M.rejilla(G, pierna(G, .85), uv=(caja[0], caja[1], 0, 1), dentro=.002)
     # over the hips, short pointed cloths one over the other, from the belt round to the sides
     g = np.random.default_rng(12)
-    for i, a in enumerate((-1.36, -1.20, -1.04, -.88, -.74, -.60, .42, .56, .70, .84, 1.00, 1.18, 1.36)):
+    for i, a in enumerate((-.92, -.80, -.68, -.56, -.44, .42, .54, .66, .78, .92)):
         l, an = .105 + .075 * ((i * 7) % 5) / 4, g.uniform(.070, .100)
 
         def en(z, sale, a=a):
-            r = min(.248 + sale, .190 / abs(math.sin(a)) + .5 * sale)
+            r = min(.248 + sale, .182 / abs(math.sin(a)) + .3 * sale)
             return (r * math.sin(a), -.005 - r * math.cos(a), z)
         x0 = .008 * (i % 2)
         G, _ = cinta([en(1.008, -.012), en(.975, .012 + x0), en(.94, .018 + x0), en(1.0 - l, .022 + x0)], [(0, an), (.35, an * 1.05), (1, .012)], (math.cos(a), math.sin(a), 0), 14, 9, (.003, 1.0, i))
@@ -425,9 +426,13 @@ def poncho(partes, C):
         tab = (np.pad(tab, ((1, 0), (0, 0)), mode="edge")[:-1] + 2 * tab + np.pad(tab, ((0, 1), (0, 0)), mode="edge")[1:]) / 4
         tab[:, 1:-1] = (tab[:, :-2] + 2 * tab[:, 1:-1] + tab[:, 2:]) / 4
     largo_ = np.zeros(nu)
+    cuello = .070 + (.062 + .050 * suave(math.pi + .3, math.pi - .3, th)) * suave(2.25, 1.45, f)      # (in front it leaves the neck and collarbones bare)
+    cuello = np.minimum(cuello, borde - .035)                              # (and never past the shoulder's edge)
+    for _ in range(6):
+        cuello = np.convolve(np.pad(cuello, 1, mode="edge"), [.25, .5, .25], "valid")
     for j, t in enumerate(th):
         q = np.linspace(.070, borde[j], 24)
-        q0 = .070 + (.062 + .050 * (t < math.pi)) * suave(2.25, 1.45, f[j])                         # (in front it leaves the neck and collarbones bare)
+        q0 = cuello[j]
         zc = np.interp(np.linspace(q0, borde[j], 24), q, tab[j]) + .016
         q = np.linspace(q0, borde[j], 24)
         zc = np.minimum(zc, zc[0] + .004)

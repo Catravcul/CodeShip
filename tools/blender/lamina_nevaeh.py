@@ -183,7 +183,7 @@ def vestir(body, eyes, P, C):
     partes.append(mechas.objeto(C, mat))                                  # (the gold of the hair, hidden with it)
     partes.append(oro.objeto(C, mat))
     M = Monton("pestanas")
-    pestanas(M, C, eyes, .0021, .013, .50, atras=.30)
+    pestanas(M, C, eyes, .0021, .013, .50, sobre=True)
     partes.append(M.objeto(C, material("pestanas", None, 0x0a0809, .6)))
 
     c, W = C.co, C.W

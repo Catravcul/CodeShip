@@ -36,8 +36,8 @@ function baseDe(cuerpo: THREE.SkinnedMesh): Base {
   return /female_realistic/i.test(String(cuerpo.userData.parte ?? cuerpo.name)) ? "mujer" : "hombre";
 }
 
-/** Only the head of a body: the triangles with a corner mostly on the Head joint (the neck overlaps the uniform's). */
-function soloCabeza(geo: THREE.BufferGeometry, huesos: readonly JointId[]): THREE.BufferGeometry {
+/** The triangles of a body whose highest corner weight on the Head joint passes `vale`. */
+function porCabeza(geo: THREE.BufferGeometry, huesos: readonly JointId[], vale: (peso: number) => boolean): THREE.BufferGeometry {
   const head = huesos.indexOf("Head");
   const si = geo.getAttribute("skinIndex");
   const sw = geo.getAttribute("skinWeight");
@@ -49,12 +49,18 @@ function soloCabeza(geo: THREE.BufferGeometry, huesos: readonly JointId[]): THRE
   const keep: number[] = [];
   for (let t = 0; t < n; t += 3) {
     const a = at(t), b = at(t + 1), c = at(t + 2);
-    if (w[a]! > 0.6 || w[b]! > 0.6 || w[c]! > 0.6) keep.push(a, b, c);
+    if (vale(Math.max(w[a]!, w[b]!, w[c]!))) keep.push(a, b, c);
   }
   const out = geo.clone();
   out.setIndex(keep);
   return out;
 }
+
+/** Only the head of a body: the triangles with a corner mostly on the Head joint (the neck overlaps the uniform's). */
+const soloCabeza = (geo: THREE.BufferGeometry, huesos: readonly JointId[]) => porCabeza(geo, huesos, (w) => w > 0.6);
+
+/** The uniform's skin up to the neck: its own jaw, wider than a slim face, would show through the person's. */
+const sinCabeza = (geo: THREE.BufferGeometry, huesos: readonly JointId[]) => porCabeza(geo, huesos, (w) => w <= 0.75);
 
 /**
  * The uniform `id` for the person whose model is `modelo`, skinned on these joints: a group to add to the figure.
@@ -69,7 +75,10 @@ export async function uniformeSobre(
   if (!cuerpo) return undefined;
   try {
     const partes = await cargarPartes(urlUniforme(id, baseDe(cuerpo)));
-    return montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined));
+    const grupo = montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined));
+    const piel = cuerpoDe(grupo);
+    if (piel) piel.geometry = sinCabeza(piel.geometry, (piel.userData as { huesos?: readonly JointId[] }).huesos ?? []);
+    return grupo;
   } catch {
     return undefined;
   }

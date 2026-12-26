@@ -633,6 +633,15 @@ export class StepShow {
     return bowl.setY(bowl.y + 0.04);
   }
 
+  /** Where the tool she works `at` with is: over it in the ring's galley; elsewhere toward her right hand, out of her sleeve. */
+  private grip(at: THREE.Vector3): THREE.Vector3 {
+    this.w.copy(at);
+    if (this.df!.kitchen) return this.w;
+    this.w.x += (this.hand.x - at.x) * 0.6;
+    this.w.z += (this.hand.z - at.z) * 0.6;
+    return this.w;
+  }
+
   /** In front of her at her hands (for a target's steps: what she holds or works in), height `y` clamped. */
   private atHands(out: THREE.Vector3, y: number): THREE.Vector3 {
     const f = this.df!;
@@ -879,7 +888,8 @@ export class StepShow {
         const at = vessel();
         pile(at, 3, 0.03, v.heat ? 1 : 0.5);
         const a = this.clock * 9;
-        const spoon = this.show(p.spoon, at.x + Math.cos(a) * 0.035, at.y + 0.09, at.z + Math.sin(a) * 0.035);
+        const g = this.grip(at);
+        const spoon = this.show(p.spoon, g.x + Math.cos(a) * 0.035, g.y + 0.09, g.z + Math.sin(a) * 0.035);
         spoon.rotation.z = 0.3;
         if (v.heat) this.emitAt(at.x, at.y + 0.04, at.z, "rise", 0xffffff);
         break;
@@ -945,7 +955,8 @@ export class StepShow {
         }
         const at = vessel();
         pile(at, 3, 0.02 + 0.02 * (1 - t), 2);
-        this.show(p.spoon, at.x, at.y + 0.08, at.z).rotation.z = 0.2 * Math.sin(this.clock * 12);
+        const g = this.grip(at);
+        this.show(p.spoon, g.x, g.y + 0.08, g.z).rotation.z = 0.2 * Math.sin(this.clock * 12);
         this.emitAt(at.x, at.y + 0.05, at.z, "burst", TINT[v.tint ?? "generico"] ?? 0xffffff);
         break;
       }
@@ -993,8 +1004,9 @@ export class StepShow {
         break;
       }
       case "lavar": {
-        // A low target's drinker is lifted and washed over her right hand, where her body does not hide it.
-        const at = v.place === "objetivo" ? (this.low(v) ? this.v.copy(this.hand).setY(this.hand.y + 0.12) : this.v.copy(s)) : vessel();
+        // At a target (a drinker, the aquarium's glass) it is washed over her right hand, where neither her body nor
+        // her poncho hides it.
+        const at = v.place === "objetivo" ? this.v.copy(this.hand).setY(this.hand.y + (this.low(v) ? 0.12 : 0.08)) : vessel();
         pile(at, 2, 0.025, 1);
         this.emitAt(at.x, at.y + 0.3, at.z, "fall", TINT.agua!);
         break;

@@ -15,6 +15,8 @@ export interface TerrestreState {
   /** Her feet, m, and the area she is in. */
   readonly at: { readonly x: number; readonly y: number; readonly z: number; readonly area: string };
   readonly yaw?: number;
+  /** The escenario `at` belongs to (levels/data/escenarios.ts). Missing: the retired glacier, whose places are not the pole's. */
+  readonly escenario?: string;
   /** Her needs (crew/domain/crew-member.ts `snapshot`). */
   readonly member?: unknown;
   /** The general settings, as stored (`codeship.ajustes`). */
@@ -56,6 +58,7 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (!num(s.day) || s.day < 0 || !num(s.hour) || s.hour < 0 || s.hour >= 24) return "sin día ni hora";
   const a = s.at;
   if (!isRecord(a) || !num(a.x) || !num(a.y) || !num(a.z) || typeof a.area !== "string") return "sin el sitio de Doménica";
+  if (s.escenario !== undefined && typeof s.escenario !== "string") return "escenario ilegible";
   if (s.member !== undefined && !isRecord(s.member)) return "necesidades ilegibles";
   if (s.settings !== undefined && !isRecord(s.settings)) return "ajustes ilegibles";
   if (s.iniciacion !== undefined && (!Array.isArray(s.iniciacion) || s.iniciacion.some((x) => typeof x !== "string"))) return "iniciación ilegible";

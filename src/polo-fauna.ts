@@ -54,6 +54,8 @@ interface Animal {
   /** The height it keeps (a ledge, its flight). */
   readonly alto?: number;
   p: { x: number; z: number };
+  /** What it does now. */
+  gesto?: GestoId;
 }
 
 export class FaunaPolo {
@@ -69,6 +71,13 @@ export class FaunaPolo {
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
   private t = 0;
+
+  /** Her bond with a kind (the friendly duels, polo-santuario.ts): with enough of it they let her be. */
+  vinculo: (especie: string) => number = () => 0;
+  /** Nobody warns or charges now (a duel, a challenge). */
+  quieto = false;
+  /** Those someone else draws now (the ones in a friendly duel). */
+  ocultos: ReadonlySet<string> = new Set();
 
   constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean; nidosGaviota: boolean } }) {
     this.root.name = "fauna-polo";
@@ -232,6 +241,12 @@ export class FaunaPolo {
     return out;
   }
 
+  /** One drawn now: where it is and what it does (the friendly duels). */
+  ahora(id: string): { x: number; y: number; z: number; yaw: number; largo: number; gesto: GestoId } | undefined {
+    const a = this.animales.find((q) => q.id === id);
+    return a && { x: a.p.x, y: a.f.root.position.y, z: a.p.z, yaw: a.f.root.rotation.y, largo: a.largo, gesto: a.gesto ?? "calma" };
+  }
+
   /** Where one of them is now (following it), drawn or not. */
   posDe(id: string): { x: number; y: number; z: number } | undefined {
     const a = this.animales.find((q) => q.id === id);
@@ -254,13 +269,19 @@ export class FaunaPolo {
     this.t += dt;
     this.tratosT += dt;
     const est = this.o.estacion();
+    if (this.quieto) {
+      this.tratos.calma();
+      this.ultimas = new Map();
+      this.aviso = undefined;
+      this.tratosT = 0;
+    }
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a, id) => {
         // Flying over its reach, it cannot touch her (nor threaten to): tratos-humano.ts alcanzaEnAltura.
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: a.medio === "aire" || a.medio === "acantilado", escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
-        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: this.vinculo(a.especie), hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
@@ -327,6 +348,8 @@ export class FaunaPolo {
       }
       if (!gestos.includes(gesto)) gesto = gestos.includes("andar") ? "andar" : gestos.includes("nadar") ? "nadar" : gestos[0]!;
       g.position.set(a.p.x, y, a.p.z);
+      a.gesto = gesto;
+      g.visible = !this.ocultos.has(a.id);
       a.f.animar(gesto, this.t);
     });
   }

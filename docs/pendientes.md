@@ -235,7 +235,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] P4. **Un punto por escenario y cada uno se carga solo** (21:07: «mostremos directamente los puntos… de cada
   escenario»; «cada escenario debe ser independiente»): la sabana, la planta y el fondo de la fosa ya no cargan antes su
   santuario ([santuario3-iniciacion.md §5.4](design/santuario3-iniciacion.md#54-el-mapa-del-mundo-berón-2026-12-16)).
-- [ ] P5. La sabana, la planta y el fondo cargados solos aún no guardan la partida (al salir, la ranura sigue como estaba);
+- [ ] P5. (El polo del dragón ya guarda, 2026-12-26: `src/polo-santuario.ts`.) La sabana, la planta y el fondo cargados solos aún no guardan la partida (al salir, la ranura sigue como estaba);
   sus «Tareas» dicen dónde están las del santuario.
 - [ ] P3b. El 4 y el 5 no tienen sitio en Cold Sanctuary: el 4 va bajo el 1 y el 5 en el núcleo (nuestro); el 6 y el Sol, sin escala.
 

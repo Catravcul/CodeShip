@@ -519,6 +519,44 @@ Avisos del revisor al fusionar la vuelta 27 de las salas (piden Blender):
   `construir` llama a las dos seguidas sobre la misma malla. Pasar los tramos de `cascara` a `holgar` (o guardarlos en
   `m`) o comprobar que todos quedan por debajo de `nv0`.
 
+## Salas, vuelta 28, y exterior, vuelta 34 (vigesimoprimera tanda; las vueltas se paran aquí el 26 de diciembre)
+
+Hecho, exportado y comprobado (exterior con `CHOQUES 0`; las once salas con paso de tres personas del 87 % al 96 % y
+todas las puertas con paso; `tsc`, `lint:arch` y las dos pruebas tocadas pasan; las 98 vistas de las salas y las
+siete del exterior están pintadas y en la galería):
+
+- Pilares de las salas: cada rama del arco acaba en el eje de su tronco y más fina que él, dentro de él (`bahia`,
+  `punta`). Acababa al lado del eje y tan gruesa como el tronco, y su extremo plano asomaba bajo la horquilla, sobre
+  todo en las salas bajas. Visto en el juego en la sala de distribución.
+- Exterior, raíces (`sab006.py`, `g_arbol`): las raíces grandes son un cuarto más gruesas y las menores un quinto,
+  como en la vista hero. El plano de pisar del suelo pierde 16 m² de unos 10 800 y no cierra ningún paso (comparado
+  celda a celda con el anterior, con una persona y con tres juntas). Pesa 2 KB más.
+- Los dos avisos del revisor sobre la vuelta 27. **Hecho**: un grupo fino que ya se corrió para una puerta no se
+  vuelve a correr para otra con las medidas viejas (`movidas`, avisa `YA CORRIDA` con `HOLGAR_VER`), y los tramos
+  de las puertas de acero viajan en la malla (`m.aceros`) en vez de en una lista del módulo, recortados a `nv0`. Los
+  once modelos de las salas salen idénticos byte a byte a los de antes de tocar esto.
+
+Falta:
+
+- Ver el exterior en el juego con las raíces nuevas (solo se ha comprobado en los renders y en el plano de pisar).
+
+Diferencias que siguen apuntadas para las vueltas siguientes:
+
+- Exterior: copas más ralas que en la lámina; cuencos bajo las terrazas donde la lámina dibuja tornapuntas; piedras
+  del arroyo y del borde delantero del estanque más pequeñas; menos enredaderas y glicinas colgando de las terrazas; la
+  membrana es un rombo más alto que el de la vista frontal; las raíces finas del suelo son menos y más cortas que en la
+  vista hero.
+- Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
+  pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
+  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas; en el invernadero faltan
+  las enredaderas que suben por el cristal; los tanques de la conservación son más gordos que los de la lámina.
+
+Para seguir desde otra sesión: rama nueva desde la última `sab-006-<letra>` (trayendo antes `integracion`), en el
+worktree `sabana-modelo-3d\CodeShip-sab006`; los renders de cada vuelta están en
+`sabana-modelo-3d\sab006-trabajo\renders` (`salas28`, `v35` los últimos) y la fuente de la galería en
+`sab006-trabajo\galeria` (se copian los `*-comparacion.jpg` a `galeria\img\<parte>-<vista>.jpg` y se reescribe la
+frase de `index.html`).
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

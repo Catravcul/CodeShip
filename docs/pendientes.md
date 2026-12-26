@@ -87,7 +87,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] SM7. Decidir si la sabana del Serengeti (`s1-segunda-area.ts`, sus datos y sus guardas) se retira del todo: ya no se abre desde el mapa del mundo.
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 - [x] SM9. Las salas de SAB-002 parpadeaban. No era el paso de 16 bits (son 0,3 mm por sala): eran los troncos cortados en astillas a ras del suelo. Desde 2026-12-26 se cortan limpios; medido con cinco vistas por sala, queda bajo 200 píxeles de 960 000 (`docs/edificios-arbol/sab002-revision.md`, punto 13).
-- [ ] SM10. SAB-006, siguiente vuelta: hojas de las copas en rosetas puntiagudas, raíces más entrelazadas, piedras de delante del estanque que se toquen; en las salas, repasar los alzados B, C y D, las plantas, el sofá del comedor y las patas de las marmitas ([sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 35 y salas 29).
+- [ ] SM10. SAB-006, siguiente vuelta: copas algo más claras, piedras de delante del estanque que se toquen; en las salas, el sofá del comedor y las patas de las marmitas ([sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 36 y salas 30).
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 

@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **SAB-006, salas (vuelta 29)**: el árbol del centro guarda el tamaño de su lámina en las once salas (deja más suelo libre), los pilares llevan un brote en vez de un arbusto, la conservación tiene tanques altos y finos y el invernadero, enredaderas en sus arcos (`docs/edificios-arbol/sab006-revision.md`).
 - **SAB-006, exterior (vuelta 35)**: el Comandante del Agua tiene su copa entera (ramas que se arquean, flores y gotas) bajo la cubierta, que sale unos 12 m con la manzana para abrirle hueco, como en los cortes y las laterales de la lámina; la manzana, el oro, los cuencos, las mesas redondas, las piedras del estanque y las raíces siguen más de cerca la vista principal (`docs/edificios-arbol/sab006-revision.md`).
 - **Retirado el polo sin dragón** (`polo`, Hinlopen): era el mismo estrecho sin edificios, humanos ni maestros; todo lo suyo está en el polo del dragón, que toma su sitio en el mapa.
 - **El polo del dragón, habitado y con su ley completa**: los 33 humanos hacen su jornada en los edificios-árbol y van de piso a piso en alfombra; la morsa, la insignia, vuela junto a la cabeza del dragón de hielo y se posa con él; hay un maestro por especie (10) en el hielo, la playa o la pedrera junto a los suyos, con su lección; el Wendigo, su jefe final, ya estaba. El dragón baja a su témpano por su círculo, sin cruzar la ventisca ni los edificios.

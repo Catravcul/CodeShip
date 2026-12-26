@@ -1,7 +1,11 @@
 /* The world map (start-screen.ts; Berón 2026-12-26, docs/design/referencias/menus/mapa-del-mundo.jpg), inside the menus'
    frame (marco.css): the globe over the floating realm, the elements under it, and the chosen place's card
    (ficha-santuario.ts): under the map on the phone, beside it on wide or low screens. */
-.nav-map.start-screen { z-index: 30; font-family: var(--mc-letra); font-size: 17px; line-height: 1.25; color: var(--mc-papel); background: linear-gradient(#07141bcc, #08283eb0 40%, #07141be0), url("/portada/fondo-simulacion.webp") center / cover, #07141b; background-image: linear-gradient(#07141bcc, #08283eb0 40%, #07141be0), image-set(url("/portada/fondo-simulacion.avif") type("image/avif"), url("/portada/fondo-simulacion.webp") type("image/webp")); }
+.nav-map.start-screen { z-index: 30; font-family: var(--mc-letra); font-size: 17px; line-height: 1.25; color: var(--mc-papel); background: linear-gradient(#07141bcc, #08283eb0 40%, #07141be0), url("/portada/fondo-simulacion.webp") center / cover, #07141b; }
+/* Apart, so the build does not drop the WebP of the browsers without it. */
+@supports (background-image: image-set(url("x.avif") type("image/avif"))) {
+  .nav-map.start-screen { background-image: linear-gradient(#07141bcc, #08283eb0 40%, #07141be0), image-set(url("/portada/fondo-simulacion.avif") type("image/avif"), url("/portada/fondo-simulacion.webp") type("image/webp")); }
+}
 .start-screen *, .start-screen *::before, .start-screen *::after { box-sizing: border-box; }
 .start-screen .nav-body { position: relative; flex-direction: column !important; }
 .start-screen .nav-canvas { flex: 1 1 auto; min-height: 0; }

@@ -28,6 +28,7 @@ def ss(a, b, v):
 def material(name, color=0xffffff, rough=0.85, metal=0.0, img=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m["tono"] = [float((color >> k) & 255) for k in (16, 8, 0)]
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*lin(color), 1)
     b.inputs["Roughness"].default_value = rough
@@ -413,7 +414,10 @@ def jacket(P):
     o = tubes(P.get("name", "chaqueta"), [torso] + [sleeve_rows(s, P["wrist"], P["sleeve"]) for s in (1, -1)], P.get("voxel", 0.006), 8,
               lambda k, v: v if k == 0 else swing(v, 1 if k == 1 else -1, OPEN))
     arm = lower_arms(o)
-    p, n = coords(o), normals(o)
+    p = coords(o)                                                    # the flank closes on the sleeve under the armpit
+    p[:, 0] += np.sign(p[:, 0]) * 0.011 * (1 - arm) * np.exp(-((p[:, 2] - 1.365) / 0.045) ** 2) * ss(0.13, 0.155, np.abs(p[:, 0]))
+    put(o, p)
+    n = normals(o)
     ax = np.abs(p[:, 0])
     band, cuff = P["hem"] + P["band"], P["wrist"] + 0.052
     f = P["folds"]
@@ -537,7 +541,7 @@ def shirt_collar(P, mat, cloth=None):
         o_ = np.array([s, c, 0.0])
         rise = P["rise"] * (1 - 0.62 * ss(0.5, 1.0, a))
         fall = P["fall"] * (1 + P.get("point", 0.55) * ss(0.72, 1.0, a))
-        out = 0.030 + 0.012 * ss(0.4, 0.9, a)
+        out = P.get("out", 0.030) + (0.042 - P.get("out", 0.030)) * ss(0.4, 0.9, a)
         pts = [base, base + o_ * 0.002 + (0, 0, rise * 0.6), base + o_ * 0.006 + (0, 0, rise * 0.96), base + o_ * 0.014 + (0, 0, rise * 1.05), base + o_ * 0.022 + (0, 0, rise * 0.92)]
         end = base + o_ * (0.022 + out) + np.array([sg * 0.020 * ss(0.75, 1, a), -0.012 * ss(0.7, 1, a), rise * 0.92 - fall])
         for k in range(1, prof - 4):
@@ -652,7 +656,7 @@ def shoe(P, sx, tones):
     fs = [(r * n + i, (r + 1) * n + i, (r + 1) * n + (i + 1) % n, r * n + (i + 1) % n) for r in range(m - 1) for i in range(n)]
     fs += [tuple(range(n)), tuple((m - 1) * n + i for i in range(n))[::-1]]
     last = mesh("horma", vs, fs, material("horma"))
-    shaft = tubes("cana", [[(0, 0.034, 0.03, 0.036, 0.050), (0, 0.030, 0.07, 0.037, 0.054), (0, 0.032, 0.10, 0.037, 0.050), (0, 0.036, top, 0.040, 0.051)]], 0.005, 0)
+    shaft = tubes("cana", [[(0, 0.034, 0.03, 0.036, 0.050), (0, 0.014, 0.07, 0.037, 0.070), (0, 0.022, 0.10, 0.037, 0.061), (0, 0.036, top, 0.040, 0.051)]], 0.005, 0)
     up = join([last, shaft])
     up.name = "zapato"
     apply_mod(up, "REMESH", mode="VOXEL", voxel_size=0.0042, use_smooth_shade=True)
@@ -675,7 +679,7 @@ def shoe(P, sx, tones):
             near = np.maximum(near, np.maximum(P["paint"](q + e) != i, P["paint"](q - e) != i))
         k = 1 + 0.05 * noise3(q, 160, 3) + 0.05 * noise3(q, 45, 4)
         return (cb * k5 + ca * (1 - k5)) * (k * (1 - 0.45 * near))[:, None]
-    painted(up, color, 512, 0.6, P.get("name", "zapato-lado") + ("I" if sx > 0 else "D"))
+    painted(up, color, 512, P.get("rough", 0.6), P.get("name", "zapato-lado") + ("I" if sx > 0 else "D"))
     parts = [up]
     # the cupsole: a straight wall with a bevel, a foxing line and the darker outsole
     L, N = sole_outline()
@@ -700,19 +704,20 @@ def shoe(P, sx, tones):
     bm.to_mesh(so.data)
     bm.free()
     apply_mod(so, "EDGE_SPLIT", split_angle=0.6)
+    parts.append(tread(L, N, P["outsole"]))
     parts.append(so)
     b = bvh_of([up])
     # tongue, laces and bow
     lm = P["lace"]
-    ly = np.linspace(-0.088, -0.022, P.get("rows", 6))
+    ly = np.linspace(-0.088, -0.010, P.get("rows", 7))
     top_z = lambda y, x=0.0: land(b, (x, y, 0.09), (0, -0.55, 1), 0.12, 0.3)[0]
     for k, y in enumerate(ly):
         w = 0.0165 + 0.004 * k / len(ly)
         a, c_ = top_z(y, -w), top_z(y, w)
-        for s_, (e0, e1) in enumerate(((a, top_z(min(y + 0.011, -0.012), w)), (c_, top_z(min(y + 0.011, -0.012), -w)))):
+        for s_, (e0, e1) in enumerate(((a, top_z(min(y + 0.012, 0.002), w)), (c_, top_z(min(y + 0.012, 0.002), -w)))):
             pts = [e0.lerp(e1, t) for t in np.linspace(0, 1, 5)]
             parts.append(ribbon("cordon", b, pts, (0, -0.55, 1), 0.0032, 0.0026 + 0.0014 * s_, lm, 0.006, 2))
-    knot = top_z(-0.016) + Vector((0, -0.004, 0.005))
+    knot = top_z(-0.002) + Vector((0, -0.004, 0.005))
     for s_ in (1, -1):
         loop = [knot, knot + Vector((s_ * 0.014, -0.010, 0.006)), knot + Vector((s_ * 0.027, -0.010, -0.004)), knot + Vector((s_ * 0.022, -0.012, -0.013)), knot + Vector((0, -0.002, -0.002))]
         parts.append(cord("lazo", loop, 0.0021, lm))
@@ -724,6 +729,25 @@ def shoe(P, sx, tones):
         if sx < 0:
             o.data.flip_normals()
     return join(parts)
+
+
+def tread(L, N, mat):
+    """The sole's drawing seen from below: irregular cells, a rim round them."""
+    q = L - N * 0.004
+    r = np.random.default_rng(7)
+    lo, hi = q.min(0), q.max(0)
+    x, y = np.meshgrid(np.linspace(lo[0], hi[0], 96), np.linspace(lo[1], hi[1], 256))
+    c = np.stack([r.uniform(lo[0], hi[0], 70), r.uniform(lo[1], hi[1], 70)], 1)
+    d = np.sort(np.hypot(x[..., None] - c[:, 0], y[..., None] - c[:, 1]), axis=-1)
+    line = (d[..., 1] - d[..., 0] < 0.0016)
+    base = np.array(mat["tono"])
+    im = np.where(line[..., None], base * 0.45, base * (0.92 + 0.10 * ((d[..., 0] * 900).astype(int) % 2))[..., None])
+    m = len(q)
+    vs = [(*p, -0.0006 + 0.010 * ss(-0.12, -0.195, p[1])) for p in q]
+    n = m // 2                                                       # quads across, from one side to the other
+    fs = [tuple(dict.fromkeys((i, m - i, (m - i + 1) % m, i - 1))) for i in range(1, n + 1)]
+    uv = [((p[0] - lo[0]) / (hi[0] - lo[0]), (p[1] - lo[1]) / (hi[1] - lo[1])) for p in q]
+    return mesh("dibujo", vs, [f for f in fs if len(f) > 2], material("dibujo", rough=0.9, img=image("dibujo", np.clip(im, 0, 255).astype(np.uint8)[::-1])), uv=uv)
 
 
 def cord(name, path, r, mat, sides=6, taper=False, step=0.005):
@@ -804,13 +828,16 @@ def flat_strap(name, path, w, h, mat, centre, bvhs=None):
     N = P - np.asarray(centre, float)
     N /= np.linalg.norm(N, axis=1)[:, None]
     if bvhs:
-        for i in range(len(P)):
-            q, _ = land(bvhs, P[i], N[i], 0.10, 0.20)
-            k = float((np.array(q) - P[i]) @ N[i]) + 0.003
-            if 0 < k < 0.09:
-                P[i] += N[i] * k
-        for _ in range(3):
-            P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+        t = np.linspace(0, 1, len(P))
+        clear = 0.003 + 0.011 * (1 - ss(0.35, 0.60, t))              # in front the arm swings under it: more room
+        for turn in range(2):
+            for i in range(len(P)):
+                q, _n = land(bvhs, P[i], N[i], 0.10, 0.20)
+                k = float((np.array(q) - P[i]) @ N[i]) + clear[i]
+                if 0 < k < (0.09 if t[i] < 0.6 or turn == 0 else 0):
+                    P[i] += N[i] * k
+            for _s in range(3):
+                P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
     T = np.gradient(P, axis=0)
     A = np.cross(T, N)
     A /= np.linalg.norm(A, axis=1)[:, None] + 1e-9
@@ -822,7 +849,7 @@ def flat_strap(name, path, w, h, mat, centre, bvhs=None):
 
 # ── Hair ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def lock(path, w, h, nrm, tip=4.5):
+def lock(path, w, h, nrm, tip=4.5, root=5.0):
     """One lock of hair: an arched strip that swells and ends in a point (the lower tip, the longer the point). Returns vertices and faces."""
     P = np.asarray(path, float)
     m = len(P)
@@ -833,7 +860,7 @@ def lock(path, w, h, nrm, tip=4.5):
     N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     A = np.cross(T, N)
     s = np.linspace(0, 1, m)
-    k = np.minimum(1, 0.06 + s * 5.0) * np.clip(1 - s ** tip, 0, 1) ** 0.9
+    k = np.minimum(1, 0.06 + s * root) * np.clip(1 - s ** tip, 0, 1) ** 0.9
     prof = [(-1, -0.15), (-0.45, 0.80), (0.45, 0.80), (1, -0.15)]
     vs = [P[i] + A[i] * w * a * k[i] + N[i] * h * b * (0.08 + 0.92 * k[i]) for i in range(m) for a, b in prof]
     q = len(prof)
@@ -853,12 +880,12 @@ def strands(color, seed=2, w=128, h=256):
     return image("mechon", np.clip(base * k[..., None], 0, 255).astype(np.uint8))
 
 
-def hair(name, locks, color, rough=0.62, seed=1, tip=4.5):
+def hair(name, locks, color, rough=0.62, seed=1, tip=4.5, root=5.0):
     """locks: (path, normals, half width, thickness), each a little lighter or darker than the next."""
     r = np.random.default_rng(seed)
     vs, fs, uv, sh = [], [], [], []
     for pth, nr, w, h in locks:
-        v, f = lock(pth, w, h, nr, tip)
+        v, f = lock(pth, w, h, nr, tip, root)
         k = len(vs)
         vs += v
         fs += [tuple(i + k for i in q) for q in f]

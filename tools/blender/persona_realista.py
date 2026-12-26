@@ -893,6 +893,11 @@ def paint_skin(body, eyes, P):
             over(line * (Y < -0.05), 0xa86a4c, P["crow"])
         bag = np.exp(-((Z - (ez - 0.0125 + 14 * (AX - ex) ** 2)) / 0.0024) ** 2) * soft(np.abs(AX - ex) - 0.013, 0.008) * front
         over(bag, 0x9a6250, 0.8 * P["crow"])
+    for mark, dx, dz_, rx, rz, alpha in P.get("shadows", []):     # soft painted shadows, beside a landmark, both sides
+        q_ = np.exp(-((AX - L[mark][0] - dx) / rx) ** 2 - ((Z - L[mark][2] - dz_) / rz) ** 2) * front
+        over(q_, skin * np.array([0.52, 0.42, 0.40], dtype=np.float32), alpha)
+    if P.get("mouthLine"):                                       # a closed mouth's line, up at its ends
+        over(soft(np.abs(dz) - 0.0006, 0.0010) * soft(AX - lw * 1.06, 0.004) * (Y < my + 0.020), 0x3a1a18, P["mouthLine"])
     if P.get("foreheadLines"):
         # an older forehead: three fine lines across it, a little arched
         for k_ in range(3):

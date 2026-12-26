@@ -12,6 +12,23 @@
     <meta name="theme-color" content="#02060a" />
     <link rel="apple-touch-icon" href="/icono-180.png" />
     <title>CastLove</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fuentes/crimson-pro-latin.woff2" />
+    <!-- La ilustración de la página de menús que se abre (src/ui/imagenes-menu.ts), sin esperar al código; un salto entre
+         escenarios (src/boot.ts) no abre ninguna. -->
+    <script>
+      (function () {
+        try {
+          if (["seguir", "zona-s3", "desde-sol", "escenario"].some(function (k) { return sessionStorage.getItem("codeship." + k); })) return;
+        } catch (e) {}
+        var m = matchMedia("(max-width: 899px)").matches;
+        var n = /[?&](morfologia|personas|edificios)\b/.test(location.search)
+          ? ["fondo-catalogos"]
+          : { "#santuarios": ["fondo-simulacion", "tierra-nasa"], "#historia": m ? ["fondo-historia", "retrato-domenica"] : ["historia"], "#guerras": ["guerras"] }[location.hash] || [m ? "mundo-movil" : "mundo"];
+        n.forEach(function (x) {
+          document.head.appendChild(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "portada/" + x + ".avif" }));
+        });
+      })();
+    </script>
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>

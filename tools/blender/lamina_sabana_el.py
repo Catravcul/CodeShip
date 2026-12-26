@@ -297,7 +297,7 @@ def el():
         lado = "Left" if s > 0 else "Right"
         for z, w, tn in ((1.236, .007, ORO[:2]), (1.222, .009, OSCURO), (1.208, .006, ORO[:2])):
             q = venda(br[s], z, z - .004 * s, r.uniform(0, 6), 1.04, w, tn, r, .005)
-            P.pon(q, P.piel(np.array(q[0]), 10))
+            P.pon(q, S_.solo(P, P.piel(np.array(q[0]), 10), f"Shoulder{lado}", f"Forearm{lado}"))
         for k in range(3):
             p, d = br[s].en(s * (1.0 + .5 * k), 1.212, .008)
             colgante(P, J, p, d, lambda V: P.fijo(**{f"Shoulder{lado}": 1}), r, .016, 1, .008, (P_CREMA, ROJIZO))

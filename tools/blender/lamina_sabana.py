@@ -637,11 +637,11 @@ def ella():
     collares(P, T, J, r)
     cadera_ella(P, T, J, r)
     for s in SX:
-        rayas(P, br[s], s, lambda k, u: (.55 + .95 * u, 1.335 - .020 * k + .052 * u - .012 * math.sin(u * 3)), (("ShoulderLeft" if s > 0 else "ShoulderRight"),))
+        rayas(P, br[s], s, lambda k, u: (.55 + .95 * u, 1.335 - .020 * k + .052 * u - .012 * math.sin(u * 3)), tuple(f"{h}{'Left' if s > 0 else 'Right'}" for h in ("Shoulder", "Scapula")) + ("Chest",))
         vendas_brazo(P, br[s], s, J, r, 1.075 if s > 0 else 1.090)
         for z, w, tn in ((1.262, .010, ROJIZO), (1.246, .009, ORO[:2]), (1.275, .007, PARDO)):
             q = venda(br[s], z, z - .010 * s, r.uniform(0, 6), 1.04, w, tn, r, .005)
-            P.pon(q, P.piel(np.array(q[0]), 10))
+            P.pon(q, solo(P, P.piel(np.array(q[0]), 10), *(("ShoulderLeft", "ForearmLeft") if s > 0 else ("ShoulderRight", "ForearmRight"))))
         for k in range(4):
             p, d = br[s].en(s * (1.0 + .4 * k), 1.245, .008)
             colgante(P, J, p, d, lambda V: P.fijo(**{f"Shoulder{'Left' if s > 0 else 'Right'}": 1}), r, .020, 1, .008)

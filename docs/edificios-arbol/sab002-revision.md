@@ -96,6 +96,13 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
   radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),
   y la del catálogo es la misma que la de la sabana (`PUERTA_PLANO_SAB002`).
 
+- **Corregido al fusionar la recepción** (sin Blender): `choques_muebles` aclaraba una pieza de más de 5 000 puntos y
+  la seguía aclarando en cada trozo, hasta dejar huecos de medio metro por donde un poste pasaba sin verse. Ahora parte
+  en trozos los puntos del otro y nunca la pieza (probado con numpy: un poste dentro de una pieza de 12 000 puntos sale).
+  Repetir `choques` en la próxima exportación. Paso en la recepción, medido sobre su plano: desde la llegada de la
+  rampa, un cuerpo de 2 m llega al pie de la espiral y a 22 de 24 sectores (como antes), y su centro queda a 1,2–2,2 m
+  de cada mueble (a 3,7 m del medio del mostrador, de radio 1,7).
+
 ## Reproducir
 
 ```sh

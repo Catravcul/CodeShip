@@ -1068,12 +1068,12 @@ def choques_muebles(mallas, holgura=0.12):
             return None
         lo, hi = A.min(0) - holgura, A.max(0) + holgura
         B = B[((B >= lo) & (B <= hi)).all(1)]
-        for k in range(0, len(B), 4000):
-            d = np.linalg.norm(A[:, None, :2] - B[None, k:k + 4000, :2], axis=2) if len(A) * min(4000, len(B) - k) < 2e7 else None
-            if d is None:  # too many: thin the piece out
-                A = A[:: max(2, len(A) * 4000 // 20_000_000)]
-                d = np.linalg.norm(A[:, None, :2] - B[None, k:k + 4000, :2], axis=2)
-            dz = np.abs(A[:, None, 2] - B[None, k:k + 4000, 2])
+        # The other's points in chunks small enough for the piece (never thinning the piece: thinned, a post through it
+        # fell between its points and the clash went unseen).
+        trozo = max(1, min(4000, int(2e7 // len(A))))
+        for k in range(0, len(B), trozo):
+            d = np.linalg.norm(A[:, None, :2] - B[None, k:k + trozo, :2], axis=2)
+            dz = np.abs(A[:, None, 2] - B[None, k:k + trozo, 2])
             malo = (d < holgura) & (dz < holgura)
             if malo.any():
                 i, j = np.argwhere(malo)[0]

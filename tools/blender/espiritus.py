@@ -1,0 +1,244 @@
+"""The spirits of the animals that go with the final bosses (Berón, 2026-12-26), sculpted whole from his sheets.
+
+    python3 tools/blender/espiritus.py public/modelos/espiritus [id,id]        # pip install bpy scikit-image scipy
+    python3 tools/blender/aligerar_glb.py <id>.glb <id>.glb                    # then, for the game
+
+One mesh per animal, about 1 from the crown to the chest, looking along -y (the game's +z), its shoulders near the origin.
+The game draws them as light (adapters/three/espiritus.ts), so the colours are not colours: red = how far along the body
+the point is, from the head (0) to the last of the tail (1), which is how much of it is manifested; green = the lines the
+sheet draws inside (wrinkles, patches, the mane's locks); blue = how near the middle of an eye.
+"""
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from scipy.spatial import cKDTree
+
+import esculpir as E
+import ropa_lamina as R
+from ropa_lamina import ss
+
+B, EL, ESP, U = E.barrido, E.elipsoide, E.espejo, E.une
+
+
+def pata(x, y, z, largo, r, pie, dobla=(0.0, 0.0), garra=0.0, avanza=0.0):
+    """A leg from (x, y, z) down `largo`: its elbow and its wrist bent by `dobla` along y, its foot of radius `pie`."""
+    a, b = dobla
+    f = y + avanza
+    s = [(x * .72, y, z + r * .3), (x, y + a * .6, z - largo * .22), (x * 1.02, (y + f) / 2 + a, z - largo * .50), (x, f + b, z - largo * .80), (x, f - .02, z - largo * .97)]
+    P = [B(s, [r * 1.25, r * 1.12, r * .72, r * .52, r * .55], [r * 1.7, r * 1.4, r * .80, r * .56, r * .6], (0, 1, 0)), EL((x, f - pie * .45, z - largo), (pie * .78, pie * 1.15, pie * .55))]
+    if garra:
+        for k in (-1, 0, 1):
+            P.append(EL((x + k * pie * .45, f - pie * 1.35, z - largo - pie * .06), (pie * .30, pie * .52, pie * .38)))
+    return U(r * .35, *P)
+
+
+def ojo(x, y, z, r):
+    return (np.array((x, y, z)), r)
+
+
+def elefante():
+    cab = U(.07, EL((0, -.42, .34), (.21, .23, .27)), EL((0, -.36, .52), (.18, .19, .15)), EL((0, -.52, .16), (.17, .16, .18)))
+    t = [(0, -.60, .28), (0, -.72, .08), (0, -.77, -.18), (0, -.76, -.44), (0, -.80, -.66), (0, -.94, -.76), (0, -1.08, -.68)]
+    trompa = B(t, [.135, .118, .098, .080, .064, .052, .044], None, (0, -1, 0), 110)
+    colmillo = ESP(B([(.115, -.60, .08), (.150, -.74, -.12), (.165, -.93, -.24), (.140, -1.13, -.20), (.110, -1.24, -.08)], [.044, .042, .036, .025, .006]))
+    # the ear: a great fan held open, folded forward over its top edge, its tip hanging
+    oreja = ESP(U(.05, EL((.46, -.24, .30), (.33, .030, .31), E.eje((0, .1, 1), (1, .3, 0))), EL((.44, -.24, .02), (.25, .030, .34), E.eje((0, 0, 1), (1, .3, 0))), EL((.36, -.27, -.27), (.11, .026, .20), E.eje((0, 0, 1), (1, .3, 0))),
+                    B([(.16, -.32, .56), (.42, -.30, .635), (.68, -.24, .50), (.77, -.18, .26)], [.040, .045, .040, .022], None, (0, 0, 1))))
+    cuerpo = U(.16, B([(0, -.30, .26), (0, .05, .20), (0, .60, .18), (0, 1.12, .22), (0, 1.42, .06)], [.22, .36, .44, .40, .20], [.27, .42, .47, .43, .26], (0, 0, 1)))
+    patas = [ESP(pata(.25, .10, -.02, .98, .125, .135, (.02, .0))), ESP(pata(.25, 1.20, -.02, .98, .135, .130, (-.05, .05)))]
+    cola = B([(0, 1.52, .16), (0, 1.62, -.10), (0, 1.60, -.46)], [.035, .022, .030])
+    a = U(.05, U(.09, cab, cuerpo, *patas, cola), trompa, colmillo, oreja)
+
+    def lineas(P):
+        C, s = E.curva(t, 200)
+        d, i = cKDTree(C).query(P)
+        l = np.linalg.norm(np.diff(C, axis=0), axis=1).sum() * i / 199
+        anillos = (.36 + .44 * np.cos(l * 2 * math.pi / .072)) * ss(.17, .12, d) * ss(.02, .10, l) * ss(.125, .07, np.abs(P[:, 0]))
+        ax = np.abs(P[:, 0])
+        venas = np.clip(-.12 + .84 * np.cos(np.arctan2(P[:, 2] - .44, ax - .16) * 13 + 2 * R.noise3(P, 4, 2)), 0, 1) * ss(.26, .36, ax) * (P[:, 1] < .02) * (P[:, 2] > -.55) * .85
+        return np.maximum(anillos, venas)
+    return a, [ojo(.185, -.545, .33, .034)], lineas, .92
+
+
+def jirafa():
+    n = [(0, .30, -1.15), (0, .16, -.82), (0, .04, -.40), (0, -.02, .02), (0, -.07, .34)]
+    cab = U(.04, EL((0, -.12, .44), (.105, .16, .115)), B([(0, -.18, .44), (0, -.34, .37), (0, -.50, .29), (0, -.60, .235)], [.098, .074, .058, .050], [.092, .070, .052, .040], (0, -.4, 1)),
+            B([(0, -.20, .36), (0, -.38, .28), (0, -.555, .200)], [.062, .044, .034], [.040, .030, .022], (0, -.4, 1)))
+    osi = ESP(U(.012, B([(.052, -.10, .53), (.064, -.075, .64), (.070, -.055, .735)], [.030, .021, .021]), EL((.071, -.054, .750), (.032, .032, .027))))
+    oreja = ESP(B([(.095, -.02, .49), (.170, .035, .56), (.245, .070, .610), (.285, .085, .620)], [.028, .060, .048, .006], [.018, .016, .012, .005], (0, -1, .4)))
+    cuello = B(n, [.22, .150, .112, .092, .082], [.26, .175, .135, .115, .105], (0, -1, .3))
+    cuerpo = B([(0, .16, -1.22), (0, .55, -1.24), (0, 1.00, -1.32), (0, 1.22, -1.46)], [.21, .26, .24, .14], [.27, .28, .25, .15], (0, 0, 1))
+    patas = [ESP(pata(.14, .28, -1.40, 1.42, .070, .065, (.0, .0))), ESP(pata(.14, 1.12, -1.44, 1.38, .075, .062, (-.06, .10)))]
+    cola = B([(0, 1.28, -1.36), (0, 1.40, -1.62), (0, 1.38, -1.98)], [.028, .016, .032])
+    crin = B([(0, .43, -.92), (0, .20, -.40), (0, .115, .02), (0, .05, .40)], [.012, .014, .014, .010], [.05, .05, .05, .03], (0, 1, .3))
+    nar = ESP(EL((.034, -.600, .268), (.010, .018, .010)))
+    a = E.resta(.008, U(.05, U(.09, cab, cuello, cuerpo, *patas, cola), osi, oreja, crin), nar)
+
+    def lineas(P):
+        r = np.random.default_rng(3)
+        S = np.stack([r.uniform(-.5, .5, 760), r.uniform(-.3, 1.5, 760), r.uniform(-2.2, .30, 760)], 1)
+        d, _ = cKDTree(S).query(P, 2)
+        return np.clip(1 - (d[:, 1] - d[:, 0]) / .030, 0, 1) * ss(.34, .22, P[:, 2])
+    return a, [ojo(.092, -.225, .465, .030)], lineas, .80
+
+
+def felino(cabeza, melena=0.0, largo=1.25, fuerte=1.0, abierta=0.0, salta=0.0):
+    """A cat: head of size `cabeza`, its mouth open by `abierta` radians, its paws thrown forward by `salta`."""
+    c, k = np.array((0, -.52, .40)), cabeza
+
+    def p(*q):
+        return tuple(c + k * np.array(q))
+    G = np.array([[1, 0, 0], [0, math.cos(abierta), -math.sin(abierta)], [0, math.sin(abierta), math.cos(abierta)]])
+    bis = np.array((0, -.02, -.12))
+
+    def m(*q):
+        """A point of the lower jaw, swung open round its hinge."""
+        return p(*(bis + G @ (np.array(q) - bis)))
+    craneo = U(.05 * k, EL(p(0, 0, .02), (.200 * k, .235 * k, .185 * k)), B([p(0, -.12, .02), p(0, -.27, -.01), p(0, -.385, -.045)], [.125 * k, .108 * k, .092 * k], [.105 * k, .085 * k, .070 * k], (0, 0, 1)),
+               ESP(EL(p(.054, -.365, -.080), (.058 * k, .064 * k, .050 * k))), ESP(EL(p(.135, -.10, -.02), (.075 * k, .11 * k, .09 * k))), ESP(B([p(.03, -.21, .115), p(.10, -.185, .120), p(.155, -.12, .085)], [.028 * k] * 3)),
+               EL(p(0, -.440, -.018), (.044 * k, .026 * k, .028 * k)))
+    quijada = U(.03 * k, B([m(.0, -.05, -.13), m(0, -.22, -.165), m(0, -.365, -.160)], [.110 * k, .080 * k, .056 * k], [.045 * k, .042 * k, .042 * k], (0, 0, 1)), EL(m(0, -.35, -.185), (.050 * k, .045 * k, .035 * k)))
+    oreja = ESP(U(.01, E.resta(.012 * k, EL(p(.150, .045, .195), (.075 * k, .040 * k, .080 * k), E.eje((.5, .1, 1))), EL(p(.158, .000, .200), (.050 * k, .036 * k, .056 * k), E.eje((.5, .1, 1))))))
+    P = [U(.05 * k, craneo, *([] if abierta else [quijada])), oreja]
+    if abierta:
+        P += [quijada, ESP(B([p(.050, -.395, -.105), p(.054, -.415, -.175), p(.052, -.402, -.235)], [.020 * k, .014 * k, .003 * k])), ESP(B([m(.040, -.375, -.135), m(.044, -.392, -.085), m(.042, -.385, -.045)], [.017 * k, .012 * k, .003 * k])),
+              B([m(0, -.10, -.115), m(0, -.24, -.115), m(0, -.33, -.100)], [.050 * k, .048 * k, .028 * k], [.016 * k] * 3, (0, 0, 1))]
+    f = fuerte
+    cuello = B([p(0, .06, -.02), (0, -.24, .22), (0, .02, .06)], [.165 * k, .165 * f, .21 * f], [.175 * k, .20 * f, .27 * f], (0, 0, 1))
+    cuerpo = B([(0, -.06, .04), (0, .25, .02), (0, largo * .62, .05), (0, largo, .05), (0, largo + .16, -.05)], [.19 * f, .215 * f, .165 * f, .175 * f, .08 * f], [.27 * f, .27 * f, .20 * f, .22 * f, .10 * f], (0, 0, 1))
+    if salta:
+        ant = [B([(.13 * s, .02, -.02), (.17 * s, -.12 - d, -.26), (.17 * s, -.40 - d, -.42 - d * .4), (.16 * s, -.62 - d, -.62 - d * .5)], [.095 * f, .080 * f, .055 * f, .050 * f]) for s, d in ((1, .08), (-1, -.10))]
+        ant += [U(.02, *(EL((.16 * s + q * .035, -.665 - d - .02 * (q == 0), -.655 - d * .5), (.026 * f, .056 * f, .032 * f)) for q in (-1, 0, 1))) for s, d in ((1, .08), (-1, -.10))]
+    else:
+        ant = [ESP(pata(.13 * f, .02, -.04, .80, .075 * f, .066 * f, (.05, .0), 1))]
+    pos = [ESP(pata(.13 * f, largo + .02, -.02, .80, .085 * f, .062 * f, (-.10, .13), 1))]
+    cola = B([(0, largo + .15, .02), (0, largo + .42, -.14), (0, largo + .68, -.34), (0, largo + .92, -.24)], [.034 * f, .028 * f, .025 * f, .036 * f])
+    L = []
+    if melena:
+        r = np.random.default_rng(5)
+        for i in range(190):                                         # locks from round the face, back and down over the chest
+            t, q = r.uniform(-math.pi, math.pi), r.random()
+            b = p(math.sin(t) * .19, -.02 + .34 * q, .02 + math.cos(t) * .20 - .10 * q)
+            d = np.array((math.sin(t) * .55, .55 - .35 * (1 - math.cos(t)) / 2, math.cos(t) * .42 - .75 * (1 - math.cos(t)) / 2 - .15)) * melena * r.uniform(.7, 1.25)
+            h = np.array(b)
+            L.append(B([h, h + d * .5 + (0, 0, .035), h + d * 1.0 + (0, 0, -.02)], [.060, .052, .008], [.034, .030, .006], (math.sin(t), 0, math.cos(t)), 16))
+    a = U(.035, U(.08, *P[:1], cuello, cuerpo, *ant, *pos, cola), *P[1:]) if not L else U(.018, U(.035, U(.08, P[0], cuello, cuerpo, *ant, *pos, cola), *P[1:]), *L)
+    return a, [ojo(*p(.094, -.232, .062), .034 * k)], c
+
+
+def leon():
+    a, o, c = felino(1.0, .46, 1.25, 1.05, .62, 1)
+
+    def lineas(P):
+        d = np.linalg.norm(P - c, axis=1)
+        return .8 * np.clip(-.2 + .98 * np.cos(np.arctan2(P[:, 0], P[:, 2] - .35) * 13 + 2 * R.noise3(P, 5, 4)), 0, 1) * ss(.24, .34, d) * ss(.80, .55, d)
+    return a, o, lineas, 1.0
+
+
+def guepardo():
+    a, o, c = felino(.74, 0, 1.15, .74)
+
+    def lineas(P):
+        r = np.random.default_rng(6)
+        S = np.stack([r.uniform(-.3, .3, 900), r.uniform(-.6, 1.5, 900), r.uniform(-.7, .5, 900)], 1)
+        d, _ = cKDTree(S).query(P)
+        lagrima = ss(.022, .0, np.abs(np.abs(P[:, 0]) - .052)) * (P[:, 1] < c[1] - .16) * (P[:, 2] < c[2] + .02) * (P[:, 2] > c[2] - .09)
+        return np.maximum(.66 * ss(.030, .008, d) * ss(-.42, -.25, P[:, 1]), lagrima)
+    return a, o, lineas, 1.15
+
+
+def rinoceronte():
+    cab = U(.06, B([(0, -.18, .16), (0, -.42, .10), (0, -.66, -.03), (0, -.86, -.17)], [.175, .150, .118, .112], [.21, .165, .125, .110], (0, -.5, 1)), ESP(EL((.115, -.44, .08), (.06, .10, .07))), EL((0, -.92, -.20), (.095, .075, .085)),
+            B([(0, -.46, -.02), (0, -.70, -.16), (0, -.87, -.27)], [.10, .080, .070], [.07, .05, .04], (0, -.5, 1)))
+    c1 = B([(0, -.86, -.08), (0, -.97, .04), (0, -1.05, .22), (0, -1.03, .42)], [.066, .056, .036, .005], [.082, .066, .040, .005], (0, -1, 0))
+    c2 = B([(0, -.68, .06), (0, -.74, .16), (0, -.77, .27), (0, -.745, .36)], [.052, .042, .026, .004], [.066, .052, .030, .004], (0, -1, 0))
+    oreja = ESP(E.resta(.012, B([(.115, -.20, .30), (.165, -.20, .42), (.185, -.19, .54), (.165, -.18, .62)], [.045, .080, .064, .006], [.034, .036, .026, .005], (.2, -1, 0)), B([(.155, -.245, .38), (.180, -.232, .47), (.175, -.215, .55)], [.034, .046, .018], [.030, .030, .015], (.2, -1, 0))))
+    cuerpo = B([(0, -.22, .10), (0, .10, .16), (0, .62, .02), (0, 1.12, .08), (0, 1.36, -.06)], [.20, .32, .39, .34, .17], [.25, .37, .38, .36, .20], (0, 0, 1))
+    patas = [ESP(pata(.21, .12, -.16, .66, .105, .115, (.02, .0), 1)), ESP(pata(.21, 1.14, -.14, .68, .115, .110, (-.05, .05), 1))]
+    cola = B([(0, 1.46, .02), (0, 1.54, -.18), (0, 1.52, -.38)], [.030, .018, .024])
+    nar = ESP(EL((.082, -.925, -.165), (.022, .030, .020)))
+    boca = ESP(B([(.10, -.74, -.205), (.105, -.88, -.250), (.05, -.985, -.262)], .008))
+    a = E.resta(.010, U(.035, U(.10, cab, cuerpo, *patas, cola), c1, c2, oreja), nar, boca)
+
+    def lineas(P):
+        pl = np.max([ss(.024, .0, np.abs(P[:, 1] - y - .10 * P[:, 2] - .02 * R.noise3(P, 6, 5))) for y in (-.16, -.02, .28, .92)], 0) * (P[:, 2] > -.45)
+        ar = ss(.026, .0, np.abs(np.hypot(P[:, 1] + .60, P[:, 2] - .085) - .072)) * (np.abs(P[:, 0]) > .08) * .8
+        return np.maximum(pl, ar)
+    return a, [ojo(.128, -.600, .085, .026)], lineas, .95
+
+
+def chacal():
+    c = np.array((0, -.46, .44))
+    p = lambda *q: tuple(c + np.array(q) * .92)
+    cab = U(.035, EL(p(0, 0, 0), (.145, .180, .140)), B([p(0, -.10, -.01), p(0, -.26, -.065), p(0, -.43, -.110)], [.095, .058, .040], [.085, .052, .034], (0, 0, 1)), B([p(0, -.06, -.09), p(0, -.24, -.125), p(0, -.39, -.150)], [.075, .042, .026], [.036, .026, .020], (0, 0, 1)),
+            ESP(EL(p(.095, -.03, -.045), (.055, .085, .065))), EL(p(0, -.462, -.098), (.028, .022, .022)))
+    oreja = ESP(E.resta(.010, B([p(.090, .05, .10), p(.125, .06, .24), p(.150, .06, .38), p(.150, .06, .50)], [.062, .078, .054, .005], [.036, .030, .020, .005], (.15, -1, 0)), B([p(.112, .022, .16), p(.132, .028, .27), p(.146, .034, .39)], [.040, .050, .018], [.028, .026, .014], (.15, -1, 0))))
+    cuello = B([p(0, .06, -.04), (0, -.24, .20), (0, -.04, .02)], [.105, .115, .135], [.125, .145, .19], (0, 0, 1))
+    cuerpo = B([(0, -.08, .0), (0, .22, -.02), (0, .68, .04), (0, .98, .02), (0, 1.08, -.05)], [.13, .15, .105, .115, .06], [.20, .20, .135, .15, .07], (0, 0, 1))
+    patas = [ESP(pata(.085, .02, -.06, .74, .048, .042, (.05, .0), 1)), ESP(pata(.09, .98, -.02, .78, .058, .040, (-.10, .14), 1))]
+    cola = B([(0, 1.08, .02), (0, 1.28, -.10), (0, 1.46, -.34), (0, 1.50, -.52)], [.030, .055, .058, .008])
+    r = np.random.default_rng(8)
+    L = []
+    for i in range(46):                                              # the ruff
+        t, q = r.uniform(-2.7, 2.7), r.random()
+        h = np.array((math.sin(t) * .115, -.40 + .28 * q, .36 - .22 * q + math.cos(t) * .125))
+        d = np.array((math.sin(t) * .05, .15, -.13 + .02 * math.cos(t))) * r.uniform(.7, 1.2)
+        L.append(B([h, h + d * .5 + (math.sin(t) * .018, 0, .012), h + d], [.024, .020, .003], [.014, .012, .003], (math.sin(t), 0, math.cos(t)), 14))
+    a = U(.012, U(.03, U(.07, cab, cuello, cuerpo, *patas, cola), oreja), *L)
+    return a, [ojo(*p(.076, -.140, .040), .026)], lambda P: .66 * np.clip(-.1 + 1.0 * np.cos(P[:, 1] * 30 + P[:, 2] * 24 + 3 * R.noise3(P, 5, 4)), 0, 1) * ss(-.34, -.18, P[:, 1]), 1.15
+
+
+ANIMALES = {"elefante": elefante, "jirafa": jirafa, "leon": leon, "rinoceronte": rinoceronte, "guepardo": guepardo, "chacal": chacal}
+
+
+def a_lo_largo(P, F, cabeza):
+    """How far each point is from the head over the surface, 0..1 (so that a paw thrown forward is not taken for the face)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    a = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    g = coo_matrix((np.linalg.norm(P[a[:, 0]] - P[a[:, 1]], axis=1), (a[:, 0], a[:, 1])), (len(P), len(P))).tocsr()
+    d = dijkstra(g, False, cKDTree(P).query(cabeza)[1])
+    d[~np.isfinite(d)] = np.nan
+    return d
+
+
+def hacer(nombre, salida, h=.0085, caras=14000):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    forma, ojos, lineas, escala = ANIMALES[nombre]()
+    m = R.material("luz", 0xffffff, .6)
+    R.see_shade(m)
+    o = E.malla(nombre, forma, h, lambda P, N, a: np.ones((len(P), 3)), m)
+    R.apply_mod(o, "DECIMATE", ratio=caras / len(o.data.polygons))
+    import bmesh
+    b = bmesh.new()                                                  # and no long edge over the flat parts: the lines are drawn by the points
+    b.from_mesh(o.data)
+    for _ in range(3):
+        bmesh.ops.subdivide_edges(b, edges=[e for e in b.edges if e.calc_length() > .040], cuts=1)
+        bmesh.ops.triangulate(b, faces=[q for q in b.faces if len(q.verts) > 3])
+    b.to_mesh(o.data)
+    b.free()
+    P, N = R.coords(o), R.normals(o)
+    F = np.array([q for p in o.data.polygons for q in ([p.vertices[0], p.vertices[i], p.vertices[i + 1]] for i in range(1, len(p.vertices) - 1))])
+    d = a_lo_largo(P, F, ojos[0][0])
+    d = np.where(np.isnan(d), np.nanmin(d) if np.isnan(d).all() else 0, d)
+    hueco = 1 - E.hueco(forma, P, N, .045)
+    ax = np.abs(P * (1, 0, 0)) + P * (0, 1, 1)
+    # the eye, an almond: how near its middle, as a slope the game cuts sharp into the light, its dark and its lid
+    luz = np.max([np.clip(1 - np.linalg.norm((ax - q) * (1, .72, 1.25), axis=1) / (r * 2.0), 0, 1) for q, r in ojos], 0)
+    g = np.clip(np.max([lineas(P), ss(.5, 1, hueco) * .75], 0) * (luz < .12), 0, 1)
+    R.shade(o, np.stack([np.clip(d / d.max(), 0, 1), g, luz], 1))
+    R.put(o, P * escala)
+    os.makedirs(salida, exist_ok=True)
+    bpy.ops.object.select_all(action="SELECT")
+    f = os.path.join(salida, nombre + ".glb")
+    bpy.ops.export_scene.gltf(filepath=f, export_format="GLB", export_vertex_color="ACTIVE", export_yup=True, export_materials="EXPORT")
+    print("ESPIRITU", nombre, len(P), "puntos", len(F), "caras", round(float(d.max()), 2), "m", os.path.getsize(f) // 1024, "KB")
+
+
+if __name__ == "__main__":
+    sal = sys.argv[1]
+    for n in (sys.argv[2].split(",") if len(sys.argv) > 2 else ANIMALES):
+        hacer(n, sal)

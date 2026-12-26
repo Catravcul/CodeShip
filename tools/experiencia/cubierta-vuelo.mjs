@@ -171,7 +171,8 @@ export async function cubiertaVuelo(j) {
   j.check("«Vista» cambia a la vista de lado del eje", (await p.evaluate(() => window.codeship.dockCamera.view)) === "lado");
   await capture(j, "5b-camara-lado", "Cámara de acople: vista de lado");
   await j.tap(".dock-cam .dc-view", "Vista: lado → eje");
-  const near = await p.waitForFunction(() => (window.codeship.nav.manualBerth?.alignment().axialM ?? 0) < 14, null, { timeout: 150000 }).then(() => true).catch(() => false);
+  // Braked in good time: at 0,30 m/s in fast camera (×10) the last 14 m pass in 5 s, less than four taps on a slow machine.
+  const near = await p.waitForFunction(() => (window.codeship.nav.manualBerth?.alignment().axialM ?? 0) < 40, null, { timeout: 150000 }).then(() => true).catch(() => false);
   if (near) for (let i = 0; i < 4; i++) await j.tap('.dock-cam [data-ax="closing"][data-n="-1"]', "−0,05 m/s");
   await capture(j, "6-camara-cerca", "Cámara de acople, cerca del puerto");
   const docked = await p.waitForFunction(() => !!window.codeship.mothership.dockedTo, null, { timeout: 120000 }).then(() => true).catch(() => false);
@@ -200,7 +201,8 @@ export async function cubiertaVuelo(j) {
   j.check("el reto se ve en el puesto de acople: ella ante la consola y su pantalla «Cámara de acople» en el punto 1", framed.framing && framed.screen?.stage === 0, JSON.stringify(framed));
   await capture(j, "8-reto-acople", "Reto del acople");
   await j.answer(() => window.codeship.bridge.dockChore?.current ?? null, true);
-  await p.waitForTimeout(4000);
+  // Once its screen shows it (a fixed 4 s was not enough on a slow machine).
+  await p.waitForFunction(() => (window.codeship.bridge.dockScreen?.stage ?? 0) >= 1 && window.codeship.bridge.steps.played > 0, null, { timeout: 20000 }).catch(() => {});
   const mid = await p.evaluate(() => ({ screen: window.codeship.bridge.dockScreen, act: window.codeship.bridge.steps.current?.action, played: window.codeship.bridge.steps.played }));
   j.check("cada paso se hace en la consola (manos en la pantalla) y la pantalla enseña la maniobra (alinear, al punto 2…)", (mid.screen?.stage ?? 0) >= 1 && mid.played > 0 && ["programar", "revisar"].includes(mid.act), JSON.stringify(mid));
   await capture(j, "8b-reto-pasos", "Reto del acople: el paso en la consola");

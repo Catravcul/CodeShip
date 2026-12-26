@@ -238,6 +238,7 @@ def melena():
     for i in range(190):                                               # behind, to the waist: no wider than her back
         th = r.uniform(116, 244)
         mecha(th + g(12), r.uniform(10, 84), th + g(10), r.uniform(.118, .176), r.uniform(1.04, 1.32), r.uniform(.016, .030), .0050, r.uniform(.010, .024), r.uniform(.014, .028), r.uniform(1.0, 2.2), 22, medio=.135)
+    ATRAS[:] = [np.concatenate([k[0] for k in K])]                     # where the mane behind is, for what gets tied into it
     for i in range(24):                                                # from over the ears, in front of the shoulders, down to the chest and the belly
         s = SX[i % 2]
         th = r.uniform(52, 80)
@@ -321,13 +322,24 @@ def corona(P, S, B, r):
                 B.pon(P, "huesito", a_ + (b_ - a_) * (.16 + .32 * j), b_ - a_, .030, wb, (s, 0, 0))   # small bones threaded on it
 
 
+ATRAS = []                                                             # the points of the mane's locks behind (`melena` fills it)
+
+
 def huesos_del_pelo(P, B, r):
-    """Small bones tied into the hair behind, from the nape to the waist (her sheet's back view)."""
+    """Small bones tied into the hair behind, from the nape to the waist (her sheet's back view): each lies on the
+    outside of the mane where it hangs, not at a fixed distance from her."""
+    c = np.array((0, -.020))
+    M = ATRAS[0]
+    q = M[:, :2] - c
+    ang, rad = np.arctan2(q[:, 0], q[:, 1]), np.linalg.norm(q, axis=1)   # 0 = straight behind
     for i in range(14):
-        t, z = math.radians(180 + r.uniform(-30, 30)), r.uniform(1.14, 1.50)
-        d = np.array((math.sin(t), -math.cos(t), 0))
+        a, z = math.radians(r.uniform(-30, 30)), r.uniform(1.14, 1.50)
+        cerca = (np.abs(ang - a) < .12) & (np.abs(M[:, 2] - z) < .03)
+        if not cerca.any():
+            continue
+        d = np.array((math.sin(a), math.cos(a), 0))
         w = P.fijo(Chest=1) if z < 1.42 else P.fijo(Head=.4, Neck=.6)
-        B.pon(P, "huesito", d * .166 + (0, -.020, z), (r.normal(0, .15), 0, -1), r.uniform(.030, .045), w, d)
+        B.pon(P, "huesito", d * (float(np.percentile(rad[cerca], 90)) + .008) + (c[0], c[1], z), (r.normal(0, .15), 0, -1), r.uniform(.030, .045), w, d)
 
 
 # ── What she wears ────────────────────────────────────────────────────────────────────────────

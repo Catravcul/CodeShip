@@ -395,7 +395,7 @@ def melena():
     K = []
     g = lambda a, s=1.0: float(r.normal(0, a) * s)
 
-    def mecha(th0, e0, th1, r1, z1, w, h, onda=.008, alto=.016, vuelta=1.6, n=20, frente=0.0):
+    def mecha(th0, e0, th1, r1, z1, w, h, onda=.008, alto=.016, vuelta=1.6, n=20, frente=0.0, rizo=1.0):
         """From the scalp at (th0, e0) over the widest part of the head, then free to (angle th1, radius r1, height z1)."""
         A = [S.at(th0, e0, .003)[0]]
         for k in (.35, .7):
@@ -412,18 +412,20 @@ def melena():
         q = q / (np.linalg.norm(q, axis=1)[:, None] + 1e-9) * (1 - frente) + np.array((0, -frente))      # `frente`: its face turned to the front
         T, L_, N = E.marcos(C, np.c_[q, .06 + 0 * q[:, 0]])
         f = r.uniform(0, 6.28)
-        # (wavy and unruly, as his sheet draws it: wider waves, more of them)
-        C = C + (L_ * np.sin(s * vuelta * 1.5 * 6.28 + f)[:, None] + N * .5 * np.sin(s * vuelta * 1.5 * 6.28 + f + 1.2)[:, None]) * (onda * 1.7 * s ** .7)[:, None]
+        # `rizo`: wavy and unruly, as his sheet draws the hair that hangs free (wider waves, more of them); the fringe
+        # and the crown keep the wave that lies close to the skin and the headpiece
+        v = vuelta * (1 + .5 * (rizo - 1) / .7) * 6.28
+        C = C + (L_ * rizo * np.sin(s * v + f)[:, None] + N * .5 * (1 if frente else rizo) * np.sin(s * v + f + 1.2)[:, None]) * (onda * s ** .7)[:, None]
         K.append((C, N, w, h))
     for i in range(150):                                               # behind and at the sides, to the shoulder blades
         th = r.uniform(74, 286)
         lado = abs(((th + 180) % 360) - 180)
         z1 = r.uniform(1.38, 1.52) if lado > 110 else r.uniform(1.34, 1.52)
-        mecha(th + g(14), r.uniform(14, 80), th + g(8), r.uniform(.112, .158), z1, r.uniform(.016, .028), .0050, r.uniform(.008, .018), r.uniform(.014, .026), r.uniform(.7, 1.3), 15)
+        mecha(th + g(14), r.uniform(14, 80), th + g(8), r.uniform(.112, .158), z1, r.uniform(.016, .028), .0050, r.uniform(.008, .018), r.uniform(.014, .026), r.uniform(.7, 1.3), 15, rizo=1.7)
     for i in range(56):                                                # in front of the ears, down to the chest, over the cheeks' edge
         s = SX[i % 2]
         th = r.uniform(46, 86)
-        mecha(s * (th - 16), r.uniform(34, 66), s * (th + g(5)), r.uniform(.100, .140), r.uniform(1.32, 1.54), r.uniform(.011, .020), .0042, r.uniform(.008, .016), r.uniform(.012, .020), r.uniform(.7, 1.3), 16, .8)
+        mecha(s * (th - 16), r.uniform(34, 66), s * (th + g(5)), r.uniform(.100, .140), r.uniform(1.32, 1.54), r.uniform(.011, .020), .0042, r.uniform(.008, .016), r.uniform(.012, .020), r.uniform(.7, 1.3), 16, .8, rizo=1.7)
     for i in range(30):                                                # the fringe, parted under the beak, over the brows' ends and the temples
         s = SX[i % 2]
         th = r.uniform(14, 52)
@@ -437,7 +439,7 @@ def melena():
         mecha(th, r.uniform(44, 88), t2, r.uniform(.110, .140), r.uniform(1.58, 1.71), r.uniform(.012, .020), .0044, r.uniform(.006, .012), r.uniform(.018, .030), r.uniform(.7, 1.2), 12)
     for i in range(44):                                                # loose ones that stand off the mass
         th = r.uniform(50, 310)
-        mecha(th + g(20), r.uniform(20, 85), th + g(14), r.uniform(.130, .185), r.uniform(1.40, 1.68), r.uniform(.0045, .0075), .0026, r.uniform(.010, .020), r.uniform(.022, .036), r.uniform(.8, 1.6), 18)
+        mecha(th + g(20), r.uniform(20, 85), th + g(14), r.uniform(.130, .185), r.uniform(1.40, 1.68), r.uniform(.0045, .0075), .0026, r.uniform(.010, .020), r.uniform(.022, .036), r.uniform(.8, 1.6), 18, rizo=1.7)
     base = R.scalp(lambda a: np.interp(abs(a), (0, 30, 50, 62, 80, 100, 180), (38, 36, 26, 4, -14, -20, -52)), R.material("pelo-raiz", 0x0d0c10, .9), .004)
     return [base, hair("pelo", K, 0x1c1b22, .55, 5, 3.6, 4.0)]
 

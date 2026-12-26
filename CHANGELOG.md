@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **Josedrilo y Lale, rehechos desde sus láminas**: cara, pelo, ropa y calzado nuevos (chaqueta de cuero gastado y botines de Josedrilo; chaqueta negra y crema, bolsa de tela y pantalón cargo de Lale). Lale pesa la mitad que antes. Se ven en `?personas` (`docs/design/catalogo-personajes.md`).
 - **Kushal, Nevaeh y Doménica, rehechos desde sus láminas**: ropa, pelo y calzado nuevos pieza a pieza (chaleco deshilachado y rotos de Kushal, moño con su aro y fajín de Nevaeh, poncho, falda rasgada, melena con trenzas y pinturas de Doménica). Se ven en `?personas` (`docs/design/catalogo-personajes.md`).
 - **Guerras, la cámara solo con su joystick** (reglas §5.7), el mismo de todos los niveles, y «+» y «−»: el pellizco y arrastrar el mapa ya no la mueven; con el dedo se elige gente y tocar el mapa sigue llevando allí.
 - **SAB-006, exterior (vuelta 39)**: por detrás, las copas ya no cuelgan y dejan ver las ramas y el tronco, como en la vista posterior. Terminado (`docs/edificios-arbol/sab006-revision.md`).

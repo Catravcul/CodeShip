@@ -74,3 +74,22 @@ describe("the map window's selection", () => {
     expect(sel.picked).toBeUndefined();
   });
 });
+
+describe("el foco compartido del mapa (Berón 2026-12-26: zoom automático al punto)", () => {
+  it("gira hasta poner cualquier punto en el centro del lienzo, a su altura que sea", async () => {
+    const { vistaHacia } = await import("./map-window-model");
+    for (const u of [{ x: 0.3, y: 0.5, z: -0.8 }, { x: -1.2, y: -0.4, z: 0.1 }, { x: 0, y: 1.9, z: 0.2 }]) {
+      const v = vistaHacia(u, { minElevation: -1.5 });
+      const p = orbitProjector(v, 50, 200, 100)(u);
+      expect(p.x).toBeCloseTo(200);
+      expect(p.y).toBeCloseTo(100);
+      expect(p.depth).toBeGreaterThan(0);
+    }
+  });
+
+  it("el giro corto nunca da más de media vuelta", async () => {
+    const { giroCorto } = await import("./map-window-model");
+    expect(giroCorto(3, -3)).toBeCloseTo(2 * Math.PI - 6);
+    expect(Math.abs(giroCorto(0.2, 6))).toBeLessThanOrEqual(Math.PI);
+  });
+});

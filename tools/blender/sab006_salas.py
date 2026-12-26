@@ -2314,23 +2314,66 @@ def puertas_de(sala):
     return p
 
 
+def racimos(m, tz, hueco=0.15):
+    """A group's furniture that stands apart: its bits (each a run of vertices) joined when their plans overlap or come
+    within `hueco` of each other. A table with its stools and chairs is one; two tables, two."""
+    cajas = []
+    for v0, v1 in tz:
+        if v1 > v0:
+            xs, ys = [m.v[i].x for i in range(v0, v1)], [m.v[i].y for i in range(v0, v1)]
+            cajas.append((min(xs) - hueco, min(ys) - hueco, max(xs) + hueco, max(ys) + hueco, v0, v1))
+    padre = list(range(len(cajas)))
+
+    def raiz(a):
+        while padre[a] != a:
+            padre[a] = padre[padre[a]]
+            a = padre[a]
+        return a
+
+    for a in range(len(cajas)):
+        for b in range(a):
+            if cajas[a][0] < cajas[b][2] and cajas[b][0] < cajas[a][2] and cajas[a][1] < cajas[b][3] and cajas[b][1] < cajas[a][3]:
+                padre[raiz(a)] = raiz(b)
+    juntos = {}
+    for a, c in enumerate(cajas):
+        juntos.setdefault(raiz(a), []).append((c[4], c[5]))
+    return list(juntos.values())
+
+
 def holgar(m, sala, nv0, K):
     """The furniture just built (the vertices from nv0 on; before them, the shell): what stands before a door goes, and
     with K the shell grows K times across while each group of furniture keeps its size and moves out: a row against the
     wall stays as near it, the rest K times as far from the middle."""
     trozos, ejes = _AG["trozos"], _AG["ejes"]
+    ver = os.environ.get("HOLGAR_VER")  # to check: which bits of furniture end larger than they were built
+    diag = lambda v0, v1: math.hypot(max(m.v[i].x for i in range(v0, v1)) - min(m.v[i].x for i in range(v0, v1)), max(m.v[i].y for i in range(v0, v1)) - min(m.v[i].y for i in range(v0, v1)))
+    antes = [diag(q[0], q[1]) if q[1] > q[0] else 0.0 for q in trozos] if ver else []
     if K != 1:
         grupos = {}
         for v0, v1, f0, f1, g, p in trozos:
             grupos.setdefault(g, []).append((v0, v1))
         for i in range(nv0):
             m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
+        rodea = lambda xs, ys: min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5
+        # A group laid all round the tree in one go (the dining hall's tables, a ring of beds): each thing of it that
+        # stands apart is moved on its own, or the whole ring would grow with the shell, its tables half as large again
+        # (the sixteenth batch's did). One thing that itself rings the tree (a round rail) does grow with the shell.
+        sueltos = []
         for g, tz in grupos.items():
+            idx = [i for v0, v1 in tz for i in range(v0, v1)]
+            if idx and rodea([m.v[i].x for i in idx], [m.v[i].y for i in idx]):
+                partes = racimos(m, tz)
+                if os.environ.get("HOLGAR_VER"):
+                    print("RODEA", sala, "grupo", g, "partes", len(partes), flush=True)
+                sueltos += [(None, p) for p in partes]
+            else:
+                sueltos.append((g, tz))
+        for g, tz in sueltos:
             idx = [i for v0, v1 in tz for i in range(v0, v1)]
             if not idx:
                 continue
             xs, ys = [m.v[i].x for i in idx], [m.v[i].y for i in idx]
-            if min(xs) < -0.5 and max(xs) > 0.5 and min(ys) < -0.5 and max(ys) > 0.5:  # it rings the middle: it grows with the shell
+            if rodea(xs, ys):  # one thing that rings the middle: it grows with the shell
                 for i in idx:
                     m.v[i] = Vector((m.v[i].x * K, m.v[i].y * K, m.v[i].z))
                 continue
@@ -2343,6 +2386,9 @@ def holgar(m, sala, nv0, K):
             dv = Vector((cx / d * paso, cy / d * paso, 0))
             for i in idx:
                 m.v[i] = m.v[i] + dv
+    if ver:
+        crecen = [(q[4], round(a, 2), round(diag(q[0], q[1]), 2)) for q, a in zip(trozos, antes) if a > 0.05 and diag(q[0], q[1]) > a * 1.02]
+        print("CRECEN", sala, len(crecen), "de", len(trozos), "grupos", sorted({c[0] for c in crecen}), crecen[:6], flush=True)
     # What stands before a door, where it now is (the sixteenth batch's first try looked before moving the furniture: the
     # cold room lost its evaporator, a bay away from a door).
     fuera = set()

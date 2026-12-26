@@ -51,7 +51,14 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - La membrana (vueltas 23 y 24) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; su
   contorno cae del pico a las puntas (a 33 m, junto al tallo de las hojas solares) sin hundirse entre ellos, y su piel es
   un nácar azulado, menos transparente. El borde bajo sube recto del pie a la punta, como en la principal; en la frontal
-  de la lámina hace una ese pegada a la manzana.
+  de la lámina hace una ese pegada a la manzana. Vuelta 33: ampliadas, las dos láminas lo dibujan recto de la punta al
+  costado bajo del marco, así que se queda recto (probado subiendo junto a la manzana: tapaba menos terraza pero la
+  membrana quedaba en visera plana). Sus puntas bajan 2,4 m (a 30,6) y la cresta sube 2,4 (a 40,4): en la principal la
+  cresta queda a 0,4 manzanas sobre las puntas (la lámina, 0,6) y las puntas a un cuarto de manzana sobre su borde
+  alto (la lámina, a ras). Más bajas no caben: rozan la cabeza en la terraza alta. Más adelantadas (probado, 6 m) la
+  piel pasa por delante del marco de la manzana y lo tapa.
+- El marco de la manzana (vuelta 33) es oro amarillo vivo (`ORO_MARCO`), como en las láminas; el resto del oro sigue
+  siendo la madera dorada, más cálida.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
   lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
   altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás. Los de los dos árboles
@@ -65,7 +72,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
   y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
   en la principal. Las piedras llevan el tono rosado de la lámina (vuelta 31, `roca_calida`); siguen talladas, y las de
-  la lámina son redondas.
+  la lámina son redondas. Desde la vuelta 33 las del estanque y sus saltos son cantos rodados (`canto`: una bola con
+  bultos suaves, más clara por arriba, con el musgo pintado en la misma piel; 320 caras de cerca y 80 de lejos: en el
+  juego, con 80 y el musgo en otro material, de cerca se veían talladas), la mitad más grandes (4,2 a 6,2 m),
+  y se tocan como en la principal; las del arroyo siguen talladas.
 - Las hojas solares (vuelta 31) llevan el borde en cinco lóbulos por lado, un nervio a cada muesca, el nervio central
   grueso y un tallo dorado recio que se abre como una trompeta donde empieza la hoja, como en la principal y la frontal.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
@@ -361,10 +371,39 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
   −0,5 a 0,5 m en x y en y). Un anillo de mesas y sillas o un mostrador hecho en un solo bloque alrededor del árbol crece
   1,3–1,45 veces en lugar de separarse, contra §2.15 («los muebles conservan su tamaño»). Arreglo: a los grupos que rodean
   el medio, mover cada pieza hacia fuera (como a los demás) en lugar de escalar sus vértices. Mirar el comedor (1,45).
+  **Hecho** (2026-12-26): un grupo que rodea el medio se parte en sus muebles sueltos (`racimos`: los trozos cuyas plantas
+  se tocan van juntos; una mesa con sus sillas es uno, dos mesas son dos) y cada uno se mueve por su cuenta sin cambiar
+  de tamaño. Solo crece con la cáscara lo que es una sola cosa alrededor del árbol. Medido con `HOLGAR_VER=1` (dice qué
+  trozos acaban más grandes de como se hicieron): en las once salas, ninguno salvo la barandilla de la jardinera del
+  árbol de procesamiento, que crece con su jardinera. En el comedor las mesas ya conservaban su tamaño (cada una es un
+  grupo propio); los modelos y los obstáculos no cambian.
 - Corregido al fusionar: en SAB-002 la luz de la puerta de cada sala en su terraza quedaba dentro de la sala (el punto del
   catálogo es el de llegada); ahora sale por la misma línea hasta la terraza, dentro del aro donde se ofrece «Entrar».
 - Corregido al fusionar: en las salas de varios niveles (`piso`, la Matriz), «Salir» y «Pasar» se ofrecían también en una
   galería encima de su punto; `pasoEn` mira ya la altura de su luz.
+
+## Exterior, vuelta 33 (decimoséptima tanda)
+
+Comparadas la principal y la frontal: el borde bajo y las puntas de la membrana, el marco de la manzana y las piedras del
+estanque (arriba, en «Aún difiere», lo que se cambió y lo que se probó y no). Comprobado al exportar: `CHOQUES 0`; el
+plano de pisar cambia en el suelo (las piedras, más grandes) y en el borde de las terrazas de los invernaderos B y C
+(la punta de la membrana cruza su barandilla 2,4 m más abajo: 133 y 75 celdas más de 6728, en el borde; el anillo se
+sigue andando por el otro lado). Peso: 6,42 MB el de lejos (antes 6,50) y 5,14 MB el de cerca (antes 5,11). Mirado en el juego (sabana nueva): la
+manzana con su marco amarillo y, junto al estanque, las piedras redondas con su musgo.
+
+Avisos del revisor al fusionarla (piden Blender; el plano del juego está comprobado: el anillo de B y C conserva su
+mayor trozo andable para un cuerpo de 2 m, 856 y 791 celdas, en los mismos sectores, y los rellanos de las escaleras
+no cambian):
+- `racimos` (sab006_salas.py) une los trozos por sus cajas en planta: si en un grupo hay una pieza que rodea el árbol
+  (barandilla, mostrador en anillo), su caja cubre el medio y arrastra a su racimo todo lo que hay dentro, que vuelve a
+  crecer con la cáscara. Hoy no pasa (`HOLGAR_VER=1`: solo la barandilla de la jardinera), pero se puede colar en otra
+  sala. Arreglo: apartar antes lo que rodea el medio, o juntar por la huella y no por la caja.
+- `canto` (sab006.py) lee `f.normal` después de mover los vértices llamando solo a `recalc_face_normals`; si no se
+  recalculan las normales, el tono claro de arriba y el musgo caen donde miraba la esfera sin deformar. Añadir
+  `bm.normal_update()` tras el bucle de vértices y mirar de cerca una piedra aplastada por debajo.
+- Las piedras del estanque, ahora de 4,2–6,2 m, solo dejan libre 0,12 rad alrededor de cada salto: en el eje corto
+  (ry 12) eso es 1,5 m y una piedra vecina puede tapar la cascada y media poza. Hacer el hueco según la piedra
+  (`cerca(a, b) < (s / 2 + 2) / (rx * 1.08)`) y mirar los seis saltos.
 
 ## Órdenes
 

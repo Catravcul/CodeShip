@@ -47,23 +47,21 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    rampas propias de la escuela (`espiral`, `ronda`, `paseo`…) tienen pasos con la cabeza justa bajo su terraza que la
    escuela de Lengai también tiene; no se tocan aquí.
 
+7. **Química y física abiertas.** Como en el concepto, son pabellones abiertos: la carpa sobre postes finos y arcos
+   apuntados, con una baranda baja de oro y bronce entre los postes en lugar del cristal (la escuela, por las láminas
+   09 y 12, los acristala). `SAB002_LABS_CERRADOS=1` vuelve al cristal. En el observatorio, las dos consolas junto a la
+   pared sur salen y el atril se aparta, para que haya 2 m de paso hasta cada pieza.
+8. **Avisos del revisor, resueltos.** El mini Comandante va a 11 m del eje (a −100°), fuera del alcance de la espiral
+   con sus ramas, y su hueco con barandilla queda a su lado (de −90° a −80°), con el manantial debajo. `choques` mira
+   ahora cada camino del edificio junto al Comandante, por debajo de su copa y una cabeza por encima, así que la
+   espiral cuenta, y también en `exportar`. El pie de la rampa se alarga solo 1,5 m por la curva y arranca a 11,1 m del
+   tronco izquierdo, fuera de su campana de raíces (lo vigila `edificios.test.ts`).
+
 ## Pendiente
 
-- Química y física abiertas, como en el concepto (por ahora siguen con sus fachadas de vidrio).
-
-- Hecho al fusionar (sin Blender): el patio va a 10 m del pie de la rampa con 5 m de radio, fuera de la campana de raíces
-  del árbol izquierdo (lo vigila `edificios.test.ts`), y la puerta del catálogo es la misma que la de la sabana
-  (`PUERTA_PLANO_SAB002`).
-
-- **Avisos del revisor (fusión de las salas con actividades).**
-  - `sab002.py choques` no ve el choque para el que se hizo: mira de 5,8 a 7 m sobre la recepción y `exportar` solo
-    comprueba la senda `entrada`, no `espiral`, que pasa a 2,7–2,9 m. El mini Comandante (radio 9,6 m, ramas hasta 2,2 m)
-    llega a 7,4 m del centro, y la espiral va de 5,2 a 8,2 m hacia −100°: si sus ramas cruzan el borde de la rampa, la
-    guarda da 0. Mirar desde la rampa (unos 2,7 m) hasta la cabeza (unos 4,9 m), sin contar la malla del propio Comandante,
-    o añadir `espiral` a las sendas que se comprueban junto a `MINI`.
-  - El pie nuevo de la rampa (`entrada` pts[0] = (−17,46, 0,03), alargada por la tangente `_ini - _tan * 3.0`) queda a
-    9,76 m del tronco izquierdo (−23, −8), dentro de su campana de raíces de 10,5 m. En el plano se anda (no la bloquea),
-    pero puede arrancar entre raíces o piedras: acortar o girar ese tramo y vigilarlo con una prueba como la del patio.
+- Nada abierto de las vueltas anteriores. El patio va a 12 m del pie de la rampa, girado 40° al norte, con 5 m de
+  radio, y la puerta a 13,5 m. Los dos quedan fuera de las raíces del árbol izquierdo (lo vigila `edificios.test.ts`),
+  y la del catálogo es la misma que la de la sabana (`PUERTA_PLANO_SAB002`).
 
 ## Reproducir
 

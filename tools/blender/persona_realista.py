@@ -1106,7 +1106,7 @@ def paint_skin(body, eyes, P):
         tuft = P.get("moustTuft", 0.45) * np.exp(-(X / 0.006) ** 2 - ((Z - (mz - 0.0165)) / 0.003) ** 2) * front
         over((m_ + tuft) * (0.5 + 0.5 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x3a261e), P["moustache"])
     if P.get("nostril"):                                         # dark inside, whatever light reaches them
-        q_ = ((AX - 0.0088) / 0.0056) ** 2 + ((Y + 0.1465) / 0.0068) ** 2 + ((Z - 1.6118) / 0.0046) ** 2
+        q_ = ((AX - 0.0088) / 0.0056) ** 2 + ((Y + 0.1465) / 0.0068) ** 2 + ((Z - P.get("nostrilZ", 1.6118)) / 0.0046) ** 2
         over(soft(q_ - 1.0, 0.9) * firme, 0x2c1511, P["nostril"])
     if P.get("raiz"):                                            # the hair's roots, where its own script says
         over(P["raiz"](X, Y, Z) * firme, P["rootColor"], 0.85)

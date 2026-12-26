@@ -63,7 +63,7 @@ def manzano_tex():
     Y, X = np.mgrid[0:n, 0:n]
     X, Y = X / n * 2 - 1, 1 - Y / n * 2
     rng = np.random.default_rng(77)
-    col, alfa = np.zeros((n, n, 3)) + c255(30, 62, 16), np.zeros((n, n))
+    col, alfa = np.zeros((n, n, 3)) + c255(46, 86, 20), np.zeros((n, n))
     for cuantas, l0, l1, ancho, k in ((11, 0.86, 0.99, 0.15, 0.1), (10, 0.76, 0.92, 0.145, 0.45), (8, 0.55, 0.72, 0.135, 0.75), (5, 0.3, 0.45, 0.11, 1.0)):
         a0 = rng.random() * TAU
         for i in range(cuantas):
@@ -73,7 +73,7 @@ def manzano_tex():
             t = np.clip(u / largo, 0, 1)
             medio = ancho * np.sin(np.pi * t ** 0.8) ** 0.85
             dentro_ = (u > 0) & (u < largo) & (np.abs(w) < medio)
-            hoja = lerp(c255(40, 98, 20), c255(182, 218, 50), np.full((n, n), k * rng.uniform(0.75, 1.0))) * (0.62 + 0.5 * t)[..., None]
+            hoja = lerp(c255(68, 132, 26), c255(208, 234, 64), np.full((n, n), k * rng.uniform(0.75, 1.0))) * (0.62 + 0.5 * t)[..., None]
             hoja = np.where((np.abs(w) < 0.011)[..., None], hoja * 1.25 + 0.05, hoja)
             hoja = hoja * (1 - 0.45 * np.clip(np.abs(w) / (medio + 1e-6), 0, 1) ** 4)[..., None]
             col, alfa = np.where(dentro_[..., None], hoja, col), np.where(dentro_, 1.0, alfa)
@@ -1171,25 +1171,25 @@ def g_agua(m):
     m.add(vs, [(2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)) for i in range(n)], MUSGO, (0.8, 0.9, 0.6), fija=True, nivel=(0, 1, 2))
     presas = (-2.6, -1.85, -1.33, -0.7)  # the small weirs that spill over it, each in a gap of its stones
     # The great stones of its rim (the hero view: big, and touching). They fill what each two weirs leave between them, the
-    # last one beside a weir clear of its fall by 2 m from its middle, lumps and all (a stone's lumps stretch it to 1.35).
+    # last one beside a weir clear of its fall by 1.45 m from its middle, lumps and all (a stone's lumps stretch it to 1.35).
     piedras, bordes = [], sorted(presas) + [min(presas) + TAU]
     for a0, a1 in zip(bordes, bordes[1:]):
         fino = [a0 + (a1 - a0) * j / 400 for j in range(401)]
         largo = [0.0]
         for u, v in zip(fino, fino[1:]):
             largo.append(largo[-1] + (E(u, 1.08) - E(v, 1.08)).length)
-        libre = largo[-1] - 4.0
+        libre = largo[-1] - 2.9
         s = min(5.4, libre / 1.35)
-        n_ = 1 + max(0, math.ceil((libre - 1.35 * s) / (s * 0.86)))
+        n_ = 1 + max(0, math.ceil((libre - 1.35 * s) / (s * 0.76)))
         for j in range(n_):
-            d = 2.0 + (0.675 * s + (libre - 1.35 * s) * j / (n_ - 1) if n_ > 1 else libre / 2)
+            d = 1.45 + (0.675 * s + (libre - 1.35 * s) * j / (n_ - 1) if n_ > 1 else libre / 2)
             q_ = m.rng.uniform(0.86, 1.0)
             piedras.append((fino[min(range(401), key=lambda i_: abs(largo[i_] - d))], s * q_, m.rng.uniform(2.3, 3.0) * min(1, s / 4.5)))
     for i, (a, s, alto_) in enumerate(piedras):
         nivelar(m, (0,), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 3)
         nivelar(m, (1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 2)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
-        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
+        lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.05
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)
         m.add([p0 - lado, p0 + lado, p1 + lado, p1 - lado, p2 - lado * 1.15, p2 + lado * 1.15, p3 + lado * 1.3, p3 - lado * 1.3], [(0, 1, 2, 3), (3, 2, 5, 4), (4, 5, 6, 7)], SAVIA, (0.8, 0.95, 1.0), fija=True, nivel=(0, 1, 2))
         for s_ in (-0.6, -0.15, 0.3, 0.7):  # its threads of foam

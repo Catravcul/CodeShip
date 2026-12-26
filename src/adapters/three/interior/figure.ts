@@ -8,9 +8,9 @@ import { MotionPlayer, type ExerciseMotionData } from "@modules/body/domain/exer
 import { contactHeights } from "@modules/body/domain/body-solver";
 import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
-import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
+import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
-import { modeloDePersona, modeloSobre } from "../persona-modelo";
+import { articulacionesDe, modeloDePersona, modeloSobre, ponerHombros, type PersonaModelada } from "../persona-modelo";
 import { uniformeSobre, vestirModelo } from "../uniforme-modelo";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
@@ -329,6 +329,9 @@ export class CubeFigure {
   }
   /** The person's Blender model (persona-modelo.ts), skinned on this figure's joints, once it has loaded. */
   private modelo?: THREE.Object3D;
+  private modeloDe?: PersonaModelada;
+  /** The skeleton the asanas and the exercises are solved on: the figure's, or with the shoulders of the model on show. */
+  private readonly esqueleto: { joints: readonly JointSpec[] } = { joints: CUBE_FIGURE.joints };
   private cargaModelo = 0;
 
   /**
@@ -343,6 +346,7 @@ export class CubeFigure {
       if (!m || token !== this.cargaModelo) return;
       this.root.add(m);
       this.modelo = m;
+      this.modeloDe = id;
       this.uniformes.clear();
       this.verModelo();
       this.vestirUniforme();
@@ -397,6 +401,10 @@ export class CubeFigure {
     // the model shows out of work, or at work in its modelled uniform; work clothes otherwise go on the sculpted figure
     const usar = !!this.modelo && (!this.wornKey || !!this.uniformeVisto);
     if (this.modelo) this.modelo.visible = usar;
+    // (their own shoulders; the sculpted figure is made on the figure's)
+    const quien = usar ? this.modeloDe : undefined;
+    ponerHombros((this.jointMap ??= this.joints()), quien);
+    this.esqueleto.joints = articulacionesDe(quien);
     const garment = new Set(this.garments);
     for (const o of this.drawn) o.visible = !usar && !(this.wornKey && garment.has(o));
     for (const o of this.worn) o.visible = !usar;
@@ -507,7 +515,7 @@ export class CubeFigure {
    * feet, resting on the floor, breathing. `transitionS` is how long the move takes.
    */
   asana(a: AsanaData, transitionS = 3): void {
-    if (!this.player) this.player = new AsanaPlayer(CUBE_FIGURE, { transitionS });
+    if (!this.player) this.player = new AsanaPlayer(this.esqueleto, { transitionS });
     if (!this.asanaMode) this.player.startFrom(this.readPose());
     this.mover = undefined;
     this.asanaMode = true;
@@ -522,7 +530,7 @@ export class CubeFigure {
     if (this.mover?.motion === m) return;
     const from = this.readPose();
     this.leaveAsana();
-    this.mover = new MotionPlayer(CUBE_FIGURE, m, from);
+    this.mover = new MotionPlayer(this.esqueleto, m, from);
   }
 
   /** The exercise being played and where in its cycle (the machine's moving parts follow it). */
@@ -547,7 +555,7 @@ export class CubeFigure {
 
   /** How high hands (palms) and soles are over the floor she stands on, in metres (asanas only). */
   contacts(): Record<ReachEnd, number> | undefined {
-    return this.asanaMode && this.player ? contactHeights(CUBE_FIGURE, this.player.body.world) : undefined;
+    return this.asanaMode && this.player ? contactHeights(this.esqueleto, this.player.body.world) : undefined;
   }
 
   /** The wrist of hand 0 (left) or 1 (right): what she holds hangs from it. */

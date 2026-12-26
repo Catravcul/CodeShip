@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **El Wendigo en forma humana, vuelta 8**: las botas suben hasta debajo de la rodilla y la puntera del calzado es negra, como en su lámina.
 - **Los Wendigos liberados, otra vuelta**: él es más negro que hueso (hueso gris, placas y manos casi negras, garras gruesas y curvas), más fino de miembros, y su cola baja detrás de las patas y riza la punta junto al suelo; ella abre las astas más del doble que sus hombros y su cráneo es más oscuro, con grietas.
 - **Otra vuelta de los Wendigos contra sus láminas**: él, en forma humana, lleva el pelo en ondas y revuelto; ella, por detrás, la melena hasta la cintura con huesecillos atados y la falda recta; liberada, su cráneo mira con cuencas grandes y rasgadas y las espinillas llevan harapos y espinas.
 - **La Wendigo en el Polo se planta como en su lámina** (los pies separados; liberada, las garras lejos del cuerpo) y, en su forma humana, lleva ramitas oscuras enredadas en el pelo donde salen las astas y huesecillos en las sartas junto a la cara.

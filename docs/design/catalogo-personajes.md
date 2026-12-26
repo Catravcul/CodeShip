@@ -659,7 +659,7 @@ está en el repo.
   (las botas de la vuelta 2). `marcos` elige otro lado cuando la normal es paralela a la tangente.
 - **Lección:** la superficie de `marching_cubes` salía con las normales hacia dentro (todo negro): va con
   `gradient_direction="ascent"` y las caras invertidas.
-- **Peso:** 269.000 triángulos y 7 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
+- **Peso:** 271.000 triángulos y 7,1 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
   `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
 - **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
   mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
@@ -667,7 +667,9 @@ está en el repo.
   sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
 - **Vuelta 7:** la melena en ondas (`melena`: más vueltas y más onda por mechón) con 44 mechones sueltos que se
   salen de la masa, y la suela del calzado oscura.
-- **Pendiente de las vueltas:** sombra de ojos, la puntera del calzado aún clara, placas de la cadera más
+- **Vuelta 8:** el cuero de las botas sube hasta debajo de la rodilla (antes, a media pantorrilla), con la hebilla y
+  las cadenas arriba y un par de colmillos más en la caña; la puntera del calzado es negra, clara solo en su borde.
+- **Pendiente de las vueltas:** sombra de ojos, placas de la cadera más
   grandes; la falda aún cuelga solo de la cadera (las piernas la atraviesan al andar). Sus espíritus y su forma liberada
   ya están ([jefes-finales.md](jefes-finales.md)); en las guerras el héroe sigue midiendo 3 m (`macrocosmos/data/ejercito.ts`),
   por resolver.

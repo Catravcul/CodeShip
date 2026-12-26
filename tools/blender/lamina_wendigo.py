@@ -758,7 +758,7 @@ def botas(P, body, r):
         lado2 = (np.abs((z - .070) + .75 * (y + .010)) < .0050) & (y > -.060) & (y < .055) & (x > .022)
         talon = (y > .064) & (z > .045) & (z < .098)
         ojal = (np.abs(x - .026) < .0045) & (y > -.105) & (y < -.012) & (z > .055)
-        return (punta | lado | lado2 | talon | ojal).astype(int)
+        return ((punta & (z < .040)) | lado | lado2 | talon | ojal).astype(int)   # (the toe: pale only its rim, as his sheet)
     Z = dict(top=.150, soleH=.032, paint=pinta, rough=.45, name="zapatilla", sole=R.material("suela", 0x4b443e, .7), outsole=R.material("piso", 0x1b1a1f, .85), lace=R.material("cordones", 0xc9b9a4, .85))
     bv = R.bvh_of([body])[0]
     from mathutils import Vector
@@ -776,29 +776,30 @@ def botas(P, body, r):
                     break
                 c = np.array((*((q.min(0) + q.max(0)) / 2)[:2], z))
             return c, (np.ptp(q[:, 0]) / 2, np.ptp(q[:, 1]) / 2) if len(q) >= 8 else (.045, .05)
-        zs = np.array((.120, .160, .205, .260, .315, .352))
+        zs = np.array((.120, .160, .205, .260, .315, .370, .418))             # (up to under the knee, as his sheet)
         M = [mide(z) for z in zs]
         c = np.array([m[0] for m in M])
         rr = np.array([max(m[1]) for m in M]) + .007
         cana = E.barrido(c, rr * .97, rr * 1.03, (0, 1, 0), 60, tapa=.004)
         en = lambda z: (np.array([np.interp(z, zs, c[:, k]) for k in range(3)]), float(np.interp(z, zs, rr)))
         aros = []
-        for z, g in ((.330, .006), (.300, .006), (.235, .0035), (.200, .0075), (.150, .007), (.128, .008)):
+        for z, g in ((.396, .006), (.364, .006), (.300, .0035), (.235, .0035), (.200, .0075), (.150, .007), (.128, .008)):
             q, g_ = en(z)
             aros.append(E.barrido([q - (0, 0, .011), q, q + (0, 0, .011)], [g_ + g - .003, g_ + g, g_ + g - .003], tapa=.003))
         boca = E.barrido([c[-1] + (0, 0, -.02), c[-1] + (0, 0, .06)], rr[-1] - .004, tapa=.004)
         P.pon(talla(E.rugosa(E.resta(.002, E.une(.005, cana, *aros), boca), .0016, 95, 3, (1, 0, .2)), .0030, 1150, CUERO, (0, 0, 1), 110, radio=.012), S)
         # the buckle under the knee
-        q, g = en(.300)
+        ZH = .364
+        q, g = en(ZH)
         t = np.linspace(0, 2 * math.pi, 26)
-        P.pon(talla(E.une(.003, E.barrido(np.c_[q[0] + .021 * np.cos(t), q[1] - g - .010 + 0 * t, .300 + .024 * np.sin(t)], .0040, None, (0, 1, 0)), E.barrido([(q[0], q[1] - g - .014, .320), (q[0], q[1] - g - .014, .280)], [.004, .009, .002]),
-                         E.barrido([(q[0] - .015, q[1] - g - .012, .312), (q[0], q[1] - g - .015, .304), (q[0] + .015, q[1] - g - .012, .312)], .0035)), .0016, 430, ORO, radio=.006), S)
-        for z in (.318, .284):
+        P.pon(talla(E.une(.003, E.barrido(np.c_[q[0] + .021 * np.cos(t), q[1] - g - .010 + 0 * t, ZH + .024 * np.sin(t)], .0040, None, (0, 1, 0)), E.barrido([(q[0], q[1] - g - .014, ZH + .020), (q[0], q[1] - g - .014, ZH - .020)], [.004, .009, .002]),
+                         E.barrido([(q[0] - .015, q[1] - g - .012, ZH + .012), (q[0], q[1] - g - .015, ZH + .004), (q[0] + .015, q[1] - g - .012, ZH + .012)], .0035)), .0016, 430, ORO, radio=.006), S)
+        for z in (ZH + .018, ZH - .016):
             a = np.linspace(0, 2 * math.pi, 50)
             q, g = en(z)
             P.pon(E.cadena(np.c_[q[0] + (g + .009) * np.cos(a), q[1] + (g + .009) * np.sin(a), z + 0 * a], .0125, .0019), S)
         # the great bones round the shin and the ankle: pairs of tusks that close in front
-        for z, e, cae, w in ((.212, .0125, .030, S), (.140, .0135, .026, S), (.112, .0105, .018, F)):
+        for z, e, cae, w in ((.300, .0110, .028, S), (.212, .0125, .030, S), (.140, .0135, .026, S), (.112, .0105, .018, F)):
             q, g = en(z)
             for t0, t1 in ((2.75, 4.55), (6.65, 4.90), (2.6, .45)):       # angles: 3pi/2 is the front
                 a = np.linspace(t0, t1, 5)
@@ -813,7 +814,7 @@ def botas(P, body, r):
         for k in range(8):                                             # torn leather over the edge
             t = 2 * math.pi * k / 8
             d = np.array((math.cos(t), math.sin(t), 0))
-            q, g = en(.345)
+            q, g = en(.411)
             p = q + d * (g + .002)
             P.pon(tira([p, p + d * .010 + (0, 0, .010), p + d * .016 + (0, 0, -.018)], .020, d, (CUERO[1], CUERO[2]), r, 6, 2), S)
         P.Q.rigid(out[-1], f"Foot{lado}")

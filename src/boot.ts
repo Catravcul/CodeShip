@@ -273,7 +273,11 @@ window.addEventListener("hashchange", alCambiarHash);
 const portada = new Portada(document.body, (d) => ir(d));
 const start = new StartScreen(document.body, LEVELS, saves, jugar, () => ir("portada"));
 const historia = new Historia(document.body, LEVELS, saves, jugar, () => ir("portada"));
-const guerras = new Guerras(document.body, () => ir("portada"));
+const guerras = new Guerras(document.body, () => ir("portada"), (sala) => {
+  guerras.hide();
+  // Back from the war, to its page (loaded only when a war starts).
+  void import("./guerra").then(({ empezarGuerra }) => empezarGuerra(sala, () => mostrar("guerras")));
+});
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).

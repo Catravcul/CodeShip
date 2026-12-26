@@ -1,0 +1,243 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
+import { MAESTROS_POLO } from "@modules/maestros/data/polo";
+import { descomprimir } from "./centro-entrenamiento";
+import { bakeFigure } from "./figura-lejana";
+import { CubeFigure } from "./interior/figure";
+import { FiguraMorfologica } from "./morfologia";
+import { vestirAnimal } from "./s1-maestros";
+
+/**
+ * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
+ * drawn instanced. The buildings that exist in their scene, the guardians and the final boss, from their light models
+ * (public/modelos/guerra, tools/guerra/ligeros.mjs); the buildings not yet built, a small tree-building made here with
+ * what tells it apart from above; the people, boxes in a few poses. All face +z with their feet on y = 0.
+ */
+type P3 = readonly [number, number, number];
+
+/** A shape painted one colour, moved, turned and scaled, ready to merge. */
+function pieza(g: THREE.BufferGeometry, color: number, en: P3 = [0, 0, 0], giro: P3 = [0, 0, 0], escala: P3 | number = 1): THREE.BufferGeometry {
+  const s = g.index ? g.toNonIndexed() : g;
+  if (s !== g) g.dispose();
+  for (const k of Object.keys(s.attributes)) if (k !== "position") s.deleteAttribute(k);
+  const e = typeof escala === "number" ? ([escala, escala, escala] as const) : escala;
+  s.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...en), new THREE.Quaternion().setFromEuler(new THREE.Euler(...giro)), new THREE.Vector3(...e)));
+  return pinta(s, new THREE.Color(color));
+}
+
+function pinta(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry {
+  const n = g.attributes.position!.count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+  return g;
+}
+
+function une(ps: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const g = mergeGeometries([...ps])!;
+  for (const p of ps) p.dispose();
+  g.computeVertexNormals();
+  return g;
+}
+
+const caja = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+const tubo = (r1: number, r2: number, h: number, n = 9) => new THREE.CylinderGeometry(r1, r2, h, n);
+const bola = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
+const aro = (r: number, t: number, arco = Math.PI * 2) => new THREE.TorusGeometry(r, t, 6, 22, arco);
+/** The same thing `n` times round, `r` from the middle: `f(angle, x, z)`. */
+const ronda = (n: number, r: number, f: (a: number, x: number, z: number) => THREE.BufferGeometry[]): THREE.BufferGeometry[] =>
+  Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2).flatMap((a) => f(a, Math.sin(a) * r, Math.cos(a) * r));
+
+interface Tonos { readonly tronco: number; readonly copa: number; readonly copa2: number; readonly suelo: number }
+/** Wood and leaves in the savanna; in the pole, trunks of water and crowns of snow. */
+const TONOS: Readonly<Record<string, Tonos>> = {
+  sabana: { tronco: 0x7a5636, copa: 0x86a23c, copa2: 0x5f8432, suelo: 0xb08c54 },
+  "polo-dragon": { tronco: 0x3f93b8, copa: 0xf2f8fc, copa2: 0xc4e2f0, suelo: 0xa9c4d2 },
+};
+
+/** A living tree: a flared trunk, its boughs and a crown of clumps. */
+function arbol(t: Tonos, x: number, z: number, alto: number, copa: number): THREE.BufferGeometry[] {
+  return [
+    pieza(tubo(0.5, 1.3, alto, 7), t.tronco, [x, alto / 2, z]),
+    ...ronda(3, copa * 0.45, (a, cx, cz) => [
+      pieza(tubo(0.22, 0.4, copa * 0.8, 5), t.tronco, [x + cx * 0.6, alto - copa * 0.15, z + cz * 0.6], [Math.cos(a) * 0.8, 0, -Math.sin(a) * 0.8]),
+      pieza(bola(copa * 0.55), t.copa2, [x + cx, alto + copa * 0.15, z + cz], [a, a, 0], [1, 0.6, 1]),
+    ]),
+    pieza(bola(copa * 0.7), t.copa, [x, alto + copa * 0.4, z], [0.3, 0.7, 0], [1, 0.6, 1]),
+  ];
+}
+
+/** What tells each building not yet modelled from the others, seen from above (Sabana master §16). About 18 m wide. */
+const SENAS: Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>> = {
+  // The solar orchard: leaves of dark glass turned to the sun.
+  invernadero: (t) => [
+    pieza(tubo(0.6, 1.4, 9, 7), t.tronco, [0, 4.5, 0]),
+    ...ronda(7, 5, (a, x, z) => [pieza(caja(3.6, 0.25, 5), 0x1f3f7a, [x, 7.2, z], [0.55, a, 0]), pieza(caja(3.8, 0.12, 5.2), 0xe8c25a, [x, 7.02, z], [0.55, a, 0])]),
+    pieza(bola(2), 0xffd257, [0, 10.6, 0]),
+  ],
+  // The workshop: kilns with their chimneys and a great cog.
+  taller: (t) => [
+    ...ronda(3, 4.6, (_a, x, z) => [pieza(bola(3), 0xb8683a, [x, 1.2, z], [0, 0, 0], [1, 0.9, 1]), pieza(tubo(0.5, 0.8, 7, 7), 0x5c4a42, [x, 5, z])]),
+    pieza(aro(3, 0.8), 0xd9a441, [0, 7.4, 0], [Math.PI / 2, 0, 0]),
+    ...ronda(8, 3.9, (a, x, z) => [pieza(caja(1.1, 0.9, 1.1), 0xd9a441, [x, 7.4, z], [0, a, 0])]),
+    ...arbol(t, 0, 0, 7, 0.1).slice(0, 1),
+  ],
+  // The water works: a column of living water between its pools.
+  depuradora: (t) => [
+    pieza(tubo(8, 8, 0.7, 20), 0x2f8fd0, [0, 0.5, 0]),
+    pieza(aro(8, 0.6), t.suelo, [0, 0.7, 0], [Math.PI / 2, 0, 0]),
+    pieza(tubo(1.6, 2.6, 8, 9), 0x4fc3ec, [0, 4, 0]),
+    ...ronda(4, 4.4, (a, x, z) => [pieza(aro(3, 0.45, Math.PI), 0x8fe0ff, [x * 0.7, 6, z * 0.7], [0, a + Math.PI / 2, 0]), pieza(bola(1.4), 0x6fd2f6, [x * 1.35, 1.6, z * 1.35])]),
+    pieza(bola(2.8), 0x9fe9ff, [0, 9.4, 0]),
+  ],
+  // The shelter: round huts in their pen.
+  acogida: (t) => [
+    ...ronda(14, 8, (a, x, z) => [pieza(caja(3.3, 1.1, 0.25), t.tronco, [x, 0.9, z], [0, a, 0])]),
+    ...ronda(3, 4, (_a, x, z) => [pieza(tubo(2.2, 2.2, 2.4, 9), 0xe9d8b4, [x, 1.4, z]), pieza(new THREE.ConeGeometry(3, 2.4, 9), 0xd9823b, [x, 3.8, z])]),
+    ...arbol(t, 0, 0, 6, 3),
+  ],
+  // The masters' school: an amphitheatre round its tree, with the standing stones of what is taught.
+  escuela: (t) => [
+    pieza(tubo(9, 9.4, 0.9, 18), 0xd8c49a, [0, 0.6, 0]),
+    pieza(tubo(6.8, 7, 0.9, 18), 0xe6d5ae, [0, 1.4, 0]),
+    ...ronda(6, 7.9, (a, x, z) => [pieza(caja(1.6, 4.2, 0.6), 0x4d7fc4, [x, 3, z], [0, a, 0]), pieza(caja(1.9, 0.5, 0.9), 0xf0c04a, [x, 5.3, z], [0, a, 0])]),
+    ...arbol(t, 0, 0, 7.5, 4.6),
+  ],
+  // The nursery of spheres: they hang, lit, from the crown the insignias are born in.
+  vivero: (t) => [
+    ...arbol(t, 0, 0, 9, 5.4),
+    ...ronda(6, 6.2, (_a, x, z) => [pieza(tubo(0.12, 0.12, 4, 4), t.tronco, [x, 7, z]), pieza(bola(1.8, 2), 0xffa9e8, [x, 4.4, z])]),
+    ...ronda(3, 3, (_a, x, z) => [pieza(bola(1.3, 2), 0x9ffff0, [x, 2.2, z])]),
+  ],
+  // The guardian's core: horns of rock round a burning heart.
+  nucleo: (t) => [
+    pieza(tubo(8.6, 10, 1.4, 9), 0x4a4250, [0, 0.7, 0]),
+    ...ronda(6, 7, (a, x, z) => [pieza(new THREE.ConeGeometry(1.5, 11, 5), 0x5b4a5e, [x * 0.86, 6, z * 0.86], [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32])]),
+    pieza(aro(4.6, 0.5), 0xffb03a, [0, 6, 0], [1.2, 0.3, 0]),
+    pieza(aro(5.4, 0.35), t.copa2, [0, 7.4, 0], [1.9, 0.5, 0]),
+    pieza(bola(3), 0xff5a2a, [0, 7, 0]),
+  ],
+  // The hall of the grimoire: a dark tower and the open book on it.
+  salon: () => [
+    ...[0, 1, 2, 3].map((i) => pieza(caja(7 - i * 1.1, 3, 7 - i * 1.1), i % 2 ? 0x3a2c52 : 0x4a3a68, [0, 1.6 + i * 2.9, 0], [0, i * 0.35, 0])),
+    pieza(caja(5.2, 0.5, 7), 0xf5ecd2, [-2.5, 14.2, 0], [0, 0, -0.32]),
+    pieza(caja(5.2, 0.5, 7), 0xf5ecd2, [2.5, 14.2, 0], [0, 0, 0.32]),
+    pieza(caja(10.6, 0.3, 7.4), 0x8a2f4a, [0, 13.2, 0]),
+    ...ronda(4, 6.4, (_a, x, z) => [pieza(new THREE.ConeGeometry(0.9, 6, 5), 0x6b4fa0, [x, 3, z])]),
+  ],
+  // The hall of advances: the shelves of its library and a telescope's dome.
+  biblioteca: (t) => [
+    ...ronda(8, 6.6, (a, x, z) => [pieza(caja(3, 6, 1.4), [0x9a4f3f, 0x3f6f9a, 0xc79a45, 0x4f8a5a][Math.round((a / Math.PI) * 4) % 4]!, [x, 3.4, z], [0, a, 0])]),
+    pieza(tubo(4.6, 5, 7, 12), t.tronco, [0, 3.5, 0]),
+    pieza(new THREE.SphereGeometry(4.8, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), 0xdfe9f2, [0, 7, 0]),
+    pieza(tubo(0.7, 1, 7, 8), 0xd9a441, [0, 11.4, 1.8], [0.7, 0, 0]),
+  ],
+  // The hospital: white domes and the green cross on the biggest.
+  hospital: () => [
+    pieza(new THREE.SphereGeometry(5.4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xf6fbfa, [0, 0.6, 0]),
+    ...ronda(5, 7, (_a, x, z) => [pieza(new THREE.SphereGeometry(2.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xdcefe9, [x, 0.5, z])]),
+    pieza(caja(6, 0.9, 1.9), 0x1fae72, [0, 6.6, 0]),
+    pieza(caja(1.9, 0.9, 6), 0x1fae72, [0, 6.6, 0]),
+  ],
+  // The yoga hall: a lotus.
+  yoga: () => [
+    ...ronda(8, 6, (a, x, z) => [pieza(bola(2.6), 0xf29ac0, [x, 1.9, z], [0.75, a, 0], [0.85, 0.32, 1.6])]),
+    ...ronda(6, 3.6, (a, x, z) => [pieza(bola(2.2), 0xffc4dc, [x, 3.4, z], [0.35, a, 0], [0.8, 0.32, 1.5])]),
+    pieza(tubo(2.6, 2.2, 1.2, 14), 0xffe08a, [0, 2.8, 0]),
+  ],
+  // A gym not modelled: rings and bars.
+  gimnasio: (t) => [
+    pieza(tubo(8, 8.4, 0.8, 16), 0xc9573f, [0, 0.6, 0]),
+    ...ronda(4, 5.6, (a, x, z) => [pieza(caja(0.5, 6, 0.5), t.tronco, [x, 3.6, z]), pieza(caja(6, 0.4, 0.4), 0xeadfca, [x * 0.8, 6.4, z * 0.8], [0, a, 0])]),
+  ],
+  campos: (t) => [
+    ...[0, 1, 2].flatMap((i) => [pieza(tubo(8 - i * 2.2, 8 - i * 2.2, 0.8, 14), t.suelo, [0, 1 + i * 3, 0]), pieza(tubo(7.6 - i * 2.2, 7.6 - i * 2.2, 0.9, 14), i % 2 ? 0xe2c044 : 0x6fae3f, [0, 1.7 + i * 3, 0])]),
+    pieza(tubo(0.8, 1.4, 9, 7), t.tronco, [0, 4.5, 0]),
+  ],
+};
+/** For a sanctuary without a light model of these. */
+const residencia = (t: Tonos) => [...ronda(5, 5.6, (_a, x, z) => [pieza(bola(2.6), 0xe6c48a, [x, 2, z], [0, 0, 0], [1, 0.9, 1])]), ...arbol(t, 0, 0, 7, 5)];
+const nucleoSantuario = (t: Tonos) => [pieza(tubo(9, 10, 1.4, 18), t.suelo, [0, 0.7, 0]), ...ronda(4, 6, (_a, x, z) => arbol(t, x, z, 9, 4)), ...arbol(t, 0, 0, 14, 6)];
+
+/** A building made here: its plinth and its own signs. */
+export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
+  const t = TONOS[santuario] ?? TONOS.sabana!;
+  const senas = SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
+  return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
+}
+
+const cargas = new Map<string, Promise<THREE.BufferGeometry>>();
+/** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
+export function ligero(id: string): Promise<THREE.BufferGeometry> {
+  let c = cargas.get(id);
+  if (!c) {
+    c = (async () => {
+      const r = await fetch(`${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`);
+      if (!r.ok) throw new Error(`${r.status} ${id}`);
+      const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
+      let g: THREE.BufferGeometry | undefined;
+      scene.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) g = (o as THREE.Mesh).geometry;
+      });
+      if (!g) throw new Error(`${id}: sin malla`);
+      return g;
+    })();
+    c.catch(() => cargas.delete(id));
+    cargas.set(id, c);
+  }
+  return c;
+}
+
+/** Centres a geometry on its ground and fits it: `ancho` its larger side seen from above, `alto` at most (or its height, alone). */
+export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; readonly alto?: number }, suelo = true): THREE.BufferGeometry {
+  const g = g0.clone();
+  g.computeBoundingBox();
+  const b = g.boundingBox!;
+  const t = b.getSize(new THREE.Vector3());
+  const k = a.ancho ? a.ancho / Math.max(t.x, t.z) : a.alto! / t.y;
+  const ky = a.ancho && a.alto ? Math.min(k, a.alto / t.y) : k;
+  g.translate(-(b.min.x + b.max.x) / 2, suelo ? -b.min.y : -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2);
+  g.scale(k, ky, k);
+  return g;
+}
+
+// ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
+export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
+export type PoseGente = (typeof POSES_GENTE)[number];
+
+/** A level 1 person in one pose, about 3.4 m tall on the field (twice life, to be seen from up here): `cuerpo` (skin, trousers, shoes), `ropa` (white: the side's colour is laid on it) and `gorro` (white: their trade's). */
+export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; readonly ropa: THREE.BufferGeometry; readonly gorro: THREE.BufferGeometry } {
+  const paso = p === "paso1" ? 0.6 : p === "paso2" ? -0.6 : 0;
+  const PIEL = 0xb98058;
+  const pierna = (s: number) => pieza(caja(0.42, 1.5, 0.46), 0x3b3a44, [s * 0.28, 0.75, Math.sin(paso * s) * 0.55], [-paso * s, 0, 0]);
+  const alza = p === "hechizo";
+  const brazo = (s: number) => pieza(caja(0.3, 1.15, 0.32), PIEL, alza ? [s * 0.55, 2.35, 0.65] : [s * 0.68, 1.95, Math.sin(-paso * s) * 0.4], alza ? [-1.35, 0, 0] : [paso * s, 0, 0]);
+  return {
+    cuerpo: une([pierna(1), pierna(-1), brazo(1), brazo(-1), pieza(caja(0.62, 0.66, 0.62), PIEL, [0, 3, 0])]),
+    ropa: une([pieza(caja(1.08, 1.2, 0.64), 0xffffff, [0, 2.05, 0]), pieza(caja(0.95, 1.5, 0.12), 0xffffff, [0, 1.75, -0.4], [0.12, 0, 0])]),
+    gorro: une([pieza(tubo(0.62, 0.62, 0.14, 8), 0xffffff, [0, 3.32, 0]), pieza(tubo(0.3, 0.42, 0.34, 8), 0xffffff, [0, 3.52, 0])]),
+  };
+}
+
+const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];
+/** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
+export function maestro(id: string): THREE.BufferGeometry {
+  const h = MAESTROS.find((m) => m.id === id)!.humana;
+  const f = new CubeFigure(h.piel, h.ropa, h.piel);
+  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: 0.15, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
+  vestirAnimal(f, id);
+  f.pose("stand");
+  return encaja(bakeFigure(f.root)!, { alto: 4.6 });
+}
+
+/** An insignia, in its animal's form. */
+export function insignia(especie: string): THREE.BufferGeometry {
+  const m = figuraDeEspecie(especie)!;
+  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 7.5 });
+}
+
+/** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */
+export const materialGuerra = (): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });

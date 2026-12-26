@@ -4,6 +4,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+
+- **Guerras se juega**: «Crear sala» abre la guerra amistosa desde arriba, con la Sabana y el Polo del dragón contra la IA:
+  construir, investigar, reclutar y derribar el edificio principal rival, con versiones ligeras de los edificios reales.
 - **Retirado el glaciar** (el primer santuario de hielo): su vida ya está en el polo del dragón, que ahora es donde empieza el santuario 1 y donde se abren sus partidas. Se guardan, sin escena, el cerdo gigante con su gestación y los maestros de granja, para otro santuario; el piteraq; y la segunda área del Serengeti, cuyo sitio tiene la Sabana. «Ecovisión» dibuja ya el suelo en la sabana, la selva y el polo, y en el polo también los edificios.
 - **SAB-006, salas (vuelta 29)**: el árbol del centro guarda el tamaño de su lámina en las once salas (deja más suelo libre), los pilares llevan un brote en vez de un arbusto, la conservación tiene tanques altos y finos y el invernadero, enredaderas en sus arcos (`docs/edificios-arbol/sab006-revision.md`).
 - **La vida del santuario de hielo, en el polo del dragón**: la iniciación con la Magnate y sus microcosmos, la jornada con sus 40 misiones («＋ Tareas», con su plano, su flecha y su haz de luz), los retos de cada máquina, de cada animal y los de equipo de cada piso, los duelos amistosos con los seis poderosos (los lobos árticos, de invitados), los toboganes y la guerra de almohadas de la Residencia. La partida se guarda, y las antiguas del glaciar se abren aquí con todo lo suyo.

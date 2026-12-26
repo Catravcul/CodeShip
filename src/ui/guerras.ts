@@ -1,5 +1,6 @@
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
+import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import "./portada.css";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -28,27 +29,37 @@ interface Bando {
   color: string;
 }
 
-/** Why a room cannot be started yet (docs/design/macrocosmos.md: the RTS view is its phase 2). */
-export const GUERRA_PENDIENTE = "La vista de la guerra (macrocosmos, fase 2) aún no existe";
+/** Whoever plays a room: the sides in order, the person's first. */
+export type SalaGuerra = readonly { readonly nombre: string; readonly escenario: string; readonly color: string; readonly ia: boolean }[];
+
+/** Why this room cannot start yet; none when it can. */
+export function faltaSala(bandos: readonly { readonly nombre: string; readonly tipo: "humano" | "ia"; readonly escenario: string }[]): string | undefined {
+  const sin = bandos.find((b) => !santuarioGuerra(b.escenario));
+  if (sin) return `«${ESCENARIOS.find((e) => e.id === sin.escenario)?.nombre ?? sin.escenario}» aún no tiene su versión de guerra: elige ${SANTUARIOS_GUERRA.map((s) => `«${ESCENARIOS.find((e) => e.id === s.escenario)!.nombre}»`).join(" o ")}`;
+  const humanos = bandos.filter((b) => b.tipo === "humano").length;
+  if (humanos !== 1) return humanos ? "Por ahora juega una persona contra la IA: pon a las demás como inteligencia artificial" : "Falta quien juegue: pon a un participante como «Persona»";
+  return undefined;
+}
 
 /**
  * LA PÁGINA DE GUERRAS (Berón 2026-12-26: la portada lleva a «guerras»; la plantilla de Berón, tools/civilizacion/, y
  * docs/design/plantilla-civilizacion.md «Guerras»). Se prepara la sala: de 2 a 8 bandos, humanos o IA, cada uno con su
  * nombre, el santuario (escenario) del que viene y su color; la vista previa junta los biomas de los elegidos, como hará
  * el mapa de la guerra (sin editor de mapas). El objetivo es el del macrocosmos: derribar el edificio principal rival.
- * La vista RTS no existe todavía (macrocosmos.md, fase 2): «Crear sala» sale apagado con su porqué.
+ * «Crear sala» empieza la guerra (src/guerra.ts); si aún no se puede, sale apagado con su porqué (`faltaSala`).
  */
 export class Guerras {
   readonly el: HTMLElement;
   private bandos: Bando[] = [
     { id: 1, nombre: "Jugador 1", tipo: "humano", escenario: "sabana", color: "oro" },
-    { id: 2, nombre: "Rival IA", tipo: "ia", escenario: "selva", color: "violeta" },
+    { id: 2, nombre: "Rival IA", tipo: "ia", escenario: "polo-dragon", color: "violeta" },
   ];
   private siguiente = 3;
 
   constructor(
     root: HTMLElement,
     private readonly volver: () => void,
+    private readonly crear: (sala: SalaGuerra) => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
@@ -110,6 +121,7 @@ export class Guerras {
     const biomas = [...new Set(this.bandos.map((b) => b.escenario))].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
     const colores = biomas.map((e) => COLOR_ESCENARIO[e.id] ?? COLOR_ELEMENTO[elementoDe(e.nivel)?.id ?? "tierra"]!);
     const franjas = colores.map((c, i) => `${c} ${(i / colores.length) * 100}% ${((i + 1) / colores.length) * 100}%`).join(", ");
+    const falta = faltaSala(this.bandos);
     const humanos = this.bandos.filter((b) => b.tipo === "humano").length;
     this.el.innerHTML = `
       <header class="pg-cabeza"><button class="pg-volver" data-volver aria-label="Volver a la portada">← Portada</button><span class="pg-marca"><b>CODESHIP</b><small>GUERRAS</small></span></header>
@@ -128,8 +140,8 @@ export class Guerras {
         <section class="gr-reglas">
           <p><small class="pg-ceja">OBJETIVO</small> Derribar el edificio principal rival</p>
           <p><small class="pg-ceja">FORMATO</small> Escaramuza, todos contra todos · ${humanos} ${humanos === 1 ? "persona" : "personas"}</p>
-          <button class="pg-primario" data-crear disabled aria-label="Crear sala (${GUERRA_PENDIENTE})">Crear sala</button>
-          <i class="pg-candado"><b aria-hidden="true">⊘</b> ${GUERRA_PENDIENTE}</i>
+          <button class="pg-primario" data-crear${falta ? " disabled" : ""}>Crear sala</button>
+          ${falta ? `<i class="pg-candado"><b aria-hidden="true">⊘</b> ${esc(falta)}</i>` : ""}
         </section>
       </div>`;
   }
@@ -138,10 +150,14 @@ export class Guerras {
     if (t.closest("[data-volver]")) return this.volver();
     const b = t.closest<HTMLButtonElement>("button");
     if (!b || b.disabled) return;
+    if (b.dataset.crear !== undefined) {
+      const sala = [...this.bandos].sort((x, y) => Number(x.tipo === "ia") - Number(y.tipo === "ia"));
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Participante ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })));
+    }
     if (b.dataset.anadir !== undefined && this.bandos.length < 8) {
       const usados = new Set(this.bandos.map((x) => x.color));
       const color = PALETA.find((p) => !usados.has(p.id))!.id;
-      const escenario = ESCENARIOS[this.bandos.length % ESCENARIOS.length]!.id;
+      const escenario = SANTUARIOS_GUERRA[this.bandos.length % SANTUARIOS_GUERRA.length]!.escenario;
       this.bandos.push({ id: this.siguiente++, nombre: `Rival IA ${this.bandos.length}`, tipo: "ia", escenario, color });
     } else if (b.dataset.quitar && this.bandos.length > 2) this.bandos = this.bandos.filter((x) => x.id !== Number(b.dataset.quitar));
     else if (b.dataset.color) {

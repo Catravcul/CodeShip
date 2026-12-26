@@ -1,0 +1,90 @@
+/* The war's controls (guerra-hud.ts): the forest and gold of the Guerras page, over the field; phone first (390 × 664),
+   every target 44 px or more. */
+.gu-hud { --oro: #d7b76b; --papel: #f3edda; --gris: #b9beae; --panel: #121b16ee; --linea: #ffffff2b;
+  position: fixed; inset: 0; z-index: 20; pointer-events: none; color: var(--papel); font: 14px/1.35 "Aptos", "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+.gu-hud *, .gu-hud *::before { box-sizing: border-box; }
+.gu-hud .hidden { display: none !important; }
+.gu-hud button { font: inherit; color: inherit; pointer-events: auto; touch-action: manipulation; }
+.gu-hud button:focus-visible { outline: 2px solid #f0d99a; outline-offset: 2px; }
+.gu-lienzo { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.gu-recuadro { position: fixed; z-index: 19; border: 2px solid #fff; background: #ffffff26; pointer-events: none; }
+
+.gu-arriba { position: absolute; top: 0; left: 0; right: 0; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: linear-gradient(#0c1410ea, #0c1410c0 75%, #0c141000); }
+.gu-recursos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 620px; }
+.gu-recurso { display: flex; flex-direction: column; align-items: center; padding: 3px 2px; background: #ffffff12; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gu-recurso b { font-size: 13px; }
+.gu-recurso small { font-size: 10px; color: var(--gris); }
+.gu-estado { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.gu-estado button { min-width: 44px; min-height: 44px; margin: -4px 0; background: #ffffff14; border: 1px solid var(--linea); border-radius: 8px; font-weight: 700; }
+.gu-pausa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 44px); width: 44px; height: 44px; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; }
+.gu-mapa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); width: 104px; height: 104px; pointer-events: auto; touch-action: none; border-radius: 50%; }
+
+.gu-avisos { position: absolute; left: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 132px); }
+.gu-aviso { margin: 0; padding: 7px 11px; text-align: left; background: var(--panel); border: 0; border-left: 3px solid var(--oro); border-radius: 4px; font-size: 13px; }
+button.gu-aviso { min-height: 44px; }
+.gu-aviso.mal { border-color: #ff6a55; }
+.gu-aviso.bien { border-color: #7fd06a; }
+
+.gu-pista { position: absolute; left: 8px; right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px); display: flex; justify-content: center; align-items: center; gap: 8px; text-align: center; }
+.gu-pista span { padding: 8px 12px; background: var(--panel); border-radius: 18px; font-size: 13px; }
+.gu-pista button { min-height: 44px; padding: 0 14px; background: #7c2f24; border: 1px solid #ff9a88; border-radius: 22px; }
+
+.gu-palanca { position: absolute; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: 112px; height: 112px; display: grid; place-items: center; pointer-events: auto; touch-action: none; background: #0c141066; border: 2px solid #ffffff55; border-radius: 50%; }
+.gu-palanca i { width: 48px; height: 48px; background: #f3eddab8; border-radius: 50%; }
+.gu-zoom { position: absolute; left: 138px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.gu-zoom button { width: 48px; height: 48px; font-size: 22px; background: var(--panel); border: 1px solid var(--linea); border-radius: 50%; touch-action: none; }
+.gu-acciones { position: absolute; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
+.gu-acciones button { width: 76px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 24px; background: var(--panel); border: 2px solid var(--oro); border-radius: 50%; }
+.gu-acciones small { font-size: 11px; font-weight: 650; }
+.gu-acciones .gu-naranja { color: #1d1408; background: #f2a13a; border-color: #ffd08a; }
+
+.gu-hoja { position: absolute; left: 0; right: 0; bottom: 0; max-height: 50%; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px max(12px, env(safe-area-inset-bottom)); pointer-events: auto; background: #101a16f5; border-top: 1px solid #d7b76b66; border-radius: 14px 14px 0 0; }
+/* Those chosen: one line over the controls. */
+.gu-hoja.barra { left: 8px; right: 8px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 118px); padding: 7px 10px; background: var(--panel); border: 1px solid #d7b76b66; border-radius: 12px; overflow: hidden; }
+.gu-hoja.barra p { margin: 0 0 5px; font-size: 12.5px; color: var(--gris); }
+.gu-hoja.barra p b { color: var(--papel); }
+.gu-hoja.barra .gu-fila { flex-wrap: nowrap; gap: 6px; margin: 0; overflow-x: auto; }
+.con-hoja :is(.gu-palanca, .gu-zoom, .gu-acciones) { visibility: hidden; }
+.gu-hoja header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; background: #101a16; }
+.gu-hoja h2, .gu-final h2 { margin: 0; font: 500 20px Georgia, "Times New Roman", serif; }
+.gu-hoja header p { margin: 1px 0 0; font-size: 12px; color: var(--gris); }
+.gu-hoja header button { flex: none; width: 44px; height: 44px; background: #ffffff12; border: 1px solid var(--linea); border-radius: 10px; }
+.gu-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+.gu-carta { width: 100%; min-height: 60px; display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; text-align: left; background: #1d2a22; border: 1px solid #d7b76b77; border-radius: 9px; }
+.gu-carta b em { font-style: normal; color: var(--oro); }
+.gu-carta small { font-size: 11.5px; color: var(--gris); }
+.gu-carta:disabled { background: #171e1a; border: 1px dashed #a7ad9c66; }
+.gu-carta:disabled b { color: var(--gris); }
+.gu-carta i { font-style: normal; font-size: 12px; color: #ffb347; }
+.gu-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.gu-precio { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }
+.gu-texto { margin: 2px 0 8px; font-size: 13px; color: var(--gris); }
+.gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+.gu-oficios button, .gu-fila button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
+.gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
+.gu-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.gu-progreso { margin: 8px 0; font-size: 13px; }
+.gu-progreso i { display: block; height: 8px; margin-top: 4px; background: linear-gradient(90deg, var(--oro) calc(var(--k) * 100%), #ffffff1f 0); border-radius: 4px; }
+.gu-ayuda { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+
+.gu-final { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; overflow-y: auto; pointer-events: auto; background: #0a100dcc; }
+.gu-final > div { width: min(460px, 100%); padding: 20px; background: #101a16; border: 1px solid #d7b76b88; border-radius: 14px; }
+.gu-final h2 { font-size: 34px; }
+.gu-final h3 { margin: 14px 0 4px; font-size: 14px; color: var(--oro); }
+.gu-final ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.gu-final li b { border-left: 6px solid var(--bando); padding-left: 6px; }
+.gu-ceja { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; color: var(--oro); }
+
+/* On its side: the sheet to the right, the field to the left. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gu-recursos { max-width: 390px; }
+  .gu-estado { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 402px; margin: 0; gap: 8px; }
+  .gu-pausa { top: max(6px, env(safe-area-inset-top)); }
+  .gu-mapa { top: calc(max(6px, env(safe-area-inset-top)) + 50px); }
+  .gu-avisos { top: 52px; }
+  .gu-pista { bottom: 14px; left: 200px; right: 190px; }
+  .gu-hoja { left: auto; top: 0; width: min(380px, 52%); max-height: 100%; border-radius: 14px 0 0 14px; border-left: 1px solid #d7b76b66; }
+  .gu-hoja.barra { top: auto; left: 200px; right: 190px; bottom: 12px; width: auto; max-height: none; border-radius: 12px; }
+  .con-hoja :is(.gu-palanca, .gu-zoom) { visibility: visible; }
+}

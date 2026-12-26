@@ -20,7 +20,7 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     name: "Santuario Terrestre",
     danger: "bajo",
     topology: "unido alrededor de una plaza central",
-    desc: "El origen y el centro permanente: los edificios-árbol de Cold Sanctuary en el hielo del polo, con su iniciación y sus misiones de jornada; la sabana y la selva.",
+    desc: "El origen y el centro permanente: los edificios-árbol de Cold Sanctuary en el hielo del polo, con su iniciación y sus misiones de jornada; la sabana y la selva. En construcción: los edificios de la sabana y su jefe final llegan después.",
     at: { x: 0, y: 0, z: 0 },
     geo: { lat: 79.8, lon: 18.9, r: 1, donde: "Estrecho de Hinlopen, Svalbard (docs/design/polo.md)" },
     state: "jugable",

@@ -171,7 +171,9 @@ def puerta_oro(m, j):
     arco_ = [Q(-w * math.cos(math.pi * i / 16), z1 + (z2 - z1) * math.sin(math.pi * i / 16)) for i in range(17)]
     nivelar(m, (0,), tubo, [Q(-w, 0)] + arco_ + [Q(w, 0)], 0.15, ORO, 7, False, ORO_C)
     nivelar(m, (0,), tubo, [Q(0, 0), Q(0, z2)], 0.1, ORO, 6, False, ORO_C)
-    nivelar(m, (0,), tubo, [Q(-w + 2 * w * i / 6, 0.13) for i in range(7)], 0.13, ORO, 6, False, ORO_C)  # (round 25) the leaves' bottom rail
+    # (Round 25) the leaves' bottom rail; (the reviewer of that round) a sill, low and slim: a bar of 26 cm across the
+    # threshold was a step nobody saw (the plan of what stops her starts at the knee).
+    nivelar(m, (0,), tubo, [Q(-w + 2 * w * i / 6, 0.05) for i in range(7)], 0.06, ORO, 6, False, ORO_C)
     vs = [Q(-w, 0)] + arco_ + [Q(w, 0)]
     m.add(vs, [tuple(range(len(vs)))], VIDRIO_S, (1, 1, 1), fija=True)
     def rama(pts, r):
@@ -261,21 +263,42 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
         nivelar(m, (0,), tubo, [Q(e * 7.0, ZD), Q(e * 7.0, zt)], 0.045, ORO, 4, False, ORO_C)
 
 
-def puerta_acero(m, j):
+XF_ACERO = 1.38  # a steel door's half width, to its pipe's middle
+
+
+def puerta_acero(m, j, copos=False):
     """A steel double door in bay j: its frame, the leaves with their strips of cold light (on both faces: the sheets'
-    cut views show it from outside), a lamp over it."""
-    h = min(2.6, H_ARCO - 0.1)
-    with m.con(P(30 * j, RS - 0.1)):
-        bloque(m, (0, 0, h / 2), (3.0, 0.3, h), ACERO, ACERO_M)
-        for e in (-1, 1):
-            bloque(m, (e * 1.6, 0, h / 2), (0.24, 0.5, h + 0.1), ACERO, ACERO_O)
-        bloque(m, (0, 0, h + 0.1), (3.44, 0.5, 0.22), ACERO, ACERO_O)
+    cut views show it from outside), a lamp over it. copos: S06-A's, a great snowflake aglow on each leaf and a strip of
+    light at its foot.
+    (Round 26) a portal that stands out of the wall, before the limbs of its bay's arch, in a frame of fat bright pipe
+    with round shoulders, as every sheet's elevation C draws it: until then a flat dark frame in the wall's plane, its
+    corners behind the limbs. The cold room's snowflakes and pipe were furniture set before the door, and went with
+    whatever stands before a door (the sixteenth batch): they are the door's own now."""
+    # Its size is the sheets': half its bay across, its pipe's top at nine tenths of the arch's crown (it was three metres
+    # of leaves under a lintel at the crown itself: the frame filled the bay and left no room for what flanks it).
+    h = 0.93 * H_ARCO - 0.33
+    xf, hf, rc, d = XF_ACERO, h + 0.1, 0.36, 0.5
+    with m.con(P(30 * j, RS - 0.3)):
+        bloque(m, (0, 0, h / 2), (2 * xf - 0.2, 0.3, h), ACERO, ACERO_M)
+        for e in (-1, 1):  # the portal's cheeks, its shoulders, its lintel
+            bloque(m, (e * xf, 0, (hf - rc) / 2), (0.24, d, hf - rc), ACERO, ACERO_C)
+            bloque(m, (e * (xf - rc * 0.45), 0, hf - rc * 0.45), (rc * 0.8, d, rc * 0.8), ACERO, ACERO_C)
+        bloque(m, (0, 0, hf - 0.02), (2 * (xf - rc), d, 0.26), ACERO, ACERO_C)
+        hombro = lambda e, y: [(e * (xf - rc * (1 - math.cos(q))), y, hf - rc * (1 - math.sin(q)) + 0.1) for q in (0.0, 0.52, 1.05, 1.57)]
         for c in (-1, 1):  # each face
+            y = c * (d / 2 - 0.02)
+            nivelar(m, (0,), tubo, [(-xf, y, 0.0)] + hombro(-1, y) + hombro(1, y)[::-1] + [(xf, y, 0.0)], 0.13, ACERO, 7, False, ACERO_M)
+            nivelar(m, (1, 2), tubo, [(-xf, y, 0.0), (-xf, y, hf - rc + 0.1), (-xf + rc, y, hf + 0.1), (xf - rc, y, hf + 0.1), (xf, y, hf - rc + 0.1), (xf, y, 0.0)], 0.13, ACERO, 4, False, ACERO_M)
             for e in (-1, 1):
-                bloque(m, (e * 0.7, c * 0.16, h / 2 - 0.06), (1.3, 0.06, h - 0.3), ACERO, ACERO_C)
-                bloque(m, (e * 0.72, c * 0.2, h * 0.66), (0.62, 0.03, 0.09), CIAN, (1, 1, 1))
+                bloque(m, (e * (xf - 0.16) / 2, c * 0.16, h / 2 - 0.04), (xf - 0.28, 0.06, h - 0.24), ACERO, ACERO_C)
+                if not copos:
+                    bloque(m, (e * (xf - 0.16) / 2, c * 0.2, h * 0.68), (0.55, 0.03, 0.09), CIAN, (1, 1, 1))
                 bloque(m, (e * 0.12, c * 0.21, h * 0.46), (0.05, 0.05, 0.4), ACERO, ACERO_O)
-            bloque(m, (0, c * 0.17, h - 0.1), (1.5, 0.04, 0.08), CIAN, (1, 1, 1))
+            bloque(m, (0, c * (d / 2 + 0.01), hf - 0.02), (1.2, 0.03, 0.1), CIAN, (1, 1, 1))
+        if copos:
+            for e in (-1, 1):
+                copo(m, (e * (xf - 0.16) / 2, -0.2, h * 0.62), 0.25)
+                bloque(m, (e * (xf - 0.16) / 2, -0.2, 0.2), (0.8, 0.03, 0.06), CIAN, (1, 1, 1))
 
 
 def suelo(m, gris=False):
@@ -494,7 +517,7 @@ def cascara(m, S, modo="entera", alto=None):
             continue
         bahia(m, j, h, tipo, vidrio, ciegos.get(30 * j, S.get("ciego") if tipo != "oro" else None) if tipo != "acero" else ciegos.get(30 * j, S.get("ciego") or CREMA))
         if tipo == "acero":
-            puerta_acero(m, j)
+            puerta_acero(m, j, S.get("copos", False) and 30 * j == 270)
     if modo != "suelo" and S.get("arbol", True):
         if S.get("seta"):
             columna_central(m, modo == "entera" or max(corta(30 * j) or 9 for j in range(12)) > 1.12)
@@ -1568,15 +1591,9 @@ def camara(m):
     with m.con(W(330, 0.3)):  # B's control panel
         bloque(m, (-2.35, 0, 1.25), (0.36, 0.08, 0.46), ACERO, ACERO_M)
         bloque(m, (-2.35, -0.045, 1.27), (0.26, 0.012, 0.3), PANTALLA, (0, 0, 0))
-    # C: the cold door with its snowflakes in its frame of pipe, a desk and a kiosk beside it; cabinets in the bays to either side
-    hp = min(2.6, H_ARCO - 0.1)
-    with m.con(W(270, 0.36)):
-        for s in (-1, 1):
-            copo(m, (s * 0.66, -0.2, hp * 0.62), 0.24)
-            bloque(m, (s * 0.66, -0.2, 0.16), (0.9, 0.03, 0.06), CIAN, (1, 1, 1))
-        tubo(m, [(-1.62, -0.05, 0.0), (-1.62, -0.05, hp - 0.25), (-1.4, -0.05, hp - 0.02), (1.4, -0.05, hp - 0.02), (1.62, -0.05, hp - 0.25), (1.62, -0.05, 0.0)], 0.12, ACERO, 7, False, ACERO_M)
+    # C: the cold door with its snowflakes in its frame of pipe (the shell's: `copos`), a desk and a kiosk beside it; cabinets in the bays to either side
     with m.con(W(270)):
-        banco(m, -2.35, 0.95, (("monitor", 0.0),))
+        banco(m, -2.5, 0.95, (("monitor", 0.0),))  # (round 26: at -2.35 it stood within the hand swept before the door, and went)
         consola(m, 2.35, 0.0, 0.5, 1.25)
     with m.con(W(300)):
         caja_fria(m, -1.75, 0.0, 1.15, 1.3)
@@ -1836,7 +1853,11 @@ def jardinera(m, x, w=1.3, y=0.0, h=0.5):
     bloque(m, (x, y, h), (w + 0.06, 0.61, 0.06), COLOR, (0.8, 0.74, 0.64))
     for i in range(max(2, round(w / 0.4))):
         e = m.rng.uniform(0.3, 0.4)
-        mata(m, (x - w / 2 + 0.25 + (w - 0.5) * i / max(1, round(w / 0.4) - 1), y, h + 0.04), (e, e * 0.8, e), 7, 0.42)
+        xi = x - w / 2 + 0.25 + (w - 0.5) * i / max(1, round(w / 0.4) - 1)
+        # (Round 26) a head of green under the leaves, and more of them: the sheets' planters brim (S07-A, C); these
+        # were a few sprigs with the tub's rim in sight between them.
+        bola(m, (xi, y, h + 0.02), (0.27, 0.3), 7, 4, mat=COLOR, col=m.var((0.4, 0.7, 0.18), 0.1))
+        mata(m, (xi, y, h + 0.12), (e, e * 0.8, e * 1.15), 9, 0.5)
 
 
 SOFA = (0.9, 0.88, 0.86)
@@ -1964,9 +1985,33 @@ def comedor(m):
             dispensador(m, 0.46, h=1.8, w=0.85)
             jardinera(m, -1.9, 1.4)
             jardinera(m, 1.9, 1.4)
-    with m.con(W(270, 0.6)):
-        for x in (-2.5, -1.95, 1.95, 2.5):
-            armario(m, x, 0.0, 0.5, 0.95, 0.5)
+    with m.con(W(270, 0.6)):  # (round 26, S07-A's elevation C) two bins to the door's left, two kiosks to its right; they were four plain cabinets
+        for x in (-2.72, -2.23):  # (clear of the door by more than the hand that is swept before it, or they go)
+            papelera(m, x)
+        for x in (2.23, 2.72):
+            quiosco(m, x)
+
+
+PALIDO = (0.9, 0.91, 0.94)
+
+
+def papelera(m, x, y=0.0, w=0.44, h=0.92):
+    """A sorting bin: a pale body on its plinth, its lid, the slot's label aglow and a band of light on its front."""
+    bloque(m, (x, y, 0.04), (w - 0.06, 0.4, 0.08), ACERO, ACERO_O)
+    bloque(m, (x, y, 0.08 + (h - 0.08) / 2), (w, 0.46, h - 0.08), COLOR, PALIDO)
+    bloque(m, (x, y, h + 0.03), (w + 0.04, 0.5, 0.06), ACERO, ACERO_C)
+    bloque(m, (x, y - 0.235, h - 0.14), (w * 0.62, 0.012, 0.1), CIAN, (1, 1, 1))
+    bloque(m, (x, y - 0.235, h * 0.42), (w * 0.5, 0.012, 0.06), CIAN, (1, 1, 1))
+
+
+def quiosco(m, x, y=0.0, w=0.44, h=1.2):
+    """A slim kiosk: a pale body on its plinth, its screen at the breast, a strip of light under it."""
+    bloque(m, (x, y, 0.04), (w - 0.06, 0.36, 0.08), ACERO, ACERO_O)
+    bloque(m, (x, y, 0.08 + (h - 0.08) / 2), (w, 0.42, h - 0.08), COLOR, PALIDO)
+    bloque(m, (x, y - 0.215, h - 0.3), (w * 0.72, 0.012, 0.34), PANTALLA, (0, 0, 0))
+    bloque(m, (x, y - 0.224, h - 0.24), (w * 0.2, 0.01, 0.16), CIAN, (1, 1, 1))
+    bloque(m, (x, y - 0.224, h - 0.4), (w * 0.4, 0.01, 0.04), CIAN, (1, 1, 1))
+    bloque(m, (x, y - 0.215, h * 0.4), (w * 0.5, 0.012, 0.06), CIAN, (1, 1, 1))
 
 
 def mostrador(m, a, r=5.0, ancho=27.0, fondo_=1.4, cols=(ROJO, AMARILLO, ROJO)):
@@ -2249,7 +2294,7 @@ SALAS = {
     "laboratorio": dict(nombre="Laboratorio nutricional", lamina=("S05", "S05-B_Laboratorio_nutricional.png"), hacer=laboratorio, sitio=(-20, -3.9, 31.5), lados=dict(A=90, B=0, C=270, D=180), techo="radios", grados=106, altos=BAJOS,
                         cajas=dict(planta=(30, 35, 530, 500), A=(590, 8, 1530, 120), B=(590, 130, 1530, 243), C=(590, 253, 1530, 370), D=(590, 380, 1530, 498), iso1=(5, 510, 468, 765),
                                    iso2=(474, 510, 940, 765), suelo=(947, 510, 1232, 765), techo=(1240, 510, 1530, 765)), iso=(270, 290)),
-    "camara": dict(nombre="Cámara frigorífica", lamina=("S06", "S06-A_Camara_frigorifica.png"), hacer=camara, sitio=(20, -3.9, 31.5), lados=dict(A=90, B=0, C=270, D=180), ciego=GRIS_PANEL, techo="frio", grados=106, altos=BAJOS,
+    "camara": dict(nombre="Cámara frigorífica", lamina=("S06", "S06-A_Camara_frigorifica.png"), hacer=camara, copos=True, sitio=(20, -3.9, 31.5), lados=dict(A=90, B=0, C=270, D=180), ciego=GRIS_PANEL, techo="frio", grados=106, altos=BAJOS,
                    cajas=dict(planta=(30, 5, 530, 505), A=(588, 8, 1530, 120), B=(588, 130, 1530, 246), C=(588, 256, 1530, 372), D=(588, 380, 1530, 497), iso1=(5, 518, 466, 795),
                               iso2=(474, 518, 935, 795), techo=(943, 518, 1232, 795), suelo=(1240, 518, 1530, 795)), iso=(270, 285)),
     "conservacion": dict(nombre="Conservación", lamina=("S06", "S06-B_Conservacion.png"), hacer=conservacion, zocalo=(0.74, 0.75, 0.79), sitio=(20, 12.5, 26.0), lados=dict(A=90, B=0, C=270, D=180), techo="cian", grados=134, altos=BAJOS,
@@ -2460,20 +2505,88 @@ def holgar(m, sala, nv0, K):
     # What stands before a door, where it now is (the sixteenth batch's first try looked before moving the furniture: the
     # cold room lost its evaporator, a bay away from a door).
     fuera = set()
-    medio = 1.72 * K + 0.3  # half a door, widened with the shell, and a hand more
+    medio_de = lambda tipo: ((XF_ACERO + 0.13) if tipo == "acero" else 1.72) * K + 0.3  # half a door (a steel one's portal is the narrower), widened with the shell, and a hand more
     piezas = {}
     for v0, v1, f0, f1, g, p in trozos:
         piezas.setdefault(p, []).append((v0, v1, f0, f1))
-    for a in puertas_de(sala):
+    # (Round 26) What flanks a door steps aside instead of going: a slim thing (a kiosk, a bin, a screen on its stand)
+    # that the sheet stands beside the door, not before it, is slid along the wall until it clears the swept width, one
+    # after another on each side, if the bay has the room and nothing stands there. Until then the widened rooms lost
+    # every one of them: a wall's row moves straight out with the shell, the door grows with it and overtakes them.
+    cajas = {}
+    for p, tz in piezas.items():
+        vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
+        if vs:
+            cajas[p] = (min(v.x for v in vs), min(v.y for v in vs), max(v.x for v in vs), max(v.y for v in vs))
+    corridas = 0
+    for a, tipo in puertas_de(sala).items():
         c, s = math.cos(G(a)), math.sin(G(a))
+        medio = medio_de(tipo)
+        propia = (XF_ACERO + 0.13) if tipo == "acero" else 1.72  # the door's own half width in the sheet's room
+        cerca = []  # what stands by this door's wall, before it or to its sides: (piece, its reach from the middle, along the wall)
         for p, tz in piezas.items():
             vs = [m.v[i] for v0, v1, _, _ in tz for i in range(v0, v1)]
             if not vs:
                 continue
             ro = [v.x * c + v.y * s for v in vs]
             ta = [-v.x * s + v.y * c for v in vs]
-            if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio and max(ta) > -medio:
-                fuera.add(p)
+            if (min(ro) + max(ro)) / 2 > RS * K - 3.0 and min(ta) < medio + 1.5 and max(ta) > -medio - 1.5:
+                cerca.append((p, min(ro), max(ro), min(ta), max(ta)))
+        # The things there, each with whatever touches it (a pot and its plant, a bowl on its counter: they stay together).
+        padre = list(range(len(cerca)))
+
+        def raiz(i):
+            while padre[i] != i:
+                padre[i] = padre[padre[i]]
+                i = padre[i]
+            return i
+
+        for i, A in enumerate(cerca):
+            for j in range(i):
+                B = cerca[j]
+                if A[3] < B[4] + 0.02 and B[3] < A[4] + 0.02 and A[1] < B[2] + 0.02 and B[1] < A[2] + 0.02:
+                    padre[raiz(i)] = raiz(j)
+        juntas = {}
+        for i, q in enumerate(cerca):
+            juntas.setdefault(raiz(i), []).append(q)
+        cosas = []
+        for qs in juntas.values():
+            r0, r1, t0, t1 = min(q[1] for q in qs), max(q[2] for q in qs), min(q[3] for q in qs), max(q[4] for q in qs)
+            lado = 1 if t0 + t1 > 0 else -1
+            dentro = t0 if lado > 0 else -t1  # its edge on the door's side, as a distance from the door's middle
+            fina = K != 1 and t1 - t0 <= 1.0 and dentro >= propia  # slim, and beside the door in the sheet's room
+            cosas.append((dentro, lado, t1 - t0, r0, r1, fina, qs))
+        esperan = {q[0] for u in cosas if u[5] for q in u[6]}  # the slim ones not yet looked at: one that slides may push them on
+        libre = {1: propia * K + 0.1, -1: propia * K + 0.1}  # where a slim one may start: beside the portal
+        for dentro, lado, ancho, r0, r1, fina, qs in sorted(cosas, key=lambda u: u[0]):
+            if not fina:
+                for p, _, _, t0, t1 in qs:
+                    if t0 < medio and t1 > -medio:
+                        fuera.add(p)
+                continue
+            suyas = {q[0] for q in qs}
+            esperan -= suyas
+            if dentro >= libre[lado]:  # clear as it stands
+                continue
+            paso_ = libre[lado] - dentro
+            fin = libre[lado] + ancho
+            dx, dy = -s * paso_ * lado, c * paso_ * lado
+            nuevas = {p: (cajas[p][0] + dx, cajas[p][1] + dy, cajas[p][2] + dx, cajas[p][3] + dy) for p in suyas}
+            topa = any(q not in suyas and q not in fuera and q not in esperan and n[0] < b[2] and b[0] < n[2] and n[1] < b[3] and b[1] < n[3] for n in nuevas.values() for q, b in cajas.items())
+            if topa or fin > r0 * math.tan(G(15)) - (0.6 * K if r1 > (RS - 0.65) * K else 0.0):  # something stands there; or out of its bay, or into the pillar's foot if it stands that near the wall
+                fuera |= suyas
+                if ver:
+                    print("  TOPA" if topa else "  SIN SITIO", sala, a, round(dentro * lado, 2), round(ancho, 2), flush=True)
+                continue
+            for p in suyas:
+                for v0, v1, _, _ in piezas[p]:
+                    for i in range(v0, v1):
+                        m.v[i] = m.v[i] + Vector((dx, dy, 0))
+            cajas.update(nuevas)
+            libre[lado] = fin + 0.03
+            corridas += 1
+    if ver and corridas:
+        print("CORRIDAS", sala, corridas, flush=True)
     if fuera:
         quita = set()
         for v0, v1, f0, f1, g, p in trozos:

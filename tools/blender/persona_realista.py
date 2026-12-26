@@ -4174,23 +4174,37 @@ def build_boots(body, W, co, bvh, P):
                 fs += [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for k in range(3)]
             if fs:
                 pcs.append(((vs, fs), lace))
-        if b.get("toeCap"):                                      # a metal cap with the shape of the boot's toe, down over the sole's edge
+        if b.get("toeCap"):                                      # a metal toe cap, its own piece: a wall round the sole's toe that climbs the boot and closes over it
             ymin_ = float(foot[:, 1].min())
             tl_ = b.get("toeLen", 0.040)
-            me_ = upper.data
-            idx, vs, fs = {}, [], []
-            for pol in me_.polygons:
-                cs = [me_.vertices[i_].co for i_ in pol.vertices]
-                if all(c_.x * sx > 0 and c_.y < ymin_ + tl_ and c_.z > h_ + 0.007 for c_ in cs):
-                    for i_ in pol.vertices:
-                        if i_ not in idx:
-                            v_ = me_.vertices[i_]
-                            nh_ = Vector((v_.normal.x, v_.normal.y, 0.0))
-                            nh_ = nh_.normalized() if nh_.length > 1e-5 else Vector((0, -1, 0))
-                            idx[i_] = len(vs)
-                            vs.append(v_.co + v_.normal * 0.0028)
-                    fs.append(tuple(idx[i_] for i_ in pol.vertices))
-            if fs:
+            sel_ = [q.y < ymin_ + tl_ for q, _ in line]
+            if any(sel_) and not all(sel_):
+                i0 = next(i for i in range(n) if sel_[i] and not sel_[i - 1])
+                arc = []
+                while sel_[i0 % n] and len(arc) < n:
+                    arc.append(line[i0 % n])
+                    i0 += 1
+                m_ = len(arc)
+                vs, fs = [], []
+                for z_ in (0.002, h_ * 0.55, h_ + 0.004):         # the wall, outside the sole's edge
+                    vs += [Vector((q.x, q.y, z_)) + d * 0.0080 for q, d in arc]
+                prev = vs[-m_:]
+                for dz in (0.011, 0.020, 0.030, 0.040):          # up the boot's own shape
+                    row = []
+                    for k_, (q, d) in enumerate(arc):
+                        e = land.ray_cast(Vector((q.x, q.y, h_ + dz)) + d * 0.04, -d, 0.09)[0]
+                        row.append(e + d * 0.0030 if e is not None else Vector((prev[k_].x - d.x * 0.007, prev[k_].y - d.y * 0.007, h_ + dz - 0.004)))
+                    vs += row
+                    prev = row
+                rows_n = len(vs) // m_
+                for r_ in range(rows_n - 1):
+                    fs += [(r_ * m_ + k_, r_ * m_ + k_ + 1, (r_ + 1) * m_ + k_ + 1, (r_ + 1) * m_ + k_) for k_ in range(m_ - 1)]
+                cq = sum((Vector((q.x, q.y, 0.0)) for q, _ in arc), Vector()) / m_
+                top = land.ray_cast(Vector((cq.x, cq.y + 0.004, 0.25)), Vector((0, 0, -1)), 0.4)[0]
+                if top is not None:
+                    vs.append(top + Vector((0, 0, 0.0032)))
+                    fs += [((rows_n - 1) * m_ + k_, (rows_n - 1) * m_ + k_ + 1, len(vs) - 1) for k_ in range(m_ - 1)]
+                    fs.append(((rows_n - 1) * m_ + m_ - 1, (rows_n - 1) * m_, len(vs) - 1))
                 pcs.append(((vs, fs), b["toeCap"]))
     if b.get("lift"):
         # a heeled boot: behind the ball of the foot the shoe and its sole rise towards the heel (the ankle and the skeleton stay)
@@ -5641,7 +5655,7 @@ PERSONAS = {
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
                  necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hairShell=dict(tiers=[(1.590, 0.016), (1.550, 0.011), (1.505, 0.006)]), hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hairShell=dict(top=1.686, tiers=[(1.590, 0.016), (1.550, 0.011), (1.505, 0.006)]), hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers

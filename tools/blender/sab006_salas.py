@@ -1203,15 +1203,18 @@ def marmita(m, x, y=0.0, r=1.2):
     for i in range(4):
         b = TAU * i / 4 + 0.785
         px, py = x + r * 1.02 * math.cos(b), y + r * 1.02 * math.sin(b)
-        bloque(m, (px, py, 0.95), (0.12, 0.12, 1.9), ACERO, ACERO_C)
+        bloque(m, (px, py, 0.8), (0.14, 0.14, 1.6), ACERO, ACERO_C)
+        with m.con(Matrix.Translation((x, y, 0.0)) @ Matrix.Rotation(TAU * i / 4, 4, 'Z')):  # the low rails that join them
+            for z in (0.2, 0.42):
+                bloque(m, (r * 0.72, 0.0, z), (0.08, r * 1.44, 0.08), ACERO, ACERO_C)
         cilindro(m, (px, py, 0.0), 0.12, 0.12, ORO, ORO_C, 6)
-    torno(m, (x, y, 0.55), [(0.0, 0.0), (r * 0.5, 0.06 * k), (r * 0.85, 0.3 * k), (r, 0.62 * k), (r, 0.85 * k), (r * 1.07, 0.85 * k), (r * 1.07, 0.95 * k), (r * 0.9, 1.0 * k), (0.26, 1.08 * k), (0.26, 1.3 * k), (0.0, 1.3 * k)], 14, ACERO, ACERO_M)
-    torno(m, (x, y, 0.55 + 0.4 * k), [(r + 0.02, 0.0), (r + 0.02, 0.08)], 14, ORO, ORO_C)
-    bloque(m, (x, y - r - 0.03, 0.55 + 0.72 * k), (0.5, 0.02, 0.09), CIAN, (1, 1, 1))
+    torno(m, (x, y, 0.25), [(0.0, 0.0), (r * 0.5, 0.06 * k), (r * 0.85, 0.3 * k), (r, 0.62 * k), (r, 0.85 * k), (r * 1.07, 0.85 * k), (r * 1.07, 0.95 * k), (r * 0.9, 1.0 * k), (0.26, 1.08 * k), (0.26, 1.3 * k), (0.0, 1.3 * k)], 14, ACERO, ACERO_M)
+    torno(m, (x, y, 0.25 + 0.4 * k), [(r + 0.02, 0.0), (r + 0.02, 0.08)], 14, ORO, ORO_C)
+    bloque(m, (x, y - r - 0.03, 0.25 + 0.72 * k), (0.5, 0.02, 0.09), CIAN, (1, 1, 1))
     # (its hood a tall bright cone, as the iso views draw it: it was a flat lid)
-    torno(m, (x, y, 2.5), [(r * 1.12, 0.0), (r * 1.12, 0.14), (r * 0.78, 0.5), (0.4, 1.02), (0.24, 1.06), (0.24, 1.3 if CORTE else 1.9)], 14, ACERO, ACERO_M)
+    torno(m, (x, y, 2.2), [(r * 1.12, 0.0), (r * 1.12, 0.14), (r * 0.78, 0.5), (0.4, 1.02), (0.24, 1.06), (0.24, 1.3 if CORTE else 2.2)], 14, ACERO, ACERO_M)
     for s in (-1, 1):
-        bloque(m, (x + s * r * 0.5, y - r * 0.97, 2.57), (0.3, 0.03, 0.06), CIAN, (1, 1, 1))
+        bloque(m, (x + s * r * 0.5, y - r * 0.97, 2.27), (0.3, 0.03, 0.06), CIAN, (1, 1, 1))
 
 
 def grafica(m, x, y, zc, w, h):
@@ -1909,7 +1912,7 @@ def jardinera(m, x, w=1.3, y=0.0, h=0.5):
 SOFA = (0.9, 0.88, 0.86)
 
 
-def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
+def sofa_curvo(m, a, r=9.3, R=2.6, medio=98.0):
     """A plump sofa bent into a C (S07-A's plan and iso views): it turns its back to a tub of greens in its hollow, which
     opens to the wall; one sits round its outside, looking at the room."""
     c = tuple(polar(r, G(a)))[:2]
@@ -1919,17 +1922,18 @@ def sofa_curvo(m, a, r=9.3, R=2.6, medio=80.0):
         b = a0 + (a1 - a0) * k / 6
         sector(m, R - 0.1, R + 0.01, b - 1.6, b + 1.6, 0.0, 0.33, COLOR, (0.8, 0.76, 0.72), 2, c=c)
     sector(m, R - 0.78, R + 0.04, a0, a1, 0.33, 0.48, COLOR, SOFA, c=c)  # the seat
-    sector(m, R - 1.4, R - 0.68, a0 - 2, a1 + 2, 0.33, 0.98, COLOR, SOFA, c=c)  # its thick back
-    sector(m, R - 1.33, R - 0.75, a0 - 2, a1 + 2, 0.98, 1.04, COLOR, (0.97, 0.96, 0.94), c=c)
+    sector(m, R - 1.16, R - 0.68, a0 - 2, a1 + 2, 0.33, 0.86, COLOR, SOFA, c=c)  # its back
+    sector(m, R - 1.1, R - 0.74, a0 - 2, a1 + 2, 0.86, 0.92, COLOR, (0.97, 0.96, 0.94), c=c)
     for b in (a0, a1):
-        sector(m, R - 1.4, R + 0.04, b - 4, b + 4, 0.0, 0.72, COLOR, SOFA, 2, c=c)  # an arm at either end, down to the floor
-    cilindro(m, (c[0], c[1], 0.0), R - 1.4, 0.8, COLOR, (0.8, 0.74, 0.64), 14)  # the tub
-    disco(m, (c[0], c[1], 0.78), R - 1.48, COLOR, (0.3, 0.22, 0.14), 14)
+        sector(m, R - 1.16, R + 0.04, b - 4, b + 4, 0.0, 0.72, COLOR, SOFA, 2, c=c)  # an arm at either end, down to the floor
+    c = tuple(polar(r + 0.3, G(a)))[:2]  # the tub, lower than the back and towards the wall: its green spills out of the C's mouth
+    cilindro(m, (c[0], c[1], 0.0), R - 1.48, 0.55, COLOR, (0.8, 0.74, 0.64), 14)
+    disco(m, (c[0], c[1], 0.53), R - 1.56, COLOR, (0.3, 0.22, 0.14), 14)
     for k in range(7):
         e = m.rng.uniform(0.4, 0.52)
         q = polar(0.62 if k else 0.0, TAU * k / 6)
-        bola(m, (c[0] + q.x, c[1] + q.y, 0.84), (0.4, 0.34), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))  # (round 30: it brims, as the plan and the iso views)
-        mata(m, (c[0] + q.x, c[1] + q.y, 0.95), (e, e, e * 1.3), 10, 0.95)
+        bola(m, (c[0] + q.x, c[1] + q.y, 0.6), (0.4, 0.34), 7, 4, mat=COLOR, col=m.var((0.36, 0.66, 0.16), 0.1))  # (round 30: it brims, as the plan and the iso views)
+        mata(m, (c[0] + q.x, c[1] + q.y, 0.72), (e, e, e * 1.3), 10, 0.95)
 
 
 def dispensador(m, x, y=0.0, h=1.6, w=0.6):
@@ -2017,8 +2021,8 @@ def comedor(m):
         buffet(m)
     for a, r, R, n in ((132, 4.85, 1.15, 5), (48, 4.85, 1.15, 5), (180, 5.7, 1.5, 6), (0, 5.7, 1.5, 6), (229, 5.15, 1.15, 5), (311, 5.15, 1.15, 5), (270, 6.7, 1.45, 6)):
         mesa_redonda(m, polar(r, G(a)), R, n)
-    for a in (138, 42, 216, 324):
-        sofa_curvo(m, a)
+    for a, medio in ((143, 86.0), (42, 98.0), (216, 98.0), (324, 98.0)):
+        sofa_curvo(m, a, medio=medio)  # (the first keeps clear of the school's door, at 120: what stands before a door is taken away whole)
     # by the windows: tables with their stools and planters of greens; the dispensers on B and D; bins by the door
     for a in (120, 60, 240, 300):
         with m.con(W(a)):

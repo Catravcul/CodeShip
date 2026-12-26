@@ -9,8 +9,12 @@
 > resaltan por su compleja apariencia».
 
 > **Canon (2026-12-25).** El maestro de la Sabana V4.8 (§07, §09) y el del Universo V1.1 (§04) describen el RTS de otra
-> manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5.
+> manera en recursos, unidades, combate y edificios: ver [../canon/contradicciones.md](../canon/contradicciones.md) C1–C5
+> (todas decididas; ver [../canon/decisiones.md](../canon/decisiones.md)).
 > Lo de abajo sigue construido así hasta que Berón decida.
+> **Decidido 2026-12-25** ([../canon/decisiones.md](../canon/decisiones.md)): el combate cuerpo a cuerpo también es hechicería
+> (el hechicero modifica sus órganos, células y átomos); cada unidad mezcla la inclinación de **cuerpo** y la de
+> **invocación** (campos, teletransporte, proyectiles). Aprobado 23:19: cada unidad = nivel × profesión × inclinación (§4).
 
 Los tres planos (canon de Cold Sanctuary, [world-topology-and-planes.md](../cold-sanctuary/sistemas/world-topology-and-planes.md) §1 y §4):
 **microcosmos** (las simulaciones por dentro: la Academia, [microcosmos.md](microcosmos.md)), **mesocosmos** (el santuario
@@ -43,36 +47,61 @@ números: todo lo de abajo es nuestro.
   primero (`reconstruccion`). Los edificios nuevos pueden salir más modernos (avance de época, canon §4).
 - Gana quien deja al otro sin edificio principal (fase 2: también por territorio y por acuerdos).
 
-## 3. Recursos
+## 3. Recursos (los del maestro de la Sabana, desde 2026-12-25)
 
-| Recurso | Qué es | De dónde sale |
+> Berón, 2026-12-25 23:14, al proponerle pasar a los cinco recursos del maestro de la Sabana (§07): «Sí, nuestro
+> sistema era más antiguo». Sustituye a energía, materiales y sustento.
+
+| Recurso | Qué es | De dónde sale (código SAB del maestro) |
 |---|---|---|
-| **Energía** | La moneda: hechizos, reclutar, construir | Huerto solar (plantas y sol) |
-| **Materiales** | Madera y piedra | Taller |
-| **Sustento** | El tope del ejército (cada guerrero ocupa sustento mientras vive) | Campos de cosecha y el edificio del santuario |
+| **Biomasa** | Plantas, fibras, resinas, precursores | Campos de cosecha (SAB-007) |
+| **Materia técnica** | Metales, cerámicas, membranas, componentes | Taller (SAB-009) |
+| **Energía** | Hechizos, reclutar, construir; primero solar | Huerto solar (SAB-011) |
+| **Alimentos** | La comida de todos | Campos de cosecha (SAB-007; más adelante SAB-006 la procesa) |
+| **Conocimiento** | La investigación: paga los avances (`AVANCES`) | Sala de avances (SAB-002) |
 
-**Manutención** (nuestros números): tope 120; con ≤ 60 de sustento usado se cobra el 100 % de la energía, con 61–90 el
-70 %, con 91–120 el 45 %. `SUSTENTO` en `data/ejercito.ts`.
+- **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
+  `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
+  25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
+- **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
+  **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
+  recursos que se gastan.
+- **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
+  61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
 
-## 4. Los cinco niveles de guerreros (Berón)
+## 4. Los cinco niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
-| Nivel | Quiénes | Edificio | Pide | Tope |
-|---|---|---|---|---|
-| 1 | La **fauna** del santuario en **forma humana** | Acogida de animales (ala de perros, ala de gatos) | grado 1 | sustento |
-| 2 | Los **maestros** | Escuela de maestros | grado 2 + avance 1 | sustento |
-| 3 | Los **emblemas** (nacen de su esfera, en forma animal) | Vivero de esferas | grado 3 + avance 2 | sustento |
-| 4 | El **guardián** (criatura dracónica o dinosaurio) y su **barrera** natural o artificial | Núcleo del guardián | grado 3 + avance 3 | 1 |
-| 5 | Los **héroes**: no gigantes, de apariencia compleja | Salón del grimorio (ahí descansan y vuelven) | 1.º grado 1 (solo sustento), 2.º grado 2, 3.º grado 3 | 3 |
+> «Los niveles de ejército van por el poder». El poder se mide en veces «el animal normal más poderoso que exista o haya
+> existido» (`poder` en `NIVELES`; es canon, no los números de la partida).
+
+| Nivel | Quiénes | Poder | Edificio | Pide | Tope |
+|---|---|---|---|---|---|
+| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Residencias | grado 1 | población |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Escuela de maestros | grado 2 + avance 1 | población |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Vivero de esferas | grado 3 + avance 2 | población |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Núcleo del guardián | grado 3 + avance 3 | 1 |
+| 5 | **Jefes finales** (antes «héroes»): como el Wendigo del santuario de hielo | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Salón del grimorio | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
+| — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
+
+La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
-tope, sustento, energía o materiales).
+tope, población o el primer recurso que falte).
+
+**Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
+maestro de la Sabana §09: constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador,
+piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 2 m: el
+hechicero refuerza sus órganos, células y átomos) y la de **invocación** (campos, teletransporte, proyectiles, 14 m).
+La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %…) y la experiencia puede moverlo
+(`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, ×1,15 con gimnasio (cuerpo) o sala de
+yoga (invocación): `PROFESIONES` y `COMBATE` en `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
 
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
 
-**Héroes**: el primero es **el Wendigo** (abajo). Los siguientes, por diseñar con Berón (uno por santuario, de
-apariencia compleja; subirán de nivel con experiencia del duelo amistoso).
+**Jefes finales**: el primero es **el Wendigo** (abajo), el del santuario de hielo. Uno por santuario, por diseñar con
+Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
 
 ## 5. Los edificios (la base: el edificio del santuario 8)
 
@@ -81,19 +110,21 @@ macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
 
 | Edificio | Papel | Da | Sala del edificio 8 |
 |---|---|---|---|
-| Edificio del santuario | principal | grados 1→2→3, sustento | el exterior |
-| Campos de cosecha | recurso | sustento | campos para cosechar |
+| Edificio del santuario | principal | grados 1→2→3, población | el exterior |
+| Residencias | tropa | población (SAB-004) y nivel 1 | residencia |
+| Campos de cosecha | recurso | alimentos y biomasa | campos para cosechar |
 | Huerto solar | recurso | energía | — |
-| Taller | recurso | materiales, reparaciones | — |
-| Acogida de animales | tropa | nivel 1 | acogida de perros y de gatos |
+| Taller | recurso | materia técnica, reparaciones | — |
+| Gestión hídrica | recurso | agua (SAB-012) | — |
+| Acogida de animales | apoyo | cuida animales; los transformados pasan al nivel 2 | acogida de perros y de gatos |
 | Escuela de maestros | tropa | nivel 2 | — |
 | Vivero de esferas | tropa | nivel 3 | — |
 | Núcleo del guardián | defensa | nivel 4 | — |
-| Salón del grimorio | tropa | nivel 5 (héroes) | residencia (un aposento por residente) |
-| Sala de avances | avance | avances 1→2→3 | — |
+| Salón del grimorio | tropa | nivel 5 (jefes finales) | residencia (un aposento por residente) |
+| Sala de avances | avance | conocimiento, avances 1→2→3 | — |
 | Hospital | apoyo | los rendidos descansan la mitad | hospital |
-| Gimnasio | apoyo | +energía de las tropas | gimnasio |
-| Sala de yoga | apoyo | soplos más fuertes | yoga |
+| Gimnasio | apoyo | golpes de cuerpo más fuertes | gimnasio |
+| Sala de yoga | apoyo | invocaciones más fuertes | yoga |
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 

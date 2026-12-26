@@ -20,7 +20,7 @@ import { SITIOS_ESCUELA, pisoEscuela } from "@modules/lengai/domain/escuela";
 import { SITIOS_MATRIZ, pisoMatriz } from "@modules/lengai/domain/matriz";
 import { SITIOS_RESIDENCIAS, pisoResidencias } from "@modules/lengai/domain/residencias";
 import { SITIOS_CONVIVENCIA, pisoConvivencia } from "@modules/lengai/domain/convivencia";
-import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, puertaCerca, salaInterior, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
+import { PUERTAS_SALAS, SALAS_INTERIORES, camaraEnSala, deSala, dentroDeSala, enSala, pasoEn, puertaCerca, salaInterior, sueloSala, techoSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { EscenaInterior } from "./adapters/three/escena-interior";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { PersonasLengai } from "./lengai-personas";
@@ -414,7 +414,8 @@ export function crearLengai(o: { readonly camera: THREE.PerspectiveCamera; say(t
       if (sec !== seccion) abrir(sec);
     },
     aqui: (): AlAlcance | undefined => {
-      if (dentro) return { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
+      // Inside, «Salir» only at the room's way out (its light, where she arrived: salas-interiores.ts `pasosDe`).
+      if (dentro) return pasoEn(dentro.sala, paseo.x, -paseo.z, paseo.y) && { label: `Salir: ${dentro.sala.nombre}`, word: "Salir", puerta: true, run: salirDe };
       const s = salaInterior(puertaCerca(paseo.x, paseo.z, paseo.y)?.sala ?? "");
       return s && { label: `Entrar: ${s.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(s, pose()) };
     },

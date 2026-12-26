@@ -66,6 +66,16 @@ alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dó
 una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `lengai.ts`, el botón naranja «Entrar» en una
 puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
 donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
+
+**Los puntos de una sala (regla §2.15).** Dentro, el botón solo se ofrece en los puntos de la sala (`SalaInterior.pasos`,
+`pasosDe`, `pasoEn`): el de salida («Salir») y uno ante cada puerta a otra sala («Pasar», con `a`: la sala a la que da;
+`llegadaPor` la deja ante la puerta de vuelta). Una sala que no declara puntos tiene uno, el de salida, donde se llega.
+`EscenaInterior` pone en cada punto su luz (`adapters/three/baliza-paso.ts`): naranja la salida, azul el paso a otra sala;
+fuera, la misma luz naranja marca cada puerta del edificio. Al pasar de sala por una puerta, la salida de la nueva es su
+propia puerta de fuera. Y entre los muebles y por las puertas pasan tres personas juntas (2 m): si la lámina los junta
+más, la sala se exporta más ancha con los muebles a su tamaño (`HOLGURA` y `holgar` en `sab006_salas.py`, que también
+quita lo que queda ante una puerta), y la prueba mide con los obstáculos del juego que un cuerpo de 2 m va de la salida a
+todas las puertas.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
 los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
@@ -163,7 +173,7 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 | Matriz Fundacional (SAB-003, el núcleo) | Sabana | `tools/blender/matriz_fundacional.py`; revisión vista a vista en [matriz-revision.md](matriz-revision.md) |
 | Residencias Comunitarias (SAB-004) | Sabana | `tools/blender/residencias_comunitarias.py` |
 | Centro de Convivencia (SAB-005) | Sabana | `tools/blender/centro_convivencia.py` (exterior) y `convivencia_salas.py` (15 salas) |
-| SAB-002, variación de la escuela | Sabana nueva, sector D2 | De los GLB de Berón: `tools/blender/sab002_juego.py` (3 niveles y 5 salas aparte) |
+| SAB-002, variación de la escuela | Sabana nueva, sector D2 | `tools/blender/sab002.py` (la escuela con los cambios de su paquete y los materiales de Berón) y `sab002_juego.py` (3 niveles y 5 salas aparte); revisión en [sab002-revision.md](sab002-revision.md) |
 | Centro de Alimentación (SAB-006) | Sabana nueva, sector G3 | `tools/blender/sab006.py` (exterior) y `sab006_salas.py` (11 salas aparte); revisión en [sab006-revision.md](sab006-revision.md) |
 
 ## El catálogo de edificios (2026-12-25)

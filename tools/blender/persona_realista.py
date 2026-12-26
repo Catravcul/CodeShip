@@ -4107,6 +4107,14 @@ def build_skirt(body, W, co, P):
     return obj, hidden
 
 
+STRIP_SIGNS = [s_.split("|") for s_ in (             # the signs woven into a `motif` strip, eight by eight
+    "..XXXX..|.X....X.|X......X|X..XX..X|X..XX..X|X......X|.X....X.|..XXXX..",
+    "...XX...|..X..X..|.X....X.|X......X|X......X|.X....X.|..X..X..|...XX...",
+    "..XXXX..|.X......|X.......|X.......|X.......|X.......|.X......|..XXXX..",
+    "X......X|.X....X.|..X..X..|...XX...|...XX...|..X..X..|.X....X.|X......X",
+    "...XX...|...XX...|X..XX..X|.XXXXXX.|.XXXXXX.|X..XX..X|...XX...|...XX...")]
+
+
 def build_shoes(body, W, co, bvh, P):
     z = co[:, 2]
     inc = z < P.get("shoeTop", 0.095)
@@ -5676,7 +5684,7 @@ PERSONAS = {
                 dict(path=[(0.084, 0.010, 1.705), (0.094, 0.009, 1.605), (0.090, 0.008, 1.533)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.084, 0.026, 1.705), (0.094, 0.022, 1.613), (0.086, 0.018, 1.548)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
                 dict(path=[(0.084, 0.042, 1.705), (0.094, 0.041, 1.603), (0.090, 0.040, 1.528)], w=0.0190, color=0x121012, taper=True, across=(0, 1, 0), fold=0.003, joint="Head"),
-                dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc89a48, zig=True, every=9, tassels=4, tassel=0x8a2430),
+                dict(path=[(0.060, -0.060, 1.470), (0.110, 0.000, 1.492), (0.150, 0.090, 1.440), (0.158, 0.135, 1.250), (0.162, 0.142, 0.900), (0.165, 0.138, 0.620)], w=0.062, color=0x6a1c2c, color2=0xc08a44, motif=True, tassels=4, tassel=0x8a2430),
                          dict(path=[(0.075, -0.118, 0.990), (0.085, -0.128, 0.850), (0.090, -0.128, 0.700)], w=0.036, color=0x1e4a3a, color2=0xb89a50, every=6, joint="Hips"),
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
                  necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
@@ -5880,8 +5888,8 @@ PERSONAS = {
                      tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
                               waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, ceilBack=1.455, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a, piping=0xc9a23e)),
                      shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, toeLen=0.036, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
-        strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
-                dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
+        strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=3, tassel=0xc9a23e, joint="Hips"),
+                dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, motif=True, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)]},
                      face=[
                          # an oval face with full cheeks, a soft jaw and a rounded chin
@@ -6253,17 +6261,18 @@ def make(pid):
             parts.append(ho)
     for si, st in enumerate(P.get("strips", [])):       # hanging cloth: a scarf's ends, a sash's tails (a ribbon along a path)
         path = [Vector(q) for q in st["path"]]
-        dense = [path[i].lerp(path[i + 1], k / 6) for i in range(len(path) - 1) for k in range(6)] + [path[-1]]
+        nd_ = 14 if st.get("motif") else 6               # (motif: a finer weave, so thin drawn signs fit on it)
+        dense = [path[i].lerp(path[i + 1], k / nd_) for i in range(len(path) - 1) for k in range(nd_)] + [path[-1]]
         for _ in range(3):
             dense = [dense[0]] + [(dense[i - 1] + 2 * dense[i] + dense[i + 1]) / 4 for i in range(1, len(dense) - 1)] + [dense[-1]]
         ac = Vector(st.get("across", (1, 0, 0))).normalized()
-        hw_s, us = st.get("w", 0.05), (-1.0, -0.5, 0.0, 0.5, 1.0)
+        hw_s, us = st.get("w", 0.05), (tuple(-1.0 + i / 6 for i in range(13)) if st.get("motif") else (-1.0, -0.5, 0.0, 0.5, 1.0))
         vs, fs = [], []
         for i, q in enumerate(dense):
             tg = (dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]).normalized()
             nr_ = tg.cross(ac).normalized()
             for u in us:
-                vs.append(q + ac * hw_s * u * ((math.sin(math.pi * (0.06 + 0.94 * i / (len(dense) - 1))) ** 0.6) if st.get("taper") else 1.0) + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35))
+                vs.append(q + ac * hw_s * u * ((math.sin(math.pi * (0.06 + 0.94 * i / (len(dense) - 1))) ** 0.6) if st.get("taper") else 1.0) + nr_ * st.get("fold", 0.006) * math.cos(u * 4.2 + i * 0.35 * 6 / nd_))
         for i in range(len(dense) - 1):
             for k in range(len(us) - 1):
                 a_ = i * len(us) + k
@@ -6274,7 +6283,8 @@ def make(pid):
             for pi_, pol in enumerate(so_.data.polygons):
                 row, k = divmod(pi_, len(us) - 1)
                 zig_ = st.get("zig") and row % 4 == (k if (row // 4) % 2 == 0 else len(us) - 2 - k)   # a woven zigzag running down the cloth
-                if zig_ or row % st.get("every", 5) == 2 and k in st.get("cols", (1, 2)) or k in st.get("edge", ()) :
+                mot_ = st.get("motif") and (k in (1, 10) or 2 <= k <= 9 and row % 12 < 8 and STRIP_SIGNS[(row // 12 + si) % len(STRIP_SIGNS)][row % 12][k - 2] == "X")   # thin signs of the second colour between two edge lines
+                if mot_ or not st.get("motif") and zig_ or not st.get("motif") and row % st.get("every", 5) == 2 and k in st.get("cols", (1, 2)) or k in st.get("edge", ()) :
                     pol.material_index = 1
         sd = so_.modifiers.new("grosor", "SOLIDIFY")
         sd.thickness = 0.003

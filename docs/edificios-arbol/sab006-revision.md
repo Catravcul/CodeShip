@@ -542,7 +542,7 @@ Falta:
 
 Diferencias que siguen apuntadas para las vueltas siguientes:
 
-- Exterior: ver «Exterior, vuelta 35» y «vueltas 36 a 38».
+- Exterior: ver «Exterior, vuelta 35» y «vueltas 36 a 39».
 - Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
   pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
   que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas.
@@ -588,7 +588,7 @@ Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, m�
 mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
 sin tarjeta gráfica, más de un minuto.
 
-## Exterior, vueltas 36 a 38 (26 de diciembre)
+## Exterior, vueltas 36 a 39 (26 de diciembre)
 
 - **Copas**: la textura (`manzano_tex`) dibuja rosetas de hojas puntiagudas, como en la principal; eran manchas redondas.
 - **Raíces**: doce más por árbol, que se cruzan por encima y por debajo de las gruesas.
@@ -602,8 +602,16 @@ sin tarjeta gráfica, más de un minuto.
   Manzanas: 60 y 54, algo mayores (eran 46 y 42). Raíces: hebras claras por el lomo de cada raíz grande, que se separan al
   llegar al suelo, sobre las menores en sombra; curvas, sin codos (`suave`).
 
-Queda distinto: las copas son más anchas y bajas que en la vista posterior y las laterales, donde se ve más tronco: suben y se
-estrechan solo si suben también las hojas solares, que se apoyan junto a ellas, y la vista principal, que manda, ya coincide.
+- **Vuelta 39**: por detrás, las matas del borde colgaban unos 2,5 m más; ya no, y las copas son el mismo paraguas por delante y
+  por detrás, con las ramas y el tronco a la vista (posterior y laterales). Repasadas las siete vistas.
+
+Queda distinto porque las láminas se contradicen entre sí (manda la principal):
+
+- **Ancho de la copa del árbol de atrás**: unos 40 m en la frontal, la posterior y las laterales; en la principal es más ancha
+  que las de delante. El modelo, 49 m, queda en medio.
+- **La cenital** pone la manzana tumbada en el centro, con cuatro hojas en cruz; la frontal y la principal, de pie y delante,
+  con las hojas a los lados.
+- **Las laterales** ponen el árbol más alto en medio; la frontal y la posterior, detrás.
 
 ## Salas, vuelta 29 (26 de diciembre)
 

@@ -50,7 +50,7 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 | 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | — | 17 de 17 |
 | 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
 | 1 · polo (`polo`) | — | la ventisca | — | el Wendigo | 0 de 10 |
-| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | — | ¿? | 0 de 10 |
+| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |
 | 3 · reino | el dragón | viento de la membrana | abeja | — | sin lista de especies |
@@ -59,13 +59,14 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS1. Un jefe final por santuario, diseñado con Berón (el Wendigo es el modelo).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
-- [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín, *propuesta nuestra*).
-- [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana), y la lista de especies del 2 y el 3 en la ley.
+- [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).
+- [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
 - [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).
-- [ ] LS8. Lo aprendido de los maestros de la Sabana se guarda en la ranura cuando los escenarios sueltos guarden (P5).
+- [ ] LS10. La morsa insignia, esculpida como el pangolín (hoy, la figura de bloques de la librería), y su ciclo de vida.
+- [ ] LS8. Lo aprendido de los maestros de la Sabana y del polo se guarda en la ranura cuando los escenarios sueltos guarden (P5).
 
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 
@@ -177,7 +178,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M2. Diseño del macrocosmos (guerra amistosa estilo RTS, 5 niveles, recursos, manutención, edificios) y sus datos
   y reglas con pruebas (`src/modules/macrocosmos/`).
 - [ ] M3. Vista del macrocosmos desde arriba y la primera guerra jugable (fase 2).
-- [ ] M4. Guardián propio del polo (dracónico o dinosaurio) y gigantes elementales por santuario.
+- [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).
 
 ## R. Ronda de Berón 2026-12-17 09:37 (arreglos) y 10:20 (Wendigo)

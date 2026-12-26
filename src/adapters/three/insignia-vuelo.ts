@@ -5,6 +5,7 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { CuerpoEsculpido } from "./esculpido";
+import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { FiguraMorfologica } from "./morfologia";
 
 /**
@@ -20,8 +21,11 @@ export interface OpcionesInsignia {
   readonly adulto: number;
   readonly nace: number;
   readonly esfera: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
-  /** Cómo se mueve al volar (a la hora `t` de la escena); si no, su gesto de andar. */
+  /** Cómo se mueve al volar (a la hora `t` de la escena); si no, su `gesto` (andar). */
   readonly pose?: (t: number) => Parameters<FiguraMorfologica["aplicar"]>[0];
+  readonly gesto?: GestoId;
+  /** Sin la bruma de la escena (donde es tan densa que no se vería). */
+  readonly sinNiebla?: boolean;
 }
 
 export class InsigniaVuelo {
@@ -40,6 +44,12 @@ export class InsigniaVuelo {
     vientre.position.set(e.x, e.y, e.z);
     this.root.add(vientre);
     for (const c of this.cuerpos) c.update();
+    // It is seen whole from afar, like its guardian: the scene's haze (its storm is far nearer) does not cover it.
+    if (o.sinNiebla)
+      this.root.traverse((n) => {
+        const m = (n as THREE.Mesh).material;
+        for (const q of Array.isArray(m) ? m : m ? [m] : []) (q as THREE.MeshStandardMaterial).fog = false;
+      });
   }
 
   private figura(largo: number): FiguraMorfologica {
@@ -65,7 +75,7 @@ export class InsigniaVuelo {
     r.position.set(p.x, p.y, p.z);
     r.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
     if (this.o.pose) this.fig.aplicar(this.o.pose(t), t);
-    else this.fig.animar("andar", t);
+    else this.fig.animar(this.o.gesto ?? "andar", t);
     this.cuerpos[0]?.update();
   }
 }

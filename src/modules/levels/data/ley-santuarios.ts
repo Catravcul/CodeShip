@@ -2,6 +2,8 @@ import { HABITATS } from "../../sabana/domain/habitats";
 import { FAUNA_POLO } from "../../polo/data/hinlopen";
 import { FAUNA_SELVA } from "../../selva/data/mamiraua";
 import { MAESTROS_SABANA } from "../../maestros/data/sabana";
+import { MAESTROS_POLO } from "../../maestros/data/polo";
+import { EMBLEMA_POLO, EXPLOTADA_MORSA, GUARDIAN_POLO } from "../../polo/application/personajes";
 import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN, GUARDIAN_SABANA } from "../../sabana/application/personajes";
 import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
 import type { LeyEscenario } from "../domain/ley-santuarios";
@@ -35,7 +37,11 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   },
   { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: [], especies: ids(FAUNA_SELVA), maestros: [], faltaConocida: TODO },
   { escenario: "polo", santuario: 1, catastrofe: catastrofe("polo"), insignias: [], jefeFinal: "el Wendigo", especies: ids(FAUNA_POLO), maestros: [], faltaConocida: ["guardián (dragón)", "insignia", "maestros"], nota: "Berón: se borran los polos antiguos y se queda el más nuevo" },
-  { escenario: "polo-dragon", santuario: 1, guardian: "el dragón de hielo", catastrofe: catastrofe("polo"), insignias: [], especies: ids(FAUNA_POLO), maestros: [], faltaConocida: ["insignia", "jefe final", "maestros"] },
+  {
+    escenario: "polo-dragon", santuario: 1, guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
+    insignias: [{ id: EMBLEMA_POLO.id, especie: EMBLEMA_POLO.especie, explotada: EXPLOTADA_MORSA }],
+    jefeFinal: "el Wendigo", especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [],
+  },
   {
     escenario: "nave", santuario: 2, guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [],
     insignias: [{ id: "emblema:limulus", especie: "cangrejo herradura", explotada: "se le extrae la sangre azul para el LAL de las pruebas médicas" }],

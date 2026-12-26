@@ -166,7 +166,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo" || QUE === "s
   };
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
   const e: EscenaPropia = polo
-    ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root })
+    ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), dragon: poloDragon, root, aula })
     : sabana
       ? await (await import("./sabana")).crearSabana({ camera, say, golpe, seDefiende: () => defiende(), aula }).catch((err: unknown) => {
           // Its baked relief did not arrive (no network, a 404): say so instead of leaving the loading picture up for ever.

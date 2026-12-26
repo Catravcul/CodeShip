@@ -339,3 +339,31 @@ export function pesoPosado(r: RondaDragon, t: number, bajaS: number): number {
   const b = Math.min(bajaS, r.descansoS / 2);
   return Math.min(suave(d / b), suave((r.descansoS - d) / b));
 }
+
+/** From the angle `a` to `b` (rad) by the short way, `w` of it (0–1). */
+export const mezclaAngulo = (a: number, b: number, w: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * w;
+
+/**
+ * DOWN TO ITS PERCH AND BACK, ALONG ITS CIRCLE (2026-12-26: straight there, it crossed what it goes round: the
+ * ventisca and the tree-buildings under it). Where it is at time `t` on its way to `posada` (its wings' roots, sitting)
+ * and which way it heads (yaw, rad): always forwards, on to the perch coming down and on from it going up; `w`, `pesoPosado`.
+ */
+export function haciaPosadero(r: RondaDragon, t: number, posada: P3 & { readonly mira: number }, bajaS: number): { readonly w: number; readonly en: P3; readonly mira: number } {
+  const e = estadoDragon(r, t);
+  const w = pesoPosado(r, t, bajaS);
+  const az = (q: number) => r.azInicio + recorrido(r, q) / r.radio;
+  if (w <= 0) return { w: 0, en: e.en, mira: Math.atan2(e.rumbo.x, e.rumbo.z) };
+  const dia = r.rondaS + r.descansoS;
+  const b = Math.min(bajaS, r.descansoS / 2);
+  const d0 = Math.floor(t / dia) * dia;
+  const baja = t - d0 < r.rondaS + r.descansoS / 2;
+  const medio = az(d0 + (baja ? r.rondaS + b / 2 : dia - b / 2));
+  const suyo = Math.atan2(posada.z - r.centro.z, posada.x - r.centro.x);
+  const vueltas = (medio - suyo) / (2 * Math.PI);
+  const llega = suyo + 2 * Math.PI * (baja ? Math.ceil(vueltas) : Math.floor(vueltas));
+  const a = az(t) + (llega - az(t)) * w;
+  const R0 = Math.hypot(e.en.x - r.centro.x, e.en.z - r.centro.z);
+  const R = R0 + (Math.hypot(posada.x - r.centro.x, posada.z - r.centro.z) - R0) * w;
+  const en = { x: r.centro.x + R * Math.cos(a), y: e.en.y + (posada.y - e.en.y) * w, z: r.centro.z + R * Math.sin(a) };
+  return { w, en, mira: mezclaAngulo(Math.atan2(-Math.sin(a), Math.cos(a)), posada.mira, w) };
+}

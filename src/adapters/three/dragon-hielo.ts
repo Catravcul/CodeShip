@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { DRAGON_HIELO, ESCULTURA_DRAGON_HIELO, FLECO_DRAGON_HIELO, largoCarambano, posePosadoDragonHielo } from "@modules/fauna/data/morfologia/dragon-hielo";
-import { ESCALA_DRAGON_HIELO, POSADERO_DRAGON_HIELO, posaderoDragonHielo } from "@modules/polo/data/dragon-hielo";
+import { ESCALA_DRAGON_HIELO, POSADERO_DRAGON_HIELO, TEMPANO_DRAGON_M, posaderoDragonHielo } from "@modules/polo/data/dragon-hielo";
 import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import type { Ancla } from "@modules/fauna/domain/escultura";
 import { DragonVista } from "./s3-dragon";
@@ -9,8 +9,7 @@ import { DragonVista } from "./s3-dragon";
 const ALIENTO = { granos: 160, largo: 0.55, vida: 2.2, abre: 0.22 } as const;
 /** The sea's height at its perch (m): its floe floats there (domain/hielo.ts: the sea at 0 m). */
 const MAR_Y = 0;
-/** Its floe's freeboard (m): a thick multi-year floe stands a few metres out of the sea (Timco y Weeks 2010, Cold Reg. Sci. Technol. 60: 107). */
-const TEMPANO_M = 6;
+const TEMPANO_M = TEMPANO_DRAGON_M;
 
 /**
  * EL DRAGÓN DE HIELO DIBUJADO (Berón 2026-12-18, «idéntico a la foto»): el dragón del 3 (`DragonVista`: su esqueleto,

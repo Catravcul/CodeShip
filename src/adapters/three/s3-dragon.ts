@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DRAGON, poseVueloDragon } from "@modules/fauna/data/morfologia/dragon";
 import { ESCALA_DRAGON } from "@modules/aerial-sanctuary/data/dragon";
-import { estadoDragon, pesoPosado, type EstadoDragon, type P3, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { estadoDragon, haciaPosadero, type EstadoDragon, type P3, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { mezclarPoses, type Pose } from "@modules/fauna/data/morfologia/gestos";
 import { FiguraMorfologica } from "./morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
@@ -34,8 +34,6 @@ export interface Posar {
   readonly bajaS: number;
   readonly label: string;
 }
-
-const angulo = (a: number, b: number, w: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * w;
 
 /**
  * The dragon drawn (D135, T104; docs/design/dragon.md): the library's dragon (fauna/data/morfologia/dragon.ts) at the
@@ -100,9 +98,10 @@ export class DragonVista {
   update(clock: number): void {
     const e0 = estadoDragon(this.ronda, clock);
     const P = this.o.posar;
-    const w = P ? pesoPosado(this.ronda, clock, P.bajaS) : 0;
-    const e: EstadoDragon = P && w > 0
-      ? { ...e0, en: { x: e0.en.x + (P.en.x - e0.en.x) * w, y: e0.en.y + (P.en.y + this.altoPosado - e0.en.y) * w, z: e0.en.z + (P.en.z - e0.en.z) * w }, label: w > 0.5 ? P.label : e0.label, cabeceo: e0.cabeceo * (1 - w), alabeo: e0.alabeo * (1 - w) }
+    const v = P && haciaPosadero(this.ronda, clock, { x: P.en.x, y: P.en.y + this.altoPosado, z: P.en.z, mira: P.mira }, P.bajaS);
+    const w = v?.w ?? 0;
+    const e: EstadoDragon = P && v && w > 0
+      ? { ...e0, en: v.en, label: w > 0.5 ? P.label : e0.label, cabeceo: e0.cabeceo * (1 - w), alabeo: e0.alabeo * (1 - w) }
       : e0;
     this.estado = e;
     const vuelo = poseVueloDragon(this.o.morf, e.alas, clock, e.aleteando && w < 0.5, e.fase === "descanso" && !P);
@@ -114,7 +113,6 @@ export class DragonVista {
     this.ultimo = clock;
     this.root.position.set(e.en.x, e.en.y, e.en.z);
     // Facing its way; its right (outward) side up in the turn round the middle (O14: and its bows, if it makes them).
-    const rumbo = Math.atan2(e.rumbo.x, e.rumbo.z);
-    this.root.rotation.set(-e.cabeceo, P && w > 0 ? angulo(rumbo, P.mira, w) : rumbo, e.alabeo);
+    this.root.rotation.set(-e.cabeceo, v && w > 0 ? v.mira : Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);
   }
 }

@@ -40,6 +40,8 @@ export interface Guardia {
    * scene): the body of its young of `largo` × `ancho` m at time t of its cycle. Without it, `enEstela`.
    */
   readonly estela?: (largo: number, ancho: number) => (t: number) => readonly Bola[];
+  /** Which way it looks at time t, if not the way its line goes (the ice dragon sits still in its rest); any length. */
+  readonly rumbo?: (t: number) => { readonly x: number; readonly y: number; readonly z: number };
   /** O16: its body's half thickness where its balls are points (r 0: the dragon's line), m; its young keeps clear of it. */
   readonly grosor?: number;
 }
@@ -390,6 +392,7 @@ export function aSuCostado(g: Guardia, largo: number, ancho: number, juega = 0, 
   const dt = g.cicloS / 720;
   const lin = g.linea;
   const rumbo = (t: number, B: readonly Bola[]): P => {
+    if (g.rumbo) return g.rumbo(t);
     const a = lin ? lin(t) : B[0]!;
     const b = lin ? lin(t - dt) : g.cuerpo(t - dt)[0]!;
     return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };

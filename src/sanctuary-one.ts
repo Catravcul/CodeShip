@@ -2431,8 +2431,9 @@ if (session.resume) {
   day = st.day;
   hour = st.hour;
   refreshPlans(day, true);
-  body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
-  if (typeof st.yaw === "number") yaw = st.yaw;
+  // (Saved in the pole of the dragon: its place is not this glacier's.)
+  if (!st.escenario) body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
+  if (!st.escenario && typeof st.yaw === "number") yaw = st.yaw;
   domenica.restore(st.member);
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
   if (st.cerdoK !== undefined) CERDO.k = st.cerdoK;

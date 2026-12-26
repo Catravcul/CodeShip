@@ -241,8 +241,28 @@ def manantial(m, c):
             roca(m, p_ + n_ * s_ * (w + 0.25), (0.45, 0.35, 0.25), 960 + int(L * 10) + s_, fuera)
 
 
+# The school's sails on the reception (by the angle of their mast): where they go in SAB-002 (r, angle, facing, all in
+# degrees), or None where the deck now has something else (the toilets stand where the one at 176° was).
+VELAS = {-156: (8.4, -141, -141), 176: None}
+
+
 def g_recepcion(m):
-    _g_recepcion(m)
+    vela = ci.vela
+
+    def vela_movida(m_, p, a, *r, **k):
+        t = round(math.degrees(math.atan2(p[1], p[0])))
+        if t in VELAS:
+            if VELAS[t] is None:
+                return
+            r_, t_, a_ = VELAS[t]
+            p, a = polar(r_, RAD(t_), p[2]), RAD(a_)
+        vela(m_, p, a, *r, **k)
+
+    ci.vela = vela_movida
+    try:
+        _g_recepcion(m)
+    finally:
+        ci.vela = vela
     z = H(18) + ci.PISO_M
     mini_comandante(m, polar(MINI[0], RAD(MINI[1]), z))
     r0, r1, a0, a1 = HUECO
@@ -332,7 +352,9 @@ VISTAS_PROPIAS = {
     "agua": ((4, -30, H(18) + 7.5), (-0.5, -10.5, H(18) + 1.5), 30),  # the reception's front: the Commander, its stream
     "terrazas": ((-26, -16, H(50) + 9), (-8, 1, H(48)), 34),
     "pie": ((-44, 16, 7), (-17, 0, 1.0), 40),
-    "emblema": ((2, -12, H(56) - 2), (2, -3.4, H(56) - 3), 40),  # the foot of the ramp from the ground, the left tree beside it
+    "emblema": ((2, -12, H(56) - 2), (2, -3.4, H(56) - 3), 40),
+    "mostrador": ((-1, -17, H(18) + 5.5), (7, -7, H(18) + 2.0), 40),
+    "aseos": ((-4, 2, H(18) + 4.5), (-11, -4, H(18) + 1.5), 40),  # the foot of the ramp from the ground, the left tree beside it
 }
 
 
@@ -670,49 +692,90 @@ def rover(m, p, a):
         caja(m, (0.2, -0.02, 0.8), (0.18, 0.1, 0.1), CIAN, (1, 1, 1))
 
 
+PIEZAS, RECEPCION = [], []  # the reception's pieces (name, first face, end face) and its mesh, for choques_muebles
+
+
+class pieza:
+    """Marks the faces of one piece of furniture, so choques_muebles can tell what bumps into what."""
+
+    def __init__(self, m, nombre):
+        self.m, self.nombre = m, nombre
+
+    def __enter__(self):
+        self.f0 = len(self.m.f)
+
+    def __exit__(self, *a):
+        PIEZAS.append((self.nombre, self.f0, len(self.m.f)))
+
+
+def anillo_suelo(m, r0, r1, z, hueco):
+    """S.rosa_suelo with a gap where the floor has its opening (a0, a1 in degrees): no gold strip over the hole."""
+    n, (h0, h1) = 96, hueco
+    fuera = lambda t: not (h0 - 1 <= math.degrees(math.atan2(math.sin(t), math.cos(t))) <= h1 + 1)
+    for a, b, c, dz in ((r0, r1, S.TURQUESA, 0.012), (r0 - 0.06, r0, ORO, 0.014), (r1, r1 + 0.06, ORO, 0.014)):
+        for i in range(n):
+            t0, t1 = TAU * i / n, TAU * (i + 1) / n
+            if fuera(t0) and fuera(t1):
+                m.add([polar(a, t0, z + dz), polar(b, t0, z + dz), polar(b, t1, z + dz), polar(a, t1, z + dz)], [(0, 1, 2, 3)], COLOR, c, fija=True, nivel=(0, 1))
+
+
 def recepcion(m):
     """The school's reception, made the monitoring room (I01) with the mini Commander at its middle-front: the desk
     moves east of it, out of the way of its stream; two monitoring desks face it; the water-research bench (I22) by its
     opening; the toilets (I24) and the technical plant (I23) at the back of the deck."""
-    S.rosa_suelo(m, 9.4, 9.75, 0)
-    with m.con(Matrix.Translation(polar(10.4, G(-52))) @ Matrix.Rotation(G(38), 4, "Z")):  # the desk, its atom over it
+    PIEZAS.clear()
+    RECEPCION[:] = [m, len(m.f)]
+    anillo_suelo(m, 9.4, 9.75, 0, HUECO[2:])
+    with pieza(m, "mostrador"), m.con(Matrix.Translation(polar(*MOSTRADOR[:2])) @ Matrix.Rotation(MOSTRADOR[2], 4, "Z")):  # the desk, its atom over it
         S.mostrador(m, 1.7, G(170), G(370), 0)
         S.rosa_suelo(m, 2.15, 2.35, 0)
-        for s_ in (-1, 1):
-            q = Vector((s_ * 3.1, -0.9, 0))
-            barra(m, q, q + Z * 2.6, S.redondo(0.2, 10), COLOR, ORO, r1=0.8, testa=False)
-            barra(m, q, q + Z * 0.4, S.redondo(0.32, 10), METAL, BRONCE, r1=0.8, testa=False)
-            barra(m, q + Z * 1.5, q + Z * 1.9, S.redondo(0.2, 10), CIAN, (1, 1, 1), testa=False)
-            S.maceta(m, q + Vector((0, 0.7, 0)), 1.5, 26)
-        tubo(m, [(3.1 * math.cos(t), -0.9, 2.5 + 2.1 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.16, COLOR, 8, col=ORO)
-        tubo(m, [(2.75 * math.cos(t), -0.9, 2.5 + 1.8 * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))], 0.06, METAL, 6, col=BRONCE)
-        barra(m, (0, -1.12, 4.55), (0, -0.68, 4.55), S.redondo(0.46, 18), COLOR, ORO, testa=False)
-        barra(m, (0, -1.16, 4.55), (0, -0.64, 4.55), S.redondo(0.3, 14), CIAN, (1, 1, 1), testa=False)
+        for s_ in (-1, 1):  # no arch over it (the school's): the ramp and a branch of the trunk pass over this spot
+            S.maceta(m, Vector((s_ * ARCO, -0.2, 0)), 1.5, 26)
         for a in (222, 318):
             S.terminal(m, polar(1.48, G(a), 1.05), G(a) + math.pi, 0.55)
         torno(m, (0, -1.35, 1.05), [(0.36, 0), (0.36, 0.06), (0.2, 0.1), (0.14, 0.4)], 14, METAL, ORO)
-        S.atomo(m, (0, -1.35, 2.3), 0.85)
+        S.atomo(m, (0, -1.35, 2.0), 0.6)  # under the branch
         S.silla(m, (-0.5, -0.4, 0), G(-115))
         S.silla(m, (0.5, -0.4, 0), G(-65))
     c = polar(MINI[0], RAD(MINI[1]))
     for d in (-90, 90):  # I01: the monitoring desks, either side of the Commander's opening, facing it
         g = RAD(MINI[1] + d)
-        S.puesto(m, c + polar(3.7, g), g + math.pi, 1.7, 0.75, 2)
-    S.mesa_lab(m, 12.3, G(-64), 1.8, 0.8, 1, 1)  # I22: the water-research bench by the opening
-    for a in (-134, -147):  # orientation and enrolment
-        S.puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
-    for a, r in ((-160, 11.3), (-12, 11.6), (26, 11.6)):  # the original's open tables
-        S.mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
-    aseos(m, polar(11.9, G(-173)), G(7))
-    instalaciones(m, polar(12.2, G(132)), G(132 + 180))
+        with pieza(m, f"monitoreo {d}"):
+            S.puesto(m, c + polar(3.7, g), g, 1.7, 0.75, 2)  # sat on the side away from it, looking over the screens at it
+    with pieza(m, "investigación hídrica"):  # I22: the water-research bench by the opening (mesa_lab takes degrees)
+        S.mesa_lab(m, 12.3, -64, 1.8, 0.8, 1, 1)
+    for a in ORIENTACION:  # orientation and enrolment, under the sail
+        with pieza(m, f"orientación {a}"):
+            S.puesto(m, polar(12.1, G(a)), G(a) + math.pi, 1.7, 0.75)
+    for a, r in MESAS:  # the original's open tables
+        with pieza(m, f"mesa {a}"):
+            S.mesa_redonda(m, polar(r, G(a)), 0.68, 4, a0=G(a) + 0.5)
+    with pieza(m, "aseos"):
+        aseos(m, polar(ASEOS[0], G(ASEOS[1])), G(ASEOS[1] + 180))
+    with pieza(m, "instalaciones"):
+        instalaciones(m, polar(12.2, G(132)), G(132 + 180))
     for a in (110, 50):  # the waiting area, behind the trunk
-        q = polar(11.5, G(a))
-        S.sofa(m, q, 1.75, G(a) - 1.45, G(a) + 1.45, 0, 5)
-        S.puf(m, q - polar(0.1, G(a)), 0.62)
-    with m.con(Matrix.Translation(polar(11.6, G(155)))):
+        q = polar(11.1, G(a))  # clear of the arcade's posts
+        with pieza(m, f"sofá {a}"):
+            S.sofa(m, q, 1.75, G(a) - 1.45, G(a) + 1.45, 0, 5)
+            S.puf(m, q - polar(0.1, G(a)), 0.62)
+    with pieza(m, "holograma"), m.con(Matrix.Translation(polar(11.6, G(155)))):
         S.isla(m, (0, 0, 0), 0.95, 0.8, lambda q: S.holograma(q, (0, 0, 0), 0.62))
-    S.pizarra(m, polar(12.9, G(81)), G(81) + math.pi, 2.4, 1.5)
-    S.verdes(m, 13.2, (-140, -156, 166, 96, 66, 30, 2, -22, -42), 1.25)
+    with pieza(m, "pizarra"):
+        S.pizarra(m, polar(12.9, G(81)), G(81) + math.pi, 2.4, 1.5)
+    for a in VERDES:
+        with pieza(m, f"maceta {a}"):
+            S.verdes(m, 13.2, (a,), 1.25)
+
+
+# Where the desk (r, angle, turn), the open tables (angle, r) and the toilets (r, angle) stand; choques_muebles checks them.
+MOSTRADOR, ARCO = (9.0, G(-45), G(45)), 2.6  # ARCO: how far its two pots stand to either side
+MESAS = ((-6, 10.4), (26, 11.6))
+ASEOS = (11.9, -170)
+ORIENTACION = (-134, -147)
+VERDES = (-140, -156, 160, 96, 66, 30, -22, -42)
+
+
 
 
 S.recepcion = recepcion
@@ -965,7 +1028,90 @@ def choques(mallas, sendas=None):
     if malo.any():
         n += 1
         print("CHOQUE sobre el mini Comandante:", int(malo.sum()), "puntos, hacia", P[malo].mean(0).round(1).tolist(), flush=True)
+    n += choques_muebles(mallas)
     print("CHOQUES", n, flush=True)
+    return n
+
+
+def choques_muebles(mallas, holgura=0.12):
+    """The reception's furniture (when it was built): no piece within holgura of another, of the building (the posts
+    of the sails and the arcade, the rails, the trunk) or of the opening, and none on a way where it reaches the deck,
+    from 8 cm over the floor to 2 m."""
+    import numpy as np
+    if not PIEZAS or not RECEPCION:
+        return 0
+    m, f_ini = RECEPCION
+    z = H(18) + ci.PISO_M
+    banda = [(z + 0.08, z + 4.8)]  # up to the top of the desk's arch: the sails' canvas comes down to about 3 m
+
+    class Trozo:
+        def __init__(self, v, f, mat):
+            self.v, self.f, self.mat = v, f, mat
+
+    def puntos(trozos):
+        try:
+            P = ci.puntos_de(trozos, 90, banda)
+        except ValueError:  # nothing hard in the band
+            return np.zeros((0, 3), np.float32)
+        return P[np.hypot(P[:, 0], P[:, 1]) < 15.5]
+
+    suyas = set()
+    for _, f0, f1 in PIEZAS:
+        suyas.update(range(f0, f1))
+    resto = [i for i in range(len(m.f)) if i not in suyas]
+    fijo = [Trozo(m.v, [m.f[i] for i in resto], [m.mat[i] for i in resto])] + [x for x in mallas if x is not m]
+    F = puntos(fijo)
+    piezas = [(nombre, puntos([Trozo(m.v, m.f[f0:f1], m.mat[f0:f1])])) for nombre, f0, f1 in PIEZAS]
+
+    def cerca(A, B):
+        if not len(A) or not len(B):
+            return None
+        lo, hi = A.min(0) - holgura, A.max(0) + holgura
+        B = B[((B >= lo) & (B <= hi)).all(1)]
+        # The other's points in chunks small enough for the piece (never thinning the piece: thinned, a post through it
+        # fell between its points and the clash went unseen).
+        trozo = max(1, min(4000, int(2e7 // len(A))))
+        for k in range(0, len(B), trozo):
+            d = np.linalg.norm(A[:, None, :2] - B[None, k:k + trozo, :2], axis=2)
+            dz = np.abs(A[:, None, 2] - B[None, k:k + trozo, 2])
+            malo = (d < holgura) & (dz < holgura)
+            if malo.any():
+                i, j = np.argwhere(malo)[0]
+                return B[k + j]
+        return None
+
+    n = 0
+    r0, r1, a0, a1 = HUECO
+    for i, (nombre, A) in enumerate(piezas):
+        q = cerca(A, F)
+        if q is not None:
+            n += 1
+            print("CHOQUE mueble", nombre, "con el edificio hacia", [round(float(v), 1) for v in q], flush=True)
+        r, t = np.hypot(A[:, 0], A[:, 1]), np.degrees(np.arctan2(A[:, 1], A[:, 0]))
+        if ((r > r0 - 0.4) & (r < r1 + 0.4) & (t > a0 - 2) & (t < a1 + 2)).any():
+            n += 1
+            print("CHOQUE mueble", nombre, "sobre el hueco del mini Comandante", flush=True)
+        for s, (pts, ancho, _) in ci.SENDAS.items():
+            for p, q_ in zip(pts, pts[1:]):
+                L = math.hypot(q_.x - p.x, q_.y - p.y)
+                if L < 0.3 or max(p.z, q_.z) + ci.PISO_M < z - 2.0 or min(p.z, q_.z) + ci.PISO_M > z + 2.0:
+                    continue
+                ux, uy = (q_.x - p.x) / L, (q_.y - p.y) / L
+                t_ = ((A[:, 0] - p.x) * ux + (A[:, 1] - p.y) * uy) / L
+                lat = np.abs((A[:, 0] - p.x) * uy - (A[:, 1] - p.y) * ux)
+                h = A[:, 2] - (p.z + ci.PISO_M + (q_.z - p.z) * np.clip(t_, 0, 1))
+                if ((t_ > -0.02) & (t_ < 1.02) & (lat < ancho / 2) & (h > -0.1) & (h < 2.0)).any():
+                    n += 1
+                    print("CHOQUE mueble", nombre, "en la senda", s, flush=True)
+                    break
+            else:
+                continue
+            break
+        for otro, B in piezas[i + 1:]:
+            q = cerca(A, B)
+            if q is not None:
+                n += 1
+                print("CHOQUE mueble", nombre, "con", otro, "hacia", [round(float(v), 1) for v in q], flush=True)
     return n
 
 

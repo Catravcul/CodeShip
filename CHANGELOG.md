@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-26
 
+- **La ley, en el mapa de santuarios**: al tocar uno, «Estado» dice qué tiene y qué le falta (guardián, catástrofe, insignia, jefe final, maestros).
 - **Guerras se juega**: «Crear sala» abre la guerra amistosa desde arriba, con la Sabana y el Polo del dragón contra la IA:
   construir, investigar, reclutar y derribar el edificio principal rival, con versiones ligeras de los edificios reales.
 - **SAB-006, exterior (vuelta 37) y salas (vuelta 31)**: copas de un verde más claro, piedras del estanque que se tocan, sofás del comedor más bajos en torno a su jardinera y marmitas en un bastidor con travesaños (`docs/edificios-arbol/sab006-revision.md`).

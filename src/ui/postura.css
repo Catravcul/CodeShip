@@ -1,0 +1,31 @@
+/* The posture challenge (ui/postura-view.ts): only the scene and these controls. */
+body.in-postura .cabin-ui, body.in-postura .switch-pad, body.in-postura .ap-toggle, body.in-postura .vstick,
+body.in-postura .s3-move, body.in-postura .s3-look, body.in-postura .room-move, body.in-postura .room-look, body.in-postura .root-menu { display: none !important; }
+.postura { position: fixed; inset: 0; z-index: 12; pointer-events: none; color: #f2f0ff; font: 14px system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 8px #000c; }
+.postura[hidden] { display: none; }
+.postura-top { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 14px; background: linear-gradient(#000c, #0000); display: flex; flex-direction: column; gap: 4px; }
+.postura-top small { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #ffb36b; }
+.postura-top b { font-size: 17px; }
+.postura-top p { margin: 0; line-height: 1.35; }
+.postura-bottom { position: absolute; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: stretch; max-width: 560px; margin: 0 auto; pointer-events: auto; }
+.postura button { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #ffffff40; background: #0b0f1ccc; color: #f2f0ff; font: inherit; touch-action: none; user-select: none; -webkit-user-select: none; }
+.postura-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.postura-chips button.sel { border-color: #ffb36b; background: #ff8a1fcc; color: #1a0e00; text-shadow: none; }
+.postura-chips button.fuera:not(.sel) { border-color: #ff6b6b; }
+.postura-arrows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.postura-arrows button { font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+.postura-arrows button small { font-size: 10px; margin-top: 2px; }
+.postura-arrows button.on { background: #ff8a1f; color: #1a0e00; }
+.postura-arrows button[hidden] { visibility: hidden; display: block; }
+.postura-acts { display: flex; gap: 8px; }
+.postura-acts button { flex: 1; }
+.postura-acts .ok { background: #2f9e5bdd; border-color: #7dffb0; font-weight: 700; }
+.postura-fit { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.postura-bar { flex: 0 0 120px; height: 8px; border-radius: 4px; background: #ffffff26; overflow: hidden; }
+.postura-bar i { display: block; height: 100%; background: #7dffb0; box-shadow: 0 0 8px #7dffb0; }
+.postura.anima .postura-bottom { opacity: 0.35; pointer-events: none; }
+/* The fight's story lines and its fade (the dream, the wake). */
+.ring-velo { position: fixed; inset: 0; z-index: 11; pointer-events: none; background: radial-gradient(circle at 50% 50%, #fff6c8, #ff9a2a 45%, #5a1200 100%); opacity: 0; transition: opacity 1.2s; }
+.ring-velo.negro { background: #000; }
+.ring-texto { position: fixed; left: 0; right: 0; bottom: 18%; z-index: 13; text-align: center; color: #fff; font: 600 18px system-ui, sans-serif; text-shadow: 0 0 4px #000, 0 0 12px #000; padding: 0 20px; pointer-events: none; }
+.ring-saltar { position: fixed; right: 12px; top: 12px; z-index: 14; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #ffffff55; background: #000a; color: #fff; font: 14px system-ui, sans-serif; }

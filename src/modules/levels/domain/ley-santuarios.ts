@@ -1,0 +1,93 @@
+/**
+ * LA LEY DE LOS SANTUARIOS (Berón 2026-12-26 01:37 y 04:44; docs/canon/decisiones.md): what every sanctuary's escenario
+ * must have, and a pure check of what each one still lacks. The data is in data/ley-santuarios.ts.
+ *
+ * - a guardian at the dragon's level (a dragon, or a creature that counts as one: the kraken, the Ichthyotitan, the
+ *   Quetzalcoatlus) and the natural catastrophe that covers the map's limits (both level 4);
+ * - its insignias (level 3): animals of the sanctuary's own habitat, exploited by humans, that deserve visibility and
+ *   justice;
+ * - its final boss (level 5), like the Wendigo of the ice sanctuary;
+ * - its masters (level 2): ONE PER SPECIES of the sanctuary's own fauna, animals that gained human intelligence and a
+ *   sorcerer's powers, and so can take human form.
+ */
+
+export interface Insignia {
+  readonly id: string;
+  readonly especie: string;
+  /** How humans exploit it (why it deserves visibility and justice). */
+  readonly explotada: string;
+}
+
+export interface LeyEscenario {
+  /** The escenario id (levels/data/escenarios.ts). */
+  readonly escenario: string;
+  readonly santuario: number;
+  /** Its guardian at the dragon's level, if it has one. */
+  readonly guardian?: string;
+  /** Its natural catastrophe on the map's limits (the protecciones entry), if built. */
+  readonly catastrofe?: string;
+  readonly insignias: readonly Insignia[];
+  readonly jefeFinal?: string;
+  /** The species of its fauna, from the game's data; undefined while the escenario has no fauna list tied to the law. */
+  readonly especies?: readonly string[];
+  /** Its masters, by the species they come from. */
+  readonly maestros: readonly { readonly especie: string; readonly id: string }[];
+  /** What is already known to be missing (the law's debt), so the check does not turn red for it. */
+  readonly faltaConocida: readonly string[];
+  readonly nota?: string;
+}
+
+/** The items of the law, as `falta` names them. */
+export const FALTA = {
+  guardian: "guardián (dragón)",
+  catastrofe: "catástrofe natural en los límites",
+  insignia: "insignia",
+  jefeFinal: "jefe final",
+  especies: "lista de especies de su fauna",
+  maestro: (especie: string) => `maestro: ${especie}`,
+} as const;
+
+/** What an escenario still lacks to meet the law, in a fixed order. */
+export function falta(e: LeyEscenario): readonly string[] {
+  const f: string[] = [];
+  if (!e.guardian) f.push(FALTA.guardian);
+  if (!e.catastrofe) f.push(FALTA.catastrofe);
+  if (e.insignias.length === 0) f.push(FALTA.insignia);
+  if (!e.jefeFinal) f.push(FALTA.jefeFinal);
+  if (!e.especies) f.push(FALTA.especies);
+  else for (const s of e.especies) if (!e.maestros.some((m) => m.especie === s)) f.push(FALTA.maestro(s));
+  return f;
+}
+
+/** Lacks that are new (not in its known debt): what a change broke. */
+export const nuevasFaltas = (e: LeyEscenario): readonly string[] => falta(e).filter((x) => !e.faltaConocida.includes(x) && !(x.startsWith("maestro: ") && e.faltaConocida.includes("maestros")));
+
+/** The report, one line per escenario: what it lacks (or that it meets the law). */
+export function informe(ley: readonly LeyEscenario[]): string {
+  return ley
+    .map((e) => {
+      const f = falta(e);
+      return `${e.escenario} (S${e.santuario}): ${f.length === 0 ? "cumple la ley" : `falta ${f.join(", ")}`}${e.nota ? ` — ${e.nota}` : ""}`;
+    })
+    .join("\n");
+}
+
+/** The law in two short lines for the player (the sanctuaries' map): what the escenario still lacks and what it has. */
+export function resumenLey(e: LeyEscenario): readonly string[] {
+  const f = falta(e);
+  const especies = new Set(e.especies ?? []);
+  const con = new Set(e.maestros.filter((m) => especies.has(m.especie)).map((m) => m.especie)).size;
+  const sin = especies.size - con;
+  const tiene = [
+    e.guardian && "guardián",
+    e.catastrofe && "catástrofe en los límites",
+    e.insignias.length > 0 && "insignia",
+    e.jefeFinal && "jefe final",
+    con > 0 && (sin ? `maestros de ${con} especies` : "un maestro por especie"),
+  ].filter((x): x is string => !!x);
+  const lacks = f.filter((x) => !x.startsWith("maestro: ") && x !== FALTA.especies);
+  if (sin) lacks.push(`maestros de ${sin} ${sin === 1 ? "especie" : "especies"}`);
+  else if (!e.especies) lacks.push("sus maestros, uno por especie");
+  // First what is missing: it is what one looks for, and the dialog is small.
+  return [lacks.length ? `○ Le falta: ${lacks.join(", ")}.` : "✓ Cumple la ley de los santuarios.", ...(tiene.length ? [`✓ Tiene: ${tiene.join(", ")}.`] : [])];
+}

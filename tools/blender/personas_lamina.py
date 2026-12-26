@@ -3,8 +3,10 @@
 ropa(pid) returns the pieces of the outfit, in Blender space on the game's rest pose; ropa_lamina.py has the tools.
 The sheets are not in the repository. No real brand is copied: the jacket's lettering is the game's own.
 """
+import json
 import math
 import os
+from pathlib import Path
 
 import bpy  # noqa: F401  (first: outside Blender, mathutils comes with it)
 import numpy as np
@@ -126,7 +128,7 @@ def ropa_lale():
     oscuro = R.material("correa", 0x2b2930, .75)
     J = dict(name="chaqueta", hem=0.955, band=0.048, wrist=0.932, neck=1.530, ribs=0.0011, folds=0.0125, ink=.62,
              side=.160,
-             torso=[(0.93, .136, .102, 0), (0.958, .139, .105, 0), (1.000, .142, .108, 0), (1.022, .154, .124, -.002), (1.07, .163, .132, -.004), (1.18, .167, .128, -.004), (1.30, .174, .124, 0), (1.385, .177, .117, .006), (1.435, .172, .106, .010), (1.468, .157, .095, .012), (1.500, .112, .084, .010), (1.525, .076, .074, .008), (1.56, .066, .068, .006)],
+             torso=[(0.93, .160, .116, 0), (0.958, .161, .117, 0), (1.000, .161, .117, 0), (1.022, .167, .127, -.002), (1.07, .171, .133, -.004), (1.18, .170, .128, -.004), (1.30, .174, .124, 0), (1.385, .177, .117, .006), (1.435, .172, .106, .010), (1.468, .157, .095, .012), (1.500, .112, .084, .010), (1.525, .076, .074, .008), (1.56, .066, .068, .006)],
              sleeve=(.047, .049, .054, .052, .037))
     c = R.jacket(J)
     yoke = 1.335
@@ -137,7 +139,7 @@ def ropa_lale():
     c.data.materials.append(con_pliegues(crema))
     by_face(c, lambda p, n: (p[:, 2] < yoke - .146 * (p[:, 1] + .12)) & (p[:, 2] > J["hem"] + J["band"]) & (manga_por_cara(c) < .5))
     b = R.bvh_of([c])
-    out = [c, R.stand_collar(dict(base=1.505, height=.056, rx=.065, ry=.066, cy=.006), negro)]
+    out = [c, R.stand_collar(dict(base=1.505, height=.054, rx=.074, ry=.074, cy=.006, flare=.34), negro)]
     bc = R.bvh_of(out)
     front = [(0, -.14, z) for z in np.linspace(1.528, .962, 30)]
     out.append(R.ribbon("tapeta", bc, front, (0, -1, .1), .0085, .0022, negro, .008, 6))
@@ -163,7 +165,7 @@ def ropa_lale():
         q, _ = R.land(bt, (.129 * s, -.13, 1.345), (.2 * s, -1, 0))
         out.append(R.boxes("hebilla", [(q + Vector((dx, -.002, dz)), (w, 0, 0), (0, .0022, 0), (0, 0, h)) for dx, dz, w, h in ((0, .013, .020, .0026), (0, -.013, .020, .0026), (.018, 0, .0026, .0150), (-.018, 0, .0026, .0150), (0, 0, .016, .0020))], R.material("hebilla", 0x4a484e, .45, .5)))
         out.append(R.ribbon("cinta", R.bvh_of([c]), [(.132 * s, -.13, 1.30), (.127 * s, -.13, 1.25), (.131 * s, -.13, 1.19)], (.3 * s, -1, 0), .0060, .0030, oscuro, .008))
-    T = dict(waist=1.0, hem=.050, legs=(.146, .084, .071, .071, .075), folds=.0145, ink=.74)
+    T = dict(waist=1.0, waistR=.152, waistD=.107, hem=.050, legs=(.160, .084, .071, .071, .075), folds=.0145, ink=.74)
     t = R.trousers(T)
     t.data.materials.clear()
     t.data.materials.append(con_pliegues(vaq))
@@ -218,7 +220,7 @@ def ropa_josedrilo():
     neg, marron, hilo = R.material("algodon", 0x272424, .92), R.material("sarga", MARRON, .88), R.material("costura", 0x2f201a, .95)
     J = dict(name="chaqueta", hem=1.005, band=0.036, wrist=0.936, neck=1.505, folds=0.0125, ink=.60,
              side=.162,
-             torso=[(0.98, .156, .121, -.002), (1.005, .158, .123, -.002), (1.04, .159, .124, -.002), (1.12, .161, .123, -.002), (1.22, .168, .122, 0), (1.32, .175, .120, .002), (1.385, .178, .115, .006), (1.435, .173, .105, .010), (1.468, .158, .095, .012), (1.500, .114, .084, .010), (1.525, .080, .076, .008), (1.56, .070, .070, .006)],
+             torso=[(0.98, .166, .125, -.002), (1.005, .167, .126, -.002), (1.04, .167, .126, -.002), (1.12, .167, .124, -.002), (1.22, .168, .122, 0), (1.32, .175, .120, .002), (1.385, .178, .115, .006), (1.435, .173, .105, .010), (1.468, .158, .095, .012), (1.500, .114, .084, .010), (1.525, .080, .076, .008), (1.56, .070, .070, .006)],
              sleeve=(.045, .047, .051, .048, .043),
              gap=lambda z: np.interp(z, [1.00, 1.15, 1.30, 1.42, 1.50], [.074, .064, .054, .052, .060]))
     c = R.jacket(J)
@@ -260,7 +262,7 @@ def ropa_josedrilo():
     for o in (c, cuello):
         planar(o, .62)
     out = [c, cuello] + seam + teeth
-    K = dict(hem=.980, neck=1.492, folds=.0075, torso=[(.955, .143, .106, -.002), (.985, .144, .107, -.002), (1.10, .144, .108, -.002), (1.25, .148, .107, 0), (1.38, .150, .100, .004), (1.44, .140, .086, .008), (1.48, .098, .072, .008), (1.53, .066, .062, .004)])
+    K = dict(hem=.980, neck=1.492, folds=.0075, torso=[(.955, .158, .113, -.002), (.985, .157, .112, -.002), (1.10, .152, .110, -.002), (1.25, .150, .107, 0), (1.38, .150, .100, .004), (1.44, .140, .086, .008), (1.48, .098, .072, .008), (1.53, .066, .062, .004)])
     k = R.tee(K)
     k.data.materials.clear()
     k.data.materials.append(con_pliegues(neg))
@@ -268,7 +270,7 @@ def ropa_josedrilo():
     bk = R.bvh_of([k])
     ring = [(.12 * math.sin(a), .008 - .12 * math.cos(a), 1.492 - .022 * math.cos(a) * .9 - .012) for a in np.linspace(0, 2 * math.pi, 60)]
     out.append(R.ribbon("cuello-camiseta", bk, ring, [(math.sin(a), -math.cos(a), .5) for a in np.linspace(0, 2 * math.pi, 60)], .0065, .0026, neg, .006, 2))
-    T = dict(waist=1.0, hem=.050, legs=(.144, .079, .064, .060, .064), folds=.0135, ink=.72)
+    T = dict(waist=1.0, waistR=.152, waistD=.107, hem=.050, legs=(.160, .079, .064, .060, .064), folds=.0135, ink=.72)
     t = R.trousers(T)
     t.data.materials.clear()
     t.data.materials.append(con_pliegues(marron))
@@ -283,16 +285,37 @@ def ropa_josedrilo():
 
 # ── Hair ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+# the hairline: how high it is (degrees over the skull's centre) at each angle from the front
+LINEA = {
+    "lale": [(0, 37), (14, 37), (32, 31), (40, 20), (47, 8), (55, -4), (66, -13), (74, -21), (84, -26), (90, -6), (104, -4), (109, -10), (115, -36), (129, -46), (145, -54), (180, -58)],
+    "josedrilo": [(0, 36), (10, 38), (28, 40), (43, 28), (53, 12), (66, -4), (79, -16), (92, -28), (98, -18), (104, -3), (114, -3), (120, -30), (150, -50), (180, -56)],
+}
+
+
 def hairline(pts):
     t, e = zip(*pts)
     return lambda th: np.interp(abs(th), t, e)
+
+
+def raices(pid):
+    """Where the skin takes the hair's colour, so that no skin shows between the roots."""
+    line = hairline(LINEA[pid])
+
+    def m(X, Y, Z):
+        d = [(v - c) / a for v, c, a in zip((X, Y, Z), R.Skull.C, R.Skull.A)]
+        r = np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
+        el = np.degrees(np.arcsin(np.clip(d[2] / (r + 1e-9), -1, 1)))
+        th = np.degrees(np.arctan2(d[0], -d[1]))
+        pelos = 1.6 * np.sin(th * 5.1 + 2 * np.sin(th * .9)) + 1.0 * np.sin(th * 11.7)
+        return ss(-3.5, 3.0, el - line(th) + pelos) * (np.abs(th) < 88) * (Z > 1.60) * (r > .88)          # (not inside the eye sockets)
+    return m
 
 
 def pelo_lale():
     """Black, short and messy: the front rises off the forehead and falls to both sides, tapered nape."""
     S, r = R.Skull(), np.random.default_rng(4)
     S.close, S.low, S.slack = .44, -70, .003
-    line = hairline([(0, 37), (14, 37), (34, 32), (47, 25), (58, 10), (68, -5), (79, -18), (93, -28), (99, -20), (104, -3), (122, -3), (129, -30), (145, -50), (180, -57)])
+    line = hairline(LINEA["lale"])
     j = lambda a: r.uniform(-a, a)
     L = []
     add = lambda c, m, w, h, wv=.004, tn=1.3: L.append((*S.path(c, m, wv * r.uniform(.6, 1.2), tn, math.radians(c[-1][0]) * 5 + r.uniform(-.7, .7)), w, h))
@@ -312,18 +335,24 @@ def pelo_lale():
         e1 = r.uniform(24 if abs(a) < 70 else 16 if abs(a) < 128 else -6, 44)
         v = r.uniform(.019, .029) * (.62 if 55 < abs(a) < 130 else 1)
         t = j(26)
-        add([(a - t * 1.6, 87, .017), (a - t * .8, 72, v), (a, e1 + 18, v * 1.05), (a + t * .4, e1 + 4, v * .72), (a + t * .7, e1 - 5, v * .48 + r.uniform(0, .008))], 15, r.uniform(.0110, .0185), .0029, .009, 1.0)
-    for i in range(170):                                           # the front: up from the hairline and over to its side
+        add([(a - t * 1.6, 87, .017), (a - t * .8, 72, v), (a, e1 + 18, v * 1.05), (a + t * .4, e1 + 4, v * .72), (a + t * .7, e1 - 5, v * .48 + r.uniform(0, .008))], 15, r.uniform(.0095, .0160), .0029, .009, 1.0)
+    for i in range(240):                                           # the front: up from the hairline and over to its side
         a = r.uniform(-54, 54)
         s = 1 if a > -7 else -1                                    # parted a little to his right
         k = r.random()
         e0 = float(line(a)) + j(2) + 34 * k
-        v = r.uniform(.032, .050) * (1 - .30 * k)
+        v = r.uniform(.027, .043) * (1 - .30 * k)
         d = r.uniform(24, 46)
         end = a + s * d
-        e1 = max(float(line(end)) + r.uniform(6, 20) + 7 * (34 < abs(end) < 66), 16 if abs(end) > 50 else 40) + 8 * k
+        e1 = max(float(line(end)) + r.uniform(6, 20) + 7 * (34 < abs(end) < 66), float(np.interp(abs(end), (28, 42, 54), (40, 24, 8)))) + 8 * k
         lado = 1 - .72 * float(ss(44, 62, abs(end)))                 # close to the head at the temples
-        add([(a - s * 3, e0, -.002), (a, e0 + 7, v * .50), (a + s * d * .35, e0 + 12, v), (a + s * d * .75, (e0 + e1) / 2 + 6, v * .95 * (.5 + .5 * lado)), (end, e1, v * .55 * lado), (end + s * j(6), e1 - 5, (v * .36 + r.uniform(0, .010)) * lado)], 18, r.uniform(.0120, .0215) * (1 - .45 * float(ss(36, 52, abs(end)))), .0027, .009, .9)
+        add([(a - s * 3, e0, -.002), (a, e0 + 7, v * .50), (a + s * d * .35, e0 + 12, v), (a + s * d * .75, (e0 + e1) / 2 + 6, v * .95 * (.5 + .5 * lado)), (end, e1, v * .55 * lado), (end + s * j(6), e1 - 5, (v * .36 + r.uniform(0, .010)) * lado)], 18, r.uniform(.0085, .0155) * (1 - .45 * float(ss(36, 52, abs(end)))), .0027, .009, .9)
+    for i in range(64):                                            # from the parting out and down over the hairline
+        s = 1 if i % 2 else -1
+        a = s * r.uniform(13, 55)
+        a0 = -6 + (a + 6) * .30
+        e = float(line(a))
+        add([(a0, 64 + j(5), .012), (a0 + (a - a0) * .3, 60 + j(4), .032), (a0 + (a - a0) * .72, e + 19, .030), (a, e + 5, .017), (a + s * 3, e - r.uniform(1, 8), .006)], 15, r.uniform(.0070, .0130), .0030, .007, 1.7)
     for i in range(26):                                            # the parting: straight back
         a = r.uniform(-20, 8)
         add([(a, float(line(a)) + j(2), -.002), (a + j(4), 50, .020), (a + j(8), 68, .034), (180 + j(40), 82, .024), (180 + j(30), 60, .018)], 15, r.uniform(.0080, .0125), .0044, .010, 1.1)
@@ -333,7 +362,7 @@ def pelo_lale():
         a = r.uniform(-180, 180)
         t = r.choice((-1, 1)) * r.uniform(18, 42)
         e = r.uniform(48, 74)
-        v = r.uniform(.034, .046)
+        v = r.uniform(.029, .040)
         add([(a, e, .012), (a + t * .3, e + 5, v), (a + t * .8, e - 10, v * 1.05), (a + t * 1.1, e - 24, v * .72)], 16, r.uniform(.0035, .0060), .0026, .006, 1.0)
     return [R.scalp(line, R.material("pelo-raiz", 0x1d1a20, .9), .004), R.hair("pelo", L, 0x2a272d, .66, 3, 2.4, 3.5)]
 
@@ -341,7 +370,7 @@ def pelo_lale():
 def pelo_josedrilo():
     """Dark brown, combed back from the forehead behind the ears; it falls to the nape and its ends flick out."""
     S, r = R.Skull(), np.random.default_rng(8)
-    line = hairline([(0, 36), (10, 38), (28, 40), (44, 33), (56, 17), (68, -2), (79, -16), (92, -28), (98, -18), (104, -3), (114, -3), (120, -30), (150, -50), (180, -56)])
+    line = hairline(LINEA["josedrilo"])
     j = lambda a: r.uniform(-a, a)
     L = []
     # neighbours wave together, one side mirrored on the other
@@ -371,12 +400,12 @@ def pelo_josedrilo():
         q = max(12 * math.sin(math.radians(z3) * 9) + j(5), (114 - z3) / 1.3)   # (the ear stays in sight)
         f = .004 + .034 * flick * float(ss(-46, -62, el))
         add([(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 26 - 14 * a, v * .9), (s * (z3 + 7), -16, .014 + .006 * r.random()), (s * (z3 + q * .4), el * .75, .015), (s * (z3 + q), el, .015 + f * .55), (s * (z3 + q * 1.3), el - 1, .014 + f * 1.15)] if el < -26 else [(th, e0, -.003), (th + s * 3, e0 + 9 - 4 * a, v * .40), (8 + s * (A + 14 * (1 - a) + 4), e0 + 18 - 8 * a, v), (s * z2, 60 - 30 * a + j(4), v), (s * z3, 24 - 14 * a, v * .9), (s * (z3 + 5 + q), el, .013)], 28, r.uniform(.0120, .0220), .0070, .018, 1.9)
-    for i in range(150):                                           # the first row, fine, so that the hairline is clean
-        th = r.uniform(-58, 58)
+    for i in range(210):                                           # the first row, fine, so that the hairline is clean
+        th = r.uniform(-60, 60)
         s = 1 if th > 8 else -1
         A = abs(th - 8)
-        e0 = float(line(th)) + j(1.0)
-        add([(th, e0, -.004), (th + s * 3, e0 + 6, .007), (8 + s * (A + 13), e0 + 17 - 6 * A / 62, .021), (s * (A + 32), max(e0, 10) + 20, .019), (s * (A + 54), max(e0, 8) + 12, .010)], 20, r.uniform(.0045, .0085), .0030, .007, 1.2)
+        e0 = float(line(th)) + r.uniform(-3.5, 2.0)
+        add([(th, e0, -.004), (th + s * 3, e0 + 6, .007), (8 + s * (A + 13), e0 + 17 - 6 * A / 62, .021), (s * (A + 32), max(e0, 10) + 20, .019), (s * (A + 54), max(e0, 8) + 12, .010)], 13, r.uniform(.0035, .0070), .0026, .007, 1.6)
     for i in range(52):                                            # over the crown, front to back
         a = r.uniform(-34, 34)
         b = 180 + a * .5 + j(26)
@@ -394,14 +423,14 @@ def pelo_josedrilo():
             e = -40 - 26 * r.random()
             c = r.uniform(.022, .034)
             add([(s * t, 6, .016), (s * (t + 3), -16, .018), (s * (t + 2), e * .75, .017), (s * (t - 2), e, .020), (s * (t - 7), e - 4, c * .8), (s * (t - 13), e - 1, c * 1.15)], 24, r.uniform(.0090, .0140), .0048, .006, 1.2)
-        for k in range(11):                                        # sideburns, combed back over the ear
-            t = 70 + 2.5 * k
+        for k in range(26):                                        # sideburns, down in front of the ear to a point
+            t = 67 + .72 * k
             e = float(line(t))
-            add([(s * (t - 4), e + 26, .004), (s * (t - 1), e + 12, .006), (s * t, e - 2, .002)], 8, .0125, .0036)
-        for k in range(10):                                        # locks that fall behind the ear and flick out by the jaw
-            t = 127 + 3 * k
+            add([(s * (t - 7), e + 26, .004), (s * (t - 2), e + 12, .0055), (s * (t + 1), e - 3 + j(3), .0015)], 9, .0062, .0030, .001, 2.2)
+        for k in range(17):                                        # locks that fall behind the ear and flick out by the jaw
+            t = 125 + 2 * k
             e = -48 - 24 * r.random()
-            add([(s * (t - 14), 34, .012), (s * t, 12, .018), (s * (t + 2), -14, .020), (s * (t - 3), e * .7, .021), (s * (t - 12), e, .030)], 20, r.uniform(.0100, .0160), .0056, .008, 1.4)
+            add([(s * (t - 14), 34, .012), (s * t, 12, .018), (s * (t + 2), -14, .020), (s * (t - 4), e * .7, .024), (s * (t - 15), e, .036 + .008 * r.random())], 20, r.uniform(.0100, .0160), .0056, .008, 1.4)
         add([(s * 26, 44, .004), (s * 38, 48, .020), (s * 52, 36, .022), (s * 60, 14, .016), (s * 60, -8, .013), (s * 64, -18, .016)], 15, .0040, .0026)
         add([(s * 34, 42, .004), (s * 46, 44, .020), (s * 60, 28, .020), (s * 68, 6, .014), (s * 70, -10, .016)], 14, .0048, .0028)
     return [R.scalp(line, R.material("pelo-raiz", 0x3a2920, .9), .004), R.hair("pelo", L, 0x5a4134, .70, 3, 3.0, 2.6)]
@@ -416,27 +445,108 @@ ROPA = {"lale": ropa_lale, "josedrilo": ropa_josedrilo}
 # Head and hands come from the CC0 base body, sculpted with persona_realista's tools; everything else is above.
 
 CARAS = {
-    "lale": dict(base="hombre", craneo=.90, armX=R.ARM_X, skin=0xc08e76, eyes=0x2a1a12, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=31, pupilDeg=13, eyeWhite=(.80, .77, .74),
-                 smile=.35, neckSlim=.24, teeth=(.0092, .0100), teethLow=.0038, openW=.035, teethW=.045, mouthR=.085, bagW=.036, smileCurve=.0100, lipW=.048, lipUp=.0040, lipLo=.0098, lipColor=0xa8625a, lipAlpha=.58, teethColor=0xf0ebe2, lowerFace=.0085,
-                 browColor=0x17120f, browArch=.95, browPeak=1.35, browY=.0170, browThick=.0056, browIn=.0165, browOut=.0600, browTail=.0050, browSlope=.0040, browNoise=.25, browHairs=.20, browFade=.009, browSoft=.0014, browAlpha=.97, lashW=.0025, creaseA=.35,
-                 fold=.34, foldOut=.006, crow=.12, blush=.10, shadows=[("eye", -.013, .009, .007, .006, .26), ("nose_tip", .015, .012, .005, .014, .24), ("mouth", 0, -.026, .016, .0045, .30), ("cheek", .012, -.028, .013, .018, .14)], blushColor=0xa85a48, rosy=.05,
-                 face=[("scale", "jaw", (.05, .08, .05), (.89, 1, 1), (-.062, 0, 0)), ("scale", "eye", (.016, .02, .012), (1.07, 1, 1)), ("move", "nose_tip", (.014, .016, .012), (0, 0, .0022)), ("move", "jaw", (.016, .05, .030), (-.0035, 0, 0), (.012, 0, .010)),
-                       ("scale", "chin", (.026, .03, .018), (.80, 1, 1)), ("move", "chin", (.014, .02, .012), (0, -.0028, -.0030)),
-                       ("move", "cheek", (.015, .03, .013), (.0020, -.0030, .0030), (.006, .004, 0)),
-                       ("scale", "nose_tip", (.012, .013, .010), (.94, 1, 1), (0, .004, 0)),
-                       ("move", "corner", (.016, .016, .012), (.0030, .0010, .0040)), ("scale", "mouth", (.060, .035, .020), (1.14, 1, 1)), ("scale", "ala", (.010, .014, .010), (.88, 1, 1)),
-                       ("move", "eye", (.012, .02, .0042), (0, -.0010, .0056), (0, -.01, -.0108)), ("move", "eye", (.012, .02, .0038), (0, -.0008, -.0026), (0, -.008, .0085))]),
-    "josedrilo": dict(base="hombre", craneo=.92, armX=R.ARM_X, skin=0xa97a5e, eyes=0x33221a, eyeTex=True, eyeScale=.96, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=31, pupilDeg=13, eyeWhite=(.78, .74, .70),
-                      neckSlim=.20, smile=.4, lipCurve=.0030, lipW=.031, lipUp=.0046, lipLo=.0080, lipColor=0x8e5444, lipAlpha=.60, mouthLine=.80, lowerFace=.0140,
-                      browColor=0x1c120d, browArch=.62, browPeak=1.5, browY=.0122, browThick=.0067, browIn=.0128, browOut=.0620, browTail=.0050, browSlope=.0045, browInner=-.0010, browNoise=.25, browHairs=.22, browFade=.008, browSoft=.0014, browAlpha=.97, lashW=.0027, creaseA=.35,
-                      fold=.16, foldOut=.014, stubble=.10, beardColor=0x3a2a22, blush=.04, shadows=[("eye", -.013, .009, .007, .006, .34), ("nose_tip", .013, .014, .005, .016, .30), ("mouth", 0, -.0175, .015, .0040, .34), ("cheek", .010, -.030, .014, .020, .20)], blushColor=0xa85a48,
-                      face=[("scale", "jaw", (.05, .08, .05), (.82, 1, 1), (-.062, 0, 0)), ("move", "jaw", (.016, .05, .035), (-.0050, 0, 0), (.016, 0, .045)), ("move", "jaw", (.014, .03, .014), (.0020, -.004, -.0020), (-.012, 0, -.006)),
-                            ("move", "cheek", (.018, .03, .016), (-.0040, .0015, 0), (0, 0, -.016)), ("move", "cheek", (.014, .03, .012), (.0010, -.0015, .0020), (.012, .004, .008)),
-                            ("scale", "chin", (.030, .03, .022), (.76, 1, 1)), ("move", "jaw", (.022, .045, .022), (-.0060, 0, 0), (-.014, -.02, -.004)), ("move", "chin", (.018, .02, .014), (0, -.0050, -.0020)), ("move", "bridge", (.008, .02, .018), (0, -.0026, 0), (0, 0, -.010)),
-                            ("scale", "nose_tip", (.012, .013, .010), (.88, .92, 1), (0, .004, 0)), ("move", "nose_tip", (.010, .012, .009), (0, -.0012, -.0030)),
-                            ("move", "corner", (.011, .015, .008), (.0036, .0028, .0080)), ("moveL", "corner", (.009, .013, .008), (.0008, 0, .0016)), ("scale", "mouth", (.030, .016, .014), (1.10, .78, .92), (0, .006, 0)),
-                            ("move", "eye", (.012, .02, .0042), (0, -.0008, .0030), (0, -.01, -.0108)), ("move", "eye", (.012, .02, .0038), (0, -.0006, -.0034), (0, -.008, .0085))]),
+    "lale": dict(base="hombre", rootColor=0x1d1a20, nostril=.85, craneo=.84, armX=R.ARM_X, skin=0xc08e77, eyes=0x2a1a12, eyeTex=True, eyeScale=.98, eyeBack=.0012, lidsOver=True, gazeUp=1.0, eyeRough=.45, irisDeg=25, pupilDeg=11, lidShade=.55, eyeWhite=(.74, .70, .66),
+                 smile=.35, relleno=[(.030, -.120, 1.628, .011, .0050), (.045, -.105, 1.615, .013, .0020)], alisar=[(.060, 1.590, .011, .015)], neckSlim=.0, teeth=(.0092, .0100), teethLow=.0038, openW=.0290, teethW=.0275, teethGap=.40, teethDark=.75, mouthR=.085, bagW=.031, smileCurve=0.0, lipW=.0275, lipUp=.0110, lipLo=.0100, lipColor=0xa0544c, lipAlpha=.80, teethColor=0xf0ebe2,
+                 browColor=0x1d1411, browArch=.95, browPeak=1.35, browY=.0170, browThick=.0044, browIn=.0165, browOut=.0600, browTail=.0050, browSlope=.0040, browNoise=.25, browHairs=.20, browFade=.009, browSoft=.0014, browAlpha=.97, lidLine=True, lowLash=.12, lashW=.0032, lashOut=.4, lashColor=0x050303, lashAlpha=1.0, creaseA=.60, creaseD=.0050,
+                 fold=.35, foldLine=.50, foldOut=.010, underJaw=dict(alpha=.42, z=1.551, depth=.050, reach=.066, back=.0), beardColor=0x8a5444, crow=.0, blush=.10, shadows=[("eye", -.013, .009, .007, .006, .12), ("nose_tip", .015, .012, .005, .014, .10), ("mouth", 0, -.026, .016, .0045, .30), ("cheek", .012, -.028, .013, .018, .06)], blushColor=0xa85a48, rosy=.05,
+                 face=[("scale", "eye", (.018, .02, .013), (1.16, 1, .62)), ("move", "eye", (.007, .02, .006), (0, 0, .0010), (.018, 0, 0))]),
+    "josedrilo": dict(base="hombre", rootColor=0x3a2920, nostril=.85, craneo=.92, armX=R.ARM_X, skin=0xa97a5e, eyes=0x33221a, eyeTex=True, eyeScale=.98, eyeBack=.0012, lidsOver=True, gazeUp=1.0, eyeRough=.45, irisDeg=25, pupilDeg=11, lidShade=.60, eyeWhite=(.64, .60, .55),
+                      neckSlim=.20, smile=.4, relleno=[(.030, -.120, 1.628, .011, .0025)], alisar=[(.050, 1.584, .012, .015)], lipZ=-.0043, lipW=.0268, mouthTick=.0030, lipUp=.0070, lipLo=.0098, lipColor=0x8e5444, lipAlpha=.72, mouthLine=.80,
+                      browColor=0x150d09, browArch=.62, browPeak=1.5, browY=.0122, browThick=.0067, browIn=.0112, browOut=.0665, browTail=.0050, browSlope=.0045, browInner=-.0010, browNoise=.25, browHairs=.22, browFade=.008, browSoft=.0014, browAlpha=.97, lidLine=True, lowLash=.12, lashW=.0030, lashOut=.4, lashColor=0x080505, lashAlpha=1.0, creaseA=.55, creaseD=.0045,
+                      fold=.16, foldOut=.014, stubble=.10, beardColor=0x3a2a22, underJaw=dict(alpha=.34, z=1.551, depth=.050, reach=.066, back=.0), blush=.04, shadows=[("eye", -.013, .009, .007, .006, .15), ("nose_tip", .013, .014, .005, .016, .12), ("mouth", 0, -.0225, .015, .0040, .34), ("cheek", .010, -.030, .014, .020, .06)], blushColor=0xa85a48,
+                      face=[("scale", "eye", (.018, .02, .013), (1.20, 1, .62))]),
 }
+
+
+OJO = (.0347, -.118, 1.650)
+
+
+def empujes(q, C, S, ladeadas):
+    """How much each amplitude moves each point, for x and for y and z. Every bump has its mirror; `ladeadas` are the
+    bumps that may also differ from side to side (a lopsided smile): their amplitudes come after the others."""
+    ojo = np.stack([np.where(q[:, 0] < 0, -OJO[0], OJO[0]), *(np.full(len(q), v) for v in OJO[1:])], 1)
+    u = ss(.6, 2.6, (((q - ojo) / (.021, .030, .0125)) ** 2).sum(1))[:, None]           # the eye and its lids move as one piece
+    m = (ss(1.50, 1.53, q[:, 2]) * ss(.03, -.02, q[:, 1]))[:, None]                     # and the ears and the neck stay
+    g = lambda p, c: np.exp(-.5 * ((p[:, None] - c[None]) ** 2).sum(2) / S ** 2)
+    a, b = ((u * g(q, c) + (1 - u) * g(ojo, c)) * m for c in (C, C * (-1, 1, 1)))
+    b = b * (C[:, 0] != 0)
+    return np.concatenate([(a - b) * (C[:, 0] != 0), (a + b)[:, ladeadas]], 1), np.concatenate([a + b, (a - b)[:, ladeadas]], 1)
+
+
+def empujar(q, C, S, ladeadas, A):
+    x, yz = empujes(q, C, S, ladeadas)
+    return q + np.stack([x @ A[:, 0], yz @ A[:, 1], yz @ A[:, 2]], 1)
+
+
+def molde(pid):
+    """The function that fits the head to its sheet: a smooth push over the face, a sum of gaussians. Its numbers come
+    from ajustar_cara.py, which compares the head with the sheet's two portraits."""
+    D = json.loads((Path(__file__).parent / "caras_lamina.json").read_text())[pid]
+    C, S, A = np.array(D["centros"]), np.array(D["radios"]), np.array(D["empuje"])
+    return lambda q: np.concatenate([empujar(p, C, S, D["ladeadas"], A) for p in np.array_split(q, 1 + len(q) // 20000)])
+
+
+def quitar(o, fuera):
+    """Deletes the vertices marked in `fuera`."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(fuera)[0]], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def alisar(body, eyes, zonas, vueltas=160):
+    """Smooths the pouch between the lower lid and the cheek, and `zonas` (x, z, half width, half height; both sides):
+    where the push folds the skin and the sheet has it flat. The skin never sinks in the eyeball."""
+    c, fuera = R.coords(body), ss(.0, .25, -R.normals(body)[:, 1])
+    k, ojos = np.zeros(len(c)), []
+    mancha = lambda x, z, a, b: np.exp(-((c[:, 0] - x) / a) ** 4 - ((c[:, 2] - z) / b) ** 4) * (c[:, 1] < -.05)
+    for e in eyes:
+        q = R.coords(e)
+        cen, r = (q.min(0) + q.max(0)) / 2, (q[:, 2].max() - q[:, 2].min()) / 2
+        s = np.sign(cen[0])
+        lejos = ss(.0008, .0030, np.linalg.norm(c - cen, axis=1) - r)
+        zona = mancha(s * (abs(cen[0]) - .002), cen[2] - .0195, .0175, .0135)
+        k = np.maximum(k, zona * lejos * fuera)
+        dentro = (zona > .02) & (fuera < .05) & (np.abs(c[:, 0] - cen[0]) < .013) & (c[:, 2] < cen[2] - .0030) & (np.linalg.norm(c - cen, axis=1) < r + .012)   # the lids' inner side hides in the eyeball
+        u = c - cen
+        c = np.where(dentro[:, None], cen + u * (np.minimum(np.linalg.norm(u, axis=1), r + .0003) - .0028 * ss(-.0035, -.0075, u[:, 2]))[:, None] / np.linalg.norm(u, axis=1)[:, None], c)
+        for z in zonas:
+            k = np.maximum(k, mancha(s * z[0], *z[1:]))
+        ojos.append((cen, r))
+    E = np.array([e.vertices[:] for e in body.data.edges])
+    E = E[(k[E] > 0).any(1)]
+    n = np.maximum(np.bincount(E.ravel(), minlength=len(c)), 1)[:, None]
+    for _ in range(vueltas):
+        s = np.zeros_like(c)
+        np.add.at(s, E[:, 0], c[E[:, 1]])
+        np.add.at(s, E[:, 1], c[E[:, 0]])
+        c += (k * (n[:, 0] > 2))[:, None] * .6 * (s / n - c)
+        for cen, r in ojos:
+            u = c - cen
+            d = np.linalg.norm(u, axis=1)
+            t = np.where((k > 0) & (u[:, 1] < 0), np.maximum(d, r + .0004 + .0014 * fuera), d)
+            c = cen + u * (t / d)[:, None]
+    R.put(body, c)
+
+
+def luz_suave(body, eyes):
+    """The sheets light the face as one plane: its normals lean towards a plain oval's, so that the game's light from
+    above leaves no dark sockets nor hollow cheeks. The shape stays; the nose and the lips keep most of theirs."""
+    c, n = R.coords(body), R.normals(body)
+    t = (c - (0, -.020, 1.625)) / np.array([.080, .125, .135]) ** 2
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    mancha = lambda x, z, a, b: np.exp(-((np.abs(c[:, 0]) - x) / a) ** 2 - ((c[:, 2] - z) / b) ** 2)
+    ex, _, ez = np.abs((R.coords(eyes[0]).min(0) + R.coords(eyes[0]).max(0)) / 2)
+    k = .50 + .32 * np.clip(mancha(ex, ez - .012, .026, .020) + mancha(ex - .008, ez + .012, .022, .012), 0, 1)
+    k *= 1 - .75 * mancha(0, ez - .032, .018, .020)                                      # the nose
+    k *= 1 - .60 * mancha(0, 1.580, .036, .013)                                          # the lips
+    k *= ss(-.035, -.075, c[:, 1]) * ss(1.535, 1.555, c[:, 2])                           # not the ears nor the neck
+    k = np.where((mancha(ex, ez - .012, .026, .020) > .3) & (n[:, 1] > -.15), 1, k)       # the lids' inner side, if it ever shows
+    v = n + (t - n) * k[:, None]
+    body.data.normals_split_custom_set_from_vertices((v / np.linalg.norm(v, axis=1)[:, None]).tolist())
 
 
 def piel_de_tela(o, body, Q):
@@ -478,16 +588,9 @@ def cada_pierna(o, Q):
 
 def tronco_de(o):
     """A garment without its sleeves, for what is sewn on the body of it."""
-    import bmesh
     q = o.copy()
     q.data = o.data.copy()
-    m = R.sleeve_of(o)
-    bm = bmesh.new()
-    bm.from_mesh(q.data)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(m > .5)[0]], context="VERTS")
-    bm.to_mesh(q.data)
-    bm.free()
+    quitar(q, R.sleeve_of(o) > .5)
     return q
 
 
@@ -525,12 +628,26 @@ def persona(pid, con_ropa=True):
     Q.face_to_head(body)
     for e in eyes:
         Q.rigid(e, "Head")
+    P = dict(P, raiz=raices(pid))
     Q.skin_material(body, P, Q.paint_skin(body, eyes, P))
     Q.eye_material(eyes, P)
     teeth = Q.build_teeth(P)[:1] if P.get("teeth") else []         # (only the upper row shows)
     for o in teeth:                                                # behind the lips, and not glowing
         R.put(o, R.coords(o) + (0, .0042, .0016))
         o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .06
+    mueve = molde(pid)                                             # painted on the plain face, then fitted to the sheet
+    for o in [body] + teeth:
+        R.put(o, mueve(R.coords(o)))
+    for e in eyes:
+        c = R.coords(e)
+        s = np.array([np.sign(c[:, 0].mean()), 1, 1]) * OJO
+        R.put(e, c + mueve(s[None]) - s)
+    c = R.coords(body)
+    for x, y, z, r, d in P["relleno"]:                             # what no outline of the sheet says: how full the cheeks are
+        for s in (1, -1):
+            c[:, 1] -= d * np.exp(-((c - (s * x, y, z)) ** 2 / (2 * np.array([r, r * 1.6, r * .85]) ** 2)).sum(1))
+    R.put(body, c)
+    alisar(body, eyes, P["alisar"])
     R.Skull.skin = R.bvh_of([body])[0]
     pelo = PELO[pid]()
     for o in pelo:
@@ -569,15 +686,9 @@ def persona(pid, con_ropa=True):
         w = Q.vgroup_weights(body)
         mano = (w["HandLeft"] + w["HandRight"] + w["ForearmLeft"] + w["ForearmRight"] > .5) & (co[:, 2] < .975)
         cuello = (co[:, 2] > 1.44) & (np.hypot(co[:, 0], co[:, 1] - .004) < .098) | (co[:, 2] > 1.508)
-        keep = mano | cuello
-        import bmesh
-        bm = bmesh.new()
-        bm.from_mesh(body.data)
-        bm.verts.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(~keep)[0]], context="VERTS")
-        bm.to_mesh(body.data)
-        bm.free()
+        quitar(body, ~(mano | cuello))
     todo = [body] + eyes + teeth + pelo + (aligerar(body, ropa) if con_ropa else [])
+    luz_suave(body, eyes)
     Q.game_rig(todo)
     return todo
 

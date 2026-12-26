@@ -56,10 +56,10 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
 |---|---|---|---|
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
-| Josedrilo | (ya no) | 7,4 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Josedrilo | (ya no) | 7,5 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
-| Lale | (ya no) | 6,0 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Lale | (ya no) | 6,4 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 
 **Al exportar un .blend de Berón hay que hornear las shape keys** (2026-12-23). En Lale van encadenadas (cada una
 relativa a la anterior) y glTF solo sabe de claves relativas a la base: exportadas tal cual, la cara sale rota. Se
@@ -572,7 +572,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
-Hechos por código desde las dos láminas de Berón (no están en el repo), en 22 vueltas de comparación vista por vista. La
+Hechos por código desde las dos láminas de Berón (no están en el repo), en unas 45 vueltas de comparación vista por vista. La
 ropa y el pelo salen de `tools/blender/personas_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
 y las manos, del cuerpo base con los campos de escultura de `persona_realista.py` (fichas en `CARAS`).
 
@@ -592,10 +592,24 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   Cada punto guarda cuánto es manga (`manga`): el brazo solo mueve la manga.
 - **Lección:** el antebrazo del cuerpo base va hacia delante; la manga sigue su eje (`arm_centre`) o la mano no sale del puño.
 - **Peso:** el diezmado va antes de los cortes (los bordes entre colores quedan limpios) y las piezas pequeñas se unen en
-  una (`detalles`): 214.000 triángulos Lale (antes 368.000) y 264.000 Josedrilo.
-- **Cara:** `craneo` baja la bóveda de la cabeza; `shadows` y `mouthLine` (en `persona_realista.py`) pintan las sombras
-  suaves y la línea de la boca. En una sonrisa abierta, `openW` va por dentro de la comisura (.035): más ancha, deja
-  esquinas negras; y `mouthR` amplio (.085), o el borde se hunde en las mejillas como dos manchas.
+  una (`detalles`): 226.000 triángulos Lale (antes 368.000) y 266.000 Josedrilo.
+- **Cara, ajustada a los dos retratos de la lámina** (Berón: «frentes y bocas no encajan»): los retoques sueltos dejaban los
+  labios 1 cm por delante de la frente. Ahora solo se esculpen los párpados; la piel se pinta sobre la cara sin más
+  retoques, y al final un empuje suave (`molde`, datos en `caras_lamina.json`) lleva la cabeza a los puntos leídos en la
+  lámina. Los calcula `ajustar_cara.py`, que también saca la postura de cada retrato:
+
+      python3 tools/blender/ajustar_cara.py <human_base_meshes_bundle.blend> lale josedrilo    # con bpy y scipy
+
+- **Lección:** los «perfiles» de las láminas están girados unos 75 grados, no 90. Se compara con el modelo en esa misma
+  postura, no de perfil puro.
+- **Lección:** el ojo y sus párpados se mueven con la cara como una sola pieza; si se quedan quietos, salen ojos saltones
+  con bolsas. `alisar` quita la bolsa y no deja que la piel se hunda en el globo del ojo.
+- **Luz:** `luz_suave` inclina las normales de la cara hacia un óvalo; sin eso, la luz de arriba del juego deja las cuencas
+  de los ojos negras y las mejillas hundidas, cosa que la lámina no tiene.
+- **Pintura:** `lidLine` (raya de pestañas medida desde el borde del párpado), `foldLine` (pliegue de la sonrisa),
+  `mouthLine` y `mouthTick` (boca cerrada), `raiz` (la piel toma el color del pelo entre las raíces), `nostril`.
+- **Cintura:** el pantalón baja recto de la cinturilla a la cadera (`waistR`, `waistD`), y los bajos de chaqueta y
+  camiseta van medio centímetro por fuera.
 - **Pelo:** mechones largos, finos y planos que nacen arriba y comparten la onda. Los cortos y gruesos parecen escamas, y
   los que caen entre los 95 y los 114 grados tapan la oreja.
 - **Lección:** toda pieza pequeña de la manga (`puno`, `broche`…) toma los pesos de la chaqueta entera; con los del tronco

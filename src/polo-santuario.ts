@@ -782,13 +782,26 @@ export class PoloSantuario {
       personas.papel(n, { ...at, yaw: at.yaw + Math.PI, motion: "estrella" });
     });
     // The chunk loads while she goes in (the entry takes ~9 s).
-    void this.host.load();
+    this.host.load().catch(() => {});
     this.e.mundo.actuando = true;
     this.tanques.enter(i, this.e.paseo, () => {
       this.o.say("Entrando en el microcosmos…", 2);
       this.micro = { tank: i, gente };
-      void this.host.enter(mc.id);
+      this.host.enter(mc.id).catch(() => {
+        // Its chunk did not load (no network, an old page): out of the tank again, as if she had not gone in.
+        this.salirDelTanque();
+        this.o.say("No se pudo abrir el microcosmos: revisa la conexión y vuelve a probar", 6);
+      });
     });
+  }
+
+  /** In front of the great tank again, and those who went in with her back to their day. */
+  private salirDelTanque(): void {
+    const m = this.micro;
+    this.micro = undefined;
+    const fuera = m && this.tanques.frontOf(m.tank);
+    if (fuera) this.e.mundo.poner({ ...fuera, yaw: this.e.paseo.yaw });
+    for (const n of m?.gente ?? []) this.e.mundo.personas.papel(n, undefined);
   }
 
   private vueltaDelMicro(left: { readonly id: string; readonly nombre: string; readonly terminada: boolean }): void {
@@ -803,11 +816,7 @@ export class PoloSantuario {
       }, 3500);
     this.o.ui.style.display = "";
     this.o.mando();
-    const m = this.micro;
-    this.micro = undefined;
-    const fuera = m && this.tanques.frontOf(m.tank);
-    if (fuera) this.e.mundo.poner({ ...fuera, yaw: this.e.paseo.yaw });
-    for (const n of m?.gente ?? []) this.e.mundo.personas.papel(n, undefined);
+    this.salirDelTanque();
     this.guarda.mark("reto");
     this.o.say("De vuelta en el santuario, delante de la máquina", 3);
   }
@@ -869,17 +878,25 @@ export class PoloSantuario {
   /** The Residencia's slides and its pillow war (s1-castillos.ts), at sanctuary 1's heights. */
   private jugarEnLaCorona(dt: number, m: Pick<Mando, "forward" | "right">): void {
     const { paseo } = this.e;
-    if (this.ocupada || paseo.volando) return;
     const b = this.cuerpo(-SUBE_M);
-    const linea = this.corona.frame(dt, b);
-    this.lineaGuerra = linea;
-    this.corona.tryEnter(b, m.forward !== 0 || m.right !== 0);
+    // Taken elsewhere mid-slide («Ir», a carpet, her flight): the slide does not pull her back.
+    const s = this.corona.riding ? this.desliza : undefined;
+    if (paseo.volando || (s && Math.hypot(paseo.x - s.x, paseo.z - s.z) > 3)) {
+      this.corona.dejarTobogan();
+      this.desliza = undefined;
+    }
+    this.lineaGuerra = this.corona.frame(dt, b);
+    if (this.ocupada || paseo.volando) return;
+    if (this.corona.tryEnter(b, m.forward !== 0 || m.right !== 0)) this.desliza = { x: paseo.x, z: paseo.z };
     const r = this.corona.rideFrame(dt, b);
     if (!r) return;
     paseo.x = r.body.x;
     paseo.y = r.body.y + SUBE_M;
     paseo.z = r.body.z;
+    this.desliza = { x: paseo.x, z: paseo.z };
   }
+  /** Where the slide left her last frame. */
+  private desliza: { readonly x: number; readonly z: number } | undefined;
   /** The pillow war's line for the corner. */
   lineaGuerra = "";
 

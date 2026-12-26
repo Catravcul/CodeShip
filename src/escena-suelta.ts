@@ -222,7 +222,10 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
     polo ? "El polo del dragón" : sabana ? "La Sabana" : selva ? "La selva amazónica" : "La Casa Santuario",
-    (id) => e.ir(id),
+    (id) => {
+      santuario?.dejarDuelo();
+      e.ir(id);
+    },
     otros,
   );
   // Its fauna's own window and button (the polo, Berón 2026-12-17 15:44 / 16:18): over the grimorio's switch, F on the keyboard.
@@ -262,6 +265,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   mostrar();
   let medioVisto = medio();
   let ofrecido = "";
+  let oferta: ReturnType<EscenaPropia["aqui"]>;
   if (escenaPolo) {
     const { PoloSantuario } = await import("./polo-santuario");
     santuario = new PoloSantuario(escenaPolo, {
@@ -304,13 +308,15 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     renderer.render(e.scene, camera);
     // The orange button: what is at hand (a door, the cage's challenge).
     const a = ocupada ? undefined : santuario ? santuario.aqui(e.aqui()) : e.aqui();
+    // (The button runs what is at hand now: two machines side by side may have the same name.)
+    oferta = a;
     const k = a ? a.label : "";
     if (k !== ofrecido) {
       ofrecido = k;
       if (!a) offerReto(undefined, () => {});
-      else if (a.icon) RootMenu.interact({ icon: a.icon, label: a.label, ...(a.word ? { word: a.word } : {}), onClick: () => a.run() });
-      else if (a.puerta) RootMenu.interact({ icon: ICON.door, label: a.label, word: a.word, onClick: () => a.run() });
-      else offerReto(a.label.replace(/^Reto: /, ""), () => a.run(), a.word);
+      else if (a.icon) RootMenu.interact({ icon: a.icon, label: a.label, ...(a.word ? { word: a.word } : {}), onClick: () => oferta?.run() });
+      else if (a.puerta) RootMenu.interact({ icon: ICON.door, label: a.label, word: a.word, onClick: () => oferta?.run() });
+      else offerReto(a.label.replace(/^Reto: /, ""), () => oferta?.run(), a.word);
     }
     const l = `${e.linea()}${santuario?.lineaGuerra ?? ""}`;
     if (whereEl.textContent !== l) whereEl.textContent = l;

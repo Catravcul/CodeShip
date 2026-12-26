@@ -40,6 +40,11 @@ export class CrownPlay {
     return !!this.ride;
   }
 
+  /** Off the slide where she is (she was taken elsewhere). */
+  dejarTobogan(): void {
+    this.ride = undefined;
+  }
+
   private castleOf(x: number, z: number): string | undefined {
     return this.crown?.castles.find((c) => x >= c.rect.x0 && x <= c.rect.x1 && z >= c.rect.z0 && z <= c.rect.z1)?.team;
   }

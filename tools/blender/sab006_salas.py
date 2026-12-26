@@ -239,8 +239,12 @@ def bahia(m, j, alto=None, puerta=None, vidrio=VIDRIO_S, ciego=None):
     else:
         m.add(vs, fs, vidrio, (1, 1, 1), [[(0, 0), (1, 0), (1, 1), (0, 1)]] * n, fija=True)
     arc = [polar(RS - 0.1, G(arco_de(j, i / 16)[0]), arco_de(j, i / 16)[1]) for i in range(17)]
-    arc = [polar(RS - 0.1, G(30 * j - 13.9), Z_FUSTE - 0.6)] + arc + [polar(RS - 0.1, G(30 * j + 13.9), Z_FUSTE - 0.6)]  # (each limb runs down into its trunk and thickens it: a tree that forks, not a beam laid on a post)
-    nivelar(m, (0,), tubo, arc, (lambda t: 0.3 - 0.86 * t * (1 - t)) if frio else (lambda t: 0.31 - 0.4 * t * (1 - t)), ORO, 7, False, ORO_C)
+    # (Each limb runs down into its trunk and thickens it: a tree that forks, not a beam laid on a post. Round 28: it ends
+    # on the trunk's own axis and thinner than it, within it; it ended beside the axis and as fat as the trunk, and its
+    # flat end stuck out under the fork, most of all in the low rooms.)
+    arc = [polar(RS - 0.1, G(30 * j - 14.9), Z_FUSTE - 0.75)] + arc + [polar(RS - 0.1, G(30 * j + 14.9), Z_FUSTE - 0.75)]
+    punta = lambda t: 0.66 if t in (0.0, 1.0) else 1.0
+    nivelar(m, (0,), tubo, arc, (lambda t: (0.3 - 0.86 * t * (1 - t)) * punta(t)) if frio else (lambda t: (0.31 - 0.4 * t * (1 - t)) * punta(t)), ORO, 7, False, ORO_C)
     vs = []
     for i in range(17):  # over the arch, up to the rim beam: the limbs' gilded web
         a, z = arco_de(j, i / 16)

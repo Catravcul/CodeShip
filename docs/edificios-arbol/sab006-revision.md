@@ -511,6 +511,39 @@ Avisos del revisor al fusionar la vuelta 26 de las salas (piden Blender):
 - Con la puerta de acero a su tamaño de lámina, lo que la flanquea ya no necesita correrse: solo se corre una cosa en
   conservación (junto a una puerta dorada, que sí crece con su arco).
 
+## Salas, vuelta 28, y exterior, vuelta 34 (a medias: pausa del 26 de diciembre)
+
+Hecho y exportado (las once salas; paso de tres personas 87 % a 96 % y todas las puertas con paso; `tsc`,
+`lint:arch` y las dos pruebas tocadas pasan):
+
+- Pilares de las salas: cada rama del arco acaba en el eje de su tronco y más fina que él, dentro de él (`bahia`,
+  `punta`). Acababa al lado del eje y tan gruesa como el tronco, y su extremo plano asomaba bajo la horquilla, sobre
+  todo en las salas bajas.
+
+Hecho en el script y **sin exportar ni comprobar**:
+
+- Exterior, raíces (`sab006.py`, `g_arbol`): las raíces grandes son un cuarto más gruesas y las menores un quinto,
+  como en la vista hero. El modelo del exterior y su plano de pisar (`sab006-grupos.ts`) siguen siendo los de la
+  vuelta 33: al exportar el exterior hay que mirar que salga `CHOQUES 0`, que el plano de pisar no cierre ningún paso
+  entre raíces, y verlo en el juego.
+
+Falta de esta vuelta:
+
+- Ver en el juego las horquillas de los pilares (no se ha abierto el juego con estas salas).
+- Pintar las vistas de las salas (solo se pintaron dos alzados de prueba, el D de distribución y el del almacén) y actualizar la
+  galería de comparaciones; la galería tiene las vistas de la vuelta 27.
+- Exportar el exterior con las raíces nuevas, comprobarlo y pintar sus siete vistas.
+
+Diferencias que siguen apuntadas para las vueltas siguientes:
+
+- Exterior: copas más ralas que en la lámina; cuencos bajo las terrazas donde la lámina dibuja tornapuntas; piedras
+  del arroyo y del borde delantero del estanque más pequeñas; menos enredaderas y glicinas colgando de las terrazas; la
+  membrana es un rombo más alto que el de la vista frontal.
+- Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
+  pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
+  que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas; en el invernadero faltan
+  las enredaderas que suben por el cristal.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

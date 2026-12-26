@@ -146,7 +146,7 @@ def vestir(body, eyes, P, C):
     L.a = np.where(hueco, 0, L.a).astype(np.float32)
     L.tinta(np.clip((ax - sisa + .008) / .006, 0, 1) * (L.Z > 1.275), 0x8a7462, .7)
     M = Monton("top")
-    M.rejilla(G, TRONCO, True, dentro=.003)
+    M.rejilla(G, ("piel", BRAZOS + ("Head",)), True, dentro=.003)
     partes.append(M.objeto(C, material("top", L, rough=.95, corte=True)))
 
     faja, capas = vendas(partes, C, metal, cuero, hueso)

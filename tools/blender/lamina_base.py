@@ -228,6 +228,8 @@ class Monton:
         du = np.roll(P, -1, 1) - np.roll(P, 1, 1) if cerrado else np.gradient(P, axis=1)
         nr = np.cross(du, np.gradient(P, axis=0))
         nr /= np.linalg.norm(nr, axis=-1, keepdims=True) + 1e-12
+        if isinstance(peso, dict):                                     # (weights per point: the inner side has its own points)
+            peso = {j: q if np.isscalar(q) else np.tile(np.asarray(q), 2) for j, q in peso.items()}
         n = len(P2)
         f2 = f + [tuple(i + n for i in q[::-1]) for q in f] + [(b, a, a + n, b + n) for a, b in borde]
         l2 = luv + [k[::-1] for k in luv] + [(kb, ka, ka, kb) for ka, kb in borde.values()]
@@ -319,6 +321,8 @@ class Monton:
             else:
                 js, tab = cuerpo.pesos(V[i0:i0 + n], *w[1:])
                 w = {j: tab[:, i] for i, j in enumerate(js)}
+            if any(len(q) != n for q in w.values()) or (sum(w.values()) < 0.05).any():
+                raise ValueError(f"{self.nombre}: puntos sin peso")      # (the exporter would hang them from a bone the game lacks)
             for j, q in w.items():
                 g = o.vertex_groups.get(j) or o.vertex_groups.new(name=j)
                 for i in np.nonzero(q > 0.02)[0]:

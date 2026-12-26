@@ -9,6 +9,7 @@ from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla,
 CREMA, MORADO, CORSE, FAJIN, AZUL, BOTA = 0xd8cabd, 0x3a1c36, 0x33182e, 0x4c2142, 0x8fa3ba, 0x2a2030
 ORO, TACON, PELO = 0xc4964c, 0x744a36, 0x1d1a2a
 BRAZOS = ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight")
+PECHO = ("piel", BRAZOS + ("Head",))                                       # (a blouse goes with the skin of the shoulder)
 TRONCO = ("piel", BRAZOS + ("ShoulderLeft", "ShoulderRight", "Head"))
 CADERA = {"Hips": 1.0}
 
@@ -78,7 +79,7 @@ def vestir(body, eyes, P, C):
         L.trazo([(sg * .058, 1.24), (sg * .053, 1.36), (sg * .073, 1.47)], .0008, 0x6a4460, donde=L.Y > 0, alfa=.6)
     L.tinta((L.V < .035) * esp, 0x1a0c1a, .7)
     M = Monton("blusa")
-    M.rejilla(G, TRONCO, True, dentro=.003)
+    M.rejilla(G, PECHO, True, dentro=.003)
     partes.append(M.objeto(C, material("blusa", L, rough=.88)))
 
     # puffed sleeves, gathered at the shoulder and above the elbow
@@ -131,7 +132,7 @@ def vestir(body, eyes, P, C):
     M, Ls, telas = Monton("pantalon"), [], []
     for k, s in LADOS:
         th = np.linspace(-math.pi, math.pi, 72, endpoint=False)
-        z = np.concatenate([np.linspace(.335, .47, 24), np.linspace(.485, .88, 26), np.linspace(.90, 1.07, 12)])
+        z = np.concatenate([np.linspace(.335, .47, 24), np.linspace(.485, .88, 26), np.linspace(.90, 1.030, 12)])
         T, Sz = np.meshgrid(th, z)
         pie = C.eje_pierna[k]
 
@@ -353,13 +354,13 @@ def joyas(partes, C, oro):
     oro.aro((x, y - .001, z - .034), (0, 1, .1), .0110, .0024, "Neck", n=24)
     oro.disco((x, y, z - .034), (0, -1, -.1), (0, 0, 1), .0110, .004, "Neck", uv=(.5, 1, .5, 1))
     oro.aro((x, y - .002, z - .0205), (1, 0, 0), .0036, .0013, "Neck", n=12, m=5)
-    M = Monton("perla")
-    M.bola((x, y - .004, z), (.0105, .0050, .0125), "Neck", 16, 10)
-    partes.append(M.objeto(C, material("perla", None, 0xd4cdd8, .22)))
-    M = Monton("piedra")
-    M.bola((x, y - .002, z - .034), (.0072, .0045, .0082), "Neck", 14, 8)
-    M.bola((.048, -.180, 1.036), (.0085, .0045, .0085), "Hips", 12, 8)
-    partes.append(M.objeto(C, material("piedra", None, 0x3c4260, .2)))
+    M = Monton("piedras")
+    M.bola((x, y - .004, z), (.0105, .0050, .0125), "Neck", 16, 10, uv=(.25, .5))
+    M.bola((x, y - .002, z - .034), (.0072, .0045, .0082), "Neck", 14, 8, uv=(.75, .5))
+    M.bola((.048, -.180, 1.036), (.0085, .0045, .0085), "Hips", 12, 8, uv=(.75, .5))
+    L = Lienzo(32, 16, 0xd4cdd8)
+    L.c[:, 16:] = Lienzo(16, 16, 0x3c4260).c
+    partes.append(M.objeto(C, material("piedras", L, rough=.2)))
     for k, s in LADOS:
         for z, inc, e in ((.972, .10, .0042), (.957, -.08, .0040), (.941, .05, .0046)):
             c = C.eje_brazo[k](np.array(z))

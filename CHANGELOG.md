@@ -4,6 +4,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-26
+- **En las guerras el conocimiento ya no se gasta**: al juntar más se desbloquean edificios y niveles (la Sala de avances enseña la lista), también para la rival. Los «avances» de pago desaparecen.
+- **Los menús cargan antes**: ilustraciones a menos de la mitad de peso, pedidas desde el primer momento, y las de las otras páginas llegan de fondo (`docs/design/portada.md`).
 - **Cocinar y trabajar en ingravidez se ve bien con el poncho de Doménica**: el envase, la comida, las tijeras y la cuchara los sostiene por delante, no tapados por la ropa (Starship y estación).
 - **El juego se llama CastLove**, con icono nuevo; y los menús llevan las ilustraciones de Berón. Simulación es ahora el mapa del mundo de su lámina: la Tierra con su imagen real, los santuarios con su emblema y una ficha con «Entrar» y «Cancelar» (`docs/design/portada.md`).
 - **Josedrilo y Lale, narices, ojos y contorno**: nariz recta de perfil, con puente delgado que se abre en triángulo hacia la punta y las fosas; cejas más altas; la cara se afina de los pómulos a una barbilla cuadrada; Lale con ojos más largos y redondos por arriba, y cejas y sonrisa más largas; Josedrilo con los pómulos tan anchos como la frente (`docs/design/catalogo-personajes.md`).

@@ -10,15 +10,21 @@
 /**
  * The five resources of the Sabana master V4.8 §07 (Berón 2026-12-25 23:14: «sí, nuestro sistema era más antiguo»;
  * replaces energía/materiales/sustento): biomasa (plants, fibres, resins), materia técnica (metals, ceramics, components),
- * energía (sun first: spells, recruiting, building), alimentos (food) and conocimiento (research). Water is a SECONDARY
+ * energía (sun first: spells, recruiting, building), alimentos (food) and conocimiento (research: it only adds up and
+ * unlocks, never spent; Berón 2026-12-26: «debe servir para desbloquear unidades y edificios pero no debe gastarse»). Water is a SECONDARY
  * system (AGUA below), not a currency. The population cap is a separate count raised by the Residencias (SAB-004), like
  * the farms of the genre; citizens are never consumable resources.
  */
 export const RECURSOS = ["biomasa", "materiaTecnica", "energia", "alimentos", "conocimiento"] as const;
 export type Recurso = (typeof RECURSOS)[number];
 export type Recursos = Readonly<Record<Recurso, number>>;
-/** A price: any of the five resources (missing = 0). */
-export type Precio = Readonly<Partial<Record<Recurso, number>>>;
+/** What is spent: every resource but conocimiento. */
+export type Gastable = Exclude<Recurso, "conocimiento">;
+export const GASTABLES = RECURSOS.filter((k): k is Gastable => k !== "conocimiento");
+/** A price: any of the resources that are spent (missing = 0). */
+export type Precio = Readonly<Partial<Record<Gastable, number>>>;
+/** What something gives: any of the five. */
+export type Produccion = Readonly<Partial<Record<Recurso, number>>>;
 export interface Coste extends Precio {
   /** Population it takes from the cap while it lives (its upkeep). */
   readonly poblacion: number;
@@ -41,9 +47,9 @@ export interface NivelGuerrero {
   readonly poder: number;
   /** The building that trains them (EDIFICIOS id). */
   readonly edificio: string;
-  /** The main building's tier and the research tier they need. */
+  /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;
-  readonly avance: 0 | 1 | 2 | 3;
+  readonly conocimiento: number;
   readonly coste: Coste;
   /** Their energy (what a friendly spell spends; at 0 they give up) and how long they rest before coming back (s). */
   readonly energia: number;
@@ -53,11 +59,11 @@ export interface NivelGuerrero {
 }
 
 export const NIVELES: readonly NivelGuerrero[] = [
-  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", poder: 0, edificio: "residencias", grado: 1, avance: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
-  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder: 1, edificio: "escuela", grado: 2, avance: 1, coste: { energia: 140, alimentos: 40, conocimiento: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder: 1e3, edificio: "vivero", grado: 3, avance: 2, coste: { energia: 280, biomasa: 120, conocimiento: 80, poblacion: 5 }, energia: 600, reposoS: 60 },
-  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder: 1e6, edificio: "nucleo", grado: 3, avance: 3, coste: { energia: 600, materiaTecnica: 400, conocimiento: 160, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 1 },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder: 1e96, edificio: "salon", grado: 1, avance: 0, coste: { energia: 425, materiaTecnica: 100, conocimiento: 60, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
+  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", poder: 0, edificio: "residencias", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
+  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder: 1, edificio: "escuela", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder: 1e3, edificio: "vivero", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
+  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder: 1e6, edificio: "nucleo", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 1 },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder: 1e96, edificio: "salon", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -69,6 +75,7 @@ export const SIN_NIVEL: readonly { readonly id: string; readonly nombre: string;
 export const HEROES = {
   primeroGratis: true,
   gradoPorHeroe: [1, 2, 3] as readonly Grado[],
+  conocimientoPorHeroe: [0, 300, 900] as readonly number[],
   lista: [{ id: "wendigo", nombre: "El Wendigo", santuario: 1, altoM: 3, especie: "wendigo" }],
 } as const;
 
@@ -99,12 +106,14 @@ export interface Edificio {
   readonly papel: Papel;
   /** What it gives (per minute) or what it does. */
   readonly da: string;
-  readonly produce?: Precio;
+  readonly produce?: Produccion;
   /** Population cap it adds (the Residencias, like the genre's farms). */
   readonly poblacion?: number;
   /** Water per minute it supplies (+) or needs (−): the secondary system. */
   readonly agua?: number;
   readonly coste: Precio;
+  /** The conocimiento gathered that unlocks it (missing: none). */
+  readonly conocimiento?: number;
   /** Its strength (what spells must spend to absorb it; at 0 a black hole takes it and it must be rebuilt). */
   readonly solidez: number;
   /** The Sanctuary 8 room it comes from (the self-sufficient building, built in another thread). */
@@ -121,21 +130,14 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "taller", nombre: "Taller", papel: "recurso", da: "Materia técnica (metales, cerámicas, componentes) y reparaciones", produce: { materiaTecnica: 30 }, coste: { energia: 100, biomasa: 40 }, solidez: 700, agua: -4, sab: "SAB-009" },
   { id: "depuradora", nombre: "Gestión hídrica", papel: "recurso", da: "Agua (sistema secundario): capta lluvia y humedad, depura y recircula", coste: { energia: 120, materiaTecnica: 80 }, solidez: 700, agua: 40, sab: "SAB-012" },
   { id: "acogida", nombre: "Acogida de animales", papel: "apoyo", da: "Cuida a los animales (un ala de perros, otra de gatos); los que aprenden la transformación pasan a la Escuela de maestros (nivel 2)", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "acogida de animales: perros y gatos" },
-  { id: "escuela", nombre: "Escuela de maestros", papel: "tropa", da: "Nivel 2: los maestros", coste: { energia: 220, biomasa: 80, materiaTecnica: 60 }, solidez: 1100, agua: -2 },
-  { id: "vivero", nombre: "Vivero de esferas", papel: "tropa", da: "Nivel 3: las insignias (emblemas) nacen de su esfera", coste: { energia: 320, biomasa: 120, materiaTecnica: 100 }, solidez: 1300, agua: -4 },
-  { id: "nucleo", nombre: "Núcleo del guardián", papel: "defensa", da: "Nivel 4: el dragón y la catástrofe natural de los límites", coste: { energia: 600, materiaTecnica: 400 }, solidez: 2500 },
+  { id: "escuela", nombre: "Escuela de maestros", papel: "tropa", conocimiento: 150, da: "Nivel 2: los maestros", coste: { energia: 220, biomasa: 80, materiaTecnica: 60 }, solidez: 1100, agua: -2 },
+  { id: "vivero", nombre: "Vivero de esferas", papel: "tropa", conocimiento: 500, da: "Nivel 3: las insignias (emblemas) nacen de su esfera", coste: { energia: 320, biomasa: 120, materiaTecnica: 100 }, solidez: 1300, agua: -4 },
+  { id: "nucleo", nombre: "Núcleo del guardián", papel: "defensa", conocimiento: 1000, da: "Nivel 4: el dragón y la catástrofe natural de los límites", coste: { energia: 600, materiaTecnica: 400 }, solidez: 2500 },
   { id: "salon", nombre: "Salón del grimorio", papel: "tropa", da: "Nivel 5: los jefes finales; ahí descansan y vuelven tras rendirse", coste: { energia: 180, biomasa: 40, materiaTecnica: 60 }, solidez: 1200, sala: "residencia (un aposento por residente)" },
-  { id: "biblioteca", nombre: "Sala de avances", papel: "avance", da: "Conocimiento y avances 1 → 2 → 3 (investigación)", produce: { conocimiento: 20 }, coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sab: "SAB-002" },
-  { id: "hospital", nombre: "Hospital", papel: "apoyo", da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
-  { id: "gimnasio", nombre: "Gimnasio", papel: "apoyo", da: "Mejora del cuerpo: los golpes del cuerpo gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio", sab: "SAB-001" },
-  { id: "yoga", nombre: "Sala de yoga", papel: "apoyo", da: "Mejora de las invocaciones: campos, proyectiles e invocaciones gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 60 }, solidez: 700, agua: -1, sala: "yoga" },
-];
-
-/** What each research tier costs (conocimiento is the research resource). */
-export const AVANCES: readonly Precio[] = [
-  { conocimiento: 100, energia: 100 },
-  { conocimiento: 250, energia: 200 },
-  { conocimiento: 500, energia: 400, materiaTecnica: 150 },
+  { id: "biblioteca", nombre: "Sala de avances", papel: "avance", da: "Conocimiento: no se gasta; al juntar más se desbloquean edificios y niveles", produce: { conocimiento: 20 }, coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sab: "SAB-002" },
+  { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
+  { id: "gimnasio", nombre: "Gimnasio", papel: "apoyo", conocimiento: 80, da: "Mejora del cuerpo: los golpes del cuerpo gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio", sab: "SAB-001" },
+  { id: "yoga", nombre: "Sala de yoga", papel: "apoyo", conocimiento: 80, da: "Mejora de las invocaciones: campos, proyectiles e invocaciones gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 60 }, solidez: 700, agua: -1, sala: "yoga" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;

@@ -1,4 +1,4 @@
-import { AGUA, AVANCES, COMBATE, EDIFICIOS, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { AGUA, COMBATE, EDIFICIOS, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 
 /**
  * Pure rules of the macrocosmos' army (data/ejercito.ts, docs/design/macrocosmos.md): the five resources and water,
@@ -9,7 +9,6 @@ import { AGUA, AVANCES, COMBATE, EDIFICIOS, HEROES, NIVELES, POBLACION, PROFESIO
 export interface Bando {
   readonly recursos: Recursos;
   readonly grado: Grado;
-  readonly avance: 0 | 1 | 2 | 3;
   /** Buildings standing (ids; repeated ids are repeated buildings). */
   readonly edificios: readonly string[];
   /** Warriors alive, by level (heroes alive or resting count too). */
@@ -55,10 +54,23 @@ export function ingreso(b: Bando): Recursos {
 
 /** The first resource the side lacks for this price, if any. */
 export function falta(r: Recursos, p: Precio): Recurso | undefined {
-  return RECURSOS.find((k) => r[k] < (p[k] ?? 0));
+  return GASTABLES.find((k) => r[k] < (p[k] ?? 0));
 }
 
-export type Motivo = "edificio" | "grado" | "avance" | "tope" | "poblacion" | Recurso;
+export type Motivo = "edificio" | "grado" | "tope" | "poblacion" | Recurso;
+
+/** The conocimiento gathered that unlocks level n, for a side with this many of them (each final boss asks for more). */
+export function saberNivel(n: Nivel, tiene = 0): number {
+  return n === 5 ? HEROES.conocimientoPorHeroe[tiene] ?? 0 : nivel(n).conocimiento;
+}
+
+/** The marks of conocimiento in order, with what each one unlocks (buildings' ids and levels). */
+export const MARCAS: readonly { readonly saber: number; readonly edificios: readonly string[]; readonly niveles: readonly Nivel[] }[] = [
+  ...new Set([...EDIFICIOS.map((e) => e.conocimiento ?? 0), ...NIVELES.map((v) => v.conocimiento)]),
+]
+  .filter((k) => k > 0)
+  .sort((a, b) => a - b)
+  .map((saber) => ({ saber, edificios: EDIFICIOS.filter((e) => e.conocimiento === saber).map((e) => e.id), niveles: NIVELES.filter((v) => v.conocimiento === saber).map((v) => v.nivel) }));
 
 /** Whether the side may recruit one of level n now, and if not, the first reason why. */
 export function puedeReclutar(b: Bando, n: Nivel): { readonly ok: true } | { readonly ok: false; readonly motivo: Motivo } {
@@ -68,7 +80,7 @@ export function puedeReclutar(b: Bando, n: Nivel): { readonly ok: true } | { rea
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };
   if (b.grado < grado) return { ok: false, motivo: "grado" };
-  if (b.avance < v.avance) return { ok: false, motivo: "avance" };
+  if (b.recursos.conocimiento < saberNivel(n, tiene)) return { ok: false, motivo: "conocimiento" };
   const s = poblacion(b);
   if (s.usado + v.coste.poblacion > s.tope) return { ok: false, motivo: "poblacion" };
   const k = falta(b.recursos, coste(b, n));
@@ -80,11 +92,6 @@ export function coste(b: Bando, n: Nivel): Precio {
   const { poblacion: _p, ...precio } = nivel(n).coste;
   if (n === 5 && HEROES.primeroGratis && (b.tropas[5] ?? 0) === 0) return {};
   return precio;
-}
-
-/** The next research tier: its price (conocimiento first), or undefined when all three are done. */
-export function siguienteAvance(b: Bando): Precio | undefined {
-  return AVANCES[b.avance];
 }
 
 /** One friendly spell on a warrior: it spends energy (never more than it has); at 0 it gives up, laughing, and rests. */

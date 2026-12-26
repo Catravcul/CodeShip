@@ -1,6 +1,6 @@
-import { AVANCES, EDIFICIOS, NIVELES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { ANILLOS, ENTRE_BASES_M, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
-import { ataque, coste, desgaste, falta, inclinacion, ingreso, poblacion, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Motivo } from "./ejercito";
+import { MARCAS, ataque, coste, desgaste, falta, inclinacion, ingreso, poblacion, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Motivo } from "./ejercito";
 
 /**
  * UNA GUERRA AMISTOSA, PASO A PASO (docs/design/macrocosmos.md §7): the pure simulation of a match of 2 to 8 sides on the
@@ -62,9 +62,9 @@ export interface BandoGuerra {
   readonly z: number;
   recursos: Record<Recurso, number>;
   grado: Grado;
-  avance: 0 | 1 | 2 | 3;
   colas: Recluta[];
-  mejora?: { readonly que: "grado" | "avance"; falta: number; readonly total: number };
+  /** The main building's next tier under way. */
+  mejora?: { falta: number; readonly total: number };
   fuera: boolean;
   /** The buildings the black holes took, in order (the rebuilding missions after the war). */
   absorbidos: string[];
@@ -75,7 +75,9 @@ export type Suceso =
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel }
   | { readonly tipo: "absorbido" | "hecho"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
-  | { readonly tipo: "mejora"; readonly bando: number; readonly que: "grado" | "avance"; readonly n: number }
+  | { readonly tipo: "mejora"; readonly bando: number; readonly n: number }
+  /** The conocimiento gathered reached one of its marks (ejercito.ts `MARCAS`). */
+  | { readonly tipo: "desbloquea"; readonly bando: number; readonly marca: number }
   | { readonly tipo: "ataque"; readonly bando: number; readonly x: number; readonly z: number }
   | { readonly tipo: "fuera"; readonly bando: number };
 
@@ -135,7 +137,7 @@ export class Partida {
     const bases = basesDe(o.bandos.length);
     this.conJefes = o.conJefes;
     this.radio = radioCampo(o.bandos.length);
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, avance: 0, colas: [], fuera: false, absorbidos: [] }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], fuera: false, absorbidos: [] }));
     for (const b of this.bandos) {
       PARTIDA.inicio.edificios.forEach((tipo, i) => this.levantar(b, tipo, i - 1, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i));
@@ -147,7 +149,7 @@ export class Partida {
     const tropas: Partial<Record<Nivel, number>> = {};
     for (const u of this.unidades) if (u.bando === b.id) tropas[u.nivel] = (tropas[u.nivel] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
-    return { recursos: b.recursos, grado: b.grado, avance: b.avance, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas };
+    return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas };
   }
 
   blanco(id: number): Blanco | undefined {
@@ -182,6 +184,7 @@ export class Partida {
     if (!d || d.papel === "principal" || (!REPETIBLES.has(tipo) && this.edificios.some((e) => e.bando === b.id && e.tipo === tipo))) return no("existe");
     if (tipo === "salon" && !this.conJefes) return no("jefe");
     if (b.grado < (GRADO_EDIFICIO[tipo] ?? 1)) return no("grado");
+    if (b.recursos.conocimiento < (d.conocimiento ?? 0)) return no("conocimiento");
     if (!this.libres(b).length) return no("sitio");
     const k = falta(b.recursos, d.coste);
     return k ? no(k) : SI;
@@ -212,26 +215,25 @@ export class Partida {
     return SI;
   }
 
-  /** What the next tier (`grado`) or research (`avance`) costs; none when it is at the top. */
-  precioMejora(b: BandoGuerra, que: "grado" | "avance"): Precio | undefined {
-    return que === "avance" ? AVANCES[b.avance] : b.grado < 3 ? PARTIDA.grados[(b.grado + 1) as 2 | 3].coste : undefined;
+  /** What the main building's next tier costs; none when it is at the top. */
+  precioMejora(b: BandoGuerra): Precio | undefined {
+    return b.grado < 3 ? PARTIDA.grados[(b.grado + 1) as 2 | 3].coste : undefined;
   }
 
-  puedeMejorar(b: BandoGuerra, que: "grado" | "avance"): Permiso<MotivoObra | "edificio"> {
-    const precio = this.precioMejora(b, que);
+  puedeMejorar(b: BandoGuerra): Permiso<MotivoObra> {
+    const precio = this.precioMejora(b);
     if (!precio) return no("maximo");
     if (b.mejora) return no("ocupado");
-    if (que === "avance" && !this.edificios.some((e) => e.bando === b.id && e.tipo === "biblioteca" && e.obra >= 1)) return no("edificio");
     const k = falta(b.recursos, precio);
     return k ? no(k) : SI;
   }
 
-  mejorar(b: BandoGuerra, que: "grado" | "avance"): Permiso<MotivoObra | "edificio"> {
-    const p = this.puedeMejorar(b, que);
+  mejorar(b: BandoGuerra): Permiso<MotivoObra> {
+    const p = this.puedeMejorar(b);
     if (!p.ok) return p;
-    this.paga(b, this.precioMejora(b, que)!);
-    const total = que === "avance" ? (PARTIDA.avanceS[b.avance as 0 | 1 | 2]) : PARTIDA.grados[(b.grado + 1) as 2 | 3].s;
-    b.mejora = { que, falta: total, total };
+    this.paga(b, this.precioMejora(b)!);
+    const total = PARTIDA.grados[(b.grado + 1) as 2 | 3].s;
+    b.mejora = { falta: total, total };
     return SI;
   }
 
@@ -298,12 +300,15 @@ export class Partida {
 
   private economia(b: BandoGuerra, dt: number): void {
     const g = this.gana(b);
+    const sabia = b.recursos.conocimiento;
     for (const k of RECURSOS) b.recursos[k] += (g[k] * dt) / 60;
+    MARCAS.forEach((m, marca) => {
+      if (sabia < m.saber && b.recursos.conocimiento >= m.saber) this.sucesos.push({ tipo: "desbloquea", bando: b.id, marca });
+    });
     if (b.mejora && (b.mejora.falta -= dt) <= 0) {
-      const { que } = b.mejora;
-      const n = que === "grado" ? (b.grado = (b.grado + 1) as Grado) : (b.avance = (b.avance + 1) as 1 | 2 | 3);
+      b.grado = (b.grado + 1) as Grado;
       b.mejora = undefined;
-      this.sucesos.push({ tipo: "mejora", bando: b.id, que, n });
+      this.sucesos.push({ tipo: "mejora", bando: b.id, n: b.grado });
     }
     // Each building trains its first one in line, while it stands.
     const vistos = new Set<string>();
@@ -424,7 +429,7 @@ export class Partida {
 
   /** `ataque` only asks which buildings stand: without counting the people each time. */
   private comoBandoRapido(b: BandoGuerra): Bando {
-    return { recursos: b.recursos, grado: b.grado, avance: b.avance, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas: {} };
+    return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas: {} };
   }
 
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
@@ -572,7 +577,7 @@ export class Partida {
   }
 
   private paga(b: BandoGuerra, p: Precio): void {
-    for (const k of RECURSOS) b.recursos[k] -= p[k] ?? 0;
+    for (const k of GASTABLES) b.recursos[k] -= p[k] ?? 0;
   }
 
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): void {

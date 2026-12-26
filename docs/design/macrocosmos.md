@@ -58,7 +58,7 @@ números: todo lo de abajo es nuestro.
 | **Materia técnica** | Metales, cerámicas, membranas, componentes | Taller (SAB-009) |
 | **Energía** | Hechizos, reclutar, construir; primero solar | Huerto solar (SAB-011) |
 | **Alimentos** | La comida de todos | Campos de cosecha (SAB-007; más adelante SAB-006 la procesa) |
-| **Conocimiento** | La investigación: paga los avances (`AVANCES`) | Sala de avances (SAB-002) |
+| **Conocimiento** | La investigación: solo se suma, nunca se gasta; al llegar a cada marca (`MARCAS`) desbloquea edificios y niveles (Berón 2026-12-26) | Sala de avances (SAB-002) |
 
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
   `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
@@ -77,16 +77,16 @@ números: todo lo de abajo es nuestro.
 | Nivel | Quiénes | Poder | Edificio | Pide | Tope |
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Residencias | grado 1 | población |
-| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Escuela de maestros | grado 2 + avance 1 | población |
-| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Vivero de esferas | grado 3 + avance 2 | población |
-| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Núcleo del guardián | grado 3 + avance 3 | 1 |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Escuela de maestros | grado 2 + 250 de conocimiento | población |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Vivero de esferas | grado 3 + 700 de conocimiento | población |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Núcleo del guardián | grado 3 + 1300 de conocimiento | 1 |
 | 5 | **Jefes finales** (antes «héroes»): como el Wendigo del santuario de hielo | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Salón del grimorio | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
 La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
-golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,
+golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, conocimiento,
 tope, población o el primer recurso que falte).
 
 **Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
@@ -121,7 +121,7 @@ macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
 | Vivero de esferas | tropa | nivel 3 | — |
 | Núcleo del guardián | defensa | nivel 4 | — |
 | Salón del grimorio | tropa | nivel 5 (jefes finales) | residencia (un aposento por residente) |
-| Sala de avances | avance | conocimiento, avances 1→2→3 | — |
+| Sala de avances | avance | conocimiento (marcas: 80 Gimnasio y Yoga; 150 Escuela y Hospital; 500 Vivero; 1000 Núcleo) | — |
 | Hospital | apoyo | los rendidos descansan la mitad | hospital |
 | Gimnasio | apoyo | golpes de cuerpo más fuertes | gimnasio |
 | Sala de yoga | apoyo | invocaciones más fuertes | yoga |
@@ -159,6 +159,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana aún no (LS1), así que contra
   ella el Polo tampoco lleva al Wendigo (*decisión nuestra, por equilibrio*).
+- **Conocimiento**: no paga nada. La rival tampoco ahorra para él: si algo aún no está desbloqueado, sigue con lo siguiente de
+  su plan. El 2.º jefe final pide 300 y el 3.º, 900. Las marcas dejan una partida de la IA con los mismos tiempos que antes
+  (maestros hacia el minuto 6, vivero hacia el 11), y ahora IA contra IA acaba.
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - El santuario SAB-006 hace de campos hasta que SAB-007 tenga modelo, y SAB-005, de acogida de animales.
 

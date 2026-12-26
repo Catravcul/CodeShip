@@ -13,6 +13,7 @@ import { MapSelection, nearestPick, orbitProjector, vistaHacia, type MapLimits, 
 import { MARCA, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
 import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
 import { startFullscreen } from "./pantalla-completa";
+import { imagenMenu } from "./imagenes-menu";
 import "./start-screen.css";
 
 interface Box {
@@ -338,7 +339,7 @@ export class StartScreen {
 
   open(): void {
     this.renderPuntos();
-    this.globo ??= new GloboTierra(`${import.meta.env.BASE_URL}portada/tierra-nasa.webp`, () => this.win.visible && this.win.draw());
+    this.globo ??= new GloboTierra(imagenMenu("tierra-nasa"), () => this.win.visible && this.win.draw());
     this.renderCarrusel();
     this.win.show(true);
     this.pideLey();

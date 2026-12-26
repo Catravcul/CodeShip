@@ -6,7 +6,12 @@ después las misiones de jornada ([misiones-y-jornada.md](misiones-y-jornada.md)
 tareas y luego lo veo en conjunto y envío una larga lista de arreglos… que involucren a todos los pisos, o los muebles de
 todos los pisos o a todos los humanos».
 
-Se entra desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`boot.ts` carga `src/sanctuary-one.ts`).
+> **2026-12-26: el glaciar se retiró** (Berón: «borra los polos antiguos»). Su vida (iniciación, jornada, retos, duelos,
+> partida) está en el polo del dragón ([polo.md](polo.md) «La vida del santuario»), con los mismos edificios-árbol y los
+> mismos datos (`src/modules/sanctuary-one/`). Lo que aquí se dice de su hielo, su laguna, el cerdo y los maestros de
+> granja es historia: la última versión con su página, `src/sanctuary-one.ts`, es el commit `aa9a4d4b`.
+
+Se entraba desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`src/sanctuary-one.ts`).
 
 **Su segunda área (K7, B6; nuestro, propuesto a Berón; sustituye a la tundra de K5):** la sabana del Serengeti, con el
 deinoterio de guardián y el pangolín terrestre de emblema: [santuario1-sabana.md](santuario1-sabana.md).

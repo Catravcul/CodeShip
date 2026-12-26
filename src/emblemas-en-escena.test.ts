@@ -17,7 +17,6 @@ import { rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
  * close, by its guardian's head, never touching it: at most `juntoMaximo` from its skin, cycles after too.
  */
 const ESCENAS: Readonly<Record<string, { readonly archivos: readonly string[]; readonly usa: RegExp }>> = {
-  "emblema:cerdo": { archivos: ["src/sanctuary-one.ts"], usa: /enLaEstela\(EMBLEMA_S1\.id/ },
   "emblema:pangolin": { archivos: ["src/s1-segunda-area.ts"], usa: /enLaEstela\(EMBLEMA_AREA2_S1\.id/ },
   "emblema:pangolin-sabana": { archivos: ["src/sabana.ts"], usa: /enLaEstela\(EMBLEMA_SABANA\.id/ },
   "emblema:morsa-polo": { archivos: ["src/polo.ts"], usa: /enLaEstela\(EMBLEMA_POLO\.id/ },
@@ -26,6 +25,9 @@ const ESCENAS: Readonly<Record<string, { readonly archivos: readonly string[]; r
   "emblema:abeja": { archivos: ["src/aerial-sanctuary.ts"], usa: /enLaEstela\(EMBLEMA_ANIMAL_S3/ },
   "emblema:paloma": { archivos: ["src/aerial-sanctuary.ts", "src/s3-nido-paloma.ts"], usa: /enLaEstela\(EMBLEMA_ISLA_S3/ },
 };
+
+/** Emblems kept for another sanctuary, with no scene now (Berón 2026-12-26: «el cerdo y los maestros de granja, para otro santuario»). */
+const GUARDADOS: ReadonlySet<string> = new Set(["emblema:cerdo"]);
 
 /** The nearest and farthest, skin to skin, of `A` from `B` over the moments (m); `grosor` for B's points (r 0). */
 function piel(pares: readonly (readonly [readonly Bola[], readonly Bola[]])[], grosor = 0): { cerca: number; lejos: number } {
@@ -44,7 +46,7 @@ describe("O1: cada emblema, en su escena, va con su guardián", () => {
   it("cada emblema de «Personajes» tiene aquí su escena", () => {
     const sin = emblemasAdultos()
       .map((p) => p.id)
-      .filter((id) => PAREJAS[id] && !ESCENAS[id]);
+      .filter((id) => PAREJAS[id] && !ESCENAS[id] && !GUARDADOS.has(id));
     expect(sin, "emblemas sin escena registrada en src/emblemas-en-escena.test.ts").toEqual([]);
   });
   for (const [id, e] of Object.entries(ESCENAS))

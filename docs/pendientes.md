@@ -65,7 +65,13 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] LS7. El ciclo de vida del pangolín de la Sabana (hoy, el adulto junto al dragón y la cría siguiente quieta en su esfera;
   el de la sabana del Serengeti sí nace y crece).
 - [ ] LS10. La morsa insignia, esculpida como el pangolín (hoy, la figura de bloques de la librería), y su ciclo de vida.
-- [ ] LS8. Lo aprendido de los maestros de la Sabana y del polo se guarda en la ranura cuando los escenarios sueltos guarden (P5).
+- [ ] LS8. Lo aprendido de los maestros de la Sabana se guarda en la ranura cuando los escenarios sueltos guarden (P5); en el polo, ya.
+- [ ] LS11. **Guardado del glaciar, sin escena** (2026-12-26; su página entera, en el commit `aa9a4d4b`, `src/sanctuary-one.ts`):
+  el cerdo gigante con su gestación y sus lecciones (`adapters/three/s1-cerdo.ts`, `sanctuary-one/domain/cerdo*.ts`) y los
+  maestros de granja (`sanctuary-one/data/maestros.ts`), para otro santuario; la protección `hielo` (el piteraq); la segunda
+  área del Serengeti (`src/s1-segunda-area.ts`), que la Sabana sustituye: si Berón no la quiere, borrarla con sus datos.
+- [ ] LS12. Retos de animales y plantas que solo tenía el glaciar (buey almizclero, liebre ártica, tundra): siguen en el
+  catálogo; ponerlos en un escenario cuando su especie tenga uno.
 
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 
@@ -196,7 +202,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] R8. Glaciar como en las fotos (icebergs esculpidos, montes de Svalbard, charcos turquesa).
 - [x] R9. El Wendigo recoge al cerdo (de rodillas, la mano bajo la esfera) y lo lleva en su guardia; la anaconda sale del
   glaciar. Un dato lo cambia: `GUARDIAN_DE_EMBLEMA_S1` (`sanctuary-one/data/guardian-emblema.ts`).
-- [ ] R10. Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
+- [x] R10. (Ya no aplica: el glaciar se retiró el 2026-12-26.) Restos del glaciar: reflejos de los icebergs, sólidos de caja, la fauna no los esquiva, crestas de presión
   aún cajas, la base de los montes cae al agua como pared.
 - [x] R12. **El polo de nuevo, primer paso** (Berón 11:25): los casquetes por su contorno real con borde esculpido (fuera
   las cajas planas), hummocks y sastrugi esculpidos, y el macizo de Svalbard en el mar del medio, que se pisa.
@@ -896,7 +902,7 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Los hechizos no ayudan en el reto de su puesto y un elemental no toca nada (T21, T31).
 - [ ] En el duelo del hielo, el aviso del ataque tapa el cuerpo de Doménica (T34).
 - [ ] `tools/rendimiento-nave.mjs` entra por el 3 (`data-pick="aereo"`), que ya no construye la nave: debe entrar por el 2; el agua (T60) y el giro (T131) están sin medir.
-- [ ] `src/sanctuary-one.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
+- [ ] `src/escena-suelta.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).
 - [ ] `tools/fusionar-docs.py` no reconoce las filas `| Tnn |` de los planes desde el 14 ni resuelve `pendientes.md` ([agentes.md](agentes.md)).
 
 ## La sabana recreada (escenario `lengai`, 2026-12-17)

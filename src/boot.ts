@@ -125,26 +125,24 @@ function goFromSun(): boolean {
     cargarEscenario(e);
     return true;
   }
-  if (to !== "terrestre") return false;
+  const polo = to === "terrestre" ? escenario("polo-dragon") : undefined;
+  if (!polo) return false;
   startSession({ slotId: book.newSlot(), resume: undefined });
   performance.mark("codeship-inicio-elegido");
-  showLoading("terrestre");
-  void import("./sanctuary-one");
+  cargarEscenario(polo);
   return true;
 }
 
 /**
  * LOADS AN ESCENARIO ON ITS OWN (Berón 2026-12-16 21:07: «cada escenario debe ser independiente para cargarse
- * directamente desde la portada de inicio»; levels/data/escenarios.ts): its cover, then its page: the ice, the 2's ship,
- * the 3's kingdom or island (the same scene, its level or zone fixed first), the 6, the Sun; the savanna, the plant and
- * the trench floor in src/escena-suelta.ts, without loading their sanctuary first. `seguir`: the 3's zone her game is
+ * directamente desde la portada de inicio»; levels/data/escenarios.ts): its cover, then its page: the 2's ship,
+ * the 3's kingdom or island (the same scene, its level or zone fixed first), the 6, the Sun; the 1's (the pole, the
+ * savanna, the selva), the plant and the trench floor in src/escena-suelta.ts, without loading their sanctuary first. `seguir`: the 3's zone her game is
  * in (no arrival of the door); `punto`: in the 2's ship, the way point she arrives at (back from a gate's escenario).
  */
 function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly punto?: string } = {}): void {
   showLoading(e.nivel, document.body, e.id);
   switch (e.carga) {
-    case "s1-hielo":
-      return void import("./sanctuary-one");
     case "s2-nave":
       fijarNivelEscena(2);
       if (o.punto) fijarPuntoNave(o.punto);

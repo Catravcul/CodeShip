@@ -18,7 +18,6 @@ dominio importe adaptadores.
 | `npm run lint:arch` | Capas |
 | `npm run qa:check`, `npm run check:docs` | Catálogo de recorridos PX y documentos-contrato |
 | `npm run experiencia` | Recorridos de jugador con Playwright (iPhone 13), `tools/experiencia/` |
-| `node tools/rendimiento-s1.mjs` | Presupuesto del santuario 1 en vivo (sobre el build; [design/santuario1.md](design/santuario1.md) §Rendimiento) |
 | `node tools/rendimiento-nave.mjs` | Presupuesto de la nave del santuario 3 en vivo (sobre el build; [design/rendimiento-nave.md](design/rendimiento-nave.md)) |
 | `npx vite build --base=./` | Build para la web de pruebas |
 
@@ -36,7 +35,7 @@ al elegir, carga dinámica de un juego:
 | 3 Santuario Aéreo | `src/aerial-sanctuary.ts` | Islas de Cold Sanctuary + la Isla de las alturas con su fauna real (`src/s3-biome.ts`); dentro de la montaña (otra escena, por compuertas) la nave con los edificios del santuario 1 tal cual (`buildTowers`), los pisos de entrenamiento, los insectos gigantes y la pupa; iniciación de Doménica |
 | (dentro del 1 y del 3) Microcosmos | `src/microcosmos-academia.ts` (su arte: `adapters/three/academia-art.ts`; su anfitrión común: `src/micro-host.ts`) | La Academia de Platón, la República (Calípolis) y el Liceo de Aristóteles, la misma escena con los datos de cada una, cargada al entrar por la máquina de simulación (la pecera del 1, también en la nave del 3) ([design/microcosmos.md](design/microcosmos.md)) |
 | (dentro del 2) Fondo de la fosa | `src/fondo-hadal.ts`, cargada por `src/compuerta-host.ts` | La escena tras la compuerta de arriba de la nave del 2 (T96): el fondo de la fosa de las Sandwich del Sur con el DSV Limiting Factor; el mecanismo genérico «compuerta → otra escena» (`data/compuertas.ts`, [design/santuario2.md](design/santuario2.md) «Las compuertas») |
-| 1 Santuario Terrestre | `src/sanctuary-one.ts` | El santuario de hielo de Cold Sanctuary ([design/santuario1.md](design/santuario1.md)) |
+| 1 Santuario Terrestre | `src/polo.ts` con `src/polo-santuario.ts` (los abre `src/escena-suelta.ts`) | El polo del dragón: los edificios-árbol de Cold Sanctuary en Hinlopen, con la iniciación, la jornada, los duelos y la partida del nivel 1 ([design/polo.md](design/polo.md); los pisos, [design/santuario1.md](design/santuario1.md)) |
 | (escenarios propios) Selva y ring | `src/selva.ts`, `src/edificio-combate.ts` (abiertos por `src/escena-suelta.ts`; paseo común `src/escena-propia.ts`) | La selva amazónica del 1 (Mamirauá, [design/selva-amazonica.md](design/selva-amazonica.md)) y el edificio del ring con el restaurante por compartimentos ([design/ring-combate.md](design/ring-combate.md)) |
 | 8 Santuario Sol | `src/santuario-sol.ts` | La región activa 13664 del Sol a escala real (D167, T125, L4): granulación, manchas, espículas, bucles y los ofanim que charlan por hilos; Doménica vuela como ofanim con el mando compartido ([design/santuario8-sol.md](design/santuario8-sol.md)); dominio `modules/sol`, dibujo `adapters/three/ofanim.ts` y `sol-region.ts`, burbujas `ui/burbujas.ts` |
 

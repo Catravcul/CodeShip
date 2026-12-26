@@ -29,19 +29,28 @@ toldos), con un error medio de 35 px. Cada vuelta se pinta desde ella, al lado d
    ramas hacia el cielo, en su propio eje, en la sala de monitoreo. Aquí esa sala es la cubierta abierta de la
    recepción. Su chorro cae por un hueco con barandilla hasta un manantial entre las raíces, nunca desde la cúpula. El
    gran emblema atómico dorado va de pie, bajo el observatorio y mirando al sur.
+4. **Las salas y sus actividades (tanda 4).** Las 24 actividades (I01–I24) van en los cinco pabellones que ya había,
+   sin ampliarlos. Química lleva su aula al oeste, cuatro vitrinas de gases, bancos y armarios de reactivos, de
+   seguridad y de frío. Física, su aula al este, la bobina de Tesla, el banco óptico, el plasma, el péndulo, los
+   engranajes, la esfera armilar y el brazo mecánico. Biología, los bancales, la cabina de bioseguridad, la cámara de
+   cultivo, el biorreactor, los microscopios y dos acuarios. La biblioteca, mesas de lectura, el aula de matemáticas
+   y dos armarios de servidores. Entre los muebles y por las puertas pasan tres personas juntas (§2.15 de
+   `docs/design/reglas.md`). `sab002.py paso` lo mide sobre el modelo; `salas-interiores.test.ts` lo prueba en el
+   juego, de la salida a cada puerta.
+5. **Puertas entre salas.** Química con física, biología con la biblioteca, física con la biblioteca, y el
+   observatorio con biología y con la biblioteca. Química no tiene sitio libre para una puerta a biología; se llega por
+   física y la biblioteca.
+6. **Choques.** `sab002.py choques` busca algo duro en el paso de la rampa nueva y sobre el mini Comandante, y
+   `exportar` se para si encuentra alguno. El mini Comandante va a 9,6 m del eje, fuera de la espiral, con su hueco y
+   su manantial delante. El emblema cuelga de la cara de abajo de la terraza del observatorio por dos barras de oro.
+   El pie de la rampa sigue la curva: con la esquina recta, la baranda de un tramo cruzaba el paso del otro. Las
+   rampas propias de la escuela (`espiral`, `ronda`, `paseo`…) tienen pasos con la cabeza justa bajo su terraza que la
+   escuela de Lengai también tiene; no se tocan aquí.
 
 ## Pendiente
 
-- **Tanda 4.** Amueblar las salas con las 24 actividades (I01–I24), agrupadas en los pabellones que ya existen, sin
-  ampliarlos. Hay que dejar paso para tres personas juntas entre los muebles y por las puertas (`docs/design/reglas.md`).
 - Química y física abiertas, como en el concepto (por ahora siguen con sus fachadas de vidrio).
 
-- **Aviso del revisor (fusión de la tanda 3).** El mini Comandante del Agua (`MINI`, 6,6 m a −95° en la recepción) queda bajo
-  la rampa `espiral`, que pasa por −93° a unos 6,7 m del centro y a 9,1 m de alto, 2,7 m sobre la recepción: la rampa
-  atraviesa su chorro y sus ramas. Moverlo fuera de la huella de la espiral (radio de 9 m o más, u otro ángulo).
-- **Aviso del revisor (fusión de la tanda 3).** El emblema atómico cuelga 0,4 m fuera del borde de la terraza del
-  observatorio y 2,4 m por debajo; sus dos soportes suben solo 0,6 m y no tocan nada (`docs/design/reglas.md`: nada en el
-  aire). Llevar los soportes hasta la cara de abajo de la terraza, o subir el emblema hasta que la toquen.
 - Hecho al fusionar (sin Blender): el patio va a 10 m del pie de la rampa con 5 m de radio, fuera de la campana de raíces
   del árbol izquierdo (lo vigila `edificios.test.ts`), y la puerta del catálogo es la misma que la de la sabana
   (`PUERTA_PLANO_SAB002`).

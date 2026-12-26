@@ -518,12 +518,15 @@ def cadera(P, T, bv, B, r, mas=1.0):
         for i in range(n_):
             t = -math.pi + 2 * math.pi * (i + r.random() * .7) / n_
             # (freed: open over the thighs, as her sheet, and longer from the sides round the back, down to the shins)
-            l = float(largo(t)) * e * r.uniform(.78, 1.12) * (1 if mas == 1 else mas * (1 + .15 * float(ss(1.6, 2.6, abs(t)))) if abs(t) > 1.25 else .8 if abs(t) > .3 else 1)
+            l = float(largo(t)) * e * r.uniform(.78, 1.12)
+            if mas > 1:                                                # (no step at the hip's side, and none below the shins)
+                corto = 1 - .2 * float(ss(.2, .4, abs(t)))
+                l = min(l * (corto + (mas * (1 + .15 * float(ss(1.6, 2.6, abs(t)))) - corto) * float(ss(1.0, 1.5, abs(t)))), .72)
             c, d = baja(t, l, f, .006 + .018 * r.random() + .024 * float(ss(1.5, 2.3, abs(t))) + (mas - 1) * .20 * float(ss(.7, 1.5, abs(t))) * r.uniform(.3, 1))
             q = W.tira(c, w * r.uniform(.8, 1.2), d, (PIEL[0], PIEL[1]) if r.random() < .8 else (0x15131a, 0x3a333b), r, 14)
             P.pon(q, sigue(q[0]))
     for i in range(56):                                                # feathers over it, more at the sides and behind
-        t = r.uniform(.9, math.pi) * r.choice(SX)
+        t = r.uniform(.9 if mas == 1 else 1.35, math.pi) * r.choice(SX)   # (freed, none over the bare thighs)
         z = r.uniform(.62, .93)
         c, d = baja(t, .95 - z, .026, .015 + .022 * float(ss(1.5, 2.3, abs(t))))
         p = c[-1]

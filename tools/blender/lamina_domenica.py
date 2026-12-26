@@ -7,8 +7,8 @@ from mathutils import Vector
 from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea,
                          marcos, material, mechon, pestanas, quitar_piel, ruido, suave, tope, torno, zapato_corte)
 
-ROJO, AZUL, PETROLEO, CREMA, LINO, CUERO = 0x64222f, 0x2b2c3c, 0x27434d, 0xb8a28a, 0xcdbda9, 0x46342a
-BRONCE, PELO, LUZ_PELO, FALDA = 0x8a7448, 0x43235a, 0x86589c, 0x2d2f3f
+ROJO, AZUL, PETROLEO, CREMA, LINO, CUERO = 0x552b32, 0x2b2b33, 0x2e4047, 0xa28e7a, 0xa79a8c, 0x3e2e25
+BRONCE, PELO, LUZ_PELO, FALDA = 0x7a6a4c, 0x35204a, 0x74508c, 0x2d2e37
 BRAZOS = ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight")
 TRONCO = ("piel", BRAZOS + ("ShoulderLeft", "ShoulderRight", "Head"))
 CADERA = {"Hips": 1.0}
@@ -67,12 +67,14 @@ SIGNOS = [[(-.4, .4), (.4, .4), (.4, -.4), (-.15, -.4), (-.15, .1), (.12, .1)], 
           [(-.45, .45), (.05, 0), (-.45, -.45)], [(0, .5), (.42, 0), (0, -.5), (-.42, 0), (0, .5)], [(-.4, .45), (-.4, -.45), (.4, .45), (.4, -.45)]]
 
 
-def telar(L, m, q, bandas, seed, paso=.090):
+def telar(L, m, q, bandas, seed, paso=.090, ancha=0.0):
     """Woven stripes: bandas=[(metres from the hem, to, colour, motif or None)] and their angular signs, worn."""
     d = desgaste(L, seed)
     onda = .0016 * np.sin(q * 190) + .0012 * np.sin(q * 77 + 2)
     n0 = int(np.floor(q.min() / paso))
     for i, (a, b, c, mot) in enumerate(bandas):
+        if ancha and c == CREMA:
+            a, b = a - ancha, b + ancha
         w = np.clip(.5 + (m + onda - a) / .0012, 0, 1) * np.clip(.5 + (b - m - onda) / .0012, 0, 1)
         claro = sum(rgbs(c)) > 1.4
         L.tinta(w * (.35 + .65 * d if claro else 1), c, .96)
@@ -84,7 +86,7 @@ def telar(L, m, q, bandas, seed, paso=.090):
         zona = (m > a) & (m < b)
         for j, s in enumerate(SIGNOS):
             p = np.array(s) * (paso * .72, h * .74) + (0, (a + b) / 2)
-            L.trazo(p, max(.0055, h * .085), mot, qq, m, zona & ((n * 2 + i) % len(SIGNOS) == j), alfa=.95)
+            L.trazo(p, max(.0055, h * .085) + ancha, mot, qq, m, zona & ((n * 2 + i) % len(SIGNOS) == j), alfa=.95)
     L.c *= (.86 + .28 * ruido(L.w, L.h, L.w // 5, L.h // 5, seed + 3))[..., None]
     L.tela(.10, seed + 7, .05)
 
@@ -139,9 +141,10 @@ def vestir(body, eyes, P, C):
     L.tinta((L.V < .05) * 1.0, 0x9a846e, .5)
     n = ruido(1024, 768, 160, 90, 4)
     L.a = np.where(L.V < .045 * (n > .55), 0, 1).astype(np.float32)
-    hueco = (ax > .152) & (L.Z > 1.275)                                    # (the armholes)
+    sisa = curva([(1.27, .156), (1.33, .138), (1.40, .120), (1.50, .114)], L.Z)
+    hueco = (ax > sisa) & (L.Z > 1.275) | (ax < .084) & (L.Z > 1.440) | (ax < .098) & (L.Z > 1.452) | (L.Z > 1.468)      # (the armholes; between the straps)
     L.a = np.where(hueco, 0, L.a).astype(np.float32)
-    L.tinta(suave(.140, .150, ax) * (L.Z > 1.26), 0x9a846e, .7)
+    L.tinta(np.clip((ax - sisa + .008) / .006, 0, 1) * (L.Z > 1.275), 0x8a7462, .7)
     M = Monton("top")
     M.rejilla(G, TRONCO, True, dentro=.003)
     partes.append(M.objeto(C, material("top", L, rough=.95, corte=True)))
@@ -154,10 +157,10 @@ def vestir(body, eyes, P, C):
     melena(partes, C, pon, hueso)
 
     def rueda(L, x, y, r_, a, osc):                                       # her discs: a wheel of eight points
-        L.tinta(np.exp(-((r_ - .24) / .04) ** 2), osc, .9), L.tinta((r_ < .12) * 1.0, 0xc8a24c, .7)
+        L.tinta(np.exp(-((r_ - .24) / .04) ** 2), osc, .9), L.tinta((r_ < .12) * 1.0, 0xa88c58, .7)
         for q in range(8):
             dd = np.abs((a - TAU * q / 8 + math.pi) % TAU - math.pi) * r_
-            L.tinta(np.clip(.5 + (.085 * (1.02 - r_) - dd) / .02, 0, 1) * (r_ > .26) * (r_ < .78), 0xc8a24c, .75)
+            L.tinta(np.clip(.5 + (.085 * (1.02 - r_) - dd) / .02, 0, 1) * (r_ > .26) * (r_ < .78), 0xa88c58, .75)
             L.tinta(np.exp(-((dd - .085 * (1.02 - r_) - .02) / .02) ** 2) * (r_ > .26) * (r_ < .78), osc, .7)
         L.tinta((np.sin(a * 40) > .3) * (r_ > .84) * (r_ < .92), osc, .7)
     partes.append(metal.objeto(C, material("metal", lienzo_metal(BRONCE, rueda), rough=.45, metal=.45)))
@@ -175,12 +178,17 @@ def vestir(body, eyes, P, C):
     c, W = C.co, C.W
     arm = sum(W[f"{j}{s}"] for j in ("Shoulder", "Forearm", "Hand") for _, s in LADOS)
     tap = (c[:, 2] > 1.215) & (c[:, 2] < 1.33) & (arm < .3) | (c[:, 2] < .455) | (c[:, 2] > .80) & (c[:, 2] < 1.05) & (arm < .3)
+    # the shoulders the poncho covers: from the skin outwards it is the first thing met
+    nr = np.array([tuple(q.normal) for q in body.data.vertices])
+    for i in np.nonzero((c[:, 2] > 1.20) & (c[:, 2] < 1.47) & (np.abs(c[:, 0]) > .10))[0]:
+        p, d = Vector(c[i]), Vector(nr[i])
+        tap[i] |= all(pon.ray_cast(p - d * .012, (d + q).normalized(), .07)[0] is not None for q in (Vector((0, 0, 0)), Vector((0, -.45, 0)), Vector((0, .45, 0)), Vector((0, 0, -.45))))
     quitar_piel(body, tap)
     return partes
 
 
 def cuenta(M, c, r, i, peso, alto=1.0):
-    M.bola(c, (r, r, r * alto), peso, 8, 5, uv=((i % 8 + .5) / 8, .5))
+    M.bola(c, (r, r, r * alto), peso, 6, 4, uv=((i % 8 + .5) / 8, .5))
 
 
 def vendas(partes, C, metal, cuero, hueso):
@@ -194,9 +202,9 @@ def vendas(partes, C, metal, cuero, hueso):
         z = np.floor(tex.V * 8) == i
         tex.tinta(z * 1.0, c1)
         g = np.random.default_rng(i)
-        for q in range(22):
+        for q in range(34):
             x, b = g.uniform(0, .9), g.uniform(.2, .8)
-            tex.trazo([(x, b * .1), (x + g.uniform(.02, .07), b * .1 + g.uniform(-.02, .02))], g.uniform(.004, .012), c2, u, vv * .1, z, alfa=g.uniform(.4, .9), borde=.003)
+            tex.trazo([(x, b * .1), (x + g.uniform(.02, .07), b * .1 + g.uniform(-.02, .02))], g.uniform(.005, .016), c2, u, vv * .1, z, alfa=g.uniform(.4, .9), borde=.003)
         tex.c = np.where(z[..., None], tex.c * (1 - .45 * np.maximum(suave(.16, 0, vv), suave(.84, 1, vv)))[..., None], tex.c)
     tex.tela(.14, 12, .06)
     capas = [(1.0, C.tronco)]
@@ -206,14 +214,15 @@ def vendas(partes, C, metal, cuero, hueso):
         T, Tt = np.meshgrid(a, t)
         S = z + inc * .14 * np.sin(T) + frente * np.cos(T) + h * Tt
         o, d, r = torno(C.tronco, (0, -.012), T, S)
-        r = alisar(r, 5, True) + sale * (1 - .55 * np.abs(Tt) ** 3) + pli * np.sin(5.5 * Tt + 1.5 * np.sin(2 * T + fa) + fa)
+        r = alisar(r, 5, True) + sale * (1 - .30 * np.abs(Tt) ** 3) + pli * np.sin(5.5 * Tt + 1.5 * np.sin(2 * T + fa) + fa)
         G = o + d * r[..., None]
         M.rejilla(G, ("piel", BRAZOS + ("ShoulderLeft", "ShoulderRight")), True, uv=(0, 1, fila / 8 + .006, (fila + 1) / 8 - .006))
         return bvh_rejilla(G)
     # over the skin: two red wraps that cross in front, and leather straps to the clasp
-    vuelta(1.160, .012, .010, .16, 0, .3), vuelta(1.150, .010, .013, -.16, 2, 1.9), vuelta(1.126, .006, .009, .10, 7, .8), vuelta(1.120, .006, .012, -.12, 3, 2.7)
-    # the belts, on the hip
-    fuera = [vuelta(1.086, .021, .020, .05, 5, .5), vuelta(1.062, .020, .027, -.08, 6, 2.0), vuelta(1.034, .020, .030, .06, 0, 1.0, .006), vuelta(1.008, .017, .034, -.05, 1, 3.0, .004), vuelta(.990, .012, .038, .05, 3, 4.0, .002)]
+    vuelta(1.158, .011, .008, .14, 0, .3), vuelta(1.148, .009, .011, -.16, 2, 1.9), vuelta(1.120, .005, .009, .10, 7, .8)
+    # the belts, on the hip: thin cloths, each one its own way round
+    fuera = [vuelta(1.092, .016, .012, .16, 5, .5, .004), vuelta(1.076, .014, .017, -.20, 6, 2.0, .002), vuelta(1.056, .015, .021, .20, 0, 1.0, .006), vuelta(1.040, .010, .026, -.14, 3, 5.0, .002), vuelta(1.024, .014, .025, -.24, 4, 3.0, -.004),
+             vuelta(1.006, .011, .030, .22, 6, 1.4, .000), vuelta(.996, .010, .034, -.10, 7, 4.0, .002)]
     partes.append(M.objeto(C, material("vendas", tex, rough=.92)))
 
     def frente(x, z, sale):
@@ -228,7 +237,7 @@ def vendas(partes, C, metal, cuero, hueso):
     cuero.tubo(linea([frente(0, 1.140, .004), frente(-.003, 1.115, .006), frente(0, 1.095, .004)], 8), .0028, "Chest", m=6)
     # what hangs from the belt: medals, leaves of metal, beads on strings
     g = np.random.default_rng(6)
-    for i, x in enumerate((-.150, -.128, -.106, -.086, -.066, -.045, .052, .074, .098, .122, .146)):
+    for i, x in enumerate((-.165, -.150, -.134, -.118, -.103, -.088, -.072, -.056, -.040, .050, .072, .094, .112, .132, .152)):
         z0, l = .992 + .05 * abs(x), g.uniform(.030, .085)
         p = frente(x, max(z0 - .010, .985), .016)
         fin = (p[0] + g.uniform(-.004, .004), p[1] - .014 - .10 * l, z0 - l)
@@ -237,7 +246,7 @@ def vendas(partes, C, metal, cuero, hueso):
             t = .35 + .2 * b
             cuenta(hueso, tuple(np.array(p) * (1 - t) + np.array(fin) * t), .0040, i + b * 3, CADERA)
         if i % 3 != 1:
-            R = g.uniform(.013, .020)
+            R = g.uniform(.012, .022)
             metal.disco((fin[0], fin[1], fin[2] - R), (g.uniform(-.3, .3), -1, 0), (0, 0, 1), R, .005, CADERA, uv=(.5, 1, .5, 1), n=24)
         else:
             mechon(metal, [(fin[0], fin[1], fin[2] + .004), (fin[0], fin[1] - .003, fin[2] - .020), (fin[0], fin[1], fin[2] - .050)], .020, .004, (0, -1, 0), CADERA, n=8, raiz=.4)
@@ -248,7 +257,6 @@ def falda(partes, C, fuera, metal, hueso):
     """The skirt: long and torn behind and at the sides, open over both thighs, with loose panels in front."""
     M = Monton("falda")
     tex = Lienzo(2048, 2048, FALDA)
-    pesos_ = lambda P: None                                                # noqa: E731
 
     def pierna(G, k=.75):
         x, z = G[..., 0].ravel(), G[..., 2].ravel()
@@ -256,26 +264,28 @@ def falda(partes, C, fuera, metal, hueso):
         iz = suave(-.06, .06, x)
         return {"Hips": 1 - w, "ThighLeft": w * iz, "ThighRight": w * (1 - iz)}
     # three layers, from inside to outside: pale torn lining, dark cloth to the calf, a patterned short overskirt
-    lados = np.linspace(0, 1, 120)
-    defs = (("forro", .95, lambda f: .34 - .10 * np.cos(f) + .055 * np.abs(((f * 2.1) % 1) - .5) * 2, .052, .10, 5.5, (0, .5, 0, .5)),
-            ("larga", .82, lambda f: .47 - .115 * np.clip(-np.cos(f), 0, 1) ** 2 + .050 * np.abs(((f * 1.55 + .2) % 1) - .5) * 2, .062, .155, 4.0, (0, 1, .5, 1)),
-            ("corta", .62, lambda f: .800 + .055 * np.abs(((f * 1.9 + .35) % 1) - .5) * 2 - .02 * np.cos(f), .070, .085, 6.0, (.5, 1, 0, .5)))
-    from lamina_base import BVHTree  # noqa: F401
-    for idx, (nom, ab, fz, sale, vuelo, npl, caja) in enumerate(defs):
+    lados = np.linspace(0, 1, 104)
+    defs = (("forro", .95, lambda f: .33 - .13 * np.clip(-np.cos(f), 0, 1) + .070 * np.abs(((f * 2.1) % 1) - .5) * 2, .040, .150, 4.0, (0, .5, 0, .5), 1.0),
+            ("larga", .80, lambda f: .60 - .235 * np.clip((np.abs(f) - 1.7) / 1.44, 0, 1) ** 1.15 + .075 * (np.abs(((f * 1.15 + .1) % 1) - .5) * 2 - .5) * suave(2.6, 2.0, np.abs(f)), .062, .160, 4.0, (0, 1, .5, 1), 1.0),
+            ("corta", .46, lambda f: .790 + .11 * (np.abs(((f * 1.35 + .30) % 1) - .5) * 2 - .3) - .02 * np.cos(f), .085, .168, 5.0, (.5, 1, 0, .5), .8))
+    for idx, (nom, ab, fz, sale, vuelo, npl, caja, hondo) in enumerate(defs):
         th = ab + (TAU - 2 * ab) * lados
         zf = fz(np.where(th > math.pi, th - TAU, th))
-        n = 44
+        n = 28
         v = np.linspace(0, 1, n)[:, None]
-        T, S = np.broadcast_to(th, (n, 120)), zf + (1.012 - zf) * v
+        T, S = np.broadcast_to(th, (n, 104)), zf + (1.012 - zf) * v
         o, d, r = torno(C.tronco, (0, -.005), T, np.clip(S, .86, 1.1))
-        r0 = r[-1] * 0 + alisar(r, 5)[S.argmax(0), np.arange(120)]
+        r0 = r[-1] * 0 + alisar(r, 5)[S.argmax(0), np.arange(104)]
         cad = alisar(r, 5).max(0)
         caida = np.clip((1.012 - S), 0, 1)
         rad = np.where(caida < .10, r0 + (cad - r0) * suave(0, .10, caida), cad) + .010 + sale * .30 + vuelo * caida
-        pl = (.004 + .040 * caida) * np.sin(npl * 2 * T + 1.1 * np.sin(3 * T) + idx * 1.7) * .62
+        # (it hangs flat at the hips, where the hands are, and opens below them)
+        lado = np.maximum(.172 + idx * .007 + .55 * np.clip(.76 - S, 0, 1), cad + .003 + idx * .006) / np.maximum(np.abs(np.sin(T)), .2)
+        rad = np.where(rad > lado, lado + .06 * (rad - lado), rad)
+        pl = (.004 + .040 * caida) * np.sin(npl * 2 * T + 1.1 * np.sin(3 * T) + max(idx, 1) * 1.7) * .62 * hondo * (1 - .7 * np.sin(T) ** 2 * suave(.70, .82, S))
         G = np.stack([rad * np.sin(T) * 1.0 + pl * np.sin(T), -.005 - rad * np.cos(T) * .94 - pl * np.cos(T), S], -1)
         w, h = int(2048 * (caja[1] - caja[0])), int(2048 * (caja[3] - caja[2]))
-        L = Lienzo(w, h, {"forro": 0x6e6254, "larga": FALDA, "corta": AZUL}[nom], G)
+        L = Lienzo(w, h, {"forro": 0x4c4039, "larga": FALDA, "corta": AZUL}[nom], G)
         m = L.Z - L.campo(np.broadcast_to(zf, S.shape))
         q = L.campo(T) * .24
         L.pliegues(pl, .22)
@@ -286,23 +296,34 @@ def falda(partes, C, fuera, metal, hueso):
             nn = ruido(w, h, 300, 150, 8)
             L.tinta((nn > .80) * 1.0, 0x465e74, .5), L.tinta((ruido(w, h, 260, 130, 9) > .84) * 1.0, 0x7a4038, .4)
         elif nom == "corta":
-            telar(L, m, q, [(.0, .010, CREMA, None), (.010, .055, ROJO, CREMA), (.055, .062, CREMA, None), (.062, .105, PETROLEO, 0xa05a3c), (.105, .111, CREMA, None), (.111, .16, 0x4a2a30, CREMA), (.16, .24, AZUL, 0x7a4038)], 25, .075)
+            m2 = L.Z - .5 * L.campo(np.broadcast_to(zf, S.shape)) - .5 * float(zf.mean()) + .30 * (q - q.mean()) * np.sign(q - q.mean())
+            telar(L, m2, q, [(-.2, .0, AZUL, None), (.0, .010, 0x8a7462, None), (.010, .052, 0x46252b, 0x94806c), (.052, .060, 0x8a7462, None), (.075, .115, AZUL, 0x7a4038), (.122, .130, 0x5a2730, None), (.140, .185, 0x2b3a42, 0x94806c), (.190, .197, 0x5a2730, None), (.21, .26, 0x46252b, 0x7a5a44)], 25, .075)
+            L.tinta(suave(.012, .004, m), 0x7a4038, .8)
         else:
             L.tela(.2, 27, .08)
+            L.tinta((ruido(w, h, 90, 4, 28) > .62) * 1.0, 0x3c322e, .55), L.tinta((ruido(w, h, 150, 60, 29) > .80) * 1.0, 0x7c6a58, .4)
             L.tinta(suave(.10, 0, m), 0x4a3a34, .5)
         L.c = L.c * .75 + L.c * (base / (np.array(rgbs(FALDA)) + 1e-3)).clip(.5, 1.4) * .25
         # torn into strips at the hem
         nn = .5 * ruido(w, h, w // 9, 6, 31 + idx) + .5 * ruido(w, h, w // 26, 9, 41 + idx)
-        L.a = np.where(m < (.085 if nom != "corta" else .022) * (np.clip(nn - .34, 0, 1) * 1.8) ** 1.4, 0, 1).astype(np.float32)
+        L.a = np.where(m < {"forro": .17, "larga": .060, "corta": .045}[nom] * (np.clip(nn - .30, 0, 1) * 1.9) ** 1.4, 0, 1).astype(np.float32)
         y0, x0 = int(2048 * caja[2]), int(2048 * caja[0])
         tex.c[y0:y0 + h, x0:x0 + w], tex.a[y0:y0 + h, x0:x0 + w] = L.c, L.a
-        M.rejilla(G, pierna(G), uv=caja, dentro=.002)
+        e = .0015
+        M.rejilla(G, pierna(G), uv=(caja[0] + e, caja[1] - e, caja[2] + e, caja[3] - e))
+        if nom == "larga":                                                # the ragged tails behind, almost to the ground
+            for a0, a1, zb, dr in ((2.45, 3.05, .17, .045), (2.95, 3.62, .11, .030), (3.50, 3.95, .20, .050)):
+                Tq, Vq = np.meshgrid(np.linspace(a0, a1, 14), np.linspace(0, 1, 22))
+                Sq = zb + .05 * np.abs(Tq - (a0 + a1) / 2) / (a1 - a0) + (.90 - zb) * Vq
+                rq = .145 + .105 * (1.0 - Sq) - dr + .010 * np.sin(11 * Tq + 3 * Vq)
+                Q = np.stack([rq * np.sin(Tq), -.005 - rq * np.cos(Tq) * .94, Sq], -1)
+                M.rejilla(Q, pierna(Q), uv=(a0 / 8, a0 / 8 + .16, .5 + e, 1 - e))
     partes.append(M.objeto(C, material("falda", tex, rough=.95, corte=True)))
 
     # the loose panels in front
     M = Monton("panos")
     tex = Lienzo(1536, 1024, LINO)
-    L = Lienzo(512, 1024, 0xa89682)
+    L = Lienzo(512, 1024, 0x8e7d6c)
     L.tela(.16, 3, .08), L.tinta((ruido(512, 1024, 40, 60, 2) > .72) * 1.0, 0x6a5648, .4)
     tex.c[:, :512] = L.c
     L = Lienzo(512, 1024, ROJO)
@@ -360,7 +381,7 @@ def falda(partes, C, fuera, metal, hueso):
 def poncho(partes, C):
     """Over both shoulders and open in front: from the neck it follows the shoulder and the arm, then hangs; short at
     the arms, down to a point behind."""
-    nu, nv = 150, 56
+    nu, nv = 132, 44
     ab = .74
     th = ab + (TAU - 2 * ab) * np.linspace(0, 1, nu)
     f = np.abs(np.where(th > math.pi, TAU - th, th))                       # (0 in front, π behind)
@@ -393,7 +414,9 @@ def poncho(partes, C):
     largo_ = np.zeros(nu)
     for j, t in enumerate(th):
         q = np.linspace(.070, borde[j], 24)
-        zc = tab[j] + .016
+        q0 = .070 + .062 * suave(2.25, 1.45, f[j])                         # (in front it leaves the neck and collarbones bare)
+        zc = np.interp(np.linspace(q0, borde[j], 24), q, tab[j]) + .016
+        q = np.linspace(q0, borde[j], 24)
         zc = np.minimum(zc, zc[0] + .004)
         caida = np.linspace(zc[-1] - .022, bajo[j] - .052, 26)
         vuelo = borde[j] + .012 + .010 * suave(0, .05, zc[-1] - caida) + (.16 - .06 * suave(1.9, 1.4, f[j])) * np.clip(zc[-1] - .05 - caida, 0, 1) * (.55 + .30 * suave(2.2, 3.0, f[j]))
@@ -407,9 +430,18 @@ def poncho(partes, C):
             r[1:-1] = (r[:-2] + 2 * r[1:-1] + r[2:]) / 4
             z[1:-1] = (z[:-2] + 2 * z[1:-1] + z[2:]) / 4
         G[::-1, j] = np.stack([r * math.sin(t), cy - r * math.cos(t), z], 1)
+    for _ in range(4):                                                     # never inside the shoulders
+        for ix in np.ndindex(nv, nu):
+            if G[ix][2] > 1.15:
+                p, n_, _, dd = C.todo.find_nearest(Vector(G[ix]), .06)
+                if p is not None:
+                    e = (Vector(G[ix]) - p).dot(n_)
+                    if e < .013:
+                        G[ix] += np.array(n_) * (.013 - e)
+        G[1:-1, 1:-1] = (4 * G[1:-1, 1:-1] + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 8
     T = np.broadcast_to(th, (nv, nu))
     cae = np.clip(1.40 - G[..., 2], 0, 1)
-    pl = (.030 * np.clip(cae, 0, .5)) * np.sin(13 * T + 1.3 * np.sin(4 * T)) + .003 * np.sin(24 * T + 3 * np.sin(5 * T)) * suave(0, .1, cae)
+    pl = (.030 * np.clip(cae, 0, .5)) * (.30 + .70 * suave(math.pi - .15, 2.2, f)) * np.sin(13 * T + 1.3 * np.sin(4 * T)) + .003 * np.sin(24 * T + 3 * np.sin(5 * T)) * suave(0, .1, cae)
     G[..., 0] += pl * np.sin(T)
     G[..., 1] -= pl * np.cos(T)
     L = Lienzo(2048, 1024, ROJO, G)
@@ -417,11 +449,11 @@ def poncho(partes, C):
     q = (L.campo(T) - math.pi) * .27
     telar(L, m, q, [(0, .010, CREMA, None), (.010, .042, PETROLEO, None), (.042, .050, CREMA, None), (.050, .062, 0x7a2c38, None), (.062, .070, CREMA, None), (.070, .150, ROJO, CREMA), (.150, .158, CREMA, None), (.158, .180, AZUL, None),
                     (.180, .187, CREMA, None), (.187, .275, ROJO, CREMA), (.275, .283, CREMA, None), (.283, .335, PETROLEO, 0xa8584a), (.335, .343, CREMA, None), (.343, .435, ROJO, CREMA), (.435, .443, CREMA, None), (.443, .50, AZUL, 0x9a4a3c),
-                    (.50, .508, CREMA, None), (.508, .60, ROJO, CREMA), (.60, .607, CREMA, None), (.607, .70, PETROLEO, CREMA)], 51, .105)
+                    (.50, .508, CREMA, None), (.508, .60, ROJO, CREMA), (.60, .607, CREMA, None), (.607, .70, PETROLEO, CREMA)], 51, .105, .0028)
     L.pliegues(pl, .22)
-    fleco(L, m, q, .050, 0xb09a82)
+    fleco(L, m, q, .050, 0x9c8871)
     M = Monton("poncho")
-    M.rejilla(G, ("piel", ("HandLeft", "HandRight", "Head")), dentro=.0035)
+    M.rejilla(G, ("piel", ("HandLeft", "HandRight", "Head")))
     partes.append(M.objeto(C, material("poncho", L, rough=.95, corte=True)))
     return bvh_rejilla(G, False)
 
@@ -472,26 +504,31 @@ def botas(partes, C, metal):
             Sc = z + inc * .06 * np.sin(Tc * k + fa) + h * Tt
             o, d, r = torno(bota, eje, Tc, Sc, lejos=.2)
             V.rejilla(o + d * (alisar(r, 3, True) + sale * (1 - .7 * Tt**2) + .0012)[..., None], "Shin" + s, True, uv=(0, 1, fila / 4 + .01, (fila + 1) / 4 - .01))
-        for z, h, inc, fila, fa in ((.170, .008, .30, 0, 0), (.196, .007, -.42, 1, .8), (.222, .009, .40, 0, 1.4), (.250, .008, -.36, 1, 2.2), (.276, .009, .44, 0, 2.8), (.300, .007, -.34, 1, 3.6), (.342, .026, .10, 2, .4), (.402, .013, -.14, 3, 1.0), (.462, .013, .05, 0, 0)):
-            correa(z, h, inc, fila, .0065 if h > .02 else .005, fa)
+        for z, h, inc, fila, fa in ((.128, .010, .12, 0, .3), (.150, .011, .26, 1, .3), (.172, .010, -.40, 0, 1.1), (.196, .012, .46, 1, .2), (.218, .010, -.44, 2, .8), (.240, .012, .40, 0, 1.4), (.262, .010, -.50, 1, 2.2), (.284, .012, .44, 0, 2.8), (.306, .010, -.36, 3, 3.6),
+                                    (.330, .014, .30, 1, .1), (.352, .022, -.16, 2, .4), (.374, .009, .30, 0, 2.0), (.404, .012, -.20, 3, 1.0), (.420, .008, .16, 2, 2.0), (.462, .015, .08, 0, 0)):
+            correa(z, h, inc, fila, .0055, fa)
+        for z, a0 in ((.118, .9), (.205, 1.2), (.300, .7), (.440, .5)):           # buckles, on the outer side
+            o, d, r = torno(bota, eje, np.array([[a0 * k]]), np.array([[z]]), lejos=.2)
+            q = (o + d * (r[0, 0] + .0045))[0, 0]
+            metal.disco(q, d[0, 0], (0, 0, 1), .0105, .005, ("Foot" if z < .13 else "Shin") + s, uv=(.5, 1, .5, 1), n=20)
         for y0 in (.0,):                                                  # the buckled strap over the instep
             pts = []
             for u in np.linspace(-1, 1, 15):
-                h = bota.ray_cast(Vector((pie[0][0] + pie[1][0] * .125 + .98 * u * .06, pie[0][1] + pie[1][1] * .125 + pie[1][0] * u * .06, .30)), Vector((-.55 * u, .35, -1)).normalized(), .5)[0]
+                h = bota.ray_cast(Vector((pie[0][0] + pie[1][0] * .178 + .98 * u * .06, pie[0][1] + pie[1][1] * .178 + pie[1][0] * u * .06, .30)), Vector((-.55 * u, .35, -1)).normalized(), .5)[0]
                 if h is not None:
                     pts.append((h.x, h.y, h.z + .002))
             if len(pts) > 5:
                 V.tubo(linea(pts, 20), .0075, "Foot" + s, m=6, plano=.40, ref=(0, -1, .5), u=(.1, .9), v=(.05, .20))
         # fur: tufts that hang from two cuffs
         g = np.random.default_rng(4 + k)
-        for z0, l in ((.452, .034), (.440, .040), (.392, .032), (.380, .036)):
-            for i in range(34):
-                t0 = TAU * (i + g.uniform(-.4, .4)) / 34
+        for z0, l in ((.448, .026), (.440, .034), (.396, .022), (.388, .028)):
+            for i in range(50):
+                t0 = TAU * (i + g.uniform(-.4, .4)) / 50
                 o, d, r = torno(bota, eje, np.array([[t0]]), np.array([[z0]]), lejos=.2)
                 p, d = (o + d * (r[0, 0] + .003))[0, 0], d[0, 0]
                 ll = l * g.uniform(.8, 1.25)
                 tan = np.array([-d[1], d[0], 0]) * g.uniform(-.008, .008)
-                mechon(F, [p, p + d * .010 + tan * .5 - (0, 0, ll * .45), p + d * .008 + tan - (0, 0, ll)], g.uniform(.012, .018), .005, tuple(d), "Shin" + s, n=5, m=4, raiz=.8, uv=(g.uniform(0, .5), 1))
+                mechon(F, [p, p + d * .010 + tan * .5 - (0, 0, ll * .45), p + d * .008 + tan - (0, 0, ll)], g.uniform(.008, .013), .004, tuple(d), "Shin" + s, n=5, m=4, raiz=.8, uv=(g.uniform(0, .5), 1))
     L = Lienzo(1024, 1024, CUERO, Pl, True)
     L.tela(.18, 61, .05), L.pliegues(al, .28)
     hx, hy, fx, fy = .097, .102, .180, -.984
@@ -505,10 +542,10 @@ def botas(partes, C, metal):
     L.tinta((ruido(1024, 1024, 120, 120, 6) > .82) * 1.0, claro, .3)
     partes.append(U.objeto(C, material("botas", L, rough=.75)))
     partes.append(S.objeto(C, material("suelas", None, 0x2c211a, .85)))
-    partes.append(F.objeto(C, material("piel-cana", lienzo_pelo(0x7a6450, 0xc0a88c, 4, 64, 64), rough=.95)))
+    partes.append(F.objeto(C, material("piel-cana", lienzo_pelo(0x5c4a3a, 0xa08a70, 4, 64, 64), rough=.95)))
     tex = Lienzo(512, 512, CUERO)
     v4 = tex.V * 4 % 1
-    for i, c in enumerate((0x3a2a20, 0x4e3a2c, 0x5a2430, 0x2e3a48)):
+    for i, c in enumerate((0x33261d, 0x4a382b, 0x52262c, 0x2d3641)):
         tex.tinta((np.floor(tex.V * 4) == i) * 1.0, c)
     tex.tela(.16, 5, .06)
     z = np.floor(tex.V * 4) == 2
@@ -543,11 +580,17 @@ def joyas(partes, C, metal, cuero, hueso):
                    ([(-.094, .010, 1.474), (-.100, -.050, 1.448), pecho(-.080, 1.400), pecho(-.045, 1.366), pecho(-.020, 1.352)], 26), ([(.094, .010, 1.474), (.100, -.050, 1.448), pecho(.080, 1.400), pecho(.045, 1.366), pecho(.020, 1.352)], 26)):
         for i, q in enumerate(linea(pts, n)):
             cuenta(hueso, q, .0046 if i % 4 else .0060, i * 3 + i // 5, CUELLO, 1.0)
-    c = pecho(0, 1.352, .022)
-    metal.disco(c, (0, -1, .18), (0, 0, 1), .031, .009, "Chest", uv=(.5, 1, .5, 1), n=40)
-    metal.aro(c, (0, 1, -.18), .0305, .0032, "Chest", n=40)
+    for k in (1, -1):                                                      # braided straps from the neck to the top
+        for pts, n in (([(.066 * k, .030, 1.492), (.086 * k, -.020, 1.478), pecho(.098 * k, 1.440, .012), pecho(.104 * k, 1.395, .012), pecho(.108 * k, 1.350, .014)], 24), ([(.072 * k, -.030, 1.474), pecho(.075 * k, 1.430, .010), pecho(.060 * k, 1.392, .013), pecho(.024 * k, 1.366, .016)], 18)):
+            q = linea(pts, n)
+            cuero.tubo(q, .0042, CUELLO, m=6)
+            for i in range(1, n, 2):
+                cuenta(hueso, q[i], .0062, i * 3 + (k > 0), CUELLO, 1.1)
+    c = pecho(0, 1.352, .026)
+    metal.disco(c, (0, -1, .18), (0, 0, 1), .036, .010, "Chest", uv=(.5, 1, .5, 1), n=40)
+    metal.aro(c, (0, 1, -.18), .0355, .0036, "Chest", n=40)
     for x in (-.016, 0, .016):
-        q = np.array(c) + (x, -.002, -.030 - .004 * (x == 0))
+        q = np.array(c) + (x, -.002, -.036 - .004 * (x == 0))
         cuenta(hueso, q + (0, 0, -.004), .0040, int(x * 100) + 5, "Chest")
         mechon(metal, [q + (0, 0, -.008), q + (0, -.002, -.020), q + (0, 0, -.036 - .010 * (x == 0))], .010, .003, (0, -1, 0), "Chest", n=7, raiz=.4)
     for k, s in LADOS:
@@ -596,46 +639,68 @@ def melena(partes, C, pon, hueso):
     def uv():
         a = g.uniform(0, .5)
         return a, a + g.uniform(.3, .5)
-    # from the parting, back over the skull to behind the ear, and down the back in waves
+    def baja(k, x, fin, ex):
+        """Down the back, narrowing to the tie."""
+        return [sobre(x, 1.47, .012 + ex), sobre(x * .98 + .004 * k, 1.36, .014 + ex), sobre(x * .80, 1.25, .014 + ex), sobre(x * .62 + g.uniform(-.012, .012), fin, .010 + ex)]
+    # from the parting, lifted at the root, back over the skull to behind the ear, and down the back in loose waves
     for k in (1, -1):
-        for i in range(26):
-            t = i / 25
-            y0 = -.118 + .150 * t
+        for i in range(30):
+            t = i / 29
+            y0 = -.116 + .165 * t
             j = g.uniform(-1, 1)
-            z1 = 1.700 - .055 * (1 - t) + .008 * j
-            p = [craneo((.004 * k, y0, 1.80 - .3 * max(0, y0 - 0) ** 1), .004), craneo((.040 * k, y0 + .010, 1.765 - .030 * (1 - t)), .009), craneo((.078 * k, -.045 + .080 * t, z1), .010), craneo((.080 * k, .022 + .050 * t, 1.650 + .010 * j), .012)]
-            x = (.098 - .070 * t) * k + .006 * j
-            fin = 1.17 + g.uniform(-.05, .06)
-            p += [np.array([x * 1.0, .055 + .030 * t + .004 * j, 1.575]), sobre(x * 1.06, 1.47, .012 + .008 * g.random()), sobre(x * 1.05, 1.35, .014 + .010 * g.random()), sobre(x * .95 + .01 * j, fin, .012 + .012 * g.random())]
-            mechon(M, p, g.uniform(.024, .034), .012, "eje", ("piel", BRAZOS + ("ShoulderLeft", "ShoulderRight")) if False else None, n=26, onda=(g.uniform(.005, .009), g.uniform(2.2, 3.2), g.uniform(0, 6)), uv=uv(), raiz=.5, pesos=caida)
-        # beside the neck, over the collar and a little to the front
-        for i in range(7):
+            v = .010 + .007 * g.random()
+            p = [craneo((.005 * k, y0, 1.80), .008 + .004 * t), craneo((.036 * k, y0 + .012, 1.770 - .020 * (1 - t)), .008 + .7 * v), craneo((.074 * k, -.050 + .085 * t, 1.712 - .040 * (1 - t) + .010 * j), .006 + v), craneo((.080 * k, .018 + .055 * t, 1.655 + .012 * j), .010 + v)]
+            x = (.104 - .078 * t) * k + .008 * j
+            p += [np.array([x * 1.02, .056 + .034 * t + .006 * j, 1.575])] + baja(k, x, 1.15 + g.uniform(-.05, .10), .012 * g.random())
+            mechon(M, p, g.uniform(.020, .032), .012, "eje", None, n=30, onda=(g.uniform(.007, .013), g.uniform(2.6, 4.2), g.uniform(0, 6)), uv=uv(), raiz=.5, pesos=caida)
+        for i in range(8):                                                # over the ear's back, spilling on the shoulder
             j = g.uniform(-1, 1)
-            x = .092 * k
-            p = [craneo((.030 * k, -.105 + .010 * i, 1.75), .007), craneo((.074 * k, -.060 + .012 * i, 1.705), .012), np.array([.092 * k, .012 + .004 * i, 1.640]), np.array([.096 * k, .034 + .004 * i, 1.560]),
-                 np.array([(.108 + .003 * i) * k, .032 + .010 * i, 1.500]), np.array([(.122 + .004 * j) * k, .030 + .016 * i, 1.462]), sobre((.118 + .006 * j) * k, 1.36, .016), sobre((.112 + .008 * j) * k, 1.24 + .03 * j, .016)]
-            mechon(M, p, g.uniform(.020, .028), .011, "eje", None, n=24, onda=(.006, 2.4, g.uniform(0, 6)), uv=uv(), raiz=.5, pesos=caida)
-        # loose locks that frame the face
-        for x1, y1, x2, y2, fin, w in ((.074, -.100, .086, -.078, 1.470, .010), (.066, -.112, .080, -.094, 1.555, .007), (.080, -.085, .094, -.060, 1.430, .012), (.058, -.120, .074, -.106, 1.610, .005)):
-            p = [craneo((.010 * k, -.115, 1.765), .006), craneo((.044 * k, -.120, 1.735), .008), np.array([x1 * k, y1, 1.685]), np.array([x2 * k, y2, 1.620]), np.array([(x2 + .002) * k, y2 - .004, (1.62 + fin) / 2]), np.array([(x2 + .006) * k, y2 - .016, fin])]
-            mechon(M, p, w * 1.5, w * .7, "eje", "Head", n=22, onda=(.0045, 2.0, g.uniform(0, 6)), uv=uv())
+            p = [craneo((.028 * k, -.100 + .012 * i, 1.76), .012), craneo((.074 * k, -.055 + .013 * i, 1.700), .016), np.array([.094 * k, .014 + .004 * i, 1.640]), np.array([.100 * k, .032 + .004 * i, 1.560]),
+                 np.array([(.112 + .003 * i) * k, .030 + .010 * i, 1.505]), np.array([(.124 + .004 * j) * k, .028 + .018 * i, 1.468]), sobre((.122 + .008 * j) * k, 1.36, .016), sobre((.108 + .012 * j) * k, 1.22 + .05 * j, .016)]
+            mechon(M, p, g.uniform(.017, .026), .011, "eje", None, n=28, onda=(.010, 3.4, g.uniform(0, 6)), uv=uv(), raiz=.5, pesos=caida)
+        # the hair that frames the face: it leaves the parting, covers the temple and falls in waves in front of the ear
+        for i in range(11):
+            t = i / 10
+            j = g.uniform(-1, 1)
+            fin = (1.44 + .16 * abs(math.sin(i * 2.3)))
+            x1, y1 = .066 + .016 * t, -.106 + .040 * t
+            x2, y2 = .080 + .017 * t, -.088 + .048 * t
+            p = [craneo((.007 * k, -.118 + .02 * t, 1.775), .009), craneo((.036 * k, -.118 + .025 * t, 1.752), .013 + .004 * t), craneo((x1 * k, y1, 1.700), .012), np.array([x2 * k, y2, 1.635]), np.array([(x2 + .006 + .004 * j) * k, y2 - .002, (1.64 + fin) / 2]), np.array([(x2 + .012 + .008 * j) * k, y2 - .012 - .010 * t, fin])]
+            mechon(M, p, g.uniform(.008, .017), .008, "eje", None, n=26, onda=(g.uniform(.004, .009), g.uniform(2, 3), g.uniform(0, 6)), uv=uv(), raiz=.7, pesos=caida)
 
-    def trenza(pts, r, vueltas, n=90, pesos=None, peso="Head"):
+        # from the very edge of the forehead, up and aside; and over the back of the skull
+        for i in range(9):
+            t, j = i / 8, g.uniform(-1, 1)
+            p = [craneo(((.001 + .052 * t) * k, -.13, 1.726 - .010 * t * t + .004 * j), -.001), craneo(((.020 + .050 * t) * k, -.122, 1.744 - .018 * t + .004 * j), .010 + .002 * j), craneo(((.054 + .026 * t) * k, -.082, 1.735 - .030 * t), .013 + .002 * j), craneo((.082 * k, -.030 + .02 * t, 1.695 - .03 * t), .012), craneo((.084 * k, .020, 1.650), .010)]
+            mechon(M, p, g.uniform(.015, .030), .008, "eje", "Head", n=18, onda=(.005, 1.5, g.uniform(0, 6)), uv=uv(), raiz=.25, punta=.2)
+        for i in range(9):
+            t = i / 8
+            p = [craneo((.004 * k, .035 + .012 * t, 1.80), .010), craneo(((.012 + .050 * t) * k, .066, 1.765), .013), craneo(((.014 + .062 * t) * k, .090 - .030 * t, 1.700), .013), craneo(((.012 + .066 * t) * k, .085 - .030 * t, 1.640), .016), np.array([(.010 + .075 * t) * k, .098 - .025 * t, 1.565])]
+            mechon(M, p, .024, .010, "eje", "Head", n=18, onda=(.005, 2.0, g.uniform(0, 6)), uv=uv(), raiz=.6, punta=.3)
+
+    def trenza(pts, r, vueltas, n=66, pesos=None, peso="Head"):
         p = linea(pts, n)
         _, a, b = marcos(p, np.stack([p[:, 0], p[:, 1] + .012, np.full(n, .02)], 1))
         t = np.linspace(0, 1, n)
-        fino = 1 - .45 * suave(.8, 1, t)
+        fa = g.uniform(0, 6)
+        p = p + b * (.006 * np.sin(TAU * 1.3 * t + fa) * np.sin(np.pi * t))[:, None]
+        fino = (1 - .40 * suave(.75, 1, t)) * (1 + .13 * np.sin(TAU * 2.7 * t + fa))
         for h in range(3):
             f = TAU * (vueltas * t / 2 + h / 3)
             q = p + b * (r * 1.05 * np.sin(f) * fino)[:, None] + a * (r * .50 * np.sin(2 * f) * fino)[:, None]
-            M.tubo(q, r * .80 * fino, peso if pesos is None else pesos(q, 8), m=8, ref=(0, 1, 0), v=(0, 1), u=(.1 + .25 * h, .4 + .25 * h))
-    # the crown: from each temple over the ear to the back of the head
+            M.tubo(q, r * .80 * fino, peso if pesos is None else pesos(q, 6), m=6, ref=(0, 1, 0), v=(0, 1), u=(.1 + .25 * h, .4 + .25 * h))
     for k in (1, -1):
-        trenza([craneo((.020 * k, -.125, 1.755), .010), craneo((.060 * k, -.090, 1.735), .014), craneo((.088 * k, -.030, 1.712), .016), craneo((.084 * k, .030, 1.700), .018), craneo((.045 * k, .075, 1.690), .020), craneo((.004 * k, .090, 1.680), .022)], .0098, 13)
-        # and the two that come down to meet the middle one
-        trenza([craneo((.064 * k, .055, 1.690), .018), np.array([.066 * k, .105, 1.590]), sobre(.062 * k, 1.47, .030), sobre(.050 * k, 1.36, .036), sobre(.022 * k, 1.245, .036)], .0165, 11, pesos=caida)
-    trenza([craneo((0, .09, 1.675), .018), np.array([0, .122, 1.590]), sobre(0, 1.47, .040), sobre(0, 1.36, .048), sobre(0, 1.245, .044)], .0185, 11, pesos=caida)
-    q = sobre(0, 1.236, .040)
+        # the crown: from the top of the forehead, down over the ear, to the back of the head
+        trenza([craneo((.026 * k, -.090, 1.79), .013), craneo((.056 * k, -.055, 1.765), .017), craneo((.080 * k, .000, 1.728), .019), craneo((.072 * k, .050, 1.700), .022), craneo((.036 * k, .082, 1.685), .026), craneo((.004 * k, .092, 1.675), .028)], .0092, 13)
+        # a thin one from the temple, loose down the back; and the two that come down to the tie
+        trenza([craneo((.082 * k, -.010, 1.690), .020), craneo((.084 * k, .040, 1.650), .024), np.array([.096 * k, .072, 1.570]), sobre(.098 * k, 1.46, .032), sobre(.088 * k, 1.34, .034), sobre(.060 * k, 1.20, .032)], .0088, 15, pesos=caida)
+        trenza([craneo((.050 * k, .065, 1.690), .022), np.array([.050 * k, .110, 1.590]), sobre(.048 * k, 1.47, .034), sobre(.040 * k, 1.36, .040), sobre(.016 * k, 1.200, .038)], .0135, 11, pesos=caida)
+    trenza([craneo((0, .09, 1.675), .024), np.array([0, .126, 1.590]), sobre(.004, 1.47, .044), sobre(-.006, 1.36, .050), sobre(0, 1.200, .044)], .0150, 10, pesos=caida)
+    for i in range(12):                                                   # loose waves over the braids
+        x = g.uniform(-.075, .075)
+        p = [craneo((x * .8, .070, 1.72), .024), np.array([x, .112, 1.590]), sobre(x * 1.1, 1.47, .050), sobre(x, 1.36, .054), sobre(x * .5, 1.22, .050), sobre(x * .9, 1.10 + g.uniform(-.04, .05), .036)]
+        mechon(M, p, g.uniform(.009, .017), .008, "eje", None, n=30, onda=(.013, g.uniform(3, 4.5), g.uniform(0, 6)), uv=uv(), pesos=caida)
+    q = sobre(0, 1.192, .040)
     for i in range(9):                                                    # the tie, and the loose end below it
         a = TAU * i / 9
         cuenta(hueso, q + (.030 * math.cos(a), .020 * math.sin(a), 0), .0068, i, "Chest")
@@ -648,19 +713,21 @@ def melena(partes, C, pon, hueso):
     # the feathers behind her right temple, tied with red beads
     M = Monton("plumas")
     base = craneo((-.080, .045, 1.700), .026)
-    for i, (fin, w, c) in enumerate((((-.150, .120, 1.545), .030, 0), ((-.122, .150, 1.520), .028, 1), ((-.172, .085, 1.575), .024, 0))):
+    base0 = base
+    for i, (fin, w, c) in enumerate((((-.172, .135, 1.560), .025, 0), ((-.150, .165, 1.525), .025, 1), ((-.120, .160, 1.500), .020, 0), ((.004, .150, 1.520), .022, 0))):
         fin = np.array(fin)
-        med = (base + fin) / 2 + (-.014, .006, .012)
+        base = base0 if i < 3 else craneo((0, .09, 1.690), .046)            # (the last hangs behind, from the braids' knot)
+        med = (base + fin) / 2 + ((-.012, .006, .012) if i < 3 else (0, .010, 0))
         n = 20
         p = linea([base, med, fin], n)
         t = np.linspace(0, 1, n)
-        _, a, b = marcos(p, (-.25, -1, .1))
+        _, a, b = marcos(p, (-.25, -1, .1) if i < 3 else (0, 1, .1))
         an = w * np.interp(t, [0, .12, .2, .55, .88, 1], [.06, .06, .55, 1, .75, .05])
         u = np.linspace(-.5, .5, 7)
         G = p[:, None] + b[:, None] * (an[:, None] * u[None])[..., None] + a[:, None] * (.004 * (1 - (2 * u[None]) ** 2) * (an[:, None] / w))[..., None]
         M.rejilla(G, "Head", uv=(.5 * c, .5 * c + .5, 0, 1))
         cuenta(hueso, base + (fin - base) * .05, .0072, 0 if i != 1 else 4, "Head"), cuenta(hueso, base + (fin - base) * .12, .0060, 1 + i, "Head")
-    cuenta(hueso, base, .0095, 0, "Head")
+    cuenta(hueso, base0, .0095, 0, "Head")
     L = Lienzo(512, 512, 0xd8cfc4)
     c = L.U * 2 % 1 - .5
     osc = np.where(L.U > .5, suave(.35, .60, L.V), suave(.62, .74, L.V + .10 * np.abs(c)))

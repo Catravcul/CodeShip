@@ -126,9 +126,9 @@ def vestir(body, eyes, P, C):
         z = np.linspace(1.215, 1.535, 22)
         T, Sz = np.meshgrid(th, z)
         o, d, r = torno(C.brazo[k], C.eje_brazo[k], T, Sz, 1.385, .15)
-        hol = .005 + .017 * suave(1.38, 1.22, Sz)
-        arr = .004 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
-        A = o + d * (alisar(np.maximum(r, .034), 3, True) + hol + arr)[..., None]
+        hol = .004 + .010 * suave(1.40, 1.22, Sz) + .013 * np.clip(np.sin(T) * k, 0, 1) * np.exp(-((Sz - 1.325) / .050) ** 2)
+        arr = .0022 * np.sin(3 * T * k + 40 * Sz + 1) * suave(1.44, 1.30, Sz)
+        A = o + d * (alisar(np.clip(r, .034, np.where(Sz < 1.385, .056, 9)), 6, True) + hol + arr)[..., None]
         A[..., 0] = np.where(A[..., 0] * k < .13, .13 * k, A[..., 0])
         M.rejilla(A, ("piel", ("Hand" + s, "Head", "Neck")), True, dentro=.003, uv=(.05, .45, .04, .5))
     partes.append(M.objeto(C, material("camiseta", L, rough=.9)))
@@ -524,12 +524,12 @@ def guante(body, C, partes):
 
 
 def zapatillas(partes, C):
-    tabla = [(0, -.010, .282), (.034, -.013, .283), (.048, -.012, .274), (.060, -.010, .252), (.074, -.009, .216), (.092, -.008, .178), (.115, -.007, .148), (.145, -.006, .126), (.186, -.008, .118)]
+    tabla = [(0, -.010, .282), (.034, -.013, .283), (.048, -.012, .274), (.060, -.010, .252), (.074, -.009, .216), (.092, -.002, .178), (.115, .006, .148), (.145, .008, .128), (.186, .000, .124)]
     nivel = np.concatenate([np.linspace(.026, .062, 9), np.linspace(.067, .186, 19)])
     suela = [(-.02, .030), (.0, .034), (.05, .037), (.12, .041), (.19, .050), (.24, .049), (.29, .040)]
 
     def ancho(z, y):
-        f = np.interp(z, [.02, .05, .08, .115, .15, .19], [1.0, .97, .90, .86, .90, .95])
+        f = np.interp(z, [.02, .05, .08, .115, .15, .19], [1.0, .97, .88, .81, .84, .92])
         return curva(suela, y) * f * (1 - .16 * suave(.12, .06, z) * suave(.2, .29, y)) + .003 * suave(.12, .17, z)
     U, S, K = Monton("zapatos"), Monton("suelas"), Monton("cordones")
     nu = 48
@@ -617,7 +617,7 @@ def gorro(partes, C):
     G = np.zeros((len(perfil), len(a), 3))
     costilla = 1 - np.abs(np.cos(a * n_ / 2)) ** 7
     for i, (h, r, c) in enumerate(perfil):
-        R = r * 0.93 + .0042 * c * (costilla - .6)
+        R = r * 0.905 + .0042 * c * (costilla - .6)
         x, y = R * np.sin(a) * .985, -R * np.cos(a) * 1.06
         incl = (-.075 * y - .02 * x)
         G[i] = np.stack([x, y - .032 + .10 * h * .6, 1.716 + h * .96 + incl - .010 * (y > 0) * (y / .12) ** 2 * (1 if h < .06 else .5)], -1)
@@ -653,16 +653,16 @@ def pelo(partes, C):
             f /= np.linalg.norm(f)
             q = q + f * punta * max(0, t - .72) * 3.5 if z > 1.59 else q + f * (punta * max(0, t - .72) * 3.5 - .10 * (1.605 - z) * .6)
             pts.append((q[0], q[1], z))
-        mechon(M, pts, w, grueso, "eje", onda=(g.uniform(.004, .009), g.uniform(.7, 1.3), g.uniform(0, 6)), n=13, uv=(g.uniform(0, .4), g.uniform(.6, 1)))
+        mechon(M, pts, w, grueso, "eje", onda=(g.uniform(.006, .014), g.uniform(.9, 1.8), g.uniform(0, 6)), n=15, uv=(g.uniform(0, .4), g.uniform(.6, 1)))
     # the back and the sides: three layers, the lower ones longer
     for capa, (fin, sale, n) in enumerate(((1.500, .004, 26), (1.535, .013, 24), (1.585, .021, 20))):
         for i in range(n):
             th = 1.95 + (TAU - 3.9) * (i + g.uniform(-.3, .3)) / (n - 1)
-            cae(th, fin + g.uniform(-.014, .022), sale + g.uniform(0, .004), g.uniform(.020, .030), gira=g.uniform(-.12, .12), punta=g.uniform(.006, .040))
+            cae(th, fin + g.uniform(-.014, .022), sale + g.uniform(0, .004), g.uniform(.014, .026), gira=g.uniform(-.22, .22), punta=g.uniform(.006, .062))
     for sg in (1, -1):
         # in front of the ear: from the temple to the jaw, longer towards the cheek
         for th, fin, sale, w in ((1.62, 1.625, .008, .022), (1.50, 1.585, .009, .024), (1.36, 1.560, .012, .026), (1.22, 1.545, .014, .024), (1.10, 1.558, .017, .022), (1.42, 1.60, .019, .022), (1.24, 1.590, .022, .022), (1.02, 1.590, .020, .018)):
-            cae(sg * th, fin + g.uniform(-.006, .010), sale, w, gira=sg * g.uniform(-.02, .16), punta=g.uniform(-.004, .010))
+            cae(sg * th, fin + g.uniform(-.006, .010), sale, w, gira=sg * g.uniform(-.06, .24), punta=g.uniform(-.004, .030))
         # the fringe, parted in the middle: it opens over the brow and comes down past the outer corner of the eye
         for x0, x1, x2, fin, w in ((.006, .056, .078, 1.590, .014), (.016, .063, .084, 1.560, .018), (.028, .070, .088, 1.580, .020), (.042, .078, .092, 1.600, .022), (.000, .046, .066, 1.625, .010), (.052, .082, .094, 1.562, .020)):
             def cara(x, z, sale):

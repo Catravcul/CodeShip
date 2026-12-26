@@ -419,6 +419,7 @@ def material(nombre, lienzo=None, color=0xffffff, rough=0.85, metal=0.0, corte=F
         t.image = lienzo.imagen(nombre)
         nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
         if corte:
+            t.extension = "EXTEND"                                     # (a cut hem must not blend with the opposite edge)
             g = nt.nodes.new("ShaderNodeMath")
             g.operation = "ROUND"
             nt.links.new(t.outputs["Alpha"], g.inputs[0])

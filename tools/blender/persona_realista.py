@@ -526,7 +526,7 @@ def sculpt(body, eyes, P):
             off = co - cen
             d = np.linalg.norm(off, axis=1)
             lo, hi = r - 0.007, r + 0.0025
-            inside = (d > lo) & (d < hi) & (off[:, 1] < -0.25 * r)
+            inside = (d > lo) & (d < hi) & (off[:, 1] < (0.10 if P.get("lamina") else -0.25) * r)      # (the outer corner too)
             new = r + 0.0004 + (d - lo) / (hi - lo) * 0.0021
             co[inside] = cen + off[inside] * (new[inside] / d[inside])[:, None]
             me.vertices.foreach_set("co", co.ravel())
@@ -5678,11 +5678,11 @@ PERSONAS = {
                           ("move", "eye", (0.012, 0.02, 0.0038), (0, -0.0008, -0.0034), (0, -0.008, 0.0085)),
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
-    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.206, muscle=-0.006, shoulderDrop=0.022, skin=0x94674e, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.0, eyeBack=0.0006, lidsOver=True, neckSlim=0.10, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.026, lipUp=0.0055, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+    "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.200, muscle=-0.012, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
+                   eyeScale=1.0, eyeBack=0.0006, lidsOver=True, neckSlim=0.10, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0030, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
-                   glasses=dict(r=0.0215, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0060, earX=0.086, earY=0.010),
+                   glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0095, out=0.0, arm=0.003, earX=0.078, earY=0.010),
                    faceX=[(1.500, 1.0), (1.530, 0.86), (1.548, 0.70), (1.565, 0.76), (1.590, 0.86), (1.620, 0.93), (1.650, 0.97), (1.690, 1.0)],
                    face=[
                        # sleepy eyes, the lids half down; a long narrow nose, its tip a little lower; a small quiet mouth
@@ -5767,35 +5767,37 @@ PERSONAS = {
                          ("move", "eye", (0.0060, 0.02, 0.006), (0.0026, 0, 0.0002), (0.0145, 0, 0.001)),
                      ]),
     # (clothes, hair and shoes in lamina_domenica.py)
-    "domenica": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.215, robust=0.014, muscle=0.004, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa56f54, eyes=0x6a5a34, eyeTex=True, bodyDecimate=0,
-                     eyeScale=1.0, eyeBack=0.0004, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0225, lipUp=0.0072, lipLo=0.0098, lipCurve=-0.0014, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=38, eyeWhite=(0.82, 0.77, 0.72),
-                     browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0045, browThick=0.0046, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
-                     lashW=0.0018, lashOut=0.50, eyeShadow=0.35, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x43235a, hairline=[(0.0, 1.722), (0.30, 1.716), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
-                     faceX=[(1.500, 1.0), (1.530, 0.94), (1.548, 0.90), (1.565, 0.93), (1.590, 0.96), (1.620, 0.99), (1.650, 1.0)],
+    "domenica": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.215, robust=0.014, muscle=0.004, shoulderDrop=0.018, waistIn=0.08, hipsOut=0.02, skin=0xa8755e, eyes=0x4e3c26, eyeTex=True, bodyDecimate=0,
+                     eyeScale=1.0, eyeBack=0.0004, lidsOver=True, lowerFace=0.0, gazeUp=0.0, smile=0.0, lipW=0.0235, lipUp=0.0100, lipLo=0.0132, lipCurve=-0.0014, lipColor=0x8f5248, lipAlpha=0.75, irisDeg=43, eyeWhite=(0.82, 0.77, 0.72),
+                     browColor=0x1c1212, browArch=0.55, browPeak=1.35, browY=0.0190, browInner=-0.0062, browThick=0.0058, browMid=True, browIn=0.0140, browOut=0.0640, browTail=0.0015, browNoise=0.18, browHairs=0.35, browSoft=0.0014, browAlpha=0.92,
+                     lashW=0.0024, lashOut=0.60, eyeShadow=0.45, shadowColor=0x3a2420, lashColor=0x120a0a, blush=0.22, blushR=0.024, rosy=0.12, blushColor=0xb0523f, fold=0.0, crow=0.0, hair="lamina", hairColor=0x2e1c40, hairline=[(0.0, 1.716), (0.30, 1.712), (0.52, 1.706), (0.70, 1.690), (0.86, 1.670), (1.00, 1.655), (1.12, 1.640), (1.22, 1.625), (1.50, 1.660), (1.70, 1.650), (1.95, 1.590), (3.1416, 1.570)],
+                     faceX=[(1.500, 1.0), (1.530, 0.86), (1.548, 0.78), (1.565, 0.84), (1.590, 0.91), (1.620, 0.97), (1.650, 0.98), (1.690, 1.0)],
                      face=[
                          # a strong square jaw, heavy lids, a straight nose with a round tip, full lips
+                         ("scale", "eye", (0.022, 0.03, 0.013), (1.06, 1.0, 1.04)),
+                         ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0016), (0.016, 0, 0.002)),
                          ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0006, -0.0036), (0, -0.006, 0.0090)),
                          ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0014), (0, -0.004, -0.0085)),
                          ("move", "brow", (0.022, 0.02, 0.008), (0, -0.0030, -0.0020)),
-                         ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.90, 1.0, 1.0), (0, 0.004, -0.004)),
+                         ("scale", "nose_tip", (0.016, 0.018, 0.013), (0.84, 1.0, 0.94), (0, 0.004, -0.004)),
                          ("scale", "bridge", (0.012, 0.018, 0.016), (0.88, 1.0, 1.0), (0, 0, -0.012)),
                          ("move", "nose_tip", (0.010, 0.013, 0.010), (0, 0.0005, -0.0040)),
-                         ("move", "ala", (0.008, 0.012, 0.006), (0, 0, -0.0016)),
-                         ("move", "mouth", (0.013, 0.012, 0.0050), (0, -0.0044, 0.0014), (0, 0, -0.0045)),
-                         ("move", "mouth", (0.013, 0.012, 0.0055), (0, -0.0052, -0.0014), (0, 0, -0.0145)),
+                         ("move", "ala", (0.008, 0.012, 0.006), (-0.0012, 0, -0.0026)),
+                         ("move", "mouth", (0.013, 0.012, 0.0050), (0, -0.0068, 0.0034), (0, 0, -0.0045)),
+                         ("move", "mouth", (0.013, 0.012, 0.0055), (0, -0.0076, -0.0036), (0, 0, -0.0145)),
                          ("move", "chin", (0.018, 0.02, 0.013), (0, -0.0045, -0.0030)),
-                         ("move", "jaw", (0.018, 0.030, 0.018), (0.0020, 0, -0.0010)),
+                         ("move", "jaw", (0.018, 0.030, 0.018), (0.0010, 0, 0)),
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
-    "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.205, robust=-0.012, waistIn=0.16, hipsOut=0.12, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x4a2a18, eyeTex=True, bodyDecimate=0,
-                   eyeScale=1.10, eyeBack=0.0004, lidsOver=True, neckSlim=0.12, lowerFace=0.0, gazeUp=0.0, smile=0.3, lipW=0.023, lipUp=0.0072, lipLo=0.0098, lipCurve=0.0052, lipColor=0x4a2230, lipAlpha=0.85, irisDeg=43, eyeWhite=(0.86, 0.82, 0.78),
+    "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True, armX=0.205, robust=-0.012, waistIn=0.20, hipsOut=0.14, muscle=-0.008, shoulderDrop=0.022, skin=0x6b4433, eyes=0x4a2a18, eyeTex=True, bodyDecimate=0,
+                   eyeScale=1.12, eyeBack=0.0010, lidsOver=True, neckSlim=0.12, lowerFace=0.0, gazeUp=0.0, smile=0.8, lipW=0.0255, lipUp=0.0100, lipLo=0.0108, lipCurve=0.0072, lipColor=0x4a2230, lipAlpha=0.85, irisDeg=43, eyeWhite=(0.86, 0.82, 0.78),
                    browColor=0x0e0c14, browArch=0.95, browPeak=0.95, browY=0.0225, browThick=0.0031, browMid=True, browIn=0.0165, browOut=0.0620, browTail=0.0010, browNoise=0.10, browSoft=0.0012, browAlpha=0.95,
                    lashW=0.0022, lashOut=0.60, eyeShadow=0.30, shadowColor=0x2a1614, lashColor=0x0a0809, blush=0.10, blushR=0.022, rosy=0.05, blushColor=0xa04c40, fold=0.0, crow=0.0, hair="lamina", hairColor=0x17141f,
                    hairline=[(0.0, 1.716), (0.30, 1.710), (0.52, 1.700), (0.70, 1.684), (0.86, 1.664), (1.00, 1.650), (1.12, 1.636), (1.22, 1.610), (1.50, 1.640), (1.70, 1.625), (1.95, 1.585), (3.1416, 1.570)],
                    faceX=[(1.500, 1.0), (1.530, 0.84), (1.548, 0.72), (1.565, 0.79), (1.590, 0.88), (1.620, 0.96), (1.650, 0.98), (1.690, 1.0)],
                    face=[
                        # large lifted eyes, a small nose, full lips, a soft pointed chin
-                       ("scale", "eye", (0.022, 0.03, 0.013), (1.05, 1.0, 1.06)),
+                       ("scale", "eye", (0.022, 0.03, 0.013), (1.12, 1.0, 1.16)),
                        ("move", "eye", (0.010, 0.02, 0.008), (0, 0, 0.0020), (0.016, 0, 0.002)),
                        ("move", "eye", (0.014, 0.02, 0.0045), (0, -0.0004, -0.0022), (0, -0.006, 0.0095)),
                        ("move", "eye", (0.014, 0.02, 0.0040), (0, 0, 0.0014), (0, -0.004, -0.0090)),
@@ -6015,7 +6017,7 @@ def build_glasses(eyes, P):
             out.append(ring_mesh(f"lente{i}", tuple(c), (0, 1, 0), r / 2, r / 2, g["lens"], "Head", n=32, m=6, flat=0.05))
         sx = math.copysign(1, c.x)
         edge = c + Vector((sx * r, 0, 0.004))
-        out.append(tube_mesh(f"patilla{i}", [edge, Vector((sx * (abs(c.x) + r + 0.010), c.y + 0.008, c.z + 0.004)),
+        out.append(tube_mesh(f"patilla{i}", [edge, Vector((sx * (abs(c.x) + r + g.get("arm", 0.010)), c.y + 0.008, c.z + 0.004)),
                                              Vector((sx * g.get("earX", 0.074), c.y + 0.060, c.z + 0.001)),
                                              Vector((sx * g.get("earX", 0.074), g.get("earY", 0.012), c.z - 0.004)),
                                              Vector((sx * (g.get("earX", 0.074) - 0.004), g.get("earY", 0.012) + 0.014, c.z - 0.026))],

@@ -7,7 +7,7 @@ from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla,
                          quitar_piel, ruido, suave, tope, torno, zapato_corte)
 
 CREMA, MORADO, CORSE, FAJIN, AZUL, BOTA = 0xd8cabd, 0x3a1c36, 0x33182e, 0x4c2142, 0x8fa3ba, 0x2a2030
-ORO, TACON, PELO = 0xc4964c, 0x8a553c, 0x1d1a2a
+ORO, TACON, PELO = 0xc4964c, 0x744a36, 0x1d1a2a
 BRAZOS = ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight")
 TRONCO = ("piel", BRAZOS + ("ShoulderLeft", "ShoulderRight", "Head"))
 CADERA = {"Hips": 1.0}
@@ -255,7 +255,7 @@ def botas(partes, C, oro):
     lift = .046
     tabla = [(0, -.004, .262), (.018, -.006, .264), (.032, -.006, .250), (.046, -.004, .218), (.062, -.002, .180), (.085, -.001, .146), (.115, .0, .122), (.16, .002, .112)]
     suela = [(-.02, .022), (.0, .026), (.05, .029), (.10, .029), (.17, .042), (.215, .042), (.27, .026)]
-    nivel = np.concatenate([np.linspace(.010, .05, 9), np.linspace(.060, .150, 11), np.linspace(.165, .350, 20)])
+    nivel = np.concatenate([np.linspace(.010, .05, 9), np.linspace(.060, .150, 11), np.linspace(.165, .339, 20)])
     nu = 48
     U, S = Monton("botas"), Monton("suelas")
 
@@ -274,7 +274,7 @@ def botas(partes, C, oro):
         P[..., 2] += alza(A) * suave(.16, .05, P[..., 2])
         T, Sz = np.meshgrid(a, nivel)
         o, d, r = torno(C.pierna[k], C.eje_pierna[k], T, np.maximum(Sz, .09))
-        r = np.maximum(alisar(r, 3, True) + .007, curva([(.09, .040), (.16, .042), (.26, .052), (.33, .057), (.37, .060)], Sz))
+        r = np.maximum(alisar(r, 3, True) + .007, curva([(.09, .040), (.16, .042), (.26, .051), (.33, .054), (.37, .055)], Sz))
         arr = .0030 * np.sin(TAU * Sz / .038 + 2 * np.sin(T * k + .5)) * suave(.24, .14, Sz)
         cana = o + d * (r + arr)[..., None]
         cana[..., 2] = Sz
@@ -342,7 +342,7 @@ def joyas(partes, C, oro):
     T, H = np.meshgrid(th, [q[0] for q in filas])
     base = 1.494 - .012 * np.cos(T)
     o, d, r = torno(C.tronco, (0, -.012), T, base + H * .5)
-    r = np.clip(alisar(r, 4, True), .047, .063)
+    r = np.clip(alisar(r, 4, True), .047, .074)
     G = o + d * (np.maximum(r[:1], r) * 0 + r.max(0, keepdims=True) * .35 + r * .65 * 1 + np.array([q[1] for q in filas])[:, None] + .001)[..., None]
     G[..., 2] = base + H
     oro.rejilla(G, {"Neck": 1.0}, True)
@@ -389,7 +389,7 @@ def rastas(partes, C, oro):
         t /= np.linalg.norm(t)
         oro.tubo([p[i] - t * l, p[i] - t * l * .8, p[i] + t * l * .8, p[i] + t * l], [r * .8, r, r, r * .8], "Head", m=10)
     cen, B = np.array([0, -.035, 1.665]), None
-    eje = np.array([0, .82, .57])
+    eje = np.array([0, .87, .49])
     from mathutils import Vector
 
     def craneo(d, sale):
@@ -398,7 +398,7 @@ def rastas(partes, C, oro):
         return (np.array(h) if h is not None else cen + d * .1) + d * sale
     # rows from the hairline to the bun, lying on the skull
     linea_pelo = [(0.0, 1.722), (.30, 1.716), (.52, 1.706), (.70, 1.690), (.86, 1.670), (1.00, 1.655), (1.15, 1.640), (1.35, 1.650), (1.65, 1.650), (1.95, 1.600), (2.3, 1.585), (3.1416, 1.578)]
-    db = np.array([0, .72, .69])
+    db = np.array([0, .82, .57])
     B = craneo(db, -.004)
     n = 30
     for i in range(n):
@@ -423,7 +423,7 @@ def rastas(partes, C, oro):
     for i in range(15):
         a = TAU * i / 15 + g.uniform(-.06, .06)
         k = g.uniform(.95, 1.08)
-        rasta([polar(a, .040, -.004), polar(a + .10, .078 * k, .010), polar(a + .28, .093 * k, .036), polar(a + .50, .080 * k, .064), polar(a + .80, .050, .078), polar(a + 1.15, .022, .072)], .0185, 18, .7)
+        rasta([polar(a, .040, .000), polar(a + .10, .074 * k, .016), polar(a + .28, .090 * k, .040), polar(a + .50, .080 * k, .066), polar(a + .80, .050, .078), polar(a + 1.15, .022, .072)], .0185, 18, .7)
     for i in range(9):
         a = TAU * i / 9
         rasta([polar(a, .058, .060), polar(a + .35, .054, .080), polar(a + .9, .036, .092), polar(a + 1.5, .014, .090)], .0140, 12, .6)
@@ -431,7 +431,11 @@ def rastas(partes, C, oro):
     M.bola(polar(0, 0, .040), (.070, .060, .060), "Head", 16, 10)
     # the golden band round its foot
     a = np.linspace(-math.pi, math.pi, 64, endpoint=False)
-    G = np.array([[polar(q, R_, h) for q in a] for R_, h in ((.066, -.010), (.0745, -.010), (.0775, .000), (.0765, .012), (.068, .012))])
+    dbn = db / np.linalg.norm(db)
+    c2 = np.cross(dbn, e1)
+    G = np.array([[craneo(dbn * math.cos(f) + (e1 * math.cos(q) + c2 * math.sin(q)) * math.sin(f), sale) for q in a] for f, sale in ((.80, .004), (.81, .0205), (.84, .0225), (.93, .0225), (.96, .0205), (.97, .004))])
+    for _ in range(3):
+        G = (np.roll(G, 1, 1) + 2 * G + np.roll(G, -1, 1)) / 4
     oro.rejilla(G, "Head", True)
     for q in (0.6, 1.5, 2.5, 3.8, 5.0):
         p = np.array([polar(q + .28 - .1, .084, .034), polar(q + .28, .0885, .040), polar(q + .28 + .1, .084, .050)])

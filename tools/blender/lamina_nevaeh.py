@@ -49,7 +49,8 @@ def vestir(body, eyes, P, C):
     def escote(p):
         x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
         copa = 1.292 + 1.35 * np.maximum(x - .004, 0) - .020 * np.exp(-((x - .030) / .022) ** 2)
-        return np.where(y < .0, (z > copa) & (x < .125) | (x < .088) & (z > 1.40), (x < .072) & (z > 1.478))
+        # (in front it closes towards the neck: the cloth covers the shoulders up to its foot)
+        return np.where(y < .0, (z > copa) & (x < np.interp(z, [1.36, 1.42, 1.46], [.085, .062, .050])) | (z > 1.470), (x < .072) & (z > 1.478))
     top = tope(C, th0, .006, escote, 1.27, suaviza=2)
     atras = suave(1.7, 2.3, np.abs(th0))
     bajo = 1.205 + atras * (.058 + .030 * np.cos(th0 - math.pi))
@@ -146,7 +147,7 @@ def vestir(body, eyes, P, C):
             f = suave(.60, .86, q)[..., None]
             return c * (1 - f) + np.stack([np.full(q.shape, .080 * k), np.full(q.shape, .0)], -1) * f
         o, d, r = torno(C.pierna[k], eje, T, Sz, plano=k)
-        rad = curva([(.335, .067), (.350, .072), (.375, .098), (.42, .118), (.50, .120), (.62, .124), (.75, .126), (.88, .118), (.98, .082), (1.08, .040)], Sz)
+        rad = curva([(.335, .067), (.350, .072), (.375, .098), (.42, .118), (.50, .120), (.60, .113), (.70, .103), (.80, .092), (.88, .082), (.98, .060), (1.08, .040)], Sz)
         r = np.maximum(alisar(r, 4, True) + .010, rad)
         lim = np.where(d[..., 0] * k < -1e-6, o[..., 0] * k / np.maximum(-d[..., 0] * k, 1e-6), 9)
         r = np.minimum(r, np.maximum(lim - .001 - .006 * suave(.76, .60, Sz), .01))
@@ -355,7 +356,7 @@ def joyas(partes, C, oro):
     th = np.linspace(-math.pi, math.pi, 60, endpoint=False)
     filas = ((-.0165, .0010), (-.0160, .0045), (-.0125, .0050), (-.0105, .0032), (.0105, .0032), (.0125, .0050), (.0160, .0045), (.0165, .0010))
     T, H = np.meshgrid(th, [q[0] for q in filas])
-    base = 1.494 - .012 * np.cos(T)
+    base = 1.484 - .012 * np.cos(T)
     o, d, r = torno(C.tronco, (0, -.012), T, base + H * .5)
     r = np.clip(alisar(r, 4, True), .047, .074)
     G = o + d * (np.maximum(r[:1], r) * 0 + r.max(0, keepdims=True) * .35 + r * .65 * 1 + np.array([q[1] for q in filas])[:, None] + .001)[..., None]

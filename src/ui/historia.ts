@@ -2,38 +2,64 @@ import type { Level } from "@modules/levels/domain/level";
 import { FIRST_LEVEL } from "@modules/levels/data/levels";
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import type { StartChoice, StartSaves } from "./start-screen";
+import { barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
+import { GLIFO } from "./iconos-menu";
+import { PORTADAS } from "./loading-pictures";
 import "./portada.css";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-const when = (iso: string) => {
+/** «Hace 2 h», «Hace 3 días»; the date itself goes in its title. */
+export function hace(iso: string, ahora = Date.now()): string {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "Fecha desconocida";
+  const min = Math.max(0, Math.round((ahora - t) / 60_000));
+  if (min < 1) return "Ahora mismo";
+  if (min < 60) return `Hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `Hace ${h} h`;
+  const d = Math.round(h / 24);
+  return `Hace ${d} ${d === 1 ? "día" : "días"}`;
+}
+const fecha = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "fecha desconocida" : d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 };
 
 /**
- * The protagonists of a new story (docs/design/plantilla-civilizacion.md «Historia»; their design sheets, received for
- * the template, as small pictures in public/portada/). Only Doménica's campaign exists (D168: it starts in the 8, the
- * Sun); the others say so with their lock.
+ * The protagonists of a new story, with the epithets of Berón's design (docs/design/referencias/menus/historia.jpg;
+ * their pictures, public/portada/). Only Doménica's campaign exists (D168: it starts in the 8, the Sun); the others say
+ * so with their lock.
  */
 export const PROTAGONISTAS = [
-  { id: "domenica", nombre: "Doménica", alt: "Hoja de diseño de Doménica: cabello púrpura, poncho y faldón tejidos, botas altas", campana: true },
-  { id: "kushal", nombre: "Kushal", alt: "Hoja de diseño de Kushal, con gorro rojo", campana: false },
-  { id: "nevaeh", nombre: "Nevaeh", alt: "Hoja de diseño de Nevaeh", campana: false },
+  { id: "domenica", nombre: "Doménica", lema: "La observadora", glifo: GLIFO.ojo, campana: true },
+  { id: "kushal", nombre: "Kushal", lema: "El silencioso", glifo: GLIFO.estrella, campana: false },
+  { id: "nevaeh", nombre: "Nevaeh", lema: "La magnate", glifo: GLIFO.espiral, campana: false },
 ] as const;
 
 const SIN_CAMPANA = "Su campaña aún no existe";
 
+/** A kept game's picture: the design's for the earth and the air, the area's own cover (loading-pictures.ts) for the others. */
+function miniatura(level: Level | undefined): string {
+  const base = `${import.meta.env.BASE_URL}portada/`;
+  if (level?.id === "terrestre") return `${base}mini-tierra.webp`;
+  if (level?.id === "aereo") return `${base}mini-aire.webp`;
+  const svg = level && PORTADAS[level.id as keyof typeof PORTADAS]?.[0]?.svg.trim();
+  return svg ? `data:image/svg+xml,${encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}` : `${base}mini-hielo.webp`;
+}
+
 /**
- * LA PÁGINA DE HISTORIA (Berón 2026-12-26: «las partidas a la página de historia»; la plantilla de Berón,
- * tools/civilizacion/, docs/design/portada.md). Arriba, las partidas guardadas de este dispositivo, la más nueva primero,
- * cada una con «Continuar» y «Borrar» (confirmado aquí, nunca `window.confirm`), y las que no se pueden seguir, con su
- * porqué (antes, el botón del disco bajo el engranaje de la página de santuarios: docs/design/partidas.md). Debajo, la fila
- * de protagonistas para una historia nueva: Doménica empieza la suya (en el 8, el Sol, D168), que se guarda sola en la
- * ranura libre sin tocar las guardadas; Kushal y Nevaeh, con su candado hasta que tengan campaña.
+ * LA PÁGINA DE HISTORIA (Berón 2026-12-26: «las partidas a la página de historia»; su diseño,
+ * docs/design/referencias/menus/historia.jpg; docs/design/portada.md). Se elige protagonista (en escritorio, los tres a
+ * la izquierda del cuadro; en el móvil, de uno en uno con flechas) y, debajo, las partidas guardadas de este
+ * dispositivo, la más nueva primero, cada una con «Continuar» y «Borrar» (confirmado aquí, nunca `window.confirm`), y las
+ * que no se pueden seguir, con su porqué (docs/design/partidas.md). «Nueva Aventura» empieza la de Doménica (en el 8, el
+ * Sol, D168), que se guarda sola en la ranura libre sin tocar las guardadas; Kushal y Nevaeh, con su candado hasta que
+ * tengan campaña.
  */
 export class Historia {
   readonly el: HTMLElement;
+  private readonly cuerpo: HTMLElement;
   private elegido: (typeof PROTAGONISTAS)[number]["id"] = "domenica";
   /** The slot whose deletion is being confirmed. */
   private confirmando: string | undefined;
@@ -43,14 +69,17 @@ export class Historia {
     private readonly levels: readonly Level[],
     private readonly saves: StartSaves,
     private readonly play: (level: Level, choice: StartChoice) => void,
-    private readonly volver: () => void,
+    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina historia hidden";
     this.el.setAttribute("role", "dialog");
     this.el.setAttribute("aria-label", "Historia: partidas guardadas y protagonistas");
+    this.el.innerHTML = `${cabeceraHtml("historia")}<main class="hs-cuerpo"></main>${barraHtml("historia")}`;
+    this.cuerpo = this.el.querySelector(".hs-cuerpo")!;
     root.appendChild(this.el);
-    this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
+    conectarMarco(this.el, ir);
+    this.cuerpo.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
   }
 
   get visible(): boolean {
@@ -73,69 +102,77 @@ export class Historia {
     this.el.remove();
   }
 
+  private nivel(n: number): Level | undefined {
+    return this.levels.find((l) => l.number === n);
+  }
+
   private nombreNivel(n: number): string {
-    return this.levels.find((l) => l.number === n)?.name ?? `Santuario ${n}`;
+    return this.nivel(n)?.name ?? `Santuario ${n}`;
   }
 
   private render(): void {
     const { slots, problems } = this.saves.list();
     const latest = slots.find((s) => !this.saves.why(s));
+    const borrar = (id: string, what: string) => `<button class="hs-borrar" data-del="${esc(id)}" aria-label="Borrar ${esc(what)}">${GLIFO.papelera}<span>Borrar</span></button>`;
     const confirmar = (id: string, what: string) =>
-      `<article class="hs-partida confirmando" data-slot="${esc(id)}"><p class="hs-confirmar" role="alert"><b aria-hidden="true">⚠</b> ¿Borrar ${esc(what)}? No se puede deshacer.</p><div class="hs-acciones"><button class="hs-borrar hs-borrar-si" data-del-yes="${esc(id)}" aria-label="Sí, borrar ${esc(what)}">Borrar</button><button class="hs-borrar-no" data-del-no aria-label="No borrar">Cancelar</button></div></article>`;
+      `<article class="hs-partida confirmando" data-slot="${esc(id)}"><p class="hs-confirmar" role="alert"><b aria-hidden="true">⚠</b> ¿Borrar ${esc(what)}? No se puede deshacer.</p><div class="hs-acciones"><button class="hs-borrar hs-borrar-si" data-del-yes="${esc(id)}" aria-label="Sí, borrar ${esc(what)}">Borrar</button><button class="hs-borrar hs-borrar-no" data-del-no aria-label="No borrar">Cancelar</button></div></article>`;
     const filas = slots.map((s) => {
       const what = `la partida ${s.id}`;
       if (this.confirmando === s.id) return confirmar(s.id, what);
       const why = this.saves.why(s);
       const lock = why ? `<i class="pg-candado"><b aria-hidden="true">⊘</b> ${esc(why)}</i>` : "";
       const nueva = s.id === latest?.id ? ` <em>La más reciente</em>` : "";
-      return `<article class="hs-partida${why ? " bloqueada" : ""}" data-slot="${esc(s.id)}"><span class="hs-avatar" aria-hidden="true">${s.level}</span><div class="hs-info"><b>Partida ${esc(s.id)} · ${esc(this.nombreNivel(s.level))}${nueva}</b><small>Día ${s.boardDay} · ${esc(s.summary.vehicle)} · ${esc(s.summary.place)}</small><span>Guardada el ${esc(when(s.savedAt))}</span>${lock}</div><div class="hs-acciones"><button class="pg-primario hs-continuar" data-load="${esc(s.id)}" aria-label="Continuar ${esc(what)}"${why ? " disabled" : ""}>Continuar</button><button class="hs-borrar" data-del="${esc(s.id)}" aria-label="Borrar ${esc(what)}">Borrar</button></div></article>`;
+      return `<article class="hs-partida${why ? " bloqueada" : ""}" data-slot="${esc(s.id)}"><img class="hs-mini" src="${miniatura(this.nivel(s.level))}" alt="" width="190" height="115" /><div class="hs-info"><b>Partida ${esc(s.id)} · ${esc(this.nombreNivel(s.level))}${nueva}</b><small>Día ${s.boardDay} · ${esc(s.summary.vehicle)} · ${esc(s.summary.place)}</small><span title="Guardada el ${esc(fecha(s.savedAt))}">${esc(hace(s.savedAt))}</span>${lock}</div><div class="hs-acciones"><button class="hs-continuar" data-load="${esc(s.id)}" aria-label="Continuar ${esc(what)}"${why ? " disabled" : ""}><span>Continuar</span>${GLIFO.siguiente}</button>${borrar(s.id, what)}</div></article>`;
     });
     const rotas = problems.map((p) => {
       const what = p.id === "antigua" ? "la partida antigua" : `la partida ${p.id}`;
       if (this.confirmando === p.id) return confirmar(p.id, what);
-      return `<article class="hs-partida bloqueada" data-slot="${esc(p.id)}"><span class="hs-avatar" aria-hidden="true">?</span><div class="hs-info"><b>${p.id === "antigua" ? "Partida antigua" : `Partida ${esc(p.id)}`}${p.level ? ` · ${esc(this.nombreNivel(p.level))}` : ""}</b>${p.savedAt ? `<span>Guardada el ${esc(when(p.savedAt))}</span>` : ""}<i class="pg-candado"><b aria-hidden="true">⊘</b> ${esc(p.text)}</i></div><div class="hs-acciones"><button class="hs-borrar" data-del="${esc(p.id)}" aria-label="Borrar ${esc(what)}">Borrar</button></div></article>`;
+      return `<article class="hs-partida bloqueada" data-slot="${esc(p.id)}"><div class="hs-info"><b>${p.id === "antigua" ? "Partida antigua" : `Partida ${esc(p.id)}`}${p.level ? ` · ${esc(this.nombreNivel(p.level))}` : ""}</b>${p.savedAt ? `<span title="Guardada el ${esc(fecha(p.savedAt))}">${esc(hace(p.savedAt))}</span>` : ""}<i class="pg-candado"><b aria-hidden="true">⊘</b> ${esc(p.text)}</i></div><div class="hs-acciones">${borrar(p.id, what)}</div></article>`;
     });
     const libre = this.saves.freeSlot();
     const p = PROTAGONISTAS.find((q) => q.id === this.elegido)!;
-    const base = import.meta.env.BASE_URL;
-    const carta = (q: (typeof PROTAGONISTAS)[number], i: number) => {
+    const arte = `${import.meta.env.BASE_URL}portada/`;
+    const personaje = (q: (typeof PROTAGONISTAS)[number]) => {
       const on = q.id === this.elegido;
-      return `<button class="hs-personaje${on ? " on" : ""}${q.campana ? "" : " bloqueado"}" data-personaje="${q.id}" aria-pressed="${on}" aria-label="${esc(q.nombre)}${q.campana ? "" : ` (${SIN_CAMPANA})`}"><span class="hs-arte"><img src="${base}portada/${q.id}.jpg" alt="${esc(q.alt)}" loading="lazy" width="640" height="427" /><span class="hs-indice">0${i + 1}</span></span><span class="hs-meta"><b>${esc(q.nombre)}</b><small>${q.campana ? "Empieza en el Sol" : `⊘ ${SIN_CAMPANA}`}</small></span></button>`;
+      return `<button class="hs-personaje${on ? " on" : ""}" data-personaje="${q.id}" aria-pressed="${on}" aria-label="${esc(q.nombre)}, ${esc(q.lema.toLowerCase())}${q.campana ? "" : ` (${SIN_CAMPANA})`}">${q.glifo}<span><b>${esc(q.nombre)}</b><small>${esc(q.lema)}</small></span>${on ? `<i aria-hidden="true">${GLIFO.siguiente}</i>` : ""}</button>`;
     };
     const ayuda = !p.campana
-      ? `${SIN_CAMPANA}: por ahora solo se juega la historia de Doménica.`
+      ? `⊘ ${SIN_CAMPANA}: por ahora solo se juega la historia de Doménica.`
       : libre
-        ? `Una partida nueva de Doménica, que se guarda sola en la ranura ${esc(libre)}; las guardadas no se tocan.`
-        : "Las ranuras están llenas: esta partida no se guardará (borra una para guardarla). Las guardadas no se tocan.";
-    this.el.innerHTML = `
-      <header class="pg-cabeza"><button class="pg-volver" data-volver aria-label="Volver a la portada">← Portada</button><span class="pg-marca"><b>CODESHIP</b><small>HISTORIA</small></span></header>
-      <div class="pg-contenido">
-        <section class="pg-encabezado"><p class="pg-ceja">CAMPAÑAS · PARTIDAS GUARDADAS</p><h1>Tu historia <em>continúa.</em></h1><p>Retoma una partida guardada o empieza otra con uno de sus protagonistas.</p></section>
-        <section class="hs-guardadas" aria-labelledby="hs-guardadas-t">
-          <h2 class="pg-seccion" id="hs-guardadas-t"><span class="pg-ceja">01</span> Partidas guardadas</h2>
-          <p class="pg-ayuda">Se guarda sola cada minuto, al llegar a un sitio, al acabar un reto, al despertar y al salir del juego.</p>
-          <div class="hs-lista">${[...filas, ...rotas].join("") || `<p class="pg-ayuda hs-ninguna">Todavía no hay ninguna partida guardada en este dispositivo.</p>`}</div>
-        </section>
-        <section class="hs-nueva" aria-labelledby="hs-nueva-t">
-          <h2 class="pg-seccion" id="hs-nueva-t"><span class="pg-ceja">02</span> Elige protagonista <small class="pg-ayuda">desliza →</small></h2>
-          <div class="hs-personajes" role="group" aria-label="Protagonistas para una historia nueva">${PROTAGONISTAS.map(carta).join("")}</div>
-          <div class="hs-barra"><button class="pg-primario hs-crear" data-crear${p.campana ? "" : " disabled"}>Crear partida con ${esc(p.nombre)}</button><small class="pg-ayuda">${ayuda}</small></div>
-        </section>
-      </div>`;
+        ? `Se guarda sola en la ranura ${esc(libre)}; las guardadas no se tocan.`
+        : "Las ranuras están llenas: esta partida no se guardará (borra una para guardarla).";
+    this.cuerpo.innerHTML = `
+      <section class="hs-heroe" aria-label="Elige protagonista">
+        <picture><source media="(max-width: 899px)" srcset="${arte}retrato-${p.id}.webp" /><img class="hs-arte" src="${arte}historia.webp" alt="Doménica, Kushal y Nevaeh ante un santuario" width="944" height="532" /></picture>
+        <div class="hs-intro"><h1>Historia</h1><p>Elige a tu protagonista y continúa tu aventura en un mundo lleno de misterios y posibilidades.</p></div>
+        <div class="hs-personajes" role="group" aria-label="Protagonistas">${PROTAGONISTAS.map(personaje).join("")}</div>
+        <button class="hs-flecha hs-antes" data-paso="-1" aria-label="Protagonista anterior">${GLIFO.anterior}</button><button class="hs-flecha hs-despues" data-paso="1" aria-label="Protagonista siguiente">${GLIFO.siguiente}</button>
+        <div class="hs-puntos" aria-hidden="true">${PROTAGONISTAS.map((q) => `<i${q.id === p.id ? ' class="on"' : ""}></i>`).join("")}</div>
+      </section>
+      <section class="hs-guardadas mc-panel" aria-labelledby="hs-guardadas-t">
+        <h2 class="pg-seccion" id="hs-guardadas-t">Partidas guardadas</h2>
+        <div class="hs-lista">${[...filas, ...rotas].join("") || `<p class="pg-ayuda hs-ninguna">Todavía no hay ninguna partida guardada en este dispositivo.</p>`}</div>
+        <div class="hs-barra"><button class="mc-oro hs-crear" data-crear aria-label="Nueva aventura con ${esc(p.nombre)}"${p.campana ? "" : " disabled"}>${GLIFO.brujula}<span>Nueva Aventura</span></button><small class="pg-ayuda">${ayuda}</small></div>
+      </section>
+      <footer class="pg-pie"><span>Tu historia continúa…</span></footer>`;
+  }
+
+  private elegir(id: string | undefined, foco: string): void {
+    this.elegido = id as typeof this.elegido;
+    this.render();
+    this.cuerpo.querySelector<HTMLElement>(foco)?.focus({ preventScroll: true });
   }
 
   private clic(t: HTMLElement): void {
-    if (t.closest("[data-volver]")) return this.volver();
-    const per = t.closest<HTMLElement>("[data-personaje]");
-    if (per) {
-      this.elegido = per.dataset.personaje as typeof this.elegido;
-      this.render();
-      this.el.querySelector<HTMLElement>(`[data-personaje="${this.elegido}"]`)?.focus({ preventScroll: true });
-      return;
-    }
     const b = t.closest<HTMLButtonElement>("button");
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if (d.personaje) return this.elegir(d.personaje, `[data-personaje="${d.personaje}"]`);
+    if (d.paso) {
+      const n = PROTAGONISTAS.length;
+      const i = PROTAGONISTAS.findIndex((q) => q.id === this.elegido);
+      return this.elegir(PROTAGONISTAS[(i + Number(d.paso) + n) % n]!.id, `[data-paso="${d.paso}"]`);
+    }
     if (d.load) {
       const slot = this.saves.list().slots.find((s) => s.id === d.load);
       const level = slot && !this.saves.why(slot) ? this.levels.find((l) => l.number === slot.level) : undefined;
@@ -156,6 +193,6 @@ export class Historia {
     } else if (d.delNo !== undefined) this.confirmando = undefined;
     else return;
     this.render();
-    this.el.querySelector<HTMLElement>(this.confirmando ? "[data-del-no]" : ".hs-crear")?.focus({ preventScroll: true });
+    this.cuerpo.querySelector<HTMLElement>(this.confirmando ? "[data-del-no]" : ".hs-crear")?.focus({ preventScroll: true });
   }
 }

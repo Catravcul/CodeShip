@@ -10,7 +10,9 @@
 - [ ] Perfiles, copia en Drive u OneDrive e importar o exportar partidas (de la plantilla `tools/civilizacion`): no hechos
 - [ ] Campañas de Kushal y Nevaeh (en Historia, con candado hasta entonces)
 - [x] La vista de la guerra (macrocosmos): «Crear sala» de Guerras empieza una guerra con la Sabana y el Polo
-- [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
+- [x] Los menús según las cuatro láminas de Berón (El Mundo, Historia, Guerras, Catálogos 3D), en móvil y escritorio
+- [ ] De Berón: las ilustraciones sin textos y los protagonistas sueltos (hoy, recortes de las láminas; nombres en design/portada.md), la lámina de Simulación y la de El Mundo en el móvil, y si «CastLove» pasa a todo el juego
+- [ ] El jaguar (y los demás animales de bloques) esculpido como en la lámina de Catálogos: hoy es la figura de bloques
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
 > **Traspaso 2026-12-26:** empezar por [traspaso-2026-12-26.md](traspaso-2026-12-26.md) (sabana, polo, guerras).

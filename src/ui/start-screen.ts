@@ -8,8 +8,9 @@ import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow } from "./map-window";
 import { MapFocus, girarVista } from "./map-focus";
 import { MapSelection, nearestPick, orbitProjector, vistaHacia, type MapLimits, type MapPoint, type MapVec } from "./map-window-model";
-import { portadaClick, portadaRowsHtml } from "./settings-magnate";
-import { onFullscreenChange, startFullscreen } from "./pantalla-completa";
+import { MARCA, barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
+import { GLIFO_ELEMENTO } from "./iconos-menu";
+import { startFullscreen } from "./pantalla-completa";
 import "./start-screen.css";
 
 interface Box {
@@ -74,7 +75,7 @@ interface Punto {
  * Tocar uno lo enfoca (map-focus.ts, la pieza que comparte con la ventana «Fauna»): el mapa gira y se acerca hasta él,
  * los demás se ocultan, alrededor salen sus diálogos (dónde, qué es, su santuario, su estado) y en el centro «Ir» y
  * «Cancelar»; «Cancelar» aleja y vuelve a mostrar los del elemento. Los santuarios sin escenario aún (4, 5) se enfocan
- * igual, con «Ir» apagado y su candado. El engranaje abre los ajustes de la portada; la flecha vuelve a la portada.
+ * igual, con «Ir» apagado y su candado. El marco (marca, páginas, ajustes y vuelta) es el de todos los menús (marco.ts).
  */
 export class StartScreen {
   private readonly win: MapWindow;
@@ -93,26 +94,15 @@ export class StartScreen {
     private readonly levels: readonly Level[],
     private readonly saves: Pick<StartSaves, "list" | "why" | "opened">,
     private readonly play: (level: Level, choice: StartChoice) => void,
-    /** The arrow back to the main cover (ui/portada.ts). */
-    private readonly volver?: () => void,
+    /** To the other pages of the menus (ui/marco.ts). */
+    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
   ) {
     this.sel = new MapSelection(() => this.puntos.filter((p) => p.elemento === this.elemento));
     this.win = new MapWindow(root, {
       className: "start-screen",
-      label: "Codeship · los santuarios en el mapa del mundo",
-      title: "Santuarios",
+      label: `${MARCA} · los santuarios en el mapa del mundo`,
       canvasLabel: "El mapa del mundo: los escenarios del elemento elegido, encima, debajo o sobre la Tierra",
       hint: "Arrastra para girar · toca un escenario",
-      tools: volver ? `<button class="ss-volver-portada" data-portada aria-label="Volver a la portada" title="Volver a la portada">←</button>` : "",
-      // Berón 2026-12-17: the gear opens the start screen's settings (pantalla completa, grimorio magnate, fondo
-      // iluminado, misiones libres…); it turns into the list icon that goes back.
-      gear: { label: "Ajustes", backLabel: "Volver a los santuarios", settingsClass: "ss-saves ss-ajustes" },
-      settings: (on) => {
-        if (on) {
-          this.foco.cerrar(false);
-          this.renderAjustes();
-        } else this.win.draw();
-      },
       // Facing the Atlantic: the 1 (Greenland), the 2 (the South Sandwich) and the 3 (Galápagos) in view.
       view: { yaw: 0.75, elevation: 0.25, zoom: 1 },
       limits: LIMITS,
@@ -124,6 +114,12 @@ export class StartScreen {
       },
       click: (t) => this.onClick(t),
     });
+    // The menus' frame (marco.ts), with the settings under its gear, instead of the map window's own head.
+    this.win.el.querySelector(".nav-head")!.remove();
+    this.win.el.insertAdjacentHTML("afterbegin", cabeceraHtml("simulacion"));
+    this.win.el.insertAdjacentHTML("beforeend", barraHtml("simulacion"));
+    this.win.el.querySelector(".nav-canvas")!.insertAdjacentHTML("beforeend", `<div class="ss-titulo"><h1>Simulación</h1><p>Explora, planifica y descubre los santuarios.</p></div>`);
+    conectarMarco(this.win.el, ir);
     this.carrusel = this.win.el.querySelector(".ss-elementos")!;
     this.foco = new MapFocus(this.win, {
       limits: LIMITS,
@@ -131,7 +127,6 @@ export class StartScreen {
       cerrado: () => this.win.draw(),
     });
     startFullscreen();
-    onFullscreenChange(() => this.win.settingsShown && this.renderAjustes());
     this.renderPuntos();
     // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level): its element comes first.
     const first = firstPick(this.levels, this.choices, FIRST_LEVEL);
@@ -171,7 +166,7 @@ export class StartScreen {
       const n = this.puntos.filter((p) => p.elemento === e.id && escenario(p.id)).length;
       const on = e.id === this.elemento;
       const cuantos = n ? `${n} ${n === 1 ? "escenario" : "escenarios"}` : "Próximamente";
-      return `<button class="ss-elemento${on ? " on" : ""}" data-elemento="${e.id}" aria-pressed="${on}" aria-label="${esc(`${e.nombre}: ${cuantos}`)}"><i aria-hidden="true">${e.icono}</i><b>${esc(e.nombre)}</b><small>${esc(cuantos)}</small></button>`;
+      return `<button class="ss-elemento${on ? " on" : ""}" data-elemento="${e.id}" aria-pressed="${on}" aria-label="${esc(`${e.nombre}: ${cuantos}`)}"><i aria-hidden="true">${GLIFO_ELEMENTO[e.id]}</i><b>${esc(e.nombre)}</b><small>${esc(cuantos)}</small></button>`;
     }).join("");
     this.carrusel.querySelector<HTMLElement>(".ss-elemento.on")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
@@ -194,6 +189,11 @@ export class StartScreen {
     const v = Math.hypot(m.x, m.y, m.z) > 0.3 ? vistaHacia(m, LIMITS) : { yaw: 0.75, elevation: 0.25 };
     // Seen a little from above, so a point on the equator does not sit on the rim of the orbit.
     return { yaw: v.yaw, elevation: Math.max(LIMITS.minElevation, Math.min(1.2, v.elevation)), zoom: 1.2 };
+  }
+
+  /** The map on an element, as picked on the main cover. */
+  verElemento(id: Elemento["id"]): void {
+    if (id !== this.elemento) this.elegirElemento(id);
   }
 
   private elegirElemento(id: string): void {
@@ -303,7 +303,6 @@ export class StartScreen {
   /** Hidden, back to the main cover (ui/portada.ts): it can be opened again. */
   hide(): void {
     this.foco.cerrar(false);
-    if (this.win.settingsShown) this.win.showSettings(false);
     this.win.show(false);
     document.body.classList.remove("in-start");
   }
@@ -315,21 +314,7 @@ export class StartScreen {
     this.win.el.remove();
   }
 
-  private renderAjustes(): void {
-    const box = this.win.settingsBox;
-    if (box) box.innerHTML = portadaRowsHtml();
-  }
-
   private onClick(t: HTMLElement): void {
-    if (t.closest("[data-portada]")) return this.volver?.();
-    if (this.win.settingsShown) {
-      void portadaClick(t).then((attr) => {
-        if (!attr) return;
-        this.renderAjustes();
-        this.win.settingsBox?.querySelector<HTMLElement>(`[data-${attr}]`)?.focus({ preventScroll: true });
-      });
-      return;
-    }
     const el = t.closest<HTMLElement>("[data-elemento]");
     if (el) this.elegirElemento(el.dataset.elemento!);
   }

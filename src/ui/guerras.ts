@@ -1,6 +1,9 @@
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
 import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
+import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
+import { pintarMapa, sitioBando } from "./mapa-guerra";
 import "./portada.css";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -17,9 +20,14 @@ export const PALETA = [
   { id: "cian", nombre: "Cian", color: "#70c2c1" },
 ] as const;
 
-/** A biome's colour on the preview: its own, else its element's (ours, to tell them apart). */
-const COLOR_ESCENARIO: Readonly<Record<string, string>> = { sabana: "#c2a15b", selva: "#6e9a61", "polo-dragon": "#8fb4d9", nave: "#2f6f86", planta: "#7a7f86", fondo: "#23485a", reino: "#d9e6f0", isla: "#8fb07a", espacio: "#3c4170", fotosfera: "#f2a73b", ring: "#b08a6e" };
-const COLOR_ELEMENTO: Readonly<Record<string, string>> = { tierra: "#a7b86a", agua: "#4d8c9a", aire: "#b9d6e8", fuego: "#c8643c", nucleo: "#e0a040", espacio: "#5a5f8a", sol: "#f2c14e" };
+/** The names and faces a room starts with (the design's); from the fourth on, a side has its element's emblem. */
+const CARAS = [
+  { id: "domenica", nombre: "Doménica" },
+  { id: "kushal", nombre: "Kushal" },
+  { id: "nevaeh", nombre: "Nevaeh" },
+] as const;
+const MAXIMO = 8;
+const NOMBRE_SALA = "Batalla de los Santuarios";
 
 interface Bando {
   readonly id: number;
@@ -27,6 +35,8 @@ interface Bando {
   tipo: "humano" | "ia";
   escenario: string;
   color: string;
+  /** Its face (`CARAS`), if it has one. */
+  readonly cara?: string;
 }
 
 /** Whoever plays a room: the sides in order, the person's first. */
@@ -37,40 +47,51 @@ export function faltaSala(bandos: readonly { readonly nombre: string; readonly t
   const sin = bandos.find((b) => !santuarioGuerra(b.escenario));
   if (sin) return `«${ESCENARIOS.find((e) => e.id === sin.escenario)?.nombre ?? sin.escenario}» aún no tiene su versión de guerra: elige ${SANTUARIOS_GUERRA.map((s) => `«${ESCENARIOS.find((e) => e.id === s.escenario)!.nombre}»`).join(" o ")}`;
   const humanos = bandos.filter((b) => b.tipo === "humano").length;
-  if (humanos !== 1) return humanos ? "Por ahora juega una persona contra la IA: pon a las demás como inteligencia artificial" : "Falta quien juegue: pon a un participante como «Persona»";
+  if (humanos !== 1) return humanos ? "Por ahora juega un humano contra la IA: pon a los demás como «IA»" : "Falta quien juegue: pon a un jugador como «Humano»";
   return undefined;
 }
 
 /**
- * LA PÁGINA DE GUERRAS (Berón 2026-12-26: la portada lleva a «guerras»; la plantilla de Berón, tools/civilizacion/, y
- * docs/design/plantilla-civilizacion.md «Guerras»). Se prepara la sala: de 2 a 8 bandos, humanos o IA, cada uno con su
- * nombre, el santuario (escenario) del que viene y su color; la vista previa junta los biomas de los elegidos, como hará
- * el mapa de la guerra (sin editor de mapas). El objetivo es el del macrocosmos: derribar el edificio principal rival.
- * «Crear sala» empieza la guerra (src/guerra.ts); si aún no se puede, sale apagado con su porqué (`faltaSala`).
+ * LA PÁGINA DE GUERRAS (Berón 2026-12-26; su diseño, docs/design/referencias/menus/guerras.jpg; docs/design/portada.md).
+ * Se prepara la partida: su nombre, de 2 a 8 jugadores, humanos o IA, cada uno con su nombre, el santuario (escenario)
+ * del que viene y su color; la vista previa dibuja la isla con los biomas de los elegidos (mapa-guerra.ts), como hará el
+ * mapa de la guerra (sin editor de mapas). El objetivo es el del macrocosmos: derribar el edificio principal rival.
+ * «Crear partida» empieza la guerra (src/guerra.ts); si aún no se puede, sale apagado con su porqué (`faltaSala`).
  */
 export class Guerras {
   readonly el: HTMLElement;
+  private readonly cuerpo: HTMLElement;
+  private sala = NOMBRE_SALA;
   private bandos: Bando[] = [
-    { id: 1, nombre: "Jugador 1", tipo: "humano", escenario: "sabana", color: "oro" },
-    { id: 2, nombre: "Rival IA", tipo: "ia", escenario: "polo-dragon", color: "violeta" },
+    { id: 1, nombre: CARAS[0].nombre, tipo: "humano", escenario: "sabana", color: "granate", cara: CARAS[0].id },
+    { id: 2, nombre: CARAS[1].nombre, tipo: "ia", escenario: "polo-dragon", color: "azul", cara: CARAS[1].id },
   ];
   private siguiente = 3;
   private aviso = "";
+  /** The side whose colours are open. */
+  private paleta: number | undefined;
+  /** The biomes the map was last drawn with: it is only drawn again when they change. */
+  private dibujado = "";
+  private readonly lienzo = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
 
   constructor(
     root: HTMLElement,
-    private readonly volver: () => void,
+    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
     private readonly crear: (sala: SalaGuerra) => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
     this.el.setAttribute("role", "dialog");
-    this.el.setAttribute("aria-label", "Guerras: preparar la sala");
+    this.el.setAttribute("aria-label", "Guerras: preparar la partida");
+    this.el.innerHTML = `${cabeceraHtml("guerras")}<main class="gr-cuerpo"></main>${barraHtml("guerras")}`;
+    this.cuerpo = this.el.querySelector(".gr-cuerpo")!;
     root.appendChild(this.el);
-    this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
-    this.el.addEventListener("change", (e) => this.cambio(e.target as HTMLElement));
-    this.el.addEventListener("input", (e) => {
+    conectarMarco(this.el, ir);
+    this.cuerpo.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
+    this.cuerpo.addEventListener("change", (e) => this.cambio(e.target as HTMLElement));
+    this.cuerpo.addEventListener("input", (e) => {
       const t = e.target as HTMLInputElement;
+      if (t.dataset.campo === "sala") this.sala = t.value;
       if (t.dataset.campo !== "nombre") return;
       const b = this.bando(t);
       if (b) b.nombre = t.value;
@@ -82,6 +103,7 @@ export class Guerras {
   }
 
   open(): void {
+    this.aviso = "";
     this.render();
     this.el.classList.remove("hidden");
     document.body.classList.add("in-start");
@@ -92,7 +114,7 @@ export class Guerras {
     this.el.classList.add("hidden");
   }
 
-  /** A line under «Crear sala» (a war that could not load). */
+  /** A line by «Crear partida» (a war that could not load). */
   avisa(texto: string): void {
     this.aviso = texto;
     this.render();
@@ -107,81 +129,131 @@ export class Guerras {
     return this.bandos.find((b) => b.id === id);
   }
 
-  private render(): void {
-    const opciones = (sel: string) =>
-      ELEMENTOS.map((el) => {
-        const es = ESCENARIOS.filter((e) => (el.niveles as readonly string[]).includes(e.nivel));
-        return es.length ? `<optgroup label="${esc(el.nombre)}">${es.map((e) => `<option value="${e.id}"${e.id === sel ? " selected" : ""}>${esc(e.nombre)}</option>`).join("")}</optgroup>` : "";
-      }).join("");
-    const fila = (b: Bando, i: number) => {
-      const color = PALETA.find((p) => p.id === b.color) ?? PALETA[0];
-      const usados = new Set(this.bandos.filter((x) => x.id !== b.id).map((x) => x.color));
-      return `<article class="gr-bando" data-bando="${b.id}" style="--bando:${color.color}">
-        <span class="gr-sello" aria-hidden="true">${i + 1}</span>
-        <label class="gr-campo"><small>Participante ${i + 1}</small><input data-campo="nombre" value="${esc(b.nombre)}" maxlength="20" aria-label="Nombre del participante ${i + 1}" /></label>
-        <label class="gr-campo"><small>Quién juega</small><select data-campo="tipo" aria-label="Quién juega el bando ${i + 1}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Persona</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>Inteligencia artificial</option></select></label>
-        <label class="gr-campo gr-ancho"><small>Santuario</small><select data-campo="escenario" aria-label="Santuario del participante ${i + 1}">${opciones(b.escenario)}</select></label>
-        <div class="gr-paleta" role="group" aria-label="Color del participante ${i + 1}">${PALETA.map((p) => `<button class="gr-color" data-color="${p.id}" style="--muestra:${p.color}" aria-label="Color ${p.nombre}" aria-pressed="${p.id === b.color}"${usados.has(p.id) ? " disabled" : ""}></button>`).join("")}</div>
-        ${this.bandos.length > 2 ? `<button class="gr-quitar" data-quitar="${b.id}" aria-label="Quitar al participante ${i + 1}">Quitar</button>` : ""}
+  private tarjeta(b: Bando, i: number): string {
+    const color = PALETA.find((p) => p.id === b.color) ?? PALETA[0];
+    const usados = new Set(this.bandos.filter((x) => x.id !== b.id).map((x) => x.color));
+    const n = i + 1;
+    const opciones = ELEMENTOS.map((el) => {
+      const es = ESCENARIOS.filter((e) => (el.niveles as readonly string[]).includes(e.nivel));
+      return es.length ? `<optgroup label="${esc(el.nombre)}">${es.map((e) => `<option value="${e.id}"${e.id === b.escenario ? " selected" : ""}>${esc(e.nombre.replace(/\s*\(.*\)$/, ""))}</option>`).join("")}</optgroup>` : "";
+    }).join("");
+    const elemento = elementoDe(ESCENARIOS.find((e) => e.id === b.escenario)?.nivel ?? "")?.id ?? "tierra";
+    const cara = b.cara ? `<img src="${import.meta.env.BASE_URL}portada/cara-${b.cara}.webp" alt="" width="200" height="160" />` : GLIFO_ELEMENTO[elemento];
+    const abierta = this.paleta === b.id;
+    const colores = PALETA.map((p) => `<button class="gr-color" data-color="${p.id}" style="--muestra:${p.color}" aria-label="${p.nombre}" aria-pressed="${p.id === b.color}"${usados.has(p.id) ? " disabled" : ""}></button>`).join("");
+    return `<article class="gr-bando" data-bando="${b.id}" style="--bando:${color.color}">
+        <h3>${b.tipo === "humano" ? GLIFO.corona : GLIFO.insignia} Jugador ${n}</h3>
+        ${this.bandos.length > 2 ? `<button class="gr-quitar" data-quitar="${b.id}" aria-label="Eliminar al jugador ${n}">×</button>` : ""}
+        <input class="gr-caja gr-nombre" data-campo="nombre" value="${esc(b.nombre)}" maxlength="20" aria-label="Nombre del jugador ${n}" />
+        <button class="gr-tinte" data-paleta aria-expanded="${abierta}" aria-label="Color del jugador ${n}: ${color.nombre}"><i></i></button>
+        ${abierta ? `<div class="gr-paleta" role="group" aria-label="Color del jugador ${n}">${colores}</div>` : ""}
+        <label class="gr-caja gr-tipo">${b.tipo === "humano" ? GLIFO.persona : GLIFO.robot}<select data-campo="tipo" aria-label="Quién juega el jugador ${n}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Humano</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>IA</option></select></label>
+        <label class="gr-caja gr-santuario">${GLIFO_ELEMENTO[elemento]}<select data-campo="escenario" aria-label="Santuario del jugador ${n}">${opciones}</select></label>
+        <div class="gr-cara">${cara}</div>
       </article>`;
-    };
+  }
+
+  private render(): void {
+    const n = this.bandos.length;
     const biomas = [...new Set(this.bandos.map((b) => b.escenario))].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
-    const colores = biomas.map((e) => COLOR_ESCENARIO[e.id] ?? COLOR_ELEMENTO[elementoDe(e.nivel)?.id ?? "tierra"]!);
-    const franjas = colores.map((c, i) => `${c} ${(i / colores.length) * 100}% ${((i + 1) / colores.length) * 100}%`).join(", ");
     const falta = faltaSala(this.bandos);
     const nota = falta ?? this.aviso;
-    const humanos = this.bandos.filter((b) => b.tipo === "humano").length;
-    this.el.innerHTML = `
-      <header class="pg-cabeza"><button class="pg-volver" data-volver aria-label="Volver a la portada">← Portada</button><span class="pg-marca"><b>CODESHIP</b><small>GUERRAS</small></span></header>
-      <div class="pg-contenido">
-        <section class="pg-encabezado"><p class="pg-ceja">MACROCOSMOS · ESCARAMUZA</p><h1>Prepara la <em>contienda.</em></h1><p>Cada bando trae su santuario; el campo de batalla junta sus biomas solo. Una guerra amistosa: con hechizos se deja al rival sin energía y se derriban sus edificios.</p></section>
-        <section aria-labelledby="gr-bandos-t">
-          <h2 class="pg-seccion" id="gr-bandos-t"><span class="pg-ceja">01</span> Participantes <small class="pg-ayuda">${this.bandos.length} / 8</small></h2>
-          <div class="gr-bandos">${this.bandos.map(fila).join("")}</div>
-          <button class="gr-anadir" data-anadir${this.bandos.length >= 8 ? " disabled" : ""}>${this.bandos.length >= 8 ? "Máximo de 8 participantes" : "+ Añadir participante"}</button>
-        </section>
-        <section aria-labelledby="gr-campo-t">
-          <h2 class="pg-seccion" id="gr-campo-t"><span class="pg-ceja">02</span> Campo de batalla <small class="pg-ayuda">automático</small></h2>
-          <div class="gr-mapa" style="background:linear-gradient(132deg, ${franjas})" role="img" aria-label="Vista previa: ${esc(biomas.map((e) => e.nombre).join(", "))}">${this.bandos.slice(0, 8).map((b, i) => `<span class="gr-marca" style="--bando:${PALETA.find((p) => p.id === b.color)?.color ?? "#fff"};--i:${i};--n:${this.bandos.length}">${i + 1}</span>`).join("")}</div>
-          <p class="pg-ayuda">${biomas.length} ${biomas.length === 1 ? "bioma" : "biomas"}: ${esc(biomas.map((e) => e.nombre).join(" + "))}. El mapa nace de los santuarios elegidos; no hay editor de mapas.</p>
-        </section>
-        <section class="gr-reglas">
-          <p><small class="pg-ceja">OBJETIVO</small> Derribar el edificio principal rival</p>
-          <p><small class="pg-ceja">FORMATO</small> Escaramuza, todos contra todos · ${humanos} ${humanos === 1 ? "persona" : "personas"}</p>
-          <button class="pg-primario" data-crear${falta ? " disabled" : ""}>Crear sala</button>
-          ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
-        </section>
+    const lleno = n >= MAXIMO;
+    const marca = (b: Bando, i: number) => {
+      const s = sitioBando(i, n);
+      return `<span class="gr-marca" style="--bando:${PALETA.find((p) => p.id === b.color)?.color ?? "#fff"};left:${50 + s.x * 50}%;top:${50 + s.y * 50}%">${i + 1}</span>`;
+    };
+    this.cuerpo.innerHTML = `
+      <section class="gr-heroe"><img src="${import.meta.env.BASE_URL}portada/guerras.webp" alt="" width="867" height="214" /><div><h1>Guerras</h1><p>Crea partidas personalizadas y disfruta de la estrategia.</p></div></section>
+      <section class="gr-config mc-panel" aria-labelledby="gr-config-t">
+        <h2 class="pg-seccion" id="gr-config-t">Configuración de la partida</h2>
+        <div class="gr-ajustes">
+          <label class="gr-campo gr-c-nombre"><span>Nombre de la partida</span><input class="gr-caja" data-campo="sala" value="${esc(this.sala)}" maxlength="40" /></label>
+          <label class="gr-campo"><span>Jugadores</span><span class="gr-caja">${GLIFO.grupo}<select data-campo="cuantos" aria-label="Número de jugadores">${Array.from({ length: MAXIMO - 1 }, (_, i) => `<option${i + 2 === n ? " selected" : ""}>${i + 2}</option>`).join("")}</select></span></label>
+          <div class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<span>Generado<span class="gr-largo"> automáticamente</span></span></span></div>
+        </div>
+        <h2 class="gr-sub">Jugadores</h2>
+        <div class="gr-bandos">${this.bandos.map((b, i) => this.tarjeta(b, i)).join("")}${lleno ? "" : `<button class="gr-hueco" data-anadir>${GLIFO.mas}<span>Añadir jugador</span></button>`}</div>
+        ${lleno ? `<p class="pg-ayuda">Máximo de 8 jugadores.</p>` : ""}
+      </section>
+      <section class="gr-previa mc-panel" aria-labelledby="gr-previa-t">
+        <h2 class="pg-seccion" id="gr-previa-t">Vista previa del mapa</h2>
+        <div class="gr-mapa" role="img" aria-label="Vista previa: ${esc(biomas.map((e) => e.nombre).join(", "))}">${this.bandos.map(marca).join("")}</div>
+        <p>Mapa generado según los santuarios participantes</p>
+      </section>
+      <section class="gr-resumen mc-panel" aria-labelledby="gr-resumen-t">
+        <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
+        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${biomas.length}</li><li>${GLIFO.reloj}Modo: Estándar</li></ul>
+        <p class="pg-ayuda">Gana quien derribe el edificio principal rival, todos contra todos.</p>
+      </section>
+      <div class="gr-crear">
+        ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
+        <button class="mc-oro" data-crear${falta ? " disabled" : ""}>${GLIFO.espadas}<span>Crear partida</span></button>
       </div>`;
+    const mapa = this.bandos.map((b) => b.escenario).join();
+    if (mapa !== this.dibujado) {
+      pintarMapa(this.lienzo, this.bandos.map((b) => b.escenario));
+      this.dibujado = mapa;
+    }
+    this.cuerpo.querySelector(".gr-mapa")!.prepend(this.lienzo);
+  }
+
+  /** Draws again and gives the focus back to what was touched (`selector`). */
+  private repinta(selector: string): void {
+    this.aviso = "";
+    this.render();
+    this.cuerpo.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }
+
+  private anadir(): void {
+    const usados = new Set(this.bandos.map((x) => x.color));
+    const color = PALETA.find((p) => !usados.has(p.id))!.id;
+    const escenario = SANTUARIOS_GUERRA[this.bandos.length % SANTUARIOS_GUERRA.length]!.escenario;
+    const cara = CARAS.find((c) => !this.bandos.some((b) => b.cara === c.id));
+    this.bandos.push({ id: this.siguiente, nombre: cara?.nombre ?? `Rival ${this.bandos.length + 1}`, tipo: "ia", escenario, color, ...(cara ? { cara: cara.id } : {}) });
+    this.siguiente++;
   }
 
   private clic(t: HTMLElement): void {
-    if (t.closest("[data-volver]")) return this.volver();
     const b = t.closest<HTMLButtonElement>("button");
     if (!b || b.disabled) return;
     if (b.dataset.crear !== undefined) {
       const sala = [...this.bandos].sort((x, y) => Number(x.tipo === "ia") - Number(y.tipo === "ia"));
-      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Participante ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })));
+      b.disabled = true;
+      b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })));
     }
-    if (b.dataset.anadir !== undefined && this.bandos.length < 8) {
-      const usados = new Set(this.bandos.map((x) => x.color));
-      const color = PALETA.find((p) => !usados.has(p.id))!.id;
-      const escenario = SANTUARIOS_GUERRA[this.bandos.length % SANTUARIOS_GUERRA.length]!.escenario;
-      this.bandos.push({ id: this.siguiente++, nombre: `Rival IA ${this.bandos.length}`, tipo: "ia", escenario, color });
-    } else if (b.dataset.quitar && this.bandos.length > 2) this.bandos = this.bandos.filter((x) => x.id !== Number(b.dataset.quitar));
+    const suyo = this.bando(b);
+    if (b.dataset.anadir !== undefined && this.bandos.length < MAXIMO) {
+      this.anadir();
+      return this.repinta(`[data-bando="${this.siguiente - 1}"] .gr-tinte`);
+    }
+    if (b.dataset.quitar && this.bandos.length > 2) {
+      this.bandos = this.bandos.filter((x) => x.id !== Number(b.dataset.quitar));
+      return this.repinta("[data-anadir]");
+    }
+    if (!suyo) return;
+    if (b.dataset.paleta !== undefined) this.paleta = this.paleta === suyo.id ? undefined : suyo.id;
     else if (b.dataset.color) {
-      const x = this.bando(b);
-      if (x) x.color = b.dataset.color;
+      suyo.color = b.dataset.color;
+      this.paleta = undefined;
     } else return;
-    this.render();
+    this.repinta(`[data-bando="${suyo.id}"] .gr-tinte`);
   }
 
   private cambio(t: HTMLElement): void {
     const s = t as HTMLSelectElement;
+    if (s.dataset.campo === "cuantos") {
+      const n = Number(s.value);
+      while (this.bandos.length < n) this.anadir();
+      this.bandos.length = n;
+      return this.repinta('[data-campo="cuantos"]');
+    }
     const b = this.bando(s);
     if (!b) return;
     if (s.dataset.campo === "tipo") b.tipo = s.value === "ia" ? "ia" : "humano";
     else if (s.dataset.campo === "escenario") b.escenario = s.value;
     else return;
-    this.render();
+    this.repinta(`[data-bando="${b.id}"] [data-campo="${s.dataset.campo}"]`);
   }
 }

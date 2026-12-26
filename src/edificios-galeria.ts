@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { CATALOGO_EDIFICIOS, type EdificioCatalogo, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
 import { EscenaInterior } from "./adapters/three/escena-interior";
 import type { SalaInterior } from "@modules/lengai/domain/salas-interiores";
-import { carruselGaleria } from "./ui/carrusel-galeria";
+import { datosHtml, montarCatalogo } from "./ui/catalogo-marco";
+import { GLIFO } from "./ui/iconos-menu";
 import { mapGestures } from "./ui/map-gestures";
 
 /**
@@ -11,8 +12,8 @@ import { mapGestures } from "./ui/map-gestures";
  * `?edificios` desde la portada (o `?edificios=<id>&sala=<id>&nivel=cerca|media|lejos`). Enseña un edificio-árbol a la
  * vez, de la tabla común (adapters/three/catalogo-edificios.ts), a su tamaño, con sus niveles de detalle (solos según la
  * distancia, o uno fijo) y su puerta; «Entrar» lleva a sus salas, cada una una escena aparte (escena-interior.ts): desde
- * dentro no se dibuja el exterior, y desde fuera no se dibuja lo de dentro. «Salir» vuelve a la puerta. Al pie, el
- * carrusel con todos los edificios por su nombre (carrusel-galeria.ts). Se gira con el dedo y se acerca con el pellizco.
+ * dentro no se dibuja el exterior, y desde fuera no se dibuja lo de dentro. «Salir» vuelve a la puerta. Al pie,
+ * la tira con todos los edificios (ui/catalogo-marco.ts). Se gira con el dedo y se acerca con el pellizco.
  */
 const q = new URLSearchParams(location.search);
 let idx = Math.max(0, CATALOGO_EDIFICIOS.findIndex((e) => e.id.toLowerCase() === (q.get("edificios") ?? "").toLowerCase()));
@@ -22,13 +23,29 @@ let abierto: "salas" | "ficha" | null = null;
 /** The room she is in, or none (outside). */
 let sala: SalaInterior | null = null;
 
-document.body.innerHTML = "";
-document.body.style.cssText = "margin:0;overflow:hidden;background:#0e141b;font-family:system-ui,sans-serif;color:#eef2f5;touch-action:none";
+let quieto = 0;
+const acercar = (f: number): void => {
+  quieto = performance.now();
+  orb.r = Math.min(rMax, Math.max(rMin, orb.r / f));
+};
+// El marco de los catálogos (ui/catalogo-marco.ts): las categorías, la ficha y la tira con todos los edificios.
+const marco = montarCatalogo({
+  categoria: "edificios",
+  nombres: CATALOGO_EDIFICIOS.map((e) => e.nombre),
+  actual: idx,
+  elegir: (i) => elegir(i),
+  acercar,
+  detalles: () => abrir("ficha"),
+});
+const { titulo, modo, opciones: abajo } = marco;
+const panel = marco.hoja(() => {
+  abierto = null;
+  pintar();
+});
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+marco.lienzo.appendChild(renderer.domElement);
 
 // ── Fuera: el edificio en un llano, con el cielo y el sol de media mañana ──
 const fuera = new THREE.Scene();
@@ -49,7 +66,7 @@ fuera.add(aro);
 const dentro = new EscenaInterior();
 dentro.frame(50);
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 4000);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 4000);
 const orb = { th: 0.6, ph: 1.15, r: 140 };
 const mira = new THREE.Vector3(0, 18, 0);
 let rMin = 5;
@@ -59,52 +76,11 @@ const ponCamara = (): void => {
   camera.lookAt(mira);
 };
 
-// ── La interfaz (la de las otras galerías) ──
-const css = document.createElement("style");
-css.textContent = `
-.eg-top{position:fixed;top:0;left:0;right:0;padding:10px 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-.eg-top>*{pointer-events:auto}
-.eg-b{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #ffffff30;background:#16202bd0;color:#eef2f5;font-size:16px}
-.eg-b.on{background:#e8a33a;color:#1a1a1a;border-color:#e8a33a}
-.eg-b.puerta{background:#e8a33a;color:#1a1a1a;border-color:#e8a33a;font-weight:600}
-a.eg-b{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
-.eg-t{flex:1;text-align:center;line-height:1.25;text-shadow:0 1px 3px #000a}
-.eg-t b{font-size:18px}.eg-t small{display:block;opacity:.85;font-size:12px}
-.eg-modo{position:fixed;left:8px;right:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:none}
-.eg-modo>*{pointer-events:auto;padding:0 12px}
-.eg-g{position:fixed;left:0;right:0;bottom:calc(var(--carrusel-alto, 0px) + 8px);display:flex;gap:6px;overflow-x:auto;padding:0 8px;scrollbar-width:none}
-.eg-g .eg-b{flex:0 0 auto;padding:0 12px;max-width:220px;line-height:1.1}
-.eg-p{position:fixed;left:8px;right:8px;bottom:calc(var(--carrusel-alto, 0px) + 8px);overflow:auto;background:#0e141bf2;border-radius:12px;padding:10px 12px;display:none;z-index:5;font-size:14px;line-height:1.4}
-.eg-p.on{display:block}
-.eg-p h4{margin:10px 0 6px;font-size:13px;opacity:.8;font-weight:600}
-.eg-chips{display:flex;flex-wrap:wrap;gap:6px}
-.eg-chips .eg-b{padding:4px 12px;font-size:15px;text-align:left}
-.eg-chips .eg-b small{display:block;font-size:11px;opacity:.75}
-`;
-document.head.appendChild(css);
-const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {
-  const b = Object.assign(document.createElement("button"), { className: `eg-b${on ? " on" : ""}${extra}`, textContent: texto });
+const boton = (texto: string, on: boolean, fn: () => void): HTMLButtonElement => {
+  const b = Object.assign(document.createElement("button"), { className: `cm-b${on ? " on" : ""}`, textContent: texto });
   b.onclick = fn;
   return b;
 };
-const top = document.createElement("div");
-top.className = "eg-top";
-const inicio = Object.assign(document.createElement("a"), { className: "eg-b", textContent: "⌂", href: location.pathname, ariaLabel: "Volver a la portada" });
-const titulo = document.createElement("div");
-titulo.className = "eg-t";
-const prev = boton("◀", false, () => elegir((idx + CATALOGO_EDIFICIOS.length - 1) % CATALOGO_EDIFICIOS.length));
-prev.ariaLabel = "Edificio anterior";
-const next = boton("▶", false, () => elegir((idx + 1) % CATALOGO_EDIFICIOS.length));
-next.ariaLabel = "Edificio siguiente";
-top.append(inicio, prev, titulo, next);
-const modo = document.createElement("div");
-modo.className = "eg-modo";
-const abajo = document.createElement("div");
-abajo.className = "eg-g";
-const panel = document.createElement("div");
-panel.className = "eg-p";
-document.body.append(top, modo, abajo, panel);
-const carrusel = carruselGaleria(CATALOGO_EDIFICIOS.map((e) => e.nombre), idx, (i) => elegir(i));
 
 // ── El edificio ──
 const exteriores = new Map<string, ExteriorEdificio>();
@@ -116,7 +92,7 @@ const edificio = (): EdificioCatalogo => CATALOGO_EDIFICIOS[idx]!;
 function ponerEdificio(): void {
   if (ext) fuera.remove(ext.root);
   const e = edificio();
-  carrusel.marcar(idx);
+  marco.marcar(idx);
   let x = exteriores.get(e.id);
   if (!x) exteriores.set(e.id, (x = e.exterior()));
   ext = x;
@@ -215,24 +191,25 @@ function aplicarNivel(): void {
 
 function pintar(): void {
   const e = edificio();
-  if (sala) {
-    titulo.innerHTML = `<b>${sala.nombre}</b><small>${e.nombre} · dentro${dentro.cargada ? ` · ${dentro.mallas} mallas` : " · cargando…"}</small>`;
-  } else {
-    ultimoEstado = estadoNiveles();
-    titulo.innerHTML = `<b>${e.nombre}</b><small>${e.medidas} · ${e.donde} · ${ultimoEstado} · ${idx + 1}/${CATALOGO_EDIFICIOS.length}</small>`;
-  }
+  if (!sala) ultimoEstado = estadoNiveles();
+  titulo.innerHTML =
+    `<h2>${GLIFO.edificio}${sala ? sala.nombre : e.nombre}</h2><span class="cm-etiqueta">${sala ? "Sala" : "Edificio"}</span>` +
+    (sala
+      ? `<p>${sala.desc}</p>${datosHtml([["Edificio", e.nombre], ["Mallas", dentro.cargada ? String(dentro.mallas) : "cargando…"]])}`
+      : datosHtml([["Medidas", e.medidas], ["Dónde", e.donde], ["Salas", String(e.salas.length)], ["Detalle", ultimoEstado]]));
   modo.innerHTML = "";
-  if (sala) modo.append(boton("🚪 Salir", false, () => salir(), " puerta"));
-  else if (e.salas.length) modo.append(boton(`🚪 Entrar (${e.salas.length})`, abierto === "salas", () => abrir("salas"), " puerta"));
-  modo.append(boton("Ficha", abierto === "ficha", () => abrir("ficha")));
+  if (sala) modo.append(boton("Salir", true, () => salir()));
+  else if (e.salas.length) modo.append(boton(`Entrar (${e.salas.length} salas)`, true, () => abrir("salas")));
   // Abajo: fuera, los niveles de detalle; dentro, las otras salas del edificio.
-  abajo.innerHTML = "";
+  abajo.innerHTML = `<h3>${sala ? "Otras salas" : "Nivel de detalle"}</h3>`;
+  const fila = document.createElement("div");
+  fila.className = "cm-chips";
+  abajo.appendChild(fila);
   if (sala) {
-    for (const s of e.salas) abajo.appendChild(boton(s.nombre, s.id === sala.id, () => entrar(s)));
-    abajo.querySelector<HTMLElement>(".on")?.scrollIntoView({ inline: "center", block: "nearest" });
+    for (const s of e.salas) fila.appendChild(boton(s.nombre, s.id === sala.id, () => entrar(s)));
   } else
     for (const n of ["auto", "cerca", "media", "lejos"] as const)
-      abajo.appendChild(
+      fila.appendChild(
         boton(n === "auto" ? "Niveles: solos" : n[0]!.toUpperCase() + n.slice(1), n === nivel, () => {
           nivel = n;
           aplicarNivel();
@@ -240,9 +217,6 @@ function pintar(): void {
         }),
       );
   pintarPanel();
-  const y = Math.round(top.getBoundingClientRect().bottom) + 6;
-  modo.style.top = `${y}px`;
-  panel.style.top = `${Math.round(modo.getBoundingClientRect().bottom) + 8}px`;
   history.replaceState(null, "", `?edificios=${encodeURIComponent(e.id)}${sala ? `&sala=${encodeURIComponent(sala.id)}` : ""}${nivel !== "auto" && !sala ? `&nivel=${nivel}` : ""}`);
 }
 
@@ -252,13 +226,13 @@ function abrir(que: "salas" | "ficha"): void {
 }
 
 function pintarPanel(): void {
-  panel.classList.toggle("on", abierto !== null);
-  panel.innerHTML = "";
+  panel.poner(abierto !== null);
+  panel.el.innerHTML = "";
   if (!abierto) return;
   const e = edificio();
-  const h = document.createElement("h4");
+  const h = document.createElement("h3");
   const chips = document.createElement("div");
-  chips.className = "eg-chips";
+  chips.className = "cm-chips";
   if (abierto === "salas") {
     h.textContent = `Sus salas (${e.salas.length}): cada una, una escena aparte`;
     for (const s of e.salas) {
@@ -276,31 +250,32 @@ function pintarPanel(): void {
       (e.nota ? `<div style="opacity:.8;margin-top:6px">${e.nota}</div>` : "") +
       `<div style="opacity:.7;margin-top:6px">Todo sale de la tabla del juego (adapters/three/catalogo-edificios.ts): un edificio nuevo, una entrada allí.</div>`;
   }
-  panel.append(h, chips);
+  panel.el.append(h, chips);
 }
 
 // ── Girar con el dedo, acercar con el pellizco o la rueda (reglas.md §5.7, como las otras galerías) ──
 mapGestures(renderer.domElement, {
   rotate: (dx, dy) => {
+    quieto = performance.now();
     orb.th -= dx * 0.008;
     orb.ph = Math.min(sala ? 2.6 : 1.52, Math.max(0.12, orb.ph - dy * 0.006));
   },
-  zoom: (f) => {
-    orb.r = Math.min(rMax, Math.max(rMin, orb.r / f));
-  },
+  zoom: acercar,
   tap: () => {},
 });
 renderer.domElement.addEventListener("wheel", (e) => {
-  orb.r = Math.min(rMax, Math.max(rMin, orb.r * (1 + Math.sign(e.deltaY) * 0.1)));
+  e.preventDefault();
+  acercar(1 - Math.sign(e.deltaY) * 0.1);
 });
-addEventListener("resize", () => {
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
+marco.alMedir(() => {
+  renderer.setSize(marco.ancho, marco.alto);
+  camera.aspect = marco.ancho / marco.alto;
   camera.updateProjectionMatrix();
 });
 
 let vez = 0;
 renderer.setAnimationLoop(() => {
+  if (marco.gira && performance.now() - quieto > 4000) orb.th += 0.0012;
   ponCamara();
   if (sala) renderer.render(dentro.scene, camera);
   else {
@@ -331,6 +306,7 @@ else pintar();
   },
   camara(th: number, ph: number, r: number): void {
     Object.assign(orb, { th, ph, r });
+    quieto = performance.now() + 1e9;
   },
   estado: () => ({ id: edificio().id, sala: sala?.id ?? null, cargada: ext?.arte.cargada ?? false, detalle: ext?.arte.detalle ?? false, interior: dentro.cargada, niveles: ext?.arte.niveles ?? [] }),
 };

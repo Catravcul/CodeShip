@@ -11,19 +11,17 @@ import type { LevelId } from "./levels";
 export interface Elemento {
   readonly id: "tierra" | "agua" | "aire" | "fuego" | "nucleo" | "espacio" | "sol";
   readonly nombre: string;
-  /** Its glyph on the carousel's chip. */
-  readonly icono: string;
   readonly niveles: readonly LevelId[];
 }
 
 export const ELEMENTOS: readonly Elemento[] = [
-  { id: "tierra", nombre: "Tierra", icono: "⛰", niveles: ["terrestre"] },
-  { id: "agua", nombre: "Agua", icono: "≈", niveles: ["marino"] },
-  { id: "aire", nombre: "Aire", icono: "☁", niveles: ["aereo"] },
-  { id: "fuego", nombre: "Fuego", icono: "🔥", niveles: ["subterraneo"] },
-  { id: "nucleo", nombre: "Núcleo", icono: "◉", niveles: ["nucleo"] },
-  { id: "espacio", nombre: "Espacio", icono: "✦", niveles: ["espacio"] },
-  { id: "sol", nombre: "Sol", icono: "☀", niveles: ["sol"] },
+  { id: "tierra", nombre: "Tierra", niveles: ["terrestre"] },
+  { id: "agua", nombre: "Agua", niveles: ["marino"] },
+  { id: "aire", nombre: "Aire", niveles: ["aereo"] },
+  { id: "fuego", nombre: "Fuego", niveles: ["subterraneo"] },
+  { id: "nucleo", nombre: "Núcleo", niveles: ["nucleo"] },
+  { id: "espacio", nombre: "Espacio", niveles: ["espacio"] },
+  { id: "sol", nombre: "Sol", niveles: ["sol"] },
 ];
 
 /** The element a sanctuary belongs to. */

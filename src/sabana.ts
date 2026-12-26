@@ -223,7 +223,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   }
   aplicarEstacion(estacion);
 
-  // --- The tree-buildings that stand, each at its site and far from the others (SAB-002 in D2, SAB-006 in G3): its
+  // --- The tree-buildings that stand, each at its site and far from the others (SAB-002 in D2, SAB-006 in G3, and the
+  // three brought from Lengai's savanna: the Matriz in B2, the Residencias in B4, the Convivencia in F7): its
   // exterior is fetched when she comes near; its closed rooms are each a scene apart (adapters/three/catalogo-edificios.ts). ---
   interface EnSitio extends EdificioEnSitio {
     readonly cat: (typeof CATALOGO_EDIFICIOS)[number];
@@ -389,7 +390,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "lugar:cascada", label: "La cascada", desc: "El arroyo del valle colgado salta el acantilado de la cordillera y baja al lago", x: salto.poza[0], z: salto.poza[1], r: 90, cat: "Lugares" },
     { id: "lugar:valle-colgado", label: "El valle colgado", desc: "La repisa de la cordillera de donde sale la cascada", x: VALLE_COLGADO.x, z: VALLE_COLGADO.z, r: 60, cat: "Lugares" },
     { id: "lugar:cumbre", label: "La cumbre de la cordillera", desc: `Lo más alto del mapa: ${Math.round(cumbre.y)} m`, x: cumbre.x, z: cumbre.z, r: 12, cat: "Lugares" },
-    { id: "lugar:meseta", label: "La gran meseta", desc: "La mayor de las mesetas escalonadas del noroeste, con sus dos cantiles", x: MESETAS[0]!.x + 250, z: MESETAS[0]!.z + 150, r: 40, cat: "Lugares" },
+    { id: "lugar:meseta", label: "La gran meseta", desc: "La mayor de las mesetas escalonadas del noroeste, con sus dos cantiles; sobre ella, al norte de este punto, la Matriz Fundacional", x: MESETAS[0]!.x + 250, z: MESETAS[0]!.z + 480, r: 40, cat: "Lugares" },
     { id: "lugar:meseta-oeste", label: "La meseta del oeste", desc: "Una mesa menor sobre la llanura", x: MESETAS[1]!.x, z: MESETAS[1]!.z, r: 40, cat: "Lugares" },
     { id: "lugar:rio", label: "El río principal", desc: "Baja del norte por el oeste del valle hasta el lago, con su bosque de ribera", ...medioRio("principal"), r: 60, cat: "Lugares" },
     { id: "lugar:desague", label: "El desagüe del sur", desc: "El río que sale del lago hacia el sur", ...medioRio("desague"), r: 60, cat: "Lugares" },
@@ -584,8 +585,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
           nublar(e.exterior.root);
         }
         if (d < CARGA_EDIFICIO) for (const b of e.balizas) b.frame(t);
+        // Out of that radius it is not drawn: from there, its bulk (a building once fetched stays in memory).
+        const cerca = d < CARGA_EDIFICIO * 1.15;
+        if (e.exterior) e.exterior.root.visible = cerca;
         const bulto = hitos.bultos[e.sitio.id];
-        if (bulto) bulto.visible = !e.exterior?.arte.cargada;
+        if (bulto) bulto.visible = !(cerca && e.exterior?.arte.cargada);
         e.exterior?.frame?.(o.camera, solAhora.altura);
       }
     },
@@ -631,7 +635,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         const e = edificio(id.slice(9))!;
         paseo.y = e.y;
         paseo.poner(e.mirador.x, e.mirador.z, e.mirador.yaw);
-        paseo.pitch = 0.22;
+        paseo.pitch = e.mirador.pitch ?? 0.22;
       } else {
         const s = SITIOS.find((q) => q.id === id);
         if (!s) return;

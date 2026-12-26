@@ -39,8 +39,9 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 ## La Sabana
 
 - [ ] **C8. Dos sabanas con los mismos edificios.** Los SAB-003, 004 y 005 están construidos en la sabana recreada
-  (`lengai`, la que tiene el dragón); el maestro los sitúa en el mapa SAB-MAP-001 (`sabana`), donde hoy son postes. Ya
-  estaba en [pendientes SM5](../pendientes.md); el maestro no dice qué hacer con `lengai`.
+  (`lengai`, la que tiene el dragón); el maestro los sitúa en el mapa SAB-MAP-001 (`sabana`). Berón (2026-12-26):
+  llevarlos a su sitio del mapa nuevo y conservar la de Lengai, con su dragón, mientras tanto. Hecho en la octava
+  tanda de la sabana nueva: hoy están en las dos. Queda abierto qué hacer al final con `lengai`.
 - [ ] **C9. Guardianes, emblemas y protectores.** El dragón guardián, la tormenta de polvo, la anaconda protectora y el
   cerdo emblema del 1 no aparecen en los maestros; BIO-001 sí, como «segundo núcleo». No chocan, pero ¿BIO-001 es el
   guardián del agua del 1 o convive con el dragón?

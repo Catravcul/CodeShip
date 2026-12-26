@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { personFigure } from "./adapters/three/interior/figure";
+import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
@@ -21,6 +21,7 @@ import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
+import type { Floor } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
 import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { EMBLEMA_POLO, EXPLOTADA_MORSA } from "@modules/polo/application/personajes";
@@ -64,6 +65,31 @@ import {
  */
 const SALTO_HORA: Readonly<Record<string, number>> = { "hora:mediodia": 12, "hora:tarde": 18, "hora:medianoche": 0 };
 
+/** What its sanctuary (src/polo-santuario.ts: the initiation, the jornada, the duels, the kept game) moves of the scene. */
+export interface PoloMundo {
+  /** Her figure, and its place. */
+  readonly avatar: { readonly g: THREE.Group; readonly f: CubeFigure };
+  readonly fauna: FaunaPolo;
+  readonly personas: PersonasPolo;
+  readonly terreno: TerrenoArboles;
+  /** The trees' drawing (sanctuary 1's heights: `SUBE_M` under the scene's). */
+  readonly arboles: THREE.Object3D;
+  /** Someone else moves her and the camera now (a challenge's stage, the great tank, a duel): her walk waits. */
+  actuando: boolean;
+  reloj(): { readonly dia: number; readonly hora: number };
+  ponerReloj(dia: number, hora: number): void;
+  /** The tree floor she is on (its area), if any. */
+  area(): string | undefined;
+  /** The floor or ice at a point near a height (undefined: a wall takes it). */
+  pisable(x: number, y: number, z: number): number | undefined;
+  /** Put her there, standing, whatever she was doing. */
+  poner(p: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }): void;
+  /** Off to a floor of the trees by carpet (`salto`: at once); false if no carpet stops there. */
+  irAPiso(area: string, salto: boolean): boolean;
+  readonly viajando: boolean;
+  estacion(): CarpetStation | undefined;
+}
+
 export function crearPolo(o: {
   readonly camera: THREE.PerspectiveCamera;
   say(t: string, s?: number): void;
@@ -73,7 +99,7 @@ export function crearPolo(o: {
   readonly root: HTMLElement;
   /** Las lecciones de sus maestros (maestros-escena.ts). */
   readonly aula?: AulaMaestros;
-}): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown } {
+}): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown; readonly mundo: PoloMundo } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9cc3dd);
   // Clear polar air: a light haze only (the far mountains carry their own blue).
@@ -309,7 +335,53 @@ export function crearPolo(o: {
   }
 
   const siguiendo = new Seguimiento();
+  const mundo: PoloMundo = {
+    avatar,
+    fauna,
+    personas,
+    terreno,
+    arboles: arboles.root,
+    actuando: false,
+    reloj: () => ({ dia, hora }),
+    ponerReloj: (d, h) => {
+      dia = d;
+      hora = h;
+    },
+    area: () => areaAhora()?.id,
+    pisable: (x, y, z) => {
+      const f = terreno.piso(x, z, y + 0.3);
+      const suelo = f && y - f.y < 1.2 ? f.y : (sueloPolo(x, z, opciones()) ?? Infinity);
+      return Math.abs(suelo - y) < 1.2 && !terreno.pared(x, suelo, z) ? suelo : undefined;
+    },
+    poner: (p) => {
+      siguiendo.parar();
+      viaje = undefined;
+      alfombra.visible = false;
+      paseo.volando = false;
+      paseo.y = p.y; // first her storey: the floor under her is looked up from it
+      paseo.poner(p.x, p.z, p.yaw);
+      paseo.pitch = 0;
+      const s = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
+      if (s !== seccion) abrir(s);
+    },
+    irAPiso(area, salto) {
+      const st = AP.estaciones.find((q) => q.area === area && q.kind !== "pie");
+      if (!st) return false;
+      const de = AP.estaciones.find((q) => q.kind === "piso" && q.area === areaAhora()?.id) ?? AP.estaciones.find((q) => q.tower === st.tower && q.kind === "pie");
+      if (salto || !de) mundo.poner({ x: st.x, y: st.y + 0.05, z: st.z, yaw: Math.atan2(-st.out.x, -st.out.z) + Math.PI });
+      else {
+        ponerEn(de);
+        volarAlfombra(de, st);
+      }
+      return true;
+    },
+    get viajando() {
+      return !!viaje;
+    },
+    estacion: () => (viaje ? undefined : alfombras.at(paseo.x, paseo.y, paseo.z)),
+  };
   const api = {
+    mundo,
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
@@ -369,13 +441,13 @@ export function crearPolo(o: {
           o.say(to.kind === "piso" ? `${to.building}: ${to.label}` : `${to.label} de ${to.building}`, 3);
         }
       }
-      paseo.frame(dt, viaje ? { ...m, forward: 0, right: 0 } : m);
+      if (!mundo.actuando) paseo.frame(dt, viaje ? { ...m, forward: 0, right: 0 } : m);
       if (viaje) {
         // The carpet holds her where its route is (the walk only turns the view).
         const q = along(viaje.way, viaje.s);
         paseo.y = q.y;
       }
-      barrera(dt);
+      if (!mundo.actuando) barrera(dt);
       alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
       cristal.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
@@ -535,13 +607,21 @@ export function crearPolo(o: {
     paseo.poner(en.x, en.z, Math.atan2(-(p.x - en.x), -(p.z - en.z)));
     paseo.pitch = 0;
   }
-  /** The floor she is on in a tree («Servicios: Restaurante»), if any. */
-  function pisoAhora(): string | undefined {
+  /** The floor she stands on in a tree, if any. */
+  function pisoBajoElla(): Floor | undefined {
     if (paseo.volando) return undefined;
     const f = terreno.piso(paseo.x, paseo.z);
-    if (!f || Math.abs(f.y - paseo.y) > 0.7 || f.y < 1) return undefined;
-    // (Its rooms in glass; the crown, open to the sky, has no carpet stop of its own floor's name.)
-    const area = AP.TL.areas.find((q) => q.furnish && (f.area === q.id || f.area.startsWith(`${q.id}:`)));
+    return !f || Math.abs(f.y - paseo.y) > 0.7 || f.y < 1 ? undefined : f;
+  }
+  /** Its area (its rooms in glass; the crown, open to the sky, has no carpet stop of its own floor's name). */
+  function areaAhora(f = pisoBajoElla()) {
+    return f && AP.TL.areas.find((q) => q.furnish && (f.area === q.id || f.area.startsWith(`${q.id}:`)));
+  }
+  /** «Servicios: Restaurante», if she is on one. */
+  function pisoAhora(): string | undefined {
+    const f = pisoBajoElla();
+    const area = areaAhora(f);
+    if (!f) return undefined;
     const edificio = area && AP.estaciones.find((q) => q.area.startsWith(area.id.split(":")[0]!))?.building;
     return area ? `${edificio}: ${area.label}${f.area.includes(":tejado") ? " (sobre su techo)" : ""}` : undefined;
   }

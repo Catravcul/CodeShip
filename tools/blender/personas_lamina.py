@@ -292,20 +292,20 @@ ROPA = {"lale": ropa_lale, "josedrilo": ropa_josedrilo}
 # Head and hands come from the CC0 base body, sculpted with persona_realista's tools; everything else is above.
 
 CARAS = {
-    "lale": dict(base="hombre", craneo=.87, armX=R.ARM_X, skin=0xcd9a80, eyes=0x2a1a12, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=31, pupilDeg=13, eyeWhite=(.80, .77, .74),
+    "lale": dict(base="hombre", craneo=.87, armX=R.ARM_X, skin=0xcd9a80, eyes=0x2a1a12, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=27, pupilDeg=11, eyeWhite=(.80, .77, .74), nostril=.45,
                  smile=.35, neckSlim=.24, teeth=(.0092, .0100), teethLow=.0038, openW=.035, teethW=.034, mouthR=.085, bagW=.036, smileCurve=.0100, lipW=.048, lipUp=.0040, lipLo=.0098, lipColor=0xa8625a, lipAlpha=.58, teethColor=0xf0ebe2, lowerFace=.0085,
-                 browColor=0x17120f, browArch=.95, browPeak=1.35, browY=.0170, browThick=.0056, browIn=.0165, browOut=.0600, browTail=.0050, browSlope=.0040, browNoise=.25, browHairs=.20, browFade=.009, browSoft=.0014, browAlpha=.97, lashW=.0025, creaseA=.5,
-                 fold=.34, foldOut=.006, crow=.12, blush=.10, shadows=[("eye", -.013, .009, .007, .006, .26), ("nose_tip", .015, .012, .005, .014, .24), ("mouth", 0, -.026, .016, .0045, .30), ("cheek", .012, -.028, .013, .018, 0)], blushColor=0xa85a48, rosy=.05,
+                 browColor=0x17120f, browArch=.95, browPeak=1.35, browY=.0193, browThick=.0056, browIn=.0145, browOut=.0630, browTail=.0050, browSlope=.0040, browNoise=.25, browHairs=.20, browFade=.009, browSoft=.0014, browAlpha=.97, lashW=.0025, creaseA=.5,
+                 fold=.34, foldOut=.006, crow=.12, blush=.10, shadows=[("eye", -.013, .009, .007, .006, .26), ("nose_tip", .0115, .012, .0045, .014, .12), ("mouth", 0, -.026, .016, .0045, .30), ("cheek", .012, -.028, .013, .018, 0)], blushColor=0xa85a48, rosy=.05,
                  face=[("scale", "jaw", (.05, .08, .05), (.89, 1, 1), (-.062, 0, 0)), ("scale", "eye", (.016, .02, .012), (1.07, 1, 1)), ("move", "nose_tip", (.014, .016, .012), (0, 0, .0022)), ("move", "jaw", (.016, .05, .030), (-.0035, 0, 0), (.012, 0, .010)),
                        ("scale", "chin", (.026, .03, .018), (.80, 1, 1)), ("move", "chin", (.014, .02, .012), (0, -.0028, -.0030)),
                        ("move", "cheek", (.015, .03, .013), (.0020, -.0030, .0030), (.006, .004, 0)),
                        ("scale", "nose_tip", (.012, .013, .010), (.94, 1, 1), (0, .004, 0)),
                        ("move", "corner", (.016, .016, .012), (.0030, .0010, .0040)), ("scale", "mouth", (.060, .035, .020), (1.14, 1, 1)), ("scale", "ala", (.010, .014, .010), (.88, 1, 1)),
-                       ("move", "eye", (.012, .02, .0042), (0, -.0010, .0064), (0, -.01, -.0108)), ("move", "eye", (.012, .02, .0038), (0, -.0009, -.0038), (0, -.008, .0085))]),
-    "josedrilo": dict(base="hombre", craneo=.92, armX=R.ARM_X, skin=0xb88668, eyes=0x33221a, eyeTex=True, eyeScale=.96, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=31, pupilDeg=13, eyeWhite=(.78, .74, .70),
+                       ("move", "eye", (.012, .02, .0042), (0, -.0010, .0064), (0, -.01, -.0108)), ("move", "eye", (.012, .02, .0038), (0, -.0009, -.0019), (0, -.008, .0085))]),
+    "josedrilo": dict(base="hombre", craneo=.92, armX=R.ARM_X, skin=0xb88668, eyes=0x33221a, eyeTex=True, eyeScale=.96, eyeBack=.0010, lidsOver=True, gazeUp=1.0, irisDeg=28, pupilDeg=12, eyeWhite=(.78, .74, .70), nostril=.45, nostrilZ=1.6078,
                       neckSlim=.20, smile=.4, lipCurve=.0030, lipW=.035, lipUp=.0046, lipLo=.0080, lipColor=0x8e5444, lipAlpha=.60, mouthLine=.80, lowerFace=.0140,
-                      browColor=0x1c120d, browArch=.62, browPeak=1.5, browY=.0122, browThick=.0058, browIn=.0128, browOut=.0620, browTail=.0050, browSlope=.0045, browInner=-.0010, browNoise=.25, browHairs=.22, browFade=.008, browSoft=.0014, browAlpha=.97, lashW=.0027, creaseA=.5,
-                      fold=.16, foldOut=.014, stubble=.10, beardColor=0x3a2a22, blush=.04, shadows=[("eye", -.013, .009, .007, .006, .34), ("nose_tip", .013, .014, .005, .016, .30), ("mouth", 0, -.0175, .015, .0040, .34), ("cheek", .010, -.030, .014, .020, 0)], blushColor=0xa85a48,
+                      browColor=0x1c120d, browArch=.62, browPeak=1.5, browY=.0145, browThick=.0058, browIn=.0128, browOut=.0620, browTail=.0050, browSlope=.0045, browInner=-.0010, browNoise=.25, browHairs=.22, browFade=.008, browSoft=.0014, browAlpha=.97, lashW=.0027, creaseA=.5,
+                      fold=.16, foldOut=.014, stubble=.10, beardColor=0x3a2a22, blush=.04, shadows=[("eye", -.013, .009, .007, .006, .34), ("nose_tip", .0110, .014, .0045, .016, .16), ("mouth", 0, -.0175, .015, .0040, .34), ("cheek", .010, -.030, .014, .020, 0)], blushColor=0xa85a48,
                       face=[("scale", "jaw", (.05, .08, .05), (.82, 1, 1), (-.062, 0, 0)), ("move", "jaw", (.016, .05, .035), (-.0050, 0, 0), (.016, 0, .045)), ("move", "jaw", (.014, .03, .014), (.0020, -.004, -.0020), (-.012, 0, -.006)),
                             ("move", "cheek", (.018, .03, .016), (-.0040, .0015, 0), (0, 0, -.016)), ("move", "cheek", (.014, .03, .012), (.0010, -.0015, .0020), (.012, .004, .008)),
                             ("scale", "chin", (.030, .03, .022), (.76, 1, 1)), ("move", "jaw", (.022, .045, .022), (-.0060, 0, 0), (-.014, -.02, -.004)), ("move", "chin", (.018, .02, .014), (0, -.0050, -.0020)), ("move", "bridge", (.008, .02, .018), (0, -.0026, 0), (0, 0, -.010)),
@@ -320,30 +320,66 @@ OJO = (.0347, -.118, 1.650)
 # The last touch over the sculpted face, in metres: `largo` lowers what is under the eyes (from, to, how much); the rest are
 # smooth pushes (centre, radii, move) with their mirror on the other side. The eye and its lids never move.
 RETOQUES = {
-    "lale": dict(largo=(1.643, 1.612, .0045), empujes=[
+    "lale": dict(largo=(1.643, 1.612, .0045), ojos=1.15, dorso=(1.652, 1.6195), contorno=((1.520, 1), (1.538, 1.02), (1.553, .93), (1.566, .945), (1.580, .965), (1.600, .985), (1.620, 1)),
+                 nariz=((1.594, 1), (1.602, 1.10), (1.609, 1.16), (1.616, 1.02), (1.624, .80), (1.636, .70), (1.648, .82), (1.660, 1)), empujes=[
         ((0, -.148, 1.574), (.036, .040, .018), (0, .0048, 0)), ((0, -.158, 1.616), (.018, .030, .012), (0, .0020, 0)),       # lips and nose, back to the sheet's profile
         ((.068, -.055, 1.626), (.024, .050, .018), (.0040, 0, 0)),                                                         # cheekbones
-        ((.060, -.025, 1.581), (.024, .045, .020), (.0050, 0, 0)),                                                         # the jaw's angle
-        ((.031, -.128, 1.584), (.011, .030, .011), (.0010, 0, .0030)),                                                      # the smile's ends, up
+        ((.060, -.020, 1.585), (.024, .040, .018), (.0045, 0, 0)),                                                         # the jaw's angle
+        ((.031, -.128, 1.584), (.014, .030, .012), (.0036, 0, .0022)),                                                      # the smile's ends, up
         ((.078, -.030, 1.692), (.030, .070, .024), (-.0060, 0, 0))]),                                                      # temples
-    "josedrilo": dict(largo=None, empujes=[
+    "josedrilo": dict(largo=None, ojos=1, dorso=(1.652, 1.6185), contorno=((1.520, 1), (1.538, 1.02), (1.553, .935), (1.566, .955), (1.580, .975), (1.600, .99), (1.620, 1)),
+                      nariz=((1.594, 1), (1.602, 1.06), (1.609, 1.12), (1.616, 1.00), (1.624, .80), (1.636, .70), (1.648, .82), (1.660, 1)), empujes=[
+        ((.068, -.045, 1.628), (.028, .055, .024), (.0085, 0, 0)), ((.078, -.030, 1.692), (.030, .070, .024), (-.0025, 0, 0)),      # cheekbones as wide as the forehead
         ((0, -.148, 1.574), (.036, .040, .018), (0, .0026, 0)), ((0, -.158, 1.614), (.018, .030, .012), (0, .0020, 0)),
         ((.028, -.135, 1.579), (.020, .030, .014), (.0066, .0010, .0010)),                                                         # a wider mouth
         ((.058, -.070, 1.578), (.024, .050, .022), (.0040, 0, 0))]),                                                       # and the face beside it
 }
 
 
-def retocar(c, T):
+NARIZ = [((.021, -.128, 1.632), (.007, .012, .013), (0, -.0022, 0)),                                                         # no hollow beside the bridge
+         ((.011, -.150, 1.609), (.007, .012, .006), (0, 0, -.0016)), ((0, -.156, 1.607), (.0055, .012, .006), (0, 0, -.0011))]      # wings a little down, and the tip with them
+
+
+def curva(z, puntos, r):
+    """The table `puntos` (height, factor) read at z, its corners rounded over r metres."""
+    return sum(np.interp(z + t * r, *zip(*puntos)) for t in (-1, -.5, 0, .5, 1)) / 5
+
+
+def retocar(c, T, ojo_entero=False):
+    """`c` with the touches in T; an eye (`ojo_entero`) only stretches sideways, like the lids round it."""
     d = np.zeros_like(c)
     if T["largo"]:
         z0, z1, k = T["largo"]
         d[:, 2] -= k * ss(z0, z1, c[:, 2]) * ss(1.500, 1.535, c[:, 2]) * ss(.02, -.05, c[:, 1])
-    for p, r, m in T["empujes"]:
+    k = curva(c[:, 2], T["nariz"], .003) - 1                      # the nose: a thin bridge that opens into the tip and the wings
+    d[:, 0] += c[:, 0] * k * ss(.030, .012, np.abs(c[:, 0])) * ss(-.118, -.130, c[:, 1])
+    k = curva(c[:, 2], T["contorno"], .010) - 1                   # the face's outline: down to the lower lip, and steeper to the chin
+    d[:, 0] += c[:, 0] * k * ss(.026, .046, np.abs(c[:, 0])) * ss(.010, -.030, c[:, 1])
+    for p, r, m in T["empujes"] + NARIZ:
         for s in (1, -1):
             w = np.exp(-(((c - (s * p[0], *p[1:])) / r) ** 2).sum(1))
             d += w[:, None] * (s * m[0], *m[1:]) * (.5 if p[0] == 0 else 1)
     ojo = np.stack([np.where(c[:, 0] < 0, -OJO[0], OJO[0]), *(np.full(len(c), v) for v in OJO[1:])], 1)
-    return c + d * ss(.7, 2.4, (((c - ojo) / (.020, .030, .0120)) ** 2).sum(1))[:, None]
+    q = (((c - ojo) / (.020, .030, .0120)) ** 2).sum(1)
+    d *= 0 if ojo_entero else ss(.7, 2.4, q)[:, None]
+    d[:, 0] += (c - ojo)[:, 0] * (T["ojos"] - 1) * (1 if ojo_entero else ss(5.0, 1.2, q) * ss(.001, .012, np.abs(c[:, 0])))
+    return c + d
+
+
+def dorso_recto(c, z0, z1):
+    """`c` with the nose's ridge straight from its root (z0) to its tip (z1), and the tip turned up a little."""
+    z = np.arange(1.590, 1.670, .0005)
+    eje = c[(np.abs(c[:, 0]) < .0025) & (c[:, 1] < -.125)]
+    y = np.array([eje[np.abs(eje[:, 2] - t) < .0025, 1].min(initial=np.inf) for t in z])
+    y = np.interp(z, z[np.isfinite(y)], y[np.isfinite(y)])
+    en = lambda t: float(np.interp(t, z, y))
+    punta = en(z1) - .0010
+    meta = np.interp(z, (z1 - .020, z1 - .013, z1 - .006, z1, z0), (en(z1 - .020), punta + .0085, punta + .0018, punta, en(z0)))
+    meta[(z < z1 - .020) | (z > z0)] = y[(z < z1 - .020) | (z > z0)]
+    meta = np.convolve(np.pad(meta - y, 5, mode="edge"), np.ones(11) / 11, mode="valid")
+    c = c.copy()
+    c[:, 1] += np.interp(c[:, 2], z, meta, 0, 0) * ss(.017, .003, np.abs(c[:, 0])) * ss(-.125, -.135, c[:, 1])
+    return c
 
 
 def quitar(o, fuera):
@@ -460,6 +496,9 @@ def persona(pid, con_ropa=True):
     body.data.materials[0].use_backface_culling = True             # drawn on both sides, its folds show as dark dots
     for o in [body] + teeth:                                       # (painted before)
         R.put(o, retocar(R.coords(o), RETOQUES[pid]))
+    R.put(body, dorso_recto(R.coords(body), *RETOQUES[pid]["dorso"]))
+    for o in eyes:
+        R.put(o, retocar(R.coords(o), RETOQUES[pid], True))
     R.Skull.skin = R.bvh_of([body])[0]
     pelo = PELO[pid]()
     for o in pelo:

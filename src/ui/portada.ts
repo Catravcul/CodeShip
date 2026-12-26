@@ -2,6 +2,7 @@ import { ELEMENTOS, type Elemento } from "@modules/levels/data/elementos";
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import { MARCA, barraHtml, cabeceraHtml, conectarMarco } from "./marco";
 import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
+import { pictureHtml, traerLasDemas } from "./imagenes-menu";
 import "./portada.css";
 
 /** Where the main cover leads (Berón 2026-12-26: «una portada principal que lleve a los catálogos, simulaciones, historia y guerras»). */
@@ -31,25 +32,30 @@ export class Portada {
   readonly el: HTMLElement;
   private elemento: Elemento["id"] = "tierra";
 
-  private readonly cerrarAjustes: () => void;
+  private cerrarAjustes: (() => void) | undefined;
 
   constructor(
     root: HTMLElement,
     private readonly ir: (d: DestinoPortada | "portada", elemento?: Elemento["id"]) => void,
   ) {
-    const arte = `${import.meta.env.BASE_URL}portada/`;
     this.el = document.createElement("div");
     this.el.className = "pg-pagina portada hidden";
     this.el.setAttribute("role", "dialog");
     this.el.setAttribute("aria-label", `${MARCA} · El Mundo`);
+    root.appendChild(this.el);
+    this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
+  }
+
+  /** Its contents, on its first opening: the other pages, the catalogues and a game that starts at once do not load its pictures. */
+  private montar(): void {
     const modo = (m: (typeof MODOS)[number]) => {
-      const dentro = `<img src="${arte}modo-${m.id}.webp" alt="" width="368" height="216" /><i aria-hidden="true">${m.glifo}</i><span><b>${m.nombre}</b><small>${m.desc}</small></span><em aria-hidden="true">${GLIFO.siguiente}</em>`;
+      const dentro = `${pictureHtml(`modo-${m.id}`, 'alt="" width="368" height="216"')}<i aria-hidden="true">${m.glifo}</i><span><b>${m.nombre}</b><small>${m.desc}</small></span><em aria-hidden="true">${GLIFO.siguiente}</em>`;
       return m.id === "catalogos" ? `<a class="pt-entrada" href="?morfologia" data-catalogo>${dentro}</a>` : `<button class="pt-entrada" data-ir="${m.id}">${dentro}</button>`;
     };
     this.el.innerHTML = `${cabeceraHtml("portada")}
       <main class="pt-portada">
         <section class="pt-heroe">
-          <picture><source media="(max-width: 899px)" srcset="${arte}mundo-movil.webp" /><img class="pt-arte" src="${arte}mundo.webp" alt="Doménica, Kushal y Nevaeh ante los santuarios, con un dragón de cada elemento" width="1672" height="590" /></picture>
+          ${pictureHtml("mundo", 'class="pt-arte" alt="Doménica, Kushal y Nevaeh ante los santuarios, con un dragón de cada elemento" width="1672" height="590" fetchpriority="high"', "mundo-movil")}
           <div class="pt-titulo">
             <p class="pt-ceja">Tierra · Agua · Aire · Fuego · Núcleo · Espacio · Sol</p>
             <h1>Un mundo <br />por descubrir</h1>
@@ -64,9 +70,7 @@ export class Portada {
           <p class="pt-sitios" role="status"></p>
         </section>
       </main>${barraHtml("portada")}`;
-    root.appendChild(this.el);
     this.cerrarAjustes = conectarMarco(this.el, (p) => this.ir(p));
-    this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.elegir(this.elemento);
   }
 
@@ -75,12 +79,14 @@ export class Portada {
   }
 
   open(): void {
+    if (!this.cerrarAjustes) this.montar();
     this.el.classList.remove("hidden");
     document.body.classList.add("in-start");
+    void traerLasDemas(this.el.querySelector<HTMLImageElement>(".pt-arte")!);
   }
 
   hide(): void {
-    this.cerrarAjustes();
+    this.cerrarAjustes?.();
     this.el.classList.add("hidden");
   }
 

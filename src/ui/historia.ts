@@ -5,6 +5,7 @@ import type { StartChoice, StartSaves } from "./start-screen";
 import { barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
 import { GLIFO } from "./iconos-menu";
 import { PORTADAS } from "./loading-pictures";
+import { pictureHtml } from "./imagenes-menu";
 import "./portada.css";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -135,7 +136,6 @@ export class Historia {
     });
     const libre = this.saves.freeSlot();
     const p = PROTAGONISTAS.find((q) => q.id === this.elegido)!;
-    const arte = `${import.meta.env.BASE_URL}portada/`;
     const personaje = (q: (typeof PROTAGONISTAS)[number]) => {
       const on = q.id === this.elegido;
       return `<button class="hs-personaje${on ? " on" : ""}" data-personaje="${q.id}" aria-pressed="${on}" aria-label="${esc(q.nombre)}, ${esc(q.lema.toLowerCase())}${q.campana ? "" : ` (${SIN_CAMPANA})`}">${q.glifo}<span><b>${esc(q.nombre)}</b><small>${esc(q.lema)}</small></span>${on ? `<i aria-hidden="true">${GLIFO.siguiente}</i>` : ""}</button>`;
@@ -147,8 +147,8 @@ export class Historia {
         : "Las ranuras están llenas: esta partida no se guardará (borra una para guardarla).";
     this.cuerpo.innerHTML = `
       <section class="hs-heroe" aria-label="Elige protagonista">
-        <picture><source media="(max-width: 899px)" srcset="${arte}fondo-historia.webp" /><img class="hs-arte" src="${arte}historia.webp" alt="" width="1672" height="941" /></picture>
-        <img class="hs-retrato" src="${arte}retrato-${p.id}.webp" alt="${esc(p.nombre)}" width="460" height="620" />
+        <div class="hs-fondo">${pictureHtml("historia", 'class="hs-arte" alt="" width="1672" height="941" fetchpriority="high"', "fondo-historia")}</div>
+        ${/* Lazy: hidden in the desktop design, it is not downloaded there. */ pictureHtml(`retrato-${p.id}`, `class="hs-retrato" alt="${esc(p.nombre)}" width="460" height="620" loading="lazy"`)}
         <div class="hs-intro"><h1>Historia</h1><p>Elige a tu protagonista y continúa tu aventura en un mundo lleno de misterios y posibilidades.</p></div>
         <div class="hs-personajes" role="group" aria-label="Protagonistas">${PROTAGONISTAS.map(personaje).join("")}</div>
         <button class="hs-flecha hs-antes" data-paso="-1" aria-label="Protagonista anterior">${GLIFO.anterior}</button><button class="hs-flecha hs-despues" data-paso="1" aria-label="Protagonista siguiente">${GLIFO.siguiente}</button>

@@ -37,7 +37,6 @@ describe("una partida de la guerra amistosa", () => {
     for (const p of [con, sin]) {
       expect(p.construir(p.bandos[0]!, "biblioteca").ok).toBe(true);
       expect(p.puedeConstruir(p.bandos[0]!, "biblioteca")).toEqual({ ok: false, motivo: "existe" });
-      expect(p.puedeMejorar(p.bandos[0]!, "avance")).toEqual({ ok: false, motivo: "edificio" });
       p.avanza(13);
     }
     const obra = (p: Partida) => p.edificios.find((e) => e.tipo === "biblioteca")!.obra;
@@ -45,19 +44,28 @@ describe("una partida de la guerra amistosa", () => {
     expect(obra(sin)).toBeLessThan(1);
     expect(dos().puedeConstruir(dos().bandos[0]!, "escuela")).toEqual({ ok: false, motivo: "grado" });
   });
-  it("sube de grado y de avance, y con ellos se unen los maestros", () => {
+  it("sube de grado y, con el conocimiento reunido, se unen los maestros; nada lo gasta", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rica(p);
-    p.mejorar(b, "grado");
-    expect(p.puedeMejorar(b, "avance").ok).toBe(false);
+    b.recursos.conocimiento = 0;
+    p.mejorar(b);
+    expect(p.puedeMejorar(b)).toEqual({ ok: false, motivo: "ocupado" });
     p.construir(b, "biblioteca");
     p.avanza(30);
     expect(b.grado).toBe(2);
-    p.construir(b, "escuela");
-    p.mejorar(b, "avance");
+    expect(p.puedeConstruir(b, "escuela")).toEqual({ ok: false, motivo: "conocimiento" });
+    b.recursos.conocimiento = edificio("escuela")!.conocimiento! - 0.01;
+    p.sucesos = [];
+    p.avanza(1);
+    expect(p.sucesos.filter((s) => s.tipo === "desbloquea" && s.bando === 0)).toHaveLength(1);
+    const antes = b.recursos.conocimiento;
+    expect(p.construir(b, "escuela").ok).toBe(true);
+    expect(b.recursos.conocimiento).toBe(antes);
     p.avanza(30);
+    b.recursos.conocimiento = 400;
     expect(p.reclutar(b, 2, "medico")).toEqual({ ok: true });
+    expect(b.recursos.conocimiento).toBe(400);
     p.avanza(13);
     expect(suya(p).some((u) => u.nivel === 2 && u.profesion === "medico")).toBe(true);
   });

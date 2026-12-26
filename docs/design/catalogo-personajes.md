@@ -600,7 +600,14 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   una (`detalles`): 226.000 triángulos Lale (antes 368.000) y 266.000 Josedrilo.
 - **Cara:** la ficha de `CARAS` más unos empujes suaves al final (`RETOQUES`, `retocar`), medidos en la lámina de frente y de
   perfil. Lale: 4,5 mm más de cara bajo los ojos, pómulos más anchos que la frente, ángulo de la mandíbula más ancho y
-  labios más atrás. Josedrilo: boca y mejillas más anchas. El ojo y sus párpados no se mueven.
+  labios más atrás. Josedrilo: boca más ancha y pómulos a la par de la frente (155 mm los dos). Los empujes no tocan el ojo ni
+  sus párpados; `ojos` los alarga juntos, solo a lo ancho (Lale, 1,15).
+- **Nariz** (`nariz`, factor de ancho según la altura): puente al 70 %, que se abre hacia la punta y las aletas (1,12 a 1,16),
+  sin hueco hundido a los lados. Las fosas van pintadas oscuras (`nostril`, a la altura `nostrilZ`).
+  De perfil es recta: `dorso_recto` lleva la línea del centro a una recta de la raíz a la punta, y la punta sube un poco. Sin
+  eso el cuerpo base da una nariz aguileña.
+- **Contorno de la cara** (`contorno`, factor de ancho según la altura, solo en los lados): baja en diagonal de los pómulos a
+  la base del labio inferior y se inclina más hasta la barbilla cuadrada.
 - **Lección (Berón prefirió la vuelta 22 a la 45):** ajustar la cara de forma automática a los puntos de los dos retratos
   acertaba en esa postura, pero de frente dejaba una cara ancha, sin párpados y con demasiada sonrisa. Va mejor partir del
   modelo que gusta y dar pocos empujes medidos; y mirar siempre de frente, de tres cuartos y de perfil.

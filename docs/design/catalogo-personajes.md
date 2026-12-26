@@ -56,10 +56,10 @@ animaciones). Las entradas de estos personajes en `persona_realista.py` quedan s
 | Personaje | .blend de Berón (Documents/Codex/2026-12-22) | glb | Nota |
 |---|---|---|---|
 | Yulito (id `julian`) | pue/outputs/Julito_ondas_refinadas.blend | 14 MB | lo exportó Berón |
-| Josedrilo | (ya no) | 7,5 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Josedrilo | (ya no) | 8,0 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 | Gohageneis | ten/outputs/Gohageneis_frente_ojos.blend | 39 MB | un millón de triángulos, casi todo pelo: pesado para el móvil |
 | Goluis | (ya no) | | 2026-12-23: Berón prefiere el diseño anterior a sus cambios; vuelve a salir de `persona_realista.py` (glb del commit b3625a96) |
-| Lale | (ya no) | 6,4 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
+| Lale | (ya no) | 6,6 MB | 2026-12-26: rehecho desde su lámina a petición de Berón, con `personas_lamina.py` (abajo); el glb anterior está en git |
 
 **Al exportar un .blend de Berón hay que hornear las shape keys** (2026-12-23). En Lale van encadenadas (cada una
 relativa a la anterior) y glTF solo sabe de claves relativas a la base: exportadas tal cual, la cara sale rota. Se
@@ -574,7 +574,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
 Hechos por código desde las dos láminas de Berón (no están en el repo), en unas 45 vueltas de comparación vista por vista. La
-ropa y el pelo salen de `tools/blender/personas_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
+ropa sale de `tools/blender/personas_lamina.py` y el pelo de `tools/blender/pelo_lamina.py`, con las herramientas de `tools/blender/ropa_lamina.py`; la cara
 y las manos, del cuerpo base con los campos de escultura de `persona_realista.py` (fichas en `CARAS`).
 
     python3 tools/blender/personas_lamina.py <human_base_meshes_bundle.blend> lale salida.glb    # con pip install bpy
@@ -584,7 +584,7 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   camiseta negra, pantalón marrón, botines de lona de suela clara; pelo castaño a la nuca, peinado hacia atrás.
 - **Lale lleva:** chaqueta negra y crema de cuello alto, con cremallera y ribetes; tirantes de mochila, bolsa de tela al
   hombro izquierdo, pantalón cargo negro y zapatillas altas en blanco y negro; pelo negro corto y revuelto, sonrisa abierta.
-- **Sin marcas:** donde la lámina lleva un rótulo ajeno, la chaqueta dice CODE SHIP con un emblema propio, y las zapatillas
+- **Sin marcas:** donde la lámina lleva un rótulo ajeno, la chaqueta dice CAST LOVE, el nombre del juego, con un emblema propio, y las zapatillas
   llevan una banda recta lisa.
 - **Supuesto:** la lámina de Lale enseña los tirantes de frente, pero de espaldas no hay mochila; van solo los tirantes.
 - **Prendas de una pieza:** tubos fundidos con un remallado, con los pliegues en la forma y también en el color de vértice.
@@ -611,11 +611,19 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   `mouthLine` y `mouthTick` (boca cerrada), `raiz` (la piel toma el color del pelo entre las raíces), `nostril`.
 - **Cintura:** el pantalón baja recto de la cinturilla a la cadera (`waistR`, `waistD`), y los bajos de chaqueta y
   camiseta van medio centímetro por fuera.
-- **Pelo:** mechones largos, finos y planos que nacen arriba y comparten la onda. Los cortos y gruesos parecen escamas, y
-  los que caen entre los 95 y los 114 grados tapan la oreja.
+- **Pelo** (`pelo_lamina.py`, segunda versión): penachos de dos a cuatro mechones finos que nacen juntos, se cierran y se abren en
+  la punta (`Mata.tuft`). Las líneas de cada penacho salen de mezclar dos guías (la de la raya y la de la sien), así los
+  vecinos fluyen juntos. Unos 80.000 triángulos por cabeza, como antes.
+- **Lección:** lo que hacía parecer cuerdas a los mechones era la luz de cada uno: ahora sus normales miran hacia fuera de la
+  cabeza, y los bordes oscuros van pintados en la imagen del mechón, como la tinta de la lámina.
+- **Lección:** junto a la oreja (95 a 130 grados) el cráneo va un paso más adentro; `tras_oreja` saca el mechón lo mismo.
+- **Piel por una sola cara:** dibujada por las dos, los bordes de sus pliegues salían como puntos oscuros bajo los ojos. El juego
+  respeta ahora el `doubleSided` de cada material del glb. En Chromium sin GPU aún sale algún píxel suelto: es su suavizado por
+  programa (sin `antialias` no hay ninguno, y la malla de la cara no tiene bordes abiertos).
 - **Lección:** toda pieza pequeña de la manga (`puno`, `broche`…) toma los pesos de la chaqueta entera; con los del tronco
   se queda flotando al mover el brazo.
 - **Lo que no se puede igualar a la lámina, y por qué:** el contorno de tinta y el sombreado plano (el juego ilumina a todos
   con materiales realistas); las manos en los bolsillos y el cuerpo apoyado en una pierna (la postura la ponen las animaciones
   comunes); la cinturilla y la caña del calzado, que tapan la camiseta y el pantalón; y los rótulos de marca, sustituidos.
-- **Lo que queda algo distinto por peso en el móvil:** el dibujo del pelo, hilo a hilo, es más fino que los mechones.
+- **Lo que queda algo distinto por peso en el móvil:** el pelo de la lámina va hilo a hilo; igualarlo pediría varias veces más
+  triángulos en una sola cabeza, que ya gasta un tercio de la figura. En la nuca de Josedrilo las ondas son más suaves que en el dibujo.

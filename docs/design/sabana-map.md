@@ -113,6 +113,36 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
   raíces, las rocas y el lago (no se vadea). Los tres troncos (`TRONCOS_SAB006`) siguen siendo pared.
   `edificios.test.ts` lo anda a pasos de 15 cm desde la puerta del suelo y llega a todas las terrazas y puertas.
 
+### La Matriz, las Residencias y la Convivencia (octava tanda)
+
+Berón (2026-12-26) dio por buena la propuesta de llevar a su sitio de este mapa los tres edificios que ya estaban hechos
+en la sabana de Lengai; aquella, con su dragón, se conserva tal cual mientras tanto.
+
+- **No se rehace nada**: son el mismo modelo y el mismo plano de pisar, movidos (`EDIFICIOS_TRAIDOS` en
+  `domain/edificios.ts`, función `traer`). La prueba compara punto por punto que aquí se pisa lo mismo que en Lengai.
+- **Dónde**: la Matriz Fundacional (SAB-003) en B2, sobre la gran meseta (−2500, −2450), el sitio de la lámina 11; el
+  de la lámina 06 (E5) sigue marcado con su banderola clara, sin decidir. Las Residencias (SAB-004) en B4 (−2500, −250)
+  y el Centro de Convivencia (SAB-005) en F7 (1500, 2500). Los tres con la entrada al sur.
+- **El claro de la Matriz es el más ancho** (200 m de radio llano, antes 120): sus tres árboles abarcan 260 m y lo que
+  su modelo tiene en el suelo (raíces, manantial y lago) llega a 185 m. Por eso hubo que volver a hornear el relieve.
+  La meseta es llana ahí (±3 m), así que apenas cambia. El lugar «La gran meseta» del Mapa, que caía dentro del claro,
+  pasa a 320 m al sur de la Matriz: desde ahí se la ve entera.
+- **Puertas**: la del suelo (el aro naranja) está donde el Mapa de Lengai deja a Doménica ante cada uno, y abre el salón
+  central de la Matriz, el comedor comunitario de las Residencias y el teatro de la Convivencia (qué sala abre es
+  nuestro; las láminas no dibujan puerta en el suelo). Arriba, las mismas puertas que en Lengai (`PUERTAS_SALAS`): cada
+  cápsula de vivienda, el suelo de cada sala de cristal, un punto junto al borde de una cubierta. Las 32 salas están en
+  «Interiores» del Mapa.
+- **Mirador**: el Mapa deja a 192 m de la Matriz y mirando más arriba (mide 180 m); ante las Residencias, frente a la
+  mitad de su fila de tres árboles, que queda al oeste de su origen.
+- **De lejos** se ve su bulto (`sabana-hitos.ts`): el de la Matriz, con su árbol central de 185 m, asoma sobre la
+  meseta desde media sabana.
+- **Nunca dos exteriores a la vez** (`exteriorCerca`): SAB-002 y la Matriz están a 2 km, así que hay una franja donde
+  las dos quedan a menos de 1 500 m. Solo se trae y se dibuja el del edificio más cercano; del otro se ve su bulto. Al
+  cruzar la mitad del camino cambia (con 40 m de holgura para que no parpadee). Vale para todos los edificios.
+- **Peso**: los tres visten las texturas del centro de entrenamiento, así que el primero que se trae descarga además
+  ese modelo (9 MB, más 14 MB de su detalle, que aquí no se dibuja). La Matriz son 17 + 18 MB; las Residencias, 9 + 8;
+  la Convivencia, 7 + 5. Queda apuntado en SM6b: traer solo las texturas.
+
 ## Rocas, orillas mojadas y sombras de nube (tercera tanda)
 
 - **Rocas que se pisan.** Un bloque bajo se sube de un paso (hasta 45 cm, como cualquier escalón), uno alto la detiene
@@ -299,6 +329,9 @@ La tormenta de polvo del borde (`protecciones.ts`, `sab-map`): un cuadrado de es
 7. **2026-12-25, séptima**: árboles con detalle a unos pasos, la apertura en la mitad de tiempo (las normales del
    suelo, en la gráfica; carrizos y orillas, después de abrir), las madrigueras y la cueva de la leoparda, y las
    familias tímidas ya no huyen al llegar por el Mapa.
+
+8. **2026-12-26, octava**: la Matriz Fundacional, las Residencias y el Centro de Convivencia en su sitio (B2, B4 y
+   F7), con su puerta, sus 32 salas en el Mapa y su bulto de lejos; el claro de la Matriz, ensanchado a 200 m.
 
 Lo que queda está en [pendientes.md](../pendientes.md) (sección SM).
 

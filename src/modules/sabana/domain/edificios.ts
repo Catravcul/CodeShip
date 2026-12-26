@@ -2,7 +2,11 @@ import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
+import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
+import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
+import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
+import { PUERTAS_SALAS } from "@modules/lengai/domain/salas-interiores";
 import { emplazamiento, type Emplazamiento } from "../data/sab-map";
 
 /**
@@ -14,7 +18,8 @@ import { emplazamiento, type Emplazamiento } from "../data/sab-map";
  * escuela con su subida por detrás del tronco central, por el que se anda (sus rampas y terrazas), girado y puesto en su
  * sector. Aquí, dónde quedan sus puertas en el mapa. El segundo, SAB-006
  * (el Centro de Alimentación), en G3: con su plano (terrazas, pasarelas, el caracol bajo el salón y sus escaleras) y una
- * puerta por sala en su terraza, además de la del suelo. Puro.
+ * puerta por sala en su terraza, además de la del suelo. Y los tres de la sabana de Lengai (la Matriz Fundacional, las
+ * Residencias y la Convivencia), traídos tal cual a su sector: abajo, «Los tres de Lengai». Puro.
  */
 export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
 
@@ -48,6 +53,8 @@ export interface PuertaSabana {
   readonly r: number;
   /** The building's own way in from the ground (the others are each room's, up on its deck). */
   readonly principal: boolean;
+  /** Its light stands where the catalogue has her stand at it (a free spot of its floor), not moved out to its ring. */
+  readonly luzEnSuPunto?: true;
 }
 
 const SALA = (id: string): string => `sab-002:${id}`;
@@ -152,16 +159,120 @@ export function pisoSab006(x: number, z: number, y: number): number | "pared" | 
   return PLANO_SAB006.piso(x, z, y);
 }
 
+// ── Los tres de Lengai: la Matriz Fundacional (SAB-003, B2), las Residencias (SAB-004, B4) y la Convivencia (SAB-005, F7) ──
+
+/**
+ * A door of a building in its own space, as the catalogue keeps them (adapters/three/catalogo-edificios.ts: metres, +y
+ * up, x east, z south, the origin at its middle): where she stands at it and what she looks at. Without `sala`, its own
+ * way in from the ground.
+ */
+export interface PuertaModelo {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly mira: { readonly x: number; readonly z: number };
+  readonly sala?: string;
+}
+
+/** A tree-building of Lengai's savanna brought to its site here: the same model and plan, moved. */
+export interface EdificioTraido {
+  readonly sitio: Emplazamiento;
+  /** Its decks, stairs, bridges and what is solid on its ground, at its site here. */
+  readonly plano: EdificioArbol;
+  readonly puertas: readonly PuertaSabana[];
+  /** The same doors in the building's own space, in the same order (the catalogue's). */
+  readonly modelo: readonly PuertaModelo[];
+}
+
+/**
+ * Brings one of Lengai's buildings (Berón 2026-12-26, to the coordinator's «Matriz, Residencias y Convivencia: llevarlas a
+ * su sitio en la sabana nueva, como el edificio de estudio y el SAB-006»: «las demás recomendaciones me parecen bien»).
+ * Nothing of it is remade: its plan is the one its Blender script wrote, set at its sector with its way in to the south,
+ * and its rooms' doors are the ones Lengai has on its decks (lengai/domain/salas-interiores.ts PUERTAS_SALAS: each
+ * home's pod, each glass room's floor, a spot by the rim of a deck), moved with it. Its own door, on the ground where
+ * Lengai's Mapa leaves her before it (`entrada`, in its plan), opens `abre`.
+ */
+function traer(id: string, de: EdificioArbol, prefijo: string, entrada: { readonly bx: number; readonly by: number }, abre: string): EdificioTraido {
+  const sitio = emplazamiento(id)!;
+  const plano = new EdificioArbol(de.plano, { en: { x: sitio.x, z: sitio.z, yaw: sitio.mira }, llano: de.sitio.llano, patio: de.sitio.patio });
+  const arriba = PUERTAS_SALAS.filter((p) => p.sala.startsWith(`${prefijo}:`)).map((p) => ({ p, c: de.aPlano(p.cx, p.cz), q: de.aPlano(p.x, p.z) }));
+  return {
+    sitio,
+    plano,
+    puertas: [
+      { edificio: id, sala: abre, ...plano.aEscena(entrada.bx, entrada.by), y: 0, r: 4, principal: true },
+      ...arriba.map(({ p, c }) => ({ edificio: id, sala: p.sala, ...plano.aEscena(c.bx, c.by), y: p.y, r: p.r, principal: false, luzEnSuPunto: true as const })),
+    ],
+    modelo: [
+      { x: entrada.bx, y: 0, z: -entrada.by, mira: { x: 0, z: 0 } },
+      // (standing in a pod's very middle she looks out from the building's)
+      ...arriba.map(({ p, c, q }) => ({ x: q.bx, y: p.y, z: -q.by, mira: Math.hypot(c.bx - q.bx, c.by - q.by) < 0.05 ? { x: 0, z: 0 } : { x: c.bx, z: -c.by }, sala: p.sala })),
+    ],
+  };
+}
+
+/**
+ * The three, each with the room its ground door opens: the Matriz's central hall, where the sanctuary meets; the
+ * Residencias' community dining hall, on its lowest deck; the Convivencia's theatre, its covered amphitheatre.
+ * (Ours: which room; the plates draw no door on the ground.)
+ */
+export const EDIFICIOS_TRAIDOS: readonly EdificioTraido[] = [
+  traer("SAB-003", EDIFICIO_MATRIZ, "matriz", { bx: 36, by: -23 }, "matriz:A-n4"),
+  traer("SAB-004", EDIFICIO_RESIDENCIAS, "residencias", { bx: -4, by: -20 }, "residencias:comedor"),
+  traer("SAB-005", EDIFICIO_CONVIVENCIA, "convivencia", { bx: -7, by: -36 }, "convivencia:S04-R05"),
+];
+/** A brought building's doors in its own space (the catalogue's). */
+export const puertasModelo = (id: string): readonly PuertaModelo[] => EDIFICIOS_TRAIDOS.find((t) => t.sitio.id === id)?.modelo ?? [];
+
+/**
+ * From where each is seen whole (plan metres from its origin: east, south; and how far up she looks): the Matriz, 180 m
+ * tall, from the edge of its clearing and looking higher; the Residencias, whose three trees stand in a row west of
+ * its origin, from before their middle.
+ */
+const MIRADORES: Readonly<Record<string, { readonly este: number; readonly sur: number; readonly hacia: number; readonly pitch?: number }>> = {
+  "SAB-003": { este: 0, sur: 192, hacia: 0, pitch: 0.36 },
+  "SAB-004": { este: -34, sur: 108, hacia: -34 },
+  "SAB-005": { este: 6, sur: 96, hacia: 0 },
+};
+const enSitio = (t: EdificioTraido): EdificioEnSitio => {
+  const m = MIRADORES[t.sitio.id]!;
+  return {
+    sitio: t.sitio,
+    puertas: t.puertas,
+    piso: (x, z, y) => t.plano.piso(x, z, y),
+    mirador: { x: t.sitio.x + m.este, z: t.sitio.z + m.sur, yaw: Math.atan2(m.este - m.hacia, m.sur), ...(m.pitch === undefined ? {} : { pitch: m.pitch }) },
+  };
+};
+
 /** A tree-building standing in the savanna: its site, its doors, what of it she steps on, and from where it is seen whole. */
 export interface EdificioEnSitio {
   readonly sitio: Emplazamiento;
   readonly puertas: readonly PuertaSabana[];
   /** Its floor under her (over its clearing's ground), «pared», or undefined off it. */
   piso(x: number, z: number, y: number): number | "pared" | undefined;
-  /** Where the Mapa leaves her: south of it, far enough to see its trees whole, looking at it (`yaw` as `Paseo.poner`). */
-  readonly mirador: { readonly x: number; readonly z: number; readonly yaw: number };
+  /** Where the Mapa leaves her: south of it, far enough to see its trees whole, looking at it (`yaw` as `Paseo.poner`; `pitch`: how far up, if not the usual). */
+  readonly mirador: { readonly x: number; readonly z: number; readonly yaw: number; readonly pitch?: number };
 }
+/** How much nearer another building must be to take over from the one drawn (walking the line between two, no flicker), m. */
+const HOLGURA_EXTERIOR = 40;
+/**
+ * The one building whose heavy exterior is fetched and drawn from a point: the nearest, within `radio` (the plate's
+ * middle radius); none beyond it. Never two (Berón 2026-12-25: «siendo que los edificios son tan pesados se colocan
+ * separados entre sí»): two sites can both be within that radius (SAB-002 and the Matriz stand 2 km apart), and then
+ * the farther one is seen as its bulk. `ahora`: the one drawn so far, kept until another is clearly nearer.
+ */
+export function exteriorCerca(x: number, z: number, radio: number, ahora?: string): string | undefined {
+  let mejor: string | undefined;
+  let dm = radio;
+  for (const e of EDIFICIOS_SABANA) {
+    const d = Math.hypot(x - e.sitio.x, z - e.sitio.z) - (e.sitio.id === ahora ? HOLGURA_EXTERIOR : 0);
+    if (d < dm) [mejor, dm] = [e.sitio.id, d];
+  }
+  return mejor;
+}
+
 export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
   { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: SITIO_SAB002.x + 8, z: SITIO_SAB002.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },
+  ...EDIFICIOS_TRAIDOS.map(enSitio),
 ];

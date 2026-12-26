@@ -24,10 +24,28 @@ describe("las dos formas de un jefe final", () => {
     expect(volviendo.mezcla).toBeLessThan(0.8);
     expect(pasoForma(volviendo, 0.05, true).mezcla - volviendo.mezcla).toBeCloseTo(0.05 / CAMBIO_S);
   });
+  it("quien se libera para volar y no ante una amenaza (calma 0) vuelve a hombre en cuanto deja de hacer falta", () => {
+    let e = correr(EN_PAZ, CAMBIO_S + 0.1, true);
+    expect(pasoForma(EN_PAZ, 0.05, true, 0).mezcla).toBeGreaterThan(0);
+    for (let t = 0; t < CAMBIO_S + 0.1; t += 0.05) e = pasoForma(e, 0.05, false, 0);
+    expect(e.mezcla).toBe(0);
+  });
   it("crece de la talla humana a la liberada", () => {
     const alto = { humana: 1.92, liberada: 3.2 };
     expect(altoEn(EN_PAZ, alto)).toBe(1.92);
     expect(altoEn({ mezcla: 1, calma: 0 }, alto)).toBeCloseTo(3.2);
+  });
+});
+
+describe("los dos jefes finales del Polo", () => {
+  it("son un hombre y una mujer, cada uno con sus espíritus en las dos formas", () => {
+    const polo = jefesDe("polo-dragon");
+    expect(polo.map((j) => j.sexo).sort()).toEqual(["hombre", "mujer"]);
+    for (const j of polo) {
+      expect(j.espiritus.humana.length).toBeGreaterThan(0);
+      expect(j.espiritus.liberada.length).toBeGreaterThan(0);
+      expect(j.alto.liberada).toBeGreaterThan(j.alto.humana);
+    }
   });
 });
 

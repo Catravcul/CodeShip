@@ -51,6 +51,18 @@ export const JEFES: readonly JefeFinal[] = [
     luz: { borde: 0x9fd0ff, dentro: 0x2f6fd8 },
     fuente: "Láminas de Berón (2026-12-26): «Wendigo Spirit Concept Sheet» y «Wendigo: Liberated Form»",
   },
+  {
+    id: "wendigo-mujer",
+    nombre: "La Wendigo",
+    escenario: "polo-dragon",
+    sexo: "mujer",
+    // (her sheet's own figure is not legible: read off its silhouettes against the man's; freed, 3,20 m with her antlers)
+    alto: { humana: 1.8, liberada: 2.75 },
+    espiritus: { humana: ["lobo", "oso-polar", "reno", "cuervo"], liberada: ["lobo", "oso-polar", "reno", "cuervo"] },
+    luz: { borde: 0x9fd0ff, dentro: 0x2f6fd8 },
+    figuras: { humana: "Wendigo mujer", liberada: "Wendigo mujer libre" },
+    fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo; las alturas, estimadas)",
+  },
   // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)
   { ...JEFE_SABANA, id: "sabana-mujer", nombre: "Sabana, la jefa final", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" }, poses: { humana: "serena", liberada: "imponente" } },
   { ...JEFE_SABANA, id: "sabana-hombre", nombre: "Sabana, el jefe final", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" }, poses: { humana: "firme", liberada: "acechante" } },

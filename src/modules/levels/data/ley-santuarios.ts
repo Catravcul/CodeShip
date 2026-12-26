@@ -39,8 +39,7 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
     escenario: "polo-dragon", santuario: 1, guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: [{ id: EMBLEMA_POLO.id, especie: EMBLEMA_POLO.especie, explotada: EXPLOTADA_MORSA }],
-    jefesFinales: jefes("polo-dragon"), especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [FALTA.jefeMujer],
-    nota: "la compañera del Wendigo, por diseñar con Berón (LS1)",
+    jefesFinales: jefes("polo-dragon"), especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [],
   },
   {
     escenario: "nave", santuario: 2, guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),

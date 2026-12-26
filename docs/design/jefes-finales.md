@@ -5,7 +5,7 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 
 | Santuario | Hombre | Mujer |
 |---|---|---|
-| Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | por diseñar |
+| Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,80 m; liberada, 2,75 m, 3,20 m con las astas: estimadas, su lámina no da cifra legible) |
 | Sabana | «Sabana, el jefe final» (1,92 m; 3,20 m) | «Sabana, la jefa final» (1,92 m; 3,20 m) |
 
 Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
@@ -26,6 +26,20 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
 1. Un animal amenaza a Doménica a menos de 90 m de uno de ellos: se libera y, mientras el animal siga cerca, la
    guarda y la dejan. En la Sabana están a unos 120 m del hogar de los leones, fuera de su alcance, para que pase de verdad.
 2. Ella se lo pide con el botón naranja («Liberar», 20 s; «Calmar» lo termina antes).
+
+## En el Polo
+
+- **La Wendigo** está de pie en el centro de la ronda del Wendigo, mirando a donde llega Doménica (`JefesEscena` en `src/polo.ts`).
+  Hoy solo se libera si se lo piden con el botón naranja: la fauna del Polo aún no avisa de una amenaza (pendiente).
+- **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`): de hombre mientras anda, liberado mientras vuela con el grimorio
+  (`formaGuardianPolo`): se libera al despegar y vuelve a hombre en cuanto se posa, sin los 8 s de calma de quien se libera
+  ante una amenaza (`calmaS = 0`). A menos de 120 m el cambio lo hace `JefeFinalVista`, con sus espíritus: su forma liberada es la bestia
+  de siempre (`adapters/three/wendigo.ts`, no una persona), colgada de la vista bajo un grupo que deshace su propio sitio y giro.
+  De lejos, como antes: la bestia al volar, el hombre al andar.
+- **Espíritus** (`tools/blender/espiritus.py`): del Wendigo, oso polar, ballena, pingüino, foca y reno (y la morsa, liberado);
+  de la Wendigo, lobo, oso polar, reno y cuervo (su lámina dibuja lobo, oso, ciervo y cuervo «entre otros»).
+- **Modelos:** el Wendigo, `tools/blender/lamina_wendigo.py` y `wendigo_liberado.py`; la Wendigo, `tools/blender/lamina_wendigo_ella.py`
+  (`… salida.glb` y `… salida.glb libre`; ids `wendigomujer` y `wendigomujerlibre`). Detalle en [catalogo-personajes.md](catalogo-personajes.md).
 
 ## Los modelos de la Sabana
 

@@ -53,13 +53,13 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 1 · hielo (`santuario`) | — | el piteraq | — (el cerdo se guarda para otro santuario) | el Wendigo | — (los de granja se guardan) |
 | 1 · la Sabana (`sabana`) | el dragón | tormenta de polvo | el pangolín (*propuesta nuestra*) | la mujer y el hombre (sin nombre propio aún) | 17 de 17 |
 | 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
-| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo; falta la mujer | 10 de 10 |
+| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | la morsa (*propuesta nuestra*) | el Wendigo y la Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |
 | 3 · reino | el dragón | viento de la membrana | abeja | — | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía | — | sin lista de especies |
 
-- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana.
+- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana y los dos del Polo (el Wendigo y la Wendigo).
 - [ ] LS12. Nombre propio de los dos jefes de la Sabana (sus láminas solo dicen «Sabana»), y llevarlos a las guerras (modelo ligero en `santuarios-guerra.ts`).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.

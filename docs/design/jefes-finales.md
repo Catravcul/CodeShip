@@ -35,8 +35,12 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/<id>.glb
 
 Ids: `sabanamujer`, `sabanahombre`, `sabanamujerlibre`, `sabanahombrelibre` (también en el catálogo de personas). Las láminas no
-están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=3.2" foto.png`.
+están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=3.2&pose=imponente" foto.png`
+(`pose`: la del juego; ella `imponente`, él `acechante`, encorvado: `poseLiberada` en `jefes.ts`).
 
-- **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas.
+- **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas; con la línea quebrada
+  (`quiebro`) y pegadas al músculo parecen madera. Las que se levantan son ramas (`rama`), no astillas.
+- **Melena** (`melena_raices`): los mechones sueltos salen a lo largo de toda la melena; todos a la misma altura hacían un sombrero.
+- **Manos** (`manazas`): crecidas y giradas (`GIRO`) para que enseñen el dorso de frente, como en las láminas.
 - **Tallas a facetas** (`astillada`): la máscara, los cuernos y los pies, lisos, parecían de plástico.
 - **Grietas** (`Brasas`): cintas con luz propia pegadas a la piel; dan mejor lectura de lejos que la pintura.

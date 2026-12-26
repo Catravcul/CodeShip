@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { EspiritusJefe } from "../../src/adapters/three/espiritus";
-import { CubeFigure } from "../../src/adapters/three/interior/figure";
+import { CubeFigure, POSES } from "../../src/adapters/three/interior/figure";
 import { cargarPartes, montarPartes } from "../../src/adapters/three/persona-modelo";
 
 /**
@@ -28,6 +28,11 @@ const cuerpo = new THREE.Group();
 s.add(cuerpo);
 if (q.get("modelo")) {
   const f = new CubeFigure();
+  // `&pose=imponente`: as it stands in the game, not at rest.
+  if (POSES[q.get("pose") ?? ""]) {
+    f.pose(q.get("pose")!);
+    f.update(100);
+  }
   espera.push(
     cargarPartes(q.get("modelo")!).then((p) => {
       const g = montarPartes("jefe", p, (f as unknown as { joints(): Parameters<typeof montarPartes>[2] }).joints());

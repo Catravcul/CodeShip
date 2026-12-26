@@ -359,6 +359,7 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
   laboratorio; distribución ↔ preparación ↔ cámara; almacén ↔ cocina ↔ invernadero; y por niveles, comedor ↔
   distribución, escuela ↔ procesamiento ↔ cocina ↔ conservación ↔ preparación y laboratorio ↔ cámara. Lo que la lámina
   pone ante una de esas puertas (o ante la del sur) se quita.
+  (Desde el 2026-12-26 la salida es solo la del comedor, y los pasos son pasillos abiertos: [README.md](README.md).)
 - **Las sillas también paran** (antes se atravesaban para dejar paso entre las mesas).
 - **Medida final** (`salas-interiores.test.ts`): en las once salas un cuerpo de 2 m va de la salida a todas las puertas
   y cubre del 87 % al 96 % del suelo; lo que queda son rincones entre muebles del muro.

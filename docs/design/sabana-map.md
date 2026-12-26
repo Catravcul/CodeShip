@@ -89,11 +89,13 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
 - Su exterior (tres niveles de detalle, 4 + 5,5 MB) solo se trae al acercarse a menos de 1 500 m (el radio medio de la
   lámina 09); hasta entonces se ve su bulto de tres árboles.
 - Se anda por sus rampas y terrazas con el plano de la escuela, puesto en su sitio (`PLANO_SAB002`).
-- **Puertas** (`PUERTAS_SAB002`): la principal, en el suelo al sur (el aro naranja), y una alrededor de cada sala cerrada,
-  en su terraza. El botón naranja dice «Entrar»; dentro, «Salir» devuelve a donde se entró, o a la puerta principal si
-  se llegó por el Mapa.
-- Cada sala (química, física, biología, biblioteca, observatorio) es una escena aparte (`escena-interior.ts`): dentro no
-  se dibuja nada del exterior y fuera no se dibuja nada de dentro. En el Mapa están en «Interiores».
+- **Una entrada y una salida por edificio** (Berón 2026-12-26: «solo hay una entrada y una salida»): la puerta del suelo,
+  con el aro y la luz naranjas, es la única que ofrece «Entrar». Dentro solo hay un «Salir», donde se entró, que deja en
+  esa misma puerta. En las cubiertas altas ya no hay puertas ni luces.
+- **Por dentro se anda de sala en sala** por pasillos y puertas abiertas, sin botones
+  ([../edificios-arbol/README.md](../edificios-arbol/README.md)). Es una escena aparte (`escena-interior.ts`): dentro no se
+  dibuja nada del exterior, ni fuera nada de dentro; y dentro, solo la sala actual y las contiguas. En el Mapa,
+  «Interiores» deja en cualquiera de las salas.
 - Sale de la tabla común `CATALOGO_EDIFICIOS` (`adapters/three/catalogo-edificios.ts`): un edificio nuevo es una entrada
   allí, marcar `hecho` en `EMPLAZAMIENTOS`, su entrada en `EDIFICIOS_SABANA` (`domain/edificios.ts`: puertas, lo que se
   pisa y el mirador donde deja el Mapa) y su bulto de lejos en `sabana-hitos.ts`. La escena (`sabana.ts`) los recorre
@@ -104,14 +106,13 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
 - En su claro del sector G3 (2050, −1250), mirando al sur, a 2,8 km de SAB-002: nunca hay dos exteriores pesados cerca
   (Berón: «siendo que los edificios son tan pesados se colocan separados entre sí»). Su exterior (5,7 MB el de lejos) se
   trae al acercarse a menos de 1 500 m; antes se ve su bulto: tres manzanos y la manzana roja.
-- **Puertas** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo (el aro naranja), abre el comedor
-  comunitario; y cada una de las once salas tiene la suya en su terraza, alrededor de lo que la guarda (el pabellón del
-  tronco, el tronco en una terraza abierta o la cúpula de su invernadero). También desde el Mapa («Interiores»).
+- **Puerta** (`PUERTAS_SAB006`): la reja del caracol bajo el salón, en el suelo, abre el comedor comunitario; de ahí se
+  anda a las otras diez salas.
 - **Se anda por él** (`PLANO_SAB006`, el plano que escribe `tools/blender/sab006.py` leyendo la malla): el caracol sube
   del suelo a N0 y otro de N0 a N1; de terraza en terraza por las pasarelas y por donde se solapan; de N1 a los
   invernaderos y a la terraza alta por sus escaleras. Los barandales, las mesas y las cúpulas paran, y en el suelo las
   raíces, las rocas y el lago (no se vadea). Los tres troncos (`TRONCOS_SAB006`) siguen siendo pared.
-  `edificios.test.ts` lo anda a pasos de 15 cm desde la puerta del suelo y llega a todas las terrazas y puertas.
+  `edificios.test.ts` lo anda a pasos de 15 cm desde la puerta del suelo y llega a todas las terrazas.
 
 ### La Matriz, las Residencias y la Convivencia (octava tanda)
 
@@ -127,10 +128,9 @@ en la sabana de Lengai; aquella, con su dragón, se conserva tal cual mientras t
   su modelo tiene en el suelo (raíces, manantial y lago) llega a 185 m. Por eso hubo que volver a hornear el relieve.
   La meseta es llana ahí (±3 m), así que apenas cambia. El lugar «La gran meseta» del Mapa, que caía dentro del claro,
   pasa a 320 m al sur de la Matriz: desde ahí se la ve entera.
-- **Puertas**: la del suelo (el aro naranja) está donde el Mapa de Lengai deja a Doménica ante cada uno, y abre el salón
-  central de la Matriz, el comedor comunitario de las Residencias y el teatro de la Convivencia (qué sala abre es
-  nuestro; las láminas no dibujan puerta en el suelo). Arriba, las mismas puertas que en Lengai (`PUERTAS_SALAS`): cada
-  cápsula de vivienda, el suelo de cada sala de cristal, un punto junto al borde de una cubierta. Las 32 salas están en
+- **Puerta**: está donde el Mapa de Lengai deja a Doménica ante cada uno. La Matriz se abre por su salón central; las
+  Residencias y la Convivencia, por el vestíbulo de una galería a la que dan todas sus salas (qué se abre es nuestro: las
+  láminas no dibujan puerta en el suelo, y a cada sala de estos dos le dan una sola). Las 32 salas están también en
   «Interiores» del Mapa.
 - **Mirador**: el Mapa deja a 192 m de la Matriz y mirando más arriba (mide 180 m); ante las Residencias, frente a la
   mitad de su fila de tres árboles, que queda al oeste de su origen.

@@ -2,10 +2,15 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ASIENTOS_MATRIZ, CAMAS_MATRIZ } from "../data/matriz-plano";
-import { EDIFICIO_CONVIVENCIA } from "./convivencia";
+import { INTERIORES } from "./interior-edificio";
 import { EDIFICIO_MATRIZ } from "./matriz";
-import { EDIFICIO_RESIDENCIAS } from "./residencias";
-import { PUERTAS_SALAS, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, camaraEnSala, deSala, dentroDeSala, enSala, libreEnSala, llegadaPor, pasoEn, pasosDe, puertaCerca, salaInterior, sueloSala, techoSala } from "./salas-interiores";
+import { SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, deSala, dentroDeSala, enSala, libreEnSala, salaInterior, sueloSala, techoSala, type SalaInterior } from "./salas-interiores";
+
+/** Where one stands in a room: before each of its doors (the building's plan), and where one arrives. */
+const pasosDe = (s: SalaInterior): readonly { readonly x: number; readonly y: number }[] => {
+  const e = Object.values(INTERIORES).find((q) => q.sala(s.id))!;
+  return [s.llegada, ...e.sala(s.id)!.huecos.map((h) => h.desde)];
+};
 
 describe("las salas interiores, escena aparte", () => {
   it("tiene las ocho de las Residencias y las quince del Centro de Convivencia, cada una con su modelo", () => {
@@ -43,59 +48,9 @@ describe("las salas interiores, escena aparte", () => {
     }
   });
 
-  // Berón 2026-12-25: «dentro del edificio veo el botón de salir siempre en lugar de mostrarse solo en el punto de salida».
-  it("cada sala tiene un solo punto de salida, donde se llega si no declara otro, y el botón solo se ofrece en sus puntos", () => {
-    for (const s of [...SALAS_INTERIORES, ...SALAS_INTERIOR_SAB002, ...SALAS_INTERIOR_SAB006]) {
-      const salidas = pasosDe(s).filter((p) => !p.a);
-      expect(salidas, s.id).toHaveLength(1);
-      expect(pasoEn(s, s.llegada.x, s.llegada.y, sueloSala(s, s.llegada.x, s.llegada.y, 0) ?? 0), s.id).toBe(salidas[0]); // she arrives on it: she can always turn back
-      // Away from its points, no button.
-      expect(pasoEn(s, s.llegada.x + 400, s.llegada.y), s.id).toBeUndefined();
-      expect(pasoEn(s, salidas[0]!.x + salidas[0]!.r + 0.1, salidas[0]!.y), s.id).not.toBe(salidas[0]);
-    }
-    // In a room of several levels, not on a gallery over the point (its light is on the floor below).
-    const galeria = { ...SALAS_INTERIORES[0]!, forma: { tipo: "redonda" as const, r: 10 }, piso: (_x: number, _y: number, pies: number) => (pies > 2 ? 3.2 : 0) };
-    expect(pasoEn(galeria, galeria.llegada.x, galeria.llegada.y, 0)).toBeDefined();
-    expect(pasoEn(galeria, galeria.llegada.x, galeria.llegada.y, 3.2)).toBeUndefined();
-    const residencia = SALAS_INTERIORES[0]!;
-    expect(pasosDe(residencia)[0]).toMatchObject({ x: residencia.llegada.x, y: residencia.llegada.y });
-    expect(llegadaPor(residencia, "otra")).toEqual(residencia.llegada); // no door to it: where one always arrives
-  });
-
-  // Berón 2026-12-25: «me ha llevado a un piso, y no veo forma de moverme de ese piso a los demás».
-  it("las salas de SAB-006 comunican entre sí por sus puertas, ida y vuelta, y de cualquiera se llega a todas", () => {
-    const de = new Map(SALAS_INTERIOR_SAB006.map((s) => [s.id, s]));
-    for (const s of SALAS_INTERIOR_SAB006) {
-      const pasos = pasosDe(s).filter((p) => p.a);
-      expect(pasos.length, s.id).toBeGreaterThan(0);
-      expect(new Set(pasos.map((p) => p.a)).size, s.id).toBe(pasos.length);
-      for (const p of pasos) {
-        const otra = de.get(p.a!);
-        expect(otra, `${s.id} → ${p.a}`).toBeDefined();
-        expect(pasosDe(otra!).some((q) => q.a === s.id), `${p.a} → ${s.id}`).toBe(true);
-        // Passing, she appears before the door back, a step into the room, looking at its middle; the button is there.
-        const l = llegadaPor(otra!, s.id);
-        expect(pasoEn(otra!, l.x, l.y)?.a, `${s.id} → ${p.a}`).toBe(s.id);
-        expect(libreEnSala(otra!, l.x, l.y, 0.3), `${s.id} → ${p.a}`).toBe(true);
-        expect(l.mira).toEqual({ x: 0, y: 0 });
-      }
-      // The points do not overlap: at each, one button.
-      for (const p of pasosDe(s)) for (const q of pasosDe(s)) if (p !== q) expect(Math.hypot(p.x - q.x, p.y - q.y), s.id).toBeGreaterThan(p.r + q.r);
-    }
-    const vistas = new Set([SALAS_INTERIOR_SAB006[0]!.id]);
-    const cola = [SALAS_INTERIOR_SAB006[0]!];
-    for (const s of cola)
-      for (const p of pasosDe(s)) {
-        if (!p.a || vistas.has(p.a)) continue;
-        vistas.add(p.a);
-        cola.push(de.get(p.a)!);
-      }
-    expect(vistas.size).toBe(11);
-  });
-
   // Berón 2026-12-25: «debería ser posible que 3 personas puedan pasar juntas por entre los muebles de la sala y también
   // por las puertas». Three abreast: a body 2 m across (1 m clear on every side of its middle).
-  it("en las once salas de SAB-006 tres personas juntas van de la salida a todas las puertas y recorren casi todo el suelo", () => {
+  it("en las once salas de SAB-006 tres personas juntas van de donde se llega a todas las puertas y recorren casi todo el suelo", () => {
     const PASO = 0.3;
     for (const s of SALAS_INTERIOR_SAB006) {
       const r = s.forma.tipo === "redonda" ? s.forma.r : 0;
@@ -113,7 +68,7 @@ describe("las salas interiores, escena aparte", () => {
       }
       for (const [x, y] of [[0, 0], [s.llegada.x, s.llegada.y], [3, 7], [-8, 2]] as const) expect(claro[en(y) * n + en(x)]! >= 1, s.id).toBe(libreEnSala(s, medio(en(x)), medio(en(y)), 1));
       const cabe = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < n && j < n && claro[j * n + i]! >= 1.0;
-      const salida = pasosDe(s).find((p) => !p.a)!;
+      const salida = s.llegada;
       const visto = new Uint8Array(n * n);
       const cola: [number, number][] = [[en(salida.x), en(salida.y)]];
       expect(cabe(cola[0]![0], cola[0]![1]), s.id).toBe(true);
@@ -126,7 +81,7 @@ describe("las salas interiores, escena aparte", () => {
           visto[j * n + i] = 1;
           cola.push([i, j]);
         }
-      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.a ?? "salida"}`).toBe(1);
+      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.x}, ${p.y}`).toBe(1);
       // What one person alone walks (0,35 m clear), and how much of it the three cover walking by (within 0,65 m).
       let una = 0;
       let cubren = 0;
@@ -142,34 +97,8 @@ describe("las salas interiores, escena aparte", () => {
     }
   });
 
-  it("las cinco salas de SAB-002 comunican entre sí por sus puertas, ida y vuelta, y de cualquiera se llega a todas", () => {
-    const de = new Map(SALAS_INTERIOR_SAB002.map((s) => [s.id, s]));
-    for (const s of SALAS_INTERIOR_SAB002) {
-      const pasos = pasosDe(s).filter((p) => p.a);
-      expect(pasos.length, s.id).toBeGreaterThan(0);
-      for (const p of pasos) {
-        const otra = de.get(p.a!);
-        expect(otra, `${s.id} → ${p.a}`).toBeDefined();
-        expect(pasosDe(otra!).some((q) => q.a === s.id), `${p.a} → ${s.id}`).toBe(true);
-        const l = llegadaPor(otra!, s.id);
-        expect(pasoEn(otra!, l.x, l.y)?.a, `${s.id} → ${p.a}`).toBe(s.id);
-        expect(sueloSala(otra!, l.x, l.y, 0), `${s.id} → ${p.a}`).toBe(0);
-      }
-      for (const p of pasosDe(s)) for (const q of pasosDe(s)) if (p !== q) expect(Math.hypot(p.x - q.x, p.y - q.y), s.id).toBeGreaterThan(p.r + q.r);
-    }
-    const vistas = new Set([SALAS_INTERIOR_SAB002[0]!.id]);
-    const cola = [SALAS_INTERIOR_SAB002[0]!];
-    for (const s of cola)
-      for (const p of pasosDe(s)) {
-        if (!p.a || vistas.has(p.a)) continue;
-        vistas.add(p.a);
-        cola.push(de.get(p.a)!);
-      }
-    expect(vistas.size).toBe(5);
-  });
-
   // §2.15: three abreast (a body 2 m across) from the way out to every door, between the furniture its plan reads.
-  it("en las cinco salas de SAB-002 tres personas juntas van de la salida a todas las puertas", () => {
+  it("en las cinco salas de SAB-002 tres personas juntas van de donde se llega a todas las puertas", () => {
     const PASO = 0.25;
     for (const s of SALAS_INTERIOR_SAB002) {
       const r = s.forma.tipo === "redonda" ? s.forma.r : 0;
@@ -189,7 +118,7 @@ describe("las salas interiores, escena aparte", () => {
           }
         return true;
       };
-      const salida = pasosDe(s).find((p) => !p.a)!;
+      const salida = s.llegada;
       const visto = new Uint8Array(n * n);
       const cola: [number, number][] = [[en(salida.x), en(salida.y)]];
       expect(cabe(cola[0]![0], cola[0]![1]), s.id).toBe(true);
@@ -202,7 +131,7 @@ describe("las salas interiores, escena aparte", () => {
           visto[j * n + i] = 1;
           cola.push([i, j]);
         }
-      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.a ?? "salida"}`).toBe(1);
+      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.x}, ${p.y}`).toBe(1);
     }
   });
 
@@ -253,31 +182,10 @@ describe("las salas interiores, escena aparte", () => {
     }
   });
 
-  it("la cúpula baja hacia la pared; la cámara se queda dentro", () => {
+  it("la cúpula baja hacia la pared", () => {
     const d = salaInterior("residencias:huerto")!;
     expect(techoSala(d, 0, 0)).toBeCloseTo(8.4, 5);
     expect(techoSala(d, 7.6, 0)).toBeLessThan(3.5);
-    const c = camaraEnSala(d, { x: 0, y: -6, z: 1.6 }, { x: 0, y: -10, z: 2.4 });
-    expect(Math.hypot(c.x, c.y)).toBeLessThanOrEqual(7.6);
-    expect(c.z).toBeLessThan(techoSala(d, c.x, c.y));
-  });
-
-  it("cada sala tiene su puerta fuera, en un suelo que se pisa", () => {
-    for (const s of SALAS_INTERIORES) expect(PUERTAS_SALAS.some((p) => p.sala === s.id), s.id).toBe(true);
-    expect(PUERTAS_SALAS.filter((p) => p.sala === "residencias:dormitorio" || p.sala === "residencias:vivienda")).toHaveLength(18);
-    for (const p of PUERTAS_SALAS) {
-      const e = p.sala.startsWith("residencias:") ? EDIFICIO_RESIDENCIAS : p.sala.startsWith("matriz:") ? EDIFICIO_MATRIZ : EDIFICIO_CONVIVENCIA;
-      const h = e.piso(p.x, p.z, p.y);
-      expect(typeof h === "number" && Math.abs(h - p.y) < 0.3, `${p.sala} ${p.x.toFixed(1)},${p.z.toFixed(1)}`).toBe(true);
-      // Where she stands on leaving, the button offers that room again.
-      expect(puertaCerca(p.x, p.z, p.y)?.sala, p.sala).toBe(p.sala);
-    }
-  });
-
-  it("en el llano no hay puerta", () => {
-    expect(puertaCerca(-120, -40, 0)).toBeUndefined();
-    const v = PUERTAS_SALAS[0]!;
-    expect(puertaCerca(v.cx, v.cz, v.y - 8)).toBeUndefined(); // the deck under it
   });
 
   it("las nueve salas de cristal de la Matriz, cortadas de su modelo: sus galerías y escaleras se pisan, y la gente de su jornada se ve dentro", () => {

@@ -180,12 +180,13 @@ def hacia(v, ref=(0, 0, 1)):
 
 
 class Huesos:
-    """The small bones, sculpted once and copied: a tusk, a straight spike, a thin quill, a little bone with its two heads."""
+    """The small bones, sculpted once and copied: a tusk, a straight spike, a thin quill, a twig, a little bone with its two heads."""
 
     def __init__(self, rombo=(0x120b07, 0x4a3828, 0x97805f)):
         self.colmillo = W.talla(W.garra(1, .14), .03, 150, HUESO, f=8, radio=.1)
         self.espina = W.talla(E.barrido([(0, 0, 0), (0, .02, -.5), (0, 0, -1)], [.11, .085, .008]), .03, 110, HUESO, f=8, radio=.1)
         self.pua = W.talla(E.barrido([(0, 0, 0), (0, .012, -.5), (0, 0, -1)], [.036, .030, .005]), .011, 120, HUESO, f=8, radio=.04)
+        self.ramita = W.talla(E.barrido([(0, 0, 0), (0, .03, -.5), (0, -.01, -1)], [.040, .032, .005]), .011, 120, ASTA, f=8, radio=.04)   # a twig, the antlers' colour
         self.huesito = W.talla(E.une(.05, E.barrido([(0, 0, 0), (0, 0, -1)], [.07, .05, .07]), E.elipsoide((0, 0, 0), (.12, .09, .09)), E.elipsoide((0, 0, -1), (.12, .09, .09))), .03, 130, HUESO, f=8, radio=.1)
         k = E.Forma(lambda p: (np.abs(p[..., 0]) / .34 + np.abs(p[..., 2]) / .5 + np.abs(p[..., 1]) / .10 - 1) * .09, (-.4, -.15, -.55), (.4, .15, .55))
         self.rombo = W.talla(E.une(.03, k, E.elipsoide((0, -.03, 0), (.11, .08, .16))), .025, 140, rombo, f=8, radio=.1)
@@ -291,7 +292,12 @@ def corona(P, S, B, r):
         d = p - np.array((0, -.034, 1.660))
         d = d / np.linalg.norm(d) + (0, 0, r.uniform(.2, 1.1)) + r.normal(0, .25, 3)
         l = r.uniform(.022, .050) * (1.5 if 40 < abs(th) < 120 else 1)
-        B.pon(P, "espina" if r.random() < .7 else "colmillo", p, d, l, w, (0, 0, 1))
+        B.pon(P, "ramita" if r.random() < .8 else "colmillo", p, d, l * 1.3, w, (0, 0, 1))
+    for s in SX:                                                       # twigs and splinters of bone tangled in the hair where each antler leaves it
+        for k in range(14):
+            o = BASE_ASTA * (s, 1, 1) + (s * r.uniform(-.004, .026), r.uniform(-.024, .034), r.uniform(-.022, .016))
+            d = np.array((s * r.uniform(.15, 1), r.uniform(-.7, .8), r.uniform(-.6, .8)))
+            B.pon(P, "pua" if k % 4 == 0 else "ramita", o, d, r.uniform(.045, .105), w, (0, 0, 1))
     # the trident over the brow: a bone blade up from the band, two prongs beside it, a point down on the forehead
     f = np.array(S.at(0, 33, .016)[0])
     tri = E.une(.004, E.barrido([f + (0, 0, -.018), f + (0, -.002, .020), f + (0, .006, .062), f + (0, .012, .100)], [.0030, .0075, .0055, .0010], [.0030, .0050, .0040, .0010], (0, -1, 0)),
@@ -312,6 +318,7 @@ def corona(P, S, B, r):
             for j in range(2):
                 q = a_ + (b_ - a_) * (.45 + .3 * j)
                 P.pon(W.pluma(q, q + (s * .012, -.004, -.060), (s, -.3, 0), .010, r, .04, .5, .35), wb)
+                B.pon(P, "huesito", a_ + (b_ - a_) * (.16 + .32 * j), b_ - a_, .030, wb, (s, 0, 0))   # small bones threaded on it
 
 
 # ── What she wears ────────────────────────────────────────────────────────────────────────────

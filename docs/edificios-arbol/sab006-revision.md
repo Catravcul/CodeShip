@@ -542,10 +542,7 @@ Falta:
 
 Diferencias que siguen apuntadas para las vueltas siguientes:
 
-- Exterior: copas más ralas que en la lámina; cuencos bajo las terrazas donde la lámina dibuja tornapuntas; piedras
-  del arroyo y del borde delantero del estanque más pequeñas; menos enredaderas y glicinas colgando de las terrazas; la
-  membrana es un rombo más alto que el de la vista frontal; las raíces finas del suelo son menos y más cortas que en la
-  vista hero.
+- Exterior: ver «Exterior, vuelta 35».
 - Salas: en el laboratorio, la cocina, el comedor y el procesamiento hay una puerta donde la lámina dibuja muebles (los
   pasos entre salas obligan); la conservación no dibuja puerta en su alzado C; el azul de `PANTALLA` es más apagado
   que el de las láminas; las isométricas cortan los muros a distinta altura que las láminas; en el invernadero faltan
@@ -556,6 +553,41 @@ worktree `sabana-modelo-3d\CodeShip-sab006`; los renders de cada vuelta están e
 `sabana-modelo-3d\sab006-trabajo\renders` (`salas28`, `v35` los últimos) y la fuente de la galería en
 `sab006-trabajo\galeria` (se copian los `*-comparacion.jpg` a `galeria\img\<parte>-<vista>.jpg` y se reescribe la
 frase de `index.html`).
+
+## Exterior, vuelta 35: el Comandante del Agua, entero (26 de diciembre)
+
+Berón: «el Comandante del Agua que está tras la manzana parece no tener copa». Era verdad: el modelo tenía solo una
+columna de agua que acababa en el pie de la manzana. Los cortes A-A y B-B, las dos laterales y S10-C y S10-D dibujan un
+árbol de agua entero, y las laterales sacan la membrana por delante de las terrazas, con el tronco de agua debajo.
+
+- **La cubierta sale unos 12 m**: el pie de la membrana pasa de y = −32 a −44,6, su cresta de −24,5 a −36,5 y la manzana
+  de −33 a −44,8. La manzana sube 2,5 m: la vista principal mira desde arriba y así cae en el mismo sitio de la lámina.
+  Las puntas no se mueven. La membrana es una concha redonda (la altura cae con `t ** 1.7`); era una carpa de lados rectos.
+- **El Comandante (`g_comandante`, grupo propio)** está en el lago, 10 m detrás de la manzana y 10 m delante del mirador:
+  raíces sobre el agua, tronco de hebras trenzadas y 24 ramas en tres pisos (hasta 13,5 m a los lados y 36 m de alto)
+  que se arquean y caen, con flores lilas y gotas. En la principal asoman a los dos lados del marco, como en la lámina.
+- **`choques` lo vigila**: ninguna cara del Comandante corta a la manzana, la membrana, las terrazas o los árboles.
+- **La manzana** sigue el contorno de la principal (`SILUETA`): dos hombros redondos, el hueco del rabo y el pie estrecho;
+  el marco es más fino, y el rabo y la hoja, mayores.
+- **El oro** de la madera es más amarillo (el de la lámina mide 222, 180, 62; el del modelo daba 233, 166, 95).
+- **Cuencos**: bajo la terraza baja, madera parda con dieciséis ramas doradas que se abren en arco hacia el borde.
+- **Mesas** de las terrazas: redondas y doradas, con sus taburetes; eran bancos corridos. Con ellas pasan mejor tres
+  personas juntas: el mayor trozo andable sube de 44 a 97 m² en N1 de B y C y de 305 a 381 en N0; ninguna terraza baja
+  más de 2 m².
+- **Estanque**: cuatro saltos delante, donde los pone la principal, y las piedras repartidas entre ellos a su medida.
+- **Raíces** con dedos largos y claros sobre el suelo, más lianas y glicinas, y copas de un verde más amarillo. Los tallos
+  de las hojas solares pasan por delante de las copas, que los tapaban.
+
+Comprobado: `CHOQUES 0`, `edificios.test.ts` (se anda hasta las 17 terrazas y las once puertas) y mirado en el juego
+desde el catálogo. Peso: 6,38 MB el de lejos (antes 6,41) y 5,85 MB el de cerca (antes 5,13).
+
+Queda: las piedras de delante del estanque no se tocan entre sí (el hueco de 2 m a cada lado de un salto lo pidió el
+revisor de la vuelta 33); las hojas de las copas no son las rosetas puntiagudas de la lámina; las raíces de la lámina se
+entrelazan más. Lo de «Aún difiere» sobre la cascada, las laterales y el tamaño de las piedras queda sustituido por esto.
+
+Se puede trabajar sin el PC de Berón: `pip install bpy==5.1.2` (Python 3.13, más `libegl1` y `libgl1-mesa-dri`) y las
+mismas órdenes con `python sab006.py -- …`. De cerca, el motor Cycles con 10 muestras tarda unos 10 s por imagen y EEVEE
+sin tarjeta gráfica, más de un minuto.
 
 ## Órdenes
 

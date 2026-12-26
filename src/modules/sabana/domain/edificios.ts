@@ -20,21 +20,22 @@ export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
 
 /**
  * The foot of its ramp from the ground (the plan's way «entrada», which sab002.py moves round the back of the central
- * tree), and the way out from it, away from the trunk: the patio and the building's own door follow the model.
+ * tree), and the way out from it, away from the trunk and turned 40° north, off the left tree's roots (the ramp's foot
+ * now runs on along its curve, towards that tree): the patio and the building's own door follow the model.
  */
 const PIE_SAB002 = PLANO_SAB002_MODELO.sendas.find((s) => s.id === "entrada")!.pts[0];
-const FUERA_SAB002 = Math.atan2(PIE_SAB002[1], PIE_SAB002[0]);
+const FUERA_SAB002 = Math.atan2(PIE_SAB002[1], PIE_SAB002[0]) - (40 * Math.PI) / 180;
 const desdePie = (d: number): { bx: number; by: number } => ({ bx: PIE_SAB002[0] + Math.cos(FUERA_SAB002) * d, by: PIE_SAB002[1] + Math.sin(FUERA_SAB002) * d });
 
 /** Its decks, ramps and trunks, at its site: heights over its clearing's ground. */
 export const PLANO_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, {
   en: { x: SITIO_SAB002.x, z: SITIO_SAB002.z, yaw: SITIO_SAB002.mira },
   llano: { r: 48, funde: 70 },
-  patio: { ...desdePie(10), r: 5 }, // (clear of the left tree's root bell, 10.5 m round its trunk at (−23, −8))
+  patio: { ...desdePie(12), r: 5 }, // (clear of the left tree's root bell, 10.5 m round its trunk at (−23, −8))
 });
 
 /** Its own door on the ground, in its plan: out from the foot of its ramp (the catalogue puts its door there too). */
-export const PUERTA_PLANO_SAB002 = desdePie(12);
+export const PUERTA_PLANO_SAB002 = desdePie(13.5);
 
 export interface PuertaSabana {
   readonly edificio: string;

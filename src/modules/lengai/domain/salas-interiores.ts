@@ -342,34 +342,69 @@ const SALAS_MATRIZ: readonly SalaInterior[] = INTERIORES_MATRIZ.map(({ id, ojo, 
 // furniture stops her. Not in the savanna yet: seen from the buildings' catalog (edificios-galeria.ts) and, later, the
 // new savanna. ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const SAB002: Readonly<Record<string, readonly [string, string]>> = {
-  quimica: ["El pabellón de química", "Matraces de luz, bancos de laboratorio y reactivos bajo la carpa"],
-  fisica: ["El pabellón de física y mecánica", "La bobina de Tesla, el péndulo, el banco óptico, los engranajes y la esfera armilar"],
-  biologia: ["El invernadero de biología", "Cultivos, estanque de nenúfares y microscopios bajo la cúpula de cristal"],
-  biblioteca: ["La biblioteca", "Estanterías, mesas de lectura, aula de matemáticas y archivo de luz"],
+  quimica: ["El pabellón de química", "Matraces de luz, su aula, vitrinas de gases, bancos de laboratorio y armarios de reactivos bajo la carpa"],
+  fisica: ["El pabellón de física y mecánica", "Su aula, la bobina de Tesla, el plasma, el péndulo, el banco óptico, los engranajes, la esfera armilar y el brazo mecánico"],
+  biologia: ["El invernadero de biología", "Bancales, estanque de nenúfares, cabina de bioseguridad, biorreactor, microscopios y acuarios bajo la cúpula de cristal"],
+  biblioteca: ["La biblioteca", "Estanterías, mesas de lectura, aula de matemáticas y armarios de servidores"],
   observatorio: ["El observatorio", "El gran telescopio bajo la cúpula abierta"],
 };
 export const EDIFICIO_SAB002 = "SAB-002 · Centro de Formación Intelectual";
 // Its own plan (tools/blender/sab002.py: the school with its package's changes), at the school's site: only its rooms' floors are read.
 const PLAN_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, EDIFICIO_ESCUELA.sitio);
-export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
+// Its doors between rooms (Berón 2026-12-25: «las salas de un edificio comunican entre sí por puertas»): the two labs on
+// the low decks with each other, the greenhouse and the library on the high ones, each lab with the room over it on its
+// side of the tree, and the observatory with the two under it.
+const VECINAS_SAB002: Readonly<Record<string, readonly string[]>> = {
+  quimica: ["fisica", "biologia"],
+  fisica: ["quimica", "biblioteca"],
+  biologia: ["biblioteca", "observatorio", "quimica"],
+  biblioteca: ["biologia", "fisica", "observatorio"],
+  observatorio: ["biologia", "biblioteca"],
+};
+const SALAS_SAB002_SUELTAS: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
   const piso = (x: number, y: number, pies: number): number | undefined => {
     const q = PLAN_SAB002.aEscena(bx + x, by + y);
     const h = PLAN_SAB002.piso(q.x, q.z, z + pies);
     return typeof h === "number" && h - z > -0.3 && h - z < alto - 2.2 ? (Math.abs(h - z) < 0.05 ? 0 : h - z) : undefined;
   };
-  // Where she appears: the clear spot nearest the room's south side (the way in), looking at its middle.
-  let llegada = { x: 0, y: -(r - 1.5) };
-  busca: for (const d of [r - 1.5, r - 2.5, r - 3.5, r - 5])
-    for (const g of [-90, -70, -110, -45, -135, 0, 180, 90]) {
-      const p = { x: Math.cos(g * RAD) * d, y: Math.sin(g * RAD) * d };
-      if ([[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].every(([u, v]) => piso(p.x + u!, p.y + v!, 0) === 0)) {
-        llegada = p;
-        break busca;
+  // A point three can stand at together: its floor flat and clear 1 m round (§2.15 of docs/design/reglas.md).
+  const holgado = (x: number, y: number): boolean => {
+    for (let d = 0; d <= 1.2001; d += 0.3)
+      for (let k = 0; k < (d ? 12 : 1); k++) if (piso(x + Math.cos((k * Math.PI) / 6) * d, y + Math.sin((k * Math.PI) / 6) * d, 0) !== 0) return false;
+    return true;
+  };
+  // The clear spot nearest the wall at plan angle g (degrees), trying a little to either side.
+  const junto = (g: number): { x: number; y: number } | undefined => {
+    for (const d of [r - 2.2, r - 2.8, r - 3.5, r - 1.6, r - 4.5])
+      for (const dg of [0, 8, -8, 16, -16, 24, -24, 32, -32]) {
+        const p = { x: Math.cos((g + dg) * RAD) * d, y: Math.sin((g + dg) * RAD) * d };
+        if (holgado(p.x, p.y)) return p;
+      }
+    return undefined;
+  };
+  // Where she appears and leaves: by the room's south side (the way in), looking at its middle.
+  const llegada = junto(-90) ?? { x: 0, y: -(r - 1.5) };
+  const pasos: PasoSala[] = [{ ...llegada, r: ALCANCE_PASO }];
+  for (const v of VECINAS_SAB002[id] ?? []) {
+    const o = SALAS_SAB002.find((s) => s.id === v)!;
+    // Towards the other room in the plan, or as near that as there is a clear spot apart from the other points.
+    const g = (Math.atan2(o.by - by, o.bx - bx) * 180) / Math.PI;
+    for (const dg of [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180]) {
+      const p = junto(g + dg);
+      if (p && pasos.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 2 * ALCANCE_PASO + 0.1)) {
+        pasos.push({ ...p, r: ALCANCE_PASO, a: `sab-002:${v}` });
+        break;
       }
     }
+  }
   const [nombre, desc] = SAB002[id]!;
-  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso };
+  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso, pasos };
 });
+// A door only where the other room has its door back (one with no clear spot for it keeps the way round).
+export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002_SUELTAS.map((s) => ({
+  ...s,
+  pasos: s.pasos!.filter((p) => !p.a || SALAS_SAB002_SUELTAS.find((o) => o.id === p.a)!.pasos!.some((q) => q.a === s.id)),
+}));
 
 // ── SAB-006, the Centro de Alimentación (Berón 2026-12-25; tools/blender/sab006_salas.py): its eleven round rooms, each a
 // scene apart after its own sheet (S03-C … S08-A), a living trunk (or the kitchen's column) at the middle of each. The way

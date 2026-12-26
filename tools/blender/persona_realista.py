@@ -2688,7 +2688,7 @@ def build_waistcoat(under, t):
     if w.get("armhole"):                                         # a bodice: no sleeves, the layer below shows at the arms
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) > w["armhole"] + 0.10 * max(0.0, 1.40 - v.co.z)], context="VERTS")
     if w.get("ceil"):                                            # a corset: nothing above the ribs
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > w["ceil"]], context="VERTS")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > (w["ceilBack"] if w.get("ceilBack") and v.co.y > w.get("backFrom", 0.02) else w["ceil"])], context="VERTS")   # (ceilBack: the back panel rises between the shoulder blades)
     for v in bm.verts:                                           # longer than the layer below, pointed in front
         g = smoothstep(hem + 0.14, hem, v.co.z)
         point = math.exp(-((abs(v.co.x) - x0 - 0.030) / 0.035) ** 2) * (v.co.y < 0)
@@ -4174,23 +4174,37 @@ def build_boots(body, W, co, bvh, P):
                 fs += [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for k in range(3)]
             if fs:
                 pcs.append(((vs, fs), lace))
-        if b.get("toeCap"):                                      # a metal cap laid over the toe
+        if b.get("toeCap"):                                      # a metal toe cap, its own piece: a wall round the sole's toe that climbs the boot and closes over it
             ymin_ = float(foot[:, 1].min())
-            cxs = float(foot[foot[:, 1] < ymin_ + 0.05][:, 0].mean())
-            ys_, xs_ = np.linspace(ymin_ + 0.011, ymin_ + b.get("toeLen", 0.040), 7), np.linspace(-0.026, 0.026, 11)
-            vs, fs, idx = [], [], {}
-            for a_, y_ in enumerate(ys_):
-                for c_, dx in enumerate(xs_):
-                    q = land.ray_cast(Vector((cxs + dx, y_, 0.20)), Vector((0, 0, -1)), 0.3)[0]
-                    if q is not None:
-                        idx[(a_, c_)] = len(vs)
-                        vs.append(q + Vector((0, -0.0010, 0.0040)))
-            for a_ in range(len(ys_) - 1):
-                for c_ in range(len(xs_) - 1):
-                    ks = [(a_, c_), (a_, c_ + 1), (a_ + 1, c_ + 1), (a_ + 1, c_)]
-                    if all(k in idx for k in ks):
-                        fs.append(tuple(idx[k] for k in ks))
-            if fs:
+            tl_ = b.get("toeLen", 0.040)
+            sel_ = [q.y < ymin_ + tl_ for q, _ in line]
+            if any(sel_) and not all(sel_):
+                i0 = next(i for i in range(n) if sel_[i] and not sel_[i - 1])
+                arc = []
+                while sel_[i0 % n] and len(arc) < n:
+                    arc.append(line[i0 % n])
+                    i0 += 1
+                m_ = len(arc)
+                vs, fs = [], []
+                for z_ in (0.002, h_ * 0.55, h_ + 0.004):         # the wall, outside the sole's edge
+                    vs += [Vector((q.x, q.y, z_)) + d * 0.0080 for q, d in arc]
+                prev = vs[-m_:]
+                for dz in (0.011, 0.020, 0.030, 0.040):          # up the boot's own shape
+                    row = []
+                    for k_, (q, d) in enumerate(arc):
+                        e = land.ray_cast(Vector((q.x, q.y, h_ + dz)) + d * 0.04, -d, 0.09)[0]
+                        row.append(e + d * 0.0030 if e is not None else Vector((prev[k_].x - d.x * 0.007, prev[k_].y - d.y * 0.007, h_ + dz - 0.004)))
+                    vs += row
+                    prev = row
+                rows_n = len(vs) // m_
+                for r_ in range(rows_n - 1):
+                    fs += [(r_ * m_ + k_, r_ * m_ + k_ + 1, (r_ + 1) * m_ + k_ + 1, (r_ + 1) * m_ + k_) for k_ in range(m_ - 1)]
+                cq = sum((Vector((q.x, q.y, 0.0)) for q, _ in arc), Vector()) / m_
+                top = land.ray_cast(Vector((cq.x, cq.y + 0.004, 0.25)), Vector((0, 0, -1)), 0.4)[0]
+                if top is not None:
+                    vs.append(top + Vector((0, 0, 0.0032)))
+                    fs += [((rows_n - 1) * m_ + k_, (rows_n - 1) * m_ + k_ + 1, len(vs) - 1) for k_ in range(m_ - 1)]
+                    fs.append(((rows_n - 1) * m_ + m_ - 1, (rows_n - 1) * m_, len(vs) - 1))
                 pcs.append(((vs, fs), b["toeCap"]))
     if b.get("lift"):
         # a heeled boot: behind the ball of the foot the shoe and its sole rise towards the heel (the ankle and the skeleton stay)
@@ -5641,7 +5655,7 @@ PERSONAS = {
                          dict(path=[(0.125, -0.085, 0.985), (0.150, -0.090, 0.880), (0.158, -0.088, 0.790)], w=0.024, color=0x1e4a3a, joint="Hips")],
                  necklace=dict(low=1.300, half=0.066, r=0.0010, color=0xc8a040, pendant="luna"), charms={1: [("aro", 0.0030, 0xb08a3a), ("disco", 0.0090, 0xb08a3a)]}, beardColor=0x3a3632, glasses=dict(r=0.019, wire=0.0008, color=0xa8874a, off=0.012),
                       # a slim young man: chin-length black hair under a red knit beanie, thin round glasses
-                      hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
+                      hairShell=dict(top=1.686, tiers=[(1.590, 0.016), (1.550, 0.011), (1.505, 0.006)]), hair="largo", shag=0.040, hairEnd=1.500, hairVol=0.005, combed=True, part=0.0, locks=0.0016, hairColor=0x121012, hairRough=0.70, short=dict(top=0.010, side=0.004, front=0.0, tuck=0.012, cap=0.30, n=3200, seed=4, over=0.0, long=0.150, longSide=0.150, messy=0.50, wave=0.95, sweep=0.0, w=0.0024, **{"from": (0.0, 0.0, 1.78)}), scalpSoft=0.008,
                       hairline=[(0.0, 1.742), (0.35, 1.748), (0.55, 1.744), (0.72, 1.712), (0.88, 1.672), (1.02, 1.650),
                                 (1.15, 1.652), (1.25, 1.660), (1.48, 1.660), (1.62, 1.636), (3.1416, 1.585)],
                       # a navy tee under an open purple vest, dark green trousers, purple high-top trainers
@@ -5838,9 +5852,9 @@ PERSONAS = {
                      hairline=[(0.0, 1.722), (0.30, 1.712), (0.52, 1.700), (0.70, 1.678), (0.86, 1.650), (1.00, 1.640), (1.12, 1.630), (1.22, 1.575), (1.50, 1.565), (1.70, 1.575), (3.1416, 1.585)],
                      # a white puff-sleeve blouse under a purple bodice, light blue bloomers, dark purple boots
                      tee=dict(color=0xf0ece4, rough=0.90, vneck=1.315, vslope=1.5, neckBack=1.500, hem=1.015, ease=0.006, slope=0.08, sleeve=1.235, sleeveEase=1.1, sleevePuff=0.032,
-                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a)),
+                              waistcoat=dict(color=0x3a1c44, armhole=0.150, ceil=1.225, ceilBack=1.455, edge=(0.003, 0.005), buttons=3, top=1.195, gap=0.014, point=0.0, button=0xb08a3a)),
                      shorts=dict(color=0xa9c0d6, hem=0.330, flare=0.170, gather=0.95, notch=0.0), boots=dict(color=0x1c1626, toeCap=0xc9a23e, toeLen=0.046, sole=0x4a3020, top=0.340, soleH=0.014, heel=0.0005, heelW=0.024, heelColor=0x6a4428, lift=0.038),
-        strips=[dict(path=[(0.0, 0.088, 1.452), (0.0, 0.126, 1.385), (0.0, 0.132, 1.300), (0.0, 0.122, 1.215), (0.0, 0.112, 1.165)], w=0.112, color=0x3a1c44, fold=0.0, joint="Chest"), dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
+        strips=[dict(path=[(-0.090, 0.125, 1.000), (-0.135, 0.150, 0.800), (-0.150, 0.140, 0.585)], w=0.085, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=4, tassel=0xc9a23e, joint="Hips"), dict(path=[(0.060, -0.150, 1.000), (0.075, -0.165, 0.800), (0.085, -0.160, 0.545)], w=0.088, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips"),
                 dict(path=[(-0.178, -0.020, 0.990), (-0.206, -0.012, 0.780), (-0.212, -0.004, 0.520)], w=0.075, color=0x4a2260, color2=0xc9a23e, zig=True, every=8, tassels=3, tassel=0xc9a23e, joint="Hips")],   # the sash tails with their tassels
                      charms={1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)], -1: [("aro", 0.0030, 0xc9a23e), ("disco", 0.0220, 0xc9a23e)]},
                      face=[
@@ -6174,6 +6188,33 @@ def make(pid):
             v.co.x = rg["at"][0] + (v.co.x - rg["at"][0]) * rg.get("kx", 1.0)
             v.co.z = rg["at"][2] + (v.co.z - rg["at"][2]) * rg.get("kz", 1.0)
         parts.append(ro)
+    hs = P.get("hairShell")                             # a layered bob modelled over the skull: tiers of hair hanging from under the hat, sides and back only
+    if hs:
+        cy_, a_x, b_y, top_, th0 = hs.get("cy", -0.035), hs.get("a", 0.088), hs.get("b", 0.108), hs.get("top", 1.700), hs.get("front", 1.15)
+        n_th, rows_ = 72, 10
+        for li, (hem_, out_) in enumerate(hs["tiers"]):
+            vs, fs = [], []
+            for r in range(rows_):
+                f = r / (rows_ - 1)
+                for i in range(n_th + 1):
+                    th = th0 + (2 * math.pi - 2 * th0) * i / n_th
+                    tri = 2 * abs(((th * hs.get("locks", 4.1) + li * 0.37) % 1.0) - 0.5)
+                    bottom = hem_ + hs.get("jag", 0.030) * tri * (0.6 + 0.4 * math.sin(7 * th + li)) + hs.get("sideUp", 0.03) * math.sin(th) ** 2
+                    edge_ = min(th - th0, 2 * math.pi - th0 - th)             # near the face the hair is shorter and lies closer: no hard front edge
+                    bottom += hs.get("frontUp", 0.055) * smoothstep(0.45, 0.0, edge_)
+                    z_ = top_ + (bottom - top_) * f
+                    tuck = 1.0 - hs.get("tuck", 0.10) * smoothstep(1.62, 1.50, z_)
+                    o_ = (out_ * min(1.0, f * 3) + 0.004 * math.sin(th * 9 + li * 2) * f) * (0.35 + 0.65 * smoothstep(0.0, 0.40, edge_))
+                    vs.append(Vector((math.sin(th) * (a_x * tuck + o_), cy_ - math.cos(th) * (b_y * tuck + o_), z_)))
+            for r in range(rows_ - 1):
+                for i in range(n_th):
+                    q = r * (n_th + 1) + i
+                    fs.append((q, q + 1, q + n_th + 2, q + n_th + 1))
+            ho = plain_mesh(f"melena{li}", vs, fs, hs.get("color", P.get("hairColor", 0x121012)), 0.7)
+            sd = ho.modifiers.new("grosor", "SOLIDIFY")
+            sd.thickness = 0.002
+            rigid(ho, "Head")
+            parts.append(ho)
     for si, st in enumerate(P.get("strips", [])):       # hanging cloth: a scarf's ends, a sash's tails (a ribbon along a path)
         path = [Vector(q) for q in st["path"]]
         dense = [path[i].lerp(path[i + 1], k / 6) for i in range(len(path) - 1) for k in range(6)] + [path[-1]]

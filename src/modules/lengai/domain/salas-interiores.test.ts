@@ -142,6 +142,70 @@ describe("las salas interiores, escena aparte", () => {
     }
   });
 
+  it("las cinco salas de SAB-002 comunican entre sí por sus puertas, ida y vuelta, y de cualquiera se llega a todas", () => {
+    const de = new Map(SALAS_INTERIOR_SAB002.map((s) => [s.id, s]));
+    for (const s of SALAS_INTERIOR_SAB002) {
+      const pasos = pasosDe(s).filter((p) => p.a);
+      expect(pasos.length, s.id).toBeGreaterThan(0);
+      for (const p of pasos) {
+        const otra = de.get(p.a!);
+        expect(otra, `${s.id} → ${p.a}`).toBeDefined();
+        expect(pasosDe(otra!).some((q) => q.a === s.id), `${p.a} → ${s.id}`).toBe(true);
+        const l = llegadaPor(otra!, s.id);
+        expect(pasoEn(otra!, l.x, l.y)?.a, `${s.id} → ${p.a}`).toBe(s.id);
+        expect(sueloSala(otra!, l.x, l.y, 0), `${s.id} → ${p.a}`).toBe(0);
+      }
+      for (const p of pasosDe(s)) for (const q of pasosDe(s)) if (p !== q) expect(Math.hypot(p.x - q.x, p.y - q.y), s.id).toBeGreaterThan(p.r + q.r);
+    }
+    const vistas = new Set([SALAS_INTERIOR_SAB002[0]!.id]);
+    const cola = [SALAS_INTERIOR_SAB002[0]!];
+    for (const s of cola)
+      for (const p of pasosDe(s)) {
+        if (!p.a || vistas.has(p.a)) continue;
+        vistas.add(p.a);
+        cola.push(de.get(p.a)!);
+      }
+    expect(vistas.size).toBe(5);
+  });
+
+  // §2.15: three abreast (a body 2 m across) from the way out to every door, between the furniture its plan reads.
+  it("en las cinco salas de SAB-002 tres personas juntas van de la salida a todas las puertas", () => {
+    const PASO = 0.25;
+    for (const s of SALAS_INTERIOR_SAB002) {
+      const r = s.forma.tipo === "redonda" ? s.forma.r : 0;
+      const n = Math.ceil((2 * r) / PASO);
+      const en = (v: number): number => Math.floor((v + r) / PASO);
+      const medio = (i: number): number => (i + 0.5) * PASO - r;
+      const llano = new Uint8Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) llano[j * n + i] = Math.hypot(medio(i), medio(j)) < r - 0.3 && sueloSala(s, medio(i), medio(j), 0) === 0 ? 1 : 0;
+      const k = Math.ceil(1 / PASO);
+      const cabe = (i: number, j: number): boolean => {
+        for (let dj = -k; dj <= k; dj++)
+          for (let di = -k; di <= k; di++) {
+            if (Math.hypot(di, dj) * PASO > 1) continue;
+            const u = i + di;
+            const v = j + dj;
+            if (u < 0 || v < 0 || u >= n || v >= n || !llano[v * n + u]) return false;
+          }
+        return true;
+      };
+      const salida = pasosDe(s).find((p) => !p.a)!;
+      const visto = new Uint8Array(n * n);
+      const cola: [number, number][] = [[en(salida.x), en(salida.y)]];
+      expect(cabe(cola[0]![0], cola[0]![1]), s.id).toBe(true);
+      visto[cola[0]![1] * n + cola[0]![0]] = 1;
+      for (let q = 0; q < cola.length; q++)
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const i = cola[q]![0] + di;
+          const j = cola[q]![1] + dj;
+          if (i < 0 || j < 0 || i >= n || j >= n || visto[j * n + i] || !cabe(i, j)) continue;
+          visto[j * n + i] = 1;
+          cola.push([i, j]);
+        }
+      for (const p of pasosDe(s)) expect(visto[en(p.y) * n + en(p.x)], `${s.id} → ${p.a ?? "salida"}`).toBe(1);
+    }
+  });
+
   it("se llega a un sitio libre del suelo, mirando dentro de la sala", () => {
     for (const s of SALAS_INTERIORES) {
       expect(libreEnSala(s, s.llegada.x, s.llegada.y, 0.2), s.id).toBe(true);

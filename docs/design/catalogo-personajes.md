@@ -557,7 +557,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
   - **`talle`** en su ficha: al final, con todo puesto, cuerpo y ropa se llevan juntos a las proporciones de la lámina. `ancho` por alturas, `alto` (sube la cintura), `piernas`, `brazo` (dónde cuelga y cuánto grosor guarda), `cabeza` y `partes` para una prenda con ancho propio. La ropa se diseña sobre el cuerpo sin estrechar.
   - **`molde`** en su ficha: después de pintar la piel, un campo suave lleva los puntos del perfil (y de los lados) adonde los tiene la lámina, y los ojos con sus párpados. Sustituye a empujar labios y nariz a ojo.
   - **Ojos**: Berón aprobó agrandarlos para acercarse al dibujo; en estos tres manda la lámina, no la cara realista de la Fase 3. Nevaeh `eyeScale=1.42`, iris de 47°, delineado apoyado en el párpado. La boca abierta de la tercera ronda se retira: el retrato y el perfil la tienen cerrada.
-  - **En el juego**, `TALLE` (`persona-modelo.ts`) pone los hombros de la figura donde los tiene su modelo y estrecha los uniformes; si cambia `brazo` en la ficha, cambiarlo también ahí (lo vigila `persona-modelo.test.ts`).
+  - **En el juego**, `TALLE` (`persona-modelo.ts`) pone los hombros de la figura donde los tiene su modelo y estrecha los uniformes; si cambia `brazo` en la ficha, cambiarlo también ahí (lo vigila `persona-modelo.test.ts`). `gluteo` (opcional) abulta el uniforme por detrás sobre los glúteos de quien los tiene marcados en su lámina (Nevaeh): un uniforme solo se estrecha, no trae su figura.
   - **Lección**: medir la silueta antes que los detalles. Poner lámina y modelo a la misma escala, de la suela al mentón, enseñó que los tres eran un 30 % más anchos; tres rondas de detalles no lo habían visto.
   - **Lección**: una pernera ancha no lleva pesos de la otra pierna (`otra_pierna`): al correr se rasgaba por dentro.
 - **Quinta ronda, mismo día** (caras y peinado, midiendo de frente contra la lámina):
@@ -576,6 +576,7 @@ Retocar opciones (vueltas 1 a 53) no acercaba más el modelo a la lámina: la ro
 - **Undécima ronda, mismo día**: en la décima se ensanchó de más la cintura de Nevaeh por guiarse de la vista de espaldas; ahora la malla desnuda mide 13,9 cm de cintura contra 33,3 de caderas (antes 16,1 contra 30,9), el glúteo tiene su punto más saliente más arriba y el pecho se abulta con un parámetro nuevo de la ficha, `busto=(cuánto, altura[, medio ancho, medio alto])`, antes de vestir, para que la blusa lo siga. El fajín ya no toma el radio del pantalón por encima de la cadera: se ciñe a la cintura y sube más en su cadera derecha. Las filas de rastas se separan del cráneo en su recorrido (volumen) y la trenza de delante nace en la sien (`nacimiento(±1.22)`), no sobre la frente, que por eso se veía estrecha. `pestanas(..., abajo=grosor)` dibuja también la línea de las pestañas de abajo (Nevaeh y, más fina, Kushal). En Kushal, medido contra la hoja de frente en fracciones de la distancia entre pupilas: el ojo era un 25 % más ancho y el iris un 40 % mayor que en la hoja (`eyeScale`, `irisDeg` y `pupilDeg`); las gafas eran redondas y altas, y en la hoja son ovaladas y el ojo queda en su tercio alto (`rect=(medio ancho, medio alto, 2)`); las cejas eran el doble de gruesas en el centro y con el extremo de la nariz fino y caído (`browMid` fuera: gruesas en el extremo de la nariz, como en la hoja).
 - **Duodécima ronda, mismo día**: la blusa de Nevaeh seguía al cuerpo por debajo del pecho y de perfil acababa en punta; ahora, de frente, la tela cae desde la fila más saliente de cada columna y solo se recoge al llegar al corsé. El pantalón medía 34,6 cm de ancho a medio muslo contra los 37 de la lámina de espaldas (a 537 px por metro; las botas y el bombacho ya coincidían): el radio mínimo de la tela sube en el muslo y la cadera.
 - **Decimotercera ronda, mismo día**: Berón vio el cuello de Nevaeh mucho más largo que en la lámina. Medida la malla (no la captura, que por la perspectiva sube lo que está arriba), la barbilla (1,525) y los ojos (1,62) coinciden con la lámina de perfil a menos de 1 cm: lo que alargaba el cuello era la piel a la vista, con un escote ancho que dejaba los trapecios desnudos y la gargantilla a media altura. Ahora el escote se cierra hacia el cuello (`escote`: ancho por altura), la gargantilla se apoya en el pie del cuello y `alto` sube los hombros 1 cm. El pecho apuntaba hacia fuera porque la base lo trae separado: `busto` admite dos valores más, cuánto se acerca cada pecho al centro y a qué distancia queda su centro. El ensanche del muslo de la duodécima ronda se deshace: Berón lee la lámina con el pantalón ceñido hasta la rodilla y abombado solo sobre las botas.
+- **Decimocuarta ronda, mismo día**: Berón le cambió la ropa a Nevaeh y vio que con uniforme no tenía los glúteos que su pantalón anunciaba. Eran dos cosas: el uniforme solo se estrecha a su talle (queda plano por detrás) y el pantalón propio iba a 1 cm del cuerpo con el relieve alisado. Ahora `TALLE.nevaeh.gluteo = 0.03` abulta 3 cm el uniforme por detrás, el pantalón va a 5 mm del cuerpo con menos alisado, y el fondo del glúteo del cuerpo baja un poco (`ky` .87 en vez de .90) para que las dos ropas digan lo mismo.
 
 ### Rehechos desde su lámina (2026-12-26): Josedrilo y Lale
 
@@ -633,3 +634,34 @@ y las manos, del cuerpo base con los campos de escultura de `persona_realista.py
   comunes); la cinturilla y la caña del calzado, que tapan la camiseta y el pantalón; y los rótulos de marca, sustituidos.
 - **Lo que queda algo distinto por peso en el móvil:** el pelo de la lámina va hilo a hilo; igualarlo pediría varias veces más
   triángulos en una sola cabeza, que ya gasta un tercio de la figura. En la nuca de Josedrilo las ondas son más suaves que en el dibujo.
+
+### El Wendigo, forma humana, desde su lámina (2026-12-26, en curso)
+
+Berón: «ya tenemos diseño para el wendigo en su forma humana que sería como se vería en el santuario en tiempos de paz, la
+forma liberada es más poderosa y solo la usa cuando es necesario», con bucles sin tope hasta dejarlo igual. La lámina no
+está en el repo.
+
+    python3 tools/blender/lamina_wendigo.py <human_base_meshes_bundle.blend> salida.glb    # pip install bpy scipy scikit-image
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigo.glb
+
+- **Lleva:** piel gris pálida con cuchillas negras tatuadas en los brazos y grietas finas bajo los ojos azul claro; melena
+  negra hasta el pecho; tocado de cráneo de ave con el pico entre los ojos, dos cuernos claros y astas; chaleco negro de
+  cuello alto, manto de plumas (negras, azul marino y crema), hombreras de placas negras con canto de hueso y colmillos;
+  cadena con cráneo astado al pecho; cinturón con cráneo de lobo, placas, cadenas y el medallón del oso; pantalón corto
+  negro y falda de tiras y plumas; un espinazo a la espalda que sigue como cola de hueso; brazales de cuero y placas;
+  botas de cuero con hebilla y colmillos sobre zapatillas negras y hueso.
+- **Cómo está hecho:** el cuerpo, la cara y el pelo como Lale y Josedrilo (`personas_lamina.desnudo`, ficha en `CARAS`).
+  Los huesos, cuernos, cuero y placas se esculpen como campos de distancia (`tools/blender/esculpir.py`: barridos, uniones
+  suaves, cáscaras recortadas) y se sacan a malla con color por vértice; cada pieza cuelga de un hueso del esqueleto
+  (`Percha`), así que anda y hace las posturas de cualquier persona.
+- **Lección:** un barrido cuya curva corre a lo largo de su propia normal no tiene lados: salía una losa plana infinita
+  (las botas de la vuelta 2). `marcos` elige otro lado cuando la normal es paralela a la tangente.
+- **Lección:** la superficie de `marching_cubes` salía con las normales hacia dentro (todo negro): va con
+  `gradient_direction="ascent"` y las caras invertidas.
+- **Peso:** 268.000 triángulos y 7 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
+  `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
+- **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
+  mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
+- **Pendiente de las vueltas:** labios y sombra de ojos, placas de la cadera más grandes, la falda aún cuelga solo de la
+  cadera (las piernas la atraviesan al andar), los espíritus azules que lo rodean y la forma liberada (3,50 m en su lámina,
+  frente a los 3 m del héroe: por resolver con Berón).

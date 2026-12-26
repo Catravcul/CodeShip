@@ -38,6 +38,8 @@ export const WENDIGO = {
  */
 export const HEROE_WENDIGO = {
   altoM: { value: 3, label: "nuestro", source: "Berón 2026-12-17 21:03 («3 m de alto»)" } as Hecho<number>,
+  /** His height as a man, the form of the sanctuary in peace (m). */
+  altoHumanoM: { value: 1.92, label: "nuestro", source: "lámina de Berón «Wendigo Spirit Concept Sheet» (2026-12-26): 1.920 mm" } as Hecho<number>,
   /** Its round on the ice (centre and radius, m): the bears' cap, south-west of the sea (data/site.ts NESTS), all on land. */
   ronda: { value: { x: -140, z: -180, r: 30 }, label: "nuestro", source: "nuestro: en el casquete de los osos; prueba domain/wendigo.test.ts (todo en tierra)" } as Hecho<{ x: number; z: number; r: number }>,
   /** Its pace (m/s): a person's walk (1,4 m/s at 1,8 m) by dynamic similarity, √(3/1,8) ≈ 1,3 ×, slowed to a stalk. */

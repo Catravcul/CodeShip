@@ -83,7 +83,7 @@ números: todo lo de abajo es nuestro.
 | 5 | **Jefes finales** (antes «héroes»): como el Wendigo del santuario de hielo | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Salón del grimorio | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
-La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros.
+La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, avance,

@@ -761,7 +761,7 @@ def build_teeth(P):
         cols = []
         for side in (-1, 1):
             for k in range(len(widths)):
-                for t in np.linspace(0, 1, 5):
+                for t in (0, 0.07, 0.3, 0.5, 0.7, 0.93, 1) if P.get("teethGap") else np.linspace(0, 1, 5):
                     cols.append((side * (edges[k] + t * widths[k]) / span, t))
         cols.sort(key=lambda c: c[0])
         cols = [c for i, c in enumerate(cols) if i == 0 or c[0] - cols[i - 1][0] > 1e-6]
@@ -781,7 +781,7 @@ def build_teeth(P):
                 else:
                     zz = top + curve - (1 - edge ** 0.5) * 0.0005 + (bot - top) * v
                 verts.append((px, py + groove, zz))
-                shade = (1 - 0.45 * abs(c) ** 2) * (1 - 0.18 * (1 - edge) ** 3)
+                shade = (1 - P.get("teethDark", 0.45) * abs(c) ** 2) * (1 - P.get("teethGap", 0.18) * (1 - edge) ** 3)
                 colors.append(shade)
         for i in range(len(cols) - 1):
             for r in range(nrow - 1):
@@ -866,6 +866,23 @@ def soft(d, w):
     return np.clip(0.5 - d / w, 0, 1)
 
 
+def up_edge(body, cen, r):
+    """The upper lid's edge over one eye: its height at each x (NaN off the eye)."""
+    n = len(body.data.vertices)
+    co, nr = np.zeros(n * 3), np.zeros(n * 3)
+    body.data.vertices.foreach_get("co", co)
+    body.data.vertices.foreach_get("normal", nr)
+    off, nr = co.reshape(-1, 3) - cen, nr.reshape(-1, 3)
+    d = np.linalg.norm(off, axis=1) - r
+    lid = (np.abs(d) < 0.0040) & (off[:, 2] > -0.001) & (off[:, 1] < 0) & (nr[:, 1] < -0.35)
+    xs = np.linspace(-1.05 * r, 1.05 * r, 22)
+    zs = np.array([off[m, 2].min() if (m := lid & (np.abs(off[:, 0] - x) < 0.0014)).any() else np.nan for x in xs])
+    ok = np.isfinite(zs)
+    f = np.polyfit(xs[ok], zs[ok], 4)
+    a, b = xs[ok].min(), xs[ok].max()
+    return lambda X: np.where((X - cen[0] > a - 0.002) & (X - cen[0] < b + 0.002), cen[2] + np.polyval(f, np.clip(X - cen[0], a, b)), np.nan)
+
+
 def paint_skin(body, eyes, P):
     pos, valid = bake_positions(body)
     L = {k: np.array(v, dtype=np.float32) for k, v in FACE[P["base"]].items()}
@@ -927,6 +944,11 @@ def paint_skin(body, eyes, P):
     brow = soft(np.abs(Z - bz) - th, P.get("browSoft", 0.0012)) * inside * hairs * soft(P.get("browIn", 0.0135) - AX, P.get("browFade", 0.004)) * soft(AX - P.get("browOut", 0.066), 0.006)
     over(brow, bc, P.get("browAlpha", 0.85))
     # the lids: their margin is where the skin meets the eyeball; a dark lash line above, a soft one below
+    firme = 1.0
+    if P.get("lidLine") or P.get("raiz"):                        # the texels on the atlas' seams mix two far places: no dark paint there
+        for ax in (0, 1):
+            for sh in (1, -1, 2, -2):
+                firme = firme * (np.abs(pos - np.roll(pos, sh, ax)).max(-1) < 0.004)
     for e in eyes:
         c = np.array([v.co for v in e.data.vertices])
         cen = (c.min(0) + c.max(0)) / 2
@@ -936,8 +958,12 @@ def paint_skin(body, eyes, P):
         up = (Z > cen[2] + 0.001) & near
         lo = (Z < cen[2] - 0.002) & near
         lash_ = P.get("lashW", 0.0016) * (1 + P.get("lashOut", 0.0) * np.clip((AX - abs(cen[0])) / 0.013, -0.4, 1))
-        over(soft(d - lash_, 0.0012) * up, P.get("lashColor", 0x16100e), 0.9)
-        over(soft(d - 0.0007, 0.001) * lo, 0x5a3428, 0.4)
+        if P.get("lidLine"):                                     # measured from the lid's own edge, however the lids were sculpted
+            u_ = up_edge(body, cen, r)(X)
+            up = up & ~(Z - u_ > 0.0070)
+            d = np.where(np.isfinite(u_) & up, np.maximum(Z - u_, 0) + np.clip(d - 0.004, 0, None), d)
+        over(soft(d - lash_, 0.0012) * up * firme, P.get("lashColor", 0x16100e), P.get("lashAlpha", 0.9))
+        over(soft(d - 0.0007, 0.001) * lo, 0x5a3428, P.get("lowLash", 0.4))
         over(soft(np.abs(d - P.get("creaseD", 0.0045)) - 0.0006, 0.0016) * up, 0x6a4034, P.get("creaseA", 0.2))  # the lid's crease
         if P.get("wing"):                                        # winged eyeliner: a tapering stroke out and up from the outer corner
             sg_ = 1.0 if cen[0] > 0 else -1.0
@@ -955,7 +981,7 @@ def paint_skin(body, eyes, P):
     mx, my, mz = L["mouth"]
     lw = P.get("lipW", 0.026)
     up_h, lo_h = P.get("lipUp", 0.0075), P.get("lipLo", 0.0095)
-    dz = Z - mz - P.get("lipCurve", 0.0) * np.clip(AX / lw, 0, 1.2) ** 2      # a closed smile: the lips' line curves up
+    dz = Z - mz - (0 if P.get("lamina") else P.get("lipZ", 0.0)) - P.get("lipCurve", 0.0) * np.clip(AX / lw, 0, 1.2) ** 2      # a closed smile: the lips' line curves up
     hh = np.where(dz > 0, up_h, lo_h)
     e = (X / lw) ** 2 + (dz / hh) ** 2
     # cupid's bow: the upper lip's edge dips at the middle
@@ -993,6 +1019,11 @@ def paint_skin(body, eyes, P):
         fx_ = ax_ + (bx_ - ax_) * t_ ** 0.7 + 0.003 * np.sin(np.pi * t_)
         fold = np.exp(-((AX - fx_) / (0.0042 + 0.0030 * t_)) ** 2) * soft(Z - az_, 0.006) * np.clip(1.15 - t_, 0, 1) ** 0.6 * soft(bz_ - Z, 0.004) * front
         over(fold, 0x8a4e3c, P["fold"])
+        if P.get("foldLine"):                                    # drawn as a line, thicker at the middle
+            t_ = np.clip((az_ + 0.006 - Z) / (az_ + 0.006 - bz_), 0, 1)
+            fx_ = ax_ - 0.002 + (bx_ - ax_ + 0.002) * t_ ** 1.1
+            line = soft(np.abs(AX - fx_) - 0.0013 * np.sin(np.pi * np.clip(t_, 0.04, 1)), 0.0018) * (Z < az_ + 0.006) * (Z > bz_) * front
+            over(line, 0x6e3628, P["foldLine"])
     if P.get("crow"):
         # smiling eyes: fine lines fanning out from the outer corners and a soft crease under the lids
         for dz0, sl in ((0.0015, 0.10), (-0.0040, -0.40)):
@@ -1005,6 +1036,7 @@ def paint_skin(body, eyes, P):
         q_ = np.exp(-((AX - L[mark][0] - dx) / rx) ** 2 - ((Z - L[mark][2] - dz_) / rz) ** 2) * front
         over(q_, skin * np.array([0.52, 0.42, 0.40], dtype=np.float32), alpha)
     if P.get("mouthLine"):                                       # a closed mouth's line, up at its ends
+        dz = dz - P.get("mouthTick", 0.0) * np.clip((AX / lw - 0.78) / 0.28, 0, 1) ** 2    # (only its ends)
         over(soft(np.abs(dz) - 0.0006, 0.0010) * soft(AX - lw * 1.06, 0.004) * (Y < my + 0.020), 0x3a1a18, P["mouthLine"])
     if P.get("foreheadLines"):
         # an older forehead: three fine lines across it, a little arched
@@ -1055,6 +1087,11 @@ def paint_skin(body, eyes, P):
         m_ = soft(np.abs(Z - arc) - P.get("moustThick", 0.0022), 0.0030) * soft(AX - P.get("moustW", 0.028), 0.006) * (mmin + (1 - mmin) * np.clip(AX / 0.018, 0, 1)) * (Y < my + 0.03)
         tuft = P.get("moustTuft", 0.45) * np.exp(-(X / 0.006) ** 2 - ((Z - (mz - 0.0165)) / 0.003) ** 2) * front
         over((m_ + tuft) * (0.5 + 0.5 * rng.random((ATLAS, ATLAS)).astype(np.float32)), P.get("beardColor", 0x3a261e), P["moustache"])
+    if P.get("nostril"):                                         # dark inside, whatever light reaches them
+        q_ = ((AX - 0.0088) / 0.0056) ** 2 + ((Y + 0.1465) / 0.0068) ** 2 + ((Z - 1.6118) / 0.0046) ** 2
+        over(soft(q_ - 1.0, 0.9) * firme, 0x2c1511, P["nostril"])
+    if P.get("raiz"):                                            # the hair's roots, where its own script says
+        over(P["raiz"](X, Y, Z) * firme, P["rootColor"], 0.85)
     if (P.get("skirt") or {}).get("layered"):
         # shorts under the short skirt, for when a leg goes up
         shorts = soft(0.72 - Z, 0.004) * soft(Z - 1.06, 0.004) * (AX < 0.185)
@@ -6505,6 +6542,10 @@ def eye_material(eyes, P):
             for lim, colr, soft_ in ((pu, (0.03, 0.025, 0.025), -1.2), (ir, P.get("eyeWhite", (0.88, 0.85, 0.82)), 1.5)):
                 m_ = np.clip(0.5 + (rr - lim) / (2 * soft_), 0, 1)[..., None]
                 px[..., :3] = px[..., :3] * (1 - m_) + np.array(colr) * m_
+            if P.get("lidShade"):                                # the upper lid's shade on the eye, and a glint on the iris
+                px[..., :3] *= (1 - P["lidShade"] * np.clip((gy + 0.02) / 0.26, 0, 1))[..., None]
+                m_ = np.clip(1.4 - np.hypot(gx + 0.12, gy - 0.10) / 0.040, 0, 1)[..., None]
+                px[..., :3] = px[..., :3] * (1 - m_) + 0.95 * m_
             img = bpy.data.images.new("iris", n_, n_)
             img.pixels.foreach_set(px.ravel())
             img.pack()
@@ -6515,7 +6556,7 @@ def eye_material(eyes, P):
             a = nt.nodes.new("ShaderNodeTexImage")
             a.image = img
         nt.links.new(a.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
-        nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.15
+        nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = P.get("eyeRough", 0.15)
         me.materials.clear()
         me.materials.append(mat)
         me.shade_smooth()

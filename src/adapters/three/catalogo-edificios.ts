@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
-import { PUERTA_PLANO_SAB002, puertaPlanoSab006 } from "@modules/sabana/domain/edificios";
+import { PUERTA_PLANO_SAB002, puertaPlanoSab006, puertasModelo } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -130,9 +130,10 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     nombre: "Matriz Fundacional",
     desc: "El núcleo del santuario, con sus nueve salas de cristal.",
     medidas: "260 × 200 × 180 m",
-    donde: "Sabana",
+    donde: "Sabana nueva, en su claro del sector B2 (sobre la gran meseta); y en la sabana de Lengai",
     exterior: () => aqui(new MatrizFundacional(elCentro())),
-    puertas: [],
+    // Its way in on the ground and its rooms' doors on their decks, as the new savanna has them (sabana/domain/edificios.ts).
+    puertas: puertasModelo("SAB-003"),
     salas: delEdificio("Matriz Fundacional"),
   },
   {
@@ -140,9 +141,9 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     nombre: "Residencias Comunitarias",
     desc: "Las viviendas de los humanos: dieciocho cápsulas, comedor, cocina, salón, baño, crianza e invernaderos.",
     medidas: "110 × 57 × 52 m",
-    donde: "Sabana",
+    donde: "Sabana nueva, en su claro del sector B4; y en la sabana de Lengai",
     exterior: () => aqui(new Residencias(elCentro())),
-    puertas: [],
+    puertas: puertasModelo("SAB-004"),
     salas: delEdificio("Residencias Comunitarias"),
   },
   {
@@ -150,9 +151,9 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     nombre: "Centro de Convivencia",
     desc: "Talleres, teatro, juegos, lectura, comedor, cocina y jardines; sus quince salas, aparte.",
     medidas: "85 × 50 × 45 m",
-    donde: "Sabana",
+    donde: "Sabana nueva, en su claro del sector F7; y en la sabana de Lengai",
     exterior: () => aqui(new Convivencia(elCentro())),
-    puertas: [],
+    puertas: puertasModelo("SAB-005"),
     salas: delEdificio("Centro de Convivencia"),
   },
 ];

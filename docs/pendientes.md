@@ -13,6 +13,8 @@
 - [ ] La imagen definitiva de la portada según `plantilla-civilizacion.md` (hoy un cielo con el Sol y la Tierra dibujados en CSS)
 - [ ] Pasar en CI los recorridos PX-44 `inicio`, PX-50 `partidas` y los que entran con `entrarEscenario` (en el PC de Berón no hay Playwright: no se corrieron en local)
 
+> **Traspaso 2026-12-26:** empezar por [traspaso-2026-12-26.md](traspaso-2026-12-26.md) (sabana, polo, guerras).
+
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
 
 Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C10: lo de abajo no las presupone.
@@ -35,30 +37,32 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
 - [ ] CN8. Siguientes edificios en el orden del maestro: SAB-007 Agricultura Vertical (concepto V1.0 aprobado, §18),
   SAB-008 Cultivo Celular (§19, fábrica subterránea solo en la zona D), SAB-009 Biofabricación. Uno por hilo.
 
-## LS. La ley de los santuarios (Berón 2026-12-26 01:37, [canon/decisiones.md](canon/decisiones.md))
+## LS. La ley de los santuarios (Berón 2026-12-26, [canon/decisiones.md](canon/decisiones.md))
 
-Cada santuario: un **dragón** (guardián, nivel 4), una **catástrofe natural** que cubre los límites del mapa (nivel 4),
-sus **insignias** (nivel 3) y su **jefe final** (nivel 5). Inventario por escenario según los documentos de diseño (a
-comprobar en el juego al tocar cada uno); «?» = no consta.
+Cada escenario: un **guardián al nivel del dragón** (el kraken, el Ichthyotitan y el Quetzalcoatlus cuentan), la
+**catástrofe natural** de sus límites, sus **insignias** (animales de su hábitat explotados por los humanos), su **jefe
+final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx tools/canon/ley-santuarios.ts` (datos en
+`src/modules/levels/data/ley-santuarios.ts`); la tabla es su resumen del 2026-12-26.
 
-| Escenario | Dragón | Catástrofe en los límites | Insignia | Jefe final |
-|---|---|---|---|---|
-| 1 · hielo (glaciar) | ? | ? | el cerdo | **el Wendigo** |
-| 1 · sabana recreada (`lengai`) | el dragón guardián | la tormenta de polvo | ? | ? |
-| 1 · sabana nueva (`sabana`) | ? | la barrera del borde | ? (el pangolín era de la del Serengeti) | ? |
-| 1 · selva amazónica | ? | el bosque que da vueltas | ? | ? |
-| polo del dragón de hielo | el dragón de hielo | la ventisca | ? | ? |
-| 2 · nave | — (el kraken, no dracónico) | ? | el cangrejo herradura | ? |
-| 2 · fondo marino | el Ichthyotitan (reptil marino, ¿vale?) | el muro de corrientes | el pez borrón | ? |
-| 3 · reino | el dragón | ? (¿el mar de nubes?) | la abeja | ? |
-| 3 · isla | el Quetzalcoatlus (pterosaurio, ¿vale?) | ? | la paloma bravía | ? |
-| 8 · Casa Santuario | ? | ? | ? | ? |
+| Escenario | Guardián | Catástrofe | Insignia | Jefe final | Maestros por especie |
+|---|---|---|---|---|---|
+| 1 · hielo (`santuario`) | — | el piteraq | — (el cerdo se guarda para otro santuario) | el Wendigo | — (los de granja se guardan) |
+| 1 · sabana nueva (`sabana`) | — | tormenta de polvo | — | — | 0 de 17 |
+| 1 · lengai (se retira) | el dragón | tormenta de polvo | — | — | 0 de 10 |
+| 1 · selva | — | el bosque que da vueltas | — | — | 0 de 10 |
+| 1 · polo (`polo`) | — | la ventisca | — | el Wendigo | 0 de 10 |
+| 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | — | ¿? | 0 de 10 |
+| 2 · nave | el kraken | — | cangrejo herradura | — | sin lista de especies |
+| 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón | — | sin lista de especies |
+| 3 · reino | el dragón | viento de la membrana | abeja | — | sin lista de especies |
+| 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía | — | sin lista de especies |
 
-- [ ] LS1. Un jefe final por santuario, diseñado con Berón (criatura fantástica; el Wendigo es el modelo).
-- [ ] LS2. Dragón donde falta (hielo, sabana nueva, selva, nave del 2, isla del 3, santuario 8), o que Berón diga si el
-  kraken, el Ichthyotitan y el Quetzalcoatlus cuentan como su «dragón».
-- [ ] LS3. Catástrofe natural en los límites donde falta (hielo, nave del 2, reino e isla del 3, santuario 8).
-- [ ] LS4. Insignia donde falta (las sabanas, la selva, el polo, el santuario 8).
+- [ ] LS1. Un jefe final por santuario, diseñado con Berón (el Wendigo es el modelo).
+- [ ] LS2. Guardián donde falta (hielo, sabana nueva, selva, polo).
+- [ ] LS3. Catástrofe en la nave del 2.
+- [ ] LS4. Insignias donde faltan (todo el 1).
+- [ ] LS5. Un maestro por especie en cada escenario, y la lista de especies del 2 y el 3 en la ley.
+- [ ] LS6. Llevar la comprobación a la portada o al Mapa (hoy solo el script y la prueba).
 
 ## SM. La Sabana nueva, SAB-MAP-001 (Berón 2026-12-25, [design/sabana-map.md](design/sabana-map.md))
 

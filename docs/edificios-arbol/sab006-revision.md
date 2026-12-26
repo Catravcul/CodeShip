@@ -511,6 +511,14 @@ Avisos del revisor al fusionar la vuelta 26 de las salas (piden Blender):
 - Con la puerta de acero a su tamaño de lámina, lo que la flanquea ya no necesita correrse: solo se corre una cosa en
   conservación (junto a una puerta dorada, que sí crece con su arco).
 
+Avisos del revisor al fusionar la vuelta 27 de las salas (piden Blender):
+- `finas` guarda `dentro`, `r0` y `r1` de cada grupo fino para cada puerta antes de mover nada: un quiosco en la
+  ventana de dos puertas se corre para la primera y luego otra vez para la segunda con los datos viejos (puede acabar en
+  la pared o fuera del vano). Tras correr un grupo, saltar sus otras entradas o recalcularlas desde `cajas`/`m.v`.
+- `holgar` toma los vértices de las puertas de acero del `ACEROS` global que llena `cascara`; solo funciona porque
+  `construir` llama a las dos seguidas sobre la misma malla. Pasar los tramos de `cascara` a `holgar` (o guardarlos en
+  `m`) o comprobar que todos quedan por debajo de `nv0`.
+
 ## Órdenes
 
 `BL` = `"/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup`, desde `tools/blender/`.

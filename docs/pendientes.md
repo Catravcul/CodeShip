@@ -952,7 +952,8 @@ Lo que todavía se aparta de la lámina, por lo que más se nota:
 - [x] Tercera ronda: sonrisa abierta de Nevaeh; cuello, pantalón, bufanda y cadena de la espalda de Kushal; la falda de Doménica, abierta sobre el muslo izquierdo.
 - [x] Cuarta ronda (Berón, 2026-12-26): proporciones de la lámina en los tres, brazos normales de Kushal, perfiles según el dibujo y ojos grandes de Nevaeh.
 - [x] Quinta ronda: ojos, barbilla y raya al medio de Nevaeh; labios, ojos y flequillo de Doménica; barbilla, labios y párpados de Kushal.
+- [x] Sexta ronda (Berón, 2026-12-26): párpado alto marcado y bajo liso en Kushal y Nevaeh, mirada baja de Kushal, más frente e iris más pequeño de Nevaeh.
 - [ ] El moño de Nevaeh, más suelto que el actual (en la lámina, bucles más finos y desordenados).
 - [ ] Las botas de Doménica, con más vueltas de cuero.
-- No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la mirada baja de Kushal (el esqueleto y la pose neutra son los mismos para todos).
+- No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la agachada de Kushal (el esqueleto y la pose neutra son los mismos para todos).
 - [ ] **Doménica** pesa 6,9 MB (Kushal 4,5; Nevaeh 3,9): lo que más ocupa es la melena y la falda.

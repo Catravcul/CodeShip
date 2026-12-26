@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon, otra_pierna,
+from lamina_base import (LADOS, TAU, Lienzo, Monton, alisar, borla, bvh_rejilla, cinta, curva, lienzo_metal, lienzo_pelo, linea, material, mechon, otra_pierna, pestanas,
                          quitar_piel, ruido, suave, torno, zapato_corte)
 
 MORADO, MORADO_OSC, MARINO, VERDE, VINO = 0x54205f, 0x33183f, 0x201d3c, 0x1b3432, 0x66213f
@@ -486,6 +486,10 @@ def vestir(body, eyes, P, C):
     tex.c *= (.65 + .6 * (np.sin(tex.U * 40 + 6 * tex.V) * .5 + .5) ** 2)[..., None]
     tex.tela(.2, 6)
     partes.append(cuero.objeto(C, material("cuero", tex, rough=.7)))
+
+    M = Monton("pestanas")                                                 # (heavy upper lids: the line of the lashes and the crease)
+    pestanas(M, C, eyes, .0022, .006, -.15, sobre=True, pliegue=.0070)
+    partes.append(M.objeto(C, material("pestanas", None, 0x15100f, .7)))
 
     # the skin under it all goes away, save what the torn knees show
     c, W = C.co, C.W

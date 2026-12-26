@@ -166,7 +166,7 @@ SUBIDA_A, SUBIDA_R = math.radians(160), 3.0  # the winding stair up to the high 
 MIRADOR = ((0.0, -17.6), 7.0, 6.0)  # the front terrace under the membrane (the side views, the view from below): centre, N0's and N1's radius
 EMBLEMA = Vector((0, -33.0, 24.9))  # the apple's heart
 MANZANA = (8.2, 7.4, 2.6)  # its half width, half height and half depth
-V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -19, 30.6)), Vector((0, -6, 38.2))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
+V_PIE, V_IZQ, V_ALTO = Vector((0, -32.0, 14.6)), Vector((-26, -13, 30.6)), Vector((0, -6, 38.2))  # the membrane's corners (its tips out to the stalks of the leaves and turned up, as the front view)
 LAGO = ((0, -37.5), 19.0, 12.0, 1.0)  # centre, half axes, the water's height
 AGUA_EJE = (0, -33)
 
@@ -897,6 +897,8 @@ def borde_membrana(t):
     if i in (0, 3):  # foot to tip: hollowed towards the heart
         # (Round 33 tried it climbing beside the apple and turning out at its shoulder: the sheets, enlarged, draw it
         # straight from the tip to the frame's lower side, as here.)
+        # (Round 33 also tried its tips 6 m further forward, to bring them down in the hero view: the skin then passed
+        # before the apple's frame and hid its sides.)
         ctrl = medio + Vector((medio.x * 0.3, -19.0, 4.0))  # (front view: the lower rim rises straight to the tip, it does not belly down)
     else:  # tip to top: a gentle arc up to the peak
         ctrl = medio + Vector((medio.x * 0.3, -5.0, 0.8))  # (front and hero views: its outline falls from the peak to the tips, it does not sag between them)
@@ -1087,14 +1089,16 @@ def roca_calida(m, *a, **k):
     m.col[b:] = [c if mt == MUSGO else (c[0], c[1] * 0.86, c[2] * 0.76) for c, mt in zip(m.col[b:], m.mat[b:])]
 
 
-def canto(m, c, s, semilla, rz=0.0, musgo=0.35):
+def canto(m, c, s, semilla, rz=0.0, musgo=0.35, sub=2):
     """(Round 33) a river boulder of size s = (x, y, z) sitting on its c: round and worn, as the sheets' stones are (the
-    kit's is chiselled), a few soft lumps to it, lighter above, moss on some of what looks up."""
+    kit's is chiselled), a few soft lumps to it, lighter above, moss on some of what looks up. One skin, its moss
+    painted on it: a second material would be a second skin and a hard seam round every patch (seen in the game).
+    sub: 2 is 80 faces, enough from afar; 3, 320, for a great stone one stands beside."""
     import bmesh
 
     rng = random.Random(semilla)
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
     lob = [(Vector([rng.uniform(-1, 1) for _ in range(3)]).normalized(), rng.uniform(-0.16, 0.22)) for _ in range(5)]
     for v in bm.verts:
         d = v.co.normalized()
@@ -1106,19 +1110,17 @@ def canto(m, c, s, semilla, rz=0.0, musgo=0.35):
     M = giro(rz, c)
     vs = [M @ v.co for v in bm.verts]
     tono = rng.uniform(0.86, 1.04)
-    for verde in (False, True):
-        fs, cols = [], []
-        for f in bm.faces:
-            if (f.normal.z > 0.55 and rng.random() < musgo) != verde:
-                continue
-            k = tono * (0.66 + 0.3 * max(0.0, f.normal.z) + rng.uniform(-0.03, 0.03))
-            fs.append(tuple(v.index for v in f.verts))
-            cols.append((min(1, k), min(1, k * 0.86), min(1, k * 0.76)))
-        if fs:
-            b = len(m.col)
-            m.add(vs, fs, MUSGO if verde else PIEDRA, (1, 1, 1), liso=True, fija=True)
-            if not verde:
-                m.col[b:] = cols
+    manchas = [(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.9, 1.6))).normalized(), rng.uniform(0.80, 0.93)) for _ in range(3)] if rng.random() < musgo * 2 else []
+    fs, cols = [], []
+    for f in bm.faces:
+        n = f.normal
+        k = tono * (0.66 + 0.3 * max(0.0, n.z))
+        verde = any(n.dot(d) > ancho for d, ancho in manchas)  # its moss: a patch or three on what looks up, not a speckle
+        fs.append(tuple(v.index for v in f.verts))
+        cols.append((0.5 * k, 0.72 * k, 0.3 * k) if verde else (min(1, k), min(1, k * 0.86), min(1, k * 0.76)))
+    b = len(m.col)
+    m.add(vs, fs, PIEDRA, (1, 1, 1), liso=True, fija=True)
+    m.col[b:] = cols
     bm.free()
 
 
@@ -1146,7 +1148,8 @@ def g_agua(m):
         alto_ = m.rng.uniform(2.2, 3.1)
         if any(cerca(a, b) < 0.12 for b in presas):
             continue
-        nivelar(m, (0, 1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5)
+        nivelar(m, (0,), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 3)
+        nivelar(m, (1, 2), canto, E(a, 1.08, 0.0) - Z * 0.3, (s, s * 0.8, alto_ + 0.5), 600 + i, a, 0.5, 2)
     for i, a in enumerate(presas):  # (the hero view: white water stepping down between the stones into a small pool)
         lado = Vector((-math.sin(a), math.cos(a), 0)) * 1.5
         p0, p1, p2, p3 = E(a, 0.97, za + 0.03), E(a, 1.1, za + 0.03), E(a, 1.19, 0.5), E(a, 1.3, 0.06)

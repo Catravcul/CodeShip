@@ -51,7 +51,14 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
 - La membrana (vueltas 23 y 24) es una capucha: su cresta, a 39,5 m detrás de la manzana, es el pico de la frontal; su
   contorno cae del pico a las puntas (a 33 m, junto al tallo de las hojas solares) sin hundirse entre ellos, y su piel es
   un nácar azulado, menos transparente. El borde bajo sube recto del pie a la punta, como en la principal; en la frontal
-  de la lámina hace una ese pegada a la manzana.
+  de la lámina hace una ese pegada a la manzana. Vuelta 33: ampliadas, las dos láminas lo dibujan recto de la punta al
+  costado bajo del marco, así que se queda recto (probado subiendo junto a la manzana: tapaba menos terraza pero la
+  membrana quedaba en visera plana). Sus puntas bajan 2,4 m (a 30,6) y la cresta sube 2,4 (a 40,4): en la principal la
+  cresta queda a 0,4 manzanas sobre las puntas (la lámina, 0,6) y las puntas a un cuarto de manzana sobre su borde
+  alto (la lámina, a ras). Más bajas no caben: rozan la cabeza en la terraza alta. Más adelantadas (probado, 6 m) la
+  piel pasa por delante del marco de la manzana y lo tapa.
+- El marco de la manzana (vuelta 33) es oro amarillo vivo (`ORO_MARCO`), como en las láminas; el resto del oro sigue
+  siendo la madera dorada, más cálida.
 - Las copas (vuelta 24) llevan racimos que cuelgan por el borde, como las cabezas redondas de la principal; las de la
   lámina dejan ver más ramas entre racimo y racimo. Los del árbol de atrás que caían delante de la cúpula grande van
   altos (vuelta 25): en la principal la cúpula se ve entera, con el tronco y sus ramas detrás. Los de los dos árboles
@@ -65,7 +72,10 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   en abanico hasta abajo y la principal, que manda, en columna; hasta entonces se abría a 7 m. El jardín del estanque
   y del claro lleva macizos redondos de verde bajo las hojas (`macizo`) y cuatro palmeras detrás del estanque, como
   en la principal. Las piedras llevan el tono rosado de la lámina (vuelta 31, `roca_calida`); siguen talladas, y las de
-  la lámina son redondas.
+  la lámina son redondas. Desde la vuelta 33 las del estanque y sus saltos son cantos rodados (`canto`: una bola con
+  bultos suaves, más clara por arriba, con el musgo pintado en la misma piel; 320 caras de cerca y 80 de lejos: en el
+  juego, con 80 y el musgo en otro material, de cerca se veían talladas), la mitad más grandes (4,2 a 6,2 m),
+  y se tocan como en la principal; las del arroyo siguen talladas.
 - Las hojas solares (vuelta 31) llevan el borde en cinco lóbulos por lado, un nervio a cada muesca, el nervio central
   grueso y un tallo dorado recio que se abre como una trompeta donde empieza la hoja, como en la principal y la frontal.
 - Las hojas solares son azules también por debajo (las laterales las enseñan así).
@@ -371,6 +381,15 @@ toda la sala. Medido con los obstáculos del juego, un cuerpo de 2 m (tres perso
   catálogo es el de llegada); ahora sale por la misma línea hasta la terraza, dentro del aro donde se ofrece «Entrar».
 - Corregido al fusionar: en las salas de varios niveles (`piso`, la Matriz), «Salir» y «Pasar» se ofrecían también en una
   galería encima de su punto; `pasoEn` mira ya la altura de su luz.
+
+## Exterior, vuelta 33 (decimoséptima tanda)
+
+Comparadas la principal y la frontal: el borde bajo y las puntas de la membrana, el marco de la manzana y las piedras del
+estanque (arriba, en «Aún difiere», lo que se cambió y lo que se probó y no). Comprobado al exportar: `CHOQUES 0`; el
+plano de pisar cambia en el suelo (las piedras, más grandes) y en el borde de las terrazas de los invernaderos B y C
+(la punta de la membrana cruza su barandilla 2,4 m más abajo: 133 y 75 celdas más de 6728, en el borde; el anillo se
+sigue andando por el otro lado). Peso: 6,42 MB el de lejos (antes 6,50) y 5,14 MB el de cerca (antes 5,11). Mirado en el juego (sabana nueva): la
+manzana con su marco amarillo y, junto al estanque, las piedras redondas con su musgo.
 
 ## Órdenes
 

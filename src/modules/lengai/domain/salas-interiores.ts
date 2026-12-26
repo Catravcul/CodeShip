@@ -15,12 +15,12 @@ import { EDIFICIO_RESIDENCIAS } from "./residencias";
  * LAS SALAS INTERIORES, escena aparte (Berón 2026-12-21 20:50: «cada edificio tendrá su interior como si fuese una escena
  * aparte, desde fuera solo se ve el exterior y quizás una ficción del interior, para realmente ver e interactuar con el
  * interior 3d es necesario entrar en el árbol»; 20:52: «mundos aparte… sin dar importancia a la coherencia
- * interior-exterior»). Cada sala es un modelo suelto, idéntico a su lámina, con la sabana pintada tras sus cristales
- * (tools/blender/residencias_salas.py, convivencia_salas.py → public/modelos/<glb>.glb.gz); se entra por una puerta del
- * exterior (el botón naranja «Entrar») o desde el Mapa, y «Salir» devuelve a donde estaba.
+ * interior-exterior»). Cada sala es un modelo suelto, idéntico a su lámina (tools/blender/residencias_salas.py,
+ * convivencia_salas.py → public/modelos/<glb>.glb.gz). Las de un edificio están unidas por pasillos en un solo interior,
+ * con una entrada: interior-edificio.ts.
  *
  * Para añadir las salas de otro edificio-árbol: su modelo, una entrada en SALAS_INTERIORES (forma del suelo, muebles que
- * paran, llegada) y sus puertas en PUERTAS_SALAS (docs/edificios-arbol/README.md «Interiores»).
+ * paran, llegada) y su sitio y sus puertas en INTERIORES (docs/edificios-arbol/README.md «Interiores»).
  *
  * Plano de la sala: metros, 0 su centro, x e y como en Blender (en la escena, x y −z), el suelo a 0. Puro.
  */
@@ -65,69 +65,6 @@ export interface SalaInterior {
    * its place in the building has its things, and so its people, that many times as far from its middle.
    */
   readonly origen?: { readonly edificio: EdificioArbol; readonly bx: number; readonly by: number; readonly z: number; readonly ancha?: number };
-  /**
-   * Its points: the way out of the building and its doors to other rooms. Without them, one point: the way out, where
-   * she arrives (`pasosDe`).
-   */
-  readonly pasos?: readonly PasoSala[];
-}
-
-/**
- * A POINT OF A ROOM where the button is offered, marked by a light on its floor (Berón 2026-12-25: «veo el botón de salir
- * siempre en lugar de mostrarse solo en el punto de salida… se debería colocar una luz o similar en los puntos de entrada
- * y salida y en los puntos para pasar a otras salas sería de otro color»). Without `a`, the way out of the building
- * («Salir»); with it, the door to that room («Pasar»). Common to every tree-building's rooms.
- */
-export interface PasoSala {
-  readonly x: number;
-  readonly y: number;
-  /** How near she must stand, m. */
-  readonly r: number;
-  /** The room this door leads to (a `SalaInterior` id); none: the way out. */
-  readonly a?: string;
-}
-/** How near a point she must stand for its button, m. */
-export const ALCANCE_PASO = 2.4;
-
-/** A room's points. One that declares none has its way out where she arrives. */
-export function pasosDe(s: SalaInterior): readonly PasoSala[] {
-  return s.pasos ?? (SALIDAS.get(s) ?? SALIDAS.set(s, [{ x: s.llegada.x, y: s.llegada.y, r: ALCANCE_PASO }]).get(s)!);
-}
-const SALIDAS = new WeakMap<SalaInterior, readonly PasoSala[]>();
-
-/**
- * The point she stands at (the nearest, if two reach her), or none: then no button. pies: her height over the room's
- * floor; in a room of several levels (`piso`) a point is only on the floor its light stands on, not a gallery over it.
- */
-export function pasoEn(s: SalaInterior, x: number, y: number, pies = 0): PasoSala | undefined {
-  let mejor: PasoSala | undefined;
-  let k = 1;
-  for (const p of pasosDe(s)) {
-    if (s.piso && Math.abs(pies - (sueloSala(s, p.x, p.y, 0) ?? 0)) > 1) continue;
-    const d = Math.hypot(x - p.x, y - p.y) / p.r;
-    if (d <= k) [mejor, k] = [p, d];
-  }
-  return mejor;
-}
-
-/** Where she appears in a room coming through the door from another (`desde`, its id): before the door back, looking at the room's middle; from outside, or with no such door, where one always arrives. */
-export function llegadaPor(s: SalaInterior, desde?: string): SalaInterior["llegada"] {
-  const p = desde === undefined ? undefined : pasosDe(s).find((q) => q.a === desde);
-  return p ? { x: p.x, y: p.y, mira: { x: 0, y: 0 } } : s.llegada;
-}
-
-/**
- * A door in the exterior: standing within `r` of its middle (cx, cz) at its floor's height, the orange button offers its
- * room; on leaving it, she stands at (x, z) on that floor (y), if she came from the Mapa.
- */
-export interface PuertaSala {
-  readonly sala: string;
-  readonly cx: number;
-  readonly cz: number;
-  readonly r: number;
-  readonly x: number;
-  readonly z: number;
-  readonly y: number;
 }
 
 const RAD = Math.PI / 180;
@@ -351,17 +288,7 @@ const SAB002: Readonly<Record<string, readonly [string, string]>> = {
 export const EDIFICIO_SAB002 = "SAB-002 · Centro de Formación Intelectual";
 // Its own plan (tools/blender/sab002.py: the school with its package's changes), at the school's site: only its rooms' floors are read.
 const PLAN_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, EDIFICIO_ESCUELA.sitio);
-// Its doors between rooms (Berón 2026-12-25: «las salas de un edificio comunican entre sí por puertas»): the two labs on
-// the low decks with each other, the greenhouse and the library on the high ones, each lab with the room over it on its
-// side of the tree, and the observatory with the two under it.
-const VECINAS_SAB002: Readonly<Record<string, readonly string[]>> = {
-  quimica: ["fisica", "biologia"],
-  fisica: ["quimica", "biblioteca"],
-  biologia: ["biblioteca", "observatorio", "quimica"],
-  biblioteca: ["biologia", "fisica", "observatorio"],
-  observatorio: ["biologia", "biblioteca"],
-};
-const SALAS_SAB002_SUELTAS: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
+export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx, by, z, r, alto }) => {
   const piso = (x: number, y: number, pies: number): number | undefined => {
     const q = PLAN_SAB002.aEscena(bx + x, by + y);
     const h = PLAN_SAB002.piso(q.x, q.z, z + pies);
@@ -382,35 +309,16 @@ const SALAS_SAB002_SUELTAS: readonly SalaInterior[] = SALAS_SAB002.map(({ id, bx
       }
     return undefined;
   };
-  // Where she appears and leaves: by the room's south side (the way in), looking at its middle.
+  // Where she appears: by the room's south side (the way in), looking at its middle.
   const llegada = junto(-90) ?? { x: 0, y: -(r - 1.5) };
-  const pasos: PasoSala[] = [{ ...llegada, r: ALCANCE_PASO }];
-  for (const v of VECINAS_SAB002[id] ?? []) {
-    const o = SALAS_SAB002.find((s) => s.id === v)!;
-    // Towards the other room in the plan, or as near that as there is a clear spot apart from the other points.
-    const g = (Math.atan2(o.by - by, o.bx - bx) * 180) / Math.PI;
-    for (const dg of [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180]) {
-      const p = junto(g + dg);
-      if (p && pasos.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 2 * ALCANCE_PASO + 0.1)) {
-        pasos.push({ ...p, r: ALCANCE_PASO, a: `sab-002:${v}` });
-        break;
-      }
-    }
-  }
   const [nombre, desc] = SAB002[id]!;
-  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso, pasos, origen: { edificio: PLAN_SAB002, bx, by, z } };
+  return { id: `sab-002:${id}`, edificio: EDIFICIO_SAB002, nombre, desc, lamina: "SAB-002 V1.0", glb: `sab-002-${id}`, forma: { tipo: "redonda", r }, obstaculos: [], alto, cupula: id !== "quimica" && id !== "fisica", llegada: { ...llegada, mira: { x: 0, y: 0 } }, piso, origen: { edificio: PLAN_SAB002, bx, by, z } };
 });
-// A door only where the other room has its door back (one with no clear spot for it keeps the way round).
-export const SALAS_INTERIOR_SAB002: readonly SalaInterior[] = SALAS_SAB002_SUELTAS.map((s) => ({
-  ...s,
-  pasos: s.pasos!.filter((p) => !p.a || SALAS_SAB002_SUELTAS.find((o) => o.id === p.a)!.pasos!.some((q) => q.a === s.id)),
-}));
-
 // ── SAB-006, the Centro de Alimentación (Berón 2026-12-25; tools/blender/sab006_salas.py): its eleven round rooms, each a
 // scene apart after its own sheet (S03-C … S08-A), a living trunk (or the kitchen's column) at the middle of each. The way
 // in and out is the door at its south side; its furniture, the cells its script reads off the model between knee and head.
 // Each is its sheet's room made wider, its furniture as large as drawn and further apart, so that three walk abreast
-// through it; and it has doors to its neighbours, up and down its tree and along its level (`pasos`).
+// through it; its doors, where the corridors to the others begin, are in data/interiores-planta.ts.
 const SAB006: Record<string, string> = {
   escuela: "Los puestos de cocina de los aprendices alrededor del árbol, bajo los arcos dorados",
   preparacion: "Islas de lavado y corte, cubetas de verdura y fregaderos",
@@ -436,7 +344,7 @@ const celdasSab006 = (ocupado: string, r: number): Obstaculo[] => {
   }
   return out;
 };
-export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, salida, pasos, ocupado }) => ({
+export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map(({ id, r, alto, cupula, medio, nombre, lamina, llegada, ocupado }) => ({
   id: `sab-006:${id}`,
   edificio: EDIFICIO_SAB006,
   nombre,
@@ -448,7 +356,6 @@ export const SALAS_INTERIOR_SAB006: readonly SalaInterior[] = SALAS_SAB006.map((
   alto,
   cupula,
   llegada: { x: llegada[0], y: llegada[1], mira: { x: 0, y: 0 } },
-  pasos: [{ x: salida[0], y: salida[1], r: ALCANCE_PASO }, ...pasos.map(([x, y, a]) => ({ x, y, r: ALCANCE_PASO, a: `sab-006:${a}` }))],
 }));
 
 export const SALAS_INTERIORES: readonly SalaInterior[] = [...SALAS_RESIDENCIAS, ...SALAS_CONVIVENCIA, ...SALAS_MATRIZ];
@@ -463,8 +370,23 @@ export function libreEnSala(s: SalaInterior, x: number, y: number, margen = 0): 
     f.tipo === "redonda"
       ? Math.hypot(x, y) <= f.r - margen
       : (x / (f.a - margen)) ** 2 + (y / (f.b - margen)) ** 2 <= 1 || (!!f.cuello && x >= 0 && x <= f.cuello.hasta - margen && Math.abs(y) <= f.cuello.medio - margen);
-  return enForma && s.obstaculos.every((o) => Math.hypot(x - o.x, y - o.y) >= o.r + margen);
+  if (!enForma) return false;
+  const celdas = celdasDe(s);
+  for (let i = Math.floor(x - margen); i <= Math.floor(x + margen); i++)
+    for (let j = Math.floor(y - margen); j <= Math.floor(y + margen); j++) for (const o of celdas.get(i * 4096 + j) ?? []) if (Math.hypot(x - o.x, y - o.y) < o.r + margen) return false;
+  return true;
 }
+/** A room's furniture by the square metre it is in: some rooms have over a thousand pieces, and each step asks for them. */
+function celdasDe(s: SalaInterior): ReadonlyMap<number, readonly Obstaculo[]> {
+  let m = CELDAS.get(s);
+  if (m) return m;
+  CELDAS.set(s, (m = new Map()));
+  for (const o of s.obstaculos)
+    for (let i = Math.floor(o.x - o.r); i <= Math.floor(o.x + o.r); i++)
+      for (let j = Math.floor(o.y - o.r); j <= Math.floor(o.y + o.r); j++) (m.get(i * 4096 + j) ?? m.set(i * 4096 + j, []).get(i * 4096 + j)!).push(o);
+  return m;
+}
+const CELDAS = new WeakMap<SalaInterior, Map<number, Obstaculo[]>>();
 
 /** A point of the exterior scene in the room's (x, y up, z = −plan y), for a room cut from its building; or undefined. */
 export function enSala(s: SalaInterior, x: number, y: number, z: number): { x: number; y: number; z: number } | undefined {
@@ -506,92 +428,3 @@ export const techoSala = (s: SalaInterior, x: number, y: number): number => {
   const R = s.forma.r + 0.6;
   return Math.max(2.2, s.alto * Math.sqrt(Math.max(0, 1 - (Math.hypot(x, y) / R) ** 2)));
 };
-
-/** The third-person camera kept in the room: pulled towards her until it is inside the walls and under the ceiling. */
-export function camaraEnSala(s: SalaInterior, ojo: { x: number; y: number; z: number }, cam: { x: number; y: number; z: number }): { x: number; y: number; z: number } {
-  const dentro = (p: { x: number; y: number }) => {
-    const f = s.forma;
-    return f.tipo === "redonda"
-      ? Math.hypot(p.x, p.y) <= f.r + 0.3
-      : (p.x / (f.a + 0.2)) ** 2 + (p.y / (f.b + 0.2)) ** 2 <= 1 || (!!f.cuello && p.x >= 0 && p.x <= f.cuello.hasta + 0.2 && Math.abs(p.y) <= f.cuello.medio + 0.2);
-  };
-  for (let k = 1; k >= 0; k -= 0.1) {
-    const p = { x: ojo.x + (cam.x - ojo.x) * k, y: ojo.y + (cam.y - ojo.y) * k, z: ojo.z + (cam.z - ojo.z) * k };
-    if (dentro(p) && p.z <= techoSala(s, p.x, p.y) - 0.25) return p;
-  }
-  return ojo;
-}
-
-/** A clear spot on a floor of a building, near `grados` from its middle: tried at these distances, then all round. */
-function puntoLibre(e: EdificioArbol, pisoId: string, grados: number, ds: readonly number[]): { x: number; z: number; y: number } {
-  const p = e.plano.pisos.find((q) => q.id === pisoId);
-  if (!p) throw new Error(`sin piso ${pisoId}`);
-  for (const da of [0, 20, -20, 45, -45, 90, -90, 135, -135, 180])
-    for (const d of ds) {
-      const a = (grados + da) * RAD;
-      const q = e.aEscena(p.bx + Math.cos(a) * d, p.by + Math.sin(a) * d);
-      const h = e.piso(q.x, q.z, p.z);
-      if (typeof h === "number" && Math.abs(h - p.z) < 0.3) return { ...q, y: p.z };
-    }
-  return { ...e.aEscena(p.bx, p.by), y: p.z };
-}
-
-/** A pod's floor radius, from the building's plan. */
-const rPod = (id: string): number => EDIFICIO_RESIDENCIAS.plano.pisos.find((p) => p.id === id)!.r;
-
-/** A door round a clear spot of a floor (its reach `r` round that spot, or round the floor's middle if `todo`). */
-function puerta(sala: string, e: EdificioArbol, pisoId: string, grados: number, ds: readonly number[], r: number, todo = false): PuertaSala {
-  const q = puntoLibre(e, pisoId, grados, ds);
-  const p = e.plano.pisos.find((f) => f.id === pisoId)!;
-  const c = todo ? e.aEscena(p.bx, p.by) : q;
-  return { sala, cx: c.x, cz: c.z, r, ...q };
-}
-
-/**
- * The doors in the exteriors. Residencias: each of the 18 homes (its pod) to the S04 home, the big pods (7 m and
- * more) to N1's; the dining deck round the great tree to S14; a spot by the rim of the other decks to the kitchen (N3),
- * the lounge (N4) and the bathroom (N5); the two greenhouses to S06; the upbringing pod to S15. Centro de Convivencia: where the exterior paints rooms lit — four workshops round the central tree at N2 (not
- * behind its trunk), the theatre in the arched pavilion at N4, games/reading/meetings/meditation at N3, dining and kitchen
- * by the east glass dome, tasting in the west kiosk — a garden on each side tree and the vegetable garden on the east tree's upper deck. Matriz: each glass room's floor.
- */
-export const PUERTAS_SALAS: readonly PuertaSala[] = [
-  ...EDIFICIO_RESIDENCIAS.plano.pisos
-    .filter((p) => /^V\d\d$/.test(p.id))
-    .map((p) => puerta(p.r >= 7 ? DORMITORIO.id : VIVIENDA.id, EDIFICIO_RESIDENCIAS, p.id, 0, [0, 1, 2], p.r * 0.85, true)),
-  puerta(COMEDOR.id, EDIFICIO_RESIDENCIAS, "A01-N1", 250, [8, 7.5, 8.5], 10.5, true),
-  puerta(COCINA.id, EDIFICIO_RESIDENCIAS, "A01-N2", 0, [8, 7.5, 9], 1.8),
-  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A01-N3", 210, [7.5, 7, 8.5], 1.8),
-  puerta(SALON.id, EDIFICIO_RESIDENCIAS, "A02-N1", 180, [7, 6.5, 8], 1.8),
-  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A02-N2", 295, [5.5, 6, 6.5], 1.8),
-  puerta(BANO.id, EDIFICIO_RESIDENCIAS, "A03-N1", 90, [4.5, 4, 5], 1.8),
-  puerta(CRIANZA.id, EDIFICIO_RESIDENCIAS, "crianza", 0, [0, 1, 2], rPod("crianza") * 0.85, true),
-  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A01", 0, [0, 1.5, 3], rPod("inv-A01") * 0.85, true),
-  puerta(HUERTO.id, EDIFICIO_RESIDENCIAS, "inv-A02", 0, [0, 1.5, 3], rPod("inv-A02") * 0.85, true),
-  ...[25, 45, 135, 155].map((g, i) => puerta(SALAS_CONVIVENCIA[i]!.id, EDIFICIO_CONVIVENCIA, "centro", g, [7.5, 7, 8, 6.5], 1.2)),
-  puerta(SALAS_CONVIVENCIA[4]!.id, EDIFICIO_CONVIVENCIA, "centro-4", 200, [1.5, 0, 3], 3, true),
-  ...SALAS_CONVIVENCIA.slice(5, 9).map((s, i) => puerta(s.id, EDIFICIO_CONVIVENCIA, "centro-3", 162.5 + 25 * i, [8, 7.5, 8.5, 7], 1.2)),
-  puerta(SALAS_CONVIVENCIA[9]!.id, EDIFICIO_CONVIVENCIA, "domo-este", 180, [5.4, 5, 5.8], 1.2),
-  puerta(SALAS_CONVIVENCIA[10]!.id, EDIFICIO_CONVIVENCIA, "domo-este", 0, [5.4, 5, 5.8], 1.2),
-  puerta(SALAS_CONVIVENCIA[11]!.id, EDIFICIO_CONVIVENCIA, "kiosco", 0, [0, 1, 2], 2.4, true),
-  puerta(SALAS_CONVIVENCIA[12]!.id, EDIFICIO_CONVIVENCIA, "oeste", 90, [5, 4, 6, 3], 1.8),
-  puerta(SALAS_CONVIVENCIA[13]!.id, EDIFICIO_CONVIVENCIA, "este", 90, [5, 4, 6, 3], 1.8),
-  puerta(SALAS_CONVIVENCIA[14]!.id, EDIFICIO_CONVIVENCIA, "este-3", 90, [4, 3, 5, 2], 1.8),
-  // The Matriz: anywhere on a glass room's floor (its painted inside is seen from it).
-  ...SALAS_MATRIZ.map((s, i) => {
-    const k = s.id.slice(7);
-    const r = INTERIORES_MATRIZ[i]!.semi[0];
-    return puerta(s.id, EDIFICIO_MATRIZ, k, 270, [r * 0.45, r * 0.6, r * 0.3], r * 0.85, true);
-  }),
-];
-
-/** The door she stands at (its floor under her feet, within its reach), the nearest for its size if several. */
-export function puertaCerca(x: number, z: number, y: number, puertas: readonly PuertaSala[] = PUERTAS_SALAS): PuertaSala | undefined {
-  let mejor: PuertaSala | undefined;
-  let k = Infinity;
-  for (const p of puertas) {
-    if (Math.abs(y - p.y) > 1.2) continue;
-    const d = Math.hypot(x - p.cx, z - p.cz) / p.r;
-    if (d <= 1 && d < k) [mejor, k] = [p, d];
-  }
-  return mejor;
-}

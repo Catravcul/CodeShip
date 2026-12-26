@@ -1,7 +1,5 @@
 import type * as THREE from "three";
-import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
-import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
-import { PUERTA_PLANO_SAB001, PUERTA_PLANO_SAB002, puertaPlanoSab006, puertasModelo } from "@modules/sabana/domain/edificios";
+import { PUERTA_PLANO_SAB001, PUERTA_PLANO_SAB002, EDIFICIOS_TRAIDOS } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -19,8 +17,6 @@ export interface PuertaEdificio {
   readonly y: number;
   readonly z: number;
   readonly mira: { readonly x: number; readonly z: number };
-  /** The room it opens (an id of `salas`); none: the building's own way in, from the ground. */
-  readonly sala?: string;
 }
 
 export interface ExteriorEdificio {
@@ -58,14 +54,9 @@ function aqui(arte: EdificioArbolArte): ExteriorEdificio {
   return { root: arte.root, arte, listo: arte.listo, frame: (_c, alturaSol) => arte.frame(alturaSol) };
 }
 
-/** A room's door on its floor (the plan's middle and floor: model x = bx, z = −by), where she arrives in it. */
-const puertaSala = (s: SalaInterior, bx: number, by: number, z: number): PuertaEdificio => ({
-  x: bx + s.llegada.x,
-  y: z,
-  z: -(by + s.llegada.y),
-  mira: { x: bx, z: -by },
-  sala: s.id,
-});
+/** The door on the ground of a building brought from Lengai's savanna (sabana/domain/edificios.ts). */
+const puertaTraido = (id: string): readonly PuertaEdificio[] =>
+  EDIFICIOS_TRAIDOS.filter((t) => t.sitio.id === id).map((t) => ({ x: t.entrada.bx, y: 0, z: -t.entrada.by, mira: { x: 0, z: 0 } }));
 
 const delEdificio = (nombre: string): readonly SalaInterior[] => SALAS_INTERIORES.filter((s) => s.edificio === nombre);
 
@@ -80,7 +71,6 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     exterior: () => aqui(new Sab002()),
     puertas: [
       { x: PUERTA_PLANO_SAB002.bx, y: 0, z: -PUERTA_PLANO_SAB002.by, mira: { x: 0, z: 0 } }, // (out from the foot of its ramp, as in the sabana)
-      ...SALAS_INTERIOR_SAB002.map((s, i) => puertaSala(s, SALAS_SAB002[i]!.bx, SALAS_SAB002[i]!.by, SALAS_SAB002[i]!.z)),
     ],
     salas: SALAS_INTERIOR_SAB002,
     nota: "435 265 / 244 173 / 77 524 polígonos (cerca, media, lejos). La colisión del GLB es solo una caja: dentro se anda con el plano de la escuela.",
@@ -95,12 +85,6 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     puertas: [
       // the way in from the ground: the gate of the winding stair under the hall (sab006.py, caracol)
       { x: 6.6, y: 0, z: -1.7, mira: { x: 0, z: -1 } },
-      // Each on its room's own deck, just outside it (not the arrival point inside the room: off the smaller decks).
-      ...SALAS_INTERIOR_SAB006.map((s, i) => {
-        const d = SALAS_SAB006[i]!;
-        const p = puertaPlanoSab006(d);
-        return { x: p.bx, y: d.z, z: -p.by, mira: { x: d.bx, z: -d.by }, sala: s.id };
-      }),
     ],
     salas: SALAS_INTERIOR_SAB006,
     nota: "330 496 / 210 370 / 145 952 triángulos (cerca, media, lejos); cada sala, de 31 000 a 50 000 más la sabana de fondo. Cada sala es la de su lámina hecha más ancha (1,3 veces; el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, para que pasen tres personas juntas, y comunica con sus vecinas por puertas (luz azul; la salida, luz naranja). Medidas de la imagen, no del dossier. En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
@@ -132,8 +116,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     medidas: "260 × 200 × 180 m",
     donde: "Sabana nueva, en su claro del sector B2 (sobre la gran meseta); y en la sabana de Lengai",
     exterior: () => aqui(new MatrizFundacional(elCentro())),
-    // Its way in on the ground and its rooms' doors on their decks, as the new savanna has them (sabana/domain/edificios.ts).
-    puertas: puertasModelo("SAB-003"),
+    puertas: puertaTraido("SAB-003"),
     salas: delEdificio("Matriz Fundacional"),
   },
   {
@@ -143,7 +126,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     medidas: "110 × 57 × 52 m",
     donde: "Sabana nueva, en su claro del sector B4; y en la sabana de Lengai",
     exterior: () => aqui(new Residencias(elCentro())),
-    puertas: puertasModelo("SAB-004"),
+    puertas: puertaTraido("SAB-004"),
     salas: delEdificio("Residencias Comunitarias"),
   },
   {
@@ -153,7 +136,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     medidas: "85 × 50 × 45 m",
     donde: "Sabana nueva, en su claro del sector F7; y en la sabana de Lengai",
     exterior: () => aqui(new Convivencia(elCentro())),
-    puertas: puertasModelo("SAB-005"),
+    puertas: puertaTraido("SAB-005"),
     salas: delEdificio("Centro de Convivencia"),
   },
 ];

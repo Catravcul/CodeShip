@@ -92,6 +92,8 @@ final** y **un maestro por especie** de su fauna. La lista viva sale de `npx tsx
 - [ ] SM8. Medir en un móvil de verdad (iPhone 13) y ajustar lo que se dibuja; su recorrido PX.
 - [x] SM9. Las salas de SAB-002 parpadeaban. No era el paso de 16 bits (son 0,3 mm por sala): eran los troncos cortados en astillas a ras del suelo. Desde 2026-12-26 se cortan limpios; medido con cinco vistas por sala, queda bajo 200 píxeles de 960 000 (`docs/edificios-arbol/sab002-revision.md`, punto 13).
 - [x] SM10. SAB-006, terminado (2026-12-26). Lo que difiere es porque las láminas se contradicen o porque 24 muebles cerrarían el paso: [sab006-revision.md](edificios-arbol/sab006-revision.md), exterior 39 y salas 32.
+- [x] SM11. Los cinco edificios se recorren enteros por dentro (Berón 2026-12-26): puertas abiertas y pasillos entre salas, una sola entrada y una sola salida, y solo se dibujan la sala actual y las contiguas ([edificios-arbol/README.md](edificios-arbol/README.md)).
+- [ ] SM11b. De Berón: ver la galería de las Residencias y de la Convivencia (nuestra: sus láminas dan una sola puerta a cada sala) y el orden de sus salas.
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 

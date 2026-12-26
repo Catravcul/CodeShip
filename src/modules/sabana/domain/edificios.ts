@@ -1,25 +1,22 @@
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
-import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import { GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
-import { SALAS_SAB006 } from "@modules/lengai/data/sab006-salas";
 import { EDIFICIO_CENTRO } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
-import { PUERTAS_SALAS } from "@modules/lengai/domain/salas-interiores";
 import { emplazamiento, type Emplazamiento } from "../data/sab-map";
 
 /**
  * LOS EDIFICIOS-ÁRBOL EN SU SITIO DE LA SABANA. Cada uno, lejos de los demás (data/sab-map.ts EMPLAZAMIENTOS), con su
- * exterior en su claro y sus salas como escenas aparte (Berón 2026-12-25: «el interior no se renderiza desde fuera y el
+ * exterior en su claro y su interior como escena aparte (Berón 2026-12-25: «el interior no se renderiza desde fuera y el
  * exterior no se renderiza desde dentro… debe haber una puerta para entrar en el edificio y una salida»).
  *
  * El primero, SAB-002 (la variación del edificio de estudio): su modelo (tools/blender/sab002.py) trae su plano, el de la
  * escuela con su subida por detrás del tronco central, por el que se anda (sus rampas y terrazas), girado y puesto en su
- * sector. Aquí, dónde quedan sus puertas en el mapa. El segundo, SAB-006
- * (el Centro de Alimentación), en G3: con su plano (terrazas, pasarelas, el caracol bajo el salón y sus escaleras) y una
- * puerta por sala en su terraza, además de la del suelo. Y los tres de la sabana de Lengai (la Matriz Fundacional, las
+ * sector. Aquí, dónde queda su puerta en el mapa: una por edificio, en el
+ * suelo (Berón 2026-12-26: «solo hay una entrada y una salida»). El segundo, SAB-006 (el Centro de Alimentación), en G3, con
+ * su plano (terrazas, pasarelas, el caracol bajo el salón y sus escaleras). Y los tres de la sabana de Lengai (la Matriz Fundacional, las
  * Residencias y la Convivencia), traídos tal cual a su sector: abajo, «Los tres de Lengai». Puro.
  */
 export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
@@ -45,31 +42,15 @@ export const PUERTA_PLANO_SAB002 = desdePie(13.5);
 
 export interface PuertaSabana {
   readonly edificio: string;
-  /** The room it opens (a `SalaInterior` id); none: the foot of its stair (SAB-001, all of it walked in the open). */
-  readonly sala?: string;
   /** Its middle on the map, its floor over the clearing's ground, and its reach, m. */
   readonly x: number;
   readonly z: number;
   readonly y: number;
   readonly r: number;
-  /** The building's own way in from the ground (the others are each room's, up on its deck). */
-  readonly principal: boolean;
-  /** Its light stands where the catalogue has her stand at it (a free spot of its floor), not moved out to its ring. */
-  readonly luzEnSuPunto?: true;
 }
 
-const SALA = (id: string): string => `sab-002:${id}`;
-/** How far out of a closed room's wall its door is offered: on the ring of deck around it, m. */
-const ANTE_SALA = 2.2;
-
-/**
- * SAB-002's doors. Its own, on the ground out from the foot of its ramp, opens its lowest room (the others, from the Mapa or
- * walking up to each); and each closed room's, all around its wall on its deck.
- */
-export const PUERTAS_SAB002: readonly PuertaSabana[] = [
-  { edificio: SITIO_SAB002.id, sala: SALA(SALAS_SAB002[0].id), ...PLANO_SAB002.aEscena(PUERTA_PLANO_SAB002.bx, PUERTA_PLANO_SAB002.by), y: 0, r: 4, principal: true },
-  ...SALAS_SAB002.map((s) => ({ edificio: SITIO_SAB002.id, sala: SALA(s.id), ...PLANO_SAB002.aEscena(s.bx, s.by), y: s.z, r: s.r + ANTE_SALA, principal: false })),
-];
+/** SAB-002's door, on the ground out from the foot of its ramp. */
+export const PUERTAS_SAB002: readonly PuertaSabana[] = [{ edificio: SITIO_SAB002.id, ...PLANO_SAB002.aEscena(PUERTA_PLANO_SAB002.bx, PUERTA_PLANO_SAB002.by), y: 0, r: 4 }];
 
 /** The door she stands at: within its reach and on its floor (`y`: her feet over the clearing's ground). The nearest for its size. */
 export function puertaEn(x: number, z: number, y: number, puertas: readonly PuertaSabana[] = PUERTAS_SAB002): PuertaSabana | undefined {
@@ -106,53 +87,8 @@ const TRONCO_SAB006 = 4.5;
 export const TRONCOS_SAB006: readonly { readonly x: number; readonly z: number; readonly r: number }[] = GRUPOS_SAB006.filter((g) => g.id.startsWith("arbol")).map((g) => ({ ...PLANO_SAB006.aEscena(g.bx, g.by), r: TRONCO_SAB006 }));
 const ALTO_SAB006 = 60;
 
-/**
- * How far from a room's middle its door is offered: past what keeps it (`fuera`) and whatever stands round that on its
- * deck (counters, tanks, planters), out to the first ring where more than half is free floor, and an anteroom more.
- * (Live, 2026-12-25: coming off the bridge towards the kitchen, the counters stopped her 40 cm short of its door.)
- */
-function alcanceSab006(s: { readonly bx: number; readonly by: number; readonly z: number; readonly fuera: number }): number {
-  for (let r = s.fuera + 0.3; r < s.fuera + 6; r += 0.3) {
-    let libres = 0;
-    for (let i = 0; i < 48; i++) {
-      const a = (i * Math.PI) / 24;
-      const p = PLANO_SAB006.aEscena(s.bx + r * Math.cos(a), s.by + r * Math.sin(a));
-      const h = PLANO_SAB006.piso(p.x, p.z, s.z);
-      if (typeof h === "number" && Math.abs(h - s.z) < 0.05) libres++;
-    }
-    if (libres > 24) return r + ANTE_SALA;
-  }
-  return s.fuera + ANTE_SALA;
-}
-
-/**
- * SAB-006's doors. Its own: the gate of the winding stair under its hall, on the ground; it opens its community dining
- * hall. And each room's, round what holds it on its deck (the pavilion round a trunk, the trunk on an open terrace, a
- * greenhouse's dome), where one walks up to it.
- */
-export const PUERTAS_SAB006: readonly PuertaSabana[] = [
-  { edificio: SITIO_SAB006.id, sala: "sab-006:comedor", ...PLANO_SAB006.aEscena(6.6, 1.7), y: 0, r: 4, principal: true },
-  ...SALAS_SAB006.map((s) => ({ edificio: SITIO_SAB006.id, sala: `sab-006:${s.id}`, ...PLANO_SAB006.aEscena(s.bx, s.by), y: s.z, r: alcanceSab006(s), principal: false })),
-];
-
-/**
- * Where one stands at a SAB-006 room's door, in its plan (bx, by): on the room's own deck, just past what keeps it,
- * towards the south if it can (the catalogue's orange ring; its rooms now stand on decks of their own, so the arrival
- * point inside the room is no longer on the deck outside it).
- */
-export function puertaPlanoSab006(s: { readonly bx: number; readonly by: number; readonly z: number; readonly fuera: number }): { bx: number; by: number } {
-  for (let r = s.fuera + 0.6; r < s.fuera + 8; r += 0.3)
-    for (let i = 0; i < 48; i++) {
-      // From the south (−by), turning both ways.
-      const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 24);
-      const bx = s.bx + r * Math.cos(a);
-      const by = s.by + r * Math.sin(a);
-      const p = PLANO_SAB006.aEscena(bx, by);
-      const h = PLANO_SAB006.piso(p.x, p.z, s.z);
-      if (typeof h === "number" && Math.abs(h - s.z) < 0.05) return { bx, by };
-    }
-  return { bx: s.bx, by: s.by - s.fuera - ANTE_SALA };
-}
+/** SAB-006's door: the gate of the winding stair under its hall, on the ground. */
+export const PUERTAS_SAB006: readonly PuertaSabana[] = [{ edificio: SITIO_SAB006.id, ...PLANO_SAB006.aEscena(6.6, 1.7), y: 0, r: 4 }];
 
 /** The floor of SAB-006 under her (over its clearing's ground), «pared» (a trunk, a root, a rock, the lake, a rail), or undefined off it. */
 export function pisoSab006(x: number, z: number, y: number): number | "pared" | undefined {
@@ -162,68 +98,34 @@ export function pisoSab006(x: number, z: number, y: number): number | "pared" | 
 
 // ── Los tres de Lengai: la Matriz Fundacional (SAB-003, B2), las Residencias (SAB-004, B4) y la Convivencia (SAB-005, F7) ──
 
-/**
- * A door of a building in its own space, as the catalogue keeps them (adapters/three/catalogo-edificios.ts: metres, +y
- * up, x east, z south, the origin at its middle): where she stands at it and what she looks at. Without `sala`, its own
- * way in from the ground.
- */
-export interface PuertaModelo {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly mira: { readonly x: number; readonly z: number };
-  readonly sala?: string;
-}
-
 /** A tree-building of Lengai's savanna brought to its site here: the same model and plan, moved. */
 export interface EdificioTraido {
   readonly sitio: Emplazamiento;
   /** Its decks, stairs, bridges and what is solid on its ground, at its site here. */
   readonly plano: EdificioArbol;
   readonly puertas: readonly PuertaSabana[];
-  /** The same doors in the building's own space, in the same order (the catalogue's). */
-  readonly modelo: readonly PuertaModelo[];
+  /** Its door in its own plan (the catalogue's). */
+  readonly entrada: { readonly bx: number; readonly by: number };
 }
 
 /**
  * Brings one of Lengai's buildings (Berón 2026-12-26, to the coordinator's «Matriz, Residencias y Convivencia: llevarlas a
  * su sitio en la sabana nueva, como el edificio de estudio y el SAB-006»: «las demás recomendaciones me parecen bien»).
- * Nothing of it is remade: its plan is the one its Blender script wrote, set at its sector with its way in to the south,
- * and its rooms' doors are the ones Lengai has on its decks (lengai/domain/salas-interiores.ts PUERTAS_SALAS: each
- * home's pod, each glass room's floor, a spot by the rim of a deck), moved with it. Its own door, on the ground where
- * Lengai's Mapa leaves her before it (`entrada`, in its plan), opens `abre`.
+ * Nothing of it is remade: its plan is the one its Blender script wrote, set at its sector with its way in to the south.
+ * Its door, on the ground where Lengai's Mapa leaves her before it (`entrada`, in its plan), is the one way into its rooms
+ * (lengai/domain/interior-edificio.ts). (Ours: the plates draw no door on the ground.)
  */
-function traer(id: string, de: EdificioArbol, prefijo: string, entrada: { readonly bx: number; readonly by: number }, abre: string): EdificioTraido {
+function traer(id: string, de: EdificioArbol, entrada: { readonly bx: number; readonly by: number }): EdificioTraido {
   const sitio = emplazamiento(id)!;
   const plano = new EdificioArbol(de.plano, { en: { x: sitio.x, z: sitio.z, yaw: sitio.mira }, llano: de.sitio.llano, patio: de.sitio.patio });
-  const arriba = PUERTAS_SALAS.filter((p) => p.sala.startsWith(`${prefijo}:`)).map((p) => ({ p, c: de.aPlano(p.cx, p.cz), q: de.aPlano(p.x, p.z) }));
-  return {
-    sitio,
-    plano,
-    puertas: [
-      { edificio: id, sala: abre, ...plano.aEscena(entrada.bx, entrada.by), y: 0, r: 4, principal: true },
-      ...arriba.map(({ p, c }) => ({ edificio: id, sala: p.sala, ...plano.aEscena(c.bx, c.by), y: p.y, r: p.r, principal: false, luzEnSuPunto: true as const })),
-    ],
-    modelo: [
-      { x: entrada.bx, y: 0, z: -entrada.by, mira: { x: 0, z: 0 } },
-      // (standing in a pod's very middle she looks out from the building's)
-      ...arriba.map(({ p, c, q }) => ({ x: q.bx, y: p.y, z: -q.by, mira: Math.hypot(c.bx - q.bx, c.by - q.by) < 0.05 ? { x: 0, z: 0 } : { x: c.bx, z: -c.by }, sala: p.sala })),
-    ],
-  };
+  return { sitio, plano, puertas: [{ edificio: id, ...plano.aEscena(entrada.bx, entrada.by), y: 0, r: 4 }], entrada };
 }
 
-/**
- * The three, each with the room its ground door opens: the Matriz's central hall, where the sanctuary meets; the
- * Residencias' community dining hall, on its lowest deck; the Convivencia's theatre, its covered amphitheatre.
- * (Ours: which room; the plates draw no door on the ground.)
- */
 export const EDIFICIOS_TRAIDOS: readonly EdificioTraido[] = [
-  traer("SAB-003", EDIFICIO_MATRIZ, "matriz", { bx: 36, by: -23 }, "matriz:A-n4"),
-  traer("SAB-004", EDIFICIO_RESIDENCIAS, "residencias", { bx: -4, by: -20 }, "residencias:comedor"),
-  traer("SAB-005", EDIFICIO_CONVIVENCIA, "convivencia", { bx: -7, by: -36 }, "convivencia:S04-R05"),
+  traer("SAB-003", EDIFICIO_MATRIZ, { bx: 36, by: -23 }),
+  traer("SAB-004", EDIFICIO_RESIDENCIAS, { bx: -4, by: -20 }),
+  traer("SAB-005", EDIFICIO_CONVIVENCIA, { bx: -7, by: -36 }),
 ];
-/** A brought building's doors in its own space (the catalogue's). */
-export const puertasModelo = (id: string): readonly PuertaModelo[] => EDIFICIOS_TRAIDOS.find((t) => t.sitio.id === id)?.modelo ?? [];
 
 /**
  * From where each is seen whole (plan metres from its origin: east, south; and how far up she looks): the Matriz, 180 m
@@ -258,7 +160,7 @@ export const PLANO_SAB001 = new EdificioArbol(EDIFICIO_CENTRO.plano, {
 });
 /** Its way in, in its plan: the yard at the stair's foot. */
 export const PUERTA_PLANO_SAB001 = { bx: EDIFICIO_CENTRO.sitio.patio.bx, by: EDIFICIO_CENTRO.sitio.patio.by } as const;
-export const PUERTAS_SAB001: readonly PuertaSabana[] = [{ edificio: SITIO_SAB001.id, ...PLANO_SAB001.aEscena(PUERTA_PLANO_SAB001.bx, PUERTA_PLANO_SAB001.by), y: 0, r: 4, principal: true }];
+export const PUERTAS_SAB001: readonly PuertaSabana[] = [{ edificio: SITIO_SAB001.id, ...PLANO_SAB001.aEscena(PUERTA_PLANO_SAB001.bx, PUERTA_PLANO_SAB001.by), y: 0, r: 4 }];
 
 /** A tree-building standing in the savanna: its site, its doors, what of it she steps on, and from where it is seen whole. */
 export interface EdificioEnSitio {

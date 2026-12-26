@@ -361,8 +361,8 @@ entre los tallos a −18° y la escalera sube por dentro del tronco (r 10,5–14
 hasta el lago a 160 m (llano de 170 m), con cantos rodados. **Interiores**: desde fuera, cada sala de cristal (salón, cuatro
 cápsulas, dos invernaderos, dos colgantes) es una cáscara dentro del cristal que pinta el panorama de la sala tomado en
 Blender (`matriz-fundacional-interiores.webp`, 280 KB) con paralaje; lo de dentro no se dibuja. Cada sala es una
-**escena aparte** (cargador común `escena-interior.ts`, registro `salas-interiores.ts`): en el suelo de una sala, el botón
-«Entrar» la abre (`matriz-<sala>.glb.gz`, ~2 MB: la sala con su cristal, la madera de su árbol que la cruza y la sabana
+**escena aparte** (cargador común `escena-interior.ts`, registro `salas-interiores.ts`); desde el 2026-12-26 se entra por la
+única puerta del edificio y se va andando de una a otra ([../edificios-arbol/README.md](../edificios-arbol/README.md)) (`matriz-<sala>.glb.gz`, ~2 MB: la sala con su cristal, la madera de su árbol que la cruza y la sabana
 pintada alrededor; modo `salas` de `matriz_fundacional.py`, centrada y con el suelo a 0). Dentro se anda con el plano del
 edificio llevado a la sala (`SalaInterior.piso`): galerías y escaleras se pisan; el hueco de la escalera de abajo y lo que
 pasa del techo, pared. Pesa 17 + 17 MB por fuera.
@@ -523,6 +523,7 @@ entrar en el árbol»): en cualquiera de las 24 viviendas el botón naranja ofre
 comedor de A01 «El comedor del árbol de agua» (S14) y en los dos invernaderos «El invernadero» (S06); también desde el Mapa,
 «Interiores». La sala es otra escena (`salas-interiores.ts`, `escena-interior.ts`): solo ella, la sabana pintada tras el cristal,
 la luz de la hora; se anda por su suelo, los muebles grandes paran y la cámara no sale de los muros. «Salir» vuelve a donde estaba.
+(Desde el 2026-12-26: una sola entrada y una sola salida por edificio, y entre salas se anda; [../edificios-arbol/README.md](../edificios-arbol/README.md).)
 
 **Tercera tanda: siete salas, en bucles por vista** (Berón 2026-12-22 05:16: «cada edificio tendrá su interior como si fuese una
 escena aparte… cada que se tiene una vista de un plano se modela y revisa, se apuntan los arreglos, se arregla y se vuelve a

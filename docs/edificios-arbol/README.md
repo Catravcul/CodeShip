@@ -61,21 +61,35 @@ Así cada escena se modela contra sus propias láminas y se revisa por separado.
 **La escena interior en el juego (común a todos los edificios).** Cada sala es un archivo suelto,
 `public/modelos/<edificio>-<sala>.glb.gz`, con la sala y la sabana pintada alrededor (modo `exportar` de
 `<edificio>_salas.py`, que llama a `residencias_salas.sabana`). `src/modules/lengai/domain/salas-interiores.ts` la da de
-alta: `SALAS_INTERIORES` (modelo, forma del suelo, muebles que paran, techo, dónde aparece y qué mira) y `PUERTAS_SALAS`
-(en qué piso del exterior se ofrece «Entrar»). `src/adapters/three/escena-interior.ts` (`EscenaInterior`) es la escena aparte:
-una sala cada vez, el suelo de la llanura debajo y el cielo de la hora. En `sabana.ts`, el botón naranja «Entrar» en una
-puerta (o el Mapa, «Interiores») cambia la escena, el suelo que pisa y la cámara (no sale de los muros); «Salir» la devuelve a
-donde estaba. Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y sus puertas a `PUERTAS_SALAS`.
+alta en `SALAS_INTERIORES`: modelo, forma del suelo, muebles que paran, techo, dónde aparece y qué mira.
 
-**Los puntos de una sala (regla §2.15).** Dentro, el botón solo se ofrece en los puntos de la sala (`SalaInterior.pasos`,
-`pasosDe`, `pasoEn`): el de salida («Salir») y uno ante cada puerta a otra sala («Pasar», con `a`: la sala a la que da;
-`llegadaPor` la deja ante la puerta de vuelta). Una sala que no declara puntos tiene uno, el de salida, donde se llega.
-`EscenaInterior` pone en cada punto su luz (`adapters/three/baliza-paso.ts`): naranja la salida, azul el paso a otra sala;
-fuera, la misma luz naranja marca cada puerta del edificio. Al pasar de sala por una puerta, la salida de la nueva es su
-propia puerta de fuera. Y entre los muebles y por las puertas pasan tres personas juntas (2 m): si la lámina los junta
+**Se recorre entero andando (Berón, 2026-12-26: «sería ideal si en su lugar existieran caminos abiertos hacia las demás
+salas… y seguiría siendo óptimo»).** `src/modules/lengai/domain/interior-edificio.ts` pone todas las salas de un edificio
+en un plano común (`INTERIORES`, por id del emplazamiento) y las une con pasillos de 2,2 m. No hay botones ni luces entre
+salas: solo «Entrar» en la única puerta de fuera y «Salir» en la única salida de dentro, cada una con su luz naranja
+(`adapters/three/baliza-paso.ts`; la de dentro, baja, para no velar la sala). Hay dos formas:
+
+- **Pasillos de dos en dos** (`conPasillos`: SAB-002, SAB-003, SAB-006). Las salas y los ángulos de sus puertas están en
+  `lengai/data/interiores-planta.ts`; las colocó `tools/interiores/planta.mjs`, que busca un sitio donde ninguna sala pise a
+  otra ni ningún pasillo cruce una sala. Las puertas de SAB-006 y SAB-002 son las de sus modelos o las que ya se habían
+  acordado; las de la Matriz, sitios despejados junto al muro.
+- **Una galería común** (`conGaleria`: SAB-004, SAB-005), con vestíbulo y puerta de calle. Es nuestra: sus láminas dan a
+  cada sala una sola puerta, así que todas dan a la galería.
+
+`EscenaInterior.abrirEdificio` dibuja la sala donde está y las contiguas (`cercanas`: 5 a la vez como mucho, 7 en memoria,
+2 descargas a la vez); la puerta de una sala que aún no ha llegado se ve cerrada y no deja pasar. Al cargar cada modelo,
+`adapters/three/huecos-sala.ts` abre en él los huecos del plano (el muro, y lo que estorbe en medio) y
+`adapters/three/pasillos-interior.ts` hace el pasillo, los marcos, las hojas y el rótulo con la sala a la que da. En
+`sabana.ts`, «Entrar» en la puerta (o el Mapa, «Interiores», que deja en la sala elegida) cambia la escena, el suelo que
+pisa y la cámara; «Salir» la deja siempre en la puerta del edificio.
+
+Para un edificio nuevo: exportar sus salas, sumarlas a `SALAS_INTERIORES` y darle su entrada en `INTERIORES`; la prueba
+`interior-edificio.test.ts` recorre cada edificio andando y exige que se llegue a todas sus salas y se vuelva.
+
+**Holgura (regla §2.15).** Entre los muebles y por las puertas pasan tres personas juntas (2 m): si la lámina los junta
 más, la sala se exporta más ancha con los muebles a su tamaño (`HOLGURA` y `holgar` en `sab006_salas.py`, que también
-quita lo que queda ante una puerta), y la prueba mide con los obstáculos del juego que un cuerpo de 2 m va de la salida a
-todas las puertas.
+quita lo que queda ante una puerta), y la prueba mide con los obstáculos del juego que un cuerpo de 2 m va de donde se
+llega a todas las puertas.
 Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `matriz_fundacional.py`) puede llevar `piso`
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
 los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
@@ -130,7 +144,8 @@ las banderas? ¿Qué está iluminado?
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |
 | `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
-| `src/modules/lengai/domain/salas-interiores.ts` y `src/adapters/three/escena-interior.ts` | Las salas como escena aparte: catálogo, puertas del exterior, suelo y techo de cada sala; la escena que carga una sala con la sabana pintada (hoy, Residencias y Centro de Convivencia) |
+| `src/modules/lengai/domain/salas-interiores.ts` y `src/adapters/three/escena-interior.ts` | Las salas como escena aparte: el catálogo, el suelo y el techo de cada sala; la escena que dibuja la sala actual y las contiguas con la sabana pintada |
+| `src/modules/lengai/domain/interior-edificio.ts`, `src/adapters/three/huecos-sala.ts` y `pasillos-interior.ts` | El interior entero de un edificio: el plano común de sus salas, los pasillos, la entrada y la salida; los huecos abiertos en los modelos y lo que se ve de los pasillos |
 | `src/adapters/three/interiores-pintados.ts` | Salas de cristal pintadas desde fuera: la cáscara `interior` dentro del cristal muestra el panorama de la sala (modo `interiores` del script, una fila por sala) con paralaje; al entrar en el árbol (`EdificioArbol.dentro`) se carga `<nombre>-interior.glb.gz` con las salas de verdad. Hoy, la Matriz |
 
 **Un edificio nuevo** copia la forma de `centro_convivencia.py` (exterior: tablas `LOBULOS`, `PUENTES`, `ESCALERAS`, una función

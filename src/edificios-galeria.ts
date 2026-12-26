@@ -102,7 +102,7 @@ function ponerEdificio(): void {
   if (!x) exteriores.set(e.id, (x = e.exterior()));
   ext = x;
   fuera.add(x.root);
-  const p = e.puertas.find((d) => !d.sala);
+  const p = e.puertas[0];
   aro.visible = !!p;
   if (p) aro.position.set(p.x, p.y + 0.05, p.z);
   void x.listo.then(() => {
@@ -157,10 +157,10 @@ function entrar(s: SalaInterior): void {
   pintar();
 }
 
-/** Back outside, at the door of the room she was in (or at the building's own). */
+/** Back outside, at the building's door. */
 function salir(repintar = true): void {
   const e = edificio();
-  const p = e.puertas.find((d) => d.sala === sala?.id) ?? e.puertas.find((d) => !d.sala);
+  const p = e.puertas[0];
   sala = null;
   encuadrar();
   if (p) {
@@ -256,7 +256,7 @@ function pintarPanel(): void {
   const chips = document.createElement("div");
   chips.className = "cm-chips";
   if (abierto === "salas") {
-    h.textContent = `Sus salas (${e.salas.length}): cada una, una escena aparte`;
+    h.textContent = `Sus salas (${e.salas.length}): en el juego, unidas por pasillos`;
     for (const s of e.salas) {
       const b = boton("", false, () => entrar(s));
       b.innerHTML = `${s.nombre}<small>${s.desc}</small>`;
@@ -267,7 +267,7 @@ function pintarPanel(): void {
     chips.style.display = "block";
     chips.innerHTML =
       `<div>${e.desc}</div><div style="margin-top:6px">Medidas: ${e.medidas}. Dónde: ${e.donde}.</div>` +
-      `<div>Puertas: ${e.puertas.filter((p) => !p.sala).length ? "la entrada (el aro naranja)" : "sin entrada marcada"}${e.salas.length ? ` y ${e.salas.length} salas` : ""}.</div>` +
+      `<div>Puertas: ${e.puertas.length ? "la entrada (el aro naranja)" : "sin entrada marcada"}${e.salas.length ? ` y ${e.salas.length} salas` : ""}.</div>` +
       (ext ? `<div>Mallas cargadas: ${ext.arte.mallas}. Niveles ahora: ${estadoNiveles()}.</div>` : "") +
       (e.nota ? `<div style="opacity:.8;margin-top:6px">${e.nota}</div>` : "") +
       `<div style="opacity:.7;margin-top:6px">Todo sale de la tabla del juego (adapters/three/catalogo-edificios.ts): un edificio nuevo, una entrada allí.</div>`;

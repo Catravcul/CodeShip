@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Caminos } from "@modules/lengai/domain/caminos";
 import { AREAS_SABANA } from "@modules/lengai/domain/jornada-sabana";
+import { INTERIORES } from "@modules/lengai/domain/interior-edificio";
 import { SALAS_INTERIOR_SAB002, SALAS_INTERIORES } from "@modules/lengai/domain/salas-interiores";
 import { EDIFICIOS_SABANA, PLANO_SAB001, PLANO_SAB002, PUERTAS_SAB001, SITIO_SAB001, puertaEn } from "./edificios";
 import { EDIFICIOS_JORNADA, PISOS_EDIFICIOS, enSalaDe } from "./pisos-edificios";
@@ -8,9 +9,9 @@ import { EDIFICIOS_JORNADA, PISOS_EDIFICIOS, enSalaDe } from "./pisos-edificios"
 describe("SAB-001, el centro de entrenamiento, en su sitio de la sabana", () => {
   it("está en C7, hecho, con el pie de su escalera en el suelo y sin salas aparte", () => {
     expect([SITIO_SAB001.sector, SITIO_SAB001.hecho]).toEqual(["C7", true]);
-    const p = PUERTAS_SAB001.find((q) => q.principal)!;
+    const p = PUERTAS_SAB001[0]!;
     expect(puertaEn(p.x, p.z, 0, PUERTAS_SAB001)).toBe(p);
-    expect(p.sala).toBeUndefined();
+    expect(INTERIORES["SAB-001"]).toBeUndefined();
     expect(PLANO_SAB001.piso(p.x, p.z, 0)).toBeUndefined();
     expect(EDIFICIOS_SABANA.some((e) => e.sitio.id === "SAB-001")).toBe(true);
     for (const [tx, ty, r] of PLANO_SAB001.plano.troncos) expect(Math.hypot(tx, ty) + r).toBeLessThan(SITIO_SAB001.claro);

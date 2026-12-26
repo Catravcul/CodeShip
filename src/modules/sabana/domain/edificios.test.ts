@@ -94,6 +94,12 @@ describe("SAB-002 en su sitio de la sabana", () => {
     for (const [tx, ty, r] of PLANO_SAB002_MODELO.troncos) expect(Math.hypot(patio.bx - tx, patio.by - ty) - patio.r, `${tx}, ${ty}`).toBeGreaterThan(r);
   });
 
+  // (The central trunk's bell is where the ramp winds round it, on its stilts: the other two are what it must keep off.)
+  it("el pie de su rampa arranca fuera de la campana de raíces de los troncos de los lados", () => {
+    const [x, y] = PLANO_SAB002_MODELO.sendas.find((s) => s.id === "entrada")!.pts[0]!;
+    for (const [tx, ty, r] of PLANO_SAB002_MODELO.troncos.filter(([tx, ty]) => Math.hypot(tx, ty) > 1)) expect(Math.hypot(x - tx, y - ty), `${tx}, ${ty}`).toBeGreaterThan(r);
+  });
+
   it("su puerta del suelo es PUERTA_PLANO_SAB002 (la que usa también el catálogo)", () => {
     const p = PUERTAS_SAB002.find((q) => q.principal)!;
     const { bx, by } = PLANO_SAB002.aPlano(p.x, p.z);

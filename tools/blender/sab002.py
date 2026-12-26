@@ -119,10 +119,11 @@ ci.telescopio = lambda m, p, a, elev=None, e=None: telescopio(m, polar(2.0, a), 
 ENTRADA_ESCUELA = os.environ.get("SAB002_ENTRADA_ESCUELA") == "1"
 PIE_RAMPA = float(os.environ.get("SAB002_PIE", 170.0))  # the plan angle of the ramp's foot (degrees), where the roots leave it room
 if not ENTRADA_ESCUELA:
-    # Its foot runs on along the curve (a square corner put each run's railing across the other's way: choques).
+    # Its foot runs on along the curve (a square corner put each run's railing across the other's way: choques), 1,5 m:
+    # further, it starts among the left tree's roots (edificios.test.ts watches it).
     _ini = polar(17.2, RAD(PIE_RAMPA))
     _tan = Vector((math.sin(RAD(PIE_RAMPA)), -math.cos(RAD(PIE_RAMPA)), 0))  # the way up: clockwise
-    ci.SENDAS["entrada"] = ([_ini - _tan * 3.0, _ini - _tan * 1.5] + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18))
+    ci.SENDAS["entrada"] = ([_ini - _tan * 1.5] + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18))
                             + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False)
 
 
@@ -153,9 +154,9 @@ ci.GRUPOS["centro"] = (g_centro, ci.GRUPOS["centro"][1])
 # reception's open deck, its lowest level: the Commander stands on it before the trunk (where the concept draws its cyan
 # hologram), its stream falls through a railed opening in the deck to a spring among the roots, in front (as M15).
 # It stands out of the way of the spiral ramp that winds over the reception (r 5.2–8.2 from −14° to −135°, 2.7 m up).
-MINI = (9.6, -100.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
-HUECO = (11.4, 13.2, -106.0, -94.0)  # the opening in the deck: radii and angles
-MANANTIAL = (12.3, -100.0)  # the spring's middle on the ground, under the opening
+MINI = (11.0, -100.0)  # its middle on the reception: radius from the trunk's axis (m), plan angle (degrees)
+HUECO = (10.2, 11.8, -90.0, -80.0)  # the opening in the deck, beside it: radii and angles
+MANANTIAL = (11.0, -85.0)  # the spring's middle on the ground, under the opening
 AGUA_C = (0.62, 0.95, 1.0)
 ci.CORTES["recepcion"] = HUECO
 
@@ -221,10 +222,10 @@ def g_recepcion(m):
     pts = ([polar(r0 - 0.15, RAD(a0 + (a1 - a0) * k / 8), z) for k in range(9)] + [polar(r1 + 0.15, RAD(a1 - (a1 - a0) * k / 8), z) for k in range(9)])
     pretil(m, pts + pts[:1], 3)
     rc = (r0 + r1) / 2  # the gilded runnel from the basin's lip to the opening
-    ini, fin = polar(MINI[0] + 1.4, RAD(MINI[1]), z + 0.45), polar(r0 - 0.1, RAD(MINI[1]), z + 0.3)
+    ini, fin = polar(MINI[0], RAD(MINI[1] + 7.2), z + 0.45), polar(rc, RAD(a0 - 0.6), z + 0.3)
     tubo(m, [ini, fin], 0.16, METAL, 6, col=ORO)
     tubo(m, [ini + Z * 0.1, fin + Z * 0.1], 0.1, VIDRIO, 6, col=AGUA_C)
-    chorro(m, polar(rc, RAD(MINI[1]), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
+    chorro(m, polar(rc, RAD((a0 + a1) / 2), z + 0.2), polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.1))
     manantial(m, polar(MANANTIAL[0], RAD(MANANTIAL[1]), 0.0))
 
 
@@ -804,9 +805,21 @@ def choques(mallas, sendas=None):
             if malo.any():
                 n += 1
                 print("CHOQUE", s, "de", [round(v, 1) for v in p], "a", [round(v, 1) for v in q], ":", int(malo.sum()), "puntos, hacia", P[malo].mean(0).round(1).tolist(), flush=True)
-    # Clear over the mini Commander (the spiral ramp went through it): no hard point within its branches' reach (2,2 m)
-    # from just over its top (5,8 m over the reception) to 7 m.
+    # Clear round the mini Commander (the spiral ramp went through it): no way of the building (its ramp with its
+    # rails) passes within its branches' reach (2,2 m) below its top (5,8 m over the reception) and a head over it; and no
+    # hard point from just over its top to 7 m.
     c = polar(MINI[0], RAD(MINI[1]), H(18) + ci.PISO_M)
+    for s, (pts, ancho, _) in ci.SENDAS.items():
+        for p, q in zip(pts, pts[1:]):
+            for t in np.linspace(0, 1, 9):
+                v = p.lerp(q, t)
+                if math.hypot(v.x - c.x, v.y - c.y) < ancho / 2 + 0.2 + 2.2 and c.z - 2.2 < v.z + ci.PISO_M < c.z + 5.8:
+                    n += 1
+                    print("CHOQUE", s, "junto al mini Comandante en", [round(v.x, 1), round(v.y, 1), round(v.z, 1)], flush=True)
+                    break
+            else:
+                continue
+            break
     malo = (np.hypot(P[:, 0] - c.x, P[:, 1] - c.y) < 2.2) & (P[:, 2] > c.z + 5.8) & (P[:, 2] < c.z + 7.0)
     if malo.any():
         n += 1

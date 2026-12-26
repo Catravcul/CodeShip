@@ -5670,7 +5670,7 @@ PERSONAS = {
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
     "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True, robust=-0.030, bodyDecimate=0, armX=0.200, muscle=-0.015, shoulderDrop=0.024, skin=0xa3725a, eyes=0x3a2418, eyeTex=True,
-                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.27, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
+                   eyeScale=1.05, eyeBack=0.0020, lidsOver=True, neckSlim=0.22, lowerFace=0.0050, gazeUp=-6.0, smile=0.0, mouthR=0.052, bagW=0.036, lipW=0.0225, lipUp=0.0066, lipLo=0.0080, lipColor=0x7c4a40, lipAlpha=0.55,
                    browColor=0x15110f, browArch=0.55, browSlope=0.0030, browPeak=1.0, browY=0.0165, browThick=0.0034, browMid=True, browIn=0.0150, browOut=0.0600, browTail=0.0030, browNoise=0.15, browSoft=0.0012, browAlpha=0.90,
                    lashW=0.0022, lashOut=0.6, wing=0.006, eyeShadow=0.25, shadowColor=0x3a2420, irisDeg=35, eyeWhite=(0.80, 0.75, 0.70), fold=0.0, crow=0.0, stubble=0.0, blush=0.10, bindi=0x8c1c26, hair="lamina", hairColor=0x15131a,
                    glasses=dict(r=0.0255, wire=0.0011, color=0xb48a4c, off=0.012, up=-0.0095, out=0.0, arm=0.003, earX=0.078, earY=0.010),

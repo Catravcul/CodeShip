@@ -122,7 +122,7 @@ def vestir(body, eyes, P, C):
     L.tela(.04, 3), L.pliegues(arr, .14)
     L.tinta((L.V > .965) * 1.0, 0x1a1838, .8), L.tinta((np.abs(L.V - .962) < .003) * 1.0, 0x100e22, .8)
     M = Monton("camiseta")
-    M.rejilla(G, ("piel", ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight", "Head")), True, dentro=.003, uv=(0, .98, 0, 1))
+    M.rejilla(G, ("piel", ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight", "ShoulderLeft", "ShoulderRight", "Head")), True, dentro=.003, uv=(0, .98, 0, 1))      # (the vest's weights: it must not come through it)
     L.c[:, int(.985 * 512):] = rgbf(MARINO)
     for k, s in LADOS:
         th = np.linspace(-math.pi, math.pi, 32, endpoint=False)
@@ -414,11 +414,11 @@ def vestir(body, eyes, P, C):
             h = [b.ray_cast((x, .5, z), (0, -1, 0), .7)[0] for b in atras_]
             out.append((x, max([q.y for q in h if q is not None], default=.09) + sale, z))
         return out
-    muslo = {"Hips": .55, "ThighRight": .45}
+    muslo = ("piel", ("HandLeft", "HandRight", "ForearmLeft", "ForearmRight"))      # (it moves with the trousers under it)
     cadena(detras([(-.008, .955), (-.030, .905), (-.066, .855), (-.104, .832), (-.136, .846)], 30, .006), 30, .0072, .0019, muslo)
-    cuero.tubo(linea(detras([(.004, .998), (-.040, .972), (-.085, .958), (-.135, .962)], 16, .005), 16), .0055, cad, m=6, plano=.5)
-    cuero.tubo(linea(detras([(-.090, .958), (-.092, .915), (-.108, .892), (-.124, .912), (-.128, .960)], 18, .005), 18), .0028, cad, m=6)
-    oro.aro(detras([(-.008, .966), (-.0081, .966)], 2, .006)[0], (0, 1, 0), .011, .0026, cad)
+    cuero.tubo(linea(detras([(.004, .998), (-.040, .972), (-.085, .958), (-.135, .962)], 16, .005), 16), .0055, muslo, m=6, plano=.5)
+    cuero.tubo(linea(detras([(-.090, .958), (-.092, .915), (-.108, .892), (-.124, .912), (-.128, .960)], 18, .005), 18), .0028, muslo, m=6)
+    oro.aro(detras([(-.008, .966), (-.0081, .966)], 2, .006)[0], (0, 1, 0), .011, .0026, muslo)
     for x, y, z in ((-.140, -.080, 1.012), (-.160, -.030, 1.006)):
         oro.disco((x - .004, y - .010, z - .030), (x, y, 0), (0, 0, 1), .0120, .004, cad, uv=(.5, 1, .5, 1))
 
@@ -490,7 +490,7 @@ def vestir(body, eyes, P, C):
     # the skin under it all goes away, save what the torn knees show
     c, W = C.co, C.W
     arm = sum(W[f"{j}{s}"] for j in ("Shoulder", "Forearm", "Hand") for _, s in LADOS)
-    tap = (c[:, 2] > 1.235) & (c[:, 2] < 1.47) & (np.abs(c[:, 0]) > .12)
+    tap = (c[:, 2] > 1.235) & (c[:, 2] < 1.50) & (np.abs(c[:, 0]) > .086)              # (shoulders and armpits: they came out with the arms up)
     tap |= (c[:, 2] < 1.40) & (c[:, 2] > 1.0) & (arm < .5) & (np.abs(c[:, 0]) < .15)
     tap |= (c[:, 2] < 1.02) & (arm < .4) & ~((c[:, 2] > .34) & (c[:, 2] < .62))
     quitar_piel(body, tap)

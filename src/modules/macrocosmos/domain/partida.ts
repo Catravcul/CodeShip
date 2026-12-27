@@ -1,9 +1,9 @@
-import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
 import { santuarioGuerra } from "../data/santuarios-guerra";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
-import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -19,7 +19,8 @@ export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonl
 export interface UnidadGuerra {
   readonly id: number;
   readonly bando: number;
-  readonly nivel: Nivel;
+  /** It may grow: the hero climbs from 1 to 6. What it strikes with, how far and how much it withstands go by it. */
+  nivel: Nivel;
   readonly profesion: Profesion;
   /** At level 5: which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`). */
   readonly jefe?: number;
@@ -94,7 +95,8 @@ export interface BandoGuerra {
 
 /** What just happened, for the view and the notices (emptied by whoever reads them). */
 export type Suceso =
-  | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean }
+  /** `radio`: the blow lands on all within that of where it falls (from level 4 on). */
+  | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean; readonly radio?: number }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
@@ -103,6 +105,14 @@ export type Suceso =
   | { readonly tipo: "desbloquea"; readonly bando: number; readonly marca: number }
   | { readonly tipo: "ataque"; readonly bando: number; readonly x: number; readonly z: number }
   | { readonly tipo: "fuera"; readonly bando: number };
+
+/** A blow: where it falls, how far round it reaches (0: only its target) and what it spends on its target. */
+export interface Golpe {
+  readonly x: number;
+  readonly z: number;
+  readonly radioM: number;
+  readonly fuerza: number;
+}
 
 /** The guardian (level 4) flies: no mountain stops it. */
 export const vuela = (u: { readonly nivel: Nivel }): boolean => u.nivel === 4;
@@ -258,7 +268,7 @@ export class Partida {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n], ...(n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b) } : {}) });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b) } : {}) });
     return SI;
   }
 
@@ -527,6 +537,7 @@ export class Partida {
     if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
     if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.max(o.energia, Math.min(this.lleno(o), o.energia + OFICIOS.medico.energiaS * dt));
 
+    this.rodea(u);
     const quien = this.elige(u);
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {
@@ -603,12 +614,43 @@ export class Partida {
     else u.yaw = Math.atan2(x - u.x, z - u.z);
     if (this.tiempo < u.proximo || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
-    let fuerza = modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza;
-    if (this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length) fuerza *= OFICIOS.estratega.fuerza;
+    const g = this.golpe(u, modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza, x, z);
     u.proximo = this.tiempo + PARTIDA.golpeS;
-    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3 });
-    if (t.u) this.siente(t.u, fuerza);
-    else this.gasta(t.e, fuerza * PARTIDA.contraEdificio);
+    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3, ...(g.radioM ? { radio: g.radioM } : {}) });
+    this.estalla(u.bando, g, t);
+  }
+
+  /**
+   * The blow of that unit there: how far round it reaches goes by its level (`impacto`), and a strategist beside it makes
+   * it harder. The one place that says where a blow falls, how wide and how hard.
+   */
+  private golpe(u: UnidadGuerra, fuerza: number, x: number, z: number): Golpe {
+    const estratega = this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length > 0;
+    return { x, z, radioM: impacto(u.nivel), fuerza: fuerza * (estratega ? OFICIOS.estratega.fuerza : 1) };
+  }
+
+  /**
+   * A blow lands: whole on its target (`t`, if it has one) and, when it reaches round, a share of it (`salpica`) on every
+   * other rival of that side within its radius, people and buildings (these feel `contraEdificio` of it, as ever).
+   */
+  private estalla(bando: number, g: Golpe, t?: Blanco, salpica: number = COMBATE.salpica): void {
+    if (t?.u) this.siente(t.u, g.fuerza);
+    else if (t?.e) this.gasta(t.e, g.fuerza * PARTIDA.contraEdificio);
+    if (!g.radioM) return;
+    for (const o of this.cerca(g.x, g.z, g.radioM, (o) => o.bando !== bando && o !== t?.u)) this.siente(o, g.fuerza * salpica);
+    for (const e of [...this.edificios]) {
+      if (e.bando === bando || e === t?.e || !this.enPie(e) || !this.porId.has(e.id) || Math.hypot(e.x - g.x, e.z - g.z) - radioDe(e.tipo) > g.radioM) continue;
+      this.gasta(e, g.fuerza * PARTIDA.contraEdificio * salpica);
+    }
+  }
+
+  /** From level 5 on, without striking, it spends the rivals round it (`aura`): felt every `pasivoS`, each at its turn. */
+  private rodea(u: UnidadGuerra): void {
+    const cada = Math.round(COMBATE.pasivoS / PARTIDA.pasoS);
+    if (this.pasos % cada !== u.id % cada) return;
+    const a = aura(u.nivel, this.radio);
+    if (!a) return;
+    for (const o of this.cerca(u.x, u.z, a.radioM, (o) => o.bando !== u.bando)) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS);
   }
 
   /** `ataque` and `reposo` only ask which buildings stand and what was researched: without counting the people each time. */
@@ -832,4 +874,4 @@ export class Partida {
 
 /** Every building a side may raise, in the catalogue's order, and every level it may recruit. */
 export const OBRAS = EDIFICIOS.filter((e) => e.papel !== "principal").map((e) => e.id);
-export const NIVELES_GUERRA = NIVELES.map((n) => n.nivel);
+export const NIVELES_GUERRA = NIVELES.filter((n) => n.edificio).map((n) => n.nivel);

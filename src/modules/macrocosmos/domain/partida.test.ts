@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { edificio } from "../data/ejercito";
+import { edificio, type Nivel } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { agua, ampliacion } from "./ejercito";
+import { agua, ampliacion, aura, impacto } from "./ejercito";
 import { PRIMER_SOLAR_PUNTO, Partida, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
@@ -199,7 +199,7 @@ describe("una partida de la guerra amistosa", () => {
     const energia = b.recursos.energia;
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
     expect(b.recursos.energia).toBe(energia);
-    p.avanza(PARTIDA.reclutaS[5] + 1);
+    p.avanza(PARTIDA.reclutaS[5]! + 1);
     const jefe = suya(p).find((u) => u.nivel === 5)!;
     expect(Math.hypot(jefe.x - b.x, jefe.z - b.z)).toBeLessThan(radioDe("principal") + 6);
   });
@@ -215,7 +215,7 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
     expect(b.colas.map((c) => c.jefe)).toEqual([1, 0, 0]);
     p.sucesos = [];
-    p.avanza(PARTIDA.reclutaS[5] * 3 + 1);
+    p.avanza(PARTIDA.reclutaS[5]! * 3 + 1);
     expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0, 0]);
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
     // Nobody else carries one.
@@ -236,7 +236,7 @@ describe("una partida de la guerra amistosa", () => {
     expect(PARTIDA.defensas.comandante).toBeDefined();
     expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: true });
     expect(p.reclutar(b, 4, "guerrero")).toEqual({ ok: true });
-    p.avanza(PARTIDA.reclutaS[3] + PARTIDA.reclutaS[4] + 1);
+    p.avanza(PARTIDA.reclutaS[3]! + PARTIDA.reclutaS[4]! + 1);
     for (const n of [3, 4]) {
       const u = suya(p).find((x) => x.nivel === n)!;
       expect(Math.hypot(u.x - arbol.x, u.z - arbol.z), `${n}`).toBeLessThan(radioDe("comandante") + 6);
@@ -258,6 +258,71 @@ describe("una partida de la guerra amistosa", () => {
     expect(c.descansa).toBe(0);
     expect(c.energia).toBe(100);
     expect(p.unidades).toContain(c);
+  });
+  it("desde el nivel 4 el golpe cae en un área: lo siente también quien está junto al blanco; por debajo, solo el blanco (Berón 2026-12-27)", () => {
+    const junto = (n: Nivel) => {
+      const p = dos();
+      const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
+      const [c, d, lejos] = suya(p, 1);
+      for (const u of p.unidades) if (![a, c, d, lejos].includes(u)) u.descansa = 9999;
+      Object.assign(a, { nivel: n, energia: 1e5, calma: 0, x: 0, z: 32 });
+      Object.assign(c!, { energia: 1e4, calma: 0, x: 1.5, z: 32 });
+      Object.assign(d!, { energia: 1e4, calma: 0, x: 4, z: 34 });
+      Object.assign(lejos!, { energia: 1e4, calma: 0, x: 1.5 + impacto(6) + 6, z: 32 });
+      p.mandar(p.bandos[0]!, [a.id], { id: c!.id });
+      p.avanza(2);
+      const s = p.sucesos.find((x) => x.tipo === "hechizo" && x.bando === 0);
+      // Whichever of the two it took on, the other stands beside it.
+      const [vecino, blanco] = [1e4 - c!.energia, 1e4 - d!.energia].sort((x, y) => x - y);
+      return { blanco: blanco!, vecino: vecino!, lejos: 1e4 - lejos!.energia, radio: s?.tipo === "hechizo" ? s.radio : undefined };
+    };
+    expect(junto(3)).toMatchObject({ vecino: 0, lejos: 0, radio: undefined });
+    expect(junto(3).blanco).toBeGreaterThan(0);
+    for (const n of [4, 5, 6] as const) {
+      const r = junto(n);
+      expect(r.radio, `${n}`).toBe(impacto(n));
+      // The one beside feels a share of it; the one beyond its reach, nothing of the blow.
+      expect(r.vecino, `${n}`).toBeGreaterThan(0);
+      expect(r.vecino, `${n}`).toBeLessThan(r.blanco);
+      if (n === 4) expect(r.lejos).toBe(0);
+    }
+  });
+  it("un golpe de área gasta también los edificios rivales que alcanza", () => {
+    const p = dos();
+    const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
+    const c = suya(p, 1)[0]!;
+    quedaSolo(p, a);
+    quedaSolo(p, c);
+    const e = p.edificios.find((x) => x.bando === 1 && x.tipo === "residencias")!;
+    const fuera = radioDe(e.tipo) + 3;
+    Object.assign(a, { nivel: 4, profesion: "guerrero", energia: 1e6, calma: 0, x: e.x + fuera + 2, z: e.z });
+    Object.assign(c, { energia: 1e5, calma: 0, x: e.x + fuera, z: e.z });
+    p.mandar(p.bandos[0]!, [a.id], { id: c.id });
+    p.avanza(2);
+    expect(e.solidez).toBeLessThan(solidezDe(e));
+  });
+  it("un jefe final gasta sin golpear a los rivales que le rodean; el nivel 6, hasta un tercio del mapa y más cuanto más cerca", () => {
+    const aura5 = aura(5, 600)!;
+    const p = dos();
+    const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
+    const [c, d] = suya(p, 1);
+    for (const u of p.unidades) if (![a, c, d].includes(u)) u.descansa = 9999;
+    Object.assign(a, { nivel: 5, energia: 1e5, calma: 0, x: 0, z: 32 });
+    Object.assign(c!, { energia: 1e4, calma: 0, x: aura5.radioM - 2, z: 32, orden: { tipo: "quieto" } });
+    Object.assign(d!, { energia: 1e4, calma: 0, x: -aura5.radioM - 15, z: 32 });
+    for (const u of [a, c!, d!]) expect(p.terreno.libre(u.x, u.z)).toBe(true);
+    a.proximo = 1e9;
+    p.avanza(2);
+    expect(1e4 - c!.energia).toBeGreaterThan(aura5.fuerzaS);
+    expect(d!.energia).toBe(1e4);
+    // At level 6 it reaches a third of the field across, and the nearer one feels more.
+    a.nivel = 6;
+    const antes = [c!.energia, d!.energia];
+    p.avanza(2);
+    const [cerca, lejos] = [antes[0]! - c!.energia, antes[1]! - d!.energia];
+    expect(aura(6, p.radio)!.radioM).toBeCloseTo((p.radio * 2) / 3);
+    expect(lejos).toBeGreaterThan(0);
+    expect(cerca).toBeGreaterThan(lejos);
   });
   it("andan a donde se les manda rodeando los edificios, y ninguno acaba dentro de uno", () => {
     const p = dos();

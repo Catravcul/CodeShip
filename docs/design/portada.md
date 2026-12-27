@@ -51,7 +51,7 @@ solo una de las tres partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, p�
 | Parte | Quién | Modos |
 | --- | --- | --- |
 | Guardianes | el de cada santuario de la ley, con su cuerpo del juego | de guardia o descansando (*nuestro*) |
-| Guardianes | la catástrofe natural de cada santuario en guerra | gigante o catástrofe; al cambiar se ve su hechizo |
+| Guardianes | la catástrofe natural de cada santuario que ya la tiene (`CATASTROFES`), esté o no en las guerras | gigante o catástrofe; al cambiar se ve su hechizo |
 | Insignias | las 42, con lo que se les hizo y su fuente | uno solo; sus gestos, y un enlace a sus conductas en Animales |
 | Wendigos | los jefes finales, con su altura | normal (la forma humana) o desatada (la liberada) |
 

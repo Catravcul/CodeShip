@@ -1,7 +1,7 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { FORMA_LIBERADA, CONJURO, hechizo, type Hechizo } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
-import { FORMA, type Forma } from "../data/catastrofe";
+import { FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
@@ -10,7 +10,7 @@ import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "..
 import { DuelosFauna } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
-import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
+import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
@@ -233,6 +233,8 @@ export class Partida {
   /** What each side's researches multiply each thing by, kept until it learns another. */
   private readonly factores = new Map<string, number>();
   /** Those on the field by 24 m cells, made anew each step. */
+  /** The rivals' fogs that lead astray, this step. */
+  private nieblas: readonly UnidadGuerra[] = [];
   private celdas = new Map<number, UnidadGuerra[]>();
 
   constructor(o: OpcionesPartida) {
@@ -527,7 +529,9 @@ export class Partida {
         if (vuela(u) || this.terreno.recto(fin.x, fin.z, q.x, q.z)) break;
         q = grupo;
       }
-      u.orden = { tipo: "ir", x: q.x, z: q.z, grupo };
+      // The catastrophe, as far that way as its base goes.
+      if (u.forma) q = enSuBase(b, q.x, q.z);
+      u.orden = { tipo: "ir", x: q.x, z: q.z, grupo: u.forma ? q : grupo };
     });
   }
 
@@ -694,6 +698,7 @@ export class Partida {
       if (c) c.push(u);
       else this.celdas.set(k, [u]);
     }
+    this.nieblas = this.unidades.filter((u) => u.forma === "catastrofe" && u.descansa === 0 && !cambiando(u) && extravioDe(this.bandos[u.bando]!.santuario));
     this.pasos++;
     // Each side looks at its own turn.
     for (const b of this.bandos) if ((this.pasos + b.id) % VISION.cadaPasos === 0) this.mira(b);
@@ -880,6 +885,10 @@ export class Partida {
     else if (u.orden.tipo === "obrar") this.obra(u, u.orden, dt);
     else if (u.heroe?.cola.length) this.sigueFormandose(u, u.heroe);
     this.aparta(u, quien);
+    if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
+    // Trying to get out of a fog wears one out (last: it may give up here).
+    const e = u.andando ? this.extravia(u) : undefined;
+    if (e) this.siente(u, lleno * e.cansaS * dt, false);
   }
 
   /** On its way somewhere it takes on only who is on that way: told to leave, it leaves whoever is behind. */
@@ -896,6 +905,11 @@ export class Partida {
     return vuela(u) || vuelaOtro || this.terreno.recto(u.x, u.z, x, z, true);
   }
 
+  /** Whether the catastrophe's blow gets to that one from its base, which it does not leave; anyone else goes anywhere. */
+  private enSuMano(u: UnidadGuerra, x: number, z: number, r = 0): boolean {
+    return !u.forma || llegaDesdeBase(u.forma, this.bandos[u.bando]!, x, z, r);
+  }
+
   /** Whom it takes on: the one it was told to, else the nearest rival in sight (people before buildings). */
   private elige(u: UnidadGuerra): Blanco | undefined {
     // On its way to train it takes on nobody.
@@ -904,27 +918,31 @@ export class Partida {
       const t = this.porId.get(u.orden.a);
       if (t?.a) return this.eligeAnimal(u, t.a);
       if (t && this.vale(t, u.bando)) {
-        if (!t.u || this.niebla.ve(u.bando, t.u.x, t.u.z)) return t;
-        // Lost in the dark: on to where it was last seen.
-        const q = this.terreno.pisable(t.u.x, t.u.z);
-        u.orden = { tipo: "ir", ...q, grupo: q };
+        const { x, z } = t.u ?? t.e;
+        const llega = this.enSuMano(u, x, z, t.e && radioDe(t.e.tipo));
+        if (llega && (!t.u || this.niebla.ve(u.bando, x, z))) return t;
+        // Lost in the dark: on to where it was last seen. Out of the catastrophe's base: it waits at the edge.
+        const q = this.terreno.pisable(x, z);
+        const fin = u.forma ? enSuBase(this.bandos[u.bando]!, q.x, q.z) : q;
+        u.orden = { tipo: "ir", ...fin, grupo: fin };
       } else {
         // Gone, but it does not know yet: on to where it stood.
         const r = this.niebla.recuerdos[u.bando]!.get(u.orden.a);
         const q = r && this.terreno.pisable(r.x, r.z);
-        u.orden = q ? { tipo: "ir", ...q, grupo: q } : { tipo: "quieto" };
+        const fin = q && u.forma ? enSuBase(this.bandos[u.bando]!, q.x, q.z) : q;
+        u.orden = fin ? { tipo: "ir", ...fin, grupo: fin } : { tipo: "quieto" };
       }
     }
     // Looked for twice a second, each at their own turn.
     const ya = u.rival === undefined ? undefined : this.porId.get(u.rival);
     if (this.pasos % 5 !== u.id % 5) return ya && this.vale(ya, u.bando) ? ya : undefined;
     const vista = PARTIDA.vistaM * (u.profesion === "explorador" ? OFICIOS.explorador.vista : 1);
-    const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z) && this.alAlcance(u, o.x, o.z, vuela(o)));
+    const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z) && this.alAlcance(u, o.x, o.z, vuela(o)) && this.enSuMano(u, o.x, o.z));
     if (persona) return (u.rival = persona.id), { u: persona };
     let mejor: EdificioGuerra | undefined;
     let dm: number = vista;
     for (const e of this.edificios) {
-      if (e.bando === u.bando || !this.enPie(e) || !this.alPaso(u, e.x, e.z)) continue;
+      if (e.bando === u.bando || !this.enPie(e) || !this.alPaso(u, e.x, e.z) || !this.enSuMano(u, e.x, e.z, radioDe(e.tipo))) continue;
       const d = Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo);
       if (d < dm && this.alAlcance(u, e.x, e.z)) (dm = d), (mejor = e);
     }
@@ -941,6 +959,7 @@ export class Partida {
     }
     const a = this.duelos.siguiente(de);
     if (a && this.niebla.ve(u.bando, a.x, a.z)) {
+      if (!this.enSuMano(u, a.x, a.z)) return void (u.orden = { tipo: "quieto" });
       if (a !== de) u.orden = { tipo: "atacar", a: a.id };
       // In a wood or behind a wall, where nobody can go: from as near as one gets, it is let be.
       const q = this.terreno.pisable(a.x, a.z);
@@ -1252,6 +1271,12 @@ export class Partida {
     u.yaw = Math.atan2(e.x - u.x, e.z - u.z);
   }
 
+  /** The rival fog it walks in, if any: what it does to it (data/catastrofe.ts `extravio`). */
+  private extravia(u: UnidadGuerra): Extravio | undefined {
+    const n = this.nieblas.find((o) => o.bando !== u.bando && Math.hypot(o.x - u.x, o.z - u.z) <= FORMA.catastrofe.radioM);
+    return n && extravioDe(this.bandos[n.bando]!.santuario);
+  }
+
   /** One step towards a place, round what stands between (`grupo`: whose way it shares; none, its own). */
   private anda(u: UnidadGuerra, x: number, z: number, dt: number, grupo: Punto = { x, z }): void {
     // Held where it stands by a spell.
@@ -1273,8 +1298,9 @@ export class Partida {
     let v: number = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
     if (this.cerca(u.x, u.z, OFICIOS.piloto.radioM, (o) => o.bando === u.bando && o.profesion === "piloto").length) v *= OFICIOS.piloto.paso;
     const p = Math.min(d, v * dt);
-    this.mueve(u, u.x + (dx / d) * p, u.z + (dz / d) * p);
-    u.yaw = Math.atan2(dx, dz);
+    const e = this.extravia(u);
+    u.yaw = Math.atan2(dx, dz) + (e ? rumboPerdido(e, this.tiempo, u.id) : 0);
+    this.mueve(u, u.x + Math.sin(u.yaw) * p, u.z + Math.cos(u.yaw) * p);
     u.andando = true;
   }
 

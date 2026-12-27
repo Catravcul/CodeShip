@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BASE_CATASTROFE } from "@modules/macrocosmos/data/catastrofe";
 import { type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { actividadDe, conJefes, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
@@ -119,8 +120,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     tropa() {
       mando.construir(undefined);
-      // Whoever is on the way to train, or lending a hand to a building, goes on.
-      const us = suyas().filter((u) => u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !u.heroe?.cola.length && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      // Whoever is on the way to train, or lending a hand to a building, goes on; the catastrophe stays in its base.
+      const us = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !u.heroe?.cola.length && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
       if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
     },
@@ -248,6 +249,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);
+      if (mias.some((u) => u.forma) && Math.hypot(q.x - mio.x, q.z - mio.z) > BASE_CATASTROFE.radioM) hud.aviso(`${santuarioGuerra(mio.santuario)!.catastrofe.nombre} no sale de tu base principal: espera en su borde`);
     } else if (hud.hoja) hud.abre(undefined);
     else {
       const c = partida.terreno.puntos.find((k) => Math.hypot(k.x - q.x, k.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, k.x, k.z));

@@ -28,3 +28,58 @@ export const FORMA: Readonly<Record<Forma, NumerosForma>> = {
 
 /** The spell: how long the change takes (it neither walks nor strikes meanwhile) and until the next one (s, from its start). */
 export const CAMBIO = { duraS: 1.6, recargaS: 10 } as const;
+
+/**
+ * It does not leave its main base, in either shape: it is what closes the edges of its sanctuary (Berón 2026-12-27: «a
+ * diferencia de los dragones y demás unidades los catastrofe no pueden salir de la base principal»). How far from its middle
+ * it goes (m): the ground its side builds on (data/partida.ts `casaM`), within the clearing (`MAPA.claroBaseM`).
+ */
+export const BASE_CATASTROFE = { radioM: 66 } as const;
+
+/** What a fog does to who walks inside it: every `vueltaS`, a whole circle where it stands, and for `claroS` of it, the right way. */
+export interface Extravio {
+  readonly vueltaS: number;
+  readonly claroS: number;
+  /** What trying to get out spends (share of its whole energy each second it walks). */
+  readonly cansaS: number;
+}
+
+export interface CatastrofeDef {
+  readonly escenario: string;
+  readonly nombre: string;
+  /** Its giant (public/modelos/guerra/<modelo>.glb.gz) and how it is drawn (adapters/three/catastrofe-guerra.ts `ASPECTO`). */
+  readonly modelo: string;
+  /** What each of its shapes is, in a few words. */
+  readonly es: Readonly<Record<Forma, string>>;
+  readonly extravio?: Extravio;
+}
+
+/** The catastrophe of each sanctuary, those not in the wars yet too: the same one that closes the edges of its scene (protecciones/data). */
+export const CATASTROFES = [
+  {
+    escenario: "sabana", nombre: "La tormenta de polvo", modelo: "gigante-sabana",
+    es: { gigante: "Un coloso del granito de los kopjes, con una acacia en el hombro.", catastrofe: "Una columna de polvo que gira, con piedras y rayos dentro." },
+  },
+  {
+    escenario: "polo-dragon", nombre: "La ventisca", modelo: "gigante-polo",
+    es: { gigante: "Un coloso de hielo de glaciar, con barba de carámbanos.", catastrofe: "Un muro de nieve que el viento lleva a ras de suelo: dentro no se ve nada." },
+  },
+  {
+    escenario: "reino", nombre: "La tormenta eléctrica", modelo: "gigante-aire",
+    es: { gigante: "Un coloso de nube de tormenta, con el rayo por dentro.", catastrofe: "Una nube que gira bajo su yunque y lanza rayos al suelo." },
+  },
+  {
+    escenario: "fondo", nombre: "Las corrientes que chocan", modelo: "gigante-agua",
+    es: { gigante: "Un tritón colosal, con su tridente y su caracola.", catastrofe: "Corrientes de agua clara y turbia que llegan de todos lados y chocan en el centro." },
+  },
+  {
+    // Real: with no sun to go by, whoever crosses a forest ends up walking in circles; blindfolded, often of less than 20 m
+    // across (Souman et al. 2009, https://doi.org/10.1016/j.cub.2009.07.053). How long and how tiring, ours.
+    escenario: "selva", nombre: "La niebla que da vueltas", modelo: "gigante-selva",
+    es: { gigante: "Un titiritero de hojas: mueve con lianas a sus muñecos.", catastrofe: "Una niebla que hace andar en círculos, con espejismos que engañan. Salir de ella agota." },
+    extravio: { vueltaS: 8, claroS: 2, cansaS: 0.02 },
+  },
+] as const satisfies readonly CatastrofeDef[];
+/** The one of that sanctuary (its name is in the list, or it is a mistake). */
+export const catastrofeDe = (escenario: (typeof CATASTROFES)[number]["escenario"]): CatastrofeDef => CATASTROFES.find((c) => c.escenario === escenario)!;
+export const extravioDe = (escenario: string): Extravio | undefined => (CATASTROFES as readonly CatastrofeDef[]).find((c) => c.escenario === escenario)?.extravio;

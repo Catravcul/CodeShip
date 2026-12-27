@@ -418,7 +418,7 @@ export class GuerraHud {
     const u = us.find((x) => x.forma);
     if (!u) return "";
     const texto = u.forma === "gigante" ? "🌪 Volverse catástrofe" : "🗿 Volverse gigante";
-    const que = u.forma === "gigante" ? "Alcanza a todos a su alrededor y vuela, pero quita menos a cada uno" : "Golpea más fuerte, en menos sitio, y anda por los caminos";
+    const que = u.forma === "gigante" ? "Alcanza a todos a su alrededor y es más rápida, pero quita menos a cada uno. No sale de tu base principal" : "Golpea más fuerte, en menos sitio. No sale de tu base principal";
     return `<button class="gu-forma" data-a="forma" title="${que}">${texto} <b data-p="recarga"></b></button>`;
   }
 

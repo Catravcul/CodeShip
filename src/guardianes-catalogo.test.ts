@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import { INSIGNIAS } from "@modules/insignias/data/insignias";
 import { JEFES } from "@modules/jefes/data/jefes";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
-import { FORMAS } from "@modules/macrocosmos/data/catastrofe";
-import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CATASTROFES, FORMAS } from "@modules/macrocosmos/data/catastrofe";
 import { PERSONAS_CATALOGO } from "./adapters/three/personas-animaciones";
 import { BESTIAS, CATALOGO_GUARDIANES, figuraWendigo, santuarioDe } from "./guardianes-catalogo";
 
@@ -31,8 +30,8 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
     for (const l of LEY_ESCENARIOS) expect(de("guardianes").filter((e) => e.escenario === l.escenario && e.clase === "Guardián").length, l.escenario).toBe(l.guardian ? 1 : 0);
   });
 
-  it("tiene al guardián catástrofe natural de cada santuario en guerra, con sus dos formas como modos", () => {
-    for (const s of SANTUARIOS_GUERRA) {
+  it("tiene al guardián catástrofe natural de cada santuario que lo tiene, esté o no en las guerras, con sus dos formas como modos", () => {
+    for (const s of CATASTROFES) {
       const e = de("guardianes").find((x) => x.id === `catastrofe-${s.escenario}`);
       expect(e?.modos.map((m) => m.id), s.escenario).toEqual(FORMAS);
     }

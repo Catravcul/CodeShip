@@ -70,8 +70,9 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).
 - [x] LS18. Guerras: sin constructores; los edificios se levantan y se reparan solos, reparar cuesta su parte del coste, y los Wendigos y el héroe ayudan (§5.3); la trampa de recursos da también conocimiento.
 - [x] LS19. Guerras: la forma liberada de los Wendigos como hechizo pasivo, solo al bajar del límite de energía (Berón 2026-12-27 12:11): nacen de hombre o de mujer y se liberan solos ([macrocosmos.md](design/macrocosmos.md) §4.2). Queda que el modo sin optimizar dibuje la forma humana.
-- [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo.
+- [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
+- [ ] LS15. Las guerras del fondo del mar y de la Amazonía, cuyos guardianes catástrofe ya están ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.

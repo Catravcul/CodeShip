@@ -11,15 +11,47 @@ de catástrofe natural para cubrir los límites del mapa», los dos de nivel 4. 
 
 ## Quién es en cada santuario
 
-El de la guerra es el mismo que cierra los límites de su escena (`protecciones.ts`).
+El de la guerra es el mismo que cierra los límites de su escena (`protecciones.ts`). La lista es `CATASTROFES`
+(`data/catastrofe.ts`); están también los de los santuarios que aún no entran en las guerras.
 
-| Santuario | Nombre | Forma de catástrofe | Forma gigante (*propuesta nuestra*) |
+| Santuario | Nombre | Forma de catástrofe | Forma gigante |
 |---|---|---|---|
-| La Sabana | La tormenta de polvo | columna de polvo que gira, con piedras y rayos dentro | granito y laterita de los kopjes, hierba seca en las grietas y una acacia en el hombro |
-| El Polo del dragón | La ventisca | columna de nieve y hielo | hielo de glaciar nevado, seracs en la espalda y barba de carámbanos |
+| La Sabana | La tormenta de polvo | columna de polvo que gira, con piedras y chispas dentro | granito y laterita de los kopjes, hierba seca y una acacia en el hombro (*nuestra*) |
+| El Polo del dragón | La ventisca | muro de nieve que el viento lleva a ras de suelo; dentro casi no se ve | hielo de glaciar nevado, seracs en la espalda y barba de carámbanos (*nuestra*) |
+| El reino de las nubes | La tormenta eléctrica | nube que gira bajo un yunque ancho, con lluvia y rayos al suelo | nube de tormenta con el rayo por dentro (*nuestra*) |
+| El fondo del mar | Las corrientes que chocan | seis corrientes, claras y turbias, que llegan de todos lados y estallan hacia arriba donde se encuentran | un **tritón** (Berón), con tridente, caracola y corona de coral |
+| La Amazonía | La niebla que da vueltas | niebla de capas que giran al revés unas de otras, con espejismos (un árbol, una choza, una piedra) que cambian de sitio | un **titiritero de hojas** (Berón), con sus muñecos colgados de lianas |
 
+Berón, 2026-12-27: «la ventizca actual […] parece mas un tornado que sería mas bien el guardián de aire no?», «quizás lo que
+realmente representaría al de aire sería electricidad?», «corrientes de agua muy potentes que convergen y chocan […] un
+tritón», «una niebla que hace que los que entran en ella caminen en circulos […] un titeretero hecho de hojas».
+
+- **La ventisca no gira ni es lluvia de hielo** (real): es viento de más de 35 millas por hora (56 km/h) con nieve que cae o que
+  levanta del suelo, y menos de un cuarto de milla de vista durante tres horas o más; la lluvia que se hiela al tocar es otra
+  cosa, la tormenta de hielo ([NOAA, tipos de tiempo invernal](https://nssl.noaa.gov/education/svrwx101/winter/types)).
+- **La que gira es la tormenta del aire** (real): una supercélula es una nube muy alta, con un yunque ancho y una corriente
+  ascendente que gira ([NOAA, supercell](https://www.weather.gov/ama/supercell)).
 - Los rayos dentro del polvo son reales: los granos se cargan al rozarse ([Dust storm](https://en.wikipedia.org/wiki/Dust_storm)).
+- **Andar en círculos** es real: sin ver el sol, quien cruza un bosque acaba dando vueltas (Souman et al. 2009, *Current
+  Biology* 19: 1538–1542, [DOI](https://doi.org/10.1016/j.cub.2009.07.053)).
 - Dentro de la tormenta se ven sus dos ojos: es alguien, no el tiempo.
+
+## No salen de su base principal
+
+Berón, 2026-12-27: «a diferencia de los dragones y demás unidades los catastrofe no pueden salir de la base principal, de ese
+modo nos ahorramos de pensar como se vería el catastrofe del fondo marino fuera del agua» y «todos son atacables en su modo
+catastrofe». Leído como regla **de todos** y de sus dos formas (*lectura nuestra*).
+
+- Llegan hasta 66 m de su centro (`BASE_CATASTROFE`, la tierra donde construyen los suyos). Mandados más lejos, van al borde y
+  esperan; no persiguen a nadie fuera, y «Tropa» no los elige.
+- El rival de la máquina no los lleva en sus oleadas: los llama cuando alguien entra en su base.
+- Cualquiera los ataca en sus dos formas, también quien no vuela.
+
+## La niebla de la Amazonía
+
+Además del golpe de todas (`extravio` en `data/catastrofe.ts`; los números son nuestros): el rival que **anda** dentro da una
+vuelta entera sobre sí cada 8 s y solo 2 de ellos acierta con el rumbo, y cada segundo andando le cuesta el 2 % de su energía.
+Quien se queda quieto no se cansa. Funciona ya en las reglas; se jugará cuando la Amazonía entre en las guerras.
 
 ## Las dos formas (los números son nuestros: `data/catastrofe.ts`)
 
@@ -27,15 +59,14 @@ El de la guerra es el mismo que cierra los límites de su escena (`protecciones.
 |---|---|---|
 | Fuerza de cada golpe, en veces la de su nivel | ×1,6 | ×0,45 a cada uno |
 | Área | 7 m alrededor de a quien golpea (los de al lado, el 60 %: `COMBATE.salpica`) | 20 m alrededor de sí misma, a todos por igual |
-| Paso | ×0,9, por los caminos | ×1,2, por encima de montes y bosques |
+| Paso, dentro de su base | ×0,9 | ×1,2 |
 
 - **El cambio de forma** es su hechizo: tarda 1,6 s, en los que ni anda ni golpea, y se recarga en 10 s. No cuesta energía.
 - **Cuál conviene** (`formaMejor`): contra uno, o contra un grupo apiñado, el gigante; contra muchos repartidos (4 o más por
   cada uno que caería bajo su puño), la tormenta. Así decide el rival de la máquina, solo con quien ve y a quien el gigante
-  llegaría a pie, y además viaja en tormenta. La persona lo decide con su botón.
+  llegaría a pie; sin nadie cerca, la tormenta, que va más rápida. La persona lo decide con su botón.
 - Su golpe pasa por la base común de daño por nivel ([macrocosmos.md](macrocosmos.md) §4.1): `golpe` y `estalla` de `partida.ts`.
 - Nace gigante, del **Comandante del Agua colosal**, como el dragón. Puede haber uno de cada (tope del nivel 4: 2).
-- Si vuelve a gigante encima de un monte o un bosque, baja al sitio pisable más cercano.
 
 ## Dónde está
 
@@ -43,15 +74,19 @@ El de la guerra es el mismo que cierra los límites de su escena (`protecciones.
 |---|---|
 | Números de las formas | `src/modules/macrocosmos/data/catastrofe.ts` |
 | El cambio, puro y con pruebas | `src/modules/macrocosmos/domain/catastrofe.ts` |
-| Quién es en cada santuario | `catastrofe` en `data/santuarios-guerra.ts` |
-| El dibujo de las dos formas | `src/adapters/three/catastrofe-guerra.ts` |
+| Quién es en cada santuario | `CATASTROFES` en `data/catastrofe.ts` (la guerra la toma con `catastrofeDe`) |
+| El dibujo del gigante y el cambio | `src/adapters/three/catastrofe-guerra.ts` (`ASPECTO`) |
+| Las cinco tormentas | `src/adapters/three/catastrofe-tormentas.ts` |
 | En el catálogo, con sus dos formas como modos | `src/guardianes-catalogo.ts` (`?guardianes=catastrofe-sabana`) |
 | Los gigantes | `tools/blender/gigantes_catastrofe.py` → `public/modelos/guerra/gigante-*.glb.gz` |
 
-Un santuario nuevo en las guerras lleva el suyo: una entrada `catastrofe`, su gigante en el programa de Blender y sus colores
-en `ASPECTO`.
+Un santuario nuevo en las guerras lleva el suyo con `catastrofe: catastrofeDe("<escenario>")`. Una catástrofe nueva es una
+entrada en `CATASTROFES`, su gigante en el programa de Blender, su tormenta (`ASPECTO`) y su miniatura
+`public/portada/guardian-catastrofe-<escenario>.webp`.
 
 ## Lo que queda
 
 - Verlo también en los santuarios a pie: hoy la catástrofe de los límites sigue siendo solo tiempo, sin nadie dentro.
+- Las guerras del fondo del mar y de la Amazonía: sus guardianes ya están (se ven en `?guardianes`), faltan sus santuarios.
+- La nave y la isla de los molinos no tienen aún el suyo.
 - Que nazca del lago del colosal por etapas, cuando esté su modelo.

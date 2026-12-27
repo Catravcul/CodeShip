@@ -49,7 +49,8 @@ export function geometriaCortejo(especie: string): THREE.BufferGeometry {
   const poses: THREE.BufferGeometry[] = [];
   for (let i = 0; i < POSES; i++) {
     f.animar(gesto, (i * TRAMO_S) / (POSES - 1));
-    poses.push(bakeFigure(f.root)!);
+    // (With an insect's see-through wings, solid here.)
+    poses.push(bakeFigure(f.root, f.root, true)!);
   }
   const g = poses[0]!;
   g.computeBoundingBox();
@@ -105,6 +106,11 @@ export class CortejoVista {
     this.defs = companerasDe(escenario);
     this.mat = material(brillo);
     this.sitios = this.defs.map(() => new THREE.Vector3());
+  }
+
+  /** Their bodies, one by one (the echo). */
+  get cuerpos(): readonly THREE.Mesh[] {
+    return this.unas.map((u) => u.malla);
   }
 
   /** Where the insignia `id` is now, or nothing if it is not of this escort. */

@@ -94,7 +94,7 @@ export const INSIGNIAS: readonly InsigniaDef[] = [
     ["abejorro", "El abejorro", "criado en cajas para polinizar invernaderos: los que escapan contagian sus enfermedades a los silvestres", [real("Otterstatter y Thomson 2008, https://pmc.ncbi.nlm.nih.gov/articles/PMC2464710/")]],
     ["mariposa", "La mariposa apolo", "cazada y vendida a coleccionistas, más cara cuanto más rara", [real("Nautilus, https://nautil.us/the-hidden-butterfly-trade-510827")]],
     ["drosophila", "La mosca de la fruta", "el animal de laboratorio más usado: más de cien años de experimentos con incontables millones", [real("Max-Planck-Gesellschaft, https://www.mpg.de/10973382")]],
-    ["saltamontes", "La langosta", "la de las Montañas Rocosas pasó de 12,5 billones en 1875 desaparecer: la última se recogió en 1904", [real(`${W("Rocky_Mountain_locust")} (la extinta es Melanoplus spretus; la figura es la de la langosta migratoria)`)]],
+    ["saltamontes", "La langosta", "la de las Montañas Rocosas pasó de 12,5 billones en 1875 a desaparecer: la última se recogió en 1904", [real(`${W("Rocky_Mountain_locust")} (la extinta es Melanoplus spretus; la figura es la de la langosta migratoria)`)]],
   ]),
   ...seis("isla", "emblema:paloma", [
     ["paloma-bravia", "La paloma bravía", "domesticada hace más de 3.000 años para carne, abono y mensajes, también en las guerras; luego llamada «rata con alas» y perseguida", [real("National Geographic, https://www.nationalgeographic.com/animals/article/history-of-pigeons")]],

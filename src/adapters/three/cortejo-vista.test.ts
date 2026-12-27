@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { INSIGNIAS, companerasDe } from "@modules/insignias/data/insignias";
 import { RADIO_CORTEJO } from "@modules/insignias/domain/cortejo";
 import { cabezaDe, cortejoDe, cortejoEn } from "@modules/insignias/application/cortejos";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { FiguraMorfologica } from "./morfologia";
 import { CortejoVista, TRIANGULOS_CORTEJO, geometriaCortejo } from "./cortejo-vista";
 
 describe("el cortejo dibujado", () => {
@@ -24,6 +26,13 @@ describe("el cortejo dibujado", () => {
       expect(mueve, `${i.especie}: se mueve`).toBeGreaterThan(0.004);
     }
   });
+  it("los insectos vuelan con sus alas, que en su figura son translúcidas", () => {
+    for (const especie of ["abejorro", "mariposa", "drosophila", "saltamontes"]) {
+      const f = new FiguraMorfologica(figuraDeEspecie(especie)!);
+      const n = f.mallas.reduce((s, m) => s + (m.geometry.index ?? m.geometry.getAttribute("position")).count, 0);
+      expect(geometriaCortejo(especie).getAttribute("position").count, especie).toBe(n);
+    }
+  });
   it("cada una está donde dice su puesto, mirando a donde va su guardián", () => {
     const v = new CortejoVista("isla");
     for (let i = 0; i < 6; i++) v.update(40);
@@ -38,6 +47,7 @@ describe("el cortejo dibujado", () => {
       expect(v.en(id)!.equals(m.position)).toBe(true);
     });
     expect(v.root.children.length).toBe(5);
+    expect(v.cuerpos.map((m) => m.name)).toEqual(companerasDe("isla").map((i) => i.id));
     expect(v.en("emblema:paloma")).toBeUndefined();
   });
 });

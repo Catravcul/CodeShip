@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { nivel } from "../data/ejercito";
-import { HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { hechizosDe } from "./hechizos";
@@ -211,6 +211,90 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
       const lanzados = p.sucesos.filter((s) => s.tipo === "conjuro" && s.bando === 0);
       expect(lanzados.length > 0, `ia ${ia}`).toBe(ia);
       expect(w.descansa).toBe(0);
+    }
+  });
+});
+
+describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 12:11)", () => {
+  it("sale en su forma humana; al bajar de la mitad de su energía se libera solo: la recobra entera y golpea el doble; pasado el combate, vuelve", () => {
+    const p = dos();
+    const w = conJefe(p, 0);
+    const b = p.bandos[0]!;
+    const lleno = p.lleno(w);
+    const o = rival(p, 0, 20, 32, 1e6);
+    quieta(p);
+    expect(w.liberado).toBeFalsy();
+    const esfera = () => {
+      Object.assign(o, { energia: 1e6, calma: 0 });
+      expect(p.lanzar(b, w.id, "esfera-tierra", { x: 20, z: 32 })).toEqual({ ok: true });
+      const gasta = 1e6 - o.energia;
+      p.avanza(hechizo("esfera-tierra")!.enfriaS + 0.1);
+      return gasta;
+    };
+    const humano = esfera();
+    // Over the limit, whoever it has before it, it stays as it is.
+    w.energia = lleno * (FORMA_LIBERADA.limite + 0.05);
+    p.avanza(1);
+    expect(w.liberado).toBeFalsy();
+    p.sucesos = [];
+    w.energia = lleno * (FORMA_LIBERADA.limite - 0.05);
+    p.avanza(0.2);
+    expect(w.liberado).toBe(true);
+    expect(w.energia).toBe(lleno);
+    expect(p.sucesos.filter((x) => x.tipo === "liberado")).toEqual([{ tipo: "liberado", bando: 0, id: w.id, x: w.x, z: w.z }]);
+    expect(esfera()).toBeCloseTo(humano * FORMA_LIBERADA.poder);
+    // Nobody strikes it and it strikes nobody: the calm lasts, and it is a man again, ready for another time.
+    w.proximo = 0;
+    w.conjura = 0;
+    p.avanza(FORMA_LIBERADA.calmaS + 1);
+    expect(w.liberado).toBe(false);
+    expect(w.gastada).toBe(false);
+    expect(esfera()).toBeCloseTo(humano);
+  });
+  it("un golpe que lo dejaría a cero lo libera en vez de rendirlo; liberado no recobra otra vez, y a cero se rinde y vuelve humano", () => {
+    const p = dos();
+    const w = conJefe(p, 1);
+    const lleno = p.lleno(w);
+    const pega = rival(p, 0, 1.5, 32, 1e6);
+    Object.assign(pega, { nivel: 5, callada: undefined });
+    w.proximo = 1e9;
+    w.energia = 1;
+    for (let i = 0; i < 30 && !w.liberado; i++) p.avanza(0.1);
+    expect(w.liberado).toBe(true);
+    expect(w.descansa).toBe(0);
+    expect(w.energia).toBeGreaterThan(lleno * 0.5);
+    // Freed, under the limit again: nothing comes back; spent, it gives up.
+    w.energia = lleno * 0.1;
+    p.avanza(0.3);
+    expect(w.energia).toBeLessThanOrEqual(lleno * 0.1);
+    w.energia = 1;
+    for (let i = 0; i < 30 && w.descansa === 0; i++) p.avanza(0.1);
+    expect(w.descansa).toBeGreaterThan(0);
+    expect(w.liberado).toBeFalsy();
+    expect(w.gastada).toBeFalsy();
+  });
+  it("de vuelta a su forma humana con la energía baja no se libera otra vez hasta recobrarse; el héroe, aunque llegue al nivel 5, no se libera", () => {
+    const p = dos();
+    const w = conJefe(p, 0);
+    const lleno = p.lleno(w);
+    w.energia = lleno * 0.3;
+    p.avanza(0.2);
+    expect(w.liberado).toBe(true);
+    Object.assign(w, { energia: lleno * 0.2, proximo: 0, conjura: 0, calma: 0 });
+    p.avanza(FORMA_LIBERADA.calmaS + 0.5);
+    expect(w.liberado).toBe(false);
+    expect(w.gastada).toBe(true);
+    expect(w.energia).toBeLessThan(lleno * FORMA_LIBERADA.limite);
+    // Rested over the limit, it is ready again.
+    w.energia = lleno * 0.6;
+    p.avanza(0.2);
+    expect(w.gastada).toBe(false);
+    const h = suya(p).find((u) => u.heroe);
+    if (h) {
+      Object.assign(h, { descansa: 0, nivel: 5, x: 30, z: 32 });
+      h.energia = p.lleno(h) * 0.2;
+      p.avanza(0.3);
+      expect(h.liberado).toBeFalsy();
     }
   });
 });

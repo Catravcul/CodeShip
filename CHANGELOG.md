@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: los Wendigos se liberan solos, como hechizo pasivo** (Berón): nacen y andan de hombre o de mujer; al bajar de la mitad de su energía pasan a su forma liberada, la recobran entera y golpean el doble mientras dura el combate. Ya no cuenta el nivel del enemigo, tampoco en la regla de los jefes ([macrocosmos §4.2](docs/design/macrocosmos.md), [jefes-finales](docs/design/jefes-finales.md)).
 - **Guerras: los edificios se levantan y se reparan solos, y reparar cuesta** (Berón): ya no hay constructores en el campo; un edificio gastado se repara cuando lo dejan en paz y paga la parte de su coste que repara. Los Wendigos y el héroe, a su lado, lo aceleran (se les manda tocando el edificio). La trampa de recursos da también todo el conocimiento ([macrocosmos §5.3](docs/design/macrocosmos.md)).
 - **Guerras: el Comandante del Agua es el de su diseño** (Berón): el mismo árbol del mundo abierto, con su tronco de vetas turquesa, sus raíces, ramas, flores y frutos-río, aligerado parte por parte ([guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md)).
 - **Guerras: un punto negro se traga el edificio entero** (Berón): se abre sobre el tejado y el edificio se estira hacia él en hilos que giran, del tejado a la base, hasta desaparecer ([macrocosmos §7.5](docs/design/macrocosmos.md)).

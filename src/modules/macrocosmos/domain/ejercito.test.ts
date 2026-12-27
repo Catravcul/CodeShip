@@ -34,7 +34,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(SIN_NIVEL.find((p) => p.id === "nevaeh")!.poder).toBe(Infinity);
     // Each level lasts longer in the match than the one below.
     for (let i = 1; i < 6; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
-    expect(NIVELES[4]!.tope).toBe(3);
+    // One of each insignia (six), of each guardian (two) and of each Wendigo (two): Berón 2026-12-27 22:44.
+    expect(NIVELES.map((n) => n.tope)).toEqual([undefined, undefined, 6, 2, 2, undefined]);
     expect(HEROES.lista[0]).toMatchObject({ id: "wendigo", altoM: 3 });
   });
   it("la manutención recorta el ingreso cuanto más sustento usa el ejército", () => {
@@ -53,8 +54,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(coste(uno, 5)).not.toHaveProperty("poblacion");
     expect(puedeReclutar(uno, 5)).toEqual({ ok: false, motivo: "grado" });
     expect(puedeReclutar({ ...uno, grado: 2 }, 5)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 3 } }, 5)).toEqual({ ok: false, motivo: "tope" });
+    // One of each Wendigo, and a sanctuary has two (Berón 2026-12-27 22:44).
+    expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: false, motivo: "tope" });
   });
   it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y el conocimiento reunido", () => {
     expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "edificio" });
@@ -111,7 +112,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(saberNivel(4)).toBeGreaterThan(saberNivel(3));
     expect(saberNivel(3)).toBeGreaterThan(saberNivel(2));
     // The first final boss asks for none; the next ones, for more and more.
-    expect([0, 1, 2].map((t) => saberNivel(5, t))).toEqual([...HEROES.conocimientoPorHeroe]);
+    expect([0, 1].map((t) => saberNivel(5, t))).toEqual([...HEROES.conocimientoPorHeroe]);
+    expect(HEROES.gradoPorHeroe).toHaveLength(NIVELES[4]!.tope!);
   });
   it("el agua es un sistema secundario: no se gasta, pero sin ella los productores rinden menos", () => {
     const seco = ["principal", "campos", "campos", "invernadero"];

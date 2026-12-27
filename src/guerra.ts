@@ -6,7 +6,7 @@ import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { actividad } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { PRIMER_SOLAR_PUNTO, Partida, enCampo, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, enCampo, manosDe, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { GuerraVista } from "./adapters/three/guerra-vista";
@@ -119,8 +119,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     tropa() {
       mando.construir(undefined);
-      // Whoever is on the way to train goes on.
-      const us = suyas().filter((u) => u.profesion !== "constructor" && u.orden.tipo !== "formarse" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      // Whoever is on the way to train, or lending a hand to a building, goes on.
+      const us = suyas().filter((u) => u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
       if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
     },
@@ -213,6 +213,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       return vista.senala(t.x, t.z, true);
     }
     if (t && "nivel" in t && t.bando === mio.id) return elige([t]);
+    // One of its own with work to do, and who lends a hand chosen (a final boss, the hero): they go and help.
+    const suyo = t && "tipo" in t && t.bando === mio.id ? partida.blanco(t.id)?.e : undefined;
+    if (t && suyo && partida.pideManos(suyo) && mias.some((u) => manosDe(u) > 0)) {
+      partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
+      hud.aviso(suyo.obra < 1 ? "Va a echar una mano en la obra: sube más rápido" : "Va a echar una mano: se repara más rápido");
+      return vista.senala(t.x, t.z, false);
+    }
     if (t && "tipo" in t && !(mias.length && t.bando === mio.id && t.obra < 1)) {
       elegidas.clear();
       return hud.abre({ tipo: "edificio", id: t.id });

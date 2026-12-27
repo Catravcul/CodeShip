@@ -144,7 +144,7 @@ export interface Edificio {
  * from the colossal Commander of Water; and the final bosses, from the main building.
  */
 export const EDIFICIOS: readonly Edificio[] = [
-  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen constructores, exploradores y los Wendigos (nivel 5); su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
+  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen exploradores y los Wendigos (nivel 5); su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
   { id: "residencias", nombre: "Residencias", papel: "tropa", da: "Población: sube el tope del ejército (como las granjas). No da unidades", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
   { id: "campos", nombre: "Centro de alimentación", papel: "recurso", da: "Alimentos y biomasa. No da unidades", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "cocinas, conservas y huertos", sab: "SAB-006" },
   { id: "invernadero", nombre: "Huerto solar", papel: "recurso", da: "Energía", produce: { energia: 60 }, coste: { energia: 120, materiaTecnica: 60 }, solidez: 600, agua: -2, sab: "SAB-011" },
@@ -168,7 +168,7 @@ export const edificio = (id: string): Edificio | undefined => EDIFICIOS.find((e)
  * Every unit mixes both: `cuerpo` is the body's share (0–1), invocation the rest.
  */
 export const PROFESIONES = [
-  { id: "constructor", nombre: "Constructor", hace: "Construye, repara y reconstruye edificios", cuerpo: 0.5, edificio: "principal" },
+  { id: "constructor", nombre: "Constructor", hace: "Construye, repara y reconstruye edificios, en la obra: no sale al campo", cuerpo: 0.5 },
   { id: "agricultor", nombre: "Agricultor", hace: "Cultiva y cosecha, dentro del centro de alimentación", cuerpo: 0.4 },
   { id: "cientifico", nombre: "Científico", hace: "Investiga, dentro del centro de ciencias", cuerpo: 0.2 },
   { id: "ingeniero", nombre: "Ingeniero", hace: "Fabrica y mantiene máquinas, dentro del taller", cuerpo: 0.3 },

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { edificio, type Nivel } from "../data/ejercito";
-import { investigacion } from "../data/investigaciones";
+import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { agua, ampliacion, aura, impacto } from "./ejercito";
-import { PRIMER_SOLAR_PUNTO, Partida, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
+import { MARCAS, agua, ampliacion, aura, impacto, reparacion } from "./ejercito";
+import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
 
@@ -41,7 +41,8 @@ describe("una partida de la guerra amistosa", () => {
     rica(p);
     expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
     expect(p.puedeUnirse(b, 1, "adepto")).toEqual({ ok: false, motivo: "edificio" });
-    expect(p.reclutar(b, 1, "constructor")).toEqual({ ok: true });
+    expect(p.reclutar(b, 1, "constructor")).toEqual({ ok: false, motivo: "edificio" });
+    expect(suya(p).some((u) => u.profesion === "constructor")).toBe(false);
     p.construir(b, "gimnasio");
     p.avanza(20);
     const antes = new Set(suya(p));
@@ -55,19 +56,87 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "maximo" });
     expect(p.puedeUnirse(b, 1, "explorador")).toEqual({ ok: true });
   });
-  it("construir se paga, tarda, y los constructores lo aceleran; en obras no cuenta", () => {
+  it("construir se paga y tarda, y el edificio sube solo; un Wendigo o el héroe a su lado lo aceleran; en obras no cuenta", () => {
     const [con, sin] = [dos(), dos()];
-    for (const u of suya(sin)) if (u.profesion === "constructor") u.descansa = 9999;
+    const obra = (p: Partida) => p.edificios.find((e) => e.bando === 0 && e.tipo === "biblioteca")!;
     for (const p of [con, sin]) {
       expect(p.construir(p.bandos[0]!, "biblioteca").ok).toBe(true);
       expect(p.puedeConstruir(p.bandos[0]!, "biblioteca")).toEqual({ ok: false, motivo: "existe" });
-      p.avanza(13);
     }
-    const obra = (p: Partida) => p.edificios.find((e) => e.tipo === "biblioteca")!.obra;
-    expect(obra(con)).toBe(1);
-    expect(obra(sin)).toBeLessThan(1);
+    // Nobody builds: it goes up by itself (Berón 2026-12-27 12:11). A final boss beside it lends a hand.
+    const w = suya(con)[0]!;
+    Object.assign(w, { nivel: 5, x: obra(con).x + radioDe("biblioteca") + 3, z: obra(con).z });
+    expect(manosDe(w)).toBeGreaterThan(0);
+    expect(manosDe(suya(sin)[0]!)).toBe(0);
+    expect(con.manos(obra(con))).toBe(0);
+    for (const p of [con, sin]) p.avanza(3);
+    expect(con.manos(obra(con))).toBe(manosDe(w));
+    expect(sin.manos(obra(sin))).toBe(0);
+    expect(obra(sin).obra).toBeGreaterThan(0.1);
+    expect(obra(con).obra).toBeGreaterThan(obra(sin).obra * 1.2);
+    for (const p of [con, sin]) p.avanza(20);
+    expect(obra(sin).obra).toBe(1);
     expect(dos().puedeConstruir(dos().bandos[0]!, "hospital")).toEqual({ ok: false, motivo: "grado" });
     for (const t of ["yoga", "escuela", "acogida", "salon"]) expect(dos().puedeConstruir(dos().bandos[0]!, t)).toEqual({ ok: false, motivo: "existe" });
+  });
+  it("un edificio gastado se repara solo cuando lo dejan en paz, pagando la parte de su coste que repara; sin con qué pagar, espera (Berón 2026-12-27 12:11)", () => {
+    const [rota, entera, ayudada] = [dos(), dos(), dos()];
+    const taller = (p: Partida) => p.edificios.find((e) => e.bando === 0 && e.tipo === "taller")!;
+    const total = solidezDe(taller(rota));
+    for (const p of [rota, ayudada]) Object.assign(taller(p), { solidez: total / 2, calma: 0 });
+    // A final boss beside it lends a hand: sooner done, at the same price.
+    Object.assign(suya(ayudada)[0]!, { nivel: 5, x: taller(ayudada).x + radioDe("taller") + 3, z: taller(ayudada).z });
+    for (const p of [rota, entera, ayudada]) p.avanza(PARTIDA.calmaS - 0.5);
+    expect(taller(rota).solidez).toBe(total / 2);
+    for (const p of [rota, entera, ayudada]) p.avanza(4);
+    expect(taller(rota).solidez).toBeGreaterThan(total / 2);
+    expect(taller(ayudada).solidez - total / 2).toBeGreaterThan((taller(rota).solidez - total / 2) * 1.2);
+    for (const p of [rota, entera, ayudada]) p.avanza(120);
+    expect(taller(rota).solidez).toBe(total);
+    // What it paid: half of what the workshop cost, and not a thing more.
+    const precio = reparacion("taller", 0.5);
+    expect(Object.keys(precio).length).toBeGreaterThan(0);
+    for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) {
+      expect(entera.bandos[0]!.recursos[k] - rota.bandos[0]!.recursos[k]).toBeCloseTo(precio[k] ?? 0, 3);
+      expect(entera.bandos[0]!.recursos[k] - ayudada.bandos[0]!.recursos[k]).toBeCloseTo(precio[k] ?? 0, 3);
+      expect(precio[k] ?? 0).toBeCloseTo((edificio("taller")!.coste[k] ?? 0) / 2);
+    }
+    // In debt, nothing is repaired; and what is being struck waits for the calm.
+    const p = dos();
+    Object.assign(taller(p), { solidez: total / 2, calma: 99 });
+    for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) p.bandos[0]!.recursos[k] = -1e6;
+    p.avanza(5);
+    expect(taller(p).solidez).toBe(total / 2);
+    expect(p.repara(taller(p))).toBe("falta");
+    expect(rota.repara(taller(rota))).toBe("no");
+  });
+  it("mandado a un edificio suyo en obras o gastado, quien echa una mano va a su lado y se queda hasta que acaba; los demás solo van", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const [w, g] = suya(p).filter((u) => u.profesion === "guerrero");
+    w!.nivel = 5;
+    expect(p.construir(b, "biblioteca").ok).toBe(true);
+    const obra = p.edificios.find((e) => e.bando === 0 && e.tipo === "biblioteca")!;
+    p.mandar(b, [w!.id, g!.id], { id: obra.id });
+    expect(w!.orden).toEqual({ tipo: "obrar", edificio: obra.id });
+    expect(g!.orden.tipo).toBe("ir");
+    for (let i = 0; i < 300 && p.manos(obra) === 0 && obra.obra < 1; i++) p.avanza(0.1);
+    expect(obra.obra).toBeLessThan(1);
+    expect(p.manos(obra)).toBe(manosDe(w!));
+    expect(Math.hypot(w!.x - obra.x, w!.z - obra.z)).toBeLessThan(radioDe("biblioteca") + PARTIDA.ayudaM);
+    p.avanza(30);
+    expect(obra.obra).toBe(1);
+    // Done: it is free again. Worn later, it may be sent back; whole, there is nothing to do there.
+    expect(w!.orden.tipo).toBe("quieto");
+    p.mandar(b, [w!.id], { id: obra.id });
+    expect(w!.orden.tipo).toBe("ir");
+    Object.assign(obra, { solidez: solidezDe(obra) / 2, calma: 99 });
+    p.mandar(b, [w!.id], { id: obra.id });
+    expect(w!.orden).toEqual({ tipo: "obrar", edificio: obra.id });
+    // Nobody is sent to work on a rival's building: that is an attack.
+    const suyo = p.edificios.find((e) => e.bando === 1)!;
+    p.mandar(b, [w!.id], { id: suyo.id });
+    expect(w!.orden.tipo).not.toBe("obrar");
   });
   it("el conocimiento se compra por paquetes en el centro de ciencias y nada lo gasta; con el refugio de animales, nacen los maestros en convivencia", () => {
     const p = dos();
@@ -211,8 +280,10 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(0.1);
     expect(b.recursos.energia).toBeGreaterThanOrEqual(PARTIDA.trampas.recursos);
     expect(r.recursos.energia).toBeLessThan(1000);
-    // Conocimiento is not a spendable resource: it is still bought, only at once.
-    expect(b.recursos.conocimiento).toBe(0);
+    // Conocimiento too (Berón 2026-12-27 12:11: «de ese modo puedo probar cualquier unidad fácilmente»), with its marks told.
+    expect(b.recursos.conocimiento).toBeGreaterThanOrEqual(SABER_TOTAL);
+    expect(p.sucesos.filter((s) => s.tipo === "desbloquea" && s.bando === 0)).toHaveLength(MARCAS.length);
+    expect(r.recursos.conocimiento).toBe(0);
     p.trampa(b, "prisa", true);
     p.construir(b, "biblioteca");
     p.construir(r, "gimnasio");
@@ -305,7 +376,7 @@ describe("una partida de la guerra amistosa", () => {
   it("nadie se hace daño: a cero de energía se rinde, descansa en casa y vuelve entero", () => {
     const p = dos();
     const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
-    const c = suya(p, 1).find((u) => u.profesion === "constructor")!;
+    const c = suya(p, 1).find((u) => u.profesion === "explorador")!;
     quedaSolo(p, a);
     quedaSolo(p, c);
     Object.assign(a, { x: 0, z: 32 });
@@ -326,12 +397,15 @@ describe("una partida de la guerra amistosa", () => {
       const [c, d, lejos] = suya(p, 1);
       for (const u of p.unidades) if (![a, c, d, lejos].includes(u)) u.descansa = 9999;
       Object.assign(a, { nivel: n, energia: 1e5, calma: 0, x: 0, z: 32 });
-      Object.assign(c!, { energia: 1e4, calma: 0, x: 1.5, z: 32 });
-      Object.assign(d!, { energia: 1e4, calma: 0, x: 4, z: 34 });
-      Object.assign(lejos!, { energia: 1e4, calma: 0, x: 1.5 + impacto(6) + 6, z: 32 });
+      // They only stand there.
+      Object.assign(c!, { energia: 1e4, calma: 0, x: 1.5, z: 32, callada: 1e9 });
+      Object.assign(d!, { energia: 1e4, calma: 0, x: 4, z: 34, callada: 1e9 });
+      Object.assign(lejos!, { energia: 1e4, calma: 0, x: 1.5 + impacto(6) + 6, z: 32, callada: 1e9 });
       p.mandar(p.bandos[0]!, [a.id], { id: c!.id });
-      p.avanza(2);
-      const s = p.sucesos.find((x) => x.tipo === "hechizo" && x.bando === 0);
+      // Until its first blow, and not one more.
+      const suyo = () => p.sucesos.find((x) => x.tipo === "hechizo" && x.bando === 0);
+      for (let i = 0; i < 40 && !suyo(); i++) p.avanza(PARTIDA.pasoS);
+      const s = suyo();
       // Whichever of the two it took on, the other stands beside it.
       const [vecino, blanco] = [1e4 - c!.energia, 1e4 - d!.energia].sort((x, y) => x - y);
       return { blanco: blanco!, vecino: vecino!, lejos: 1e4 - lejos!.energia, radio: s?.tipo === "hechizo" ? s.radio : undefined };
@@ -401,7 +475,7 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     p.construir(b, "biblioteca");
     const obra = p.edificios.at(-1)!;
-    const us = suya(p).filter((u) => u.profesion === "constructor");
+    const us = suya(p).filter((u) => u.profesion === "guerrero").slice(0, 2);
     p.mandar(b, us.map((u) => u.id), { x: obra.x, z: obra.z });
     p.avanza(25);
     for (const u of us) expect(u.orden.tipo).toBe("quieto");
@@ -474,7 +548,7 @@ describe("la niebla y los puntos clave en la partida", () => {
     rica(p);
     expect(p.libres(b).some((i) => i >= PRIMER_SOLAR_PUNTO)).toBe(false);
     const q = p.terreno.puntos[1]!;
-    const u = suya(p).find((x) => x.profesion === "constructor")!;
+    const u = suya(p).find((x) => x.profesion === "guerrero")!;
     llega(p, u, p.terreno.pisable(q.x + 24, q.z));
     const solar = p.libres(b).find((i) => i >= PRIMER_SOLAR_PUNTO)!;
     expect(Math.hypot(p.solar(b, solar).x - q.x, p.solar(b, solar).z - q.z)).toBeCloseTo(COMANDANTE.solaresM);

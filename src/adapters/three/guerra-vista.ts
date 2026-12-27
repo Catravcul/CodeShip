@@ -454,13 +454,13 @@ export class GuerraVista {
     c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
   }
 
-  /** Someone with their whole model; false: draw the light one. */
-  private entero(u: UnidadGuerra, santuario: string, lanza: boolean): boolean {
+  /** Someone with their whole model, `k` times their size; false: draw the light one. */
+  private entero(u: UnidadGuerra, santuario: string, lanza: boolean, k: number, humano: boolean): boolean {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, heroe: u.heroe?.id, receta },
-      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel]! : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+      { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, humano, heroe: u.heroe?.id, receta },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
     );
   }
 
@@ -477,6 +477,9 @@ export class GuerraVista {
     const s = this.p.bandos[u.bando]!.santuario;
     // A final boss: a man or a woman until its passive spell frees it; the change takes a moment.
     const libre = seLibera(u) ? this.liberandose(u, dt) : 1;
+    // The man or the woman swells as it goes; just freed, it grows into its size.
+    const humano = libre < 0.5;
+    const crece = humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1);
     const r = pisa(u) * (0.6 + 0.4 * libre);
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
@@ -495,14 +498,12 @@ export class GuerraVista {
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
-    } else if (libre < 0.5 && this.humanos.has(`${s}|${u.jefe ?? 0}|quieto`)) {
-      // Swelling as it goes.
-      const k = 1 + suave(libre * 2) * 0.4;
-      this.humanos.get(`${s}|${u.jefe ?? 0}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
-      alto = TALLA_UNIDAD.jefeHumano * k + 0.9;
-    } else if (this.entero(u, s, lanza)) {
-      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : ALTO_BARRA[u.nivel]!;
+    } else if (this.entero(u, s, lanza, u.heroe ? HEROE_TALLA[u.nivel]! : crece, humano)) {
+      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : humano ? TALLA_UNIDAD.jefeHumano * crece + 0.9 : ALTO_BARRA[u.nivel]!;
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
+    } else if (humano && this.humanos.has(`${s}|${u.jefe ?? 0}|quieto`)) {
+      this.humanos.get(`${s}|${u.jefe ?? 0}|${pose}`)!.pon(u.x, y * crece, u.z, u.yaw, crece);
+      alto = TALLA_UNIDAD.jefeHumano * crece + 0.9;
     } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
       const k = HEROE_TALLA[u.nivel]!;
       this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
@@ -520,8 +521,7 @@ export class GuerraVista {
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
-      // Just freed, it grows into its size.
-      const k = (lanza ? 1.1 : 1) * (0.72 + 0.28 * suave(Math.max(0, libre * 2 - 1)));
+      const k = (lanza ? 1.1 : 1) * crece;
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = ALTO_BARRA[u.nivel]!;
     }

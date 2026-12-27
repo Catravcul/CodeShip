@@ -10,7 +10,7 @@ import type { Punto } from "./terreno";
  * THE RIVAL'S HEAD (data/partida.ts `RIVAL`): a side played by the machine asks for the same things, at the same price, as
  * a person. It raises its plan in order, saves for what comes next, takes on people with what is left, comes in waves that
  * grow, and goes home when someone visits. It sees through the same fog (niebla.ts): it sends someone to look, goes only
- * for what it has seen, and settles the key places as a person would. No tricks and no chance: the same match gives the same rival.
+ * for what it has seen, and settles the key places as a person would. No tricks and no chance: the same match, with the same number, gives the same rival.
  */
 export class Rival {
   private proximo = 0;
@@ -32,6 +32,8 @@ export class Rival {
   constructor(
     private readonly p: Partida,
     private readonly b: BandoGuerra,
+    /** The match's number: which of its insignias it calls first (the only thing that changes from one match to the next). */
+    private readonly suerte = 0,
   ) {
     // Each side starts its round of trades elsewhere: two rivals are not mirrors.
     this.oficio = b.id * 3;
@@ -190,7 +192,10 @@ export class Rival {
     // People: the highest level it can; saving, only while it is short of them.
     const pocos = this.libres().length + this.cazan.length < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
     if (ahorra && !pocos) return;
-    for (const n of [5, 4, 3, 2, 1] as const) {
+    // Its first insignia comes after its first one of more power (a final boss, or a guardian): a short match would end without any.
+    const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && u.nivel === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
+    const primero = suyos(5) + suyos(4) > 0 && suyos(3) === 0;
+    for (const n of primero ? ([3, 5, 4, 2, 1] as const) : ([5, 4, 3, 2, 1] as const)) {
       if (this.une(n)) break;
       // Someone of more power is only a price away: it saves for them (unless it is short of people).
       const r = n > 1 && !pocos ? p.puedeUnirse(b, n) : undefined;
@@ -209,7 +214,8 @@ export class Rival {
       const r = this.p.puedeUnirse(this.b, 2, oficio);
       if (!r.ok && r.motivo === "combate") oficio = (["guerrero", "adepto"] as const).find((o) => combateDe(2, o) !== combateDe(2, oficio)) ?? oficio;
     }
-    const r = this.p.reclutar(this.b, n, oficio);
+    // Which insignia: one it lacks, starting at another one in each match and on each side.
+    const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.
       const menor = n >= 2 && r.motivo === "poblacion" ? this.libres().filter((u) => u.nivel < n && u.nivel < 3).sort((x, y) => x.nivel - y.nivel || x.energia - y.energia).slice(0, 2) : [];

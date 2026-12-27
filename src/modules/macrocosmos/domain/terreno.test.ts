@@ -181,6 +181,8 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
         if (fue.has(m) && m.viaje === "casa" && t.habitatEn(m.x, m.z) === m.casa) volvio.add(m);
       }
       if (i % 20 === 0) for (const a of fauna.animales) {
+        // Those who never travel never leave their habitat.
+        if (!a.manada.visita) expect(t.habitatEn(a.x, a.z), `${a.especie} fuera de su hábitat`).toBe(a.manada.casa);
         const tipo = t.tipo(a.x, a.z);
         expect(a.manada.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE, `${a.especie} en ${tipo}`).toBe(true);
       }
@@ -188,6 +190,6 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
     expect(fue.size).toBe(viajeras.length);
     expect(volvio.size).toBe(viajeras.length);
     // Nobody is left behind on the way.
-    for (const a of fauna.animales) if (a.manada.visita && a.manada.viaje === "casa") expect(d(a, a.manada), a.especie).toBeLessThan(45);
+    for (const a of fauna.animales) if (a.manada.viaje === "casa") expect(d(a, a.manada), a.especie).toBeLessThan(45);
   }, 60000);
 });

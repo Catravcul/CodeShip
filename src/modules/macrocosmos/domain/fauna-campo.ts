@@ -256,8 +256,9 @@ export class FaunaCampo {
     const viaja = m.viaje === "ida" || m.viaje === "regreso";
     // On the way, closer together.
     const junto = viaja ? 0.55 : 1;
-    let meta = { x: m.x + a.dx * junto, z: m.z + a.dz * junto };
-    if (!this.pisa(m, meta.x, meta.z)) meta = viaja ? { x: m.x, z: m.z } : { x: a.x, z: a.z };
+    // Its own spot in the group; with no room there, or outside the habitat the group is in, nearer its middle.
+    const en = viaja ? undefined : m.viaje === "alli" ? m.visita : m.casa;
+    const meta = [junto, junto / 2, 0].map((k) => ({ x: m.x + a.dx * k, z: m.z + a.dz * k })).find((q) => this.pisa(m, q.x, q.z) && (!en || this.t.habitatEn(q.x, q.z) === en)) ?? { x: m.x, z: m.z };
     let dx = meta.x - a.x;
     let dz = meta.z - a.z;
     let d = Math.hypot(dx, dz);
@@ -277,9 +278,12 @@ export class FaunaCampo {
       }
     }
     const [ux, uz] = [(dx / d) * s, (dz / d) * s];
-    if (this.pisa(m, a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
-    else if (this.pisa(m, a.x + ux, a.z)) a.x += ux;
-    else if (this.pisa(m, a.x, a.z + uz)) a.z += uz;
+    // Once in the habitat its group is in, it does not step out of it (its edge is crooked).
+    const dentro = en && this.t.habitatEn(a.x, a.z) === en;
+    const paso = (x: number, z: number): boolean => this.pisa(m, x, z) && (!dentro || this.t.habitatEn(x, z) === en);
+    if (paso(a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
+    else if (paso(a.x + ux, a.z)) a.x += ux;
+    else if (paso(a.x, a.z + uz)) a.z += uz;
     else a.andando = false;
     a.yaw = Math.atan2(dx, dz);
   }

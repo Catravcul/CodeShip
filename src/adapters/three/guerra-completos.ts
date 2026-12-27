@@ -48,7 +48,7 @@ export interface Donde {
   readonly gesto: Gesto;
 }
 
-const CAP = { gente: 480, maestro: 160, insignia: 120, unico: 8 } as const;
+const CAP = { gente: 480, maestro: 160, insignia: 120, jefe: 24, unico: 8 } as const;
 const PERSONA_M = 1.78;
 const _m = new THREE.Matrix4();
 const _v = new THREE.Vector3();
@@ -90,6 +90,11 @@ class Fotogramas {
     marca("alerta", 0.6);
     f.dispose();
     this.triangulos = this.mallas[0]!.geometry.attributes.position!.count / 3;
+  }
+
+  /** No room for one more this frame, whatever it is doing. */
+  get lleno(): boolean {
+    return this.mallas.some((m) => m.count >= m.instanceMatrix.count);
   }
 
   pon(m: THREE.Matrix4, gesto: Gesto, fase: number): void {
@@ -210,7 +215,7 @@ export class Completos {
     const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;
     if (!modelo) return false;
     const persona = EN_PERSONA[modelo];
-    if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.unico, d, fase, TALLA_UNIDAD.jefe);
+    if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe, d, fase, TALLA_UNIDAD.jefe);
     return this.unico(u, modelo, d);
   }
 
@@ -249,7 +254,7 @@ export class Completos {
     this.pideGente(traje, () => this.traje(ropa, r.base));
     // All of someone or nothing: never a head without a body.
     const ks = pelo ? [cara, pelo, traje] : [cara, traje];
-    if (ks.some((k) => typeof this.grupos.get(k) !== "object")) return false;
+    if (ks.some((k) => !this.cabe(k))) return false;
     let tono = this.tonos.get(r.tono);
     if (!tono) this.tonos.set(r.tono, (tono = tinteTono(r.tono)));
     const alto = (TALLA_UNIDAD.gente / PERSONA_M) * (r.alturaM / 1.71);
@@ -298,9 +303,15 @@ export class Completos {
     );
   }
 
+  /** Whether this group is here and has room for one more. */
+  private cabe(k: string): boolean {
+    const g = this.grupos.get(k);
+    return typeof g === "object" && !g.lleno;
+  }
+
   private dibuja(k: string, d: Donde, fase: number, escala: number, alto: number, tono?: THREE.Color, cuenta = true): boolean {
     const g = this.grupos.get(k);
-    if (typeof g !== "object") return false;
+    if (typeof g !== "object" || !this.cabe(k)) return false;
     if (!this.seVe(d, alto * d.k)) return true;
     _m.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(escala));
     if (g instanceof Multitud) g.pon(_m, d.gesto, fase, tono);

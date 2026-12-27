@@ -282,6 +282,7 @@ function abrirCreador(): void {
       creador.open();
     },
     () => {
+      if (paginaDe(location.hash) !== "personaje") return;
       history.replaceState(null, "", location.pathname + location.search + HASH.guerras);
       mostrar("guerras");
       guerras.avisa("No se ha podido cargar el creador de personajes. Comprueba la conexión y vuelve a intentarlo.");

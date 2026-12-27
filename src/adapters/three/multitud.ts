@@ -191,9 +191,9 @@ export class Multitud {
     this.n++;
   }
 
-  /** How many were put since the last frame's end. */
-  get puestos(): number {
-    return this.n;
+  /** No room for one more this frame. */
+  get lleno(): boolean {
+    return this.n >= this.cap;
   }
 
   acaba(): void {

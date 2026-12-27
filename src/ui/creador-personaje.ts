@@ -181,29 +181,23 @@ export class CreadorPersonaje {
       (l.length && l.length < PERSONAJES_MAX ? `<button data-id="" aria-pressed="${!this.id}" aria-label="Crear otro personaje" title="Crear otro personaje">${GLIFO.mas}</button>` : "");
   }
 
+  /** Kept at once, with the picture they had; their new one goes in when it is ready, if they are still here and as they were. */
   private async guarda(): Promise<void> {
-    const e = this.estudio;
-    if (!e) return;
-    this.guardar.disabled = true;
-    // Whoever is on the table now: another may be picked while the pieces come.
-    const { receta, mesa } = this;
-    const nombre = this.nombre.value;
-    const id = this.id || idLibre(personajesGuardados());
-    // Their picture is of what is being kept, not of what was on screen a moment ago.
-    const cara = await e.viste(receta).then(() => (this.receta === receta && this.estudio === e ? e.foto() : undefined), () => undefined);
-    if (!guardaPersonaje({ id, nombre, receta, ...(cara ? { cara } : {}) })) {
-      this.pie();
-      return this.di("No se ha podido guardar en este navegador.");
-    }
-    // Somebody else is on the table now: the one asked for is kept, and that is all.
-    if (this.mesa !== mesa) return this.pie();
+    const { receta, mesa, estudio } = this;
+    const lista = personajesGuardados();
+    const id = this.id || idLibre(lista);
+    const antes = lista.find((p) => p.id === id)?.cara;
+    if (!guardaPersonaje({ id, nombre: this.nombre.value, receta, ...(antes ? { cara: antes } : {}) })) return this.di("No se ha podido guardar en este navegador.");
     this.id = id;
-    // Changed while it was being kept: those changes are still to be kept.
-    if (this.receta !== receta || this.nombre.value !== nombre) return this.pie();
-    this.nombre.value = personajesGuardados().find((p) => p.id === id)?.nombre ?? this.nombre.value;
+    this.nombre.value = personajesGuardados().find((p) => p.id === id)!.nombre;
     this.tocado = this.borrando = false;
     this.pie();
     this.di(`Guardado: ${this.nombre.value}`);
+    await estudio?.viste(receta).catch(() => undefined);
+    if (!estudio || this.estudio !== estudio || this.mesa !== mesa || this.receta !== receta) return;
+    const suyo = personajesGuardados().find((p) => p.id === id);
+    if (suyo) guardaPersonaje({ ...suyo, cara: estudio.foto() });
+    this.pie();
   }
 
   private clic(b: HTMLButtonElement | null): void {

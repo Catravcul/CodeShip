@@ -268,7 +268,7 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
 
 describe("los edificios-árbol que ya están en la sabana", () => {
   it("cada sitio hecho tiene su edificio (puertas, piso y mirador), y solo ellos", () => {
-    expect(EDIFICIOS_SABANA.map((e) => e.sitio.id).sort()).toEqual(EMPLAZAMIENTOS.filter((e) => e.hecho).map((e) => e.id).sort());
+    expect(EDIFICIOS_SABANA.map((e) => e.sitio.id).sort()).toEqual(EMPLAZAMIENTOS.filter((e) => e.hecho && !e.enLago).map((e) => e.id).sort());
     for (const e of EDIFICIOS_SABANA) {
       // Berón 2026-12-26: «solo hay una entrada y una salida».
       expect(e.puertas, e.sitio.id).toHaveLength(1);

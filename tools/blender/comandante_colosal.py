@@ -298,6 +298,20 @@ def exportar(carpeta=os.path.join(RAIZ, "public", "modelos", "comandante")):
         R, p = colocar(o)
         s = float(np.linalg.norm(R[:, 0]))
         doc["puestas"].setdefault(o[0], []).append([*j(p), *j(R[:, 0] / s, 3), *j(R[:, 2] / s, 3), round(s, 2)])
+    # What stops her: the wood as polylines of round cones [x, y, z, r, …], a point every few metres.
+    doc["madera_solida"] = []
+    for c, k in A.tubos:
+        if c[:, 3].max() < 0.9:
+            continue
+        q, d = [c[0]], 0.0
+        for a, b in zip(c[:-1], c[1:]):
+            d += float(np.linalg.norm(b[:3] - a[:3]))
+            if d >= max(3.0, 1.6 * b[3]):
+                q.append(b)
+                d = 0.0
+        if d:
+            q.append(c[-1])
+        doc["madera_solida"].append([v for w in q for v in (*j(w, 1), round(float(w[3]), 2))])
     doc["rios"] = [[*j(r[:3]), round(float(r[3]), 2)] for r in A.rios]
     doc["nucleo"] = [*j(F.NUCLEO), F.NUCLEO[3]]
     doc["vientres"] = [[*j(v), v[3]] for v in (F.VIENTRE, *F.VIENTRES)]

@@ -327,7 +327,7 @@ export function texturasSabana(h: Horneado): TexturasSabana {
 export function glslSuelo(h: Horneado): string {
   const f = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
   // The clearing of each building that stands: its grass is kept short (its door's ring is on the ground).
-  const claros = EMPLAZAMIENTOS.filter((e) => e.hecho)
+  const claros = EMPLAZAMIENTOS.filter((e) => e.hecho && !e.enLago)
     .map((e) => `  claro = max(claro, 1.0 - smoothstep(${f(e.claro * 0.7)}, ${f(e.claro)}, distance(p, vec2(${f(e.x)}, ${f(e.z)}))));`)
     .join("\n");
   return /* glsl */ `

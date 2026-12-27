@@ -228,6 +228,7 @@ export function altura(x: number, z: number): number {
   claros_ ??= EMPLAZAMIENTOS.map((e) => H.tallar(e.x, e.z, natural(e.x, e.z)));
   for (let i = 0; i < EMPLAZAMIENTOS.length; i++) {
     const e = EMPLAZAMIENTOS[i]!;
+    if (e.enLago) continue;
     const dx = x - e.x;
     const dz = z - e.z;
     if (Math.abs(dx) > e.claro + 90 || Math.abs(dz) > e.claro + 90) continue;
@@ -275,7 +276,7 @@ export function mascaras(x: number, z: number, h: number, pend: number, out: Mas
     const d = Math.hypot(x - e.x, z - e.z);
     if (d > e.reserva) continue;
     claro = Math.max(claro, suave(e.reserva, e.claro * 0.9, d));
-    pad = Math.max(pad, suave(34, 22, d));
+    if (!e.enLago) pad = Math.max(pad, suave(34, 22, d));
   }
   const roca = clamp(Math.max(suave(0.5, 0.95, pend), kop * 0.9, 0.75 * suave(250, 400, h) * cord), 0, 1);
   const calvas = 0.5 * suave(0.28, 0.6, fbm(x / 85, z / 85, 3, 82));

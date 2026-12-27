@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { EMPLAZAMIENTOS } from "@modules/sabana/data/sab-map";
+import { NIVEL_COMANDANTE } from "@modules/sabana/domain/hidro";
 import { h01 } from "@modules/sabana/domain/ruido";
 
 /**
@@ -72,6 +73,8 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
     "SAB-006": { arboles: [[0, -50, 120, 48], [-60, 16, 96, 44], [60, 16, 96, 44]], hojas: 0x4c7a2a, manzana: [0, 26, 22, 11] },
     "SAB-003": { arboles: [[0, 0, 185, 62], [-110, -30, 112, 40], [110, -30, 112, 40]], hojas: 0x4a6b2e },
     "SAB-004": { arboles: [[0, 0, 72.8, 23.8], [-56, 4.2, 29.4, 12.6], [-95.2, -1.4, 60.2, 19.6]], hojas: 0x4f6f2c },
+    // (the colossal Commander of Water, on its lake: from afar and until its model is here)
+    "BIO-001": { arboles: [[0, 0, 158, 68]], hojas: 0x2a2730 },
     "SAB-005": { arboles: [[-68, -22, 88, 34], [-7, -40, 92, 36], [62, -20, 88, 34]], hojas: 0x4d6e2d },
   };
   const bultos: Record<string, THREE.Object3D> = {};
@@ -97,7 +100,7 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
     }
     const malla = new THREE.Mesh(mergeGeometries(bulto) ?? new THREE.BufferGeometry(), mat);
     malla.name = `${e.id.toLowerCase()}-bulto`;
-    malla.position.set(e.x, suelo(e.x, e.z), e.z);
+    malla.position.set(e.x, e.enLago ? NIVEL_COMANDANTE : suelo(e.x, e.z), e.z);
     malla.rotation.y = e.mira;
     root.add(malla);
     bultos[e.id] = malla;

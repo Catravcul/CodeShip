@@ -82,6 +82,8 @@ export interface Emplazamiento {
   readonly mira: number;
   /** The other site the plates give for it, undecided. */
   readonly alternativa?: { readonly sector: string; readonly x: number; readonly z: number; readonly porque: string };
+  /** It stands in its own lake (BIO-001): its site is water, not a levelled clearing. */
+  readonly enLago?: boolean;
   /** Built in the game already (its exterior is drawn at its site). */
   readonly hecho: boolean;
 }
@@ -99,7 +101,7 @@ export const EMPLAZAMIENTOS: readonly Emplazamiento[] = [
   { id: "SAB-006", nombre: "Alimentación", estado: "Desarrollo técnico: su modelo, de las láminas (medidas de la imagen, provisionales)", sector: "G3", x: 2050, z: -1250, claro: 210, reserva: 300, mira: 0, hecho: true },
   { id: "SAB-007", nombre: "Agricultura vertical", estado: "Exterior V1.0 aprobado (dossier V1.1)", sector: "G5", x: 2300, z: 850, claro: 110, reserva: 200, mira: 0, hecho: false },
   { id: "SAB-008", nombre: "Cultivo celular", estado: "Concepto provisional: emplazamiento candidato, sin excavar", sector: "B6", x: -2700, z: 1250, claro: 90, reserva: 180, mira: 0, hecho: false },
-  { id: "BIO-001", nombre: "Comandante del Agua", estado: "Núcleo independiente, con lago propio", sector: "D4", x: -150, z: -420, claro: 100, reserva: 200, mira: 0, alternativa: { sector: "E2", x: 500, z: -2500, porque: "La lámina 06 lo pone en E2; la 11, en la cuenca central. Sin aprobar el traslado" }, hecho: false },
+  { id: "BIO-001", nombre: "Comandante del Agua", estado: "Núcleo independiente, con lago propio", sector: "D4", x: -150, z: -420, claro: 100, reserva: 200, mira: 0, alternativa: { sector: "E2", x: 500, z: -2500, porque: "La lámina 06 lo pone en E2; la 11, en la cuenca central. Sin aprobar el traslado" }, enLago: true, hecho: true },
 ];
 export const emplazamiento = (id: string): Emplazamiento | undefined => EMPLAZAMIENTOS.find((e) => e.id === id);
 

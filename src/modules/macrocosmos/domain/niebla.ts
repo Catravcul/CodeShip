@@ -43,8 +43,9 @@ export class Niebla {
     return this.explorado[bando]![this.celda(x, z)] === 1;
   }
 
-  /** The whole field in sight, for good. */
-  despeja(bando: number): void {
+  /** The whole field in sight (the match is over for it, or the tester's trick); `si` false: back to what its eyes see, with all of it known. */
+  despeja(bando: number, si = true): void {
+    if (!si) return void this.despejada.delete(bando);
     this.despejada.add(bando);
     this.visible[bando]!.fill(1);
     this.explorado[bando]!.fill(1);

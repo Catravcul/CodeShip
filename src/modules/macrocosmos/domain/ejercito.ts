@@ -1,4 +1,5 @@
-import { AGUA, COMBATE, EDIFICIOS, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { investigacion, type Efecto } from "../data/investigaciones";
 
 /**
  * Pure rules of the macrocosmos' army (data/ejercito.ts, docs/design/macrocosmos.md): the five resources and water,
@@ -11,13 +12,28 @@ export interface Bando {
   readonly grado: Grado;
   /** Buildings standing (ids; repeated ids are repeated buildings). */
   readonly edificios: readonly string[];
+  /** The step each of those buildings has grown to (`EVOLUCION`), in the same order; missing: the first. */
+  readonly pasos?: readonly number[];
   /** Warriors alive, by level (heroes alive or resting count too). */
   readonly tropas: Readonly<Partial<Record<Nivel, number>>>;
+  /** The researches it has done (data/investigaciones.ts ids). */
+  readonly investigadas?: readonly string[];
+}
+
+export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "produce">;
+/** What its researches multiply that by, all together (1: none). */
+export function mejora(b: Pick<Bando, "investigadas">, que: Factor): number {
+  return (b.investigadas ?? []).reduce((k, id) => k * (investigacion(id)?.efecto[que] ?? 1), 1);
+}
+/** What its researches multiply the production of that resource by. */
+function mejoraProduce(b: Bando, r: Recurso): number {
+  return (b.investigadas ?? []).reduce((k, id) => k * (investigacion(id)?.efecto.produce?.[r] ?? 1), 1);
 }
 
 /** Population the side has (its cap, by its buildings — the Residencias raise it — never past the hard cap) and what its army uses. */
 export function poblacion(b: Bando): { readonly tope: number; readonly usado: number } {
-  const tope = Math.min(POBLACION.tope, b.edificios.reduce((s, id) => s + (edificio(id)?.poblacion ?? 0), 0));
+  const porResidencia = (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto.poblacionResidencia ?? 0), 0);
+  const tope = Math.min(POBLACION.tope, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (id === "residencias" ? porResidencia : 0)) * rinde(b.pasos?.[i])), 0));
   const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.poblacion, 0);
   return { tope, usado };
 }
@@ -29,26 +45,28 @@ export function manutencion(usado: number): number {
 }
 
 /** Water, the secondary system: what the buildings supply (and `traida`, what comes from outside them) and need, and the share every producer yields (1 = enough). */
-export function agua(edificios: readonly string[], traida = 0): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
+export function agua(edificios: readonly string[], traida = 0, pasos?: readonly number[]): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
   let oferta = traida;
   let demanda = 0;
-  for (const id of edificios) {
+  edificios.forEach((id, i) => {
     const a = edificio(id)?.agua ?? 0;
-    if (a > 0) oferta += a;
+    // One that has grown supplies more; it needs the same.
+    if (a > 0) oferta += a * rinde(pasos?.[i]);
     else demanda -= a;
-  }
+  });
   const cubre = demanda === 0 ? 1 : Math.max(AGUA.minimo, Math.min(1, oferta / demanda));
   return { oferta, demanda, cubre };
 }
 
 /** What the side earns per minute: its producers, times the water they get, times the upkeep of its army. */
 export function ingreso(b: Bando, traida = 0): Recursos {
-  const factor = agua(b.edificios, traida).cubre * manutencion(poblacion(b).usado);
+  const factor = agua(b.edificios, traida, b.pasos).cubre * manutencion(poblacion(b).usado);
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
-  for (const id of b.edificios) {
+  b.edificios.forEach((id, i) => {
     const p = edificio(id)?.produce;
-    if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor;
-  }
+    if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]);
+  });
+  for (const k of RECURSOS) r[k] *= mejoraProduce(b, k);
   return r;
 }
 
@@ -57,7 +75,7 @@ export function falta(r: Recursos, p: Precio): Recurso | undefined {
   return GASTABLES.find((k) => r[k] < (p[k] ?? 0));
 }
 
-export type Motivo = "edificio" | "grado" | "tope" | "poblacion" | Recurso;
+export type Motivo = "edificio" | "investigacion" | "grado" | "tope" | "poblacion" | Recurso;
 
 /** The conocimiento gathered that unlocks level n, for a side with this many of them (each final boss asks for more). */
 export function saberNivel(n: Nivel, tiene = 0): number {
@@ -72,10 +90,13 @@ export const MARCAS: readonly { readonly saber: number; readonly edificios: read
   .sort((a, b) => a - b)
   .map((saber) => ({ saber, edificios: EDIFICIOS.filter((e) => e.conocimiento === saber).map((e) => e.id), niveles: NIVELES.filter((v) => v.conocimiento === saber).map((v) => v.nivel) }));
 
-/** Whether the side may recruit one of level n now, and if not, the first reason why. */
-export function puedeReclutar(b: Bando, n: Nivel): { readonly ok: true } | { readonly ok: false; readonly motivo: Motivo } {
+/** Whether the side may recruit one of level n and that trade now, and if not, the first reason why. */
+export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerrero"): { readonly ok: true } | { readonly ok: false; readonly motivo: Motivo } {
   const v = nivel(n);
-  if (!b.edificios.includes(v.edificio)) return { ok: false, motivo: "edificio" };
+  // Those who work inside the buildings are not units; the others come out of their own building.
+  const casa = casaDe(n, profesion);
+  if (!casa || !casaDe(1, profesion) || !b.edificios.includes(casa)) return { ok: false, motivo: "edificio" };
+  if (v.investigacion && !b.investigadas?.includes(v.investigacion)) return { ok: false, motivo: "investigacion" };
   const tiene = b.tropas[n] ?? 0;
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };
@@ -102,7 +123,7 @@ export function soplo(e: { readonly energia: number }, fuerza: number): { readon
 
 /** How long a warrior of level n rests after giving up (s): half with a hospital. */
 export function reposo(b: Bando, n: Nivel): number {
-  return nivel(n).reposoS * (b.edificios.includes("hospital") ? 0.5 : 1);
+  return nivel(n).reposoS * (b.edificios.includes("hospital") ? 0.5 : 1) * mejora(b, "reposo");
 }
 
 /** Spells on a building: its strength goes down; at 0 it shines and a black hole absorbs it (it must be rebuilt). */
@@ -132,12 +153,36 @@ export function inclinacion(u: Unidad): { readonly cuerpo: number; readonly invo
 
 /**
  * How hard the unit strikes with each inclination (energy it spends on a rival per blow, for `soplo`): its level's
- * energy × its share × the side's training building for that side (gym: body, yoga: invocation), and its reach.
+ * energy × its share × the side's researches for that side (the training centre's rooms), and its reach.
  */
 export function ataque(b: Bando, u: Unidad, modo: "cuerpo" | "invocacion"): { readonly fuerza: number; readonly alcanceM: number } {
-  const m = COMBATE.mejora[modo];
-  const mejora = b.edificios.includes(m.edificio) ? m.factor : 1;
-  return { fuerza: (nivel(u.nivel).energia / 10) * inclinacion(u)[modo] * mejora, alcanceM: COMBATE.alcanceM[modo] };
+  const k = mejora(b, modo === "cuerpo" ? "fuerzaCuerpo" : "fuerzaInvocacion") * mejora(b, "fuerza");
+  return { fuerza: (nivel(u.nivel).energia / 10) * inclinacion(u)[modo] * k, alcanceM: COMBATE.alcanceM[modo] };
+}
+
+/** The energy one of that level has in this side (its researches raise it). */
+export function energiaDe(b: Pick<Bando, "investigadas">, n: Nivel): number {
+  return nivel(n).energia * mejora(b, "energia");
+}
+
+export type MotivoInvestiga = "edificio" | "hecha" | "requiere" | "grado" | Recurso;
+/** Whether the side may buy that research now (its building up, the one before it done, the tier, the price). */
+export function puedeInvestigar(b: Bando, id: string): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoInvestiga } {
+  const i = investigacion(id);
+  if (!i || !b.edificios.includes(i.edificio)) return { ok: false, motivo: "edificio" };
+  if (b.investigadas?.includes(id)) return { ok: false, motivo: "hecha" };
+  if (i.requiere && !b.investigadas?.includes(i.requiere)) return { ok: false, motivo: "requiere" };
+  if (b.grado < (i.grado ?? 1)) return { ok: false, motivo: "grado" };
+  const k = falta(b.recursos, i.coste);
+  return k ? { ok: false, motivo: k } : { ok: true };
+}
+
+/** What growing a building to its next step costs (a share of its price), and what it asks for; none at the top or for the main one. */
+export function ampliacion(tipo: string, paso: number): { readonly paso: number; readonly nombre: string; readonly grado: Grado; readonly coste: Precio; readonly s: number } | undefined {
+  const e = edificio(tipo);
+  const n = EVOLUCION.niveles.find((x) => x.nivel === paso + 1);
+  if (!e || !n || e.papel === "principal") return undefined;
+  return { paso: n.nivel, nombre: n.nombre, grado: n.grado, coste: Object.fromEntries(GASTABLES.flatMap((k) => (e.coste[k] ? [[k, Math.round(e.coste[k]! * n.coste)]] : []))), s: n.s };
 }
 
 /** Moving a unit towards one side with experience (heroes and masters): its body share shifts by d, within 0–1. */

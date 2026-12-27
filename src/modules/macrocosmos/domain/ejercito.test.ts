@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EDIFICIOS, GASTABLES, HEROES, NIVELES, PROFESIONES, RECURSOS, SIN_NIVEL } from "../data/ejercito";
-import { MARCAS, agua, ataque, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, poblacion, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
+import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe } from "../data/ejercito";
+import { INVESTIGACIONES, SABER_TOTAL, investigacion, investigacionesDe } from "../data/investigaciones";
+import { MARCAS, agua, ampliacion, ataque, energiaDe, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
-const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "acogida", "salon"], tropas: {} };
+const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "gimnasio"], tropas: {} };
 
 describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   it("cinco niveles por poder (Berón 2026-12-26): iniciados, maestros, insignias, guardianes y jefes finales; la Magnate, sin nivel", () => {
@@ -35,11 +36,17 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y el conocimiento reunido", () => {
     expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "edificio" });
-    const escuela = { ...base, edificios: [...base.edificios, "escuela"] };
+    // The masters are born in the living-together centre, once its animal shelter is open (Berón 2026-12-27).
+    const sinRefugio = { ...base, edificios: [...base.edificios, "convivencia"] };
+    expect(puedeReclutar(sinRefugio, 2)).toEqual({ ok: false, motivo: "investigacion" });
+    const escuela = { ...sinRefugio, investigadas: ["cuidado-animales"] };
     expect(puedeReclutar(escuela, 2)).toEqual({ ok: false, motivo: "grado" });
     expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) - 1 } }, 2)).toEqual({ ok: false, motivo: "conocimiento" });
     expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) } }, 2)).toEqual({ ok: true });
-    const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "nucleo"] };
+    // The insignias and the guardian come out of the colossal Commander of Water.
+    expect(puedeReclutar({ ...base, grado: 3 }, 3)).toEqual({ ok: false, motivo: "edificio" });
+    const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "comandante"] };
+    expect(puedeReclutar(todo, 3)).toEqual({ ok: true });
     expect(puedeReclutar(todo, 4)).toEqual({ ok: true });
     expect(puedeReclutar({ ...todo, tropas: { 4: 1 } }, 4)).toEqual({ ok: false, motivo: "tope" });
   });
@@ -53,7 +60,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("cinco recursos del maestro de la Sabana (§07), cada uno con un edificio que lo produce", () => {
     expect([...RECURSOS]).toEqual(["biomasa", "materiaTecnica", "energia", "alimentos", "conocimiento"]);
-    for (const r of RECURSOS) expect(EDIFICIOS.some((e) => (e.produce?.[r] ?? 0) > 0), r).toBe(true);
+    for (const r of GASTABLES) expect(EDIFICIOS.some((e) => (e.produce?.[r] ?? 0) > 0), r).toBe(true);
     expect(EDIFICIOS.find((e) => e.id === "residencias")).toMatchObject({ sab: "SAB-004" });
   });
   it("el conocimiento desbloquea y no se gasta: ningún precio lo pide, y cada marca abre algo (Berón 2026-12-26)", () => {
@@ -87,30 +94,91 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("un edificio sin solidez lo absorbe el agujero negro y tras la guerra se reconstruye, el principal primero", () => {
     expect(desgaste(100, 150)).toEqual({ solidez: 0, absorbido: true });
-    const m = reconstruccion(["campos", "principal", "acogida"]);
-    expect(m.map((x) => x.id)).toEqual(["principal", "campos", "acogida"]);
+    const m = reconstruccion(["campos", "principal", "convivencia"]);
+    expect(m.map((x) => x.id)).toEqual(["principal", "campos", "convivencia"]);
     expect(m[0]!.coste.energia).toBeGreaterThan(0);
   });
   it("cada unidad es nivel × profesión × inclinación: el cuerpo a cuerpo también es hechicería (Berón 2026-12-25)", () => {
-    expect(PROFESIONES.map((p) => p.id)).toEqual(["constructor", "agricultor", "cientifico", "ingeniero", "guerrero", "estratega", "medico", "explorador", "piloto", "simbiosis"]);
+    expect(PROFESIONES.map((p) => p.id)).toEqual(["constructor", "agricultor", "cientifico", "ingeniero", "guerrero", "adepto", "estratega", "medico", "explorador", "piloto", "simbiosis"]);
     for (const p of PROFESIONES) {
       expect(p.cuerpo).toBeGreaterThan(0);
       expect(p.cuerpo).toBeLessThan(1);
     }
     expect(inclinacion({ nivel: 1, profesion: "guerrero" })).toEqual({ cuerpo: 0.8, invocacion: expect.closeTo(0.2) });
-    const sabio = { nivel: 1 as const, profesion: "cientifico" as const };
+    const sabio = { nivel: 1 as const, profesion: "adepto" as const };
     const guerrero = { nivel: 1 as const, profesion: "guerrero" as const };
     // The warrior hits harder up close, the scientist from afar; invocation reaches further.
     expect(ataque(base, guerrero, "cuerpo").fuerza).toBeGreaterThan(ataque(base, sabio, "cuerpo").fuerza);
     expect(ataque(base, sabio, "invocacion").fuerza).toBeGreaterThan(ataque(base, guerrero, "invocacion").fuerza);
     expect(ataque(base, sabio, "invocacion").alcanceM).toBeGreaterThan(ataque(base, sabio, "cuerpo").alcanceM);
-    // A higher level strikes harder; the gym strengthens the body and yoga the invocations.
+    // A higher level strikes harder; the gym's research strengthens the body and the yoga room's the invocations.
     expect(ataque(base, { ...guerrero, nivel: 5 }, "cuerpo").fuerza).toBeGreaterThan(ataque(base, guerrero, "cuerpo").fuerza);
-    const gym = { ...base, edificios: [...base.edificios, "gimnasio"] };
-    expect(ataque(gym, guerrero, "cuerpo").fuerza).toBeGreaterThan(ataque(base, guerrero, "cuerpo").fuerza);
+    const gym = { ...base, investigadas: ["fuerza"] };
+    expect(ataque(gym, guerrero, "cuerpo").fuerza).toBeCloseTo(ataque(base, guerrero, "cuerpo").fuerza * 1.15);
     expect(ataque(gym, guerrero, "invocacion").fuerza).toBe(ataque(base, guerrero, "invocacion").fuerza);
+    expect(ataque({ ...base, investigadas: ["yoga"] }, sabio, "invocacion").fuerza).toBeCloseTo(ataque(base, sabio, "invocacion").fuerza * 1.15);
     // With experience a unit leans further to one side, never past 0–1.
     expect(inclinacion(inclinar(guerrero, 0.5)).cuerpo).toBe(1);
-    expect(inclinacion(inclinar(sabio, -0.1)).cuerpo).toBeCloseTo(0.1);
+    expect(inclinacion(inclinar(sabio, -0.05)).cuerpo).toBeCloseTo(0.05);
+  });
+  it("solo salen al campo unidades de guerra, cada una de su edificio; nadie sale de las Residencias (Berón 2026-12-27)", () => {
+    expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "constructor", "estratega", "explorador", "guerrero", "medico", "piloto"]);
+    for (const o of OFICIOS_DE_CAMPO) expect(EDIFICIOS.some((e) => e.id === o.edificio), o.id).toBe(true);
+    expect(OFICIOS_DE_CAMPO.some((o) => o.edificio === "residencias")).toBe(false);
+    expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "constructor"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["gimnasio", "biblioteca", "principal", "convivencia", "comandante", "comandante", "principal"]);
+    // A warrior asks for the training centre; whoever works inside a building is never a unit.
+    expect(puedeReclutar({ ...base, edificios: ["principal", "residencias"] }, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
+    expect(puedeReclutar(base, 1, "guerrero")).toEqual({ ok: true });
+    expect(puedeReclutar(base, 1, "constructor")).toEqual({ ok: true });
+    expect(puedeReclutar({ ...base, edificios: [...base.edificios, "biblioteca"] }, 1, "cientifico")).toEqual({ ok: false, motivo: "edificio" });
+  });
+  it("solo están los edificios con lámina: las salas inventadas son ahora investigaciones de su edificio (Berón 2026-12-27)", () => {
+    for (const id of ["yoga", "escuela", "acogida", "vivero", "nucleo", "salon"]) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(false);
+    for (const e of EDIFICIOS) expect(e.sab, e.id).toBeTruthy();
+    for (const i of INVESTIGACIONES) {
+      expect(EDIFICIOS.some((e) => e.id === i.edificio), i.id).toBe(true);
+      expect(Object.values(i.coste).reduce((s, v) => s + v, 0), i.id).toBeGreaterThan(0);
+      expect(i.coste, i.id).not.toHaveProperty("conocimiento");
+      if (i.requiere) expect(investigacion(i.requiere)?.edificio, i.id).toBe(i.edificio);
+    }
+    expect(new Set(INVESTIGACIONES.map((i) => i.id)).size).toBe(INVESTIGACIONES.length);
+    // Yoga and the martial arts, in the training centre; the animal shelter, in the living-together centre.
+    expect(investigacionesDe("gimnasio").map((i) => i.id)).toEqual(expect.arrayContaining(["yoga", "tecnicas", "fuerza"]));
+    expect(investigacion("cuidado-animales")!.edificio).toBe("convivencia");
+  });
+  it("el conocimiento se compra por paquetes en el centro de ciencias: nada lo produce solo, y alcanza para todo (Berón 2026-12-27)", () => {
+    for (const e of EDIFICIOS) expect(e.produce?.conocimiento ?? 0, e.id).toBe(0);
+    const paquetes = investigacionesDe("biblioteca");
+    expect(paquetes).toHaveLength(10);
+    for (const p of paquetes) expect(p.efecto.conocimiento).toBeGreaterThan(0);
+    expect(SABER_TOTAL).toBeGreaterThanOrEqual(Math.max(...MARCAS.map((m) => m.saber), ...HEROES.conocimientoPorHeroe));
+    // In order: the second asks for the first; and each one, for its price.
+    const centro = { ...base, edificios: [...base.edificios, "biblioteca"] };
+    expect(puedeInvestigar(base, "fundamentos")).toEqual({ ok: false, motivo: "edificio" });
+    expect(puedeInvestigar(centro, "fundamentos")).toEqual({ ok: true });
+    expect(puedeInvestigar(centro, "canalizacion")).toEqual({ ok: false, motivo: "requiere" });
+    expect(puedeInvestigar({ ...centro, investigadas: ["fundamentos"] }, "fundamentos")).toEqual({ ok: false, motivo: "hecha" });
+    expect(puedeInvestigar({ ...centro, recursos: { ...mucho, energia: 10 } }, "fundamentos")).toEqual({ ok: false, motivo: "energia" });
+    expect(puedeInvestigar({ ...centro, investigadas: paquetes.slice(0, 4).map((p) => p.id) }, paquetes[4]!.id)).toEqual({ ok: false, motivo: "grado" });
+  });
+  it("las mejoras compradas cuentan: más energía, descansos más cortos, más población y más alimentos", () => {
+    expect(energiaDe({ investigadas: ["resistencia", "nutricion"] }, 1)).toBeCloseTo(energiaDe({}, 1) * 1.2 * 1.1);
+    expect(reposo({ ...base, investigadas: ["recuperacion-mental"] }, 1)).toBeCloseTo(reposo(base, 1) * 0.75);
+    expect(poblacion({ ...base, investigadas: ["ampliacion-residencial"] }).tope).toBe(poblacion(base).tope + 8);
+    const granja = { ...base, edificios: [...base.edificios, "campos", "depuradora"] };
+    expect(ingreso({ ...granja, investigadas: ["conservacion"] }).alimentos).toBeCloseTo(ingreso(granja).alimentos * 1.25);
+    expect(ingreso({ ...granja, investigadas: ["conservacion"] }).biomasa).toBe(ingreso(granja).biomasa);
+    expect(mejora({ investigadas: ["nutricion-intelectual"] }, "investiga")).toBe(0.75);
+  });
+  it("un edificio crece dos veces, con el grado del principal, y da la mitad más cada vez; el principal crece por sus grados", () => {
+    expect(ampliacion("principal", 1)).toBeUndefined();
+    expect(ampliacion("campos", 1)).toMatchObject({ paso: 2, grado: 2 });
+    expect(ampliacion("campos", 2)).toMatchObject({ paso: 3, grado: 3 });
+    expect(ampliacion("campos", 3)).toBeUndefined();
+    expect(ampliacion("campos", 2)!.coste.energia).toBeGreaterThan(ampliacion("campos", 1)!.coste.energia!);
+    const granja: Bando = { ...base, edificios: ["principal", "campos", "depuradora", "residencias"] };
+    expect(ingreso({ ...granja, pasos: [1, 2, 1, 1] }).alimentos).toBeCloseTo(ingreso(granja).alimentos * 1.5);
+    expect(poblacion({ ...granja, pasos: [1, 1, 1, 3] }).tope).toBe(12 + 24);
+    expect(agua(["campos", "depuradora"], 0, [1, 2]).oferta).toBe(60);
   });
 });

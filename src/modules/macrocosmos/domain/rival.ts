@@ -1,4 +1,5 @@
-import { edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { casaDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { PRIMER_SOLAR_PUNTO, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
@@ -116,19 +117,40 @@ export class Rival {
       ahorra = !r.ok;
       break;
     }
-    // A tier up when its plan asks for it; what it wants next, it saves for. Conocimiento is not saved for: it only grows.
-    const r = espera ? p.mejorar(b) : undefined;
+    // A tier up when its plan asks for it, or when what it wants to learn next does; what it wants next, it saves for.
+    const pide = RIVAL.investiga.find((id) => !b.investigadas.includes(id));
+    const r = espera || (pide && p.puedeInvestigar(b, pide).ok === false && b.grado < (investigacion(pide)?.grado ?? 1)) ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
+    this.estudia(ahorra);
     // People: the highest level it can; saving, only while it is short of them.
     const pocos = this.libres().length < RIVAL.gente[0] + p.tiempo / RIVAL.gente[1];
     if (ahorra && !pocos) return;
     for (const n of [5, 4, 3, 2, 1] as const) if (this.une(n)) break;
   }
 
+  /**
+   * What it learns: the first researches of its list it may buy (one per building at a time). Saving for something else,
+   * only the packages of conocimiento (they open what it saves for); with all its plan up, it grows its buildings.
+   */
+  private estudia(ahorra: boolean): void {
+    const { p, b } = this;
+    for (const id of RIVAL.investiga) {
+      if (b.investigadas.includes(id) || (ahorra && !investigacion(id)?.efecto.conocimiento)) continue;
+      p.investigar(b, id);
+    }
+    if (ahorra) return;
+    for (const tipo of RIVAL.amplia) {
+      const e = p.edificios.find((x) => x.bando === b.id && x.tipo === tipo && x.paso < b.grado && !x.amplia);
+      if (e && p.ampliar(b, e.id).ok) return;
+    }
+  }
+
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
     if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1).length >= RIVAL.iniciados) return false;
-    const oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
+    let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
+    // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
+    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto", "constructor"] as const).find((o) => this.tiene(o)) ?? oficio;
     const r = this.p.reclutar(this.b, n, oficio);
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.
@@ -140,17 +162,23 @@ export class Rival {
     return true;
   }
 
-  /** The next trade in its round; with workers enough, only those who fight or mend. */
-  private siguienteOficio(): Profesion {
-    if (!this.p.unidades.some((u) => u.bando === this.b.id && u.profesion === "explorador")) return "explorador";
-    const o = RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
-    const obreros = this.p.unidades.filter((u) => u.bando === this.b.id && u.profesion !== "guerrero" && u.profesion !== "medico").length;
-    return obreros >= RIVAL.obreros && o !== "medico" ? "guerrero" : o;
+  /** Whether the building that trade comes out of at level 1 is up. */
+  private tiene(o: Profesion): boolean {
+    const casa = casaDe(1, o);
+    return this.p.edificios.some((e) => e.bando === this.b.id && e.tipo === casa && e.obra >= 1);
   }
 
-  /** Its fighters on the field (workers stay at their work, and those who hold a key place, there). */
+  /** The next trade in its round; with builders enough, one who fights. */
+  private siguienteOficio(): Profesion {
+    if (!this.p.unidades.some((u) => u.bando === this.b.id && u.profesion === "explorador") && !this.b.colas.some((c) => c.profesion === "explorador")) return "explorador";
+    const o = RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
+    const obreros = this.p.unidades.filter((u) => u.bando === this.b.id && u.profesion === "constructor").length;
+    return obreros >= RIVAL.obreros && o === "constructor" ? "guerrero" : o;
+  }
+
+  /** Its fighters on the field (builders and scouts stay at their work, and those who hold a key place, there). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (u.profesion === "guerrero" || u.profesion === "medico" || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
   private tropa(): void {
@@ -167,7 +195,7 @@ export class Rival {
     const espera = p.tiempo - this.ultima;
     if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
-    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && (u.profesion === "guerrero" || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
+    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
@@ -208,5 +236,8 @@ export class Rival {
   }
 }
 
-/** Its plan names real buildings (guarded by the tests). */
-export const planValido = (): boolean => RIVAL.plan.every((t) => !!edificio(t));
+/** The trades that go with a wave. */
+const pelea = (o: Profesion): boolean => o === "guerrero" || o === "adepto" || o === "medico" || o === "estratega";
+
+/** Its plan names real buildings and its list, real researches (guarded by the tests). */
+export const planValido = (): boolean => RIVAL.plan.every((t) => !!edificio(t)) && RIVAL.investiga.every((id) => !!investigacion(id)) && RIVAL.amplia.every((t) => !!edificio(t));

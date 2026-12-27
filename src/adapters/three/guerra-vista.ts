@@ -16,12 +16,12 @@ import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, insignia, liger
  * (`yo`) knows: whoever it sees now, and the rivals' buildings as it last saw them (domain/niebla.ts).
  */
 export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
-  constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b,
+  constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b, adepto: 0x4fb7ff,
   estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0x9a6b3f, piloto: 0x3f7fd0, simbiosis: 0x3fc7d6,
 };
 export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
-  principal: "🏛️", residencias: "🏠", campos: "🌾", invernadero: "☀️", taller: "⚙️", depuradora: "💧", acogida: "🐾", escuela: "🎓",
-  vivero: "🥚", nucleo: "🐉", salon: "📖", biblioteca: "🔬", hospital: "➕", gimnasio: "💪", yoga: "🧘",
+  principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
+  comandante: "🌳", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
 };
 
 /** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */

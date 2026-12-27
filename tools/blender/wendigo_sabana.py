@@ -27,7 +27,6 @@ import esculpir as E
 import lamina_sabana_libre as S
 import wendigo_liberado as W
 from lamina_wendigo import llevar, talla
-from wendigo_liberada import fino
 
 SX, tau = W.SX, W.tau
 ELLA = len(sys.argv) > 2 and sys.argv[2] == "ella"
@@ -50,6 +49,25 @@ HOJAS_SECAS = ((0x2a1a08, 0x7a5a24), (0x1c240e, 0x5f7232), (0x33200c, 0x94682c))
 
 # Both stand as the pole's beast does (the game gives them his figure: `CUERPO_SABANA_EL` and `CUERPO_SABANA_ELLA`).
 W.PECHO, W.QUIETA = False, True
+
+
+def fino(kx, ky=None, cintura=None):
+    """What slims or thickens a piece round its bone (its own z): by kx across and ky front to back; `cintura` (z0, z1, k):
+    narrower still below z0, easing to nothing at z1 (the trunk's waist). (As wendigo_liberada.py's, which is not imported:
+    it turns the pole's beast into the pole's woman as it loads.)"""
+    ky = kx if ky is None else ky
+
+    def f(v):
+        v = v.copy()
+        k = np.ones(len(v))
+        if cintura:
+            z0, z1, c = cintura
+            u = np.clip((v[:, 2] - z0) / (z1 - z0), 0, 1)
+            k = c + (1 - c) * u * u * (3 - 2 * u)
+        v[:, 0] *= kx * k
+        v[:, 1] *= ky * k
+        return v
+    return f
 
 
 def abajo_en(a):

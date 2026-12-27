@@ -147,15 +147,18 @@ const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
     d.tempano.visible = false;
     return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(enRonda(ronda, t)) };
   },
-  ...Object.fromEntries(Object.entries(BESTIAS_GUERRA).map(([id, cuerpo]) => [id, () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, cuerpo))])),
+  ...Object.fromEntries(Object.entries(BESTIAS_GUERRA).map(([id, cuerpo]) => [id, () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, cuerpo), cuerpo)])),
 };
 
-function unWendigo(w: Wendigo): Cuerpo {
+function unWendigo(w: Wendigo, cuerpo: CuerpoWendigo): Cuerpo {
   w.enTierra = true;
   return {
     root: w.root,
     eje: w.root,
-    listo: w.listo,
+    // Without its pieces it would stand as the code draws the pole's Wendigo: only he may (the others keep their light model).
+    listo: w.listo.then(() => {
+      if (!w.vestido && cuerpo !== CUERPO_EL) throw new Error(`${cuerpo.modelo}: sin sus piezas`);
+    }),
     mueve(_t, dt, gesto) {
       w.quieta = gesto !== "anda";
       w.frame(dt);

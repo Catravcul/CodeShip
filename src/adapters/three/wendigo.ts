@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { WENDIGO, faseWendigo } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_S, dondeWendigo, pasoWendigo, type EstadoWendigo } from "@modules/sanctuary-one/domain/wendigo";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { descargar, montarGlb } from "./descarga";
+import type { PatronBestia } from "./uniforme-bestia";
 
 /**
  * THE WENDIGO, the glacier's guardian (modules/sanctuary-one/data/wendigo.ts), sculpted after Berón's picture: a deer's
@@ -29,6 +31,8 @@ const tau = Math.PI * 2;
 export interface CuerpoWendigo {
   /** Its sculpted pieces: public/modelos/<modelo>.glb. */
   readonly modelo: string;
+  /** Whose uniforms it wears (the base body they were made on: uniforme-bestia.ts). */
+  readonly base: "hombre" | "mujer";
   /** How far its trunk bends forward, walking (rad). */
   readonly encorva: number;
   /** The neck's turn and the head's on it (rad): with the trunk's, where it looks. */
@@ -52,15 +56,15 @@ export interface CuerpoWendigo {
   readonly brillo?: number;
 }
 /** His: nearly on all fours, as his sheet. */
-export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
+export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", base: "hombre", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
 /**
  * Hers: his figure (Berón 2026-12-27: «a la mujer se la debe arreglar para que tenga una figura más parecida a la del
  * hombre en modo liberada»; until then she stood upright, without a tail), with her own pieces.
  */
-export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liberada", altoEsculpido: 3.75 };
+export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liberada", base: "mujer", altoEsculpido: 3.75 };
 /** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
 export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
-export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
+export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
@@ -529,6 +533,50 @@ export class Wendigo {
     }
     this.cuerpo.scale.setScalar(WENDIGO.altoM.value / this.cuerpo_.altoEsculpido);
     this.vestido_ = true;
+  }
+
+  /**
+   * Its bones as a garment needs them (uniforme-bestia.ts): which one stands for each of a person's joints, and where
+   * its body is along it, measured on its sculpted pieces. The first of each pair is its right.
+   */
+  private patron(tramoDe: typeof import("./uniforme-bestia").tramoDe): PatronBestia {
+    const tronco = tramoDe(this.torso, this.cuello.position.y, 0, true);
+    const p: Partial<Record<string, ReturnType<typeof tramoDe>>> = {
+      // (the crotch hangs below the hips' joints as a person's does)
+      Hips: tramoDe(this.pelvis, this.torso.position.y, (this.piernas[0]?.cadera.position.y ?? 0) - 0.3, true),
+      Back: tronco, Chest: tronco, Neck: tronco, ScapulaLeft: tronco, ScapulaRight: tronco,
+    };
+    this.brazos.forEach((b, i) => {
+      const lado = i ? "Left" : "Right";
+      p[`Shoulder${lado}`] = tramoDe(b.hombro, 0, b.codo.position.y);
+      p[`Forearm${lado}`] = tramoDe(b.codo, 0, b.mano.position.y);
+    });
+    this.piernas.forEach((q, i) => {
+      const lado = i ? "Left" : "Right";
+      p[`Thigh${lado}`] = tramoDe(q.cadera, 0, q.rodilla.position.y);
+      p[`Shin${lado}`] = tramoDe(q.rodilla, 0, q.tobillo.position.y);
+    });
+    return p as PatronBestia;
+  }
+
+  private uniforme?: THREE.Object3D;
+  private pedido = 0;
+  /**
+   * Puts a work uniform on its sculpted body, or takes it off (undefined): the same garment a person wears, fitted to
+   * its bones (uniforme-bestia.ts). Its head, hands, feet and tail stay bare. Fetched only when it is asked for.
+   */
+  async viste(id: UniformeId | undefined): Promise<void> {
+    const turno = ++this.pedido;
+    await this.listo;
+    let nuevo: THREE.Object3D | undefined;
+    if (id && this.vestido_) {
+      const { tramoDe, uniformeSobreBestia } = await import("./uniforme-bestia");
+      nuevo = await uniformeSobreBestia(id, this.cuerpo_.base, this.patron(tramoDe));
+    }
+    if (turno !== this.pedido) return;                                   // (another one was asked for meanwhile)
+    this.uniforme?.removeFromParent();
+    this.uniforme = nuevo;
+    if (nuevo) this.cuerpo.add(nuevo);
   }
 
   /** R9: its guard's clock while it walks its ring (the pigs follow it); undefined while it waits for a newborn (they wait). */

@@ -8,7 +8,8 @@ import { radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, typ
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
-import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { Completos } from "./guerra-completos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -77,6 +78,7 @@ export class GuerraVista {
   readonly campo: CampoGuerra;
   readonly fauna: FaunaCampo;
   private readonly niebla: NieblaVista;
+  readonly completos: Completos | undefined;
   private readonly manadas = new Map<string, Tanda>();
   private readonly comandantes: Tanda;
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
@@ -111,12 +113,15 @@ export class GuerraVista {
     private readonly p: Partida,
     colores: readonly string[],
     private readonly yo = 0,
+    /** Every unit with the model of its sanctuary, not its light one (guerra-completos.ts). */
+    completos = false,
   ) {
     this.colores = colores.map((c) => new THREE.Color(c));
     const santuarios = p.bandos.map((b) => b.santuario);
     this.niebla = new NieblaVista(p.niebla, yo);
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matObra);
+    if (completos) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
     this.escena.background = this.campo.fondo;
@@ -167,8 +172,8 @@ export class GuerraVista {
       this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
         pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
-      grande(`4|${s}`, sg.guardian.modelo, { ancho: 26 }, false);
-      sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: 9 }, true));
+      grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
+      sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
     }
     this.listo = Promise.all(pedidos).then(() => undefined);
   }
@@ -270,8 +275,9 @@ export class GuerraVista {
   }
 
   /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
-  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number): void {
+  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera): void {
     this.t += dt;
+    this.completos?.empieza(dt, camara);
     this.campo.frame(this.t);
     this.niebla.frame(dt);
     const { p } = this;
@@ -310,6 +316,8 @@ export class GuerraVista {
     }
     for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id));
     for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    this.completos?.acaba();
+    this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(dt);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
@@ -350,7 +358,11 @@ export class GuerraVista {
     const lanza = u.proximo - this.p.tiempo > 0.75;
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
-    if (u.nivel === 1) {
+    const gesto = lanza ? "hechizo" : u.andando ? "anda" : "quieto";
+    const yVuelo = u.nivel === 4 ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0;
+    if (this.completos?.pon({ id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario: s }, { x: u.x, y: yVuelo, z: u.z, yaw: u.yaw, k: 1, gesto })) {
+      alto = [0, 4.6, 5.6, 6.5, GUARDIAN_ALTO + 7, 11][u.nivel]!;
+    } else if (u.nivel === 1) {
       const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
       const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
@@ -411,6 +423,7 @@ export class GuerraVista {
   }
 
   dispose(): void {
+    this.completos?.dispose();
     this.niebla.dispose();
   }
 

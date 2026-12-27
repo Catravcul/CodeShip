@@ -77,8 +77,8 @@ const Y = new THREE.Vector3(0, 1, 0);
  * inside, the other way, above what is built there (m; ours).
  */
 const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 27 }, dentro: { n: 5, r: 15, y: 19 } } as const;
-/** The sign over a group of animals: how high it floats and how big it is (m). */
-const SENAL_FAUNA = { altoM: 9, radioM: 1.9 } as const;
+/** The sign over a group of animals: how high it floats and how big it is (m), from a camera this high up; nearer, less of both. */
+const SENAL_FAUNA = { altoM: 9, radioM: 1.9, camaraM: 40 } as const;
 export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.santuarioClave(x, z) ?? "")?.comandante;
 
 /** An instanced mesh filled anew each frame. */
@@ -119,6 +119,7 @@ export class GuerraVista {
   private readonly sombras: Tanda;
   /** Over each group that hunts, a triangle; over each herd, a diamond; the colour of its level (the round map's signs). */
   private readonly senales: Readonly<Record<ClaseFauna, Tanda>>;
+  private altoCamara = Infinity;
   private readonly minis = new MinisGuerra();
   /** The banks of cloud the floating buildings stand on, and their shade on the ground. */
   private readonly nubes: Tanda;
@@ -202,9 +203,13 @@ export class GuerraVista {
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
     this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
-    // Flat and leaning back, to face whoever looks from above; each with a dark one behind as its edge.
-    const senal = (...puntas: readonly (readonly [number, number])[]) =>
-      this.nueva(new Tanda(new THREE.ShapeGeometry(new THREE.Shape(puntas.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-0.8), new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide }), Math.max(1, p.fauna.manadas.length * 2), true));
+    // Flat and leaning back, to face whoever looks from above; each with a dark one behind as its edge (drawn first).
+    // Over everything: a tree's crown or an elephant's back would hide them.
+    const senal = (...puntas: readonly (readonly [number, number])[]) => {
+      const t = this.nueva(new Tanda(new THREE.ShapeGeometry(new THREE.Shape(puntas.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-0.8), new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true }), Math.max(1, p.fauna.manadas.length * 2), true));
+      t.mesh.renderOrder = 20;
+      return t;
+    };
     this.senales = { caza: senal([0, 1.2], [1.15, -0.8], [-1.15, -0.8]), manada: senal([0, 1], [1, 0], [0, -1], [-1, 0]) };
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
@@ -404,6 +409,7 @@ export class GuerraVista {
 
   /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
   frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera): void {
+    this.altoCamara = camara?.position.y ?? Infinity;
     this.t += dt;
     this.completos?.empieza(dt, camara);
     this.campo.frame(this.t);
@@ -526,9 +532,12 @@ export class GuerraVista {
     this.p.fauna.manadas.forEach((m, i) => {
       if (!m.clase || !this.veo(m.x, m.z)) return;
       const t = this.senales[m.clase];
-      const y = SENAL_FAUNA.altoM + Math.sin(this.t * 2 + i) * 0.35;
-      t.pon(m.x, y, m.z, 0, SENAL_FAUNA.radioM * 1.3, SENAL_FAUNA.radioM * 1.3, SENAL_FAUNA.radioM * 1.3, _c.set(0x10181c));
-      t.pon(m.x, y + 0.2, m.z + 0.2, 0, SENAL_FAUNA.radioM, SENAL_FAUNA.radioM, SENAL_FAUNA.radioM, _c.set(COLOR_NIVEL_FAUNA[Math.min(m.nivel, COLOR_NIVEL_FAUNA.length) - 1]!));
+      // With the camera close it comes down and shrinks with it, so it never hangs before the lens.
+      const k = Math.min(1, this.altoCamara / SENAL_FAUNA.camaraM);
+      const r = SENAL_FAUNA.radioM * k;
+      const y = (SENAL_FAUNA.altoM + Math.sin(this.t * 2 + i) * 0.35) * k;
+      t.pon(m.x, y, m.z, 0, r * 1.3, r * 1.3, r * 1.3, _c.set(0x10181c));
+      t.pon(m.x, y, m.z, 0, r, r, r, _c.set(COLOR_NIVEL_FAUNA[Math.min(m.nivel, COLOR_NIVEL_FAUNA.length) - 1]!));
     });
   }
 

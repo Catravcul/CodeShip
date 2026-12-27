@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { conJefes, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
@@ -30,7 +31,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   const mio = partida.bandos[0]!;
   const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
   const colores = bandos.map((b) => b.color);
-  const vista = new GuerraVista(partida, colores);
+  const vista = new GuerraVista(partida, colores, mio.id);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.domElement.className = "gu-lienzo";
@@ -65,11 +66,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
     construir(tipo) {
       obra = tipo;
-      vista.solares = tipo ? partida.libres(mio) : [];
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       elegidas.clear();
-      Object.assign(mira, { x: mio.x, z: mio.z, alto: Math.max(mira.alto, 130) });
+      // By a key place already in view, the camera stays there.
+      const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
+      Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       hud.pista(`${edificio(tipo)!.nombre}: toca un solar amarillo`, true);
     },
     reclutar(n: Nivel, p: Profesion) {
@@ -136,6 +138,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);
     } else if (hud.hoja) hud.abre(undefined);
+    else if (partida.terreno.puntos.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, c.x, c.z)))
+      hud.aviso(`${COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${COMANDANTE.agua} de agua por minuto`);
   };
   const recuadro = document.createElement("div");
   recuadro.className = "gu-recuadro";
@@ -206,7 +210,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     for (const s of ss) {
       if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} se queda sin edificio principal`, s.bando === mio.id ? "mal" : "bien");
       if (s.bando !== mio.id) continue;
-      if (s.tipo === "ataque" && Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
+      if (s.tipo === "ataque") {
+        if (Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
+        else if (partida.edificios.some((e) => e.bando === mio.id && Math.hypot(s.x - e.x, s.z - e.z) < COMANDANTE.claroM)) hud.aviso("Visita en tu punto clave", "mal", s);
+      }
       else if (s.tipo === "hecho") hud.aviso(`${edificio(s.edificio)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
@@ -233,11 +240,14 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       partida.avanza(dt * velocidad);
       for (const r of rivales) r.piensa();
     }
+    // What one sees changes where one may build.
+    vista.solares = obra ? partida.libres(mio) : [];
     const ss = partida.sucesos.splice(0);
     vista.sucede(ss);
     cuenta(ss);
     if (!acabada && (mio.fuera || partida.ganador !== undefined)) {
       acabada = true;
+      partida.niebla.despeja(mio.id);
       elegidas.clear();
       const caido = partida.bandos.find((b) => (mio.fuera ? b === mio : b.fuera))!;
       Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
@@ -268,6 +278,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     hud.cierra();
     recuadro.remove();
     lienzo.remove();
+    vista.dispose();
     vista.escena.traverse((o) => (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).dispose());
     renderer.dispose();
   };
@@ -275,5 +286,5 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   addEventListener("popstate", cierra);
   hud.abre({ tipo: "ayuda" });
   requestAnimationFrame(cuadro);
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, mira, camara, hud, mando, elige } });
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, renderer, mira, camara, hud, mando, elige } });
 }

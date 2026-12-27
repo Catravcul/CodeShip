@@ -241,3 +241,9 @@ export function insignia(especie: string): THREE.BufferGeometry {
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */
 export const materialGuerra = (): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+
+/** An animal of the field, one unit long: its real length is its scale. */
+export function animalCampo(especie: string): THREE.BufferGeometry {
+  const m = figuraDeEspecie(especie)!;
+  return bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!;
+}

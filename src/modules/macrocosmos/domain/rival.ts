@@ -1,17 +1,27 @@
 import { edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
-import { PARTIDA, RIVAL } from "../data/partida";
-import type { BandoGuerra, Partida, UnidadGuerra } from "./partida";
+import { COMANDANTE } from "../data/mapa";
+import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { PRIMER_SOLAR_PUNTO, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import type { Punto } from "./terreno";
 
 /**
  * THE RIVAL'S HEAD (data/partida.ts `RIVAL`): a side played by the machine asks for the same things, at the same price, as
  * a person. It raises its plan in order, saves for what comes next, takes on people with what is left, comes in waves that
- * grow, and goes home when someone visits. No tricks and no chance: the same match gives the same rival.
+ * grow, and goes home when someone visits. It sees through the same fog (niebla.ts): it sends someone to look, goes only
+ * for what it has seen, and settles the key places as a person would. No tricks and no chance: the same match gives the same rival.
  */
 export class Rival {
   private proximo = 0;
   private oleada = 0;
   private ultima = 0;
   private oficio: number;
+  /** Those who hold a key place until something of its own stands there. */
+  private guardia: number[] = [];
+  /** The key places, from the nearest to its base. */
+  private readonly puntos: readonly number[];
+  private vuelta = 0;
+  /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
+  private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
 
   constructor(
     private readonly p: Partida,
@@ -19,6 +29,8 @@ export class Rival {
   ) {
     // Each side starts its round of trades elsewhere: two rivals are not mirrors.
     this.oficio = b.id * 3;
+    const lejos = p.terreno.puntos.map((q) => p.terreno.distancia(q.x, q.z, b));
+    this.puntos = lejos.map((_, i) => i).sort((x, y) => lejos[x]! - lejos[y]!);
   }
 
   /** Called every frame: it thinks every `piensaS`. */
@@ -26,12 +38,61 @@ export class Rival {
     const { p, b } = this;
     if (b.fuera || p.tiempo < this.proximo) return;
     this.proximo = p.tiempo + RIVAL.piensaS;
-    this.casa();
+    const punto = this.asienta();
+    this.casa(punto);
+    this.explora();
     this.tropa();
   }
 
+  /** The rivals' buildings it has seen (and those sides still in). */
+  private conocidos(): readonly { readonly tipo: string; readonly x: number; readonly z: number }[] {
+    return [...this.p.niebla.recuerdos[this.b.id]!.values()].filter((r) => !this.p.bandos[r.bando]!.fuera);
+  }
+
+  /** What it has not seen yet of where someone may be: the other bases' places and the key places. */
+  private sinVer(): readonly Punto[] {
+    const { terreno, niebla } = this.p;
+    const d = (q: Punto) => terreno.distancia(q.x, q.z, this.b);
+    const nuevos = (qs: readonly Punto[]) => qs.filter((q) => !niebla.conoce(this.b.id, q.x, q.z)).sort((x, y) => d(x) - d(y));
+    return [...nuevos(terreno.puntos), ...nuevos(terreno.bases)];
+  }
+
+  /** Whoever scouts goes to the nearest thing not seen; all seen, round the key places again. */
+  private explora(): void {
+    const { p, b } = this;
+    const quien = p.unidades.find((u) => u.bando === b.id && u.profesion === "explorador" && u.descansa === 0);
+    if (!quien || quien.orden.tipo !== "quieto") return;
+    p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
+  }
+
+  /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
+  private asienta(): number | undefined {
+    const { p, b } = this;
+    const cuantos = Math.min(RIVAL.puntos.maximo, Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
+    const suyos = new Set(p.puntosDe(b));
+    const ajenos = this.conocidos();
+    const punto = cuantos <= suyos.size ? undefined : this.puntos.find((i) => {
+      const q = p.terreno.puntos[i]!;
+      return !suyos.has(i) && !ajenos.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < COMANDANTE.claroM);
+    });
+    this.guardia = punto === undefined ? [] : this.guardia.filter((id) => p.blanco(id));
+    if (punto === undefined) return undefined;
+    const q = p.terreno.puntos[punto]!;
+    if (this.guardia.length < RIVAL.puntos.guardia) this.guardia.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.puntos.guardia - this.guardia.length).map((u) => u.id));
+    const van = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => u.descansa === 0 && u.orden.tipo === "quieto" && Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
+    if (van.length) p.mandar(b, van.map((u) => u.id), q);
+    return punto;
+  }
+
+  /** A free plot of that key place it may build on now. */
+  private solarEn(punto: number | undefined): number | undefined {
+    if (punto === undefined) return undefined;
+    const de = PRIMER_SOLAR_PUNTO + punto * COMANDANTE.solares;
+    return this.p.libres(this.b).find((i) => i >= de && i < de + COMANDANTE.solares);
+  }
+
   /** The next thing it saves for: what its plan still lacks that it may raise at its tier, a tier or a research. */
-  private casa(): void {
+  private casa(punto: number | undefined): void {
     const { p, b } = this;
     const tiene = new Map<string, number>();
     for (const e of p.edificios) if (e.bando === b.id) tiene.set(e.tipo, (tiene.get(e.tipo) ?? 0) + 1);
@@ -51,7 +112,7 @@ export class Rival {
         break;
       }
       if (!r.ok && (r.motivo === "jefe" || r.motivo === "sitio" || r.motivo === "existe" || r.motivo === "conocimiento")) continue;
-      if (r.ok) p.construir(b, t);
+      if (r.ok) p.construir(b, t, REPETIBLES.has(t) ? this.solarEn(punto) : undefined);
       ahorra = !r.ok;
       break;
     }
@@ -81,42 +142,68 @@ export class Rival {
 
   /** The next trade in its round; with workers enough, only those who fight or mend. */
   private siguienteOficio(): Profesion {
+    if (!this.p.unidades.some((u) => u.bando === this.b.id && u.profesion === "explorador")) return "explorador";
     const o = RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
     const obreros = this.p.unidades.filter((u) => u.bando === this.b.id && u.profesion !== "guerrero" && u.profesion !== "medico").length;
     return obreros >= RIVAL.obreros && o !== "medico" ? "guerrero" : o;
   }
 
-  /** Its fighters on the field (workers stay at their work). */
+  /** Its fighters on the field (workers stay at their work, and those who hold a key place, there). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && (u.profesion === "guerrero" || u.profesion === "medico" || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (u.profesion === "guerrero" || u.profesion === "medico" || u.nivel >= 3));
   }
 
   private tropa(): void {
     const { p, b } = this;
+    if (this.marcha) this.sigue(this.marcha);
     const tropa = this.libres();
-    const visita = p.unidades.find((u) => u.bando !== b.id && u.descansa === 0 && Math.hypot(u.x - b.x, u.z - b.z) < PARTIDA.casaM + 14);
+    const suyos = p.edificios.filter((e) => e.bando === b.id);
+    const visita = p.unidades.find((u) => u.bando !== b.id && u.descansa === 0 && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       const cerca = tropa.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
-    const pide = RIVAL.tropa * RIVAL.crece ** this.oleada;
     const espera = p.tiempo - this.ultima;
-    if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS) return;
-    // It comes when it has gathered enough; or, after a long wait, when most of those it has are rested.
+    if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;
+    // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
     const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && (u.profesion === "guerrero" || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
-    if (fuerza < pide && (espera < RIVAL.cadaS * 2 || fuerza < todos * 0.7)) return;
-    const a = this.masCercano();
-    if (!a) return;
+    const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
+    if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
     this.ultima = p.tiempo;
-    p.mandar(b, tropa.map((u) => u.id), a);
+    const en = p.terreno.puntos[this.puntos[0]!]!;
+    // Those already out there go on; the others gather first.
+    const a = this.destino();
+    const lejos = new Set(a ? tropa.filter((u) => p.terreno.distancia(u.x, u.z, a) < p.terreno.distancia(en.x, en.z, a) - COMANDANTE.claroM) : []);
+    if (a) p.mandar(b, [...lejos].filter((u) => u.orden.tipo === "quieto" && u.rival === undefined).map((u) => u.id), a);
+    this.marcha = { ids: tropa.filter((u) => !lejos.has(u)).map((u) => u.id), en, desde: p.tiempo };
+    p.mandar(b, this.marcha.ids, en);
   }
 
-  /** The nearest side still in: straight at its main building (its people meet them on the way). */
-  private masCercano(): { readonly x: number; readonly z: number } | undefined {
-    const { b } = this;
-    const [r] = this.p.bandos.filter((o) => o !== b && !o.fuera).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z));
+  /** The wave, gathered, goes on to whom it knows of. */
+  private sigue(m: NonNullable<Rival["marcha"]>): void {
+    const { p, b } = this;
+    const van = m.ids.map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && u.descansa === 0);
+    const estan = van.filter((u) => Math.hypot(u.x - m.en.x, u.z - m.en.z) < COMANDANTE.claroM);
+    if (estan.length < van.length * 0.85 && p.tiempo - m.desde < RIVAL.reuneS) return;
+    this.marcha = undefined;
+    const a = this.destino();
+    if (a) p.mandar(b, estan.map((u) => u.id), a);
+  }
+
+  /** Where a wave goes: to what it knows of; knowing nothing, to look for them. */
+  private destino(): Punto | undefined {
+    return this.masCercano() ?? this.sinVer()[0];
+  }
+
+  /** Of what it has seen of the others: the nearest main building (its people meet them on the way), else what it knows. */
+  private masCercano(): Punto | undefined {
+    const { terreno } = this.p;
+    const d = (q: Punto) => terreno.distancia(q.x, q.z, this.b);
+    const sabe = this.conocidos();
+    const casas = sabe.filter((e) => e.tipo === "principal");
+    const [r] = [...(casas.length ? casas : sabe)].sort((x, y) => d(x) - d(y));
     return r && { x: r.x, z: r.z };
   }
 }

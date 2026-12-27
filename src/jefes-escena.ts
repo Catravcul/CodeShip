@@ -97,7 +97,7 @@ export function botonMuestra(j: JefeFinal, vista: JefeFinalVista, q: { pedida: n
     word: "Liberar",
     run: () => {
       q.pedida = PEDIDA_S;
-      say(`${j.nombre} te enseña su forma liberada. Por sí solo se libera ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, 7);
+      say(`${j.nombre} te enseña su forma liberada. Por sí ${j.sexo === "mujer" ? "sola" : "solo"} se libera ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, 7);
     },
   };
 }

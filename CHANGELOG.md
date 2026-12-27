@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Los jefes de la Sabana se llaman Wendigo**: «el Wendigo de la Sabana» y «la Wendigo de la Sabana» en el botón, el Mapa y el catálogo de personas; todos los jefes finales llevan ese nombre, con variaciones por santuario (Berón; [jefes-finales.md](docs/design/jefes-finales.md)).
 - **La Wendigo liberada, vuelta 8 de la bestia**: la pierna es gruesa hasta el pie, con el hueso largo del pie vestido de púas y tiras como la espinilla.
 - **La Wendigo liberada, vuelta 7 de la bestia**: el cráneo es más grande y ancho y las astas se abren menos, con las proporciones medidas en su lámina.
 - **La Wendigo liberada, vuelta 6 de la bestia**: espinillas oscuras con grebas de púas hasta el tobillo y un corpiño de costillas que deja el vientre oscuro a la vista.

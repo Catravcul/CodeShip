@@ -65,6 +65,11 @@ describe("los espíritus alrededor", () => {
 });
 
 describe("los jefes finales", () => {
+  it("todos se llaman Wendigo, sin repetir nombre: fuera del Polo, con el de su santuario (Berón 2026-12-27)", () => {
+    for (const j of JEFES) expect(j.nombre, j.id).toMatch(j.sexo === "mujer" ? /^La Wendigo\b/ : /^El Wendigo\b/);
+    expect(new Set(JEFES.map((j) => j.nombre)).size).toBe(JEFES.length);
+    expect(jefesDe("sabana").map((j) => j.nombre)).toEqual(["La Wendigo de la Sabana", "El Wendigo de la Sabana"]);
+  });
   it("como mucho un hombre y una mujer por santuario, sin repetir ids, y la forma liberada es la mayor", () => {
     expect(new Set(JEFES.map((j) => j.id)).size).toBe(JEFES.length);
     for (const e of new Set(JEFES.map((j) => j.escenario))) expect(new Set(jefesDe(e).map((j) => j.sexo)).size).toBe(jefesDe(e).length);

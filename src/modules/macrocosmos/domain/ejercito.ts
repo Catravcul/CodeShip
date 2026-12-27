@@ -20,6 +20,19 @@ export interface Bando {
   readonly investigadas?: readonly string[];
   /** How many of the sanctuary's species it has faced and defeated. */
   readonly vencidos?: number;
+  /** What its colossal commander gives, if it is the Solar one (data/santuarios-guerra.ts); missing: BIO-001's water. */
+  readonly solar?: RindeSolar;
+}
+/** A Solar Commander's gifts per minute: its water, and the energy its minis give to each building they go round. */
+export interface RindeSolar {
+  readonly agua: number;
+  readonly energia: number;
+  /** How many buildings its minis reach. */
+  readonly hasta: number;
+}
+/** How many buildings of these a Solar Commander's minis feed: the others, up to its reach (none until it stands). */
+export function alumbrados(edificios: readonly string[], s: RindeSolar): number {
+  return edificios.includes("comandante") ? Math.min(s.hasta, edificios.filter((id) => id !== "comandante").length) : 0;
 }
 
 export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "produce">;
@@ -46,12 +59,12 @@ export function manutencion(usado: number): number {
   return POBLACION.tramos[POBLACION.tramos.length - 1]!.ingreso;
 }
 
-/** Water, the secondary system: what the buildings supply (and `traida`, what comes from outside them) and need, and the share every producer yields (1 = enough). */
-export function agua(edificios: readonly string[], traida = 0, pasos?: readonly number[]): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
+/** Water, the secondary system: what the buildings supply (and `traida`, what comes from outside them) and need, and the share every producer yields (1 = enough). `solar`: its colossal commander is the Solar one. */
+export function agua(edificios: readonly string[], traida = 0, pasos?: readonly number[], solar?: RindeSolar): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
   let oferta = traida;
   let demanda = 0;
   edificios.forEach((id, i) => {
-    const a = edificio(id)?.agua ?? 0;
+    const a = (id === "comandante" ? solar?.agua : undefined) ?? edificio(id)?.agua ?? 0;
     // One that has grown supplies more; it needs the same.
     if (a > 0) oferta += a * rinde(pasos?.[i]);
     else demanda -= a;
@@ -62,12 +75,15 @@ export function agua(edificios: readonly string[], traida = 0, pasos?: readonly 
 
 /** What the side earns per minute: its producers, times the water they get, times the upkeep of its army. */
 export function ingreso(b: Bando, traida = 0): Recursos {
-  const factor = agua(b.edificios, traida, b.pasos).cubre * manutencion(poblacion(b).usado);
+  const mantiene = manutencion(poblacion(b).usado);
+  const factor = agua(b.edificios, traida, b.pasos, b.solar).cubre * mantiene;
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
   b.edificios.forEach((id, i) => {
     const p = edificio(id)?.produce;
     if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]);
   });
+  // The light of the minis needs no water.
+  if (b.solar) r.energia += alumbrados(b.edificios, b.solar) * b.solar.energia * rinde(b.pasos?.[b.edificios.indexOf("comandante")]) * mantiene;
   for (const k of RECURSOS) r[k] *= mejoraProduce(b, k);
   return r;
 }

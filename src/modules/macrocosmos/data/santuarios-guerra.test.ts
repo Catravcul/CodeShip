@@ -26,13 +26,20 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
   });
-  it("el Polo tiene su Comandante Solar y los demás el del Agua, con las mismas reglas", () => {
+  it("el Polo tiene su Comandante Solar y los demás el del Agua, con las mismas reglas salvo lo que da", () => {
     const agua = edificio("comandante")!;
     const sol = edificioDe("comandante", "polo-dragon")!;
     expect(sol.nombre).toBe("Comandante Solar");
     expect(actividadDe("simbiosis", "polo-dragon")!.nombre).toContain("Comandante Solar");
-    // The same rules: only its name and its words are its own.
-    expect({ ...sol, nombre: agua.nombre, da: agua.da }).toEqual(agua);
+    // The same rules: only its name, its words and what it gives are its own.
+    expect({ ...sol, nombre: agua.nombre, da: agua.da, agua: agua.agua }).toEqual(agua);
+    // What it gives is worth the same: the water it lacks, in energy, at the price of getting each from its own building.
+    const precio = (id: string) => Object.values(edificio(id)!.coste).reduce((s, n) => s + n, 0);
+    const porAgua = precio("depuradora") / edificio("depuradora")!.agua!;
+    const huerto = edificio("invernadero")!;
+    const porEnergia = (precio("invernadero") - huerto.agua! * porAgua) / huerto.produce!.energia!;
+    const r = SANTUARIOS_GUERRA.find((s) => s.escenario === "polo-dragon")!.comandante!.rinde;
+    expect((r.agua * porAgua + r.energia * r.hasta * porEnergia) / (agua.agua! * porAgua)).toBeCloseTo(1, 1);
     expect(edificioDe("comandante", "sabana")).toBe(agua);
     expect(edificioDe("biblioteca", "polo-dragon")).toBe(edificio("biblioteca"));
     // Drawn by code: it names no light model.

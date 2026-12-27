@@ -39,6 +39,7 @@ W.ENCORVA, W.COLA, W.PECHO = .30, None, False
 W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.25, .12, (.0, .38), -.35
 W.CADERA, W.QUIETA = .20, True
 W.PELVIS, W.PIERNA = 2.06, (-.12, .38, -.52)                             # her legs, longer and straighter than his (her sheet); PELVIS, by the SUELO the script prints
+PIE_CAE = -sum(W.PIERNA)                                                # how far her foot's bone leans from upright, standing
 CABEZA_CAE = W.ENCORVA + W.CUELLO + W.CABEZA                            # how far her head leans forward, standing
 
 
@@ -122,6 +123,12 @@ def pelvis(r):
         l = .16 + .10 * ((k * 7) % 5) / 4
         P.append(E.cadena([o, o + (0, 0, -l)], .030, .0042, W.HUESO))
         P.append(llevar(g, o + (0, 0, -l), None, .16 + .05 * (k % 3)))
+    h = talla(garra(1, .14), .03, 220, W.VIEJO, radio=.1)
+    for k, a in enumerate(np.r_[np.linspace(1.35, 2.9, 5), np.linspace(-2.9, -1.35, 5)]):     # and long shards of bone among the strips of her skirt, lower down
+        o = np.array((.29 * math.sin(a), -.19 * math.cos(a), .0))
+        l = .55 + .40 * ((k * 3) % 5) / 4
+        P.append(E.cadena([o, o + (.04 * math.sin(a), -.03 * math.cos(a), -l)], .034, .0046, W.HUESO))
+        P.append(llevar(h, o + (.04 * math.sin(a), -.03 * math.cos(a), -l), None, .30 + .06 * (k % 3)))
     lados = [(.27 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.r_[np.linspace(1.25, tau / 2, 9), np.linspace(-tau / 2, -1.25, 9)]]
     P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
     P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
@@ -161,6 +168,22 @@ def antebrazo(r):
     return P, B
 
 
+def pie(r):
+    """Her foot: his long foot bone and spur, and three toes longer and thicker than his that lie flat on the ground
+    (his turn up with the bone; hers are turned down by what her foot leans, `PIE_CAE`), each with its claw forward."""
+    c, s = math.cos(PIE_CAE), math.sin(PIE_CAE)
+
+    def llano(p):                                                        # a point of a toe, drawn level with the foot's bone at z -.45, laid on the ground
+        x, y, z = p
+        return (x, y * c - (z + .45) * s, y * s + (z + .45) * c - .45)
+    D = [E.une(.008, E.barrido([llano(q) for q in ((x * .5, -.01, -.45), (x, -.18, -.455), (x * 1.3, -.34, -.46))], [.052, .046, .036]),
+               E.barrido([llano(q) for q in ((x * 1.3, -.34, -.46), (x * 1.45, -.50, -.43), (x * 1.55, -.64, -.475))], [.036, .027, .003])) for x in (-.11, 0, .11)]
+    espolon = E.barrido([(0, .03, -.38), (0, .11, -.43), (0, .17, -.50)], [.03, .022, .003])
+    placa = W.punta((0, -.05, -.02), (0, -.09, -.36), .06, .014, .02, (0, -1, .1))
+    return [talla(E.rugosa(E.une(.010, W.largo(.48, .062, .055), espolon, placa, *D), .003, 28, 21, (0, 0, 1)), .0075, 3000, W.HUESO, (0, 0, 1), 24, 21, .45, .04),
+            talla(E.barrido([(0, .03, -.02), (0, .04, -.40)], [.055, .04], [.045, .035], (0, 1, 0)), .011, 300, W.TENDON, radio=.05)], []
+
+
 def fino(kx, ky=None, cintura=None):
     """What slims a piece round its bone (its own z): by kx across and ky front to back; `cintura` (z0, z1, k): narrower
     still below z0, easing to nothing at z1 (the trunk's waist)."""
@@ -180,8 +203,8 @@ def fino(kx, ky=None, cintura=None):
 
 
 W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
-                mano=fino(.90, 1.0), mandibula=fino(ESTRECHA, 1.0))
-W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo}
+                mano=fino(.90, 1.0), mandibula=fino(ESTRECHA, 1.0), una=lambda v: v * (1, 1, 1.22))               # (her claws, longer than his)
+W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo, "pie": pie}
 
 if __name__ == "__main__":
     W.hacer(sys.argv[1:])

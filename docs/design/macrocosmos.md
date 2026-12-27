@@ -42,7 +42,7 @@ números: todo lo de abajo es nuestro.
   amistoso, [duelo-amistoso.md](duelo-amistoso.md)): a cero, se tumba riendo y **se rinde**; vuelve a su edificio a
   **descansar** (`reposoS` de su nivel; la mitad si el bando tiene hospital) y luego vuelve a la partida.
 - **Los edificios sí caen**: los hechizos fuertes gastan su **solidez**; a cero, el edificio emana luz y un agujero negro
-  lo absorbe (canon §4 de Cold Sanctuary). Repararlo a tiempo lo salva.
+  lo absorbe (canon §4 de Cold Sanctuary; cómo se ve, §7.5). Repararlo a tiempo lo salva.
 - **Tras la guerra, se reconstruye**: cada edificio absorbido es una misión de reconstrucción, el edificio principal
   primero (`reconstruccion`). Los edificios nuevos pueden salir más modernos (avance de época, canon §4).
 - Gana quien deja al otro sin edificio principal (fase 2: también por territorio y por acuerdos).
@@ -191,11 +191,11 @@ encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo 
 |---|---|
 | Guerrero (cuerpo a cuerpo) | Centro de entrenamiento (SAB-001) |
 | Adepto elemental (hechicero a distancia) | Centro de ciencias (SAB-002) |
-| Constructor y explorador | Edificio maestro (SAB-003) |
+| Explorador | Edificio maestro (SAB-003) |
 | Médico y estratega | Centro de convivencia (SAB-005) |
 | Piloto | Taller |
 
-Agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
+Constructor, agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
 de sus edificios y no son unidades. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales
 pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
@@ -228,7 +228,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 
 | Edificio | Código | Papel | Da | De él sale |
 |---|---|---|---|---|
-| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | constructores, exploradores y los Wendigos |
+| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | exploradores y los Wendigos |
 | Residencias | SAB-004 | población | +12 de población | nadie |
 | Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
 | Huerto solar | SAB-011 | recurso | energía | — |
@@ -268,6 +268,27 @@ Cada edificio (menos el maestro, que crece por sus grados) se amplía dos veces:
 edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción, de
 población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
 crece un 12 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
+
+### 5.3 Construir y reparar (Berón 2026-12-27 12:11)
+
+> «la reparación y construcción también debe costar recursos pero es mas barato que construir uno, para hacerlo lo que
+> se debe pensar es que se divide el coste del edificio para sus puntos de energía de modo que repararlo es pagar una
+> parte de lo que cuesta su construcción, hasta ahora me da la impresión de que los edificios se construían solos y eso
+> es correcto, los ciudadanos no se generan como unidades de modo que se debe retirar al constructor como unidad, sin
+> embargo los wendigo y el heroe si que pueden participar en reparaciones y construicciones disminuyendo el tiempo».
+
+- **Nadie construye en el campo**: el constructor ya no es una unidad (sigue en el canon, `PROFESIONES`, trabajando en
+  la obra). Un edificio se paga al pedirlo y **sube solo** (`PARTIDA.obraSolidezS`, al ritmo que antes daban dos
+  constructores). Cada bando empieza con tres guerreros, un explorador y su héroe.
+- **Reparar cuesta**: un edificio gastado **se repara solo** cuando lleva 6 s sin recibir hechizos (`reparaS` por
+  segundo), y va pagando **la parte de su coste que repara** (`reparacion` en `domain/ejercito.ts`: reparar la mitad
+  cuesta la mitad de lo que costó levantarlo). Sin recursos, espera (`Partida.repara`: «si», «no», «falta»). Su hoja lo
+  dice, con lo que cuesta lo que falta. *Lectura nuestra: se repara sin pedirlo, como se construye; el precio del
+  edificio entero es el de su primer paso, esté ampliado o no.*
+- **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
+  su borde) lo aceleran la mitad más cada uno, hasta 4 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
+  el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera el héroe según su
+  nivel y la experiencia que gana, en §7.3.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -312,7 +333,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
-- **Oficios** (`OFICIOS`): el constructor acelera y repara; estratega, piloto, médico y explorador ayudan a los de
+- **Oficios** (`OFICIOS`): estratega, piloto, médico y explorador ayudan a los de
   alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
@@ -326,7 +347,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   hacia el minuto 5, grado 3 hacia el 8, Comandante hacia el 9; las partidas acaban.
 - **Trampas para probar** (Berón 2026-12-27), en la hoja de la pausa, solo para el bando propio (`Partida.trampa`,
   `PARTIDA.trampas`): **ver todo el mapa** (sin niebla; al quitarla, lo visto queda conocido), **recursos sin límite** (los
-  cuatro que se gastan, siempre a 9 999; el conocimiento se sigue comprando) y **todo ultrarrápido** (obras, investigaciones,
+  cuatro que se gastan, siempre a 9 999, y también el conocimiento, con sus marcas, «de ese modo puedo probar cualquier
+  unidad fácilmente», Berón 2026-12-27 12:11) y **todo ultrarrápido** (obras, investigaciones,
   ampliaciones, grados y reclutas, 40 veces más rápido).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.
@@ -410,13 +432,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
-  sin ella. Dos piden el edificio principal de grado 2 o 3.
+  sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
 - **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
   animales. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
-  aro dorado, su retrato encima y más grande con cada nivel.
+  aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y por
+  encima de todos en el 6 (`HEROE_TALLA`).
 - **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
   Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
@@ -438,6 +462,17 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - La cámara baja hasta 9 m (en el modo ligero, 34).
 - Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
   vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
+
+### 7.5 El agujero negro que se traga un edificio (Berón 2026-12-27)
+
+> «Debería ser pequeño como un punto imagino y lo impactante es la animación de como ese punto se traga todo el edificio».
+
+- Un punto negro de 0,8 m de radio, igual para todos los edificios, se abre sobre el tejado. El edificio emana luz, tiembla
+  y se estira hacia él en hilos que giran y se ponen al rojo: primero el tejado, al final la base, con piedras del suelo. Al
+  acabar, el punto se cierra. Dura 3,6 s (`TRAGA_S`), y la hoja del final de la guerra espera a que termine.
+- Cada esquina del modelo cae más tarde cuanto más lejos está del punto; por eso lo que las une se estira, como hace la
+  marea de un agujero negro real («espaguetización»). Lo calcula la tarjeta gráfica: sirve para cualquier edificio, sin preparar nada.
+- Código: `adapters/three/agujero-guerra.ts`.
 
 ## 8. Lo que queda
 

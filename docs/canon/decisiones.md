@@ -165,3 +165,17 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **Cada santuario tiene seis insignias**, de los animales más dañados por los humanos; en la simulación y en la guerra.
 - *Lectura nuestra:* «cada santuario» es cada escenario de la ley (siete), y cuáles son es propuesta nuestra
   ([../design/emblemas-y-protectores.md](../design/emblemas-y-protectores.md) «Seis insignias por santuario»).
+
+## 2026-12-27 12:11 — construir, reparar y quién ayuda
+
+> «la reparación y construcción también debe costar recursos pero es mas barato que construir uno, para hacerlo lo que
+> se debe pensar es que se divide el coste del edificio para sus puntos de energía de modo que repararlo es pagar una
+> parte de lo que cuesta su construcción, hasta ahora me da la impresión de que los edificios se construían solos y eso
+> es correcto, los ciudadanos no se generan como unidades de modo que se debe retirar al constructor como unidad, sin
+> embargo los wendigo y el heroe si que pueden participar en reparaciones y construicciones disminuyendo el tiempo».
+
+- **Los ciudadanos no son unidades**: el constructor deja el campo; los edificios se construyen solos.
+- **Reparar cuesta la parte del edificio que se repara** (su coste entre sus puntos de solidez).
+- **Los Wendigos y el héroe pueden ayudar** a construir y reparar: acortan el tiempo.
+- *Lectura nuestra:* la reparación empieza sola, como la obra, y va pagando según repara. Aplicado en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §5.3.

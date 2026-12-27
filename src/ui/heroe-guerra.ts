@@ -1,5 +1,6 @@
 import { FORMACION, HEROE, actividad, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
 import type { Receta } from "@modules/personajes/domain/receta";
+import { edificio } from "@modules/macrocosmos/data/ejercito";
 import { siguienteNivel } from "@modules/macrocosmos/domain/heroe";
 import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
@@ -25,7 +26,7 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
 };
 
 /** What the hero is at when not on the field: the seconds left inside a building, or resting. */
-export const haciendo = (u: UnidadGuerra): string => (u.heroe!.dentro ? `${Math.ceil(u.heroe!.dentro.falta)} s` : u.descansa > 0 ? "💤" : "");
+export const haciendo = (u: UnidadGuerra): string => (u.heroe!.dentro ? `${Math.ceil(u.heroe!.dentro.falta)} s` : u.descansa > 0 ? "💤" : "") + (u.heroe!.cola.length ? ` +${u.heroe!.cola.length}` : "");
 
 /** The hero's button: their face, their level and how far the next one is; what they are at goes apart (`haciendo`), so the button is not replaced each second. */
 export function htmlHeroe(o: OpcionHeroe, u: UnidadGuerra): string {
@@ -43,7 +44,13 @@ export function lineaHeroe(u: UnidadGuerra): string {
 }
 
 function porqueNo(m: string, grado: number): string {
-  return { edificio: "Aquí no puede formarse", hecha: "Ya la hizo", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya se está formando", descansa: "Descansa en casa" }[m] ?? m;
+  return { edificio: "Aquí no puede formarse", hecha: "Ya la hizo", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida" }[m] ?? m;
+}
+
+/** The training that comes after, in order, and the way out of it all. */
+function htmlCola(p: Partida, h: NonNullable<UnidadGuerra["heroe"]>): string {
+  const cola = h.cola.map((c, i) => `${i + 1}. ${esc(actividad(c.actividad)!.nombre)} (${esc(edificio(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "")?.nombre ?? "ya no está")})`);
+  return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : ""}${h.dentro || cola.length ? `<div class="gu-fila"><button data-a="sacar">Dejar de formarse</button></div>` : ""}`;
 }
 
 /** What the hero may train at in this building, a card each; what they have done, in one line. */
@@ -52,11 +59,12 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: nu
   const todas = formacionDe(tipo);
   if (!h || !todas.length) return "";
   const hechas = todas.filter((a) => h.formadas.includes(a.id));
+  const ocupada = !!h.dentro || h.cola.length > 0 || p.heroeDe(b)!.orden.tipo === "formarse" || p.heroeDe(b)!.descansa > 0;
   const cartas = todas.filter((a) => !hechas.includes(a) && h.dentro?.actividad !== a.id).map((a) => {
     const r = p.puedeFormarse(b, id, a.id);
-    return `<button class="gu-carta" data-forma="${a.id}"${r.ok ? "" : " disabled"}><b>${esc(a.nombre)} <em>+${a.da} de experiencia</em></b><small>${esc(a.hace)} · ${a.s} s dentro</small>${r.ok ? "" : `<i>⊘ ${esc(porqueNo(r.motivo, a.grado ?? 1))}</i>`}</button>`;
+    return `<button class="gu-carta" data-forma="${a.id}"${r.ok ? "" : " disabled"}><b>${esc(a.nombre)} <em>+${a.da} de experiencia</em></b><small>${esc(a.hace)} · ${a.s} s dentro${ocupada && r.ok ? " · irá a la cola" : ""}</small>${r.ok ? "" : `<i>⊘ ${esc(porqueNo(r.motivo, a.grado ?? 1))}</i>`}</button>`;
   });
-  return `<h3 class="gu-titulo">Formación de ${esc(o.nombre)} <em>${hechas.length} de ${todas.length}</em></h3>${hechas.length ? `<p class="gu-texto gu-hechas">✓ ${hechas.map((a) => esc(a.nombre)).join(" · ")}</p>` : ""}${cartas.join("")}`;
+  return `<h3 class="gu-titulo">Formación de ${esc(o.nombre)} <em>${hechas.length} de ${todas.length}</em></h3>${hechas.length ? `<p class="gu-texto gu-hechas">✓ ${hechas.map((a) => esc(a.nombre)).join(" · ")}</p>` : ""}${htmlCola(p, h)}${cartas.join("")}`;
 }
 
 /** The bar of what the hero does inside this building now, if it is here. */

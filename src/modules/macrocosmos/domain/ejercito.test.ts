@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, combateDe, nivel, nombreMaestro, type Nivel } from "../data/ejercito";
+import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, combateDe, edificio, nivel, nombreMaestro, type Nivel } from "../data/ejercito";
 import { INVESTIGACIONES, SABER_TOTAL, investigacion, investigacionesDe } from "../data/investigaciones";
-import { MARCAS, agua, ampliacion, ataque, aura, auraEn, energiaDe, impacto, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
+import { MARCAS, agua, ampliacion, ataque, aura, auraEn, energiaDe, impacto, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
 const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "gimnasio"], tropas: {} };
@@ -136,6 +136,12 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(m.map((x) => x.id)).toEqual(["principal", "campos", "convivencia"]);
     expect(m[0]!.coste.energia).toBeGreaterThan(0);
   });
+  it("reparar cuesta la parte del edificio que se repara: su coste repartido entre sus puntos de solidez (Berón 2026-12-27 12:11)", () => {
+    const taller = edificio("taller")!;
+    expect(reparacion("taller", 1)).toEqual(taller.coste);
+    expect(reparacion("taller", 0)).toEqual(Object.fromEntries(Object.keys(taller.coste).map((k) => [k, 0])));
+    for (const [k, v] of Object.entries(reparacion("taller", 0.25))) expect(v).toBeCloseTo((taller.coste as Record<string, number>)[k]! / 4);
+  });
   it("cada unidad es nivel × profesión × inclinación: el cuerpo a cuerpo también es hechicería (Berón 2026-12-25)", () => {
     expect(PROFESIONES.map((p) => p.id)).toEqual(["constructor", "agricultor", "cientifico", "ingeniero", "guerrero", "adepto", "estratega", "medico", "explorador", "piloto", "simbiosis"]);
     for (const p of PROFESIONES) {
@@ -160,14 +166,16 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(inclinacion(inclinar(sabio, -0.05)).cuerpo).toBeCloseTo(0.05);
   });
   it("solo salen al campo unidades de guerra, cada una de su edificio; nadie sale de las Residencias (Berón 2026-12-27)", () => {
-    expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "constructor", "estratega", "explorador", "guerrero", "medico", "piloto"]);
+    expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "estratega", "explorador", "guerrero", "medico", "piloto"]);
     for (const o of OFICIOS_DE_CAMPO) expect(EDIFICIOS.some((e) => e.id === o.edificio), o.id).toBe(true);
     expect(OFICIOS_DE_CAMPO.some((o) => o.edificio === "residencias")).toBe(false);
-    expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "constructor"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["gimnasio", "biblioteca", "principal", "convivencia", "comandante", "comandante", "principal"]);
+    expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "explorador"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["gimnasio", "biblioteca", "principal", "convivencia", "comandante", "comandante", "principal"]);
     // A warrior asks for the training centre; whoever works inside a building is never a unit.
     expect(puedeReclutar({ ...base, edificios: ["principal", "residencias"] }, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
     expect(puedeReclutar(base, 1, "guerrero")).toEqual({ ok: true });
-    expect(puedeReclutar(base, 1, "constructor")).toEqual({ ok: true });
+    // The builders too (Berón 2026-12-27 12:11: «se debe retirar al constructor como unidad»): buildings go up by themselves.
+    expect(puedeReclutar(base, 1, "constructor")).toEqual({ ok: false, motivo: "edificio" });
+    expect(casaDe(1, "constructor")).toBeUndefined();
     expect(puedeReclutar({ ...base, edificios: [...base.edificios, "biblioteca"] }, 1, "cientifico")).toEqual({ ok: false, motivo: "edificio" });
   });
   it("solo están los edificios con lámina: las salas inventadas son ahora investigaciones de su edificio (Berón 2026-12-27)", () => {

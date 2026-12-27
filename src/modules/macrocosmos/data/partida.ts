@@ -13,13 +13,20 @@ export const PARTIDA = {
   inicio: {
     recursos: { biomasa: 220, materiaTecnica: 260, energia: 420, alimentos: 200, conocimiento: 0 } as Recursos,
     edificios: ["principal", "residencias", "invernadero", "campos", "taller"],
-    /** Its first people: two builders, three warriors and who goes to see what is out there. */
-    gente: ["constructor", "constructor", "guerrero", "guerrero", "guerrero", "explorador"] as readonly Profesion[],
+    /** Its first people: three warriors and who goes to see what is out there (and its hero). */
+    gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Profesion[],
   },
-  /** A building goes up at this much strength per second; each builder beside it adds half again (up to `manos`). */
-  obraSolidezS: 50,
+  /**
+   * A building goes up by itself, at this much strength per second (Berón 2026-12-27 12:11: «los edificios se
+   * construían solos y eso es correcto… se debe retirar al constructor como unidad»). Each hand beside it adds half
+   * again, up to `manos`: the hands are the final bosses' and the hero's (`ayuda`: how many each one counts for).
+   */
+  obraSolidezS: 100,
   manos: 4,
-  /** What a builder gives back per second to a worn building. */
+  ayuda: { jefe: 1, heroe: 1 },
+  /** How near a building's edge its helpers must stand (m). */
+  ayudaM: 8,
+  /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */
   reparaS: 9,
   /** Recruits waiting in one building's queue at most. */
   cola: 5,
@@ -85,8 +92,6 @@ export const RIVAL = {
   ],
   /** Level 1 people it takes on at most: the rest of its population is for the higher levels. */
   iniciados: 20,
-  /** Builders at most (the rest fight). */
-  obreros: 4,
   /** While it saves it still keeps this many fighters, one more every so many seconds, up to so many (past them it saves, or it would spend everything on people and never grow). */
   gente: [4, 45, 16],
   /** The first visit (s), the wait between visits (s), and the energy its troop gathers before going; it grows each time. */
@@ -103,5 +108,5 @@ export const RIVAL = {
   /** The level its hero goes with the waves from. */
   heroe: { sale: 4 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
-  oficios: ["guerrero", "adepto", "guerrero", "constructor", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
+  oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
 } as const;

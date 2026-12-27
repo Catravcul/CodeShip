@@ -8,6 +8,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { enCampo, radioDe, solidezDe, vuela, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
@@ -40,12 +41,14 @@ export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
 const CAP_GENTE = 480;
 const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
-const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
-/** How much bigger the hero is at each level: as the others at first; at the sixth it stands out among all, and still below a final boss. */
-const HEROE_TALLA = [0, 1, 1.12, 1.25, 1.42, 1.62, 1.9] as const;
+/**
+ * How many times bigger than at level 1 the hero stands at each (Berón 2026-12-27: «al llegar a niveles elevados deberían ser
+ * grandes y visibles»): as the others at first, as a master at the second, as a final boss at the fifth, over all at the sixth.
+ */
+const HEROE_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 8.3, 9.9, TALLA_UNIDAD.jefe, 14].map((m) => m / TALLA_UNIDAD.gente);
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
-const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel] : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
+const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel]! : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
 const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.8, 7, 4, 4][u.nivel]!);
 /** The masters with a figure of their own; the others wear their animal's alone. */
 /** How high over each level its energy bar goes (m). */
@@ -53,7 +56,6 @@ const ALTO_BARRA = [0, 4.6, TALLA_UNIDAD.maestro + 1.6, 8.5, GUARDIAN_ALTO + 7, 
 const oficioMaestro = (u: UnidadGuerra): string => (u.profesion === "guerrero" || u.profesion === "adepto" ? `|${u.profesion}` : "");
 
 interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
-interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -121,9 +123,9 @@ export class GuerraVista {
   private readonly emblemas = new Map<number, THREE.Sprite>();
   private readonly texturas = new Map<string, THREE.Texture>();
   private destellos: Destello[] = [];
-  private agujeros: Agujero[] = [];
-  private readonly negro = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0x05030a }));
-  private readonly negros: THREE.Mesh[] = [];
+  private readonly agujeros = new AgujerosGuerra();
+  /** How each building was last drawn (how much bigger, how much of its height), by its place: as it stood when its black hole takes it. */
+  private readonly erguidos = new Map<string, { readonly crece: number; readonly sube: number }>();
   private readonly colores: THREE.Color[];
   private marca: { x: number; z: number; ataque: boolean; t: number } | undefined;
   /** The spell being aimed: who casts it, how far it reaches and how wide it lands. */
@@ -170,7 +172,7 @@ export class GuerraVista {
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
-    this.escena.add(this.marcaMesh);
+    this.escena.add(this.marcaMesh, this.agujeros.root);
 
     for (const pose of POSES_GENTE) {
       const g = gente(pose);
@@ -288,12 +290,8 @@ export class GuerraVista {
         const h = hechizo(s.hechizo)!;
         this.destellos.push({ de: s.de, a: s.a, color: new THREE.Color(h.color), r: 1.5, cuerpo: h.donde === "propio", area: h.radioM || 3.5, t: 0 });
       } else if (s.tipo === "absorbido") {
-        const b = this.p.bandos[s.bando]!;
-        const geo = this.geo.get(`${b.santuario}|${s.edificio}`);
-        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-        const malla = geo && new THREE.InstancedMesh(geo, mat, 1);
-        if (malla) (malla.frustumCulled = false), this.escena.add(malla);
-        this.agujeros.push({ x: s.x, z: s.z, r: radioDe(s.edificio), malla, geo, t: 0 });
+        const geo = this.geo.get(`${this.p.bandos[s.bando]!.santuario}|${s.edificio}`);
+        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1 }) });
       } else if (s.tipo === "rendido" || s.tipo === "vuelve" || s.tipo === "llega") {
         this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
       }
@@ -370,6 +368,7 @@ export class GuerraVista {
       // Each step it has grown, a little bigger (until its plates of a grown building come).
       const crece = 1 + CRECE * ((e.paso ?? 1) - 1);
       this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, crece, sube * crece, crece);
+      this.erguidos.set(`${e.x}|${e.z}`, { crece, sube });
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
       const alto = r * (TALLA[e.tipo] ?? TALLA_EDIFICIO).alto * crece * Math.max(0.4, sube) + 5;
@@ -453,7 +452,7 @@ export class GuerraVista {
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
       { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, heroe: u.heroe?.id, receta },
-      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel] : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel]! : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
     );
   }
 
@@ -478,18 +477,20 @@ export class GuerraVista {
       this.catastrofe(u, s, dt);
       alto = 24;
     } else if (this.entero(u, s, lanza)) {
-      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : ALTO_BARRA[u.nivel]!;
-      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
+      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : ALTO_BARRA[u.nivel]!;
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
-      const k = HEROE_TALLA[u.nivel];
+      const k = HEROE_TALLA[u.nivel]!;
       this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
       // A gold ring round its side's: who the hero is, seen from up here.
-      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
-      alto = 4.6 * k;
+      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
+      alto = 3.7 * k + 0.9;
     } else if (u.nivel === 1 || u.heroe) {
-      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
-      this.gente.get(`${pose}-ropa`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, c);
-      this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
+      const k = u.heroe ? HEROE_TALLA[u.nivel]! : 1;
+      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y * k, u.z, u.yaw, k);
+      this.gente.get(`${pose}-ropa`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, c);
+      this.gente.get(`${pose}-gorro`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
+      if (u.heroe) alto = 3.7 * k + 0.9;
     } else {
       const ms = santuarioGuerra(s)!.maestros;
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
@@ -556,25 +557,7 @@ export class GuerraVista {
     }
     this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
     // A building at zero gives off light, and a black hole takes it.
-    this.agujeros.forEach((a, i) => {
-      a.t += dt;
-      const k = Math.min(1, a.t / ABSORBE_S);
-      const hoyo = (this.negros[i] ??= this.escena.add(this.negro.clone()).children.at(-1) as THREE.Mesh);
-      hoyo.visible = true;
-      hoyo.position.set(a.x, a.r * 0.8, a.z);
-      hoyo.scale.setScalar(Math.max(0.01, a.r * 0.45 * Math.sin(Math.min(1, k * 1.05) * Math.PI)));
-      const e = Math.max(0.001, 1 - k * k);
-      a.malla?.setMatrixAt(0, _m.compose(_v.set(a.x, a.r * 0.8 * (1 - e), a.z), _q.setFromAxisAngle(Y, k * k * 9), _s.set(e, e, e)));
-      if (a.malla) (a.malla.instanceMatrix.needsUpdate = true), (a.malla.material as THREE.MeshBasicMaterial).color.setScalar(1 + 1.6 * Math.sin(k * Math.PI));
-      this.ondas.pon(a.x, 1 + k * 6, a.z, 0, a.r * (1.6 - k), 1, undefined, _c.set(0xfff2c0));
-    });
-    for (const a of this.agujeros) if (a.t >= ABSORBE_S && a.malla) {
-      a.malla.removeFromParent();
-      (a.malla.material as THREE.Material).dispose();
-      a.malla.dispose();
-    }
-    this.agujeros = this.agujeros.filter((a) => a.t < ABSORBE_S);
-    for (let i = this.agujeros.length; i < this.negros.length; i++) this.negros[i]!.visible = false;
+    this.agujeros.frame(dt, (x, y, z, r, color) => this.aros.pon(x, y, z, 0, r, 1, undefined, color));
     if (this.marca) {
       this.marca.t += dt;
       const k = this.marca.t / 0.7;
@@ -595,6 +578,7 @@ export class GuerraVista {
     this.completos?.dispose();
     for (const c of this.catastrofes.values()) c.dispose();
     for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
+    this.agujeros.dispose();
     this.niebla.dispose();
   }
 

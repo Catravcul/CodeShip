@@ -32,11 +32,10 @@ export interface Hechizado {
   /** Its blows and spells spend this many times more. */
   furia?: { readonly hasta: number; readonly fuerza: number };
   /**
-   * A final boss in its freed form (its passive spell, `FORMA_LIBERADA`): its powers doubled while the fight lasts.
-   * `gastada`: back as a man or a woman with its energy still low, not again until it rests over the limit.
+   * A final boss in its freed form (its passive spell, `FORMA_LIBERADA`): its powers doubled, until the fight is over
+   * and its energy is whole again.
    */
   liberado?: boolean;
-  gastada?: boolean;
 }
 
 export const pasoDe = (u: Hechizado, t: number): number => (u.frenada && t < u.frenada.hasta ? u.frenada.paso : 1);
@@ -65,5 +64,4 @@ export function limpia(u: Hechizado): void {
   u.abrigo = undefined;
   u.furia = undefined;
   u.liberado = undefined;
-  u.gastada = undefined;
 }

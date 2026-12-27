@@ -7,8 +7,12 @@
  * one form gives way to the other on the screen is forma.ts; here, only when, and what it gives.
  *
  * So no spell needs the freed form: flying with the grimorio, guarding someone or anything else is done as a man or a
- * woman. That the rule is for every final boss and not only the pole's is our reading; so is that, back in its human
- * form, it has to rest over the limit before it can free itself again (or it would never run out of energy).
+ * woman. That the rule is for every final boss and not only the pole's is our reading.
+ *
+ * And the way back (Berón 2026-12-27 13:49: «el wendigo liberado no puede volver a su forma normal hasta recuperarse,
+ * esto se debe a que al liberarse se vuelve a rellenar su energía entonces para volver a humano debe primero
+ * recuperarse»): freed, it stays so until the fight is over AND its energy is whole again. That "recuperarse" is its
+ * whole energy is our reading; so a man or a woman always comes back rested, and can free itself the next time.
  */
 /** Under this share of its energy it frees itself. */
 export const MEDIA_ENERGIA = 0.5;
@@ -25,25 +29,21 @@ export interface EstadoJefe {
   /** 0 spent … 1 whole. */
   readonly energia: number;
   readonly liberado: boolean;
-  /** Freed once and back as a man or a woman: not again until its energy is over the limit. */
-  readonly gastada?: boolean;
 }
 
 export const DESCANSADO: EstadoJefe = { energia: 1, liberado: false };
 
-/** Whether it frees itself now: its energy under the limit, and its freeing not spent. */
+/** Whether it frees itself now: its energy under the limit. */
 export function debeLiberarse(e: EstadoJefe): boolean {
-  return !e.liberado && !e.gastada && e.energia < MEDIA_ENERGIA;
+  return !e.liberado && e.energia < MEDIA_ENERGIA;
 }
 
 /**
- * Its state after looking at what it faces: freeing itself gives it all its energy back, once; freed, it stays so while
- * the fight lasts, and then it is a man or a woman again (forma.ts keeps the freed body a while longer, until the calm
- * lasts), who has to rest over the limit before the next time.
+ * Its state after looking at what it faces: freeing itself gives it all its energy back, once; freed, it stays so until
+ * the fight is over and it has recovered (its energy whole again), and then it is a man or a woman again.
  */
 export function pasoLiberacion(e: EstadoJefe, l: Lance): EstadoJefe {
-  if (e.liberado) return l.enCombate ? e : { ...e, liberado: false, gastada: e.energia < MEDIA_ENERGIA };
-  if (e.gastada && e.energia >= MEDIA_ENERGIA) return { ...e, gastada: false };
+  if (e.liberado) return l.enCombate || e.energia < 1 ? e : { ...e, liberado: false };
   return debeLiberarse(e) ? { energia: 1, liberado: true } : e;
 }
 

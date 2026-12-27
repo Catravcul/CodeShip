@@ -1,5 +1,5 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
-import { FORMA_LIBERADA, CONJURO, hechizo, type Hechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
@@ -611,7 +611,7 @@ export class Partida {
    * A spell is felt there: by the rivals within its reach (people, and buildings if it spends), and by its side's own
    * (what it gives back, its shelter). `de`: its caster, who is among its own even when the spell reaches nobody else.
    */
-  private surte(bando: number, h: Hechizo, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
+  private surte(bando: number, h: HechizoGuerra, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
     const ef = h.efecto;
     if (ef.cura || ef.abriga) {
       const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => o.bando === bando) : [];
@@ -1167,16 +1167,15 @@ export class Partida {
 
   /**
    * The final bosses' passive spell (`FORMA_LIBERADA`, the rule of jefes/domain/liberacion.ts): under its limit it frees
-   * itself, its energy whole again; once the fight is over it is a man or a woman again. Whether it has just freed itself.
+   * itself, its energy whole again; it is a man or a woman again once the fight is over and it has recovered (Berón 13:49). Whether it has just freed itself.
    */
   private liberacion(u: UnidadGuerra): boolean {
     if (!seLibera(u)) return false;
     const lleno = this.lleno(u);
-    const antes: EstadoJefe = { energia: Math.max(0, u.energia) / lleno, liberado: !!u.liberado, gastada: !!u.gastada };
+    const antes: EstadoJefe = { energia: u.energia >= lleno ? 1 : Math.max(0, u.energia) / lleno, liberado: !!u.liberado };
     const enCombate = u.calma < FORMA_LIBERADA.calmaS || this.tiempo < Math.max(u.proximo, u.conjura) + FORMA_LIBERADA.calmaS;
     const e = pasoLiberacion(antes, { enCombate });
     u.liberado = e.liberado;
-    u.gastada = !!e.gastada;
     if (!e.liberado || antes.liberado) return false;
     u.energia = lleno;
     // Freed, it stays so at least as long as a calm lasts.

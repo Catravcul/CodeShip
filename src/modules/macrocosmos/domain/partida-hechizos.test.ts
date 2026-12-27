@@ -248,7 +248,6 @@ describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 1
     w.conjura = 0;
     p.avanza(FORMA_LIBERADA.calmaS + 1);
     expect(w.liberado).toBe(false);
-    expect(w.gastada).toBe(false);
     expect(esfera()).toBeCloseTo(humano);
   });
   it("un golpe que lo dejaría a cero lo libera en vez de rendirlo; liberado no recobra otra vez, y a cero se rinde y vuelve humano", () => {
@@ -271,24 +270,28 @@ describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 1
     for (let i = 0; i < 30 && w.descansa === 0; i++) p.avanza(0.1);
     expect(w.descansa).toBeGreaterThan(0);
     expect(w.liberado).toBeFalsy();
-    expect(w.gastada).toBeFalsy();
   });
-  it("de vuelta a su forma humana con la energía baja no se libera otra vez hasta recobrarse; el héroe, aunque llegue al nivel 5, no se libera", () => {
+  it("liberado no vuelve a su forma humana hasta recuperarse (Berón 13:49): sigue así, en paz, hasta tener la energía entera; el héroe, aunque llegue al nivel 5, no se libera", () => {
     const p = dos();
     const w = conJefe(p, 0);
     const lleno = p.lleno(w);
+    quieta(p);
     w.energia = lleno * 0.3;
     p.avanza(0.2);
     expect(w.liberado).toBe(true);
+    // The fight spent it: the calm of the freed form passes and it is freed still, getting its energy back.
     Object.assign(w, { energia: lleno * 0.2, proximo: 0, conjura: 0, calma: 0 });
-    p.avanza(FORMA_LIBERADA.calmaS + 0.5);
+    p.avanza(FORMA_LIBERADA.calmaS + 4);
+    expect(w.liberado).toBe(true);
+    expect(w.energia).toBeGreaterThan(lleno * 0.2);
+    expect(w.energia).toBeLessThan(lleno);
+    // Whole again: a man once more, and under the limit another time, it frees itself again.
+    p.avanza(0.8 / PARTIDA.recuperaS + 1);
+    expect(w.energia).toBe(lleno);
     expect(w.liberado).toBe(false);
-    expect(w.gastada).toBe(true);
-    expect(w.energia).toBeLessThan(lleno * FORMA_LIBERADA.limite);
-    // Rested over the limit, it is ready again.
-    w.energia = lleno * 0.6;
+    w.energia = lleno * 0.3;
     p.avanza(0.2);
-    expect(w.gastada).toBe(false);
+    expect(w.liberado).toBe(true);
     const h = suya(p).find((u) => u.heroe);
     if (h) {
       Object.assign(h, { descansa: 0, nivel: 5, x: 30, z: 32 });

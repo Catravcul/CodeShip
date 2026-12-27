@@ -30,7 +30,7 @@ export interface Coste extends Precio {
   readonly poblacion: number;
 }
 
-export type Nivel = 1 | 2 | 3 | 4 | 5;
+export type Nivel = 1 | 2 | 3 | 4 | 5 | 6;
 /** The main building's tiers (the sanctuary's hall: today Sanctuary 8's building is its model). */
 export type Grado = 1 | 2 | 3;
 
@@ -40,13 +40,18 @@ export interface NivelGuerrero {
   /** Who they are in the sanctuary (Berón's list). */
   readonly quienes: string;
   /**
-   * Their power, in times «the most powerful normal animal that exists or ever existed» (Berón 2026-12-26 01:37: «los
-   * niveles de ejército van por el poder»). Lore, not the match's numbers: 0 = a normal human. Sexdecillion in the
-   * Spanish (long) scale: 10^96 (in the short scale it would be 10^51).
+   * Their power, in times «the most powerful normal animal that exists or ever existed», as a power of ten (Berón
+   * 2026-12-26 01:37: «los niveles de ejército van por el poder»). Lore, not the match's numbers; none: a normal human.
+   * Level 5 is a sexdecillion, in the Spanish (long) scale 10^96 (in the short one it would be 10^51); level 6 is that
+   * to the eighth (Berón 2026-12-27: «nivel6 sería eso elevado a la 8va potencia»), 10^768: more than a number holds,
+   * which is why the exponent is what is kept.
    */
-  readonly poder: number;
-  /** The building that trains them (EDIFICIOS id); at level 1, the one of each one's trade (`PROFESIONES`.edificio). */
-  readonly edificio: string;
+  readonly poder10?: number;
+  /**
+   * The building that trains them (EDIFICIOS id); at level 1, the one of each one's trade (`PROFESIONES`.edificio).
+   * None at level 6: nobody is recruited there, the hero grows into it.
+   */
+  readonly edificio?: string;
   /** The research their building must have done first (data/investigaciones.ts id). */
   readonly investigacion?: string;
   /** The main building's tier and the conocimiento gathered that they need. */
@@ -61,11 +66,12 @@ export interface NivelGuerrero {
 }
 
 export const NIVELES: readonly NivelGuerrero[] = [
-  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", poder: 0, edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
-  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder: 1, edificio: "convivencia", investigacion: "cuidado-animales", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder: 1e3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
-  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder: 1e6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder: 1e96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
+  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
+  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
+  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
+  { nivel: 6, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -182,6 +188,27 @@ export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
 export const COMBATE = {
   /** Reach of each inclination (m). */
   alcanceM: { cuerpo: 2, invocacion: 14 },
+  /**
+   * How far a blow goes, by level (Berón 2026-12-27: «los gigantes y dragones deberían tener ataque por área de impacto
+   * antes que ataque directo y los wendigo causan daño a todo lo que tengan cerca en un radio… los de nivel4 hacen daño
+   * de área y los de nivel5 pueden hacer daño de área con sus proyectiles o golpes pero también hacen daño pasivo de
+   * radio a sus alrededores y en nivel6 el radio sería igual a la 3ra parte del mapa y causaría daño a lo que tengan más
+   * cerca, sería daño por proximidad»). `impactoM`: the blow lands on every rival within that of where it falls (none:
+   * only on its target). `pasivo`: without striking, it spends every rival round it: within `radioM`, or within that
+   * share of the field across (`mapa`); `fuerzaS` is the share of its own whole energy it spends on each per second, and
+   * with `cae` that fades with the distance down to nothing at the edge («daño por proximidad»). The numbers are ours.
+   */
+  porNivel: {
+    1: {},
+    2: {},
+    3: {},
+    4: { impactoM: 7 },
+    5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.012 } },
+    6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
+  } as Readonly<Record<Nivel, { readonly impactoM?: number; readonly pasivo?: { readonly radioM?: number; readonly mapa?: number; readonly fuerzaS: number; readonly cae?: boolean } }>>,
+  /** The share of an area blow felt by those beside its target, and how often the passive one is felt (s). */
+  salpica: 0.6,
+  pasivoS: 0.5,
 } as const;
 
 /**

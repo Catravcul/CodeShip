@@ -26,12 +26,14 @@ El de la guerra es el mismo que cierra los límites de su escena (`protecciones.
 | | Gigante | Catástrofe |
 |---|---|---|
 | Fuerza de cada golpe, en veces la de su nivel | ×1,6 | ×0,45 a cada uno |
-| Área | 6 m alrededor de a quien golpea | 20 m alrededor de sí misma |
+| Área | 7 m alrededor de a quien golpea (los de al lado, el 60 %: `COMBATE.salpica`) | 20 m alrededor de sí misma, a todos por igual |
 | Paso | ×0,9, por los caminos | ×1,2, por encima de montes y bosques |
 
 - **El cambio de forma** es su hechizo: tarda 1,6 s, en los que ni anda ni golpea, y se recarga en 10 s. No cuesta energía.
-- **Cuál conviene**: con 4 rivales o más a su alcance, la tormenta quita más en total; contra menos, el gigante (`formaMejor`).
-  Así decide el rival de la máquina, que además viaja en tormenta. La persona lo decide con su botón.
+- **Cuál conviene** (`formaMejor`): contra uno, o contra un grupo apiñado, el gigante; contra muchos repartidos (4 o más por
+  cada uno que caería bajo su puño), la tormenta. Así decide el rival de la máquina, solo con quien ve y a quien el gigante
+  llegaría a pie, y además viaja en tormenta. La persona lo decide con su botón.
+- Su golpe pasa por la base común de daño por nivel ([macrocosmos.md](macrocosmos.md) §4.1): `golpe` y `estalla` de `partida.ts`.
 - Nace gigante, del **Comandante del Agua colosal**, como el dragón. Puede haber uno de cada (tope del nivel 4: 2).
 - Si vuelve a gigante encima de un monte o un bosque, baja al sitio pisable más cercano.
 

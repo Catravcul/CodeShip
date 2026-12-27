@@ -1,4 +1,5 @@
-import { CAMBIO, COMPENSA, FORMA, type Forma } from "../data/catastrofe";
+import { CAMBIO, FORMA, type Forma } from "../data/catastrofe";
+import { COMBATE } from "../data/ejercito";
 
 /** The change of shape of the guardian that is a natural catastrophe (docs/design/catastrofe-guardian.md). Pure. */
 export interface Cambiante {
@@ -34,5 +35,7 @@ export function pasaTiempo(u: Cambiante, dt: number): void {
 /** Whether this shape goes over the mountains. */
 export const vuelaForma = (u: Cambiante): boolean => !!u.forma && FORMA[u.forma].vuela;
 
-/** The shape that takes more energy in all, with that many rivals within the storm's reach (none near: the storm, which travels better). */
-export const formaMejor = (rivales: number): Forma => (rivales === 0 || rivales >= COMPENSA ? "catastrofe" : "gigante");
+/** What a blow of each shape takes in all, in blows of its level: the fist with that many under it, the storm with that many within its reach. */
+export const quita = (f: Forma, n: number): number => (n <= 0 ? 0 : FORMA[f].centro === "propio" ? FORMA[f].fuerza * n : FORMA[f].fuerza * (1 + COMBATE.salpica * (n - 1)));
+/** The shape that takes more; when neither would take anything, the storm, which travels better. */
+export const formaMejor = (bajoElPuno: number, enLaTormenta: number): Forma => (quita("gigante", bajoElPuno) > quita("catastrofe", enLaTormenta) ? "gigante" : "catastrofe");

@@ -7,11 +7,11 @@ export type Forma = "gigante" | "catastrofe";
 export const FORMAS: readonly Forma[] = ["gigante", "catastrofe"];
 
 export interface NumerosForma {
-  /** Its blow, in times what someone of its level strikes with; each one it reaches feels all of it. */
+  /** Its blow, in times what someone of its level strikes with. */
   readonly fuerza: number;
   /** How far round where it strikes the blow is felt (m). */
   readonly radioM: number;
-  /** Where that is: whom it strikes (a fist), or itself (the storm is all round it). */
+  /** Where that is: whom it strikes (a fist: those beside feel a share, `COMBATE.salpica`), or itself (the storm: everyone feels the same). */
   readonly centro: "blanco" | "propio";
   /** From how far it strikes (m, from the edge of a building). */
   readonly alcanceM: number;
@@ -22,12 +22,9 @@ export interface NumerosForma {
 }
 
 export const FORMA: Readonly<Record<Forma, NumerosForma>> = {
-  gigante: { fuerza: 1.6, radioM: 6, centro: "blanco", alcanceM: 7, paso: 0.9, vuela: false },
+  gigante: { fuerza: 1.6, radioM: 7, centro: "blanco", alcanceM: 7, paso: 0.9, vuela: false },
   catastrofe: { fuerza: 0.45, radioM: 20, centro: "propio", alcanceM: 12, paso: 1.2, vuela: true },
 };
 
 /** The spell: how long the change takes (it neither walks nor strikes meanwhile) and until the next one (s, from its start). */
 export const CAMBIO = { duraS: 1.6, recargaS: 10 } as const;
-
-/** With this many rivals (people and buildings) within the storm's reach, the storm takes more from them all than the fist does. */
-export const COMPENSA = Math.ceil(FORMA.gigante.fuerza / FORMA.catastrofe.fuerza);

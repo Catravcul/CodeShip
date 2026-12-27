@@ -2,7 +2,6 @@ import { GASTABLES, casaDe, edificio, nivel, type Nivel, type Profesion } from "
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
-import { formaMejor } from "./catastrofe";
 import { PRIMER_SOLAR_PUNTO, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Punto } from "./terreno";
 
@@ -184,12 +183,11 @@ export class Rival {
     return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
-  /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (domain/catastrofe.ts). */
+  /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (`formaQueConviene`). */
   private formas(): void {
     for (const u of this.p.unidades) {
       if (u.bando !== this.b.id || !u.forma || u.descansa > 0) continue;
-      const n = this.p.alAlcanceDeTormenta(u);
-      if ((n || u.orden.tipo !== "quieto") && formaMejor(n) !== u.forma) this.p.cambiarForma(this.b, u.id);
+      if (this.p.formaQueConviene(u) !== u.forma) this.p.cambiarForma(this.b, u.id);
     }
   }
 

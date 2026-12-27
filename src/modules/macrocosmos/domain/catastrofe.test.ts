@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAMBIO, COMPENSA, FORMA } from "../data/catastrofe";
+import { CAMBIO, FORMA } from "../data/catastrofe";
 import { cambiaForma, cambiando, formaMejor, pasaTiempo, puedeCambiar, vuelaForma, type Cambiante } from "./catastrofe";
 
 describe("el guardián catástrofe natural y su cambio de forma", () => {
@@ -27,11 +27,12 @@ describe("el guardián catástrofe natural y su cambio de forma", () => {
     expect(cambiaForma({})).toBe(false);
     expect(vuelaForma({})).toBe(false);
   });
-  it("contra pocos conviene el gigante; contra muchos, y para viajar, la catástrofe", () => {
-    expect(formaMejor(1)).toBe("gigante");
-    expect(formaMejor(COMPENSA - 1)).toBe("gigante");
-    expect(formaMejor(COMPENSA)).toBe("catastrofe");
-    expect(COMPENSA * FORMA.catastrofe.fuerza).toBeGreaterThanOrEqual(FORMA.gigante.fuerza);
-    expect(formaMejor(0)).toBe("catastrofe");
+  it("contra uno, o muchos apiñados, conviene el gigante; contra muchos repartidos, y para viajar, la catástrofe", () => {
+    expect(formaMejor(1, 1)).toBe("gigante");
+    expect(formaMejor(5, 5)).toBe("gigante");
+    expect(formaMejor(1, 5)).toBe("catastrofe");
+    // Near, but where a giant could not get to them.
+    expect(formaMejor(0, 2)).toBe("catastrofe");
+    expect(formaMejor(0, 0)).toBe("catastrofe");
   });
 });

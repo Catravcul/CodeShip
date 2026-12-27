@@ -1,11 +1,11 @@
-import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
-import { FORMA } from "../data/catastrofe";
+import { FORMA, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
-import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
-import { NACE, cambiaForma, cambiando, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
+import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -21,7 +21,8 @@ export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonl
 export interface UnidadGuerra extends Cambiante {
   readonly id: number;
   readonly bando: number;
-  readonly nivel: Nivel;
+  /** It may grow: the hero climbs from 1 to 6. What it strikes with, how far and how much it withstands go by it. */
+  nivel: Nivel;
   readonly profesion: Profesion;
   /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`). */
   readonly jefe?: number;
@@ -96,7 +97,8 @@ export interface BandoGuerra {
 
 /** What just happened, for the view and the notices (emptied by whoever reads them). */
 export type Suceso =
-  | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean }
+  /** `radio`: the blow lands on all within that of where it falls (from level 4 on). */
+  | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean; readonly radio?: number }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
@@ -105,6 +107,14 @@ export type Suceso =
   | { readonly tipo: "desbloquea"; readonly bando: number; readonly marca: number }
   | { readonly tipo: "ataque"; readonly bando: number; readonly x: number; readonly z: number }
   | { readonly tipo: "fuera"; readonly bando: number };
+
+/** A blow: where it falls, how far round it reaches (0: only its target) and what it spends on its target. */
+export interface Golpe {
+  readonly x: number;
+  readonly z: number;
+  readonly radioM: number;
+  readonly fuerza: number;
+}
 
 /** The guardians (level 4) fly: no mountain stops them; the catastrophe, only while it is a storm. */
 export const vuela = (u: { readonly nivel: Nivel } & Cambiante): boolean => (u.forma ? vuelaForma(u) : u.nivel === 4);
@@ -262,7 +272,7 @@ export class Partida {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n], ...(n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
     return SI;
   }
 
@@ -402,15 +412,21 @@ export class Partida {
     return true;
   }
 
-  /** How many rivals (people, and buildings by their edge) its storm would reach from where it is. */
-  alAlcanceDeTormenta(u: UnidadGuerra): number {
+  /**
+   * The shape that would take most energy from the rivals it sees round it. The giant counts whom its fist would fall on: the
+   * nearest it could get to on foot from where it stands (or would come down), and those beside them.
+   */
+  formaQueConviene(u: UnidadGuerra): Forma {
     const r = FORMA.catastrofe.radioM;
-    return this.cerca(u.x, u.z, r, (o) => o.bando !== u.bando).length + this.edificiosEn(u.x, u.z, r, u.bando).length;
-  }
-
-  /** The rivals' buildings whose edge is within `r` of there. */
-  private edificiosEn(x: number, z: number, r: number, bando: number): EdificioGuerra[] {
-    return this.edificios.filter((e) => e.bando !== bando && this.enPie(e) && Math.hypot(e.x - x, e.z - z) - radioDe(e.tipo) <= r);
+    const ve = (o: Punto) => this.niebla.ve(u.bando, o.x, o.z);
+    const todos = [
+      ...this.cerca(u.x, u.z, r, (o) => o.bando !== u.bando && ve(o)).map((o) => ({ x: o.x, z: o.z, r: 0 })),
+      ...this.edificios.filter((e) => e.bando !== u.bando && this.enPie(e) && ve(e)).map((e) => ({ x: e.x, z: e.z, r: radioDe(e.tipo) })),
+    ].filter((o) => Math.hypot(o.x - u.x, o.z - u.z) - o.r <= r);
+    const pie = this.terreno.pisable(u.x, u.z);
+    const lejos = (o: (typeof todos)[number]) => Math.hypot(o.x - pie.x, o.z - pie.z) - o.r;
+    const [t] = todos.filter((o) => this.terreno.recto(pie.x, pie.z, o.x, o.z, true)).sort((a, b) => lejos(a) - lejos(b));
+    return formaMejor(t ? todos.filter((o) => Math.hypot(o.x - t.x, o.z - t.z) - o.r <= FORMA.gigante.radioM).length : 0, todos.length);
   }
 
   /** Thanks someone and lets them go home for good: their place in the population is free for another. */
@@ -561,6 +577,7 @@ export class Partida {
     if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
     if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.max(o.energia, Math.min(this.lleno(o), o.energia + OFICIOS.medico.energiaS * dt));
 
+    this.rodea(u);
     const quien = this.elige(u);
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {
@@ -638,12 +655,44 @@ export class Partida {
     else u.yaw = Math.atan2(x - u.x, z - u.z);
     if (this.tiempo < u.proximo || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
-    let fuerza = modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza;
-    if (this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length) fuerza *= OFICIOS.estratega.fuerza;
+    const g = this.golpe(u, modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza, x, z);
     u.proximo = this.tiempo + PARTIDA.golpeS;
-    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3 });
-    if (t.u) this.siente(t.u, fuerza);
-    else this.gasta(t.e, fuerza * PARTIDA.contraEdificio);
+    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3, ...(g.radioM ? { radio: g.radioM } : {}) });
+    this.estalla(u.bando, g, t);
+  }
+
+  /**
+   * The blow of that unit there: how far round it reaches goes by its level (`impacto`) or its shape (data/catastrofe.ts), and a strategist beside it makes
+   * it harder. The one place that says where a blow falls, how wide and how hard.
+   */
+  private golpe(u: UnidadGuerra, fuerza: number, x: number, z: number): Golpe {
+    const estratega = this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length > 0;
+    const f = u.forma && FORMA[u.forma];
+    return { x, z, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza : 1) * (estratega ? OFICIOS.estratega.fuerza : 1) };
+  }
+
+  /**
+   * A blow lands: whole on its target (`t`, if it has one) and, when it reaches round, a share of it (`salpica`) on every
+   * other rival of that side within its radius, people and buildings (these feel `contraEdificio` of it, as ever).
+   */
+  private estalla(bando: number, g: Golpe, t?: Blanco, salpica: number = COMBATE.salpica): void {
+    if (t?.u) this.siente(t.u, g.fuerza);
+    else if (t?.e) this.gasta(t.e, g.fuerza * PARTIDA.contraEdificio);
+    if (!g.radioM) return;
+    for (const o of this.cerca(g.x, g.z, g.radioM, (o) => o.bando !== bando && o !== t?.u)) this.siente(o, g.fuerza * salpica);
+    for (const e of [...this.edificios]) {
+      if (e.bando === bando || e === t?.e || !this.enPie(e) || !this.porId.has(e.id) || Math.hypot(e.x - g.x, e.z - g.z) - radioDe(e.tipo) > g.radioM) continue;
+      this.gasta(e, g.fuerza * PARTIDA.contraEdificio * salpica);
+    }
+  }
+
+  /** From level 5 on, without striking, it spends the rivals round it (`aura`): felt every `pasivoS`, each at its turn. */
+  private rodea(u: UnidadGuerra): void {
+    const cada = Math.round(COMBATE.pasivoS / PARTIDA.pasoS);
+    if (this.pasos % cada !== u.id % cada) return;
+    const a = aura(u.nivel, this.radio);
+    if (!a) return;
+    for (const o of this.cerca(u.x, u.z, a.radioM, (o) => o.bando !== u.bando)) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS);
   }
 
   /** The catastrophe's blow, in the shape it has: hard and round whom it strikes, or softer on everyone round itself. */
@@ -657,18 +706,15 @@ export class Partida {
     else u.yaw = Math.atan2(x - u.x, z - u.z);
     if (this.tiempo < u.proximo || d > f.alcanceM || !llega) return;
     const bando = this.comoBandoRapido(b);
-    let fuerza = Math.max(ataque(bando, u, "cuerpo").fuerza, ataque(bando, u, "invocacion").fuerza) * f.fuerza;
-    if (this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega").length) fuerza *= OFICIOS.estratega.fuerza;
     u.proximo = this.tiempo + PARTIDA.golpeS;
     // On a building the fist falls on its wall, not on its middle.
     const k = lejos > 0 ? d / lejos : 0;
-    const en = f.centro === "propio" ? { x: u.x, z: u.z } : { x: u.x + (x - u.x) * k, z: u.z + (z - u.z) * k };
-    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo: "cuerpo", de: [u.x, u.z], a: [en.x, en.z], grande: true });
-    // Whom it reaches, before anyone falls: a side that goes takes its people with it.
-    const gente = this.cerca(en.x, en.z, f.radioM, (o) => o.bando !== u.bando);
-    const casas = this.edificiosEn(en.x, en.z, f.radioM, u.bando);
-    for (const o of gente) this.siente(o, fuerza);
-    for (const e of casas) if (this.porId.has(e.id) && this.enPie(e)) this.gasta(e, fuerza * PARTIDA.contraEdificio);
+    const propio = f.centro === "propio";
+    const g = this.golpe(u, Math.max(ataque(bando, u, "cuerpo").fuerza, ataque(bando, u, "invocacion").fuerza), propio ? u.x : u.x + (x - u.x) * k, propio ? u.z : u.z + (z - u.z) * k);
+    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo: "cuerpo", de: [u.x, u.z], a: [g.x, g.z], grande: true, radio: g.radioM });
+    // The fist, whole on whom it strikes and a share on those beside; the storm, the same on everyone.
+    if (propio) this.estalla(u.bando, g, undefined, 1);
+    else this.estalla(u.bando, g, t);
   }
 
   /** `ataque` and `reposo` only ask which buildings stand and what was researched: without counting the people each time. */
@@ -893,4 +939,4 @@ export class Partida {
 
 /** Every building a side may raise, in the catalogue's order, and every level it may recruit. */
 export const OBRAS = EDIFICIOS.filter((e) => e.papel !== "principal").map((e) => e.id);
-export const NIVELES_GUERRA = NIVELES.map((n) => n.nivel);
+export const NIVELES_GUERRA = NIVELES.filter((n) => n.edificio).map((n) => n.nivel);

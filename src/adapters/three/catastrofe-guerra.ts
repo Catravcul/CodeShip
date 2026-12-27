@@ -81,6 +81,7 @@ const VIENTO = {
 const CAPAS = [[2.4, 6.5, 21, 0.62, 0.95], [4.2, 10, 19, 0.44, 0.75], [7, 13.5, 14, 0.3, 0.5]] as const;
 const R = FORMA.catastrofe.radioM;
 const N_LLEVA = 110;
+const REINTENTA_S = 4;
 
 const embudo = (r0: number, r1: number, alto: number): THREE.BufferGeometry =>
   new THREE.LatheGeometry(Array.from({ length: 13 }, (_, i) => new THREE.Vector2(r0 + (r1 - r0) * (i / 12) ** 1.7 + 0.5 * Math.sin(i * 1.3), (i / 12) * alto)), 32);
@@ -125,19 +126,14 @@ export class CatastrofeVista {
   private readonly rayo: THREE.LineSegments | undefined;
   private t = 0;
   private paso = 0;
+  private otraVez = Infinity;
 
   /** `mat`: what the giant wears (the war's own material, with its fog). */
-  constructor(id: string, mat: THREE.Material) {
+  constructor(private readonly id: string, private readonly mat: THREE.Material) {
     const a = ASPECTO[id] ?? ASPECTO["gigante-sabana"]!;
     this.root.add(this.gigante, this.tormenta);
     this.gigante.rotation.order = "YXZ";
-    void piezasGigante(id).then((ps) => {
-      for (const p of PARTES) {
-        const m = new THREE.Mesh(ps[p].geometry, mat);
-        m.position.copy(ps[p].position);
-        this.gigante.add((this.piezas[p] = m));
-      }
-    }, (err: unknown) => console.warn("guerra:", id, err));
+    this.trae();
 
     const viento = (g: THREE.BufferGeometry, gira: number, opaco: number, orden: number, llano = 0): void => {
       const m = new THREE.ShaderMaterial({
@@ -178,12 +174,28 @@ export class CatastrofeVista {
     }
   }
 
+  /** Fetches its giant; if that fails, again in a while (meanwhile it is seen as a small storm). */
+  private trae(): void {
+    this.otraVez = Infinity;
+    piezasGigante(this.id).then((ps) => {
+      for (const p of PARTES) {
+        const m = new THREE.Mesh(ps[p].geometry, this.mat);
+        m.position.copy(ps[p].position);
+        this.gigante.add((this.piezas[p] = m));
+      }
+    }, (err: unknown) => {
+      console.warn("guerra:", this.id, err);
+      this.otraVez = this.t + REINTENTA_S;
+    });
+  }
+
   frame(dt: number, u: EstadoCatastrofe): void {
     this.t += dt;
+    if (this.t > this.otraVez) this.trae();
     this.root.position.set(u.x, 0, u.z);
     // How much of a storm it is now: while it changes, on its way from the other shape.
     const k = suave(entre(1 - u.cambia / CAMBIO.duraS));
-    const es = u.forma === "catastrofe" ? k : 1 - k;
+    const es = Math.max(u.forma === "catastrofe" ? k : 1 - k, this.piezas.cuerpo ? 0 : 0.5);
     this.gigante.visible = es < 0.98;
     this.tormenta.visible = es > 0.02;
     if (this.gigante.visible) this.anda(dt, u, es);

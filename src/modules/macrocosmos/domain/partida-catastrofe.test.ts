@@ -89,11 +89,15 @@ describe("la catástrofe natural en la partida", () => {
       Object.assign(c, { x, z, recarga: 0, cambia: 0 });
       for (const u of otros) u.descansa = 0;
       pon(otros, x, z, lejos);
-      p.avanza(2);
+      // Before they come nearer to strike.
+      p.avanza(0.3);
+      (r as unknown as { proximo: number }).proximo = 0;
       r.piensa();
       return c.forma;
     };
-    expect(vez([3, 5, -5, 8, -8])).toBe("catastrofe");
+    expect(vez([3, -11, 12, -16, 17])).toBe("catastrofe");
     expect(vez([3])).toBe("gigante");
+    // Close together, its fist takes more from them than the storm.
+    expect(vez([3, 4, 5, 6, 7])).toBe("gigante");
   });
 });

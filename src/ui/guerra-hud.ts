@@ -327,7 +327,7 @@ export class GuerraHud {
     if (investiga) html += barra(`Investigando «${esc(investigacion(investiga.id)!.nombre)}»: faltan ${Math.ceil(investiga.falta)} s`, 1 - investiga.falta / investiga.total);
     if (amplia) html += barra(`Ampliando: faltan ${Math.ceil(amplia.falta)} s`, 1 - amplia.falta / amplia.total);
     const cola = b.colas.filter((c) => casaDe(c.nivel, c.profesion) === e.tipo);
-    if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / PARTIDA.reclutaS[cola[0].nivel]);
+    if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1));
     this.pon("marcha", html);
   }
 

@@ -6,9 +6,13 @@ import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, t
  * pero sería ideal que tuvieran sus hábitats recreados… como si fuesen la sabana original o polo original»): each group
  * lives in its habitat of its side's land (terreno.ts `habitats`; who lives where, `habitats` of santuarios-guerra.ts),
  * strolls there, and some walk now and then to another habitat and back (the herds to the pool), through woods and over
- * roads: no wall of ours holds them. They take no side and heed nobody: the match is the same with or without them.
+ * roads: no wall of ours holds them. They take no side and heed nobody, unless someone challenges one to a friendly duel (duelos-fauna.ts).
  */
 export interface Animal {
+  /** Below zero: apart from the people's and the buildings' of the match (partida.ts), who can be sent to it. */
+  readonly id: number;
+  /** The young are left in peace. */
+  readonly cria: boolean;
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
@@ -19,6 +23,20 @@ export interface Animal {
   z: number;
   yaw: number;
   andando: boolean;
+  /** Its friendly duel, if someone challenged it (duelos-fauna.ts): meanwhile, and while it rests from it, it does not stroll. */
+  duelo?: DueloAnimal;
+}
+export interface DueloAnimal {
+  energia: number;
+  /** Whom it answers, and everyone who has challenged it since it was last whole. */
+  reta: number | undefined;
+  readonly rivales: Set<number>;
+  /** Seconds since it last felt a spell, until it is whole again after giving up (0: not resting), and when its next blow is. */
+  calma: number;
+  descansa: number;
+  proximo: number;
+  /** Where it was challenged: it does not go far from there. */
+  readonly desde: Punto;
 }
 export interface Manada {
   readonly especie: string;
@@ -73,7 +91,8 @@ export class FaunaCampo {
           const en = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.5, 0], [-0.5, 0], [0, 0.5], [0, 0]]
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
-          this.animales.push({ especie: f.especie, manada: m, largoM: f.largoM * (j >= f.n - (f.crias ?? 0) ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          const cria = j >= f.n - (f.crias ?? 0);
+          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: f.largoM * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
       });
     });
@@ -107,7 +126,7 @@ export class FaunaCampo {
   }
 
   /** Where one of a group can stand: those of the water, in it; the others, on open ground and in the woods. */
-  private pisa(m: Manada, x: number, z: number): boolean {
+  pisa(m: Manada, x: number, z: number): boolean {
     const tipo = this.t.tipo(x, z);
     return m.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE;
   }
@@ -154,8 +173,10 @@ export class FaunaCampo {
   }
 
   avanza(dt: number): void {
-    for (const m of this.manadas) this.lleva(m, dt);
-    for (const a of this.animales) this.anda(a, dt);
+    // A group waits for whoever of it is in a duel or resting from one.
+    const esperan = new Set(this.animales.filter((a) => a.duelo).map((a) => a.manada));
+    for (const m of this.manadas) if (!esperan.has(m)) this.lleva(m, dt);
+    for (const a of this.animales) if (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined)) this.anda(a, dt);
   }
 
   private lleva(m: Manada, dt: number): void {

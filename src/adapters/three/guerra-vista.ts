@@ -2,9 +2,12 @@ import * as THREE from "three";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
-import { FaunaCampo } from "@modules/macrocosmos/domain/fauna-campo";
+import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
+import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
@@ -37,7 +40,7 @@ const VUELO_S = 0.32;
 const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
 
-interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; t: number }
+interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
 interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
 
 const _m = new THREE.Matrix4();
@@ -75,7 +78,6 @@ class Tanda {
 export class GuerraVista {
   readonly escena = new THREE.Scene();
   readonly campo: CampoGuerra;
-  readonly fauna: FaunaCampo;
   private readonly niebla: NieblaVista;
   private readonly manadas = new Map<string, Tanda>();
   private readonly comandantes: Tanda;
@@ -90,6 +92,8 @@ export class GuerraVista {
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
+  /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
+  private readonly catastrofes = new Map<number, CatastrofeVista>();
   private readonly discos: Tanda;
   private readonly elegidos: Tanda;
   private readonly barras: Tanda;
@@ -121,8 +125,7 @@ export class GuerraVista {
     this.escena.add(this.campo.root);
     this.escena.background = this.campo.fondo;
     this.escena.fog = new THREE.Fog(this.campo.fondo, 330, 760);
-    this.fauna = new FaunaCampo(p.terreno, santuarios);
-    for (const a of this.fauna.animales) if (!this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
+    for (const a of p.fauna.animales) if (!this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
     this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
     const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
@@ -167,6 +170,7 @@ export class GuerraVista {
       this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
         pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
+      pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
       grande(`4|${s}`, sg.guardian.modelo, { ancho: 26 }, false);
       sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: 9 }, true));
     }
@@ -205,7 +209,7 @@ export class GuerraVista {
       const [x, z] = s.tipo === "hechizo" ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
       if (!this.veo(x, z) && !(s.tipo === "hechizo" && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
-        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
+        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), t: 0 });
       } else if (s.tipo === "absorbido") {
         const b = this.p.bandos[s.bando]!;
         const geo = this.geo.get(`${b.santuario}|${s.edificio}`);
@@ -308,9 +312,14 @@ export class GuerraVista {
       s.material.dispose();
       this.emblemas.delete(id);
     }
-    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id));
+    for (const c of this.catastrofes.values()) c.root.visible = false;
+    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
+    for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
+      c.dispose();
+      this.catastrofes.delete(id);
+    }
     for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
-    this.animales(dt);
+    this.animales(elegidas.size > 0);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -323,15 +332,19 @@ export class GuerraVista {
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios, this.comandantes]) t.acaba();
   }
 
-  /** The animals, wherever one looks: each group in its habitat or on its way to another, heeding nobody. */
-  private animales(dt: number): void {
-    if (dt > 0) this.fauna.avanza(Math.min(dt, 0.1));
-    this.fauna.animales.forEach((a, i) => {
+  /** The animals, wherever one looks: each group in its habitat or on its way to another; one that gave up a duel, lying down. */
+  private animales(conGente: boolean): void {
+    this.p.fauna.animales.forEach((a, i) => {
       if (!this.veo(a.x, a.z)) return;
       const ritmo = this.t * 8 + i * 1.7;
       // Those of the water, up to their backs in it.
       const y = a.manada.donde === "agua" ? HONDO - 0.44 * a.largoM : 0;
-      this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), a.largoM * 2);
+      const tumbado = !!a.duelo?.descansa;
+      const k = a.largoM * 2;
+      this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), k, tumbado ? k * 0.55 : k, k);
+      // In a duel, what is left of its energy; with people chosen, a ring under whom they may challenge.
+      if (a.duelo && !tumbado) this.barra(a.x, y + 2.2 + a.largoM * 1.6, a.z, 1.6 + a.largoM * 0.5, this.p.duelos.energia(a) / energiaAnimal(a.largoM));
+      if (conGente && this.p.duelos.puede(a)) this.discos.pon(a.x, 0.13, a.z, 0, 1 + a.largoM * 0.9, 1, 1 + a.largoM * 0.9, _c.set(0xffe9a8));
     });
   }
 
@@ -341,16 +354,30 @@ export class GuerraVista {
     this.barras.pon(x - (ancho * (1 - k)) / 2, y, z + 0.12, 0, ancho * k, 0.8, 1, _c.set(color ?? (k > 0.6 ? 0x6ee06a : k > 0.3 ? 0xffc23a : 0xff5a46)));
   }
 
-  private alguien(u: UnidadGuerra, elegida: boolean): void {
+  /** The guardian that changes shape: a giant that walks, or its storm. */
+  private catastrofe(u: UnidadGuerra, santuario: string, dt: number): void {
+    let c = this.catastrofes.get(u.id);
+    if (!c) {
+      this.catastrofes.set(u.id, (c = new CatastrofeVista(santuarioGuerra(santuario)!.catastrofe.modelo, this.mat)));
+      this.escena.add(c.root);
+    }
+    c.root.visible = true;
+    c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
+  }
+
+  private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
-    const r = [0, 1.1, 1.7, 3.4, 6, 3.6][u.nivel]!;
+    const r = [0, 1.1, 1.7, 3.4, 6, 3.6, 3.6][u.nivel]!;
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
     const lanza = u.proximo - this.p.tiempo > 0.75;
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
-    if (u.nivel === 1) {
+    if (u.forma) {
+      this.catastrofe(u, s, dt);
+      alto = 24;
+    } else if (u.nivel === 1) {
       const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
       const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
@@ -363,7 +390,7 @@ export class GuerraVista {
       const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
-      alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11][u.nivel]!;
+      alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
     }
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
@@ -376,7 +403,8 @@ export class GuerraVista {
       if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
       if (h.cuerpo || k > 0.7) {
         const e = h.cuerpo ? k : (k - 0.7) / 0.3;
-        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.r * (1 + e * 2.2), 1, undefined, h.color);
+        // An area blow opens out to all it reaches.
+        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.area ? h.area * (0.25 + 0.75 * e) : h.r * (1 + e * 2.2), 1, undefined, h.color);
       }
     }
     this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
@@ -410,7 +438,14 @@ export class GuerraVista {
     }
   }
 
+  /** The animal it sees under a point of the ground, if any. */
+  animalBajo(x: number, z: number): Animal | undefined {
+    const d = (a: Animal) => Math.hypot(a.x - x, a.z - z) - a.largoM;
+    return this.p.fauna.animales.filter((a) => d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => d(a) - d(b))[0];
+  }
+
   dispose(): void {
+    for (const c of this.catastrofes.values()) c.dispose();
     this.niebla.dispose();
   }
 
@@ -419,7 +454,7 @@ export class GuerraVista {
     let mejor: UnidadGuerra | undefined;
     let dm = 9;
     for (const u of this.p.unidades) {
-      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3][u.nivel]! : 99;
+      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3, 3][u.nivel]! : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
     return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);

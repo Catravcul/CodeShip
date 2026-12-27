@@ -121,7 +121,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     tropa() {
       mando.construir(undefined);
       // Whoever is on the way to train goes on.
-      const us = suyas().filter((u) => u.profesion !== "constructor" && u.orden.tipo !== "formarse" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      const us = suyas().filter((u) => u.profesion !== "constructor" && u.orden.tipo !== "formarse" && !u.heroe?.cola.length && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
       if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
     },
@@ -137,7 +137,15 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!dentro) hud.aviso(`${mando.heroe!.nombre} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
     formar(id, que) {
-      if (partida.formar(mio, id, que).ok) hud.aviso(`${mando.heroe!.nombre} va a formarse: ${actividad(que)!.nombre}`);
+      if (!partida.formar(mio, id, que).ok) return;
+      const espera = partida.heroeDe(mio)!.heroe!.cola.length;
+      hud.aviso(espera ? `En cola: ${actividad(que)!.nombre}` : `${mando.heroe!.nombre} va a formarse: ${actividad(que)!.nombre}`);
+    },
+    sacarHeroe() {
+      const u = partida.heroeDe(mio);
+      if (!u) return;
+      partida.dejaFormarse(mio);
+      mando.alHeroe();
     },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),

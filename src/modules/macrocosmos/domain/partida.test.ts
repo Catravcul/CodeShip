@@ -446,7 +446,7 @@ describe("una partida de la guerra amistosa", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("el rival de %s llama a sus seis insignias, no siempre empezando por la primera (Berón 2026-12-27: «solo se generaba pangolín»)", (santuario) => {
     const bandos = [santuario === "sabana" ? "polo-dragon" : "sabana", santuario];
     const p = new Partida({ bandos: bandos.map((x) => ({ nombre: x, santuario: x, ia: true })), conJefes: conJefes(bandos) });
-    const r = new Rival(p, p.bandos[1]!);
+    const r = new Rival(p, p.bandos[1]!, 3);
     const casa = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
     const entera = casa.solidez;
     const salen: number[] = [];
@@ -457,6 +457,7 @@ describe("una partida de la guerra amistosa", () => {
       r.piensa();
       for (const s of p.sucesos.splice(0)) if (s.tipo === "llega" && s.nivel === 3 && s.bando === 1) salen.push(s.jefe!);
     }
+    expect(salen[0]).toBe(4);
     expect(new Set(salen).size).toBe(6);
   }, 60_000);
   it("de las que menos hay, la primera desde donde se le diga", () => {

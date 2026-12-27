@@ -5,7 +5,7 @@ import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuar
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { formandose, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
+import { formandose, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { enCampo, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
@@ -184,6 +184,7 @@ export class GuerraHud {
     const fila = el.querySelector(".gu-oficios");
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
+    if (p === "heroe") this.partes.delete("haciendo");
     if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "vida-heroe"]) this.partes.delete(k);
   }
 
@@ -195,7 +196,7 @@ export class GuerraHud {
     const gente = p.gente(b);
     this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
     const heroe = this.m.heroe && p.heroeDe(b);
-    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe));
+    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe)), this.pon("haciendo", haciendo(heroe));
     // What was chosen may have gone.
     if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();

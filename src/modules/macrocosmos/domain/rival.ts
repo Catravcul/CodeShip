@@ -25,6 +25,8 @@ export class Rival {
   private readonly puntos: readonly number[];
   private vuelta = 0;
   /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
+  /** Its hero went out with a wave: it stays with it until it gives up and rests. */
+  private conLaOla = false;
   private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
 
   constructor(
@@ -95,10 +97,9 @@ export class Rival {
   private heroe(): void {
     const { p, b } = this;
     const u = p.heroeDe(b);
-    if (!u?.heroe || !enCampo(u) || u.orden.tipo !== "quieto" || u.rival !== undefined || this.marcha) return;
+    if (u && u.descansa > 0) this.conLaOla = false;
+    if (!u?.heroe || this.conLaOla || !enCampo(u) || u.orden.tipo !== "quieto" || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
-    // Out with a wave, it stays with it.
-    if (u.nivel >= RIVAL.heroe.sale && Math.hypot(b.x - u.x, b.z - u.z) > PARTIDA.casaM * 2) return;
     const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
     if (clase) return void p.formar(b, clase.e.id, clase.a.id);
     if (p.tiempo < RIVAL.caza.desdeS || u.energia < p.lleno(u) * 0.8) return;
@@ -255,6 +256,7 @@ export class Rival {
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
+    if (tropa.some((u) => u.heroe)) this.conLaOla = true;
     this.ultima = p.tiempo;
     const en = p.terreno.puntos[this.puntos[0]!]!;
     // Those already out there go on; the others gather first.

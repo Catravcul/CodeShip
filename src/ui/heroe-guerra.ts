@@ -21,13 +21,15 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
   return h && { id, nombre: h.nombre, cara: `${import.meta.env.BASE_URL}portada/cara-${id}.webp` };
 };
 
-/** The hero's button: their face, their level and how far the next one is; what they are at, when they are not on the field. */
+/** What the hero is at when not on the field: the seconds left inside a building, or resting. */
+export const haciendo = (u: UnidadGuerra): string => (u.heroe!.dentro ? `${Math.ceil(u.heroe!.dentro.falta)} s` : u.descansa > 0 ? "💤" : "");
+
+/** The hero's button: their face, their level and how far the next one is; what they are at goes apart (`haciendo`), so the button is not replaced each second. */
 export function htmlHeroe(o: OpcionHeroe, u: UnidadGuerra): string {
   const h = u.heroe!;
   const sig = siguienteNivel(h.experiencia);
-  const que = h.dentro ? `${Math.ceil(h.dentro.falta)} s` : u.descansa > 0 ? "💤" : "";
   const dice = `${o.nombre}, nivel ${u.nivel}${sig ? `, ${Math.ceil(sig.falta)} de experiencia para el siguiente` : ""}`;
-  return `<button data-a="heroe" aria-label="${esc(dice)}" style="--k:${(sig?.k ?? 1).toFixed(2)}">${o.cara ? `<img src="${esc(o.cara)}" alt="" />` : `<span>${esc(o.nombre.slice(0, 1))}</span>`}<b>${u.nivel}</b>${que ? `<small>${que}</small>` : ""}</button>`;
+  return `<button data-a="heroe" aria-label="${esc(dice)}" style="--k:${(sig?.k ?? 1).toFixed(2)}">${o.cara ? `<img src="${esc(o.cara)}" alt="" />` : `<span>${esc(o.nombre.slice(0, 1))}</span>`}<b>${u.nivel}</b><small data-p="haciendo"></small></button>`;
 }
 
 /** What the hero has lived and lacks, in a line. */

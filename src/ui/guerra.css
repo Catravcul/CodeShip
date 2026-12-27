@@ -25,6 +25,7 @@
 .gu-heroe button { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 5px; background: conic-gradient(var(--oro) calc(var(--k) * 360deg), #ffffff2b 0); border: 0; border-radius: 50%; }
 .gu-heroe :is(img, span) { width: 58px; height: 58px; display: grid; place-items: center; object-fit: cover; object-position: 50% 20%; background: #17242b; border-radius: 50%; font-size: 26px; }
 .gu-heroe b { position: absolute; left: -4px; bottom: -2px; min-width: 24px; height: 24px; line-height: 24px; color: #192016; background: var(--oro); border-radius: 12px; font-size: 14px; }
+.gu-heroe small:empty { display: none; }
 .gu-heroe small { position: absolute; right: -6px; top: -4px; padding: 2px 6px; background: var(--panel); border: 1px solid var(--oro); border-radius: 10px; font-size: 11px; font-variant-numeric: tabular-nums; }
 
 .gu-avisos { position: absolute; left: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 132px); }

@@ -20,8 +20,12 @@ export interface JefeFinal {
   /** The animals whose spirits go with it: the ids of public/modelos/espiritus/<id>.glb. */
   readonly espiritus: Readonly<Record<FormaJefe, readonly string[]>>;
   /** Their light: the lines and the inside. */
-  /** Who wears each form (personFigure's names), where both are people on the game's skeleton. */
-  readonly figuras?: Readonly<Record<FormaJefe, string>>;
+  /**
+   * Who wears each form (personFigure's names), where it is a person on the game's skeleton. Without `liberada`, its
+   * freed form is a beast with its own bones (adapters/three/wendigo.ts); with neither, the scene itself draws it (the
+   * Wendigo on his round, src/polo.ts).
+   */
+  readonly figuras?: { readonly humana: string; readonly liberada?: string };
   readonly poses?: Readonly<Record<FormaJefe, PoseJefe>>;
   readonly luz: { readonly borde: number; readonly dentro: number };
   readonly fuente: string;
@@ -56,14 +60,15 @@ export const JEFES: readonly JefeFinal[] = [
     nombre: "La Wendigo",
     escenario: "polo-dragon",
     sexo: "mujer",
-    // (her sheet's own figure is not legible: read off its silhouettes against the man's; freed, 3,20 m with her antlers)
-    alto: { humana: 1.8, liberada: 2.75 },
+    // (Berón 2026-12-27: «sus tamaños son similares en las dos formas»: his, in both)
+    alto: { humana: 1.92, liberada: 3.5 },
     espiritus: { humana: ["lobo", "oso-polar", "reno", "cuervo"], liberada: ["lobo", "oso-polar", "reno", "cuervo"] },
     luz: { borde: 0x9fd0ff, dentro: 0x2f6fd8 },
-    figuras: { humana: "Wendigo mujer", liberada: "Wendigo mujer libre" },
-    // (her sheet: planted with the feet apart in both; freed, the clawed hands well away from the body)
+    // (freed she is a beast of bone like his: «dale también una forma liberada parecida al hombre», Berón 2026-12-27)
+    figuras: { humana: "Wendigo mujer" },
+    // (her sheet: planted with the feet apart)
     poses: { humana: "firme", liberada: "imponente" },
-    fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo; las alturas, estimadas)",
+    fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo); las alturas, las de él (Berón 2026-12-27)",
   },
   // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)
   { ...JEFE_SABANA, id: "sabana-mujer", nombre: "Sabana, la jefa final", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" }, poses: { humana: "serena", liberada: "imponente" } },

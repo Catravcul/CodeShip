@@ -1,0 +1,155 @@
+"""
+THE WENDIGO WOMAN, FREED, as a beast of bone like the man's (Berón 2026-12-27: «a la mujer dale también una forma
+liberada parecida al hombre, sus tamaños son similares en las dos formas»). His pieces (wendigo_liberado.py), on the same
+bones of the game's `Wendigo` (src/adapters/three/wendigo.ts, `ELLA`), with what her sheet «Wendigo Guardian Character
+Sheet» (not in the repo) gives her freed form: she stands upright, slimmer of waist and limbs, her bone the dark iron of
+her sheet over dark skin, antlers like a dead tree that reach out wider than her shoulders before they turn up, long
+black hair down her back and by her face, a skirt of torn black strips with small bones hung from her belt, and no tail.
+
+    python3 tools/blender/wendigo_liberada.py salida.glb          # the pieces, for the game (pip install bpy scipy scikit-image)
+    python3 tools/blender/wendigo_liberada.py salida.blend        # the same, standing as in the game, to look at it
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/wendigo-liberada.glb
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy  # noqa: F401  (first: outside Blender, mathutils comes with it)
+import numpy as np
+
+import esculpir as E
+import wendigo_liberado as W
+from lamina_wendigo import garra, llevar, talla
+
+SX = W.SX
+tau = W.tau
+
+# Her tones (measured on her sheet): old iron, pale only at its edges.
+W.HUESO = (0x08070a, 0x25262d, 0x70727e)
+W.CRANEO = (0x060608, 0x2b2c34, 0x8f929c)
+W.VIEJO = (0x050506, 0x1c1d22, 0x565862)
+W.ESCAMA = (0x040405, 0x17181c, 0x55575f)
+W.GARRA = (0x050506, 0x26262c, 0x74767f)
+W.ASTA, W.ASTA_CARAS = (0x050506, 0x1f2026, 0x62646f), 9000
+W.TENDON = (0x0b090c, 0x2a2328, 0x51464d)                               # what shows between her bones is her dark skin, not black sinew
+
+# How she stands (the game's `ELLA`): nearly upright, the arms hanging away from her sides.
+W.ENCORVA, W.COLA = .30, None
+W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.25, .12, (.0, .38), -.35
+W.CADERA = .20
+CABEZA_CAE = W.ENCORVA + W.CUELLO + W.CABEZA                            # how far her head leans forward, standing
+
+
+def astas(r):
+    """Her left antler, like a dead tree: a beam far out to the side that dips and turns up, long tines that fork along
+    it, a second lesser antler up from the crown, a brow tine, one behind, and thorns under the beam (her sheet's antlers
+    span half her height)."""
+    def rama(v, g, hijos, largo, sube=1.0):
+        v = np.asarray(v, float)
+        P = [E.barrido(v, g)]
+        C, _ = E.curva(v, 40)
+        for u in hijos:
+            o = C[int(u * 39)]
+            l = largo * r.uniform(.7, 1.2) * (1 - .35 * u)
+            d = np.array((r.uniform(-.55, .60), r.uniform(-.45, .40), sube))
+            d /= np.linalg.norm(d)
+            t = np.array((r.uniform(-.5, .5), r.uniform(-.4, .4), 0)) * l
+            a, b = o + d * l * .5 - t * .25, o + d * l + t
+            g0 = np.interp(u, (0, 1), (g[0], g[-2])) * .72
+            P.append(E.barrido([o, a, b], [g0, g0 * .7, .004]))
+            if l > .28 and r.random() < .6:                              # a fork, half way up
+                e = d + (r.uniform(-.6, .6), r.uniform(-.5, .5), 0)
+                e *= l * .38 / np.linalg.norm(e)
+                P.append(E.barrido([a, a + e * .55 + (0, 0, .03), a + e + (0, 0, .11)], [g0 * .62, g0 * .45, .004]))
+        return P
+    viga = [(.085, .03, .10), (.30, .06, .13), (.56, .08, .20), (.82, .08, .33), (1.02, .06, .50), (1.12, .04, .70)]
+    P = rama(viga, [.050, .046, .040, .033, .024, .005], (.12, .23, .34, .45, .56, .67, .78, .89), .50)
+    P += rama([(.07, .05, .12), (.16, .03, .32), (.28, .05, .52), (.33, .08, .74)], [.034, .030, .022, .004], (.35, .60, .82), .28)
+    P += rama([(.085, .0, .10), (.17, -.16, .11), (.23, -.28, .20), (.24, -.32, .36)], [.030, .026, .018, .004], (.6,), .15)       # the brow tine
+    P += rama([(.20, .06, .11), (.34, .20, .08), (.48, .28, .12), (.58, .30, .25)], [.028, .024, .017, .004], (.5, .8), .20)        # one behind
+    C, _ = E.curva(viga, 40)
+    for u in (.10, .20, .30, .42, .55):                                  # thorns under the beam
+        o = C[int(u * 39)]
+        P.append(E.barrido([o, o + (r.uniform(-.05, .07), r.uniform(-.07, .05), -r.uniform(.08, .17))], [.019, .003]))
+    return E.une(.02, *P)
+
+
+W.astas = astas
+
+
+def cabeza(r):
+    """His deer's skull under her antlers, and her hair: long black strips from the crown and the nape, down her back and
+    by her face."""
+    P, B = W.cabeza(r)
+    abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
+    nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
+    P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
+    P += W.tiras(r, [(s * .165, .04, .0) for s in SX], abajo + .05 * atras, 10, (.75, 1.25), .055)
+    return P, B
+
+
+def pelvis(r):
+    """Her hip bones, a belt of chain with small bones hung from it, and her skirt: long torn strips at her sides and
+    behind, to her shins; in front only a narrow fall between her thighs, which show."""
+    ala = E.espejo(E.une(.03, E.barrido([(.04, .10, .06), (.17, .06, .10), (.27, -.04, .03), (.20, -.13, -.07)], [.07, .09, .075, .03], [.022, .024, .022, .016], (1, 0, 0)),
+                         E.barrido([(.20, -.13, -.07), (.08, -.16, -.13), (.0, -.15, -.16)], [.03, .026, .03], [.016, .016, .02], (0, -1, 0))))
+    sacro = E.barrido([(0, .14, .10), (0, .17, -.02), (0, .15, -.14)], [.075, .06, .02], [.03, .03, .014], (0, 1, 0))
+    P = [talla(E.rugosa(E.une(.02, ala, sacro), .004, 28, 9, (1, 0, 0)), .009, 3600, W.HUESO, (1, 0, 0), 24, 9, .35, .05),
+         talla(E.elipsoide((0, .0, -.02), (.23, .14, .15)), .016, 600, W.TENDON, radio=.06)]
+    t = np.linspace(-math.pi, math.pi, 17)
+    cinto = np.c_[.285 * np.sin(t), -.185 * np.cos(t), .02 - .05 * np.cos(t) ** 2]
+    P.append(E.cadena(cinto, .042, .0058, W.HUESO))
+    g = talla(garra(1, .14), .03, 180, W.HUESO, radio=.1)
+    for k, a in enumerate(np.linspace(-2.6, 2.6, 13)):                    # what hangs from the belt: short chains, each with a blade of bone
+        o = np.array((.285 * math.sin(a), -.185 * math.cos(a), .02 - .05 * math.cos(a) ** 2))
+        l = .16 + .10 * ((k * 7) % 5) / 4
+        P.append(E.cadena([o, o + (0, 0, -l)], .030, .0042, W.HUESO))
+        P.append(llevar(g, o + (0, 0, -l), None, .16 + .05 * (k % 3)))
+    lados = [(.27 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.r_[np.linspace(1.25, tau / 2, 9), np.linspace(-tau / 2, -1.25, 9)]]
+    P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
+    P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
+    return P, []
+
+
+def muslo(r):
+    """Her thigh: bare dark skin, as her sheet shows it between the strips of her skirt, with lines of light; only a blade
+    at her hip, one down its side and one over the knee."""
+    piel = E.barrido([(0, .03, .04), (0, .05, -.34), (0, .03, -.76)], [.165, .180, .115], [.15, .162, .105], (0, 1, 0))
+    placas = E.une(.006, W.punta((.14, .02, .06), (.25, .0, -.28), .12, .02, .04, (1, 0, .3)), W.punta((.12, -.02, -.20), (.20, -.03, -.60), .08, .018, .03, (1, 0, .3)),
+                   W.punta((0, -.12, -.50), (0, -.19, -.80), .085, .02, .03, (0, -1, .2), .35))
+    P = [talla(E.rugosa(piel, .012, 10, 5, (0, 0, 1)), .013, 1400, W.TENDON, (0, 0, 1), 16, 5, .3, .06), talla(E.rugosa(placas, .004, 26, 19), .0085, 1500, W.HUESO, (0, 0, 1), 24, 19, .45, .05)]
+    return P, W.venas([(-.10, -.11, -.10), (-.11, -.12, -.36), (-.07, -.08, -.66)], 3, r, .005, .014) + W.venas([(.07, -.15, -.08), (.04, -.165, -.40), (.05, -.12, -.70)], 2, r, .005, .014)
+
+
+def antebrazo(r):
+    """His forearm, and the torn black strips that trail from hers, down past her claws (her sheet)."""
+    P, B = W.antebrazo(r)
+    P += W.tiras(r, [(.05, .04, -.16), (.04, .05, -.40), (.03, .04, -.64), (-.02, .05, -.30)], (0, .22, -1), 10, (.55, 1.1), .06)
+    return P, B
+
+
+def fino(kx, ky=None, cintura=None):
+    """What slims a piece round its bone (its own z): by kx across and ky front to back; `cintura` (z0, z1, k): narrower
+    still below z0, easing to nothing at z1 (the trunk's waist)."""
+    ky = kx if ky is None else ky
+
+    def f(v):
+        v = v.copy()
+        k = np.ones(len(v))
+        if cintura:
+            z0, z1, c = cintura
+            u = np.clip((v[:, 2] - z0) / (z1 - z0), 0, 1)
+            k = c + (1 - c) * u * u * (3 - 2 * u)
+        v[:, 0] *= kx * k
+        v[:, 1] *= ky * k
+        return v
+    return f
+
+
+W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
+                mano=fino(.90, 1.0), cabeza=fino(1.0, 1.0))
+W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo}
+
+if __name__ == "__main__":
+    W.hacer(sys.argv[1:])

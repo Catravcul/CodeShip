@@ -717,6 +717,8 @@ está en el repo.
 
 ### La Wendigo, forma humana, desde su lámina (2026-12-26, en curso)
 
+Mide 1,92 m, como él (Berón 2026-12-27: «sus tamaños son similares en las dos formas»; antes 1,80 m, estimado).
+
 Berón: «en cada santuario tendremos 2 jefes-finales, un hombre y una mujer» y «te comparto lamina de wendigo mujer»; de
 su lámina se hacen la forma humana y la liberada («la forma humana-desatada fue un error, no se hace»), con bucles sin
 tope. La lámina no está en el repo.
@@ -757,35 +759,26 @@ tope. La lámina no está en el repo.
 - **Pendiente de las vueltas:** proporciones de la lámina (piernas más largas, cabeza menor: el esqueleto del juego manda),
   las piernas a la vista entre las tiras de la falda por detrás, manos y garras al detalle.
 
-### La Wendigo, forma liberada, desde su lámina (2026-12-26, en curso)
+### La Wendigo, forma liberada: una bestia de hueso como la de él (2026-12-27, en curso)
 
-    python3 tools/blender/lamina_wendigo_ella.py <human_base_meshes_bundle.blend> salida.glb libre
-    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/wendigomujerlibre.glb
+    python3 tools/blender/wendigo_liberada.py salida.glb          # las piezas, para el juego
+    python3 tools/blender/wendigo_liberada.py salida.blend        # de pie como en el juego, para mirarla
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/wendigo-liberada.glb
 
-- **Lleva:** el mismo cuerpo, la piel vuelta sombra; por cara, un cráneo de ciervo con hocico largo, dientes, cresta, una
-  hoja de hueso sobre la frente, las cuencas oscuras (su lámina no les pone luz) y la quijada abierta; astas como un
-  árbol seco: una viga a cada lado que baja y sube, puntas que se tuercen y se bifurcan, un asta menor desde la coronilla
-  y espinas bajo la viga; el hueso, hierro viejo (oscuro, claro solo en los filos; el cráneo, lo más claro);
-  un collar de espinas tras el cráneo; hombreras erizadas de colmillos sobre plumas; costillas de hueso de la espalda al
-  esternón con luz entre ellas, y las puntas del espinazo; flecos de piel y plumas que cuelgan del brazo como el borde de
-  un ala; manos mucho mayores con garras largas y oscuras, abiertas; la falda más larga, abierta hacia los lados, con púas de
-  hueso colgando delante; una placa de hueso en la rodilla; pieles y puntas en los muslos, una punta en la
-  rodilla, garras en los pies; vetas de luz azul por brazos y piernas.
-- **Cómo está hecho:** `libre()` reusa las piezas de la forma humana (melena, collar, corpiño, brazales, cinturón, polainas)
-  y añade `mascara`, `corona_libre`, `costillas`, `hombreras_libre`, `brazos_libre` y `piernas_libre`. La luz es otra malla
-  (`Luz`: cintas y cuentas con luz propia), como las brasas de los de la Sabana. Sin cara ni ojos: van bajo el cráneo.
-- **Peso:** 218.000 triángulos y 5,9 MB.
-- **En el juego:** persona `Wendigo mujer libre` del catálogo; 2,75 m a la coronilla (3,20 m con las astas), estimados
-  sobre las siluetas de la lámina. En el Polo sale al pedírselo ([jefes-finales.md](jefes-finales.md)).
-- **Vuelta 4:** las hombreras son placas puntiagudas, una sobre otra, hacia arriba y hacia fuera, con pocas espinas
-  finas entre ellas; púas largas bajan alrededor del cuello, detrás de la quijada; el cráneo saca puntas hacia atrás
-  desde el pómulo y la ceja, y una hacia abajo en cada mejilla.
-- **Vuelta 5:** el cráneo tiene el hocico más ancho y las cuencas grandes, rasgadas y mirando al frente (antes, dos
-  puntos a los lados); las espinillas llevan harapos y espinas (`piernas_libre`), como los antebrazos.
-- **Vuelta 6:** las astas salen lejos hacia los lados antes de subir (abren más del doble que sus hombros, como en la
-  lámina; antes subían casi rectas), el cráneo es más oscuro y lleva grietas (`grietas` en `mascara`) y la piel es más
-  oscura.
-- **Vuelta 7:** la falda se abre sobre los muslos (tiras cortas por delante, menos púas) y baja hasta las espinillas
-  de los costados hacia atrás (`cadera` con `mas`), como en la lámina.
-- **Pendiente de las vueltas:** más hueso claro en torso y brazos, la melena menos lisa por delante, los brazos tan
-  largos como los dibuja la lámina (el esqueleto del juego manda).
+- **Por qué cambió** (Berón 2026-12-27: «a la mujer dale también una forma liberada parecida al hombre, sus tamaños son
+  similares en las dos formas»): hasta entonces era una persona sobre el esqueleto del juego (2,75 m; siete vueltas, en
+  git: `lamina_wendigo_ella.py … libre`, modelo `wendigomujerlibre`), que no daba los brazos ni las garras de su lámina.
+  Ahora es la misma bestia de él, con sus huesos (`Wendigo` con `CUERPO_ELLA` en `adapters/three/wendigo.ts`), 3,50 m con las astas.
+- **Lleva** (de su lámina): erguida, con las garras lejos del cuerpo y los pies separados; cintura y miembros más finos;
+  el hueso, hierro viejo; astas como un árbol seco, que abren la mitad de su altura antes de subir; melena negra por la
+  espalda y dos mechones junto al cráneo; muslos de piel oscura con vetas de luz; cinto de cadena con huesecillos; falda de
+  tiras negras a los lados y por detrás, abierta delante; tiras que cuelgan de los antebrazos; sin cola.
+- **Cómo está hecho:** `wendigo_liberada.py` toma las piezas de `wendigo_liberado.py` y cambia lo suyo: tonos, `astas`,
+  `cabeza` (el pelo), `pelvis`, `muslo`, `antebrazo`, y `AJUSTE` (`fino`: estrecha cada pieza alrededor de su hueso, y la
+  cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`) es la misma de `CUERPO_ELLA`; al armarla
+  de pie el script dice su alto (`ALTO`), que es `altoEsculpido`.
+- **Peso:** 99.000 triángulos y 2,1 MB (la persona de antes, 218.000 y 5,9 MB).
+- **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
+  la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
+- **Pendiente de las vueltas:** cráneo más estrecho con la hoja alta de su lámina; corpiño de hueso en vez de costillas
+  abiertas; piernas más largas y rectas; astas de puntas más finas.

@@ -38,6 +38,16 @@ export interface OpcionesJefes {
   libre(x: number, z: number): boolean;
   suelo(x: number, z: number): number;
   say(t: string, s?: number): void;
+  /** The freed form of one that is no person but a beast with its own bones (no `figuras.liberada`), standing in its place. */
+  bestia?(j: JefeFinal): BestiaJefe | undefined;
+}
+
+/** A freed form with its own bones: done (`listo`) once its sculpted body is on them, if it came (`vestido`). */
+export interface BestiaJefe {
+  readonly root: THREE.Object3D;
+  readonly listo: Promise<void>;
+  readonly vestido: boolean;
+  frame(dt: number): void;
 }
 
 interface Jefe {
@@ -47,6 +57,7 @@ interface Jefe {
   vista?: JefeFinalVista;
   humana?: CubeFigure;
   liberada?: CubeFigure;
+  bestia?: BestiaJefe;
   lista?: boolean;
   cerca: boolean;
   /** Seconds left of the freed form she asked to see. */
@@ -114,7 +125,18 @@ export class JefesEscena {
     const vista = new JefeFinalVista(j, {
       humana: h.g,
       liberada: async () => {
-        const l = figura(j.figuras!.liberada, j.alto.liberada);
+        const quien = j.figuras!.liberada;
+        if (!quien) {
+          // A beast on its own bones (the Wendigo woman's): the scene that has her makes it.
+          const b = this.o.bestia?.(j);
+          if (!b) throw new Error(`${j.id}: sin su forma liberada`);
+          await b.listo;
+          if (!b.vestido) throw new Error(`${j.id}: sin su forma liberada`);
+          b.frame(0);
+          q.bestia = b;
+          return b.root;
+        }
+        const l = figura(quien, j.alto.liberada);
         await l.f.modeloListo;
         // Without its model there is no freed form to show: he or she stays human.
         if (!l.f.conModelo) throw new Error(`${j.id}: sin su forma liberada`);
@@ -153,6 +175,7 @@ export class JefesEscena {
       v.root.rotation.y += falta * Math.min(1, 2.5 * dt);
       respirar(q.humana!, q.j.poses?.humana ?? "stand", this.t, dt);
       if (q.liberada) respirar(q.liberada, q.j.poses?.liberada ?? "imponente", this.t * 0.7, dt);
+      if (q.bestia && v.mezcla > 0) q.bestia.frame(dt);
       if (q.lista && d < PREPARA_M) v.pedir();
       // (what she asked for counts from when it can be seen)
       if (v.liberable) q.pedida = Math.max(0, q.pedida - dt);

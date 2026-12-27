@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **La Wendigo liberada, vuelta 4 de la bestia**: pies grandes y planos con tres dedos y su garra hacia delante, garras de las manos más largas y esquirlas de hueso entre las tiras de la falda.
 - **La Wendigo liberada, vuelta 3 de la bestia**: piernas más largas y rectas, astas que salen a nivel y suben en curva, huesecillos en los mechones junto al cráneo y hombros erizados de púas.
 - **La Wendigo liberada, vuelta 2 de la bestia**: cráneo más estrecho con una hoja alta sobre la frente y las cuencas oscuras, corpiño de hueso sobre el pecho y astas de puntas más finas.
 - **La Wendigo liberada es ahora una bestia de hueso como la de él** (Berón): erguida, 3,50 m con las astas, con sus astas de árbol seco, su melena, su falda de tiras y sin cola; y en forma humana mide lo que él, 1,92 m. La persona liberada de antes (2,75 m) se retira ([catalogo-personajes.md](docs/design/catalogo-personajes.md)).

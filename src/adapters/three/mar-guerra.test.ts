@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { terrenoDe } from "@modules/macrocosmos/domain/partida";
+import { TALLA_UNIDAD, insignia } from "./guerra-modelos";
 import { orilla, suaviza, tallaBurbuja } from "./mar-guerra";
 
 describe("el agua de una guerra, dibujada", () => {
@@ -24,6 +25,18 @@ describe("el agua de una guerra, dibujada", () => {
       const b = tallaBurbuja(ancho, alto);
       expect(b.r * Math.sqrt(1 - (b.y / b.ry) ** 2), "su base").toBeGreaterThan(ancho);
       expect(b.y + b.ry, "su tejado").toBeGreaterThan(alto * 1.1);
+    }
+  });
+});
+
+describe("las insignias del fondo", () => {
+  it("los corales, más altos que anchos, no pasan de la talla de una insignia", () => {
+    for (const especie of ["bathypathes", "keratoisis", "tiburon-duende"]) {
+      const g = insignia(especie);
+      g.computeBoundingBox();
+      const { min, max } = g.boundingBox!;
+      expect(max.y - min.y, especie).toBeLessThanOrEqual(TALLA_UNIDAD.insigniaAlto + 0.01);
+      expect(Math.max(max.x - min.x, max.z - min.z), especie).toBeLessThanOrEqual(TALLA_UNIDAD.insigniaAncho + 0.01);
     }
   });
 });

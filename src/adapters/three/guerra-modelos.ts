@@ -8,6 +8,8 @@ import { bakeFigure } from "./figura-lejana";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
+import { edificio } from "@modules/macrocosmos/data/ejercito";
+import { MEDIDAS, medidaDe } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { comandanteSolar } from "./solar-guerra";
 
@@ -182,11 +184,6 @@ const DENTRO: Readonly<Record<string, () => THREE.BufferGeometry[]>> = {
   campos: () => [...[0, 1, 2].map((i) => pieza(tubo(4.4 - i * 1.2, 4.4 - i * 1.2, 0.7, 14), i % 2 ? 0xe2c044 : 0x4fae6f, [0, 4.6 + i * 1.9, 0])), pieza(tubo(0.5, 0.8, 5, 7), 0xd9a08c, [0, 6.6, 0])],
 };
 const enBurbujas = (tipo: string): THREE.BufferGeometry[] => [...camaras(tipo).flatMap(coral), ...(DENTRO[tipo]?.() ?? [])];
-/** The glass of a building made here in bubbles, in the same place and size as `edificioHecho`; none for the others. */
-export function cristalHecho(tipo: string, santuario: string): THREE.BufferGeometry | undefined {
-  if (santuario !== "fondo") return undefined;
-  return une(camaras(tipo).map(([x, z, y, r]) => pieza(bola(r, 3), 0xbff2ff, [x, y, z])));
-}
 /** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
 const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
   reino: {
@@ -195,13 +192,50 @@ const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THR
   },
 };
 
-/** A building made here: its plinth and its own signs. */
-export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
+/** What a low building made here stands on, to be as tall as the others: a great trunk with its roots, its boughs and leaves under the deck at `y`. */
+const alzado = (t: Tonos, y: number): THREE.BufferGeometry[] => [
+  pieza(tubo(2.6, 4, y, 9), t.tronco, [0, y / 2, 0]),
+  ...ronda(6, 4.4, (a, x, z) => [pieza(new THREE.ConeGeometry(1.1, 5, 5), t.tronco, [x, 0.5, z], [Math.PI / 2 - 0.25, a, 0])]),
+  ...ronda(6, 5, (a, x, z) => [
+    pieza(tubo(0.7, 0.9, Math.min(7, y), 5), t.tronco, [x, y - Math.min(7, y) * 0.42, z], [Math.cos(a) * 0.75, 0, -Math.sin(a) * 0.75]),
+    pieza(bola(2.1), t.copa2, [x * 1.6, y - 0.9, z * 1.6], [a, a, 0], [1, 0.55, 1]),
+  ]),
+];
+
+/** A building made here: its plinth and its own signs, raised until it is `alto` (its width is about 19.2). */
+export function edificioHecho(tipo: string, santuario: string, alto = 0): THREE.BufferGeometry {
   if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
-  if (santuario === "fondo") return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...enBurbujas(tipo)]);
-  const senas = PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
-  return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
+  const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
+  const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
+  g.computeBoundingBox();
+  const falta = alto - g.boundingBox!.max.y;
+  if (falta < alto * MEDIDAS.margen) return g;
+  g.deleteAttribute("normal");
+  return une([g.translate(0, falta, 0), ...alzado(t, falta)]);
+}
+const ANCHO_HECHO = 19.2;
+
+/** How big a building of this sanctuary is drawn (m). A floating one counts from the ground: its cloud is part of its height. */
+export function tallaEdificio(tipo: string, santuario: string): { readonly ancho: number; readonly alto: number } {
+  const m = medidaDe(edificio(tipo)!.papel);
+  return { ancho: m.anchoM, alto: m.altoM - (santuarioGuerra(santuario)?.flotaM ?? 0) };
+}
+/** The one made here, at its size. */
+export function edificioPuesto(tipo: string, santuario: string): THREE.BufferGeometry {
+  const t = tallaEdificio(tipo, santuario);
+  return encaja(edificioHecho(tipo, santuario, (t.alto * ANCHO_HECHO) / t.ancho), t);
+}
+
+/** The glass of the one made here in bubbles (the trench's floor), in its place and at its size; none for the others. */
+export function cristalPuesto(tipo: string, santuario: string): THREE.BufferGeometry | undefined {
+  if (santuario !== "fondo") return undefined;
+  const t = tallaEdificio(tipo, santuario);
+  const [bajo, molde] = [0, (t.alto * ANCHO_HECHO) / t.ancho].map((alto) => edificioHecho(tipo, santuario, alto)) as [THREE.BufferGeometry, THREE.BufferGeometry];
+  for (const g of [bajo, molde]) g.computeBoundingBox();
+  // Raised with its chambers.
+  const sube = molde.boundingBox!.max.y - bajo.boundingBox!.max.y;
+  return encaja(une(camaras(tipo).map(([x, z, y, r]) => pieza(bola(r, 3), 0xbff2ff, [x, y + sube, z]))), t, true, molde);
 }
 
 /** What a floating building stands on: a bank of cloud 1 of radius, flat on top at y 0 and 1 deep. */
@@ -238,16 +272,15 @@ function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> 
   return c;
 }
 
-/** Centres a geometry on its ground and fits it: `ancho` its larger side seen from above, `alto` at most (or its height, alone). */
+/** Centres a geometry on its ground and fits it, in its own proportions: `ancho` its larger side seen from above and `alto` its height, at most (or one alone). */
 export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; readonly alto?: number }, suelo = true, molde = g0): THREE.BufferGeometry {
   const g = g0.clone();
   molde.computeBoundingBox();
   const b = molde.boundingBox!;
   const t = b.getSize(new THREE.Vector3());
-  const k = a.ancho ? a.ancho / Math.max(t.x, t.z) : a.alto! / t.y;
-  const ky = a.ancho && a.alto ? Math.min(k, a.alto / t.y) : k;
+  const k = Math.min(a.ancho ? a.ancho / Math.max(t.x, t.z) : Infinity, a.alto ? a.alto / t.y : Infinity);
   g.translate(-(b.min.x + b.max.x) / 2, suelo ? -b.min.y : -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2);
-  g.scale(k, ky, k);
+  g.scale(k, k, k);
   return g;
 }
 
@@ -257,7 +290,7 @@ export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; r
  * deben crear más grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las
  * unidades por su tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos»).
  */
-export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, guardianAncho: 26, jefe: 11.5, jefeHumano: 6.9 } as const;
+export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, insigniaAlto: 8.2, guardianAncho: 26, jefe: 11.5, jefeHumano: 6.9 } as const;
 
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
@@ -340,12 +373,19 @@ export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): 
   return une([cuerpo, ...aviosMaestro(id, oficio, esfera, g.boundingBox!.max.x, H)]);
 }
 
+/** How wide an insignia of this box is drawn: those taller than wide (the corals), only as wide as keeps them under their height. */
+export function anchoInsignia(b: THREE.Box3): number {
+  const t = b.getSize(new THREE.Vector3());
+  return Math.min(TALLA_UNIDAD.insigniaAncho, (TALLA_UNIDAD.insigniaAlto * Math.max(t.x, t.z)) / t.y);
+}
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
   // (With the bees' see-through wings, solid here.)
   const { root } = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
-  return encaja(bakeFigure(root, root, true)!, { ancho: TALLA_UNIDAD.insigniaAncho });
+  const g = bakeFigure(root, root, true)!;
+  g.computeBoundingBox();
+  return encaja(g, { ancho: anchoInsignia(g.boundingBox!) });
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */

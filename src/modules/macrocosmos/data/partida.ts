@@ -67,8 +67,18 @@ export const OFICIOS = {
 } as const;
 
 /** The footprint's radius of a building on the field (m), and the plots around the main one: rings of [how many, how far]. */
-export const RADIO: Readonly<Record<Papel, number>> = { principal: 17, recurso: 9, tropa: 9.5, avance: 9.5, apoyo: 9, defensa: 12 };
-export const ANILLOS = [[6, 34], [11, 58]] as const;
+export const RADIO: Readonly<Record<Papel, number>> = { principal: 14, recurso: 9.5, tropa: 9.5, avance: 9.5, apoyo: 9.5, defensa: 14 };
+export const ANILLOS = [[6, 34], [11, 60]] as const;
+
+/**
+ * How big every sanctuary's buildings are drawn (m), whatever its plates' (Berón 2026-12-27: «lo ideal es que no exista
+ * tanta diferencia notoria entre edificios ni el área que ocupan»): as tall as `altoM` while they fit in `anchoM` seen
+ * from above, always in their own proportions. `mayor`: the main building and the colossal commander. A model too low for
+ * its width is raised on its trunks (tools/blender/rts_edificios.py `ELEVA`); `margen`: how far from `altoM` one may
+ * be, and `delgado`, how narrow for its `anchoM` (guerra-medidas.test.ts measures them all).
+ */
+export const MEDIDAS = { comun: { anchoM: 19, altoM: 20 }, mayor: { anchoM: 28, altoM: 26 }, margen: 0.1, delgado: 0.7 } as const;
+export const medidaDe = (p: Papel): { readonly anchoM: number; readonly altoM: number } => (p === "principal" || p === "defensa" ? MEDIDAS.mayor : MEDIDAS.comun);
 
 /** The buildings one may have more than one of. */
 export const REPETIBLES: ReadonlySet<string> = new Set(["residencias", "campos", "invernadero", "taller", "depuradora"]);

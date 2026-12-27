@@ -137,6 +137,11 @@ describe("la barrera natural entre el agua y el aire (Berón 2026-12-27)", () =>
       expect(t.distancia(b.x, b.z, a)).toBe(seco.distancia(b.x, b.z, a));
     }
   });
+  it("los animales no la cruzan, tampoco tras quien los reta", () => {
+    const t = terrenoDe(["fondo", "sabana"]);
+    const fauna = new FaunaCampo(t, ["fondo", "sabana"]);
+    for (const m of fauna.manadas) for (const b of t.bases) expect(fauna.pisa(m, b.x, b.z), m.especie).toBe(m.donde !== "agua" && b === t.bases[m.casa.lado]);
+  });
   it("entre dos del mismo medio no hay barrera", () => {
     const todo = new Terreno(3, new Set(), new Set([0, 1, 2]));
     expect(todo.barrera).toBe(false);

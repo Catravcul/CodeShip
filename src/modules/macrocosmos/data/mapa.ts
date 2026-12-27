@@ -30,9 +30,9 @@ export const MAPA = {
 /** The key places: BIO-001's small water commander (canon: its extensions carry water), and the plots round it. */
 export const COMANDANTE = {
   nombre: "Comandante del agua",
-  /** Bigger than any building (the main one: 17 m of radius, 30 m tall). */
-  radioM: 20,
-  altoM: 48,
+  /** Bigger than any building (`MEDIDAS`: the main one, 14 m of radius and 26 tall), but not by much: it leaves its plots clear. */
+  radioM: 15,
+  altoM: 40,
   solares: 6,
   solaresM: 37,
   /** Its open ground. */

@@ -51,9 +51,19 @@ def curva(ps, n):
     return np.array(out)
 
 
+def cuelgue(f):
+    """What hangs keeps its length when what it hangs from is raised (`eleva`)."""
+    def g(self, *a, **k):
+        i = len(self.v)
+        f(self, *a, **k)
+        self.colgados.append((i, len(self.v)))
+    return g
+
+
 class Malla:
     def __init__(self, semilla=1):
         self.v, self.f, self.c, self.s = [], [], [], []
+        self.colgados = []
         self.n = 0
         self.az = random.Random(semilla)
 
@@ -194,6 +204,7 @@ class Malla:
             k = 0 if i == 0 else 0.62
             self.roseta(V(p[0] + math.sin(a) * r * k, p[1] + r * (0.55 if i == 0 else 0.2), p[2] + math.cos(a) * r * k), V(math.sin(a) * k, 0.9, math.cos(a) * k), r * 0.72, tonos, 5)
 
+    @cuelgue
     def cuelga(self, p, largo, c, c2=None, ancho=0.7):
         """A hanging vine or flower spray: leaves crossed two by two."""
         n = max(2, round(largo / 1.5))
@@ -335,6 +346,7 @@ class Malla:
         if punta:
             self.torno(x, z, [(punta * 0.22, y + alto * 0.94, canto), (punta * 0.3, y + alto + punta * 0.25, canto), (punta * 0.09, y + alto + punta * 0.42, canto), (0.01, y + alto + punta, canto)], canto, 6)
 
+    @cuelgue
     def pendon(self, p, ancho, largo, fondo, borde, signo, giro=0.0):
         """A hanging banner with its border and its leaf, facing `giro`."""
         d = V(math.sin(giro), 0, math.cos(giro))
@@ -423,6 +435,16 @@ class Malla:
         self.tubo([(x, ym, z), (x + ancho * 0.06, ym + (y1 - ym) * 0.55, z), (x, y1, z)], [r * 0.9, r * 0.5, r * 0.1], c, 5, 3, 0.0, c2)
 
     # ── Out ───────────────────────────────────────────────────────────────────────────────────────────────────────
+    def eleva(self, y0, y1, sube, estira=1.0):
+        """Raises what stands over `y1` by `sube` metres, lengthening only what is between `y0` and `y1` (its trunks), and then
+        stretches the whole by `estira`. The war's buildings share one height (macrocosmos/data/partida.ts `MEDIDAS`)."""
+        alza = lambda y: np.clip((y - y0) / (y1 - y0), 0, 1) * sube
+        de = [None] * len(self.v)
+        for i, j in self.colgados:
+            de[i:j] = [max(v[:, 1].max() for v in self.v[i:j])] * (j - i)
+        for v, y in zip(self.v, de):
+            v[:, 1] = (v[:, 1] + alza(v[:, 1] if y is None else y)) * estira
+
     def junta(self):
         return np.concatenate(self.v), np.concatenate(self.f), np.concatenate(self.c), np.concatenate(self.s)
 

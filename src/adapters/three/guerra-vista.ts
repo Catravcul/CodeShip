@@ -19,7 +19,7 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, aparte, cristalHecho, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, materialVidrio, nubeSuelo } from "./guerra-modelos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, materialVidrio, nubeSuelo, tallaEdificio } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -30,19 +30,8 @@ export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
   constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b, adepto: 0x4fb7ff,
   estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0x9a6b3f, piloto: 0x3f7fd0, simbiosis: 0x3fc7d6,
 };
-/** How wide and how tall a building's model stands, in times its footprint's radius; the colossal Commander's crown spreads far over its neighbours. */
-const TALLA_EDIFICIO = { ancho: 2.05, alto: 1.75 } as const;
-const TALLA: Readonly<Record<string, { readonly ancho: number; readonly alto: number }>> = { comandante: { ancho: 3.6, alto: 4.6 } };
-/**
- * The towers of the Polo, by their light model: taller than wide, they keep the proportions of their plates (the others
- * lose what passes of `TALLA_EDIFICIO.alto`); narrower for it, to hide little of the field behind them.
- */
-const TORRE = { ancho: 1.7, alto: 2.6 } as const;
-const TALLA_MODELO: Readonly<Record<string, { readonly ancho: number; readonly alto: number }>> = { "polo-rts-ciencias": TORRE, "polo-rts-cultivo": TORRE, "polo-rts-convivencia": TORRE, "polo-rts-residencias": TORRE, "polo-rts-maestro": { ancho: 1.5, alto: 2.3 } };
-const tallaDe = (santuario: string, tipo: string): { readonly ancho: number; readonly alto: number } =>
-  TALLA[tipo] ?? TALLA_MODELO[santuarioGuerra(santuario)?.modelos[tipo] ?? ""] ?? TALLA_EDIFICIO;
 /** How much bigger a building is drawn for each step it has grown. */
-const CRECE = 0.12;
+const CRECE = 0.08;
 
 export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
   principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
@@ -267,7 +256,7 @@ export class GuerraVista {
     }
     if (COMANDANTE.modelo) {
       const id = COMANDANTE.modelo;
-      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { ancho: COMANDANTE.radioM * 2, alto: COMANDANTE.altoM })), (err: unknown) => console.warn("guerra:", id, err));
+      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { ancho: COMANDANTE.radioM * 2 })), (err: unknown) => console.warn("guerra:", id, err));
     }
     // The models that exist, meanwhile, one made here; each side's people of more power.
     const pedidos: Promise<unknown>[] = [];
@@ -275,16 +264,12 @@ export class GuerraVista {
       const sg = santuarioGuerra(s)!;
       for (const e of EDIFICIOS) {
         const k = `${s}|${e.id}`;
-        const r = radioDe(e.id);
         const id = sg.modelos[e.id];
-        const t = tallaDe(s, e.id);
         // (the Solar Commander is made here for good; the rest, until their model arrives)
-        const propio = e.id === "comandante" && !!sg.comandante;
-        this.geo.set(k, encaja(edificioHecho(e.id, s), propio ? { ancho: r * t.ancho, alto: r * t.alto } : { ancho: r * (TALLA[e.id] ? TALLA[e.id]!.ancho * 0.7 : 1.96) }));
-        // (its glass, if it is made here in bubbles: its coral reaches as far, so both fit alike)
-        const cristal = id ? undefined : cristalHecho(e.id, s);
-        if (cristal) this.vidrios.set(k, this.nueva(new Tanda(encaja(cristal, { ancho: r * 1.96 }, true, edificioHecho(e.id, s)), this.matVidrio, 48)));
-        if (id) pedidos.push(this.viste(k, id, { ancho: r * t.ancho, alto: r * t.alto }).catch((err: unknown) => console.warn("guerra:", id, err)));
+        this.geo.set(k, edificioPuesto(e.id, s));
+        const cristal = id ? undefined : cristalPuesto(e.id, s);
+        if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, 48)));
+        if (id) pedidos.push(this.viste(k, id, tallaEdificio(e.id, s)).catch((err: unknown) => console.warn("guerra:", id, err)));
       }
       const esfera = hechizo(`esfera-${sg.esfera}`)!.color;
       for (const m of sg.maestros) {
@@ -372,6 +357,13 @@ export class GuerraVista {
     return e;
   }
 
+  /** How tall a building stands as it is drawn now (m). */
+  private altoDe(k: string): number {
+    const g = this.geo.get(k)!;
+    if (!g.boundingBox) g.computeBoundingBox();
+    return g.boundingBox!.max.y;
+  }
+
   private cambia(k: string, g: THREE.BufferGeometry): void {
     this.geo.get(k)?.dispose();
     this.geo.set(k, g);
@@ -430,10 +422,9 @@ export class GuerraVista {
   }
   /** How far a building's shape reaches from its middle, and how tall it is. */
   private cajaDe(k: string): { readonly ancho: number; readonly alto: number } {
-    const g = this.geo.get(k)!;
-    if (!g.boundingBox) g.computeBoundingBox();
-    const { min, max } = g.boundingBox!;
-    return { ancho: Math.max(-min.x, max.x, -min.z, max.z), alto: max.y };
+    const alto = this.altoDe(k);
+    const { min, max } = this.geo.get(k)!.boundingBox!;
+    return { ancho: Math.max(-min.x, max.x, -min.z, max.z), alto };
   }
   private altoEn(x: number, z: number): number {
     return this.erguidos.get(`${x}|${z}`)?.y ?? 0;
@@ -523,7 +514,7 @@ export class GuerraVista {
       const y = flota && flota + 0.35 * Math.sin(this.t * 0.9 + e.id);
       const en = this.burbujas && p.burbuja(e);
       if (flota && !en) {
-        this.nubes.pon(e.x, y + 0.3, e.z, e.id, r * 1.08, flota * 0.6, r * 1.08);
+        this.nubes.pon(e.x, y + 0.05, e.z, e.id, r * 1.08, flota * 0.6, r * 1.08);
         this.sombrasNube.pon(e.x, 0.14, e.z, 0, r * 0.98);
       }
       if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, y, e.z, yaw, 1);
@@ -548,11 +539,10 @@ export class GuerraVista {
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       // With its side's Solar Commander standing, one of its minis goes round it, giving it energy.
       if (!e.recuerdo && rondados.has(e.id)) {
-        const grande = e.tipo === "comandante";
-        this.minis.ronda(this.t, e.id, e.x, e.z, r * (grande ? 2.1 : 1.25) + 3, y + r * (grande ? 2 : 1.1) * crece);
+        this.minis.ronda(this.t, e.id, e.x, e.z, r * 1.25 + 3, y + this.altoDe(k) * 0.55 * crece);
       }
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
-      const alto = r * tallaDe(b.santuario, e.tipo).alto * crece * Math.max(0.4, sube) + 5 + y;
+      const alto = this.altoDe(k) * crece * Math.max(0.4, sube) + (e.tipo === "principal" ? 7 : 5) + y;
       let s = this.emblemas.get(e.id);
       if (s && s.userData.paso !== (e.paso ?? 1)) {
         s.removeFromParent();
@@ -833,10 +823,10 @@ export class GuerraVista {
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
     // (what stands up, or floats, is seen further from the camera than the ground it takes up: anywhere on it is it; but the
-    // colossal's bell is so high and wide that one would never reach the ground behind)
+    // colossal is so wide that its whole height would take the taps meant for the plots behind)
     const lejos = (e: Recuerdo) => {
       const { crece, sube } = this.erguidos.get(`${e.x}|${e.z}`) ?? { crece: 1, sube: 1 };
-      const alto = TALLA[e.tipo] ? 0 : radioDe(e.tipo) * tallaDe(this.p.bandos[e.bando]!.santuario, e.tipo).alto * crece * sube * 0.85;
+      const alto = this.altoDe(`${this.p.bandos[e.bando]!.santuario}|${e.tipo}`) * crece * sube * (e.tipo === "comandante" ? 0.4 : 0.85);
       const dz = Math.max(e.z - (this.flota(e) + alto) * CAMARA_FUGA, Math.min(e.z, z));
       return Math.hypot(e.x - x, dz - z);
     };

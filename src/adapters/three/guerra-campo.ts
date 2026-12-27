@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
-import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { esDeAgua, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
 import type { NieblaVista } from "./guerra-niebla";
 
@@ -27,6 +27,8 @@ const BIOMAS: Readonly<Record<string, Bioma>> = {
   "polo-dragon": { suelo: [0xc9d8e2, 0xafcbdb, 0x9db6a4], claro: 0xa3bccb, bosque: 0x8db9cf, monte: [0x57616e, 0x77869a, 0xf6fbff], muro: 0xdfeaf2 },
   // The Hunza–Nagar gorge under the kingdom of clouds: dust and artemisia, walls of ochre, rust and grey, snow on top.
   reino: { suelo: [0xbfa884, 0xa28d6b, 0x9a9a68], claro: 0xb99c76, bosque: 0x6f7a4c, monte: [0x86624a, 0xa87c58, 0xf1f4f7], muro: 0x74809f, estratos: [0x8a5f45, 0xb98a5e, 0x9a6b4e, 0xc9a273, 0x8d7f74, 0xb9aa98] },
+  // The trench's floor: pale brown ooze and dark lava under the water's blue (guerra-niebla.ts tints it), reefs of coral rock.
+  fondo: { suelo: [0x9c9a86, 0x827f74, 0x6f8584], claro: 0xb3ad96, bosque: 0x5a6f70, monte: [0x3c4450, 0x566470, 0xb98a86], muro: 0x14405a },
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
 
@@ -49,6 +51,10 @@ const aguja = (r: number, alto: number, x: number, z: number, giro: number, c: n
 /** A conifer: its trunk and three skirts of needles. */
 const pino = (c1: number, c2: number) =>
   junta([tronco(0.22, 0.42, 3, 0x5a4030), ...[0, 1, 2].map((i) => pintada(new THREE.ConeGeometry(2.1 - i * 0.5, 3.4, 6, 1, true).rotateY(i).translate(0, 3 + i * 1.8, 0), i % 2 ? c2 : c1))]);
+
+/** A fan of coral, flat to the current: its foot and its branches. */
+const abanico = (c1: number, c2: number) =>
+  junta([tronco(0.18, 0.4, 1.6, c2), ...[-0.9, -0.45, 0, 0.45, 0.9].map((a, i) => pintada(new THREE.ConeGeometry(0.34, 4.6 - Math.abs(a) * 1.4, 4, 1, true).translate(0, 2.4, 0).rotateZ(a).translate(0, 1, 0), i % 2 ? c1 : c2))]);
 
 /**
  * How each habitat looks (`id` of santuarios-guerra.ts `habitats`), as in its sanctuary's own scene: its ground, the
@@ -74,6 +80,12 @@ const PAISAJES: Readonly<Record<string, Paisaje>> = {
   pinar: { suelo: 0x8a8354 },
   farallon: { suelo: 0xa89478, orilla: 0x8a7a68 },
   canchal: { suelo: 0x96908a, pelado: true },
+  // The trench's floor (santuario2.md, fondo-hadal.ts): the open hatch and its light, the field of xenophyophores, the fall of carrion, the vents, the pillow lava.
+  compuerta: { suelo: 0xa9a88f, orilla: 0x8f9aa0, agua: 0x7fe6f2, pelado: true },
+  xenofioforos: { suelo: 0xb5ab8c },
+  carrona: { suelo: 0x8f8878 },
+  chimeneas: { suelo: 0x6b5c50, orilla: 0xc07a3c },
+  volcan: { suelo: 0x3f434a, pelado: true },
 };
 
 /**
@@ -126,6 +138,31 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "playa", por: 0.3, min: 0.5, max: 1.2, forma: () => pintada(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.6, 1), 0x6f6a60) },
     { en: LIBRE, habitat: "playa", por: 0.02, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.3, 4.5, 0xb9ab96).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },
   ],
+  fondo: [
+    // Its woods: bamboo and black coral (Keratoisis, Bathypathes), sea fans and glass sponges on their stalks (Hyalonema).
+    { en: BOSQUE, por: 0.26, min: 0.9, max: 1.7, forma: () => abanico(0xe88a8a, 0xb8546a) },
+    { en: BOSQUE, por: 0.16, min: 0.9, max: 1.6, forma: () => abanico(0xe9c27a, 0xa8743c) },
+    { en: BOSQUE, por: 0.12, min: 0.9, max: 1.6, forma: () => junta([tronco(0.14, 0.2, 4.4, 0xdfe9ea), pintada(new THREE.CylinderGeometry(1.5, 0.6, 2.6, 7, 1, true).translate(0, 5.4, 0), 0xf0f6f2), mata(0.9, 1, 0.6, 0.4, 0.5, 0x7a6f8a)]) },
+    { en: MONTANA, por: 0.07, min: 0.8, max: 1.8, forma: () => abanico(0xd8748a, 0x8a4a6a) },
+    { en: MONTANA, por: 0.05, min: 1, max: 2.4, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 1, 1), 0x4a5560) },
+    // On the open ooze: sea lilies (Bathycrinus), sea pens (Umbellula) and nodules.
+    { en: LIBRE, por: 0.03, min: 0.8, max: 1.4, forma: () => junta([tronco(0.07, 0.1, 2.2, 0xe6dcc0), ...[0, 1, 2, 3, 4].map((i) => pintada(new THREE.ConeGeometry(0.12, 1.3, 3, 1, true).translate(0, 0.65, 0).rotateZ(0.7).rotateY(i * 1.257).translate(0, 2.1, 0), 0xf0d9a0))]) },
+    { en: LIBRE, por: 0.02, min: 0.8, max: 1.3, forma: () => junta([tronco(0.06, 0.12, 3, 0xcfd6e6), mata(0.55, 3.1, 0, 0, 0.8, 0xb46ad0)]) },
+    { en: LIBRE, por: 0.05, min: 0.4, max: 1, forma: () => pintada(new THREE.IcosahedronGeometry(0.6, 0).scale(1.2, 0.7, 1), 0x3a3a3e) },
+    // The hatch's rim of lamps.
+    { en: LIBRE, habitat: "compuerta", cerca: 3, por: 0.4, min: 0.8, max: 1.1, forma: () => junta([tronco(0.3, 0.45, 1.4, 0x8a97a0), mata(0.45, 1.6, 0, 0, 1, 0xfff2b0)]) },
+    // Xenophyophores: giant single cells, crumpled fans of their own mud.
+    { en: LIBRE, habitat: "xenofioforos", por: 0.4, min: 0.7, max: 1.5, forma: () => junta([0, 1, 2].map((i) => mata(0.8, 0.5, Math.sin(i * 2.1) * 0.6, Math.cos(i * 2.1) * 0.6, 0.9, i ? 0xd2c49a : 0xe2d6b0))) },
+    // What is left of a whale: ribs and vertebrae.
+    { en: LIBRE, habitat: "carrona", por: 0.013, min: 1, max: 1.7, forma: () => junta([pintada(new THREE.CylinderGeometry(0.3, 0.12, 9, 5).rotateX(Math.PI / 2).translate(0, 0.5, 1), 0xd8cfb4), mata(1, 0.7, 0, -4.6, 0.6, 0xe9e2cc), ...[0, 1, 2, 3, 4].map((i) => pintada(new THREE.TorusGeometry(1.9 - i * 0.22, 0.15, 4, 9, Math.PI).translate(0, 0.1, i * 1.2 - 2.6), 0xe9e2cc))]) },
+    { en: LIBRE, habitat: "carrona", por: 0.12, min: 0.5, max: 1, forma: () => pintada(new THREE.CylinderGeometry(0.5, 0.5, 0.7, 6).rotateX(1.2).translate(0, 0.3, 0), 0xd8cfb4) },
+    // Black smokers with their tube worms.
+    { en: LIBRE, habitat: "chimeneas", cerca: 12, por: 0.16, min: 0.8, max: 1.7, forma: () => junta([tronco(0.5, 1.3, 5.4, 0x4a3a34, 6), tronco(0.35, 0.8, 3.4, 0x6a4a38, 5).translate(1.3, 0, 0.4), mata(0.5, 5.6, 0, 0, 1, 0xff9a4a)]) },
+    { en: LIBRE, habitat: "chimeneas", por: 0.1, min: 0.7, max: 1.3, forma: () => junta([0, 1, 2, 3].flatMap((i) => [tronco(0.1, 0.12, 1.4 + i * 0.25, 0xf2ece0).translate(Math.sin(i * 1.7) * 0.4, 0, Math.cos(i * 1.7) * 0.4), mata(0.2, 1.5 + i * 0.25, Math.sin(i * 1.7) * 0.4, Math.cos(i * 1.7) * 0.4, 1.3, 0xd8382e)])) },
+    // Pillow lava, glowing in its cracks here and there.
+    { en: LIBRE, habitat: "volcan", por: 0.34, min: 0.6, max: 1.6, forma: () => junta([mata(1, 0.2, 0, 0, 0.55, 0x2c3036), mata(0.8, 0.2, 1.1, 0.5, 0.55, 0x3a3f46)]) },
+    { en: LIBRE, habitat: "volcan", por: 0.03, min: 0.7, max: 1.3, forma: () => junta([mata(1, 0.2, 0, 0, 0.5, 0x2c3036), mata(0.5, 0.45, 0.2, 0.3, 0.6, 0xff6a2a)]) },
+  ],
   reino: [
     // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
     { en: BOSQUE, por: 0.34, min: 0.9, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
@@ -177,9 +214,13 @@ export class CampoGuerra {
     this.root.add((this.muro = this.pared()));
   }
 
-  /** Whose land a point is: a habitat is all its own side's. */
+  /** Whose land a point is, as it is drawn: a habitat is all its own side's; the dry middle, where a water side is the nearest, wears the nearest dry one's. */
   private de(x: number, z: number): string {
-    return this.santuarios[this.t.habitatEn(x, z)?.lado ?? this.t.dueno(x, z)]!;
+    const { t, santuarios } = this;
+    const suyo = santuarios[t.habitatEn(x, z)?.lado ?? t.dueno(x, z)]!;
+    if (!t.barrera || t.bajoAgua(x, z) || t.celda(x, z) < 0 || !esDeAgua(santuarioGuerra(suyo)!)) return suyo;
+    const secos = t.bases.map((b, i) => ({ s: santuarios[i]!, d: Math.hypot(x - b.x, z - b.z) })).filter((b) => !esDeAgua(santuarioGuerra(b.s)!));
+    return secos.sort((a, b) => a.d - b.d)[0]!.s;
   }
   /** Which habitat of its sanctuary a habitat of the field is. */
   private idDe(h: HabitatCampo): string {

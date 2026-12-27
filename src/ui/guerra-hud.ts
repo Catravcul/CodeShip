@@ -529,7 +529,11 @@ export class GuerraHud {
     const g = this.tierra.getContext("2d")!;
     const img = g.createImageData(t.lado, t.lado);
     const colores = [[150, 134, 88], [92, 84, 80], [62, 88, 44], [70, 160, 205], [58, 120, 150]] as const;
-    t.celdas.forEach((v, i) => img.data.set([...colores[v]!, 255], i * 4));
+    // (what lies under water, bluer: one sees where the barrier runs)
+    t.celdas.forEach((v, i) => {
+      const [a, b, c] = colores[v]!;
+      img.data.set(t.mar[i] ? [a * 0.3, b * 0.62 + 18, c * 0.6 + 80, 255] : [a, b, c, 255], i * 4);
+    });
     g.putImageData(img, 0, 0);
   }
 

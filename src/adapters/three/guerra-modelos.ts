@@ -57,6 +57,7 @@ interface Tonos { readonly tronco: number; readonly copa: number; readonly copa2
 const TONOS: Readonly<Record<string, Tonos>> = {
   sabana: { tronco: 0x7a5636, copa: 0x86a23c, copa2: 0x5f8432, suelo: 0xb08c54 },
   reino: { tronco: 0xb08a58, copa: 0x9cc27a, copa2: 0x6fa08a, suelo: 0xe6dfcf },
+  fondo: { tronco: 0xd9a08c, copa: 0x58c9c0, copa2: 0xe88aa0, suelo: 0xc9b9a0 },
   "polo-dragon": { tronco: 0x3f93b8, copa: 0xf2f8fc, copa2: 0xc4e2f0, suelo: 0xa9c4d2 },
 };
 
@@ -146,6 +147,46 @@ const pabellon = (x: number, z: number, y: number, r: number, alto: number): THR
   pieza(new THREE.SphereGeometry(r * 0.98, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xe0ad45, [x, y + alto + 0.2, z], [0, 0, 0], [1, 0.8, 1]),
   pieza(new THREE.ConeGeometry(r * 0.12, r * 0.9, 5), 0xfff0c0, [x, y + alto + r * 1.15, z]),
 ];
+/**
+ * The trench's floor builds in bubbles (Berón 2026-12-27: «sus edificios son burbujas en sí»): each a chamber of glass on
+ * a stalk of coral, held by three ribs, with what tells it apart inside. Where each building has its chambers: x, z, the
+ * height of the middle and the radius; the first is the main one.
+ */
+type Camara = readonly [x: number, z: number, y: number, r: number];
+const CAMARAS: Readonly<Record<string, readonly Camara[]>> = {
+  principal: [[0, 0, 9.5, 6], ...[0, 1, 2, 3, 4].map((i): Camara => [Math.sin(i * 1.257 + 0.6) * 7, Math.cos(i * 1.257 + 0.6) * 7, 3.6 + (i % 2) * 1.4, 2.4])],
+  residencias: [[0, 0, 9, 3.4], ...[0, 1, 2, 3, 4].map((i): Camara => [Math.sin(i * 1.257) * 5.6, Math.cos(i * 1.257) * 5.6, 3.4 + (i % 3) * 1.5, 2.6])],
+  comandante: [[0, 0, 11, 7]],
+};
+const UNA: readonly Camara[] = [[0, 0, 7.4, 6.4]];
+const camaras = (tipo: string): readonly Camara[] => CAMARAS[tipo] ?? UNA;
+const CORAL = [0xe88aa0, 0xf0a878, 0xc77bd0] as const;
+/** The coral of a chamber: its stalk, three ribs round the glass and the lamp of living light on top. */
+const coral = ([x, z, y, r]: Camara, i: number): THREE.BufferGeometry[] => [
+  pieza(tubo(r * 0.34, r * 0.62, Math.max(0.6, y - r * 0.8), 8), CORAL[i % 3]!, [x, (y - r * 0.8) / 2, z]),
+  ...[0, 1, 2].map((k) => pieza(aro(r * 1.01, r * 0.05), CORAL[(i + k) % 3]!, [x, y, z], [0, (k * Math.PI) / 3 + i, 0])),
+  pieza(tubo(r * 0.74, r * 0.6, r * 0.16, 12), 0xe9dcc4, [x, y - r * 0.6, z]),
+  pieza(bola(r * 0.16), 0x9ffbf0, [x, y + r * 1.06, z]),
+];
+/** What each one keeps in its main chamber (the signs of `SENAS`, small enough to fit under the glass). */
+const DENTRO: Readonly<Record<string, () => THREE.BufferGeometry[]>> = {
+  principal: () => [pieza(tubo(1, 1.8, 6.4, 8), 0xf6d98a, [0, 9, 0]), ...ronda(5, 2.6, (_a, x, z) => [pieza(bola(1.1), 0x58c9c0, [x, 11, z])]), pieza(bola(1.6), 0xfff2b0, [0, 12.6, 0])],
+  residencias: () => camaras("residencias").map(([x, z, y, r]) => pieza(bola(r * 0.42), 0xffd98a, [x, y - r * 0.15, z])),
+  invernadero: () => [pieza(bola(2.6, 2), 0xffc83a, [0, 7.6, 0]), ...ronda(6, 3.9, (a, x, z) => [pieza(caja(1.8, 0.2, 2.4), 0x1f3f7a, [x, 5.6, z], [0.5, a, 0])])],
+  taller: () => [pieza(aro(2.6, 0.7), 0xd9a441, [0, 7.8, 0], [0.5, 0, 0]), ...ronda(8, 3.3, (a, x, z) => [pieza(caja(0.9, 0.9, 0.9), 0xd9a441, [x, 7.8 - z * 0.5, z * 0.86], [0, a, 0])]), pieza(bola(1.2), 0xff8a3a, [0, 7.8, 0])],
+  depuradora: () => [pieza(tubo(1, 1.8, 6, 9), 0x4fc3ec, [0, 7, 0]), pieza(bola(2), 0x9fe9ff, [0, 10, 0]), ...ronda(5, 3.4, (_a, x, z) => [pieza(bola(0.9), 0x6fd2f6, [x, 5, z])])],
+  convivencia: () => [pieza(tubo(4.4, 4.6, 0.6, 16), 0xe6d5ae, [0, 4.4, 0]), ...ronda(6, 3, (a, x, z) => [pieza(tubo(0.5, 0.7, 1.7, 6), [0xd9823b, 0x58c9c0, 0xc77bd0][Math.round(a) % 3]!, [x, 5.4, z])]), pieza(tubo(0.4, 0.7, 4, 6), 0xd9a08c, [0, 6.4, 0]), pieza(bola(2), 0x58c9c0, [0, 9.4, 0], [0, 0, 0], [1, 0.6, 1])],
+  biblioteca: () => [...ronda(6, 3.4, (a, x, z) => [pieza(caja(2.2, 3.6, 0.8), [0x9a4f3f, 0x3f6f9a, 0xc79a45][Math.round(a) % 3]!, [x, 6, z], [0, a, 0])]), pieza(tubo(0.5, 0.8, 5, 8), 0xd9a441, [0, 8.8, 0.6], [0.7, 0, 0])],
+  hospital: () => [pieza(caja(5, 1.4, 1.4), 0x1fae72, [0, 8, 1.6]), pieza(caja(1.4, 5, 1.4), 0x1fae72, [0, 8, 1.6]), pieza(tubo(3.6, 3.8, 1, 14), 0xf6fbfa, [0, 4.4, 0])],
+  gimnasio: () => [pieza(tubo(4.6, 4.8, 0.6, 16), 0xc9573f, [0, 4.4, 0]), ...ronda(4, 3, (a, x, z) => [pieza(caja(0.4, 4.4, 0.4), 0x6b4a3a, [x, 6.4, z]), pieza(caja(4, 0.35, 0.35), 0xeadfca, [x * 0.7, 8.6, z * 0.7], [0, a, 0])])],
+  campos: () => [...[0, 1, 2].map((i) => pieza(tubo(4.4 - i * 1.2, 4.4 - i * 1.2, 0.7, 14), i % 2 ? 0xe2c044 : 0x4fae6f, [0, 4.6 + i * 1.9, 0])), pieza(tubo(0.5, 0.8, 5, 7), 0xd9a08c, [0, 6.6, 0])],
+};
+const enBurbujas = (tipo: string): THREE.BufferGeometry[] => [...camaras(tipo).flatMap(coral), ...(DENTRO[tipo]?.() ?? [])];
+/** The glass of a building made here in bubbles, in the same place and size as `edificioHecho`; none for the others. */
+export function cristalHecho(tipo: string, santuario: string): THREE.BufferGeometry | undefined {
+  if (santuario !== "fondo") return undefined;
+  return une(camaras(tipo).map(([x, z, y, r]) => pieza(bola(r, 3), 0xbff2ff, [x, y, z])));
+}
 /** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
 const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
   reino: {
@@ -158,6 +199,7 @@ const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THR
 export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
   if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
+  if (santuario === "fondo") return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...enBurbujas(tipo)]);
   const senas = PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
 }

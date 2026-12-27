@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
@@ -276,6 +278,9 @@ export function crearPolo(o: {
   const morsa = new InsigniaVuelo({ especie: EMBLEMA_POLO.especie, cuerpo: enLaEstela(EMBLEMA_POLO.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_MORSA, gesto: "nadar", sinNiebla: true });
   scene.add(morsa.root);
   morsa.update(0);
+  // And the other five insignias, round its head (modules/insignias/application/cortejos.ts).
+  const cortejo = new CortejoVista("polo-dragon");
+  scene.add(cortejo.root);
 
   // --- The sanctuary's humans, on their jornada in the tree-buildings (polo-personas.ts), and its masters, one per
   // species by its family's home, on the ice or the shore nearest it (maestros-escena.ts). ---
@@ -379,6 +384,7 @@ export function crearPolo(o: {
       .filter((q) => q.kind !== "copa")
       .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
     { id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...companerasDe("polo-dragon").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón"), x: 0, z: 0, r: 1, cat: "Personajes" })),
     { id: "guardian", label: "El Wendigo (héroe)", desc: `Anda su ronda por la banquisa como hombre (${HEROE_WENDIGO.altoHumanoM.value.toLocaleString("es")} m) y así vuela bajo con el grimorio de la magnate; se libera (${HEROE_WENDIGO.altoM.value.toLocaleString("es")} m con las astas) solo ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -455,6 +461,7 @@ export function crearPolo(o: {
       t += dt;
       dragon.update(t);
       morsa.update(t);
+      cortejo.update(t);
       const h = hora + (24 * dt) / S1_DAY_REAL_S;
       if (h >= 24) dia++;
       hora = h % 24;
@@ -582,6 +589,9 @@ export function crearPolo(o: {
       } else if (id === "insignia") {
         mirarAlCielo(morsa.en());
         o.say("La morsa, la insignia del polo, junto a la cabeza del dragón", 4);
+      } else if (cortejo.en(id)) {
+        mirarAlCielo(cortejo.en(id)!);
+        o.say(`${insigniaPorId(id)!.nombre}, insignia del polo, junto a la cabeza del dragón`, 4);
       } else if (persona) {
         juntoA(persona);
         if (persona.que.startsWith("de camino")) o.say(`${nombreHumano(persona.nombre)} viene ${persona.que}`, 3);
@@ -652,6 +662,7 @@ export function crearPolo(o: {
       ventisca,
       dragon,
       morsa,
+      cortejo,
       personas,
       maestros,
       arboles: AP,
@@ -682,7 +693,8 @@ export function crearPolo(o: {
     const a = Math.atan2(e.z - LIMITE_POLO.centro.z, e.x - LIMITE_POLO.centro.x);
     ponerJunto(LIMITE_POLO.centro.x + Math.cos(a) * 520, LIMITE_POLO.centro.z + Math.sin(a) * 520, 1);
     paseo.yaw = Math.atan2(-(e.x - paseo.x), -(e.z - paseo.z));
-    paseo.pitch = 0.18;
+    // (The escort flies higher than the dragon: she looks up at whoever it is.)
+    paseo.pitch = Math.max(0.18, Math.min(1, Math.atan2(e.y - paseo.y, Math.hypot(e.x - paseo.x, e.z - paseo.z))));
   }
   /** On their floor, a couple of metres from them, where there is floor at their height and no wall; looking at them. */
   function juntoA(p: { readonly x: number; readonly y: number; readonly z: number }): void {

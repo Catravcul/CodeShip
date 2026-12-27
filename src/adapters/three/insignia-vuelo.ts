@@ -20,7 +20,8 @@ export interface OpcionesInsignia {
   readonly cuerpo: (t: number) => readonly Bola[];
   readonly adulto: number;
   readonly nace: number;
-  readonly esfera: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
+  /** La esfera de su vientre, con la cría dentro; ninguna si se gesta en otra parte (la Sabana: en el lago del Comandante). */
+  readonly esfera?: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
   /** Cómo se mueve al volar (a la hora `t` de la escena); si no, su `gesto` (andar). */
   readonly pose?: (t: number) => Parameters<FiguraMorfologica["aplicar"]>[0];
   readonly gesto?: GestoId;
@@ -36,13 +37,8 @@ export class InsigniaVuelo {
   constructor(private readonly o: OpcionesInsignia) {
     this.root.name = `insignia-${o.especie}`;
     this.fig = this.figura(o.adulto);
-    const cria = this.figura(o.nace);
     const e = o.esfera;
-    cria.root.position.set(e.x, e.y - 0.2 * o.nace, e.z);
-    // The womb's sphere: water and light, the young seen through it.
-    const vientre = new THREE.Mesh(new THREE.SphereGeometry(e.r, 40, 28), new THREE.MeshStandardMaterial({ color: 0x9fd4e8, emissive: 0x2a6a86, emissiveIntensity: 0.6, transparent: true, opacity: 0.32, roughness: 0.15, depthWrite: false }));
-    vientre.position.set(e.x, e.y, e.z);
-    this.root.add(vientre);
+    if (e) this.vientre(e, o.nace);
     for (const c of this.cuerpos) c.update();
     // It is seen whole from afar, like its guardian: the scene's haze (its storm is far nearer) does not cover it.
     // (Its own copies: the blocks' materials are shared with every animal of that colour.)
@@ -60,6 +56,15 @@ export class InsigniaVuelo {
         const k = n as THREE.Mesh;
         if (k.material) k.material = Array.isArray(k.material) ? k.material.map(propio) : propio(k.material);
       });
+  }
+
+  /** The womb's sphere: water and light, the young seen through it. */
+  private vientre(e: NonNullable<OpcionesInsignia["esfera"]>, nace: number): void {
+    const cria = this.figura(nace);
+    cria.root.position.set(e.x, e.y - 0.2 * nace, e.z);
+    const agua = new THREE.Mesh(new THREE.SphereGeometry(e.r, 40, 28), new THREE.MeshStandardMaterial({ color: 0x9fd4e8, emissive: 0x2a6a86, emissiveIntensity: 0.6, transparent: true, opacity: 0.32, roughness: 0.15, depthWrite: false }));
+    agua.position.set(e.x, e.y, e.z);
+    this.root.add(agua);
   }
 
   private figura(largo: number): FiguraMorfologica {

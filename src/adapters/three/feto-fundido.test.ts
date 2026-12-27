@@ -10,7 +10,7 @@ describe("el feto fundido sobre el esqueleto de su especie", () => {
     it(`${id}: una sola piel cerrada, hacia fuera, de embrión a cría`, () => {
       const m = figuraDeEspecie(id)!;
       for (const p of [0, 0.5, 1]) {
-        const f = formaFeto({ curvatura: 1 - p, cabeza: 1 - p, brotes: 0.15 + 0.85 * p, parecido: p });
+        const f = formaFeto({ curvatura: 1 - p, cabeza: 0.5 - 0.22 * p, miembros: 0.15 + 0.85 * p, parecido: p });
         const g = fundirFeto(m, esqueletoFeto(m.esqueleto, f), poseFeto(f), p);
         const pos = g.attributes.position as THREE.BufferAttribute;
         const x = g.index!;

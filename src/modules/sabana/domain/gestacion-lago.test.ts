@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COLOSAL, VIENTRE_MAYOR, VIENTRES_MENORES } from "./comandante-colosal";
-import { CUANTAS, NACE_S, SUBE_S, TURNO_S, esferaDe, formaFeto, gestaEn, gestaJunto, realDe, salidaDe, tallaVista } from "./gestacion-lago";
+import { CUANTAS, NACE_S, SUBE_S, TURNO_S, esferaDe, formaFeto, gestaEn, gestaJunto, realDe, medida, salidaDe, tallaVista, textoGesta } from "./gestacion-lago";
 
 describe("los turnos de las protecciones del lago", () => {
   it("siempre hay seis insignias distintas, una en la mayor y cinco en las menores, cada una en la suya", () => {
@@ -42,13 +42,17 @@ describe("los turnos de las protecciones del lago", () => {
     expect(realDe(desde, 1)).toBe(1);
   });
   it("de embrión a cría: cabeza cada vez menos grande, patas de brotes a enteras; y crece lo dibujado", () => {
-    const e = formaFeto({ curvatura: 1, cabeza: 1, brotes: 0.1, parecido: 0 });
-    const c = formaFeto({ curvatura: 0.2, cabeza: 0, brotes: 1, parecido: 1 });
+    const e = formaFeto({ curvatura: 1, cabeza: 0.5, miembros: 0.1, parecido: 0 });
+    const c = formaFeto({ curvatura: 0.2, cabeza: 0.28, miembros: 1, parecido: 1 });
     expect(e.cabeza).toBeGreaterThan(c.cabeza);
     expect(e.patas).toBeLessThan(c.patas * 0.3);
     expect(e.flexion).toBeGreaterThan(c.flexion);
     expect(tallaVista(0.0001)).toBeCloseTo(0.2, 6);
     expect(tallaVista(1)).toBeCloseTo(0.74, 6);
+  });
+  it("cuenta la etapa con su día y su talla reales", () => {
+    expect([medida(0.0001), medida(0.018), medida(1.3)]).toEqual(["0,1 mm", "1,8 cm", "1,3 m"]);
+    expect(textoGesta({ insignia: { nombre: "El león" }, dias: 109, ahora: { dia: 0.4, largoM: 0.0001, etapa: { nombre: "Una sola célula", que: "El óvulo." } } })).toBe("El león. Una sola célula, día 1 de 109: en la realidad mide 0,1 mm. El óvulo.");
   });
   it("dice junto a cuál está ella", () => {
     const g = gestaEn(40);

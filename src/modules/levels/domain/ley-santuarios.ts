@@ -4,8 +4,8 @@
  *
  * - a guardian at the dragon's level (a dragon, or a creature that counts as one: the kraken, the Ichthyotitan, the
  *   Quetzalcoatlus) and the natural catastrophe that covers the map's limits (both level 4);
- * - its insignias (level 3): animals of the sanctuary's own habitat, exploited by humans, that deserve visibility and
- *   justice;
+ * - its SIX insignias (level 3; Berón 2026-12-27): the animals most harmed by humans in history, that deserve visibility
+ *   and justice (insignias/data/insignias.ts);
  * - its TWO final bosses (level 5), a man and a woman (Berón 2026-12-26: «en cada santuario tendremos 2 jefes finales, un
  *   hombre y una mujer»), like the Wendigo of the ice sanctuary;
  * - its masters (level 2): ONE PER SPECIES of the sanctuary's own fauna, animals that gained human intelligence and a
@@ -43,19 +43,22 @@ export interface LeyEscenario {
 export const FALTA = {
   guardian: "guardián (dragón)",
   catastrofe: "catástrofe natural en los límites",
-  insignia: "insignia",
+  insignias: (faltan: number) => (faltan === 1 ? "1 insignia" : `${faltan} insignias`),
   jefeHombre: "jefe final (hombre)",
   jefeMujer: "jefa final (mujer)",
   especies: "lista de especies de su fauna",
   maestro: (especie: string) => `maestro: ${especie}`,
 } as const;
 
+/** How many insignias every escenario has (Berón 2026-12-27). */
+export const INSIGNIAS_DE_LEY = 6;
+
 /** What an escenario still lacks to meet the law, in a fixed order. */
 export function falta(e: LeyEscenario): readonly string[] {
   const f: string[] = [];
   if (!e.guardian) f.push(FALTA.guardian);
   if (!e.catastrofe) f.push(FALTA.catastrofe);
-  if (e.insignias.length === 0) f.push(FALTA.insignia);
+  if (e.insignias.length < INSIGNIAS_DE_LEY) f.push(FALTA.insignias(INSIGNIAS_DE_LEY - e.insignias.length));
   if (!e.jefesFinales.hombre) f.push(FALTA.jefeHombre);
   if (!e.jefesFinales.mujer) f.push(FALTA.jefeMujer);
   if (!e.especies) f.push(FALTA.especies);
@@ -85,7 +88,7 @@ export function resumenLey(e: LeyEscenario): readonly string[] {
   const tiene = [
     e.guardian && "guardián",
     e.catastrofe && "catástrofe en los límites",
-    e.insignias.length > 0 && "insignia",
+    e.insignias.length > 0 && (e.insignias.length === 1 ? "1 insignia" : `${e.insignias.length} insignias`),
     e.jefesFinales.hombre && e.jefesFinales.mujer ? "sus dos jefes finales" : e.jefesFinales.hombre ? "jefe final (hombre)" : e.jefesFinales.mujer && "jefa final (mujer)",
     con > 0 && (sin ? `maestros de ${con} ${con === 1 ? "especie" : "especies"}` : "un maestro por especie"),
   ].filter((x): x is string => !!x);

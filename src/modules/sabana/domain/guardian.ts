@@ -23,7 +23,8 @@ export const TECHO_RONDA = 450;
 export const rondaDragonSabMap = (): RondaDragon => rondaDragonSabana(TORMENTA_SABANA, TECHO_RONDA);
 
 /**
- * La esfera donde se gesta la insignia, el pangolín (O3: «todos los emblemas nacen de esferas»): flota al norte, por
- * encima de la ronda del dragón, que la tiene al lado al pasar. Nuestra (ficción).
+ * Donde el dragón recibe a la cría de la insignia, el pangolín, y de la que la ronda se aparta: al norte, por encima de su
+ * ronda. No se dibuja nada allí: las insignias se gestan en el lago del Comandante del Agua (gestacion-lago.ts), de donde
+ * salen volando hacia aquí. Nuestro (ficción).
  */
-export const ESFERA_PANGOLIN = { x: 0, y: 3700, z: -7700, r: 260 } as const;
+export const ENCUENTRO_PANGOLIN = { x: 0, y: 3700, z: -7700, r: 260 } as const;

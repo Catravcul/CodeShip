@@ -65,6 +65,7 @@ docs/design/            un documento por sistema; docs/research/ investigación 
 | `ship`, `flight`, `navigation`, `mothership`, `flight-deck` | Vehículos reales, vuelo 6DOF, mapa y piloto automático, cabina de la nodriza |
 | `station`, `life-support`, `robotics`, `eva`, `lander-cabin` | ISS, ECLSS real con averías con causa, brazo, paseos, cabina del LM |
 | `celestial`, `expedition`, `imports` | Asteroides reales (JPL), cometas, sonda, importaciones desde la Tierra |
+| `insignias` | Las seis insignias de cada santuario: lo que se les hizo (con fuente), su cortejo junto al guardián y las etapas prenatales de las de la guerra |
 | `mind-duel`, `subjugation`, `asteroid-wrath`, `nano-net`, `levels` | La ficción: mentes de asteroides, duelo, ira, nano_net |
 | `chores`, `tasks`, `missions`, `notices` | Retos de código por pasos, lista de tareas y Áreas, misiones de Nevaeh, avisos |
 | `crew`, `wellness`, `medical`, `kitchen` | Necesidades de Doménica, yoga/ejercicio/sueño, protocolos médicos, cocina |

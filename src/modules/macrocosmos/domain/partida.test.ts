@@ -218,8 +218,8 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(PARTIDA.reclutaS[5]! * 3 + 1);
     expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0, 0]);
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
-    // Nobody else carries one.
-    for (const u of suya(p).filter((x) => x.nivel < 5)) expect(u.jefe).toBeUndefined();
+    // Nobody of the first levels carries one.
+    for (const u of suya(p).filter((x) => x.nivel < 3)) expect(u.jefe).toBeUndefined();
   });
   it("las insignias y el guardián nacen del Comandante del Agua colosal, que además da agua y se defiende", () => {
     const p = dos();
@@ -241,6 +241,22 @@ describe("una partida de la guerra amistosa", () => {
       const u = suya(p).find((x) => x.nivel === n)!;
       expect(Math.hypot(u.x - arbol.x, u.z - arbol.z), `${n}`).toBeLessThan(radioDe("comandante") + 6);
     }
+  });
+  it("seis insignias por santuario (Berón 2026-12-27): se elige cuál nace del colosal y, sin elegir, de la que menos hay", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    expect(p.construir(b, "comandante")).toEqual({ ok: true });
+    p.avanza(60);
+    expect(p.puedeUnirse(b, 3, "guerrero", 6)).toEqual({ ok: false, motivo: "jefe" });
+    expect(p.reclutar(b, 3, "guerrero", 2)).toEqual({ ok: true });
+    for (let i = 0; i < 2; i++) expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: true });
+    expect(b.colas.map((c) => c.jefe)).toEqual([2, 0, 1]);
+    p.sucesos = [];
+    p.avanza(PARTIDA.reclutaS[3]! * 3 + 1);
+    expect(suya(p).filter((u) => u.nivel === 3).map((u) => u.jefe)).toEqual([2, 0, 1]);
+    expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 3 ? [s.jefe] : []))).toEqual([2, 0, 1]);
   });
   it("nadie se hace daño: a cero de energía se rinde, descansa en casa y vuelve entero", () => {
     const p = dos();

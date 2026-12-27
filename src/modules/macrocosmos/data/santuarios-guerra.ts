@@ -1,16 +1,19 @@
+import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+
 /**
  * WHAT EACH SANCTUARY BRINGS TO A WAR (docs/design/macrocosmos.md §7, the canon's D-C4 «cada santuario con su propio
  * catálogo de edificios»): the light model of each building that already exists in its scene (tools/guerra/ligeros.mjs;
- * the others are drawn by code), who its masters, insignia, guardian and final boss are. A new sanctuary is one entry.
+ * the others are drawn by code), who its masters, insignias, guardian and final boss are. A new sanctuary is one entry.
  */
 export interface SantuarioGuerra {
   readonly escenario: string;
   readonly nombre: string;
   /** Building of the army (`EDIFICIOS` id) → its light model (public/modelos/guerra/<id>.glb.gz). */
   readonly modelos: Readonly<Record<string, string>>;
-  /** The masters one sees (level 2, their species), its insignia (3), its guardian (4) and its final boss (5). */
+  /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
-  readonly insignia: { readonly especie: string; readonly nombre: string };
+  /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
+  readonly insignias: readonly InsigniaDef[];
   /**
    * Its habitats, recreated from its own scene: one per slot of the map (`HABITATS.huecos`, in that order: a pool, a
    * meadow, another clearing, a rock, another clearing). A rule of every war map (reglas.md §6.5).
@@ -54,7 +57,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     // Its six buildings with a plate (the RTS packages, docs/design/guerra-paquetes-rts.md) and the colossal Commander of Water (BIO-001).
     modelos: { principal: "sab-003", residencias: "sab-004", biblioteca: "sab-002", gimnasio: "sab-001", convivencia: "sab-005", campos: "sab-006", comandante: "bio-001" },
     maestros: ["leon", "elefante-africano", "cebra"],
-    insignia: { especie: "pangolin-terrestre", nombre: "El pangolín" },
+    insignias: insigniasDe("sabana"),
     // The new savanna's «Fauna y hábitats» (docs/design/sabana-map.md): where each family lives there. Sizes of the groups, ours within the real ones.
     habitats: [
       {
@@ -109,7 +112,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El Polo del dragón",
     modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos", comandante: "bio-001" },
     maestros: ["oso-polar", "zorro-artico", "reno"],
-    insignia: { especie: "morsa", nombre: "La morsa" },
+    insignias: insigniasDe("polo-dragon"),
     // The pole's «Dónde vive cada animal» and «una familia por animal, en su hogar» (docs/design/polo.md).
     habitats: [
       {

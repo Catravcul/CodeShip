@@ -16,7 +16,8 @@ describe("lo que cada santuario lleva a la guerra", () => {
     for (const id of Object.keys(s.modelos)) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(true);
     const maestros = [...MAESTROS_SABANA, ...MAESTROS_POLO].map((m) => m.id);
     for (const m of s.maestros) expect(maestros).toContain(m);
-    expect(figuraDeEspecie(s.insignia.especie)).toBeDefined();
+    expect(s.insignias.map((i) => i.id)).toEqual(ley.insignias.map((i) => i.id));
+    for (const i of s.insignias) expect(figuraDeEspecie(i.especie), i.id).toBeDefined();
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
     for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).map((j) => j.modelo)]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);

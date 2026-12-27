@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { insigniaPorId } from "@modules/insignias/data/insignias";
 import { settings } from "./ui/settings-store";
 import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
@@ -215,6 +217,8 @@ class FondoHadal implements EscenaCompuerta {
     };
     return { f, root: f.root, cuerpo, animar };
   })();
+  /** The other five insignias, round the guardian's head (modules/insignias/application/cortejos.ts), glowing as it does. */
+  private readonly cortejo = new CortejoVista("fondo", 0.5);
   /**
    * H4 (ajuste «Fondo iluminado», de la portada): luz plena para revisar el fondo; sin ella, la oscuridad real.
    * Cielo + sol y la niebla casi quitada (nuestro: no existe en la fosa).
@@ -243,7 +247,7 @@ class FondoHadal implements EscenaCompuerta {
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.pleno);
     s.add(this.fondo(), this.meseta(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo());
-    s.add(this.guardian.root, this.borron.root, this.nidoBorron.root);
+    s.add(this.guardian.root, this.borron.root, this.nidoBorron.root, this.cortejo.root);
     this.barreraVista = new BarreraVista(this.barrera.barrera, barreraDe("fondo").paleta);
     s.add(this.barreraVista.root);
     {
@@ -1036,6 +1040,7 @@ class FondoHadal implements EscenaCompuerta {
     if (toca && !this.avisoGuardian) this.say("Tocas al Ichthyotitan: su piel, fría y lisa, se enciende de plancton azul al rozarla.", 5);
     this.avisoGuardian = toca;
     this.borron.animar(this.t);
+    this.cortejo.update(this.t);
     // O1: the young one goes behind the grown one, in a row (K2), both in the guardian's wake.
     this.nidoBorron.update(this.t, PAREJAS[EMBLEMA_FONDO_S2]!.adulto + MARGEN_APRENDIZ);
     this.pool.empezar(cam.position, 0);
@@ -1175,6 +1180,22 @@ class FondoHadal implements EscenaCompuerta {
 
   /** T117 (D154): el Mapa, dentro del fondo: hacia uno de sus sitios (la compuerta incluida), como al llegar. */
   ir(sitio: string): boolean {
+    // One of the guardian's escort: beside it, wherever it goes now, and with it until she moves the stick.
+    const i = insigniaPorId(sitio);
+    const c = this.cortejo.en(sitio);
+    if (i && c) {
+      this.cortejo.update(this.t);
+      const yo = this.yoAhora();
+      const r = Math.max(12, 0.9 * this.cortejo.largoDe(sitio));
+      const e = Math.hypot(yo.x - c.x, yo.z - c.z) || 1;
+      const x = c.x + ((yo.x - c.x) / e) * r;
+      const z = c.z + ((yo.z - c.z) / e) * r;
+      this.hacia = undefined;
+      this.poner(x, c.y, z, Math.atan2(-(c.x - x), -(c.z - z)), 0);
+      this.siguiendo.empezar(i.nombre, () => ({ x: c.x, y: c.y, z: c.z }), this.yoAhora());
+      this.say(`Junto a ${i.nombre.replace(/^El /, "el ").replace(/^La /, "la ")}, que va con el Ichthyotitan: vas a su lado hasta que muevas el joystick`, 5);
+      return true;
+    }
     const q = sitiosFondo().find((x) => x.id === sitio);
     if (!q) return false;
     this.hacia = q;

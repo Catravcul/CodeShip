@@ -13,7 +13,7 @@ import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { alturaFosa } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { censoS1, EMBLEMA_AREA2_S1, GUARDIANES_S1, GUARDIAN_AREA2_S1, PROTECTOR_S1, GUARDIAN_DE_EMBLEMA_S1, type GuardianS1Id } from "@modules/sanctuary-one/application/personajes";
 import { EMBLEMA_SABANA, GUARDIAN_SABANA, censoSabana } from "@modules/sabana/application/personajes";
-import { ESFERA_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { ENCUENTRO_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { EMBLEMA_POLO, GUARDIAN_POLO, censoPolo } from "@modules/polo/application/personajes";
 import { ESFERA_MORSA, MORSA_REAL, dragonHieloEn, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { PANGOLIN_REAL } from "@modules/sanctuary-one/data/sabana-serengeti";
@@ -269,7 +269,7 @@ export const PAREJAS: Readonly<Record<string, Pareja>> = {
   // K7: the 1's second area: the pangolin, born in its burrow; the deinothere comes by it and takes it along.
   [EMBLEMA_AREA2_S1.id]: { protector: GUARDIAN_AREA2_S1.id, vientre: () => vientreArea(AREA2_S1), nace: AREA2_S1.emblema.criaM.value * ESCALA_EMBLEMA, adulto: AREA2_S1.emblema.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, suelo: true, costado: { lado: 1, mas: 0 } },
   // The new savanna: the pangolin, out of its sphere over the dragon's round; it flies by the dragon's head.
-  [EMBLEMA_SABANA.id]: { protector: GUARDIAN_SABANA.id, vientre: () => ESFERA_PANGOLIN, nace: PANGOLIN_REAL.criaM.value * ESCALA_EMBLEMA, adulto: PANGOLIN_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, costado: { lado: -1, mas: 10 } },
+  [EMBLEMA_SABANA.id]: { protector: GUARDIAN_SABANA.id, vientre: () => ENCUENTRO_PANGOLIN, nace: PANGOLIN_REAL.criaM.value * ESCALA_EMBLEMA, adulto: PANGOLIN_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4, costado: { lado: -1, mas: 10 } },
   // The pole: the walrus, out of its sphere over the dragon's round; it swims in the air by the ice dragon's head.
   [EMBLEMA_POLO.id]: { protector: GUARDIAN_POLO.id, vientre: () => ESFERA_MORSA, nace: MORSA_REAL.criaM * ESCALA_EMBLEMA, adulto: MORSA_REAL.largoM * ESCALA_EMBLEMA, ancho: 0.4, juega: 0.3, costado: { lado: -1, mas: 10 } },
   // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it. O16: it plays ahead of its mantle

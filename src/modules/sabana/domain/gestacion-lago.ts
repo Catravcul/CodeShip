@@ -78,8 +78,9 @@ export function salidaDe(paso: number): { readonly x: number; readonly y: number
 /** What a stage of the gestation looks like (0 … 1 each), as the insignias' catalogue tells it. */
 export interface RasgosPrenatales {
   readonly curvatura: number;
+  /** Its head's length over its whole body's (about a half in the embryo, 0.28 at birth). */
   readonly cabeza: number;
-  readonly brotes: number;
+  readonly miembros: number;
   readonly parecido: number;
 }
 const mezcla = (a: number, b: number, k: number): number => a + (b - a) * Math.min(1, Math.max(0, k));
@@ -87,9 +88,9 @@ const mezcla = (a: number, b: number, k: number): number => a + (b - a) * Math.m
 export function formaFeto(r: RasgosPrenatales): FetoForma {
   const p = r.parecido;
   return {
-    cabeza: mezcla(1.25, 2.3, r.cabeza),
-    patas: mezcla(0.12, 1.05, r.brotes),
-    grosorPatas: mezcla(1.5, 0.85, r.brotes),
+    cabeza: mezcla(1.25, 2.3, (r.cabeza - 0.28) / 0.22),
+    patas: mezcla(0.12, 1.05, r.miembros),
+    grosorPatas: mezcla(1.5, 0.85, r.miembros),
     troncoAncho: mezcla(1.15, 0.86, p),
     troncoAlto: mezcla(1.1, 0.92, p),
     pezunas: p,
@@ -125,4 +126,14 @@ export function gestaJunto(gs: readonly Gesta[], x: number, y: number, z: number
     }
   }
   return mejor;
+}
+
+/** A length as it is said: in millimetres, centimetres or metres. */
+export function medida(m: number): string {
+  const n = (v: number): string => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString("es");
+  return m < 0.01 ? `${n(m * 1000)} mm` : m < 1 ? `${n(m * 100)} cm` : `${n(m)} m`;
+}
+/** What is told of the one she looks at: who it is, its stage, its real day and size, and what happens in it. */
+export function textoGesta(v: { readonly insignia: { readonly nombre: string }; readonly dias: number; readonly ahora: { readonly dia: number; readonly largoM: number; readonly etapa: { readonly nombre: string; readonly que: string } } }): string {
+  return `${v.insignia.nombre}. ${v.ahora.etapa.nombre}, día ${Math.max(1, Math.round(v.ahora.dia))} de ${v.dias}: en la realidad mide ${medida(v.ahora.largoM)}. ${v.ahora.etapa.que}`;
 }

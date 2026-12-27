@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
@@ -20,7 +22,7 @@ import { JefesEscena } from "./jefes-escena";
 import { jefesDe } from "@modules/jefes/data/jefes";
 import { juntoEnInterior, sitioJunto } from "@modules/sabana/domain/junto-persona";
 import { EDIFICIOS_JORNADA, PISOS_EDIFICIOS, enSalaDe } from "@modules/sabana/domain/pisos-edificios";
-import { ESFERA_PANGOLIN, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN } from "@modules/sabana/application/personajes";
 import { PAREJAS, enLaEstela } from "@modules/fauna/application/guardias";
 import { posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
@@ -39,6 +41,8 @@ import { MueblesSitio } from "./adapters/three/muebles-sitio";
 import { SALAS_EN_SITIO } from "@modules/lengai/domain/salas-sitio";
 import { settings } from "./ui/settings-store";
 import { BajoAgua } from "./adapters/three/bajo-agua";
+import { VientresColosal } from "./adapters/three/vientres-colosal";
+import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
 import { ComandanteColosal } from "./adapters/three/comandante-colosal";
 import { COLOSAL, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
 import { BalizaPaso } from "./adapters/three/baliza-paso";
@@ -297,6 +301,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
 
   // --- The colossal Commander of Water (BIO-001-A) on its own lake: fetched when she comes near; its bulk, until then. ---
   let colosal: ComandanteColosal | undefined;
+  /** What is forming in its lake, and whether one of them is being born now. */
+  let vientres: VientresColosal | undefined;
+  let naciendo = false;
   const bajoAgua = new BajoAgua(movil ? 350 : 800);
   scene.add(bajoAgua.root);
 
@@ -400,12 +407,15 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   scene.add(jefes.root);
 
   // --- Its guardian, the dragon, dancing its round outside the dust storm (sabana/domain/guardian.ts); and by its head
-  // the insignia, the pangolin (O1/O16: fauna/application/guardias.ts), whose young grows in its sphere. ---
+  // the insignia, the pangolin (O1/O16: fauna/application/guardias.ts), whose young grow in the lake of the Commander of Water. ---
   const dragon = new DragonSabana(rondaDragonSabMap());
   const pareja = PAREJAS[EMBLEMA_SABANA.id]!;
-  const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_PANGOLIN, pose: (s) => posePangolin(0.12 * s, s) });
+  const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, pose: (s) => posePangolin(0.12 * s, s) });
   scene.add(dragon.root, pangolin.root);
   pangolin.update(0);
+  // And the other five insignias, round its head (modules/insignias/application/cortejos.ts).
+  const cortejo = new CortejoVista("sabana");
+  scene.add(cortejo.root);
   const solV = new THREE.Vector3();
 
   // --- The barrier: the dust storm at the edge (protecciones.ts LIMITE_SAB_MAP), a square of round corners so that the
@@ -479,6 +489,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const SITIOS: Sitio[] = [
     { id: "guardian", label: "El dragón guardián", desc: "El guardián de la Sabana, a la talla de los protectores (3,6 km del morro a la cola, 4,6 km de alas): melena de placas, cuernos y colmillos de marfil, armadura de piedra cuarteada y alas ámbar que se encienden a contraluz. Baila su ronda por fuera de la tormenta de polvo", x: 0, z: 0, r: 1, cat: "Personajes" },
     { id: "insignia", label: "El pangolín, la insignia", desc: `El pangolín terrestre: ${EXPLOTADA_PANGOLIN}. El santuario lo defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...companerasDe("sabana").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón"), x: 0, z: 0, r: 1, cat: "Personajes" })),
     ...PISOS_EDIFICIOS.map((q) => ({ id: `piso:${q.id}`, label: `${q.edificio} · ${q.nombre}`, desc: q.desc, x: q.x, z: q.z, r: 5, cat: "Pisos" })),
     ...EMPLAZAMIENTOS.map((e) => ({
       id: `edificio:${e.id}`,
@@ -795,6 +806,18 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         });
       }
       colosal?.frame(t, cam, cielo.dia);
+      if (colosal?.cargado) {
+        if (!vientres) {
+          vientres = new VientresColosal(insigniasDe("sabana"));
+          vientres.vestir = vestirAnimal;
+          scene.add(vientres.root);
+        }
+        vientres.frame(t, cam, sumergida, cielo.dia);
+        const nace = vientres.naciendo(t);
+        if (nace && !naciendo && Math.hypot(cam.x - COLOSAL.x, cam.z - COLOSAL.z) < 420) o.say(`Nace ${nace.insignia.nombre.charAt(0).toLowerCase()}${nace.insignia.nombre.slice(1)}: sale de las aguas del Comandante`, 6);
+        naciendo = !!nace;
+      }
+      cortejo.update(t);
       for (const e of edificios) {
         const cerca = e.sitio.id === dibujado;
         if (!e.exterior && cerca) {
@@ -877,6 +900,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         return;
       }
       if (id === "guardian" || id === "insignia") return volarHacia(id === "guardian" ? dragon.cabezaEn() : pangolin.en());
+      if (cortejo.en(id)) {
+        volarHacia(cortejo.en(id)!);
+        return o.say(`${insigniaPorId(id)!.nombre}, insignia de la Sabana, junto a la cabeza del dragón`, 4);
+      }
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
       if (persona) {
         juntoA(persona);
@@ -937,6 +964,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       for (const e of edificios) {
         const p = puertaEn(paseo.x, paseo.z, paseo.y - e.y, e.puertas);
         if (!unidos && p && INTERIORES[e.sitio.id]) return { label: `Entrar: ${e.cat.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(e) };
+      }
+      // Beside a womb of the lake: what is forming in it, and how far it is.
+      const junto = paseo.bucea && vientres ? gestaJunto(gestaEn(t), paseo.x, paseo.y, paseo.z) : undefined;
+      if (junto) {
+        const v = vientres!.hay(t).find((q) => q.gesta.orden === junto.orden)!;
+        return { label: `${v.insignia.nombre}: ${v.ahora.etapa.nombre.toLowerCase()}`, word: "Mirar", run: () => o.say(textoGesta(v), 12) };
       }
       return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
     },
@@ -1002,6 +1035,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       get colosal() {
         return colosal;
       },
+      get vientres() {
+        return vientres;
+      },
+      cortejo,
       personas,
       maestros,
       jefes,

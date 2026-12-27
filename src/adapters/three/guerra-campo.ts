@@ -19,10 +19,14 @@ interface Bioma {
   /** The mountain's foot, its side and its top. */
   readonly monte: readonly [number, number, number];
   readonly muro: number;
+  /** Its rock in layers, one colour each, from the foot up (the walls of a gorge). */
+  readonly estratos?: readonly number[];
 }
 const BIOMAS: Readonly<Record<string, Bioma>> = {
   sabana: { suelo: [0xc2a15b, 0xa98a48, 0x93994a], claro: 0xb08c5c, bosque: 0x6f7a34, monte: [0x8a6a48, 0x9c7a5a, 0xcbb592], muro: 0x57506a },
   "polo-dragon": { suelo: [0xc9d8e2, 0xafcbdb, 0x9db6a4], claro: 0xa3bccb, bosque: 0x8db9cf, monte: [0x57616e, 0x77869a, 0xf6fbff], muro: 0xdfeaf2 },
+  // The Hunza–Nagar gorge under the kingdom of clouds: dust and artemisia, walls of ochre, rust and grey, snow on top.
+  reino: { suelo: [0xbfa884, 0xa28d6b, 0x9a9a68], claro: 0xb99c76, bosque: 0x6f7a4c, monte: [0x86624a, 0xa87c58, 0xf1f4f7], muro: 0x74809f, estratos: [0x8a5f45, 0xb98a5e, 0x9a6b4e, 0xc9a273, 0x8d7f74, 0xb9aa98] },
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
 
@@ -42,6 +46,9 @@ const junta = (ps: THREE.BufferGeometry[]): THREE.BufferGeometry => {
 const tronco = (r1: number, r2: number, alto: number, c: number, lados = 4) => pintada(new THREE.CylinderGeometry(r1, r2, alto, lados, 1, true).translate(0, alto / 2, 0), c);
 const mata = (r: number, y: number, x: number, z: number, alto: number, c: number) => pintada(new THREE.IcosahedronGeometry(r, 0).rotateY(x + z).scale(1, alto, 1).translate(x, y, z), c);
 const aguja = (r: number, alto: number, x: number, z: number, giro: number, c: number) => pintada(new THREE.ConeGeometry(r, alto, 5, 1, true).translate(0, alto / 2, 0).rotateZ(giro).translate(x, -0.3, z), c);
+/** A conifer: its trunk and three skirts of needles. */
+const pino = (c1: number, c2: number) =>
+  junta([tronco(0.22, 0.42, 3, 0x5a4030), ...[0, 1, 2].map((i) => pintada(new THREE.ConeGeometry(2.1 - i * 0.5, 3.4, 6, 1, true).rotateY(i).translate(0, 3 + i * 1.8, 0), i % 2 ? c2 : c1))]);
 
 /**
  * How each habitat looks (`id` of santuarios-guerra.ts `habitats`), as in its sanctuary's own scene: its ground, the
@@ -61,6 +68,12 @@ const PAISAJES: Readonly<Record<string, Paisaje>> = {
   pedrera: { suelo: 0x8b8d90, pelado: true },
   guarida: { suelo: 0xf4f8fb, orilla: 0xe3edf3, pelado: true },
   playa: { suelo: 0x8d8576, pelado: true },
+  // The gorge (bioma-s3.md, its first scene): the river's milky pool, the alpine meadow, the pine wood, the cliff, the scree.
+  remanso: { suelo: 0x8f9c5e, orilla: 0xa9a08c, agua: 0x4fa3a5 },
+  "pradera-alpina": { suelo: 0x7f9f4e },
+  pinar: { suelo: 0x8a8354 },
+  farallon: { suelo: 0xa89478, orilla: 0x8a7a68 },
+  canchal: { suelo: 0x96908a, pelado: true },
 };
 
 /**
@@ -113,10 +126,31 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "playa", por: 0.3, min: 0.5, max: 1.2, forma: () => pintada(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.6, 1), 0x6f6a60) },
     { en: LIBRE, habitat: "playa", por: 0.02, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.3, 4.5, 0xb9ab96).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },
   ],
+  reino: [
+    // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
+    { en: BOSQUE, por: 0.34, min: 0.9, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
+    { en: BOSQUE, por: 0.12, min: 0.7, max: 1.3, forma: () => pintada(new THREE.IcosahedronGeometry(1.4, 0).scale(1.2, 0.9, 1), 0x9a7a5c) },
+    // Artemisia steppe: low grey-green cushions; and boulders fallen from the walls.
+    { en: LIBRE, por: 0.09, min: 0.6, max: 1.3, forma: () => junta([mata(0.8, 0.3, 0, 0, 0.6, 0x9aa584), mata(0.5, 0.25, 0.8, 0.4, 0.6, 0x84906a)]) },
+    { en: LIBRE, por: 0.014, min: 0.5, max: 1.3, forma: () => pintada(new THREE.IcosahedronGeometry(1.2, 0).scale(1.2, 0.8, 1), 0xa07c5e) },
+    // Pillars of rock left standing on the walls, and a juniper that holds on.
+    { en: MONTANA, por: 0.035, min: 1, max: 2, forma: () => pintada(new THREE.CylinderGeometry(0.7, 1.5, 4.6, 6, 1).translate(0, 1.6, 0), 0xa9805c) },
+    { en: MONTANA, por: 0.03, min: 0.7, max: 1.2, forma: () => pino(0x5f6f48, 0x74825a) },
+    // Sea buckthorn with its orange berries on the river's shore.
+    { en: LIBRE, habitat: "remanso", cerca: 9, por: 0.3, min: 0.7, max: 1.3, forma: () => junta([mata(1.2, 1, 0, 0, 0.9, 0x8f9f78), mata(0.8, 1.3, 0.8, 0.3, 0.8, 0xa4b088), mata(0.45, 1.7, -0.4, 0.5, 0.8, 0xe08a2c)]) },
+    // Cushions in flower and blue poppies in the meadow.
+    { en: LIBRE, habitat: "pradera-alpina", por: 0.16, min: 0.7, max: 1.4, forma: () => junta([mata(0.8, 0.12, 0, 0, 0.3, 0x6f9444), mata(0.3, 0.5, 0.3, 0.2, 0.7, 0x5f86d6), mata(0.28, 0.4, -0.5, -0.2, 0.7, 0xd884ac)]) },
+    // An open wood: one walks between the pines.
+    { en: LIBRE, habitat: "pinar", por: 0.09, min: 1, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
+    { en: LIBRE, habitat: "farallon", cerca: 8, por: 0.3, min: 0.9, max: 2.4, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.1, 1.1, 1), 0x9a8674) },
+    { en: LIBRE, habitat: "canchal", por: 0.4, min: 0.5, max: 1.5, forma: () => pintada(new THREE.IcosahedronGeometry(0.8, 0).scale(1.2, 0.7, 1), 0x8a847e) },
+  ],
 };
 
 /** How far below the ground a habitat's water lies (m). */
 export const HONDO = -0.9;
+/** How tall each ledge of a gorge's walls is (m). */
+const ESTRATO = 3.6;
 /** Cells on a side of each tile, and of land beyond the field. */
 const LOSETA = 40;
 const FUERA = 14;
@@ -174,7 +208,12 @@ export class CampoGuerra {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const k = j * n + i;
       const [x, z] = [this.medio(i), this.medio(j)];
-      if (d[k]! > 0) h[k] = (3.4 + Math.min(d[k]!, 7) * 3.1) * (0.55 + ruido(x / 13, z / 13) * 0.6 + azar(i, j) * 0.28);
+      if (d[k]! > 0 && bioma(this.de(x, z)).estratos) {
+        // A gorge's wall: it rises at once, in ledges.
+        const alto = (9 + Math.min(d[k]!, 6) * 2.7) * (0.7 + ruido(x / 17, z / 17) * 0.55) + azar(i, j) * 0.8;
+        const e = alto / ESTRATO;
+        h[k] = (Math.floor(e) + (e - Math.floor(e)) ** 4) * ESTRATO;
+      } else if (d[k]! > 0) h[k] = (3.4 + Math.min(d[k]!, 7) * 3.1) * (0.55 + ruido(x / 13, z / 13) * 0.6 + azar(i, j) * 0.28);
       else if (this.tipo(i, j) === BOSQUE) h[k] = ruido(x / 10, z / 10) * 1.2;
       else if (this.tipo(i, j) === AGUA) h[k] = HONDO;
     }
@@ -226,7 +265,9 @@ export class CampoGuerra {
     if (t === MONTANA) {
       const k = Math.min(1, y / 22) + (r - 0.5) * 0.3;
       c.set(b.monte[0]).lerp(o.set(b.monte[1]), Math.max(0, Math.min(1, k * 2)));
-      c.lerp(o.set(b.monte[2]), Math.max(0, Math.min(1, k * 2.6 - 1.25)));
+      // (in a gorge, each ledge its layer's colour)
+      if (b.estratos) c.lerp(o.set(b.estratos[Math.round(y / ESTRATO + (r - 0.5) * 0.6 + 8) % b.estratos.length]!), 0.8);
+      c.lerp(o.set(b.monte[2]), Math.max(0, Math.min(1, k * 2.6 - (b.estratos ? 1.9 : 1.25))));
     } else {
       c.set(b.suelo[0]).lerp(o.set(b.suelo[1]), Math.min(1, r * 1.3)).lerp(o.set(b.suelo[2]), Math.max(0, ruido(x / 34 + 9, z / 34) - 0.45) * 1.7);
       if (t === BOSQUE) c.lerp(o.set(b.bosque), 0.7);

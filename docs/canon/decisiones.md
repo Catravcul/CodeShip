@@ -194,3 +194,17 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **Los Wendigos y el héroe pueden ayudar** a construir y reparar: acortan el tiempo.
 - *Lectura nuestra:* la reparación empieza sola, como la obra, y va pagando según repara. Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §5.3.
+
+## 2026-12-27 13:49 — el santuario de aire en las guerras
+
+> «agrega el santuario de aire a las guerras, recuerda agregarle sus insignias […] puedes buscar otros voladores que
+> existan o hayan existido y hayan sido afectados por los humanos, para el mapa […] se usará un entorno montañoso con
+> cañones y tal, pero será accesible para las civilizaciones terrestres […] sus edificios aparecen flotando en lugar de en
+> el suelo pero a baja altura […] no hay regla de que solo los lanzadores puedan atacar a los edificios […] en este mapa
+> también pondremos al comandante agua que creo que sería mas util en este mapa que el solar».
+
+- **Todas las unidades atacan a los edificios que flotan**; flotar no da ventaja.
+- **Las insignias del aire son voladoras**, vivas o extintas, dañadas por los humanos.
+- *Elección nuestra:* la garganta de Hunza–Nagar como tierra, y las dos aves nuevas. Aplicado en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §7.6 y
+  [../design/emblemas-y-protectores.md](../design/emblemas-y-protectores.md).

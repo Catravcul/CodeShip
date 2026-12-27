@@ -455,7 +455,7 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
 
 export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   ...GUARDIANES.map(guardian),
-  ...SANTUARIOS_GUERRA.map(catastrofe),
+  ...SANTUARIOS_GUERRA.filter((s) => !s.catastrofe.prestado).map(catastrofe),
   ...INSIGNIAS.map(insignia),
   ...JEFES.map(wendigo),
 ];

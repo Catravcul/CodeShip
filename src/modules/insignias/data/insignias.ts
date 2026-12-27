@@ -90,10 +90,10 @@ export const INSIGNIAS: readonly InsigniaDef[] = [
   ]),
   ...seis("reino", "emblema:abeja", [
     ["abeja", "La abeja", "explotada por su miel; en China se ha perdido hasta el 80 % de la abeja asiática desde que trajeron la europea", [real("South China Morning Post 2017, https://www.scmp.com/news/china/society/article/2083725/why-chinas-asian-honeybees-are-losing-out-their-western")]],
-    ["bombyx", "La mariposa de la seda", "criada desde hace más de 5.000 años, ya no puede volar ni vivir libre; se matan cientos de miles de millones al año por su seda", [real(W("Silkworm")), real("Rowe 2021, https://forum.effectivealtruism.org/posts/mZEuNcwTZxLnXrZR6/silk-production-global-scale-and-animal-welfare-issues (de 420.000 millones a 1 billón al año)")]],
+    ["paloma-migratoria", "La paloma migratoria", "eran de 3.000 a 5.000 millones; las cazaron para vender su carne y talaron sus bosques: la última, Martha, murió en 1914", [real(W("Passenger_pigeon")), real("Natural History Museum, https://www.nhm.ac.uk/discover/passenger-pigeon-how-the-worlds-most-common-bird-went-extinct.html")]],
     ["abejorro", "El abejorro", "criado en cajas para polinizar invernaderos: los que escapan contagian sus enfermedades a los silvestres", [real("Otterstatter y Thomson 2008, https://pmc.ncbi.nlm.nih.gov/articles/PMC2464710/")]],
     ["mariposa", "La mariposa apolo", "cazada y vendida a coleccionistas, más cara cuanto más rara", [real("Nautilus, https://nautil.us/the-hidden-butterfly-trade-510827")]],
-    ["drosophila", "La mosca de la fruta", "el animal de laboratorio más usado: más de cien años de experimentos con incontables millones", [real("Max-Planck-Gesellschaft, https://www.mpg.de/10973382")]],
+    ["buitre-dorsiblanco", "El buitre dorsiblanco", "envenenado por el diclofenaco que se daba al ganado: desde los años noventa ha muerto cerca del 99 %", [real(W("White-rumped_vulture")), real("BirdLife International, https://datazone.birdlife.org/species/factsheet/white-rumped-vulture-gyps-bengalensis")]],
     ["saltamontes", "La langosta", "la de las Montañas Rocosas pasó de 12,5 billones en 1875 a desaparecer: la última se recogió en 1904", [real(`${W("Rocky_Mountain_locust")} (la extinta es Melanoplus spretus; la figura es la de la langosta migratoria)`)]],
   ]),
   ...seis("isla", "emblema:paloma", [

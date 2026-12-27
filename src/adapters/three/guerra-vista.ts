@@ -17,7 +17,7 @@ import { MinisGuerra, comandanteSolar } from "./solar-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, nubeSuelo } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -46,6 +46,8 @@ const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandan
 const CAP_GENTE = 480;
 const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
+/** How far behind its middle the camera stands, in times its height (it never turns). */
+export const CAMARA_FUGA = 0.78;
 const GUARDIAN_ALTO = 13;
 /**
  * How many times bigger than at level 1 the hero stands at each (Berón 2026-12-27: «al llegar a niveles elevados deberían ser
@@ -60,7 +62,7 @@ const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.
 const ALTO_BARRA = [0, 4.6, TALLA_UNIDAD.maestro + 1.6, 8.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2] as const;
 const oficioMaestro = (u: UnidadGuerra): string => (u.profesion === "guerrero" || u.profesion === "adepto" ? `|${u.profesion}` : "");
 
-interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
+interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; /** How high over the ground it lands (a floating building). */ readonly alto?: number; t: number }
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -107,6 +109,9 @@ export class GuerraVista {
   private readonly comandantes: Tanda;
   private readonly solaresClave: Tanda;
   private readonly minis = new MinisGuerra();
+  /** The banks of cloud the floating buildings stand on, and their shade on the ground. */
+  private readonly nubes: Tanda;
+  private readonly sombras: Tanda;
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
   readonly listo: Promise<void>;
   /** The plots to choose from while one builds (side's plots; empty: none shown). */
@@ -139,7 +144,7 @@ export class GuerraVista {
   private destellos: Destello[] = [];
   private readonly agujeros = new AgujerosGuerra();
   /** How each building was last drawn (how much bigger, how much of its height), by its place: as it stood when its black hole takes it. */
-  private readonly erguidos = new Map<string, { readonly crece: number; readonly sube: number }>();
+  private readonly erguidos = new Map<string, { readonly crece: number; readonly sube: number; readonly y: number }>();
   private readonly colores: THREE.Color[];
   private marca: { x: number; z: number; ataque: boolean; t: number } | undefined;
   /** The spell being aimed: who casts it, how far it reaches and how wide it lands. */
@@ -186,6 +191,8 @@ export class GuerraVista {
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
+    this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
+    this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), 240));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
@@ -303,7 +310,7 @@ export class GuerraVista {
       const [x, z] = vuela ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
       if (!this.veo(x, z) && !(vuela && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
-        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), t: 0 });
+        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), alto: this.altoEn(...s.a), t: 0 });
       } else if (s.tipo === "liberado") {
         // Its passive spell: a ring of its side's colour opens from it.
         this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: 1.5, cuerpo: true, area: 10, t: 0 });
@@ -313,11 +320,19 @@ export class GuerraVista {
         this.destellos.push({ de: s.de, a: s.a, color: new THREE.Color(h.color), r: 1.5, cuerpo: h.donde === "propio", area: h.radioM || 3.5, t: 0 });
       } else if (s.tipo === "absorbido") {
         const geo = this.geo.get(`${this.p.bandos[s.bando]!.santuario}|${s.edificio}`);
-        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1 }) });
+        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota(s.bando) }) });
       } else if (s.tipo === "rendido" || s.tipo === "vuelve" || s.tipo === "llega") {
         this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
       }
     }
+  }
+
+  /** How high a side's buildings float (m; 0: they stand on the ground), and the one at a place. */
+  private flota(bando: number): number {
+    return santuarioGuerra(this.p.bandos[bando]!.santuario)?.flotaM ?? 0;
+  }
+  private altoEn(x: number, z: number): number {
+    return this.erguidos.get(`${x}|${z}`)?.y ?? 0;
   }
 
   private veo(x: number, z: number): boolean {
@@ -397,20 +412,27 @@ export class GuerraVista {
       const r = radioDe(e.tipo);
       // Every front to the camera, which never turns: as in Berón's plates.
       const yaw = 0;
-      if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, 0, e.z, yaw, 1);
+      // A floating one, on its cloud, rocking a little.
+      const flota = this.flota(e.bando);
+      const y = flota && flota + 0.35 * Math.sin(this.t * 0.9 + e.id);
+      if (flota) {
+        this.nubes.pon(e.x, y + 0.3, e.z, e.id, r * 1.08, flota * 0.6, r * 1.08);
+        this.sombras.pon(e.x, 0.14, e.z, 0, r * 0.98);
+      }
+      if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, y, e.z, yaw, 1);
       const sube = e.obra < 1 ? 0.05 + 0.95 * e.obra : b.fuera ? 0.6 : 1;
       // Each step it has grown, a little bigger (until its plates of a grown building come).
       const crece = 1 + CRECE * ((e.paso ?? 1) - 1);
-      this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, crece, sube * crece, crece);
-      this.erguidos.set(`${e.x}|${e.z}`, { crece, sube });
+      this.tanda(this.edificios, k, this.mat).pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
+      this.erguidos.set(`${e.x}|${e.z}`, { crece, sube, y: flota });
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       // With its side's Solar Commander standing, one of its minis goes round it, giving it energy.
       if (!e.recuerdo && rondados.has(e.id)) {
         const grande = e.tipo === "comandante";
-        this.minis.ronda(this.t, e.id, e.x, e.z, r * (grande ? 2.1 : 1.25) + 3, r * (grande ? 2 : 1.1) * crece);
+        this.minis.ronda(this.t, e.id, e.x, e.z, r * (grande ? 2.1 : 1.25) + 3, y + r * (grande ? 2 : 1.1) * crece);
       }
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
-      const alto = r * (TALLA[e.tipo] ?? TALLA_EDIFICIO).alto * crece * Math.max(0.4, sube) + 5;
+      const alto = r * (TALLA[e.tipo] ?? TALLA_EDIFICIO).alto * crece * Math.max(0.4, sube) + 5 + y;
       let s = this.emblemas.get(e.id);
       if (s && s.userData.paso !== (e.paso ?? 1)) {
         s.removeFromParent();
@@ -449,7 +471,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.solaresClave]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.nubes, this.sombras, this.comandantes, this.solaresClave]) t.acaba();
     this.minis.acaba();
   }
 
@@ -610,11 +632,11 @@ export class GuerraVista {
     for (const h of this.destellos) {
       h.t += dt;
       const k = Math.min(1, h.t / VUELO_S);
-      if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
+      if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + (h.alto ?? 0) * k + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
       if (h.cuerpo || k > 0.7) {
         const e = h.cuerpo ? k : (k - 0.7) / 0.3;
         // An area blow opens out to all it reaches.
-        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.area ? h.area * (0.25 + 0.75 * e) : h.r * (1 + e * 2.2), 1, undefined, h.color);
+        this.ondas.pon(h.a[0], 0.5 + (h.alto ?? 0) + e, h.a[1], 0, h.area ? h.area * (0.25 + 0.75 * e) : h.r * (1 + e * 2.2), 1, undefined, h.color);
       }
     }
     this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
@@ -653,6 +675,11 @@ export class GuerraVista {
       const d = enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - alcanza(u) : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
-    return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);
+    // (a floating building is seen further from the camera than the ground it takes up: either place is it)
+    const lejos = (e: Recuerdo) => {
+      const dz = Math.max(e.z - this.flota(e.bando) * CAMARA_FUGA, Math.min(e.z, z));
+      return Math.hypot(e.x - x, dz - z);
+    };
+    return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && lejos(e) < radioDe(e.tipo) + 1);
   }
 }

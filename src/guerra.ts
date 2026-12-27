@@ -9,7 +9,7 @@ import { PRIMER_SOLAR_PUNTO, Partida, enCampo, manosDe, type BandoGuerra, type S
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { TRAGA_S } from "./adapters/three/agujero-guerra";
-import { GuerraVista, comandanteClave } from "./adapters/three/guerra-vista";
+import { CAMARA_FUGA, GuerraVista, comandanteClave } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
 import type { OpcionHeroe } from "./ui/heroe-guerra";
@@ -33,7 +33,7 @@ export interface BandoSala {
 const especie = (id: string): string => figuraDeEspecie(id)?.nombre ?? id;
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
-const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
+const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: CAMARA_FUGA, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
 
 /** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.4). */
 export interface OpcionesGuerra {

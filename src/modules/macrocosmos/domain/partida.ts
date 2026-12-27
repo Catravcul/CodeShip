@@ -236,7 +236,7 @@ export class Partida {
   private celdas = new Map<number, UnidadGuerra[]>();
 
   constructor(o: OpcionesPartida) {
-    this.terreno = new Terreno(o.bandos.length);
+    this.terreno = new Terreno(o.bandos.length, new Set(o.bandos.flatMap((b, i) => (santuarioGuerra(b.santuario)?.canones ? [i] : []))));
     this.niebla = new Niebla(this.terreno, o.bandos.length);
     this.solaresPuntos = this.terreno.puntos.flatMap(solaresPunto);
     const { bases } = this.terreno;

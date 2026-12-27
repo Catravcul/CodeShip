@@ -42,7 +42,7 @@ o con «Ir» desde Áreas.
 Santa Cruz**, de la costa a la pampa (Charles Darwin Foundation, «Galapagos Species Checklist»; Wikipedia de cada
 especie; Jackson 1993). Antes fueron los valles de Hunza–Nagar en el Karakórum (Khunjerab, Batura, Rakaposhi): sus
 especies siguen en `data/bioma-karakorum.ts` (`KARAKORUM_SPECIES`, solo para las pruebas de su morfología), fuera de la
-isla. Los **insectos gigantes de la nave** (abajo) siguen siendo de Gilgit-Baltistán.
+isla; varias viven en la tierra del reino en las guerras ([macrocosmos.md](macrocosmos.md) §7.6). Los **insectos gigantes de la nave** (abajo) siguen siendo de Gilgit-Baltistán.
 
 ## Dónde está el código
 

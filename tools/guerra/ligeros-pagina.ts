@@ -6,7 +6,8 @@ import { DragonSabana } from "../../src/adapters/three/dragon-sabana";
 import { buildS1Scene } from "../../src/adapters/three/s1-models";
 import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles-polo";
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
-import { CUERPO_ELLA, Wendigo } from "../../src/adapters/three/wendigo";
+import { Wendigo } from "../../src/adapters/three/wendigo";
+import { BESTIAS_GUERRA } from "../../src/adapters/three/guerra-completos";
 import { descargar, montarGlb } from "../../src/adapters/three/descarga";
 import { urlModeloPersona } from "../../src/adapters/three/persona-modelo";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
@@ -310,13 +311,11 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await d.listo;
     root = d.root;
   } else if (id === "dragon-hielo") root = new DragonHieloVista(rondaDragonPolo()).vista.root;
-  else if (id === "wendigo" || id === "wendigo-ella") {
-    const w = id === "wendigo" ? new Wendigo(1) : new Wendigo(1, undefined, undefined, undefined, CUERPO_ELLA);
+  else if (BESTIAS_GUERRA[id]) {
+    const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS_GUERRA[id]);
     await w.listo;
     root = w.root;
   }
-  // The savanna's final bosses, freed (Berón's plates «Sabana hombre libre» and «Sabana mujer libre»): their sculpted bodies as they stand.
-  else if (id.startsWith("wendigo-sabana")) root = (await descargar(urlModeloPersona(id.endsWith("-ella") ? "sabanamujerlibre" : "sabanahombrelibre"), (datos, texturas) => montarGlb(datos, texturas, "/modelos/personas/"))).scene;
   else {
     const e = CATALOGO_EDIFICIOS.find((x) => x.id === id)!.exterior();
     await e.listo;

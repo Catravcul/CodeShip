@@ -46,11 +46,23 @@ export interface CuerpoWendigo {
   readonly cola: boolean;
   /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
   readonly altoEsculpido: number;
+  /** What glows on it (`<bone>_brillo`): the pole's blue fire, if it says nothing. */
+  readonly brillo?: number;
 }
 /** His: nearly on all fours, as his sheet. */
 export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
 /** Hers: upright on longer, straighter legs, the clawed hands well away from her body, the feet apart (her sheet). */
 export const CUERPO_ELLA: CuerpoWendigo = { modelo: "wendigo-liberada", encorva: 0.3, cuello: -0.25, cabeza: 0.12, hombro: 0, abre: 0.38, codo: -0.35, cadera: 0.2, piernas: { cadera: -0.12, rodilla: 0.38, tobillo: -0.52 }, pelvisY: 2.06, cola: false, altoEsculpido: 4.25 };
+/**
+ * The savannah's two (Berón 2026-12-27: «los de la sabana también hace falta que tengan una forma liberada más animal»):
+ * beasts of bark, roots and embers on the same bones (tools/blender/wendigo_sabana.py stands them the same way). He, heavy
+ * and stooped, nearly as the pole's; she, slimmer and less bent. Both with a tail.
+ */
+const BRASA = 0xffa040;
+export const CUERPO_SABANA_EL: CuerpoWendigo = { modelo: "wendigo-sabana-liberado", encorva: 0.78, cuello: -0.4, cabeza: -0.22, hombro: -0.5, abre: 0.22, codo: -0.5, cadera: 0.12, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 4.02, brillo: BRASA };
+export const CUERPO_SABANA_ELLA: CuerpoWendigo = { modelo: "wendigo-sabana-liberada", encorva: 0.55, cuello: -0.35, cabeza: -0.1, hombro: -0.3, abre: 0.3, codo: -0.45, cadera: 0.16, piernas: { cadera: -0.18, rodilla: 0.56, tobillo: -0.74 }, pelvisY: 2.03, cola: true, altoEsculpido: 4.37, brillo: BRASA };
+/** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */
+export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA };
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
  * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down
@@ -63,13 +75,13 @@ const piezas = new Map<string, Promise<ReadonlyMap<string, THREE.Object3D>>>();
 /** Where a body's sculpted pieces are downloaded from (who waits for them shows their progress: descarga.ts `Espera`). */
 export const urlLiberado = (modelo: string): string => `${import.meta.env.BASE_URL}modelos/${modelo}.glb`;
 
-function piezasLiberado(modelo: string): Promise<ReadonlyMap<string, THREE.Object3D>> {
+function piezasLiberado({ modelo, brillo: color = 0x8fd0ff }: CuerpoWendigo): Promise<ReadonlyMap<string, THREE.Object3D>> {
   const ya = piezas.get(modelo);
   if (ya) return ya;
   const url = urlLiberado(modelo);
   const p = descargar(url, async (datos, texturas) => {
     const gltf = await montarGlb(datos, texturas);
-    const brillo = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, fog: false });
+    const brillo = new THREE.MeshBasicMaterial({ color, fog: false });
     const m = new Map<string, THREE.Object3D>();
     gltf.scene.traverse((o) => {
       const malla = o as THREE.Mesh;
@@ -446,7 +458,7 @@ export class Wendigo {
   private async vestir(): Promise<void> {
     let P: ReadonlyMap<string, THREE.Object3D>;
     try {
-      P = await piezasLiberado(this.cuerpo_.modelo);
+      P = await piezasLiberado(this.cuerpo_);
     } catch {
       return;
     }

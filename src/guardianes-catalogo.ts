@@ -32,7 +32,7 @@ import { personFigure, type CubeFigure } from "./adapters/three/interior/figure"
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { DragonVista } from "./adapters/three/s3-dragon";
-import { CUERPO_EL, CUERPO_ELLA, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
+import { BESTIAS, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
 import { ALTURA_FIGURA_M } from "./jefes-escena";
 import { KrakenS2 } from "./s2-kraken";
 
@@ -389,7 +389,7 @@ function insignia(i: InsigniaDef): EntradaCatalogo {
 
 // ── The Wendigos ──
 /** Those whose freed form is a beast with its own bones (adapters/three/wendigo.ts). */
-export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA };
+export { BESTIAS };
 /** Who wears a Wendigo's form on the game's skeleton (personFigure's name), if someone does; the first, by his name alone. */
 export const figuraWendigo = (j: JefeFinal, forma: FormaJefe): string | undefined => (forma === "humana" ? (j.figuras?.humana ?? "Wendigo") : j.figuras?.liberada);
 

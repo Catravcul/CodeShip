@@ -210,6 +210,11 @@ export class JefesEscena {
     return q?.vista && botonMuestra(q.j, q.vista, q, this.o.say);
   }
 
+  /** Whether she is within reach of one of them, even with nothing to offer now (its freed form on its way, or fading). */
+  junto(ella: Ella): boolean {
+    return this.todos.some((w) => w.vista && w.cerca && lejos(w, ella) < ALCANCE_M);
+  }
+
   seres(): SerEnEscena[] {
     return this.todos.flatMap((q) => (q.vista && q.cerca ? [{ nombre: q.j.nombre, clase: "persona" as const, x: q.p.x, y: q.y, z: q.p.z, objeto: q.vista.root, largoM: q.vista.alto }] : []));
   }

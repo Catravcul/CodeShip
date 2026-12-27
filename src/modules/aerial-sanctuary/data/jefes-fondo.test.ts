@@ -23,8 +23,10 @@ describe("los dos jefes finales en el mundo abierto del fondo marino", () => {
     }
   });
   it("«Luz» se atenúa junto a ellos y es entera de lejos", () => {
-    expect(luzJuntoAJefe(4)).toBeLessThan(0.1);
-    expect(luzJuntoAJefe(60)).toBe(1);
+    expect(luzJuntoAJefe(4, 0)).toBeLessThan(0.1);
+    expect(luzJuntoAJefe(60, 0)).toBe(1);
+    // Mirando a otro lado, entera.
+    expect(luzJuntoAJefe(4, 1.5)).toBe(1);
   });
   it("cerca de donde sale Doménica, mirando hacia la compuerta, y con el paso libre entre los dos", () => {
     for (const s of sitios) {

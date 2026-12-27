@@ -1,4 +1,5 @@
-import { FOSA } from "./fondo-hadal";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { FOSA, type SitioFondo } from "./fondo-hadal";
 
 /**
  * DÓNDE ESTÁN LOS DOS JEFES FINALES DEL FONDO MARINO en su mundo abierto (docs/design/jefes-finales.md «En el fondo
@@ -10,12 +11,25 @@ export const JEFES_FONDO = {
   ladoM: 5,
   /** La luz fría que dan sus espíritus: sin ella, a 7 434 m no se les ve (nuestro). */
   luz: { color: 0xbff5dc, intensidad: 16, alcanceM: 18, altoM: 4.5 },
-  /** Desde aquí hacia ellos, «Luz» se atenúa sola: de cerca los quemaría (nuestro). */
-  atenuaM: 24,
+  /** Desde aquí hacia ellos, los focos que les apuntan (a menos de `atenuaRad` de su eje) se atenúan solos: de cerca los quemarían (nuestro). */
+  atenuaM: 20,
+  atenuaRad: [0.5, 0.8],
 } as const;
 
-/** Lo que queda de «Luz» a `d` metros del más cercano de los dos (1: entera). */
-export const luzJuntoAJefe = (d: number): number => Math.min(1, (d / JEFES_FONDO.atenuaM) ** 1.5);
+/** Lo que queda de un foco (1: entero) a `d` metros de uno de los dos, que está a `angulo` rad de su eje. */
+export function luzJuntoAJefe(d: number, angulo: number): number {
+  const [dentro, fuera] = JEFES_FONDO.atenuaRad;
+  const aparta = Math.min(1, Math.max(0, (angulo - dentro) / (fuera - dentro)));
+  const k = Math.min(1, (d / JEFES_FONDO.atenuaM) ** 1.5);
+  return k + (1 - k) * aparta;
+}
+
+/** Los dos en el Mapa del fondo, el de la nave y el de su propia página («Ir»: fondo-hadal.ts `ir`). */
+export const lugaresJefesFondo = (): readonly SitioFondo[] =>
+  jefesDe("fondo").map((j, i) => {
+    const { x, z } = sitiosJefesFondo()[i]!;
+    return { id: `jefe:${j.id}`, nombre: j.nombre, que: `Jefe final, nivel 5, delante de la compuerta del fondo: en su forma humana, con sus animales fantasma; el botón naranja te enseña su forma liberada. ${j.fuente}`, x, z, r: 3, reality: "ficcion" };
+  });
 
 export interface SitioJefeFondo {
   readonly x: number;

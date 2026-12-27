@@ -30,6 +30,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
       { where: "Interiores: vista", file: "src/interior.ts" },
       { where: "Estación: vista", file: "src/station-interior.ts" },
       { where: "Salas a pie: vista", file: "src/walk-room.ts" },
+      { where: "Fondo de la fosa: la forma liberada de un jefe final", file: "src/fondo-hadal.ts" },
     ],
   },
   root: { drawing: "Una semilla con tres brotes", meaning: "La raíz del menú en árbol", usedIn: [{ where: "Menú de vuelo: raíz", file: "src/adapters/three/flight-view.ts" }] },

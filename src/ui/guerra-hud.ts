@@ -88,6 +88,8 @@ export interface MandoGuerra {
   alHeroe(): void;
   /** Sends the hero into that building to train. */
   formar(id: number, actividad: string): void;
+  /** The hero leaves the training, and what was asked for after it. */
+  sacarHeroe(): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
   despedir(): void;
@@ -258,7 +260,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro, y rétalo con los animales.</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -458,6 +460,7 @@ export class GuerraHud {
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "heroe") m.alHeroe();
+    else if (d.a === "sacar") m.sacarHeroe();
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma);
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();

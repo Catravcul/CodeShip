@@ -167,7 +167,8 @@ export class GuerraVista {
         if (id) pedidos.push(ligero(id).then((g) => this.cambia(k, encaja(g, { ancho: r * t.ancho, alto: r * t.alto })), (err: unknown) => console.warn("guerra:", id, err)));
       }
       sg.maestros.forEach((m) => this.criaturas.set(`2|${m}`, this.nueva(new Tanda(maestro(m), this.mat, 120))));
-      this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
+      // Its six insignias, each its own animal: they are told apart by their shape.
+      sg.insignias.forEach((q, i) => this.criaturas.set(`3|${s}|${i}`, this.nueva(new Tanda(insignia(q.especie), this.mat, 60))));
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
         pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
       pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
@@ -385,7 +386,7 @@ export class GuerraVista {
       this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
     } else {
       const ms = santuarioGuerra(s)!.maestros;
-      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : u.nivel === 5 ? `5|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
+      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const vuela = u.nivel === 4;
       const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;

@@ -26,7 +26,7 @@ export interface UnidadGuerra extends Cambiante {
   /** It may grow: the hero climbs from 1 to 6. What it strikes with, how far and how much it withstands go by it. */
   nivel: Nivel;
   readonly profesion: Profesion;
-  /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`). */
+  /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`); at level 3, which of its six insignias (`insignias`). */
   readonly jefe?: number;
   x: number;
   z: number;
@@ -287,6 +287,7 @@ export class Partida {
   /** Whether one of that level and trade may join now: each comes out of its own building (`casaDe`). */
   puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero", jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
+    if (n === 3 && jefe !== undefined && !santuarioGuerra(b.santuario)?.insignias[jefe]) return no("jefe");
     // One of each guardian.
     if (n === 4 && jefe !== undefined && this.cuantos(b, 4, jefe) > 0) return no("tope");
     const casa = casaDe(n, profesion);
@@ -294,23 +295,23 @@ export class Partida {
     return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
-  /** `jefe`: at levels 4 and 5, which of its two guardians or final bosses is called; none said, the one it has fewest of. */
+  /** `jefe`: at levels 3, 4 and 5, which of its insignias, guardians or final bosses is called; none said, the one it has fewest of. */
   reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 3 || n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
     return SI;
   }
 
-  /** How many of that guardian or final boss it has, those on their way too. */
+  /** How many of that insignia, guardian or final boss it has, those on their way too. */
   private cuantos(b: BandoGuerra, n: Nivel, jefe: number): number {
     return this.unidades.filter((u) => u.bando === b.id && u.nivel === n && u.jefe === jefe).length + b.colas.filter((c) => c.nivel === n && c.jefe === jefe).length;
   }
 
-  private jefeQueFalta(b: BandoGuerra, n: 4 | 5): number {
+  private jefeQueFalta(b: BandoGuerra, n: 3 | 4 | 5): number {
     const s = santuarioGuerra(b.santuario);
-    const hay = ((n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
+    const hay = ((n === 3 ? s?.insignias : n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
     return hay.indexOf(Math.min(...hay));
   }
 

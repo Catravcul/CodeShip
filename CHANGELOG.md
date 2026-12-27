@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-27
 - **Guerras: el héroe construye y repara** (Berón): más rápido con cada nivel (de ×1,5 a ×3 él solo), y gana experiencia con ello; al acabar sigue con el edificio más cercano que lo necesite ([macrocosmos §7.3](docs/design/macrocosmos.md)).
+- **La web en local, con un doble clic** (Berón): `web-local.cmd` baja lo último de `integracion`, o la rama que se le diga, y abre el juego en el ordenador ([web-local.md](docs/web-local.md)).
 - **Guerras: los edificios se levantan y se reparan solos, y reparar cuesta** (Berón): ya no hay constructores en el campo; un edificio gastado se repara cuando lo dejan en paz y paga la parte de su coste que repara. Los Wendigos y el héroe, a su lado, lo aceleran (se les manda tocando el edificio). La trampa de recursos da también todo el conocimiento ([macrocosmos §5.3](docs/design/macrocosmos.md)).
 - **Guerras: el Comandante del Agua es el de su diseño** (Berón): el mismo árbol del mundo abierto, con su tronco de vetas turquesa, sus raíces, ramas, flores y frutos-río, aligerado parte por parte ([guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md)).
 - **Guerras: un punto negro se traga el edificio entero** (Berón): se abre sobre el tejado y el edificio se estira hacia él en hilos que giran, del tejado a la base, hasta desaparecer ([macrocosmos §7.5](docs/design/macrocosmos.md)).

@@ -202,6 +202,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.
 - **La rival, con la misma niebla** (*lectura nuestra*): manda a su explorador, solo va a por lo que ha visto, reúne cada
   oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
+- **Edificios de frente a la cámara**, los de todos los bandos: la cámara no gira y así se ve la fachada de las láminas.
 - **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
   (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales pasean, huyen de
   la gente y no toman parte; se dibujan al doble de su largo real (reglas §6.3).

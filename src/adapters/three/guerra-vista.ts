@@ -266,7 +266,8 @@ export class GuerraVista {
       const b = p.bandos[e.bando]!;
       const k = `${b.santuario}|${e.tipo}`;
       const r = radioDe(e.tipo);
-      const yaw = Math.atan2(-b.x, -b.z);
+      // Every front to the camera, which never turns: as in Berón's plates.
+      const yaw = 0;
       if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, 0, e.z, yaw, 1);
       const sube = e.obra < 1 ? 0.05 + 0.95 * e.obra : b.fuera ? 0.6 : 1;
       this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, 1, sube, 1);

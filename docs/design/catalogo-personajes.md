@@ -798,8 +798,10 @@ tope. La lámina no está en el repo.
 - **En las guerras:** el cuerpo entero es la misma clase `Wendigo` con `CUERPO_ELLA`; el ligero se rehace con
   `node tools/guerra/ligeros.mjs wendigo-ella` (con `npx vite --port 5199` en marcha) cada vez que cambia su modelo. El
   ligero se cuece ya con su postura (`ligeros-pagina.ts` le da un fotograma de pie antes de recoger las mallas; sin él
-  salía con las patas rectas, los pies bajo el suelo y los brazos tiesos). El de él (`wendigo.glb.gz`) sigue cocido sin
-  postura: se arregla al rehacerlo, cuando su hilo lo decida.
+  salía con las patas rectas, los pies bajo el suelo y los brazos tiesos). El de él (`wendigo.glb.gz`) era
+  todavía el Wendigo dibujado por código, de antes de su lámina, y sin postura: está rehecho desde su bestia esculpida,
+  posado y envuelto en una piel como el de ella (`ENVUELTOS`: simplificado como una malla, salía en jirones). Su modelo
+  grande no cambia.
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su

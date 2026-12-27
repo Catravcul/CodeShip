@@ -20,6 +20,8 @@ function update() {
   }
   try {
     git("fetch", "origin", branch);
+    // An older branch without the launcher would delete it from this copy, and the next double click would fail.
+    git("cat-file", "-e", "FETCH_HEAD:web-local.cmd");
     git("checkout", "--detach", "FETCH_HEAD");
     console.log(`Al día con ${branch}.`);
   } catch (error) {

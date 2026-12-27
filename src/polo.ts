@@ -19,10 +19,10 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { Wendigo } from "./adapters/three/wendigo";
 import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
-import { dondeGuardianPolo, formaGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
+import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { jefesDe } from "@modules/jefes/data/jefes";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
-import { JefesEscena } from "./jefes-escena";
+import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -294,7 +294,9 @@ export function crearPolo(o: {
 
   const guardian = new Wendigo(ESCALA_HEROE_WENDIGO, { x: RONDA_POLO.x, z: RONDA_POLO.z }, dondeGuardianPolo, { vueloM: HEROE_WENDIGO.vueloM.value, zancadaS: ZANCADA_HEROE_S });
   scene.add(guardian.root);
-  // In peace he walks his round as a man (his sheet, Berón 2026-12-26); freed, the beast above, only to fly.
+  // He goes his round as a man (his sheet, Berón 2026-12-26), on the ice and in the air: flying with the grimorio is a
+  // spell, and «todos los hechizos los puede hacer de forma humana» (Berón 2026-12-27). The beast above gives him his
+  // place, his turn and his height; it is seen only when he frees himself.
   const guardianHumano = { g: new THREE.Group(), f: personFigure("Wendigo") };
   guardianHumano.g.scale.setScalar(HEROE_WENDIGO.altoHumanoM.value / 1.78); // (the figure is 1,78 m tall)
   guardianHumano.g.add(guardianHumano.f.root);
@@ -319,10 +321,25 @@ export function crearPolo(o: {
     const v = new JefeFinalVista(jefeWendigo, { humana: guardianHumano.g, liberada: () => guardian.listo.then(() => liberado) });
     scene.add(v.root);
     void guardianHumano.f.modeloListo.then(() => v.vestir());
-    // He frees it to fly, not against a threat: back to the man as soon as he is on the ice; and the beast, fetched now.
+    // Nothing on his round frees him (modules/jefes/domain/liberacion.ts): the beast is shown when she asks to see it,
+    // for as long as that lasts; fetched now.
     v.calmaS = 0;
     v.pedir();
     return v;
+  };
+  /** Seconds left of the freed form she asked to see (jefes-escena.ts PEDIDA_S), and what the orange button offers by him. */
+  const muestraGuardian = { pedida: 0 };
+  const aquiGuardian = () => {
+    const v = vistaGuardian;
+    if (!v?.liberable || Math.hypot(guardian.root.position.x - paseo.x, guardian.root.position.z - paseo.z) > ALCANCE_M) return undefined;
+    return botonMuestra(jefeWendigo, v, muestraGuardian, (tx, s) => o.say(tx, s));
+  };
+  /** The man on his round: walking on the ice, flying (the grimorio) off it. */
+  const moverGuardianHumano = (dt: number): void => {
+    zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3;
+    if (guardian.enVuelo > 0.15) guardianHumano.f.fly(zancadaGuardian, true, { climb: 0, superhero: true });
+    else guardianHumano.f.walk(zancadaGuardian, 1);
+    guardianHumano.f.update(dt);
   };
   // The other one, the woman (her sheet, Berón 2026-12-26), stands in the middle of his round, facing where she arrives.
   const jefes = new JefesEscena({
@@ -356,7 +373,7 @@ export function crearPolo(o: {
       .filter((q) => q.kind !== "copa")
       .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
     { id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
-    { id: "guardian", label: "El Wendigo (héroe)", desc: `En paz anda su ronda por la banquisa como hombre (${HEROE_WENDIGO.altoHumanoM.value.toLocaleString("es")} m); liberado (${HEROE_WENDIGO.altoM.value.toLocaleString("es")} m con las astas) vuela bajo con el grimorio de la magnate`, x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
+    { id: "guardian", label: "El Wendigo (héroe)", desc: `Anda su ronda por la banquisa como hombre (${HEROE_WENDIGO.altoHumanoM.value.toLocaleString("es")} m) y así vuela bajo con el grimorio de la magnate; se libera (${HEROE_WENDIGO.altoM.value.toLocaleString("es")} m con las astas) solo ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
     ...ESTACIONES.map((e) => ({ id: `estacion:${e.id}`, label: e.nombre, desc: "Cambia la estación: la altura del sol, las charcas, las cascadas y los araos", x: 0, z: 0, r: 1, cat: "Estación" })),
     { id: "hora:mediodia", label: "Ir al mediodía", desc: "El sol en lo más alto (en otoño, apenas 7°)", x: 0, z: 0, r: 1, cat: "Hora" },
     { id: "hora:tarde", label: "Ir a la tarde (18:00)", desc: "El sol rasante del atardecer polar", x: 0, z: 0, r: 1, cat: "Hora" },
@@ -447,33 +464,28 @@ export function crearPolo(o: {
       guardian.frame(dt);
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
-      const humano = formaGuardianPolo(guardian.enVuelo) === "humana";
       const lejos = guardian.root.position.distanceTo(o.camera.position);
-      // Made while he walks as a man: a vista starts in the human form, and in flight the beast would vanish to change again.
-      if (!vistaGuardian && humano && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
+      if (!vistaGuardian && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
       if (vistaGuardian) {
         const r = guardian.root;
         vistaGuardian.root.position.copy(r.position);
         vistaGuardian.root.rotation.y = r.rotation.y;
         vistaGuardian.root.updateMatrix();
         liberado.matrix.copy(vistaGuardian.root.matrix).invert();
-        vistaGuardian.frame(dt, !humano, Math.min(1, Math.max(0, (LUZ_JEFE_M - lejos) / 10)));
-        // Past 300 m the man is a dot: not drawn, nor moved (the beast in flight is seen from afar, as before).
+        if (vistaGuardian.liberable) muestraGuardian.pedida = Math.max(0, muestraGuardian.pedida - dt);
+        vistaGuardian.frame(dt, muestraGuardian.pedida > 0, Math.min(1, Math.max(0, (LUZ_JEFE_M - lejos) / 10)));
+        // Past 300 m the man is a dot: not drawn, nor moved.
         guardianHumano.g.visible = lejos < 300;
-        if (vistaGuardian.mezcla < 1 && lejos < 300) {
-          guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
-          guardianHumano.f.update(dt);
-        }
+        if (vistaGuardian.mezcla < 1 && lejos < 300) moverGuardianHumano(dt);
       } else {
-        // From afar: the beast while it flies, the man while he walks (past 300 m a dot: not drawn, nor moved).
-        guardian.root.visible = !humano;
-        const cerca = humano && lejos < 300;
+        // From afar, the man (past 300 m a dot: not drawn, nor moved); the beast, never.
+        guardian.root.visible = false;
+        const cerca = lejos < 300;
         guardianHumano.g.visible = cerca;
         if (cerca) {
           guardianHumano.g.position.copy(guardian.root.position);
           guardianHumano.g.rotation.y = guardian.root.rotation.y;
-          guardianHumano.f.walk((zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3), 1);
-          guardianHumano.f.update(dt);
+          moverGuardianHumano(dt);
         }
       }
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
@@ -609,7 +621,7 @@ export function crearPolo(o: {
     aqui: () => {
       if (viaje) return undefined;
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
-      if (!st) return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
+      if (!st) return paseo.volando ? undefined : aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },

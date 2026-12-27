@@ -8,18 +8,12 @@ import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
  */
 export const RONDA_POLO = { x: -150, z: 190, r: 18 } as const;
 
-/** His two forms (Berón 2026-12-26, with their sheets): the man seen in the sanctuary in peace, and the freed beast. */
-export type FormaWendigo = "humana" | "liberada";
-
-/**
- * Which form he is in on his round. «La forma humana sería como se vería en el santuario en tiempos de paz, la forma
- * liberada es más poderosa y solo la usa cuando es necesario» (Berón 2026-12-26): he walks as a man and frees his form
- * only while he is off the ground (`vuelo`, 0 on the ice … 1 at his flying height). That flying is «when it is needed»
- * is our reading (fiction), to be confirmed.
+/*
+ * His two forms (Berón 2026-12-26, with their sheets): the man seen in the sanctuary in peace, and the freed beast. On
+ * his round he is the man, on the ice and in the air: «todos los hechizos los puede hacer de forma humana» (Berón
+ * 2026-12-27), and flying with the grimorio is one. When he frees himself is every final boss's rule
+ * (modules/jefes/domain/liberacion.ts).
  */
-export function formaGuardianPolo(vuelo: number): FormaWendigo {
-  return vuelo > 0 ? "liberada" : "humana";
-}
 
 /** Where it stands at its clock t (s), anticlockwise at the hero's pace, and where it faces (rad, from +z towards +x). */
 export function dondeGuardianPolo(t: number): { readonly x: number; readonly z: number; readonly rumbo: number } {

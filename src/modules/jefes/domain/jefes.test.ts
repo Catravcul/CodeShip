@@ -24,7 +24,7 @@ describe("las dos formas de un jefe final", () => {
     expect(volviendo.mezcla).toBeLessThan(0.8);
     expect(pasoForma(volviendo, 0.05, true).mezcla - volviendo.mezcla).toBeCloseTo(0.05 / CAMBIO_S);
   });
-  it("quien se libera para volar y no ante una amenaza (calma 0) vuelve a hombre en cuanto deja de hacer falta", () => {
+  it("sin calma (calma 0: la muestra de su forma liberada en el Polo) vuelve a hombre en cuanto deja de hacer falta", () => {
     let e = correr(EN_PAZ, CAMBIO_S + 0.1, true);
     expect(pasoForma(EN_PAZ, 0.05, true, 0).mezcla).toBeGreaterThan(0);
     for (let t = 0; t < CAMBIO_S + 0.1; t += 0.05) e = pasoForma(e, 0.05, false, 0);

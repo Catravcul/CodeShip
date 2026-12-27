@@ -661,8 +661,8 @@ está en el repo.
   `gradient_direction="ascent"` y las caras invertidas.
 - **Peso:** 272.000 triángulos y 7,1 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
   `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
-- **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre
-  mientras anda, liberado (el héroe de hueso de 3 m) mientras vuela (`polo/domain/guardian.ts` `formaGuardianPolo`).
+- **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre,
+  ande o vuele (Berón 2026-12-27); liberado (el héroe de hueso de 3,50 m), según la regla de los jefes ([jefes-finales.md](jefes-finales.md)).
 - **Vuelta 6:** el tocado en marfil con las alas en punta (antes una varilla de la cinta se leía como un hueso cruzado
   sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
 - **Vuelta 7:** la melena en ondas (`melena`: más vueltas y más onda por mechón) con 44 mechones sueltos que se
@@ -672,6 +672,9 @@ está en el repo.
   gozne de la rodilla, el grueso del muslo, para no clavarse en él al sentarse); la puntera del calzado es negra, clara solo en su borde.
 - **Vuelta 9:** sombra ahumada alrededor de los ojos (`eyeShadow`), astas más oscuras y dos colmillos con su anilla
   atados a los mechones a cada lado de la cara, por fuera del pelo (`casco`).
+- **Vuelta 10 (Berón 2026-12-27: «el cuerpo del hombre se ve más grueso que el del diseño»):** lleva el cuerpo fino del
+  jefe de la Sabana (`CUERPO_FINO`: sin músculo añadido, tronco más estrecho, cintura entrada y cuello fino; los mismos
+  valores que `lamina_sabana_el.py`). La venda del dorso de la mano ya no puede pegarse al muslo (`Percha.solo`).
 - **Pendiente de las vueltas:** placas de la cadera más
   grandes; la falda aún cuelga solo de la cadera (las piernas la atraviesan al andar). Sus espíritus y su forma liberada
   ya están ([jefes-finales.md](jefes-finales.md)); en las guerras el héroe sigue midiendo 3 m (`macrocosmos/data/ejercito.ts`),

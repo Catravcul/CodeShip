@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-27
+- **Regla de liberación de los jefes finales** (Berón): solo se liberan ante un enemigo de su nivel, o en combate con la energía bajo la mitad; al liberarse recobran la energía y doblan sus poderes, y todos sus hechizos los hacen en forma humana. Por eso el Wendigo vuela ahora de hombre en el Polo, los jefes guardan a Doménica de los animales sin liberarse, y el botón naranja enseña la forma liberada de muestra ([jefes-finales.md](docs/design/jefes-finales.md)).
+- **El Wendigo en forma humana, vuelta 10**: el cuerpo fino del jefe de la Sabana, más parecido a su lámina.
+
 ## 2026-12-26
 - **El Wendigo en forma humana, vuelta 9**: sombra ahumada en los ojos, astas más oscuras y colmillos atados a los mechones junto a la cara.
 - **La Wendigo liberada, vuelta 7**: la falda se abre sobre los muslos y cae hasta las espinillas por los costados y por detrás.

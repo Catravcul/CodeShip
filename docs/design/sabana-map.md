@@ -126,7 +126,9 @@ en la sabana de Lengai; aquella, con su dragón, se conserva tal cual mientras t
 - **Dónde**: la Matriz Fundacional (SAB-003) en B2, sobre la gran meseta (−2500, −2450), el sitio de la lámina 11; el
   de la lámina 06 (E5) sigue marcado con su banderola clara, sin decidir. Las Residencias (SAB-004) en B4 (−2500, −250)
   y el Centro de Convivencia (SAB-005) en F7 (1500, 2500). Los tres con la entrada al sur.
-- **El claro de la Matriz es el más ancho** (200 m de radio llano, antes 120): sus tres árboles abarcan 260 m y lo que
+- **Tres crecieron enteros** (Berón 2026-12-27) para que quepan sus muebles: Convivencia y Alimentación ×2 (claro llano de
+  210 m), Residencias ×1,4 (170 m).
+- **El claro de la Matriz** (200 m de radio llano, antes 120): sus tres árboles abarcan 260 m y lo que
   su modelo tiene en el suelo (raíces, manantial y lago) llega a 185 m. Por eso hubo que volver a hornear el relieve.
   La meseta es llana ahí (±3 m), así que apenas cambia. El lugar «La gran meseta» del Mapa, que caía dentro del claro,
   pasa a 320 m al sur de la Matriz: desde ahí se la ve entera.

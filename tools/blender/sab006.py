@@ -143,6 +143,11 @@ ROJO, AMARILLO, VERDE = (0.86, 0.05, 0.04), (0.98, 0.7, 0.08), (0.2, 0.72, 0.1)
 ORO_MARCO = (1.0, 0.74, 0.14)  # (round 33) the apple's frame: the sheets' bright yellow gold, where the rest is a warmer wood
 TRONCO = (1.0, 0.78, 0.42)  # the pale bark warmed to the sheet's golden brown
 
+# How much larger than it is drawn here the building stands, all but its furniture, railings and steps: so much that every
+# piece of its rooms fits on its deck with two metres to pass (salas_en_sitio.py; docs/design/reglas.md §2.15).
+ESCALA = 2.0
+UNO = 1 / ESCALA  # a real metre, as drawn here
+
 # ── The measures (read off the plantilla's hero and front views) ─────────────────────────────────────────────────────
 
 # The front view (orthographic) gives the widths and heights at 0,079 m/px of its 760-px crop: the side trunks 60 m apart,
@@ -259,7 +264,7 @@ def losa(m, c, R, z, hueco=0.0, g=1.7, n=56, radios=12):
                 tubo(m, [polar(R * q - 0.2, TAU * i / 32, z - g - 0.35) for i in range(32)], 0.3, ORO, 5, True, ORO_C)
 
 
-def barandal(m, c, R, z, huecos=(), alto=1.15, paso=3.2, luces=4):
+def barandal(m, c, R, z, huecos=(), alto=1.15 * UNO, paso=2.4, luces=4):
     """A rim's railing: gold posts, a gold rail above and below, glass between; a small lamp on some posts."""
     c = Vector((c[0], c[1], 0))
     for a0, a1 in arcos_libres(huecos):
@@ -268,19 +273,19 @@ def barandal(m, c, R, z, huecos=(), alto=1.15, paso=3.2, luces=4):
         for i in range(k if entero else k + 1):
             a = a0 + (a1 - a0) * i / k
             p = c + polar(R, a, z)
-            barra(m, p, p + Z * alto, redondo(0.1, 6), ORO, ORO_C, testa=False)
+            barra(m, p, p + Z * alto, redondo(0.1 * UNO, 6), ORO, ORO_C, testa=False)
             if i % luces == 0:
-                barra(m, p + Z * alto, p + Z * (alto + 0.75), redondo(0.045, 5), ORO, ORO_C, testa=False)
-                nivelar(m, (0, 1), bola, p + Z * (alto + 0.95), 0.24, 7, 4, mat=LUZ, col=(1, 0.95, 0.8))
+                barra(m, p + Z * alto, p + Z * (alto + 0.75 * UNO), redondo(0.045 * UNO, 5), ORO, ORO_C, testa=False)
+                nivelar(m, (0, 1), bola, p + Z * (alto + 0.95 * UNO), 0.24 * UNO, 7, 4, mat=LUZ, col=(1, 0.95, 0.8))
             else:
-                bola(m, p + Z * (alto + 0.08), 0.15, 6, 4, mat=ORO, col=ORO_C)
+                bola(m, p + Z * (alto + 0.08 * UNO), 0.15 * UNO, 6, 4, mat=ORO, col=ORO_C)
             if i < k:
                 b = a0 + (a1 - a0) * (i + 1) / k
                 q = c + polar(R, b, z)
-                m.add([p + Z * 0.22, q + Z * 0.22, q + Z * (alto - 0.1), p + Z * (alto - 0.1)], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
+                m.add([p + Z * 0.22 * UNO, q + Z * 0.22 * UNO, q + Z * (alto - 0.1 * UNO), p + Z * (alto - 0.1 * UNO)], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
         fino = max(2, round(R * (a1 - a0) / 1.2))
-        for dz, r in ((alto, 0.085), (0.16, 0.06)):
-            nivelar(m, (0, 1, 2) if dz > 1 else (0, 1), tubo, [c + polar(R, a0 + (a1 - a0) * i / fino, z + dz) for i in range(fino + (0 if entero else 1))], r, ORO, 5, entero, ORO_C)
+        for dz, r in ((alto, 0.085 * UNO), (0.16 * UNO, 0.06 * UNO)):
+            nivelar(m, (0, 1, 2) if dz == alto else (0, 1), tubo, [c + polar(R, a0 + (a1 - a0) * i / fino, z + dz) for i in range(fino + (0 if entero else 1))], r, ORO, 5, entero, ORO_C)
 
 
 def pasarela(m, p0, p1, ancho=4.0, flecha=0.0, g=0.7):
@@ -297,12 +302,12 @@ def pasarela(m, p0, p1, ancho=4.0, flecha=0.0, g=0.7):
         for e in (-1, 1):
             q0, q1 = a + s * e, b + s * e
             m.add([q0 - Z * g, q1 - Z * g, q1 + Z * 0.14, q0 + Z * 0.14][::e], [(0, 1, 2, 3)], ORO, ORO_C, fija=True, nivel=(0, 1, 2))
-            m.add([q0 + Z * 0.22, q1 + Z * 0.22, q1 + Z * 1.2, q0 + Z * 1.2], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
+            m.add([q0 + Z * 0.22 * UNO, q1 + Z * 0.22 * UNO, q1 + Z * 1.2 * UNO, q0 + Z * 1.2 * UNO], [(0, 1, 2, 3)], VIDRIO, (0.62, 0.82, 1.0), fija=True, nivel=(0, 1))
     for e in (-1, 1):
         for i, p in enumerate(pts):
-            barra(m, p + s * e, p + s * e + Z * 1.3, redondo(0.1, 6), ORO, ORO_C, testa=False)
-            bola(m, p + s * e + Z * 1.38, 0.15, 6, 4, mat=ORO, col=ORO_C)
-        nivelar(m, (0, 1, 2), tubo, [p + s * e + Z * 1.3 for p in pts], 0.085, ORO, 5, False, ORO_C)
+            barra(m, p + s * e, p + s * e + Z * 1.3 * UNO, redondo(0.1 * UNO, 6), ORO, ORO_C, testa=False)
+            bola(m, p + s * e + Z * 1.38 * UNO, 0.15 * UNO, 6, 4, mat=ORO, col=ORO_C)
+        nivelar(m, (0, 1, 2), tubo, [p + s * e + Z * 1.3 * UNO for p in pts], 0.085 * UNO, ORO, 5, False, ORO_C)
 
 
 def escalera(m, p0, p1, ancho=2.8):
@@ -313,7 +318,7 @@ def escalera(m, p0, p1, ancho=2.8):
     SENDAS.append(([p0.copy(), p1.copy()], ancho))
     d = p1 - p0
     s = Vector((-d.y, d.x, 0)).normalized() * (ancho / 2)
-    k = max(3, round(d.z / 0.5))
+    k = max(3, round(d.z / (0.42 * UNO)))
     for i in range(k):
         a, b = p0 + d * (i / k), p0 + d * ((i + 1) / k)
         q0, q1 = Vector((a.x, a.y, b.z)), b
@@ -321,10 +326,10 @@ def escalera(m, p0, p1, ancho=2.8):
         m.add([a - s, a + s, q0 + s, q0 - s], [(0, 1, 2, 3)], ORO, (0.66, 0.36, 0.04), fija=True, nivel=(0, 1))
     for e in (-1, 1):
         nivelar(m, (0, 1, 2), tubo, [p0 + s * e - Z * 0.1, p1 + s * e - Z * 0.1], 0.22, ORO, 5, False, ORO_C)
-        nivelar(m, (0, 1), tubo, [p0 + s * e + Z * 1.2, p1 + s * e + Z * 1.2], 0.08, ORO, 5, False, ORO_C)
-        for i in range(0, k + 1, 3):
+        nivelar(m, (0, 1), tubo, [p0 + s * e + Z * 1.2 * UNO, p1 + s * e + Z * 1.2 * UNO], 0.08 * UNO, ORO, 5, False, ORO_C)
+        for i in range(0, k + 1, 5):
             q = p0 + d * (i / k) + s * e
-            barra(m, q, q + Z * 1.2, redondo(0.08, 5), ORO, ORO_C, testa=False)
+            barra(m, q, q + Z * 1.2 * UNO, redondo(0.08 * UNO, 5), ORO, ORO_C, testa=False)
 
 
 def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0, pie=True):
@@ -332,16 +337,17 @@ def caracol(m, c, z0, z1, r=3.4, vueltas=2.5, a0=0.0, pie=True):
     c = Vector((c[0], c[1], 0))
     CARACOLES.append((c.x, c.y, 0.8, r, z0, z1, vueltas, a0 + TAU * vueltas))
     rama(m, [c + Z * (z0 - 1.0), c + Z * (z0 + 1.5), c + Z * (z0 + 6), c + Z * (z1 - 3), c + Z * (z1 + 1.2)], [1.7 if pie else 0.8, 1.0 if pie else 0.8, 0.85, 0.85, 0.7], 10, FICUS, TRONCO, lobulos=6, hondo=0.14)
-    k = round((z1 - z0) / 0.42)
+    h = 0.42 * UNO
+    k = round((z1 - z0) / h)
     for i in range(k):
         a, b = a0 + TAU * vueltas * i / k, a0 + TAU * vueltas * (i + 1) / k
         z = z0 + (z1 - z0) * (i + 1) / k
         m.add([c + polar(0.8, a, z), c + polar(r, a, z), c + polar(r, b, z), c + polar(0.8, b, z)], [(0, 1, 2, 3)], LOSA, fija=True, nivel=(0, 1, 2))
-        m.add([c + polar(0.8, a, z - 0.42), c + polar(0.8, a, z), c + polar(r, a, z), c + polar(r, a, z - 0.42)], [(0, 3, 2, 1)], ORO, ORO_O, fija=True, nivel=(0, 1))
-        if i % 3 == 0:
-            barra(m, c + polar(r, a, z), c + polar(r, a, z + 1.2), redondo(0.07, 5), ORO, ORO_C, testa=False)
+        m.add([c + polar(0.8, a, z - h), c + polar(0.8, a, z), c + polar(r, a, z), c + polar(r, a, z - h)], [(0, 3, 2, 1)], ORO, ORO_O, fija=True, nivel=(0, 1))
+        if i % 4 == 0:
+            barra(m, c + polar(r, a, z), c + polar(r, a, z + 1.2 * UNO), redondo(0.07 * UNO, 5), ORO, ORO_C, testa=False)
     H = lambda t, dz: c + polar(r, a0 + TAU * vueltas * t, z0 + (z1 - z0) * t + dz)
-    nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), 1.2) for i in range(k // 2 + 1)], 0.09, ORO, 5, False, ORO_C)
+    nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), 1.2 * UNO) for i in range(k // 2 + 1)], 0.09 * UNO, ORO, 5, False, ORO_C)
     nivelar(m, (0, 1, 2), tubo, [H(i / (k // 2), -0.15) for i in range(k // 2 + 1)], 0.2, ORO, 5, False, ORO_C)
     if not pie:
         return
@@ -380,6 +386,11 @@ def ascensor(m, c, z1, a0=0.0):
 
 def mesa(m, p, a, largo=4.2):
     """A terrace's table (the hero view): round, of gilded wood on a turned foot, its stools tucked under its rim."""
+    with a_medida(m, ESCALA, p):
+        _mesa(m, p, a, largo)
+
+
+def _mesa(m, p, a, largo):
     p, r = Vector(p), largo * 0.36
     nivelar(m, (0,), torno, p, [(r * 0.5, 0), (r * 0.42, 0.1), (0.16, 0.24), (0.14, 0.6), (r * 0.55, 0.78)], 8, ORO, ORO_O)
     nivelar(m, (0,), torno, p, [(r * 0.55, 0.78), (r, 0.8), (r * 1.03, 0.88), (r, 0.95), (0.01, 0.95)], 16, ORO, (1.0, 0.76, 0.24))
@@ -391,6 +402,11 @@ def mesa(m, p, a, largo=4.2):
 
 def nevera(m, p, a, w=2.6, h=4.2):
     """A steel cold cabinet: two doors, their handles and a line of cold light."""
+    with a_medida(m, ESCALA, p):
+        _nevera(m, p, a, w, h)
+
+
+def _nevera(m, p, a, w, h):
     with m.con(giro(a, p)):
         caja(m, (0, 0, h / 2), (w, 1.5, h), ACERO, (0.84, 0.86, 0.9), bisel=0.04)
         caja(m, (0, -0.76, h / 2), (0.05, 0.04, h * 0.92), ACERO, (0.45, 0.47, 0.5))
@@ -401,6 +417,11 @@ def nevera(m, p, a, w=2.6, h=4.2):
 
 def tanque(m, p, r=1.3, h=4.6):
     """A steel tank on three legs, its top a dome with a valve."""
+    with a_medida(m, ESCALA, p):
+        _tanque(m, p, r, h)
+
+
+def _tanque(m, p, r, h):
     p = Vector(p)
     torno(m, p, [(r * 0.5, 0.7), (r, 1.1), (r, h - r * 0.55), (r * 0.72, h - r * 0.18), (r * 0.2, h), (r * 0.2, h + 0.25), (0.0, h + 0.25)], 12, ACERO, (0.82, 0.84, 0.88))
     for i in range(3):
@@ -435,41 +456,54 @@ def pabellon(m, c, rc, z, alto, n=10, equipo="frio", a0=0.0):
 CUPULAS = []  # each greenhouse built: its mesh and its own faces there, its foot, radius, drum and height (for `choques`)
 
 
-def cupula(m, c, r, z, n=16, k=5, alto=None, tambor=0.0):
-    """A greenhouse: a glass dome ribbed in gold on a gold ring (or on a glazed drum), green inside."""
+def cupula(m, c, r, z, n=16, k=5, alto=None, tambor=0.0, puertas=()):
+    """A greenhouse: a glass dome ribbed in gold on a gold ring (or on a glazed drum), green inside. With puertas (plan
+    angles) one walks in through a bay left open at each: from near by its floor is clear for its room's own furniture
+    (salas_en_sitio.py), from afar it is seen as green as ever."""
     i0 = len(m.f)
-    _cupula(m, c, r, z, n, k, alto, tambor)
+    _cupula(m, c, r, z, n, k, alto, tambor, puertas)
     CUPULAS.append((m, i0, len(m.f), Vector((c[0], c[1], z)), r, 0.9 + tambor, alto or r))
 
 
-def _cupula(m, c, r, z, n, k, alto, tambor):
+def _cupula(m, c, r, z, n, k, alto, tambor, puertas):
     c = Vector((c[0], c[1], z))
     h = alto or r
     b = 0.9 + tambor
     with m.con(Matrix.Translation(c)):
-        banda(m, r, 0, 0.9, ORO, ORO_C, n * 2, nivel=(0, 1, 2))
+        vanos = sorted({math.floor(a % TAU / (TAU / n)) for a in puertas})  # the bays left open, up to the first hoop
+        tramos = [(TAU * (i + 1) / n, TAU * (j + (n if j <= i else 0)) / n) for i, j in zip(vanos, vanos[1:] + vanos[:1])] or [(0.0, TAU)]
+        for a0, a1 in tramos:
+            banda(m, r, 0, 0.9, ORO, ORO_C, n * 2, a0, a1, nivel=(0, 1, 2))
+            if tambor:
+                banda(m, r - 0.05, 0.9, b - 0.35, VIDRIO, (0.7, 0.9, 1.0), n * 2, a0, a1, nivel=(0, 1, 2))
+                banda(m, r, b - 0.35, b, ORO, ORO_C, n * 2, a0, a1, nivel=(0, 1, 2))
+        for i in vanos:  # each door's gold posts and lintel
+            for a in (TAU * i / n, TAU * (i + 1) / n):
+                nivelar(m, (0, 1, 2), tubo, [polar(r, a, 0), polar(r, a, b)], 0.16, ORO, 6, False, ORO_C)
+            if tambor:
+                nivelar(m, (0, 1, 2), tubo, [polar(r, TAU * i / n, b), polar(r, TAU * (i + 1) / n, b)], 0.16, ORO, 6, False, ORO_C)
         if tambor:
-            banda(m, r - 0.05, 0.9, b - 0.35, VIDRIO, (0.7, 0.9, 1.0), n * 2, nivel=(0, 1, 2))
-            banda(m, r, b - 0.35, b, ORO, ORO_C, n * 2, nivel=(0, 1, 2))
             for i in range(n):
                 barra(m, polar(r, TAU * i / n, 0.9), polar(r, TAU * i / n, b - 0.3), redondo(0.13, 5), ORO, ORO_C, testa=False)
         P = lambda i, j: polar(r * math.cos(math.pi / 2 * j / k), TAU * i / n, b + h * math.sin(math.pi / 2 * j / k))
         vs = [P(i, j) for j in range(k + 1) for i in range(n)]
-        fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)]
+        fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n) if j or tambor or i not in vanos]
         m.add(vs, fs, VIDRIO, (0.7, 0.9, 1.0), liso=True, fija=True, nivel=(0, 1, 2))
         for i in range(n):
             nivelar(m, (0, 1, 2) if i % 2 == 0 else (0, 1), tubo, [P(i, j) for j in range(k + 1)], 0.1, ORO, 4, False, ORO_C)
         for j in range(1, k):
             nivelar(m, (0, 1), tubo, [P(i, j) for i in range(n)], 0.08, ORO, 4, True, ORO_C)
         bola(m, (0, 0, b + h + 0.2), 0.4, 8, 5, mat=ORO, col=ORO_C)
-        anillo(m, 0, r, 0.5, COLOR, (0.3, 0.42, 0.16), 16, nivel=(0, 1, 2))
+        verde = (1, 2) if puertas else None  # (its plants, from near by, are its room's)
+        anillo(m, 0, r, 0.5, COLOR, (0.3, 0.42, 0.16), 16, nivel=verde or (0, 1, 2))
         for i in range(round(r * 5)):
             a, q = m.rng.random() * TAU, r * 0.85 * math.sqrt(m.rng.random())
             e = m.rng.uniform(0.9, 1.7)
-            mata(m, polar(q, a, 0.6), (e, e, e * 1.4), 7, 1.3)
+            pon = (lambda *x: nivelar(m, verde, *x)) if puertas else (lambda f, *x: f(m, *x))
+            pon(mata, polar(q, a, 0.6), (e, e, e * 1.4), 7, 1.3)
         for i in range(round(r)):
             a, q = m.rng.random() * TAU, r * 0.6 * math.sqrt(m.rng.random())
-            barra(m, polar(q, a, 0.5), polar(q, a, 0.5 + h * 0.45), redondo(0.12, 5), ORO, ORO_O, testa=False)
+            barra(m, polar(q, a, 0.0 if puertas else 0.5), polar(q, a, 0.5 + h * 0.45), redondo(0.12, 5), ORO, ORO_O, testa=False)
             copa(m, polar(q, a, 0.5 + h * 0.5), (1.5, 1.5, 1.0), 16, 1.5, (0.8, 1.0, 0.45), 0.1)
 
 
@@ -812,11 +846,14 @@ def g_lobulo(k):
                     a = ab + math.pi + (i - 3) * 0.5
                     tanque(m, cv + polar(perfil(r, z) + 2.2, a, z), 1.35, 3.8)
                 nivelar(m, (0, 1), tubo, [cv + polar(perfil(r, z) + 0.75, TAU * i / 20, z + 0.5) for i in range(20)], 0.12, CIAN, 4, True)
-            nm = round(R * 0.3)
-            for i in range(nm):  # the terrace's tables, against its rail and few: the rest is its room's (salas_en_sitio.py), and to walk
+            nm = round(R * 0.5)
+            if z == N1:  # and a ring of them nearer the trunk
+                for i in range(6):
+                    mesa(m, cv + polar(R * 0.52, ab + TAU * i / 6, z), ab + TAU * i / 6 + math.pi / 2, 3.2)
+            for i in range(nm):  # the terrace's tables, against its rail and clear of the ways in
                 a, largo = ab + TAU * (i + 0.5) / nm, 3.6 if z == N1 else 4.2
                 if all(abs((a - b + math.pi) % TAU - math.pi) > 0.3 for b, _ in (libres if z == N1 else pasos)):
-                    mesa(m, cv + polar(R - 0.6 - largo * 0.36 - 0.35, a, z), a + math.pi / 2, largo)
+                    mesa(m, cv + polar(R - 0.6 - (largo * 0.36 + 0.35) * UNO, a, z), a + math.pi / 2, largo)
             for i in range(round(R * 2.7)):  # vines and wisteria down from the rim, thickest at its outer end
                 a = ab + math.pi + m.rng.uniform(-1, 1) ** 3 * math.pi
                 fuera_ = abs((a - ab) % TAU - math.pi) < 0.9
@@ -826,8 +863,8 @@ def g_lobulo(k):
                         glicina(m, cv + polar(R + 0.2, a + 0.1 + 0.05 * j, z - 1.0), m.rng.uniform(2.5, 4.5))
             for i in range(round(R * 0.5)):  # planters at the rim, a palm in some
                 a = TAU * (i + 0.3) / round(R * 0.5)
-                e = m.rng.uniform(0.9, 1.4)
-                mata(m, cv + polar(R - 1.2, a, z + 0.1), (e, e, e * 1.3), 8, 1.1)
+                e = m.rng.uniform(0.9, 1.4) * UNO
+                mata(m, cv + polar(R - 1.2 * UNO, a, z + 0.1), (e, e, e * 1.3), 8, 1.1 * UNO)
             if z == N0:  # a palm at each of its outer ends (the front view)
                 for da in (-0.5, 0.6):
                     palmera(m, cv + polar(R - 1.2, ab + math.pi + da, z), m.rng.uniform(4.2, 5.2))
@@ -843,7 +880,7 @@ def g_lobulo(k):
             civ = Vector((ci[0], ci[1], 0))
             losa(m, ci, Ri, N2, g=0.8, n=40, radios=8)
             barandal(m, ci, Ri - 0.25, N2, [hueco_de(ci, Ri - 0.25, cabeza, pie_, 2.8)])
-            cupula(m, ci, rd, N2, 14, 4, hd)
+            cupula(m, ci, rd, N2, 14, 4, hd, puertas=(math.atan2(cabeza.y - ci[1], cabeza.x - ci[0]),))
             for i in range(10):
                 p = civ + polar(Ri * 0.8, TAU * i / 10)
                 if (p - cv).length < R1 - 1:
@@ -864,7 +901,7 @@ def g_centro(m):
         pasos = [(a, 2.4 / R) for a in ang.values()] + [(-math.pi / 2, 2.4 / R)]  # to each tree, and to the front terrace
         barandal(m, SALON, R - 0.25, z, pasos)
         if hueco:
-            barandal(m, SALON, hueco + 0.3, z, [(0.6 + math.pi, 0.45), (1.0, 0.45)] if z == N0 else [(0.6 + math.pi, 0.45)], paso=1.9, luces=99)  # open where each stair lands, and at N0 where the next one starts
+            barandal(m, SALON, hueco + 0.3, z, [(0.6 + math.pi, 0.45), (1.0, 0.45)] if z == N0 else [(0.6 + math.pi, 0.45)], paso=1.6, luces=99)  # open where each stair lands, and at N0 where the next one starts
         for k, a in ang.items():  # the bridges to each tree's deck
             c, Rk = Vector((*ARBOLES[k]["c"], 0)), LOBULOS[k][0 if z == N0 else 1]
             p0, p1 = s + polar(R - 0.6, a, z), c + polar(Rk - 0.6, a + math.pi, z)
@@ -887,7 +924,7 @@ def g_centro(m):
         aA, aL = math.atan2(25 - ci[1], -ci[0]), math.atan2(-8 - ci[1], (-30 if ci[0] < 0 else 30) - ci[0])
         ol = "B" if ci[0] < 0 else "C"
         barandal(m, ci, Ri - 0.25, zi, [(aA, 3.2 / Ri), lente(ci, Ri - 0.25, ARBOLES[ol]["c"], LOBULOS[ol][1])])
-        cupula(m, ci, rd, zi, 18, 5, hd, TAMBOR[k])
+        cupula(m, ci, rd, zi, 18, 5, hd, TAMBOR[k], (aA, lente(ci, Ri, ARBOLES[ol]["c"], LOBULOS[ol][1])[0]))
         lado = "B" if ci[0] < 0 else "C"
         for o in ("A", lado):  # carried by a limb from each of its two trunks, and by the living arch under it
             eo = eje_de(o)
@@ -927,7 +964,7 @@ def g_centro(m):
             rama(m, [fin, fin + polar(Ro * 0.55, hacia("A", co) + s_ * 1.2, 0.2)], [0.5, 0.3], 6, FICUS, TRONCO)
     for k in ("altoO", "altoE"):
         ci, Ri, rd, zi, hd = INVERNADEROS[k]
-        cupula(m, ci, rd, zi, 18 if k in TAMBOR else 14, 5 if k in TAMBOR else 4, hd, TAMBOR.get(k, 0.0))
+        cupula(m, ci, rd, zi, 18 if k in TAMBOR else 14, 5 if k in TAMBOR else 4, hd, TAMBOR.get(k, 0.0), (lente(ci, Ri, ca, RA)[0],) if k == "altoO" else ())
     for i in range(5):
         a = math.pi / 2 + (i - 2) * 0.42
         mesa(m, Vector((*ca, N3)) + polar(RA * 0.72, a), a + math.pi / 2, 3.4)
@@ -1617,30 +1654,32 @@ def choques(mallas):
 
 def escribir_grupos(ruta, mallas):
     """The model's groups and where one walks: the decks with what stands on each between knee and head (read off the
-    mesh), the bridges, the winding stairs under the hall, the flights of steps, and what is solid on the ground."""
+    mesh, already grown: agrandar), the bridges, the winding stairs under the hall, the flights of steps, and what is solid on the ground."""
     num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
-    P = puntos_de(mallas, N3 + 2, [(z + 0.5, z + 1.6) for z in (0.0, N0, N1, N2, N3)])
+    met = lambda *v: num(*(x * ESCALA for x in v))
+    P = puntos_de(mallas, N3 * ESCALA + 2, [(0.5, 1.6 * ESCALA)] + [(z * ESCALA + 0.5, z * ESCALA + 1.6) for z in (N0, N1, N2, N3)])
     L = ["// Generado por tools/blender/sab006.py al exportar el modelo: no se edita a mano. Metros del plano del modelo (x al este,",
          "// y al norte; el frente, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
-         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "export const PLANO_SAB006 = {", f"  celda: {CELDA},", "  pisos: ["]
+         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "/** Cuántas veces más grande que en su script (las medidas de su plantilla): todo menos muebles, barandillas y escalones. */",
+         f"export const ESCALA_SAB006 = {ESCALA:g};", "", "export const PLANO_SAB006 = {", f"  celda: {CELDA},", "  pisos: ["]
     for k, x, y, R, z, ri in pisos_plano():
-        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r: {num(R)}, z: {num(z)}, hueco: {num(ri)}, ocupado: "{ocupado(P, x, y, R, z, CELDA)}" }},')
+        L.append(f'    {{ id: "{k}", bx: {met(x)}, by: {met(y)}, r: {met(R)}, z: {met(z)}, hueco: {met(ri)}, ocupado: "{ocupado(P, x * ESCALA, y * ESCALA, R * ESCALA, z * ESCALA, CELDA)}" }},')
     L += ["  ],", "  puentes: ["]
     for p, q, ancho, flecha in PUENTES:
-        L.append(f"    {{ p: [{num(*p)}], q: [{num(*q)}], ancho: {num(ancho)}, cae: {num(-flecha)} }},")
+        L.append(f"    {{ p: [{met(*p)}], q: [{met(*q)}], ancho: {met(ancho)}, cae: {met(-flecha)} }},")
     L += ["  ],", "  caracoles: ["]
-    for i, (x, y, r0, r1, z0, z1, v, fin) in enumerate(CARACOLES):
-        L.append(f'    {{ id: "caracol-{i}", bx: {num(x)}, by: {num(y)}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0)}, z1: {num(z1)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
+    for i, (x, y, r0, r1, z0, z1, v, fin) in enumerate(CARACOLES):  # (0.11: out to the well's rim)
+        L.append(f'    {{ id: "caracol-{i}", bx: {met(x)}, by: {met(y)}, r0: {met(r0)}, r1: {met(r1 + 0.11)}, z0: {met(z0)}, z1: {met(z1)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
     L += ["  ],", "  sendas: ["]
     for i, (pts, ancho) in enumerate(SENDAS):
-        L.append(f'    {{ id: "escalera-{i}", ancho: {num(ancho)}, pts: [{", ".join(f"[{num(*p)}]" for p in pts)}] }},')
-    L += ["  ],", f'  suelo: {{ r: {R_SUELO}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, R_SUELO, 0, 0.5)}" }},', "  troncos: ["]
+        L.append(f'    {{ id: "escalera-{i}", ancho: {met(ancho)}, pts: [{", ".join(f"[{met(*p)}]" for p in pts)}] }},')
+    L += ["  ],", f'  suelo: {{ r: {met(R_SUELO)}, celda: {met(0.5)}, ocupado: "{ocupado(P, 0, 0, R_SUELO * ESCALA, 0, 0.5 * ESCALA, 1.55 * ESCALA)}" }},', "  troncos: ["]
     for k, A in ARBOLES.items():
-        L.append(f"    [{num(*A['c'], A['r'] * 2.4)}], // {k}")
+        L.append(f"    [{met(*A['c'], A['r'] * 2.4)}], // {k}")
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_SAB006 = ["]
     print("PLANO", len(P), "puntos;", len(PUENTES), "puentes,", len(CARACOLES), "caracoles,", len(SENDAS), "escaleras", flush=True)
     for g, (_, c) in GRUPOS.items():
-        L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+        L.append(f'  {{ id: "{g}", bx: {met(c[0])}, by: {met(c[1])}, z: {met(c[2])} }},')
     L += ["] as const;", ""]
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L))
@@ -1656,6 +1695,7 @@ if __name__ == "__main__":
         # Nothing is written while something clashes (sab006-revision.md: «tiene que dar cero»).
         if choques(mallas.values()):
             sys.exit("CHOQUES: no se exporta; arréglalos y vuelve a exportar")
+        agrandar(mallas.values(), ESCALA)
         escribir_grupos(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)

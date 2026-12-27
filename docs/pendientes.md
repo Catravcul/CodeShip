@@ -100,6 +100,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] SM-I. Interiores unidos o aparte, con sitio para tres en puentes, caminos y salas de los seis edificios (Berón
   2026-12-27). 2026-12-27: `salas_en_sitio.py`, `salas_anchas.py`, `interiores-unidos.test.ts`
   ([edificios-arbol/README.md](edificios-arbol/README.md)).
+- [x] SM-I2. Los edificios crecen enteros y no se quita ningún mueble (Berón 2026-12-27): Convivencia y Alimentación ×2,
+  Residencias ×1,4 (`ESCALA` en sus programas).
 
 ## M. La Matriz Fundacional (SAB-003, Berón 2026-12-21, [design/sabana-lengai.md](design/sabana-lengai.md#la-matriz-fundacional-el-tercer-edificio-árbol-2026-12-21))
 

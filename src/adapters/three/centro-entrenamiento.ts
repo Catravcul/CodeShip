@@ -237,12 +237,18 @@ export class MatrizFundacional extends EdificioArbolArte {
 
 /**
  * The Residencias Comunitarias, SAB-004 (modules/lengai/domain/residencias.ts; tools/blender/residencias_comunitarias.py):
- * 110 × 85 × 60 m, its groups (a deck with its domes, a tree) some 25–45 m across. In the centre's pictures.
+ * 154 × 80 × 73 m, its groups (a deck with its domes, a tree) some 35–60 m across. In the centre's pictures.
  */
 export const NIVELES_RESIDENCIAS = [
   ["cerca", 0],
-  ["media", 75],
-  ["lejos", 220],
+  ["media", 95],
+  ["lejos", 280],
+] as const;
+/** The Convivencia and SAB-006 stand twice as large as they are drawn: their groups change level further out. */
+export const NIVELES_DOBLES = [
+  ["cerca", 0],
+  ["media", 110],
+  ["lejos", 340],
 ] as const;
 export class Residencias extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
@@ -252,12 +258,12 @@ export class Residencias extends EdificioArbolArte {
 
 /**
  * The Centro de Convivencia, SAB-005 (modules/lengai/domain/convivencia.ts; tools/blender/centro_convivencia.py): some
- * 85 × 50 × 45 m, its groups (a tree, a level of decks) some 20–40 m across, as the Residencias. Only its exterior: its
+ * 170 × 100 × 90 m, its groups (a tree, a level of decks) some 40–80 m across. Only its exterior: its
  * rooms are another scene (tools/blender/convivencia_salas.py). In the centre's pictures.
  */
 export class Convivencia extends EdificioArbolArte {
   constructor(centro: CentroEntrenamiento) {
-    super({ nombre: "convivencia", en: EDIFICIO_CONVIVENCIA.sitio.en, grupos: GRUPOS_CONVIVENCIA, viste: centro, niveles: NIVELES_RESIDENCIAS });
+    super({ nombre: "convivencia", en: EDIFICIO_CONVIVENCIA.sitio.en, grupos: GRUPOS_CONVIVENCIA, viste: centro, niveles: NIVELES_DOBLES });
   }
 }
 
@@ -282,6 +288,6 @@ export class Sab002 extends EdificioArbolArte {
  */
 export class Sab006 extends EdificioArbolArte {
   constructor() {
-    super({ nombre: "sab-006", en: { x: 0, z: 0, yaw: 0 }, grupos: GRUPOS_SAB006, niveles: NIVELES_RESIDENCIAS });
+    super({ nombre: "sab-006", en: { x: 0, z: 0, yaw: 0 }, grupos: GRUPOS_SAB006, niveles: NIVELES_DOBLES });
   }
 }

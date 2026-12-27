@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAMAS_RESIDENCIAS, PLANO_RESIDENCIAS } from "../data/residencias-plano";
+import { CAMAS_RESIDENCIAS, ESCALA_RESIDENCIAS as K, PLANO_RESIDENCIAS } from "../data/residencias-plano";
 import { Caminos } from "./caminos";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "./escuela";
@@ -55,11 +55,11 @@ const VIVIENDAS = PLANO_RESIDENCIAS.pisos.filter((p) => /^V\d\d$/.test(p.id));
 describe("las Residencias Comunitarias de la sabana (SAB-004)", () => {
   it("tienen la planta de N2: tres árboles en fila (A01, A03 a 40 m y A02 a 68 m), ocho cubiertas y 18 viviendas", () => {
     const [a, b, c] = PLANO_RESIDENCIAS.troncos;
-    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(68.0, 1);
-    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(40.1, 1);
-    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(28.3, 1);
+    expect(Math.hypot(a![0] - b![0], a![1] - b![1])).toBeCloseTo(68.0 * K, 1);
+    expect(Math.hypot(a![0] - c![0], a![1] - c![1])).toBeCloseTo(40.1 * K, 0);
+    expect(Math.hypot(b![0] - c![0], b![1] - c![1])).toBeCloseTo(28.3 * K, 0);
     expect(DECKS.length).toBe(8);
-    expect(DECKS.map((p) => Math.round(p.z)).sort((x, y) => x - y)).toEqual([11, 12, 15, 19, 22, 29, 30, 36]);
+    expect(DECKS.map((p) => Math.round(p.z / K)).sort((x, y) => x - y)).toEqual([11, 12, 15, 19, 22, 29, 30, 36]);
     expect(VIVIENDAS.length).toBe(18);
     // S04: 64 places, 1/3/4/2 by type; and the dining hall seats everyone who lives here.
     expect(CAMAS_RESIDENCIAS.length).toBe(64);

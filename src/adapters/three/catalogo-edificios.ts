@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { PUERTA_PLANO_SAB001, PUERTA_PLANO_SAB002, EDIFICIOS_TRAIDOS } from "@modules/sabana/domain/edificios";
+import { PUERTA_PLANO_SAB001, PUERTA_PLANO_SAB002, PUERTA_PLANO_SAB006, EDIFICIOS_TRAIDOS } from "@modules/sabana/domain/edificios";
 import { EDIFICIO_SAB002, EDIFICIO_SAB006, SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { CentroEntrenamiento, Convivencia, EdificioArbolArte, Escuela, MatrizFundacional, Residencias, Sab002, Sab006 } from "./centro-entrenamiento";
 
@@ -79,15 +79,15 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     id: "SAB-006",
     nombre: EDIFICIO_SAB006,
     desc: "El Centro de Alimentación: tres manzanos vivos con sus terrazas, los invernaderos de cúpula, la membrana y las hojas solares, la gran manzana de su emblema y la cascada que cae al lago. Sus once salas redondas son escenas aparte, cada una según su lámina: lo de dentro no se dibuja desde fuera.",
-    medidas: "111 × 90 × 60 m (dossier, provisional: 108 × 108 × 85)",
+    medidas: "222 × 180 × 120 m: el doble que en su plantilla, para que quepan todos sus muebles (dossier, provisional: 108 × 108 × 85)",
     donde: "Sabana nueva, en su claro del sector G3",
     exterior: () => aqui(new Sab006()),
     puertas: [
       // the way in from the ground: the gate of the winding stair under the hall (sab006.py, caracol)
-      { x: 6.6, y: 0, z: -1.7, mira: { x: 0, z: -1 } },
+      { x: PUERTA_PLANO_SAB006.bx, y: 0, z: -PUERTA_PLANO_SAB006.by, mira: { x: 0, z: -1 } },
     ],
     salas: SALAS_INTERIOR_SAB006,
-    nota: "330 496 / 210 370 / 145 952 triángulos (cerca, media, lejos); cada sala, de 31 000 a 50 000 más la sabana de fondo. Cada sala es la de su lámina hecha más ancha (1,3 veces; el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, para que pasen tres personas juntas, y comunica con sus vecinas por puertas (luz azul; la salida, luz naranja). Medidas de la imagen, no del dossier. En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
+    nota: "420 490 / 229 380 / 156 210 triángulos (cerca, media, lejos); cada sala, de 31 000 a 50 000 más la sabana de fondo. Cada sala es la de su lámina hecha más ancha (1,3 veces; el comedor, la cámara fría y el invernadero, 1,45) con los muebles a su tamaño, para que pasen tres personas juntas, y comunica con sus vecinas por puertas (luz azul; la salida, luz naranja). Medidas de la imagen, no del dossier, y todo al doble para que quepan los muebles (Berón 2026-12-27). En la sabana nueva se anda por él con su plano de pisar (el caracol bajo el salón hasta N0 y N1, pasarelas y escaleras) y cada sala tiene su puerta en su terraza.",
   },
   {
     id: "escuela",
@@ -123,7 +123,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     id: "SAB-004",
     nombre: "Residencias Comunitarias",
     desc: "Las viviendas de los humanos: dieciocho cápsulas, comedor, cocina, salón, baño, crianza e invernaderos.",
-    medidas: "110 × 57 × 52 m",
+    medidas: "154 × 80 × 73 m: 1,4 veces lo que miden sus láminas, para que quepan todos sus muebles",
     donde: "Sabana nueva, en su claro del sector B4; y en la sabana de Lengai",
     exterior: () => aqui(new Residencias(elCentro())),
     puertas: puertaTraido("SAB-004"),
@@ -133,7 +133,7 @@ export const CATALOGO_EDIFICIOS: readonly EdificioCatalogo[] = [
     id: "SAB-005",
     nombre: "Centro de Convivencia",
     desc: "Talleres, teatro, juegos, lectura, comedor, cocina y jardines; sus quince salas, aparte.",
-    medidas: "85 × 50 × 45 m",
+    medidas: "170 × 100 × 90 m: el doble que en sus láminas, para que quepan todos sus muebles",
     donde: "Sabana nueva, en su claro del sector F7; y en la sabana de Lengai",
     exterior: () => aqui(new Convivencia(elCentro())),
     puertas: puertaTraido("SAB-005"),

@@ -1,5 +1,7 @@
+import { ESCALA_CONVIVENCIA } from "@modules/lengai/data/convivencia-plano";
+import { ESCALA_RESIDENCIAS } from "@modules/lengai/data/residencias-plano";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
-import { GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
+import { ESCALA_SAB006, GRUPOS_SAB006, PLANO_SAB006 as PLANO_MODELO_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import { EDIFICIO_CENTRO } from "@modules/lengai/domain/centro-entrenamiento";
 import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
@@ -81,6 +83,8 @@ export const pisoSab002 = (x: number, z: number, y: number): number | "pared" | 
 
 // ── SAB-006, el Centro de Alimentación (sector G3) ──────────────────────────────────────────────────────────────────
 export const SITIO_SAB006: Emplazamiento = emplazamiento("SAB-006")!;
+/** Its door in its plan: the gate of the winding stair under its hall. */
+export const PUERTA_PLANO_SAB006 = { bx: 6.6 * ESCALA_SAB006, by: 1.7 * ESCALA_SAB006 } as const;
 
 /**
  * Its decks, bridges and stairs, and what is solid on its ground (its roots, the rocks and the lake), at its site: the plan
@@ -89,18 +93,18 @@ export const SITIO_SAB006: Emplazamiento = emplazamiento("SAB-006")!;
  */
 export const PLANO_SAB006 = new EdificioArbol(PLANO_MODELO_SAB006, {
   en: { x: SITIO_SAB006.x, z: SITIO_SAB006.z, yaw: SITIO_SAB006.mira },
-  llano: { r: PLANO_MODELO_SAB006.suelo.r, funde: 95 },
-  patio: { bx: 6.6, by: 1.7, r: 6 },
+  llano: { r: PLANO_MODELO_SAB006.suelo.r, funde: 95 * ESCALA_SAB006 },
+  patio: { ...PUERTA_PLANO_SAB006, r: 9 },
 }, mueblesDe("SAB-006"));
 
 /** How thick its apple trees are at her height (their braided trunks: the plan only knows their bark), m. */
-const TRONCO_SAB006 = 4.5;
-/** Its three living trunks (A behind; B and C in front): walls to her. Their tops, about 60 m up. */
+const TRONCO_SAB006 = 4.5 * ESCALA_SAB006;
+/** Its three living trunks (A behind; B and C in front): walls to her. Their tops, about 120 m up. */
 export const TRONCOS_SAB006: readonly { readonly x: number; readonly z: number; readonly r: number }[] = GRUPOS_SAB006.filter((g) => g.id.startsWith("arbol")).map((g) => ({ ...PLANO_SAB006.aEscena(g.bx, g.by), r: TRONCO_SAB006 }));
-const ALTO_SAB006 = 60;
+const ALTO_SAB006 = 60 * ESCALA_SAB006;
 
 /** SAB-006's door: the gate of the winding stair under its hall, on the ground. */
-export const PUERTAS_SAB006: readonly PuertaSabana[] = [{ edificio: SITIO_SAB006.id, ...PLANO_SAB006.aEscena(6.6, 1.7), y: 0, r: 4 }];
+export const PUERTAS_SAB006: readonly PuertaSabana[] = [{ edificio: SITIO_SAB006.id, ...PLANO_SAB006.aEscena(PUERTA_PLANO_SAB006.bx, PUERTA_PLANO_SAB006.by), y: 0, r: 4 }];
 
 /** The floor of SAB-006 under her (over its clearing's ground), «pared» (a trunk, a root, a rock, the lake, a rail), or undefined off it. */
 export function pisoSab006(x: number, z: number, y: number): number | "pared" | undefined {
@@ -135,8 +139,8 @@ function traer(id: string, de: EdificioArbol, entrada: { readonly bx: number; re
 
 export const EDIFICIOS_TRAIDOS: readonly EdificioTraido[] = [
   traer("SAB-003", EDIFICIO_MATRIZ, { bx: 36, by: -23 }),
-  traer("SAB-004", EDIFICIO_RESIDENCIAS, { bx: -4, by: -20 }),
-  traer("SAB-005", EDIFICIO_CONVIVENCIA, { bx: -7, by: -36 }),
+  traer("SAB-004", EDIFICIO_RESIDENCIAS, { bx: -4 * ESCALA_RESIDENCIAS, by: -20 * ESCALA_RESIDENCIAS }),
+  traer("SAB-005", EDIFICIO_CONVIVENCIA, { bx: -7 * ESCALA_CONVIVENCIA, by: -34 * ESCALA_CONVIVENCIA }),
 ];
 
 /**
@@ -146,8 +150,8 @@ export const EDIFICIOS_TRAIDOS: readonly EdificioTraido[] = [
  */
 const MIRADORES: Readonly<Record<string, { readonly este: number; readonly sur: number; readonly hacia: number; readonly pitch?: number }>> = {
   "SAB-003": { este: 0, sur: 192, hacia: 0, pitch: 0.36 },
-  "SAB-004": { este: -34, sur: 108, hacia: -34 },
-  "SAB-005": { este: 6, sur: 96, hacia: 0 },
+  "SAB-004": { este: -34 * ESCALA_RESIDENCIAS, sur: 108 * ESCALA_RESIDENCIAS, hacia: -34 * ESCALA_RESIDENCIAS },
+  "SAB-005": { este: 6 * ESCALA_CONVIVENCIA, sur: 96 * ESCALA_CONVIVENCIA, hacia: 0 },
 };
 const enSitio = (t: EdificioTraido): EdificioEnSitio => {
   const m = MIRADORES[t.sitio.id]!;
@@ -183,6 +187,8 @@ interface Llegada {
   readonly by: number;
   readonly mira: { readonly bx: number; readonly by: number };
 }
+/** What one has clear in front on arriving at a room, m. */
+const VISTA = 5;
 /**
  * Where one arrives at a room on its own deck (salas-sitio.ts), in the building's plan: flat clear floor a metre round,
  * as near the room's edge as there is, on the side of its ways in if it can be told (a dome's door: towards its deck);
@@ -198,6 +204,14 @@ export function llegadaSitio(plano: EdificioArbol, s: SalaEnSitio): Llegada {
     }
     return true;
   };
+  /** How far one sees from there that way before something as tall as oneself, up to VISTA. */
+  const abierto = (bx: number, by: number, a: number): number => {
+    for (let d = 0.5; d < VISTA; d += 0.25) {
+      const p = plano.aEscena(bx + Math.cos(a) * d, by + Math.sin(a) * d);
+      if (plano.piso(p.x, p.z, s.z) === "pared") return d;
+    }
+    return VISTA;
+  };
   const madre = plano.plano.pisos.filter((q) => Math.abs(q.z - s.z) < 0.4 && Math.hypot(q.bx - s.x, q.by - s.y) > 1).sort((a, b) => Math.hypot(a.bx - s.x, a.by - s.y) - Math.hypot(b.bx - s.x, b.by - s.y))[0];
   const hacia = madre ? Math.atan2(madre.by - s.y, madre.bx - s.x) : -Math.PI / 2;
   for (let d = s.r * 0.8; d > 0.5; d -= 0.5)
@@ -208,7 +222,11 @@ export function llegadaSitio(plano: EdificioArbol, s: SalaEnSitio): Llegada {
       const m = plano.aEscena(s.x, s.y);
       // (round a deck with the tree up its middle, along it: a quarter of the way round)
       const vuelta = typeof plano.piso(m.x, m.z, s.z) === "number" ? 0 : Math.PI / 2;
-      return { ...p, mira: vuelta ? { bx: s.x + Math.cos(a + vuelta) * d, by: s.y + Math.sin(a + vuelta) * d } : { bx: s.x, by: s.y } };
+      const recto = vuelta ? Math.atan2(s.y + Math.sin(a + vuelta) * d - p.by, s.x + Math.cos(a + vuelta) * d - p.bx) : a + Math.PI;
+      // …and if a trunk or a post is right in front, the nearest side that is open (an eighth at a time)
+      const giros = [0, 1, -1, 2, -2, 3, -3].map((k) => recto + (k * Math.PI) / 8);
+      const ve = giros.find((g) => abierto(p.bx, p.by, g) >= VISTA) ?? giros.reduce((x, g) => (abierto(p.bx, p.by, g) > abierto(p.bx, p.by, x) ? g : x));
+      return { ...p, mira: { bx: p.bx + Math.cos(ve) * 4, by: p.by + Math.sin(ve) * 4 } };
     }
   return { bx: s.x, by: s.y, mira: { bx: s.x, by: s.y + 1 } };
 }
@@ -243,6 +261,6 @@ export function exteriorCerca(x: number, z: number, radio: number, ahora?: strin
 export const EDIFICIOS_SABANA: readonly EdificioEnSitio[] = [
   { sitio: SITIO_SAB001, puertas: PUERTAS_SAB001, piso: (x, z, y) => PLANO_SAB001.piso(x, z, y), mirador: { x: SITIO_SAB001.x + 8, z: SITIO_SAB001.z + 100, yaw: Math.atan2(8, 100) } },
   { sitio: SITIO_SAB002, puertas: PUERTAS_SAB002, piso: pisoSab002, mirador: { x: SITIO_SAB002.x + 8, z: SITIO_SAB002.z + 100, yaw: Math.atan2(8, 100) } },
-  { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 10, z: SITIO_SAB006.z + 100, yaw: Math.atan2(10, 100) } },
+  { sitio: SITIO_SAB006, puertas: PUERTAS_SAB006, piso: pisoSab006, mirador: { x: SITIO_SAB006.x + 20, z: SITIO_SAB006.z + 200, yaw: Math.atan2(10, 100) } },
   ...EDIFICIOS_TRAIDOS.map(enSitio),
 ];

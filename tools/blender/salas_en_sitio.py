@@ -44,6 +44,11 @@ class Plano:
             self.pasos.append((json.loads(q[2]), float(q[1])))
         self.caracoles = [tuple(float(q[i]) for i in range(1, 9)) for q in
                           re.finditer(rf"bx: {N}, by: {N}, r0: {N}, r1: {N}, z0: {N}, z1: {N}, vueltas: {N}, fin: {N}", s)]
+        q = re.search(r"export const ESCALA_\w+ = ([\d.]+)", s)
+        self.escala = float(q[1]) if q else 1.0  # how many times larger it stands than its script draws it
+        # Where people sleep and sit, and where each steps onto it from (the Residencias' jornada): x, y, z, the radius kept clear.
+        self.plazas = [p for q in re.finditer(rf"bx: {N}, by: {N}, z: {N}, (?:cabecera|mira): {N}, ax: {N}, ay: {N}", s)
+                       for p in ((float(q[1]), float(q[2]), float(q[3]), 1.3), (float(q[5]), float(q[6]), float(q[3]), 1.1))]
 
     def piso(self, k, R=None, iguales=(), plazas=()):
         """The deck k to furnish (acomodar.Piso, about its middle), only as far as R from it if given; free where it is so
@@ -76,7 +81,7 @@ class Plano:
             Q, g = self.pisos[k2], self.puerta(k) - self.puerta(k2) if iguales else 0.0
             for x, y, z, w in plazas:
                 dx, dy = x - Q["x"], y - Q["y"]
-                if abs(z - Q["z"]) < 0.4 and math.hypot(dx, dy) < Q["r"]:
+                if -0.4 < z - Q["z"] < 0.9 and math.hypot(dx, dy) < Q["r"]:
                     vedas.append((dx * math.cos(g) - dy * math.sin(g), dx * math.sin(g) + dy * math.cos(g), w))
         for pts, w in self.pasos:
             for q, otro in ((pts[0], pts[1]), (pts[-1], pts[-2])):
@@ -107,6 +112,8 @@ class Plano:
                 q = ((Q["x"] - cx) / d * m, (Q["y"] - cy) / d * m)
                 accesos.append(q)
                 vedas.append((*q, 2.4))
+        if R:  # one comes in by its door: where the way in meets its wall
+            accesos = [(x * f, y * f) for x, y in accesos for f in (min(1.0, (R - 0.5) / max(math.hypot(x, y), 0.1)),)]
         F = ac.Piso(min(r, R or r), (lambda X, Y: libre(X, Y) & (np.hypot(X, Y) < R)) if R else libre, accesos)
         F.veda = np.zeros_like(F.libre)
         for x, y, w in vedas:
@@ -172,7 +179,7 @@ def _residencias():
             k = math.hypot(x / a, y / b) or 1e-6
             return max(0.0, math.hypot(x, y) * (1 / k - 1)), math.atan2(y / b**2, x / a**2)
         return m, notas, m.muebles, muro
-    # (room, deck, how far out inside its wall, the other domes like it: the same furniture turned to each door)
+    # (room, deck, how far out inside its wall as its script draws it, the other domes like it: the same furniture turned to each door)
     en = [("comedor", "A01-N2", None, ()), ("crianza", "crianza", 8.0, ()),
           ("vivienda", "V04", 6.2, ("V06", "V07", "V09", "V10", "V15", "V01", "V02")), ("dormitorio", "V05", 7.6, ("V08", "V14")),
           ("salon", "V13", 6.2, ()), ("cocina", "V16", 6.2, ()), ("bano", "V11", 6.2, ())]
@@ -191,17 +198,39 @@ def _sab006():
             D["hacer"](m)
         return m, notas, None, lambda x, y: (max(0.0, S.RS - 0.7 - math.hypot(x, y)), math.atan2(y, x))
     en = [("comedor", "arbolB-n0"), ("distribucion", "arbolC-n0"), ("escuela", "arbolB-n1"), ("preparacion", "arbolC-n1"), ("almacen", "arbolA-n0"), ("cocina", "arbolA-n1"),
-          ("procesamiento", "invernadero-centroO"), ("conservacion", "invernadero-centroE"), ("laboratorio", "invernadero-B"), ("camara", "invernadero-C"), ("invernadero", "invernadero-altoO")]
-    return S, "sab006-grupos.ts", "sab-006", [(a, k, None, ()) for a, k in en], hacer
+          ("procesamiento", "invernadero-centroO"), ("conservacion", "invernadero-C"), ("laboratorio", "invernadero-B"), ("camara", "invernadero-centroE"), ("invernadero", "invernadero-altoO")]
+    dentro = {"invernadero-centroO": 6.9, "invernadero-centroE": 6.9, "invernadero-B": 5.3, "invernadero-C": 5.3, "invernadero-altoO": 7.5}  # inside its glass
+    return S, "sab006-grupos.ts", "sab-006", [(a, k, dentro.get(k), ()) for a, k in en], hacer
 
 
 # How near two things are one piece, where it is not that they touch: a table and the chairs drawn a little off it.
 JUNTO = {"comedor": 0.4}
-# Where the Residencias' people sleep, sit and stand (their jornada: lengai/domain/residencias.ts), in its plan: x, y, z, radius.
-PLAZAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plazas-sab004.json")))
+# The decks have room for the long tables and counters whole; where one does not, how long its parts may be, m.
+PARTES = {"S06-R03": 3.9, "S04-R02": 6.0, "procesamiento": 4.0}
 
 
 EDIFICIOS = {"convivencia": _convivencia, "residencias": _residencias, "sab006": _sab006}
+
+
+def escribir(cual, glb, filas, todas):
+    """data/salas-sitio-<building>.ts; with only some rooms made, theirs in it (several may run at once, some rooms each)."""
+    import fcntl
+    ruta = os.path.join(DATOS, f"salas-sitio-{cual}.ts")
+    with open(ruta, "a+", encoding="utf8", newline="\n") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        if not todas:
+            f.seek(0)
+            de = lambda q: re.search(r'id: "([^"]+)"', q)[1]
+            hechas = {de(q) for q in filas}
+            filas = [q for q in re.findall(r"^  \{ id: .*$", f.read(), re.M) if de(q) not in hechas] + filas
+            orden = [f"{glb}:{s}" for s, *_ in SALAS]
+            filas.sort(key=lambda q: orden.index(de(q)))
+        f.truncate(0)
+        f.write(f"// Generado por tools/blender/salas_en_sitio.py -- {cual}: no se edita a mano. Los muebles de cada sala, puestos en su piso del\n"
+                "// edificio (x, y, z: su medio y su suelo en el plano del edificio, m); `ocupado`: las celdas de 0,2 m, en un cuadro de lado\n"
+                "// 2·r, con algo sólido entre la rodilla y la cabeza, en bits (base64).\n"
+                'import type { SalaEnSitio } from "../domain/salas-sitio";\n\n'
+                f"export const SITIO_{cual.upper()}: readonly SalaEnSitio[] = [\n" + "\n".join(filas) + "\n];\n")
 
 
 if __name__ == "__main__":
@@ -213,10 +242,13 @@ if __name__ == "__main__":
     for sala, k, R, iguales in SALAS:
         if resto and sala not in resto[0].split(","):
             continue
+        ac.GRANDE = PARTES.get(sala, 9.5)
         m, notas, tramos, muro = hacer(sala)
         ps = ac.piezas(m, notas, tramos, JUNTO.get(sala, 0.1))
-        F = P.piso(k, R, iguales, PLAZAS if cual == "residencias" else ())
-        ac.acomodar(m, ps, muro, F, K=F.R / 6, colgar=False, nombre=f"{sala} en {k}")
+        F = P.piso(k, R and R * P.escala, iguales, P.plazas)
+        _, fuera = ac.acomodar(m, ps, muro, F, K=F.R / 6, colgar=False, nombre=f"{sala} en {k}")
+        if fuera:  # (Berón 2026-12-27: «agrandar las salas sin quitar nada»)
+            sys.exit(f"{sala}: {fuera} muebles sin sitio; hay que darle más suelo")
         if dibujos != "-":
             dibujar(F, dibujos, sala)
         r = math.ceil(F.R)
@@ -228,10 +260,4 @@ if __name__ == "__main__":
             giro = P.puerta(k2) - P.puerta(k) if iguales else 0.0
             filas.append(f'  {{ id: "{glb}:{sala}", glb: "{glb}-{sala}-sitio", piso: "{k2}", x: {Q["x"]:g}, y: {Q["y"]:g}, z: {Q["z"]:g}, giro: {giro:.3f}, r: {r}, ocupado: "{ocupado if k2 == k else ""}" }},')
         print("GLB", sala, m.tris(0), os.path.getsize(ruta), flush=True)
-    if not resto:
-        with open(os.path.join(DATOS, f"salas-sitio-{cual}.ts"), "w", encoding="utf8", newline="\n") as f:
-            f.write(f"// Generado por tools/blender/salas_en_sitio.py -- {cual}: no se edita a mano. Los muebles de cada sala, puestos en su piso del\n"
-                    "// edificio (x, y, z: su medio y su suelo en el plano del edificio, m); `ocupado`: las celdas de 0,2 m, en un cuadro de lado\n"
-                    "// 2·r, con algo sólido entre la rodilla y la cabeza, en bits (base64).\n"
-                    'import type { SalaEnSitio } from "../domain/salas-sitio";\n\n'
-                    f"export const SITIO_{cual.upper()}: readonly SalaEnSitio[] = [\n" + "\n".join(filas) + "\n];\n")
+    escribir(cual, glb, filas, not resto)

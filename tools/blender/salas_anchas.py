@@ -19,7 +19,7 @@ from salas_en_sitio import DATOS, dibujar  # noqa: E402
 
 CELDA = 0.2
 # How many times wider each room is than its sheet.
-ANCHA = {"convivencia": {}, "residencias": {"vivienda": 1.6, "dormitorio": 2.1, "cocina": 1.5, "salon": 1.6, "bano": 1.6, "comedor": 1.35, "crianza": 1.25, "huerto": 1.35}}
+ANCHA = {"convivencia": {"S07-R03": 2.0}, "residencias": {"vivienda": 1.6, "dormitorio": 2.1, "cocina": 1.5, "salon": 1.6, "bano": 1.6, "comedor": 1.35, "crianza": 1.25, "huerto": 1.35}}
 ANCHA_CONVIVENCIA = 1.6
 
 
@@ -49,9 +49,9 @@ def convivencia():
         def libre(x, y):
             return np.vectorize(lambda u, v: not S.fuera_de(u, v))(x, y)
         f = S.Malla("fondo", 3)
-        sabana(f, S.A * ANCHA_CONVIVENCIA + 3)
+        sabana(f, S.A * ANCHA["convivencia"].get(sala, ANCHA_CONVIVENCIA) + 3)
         return m, notas, [[n, None]], muro, libre, S.A, (S.A, 0.0), f
-    return S, {k: ANCHA_CONVIVENCIA for k in S.SALAS}, hacer
+    return S, {k: ANCHA["convivencia"].get(k, ANCHA_CONVIVENCIA) for k in S.SALAS}, hacer
 
 
 def residencias():
@@ -120,7 +120,9 @@ if __name__ == "__main__":
                 return 0.0, x * K, y * K
             u = (x + d * math.cos(a), y + d * math.sin(a))
             return 0.0, u[0] * K - d * math.cos(a), u[1] * K - d * math.sin(a)
-        ac.acomodar(m, ps, muro, F, K=K, ancla=colgado, nombre=f"{sala} ×{K}", resto=True)
+        _, fuera = ac.acomodar(m, ps, muro, F, K=K, ancla=colgado, nombre=f"{sala} ×{K}", resto=True)
+        if fuera:  # (Berón 2026-12-27: «agrandar las salas sin quitar nada»)
+            sys.exit(f"{sala}: {fuera} muebles sin sitio; hay que darle más suelo")
         if dibujos != "-":
             dibujar(F, dibujos, "ancha-" + sala)
         # What stops one: the things set down, what of the shell stands on the floor, and what one cannot get into from the door.
@@ -133,8 +135,16 @@ if __name__ == "__main__":
         ruta = os.path.join(salida, f"{cual}-{sala}.glb.gz")
         S.escribir_glb(ruta, [(sala, m.objeto(L=0)), ("sabana", fondo.objeto(L=1))])
         print("GLB", sala, m.tris(0), os.path.getsize(ruta), len(cs), flush=True)
-    if not resto:
-        with open(os.path.join(DATOS, f"{cual}-obstaculos.ts"), "w", encoding="utf8", newline="\n") as f:
+    ruta = os.path.join(DATOS, f"{cual}-obstaculos.ts")
+    if resto:  # only theirs, in the file as it stands
+        with open(ruta, encoding="utf8") as f:
+            s = f.read().split("\n")
+        for fila in filas:
+            s[next(i for i, q in enumerate(s) if q.startswith(fila.split(":")[0] + ":"))] = fila
+        with open(ruta, "w", encoding="utf8", newline="\n") as f:
+            f.write("\n".join(s))
+    else:
+        with open(ruta, "w", encoding="utf8", newline="\n") as f:
             f.write(f"// Generado por tools/blender/salas_anchas.py -- {cual}: no se edita a mano. De cada sala: cuántas veces más ancha es que su\n"
                     "// lámina (`ancha`), su puerta (x, y, ya ensanchada) y las celdas que ocupan sus muebles (su medio, en el plano de la sala, m).\n"
                     f"export const CELDA_{cual.upper()} = {CELDA};\n"

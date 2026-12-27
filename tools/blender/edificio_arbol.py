@@ -204,10 +204,32 @@ def emblema_luz(m, p, a, d):
     emblema3d(m, p + polar(0.12, a) - Z * d * 0.04, a, d * 0.72, LUZ, (1, 1, 1))
 
 
-def ocupado(puntos, cx, cy, R, z, celda):
-    """The cells of a floor (a square of side 2R) with something solid between knee and head height, as bits."""
+# ── A building larger than it is drawn (Berón 2026-12-27: «se incrementaría la escala de todo el grupo excepto muebles») ──
+
+# The pictures that run on over a surface: they go on at their own size on the larger building.
+SEGUIDAS = {"madera", "testa", "tallado", "piedra", "musgo", "corteza", "ficus", "tela", "losa", "oro", "acero", "laguna"}
+
+
+def a_medida(m, E, p=(0, 0, 0)):
+    """What is added inside keeps its own size about p when the building grows E times: furniture, railings, steps. About
+    the origin (without p), what is inside is given in the grown building's own metres."""
+    p = Vector(p)
+    return m.con(Matrix.Translation(p) @ Matrix.Scale(1 / E, 4) @ Matrix.Translation(-p))
+
+
+def agrandar(mallas, E):
+    """The building as it stands: every mesh E times larger, about the plan's origin."""
+    seguidas = {i for i, n in enumerate(MATS) if n in SEGUIDAS}
+    for m in mallas:
+        m.v = [v * E for v in m.v]
+        m.uv = [[(u * E, w * E) for u, w in q] if mat in seguidas else q for q, mat in zip(m.uv, m.mat)]
+
+
+def ocupado(puntos, cx, cy, R, z, celda, cabeza=1.55, rodilla=0.55):
+    """The cells of a floor (a square of side 2R) with something solid between knee and head height, as bits. cabeza: how
+    high it looks, m (on the ground of a grown building, further up: a lake standing over her head is not walked under)."""
     n = math.ceil(2 * R / celda)
-    s = puntos[(puntos[:, 2] > z + 0.55) & (puntos[:, 2] < z + 1.55)]
+    s = puntos[(puntos[:, 2] > z + rodilla) & (puntos[:, 2] < z + cabeza)]
     i, j = np.floor((s[:, 0] - cx + R) / celda).astype(int), np.floor((s[:, 1] - cy + R) / celda).astype(int)
     d = (i >= 0) & (i < n) & (j >= 0) & (j < n)
     g = np.zeros((n, n), np.uint8)
@@ -222,8 +244,8 @@ def puntos_de(mallas, techo=45, bandas=None):
     bz = np.array(bandas, np.float32) if bandas else None
     for m in mallas:
         tri = []
-        for f, mat in zip(m.f, m.mat):
-            if mat not in BLANDO:
+        for f, mat, niv in zip(m.f, m.mat, getattr(m, "nivel", None) or [0] * len(m.f)):
+            if mat not in BLANDO and not (isinstance(niv, tuple) and 0 not in niv):  # (what is drawn only from afar is not there)
                 for k in range(1, len(f) - 1):
                     tri.append((m.v[f[0]], m.v[f[k]], m.v[f[k + 1]]))
         if not tri:

@@ -59,6 +59,10 @@ FICCION = _ficcion("vivienda")
 BLANDO.add(FICCION)  # a painting on the glass from outside: nothing one bumps into (the dome's own glass and door are)
 AZUL = (0.1, 0.22, 0.6)  # the solar leaves' cells
 
+# How much larger than it is drawn here the building stands, all but its furniture, railings and steps: so much that every
+# piece of its rooms fits on its deck with two metres to pass (salas_en_sitio.py; docs/design/reglas.md §2.15).
+ESCALA = 1.4
+
 # ── The measures (dossier §02, its tables) ───────────────────────────────────────────────────────────────────────────
 
 # Tree: its foot, total height, basal radius (Ø 10/8/7 m), crown radius (Ø 46/36/32), visible roots' radius (12/10/9), the
@@ -143,6 +147,11 @@ def pretil(m, pts, lamparas=3):
     rail between, and a cyan lamp every few posts."""
     if len(pts) < 2:
         return
+    with a_medida(m, ESCALA):
+        _pretil_real(m, [p * ESCALA for p in pts])
+
+
+def _pretil_real(m, pts):
     b = len(m.nivel)
     tubo(m, [p + Z * 1.15 for p in pts], 0.09, COLOR, 6, col=CANTO)
     tubo(m, [p + Z * 1.04 for p in pts], 0.035, LUZ, 4, col=(1.0, 0.78, 0.45))  # N2: the warm light under the handrail
@@ -150,7 +159,7 @@ def pretil(m, pts, lamparas=3):
     nivelar(m, b, (0, 1))
     largo, i = 0.0, 0
     for p, q in zip(pts, pts[1:] + [None]):
-        if largo >= 1.6 * i or q is None:
+        if largo >= 1.9 * i or q is None:
             tubo(m, [p, p + Z * 1.15], 0.06, COLOR, 5, col=CANTO)
             i += 1
         if q is not None:
@@ -496,7 +505,7 @@ def escalera(m, k):
     c = centro_caracol(k)
     a0 = fin - TAU * v
     H = z1 - z0
-    n = round(H / 0.17)
+    n = round(H * ESCALA / 0.17)
     for i in range(n):
         a = a0 + TAU * v * (i + 0.5) / n
         zz = z0 + H * (i + 1) / n
@@ -549,13 +558,14 @@ def interior(m, i, camas):
     fondo = a
     for j, (w, spots) in enumerate(TIPOS[tipo][2]):
         b = fondo + (RAD(45 + 50 * j) if rm > 4 else 0)  # S04: the double bed to the left of the window, any other beside it
-        q = c + polar(rm - 2.5, b)
-        cama(m, Vector((q.x, q.y, z)), b, w, CANTO, (0.9, 0.84, 0.7), base=(1.0, 0.76, 0.48))  # S04: white bedding, a beige throw, a light wood frame
+        q = c + polar(rm - 2.5 / ESCALA, b)
+        with a_medida(m, ESCALA, (q.x, q.y, z)):
+            cama(m, Vector((q.x, q.y, z)), b, w, CANTO, (0.9, 0.84, 0.7), base=(1.0, 0.76, 0.48))  # S04: white bedding, a beige throw, a light wood frame
         lado = polar(1, b + math.pi / 2)
         for s in range(spots):
-            off = (s - (spots - 1) / 2) * 0.62
-            sp = q + polar(0.15, b) + lado * off  # the feet at the bed's foot, the head to its headboard
-            camas.append((i, sp.x, sp.y, z + 0.62, b))
+            off = (s - (spots - 1) / 2) * 0.62 / ESCALA
+            sp = q + polar(0.15 / ESCALA, b) + lado * off  # the feet at the bed's foot, the head to its headboard
+            camas.append((i, sp.x, sp.y, z + 0.62 / ESCALA, b))
     ficcion(m, c, rm, h, z, a + math.pi)
 
 
@@ -584,8 +594,11 @@ def pod(m, i, camas):
         for j in range(nr):
             b = a + math.pi + TAU * (j + 0.5) / nr
             tubo(m, [polar((rm + 0.22) * max(0.0, math.cos(u * math.pi / 2)) ** 0.7 + rm * 0.16 * (u > 0.97), b, z + 0.1 + (h + 0.15) * math.sin(min(u, 0.97) * math.pi / 2)) for u in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97)], 0.1, COLOR, 6, col=(0.98, 0.8, 0.5))  # N2: thin pale-gold frames
-        anillo(m, [(rm - 0.15, z), (rm + 0.35, z), (rm + 0.35, z + 0.45), (rm - 0.15, z + 0.45)], 40, COLOR, CANTO, nivel=(0, 1, 2))
-        anillo(m, [(rm + 0.35, z + 0.2), (rm + 0.42, z + 0.24), (rm + 0.35, z + 0.28)], 40, METAL, ORO, nivel=(0, 1))
+        nc = max(12, round(TAU * rm / 2.2))  # its kerb, open at the door (the bay the dome leaves for it)
+        ib = int((a + math.pi) % TAU / (TAU / nc))
+        g0, g1 = (ib + 1) * TAU / nc, (ib + nc) * TAU / nc
+        anillo(m, [(rm - 0.15, z), (rm + 0.35, z), (rm + 0.35, z + 0.45), (rm - 0.15, z + 0.45)], 40, COLOR, CANTO, g0, g1, nivel=(0, 1, 2))
+        anillo(m, [(rm + 0.35, z + 0.2), (rm + 0.42, z + 0.24), (rm + 0.35, z + 0.28)], 40, METAL, ORO, g0, g1, nivel=(0, 1))
         # The ventilation crown (S04 «cúpula superior biológica, nodo de ventilación y luz»).
         torno(m, (0, 0, z + h - 0.05), [(rm * 0.17, 0), (rm * 0.2, 0.12), (rm * 0.2, 0.3), (rm * 0.16, 0.38), (0.05, 0.4)], 16, COLOR, CANTO)  # S04's flat crown ring
         bola(m, (0, 0, z + h + 0.3), max(0.25, rm * 0.05), 10, 6, mat=LUZ, col=(1, 0.95, 0.75))
@@ -621,52 +634,54 @@ def pod(m, i, camas):
 def invernadero(m, i):
     """S06: curved beds of crops in rings, fruit trees in planters, the hanging vertical crops (S07)."""
     kk, c, a, rm, h, rp, tipo = modulo(i)
-    z = c.z + PISO_M
+    c, z, rm, h = c * ESCALA, (c.z + PISO_M) * ESCALA, rm * ESCALA, h * ESCALA  # as it stands: its furniture is as large as it is
     ad = a + math.pi
-    with m.con(Matrix.Translation((c.x, c.y, 0))):
-        for r0, r1 in ((rm - 1.6, rm - 0.6), (rm - 3.6, rm - 2.6)):
-            for s in (-1, 1):
-                a0_, a1_ = sorted((ad + s * RAD(22), ad + s * RAD(22) + s * RAD(150)))  # (bancal fills only a0 < a1)
-                bancal(m, r0, r1, a0_, a1_, z, 0.55, 1.4)
-                for f in range(round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)):  # S06: the beds overflow with leaves and flowers
-                    t_ = a0_ + 0.05 + (a1_ - a0_ - 0.1) * (f + 0.5) / round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)
-                    mata(m, polar((r0 + r1) / 2, t_, z + 0.5), (0.55, 0.55, 0.65), 9, 0.42)
-                    if f % 3 == 1:
-                        ramo(m, polar(r0 - 0.02, t_, z + 0.45), polar(1, t_ + math.pi, -0.6), 0.5, mat=FLORES)
-        for j in range(5):
-            b = ad + math.pi + (j - 2) * RAD(26)
-            p = polar(rm * 0.5, b, z)
-            torno(m, p, [(0.55, 0), (0.6, 0.6), (0.5, 0.62)], 12, MADERA, m.var(NOGAL))
-            rama(m, [p + Z * 0.6, p + Z * 1.8, p + polar(0.4, b, 2.6)], [0.12, 0.1, 0.06], 6)
-            copa(m, p + Z * 3.0, (1.1, 1.1, 0.9), 40, 0.9)
-            for f in range(10):
-                bola(m, p + polar(m.rng.uniform(0.4, 1.1), m.rng.random() * TAU, 2.6 + m.rng.uniform(-0.4, 0.5)), 0.12, 6, 4, mat=COLOR, col=(0.95, 0.42, 0.1) if j % 2 else (0.9, 0.12, 0.1))
-    for j in range(round(rm * 9)):  # S06: curtains of green hanging from the ribs overhead
-        b = TAU * j / round(rm * 9)
-        q = c + polar(rm * (0.72 if j % 2 else 0.5), b, z - c.z + h * (0.74 if j % 2 else 0.86))
-        colgante(m, q, m.rng.uniform(1.6, 3.8), 0.6)
-        ramo(m, q + Z * 0.2, polar(1, b, -0.4), 1.0, mat=HIEDRA)
+    with a_medida(m, ESCALA):
+        with m.con(Matrix.Translation((c.x, c.y, 0))):
+            for r0, r1 in ((rm - 1.6, rm - 0.6), (rm - 3.6, rm - 2.6)):
+                for s in (-1, 1):
+                    a0_, a1_ = sorted((ad + s * RAD(22), ad + s * RAD(22) + s * RAD(150)))  # (bancal fills only a0 < a1)
+                    bancal(m, r0, r1, a0_, a1_, z, 0.55, 1.4)
+                    for f in range(round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)):  # S06: the beds overflow with leaves and flowers
+                        t_ = a0_ + 0.05 + (a1_ - a0_ - 0.1) * (f + 0.5) / round((a1_ - a0_) * (r0 + r1) / 2 / 0.55)
+                        mata(m, polar((r0 + r1) / 2, t_, z + 0.5), (0.55, 0.55, 0.65), 9, 0.42)
+                        if f % 3 == 1:
+                            ramo(m, polar(r0 - 0.02, t_, z + 0.45), polar(1, t_ + math.pi, -0.6), 0.5, mat=FLORES)
+            for j in range(5):
+                b = ad + math.pi + (j - 2) * RAD(26)
+                p = polar(rm * 0.5, b, z)
+                torno(m, p, [(0.55, 0), (0.6, 0.6), (0.5, 0.62)], 12, MADERA, m.var(NOGAL))
+                rama(m, [p + Z * 0.6, p + Z * 1.8, p + polar(0.4, b, 2.6)], [0.12, 0.1, 0.06], 6)
+                copa(m, p + Z * 3.0, (1.1, 1.1, 0.9), 40, 0.9)
+                for f in range(10):
+                    bola(m, p + polar(m.rng.uniform(0.4, 1.1), m.rng.random() * TAU, 2.6 + m.rng.uniform(-0.4, 0.5)), 0.12, 6, 4, mat=COLOR, col=(0.95, 0.42, 0.1) if j % 2 else (0.9, 0.12, 0.1))
+        for j in range(round(rm * 9)):  # S06: curtains of green hanging from the ribs overhead
+            b = TAU * j / round(rm * 9)
+            q = c + polar(rm * (0.72 if j % 2 else 0.5), b, z - c.z + h * (0.74 if j % 2 else 0.86))
+            colgante(m, q, m.rng.uniform(1.6, 3.8), 0.6)
+            ramo(m, q + Z * 0.2, polar(1, b, -0.4), 1.0, mat=HIEDRA)
 
 
 def crianza(m, i):
     """S05: the nursery and family room: soft rugs, low tables, cushions and a reading corner round the middle."""
     kk, c, a, rm, h, rp, tipo = modulo(i)
-    z = c.z + PISO_M
+    c, z, rm, h = c * ESCALA, (c.z + PISO_M) * ESCALA, rm * ESCALA, h * ESCALA  # as it stands: its furniture is as large as it is
     ad = a + math.pi
-    with m.con(Matrix.Translation((c.x, c.y, 0))):
-        for j, col in enumerate(((0.36, 0.56, 0.62), (0.86, 0.62, 0.3), (0.5, 0.66, 0.36))):
-            b = ad + math.pi + (j - 1) * RAD(70)
-            p = polar(rm * 0.5, b, z)
-            torno(m, p, [(1.6, 0.02), (1.6, 0.05)], 24, TELA, col)
-            mesa_redonda(m, p, 0.5, 0, 0.42)
-            for s in range(4):
-                puf(m, p + polar(1.05, b + s * TAU / 4), 0.32, m.var(TURQUESA, 0.2))
-        sofa(m, (0, 0, 0), rm - 1.2, ad + RAD(130), ad + RAD(230), z, 5)
-        for s in (-1, 1):
-            estanteria(m, polar(rm - 0.7, ad + s * RAD(45), z), ad + s * RAD(45) + math.pi, 1.2, 1.5, 0.36, 3)
-            maceta(m, polar(rm - 0.8, ad + s * RAD(75), z), 1.3)
-    for j in range(4):
-        lampara(m, c + polar(rm * 0.4, TAU * j / 4, z - c.z + h - 2.0), 0.35, 1.2)
+    with a_medida(m, ESCALA):
+        with m.con(Matrix.Translation((c.x, c.y, 0))):
+            for j, col in enumerate(((0.36, 0.56, 0.62), (0.86, 0.62, 0.3), (0.5, 0.66, 0.36))):
+                b = ad + math.pi + (j - 1) * RAD(70)
+                p = polar(rm * 0.5, b, z)
+                torno(m, p, [(1.6, 0.02), (1.6, 0.05)], 24, TELA, col)
+                mesa_redonda(m, p, 0.5, 0, 0.42)
+                for s in range(4):
+                    puf(m, p + polar(1.05, b + s * TAU / 4), 0.32, m.var(TURQUESA, 0.2))
+            sofa(m, (0, 0, 0), rm - 1.2, ad + RAD(130), ad + RAD(230), z, 5)
+            for s in (-1, 1):
+                estanteria(m, polar(rm - 0.7, ad + s * RAD(45), z), ad + s * RAD(45) + math.pi, 1.2, 1.5, 0.36, 3)
+                maceta(m, polar(rm - 0.8, ad + s * RAD(75), z), 1.3)
+        for j in range(4):
+            lampara(m, c + polar(rm * 0.4, TAU * j / 4, z - c.z + h - 2.0), 0.35, 1.2)
 
 
 # ── What each deck holds (S12) ──────────────────────────────────────────────────────────────────────────────────────
@@ -686,8 +701,7 @@ def mobiliario(m, k, asientos):
     lookouts."""
     t, z, R, uso = PISOS[k]
     c = centro_piso(k).to_2d().to_3d()
-    z1 = z + PISO_M
-    r0 = max([c[5] for c in CARACOLES if c[1] == t and z in (c[2], c[3])] or [ARBOLES[t]["esc"][1]]) + 1.2
+    r0 = max([c[5] for c in CARACOLES if c[1] == t and z in (c[2], c[3])] or [ARBOLES[t]["esc"][1]]) * ESCALA + 1.2
     libres = [(h_, w_ + 0.2) for h_, w_ in rumbos(k) + pods_de(k)]
     for kk, tt, za, zb, ra, rb_, v, fin in CARACOLES:  # nothing where a stair leaves or arrives (the way round it)
         if tt == t and za == z:
@@ -698,48 +712,50 @@ def mobiliario(m, k, asientos):
     corte = corte_de(k)
     ns = 13 if uso == "comedor" else 10  # the dining deck: tables closer together, a seat for everyone who lives here
     sitios = [b for b in (TAU * (i + 0.5) / ns for i in range(ns)) if abierto(b, libres)]
+    c, R, z1 = c * ESCALA, R * ESCALA, (z + PISO_M) * ESCALA  # as it stands: its furniture is as large as it is
     rr = (r0 + R - 1.3) / 2
-    for j, b in enumerate(sitios):
-        p = c + polar(rr, b, z1)
-        if uso == "comedor":  # the open deck's round tables (the dining hall itself is its own scene inside)
-            mesa_redonda(m, p, 0.85, 0, 0.75, encima=vajilla)
-            for s in range(4):
-                u = b + math.pi / 4 + s * TAU / 4
-                sp = p + polar(1.25, u)
-                silla(m, sp, u + math.pi, tela=(0.95, 0.72, 0.28))
-                asientos.append((k, sp.x, sp.y, z1, u + math.pi))
-        elif uso == "talleres":
-            mesa(m, p, b + math.pi / 2, 2.0, 0.9, 0.9, sillas=0)
-        elif uso == "reunion":
-            sofa(m, c, rr + 0.8, b - 0.2, b + 0.2, z1, 3)
-            mesa_redonda(m, p, 0.45, 0, 0.45)
-        elif uso == "estudio":
-            estanteria(m, c + polar(R - 1.0, b, z1), b + math.pi, 1.2, 2.0, 0.36, 5)
-            mesa(m, p, b + math.pi / 2, 1.6, 0.8, 0.75)
-            for s in (-1, 1):
-                sp = p + polar(0.65, b + s * math.pi / 2) * 0 + polar(0.75, b + math.pi * (s > 0))
-                silla(m, sp, b + (math.pi if s < 0 else 0))
-                asientos.append((k, sp.x, sp.y, z1, b + (math.pi if s < 0 else 0)))
-        elif uso == "despensa":
-            estanteria(m, c + polar(R - 1.0, b, z1), b + math.pi, 1.2, 1.8, 0.4, 4, "frascos")
-            for s in range(3):
-                torno(m, p + polar(0.6, b + s * 2.1), [(0.32, 0), (0.38, 0.4), (0.32, 0.8), (0.0, 0.82)], 10, MADERA, m.var(NOGAL))
-        elif uso == "mirador":
-            banco(m, c + polar(R - 1.4, b, z1), b + math.pi / 2, 1.6, tela=TURQUESA)
-        elif uso == "salud":
-            if j % 2 == 0:
-                cama(m, p, b, 0.9)
-            else:
-                torno(m, p, [(1.3, 0.02), (1.3, 0.05)], 20, TELA, (0.9, 0.7, 0.36))
+    with a_medida(m, ESCALA):
+        for j, b in enumerate(sitios):
+            p = c + polar(rr, b, z1)
+            if uso == "comedor":  # the open deck's round tables (the dining hall itself is its own scene inside)
+                mesa_redonda(m, p, 0.85, 0, 0.75, encima=vajilla)
                 for s in range(4):
-                    puf(m, p + polar(0.9, b + s * TAU / 4), 0.3, m.var(TURQUESA, 0.2))
-        elif uso in ("huerto", "crianza"):
-            maceta(m, c + polar(R - 1.2, b, z1), 1.6)
-        if uso not in ("mirador", "huerto", "crianza"):
-            maceta(m, c + polar(R - 0.9, b + 0.3, z1), 1.1)
-    with m.con(Matrix.Translation((c.x, c.y, 0))):
-        for i in range(6):
-            lampara(m, polar(rr, TAU * (i + 0.5) / 6, z1 + 3.6), 0.3, 0.8)
+                    u = b + math.pi / 4 + s * TAU / 4
+                    sp = p + polar(1.25, u)
+                    silla(m, sp, u + math.pi, tela=(0.95, 0.72, 0.28))
+                    asientos.append((k, sp.x / ESCALA, sp.y / ESCALA, z1 / ESCALA, u + math.pi))
+            elif uso == "talleres":
+                mesa(m, p, b + math.pi / 2, 2.0, 0.9, 0.9, sillas=0)
+            elif uso == "reunion":
+                sofa(m, c, rr + 0.8, b - 0.2, b + 0.2, z1, 3)
+                mesa_redonda(m, p, 0.45, 0, 0.45)
+            elif uso == "estudio":
+                estanteria(m, c + polar(R - 1.0, b, z1), b + math.pi, 1.2, 2.0, 0.36, 5)
+                mesa(m, p, b + math.pi / 2, 1.6, 0.8, 0.75)
+                for s in (-1, 1):
+                    sp = p + polar(0.65, b + s * math.pi / 2) * 0 + polar(0.75, b + math.pi * (s > 0))
+                    silla(m, sp, b + (math.pi if s < 0 else 0))
+                    asientos.append((k, sp.x / ESCALA, sp.y / ESCALA, z1 / ESCALA, b + (math.pi if s < 0 else 0)))
+            elif uso == "despensa":
+                estanteria(m, c + polar(R - 1.0, b, z1), b + math.pi, 1.2, 1.8, 0.4, 4, "frascos")
+                for s in range(3):
+                    torno(m, p + polar(0.6, b + s * 2.1), [(0.32, 0), (0.38, 0.4), (0.32, 0.8), (0.0, 0.82)], 10, MADERA, m.var(NOGAL))
+            elif uso == "mirador":
+                banco(m, c + polar(R - 1.4, b, z1), b + math.pi / 2, 1.6, tela=TURQUESA)
+            elif uso == "salud":
+                if j % 2 == 0:
+                    cama(m, p, b, 0.9)
+                else:
+                    torno(m, p, [(1.3, 0.02), (1.3, 0.05)], 20, TELA, (0.9, 0.7, 0.36))
+                    for s in range(4):
+                        puf(m, p + polar(0.9, b + s * TAU / 4), 0.3, m.var(TURQUESA, 0.2))
+            elif uso in ("huerto", "crianza"):
+                maceta(m, c + polar(R - 1.2, b, z1), 1.6)
+            if uso not in ("mirador", "huerto", "crianza"):
+                maceta(m, c + polar(R - 0.9, b + 0.3, z1), 1.1)
+        with m.con(Matrix.Translation((c.x, c.y, 0))):
+            for i in range(6):
+                lampara(m, polar(rr, TAU * (i + 0.5) / 6, z1 + 3.6), 0.3, 0.8)
 
 
 # ── S08: the bridges ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -952,40 +968,44 @@ def pisos_plano():
 
 
 def acceso(P, piso, x, y, z):
+    """In the building's own metres, as P and the bed or chair."""
     _, cx, cy, R, zz, ri, cor = next(p for p in pisos_plano() if p[0] == piso)
-    return acceso_en(P, cx, cy, R, x, y, z)
+    return acceso_en(P, cx * ESCALA, cy * ESCALA, R * ESCALA, x, y, z)
 
 
 def escribir_plano(ruta, mallas):
-    P = puntos_de(mallas, 70)
+    """As it stands (the meshes, already grown: agrandar)."""
+    P = puntos_de(mallas, 70 * ESCALA)
     num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
+    met = lambda *v: num(*(x * ESCALA for x in v))
     L = ["// Generado por tools/blender/residencias_comunitarias.py al exportar el modelo: no se edita a mano. Metros del plano del",
          "// modelo (x al este, y al norte; el frente, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
-         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "export const PLANO_RESIDENCIAS = {", f"  celda: {CELDA},", "  pisos: ["]
+         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "/** Cuántas veces más grande que en su script (las medidas de sus láminas): todo menos muebles, barandillas y escalones. */",
+         f"export const ESCALA_RESIDENCIAS = {ESCALA:g};", "", "export const PLANO_RESIDENCIAS = {", f"  celda: {CELDA},", "  pisos: ["]
     for k, x, y, R, z, ri, corte in pisos_plano():
-        cs = f", corte: [{num(*corte[:2], corte[2] % TAU, corte[2] % TAU + CORTE_ARCO)}]" if corte else ""
-        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r: {num(R)}, z: {num(z + PISO_M)}, hueco: {num(ri)}{cs}, ocupado: "{ocupado(P, x, y, R, z, CELDA)}" }},')
+        cs = f", corte: [{met(*corte[:2])}, {num(corte[2] % TAU, corte[2] % TAU + CORTE_ARCO)}]" if corte else ""
+        L.append(f'    {{ id: "{k}", bx: {met(x)}, by: {met(y)}, r: {met(R)}, z: {met(z + PISO_M)}, hueco: {met(ri)}{cs}, ocupado: "{ocupado(P, x * ESCALA, y * ESCALA, R * ESCALA, z * ESCALA, CELDA)}" }},')
     L += ["  ],", "  puentes: ["]
     for p, q, arco in PUENTES:
         a, b = extremos(p, q)
-        L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(ANCHO_PUENTE)}, cae: {num(-arco)} }},")
+        L.append(f"    {{ p: [{met(a.x, a.y, a.z)}], q: [{met(b.x, b.y, b.z)}], ancho: {met(ANCHO_PUENTE)}, cae: {met(-arco)} }},")
     L += ["  ],", "  caracoles: ["]
-    for k, t, z0, z1, r0, r1, v, fin in CARACOLES:
+    for k, t, z0, z1, r0, r1, v, fin in CARACOLES:  # (out to the rim of the cut it comes up through: corte_de)
         x, y = centro_caracol(k).to_2d()
-        L.append(f'    {{ id: "{k}", bx: {num(x)}, by: {num(y)}, r0: {num(r0)}, r1: {num(r1)}, z0: {num(z0 + (PISO_M if z0 else 0))}, z1: {num(z1 + PISO_M)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
-    RS = 80
-    L += ["  ],", f'  suelo: {{ r: {RS}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, RS, 0, 0.5)}" }},', "  troncos: ["]
+        L.append(f'    {{ id: "{k}", bx: {met(x)}, by: {met(y)}, r0: {met(r0)}, r1: {met(r1 + 0.3 - 0.19 / ESCALA)}, z0: {met(z0 + (PISO_M if z0 else 0))}, z1: {met(z1 + PISO_M)}, vueltas: {num(v)}, fin: {num(fin % TAU)} }},')
+    RS, cs = 80 * ESCALA, 0.5  # (0.65: the lowest roots, where one goes in between them to the stair, are stepped over)
+    L += ["  ],", f'  suelo: {{ r: {num(RS)}, celda: {num(cs)}, ocupado: "{ocupado(P, 0, 0, RS, 0, cs, rodilla=0.65)}" }},', "  troncos: ["]
     for t, A in ARBOLES.items():
-        L.append(f"    [{num(*A['c'], A['raiz'])}], // {t}")
+        L.append(f"    [{met(*A['c'], A['raiz'])}], // {t}")
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_RESIDENCIAS = ["]
     for g, (_, c) in GRUPOS.items():
-        L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+        L.append(f'  {{ id: "{g}", bx: {met(c[0])}, by: {met(c[1])}, z: {met(c[2])} }},')
     L += ["] as const;", "", "/** Cada sitio para dormir (dos por cama de matrimonio): su módulo, el punto y la altura del colchón, hacia dónde queda la", " * cabecera, y el sitio libre desde el que se sube. */", "export const CAMAS_RESIDENCIAS = ["]
-    for piso, x, y, z, a in CAMAS:
+    for piso, x, y, z, a in ((p, x * ESCALA, y * ESCALA, z * ESCALA, a) for p, x, y, z, a in CAMAS):
         ax, ay = acceso(P, piso, x, y, z - 0.62)
         L.append(f'  {{ piso: "{piso}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, cabecera: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
     L += ["] as const;", "", "/** Cada silla de las mesas: su piso, dónde, hacia dónde mira y el sitio libre desde el que se sienta. */", "export const ASIENTOS_RESIDENCIAS = ["]
-    for piso, x, y, z, a in ASIENTOS:
+    for piso, x, y, z, a in ((p, x * ESCALA, y * ESCALA, z * ESCALA, a) for p, x, y, z, a in ASIENTOS):
         ax, ay = acceso(P, piso, x, y, z)
         L.append(f'  {{ piso: "{piso}", bx: {num(x)}, by: {num(y)}, z: {num(z)}, mira: {num(a % TAU)}, ax: {num(ax)}, ay: {num(ay)} }},')
     L += ["] as const;", ""]
@@ -1085,6 +1105,7 @@ if __name__ == "__main__":
         mallas = {g: levantar(g) for g in GRUPOS}
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+        agrandar(mallas.values(), ESCALA)
         escribir_plano(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Caminos } from "./caminos";
 import { PLANO_CONVIVENCIA } from "../data/convivencia-plano";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_CONVIVENCIA as E, SITIOS_CONVIVENCIA } from "./convivencia";
@@ -31,10 +32,10 @@ const donde = (f: { bx: number; by: number; y: number }): string => `parada en $
 const piso = (id: string) => PLANO_CONVIVENCIA.pisos.find((p) => p.id === id)!;
 
 describe("el Centro de Convivencia de la sabana (SAB-005)", () => {
-  it("tiene los tres árboles colosales y el árbol de agua, sus cubiertas sobre la fauna y sus tres tramos de escalera", () => {
+  it("tiene los tres árboles colosales y el árbol de agua, sus cubiertas sobre la fauna y sus ocho tramos de escalera", () => {
     expect(PLANO_CONVIVENCIA.troncos.length).toBe(4);
     for (const p of PLANO_CONVIVENCIA.pisos) expect(p.z, p.id).toBeGreaterThan(10);
-    expect(PLANO_CONVIVENCIA.sendas.length).toBe(3);
+    expect(PLANO_CONVIVENCIA.sendas.length).toBe(8);
   });
 
   it("se sube andando desde el patio a la plaza, a la cubierta alta y al pabellón, y se va de la plaza al árbol oeste", () => {
@@ -49,7 +50,10 @@ describe("el Centro de Convivencia de la sabana (SAB-005)", () => {
     f = anda(cima(e1), f.y, [-4, -2], pie(e2), cima(e2));
     expect(f.parada, `escalera 2: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(piso("centro-3").z, 1);
-    f = anda(cima(e2), f.y, [-3.5, 12], [5, 14], [4.5, 22], [4, 25.5], [2, 28.4], [0, 28.7], pie(e3), cima(e3));
+    const [cx, cy] = cima(e2);
+    const [px, py] = pie(e3);
+    const vuelta = new Caminos(E).cruzar("centro-3", { bx: cx, by: cy, z: f.y }, { bx: px, by: py, z: f.y }); // round the trunk, as people go
+    f = anda(cima(e2), f.y, ...vuelta!.map((q): P2 => [q.bx, q.by]), cima(e3));
     expect(f.parada, `escalera 3: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(piso("centro-4").z, 1);
     const o = piso("oeste");

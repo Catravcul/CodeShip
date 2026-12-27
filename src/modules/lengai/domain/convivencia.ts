@@ -12,8 +12,8 @@ import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
  * Exterior e interior son mundos aparte (Berón 2026-12-21): aquí solo el exterior, con salas ficticias tras el cristal; las 14
  * salas reales (S04–S07) son otra escena (tools/blender/convivencia_salas.py).
  *
- * Nuestro: por dónde se sube (tres tramos rectos de escalera: del patio a la plaza, de la plaza a la cubierta N3 del árbol
- * central y de ahí al pabellón de N4); el sitio en la sabana.
+ * Nuestro: por dónde se sube (ocho tramos rectos de escalera: del patio a la plaza, de la plaza a la cubierta N3 del árbol
+ * central y de ahí al pabellón de N4; y los que llevan a las demás cubiertas, desde 2026-12-27); el sitio en la sabana.
  *
  * Modelado por código (tools/blender/centro_convivencia.py → public/modelos/convivencia.glb.gz), que escribe también el plano
  * por donde se anda (data/convivencia-plano.ts). Puro.

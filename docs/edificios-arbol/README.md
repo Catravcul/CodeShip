@@ -59,8 +59,8 @@ Así cada escena se modela contra sus propias láminas y se revisa por separado.
 (`<edificio>.py`) y otro para las salas (`<edificio>_salas.py`), cada sala de pie sola, con su lámina.
 
 **La escena interior en el juego (común a todos los edificios).** Cada sala es un archivo suelto,
-`public/modelos/<edificio>-<sala>.glb.gz`, con la sala y la sabana pintada alrededor (modo `exportar` de
-`<edificio>_salas.py`, que llama a `residencias_salas.sabana`). `src/modules/lengai/domain/salas-interiores.ts` la da de
+`public/modelos/<edificio>-<sala>.glb.gz`, con la sala y la sabana pintada alrededor para el catálogo (modo `exportar` de
+`<edificio>_salas.py` o `salas_anchas.py`, que llama a `residencias_salas.sabana`). `src/modules/lengai/domain/salas-interiores.ts` la da de
 alta en `SALAS_INTERIORES`: modelo, forma del suelo, muebles que paran, techo, dónde aparece y qué mira.
 
 **Se recorre entero andando (Berón, 2026-12-26: «sería ideal si en su lugar existieran caminos abiertos hacia las demás
@@ -94,6 +94,24 @@ Una sala cortada del propio modelo del edificio (la Matriz, modo `salas` de `mat
 (anda con el plano del edificio llevado a la sala: galerías y escaleras) y `origen` (dónde está en el plano: así se ven dentro
 los humanos que están allí en su jornada, `enSala`/`deSala`/`dentroDeSala`). Si la lámina la dibuja más amplia que su sitio
 en el edificio, se hace aparte y más ancha con `origen.ancha` (las colgantes de la Matriz, `sala_colgante`).
+
+**Unido o aparte (Berón, 2026-12-27: «agrega una setting para realizar la separación o no… podré navegar por el edificio
+completo»).** El ajuste «Interiores unidos» (`settings.interioresUnidos`, arranca encendido; también en el Mapa,
+«Interiores») elige:
+
+- **Unidos.** No hay escena aparte ni botón «Entrar»: las salas están en las terrazas y cúpulas del propio edificio y se va
+  de una a otra por sus puentes, caminos y escaleras. Sus muebles los coloca `tools/blender/salas_en_sitio.py` (con
+  `acomodar.py`: cada mueble entero y a su tamaño, pegado a otro o a la baranda, o con 2 m libres; el que no cabe se queda
+  fuera), en un modelo `<edificio>-<sala>-sitio.glb.gz` y sus celdas en `lengai/data/salas-sitio-*.ts`.
+  `lengai/domain/salas-sitio.ts` dice qué sala va en qué piso; `adapters/three/muebles-sitio.ts` trae solo las cercanas.
+  El Mapa («sala:…») deja en la terraza de esa sala.
+- **Aparte.** Lo de arriba (`INTERIORES`), cerrado del todo: cristales tintados alrededor de cada sala y a los lados de los
+  pasillos (`adapters/three/vidriera.ts`), sin huecos por los que se vea el exterior. Las salas de SAB-004 y SAB-005 las
+  exporta `tools/blender/salas_anchas.py`: la cáscara de su lámina, más ancha, y todos sus muebles recolocados con 2 m.
+
+**Orden al cambiar un edificio:** exportar el edificio (su plano), después `salas_en_sitio.py` (lee ese plano), y las pruebas.
+Los puentes, caminos y escaleras del modelo miden al menos 2,2 m entre barandas (mejor 2,8) y nada los estorba: lo vigila
+`sabana/domain/interiores-unidos.test.ts`, que además llega andando a cada piso y a cada sala con los muebles puestos.
 
 ## El bucle de revisión (Berón, 2026-12-21)
 
@@ -139,12 +157,13 @@ las banderas? ¿Qué está iluminado?
 | `tools/blender/centro_arbol.py` | El centro: tablas arriba (`CUBIERTAS`, `ALTAS`, `PUENTES`, `HELICES`), una función por torre, `GRUPOS`, `VISTAS` |
 | `tools/blender/centro_intelectual.py` y `salas_escuela.py` | La escuela: `CUBIERTAS`, `TRONCOS`, `SENDAS` (rampas, paseos y escaleras curvas), cúpulas de cristal, carpas y velas; y sus salas, una función por plataforma |
 | `tools/blender/convivencia_salas.py` | Escena interior hecha de salas sueltas (SAB-005): una **cáscara** común (`cascara`: muros de tablas, nichos y ventanas en arco, postes en Y, suelo con flor, techo de 8 pétalos) y una función por sala; `vistas` pinta los nueve planos de cada lámina (`PANELES`) con sus mismos encuadres y los pega debajo; `bahias(n)` reparte los nichos de cada sala, `MallaSala` da a los muebles la madera clara de las láminas, `almacen` llena la pared de delante. Es la plantilla para las salas de cualquier edificio |
-| `tools/blender/residencias_salas.py` | Las salas de las Residencias (vivienda, vivienda grande, cocina, salón, baño, comedor, huerto), con la cámara de cada vista de su lámina (`VISTAS`), `exportar` y `obstaculos` |
+| `tools/blender/residencias_salas.py` | Las salas de las Residencias (vivienda, vivienda grande, cocina, salón, baño, comedor, huerto), con la cámara de cada vista de su lámina (`VISTAS`); `muebles(m)` marca qué es mueble y qué es cáscara |
+| `tools/blender/acomodar.py`, `salas_en_sitio.py` y `salas_anchas.py` | Separan los muebles de una sala y los recolocan con 2 m para pasar: en su terraza del edificio (interiores unidos) o en su sala más ancha (aparte) |
 | `src/modules/lengai/data/*-plano.ts` | Generados al exportar: pisos, puentes, caracoles, sendas y celdas ocupadas. No se editan |
 | `src/modules/lengai/domain/edificio-arbol.ts` | `EdificioArbol`: con un plano y un sitio, por dónde se anda (`piso`), dónde no crecen árboles y los sitios del Mapa |
 | `src/modules/lengai/domain/centro-entrenamiento.ts`, `escuela.ts`, `matriz.ts`, `residencias.ts`, `convivencia.ts` | Dónde está cada uno y sus sitios del Mapa |
 | `src/adapters/three/centro-entrenamiento.ts` | `EdificioArbolArte`: carga en dos archivos, niveles de detalle por grupo, luces de noche, y `viste`, que reutiliza las texturas de otro edificio |
-| `src/modules/lengai/domain/salas-interiores.ts` y `src/adapters/three/escena-interior.ts` | Las salas como escena aparte: el catálogo, el suelo y el techo de cada sala; la escena que dibuja la sala actual y las contiguas con la sabana pintada |
+| `src/modules/lengai/domain/salas-interiores.ts` y `src/adapters/three/escena-interior.ts` | Las salas como escena aparte: el catálogo, el suelo y el techo de cada sala; la escena que dibuja la sala actual y las contiguas |
 | `src/modules/lengai/domain/interior-edificio.ts`, `src/adapters/three/huecos-sala.ts` y `pasillos-interior.ts` | El interior entero de un edificio: el plano común de sus salas, los pasillos, la entrada y la salida; los huecos abiertos en los modelos y lo que se ve de los pasillos |
 | `src/adapters/three/interiores-pintados.ts` | Salas de cristal pintadas desde fuera: la cáscara `interior` dentro del cristal muestra el panorama de la sala (modo `interiores` del script, una fila por sala) con paralaje; al entrar en el árbol (`EdificioArbol.dentro`) se carga `<nombre>-interior.glb.gz` con las salas de verdad. Hoy, la Matriz |
 

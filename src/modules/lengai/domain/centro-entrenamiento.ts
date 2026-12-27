@@ -48,7 +48,7 @@ export const SITIOS_CENTRO: readonly SitioCentro[] = [
   sitio("yogaAlto", "yogaAlto", 4, Math.PI / 2, "La torre del oeste", "La planta alta de yoga, con su corro de cojines y el puente alto a la torre"),
   sitio("gimnasio", "gimnasio", 5.8, Math.atan2(12.8, 26.2), "El gimnasio de fuerza", "Barras de dominadas, anillas, pesas de piedra, sacos y bancos inclinados; encima, el disco de práctica al aire libre"),
   sitio("marciales", "marciales", 5, 2.47, "La sala de artes marciales", "El tatami con sus bancos, muñecos de madera, postes de golpeo y sacos; encima, otro disco de práctica"),
-  sitio("observacion", "mirador", 3.2, Math.PI, "La torre de observación", "Su planta alta, para ver la llanura entera"),
+  sitio("observacion", "mirador", 3.2, Math.PI * 1.15, "La torre de observación", "Su planta alta, para ver la llanura entera"),
   sitio("este", "tatami", 3, Math.PI, "Las terrazas del este", "El tatami al aire libre y, detrás, el mirador cubierto"),
   sitio("jardin", "jardin", 2.4, 3.97, "El jardín colgante", "Jardineras y fuente camino de la torre de observación"),
 ];

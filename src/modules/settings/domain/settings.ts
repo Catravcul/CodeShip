@@ -98,6 +98,12 @@ export interface GameSettings {
    * luminosos a la vez. De la portada, como el grimorio magnate.
    */
   readonly misionesLibres: boolean;
+  /**
+   * Berón 2026-12-27 («agrega una setting para realizar la separación o no»): en la sabana, las salas de los edificios-árbol
+   * en su sitio, en las terrazas y cúpulas del propio edificio (sí), o cada interior en una escena aparte, tras su puerta
+   * (no). Al momento; de la portada, como el grimorio magnate.
+   */
+  readonly interioresUnidos: boolean;
 }
 
 export const CHALLENGE_VIEWS: readonly ChallengeView[] = ["panel", "hud"];
@@ -131,6 +137,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   grimorioMagnate: false,
   fondoIluminado: false,
   misionesLibres: false,
+  interioresUnidos: true,
 };
 
 /**
@@ -198,5 +205,6 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     grimorioMagnate: bool(o?.grimorioMagnate, DEFAULT_SETTINGS.grimorioMagnate),
     fondoIluminado: bool(o?.fondoIluminado, DEFAULT_SETTINGS.fondoIluminado),
     misionesLibres: bool(o?.misionesLibres, DEFAULT_SETTINGS.misionesLibres),
+    interioresUnidos: bool(o?.interioresUnidos, DEFAULT_SETTINGS.interioresUnidos),
   };
 }

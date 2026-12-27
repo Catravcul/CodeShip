@@ -38,11 +38,12 @@ CUBIERTAS = {
 ALTAS = {"meditacion": ("torre", 9.6, 25.0 + ALTO_PLANTA), "descanso": ("torre", 9.6, 25.0 + 2 * ALTO_PLANTA), "terraza": ("torre", 4.9, 43.6), "mirador": ("observacion", 5.2, 27.0 + ALTO_PLANTA),
          "yogaAlto": ("yoga", 6.4, 27.0 + ALTO_PLANTA),
          "discoGimnasio": ("gimnasio", 9.3, 29.0), "discoMarciales": ("marciales", 7.5, 29.0)}
-PUENTES = [("plataforma", "torre", 3.0), ("plataforma", "yoga", 1.7), ("plataforma", "gimnasio", 1.7), ("plataforma", "tatami", 2.4), ("plataforma", "acceso", 2.4), ("plataforma", "jardin", 1.7),
-           ("plataforma", "deposito", 1.7), ("torre", "yoga", 1.5), ("jardin", "observacion", 1.5), ("deposito", "marciales", 1.5), ("tatami", "este", 1.8),
-           ("observacion", "este", 1.5), ("este", "marciales", 1.5), ("acceso", "marciales", 1.5), 
+# (each wide enough for three abreast, docs/design/reglas.md §2.15: until 2026-12-27 most were 1,5 to 1,8 m)
+PUENTES = [("plataforma", "torre", 3.0), ("plataforma", "yoga", 2.8), ("plataforma", "gimnasio", 2.8), ("plataforma", "tatami", 2.8), ("plataforma", "acceso", 2.8), ("plataforma", "jardin", 2.8),
+           ("plataforma", "deposito", 2.8), ("torre", "yoga", 2.8), ("jardin", "observacion", 2.8), ("deposito", "marciales", 2.8), ("tatami", "este", 2.8),
+           ("observacion", "este", 2.8), ("este", "marciales", 2.8), ("acceso", "marciales", 2.8), 
            # The second storey of bridges: from the tower's top gallery down to the side towers' upper floors.
-           ("descanso", "mirador", 1.8), ("descanso", "yogaAlto", 1.8), ("torre", "observacion", 1.5)]
+           ("descanso", "mirador", 2.8), ("descanso", "yogaAlto", 2.8), ("torre", "observacion", 2.8)]
 
 
 def nivel(k):
@@ -57,11 +58,11 @@ def nivel(k):
 # outside the rim: how far from the deck's middle and at which plan angle).
 HELICES = {
     "acceso": ("acceso", 1.7, 3.9, -2.4, 25.0, 5.5, math.pi / 2),
-    "torre": ("torre", 1.35, 3.2, 25.0, 25.0 + 2 * ALTO_PLANTA, 2.0, -math.pi / 2),
-    "observacion": ("observacion", 0.5, 2.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(-7.6, -13.6)),
-    "yoga": ("yoga", 0.5, 2.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(7.7, 26.0)),
-    "gimnasio": ("gimnasio", 0.5, 2.2, 24.0, 29.0, 1.0, 1.502 + math.pi, 11.4, 1.502),
-    "marciales": ("marciales", 0.5, 2.2, 24.0, 29.0, 1.0, 0.11 + math.pi, 9.6, 0.11),
+    "torre": ("torre", 1.35, 4.1, 25.0, 25.0 + 2 * ALTO_PLANTA, 2.0, -math.pi / 2),
+    "observacion": ("observacion", 0.5, 3.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(-7.6, -13.6)),
+    "yoga": ("yoga", 0.5, 3.2, 27.0, 27.0 + ALTO_PLANTA, 1.0, math.atan2(7.7, 26.0)),
+    "gimnasio": ("gimnasio", 0.5, 3.2, 24.0, 29.0, 1.0, 1.502 + math.pi, 12.4, 1.502),
+    "marciales": ("marciales", 0.5, 3.2, 24.0, 29.0, 1.0, 0.11 + math.pi, 10.6, 0.11),
 }
 
 
@@ -106,7 +107,7 @@ def plataforma(m):
     soportes(m, (0, 0, 0), R, z, 10, 0.34)
     anillo_verde(m, (0, 0, 0), R * 0.86, z - 4.2, 26)
     h = rumbos("plataforma")
-    tablero(m, R, z, disco=0.72, n_vigas=32, hueco=[(a, 0) for a in h], postes=36, verde=1.5, lado=2.4)
+    tablero(m, R, z, disco=0.72, n_vigas=32, hueco=[(a, 0) for a in h], postes=36, verde=1.5, lado=3.2)
     emblema(m, z + 0.066, 5.4)
     vergel(m, (0, 0, 0), R, z, h, 1.0, 2.6)
     for a in (-math.pi / 2 - 0.5, -math.pi / 2 + 0.5, math.pi + 0.05, -0.28):
@@ -136,11 +137,11 @@ def torre(m):
     h = rumbos("torre")
     with m.con(Matrix.Translation(c)):
         with m.con(Matrix.Translation((0, 0, z))):
-            helicoidal(m, 2 * ALTO_PLANTA, 3.2, 2.0, frente, 1.35, abre=(0.5, 0.5))
+            helicoidal(m, 2 * ALTO_PLANTA, 4.1, 2.0, frente, 1.35, abre=(0.5, 0.5))
         for i in range(3):
             zi = z + i * ALTO_PLANTA
             sale = (h, rumbos("meditacion"), rumbos("descanso"))[i]
-            tablero(m, R, zi, n_vigas=20, hueco=[(a, 0) for a in sale], postes=20, verde=1.2, lado=2.4, r_int=0.9 if i == 0 else 3.35)
+            tablero(m, R, zi, n_vigas=20, hueco=[(a, 0) for a in sale], postes=20, verde=1.2, lado=3.2, r_int=0.9 if i == 0 else 3.35)
             vergel(m, (0, 0, 0), R, zi, sale, 0.8, 2.6)
             if i:
                 brocal(m, 3.32, zi, frente)
@@ -225,7 +226,7 @@ def yoga_alto(m, c):
         tronco(m, (0, 0, z - 0.4), (0, 0, z1 + 4.6), 0.42, 0.34, 12)
         with m.con(Matrix.Translation((0, 0, z))):
             helicoidal(m, z1 - z, r1, v, a1 - TAU * v, 0.5, abre=(0.5, 0.5))
-        tablero(m, R1, z1, hueco=[(a, 0) for a in h], postes=14, verde=1.3, r_int=2.35)
+        tablero(m, R1, z1, hueco=[(a, 0) for a in h], lado=3.2, postes=14, verde=1.3, r_int=2.35)
         brocal(m, 2.32, z1, a1, 0.5, 8)
         with m.con(giro(h[0])):
             acogedor(m, R1 * 0.84, z1, 4.3, 8, [0.0], (3.1, 5.0))
@@ -265,7 +266,7 @@ def salon(m, cual, alto_cub, fuera, n_soportes=8, disco=None):
             with m.con(Matrix.Translation((0, 0, z))):
                 helicoidal(m, z1 - z, r1, v, a1 - TAU * v, 0.5, abre=(0.5, 0.5))
         with m.con(Matrix.Translation(c)):
-            tablero(m, R1, z1, n_vigas=20, hueco=[(a, 0) for a in subida], postes=20, verde=1.4)
+            tablero(m, R1, z1, n_vigas=20, hueco=[(a + 0.8 / R1, 0) for a in subida], lado=3.6, postes=20, verde=1.4)  # (open where the stair's last treads are, just before its end)
             emblema(m, z1 + 0.066, R1 * 0.3)
             for i in range(10):
                 a = subida[0] + TAU * (i + 0.5) / 10
@@ -289,9 +290,9 @@ def observacion(m):
         tronco(m, (0, 0, z - 0.4), (0, 0, z + 2 * ALTO_PLANTA - 0.7), 0.42, 0.34, 12)
         with m.con(Matrix.Translation((0, 0, z))):
             helicoidal(m, ALTO_PLANTA, r1, v, a1 - TAU * v, 0.5, abre=(0.5, 0.5))
-        tablero(m, R, z, hueco=[(a, 0) for a in h], postes=14, verde=1.3)
+        tablero(m, R, z, hueco=[(a, 0) for a in h], lado=3.2, postes=14, verde=1.3)
         pabellon(m, R, z, n=8, alto=ALTO_PLANTA - 0.5, R_col=4.9, accesos=(h[0],), verde=0.5, banderas=False, hacer_tablero=False, techo=False, centro=False)
-        tablero(m, 5.2, z + ALTO_PLANTA, hueco=[(a, 0) for a in rumbos("mirador")], postes=12, verde=1.3, r_int=2.35)
+        tablero(m, 5.2, z + ALTO_PLANTA, hueco=[(a, 0) for a in rumbos("mirador")], lado=3.2, postes=12, verde=1.3, r_int=2.35)
         brocal(m, 2.32, z + ALTO_PLANTA, a1, 0.5, 8)
         acogedor(m, 4.9, z, ALTO_PLANTA - 0.5, 8, h, None)
         acogedor(m, 5.2 * 0.84, z + ALTO_PLANTA, 4.3, 8, rumbos("mirador"), None)
@@ -314,7 +315,7 @@ def este(m):
         soportes(m, c, R, z, 6, 0.24)
         h = rumbos(cual)
         with m.con(Matrix.Translation(c)):
-            tablero(m, R, z, hueco=[(a, 0) for a in h], postes=12, verde=1.3, lado=2.0)
+            tablero(m, R, z, hueco=[(a, 0) for a in h], postes=12, verde=1.3, lado=3.2)
             if cual == "tatami":
                 tatami(m, z + PISO_M, 4.0)
                 for a in (0.8, 2.35, -0.8, -2.35):
@@ -344,7 +345,7 @@ def acceso(m):
     with m.con(Matrix.Translation(c)):
         with m.con(Matrix.Translation((0, 0, z0))):
             helicoidal(m, z1 - z0, r1, v, a1 - TAU * v, r0, abre=(0.0, 0.5))
-        tablero(m, R, z, n_vigas=16, hueco=[(a, 0) for a in h], postes=16, verde=1.4, lado=2.4, r_int=4.05)
+        tablero(m, R, z, n_vigas=16, hueco=[(a, 0) for a in h], postes=16, verde=1.4, lado=3.2, r_int=4.05)
         brocal(m, 4.02, z, a1 - 0.2, 0.5)
         for a in (0.0, math.pi, -math.pi / 2):
             banco(m, polar(6.0, a, z + PISO_M), a + math.pi / 2, 1.8, tela=(0.36, 0.46, 0.24))
@@ -370,7 +371,7 @@ def huertos(m):
         soportes(m, c, R, z, 6, 0.24)
         h = rumbos(cual)
         with m.con(Matrix.Translation(c)):
-            tablero(m, R, z, hueco=[(a, 0) for a in h], postes=12, verde=1.6)
+            tablero(m, R, z, hueco=[(a, 0) for a in h], lado=3.2, postes=12, verde=1.6)
             libres = [a for a in (TAU * i / 8 for i in range(8)) if all(abs((a - b + math.pi) % TAU - math.pi) > 0.55 for b in h)]
             for i, a in enumerate(libres):
                 q = polar(3.9, a, z + PISO_M)

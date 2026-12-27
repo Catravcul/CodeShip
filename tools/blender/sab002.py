@@ -129,15 +129,27 @@ if not ENTRADA_ESCUELA:
     ci.SENDAS["entrada"] = ([_ini - _tan * 1.5] + ci.helice(17.2, 17.2, PIE_RAMPA, 4, 0, H(18))
                             + [Vector((15.6, 0, H(18))), Vector((13.0, 0, H(18)))], 3.2, False)
 
+# Its narrow ways, wide enough for three abreast (docs/design/reglas.md §2.15; Berón 2026-12-27: «la regla del mínimo de
+# separación en estos puentes y caminos»).
+# The stair to the balcony is up before its rim (it went under the boards), and the one to the observatory leaves the
+# lantern's ring by its outer half, clear of the inner railing, and comes in along a curve (a square corner put one railing across the way).
+ci.SENDAS["escalinata"] = (ci.suave((-5.0, -7.0, H(46.5)), (-2.6, -8.6, H(47.2)), (0.2, -8.8, H(48.9)), (2.2, -8.0, H(50)), (5.0, -6.4, H(50))), 2.8, True)
+_o = lambda r, g: tuple(Vector((2, 6, 0)) + polar(r, RAD(g), H(56)))
+ci.SENDAS["al-observatorio"] = (ci.suave((12.7, 13.1, H(50)), (11.9, 13.4, H(50)), n=3)[:-1] + ci.helice(12.3, 11.7, 37, 132, H(50), H(56), (2, 6))[:-1]
+                                + ci.suave(_o(11.7, 132), _o(11.0, 143), _o(9.7, 154), _o(8.0, 163), n=2), 2.8, True)
+for _s, (_pts, _w, _b) in list(ci.SENDAS.items()):
+    if _w < 2.8:
+        ci.SENDAS[_s] = (_pts, 2.8, _b)
+
 
 def g_centro(m):
     """The central tree with the ramps that wind up it (the school's g_centro, its way in round the back)."""
     if ENTRADA_ESCUELA:
         return _g_centro(m)
     z5, z6 = H(50), H(56)
-    arbol_vivo(m, "centro", copas=[((-13, 13, H(61)), 9.5, 0.42), ((-21, 8.5, H(59)), 8.5, 0.42), ((-15, 2.5, H(63)), 7.0, 0.4), ((-5, 18, H(62)), 7.0, 0.42)],
-               brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(47), (3, 14, z6 - 0.8), 0.9), (H(42), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
-                       (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(42), (-8.7, 5.4, H(50) - 3.8), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
+    arbol_vivo(m, "centro", copas=[((-15, 9.5, H(61)), 9.5, 0.42), ((-21, 8.5, H(59)), 8.5, 0.42), ((-15, 2.5, H(63)), 7.0, 0.4), ((-5, 18, H(62)), 7.0, 0.42)],
+               brazos=[(H(46), (9.5, 8, z6 - 0.8), 1.0), (H(47), (-5, 9.5, z6 - 0.8), 1.0), (H(47), (4.5, -1.5, z6 - 0.8), 0.9), (H(55), (3, 14, z6 - 0.8), 0.9), (H(49), (-11.5, 8, z5 - 0.6), 0.8), (H(36), (11, 3, H(44) - 0.7), 0.9), (H(36), (9, 8, H(44) - 0.7), 0.7),
+                       (H(37), (16.6, 4.9, H(44) - 4.4), 0.9), (H(35), (-8.7, 5.4, H(50) - 4.4), 0.6), (H(40), (-6.3, -4.0, H(45) - 3.0), 0.5), (H(45), (5.3, -5.1, H(50) - 3.0), 0.5), (H(24), (8.3, -8.3, H(31) - 3.4), 0.6)],
                libre=(PIE_RAMPA - 20, PIE_RAMPA + 20), raiz=0.6)
     for s, v in (("entrada", 0.3), ("espiral", 0.5), ("subida", 0.5), ("ronda", 0.7), ("paseo", 1.2), ("a-estudio", 0.7), ("galeria", 0.6)):
         senda(m, s, v, desde_tronco=s not in ("galeria",))
@@ -1324,7 +1336,7 @@ def choques_muebles(mallas, holgura=0.12):
 
 # What SAB-002 changes against the school, which exportar checks; the school's own ways keep the clashes they have
 # (docs/edificios-arbol/sab002-revision.md lists them).
-SENDAS_NUEVAS = ("entrada",)
+SENDAS_NUEVAS = ("entrada", "escalinata", "a-lucernario", "al-observatorio", "a-estudio", "galeria", "a-velas", "a-quimica")
 
 
 def exportar(carpeta):

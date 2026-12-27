@@ -8,7 +8,7 @@ import type { CercaRio } from "@modules/sabana/domain/hidro";
 import { ESPECIES, sembrar, tapaVista, troncoEn } from "@modules/sabana/domain/flora";
 import { altoRoca, bloquesKopjes, pedregal, ponerRocas } from "@modules/sabana/domain/rocas";
 import { altoSuelto, ponerSueltos, rejillaSueltos, sueltosDe } from "@modules/sabana/domain/sueltos";
-import { EDIFICIOS_SABANA, SITIO_SAB002, exteriorCerca, puertaEn, type EdificioEnSitio, type PuertaSabana } from "@modules/sabana/domain/edificios";
+import { EDIFICIOS_SABANA, SITIO_SAB002, exteriorCerca, llegadaSitio, planoDe, puertaEn, unirInteriores, type EdificioEnSitio, type PuertaSabana } from "@modules/sabana/domain/edificios";
 import { HABITATS, enClaro, habitatDe, juntoAFauna, sigueQuieta } from "@modules/sabana/domain/habitats";
 import { nombreFauna } from "@modules/sabana/data/fauna";
 import { Seguimiento } from "@modules/tasks/application/seguir";
@@ -35,6 +35,9 @@ import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { EscenaInterior } from "./adapters/three/escena-interior";
+import { MueblesSitio } from "./adapters/three/muebles-sitio";
+import { SALAS_EN_SITIO } from "@modules/lengai/domain/salas-sitio";
+import { settings } from "./ui/settings-store";
 import { BalizaPaso } from "./adapters/three/baliza-paso";
 import { CATALOGO_EDIFICIOS, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
 import { descomprimir } from "./adapters/three/centro-entrenamiento";
@@ -247,8 +250,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     readonly y: number;
     readonly casa: THREE.Group;
     readonly principal: PuertaSabana;
-    /** The light of its door, on the ground: its one way in. */
+    /** The ring and the light of its door, on the ground: its one way in, when its inside is a scene apart. */
+    readonly aro: THREE.Mesh;
     readonly baliza: BalizaPaso;
+    /** Its rooms' furniture on its own decks, when its inside is one with the outside (settings.interioresUnidos). */
+    muebles?: MueblesSitio;
     exterior?: ExteriorEdificio;
     nublaEn: number;
     nublado: boolean;
@@ -270,7 +276,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     // And its light, the colour of the way out inside (adapters/three/baliza-paso.ts).
     const baliza = new BalizaPaso(principal.x, y + 0.04, principal.z, 4);
     scene.add(baliza.g);
-    return { ...e, cat: CATALOGO_EDIFICIOS.find((c) => c.id === e.sitio.id)!, y, casa, principal, baliza, nublaEn: 0, nublado: false };
+    return { ...e, cat: CATALOGO_EDIFICIOS.find((c) => c.id === e.sitio.id)!, y, casa, principal, aro, baliza, nublaEn: 0, nublado: false };
   });
   const edificio = (id: string): EnSitio | undefined => edificios.find((e) => e.sitio.id === id);
   /** The one whose exterior is drawn now (domain/edificios.ts exteriorCerca). */
@@ -524,11 +530,14 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     return e && enSalaDe(sala, e.plano, x, y - de.y - 0.02, z);
   };
   type Pose = { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
+  /** Whether the insides are one with the outsides (settings.interioresUnidos). Undefined until it is first read, below. */
+  let unidos: boolean | undefined;
   let dentro: { readonly en: InteriorEdificio; readonly de: EnSitio; sala: SalaEnPlano } | undefined;
   /** Out at the building's own door, her back to it. */
   const enLaPuerta = (e: EnSitio): Pose => ({ x: e.principal.x, y: e.y, z: e.principal.z, yaw: Math.atan2(-(e.principal.x - e.sitio.x), -(e.principal.z - e.sitio.z)) });
   /** Into a building by its door, or (from the Mapa) straight to one of its rooms. */
   function entrarEn(de: EnSitio, salaId?: string): void {
+    if (unidos) return enSuTerraza(de, salaId);
     const en = INTERIORES[de.sitio.id];
     if (!en) return;
     siguiendo.parar();
@@ -545,6 +554,33 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     ponerGente();
     o.say(`${salaId ? dentro.sala.sala.nombre : de.cat.nombre}. Se va andando de sala en sala; la salida, en la luz naranja de la entrada`, 5);
   }
+  /** Before a room on its own deck, with the inside one with the outside: a clear spot at its edge, looking at its middle. */
+  function enSuTerraza(de: EnSitio, salaId?: string): void {
+    const s = SALAS_EN_SITIO[de.sitio.id]?.find((q) => q.id === salaId);
+    if (!s) return;
+    const plano = planoDe(de.sitio.id)!;
+    const p = llegadaSitio(plano, s);
+    avisarCarga(de);
+    enElPiso(de.y + s.z, plano.aEscena(p.bx, p.by), plano.aEscena(p.mira.bx, p.mira.by));
+    o.say(`${de.cat.salas.find((q) => q.id === salaId)!.nombre}. Se va andando a las demás por los puentes y las escaleras`, 5);
+  }
+  /** «Interiores unidos»: at once, from the settings or the Mapa. One in a room apart comes out by its door. */
+  settings.onChange((v) => {
+    if (v.interioresUnidos === unidos) return;
+    salirDe();
+    unidos = v.interioresUnidos;
+    unirInteriores(unidos);
+    for (const e of edificios) e.aro.visible = e.baliza.g.visible = !unidos && !!INTERIORES[e.sitio.id];
+    // The rooms' furniture is there from now on: out of whatever has come to be where she stood.
+    busca: for (let r = 0; r < 6; r += 0.4)
+      for (let k = 0; k < 16; k++) {
+        const [x, z] = [paseo.x + Math.cos((k * Math.PI) / 8) * r, paseo.z + Math.sin((k * Math.PI) / 8) * r];
+        const h = pisa(x, z);
+        if (h === undefined || Math.abs(h - paseo.y) > 1) continue;
+        if (r) paseo.poner(x, z, paseo.yaw);
+        break busca;
+      }
+  });
   /** The humans on their jornada, seen in the room she is in (or nearest), if it is cut from the building's model. */
   function ponerGente(): void {
     const { sala: s, de } = dentro!;
@@ -618,6 +654,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   }
 
   const cam = new THREE.Vector3();
+  const camLocal = new THREE.Vector3();
 
   /** Up in the air at the side of the map nearest something of the sky (the dragon, the pangolin), looking at it. */
   function volarHacia(c: THREE.Vector3): void {
@@ -648,7 +685,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
    */
   function juntoA(p: ReturnType<typeof personas.lista>[number]): void {
     const e = edificio(p.edificio)!;
-    const s = juntoEnInterior(p.edificio, { ...p, y: p.y - e.y - 0.02 });
+    const s = unidos ? undefined : juntoEnInterior(p.edificio, { ...p, y: p.y - e.y - 0.02 });
     if (s) {
       entrarEn(e, s.sala);
       paseo.y = s.en.y; // first her storey: the floor under her is looked up from it
@@ -736,6 +773,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         const arriba = cerca && cam.y > e.y + 8 && Math.hypot(cam.x - e.sitio.x, cam.z - e.sitio.z) < 0.6 * e.sitio.claro;
         if (bulto) bulto.visible = !(cerca && (arriba || e.exterior?.arte.cargada));
         e.exterior?.frame?.(o.camera, solAhora.altura);
+        if (cerca && unidos && SALAS_EN_SITIO[e.sitio.id]) {
+          if (!e.muebles) e.casa.add((e.muebles = new MueblesSitio(SALAS_EN_SITIO[e.sitio.id]!)).root);
+          e.muebles.frame(dt, e.casa.worldToLocal(camLocal.copy(cam)), solAhora.altura);
+        }
+        if (e.muebles) e.muebles.root.visible = cerca && !!unidos;
+        e.exterior?.arte.ficcion(!(unidos && e.muebles?.puestas.length));
       }
     },
     linea: () =>
@@ -744,6 +787,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
         : `La Sabana · ${sectorDe(paseo.x, paseo.z) ?? "fuera del mapa"} · ${paseo.volando ? "volando" : paseo.nada ? "nadando" : lugar(paseo.x, paseo.z)} · ${estacion.id === "seca" ? "la seca" : "las lluvias"} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS.filter((q) => q.id.startsWith("edificio:")),
+      // The setting, at hand where it is seen.
+      { id: "ajuste:interiores", label: unidos ? "Interiores: unidos al edificio" : "Interiores: escena aparte", desc: unidos ? "Ir los separa: se entra en cada edificio por su puerta, a una escena aparte" : "Ir los une: las salas, en las terrazas y cúpulas de cada edificio, andando por sus puentes y escaleras", x: 0, z: 0, r: 2, cat: "Interiores" },
       // Every closed room of each building (Ir: in it).
       ...edificios.flatMap((e) => e.cat.salas.map((s) => ({ id: `sala:${s.id}`, label: `${e.sitio.id} · ${s.nombre}`, desc: `${s.edificio}: ${s.desc}`, x: e.sitio.x, z: e.sitio.z, r: 2, cat: "Interiores" }))),
       // Each family's home (Ir: beside it, at its kind's safe distance); who is where, in the Fauna window.
@@ -755,9 +800,15 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       ...SITIOS.filter((q) => !q.id.startsWith("edificio:")),
     ],
     ir(id: string) {
+      if (id === "ajuste:interiores") {
+        settings.set("interioresUnidos", !unidos);
+        o.say(unidos ? "Interiores unidos: las salas, en las terrazas y cúpulas de cada edificio" : "Interiores separados: se entra por la puerta de cada edificio", 5);
+        return;
+      }
       if (id.startsWith("sala:")) {
         const s = salaDe(id.slice(5));
         if (s) entrarEn(s.de, s.sala.id);
+        if (unidos) siguiendo.parar();
         return;
       }
       const e = ESTACIONES_SABANA.find((q) => `estacion:${q.id}` === id);
@@ -831,7 +882,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       for (const e of edificios) {
         const p = puertaEn(paseo.x, paseo.z, paseo.y - e.y, e.puertas);
-        if (p && INTERIORES[e.sitio.id]) return { label: `Entrar: ${e.cat.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(e) };
+        if (!unidos && p && INTERIORES[e.sitio.id]) return { label: `Entrar: ${e.cat.nombre}`, word: "Entrar", puerta: true, run: () => entrarEn(e) };
       }
       return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
     },

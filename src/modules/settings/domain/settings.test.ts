@@ -91,4 +91,10 @@ describe("general settings (docs/design/habitaculo.md §Ajustes)", () => {
     const on = changeSetting(DEFAULT_SETTINGS, "fondoIluminado", true);
     expect(parseSettings(serializeSettings(on), { touchCapable: true }).fondoIluminado).toBe(true);
   });
+  it("interiores unidos (Berón 2026-12-27): de serie, el edificio entero por sus caminos; se guarda apagado", () => {
+    expect(DEFAULT_SETTINGS.interioresUnidos).toBe(true);
+    const no = changeSetting(DEFAULT_SETTINGS, "interioresUnidos", false);
+    expect(parseSettings(serializeSettings(no), { touchCapable: true }).interioresUnidos).toBe(false);
+    expect(parseSettings(JSON.stringify({ interioresUnidos: "no" }), { touchCapable: true }).interioresUnidos).toBe(true);
+  });
 });

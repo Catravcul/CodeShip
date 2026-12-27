@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLANO_MATRIZ } from "../data/matriz-plano";
+import { Caminos } from "./caminos";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_ESCUELA } from "./escuela";
 import { EDIFICIO_MATRIZ as E, SITIOS_MATRIZ } from "./matriz";
@@ -138,10 +139,8 @@ describe("la Matriz Fundacional de la sabana", () => {
         if (Math.hypot(p.q[0] - piso(id).bx, p.q[1] - piso(id).by) < piso(id).r + 2) galeriaDe(id, g, (Math.atan2(p.q[1] - piso(id).by, p.q[0] - piso(id).bx) * 180) / Math.PI);
     }
     // Over the low bridges to B and C, round their landing, up into the hanging pod, and up its post to the greenhouse deck.
-    for (const [t, pod] of [
-      ["B", 118],
-      ["C", 62],
-    ] as const) {
+    const gente = new Caminos(E);
+    for (const t of ["B", "C"] as const) {
       const n1 = piso(`${t}-n1`);
       const p = PLANO_MATRIZ.puentes.find((q) => Math.hypot(q.q[0] - n1.bx, q.q[1] - n1.by) < 20)!;
       let g = anda([p.p[0], p.p[1]], p.p[2], [p.q[0], p.q[1]]);
@@ -152,7 +151,11 @@ describe("la Matriz Fundacional de la sabana", () => {
       const ida = ((((a0 - llega) % 360) + 540) % 360) - 180;
       g = sigue(`rellano ${t}`, g, ...arco(`${t}-n1`, 12.8, llega, llega + ida));
       g = subeYsale(`${t}-n2`, g);
-      g = sigue(`cápsula ${t}`, g, en(`${t}-n2`, 6.5, pod - 20), ...arco(`${t}-n2`, 3.6, pod + 10, pod + 235)); // round its post to the stair's foot
+      const [px, py] = pie(`${t}-n3`);
+      // Round its post to the stair's foot, clear of its things, as people go (caminos.ts).
+      const vuelta = gente.cruzar(`${t}-n2`, { bx: g.bx, by: g.by, z: g.y }, { bx: px, by: py, z: g.y });
+      expect(vuelta, `cápsula ${t}`).toBeDefined();
+      g = sigue(`cápsula ${t}`, g, ...vuelta!.map((q): P2 => [q.bx, q.by]));
       subeYsale(`${t}-n3`, g);
     }
   });

@@ -305,7 +305,7 @@ def pasarela(m, p0, p1, ancho=4.0, flecha=0.0, g=0.7):
         nivelar(m, (0, 1, 2), tubo, [p + s * e + Z * 1.3 for p in pts], 0.085, ORO, 5, False, ORO_C)
 
 
-def escalera(m, p0, p1, ancho=2.2):
+def escalera(m, p0, p1, ancho=2.8):
     """A flight of steps from p0 to p1: tiled treads between two gold strings, a rail either side."""
     p0, p1 = Vector(p0), Vector(p1)
     if p0.z > p1.z:
@@ -812,14 +812,11 @@ def g_lobulo(k):
                     a = ab + math.pi + (i - 3) * 0.5
                     tanque(m, cv + polar(perfil(r, z) + 2.2, a, z), 1.35, 3.8)
                 nivelar(m, (0, 1), tubo, [cv + polar(perfil(r, z) + 0.75, TAU * i / 20, z + 0.5) for i in range(20)], 0.12, CIAN, 4, True)
-            nm = round(R * 0.5)
-            if z == N1:  # and a ring of them nearer the trunk
-                for i in range(6):
-                    mesa(m, cv + polar(R * 0.52, ab + TAU * i / 6, z), ab + TAU * i / 6 + math.pi / 2, 3.2)
-            for i in range(nm):  # the terrace's tables, clear of the ways in
-                a = ab + TAU * (i + 0.5) / nm
+            nm = round(R * 0.3)
+            for i in range(nm):  # the terrace's tables, against its rail and few: the rest is its room's (salas_en_sitio.py), and to walk
+                a, largo = ab + TAU * (i + 0.5) / nm, 3.6 if z == N1 else 4.2
                 if all(abs((a - b + math.pi) % TAU - math.pi) > 0.3 for b, _ in (libres if z == N1 else pasos)):
-                    mesa(m, cv + polar(R * 0.8, a, z), a + math.pi / 2, 3.6 if z == N1 else 4.2)
+                    mesa(m, cv + polar(R - 0.6 - largo * 0.36 - 0.35, a, z), a + math.pi / 2, largo)
             for i in range(round(R * 2.7)):  # vines and wisteria down from the rim, thickest at its outer end
                 a = ab + math.pi + m.rng.uniform(-1, 1) ** 3 * math.pi
                 fuera_ = abs((a - ab) % TAU - math.pi) < 0.9
@@ -845,13 +842,13 @@ def g_lobulo(k):
             ci, Ri, rd, _, hd = INVERNADEROS[k]
             civ = Vector((ci[0], ci[1], 0))
             losa(m, ci, Ri, N2, g=0.8, n=40, radios=8)
-            barandal(m, ci, Ri - 0.25, N2, [hueco_de(ci, Ri - 0.25, cabeza, pie_, 2.2)])
+            barandal(m, ci, Ri - 0.25, N2, [hueco_de(ci, Ri - 0.25, cabeza, pie_, 2.8)])
             cupula(m, ci, rd, N2, 14, 4, hd)
             for i in range(10):
                 p = civ + polar(Ri * 0.8, TAU * i / 10)
                 if (p - cv).length < R1 - 1:
                     torno(m, p + Z * N1, [(0.4, 0), (0.26, 0.6), (0.24, N2 - N1 - 1.4), (0.5, N2 - N1 - 0.8)], 8, ORO, ORO_C)
-            escalera(m, cabeza, pie_, 2.2)
+            escalera(m, cabeza, pie_, 2.8)
     return g
 
 

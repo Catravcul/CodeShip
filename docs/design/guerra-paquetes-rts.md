@@ -41,17 +41,20 @@ sigue pendiente (CN2).
 
 Ningún paquete fija costes, tiempos ni cifras (todo `null` o «propuesta, no implementar sin aprobación»).
 
-## En qué no casa con la guerra de hoy (para Berón)
+## En qué no casaba con la guerra, y cómo quedó (Berón 2026-12-27)
 
-1. **El conocimiento.** Hoy se acumula y desbloquea edificios y niveles sin gastarse (marcas 80, 150, 500 y 1000). Los
-   paquetes traen investigaciones como mejoras que se piden una a una en un edificio. No chocan en el gasto (ningún paquete
-   pone precio), pero sí en la forma: hoy no existe «investigar una mejora». Caben como marcas nuevas de conocimiento, o
-   como mejoras con cola: falta decidir cuál.
-2. **De dónde sale cada unidad.** Hoy se recluta por nivel (el 1 en Residencias, el 2 en la escuela…). Los paquetes
-   reparten por oficio: guerreros en SAB-001, hechiceros en SAB-002, obreros en SAB-003, apoyo en SAB-005, y SAB-004 y
-   SAB-006 sin unidades.
-3. **SAB-005** hace hoy de «acogida de animales»; su paquete es convivencia (unidades de apoyo y cohesión).
-4. **SAB-006** hace hoy de «campos» (da alimentos y biomasa); su paquete dice que solo procesa y que quien cultiva es
-   SAB-007. Y trae una tienda de consumibles que hoy no tiene equivalente.
-5. **De cara o de espaldas.** En la guerra cada edificio mira al centro del campo, así que los propios se ven por detrás
-   (no se ve la cúpula del árbol de luz, ni la manzana, ni el anfiteatro). Las láminas piden el frente a la cámara.
+Berón lo resolvió el 2026-12-27 ([macrocosmos.md](macrocosmos.md) §4, §5 y §5.1):
+
+1. **El conocimiento.** Sigue sin gastarse, pero su producción cuesta: se compra por paquetes en el Centro de ciencias
+   (sus INV-01…10). Las demás investigaciones son mejoras con precio que se compran en su edificio, una a la vez.
+2. **De dónde sale cada unidad.** Cada una, de su edificio: guerreros de SAB-001, adeptos de SAB-002, constructores y
+   exploradores de SAB-003, médicos, estrategas y maestros de SAB-005; SAB-004 y SAB-006, sin unidades. Solo salen
+   unidades de guerra: los civiles de los paquetes (músico, mediador, ciudadano fundador…) trabajan dentro.
+3. **SAB-005** es el Centro de convivencia; el refugio de animales es una de sus salas (la investigación «Cuidado de
+   animales», que abre a los maestros).
+4. **SAB-006** es el Centro de alimentación y da alimentos y biomasa hasta que SAB-007 tenga lámina. Su tienda de
+   consumibles sigue sin equivalente.
+5. **De cara o de espaldas.** Todos los edificios dan el frente a la cámara.
+
+Queda sin usar de los paquetes: las unidades avanzadas de SAB-002 (hechicero ígneo, demoledor arcano, sabio elemental),
+las investigaciones R02–R07 de SAB-004, I04–I06 de SAB-005 e I02, I03, I06–I08 de SAB-006, y los consumibles.

@@ -1,4 +1,4 @@
-import type { Grado, Nivel, Papel, Precio, Produccion, Profesion, Recursos } from "./ejercito";
+import type { Grado, Nivel, Papel, Precio, Profesion, Recursos } from "./ejercito";
 
 /**
  * LOS NÚMEROS DE UNA PARTIDA (docs/design/macrocosmos.md §7): lo que `ejercito.ts` (el canon: costes, niveles, edificios)
@@ -39,16 +39,18 @@ export const PARTIDA = {
   /** One tires of a long war: every so many minutes the rests last as long again (or two full sides would never end). */
   cansancioMin: 7,
   /** What defends itself: its spell (energy per blow) and its reach from its edge (m). */
-  defensas: { principal: { fuerza: 34, alcanceM: 24 }, nucleo: { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
-  /** Within this of its main building one is at home: the trades add to what the side produces there. */
+  defensas: { principal: { fuerza: 34, alcanceM: 24 }, comandante: { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
+  /** Within this of its main building one is at home. */
   casaM: 66,
+  /**
+   * The tester's tricks, from the pause (Berón 2026-12-27: «para poderlo probar todo con facilidad»): what «unlimited
+   * resources» keeps of each spendable one, and how many times faster works, researches, tiers and recruits go.
+   */
+  trampas: { recursos: 9999, prisa: 40 },
 } as const;
 
 /** What each trade does in a match besides fighting (Sabana master §09, `PROFESIONES`.hace), in numbers. */
 export const OFICIOS = {
-  /** Share a worker at home adds to a resource, and how many count. */
-  produce: { agricultor: { alimentos: 0.05, biomasa: 0.05 }, cientifico: { conocimiento: 0.08 }, ingeniero: { materiaTecnica: 0.06 }, simbiosis: { biomasa: 0.03, alimentos: 0.03, energia: 0.03, materiaTecnica: 0.03, conocimiento: 0.03 } } as Readonly<Partial<Record<Profesion, Produccion>>>,
-  cuentan: 10,
   /** The strategist's troops nearby strike this much harder; the pilot's go faster; the medic's give energy back. */
   estratega: { radioM: 16, fuerza: 1.15 },
   piloto: { radioM: 14, paso: 1.3 },
@@ -57,22 +59,34 @@ export const OFICIOS = {
 } as const;
 
 /** The footprint's radius of a building on the field (m), and the plots around the main one: rings of [how many, how far]. */
-export const RADIO: Readonly<Record<Papel, number>> = { principal: 17, recurso: 9, tropa: 9.5, avance: 9.5, apoyo: 9, defensa: 11 };
+export const RADIO: Readonly<Record<Papel, number>> = { principal: 17, recurso: 9, tropa: 9.5, avance: 9.5, apoyo: 9, defensa: 12 };
 export const ANILLOS = [[6, 34], [11, 58]] as const;
 
 /** The buildings one may have more than one of. */
 export const REPETIBLES: ReadonlySet<string> = new Set(["residencias", "campos", "invernadero", "taller", "depuradora"]);
 /** The tier each building asks for (the troops' own, `NIVELES`); the rest, the first. */
-export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { escuela: 2, hospital: 2, vivero: 3, nucleo: 3 };
+export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { hospital: 2, comandante: 3 };
 
 /** How the rival thinks (domain/rival.ts): what it raises, in order, and when it comes. */
 export const RIVAL = {
   piensaS: 1.5,
-  plan: ["residencias", "biblioteca", "invernadero", "invernadero", "escuela", "residencias", "gimnasio", "depuradora", "vivero", "residencias", "nucleo", "salon", "hospital", "invernadero", "residencias", "campos", "taller", "invernadero", "campos", "residencias"],
+  /**
+   * What it does, in order: a building's id (as many as times it is named), `inv:` a research (data/investigaciones.ts)
+   * and `amp:` one more step for a building of that kind. What it cannot pay yet it saves for; a research under way
+   * does not stop the next thing.
+   */
+  plan: [
+    "gimnasio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
+    "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
+    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "comandante", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
+    "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
+    "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
+    "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
+  ],
   /** Level 1 people it takes on at most: the rest of its population is for the higher levels. */
   iniciados: 20,
-  /** Workers at most (the rest fight). */
-  obreros: 9,
+  /** Builders at most (the rest fight). */
+  obreros: 4,
   /** While it saves it still keeps this many fighters, one more every so many seconds. */
   gente: [4, 45],
   /** The first visit (s), the wait between visits (s), and the energy its troop gathers before going; it grows each time. */
@@ -85,5 +99,5 @@ export const RIVAL = {
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
-  oficios: ["guerrero", "cientifico", "guerrero", "agricultor", "guerrero", "constructor", "guerrero", "ingeniero", "medico", "guerrero"] as readonly Profesion[],
+  oficios: ["guerrero", "adepto", "guerrero", "constructor", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
 } as const;

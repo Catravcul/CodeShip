@@ -1,7 +1,8 @@
-import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { investigacion } from "../data/investigaciones";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
-import { MARCAS, ataque, coste, desgaste, falta, inclinacion, ingreso, poblacion, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Motivo } from "./ejercito";
+import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -50,7 +51,15 @@ export interface EdificioGuerra {
   proximo: number;
   /** Seconds since it last felt a spell (nobody mends it under them). */
   calma: number;
+  /** The step it has grown to (1–3, ejercito.ts `EVOLUCION`), and the next one under way. */
+  paso: number;
+  amplia?: { falta: number; readonly total: number };
+  /** The research under way in it (data/investigaciones.ts): one at a time. */
+  investiga?: { readonly id: string; falta: number; readonly total: number };
 }
+
+/** The tester's tricks of a side (the pause's sheet; data/partida.ts `PARTIDA.trampas`). */
+export type Trampa = "vision" | "recursos" | "prisa";
 
 export interface Recluta {
   readonly nivel: Nivel;
@@ -71,6 +80,9 @@ export interface BandoGuerra {
   colas: Recluta[];
   /** The main building's next tier under way. */
   mejora?: { falta: number; readonly total: number };
+  /** The researches it has done. */
+  investigadas: string[];
+  trampas: Record<Trampa, boolean>;
   fuera: boolean;
   /** The buildings the black holes took, in order (the rebuilding missions after the war). */
   absorbidos: string[];
@@ -80,7 +92,8 @@ export interface BandoGuerra {
 export type Suceso =
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel }
-  | { readonly tipo: "absorbido" | "hecho"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
+  | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
+  | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
   | { readonly tipo: "mejora"; readonly bando: number; readonly n: number }
   /** The conocimiento gathered reached one of its marks (ejercito.ts `MARCAS`). */
   | { readonly tipo: "desbloquea"; readonly bando: number; readonly marca: number }
@@ -114,6 +127,8 @@ export function solaresDe(b: { readonly x: number; readonly z: number }): readon
 export const PRIMER_SOLAR_PUNTO = ANILLOS.reduce((n, [k]) => n + k, 0);
 
 export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
+/** What a building at its step withstands whole. */
+export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso);
 
 type Blanco = { readonly u: UnidadGuerra; readonly e?: undefined } | { readonly e: EdificioGuerra; readonly u?: undefined };
 
@@ -135,6 +150,8 @@ export class Partida {
   private pasos = 0;
   private readonly avisado = new Map<string, number>();
   private readonly porId = new Map<number, Blanco>();
+  /** What each side's researches multiply each thing by, kept until it learns another. */
+  private readonly factores = new Map<string, number>();
   /** Those on the field by 24 m cells, made anew each step. */
   private celdas = new Map<number, UnidadGuerra[]>();
 
@@ -145,7 +162,7 @@ export class Partida {
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], fuera: false, absorbidos: [] }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
     for (const b of this.bandos) {
       PARTIDA.inicio.edificios.forEach((tipo, i) => this.levantar(b, tipo, i - 1, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i));
@@ -158,24 +175,31 @@ export class Partida {
     const tropas: Partial<Record<Nivel, number>> = {};
     for (const u of this.unidades) if (u.bando === b.id) tropas[u.nivel] = (tropas[u.nivel] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
-    return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas };
+    const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
+    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas };
+  }
+
+  /** What the side's researches multiply that by. */
+  factor(b: BandoGuerra, que: Factor): number {
+    const k = `${b.id}|${que}`;
+    let v = this.factores.get(k);
+    if (v === undefined) this.factores.set(k, (v = mejora(b, que)));
+    return v;
+  }
+
+  /** The energy one of the side has when whole. */
+  lleno(u: { readonly bando: number; readonly nivel: Nivel }): number {
+    return nivel(u.nivel).energia * this.factor(this.bandos[u.bando]!, "energia");
   }
 
   blanco(id: number): Blanco | undefined {
     return this.porId.get(id);
   }
 
-  /** What the side makes per minute of the match, its workers at home included. */
+  /** What the side makes per minute of the match (nobody on the field adds to it: those who work are inside its buildings). */
   gana(b: BandoGuerra): Record<Recurso, number> {
     const base = ingreso(this.comoBando(b), this.puntosDe(b).length * COMANDANTE.agua);
-    const mas: Partial<Record<Recurso, number>> = {};
-    const n: Partial<Record<Profesion, number>> = {};
-    for (const u of this.unidades) {
-      const p = u.bando === b.id && u.descansa === 0 ? OFICIOS.produce[u.profesion] : undefined;
-      if (!p || (n[u.profesion] = (n[u.profesion] ?? 0) + 1) > OFICIOS.cuentan || Math.hypot(u.x - b.x, u.z - b.z) > PARTIDA.casaM) continue;
-      for (const k of RECURSOS) mas[k] = (mas[k] ?? 0) + (p[k] ?? 0);
-    }
-    return Object.fromEntries(RECURSOS.map((k) => [k, base[k] * (1 + (mas[k] ?? 0)) * PARTIDA.ritmo])) as Record<Recurso, number>;
+    return Object.fromEntries(RECURSOS.map((k) => [k, base[k] * PARTIDA.ritmo])) as Record<Recurso, number>;
   }
 
   // ── What a side can ask for ────────────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +223,6 @@ export class Partida {
   puedeConstruir(b: BandoGuerra, tipo: string): Permiso<MotivoObra> {
     const d = edificio(tipo);
     if (!d || d.papel === "principal" || (!REPETIBLES.has(tipo) && this.edificios.some((e) => e.bando === b.id && e.tipo === tipo))) return no("existe");
-    if (tipo === "salon" && !this.conJefes) return no("jefe");
     if (b.grado < (GRADO_EDIFICIO[tipo] ?? 1)) return no("grado");
     if (b.recursos.conocimiento < (d.conocimiento ?? 0)) return no("conocimiento");
     if (!this.libres(b).length) return no("sitio");
@@ -218,14 +241,16 @@ export class Partida {
     return SI;
   }
 
-  puedeUnirse(b: BandoGuerra, n: Nivel): Permiso<Motivo | "jefe" | "maximo"> {
+  /** Whether one of that level and trade may join now: each comes out of its own building (`casaDe`). */
+  puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero"): Permiso<Motivo | "jefe" | "maximo"> {
     if (n === 5 && !this.conJefes) return no("jefe");
-    if (b.colas.filter((c) => nivel(c.nivel).edificio === nivel(n).edificio).length >= PARTIDA.cola) return no("maximo");
-    return puedeReclutar(this.comoBando(b), n);
+    const casa = casaDe(n, profesion);
+    if (b.colas.filter((c) => casaDe(c.nivel, c.profesion) === casa).length >= PARTIDA.cola) return no("maximo");
+    return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
   reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion): Permiso<Motivo | "jefe" | "maximo"> {
-    const p = this.puedeUnirse(b, n);
+    const p = this.puedeUnirse(b, n, profesion);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
     b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] });
@@ -252,6 +277,59 @@ export class Partida {
     const total = PARTIDA.grados[(b.grado + 1) as 2 | 3].s;
     b.mejora = { falta: total, total };
     return SI;
+  }
+
+  /** Whether that research may be bought now: its building up and free, the one before it done, the tier and the price. */
+  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
+    if (id === nivel(5).investigacion && !this.conJefes) return no("jefe");
+    const r = puedeInvestigar(this.comoBando(b), id);
+    if (!r.ok) return r;
+    if (this.edificios.some((e) => e.bando === b.id && e.investiga?.id === id)) return no("ocupado");
+    return this.salaLibre(b, investigacion(id)!.edificio) ? SI : no("ocupado");
+  }
+
+  private salaLibre(b: BandoGuerra, tipo: string): EdificioGuerra | undefined {
+    return this.edificios.find((e) => e.bando === b.id && e.tipo === tipo && e.obra >= 1 && !e.investiga);
+  }
+
+  /** Pays for a research and starts it in its building (lost, with what it cost, if a black hole takes it meanwhile). */
+  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
+    const p = this.puedeInvestigar(b, id);
+    if (!p.ok || b.fuera) return b.fuera ? no("edificio") : p;
+    const i = investigacion(id)!;
+    this.paga(b, i.coste);
+    const total = i.s * this.factor(b, "investiga");
+    this.salaLibre(b, i.edificio)!.investiga = { id, falta: total, total };
+    return SI;
+  }
+
+  /** Whether that building of its own may grow to its next step now (ejercito.ts `ampliacion`). */
+  puedeAmpliar(b: BandoGuerra, id: number): Permiso<"maximo" | "grado" | "ocupado" | Recurso> {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id || e.obra < 1 || e.amplia) return no("ocupado");
+    const a = ampliacion(e.tipo, e.paso);
+    if (!a) return no("maximo");
+    if (b.grado < a.grado) return no("grado");
+    const k = falta(b.recursos, a.coste);
+    return k ? no(k) : SI;
+  }
+
+  ampliar(b: BandoGuerra, id: number): Permiso<"maximo" | "grado" | "ocupado" | Recurso> {
+    const p = this.puedeAmpliar(b, id);
+    if (!p.ok || b.fuera) return b.fuera ? no("ocupado") : p;
+    const e = this.porId.get(id)!.e!;
+    const a = ampliacion(e.tipo, e.paso)!;
+    this.paga(b, a.coste);
+    e.amplia = { falta: a.s, total: a.s };
+    return SI;
+  }
+
+  /** Turns one of the tester's tricks on or off for a side (the pause's sheet). */
+  trampa(b: BandoGuerra, cual: Trampa, si: boolean): void {
+    b.trampas[cual] = si;
+    if (cual !== "vision") return;
+    this.niebla.despeja(b.id, si);
+    this.mira(b);
   }
 
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
@@ -350,11 +428,9 @@ export class Partida {
 
   private economia(b: BandoGuerra, dt: number): void {
     const g = this.gana(b);
-    const sabia = b.recursos.conocimiento;
-    for (const k of RECURSOS) b.recursos[k] += (g[k] * dt) / 60;
-    MARCAS.forEach((m, marca) => {
-      if (sabia < m.saber && b.recursos.conocimiento >= m.saber) this.sucesos.push({ tipo: "desbloquea", bando: b.id, marca });
-    });
+    for (const k of GASTABLES) b.recursos[k] += (g[k] * dt) / 60;
+    if (b.trampas.recursos) for (const k of GASTABLES) b.recursos[k] = Math.max(b.recursos[k], PARTIDA.trampas.recursos);
+    dt *= this.prisa(b);
     if (b.mejora && (b.mejora.falta -= dt) <= 0) {
       b.grado = (b.grado + 1) as Grado;
       b.mejora = undefined;
@@ -363,7 +439,7 @@ export class Partida {
     // Each building trains its first one in line, while it stands.
     const vistos = new Set<string>();
     for (const c of [...b.colas]) {
-      const ed = nivel(c.nivel).edificio;
+      const ed = casaDe(c.nivel, c.profesion)!;
       if (vistos.has(ed)) continue;
       vistos.add(ed);
       if (!this.edificios.some((e) => e.bando === b.id && e.tipo === ed && e.obra >= 1)) continue;
@@ -374,17 +450,48 @@ export class Partida {
     }
   }
 
+  /** How many times faster the side's works go (its trick). */
+  private prisa(b: BandoGuerra): number {
+    return b.trampas.prisa ? PARTIDA.trampas.prisa : 1;
+  }
+
+  /** The side gathers that much more conocimiento (it is never spent), and hears of each mark it reaches. */
+  private aprende(b: BandoGuerra, mas: number): void {
+    const sabia = b.recursos.conocimiento;
+    b.recursos.conocimiento += mas;
+    MARCAS.forEach((m, marca) => {
+      if (sabia < m.saber && b.recursos.conocimiento >= m.saber) this.sucesos.push({ tipo: "desbloquea", bando: b.id, marca });
+    });
+  }
+
   private pasoEdificio(e: EdificioGuerra, dt: number): void {
-    const total = edificio(e.tipo)!.solidez;
+    const b = this.bandos[e.bando]!;
+    const total = solidezDe(e);
+    const obra = dt * this.prisa(b);
     if (e.obra < 1) {
       const manos = Math.min(PARTIDA.manos, this.cerca(e.x, e.z, radioDe(e.tipo) + 8, (u) => u.bando === e.bando && u.profesion === "constructor").length);
-      const sube = ((PARTIDA.obraSolidezS * dt) / total) * (1 + manos / 2);
+      const sube = ((PARTIDA.obraSolidezS * obra) / total) * (1 + manos / 2) * this.factor(b, "obra");
       e.obra = Math.min(1, e.obra + sube);
       e.solidez = Math.min(total, e.solidez + sube * total);
       if (e.obra >= 1) this.sucesos.push({ tipo: "hecho", bando: e.bando, x: e.x, z: e.z, edificio: e.tipo });
       return;
     }
     e.calma += dt;
+    if (e.investiga && (e.investiga.falta -= obra) <= 0) {
+      const { id } = e.investiga;
+      e.investiga = undefined;
+      b.investigadas.push(id);
+      for (const k of [...this.factores.keys()]) if (k.startsWith(`${b.id}|`)) this.factores.delete(k);
+      this.aprende(b, investigacion(id)!.efecto.conocimiento ?? 0);
+      this.sucesos.push({ tipo: "investigada", bando: b.id, id });
+    }
+    if (e.amplia && (e.amplia.falta -= obra) <= 0) {
+      e.amplia = undefined;
+      e.paso++;
+      // What it had lost, it has still lost.
+      e.solidez += solidezDe(e) - total;
+      this.sucesos.push({ tipo: "ampliado", bando: b.id, x: e.x, z: e.z, edificio: e.tipo });
+    }
     const d = PARTIDA.defensas[e.tipo];
     if (!d || this.tiempo < e.proximo) return;
     const alcance = radioDe(e.tipo) + d.alcanceM;
@@ -400,15 +507,15 @@ export class Partida {
     if (u.descansa > 0) {
       u.descansa = Math.max(0, u.descansa - dt);
       if (u.descansa > 0) return;
-      u.energia = nivel(u.nivel).energia;
+      u.energia = this.lleno(u);
       this.sucesos.push({ tipo: "vuelve", bando: u.bando, x: u.x, z: u.z, nivel: u.nivel });
       return;
     }
     u.calma += dt;
     u.andando = false;
-    const lleno = nivel(u.nivel).energia;
-    if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * dt);
-    if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.min(nivel(o.nivel).energia, o.energia + OFICIOS.medico.energiaS * dt);
+    const lleno = this.lleno(u);
+    if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
+    if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.max(o.energia, Math.min(this.lleno(o), o.energia + OFICIOS.medico.energiaS * dt));
 
     const quien = this.elige(u);
     if (quien) this.pelea(u, b, quien, dt);
@@ -494,9 +601,9 @@ export class Partida {
     else this.gasta(t.e, fuerza * PARTIDA.contraEdificio);
   }
 
-  /** `ataque` only asks which buildings stand: without counting the people each time. */
+  /** `ataque` and `reposo` only ask which buildings stand and what was researched: without counting the people each time. */
   private comoBandoRapido(b: BandoGuerra): Bando {
-    return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas: {} };
+    return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas: {}, investigadas: b.investigadas };
   }
 
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
@@ -513,7 +620,7 @@ export class Partida {
     u.orden = { tipo: "quieto" };
     u.rival = undefined;
     u.andando = false;
-    Object.assign(u, this.puerta(b, u.nivel, u.id));
+    Object.assign(u, this.puerta(b, casaDe(u.nivel, u.profesion), u.id));
   }
 
   private gasta(e: EdificioGuerra, fuerza: number): void {
@@ -559,7 +666,7 @@ export class Partida {
     let mejor: EdificioGuerra | undefined;
     let dm = Infinity;
     for (const e of this.edificios) {
-      if (e.bando !== u.bando || (e.obra >= 1 && e.solidez >= edificio(e.tipo)!.solidez)) continue;
+      if (e.bando !== u.bando || (e.obra >= 1 && e.solidez >= solidezDe(e))) continue;
       const d = Math.hypot(e.x - u.x, e.z - u.z) + (e.obra < 1 ? 0 : 60);
       if (d < dm) (dm = d), (mejor = e);
     }
@@ -567,7 +674,7 @@ export class Partida {
     if (!mejor || Math.hypot(u.x - mejor.x, u.z - mejor.z) > PARTIDA.casaM * 1.5) return;
     if (Math.hypot(mejor.x - u.x, mejor.z - u.z) > radioDe(mejor.tipo) + 4) return this.anda(u, mejor.x, mejor.z, dt);
     u.yaw = Math.atan2(mejor.x - u.x, mejor.z - u.z);
-    if (mejor.obra >= 1 && mejor.calma > PARTIDA.calmaS) mejor.solidez = Math.min(edificio(mejor.tipo)!.solidez, mejor.solidez + PARTIDA.reparaS * dt);
+    if (mejor.obra >= 1 && mejor.calma > PARTIDA.calmaS) mejor.solidez = Math.min(solidezDe(mejor), mejor.solidez + PARTIDA.reparaS * this.factor(this.bandos[u.bando]!, "obra") * dt);
   }
 
   /** One step towards a place, round what stands between (`grupo`: whose way it shares; none, its own). */
@@ -586,7 +693,7 @@ export class Partida {
     const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
-    let v: number = PARTIDA.andaMs * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1);
+    let v: number = PARTIDA.andaMs * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
     if (this.cerca(u.x, u.z, OFICIOS.piloto.radioM, (o) => o.bando === u.bando && o.profesion === "piloto").length) v *= OFICIOS.piloto.paso;
     const p = Math.min(d, v * dt);
     this.mueve(u, u.x + (dx / d) * p, u.z + (dz / d) * p);
@@ -685,14 +792,14 @@ export class Partida {
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): void {
     const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
-    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99 };
+    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1 };
     this.edificios.push(e);
     this.porId.set(e.id, { e });
   }
 
-  /** In front of the building its level belongs to (or the main one), on the side of the field's middle. */
-  private puerta(b: BandoGuerra, n: Nivel, i: number): { x: number; z: number } {
-    const e = this.edificios.find((o) => o.bando === b.id && o.tipo === nivel(n).edificio && o.obra >= 1);
+  /** In front of the building it comes out of (or the main one), on the side of the field's middle. */
+  private puerta(b: BandoGuerra, casa: string | undefined, i: number): { x: number; z: number } {
+    const e = this.edificios.find((o) => o.bando === b.id && o.tipo === casa && o.obra >= 1);
     const en = e ?? b;
     const r = (e ? radioDe(e.tipo) : RADIO.principal) + 3;
     const a = Math.atan2(-en.z, -en.x) + ((i % 7) - 3) * 0.22;
@@ -700,8 +807,8 @@ export class Partida {
   }
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number): UnidadGuerra {
-    const en = this.puerta(b, n, i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: nivel(n).energia, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99 };
+    const en = this.puerta(b, casaDe(n, profesion), i);
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99 };
     this.unidades.push(u);
     this.porId.set(u.id, { u });
     return u;

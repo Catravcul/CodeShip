@@ -1,11 +1,12 @@
 import { VirtualStick } from "../adapters/input/stick";
-import { EDIFICIOS, NIVELES, PROFESIONES, RECURSOS, edificio, nivel, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { MARCAS, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
+import { MARCAS, ampliacion, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
 
 /**
@@ -28,8 +29,8 @@ const ORDEN: readonly Recurso[] = ["energia", "biomasa", "materiaTecnica", "alim
 export const desbloquea = (m: (typeof MARCAS)[number]): string =>
   [...m.edificios.map((id) => edificio(id)!.nombre), ...m.niveles.map((n) => `${nivel(n).nombre} (nivel ${n})`)].join(" y ");
 
-/** Why something cannot be done now, in words (`saber`: the conocimiento it asks for). */
-export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0): string {
+/** Why something cannot be done now, in words (`saber`: the conocimiento it asks for; `antes`: the research it asks for). */
+export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?: string): string {
   if (m === "conocimiento") return `Se desbloquea con ${saber} de conocimiento (llevas ${Math.floor(b.recursos.conocimiento)})`;
   if ((RECURSOS as readonly string[]).includes(m)) return `Falta ${RECURSO[m as Recurso].nombre.toLowerCase()}`;
   const sinJefe = p.bandos.map((x) => santuarioGuerra(x.santuario)!).find((s) => !s.jefe);
@@ -42,7 +43,10 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0): string
       poblacion: "Falta población: construye Residencias",
       tope: "Ya tienes todos los que puede haber",
       maximo: "Al máximo",
-      ocupado: "Ya hay una mejora en marcha",
+      ocupado: "Ya hay algo en marcha aquí",
+      investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
+      requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
+      hecha: "Ya investigada",
       jefe: `${sinJefe?.nombre ?? "Un santuario"} aún no tiene su jefe final: en esta guerra no juega nadie de nivel 5`,
     }[m] ?? m
   );
@@ -63,6 +67,10 @@ export interface MandoGuerra {
   construir(tipo: string | undefined): void;
   reclutar(n: Nivel, p: Profesion): void;
   mejorar(): void;
+  /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
+  investigar(id: string): void;
+  ampliar(id: number): void;
+  trampa(cual: Trampa, si: boolean): void;
   tropa(): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
@@ -84,6 +92,7 @@ export class GuerraHud {
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
   private oficio: Profesion = "guerrero";
+  private abierta = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
   private final = false;
@@ -123,6 +132,13 @@ export class GuerraHud {
   abre(h: Hoja | undefined): void {
     this.hoja = h;
     this.pinta(true);
+  }
+
+  /** Another sheet starts at its top (the same one, redrawn, stays where the finger left it). */
+  private arriba(): void {
+    const k = this.hoja ? `${this.hoja.tipo}|${"id" in this.hoja ? this.hoja.id : ""}` : "";
+    if (k !== this.abierta) this.el.querySelector(".gu-hoja")!.scrollTop = 0;
+    this.abierta = k;
   }
 
   aviso(texto: string, clase: "bien" | "mal" | "" = "", sitio?: { readonly x: number; readonly z: number }): void {
@@ -178,6 +194,7 @@ export class GuerraHud {
     el.classList.toggle("barra", barra);
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
+    this.arriba();
     if (this.hoja?.tipo === "edificio") this.marcha(p.sabe(b, this.hoja.id)!);
     this.mapa();
   }
@@ -209,14 +226,23 @@ export class GuerraHud {
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
         <li><b>Los comandantes del agua</b> 💧 son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto.</li>
-        <li><b>Toca un edificio</b> tuyo para reclutar o subir de grado.</li>
-        <li><b>El conocimiento</b> 📘 no se gasta: al juntar más, se desbloquean edificios y niveles (lista en la Sala de avances).</li>
+        <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
+        <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
+        ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
         <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
     }
     return "";
+  }
+
+  /** The tester's tricks (Berón 2026-12-27): only for one's own side, and only from the pause. */
+  private htmlTrampas(): string {
+    const { trampas } = this.m.mio;
+    const una = (id: Trampa, titulo: string, texto: string) =>
+      `<button class="gu-trampa" data-trampa="${id}" role="switch" aria-checked="${trampas[id]}"><b>${titulo}</b><small>${texto}</small></button>`;
+    return `<h3 class="gu-titulo">Trampas para probar</h3><div class="gu-trampas">${una("vision", "Ver todo el mapa", "Sin niebla: se ve dónde está cada rival y lo que tiene")}${una("recursos", "Recursos sin límite", "Energía, biomasa, materia técnica y alimentos siempre llenos")}${una("prisa", "Todo ultrarrápido", `Obras, investigaciones, ampliaciones y reclutas, ${PARTIDA.trampas.prisa} veces más rápido`)}</div>`;
   }
 
   private htmlEdificio(e: Recuerdo): string {
@@ -224,25 +250,59 @@ export class GuerraHud {
     const d = edificio(e.tipo)!;
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
-    let html = this.cabeza(esc(d.nombre), `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
+    const paso = e.paso ?? 1;
+    const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
+    let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>`;
-    const mejora = (titulo: string, texto: string) => {
-      if (b.mejora) return "";
-      const c = p.precioMejora(b);
-      if (!c) return `<p class="gu-texto">✓ Grado al máximo</p>`;
-      const r = p.puedeMejorar(b);
-      return `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>${titulo}</b><small>${texto}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b))}</i>`}</button>`;
-    };
+    const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
     html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>`;
-    if (e.tipo === "principal") html += mejora(`Subir a grado ${b.grado + 1}`, b.grado === 1 ? "Abre la Escuela de maestros y el Hospital" : "Abre el Vivero de esferas y el Núcleo del guardián");
-    if (e.tipo === "biblioteca") html += `<ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m))}</li>`).join("")}</ul>`;
-    const v = NIVELES.find((n) => n.edificio === e.tipo);
-    if (!v) return html;
+    if (e.tipo === "principal" && !b.mejora) {
+      const c = p.precioMejora(b);
+      const r = p.puedeMejorar(b);
+      html += c
+        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : "Abre el Comandante del Agua, la segunda ampliación y las últimas investigaciones"}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
+        : `<p class="gu-texto">✓ Grado al máximo</p>`;
+    }
+    // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
-    const quien = v.nivel === 3 ? s.insignia.nombre : v.nivel === 4 ? s.guardian.nombre : v.nivel === 5 ? s.jefe?.nombre : undefined;
-    if (v.nivel <= 2) html += `<div class="gu-oficios" role="group" aria-label="Profesión">${PROFESIONES.map((o) => `<button data-oficio="${o.id}" aria-pressed="${o.id === this.oficio}">${esc(o.nombre)}</button>`).join("")}</div><p class="gu-texto">${esc(PROFESIONES.find((o) => o.id === this.oficio)!.hace)}</p>`;
-    const r = p.puedeUnirse(b, v.nivel);
-    html += `<button class="gu-carta" data-recluta="${v.nivel}"${r.ok ? "" : " disabled"}><b>Se une: ${esc(quien ?? PROFESIONES.find((o) => o.id === this.oficio)!.nombre)} <em>nivel ${v.nivel}</em></b><small>${v.energia} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[v.nivel]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), v.nivel), b.recursos)}</span>${r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo, p, b, saberNivel(v.nivel, p.comoBando(b).tropas[v.nivel])))}</i>`}</button>`;
+    const carta = (n: Nivel, o: Profesion, nombre: string) => {
+      const v = nivel(n);
+      const r = p.puedeUnirse(b, n, o);
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${no(r, saberNivel(n, p.comoBando(b).tropas[n]), v.investigacion)}</button>`;
+    };
+    const gente = [
+      ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
+      ...NIVELES.filter((v) => v.nivel > 1 && v.edificio === e.tipo && (v.nivel < 5 || s.jefe)).map((v) => {
+        if (v.nivel > 2) return carta(v.nivel, "guerrero", (v.nivel === 3 ? s.insignia.nombre : v.nivel === 4 ? s.guardian.nombre : s.jefe!.nombre));
+        const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
+        return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, `Maestro ${PROFESIONES.find((x) => x.id === o)!.nombre.toLowerCase()}`)}`;
+      }),
+    ];
+    if (gente.length) html += `<h3 class="gu-titulo">Unidades</h3>${gente.join("")}`;
+    // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
+    const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefe);
+    if (todas.length) {
+      const hechas = todas.filter((i) => b.investigadas.includes(i.id));
+      const enMarcha = new Set(p.edificios.flatMap((x) => (x.bando === b.id && x.investiga ? [x.investiga.id] : [])));
+      const quedan = todas.filter((i) => !hechas.includes(i) && !enMarcha.has(i.id));
+      const encadenadas = quedan.filter((i) => i.efecto.conocimiento);
+      const ver = quedan.filter((i) => !i.efecto.conocimiento || encadenadas.indexOf(i) < 2);
+      const una = (i: Investigacion) => {
+        const r = p.puedeInvestigar(b, i.id);
+        return `<button class="gu-carta" data-investiga="${i.id}"${r.ok ? "" : " disabled"}><b>${esc(i.nombre)}</b><small>${esc(i.da)} · ${esc(i.sala)} · ${Math.round(i.s * p.factor(b, "investiga"))} s</small><span class="gu-pie">${precio(i.coste, b.recursos)}</span>${no(r, 0, i.requiere)}</button>`;
+      };
+      html += `<h3 class="gu-titulo">${e.tipo === "biblioteca" ? "Paquetes de conocimiento" : "Salas e investigaciones"} <em>${hechas.length} de ${todas.length}</em></h3>`;
+      if (hechas.length) html += `<p class="gu-texto gu-hechas">✓ ${hechas.map((i) => esc(i.nombre)).join(" · ")}</p>`;
+      html += ver.map(una).join("");
+      if (encadenadas.length > 2) html += `<p class="gu-texto">Y ${encadenadas.length - 2} paquetes más, cada uno tras el anterior.</p>`;
+    }
+    if (e.tipo === "biblioteca") html += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m))}</li>`).join("")}</ul>`;
+    // One step more: it withstands, gives, houses and waters half as much again.
+    const a = ampliacion(e.tipo, paso);
+    if (a && !(e as EdificioGuerra).amplia) {
+      const r = p.puedeAmpliar(b, e.id);
+      html += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${d.produce ? ", produce un 50 % más" : ""}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small><span class="gu-pie">${precio(a.coste, b.recursos)}</span>${no(r)}</button>`;
+    } else if (!a && d.papel !== "principal") html += `<p class="gu-texto">✓ Ampliado al máximo</p>`;
     return html;
   }
 
@@ -250,13 +310,16 @@ export class GuerraHud {
   private marcha(e: Recuerdo): void {
     const { mio: b } = this.m;
     if (e.bando !== b.id && !this.m.partida.niebla.ve(b.id, e.x, e.z)) return this.pon("estado-edificio", "como lo viste la última vez");
-    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${edificio(e.tipo)!.solidez}`);
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${solidezDe(e)}`);
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";
     const m = b.mejora;
     if (m && e.tipo === "principal") html += barra(`Subiendo de grado: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
-    const cola = b.colas.filter((c) => nivel(c.nivel).edificio === e.tipo);
+    const { investiga, amplia } = e as EdificioGuerra;
+    if (investiga) html += barra(`Investigando «${esc(investigacion(investiga.id)!.nombre)}»: faltan ${Math.ceil(investiga.falta)} s`, 1 - investiga.falta / investiga.total);
+    if (amplia) html += barra(`Ampliando: faltan ${Math.ceil(amplia.falta)} s`, 1 - amplia.falta / amplia.total);
+    const cola = b.colas.filter((c) => casaDe(c.nivel, c.profesion) === e.tipo);
     if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / PARTIDA.reclutaS[cola[0].nivel]);
     this.pon("marcha", html);
   }
@@ -264,7 +327,7 @@ export class GuerraHud {
   private htmlTropa(us: readonly UnidadGuerra[]): string {
     const por = NIVELES.map((n) => [n, us.filter((u) => u.nivel === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
-    const quien = uno ? `${esc(PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${nivel(uno.nivel).energia} de energía` : `${us.length} elegidos`;
+    const quien = uno ? `${esc(PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${Math.round(this.m.partida.lleno(uno))} de energía` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> Toca adónde van, o a un rival</p>
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
   }
@@ -291,8 +354,11 @@ export class GuerraHud {
     const { m } = this;
     const d = b.dataset;
     if (d.obra) m.construir(d.obra);
-    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, Number(d.recluta) <= 2 ? this.oficio : "guerrero");
+    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.de as Profesion);
     else if (d.mejora !== undefined) m.mejorar();
+    else if (d.investiga) m.investigar(d.investiga);
+    else if (d.amplia) m.ampliar(Number(d.amplia));
+    else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");
     else if (d.oficio) this.oficio = d.oficio as Profesion;
     else if (d.nivel) m.soloNivel(Number(d.nivel) as Nivel);
     else if (d.a === "construir") {

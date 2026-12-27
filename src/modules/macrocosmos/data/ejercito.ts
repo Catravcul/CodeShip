@@ -45,8 +45,10 @@ export interface NivelGuerrero {
    * Spanish (long) scale: 10^96 (in the short scale it would be 10^51).
    */
   readonly poder: number;
-  /** The building that trains them (EDIFICIOS id). */
+  /** The building that trains them (EDIFICIOS id); at level 1, the one of each one's trade (`PROFESIONES`.edificio). */
   readonly edificio: string;
+  /** The research their building must have done first (data/investigaciones.ts id). */
+  readonly investigacion?: string;
   /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;
   readonly conocimiento: number;
@@ -59,11 +61,11 @@ export interface NivelGuerrero {
 }
 
 export const NIVELES: readonly NivelGuerrero[] = [
-  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", poder: 0, edificio: "residencias", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
-  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder: 1, edificio: "escuela", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder: 1e3, edificio: "vivero", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
-  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder: 1e6, edificio: "nucleo", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 1 },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder: 1e96, edificio: "salon", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
+  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", poder: 0, edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
+  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder: 1, edificio: "convivencia", investigacion: "cuidado-animales", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder: 1e3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
+  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder: 1e6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 1 },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder: 1e96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -122,22 +124,24 @@ export interface Edificio {
   readonly sab?: string;
 }
 
+/**
+ * Berón 2026-12-27: only the buildings with a plate stand on the field. The rooms inside each one are not built: they are
+ * its researches (data/investigaciones.ts). So the yoga room and the martial arts are researches of the training centre;
+ * the animal shelter, one of the living-together centre, where the masters are born; the insignias and the guardian come
+ * from the colossal Commander of Water; and the final bosses, from the main building.
+ */
 export const EDIFICIOS: readonly Edificio[] = [
-  { id: "principal", nombre: "Edificio del santuario", papel: "principal", da: "Grados 1 → 2 → 3 (desbloquea niveles y héroes); recibe los recursos; su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
-  { id: "residencias", nombre: "Residencias", papel: "tropa", da: "Población: sube el tope del ejército (como las granjas) y acoge a los recién iniciados (nivel 1)", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
-  { id: "campos", nombre: "Campos de cosecha", papel: "recurso", da: "Alimentos y biomasa", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "campos para cosechar", sab: "SAB-007" },
+  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen constructores, exploradores y los Wendigos (nivel 5); su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
+  { id: "residencias", nombre: "Residencias", papel: "tropa", da: "Población: sube el tope del ejército (como las granjas). No da unidades", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
+  { id: "campos", nombre: "Centro de alimentación", papel: "recurso", da: "Alimentos y biomasa. No da unidades", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "cocinas, conservas y huertos", sab: "SAB-006" },
   { id: "invernadero", nombre: "Huerto solar", papel: "recurso", da: "Energía", produce: { energia: 60 }, coste: { energia: 120, materiaTecnica: 60 }, solidez: 600, agua: -2, sab: "SAB-011" },
-  { id: "taller", nombre: "Taller", papel: "recurso", da: "Materia técnica (metales, cerámicas, componentes) y reparaciones", produce: { materiaTecnica: 30 }, coste: { energia: 100, biomasa: 40 }, solidez: 700, agua: -4, sab: "SAB-009" },
+  { id: "taller", nombre: "Taller", papel: "recurso", da: "Materia técnica (metales, cerámicas, componentes); de él salen los pilotos", produce: { materiaTecnica: 30 }, coste: { energia: 100, biomasa: 40 }, solidez: 700, agua: -4, sab: "SAB-009" },
   { id: "depuradora", nombre: "Gestión hídrica", papel: "recurso", da: "Agua (sistema secundario): capta lluvia y humedad, depura y recircula", coste: { energia: 120, materiaTecnica: 80 }, solidez: 700, agua: 40, sab: "SAB-012" },
-  { id: "acogida", nombre: "Acogida de animales", papel: "apoyo", da: "Cuida a los animales (un ala de perros, otra de gatos); los que aprenden la transformación pasan a la Escuela de maestros (nivel 2)", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "acogida de animales: perros y gatos" },
-  { id: "escuela", nombre: "Escuela de maestros", papel: "tropa", conocimiento: 150, da: "Nivel 2: los maestros", coste: { energia: 220, biomasa: 80, materiaTecnica: 60 }, solidez: 1100, agua: -2 },
-  { id: "vivero", nombre: "Vivero de esferas", papel: "tropa", conocimiento: 500, da: "Nivel 3: las insignias (emblemas) nacen de su esfera", coste: { energia: 320, biomasa: 120, materiaTecnica: 100 }, solidez: 1300, agua: -4 },
-  { id: "nucleo", nombre: "Núcleo del guardián", papel: "defensa", conocimiento: 1000, da: "Nivel 4: el dragón y la catástrofe natural de los límites", coste: { energia: 600, materiaTecnica: 400 }, solidez: 2500 },
-  { id: "salon", nombre: "Salón del grimorio", papel: "tropa", da: "Nivel 5: los jefes finales; ahí descansan y vuelven tras rendirse", coste: { energia: 180, biomasa: 40, materiaTecnica: 60 }, solidez: 1200, sala: "residencia (un aposento por residente)" },
-  { id: "biblioteca", nombre: "Sala de avances", papel: "avance", da: "Conocimiento: no se gasta; al juntar más se desbloquean edificios y niveles", produce: { conocimiento: 20 }, coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sab: "SAB-002" },
+  { id: "gimnasio", nombre: "Centro de entrenamiento", papel: "tropa", da: "De él salen los guerreros; sus salas (gimnasio, yoga y artes marciales) son mejoras de combate que se compran", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio, yoga y artes marciales", sab: "SAB-001" },
+  { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. De él salen los adeptos (hechiceros a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
+  { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "De él salen médicos y estrategas y, con el refugio de animales, los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
-  { id: "gimnasio", nombre: "Gimnasio", papel: "apoyo", conocimiento: 80, da: "Mejora del cuerpo: los golpes del cuerpo gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio", sab: "SAB-001" },
-  { id: "yoga", nombre: "Sala de yoga", papel: "apoyo", conocimiento: 80, da: "Mejora de las invocaciones: campos, proyectiles e invocaciones gastan más energía (COMBATE)", coste: { energia: 140, biomasa: 60 }, solidez: 700, agua: -1, sala: "yoga" },
+  { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", conocimiento: 500, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y el guardián (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;
@@ -151,23 +155,47 @@ export const edificio = (id: string): Edificio | undefined => EDIFICIOS.find((e)
  * Every unit mixes both: `cuerpo` is the body's share (0–1), invocation the rest.
  */
 export const PROFESIONES = [
-  { id: "constructor", nombre: "Constructor", hace: "Construye, repara y reconstruye edificios", cuerpo: 0.5 },
-  { id: "agricultor", nombre: "Agricultor", hace: "Cultiva y cosecha: más alimentos y biomasa", cuerpo: 0.4 },
-  { id: "cientifico", nombre: "Científico", hace: "Investiga: más conocimiento", cuerpo: 0.2 },
-  { id: "ingeniero", nombre: "Ingeniero", hace: "Fabrica y mantiene máquinas: más materia técnica", cuerpo: 0.3 },
-  { id: "guerrero", nombre: "Guerrero", hace: "Combate en primera línea", cuerpo: 0.8 },
-  { id: "estratega", nombre: "Estratega", hace: "Coordina: mejora a las tropas cercanas", cuerpo: 0.4 },
-  { id: "medico", nombre: "Médico", hace: "Cura: los rendidos de alrededor descansan menos", cuerpo: 0.3 },
-  { id: "explorador", nombre: "Explorador", hace: "Descubre el mapa y los recursos", cuerpo: 0.6 },
-  { id: "piloto", nombre: "Piloto", hace: "Lleva vehículos y transporta tropas", cuerpo: 0.5 },
-  { id: "simbiosis", nombre: "Especialista en simbiosis", hace: "Coopera con organismos simbióticos y BIO-001: mejora la producción y el agua", cuerpo: 0.3 },
-] as const;
+  { id: "constructor", nombre: "Constructor", hace: "Construye, repara y reconstruye edificios", cuerpo: 0.5, edificio: "principal" },
+  { id: "agricultor", nombre: "Agricultor", hace: "Cultiva y cosecha, dentro del centro de alimentación", cuerpo: 0.4 },
+  { id: "cientifico", nombre: "Científico", hace: "Investiga, dentro del centro de ciencias", cuerpo: 0.2 },
+  { id: "ingeniero", nombre: "Ingeniero", hace: "Fabrica y mantiene máquinas, dentro del taller", cuerpo: 0.3 },
+  { id: "guerrero", nombre: "Guerrero", hace: "Combate en primera línea, cuerpo a cuerpo", cuerpo: 0.8, edificio: "gimnasio" },
+  { id: "adepto", nombre: "Adepto elemental", hace: "Hechicero a distancia: campos y proyectiles", cuerpo: 0.1, edificio: "biblioteca" },
+  { id: "estratega", nombre: "Estratega", hace: "Coordina: mejora a las tropas cercanas", cuerpo: 0.4, edificio: "convivencia" },
+  { id: "medico", nombre: "Médico", hace: "Cura: devuelve energía a los de alrededor", cuerpo: 0.3, edificio: "convivencia" },
+  { id: "explorador", nombre: "Explorador", hace: "Descubre el mapa: anda más rápido y ve más lejos", cuerpo: 0.6, edificio: "principal" },
+  { id: "piloto", nombre: "Piloto", hace: "Lleva vehículos: los de alrededor van más rápido", cuerpo: 0.5, edificio: "taller" },
+  { id: "simbiosis", nombre: "Especialista en simbiosis", hace: "Coopera con organismos simbióticos y BIO-001, dentro del Comandante del Agua", cuerpo: 0.3 },
+] as const satisfies readonly { readonly id: string; readonly nombre: string; readonly hace: string; readonly cuerpo: number; readonly edificio?: string }[];
 export type Profesion = (typeof PROFESIONES)[number]["id"];
+/**
+ * The trades that go out to the field, each from its building (Berón 2026-12-27: «solo producimos unidades de guerra
+ * porque los demás se encuentran dentro de los edificios haciendo su trabajo»): the others work inside and are not units.
+ */
+export const OFICIOS_DE_CAMPO: readonly { readonly id: Profesion; readonly edificio: string }[] = PROFESIONES.flatMap((p) => ("edificio" in p ? [{ id: p.id, edificio: p.edificio }] : []));
+/** The building one of that level and trade comes out of: at level 1, the trade's; above, the level's. */
+export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
+  return n === 1 ? OFICIOS_DE_CAMPO.find((o) => o.id === profesion)?.edificio : nivel(n).edificio;
+}
 
 /** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */
 export const COMBATE = {
   /** Reach of each inclination (m). */
   alcanceM: { cuerpo: 2, invocacion: 14 },
-  /** The training buildings: the gym strengthens the body, yoga the invocations. */
-  mejora: { cuerpo: { edificio: "gimnasio", factor: 1.15 }, invocacion: { edificio: "yoga", factor: 1.15 } },
 } as const;
+
+/**
+ * A building grows (Berón 2026-12-27: «los edificios podían evolucionar mejorando su arquitectura y características»; the
+ * plates' E08 «ampliaciones»): each step asks for the main building's tier, costs a share of its price and gives that much
+ * more of what it gives (strength, production, population, water). Our numbers. The main building grows by its tiers.
+ */
+export const EVOLUCION = {
+  niveles: [
+    { nivel: 2, nombre: "Mejorado", grado: 2 as Grado, coste: 1, s: 20 },
+    { nivel: 3, nombre: "Avanzado", grado: 3 as Grado, coste: 1.6, s: 35 },
+  ],
+  /** What each step adds to what the building gives. */
+  mas: 0.5,
+} as const;
+/** How much a building at that step gives, in times its first one. */
+export const rinde = (n = 1): number => 1 + EVOLUCION.mas * (n - 1);

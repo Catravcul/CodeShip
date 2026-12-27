@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { edificio } from "../data/ejercito";
+import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { agua } from "./ejercito";
-import { PRIMER_SOLAR_PUNTO, Partida, radioDe, solaresDe, type UnidadGuerra } from "./partida";
+import { agua, ampliacion } from "./ejercito";
+import { PRIMER_SOLAR_PUNTO, Partida, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
 
@@ -25,14 +26,34 @@ describe("una partida de la guerra amistosa", () => {
       }
     }
   });
-  it("produce con sus edificios, y sus oficios en casa producen más", () => {
+  it("produce con sus edificios; quien trabaja dentro de ellos no es una unidad y el conocimiento no se produce solo", () => {
     const p = dos();
     const b = p.bandos[0]!;
-    const antes = p.gana(b).alimentos;
-    p.reclutar(b, 1, "agricultor");
+    expect(p.reclutar(b, 1, "agricultor")).toEqual({ ok: false, motivo: "edificio" });
     p.avanza(6);
     expect(b.recursos.materiaTecnica).toBeGreaterThan(PARTIDA.inicio.recursos.materiaTecnica);
-    expect(p.gana(b).alimentos).toBeGreaterThan(antes);
+    expect(p.gana(b).conocimiento).toBe(0);
+    expect(b.recursos.conocimiento).toBe(0);
+  });
+  it("cada unidad sale de su edificio: los guerreros, del centro de entrenamiento; de las Residencias, nadie (Berón 2026-12-27)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
+    expect(p.puedeUnirse(b, 1, "adepto")).toEqual({ ok: false, motivo: "edificio" });
+    expect(p.reclutar(b, 1, "constructor")).toEqual({ ok: true });
+    p.construir(b, "gimnasio");
+    p.avanza(20);
+    const antes = new Set(suya(p));
+    expect(p.reclutar(b, 1, "guerrero")).toEqual({ ok: true });
+    p.avanza(6);
+    const nuevo = suya(p).find((u) => !antes.has(u) && u.profesion === "guerrero")!;
+    const gym = p.edificios.find((e) => e.bando === 0 && e.tipo === "gimnasio")!;
+    expect(Math.hypot(nuevo.x - gym.x, nuevo.z - gym.z)).toBeLessThan(radioDe("gimnasio") + 6);
+    // Each building has its own line: the training centre full, the main one still takes people on.
+    for (let i = 0; i < PARTIDA.cola; i++) p.reclutar(b, 1, "guerrero");
+    expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "maximo" });
+    expect(p.puedeUnirse(b, 1, "explorador")).toEqual({ ok: true });
   });
   it("construir se paga, tarda, y los constructores lo aceleran; en obras no cuenta", () => {
     const [con, sin] = [dos(), dos()];
@@ -45,43 +66,163 @@ describe("una partida de la guerra amistosa", () => {
     const obra = (p: Partida) => p.edificios.find((e) => e.tipo === "biblioteca")!.obra;
     expect(obra(con)).toBe(1);
     expect(obra(sin)).toBeLessThan(1);
-    expect(dos().puedeConstruir(dos().bandos[0]!, "escuela")).toEqual({ ok: false, motivo: "grado" });
+    expect(dos().puedeConstruir(dos().bandos[0]!, "hospital")).toEqual({ ok: false, motivo: "grado" });
+    for (const t of ["yoga", "escuela", "acogida", "salon"]) expect(dos().puedeConstruir(dos().bandos[0]!, t)).toEqual({ ok: false, motivo: "existe" });
   });
-  it("sube de grado y, con el conocimiento reunido, se unen los maestros; nada lo gasta", () => {
+  it("el conocimiento se compra por paquetes en el centro de ciencias y nada lo gasta; con el refugio de animales, nacen los maestros en convivencia", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rica(p);
     b.recursos.conocimiento = 0;
     p.mejorar(b);
     expect(p.puedeMejorar(b)).toEqual({ ok: false, motivo: "ocupado" });
+    expect(p.puedeInvestigar(b, "fundamentos")).toEqual({ ok: false, motivo: "edificio" });
     p.construir(b, "biblioteca");
+    p.construir(b, "convivencia");
     p.avanza(30);
     expect(b.grado).toBe(2);
-    expect(p.puedeConstruir(b, "escuela")).toEqual({ ok: false, motivo: "conocimiento" });
-    b.recursos.conocimiento = edificio("escuela")!.conocimiento! - 0.01;
+    expect(p.puedeConstruir(b, "hospital")).toEqual({ ok: false, motivo: "conocimiento" });
+    const energia = b.recursos.energia;
+    expect(p.investigar(b, "fundamentos")).toEqual({ ok: true });
+    expect(b.recursos.energia).toBe(energia - investigacion("fundamentos")!.coste.energia!);
+    // One at a time in each building, and in order.
+    expect(p.puedeInvestigar(b, "fundamentos")).toEqual({ ok: false, motivo: "ocupado" });
+    expect(p.puedeInvestigar(b, "canalizacion")).toEqual({ ok: false, motivo: "requiere" });
+    p.avanza(13);
+    expect(b.investigadas).toEqual(["fundamentos"]);
+    expect(b.recursos.conocimiento).toBe(100);
     p.sucesos = [];
-    p.avanza(1);
+    p.investigar(b, "canalizacion");
+    p.avanza(15);
+    expect(b.recursos.conocimiento).toBe(200);
     expect(p.sucesos.filter((s) => s.tipo === "desbloquea" && s.bando === 0)).toHaveLength(1);
-    const antes = b.recursos.conocimiento;
-    expect(p.construir(b, "escuela").ok).toBe(true);
-    expect(b.recursos.conocimiento).toBe(antes);
-    p.avanza(30);
+    expect(p.sucesos.filter((s) => s.tipo === "investigada" && s.bando === 0)).toHaveLength(1);
+    expect(p.construir(b, "hospital").ok).toBe(true);
+    expect(b.recursos.conocimiento).toBe(200);
     b.recursos.conocimiento = 400;
+    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "investigacion" });
+    expect(p.investigar(b, "cuidado-animales")).toEqual({ ok: true });
+    p.avanza(investigacion("cuidado-animales")!.s + 1);
     expect(p.reclutar(b, 2, "medico")).toEqual({ ok: true });
     expect(b.recursos.conocimiento).toBe(400);
     p.avanza(13);
-    expect(suya(p).some((u) => u.nivel === 2 && u.profesion === "medico")).toBe(true);
+    const maestro = suya(p).find((u) => u.nivel === 2 && u.profesion === "medico")!;
+    const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "convivencia")!;
+    expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("convivencia") + 6);
   });
-  it("los jefes finales solo juegan si todos los santuarios tienen el suyo; el primero solo cuesta su población", () => {
+  it("las mejoras del centro de entrenamiento se pagan y se notan: más fuerza y más energía", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 2;
+    p.construir(b, "gimnasio");
+    p.avanza(20);
+    const u = suya(p).find((x) => x.profesion === "guerrero")!;
+    expect(p.lleno(u)).toBe(100);
+    expect(p.investigar(b, "resistencia")).toEqual({ ok: true });
+    // The yoga room is busy meanwhile: one research at a time.
+    expect(p.puedeInvestigar(b, "yoga")).toEqual({ ok: false, motivo: "ocupado" });
+    p.avanza(investigacion("resistencia")!.s + 1);
+    expect(p.lleno(u)).toBe(120);
+    expect(p.lleno(suya(p, 1)[0]!)).toBe(100);
+    p.avanza(40);
+    expect(u.energia).toBe(120);
+    expect(p.investigar(b, "yoga")).toEqual({ ok: true });
+  });
+  it("un edificio se amplía dos veces, con el grado del principal: aguanta más y da más; el principal, no", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    const e = p.edificios.find((x) => x.bando === 0 && x.tipo === "invernadero")!;
+    expect(p.puedeAmpliar(b, e.id)).toEqual({ ok: false, motivo: "grado" });
+    expect(p.puedeAmpliar(p.bandos[1]!, e.id)).toEqual({ ok: false, motivo: "ocupado" });
+    b.grado = 2;
+    const antes = p.gana(b).energia;
+    const energia = b.recursos.energia;
+    expect(p.ampliar(b, e.id)).toEqual({ ok: true });
+    expect(b.recursos.energia).toBe(energia - ampliacion("invernadero", 1)!.coste.energia!);
+    expect(p.puedeAmpliar(b, e.id)).toEqual({ ok: false, motivo: "ocupado" });
+    p.sucesos = [];
+    p.avanza(ampliacion("invernadero", 1)!.s + 1);
+    expect(e.paso).toBe(2);
+    expect(e.solidez).toBe(solidezDe(e));
+    expect(solidezDe(e)).toBe(edificio("invernadero")!.solidez * 1.5);
+    expect(p.gana(b).energia).toBeGreaterThan(antes);
+    expect(p.sucesos.some((s) => s.tipo === "ampliado")).toBe(true);
+    expect(p.puedeAmpliar(b, e.id)).toEqual({ ok: false, motivo: "grado" });
+    expect(p.puedeAmpliar(b, p.edificios.find((x) => x.bando === 0 && x.tipo === "principal")!.id)).toEqual({ ok: false, motivo: "maximo" });
+  });
+  it("las trampas de la pausa: ver todo el mapa, recursos sin límite y todo ultrarrápido, solo para quien las activa", () => {
+    const p = dos();
+    const [b, r] = p.bandos as [typeof p.bandos[0], typeof p.bandos[0]];
+    p.trampa(b, "vision", true);
+    p.avanza(1);
+    expect(p.niebla.ve(b.id, r.x, r.z)).toBe(true);
+    expect(p.niebla.ve(r.id, b.x, b.z)).toBe(false);
+    expect(p.niebla.recuerdos[b.id]!.size).toBeGreaterThan(0);
+    p.trampa(b, "vision", false);
+    expect(p.niebla.ve(b.id, r.x, r.z)).toBe(false);
+    expect(p.niebla.ve(b.id, b.x, b.z)).toBe(true);
+    p.trampa(b, "recursos", true);
+    p.avanza(0.1);
+    expect(b.recursos.energia).toBeGreaterThanOrEqual(PARTIDA.trampas.recursos);
+    expect(r.recursos.energia).toBeLessThan(1000);
+    // Conocimiento is not a spendable resource: it is still bought, only at once.
+    expect(b.recursos.conocimiento).toBe(0);
+    p.trampa(b, "prisa", true);
+    p.construir(b, "biblioteca");
+    p.construir(r, "gimnasio");
+    p.avanza(1);
+    expect(p.edificios.find((e) => e.bando === 0 && e.tipo === "biblioteca")!.obra).toBe(1);
+    expect(p.edificios.find((e) => e.bando === 1 && e.tipo === "gimnasio")!.obra).toBeLessThan(1);
+    p.investigar(b, "fundamentos");
+    p.reclutar(b, 1, "adepto");
+    p.mejorar(b);
+    p.avanza(1.2);
+    expect(b.investigadas).toEqual(["fundamentos"]);
+    expect(suya(p).some((u) => u.profesion === "adepto")).toBe(true);
+    expect(b.grado).toBe(2);
+    p.trampa(b, "recursos", false);
+    const energia = b.recursos.energia;
+    p.construir(b, "gimnasio");
+    expect(b.recursos.energia).toBeLessThan(energia);
+  });
+  it("los jefes finales solo juegan si todos los santuarios tienen el suyo; salen del edificio maestro y el primero solo cuesta su población", () => {
     expect(dos().puedeUnirse(dos().bandos[0]!, 5)).toEqual({ ok: false, motivo: "jefe" });
-    expect(dos().puedeConstruir(dos().bandos[0]!, "salon")).toEqual({ ok: false, motivo: "jefe" });
     const p = dos([false, false], true);
     const b = p.bandos[0]!;
-    p.construir(b, "salon");
-    p.avanza(25);
+    // The grimoire's hall is a room of the main building: a research, not a building.
+    expect(dos().puedeInvestigar(dos().bandos[0]!, "grimorio")).toEqual({ ok: false, motivo: "jefe" });
+    expect(p.puedeUnirse(b, 5)).toEqual({ ok: false, motivo: "investigacion" });
+    expect(p.investigar(b, "grimorio")).toEqual({ ok: true });
+    p.avanza(investigacion("grimorio")!.s + 1);
     const energia = b.recursos.energia;
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
     expect(b.recursos.energia).toBe(energia);
+    p.avanza(PARTIDA.reclutaS[5] + 1);
+    const jefe = suya(p).find((u) => u.nivel === 5)!;
+    expect(Math.hypot(jefe.x - b.x, jefe.z - b.z)).toBeLessThan(radioDe("principal") + 6);
+  });
+  it("las insignias y el guardián nacen del Comandante del Agua colosal, que además da agua y se defiende", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    expect(p.puedeUnirse(b, 3)).toEqual({ ok: false, motivo: "edificio" });
+    const seca = agua(p.comoBando(b).edificios).oferta;
+    expect(p.construir(b, "comandante")).toEqual({ ok: true });
+    p.avanza(60);
+    const arbol = p.edificios.find((e) => e.bando === 0 && e.tipo === "comandante")!;
+    expect(arbol.obra).toBe(1);
+    expect(agua(p.comoBando(b).edificios).oferta).toBeGreaterThan(seca);
+    expect(PARTIDA.defensas.comandante).toBeDefined();
+    expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: true });
+    expect(p.reclutar(b, 4, "guerrero")).toEqual({ ok: true });
+    p.avanza(PARTIDA.reclutaS[3] + PARTIDA.reclutaS[4] + 1);
+    for (const n of [3, 4]) {
+      const u = suya(p).find((x) => x.nivel === n)!;
+      expect(Math.hypot(u.x - arbol.x, u.z - arbol.z), `${n}`).toBeLessThan(radioDe("comandante") + 6);
+    }
   });
   it("nadie se hace daño: a cero de energía se rinde, descansa en casa y vuelve entero", () => {
     const p = dos();
@@ -325,7 +466,7 @@ describe("el rival", () => {
   };
   it("su plan son edificios que existen, y solo repite los que se pueden repetir", () => {
     expect(planValido()).toBe(true);
-    for (const t of new Set(["biblioteca", "escuela", "nucleo"])) expect(REPETIBLES.has(t)).toBe(false);
+    for (const t of new Set(["biblioteca", "convivencia", "comandante", "gimnasio"])) expect(REPETIBLES.has(t)).toBe(false);
     expect(edificio("principal")!.solidez).toBeGreaterThan(0);
   });
   it("deja tiempo para empezar: a quien no hace nada le gana, pero no antes de cuatro minutos", () => {

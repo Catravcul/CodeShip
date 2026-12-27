@@ -4,7 +4,7 @@ import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { FaunaCampo } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { radioDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
@@ -16,12 +16,18 @@ import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, insignia, liger
  * (`yo`) knows: whoever it sees now, and the rivals' buildings as it last saw them (domain/niebla.ts).
  */
 export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
-  constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b,
+  constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b, adepto: 0x4fb7ff,
   estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0x9a6b3f, piloto: 0x3f7fd0, simbiosis: 0x3fc7d6,
 };
+/** How wide and how tall a building's model stands, in times its footprint's radius; the colossal Commander's crown spreads far over its neighbours. */
+const TALLA_EDIFICIO = { ancho: 2.05, alto: 1.75 } as const;
+const TALLA: Readonly<Record<string, { readonly ancho: number; readonly alto: number }>> = { comandante: { ancho: 3.6, alto: 4.6 } };
+/** How much bigger a building is drawn for each step it has grown. */
+const CRECE = 0.12;
+
 export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
-  principal: "🏛️", residencias: "🏠", campos: "🌾", invernadero: "☀️", taller: "⚙️", depuradora: "💧", acogida: "🐾", escuela: "🎓",
-  vivero: "🥚", nucleo: "🐉", salon: "📖", biblioteca: "🔬", hospital: "➕", gimnasio: "💪", yoga: "🧘",
+  principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
+  comandante: "🌳", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
 };
 
 /** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
@@ -152,9 +158,10 @@ export class GuerraVista {
       for (const e of EDIFICIOS) {
         const k = `${s}|${e.id}`;
         const r = radioDe(e.id);
-        this.geo.set(k, encaja(edificioHecho(e.id, s), { ancho: r * 1.96 }));
+        this.geo.set(k, encaja(edificioHecho(e.id, s), { ancho: r * (TALLA[e.id] ? TALLA[e.id]!.ancho * 0.7 : 1.96) }));
         const id = sg.modelos[e.id];
-        if (id) pedidos.push(ligero(id).then((g) => this.cambia(k, encaja(g, { ancho: r * 2.05, alto: r * 1.75 })), (err: unknown) => console.warn("guerra:", id, err)));
+        const t = TALLA[e.id] ?? TALLA_EDIFICIO;
+        if (id) pedidos.push(ligero(id).then((g) => this.cambia(k, encaja(g, { ancho: r * t.ancho, alto: r * t.alto })), (err: unknown) => console.warn("guerra:", id, err)));
       }
       sg.maestros.forEach((m) => this.criaturas.set(`2|${m}`, this.nueva(new Tanda(maestro(m), this.mat, 120))));
       this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
@@ -225,7 +232,8 @@ export class GuerraVista {
   }
 
   private emblema(e: Recuerdo): THREE.Sprite {
-    const k = `${e.tipo}|${e.bando}`;
+    const paso = e.paso ?? 1;
+    const k = `${e.tipo}|${e.bando}|${paso}`;
     let tex = this.texturas.get(k);
     if (!tex) {
       const c = document.createElement("canvas");
@@ -242,7 +250,13 @@ export class GuerraVista {
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillStyle = "#1c241f";
-      g.fillText(ICONO_EDIFICIO[e.tipo] ?? "•", 48, 52);
+      g.fillText(ICONO_EDIFICIO[e.tipo] ?? "•", 48, paso > 1 ? 44 : 52);
+      // A star for each step it has grown.
+      if (paso > 1) {
+        g.font = "bold 24px system-ui, sans-serif";
+        g.fillStyle = "#b9770e";
+        g.fillText("★".repeat(paso - 1), 48, 76);
+      }
       tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       this.texturas.set(k, tex);
@@ -250,6 +264,7 @@ export class GuerraVista {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false }));
     s.renderOrder = 5;
     s.scale.setScalar(e.tipo === "principal" ? 9 : 6);
+    s.userData.paso = paso;
     this.escena.add(s);
     return s;
   }
@@ -270,15 +285,22 @@ export class GuerraVista {
       const yaw = 0;
       if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, 0, e.z, yaw, 1);
       const sube = e.obra < 1 ? 0.05 + 0.95 * e.obra : b.fuera ? 0.6 : 1;
-      this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, 1, sube, 1);
+      // Each step it has grown, a little bigger (until its plates of a grown building come).
+      const crece = 1 + CRECE * ((e.paso ?? 1) - 1);
+      this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, crece, sube * crece, crece);
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
-      const alto = r * 1.75 * Math.max(0.4, sube) + 5;
+      const alto = r * (TALLA[e.tipo] ?? TALLA_EDIFICIO).alto * crece * Math.max(0.4, sube) + 5;
       let s = this.emblemas.get(e.id);
+      if (s && s.userData.paso !== (e.paso ?? 1)) {
+        s.removeFromParent();
+        s.material.dispose();
+        s = undefined;
+      }
       if (!s) this.emblemas.set(e.id, (s = this.emblema(e)));
       s.position.set(e.x, alto, e.z);
       s.material.opacity = b.fuera ? 0.25 : e.recuerdo ? 0.5 : 1;
-      const queda = e.obra < 1 ? e.obra : e.solidez / edificio(e.tipo)!.solidez;
+      const queda = e.obra < 1 ? e.obra : e.solidez / solidezDe(e);
       if (queda < 0.999 && !b.fuera && !e.recuerdo) this.barra(e.x, alto - (e.tipo === "principal" ? 6 : 4.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
     }
     for (const [id, s] of this.emblemas) if (!vistos.has(id)) {

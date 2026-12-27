@@ -17,7 +17,7 @@ export interface SantuarioGuerra {
    */
   readonly habitats: readonly HabitatGuerra[];
   readonly guardian: { readonly nombre: string; readonly modelo: string };
-  /** None: still to be designed with Berón (LS1); then nobody plays level 5 in that war. */
+  /** None: still to be designed with Berón; then nobody plays level 5 in that war. */
   readonly jefe?: { readonly nombre: string; readonly modelo: string };
 }
 
@@ -46,8 +46,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
     escenario: "sabana",
     nombre: "La Sabana",
-    // SAB-006 (Alimentación) stands for the fields until SAB-007 has a model; SAB-005 (Convivencia) for the shelter.
-    modelos: { principal: "sab-003", residencias: "sab-004", biblioteca: "sab-002", gimnasio: "sab-001", acogida: "sab-005", campos: "sab-006" },
+    // Its six buildings with a plate (the RTS packages, docs/design/guerra-paquetes-rts.md) and the colossal Commander of Water (BIO-001).
+    modelos: { principal: "sab-003", residencias: "sab-004", biblioteca: "sab-002", gimnasio: "sab-001", convivencia: "sab-005", campos: "sab-006", comandante: "bio-001" },
     maestros: ["leon", "elefante-africano", "cebra"],
     insignia: { especie: "pangolin-terrestre", nombre: "El pangolín" },
     // The new savanna's «Fauna y hábitats» (docs/design/sabana-map.md): where each family lives there. Sizes of the groups, ours within the real ones.
@@ -95,11 +95,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
+    // Its freed form, the one that goes to a war (modules/jefes/data/jefes.ts; Berón's plate «Sabana hombre libre»).
+    jefe: { nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana" },
   },
   {
     escenario: "polo-dragon",
     nombre: "El Polo del dragón",
-    modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos" },
+    modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos", comandante: "bio-001" },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignia: { especie: "morsa", nombre: "La morsa" },
     // The pole's «Dónde vive cada animal» and «una familia por animal, en su hogar» (docs/design/polo.md).

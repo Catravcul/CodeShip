@@ -115,3 +115,10 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - Cada jefe tiene **dos formas**: «la forma humana es como se vería en el santuario en tiempos de paz, la forma liberada es
   más poderosa y solo la usa cuando es necesario».
 - En la Sabana, los espíritus del hombre son los mismos que los de la mujer en su forma base.
+
+## 2026-12-27 — cuándo se liberan los jefes finales
+
+- «Solo se liberan cuando el enemigo es de su nivel o cuando su energía está por debajo de la mitad y entra o está en
+  combate, la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los puede hacer de
+  forma humana» (`jefes/domain/liberacion.ts`). Que valga para los jefes de todos los santuarios es lectura nuestra.
+- Los dos Wendigos: ella tiene también una forma liberada parecida a la de él, y sus tamaños son similares en las dos formas.

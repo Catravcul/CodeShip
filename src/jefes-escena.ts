@@ -2,15 +2,19 @@ import * as THREE from "three";
 import { POSES, type CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
 import type { JefeFinal, PoseJefe } from "@modules/jefes/data/jefes";
+import { DESCANSADO, pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { puestoDe, type Puesto } from "@modules/maestros/domain/maestro";
 import type { AlAlcance, Sitio } from "./escena-propia";
 import type { SerEnEscena } from "./grimorio-jugadora";
 
 /**
  * LOS DOS JEFES FINALES DE UN SANTUARIO EN SU ESCENA (modules/jefes; docs/design/jefes-finales.md): en paz están de pie en
- * su sitio, en forma humana, y se vuelven hacia quien se acerca. Se liberan cuando un animal la amenaza cerca de ellos
- * (entonces la guardan: los animales la dejan) o si ella se lo pide con el botón naranja. Cada uno se carga solo cuando
- * ella anda cerca, y su forma liberada, solo cuando hace falta.
+ * su sitio, en forma humana, y se vuelven hacia quien se acerca. Cuándo se liberan lo dice su regla (Berón 2026-12-27,
+ * modules/jefes/domain/liberacion.ts): ante un enemigo de su nivel, o en combate con la energía bajo la mitad. Si un animal
+ * la amenaza cerca de ellos, entran en combate y la guardan (los animales la dejan), pero en su forma humana: un animal no
+ * es de su nivel y están descansados, y todos sus hechizos los hacen así. Hasta que haya en la escena un combate que los
+ * libere, el botón naranja enseña su forma liberada, de muestra (no es la regla). Cada uno se carga solo cuando ella anda
+ * cerca.
  */
 const ALTURA_FIGURA_M = 1.78;
 const VER_M = 120;
@@ -21,9 +25,11 @@ const LUZ_M = 45;
 const PREPARA_M = 70;
 /** Within this of one of them, he or she guards her, m. */
 export const GUARDA_M = 90;
-/** How long the freed form stays when she asks for it, s. */
+/** How long the freed form stays when she asks to see it, s. */
 export const PEDIDA_S = 20;
-const ALCANCE_M = 5;
+/** How long one of them goes on guarding her after the last threat, s (else the animals would come and go). */
+export const GUARDA_S = 8;
+export const ALCANCE_M = 5;
 
 export interface OpcionesJefes {
   readonly jefes: readonly JefeFinal[];
@@ -43,8 +49,12 @@ interface Jefe {
   liberada?: CubeFigure;
   lista?: boolean;
   cerca: boolean;
-  /** Seconds left of the freed form she asked for. */
+  /** Seconds left of the freed form she asked to see. */
   pedida: number;
+  /** Its energy and whether its rule has freed it. */
+  estado: EstadoJefe;
+  /** Seconds left of its guard over her. */
+  guarda: number;
 }
 
 /** Standing, breathing slowly: the trunk sways a little and the arms with it. */
@@ -64,6 +74,23 @@ function figura(nombre: string, alto: number): { g: THREE.Group; f: CubeFigure }
   return { g, f };
 }
 
+/**
+ * The orange button by a final boss within her reach: to see its freed form for a while, or to end it. A showing, not
+ * the rule (modules/jefes/domain/liberacion.ts): until a scene has a fight that frees them, it is how that form is seen.
+ */
+export function botonMuestra(j: JefeFinal, vista: JefeFinalVista, q: { pedida: number }, say: (tx: string, s?: number) => void): AlAlcance | undefined {
+  if (q.pedida > 0) return { label: `${j.nombre}: volver a la calma`, word: "Calmar", run: () => void (q.pedida = 0) };
+  if (vista.mezcla > 0) return undefined;
+  return {
+    label: `${j.nombre}: ver su forma liberada (de muestra)`,
+    word: "Liberar",
+    run: () => {
+      q.pedida = PEDIDA_S;
+      say(`${j.nombre} te enseña su forma liberada. Por sí solo se libera ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, 7);
+    },
+  };
+}
+
 export class JefesEscena {
   readonly root = new THREE.Group();
   readonly todos: readonly Jefe[];
@@ -76,7 +103,7 @@ export class JefesEscena {
       if (!j.figuras) return [];
       const s = o.sitio(i);
       const p = o.libre(s.x, s.z) ? s : puestoDe(s, 3, (x, z) => o.libre(x, z));
-      return p ? [{ j, p: { x: p.x, z: p.z, yaw: s.yaw }, y: o.suelo(p.x, p.z), cerca: false, pedida: 0 }] : [];
+      return p ? [{ j, p: { x: p.x, z: p.z, yaw: s.yaw }, y: o.suelo(p.x, p.z), cerca: false, pedida: 0, estado: DESCANSADO, guarda: 0 }] : [];
     });
   }
 
@@ -129,29 +156,23 @@ export class JefesEscena {
       if (q.lista && d < PREPARA_M) v.pedir();
       // (what she asked for counts from when it can be seen)
       if (v.liberable) q.pedida = Math.max(0, q.pedida - dt);
-      v.frame(dt, !!q.lista && (q.pedida > 0 || (amenaza && d < GUARDA_M)), Math.min(1, Math.max(0, (LUZ_M - d) / 10)));
+      // An animal that threatens her within their reach is a fight for them, and no enemy of their level.
+      const enCombate = !!q.lista && amenaza && d < GUARDA_M;
+      q.guarda = enCombate ? GUARDA_S : Math.max(0, q.guarda - dt);
+      q.estado = pasoLiberacion(q.estado, { enCombate });
+      v.frame(dt, !!q.lista && (q.pedida > 0 || q.estado.liberado), Math.min(1, Math.max(0, (LUZ_M - d) / 10)));
     }
   }
 
-  /** Whether one of them, freed, guards her where she is: then the animals leave her be. */
+  /** Whether one of them guards her where she is, in whichever form: then the animals leave her be. */
   guarda(ella: { readonly x: number; readonly z: number }): boolean {
-    return this.todos.some((q) => q.cerca && q.vista?.forma === "liberada" && Math.hypot(q.p.x - ella.x, q.p.z - ella.z) < GUARDA_M);
+    return this.todos.some((q) => q.cerca && q.guarda > 0 && Math.hypot(q.p.x - ella.x, q.p.z - ella.z) < GUARDA_M);
   }
 
   /** What the orange button offers by one of them. */
   aqui(ella: { readonly x: number; readonly z: number }): AlAlcance | undefined {
     const q = this.todos.find((w) => w.vista?.liberable && w.cerca && Math.hypot(w.p.x - ella.x, w.p.z - ella.z) < ALCANCE_M);
-    if (!q?.vista) return undefined;
-    if (q.pedida > 0) return { label: `${q.j.nombre}: volver a la calma`, word: "Calmar", run: () => void (q.pedida = 0) };
-    if (q.vista.mezcla > 0) return undefined;
-    return {
-      label: `${q.j.nombre}: pedirle su forma liberada`,
-      word: "Liberar",
-      run: () => {
-        q.pedida = PEDIDA_S;
-        this.o.say(`${q.j.nombre}, libera su forma. En la calma vuelve a la humana`, 6);
-      },
-    };
+    return q?.vista && botonMuestra(q.j, q.vista, q, this.o.say);
   }
 
   seres(): SerEnEscena[] {
@@ -163,7 +184,7 @@ export class JefesEscena {
     return this.todos.map(({ j, p }) => ({
       id: `jefe:${j.id}`,
       label: j.nombre,
-      desc: `Nivel 5. En paz, en su forma humana (${metros(j.alto.humana)}), con los espíritus de los animales de su santuario; si un animal te amenaza a su lado, o se lo pides, se libera (${metros(j.alto.liberada)}) y te guarda`,
+      desc: `Nivel 5. En su forma humana (${metros(j.alto.humana)}), con los espíritus de los animales de su santuario; así hace todos sus hechizos y te guarda si un animal te amenaza a su lado. Se libera (${metros(j.alto.liberada)}) solo ante un enemigo de su nivel, o en combate con la energía bajo la mitad: recobra la energía y dobla sus poderes`,
       x: p.x,
       z: p.z,
       r: 4,

@@ -1,7 +1,7 @@
 # Jefes finales (nivel 5)
 
 Regla de Berón (2026-12-26, [canon/decisiones.md](../canon/decisiones.md)): cada santuario tiene **dos, un hombre y una mujer**.
-En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale cuando es necesario.
+En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale cuando es necesario (su regla, abajo).
 
 | Santuario | Hombre | Mujer |
 |---|---|---|
@@ -21,21 +21,35 @@ Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
 - **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
   (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
-## Cuándo es «necesario» (*elección nuestra*)
+## Cuándo se liberan (regla de Berón, 2026-12-27)
 
-1. Un animal amenaza a Doménica a menos de 90 m de uno de ellos: se libera y, mientras el animal siga cerca, la
-   guarda y la dejan. En la Sabana están a unos 120 m del hogar de los leones, fuera de su alcance, para que pase de verdad.
-2. Ella se lo pide con el botón naranja («Liberar», 20 s; «Calmar» lo termina antes).
+«Solo se liberan cuando el enemigo es de su nivel o cuando su energía está por debajo de la mitad y entra o está en
+combate, la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los puede hacer de forma humana».
+Está en `jefes/domain/liberacion.ts` (pura, con su prueba), para los jefes de todos los santuarios (*lectura nuestra*: Berón la dio hablando de los Wendigos):
+
+- `debeLiberarse`: ante un enemigo de nivel 5 o más (`NIVEL_JEFE`), o en combate con la energía bajo la mitad (`MEDIA_ENERGIA`).
+- `pasoLiberacion`: al liberarse recobra toda la energía, una sola vez; sigue liberado mientras dure el combate o tenga
+  delante a su igual, y después vuelve a la forma humana (`forma.ts` mantiene la liberada los 8 s de calma).
+- `poder`: liberado, sus poderes valen el doble (`PODER_LIBERADO`). `gastar`: lo que le cuesta un hechizo o un golpe.
+- **Ningún hechizo pide la forma liberada**: volar con el grimorio o guardar a alguien lo hacen de hombre o de mujer.
+
+**En la escena, hoy** (`src/jefes-escena.ts`): el único combate que hay es un animal que amenaza a Doménica a menos de
+90 m de uno de ellos. Entran en combate y la guardan (los animales la dejan, y siguen guardándola 8 s tras la última
+amenaza), pero **en su forma humana**: un animal no es de su nivel y están descansados. Aún no hay enemigos de nivel 5
+ni nada que les gaste la energía, así que la regla todavía no los libera sola (pendiente: el combate de jefes).
+Hasta entonces, el botón naranja («Liberar», 20 s; «Calmar» lo termina antes) **enseña** la forma liberada, de muestra:
+no es la regla, es para poder verla (`botonMuestra`).
 
 ## En el Polo
 
 - **La Wendigo** está de pie en el centro de la ronda del Wendigo, mirando a donde llega Doménica (`JefesEscena` en `src/polo.ts`).
   Plantada con los pies separados, como en su lámina (`poses`: `firme` en paz, `imponente` liberada).
-  Hoy solo se libera si se lo piden con el botón naranja: la fauna del Polo aún no avisa de una amenaza (pendiente).
-- **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`): de hombre mientras anda, liberado mientras vuela con el grimorio
-  (`formaGuardianPolo`): se libera al despegar y vuelve a hombre en cuanto se posa, sin los 8 s de calma de quien se libera
-  ante una amenaza (`calmaS = 0`). A menos de 120 m el cambio lo hace `JefeFinalVista`, con sus espíritus: su forma liberada es la bestia
-  de siempre (`adapters/three/wendigo.ts`, no una persona), colgada de la vista bajo un grupo que deshace su propio sitio y giro.
+  Su forma liberada se ve con el botón naranja (de muestra): la fauna del Polo aún no avisa de una amenaza (pendiente).
+- **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`) **de hombre, también cuando vuela** con el grimorio (antes se
+  liberaba para volar: «todos los hechizos los puede hacer de forma humana»). Junto a él, el botón naranja enseña su forma
+  liberada, que sigue la misma ronda y vuelve a hombre al acabar la muestra (`calmaS = 0`). A menos de 120 m el cambio lo
+  hace `JefeFinalVista`, con sus espíritus: su forma liberada es la bestia de siempre (`adapters/three/wendigo.ts`, no una
+  persona), colgada de la vista bajo un grupo que deshace su propio sitio y giro. De lejos se ve al hombre (hasta 300 m).
   De lejos, como antes: la bestia al volar, el hombre al andar.
 - **Espíritus** (`tools/blender/espiritus.py`): del Wendigo, oso polar, ballena, pingüino, foca y reno (y la morsa, liberado);
   de la Wendigo, lobo, oso polar, reno y cuervo (su lámina dibuja lobo, oso, ciervo y cuervo «entre otros»).

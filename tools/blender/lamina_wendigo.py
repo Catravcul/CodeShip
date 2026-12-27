@@ -76,9 +76,12 @@ def marcas(X, Y, Z):
     return m.reshape(f)
 
 
+# His body, lean as his sheet draws it: the one of the Sabana's man (lamina_sabana_el.py), which Berón found nearer the
+# design (2026-12-27: «el cuerpo del hombre se ve más grueso que el del diseño… el jefe-final de la sabana… reutilizarlo»).
+CUERPO_FINO = dict(muscle=0, robust=-.017, waistIn=.13, neckSlim=.22)
 L.CARAS["wendigo"] = dict(
     base="hombre", craneo=.90, armX=R.ARM_X, skin=0xa08e8f, eyes=0x7c9fd0, eyeTex=True, eyeScale=1.0, eyeBack=.0010, lidsOver=True, gazeUp=0.0, irisDeg=27, pupilDeg=10, eyeWhite=(.70, .68, .70), lidShade=.5, nostril=.5, nostrilZ=1.6078,
-    muscle=.004, neckSlim=.16, smile=0, lipCurve=-.0008, lipW=.0228, lipUp=.0112, lipLo=.0134, lipColor=0x6c3c42, lipAlpha=.78, lipLine=.45, mouthLine=.30, lowerFace=.0120,
+    **CUERPO_FINO, smile=0, lipCurve=-.0008, lipW=.0228, lipUp=.0112, lipLo=.0134, lipColor=0x6c3c42, lipAlpha=.78, lipLine=.45, mouthLine=.30, lowerFace=.0120,
     browColor=0x0c0a0c, browArch=.40, browPeak=1.6, browY=.0128, browThick=.0056, browIn=.0118, browOut=.0620, browTail=.0010, browSlope=.0100, browInner=-.0010, browNoise=.2, browHairs=.22, browFade=.007, browSoft=.0013, browAlpha=.97, lashW=.0034, creaseA=.6,
     blush=.05, blushColor=0x7a4a48, shadows=[("mouth", .0075, .0036, .0085, .0028, .38), ("eye", -.013, .009, .008, .007, .40), ("nose_tip", .0110, .014, .0045, .018, .22), ("mouth", 0, -.0185, .015, .0040, .34), ("cheek", .012, -.026, .012, .024, .20)],
     raiz=marcas, rootColor=0x0b0a0e,
@@ -111,6 +114,13 @@ class Percha:
         _, i = self.kd.query(p, k=n)
         w = self.M[i].mean(1)
         return w / w.sum(1)[:, None]
+
+    def solo(self, w, *huesos):
+        """The weights `w` with only these joints' (the first, where none of them has any): beside the hip, the skin's
+        nearest points are not always the arm's."""
+        w = np.atleast_2d(w) * (sum(self.fijo(**{h: 1}) for h in huesos) > 0)
+        t = w.sum(1, keepdims=True)
+        return np.where(t > 1e-6, w / np.maximum(t, 1e-6), self.fijo(**{huesos[0]: 1}))
 
     def fijo(self, **k):
         """Weights by joint name."""
@@ -711,11 +721,11 @@ def brazales(P, body, r):
             for q in t[:-1]:
                 d = np.array((math.cos(q) * s, math.sin(q), 0))
                 c = np.array((R.arm_centre(.90)[0] * s, R.arm_centre(.90)[1] - .012 * (.89 - z) / .09, z))
-                h = bv[0].ray_cast(c, d, .08)
+                h = bv[0].ray_cast(c, d, .045)                          # (no farther: on a lean body the next thing a ray meets is the thigh)
                 V.append(np.array(h[0]) + d * .003 if h[0] is not None else c + d * .03)
                 C.append(E.rgb(CUERO[1]) * (.8 + .4 * math.sin(z * 700) ** 2))
         n = len(t) - 1
-        P.pon((V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)[::s] for j in range(6) for i in range(n)], C), P.piel(np.array(V), 8))
+        P.pon((V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)[::s] for j in range(6) for i in range(n)], C), P.solo(P.piel(np.array(V), 8), *(f"{j}{'Left' if s > 0 else 'Right'}" for j in ("Hand", "Forearm"))))
         for z, g in ((1.262, .0530), (1.276, .0540)) if s > 0 else ((1.285, .0545),):    # the wrap on the upper arm
             a = E.resta(.001, E.barrido([eje(z - .011), eje(z), eje(z + .011)], [g - .004, g, g - .004], tapa=.003), E.barrido([eje(z - .05), eje(z + .05)], .040))
             P.pon(llevar(talla(a, .0022, 320, CUERO, (1, 0, 0), 120, radio=.008), lado=s), B)

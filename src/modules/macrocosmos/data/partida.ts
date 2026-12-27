@@ -87,8 +87,8 @@ export const RIVAL = {
   iniciados: 20,
   /** Builders at most (the rest fight). */
   obreros: 4,
-  /** While it saves it still keeps this many fighters, one more every so many seconds. */
-  gente: [4, 45],
+  /** While it saves it still keeps this many fighters, one more every so many seconds, up to so many (past them it saves, or it would spend everything on people and never grow). */
+  gente: [4, 45, 16],
   /** The first visit (s), the wait between visits (s), and the energy its troop gathers before going; it grows each time. */
   primeraS: 190,
   cadaS: 80,
@@ -98,6 +98,8 @@ export const RIVAL = {
   crece: 1.3,
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
+  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), so many at a time, until it has beaten so many species. */
+  caza: { desdeS: 60, van: 3, especies: 5 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "constructor", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
 } as const;

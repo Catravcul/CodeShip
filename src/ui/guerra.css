@@ -63,6 +63,8 @@ button.gu-aviso { min-height: 44px; }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 .gu-oficios button, .gu-fila button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
+.gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
+.gu-fila .gu-forma:disabled { opacity: 0.6; }
 .gu-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .gu-progreso { margin: 8px 0; font-size: 13px; }
 .gu-progreso i { display: block; height: 8px; margin-top: 4px; background: linear-gradient(90deg, var(--oro) calc(var(--k) * 100%), #ffffff1f 0); border-radius: 4px; }

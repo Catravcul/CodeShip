@@ -1,9 +1,11 @@
 import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
-import { santuarioGuerra } from "../data/santuarios-guerra";
+import { FORMA } from "../data/catastrofe";
+import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { NACE, cambiaForma, cambiando, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -16,12 +18,12 @@ import { Terreno, solaresPunto, type Punto } from "./terreno";
  */
 export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number };
 
-export interface UnidadGuerra {
+export interface UnidadGuerra extends Cambiante {
   readonly id: number;
   readonly bando: number;
   readonly nivel: Nivel;
   readonly profesion: Profesion;
-  /** At level 5: which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`). */
+  /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`). */
   readonly jefe?: number;
   x: number;
   z: number;
@@ -104,8 +106,8 @@ export type Suceso =
   | { readonly tipo: "ataque"; readonly bando: number; readonly x: number; readonly z: number }
   | { readonly tipo: "fuera"; readonly bando: number };
 
-/** The guardian (level 4) flies: no mountain stops it. */
-export const vuela = (u: { readonly nivel: Nivel }): boolean => u.nivel === 4;
+/** The guardians (level 4) fly: no mountain stops them; the catastrophe, only while it is a storm. */
+export const vuela = (u: { readonly nivel: Nivel } & Cambiante): boolean => (u.forma ? vuelaForma(u) : u.nivel === 4);
 
 export type MotivoObra = "existe" | "sitio" | "grado" | "jefe" | "ocupado" | "maximo" | Recurso;
 export type Permiso<M> = { readonly ok: true } | { readonly ok: false; readonly motivo: M };
@@ -248,22 +250,30 @@ export class Partida {
   /** Whether one of that level and trade may join now: each comes out of its own building (`casaDe`). */
   puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero", jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
+    // One of each guardian.
+    if (n === 4 && jefe !== undefined && this.cuantos(b, 4, jefe) > 0) return no("tope");
     const casa = casaDe(n, profesion);
     if (b.colas.filter((c) => casaDe(c.nivel, c.profesion) === casa).length >= PARTIDA.cola) return no("maximo");
     return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
-  /** `jefe`: at level 5, which of its two final bosses is called; none said, the one it has fewest of. */
+  /** `jefe`: at levels 4 and 5, which of its two guardians or final bosses is called; none said, the one it has fewest of. */
   reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n], ...(n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b) } : {}) });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n], ...(n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
     return SI;
   }
 
-  private jefeQueFalta(b: BandoGuerra): number {
-    const hay = (santuarioGuerra(b.santuario)?.jefes ?? [0]).map((_, i) => this.unidades.filter((u) => u.bando === b.id && u.jefe === i).length + b.colas.filter((c) => c.jefe === i).length);
+  /** How many of that guardian or final boss it has, those on their way too. */
+  private cuantos(b: BandoGuerra, n: Nivel, jefe: number): number {
+    return this.unidades.filter((u) => u.bando === b.id && u.nivel === n && u.jefe === jefe).length + b.colas.filter((c) => c.nivel === n && c.jefe === jefe).length;
+  }
+
+  private jefeQueFalta(b: BandoGuerra, n: 4 | 5): number {
+    const s = santuarioGuerra(b.santuario);
+    const hay = ((n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
     return hay.indexOf(Math.min(...hay));
   }
 
@@ -380,6 +390,27 @@ export class Partida {
       }
       u.orden = { tipo: "ir", x: q.x, z: q.z, grupo };
     });
+  }
+
+  /** The catastrophe's spell: from giant to storm, or back (domain/catastrofe.ts). False when it cannot yet. */
+  cambiarForma(b: BandoGuerra, id: number): boolean {
+    const u = this.porId.get(id)?.u;
+    if (!u || u.bando !== b.id || u.descansa > 0 || !cambiaForma(u)) return false;
+    u.via = undefined;
+    // A giant again over a mountain: down at its foot.
+    if (!vuela(u)) Object.assign(u, this.terreno.pisable(u.x, u.z));
+    return true;
+  }
+
+  /** How many rivals (people, and buildings by their edge) its storm would reach from where it is. */
+  alAlcanceDeTormenta(u: UnidadGuerra): number {
+    const r = FORMA.catastrofe.radioM;
+    return this.cerca(u.x, u.z, r, (o) => o.bando !== u.bando).length + this.edificiosEn(u.x, u.z, r, u.bando).length;
+  }
+
+  /** The rivals' buildings whose edge is within `r` of there. */
+  private edificiosEn(x: number, z: number, r: number, bando: number): EdificioGuerra[] {
+    return this.edificios.filter((e) => e.bando !== bando && this.enPie(e) && Math.hypot(e.x - x, e.z - z) - radioDe(e.tipo) <= r);
   }
 
   /** Thanks someone and lets them go home for good: their place in the population is free for another. */
@@ -523,6 +554,9 @@ export class Partida {
     }
     u.calma += dt;
     u.andando = false;
+    pasaTiempo(u, dt);
+    // While it changes shape it does nothing else.
+    if (cambiando(u)) return;
     const lleno = this.lleno(u);
     if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
     if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.max(o.energia, Math.min(this.lleno(o), o.energia + OFICIOS.medico.energiaS * dt));
@@ -591,6 +625,7 @@ export class Partida {
   }
 
   private pelea(u: UnidadGuerra, b: BandoGuerra, t: Blanco, dt: number): void {
+    if (u.forma) return this.peleaCatastrofe(u, b, t, dt);
     const { x, z } = t.u ?? t.e;
     const d = Math.max(0, Math.hypot(x - u.x, z - u.z) - (t.e ? radioDe(t.e.tipo) : 0));
     const bando = this.comoBandoRapido(b);
@@ -609,6 +644,31 @@ export class Partida {
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3 });
     if (t.u) this.siente(t.u, fuerza);
     else this.gasta(t.e, fuerza * PARTIDA.contraEdificio);
+  }
+
+  /** The catastrophe's blow, in the shape it has: hard and round whom it strikes, or softer on everyone round itself. */
+  private peleaCatastrofe(u: UnidadGuerra, b: BandoGuerra, t: Blanco, dt: number): void {
+    const f = FORMA[u.forma!];
+    const { x, z } = t.u ?? t.e;
+    const lejos = Math.hypot(x - u.x, z - u.z);
+    const d = Math.max(0, lejos - (t.e ? radioDe(t.e.tipo) : 0));
+    const llega = this.alAlcance(u, x, z, !!t.u && vuela(t.u));
+    if (d > f.alcanceM * 0.9 || !llega) this.anda(u, x, z, dt);
+    else u.yaw = Math.atan2(x - u.x, z - u.z);
+    if (this.tiempo < u.proximo || d > f.alcanceM || !llega) return;
+    const bando = this.comoBandoRapido(b);
+    let fuerza = Math.max(ataque(bando, u, "cuerpo").fuerza, ataque(bando, u, "invocacion").fuerza) * f.fuerza;
+    if (this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega").length) fuerza *= OFICIOS.estratega.fuerza;
+    u.proximo = this.tiempo + PARTIDA.golpeS;
+    // On a building the fist falls on its wall, not on its middle.
+    const k = lejos > 0 ? d / lejos : 0;
+    const en = f.centro === "propio" ? { x: u.x, z: u.z } : { x: u.x + (x - u.x) * k, z: u.z + (z - u.z) * k };
+    this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo: "cuerpo", de: [u.x, u.z], a: [en.x, en.z], grande: true });
+    // Whom it reaches, before anyone falls: a side that goes takes its people with it.
+    const gente = this.cerca(en.x, en.z, f.radioM, (o) => o.bando !== u.bando);
+    const casas = this.edificiosEn(en.x, en.z, f.radioM, u.bando);
+    for (const o of gente) this.siente(o, fuerza);
+    for (const e of casas) if (this.porId.has(e.id) && this.enPie(e)) this.gasta(e, fuerza * PARTIDA.contraEdificio);
   }
 
   /** `ataque` and `reposo` only ask which buildings stand and what was researched: without counting the people each time. */
@@ -630,6 +690,7 @@ export class Partida {
     u.orden = { tipo: "quieto" };
     u.rival = undefined;
     u.andando = false;
+    if (u.forma) Object.assign(u, { forma: NACE, cambia: 0, recarga: 0 });
     Object.assign(u, this.puerta(b, casaDe(u.nivel, u.profesion), u.id));
   }
 
@@ -703,7 +764,7 @@ export class Partida {
     const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
-    let v: number = PARTIDA.andaMs * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
+    let v: number = PARTIDA.andaMs * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
     if (this.cerca(u.x, u.z, OFICIOS.piloto.radioM, (o) => o.bando === u.bando && o.profesion === "piloto").length) v *= OFICIOS.piloto.paso;
     const p = Math.min(d, v * dt);
     this.mueve(u, u.x + (dx / d) * p, u.z + (dz / d) * p);
@@ -818,7 +879,7 @@ export class Partida {
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number): UnidadGuerra {
     const en = this.puerta(b, casaDe(n, profesion), i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, ...(jefe === undefined ? {} : { jefe }) };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, ...(jefe === undefined ? {} : { jefe }), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     this.unidades.push(u);
     this.porId.set(u.id, { u });
     return u;

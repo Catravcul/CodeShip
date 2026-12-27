@@ -72,7 +72,7 @@ export const CUERPO_SABANA_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-
 export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberada", base: "mujer", altoEsculpido: 3.94, brillo: BRASA };
 /** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
 export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
-export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
+export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.81, alas: { abre: 0.22, mano: 0.16 } };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */

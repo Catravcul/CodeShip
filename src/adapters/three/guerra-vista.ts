@@ -37,7 +37,7 @@ const VUELO_S = 0.32;
 const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
 
-interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; t: number }
+interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
 interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
 
 const _m = new THREE.Matrix4();
@@ -205,7 +205,7 @@ export class GuerraVista {
       const [x, z] = s.tipo === "hechizo" ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
       if (!this.veo(x, z) && !(s.tipo === "hechizo" && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
-        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
+        if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), t: 0 });
       } else if (s.tipo === "absorbido") {
         const b = this.p.bandos[s.bando]!;
         const geo = this.geo.get(`${b.santuario}|${s.edificio}`);
@@ -344,7 +344,7 @@ export class GuerraVista {
   private alguien(u: UnidadGuerra, elegida: boolean): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
-    const r = [0, 1.1, 1.7, 3.4, 6, 3.6][u.nivel]!;
+    const r = [0, 1.1, 1.7, 3.4, 6, 3.6, 3.6][u.nivel]!;
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
     const lanza = u.proximo - this.p.tiempo > 0.75;
@@ -363,7 +363,7 @@ export class GuerraVista {
       const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
-      alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11][u.nivel]!;
+      alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
     }
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
@@ -376,7 +376,8 @@ export class GuerraVista {
       if (!h.cuerpo) this.bolas.pon(h.de[0] + (h.a[0] - h.de[0]) * k, 2 + Math.sin(k * Math.PI) * 3, h.de[1] + (h.a[1] - h.de[1]) * k, 0, h.r * (0.8 + 0.4 * k), undefined, undefined, h.color);
       if (h.cuerpo || k > 0.7) {
         const e = h.cuerpo ? k : (k - 0.7) / 0.3;
-        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.r * (1 + e * 2.2), 1, undefined, h.color);
+        // An area blow opens out to all it reaches.
+        this.ondas.pon(h.a[0], 0.5 + e, h.a[1], 0, h.area ? h.area * (0.25 + 0.75 * e) : h.r * (1 + e * 2.2), 1, undefined, h.color);
       }
     }
     this.destellos = this.destellos.filter((h) => h.t < VUELO_S);
@@ -419,7 +420,7 @@ export class GuerraVista {
     let mejor: UnidadGuerra | undefined;
     let dm = 9;
     for (const u of this.p.unidades) {
-      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3][u.nivel]! : 99;
+      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3, 3][u.nivel]! : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
     return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);

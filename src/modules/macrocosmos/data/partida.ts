@@ -24,7 +24,7 @@ export const PARTIDA = {
   /** Recruits waiting in one building's queue at most. */
   cola: 5,
   /** Time each level takes to join (s). */
-  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 40 } as Readonly<Record<Nivel, number>>,
+  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 40 } as Readonly<Partial<Record<Nivel, number>>>,
   /** The main building's next tier: what it costs and how long it takes (its price per tier was not in the canon). */
   grados: { 2: { coste: { energia: 300, biomasa: 120, materiaTecnica: 160 }, s: 25 }, 3: { coste: { energia: 600, biomasa: 240, materiaTecnica: 360 }, s: 40 } } as Readonly<Record<2 | 3, { readonly coste: Precio; readonly s: number }>>,
   /** Between one spell and the next (s), and the share of a spell a building feels. */

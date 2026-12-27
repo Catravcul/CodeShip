@@ -76,7 +76,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   aprendido la transformación (×1); 3 insignias (×1 000); 4 guardianes, el dragón y la catástrofe natural (×10^6);
   5 jefes finales (×1 sexdecillón). **Sin nivel**: la Magnate y quizá algún otro, poder infinito. «Sexdecillón» se toma
   en la escala larga del español: 10^96 (en la corta, la inglesa, sería 10^51). Sustituye a «la fauna en forma humana»
-  como nivel 1. Aplicado en `src/modules/macrocosmos/` (`poder`, `SIN_NIVEL`) y en
+  como nivel 1. Aplicado en `src/modules/macrocosmos/` (`poder10`, `SIN_NIVEL`) y en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.
 - **La ley de los santuarios.** Cada santuario tiene: un **dragón** (guardián), una **catástrofe natural** que cubre los
   límites del mapa (también guardián), sus **insignias** y su **jefe final**. El del santuario de hielo es **el
@@ -130,3 +130,28 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 
 - Los dos jefes finales de cada santuario se llaman **Wendigo** (él, el Wendigo; ella, la Wendigo). Para distinguirlos,
   los de fuera del Polo llevan el nombre de su santuario: el Wendigo y la Wendigo **de la Sabana** (lectura nuestra).
+
+## 2026-12-27 10:01 — el nivel 6 y el daño según el nivel
+
+> «el heroe […] puede subir 6 niveles […] y en nivel 6 sería mas poderoso que los wendigo pues son nivel5 no? me parece
+> que te dí una medida de la diferencia de poder no? aunque veo que en el juego no se la tomó literal pero conviene
+> conservarla porque es la real, me parece que un ser de nivel5 era un octallon? entonces nivel6 sería eso elevado a la
+> 8va potencia […] pero en nivel1 el heroe tendría el mismo poder que los demas individuos de nivel1».
+
+- **La medida que dio fue «sexdecillón»** (D-C5, arriba), no «octallón»: el nivel 5 es ×10^96 en la escala larga del
+  español. **El nivel 6 es eso elevado a la octava: ×10^768.** No cabe en un número de JavaScript (tope 1,8 × 10^308),
+  así que en el código se guarda el exponente (`poder10` de `NIVELES`). Es canon; los números de la partida son otros,
+  de equilibrio.
+- **Al nivel 6 solo llega el héroe**: nadie se recluta ahí. En el nivel 1 tiene el poder de cualquier iniciado.
+
+> «los gigantes y dragones deberían tener ataque por área de impacto antes que ataque directo y los wendigo causan daño a
+> todo lo que tengan cerca en un radio y el heroe en nivel5 también haría daño a todos los enemigos que le rodeen, asi
+> que sería mas bien algo ligado al nivel, los de nivel4 hacen daño de área y los de nivel5 pueden hacer daño de área con
+> sus proyectiles o golpes pero también hacen daño pasivo de radio a sus alrededores y en nivel6 el radio sería igual a
+> la 3ra parte del mapa y causaria daño a lo que tengan mas cerca, sería daño por proximidad».
+
+- **El daño va con el nivel**, no con la criatura: hasta el 3, golpe directo; desde el 4, el golpe cae en un área; el 5
+  gasta además, sin golpear, a los rivales que le rodean; el 6 lo hace hasta un tercio del mapa.
+- *Lectura nuestra:* «la tercera parte del mapa» es un tercio del ancho del campo (su diámetro); «por proximidad» es
+  que gasta más cuanto más cerca y nada en el borde; el daño pasivo gasta a la gente, no a los edificios. Aplicado en
+  `COMBATE.porNivel` (`data/ejercito.ts`) y en [../design/macrocosmos.md](../design/macrocosmos.md) §4.1.

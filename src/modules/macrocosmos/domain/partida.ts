@@ -1,7 +1,7 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
-import { FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
+import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra, traeClave, type TraeClave } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
@@ -276,8 +276,8 @@ export class Partida {
   }
 
   /** The energy one of the side has when whole. */
-  lleno(u: { readonly bando: number; readonly nivel: Nivel }): number {
-    return nivel(u.nivel).energia * this.factor(this.bandos[u.bando]!, "energia");
+  lleno(u: { readonly bando: number; readonly nivel: Nivel } & Cambiante): number {
+    return nivel(u.nivel).energia * (u.forma ? DEFENSA_CATASTROFE.energia : 1) * this.factor(this.bandos[u.bando]!, "energia");
   }
 
   /** Where that person is, while they are on the field. */
@@ -1045,7 +1045,7 @@ export class Partida {
   private golpe(u: UnidadGuerra, fuerza: number, x: number, z: number): Golpe {
     const estratega = this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length > 0;
     const f = u.forma && FORMA[u.forma];
-    return { x, z, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza : 1) * (estratega ? OFICIOS.estratega.fuerza : 1) * furiaDe(u, this.tiempo) };
+    return { x, z, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * (estratega ? OFICIOS.estratega.fuerza : 1) * furiaDe(u, this.tiempo) };
   }
 
   /**
@@ -1450,7 +1450,8 @@ export class Partida {
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number, heroe?: Heroe): UnidadGuerra {
     const en = this.puerta(b, heroe ? "principal" : casaDe(n, profesion), i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion, jefe), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion, jefe), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    u.energia = this.lleno(u);
     this.unidades.push(u);
     this.porId.set(u.id, { u });
     return u;

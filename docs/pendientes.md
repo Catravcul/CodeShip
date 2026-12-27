@@ -59,7 +59,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | morsa, oso polar, ballena jorobada, beluga, reno, zorro ártico | el Wendigo y la Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura, delfín, tiburón de Groenlandia, nautilo, pulpo, celacanto | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón, coral bambú, coral negro, anfípodo de la fosa, gamba de las fuentes, tiburón duende | — | sin lista de especies |
-| 3 · reino | el dragón | viento de la membrana | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | — | sin lista de especies |
+| 3 · reino | el dragón | tormenta eléctrica | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | — | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía, tortuga gigante, iguana terrestre, iguana marina, gavilán, pinzón | — | sin lista de especies |
 
 - [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
@@ -333,8 +333,8 @@ bajo el agua y cuando el lechón caiga le ayude a nadar y salir a la superficie 
   corriente de sedimento visible alrededor de ella y la gran ola ondulando; ningún animal entra (guarda en
   `data/limites-fondo.test.ts` «O7»).
 - [x] **O7b** · La protección natural o artificial de cada uno de los demás santuarios (1, 3, 4, 5, 6 y 8): un límite
-  escalonado común (`modules/protecciones`); el piteraq (hielo del 1), remolinos de polvo y haboob (sabana), el viento de
-  la membrana (reino del 3) y las trombas marinas (isla); la nave del 2 no lo necesita; el 4, 5, 6 y 8, propuesta con su
+  escalonado común (`modules/protecciones`); el piteraq (hielo del 1), remolinos de polvo y haboob (sabana), la tormenta
+  eléctrica de la membrana (reino del 3) y las trombas marinas (isla); la nave del 2 no lo necesita; el 4, 5, 6 y 8, propuesta con su
   porqué en `PROTECCIONES_SANTUARIOS`; guarda `protecciones/data/protecciones.test.ts`. Falta: hacerlas al construir el
   4, 5 y 8 (y la del 6 en órbita) y que los emblemas jueguen con ellas (O9).
 - [x] **O11** · Revisión en el navegador (iPhone 13, Chrome + SwiftShader; capturas `docs/screenshots/o-revision-*.jpg`).

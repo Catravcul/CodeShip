@@ -38,6 +38,8 @@ export interface TormentaVista {
   readonly caida: number;
   readonly rapidez: number;
   readonly largo: number;
+  /** With lightning inside: a bolt and its glow now and then, more the nearer the edge. */
+  readonly rayos?: boolean;
 }
 
 export interface Proteccion {
@@ -226,12 +228,13 @@ export const LIMITE_REINO: LimiteNatural = {
 const REINO: Proteccion = {
   id: "reino",
   santuario: 3,
-  nombre: "El viento de la membrana",
+  nombre: "La tormenta eléctrica de la membrana",
   estado: "hecha",
   tipo: "artificial",
-  que: "en el borde de la membrana del reino, el viento de la estratosfera entra en remolinos de cristales de hielo que la sacuden (turbulencia) y, más allá, la corriente la devuelve",
-  porque: "el aire a 1 atm del reino es la membrana mágica de Cold Sanctuary (ficción): su borde es artificial; imita los vientos de la estratosfera tropical y la turbulencia en aire claro",
+  que: "en el borde de la membrana del reino, la nube de una tormenta eléctrica que gira: primero sacude el aire en remolinos de cristales de hielo, luego se cierra, con sus chorros de luz azul subiendo, y la corriente la devuelve",
+  porque: "el aire a 1 atm del reino es la membrana mágica de Cold Sanctuary (ficción): su borde es artificial; imita la tormenta eléctrica vista desde arriba (sus chorros azules llegan a la altura del reino), los vientos de la estratosfera tropical y la turbulencia en aire claro; es la misma catástrofe que lo guarda (Berón 2026-12-27: «en el mundo abierto limitan el mapa»)",
   fenomenos: [
+    fact("los chorros azules (blue jets): descargas que suben de lo alto de una nube de tormenta hasta unos 50 km; el reino está a 40", "real", W("Upper-atmospheric_lightning")),
     fact("los vientos zonales de la estratosfera tropical: la oscilación cuasi bienal, de hasta ~30 m/s (el este más fuerte medido a 30 hPa, 29,6 m/s)", "real", `${W("Quasi-biennial_oscillation")}; Baldwin et al. 2001, «The quasi-biennial oscillation», Reviews of Geophysics 39: 179–229`),
     fact("la turbulencia en aire claro y las ondas de Kelvin-Helmholtz, donde dos capas de aire se cizallan", "real", `${W("Clear-air_turbulence")}; ${W("Kelvin–Helmholtz_instability")}`),
     fact("el borde es artificial: la membrana del reino (su aire a 1 atm, ficción) que mueve el aire de fuera en escalada", "ficcion", "Cold Sanctuary (la membrana mágica); Berón 2026-12-16 (O7): las protecciones, naturales o artificiales"),
@@ -240,13 +243,13 @@ const REINO: Proteccion = {
   limite: LIMITE_REINO,
   textos: {
     lado: {
-      1: "Viento de la membrana: el aire empieza a sacudirte (la protección del santuario; los animales no pasan de aquí).",
-      2: "Ráfagas de cristales de hielo: te empujan de vuelta, más cuanto más te acercas.",
-      3: "Borde de la membrana: más allá no se pasa.",
+      1: "Tormenta eléctrica: el aire empieza a sacudirte (la protección del santuario; los animales no pasan de aquí).",
+      2: "La nube se cierra, con rayos dentro: sus ráfagas te empujan de vuelta, más cuanto más te acercas.",
+      3: "Tormenta cerrada: más allá no se pasa.",
     },
   },
-  paleta: { polvo: [0.86, 0.92, 1], chispa: [1, 0.9, 0.98] },
-  tormenta: { tipo: "nube", vetas: [0.98, 0.98, 1], velo: [0.84, 0.89, 0.96], caida: 0.04, rapidez: 1.5, largo: 0.22 },
+  paleta: { polvo: [0.6, 0.67, 0.84], chispa: [0.7, 0.85, 1] },
+  tormenta: { tipo: "nube", vetas: [0.8, 0.85, 0.96], velo: [0.38, 0.43, 0.58], caida: 0.04, rapidez: 1.5, largo: 0.22, rayos: true },
 };
 
 /**

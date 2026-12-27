@@ -18,7 +18,7 @@ import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
-import { CAMBIO, CATASTROFES, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
+import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
@@ -298,7 +298,8 @@ function catastrofe(s: CatastrofeDef): EntradaCatalogo {
       nombre: NOMBRE_FORMA[f],
       que: `${s.es[f]} ${QUE_FORMA[f]}`,
       datos: [
-        ["Fuerza de cada golpe", veces(FORMA[f].fuerza)],
+        ["Fuerza de cada golpe", `${veces(FORMA[f].fuerza * DEFENSA_CATASTROFE.fuerza)} la de su nivel`],
+        ["Energía", `${veces(DEFENSA_CATASTROFE.energia)} la de su nivel: la defensa más poderosa de su santuario`],
         ["Alcance del golpe", `${FORMA[f].radioM} m alrededor de ${FORMA[f].centro === "blanco" ? "a quien golpea" : "sí misma"}`],
         ["Paso", `${veces(FORMA[f].paso)}, sin salir de su base principal`],
       ],

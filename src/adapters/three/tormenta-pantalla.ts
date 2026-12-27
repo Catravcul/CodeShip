@@ -19,7 +19,7 @@ void main() {
 }`;
 
 const FRAG = /* glsl */ `
-precision mediump float;
+precision highp float;
 varying vec2 vUv;
 uniform float uT;
 uniform float uTapa;
@@ -30,6 +30,8 @@ uniform float uRapidez;
 uniform float uLargo;
 uniform vec3 uVetas;
 uniform vec3 uVelo;
+uniform float uRayo;
+uniform float uCual;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -78,8 +80,18 @@ void main() {
   float racha = 0.88 + 0.12 * sin(uT * 1.3 + u * 6.0);
   float velo = clamp(pow(uTapa, 0.9) * 0.98 * racha, 0.0, 0.96);
   vec3 col = mix(uVelo, uVetas, vetas / max(1e-3, vetas + velo));
+  float brillo = 0.0;
+  if (uRayo > 0.0) {
+    // A bolt climbing out of the cloud, broken every so much of the way up, and the glow round it.
+    float y = vUv.y * 9.0;
+    float x = (hash(vec2(uCual, 3.0)) - 0.5) * uAspect * 0.8 + (mix(hash(vec2(floor(y), uCual)), hash(vec2(floor(y) + 1.0, uCual)), fract(y)) - 0.5) * 0.16;
+    float d = abs(p.x - x);
+    brillo = uRayo * clamp(uTapa * 1.6, 0.0, 1.0) * (1.0 - smoothstep(0.002, 0.007, d) + 0.35 * exp(-d * 7.0));
+    brillo = clamp(brillo, 0.0, 1.0);
+    col = mix(col, vec3(0.72, 0.86, 1.0), brillo);
+  }
   float alfa = clamp(velo + vetas * 0.85 * (1.0 - velo * 0.5), 0.0, 1.0);
-  gl_FragColor = vec4(col, alfa);
+  gl_FragColor = vec4(col, max(alfa, brillo));
   #include <colorspace_fragment>
 }`;
 
@@ -89,12 +101,15 @@ void main() {
  */
 export const CAPA_TORMENTA = 7;
 
+/** How often there is a bolt, and how long it lasts (s). */
+const RAYO = { cadaS: 2.4, duraS: 0.6 } as const;
+
 export class TormentaPantalla {
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private readonly u: Record<string, THREE.IUniform>;
   private t = 0;
 
-  constructor(parent: THREE.Object3D, vista: TormentaVista, nombre: string) {
+  constructor(parent: THREE.Object3D, private readonly vista: TormentaVista, nombre: string) {
     this.u = {
       uT: { value: 0 },
       uTapa: { value: 0 },
@@ -103,6 +118,8 @@ export class TormentaPantalla {
       uAspect: { value: 1 },
       uRapidez: { value: vista.rapidez },
       uLargo: { value: vista.largo },
+      uRayo: { value: 0 },
+      uCual: { value: 0 },
       // The data's colours are as seen (sRGB); the shader works in linear and converts on output.
       uVetas: { value: new THREE.Color().setRGB(...vista.vetas, THREE.SRGBColorSpace) },
       uVelo: { value: new THREE.Color().setRGB(...vista.velo, THREE.SRGBColorSpace) },
@@ -124,6 +141,13 @@ export class TormentaPantalla {
     if (!this.mesh.visible) return;
     this.u.uT!.value = this.t;
     this.u.uTapa!.value = f.tapa;
+    if (this.vista.rayos) {
+      // One every few seconds, that flares and fades: never a flicker (more than three flashes a second can harm: WCAG 2.3.1).
+      const cual = Math.floor(this.t / RAYO.cadaS);
+      const s = this.t - cual * RAYO.cadaS;
+      this.u.uCual!.value = cual % 97;
+      this.u.uRayo!.value = s < RAYO.duraS ? Math.sin((s / RAYO.duraS) ** 0.5 * Math.PI) : 0;
+    }
     (this.u.uDir!.value as THREE.Vector2).set(f.dir.x, f.dir.y);
     this.u.uDeCara!.value = f.deCara;
     this.u.uAspect!.value = aspect;

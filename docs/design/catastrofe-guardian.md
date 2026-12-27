@@ -40,13 +40,24 @@ tritón», «una niebla que hace que los que entran en ella caminen en circulos 
 
 Berón, 2026-12-27: «a diferencia de los dragones y demás unidades los catastrofe no pueden salir de la base principal, de ese
 modo nos ahorramos de pensar como se vería el catastrofe del fondo marino fuera del agua» y «todos son atacables en su modo
-catastrofe». Leído como regla **de todos** y de sus dos formas (*lectura nuestra*).
+catastrofe». Es de todos y de sus dos formas; lo confirmó
+ese día: «si, las catastrofes no pueden salir del santuario base, en el mundo abierto limitan el mapa y en rts son la defensa
+mas poderosa de cada santuario».
 
 - Llegan hasta 66 m de su centro (`BASE_CATASTROFE`, la tierra donde construyen los suyos). Mandados más lejos, van al borde y
   esperan; no persiguen a nadie fuera, y «Tropa» no los elige.
 - El rival de la máquina no los lleva en sus oleadas: los llama cuando alguien entra en su base.
 - Cualquiera los ataca en sus dos formas, también quien no vuela. En el borde, la catástrofe responde hasta 18 m, más que quien
   lanza de lejos (14 m); el gigante solo llega a 7.
+
+## En el mundo abierto limitan el mapa; en la guerra son la mejor defensa
+
+- **Mundo abierto**: cada una es la que cierra los bordes de su escena (`limite` en `CATASTROFES`, con prueba): `sab-map`,
+  `polo`, `reino`, `fondo` y `selva`. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
+- **Guerra** (`DEFENSA_CATASTROFE`, números nuestros): ×4 la energía y ×2,5 el golpe de su nivel, en las dos formas. En su base,
+  de gigante gana sola a cualquiera de los que se reclutan, también a un jefe final liberado; contra tres a la vez, cede, y la
+  base se puede tomar. La tormenta, que quita menos a cada uno, es para cuando vienen muchos: ella sola pierde contra un jefe
+  final. Solo el héroe pleno (nivel 6) puede con ella uno contra uno. No desequilibra el ataque porque no sale. Su nivel sigue siendo el 4: más poder tiene el jefe final, que sí ataca.
 
 ## La niebla de la Amazonía
 
@@ -58,7 +69,7 @@ Quien se queda quieto no se cansa. Funciona ya en las reglas; se jugará cuando 
 
 | | Gigante | Catástrofe |
 |---|---|---|
-| Fuerza de cada golpe, en veces la de su nivel | ×1,6 | ×0,45 a cada uno |
+| Fuerza de cada golpe, antes del ×2,5 de su defensa | ×1,6 | ×0,45 a cada uno |
 | Área | 7 m alrededor de a quien golpea (los de al lado, el 60 %: `COMBATE.salpica`) | 20 m alrededor de sí misma, a todos por igual |
 | Paso, dentro de su base | ×0,9 | ×1,2 |
 
@@ -89,5 +100,6 @@ entrada en `CATASTROFES`, su gigante en el programa de Blender, su tormenta (`AS
 
 - Verlo también en los santuarios a pie: hoy la catástrofe de los límites sigue siendo solo tiempo, sin nadie dentro.
 - Las guerras del fondo del mar y de la Amazonía: sus guardianes ya están (se ven en `?guardianes`), faltan sus santuarios.
-- La nave y la isla de los molinos no tienen aún el suyo.
+- La isla de los molinos ya tiene su límite (las trombas marinas), sin guardián todavía. La nave, dentro de la montaña, no
+  tiene borde abierto que limitar.
 - Que nazca del lago del colosal por etapas, cuando esté su modelo.

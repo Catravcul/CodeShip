@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BASE_CATASTROFE, CAMBIO, FORMA } from "../data/catastrofe";
+import { BASE_CATASTROFE, CAMBIO, DEFENSA_CATASTROFE, FORMA } from "../data/catastrofe";
+import { nivel as nivelDe } from "../data/ejercito";
+import { PARTIDA } from "../data/partida";
 import { CATASTROFE } from "../data/santuarios-guerra";
 import { Partida, vuela, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
@@ -136,6 +138,30 @@ describe("la catástrofe natural en la partida", () => {
       p.avanza(2);
       expect(c.energia, forma).toBeLessThan(p.lleno(c));
     }
+  });
+  it("es la defensa más poderosa: en su base vence sola a cada uno de los que vienen, también a un jefe final liberado, y cede ante varios", () => {
+    /** Whether side 0's defender is the last one standing against so many of those. */
+    const aguanta = (defiende: "catastrofe" | "dragon", nivel: 4 | 5, cuantos: number): boolean => {
+      const p = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: "sabana", ia: false })), conJefes: true });
+      const b = p.bandos[0]!;
+      for (const u of p.unidades) u.descansa = 9999;
+      for (const e of p.edificios) e.proximo = 1e9;
+      const nace = (bando: number, n: 4 | 5, jefe: number, i: number) => (p as unknown as { nace(b: unknown, n: number, o: string, i: number, jefe: number): UnidadGuerra }).nace(p.bandos[bando]!, n, "guerrero", i, jefe);
+      const { x, z } = p.terreno.pisable(b.x, b.z - 62);
+      const suya = nace(0, 4, defiende === "catastrofe" ? CATASTROFE : 0, 0);
+      Object.assign(suya, { x, z });
+      const vienen = Array.from({ length: cuantos }, (_, i) => Object.assign(nace(1, nivel, i % 2, i), { x: x + 6 * i, z: z - 12 }));
+      for (let t = 0; t < 90 && suya.descansa === 0 && vienen.some((u) => u.descansa === 0); t++) p.avanza(1);
+      return suya.descansa === 0 && vienen.every((u) => u.descansa > 0);
+    };
+    expect(aguanta("catastrofe", 4, 1)).toBe(true);
+    expect(aguanta("catastrofe", 5, 1)).toBe(true);
+    expect(aguanta("dragon", 5, 1)).toBe(false);
+    expect(aguanta("catastrofe", 5, 3)).toBe(false);
+    // More than any building that defends itself.
+    const { p, c } = conTormenta();
+    expect(p.lleno(c)).toBe(nivelDe(4).energia * DEFENSA_CATASTROFE.energia);
+    for (const d of Object.values(PARTIDA.defensas)) expect((nivelDe(4).energia / 10) * FORMA.gigante.fuerza * DEFENSA_CATASTROFE.fuerza).toBeGreaterThan(d.fuerza);
   });
   it("la niebla de la Amazonía hace andar en círculos y agota a quien intenta salir; a los suyos y a quien está quieto, no", () => {
     const sale = (santuario: string) => {

@@ -1,4 +1,5 @@
 import { COMANDANTE, HABITATS, MAPA, type Nucleo } from "../data/mapa";
+import { RADIO } from "../data/partida";
 
 /**
  * THE FIELD OF A WAR (docs/design/macrocosmos.md §7.1): a grid that says where one can walk. Mountains and woods close the
@@ -88,6 +89,7 @@ function camino(a: Punto, b: Punto, onda: number): Punto[] {
 export type Campo = Int32Array;
 const VECINOS = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]] as const;
 const CAMPOS_GUARDADOS = 48;
+const CAMPOS_FAUNA = 10;
 
 export class Terreno {
   readonly radio: number;
@@ -376,20 +378,27 @@ export class Terreno {
 
   /**
    * The ways of the animals to a place: they walk the woods too (no wall of ours holds them: Berón 2026-12-27, «se deben
-   * mover libremente por el mapa»), but keep off the mountains, the water, the bases and the plots of the key places.
+   * mover libremente por el mapa»), but keep off the mountains, the water, the bases and each plot of the key places
+   * (between two plots they pass: a road may have no other way on). A few kept, like the troops'.
    */
   campoFauna(x: number, z: number): Campo {
     const fin = this.celda(x, z);
     let c = this.camposFauna.get(fin);
-    if (!c) {
-      const abierto = this.celdas.map((v, k) => {
-        if (v !== LIBRE && v !== BOSQUE) return 0;
-        const [px, pz] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
-        return +(this.bases.every((b) => Math.hypot(px - b.x, pz - b.z) > MAPA.claroBaseM) && this.puntos.every((p) => Math.hypot(px - p.x, pz - p.z) > COMANDANTE.solaresM + 12));
-      });
-      abierto[fin] = 1;
-      this.camposFauna.set(fin, (c = this.dial(fin, abierto)));
+    if (c) {
+      this.camposFauna.delete(fin);
+      this.camposFauna.set(fin, c);
+      return c;
     }
+    const solares = this.puntos.flatMap(solaresPunto);
+    const obra = Math.max(...Object.entries(RADIO).filter(([k]) => k !== "principal").map(([, r]) => r));
+    const abierto = this.celdas.map((v, k) => {
+      if (v !== LIBRE && v !== BOSQUE) return 0;
+      const [px, pz] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
+      return +(this.bases.every((b) => Math.hypot(px - b.x, pz - b.z) > MAPA.claroBaseM) && solares.every((p) => Math.hypot(px - p.x, pz - p.z) > obra));
+    });
+    abierto[fin] = 1;
+    this.camposFauna.set(fin, (c = this.dial(fin, abierto)));
+    if (this.camposFauna.size > CAMPOS_FAUNA) this.camposFauna.delete(this.camposFauna.keys().next().value!);
     return c;
   }
 

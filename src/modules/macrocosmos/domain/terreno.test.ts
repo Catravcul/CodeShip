@@ -147,9 +147,25 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
       }
     }
   });
-  it("las manadas que van a otro hábitat llegan, se quedan un rato y vuelven al suyo, por donde un animal puede andar", () => {
-    const t = terrenos.get(2)!;
-    const fauna = new FaunaCampo(t, ["sabana", "polo-dragon"]);
+  it("en todo mapa hay camino de animal entre el hábitat de cada manada viajera y el que visita, sin pisar bases ni solares", () => {
+    cada((t, n) => {
+      const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
+      const viajeras = new FaunaCampo(t, santuarios).manadas.filter((m) => m.visita);
+      expect(viajeras.length, `${n}`).toBeGreaterThanOrEqual(n * 2);
+      for (const m of viajeras) {
+        const v = m.visita!;
+        const alli = t.pisable(v.x + v.nucleoM + 8, v.z);
+        expect(t.habitatEn(alli.x, alli.z), `${n}`).toBe(v);
+        const c = t.campoFauna(alli.x, alli.z);
+        expect(c[t.celda(m.hogar.x, m.hogar.z)], `${n}: ${m.especie}`).toBeGreaterThan(0);
+        for (const b of t.bases) expect(c[t.celda(b.x, b.z + 30)], `${n}`).toBe(-1);
+        for (const s of t.puntos.flatMap(solaresPunto)) expect(c[t.celda(s.x, s.z)], `${n}`).toBe(-1);
+      }
+    });
+  }, 20000);
+  it.each([2, 7])("con %i bandos, las manadas que van a otro hábitat llegan, se quedan un rato y vuelven al suyo, por donde un animal puede andar", (n) => {
+    const t = terrenos.get(n)!;
+    const fauna = new FaunaCampo(t, Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario));
     const viajeras = fauna.manadas.filter((m) => m.visita);
     expect(viajeras.length).toBeGreaterThan(3);
     const fue = new Set<object>();
@@ -158,7 +174,7 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
       fauna.avanza(0.1);
       for (const m of viajeras) {
         if (m.viaje === "alli" && t.habitatEn(m.x, m.z) === m.visita) fue.add(m);
-        if (fue.has(m) && m.viaje === "casa" && d(m, m.hogar) < 8) volvio.add(m);
+        if (fue.has(m) && m.viaje === "casa" && t.habitatEn(m.x, m.z) === m.casa) volvio.add(m);
       }
       if (i % 20 === 0) for (const a of fauna.animales) {
         const tipo = t.tipo(a.x, a.z);
@@ -169,5 +185,5 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
     expect(volvio.size).toBe(viajeras.length);
     // Nobody is left behind on the way.
     for (const a of fauna.animales) if (a.manada.viaje === "casa") expect(d(a, a.manada), a.especie).toBeLessThan(45);
-  });
+  }, 60000);
 });

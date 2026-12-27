@@ -70,7 +70,7 @@ export const TENTACULOS: readonly Tentaculo[] = [
   ...VIENTRES_MENORES.map((v): Tentaculo => ({ x: v.x, z: v.z, r: 0.72, arriba: altoCampana(27) - 2.5, abajo: v.y + v.r, a: "menor" })),
   ...Array.from({ length: 8 }, (_, i): Tentaculo => {
     const a = (i / 8) * TAU + TAU / 16;
-    return { x: Math.sin(a) * 46, z: Math.cos(a) * 46, r: 0.75, arriba: altoCampana(46) - 4.5, abajo: FONDO + 1, a: "fondo" };
+    return { x: Math.sin(a) * 46, z: Math.cos(a) * 46, r: 0.75, arriba: altoCampana(46) - 7, abajo: FONDO + 1, a: "fondo" };
   }),
 ];
 export interface Fresa {
@@ -85,8 +85,8 @@ export interface Fresa {
 }
 /** What the sway of a thread needs, so that it brushes no strawberry (m). */
 const HUELGO = 0.9;
-/** How far its middle hangs from its tentacle's, in its half-widths. */
-export const CUELGA = 1.22;
+/** How far its middle hangs from its tentacle's, in its half-widths: clear of the tentacle, thick beside it. */
+export const CUELGA = 1.72;
 /** The strawberries, along the tentacles and not at their tips (Berón), staggered from one tentacle to the next. */
 export const FRESAS: readonly Fresa[] = TENTACULOS.flatMap((t, i) => {
   if (t.a === "mayor") return [];
@@ -94,7 +94,8 @@ export const FRESAS: readonly Fresa[] = TENTACULOS.flatMap((t, i) => {
   return Array.from({ length: n }, (_, k): Fresa => {
     const fuera = Math.atan2(t.x, t.z);
     const yaw = fuera + (k % 2 ? 1 : -1) * (0.5 + 0.5 * azar(i * 7 + k));
-    const r = (t.a === "fondo" ? 4.3 : 3.7) + 1.1 * azar(i * 13 + k * 3);
+    // (small, «la tercera parte»: Berón 2026-12-27)
+    const r = ((t.a === "fondo" ? 4.3 : 3.7) + 1.1 * azar(i * 13 + k * 3)) / 3;
     const y = 14 + ((k + 0.25 + 0.5 * ((i * 0.618) % 1)) / n) * 74;
     return { x: t.x + Math.sin(yaw) * r * CUELGA, y, z: t.z + Math.cos(yaw) * r * CUELGA, r, yaw };
   });
@@ -110,7 +111,7 @@ export const HILOS: readonly Tentaculo[] = Array.from({ length: 26 }, (_, i) => 
     [x, z] = [Math.sin(a) * q, Math.cos(a) * q];
     if (FRESAS.every((f) => Math.hypot(f.x - x, f.z - z) > f.r + r + HUELGO)) break;
   }
-  return { x, z, r, arriba: altoCampana(q) - 3, abajo: -4 - 22 * azar(i + 80), a: "suelto" };
+  return { x, z, r, arriba: altoCampana(q) - 5.5, abajo: -4 - 22 * azar(i + 80), a: "suelto" };
 });
 
 export interface Flor {
@@ -122,10 +123,13 @@ export interface Flor {
   readonly inclina: number;
   readonly yaw: number;
 }
-/** The crown: a great one on the top and three about it on the bell's shoulders (one at the back, as in the plate). */
+/** One on the top and five about it on the bell's shoulders, apart from each other, to cover it (Berón 2026-12-27). */
 export const FLORES: readonly Flor[] = [
-  { x: 0, y: CAMPANA.cima + 1.5, z: 0, r: 27, inclina: 0, yaw: 0 },
-  ...[TAU / 4 + 0.12, -TAU / 4 - 0.12, Math.PI].map((yaw): Flor => ({ x: Math.sin(yaw) * 44, y: altoCampana(44) + 4.5, z: Math.cos(yaw) * 44, r: 22, inclina: 0.36, yaw })),
+  { x: 0, y: CAMPANA.cima + 1.5, z: 0, r: 20, inclina: 0, yaw: 0 },
+  ...Array.from({ length: 5 }, (_, i): Flor => {
+    const yaw = (i / 5) * TAU;
+    return { x: Math.sin(yaw) * 46, y: altoCampana(46) + 4, z: Math.cos(yaw) * 46, r: 18.5, inclina: 0.5, yaw };
+  }),
 ];
 
 // ── Los mini ─────────────────────────────────────────────────────────────────────────────────────────────────────────

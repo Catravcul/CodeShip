@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { CAMPANA, CASQUETE, CUELGA, REACTOR, type Tentaculo } from "@modules/polo/domain/comandante-solar";
+import { CAMPANA, CASQUETE, CUELGA, type Tentaculo } from "@modules/polo/domain/comandante-solar";
 
 /**
  * LAS FORMAS DEL COMANDANTE SOLAR DEL POLO, colosal y mini, hechas por código desde sus láminas
- * (docs/design/comandante-solar.md): la campana, la flor, la fresa, el reactor, los tentáculos y el krill. Solo la
+ * (docs/design/comandante-solar.md): la campana, la flor, la fresa, los tentáculos y el krill. Solo la
  * geometría, con lo que cada punto es en `aParte` y su sitio en `uv`; la luz la ponen comandante-solar.ts y
  * krill-solar.ts, y para la guerra se pintan en los vértices (solar-guerra.ts).
  */
@@ -181,39 +181,6 @@ export function fresa(fina = true): THREE.BufferGeometry {
   const tallo = new THREE.CatmullRomCurve3([V(0, 1.02, 0), V(0, 1.5, 0), V(0, 1.95, -CUELGA * 0.35), V(0, 2.35, -CUELGA * 0.85), V(0, 2.95, -CUELGA), V(0, 3.7, -CUELGA)]);
   l.push(tubo(tallo, fina ? 18 : 3, fina ? 7 : 3, (v) => (0.085 + 0.05 * suave(0.2, 0.7, v)) * (1 - 0.95 * suave(0.75, 1, v)), PARTE.tallo));
   return une(l);
-}
-
-/** The reactor: a ball of triangles, each point knowing how far it is from its triangle's sides (`aBar`), for the lattice. */
-export function reactor(detalle = 1, r: number = REACTOR.r): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(1, detalle * 6 + 5);
-  // The lattice is the coarse ball's: which of its triangles each point is in, by its nearest three corners.
-  const b = new THREE.IcosahedronGeometry(1, detalle);
-  const p = b.attributes.position as THREE.BufferAttribute;
-  const q = g.attributes.position as THREE.BufferAttribute;
-  const bar = new Float32Array(q.count * 3);
-  const [A, B, C, c, o] = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)];
-  const W = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] as const;
-  const M = new THREE.Matrix3();
-  for (let i = 0; i < q.count; i += 3) {
-    c.fromBufferAttribute(q, i).add(o.fromBufferAttribute(q, i + 1)).add(o.fromBufferAttribute(q, i + 2)).normalize();
-    let mejor = -9;
-    for (let k = 0; k < p.count; k += 3) {
-      A.fromBufferAttribute(p, k);
-      B.fromBufferAttribute(p, k + 1);
-      C.fromBufferAttribute(p, k + 2);
-      // Its weights on the three corners: all positive only in the triangle it is over.
-      M.set(A.x, B.x, C.x, A.y, B.y, C.y, A.z, B.z, C.z).invert();
-      const w = o.copy(c).applyMatrix3(M);
-      const menor = Math.min(w.x, w.y, w.z);
-      if (menor <= mejor) continue;
-      mejor = menor;
-      for (let j = 0; j < 3; j++) W[j]!.fromBufferAttribute(q, i + j).applyMatrix3(M);
-    }
-    for (let j = 0; j < 3; j++) W[j]!.toArray(bar, (i + j) * 3);
-  }
-  g.setAttribute("aBar", new THREE.BufferAttribute(bar, 3));
-  b.dispose();
-  return g.scale(r, r, r);
 }
 
 /** The tentacles, in one piece: straight down, barely waving. uv.y is the height (m); `aParte`: how thick, and its turn. */

@@ -59,11 +59,15 @@ describe("la medusa", () => {
     for (const f of FRESAS) {
       expect(f.y - f.r * 1.5).toBeGreaterThan(0);
       expect(f.y + f.r * 4).toBeLessThan(altoCampana(Math.min(CAMPANA.r, Math.hypot(f.x, f.z))));
-      expect(TENTACULOS.some((t) => Math.hypot(t.x - f.x, t.z - f.z) < f.r * 1.3)).toBe(true);
+      expect(TENTACULOS.some((t) => Math.hypot(t.x - f.x, t.z - f.z) < f.r * 1.8)).toBe(true);
+      // Small beads of light (Berón 2026-12-27: a third of what they were, 3,7 to 5,4 m of half width).
+      expect(f.r).toBeLessThan(1.9);
     }
     FRESAS.forEach((a, i) => FRESAS.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(a.r + b.r)));
   });
-  it("las flores, solo en la cima, mayores que las fresas", () => {
+  it("seis flores sobre la campana, separadas entre sí, mayores que las fresas", () => {
+    expect(FLORES).toHaveLength(6);
+    FLORES.forEach((a, i) => FLORES.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan((a.r + b.r) * 1.1)));
     for (const f of FLORES) expect(f.y).toBeGreaterThan(altoCampana(Math.hypot(f.x, f.z)));
     expect(Math.min(...FLORES.map((f) => f.r))).toBeGreaterThan(Math.max(...FRESAS.map((f) => f.r)));
   });
@@ -129,7 +133,7 @@ describe("los hilos y las fresas", () => {
   it("ningún hilo ni tentáculo atraviesa una fresa, y todos nacen de la campana", () => {
     for (const t of [...TENTACULOS, ...HILOS]) {
       for (const f of FRESAS) expect(Math.hypot(f.x - t.x, f.z - t.z)).toBeGreaterThan(f.r + t.r);
-      if (t.a !== "mayor") expect(altoCampana(Math.hypot(t.x, t.z)) - t.arriba).toBeLessThan(5);
+      if (t.a !== "mayor") expect(altoCampana(Math.hypot(t.x, t.z)) - t.arriba).toBeLessThan(8);
     }
   });
 });

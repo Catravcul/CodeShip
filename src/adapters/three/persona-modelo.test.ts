@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { forwardKinematics, JOINTS, restBody } from "@modules/body/domain/skeleton";
 import * as THREE from "three";
-import { articulacionesDe, estrechar, PERSONAS_MODELADAS, TALLE } from "./persona-modelo";
+import type { Figura } from "./figura";
+import { FIGURAS } from "./figuras";
+import { articulacionesDe, estrechar, MANIQUI, PERSONAS_MODELADAS, TALLE } from "./persona-modelo";
 
 /** The JSON chunk of a binary glTF. */
 function jsonDeGlb(ruta: string): { nodes: { name: string; mesh?: number }[]; skins: { joints: number[] }[] } {
@@ -43,16 +45,31 @@ describe("los modelos de Blender de las personas", () => {
     expect(geo.getAttribute("position").getX(0)).toBeCloseTo(0.2);
   });
 
-  it("un uniforme se abulta por detrás sobre los glúteos de quien los tiene marcados, y no por delante", () => {
-    const talle = { hombro: 0.14, tronco: 1, brazo: 1, abre: 0, cabeza: 1, gluteo: 0.03 };
+  it("un uniforme toma la figura real de quien lo lleva, altura por altura: cintura, cadera y glúteos", () => {
+    const y = [0.9, 1.0, 1.1];
+    const fila = (v: number) => [v, v, v];
+    const maniqui: Figura = { entrepierna: 0.5, y, y1: y, w: fila(0.2), f: fila(0.1), b: fila(0.1), px: fila(0.1), pw: fila(0.1), pf: fila(0.1), pb: fila(0.1) };
+    const suya: Figura = { ...maniqui, y1: [0.9, 1.05, 1.1], w: [0.2, 0.15, 0.1], b: [0.12, 0.1, 0.05] };
+    const talle = { hombro: 0.14, tronco: 0.75, brazo: 1, abre: 0, cabeza: 1 };
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute([0.08, 0.94, -0.1, 0.08, 0.94, 0.1, 0.08, 1.3, -0.1], 3));
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([0.2, 0.9, -0.1, 0.2, 1.0, 0.1, 0.2, 1.1, -0.1], 3));
     geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
     geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
-    const p = estrechar(geo, ["Hips"], talle).getAttribute("position");
-    expect(p.getZ(0)).toBeCloseTo(-0.13);
-    expect(p.getZ(1)).toBeCloseTo(0.1);
-    expect(p.getZ(2)).toBeCloseTo(-0.1, 4);
+    const p = estrechar(geo, ["Hips"], talle, { de: maniqui, a: suya }).getAttribute("position");
+    expect([p.getX(0), p.getY(0), p.getZ(0)].map((v) => +v.toFixed(4))).toEqual([0.2, 0.9, -0.12]);   // the buttocks stand out behind
+    expect([p.getX(1), p.getY(1), p.getZ(1)].map((v) => +v.toFixed(4))).toEqual([0.15, 1.05, 0.1]);   // the hip, higher; the front as it was
+    expect([p.getX(2), p.getY(2), p.getZ(2)].map((v) => +v.toFixed(4))).toEqual([0.1, 1.1, -0.05]);   // the waist, half as wide
+  });
+
+  it("cada persona con talle propio tiene su figura medida, y cada base su maniquí (tools/blender/figura.py)", () => {
+    const py: string = readFileSync("tools/blender/uniformes.py", "utf8");
+    expect(py).toContain(`MANIQUI = {"hombre": "${MANIQUI.hombre}", "mujer": "${MANIQUI.mujer}"}`);
+    for (const id of [...Object.keys(TALLE), ...Object.values(MANIQUI)]) {
+      const f = FIGURAS[id];
+      expect(f, id).toBeDefined();
+      for (const k of ["y1", "w", "f", "b", "px", "pw", "pf", "pb"] as const) expect(f![k].length, `${id} ${k}`).toBe(f!.y.length);
+      expect(Math.min(...f!.w, ...f!.f, ...f!.b, ...f!.pw), id).toBeGreaterThan(0);
+    }
   });
 
   it("los hombros del juego son los de su ficha de Blender", () => {

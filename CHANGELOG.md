@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Cualquier uniforme enseña la figura de quien lo viste**: antes solo se estrechaba por igual; ahora toma la cintura, la cadera, los glúteos y las piernas medidas en el cuerpo de cada personaje, sin reglas por persona ([catálogo](docs/design/catalogo-personajes.md)). Nevaeh, con glúteos y cadera un poco mayores.
 - **Jefes de la Sabana, correcciones de Berón**: ella con la cintura más ancha, los cinturones de los dos ajustados al cuerpo, y la liberada lleva ahora placas (hombros, corpiño, vientre, brazos y piernas) y una máscara propia de corteza con sus marcas encendidas (`docs/design/jefes-finales.md`).
 
 ## 2026-12-26

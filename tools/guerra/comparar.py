@@ -50,6 +50,7 @@ VISTAS = {
 
 if __name__ == "__main__":
     laminas, destino, *ids = sys.argv[1:]
+    destino = os.path.abspath(destino)  # ver.mjs runs from the repository's root
     ids = ids or list(VISTAS)
     aqui = os.path.dirname(os.path.abspath(__file__))
     recortes, pedidas = {}, {}

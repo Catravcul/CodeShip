@@ -12,6 +12,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 // The Sabana's six buildings are not here: theirs are made from the RTS plates (tools/blender/rts_edificios.py), not simplified.
 const TODOS = ["dragon", "dragon-hielo", "wendigo", "polo-servicios", "polo-entrenamiento", "polo-ciencias", "polo-produccion", "polo-campos"];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : TODOS;
+const ajenos = ids.filter((i) => !TODOS.includes(i));
+if (ajenos.length) {
+  console.error(`No se simplifican aquí: ${ajenos.join(", ")} (los de la Sabana salen de tools/blender/rts_edificios.py).`);
+  process.exit(1);
+}
 const DESTINO = new URL("../../public/modelos/guerra/", import.meta.url);
 mkdirSync(DESTINO, { recursive: true });
 const nav = await chromium.launch();

@@ -147,6 +147,8 @@ export class Wendigo {
    * planted; the scene puts `root` where it stands.
    */
   quieta = false;
+  /** On foot always: it never takes off on its round (in a war it goes where its orders say). */
+  enTierra = false;
 
   constructor(
     /** The anaconda's guardian scale (×). */
@@ -543,7 +545,7 @@ export class Wendigo {
     const anda = this.guardia.t - antes;
     const { fase, k } = faseWendigo(t);
     const alto = WENDIGO.altoM.value * this.escala;
-    const quiere = quieta || this.guardia.modo !== "ronda" ? 0 : fase === "anda" ? 0 : fase === "despega" ? k : fase === "baja" ? 1 - k : 1;
+    const quiere = quieta || this.enTierra || this.guardia.modo !== "ronda" ? 0 : fase === "anda" ? 0 : fase === "despega" ? k : fase === "baja" ? 1 - k : 1;
     this.vuelo += Math.max(-dt / 12, Math.min(dt / 12, quiere - this.vuelo));
     this.recoge += Math.max(-dt / 6, Math.min(dt / 6, (this.guardia.modo === "espera" ? 1 : 0) - this.recoge));
     const vuelo = this.vuelo;

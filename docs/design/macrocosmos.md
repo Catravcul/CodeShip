@@ -402,6 +402,22 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
   agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
 
+### 7.4 La guerra sin optimizar (Berón 2026-12-27)
+
+> «Vamos a crear el modo de guerras sin optimización, de momento ese modo muestra los modelos sin optimizar de las unidades».
+
+- Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
+  `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
+  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro y de la insignia. **4**: el
+  dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario. El guardián catástrofe es el mismo en los dos
+  modos, y también los edificios, el campo y los animales.
+- **El héroe** lleva el modelo de su persona, y crece con su nivel como en el modo ligero.
+- Cada modelo se pide cuando sale la primera unidad que lo lleva; mientras llega, o si falla, se ve el ligero.
+- La cámara baja hasta 9 m (en el modo ligero, 34).
+- Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
+  vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
+
 ## 8. Lo que queda
 
 - Los demás santuarios en la guerra (selva, nave, reino…), cada uno con sus edificios.

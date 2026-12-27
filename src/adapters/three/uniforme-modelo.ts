@@ -21,11 +21,11 @@ import { cargarPartes, estrechar, montarPartes, TALLE, type PersonaModelada } fr
 export type Base = "hombre" | "mujer";
 
 /** The uniforms that cover the hair (a hard hat, a surgeon's cap, the nuclear helmet): the person's hair hides under them. */
-const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "electricista", "nuclear"]);
+export const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "electricista", "nuclear"]);
 
 /** Everyone's build and the mannequins' (tools/blender/figura.py), fetched once; undefined if it cannot be. */
 let figuras: Promise<Figuras | undefined> | undefined;
-const cargarFiguras = (): Promise<Figuras | undefined> =>
+export const cargarFiguras = (): Promise<Figuras | undefined> =>
   (figuras ??= fetch(`${import.meta.env.BASE_URL}modelos/uniformes/figuras.json`)
     .then((r) => (r.ok ? (r.json() as Promise<Figuras>) : undefined))
     .catch(() => undefined)
@@ -81,7 +81,7 @@ function porCabeza(geo: THREE.BufferGeometry, huesos: readonly JointId[], vale: 
 const soloCabeza = (geo: THREE.BufferGeometry, huesos: readonly JointId[]) => porCabeza(geo, huesos, (w) => w > 0.6);
 
 /** The uniform's skin up to the neck: its own jaw, wider than a slim face, would show through the person's. */
-const sinCabeza = (geo: THREE.BufferGeometry, huesos: readonly JointId[]) => porCabeza(geo, huesos, (w) => w <= 0.75);
+export const sinCabeza = (geo: THREE.BufferGeometry, huesos: readonly JointId[]) => porCabeza(geo, huesos, (w) => w <= 0.75);
 
 /**
  * The uniform `id` for the person whose model is `modelo`, skinned on these joints: a group to add to the figure.

@@ -696,3 +696,27 @@ muy deprisa, que apenas dejan ver los árboles. Una sola implementación para to
 - Capturas (iPhone 13): `docs/screenshots/ventisca-medio.jpg`, `ventisca-maximo.jpg`, `arena-medio.jpg`,
   `arena-maximo.jpg`.
 
+
+## Seis insignias por santuario (Berón 2026-12-27)
+
+> «todos los santuarios deben llegar a tener 6 insignias, y todas son animales que han sido afectados por los humanos,
+> los mas afectados en la historia de la humanidad, se deben agregar a los santuarios que tenemos en el modo simulación
+> y en el rts».
+
+- **Cuáles** (`modules/insignias/data/insignias.ts`): 42 filas, seis por cada uno de los siete escenarios de la ley, con
+  lo que los humanos les hicieron y su fuente. La principal es la de siempre (el emblema de su área); la selva no tenía.
+  La elección es *propuesta nuestra*. Casos flojos: el tiburón duende (UICN: preocupación menor), la
+  gamba de las fuentes (la amenaza es a su hábitat) y las cifras de una especie cercana (anfípodo, langosta, delfín).
+- **Dónde van**: la principal conserva su sitio (`PAREJAS`, O16); las otras cinco forman su **cortejo** alrededor de la
+  cabeza del guardián, con puestos fijos en el marco de esa cabeza (`domain/cortejo.ts`, `application/cortejos.ts`). La
+  prueba recorre la ronda entera: cerca, sin tocar al guardián, a la principal, entre ellas ni al terreno. En la nave
+  ceden el paso a los brazos del kraken. En la selva van las seis con la anaconda guardiana.
+- **Tamaño** (*licencia*): la escala de los emblemas (×776) con un tope por escenario (120 a 700 m), porque a esa escala
+  una ballena mediría 11 km.
+- **Dibujo** (`adapters/three/cortejo-vista.ts`): una malla y una llamada por animal, 10 posturas en morphs, como mucho
+  8 000 triángulos. Cuesta 0,02 ms por fotograma en el ordenador de pruebas (0,7 ms en la nave, por los brazos).
+- **En el Mapa**: una fila por insignia, con lo que se le hizo; «Ir» lleva a verla.
+- **En la guerra** (Sabana y Polo): [macrocosmos.md](macrocosmos.md) §7.
+- **Etapas prenatales** (`data/gestaciones.ts`, `domain/gestacion.ts`): las 12 de la guerra, del cigoto al término, para
+  verlas en el lago del colosal con `gestacionEn(insignia.gestacion, u)`. Los largos al nacer y varios días de etapa son
+  estimados. Las otras 30, pendientes (LS15).

@@ -33,21 +33,29 @@ export interface BandoSala {
 const especie = (id: string): string => figuraDeEspecie(id)?.nombre ?? id;
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
-const CAMARA = { min: 34, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
+const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
 
-export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void): void {
+/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.4). */
+export interface OpcionesGuerra {
+  readonly completos?: boolean;
+}
+
+export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
   const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
+  // With whole models one may come down to look at them.
+  const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
   const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
   const colores = bandos.map((b) => b.color);
-  const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara));
+  const propios = new Map(bandos.flatMap((b) => (b.heroe?.receta ? [[b.heroe.id, b.heroe.receta] as const] : [])));
+  const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara), { todos: opciones.completos, propios });
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.domElement.className = "gu-lienzo";
   document.body.appendChild(renderer.domElement);
   const nitidez = new DynamicResolution(renderer);
-  const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, 4, 1400);
+  const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, opciones.completos ? 1 : 4, 1400);
   const mira = { x: mio.x * 0.93, z: mio.z * 0.93, alto: CAMARA.inicio as number };
   const tamano = () => {
     renderer.setPixelRatio(nitidez.pixelRatio);
@@ -162,7 +170,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     },
     velocidad: () => velocidad,
     cambiaVelocidad: () => void (velocidad = velocidad === 1 ? 2 : velocidad === 2 ? 3 : 1),
-    otra: () => void (cierra(), empezarGuerra(bandos, volver)),
+    otra: () => void (cierra(), empezarGuerra(bandos, volver, opciones)),
     salir: () => void (cierra(), volver()),
     mirada: () => ({ x: mira.x, z: mira.z, r: mira.alto * 0.45 }),
   };
@@ -265,7 +273,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     d.y = e.clientY;
     if (varios) {
       const a = abierto();
-      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, (mira.alto * pellizco) / a));
+      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(cerca, (mira.alto * pellizco) / a));
       pellizco = a;
     } else if (!obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
       recuadro.hidden = false;
@@ -274,7 +282,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   });
   lienzo.addEventListener("pointerup", (e) => alza(e, false));
   lienzo.addEventListener("pointercancel", (e) => alza(e, true));
-  const rueda = (e: WheelEvent): void => void (mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * (1 + e.deltaY * 0.001))));
+  const rueda = (e: WheelEvent): void => void (mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * (1 + e.deltaY * 0.001))));
   lienzo.addEventListener("wheel", rueda, { passive: true });
   // On a keyboard: the arrows or WASD move the camera, + and − zoom, Escape lets go.
   const teclas = new Set<string>();
@@ -302,7 +310,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
       else if (s.tipo === "formada") hud.aviso(`${actividad(s.actividad)!.nombre}: +${s.da} de experiencia`, "bien", s);
-      else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel}`, "bien", s);
+      else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel} y aprende: ${hechizo(partida.heroeDe(mio)?.hechizos.at(-1) ?? "")?.nombre ?? ""}`, "bien", s);
       else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
@@ -310,7 +318,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   };
   const quien = (b: BandoGuerra, n: Nivel, jefe = 0): string => {
     const s = santuarioGuerra(b.santuario)!;
-    return (n === 3 ? s.insignia.nombre : n === 4 ? guardianesDe(s)[jefe]!.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
+    return (n === 3 ? s.insignias[jefe]!.nombre : n === 4 ? guardianesDe(s)[jefe]!.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
   };
 
   /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */
@@ -341,14 +349,14 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       setTimeout(() => vivo && hud.acaba(!mio.fuera), 2600);
     }
     const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
-    mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
+    mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
     mira.x += (hud.palanca.x || eje(["ArrowRight", "KeyD"], ["ArrowLeft", "KeyA"])) * mira.alto * CAMARA.paso * dt;
     mira.z += (hud.palanca.y || eje(["ArrowDown", "KeyS"], ["ArrowUp", "KeyW"])) * mira.alto * CAMARA.paso * dt;
     const d = Math.hypot(mira.x, mira.z);
     if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
     camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
     camara.lookAt(mira.x, 0, mira.z);
-    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined, camara);
     renderer.render(vista.escena, camara);
     const antesR = nitidez.pixelRatio;
     nitidez.frame(ahora);

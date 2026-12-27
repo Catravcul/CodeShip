@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { nivel } from "../data/ejercito";
+import { hechizo } from "../data/hechizos";
+import { SANTUARIOS_GUERRA, santuarioGuerra } from "../data/santuarios-guerra";
+import { hechizosDeHeroe } from "./hechizos";
 import { HEROE, actividad } from "../data/heroes";
 import { PARTIDA } from "../data/partida";
 import { ataque } from "./ejercito";
@@ -41,6 +44,14 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(siguienteNivel(45)).toEqual({ k: 0.5, falta: 45 });
     expect(siguienteNivel(5000)).toBeUndefined();
     expect(experienciaDuelo(100, 0)).toBeGreaterThan(experienciaDuelo(100, 1) * 2);
+  });
+  it("aprende un hechizo con cada nivel desde el 2, los de su santuario", () => {
+    for (const { escenario } of SANTUARIOS_GUERRA) {
+      expect(hechizosDeHeroe(escenario, 1)).toEqual([]);
+      for (const n of [2, 3, 4, 5, 6] as const) expect(new Set(hechizosDeHeroe(escenario, n)).size, escenario).toBe(n - 1);
+      for (const id of hechizosDeHeroe(escenario, 6)) expect(hechizo(id), id).toBeDefined();
+      expect(hechizosDeHeroe(escenario, 2)).toEqual([`esfera-${santuarioGuerra(escenario)!.esfera}`]);
+    }
   });
   it("entra en un edificio a formarse: mientras, no está en el campo; al acabar sale con su experiencia, y esa ya está hecha", () => {
     const p = guerra();
@@ -101,6 +112,9 @@ describe("el héroe (Berón 2026-12-27)", () => {
     h.energia = 5;
     reta(gacelas[2]!.id);
     expect(h.nivel).toBe(2);
+    expect(h.hechizos).toEqual(["esfera-tierra"]);
+    expect(p.puedeLanzar(b, h.id, "esfera-tierra", { x: h.x + 5, z: h.z })).toEqual({ ok: true });
+    expect(p.puedeLanzar(b, h.id, "savia")).toEqual({ ok: false, motivo: "no" });
     expect(p.lleno(h)).toBe(nivel(2).energia);
     expect(p.sucesos.some((s) => s.tipo === "sube" && s.nivel === 2)).toBe(true);
   });

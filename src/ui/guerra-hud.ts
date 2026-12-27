@@ -112,6 +112,8 @@ export class GuerraHud {
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
   private oficio: Profesion = "guerrero";
+  /** Which of the six insignias the colossal's sheet offers now. */
+  private insignia = 0;
   private abierta = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
@@ -256,7 +258,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6: toca un edificio para que se forme dentro, y rétalo con los animales.</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro, y rétalo con los animales.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -313,7 +315,12 @@ export class GuerraHud {
         // Its two final bosses, a card each: one chooses whom to call.
         if (v.nivel === 5) return s.jefes!.map((j, i) => carta(5, "guerrero", j.nombre, i)).join("");
         if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, "guerrero", g.nombre, i)).join("");
-        if (v.nivel > 2) return carta(v.nivel, "guerrero", s.insignia.nombre);
+        if (v.nivel === 3) {
+          // Six: one is chosen, and its card says what was done to it.
+          const i = s.insignias[this.insignia] ? this.insignia : 0;
+          const q = s.insignias[i]!;
+          return `<div class="gu-oficios" role="group" aria-label="Qué insignia nace">${s.insignias.map((x, k) => `<button data-insignia="${k}" aria-pressed="${k === i}">${esc(x.nombre.replace(/^(El|La) /, "").replace(/^./, (l) => l.toUpperCase()))}</button>`).join("")}</div><p class="gu-texto">${esc(`${q.nombre}: ${q.explotada}.`)}</p>${carta(3, "guerrero", q.nombre, i)}`;
+        }
         const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
         return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, nombreMaestro(o))}`;
       }),
@@ -373,7 +380,7 @@ export class GuerraHud {
     const uno = us.length === 1 ? us[0]! : undefined;
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
-    const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
+    const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
     const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? nombreMaestro(uno.profesion) : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> ${uno?.heroe ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
@@ -444,6 +451,7 @@ export class GuerraHud {
     else if (d.amplia) m.ampliar(Number(d.amplia));
     else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");
     else if (d.oficio) this.oficio = d.oficio as Profesion;
+    else if (d.insignia) this.insignia = Number(d.insignia);
     else if (d.nivel) m.soloNivel(Number(d.nivel) as Nivel);
     else if (d.a === "construir") {
       m.construir(undefined);

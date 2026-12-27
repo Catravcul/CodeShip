@@ -11,7 +11,7 @@ import { DuelosFauna } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
-import { abriga, callada, embruja, furiaDe, hechizosDe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
+import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
@@ -31,7 +31,7 @@ export interface UnidadGuerra extends Cambiante, Hechizado {
   /** It may grow: the hero climbs from 1 to 6. What it strikes with, how far and how much it withstands go by it. */
   nivel: Nivel;
   readonly profesion: Profesion;
-  /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`). */
+  /** At level 5, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`); at level 3, which of its six insignias (`insignias`). */
   readonly jefe?: number;
   /** The side's hero (data/heroes.ts): the only one whose level grows. */
   readonly heroe?: Heroe;
@@ -331,6 +331,7 @@ export class Partida {
   /** Whether one of that level and trade may join now: each comes out of its own building (`casaDe`). */
   puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero", jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
+    if (n === 3 && jefe !== undefined && !santuarioGuerra(b.santuario)?.insignias[jefe]) return no("jefe");
     // One of each guardian.
     if (n === 4 && jefe !== undefined && this.cuantos(b, 4, jefe) > 0) return no("tope");
     const casa = casaDe(n, profesion);
@@ -338,23 +339,23 @@ export class Partida {
     return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
-  /** `jefe`: at levels 4 and 5, which of its two guardians or final bosses is called; none said, the one it has fewest of. */
+  /** `jefe`: at levels 3, 4 and 5, which of its insignias, guardians or final bosses is called; none said, the one it has fewest of. */
   reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] ?? 0, ...(n === 3 || n === 4 || n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b, n) } : {}) });
     return SI;
   }
 
-  /** How many of that guardian or final boss it has, those on their way too. */
+  /** How many of that insignia, guardian or final boss it has, those on their way too. */
   private cuantos(b: BandoGuerra, n: Nivel, jefe: number): number {
     return this.unidades.filter((u) => u.bando === b.id && u.nivel === n && u.jefe === jefe && !u.heroe).length + b.colas.filter((c) => c.nivel === n && c.jefe === jefe).length;
   }
 
-  private jefeQueFalta(b: BandoGuerra, n: 4 | 5): number {
+  private jefeQueFalta(b: BandoGuerra, n: 3 | 4 | 5): number {
     const s = santuarioGuerra(b.santuario);
-    const hay = ((n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
+    const hay = ((n === 3 ? s?.insignias : n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
     return hay.indexOf(Math.min(...hay));
   }
 
@@ -1009,6 +1010,7 @@ export class Partida {
     const n = nivelHeroe(h.experiencia);
     if (n <= u.nivel) return;
     u.nivel = n;
+    u.hechizos = hechizosDeHeroe(this.bandos[u.bando]!.santuario, n);
     if (u.descansa === 0) u.energia = this.lleno(u);
     this.sucesos.push({ tipo: "sube", bando: u.bando, x: u.x, z: u.z, nivel: n });
   }

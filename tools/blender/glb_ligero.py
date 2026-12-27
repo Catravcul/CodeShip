@@ -107,6 +107,12 @@ def lighten(path):
                 st = None
             a["byteOffset"] = 0
             a["bufferView"] = put(arr.astype(dt).tobytes(), tgt, st)
+    # shape keys that touch few vertices come as sparse accessors: their two lists are kept as they are
+    for a in j["accessors"]:
+        for lista in (a["sparse"]["indices"], a["sparse"]["values"]) if "sparse" in a else ():
+            bv = j["bufferViews"][lista["bufferView"]]
+            s0 = bv.get("byteOffset", 0)
+            lista["bufferView"] = put(binb[s0:s0 + bv["byteLength"]])
     for img in j.get("images", []):
         bv = j["bufferViews"][img["bufferView"]]
         s0 = bv.get("byteOffset", 0)

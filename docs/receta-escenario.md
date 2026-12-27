@@ -12,8 +12,8 @@ que se fusiona y publica solo, y Berón la revisa en vivo antes de la siguiente.
 ## La ley de los santuarios (desde el principio, Berón 2026-12-26)
 
 Cada escenario necesita: un **guardián al nivel del dragón** (o el kraken, el Ichthyotitan, el Quetzalcoatlus), la
-**catástrofe natural** de sus límites (su barrera, paso 6), sus **insignias** (animales de su hábitat explotados por los
-humanos), su **jefe final** y **un maestro por cada especie** de su fauna (animales de esa fauna con inteligencia humana y
+**catástrofe natural** de sus límites (su barrera, paso 6), sus **seis insignias** (animales de su hábitat, de los
+más dañados por los humanos: `src/modules/insignias/data/insignias.ts`, y sus puestos en `application/cortejos.ts`), su **jefe final** y **un maestro por cada especie** de su fauna (animales de esa fauna con inteligencia humana y
 poderes de hechicero, que toman forma humana). Al crear el escenario, dalo de alta en
 `src/modules/levels/data/ley-santuarios.ts` con lo que aún le falta en `faltaConocida`, y mira qué falta con
 `npx tsx tools/canon/ley-santuarios.ts`. Detalle: [canon/decisiones.md](canon/decisiones.md).

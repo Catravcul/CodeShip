@@ -1,3 +1,5 @@
+import { companerasDe, descEnMapa, nombreEnMapa } from "@modules/insignias/data/insignias";
+import { GUARDIAN_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import * as THREE from "three";
 import { Walker } from "./adapters/input/walker";
 import { moveJoystick } from "@core/realism";
@@ -341,7 +343,11 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   const nave = "la nave de agua";
   let escena: EscenaCompuerta | undefined;
   const sitios: AreaNode[] = fondo
-    ? sitiosFondo().map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, ...box(q.x, q.z, q.r), category: "Fondo" }))
+    ? [
+        ...sitiosFondo().map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, ...box(q.x, q.z, q.r), category: "Fondo" })),
+        // The guardian's escort: on the plan, by the guardian.
+        ...companerasDe("fondo").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del Ichthyotitan"), goal: i.id, fixture: i.id, ...box(GUARDIAN_HADAL.x, GUARDIAN_HADAL.z, GUARDIAN_HADAL.r), category: "Insignias" })),
+      ]
     : SALAS_PN.filter((q) => q.id !== "esclusa").map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, centre: { x: (q.x0 + q.x1) / 2, y: 1, z: (q.z0 + q.z1) / 2 }, half: { x: (q.x1 - q.x0) / 2, y: 1, z: (q.z1 - q.z0) / 2 }, category: "Salas" }));
   const aLaNave = (): void => irA("nave", fondo ? "autosustento:esclusa" : PUNTO_COMPUERTA_PLANTA);
   const mapaEscena = mapa(() => sitios, "entrenamiento", fondo ? "El fondo de la fosa" : "La planta nuclear", (id) => void escena?.ir?.(id), [

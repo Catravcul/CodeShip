@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { estadoDragon, type EstadoDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { emocionDeRonda, type AnclasCara } from "@modules/fauna/domain/expresion";
 import { ESCALA_DRAGON_SABANA } from "@modules/lengai/data/dragon-sabana";
@@ -67,7 +68,12 @@ const DIEDRO_MODELO = 0.14;
 let carga: Promise<GLTF> | undefined;
 /** The model, fetched once. */
 function cargar(): Promise<GLTF> {
-  return (carga ??= new GLTFLoader().loadAsync(MODELO_DRAGON_SABANA));
+  if (!carga) {
+    carga = new GLTFLoader().loadAsync(MODELO_DRAGON_SABANA);
+    // One that failed is asked for again the next time.
+    carga.catch(() => (carga = undefined));
+  }
+  return carga;
 }
 
 interface Hueso {
@@ -111,7 +117,8 @@ export class DragonSabana {
       typeof document === "undefined"
         ? Promise.resolve()
         : cargar().then(
-            (g) => this.montar(g.scene),
+            // A copy with bones of its own: in a war of two savannas there are two of them.
+            (g) => this.montar(clone(g.scene)),
             (err: unknown) => console.warn("dragon-sabana: no se pudo cargar el modelo", err),
           );
   }

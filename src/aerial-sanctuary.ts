@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { DayNight } from "./adapters/three/day-night";
 import { WORLD_SCALE } from "@core/scale";
@@ -168,7 +170,7 @@ import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
-import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
+import { CHIP_CRIATURAS, claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
 import { montarRecepcionVida } from "./s3-recepcion-vida";
@@ -1016,6 +1018,8 @@ function irAlNodo(n: AreaNode): void {
   goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
 }
 /** D153 (T116): the census of «Personajes» of this sanctuary (the bees born so far, in the 3). */
+/** The escort of this place's guardian, if it is drawn here. */
+const cortejoAqui = () => emblemaS2?.cortejo ?? cortejoAire;
 const censoPersonajes = (): readonly PersonajeS23[] => (NIVEL === 2 ? censoS2() : censoS3(abeja?.abejas.map((a) => a.n) ?? []));
 /** Where a trainer is now, as a row of «Personajes» (D1: an integrant like the insects, her post today; D7: teaching). */
 function filaEntrenadora(q: ReturnType<typeof crowd.positions>[number]): PersonajeAhora {
@@ -1074,7 +1078,10 @@ function personasDelMapa(): AreaPerson[] {
   // The 2's guests: sanctuary 1's trainers who are in its ship now.
   const enCenso = new Set(censoPersonajes().map((p) => p.registro));
   const visitas = NIVEL === 2 ? trainers.filter((q) => aqui(q.x, q.z) && !enCenso.has(q.id)).map((q) => ({ id: q.id, name: trainerById(q.id).name, ...filaEntrenadora(q) })) : [];
-  return [...filas, ...visitas];
+  // The guardian's escort: with it, wherever it goes now.
+  const cortejo = cortejoAqui();
+  const insignias = cortejo ? companerasDe(cortejo.escenario).map((i) => ({ id: i.id, name: nombreEnMapa(i), desc: descEnMapa(i, cortejo.escenario === "nave" ? "el kraken" : cortejo.escenario === "isla" ? "la cabeza del Quetzalcoatlus" : "la cabeza del dragón"), at: mapPoint(cortejo.en(i.id)!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "especie" as const, especies: [i.especie], nombre: i.nombre } })) : [];
+  return [...filas, ...insignias, ...visitas];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 /**
@@ -1128,7 +1135,7 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
     pitch = 0;
     siguiendo.empezar(label, donde, dondeSigo());
     refreshPad();
-    return say(`Junto a ${label}: vas con él hasta que muevas el joystick`, 5);
+    return say(`Junto ${`a ${label}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}: vas con él hasta que muevas el joystick`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }
@@ -1164,6 +1171,8 @@ function movilDe(id: string): { label: string; donde: () => P3s | undefined; lej
   const cuna = abeja?.esferaCuna;
   if (id === EMBLEMA_ANIMAL_S3 && cuna && !abeja?.dondeAbejas.length) return { label: "La esfera de la abeja (aún no ha nacido; al nacer va con el dragón)", donde: () => cuna, lejos: cuna.r + 6 };
   if (id.startsWith("abeja:") && abeja?.dondeAbejas.some((r) => `abeja:${r.n}` === id)) return { label: `Abeja n.º ${id.slice(6)}`, donde: bee(Number(id.slice(6))), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
+  const cortejo = cortejoAqui();
+  if (cortejo?.en(id)) return { label: insigniaPorId(id)!.nombre, donde: () => cortejo.en(id), lejos: Math.max(4, 1.2 * cortejo.largoDe(id)), mundo: cortejo.escenario === "nave", ...(cortejo.escenario === "nave" ? {} : { guardian: cabezaDe(dragon ?? quetzal) }) };
   if (id === PROTECTOR_S3 && dragon) return { label: "El dragón", donde: () => dragon.estado.en, lejos: dragon.ronda.envergadura / 2 + 60 };
   if (id === GUARDIAN_ISLA_S3 && quetzal) return { label: "El Quetzalcoatlus", donde: () => quetzal.estado.en, lejos: quetzal.ronda.envergadura / 2 + 60 };
   if (id === PROTECTOR_S2 && emblemaS2) return { label: "El kraken", donde: () => emblemaS2.last.krakenAt, lejos: 600, mundo: true };
@@ -1318,6 +1327,9 @@ if (quetzal) {
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
+// The guardian's other five insignias, round its head (modules/insignias/application/cortejos.ts); the ship's go with the kraken (s2-emblema.ts).
+const cortejoAire = dragon ? new CortejoVista("reino") : quetzal ? new CortejoVista("isla") : undefined;
+if (cortejoAire) outside.add(cortejoAire.root);
 // B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m). O1 (Berón 2026-12-16:
 // «en la isla y reino de nubes tampoco he visto a los emblemas viajar junto al guardián»): it flies in the
 // Quetzalcoatlus' wake, playing round it, on the same clock (fauna/application/guardias.ts `enLaEstela`, the wake the
@@ -2760,7 +2772,7 @@ const grimorio = new GrimorioJugadora(
     // In the 2's ship (no ground: its water fills the sphere) the eco comes from its shapes alone, as before (T129).
     ecoSuelo: (x, z, y) => (NIVEL === 2 && inHall(body.x, body.z) ? undefined : alturaEco(marEco, x, z, y)),
     ecoCuerpos: () => cuerposInstanciados(biome.view.root, faunaAbisal?.root),
-    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o, "animal", cuerpoG) : undefined)),
+    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(cortejoAire?.cuerpos ?? []), ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o, "animal", cuerpoG) : undefined)),
     rumbo: () => {
       const t = tasks[missionStep()];
       const m = t && machineOfTask(t);
@@ -3586,6 +3598,7 @@ function frame(now: number): void {
   dragon?.update(clock);
   quetzal?.update(clock);
   paloma?.animar(clock);
+  cortejoAire?.update(clock);
   // O1: the young one behind the grown one, in a row (K2), both in the guardian's wake.
   nidoPaloma?.update(clock, PAREJAS[EMBLEMA_ISLA_S3]!.adulto + MARGEN_APRENDIZ);
   dragonDrones?.update(clock, dt);

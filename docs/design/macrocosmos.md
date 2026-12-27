@@ -128,6 +128,7 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **El Wendigo de la Sabana** | 🪨 Esfera de tierra · 🌿 **Cadenas de espinas** · 🌳 Temblor de raíces · 🛡️ Corteza viva |
 | **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
+| **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 
 | Hechizo | Dónde | Qué hace | Listo cada |
 |---|---|---|---|
@@ -145,10 +146,11 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
 | Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
 | Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
+| Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
 de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
-demás, de 40 a 60 de energía del bando.
+demás, de 40 a 80 de energía del bando.
 
 - **Reglas** (`domain/partida.ts`): `puedeLanzar` y `lanzar(bando, unidad, hechizo, sitio?)`; cada unidad lleva su lista
   (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
@@ -296,8 +298,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Qué | Dónde |
 |---|---|
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
+| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; sin elegir (el rival), la que menos hay. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
-| Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
+| Lo que lleva cada santuario: modelos, maestros, sus seis insignias, guardianes y jefes finales | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Los edificios de la Sabana (SAB-001…006), el Comandante del Agua (`bio-001`) y su mini (`bio-001-mini`), hechos desde las láminas RTS de Berón (2 000 a 25 000 triángulos, 21 a 313 KB) | `tools/blender/rts_edificios.py` → `public/modelos/guerra/`; lo que traen los paquetes (unidades, investigaciones) y en qué no casan con estas reglas: [guerra-paquetes-rts.md](guerra-paquetes-rts.md) |
 | Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y los cuatro Wendigos reales (los de la Sabana y la del Polo, envueltos en una sola piel, `envolver`: sus cuerpos son miles de placas sueltas; en la del Polo cada cubo toma su color inclinado hacia lo claro, `claro`, para que el hueso pálido no se ahogue en el hierro oscuro, y va sin sus hilos de brillo) | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
@@ -415,7 +418,25 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel.
 - **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
-- Quedan sus hechizos por nivel.
+- **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
+  Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
+  agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
+
+### 7.4 La guerra sin optimizar (Berón 2026-12-27)
+
+> «Vamos a crear el modo de guerras sin optimización, de momento ese modo muestra los modelos sin optimizar de las unidades».
+
+- Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
+  `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
+  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro y de la insignia. **4**: el
+  dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario. El guardián catástrofe es el mismo en los dos
+  modos, y también los edificios, el campo y los animales.
+- **El héroe** lleva el modelo de su persona, y crece con su nivel como en el modo ligero.
+- Cada modelo se pide cuando sale la primera unidad que lo lleva; mientras llega, o si falla, se ve el ligero.
+- La cámara baja hasta 9 m (en el modo ligero, 34).
+- Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
+  vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
 
 ## 8. Lo que queda
 

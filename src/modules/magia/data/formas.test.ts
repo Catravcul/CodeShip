@@ -24,9 +24,9 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     }
   });
 
-  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos), las hembras de una especie que ya está y las del Karakórum retiradas de la isla (T81) y las del polo guardadas (K8)", () => {
+  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos), las hembras de una especie que ya está y las del Karakórum retiradas de la isla (T81) , las del polo guardadas (K8) y la mariposa de la seda, que solo es insignia", () => {
     const fuera = MORFOLOGIAS.filter((m) => SIN_FORMA(m));
-    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id.endsWith("-hembra") || RETIRADAS_S3.has(m.id) || GUARDADAS_POLO_IDS.has(m.id), m.id).toBe(true);
+    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id === "bombyx" || m.id.endsWith("-hembra") || RETIRADAS_S3.has(m.id) || GUARDADAS_POLO_IDS.has(m.id), m.id).toBe(true);
     for (const id of ["foca", "pinguino", "petrel-niveo", "delfin"]) expect(SIN_FORMA(morfologia(id)!), id).toMatch(/Ártico/);
     for (const id of ["foca-anillada", "beluga", "gaviota-marfil", "arao"]) expect(SIN_FORMA(morfologia(id)!), id).toBeUndefined();
     for (const id of ["ibice", "leopardo", "quebrantahuesos"]) expect(SIN_FORMA(morfologia(id)!), id).toMatch(/Karakórum/);

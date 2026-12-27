@@ -7,7 +7,7 @@ import "./catalogo-marco.css";
  * How many models each catalogue has, for the three categories' buttons without loading the other two (each brings its
  * whole library). catalogo-marco.test.ts checks them against the catalogues.
  */
-export const MODELOS = { animales: 185, personas: 42, edificios: 7 } as const;
+export const MODELOS = { animales: 188, personas: 42, edificios: 7 } as const;
 
 export type CategoriaCatalogo = keyof typeof MODELOS;
 

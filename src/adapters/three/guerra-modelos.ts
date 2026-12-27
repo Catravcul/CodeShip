@@ -178,6 +178,14 @@ export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; r
   return g;
 }
 
+/**
+ * How big each kind of unit is drawn (m): the light models and the whole ones (guerra-completos.ts) alike. A master
+ * stands nearly twice one of level 1, an insignia and a final boss well over a master (Berón 2026-12-27 10:01: «se
+ * deben crear más grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las
+ * unidades por su tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos»).
+ */
+export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, guardianAncho: 26, jefe: 11.5 } as const;
+
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
 export type PoseGente = (typeof POSES_GENTE)[number];
@@ -208,28 +216,27 @@ export async function heroe(id: string): Promise<Readonly<Record<PoseGente, THRE
 }
 
 const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];
-/**
- * How tall a master stands on the field: nearly twice one of level 1 (Berón 2026-12-27 10:01: «se deben crear más
- * grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las unidades por su
- * tamaño y diseño»).
- */
-export const MAESTRO_ALTO = 6.8;
 /** The masters drawn each in their own way; those of the other trades, as their animal alone. */
 export type OficioMaestro = "guerrero" | "adepto";
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
-export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
+export function figuraMaestro(id: string, ancho = 0.15): CubeFigure {
   const h = MAESTROS.find((m) => m.id === id)!.humana;
   const f = new CubeFigure(h.piel, h.ropa, h.piel);
-  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: oficio === "guerrero" ? 0.75 : 0.15, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
+  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
   vestirAnimal(f, id);
   f.pose("stand");
-  const g = encaja(bakeFigure(f.root)!, { alto: MAESTRO_ALTO });
+  return f;
+}
+/** A master on the field: the warrior and the sorcerer each in their own way, the other trades as their figure alone. */
+export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
+  const h = MAESTROS.find((m) => m.id === id)!.humana;
+  const H = TALLA_UNIDAD.maestro;
+  const g = encaja(bakeFigure(figuraMaestro(id, oficio === "guerrero" ? 0.75 : 0.15).root)!, { alto: H });
   if (!oficio) return g;
   // What tells them apart from up there: the warrior's shoulder plates and round shield, the sorcerer's staff with
   // the sphere of their sanctuary on top, and a cape of its colour.
   g.computeBoundingBox();
   const a = g.boundingBox!.max.x;
-  const H = MAESTRO_ALTO;
   const ACERO = 0xc3c8d2;
   const cuerpo = g.index ? g.toNonIndexed() : g;
   for (const k of Object.keys(cuerpo.attributes)) if (k !== "position" && k !== "color") cuerpo.deleteAttribute(k);
@@ -244,7 +251,7 @@ export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): 
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
-  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 10.5 });
+  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: TALLA_UNIDAD.insigniaAncho });
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */

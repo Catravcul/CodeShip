@@ -27,10 +27,11 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   vacías con su zona (A–F) y su papel RTS / mundo abierto, para que el catálogo `?edificios` y el Mapa los listen.
 - [ ] CN2. BIO-001, el Comandante del Agua (bio-001.md): modelo colosal según la referencia V0.9 y las plantillas 01–24
   cuando lleguen; su sitio en el mapa (lámina 06: E2, lámina 11: cuenca central, sin decidir, SM5).
+  Hecho ya: su modelo de guerra y el mini (`bio-001`, `bio-001-mini`; [guerra-paquetes-rts.md](design/guerra-paquetes-rts.md)).
 - [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,
   sin reactor propio, forma según su función (en SAB-007, atrio de agua hasta una copa líquida con lluvia y arcoíris).
-- [ ] CN4. Lectura RTS de cada edificio desde arriba (Sabana §16): silueta, planta, elemento protagonista y emblema
-  grande visible a zoom de juego. Comprobar los ya hechos con una vista cenital.
+- [x] CN4. Lectura RTS de cada edificio desde arriba (Sabana §16): silueta, planta, elemento protagonista y emblema
+  grande visible a zoom de juego. Hecho para SAB-001…006 desde sus láminas RTS ([guerra-revision.md](edificios-arbol/guerra-revision.md)).
 - [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
   sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
 - [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),

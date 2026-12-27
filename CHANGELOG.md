@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: los seis edificios de la Sabana, hechos desde las láminas RTS de Berón** (cast-love-rts), y dos modelos nuevos, el Comandante del Agua colosal y su mini para los puntos clave del mapa; revisados vista a vista contra cada lámina ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)). Las unidades e investigaciones que propone cada paquete y en qué no casan con las reglas de hoy: [guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md).
 - **Los uniformes ya no cambian el cuerpo de nadie**: se ajustan a la figura medida de cada uno de los 34 personajes con modelo (tronco, piernas y brazos), y la cabeza, la máscara y las astas de los Wendigos y los jefes de la Sabana se quedan puestas ([catálogo](docs/design/catalogo-personajes.md)).
 - **Kushal, Nevaeh y Doménica, más gruesos**: todo el cuerpo por igual, sin cambiar la figura; cuello y cabeza quedan, y los brazos de Kushal engordan la mitad.
 - **La Wendigo del Polo, forma humana**: lleva la columna de hueso por la espalda, por encima de la melena, y sigue como cola hasta las espinillas, como él.

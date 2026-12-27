@@ -279,3 +279,17 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   membrana y todo sale en verde. El guion del edificio lleva una comprobación propia (`choques` en `sab006.py`): muestrea
   la malla dura y mira el paso de cada escalera, pasarela y caracol, el interior de cada cúpula y el hueco de cada tronco.
   Corre en cada exportación y tiene que dar cero. La primera vez encontró 13, la mayoría de vueltas anteriores.
+
+## Modelos de guerra (color por vértice, vistos desde arriba)
+
+- **Simplificar el edificio real no sirve para la guerra**: a 15 000 triángulos sale a jirones. Un modelo propio hecho
+  desde la lámina RTS, con piezas grandes, se lee mejor con los mismos triángulos (`rts_edificios.py`).
+- **La luz de la guerra es fuerte y aclara todo**: un color claro se va a blanco y un negro `0x1F1E28` sale gris morado.
+  Los colores van más oscuros y saturados de lo que pide la lámina; el negro, casi cero (`0x050508`); el agua que brilla,
+  azul medio (`0x0590D6`), no celeste.
+- **Un color mezclado en el nervio de una hoja tiñe media hoja** (el color por vértice se reparte por todo el triángulo):
+  el filo de oro va en una fila de vértices propia, pegada al borde.
+- **Lo que se lee desde arriba son copas, cúpulas y emblemas**: los abanicos solares, la manzana y el escudo van vueltos
+  hacia el frente y hacia arriba; las copas, con matas de hojas claras encima (`lobulos`), no con una bola lisa.
+- **En la guerra los edificios miran al centro del campo**: los propios se ven por detrás. Lo que distingue al edificio
+  tiene que leerse también desde atrás, o cambiar hacia dónde miran (`guerra-vista.ts`).

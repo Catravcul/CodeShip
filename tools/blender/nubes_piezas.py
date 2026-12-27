@@ -52,6 +52,54 @@ def nube(semilla=0, caras=900, h=.028):
     return W.talla(E.resta(.016, E.une(.035, *B), rizo(.0, .02, .17, 1), rizo(.27, -.03, .13, -1)), h, caras, NUBE, f=5, mancha=.10, semilla=semilla, radio=.14)
 
 
+# ── Armour: bone and silver (Berón 2026-12-27: «deberían llevar hombreras o capas, cinturones, huesos; las alas deben ser puros huesos») ──
+
+def cuchilla(k=0, caras=230):
+    """A blade of bone 1 long down -z and about .1 wide, its flat towards y: a head, a joint, a groove down it and a broken
+    looking edge. The wings are made of them, where a bird has its quills."""
+    d = .012 * (-1) ** k
+    a = E.une(.012, E.barrido([(0, 0, .0), (d, .030, -.33), (-d, .022, -.66), (0, -.035, -1)], [.030, .046, .043, .009], [.020, .016, .013, .007], (0, 1, 0)), E.elipsoide((0, 0, 0), (.044, .032, .032)), E.elipsoide((d, .030, -.36), (.054, .026, .026)))
+    s = [E.barrido([(d, y, -.42), (0, y, -.60), (-d, y, -.80)], [.008, .013, .003]) for y in (.044, .004)]
+    muesca = [E.elipsoide((x, .02, z), (.018, .04, .030)) for x, z in ((.050 * (-1) ** k, -.55 - .06 * k), (-.048 * (-1) ** k, -.76 + .05 * k))]
+    return W.talla(E.rugosa(E.resta(.006, a, *s, *muesca), .0025, 26, k), .0095, caras, MARFIL, (0, 0, 1), 34, k, .45, .05)
+
+
+def clavar(pieza, b, v, largo, ancho, cara):
+    """A piece made 1 long down -z and .1 wide, from b along v, its flat towards `cara`."""
+    z = -np.asarray(v, float) / np.linalg.norm(v)
+    y = np.asarray(cara, float)
+    y = y - z * (y @ z)
+    y /= np.linalg.norm(y)
+    return W.llevar(pieza, b, np.stack([np.cross(y, z), y, z], 1) @ np.diag((ancho * 10, ancho * 10, largo)))
+
+
+def craneo_ave(caras=1500):
+    """The bearded vulture's skull, 1 long, its hooked beak along -y, its crown up."""
+    a = E.une(.05, E.elipsoide((0, .20, .05), (.23, .25, .21)), E.barrido([(0, .05, .04), (0, -.20, .02), (0, -.44, -.01)], [.17, .115, .085], [.15, .12, .10], (0, 0, 1)),
+              E.barrido([(0, -.38, 0), (0, -.60, -.02), (0, -.72, -.13), (0, -.69, -.31)], [.085, .075, .050, .006], [.095, .090, .065, .008], (0, -.2, 1)),
+              E.espejo(E.barrido([(.08, -.12, .13), (.19, .0, .16), (.24, .16, .10)], [.045, .050, .03], [.028, .034, .024], (0, 0, 1))))
+    ojo = E.espejo(E.elipsoide((.165, .01, .125), (.085, .105, .080), E.eje((.8, -.3, .5))))
+    nariz = E.espejo(E.elipsoide((.058, -.38, .075), (.028, .065, .035)))
+    return W.talla(E.rugosa(E.resta(.016, a, ojo, nariz), .005, 20, 3, (0, 1, .2)), .017, caras, MARFIL, (0, 1, .2), 18, 3, .4, .07)
+
+
+def craneo_ciervo(caras=1500):
+    """The musk deer's skull, 1 tall seen from the front (-y), with its two tusks."""
+    a = E.une(.05, E.elipsoide((0, .10, .28), (.22, .20, .20)), E.barrido([(0, .02, .22), (0, -.10, -.02), (0, -.16, -.26)], [.17, .115, .070], [.13, .10, .07], (0, -1, .3)),
+              E.espejo(E.barrido([(.12, -.02, .30), (.22, .02, .27), (.24, .14, .20)], [.055, .050, .03])))
+    d = E.espejo(E.barrido([(.055, -.14, -.22), (.085, -.17, -.40), (.075, -.11, -.60)], [.030, .024, .004]))
+    ojo = E.espejo(E.elipsoide((.145, -.08, .20), (.080, .11, .075)))
+    nariz = E.espejo(E.elipsoide((.028, -.22, -.18), (.020, .06, .045)))
+    return W.talla(E.rugosa(E.resta(.014, E.une(.012, a, d), ojo, nariz), .005, 20, 5), .017, caras, MARFIL, (0, -.4, 1), 18, 5, .4, .07)
+
+
+def grillete(caras=520):
+    """A shackle .5 in radius round the z axis: a thick silver ring with its hinge, its lock and its eye."""
+    t = np.linspace(0, tau, 40)
+    a = E.une(.03, E.barrido(np.c_[.5 * np.cos(t), .5 * np.sin(t), 0 * t], [.055] * 40, [.15] * 40, (0, 0, 1), 110), E.elipsoide((0, -.56, 0), (.12, .09, .19)), E.elipsoide((0, .55, 0), (.07, .07, .20)))
+    return W.talla(a, .030, caras, (0x101316, 0x565f68, 0xb4bec6), (1, 0, 0), 20, 2, .4, .1)
+
+
 def cuenta(tonos, h=.10, caras=90):
     """A bead of radius ,5."""
     return W.talla(E.elipsoide((0, 0, 0), (.5, .5, .46)), h, caras, tonos, f=5, mancha=.35, radio=.3)

@@ -57,7 +57,7 @@ export interface JuntoEnSala {
   readonly el: { readonly x: number; readonly z: number };
 }
 
-/** That, or undefined if they are not in one of the building's rooms apart. `p.y`: over the building's clearing. */
+/** That, or undefined if they are not in one of the building's rooms apart, or there is no floor by them in it. `p.y`: over the building's clearing. */
 export function juntoEnInterior(edificio: string, p: JuntoA): JuntoEnSala | undefined {
   const interior = INTERIORES[edificio];
   const plano = Object.values(EDIFICIOS_JORNADA).find((e) => e.id === edificio)?.plano;
@@ -80,5 +80,8 @@ export function juntoEnInterior(edificio: string, p: JuntoA): JuntoEnSala | unde
   // (A corridor's floor is no spot beside them: only their room's.)
   const suelo = (x: number, z: number) => (interior.en(x, -z) === s ? interior.suelo(x, -z, q.y) : undefined);
   const en = sitioJunto({ ...el, y: q.y, mira: ahi(p.mira), acceso: ahi(p.acceso) }, suelo);
+  // On a stair or a ramp that crosses the room there is nowhere to stand by them in it: by them on the building's own.
+  const y = suelo(en.x, en.z);
+  if (y === undefined || Math.abs(y - q.y) >= MISMO_PISO) return undefined;
   return { sala: s.sala.id, en: { x: en.x, y: q.y, z: en.z }, el };
 }

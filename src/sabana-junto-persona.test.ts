@@ -61,4 +61,36 @@ describe("ir junto a cada humano de la sabana", () => {
     expect(n).toBeGreaterThan(20);
     expect([...new Set(mal)]).toEqual([]);
   });
+  it("a quien va de camino por un edificio dibujado: siempre en suelo que se pisa, en la sala o en la escalera", () => {
+    const mal = new Set<string>();
+    let n = 0;
+    for (const { id, plano } of [...caminos].map(([id, c]) => ({ id, plano: c.plano }))) {
+      const andan = new PersonasSabana(16.6, suelos);
+      const cerca = new THREE.Vector3(plano.sitio.en.x, 10, plano.sitio.en.z);
+      for (const h of [16.6, 19.5, 22.5, 7, 9.5])
+        for (let i = 0; i < 80; i++) {
+          andan.frame(0.25, h, 0, cerca, id);
+          if (i % 4) continue;
+          for (const p of andan.lista()) {
+            if (p.edificio !== id || !p.que.startsWith("de camino")) continue;
+            n++;
+            const s = juntoEnInterior(id, p);
+            const y = s
+              ? INTERIORES[id]!.suelo(s.en.x, -s.en.z, s.en.y)
+              : (() => {
+                  const q = sitioJunto(p, (x, z) => {
+                    const v = plano.piso(x, z, p.y);
+                    return typeof v === "number" ? v : undefined;
+                  });
+                  const v = plano.piso(q.x, q.z, p.y);
+                  // (undefined: the plain's own ground, at the building's foot)
+                  return v ?? (p.y < 0.5 ? 0 : undefined);
+                })();
+            if (typeof y !== "number" || Math.abs(y - (s ? s.en.y : p.y)) > 0.6) mal.add(`${id}, ${h} h, ${p.nombre} ${p.que} a ${p.y.toFixed(1)} m${s ? ` (${s.sala})` : ""}: suelo ${y}`);
+          }
+        }
+    }
+    expect(n).toBeGreaterThan(100);
+    expect([...mal]).toEqual([]);
+  });
 });

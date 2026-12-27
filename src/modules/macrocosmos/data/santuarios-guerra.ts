@@ -28,6 +28,8 @@ export interface SantuarioGuerra {
    * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
   readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
+  /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does. */
+  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -44,6 +46,12 @@ export interface SantuarioGuerra {
   readonly flotaM?: number;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
+  /**
+   * What its people breathe; none: air. Under «agua» its land lies under water: where it meets a land of air stands the
+   * natural barrier (domain/terreno.ts `inunda`), and a building in the other's medium stands in a bubble of its own
+   * (domain/partida.ts `burbujaEn`). Berón 2026-12-27.
+   */
+  readonly medio?: "agua";
   readonly guardian: { readonly nombre: string; readonly modelo: string };
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
@@ -69,6 +77,11 @@ export interface FaunaHabitat {
   readonly especie: string;
   readonly n: number;
   readonly largoM: number;
+  /**
+   * One too small to be seen from up there (the trench's, of centimetres) is drawn, and duels, as if it were so long (m).
+   * A licence, like `TALLA_VISIBLE_HADAL` in its own scene.
+   */
+  readonly comoM?: number;
   /** How many of them are young (drawn smaller). */
   readonly crias?: number;
   /** Where in the habitat: all over its clearing (default), on the shore of its core, or in its water. */
@@ -96,6 +109,8 @@ export const MANADA_DESDE = 3;
 /** What a group is on the map: one that hunts, a herd, or neither (a loner that grazes, a mother with her young). */
 export type ClaseFauna = "caza" | "manada";
 export const claseFauna = (f: FaunaHabitat): ClaseFauna | undefined => (f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
+
+export const esDeAgua = (s: SantuarioGuerra): boolean => s.medio === "agua";
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -280,6 +295,77 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     guardian: { nombre: "El dragón", modelo: "dragon" },
     catastrofe: catastrofeDe("reino"),
   },
+  {
+    // Berón 2026-12-27: «agrega el fondo-marino a las guerras… una barrera natural entre el mapa de agua y los demás».
+    // The trench's floor at 7 300 m (docs/design/santuario2.md; aerial-sanctuary/data/fondo-hadal.ts).
+    escenario: "fondo",
+    nombre: "El fondo de la fosa",
+    esfera: "agua",
+    medio: "agua",
+    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py), which already hang over the seabed; the rest, bubbles drawn by code.
+    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
+    colosal: {
+      nombre: "Comandante del Fuego Abisal",
+      icono: "🌋",
+      da: "El colosal del fuego de la tierra, en su burbuja, arraigado al lecho: destila y da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante del Fuego Abisal", hace: "Entra en su burbuja y coopera con el colosal" },
+    },
+    maestros: ["pez-caracol-hadal", "eurythenes-andhakarae", "bassozetus"],
+    insignias: insigniasDe("fondo"),
+    // Provisional and ours (Berón 2026-12-27): docs/design/jefes-finales.md.
+    jefes: [{ nombre: "El Wendigo del Fondo Marino", modelo: "wendigo-mar", humano: "Mar hombre" }, { nombre: "La Wendigo del Fondo Marino", modelo: "wendigo-mar-ella", humano: "Mar mujer" }],
+    // Each kind where its scene has it (`ESPECIES_HADAL`, `casas`). Sizes of the groups, ours within the real ones.
+    habitats: [
+      {
+        id: "compuerta",
+        nombre: "La compuerta",
+        fuente: "santuario2.md (fondo-hadal.ts): el sedimento junto a la compuerta de la nave, con sus pepinos de mar y los anfípodos que acuden a su luz",
+        fauna: [
+          { especie: "elpidia", n: 7, largoM: 0.06, comoM: 0.9 },
+          { especie: "hirondellea-dubia", n: 12, largoM: 0.03, comoM: 0.6, donde: "orilla" },
+        ],
+      },
+      {
+        id: "xenofioforos",
+        nombre: "El campo de xenofióforos",
+        fuente: "santuario2.md (fondo-hadal.ts): las ofiuras entre los xenofióforos, y el pepino nadador sobre el sedimento",
+        fauna: [
+          { especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1 },
+          { especie: "enypniastes", n: 1, largoM: 0.25, comoM: 1.7, visita: "compuerta" },
+        ],
+      },
+      {
+        id: "carrona",
+        nombre: "La carroña",
+        fuente: "santuario2.md (fondo-hadal.ts): los anfípodos en enjambre sobre la carroña que cae, y los peces caracol que se los comen",
+        fauna: [
+          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, comoM: 1.6 },
+          { especie: "bathycallisoma-schellenbergi", n: 10, largoM: 0.025, comoM: 0.6 },
+          { especie: "macellicephala", n: 1, largoM: 0.05, comoM: 0.9 },
+        ],
+      },
+      {
+        id: "chimeneas",
+        nombre: "Las chimeneas",
+        fuente: "santuario2.md (fondo-hadal.ts): los anfípodos gigantes y el pez cusk junto a las chimeneas hidrotermales",
+        fauna: [
+          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, comoM: 1, visita: "carrona" },
+          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, donde: "orilla" },
+        ],
+      },
+      {
+        id: "volcan",
+        nombre: "Las lavas del volcán",
+        fuente: "santuario2.md (fondo-hadal.ts): los pepinos de mar sobre el sedimento de las lavas almohadilladas, y el pez cusk que las ronda",
+        fauna: [
+          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9 },
+          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, visita: "chimeneas" },
+        ],
+      },
+    ],
+    guardian: { nombre: "El Ichthyotitan", modelo: "ichthyotitan" },
+    catastrofe: catastrofeDe("fondo"),
+  },
 ];
 
 /** Its two guardians (level 4), in the order `jefe` tells them apart: the dragon and the catastrophe. */
@@ -290,15 +376,17 @@ export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined 
 /** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */
 export function edificioDe(id: string, escenario: string): Edificio | undefined {
   const e = edificio(id);
-  const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
-  return e && c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : e;
+  if (!e || id !== "comandante") return e;
+  const { comandante: c, colosal } = santuarioGuerra(escenario) ?? {};
+  return c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : colosal ? { ...e, nombre: colosal.nombre, da: colosal.da } : e;
 }
 /** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
 export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {
   const a = actividad(id);
-  const c = a?.id === "simbiosis" ? santuarioGuerra(escenario)?.comandante : undefined;
+  const s = a?.id === "simbiosis" ? santuarioGuerra(escenario) : undefined;
+  const c = s?.comandante ?? s?.colosal;
   return a && c ? { ...a, ...c.simbiosis } : a;
 }
 /** Level 5 plays only when every sanctuary in the war has its final boss. */

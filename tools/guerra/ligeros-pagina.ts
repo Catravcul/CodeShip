@@ -8,6 +8,8 @@ import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
 import { Wendigo } from "../../src/adapters/three/wendigo";
 import { BESTIAS_GUERRA } from "../../src/adapters/three/guerra-completos";
+import { IchthyotitanVista } from "../../src/adapters/three/s2-ichthyotitan";
+import { rondaIchthyotitan } from "../../src/modules/aerial-sanctuary/data/ichthyotitan";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
 
@@ -16,7 +18,7 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  * colour, and simplifies it to a few thousand triangles (one mesh, vertex colours, no pictures) for the war's view.
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
-const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000, "wendigo-mar": 7000, "wendigo-mar-ella": 7000 };
+const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, ichthyotitan: 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000, "wendigo-mar": 7000, "wendigo-mar-ella": 7000 };
 /**
  * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
  * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
@@ -150,7 +152,8 @@ function aligerar(s: Sopa, meta: number): THREE.BufferGeometry {
   for (let i = 0; i < ind.length; i += 3) if (ind[i] !== ind[i + 1] && ind[i + 1] !== ind[i + 2] && ind[i] !== ind[i + 2]) limpio.push(ind[i]!, ind[i + 1]!, ind[i + 2]!);
   ind = limpio;
   const P = new Float32Array(pos);
-  const [r] = MeshoptSimplifier.simplifySloppy(new Uint32Array(ind), P, 3, null, meta * 3, 1);
+  // (one already lighter than asked, as it is)
+  const [r] = ind.length <= meta * 3 ? [new Uint32Array(ind)] : MeshoptSimplifier.simplifySloppy(new Uint32Array(ind), P, 3, null, meta * 3, 1);
   const g = new THREE.BufferGeometry();
   // Only the corners still used.
   const nuevo = new Map<number, number>();
@@ -317,7 +320,18 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await d.listo;
     root = d.root;
   } else if (id === "dragon-hielo") root = new DragonHieloVista(rondaDragonPolo()).vista.root;
-  else if (BESTIAS_GUERRA[id]) {
+  else if (id === "ichthyotitan") {
+    const v = new IchthyotitanVista(rondaIchthyotitan());
+    v.update(0);
+    // Its sculpted body alone: neither the hidden blocks it is built on nor its smile's lines; and the trunk a little
+    // wider, so that from above its eyes and flippers do not stand off it.
+    for (const m of lejos(v.root)) {
+      const { color } = m.material as THREE.MeshStandardMaterial;
+      if (!m.visible || color?.getHex() === 0x7fe0ff) m.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
+      else if (m.name === "cuerpo" || m.name === "cabeza") m.geometry.scale(1.35, 1.08, 1);
+    }
+    root = v.root;
+  } else if (BESTIAS_GUERRA[id]) {
     const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS_GUERRA[id]);
     await w.listo;
     // As it stands in a war, not as its bones are made: a frame puts its legs folded and its arms hanging.

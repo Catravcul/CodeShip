@@ -62,12 +62,13 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 3 · reino | el dragón | tormenta eléctrica | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | el Wendigo y la Wendigo de las Nubes (provisionales) | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía, tortuga gigante, iguana terrestre, iguana marina, gavilán, pinzón | — | sin lista de especies |
 
-- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo). Provisionales, sin lámina: los dos del reino de las nubes; ya en su mundo abierto; falta la lámina de Berón; y con uniforme, liberados, las plumas atraviesan la tela.
+- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo). Provisionales, sin lámina: los dos del reino de las nubes; ya en su mundo abierto; falta la lámina de Berón; con armadura y alas de puro hueso (Berón, 2026-12-27); y con uniforme, liberados, las piezas atraviesan la tela.
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [x] LS21. Los edificios de guerra del Polo desde sus láminas: entrenamiento, ciencias, cultivo y convivencia (Berón 2026-12-27, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Polo»).
 - [x] LS22. El edificio maestro y las residencias del Polo, desde las láminas de Berón (mismo documento, «Polo»).
 - [x] LS25. El colosal y los seis edificios de guerra del fondo marino, desde la carpeta `abism` de Berón ([guerra-revision.md](edificios-arbol/guerra-revision.md) «Abismo»).
-- [ ] LS26. Ponerlos en `modelos` de la entrada del fondo (`santuarios-guerra.ts`), y rehacer Residencias, Ciencias, Convivencia y Entrenamiento cuando Berón dé sus láminas.
+- [x] LS27. El fondo de la fosa en las guerras: el agua, la barrera natural y las burbujas (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.7), con los edificios del abismo puestos. Queda: sus jefes finales (LS1).
+- [ ] LS26. (Hecho: puestos en la entrada del fondo.) Rehacer Residencias, Ciencias, Convivencia y Entrenamiento cuando Berón dé sus láminas.
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
@@ -77,7 +78,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS23. Guerras: solo una de cada insignia y uno de cada Wendigo por bando (Berón 2026-12-27 22:44, [macrocosmos.md](design/macrocosmos.md) §4).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
-- [ ] LS20. Las guerras del fondo del mar y de la Amazonía, cuyos guardianes catástrofe ya están ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
+- [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.

@@ -205,7 +205,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const solar = vista.solares.map((i) => [i, partida.solar(mio, i)] as const).find(([, s]) => Math.hypot(s.x - q.x, s.z - q.z) < 10)?.[0];
       if (solar === undefined) return hud.pista("Toca uno de los solares amarillos", true);
       const r = partida.construir(mio, obra, solar);
+      const burbuja = partida.burbuja({ bando: mio.id, ...partida.solar(mio, solar) });
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+      else if (burbuja) hud.aviso(burbuja === "aire" ? "Bajo el agua, tu edificio va dentro de una burbuja de aire" : "En la superficie, tu edificio flota dentro de su burbuja de agua", "bien");
       return mando.construir(undefined);
     }
     if (apunta) {

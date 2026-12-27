@@ -5,7 +5,8 @@ import { figuraDeEspecie } from "./index";
 import { marchaDe, vueltaDe } from "./vuelta";
 
 describe("una vuelta de una acción", () => {
-  it.each(SANTUARIOS_GUERRA.flatMap((s) => s.insignias.map((i) => i.especie)))("al andar, %s acaba donde empezó", (especie) => {
+  // (the corals are colonies fixed to the rock, with no gait: in a war they glide as they are)
+  it.each(SANTUARIOS_GUERRA.flatMap((s) => s.insignias.map((i) => i.especie)).filter((e) => e !== "keratoisis" && e !== "bathypathes"))("al andar, %s acaba donde empezó", (especie) => {
     const m = figuraDeEspecie(especie)!;
     const marcha = marchaDe(m);
     const T = vueltaDe(m, marcha);

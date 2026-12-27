@@ -14,7 +14,7 @@ import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
-import { TALLA_UNIDAD, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
+import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
 import { FiguraMorfologica } from "./morfologia";
 import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
@@ -67,7 +67,7 @@ class Fotogramas {
   private static readonly PASOS = 10;
   private readonly mallas: THREE.InstancedMesh[] = [];
 
-  constructor(especie: string, anchoM: number, cap: number, viste: (m: THREE.Material) => void) {
+  constructor(especie: string, cap: number, viste: (m: THREE.Material) => void) {
     const m = figuraDeEspecie(especie)!;
     const f = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
@@ -78,7 +78,7 @@ class Fotogramas {
       const g = bakeFigure(f.root, f.root, true)!;
       g.computeBoundingBox();
       const b = g.boundingBox!;
-      k ||= anchoM / Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
+      k ||= anchoInsignia(b) / Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
       g.translate(0, -b.min.y, 0).scale(k, k, k);
       const malla = new THREE.InstancedMesh(g, mat, cap);
       malla.count = 0;
@@ -219,7 +219,7 @@ export class Completos {
     if (u.nivel === 3) {
       const especie = s.insignias[u.jefe ?? 0]!.especie;
       const k = `3|${especie}`;
-      if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(especie, TALLA_UNIDAD.insigniaAncho, CAP.insignia, this.viste));
+      if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(especie, CAP.insignia, this.viste));
       return this.dibuja(k, d, fase, d.k, TALLA_UNIDAD.insigniaAncho);
     }
     const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;

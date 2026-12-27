@@ -4,9 +4,12 @@ ours, provisional; docs/design/jefes-finales.md «En el reino de las nubes» say
     python3 tools/blender/lamina_nubes.py <human_base_meshes_bundle.blend> salida.glb el|ella     # pip install bpy scikit-image scipy
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/nubeshombre.glb      # (or nubesmujer)
 
-A man and a woman of the high plateau, in wool shorts and a short top. He wears the bearded vulture's folded wings and a
-helmet made of a chiru's skull with its long ringed horns; she, the black-necked crane's, with a crown of its feathers.
-Both, clouds on the shoulders, a bird's legs for greaves and a tail of bone that ends in a fan of feathers.
+A man and a woman of the high plateau, in wool shorts and a short top; the rest is armour (Berón 2026-12-27: «deberían
+llevar hombreras o capas, cinturones, huesos; las alas deben ser puros huesos, pues su referencia es el Wendigo de hielo»).
+He wears the bearded vulture's wings, only their bones, its skulls for pauldrons, a torn mantle of wool and a helmet made
+of a chiru's skull with its long ringed horns; she, the crane's bare wings, plates of bone laid like feathers and a crown.
+Both, a breastplate of ribs, a belt with a skull, plates over the hips and the knees, a broken shackle with its chain, a
+bird's legs for greaves and a tail of bone; and a cloud on each shoulder.
 Blender space: x their left, -y front, z up; arms down.
 """
 import math
@@ -79,10 +82,13 @@ class Piezas:
     def __init__(self):
         self.turquesa, self.coral, self.ambar = (N.cuenta(t) for t in (N.TURQUESA, N.CORAL, N.AMBAR))
         self.hueso, self.plata = N.cuenta(MARFIL), N.cuenta(PLATA)
-        self.nubes = [N.nube(k, 620, .034) for k in range(3)]
+        self.nubes = [N.nube(k, 420, .036) for k in range(3)]
         self.garra = W.talla(W.garra(1, .15), .03, 190, MARFIL, f=8, radio=.1)
         self.una = W.talla(W.garra(1, .15), .03, 190, N.ASTA, f=8, radio=.1)
         self.flor, self.azul = N.leontopodio(), N.amapola()
+        self.cuchillas = [N.cuchilla(k, 160) for k in range(2)]
+        self.placas = [W.talla(W.placa(k), .020, 250, PLACA, (0, 0, 1), 30, k, .5, .07) for k in range(3)]
+        self.ave, self.ciervo, self.grillete = N.craneo_ave(1000), N.craneo_ciervo(1100), N.grillete(360)
 
 
 # ── Cloth: the skin itself, a little further out ────────────────────────────────────────────────────
@@ -112,9 +118,10 @@ def prenda(nombre, body, Q, queda, fuera, color, z0, z1):
 
 
 def ropa(body, Q, mujer):
-    """The shorts and the short top, of undyed wool: all the cloth they wear."""
+    """The shorts and the short top, of dark wool (slate hers, yak brown his), so that the bone over it is seen: all the
+    cloth they wear."""
     brazo = lambda w: sum(w[f"{j}{s}"] for j in ("Shoulder", "Forearm", "Hand") for s in ("Left", "Right"))
-    lana = lambda c: np.tile(E.rgb(N.LANA[1]) * .80, (len(c), 1))
+    lana = lambda c: np.tile(E.rgb(0x333d49 if mujer else 0x3a3029), (len(c), 1))
     corto = prenda("corto", body, Q, lambda c, w: (c[:, 2] > .73) & (c[:, 2] < 1.03) & (brazo(w) < .3), lambda c: .0055 + .010 * ss(.86, .76, c[:, 2]), lana, .755, 1.005)
     top = prenda("pupera", body, Q, lambda c, w: (c[:, 2] > 1.17) & (c[:, 2] < 1.43) & (brazo(w) < .45), lambda c: .0050 + 0 * c[:, 0], lana, 1.208, TOP[mujer])
     return [corto, top]
@@ -259,7 +266,7 @@ def casco(P, J, r):
 
 def corona(P, J, r):
     """Her crown: a musk deer's small skull over the brow with its two long tusks, set in a band of bone and stones, and the
-    crane's two wings swept back from the temples; clouds behind them and the flowers of the heights."""
+    bones of a crane's two wings swept back from the temples; clouds behind them and the flowers of the heights."""
     w = P.fijo(Head=1)
     S = R.Skull()
     en = lambda a, e, f=.012: np.array(S.at(a, e, f)[0])
@@ -281,14 +288,13 @@ def corona(P, J, r):
         o = en(s * 74, 24, .012)
         mun, fin = o + (s * .040, .050, .075), o + (s * .058, .150, .150)
         P.pon(W.talla(E.une(.003, E.barrido([o + (0, -.012, -.010), o + (s * .026, .014, .034), mun], [.0085, .0070, .0070]), E.barrido([mun, (mun + fin) / 2 + (0, -.006, .012), fin], [.0065, .0045, .0010])), .0018, 700, MARFIL, radio=.008), w)
-        for capa, (n_, l0, an) in enumerate(((13, 1.0, .0165), (11, .62, .0145), (9, .34, .0120))):
+        for capa, (n_, l0, an) in enumerate(((9, 1.0, .0215), (7, .50, .0190))):      # (bare bone, as the wings on her back)
             for k in range(n_):
                 u = k / (n_ - 1)
                 b = o + (mun - o) * (u * 2) if u < .5 else mun + (fin - mun) * (u * 2 - 1)
                 d = np.array((s * (.42 - .12 * u), 1.0, -.10 + .98 * u))
-                d /= np.linalg.norm(d)
                 l = (.150 + .120 * math.sin(math.pi * min(1, .15 + u * .75))) * l0
-                P.pon(N.pluma([b, b + d * l * .5 + (s * .012, 0, .006), b + d * l], (s, -.25, .1), an, N.NIEVE, r, 9, punta=N.TINTA if not capa else None, desde=.64), w)
+                P.pon(N.clavar(J.cuchillas[k % 2], b, d, l, an, (s, -.25, .1)), w)
         P.pon(W.llevar(J.nubes[1], o + (s * .010, .004, -.012), A.hacia((0, 0, -1), (s, -.35, 0)), .082, 1), w)
         c = en(s * 82, 6, .012)
         P.pon(W.llevar(J.plata, c, None, .019), w)
@@ -299,29 +305,104 @@ def corona(P, J, r):
 
 # ── The trunk ────────────────────────────────────────────────────────────────────────────────────
 
-def hombros(P, J, bv, r, mujer):
-    """Clouds on the shoulders, held by a strap over the collar bones, and feathers from under them."""
+def hombros(P, J, bvs, r, mujer):                                        # bvs: the body's and the top's (the top ends below the collarbones)
+    """The pauldrons: plates of bone rimmed in silver one over the other, bone points up and out of them, a short fringe of
+    feathers under them and a cloud behind; his, with the bearded vulture's skull on each; a chain from one to the other."""
     ton = N.NIEVE if mujer else N.PIZARRA
+    c0, m = (np.array((.166, .000, 1.398)), .86) if mujer else (np.array((.182, .002, 1.400)), 1.0)
+    if mujer:                                                          # laid like a wing's coverts, long and pointed
+        lista = (((.35, 0, 1), .16, .15, 0, .030), ((1, -.20, .50), .13, .15, .10, .045), ((1, .30, .45), .13, .15, -.10, .045), ((.75, -.95, .40), .11, .14, .25, .045), ((.70, .95, .40), .11, .14, -.25, .045), ((1, -.10, -.22), .12, .13, .05, .045), ((.9, .60, -.20), .10, .12, -.2, .040))
+    else:
+        lista = (((.35, 0, 1), .21, .17, 0, .01), ((1, -.15, .45), .20, .14, .12, .025), ((1, .10, -.10), .19, .13, -.08, .035), ((.45, -1, .45), .15, .14, .5, .035), ((.40, 1, .45), .16, .15, -.5, .035), ((.9, -.60, -.38), .13, .12, .3, .04), ((.9, .60, -.38), .13, .12, -.3, .04))
+    L_ = []
+    for k, (d, an, al, gi, pu) in enumerate(lista):
+        d = np.asarray(d, float) / np.linalg.norm(d)
+        rr = np.array((.104 + .007 * (k % 3 + (d[2] < 0)), .108, .094 + .003 * k)) * m
+        L_.append((c0 + d / np.sqrt(((d / rr) ** 2).sum()), d, float(rr[:2].mean()), an * m, al * m, dict(gira=gi, punta=pu, alto_r=.92)))
     for s in SX:
         w = P.fijo(**{f"Scapula{LADO[s]}": .6, f"Shoulder{LADO[s]}": .4})
-        for k in range(20 if mujer else 26):
-            a = -1.9 + 3.8 * (k + r.random() * .6) / (20 if mujer else 26)
-            o, n = A.pega(bv, (.190 + .026 * math.cos(a), .004 + .056 * math.sin(a), 1.450), .006)
-            d = np.array((math.cos(a) * .55, math.sin(a) * .55, -.85))
-            l = r.uniform(.10, .15) * (.85 if mujer else 1.15)
-            q = N.pluma([o, o + d * l * .5 + n * .012, o + d * l], n, .0165, ton if mujer or k % 3 else N.OXIDO, r, 7, punta=N.TINTA if mujer and k % 2 else None)
-            P.pon(W.llevar(q, lado=s), w)
-        lista = (((.205, .000, 1.478), (1, -.15, .35), .165), ((.172, -.062, 1.462), (.45, -1, .30), .120), ((.176, .072, 1.470), (.45, 1, .30), .125), ((.226, -.018, 1.428), (1, -.35, 0), .105)) if not mujer else \
-                (((.200, .000, 1.474), (1, -.15, .35), .130), ((.168, -.056, 1.460), (.45, -1, .30), .095), ((.170, .066, 1.466), (.45, 1, .30), .100))
-        for k, (o, d, e) in enumerate(lista):
-            P.pon(W.llevar(J.nubes[k % 3], o, A.hacia((0, 0, -1), d), e, s), w)
-        # the strap: from the cloud over the collar bone to the breastbone, and round behind
-        C = E.curva([(.168, -.050, 1.468), (.110, -.110, 1.440), (.050, -.140, 1.395)], 14)[0]
-        q = [A.pega(bv, p, .010) for p in C]
-        P.pon(W.llevar(A.cinta([p for p, _ in q], [d for _, d in q], .016, (0x3a2a1e, 0x8a6a4c), r), lado=s), P.fijo(Chest=1))
-        C = E.curva([(.160, .060, 1.468), (.100, .110, 1.430), (.030, .125, 1.370)], 14)[0]
-        q = [A.pega(bv, p, .010) for p in C]
-        P.pon(W.llevar(A.cinta([p for p, _ in q], [d for _, d in q], .018, (0x3a2a1e, 0x8a6a4c), r), lado=s), P.fijo(Chest=1))
+        placas(P, w, L_, s)
+        for k, (t, z, l, sale) in enumerate(((-1.15, .030, .15, .30), (-.42, .040, .19, .42), (.30, .040, .20, .42), (1.05, .030, .17, .32), (-.75, .078, .13, .60), (.0, .088, .15, .75), (.75, .078, .13, .60))):
+            f = np.array((math.cos(t), math.sin(t), 0))                # broken blades of bone over the plates, two rows, open at their points
+            o = c0 + (f * (.118 if z < .06 else .080) + (0, 0, z)) * m
+            P.pon(W.llevar(J.placas[k % 3], o + (f * sale - (0, 0, 1)) * l * m * .42, np.stack([np.cross(f, G := (np.array((0, 0, 1.0)) - f * sale) / math.hypot(1, sale)), np.cross(G, np.cross(f, G)), G], 1) @ np.diag((.80, .60, 1)), l * m, s), w)
+        for t, l, z in ((-.9, .085, .9), (-.2, .125, 1.5), (.55, .105, 1.1), (1.3, .080, .8)):        # the points
+            d = np.array((math.cos(t) * .8, math.sin(t) * .8, z))
+            o = c0 + np.array((math.cos(t) * .055, math.sin(t) * .060, .080)) * m
+            P.pon(W.llevar(J.garra, o, A.hacia(d, (-math.cos(t), -math.sin(t), .3)), l * m * (1 if mujer else 1.15), s), w)
+        for k in range(15):                                            # feathers under the plates
+            a = -1.9 + 3.8 * (k + r.random() * .5) / 15
+            o = c0 + np.array((math.cos(a) * .104, math.sin(a) * .100, -.045)) * m
+            d = np.array((math.cos(a) * .22, math.sin(a) * .22, -.95))
+            l = r.uniform(.10, .15)
+            P.pon(W.llevar(N.pluma([o, o + d * l * .5, o + d * l], (math.cos(a), math.sin(a), .2), .0165, ton if mujer or k % 3 else N.OXIDO, r, 6, punta=N.TINTA if mujer and k % 2 else None), lado=s), w)
+        P.pon(W.llevar(J.nubes[0], c0 + (-.040, .078 * m, .070 * m), A.hacia((0, 0, -1), (.3, 1, .4)), .125 * m, s), w)
+        if not mujer:
+            d = np.array((.80, -.62, -.12))
+            y = -d / np.linalg.norm(d)
+            z = np.array((0, 0, 1.0)) - y * y[2]
+            z /= np.linalg.norm(z)
+            P.pon(W.llevar(J.ave, c0 + np.array((.092, -.055, .052)), np.stack([np.cross(y, z), y, z], 1), .125, s), w)
+            for q in SX:
+                P.pon(W.llevar(J.turquesa, c0 + np.array((.092, -.055, .052)) + (np.cross(y, z) * .165 * q + y * .02 + z * .04) * .125, None, .016, s), w)
+        else:
+            P.pon(W.llevar(J.turquesa, L_[1][0] + L_[1][1] * .006, None, .024, s), w)
+            P.pon(W.llevar(J.coral, L_[3][0] + L_[3][1] * .006, None, .018, s), w)
+    # the chains that hold them: over the breast from one to the other, and behind the neck
+    c = P.fijo(Chest=1)
+
+    def en(x, z, lado, f):                                             # straight in at that height: the nearest point would slide down to the breast
+        q = [t[0] for t in (b.ray_cast(Vector((x, lado * .4, z)), Vector((0, -lado, 0)), .45) for b in bvs) if t[0] is not None]
+        return np.array((x, max(lado * t[1] for t in q) * lado + lado * f, z))
+    x0 = .184 if mujer else .172                                       # (under the plates' inner edge)
+    for x, z, cae, e in ((x0, 1.425, .085, .0230), (x0 - .006, 1.440, .055, .0190)):
+        P.pon(E.cadena([en(x * u, z - cae * (1 - u * u), -1, .012) for u in np.linspace(-1, 1, 15)], e, e * .15, HIERRO), c)
+    P.pon(E.cadena([en((x0 - .02) * u, 1.436 - .03 * (1 - u * u), 1, .010) for u in np.linspace(-1, 1, 11)], .0165, .0025, HIERRO), c)
+
+
+PLACA = (0x1f1a14, 0x94866c, 0xe6dac0)                                  # the plates: older bone than the rest, its cuts dark
+HIERRO = (0x101316, 0x565f68, 0xb4bec6)                                # their rims, the chains and the shackle: worn silver
+
+
+def placas(P, w, lista, lado=1, h=.0024):
+    """Plates of bone with their silver rims (the arguments of `escama`)."""
+    for k, a in enumerate(lista):
+        cu, ca = W.escama(*a[:5], **a[5])
+        P.pon(W.llevar(W.talla(E.rugosa(cu, .0006, 150, k), h, 240, PLACA, (0, 0, 1), 110, k, .55, .010), lado=lado), w)
+        P.pon(W.llevar(W.talla(ca, h * .85, 230, HIERRO, (1, 0, 0), 160, k, .30, .006), lado=lado), w)
+
+
+def pechera(P, J, bv, r, mujer):
+    """A breastplate of ribs over the top: a breastbone, and at each side of it bones that bow round to the flank."""
+    c = P.fijo(Chest=1)
+
+    def en(x, z, f=.012):
+        d = np.array((math.sin(x / .115), -math.cos(x / .115), 0))
+        q = bv.ray_cast(Vector(d * .40 + (0, 0, z)), Vector(-d), .45)[0]
+        return A.pega(bv, d * .20 + (0, 0, z), f)[0] if q is None else np.array(q) + d * f
+    P.pon(W.talla(E.rugosa(E.barrido([en(0, z) for z in (1.352, 1.310, 1.270, 1.226)], [.008, .013, .011, .004], [.005, .006, .006, .003], (0, -1, 0)), .0006, 180), .0020, 420, MARFIL, radio=.008), c)
+    for k, (z, l) in enumerate(((1.336, .118), (1.304, .122), (1.272, .118), (1.243, .100))):
+        V = [en(x, z + .016 * (x / l) - .020 * (x / l) ** 3) for x in np.linspace(.010, l, 7)]
+        q = W.talla(E.rugosa(E.barrido(V, [.0062, .0072, .0074, .0066, .0022], [.0045, .0050, .0050, .0045, .0020], (0, -1, 0)), .0006, 170, k), .0020, 380, MARFIL, (1, 0, 0), 120, k, .35, .008)
+        for s in SX:
+            P.pon(W.llevar(q, lado=s), c)
+
+
+def manto(P, bv, r):
+    """His mantle: torn strips of slate and undyed wool and rusty feathers, over his shoulders and his back to above the
+    tail. The bones of the wings come out through it."""
+    for capa, (z0, largo_, n, f) in enumerate(((1.390, .33, 19, .016), (1.440, .25, 19, .026), (1.470, .16, 17, .035))):
+        for k in range(n):
+            x = (-1 + 2 * (k + r.random() * .5) / (n - 1)) * (.178 - .018 * capa)
+            p, d = A.pega(bv, (x, .30, z0 + r.normal(0, .005) - .02 * abs(x) / .15), f)
+            l = largo_ * r.uniform(.80, 1.12)
+            sigue = [A.pega(bv, (x * (1 + .10 * u), .30, z0 - l * u), f + .010 + .020 * u)[0] for u in (.35, .7, 1)]
+            tono = ((0x1e242c, 0x46535f), (0x2a313a, 0x5b6976), (0x8f8671, 0xd8cfba))[int(r.integers(3)) if capa else int(r.integers(2))]
+            if k % 4 == 1:
+                q = N.pluma([p, *sigue], d, .020, N.OXIDO, r, 8)
+            else:
+                q = W.tira([p, *sigue], .030 * r.uniform(.8, 1.15), d, tono, r, 9, 5, .5)
+            P.pon(q, P.fijo(Chest=1))
 
 
 def collares(P, J, bv, r, mujer):
@@ -341,44 +422,45 @@ def collares(P, J, bv, r, mujer):
 
 
 def alas(P, J, bv, r, mujer):
-    """The wings, of bone and feathers, strapped to the shoulder blades and folded: his, broad, down to the knees; hers,
-    slimmer, half raised."""
-    ton, punta = (N.NIEVE, N.TINTA) if mujer else (N.PIZARRA, None)
+    """The wings, bare bone (Berón 2026-12-27: «las alas deben ser puros huesos»), strapped to the shoulder blades: the arm's
+    bones, the hand's, and where a bird has its quills long blades of bone, a joint in each. His, broad, down to the
+    knees; hers, slimmer, half raised."""
     for s in SX:
         w = P.fijo(Chest=1)
         o = A.pega(bv, (.070, .3, 1.400), .012)[0]
         if mujer:
             codo, mun, fin = o + (.150, .075, -.060), o + (.225, .085, .165), o + (.300, .120, .030)
         else:
-            codo, mun, fin = o + (.150, .080, -.110), o + (.170, .075, .125), o + (.225, .125, -.090)
-        hueso = E.une(.006, E.barrido([o, (o + codo) / 2 + (0, .012, 0), codo], [.014, .010, .013]), E.barrido([codo, (codo + mun) / 2 + (.012, 0, 0), mun], [.012, .0085, .012]), E.barrido([mun, (mun + fin) / 2 + (.02, 0, .02), fin], [.011, .007, .003]),
-                      E.barrido([mun, mun + (.018, -.022, .030), mun + (.010, -.044, .046)], [.007, .005, .0010]))
-        P.pon(W.llevar(W.talla(hueso, .0032, 1100, MARFIL, (0, 0, 1), 70, 3, .3, .014), lado=s), w)
-        # quills: from the elbow's side of the forearm in to the back, from the hand out; three layers, the upper ones shorter
-        for capa, (n, l0, an, dy) in enumerate(((17, 1.0, .026, .010), (15, .58, .023, .000), (13, .30, .019, -.008))):
+            codo, mun, fin = o + (.155, .090, -.110), o + (.185, .085, .135), o + (.265, .135, -.060)
+        lado = np.cross(mun - codo, (0, 1, 0))
+        lado = lado / np.linalg.norm(lado) * .011
+        hueso = E.une(.005, E.barrido([o, (o + codo) / 2 + (0, .012, 0), codo], [.019, .012, .016]), E.elipsoide(codo, .021),
+                      E.barrido([codo + lado, (codo + mun) / 2 + lado * 1.5, mun + lado * .6], [.012, .0080, .011]), E.barrido([codo - lado, (codo + mun) / 2 - lado * 1.3, mun - lado * .6], [.010, .0065, .010]),
+                      E.elipsoide(mun, .019), E.barrido([mun, (mun + fin) / 2 + (.02, 0, .02), fin], [.014, .010, .004]), E.barrido([mun, mun + (.022, -.028, .040), mun + (.012, -.062, .062)], [.010, .008, .0012]))
+        P.pon(W.llevar(W.talla(E.rugosa(hueso, .0010, 110, 4), .0036, 1900, MARFIL, (0, 0, 1), 70, 3, .35, .014), lado=s), w)
+        # the blades: from the elbow's side of the forearm in to the back, from the hand out; and a row of short ones over their heads
+        for capa, (n, l0, an, dy) in enumerate(((15, 1.0, .043, .010), (11, .30, .040, -.008))):
             for i in range(n):
                 u = i / (n - 1)
-                if u < .5:
-                    b, v = codo + (mun - codo) * (u * 2), np.array((-.10 + .22 * u, .10, -1.0))
-                    l = (.50 if mujer else .62) + .16 * u
+                if u < .42:
+                    k = u / .42
+                    b, v = codo + (mun - codo) * k, np.array((-.12 + .20 * k, .12, -1.0))
+                    l = (.44 if mujer else .50) + .14 * k
                 else:
-                    k = u * 2 - 1
-                    b, v = mun + (fin - mun) * k, np.array(((.10 + (.62 if mujer else .16) * k), .14 + .05 * k, -1.0))
-                    l = ((.60 if mujer else .80) + .10 * math.sin(math.pi * k)) * (1 - .12 * k)
-                v /= np.linalg.norm(v)
-                l *= l0 * r.uniform(.94, 1.05)
-                b = b + (0, dy, 0)
-                q = N.pluma([b, b + v * l * .5 + (.012, .014, 0), b + v * l + (0, .035, 0)], (.35, 1, .1), an, ton if capa or mujer else (0x161b21, 0x47535f), r, 10, .10, punta if capa == 0 and u > .30 else None, .60)
-                P.pon(W.llevar(q, lado=s), w)
-        if not mujer:                                                  # the rust of its breast over the wrist
-            for i in range(12):
-                b = mun + (r.normal(0, .016), r.normal(0, .010), -.01 + r.normal(0, .014))
-                P.pon(W.llevar(N.pluma([b, b + (.01, .02, -.05), b + (.01, .02, -.11)], (.4, 1, .2), .015, N.OXIDO, r, 6), lado=s), w)
-        P.pon(W.llevar(J.nubes[1], o + (.012, .016, .010), A.hacia((0, 0, -1), (.2, 1, .1)), .110, s), w)
+                    k = (u - .42) / .58
+                    b, v = mun + (fin - mun) * k, np.array(((.10 + (.78 if mujer else .42) * k), .14 + .05 * k, -1.0))
+                    l = ((.62 if mujer else .80) + .10 * math.sin(math.pi * k)) * (1 - .20 * k)
+                l *= l0 * r.uniform(.93, 1.05) * (.72 if capa == 0 and i in (3, 10) else 1)        # (two of them, broken)
+                P.pon(W.llevar(N.clavar(J.cuchillas[i % 2], b + (0, dy, 0), v, l, an * (1.05 - .25 * u), (.35, 1, .1)), lado=s), w)
+        # a chain from the elbow to the wrist, and what hangs from the thumb
+        P.pon(W.llevar(E.cadena([codo + (0, -.022, 0), (codo + mun) / 2 + (.045, -.030, -.05), mun + (0, -.022, -.01)], .0165, .0024, HIERRO), lado=s), w)
+        q = mun + (.016, -.050, .050)
+        P.pon(W.llevar(N.ensarta([q, q + (.004, -.004, -.06), q + (.002, -.004, -.12)], (J.turquesa, J.hueso, J.coral, J.hueso), .0145), lado=s), w)
+        P.pon(W.llevar(J.garra, q + (.002, -.004, -.12), None, .060, s), w)
 
 
 def cola(P, J, T, bv, r, mujer):
-    """The Wendigo's tail of bone: slim vertebrae from the small of the back to the shins, and at its end a bird's fan."""
+    """The Wendigo's tail of bone: slim vertebrae from the small of the back to the shins, and at its end a bird's fan, of bone too."""
     ver = [W.talla(E.rugosa(E.vertebra(a), .012, 9, k), .030, 330, MARFIL, f=6, semilla=k, radio=.13) for k, a in enumerate((.7, .85))]
     lado = -1 if mujer else 1
     y0 = A.pega(bv, (0, .5, 1.00), 0)[0][1] + .030
@@ -398,41 +480,56 @@ def cola(P, J, T, bv, r, mujer):
     t /= np.linalg.norm(t)
     a = np.array((1.0, 0, 0)) - t * t[0]
     a /= np.linalg.norm(a)
-    for capa, (n, l, an) in enumerate(((11, .33, .026), (8, .19, .021))):
-        for q in np.linspace(-.80, .80, n):
+    for capa, (n, l, an) in enumerate(((9, .31, .036), (6, .15, .034))):
+        for k, q in enumerate(np.linspace(-.80, .80, n)):
             v = t * math.cos(q) + a * math.sin(q)
-            nn = np.cross(a, t)
             b = C[-1] - t * .02
-            ll = l * (1 - .18 * abs(q)) if mujer else l * (1.10 - .45 * abs(q))
-            P.pon(N.pluma([b, b + v * ll * .5 + (0, 0, -.004), b + v * ll + (0, 0, .020)], nn, an, N.NIEVE if mujer else (N.OXIDO if capa else N.PIZARRA), r, 9, .1, N.TINTA if mujer and not capa else None, .55), H)
+            P.pon(N.clavar(J.cuchillas[k % 2], b, v + (0, 0, .06), l * (1 - .18 * abs(q)) if mujer else l * (1.10 - .45 * abs(q)), an, np.cross(a, t)), H)
 
 
 def cinto(P, J, T, r, mujer):
-    """A narrow belt of leather with chains and stones, a flower of bone wool for a buckle, and what hangs at the hips."""
+    """A broad belt of leather bound in silver with a skull for a buckle (his, the bearded vulture's; hers, the musk deer's), plates
+    of bone over the hips one beside the other, chains, and what hangs between them."""
     CY = A.CY if mujer else 0.0
     H = P.fijo(Hips=1)
     baja = lambda t: .020 * math.cos(t)
     en = lambda t, z, f=.013: T.en(t, z - baja(t), f, CY)
     V, K, n = [], [], 84
-    filas = ((.968, .008), (.972, .014), (.990, .015), (1.008, .014), (1.012, .008))
+    filas = ((.950, .008), (.955, .015), (.985, .017), (1.016, .015), (1.021, .008))
     for z, f in filas:
         for i in range(n):
             V.append(en(tau * i / n, z, f)[0])
-            K.append(E.rgb(0x8a6a4c if z in (.972, 1.008) else 0x3f2c1f) * (.8 + .3 * math.sin(i * 2.1) ** 2))
+            K.append(E.rgb(0x6d777e if z in (.955, 1.016) else 0x3f2c1f) * (.8 + .3 * math.sin(i * 2.1) ** 2))
     P.pon((V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(4) for i in range(n)], K), H)
     for i in range(26):
         t = -math.pi + tau * (i + .5) / 26
-        if abs(t) > .22:
+        if abs(t) > .32:
             P.pon(W.llevar((J.plata, J.turquesa, J.plata, J.coral)[i % 4], en(t, .990, .018)[0], None, .020 if i % 2 else .015), H)
-    p, d = en(0, .990, .026)
-    P.pon(W.llevar(J.flor, p, None, .100 if mujer else .112), H)
+    p, d = en(0, .985, .030)
+    if mujer:
+        P.pon(W.llevar(J.ciervo, p + (0, 0, .006), None, .125), H)
+    else:                                                              # (seen from above: its beak hangs down over the wool)
+        P.pon(W.llevar(J.ave, p + (0, 0, .010), E.eje((0, -1, .55), (1, 0, 0)), .175), H)
+    for s in SX:
+        P.pon(W.llevar(J.flor, en(s * .36, .990, .022)[0], A.hacia((0, 0, -1), en(s * .36, .990)[1]), .062), H)
+    for fila, (z, l, f, ts) in enumerate(((.880, .20, .026, (.60, 1.02, 1.46, 1.92, 2.40)), (.915, .15, .040, (.80, 1.24, 1.70, 2.16)))):      # broken plates of bone, two rows
+        for k, t in enumerate(ts):
+            for s in SX:
+                p, d = en(s * t, z, f)
+                G = np.array((0, 0, 1.0)) - d * .16
+                G /= np.linalg.norm(G)
+                x = np.cross(d, G)
+                x /= np.linalg.norm(x)
+                P.pon(W.llevar(J.placas[(k + fila) % 3], p, np.stack([x, np.cross(G, x), G], 1) @ np.diag((.95, .55, 1)), l * r.uniform(.92, 1.08)), P.fijo(**{"Hips": .75, f"Thigh{LADO[s]}": .25}))
+                if fila:
+                    P.pon(W.llevar((J.turquesa, J.coral)[k % 2], en(s * t, .955, .024)[0], None, .020), H)
     for t0, t1, h in ((.15, 1.35, .070), (.25, 1.15, .110), (-.15, -1.35, .070), (-.25, -1.15, .110), (1.6, 2.8, .080), (-1.6, -2.8, .080)):       # chains that swing from it
         t = np.linspace(t0, t1, 11)
-        P.pon(E.cadena([en(a, .972 - h * math.sin(math.pi * k / 10), .020 + .006 * math.sin(math.pi * k / 10))[0] for k, a in enumerate(t)], .0135, .0018, PLATA), H)
-    for t, l in ((1.05, .22), (-1.05, .22), (1.45, .30), (-1.45, .30), (2.2, .26), (-2.2, .26)):                  # tassels and feathers at the hips
+        P.pon(E.cadena([en(a, .962 - h * math.sin(math.pi * k / 10), .036 + .008 * math.sin(math.pi * k / 10))[0] for k, a in enumerate(t)], .0170, .0026, HIERRO), H)
+    for t, l in ((.85, .24), (-.85, .24), (1.32, .32), (-1.32, .32), (2.28, .28), (-2.28, .28)):                  # tassels and feathers at the hips
         s = 1 if t > 0 else -1
         Hm = P.fijo(**{"Hips": .7, f"Thigh{LADO[s]}": .3})
-        a, d = en(t, .968, .020)
+        a, d = en(t, .955, .034)
         b = a + d * .030 + (0, 0, -l * .55)
         P.pon(N.ensarta([a, (a + b) / 2 + d * .012, b], (J.hueso, J.turquesa, J.hueso, J.coral), .013), Hm)
         P.pon(W.llevar(J.garra, b, A.hacia((0, 0, -1), d), .050), Hm)
@@ -440,7 +537,7 @@ def cinto(P, J, T, r, mujer):
             e = b + d * .010 + (r.normal(0, .018), r.normal(0, .018), -l * r.uniform(.40, .55))
             P.pon(N.pluma([b, (b + e) / 2 + d * .008, e], d, .013, N.NIEVE if mujer else (N.OXIDO if k % 2 else N.PIZARRA), r, 7, punta=N.TINTA if mujer else None), Hm)
     s = -1 if mujer else 1
-    p, d = en(s * .85, .985, .024)
+    p, d = en(s * .80, .985, .034)
     if mujer:                                                          # blue poppies at her hip; at his, the gorge's sea buckthorn
         for o, e in (((0, 0, 0), .066), ((.034 * s, .010, -.030), .050), ((-.018 * s, -.006, -.046), .044)):
             P.pon(W.llevar(J.azul, p + o, A.hacia((0, 0, -1), d), e), H)
@@ -452,7 +549,8 @@ def cinto(P, J, T, r, mujer):
 # ── Arms and legs ────────────────────────────────────────────────────────────────────────────────
 
 def brazos(P, J, bv, r, mujer):
-    """Bracers of wool and bone with a vane of feathers down their outside; a ring of stones on the upper arm; dark claws
+    """Bracers of wool and bone with a vane of blades down their outside; on one wrist a
+    shackle with what is left of its chain; a ring of stones on the upper arm; dark claws
     on the backs of the hands."""
     c = R.coords(P.body)                                               # her arms are not where the man's are: measured, and each on its own (beside it is the hip)
     suyo = sum(P.W[f"{j}Left"] for j in ("Shoulder", "Forearm", "Hand")) > .5
@@ -460,8 +558,13 @@ def brazos(P, J, bv, r, mujer):
     medio = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(c[suyo & (np.abs(c[:, 2] - z) < .012)]) for z in zs])
     bv = BVHTree.FromPolygons([Vector(q) for q in c], [tuple(p.vertices) for p in P.body.data.polygons if suyo[p.vertices[0]]])
     M = A.Miembro(bv, lambda z: (np.interp(z, zs, medio[:, 0]), np.interp(z, zs, medio[:, 1])), zs)
-    ton = N.NIEVE if mujer else N.PIZARRA
     for s in SX:
+        if s == (1 if mujer else -1):                                  # the shackle they broke
+            q, g = M.eje(.900), M.radio(.900) + .010
+            F = P.fijo(**{f"Forearm{LADO[s]}": 1})
+            P.pon(W.llevar(J.grillete, q, E.eje(np.cross(*M.marco(.900)), (1, 0, 0)), g / .5, s), F)
+            e = q + (.012, -g * 1.22, -.012)
+            P.pon(W.llevar(E.cadena([e, e + (.004, -.012, -.05), e + (.0, -.006, -.125)], .0230, .0036, HIERRO), lado=s), F)
         F, B, H = (P.fijo(**{f"{j}{LADO[s]}": 1}) for j in ("Forearm", "Shoulder", "Hand"))
         P.pon(A.venda(M, 1.095, .905, .3, 7.0, .036, (0x9a8a72, 0xe2d6bf), r, .005, s), F)
         for z in (1.092, .912):
@@ -474,13 +577,13 @@ def brazos(P, J, bv, r, mujer):
             cu, ca = W.escama(*a[:5], **a[5])
             P.pon(W.llevar(W.talla(E.une(.002, cu, ca), .0026, 260, MARFIL, (0, 0, 1), 110, k, .3, .010), lado=s), F)
             P.pon(W.llevar(J.turquesa if k % 2 else J.coral, a[0] + a[1] * .004, None, .014, s), F)
-        for k in range(12):                                            # the vane: short at the wrist, long at the elbow, back and down
-            u = k / 11
+        for k in range(7):                                             # a vane of bone: short at the wrist, long at the elbow, back and down
+            u = k / 6
             p, d = M.en(.75, .915 + .17 * u, .008)
             v = d * .80 + np.array((0, .25, -.55 + .35 * u))
             v /= np.linalg.norm(v)
-            l = .085 + .085 * u
-            P.pon(W.llevar(N.pluma([p, p + v * l * .5, p + v * l + (0, 0, -.012)], np.cross(v, (0, 0, 1)), .0150, ton if k % 3 or mujer else N.OXIDO, r, 7, punta=N.TINTA if mujer else None), lado=s), F)
+            l = .070 + .080 * u
+            P.pon(W.llevar(N.clavar(J.cuchillas[k % 2], p, v, l, .024, np.cross(v, (0, 0, 1))), lado=s), F)
         a = np.linspace(0, tau, 25)
         P.pon(W.llevar(N.ensarta([M.en(q, 1.268 + .006 * math.cos(q), .006)[0] for q in a], (J.turquesa, J.hueso, J.coral, J.hueso), .0140), lado=s), B)
         P.pon(A.venda(M, 1.286, 1.284, 0, 1.05, .010, (0x3f2c1f, 0x8a6a4c), r, .004, s), B)
@@ -493,7 +596,7 @@ def brazos(P, J, bv, r, mujer):
 def patas(P, J, bv, r, mujer):
     """A bird's legs for greaves: a ruff of feathers under the knee, scutes one under the other down the shin, and over the
     bare foot three long toes of bone with their claws and a spur behind."""
-    M = A.Miembro(bv, lambda z: (.106, .035), np.arange(.07, .46, .03))
+    M = A.Miembro(bv, lambda z: (.106, .035), np.arange(.07, .52, .03))
     ton = N.NIEVE if mujer else N.OXIDO
     esc = ESCUDO_ELLA if mujer else N.ESCUDO
     for s in SX:
@@ -510,7 +613,11 @@ def patas(P, J, bv, r, mujer):
                 q = N.pluma([p, p + d * .024 + (0, 0, -l * .45), p + d * .020 + (0, 0, -l * r.uniform(.9, 1.1))], d, .0165, ton if capa or mujer else N.PIZARRA, r, 7)
                 P.pon(W.llevar(q, lado=s), S)
         P.pon(A.venda(M, .402, .400, 0, 1.05, .014, (0x3f2c1f, 0x8a6a4c), r, .016, s), S)
-        for k, (t, e) in enumerate(((-.35, .100), (.75, .080), (-1.5, .085))):      # a cloud caught on it
+        x = M.eje(.40)[0]                                              # the knee's plate, with its point up
+        q, q2 = ((np.array(bv.ray_cast(Vector((x, -.3, z)), Vector((0, 1, 0)), .4)[0]) + (0, -f, 0), np.array((0, -1.0, 0))) for z, f in ((.475, .012), (.415, .024)))
+        placas(P, S, [(q[0], q[1] + (0, 0, .15), .062, .092, .135, dict(punta=.030)), (q2[0], q[1], .066, .100, .085, dict(punta=.020))], s)
+        P.pon(W.llevar(J.garra, q[0] + q[1] * .003 + (0, 0, .006), A.hacia(q[1] + (0, 0, .9), (0, 0, -1)), .060, s), S)
+        for k, (t, e) in enumerate(((.10, .100), (.75, .080), (-1.5, .085))):      # a cloud caught on it
             p, d = M.en(t, .398, .016)
             P.pon(W.llevar(J.nubes[k], p, A.hacia((0, 0, -1), d), e, s), S)
         piso = lambda x, y: np.array((x, y, max(.012, bv.ray_cast(Vector((x, y, .11)), Vector((0, 0, -1)), .11)[0].z if bv.ray_cast(Vector((x, y, .11)), Vector((0, 0, -1)), .11)[0] else 0) + .007))
@@ -540,7 +647,7 @@ def persona(mujer):
     pelo = peinado(P, J, r, mujer)
     (corona if mujer else casco)(P, J, r)
     sin = os.environ.get("WENDIGO_SIN", "").split(",")                 # to look at one part sooner: the pieces to leave out
-    for f, a in ((hombros, (P, J, bv, r, mujer)), (collares, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), (alas, (P, J, bv, r, mujer)), (cola, (P, J, T, bv, r, mujer)), (cinto, (P, J, T, r, mujer)),
+    for f, a in ((hombros, (P, J, R.bvh_of([body, tela[1]]), r, mujer)), (pechera, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), *([] if mujer else [(manto, (P, bv, r))]), (collares, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), (alas, (P, J, bv, r, mujer)), (cola, (P, J, T, bv, r, mujer)), (cinto, (P, J, T, r, mujer)),
                  (brazos, (P, J, bv, r, mujer)), (patas, (P, J, bv, r, mujer))):
         if f.__name__ not in sin:
             f(*a)

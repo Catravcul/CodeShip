@@ -79,10 +79,14 @@ hay lámina: **el diseño es nuestro**, hasta que Berón dibuje el suyo.
   sagrado se usa de adorno**: ni deidades, ni escritura, ni banderas o cuentas de oración, ni máscaras de las danzas.
 - **Él:** el quebrantahuesos (plumas pizarra y óxido) y los cuernos largos del antílope chirú en un casco de calavera; edelweiss
   y espino amarillo. **Ella:** la grulla cuellinegra (blanco con puntas negras) y los colmillos del ciervo almizclero en una
-  corona con dos alas; amapola azul. Los dos: alas de hueso y pluma, nubes en hombros y rodillas, patas de ave y cola de hueso.
+  corona con dos alas de hueso; amapola azul. Los dos: nubes en hombros y rodillas y cola de hueso.
+- **Armadura y alas** (Berón, 2026-12-27: «deberían llevar hombreras o capas, cinturones, huesos, las alas deben ser puros
+  huesos, pues su referencia es el wendigo de hielo»): hombreras de placas y huesos rotos, pechera de costillas, cinturón con
+  cráneo (de quebrantahuesos él, de ciervo almizclero ella), faldar de placas rotas, rodilleras, cadenas y un grillete roto en
+  una muñeca; él, además, una capa corta de lana rasgada. **Las alas no llevan ni una pluma**: cada pluma es un hueso.
 - **Liberados:** la figura encorvada del Wendigo del Polo, con sus huesos (`CUERPO_NUBES_EL`, `CUERPO_NUBES_ELLA` en
-  `adapters/three/wendigo.ts`), y dos alas que cuelgan del tronco siempre derechas (`alas`), patas de rapaz con garras,
-  plumaje en vez de placas, melena de nubes y brillo turquesa (`brillo`).
+  `adapters/three/wendigo.ts`), y dos alas que cuelgan del tronco siempre derechas (`alas`), de puro hueso, patas de rapaz
+  con garras, hojas y placas de hueso rotas sobre un plumaje corto, cinturón con cráneo, cadenas y grilletes, melena de nubes y brillo turquesa (`brillo`).
 - **Espíritus** (seis, cuatro con cada uno), y por qué merecen que se les vea:
 
 | Animal | Con quién | Lo que le hemos hecho | Fuente |

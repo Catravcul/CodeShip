@@ -1,8 +1,10 @@
 """
 THE WENDIGOS OF THE CLOUDS, FREED (Berón 2026-12-27: «la versión liberada debe ser más animal… nuestra versión liberada del
 wendigo hombre es la que mejor representa»). Beasts bent on all fours like the Polo's man, on the same bones of the game's
-`Wendigo` (src/adapters/three/wendigo.ts, `CUERPO_NUBES_EL` and `CUERPO_NUBES_ELLA`), but made of air: great wings that
-hang half folded from their backs, plumage where he has blades of bone, a mane of clouds and a bird's scaled legs.
+`Wendigo` (src/adapters/three/wendigo.ts, `CUERPO_NUBES_EL` and `CUERPO_NUBES_ELLA`), but of the air: great wings of
+bare bone that hang half folded from their backs (Berón 2026-12-27: «las alas deben ser puros huesos, pues su referencia es
+el Wendigo de hielo»), his blades of bone on shoulders and limbs over a thinner plumage, the belt, the chains and the broken
+shackles of what they wore in peace, a mane of clouds and a bird's scaled legs.
 
 HE is the bearded vulture under a male chiru's horns: a hooked beak, slate feathers and the rust of its breast.
 SHE is the black-necked crane with the musk deer's skull and tusks: white feathers tipped black, a crest swept back.
@@ -25,7 +27,7 @@ import numpy as np
 import esculpir as E
 import nubes_piezas as N
 import wendigo_liberado as W
-from lamina_wendigo import garra, llevar, talla
+from lamina_wendigo import garra, llevar, placa, talla
 
 SX, tau = W.SX, W.tau
 ELLA = False
@@ -53,10 +55,17 @@ def mira(cara, arriba=(0, 0, 1)):
     return np.c_[np.cross(y, z), y, z]
 
 
+HIERRO = (0x101316, 0x565f68, 0xb4bec6)                                 # the worn silver of the chains, the belt and the shackles
+
+
+def cuchillas(caras=260):
+    return [N.cuchilla(k, caras) for k in range(2)]
+
+
 def colgadas(r, raices, cae, n, largos, ancho=.07):
     """Long feathers where the Polo's beast wears torn cloth: they hang from the points `raices` towards `cae`."""
     P, cae = [], np.asarray(cae, float) / np.linalg.norm(cae)
-    for i in range(n):
+    for i in range(14 if n > 30 else n):                                 # (the trunk's, few: behind them are its ribs, its chains and the belt)
         p = np.asarray(raices[i % len(raices)], float) + r.normal(0, .02, 3)
         f = np.array((p[0], p[1], 0))
         f /= np.linalg.norm(f) + 1e-9
@@ -135,7 +144,7 @@ def cabeza_el(r):
 
 
 def cabeza_ella(r):
-    """The musk deer's narrow skull with its long curved tusks, and a crest of the crane's black tipped feathers in place of antlers."""
+    """The musk deer's narrow skull with its long curved tusks, and a crest of bare bone, the wings of her crown, in place of antlers."""
     craneo = E.une(.045, E.elipsoide((0, .02, .01), (.132, .170, .125)),
                    E.barrido([(0, -.06, -.005), (0, -.24, -.055), (0, -.40, -.105), (0, -.50, -.135)], [.112, .078, .052, .034], [.090, .068, .048, .030], (0, -.3, 1)),
                    E.espejo(E.barrido([(.098, -.17, -.055), (.140, -.08, -.045), (.132, .04, -.03)], [.020, .022, .018], [.026, .030, .026], (1, 0, 0))),
@@ -146,19 +155,20 @@ def cabeza_ella(r):
     dientes = [E.espejo(E.barrido([(x, y, z), (x * 1.04, y - .006, z - l)], [.0125, .003])) for x, y, z, l in
                ((.060, -.375, -.125, .05), (.068, -.325, -.110, .045), (.076, -.275, -.096, .04), (.084, -.225, -.084, .035))]
     P = [talla(E.rugosa(E.resta(.012, E.une(.010, craneo, *colmillos, *dientes), cuenca, nariz), .0035, 30, 3, (0, 1, .2)), .0065, 8500, W.CRANEO, (0, 1, .25), 26, 3, .4, .05)]
+    H = cuchillas(200)
     for k in range(9):                                                   # the red patch the crane carries on its crown
         b = np.array((.05 * math.sin(k * 2.4) * (k / 9), -.10 + .018 * k, .125))
         P.append(N.pluma([b, b + (0, .05, .045), b + (0, .12, .055)], (0, -.3, 1), .026, N.CORAL, r, 5))
     for s in SX:
         # the crest: two small wings back and up from the temples, as the crown she wears in peace
-        for capa, (n, l0, an) in enumerate(((13, 1.0, .042), (10, .55, .036))):
+        for capa, (n, l0, an) in enumerate(((9, 1.0, .042), (7, .50, .040))):
             for i in range(n):
                 u = i / (n - 1)
                 b = np.array((s * (.105 + .02 * capa), .02 + .10 * (1 - u), .075 + .055 * u - .05 * (1 - u)))
                 d = np.array((s * (.46 + .10 * u), 1.0 - .55 * u, .12 + .95 * u))
                 d /= np.linalg.norm(d)
                 l = (.42 + .50 * u ** 1.2) * l0 * r.uniform(.95, 1.05)
-                P.append(N.pluma([b, b + d * l * .5 + (s * .035, -.01, .0), b + d * l + (0, .06, 0)], (s, -.45, .25), an, TON, r, 8, .1, PUNTA if not capa else None, .64))
+                P.append(N.clavar(H[i % 2], b, d, l, an * 1.55, (s, -.45, .25)))
         for k in range(12):
             b = np.array((s * .125, .02 + .012 * k, -.02 - .010 * k))
             l = r.uniform(.20, .32)
@@ -198,15 +208,14 @@ def cuello(r):
 
 
 def torso(r):
-    """The Polo beast's trunk of ribs and vertebrae without its blades: over its back and shoulders lies plumage, and
-    round the root of its neck a mane of clouds. Its breast stays open: the ribs show, and what glows inside."""
+    """The Polo beast's trunk of ribs and vertebrae with its blades of bone on back and shoulders; under them some plumage,
+    round the root of its neck a mane of clouds, and across its breast, open, the chains it broke."""
     P, B = W.torso(r)
-    P = P[:13] + P[15:]                                                  # (13 and 14: the blades that stand on its back and on its shoulders)
     arriba = np.array((0, math.sin(W.ENCORVA), math.cos(W.ENCORVA)))
-    for i in range(9):                                                   # from the shoulders to the small of the back, each row over the next
-        z = 1.10 - .125 * i
+    for i in range(6):                                                   # from the shoulders to the small of the back, each row over the next
+        z = 1.02 - .165 * i
         a, b = float(np.interp(z, (.05, .4, .8, 1.1), (.19, .27, .40, .33))), float(np.interp(z, (.05, .4, .8, 1.1), (.17, .21, .29, .20)))
-        n = 17
+        n = 13
         for j in range(n):
             g = math.pi / 2 + (j + .5 * (i % 2) - n / 2 + .25) / n * 3.9    # round its back, open in front
             d = np.array((math.cos(g), math.sin(g), 0))
@@ -215,52 +224,83 @@ def torso(r):
             P.append(N.pluma([o, o + d * l * .22 + (0, 0, -l * .5), o + d * l * .26 + (0, 0, -l)], d + (0, 0, .3), .052, SEGUNDO if (i < 2 and not ELLA) or r.random() < .12 else TON, r, 6, .08, PUNTA if ELLA and i % 4 == 3 else None, .7))
     sitios = []
     for s in SX:
-        sitios += [((s * .33, -.05, 1.07), (s * .9, -.5, .3), arriba, .46), ((s * .16, -.24, 1.03), (s * .35, -1, .1), arriba, .34), ((s * .22, .20, 1.10), (s * .5, .8, .6), arriba, .44)]
-    P += nubes(sitios + [((0, .27, 1.00), (0, 1, .5), arriba, .40)])
+        sitios += [((s * .17, -.23, 1.06), (s * .35, -1, .1), arriba, .32), ((s * .20, .16, 1.16), (s * .5, .8, .6), arriba, .36)]
+    P += nubes(sitios)
+    J = [talla(placa(k), .018, 460, W.HUESO, (0, 0, 1), 26, k, .45, .06) for k in range(3)]
+    cae = -arriba
+    for s in SX:                                                         # broken plates over the shoulders, two rows, as on its pauldrons in peace
+        for fila, (n, rad, z, l) in enumerate(((5, .40, 1.00, .56), (4, .30, 1.13, .44))):
+            for k in range(n):
+                g = -1.15 + 2.3 * (k + .25 * fila) / (n - 1)
+                f = np.array((s * math.cos(g), math.sin(g) * .75, 0))
+                G = -(cae + f * (.42 + .25 * fila)) / np.linalg.norm(cae + f * (.42 + .25 * fila))
+                x = np.cross(f, G)
+                x /= np.linalg.norm(x)
+                P.append(llevar(J[(k + fila) % 3], np.array((s * .06, .02, z)) + f * rad - G * l * .40, np.stack([x, np.cross(G, x), G], 1) @ np.diag((.80, .60, 1)), l))
+    for a, b, c in (((-.34, -.14, 1.00), (.02, -.44, .74), (.32, -.16, .98)), ((-.30, -.18, .92), (-.06, -.44, .58), (.34, -.14, .86))):
+        P.append(E.cadena([a, b, c], .072, .0105, HIERRO))
     return P, B + W.venas([(0, -.255, .40), (.03, -.29, .62), (-.02, -.30, .86)], 5, r, .0065, .03)
 
 
 def pelvis(r):
-    """The hips: bone, the belt of beads and flowers that is left of what it wore in peace, and the long feathers of a bird's rump."""
+    """The hips: bone, the belt it wore in peace with its skull, its beads, its plates and its chains, and the long feathers of a bird's rump."""
     ala = E.espejo(E.une(.03, E.barrido([(.04, .10, .06), (.17, .06, .10), (.27, -.04, .03), (.20, -.13, -.07)], [.07, .09, .075, .03], [.022, .024, .022, .016], (1, 0, 0)), E.barrido([(.20, -.13, -.07), (.08, -.16, -.13), (.0, -.15, -.12)], [.03, .03, .03], [.02, .02, .02], (0, -1, 0))))
     P = [talla(E.rugosa(E.une(.02, ala, E.barrido([(0, .14, .10), (0, .17, -.02), (0, .15, -.14)], [.075, .06, .02], [.03, .03, .014], (0, 1, 0))), .004, 28, 9, (1, 0, 0)), .009, 3000, W.HUESO, (1, 0, 0), 24, 9, .35, .05),
          talla(E.elipsoide((0, .0, -.02), (.23, .14, .15)), .016, 600, W.TENDON, radio=.06)]
-    for vuelta, (sx, sy, z, n) in enumerate(((.255, .165, -.04, 20), (.275, .180, -.09, 22))):
+    for vuelta, (sx, sy, z, n) in enumerate(((.255, .165, -.04, 14), (.275, .180, -.09, 16))):
         for k in range(n):
             a = tau * (k + .5 * vuelta) / n
             d = np.array((math.sin(a), -math.cos(a), 0))
             o = np.array((sx * d[0], sy * d[1], z))
             frente, lado = max(0, -d[1]), abs(d[0])
-            l = (.62 if frente > .75 else .30 if lado > .8 else .85 if d[1] > .5 else .40) * r.uniform(.85, 1.15) * (1 - .25 * vuelta)
+            l = (.30 if frente > .75 else .30 if lado > .8 else .75 if d[1] > .5 else .36) * r.uniform(.85, 1.15) * (1 - .25 * vuelta)
             P.append(N.pluma([o, o + d * .09 + (0, 0, -l * .5), o + d * (.10 + .16 * max(0, d[1])) + (0, 0, -l)], d + (0, 0, .2), .062, SEGUNDO if vuelta else TON, r, 8, .1, PUNTA if not vuelta else None))
     J = [N.cuenta(t, .16, 60) for t in (N.TURQUESA, N.CORAL, N.AMBAR)] + [N.cuenta(N.MARFIL, .16, 60)]
     t = np.linspace(-math.pi, math.pi, 25)
     P.append(N.ensarta(np.c_[.285 * np.sin(t), -.195 * np.cos(t), .0 - .05 * np.cos(t) ** 2], [J[0], J[3], J[1], J[3], J[2], J[3]], .046))
-    P.append(llevar(N.amapola() if ELLA else N.leontopodio(), (0, -.205, -.055), None, .20))
-    P += nubes([((s * .235, -.10, .05), (s, -.7, .2), (0, 0, 1), .26) for s in SX], 3)
+    c = np.linspace(-math.pi, math.pi, 41)
+    P.append(talla(E.barrido(np.c_[.272 * np.sin(c), -.182 * np.cos(c), .0 - .05 * np.cos(c) ** 2], [.018] * 41, [.052] * 41, (0, 0, 1), 160), .012, 900, (0x15100c, 0x46362a, 0x8a735c), radio=.04))
+    P.append(llevar(N.craneo_ciervo(2200) if ELLA else N.craneo_ave(2200), (0, -.30, -.05), None if ELLA else E.eje((0, -1, .55), (1, 0, 0)), .38 if ELLA else .50))
+    K = [talla(placa(k + 3), .018, 560, W.HUESO, (0, 0, 1), 26, k, .45, .06) for k in range(3)]
+    for s in SX:                                                         # broken plates over the hips, and the chains that swing between them
+        for k, (g, l) in enumerate(((.62, .44), (1.05, .54), (1.50, .58), (1.98, .50))):
+            f = np.array((s * math.sin(g), -math.cos(g), 0))
+            G = (np.array((0, 0, 1.0)) - f * .34) / math.hypot(1, .34)
+            x = np.cross(f, G)
+            P.append(llevar(K[k % 3], np.array((.30 * f[0], .205 * f[1], -.03)) - G * l * .42, np.stack([x, np.cross(G, x), G], 1) @ np.diag((.90, .60, 1)), l))
+        P.append(llevar(N.amapola() if ELLA else N.leontopodio(), (s * .165, -.195, -.03), mira((s * .5, -1, 0)), .13))
+        for cae, e in ((.20, .056), (.34, .064)):
+            t = np.linspace(.15, 1.45, 9)
+            P.append(E.cadena(np.c_[s * .33 * np.sin(t), -.26 * np.cos(t), -.06 - cae * np.sin(np.linspace(0, math.pi, 9))], e, e * .15, HIERRO))
     return P, []
 
 
+W_brazo, W_antebrazo, W_muslo, W_pierna = W.brazo, W.antebrazo, W.muslo, W.pierna     # the Polo beast's own limbs, for their blades
+
+
 def brazo(r):
-    """The upper arm: bone and sinew under plumage."""
+    """The upper arm: bone and sinew under plumage, and the Polo beast's blades over it."""
     P = [talla(E.rugosa(W.largo(.82, .085, .066), .004, 26, 11, (0, 0, 1)), .0085, 1500, W.VIEJO, (0, 0, 1), 24, 11, .45, .05),
          talla(E.rugosa(E.barrido([(.0, .03, -.02), (.0, .05, -.36), (.0, .03, -.80)], [.10, .118, .08], [.09, .104, .07], (0, 1, 0)), .010, 12, 3, (0, 0, 1)), .011, 900, W.TENDON, (0, 0, 1), 18, 3, .3, .05)]
-    P += plumaje(r, .82, .130, .088, 6, 9, .30, .050, -2.4, 2.4, tonos=(TON, TON, SEGUNDO))
+    P += W_brazo(r)[0][2:3] + plumaje(r, .82, .120, .084, 4, 7, .27, .046, -2.4, 2.4, tonos=(TON, TON, SEGUNDO))
     return P, W.venas([(-.06, -.07, -.10), (-.07, -.075, -.40), (-.05, -.06, -.72)], 2, r, .0045, .012)
 
 
 def antebrazo(r):
-    """The forearm: two bones in sinew, scaled like a bird's leg towards the wrist, and a fringe of long feathers behind it."""
+    """The forearm: two bones in sinew, scaled like a bird's leg towards the wrist, a
+    fringe of blades behind it, and a broken shackle at the wrist."""
     dos = E.une(.012, E.barrido([(.034, 0, 0), (.040, .0, -.43), (.030, 0, -.86)], [.056, .036, .048]), E.barrido([(-.036, .01, 0), (-.034, .015, -.43), (-.030, 0, -.86)], [.046, .030, .040]),
                 E.elipsoide((0, 0, 0), (.10, .07, .065)), E.elipsoide((0, 0, -.86), (.08, .052, .052)), E.barrido([(0, .04, .02), (0, .17, .12), (0, .30, .36)], [.05, .038, .006]))
     P = [talla(E.rugosa(dos, .0035, 26, 13, (0, 0, 1)), .0080, 1800, W.VIEJO, (0, 0, 1), 24, 13, .45, .05),
          escudos([(0, .015, -.36), (0, .015, -.60), (0, .005, -.85)], [.078, .066, .052], 6, 1200)]
     P += plumaje(r, .86, .112, .090, 4, 9, .26, .046, desde=.0, hasta=.36, tonos=(TON, TON, SEGUNDO))
-    for i in range(13):                                                  # the fringe: like a wing's quills along the arm
-        u = i / 12
-        b = np.array((.02, .055, -.06 - .70 * u))
-        l = (.34 + .16 * math.sin(math.pi * u)) * r.uniform(.94, 1.06)
-        P.append(N.pluma([b, b + (.03, l * .45, -l * .42), b + (.03, l * .62, -l * .88)], (1, .1, .1), .040, TON, r, 7, .1, PUNTA, .6))
+    H = cuchillas(200)
+    for i in range(8):                                                   # the fringe: blades of bone, like a wing's quills along the arm
+        u = i / 7
+        P.append(N.clavar(H[i % 2], (.02, .055, -.06 - .66 * u), (.03, .62, -.88), (.34 + .14 * math.sin(math.pi * u)) * r.uniform(.94, 1.06), .062, (1, .1, .1)))
+    P += W_antebrazo(r)[0][2:3]
+    P.append(llevar(N.grillete(900), (0, .005, -.80), None, .200))        # the shackle, and what is left of its chain
+    P.append(E.cadena([(0, -.125, -.81), (.02, -.150, -.92), (.02, -.130, -1.10)], .068, .0105, HIERRO))
     return P, W.venas([(-.05, -.04, -.08), (-.05, -.035, -.45), (-.04, -.03, -.80)], 2, r, .004, .010)
 
 
@@ -268,7 +308,7 @@ def muslo(r):
     """The thigh in a bird's long breeches."""
     P = [talla(E.rugosa(W.largo(.78, .10, .085), .004, 26, 18, (0, 0, 1)), .0090, 1400, W.VIEJO, (0, 0, 1), 24, 18, .45, .05),
          talla(E.rugosa(E.barrido([(0, .03, .04), (0, .05, -.34), (0, .03, -.76)], [.165, .180, .115], [.15, .162, .105], (0, 1, 0)), .012, 10, 5, (0, 0, 1)), .013, 1000, W.TENDON, (0, 0, 1), 16, 5, .3, .06)]
-    P += plumaje(r, .78, .180, .130, 8, 13, .32, .058, desde=-.16, tonos=(TON,) if ELLA else (SEGUNDO, SEGUNDO, TON), hasta=.90)
+    P += W_muslo(r)[0][2:3] + plumaje(r, .78, .172, .125, 6, 11, .30, .056, desde=-.16, tonos=(TON,) if ELLA else (SEGUNDO, SEGUNDO, TON), hasta=.90)
     return P, []
 
 
@@ -276,7 +316,7 @@ def pierna(r):
     """The shin: feathers to its middle, and from there the bare scaled leg."""
     P = [talla(E.rugosa(E.une(.012, W.largo(.78, .075, .058), E.barrido([(0, -.03, .03), (0, -.10, .05), (0, -.17, .12)], [.05, .036, .006])), .0035, 26, 20, (0, 0, 1)), .0085, 1200, W.VIEJO, (0, 0, 1), 24, 20, .45, .05),
          escudos([(0, .035, -.10), (0, .045, -.36), (0, .01, -.76)], [.110, .092, .062], 8, 1700)]
-    P += plumaje(r, .78, .128, .105, 4, 11, .27, .048, desde=.0, hasta=.36, tonos=(TON,) if ELLA else (SEGUNDO, SEGUNDO, TON), punta=PUNTA if ELLA else None)
+    P += W_pierna(r)[0][2:3] + plumaje(r, .78, .120, .100, 3, 10, .25, .046, desde=.0, hasta=.30, tonos=(TON,) if ELLA else (SEGUNDO, SEGUNDO, TON), punta=PUNTA if ELLA else None)
     return P, []
 
 
@@ -310,46 +350,47 @@ def cola(r, k):
 
 
 def punta_cola(r):
-    """The fan the tail ends in: his, a wedge like the bearded vulture's; hers, the crane's drooping plumes."""
+    """The fan of bone the tail ends in: his, a wedge like the bearded vulture's; hers, rounder."""
     P = [talla(E.barrido([(0, 0, .02), (0, .0, -.10), (0, 0, -.22)], [.032, .028, .010]), .008, 200, W.HUESO, radio=.03)]
-    for capa, (n, l, an) in enumerate(((13, .88, .070), (9, .48, .056))):
-        for q in np.linspace(-.72, .72, n):
+    H = cuchillas()
+    for capa, (n, l, an) in enumerate(((9, .84, .100), (6, .40, .090))):
+        for k, q in enumerate(np.linspace(-.72, .72, n)):
             v = np.array((math.sin(q), 0, -math.cos(q)))
-            b = v * .04 + (0, -.012 * capa, 0)
-            ll = l * ((1 - .16 * abs(q)) if ELLA else (1.08 - .62 * abs(q)))
-            P.append(N.pluma([b, b + v * ll * .5 + (0, .03, 0), b + v * ll + (0, -.06 if ELLA else .02, 0)], (0, -1, 0), an, SEGUNDO if capa else TON, r, 9, .1, PUNTA if not capa else None, .62))
+            P.append(N.clavar(H[k % 2], v * .04 + (0, -.014 * capa, 0), v, l * ((1 - .16 * abs(q)) if ELLA else (1.08 - .62 * abs(q))), an, (0, -1, 0)))
     return P, []
 
 
 CODO, MUN, FIN = np.array((.32, .26, -.06)), np.array((.56, .08, .58)), np.array((.30, .10, -.14))     # the wing's elbow and wrist from its root, and its finger's end from the wrist
 
 
-def quillas(r, b, v, l, an, tonos, punta, desde=.62):
-    v = np.asarray(v, float) / np.linalg.norm(v)
-    return N.pluma([b, b + v * l * .5 + (.02, .05, 0), b + v * l + (0, .02, 0)], (.25, 1, .1), an, tonos, r, 10, .10, punta, desde)
-
-
 def ala0(r):
-    """The wing's arm: from the back up to the wrist, its quills hanging behind it in three layers."""
-    hueso = E.une(.02, E.barrido([(0, 0, 0), CODO * .5 + (0, .03, .0), CODO], [.062, .042, .052]), E.barrido([CODO, (CODO + MUN) / 2 + (.03, .03, 0), MUN], [.050, .034, .046]), E.elipsoide(CODO, .06), E.elipsoide(MUN, .055),
-                  E.barrido([MUN, MUN + (.02, -.09, .10), MUN + (.0, -.20, .13)], [.036, .024, .003]))
-    P = [talla(E.rugosa(hueso, .004, 26, 51), .0090, 2600, W.HUESO, (0, 0, 1), 24, 51, .4, .05)]
-    for capa, (n, l0, an, dy) in enumerate(((13, 1.0, .074, .03), (12, .60, .066, .0), (11, .32, .056, -.03))):
+    """The wing's arm: from the back up to the wrist, two bones side by side past the elbow, and blades of bone where a bird
+    has its quills, a row of short ones over their heads."""
+    H = cuchillas(300)
+    d = np.cross(MUN - CODO, (0, 1, 0))
+    d = d / np.linalg.norm(d) * .036
+    hueso = E.une(.016, E.barrido([(0, 0, 0), CODO * .5 + (0, .03, .0), CODO], [.074, .046, .058]), E.elipsoide(CODO, .072),
+                  E.barrido([CODO + d, (CODO + MUN) / 2 + d * 1.5 + (.01, .02, 0), MUN + d * .6], [.040, .028, .038]), E.barrido([CODO - d, (CODO + MUN) / 2 - d * 1.3 + (.01, .02, 0), MUN - d * .6], [.034, .022, .034]),
+                  E.elipsoide(MUN, .064), E.barrido([MUN, MUN + (.02, -.11, .13), MUN + (.0, -.25, .16)], [.040, .028, .004]))
+    P = [talla(E.rugosa(hueso, .004, 26, 51), .0090, 3800, W.HUESO, (0, 0, 1), 24, 51, .4, .05)]
+    for capa, (n, l0, an, dy) in enumerate(((9, 1.0, .125, .03), (7, .34, .110, -.03))):
         for i in range(n):
             u = i / (n - 1)
-            b = (CODO * (.35 + .65 * min(1, u * 3)) if u < 1 / 3 else CODO + (MUN - CODO) * (u * 1.5 - .5)) + (0, dy, 0)
-            P.append(quillas(r, b, (-.10 + .30 * u, .16, -1), (.90 + .50 * u) * l0 * r.uniform(.95, 1.05), an, SEGUNDO if capa == 2 and not ELLA else TON, PUNTA if capa == 0 else None, .70))
+            b = (CODO * (.45 + .55 * min(1, u * 3)) if u < 1 / 3 else CODO + (MUN - CODO) * (u * 1.5 - .5)) + (0, dy, 0)
+            P.append(N.clavar(H[i % 2], b, (-.10 + .30 * u, .16, -1), (.86 + .50 * u) * l0 * r.uniform(.93, 1.06) * (.66 if capa == 0 and i == 4 else 1), an, (.25, 1, .1)))
+    P.append(E.cadena([CODO + (0, -.07, 0), (CODO + MUN) / 2 + (.05, -.13, -.14), MUN + (0, -.07, -.03)], .070, .0105, HIERRO))
     return P, []
 
 
 def ala1(r):
-    """The wing's hand, from the wrist: one long finger and the great primaries, fanned outwards."""
-    P = [talla(E.rugosa(E.une(.01, E.barrido([(0, 0, 0), FIN * .5 + (.05, .01, .04), FIN], [.046, .032, .008]), E.barrido([(0, 0, .0), (.07, -.02, .05), (.15, -.02, .04)], [.028, .020, .004])), .003, 26, 52), .0085, 1100, W.HUESO, (0, 0, 1), 24, 52, .4, .05)]
-    for capa, (n, l0, an, dy) in enumerate(((11, 1.0, .072, .03), (9, .52, .062, .0), (8, .28, .052, -.03))):
+    """The wing's hand, from the wrist: one long finger and the great blades of bone, fanned outwards."""
+    H = cuchillas(300)
+    P = [talla(E.rugosa(E.une(.01, E.barrido([(0, 0, 0), FIN * .5 + (.05, .01, .04), FIN], [.054, .038, .010]), E.barrido([(0, 0, .0), (.07, -.02, .05), (.15, -.02, .04)], [.034, .024, .005])), .003, 26, 52), .0085, 1300, W.HUESO, (0, 0, 1), 24, 52, .4, .05)]
+    for capa, (n, l0, an, dy) in enumerate(((8, 1.0, .130, .03), (6, .32, .110, -.03))):
         for i in range(n):
             u = i / (n - 1)
             l = (1.42 + .34 * math.sin(math.pi * min(1, u * .85))) * (1 - .22 * u) * l0
-            P.append(quillas(r, FIN * u + (0, dy, 0), (.20 + .62 * u, .16 - .04 * u, -1), l * r.uniform(.97, 1.03), an, SEGUNDO if capa == 2 and not ELLA else TON, PUNTA if capa == 0 else None, .58))
+            P.append(N.clavar(H[i % 2], FIN * u + (0, dy, 0), (.20 + .62 * u, .16 - .04 * u, -1), l * r.uniform(.96, 1.04) * (.70 if capa == 0 and i == 5 else 1), an * (1 - .2 * u), (.25, 1, .1)))
     return P, []
 
 

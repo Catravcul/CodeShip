@@ -775,15 +775,18 @@ tope. La lámina no está en el repo.
   tiras negras a los lados y por detrás, abierta delante; tiras que cuelgan de los antebrazos; sin cola.
 - **Cómo está hecho:** `wendigo_liberada.py` toma las piezas de `wendigo_liberado.py` y cambia lo suyo: tonos, `astas`,
   `cabeza` (el pelo), `pelvis`, `muslo`, `antebrazo`, y `AJUSTE` (`fino`: estrecha cada pieza alrededor de su hueso, y la
-  cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`) es la misma de `CUERPO_ELLA`; al armarla
-  de pie el script dice su alto (`ALTO`), que es `altoEsculpido`.
-- **Peso:** 99.000 triángulos y 2,1 MB (la persona de antes, 218.000 y 5,9 MB).
+  cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`, `PIERNA`, `PELVIS`) es la misma de `CUERPO_ELLA`; al armarla
+  de pie el script dice su alto (`ALTO`), que es `altoEsculpido`, y a cuánto del suelo le quedan los pies (`SUELO pie`:
+  0 cuando `PELVIS` está bien).
+- **Peso:** 107.000 triángulos y 2,2 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
   lámina no les pone luz); sobre el pecho, un corpiño de hueso (`torso`: dos placas, hojas que cierran en punta hacia
   abajo y un broche; `PECHO` deja fuera lo que él lleva ahí: las hojas que cuelgan de las costillas, su cadena y el fuego del
   centro); la quijada y las cadenas bajo ella entran con el cráneo (`ESTRECHA`); las puntas de las astas, más finas.
-- **Pendiente de las vueltas:** piernas más largas y rectas (los pies de la bestia están hechos para su ángulo: habría
-  que esculpirle otros); las vigas de las astas suben menos en curva que en su lámina; huesecillos en la melena;
-  hombreras más erizadas.
+- **Vuelta 3:** piernas más largas y rectas (`PIERNA` y `PELVIS`; en el juego, `piernas` y `pelvisY` de `CUERPO_ELLA`),
+  con lo que la falda le llega a las espinillas; las vigas de las astas salen casi a nivel y suben en curva; tres
+  huesecillos colgados de los mechones junto al cráneo; púas finas que erizan los hombros.
+- **Pendiente de las vueltas:** los pies (su lámina los dibuja grandes y planos, con garras hacia delante); las manos,
+  con garras aún más largas; huesos y plumas entre las tiras de la falda.

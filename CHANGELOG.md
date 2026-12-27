@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **La Wendigo liberada, vuelta 3 de la bestia**: piernas más largas y rectas, astas que salen a nivel y suben en curva, huesecillos en los mechones junto al cráneo y hombros erizados de púas.
 - **La Wendigo liberada, vuelta 2 de la bestia**: cráneo más estrecho con una hoja alta sobre la frente y las cuencas oscuras, corpiño de hueso sobre el pecho y astas de puntas más finas.
 - **La Wendigo liberada es ahora una bestia de hueso como la de él** (Berón): erguida, 3,50 m con las astas, con sus astas de árbol seco, su melena, su falda de tiras y sin cola; y en forma humana mide lo que él, 1,92 m. La persona liberada de antes (2,75 m) se retira ([catalogo-personajes.md](docs/design/catalogo-personajes.md)).
 - **Regla de liberación de los jefes finales** (Berón): solo se liberan ante un enemigo de su nivel, o en combate con la energía bajo la mitad; al liberarse recobran la energía y doblan sus poderes, y todos sus hechizos los hacen en forma humana. Por eso el Wendigo vuela ahora de hombre en el Polo, los jefes guardan a Doménica de los animales sin liberarse, y el botón naranja enseña la forma liberada de muestra ([jefes-finales.md](docs/design/jefes-finales.md)).

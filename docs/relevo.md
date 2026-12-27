@@ -63,7 +63,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 ## Relevo 2026-12-27 02:45 — Los dos Wendigos del Polo: regla de liberación y bestia de ella
 
 - **Rama / worktree:** `claude/project-thread-ahjsqd` (se reinicia desde `integracion` tras cada PR; fusionados 420,
-  422, 424, 427 a 436 y 439, y el de esta vuelta).
+  422, 424, 427 a 436, 439 y 440, y el de esta vuelta).
 - **Pedido de Berón:** bucles sin límite contra sus láminas; dos jefes finales por santuario. El 2026-12-27: la regla de
   liberación, la forma liberada de ella «parecida al hombre», tamaños similares en las dos formas, y el cuerpo de él más
   fino (el del jefe de la Sabana).
@@ -72,8 +72,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `CUERPO_ELLA`), 1,92 m y 3,50 m. Detalle en [jefes-finales.md](design/jefes-finales.md) y
   [catalogo-personajes.md](design/catalogo-personajes.md).
 - **Pendiente** (lo más visible primero):
-  1. Ella liberada, primera vuelta de la bestia: cráneo más estrecho con su hoja alta, corpiño de hueso, piernas más
-     largas y rectas, puntas de las astas más finas.
+  1. Ella liberada, segunda vuelta de la bestia: piernas más largas y rectas (otros pies), vigas de las astas más
+     curvas, huesecillos en la melena, hombreras más erizadas.
   2. Él liberado: placas menos y más lisas que las de su lámina; runas azules; el modelo ligero de las guerras.
   3. Ella humana: proporciones (el esqueleto manda); piernas a la vista entre las tiras por detrás.
   4. Él humano: placas de la cadera más grandes; la falda cuelga solo de la cadera.

@@ -1,3 +1,4 @@
+// @ts-expect-error: node's fs, in a test only (the project has no @types/node)
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { INSIGNIAS } from "@modules/insignias/data/insignias";

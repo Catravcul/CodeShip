@@ -101,6 +101,7 @@ a.cm-b { display: inline-flex; align-items: center; text-decoration: none; }
   .cm-categorias small { margin-top: 5px; font-size: 18px; color: var(--mc-papel); }
   .cm-buscar { margin-top: 14px; }
   .cm-partes { flex-wrap: wrap; }
+  .cm-lado { min-height: 0; overflow-y: auto; scrollbar-width: none; }
   .cm-escena { min-height: 0; }
   .cm-mandos { right: 8px; top: 90px; bottom: auto; flex-direction: column; gap: 14px; }
   .cm-mandos .mc-redondo { width: 50px; height: 50px; }
@@ -122,7 +123,7 @@ a.cm-b { display: inline-flex; align-items: center; text-decoration: none; }
   .cm-amplia .cm-escena { grid-column: 1 / -1; }
 }
 /* A laptop's window: the categories in one line each. */
-@media (min-width: 900px) and (min-height: 521px) and (max-height: 800px) {
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 940px) {
   .cm-lado { padding-top: 14px; overflow-y: auto; }
   .cm-lema { display: none; }
   .cm-categorias { margin-top: 14px; }

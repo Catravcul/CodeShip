@@ -56,6 +56,8 @@ let sujeto: Sujeto | undefined;
 /** Those that change shape by themselves, kept: going back to one does not make it again. */
 const hechos = new Map<string, Sujeto>();
 let espera: Espera | undefined;
+/** The last one whose shadow was given once all of it was here. */
+let sombreado: Sujeto | undefined;
 let ultimoRotulo = "";
 
 function filtrar(parte: Parte | undefined): void {
@@ -94,7 +96,6 @@ function poner(): void {
     hechos.set(entrada.id, s);
     s.cambia(modo.id);
   }
-  if (!s.vuela) conSombra(s.root);
   sitio.position.set(0, 0, 0);
   sitio.rotation.y = 0;
   sitio.add(s.root);
@@ -112,7 +113,11 @@ function poner(): void {
 function vigilarCarga(s: Sujeto): void {
   espera ??= new Espera();
   let avance: Avance | undefined = espera.avance(s.archivos);
-  if (!s.esperando && !avance.fallo) espera = avance = undefined;
+  if (!s.esperando && !avance.fallo) {
+    // What has just come has its shadow too.
+    if (!s.vuela && s !== sombreado) conSombra((sombreado = s).root);
+    espera = avance = undefined;
+  }
   marco.cargando(entrada.nombre, avance);
 }
 
@@ -183,7 +188,7 @@ estudio.arranca((dt) => {
   const { mira } = estudio;
   mira.x += (sitio.position.x - mira.x) * 0.08;
   mira.z += (sitio.position.z - mira.z) * 0.08;
-  mira.y += (sitio.position.y + s.centro - mira.y) * 0.08;
+  mira.y += (sitio.position.y + s.centro + (s.alza ?? 0) - mira.y) * 0.08;
   const r = s.persona ? mandos.ahora : "";
   if (r !== ultimoRotulo) rotulo.textContent = ultimoRotulo = r;
   estudio.dibuja(mandos.pausa === null && (!s.persona || mandos.quieta), !espera);

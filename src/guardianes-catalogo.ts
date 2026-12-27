@@ -59,6 +59,8 @@ export interface Sujeto {
   /** The ball that holds it (m) and how high its middle is. */
   readonly radio: number;
   readonly centro: number;
+  /** How high it has gone up from there now (a bird flying). */
+  readonly alza?: number;
   /** Someone on the game's skeleton: with its clothes and its animations (persona-mandos.ts). */
   readonly persona?: CubeFigure;
   /** The files it waits for, while `esperando`. */
@@ -367,6 +369,9 @@ function insignia(i: InsigniaDef): EntradaCatalogo {
         root: fig.root,
         radio: caja.getBoundingSphere(new THREE.Sphere()).radius,
         centro: Math.max(0.45, caja.getCenter(new THREE.Vector3()).y),
+        get alza() {
+          return fig.altura;
+        },
         archivos: NADA,
         esperando: false,
         acciones: gestos.map((g) => ({ id: g, nombre: GESTO_NOMBRE[g] })),

@@ -107,9 +107,10 @@ export class EstudioGaleria {
   }
 }
 
-/** Everything under `raiz` casts its shadow on the floor. */
+/** Everything solid under `raiz` casts its shadow on the floor (what is seen through, wind or light, does not). */
 export function conSombra(raiz: THREE.Object3D): void {
   raiz.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+    const m = o as THREE.Mesh;
+    if (m.isMesh) o.castShadow = ![m.material].flat().some((x) => x.transparent);
   });
 }

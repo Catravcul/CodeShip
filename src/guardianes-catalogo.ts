@@ -27,13 +27,15 @@ import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { CatastrofeVista, urlGigante } from "./adapters/three/catastrofe-guerra";
 import { DragonHieloVista } from "./adapters/three/dragon-hielo";
 import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-sabana";
+import { EspiritusJefe } from "./adapters/three/espiritus";
+import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
 import { materialGuerra } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { DragonVista } from "./adapters/three/s3-dragon";
-import { CUERPO_EL, CUERPO_ELLA, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
+import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
 import { ALTURA_FIGURA_M } from "./jefes-escena";
 import { KrakenS2 } from "./s2-kraken";
 
@@ -63,6 +65,8 @@ export interface Sujeto {
   readonly alza?: number;
   /** Someone on the game's skeleton: with its clothes and its animations (persona-mandos.ts). */
   readonly persona?: CubeFigure;
+  /** The spirits of its animals, half manifested round it (a Wendigo): the stage puts them where it stands. */
+  readonly espiritus?: EspiritusJefe;
   /** The files it waits for, while `esperando`. */
   readonly archivos: readonly string[];
   readonly esperando: boolean;
@@ -392,12 +396,12 @@ function insignia(i: InsigniaDef): EntradaCatalogo {
 
 // ── The Wendigos ──
 /** Those whose freed form is a beast with its own bones (adapters/three/wendigo.ts). */
-export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA };
+export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "nubes-hombre": CUERPO_NUBES_EL, "nubes-mujer": CUERPO_NUBES_ELLA };
 /** Who wears a Wendigo's form on the game's skeleton (personFigure's name), if someone does; the first, by his name alone. */
 export const figuraWendigo = (j: JefeFinal, forma: FormaJefe): string | undefined => (forma === "humana" ? (j.figuras?.humana ?? "Wendigo") : j.figuras?.liberada);
 
 const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
-function bestia(cuerpo: CuerpoWendigo, alto: number): Sujeto {
+function bestia(cuerpo: CuerpoWendigo, alto: number, espiritus: EspiritusJefe): Sujeto {
   const w = new Wendigo(alto / WENDIGO.altoM.value, undefined, AQUI, { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, cuerpo);
   w.quieta = w.enTierra = true;
   void w.listo.then(() => w.root.traverse((o) => void ((o as THREE.Mesh).isMesh && (o.castShadow = true))));
@@ -405,6 +409,7 @@ function bestia(cuerpo: CuerpoWendigo, alto: number): Sujeto {
     root: w.root,
     radio: alto * 0.62,
     centro: alto * 0.5,
+    espiritus,
     archivos: [urlLiberado(cuerpo.modelo)],
     get esperando() {
       return !w.vestido;
@@ -433,7 +438,9 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
     crea(modo) {
       const forma = modo as FormaJefe;
       const quien = figuraWendigo(j, forma);
-      if (!quien) return bestia(BESTIAS[j.id]!, j.alto[forma]);
+      // (As in its sanctuary, adapters/three/jefe-final.ts, with fewer strands of light: here one looks at the body.)
+      const espiritus = new EspiritusJefe({ animales: j.espiritus[forma], luz: j.luz, alto: j.alto[forma], hasta: MANIFIESTO[forma], hebras: 9 });
+      if (!quien) return bestia(BESTIAS[j.id]!, j.alto[forma], espiritus);
       const fig = personFigure(quien, true);
       // (As tall as in its sanctuary: src/jefes-escena.ts.)
       const sitio = new THREE.Group();
@@ -444,6 +451,7 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
         radio: j.alto[forma] * 0.62,
         centro: j.alto[forma] * 0.5,
         persona: fig,
+        espiritus,
         get archivos() {
           return fig.archivos;
         },

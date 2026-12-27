@@ -58,7 +58,7 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
     escenario: "reino", santuario: 3, guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [], jefesFinales: jefes("reino"),
     insignias: insignias("reino"),
-    faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
+    faltaConocida: ["lista de especies de su fauna"],
   },
   {
     escenario: "isla", santuario: 3, guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),

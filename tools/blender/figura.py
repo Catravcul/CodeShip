@@ -41,12 +41,13 @@ CENTROS = ("px", "ax", "az")                          # (places, not sizes: they
 def fichas():
     """Each person the game has a model of (persona-modelo.ts `PERSONAS_MODELADAS`) and the card their body is sculpted from."""
     import lamina_sabana_libre as SL                     # (it brings the sheets' people: personas_lamina and the Sabana's)
+    import lamina_nubes  # noqa: F401
     import lamina_wendigo_ella  # noqa: F401
     L = SL.L
     out = dict(pr.PERSONAS)
     out.update({k: v for k, v in L.CARAS.items() if k in out})          # (Josedrilo and Lale: their sheets' cards)
     out.update(wendigo=L.CARAS["wendigo"], wendigomujer=L.CARAS["wendigo-ella"],
-               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"],
+               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"], nubeshombre=L.CARAS["nubes-el"], nubesmujer=L.CARAS["nubes-ella"],
                sabanamujerlibre=L.CARAS["sabana-ella"], sabanahombrelibre=dict(L.CARAS["sabana-el"], **SL.EL_LIBRE))
     return out
 

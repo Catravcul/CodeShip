@@ -127,6 +127,8 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **La Wendigo** (Polo) | 🌪️ Esfera de aire · ❄️ **Ventisca** · 🧊 Manto de escarcha · 🦌 Astas de hielo |
 | **El Wendigo de la Sabana** | 🪨 Esfera de tierra · 🌿 **Cadenas de espinas** · 🌳 Temblor de raíces · 🛡️ Corteza viva |
 | **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
+| **El Wendigo de las Nubes** (reino) | 🌪️ Esfera de aire · ☁️ **Mar de nubes** · 🦴 Lluvia de huesos · 🪽 Aletazo |
+| **La Wendigo de las Nubes** (reino) | 💧 Esfera de agua · ☁️ **Mar de nubes** · 🕊️ Danza de las grullas · 🪶 Manto de plumas |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
 | **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 
@@ -146,6 +148,11 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
 | Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
 | Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
+| **Mar de nubes** | a 28 m, abarca 11, 4 s | gasta ×0,2 cada segundo, deja lentos y no deja golpear dentro | 30 s |
+| Lluvia de huesos | a 32 m, abarca 6 | gasta ×2 | 24 s |
+| Aletazo | a su alrededor, 14 m | gasta ×0,9, deja lentos 3 s y 1,5 s sin golpear | 26 s |
+| Danza de las grullas | los suyos, 16 m | recobran un 25 % y sienten un 80 % de cada golpe durante 5 s | 35 s |
+| Manto de plumas | ella misma | siente un 35 % de cada golpe durante 8 s y recobra un 10 % | 40 s |
 | Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
@@ -359,7 +366,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
   él y ella, con su forma humana y la liberada (§4.2; `jefes` en `santuarios-guerra.ts`, `modelo` y `humano`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
-  la Wendigo del Polo. En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar (tope, 3 en total); el
+  la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar (tope, 3 en total); el
   rival llama a quien menos tiene.
 - **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300 y el 3.º, 900.
 - **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);

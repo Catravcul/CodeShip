@@ -76,6 +76,12 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   { id: "corteza", nombre: "Corteza viva", icono: "🛡️", da: "Se cubre de corteza: siente solo un 40 % de cada golpe durante 10 s", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 10, siente: 0.4 } }, color: 0xa9793f, forma: "onda" },
   { id: "savia", nombre: "Savia", icono: "🍃", da: "Los suyos a su alrededor recobran un tercio de su energía", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.35 }, color: 0x9be36a, forma: "onda" },
   { id: "polen", nombre: "Polen dormidero", icono: "🌼", da: "Una nube de polen: a quien alcanza lo deja 4 s sin golpear ni lanzar", donde: "lugar", alcanceM: 24, radioM: 8, enfriaS: 30, coste: { energia: 40 }, efecto: { calla: 4 }, color: 0xf2d24a, forma: "esfera" },
+  // The clouds' Wendigos: wind, clouds and birds (ours). The rain of bones comes from the name of his bird, the quebrantahuesos.
+  { id: "mar-nubes", nombre: "Mar de nubes", icono: "☁️", da: "Una nube densa que se queda 4 s: gasta cada segundo, frena y no deja golpear a quien está dentro", donde: "lugar", alcanceM: 28, radioM: 11, duraS: 4, cadaS: 1, enfriaS: 30, coste: { energia: 45 }, efecto: { fuerza: 0.2, frena: { s: 1.5, paso: 0.6 }, calla: 1.2 }, color: 0xe6f4fa, forma: "ventisca" },
+  { id: "lluvia-huesos", nombre: "Lluvia de huesos", icono: "🦴", da: "Deja caer huesos desde lo alto, como el quebrantahuesos: gasta muchísimo en poco sitio", donde: "lugar", alcanceM: 32, radioM: 6, enfriaS: 24, coste: { energia: 45 }, efecto: { fuerza: 2 }, color: 0xf0e6d0, forma: "esfera" },
+  { id: "aletazo", nombre: "Aletazo", icono: "🪽", da: "Abre las alas de golpe: gasta a quienes tiene alrededor, los deja lentos y sin golpear un momento", donde: "propio", radioM: 14, enfriaS: 26, coste: { energia: 45 }, efecto: { fuerza: 0.9, frena: { s: 3, paso: 0.5 }, calla: 1.5 }, color: 0xbfd0dc, forma: "onda" },
+  { id: "danza-grullas", nombre: "Danza de las grullas", icono: "🕊️", da: "Los suyos a su alrededor recobran una cuarta parte de su energía y sienten menos cada golpe durante 5 s", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.25, abriga: { s: 5, siente: 0.8 } }, color: 0xffffff, forma: "onda" },
+  { id: "manto-plumas", nombre: "Manto de plumas", icono: "🪶", da: "Se envuelve en sus alas: siente solo un tercio de cada golpe durante 8 s y recobra algo de energía", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 8, siente: 0.35 }, recobra: 0.1 }, color: 0xeef6ff, forma: "onda" },
   // The hero's, at its last level (ours): the four spheres in one.
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
@@ -93,6 +99,8 @@ export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
   "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo"],
   "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"],
   "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
+  "wendigo-nubes": ["esfera-aire", "mar-nubes", "lluvia-huesos", "aletazo"],
+  "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas"],
 };
 
 /**

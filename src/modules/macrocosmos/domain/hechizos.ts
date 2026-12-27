@@ -52,9 +52,12 @@ export function embruja(u: Hechizado, ef: EfectoHechizo, t: number): void {
   if (ef.calla) u.callada = Math.max(u.callada ?? 0, t + ef.calla);
 }
 
-/** What it leaves on one of its own: sheltered. */
+/** What it leaves on one of its own: sheltered (of two shelters, the stronger; of two as strong, the longer). */
 export function abriga(u: Hechizado, ef: EfectoHechizo, t: number): void {
-  if (ef.abriga) u.abrigo = { hasta: t + ef.abriga.s, siente: ef.abriga.siente };
+  if (!ef.abriga) return;
+  const { s, siente } = ef.abriga;
+  const ya = u.abrigo && t < u.abrigo.hasta ? u.abrigo : undefined;
+  if (!ya || siente < ya.siente || (siente === ya.siente && t + s > ya.hasta)) u.abrigo = { hasta: t + s, siente };
 }
 
 /** Nothing of it is left on who gives up and goes home. */

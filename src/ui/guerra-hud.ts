@@ -2,9 +2,10 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
@@ -316,7 +317,7 @@ export class GuerraHud {
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n, p.comoBando(b).tropas[n]), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n, p.comoBando(b).tropas[n]), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),

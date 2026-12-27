@@ -38,8 +38,8 @@ export const BASE_CATASTROFE = { radioM: 66 } as const;
 
 /**
  * At home it is the strongest defence its sanctuary has (Berón 2026-12-27: «en rts son la defensa mas poderosa de cada
- * santuario»): so many times the energy and the blow of its level, in both shapes. With them it holds off alone any one of
- * those who come, a freed final boss too, and gives way to several at once. As it never leaves its base, it attacks nobody. Ours.
+ * santuario»): so many times the energy and the blow of its level, in both shapes. With them, as a giant it holds off alone any one of
+ * those recruited, a freed final boss too, and gives way to several at once; the storm, weaker on each, is for when many come. As it never leaves its base, it attacks nobody. Ours.
  */
 export const DEFENSA_CATASTROFE = { energia: 4, fuerza: 2.5 } as const;
 

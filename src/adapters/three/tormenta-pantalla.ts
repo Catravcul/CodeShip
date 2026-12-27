@@ -19,7 +19,7 @@ void main() {
 }`;
 
 const FRAG = /* glsl */ `
-precision mediump float;
+precision highp float;
 varying vec2 vUv;
 uniform float uT;
 uniform float uTapa;

@@ -54,9 +54,10 @@ mas poderosa de cada santuario».
 
 - **Mundo abierto**: cada una es la que cierra los bordes de su escena (`limite` en `CATASTROFES`, con prueba): `sab-map`,
   `polo`, `reino`, `fondo` y `selva`. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
-- **Guerra** (`DEFENSA_CATASTROFE`, números nuestros): ×4 la energía y ×2,5 el golpe de su nivel, en las dos formas. En su base
-  gana sola a cualquiera de los que vienen, también a un jefe final liberado; contra tres a la vez, cede, y la base se puede
-  tomar. No desequilibra el ataque porque no sale. Su nivel sigue siendo el 4: más poder tiene el jefe final, que sí ataca.
+- **Guerra** (`DEFENSA_CATASTROFE`, números nuestros): ×4 la energía y ×2,5 el golpe de su nivel, en las dos formas. En su base,
+  de gigante gana sola a cualquiera de los que se reclutan, también a un jefe final liberado; contra tres a la vez, cede, y la
+  base se puede tomar. La tormenta, que quita menos a cada uno, es para cuando vienen muchos: ella sola pierde contra un jefe
+  final. Solo el héroe pleno (nivel 6) puede con ella uno contra uno. No desequilibra el ataque porque no sale. Su nivel sigue siendo el 4: más poder tiene el jefe final, que sí ataca.
 
 ## La niebla de la Amazonía
 

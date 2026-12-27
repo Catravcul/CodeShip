@@ -5,6 +5,7 @@ import { P, personFigure } from "../../src/adapters/three/interior/figure";
 import type { CubeFigure } from "../../src/adapters/three/interior/figure";
 import { POSES_GENTE, type PoseGente } from "../../src/adapters/three/guerra-modelos";
 import { HUMANOS_HEROE, humanoHeroe } from "../../src/modules/macrocosmos/data/heroes";
+import { SANTUARIOS_GUERRA } from "../../src/modules/macrocosmos/data/santuarios-guerra";
 import { recoger, type Sopa } from "./ligeros-pagina";
 
 /**
@@ -21,10 +22,14 @@ const POSE: Readonly<Record<PoseGente, (f: CubeFigure) => void>> = {
 };
 
 export const todos = (): readonly string[] => HUMANOS_HEROE.map((h) => h.id);
+/** The final bosses' human forms: `figura:<the person's name>` for `cuerpo`, and the file each one goes to. */
+const FIGURA = "figura:";
+export const jefes = (): readonly { readonly id: string; readonly archivo: string }[] =>
+  SANTUARIOS_GUERRA.flatMap((s) => s.jefes ?? []).map((j) => ({ id: `${FIGURA}${j.humano}`, archivo: `${j.modelo}-humano` }));
 
 async function persona(id: string): Promise<CubeFigure> {
-  const h = humanoHeroe(id)!;
-  const f = personFigure(h.figura ?? h.nombre);
+  const h = id.startsWith(FIGURA) ? undefined : humanoHeroe(id)!;
+  const f = personFigure(h ? (h.figura ?? h.nombre) : id.slice(FIGURA.length));
   await f.modeloListo;
   return f;
 }

@@ -7,7 +7,8 @@ import type { Receta } from "@modules/personajes/domain/receta";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { enCampo, radioDe, solidezDe, vuela, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { CAMBIO_S, suave } from "@modules/jefes/domain/forma";
+import { enCampo, radioDe, seLibera, solidezDe, vuela, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
@@ -15,7 +16,7 @@ import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -109,6 +110,9 @@ export class GuerraVista {
   private readonly criaturas = new Map<string, Tanda>();
   /** Each hero in this match, by `<who>|<pose>` (guerra-modelos.ts `heroe`); until theirs arrives, one more of the people. */
   private readonly heroes = new Map<string, Tanda>();
+  /** The final bosses as the men and women they are in peace, by sanctuary, which one and pose; and how far each one on the field is into its freed form (0–1). */
+  private readonly humanos = new Map<string, Tanda>();
+  private readonly libres = new Map<number, number>();
   private readonly retratos = new Map<number, THREE.Sprite>();
   /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
   private readonly catastrofes = new Map<number, CatastrofeVista>();
@@ -208,6 +212,7 @@ export class GuerraVista {
       pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
       grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
       sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
+      sg.jefes?.forEach((j, i) => pedidos.push(jefeHumano(j.modelo).then((g) => POSES_GENTE.forEach((k) => this.humanos.set(`${s}|${i}|${k}`, this.nueva(new Tanda(g[k], this.mat, 12)))), (err: unknown) => console.warn("guerra:", j.modelo, err))));
     }
     // (one the player made has no light model: they are drawn whole, `entero`)
     for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
@@ -285,6 +290,9 @@ export class GuerraVista {
       if (!this.veo(x, z) && !(vuela && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
         if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), t: 0 });
+      } else if (s.tipo === "liberado") {
+        // Its passive spell: a ring of its side's colour opens from it.
+        this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: 1.5, cuerpo: true, area: 10, t: 0 });
       } else if (s.tipo === "conjuro") {
         // A spell of the catalogue, in its own colour: thrown, it flies and opens where it lands; round its caster, it opens from it.
         const h = hechizo(s.hechizo)!;
@@ -409,7 +417,7 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.manadas]) for (const t of m.values()) t.acaba();
+    for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes]) t.acaba();
   }
 
@@ -456,10 +464,20 @@ export class GuerraVista {
     );
   }
 
+  /** How far a final boss is into its freed form now (0 the man or the woman, 1 freed), a step nearer what it is. */
+  private liberandose(u: UnidadGuerra, dt: number): number {
+    const m = this.libres.get(u.id) ?? (u.liberado ? 1 : 0);
+    const a = u.liberado ? Math.min(1, m + dt / CAMBIO_S) : Math.max(0, m - dt / CAMBIO_S);
+    this.libres.set(u.id, a);
+    return a;
+  }
+
   private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
-    const r = pisa(u);
+    // A final boss: a man or a woman until its passive spell frees it; the change takes a moment.
+    const libre = seLibera(u) ? this.liberandose(u, dt) : 1;
+    const r = pisa(u) * (0.6 + 0.4 * libre);
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
     // What spells have left on it: held or slowed, sheltered, in fury, silenced.
@@ -477,6 +495,11 @@ export class GuerraVista {
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
+    } else if (libre < 0.5 && this.humanos.has(`${s}|${u.jefe ?? 0}|quieto`)) {
+      // Swelling as it goes.
+      const k = 1 + suave(libre * 2) * 0.4;
+      this.humanos.get(`${s}|${u.jefe ?? 0}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
+      alto = TALLA_UNIDAD.jefeHumano * k + 0.9;
     } else if (this.entero(u, s, lanza)) {
       alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : ALTO_BARRA[u.nivel]!;
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
@@ -497,7 +520,8 @@ export class GuerraVista {
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
-      const k = lanza ? 1.1 : 1;
+      // Just freed, it grows into its size.
+      const k = (lanza ? 1.1 : 1) * (0.72 + 0.28 * suave(Math.max(0, libre * 2 - 1)));
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = ALTO_BARRA[u.nivel]!;
     }

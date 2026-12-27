@@ -1,6 +1,6 @@
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
-import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
@@ -8,7 +8,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { enCampo, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
 
 /**
@@ -404,10 +404,12 @@ export class GuerraHud {
   /** The spells of the one chosen, a button each (Berón 2026-12-27: «a los wendigos se les debe mostrar una UI con hechizos»); how long each still cools goes apart (`vivos`). */
   private htmlHechizos(u: UnidadGuerra | undefined): string {
     if (!u?.hechizos.length) return "";
+    // A final boss's passive spell, last: nobody casts it; lit while it is freed.
+    const pasivo = seLibera(u) ? `<button class="gu-hechizo pasivo" data-a="pasivo" title="${esc(FORMA_LIBERADA.da)}" style="--tono:#ff8a5c"><i>${FORMA_LIBERADA.icono}</i><span>${esc(FORMA_LIBERADA.nombre)}</span><b data-p="pasivo"></b></button>` : "";
     return `<div class="gu-fila gu-hechizos" role="group" aria-label="Hechizos">${u.hechizos.map((id) => {
       const h = hechizo(id)!;
       return `<button class="gu-hechizo" data-hechizo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span><b data-p="listo-${id}"></b></button>`;
-    }).join("")}</div>`;
+    }).join("")}${pasivo}</div>`;
   }
 
   /** The change of shape of the catastrophe, when it is among those chosen: which one it takes, or how long until it may. */
@@ -429,6 +431,10 @@ export class GuerraHud {
       // Cooling, or its price is short: dimmed, and a tap says why.
       const r = p.puedeLanzar(b, us[0]!.id, id);
       this.el.querySelector(`[data-hechizo="${id}"]`)?.classList.toggle("espera", !r.ok && r.motivo !== "lejos");
+    }
+    if (us.length === 1 && seLibera(us[0]!) && us[0]!.hechizos.length) {
+      this.pon("pasivo", us[0]!.liberado ? "×2" : "");
+      this.el.querySelector(".gu-hechizo.pasivo")?.classList.toggle("activo", !!us[0]!.liberado);
     }
     if (us.length === 1 && us[0]!.heroe) this.pon("vida-heroe", lineaHeroe(us[0]!));
     const u = us.find((x) => x.forma);
@@ -479,6 +485,7 @@ export class GuerraHud {
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);
+    else if (d.a === "pasivo") this.aviso(`${FORMA_LIBERADA.icono} ${FORMA_LIBERADA.nombre}: ${FORMA_LIBERADA.da}`);
     else if (d.a === "velocidad") m.cambiaVelocidad();
     else if (d.a === "cancelar") m.construir(undefined);
     else if (d.a === "pausa") this.hoja = { tipo: "pausa" };

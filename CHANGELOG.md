@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: los Wendigos se liberan solos, como hechizo pasivo** (Berón): nacen y andan de hombre o de mujer; al bajar de la mitad de su energía pasan a su forma liberada, la recobran entera y golpean el doble mientras dura el combate. Ya no cuenta el nivel del enemigo, tampoco en la regla de los jefes ([macrocosmos §4.2](docs/design/macrocosmos.md), [jefes-finales](docs/design/jefes-finales.md)).
 - **Guerras: el héroe construye y repara** (Berón): más rápido con cada nivel (de ×1,5 a ×3 él solo), y gana experiencia con ello; al acabar sigue con el edificio más cercano que lo necesite ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Catálogos 3D: sección de guardianes, insignias y Wendigos** (Berón): cada uno sale una sola vez y sus formas son modos que se eligen en su ficha: el Wendigo, normal o desatado; la catástrofe natural (la tormenta de polvo y la ventisca, nuevas en el catálogo), gigante o catástrofe, y cambia con su propio hechizo. Los Wendigos dejan de salir en Personas ([portada.md](docs/design/portada.md)).
 - **La web en local, con un doble clic** (Berón): `web-local.cmd` baja lo último de `integracion`, o la rama que se le diga, y abre el juego en el ordenador ([web-local.md](docs/web-local.md)).

@@ -1,3 +1,4 @@
+import { MEDIA_ENERGIA, PODER_LIBERADO } from "@modules/jefes/domain/liberacion";
 import type { Precio } from "./ejercito";
 
 /**
@@ -103,6 +104,22 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
 };
+
+/**
+ * The final bosses' passive spell (Berón 2026-12-27 12:11: «los wendigos deberían tener el hechizo pasivo de convertirse
+ * en su forma liberada… solo lo hagan cuando baje del límite»): nobody casts it. Its rule, limit and power are those of
+ * every final boss (modules/jefes/domain/liberacion.ts); here, what the war's panel says of it, and how long after its
+ * last blow, given or taken, the fight is over and it is a man or a woman again (s).
+ */
+export const FORMA_LIBERADA = {
+  id: "forma-liberada",
+  nombre: "Forma liberada",
+  icono: "👹",
+  da: "Pasivo. Al bajar de la mitad de su energía se libera: la recobra entera y sus golpes y hechizos gastan el doble mientras dura el combate",
+  limite: MEDIA_ENERGIA,
+  poder: PODER_LIBERADO,
+  calmaS: 8,
+} as const;
 
 export const CONJURO = {
   /** Between two spells of the same caster (s). */

@@ -164,6 +164,23 @@ demás, de 40 a 80 de energía del bando.
 - **En el campo**: el hechizo vuela en su color y se abre hasta donde abarca; la ventisca se queda girando con su nieve,
   las espinas se quedan clavadas; un aro bajo cada unidad dice lo que lleva encima (frenada, abrigada, en furia, callada).
 
+**La forma liberada, hechizo pasivo de los Wendigos (Berón 2026-12-27 12:11).** «Los wendigos deberían tener el hechizo
+pasivo de convertirse en su forma liberada… solo lo hagan cuando baje del límite quitando la regla de si su enemigo era
+igual o más poderoso». La regla es la de los jefes (`jefes/domain/liberacion.ts`, [jefes-finales.md](jefes-finales.md)),
+y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizos.ts`):
+
+- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 6,9 m en el campo; la
+  liberada, 11,5 m). Todos sus hechizos los lanza así.
+- **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
+  golpe que lo vencería lo libera en vez de vencerlo.
+- **Sigue liberado mientras dure el combate** (8 s sin golpear ni recibir, `calmaS`) y vuelve a su forma humana. Si
+  vuelve aún bajo la mitad queda agotado y no se libera de nuevo hasta descansar por encima de ella. Liberado y a cero,
+  se rinde como cualquiera.
+- **El héroe no la tiene**, tampoco en el nivel 5 (`seLibera`): es de los Wendigos.
+- **Se ve**: el cambio dura 2,4 s (la persona crece y deja paso a la bestia, con un aro del color de su bando) y su
+  panel lleva al final un quinto botón, «Forma liberada», de borde discontinuo: no se lanza (tocarlo lo explica) y se
+  enciende con «×2» mientras está liberado. Suceso `liberado`. El modo sin optimizar (§7.4) aún lo dibuja siempre liberado.
+
 ### 4.3 Los maestros: qué piden y cómo se ven (Berón 2026-12-27 10:01)
 
 > «se supone que los maestros nivel2 son el resultado de generar una simbiosis con los animales del santuario, por ende
@@ -306,8 +323,7 @@ esculpido (`adapters/three/wendigo.ts`) se dibuja a 3 m (`HEROE_WENDIGO` en `san
   la bestia de hueso de este cuerpo, que ahora mide **3,50 m con las astas** como en su lámina (antes 3 m, del 12-17).
   Su cuerpo esculpido es `public/modelos/wendigo-liberado.glb` (`tools/blender/wendigo_liberado.py`): una pieza por hueso
   de `wendigo.ts`, que conserva sus huesos, su ronda y su vuelo; mientras no llega, se ve el dibujado por código. En el
-  Polo se libera solo para volar; en las guerras sigue pendiente (el modelo ligero y los 3 m de `HEROES` son los de antes;
-  `tools/guerra/ligeros-pagina.ts` ya espera al cuerpo esculpido, `listo`). **Pendiente:** la postura de rodillas con la
+  Polo se libera solo para volar; en las guerras se libera por su hechizo pasivo (§4.2). **Pendiente:** la postura de rodillas con la
   mano bajo la esfera (recibir al cerdo) se ajustó al cuerpo anterior; si `GUARDIAN_DE_EMBLEMA_S1` vuelve a `wendigo`,
   hay que reajustarla al nuevo (más encorvado, caderas más anchas).
 
@@ -338,7 +354,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
-  él y ella, en su forma liberada (`jefes` en `santuarios-guerra.ts`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
+  él y ella, con su forma humana y la liberada (§4.2; `jefes` en `santuarios-guerra.ts`, `modelo` y `humano`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
   la Wendigo del Polo. En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar (tope, 3 en total); el
   rival llama a quien menos tiene.
 - **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300 y el 3.º, 900.

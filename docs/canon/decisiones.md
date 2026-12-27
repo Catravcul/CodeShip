@@ -121,6 +121,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - «Solo se liberan cuando el enemigo es de su nivel o cuando su energía está por debajo de la mitad y entra o está en
   combate, la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los puede hacer de
   forma humana» (`jefes/domain/liberacion.ts`). Que valga para los jefes de todos los santuarios es lectura nuestra.
+  **Cambiada el mismo día (12:11, abajo): ya no cuenta el nivel del enemigo.**
 - Los dos Wendigos: ella tiene también una forma liberada parecida a la de él, y sus tamaños son similares en las dos formas.
 
 ## 2026-12-27 — los jefes finales se llaman Wendigo
@@ -165,6 +166,18 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **Cada santuario tiene seis insignias**, de los animales más dañados por los humanos; en la simulación y en la guerra.
 - *Lectura nuestra:* «cada santuario» es cada escenario de la ley (siete), y cuáles son es propuesta nuestra
   ([../design/emblemas-y-protectores.md](../design/emblemas-y-protectores.md) «Seis insignias por santuario»).
+
+## 2026-12-27 12:11 — la forma liberada es un hechizo pasivo
+
+> «los wendigos deberían tener el hechizo pasivo de convertirse en su forma liberada, me parece que ya está especificado
+> que se transforman solo contra enemigos poderosos o bajo cierto nivel de energía, ahora se cambiariía para que solo lo
+> hagan cuando baje del límite quitando la regla de si su enemigo era igual o mas poderoso».
+
+- **Se liberan solo al bajar del límite de energía** (la mitad, la de la regla anterior). El nivel del enemigo no cuenta.
+- Sigue lo demás de la regla: recobra la energía, sus poderes valen el doble y todos los hechizos se hacen de forma humana.
+- *Lecturas nuestras:* dura mientras dura el combate; al volver a humano con poca energía no puede liberarse de nuevo
+  hasta descansar por encima del límite; el héroe no tiene este pasivo. Aplicado en
+  [../design/jefes-finales.md](../design/jefes-finales.md) y [../design/macrocosmos.md](../design/macrocosmos.md) §4.2.
 
 ## 2026-12-27 12:11 — construir, reparar y quién ayuda
 

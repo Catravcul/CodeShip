@@ -35,7 +35,7 @@ W.ASTA, W.ASTA_CARAS = (0x050506, 0x1f2026, 0x62646f), 9000
 W.TENDON = (0x0b090c, 0x2a2328, 0x51464d)                               # what shows between her bones is her dark skin, not black sinew
 
 # How she stands (the game's `ELLA`): nearly upright, the arms hanging away from her sides.
-W.ENCORVA, W.COLA = .30, None
+W.ENCORVA, W.COLA, W.PECHO = .30, None, False
 W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.25, .12, (.0, .38), -.35
 W.CADERA = .20
 CABEZA_CAE = W.ENCORVA + W.CUELLO + W.CABEZA                            # how far her head leans forward, standing
@@ -78,11 +78,15 @@ def astas(r):
 W.astas = astas
 
 
+ESTRECHA = .80                                                          # how much narrower her skull is than his, and her jaw with it
+
+
 def cabeza(r):
     """His deer's skull, narrower, under her antlers: a tall blade of bone up from its brow and dark sockets (her sheet
     puts no light in them); and her hair: long black strips from the crown and the nape, down her back and by her face."""
     P, _ = W.cabeza(r)
-    P[0] = (np.asarray(P[0][0], float) * (.80, 1, 1), *P[0][1:])                                   # (the first piece is the skull)
+    # (the second piece is the antlers; the skull, and the chains and blades under its jaw's corners, come in with it)
+    P = [q if k == 1 else (np.asarray(q[0], float) * (ESTRECHA, 1, 1), *q[1:]) for k, q in enumerate(P)]
     hoja = E.une(.01, W.punta((0, -.10, .10), (0, -.04, .47), .058, .020, .03, (0, -1, .25), .3), E.espejo(W.punta((.05, -.09, .10), (.10, -.02, .30), .05, .016, .02, (.3, -1, .2), .3)))
     P.append(talla(E.rugosa(hoja, .004, 28, 61), .0075, 900, W.CRANEO, (0, 0, 1), 26, 61, .45, .05))
     abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
@@ -116,8 +120,8 @@ def pelvis(r):
 
 
 def torso(r):
-    """His trunk, and over her chest a bodice of bone: two plates, blades that close to a point down her front, and a
-    round boss between them (her sheet)."""
+    """His trunk without what he wears down his front (`PECHO`), and over her chest a bodice of bone: two plates, blades
+    that close to a point down her front, and a round boss between them (her sheet)."""
     P, B = W.torso(r)
     C = [E.elipsoide((.135, -.285, .80), (.115, .125, .05), E.eje((.25, -1, .15))),
          W.punta((.25, -.25, .93), (.05, -.335, .50), .13, .022, .03, (.2, -1, .1), .35), W.punta((.30, -.16, .70), (.07, -.30, .36), .10, .020, .03, (.4, -1, .1), .35),
@@ -162,7 +166,7 @@ def fino(kx, ky=None, cintura=None):
 
 
 W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
-                mano=fino(.90, 1.0), cabeza=fino(1.0, 1.0))
+                mano=fino(.90, 1.0), mandibula=fino(ESTRECHA, 1.0))
 W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo}
 
 if __name__ == "__main__":

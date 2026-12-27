@@ -32,6 +32,7 @@ VIEJO = (0x070608, 0x29272a, 0x777169)                                 # bone go
 GARRA = (0x040404, 0x18171a, 0x504c48)                                 # the claws: dark, as his sheet's
 ESCAMA = (0x040405, 0x1e1d21, 0x77726b)                                # the small plates over the limbs: nearly black, grey only at their ridges
 TELA = (0x040406, 0x101016)
+PECHO = True                                                           # what the trunk wears down its front: the blades that hang from its ribs, its chain and the fire down its middle
 ASTA, ASTA_CARAS = (0x0a0808, 0x393430, 0x938b80), 7000                  # the antlers
 AZUL = np.array((.30, .62, 1.0))
 SX = (1, -1)
@@ -195,12 +196,15 @@ def torso(r):
         d = np.array(b) - np.array(a)
         B.append(punta(a, b, w, g, c, np.cross(d, np.cross((.4, 0, 1.0), d)) if abs(d[2]) < .9 * np.linalg.norm(d) else (1, 0, 0), .5))
     P.append(talla(E.rugosa(E.espejo(E.une(.006, *B)), .004, 26, 8, (1, 0, .4)), .0085, 5200, HUESO, (1, 0, .4), 24, 8, .4, .05))
-    C = [punta((x, y, z), np.array((x, y, z)) + np.array(abajo) * l + (0, -.03, 0), w, .014, .01, (0, -1, .5), .3) for x, y, z, l, w in
-         ((.0, -.31, .50, .30, .05), (.08, -.30, .56, .22, .04), (.16, -.27, .60, .26, .045), (.24, -.22, .66, .20, .04), (.11, -.31, .84, .24, .04), (.26, -.23, .90, .30, .05))]
-    P.append(talla(E.espejo(E.une(.004, *C)), .008, 1500, HUESO, (0, 0, 1), 24, 9, .45, .05))
+    if PECHO:
+        C = [punta((x, y, z), np.array((x, y, z)) + np.array(abajo) * l + (0, -.03, 0), w, .014, .01, (0, -1, .5), .3) for x, y, z, l, w in
+             ((.0, -.31, .50, .30, .05), (.08, -.30, .56, .22, .04), (.16, -.27, .60, .26, .045), (.24, -.22, .66, .20, .04), (.11, -.31, .84, .24, .04), (.26, -.23, .90, .30, .05))]
+        P.append(talla(E.espejo(E.une(.004, *C)), .008, 1500, HUESO, (0, 0, 1), 24, 9, .45, .05))
     P += tiras(r, [(s * x, y, z) for s in SX for x, y, z in ((.24, -.14, .92), (.30, .0, .86), (.22, .16, .90), (.12, -.20, .70), (.16, .16, .55), (.06, -.17, .50))], abajo, 34, (.35, .95), .085)
-    P.append(E.cadena([(-.22, -.24, .98), (-.10, -.34, .80), (.04, -.34, .74), (.20, -.27, .92)], .045, .0062))
-    return P, venas([(0, -.255, .40), (.03, -.29, .62), (-.02, -.30, .86)], 5, r, .0065, .03) + venas([(.16, -.12, .50), (.21, -.13, .70), (.19, -.16, .90)], 2, r, .005, .02) + venas([(-.16, -.12, .50), (-.21, -.13, .70), (-.19, -.16, .90)], 2, r, .005, .02)
+    if PECHO:
+        P.append(E.cadena([(-.22, -.24, .98), (-.10, -.34, .80), (.04, -.34, .74), (.20, -.27, .92)], .045, .0062))
+    centro = venas([(0, -.255, .40), (.03, -.29, .62), (-.02, -.30, .86)], 5, r, .0065, .03) if PECHO else []
+    return P, centro + venas([(.16, -.12, .50), (.21, -.13, .70), (.19, -.16, .90)], 2, r, .005, .02) + venas([(-.16, -.12, .50), (-.21, -.13, .70), (-.19, -.16, .90)], 2, r, .005, .02)
 
 
 def pelvis(r):

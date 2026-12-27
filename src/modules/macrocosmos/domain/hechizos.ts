@@ -1,5 +1,5 @@
 import type { Nivel, Profesion, Recurso } from "../data/ejercito";
-import { HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
+import { HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
 import { santuarioGuerra } from "../data/santuarios-guerra";
 
 /**
@@ -14,6 +14,9 @@ export function hechizosDe(santuario: string, n: Nivel, profesion: Profesion, je
   if (n === 5) return HECHIZOS_DE_JEFE[s.jefes?.[jefe ?? 0]?.modelo ?? ""] ?? [];
   return n === 2 && profesion === "adepto" ? [`esfera-${s.esfera}`] : [];
 }
+
+/** Those a hero of that sanctuary knows at that level: one more with each, from the second. */
+export const hechizosDeHeroe = (santuario: string, n: Nivel): readonly string[] => (HECHIZOS_DE_HEROE[santuario] ?? []).slice(0, n - 1);
 
 /** Why a spell cannot be cast now: not its own, resting, silenced, still cooling, too far, or a resource short. */
 export type MotivoHechizo = "no" | "descansa" | "calla" | "enfria" | "lejos" | Recurso;

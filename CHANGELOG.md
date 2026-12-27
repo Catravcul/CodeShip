@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: el héroe aprende un hechizo con cada nivel** (Berón): del 2 al 6, los de su santuario, y en el último los cuatro elementos a la vez ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Crea tu propio personaje** (Berón): desde Guerras, con su cuerpo, 12 rasgos de la cara, peinado, barba, colores y ropa, visto en 3D mientras lo cambias; se guardan hasta seis ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **Guerras sin optimizar** (Berón): al preparar la partida se puede elegir que cada unidad salga con su modelo completo. Los guerreros de nivel 1 son personas distintas, mezcladas de piezas al azar, seis caras por santuario; se midió y un modelo estándar no pesaría menos ([macrocosmos §7.4](docs/design/macrocosmos.md)).
 - **Guerras: los Wendigos lanzan hechizos, y las investigaciones se encolan** (Berón): al elegir a un Wendigo aparecen sus cuatro hechizos (una esfera elemental, la ventisca o las cadenas de espinas y dos propios); los maestros hechiceros lanzan solos la esfera de su santuario, mucho más floja. En cada edificio se pueden pedir hasta 5 investigaciones seguidas ([macrocosmos §4.2 y §5.1](docs/design/macrocosmos.md)).

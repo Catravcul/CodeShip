@@ -1,0 +1,91 @@
+"""THE REVIEW LOOP OF THE WAR'S BUILDINGS (docs/edificios-arbol/README.md «El bucle de revisión»): each view of each RTS plate of
+Berón's, and under it the light model seen from the same side with the war's light, the same size.
+
+    npx vite --port 5199 &
+    python3 tools/guerra/comparar.py <cast-love-rts folder> <folder for the pictures> [sab-001 …]
+
+writes <id>/<view>.jpg (plate left, model right) and <id>.jpg (all its views, to look at them at once).
+Each view: its name, its plate, its cell there (x0, y0, x1, y1 from 0 to 1), the camera's turn round the model and its height (degrees).
+"""
+import json
+import os
+import subprocess
+import sys
+
+from PIL import Image
+
+S1, S2, S3 = "SAB-001-Centro de Entrenamiento Físico/Plantillas_RTS/", "SAB-002-Centro de Formación Intelectual/SAB-002_RTS_Paquete_V1.0/01_PLANTILLAS_RTS_EDIFICIO/", "SAB-003-Matriz Fundacional/Plantillas_RTS/"
+S4, S5, S6 = "SAB-004-Residencias Comunitarias/SAB-004_RTS/01_Plantillas_RTS/", "SAB-005-Centro de Convivencia/01_Plantillas_RTS/", "SAB-006-Centro de Alimentación/Plantillas/"
+BIO = "BIO-001A_Plantillas_Iconos_Dossier_RTS_V1.2/03_RTS/RTS-01_Vistas_generales_moviles.png"
+
+
+def rejilla(lamina, nombres, columnas, filas, margen=0.0):
+    """The cells of a plate drawn as a grid: [(name, turn, height)…] in reading order (None: a cell not looked at)."""
+    out = []
+    for i, n in enumerate(nombres):
+        if n:
+            c, f = i % columnas, i // columnas
+            out.append((n[0], lamina, (c / columnas + margen, f / filas + margen, (c + 1) / columnas - margen, (f + 1) / filas - margen), n[1], n[2]))
+    return out
+
+
+VISTAS = {
+    "sab-001": rejilla(S1 + "RTS-E01_Isometricas_A.png", [("frente", 0, 10), ("frente-derecha", 12, 14), ("frente-alto", 0, 14), ("espalda", 180, 10)], 2, 2),
+    "sab-002": rejilla(S2 + "RTS-E01_Modelo_general_isometrico.png", [("iso-frente", 0, 18), ("iso-derecha", 28, 22), ("iso-izquierda", -12, 26), ("iso-lado", 78, 24)], 2, 2)
+    + rejilla(S2 + "RTS-E02_Ortografica_A.png", [("frente", 0, 6), ("espalda", 180, 6), ("izquierda", -90, 6), ("derecha", 90, 6), ("cenital", 0, 89)], 2, 3),
+    "sab-003": rejilla(S3 + "SAB-003_RTS-00_Vistas_generales.png", [("frente", 0, 10), ("frente-derecha", 24, 14), ("espalda-alta", 180, 14), ("espalda", 180, 8)], 2, 2, 0.01),
+    "sab-004": [
+        ("iso", S4 + "RTS-E01_Vistas_ortogonales.png", (0.0, 0.0, 0.37, 0.5), -32, 24),
+        ("frente", S4 + "RTS-E01_Vistas_ortogonales.png", (0.37, 0.03, 0.68, 0.32), 0, 6),
+        ("espalda", S4 + "RTS-E01_Vistas_ortogonales.png", (0.69, 0.0, 1.0, 0.32), 180, 6),
+        ("izquierda", S4 + "RTS-E01_Vistas_ortogonales.png", (0.36, 0.32, 0.6, 0.63), -90, 6),
+        ("derecha", S4 + "RTS-E01_Vistas_ortogonales.png", (0.68, 0.32, 1.0, 0.63), 90, 6),
+        ("cenital", S4 + "RTS-E01_Vistas_ortogonales.png", (0.06, 0.58, 0.43, 1.0), 0, 89),
+    ],
+    "sab-005": rejilla(S5 + "RTS-00_Isometricas.png", [("frente-izquierda", -24, 27), ("frente-derecha", 22, 27), ("espalda-derecha", 150, 22), ("espalda-izquierda", -160, 22)], 2, 2, 0.012),
+    "sab-006": rejilla(S6 + "RTS-00_Modelo_general.png", [("frente-izquierda", -14, 14), ("frente-derecha", 16, 14), ("espalda-derecha", 165, 14), ("espalda-izquierda", -165, 14)], 2, 2, 0.01),
+    "bio-001-mini": [("referencia: el de SAB-005", S5 + "RTS-00_Isometricas.png", (0.05, 0.02, 0.24, 0.5), -24, 27)],
+    "bio-001": rejilla(BIO, [("frente", 0, 8), ("espalda", 180, 8), ("derecha", 90, 8), ("izquierda", -90, 8), ("cenital", 0, 89), ("elevada", 15, 32)], 3, 2, 0.004),
+}
+
+if __name__ == "__main__":
+    laminas, destino, *ids = sys.argv[1:]
+    ids = ids or list(VISTAS)
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    recortes, pedidas = {}, {}
+    for k in ids:
+        recortes[k] = []
+        for nombre, lamina, (x0, y0, x1, y1), giro, grados in VISTAS[k]:
+            im = Image.open(os.path.join(laminas, lamina)).convert("RGB")
+            im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
+            im = im.resize((round(im.width * 520 / im.height), 520))
+            recortes[k].append((nombre, im))
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0x8F8F93})
+    os.makedirs(destino, exist_ok=True)
+    js = os.path.join(destino, "vistas.json")
+    with open(js, "w") as h:
+        json.dump(pedidas, h)
+    subprocess.run(["node", os.path.join(aqui, "ver.mjs"), destino], check=True, env={**os.environ, "VISTAS": js}, cwd=os.path.join(aqui, "..", ".."))
+    for k in ids:
+        os.makedirs(os.path.join(destino, k), exist_ok=True)
+        pares = []
+        for n, (nombre, im) in enumerate(recortes[k]):
+            mio = Image.open(os.path.join(destino, f"{k}-{n}.jpg"))
+            par = Image.new("RGB", (im.width * 2 + 6, im.height), "white")
+            par.paste(im, (0, 0))
+            par.paste(mio, (im.width + 6, 0))
+            par.save(os.path.join(destino, k, f"{nombre}.jpg"), quality=90)
+            pares.append(par)
+            os.remove(os.path.join(destino, f"{k}-{n}.jpg"))
+        # Sheets of four pairs at most, to look at them at once.
+        for h in range(0, len(pares), 4):
+            grupo = pares[h : h + 4]
+            ancho = max(p.width for p in grupo)
+            columnas = 2 if len(grupo) > 2 else 1
+            filas = -(-len(grupo) // columnas)
+            hoja = Image.new("RGB", (ancho * columnas + 8 * (columnas - 1), 528 * filas), "white")
+            for i, p in enumerate(grupo):
+                hoja.paste(p, ((i % columnas) * (ancho + 8), (i // columnas) * 528))
+            hoja.thumbnail((2000, 2000))
+            hoja.save(os.path.join(destino, f"{k}{'-' + 'abc'[h // 4] if len(pares) > 4 else ''}.jpg"), quality=86)
+    os.remove(js)

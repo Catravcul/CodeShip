@@ -60,7 +60,15 @@ export interface FaunaHabitat {
   readonly donde?: "orilla" | "agua";
   /** Another habitat of its land it walks to now and then, and back (`id`). */
   readonly visita?: string;
+  /**
+   * How hard the group is, 1 to `NIVELES_FAUNA` (Berón 2026-12-27: «en el mapa deberían ser visibles como los puntos clave
+   * de construcción con el color que represente su nivel de dificultad, ahora mismo imagino que todos son nivel 1 pero se
+   * planteará agregar de niveles más altos a futuro»). None: 1.
+   */
+  readonly nivel?: number;
 }
+/** The levels of difficulty a group of animals may have (the map has a colour for each). */
+export const NIVELES_FAUNA = 5;
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -144,7 +152,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El respiradero de la banquisa",
         fuente: "polo.md: las focas anilladas junto a sus respiraderos; el oso caza al acecho junto a uno y da su vuelta por la banquisa (nómada)",
         fauna: [
-          { especie: "foca-anillada", n: 3, largoM: 1.5, donde: "orilla" },
+          { especie: "foca-anillada", n: 4, largoM: 1.5, donde: "orilla" },
           { especie: "oso-polar", n: 1, largoM: 2.5, visita: "playa" },
         ],
       },
@@ -152,7 +160,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "tundra",
         nombre: "La tundra de musgo",
         fuente: "polo.md: los renos en la tundra de musgo de Torellneset",
-        fauna: [{ especie: "reno", n: 6, largoM: 1.9, crias: 2 }],
+        fauna: [{ especie: "reno", n: 8, largoM: 1.9, crias: 2 }],
       },
       {
         id: "pedrera",
@@ -170,7 +178,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "playa",
         nombre: "La playa de grava",
         fuente: "polo.md: las morsas en la playa de grava de Torellneset",
-        fauna: [{ especie: "morsa", n: 6, largoM: 3 }],
+        fauna: [{ especie: "morsa", n: 9, largoM: 3, crias: 2 }],
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },

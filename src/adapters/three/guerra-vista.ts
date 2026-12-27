@@ -13,7 +13,7 @@ import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
-import { MinisGuerra, comandanteSolar } from "./solar-guerra";
+import { MinisGuerra } from "./solar-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
@@ -70,6 +70,11 @@ const _c = new THREE.Color();
 const Y = new THREE.Vector3(0, 1, 0);
 
 /** The commander of the sanctuary on whose land a key place is, if it is not the Water's. */
+/**
+ * The rainbow krill over a key place of the Solar's land: a ring over the plots (37 m from the middle) and a smaller one
+ * inside, the other way, above what is built there (m; ours).
+ */
+const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 27 }, dentro: { n: 5, r: 15, y: 19 } } as const;
 export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.bandos[p.terreno.dueno(x, z)]!.santuario)?.comandante;
 
 /** An instanced mesh filled anew each frame. */
@@ -105,7 +110,9 @@ export class GuerraVista {
   private readonly manadas = new Map<string, Tanda>();
   /** The key places' commanders: of water, and solar on the land of a side that has the Solar one. */
   private readonly comandantes: Tanda;
-  private readonly solaresClave: Tanda;
+  private readonly krillClave: MinisGuerra;
+  /** The animals' shadows: the white ones are seen on the snow. */
+  private readonly sombras: Tanda;
   private readonly minis = new MinisGuerra();
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
   readonly listo: Promise<void>;
@@ -168,8 +175,8 @@ export class GuerraVista {
     this.escena.fog = new THREE.Fog(this.campo.fondo, 330, 760);
     for (const a of p.fauna.animales) if (!this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
     this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
-    this.solaresClave = this.nueva(new Tanda(encaja(comandanteSolar(), { ancho: COMANDANTE.radioM * 2, alto: COMANDANTE.altoM }), this.mat, p.terreno.puntos.length));
-    this.escena.add(this.minis.mesh);
+    this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
+    this.escena.add(this.minis.mesh, this.krillClave.mesh);
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
     const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
     sol.position.set(-60, 120, 50);
@@ -185,6 +192,7 @@ export class GuerraVista {
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
+    this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
@@ -435,7 +443,13 @@ export class GuerraVista {
       c.dispose();
       this.catastrofes.delete(id);
     }
-    for (const q of p.terreno.puntos) (this.deSolar(q.x, q.z) ? this.solaresClave : this.comandantes).pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    p.terreno.puntos.forEach((q, i) => {
+      if (!this.deSolar(q.x, q.z)) return this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+      // On the Solar's land, its rainbow krill fly in rings over the plots, once one has seen the place.
+      if (!p.niebla.conoce(this.yo, q.x, q.z)) return;
+      this.krillClave.corro(this.t, i, q.x, q.z, KRILL_CLAVE.fuera.r, KRILL_CLAVE.fuera.y, KRILL_CLAVE.fuera.n, 1, KRILL_CLAVE.largoM);
+      this.krillClave.corro(this.t, i + 40, q.x, q.z, KRILL_CLAVE.dentro.r, KRILL_CLAVE.dentro.y, KRILL_CLAVE.dentro.n, -1, KRILL_CLAVE.largoM);
+    });
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0);
@@ -449,8 +463,9 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.solaresClave]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.sombras]) t.acaba();
     this.minis.acaba();
+    this.krillClave.acaba();
   }
 
   /** Whether a key place stands on the land of a side with the Solar Commander. */
@@ -467,6 +482,7 @@ export class GuerraVista {
       const y = a.manada.donde === "agua" ? HONDO - 0.44 * a.largoM : 0;
       const tumbado = !!a.duelo?.descansa;
       const k = a.largoM * 2;
+      if (a.manada.donde !== "agua") this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
       this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), k, tumbado ? k * 0.55 : k, k);
       // In a duel, what is left of its energy; with people chosen, a ring under whom they may challenge.
       if (a.duelo && !tumbado) this.barra(a.x, y + 2.2 + a.largoM * 1.6, a.z, 1.6 + a.largoM * 0.5, this.p.duelos.energia(a) / energiaAnimal(a.largoM));
@@ -642,6 +658,7 @@ export class GuerraVista {
     for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
     this.agujeros.dispose();
     this.minis.dispose();
+    this.krillClave.dispose();
     this.niebla.dispose();
   }
 

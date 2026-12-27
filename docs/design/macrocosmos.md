@@ -390,7 +390,10 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
-  En la tierra de un bando del Polo es el Comandante Solar ([comandante-solar.md](comandante-solar.md)).
+  En la tierra de un bando del Polo el punto clave es del Comandante Solar ([comandante-solar.md](comandante-solar.md)):
+  no hay figura en el centro, sino sus **krill arcoíris volando en círculos sobre el área de construcción** (Berón
+  2026-12-27; dos corros, uno sobre los solares y otro dentro, `KRILL_CLAVE` de `guerra-vista.ts`), desde que se ha
+  visto el sitio. El centro sigue sin pisarse (su mar), para que el mapa sea igual para todos.
 - **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
   estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.
@@ -416,6 +419,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros |
   | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos |
   | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas |
+
+  **En el mapa redondo, cada hábitat es un rombo** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
+  «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
+  dificultad, ahora mismo imagino que todos son nivel 1»): verde, amarillo, naranja, rojo y morado, del 1 al 5
+  (`nivel` de cada grupo en `santuarios-guerra.ts`, 1 si no se dice; el del hábitat es el de su grupo más difícil,
+  `FaunaCampo.nivel`). *Decisión nuestra*: se ven desde el principio, también a oscuras, para saber adónde ir a
+  buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Hoy todos son de nivel 1. Bajo
+  cada animal va su sombra, y la nieve de la guarida y el hielo del respiradero son algo azulados, para que el oso
+  blanco se distinga.
 
   Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente), salvo que se les rete (§7.2).
   Algunos van cada varios minutos a otro hábitat y vuelven (ñus, cebras y jirafas a beber a la charca; el oso, de su

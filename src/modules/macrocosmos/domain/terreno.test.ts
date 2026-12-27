@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMANDANTE, HABITATS, MAPA } from "../data/mapa";
 import { RADIO } from "../data/partida";
-import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
+import { NIVELES_FAUNA, SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { FaunaCampo } from "./fauna-campo";
@@ -81,6 +81,7 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
           expect(f.n, f.especie).toBeGreaterThanOrEqual(g.min);
           expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
           expect(f.crias ?? 0, f.especie).toBeLessThan(f.n);
+          expect(Number.isInteger(f.nivel ?? 1) && (f.nivel ?? 1) >= 1 && (f.nivel ?? 1) <= NIVELES_FAUNA, f.especie).toBe(true);
           // In the water only where there is water; on a shore only where there is a core.
           if (f.donde === "agua") expect(hueco.nucleo, h.id).toBe("agua");
           if (f.donde === "orilla") expect(hueco.nucleo, h.id).toBeDefined();
@@ -135,6 +136,9 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
       const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
       const fauna = new FaunaCampo(t, santuarios);
       for (const h of t.habitats) {
+        // Its level, for the map: its hardest group's.
+        expect(fauna.nivel(h), `${n}`).toBe(Math.max(...fauna.manadas.filter((m) => m.casa === h).map((m) => m.nivel)));
+        expect(fauna.nivel(h), `${n}`).toBeGreaterThanOrEqual(1);
         const def = SANTUARIOS_GUERRA.find((s) => s.escenario === santuarios[h.lado])!.habitats[h.hueco]!;
         for (const f of def.fauna) {
           const suyos = fauna.animales.filter((a) => a.manada.casa === h && a.especie === f.especie);
@@ -177,6 +181,8 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
         if (fue.has(m) && m.viaje === "casa" && t.habitatEn(m.x, m.z) === m.casa) volvio.add(m);
       }
       if (i % 20 === 0) for (const a of fauna.animales) {
+        // Those who never travel never leave their habitat.
+        if (!a.manada.visita) expect(t.habitatEn(a.x, a.z), `${a.especie} fuera de su hábitat`).toBe(a.manada.casa);
         const tipo = t.tipo(a.x, a.z);
         expect(a.manada.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE, `${a.especie} en ${tipo}`).toBe(true);
       }

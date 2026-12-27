@@ -9,6 +9,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, enCampo, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
@@ -354,7 +355,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       elegidas.clear();
       const caido = partida.bandos.find((b) => (mio.fuera ? b === mio : b.fuera))!;
       Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
-      setTimeout(() => vivo && hud.acaba(!mio.fuera), 2600);
+      setTimeout(() => vivo && hud.acaba(!mio.fuera), TRAGA_S * 1000 + 400);
     }
     const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
     mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));

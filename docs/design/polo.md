@@ -210,6 +210,8 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
   edificios-árbol; van en alfombra por las puertas del cristal. Se dibujan a menos de 160 m de la cámara. En el Mapa, uno a uno.
 - **Insignia: la morsa** (*propuesta nuestra*; `polo/application/personajes.ts`): cazada por su marfil, su grasa y su piel.
   A la escala de los emblemas (×776: 2,3 km), por fuera y junto a la cabeza del dragón. Su esfera: `ESFERA_MORSA`.
+  Con ella van las otras cinco (oso polar, ballena jorobada, beluga, reno, zorro ártico), de hasta 700 m:
+  [emblemas-y-protectores.md](emblemas-y-protectores.md) «Seis insignias por santuario».
 - **El dragón al bajar a su témpano** sigue su círculo (`haciaPosadero`): en línea recta cruzaba la ventisca y los edificios.
 - **Maestros**: uno por especie (`maestros/data/polo.ts`), puestos por `polo/domain/puestos.ts`.
 - **Jefe final: el Wendigo**, en su ronda por la banquisa: de hombre, ande o vuele (Berón 2026-12-27); su forma liberada, con el botón naranja (de muestra).

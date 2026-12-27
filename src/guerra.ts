@@ -249,7 +249,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);
-      if (mias.some((u) => u.forma) && Math.hypot(q.x - mio.x, q.z - mio.z) > BASE_CATASTROFE.radioM) hud.aviso(`${santuarioGuerra(mio.santuario)!.catastrofe.nombre} no sale de tu base principal: espera en su borde`);
+      if (mias.some((u) => u.forma) && Math.hypot(q.x - mio.x, q.z - mio.z) > BASE_CATASTROFE.radioM) hud.aviso(`${santuarioGuerra(mio.santuario)!.catastrofe.nombre} no sale de tu base principal: espera en su borde (en catástrofe alcanza más lejos)`);
     } else if (hud.hoja) hud.abre(undefined);
     else {
       const c = partida.terreno.puntos.find((k) => Math.hypot(k.x - q.x, k.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, k.x, k.z));

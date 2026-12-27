@@ -45,7 +45,8 @@ catastrofe». Leído como regla **de todos** y de sus dos formas (*lectura nuest
 - Llegan hasta 66 m de su centro (`BASE_CATASTROFE`, la tierra donde construyen los suyos). Mandados más lejos, van al borde y
   esperan; no persiguen a nadie fuera, y «Tropa» no los elige.
 - El rival de la máquina no los lleva en sus oleadas: los llama cuando alguien entra en su base.
-- Cualquiera los ataca en sus dos formas, también quien no vuela.
+- Cualquiera los ataca en sus dos formas, también quien no vuela. En el borde, la catástrofe responde hasta 18 m, más que quien
+  lanza de lejos (14 m); el gigante solo llega a 7.
 
 ## La niebla de la Amazonía
 

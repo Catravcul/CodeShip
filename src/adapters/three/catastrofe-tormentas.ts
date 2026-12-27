@@ -189,7 +189,11 @@ function rayoGeo(semilla: number, alto: number): THREE.BufferGeometry {
   baja(new THREE.Vector3(0, alto, 0), 0.26, 9, 4.2, 0);
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(tris, 3));
 }
-/** Bolts now and then, and with every blow, each time somewhere else. Returns how much light there is. */
+/**
+ * Bolts now and then, and with every blow, each time somewhere else. Returns how much light there is: at most one flash of the
+ * whole cloud each `CADA_S`, that comes and fades (flashing more than three times a second can harm: WCAG 2.3.1).
+ */
+const CADA_S = 1.2;
 function rayos(c: Capas, alto: number, lejos: number, a_menudo: number, color: number): (t: number, rafaga: number) => number {
   const mat = c.suyo(new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
   const ms = Array.from({ length: N_RAYOS }, (_, i) => {
@@ -200,18 +204,17 @@ function rayos(c: Capas, alto: number, lejos: number, a_menudo: number, color: n
     return m;
   });
   return (t, rafaga) => {
-    const turno = Math.floor(t * 7);
-    let luz = 0;
+    const turno = Math.floor(t / CADA_S);
+    const s = (t / CADA_S - turno) * CADA_S;
     ms.forEach((m, i) => {
-      m.visible = azar(turno, i + 90) < (rafaga > 0.2 ? 0.75 : a_menudo);
+      m.visible = s < 0.4 && azar(turno, i + 90) < (rafaga > 0 ? 0.8 : a_menudo);
       if (!m.visible) return;
       const g = azar(turno, i) * TAU;
       const r = (0.15 + 0.85 * azar(turno, i + 9)) * lejos;
       m.position.set(Math.sin(g) * r, 0, Math.cos(g) * r);
       m.rotation.y = g * 3;
-      luz = 0.22;
     });
-    return luz;
+    return ms.some((m) => m.visible) ? 0.2 * Math.sin((s / 0.4) * Math.PI) : 0;
   };
 }
 
@@ -223,7 +226,7 @@ function polvo(): Tormenta {
   c.pon("gira", geo("falda", falda), claro, oscuro, 0.16, 0.7, 1);
   ([[2.4, 6.5, 21, 0.62, 0.95], [4.2, 10, 19, 0.44, 0.75], [7, 13.5, 14, 0.3, 0.5]] as const).forEach(([r0, r1, h, gira, opaco], i) => c.pon("gira", geo(`embudo${i}`, embudo(r0, r1, h)), claro, oscuro, gira, opaco));
   const m = c.muchos("piedra", piedra, 110, [0x8c7466, 0xa8492a, 0xd8b65a, 0x6e4a2c]);
-  const truena = rayos(c, 17, 7, 0.04, 0xfff6c8);
+  const truena = rayos(c, 17, 7, 0.1, 0xfff6c8);
   return {
     root: c.root, ojos: [13.2, 4.6, 1], columna: true, dispose: c.dispose,
     sopla(t, es, rafaga) {
@@ -246,7 +249,7 @@ function electrica(): Tormenta {
   c.pon("gira", geo("yunque", () => torno(12, (k) => [k < 0.6 ? 6 + 11 * (k / 0.6) ** 0.8 : 17 - 15 * ((k - 0.6) / 0.4) ** 1.2, k < 0.6 ? 13.5 + 5.5 * (k / 0.6) ** 2 : 19 + 3.4 * Math.sin(((k - 0.6) / 0.4) * 1.57)], 40)), claro, oscuro, 0.09, 1, 1);
   c.pon("gira", geo("tapa", () => torno(8, (k) => [Math.max(0.01, 19.5 * (1 - k)), 20 + 3.6 * k ** 0.6], 40)), 0xd3dcf2, 0x46517a, 0.07, 1, 1);
   const lluvia = c.muchos("raya", raya, 130, [0xbfd2f2, 0x8fa8d6, 0xe6eeff], true);
-  const truena = rayos(c, 18.5, 15, 0.16, 0xfffbe0);
+  const truena = rayos(c, 18.5, 15, 0.4, 0xfffbe0);
   return {
     root: c.root, ojos: [10.8, 5.4, 1], columna: true, dispose: c.dispose,
     sopla(t, es, rafaga) {

@@ -13,7 +13,7 @@ export interface NumerosForma {
   readonly radioM: number;
   /** Where that is: whom it strikes (a fist: those beside feel a share, `COMBATE.salpica`), or itself (the storm: everyone feels the same). */
   readonly centro: "blanco" | "propio";
-  /** From how far it strikes (m, from the edge of a building). */
+  /** From how far it strikes (m, from the edge of a building). The storm, farther than those who throw from afar (14 m): at the edge of its base it answers them. */
   readonly alcanceM: number;
   /** How fast it goes, in times its level's pace. */
   readonly paso: number;
@@ -23,7 +23,7 @@ export interface NumerosForma {
 
 export const FORMA: Readonly<Record<Forma, NumerosForma>> = {
   gigante: { fuerza: 1.6, radioM: 7, centro: "blanco", alcanceM: 7, paso: 0.9, vuela: false },
-  catastrofe: { fuerza: 0.45, radioM: 20, centro: "propio", alcanceM: 12, paso: 1.2, vuela: true },
+  catastrofe: { fuerza: 0.45, radioM: 20, centro: "propio", alcanceM: 18, paso: 1.2, vuela: true },
 };
 
 /** The spell: how long the change takes (it neither walks nor strikes meanwhile) and until the next one (s, from its start). */

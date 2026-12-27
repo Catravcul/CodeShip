@@ -530,7 +530,7 @@ export class Partida {
         q = grupo;
       }
       // The catastrophe, as far that way as its base goes.
-      if (u.forma) q = enSuBase(b, q.x, q.z);
+      if (u.forma) q = this.alBorde(b, q.x, q.z);
       u.orden = { tipo: "ir", x: q.x, z: q.z, grupo: u.forma ? q : grupo };
     });
   }
@@ -558,7 +558,7 @@ export class Partida {
     ].filter((o) => Math.hypot(o.x - u.x, o.z - u.z) - o.r <= r);
     const pie = this.terreno.pisable(u.x, u.z);
     const lejos = (o: (typeof todos)[number]) => Math.hypot(o.x - pie.x, o.z - pie.z) - o.r;
-    const [t] = todos.filter((o) => this.terreno.recto(pie.x, pie.z, o.x, o.z, true)).sort((a, b) => lejos(a) - lejos(b));
+    const [t] = todos.filter((o) => llegaDesdeBase("gigante", this.bandos[u.bando]!, o.x, o.z, o.r) && this.terreno.recto(pie.x, pie.z, o.x, o.z, true)).sort((a, b) => lejos(a) - lejos(b));
     return formaMejor(t ? todos.filter((o) => Math.hypot(o.x - t.x, o.z - t.z) - o.r <= FORMA.gigante.radioM).length : 0, todos.length);
   }
 
@@ -905,6 +905,17 @@ export class Partida {
     return vuela(u) || vuelaOtro || this.terreno.recto(u.x, u.z, x, z, true);
   }
 
+  /** Where the catastrophe stops on its way there: in its base, and out of its buildings (further in, where one stands at the edge). */
+  private alBorde(b: BandoGuerra, x: number, z: number): Punto {
+    const q = enSuBase(b, x, z);
+    const ocupado = (p: Punto) => this.edificios.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < radioDe(e.tipo) + 2);
+    for (let k = 1; k > 0; k -= 0.04) {
+      const p = { x: b.x + (q.x - b.x) * k, z: b.z + (q.z - b.z) * k };
+      if (!ocupado(p)) return p;
+    }
+    return q;
+  }
+
   /** Whether the catastrophe's blow gets to that one from its base, which it does not leave; anyone else goes anywhere. */
   private enSuMano(u: UnidadGuerra, x: number, z: number, r = 0): boolean {
     return !u.forma || llegaDesdeBase(u.forma, this.bandos[u.bando]!, x, z, r);
@@ -923,13 +934,13 @@ export class Partida {
         if (llega && (!t.u || this.niebla.ve(u.bando, x, z))) return t;
         // Lost in the dark: on to where it was last seen. Out of the catastrophe's base: it waits at the edge.
         const q = this.terreno.pisable(x, z);
-        const fin = u.forma ? enSuBase(this.bandos[u.bando]!, q.x, q.z) : q;
+        const fin = u.forma ? this.alBorde(this.bandos[u.bando]!, q.x, q.z) : q;
         u.orden = { tipo: "ir", ...fin, grupo: fin };
       } else {
         // Gone, but it does not know yet: on to where it stood.
         const r = this.niebla.recuerdos[u.bando]!.get(u.orden.a);
         const q = r && this.terreno.pisable(r.x, r.z);
-        const fin = q && u.forma ? enSuBase(this.bandos[u.bando]!, q.x, q.z) : q;
+        const fin = q && u.forma ? this.alBorde(this.bandos[u.bando]!, q.x, q.z) : q;
         u.orden = fin ? { tipo: "ir", ...fin, grupo: fin } : { tipo: "quieto" };
       }
     }

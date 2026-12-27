@@ -92,6 +92,27 @@ describe("la catástrofe natural en la partida", () => {
       expect([c.orden.tipo, c.andando]).toEqual(["quieto", false]);
     }
   });
+  it("con un edificio en su borde se para antes, sin quedarse andando contra él", () => {
+    const { p, c } = conTormenta();
+    const b = p.bandos[0]!;
+    const e = p.edificios.find((x) => x.bando === 0 && x.tipo !== "principal")!;
+    Object.assign(e, { x: b.x + 58, z: b.z });
+    p.mandar(b, [c.id], { x: b.x + 90, z: b.z });
+    p.avanza(30);
+    expect([c.orden.tipo, c.andando]).toEqual(["quieto", false]);
+  });
+  it("en su borde, en catástrofe responde a quien la ataca de lejos, y la máquina lo sabe", () => {
+    const { p, c, otros } = conTormenta();
+    const b = p.bandos[0]!;
+    const x = b.x + BASE_CATASTROFE.radioM;
+    Object.assign(c, { x, z: b.z, forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
+    pon(otros, x, b.z, [12.6]);
+    p.avanza(0.5);
+    expect(p.formaQueConviene(c)).toBe("catastrofe");
+    p.cambiarForma(b, c.id);
+    p.avanza(CAMBIO.duraS + 2);
+    expect(otros[0]!.energia).toBeLessThan(1e6);
+  });
   it("la máquina no se la lleva en sus oleadas, y la llama si alguien entra en su base", () => {
     const { p, c, otros } = conTormenta();
     const b = p.bandos[0]!;

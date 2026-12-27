@@ -4,6 +4,9 @@ import type { FormaJefe } from "../domain/forma";
  * LOS JEFES FINALES (nivel 5). Regla de Berón (2026-12-26): «en cada santuario tendremos 2 jefes finales, un hombre y una
  * mujer». Cada uno, con su forma humana (en paz) y su forma liberada (cuando es necesario), y los espíritus de los
  * animales de su santuario alrededor. Uno nuevo es una entrada aquí; la ley (levels/data/ley-santuarios.ts) la lee.
+ *
+ * Su nombre (Berón 2026-12-27): «de momento todos se llamarán wendigo», con variaciones para cada santuario. Los que no
+ * son del Polo llevan el de su santuario para distinguirse («de la Sabana»: lectura nuestra).
  */
 export type SexoJefe = "hombre" | "mujer";
 
@@ -70,9 +73,8 @@ export const JEFES: readonly JefeFinal[] = [
     poses: { humana: "firme", liberada: "imponente" },
     fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo); las alturas, las de él (Berón 2026-12-27)",
   },
-  // (their sheets only say «Sabana»: these names stand until Berón gives them theirs)
-  { ...JEFE_SABANA, id: "sabana-mujer", nombre: "Sabana, la jefa final", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" }, poses: { humana: "serena", liberada: "imponente" } },
-  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "Sabana, el jefe final", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" }, poses: { humana: "firme", liberada: "acechante" } },
+  { ...JEFE_SABANA, id: "sabana-mujer", nombre: "La Wendigo de la Sabana", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" }, poses: { humana: "serena", liberada: "imponente" } },
+  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "El Wendigo de la Sabana", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" }, poses: { humana: "firme", liberada: "acechante" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

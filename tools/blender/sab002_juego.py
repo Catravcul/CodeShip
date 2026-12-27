@@ -400,6 +400,16 @@ def main(carpeta):
         w = Escritor(j0, rutas)
         w.nodo("sala", unidos)
         w.guardar(os.path.join(MODELOS, f"{NOMBRE}-{sid}.glb.gz"))
+        # And its furniture alone, for the inside «unido» to the building's own floor (salas-sitio.ts).
+        suyos = {}
+        for g, mat, *datos in lod0:
+            suyo = de_la_sala(g, mat, datos, sala, alto) if g.endswith("*mueble") else None
+            if suyo:
+                Pc, *resto = compactar(*suyo)
+                suyos.setdefault(mat, []).append((Pc - np.array([bx, z, -by]), *resto))
+        w = Escritor(j0, rutas)
+        w.nodo("muebles", [(mat, *unir(partes)) for mat, partes in suyos.items()])
+        w.guardar(os.path.join(MODELOS, f"{NOMBRE}-{sid}-sitio.glb.gz"))
         lineas.append(f'  {{ id: "{sid}", bx: {bx}, by: {by}, z: {z}, r: {dentro}, alto: {alto[sid]} }},')
 
     ts = os.path.join(REPO, "src", "modules", "lengai", "data", "sab002-salas.ts")

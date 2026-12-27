@@ -71,13 +71,13 @@ describe("el centro de entrenamiento de la sabana", () => {
 
   it("los caracoles llevan a las plantas altas, y arriba y abajo se sale a su suelo", () => {
     for (const c of CARACOLES_CENTRO.filter((q) => q.id !== "acceso")) {
-      const abajo = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z0) < 0.1 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3)!;
-      const arriba = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z1) < 0.01 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3)!;
+      const abajo = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z0) < 0.1 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3.6)!;
+      const arriba = PISOS_CENTRO.find((p) => Math.abs(p.z - c.z1) < 0.01 && Math.hypot(p.bx - c.bx, p.by - c.by) < p.r + 3.6)!;
       const f = sube(c.id, abajo.z, c.vueltas - 0.02);
       expect(f.parada, `${c.id}: parada a ${f.y.toFixed(1)} en ${f.bx.toFixed(1)}, ${f.by.toFixed(1)}`).toBe(false);
       expect(f.y, c.id).toBeCloseTo(arriba.z, 0);
       const radial = (r: number, da = 0): [number, number] => [c.bx + Math.cos(c.fin + da) * r, c.by + Math.sin(c.fin + da) * r];
-      const sale = anda([f.bx, f.by], f.y, radial(c.r1 + 1, -0.1));
+      const sale = anda([f.bx, f.by], f.y, radial(c.r1 + 0.7, -0.1));
       expect(sale.parada, `${c.id}: no sale arriba, ${sale.bx.toFixed(1)}, ${sale.by.toFixed(1)}`).toBe(false);
       const entra = anda(radial(c.r1 + 1, 0.15), abajo.z, radial(c.r1 - 0.5, 0.15));
       expect(entra.parada, `${c.id}: no entra abajo, ${entra.bx.toFixed(1)}, ${entra.by.toFixed(1)}`).toBe(false);

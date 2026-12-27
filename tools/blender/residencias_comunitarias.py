@@ -197,12 +197,12 @@ def modulo(i):
 # its radii if not the tree's). N2 draws no way up: A01's from the ground winds up hidden inside its cage of legs round the
 # slim core, its foot towards the yard through the legs' gap; from A01-N1 on, round the trunk.
 _ESCALERAS = [
-    ("A01-N1", "A01", 0.0, 10.5, 268, 0.3, (2.3, 3.5)),  # arrives (240°) in the legs' gap, as the next one leaves
-    ("A01-N2", "A01", 10.5, 19.0, None, 0.3, (5.0, 7.0)),
-    ("A01-N3", "A01", 19.0, 28.5, 232, 0.3, (4.6, 6.6)),  # tight round the trunk: a ring free to walk round it to the domes
-    ("A01-N4", "A01", 28.5, 35.5, None, 0.3, (4.6, 6.6)),
-    ("A02-N2", "A02", 15.0, 21.5, 60, 0.3, (3.4, 5.2)),
-    ("A02-N3", "A02", 21.5, 30.0, None, 0.3, (3.4, 5.2)),
+    ("A01-N1", "A01", 0.0, 10.5, ("fin", 239.5), 0.3, (1.5, 4.1)),  # arrives (240°) in the legs' gap, as the next one leaves
+    ("A01-N2", "A01", 10.5, 19.0, None, 0.3, (4.9, 7.5)),
+    ("A01-N3", "A01", 19.0, 28.5, 232, 0.3, (4.6, 7.2)),  # tight round the trunk: a ring free to walk round it to the domes
+    ("A01-N4", "A01", 28.5, 35.5, None, 0.3, (4.6, 7.2)),
+    ("A02-N2", "A02", 15.0, 21.5, 60, 0.3, (3.4, 6.0)),
+    ("A02-N3", "A02", 21.5, 30.0, None, 0.3, (3.4, 6.0)),
 ]
 
 
@@ -210,8 +210,8 @@ def _cadena():
     out, fin = [], 0.0
     for k, t, z0, z1, a, pend, *radios in _ESCALERAS:
         r0, r1 = radios[0] if radios else ARBOLES[t]["esc"]
-        a = fin + RAD(30) if a is None else RAD(a)
         v = (z1 - z0) / (pend * TAU * (r0 + r1) / 2)
+        a = fin + RAD(30) if a is None else RAD(a[1]) - TAU * v if isinstance(a, tuple) else RAD(a)  # ("fin", g): where it ends
         fin = a + TAU * v
         out.append((k, t, z0, z1, r0, r1, v, fin))
     return out

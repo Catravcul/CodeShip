@@ -181,7 +181,7 @@ export class Caminos {
     const d = Math.hypot(q.bx - p.bx, q.by - p.by);
     // A stair's end may stop short of the edge it is stepped onto (its middle line is inside the floor's well, its foot
     // just beyond the floor's rim).
-    return Math.abs(q.z - p.z) < TOCA_Z && d < p.r + (extremo ? 1 : 0.4) && d > p.hueco - 1.6;
+    return Math.abs(q.z - p.z) < TOCA_Z && d < p.r + (extremo ? 1.5 : 0.4) && d > p.hueco - 1.6;
   }
 
   /** The floor a point is on («suelo», the plain), or undefined. */

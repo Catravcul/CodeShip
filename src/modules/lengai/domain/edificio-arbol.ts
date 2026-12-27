@@ -72,6 +72,8 @@ export class EdificioArbol {
   constructor(
     readonly plano: PlanoEdificio,
     readonly sitio: SitioEdificio,
+    /** The furniture of its rooms set out on its decks (salas-sitio.ts): whether it stops her at a point of the plan, her feet at `pies`. */
+    readonly muebles?: (bx: number, by: number, pies: number) => boolean,
   ) {}
 
   /** From the scene to the model's plan, and back (glTF puts Blender's y at −z; then the turn about the vertical). */
@@ -209,7 +211,7 @@ export class EdificioArbol {
     if ((!mejor || y - mejor.z > 0.9) && this.apoyos(bx, by, 0.7).some((a) => a.z > 0.45 && y - a.z > (a.sube ? -1.9 : -PASO) && y - a.z < 0.9)) return "pared";
     const p = mejor?.piso;
     if (p && y < p.z + 1.5 && solido(p.ocupado, p.r, this.plano.celda, bx - p.bx, by - p.by)) return "pared";
-    if (mejor) return mejor.z;
+    if (mejor) return p && this.muebles?.(bx, by, y) ? "pared" : mejor.z;
     const { suelo } = this.plano;
     return y < 1.5 && solido(suelo.ocupado, suelo.r, suelo.celda, bx, by) ? "pared" : undefined;
   }

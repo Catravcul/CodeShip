@@ -1,10 +1,10 @@
-import { CELDA_OBSTACULOS, OBSTACULOS_CONVIVENCIA } from "../data/convivencia-obstaculos";
+import { CELDA_CONVIVENCIA, SALAS_ANCHAS_CONVIVENCIA } from "../data/convivencia-obstaculos";
 import { INTERIORES_MATRIZ } from "../data/matriz-interiores";
 import { SALAS_APARTE_MATRIZ } from "../data/matriz-salas";
 import { PLANO_SAB002_MODELO } from "../data/sab002-plano";
 import { SALAS_SAB002 } from "../data/sab002-salas";
 import { CELDA_SALAS_SAB006, SALAS_SAB006 } from "../data/sab006-salas";
-import { CELDA_RESIDENCIAS, LLEGADAS_RESIDENCIAS, OBSTACULOS_RESIDENCIAS } from "../data/residencias-obstaculos";
+import { CELDA_RESIDENCIAS, SALAS_ANCHAS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { EDIFICIO_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_ESCUELA } from "./escuela";
 import { EdificioArbol } from "./edificio-arbol";
@@ -68,21 +68,26 @@ export interface SalaInterior {
 }
 
 const RAD = Math.PI / 180;
-const polar = (r: number, grados: number) => ({ x: r * Math.cos(grados * RAD), y: r * Math.sin(grados * RAD) });
-/** A curved bench or a sofa: circles along an arc. */
-const arco = (a0: number, a1: number, r: number, grueso: number): Obstaculo[] => {
-  const n = Math.max(2, Math.ceil(((a1 - a0) * RAD * r) / grueso));
-  return Array.from({ length: n + 1 }, (_, i) => ({ ...polar(r, a0 + ((a1 - a0) * i) / n), r: grueso / 2 + 0.05 }));
-};
 
-// ── The Residencias' rooms (tools/blender/residencias_salas.py; their furniture's cells and their doors' arrival come
-// from its mode «obstaculos»: data/residencias-obstaculos.ts) ───────────────────────────────────────────────────────────
+/**
+ * Rooms made wider than their sheets, so that three walk abreast between their things (docs/design/reglas.md §2.15;
+ * tools/blender/salas_anchas.py): a sheet's floor as wide as its room is, and its furniture's cells.
+ */
+interface Ancha {
+  readonly ancha: number;
+  readonly celdas: readonly (readonly [number, number])[];
+}
+const ensanchar = (f: FormaSala, k: number): FormaSala =>
+  f.tipo === "redonda" ? { ...f, r: f.r * k } : { ...f, a: f.a * k, b: f.b * k, ...(f.cuello ? { cuello: { hasta: f.cuello.hasta * k, medio: f.cuello.medio * k } } : {}) };
+// (each cell to its corners: no pinholes between them)
+const mueblesDe = (s: Ancha, celda: number): Obstaculo[] => s.celdas.map(([x, y]) => ({ x, y, r: celda * 0.71 }));
+
+// ── The Residencias' rooms (tools/blender/residencias_salas.py; `forma`, their sheets') ─────────────────────────────
 const C_R = 9.0;
-const celdas = (k: string): Obstaculo[] => (OBSTACULOS_RESIDENCIAS[k] ?? []).map(([x, y]) => ({ x, y, r: CELDA_RESIDENCIAS * 0.6 }));
-/** A room of the Residencias whose arrival and furniture the model gives; it looks at the room's middle. */
-const residencia = (k: string, s: Omit<SalaInterior, "id" | "edificio" | "glb" | "obstaculos" | "llegada">): SalaInterior => {
-  const l = LLEGADAS_RESIDENCIAS[k]!;
-  return { id: `residencias:${k}`, edificio: "Residencias Comunitarias", glb: `residencias-${k}`, obstaculos: celdas(k), llegada: { ...l, mira: { x: 0, y: 0 } }, ...s };
+/** A room of the Residencias: one arrives by its door, looking at the room's middle. */
+const residencia = (k: string, { forma, ...s }: Omit<SalaInterior, "id" | "edificio" | "glb" | "obstaculos" | "llegada">): SalaInterior => {
+  const l = SALAS_ANCHAS_RESIDENCIAS[k]!;
+  return { id: `residencias:${k}`, edificio: "Residencias Comunitarias", glb: `residencias-${k}`, forma: ensanchar(forma, l.ancha), obstaculos: mueblesDe(l, CELDA_RESIDENCIAS), llegada: { x: l.x, y: l.y, mira: { x: 0, y: 0 } }, ...s };
 };
 const VIVIENDA = residencia("vivienda", {
   nombre: "La vivienda",
@@ -124,24 +129,14 @@ const BANO = residencia("bano", {
   alto: 3.3,
   cupula: false,
 });
-const COMEDOR: SalaInterior = {
-  id: "residencias:comedor",
-  edificio: "Residencias Comunitarias",
+const COMEDOR = residencia("comedor", {
   nombre: "El comedor del árbol de agua",
   desc: "S14: mesas redondas con sillas de tonel alrededor del árbol de agua, bajo la bóveda de troncos vivos",
   lamina: "SAB-004 S14",
-  glb: "residencias-comedor",
   forma: { tipo: "redonda", r: C_R - 1.1 },
-  obstaculos: [
-    { x: 0, y: 0, r: 2.5 }, // the round bar and the tree of water
-    ...Array.from({ length: 8 }, (_, i) => ({ ...polar(i % 2 ? 5.2 : 5.6, 292.5 + 45 * i), r: 1.25 })), // the tables
-    ...arco(168, 200, C_R - 1.5, 0.9),
-    ...arco(340, 372, C_R - 1.5, 0.9), // the sofas by the glass
-  ],
   alto: 6.8,
   cupula: true,
-  llegada: { x: 0, y: -7.4, mira: { x: 0, y: 0 } },
-};
+});
 const HUERTO = residencia("huerto", {
   nombre: "El invernadero",
   desc: "S06: el árbol en Y que vierte el agua de su copa al depósito, las ocho zonas de cultivo, torres, estantes y mesas",
@@ -179,24 +174,28 @@ const CONVIVENCIA: readonly (readonly [string, string, string, "sala" | "jardin"
   ["S07-R02", "El jardín sensorial", "Jardineras de aromas y texturas", "jardin"],
   ["S07-R03", "El huerto comunitario", "Bancales elevados de verdura, el semillero y el armario de herramientas", "jardin"],
 ];
-const SALAS_CONVIVENCIA: readonly SalaInterior[] = CONVIVENCIA.map(([id, nombre, desc, tipo]) => ({
-  id: `convivencia:${id}`,
-  edificio: "Centro de Convivencia",
-  nombre,
-  desc: `${id}: ${desc}`,
-  lamina: `SAB-005 ${id}`,
-  glb: `convivencia-${id}`,
-  forma: {
+const SALAS_CONVIVENCIA: readonly SalaInterior[] = CONVIVENCIA.map(([id, nombre, desc, tipo]) => {
+  const l = SALAS_ANCHAS_CONVIVENCIA[id]!;
+  const lamina: FormaSala = {
     tipo: "ovalo",
     a: OVALO.a - 0.45,
     b: OVALO.b - 0.45,
     ...(tipo === "sala" ? { cuello: { hasta: OVALO.cuello - 0.4, medio: OVALO.medio - OVALO.grosor } } : {}),
-  },
-  obstaculos: (OBSTACULOS_CONVIVENCIA[id] ?? []).map(([x, y]) => ({ x, y, r: CELDA_OBSTACULOS * 0.7 })),
-  alto: OVALO.alto,
-  cupula: false,
-  llegada: tipo === "sala" ? { x: OVALO.a + 1.0, y: 0, mira: { x: 0, y: 0 } } : { x: OVALO.a - 1.2, y: 0, mira: { x: 0, y: 0 } },
-}));
+  };
+  return {
+    id: `convivencia:${id}`,
+    edificio: "Centro de Convivencia",
+    nombre,
+    desc: `${id}: ${desc}`,
+    lamina: `SAB-005 ${id}`,
+    glb: `convivencia-${id}`,
+    forma: ensanchar(lamina, l.ancha),
+    obstaculos: mueblesDe(l, CELDA_CONVIVENCIA),
+    alto: OVALO.alto,
+    cupula: false,
+    llegada: { x: (OVALO.a - 1.2) * l.ancha, y: 0, mira: { x: 0, y: 0 } },
+  };
+});
 
 // ── The Matriz Fundacional's nine glass rooms (tools/blender/matriz_fundacional.py, mode «salas»: each round its middle,
 // its floor at 0). Their galleries and stairs are walked on the building's own plan, moved to the room. ───────────────

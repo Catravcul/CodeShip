@@ -5,6 +5,7 @@ import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EdificioArbol } from "@modules/lengai/domain/edificio-arbol";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
+import { SALAS_EN_SITIO, muebleEn, type SalaEnSitio } from "@modules/lengai/domain/salas-sitio";
 import { emplazamiento, type Emplazamiento } from "../data/sab-map";
 
 /**
@@ -19,6 +20,17 @@ import { emplazamiento, type Emplazamiento } from "../data/sab-map";
  * su plano (terrazas, pasarelas, el caracol bajo el salón y sus escaleras). Y los tres de la sabana de Lengai (la Matriz Fundacional, las
  * Residencias y la Convivencia), traídos tal cual a su sector: abajo, «Los tres de Lengai». Puro.
  */
+let unidos = true;
+/**
+ * Whether the rooms' furniture stands on the buildings' own decks (settings.interioresUnidos) or each inside is a scene
+ * apart (Berón 2026-12-27: «agrega una setting para realizar la separación o no»). The humans' ways go round it in both.
+ */
+export const unirInteriores = (si: boolean): void => void (unidos = si);
+const mueblesDe = (id: string) => {
+  const salas = SALAS_EN_SITIO[id] ?? [];
+  return (bx: number, by: number, pies: number): boolean => unidos && muebleEn(salas, bx, by, pies);
+};
+
 export const SITIO_SAB002: Emplazamiento = emplazamiento("SAB-002")!;
 
 /**
@@ -35,7 +47,7 @@ export const PLANO_SAB002 = new EdificioArbol(PLANO_SAB002_MODELO, {
   en: { x: SITIO_SAB002.x, z: SITIO_SAB002.z, yaw: SITIO_SAB002.mira },
   llano: { r: 48, funde: 70 },
   patio: { ...desdePie(12), r: 5 }, // (clear of the left tree's root bell, 10.5 m round its trunk at (−23, −8))
-});
+}, mueblesDe("SAB-002"));
 
 /** Its own door on the ground, in its plan: out from the foot of its ramp (the catalogue puts its door there too). */
 export const PUERTA_PLANO_SAB002 = desdePie(13.5);
@@ -79,7 +91,7 @@ export const PLANO_SAB006 = new EdificioArbol(PLANO_MODELO_SAB006, {
   en: { x: SITIO_SAB006.x, z: SITIO_SAB006.z, yaw: SITIO_SAB006.mira },
   llano: { r: PLANO_MODELO_SAB006.suelo.r, funde: 95 },
   patio: { bx: 6.6, by: 1.7, r: 6 },
-});
+}, mueblesDe("SAB-006"));
 
 /** How thick its apple trees are at her height (their braided trunks: the plan only knows their bark), m. */
 const TRONCO_SAB006 = 4.5;
@@ -117,7 +129,7 @@ export interface EdificioTraido {
  */
 function traer(id: string, de: EdificioArbol, entrada: { readonly bx: number; readonly by: number }): EdificioTraido {
   const sitio = emplazamiento(id)!;
-  const plano = new EdificioArbol(de.plano, { en: { x: sitio.x, z: sitio.z, yaw: sitio.mira }, llano: de.sitio.llano, patio: de.sitio.patio });
+  const plano = new EdificioArbol(de.plano, { en: { x: sitio.x, z: sitio.z, yaw: sitio.mira }, llano: de.sitio.llano, patio: de.sitio.patio }, mueblesDe(id));
   return { sitio, plano, puertas: [{ edificio: id, ...plano.aEscena(entrada.bx, entrada.by), y: 0, r: 4 }], entrada };
 }
 
@@ -161,6 +173,45 @@ export const PLANO_SAB001 = new EdificioArbol(EDIFICIO_CENTRO.plano, {
 /** Its way in, in its plan: the yard at the stair's foot. */
 export const PUERTA_PLANO_SAB001 = { bx: EDIFICIO_CENTRO.sitio.patio.bx, by: EDIFICIO_CENTRO.sitio.patio.by } as const;
 export const PUERTAS_SAB001: readonly PuertaSabana[] = [{ edificio: SITIO_SAB001.id, ...PLANO_SAB001.aEscena(PUERTA_PLANO_SAB001.bx, PUERTA_PLANO_SAB001.by), y: 0, r: 4 }];
+
+/** The plan of the building at a site, moved there. */
+export const planoDe = (id: string): EdificioArbol | undefined =>
+  ({ "SAB-001": PLANO_SAB001, "SAB-002": PLANO_SAB002, "SAB-006": PLANO_SAB006 } as Record<string, EdificioArbol>)[id] ?? EDIFICIOS_TRAIDOS.find((t) => t.sitio.id === id)?.plano;
+
+interface Llegada {
+  readonly bx: number;
+  readonly by: number;
+  readonly mira: { readonly bx: number; readonly by: number };
+}
+/**
+ * Where one arrives at a room on its own deck (salas-sitio.ts), in the building's plan: flat clear floor a metre round,
+ * as near the room's edge as there is, on the side of its ways in if it can be told (a dome's door: towards its deck);
+ * and where one looks then.
+ */
+export function llegadaSitio(plano: EdificioArbol, s: SalaEnSitio): Llegada {
+  const llano = (bx: number, by: number): boolean => {
+    for (let k = 0; k <= 8; k++) {
+      const d = k ? 0.9 : 0;
+      const p = plano.aEscena(bx + Math.cos((k * Math.PI) / 4) * d, by + Math.sin((k * Math.PI) / 4) * d);
+      const h = plano.piso(p.x, p.z, s.z);
+      if (typeof h !== "number" || Math.abs(h - s.z) > 0.2) return false;
+    }
+    return true;
+  };
+  const madre = plano.plano.pisos.filter((q) => Math.abs(q.z - s.z) < 0.4 && Math.hypot(q.bx - s.x, q.by - s.y) > 1).sort((a, b) => Math.hypot(a.bx - s.x, a.by - s.y) - Math.hypot(b.bx - s.x, b.by - s.y))[0];
+  const hacia = madre ? Math.atan2(madre.by - s.y, madre.bx - s.x) : -Math.PI / 2;
+  for (let d = s.r * 0.8; d > 0.5; d -= 0.5)
+    for (let i = 0; i < 24; i++) {
+      const a = hacia + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 12);
+      const p = { bx: s.x + Math.cos(a) * d, by: s.y + Math.sin(a) * d };
+      if (!llano(p.bx, p.by)) continue;
+      const m = plano.aEscena(s.x, s.y);
+      // (round a deck with the tree up its middle, along it: a quarter of the way round)
+      const vuelta = typeof plano.piso(m.x, m.z, s.z) === "number" ? 0 : Math.PI / 2;
+      return { ...p, mira: vuelta ? { bx: s.x + Math.cos(a + vuelta) * d, by: s.y + Math.sin(a + vuelta) * d } : { bx: s.x, by: s.y } };
+    }
+  return { bx: s.x, by: s.y, mira: { bx: s.x, by: s.y + 1 } };
+}
 
 /** A tree-building standing in the savanna: its site, its doors, what of it she steps on, and from where it is seen whole. */
 export interface EdificioEnSitio {

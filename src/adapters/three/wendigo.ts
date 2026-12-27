@@ -60,10 +60,13 @@ const COLA = { vertebras: 18, largo: 0.2, raiz: 1.0, rectas: 10, cae: -0.05, riz
 /** The sculpted pieces by their bone's name, fetched once: what glows (`<bone>_brillo`) with its own light, and all of
  * it past the fog like the rest of him. */
 const piezas = new Map<string, Promise<ReadonlyMap<string, THREE.Object3D>>>();
+/** Where a body's sculpted pieces are downloaded from (who waits for them shows their progress: descarga.ts `Espera`). */
+export const urlLiberado = (modelo: string): string => `${import.meta.env.BASE_URL}modelos/${modelo}.glb`;
+
 function piezasLiberado(modelo: string): Promise<ReadonlyMap<string, THREE.Object3D>> {
   const ya = piezas.get(modelo);
   if (ya) return ya;
-  const url = `${import.meta.env.BASE_URL}modelos/${modelo}.glb`;
+  const url = urlLiberado(modelo);
   const p = descargar(url, async (datos, texturas) => {
     const gltf = await montarGlb(datos, texturas);
     const brillo = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, fog: false });

@@ -63,7 +63,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 ## Relevo 2026-12-27 02:45 — Los dos Wendigos del Polo: regla de liberación y bestia de ella
 
 - **Rama / worktree:** `claude/project-thread-ahjsqd` (se reinicia desde `integracion` tras cada PR; fusionados 420,
-  422, 424, 427 a 436, 439, 440 y 442 a 447, y el de esta vuelta).
+  422, 424, 427 a 436, 439, 440 y 442 a 448, y el de esta vuelta).
 - **Pedido de Berón:** bucles sin límite contra sus láminas; dos jefes finales por santuario. El 2026-12-27: la regla de
   liberación, la forma liberada de ella «parecida al hombre», tamaños similares en las dos formas, y el cuerpo de él más
   fino (el del jefe de la Sabana).
@@ -71,6 +71,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   él vuela de hombre; cuerpo fino de él (vuelta 10); ella liberada es una bestia como la de él (`wendigo_liberada.py`,
   `CUERPO_ELLA`), 1,92 m y 3,50 m. Detalle en [jefes-finales.md](design/jefes-finales.md) y
   [catalogo-personajes.md](design/catalogo-personajes.md).
+- **Después (03:30):** Berón pidió la columna de hueso y la cola en la forma humana de ella (`espinazo` en
+  `lamina_wendigo_ella.py`) y las formas liberadas del Polo en el catálogo de humanos (`PersonaCatalogo.bestia`); todos
+  los jefes se llaman «Wendigo» de momento (el nombre de los de la Sabana lo cambia su hilo).
 - **Pendiente** (lo más visible primero):
   1. Ella liberada, novena vuelta de la bestia (hechas ocho: la 5, falda abierta y colmillos; la 6, grebas y corpiño;
      la 7, cráneo mayor y astas menos abiertas; la 8, el pie vestido): plumas entre las tiras de la falda y de los antebrazos; no tiene

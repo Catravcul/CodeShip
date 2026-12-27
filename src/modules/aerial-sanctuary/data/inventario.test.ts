@@ -1,3 +1,6 @@
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { sitiosJefesReino } from "./jefes-reino";
+import { floorAt as sueloEn } from "../domain/walk";
 import { N_MOLINOS, N_MOLINOS_ENERGIA, POTENCIA_MOLINO_KW, buildMolinos } from "./molinos-arbol";
 import { HIDRAULICA, PELTON, buildHidraulica } from "./hidraulica-s3";
 import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
@@ -679,5 +682,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // T108 (D138): on the island, each molino's column and the waterfall's tower and powerhouse are in the Mapa too.
     for (const m of isla.mecanismos) expect(N.areas.some((a) => a.id === `isla-molino:${m.id}`), m.id).toBe(true);
     for (const id of ["hidraulica:vaso", "hidraulica:casa"]) expect(N.areas.some((a) => a.id === id), id).toBe(true);
+  });
+  it("§21 Los dos jefes finales del reino (LS1): un hombre y una mujer, en la cima de Ciencias, por donde llega", () => {
+    const N = buildLayout(1.5, "nubes");
+    const p = N.graph.points.find((q) => q.id === LLEGADA.reino)!;
+    expect(jefesDe("reino").map((j) => j.sexo).sort()).toEqual(["hombre", "mujer"]);
+    for (const s of sitiosJefesReino(p)) expect(sueloEn(N.world, s.x, s.y, s.z)?.area).toBe("ciencias:cima");
   });
 });

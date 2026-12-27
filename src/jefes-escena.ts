@@ -51,6 +51,13 @@ export interface BestiaJefe {
   frame(dt: number): void;
 }
 
+/** Where she is; `y` in a scene with floors one over another (the 3's kingdom), so that only those on hers count. */
+interface Ella {
+  readonly x: number;
+  readonly z: number;
+  readonly y?: number;
+}
+
 interface Jefe {
   readonly j: JefeFinal;
   readonly p: Puesto;
@@ -68,6 +75,9 @@ interface Jefe {
   /** Seconds left of its guard over her. */
   guarda: number;
 }
+
+/** How far one of them is from her, m. */
+const lejos = (q: Jefe, ella: Ella): number => Math.hypot(q.p.x - ella.x, q.p.z - ella.z, ella.y === undefined ? 0 : q.y - ella.y);
 
 /** Standing, breathing slowly: the trunk sways a little and the arms with it. */
 function respirar(f: CubeFigure, pose: "stand" | PoseJefe, t: number, dt: number): void {
@@ -98,7 +108,7 @@ export function botonMuestra(j: JefeFinal, vista: JefeFinalVista, q: { pedida: n
     word: "Liberar",
     run: () => {
       q.pedida = PEDIDA_S;
-      say(`${j.nombre} te enseña su forma liberada. Por sí ${j.sexo === "mujer" ? "sola" : "solo"} se libera ante un enemigo de su nivel, o en combate con la energía bajo la mitad`, 7);
+      say(`${j.nombre} te enseña su forma liberada. Por sí ${j.sexo === "mujer" ? "sola" : "solo"} se libera en combate, al bajarle la energía de la mitad`, 7);
     },
   };
 }
@@ -156,13 +166,13 @@ export class JefesEscena {
   }
 
   /** `amenaza`: whether an animal is threatening her now. */
-  frame(dt: number, ella: { readonly x: number; readonly z: number }, amenaza: boolean): void {
+  frame(dt: number, ella: Ella, amenaza: boolean): void {
     this.t += dt;
     this.espera -= dt;
     const mira = this.espera <= 0;
     if (mira) this.espera = VER_S;
     for (const q of this.todos) {
-      const d = Math.hypot(q.p.x - ella.x, q.p.z - ella.z);
+      const d = lejos(q, ella);
       if (mira) {
         if (d < VER_M && !q.vista) this.hacer(q);
         if (d < VER_M || d > VER_M * 1.25) q.cerca = d < VER_M;
@@ -189,13 +199,13 @@ export class JefesEscena {
   }
 
   /** Whether one of them guards her where she is, in whichever form: then the animals leave her be. */
-  guarda(ella: { readonly x: number; readonly z: number }): boolean {
-    return this.todos.some((q) => q.cerca && q.guarda > 0 && Math.hypot(q.p.x - ella.x, q.p.z - ella.z) < GUARDA_M);
+  guarda(ella: Ella): boolean {
+    return this.todos.some((q) => q.cerca && q.guarda > 0 && lejos(q, ella) < GUARDA_M);
   }
 
   /** What the orange button offers by one of them. */
-  aqui(ella: { readonly x: number; readonly z: number }): AlAlcance | undefined {
-    const q = this.todos.find((w) => w.vista?.liberable && w.cerca && Math.hypot(w.p.x - ella.x, w.p.z - ella.z) < ALCANCE_M);
+  aqui(ella: Ella): AlAlcance | undefined {
+    const q = this.todos.find((w) => w.vista?.liberable && w.cerca && lejos(w, ella) < ALCANCE_M);
     return q?.vista && botonMuestra(q.j, q.vista, q, this.o.say);
   }
 
@@ -208,7 +218,7 @@ export class JefesEscena {
     return this.todos.map(({ j, p }) => ({
       id: `jefe:${j.id}`,
       label: j.nombre,
-      desc: `Nivel 5. En su forma humana (${metros(j.alto.humana)}), con los espíritus de los animales de su santuario; así hace todos sus hechizos y te guarda si un animal te amenaza a su lado. Se libera (${metros(j.alto.liberada)}) solo ante un enemigo de su nivel, o en combate con la energía bajo la mitad: recobra la energía y dobla sus poderes`,
+      desc: `Nivel 5. En su forma humana (${metros(j.alto.humana)}), con los espíritus de los animales de su santuario; así hace todos sus hechizos y te guarda si un animal te amenaza a su lado. Se libera (${metros(j.alto.liberada)}) solo en combate, al bajarle la energía de la mitad: recobra la energía y dobla sus poderes`,
       x: p.x,
       z: p.z,
       r: 4,

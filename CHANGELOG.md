@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Los dos Wendigos de las Nubes, en el mundo abierto del reino** (Berón): junto a donde llega Doménica, en la cima de Ciencias, con sus animales fantasma, su forma liberada con el botón naranja y su «Ir» en «Personajes» ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Los Wendigos del reino de las nubes, provisionales** (Berón): un hombre y una mujer de las altas montañas, con alas, patas de ave y nubes, y su forma liberada, bestias aladas. El santuario de aire tiene ya nivel 5 en las guerras, con cinco hechizos nuevos. En Catálogos, Guardianes, todos los Wendigos salen con sus animales fantasma ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Guerras, el Wendigo del Polo de lejos**: su modelo ligero es ya su bestia de la lámina, con las patas dobladas y los pies en el suelo (antes, el Wendigo antiguo con las patas rectas).
 - **Las formas liberadas pueden vestir uniformes**: el mismo uniforme de las personas se ajusta a los huesos y al grosor de la bestia, sin archivos nuevos; se prueba en el catálogo de guardianes con los dos Wendigos del Polo ([personajes](docs/design/personajes.md)).

@@ -21,7 +21,7 @@ distinguirse es lectura nuestra; lo vigila `jefes/domain/jefes.test.ts`.
   un poco: a contraluz se les ve la cara.
 - **Espíritus** (`jefes/domain/espiritus.ts`, `adapters/three/espiritus.ts`, modelos de `tools/blender/espiritus.py`): elefante, jirafa,
   león, rinoceronte, guepardo y chacal, los mismos para los dos de la Sabana. Nunca pasan por delante de la cara.
-- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
+- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana, el Polo y el reino de las nubes): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
   (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
 ## Cuándo se liberan: un hechizo pasivo (regla de Berón, 2026-12-27 12:11)
@@ -95,7 +95,9 @@ hay lámina: **el diseño es nuestro**, hasta que Berón dibuje el suyo.
 | Ciervo almizclero | ella | en peligro: cazado por el almizcle; los lazos matan también a hembras y crías | real · [Wikipedia](https://en.wikipedia.org/wiki/White-bellied_musk_deer) |
 
 - **Dónde se ven:** en las guerras (nivel 5 del reino, §4.2 de [macrocosmos.md](macrocosmos.md)) y en Catálogos, Guardianes, Wendigos.
-  Ahí salen ya todos los Wendigos con sus espíritus. En el mundo abierto del reino aún no están.
+  Ahí salen ya todos los Wendigos con sus espíritus. En el mundo abierto del reino,
+  los dos están en la tarima de la cima de Ciencias, a 9 m de donde llega Doménica y mirándola (`aerial-sanctuary/data/jefes-reino.ts`);
+  salen en «Personajes» del Mapa, también desde la isla (su «Ir» cruza la puerta de las nubes).
 - **Modelos:** `tools/blender/lamina_nubes.py` (`el`, `ella`) y `nubes_liberados.py` (`el`, `ella`), con piezas comunes en
   `nubes_piezas.py`; los espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-nubes wendigo-nubes-ella`.
 

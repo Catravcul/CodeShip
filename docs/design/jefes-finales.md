@@ -5,7 +5,7 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 
 | Santuario | Hombre | Mujer |
 |---|---|---|
-| Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,80 m; liberada, 2,75 m, 3,20 m con las astas: estimadas, su lámina no da cifra legible) |
+| Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,92 m; liberada, 3,50 m: las de él, «sus tamaños son similares en las dos formas», Berón 2026-12-27) |
 | Sabana | «Sabana, el jefe final» (1,92 m; 3,20 m) | «Sabana, la jefa final» (1,92 m; 3,20 m) |
 
 Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
@@ -43,18 +43,19 @@ no es la regla, es para poder verla (`botonMuestra`).
 ## En el Polo
 
 - **La Wendigo** está de pie en el centro de la ronda del Wendigo, mirando a donde llega Doménica (`JefesEscena` en `src/polo.ts`).
-  Plantada con los pies separados, como en su lámina (`poses`: `firme` en paz, `imponente` liberada).
+  Plantada con los pies separados, como en su lámina (`poses`: `firme`). Liberada es una bestia de hueso como la de él
+  (Berón 2026-12-27), no una persona: `JefesEscena` la pide a la escena (`bestia` en sus opciones; `Wendigo` con
+  `CUERPO_ELLA`, de pie en su sitio: `quieta`). Un jefe sin `figuras.liberada` en `jefes.ts` se libera así.
   Su forma liberada se ve con el botón naranja (de muestra): la fauna del Polo aún no avisa de una amenaza (pendiente).
 - **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`) **de hombre, también cuando vuela** con el grimorio (antes se
   liberaba para volar: «todos los hechizos los puede hacer de forma humana»). Junto a él, el botón naranja enseña su forma
   liberada, que sigue la misma ronda y vuelve a hombre al acabar la muestra (`calmaS = 0`). A menos de 120 m el cambio lo
   hace `JefeFinalVista`, con sus espíritus: su forma liberada es la bestia de siempre (`adapters/three/wendigo.ts`, no una
   persona), colgada de la vista bajo un grupo que deshace su propio sitio y giro. De lejos se ve al hombre (hasta 300 m).
-  De lejos, como antes: la bestia al volar, el hombre al andar.
 - **Espíritus** (`tools/blender/espiritus.py`): del Wendigo, oso polar, ballena, pingüino, foca y reno (y la morsa, liberado);
   de la Wendigo, lobo, oso polar, reno y cuervo (su lámina dibuja lobo, oso, ciervo y cuervo «entre otros»).
 - **Modelos:** el Wendigo, `tools/blender/lamina_wendigo.py` y `wendigo_liberado.py`; la Wendigo, `tools/blender/lamina_wendigo_ella.py`
-  (`… salida.glb` y `… salida.glb libre`; ids `wendigomujer` y `wendigomujerlibre`). Detalle en [catalogo-personajes.md](catalogo-personajes.md).
+  (id `wendigomujer`) y `wendigo_liberada.py` (las piezas de él con lo suyo; `public/modelos/wendigo-liberada.glb`). Detalle en [catalogo-personajes.md](catalogo-personajes.md).
 
 ## Los modelos de la Sabana
 

@@ -32,6 +32,7 @@ VIEJO = (0x070608, 0x29272a, 0x777169)                                 # bone go
 GARRA = (0x040404, 0x18171a, 0x504c48)                                 # the claws: dark, as his sheet's
 ESCAMA = (0x040405, 0x1e1d21, 0x77726b)                                # the small plates over the limbs: nearly black, grey only at their ridges
 TELA = (0x040406, 0x101016)
+ASTA, ASTA_CARAS = (0x0a0808, 0x393430, 0x938b80), 7000                  # the antlers
 AZUL = np.array((.30, .62, 1.0))
 SX = (1, -1)
 tau = 2 * math.pi
@@ -96,6 +97,20 @@ def tiras(r, raices, cae, n, largos, ancho=.07):
 
 
 # ── The pieces ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def astas(r):
+    """The left antler: a beam that sweeps out and up from the crown's side, tines up along it, a brow tine forward (a
+    lyre, as his sheet draws them: between a sixth and a fifth of his height over the skull, and as wide as his shoulders)."""
+    v = [(.085, .03, .10), (.27, .09, .19), (.44, .10, .40), (.49, .06, .64), (.41, .0, .84)]
+    A = [E.barrido(v, [.046, .042, .036, .027, .005])]
+    C, _ = E.curva(v, 40)
+    for k, (u, l, y, x) in enumerate(((.20, .24, -.10, -.06), (.38, .31, .08, -.10), (.55, .29, -.08, -.10), (.72, .22, .06, -.08), (.86, .14, -.04, .04), (.45, .17, .04, .16), (.64, .14, .0, .14))):
+        p = C[int(u * 39)]
+        A.append(E.barrido([p, p + (x * .4, y * .5, l * .55), p + (x, y, l)], [.030 - .002 * k, .021, .004]))
+    A.append(E.barrido([v[0], (.13, -.13, .16), (.11, -.24, .28)], [.030, .022, .004]))
+    A.append(E.barrido([v[1], (.30, .18, .16), (.40, .24, .22)], [.026, .019, .004]))
+    return E.une(.03, *A)
+
+
 def cabeza(r):
     """A deer's skull: the long muzzle down and forward, deep sockets, a crest, its upper teeth, and the antlers."""
     craneo = E.une(.05, E.elipsoide((0, .02, .0), (.135, .17, .125)),
@@ -109,17 +124,7 @@ def cabeza(r):
     dientes = [E.espejo(E.barrido([(x, y, z), (x * 1.04, y - .006, z - l)], [.0135, .003])) for x, y, z, l in
                ((.030, -.575, -.175, .075), (.047, -.535, -.165, .10), (.058, -.48, -.150, .06), (.066, -.43, -.135, .05), (.074, -.38, -.122, .045), (.082, -.33, -.108, .04), (.090, -.28, -.095, .04), (.098, -.23, -.082, .035))]
     P = [talla(E.rugosa(E.resta(.012, E.une(.012, craneo, cuernos, *dientes), cuenca, nariz), .004, 30, 3, (0, 1, .2)), .0065, 9000, CRANEO, (0, 1, .25), 26, 3, .45, .05)]
-    # the antlers: a beam that sweeps out and up from each side of the crown, tines up along it, a brow tine forward
-    # (a lyre, as his sheet draws them: between a sixth and a fifth of his height over the skull, and as wide as his shoulders)
-    v = [(.085, .03, .10), (.27, .09, .19), (.44, .10, .40), (.49, .06, .64), (.41, .0, .84)]
-    A = [E.barrido(v, [.046, .042, .036, .027, .005])]
-    C, _ = E.curva(v, 40)
-    for k, (u, l, y, x) in enumerate(((.20, .24, -.10, -.06), (.38, .31, .08, -.10), (.55, .29, -.08, -.10), (.72, .22, .06, -.08), (.86, .14, -.04, .04), (.45, .17, .04, .16), (.64, .14, .0, .14))):
-        p = C[int(u * 39)]
-        A.append(E.barrido([p, p + (x * .4, y * .5, l * .55), p + (x, y, l)], [.030 - .002 * k, .021, .004]))
-    A.append(E.barrido([v[0], (.13, -.13, .16), (.11, -.24, .28)], [.030, .022, .004]))
-    A.append(E.barrido([v[1], (.30, .18, .16), (.40, .24, .22)], [.026, .019, .004]))
-    P.append(talla(E.rugosa(E.espejo(E.une(.03, *A)), .0045, 34, 5, (1, 0, .3)), .0095, 7000, (0x0a0808, 0x393430, 0x938b80), (.3, 0, 1), 30, 5, .4, .06))
+    P.append(talla(E.rugosa(E.espejo(astas(r)), .0045, 34, 5, (1, 0, .3)), .0095, ASTA_CARAS, ASTA, (.3, 0, 1), 30, 5, .4, .06))
     # what hangs under the jaw's corners: short chains with a blade of bone
     g = talla(garra(1, .14), .03, 180, HUESO, radio=.1)
     for s in SX:
@@ -301,6 +306,7 @@ def punta_cola(r):
     return [talla(E.une(.008, E.barrido([(0, 0, 0), (0, .02, -.12), (0, .07, -.26)], [.03, .024, .003]), E.espejo(E.barrido([(.01, 0, -.02), (.06, 0, -.09), (.07, .01, -.17)], [.016, .012, .003]))), .006, 420, VIEJO, radio=.03)], []
 
 
+AJUSTE = {}                                                            # piece → what reshapes its vertices, if anything does
 PIEZAS = dict(cabeza=cabeza, mandibula=mandibula, cuello=cuello, torso=torso, pelvis=pelvis, brazo=brazo, antebrazo=antebrazo, mano=mano, dedo=dedo, una=una, muslo=muslo, pierna=pierna, pie=pie,
               cola0=lambda r: cola(r, 0), cola1=lambda r: cola(r, 1), cola2=lambda r: cola(r, 2), **{"cola-punta": punta_cola})
 
@@ -317,6 +323,8 @@ def piezas():
         if solo and n not in solo:
             continue
         P, B = f(r)
+        if n in AJUSTE:                                                # (the woman's, slimmer: wendigo_liberada.py)
+            P, B = ([(AJUSTE[n](np.asarray(v, float)), c, t) for v, c, t in q] for q in (P, B))
         out[n] = E.juntar(n, P, mat)
         if n in ("torso", "cabeza", "pelvis", "cuello"):
             E.oclusion([out[n]], None, .22, 16, .55)
@@ -348,7 +356,9 @@ def espejo_x():
 
 
 ENCORVA = .85                                                          # how far its trunk bends forward (the game's)
-COLA = (1.0, 18, 10, -.05, .30)                                        # the tail (the game's): its root's turn, how many vertebrae of 0,2, how many arch down, their turn, the curl's
+COLA = (1.0, 18, 10, -.05, .30)                                        # the tail (the game's): its root's turn, how many vertebrae of 0,2, how many arch down, their turn, the curl's (None: no tail)
+CUELLO, CABEZA, HOMBRO, CODO = -.40, -.25, (-.55, .18), -.5            # the neck's turn, the head's, the shoulder's (forward, and out to its side) and the elbow's (the game's)
+CADERA = .10                                                           # how far each leg opens to its side (the game's)
 
 
 def de_pie(paso=0.0):
@@ -358,17 +368,17 @@ def de_pie(paso=0.0):
     L.append(("pelvis", pel))
     tor = pel @ rx(ENCORVA)
     L.append(("torso", tor))
-    cue = tor @ en(0, 1.08, .08) @ rx(-.40)
+    cue = tor @ en(0, 1.08, .08) @ rx(CUELLO)
     L.append(("cuello", cue))
-    cab = cue @ en(0, .28, .12) @ rx(-.25)
+    cab = cue @ en(0, .28, .12) @ rx(CABEZA)
     L.append(("cabeza", cab))
     L.append(("mandibula", cab @ en(0, -.12, .05) @ rx(.34)))
     for i, s in enumerate((-1, 1)):
         m = np.eye(4) if s > 0 else espejo_x()
         sw = math.sin(paso + (0 if i else math.pi)) * .45
-        h = tor @ en(s * .34, .95, 0) @ rz(s * .18) @ rx(-.55 + sw)
+        h = tor @ en(s * .34, .95, 0) @ rz(s * HOMBRO[1]) @ rx(HOMBRO[0] + sw)
         L.append(("brazo", h @ m))
-        c = h @ en(0, -.82, 0) @ rx(-.5 - .2 * max(0, sw))
+        c = h @ en(0, -.82, 0) @ rx(CODO - .2 * max(0, sw))
         L.append(("antebrazo", c @ m))
         ma = c @ en(0, -.86, 0) @ rx(-.3)
         L.append(("mano", ma @ m))
@@ -377,16 +387,17 @@ def de_pie(paso=0.0):
             L.append(("dedo", d))
             L.append(("una", d @ en(0, -.22, 0) @ rx(.5)))
         f = paso + (math.pi if i else 0)
-        ca = pel @ en(s * .26, -.05, 0) @ rz(s * .10) @ rx(-.25 - math.sin(f) * .4)
+        ca = pel @ en(s * .26, -.05, 0) @ rz(s * CADERA) @ rx(-.25 - math.sin(f) * .4)
         L.append(("muslo", ca @ m))
         ro = ca @ en(0, -.78, 0) @ rx(.75 + max(0, -math.cos(f)) * .5)
         L.append(("pierna", ro @ m))
         L.append(("pie", ro @ en(0, -.78, 0) @ rx(-.95 - math.sin(f) * .2) @ m))
     c = pel
-    for i in range(COLA[1]):
+    for i in range(COLA[1] if COLA else 0):
         c = c @ (en(0, .02, -.2) @ rx(COLA[0]) if i == 0 else en(0, -.2, 0) @ rx(COLA[3] if i < COLA[2] else COLA[4]))
         L.append((f"cola{min(2, i * 3 // COLA[1])}", c @ np.diag((1.18, 1.18, 1.18, 1))))
-    L.append(("cola-punta", c @ en(0, -.2, 0)))
+    if COLA:
+        L.append(("cola-punta", c @ en(0, -.2, 0)))
     return L
 
 
@@ -401,17 +412,22 @@ def armar(out):
             o = out[q].copy()
             bpy.context.scene.collection.objects.link(o)
             o.matrix_world = Matrix((np.linalg.inv(A) @ m @ A).tolist())
+    alto = max((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name not in out for v in o.data.vertices)
+    print("ALTO", round(alto, 3), flush=True)                             # (the game's ALTO_ESCULPIDO: how tall it stands, antlers and all)
     for o in out.values():
         o.hide_render = True
         o.location = (0, 0, -50)
 
 
-if __name__ == "__main__":
+def hacer(a):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    a = sys.argv[1:]
     out = piezas()
     if a[0].endswith(".glb"):
         bpy.ops.export_scene.gltf(filepath=a[0], export_format="GLB", export_yup=True, export_apply=True, export_animations=False, export_skins=False)
     else:
         armar(out)
         bpy.ops.wm.save_as_mainfile(filepath=a[0])
+
+
+if __name__ == "__main__":
+    hacer(sys.argv[1:])

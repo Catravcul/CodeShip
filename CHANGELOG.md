@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **La Wendigo liberada es ahora una bestia de hueso como la de él** (Berón): erguida, 3,50 m con las astas, con sus astas de árbol seco, su melena, su falda de tiras y sin cola; y en forma humana mide lo que él, 1,92 m. La persona liberada de antes (2,75 m) se retira ([catalogo-personajes.md](docs/design/catalogo-personajes.md)).
 - **Regla de liberación de los jefes finales** (Berón): solo se liberan ante un enemigo de su nivel, o en combate con la energía bajo la mitad; al liberarse recobran la energía y doblan sus poderes, y todos sus hechizos los hacen en forma humana. Por eso el Wendigo vuela ahora de hombre en el Polo, los jefes guardan a Doménica de los animales sin liberarse, y el botón naranja enseña la forma liberada de muestra ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **El Wendigo en forma humana, vuelta 10**: el cuerpo fino del jefe de la Sabana, más parecido a su lámina.
 - **Cualquier uniforme enseña la figura de quien lo viste**: antes solo se estrechaba por igual; ahora toma la cintura, la cadera, los glúteos y las piernas medidas en el cuerpo de cada personaje, sin reglas por persona ([catálogo](docs/design/catalogo-personajes.md)). Nevaeh, con glúteos y cadera un poco mayores.

@@ -16,8 +16,8 @@ import { DayNight, cieloReal } from "./adapters/three/day-night";
 import { FaunaPolo } from "./polo-fauna";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { Wendigo } from "./adapters/three/wendigo";
-import { HEROE_WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { CUERPO_ELLA, Wendigo } from "./adapters/three/wendigo";
+import { HEROE_WENDIGO, WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ESCALA_HEROE_WENDIGO, ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { jefesDe } from "@modules/jefes/data/jefes";
@@ -348,6 +348,12 @@ export function crearPolo(o: {
     libre: (x, z) => puedeEstar(x, z, opciones()),
     suelo: alt,
     say: (tx, s) => o.say(tx, s),
+    // Freed, she is a beast of bone like his, on the same bones, standing in her place.
+    bestia: (j) => {
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, undefined, undefined, CUERPO_ELLA);
+      b.quieta = true;
+      return b;
+    },
   });
   scene.add(jefes.root);
 

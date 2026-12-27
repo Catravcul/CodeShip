@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 // The Sabana's six buildings and the Polo's six `polo-rts-…` are not here: they are made from the RTS plates (tools/blender/rts_edificios.py), not simplified.
-const TODOS = ["dragon", "dragon-hielo", "wendigo", "wendigo-ella", "wendigo-sabana", "wendigo-sabana-ella", "wendigo-nubes", "wendigo-nubes-ella", "polo-produccion"];
+const TODOS = ["dragon", "dragon-hielo", "wendigo", "wendigo-ella", "wendigo-sabana", "wendigo-sabana-ella", "wendigo-nubes", "wendigo-nubes-ella", "wendigo-mar", "wendigo-mar-ella", "polo-produccion"];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : TODOS;
 const ajenos = ids.filter((i) => !TODOS.includes(i));
 if (ajenos.length) {

@@ -59,6 +59,20 @@ const JEFE_NUBES = {
 const DE_EL = ["chiru", "leopardo-nieves", "yak", "quebrantahuesos"] as const;
 const DE_ELLA = ["grulla", "almizclero", "leopardo-nieves", "chiru"] as const;
 
+/**
+ * The sea floor's (Berón 2026-12-27: «una cabeza que sea cráneo de tiburón… la civilización que más represente el agua»):
+ * two divers with the looks of the Sama-Bajau, and beasts of the sea that nets and trade are ending. Provisional and ours.
+ */
+const JEFE_MAR = {
+  escenario: "fondo",
+  alto: { humana: 1.92, liberada: 3.5 },
+  luz: { borde: 0xb8ffe0, dentro: 0x1f8f6a },
+  poses: { humana: "firme", liberada: "acechante" },
+  fuente: "Diseño nuestro, provisional (encargo de Berón, 2026-12-27)",
+} as const;
+const DEL_MAR_EL = ["martillo", "pez-sierra", "manta", "vaquita"] as const;
+const DEL_MAR_ELLA = ["dugongo", "carey", "vaquita", "manta"] as const;
+
 export const JEFES: readonly JefeFinal[] = [
   {
     id: "wendigo",
@@ -94,6 +108,8 @@ export const JEFES: readonly JefeFinal[] = [
   { ...JEFE_SABANA, id: "sabana-hombre", nombre: "El Wendigo de la Sabana", sexo: "hombre", figuras: { humana: "Sabana hombre" }, poses: { humana: "firme", liberada: "acechante" } },
   { ...JEFE_NUBES, id: "nubes-hombre", nombre: "El Wendigo de las Nubes", sexo: "hombre", espiritus: { humana: DE_EL, liberada: DE_EL }, figuras: { humana: "Nubes hombre" } },
   { ...JEFE_NUBES, id: "nubes-mujer", nombre: "La Wendigo de las Nubes", sexo: "mujer", espiritus: { humana: DE_ELLA, liberada: DE_ELLA }, figuras: { humana: "Nubes mujer" } },
+  { ...JEFE_MAR, id: "mar-hombre", nombre: "El Wendigo del Fondo Marino", sexo: "hombre", espiritus: { humana: DEL_MAR_EL, liberada: DEL_MAR_EL }, figuras: { humana: "Mar hombre" } },
+  { ...JEFE_MAR, id: "mar-mujer", nombre: "La Wendigo del Fondo Marino", sexo: "mujer", espiritus: { humana: DEL_MAR_ELLA, liberada: DEL_MAR_ELLA }, figuras: { humana: "Mar mujer" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

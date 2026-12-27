@@ -19,7 +19,7 @@ import { FiguraMorfologica } from "./morfologia";
 import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
-import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, CUERPO_SABANA_EL, CUERPO_SABANA_ELLA, Wendigo, type CuerpoWendigo } from "./wendigo";
+import { CUERPO_EL, CUERPO_ELLA, CUERPO_MAR_EL, CUERPO_MAR_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, CUERPO_SABANA_EL, CUERPO_SABANA_ELLA, Wendigo, type CuerpoWendigo } from "./wendigo";
 
 /**
  * THE WAR WITH NOBODY SIMPLIFIED (Berón 2026-12-27: «vamos a crear el modo de guerras sin optimización, de momento ese modo
@@ -133,7 +133,7 @@ const enRonda = (r: RondaDragon, t: number): number => r.transicionS + (t % (r.r
 const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
 const A_PIE = { vueloM: 0, zancadaS: ZANCADA_HEROE_S } as const;
 /** The final bosses' freed forms, beasts on the Wendigo's bones, by their model in `santuarios-guerra.ts` (tools/guerra/ligeros-pagina.ts makes their light models from the same). */
-export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-sabana": CUERPO_SABANA_EL, "wendigo-sabana-ella": CUERPO_SABANA_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA };
+export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-sabana": CUERPO_SABANA_EL, "wendigo-sabana-ella": CUERPO_SABANA_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA, "wendigo-mar": CUERPO_MAR_EL, "wendigo-mar-ella": CUERPO_MAR_ELLA };
 /** How each model of `santuarios-guerra.ts` is made whole: with bones of its own, or on the game's joints (a person's file). */
 const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
   dragon: () => {

@@ -33,6 +33,8 @@ import { lugarArea2 } from "@modules/sanctuary-one/application/mapa-s1";
 import { ritmoSabana } from "@modules/sanctuary-one/application/ritmo-sabana";
 import { Marchas, gearShift, type Gear } from "@modules/aerial-sanctuary/domain/gears";
 import { sitiosFondo } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { sitiosJefesFondo } from "@modules/aerial-sanctuary/data/jefes-fondo";
+import { jefesDe } from "@modules/jefes/data/jefes";
 import { SALAS_PN } from "@modules/aerial-sanctuary/data/planta-nuclear";
 import { PUNTO_COMPUERTA_PLANTA } from "@modules/aerial-sanctuary/data/planta-s2";
 import { FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
@@ -345,6 +347,11 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   const sitios: AreaNode[] = fondo
     ? [
         ...sitiosFondo().map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, ...box(q.x, q.z, q.r), category: "Fondo" })),
+        // Its two final bosses (fondo-hadal.ts `jefes`).
+        ...jefesDe("fondo").map((j, i) => {
+          const s = sitiosJefesFondo()[i]!;
+          return { id: `jefe:${j.id}`, label: j.nombre, desc: `Jefe final, nivel 5, delante de la compuerta: en su forma humana, con sus animales fantasma; el botón naranja te enseña su forma liberada. ${j.fuente}`, goal: `jefe:${j.id}`, fixture: `jefe:${j.id}`, ...box(s.x, s.z, 3), category: "Personajes" };
+        }),
         // The guardian's escort: on the plan, by the guardian.
         ...companerasDe("fondo").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del Ichthyotitan"), goal: i.id, fixture: i.id, ...box(GUARDIAN_HADAL.x, GUARDIAN_HADAL.z, GUARDIAN_HADAL.r), category: "Insignias" })),
       ]

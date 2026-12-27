@@ -70,7 +70,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "comandante"] };
     expect(puedeReclutar(todo, 3)).toEqual({ ok: true });
     expect(puedeReclutar(todo, 4)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...todo, tropas: { 4: 1 } }, 4)).toEqual({ ok: false, motivo: "tope" });
+    expect(puedeReclutar({ ...todo, tropas: { 4: 2 } }, 4)).toEqual({ ok: false, motivo: "tope" });
   });
   it("sin población libre no se recluta: las Residencias suben el tope, como las granjas", () => {
     const s = poblacion(base);

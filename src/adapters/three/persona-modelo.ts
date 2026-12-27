@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import { CUBE_FIGURE, JOINTS, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { descargar, montarGlb } from "./descarga";
-import { aFigura, type Figura } from "./figura";
+import { aBrazo, aFigura, type Figura } from "./figura";
 import { lookKey } from "@modules/sanctuary-one/data/looks";
 
 /**
@@ -51,9 +51,6 @@ const REPOSO: Readonly<Record<JointId, THREE.Vector3>> = (() => {
   return out;
 })();
 
-/** The mannequin each base's uniforms are made on (`MANIQUI` in tools/blender/uniformes.py): its figure is in FIGURAS. */
-export const MANIQUI = { hombre: "gohageneis", mujer: "karen" } as const;
-
 /** The narrower build of someone drawn on a design sheet, against the figure's and the uniforms' own. */
 export interface Talle {
   /** How far from the middle their shoulders are (the figure's: 0.25 m). Their arms hang and turn from there. */
@@ -69,9 +66,10 @@ export interface Talle {
 
 /** `talle` in tools/blender/persona_realista.py: their own models already come in it, a uniform is taken in to it. */
 export const TALLE: Partial<Record<PersonaModelada, Talle>> = {
-  nevaeh: { hombro: 0.148, tronco: 0.8, brazo: 1, abre: 0.05, cabeza: 0.86 },
-  kushal: { hombro: 0.162, tronco: 0.77, brazo: 0.84, abre: 0, cabeza: 0.86 },
-  domenica: { hombro: 0.2, tronco: 0.9, brazo: 1, abre: 0.055, cabeza: 0.86 },
+  // (hombro and brazo carry their `grosor`: 0.148 × 1.14, 0.162 × 1.18 and 0.84 × 1.09, 0.2 × 1.1)
+  nevaeh: { hombro: 0.169, tronco: 0.91, brazo: 1.14, abre: 0.05, cabeza: 0.86 },
+  kushal: { hombro: 0.191, tronco: 0.91, brazo: 0.916, abre: 0, cabeza: 0.86 },
+  domenica: { hombro: 0.22, tronco: 0.99, brazo: 1.1, abre: 0.055, cabeza: 0.86 },
 };
 
 const hombroDe = (id?: PersonaModelada): number => (id && TALLE[id]?.hombro) ?? REPOSO.ShoulderLeft.x;
@@ -101,12 +99,17 @@ const AXILA_Y = 1.32;
 const HOMBRO_Y = 1.4;
 const estrechadas = new WeakMap<THREE.BufferGeometry, Map<object, THREE.BufferGeometry>>();
 
+/** Someone with the figure's own shoulders and head: nothing of a garment to take in. */
+const SIN_TALLE: Talle = { hombro: BRAZO_X, tronco: 1, brazo: 1, abre: 0, cabeza: 1 };
+
 /**
- * A garment made for everyone, taken in to someone's build (model space, at rest). Made once and shared, like the garment
- * itself. With `figura` (the build it was made on and theirs), its trunk and legs take their real figure height by
- * height (waist, hips, buttocks, bust); without, they only keep `tronco` of their width and depth.
+ * A garment made for everyone, fitted to someone's body (model space, at rest). Made once and shared, like the garment
+ * itself. With `figura` (the build it was made on and theirs), its trunk, legs and arms take their real figure height
+ * by height (waist, hips, buttocks, bust, the arms' thickness and where they hang); without, they only keep the share
+ * of their width and depth that `t` says. `t` is for those drawn with another head and other shoulders (TALLE).
  */
-export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle, figura?: { readonly de: Figura; readonly a: Figura }): THREE.BufferGeometry {
+export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle = SIN_TALLE, figura?: { readonly de: Figura; readonly a: Figura }): THREE.BufferGeometry {
+  if (t === SIN_TALLE && !figura) return geo;
   const hechas = estrechadas.get(geo) ?? new Map<object, THREE.BufferGeometry>();
   estrechadas.set(geo, hechas);
   const clave = figura?.a ?? t;
@@ -129,7 +132,9 @@ export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[],
     const tr = 1 - b - c;
     const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
     const lado = Math.sign(x) || 1;
-    const xBrazo = lado * (t.hombro + t.abre * Math.max(BRAZO_Y - y, 0)) + (x - lado * BRAZO_X) * t.brazo;
+    let xBrazo = lado * (t.hombro + t.abre * Math.max(BRAZO_Y - y, 0)) + (x - lado * BRAZO_X) * t.brazo;
+    let zBrazo = z * t.brazo;
+    if (figura && b > 0) [xBrazo, zBrazo] = aBrazo(figura.de, figura.a, x, y, z);
     let xt = x * t.tronco, yt = y, zt = z * t.tronco;
     if (figura && y < HOMBRO_Y) {
       const [xf, yf, zf] = aFigura(figura.de, figura.a, x, y, z);
@@ -140,7 +145,7 @@ export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[],
     } else if (figura) yt = aFigura(figura.de, figura.a, x, y, z)[1];
     p.setX(v, xt * tr + x * t.cabeza * c + xBrazo * b);
     p.setY(v, yt * tr + y * b + (y + (y - CUELLO_Y) * (t.cabeza - 1)) * c);
-    p.setZ(v, zt * tr + z * (t.brazo * b + t.cabeza * c));
+    p.setZ(v, zt * tr + zBrazo * b + z * t.cabeza * c);
   }
   p.needsUpdate = true;
   out.boundingBox = null;

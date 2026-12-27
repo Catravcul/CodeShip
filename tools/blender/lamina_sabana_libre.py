@@ -32,6 +32,9 @@ BRASA = 0xff9a34
 
 # ── Pieces ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+# His freed build, over his human card (figura.py measures it too, for a uniform to fit him).
+EL_LIBRE = dict(muscle=.007, robust=.002, waistIn=.20, raiz=None)
+
 def astilla(C, n, ancho, tonos, r, m=5, grueso=.42, filo=.5, punta=.03, borde=FILO, rasgo=.34, quiebro=.55):
     """A splinter of bark along the points C, its outside towards n: two flat faces that meet in a sharp keel, torn edges,
     and on some of them a thin rim of light, as he draws them."""
@@ -774,7 +777,7 @@ def rabo(P, B, r):
 
 def el():
     import persona_realista as Q
-    L.CARAS["sabana-el-libre"] = dict(L.CARAS["sabana-el"], muscle=.007, robust=.002, waistIn=.20, raiz=None)
+    L.CARAS["sabana-el-libre"] = dict(L.CARAS["sabana-el"], **EL_LIBRE)
     L.RETOQUES["sabana-el-libre"] = L.RETOQUES["sabana-el"]
     body, eyes, teeth = L.desnudo("sabana-el-libre")
     W.curtir(body, Q)

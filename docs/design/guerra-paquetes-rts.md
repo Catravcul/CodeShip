@@ -19,12 +19,15 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `sab-004` | Residencias Comunitarias | RTS-E01 | 11 400 | 134 KB |
 | `sab-005` | Centro de Convivencia (hoy: acogida) | RTS-00 | 17 200 | 212 KB |
 | `sab-006` | Centro de Alimentación (hoy: campos) | RTS-00 | 14 300 | 165 KB |
-| `bio-001` | Comandante del Agua colosal (150 m) | RTS-01 | 10 200 | 123 KB |
+| `bio-001` | Comandante del Agua colosal (150 m) | El modelo del mundo abierto | 29 100 | 437 KB |
 | `bio-001-mini` | Mini Comandante (el de la lámina de SAB-005) | SAB-005 RTS-00 | 2 100 | 21 KB |
 
 Se dibujan una vez por tipo (instancias), así que varios en pantalla cuestan una llamada cada tipo.
-**BIO-001**: la lámina RTS conserva casi todo el detalle de la normal (cada hoja, raíz y flor); para la guerra se hizo este
-modelo propio, y el mini para los puntos clave del mapa (`ligero("bio-001-mini")`). El colosal completo del mundo abierto
+**BIO-001**: desde el 2026-12-27 es el mismo árbol del mundo abierto (Berón: «trae su modelo original pero con menos
+polígonos»). Sale de `comandante_forma.py`, y cada parte se aligera a su manera, nunca el conjunto: la piel de la madera con
+menos triángulos y el color de su corteza en los vértices; dos de cada tres hojas, algo mayores; flores y frutos ligeros en
+los mismos sitios; nada de lo que queda bajo el agua. Si cambia el árbol original, se vuelve a hacer con
+`python3 tools/blender/rts_edificios.py bio-001`. El mini sigue su propia lámina (la de SAB-005): sirve para los puntos clave del mapa (`ligero("bio-001-mini")`). El colosal completo del mundo abierto
 está en la Sabana ([comandante-colosal.md](comandante-colosal.md)).
 
 ## Qué produce cada edificio según su paquete

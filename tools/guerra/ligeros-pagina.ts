@@ -18,8 +18,17 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
 const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000 };
-/** Those made of loose plates, wrapped in one skin (`envolver`), and how many cubes their longest side takes (thin antlers ask for more). */
-const ENVUELTOS: Readonly<Record<string, number>> = { "wendigo-sabana": 120, "wendigo-sabana-ella": 120, "wendigo-ella": 170 };
+/**
+ * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
+ * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
+ * pale only at its edges, with a white skull: a plain mean drowns that bone in the dark between it, so hers leans to the
+ * pale; and what glows on her is a thread too thin for a skin (it would spread into patches), so it is left out.
+ */
+const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly claro?: number; readonly sinBrillo?: boolean }>> = {
+  "wendigo-sabana": { cubos: 120 },
+  "wendigo-sabana-ella": { cubos: 120 },
+  "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
+};
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;
 const RADIO_POLO = 80;
@@ -156,7 +165,7 @@ function aligerar(s: Sopa, meta: number): THREE.BufferGeometry {
  * can thin without tearing: its outside alone, as one skin. The triangles fill a grid of small cubes, whatever the
  * outside cannot reach is solid, the faces between solid and outside are the skin, and that skin is smoothed and thinned.
  */
-function envolver(s: Sopa, meta: number, cubos = 120): THREE.BufferGeometry {
+function envolver(s: Sopa, meta: number, cubos = 120, claro = 0): THREE.BufferGeometry {
   const caja = new THREE.Box3().setFromArray(s.pos);
   const t = caja.getSize(new THREE.Vector3());
   const h = Math.max(t.x, t.y, t.z) / cubos;
@@ -176,8 +185,11 @@ function envolver(s: Sopa, meta: number, cubos = 120): THREE.BufferGeometry {
         const q = en(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z));
         lleno[q] = 1;
         const w = [1 - (u + v) / n, u / n, v / n];
-        for (let m = 0; m < 3; m++) color[q * 4 + m]! += w[0]! * s.col[i + m]! + w[1]! * s.col[i + 3 + m]! + w[2]! * s.col[i + 6 + m]!;
-        color[q * 4 + 3]!++;
+        const tono = [0, 1, 2].map((m) => w[0]! * s.col[i + m]! + w[1]! * s.col[i + 3 + m]! + w[2]! * s.col[i + 6 + m]!);
+        // The paler it is, the more it counts (`claro`).
+        const peso = claro ? (Math.max(...tono) + 0.02) ** claro : 1;
+        for (let m = 0; m < 3; m++) color[q * 4 + m]! += tono[m]! * peso;
+        color[q * 4 + 3]! += peso;
       }
   }
   // What the outside reaches, from a corner.
@@ -314,8 +326,9 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
   const s: Sopa = { pos: [], col: [] };
   if (arbol) inv.makeTranslation(-arbol.x, 0, -arbol.z);
   else inv.copy(root.matrixWorld).invert();
-  for (const m of lejos(root)) recoger(m, inv, s, dentro);
-  const g = ENVUELTOS[id] ? envolver(s, META[id]!, ENVUELTOS[id]) : aligerar(s, META[id] ?? META_POLO);
+  const piel = ENVUELTOS[id];
+  for (const m of lejos(root)) if (!(piel?.sinBrillo && m.name.endsWith("_brillo"))) recoger(m, inv, s, dentro);
+  const g = piel ? envolver(s, META[id]!, piel.cubos, piel.claro) : aligerar(s, META[id] ?? META_POLO);
   g.computeBoundingBox();
   const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, name: id }));
   mesh.name = id;

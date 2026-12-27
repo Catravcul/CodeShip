@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, niv
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
+import { CATASTROFE, guardianesDe, santuarioGuerra, traeClave, type TraeClave } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
@@ -298,7 +298,8 @@ export class Partida {
 
   /** What the side makes per minute of the match (nobody on the field adds to it: those who work are inside its buildings). */
   gana(b: BandoGuerra): Record<Recurso, number> {
-    const base = ingreso(this.comoBando(b), this.puntosDe(b).length * COMANDANTE.agua);
+    const trae = this.traen(b);
+    const base = ingreso(this.comoBando(b), trae.agua, trae.energia);
     return Object.fromEntries(RECURSOS.map((k) => [k, base[k] * PARTIDA.ritmo])) as Record<Recurso, number>;
   }
 
@@ -318,6 +319,23 @@ export class Partida {
   /** The key places (their numbers) where it has a finished building: their commander carries water to it. */
   puntosDe(b: BandoGuerra): readonly number[] {
     return [...new Set(this.edificios.filter((e) => e.bando === b.id && e.obra >= 1 && e.solar >= PRIMER_SOLAR_PUNTO).map((e) => Math.floor((e.solar - PRIMER_SOLAR_PUNTO) / COMANDANTE.solares)))];
+  }
+
+  /** What the commander of the key place here carries, as the sanctuary of its land has it (a Solar one, energy too). */
+  traeEn(x: number, z: number): TraeClave {
+    return traeClave(this.bandos[this.terreno.dueno(x, z)]!.santuario);
+  }
+
+  /** What the commanders of its key places carry to it per minute, all together. */
+  traen(b: BandoGuerra): TraeClave {
+    let [agua, energia] = [0, 0];
+    for (const i of this.puntosDe(b)) {
+      const q = this.terreno.puntos[i]!;
+      const c = this.traeEn(q.x, q.z);
+      agua += c.agua;
+      energia += c.energia;
+    }
+    return { agua, energia };
   }
 
   puedeConstruir(b: BandoGuerra, tipo: string): Permiso<MotivoObra> {

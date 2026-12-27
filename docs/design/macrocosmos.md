@@ -393,7 +393,12 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   En la tierra de un bando del Polo el punto clave es del Comandante Solar ([comandante-solar.md](comandante-solar.md)):
   no hay figura en el centro, sino sus **krill arcoíris volando en círculos sobre el área de construcción** (Berón
   2026-12-27; dos corros, uno sobre los solares y otro dentro, `KRILL_CLAVE` de `guerra-vista.ts`), desde que se ha
-  visto el sitio. El centro sigue sin pisarse (su mar), para que el mapa sea igual para todos.
+  visto el sitio. El centro sigue sin pisarse (su mar), para que el mapa sea igual para todos. **Da energía** («los
+  comandantes-solares serían los puntos de construcción en el mapa de hielo pues es lo que provee del recurso que
+  permite la vida», Berón 2026-12-27): 15 de agua y 25 de energía por minuto a quien tenga un edificio a su lado, sea
+  del santuario que sea (`clave` del comandante, `traeClave`, `Partida.traen`). *Números nuestros*: la mitad del agua de
+  un punto de BIO-001 y la otra mitad en energía, al mismo precio que en el colosal; así el Polo no se queda sin agua
+  ni saca ventaja. Esa energía no depende del agua; sí de la manutención y de las investigaciones de energía.
 - **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
   estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.

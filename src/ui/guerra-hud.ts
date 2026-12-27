@@ -259,10 +259,11 @@ export class GuerraHud {
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
+      const solar = p.bandos.map((x) => santuarioGuerra(x.santuario)?.comandante?.clave).find((c) => c);
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
-        <li><b>Los comandantes</b>, del Agua 💧 o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto.</li>
+        <li><b>Los comandantes</b>, del Agua 💧 o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${solar ? ` (los Solares, ${solar.agua} de agua y ${solar.energia} de energía)` : ""}.</li>
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>

@@ -73,8 +73,11 @@ export function agua(edificios: readonly string[], traida = 0, pasos?: readonly 
   return { oferta, demanda, cubre };
 }
 
-/** What the side earns per minute: its producers, times the water they get, times the upkeep of its army. */
-export function ingreso(b: Bando, traida = 0): Recursos {
+/**
+ * What the side earns per minute: its producers, times the water they get, times the upkeep of its army. `traida` and
+ * `luz`: the water and the energy that come from outside its buildings (its key places).
+ */
+export function ingreso(b: Bando, traida = 0, luz = 0): Recursos {
   const mantiene = manutencion(poblacion(b).usado);
   const factor = agua(b.edificios, traida, b.pasos, b.solar).cubre * mantiene;
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
@@ -83,6 +86,7 @@ export function ingreso(b: Bando, traida = 0): Recursos {
     if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]);
   });
   // The light of the minis needs no water.
+  r.energia += luz * mantiene;
   if (b.solar) r.energia += alumbrados(b.edificios, b.solar) * b.solar.energia * rinde(b.pasos?.[b.edificios.indexOf("comandante")]) * mantiene;
   for (const k of RECURSOS) r[k] *= mejoraProduce(b, k);
   return r;

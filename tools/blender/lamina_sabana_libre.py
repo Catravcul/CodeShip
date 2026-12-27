@@ -385,7 +385,8 @@ def mascara_ella(P, B, r):
     a nose, brows that sweep back like wings, slanted eyes that burn, and her paint cut into it and alight: the dart on
     the brow, the strokes on the cheeks, the line down the chin."""
     C = P.fijo(Head=1)
-    zs, cy, ax, by = (1.722, 1.690, 1.632, 1.572, 1.512, 1.478), (-.118, -.124, -.126, -.126, -.134, -.142), (.040, .066, .066, .052, .026, .003), (.032, .050, .050, .046, .030, .004)
+    # (evenly spaced in height: `barrido` spreads its widths evenly along the line, and `sup` must agree with it)
+    zs, cy, ax, by = (1.722, 1.6732, 1.6244, 1.5756, 1.5268, 1.478), (-.118, -.1246, -.126, -.126, -.132, -.142), (.040, .066, .066, .052, .026, .003), (.032, .050, .050, .046, .030, .004)
 
     def sup(x, z, f=0.0):
         """The mask's face at (x, z), f metres out."""
@@ -432,7 +433,7 @@ def placas_ella(P, T, br, pi, body, r):
             x = x / np.linalg.norm(x)
             P.pon(losa(p + d * .007, np.stack([x, d, np.cross(d, x)], 1), r.uniform(.036, .050), r.uniform(.038, .054), r, DORADA if i % 3 else OSCURA, .45), P.piel(p, 40))
         for t, z, a, h, g, k in ((.56, 1.352, .058, .026, .40, 0), (.58, 1.305, .058, .034, .28, 1), (.54, 1.258, .052, .022, -.25, 0),                       # over the bodice, a V like his
-                                 (.30, 1.200, .036, .021, .40, 1), (.29, 1.154, .034, .021, .32, 0), (.27, 1.108, .032, .021, .22, 1), (.25, 1.062, .028, .021, .12, 0),           # the belly's, the midline bare
+                                 (.44, 1.200, .030, .021, .40, 1), (.42, 1.154, .029, .021, .32, 0), (.40, 1.108, .028, .021, .22, 1), (.38, 1.062, .025, .021, .12, 0),           # the belly's, the midline bare
                                  (.86, 1.196, .028, .046, -.35, 0), (.92, 1.128, .028, .048, -.25, 1), (.98, 1.060, .026, .044, -.15, 0), (1.42, 1.180, .028, .050, -.2, 1), (1.45, 1.085, .028, .050, -.1, 0),   # the flanks
                                  (2.45, 1.385, .046, .040, .3, 0), (2.62, 1.310, .040, .046, -.3, 1), (2.2, 1.225, .034, .050, .2, 0), (2.5, 1.150, .032, .046, .2, 1),                                        # the back
                                  (1.30, 1.000, .034, .030, .15, 0), (2.05, 1.000, .034, .030, -.1, 1), (.62, 1.418, .036, .020, .30, 0)):                                                                    # the hips, the collarbone
@@ -627,7 +628,7 @@ def ella():
     H = P.fijo(Hips=1)
     F = S_.Falda(P, T, .972)
     S_.faldon(P, F, r)
-    for capa, (z, f) in enumerate(((.985, .007), (1.000, .011), (.990, .015))):
+    for capa, (z, f) in enumerate(((.985, .009), (1.000, .013), (.990, .017))):
         for i in range(30):
             t = 2 * math.pi * (i + r.random()) / 30
             p, d = F.en(t, z + r.uniform(-.012, .016), f)
@@ -655,11 +656,11 @@ def ella():
                                                   (2.6, .66, .052, .10), (math.pi, .68, .054, .08), (-2.7, .62, .050, .10), (-2.3, .58, .046, .11), (-1.9, .56, .044, .11), (-1.5, .56, .042, .12), (-1.1, .50, .040, .10), (-.75, .46, .038, .08))]
     ls += [(t, r.uniform(.50, .68), r.uniform(.050, .066), .056, .09) for t in np.linspace(1.5, 2 * math.pi - 1.5, 15)]
     ls += [(t, r.uniform(.22, .34), r.uniform(.044, .058), .066, .07) for t in np.linspace(1.4, 2 * math.pi - 1.4, 13)]
-    ls = [(t, l * (1.18 if l > .5 else 1), w * 1.6, f, ab * 1.35) for t, l, w, f, ab in ls if not (.18 < abs(t) < .85 and l > .36)]
-    ls += [(r.uniform(-math.pi, math.pi), r.uniform(.30, .60), r.uniform(.014, .024), .034, .10) for _ in range(16)]
+    ls = [(t, l * (1.18 if l > .5 else 1), w * 1.6, f * .5, ab * 1.35) for t, l, w, f, ab in ls if not (.18 < abs(t) < .85 and l > .36)]
+    ls += [(r.uniform(-math.pi, math.pi), r.uniform(.30, .60), r.uniform(.014, .024), .018, .10) for _ in range(16)]
     falda_hojas(P, F, r, ls, (CORTEZA, HONDA, CLARA, CORTEZA, (0x18110b, 0x4a3c29)))
     for t in (.6, -.9, 1.5, 2.4, -2.2, 3.1, -1.6):
-        c, d = F.baja(t, .45, .036, .06)
+        c, d = F.baja(t, .45, .020, .06)
         c2, _ = E.curva(c + r.normal(0, .004, c.shape), 14)
         B.cinta(c2 + np.array((.05, .02, 0)) * np.linspace(0, 1, 14)[:, None] ** 1.8, np.repeat([d], 14, 0), .0030, F.pesos(np.repeat(c2, 2, 0)))
     follaje(P, [F.en(t, .985, .022) for t in (1.05, 1.9, -1.2, -1.9, 2.7)], H, 9, .040, r)
@@ -863,7 +864,7 @@ def el():
     S_.faldon(P, F, r)
     for i in range(80):                                                # the belt of roots
         t = 2 * math.pi * i / 80 + r.random() * .1
-        f = r.uniform(.006, .018)
+        f = r.uniform(.009, .020)
         z = r.uniform(.965, 1.030)
         q = [F.en(t + k * r.uniform(.14, .24), z - .012 * k + r.uniform(-.008, .008), f + .006 * k)[0] for k in range(3)]
         P.pon(astilla(q, F.en(t + .2, z)[1], r.uniform(.011, .020), (CLARA, CORTEZA, HONDA)[i % 3], r, filo=.6), H)

@@ -239,15 +239,15 @@ def collares_el(P, T, J, r):
 def cadera_el(P, T, J, r):
     """The belt of cords and discs, and the skirt: a cream length before, red and dark strips, feathers and beads at the sides."""
     H = P.fijo(Hips=1)
-    S_.cinturon(P, T, H, r, ((.958, .964, .019, .004), (.984, .976, .018, .008), (1.004, 1.000, .014, .006), (1.024, 1.018, .011, .004), (.975, 1.015, .010, .011)), (OSCURO, PARDO, OSCURO, OSCURO, ROJIZO))
+    S_.cinturon(P, T, H, r, ((.958, .964, .019, .007), (.984, .976, .018, .010), (1.004, 1.000, .014, .008), (1.024, 1.018, .011, .007), (.975, 1.015, .010, .013)), (OSCURO, PARDO, OSCURO, OSCURO, ROJIZO))
     F = S_.Falda(P, T, .962)
     for k in range(5):                                                 # golden cords over it
         z = r.uniform(.955, 1.020)
-        c = np.array([F.en(t, z + .012 * math.sin(t * 2 + k), .014)[0] for t in np.linspace(0, 2 * math.pi, 60)])
+        c = np.array([F.en(t, z + .012 * math.sin(t * 2 + k), .017)[0] for t in np.linspace(0, 2 * math.pi, 60)])
         q = rasta(c, .0042, r, (0x3a2010, 0x9a6636) if k % 2 else (0x120c09, 0x3a281d), 9, 1.0)
         P.pon(q, H)
     for t, z, e in ((-.16, .996, .056), (.16, .990, .046), (-.52, .985, .044), (.52, .985, .044), (.92, .990, .034), (-.92, .990, .034), (1.4, .985, .036), (-1.4, .985, .036), (2.2, .985, .034), (-2.2, .985, .034), (0.34, .935, .046), (-.34, .930, .030)):
-        p, d = F.en(t, z, .017)
+        p, d = F.en(t, z, .020)
         P.pon(W.llevar(J.medalla if e > .042 else J.moneda, p, cara_a(d), e), H)
     S_.faldon(P, F, r)
     ps = [(0, .70, .026, P_CREMA, .032, .03), (.12, .50, .022, P_CREMA, .028, .03), (-.13, .56, .022, P_CREMA, .028, .03), (.06, .40, .016, P_PARDA, .036, .03), (0, .80, .062, OSCURO, .012, .02), (.20, .66, .050, OSCURO, .016, .03), (-.20, .70, .050, OSCURO, .016, .03),

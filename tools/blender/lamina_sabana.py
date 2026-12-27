@@ -246,7 +246,8 @@ def cinturon(P, T, H, r, filas, tonos, bulto=.004):
     M = type("M", (), {"en": staticmethod(lambda t, z, f: T.en(t, z - .012 * math.cos(t), f))})
     for k, (z0, z1, w, f) in enumerate(filas):
         q = venda(M, z0, z1, r.uniform(0, 6), 1.04, w, tonos[k % len(tonos)], r, f + bulto * .3, arruga=.45, paso=.10, ladea=.002 + .005 * r.random())
-        P.pon(q, H)                                                    # (by the skin's weights the hands beside it pulled it out)
+        # (it bends a little with the skin under it; never with the hands beside it, which pulled it out)
+        P.pon(q, solo(P, P.piel(np.array(q[0])), "Hips", "Back", "ThighLeft", "ThighRight") * .3 + H * .7)
 
 
 def faldon(P, F, r):
@@ -257,7 +258,7 @@ def faldon(P, F, r):
         for i in range(n):
             t = 2 * math.pi * i / n
             z = .985 - (.185 + .014 * math.sin(i * 2.3)) * j / (m - 1)
-            q, d = F.en(t, max(z, .87), .006 + .014 * j / (m - 1) + .003 * math.sin(i * 1.4))     # (lower there are only the legs)
+            q, d = F.en(t, max(z, .87), .0015 + .012 * j / (m - 1) + .0012 * math.sin(i * 1.4))     # (under the sash, which is tight)     # (lower there are only the legs)
             q[2] -= max(.87 - z, 0)
             V.append(q)
             C.append(E.rgb(OSCURO[0]) + (E.rgb(OSCURO[1]) - E.rgb(OSCURO[0])) * (.5 + .5 * math.sin(i * 1.4)) * r.uniform(.8, 1.2))
@@ -506,12 +507,12 @@ def collares(P, T, J, r):
 def cadera_ella(P, T, J, r):
     """The sash with its great medal, the smaller ones at its sides, and the torn skirt open over the thighs."""
     H = P.fijo(Hips=1)
-    cinturon(P, T, H, r, ((.958, .966, .024, .004), (.985, .975, .022, .008), (1.006, 1.002, .018, .006), (1.026, 1.018, .014, .004), (.985, 1.020, .013, .011), (1.015, .968, .015, .010)), (PARDO, ROJIZO, PARDO, OSCURO, CREMA, ROJIZO))
+    cinturon(P, T, H, r, ((.958, .966, .024, .007), (.985, .975, .022, .010), (1.006, 1.002, .018, .008), (1.026, 1.018, .014, .007), (.985, 1.020, .013, .013), (1.015, .968, .015, .012)), (PARDO, ROJIZO, PARDO, OSCURO, CREMA, ROJIZO))
     F = Falda(P, T, .962)
-    p, d = F.en(0, .980, .017)
+    p, d = F.en(0, .980, .020)
     P.pon(W.llevar(J.medalla, p, cara_a(d), .074), H)
     P.pon(W.llevar(J.aro, p + (0, -.004, -.004), cara_a(d), .094), H)
-    for t, z, e, f in ((.50, .998, .046, .016), (-.50, .998, .046, .016), (1.25, .990, .040, .015), (-1.25, .990, .040, .015), (math.pi, .985, .080, .017), (2.6, .996, .040, .015), (-2.6, .996, .040, .015)):
+    for t, z, e, f in ((.50, .998, .046, .019), (-.50, .998, .046, .019), (1.25, .990, .040, .018), (-1.25, .990, .040, .018), (math.pi, .985, .080, .020), (2.6, .996, .040, .018), (-2.6, .996, .040, .018)):
         p, d = F.en(t, z, f)
         P.pon(W.llevar(J.medalla if e > .06 else J.moneda, p, cara_a(d), e), H)
     p, d = F.en(0, .905, .030)
@@ -519,7 +520,7 @@ def cadera_ella(P, T, J, r):
     colgante(P, J, p - (0, 0, .026), d, lambda V: H, r, .055, 3, .012)
     ch = lambda a, b, cae: np.array([np.array(a) * (1 - u) + np.array(b) * u - np.array((0, 0, cae * 4 * u * (1 - u))) + np.array((0, -.012 * math.sin(math.pi * u), 0)) for u in np.linspace(0, 1, 24)])
     for t0, t1, cae in ((-.50, 0, .040), (0, .50, .040), (-1.2, -.5, .035), (.5, 1.2, .035), (2.6, math.pi, .035), (-math.pi, -2.6, .035)):
-        P.pon(E.cadena(ch(F.en(t0, .975, .019)[0], F.en(t1, .975, .019)[0], cae), .0130, .0018, ORO), H)
+        P.pon(E.cadena(ch(F.en(t0, .975, .022)[0], F.en(t1, .975, .022)[0], cae), .0130, .0018, ORO), H)
     faldon(P, F, r)
     # cloth: (angle, length, half width, tones, out, opens)
     ps = [(0, .66, .062, OSCURO, .012, .02), (-.16, .56, .050, OSCURO, .018, .02), (.17, .72, .050, OSCURO, .020, .03), (.08, .48, .040, PARDO, .024, .02), (.30, .46, .026, PARDO, .024, .03), (-.30, .50, .026, ROJIZO, .024, .03), (-.05, .36, .024, PARDO, .030, .03),

@@ -126,7 +126,7 @@ export class AgujerosGuerra {
     this.root.name = "agujeros-guerra";
     // One already at its end, for the first frame to make the shader ready: the first building to fall does not stop the game.
     this.traga(this.suelo, { x: 0, z: 0, r: 0.01, crece: 1, sube: 1 });
-    this.activos[0]!.t = TRAGA_S * 0.999;
+    this.activos[0]!.t = TRAGA_S;
   }
 
   /** The building `g` (of radius `r`, drawn `crece` times as big and `sube` as tall) starts being swallowed. */
@@ -164,6 +164,9 @@ export class AgujerosGuerra {
   }
 
   frame(dt: number, onda: Onda): void {
+    // (those done go a frame later, once drawn at their end: so the one of the constructor is)
+    for (const h of this.activos) if (h.t >= TRAGA_S) h.root.removeFromParent(), this.libres.push(h);
+    this.activos = this.activos.filter((h) => h.t < TRAGA_S);
     for (const h of this.activos) {
       h.t += dt;
       const k = Math.min(1, h.t / TRAGA_S);
@@ -178,8 +181,6 @@ export class AgujerosGuerra {
       if (!cierra) for (let i = 0; i < 3; i++) onda(x, 0.4, z, h.r * 1.4 * (1 - ((k * 3 + i / 3) % 1)) * (1 - 0.6 * k), ASCUA);
       else if (cierra < 1) onda(x, h.punto.position.y * (1 - cierra), z, h.r * (0.2 + 1.8 * cierra), LUZ);
     }
-    for (const h of this.activos) if (h.t >= TRAGA_S) h.root.removeFromParent(), this.libres.push(h);
-    this.activos = this.activos.filter((h) => h.t < TRAGA_S);
   }
 
   dispose(): void {

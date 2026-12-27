@@ -7,6 +7,7 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 |---|---|---|
 | Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,92 m; liberada, 3,50 m: las de él, «sus tamaños son similares en las dos formas», Berón 2026-12-27) |
 | Sabana | el Wendigo de la Sabana (1,92 m; 3,20 m) | la Wendigo de la Sabana (1,92 m; 3,20 m) |
+| El reino de las nubes (**provisionales**) | el Wendigo de las Nubes (1,92 m; 3,50 m) | la Wendigo de las Nubes (1,92 m; 3,50 m) |
 
 **Su nombre** (Berón, 2026-12-27): «de momento todos se llamarán wendigo», uno solo para los jefes finales de todos los
 santuarios, con variaciones para cada uno. Que los de fuera del Polo lleven el de su santuario («de la Sabana») para
@@ -20,7 +21,7 @@ distinguirse es lectura nuestra; lo vigila `jefes/domain/jefes.test.ts`.
   un poco: a contraluz se les ve la cara.
 - **Espíritus** (`jefes/domain/espiritus.ts`, `adapters/three/espiritus.ts`, modelos de `tools/blender/espiritus.py`): elefante, jirafa,
   león, rinoceronte, guepardo y chacal, los mismos para los dos de la Sabana. Nunca pasan por delante de la cara.
-- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
+- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana, el Polo y el reino de las nubes): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
   (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
 ## Cuándo se liberan: un hechizo pasivo (regla de Berón, 2026-12-27 12:11)
@@ -65,6 +66,40 @@ no es la regla, es para poder verla (`botonMuestra`).
   de la Wendigo, lobo, oso polar, reno y cuervo (su lámina dibuja lobo, oso, ciervo y cuervo «entre otros»).
 - **Modelos:** el Wendigo, `tools/blender/lamina_wendigo.py` y `wendigo_liberado.py`; la Wendigo, `tools/blender/lamina_wendigo_ella.py`
   (id `wendigomujer`) y `wendigo_liberada.py` (las piezas de él con lo suyo; `public/modelos/wendigo-liberada.glb`). Detalle en [catalogo-personajes.md](catalogo-personajes.md).
+
+## En el reino de las nubes (provisionales)
+
+Berón (2026-12-27): «para el santuario de aire puedes crear unos wendigos provisionales… apariencia andina o tibetana…
+usar de fantasmas a animales que merezcan justicia o visibilidad… en forma humana solo usan pantalón corto y pupera…
+para las nubes serían más bien con apariencia de aire, como alas o piernas de ave o accesorios que parezcan nubes». No
+hay lámina: **el diseño es nuestro**, hasta que Berón dibuje el suyo.
+
+- **De dónde son:** altas montañas, de apariencia tibetana: el mapa de guerra del reino es la garganta de Hunza, en el
+  Karakoram. Llevan las piedras de esa tierra (turquesa, coral, ámbar), trenzas con hilo grana y lana sin teñir. **Nada
+  sagrado se usa de adorno**: ni deidades, ni escritura, ni banderas o cuentas de oración, ni máscaras de las danzas.
+- **Él:** el quebrantahuesos (plumas pizarra y óxido) y los cuernos largos del antílope chirú en un casco de calavera; edelweiss
+  y espino amarillo. **Ella:** la grulla cuellinegra (blanco con puntas negras) y los colmillos del ciervo almizclero en una
+  corona con dos alas; amapola azul. Los dos: alas de hueso y pluma, nubes en hombros y rodillas, patas de ave y cola de hueso.
+- **Liberados:** la figura encorvada del Wendigo del Polo, con sus huesos (`CUERPO_NUBES_EL`, `CUERPO_NUBES_ELLA` en
+  `adapters/three/wendigo.ts`), y dos alas que cuelgan del tronco siempre derechas (`alas`), patas de rapaz con garras,
+  plumaje en vez de placas, melena de nubes y brillo turquesa (`brillo`).
+- **Espíritus** (seis, cuatro con cada uno), y por qué merecen que se les vea:
+
+| Animal | Con quién | Lo que le hemos hecho | Fuente |
+|---|---|---|---|
+| Antílope chirú | los dos | de casi un millón hacia 1900 a menos de 75.000 en los años 90, cazado por su lana (shahtoosh); se recupera | real · [Wikipedia](https://en.wikipedia.org/wiki/Tibetan_antelope) |
+| Leopardo de las nieves | los dos | entre 220 y 450 muertos al año desde 2008, más de la mitad en represalia por el ganado | real · [Snow Leopard Trust, informe de TRAFFIC](https://snowleopard.org/traffic-report-hundreds-snow-leopards-poached-year/) |
+| Yak salvaje | él | vulnerable, no más de 10.000 adultos (2008): caza furtiva y mezcla con el ganado | real · [Wikipedia](https://en.wikipedia.org/wiki/Wild_yak) |
+| Quebrantahuesos | él | en declive en gran parte de su área: quizá por persecución, falta de alimento y contaminantes | real · [JoTT, buitres de Nepal](https://www.threatenedtaxa.org/index.php/JoTT/article/download/1406/2568?inline=1) |
+| Grulla cuellinegra | ella | pierde sus humedales y lagos; los perros de los pastores matan a sus crías | real · [Wikipedia](https://en.wikipedia.org/wiki/Black-necked_crane) |
+| Ciervo almizclero | ella | en peligro: cazado por el almizcle; los lazos matan también a hembras y crías | real · [Wikipedia](https://en.wikipedia.org/wiki/White-bellied_musk_deer) |
+
+- **Dónde se ven:** en las guerras (nivel 5 del reino, §4.2 de [macrocosmos.md](macrocosmos.md)) y en Catálogos, Guardianes, Wendigos.
+  Ahí salen ya todos los Wendigos con sus espíritus. En el mundo abierto del reino,
+  los dos están en la tarima de la cima de Ciencias, a 9 m de donde llega Doménica y mirándola (`aerial-sanctuary/data/jefes-reino.ts`);
+  salen en «Personajes» del Mapa, también desde la isla (su «Ir» cruza la puerta de las nubes).
+- **Modelos:** `tools/blender/lamina_nubes.py` (`el`, `ella`) y `nubes_liberados.py` (`el`, `ella`), con piezas comunes en
+  `nubes_piezas.py`; los espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-nubes wendigo-nubes-ella`.
 
 ## Los modelos de la Sabana
 

@@ -665,3 +665,12 @@ pisos (`CENTRO_NUBES`):
 ![Las trombas marinas de la isla empujan de vuelta (iPhone 13)](../screenshots/o7b-trombas-isla.jpg)
 
 ![El borde del reino antes de su tormenta eléctrica: remolinos de cristales de hielo (iPhone 13)](../screenshots/o7b-viento-reino.jpg)
+
+## §21 Los dos jefes finales del reino (LS1, 2026-12-27)
+
+Berón (2026-12-26): «en cada santuario tendremos 2 jefes finales, un hombre y una mujer». El Wendigo y la Wendigo de las
+Nubes ([jefes-finales.md](jefes-finales.md)), de pie en la tarima de madera de la cima de Ciencias, uno a cada lado del
+paso, a 9 m hacia dentro del rellano donde llega Doménica y mirándola (`data/jefes-reino.ts`, nuestro). Con sus espíritus,
+su botón naranja («Liberar», «Calmar») y su fila en «Personajes» (desde la isla, su «Ir» cruza la puerta). Los dibuja
+`src/jefes-escena.ts`, el mismo de la Sabana y el Polo; aquí cuenta también la altura, porque hay pisos unos sobre otros.
+Prueba: `data/jefes-reino.test.ts` (sitio libre, cerca de la llegada, mirándola) y el inventario.

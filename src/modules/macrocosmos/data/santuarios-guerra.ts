@@ -230,6 +230,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     modelos: { comandante: "bio-001" },
     maestros: ["aguila", "leopardo", "ibice"],
     insignias: insigniasDe("reino"),
+    // Provisional and ours (Berón 2026-12-27): docs/design/jefes-finales.md.
+    jefes: [{ nombre: "El Wendigo de las Nubes", modelo: "wendigo-nubes", humano: "Nubes hombre" }, { nombre: "La Wendigo de las Nubes", modelo: "wendigo-nubes-ella", humano: "Nubes mujer" }],
     // The fauna and flora of its first scene (docs/design/bioma-s3.md, aerial-sanctuary/data/bioma-karakorum.ts).
     habitats: [
       {

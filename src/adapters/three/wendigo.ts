@@ -50,7 +50,9 @@ export interface CuerpoWendigo {
   readonly cola: boolean;
   /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
   readonly altoEsculpido: number;
-  /** What glows on it (`<bone>_brillo`): the pole's blue fire, if it says nothing. */
+  /** Its wings, if it has them (pieces `ala0`, the arm, and `ala1`, the hand): how far each opens on its side, and its hand on it, standing (rad). */
+  readonly alas?: { readonly abre: number; readonly mano: number };
+  /** What glows in it (default: the Polo's blue). */
   readonly brillo?: number;
 }
 /** His: nearly on all fours, as his sheet. */
@@ -68,8 +70,16 @@ export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liber
 const BRASA = 0xffa040;
 export const CUERPO_SABANA_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberado", altoEsculpido: 4.05, brillo: BRASA };
 export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberada", base: "mujer", altoEsculpido: 3.94, brillo: BRASA };
+/** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
+export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
+export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
+/** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
+const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */
-export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA };
+export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = {
+  wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA,
+  "nubes-hombre": CUERPO_NUBES_EL, "nubes-mujer": CUERPO_NUBES_ELLA,
+};
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
  * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down
@@ -82,7 +92,7 @@ const piezas = new Map<string, Promise<ReadonlyMap<string, THREE.Object3D>>>();
 /** Where a body's sculpted pieces are downloaded from (who waits for them shows their progress: descarga.ts `Espera`). */
 export const urlLiberado = (modelo: string): string => `${import.meta.env.BASE_URL}modelos/${modelo}.glb`;
 
-function piezasLiberado({ modelo, brillo: color = 0x8fd0ff }: CuerpoWendigo): Promise<ReadonlyMap<string, THREE.Object3D>> {
+function piezasLiberado(modelo: string, color = 0x8fd0ff): Promise<ReadonlyMap<string, THREE.Object3D>> {
   const ya = piezas.get(modelo);
   if (ya) return ya;
   const url = urlLiberado(modelo);
@@ -151,6 +161,7 @@ export class Wendigo {
   private readonly brazos: { hombro: THREE.Group; codo: THREE.Group; mano: THREE.Group; dedos: THREE.Group[] }[] = [];
   private readonly piernas: { cadera: THREE.Group; rodilla: THREE.Group; tobillo: THREE.Group }[] = [];
   private readonly cola: THREE.Group[] = [];
+  private readonly alas: { brazo: THREE.Group; mano: THREE.Group }[] = [];
   private t = 0;
   /** Where it is now (its feet), for the scene. */
   readonly pos = new THREE.Vector3();
@@ -438,6 +449,17 @@ export class Wendigo {
       padre.add(borla);
     }
 
+    // --- The wings of those that have them: the arm from the trunk, the hand from its wrist ---
+    for (const s of cuerpo_.alas ? [-1, 1] : []) {
+      const brazo = new THREE.Group();
+      brazo.position.set(s * ALA.raiz[0], ALA.raiz[1], ALA.raiz[2]);
+      this.torso.add(brazo);
+      const mano = new THREE.Group();
+      mano.position.set(s * ALA.muneca[0], ALA.muneca[1], ALA.muneca[2]);
+      brazo.add(mano);
+      this.alas.push({ brazo, mano });
+    }
+
     this.root.scale.setScalar(escala);
     this.root.traverse((n) => {
       n.frustumCulled = false;
@@ -465,7 +487,7 @@ export class Wendigo {
   private async vestir(): Promise<void> {
     let P: ReadonlyMap<string, THREE.Object3D>;
     try {
-      P = await piezasLiberado(this.cuerpo_);
+      P = await piezasLiberado(this.cuerpo_.modelo, this.cuerpo_.brillo);
     } catch {
       return;
     }
@@ -508,6 +530,10 @@ export class Wendigo {
       pon(p.cadera, "muslo", !i);
       pon(p.rodilla, "pierna", !i);
       pon(p.tobillo, "pie", !i);
+    });
+    this.alas.forEach((a, i) => {
+      pon(a.brazo, "ala0", !i);
+      pon(a.mano, "ala1", !i);
     });
     const n = this.cola.length;
     this.cola.forEach((c, i) => pon(c, `cola${Math.min(2, Math.floor((i * 3) / n))}`, false, COLA.largo / 0.17));
@@ -657,6 +683,14 @@ export class Wendigo {
       p.cadera.rotation.x = mueve * (cu.piernas.cadera - swing * 0.4) + vuelo * 0.5 + rec * (rodilla ? 0.2 : -1.1);
       p.rodilla.rotation.x = mueve * (cu.piernas.rodilla + dobla * 0.5) + vuelo * 0.4 + rec * (rodilla ? 1.6 : 1.2);
       p.tobillo.rotation.x = mueve * (cu.piernas.tobillo - swing * 0.2) + vuelo * -0.2 + rec * (rodilla ? -0.4 : -0.6);
+    });
+    this.alas.forEach((a, i) => {
+      // Half folded, upright however far the trunk bends, and never quite still; flying, open and beating.
+      const s = i ? 1 : -1;
+      const bate = Math.sin(t * 3.2);
+      a.brazo.rotation.x = -this.torso.rotation.x;
+      a.brazo.rotation.z = s * ((cu.alas?.abre ?? 0) + 0.05 * Math.sin(t * 0.9) + vuelo * (0.5 + 0.35 * bate));
+      a.mano.rotation.z = s * ((cu.alas?.mano ?? 0) + 0.06 * Math.sin(t * 0.9 - 0.7) + vuelo * (0.4 + 0.3 * Math.sin(t * 3.2 - 0.8)));
     });
     this.cola.forEach((c, i) => {
       // Down and back to near the ground, its end curled up (his sheet); flying, it trails behind.

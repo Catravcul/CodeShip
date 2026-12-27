@@ -44,6 +44,21 @@ const JEFE_SABANA = {
   fuente: "Láminas de Berón (2026-12-26): «Sabana», forma humana y forma liberada",
 } as const;
 
+/**
+ * The clouds' (Berón 2026-12-27: «para el santuario de aire puedes crear unos wendigos provisionales»): the high mountains,
+ * people of Tibetan looks, and animals «que merezcan justicia o visibilidad» (why each one: docs/design/jefes-finales.md).
+ * Provisional and ours, until he draws them; the heights, the pole's.
+ */
+const JEFE_NUBES = {
+  escenario: "reino",
+  alto: { humana: 1.92, liberada: 3.5 },
+  luz: { borde: 0xe8fbff, dentro: 0x58c7c0 },
+  poses: { humana: "firme", liberada: "acechante" },
+  fuente: "Diseño nuestro, provisional (encargo de Berón, 2026-12-27)",
+} as const;
+const DE_EL = ["chiru", "leopardo-nieves", "yak", "quebrantahuesos"] as const;
+const DE_ELLA = ["grulla", "almizclero", "leopardo-nieves", "chiru"] as const;
+
 export const JEFES: readonly JefeFinal[] = [
   {
     id: "wendigo",
@@ -77,6 +92,8 @@ export const JEFES: readonly JefeFinal[] = [
   // liberada más animal», Berón 2026-12-27)
   { ...JEFE_SABANA, id: "sabana-mujer", nombre: "La Wendigo de la Sabana", sexo: "mujer", figuras: { humana: "Sabana mujer" }, poses: { humana: "serena", liberada: "imponente" } },
   { ...JEFE_SABANA, id: "sabana-hombre", nombre: "El Wendigo de la Sabana", sexo: "hombre", figuras: { humana: "Sabana hombre" }, poses: { humana: "firme", liberada: "acechante" } },
+  { ...JEFE_NUBES, id: "nubes-hombre", nombre: "El Wendigo de las Nubes", sexo: "hombre", espiritus: { humana: DE_EL, liberada: DE_EL }, figuras: { humana: "Nubes hombre" } },
+  { ...JEFE_NUBES, id: "nubes-mujer", nombre: "La Wendigo de las Nubes", sexo: "mujer", espiritus: { humana: DE_ELLA, liberada: DE_ELLA }, figuras: { humana: "Nubes mujer" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

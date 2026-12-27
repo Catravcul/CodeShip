@@ -43,9 +43,9 @@ export interface AreaNode {
 /**
  * H7 (Berón 2026-12-15): what a row of «Personajes» shows as its picture: a human's face (her look, by her name) or the
  * figure of a species of the morphology library (the first of `especies` that exists; the maestros, emblems and
- * protectors), else the face by `nombre`.
+ * protectors), else the face by `nombre`; or a picture already made (the final bosses', whose models are not drawn here).
  */
-export type RetratoRef = { readonly tipo: "humano"; readonly nombre: string } | { readonly tipo: "especie"; readonly especies: readonly string[]; readonly nombre: string };
+export type RetratoRef = { readonly tipo: "humano"; readonly nombre: string } | { readonly tipo: "especie"; readonly especies: readonly string[]; readonly nombre: string } | { readonly tipo: "imagen"; readonly url: string; readonly nombre: string };
 
 /**
  * One level of a place's hierarchy for the window's scope (Berón 2026-11-19, the same in every level): sanctuary 1's

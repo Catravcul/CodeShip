@@ -150,6 +150,12 @@ import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
 import { delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
+import { JefesEscena } from "./jefes-escena";
+import { CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo } from "./adapters/three/wendigo";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { sitiosJefesReino } from "@modules/aerial-sanctuary/data/jefes-reino";
 import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
@@ -1081,7 +1087,7 @@ function personasDelMapa(): AreaPerson[] {
   // The guardian's escort: with it, wherever it goes now.
   const cortejo = cortejoAqui();
   const insignias = cortejo ? companerasDe(cortejo.escenario).map((i) => ({ id: i.id, name: nombreEnMapa(i), desc: descEnMapa(i, cortejo.escenario === "nave" ? "el kraken" : cortejo.escenario === "isla" ? "la cabeza del Quetzalcoatlus" : "la cabeza del dragón"), at: mapPoint(cortejo.en(i.id)!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "especie" as const, especies: [i.especie], nombre: i.nombre } })) : [];
-  return [...filas, ...insignias, ...visitas];
+  return [...filas, ...jefesDelMapa(), ...insignias, ...visitas];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 /**
@@ -1180,6 +1186,7 @@ function movilDe(id: string): { label: string; donde: () => P3s | undefined; lej
   return undefined;
 }
 function goToTrainer(id: string): void {
+  if (id.startsWith("jefe:")) return irAlJefe(id);
   const m = movilDe(id);
   if (m) {
     const q = m.donde();
@@ -1317,6 +1324,66 @@ if (dragon) {
   const R = dragon.ronda;
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
+}
+// The kingdom's two final bosses, a man and a woman (jefes-escena.ts), on the deck by which she arrives, facing her
+// (data/jefes-reino.ts); on the island, only their rows of «Personajes» (their «Ir» crosses the door).
+const sitiosJefes = ZONA ? sitiosJefesReino(byPoint.get(LLEGADA.reino)!) : undefined;
+const jefes = REINO_Z && sitiosJefes
+  ? new JefesEscena({
+      jefes: jefesDe("reino"),
+      sitio: (i) => sitiosJefes[i]!,
+      libre: (x, z) => {
+        const y = sitiosJefes[0].y;
+        const b = placeAt(worldAt(x, z, y), x, y, z);
+        return b?.motion === "gravedad" && Math.abs(b.y - y) < 0.3;
+      },
+      suelo: () => sitiosJefes[0].y,
+      say,
+      // Freed, winged beasts on the Wendigo's bones, standing in their place.
+      bestia: (j) => {
+        const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, j.sexo === "mujer" ? CUERPO_NUBES_ELLA : CUERPO_NUBES_EL);
+        b.quieta = b.enTierra = true;
+        return b;
+      },
+    })
+  : undefined;
+if (jefes) outside.add(jefes.root);
+/** The orange button by one of them: their freed form, or back to calm. */
+function offerJefes(): boolean {
+  const a = mode.kind === "libre" && !vuelo.flying && !duel.visible ? jefes?.aqui(body) : undefined;
+  if (!a) return false;
+  RootMenu.interact({ icon: ICON.eye, label: a.label, word: a.word, onClick: a.run });
+  return true;
+}
+/** Their rows of «Personajes», from both zones. */
+function jefesDelMapa(): AreaPerson[] {
+  if (!sitiosJefes) return [];
+  const desc = new Map(jefes?.sitios().map((s) => [s.id, s.desc]));
+  return jefesDe("reino").map((j, i) => {
+    const id = `jefe:${j.id}`;
+    return { id, name: j.nombre, desc: desc.get(id) ?? "Jefe final, nivel 5 · en el reino de las nubes, en la cima de Ciencias", at: mapPoint(sitiosJefes[i]!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "imagen" as const, url: `${import.meta.env.BASE_URL}portada/guardian-${j.id}.webp`, nombre: j.nombre } };
+  });
+}
+/** «Ir» to one of them: in front of them, looking at them; from the island, through the door to where she arrives. */
+function irAlJefe(id: string): void {
+  if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+  const q = jefes?.anteEl(id);
+  const y = sitiosJefes![0].y;
+  const b = q && placeAt(worldAt(q.x, q.z, y), q.x, y, q.z);
+  if (!q || !b) {
+    const reino = areaMap().nodes.find((n) => n.id === "zona:reino");
+    return reino && irAlNodo(reino);
+  }
+  siguiendo.parar();
+  dejarDuelo();
+  fade();
+  endFlight();
+  walk.moved();
+  mode = { kind: "libre" };
+  body = b;
+  yaw = walk.facing = q.yaw;
+  pitch = 0;
+  refreshPad();
 }
 // B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
 // round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
@@ -2752,6 +2819,7 @@ const grimorio = new GrimorioJugadora(
     seres: () => [
       // D8: they live in the turning frame: in her coordinates.
       ...crowd.positions().map((q) => ({ ...marcoAlCuerpo(q), nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...(jefes?.seres() ?? []),
       ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ ...marcoAlCuerpo(h), nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
@@ -3596,6 +3664,7 @@ function frame(now: number): void {
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });
   dragon?.update(clock);
+  jefes?.frame(dt, body, false);
   quetzal?.update(clock);
   paloma?.animar(clock);
   cortejoAire?.update(clock);
@@ -3618,7 +3687,7 @@ function frame(now: number): void {
   updateBar();
   near = nearestMachine();
   renderCard();
-  if (!offerPuerta() && !biome.offer() && !abeja?.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
+  if (!offerPuerta() && !biome.offer() && !abeja?.offer() && !offerMicro() && !offerJefes() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   // E1 (pendientes.md): past the door's threshold she is in no area of the zone any more: say where she is.
@@ -3698,6 +3767,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   // D135 (T104): the dragon (its round and its state); D121 (T94): the dragon of drones, phase 2 (undefined).
   dragon,
+  /** The kingdom's two final bosses. */
+  jefes,
   // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
   quetzal,
   paloma,

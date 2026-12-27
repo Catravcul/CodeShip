@@ -82,6 +82,8 @@ function arder(o: THREE.Object3D, q: Quema, sale: boolean): THREE.Material[] {
 }
 
 const REINTENTO_S = 6;
+/** How much of each spirit shows with each form: the bust, or nearly the whole animal. */
+export const MANIFIESTO: Readonly<Record<FormaJefe, number>> = { humana: 0.42, liberada: 0.8 };
 
 export class JefeFinalVista {
   readonly root = new THREE.Group();
@@ -103,7 +105,7 @@ export class JefeFinalVista {
     this.q = { uK: { value: 0 }, uBase: { value: 0 }, uAlto: { value: jefe.alto.humana }, uLuz: { value: new THREE.Color(jefe.luz.borde) } };
     this.humana.add(cuerpos.humana);
     this.liberada.visible = false;
-    const luces = (f: FormaJefe): EspiritusJefe => new EspiritusJefe({ animales: jefe.espiritus[f], luz: jefe.luz, alto: jefe.alto[f], hasta: f === "humana" ? 0.42 : 0.8 });
+    const luces = (f: FormaJefe): EspiritusJefe => new EspiritusJefe({ animales: jefe.espiritus[f], luz: jefe.luz, alto: jefe.alto[f], hasta: MANIFIESTO[f] });
     this.espiritus = { humana: luces("humana"), liberada: luces("liberada") };
     this.espiritus.liberada.fuerza = 0;
     this.root.add(this.humana, this.liberada, this.espiritus.humana.root, this.espiritus.liberada.root);

@@ -16,7 +16,7 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  * colour, and simplifies it to a few thousand triangles (one mesh, vertex colours, no pictures) for the war's view.
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
-const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000 };
+const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000 };
 /**
  * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
  * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
@@ -27,6 +27,12 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-sabana": { cubos: 230 },
   "wendigo-sabana-ella": { cubos: 230 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
+  // (his sculpted body is loose plates too: simplified as one mesh, it came out in tatters; his fire is wide enough to
+  // stay in the skin: his eyes and the light down his chest and limbs)
+  wendigo: { cubos: 230, claro: 2 },
+  // (all loose feathers; the turquoise that glows, a thread like hers)
+  "wendigo-nubes": { cubos: 200, sinBrillo: true },
+  "wendigo-nubes-ella": { cubos: 200, claro: 1, sinBrillo: true },
 };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;

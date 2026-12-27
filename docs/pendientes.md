@@ -59,10 +59,10 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | morsa, oso polar, ballena jorobada, beluga, reno, zorro ártico | el Wendigo y la Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura, delfín, tiburón de Groenlandia, nautilo, pulpo, celacanto | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón, coral bambú, coral negro, anfípodo de la fosa, gamba de las fuentes, tiburón duende | — | sin lista de especies |
-| 3 · reino | el dragón | tormenta eléctrica | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | — | sin lista de especies |
+| 3 · reino | el dragón | tormenta eléctrica | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | el Wendigo y la Wendigo de las Nubes (provisionales) | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía, tortuga gigante, iguana terrestre, iguana marina, gavilán, pinzón | — | sin lista de especies |
 
-- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
+- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo). Provisionales, sin lámina: los dos del reino de las nubes; ya en su mundo abierto; falta la lámina de Berón; y con uniforme, liberados, las plumas atraviesan la tela.
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [x] LS21. Los edificios de guerra del Polo desde sus láminas: entrenamiento, ciencias, cultivo y convivencia (Berón 2026-12-27, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Polo»).
 - [x] LS22. El edificio maestro y las residencias del Polo, desde las láminas de Berón (mismo documento, «Polo»).

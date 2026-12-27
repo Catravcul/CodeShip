@@ -246,7 +246,7 @@ function jugar(level: Level, choice: StartChoice): void {
  * LA ENTRADA AL JUEGO (Berón 2026-12-26; docs/design/portada.md): la portada principal y sus páginas, cada una con su
  * dirección (`#santuarios`, `#historia`, `#guerras`; sin ella, la portada), así que el «atrás» del móvil vuelve a la
  * portada. Simulación es la página de santuarios (el mapamundi por elementos); Historia, las partidas y los
- * protagonistas; Guerras, la sala del macrocosmos; los catálogos, sus páginas (`?morfologia`, `?personas`, `?edificios`).
+ * protagonistas; Guerras, la sala del macrocosmos; los catálogos, sus páginas (`?morfologia`, `?personas`, `?guardianes`, `?edificios`).
  */
 type Pagina = "portada" | DestinoPortada | "personaje";
 const HASH: Readonly<Record<Pagina, string>> = { portada: "", simulacion: "#santuarios", historia: "#historia", guerras: "#guerras", personaje: "#personaje" };
@@ -315,6 +315,8 @@ guerras.propios = () => personajesGuardados().map((p) => ({ id: PROPIO + p.id, n
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).
 else if (new URLSearchParams(location.search).has("personas")) void import("./personas-galeria");
+// El de guardianes, insignias y Wendigos (guardianes-galeria.ts): `?guardianes` (o `?guardianes=<id>&modo=<id>`).
+else if (new URLSearchParams(location.search).has("guardianes")) void import("./guardianes-galeria");
 // El catálogo de edificios (edificios-galeria.ts): `?edificios` (o `?edificios=<id>&sala=<id>`).
 else if (new URLSearchParams(location.search).has("edificios")) void import("./edificios-galeria");
 else if (!goOn() && !goThroughClouds() && !goFromSun() && !saltoDeEscenario()) mostrar(paginaDe(location.hash));

@@ -21,7 +21,7 @@
           if (["seguir", "zona-s3", "desde-sol", "escenario"].some(function (k) { return sessionStorage.getItem("codeship." + k); })) return;
         } catch (e) {}
         var m = matchMedia("(max-width: 899px)").matches;
-        var n = /[?&](morfologia|personas|edificios)\b/.test(location.search)
+        var n = /[?&](morfologia|personas|guardianes|edificios)\b/.test(location.search)
           ? ["fondo-catalogos"]
           : { "#santuarios": ["fondo-simulacion", "tierra-nasa"], "#historia": m ? ["fondo-historia", "retrato-domenica"] : ["historia"], "#guerras": ["guerras"] }[location.hash] || [m ? "mundo-movil" : "mundo"];
         n.forEach(function (x) {

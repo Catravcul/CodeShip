@@ -187,7 +187,7 @@ export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; r
  * deben crear más grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las
  * unidades por su tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos»).
  */
-export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, guardianAncho: 26, jefe: 11.5 } as const;
+export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, guardianAncho: 26, jefe: 11.5, jefeHumano: 6.9 } as const;
 
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
@@ -210,11 +210,15 @@ export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; re
 /** How tall one is on the field at level 1. */
 const GENTE_ALTO = 3.7;
 /** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
-export async function heroe(id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
-  const ms = await mallas(`heroe-${id}`);
+export const heroe = (id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`heroe-${id}`, GENTE_ALTO);
+/** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */
+export const jefeHumano = (modelo: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`${modelo}-humano`, TALLA_UNIDAD.jefeHumano);
+
+async function enPoses(archivo: string, alto: number): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
+  const ms = await mallas(archivo);
   const quieto = ms.get("quieto")!;
   quieto.computeBoundingBox();
-  const k = GENTE_ALTO / quieto.boundingBox!.max.y;
+  const k = alto / quieto.boundingBox!.max.y;
   return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
 }
 

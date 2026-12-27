@@ -18,6 +18,8 @@ const RADIO = 0.3;
 const ALTO = 1.7;
 /** How far up she steps onto a floor (Paseo climbs 0,45 m; a little more so a threshold never holds her). */
 const PASO = 0.6;
+/** Her feet are this far under the sea when she floats at its top, and a little more (sabana/domain/buceo.ts `FLOTA_M`), m. */
+const BAJO_MAR = 1.5;
 const CELDA = 16;
 
 class Rejilla<T extends Rect> {
@@ -85,12 +87,24 @@ export class TerrenoArboles implements SueloBase {
     return b === undefined ? f.y : Math.max(b, f.y);
   }
 
+  /** She is down in the sea there: what a diver swims in, also where a trunk's water comes down into it. */
+  private enElMar(x: number, z: number): boolean {
+    const mar = this.base.agua(x, z);
+    return mar !== undefined && this.y() < mar - BAJO_MAR;
+  }
+  /** Under the sea the camera has no floor in the top of a floe over it. */
+  sueloCamara(x: number, z: number): number | undefined {
+    const s = this.suelo(x, z);
+    return s !== undefined && this.enElMar(x, z) && s > this.y() + ALTO ? undefined : s;
+  }
+
   /** She can dive in the open sea (under the trees' bases too), not in a trunk's or a branch's water. */
   buceo(x: number, z: number): boolean {
     return !this.cerca(x, z) || !this.aguaDeArbol(x, z);
   }
   private aguaDeArbol(x: number, z: number): Water | undefined {
     const y = this.y();
+    if (this.enElMar(x, z)) return undefined;
     return this.aguas.en(x, z).find((v) => dentro(v, x, z) && y > v.yBottom - 1 && y < v.yTop + 0.5 && v.yTop > 2);
   }
 

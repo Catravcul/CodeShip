@@ -146,6 +146,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       partida.dejaFormarse(mio);
       mando.alHeroe();
     },
+    ayudar(id) {
+      const u = partida.heroeDe(mio);
+      if (!u) return;
+      partida.mandar(mio, [u.id], { id });
+      hud.aviso(`${mando.heroe!.nombre} va a echar una mano`);
+    },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),
     despedir() {
@@ -243,8 +249,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);
     } else if (hud.hoja) hud.abre(undefined);
-    else if (partida.terreno.puntos.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, c.x, c.z)))
-      hud.aviso(`${comandanteClave(partida, q.x, q.z)?.nombre ?? COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${COMANDANTE.agua} de agua por minuto`);
+    else {
+      const c = partida.terreno.puntos.find((k) => Math.hypot(k.x - q.x, k.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, k.x, k.z));
+      if (c) hud.aviso(`${comandanteClave(partida, c.x, c.z)?.nombre ?? COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${COMANDANTE.agua} de agua por minuto`);
+    }
   };
   const recuadro = document.createElement("div");
   recuadro.className = "gu-recuadro";
@@ -328,6 +336,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel} y aprende: ${hechizo(partida.heroeDe(mio)?.hechizos.at(-1) ?? "")?.nombre ?? ""}`, "bien", s);
       else if (s.tipo === "ampliado") hud.aviso(`${edificioDe(s.edificio, mio.santuario)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!, mio.santuario)}`, "bien");
+      else if (s.tipo === "liberado") hud.aviso(`Se libera ${quien(mio, 5, partida.unidades.find((u) => u.id === s.id)?.jefe)}`, "bien", s);
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
     }
   };

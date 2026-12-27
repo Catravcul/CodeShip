@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { estadoDragon, type EstadoDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { emocionDeRonda, type AnclasCara } from "@modules/fauna/domain/expresion";
 import { ESCALA_DRAGON_SABANA } from "@modules/lengai/data/dragon-sabana";
 import { CaraExpresiva } from "./cara-expresiva";
+import { descargar, montarGlb } from "./descarga";
 
 /**
  * THE SAVANNA'S GUARDIAN DRAGON, modelled in Blender after Berón's picture and blueprints (docs/design/referencias/
@@ -69,7 +70,7 @@ let carga: Promise<GLTF> | undefined;
 /** The model, fetched once. */
 function cargar(): Promise<GLTF> {
   if (!carga) {
-    carga = new GLTFLoader().loadAsync(MODELO_DRAGON_SABANA);
+    carga = descargar(MODELO_DRAGON_SABANA, montarGlb);
     // One that failed is asked for again the next time.
     carga.catch(() => (carga = undefined));
   }
@@ -100,6 +101,10 @@ export class DragonSabana {
   /** Resolves when the model is on (or failed: then it stays the stand-in). */
   readonly listo: Promise<void>;
   private ultimo = 0;
+  /** Whether its model is on. */
+  get montado(): boolean {
+    return this.huesos.size > 0;
+  }
   /** How much the low sun shines through its wings now (0–1), for the live checks. */
   contraluz = 0;
 

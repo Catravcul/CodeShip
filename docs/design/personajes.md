@@ -347,10 +347,8 @@ comportamientos, etc». Se abre desde la portada («Catálogo de personajes huma
 
 - **Nada copiado**: cada persona es `personFigure(nombre)`, la misma figura del juego, con su glb de
   `public/modelos/personas/` en cuanto carga; un modelo nuevo o retocado sale aquí solo.
-- **Las formas liberadas de los jefes finales** (Berón 2026-12-27: «en el catálogo de humanos debes agregar sus formas
-  liberadas»): las de la Sabana son personas sobre el esqueleto del juego; las de los dos Wendigos del Polo son bestias
-  con huesos propios (`PersonaCatalogo.bestia`, la clase `Wendigo` con su altura de jefe final): salen de pie, como en
-  su santuario, sin ropa ni animaciones de persona (`?personas=Wendigo libre`, `?personas=Wendigo mujer libre`).
+- **Los Wendigos** ya no salen aquí: tienen su sección, con la forma humana y la liberada como modos (`?guardianes`,
+  [portada.md](portada.md)).
 - **Qué lista** (`src/adapters/three/personas-animaciones.ts`): personas (`STAFF` y Doménica), ropas (su ropa y cada
   uniforme con el `Outfit` de su sitio de trabajo), animaciones por grupo (moverse, `POSES`, asanas, máquinas de la nave,
   `MOTIONS` del 1 por `motion()`, pasos de los retos por `gesture()`, `POSTURAS` del ring) y comportamientos, que encadenan

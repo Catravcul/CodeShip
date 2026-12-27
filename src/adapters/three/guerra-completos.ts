@@ -34,6 +34,8 @@ export interface Quien {
   readonly profesion: Profesion;
   readonly jefe?: number;
   readonly santuario: string;
+  /** A final boss not freed yet: the man or the woman they are in peace. */
+  readonly humano?: boolean;
   /** The hero's person, if it is one: a model of public/modelos/personas. */
   readonly heroe?: string;
   /** The recipe of the hero the player made, if it is theirs. */
@@ -220,6 +222,13 @@ export class Completos {
     const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;
     if (!modelo) return false;
     const persona = EN_PERSONA[modelo];
+    if (u.humano) {
+      // Their freed form is asked for meanwhile: it is there when its moment comes.
+      if (persona) this.pidePersona(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe);
+      else this.pideUnico(u, modelo);
+      const id = modeloDePersona(s.jefes![u.jefe ?? 0]!.humano);
+      return !!id && this.enGrupo(`5h|${id}`, () => cargarPartes(urlModeloPersona(id)), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
+    }
     if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe, d, fase, TALLA_UNIDAD.jefe);
     return this.unico(u, modelo, d);
   }
@@ -282,14 +291,18 @@ export class Completos {
     if (!this.grupos.has(k)) this.pide(k, async () => new Multitud(await partes(), CAP.gente, this.viste, k.startsWith("ropa|") ? esPiel : undefined));
   }
 
+  private pidePersona(k: string, partes: () => Promise<Cargado>, cap: number): void {
+    if (this.grupos.has(k)) return;
+    this.pide(k, async () => {
+      const ps = await partes();
+      this.altos.set(k, altoDe(ps));
+      return new Multitud(ps, cap, this.viste);
+    });
+  }
+
   /** A model on the game's joints, `alto` metres tall. */
   private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number): boolean {
-    if (!this.grupos.has(k))
-      this.pide(k, async () => {
-        const ps = await partes();
-        this.altos.set(k, altoDe(ps));
-        return new Multitud(ps, cap, this.viste);
-      });
+    this.pidePersona(k, partes, cap);
     return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
   }
 
@@ -330,24 +343,28 @@ export class Completos {
     return !this.conFoco || this.foco.intersectsSphere(_bola.set(_v.set(d.x, d.y + alto / 2, d.z), alto));
   }
 
+  /** Has a body made for this unit, if it has none yet. */
+  private pideUnico(u: Quien, modelo: string): void {
+    if (this.unicos.has(u.id)) return;
+    const haz = CUERPOS[modelo];
+    this.unicos.set(u.id, haz ? "viene" : "no");
+    if (haz)
+      this.nace(u, haz()).then(
+        (x) => {
+          if (!this.viva || !this.unicos.has(u.id)) return this.despide(x);
+          this.unicos.set(u.id, x);
+          this.root.add(x.caja);
+        },
+        (err: unknown) => {
+          if (this.unicos.has(u.id)) this.unicos.set(u.id, "no");
+          console.warn("guerra-completos:", modelo, err);
+        },
+      );
+  }
+
   private unico(u: Quien, modelo: string, d: Donde): boolean {
-    let q = this.unicos.get(u.id);
-    if (!q) {
-      const haz = CUERPOS[modelo];
-      this.unicos.set(u.id, (q = haz ? "viene" : "no"));
-      if (haz)
-        this.nace(u, haz()).then(
-          (x) => {
-            if (!this.viva || !this.unicos.has(u.id)) return this.despide(x);
-            this.unicos.set(u.id, x);
-            this.root.add(x.caja);
-          },
-          (err: unknown) => {
-            if (this.unicos.has(u.id)) this.unicos.set(u.id, "no");
-            console.warn("guerra-completos:", modelo, err);
-          },
-        );
-    }
+    this.pideUnico(u, modelo);
+    const q = this.unicos.get(u.id);
     if (typeof q !== "object") return false;
     if (!this.seVe(d, u.nivel === 4 ? TALLA_UNIDAD.guardianAncho : TALLA_UNIDAD.jefe)) return true;
     q.visto = true;

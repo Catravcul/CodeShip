@@ -1,5 +1,5 @@
 import type { Nivel, Profesion, Recurso } from "../data/ejercito";
-import { HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
 import { santuarioGuerra } from "../data/santuarios-guerra";
 
 /**
@@ -31,12 +31,18 @@ export interface Hechizado {
   abrigo?: { readonly hasta: number; readonly siente: number };
   /** Its blows and spells spend this many times more. */
   furia?: { readonly hasta: number; readonly fuerza: number };
+  /**
+   * A final boss in its freed form (its passive spell, `FORMA_LIBERADA`): its powers doubled while the fight lasts.
+   * `gastada`: back as a man or a woman with its energy still low, not again until it rests over the limit.
+   */
+  liberado?: boolean;
+  gastada?: boolean;
 }
 
 export const pasoDe = (u: Hechizado, t: number): number => (u.frenada && t < u.frenada.hasta ? u.frenada.paso : 1);
 export const callada = (u: Hechizado, t: number): boolean => t < (u.callada ?? 0);
 export const sienteDe = (u: Hechizado, t: number): number => (u.abrigo && t < u.abrigo.hasta ? u.abrigo.siente : 1);
-export const furiaDe = (u: Hechizado, t: number): number => (u.furia && t < u.furia.hasta ? u.furia.fuerza : 1);
+export const furiaDe = (u: Hechizado, t: number): number => (u.furia && t < u.furia.hasta ? u.furia.fuerza : 1) * (u.liberado ? FORMA_LIBERADA.poder : 1);
 
 /** What a spell leaves on a rival it reaches: slowed and silenced (of two that hold it, the harder; of two as hard, the longer). */
 export function embruja(u: Hechizado, ef: EfectoHechizo, t: number): void {
@@ -58,4 +64,6 @@ export function limpia(u: Hechizado): void {
   u.callada = undefined;
   u.abrigo = undefined;
   u.furia = undefined;
+  u.liberado = undefined;
+  u.gastada = undefined;
 }

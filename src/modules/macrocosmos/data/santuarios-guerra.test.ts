@@ -20,7 +20,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     for (const i of s.insignias) expect(figuraDeEspecie(i.especie), i.id).toBeDefined();
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
-    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).map((j) => j.modelo)]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
+    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
   });
   it("sin jefe final en alguno, nadie juega el nivel 5", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);

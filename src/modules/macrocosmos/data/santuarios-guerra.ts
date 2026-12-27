@@ -33,10 +33,12 @@ export interface SantuarioGuerra {
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
   /**
-   * Its final bosses, a man and a woman (modules/jefes/data/jefes.ts), in their freed form. None: still to be designed
-   * with Berón; then nobody plays level 5 in that war.
+   * Its final bosses, a man and a woman (modules/jefes/data/jefes.ts): `modelo`, their freed form's light model;
+   * `humano`, the person they are in peace (interior/figure's name), whose light model in the field's poses is
+   * public/modelos/guerra/<modelo>-humano.glb.gz (tools/guerra/heroes.mjs jefes). None: still to be designed with
+   * Berón; then nobody plays level 5 in that war.
    */
-  readonly jefes?: readonly { readonly nombre: string; readonly modelo: string }[];
+  readonly jefes?: readonly { readonly nombre: string; readonly modelo: string; readonly humano: string }[];
 }
 
 /** A habitat of a sanctuary's scene, as a war map recreates it. */
@@ -116,7 +118,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
     catastrofe: { nombre: "La tormenta de polvo", modelo: "gigante-sabana" },
     // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
-    jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella" }],
+    jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana", humano: "Sabana hombre" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella", humano: "Sabana mujer" }],
   },
   {
     escenario: "polo-dragon",
@@ -170,7 +172,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
     catastrofe: { nombre: "La ventisca", modelo: "gigante-polo" },
-    jefes: [{ nombre: "El Wendigo", modelo: "wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella" }],
+    jefes: [{ nombre: "El Wendigo", modelo: "wendigo", humano: "Wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella", humano: "Wendigo mujer" }],
   },
 ];
 

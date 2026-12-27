@@ -42,7 +42,23 @@ Cada carga abre la **portada principal**; el resto se llega desde ella o desde e
 | Historia | `src/ui/historia.ts` | Los protagonistas: Doménica («Nueva Aventura», que empieza en el Sol en la primera ranura libre), Kushal y Nevaeh sin campaña todavía; en el móvil, de uno en uno con flechas. Debajo, **las partidas guardadas**: «Continuar» y «Borrar» (confirmado en la fila, nunca `window.confirm`), las dañadas con ⊘ |
 | Guerras | `src/ui/guerras.ts` | Preparar una guerra de 2 a 8 jugadores (nombre, humano o IA, santuario y color), con la isla de sus biomas dibujada (`src/ui/mapa-guerra.ts`) y el resumen. «Crear partida» empieza la guerra (`src/guerra.ts`, [macrocosmos.md](macrocosmos.md) §7), o dice por qué no se puede. El nombre de la partida solo se ve al prepararla |
 | Tu personaje (`#personaje`) | `src/ui/creador-personaje.ts` | Se abre desde Guerras: crear, cambiar y borrar personajes propios ([creador-personajes.md](creador-personajes.md)) |
-| Catálogos 3D | `src/ui/catalogo-marco.ts` | El marco de los tres (`?morfologia`, `?personas`, `?edificios`): categorías con sus modelos contados (`MODELOS`, los vigila `catalogo-marco.test.ts`), buscador, el modelo con sus mandos, su ficha, «Ver detalles» y la tira de todos; las miniaturas de los animales se dibujan solas (`src/morfologia-miniaturas.ts`) |
+| Catálogos 3D | `src/ui/catalogo-marco.ts` | El marco de los cuatro (`?morfologia`, `?personas`, `?guardianes`, `?edificios`): categorías con sus modelos contados (`MODELOS`, los vigila `catalogo-marco.test.ts`), buscador, el modelo con sus mandos, su ficha, «Ver detalles» y la tira de todos; las miniaturas de los animales se dibujan solas (`src/morfologia-miniaturas.ts`) |
+
+**Guardianes, insignias y Wendigos** (Berón 2026-12-27: «una sección que sea justo para ellos […] en lugar de mostrar por
+separado las formas, serían parte de sus modos»): `?guardianes` (`?guardianes=wendigo&modo=liberada`), con botones para ver
+solo una de las tres partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, página en `src/guardianes-galeria.ts`.
+
+| Parte | Quién | Modos |
+| --- | --- | --- |
+| Guardianes | el de cada santuario de la ley, con su cuerpo del juego | de guardia o descansando (*nuestro*) |
+| Guardianes | la catástrofe natural de cada santuario en guerra | gigante o catástrofe; al cambiar se ve su hechizo |
+| Insignias | las 42, con lo que se les hizo y su fuente | uno solo; sus gestos, y un enlace a sus conductas en Animales |
+| Wendigos | los jefes finales, con su altura | normal (la forma humana) o desatada (la liberada) |
+
+Las catástrofes, las insignias y los Wendigos entran solos desde sus datos; un guardián nuevo es una entrada en
+`GUARDIANES`. Los Wendigos con esqueleto de persona llevan la ropa y las animaciones de Personas (`src/persona-mandos.ts`);
+el escenario con su luz y su cámara es común a los dos catálogos (`src/estudio-galeria.ts`). Las miniaturas de guardianes
+y Wendigos son `public/portada/guardian-*.webp`. Gancho: `window.codeshipGuardianes` (`ver(id, modo)`, `modo(id)`, `listo()`).
 
 **La carga de un modelo** (Berón 2026-12-26: «en los catálogos parece que para humanos se muestra la versión antigua hasta
 que cargue el modelo 3d, en su lugar deberíamos tener un indicador de carga y lo mismo con los edificios»). Mientras

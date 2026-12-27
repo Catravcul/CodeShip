@@ -23,22 +23,26 @@ distinguirse es lectura nuestra; lo vigila `jefes/domain/jefes.test.ts`.
 - **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
   (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
-## Cuándo se liberan (regla de Berón, 2026-12-27)
+## Cuándo se liberan: un hechizo pasivo (regla de Berón, 2026-12-27 12:11)
 
-«Solo se liberan cuando el enemigo es de su nivel o cuando su energía está por debajo de la mitad y entra o está en
-combate, la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los puede hacer de forma humana».
-Está en `jefes/domain/liberacion.ts` (pura, con su prueba), para los jefes de todos los santuarios (*lectura nuestra*: Berón la dio hablando de los Wendigos):
+«Los wendigos deberían tener el hechizo pasivo de convertirse en su forma liberada… ahora se cambiaría para que solo lo
+hagan cuando baje del límite quitando la regla de si su enemigo era igual o más poderoso». De la regla anterior (del
+mismo día) sigue lo demás: «la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los
+puede hacer de forma humana». Está en `jefes/domain/liberacion.ts` (pura, con su prueba), para los jefes de todos los
+santuarios (*lectura nuestra*: Berón la dio hablando de los Wendigos):
 
-- `debeLiberarse`: ante un enemigo de nivel 5 o más (`NIVEL_JEFE`), o en combate con la energía bajo la mitad (`MEDIA_ENERGIA`).
-- `pasoLiberacion`: al liberarse recobra toda la energía, una sola vez; sigue liberado mientras dure el combate o tenga
-  delante a su igual, y después vuelve a la forma humana (`forma.ts` mantiene la liberada los 8 s de calma).
+- `debeLiberarse`: solo con la energía bajo la mitad (`MEDIA_ENERGIA`). **Quién tenga delante ya no cuenta.**
+- `pasoLiberacion`: al liberarse recobra toda la energía; sigue liberado mientras dure el combate y después vuelve a la
+  forma humana. Si vuelve con la energía aún bajo la mitad queda **agotado** (`gastada`) y no puede liberarse otra vez
+  hasta descansar por encima de ella (*lectura nuestra*: sin eso, su energía no se acabaría nunca).
 - `poder`: liberado, sus poderes valen el doble (`PODER_LIBERADO`). `gastar`: lo que le cuesta un hechizo o un golpe.
 - **Ningún hechizo pide la forma liberada**: volar con el grimorio o guardar a alguien lo hacen de hombre o de mujer.
+- **En las guerras** ya se cumple ([macrocosmos.md](macrocosmos.md) §4.2 «La forma liberada»).
 
 **En la escena, hoy** (`src/jefes-escena.ts`): el único combate que hay es un animal que amenaza a Doménica a menos de
 90 m de uno de ellos. Entran en combate y la guardan (los animales la dejan, y siguen guardándola 8 s tras la última
-amenaza), pero **en su forma humana**: un animal no es de su nivel y están descansados. Aún no hay enemigos de nivel 5
-ni nada que les gaste la energía, así que la regla todavía no los libera sola (pendiente: el combate de jefes).
+amenaza), pero **en su forma humana**: están descansados. Aún no hay nada que les gaste la energía en esa escena, así
+que la regla todavía no los libera sola (pendiente: el combate de jefes).
 Hasta entonces, el botón naranja («Liberar», 20 s; «Calmar» lo termina antes) **enseña** la forma liberada, de muestra:
 no es la regla, es para poder verla (`botonMuestra`).
 

@@ -1,16 +1,17 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
-import { CONJURO, hechizo, type Hechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, CONJURO, hechizo, type Hechizo } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { FORMA, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
-import { actividad } from "../data/heroes";
+import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { DuelosFauna } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
+import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
@@ -135,6 +136,8 @@ export type Suceso =
   /** `radio`: the blow lands on all within that of where it falls (from level 4 on). */
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean; readonly radio?: number }
   /** A spell of the catalogue (data/hechizos.ts) cast from there to there (the same place: round its caster). */
+  /** A final boss frees itself (its passive spell). */
+  | { readonly tipo: "liberado"; readonly bando: number; readonly id: number; readonly x: number; readonly z: number }
   | { readonly tipo: "conjuro"; readonly bando: number; readonly hechizo: string; readonly de: readonly [number, number]; readonly a: readonly [number, number] }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
@@ -195,7 +198,9 @@ export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }):
  * heroe si que pueden participar en reparaciones y construcciones disminuyendo el tiempo»): the final bosses and the
  * hero; nobody else.
  */
-export const manosDe = (u: UnidadGuerra): number => (u.heroe ? PARTIDA.ayuda.heroe : u.nivel === 5 ? PARTIDA.ayuda.jefe : 0);
+export const manosDe = (u: UnidadGuerra): number => (u.heroe ? PARTIDA.ayuda.heroe[u.nivel - 1]! : u.nivel === 5 ? PARTIDA.ayuda.jefe : 0);
+/** Who has the final bosses' passive spell, the freed form (`FORMA_LIBERADA`): they, and not the hero that reaches their level. */
+export const seLibera = (u: Pick<UnidadGuerra, "nivel" | "heroe">): boolean => u.nivel === 5 && !u.heroe;
 
 type Blanco =
   | { readonly u: UnidadGuerra; readonly e?: undefined; readonly a?: undefined }
@@ -488,6 +493,7 @@ export class Partida {
           this.sale(u);
           u.rival = undefined;
           u.via = undefined;
+          if (u.heroe) u.heroe.cola = [];
           u.orden = { tipo: "obrar", edificio: e.id };
         }
         return;
@@ -773,6 +779,15 @@ export class Partida {
     return Math.min(PARTIDA.manos, this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (u) => u.bando === e.bando).reduce((n, u) => n + manosDe(u), 0));
   }
 
+  /** The hero beside a building learns from what has gone up or been mended by its own hands. */
+  private aprendeObrando(e: EdificioGuerra, b: BandoGuerra, puntos: number): void {
+    const u = this.heroeDe(b);
+    if (!u?.heroe || !enCampo(u) || Math.hypot(u.x - e.x, u.z - e.z) > radioDe(e.tipo) + PARTIDA.ayudaM) return;
+    const todas = this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (o) => o.bando === e.bando).reduce((n, o) => n + manosDe(o), 0);
+    // Of all the pace there is, its part (the building's own is worth two hands).
+    if (todas) this.experimenta(u, u.heroe, puntos * HEROE.obra * (this.manos(e) / (2 + this.manos(e))) * (manosDe(u) / todas));
+  }
+
   /** Whether a building is mending itself now: "no" whole, in works or still under spells; "falta" when its side cannot pay the next bit. */
   repara(e: EdificioGuerra): "si" | "no" | "falta" {
     if (e.obra < 1 || e.solidez >= solidezDe(e) || e.calma <= PARTIDA.calmaS) return "no";
@@ -787,6 +802,7 @@ export class Partida {
     const prisa = (1 + this.manos(e) / 2) * this.factor(b, "obra");
     if (e.obra < 1) {
       const sube = ((PARTIDA.obraSolidezS * obra) / total) * prisa;
+      this.aprendeObrando(e, b, sube * total);
       e.obra = Math.min(1, e.obra + sube);
       e.solidez = Math.min(total, e.solidez + sube * total);
       if (e.obra >= 1) this.sucesos.push({ tipo: "hecho", bando: e.bando, x: e.x, z: e.z, edificio: e.tipo });
@@ -801,6 +817,7 @@ export class Partida {
       const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
       this.paga(b, reparacion(e.tipo, sube / total));
       e.solidez += sube;
+      this.aprendeObrando(e, b, sube);
     }
     if (e.investiga && (e.investiga.falta -= obra) <= 0) {
       const { id } = e.investiga;
@@ -846,6 +863,7 @@ export class Partida {
     if (cambiando(u)) return;
     const lleno = this.lleno(u);
     if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
+    this.liberacion(u);
     if (u.profesion === "medico") for (const o of this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o !== u)) o.energia = Math.max(o.energia, Math.min(this.lleno(o), o.energia + OFICIOS.medico.energiaS * dt));
 
     this.rodea(u);
@@ -1128,13 +1146,34 @@ export class Partida {
     return { recursos: b.recursos, grado: b.grado, edificios: this.edificios.filter((e) => e.bando === b.id && e.obra >= 1).map((e) => e.tipo), tropas: {}, investigadas: b.investigadas };
   }
 
+  /**
+   * The final bosses' passive spell (`FORMA_LIBERADA`, the rule of jefes/domain/liberacion.ts): under its limit it frees
+   * itself, its energy whole again; once the fight is over it is a man or a woman again. Whether it has just freed itself.
+   */
+  private liberacion(u: UnidadGuerra): boolean {
+    if (!seLibera(u)) return false;
+    const lleno = this.lleno(u);
+    const antes: EstadoJefe = { energia: Math.max(0, u.energia) / lleno, liberado: !!u.liberado, gastada: !!u.gastada };
+    const enCombate = u.calma < FORMA_LIBERADA.calmaS || this.tiempo < Math.max(u.proximo, u.conjura) + FORMA_LIBERADA.calmaS;
+    const e = pasoLiberacion(antes, { enCombate });
+    u.liberado = e.liberado;
+    u.gastada = !!e.gastada;
+    if (!e.liberado || antes.liberado) return false;
+    u.energia = lleno;
+    // Freed, it stays so at least as long as a calm lasts.
+    u.calma = 0;
+    this.sucesos.push({ tipo: "liberado", bando: u.bando, id: u.id, x: u.x, z: u.z });
+    return true;
+  }
+
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
   private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
     const r = soplo(u, fuerza * sienteDe(u, this.tiempo));
     u.energia = r.energia;
     u.calma = 0;
     if (avisa) this.avisa(u.bando, u.x, u.z);
-    if (!r.rendido) return;
+    // A final boss brought under its limit frees itself there and then, even by the blow that would have beaten it.
+    if (this.liberacion(u) || !r.rendido) return;
     this.sucesos.push({ tipo: "rendido", bando: u.bando, x: u.x, z: u.z, nivel: u.nivel });
     const b = this.bandos[u.bando]!;
     const medico = this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o.profesion === "medico" && o !== u).length > 0;
@@ -1192,10 +1231,22 @@ export class Partida {
     return e.obra < 1 || e.solidez < solidezDe(e);
   }
 
+  /** Whether that work goes on now: a building worn under spells, or one its side cannot pay for, waits. */
+  adelanta(e: EdificioGuerra): boolean {
+    return e.obra < 1 || this.repara(e) === "si";
+  }
+
   /** Sent to lend a hand: to the building's side, and there until it is done (or gone). */
   private obra(u: UnidadGuerra, o: Extract<Orden, { tipo: "obrar" }>, dt: number): void {
     const e = this.porId.get(o.edificio)?.e;
-    if (!e || !this.pideManos(e)) return void (u.orden = { tipo: "quieto" });
+    if (!e || !this.pideManos(e)) {
+      u.orden = { tipo: "quieto" };
+      // The hero goes on to the nearest one that needs it.
+      const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
+      const [otro] = u.heroe ? this.edificios.filter((x) => x.bando === u.bando && this.adelanta(x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y)) : [];
+      if (otro) u.orden = { tipo: "obrar", edificio: otro.id };
+      return;
+    }
     const d = Math.hypot(e.x - u.x, e.z - u.z);
     if (d > radioDe(e.tipo) + PARTIDA.ayudaM / 2) return this.anda(u, e.x, e.z, dt);
     u.yaw = Math.atan2(e.x - u.x, e.z - u.z);

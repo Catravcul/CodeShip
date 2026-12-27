@@ -10,13 +10,14 @@ import type { SerEnEscena } from "./grimorio-jugadora";
 /**
  * LOS DOS JEFES FINALES DE UN SANTUARIO EN SU ESCENA (modules/jefes; docs/design/jefes-finales.md): en paz están de pie en
  * su sitio, en forma humana, y se vuelven hacia quien se acerca. Cuándo se liberan lo dice su regla (Berón 2026-12-27,
- * modules/jefes/domain/liberacion.ts): ante un enemigo de su nivel, o en combate con la energía bajo la mitad. Si un animal
- * la amenaza cerca de ellos, entran en combate y la guardan (los animales la dejan), pero en su forma humana: un animal no
- * es de su nivel y están descansados, y todos sus hechizos los hacen así. Hasta que haya en la escena un combate que los
+ * modules/jefes/domain/liberacion.ts): solo al bajar su energía de la mitad, como hechizo pasivo. Si un animal
+ * la amenaza cerca de ellos, entran en combate y la guardan (los animales la dejan), pero en su forma humana: están
+ * descansados, y todos sus hechizos los hacen así. Hasta que haya en la escena un combate que los
  * libere, el botón naranja enseña su forma liberada, de muestra (no es la regla). Cada uno se carga solo cuando ella anda
  * cerca.
  */
-const ALTURA_FIGURA_M = 1.78;
+/** How tall the figures of personFigure stand, before their own height (m). */
+export const ALTURA_FIGURA_M = 1.78;
 const VER_M = 120;
 const VER_S = 0.4;
 /** From how far their spirits are drawn, m. */

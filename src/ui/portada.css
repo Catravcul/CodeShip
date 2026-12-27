@@ -128,6 +128,16 @@
 .gr-cara img { width: 100%; height: 100%; min-height: 0; object-fit: cover; position: absolute; }
 .gr-cara { position: relative; }
 .gr-cara > svg { width: 44px; height: 44px; color: var(--mc-oro-claro); }
+button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
+.gr-cara > span { position: absolute; inset: auto 0 0; padding: 3px 2px; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; background: linear-gradient(#07141b00, #07141be6 45%); }
+.gr-heroes { grid-column: 1 / -1; order: 9; padding: 8px; background: #061016; border: 1px solid #b98f4a99; border-radius: 9px; }
+.gr-heroes p { margin: 0 0 6px; font-size: 14px; color: #fff3d6; }
+.gr-heroes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; max-height: 316px; overflow-y: auto; overscroll-behavior: contain; }
+.gr-heroes button { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; color: #fff3d6; background: radial-gradient(circle at 50% 35%, #2a5570, #0a1a22); border: 1px solid #b98f4a66; border-radius: 8px; cursor: pointer; }
+.gr-heroes button[aria-pressed="true"] { border-color: var(--mc-oro-claro); box-shadow: inset 0 0 0 2px var(--mc-oro-claro); }
+.gr-heroes button:disabled { opacity: 0.35; cursor: not-allowed; }
+.gr-heroes :is(img, svg) { width: 100%; height: 56px; object-fit: cover; object-position: 50% 20%; }
+.gr-heroes span { width: 100%; padding: 3px 2px; overflow: hidden; font-size: 12px; text-align: center; text-overflow: ellipsis; background: #07141bcc; }
 .gr-paleta { grid-column: 1 / -1; order: 9; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #061016; border: 1px solid #b98f4a99; border-radius: 9px; }
 .gr-color { position: relative; width: 44px; height: 44px; padding: 0; background: radial-gradient(circle, var(--muestra) 0 13px, transparent 14px); border: 0; border-radius: 50%; cursor: pointer; }
 .gr-color[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #fff; }
@@ -227,6 +237,8 @@
   .gr-cara { grid-column: 1 / -1; grid-row: auto; height: 118px; margin: 4px -4px -4px; }
   .gr-cara img { object-position: 50% 25%; }
   .gr-paleta { order: 0; }
+  .gr-heroes { order: 1; }
+  .gr-heroes > div { max-height: 260px; }
   .gr-hueco { flex-direction: column; min-height: 330px; font-size: 20px; }
   .gr-hueco svg { width: 60px; height: 60px; padding: 14px; border: 2px solid var(--mc-oro-claro); border-radius: 50%; }
   .gr-previa { align-self: start; padding: 18px; }

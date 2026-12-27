@@ -155,7 +155,7 @@ demás, de 40 a 60 de energía del bando.
   cada uno (`listos`). Lo que se queda en el campo son `zonas`. Lo que un hechizo deja en alguien (frenado o atado,
   callado, abrigado, en furia) son cuatro campos de la unidad (`Hechizado`), cada uno con su hora de fin.
 - **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, quien está por debajo del nivel 5 (los
-  maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos de un jugador esperan la orden.
+  maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos y el héroe de un jugador esperan la orden.
 - **El panel**: al elegir a una sola unidad con hechizos, la barra de la tropa muestra sus botones (signo, nombre y los
   segundos que le faltan). Tocar uno que va sobre uno mismo lo lanza; uno que va a un sitio pide un toque en el campo
   (con «Cancelar»), y si el toque cae más lejos de su alcance, el hechizo llega hasta donde alcanza en esa dirección.
@@ -373,6 +373,30 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
 - El rival manda a tres de los suyos a los animales de su tierra, del más pequeño al más grande (`RIVAL.caza`).
+
+### 7.3 El héroe de cada bando (Berón 2026-12-27)
+
+> «Podemos agregar a cada santuario un héroe que suba niveles, podemos ofrecer a todos los humanos que tenemos… el héroe
+> aparecería desde el principio del juego con las demás unidades y puede subir 6 niveles y desbloquear hechizos… debe
+> entrar en los edificios y realizar las actividades de formación, también debe enfrentarse a los animales del santuario…
+> en nivel 1 el héroe tendría el mismo poder que los demás individuos de nivel 1».
+
+- **Se elige en la página de Guerras**, tocando el retrato de cada jugador: los 34 humanos de los santuarios
+  (`data/heroes.ts` `HUMANOS_HEROE`), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
+  `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
+- **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le manda a casa. En nivel 1 es un
+  guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
+- **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
+  entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
+  sin ella. Dos piden el edificio principal de grado 2 o 3.
+- **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
+- **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
+  animales. Al subir queda con la energía llena. Números nuestros.
+- **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
+  cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
+  aro dorado, su retrato encima y más grande con cada nivel.
+- **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
+- Quedan sus hechizos por nivel.
 
 ## 8. Lo que queda
 

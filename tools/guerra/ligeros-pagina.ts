@@ -50,10 +50,10 @@ function pixeles(t: THREE.Texture | null | undefined): Imagen | undefined {
   return imagenes.get(img);
 }
 
-interface Sopa { readonly pos: number[]; readonly col: number[] }
+export interface Sopa { readonly pos: number[]; readonly col: number[] }
 
 /** Adds a mesh's triangles (in `inv`'s space), each corner with its colour; the see-through parts of a leaf card are left out. */
-function recoger(mesh: THREE.Mesh, inv: THREE.Matrix4, s: Sopa, dentro?: (v: THREE.Vector3) => boolean): void {
+export function recoger(mesh: THREE.Mesh, inv: THREE.Matrix4, s: Sopa, dentro?: (v: THREE.Vector3) => boolean): void {
   const varias = mesh as THREE.InstancedMesh;
   if (varias.isInstancedMesh) {
     const una = new THREE.Mesh(mesh.geometry, mesh.material);

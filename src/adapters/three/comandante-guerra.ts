@@ -4,7 +4,7 @@ import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 
 /**
  * THE KEY PLACES' WATER COMMANDER, MEANWHILE (docs/design/macrocosmos.md §7.1): a tree of water on its lake, by code, until
- * the light model of BIO-001's small form is named in `COMANDANTE.modelo` (data/mapa.ts).
+ * the light model of BIO-001's small form (`COMANDANTE.modelo`, data/mapa.ts) arrives, and if it cannot.
  */
 export function comandanteAgua(): THREE.BufferGeometry {
   const { radioM: R, altoM: A } = COMANDANTE;

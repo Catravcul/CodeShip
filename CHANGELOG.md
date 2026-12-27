@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-27
 - **Los mapas de guerra, al estilo Warcraft** (Berón): más de tres veces mayores, con montañas y bosques que cierran el paso y obligan a ir por varias vías, vegetación y animales; niebla de guerra (oscuro donde no tienes a nadie, también para la rival, que ahora explora) y puntos clave con un comandante del agua, a cuyo alrededor se construye ([macrocosmos.md](docs/design/macrocosmos.md) §7.1).
+- **Guerras: los seis edificios de la Sabana, hechos desde las láminas RTS de Berón** (cast-love-rts), y dos modelos nuevos, el Comandante del Agua colosal y su mini para los puntos clave del mapa; revisados vista a vista contra cada lámina ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)). Las unidades e investigaciones que propone cada paquete y en qué no casan con las reglas de hoy: [guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md).
+- **Los uniformes ya no cambian el cuerpo de nadie**: se ajustan a la figura medida de cada uno de los 34 personajes con modelo (tronco, piernas y brazos), y la cabeza, la máscara y las astas de los Wendigos y los jefes de la Sabana se quedan puestas ([catálogo](docs/design/catalogo-personajes.md)).
+- **Kushal, Nevaeh y Doménica, más gruesos**: todo el cuerpo por igual, sin cambiar la figura; cuello y cabeza quedan, y los brazos de Kushal engordan la mitad.
+- **La Wendigo del Polo, forma humana**: lleva la columna de hueso por la espalda, por encima de la melena, y sigue como cola hasta las espinillas, como él.
+- **Catálogo de humanos**: salen también las formas liberadas de los dos Wendigos del Polo (las bestias de hueso), de pie como en su santuario.
 - **Los jefes de la Sabana se llaman Wendigo**: «el Wendigo de la Sabana» y «la Wendigo de la Sabana» en el botón, el Mapa y el catálogo de personas; todos los jefes finales llevan ese nombre, con variaciones por santuario (Berón; [jefes-finales.md](docs/design/jefes-finales.md)).
 - **La Wendigo liberada, vuelta 8 de la bestia**: la pierna es gruesa hasta el pie, con el hueso largo del pie vestido de púas y tiras como la espinilla.
 - **La Wendigo liberada, vuelta 7 de la bestia**: el cráneo es más grande y ancho y las astas se abren menos, con las proporciones medidas en su lámina.

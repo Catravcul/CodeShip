@@ -157,7 +157,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
-| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios, los dragones y el Wendigo reales | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
+| Los edificios de la Sabana (SAB-001…006), el Comandante del Agua (`bio-001`) y su mini (`bio-001-mini`), hechos desde las láminas RTS de Berón (2 000 a 25 000 triángulos, 21 a 313 KB) | `tools/blender/rts_edificios.py` → `public/modelos/guerra/`; lo que traen los paquetes (unidades, investigaciones) y en qué no casan con estas reglas: [guerra-paquetes-rts.md](guerra-paquetes-rts.md) |
+| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y el Wendigo reales | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
 | El mapa: montes, bosques, caminos y puntos clave, y por dónde se anda (§7.1) | `domain/terreno.ts`, números en `data/mapa.ts` |
 | La niebla de guerra de cada bando (§7.1) | `domain/niebla.ts`, dibujo `adapters/three/guerra-niebla.ts` |
@@ -192,10 +193,10 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   mapa es igual girado para cada bando, y siempre el mismo para un número de bandos. El guardián (nivel 4) vuela por encima.
 - **Andar**: un campo de distancias por destino, compartido por toda la tropa (`Terreno.campoA`), y tramos rectos entre recodos.
 - **Puntos clave**: uno en el centro, uno cerca de cada base y uno entre cada dos vecinas (5 con dos bandos, 17 con ocho).
-  En cada uno, un **mini comandante del agua** (20 m de radio y 42 de alto; el principal, 17 y 30) con 6 solares, de quien
+  En cada uno, un **mini comandante del agua** (20 m de radio y 48 de alto; el principal, 17 y 30) con 6 solares, de quien
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
-  haya un recurso propio de esos puntos, sustituye a esto. Modelo: `COMANDANTE.modelo`; mientras, `comandante-guerra.ts`.
+  haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
 - **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
   estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.

@@ -28,15 +28,15 @@ export const COMANDANTE = {
   nombre: "Comandante del agua",
   /** Bigger than any building (the main one: 17 m of radius, 30 m tall). */
   radioM: 20,
-  altoM: 42,
+  altoM: 48,
   solares: 6,
   solaresM: 37,
   /** Its open ground. */
   claroM: 52,
   /** Water per minute it carries to each side with a building standing by it (`agua` of `EDIFICIOS`). */
   agua: 30,
-  /** Its light model (public/modelos/guerra/<id>.glb.gz); none yet: one made by code stands for it. */
-  modelo: undefined as string | undefined,
+  /** Its light model (public/modelos/guerra/<id>.glb.gz); until it arrives, and if it fails, one made by code stands for it. */
+  modelo: "bio-001-mini" as string | undefined,
 } as const;
 
 /** What one sees (m): the fog of war is lifted round one's own. */

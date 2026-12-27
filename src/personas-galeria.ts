@@ -5,6 +5,8 @@ import { GLIFO } from "./ui/iconos-menu";
 import { mapGestures } from "./ui/map-gestures";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { ANIMACIONES, GRUPOS_ANIMACION, PERSONAS_CATALOGO, ROPAS, animacion, type AnimacionCatalogo } from "./adapters/three/personas-animaciones";
+import { Wendigo, urlLiberado } from "./adapters/three/wendigo";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 
 /**
  * EL CATÁLOGO DE HUMANOS (Berón 2026-12-23: «puedes agregar otro catálogo de humanos como el que tenemos de animales, así
@@ -13,6 +15,8 @@ import { ANIMACIONES, GRUPOS_ANIMACION, PERSONAS_CATALOGO, ROPAS, animacion, typ
  * Enseña a una persona a la vez con la misma figura que el juego (`personFigure`: su modelo de Blender; mientras carga, el
  * árbol dorado con su progreso y nunca la figura esculpida, que queda para quien no tiene modelo y para «Esculpida»), con todas las animaciones y comportamientos del juego y cada uniforme
  * (lo que lista adapters/three/personas-animaciones.ts). Se gira con el dedo y se acerca con el pellizco o la rueda.
+ * La forma liberada de un jefe final que es una bestia con sus propios huesos (los dos Wendigos del Polo) sale también
+ * aquí, de pie como en su santuario, sin ropa ni animaciones de persona (Berón 2026-12-27).
  */
 const q = new URLSearchParams(location.search);
 let idx = Math.max(0, PERSONAS_CATALOGO.findIndex((p) => p.nombre.toLowerCase() === (q.get("personas") ?? "").toLowerCase()));
@@ -90,6 +94,10 @@ let abierto: "ropa" | "ficha" | null = null;
 const sitio = new THREE.Group();
 scene.add(sitio);
 let fig: CubeFigure | null = null;
+/** En vez de `fig`, la bestia de quien no es una persona (la forma liberada de un Wendigo). */
+let bestia: Wendigo | null = null;
+/** A qué altura mira la cámara (m): la mitad de una persona; la de una bestia, la suya. */
+let miraY = 0.95;
 let t0 = performance.now();
 let ultimoRotulo = "";
 /** La espera de su modelo o de su uniforme, si la hay, y cómo estaba la última vez que se pintó el título. */
@@ -99,6 +107,7 @@ let estadoVisto = "";
 /** Cómo está lo que se ve: su modelo en camino, sin poder cargar, o ya puesto (o la figura esculpida, si es lo que toca). */
 function estadoFigura(): string {
   const p = PERSONAS_CATALOGO[idx]!;
+  if (p.bestia) return bestia?.vestido ? "bestia de hueso, modelo de Blender" : espera?.avance([urlLiberado(p.bestia.modelo)]).fallo ? "no se pudo cargar" : "cargando…";
   if (!conModelo) return "figura esculpida";
   if (!p.modelo) return "sin modelo aún: figura esculpida";
   if (fig?.esperando) return "cargando…";
@@ -108,26 +117,47 @@ function estadoFigura(): string {
 
 /** Mientras falta algo suyo, el indicador en su sitio: nunca la figura antigua. */
 function vigilarCarga(): void {
-  const esperando = !!fig?.esperando;
+  const p = PERSONAS_CATALOGO[idx]!;
+  const esperando = p.bestia ? !bestia?.vestido : !!fig?.esperando;
   // Sin esperar a haberla visto en camino: sin red, una carga falla entre un fotograma y el siguiente.
   espera ??= new Espera();
-  let avance: Avance | undefined = espera.avance(fig?.archivos ?? []);
+  let avance: Avance | undefined = espera.avance(p.bestia ? [urlLiberado(p.bestia.modelo)] : (fig?.archivos ?? []));
   if (!esperando && !avance.fallo) espera = avance = undefined;
-  marco.cargando(PERSONAS_CATALOGO[idx]!.rotulo, avance);
+  marco.cargando(p.rotulo, avance);
   if (estadoFigura() !== estadoVisto) pintar();
 }
 
-function ponerPersona(): void {
-  if (fig) sitio.remove(fig.root);
-  const p = PERSONAS_CATALOGO[idx]!;
-  marco.marcar(idx);
-  fig = personFigure(p.nombre, conModelo);
-  fig.root.traverse((o) => {
+const sombras = (raiz: THREE.Object3D): void =>
+  raiz.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.isMesh) m.castShadow = true;
   });
-  sitio.add(fig.root);
+
+function ponerPersona(): void {
+  if (fig) sitio.remove(fig.root);
+  if (bestia) sitio.remove(bestia.root);
+  const antes = miraY;
+  const p = PERSONAS_CATALOGO[idx]!;
+  marco.marcar(idx);
   espera = undefined;
+  fig = bestia = null;
+  miraY = p.bestia ? p.altura * 0.5 : 0.95;
+  // Al pasar de una persona a una bestia o al revés, la cámara se pone a la distancia de quien llega.
+  if (miraY !== antes) orb.r = (orb.r * miraY) / antes;
+  if (p.bestia) {
+    const b = (bestia = new Wendigo(p.altura / WENDIGO.altoM.value, undefined, undefined, undefined, p.bestia));
+    b.quieta = true;
+    void b.listo.then(() => sombras(b.root));
+    sitio.add(b.root);
+    sitio.position.set(0, 0, 0);
+    sitio.rotation.y = 0;
+    abierto = abierto === "ropa" ? null : abierto;
+    pintar();
+    return;
+  }
+  fig = personFigure(p.nombre, conModelo);
+  sombras(fig.root);
+  sitio.add(fig.root);
   fig.wear(ropa.outfit);
   ponerAnimacion(anim);
 }
@@ -153,13 +183,21 @@ function pintar(): void {
   const p = PERSONAS_CATALOGO[idx]!;
   estadoVisto = estadoFigura();
   titulo.innerHTML =
-    `<h2>${GLIFO.persona}${p.rotulo}</h2><span class="cm-etiqueta">Persona</span>` +
+    `<h2>${GLIFO.persona}${p.rotulo}</h2><span class="cm-etiqueta">${p.bestia ? "Bestia" : "Persona"}</span>` +
     datosHtml([
       ["Altura", `${p.altura.toLocaleString("es", { maximumFractionDigits: 2 })} m`],
-      ["Ropa", ropa.nombre],
+      ...(p.bestia ? [] : ([["Ropa", ropa.nombre]] as [string, string][])),
       ["Modelo", estadoVisto],
     ]);
   modo.innerHTML = "";
+  if (p.bestia) {
+    // Una bestia: ni ropa ni animaciones de persona; está de pie, como en su santuario.
+    abajo.innerHTML = `<h3>Forma liberada</h3><p style="margin:0;opacity:.8">Una bestia de hueso con sus propios huesos: no lleva la ropa ni las animaciones de las personas. Aquí está de pie, como en su santuario.</p>`;
+    pintarPanel();
+    rotulo.textContent = ultimoRotulo = "";
+    history.replaceState(null, "", `?personas=${encodeURIComponent(p.nombre)}`);
+    return;
+  }
   modo.append(
     boton("Ropa", abierto === "ropa", () => abrir("ropa")),
     boton(conModelo ? "Modelo" : "Esculpida", !conModelo, () => {
@@ -215,7 +253,12 @@ function pintarPanel(): void {
   } else {
     const p = PERSONAS_CATALOGO[idx]!;
     h.textContent = p.rotulo;
-    chips.innerHTML =
+    if (p.bestia)
+      chips.innerHTML =
+        `<div>Nombre en el catálogo: <b>${p.nombre}</b>. Altura: ${p.altura.toLocaleString("es")} m.</div>` +
+        `<div>Modelo: public/modelos/${p.bestia.modelo}.glb<span class="cm-e">Blender</span></div>` +
+        `<div style="opacity:.75;margin-top:6px">Es la misma bestia que sale en su santuario (adapters/three/wendigo.ts), con su altura de jefe final. Si cambia allí, cambia aquí.</div>`;
+    else chips.innerHTML =
       `<div>Nombre en el juego: <b>${p.nombre}</b>. Altura: ${p.altura.toLocaleString("es")} m.</div>` +
       `<div>Modelo: ${p.modelo ? `public/modelos/personas/${p.modelo}.glb<span class="cm-e">Blender</span>` : `aún sin modelo<span class="cm-e supuesto">esculpida</span>`}</div>` +
       `<div>Ahora: <b>${anim.nombre}</b> (${anim.grupo})${anim.nota ? `. ${anim.nota}` : ""}.</div>` +
@@ -256,13 +299,16 @@ renderer.setAnimationLoop(() => {
     sitio.position.set(l.x, l.y, l.z);
     sitio.rotation.y = l.rumbo;
     vigilarCarga();
+  } else if (bestia) {
+    bestia.frame(dt);
+    vigilarCarga();
   }
   // La cámara sigue a la persona (los comportamientos que se desplazan) y gira sola si no se toca.
-  if (marco.gira && performance.now() - quieto > 4000 && pausa === null && !anim.lugar) orb.th += 0.002;
+  if (marco.gira && performance.now() - quieto > 4000 && pausa === null && (bestia || !anim.lugar)) orb.th += 0.002;
   mira.x += (sitio.position.x - mira.x) * 0.08;
   mira.z += (sitio.position.z - mira.z) * 0.08;
-  mira.y += (sitio.position.y + 0.95 - mira.y) * 0.08;
-  const r = anim.ahora?.(t) ?? "";
+  mira.y += (sitio.position.y + miraY - mira.y) * 0.08;
+  const r = bestia ? "" : (anim.ahora?.(t) ?? "");
   if (r !== ultimoRotulo) rotulo.textContent = ultimoRotulo = r;
   ponCamara();
   if (!espera) renderer.render(scene, camera);
@@ -293,5 +339,5 @@ ponerPersona();
   },
   estado: () => estadoFigura(),
   /** Si la persona que se ve lleva ya su modelo de Blender. */
-  conModelo: (): boolean => !!fig?.conModelo,
+  conModelo: (): boolean => !!fig?.conModelo || !!bestia?.vestido,
 };

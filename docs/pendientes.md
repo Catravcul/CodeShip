@@ -27,10 +27,11 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   vacías con su zona (A–F) y su papel RTS / mundo abierto, para que el catálogo `?edificios` y el Mapa los listen.
 - [ ] CN2. BIO-001, el Comandante del Agua (bio-001.md): modelo colosal según la referencia V0.9 y las plantillas 01–24
   cuando lleguen; su sitio en el mapa (lámina 06: E2, lámina 11: cuenca central, sin decidir, SM5).
+  Hecho ya: su modelo de guerra y el mini (`bio-001`, `bio-001-mini`; [guerra-paquetes-rts.md](design/guerra-paquetes-rts.md)).
 - [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,
   sin reactor propio, forma según su función (en SAB-007, atrio de agua hasta una copa líquida con lluvia y arcoíris).
-- [ ] CN4. Lectura RTS de cada edificio desde arriba (Sabana §16): silueta, planta, elemento protagonista y emblema
-  grande visible a zoom de juego. Comprobar los ya hechos con una vista cenital.
+- [x] CN4. Lectura RTS de cada edificio desde arriba (Sabana §16): silueta, planta, elemento protagonista y emblema
+  grande visible a zoom de juego. Hecho para SAB-001…006 desde sus láminas RTS ([guerra-revision.md](edificios-arbol/guerra-revision.md)).
 - [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
   sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
 - [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),
@@ -195,7 +196,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   y reglas con pruebas (`src/modules/macrocosmos/`).
 - [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
 - [x] M6. Mapas de guerra como Warcraft: grandes, con barreras, vegetación, animales, niebla y puntos clave ([design/macrocosmos.md](design/macrocosmos.md) §7.1).
-- [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua) y su modelo definitivo (`COMANDANTE.modelo`).
+- [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
@@ -969,5 +970,8 @@ Lo que todavía se aparta de la lámina, por lo que más se nota:
 - [x] Decimotercera ronda (Berón, 2026-12-26): cuello de Nevaeh más corto, pecho junto y pantalón ceñido hasta el bombacho.
 - [x] Decimocuarta ronda (Berón, 2026-12-26): glúteos de Nevaeh también con uniforme (`gluteo` en `TALLE`) y pantalón propio ceñido a la figura.
 - [x] Decimoquinta ronda (Berón, 2026-12-27): fuera `gluteo`; cualquier uniforme toma la figura medida de quien lo viste (`figura.py`, `FIGURAS`); glúteos y cadera de Nevaeh un poco mayores.
+- [x] Decimosexta ronda (Berón, 2026-12-27): cualquier uniforme se pega al cuerpo de cualquiera de los 34 personajes con modelo (`figuras.json`, con brazos); cabeza, máscara y astas se quedan; los tres de lámina, más gruesos (`grosor`).
+- [ ] **Gohageneis no puede vestir uniformes**: su modelo (hecho a mano) no lleva material «piel» y con uniforme sale la figura esculpida. Ya pasaba antes de la ronda 16.
+- [ ] **La cola y el espinazo de los Wendigos se esconden con uniforme**: van dentro de su malla «traje». Para que se queden, tendrían que ser una parte propia (p. ej. «cola») que `vestirModelo` deje visible.
 - No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la agachada de Kushal (el esqueleto y la pose neutra son los mismos para todos).
 - [ ] **Doménica** pesa 7,0 MB (Kushal 4,5; Nevaeh 4,0): lo que más ocupa es la melena y la falda.

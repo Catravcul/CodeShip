@@ -143,7 +143,7 @@ export class GuerraVista {
     }
     if (COMANDANTE.modelo) {
       const id = COMANDANTE.modelo;
-      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { alto: COMANDANTE.altoM })), (err: unknown) => console.warn("guerra:", id, err));
+      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { ancho: COMANDANTE.radioM * 2, alto: COMANDANTE.altoM })), (err: unknown) => console.warn("guerra:", id, err));
     }
     // The models that exist, meanwhile, one made here; each side's people of more power.
     const pedidos: Promise<unknown>[] = [];
@@ -286,7 +286,7 @@ export class GuerraVista {
       this.emblemas.delete(id);
     }
     for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id));
-    for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, Math.atan2(-q.x, -q.z), 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
     this.animales(dt);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);

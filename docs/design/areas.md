@@ -12,6 +12,10 @@
   como esferas en el mapa y filas con su oficio («· volando», «· de camino»); «Ir» va a donde está esa persona (con
   Viaje, por el camino real; con Teletransporte, a su lado). «Todas» sigue siendo las áreas. Puro y con pruebas:
   `withPeople`, `personOf`, `PEOPLE_CATEGORY` de `tasks/application/areas.ts`.
+- La Sabana y el polo no dan `people()`: ponen a su gente entre sus sitios, con ids `persona:`. Sin `goPerson`, el «Ir» de
+  esas filas va al `go` de la escena (`irAlNodo`, con prueba); antes no hacía nada (Berón, 2026-12-27). En la Sabana
+  aparece junto a la persona en suelo libre (`sabana/domain/junto-persona.ts`) o, si está en una sala con interior
+  aparte, dentro de ella; `src/sabana-junto-persona.test.ts` lo recorre para todos, a varias horas y días.
 - Santuario 3: las 16 entrenadoras del santuario 1 (`TrainerCrowd.positions`), al punto del camino más cercano a ella.
   Santuario 1: sus 33 personas (al sitio de su bloque del día). Las naves no tienen (solo está Doménica).
 

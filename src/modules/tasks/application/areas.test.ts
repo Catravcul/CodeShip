@@ -3,7 +3,7 @@ import { StationInterior } from "@modules/station/domain/interior";
 import { stationInteriorPlan } from "@modules/station/data/interior";
 import { starshipInteriorPlan } from "@modules/mothership/data/starship-interior";
 import { shipPointOf } from "./journey-world";
-import { landerAreas, interiorAreas, personOf, PEOPLE_CATEGORY, scopeOfNode, starshipAreas, withPeople } from "./areas";
+import { landerAreas, interiorAreas, irAlNodo, personOf, PEOPLE_CATEGORY, scopeOfNode, starshipAreas, withPeople } from "./areas";
 import { stationPointOf } from "./journey-world";
 
 describe("Áreas: the schematic of a vehicle (HAB-42)", () => {
@@ -79,4 +79,19 @@ describe("Mapa: el filtro «Personajes» (Berón ronda 5)", () => {
     expect(PEOPLE_CATEGORY).toBe("Personajes");
   });
   it("sin humanos, el mapa queda igual", () => expect(withPeople(map, [])).toBe(map));
+});
+
+describe("«Ir» a una persona del Mapa (Berón 2026-12-27: «no consigo teletransportarme donde otros humanos»)", () => {
+  const nodo = (id: string) => ({ id, label: id, desc: "", goal: id, fixture: "", centre: { x: 0, y: 0, z: 0 }, half: { x: 1, y: 1, z: 1 } });
+  const map = { vehicle: "santuario-1" as const, nodes: [nodo("persona:Sadhguru"), nodo("maestro:leon")], links: [] };
+  const ir = (id: string, conGente: boolean): string[] => {
+    const hecho: string[] = [];
+    irAlNodo(map.nodes.find((n) => n.id === id)!, map, { go: (n) => hecho.push(`sitio ${n.id}`), ...(conGente ? { goPerson: (p: string) => hecho.push(`persona ${p}`) } : {}) });
+    return hecho;
+  };
+  it("con `goPerson`, a la persona; sin él (la sabana y el polo), por el «Ir» de la escena: nunca se queda sin hacer nada", () => {
+    expect(ir("persona:Sadhguru", true)).toEqual(["persona Sadhguru"]);
+    expect(ir("persona:Sadhguru", false)).toEqual(["sitio persona:Sadhguru"]);
+    expect(ir("maestro:leon", true)).toEqual(["sitio maestro:leon"]);
+  });
 });

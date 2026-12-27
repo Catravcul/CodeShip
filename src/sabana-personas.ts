@@ -9,6 +9,7 @@ import { CARRERA } from "@modules/aerial-sanctuary/domain/carrera";
 import { ASANAS } from "@modules/body/data/asanas";
 import { Caminos, type PuntoPlano } from "@modules/lengai/domain/caminos";
 import { plazaSabana, type AreaSabana, type EdificioSabana, type Hace } from "@modules/lengai/domain/jornada-sabana";
+import type { JuntoA } from "@modules/sabana/domain/junto-persona";
 import { EDIFICIOS_JORNADA } from "@modules/sabana/domain/pisos-edificios";
 
 /**
@@ -270,12 +271,17 @@ export class PersonasSabana {
   }
 
   /** Each one, where they are now and what they do (the Mapa's «Personajes»). */
-  lista(): { nombre: string; edificio: string; x: number; y: number; z: number; que: string; mira: { x: number; z: number } }[] {
+  lista(): (JuntoA & { nombre: string; edificio: string; que: string })[] {
     return this.gente.map((p) => {
       const s = p.pendiente ?? p.sitio;
       const n = s.area.nombre;
       const lugar = p.camino || p.pendiente ? `de camino ${n.startsWith("el ") ? `al ${n.slice(3)}` : `a ${n}`}` : `en ${n}`;
-      return { nombre: p.nombre, edificio: EDIFICIOS_JORNADA[p.en].id, x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, que: lugar, mira: s.mira };
+      const { x, y, z } = p.g.position;
+      const e = EDIFICIOS_JORNADA[p.en];
+      // On their way, right where they are; at their place, the floor they came to it by (beside their bed or chair).
+      const en = p.sitio.en;
+      const junto = p.camino ? { y, acceso: { x, z } } : { y: en.z + this.suelo[p.en], acceso: e.plano.aEscena(en.bx, en.by) };
+      return { nombre: p.nombre, edificio: e.id, x, z, ...junto, que: lugar, mira: p.camino ? s.mira : p.sitio.mira };
     });
   }
 }

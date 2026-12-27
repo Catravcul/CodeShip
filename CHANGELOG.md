@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **El Mapa lleva hasta los humanos de la Sabana y del polo** (Berón): su «Ir» no hacía nada; ahora aparece junto a la persona, en su mismo piso y en suelo libre, y si está en una sala con interior propio, dentro de esa sala ([areas.md](docs/design/areas.md)).
 - **Los mapas de guerra, al estilo Warcraft** (Berón): más de tres veces mayores, con montañas y bosques que cierran el paso y obligan a ir por varias vías, vegetación y animales; niebla de guerra (oscuro donde no tienes a nadie, también para la rival, que ahora explora) y puntos clave con un comandante del agua, a cuyo alrededor se construye ([macrocosmos.md](docs/design/macrocosmos.md) §7.1).
 - **Guerras: los seis edificios de la Sabana, hechos desde las láminas RTS de Berón** (cast-love-rts), y dos modelos nuevos, el Comandante del Agua colosal y su mini para los puntos clave del mapa; revisados vista a vista contra cada lámina ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)). Las unidades e investigaciones que propone cada paquete y en qué no casan con las reglas de hoy: [guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md).
 - **Los uniformes ya no cambian el cuerpo de nadie**: se ajustan a la figura medida de cada uno de los 34 personajes con modelo (tronco, piernas y brazos), y la cabeza, la máscara y las astas de los Wendigos y los jefes de la Sabana se quedan puestas ([catálogo](docs/design/catalogo-personajes.md)).

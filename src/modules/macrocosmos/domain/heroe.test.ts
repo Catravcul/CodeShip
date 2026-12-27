@@ -69,6 +69,29 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(p.sucesos.filter((s) => s.tipo === "formada")).toHaveLength(1);
     expect(p.puedeFormarse(b, e.id, "acogida")).toEqual({ ok: false, motivo: "hecha" });
   });
+  it("las formaciones se encolan: sigue con ellas al quedar libre, también tras descansar, y manejarlo las cancela", () => {
+    const p = guerra();
+    const b = p.bandos[0]!;
+    const h = p.heroeDe(b)!;
+    const principal = casa(p, "principal").id;
+    const taller = casa(p, "taller").id;
+    expect([p.formar(b, principal, "acogida").ok, p.formar(b, taller, "componentes").ok]).toEqual([true, true]);
+    expect(p.formar(b, taller, "componentes")).toEqual({ ok: false, motivo: "ocupado" });
+    expect(h.heroe!.cola.map((c) => c.actividad)).toEqual(["componentes"]);
+    for (let i = 0; i < 1200 && h.heroe!.formadas.length < 2; i++) p.avanza(0.1);
+    expect(h.heroe!.formadas).toEqual(["acogida", "componentes"]);
+    // Resting, it is asked for and waits.
+    const q = guerra();
+    const u = q.heroeDe(q.bandos[0]!)!;
+    u.descansa = 5;
+    expect(q.formar(q.bandos[0]!, casa(q, "principal").id, "acogida")).toEqual({ ok: true });
+    q.avanza(7);
+    expect(u.heroe!.dentro?.actividad ?? (u.orden.tipo === "formarse" && u.orden.actividad)).toBe("acogida");
+    q.formar(q.bandos[0]!, casa(q, "taller").id, "componentes");
+    q.mandar(q.bandos[0]!, [u.id], { x: u.x, z: u.z });
+    q.avanza(5);
+    expect([u.heroe!.cola, u.heroe!.dentro, u.orden.tipo]).toEqual([[], undefined, "quieto"]);
+  });
   it("mandado a otro sitio mientras se forma, sale y no gana nada; si el edificio cae, también sale", () => {
     const p = guerra();
     const b = p.bandos[0]!;

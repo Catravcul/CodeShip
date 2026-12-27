@@ -196,7 +196,7 @@ export class Rival {
     if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1).length >= RIVAL.iniciados) return false;
     let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
     // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
-    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto", "constructor"] as const).find((o) => this.tiene(o)) ?? oficio;
+    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto"] as const).find((o) => this.tiene(o)) ?? oficio;
     // A master whose advance in combat is not researched yet: meanwhile, one of the other kind.
     if (n === 2) {
       const r = this.p.puedeUnirse(this.b, 2, oficio);
@@ -219,15 +219,13 @@ export class Rival {
     return this.p.edificios.some((e) => e.bando === this.b.id && e.tipo === casa && e.obra >= 1);
   }
 
-  /** The next trade in its round; with builders enough, one who fights. */
+  /** The next trade in its round. */
   private siguienteOficio(): Profesion {
     if (!this.p.unidades.some((u) => u.bando === this.b.id && u.profesion === "explorador") && !this.b.colas.some((c) => c.profesion === "explorador")) return "explorador";
-    const o = RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
-    const obreros = this.p.unidades.filter((u) => u.bando === this.b.id && u.profesion === "constructor").length;
-    return obreros >= RIVAL.obreros && o === "constructor" ? "guerrero" : o;
+    return RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
   }
 
-  /** Its fighters on the field (builders and scouts stay at their work, and those who hold a key place, there). */
+  /** Its fighters on the field (scouts stay at their work, and those who hold a key place, there). */
   private libres(): UnidadGuerra[] {
     return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && (!u.heroe || u.nivel >= RIVAL.heroe.sale) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }

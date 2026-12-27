@@ -17,8 +17,11 @@ export interface SantuarioGuerra {
    */
   readonly habitats: readonly HabitatGuerra[];
   readonly guardian: { readonly nombre: string; readonly modelo: string };
-  /** None: still to be designed with Berón; then nobody plays level 5 in that war. */
-  readonly jefe?: { readonly nombre: string; readonly modelo: string };
+  /**
+   * Its final bosses, a man and a woman (modules/jefes/data/jefes.ts), in their freed form. None: still to be designed
+   * with Berón; then nobody plays level 5 in that war.
+   */
+  readonly jefes?: readonly { readonly nombre: string; readonly modelo: string }[];
 }
 
 /** A habitat of a sanctuary's scene, as a war map recreates it. */
@@ -95,8 +98,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
-    // Its freed form, the one that goes to a war (modules/jefes/data/jefes.ts; Berón's plate «Sabana hombre libre»).
-    jefe: { nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana" },
+    // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
+    jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella" }],
   },
   {
     escenario: "polo-dragon",
@@ -141,10 +144,10 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
-    jefe: { nombre: "El Wendigo", modelo: "wendigo" },
+    jefes: [{ nombre: "El Wendigo", modelo: "wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella" }],
   },
 ];
 
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
 /** Level 5 plays only when every sanctuary in the war has its final boss. */
-export const conJefes = (escenarios: readonly string[]): boolean => escenarios.every((e) => !!santuarioGuerra(e)?.jefe);
+export const conJefes = (escenarios: readonly string[]): boolean => escenarios.every((e) => !!santuarioGuerra(e)?.jefes?.length);

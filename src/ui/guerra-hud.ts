@@ -33,7 +33,7 @@ export const desbloquea = (m: (typeof MARCAS)[number]): string =>
 export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?: string): string {
   if (m === "conocimiento") return `Se desbloquea con ${saber} de conocimiento (llevas ${Math.floor(b.recursos.conocimiento)})`;
   if ((RECURSOS as readonly string[]).includes(m)) return `Falta ${RECURSO[m as Recurso].nombre.toLowerCase()}`;
-  const sinJefe = p.bandos.map((x) => santuarioGuerra(x.santuario)!).find((s) => !s.jefe);
+  const sinJefe = p.bandos.map((x) => santuarioGuerra(x.santuario)!).find((s) => !s.jefes?.length);
   return (
     {
       existe: "Ya lo tienes",
@@ -65,7 +65,8 @@ export interface MandoGuerra {
   elegidas(): readonly UnidadGuerra[];
   /** Starts choosing a plot for this building (or stops, with none). */
   construir(tipo: string | undefined): void;
-  reclutar(n: Nivel, p: Profesion): void;
+  /** `jefe`: at level 5, which of its sanctuary's final bosses. */
+  reclutar(n: Nivel, p: Profesion, jefe?: number): void;
   mejorar(): void;
   /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
   investigar(id: string): void;
@@ -265,22 +266,24 @@ export class GuerraHud {
     }
     // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
-    const carta = (n: Nivel, o: Profesion, nombre: string) => {
+    const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
-      const r = p.puedeUnirse(b, n, o);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${no(r, saberNivel(n, p.comoBando(b).tropas[n]), v.investigacion)}</button>`;
+      const r = p.puedeUnirse(b, n, o, jefe);
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${no(r, saberNivel(n, p.comoBando(b).tropas[n]), v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
-      ...NIVELES.filter((v) => v.nivel > 1 && v.edificio === e.tipo && (v.nivel < 5 || s.jefe)).map((v) => {
-        if (v.nivel > 2) return carta(v.nivel, "guerrero", (v.nivel === 3 ? s.insignia.nombre : v.nivel === 4 ? s.guardian.nombre : s.jefe!.nombre));
+      ...NIVELES.filter((v) => v.nivel > 1 && v.edificio === e.tipo && (v.nivel < 5 || s.jefes?.length)).map((v) => {
+        // Its two final bosses, a card each: one chooses whom to call.
+        if (v.nivel === 5) return s.jefes!.map((j, i) => carta(5, "guerrero", j.nombre, i)).join("");
+        if (v.nivel > 2) return carta(v.nivel, "guerrero", v.nivel === 3 ? s.insignia.nombre : s.guardian.nombre);
         const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
         return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, `Maestro ${PROFESIONES.find((x) => x.id === o)!.nombre.toLowerCase()}`)}`;
       }),
     ];
     if (gente.length) html += `<h3 class="gu-titulo">Unidades</h3>${gente.join("")}`;
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
-    const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefe);
+    const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
       const hechas = todas.filter((i) => b.investigadas.includes(i.id));
       const enMarcha = new Set(p.edificios.flatMap((x) => (x.bando === b.id && x.investiga ? [x.investiga.id] : [])));
@@ -327,7 +330,10 @@ export class GuerraHud {
   private htmlTropa(us: readonly UnidadGuerra[]): string {
     const por = NIVELES.map((n) => [n, us.filter((u) => u.nivel === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
-    const quien = uno ? `${esc(PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${Math.round(this.m.partida.lleno(uno))} de energía` : `${us.length} elegidos`;
+    const sg = santuarioGuerra(this.m.mio.santuario)!;
+    // Those of more power, by their name.
+    const nombre = !uno ? "" : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? sg.guardian.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
+    const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${Math.round(this.m.partida.lleno(uno))} de energía` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> Toca adónde van, o a un rival</p>
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
   }
@@ -354,7 +360,7 @@ export class GuerraHud {
     const { m } = this;
     const d = b.dataset;
     if (d.obra) m.construir(d.obra);
-    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.de as Profesion);
+    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.de as Profesion, d.jefe === undefined ? undefined : Number(d.jefe));
     else if (d.mejora !== undefined) m.mejorar();
     else if (d.investiga) m.investigar(d.investiga);
     else if (d.amplia) m.ampliar(Number(d.amplia));

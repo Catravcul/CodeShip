@@ -61,7 +61,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía | — | sin lista de especies |
 
 - [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
-- [ ] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Su nombre ya está: todos los jefes finales se llaman Wendigo (Berón, 2026-12-27). Hecho: el Wendigo de la Sabana (`wendigo-sabana`, su forma liberada); falta ella (la guerra lleva hoy un solo modelo de jefe por santuario).
+- [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).

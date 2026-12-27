@@ -286,7 +286,7 @@ crece un 12 % por paso y su emblema lleva una estrella por paso; su arquitectura
   dice, con lo que cuesta lo que falta. *Lectura nuestra: se repara sin pedirlo, como se construye; el precio del
   edificio entero es el de su primer paso, esté ampliado o no.*
 - **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
-  su borde) lo aceleran la mitad más cada uno, hasta 4 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
+  su borde) lo aceleran la mitad más cada uno, hasta 6 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
   el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera el héroe según su
   nivel y la experiencia que gana, en §7.3.
 
@@ -435,13 +435,17 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
+- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda.heroe`: 1, 1,5, 2, 2,5, 3 y 4; a solas, de ×1,5 a
+  ×3 de rápido). Gana experiencia por la parte del trabajo que es suya (`HEROE.obra`; unos 5 por un Taller en el nivel
+  1). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
+  necesite a menos de 60 m.
 - **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
   animales. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y por
   encima de todos en el 6 (`HEROE_TALLA`).
-- **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
+- **El del rival** también se forma, echa una mano en las obras de su casa (antes de las cacerías o cansado) y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
   Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
   agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.

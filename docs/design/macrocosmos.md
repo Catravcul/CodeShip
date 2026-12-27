@@ -410,13 +410,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
-  sin ella. Dos piden el edificio principal de grado 2 o 3.
+  sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
 - **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
   animales. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
-  aro dorado, su retrato encima y más grande con cada nivel.
+  aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y por
+  encima de todos en el 6 (`HEROE_TALLA`).
 - **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
   Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de

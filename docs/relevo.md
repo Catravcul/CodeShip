@@ -63,7 +63,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 ## Relevo 2026-12-27 02:45 — Los dos Wendigos del Polo: regla de liberación y bestia de ella
 
 - **Rama / worktree:** `claude/project-thread-ahjsqd` (se reinicia desde `integracion` tras cada PR; fusionados 420,
-  422, 424, 427 a 436, 439, 440, 442 y 443, y el de esta vuelta).
+  422, 424, 427 a 436, 439, 440 y 442 a 444, y el de esta vuelta).
 - **Pedido de Berón:** bucles sin límite contra sus láminas; dos jefes finales por santuario. El 2026-12-27: la regla de
   liberación, la forma liberada de ella «parecida al hombre», tamaños similares en las dos formas, y el cuerpo de él más
   fino (el del jefe de la Sabana).
@@ -72,8 +72,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `CUERPO_ELLA`), 1,92 m y 3,50 m. Detalle en [jefes-finales.md](design/jefes-finales.md) y
   [catalogo-personajes.md](design/catalogo-personajes.md).
 - **Pendiente** (lo más visible primero):
-  1. Ella liberada, cuarta vuelta de la bestia: plumas entre las tiras de la falda y de los antebrazos, colmillos
-     más largos; no tiene postura al andar (siempre `quieta`).
+  1. Ella liberada, quinta vuelta de la bestia: plumas entre las tiras de la falda y de los antebrazos; no tiene
+     postura al andar (siempre `quieta`).
   2. Él liberado: placas menos y más lisas que las de su lámina; runas azules; el modelo ligero de las guerras.
   3. Ella humana: proporciones (el esqueleto manda); piernas a la vista entre las tiras por detrás.
   4. Él humano: placas de la cadera más grandes; la falda cuelga solo de la cadera.
@@ -94,4 +94,6 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   ([guardas.md](guardas.md)). La cola de la bestia de él no puede colgar a plomo tras las patas: sus números salen de la cuenta de la
   zancada. Si cambian astas o postura de una bestia, poner en su `altoEsculpido` el `ALTO` que dice el script al armarla.
   La postura de cada bestia está dos veces, en su script y en `CUERPO_EL` / `CUERPO_ELLA`: cambiarlas juntas.
+  Lo que cuelga del cinto de una bestia no puede bajar a plomo por los costados: el muslo sale de x 0,26 y se abre
+  hacia fuera (las tiras, por encima de la cadera: `caida`; las esquirlas, por detrás).
   Lo que cuelga solo de la espinilla no debe acercarse al gozne de la rodilla más que el grueso del muslo.

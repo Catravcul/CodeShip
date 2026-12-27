@@ -20,7 +20,7 @@ import numpy as np
 
 import esculpir as E
 import wendigo_liberado as W
-from lamina_wendigo import garra, llevar, talla
+from lamina_wendigo import garra, llevar, talla, tira
 
 SX = W.SX
 tau = W.tau
@@ -92,6 +92,9 @@ def cabeza(r):
     P = [q if k == 1 else (np.asarray(q[0], float) * (ESTRECHA, 1, 1), *q[1:]) for k, q in enumerate(P)]
     hoja = E.une(.01, W.punta((0, -.10, .10), (0, -.04, .47), .058, .020, .03, (0, -1, .25), .3), E.espejo(W.punta((.05, -.09, .10), (.10, -.02, .30), .05, .016, .02, (.3, -1, .2), .3)))
     P.append(talla(E.rugosa(hoja, .004, 28, 61), .0075, 900, W.CRANEO, (0, 0, 1), 26, 61, .45, .05))
+    # her fangs: two long ones down from the muzzle's end and a shorter pair behind them (her sheet)
+    colmillos = E.espejo(E.une(.004, E.barrido([(.026, -.552, -.165), (.029, -.570, -.25), (.024, -.555, -.345)], [.017, .013, .003]), E.barrido([(.040, -.50, -.150), (.043, -.512, -.21), (.039, -.50, -.27)], [.014, .010, .003])))
+    P.append(talla(colmillos, .0055, 500, W.CRANEO, (0, 0, 1), 26, 64, .4, .03))
     abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
     nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
     P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
@@ -104,6 +107,17 @@ def cabeza(r):
             P.append(E.cadena([a, b], .030, .0042, W.HUESO))
             P.append(llevar(g, b, None, .15 + .03 * k))
     return P, []
+
+
+def caida(a, l, r=None):
+    """The line of one strip of her skirt, from the belt at the angle a (0 her front, a quarter turn her left side): out
+    over her hip, clear of her thigh (whose bone runs down from x .26 and opens outwards), and then down `l`, leaning to
+    its side as it falls (her sheet's skirt opens to her sides)."""
+    s, c = math.sin(a), math.cos(a)
+    p, sobre, q = np.array((.27 * s, -.17 * c + .01, .03)), np.array((.43 * s, -.25 * c, .06)), np.array((.52 * s, -.28 * c, -.14))
+    cae = np.array((.34 * s, .06, -1))
+    ruido = (lambda k: r.normal(0, k, 3)) if r is not None else (lambda k: 0)
+    return [p, sobre, q, q + cae * l * .4 + ruido(.02), q + cae * l * .75 + ruido(.03), q + cae * l + ruido(.04)]
 
 
 def pelvis(r):
@@ -132,8 +146,9 @@ def pelvis(r):
         b = o + np.array((.05 * math.sin(a), -.14 * math.cos(a), -1)) * l
         P.append(E.cadena([o, b], .034, .0046, W.HUESO))
         P.append(llevar(h, b, None, .30 + .06 * (k % 3)))
-    lados = [(.27 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.r_[np.linspace(1.25, tau / 2, 9), np.linspace(-tau / 2, -1.25, 9)]]
-    P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
+    for lado in SX:
+        for a in lado * np.linspace(1.25, tau / 2, 23):
+            P.append(tira(caida(a + r.normal(0, .03), r.uniform(1.0, 1.6), r), .12 * r.uniform(.6, 1.3), (math.sin(a), -math.cos(a) - .2, 0), W.TELA, r, 12, 3, .6))
     P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
     return P, []
 

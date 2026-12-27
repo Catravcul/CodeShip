@@ -1,3 +1,4 @@
+import { PLANO_RESIDENCIAS } from "../data/residencias-plano";
 import { SITIO_CONVIVENCIA } from "../data/salas-sitio-convivencia";
 import { SITIO_RESIDENCIAS } from "../data/salas-sitio-residencias";
 import { SITIO_SAB006 } from "../data/salas-sitio-sab006";
@@ -15,8 +16,8 @@ import { SALAS_INTERIORES } from "./salas-interiores";
 export interface SalaEnSitio {
   /** The room (salas-interiores.ts). */
   readonly id: string;
-  /** Its model, under public/modelos/, without «.glb.gz». */
-  readonly glb: string;
+  /** Its furniture's model, under public/modelos/, without «.glb.gz»; none, the building's own model has it there. */
+  readonly glb?: string;
   /** The deck or dome it is on. */
   readonly piso: string;
   /** Its middle and its floor in the building's plan, and its turn (radians, from the east to the north). */
@@ -44,7 +45,8 @@ export const SALAS_EN_SITIO: Readonly<Record<string, readonly SalaEnSitio[]>> = 
     // (the hanging pods' halls are drawn wider apart: here, the pod's own inside; its plan has their furniture already)
     return [{ id: s.id, glb: o.ancha ? `${s.glb}-sitio` : s.glb, piso: s.id.slice(7), x: o.bx, y: o.by, z: o.z, giro: 0, r: s.forma.r / (o.ancha ?? 1), ocupado: "" }];
   }),
-  "SAB-004": conCeldas(SITIO_RESIDENCIAS),
+  // Its greenhouse is one of the building's own, planted already.
+  "SAB-004": [...conCeldas(SITIO_RESIDENCIAS), ...PLANO_RESIDENCIAS.pisos.filter((p) => p.id === "inv-A01").map((p) => ({ id: "residencias:huerto", piso: p.id, x: p.bx, y: p.by, z: p.z, giro: 0, r: p.r, ocupado: "" }))],
   "SAB-005": SITIO_CONVIVENCIA,
   "SAB-006": SITIO_SAB006,
 };

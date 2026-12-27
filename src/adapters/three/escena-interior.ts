@@ -131,7 +131,7 @@ export class EscenaInterior {
       const campo = m.getObjectByName("sabana");
       campo?.removeFromParent();
       if (campo) dispose(campo, materialesDe(m));
-      m.add(urna(m, this.cristal, en.fuera + 1));
+      m.add(urna(m, this.cristal, en.fuera + 1, en.huecos));
       abrirHuecos(m, en.huecos, en.fuera + 1);
       soloDesdeDentro(m);
       ({ brillos: p.brillos, mallas: p.mallas } = brillosDe(m));

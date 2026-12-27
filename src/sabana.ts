@@ -571,6 +571,15 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     unidos = v.interioresUnidos;
     unirInteriores(unidos);
     for (const e of edificios) e.aro.visible = e.baliza.g.visible = !unidos && !!INTERIORES[e.sitio.id];
+    // The rooms' furniture is there from now on: out of whatever has come to be where she stood.
+    busca: for (let r = 0; r < 6; r += 0.4)
+      for (let k = 0; k < 16; k++) {
+        const [x, z] = [paseo.x + Math.cos((k * Math.PI) / 8) * r, paseo.z + Math.sin((k * Math.PI) / 8) * r];
+        const h = pisa(x, z);
+        if (h === undefined || Math.abs(h - paseo.y) > 1) continue;
+        if (r) paseo.poner(x, z, paseo.yaw);
+        break busca;
+      }
   });
   /** The humans on their jornada, seen in the room she is in (or nearest), if it is cut from the building's model. */
   function ponerGente(): void {

@@ -1,5 +1,5 @@
 import { VISION } from "../data/mapa";
-import { LIBRE, COMANDANTE_AGUA, type Punto, type Terreno } from "./terreno";
+import { seVeSobre, type Punto, type Terreno } from "./terreno";
 
 /**
  * THE FOG OF WAR (docs/design/macrocosmos.md §7.1): each side sees only round its own people and buildings, and not
@@ -84,7 +84,7 @@ export class Niebla {
   private tapado(o: Ojo, dx: number, dz: number, d: number): boolean {
     for (let s = 4; s < d - VISION.celdaM * 1.2; s += 4) {
       const t = this.t.tipo(o.x + (dx * s) / d, o.z + (dz * s) / d);
-      if (t !== LIBRE && t !== COMANDANTE_AGUA) return true;
+      if (!seVeSobre(t)) return true;
     }
     return false;
   }

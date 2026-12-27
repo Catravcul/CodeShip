@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Hueco } from "@modules/lengai/domain/interior-edificio";
 
 /**
  * TINTED GLASS, for the insides that are a scene apart (Berón 2026-12-27: «se ven rotos, quizás para arreglarlo todos deberían
@@ -53,8 +54,11 @@ function envolvente(ps: readonly THREE.Vector2[]): THREE.Vector2[] {
   return [...medio(o), ...medio([...o].reverse())];
 }
 
-/** A shell of tinted glass close round a room's model (in its own frame; but what of it reaches past `radio`): walls all round it, a roof and a floor. */
-export function urna(sala: THREE.Object3D, mat: THREE.Material, radio: number): THREE.Mesh {
+/**
+ * A shell of tinted glass close round a room's model (in its own frame; but what of it reaches past `radio`): walls
+ * all round it, a roof and a floor. At a doorway no farther out than it is cut (huecos-sala.ts): the corridor begins there.
+ */
+export function urna(sala: THREE.Object3D, mat: THREE.Material, radio: number, huecos: readonly Hueco[]): THREE.Mesh {
   sala.updateMatrixWorld(true);
   const inversa = sala.matrixWorld.clone().invert();
   const ps: THREE.Vector2[] = [];
@@ -75,7 +79,15 @@ export function urna(sala: THREE.Object3D, mat: THREE.Material, radio: number): 
         if (d > q.d) Object.assign(q, { d, x: v.x, z: v.z });
       });
     }
-    for (const q of lejos) if (q.d > -Infinity) ps.push(new THREE.Vector2(q.x, q.z));
+    for (const q of lejos) {
+      if (q.d === -Infinity) continue;
+      const p = new THREE.Vector2(q.x, q.z);
+      for (const h of huecos) {
+        const sobra = (p.x - h.desde.x) * h.dir.x + (-p.y - h.desde.y) * h.dir.y - h.fuera - 0.3;
+        if (sobra > 0) p.set(p.x - h.dir.x * sobra, p.y + h.dir.y * sobra);
+      }
+      ps.push(p);
+    }
   });
   const c = envolvente(ps).map((p) => p.clone().setLength(p.length() + 0.08));
   const [y0, y1] = [bajo - 0.05, alto + 0.05];

@@ -186,7 +186,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > grande que cualquier edificio… montañas y árboles que obliguen a mover las unidades por diversas vías en lugar de ir
 > recto».
 
-- **Tamaño**: con dos bandos, 664 m de lado a lado (antes 374), más de tres veces el terreno; las bases, a 420 m (antes 190). Con cuatro o más
+- **Tamaño**: con dos bandos, 720 m de lado a lado (antes 374), casi cuatro veces el terreno; las bases, a 420 m (antes 190). Con cuatro o más
   bandos, 380 m entre vecinas.
 - **Barreras**: cada base está rodeada de montaña y su frente está cerrado; tiene dos salidas. Montes y bosques no se
   pisan ni dejan ver a través. Los caminos unen bases y puntos clave; cerrado cualquiera de ellos, queda otra vía. El
@@ -204,8 +204,31 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
 - **Edificios de frente a la cámara**, los de todos los bandos: la cámara no gira y así se ve la fachada de las láminas.
 - **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
-  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales pasean, huyen de
-  la gente y no toman parte; se dibujan al doble de su largo real (reglas §6.3).
+  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan al doble de su largo real (reglas §6.3).
+- **Hábitats** (Berón 2026-12-27: «muchos animales estaban acumulados en un pasillo, se supone que se deben mover
+  libremente por el mapa sin que les importe los humanos, pero sería ideal que tuvieran sus hábitats recreados… como si
+  fuesen la sabana original o polo original y sería regla para creación de futuros mapas»; regla §6.5 de
+  [reglas.md](reglas.md)). En la tierra de cada bando hay cinco hábitats, en el mismo sitio girado para todos
+  (`HABITATS` de `data/mapa.ts`; `Terreno.habitats`): un claro de unos 40 m de radio fuera de los caminos, con su senda
+  desde el más cercano; el primero tiene agua en el centro y el cuarto, una roca (no se pisan; por encima del agua se
+  ve). Para que quepan, el campo creció 28 m por detrás de las bases (`detrasM` 150); las bases y los caminos siguen
+  donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
+  tomado de su escena):
+
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) |
+  | --- | --- | --- |
+  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho |
+  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos |
+  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros |
+  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos |
+  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas |
+
+  Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente).
+  Algunos van cada varios minutos a otro hábitat y vuelven (ñus, cebras y jirafas a beber a la charca; el oso, de su
+  respiradero a la playa), por bosques y caminos (`Terreno.campoFauna`): rodean montes, agua, bases y solares. Los
+  tamaños de los grupos, los radios y los tiempos son nuestros; cada hábitat se pinta como en su escena (`PAISAJES` de
+  `guerra-campo.ts`: barro y carrizos, acacias sueltas, bloques de granito, termiteros; hielo, saxífraga, piedras,
+  nieve, grava).
 
 ## 8. Lo que queda
 

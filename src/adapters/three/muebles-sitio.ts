@@ -40,6 +40,7 @@ export class MueblesSitio {
     const lejos = (s: SalaEnSitio): number => Math.hypot(Math.max(0, Math.hypot(p.x - s.x, -p.z - s.y) - s.r), (p.y - s.z) * 1.5);
     let cargando = [...this.modelos.values()].filter((m) => m.estado === "cargando").length;
     for (const { s, d } of this.salas.map((s) => ({ s, d: lejos(s) })).sort((a, b) => a.d - b.d)) {
+      if (!s.glb) continue;
       const m = this.modelos.get(s.glb);
       if (d < TRAE && (!m || (m.estado === "fallo" && this.t - m.visto > REINTENTO)) && cargando < A_LA_VEZ) {
         cargando++;

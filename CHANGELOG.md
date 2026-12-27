@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: el Comandante del Agua es el de su diseño** (Berón): el mismo árbol del mundo abierto, con su tronco de vetas turquesa, sus raíces, ramas, flores y frutos-río, aligerado parte por parte ([guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md)).
 - **Guerras: un punto negro se traga el edificio entero** (Berón): se abre sobre el tejado y el edificio se estira hacia él en hilos que giran, del tejado a la base, hasta desaparecer ([macrocosmos §7.5](docs/design/macrocosmos.md)).
 - **Guerras: las formaciones del héroe se encolan, y él crece de verdad** (Berón): sigue con ellas cuando está libre y se cancelan al manejarlo; en el nivel 5 es tan alto como un Wendigo y en el 6 sobresale entre todos ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **El Comandante del Agua colosal y su gran lago, en la Sabana** (Berón): 150 m modelados en Blender desde sus láminas, en un lago de 430 m en el que se bucea. Bajo su núcleo, entre las ramas, se forma en una protección transparente la insignia que va a nacer, y en otras cinco, las siguientes, cada una en su etapa prenatal; al nacer sale del agua ([comandante-colosal.md](docs/design/comandante-colosal.md)).

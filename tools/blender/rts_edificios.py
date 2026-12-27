@@ -571,95 +571,127 @@ def sab006():
     return M
 
 
-def bio001():
-    """BIO-001-A, the colossal Commander of Water (150 m, its provisional height). Its RTS plate keeps nearly every leaf, root and
-    flower of the full one; here few and large: the braided trunk with its black marks, the skirt of roots over its lake, a domed
-    crown of black leaves edged in gold with boughs under it, river-fruits that fall to the lake, and its flowers of light."""
+def bio001(madera=11500):
+    """BIO-001-A, the colossal Commander of Water: THE SAME TREE as the open world's (comandante_forma.py: its trunk, roots, boughs and
+    where each leaf, flower and river-fruit goes), each part made light on its own way, never the whole simplified: the wood's skin
+    with few triangles and its bark's colours in its corners, fewer leaves but larger, with their lobes and golden edge; the
+    flowers and fruits, light ones in the same places. What is under the water stays out: here its lake is drawn from above."""
+    import comandante_forma as F
+    import comandante_piezas as Q
+    import fast_simplification
+    from comandante_colosal import colocar
+
     M = Malla(7)
-    T, T2, NEGRO, FILO = 0xD9B584, 0xA88254, 0x050508, 0xD9A032
+    eje = lambda a: np.column_stack([np.asarray(a)[:, 0], np.asarray(a)[:, 2], -np.asarray(a)[:, 1]])
+    A = F.monta()
+    X, T, campo, lo, P, ids, V2, NU = F.piel(A)
+    # Under the water nothing is seen: out before the budget is shared.
+    T = T[(X[T][:, :, 2] > -1.0).any(1)]
+    for agg in (5, 7, 9):  # (one pass stops short of the target)
+        if len(T) > madera * 1.05:
+            X, T = fast_simplification.simplify(np.asarray(X, np.float32), np.asarray(T, np.int32), target_count=madera, agg=agg)
+    X, T = np.asarray(X, float), np.asarray(T, np.int64)
+    _, UV, C, negro = F.vestir(X, T, campo, lo, 0.45, P, ids, V2, NU)
+    tex = Q.corteza(256)[0]
+    tex = tex.reshape(32, 8, 32, 8, 3).mean((1, 3))  # the bark's picture as seen from afar
+    uv = np.asarray(UV).reshape(-1, 2) % 1
+    t = tex[np.minimum(31, (uv[:, 1] * 32).astype(int)), np.minimum(31, (uv[:, 0] * 32).astype(int))]
+    suma, cuantos = np.zeros((len(X), 3)), np.zeros((len(X), 1))
+    np.add.at(suma, T.ravel(), t)
+    np.add.at(cuantos, T.ravel(), 1)
+    c = suma / np.maximum(1, cuantos) * C * 1.25
+    M.pon(eje(X), T[~negro], np.clip(c, 0, 1), 0.35)
+    M.pon(eje(X), T[negro], 0x08080C, 0.2)
+    # The twigs apart from the skin (those that show), and the turquoise channels, wider than life: they are its mark from afar.
+    for w, k in A.tubos:
+        r = w[:, 3].max()
+        if 0.4 <= r < 0.8 and w[:, 2].max() > 0:
+            w = w[np.linspace(0, len(w) - 1, 4).astype(int)]
+            M.tubo(list(eje(w[:, :3])), [max(0.35, float(q)) for q in w[:, 3]], 0xA88254, 3, 3, 0.4)
+    for w in A.canales:
+        w = np.asarray(w)
+        w = w[w[:, 2] > 0]
+        if len(w) > 3:
+            w = w[np.linspace(0, len(w) - 1, max(3, min(12, len(w) // 5))).astype(int)]
+            M.tubo(list(eje(w[:, :3])), [0.5], 0x35DADA, 3, len(w) - 1, 0.0)
 
-    def hojaza(p, d, largo, ancho, cae=0.34, sube=0.16):
-        """A great lobed black leaf with its golden edge: one skin, seen from both sides."""
-        d = uni(d)
-        l = uni(np.cross(d, V(0, 1, 0)))
-        filas, col = [], []
-        for t, w in ((0.0, 0.07), (0.28, 0.8), (0.62, 1.0), (1.0, 0.05)):
-            o = p + d * largo * (t - 0.08 * t * t) + V(0, largo * (sube * math.sin(t * math.pi * 0.8) - cae * t * t), 0)
-            filas.append([o + l * ss * w * ancho / 2 - V(0, abs(ss) * w * ancho * 0.1, 0) for ss in (-1, -0.92, 0, 0.92, 1)])
-            k = mezcla(NEGRO, 0x111118, t)
-            col.append([lin(FILO), k, k, k, lin(FILO)])
-        M.malla(filas, np.array(col), 0.5, False)
+    def lleva(o, puntos, escala=1.0):
+        """Points of a piece's own space, where the open world's tree has that piece."""
+        R, p = colocar(o)
+        return eje(np.asarray(puntos, float) @ (R.T * escala) + p)
 
-    def flor(p, r, normal=V(0, 1, 0)):
-        nn = uni(normal)
-        a = uni(np.cross(nn, V(0.2, 0.1, 1)))
-        b = np.cross(a, nn)
-        for m, k, h in ((7, 1.0, 0.3), (5, 0.6, 0.75)):
+    # The leaves: its own leaf (plate 07) with five lobes on each side, two thirds of them, larger.
+    ORLA, HOJA, NERVIO = lin(0x3A2F22), lin(0x15131A), lin(0x24212B)
+    hojas = [o for o in A.org if o[0].startswith("hoja")]
+    ts = (0.12, 0.3, 0.42, 0.62, 0.74, 0.92)
+    for n, o in enumerate(hojas):
+        if n % 3 == 2:
+            continue
+        cae = (0.30, 0.20, 0.42)[int(o[0][-1])]
+        z = lambda t: 0.16 * math.sin(min(1, t * 1.25) * math.pi * 0.72) - cae * t**2.3
+        ancho = lambda t: 0.29 * math.sin(math.pi * ((t - 0.055) / 0.945) ** 0.72) ** 0.72
+        eje_ = [(0, 0, 0)] + [(t * (1 - 0.13 * t * t), 0, z(t)) for t in (0.4, 0.72)] + [(0.92, 0, z(1) - 0.03)]
+        v, col, f = list(eje_), [HOJA, NERVIO, NERVIO, ORLA], []
+        for s in (-1, 1):
+            b = len(v)
+            for i, t in enumerate(ts):
+                w = ancho(t) * (1.0 if i % 2 else 0.76) if i else ancho(t) * 0.9
+                v.append((t * (1 - 0.13 * t * t) + (0.05 if i % 2 else 0), s * w, z(t) - 0.42 * w * t + 0.05 * w))
+                col.append(ORLA if i % 2 else HOJA)
+            f += [(0, b, b + 1), (0, b + 1, 1), (1, b + 1, b + 2), (1, b + 2, b + 3), (1, b + 3, 2), (2, b + 3, b + 4), (2, b + 4, b + 5), (2, b + 5, 3)]
+        M.pon(lleva(o, v, 1.2), f, np.array(col), 0.35)
+        # Its golden veins, thin: the middle one and a pair to its lobes, just over the leaf.
+        x = lambda t: t * (1 - 0.13 * t * t)
+        g = [(0, -0.012, 0.012), (0, 0.012, 0.012), (x(0.72), 0, z(0.72) + 0.012)]
+        for s in (-1, 1):
+            w = ancho(0.62) * 0.92
+            g += [(x(0.36), 0, z(0.36) + 0.014), (x(0.42), 0, z(0.42) + 0.014), (x(0.62) + 0.04, s * w, z(0.62) - 0.42 * w * 0.62 + 0.05 * w + 0.012)]
+        M.pon(lleva(o, g, 1.2), [(0, 1, 2), (3, 4, 5), (6, 7, 8)], 0xD09A3A, 0.2)
+
+    def flor(o, k):
+        v, f, col = [], [], []
+        for m, r, h, g0 in ((7, 1.0, 0.28, 0.0), (5, 0.6, 0.62, 0.4)):
             for i in range(m):
-                g = i / m * TAU + (0.4 if m == 5 else 0)
-                d = a * math.cos(g) + b * math.sin(g)
-                l = np.cross(nn, d)
-                e = p + d * r * k * 0.5 + nn * r * h * 0.35
-                M.pon([p, e + l * r * k * 0.32, p + d * r * k + nn * r * h, e - l * r * k * 0.32], [(0, 1, 2), (0, 2, 3)], np.array([lin(0xFFB03A), lin(0xFFE9BE), lin(0xFFF8E6), lin(0xFFE9BE)]), 0.1)
-        M.bola(p + nn * r * 0.22, r * 0.24, 0xFF9A14, 0xFFEE7A, 6, 3, 0.0)
+                g = g0 + i / m * TAU
+                d, l = V(math.cos(g), math.sin(g), 0), V(-math.sin(g), math.cos(g), 0)
+                b = len(v)
+                e = d * r * 0.5 + V(0, 0, h * 0.4)
+                v += [V(0, 0, 0), e + l * r * 0.3, d * r + V(0, 0, h), e - l * r * 0.3]
+                f += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+                col += [lin(0xFFB03A), lin(0xFFE9BE), lin(0xFFF8E6), lin(0xFFE9BE)]
+        q = lleva(o, v, k)
+        M.pon(q, f, np.array(col), 0.1)
+        M.bola(lleva(o, [(0, 0, 0.2)], k)[0], float(np.linalg.norm(q[2] - q[0])) * 0.2, 0xFF9A14, 0xFFEE7A, 5, 3, 0.0)
 
-    def fruto(p, r):
-        """A river-fruit: glass full of water under its golden calyx, and the thin river that falls from it to the lake."""
-        p = V(*p)
-        M.torno(p[0], p[2], [(r * a, p[1] + r * b, c) for a, b, c in ((0.06, -1.2, 0xE4FFFF), (0.66, -0.85, 0x4CF0EA), (1.0, -0.1, 0x19B7BC), (0.9, 0.5, 0x2E9C84), (0.5, 0.95, 0x8CA648), (0.14, 1.25, 0xC79A3C))], 0x19B7BC, 9, 0.12)
-        for i in range(5):
-            a = i / 5 * TAU
-            d = V(math.sin(a), 0, math.cos(a))
-            l = V(d[2], 0, -d[0]) * r * 0.3
-            M.malla([[p + d * r * x * 1.08 + V(0, r * y, 0) - l * w, p + d * r * x * 1.08 + V(0, r * y, 0) + l * w] for x, y, w in ((0.16, 1.25, 0.5), (0.66, 0.9, 1), (1.0, 0.25, 0.8), (0.9, -0.4, 0.08))], FILO, 0.3, False)
-        for a, w, c in ((0.0, 0.1, 0xC8F6F8), (math.pi / 2, 0.1, 0x8FE6EC)):
-            M.cinta([p - V(0, r * 1.15, 0), V(p[0], 0.8, p[2])], r * w, c, V(math.sin(a), 0, -math.cos(a)), 1, 0.0)
-        M.torno(p[0], p[2], [(r * 0.25, 1.0, 0xF4FFFF), (r * 1.3, 0.9, 0x8DF6F2)], 0x8DF6F2, 8, 0.0)
-
+    flores = sorted((o for o in A.org if o[0] == "flor"), key=lambda o: -o[4])
+    for i, o in enumerate(flores):
+        if i < 44:
+            flor(o, 1.35 if o[4] < 6 else 1.15)
+    for i, o in enumerate(o for o in A.org if o[0] == "capullo"):
+        if i % 3 == 0:
+            p = lleva(o, [(0, 0, 0), (0, 0, 1.0)], 1.5)
+            M.tubo([p[0], (p[0] + p[1]) / 2, p[1]], [0.5, 1.3, 0.1], 0xFFE2B0, 4, 2, 0.1)
+    for i, o in enumerate(o for o in A.org if o[0] == "mata"):
+        if i % 10 == 0:
+            M.mata(lleva(o, [(0, 0, 0)])[0], o[4] * 1.1, VERDES, 3)
+    # The river-fruits: glass over glowing water, golden ribs; and the thin river of each down to the lake.
+    for o in (o for o in A.org if o[0] == "fruto"):
+        n = 9
+        g = [k / n * TAU for k in range(n)]
+        perfil = ((0.05, -1.4, 0xF4FFFF), (0.5, -0.98, 0x8CFFF2), (0.96, -0.28, 0x2CDCCC), (0.95, 0.4, 0x5CC8A4), (0.5, 1.0, 0x8CA648), (0.12, 1.3, 0xA88254))
+        M.malla([lleva(o, [(r * math.cos(a), r * math.sin(a), h) for a in g]) for r, h, _ in perfil], np.array([lin(q) for *_, q in perfil]), 0.1)
+        for i in range(6):
+            a = i / 6 * TAU
+            d, l = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
+            M.malla([lleva(o, [d * r - l * w + V(0, 0, h), d * r + l * w + V(0, 0, h)]) for r, h, w in ((0.14, 1.42, 0.08), (0.7, 1.08, 0.24), (1.08, 0.4, 0.13), (1.04, -0.3, 0.05), (0.52, -0.98, 0.04))], 0xB08A54, 0.3, False)
+    for x, y, z, r in A.rios:
+        p = eje([(x, y, z)])[0]
+        for a, tono in ((0.0, 0xC8F6F8), (math.pi / 2, 0x8FE6EC)):
+            M.cinta([p, V(p[0], 0.8, p[2])], max(0.5, r * 0.5), tono, V(math.sin(a), 0, -math.cos(a)), 1, 0.0)
+        M.torno(p[0], p[2], [(1.2, 1.0, 0xF4FFFF), (4.2, 0.9, 0x8DF6F2)], 0x8DF6F2, 7, 0.0)
     # Its lake, with an uneven shore (never a plate): deep under the tree, light at its edge.
-    orilla = [70 + 2.6 * math.sin(3 * k / 28 * TAU) + 1.8 * math.sin(5 * k / 28 * TAU + 1) for k in range(28)]
+    orilla = [82 + 2.6 * math.sin(3 * k / 28 * TAU) + 1.8 * math.sin(5 * k / 28 * TAU + 1) for k in range(28)]
     M.malla([[(math.sin(k / 28 * TAU) * orilla[k] * q, 0.6, math.cos(k / 28 * TAU) * orilla[k] * q) for k in range(28)] for q in (0.0, 0.55, 0.9, 1.0)], np.array([lin(0x0A4A58), lin(0x0E6E7C), lin(0x1A9CA4), lin(0x74DCD0)]), 0.3)
-    # The trunk: a black heart, and three strands braided round it from the roots to the crown; its marks are the heart between them.
-    M.torno(0, 0, [(15, 0, NEGRO), (7.5, 26, NEGRO), (5.2, 50, NEGRO), (4.8, 84, NEGRO), (6, 100, 0x34303C)], NEGRO, 8)
-    cabos = []
-    for i in range(3):
-        g = i / 3 * TAU + 0.5
-        ps = [V(math.sin(g + q) * r, y, math.cos(g + q) * r) for q, r, y in ((0.0, 17, 6), (0.5, 10, 20), (1.3, 6.2, 38), (2.6, 5.0, 58), (3.9, 5.0, 78), (4.9, 7.5, 96), (5.3, 13, 112), (5.5, 22, 124))]
-        M.tubo(ps, [8.5, 6.6, 5.2, 4.5, 4.3, 4.3, 3.4, 2.0], T, 7, 16, 1.0, mezcla(T, 0xFFF0CC, 0.2), 0.09)
-        M.tubo([q * V(1.22, 1, 1.22) + V(0, 1, 0) for q in ps[:7]], [0.5], 0x52F0EE, 3, 12, 0.0)
-        cabos.append(g)
-    # The skirt of roots: long ones from the waist down to the lake's edge, short ones between them.
-    M.raices(0, 0, 34, 8, 60, 19, T, 3.0, 0.2, 5, c2=T2)
-    M.raices(0, 0, 17, 14, 47, 17, mezcla(T, T2, 0.25), 2.2, 0.5, 4, c2=T2)
-    M.raices(0, 0, 7, 20, 30, 13, mezcla(T, T2, 0.5), 1.6, 0.1, 3, c2=T2)
-    # The crown: a dome of leaves in tiers, tips falling, and one ring under it.
-    for m, r, y, l, w, sube, cae in ((22, 36, 109, 27, 15, -0.1, 0.5), (22, 31, 116, 29, 16, 0.12, 0.42), (18, 19, 125, 27, 15, 0.35, 0.4), (12, 9, 132, 22, 14, 0.7, 0.36), (6, 1, 137, 14, 11, 1.4, 0.2)):
-        g0 = M.az.random()
-        for i in range(m):
-            a = g0 + i / m * TAU + M.az.uniform(-0.08, 0.08)
-            hojaza(V(math.sin(a) * r, y + M.az.uniform(-1.5, 1.5), math.cos(a) * r), V(math.sin(a), sube, math.cos(a)), l * M.az.uniform(0.9, 1.1), w, cae)
-    for a in (0.6, 2.7, 4.8):
-        M.tubo([V(math.sin(a) * 9, 104, math.cos(a) * 9), V(math.sin(a) * 26, 118, math.cos(a) * 26), V(math.sin(a) * 40, 117, math.cos(a) * 40)], [3, 2.2, 1.2], T, 5, 4)
-    # The boughs under the crown: a fan of leaves at the end of each, and its river-fruit or its flower.
-    for a, y, l, que in ((1.25, 86, 50, "fruto"), (-1.2, 74, 52, "fruto"), (2.75, 80, 46, "fruto"), (-2.6, 90, 44, "fruto"), (0.15, 66, 40, "flor"), (2.0, 56, 44, "flor"), (-2.0, 52, 40, "fruto"), (3.6, 62, 38, "flor")):
-        d = V(math.sin(a), 0, math.cos(a))
-        o = d * 3 + V(0, y, 0)
-        f = d * l + V(0, y + 13, 0)
-        M.tubo([o, d * l * 0.4 + V(0, y + 9, 0), f], [4.2, 3.0, 1.6], T, 6, 5, 1.0, mezcla(T, 0xFFF0CC, 0.2))
-        for i in range(9):
-            b = a + (i - 4) * 0.5
-            hojaza(f - d * (3 + 1.6 * abs(i - 4)) + V(0, 1.2 + (i % 2) * 2.2, 0), V(math.sin(b), 0.1 + (i % 2) * 0.2, math.cos(b)), 21 - abs(i - 4) * 1.4, 12, 0.42)
-        if que == "fruto":
-            q = f + d * 9
-            M.tubo([f - d * 2, f + d * 6 + V(0, 2.2, 0), q - V(0, 4.5, 0)], [1.7, 1.4, 0.9], mezcla(T, 0x9A9A3C, 0.4), 4, 4)
-            fruto(q - V(0, 10.5, 0), 6.2)
-            flor(f - d * 12 + V(0, 5, 0), 6.5, V(d[0] * 0.4, 1, d[2] * 0.4))
-        else:
-            flor(f - d * 4 + V(0, 5.5, 0), 9.5, V(d[0] * 0.5, 1, d[2] * 0.5))
-    flor(V(0, 141, 3), 15, V(0, 1, 0.2))
-    for a, k in ((0.5, 30), (2.2, 34), (3.6, 28), (5.3, 33)):
-        M.tubo([V(0, 137, 0), V(math.sin(a) * k * 0.5, 139 - k * 0.06, math.cos(a) * k * 0.5), V(math.sin(a) * k, 132.5 - k * 0.22, math.cos(a) * k)], [2.2, 1.6, 0.9], T, 4, 4, 0.4)
-        flor(V(math.sin(a) * k, 133 - k * 0.22, math.cos(a) * k), 10, V(math.sin(a) * 0.55, 1, math.cos(a) * 0.55))
     return M
 
 

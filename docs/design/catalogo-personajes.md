@@ -778,7 +778,7 @@ tope. La lámina no está en el repo.
   cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`, `PIERNA`, `PELVIS`) es la misma de `CUERPO_ELLA`; al armarla
   de pie el script dice su alto (`ALTO`), que es `altoEsculpido`, y a cuánto del suelo le quedan los pies (`SUELO pie`:
   0 cuando `PELVIS` está bien).
-- **Peso:** 125.000 triángulos y 2,6 MB (la persona de antes, 218.000 y 5,9 MB).
+- **Peso:** 127.000 triángulos y 2,6 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
@@ -807,5 +807,8 @@ tope. La lámina no está en el repo.
   (`MAYOR` 1,15) y se estrechan menos (`ESTRECHA` 0,92), y las astas se cierran (`ASTAS_X` 0,85). La mandíbula cuelga
   en el juego del mismo punto del hueso que la de él, así que lo que el cráneo mayor mueve ese punto va dentro de la
   pieza (`mayor`); colmillos y mandíbula, a más de 1,4 cm entre 0,22 y 0,38.
+- **Vuelta 8:** el hueso largo del pie va vestido como la espinilla (piel oscura, púas hacia fuera, filas de hojas
+  pequeñas y tiras), porque en su lámina la pierna es igual de gruesa hasta el pie; lo que cuelga se queda por encima
+  del suelo (el guion lo imprime: `SUELO pie`).
 - **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; sin postura propia al andar (en
   el Polo siempre está de pie en su sitio).

@@ -215,7 +215,9 @@ def antebrazo(r):
 
 def pie(r):
     """Her foot: his long foot bone and spur, and three toes longer and thicker than his that lie flat on the ground
-    (his turn up with the bone; hers are turned down by what her foot leans, `PIE_CAE`), each with its claw forward."""
+    (his turn up with the bone; hers are turned down by what her foot leans, `PIE_CAE`), each with its claw forward. The
+    long bone is dressed as her shin: dark, with blades with their points out, rows of small ones and strips (her sheet's
+    leg is as thick down to her foot)."""
     c, s = math.cos(PIE_CAE), math.sin(PIE_CAE)
 
     def llano(p):                                                        # a point of a toe, drawn level with the foot's bone at z -.45, laid on the ground
@@ -225,8 +227,14 @@ def pie(r):
                E.barrido([llano(q) for q in ((x * 1.3, -.34, -.46), (x * 1.45, -.50, -.43), (x * 1.55, -.64, -.475))], [.036, .027, .003])) for x in (-.11, 0, .11)]
     espolon = E.barrido([(0, .03, -.38), (0, .11, -.43), (0, .17, -.50)], [.03, .022, .003])
     placa = W.punta((0, -.05, -.02), (0, -.09, -.36), .06, .014, .02, (0, -1, .1))
-    return [talla(E.rugosa(E.une(.010, W.largo(.48, .062, .055), espolon, placa, *D), .003, 28, 21, (0, 0, 1)), .0075, 3000, W.HUESO, (0, 0, 1), 24, 21, .45, .04),
-            talla(E.barrido([(0, .03, -.02), (0, .04, -.40)], [.055, .04], [.045, .035], (0, 1, 0)), .011, 300, W.TENDON, radio=.05)], []
+    puas = [W.punta((x * .07, y, z), (x * .07 + x * l, y + dy, z + dz), .045, .013, .02, (0, -1, .3), .3)
+            for x, y, z, l, dy, dz in ((1, -.02, -.07, .13, -.02, .04), (-1, .0, -.13, .12, .0, .03), (1, .0, -.24, .11, .02, -.05), (-1, -.02, -.28, .10, -.02, -.05), (.2, .09, -.12, .6, .12, .03))]
+    P = [talla(E.rugosa(E.une(.010, W.largo(.48, .062, .055), espolon, placa, *D), .003, 28, 21, (0, 0, 1)), .0075, 3000, W.HUESO, (0, 0, 1), 24, 21, .45, .04),
+         talla(E.rugosa(E.barrido([(0, .03, -.02), (0, .045, -.20), (0, .03, -.40)], [.092, .098, .072], [.082, .088, .064], (0, 1, 0)), .008, 12, 7, (0, 0, 1)), .011, 600, W.TENDON, (0, 0, 1), 18, 7, .3, .05),
+         talla(E.rugosa(E.une(.006, *puas), .004, 26, 24), .0085, 900, W.HUESO, (0, 0, 1), 24, 24, .45, .05),
+         W.escamas(r, .36, .112, .088, 3, 5, -2.7, 2.7, .045, .17, 800, 45, .03)]                # (clear of the ground)
+    P += W.tiras(r, [(.06, .0, -.06), (-.06, .02, -.10), (.0, .07, -.05)], (0, .15, -1), 5, (.12, .22), .05)
+    return P, []
 
 
 def fino(kx, ky=None, cintura=None):

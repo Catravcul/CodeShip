@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Catálogos 3D: sección de guardianes, insignias y Wendigos** (Berón): cada uno sale una sola vez y sus formas son modos que se eligen en su ficha: el Wendigo, normal o desatado; la catástrofe natural (la tormenta de polvo y la ventisca, nuevas en el catálogo), gigante o catástrofe, y cambia con su propio hechizo. Los Wendigos dejan de salir en Personas ([portada.md](docs/design/portada.md)).
 - **La web en local, con un doble clic** (Berón): `web-local.cmd` baja lo último de `integracion`, o la rama que se le diga, y abre el juego en el ordenador ([web-local.md](docs/web-local.md)).
 - **Guerras: los edificios se levantan y se reparan solos, y reparar cuesta** (Berón): ya no hay constructores en el campo; un edificio gastado se repara cuando lo dejan en paz y paga la parte de su coste que repara. Los Wendigos y el héroe, a su lado, lo aceleran (se les manda tocando el edificio). La trampa de recursos da también todo el conocimiento ([macrocosmos §5.3](docs/design/macrocosmos.md)).
 - **Guerras: el Comandante del Agua es el de su diseño** (Berón): el mismo árbol del mundo abierto, con su tronco de vetas turquesa, sus raíces, ramas, flores y frutos-río, aligerado parte por parte ([guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md)).

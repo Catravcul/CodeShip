@@ -89,7 +89,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `lamina_wendigo_ella.py <bundle.blend> salida.glb`, `wendigo_liberado.py` y `wendigo_liberada.py salida.glb|salida.blend`,
   y `aligerar_glb.py` a `public/modelos/…`. Pruebas: `npx vitest run src/adapters/three/persona-modelo.test.ts
   src/adapters/three/jefes-modelos.test.ts src/modules/jefes src/modules/sanctuary-one/domain/wendigo.test.ts`. En vivo:
-  `?personas=Wendigo`, `Wendigo mujer`, y el Polo (`codeshipPropia.ir('jefe:wendigo-mujer')`, `ir('guardian')`, el botón
+  `?guardianes=wendigo`, `?guardianes=wendigo-mujer`, y el Polo (`codeshipPropia.ir('jefe:wendigo-mujer')`, `ir('guardian')`, el botón
   naranja junto a cada uno). Los guiones de render y los recortes de las láminas no van al repositorio: están en los
   archivos del proyecto, carpeta `wendigos-herramientas`.
 - **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para las vistas en vivo).

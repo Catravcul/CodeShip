@@ -4,16 +4,17 @@ import { indicadorCarga, type EstadoCarga } from "./indicador-carga";
 import "./catalogo-marco.css";
 
 /**
- * How many models each catalogue has, for the three categories' buttons without loading the other two (each brings its
+ * How many models each catalogue has, for the categories' buttons without loading the others (each brings its
  * whole library). catalogo-marco.test.ts checks them against the catalogues.
  */
-export const MODELOS = { animales: 188, personas: 42, edificios: 7 } as const;
+export const MODELOS = { animales: 188, personas: 34, guardianes: 54, edificios: 7 } as const;
 
 export type CategoriaCatalogo = keyof typeof MODELOS;
 
 export const CATEGORIAS_CATALOGO: readonly { readonly id: CategoriaCatalogo; readonly nombre: string; readonly href: string; readonly glifo: string }[] = [
   { id: "animales", nombre: "Animales", href: "?morfologia", glifo: GLIFO.huella },
   { id: "personas", nombre: "Personas", href: "?personas", glifo: GLIFO.persona },
+  { id: "guardianes", nombre: "Guardianes", href: "?guardianes", glifo: GLIFO.escudo },
   { id: "edificios", nombre: "Edificios", href: "?edificios", glifo: GLIFO.edificio },
 ];
 
@@ -21,6 +22,8 @@ export interface OpcionesCatalogo {
   readonly categoria: CategoriaCatalogo;
   readonly nombres: readonly string[];
   readonly actual: number;
+  /** Its parts, for a row of buttons under the search (the guardians': who is what); `elegir` gets the picked one. */
+  readonly partes?: { readonly nombres: readonly string[]; readonly actual: number; elegir(i: number): void };
   elegir(i: number): void;
   /** The view's + and − (`f` > 1 comes closer). */
   acercar(f: number): void;
@@ -76,6 +79,13 @@ export function centrar(fila: HTMLElement): void {
   if (b && !b.hidden) fila.scrollLeft += b.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - b.offsetWidth) / 2;
 }
 
+/** A button of a card or a sheet. */
+export function botonCatalogo(texto: string, on: boolean, fn: () => void): HTMLButtonElement {
+  const b = Object.assign(document.createElement("button"), { className: `cm-b${on ? " on" : ""}`, textContent: texto });
+  b.onclick = fn;
+  return b;
+}
+
 /** The data of a card (name → value), foldable. */
 export function datosHtml(datos: readonly (readonly [string, string])[]): string {
   return `<details class="cm-datos"${datosAbiertos() ? " open" : ""}><summary>Características</summary><dl>${datos.map(([k, v]) => `<dt>${k}:</dt><dd>${v}</dd>`).join("")}</dl></details>`;
@@ -83,8 +93,8 @@ export function datosHtml(datos: readonly (readonly [string, string])[]): string
 
 /**
  * EL MARCO DE LOS CATÁLOGOS 3D (Berón 2026-12-26, docs/design/referencias/menus/catalogos.jpg; docs/design/portada.md):
- * el de los animales (morfologia-galeria.ts), las personas (personas-galeria.ts) y los edificios (edificios-galeria.ts).
- * Las tres categorías con sus modelos de verdad, el buscador, el modelo en medio con sus mandos, su ficha a la derecha
+ * el de los animales (morfologia-galeria.ts), las personas (personas-galeria.ts), los guardianes, insignias y Wendigos
+ * (guardianes-galeria.ts) y los edificios (edificios-galeria.ts). Las categorías con sus modelos de verdad, el buscador, el modelo en medio con sus mandos, su ficha a la derecha
  * (debajo, en el móvil) y al pie la tira con todos los de la categoría (Berón 2026-12-25: «las galerías deben permitirme
  * navegar rápidamente de uno a otro»). Cada catálogo pone su escena y sus datos; el marco no sabe de Three.js.
  */
@@ -99,7 +109,7 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
       <section class="cm-lado">
         <h1>Catálogos 3D</h1><p class="cm-lema">Descubre y explora los modelos del mundo de CastLove.</p>
         <nav class="cm-categorias" aria-label="Categorías">${CATEGORIAS_CATALOGO.map((c) => `<a href="${c.href}"${c.id === cat.id ? ' class="on" aria-current="page"' : ""}>${c.glifo}<span><b>${c.nombre}</b><small>${MODELOS[c.id]} modelos</small></span></a>`).join("")}</nav>
-        <label class="cm-buscar">${GLIFO.lupa}<input type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo" autocomplete="off" /></label>
+        <label class="cm-buscar">${GLIFO.lupa}<input type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo" autocomplete="off" /></label>${o.partes ? '<div class="cm-partes" role="group" aria-label="Qué se ve"></div>' : ""}
       </section>
       <section class="cm-escena" aria-label="Vista 3D"><div class="cm-lienzo"></div><p class="cm-rotulo"></p>
         <button class="cm-paso cm-antes" data-paso="-1" aria-label="Modelo anterior">${GLIFO.anterior}</button><button class="cm-paso cm-despues" data-paso="1" aria-label="Modelo siguiente">${GLIFO.siguiente}</button>
@@ -114,6 +124,15 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
   const lienzo = uno(".cm-lienzo");
   const tira = uno(".cm-tira");
   const buscar = uno<HTMLInputElement>(".cm-buscar input");
+  o.partes?.nombres.forEach((n, i) => {
+    const b = botonCatalogo(n, i === o.partes!.actual, () => {
+      for (const x of b.parentElement!.children) x.classList.toggle("on", x === b), x.setAttribute("aria-pressed", String(x === b));
+      buscar.value = "";
+      o.partes!.elegir(i);
+    });
+    b.setAttribute("aria-pressed", String(i === o.partes!.actual));
+    uno(".cm-partes").appendChild(b);
+  });
   let botones: HTMLButtonElement[] = [];
   let cur = -1;
   let gira = true;

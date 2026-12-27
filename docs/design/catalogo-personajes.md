@@ -671,7 +671,7 @@ está en el repo.
   `gradient_direction="ascent"` y las caras invertidas.
 - **Peso:** 272.000 triángulos y 7,1 MB (660.000 en la vuelta 2), como Josedrilo: eslabones de 30 triángulos, menos caras por pieza esculpida, cuerpo y pelo diezmados. Pasados 300 m no se dibuja en el Polo.
   `WENDIGO_SIN=cintura,manto…` deja fuera piezas para mirar antes una parte.
-- **En el juego:** persona `Wendigo` del catálogo (`?personas=Wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre,
+- **En el juego:** su sección del catálogo (`?guardianes=wendigo`) y su ronda del Polo (`src/polo.ts`): de hombre,
   ande o vuele (Berón 2026-12-27); liberado (el héroe de hueso de 3,50 m), según la regla de los jefes ([jefes-finales.md](jefes-finales.md)).
 - **Vuelta 6:** el tocado en marfil con las alas en punta (antes una varilla de la cinta se leía como un hueso cruzado
   sobre la frente), labios más llenos, piel algo más cálida (medida sobre la lámina) y menos sombra en las mejillas.
@@ -757,7 +757,7 @@ tope. La lámina no está en el repo.
   espinillas, un poco hacia su izquierda (la de él, hacia su derecha) y por fuera de las tiras de la falda; vértebras
   a 0,88 de las de él. Por encima de la cadera sigue a la piel; la cola va fija a la cadera, como la de él.
 - **Peso:** 236.000 triángulos y 5,4 MB.
-- **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
+- **En el juego:** su sección del catálogo (`?guardianes=wendigo-mujer`); la clave de su look y de su
   modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de
   la ronda del Wendigo ([jefes-finales.md](jefes-finales.md) «En el Polo»).

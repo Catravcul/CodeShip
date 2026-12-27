@@ -9,6 +9,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, enCampo, manosDe, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
@@ -120,7 +121,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     tropa() {
       mando.construir(undefined);
       // Whoever is on the way to train, or lending a hand to a building, goes on.
-      const us = suyas().filter((u) => u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      const us = suyas().filter((u) => u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !u.heroe?.cola.length && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
       if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
     },
@@ -136,7 +137,15 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!dentro) hud.aviso(`${mando.heroe!.nombre} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
     formar(id, que) {
-      if (partida.formar(mio, id, que).ok) hud.aviso(`${mando.heroe!.nombre} va a formarse: ${actividad(que)!.nombre}`);
+      if (!partida.formar(mio, id, que).ok) return;
+      const espera = partida.heroeDe(mio)!.heroe!.cola.length;
+      hud.aviso(espera ? `En cola: ${actividad(que)!.nombre}` : `${mando.heroe!.nombre} va a formarse: ${actividad(que)!.nombre}`);
+    },
+    sacarHeroe() {
+      const u = partida.heroeDe(mio);
+      if (!u) return;
+      partida.dejaFormarse(mio);
+      mando.alHeroe();
     },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),
@@ -353,7 +362,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       elegidas.clear();
       const caido = partida.bandos.find((b) => (mio.fuera ? b === mio : b.fuera))!;
       Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
-      setTimeout(() => vivo && hud.acaba(!mio.fuera), 2600);
+      setTimeout(() => vivo && hud.acaba(!mio.fuera), TRAGA_S * 1000 + 400);
     }
     const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
     mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));

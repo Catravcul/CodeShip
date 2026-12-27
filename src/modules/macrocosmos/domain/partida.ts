@@ -507,6 +507,7 @@ export class Partida {
     if (!("id" in fin)) fin = this.terreno.pisable(fin.x, fin.z);
     us.forEach((u, i) => {
       this.sale(u);
+      if (u.heroe) u.heroe.cola = [];
       u.rival = undefined;
       u.via = undefined;
       if ("id" in fin) return void (u.orden = { tipo: "atacar", a: fin.id });
@@ -794,7 +795,10 @@ export class Partida {
     e.calma += dt;
     // Worn and left in peace, it mends itself, paying as it goes; short of that, it waits.
     if (this.repara(e) === "si") {
-      const sube = Math.min(total - e.solidez, PARTIDA.reparaS * obra * prisa);
+      const quiere = Math.min(total - e.solidez, PARTIDA.reparaS * obra * prisa);
+      // No more than it can pay for now.
+      const pide = reparacion(e.tipo, quiere / total);
+      const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
       this.paga(b, reparacion(e.tipo, sube / total));
       e.solidez += sube;
     }
@@ -856,6 +860,7 @@ export class Partida {
       else this.anda(u, x, z, dt, grupo);
     } else if (u.orden.tipo === "formarse") this.vaAFormarse(u, u.orden, dt);
     else if (u.orden.tipo === "obrar") this.obra(u, u.orden, dt);
+    else if (u.heroe?.cola.length) this.sigueFormandose(u, u.heroe);
     this.aparta(u, quien);
   }
 
@@ -997,25 +1002,46 @@ export class Partida {
   }
 
   /** Whether the side's hero may do that training now in that building of its own. */
-  puedeFormarse(b: BandoGuerra, id: number, que: string): Permiso<MotivoFormacion | "descansa"> {
+  puedeFormarse(b: BandoGuerra, id: number, que: string): Permiso<MotivoFormacion> {
     const u = this.heroeDe(b);
     const e = this.porId.get(id)?.e;
     if (!u?.heroe || !e || e.bando !== b.id || e.obra < 1) return no("edificio");
     const p = puedeFormarse(u.heroe, que, e.tipo, b.grado);
     if (!p.ok) return p;
     if (u.orden.tipo === "formarse" && u.orden.actividad === que) return no("ocupado");
-    return u.descansa > 0 ? no("descansa") : SI;
+    return SI;
   }
 
-  /** Sends the hero into that building to train. */
-  formar(b: BandoGuerra, id: number, que: string): Permiso<MotivoFormacion | "descansa"> {
+  /** Sends the hero into that building to train: now, or once it is done with what it has asked for before (or rested). */
+  formar(b: BandoGuerra, id: number, que: string): Permiso<MotivoFormacion> {
     const p = this.puedeFormarse(b, id, que);
     if (!p.ok) return p;
     const u = this.heroeDe(b)!;
-    u.rival = undefined;
-    u.via = undefined;
-    u.orden = { tipo: "formarse", edificio: id, actividad: que };
+    const h = u.heroe!;
+    h.cola.push({ edificio: id, actividad: que });
+    // Whatever else it was at, it leaves it for this.
+    if (enCampo(u) && u.orden.tipo !== "formarse") this.sigueFormandose(u, h);
     return SI;
+  }
+
+  /** Out of its training, and nothing left to go on with. */
+  dejaFormarse(b: BandoGuerra): void {
+    const u = this.heroeDe(b);
+    if (!u?.heroe) return;
+    u.heroe.cola = [];
+    this.sale(u);
+    if (u.orden.tipo === "formarse") u.orden = { tipo: "quieto" };
+  }
+
+  /** On to the next training asked for, if its building still stands. */
+  private sigueFormandose(u: UnidadGuerra, h: Heroe): void {
+    for (let c = h.cola.shift(); c; c = h.cola.shift()) {
+      if (!this.porId.has(c.edificio)) continue;
+      u.rival = undefined;
+      u.via = undefined;
+      u.orden = { tipo: "formarse", ...c };
+      return;
+    }
   }
 
   private vaAFormarse(u: UnidadGuerra, o: Extract<Orden, { tipo: "formarse" }>, dt: number): void {
@@ -1113,6 +1139,8 @@ export class Partida {
     const b = this.bandos[u.bando]!;
     const medico = this.cerca(u.x, u.z, OFICIOS.medico.radioM, (o) => o.bando === u.bando && o.profesion === "medico" && o !== u).length > 0;
     u.descansa = reposo(this.comoBandoRapido(b), u.nivel) * (medico ? OFICIOS.medico.reposo : 1) * (1 + this.tiempo / 60 / PARTIDA.cansancioMin);
+    // Beaten on its way to train, it goes there once rested.
+    if (u.heroe && u.orden.tipo === "formarse") u.heroe.cola.unshift({ edificio: u.orden.edificio, actividad: u.orden.actividad });
     u.orden = { tipo: "quieto" };
     u.rival = undefined;
     u.andando = false;

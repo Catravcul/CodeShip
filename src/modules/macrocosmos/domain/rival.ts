@@ -196,7 +196,7 @@ export class Rival {
     if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1).length >= RIVAL.iniciados) return false;
     let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
     // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
-    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto", "explorador"] as const).find((o) => this.tiene(o)) ?? oficio;
+    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto"] as const).find((o) => this.tiene(o)) ?? oficio;
     // A master whose advance in combat is not researched yet: meanwhile, one of the other kind.
     if (n === 2) {
       const r = this.p.puedeUnirse(this.b, 2, oficio);

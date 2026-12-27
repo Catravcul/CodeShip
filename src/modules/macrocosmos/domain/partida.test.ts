@@ -109,6 +109,15 @@ describe("una partida de la guerra amistosa", () => {
     expect(taller(p).solidez).toBe(total / 2);
     expect(p.repara(taller(p))).toBe("falta");
     expect(rota.repara(taller(rota))).toBe("no");
+    // With next to nothing it mends what that pays for, and never runs into debt.
+    const pobre = dos();
+    Object.assign(taller(pobre), { solidez: total / 2, calma: 99 });
+    for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) pobre.bandos[0]!.recursos[k] = 0.01;
+    for (let i = 0; i < 30; i++) {
+      pobre.avanza(0.1);
+      for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) expect(pobre.bandos[0]!.recursos[k]).toBeGreaterThanOrEqual(0);
+    }
+    expect(taller(pobre).solidez).toBeGreaterThan(total / 2);
   });
   it("mandado a un edificio suyo en obras o gastado, quien echa una mano va a su lado y se queda hasta que acaba; los demás solo van", () => {
     const p = dos();

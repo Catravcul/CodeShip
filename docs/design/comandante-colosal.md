@@ -15,6 +15,7 @@ base, sumergida entera). Escenario: [sabana-map.md](sabana-map.md).
   flores y depósitos, en `comandante_piezas.py`.
 - La madera lleva tres detalles según la distancia (150 000, 45 000 y 11 000 triángulos); las piezas repetidas se
   dibujan por instancias. Se carga al acercarse a 1 500 m; antes se ve su bulto.
+- El de la guerra es este mismo, aligerado por partes ([guerra-paquetes-rts.md](guerra-paquetes-rts.md)).
 - Es sólido: se anda sobre sus raíces y ramas (`domain/comandante-colosal.ts`, `crearMadera`).
 
 ## El lago

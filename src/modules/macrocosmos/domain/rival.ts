@@ -184,8 +184,17 @@ export class Rival {
     return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
+  /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (`formaQueConviene`). */
+  private formas(): void {
+    for (const u of this.p.unidades) {
+      if (u.bando !== this.b.id || !u.forma || u.descansa > 0) continue;
+      if (this.p.formaQueConviene(u) !== u.forma) this.p.cambiarForma(this.b, u.id);
+    }
+  }
+
   private tropa(): void {
     const { p, b } = this;
+    this.formas();
     if (this.marcha) this.sigue(this.marcha);
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);

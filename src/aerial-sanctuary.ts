@@ -3493,7 +3493,7 @@ if (frameStats) {
 let firstFrame = true;
 let last = performance.now();
 /**
- * O7b: THE 3'S PROTECTION in each zone (protecciones/data/protecciones.ts): in the kingdom, the membrane's wind (eddies of
+ * O7b: THE 3'S PROTECTION in each zone (protecciones/data/protecciones.ts): in the kingdom, the membrane's thunderstorm (eddies of
  * ice crystals, artificial); on the island, the waterspouts out at sea (natural). In escalation: it rocks her, pushes,
  * then blows her back (on foot, swimming or flying), with its corner message at each step; no animal goes there.
  */

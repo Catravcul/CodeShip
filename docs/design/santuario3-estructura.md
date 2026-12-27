@@ -651,7 +651,7 @@ pisos (`CENTRO_NUBES`):
 
 | Zona | Protección | Real (fuente) | Nuestro |
 | --- | --- | --- | --- |
-| El reino (40 km) | **El viento de la membrana** (artificial): en el borde de la membrana del reino el aire la sacude y gira en remolinos de cristales de hielo; luego la corriente la devuelve | Los vientos de la estratosfera tropical (la oscilación cuasi bienal, ~30 m/s; Baldwin et al. 2001, *Rev. Geophys.* 39:179); la turbulencia en aire claro y Kelvin-Helmholtz (Wikipedia) | Artificial: la membrana (el aire a 1 atm del reino, ficción de Cold Sanctuary); su anillo y su fuerza |
+| El reino (40 km) | **La tormenta eléctrica de la membrana** (artificial; hasta el 2026-12-27, «el viento de la membrana»): en el borde de la membrana del reino el aire la sacude en remolinos de cristales de hielo; luego se cierra la nube, con rayos que suben, y la corriente la devuelve. Es la catástrofe que guarda el reino en las guerras | Los chorros azules, que suben de las nubes de tormenta hasta ~50 km (Wikipedia, Upper-atmospheric lightning); los vientos de la estratosfera tropical (la oscilación cuasi bienal, ~30 m/s; Baldwin et al. 2001, *Rev. Geophys.* 39:179); la turbulencia en aire claro y Kelvin-Helmholtz (Wikipedia) | Artificial: la membrana (el aire a 1 atm del reino, ficción de Cold Sanctuary); su anillo y su fuerza |
 | La isla | **Las trombas marinas** (natural): mar adentro, trombas cada vez más grandes; su viento la mece y la devuelve, nadando o volando | Trombas de buen tiempo, < 30 m/s y < 20 min (Wikipedia, Waterspout) | Su anillo y su fuerza |
 
 - La calma: en el reino, 7 800 m (el dragón ronda hasta 7 585 m con su cuerpo entero); en la isla, 7 300 m (el
@@ -664,4 +664,4 @@ pisos (`CENTRO_NUBES`):
 
 ![Las trombas marinas de la isla empujan de vuelta (iPhone 13)](../screenshots/o7b-trombas-isla.jpg)
 
-![El viento de la membrana del reino: remolinos de cristales de hielo (iPhone 13)](../screenshots/o7b-viento-reino.jpg)
+![El borde del reino antes de su tormenta eléctrica: remolinos de cristales de hielo (iPhone 13)](../screenshots/o7b-viento-reino.jpg)

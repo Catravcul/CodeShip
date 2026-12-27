@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BASE_CATASTROFE, CAMBIO, CATASTROFES, FORMA, extravioDe } from "../data/catastrofe";
+import { PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
 import { MAPA } from "../data/mapa";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
@@ -44,6 +45,13 @@ describe("el guardián catástrofe natural y su cambio de forma", () => {
     expect(new Set(CATASTROFES.map((c) => c.modelo)).size).toBe(CATASTROFES.length);
     for (const c of CATASTROFES) expect(existsSync(`public/modelos/guerra/${c.modelo}.glb.gz`), c.modelo).toBe(true);
     for (const s of SANTUARIOS_GUERRA) expect(s.catastrofe, s.escenario).toMatchObject({ nombre: CATASTROFES.find((c) => c.escenario === s.escenario)?.nombre, modelo: CATASTROFES.find((c) => c.escenario === s.escenario)?.modelo });
+  });
+  it("cada una es también la que limita el mapa de su mundo abierto, ya hecha", () => {
+    for (const c of CATASTROFES) {
+      const p = PROTECCIONES_SANTUARIOS.find((x) => x.id === c.limite);
+      expect(p?.estado, c.escenario).toBe("hecha");
+      expect(!!(p!.limite ?? p!.barrera ?? p!.circulos), c.escenario).toBe(true);
+    }
   });
   it("su base es la tierra de los suyos, y de ahí no pasa", () => {
     expect(BASE_CATASTROFE.radioM).toBe(PARTIDA.casaM);

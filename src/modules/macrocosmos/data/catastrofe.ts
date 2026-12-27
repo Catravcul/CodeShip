@@ -36,6 +36,13 @@ export const CAMBIO = { duraS: 1.6, recargaS: 10 } as const;
  */
 export const BASE_CATASTROFE = { radioM: 66 } as const;
 
+/**
+ * At home it is the strongest defence its sanctuary has (Berón 2026-12-27: «en rts son la defensa mas poderosa de cada
+ * santuario»): so many times the energy and the blow of its level, in both shapes. With them it holds off alone any one of
+ * those who come, a freed final boss too, and gives way to several at once. As it never leaves its base, it attacks nobody. Ours.
+ */
+export const DEFENSA_CATASTROFE = { energia: 4, fuerza: 2.5 } as const;
+
 /** What a fog does to who walks inside it: every `vueltaS`, a whole circle where it stands, and for `claroS` of it, the right way. */
 export interface Extravio {
   readonly vueltaS: number;
@@ -46,6 +53,8 @@ export interface Extravio {
 
 export interface CatastrofeDef {
   readonly escenario: string;
+  /** What closes the map of its open world (protecciones/data/protecciones.ts, its id): the same one. */
+  readonly limite: string;
   readonly nombre: string;
   /** Its giant (public/modelos/guerra/<modelo>.glb.gz) and how it is drawn (adapters/three/catastrofe-guerra.ts `ASPECTO`). */
   readonly modelo: string;
@@ -57,25 +66,25 @@ export interface CatastrofeDef {
 /** The catastrophe of each sanctuary, those not in the wars yet too: the same one that closes the edges of its scene (protecciones/data). */
 export const CATASTROFES = [
   {
-    escenario: "sabana", nombre: "La tormenta de polvo", modelo: "gigante-sabana",
+    escenario: "sabana", limite: "sab-map", nombre: "La tormenta de polvo", modelo: "gigante-sabana",
     es: { gigante: "Un coloso del granito de los kopjes, con una acacia en el hombro.", catastrofe: "Una columna de polvo que gira, con piedras y rayos dentro." },
   },
   {
-    escenario: "polo-dragon", nombre: "La ventisca", modelo: "gigante-polo",
+    escenario: "polo-dragon", limite: "polo", nombre: "La ventisca", modelo: "gigante-polo",
     es: { gigante: "Un coloso de hielo de glaciar, con barba de carámbanos.", catastrofe: "Un muro de nieve que el viento lleva a ras de suelo: dentro no se ve nada." },
   },
   {
-    escenario: "reino", nombre: "La tormenta eléctrica", modelo: "gigante-aire",
+    escenario: "reino", limite: "reino", nombre: "La tormenta eléctrica", modelo: "gigante-aire",
     es: { gigante: "Un coloso de nube de tormenta, con el rayo por dentro.", catastrofe: "Una nube que gira bajo su yunque y lanza rayos al suelo." },
   },
   {
-    escenario: "fondo", nombre: "Las corrientes que chocan", modelo: "gigante-agua",
+    escenario: "fondo", limite: "fondo", nombre: "Las corrientes que chocan", modelo: "gigante-agua",
     es: { gigante: "Un tritón colosal, con su tridente y su caracola.", catastrofe: "Corrientes de agua clara y turbia que llegan de todos lados y chocan en el centro." },
   },
   {
     // Real: with no sun to go by, whoever crosses a forest ends up walking in circles; blindfolded, often of less than 20 m
     // across (Souman et al. 2009, https://doi.org/10.1016/j.cub.2009.07.053). How long and how tiring, ours.
-    escenario: "selva", nombre: "La niebla que da vueltas", modelo: "gigante-selva",
+    escenario: "selva", limite: "selva", nombre: "La niebla que da vueltas", modelo: "gigante-selva",
     es: { gigante: "Un titiritero de hojas: mueve con lianas a sus muñecos.", catastrofe: "Una niebla que hace andar en círculos, con espejismos que engañan. Salir de ella agota." },
     extravio: { vueltaS: 8, claroS: 2, cansaS: 0.02 },
   },

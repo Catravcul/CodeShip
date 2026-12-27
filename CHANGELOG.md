@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Las catástrofes, límite del mapa y defensa más poderosa** (Berón): en las guerras tienen cuatro veces la energía y dos y media el golpe de su nivel, y en su base ganan solas a cualquier rival, también a un Wendigo liberado; ceden ante varios. En el mundo abierto, el borde del reino de las nubes es ya su tormenta eléctrica, con rayos ([catastrofe-guardian.md](docs/design/catastrofe-guardian.md)).
 - **Guerras, los que cazan y los que van en manada se distinguen** (Berón: «tener en cuenta los que atacan/están en pack»): en el mapa redondo, un triángulo donde hay quien caza y un rombo donde van en manada, con el color de su nivel; en el campo, la misma señal flota sobre cada grupo ([macrocosmos.md](docs/design/macrocosmos.md) §7.1).
 - **El Comandante Solar, retocado** (Berón): núcleo negro del todo, seis flores separadas sobre la campana y fresas a la tercera parte; también en las guerras ([comandante-solar.md](docs/design/comandante-solar.md)).
 - **Guerras: el santuario de aire** (Berón): el reino de las nubes se elige ya en las guerras. Su tierra es una garganta de montañas y cañones por la que cualquiera entra y construye, con Comandantes del Agua en los puntos clave; sus edificios flotan bajos sobre nubes y cualquier unidad puede atacarlos. Sus seis insignias son todas voladoras: entran la paloma migratoria y el buitre dorsiblanco ([macrocosmos §7.6](docs/design/macrocosmos.md)).

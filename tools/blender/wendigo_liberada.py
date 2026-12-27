@@ -37,7 +37,8 @@ W.TENDON = (0x0b090c, 0x2a2328, 0x51464d)                               # what s
 # How she stands (the game's `ELLA`): nearly upright, the arms hanging away from her sides.
 W.ENCORVA, W.COLA, W.PECHO = .30, None, False
 W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.25, .12, (.0, .38), -.35
-W.CADERA = .20
+W.CADERA, W.QUIETA = .20, True
+W.PELVIS, W.PIERNA = 2.06, (-.12, .38, -.52)                             # her legs, longer and straighter than his (her sheet); PELVIS, by the SUELO the script prints
 CABEZA_CAE = W.ENCORVA + W.CUELLO + W.CABEZA                            # how far her head leans forward, standing
 
 
@@ -63,7 +64,8 @@ def astas(r):
                 e *= l * .38 / np.linalg.norm(e)
                 P.append(E.barrido([a, a + e * .55 + (0, 0, .03), a + e + (0, 0, .11)], [g0 * .62, g0 * .45, .004]))
         return P
-    viga = [(.085, .03, .10), (.30, .06, .13), (.56, .08, .20), (.82, .08, .33), (1.02, .06, .50), (1.12, .04, .70)]
+    # (the beam goes out nearly level and then turns up in a wide curve, as her sheet draws it)
+    viga = [(.085, .03, .10), (.32, .06, .09), (.60, .08, .13), (.86, .08, .27), (1.04, .06, .50), (1.09, .03, .76)]
     P = rama(viga, [.050, .046, .040, .033, .024, .005], (.12, .23, .34, .45, .56, .67, .78, .89), .50)
     P += rama([(.07, .05, .12), (.16, .03, .32), (.28, .05, .52), (.33, .08, .74)], [.034, .030, .022, .004], (.35, .60, .82), .28)
     P += rama([(.085, .0, .10), (.17, -.16, .11), (.23, -.28, .20), (.24, -.32, .36)], [.030, .026, .018, .004], (.6,), .15)       # the brow tine
@@ -93,6 +95,13 @@ def cabeza(r):
     nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
     P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
     P += W.tiras(r, [(s * .165, .04, .0) for s in SX], abajo + .05 * atras, 10, (.75, 1.25), .055)
+    g = talla(garra(1, .14), .03, 180, W.HUESO, radio=.1)
+    for s in SX:                                                         # small bones tied in the locks by her face
+        for k, (y, l) in enumerate(((.0, .42), (.05, .66), (.09, .90))):
+            a = np.array((s * (.175 + .012 * k), y, -.02))
+            b = a + (abajo + .05 * atras) * l
+            P.append(E.cadena([a, b], .030, .0042, W.HUESO))
+            P.append(llevar(g, b, None, .15 + .03 * k))
     return P, []
 
 
@@ -127,6 +136,11 @@ def torso(r):
          W.punta((.25, -.25, .93), (.05, -.335, .50), .13, .022, .03, (.2, -1, .1), .35), W.punta((.30, -.16, .70), (.07, -.30, .36), .10, .020, .03, (.4, -1, .1), .35),
          W.punta((.02, -.33, .60), (.0, -.30, .20), .09, .022, .02, (0, -1, .1), .3)]
     P.append(talla(E.rugosa(E.une(.01, E.espejo(E.une(.012, *C)), E.elipsoide((0, -.335, .93), (.055, .025, .055))), .004, 26, 62, (1, 0, 0)), .0085, 2600, W.HUESO, (1, 0, .3), 24, 62, .45, .05))
+    # her shoulders bristle: thin spikes out and up from each, between his blades
+    o = np.array((.36, .02, 1.04))
+    S = [W.punta(o + d * .04, o + d * l, .034, .012, .01, np.cross(d, (0, 1, .3)), .3) for d, l in
+         ((np.array(d) / np.linalg.norm(d), l) for d, l in (((1, 0, .55), .52), ((1, -.5, .35), .44), ((1, .55, .4), .46), ((.6, 0, 1), .50), ((.5, -.5, .9), .40), ((.5, .6, .9), .42), ((1, -.2, .0), .40), ((1, .3, -.1), .38)))]
+    P.append(talla(E.rugosa(E.espejo(E.une(.004, *S)), .003, 30, 63), .007, 1500, W.HUESO, (1, 0, .4), 26, 63, .45, .04))
     return P, B
 
 

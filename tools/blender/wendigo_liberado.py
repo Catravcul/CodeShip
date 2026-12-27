@@ -363,12 +363,14 @@ ENCORVA = .85                                                          # how far
 COLA = (1.0, 18, 10, -.05, .30)                                        # the tail (the game's): its root's turn, how many vertebrae of 0,2, how many arch down, their turn, the curl's (None: no tail)
 CUELLO, CABEZA, HOMBRO, CODO = -.40, -.25, (-.55, .18), -.5            # the neck's turn, the head's, the shoulder's (forward, and out to its side) and the elbow's (the game's)
 CADERA = .10                                                           # how far each leg opens to its side (the game's)
+QUIETA = False                                                         # standing in its place, both legs the same (the game's `quieta`), not in mid stride
+PELVIS, PIERNA = 2.0, (-.25, .75, -.95)                                # the pelvis over the ground, and the hip's turn, the knee's and the ankle's, standing (the game's)
 
 
 def de_pie(paso=0.0):
     """(piece, matrix in the game's space) for the whole body as it walks, `paso` the stride's phase."""
     L = []
-    pel = en(0, 2.0, 0)
+    pel = en(0, PELVIS, 0)
     L.append(("pelvis", pel))
     tor = pel @ rx(ENCORVA)
     L.append(("torso", tor))
@@ -391,11 +393,11 @@ def de_pie(paso=0.0):
             L.append(("dedo", d))
             L.append(("una", d @ en(0, -.22, 0) @ rx(.5)))
         f = paso + (math.pi if i else 0)
-        ca = pel @ en(s * .26, -.05, 0) @ rz(s * CADERA) @ rx(-.25 - math.sin(f) * .4)
+        ca = pel @ en(s * .26, -.05, 0) @ rz(s * CADERA) @ rx(PIERNA[0] - math.sin(f) * .4)
         L.append(("muslo", ca @ m))
-        ro = ca @ en(0, -.78, 0) @ rx(.75 + max(0, -math.cos(f)) * .5)
+        ro = ca @ en(0, -.78, 0) @ rx(PIERNA[1] + (0 if QUIETA else max(0, -math.cos(f)) * .5))
         L.append(("pierna", ro @ m))
-        L.append(("pie", ro @ en(0, -.78, 0) @ rx(-.95 - math.sin(f) * .2) @ m))
+        L.append(("pie", ro @ en(0, -.78, 0) @ rx(PIERNA[2] - math.sin(f) * .2) @ m))
     c = pel
     for i in range(COLA[1] if COLA else 0):
         c = c @ (en(0, .02, -.2) @ rx(COLA[0]) if i == 0 else en(0, -.2, 0) @ rx(COLA[3] if i < COLA[2] else COLA[4]))
@@ -417,7 +419,9 @@ def armar(out):
             bpy.context.scene.collection.objects.link(o)
             o.matrix_world = Matrix((np.linalg.inv(A) @ m @ A).tolist())
     alto = max((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name not in out for v in o.data.vertices)
-    print("ALTO", round(alto, 3), flush=True)                             # (the game's ALTO_ESCULPIDO: how tall it stands, antlers and all)
+    print("ALTO", round(alto, 3), flush=True)                             # (the game's `altoEsculpido`: how tall it stands, antlers and all)
+    for n in ("pie", "una"):                                              # (and how far its feet and its claws are from the ground: the feet's, 0 where `PELVIS` is right)
+        print("SUELO", n, round(min((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name.split(".")[0] == n and o.name not in out for v in o.data.vertices), 3), flush=True)
     for o in out.values():
         o.hide_render = True
         o.location = (0, 0, -50)

@@ -40,16 +40,17 @@ export interface CuerpoWendigo {
   readonly codo: number;
   /** How far each leg opens to its side (rad). */
   readonly cadera: number;
+  /** Its legs, standing (rad): the hip's turn, the knee's and the ankle's; and the pelvis over the ground with them (the code's metres): its feet on it. */
+  readonly piernas: { readonly cadera: number; readonly rodilla: number; readonly tobillo: number };
+  readonly pelvisY: number;
   readonly cola: boolean;
   /** How tall the sculpted body stands in the code's metres, antlers and all: scaled to the creature's 4,6 m. */
   readonly altoEsculpido: number;
 }
 /** His: nearly on all fours, as his sheet. */
-export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, cola: true, altoEsculpido: 3.7 };
-/** Hers: upright, the clawed hands well away from her body, the feet apart (her sheet). */
-export const CUERPO_ELLA: CuerpoWendigo = { modelo: "wendigo-liberada", encorva: 0.3, cuello: -0.25, cabeza: 0.12, hombro: 0, abre: 0.38, codo: -0.35, cadera: 0.2, cola: false, altoEsculpido: 4.16 };
-/** The pelvis over the ground, standing (the code's metres): its feet on it. */
-const PELVIS_Y = 2.0;
+export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
+/** Hers: upright on longer, straighter legs, the clawed hands well away from her body, the feet apart (her sheet). */
+export const CUERPO_ELLA: CuerpoWendigo = { modelo: "wendigo-liberada", encorva: 0.3, cuello: -0.25, cabeza: 0.12, hombro: 0, abre: 0.38, codo: -0.35, cadera: 0.2, piernas: { cadera: -0.12, rodilla: 0.38, tobillo: -0.52 }, pelvisY: 2.06, cola: false, altoEsculpido: 4.25 };
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
  * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down
@@ -169,7 +170,7 @@ export class Wendigo {
 
     this.root.add(this.cuerpo);
     this.cuerpo.add(this.pelvis);
-    this.pelvis.position.y = PELVIS_Y;
+    this.pelvis.position.y = cuerpo_.pelvisY;
 
     // --- Pelvis, loincloth ---
     const cadera = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), piel);
@@ -564,7 +565,7 @@ export class Wendigo {
     this.cuello.rotation.x = cu.cuello - vuelo * 0.45 - rec * 0.2;
     this.cabeza.rotation.y = Math.sin(t * 0.23) * 0.25 * (1 - rec);
     this.mandibula.rotation.x = 0.3 + 0.08 * Math.sin(t * 1.3);
-    this.pelvis.position.y = PELVIS_Y - (quieta ? 0 : (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso)));
+    this.pelvis.position.y = cu.pelvisY - (quieta ? 0 : (1 - vuelo) * 0.05 * Math.abs(Math.sin(paso)));
     this.brazos.forEach((b, i) => {
       const s = i ? 1 : -1;
       const swing = quieta ? 0.06 * Math.sin(t * 0.6 + i) : Math.sin(paso + (i ? 0 : Math.PI)) * 0.45;
@@ -585,9 +586,9 @@ export class Wendigo {
       const mueve = (1 - vuelo) * (1 - rec);
       // Kneeling: the left knee down, the right foot planted ahead.
       const rodilla = i ? 0 : 1;
-      p.cadera.rotation.x = mueve * (-0.25 - swing * 0.4) + vuelo * 0.5 + rec * (rodilla ? 0.2 : -1.1);
-      p.rodilla.rotation.x = mueve * (0.75 + dobla * 0.5) + vuelo * 0.4 + rec * (rodilla ? 1.6 : 1.2);
-      p.tobillo.rotation.x = mueve * (-0.95 - swing * 0.2) + vuelo * -0.2 + rec * (rodilla ? -0.4 : -0.6);
+      p.cadera.rotation.x = mueve * (cu.piernas.cadera - swing * 0.4) + vuelo * 0.5 + rec * (rodilla ? 0.2 : -1.1);
+      p.rodilla.rotation.x = mueve * (cu.piernas.rodilla + dobla * 0.5) + vuelo * 0.4 + rec * (rodilla ? 1.6 : 1.2);
+      p.tobillo.rotation.x = mueve * (cu.piernas.tobillo - swing * 0.2) + vuelo * -0.2 + rec * (rodilla ? -0.4 : -0.6);
     });
     this.cola.forEach((c, i) => {
       // Down and back to near the ground, its end curled up (his sheet); flying, it trails behind.

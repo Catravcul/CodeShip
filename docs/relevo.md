@@ -63,7 +63,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 ## Relevo 2026-12-27 02:45 — Los dos Wendigos del Polo: regla de liberación y bestia de ella
 
 - **Rama / worktree:** `claude/project-thread-ahjsqd` (se reinicia desde `integracion` tras cada PR; fusionados 420,
-  422, 424, 427 a 436, 439 y 440, y el de esta vuelta).
+  422, 424, 427 a 436, 439, 440 y 442, y el de esta vuelta).
 - **Pedido de Berón:** bucles sin límite contra sus láminas; dos jefes finales por santuario. El 2026-12-27: la regla de
   liberación, la forma liberada de ella «parecida al hombre», tamaños similares en las dos formas, y el cuerpo de él más
   fino (el del jefe de la Sabana).
@@ -72,8 +72,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `CUERPO_ELLA`), 1,92 m y 3,50 m. Detalle en [jefes-finales.md](design/jefes-finales.md) y
   [catalogo-personajes.md](design/catalogo-personajes.md).
 - **Pendiente** (lo más visible primero):
-  1. Ella liberada, segunda vuelta de la bestia: piernas más largas y rectas (otros pies), vigas de las astas más
-     curvas, huesecillos en la melena, hombreras más erizadas.
+  1. Ella liberada, tercera vuelta de la bestia: pies grandes y planos, garras de las manos más largas, huesos y
+     plumas entre las tiras de la falda.
   2. Él liberado: placas menos y más lisas que las de su lámina; runas azules; el modelo ligero de las guerras.
   3. Ella humana: proporciones (el esqueleto manda); piernas a la vista entre las tiras por detrás.
   4. Él humano: placas de la cadera más grandes; la falda cuelga solo de la cadera.
@@ -89,7 +89,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   naranja junto a cada uno). Los guiones de render y los recortes de las láminas no van al repositorio: están en los
   archivos del proyecto, carpeta `wendigos-herramientas`.
 - **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para las vistas en vivo).
-- **Ojo:** la cola de la bestia de él no puede colgar a plomo tras las patas: sus números salen de la cuenta de la
+- **Ojo:** tras fusionar un PR, comprobar que se fusionó ANTES de reiniciar la rama (el 441 se cerró vacío por
+  encadenar las dos órdenes). Al quitar o añadir una persona del catálogo, `MODELOS` en `src/ui/catalogo-marco.ts`
+  ([guardas.md](guardas.md)). La cola de la bestia de él no puede colgar a plomo tras las patas: sus números salen de la cuenta de la
   zancada. Si cambian astas o postura de una bestia, poner en su `altoEsculpido` el `ALTO` que dice el script al armarla.
   La postura de cada bestia está dos veces, en su script y en `CUERPO_EL` / `CUERPO_ELLA`: cambiarlas juntas.
   Lo que cuelga solo de la espinilla no debe acercarse al gozne de la rodilla más que el grueso del muslo.

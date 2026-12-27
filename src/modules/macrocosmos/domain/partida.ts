@@ -624,6 +624,11 @@ export class Partida {
 
   /** The animal it was sent to, then the others of its group, while it sees them; then it stays there. */
   private eligeAnimal(u: UnidadGuerra, de: Animal): Blanco | undefined {
+    // A rival at hand is no play: the duel is left for another time.
+    if (this.pasos % 5 === u.id % 5 && this.masCerca(u.x, u.z, PARTIDA.vistaM, u.bando, (o) => this.alAlcance(u, o.x, o.z, vuela(o)))) {
+      u.orden = { tipo: "quieto" };
+      return undefined;
+    }
     const a = this.duelos.siguiente(de);
     if (a && this.niebla.ve(u.bando, a.x, a.z)) {
       if (a !== de) u.orden = { tipo: "atacar", a: a.id };

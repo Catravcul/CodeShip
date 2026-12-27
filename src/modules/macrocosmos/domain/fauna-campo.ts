@@ -173,7 +173,9 @@ export class FaunaCampo {
   }
 
   avanza(dt: number): void {
-    for (const m of this.manadas) this.lleva(m, dt);
+    // A group waits for whoever of it is in a duel or resting from one.
+    const esperan = new Set(this.animales.filter((a) => a.duelo).map((a) => a.manada));
+    for (const m of this.manadas) if (!esperan.has(m)) this.lleva(m, dt);
     for (const a of this.animales) if (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined)) this.anda(a, dt);
   }
 

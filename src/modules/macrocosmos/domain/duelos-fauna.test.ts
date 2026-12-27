@@ -59,6 +59,33 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
     const a = p.fauna.animales.find((x) => o.tipo === "atacar" && x.id === o.a)!;
     expect([a.cria, a.manada]).toEqual([false, cria.manada]);
   });
+  it("si llega un rival, dejan el duelo y le hacen frente", () => {
+    const p = guerra();
+    const us = guerreros(p);
+    const elefante = adulto(p, "elefante-africano");
+    junto(p, us, elefante);
+    p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: elefante.id });
+    p.avanza(1);
+    const otro = guerreros(p, 1)[0]!;
+    Object.assign(otro, { x: us[0]!.x + 2, z: us[0]!.z });
+    p.avanza(3);
+    expect(otro.energia).toBeLessThan(nivel(1).energia);
+    expect(us.every((u) => u.descansa > 0 || u.orden.tipo === "quieto")).toBe(true);
+  });
+  it("vencido de camino a otro hábitat, su grupo lo espera y sigue con él", () => {
+    const p = guerra();
+    const viajan = p.fauna.manadas.filter((m) => m.visita && m.casa.lado === 0);
+    for (const m of viajan) m.falta = 0;
+    p.fauna.avanza(0.1);
+    for (let i = 0; i < 200; i++) p.fauna.avanza(0.1);
+    const uno = p.fauna.animales.find((a) => a.manada === viajan[0] && !a.cria)!;
+    p.duelos.siente(uno, 1, 9999);
+    const antes = { x: uno.manada.x, z: uno.manada.z };
+    p.avanza(DUELO_FAUNA.descansaS / 2);
+    expect({ x: uno.manada.x, z: uno.manada.z }).toEqual(antes);
+    p.avanza(200);
+    expect(Math.hypot(uno.x - uno.manada.x, uno.z - uno.manada.z)).toBeLessThan(45);
+  });
   it("dejado en paz, olvida el duelo y se recupera", () => {
     const p = guerra();
     const elefante = adulto(p, "elefante-africano");

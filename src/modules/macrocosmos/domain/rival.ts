@@ -213,6 +213,9 @@ export class Rival {
     const suyos = p.edificios.filter((e) => e.bando === b.id);
     const visita = p.unidades.find((u) => u.bando !== b.id && u.descansa === 0 && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
+      // The hunters too.
+      const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && u.descansa === 0);
+      p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
       const cerca = tropa.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }

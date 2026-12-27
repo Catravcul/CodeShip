@@ -5856,7 +5856,7 @@ PERSONAS = {
                       ]),
     # (clothes, hair and shoes in lamina_kushal.py)
     "kushal": dict(base="hombre", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
-                   talle=dict(brazo=(0.162, 0.84, 0), cabeza=(0.86, 1.490),
+                   talle=dict(brazo=(0.162, 0.84, 0), cabeza=(0.86, 1.490), grosor=(1.18, 1.09),
                               ancho=[(0, .75, .76, 0), (.20, .74, .78, 0), (.60, .72, .78, 0), (.95, .72, .78, 0), (1.10, .74, .82, 0), (1.25, .75, .84, 0), (1.40, .84, .84, 0), (1.47, .76, .80, 0), (1.50, .74, .80, 0), (1.54, .74, .80, 0), (1.62, .84, .85, 0)]),
                    molde=dict(ojo=(.0015, .0055, 0), ojera=(0.026,),
                               perfil=[(1.695, 1.695, -.140), (1.679, 1.679, -.144), (1.655, 1.652, -.142), (1.630, 1.630, -.155), (1.612, 1.609, -.168), (1.599, 1.597, -.150),
@@ -5954,7 +5954,7 @@ PERSONAS = {
                      ]),
     # (clothes, hair and shoes in lamina_domenica.py)
     "domenica": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
-                     talle=dict(brazo=(0.200, 1.0, 0.055), cabeza=(0.86, 1.490),
+                     talle=dict(brazo=(0.200, 1.0, 0.055), cabeza=(0.86, 1.490), grosor=(1.10, 1.10),
                                 ancho=[(0, .92, .90, 0), (.60, .88, .88, 0), (.85, .92, .80, 0), (.95, .93, .78, 0), (1.05, .90, .82, 0), (1.15, .88, .84, 0), (1.25, .87, .94, 0), (1.33, .92, 1.04, 0), (1.43, .82, .88, 0), (1.49, .79, .84, 0), (1.53, .79, .84, 0), (1.62, .84, .85, 0)],
                                 piernas=[(0, .050), (.45, .044), (.88, 0), (2, 0)],
                                 partes={"poncho": [(0, .90, .92, 0), (1.12, 1.08, .90, 0), (1.25, 1.02, .88, 0), (1.35, .82, .84, 0), (1.43, .66, .80, 0), (1.50, .66, .76, 0)],
@@ -5987,7 +5987,7 @@ PERSONAS = {
                      ]),
     # (clothes, hair and shoes in lamina_nevaeh.py)
     "nevaeh": dict(base="mujer", src="lámina de diseño de Berón (2026-12-23)", lamina=True,
-                   talle=dict(brazo=(0.148, 1.0, 0.05), cabeza=(0.86, 1.490),
+                   talle=dict(brazo=(0.148, 1.0, 0.05), cabeza=(0.86, 1.490), grosor=(1.14, 1.14),
                               alto=[(0, 0), (.80, .82), (.95, 1.0), (1.0, 1.055), (1.082, 1.150), (1.225, 1.275), (1.34, 1.356), (1.42, 1.431), (1.47, 1.475), (1.50, 1.50), (2, 2)],
                               ancho=[(0, .78, .84, .004), (.30, .78, .84, .004), (.42, .88, .90, .006), (.62, .78, .84, .006), (.80, .82, .88, .014), (.90, .89, .90, .020), (.975, .91, .93, .024), (1.02, .92, .92, .020), (1.05, .83, .84, .006), (1.12, .76, .76, -.004),
                                      (1.19, .70, .80, -.006), (1.26, .85, .92, -.006), (1.32, .88, .95, -.006), (1.42, .72, .84, 0), (1.46, .68, .80, 0), (1.49, .66, .76, 0), (1.53, .68, .78, 0), (1.62, .84, .85, 0)],
@@ -6267,6 +6267,8 @@ def talle(parts, P):
       alto     [(z, z')]: where each height of the trunk goes
       brazo    (x, k, a): where the arms hang, how much of their thickness stays, and how far they open going down
       cabeza   (k, z0): the head's size about the height z0 of the neck
+      grosor   (k, kb): how much thicker the whole body is, in width and in depth, keeping its figure: the trunk and the
+               legs by k, the arms hang k further out and are kb thicker; the neck and the head stay
       partes   {name: [(z, kx, ky, dy)]}: garments with a width of their own"""
     T = P.get("talle")
     if not T:
@@ -6274,6 +6276,7 @@ def talle(parts, P):
     ax0, (ax1, kb, ab), (kh, z0) = P.get("armX", 0.22), T["brazo"], T["cabeza"]
     alto = np.array(T.get("alto", [(0, 0), (2, 2)]), float)
     zh = float(np.interp(z0, *alto.T))
+    kg, kgb = T.get("grosor", (1, 1))
     for o in parts:
         me, n = o.data, len(o.data.vertices)
         c = np.empty(n * 3)
@@ -6299,9 +6302,11 @@ def talle(parts, P):
         x, y, z = c.T
         z1 = np.interp(z, *alto.T)
         pasos = np.interp(z, *np.array(T.get("piernas", [(0, 0), (2, 0)]), float).T) * w[:, 2]
-        tronco = np.stack([x * np.interp(z, zs, kx) + pasos, y * np.interp(z, zs, ky) + np.interp(z, zs, dy), z1], 1)
+        cuello = smoothstep_np(1.40, 1.47, z) * smoothstep_np(0.11, 0.06, np.abs(x))      # (the neck keeps its own)
+        g = 1 + (kg - 1) * (1 - cuello)
+        tronco = np.stack([(x * np.interp(z, zs, kx) + pasos) * g, (y * np.interp(z, zs, ky) + np.interp(z, zs, dy)) * g, z1], 1)
         lado = np.where(x > 0, 1.0, -1.0)
-        brazo = np.stack([lado * (ax1 + ab * np.maximum(1.42 - z, 0)) + (x - lado * ax0) * kb, y * kb, z], 1)
+        brazo = np.stack([lado * (ax1 * kg + ab * np.maximum(1.42 - z, 0)) + (x - lado * ax0) * kb * kgb, y * kb * kgb, z], 1)
         cabeza = np.stack([x * kh, y * kh, zh + (z - z0) * kh], 1)
         c = tronco * (1 - w[:, 0] - w[:, 1])[:, None] + brazo * w[:, :1] + cabeza * w[:, 1:2]
         mi = np.linalg.inv(mw)

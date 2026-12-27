@@ -4,6 +4,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Los uniformes ya no cambian el cuerpo de nadie**: se ajustan a la figura medida de cada uno de los 34 personajes con modelo (tronco, piernas y brazos), y la cabeza, la máscara y las astas de los Wendigos y los jefes de la Sabana se quedan puestas ([catálogo](docs/design/catalogo-personajes.md)).
+- **Kushal, Nevaeh y Doménica, más gruesos**: todo el cuerpo por igual, sin cambiar la figura; cuello y cabeza quedan, y los brazos de Kushal engordan la mitad.
 - **La Wendigo del Polo, forma humana**: lleva la columna de hueso por la espalda, por encima de la melena, y sigue como cola hasta las espinillas, como él.
 - **Catálogo de humanos**: salen también las formas liberadas de los dos Wendigos del Polo (las bestias de hueso), de pie como en su santuario.
 - **Los jefes de la Sabana se llaman Wendigo**: «el Wendigo de la Sabana» y «la Wendigo de la Sabana» en el botón, el Mapa y el catálogo de personas; todos los jefes finales llevan ese nombre, con variaciones por santuario (Berón; [jefes-finales.md](docs/design/jefes-finales.md)).

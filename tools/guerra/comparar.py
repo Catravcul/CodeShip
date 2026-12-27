@@ -76,6 +76,22 @@ VISTAS = {
         "Centro-de-Convivencia-Polar_plantilla-ortografica_v01.png",
         ("frente", (24, 122, 334, 558), 0, 3), ("izquierda", (666, 122, 922, 558), -90, 3), ("derecha", (944, 122, 1204, 558), 90, 3), ("cenital", (1238, 118, 1530, 336), 0, 89), ("foro", (708, 596, 1192, 976), 0, 12),
     ),
+    # The sea bed's (tools/blender/rts_abismo.py): the folder cast-love/water/abism.
+    "abismo-comandante": [
+        (n, "Comandante-Fuego-Abisal/Comandante-Fuego-Abisal_" + f, (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)
+        for n, f, (x0, y0, x1, y1), g, h in (
+            ("raices-y-nucleo", "componentes-raices-nucleo_v01.png", (8, 55, 456, 928), 0, 3), ("frente", "plantilla-ortografica_generada_v02.png", (6, 6, 558, 266), 0, 3),
+            ("lado", "plantilla-ortografica_generada_v02.png", (566, 6, 1108, 266), 90, 3), ("cenital", "plantilla-ortografica_generada_v02.png", (640, 276, 1030, 592), 0, 89),
+        )
+    ],
+    "abismo-maestro": celda(
+        "Edificio-Maestro-Abisal/Edificio-Maestro-Abisal_plantilla-ortografica_generada_v02.png",
+        ("frente", (6, 8, 762, 184), 0, 4), ("espalda", (774, 8, 1530, 184), 180, 4), ("lado", (6, 198, 762, 354), -90, 4), ("cenital", (120, 366, 660, 652), 0, 89),
+    ),
+    "abismo-cultivo": celda(
+        "Centro-de-Cultivo-Abisal/Centro-de-Cultivo-Abisal_plantilla-ortografica_generada_v02.png",
+        ("frente", (6, 6, 762, 182), 0, 4), ("espalda", (774, 6, 1530, 182), 180, 4), ("lado", (774, 192, 1530, 336), 90, 4), ("cenital", (80, 346, 700, 560), 0, 89), ("corte", (6, 572, 712, 1008), 0, 8),
+    ),
 }
 
 if __name__ == "__main__":
@@ -91,7 +107,7 @@ if __name__ == "__main__":
             im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
             im = im.resize((round(im.width * 520 / im.height), 520))
             recortes[k].append((nombre, im))
-            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x8F8F93})
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x8F8F93})
     os.makedirs(destino, exist_ok=True)
     js = os.path.join(destino, "vistas.json")
     with open(js, "w") as h:

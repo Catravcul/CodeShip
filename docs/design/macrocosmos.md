@@ -148,7 +148,7 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
 | Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
 | Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
-| **Mar de nubes** | a 28 m, abarca 11, 7 s | gasta ×0,2 cada segundo, deja lentos y no deja golpear dentro | 26 s |
+| **Mar de nubes** | a 28 m, abarca 11, 4 s | gasta ×0,2 cada segundo, deja lentos y no deja golpear dentro | 30 s |
 | Lluvia de huesos | a 32 m, abarca 6 | gasta ×2 | 24 s |
 | Aletazo | a su alrededor, 14 m | gasta ×0,9, deja lentos 3 s y 1,5 s sin golpear | 26 s |
 | Danza de las grullas | los suyos, 16 m | recobran un 25 % y sienten un 80 % de cada golpe durante 5 s | 35 s |

@@ -87,7 +87,8 @@ export class FaunaCampo {
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
         const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
-        const paso = (f.donde === "agua" ? 0.9 : 2) + f.largoM * (f.donde === "agua" ? 1.1 : 1.9);
+        const largo = f.comoM ?? f.largoM;
+        const paso = (f.donde === "agua" ? 0.9 : 2) + largo * (f.donde === "agua" ? 1.1 : 1.9);
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
           const a = j * 2.39996 + semilla;
@@ -96,7 +97,7 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: f.largoM * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
       });
     });
@@ -129,9 +130,10 @@ export class FaunaCampo {
     return this.llegadas.get(h);
   }
 
-  /** Where one of a group can stand: those of the water, in it; the others, on open ground and in the woods. */
+  /** Where one of a group can stand: those of a pool, in it; the others, on open ground and in the woods, on their side of the water's barrier. */
   pisa(m: Manada, x: number, z: number): boolean {
     const tipo = this.t.tipo(x, z);
+    if (this.t.bajoAgua(x, z) !== this.t.bajoAgua(m.casa.x, m.casa.z)) return false;
     return m.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE;
   }
 

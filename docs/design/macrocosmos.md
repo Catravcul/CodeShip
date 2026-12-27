@@ -153,6 +153,8 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Aletazo | a su alrededor, 14 m | gasta ×0,9, deja lentos 3 s y 1,5 s sin golpear | 26 s |
 | Danza de las grullas | los suyos, 16 m | recobran un 25 % y sienten un 80 % de cada golpe durante 5 s | 35 s |
 | Manto de plumas | ella misma | siente un 35 % de cada golpe durante 8 s y recobra un 10 % | 40 s |
+| Corriente del abismo (héroe del fondo) | a 28 m, abarca 11, se queda 6 s | cada segundo gasta ×0,3 y frena al 40 % | 22 s |
+| Nube de tinta (héroe del fondo) | a 24 m, abarca 8 | 3 s sin golpear ni lanzar, y lentos | 30 s |
 | Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
@@ -451,13 +453,13 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
   tomado de su escena):
 
-  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) |
-  | --- | --- | --- | --- |
-  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales |
-  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas |
-  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros | El pinar de pino azul: markhores |
-  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres |
-  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales |
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) | El fondo de la fosa ([santuario2.md](santuario2.md)) |
+  | --- | --- | --- | --- | --- |
+  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales | La compuerta de la nave, abierta: pepinos de mar y anfípodos en su borde |
+  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas | El campo de xenofióforos: ofiuras y el pepino nadador |
+  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros | El pinar de pino azul: markhores | La carroña: peces caracol, anfípodos y un gusano de escamas |
+  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres | Las chimeneas: anfípodos gigantes y el pez cusk |
+  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales | Las lavas del volcán: pepinos de mar y el pez cusk |
 
   **En el mapa redondo, cada hábitat lleva una señal** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
@@ -579,9 +581,40 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Falta**: sus dos jefes finales, por diseñar con Berón: sin ellos nadie juega el nivel 5 en una guerra con el
   reino. Su catástrofe es la tormenta eléctrica ([catastrofe-guardian.md](catastrofe-guardian.md)).
 
+### 7.7 El fondo de la fosa: el agua, la barrera y las burbujas (Berón 2026-12-27 22:44)
+
+> «agrega el fondo-marino a las guerras […] crear una barrera natural entre el mapa de agua y los demás en caso que no
+> sean del mismo tipo y así los del agua saldrían por esa barrera a la superficie y los de la superficie u otro lugar
+> cruzan la barrera para entrar en el mapa de agua, para que puedan crear sus edificaciones en estos entornos los
+> terrestres crearán burbujas y dentro irán sus edificios, los de agua también crearán sus burbujas en la superficie y
+> flotarán, pues sus edificios son burbujas en sí».
+
+- **La tierra de los de agua está sumergida** (`medio: "agua"` en su entrada; `Terreno.mar`, `bajoAgua`): sus bases, sus
+  puntos clave y sus hábitats, enteros. El centro no es de nadie y queda en seco, salvo que todos sean de agua. Dos bandos
+  de agua vecinos comparten el mar, sin barrera; todos los demás cuentan como un solo tipo, el del aire.
+- **La barrera** corre por la frontera: el bosque que había junto a ella es arrecife (`inunda`, `arrecifeCeldas`), así que se
+  cruza por caminos y claros, en los dos sentidos y cualquiera, sin coste ni espera. Nadie pisaba ese bosque: las vías y las
+  distancias son las de cualquier mapa (`terreno.test.ts`). Se ve como una cortina de agua que cae, de 15 m, y se abre
+  en aros cuando alguien la cruza. Los animales no la cruzan: cada tierra guarda un paso de bosque entre sus hábitats
+  (`abreFauna`).
+- **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
+  agua flotando a 5,5 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
+  fuera); las reglas del edificio son las mismas. La gente fuera de su medio lleva la suya, pequeña (*añadido nuestro*).
+  Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
+- **Cómo se pinta** (`mar-guerra.ts`, `guerra-niebla.ts`): todo lo que está bajo el agua toma su azul y una luz que se
+  mueve; en el mapa redondo, el mar es azul. Lo que crece son corales, esponjas, plumas de mar, chimeneas y lava.
+- **Su gente**: esfera de agua; maestros del pez caracol, el anfípodo gigante y el pez cusk (*propuesta nuestra*); guardianes,
+  el Ichthyotitan y las corrientes que chocan; sus seis insignias (los dos corales no andan: se deslizan). Sus animales
+  reales miden centímetros, así que se dibujan y juegan como si midieran de 0,6 a 2,2 m (`comoM`, licencia).
+- **Sus edificios** son los del abismo ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Abismo»), con el
+  Comandante del Fuego Abisal como colosal (`colosal`: nombre y palabras propios, las reglas del Comandante del Agua). El
+  Huerto solar, el Taller, la Gestión hídrica y el Hospital son burbujas de cristal y coral hechas por código (`CAMARAS`,
+  `DENTRO` de `guerra-modelos.ts`). En sus puntos clave está el Comandante del Agua.
+- **Falta**: sus dos jefes finales, en marcha en otra rama; sin ellos nadie juega el nivel 5 en una guerra con el fondo.
+
 ## 8. Lo que queda
 
-- Los demás santuarios en la guerra (selva, nave, fondo…), cada uno con sus edificios.
+- Los demás santuarios en la guerra (selva, nave…), cada uno con sus edificios.
 - Los edificios reales que falten (hoy los de `SENAS`), y guerras entre personas.
 - Que lo absorbido se reconstruya de verdad en el santuario (hoy, la lista al final), territorio y acuerdos.
 - La primera guerra guionizada (canon §6), más dificultades del rival.

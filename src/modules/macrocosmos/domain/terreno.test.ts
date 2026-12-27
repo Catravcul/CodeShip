@@ -6,6 +6,7 @@ import { ALIMENTACION } from "@modules/fauna/data/morfologia/alimentacion";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { FaunaCampo } from "./fauna-campo";
+import { terrenoDe } from "./partida";
 import { AGUA, BOSQUE, LIBRE, MONTANA, Terreno, solaresPunto } from "./terreno";
 
 const CUANTOS = [2, 3, 4, 5, 6, 7, 8];
@@ -99,6 +100,56 @@ describe("la tierra de cañones (el reino de las nubes, Berón 2026-12-27: monta
       expect(roca, `${n}`).toBeGreaterThan(bosque * 2);
       expect(bosque, `${n}: quedan pinos`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("la barrera natural entre el agua y el aire (Berón 2026-12-27)", () => {
+  const casos = [[2, [0]], [2, [1]], [3, [0, 1]], [5, [2]], [8, [0, 1, 4]]] as const;
+  it("la tierra de los de agua queda sumergida, con sus bases, sus puntos clave y sus hábitats enteros; la de los demás y el centro, en seco", () => {
+    for (const [n, aguas] of casos) {
+      const t = new Terreno(n, new Set(), new Set<number>(aguas));
+      const mar = new Set<number>(aguas);
+      expect(t.barrera).toBe(true);
+      t.bases.forEach((b, i) => expect(t.bajoAgua(b.x, b.z), `${n}: base ${i}`).toBe(mar.has(i)));
+      t.puntos.forEach((q, k) => {
+        for (const s of [q, ...solaresPunto(q)]) expect(t.bajoAgua(s.x, s.z), `${n}: punto ${k}`).toBe(k > 0 && mar.has(t.ladoPunto(k)!));
+      });
+      t.deHabitat.forEach((v, k) => v && expect(t.mar[k]).toBe(+mar.has(t.habitats[v - 1]!.lado)));
+    }
+  });
+  it("no cambia por dónde se anda, ni lo que se ve: solo el bosque de la frontera es arrecife, y se cruza en los dos sentidos", () => {
+    for (const [n, aguas] of casos) {
+      const seco = terrenos.get(n)!;
+      const t = new Terreno(n, new Set(), new Set<number>(aguas));
+      let pasos = 0;
+      t.celdas.forEach((v, k) => {
+        if (v !== seco.celdas[k]) expect([seco.celdas[k], v], `${n}`).toEqual([BOSQUE, MONTANA]);
+        // Right at the border there is no wood, but there is where to go through.
+        for (const o of [k + 1, k + t.lado]) if (o % t.lado && o < t.mar.length && t.mar[o] !== t.mar[k]) {
+          expect(v, `${n}`).not.toBe(BOSQUE);
+          expect(t.celdas[o], `${n}`).not.toBe(BOSQUE);
+          if (v === LIBRE && t.celdas[o] === LIBRE) pasos++;
+        }
+      });
+      expect(pasos, `${n}`).toBeGreaterThan(4);
+      const [a, b] = [t.bases[aguas[0]]!, t.bases[t.bases.findIndex((_, i) => !(aguas as readonly number[]).includes(i))]!];
+      expect(t.distancia(a.x, a.z, b)).toBe(seco.distancia(a.x, a.z, b));
+      expect(t.distancia(b.x, b.z, a)).toBe(seco.distancia(b.x, b.z, a));
+    }
+  });
+  it("los animales no la cruzan, tampoco tras quien los reta", () => {
+    const t = terrenoDe(["fondo", "sabana"]);
+    const fauna = new FaunaCampo(t, ["fondo", "sabana"]);
+    for (const m of fauna.manadas) for (const b of t.bases) expect(fauna.pisa(m, b.x, b.z), m.especie).toBe(m.donde !== "agua" && b === t.bases[m.casa.lado]);
+  });
+  it("entre dos del mismo medio no hay barrera", () => {
+    const todo = new Terreno(3, new Set(), new Set([0, 1, 2]));
+    expect(todo.barrera).toBe(false);
+    expect(todo.mar.every((v) => v === 1)).toBe(true);
+    expect(todo.celdas).toEqual(terrenos.get(3)!.celdas);
+    const nada = terrenos.get(3)!;
+    expect(nada.barrera).toBe(false);
+    expect(nada.mar.some((v) => v)).toBe(false);
   });
 });
 
@@ -215,7 +266,7 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
     cada((t, n) => {
       const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
       // (as the match makes it: the rock of the gorges closes some of the animals' ways)
-      t = new Terreno(n, new Set(santuarios.flatMap((s, i) => (SANTUARIOS_GUERRA.find((q) => q.escenario === s)!.canones ? [i] : []))));
+      t = terrenoDe(santuarios);
       const viajeras = new FaunaCampo(t, santuarios).manadas.filter((m) => m.visita);
       expect(viajeras.length, `${n}`).toBeGreaterThanOrEqual(n * 2);
       for (const m of viajeras) {

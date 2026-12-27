@@ -82,6 +82,9 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   { id: "aletazo", nombre: "Aletazo", icono: "🪽", da: "Abre las alas de golpe: gasta a quienes tiene alrededor, los deja lentos y sin golpear un momento", donde: "propio", radioM: 14, enfriaS: 26, coste: { energia: 45 }, efecto: { fuerza: 0.9, frena: { s: 3, paso: 0.5 }, calla: 1.5 }, color: 0xbfd0dc, forma: "onda" },
   { id: "danza-grullas", nombre: "Danza de las grullas", icono: "🕊️", da: "Los suyos a su alrededor recobran una cuarta parte de su energía y sienten menos cada golpe durante 5 s", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.25, abriga: { s: 5, siente: 0.8 } }, color: 0xffffff, forma: "onda" },
   { id: "manto-plumas", nombre: "Manto de plumas", icono: "🪶", da: "Se envuelve en sus alas: siente solo un tercio de cada golpe durante 8 s y recobra algo de energía", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 8, siente: 0.35 }, recobra: 0.1 }, color: 0xeef6ff, forma: "onda" },
+  // The trench's (ours): the currents that meet there, and the ink of who hides in the dark.
+  { id: "corriente", nombre: "Corriente del abismo", icono: "🌊", da: "Un remolino de agua que se queda 6 s: gasta cada segundo y arrastra a quien lo cruza, que apenas avanza", donde: "lugar", alcanceM: 28, radioM: 11, duraS: 6, cadaS: 1, enfriaS: 22, coste: { energia: 40 }, efecto: { fuerza: 0.3, frena: { s: 1.5, paso: 0.4 } }, color: 0x2f9fd0, forma: "ventisca" },
+  { id: "tinta", nombre: "Nube de tinta", icono: "🦑", da: "Tinta que lo tapa todo: a quien alcanza lo deja 3 s sin golpear ni lanzar, y lento", donde: "lugar", alcanceM: 24, radioM: 8, enfriaS: 30, coste: { energia: 40 }, efecto: { calla: 3, frena: { s: 3, paso: 0.6 } }, color: 0x2a2348, forma: "esfera" },
   // The hero's, at its last level (ours): the four spheres in one.
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
@@ -112,6 +115,7 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
   reino: ["esfera-aire", "polen", "ventisca", "savia", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
+  fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "cuatro-elementos"],
 };
 
 /**

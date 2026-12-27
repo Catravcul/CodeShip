@@ -104,7 +104,8 @@ export class Terreno {
   private readonly campos = new Map<number, Campo>();
   private readonly camposFauna = new Map<number, Campo>();
 
-  constructor(readonly n: number) {
+  /** `canones`: the sides whose land is a gorge (santuarios-guerra.ts `canones`). */
+  constructor(readonly n: number, canones: ReadonlySet<number> = new Set()) {
     this.radio = radioCampo(n);
     this.bases = basesDe(n);
     this.puntos = puntosClave(n);
@@ -113,6 +114,7 @@ export class Terreno {
     this.deHabitat = new Uint8Array(this.lado * this.lado);
     this.dibuja();
     this.cierraSueltos();
+    if (canones.size) this.encanona(canones);
   }
 
   /** The column or row of a coordinate, and the middle of one. */
@@ -327,6 +329,18 @@ export class Terreno {
     const c = this.campoA(b.x, b.z);
     this.campos.clear();
     for (let k = 0; k < c.length; k++) if (this.celdas[k] === LIBRE && c[k]! < 0) this.celdas[k] = BOSQUE;
+  }
+
+  /**
+   * A gorge's land: most of its woods are rock, so that its roads run between walls. Nobody of a side walks either, so
+   * the ways, and what is seen, are the same as in any other land; some pines are left.
+   */
+  private encanona(lados: ReadonlySet<number>): void {
+    for (let k = 0; k < this.celdas.length; k++) {
+      if (this.celdas[k] !== BOSQUE) continue;
+      const [x, z] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
+      if (ruido(x / 19 + 7, z / 19) < 0.68 && lados.has(this.dueno(x, z))) this.celdas[k] = MONTANA;
+    }
   }
 
   /** The nearest point one can stand on. */

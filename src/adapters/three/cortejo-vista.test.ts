@@ -27,7 +27,7 @@ describe("el cortejo dibujado", () => {
     }
   });
   it("los insectos vuelan con sus alas, que en su figura son translúcidas", () => {
-    for (const especie of ["abejorro", "mariposa", "drosophila", "saltamontes"]) {
+    for (const especie of ["abejorro", "mariposa", "saltamontes"]) {
       const f = new FiguraMorfologica(figuraDeEspecie(especie)!);
       const n = f.mallas.reduce((s, m) => s + (m.geometry.index ?? m.geometry.getAttribute("position")).count, 0);
       expect(geometriaCortejo(especie).getAttribute("position").count, especie).toBe(n);

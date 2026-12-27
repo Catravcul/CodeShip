@@ -1,3 +1,4 @@
+import { CONDUCTAS_AVES_INSIGNIA } from "./conductas-aves-insignia";
 import { CONDUCTAS_BOMBYX } from "./conductas-bombyx";
 import { CONDUCTAS_INSECTOS } from "./conductas-insectos";
 import { CONDUCTAS_S1 } from "./conductas-s1";
@@ -33,7 +34,7 @@ import type { Categoria, Conducta } from "./conductas";
  * fauna de la selva amazónica del 1, Mamirauá (`conductas-selva.ts`); y (SM4b) las de las especies que añade la sabana
  * nueva (`conductas-sabana-map.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_WENDIGO, ...CONDUCTAS_SABANA, ...CONDUCTAS_SABANA_MAP, ...CONDUCTAS_SABANA_MAP_2, ...CONDUCTAS_SELVA, ...CONDUCTAS_BOMBYX];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_AVES_INSIGNIA, ...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S1_ARTICO, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_S2_HADAL, ...CONDUCTAS_S2_HADAL_RICO, ...CONDUCTAS_EXPLOTADOS, ...CONDUCTAS_DRAGON, ...CONDUCTAS_WENDIGO, ...CONDUCTAS_SABANA, ...CONDUCTAS_SABANA_MAP, ...CONDUCTAS_SABANA_MAP_2, ...CONDUCTAS_SELVA, ...CONDUCTAS_BOMBYX];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

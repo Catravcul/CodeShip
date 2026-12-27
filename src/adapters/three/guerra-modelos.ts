@@ -2,8 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
-import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
-import { MAESTROS_POLO } from "@modules/maestros/data/polo";
+import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
 import { bakeFigure } from "./figura-lejana";
 import { CubeFigure } from "./interior/figure";
@@ -54,9 +53,10 @@ const ronda = (n: number, r: number, f: (a: number, x: number, z: number) => THR
   Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2).flatMap((a) => f(a, Math.sin(a) * r, Math.cos(a) * r));
 
 interface Tonos { readonly tronco: number; readonly copa: number; readonly copa2: number; readonly suelo: number }
-/** Wood and leaves in the savanna; in the pole, trunks of water and crowns of snow. */
+/** Wood and leaves in the savanna; in the pole, trunks of water and crowns of snow; in the kingdom of clouds, pale wood and the green of high meadows. */
 const TONOS: Readonly<Record<string, Tonos>> = {
   sabana: { tronco: 0x7a5636, copa: 0x86a23c, copa2: 0x5f8432, suelo: 0xb08c54 },
+  reino: { tronco: 0xb08a58, copa: 0x9cc27a, copa2: 0x6fa08a, suelo: 0xe6dfcf },
   "polo-dragon": { tronco: 0x3f93b8, copa: 0xf2f8fc, copa2: 0xc4e2f0, suelo: 0xa9c4d2 },
 };
 
@@ -137,13 +137,38 @@ const SENAS: Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>> = {
 const residencia = (t: Tonos) => [...ronda(5, 5.6, (_a, x, z) => [pieza(bola(2.6), 0xe6c48a, [x, 2, z], [0, 0, 0], [1, 0.9, 1])]), ...arbol(t, 0, 0, 7, 5)];
 const nucleoSantuario = (t: Tonos) => [pieza(tubo(9, 10, 1.4, 18), t.suelo, [0, 0.7, 0]), ...ronda(4, 6, (_a, x, z) => arbol(t, x, z, 9, 4)), ...arbol(t, 0, 0, 14, 6)];
 
+/** A round open pavilion of the kingdom of clouds: a white terrace, its columns and a dome of gold. */
+const pabellon = (x: number, z: number, y: number, r: number, alto: number): THREE.BufferGeometry[] => [
+  pieza(tubo(r * 1.15, r * 1.25, 0.6, 14), 0xf6f3ea, [x, y + 0.3, z]),
+  pieza(tubo(r * 0.55, r * 0.6, alto, 10), 0x7f9fc4, [x, y + alto / 2, z]),
+  ...ronda(7, r * 0.9, (_a, cx, cz) => [pieza(tubo(r * 0.08, r * 0.1, alto, 5), 0xfffdf6, [x + cx, y + alto / 2, z + cz])]),
+  pieza(tubo(r * 1.08, r * 1.12, 0.5, 14), 0xe9dfc4, [x, y + alto, z]),
+  pieza(new THREE.SphereGeometry(r * 0.98, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xe0ad45, [x, y + alto + 0.2, z], [0, 0, 0], [1, 0.8, 1]),
+  pieza(new THREE.ConeGeometry(r * 0.12, r * 0.9, 5), 0xfff0c0, [x, y + alto + r * 1.15, z]),
+];
+/** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
+const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
+  reino: {
+    principal: (t) => [...ronda(5, 6.6, (a, x, z) => (Math.round(a * 10) % 2 ? arbol(t, x, z, 2.6, 2.6) : pabellon(x, z, 0.4, 1.9, 3))), pieza(tubo(5, 5.6, 2.4, 16), 0xf6f3ea, [0, 1.2, 0]), ...pabellon(0, 0, 2.2, 3.7, 5)],
+    residencias: (t) => [...ronda(5, 5.8, (_a, x, z) => pabellon(x, z, 0.3, 1.8, 2.2)), ...arbol(t, 0, 0, 4.5, 4)],
+  },
+};
+
 /** A building made here: its plinth and its own signs. */
 export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
   if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
-  const senas = SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
+  const senas = PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
 }
+
+/** What a floating building stands on: a bank of cloud 1 of radius, flat on top at y 0 and 1 deep. */
+export const nubeSuelo = (): THREE.BufferGeometry =>
+  une([
+    pieza(tubo(0.98, 0.86, 0.3, 16), 0xf7fafd, [0, -0.15, 0]),
+    ...ronda(9, 0.8, (a, x, z) => [pieza(bola(0.3), a % 1.4 < 0.7 ? 0xffffff : 0xdfe9f4, [x, -0.3, z], [a, a, 0], [1, 0.95, 1])]),
+    ...ronda(5, 0.42, (a, x, z) => [pieza(bola(0.36), 0xc3d3e6, [x, -0.55, z], [a, 0, a], [1, 1.15, 1])]),
+  ]);
 
 const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>>>();
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
@@ -222,12 +247,11 @@ async function enPoses(archivo: string, alto: number): Promise<Readonly<Record<P
   return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
 }
 
-const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];
 /** The masters drawn each in their own way; those of the other trades, as their animal alone. */
 export type OficioMaestro = "guerrero" | "adepto";
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
 export function figuraMaestro(id: string, ancho = 0.15): CubeFigure {
-  const h = MAESTROS.find((m) => m.id === id)!.humana;
+  const h = maestroGuerra(id).humana;
   const f = new CubeFigure(h.piel, h.ropa, h.piel);
   f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
   vestirAnimal(f, id);
@@ -243,7 +267,7 @@ export const anchoMaestro = (oficio?: OficioMaestro): number => (oficio === "gue
  * staff flat.
  */
 export function aviosMaestro(id: string, oficio: OficioMaestro, esfera: number, a: number, H: number): readonly THREE.BufferGeometry[] {
-  const { ropa } = MAESTROS.find((m) => m.id === id)!.humana;
+  const { ropa } = maestroGuerra(id).humana;
   const ACERO = 0xc3c8d2;
   const hombro = (s: number) => pieza(caja(a * 0.62, H * 0.075, H * 0.17), ACERO, [s * a * 0.74, H * 0.775, 0], [0, 0, -s * 0.22]);
   return oficio === "guerrero"

@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, niv
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, guardianesDe, santuarioGuerra, traeClave, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, esDeAgua, guardianesDe, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
@@ -207,6 +207,19 @@ type Blanco =
   | { readonly e: EdificioGuerra; readonly u?: undefined; readonly a?: undefined }
   | { readonly a: Animal; readonly u?: undefined; readonly e?: undefined };
 
+/** The field of a war, by its sides' sanctuaries: whose land is a gorge, whose lies under water. */
+export const terrenoDe = (santuarios: readonly string[]): Terreno => {
+  const con = (f: (s: SantuarioGuerra) => boolean) => new Set(santuarios.flatMap((s, i) => (f(santuarioGuerra(s)!) ? [i] : [])));
+  return new Terreno(santuarios.length, con((s) => !!s.canones), con(esDeAgua));
+};
+/** What a building's bubble is full of. */
+export type Burbuja = "aire" | "agua";
+/** The bubble a building of a sanctuary needs at a point: none in its own medium. */
+export function burbujaEn(t: Terreno, santuario: string, x: number, z: number): Burbuja | undefined {
+  const suyo = esDeAgua(santuarioGuerra(santuario)!);
+  return suyo === t.bajoAgua(x, z) ? undefined : suyo ? "agua" : "aire";
+}
+
 export class Partida {
   tiempo = 0;
   readonly bandos: BandoGuerra[];
@@ -238,7 +251,7 @@ export class Partida {
   private celdas = new Map<number, UnidadGuerra[]>();
 
   constructor(o: OpcionesPartida) {
-    this.terreno = new Terreno(o.bandos.length, new Set(o.bandos.flatMap((b, i) => (santuarioGuerra(b.santuario)?.canones ? [i] : []))));
+    this.terreno = terrenoDe(o.bandos.map((b) => b.santuario));
     this.niebla = new Niebla(this.terreno, o.bandos.length);
     this.solaresPuntos = this.terreno.puntos.flatMap(solaresPunto);
     const { bases } = this.terreno;
@@ -335,6 +348,15 @@ export class Partida {
   /** What the commander of the key place here carries per minute (a Solar one, energy too). */
   traeEn(x: number, z: number): TraeClave {
     return traeClave(this.santuarioClave(x, z));
+  }
+
+  /**
+   * The bubble a building stands in, where its own people could not otherwise live (Berón 2026-12-27: «los terrestres
+   * crearán burbujas y dentro irán sus edificios, los de agua también crearán sus burbujas en la superficie y flotarán»):
+   * of air on the seabed, of water on dry land. It comes with the building, free: nobody loses by building abroad.
+   */
+  burbuja(e: { readonly bando: number; readonly x: number; readonly z: number }): Burbuja | undefined {
+    return burbujaEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
   }
 
   /** What the commanders of its key places carry to it per minute, all together. */

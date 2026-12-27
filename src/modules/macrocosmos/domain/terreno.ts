@@ -101,20 +101,26 @@ export class Terreno {
   /** The habitats, and at each cell which one it belongs to (its place in the list + 1; 0: none). */
   habitats: readonly HabitatCampo[] = [];
   readonly deHabitat: Uint8Array;
+  /** At each cell, whether it lies under water (1): the land of the water sides. */
+  readonly mar: Uint8Array;
   private readonly campos = new Map<number, Campo>();
   private readonly camposFauna = new Map<number, Campo>();
 
-  /** `canones`: the sides whose land is a gorge (santuarios-guerra.ts `canones`). */
-  constructor(readonly n: number, canones: ReadonlySet<number> = new Set()) {
+  /** The sides whose land is a gorge (santuarios-guerra.ts `canones`), and those whose land is under water (`medio`). */
+  constructor(readonly n: number, canones: ReadonlySet<number> = new Set(), private readonly aguas: ReadonlySet<number> = new Set()) {
     this.radio = radioCampo(n);
     this.bases = basesDe(n);
     this.puntos = puntosClave(n);
     this.lado = Math.ceil((this.radio * 2) / MAPA.celdaM) + 2;
     this.celdas = new Uint8Array(this.lado * this.lado);
     this.deHabitat = new Uint8Array(this.lado * this.lado);
+    this.mar = new Uint8Array(this.lado * this.lado);
     this.dibuja();
     this.cierraSueltos();
+    const bosque = this.barrera ? this.celdas.slice() : undefined;
     if (canones.size) this.encanona(canones);
+    if (aguas.size) this.inunda();
+    if (bosque) this.abreFauna(bosque);
   }
 
   /** The column or row of a coordinate, and the middle of one. */
@@ -148,6 +154,15 @@ export class Terreno {
       if (d < dm) (dm = d), (mejor = i);
     });
     return mejor;
+  }
+  /** Whether a point lies under water: on a water side's land. The middle is nobody's, and dry unless every side is a water one. */
+  bajoAgua(x: number, z: number): boolean {
+    const k = this.celda(x, z);
+    return k >= 0 && this.mar[k] === 1;
+  }
+  /** Whether water and air meet on this field (then the barrier stands between them). */
+  get barrera(): boolean {
+    return this.aguas.size > 0 && this.aguas.size < this.n;
   }
   /** What there is at a point (outside the field, mountain). */
   tipo(x: number, z: number): number {
@@ -351,6 +366,74 @@ export class Terreno {
     }
   }
 
+  /**
+   * The water sides' land floods, and THE NATURAL BARRIER stands where it meets the air (Berón 2026-12-27: «una barrera
+   * natural entre el mapa de agua y los demás en caso que no sean del mismo tipo»): the woods along it are reef, so it is
+   * gone through by the roads and meadows, both ways and by anyone. Nobody walked those woods: the ways are the same as
+   * in any other field. Two water sides, side by side, share their sea.
+   */
+  private inunda(): void {
+    const { lado, mar, celdas } = this;
+    const seco = COMANDANTE.claroM + MAPA.muroCentroM;
+    for (let k = 0; k < mar.length; k++) {
+      const [x, z] = [this.medio(k % lado), this.medio(Math.floor(k / lado))];
+      const suyo = this.habitats[this.deHabitat[k]! - 1]?.lado ?? this.dueno(x, z);
+      mar[k] = +(this.aguas.has(suyo) && (!this.barrera || Math.hypot(x, z) >= seco));
+    }
+    if (!this.barrera) return;
+    const r = MAPA.arrecifeCeldas;
+    for (let j = r; j < lado - r; j++) for (let i = r; i < lado - r; i++) {
+      const k = j * lado + i;
+      if (celdas[k] !== BOSQUE) continue;
+      let junto = false;
+      for (let b = -r; b <= r && !junto; b++) for (let a = -r; a <= r; a++) if (mar[k + b * lado + a] !== mar[k]) junto = true;
+      if (junto) celdas[k] = MONTANA;
+    }
+  }
+
+  /**
+   * With a barrier the animals keep to their own medium, so each land needs a way of its own between its habitats: where
+   * the gorge's or the reef's rock closed it, a strip of the wood that was there (`antes`) stays wood. People never walked it.
+   */
+  private abreFauna(antes: Uint8Array): void {
+    const { lado, mar, celdas } = this;
+    const lejos = this.lejosDeObra();
+    this.bases.forEach((_, de) => {
+      const [casa, ...otros] = this.habitats.filter((h) => h.lado === de);
+      if (!casa) return;
+      const fin = this.celdaJunto(casa);
+      const abierto = antes.map((v, k) => {
+        if ((v !== LIBRE && v !== BOSQUE) || mar[k] !== mar[fin] || !lejos(k)) return 0;
+        // Off the very border: there, all that was wood is reef.
+        return +(celdas[k] === LIBRE || [1, -1, lado, -lado].every((d) => mar[k + d] === mar[k]));
+      });
+      const c = this.dial(fin, abierto);
+      const abre = (k: number) => void (celdas[k] === MONTANA && (celdas[k] = BOSQUE));
+      for (const h of otros) {
+        let k = this.celdaJunto(h);
+        while (c[k]! > 0) {
+          const paso = VECINOS.find(([a, b, d]) => c[k + b * lado + a] === c[k]! - d && (!a || !b || (abierto[k + a] && abierto[k + b * lado])))!;
+          const [a, b] = paso;
+          abre(k + a), abre(k + b * lado), abre((k += b * lado + a));
+        }
+      }
+    });
+  }
+  /** Open ground beside a habitat's core. */
+  private celdaJunto(h: HabitatCampo): number {
+    const q = this.pisable(h.x + h.nucleoM + 8, h.z);
+    return this.celda(q.x, q.z);
+  }
+  /** Whether a cell is off the bases and off each plot of the key places. */
+  private lejosDeObra(): (k: number) => boolean {
+    const solares = this.puntos.flatMap(solaresPunto);
+    const obra = Math.max(...Object.entries(RADIO).filter(([k]) => k !== "principal").map(([, r]) => r));
+    return (k) => {
+      const [px, pz] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
+      return this.bases.every((b) => Math.hypot(px - b.x, pz - b.z) > MAPA.claroBaseM) && solares.every((p) => Math.hypot(px - p.x, pz - p.z) > obra);
+    };
+  }
+
   /** The nearest point one can stand on. */
   pisable(x: number, z: number): Punto {
     if (this.libre(x, z)) return { x, z };
@@ -401,7 +484,8 @@ export class Terreno {
   /**
    * The ways of the animals to a place: they walk the woods too (no wall of ours holds them: Berón 2026-12-27, «se deben
    * mover libremente por el mapa»), but keep off the mountains, the water, the bases and each plot of the key places
-   * (between two plots they pass: a road may have no other way on). A few kept, like the troops'.
+   * (between two plots they pass: a road may have no other way on), and in their own medium: a fish does not go through
+   * the barrier, nor a lion. A few kept, like the troops'.
    */
   campoFauna(x: number, z: number): Campo {
     const fin = this.celda(x, z);
@@ -411,13 +495,8 @@ export class Terreno {
       this.camposFauna.set(fin, c);
       return c;
     }
-    const solares = this.puntos.flatMap(solaresPunto);
-    const obra = Math.max(...Object.entries(RADIO).filter(([k]) => k !== "principal").map(([, r]) => r));
-    const abierto = this.celdas.map((v, k) => {
-      if (v !== LIBRE && v !== BOSQUE) return 0;
-      const [px, pz] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
-      return +(this.bases.every((b) => Math.hypot(px - b.x, pz - b.z) > MAPA.claroBaseM) && solares.every((p) => Math.hypot(px - p.x, pz - p.z) > obra));
-    });
+    const lejos = this.lejosDeObra();
+    const abierto = this.celdas.map((v, k) => +((v === LIBRE || v === BOSQUE) && this.mar[k] === this.mar[fin] && lejos(k)));
     abierto[fin] = 1;
     this.camposFauna.set(fin, (c = this.dial(fin, abierto)));
     if (this.camposFauna.size > CAMPOS_FAUNA) this.camposFauna.delete(this.camposFauna.keys().next().value!);

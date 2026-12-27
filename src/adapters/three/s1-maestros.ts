@@ -24,8 +24,10 @@ export function vestirAnimal(f: CubeFigure, id: string): void {
   const m = morfologia(id);
   if (!m) return;
   const src = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
-  const craneo = src.nodo("craneo");
-  const K = m.esqueleto.find((h) => h.id === "craneo");
+  // (the fish and the amphipods have a head in one piece, with no skull apart)
+  const hueso = src.nodo("craneo") ? "craneo" : "cabeza";
+  const craneo = src.nodo(hueso);
+  const K = m.esqueleto.find((h) => h.id === hueso);
   if (!craneo || !K) return;
   for (const c of f.headNode.children) c.visible = false;
   const s = ANCHO_CABEZA / Math.max(0.05, K.tam[0]);

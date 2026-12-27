@@ -44,6 +44,12 @@ export interface SantuarioGuerra {
   readonly flotaM?: number;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
+  /**
+   * What its people breathe; none: air. Under «agua» its land lies under water: where it meets a land of air stands the
+   * natural barrier (domain/terreno.ts `inunda`), and a building in the other's medium stands in a bubble of its own
+   * (domain/partida.ts `burbujaEn`). Berón 2026-12-27.
+   */
+  readonly medio?: "agua";
   readonly guardian: { readonly nombre: string; readonly modelo: string };
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
@@ -69,6 +75,11 @@ export interface FaunaHabitat {
   readonly especie: string;
   readonly n: number;
   readonly largoM: number;
+  /**
+   * One too small to be seen from up there (the trench's, of centimetres) is drawn, and duels, as if it were so long (m).
+   * A licence, like `TALLA_VISIBLE_HADAL` in its own scene.
+   */
+  readonly comoM?: number;
   /** How many of them are young (drawn smaller). */
   readonly crias?: number;
   /** Where in the habitat: all over its clearing (default), on the shore of its core, or in its water. */
@@ -96,6 +107,8 @@ export const MANADA_DESDE = 3;
 /** What a group is on the map: one that hunts, a herd, or neither (a loner that grazes, a mother with her young). */
 export type ClaseFauna = "caza" | "manada";
 export const claseFauna = (f: FaunaHabitat): ClaseFauna | undefined => (f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
+
+export const esDeAgua = (s: SantuarioGuerra): boolean => s.medio === "agua";
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -279,6 +292,69 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     ],
     guardian: { nombre: "El dragón", modelo: "dragon" },
     catastrofe: catastrofeDe("reino"),
+  },
+  {
+    // Berón 2026-12-27: «agrega el fondo-marino a las guerras… una barrera natural entre el mapa de agua y los demás».
+    // The trench's floor at 7 300 m (docs/design/santuario2.md; aerial-sanctuary/data/fondo-hadal.ts).
+    escenario: "fondo",
+    nombre: "El fondo de la fosa",
+    esfera: "agua",
+    medio: "agua",
+    // Its own are bubbles drawn by code until each has its model; BIO-001's is the same everywhere.
+    modelos: { comandante: "bio-001" },
+    maestros: ["pez-caracol-hadal", "eurythenes-andhakarae", "bassozetus"],
+    insignias: insigniasDe("fondo"),
+    // Each kind where its scene has it (`ESPECIES_HADAL`, `casas`). Sizes of the groups, ours within the real ones.
+    habitats: [
+      {
+        id: "compuerta",
+        nombre: "La compuerta",
+        fuente: "santuario2.md (fondo-hadal.ts): el sedimento junto a la compuerta de la nave, con sus pepinos de mar y los anfípodos que acuden a su luz",
+        fauna: [
+          { especie: "elpidia", n: 7, largoM: 0.06, comoM: 0.9 },
+          { especie: "hirondellea-dubia", n: 12, largoM: 0.03, comoM: 0.6, donde: "orilla" },
+        ],
+      },
+      {
+        id: "xenofioforos",
+        nombre: "El campo de xenofióforos",
+        fuente: "santuario2.md (fondo-hadal.ts): las ofiuras entre los xenofióforos, y el pepino nadador sobre el sedimento",
+        fauna: [
+          { especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1 },
+          { especie: "enypniastes", n: 1, largoM: 0.25, comoM: 1.7, visita: "compuerta" },
+        ],
+      },
+      {
+        id: "carrona",
+        nombre: "La carroña",
+        fuente: "santuario2.md (fondo-hadal.ts): los anfípodos en enjambre sobre la carroña que cae, y los peces caracol que se los comen",
+        fauna: [
+          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, comoM: 1.6 },
+          { especie: "bathycallisoma-schellenbergi", n: 10, largoM: 0.025, comoM: 0.6 },
+          { especie: "macellicephala", n: 1, largoM: 0.05, comoM: 0.9 },
+        ],
+      },
+      {
+        id: "chimeneas",
+        nombre: "Las chimeneas",
+        fuente: "santuario2.md (fondo-hadal.ts): los anfípodos gigantes y el pez cusk junto a las chimeneas hidrotermales",
+        fauna: [
+          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, comoM: 1, visita: "carrona" },
+          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, donde: "orilla" },
+        ],
+      },
+      {
+        id: "volcan",
+        nombre: "Las lavas del volcán",
+        fuente: "santuario2.md (fondo-hadal.ts): los pepinos de mar sobre el sedimento de las lavas almohadilladas, y el pez cusk que las ronda",
+        fauna: [
+          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9 },
+          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, visita: "chimeneas" },
+        ],
+      },
+    ],
+    guardian: { nombre: "El Ichthyotitan", modelo: "ichthyotitan" },
+    catastrofe: catastrofeDe("fondo"),
   },
 ];
 

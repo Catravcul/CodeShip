@@ -21,6 +21,8 @@ export const MAPA = {
   pasoM: 9,
   /** The wall round the middle's key place. */
   muroCentroM: 22,
+  /** Where water and air meet: so many cells on each side of the border, what was wood is reef (domain/terreno.ts `inunda`). */
+  arrecifeCeldas: 2,
 } as const;
 
 /** The key places: BIO-001's small water commander (canon: its extensions carry water), and the plots round it. */

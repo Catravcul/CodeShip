@@ -425,7 +425,7 @@ function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: 
   if (!oficio) return cuerpo;
   const a = cuerpo.reduce((x, p) => (p.geometry.computeBoundingBox(), Math.max(x, p.geometry.boundingBox!.max.x)), 0);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true });
-  return [...cuerpo, ...aviosMaestro(id, oficio, esfera, a, altoDe(cuerpo)).map(({ hueso, g }) => rigida(AVIO, g, material, hueso))];
+  return [...cuerpo, ...aviosMaestro(id, oficio, esfera, a, altoDe(cuerpo)).map((g) => rigida(AVIO, g, material, "Chest"))];
 }
 const AVIO = "avio";
 

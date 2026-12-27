@@ -1,5 +1,6 @@
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
@@ -47,6 +48,11 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       hecha: "Ya investigada",
+      no: "No sabe ese hechizo",
+      descansa: "Ahora no puede lanzarlo",
+      calla: "Está aturdido: no puede lanzar hechizos",
+      enfria: "Aún no está listo",
+      lejos: "Demasiado lejos: acércalo",
       jefe: `${sinJefe?.nombre ?? "Un santuario"} aún no tiene su jefe final: en esta guerra no juega nadie de nivel 5`,
     }[m] ?? m
   );
@@ -78,6 +84,8 @@ export interface MandoGuerra {
   despedir(): void;
   /** The catastrophe among those chosen changes shape. */
   forma(): void;
+  /** The one chosen casts that spell of its own (data/hechizos.ts): at once round itself, or where the next tap falls. */
+  hechizo(id: string): void;
   irA(x: number, z: number): void;
   velocidad(): number;
   cambiaVelocidad(): void;
@@ -195,6 +203,7 @@ export class GuerraHud {
     // Those chosen take one line over the controls: the camera and the field stay at hand to send them.
     const barra = this.hoja?.tipo === "tropa";
     el.classList.toggle("barra", barra);
+    this.el.classList.toggle("con-barra", barra);
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
     this.arriba();
@@ -340,8 +349,17 @@ export class GuerraHud {
     // Those of more power, by their name.
     const nombre = !uno ? "" : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
     const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> Toca adónde van, a un rival o a un animal</p>
+    return `<p><b>${quien}</b> Toca adónde van, a un rival o a un animal</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
+  }
+
+  /** The spells of the one chosen, a button each (Berón 2026-12-27: «a los wendigos se les debe mostrar una UI con hechizos»); how long each still cools goes apart (`vivos`). */
+  private htmlHechizos(u: UnidadGuerra | undefined): string {
+    if (!u?.hechizos.length) return "";
+    return `<div class="gu-fila gu-hechizos" role="group" aria-label="Hechizos">${u.hechizos.map((id) => {
+      const h = hechizo(id)!;
+      return `<button class="gu-hechizo" data-hechizo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span><b data-p="listo-${id}"></b></button>`;
+    }).join("")}</div>`;
   }
 
   /** The change of shape of the catastrophe, when it is among those chosen: which one it takes, or how long until it may. */
@@ -356,6 +374,14 @@ export class GuerraHud {
   /** What runs by the second about those chosen, apart from the buttons (so none is replaced under a finger). */
   private vivos(us: readonly UnidadGuerra[]): void {
     if (us.length === 1) this.pon("energia", `${Math.ceil(us[0]!.energia)} de ${Math.round(this.m.partida.lleno(us[0]!))} de energía`);
+    if (us.length === 1) for (const id of us[0]!.hechizos) {
+      const { partida: p, mio: b } = this.m;
+      const s = Math.ceil(Math.max(us[0]!.listos[id] ?? 0, us[0]!.conjura) - p.tiempo);
+      this.pon(`listo-${id}`, s > 0 ? `${s} s` : "");
+      // Cooling, or its price is short: dimmed, and a tap says why.
+      const r = p.puedeLanzar(b, us[0]!.id, id);
+      this.el.querySelector(`[data-hechizo="${id}"]`)?.classList.toggle("espera", !r.ok && r.motivo !== "lejos");
+    }
     const u = us.find((x) => x.forma);
     if (!u) return;
     const s = Math.ceil(u.recarga ?? 0);
@@ -398,6 +424,7 @@ export class GuerraHud {
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();
+    else if (d.hechizo) m.hechizo(d.hechizo);
     else if (d.a === "velocidad") m.cambiaVelocidad();
     else if (d.a === "cancelar") m.construir(undefined);
     else if (d.a === "pausa") this.hoja = { tipo: "pausa" };

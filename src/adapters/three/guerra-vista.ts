@@ -486,7 +486,8 @@ export class GuerraVista {
     if (u.abrigo && ahora < u.abrigo.hasta) this.ondas.pon(u.x, 0.6, u.z, this.t, r * 1.55, 1, undefined, _c.set(0xffe9a8));
     if (u.furia && ahora < u.furia.hasta) this.ondas.pon(u.x, 0.45, u.z, -this.t * 2, r * (1.4 + 0.15 * Math.sin(this.t * 8)), 1, undefined, _c.set(0xff5a46));
     if (ahora < (u.callada ?? 0)) this.ondas.pon(u.x, 0.75, u.z, 0, r * 1.1, 1, undefined, _c.set(0x8d8f96));
-    const lanza = u.proximo - this.p.tiempo > 0.75;
+    // Lending a hand in a building, its arms up now and then.
+    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
     const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";

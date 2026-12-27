@@ -45,6 +45,7 @@ El de la guerra es el mismo que cierra los límites de su escena (`protecciones.
 | El cambio, puro y con pruebas | `src/modules/macrocosmos/domain/catastrofe.ts` |
 | Quién es en cada santuario | `catastrofe` en `data/santuarios-guerra.ts` |
 | El dibujo de las dos formas | `src/adapters/three/catastrofe-guerra.ts` |
+| En el catálogo, con sus dos formas como modos | `src/guardianes-catalogo.ts` (`?guardianes=catastrofe-sabana`) |
 | Los gigantes | `tools/blender/gigantes_catastrofe.py` → `public/modelos/guerra/gigante-*.glb.gz` |
 
 Un santuario nuevo en las guerras lleva el suyo: una entrada `catastrofe`, su gigante en el programa de Blender y sus colores

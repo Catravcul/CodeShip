@@ -147,6 +147,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       partida.dejaFormarse(mio);
       mando.alHeroe();
     },
+    ayudar(id) {
+      const u = partida.heroeDe(mio);
+      if (!u) return;
+      partida.mandar(mio, [u.id], { id });
+      hud.aviso(`${mando.heroe!.nombre} va a echar una mano`);
+    },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),
     despedir() {

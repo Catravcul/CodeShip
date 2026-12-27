@@ -4,7 +4,7 @@ import { investigacion } from "../data/investigaciones";
 import { FORMA, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
-import { actividad } from "../data/heroes";
+import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { DuelosFauna } from "./duelos-fauna";
@@ -198,9 +198,9 @@ export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }):
  * heroe si que pueden participar en reparaciones y construcciones disminuyendo el tiempo»): the final bosses and the
  * hero; nobody else.
  */
+export const manosDe = (u: UnidadGuerra): number => (u.heroe ? PARTIDA.ayuda.heroe[u.nivel - 1]! : u.nivel === 5 ? PARTIDA.ayuda.jefe : 0);
 /** Who has the final bosses' passive spell, the freed form (`FORMA_LIBERADA`): they, and not the hero that reaches their level. */
 export const seLibera = (u: Pick<UnidadGuerra, "nivel" | "heroe">): boolean => u.nivel === 5 && !u.heroe;
-export const manosDe = (u: UnidadGuerra): number => (u.heroe ? PARTIDA.ayuda.heroe : u.nivel === 5 ? PARTIDA.ayuda.jefe : 0);
 
 type Blanco =
   | { readonly u: UnidadGuerra; readonly e?: undefined; readonly a?: undefined }
@@ -493,6 +493,7 @@ export class Partida {
           this.sale(u);
           u.rival = undefined;
           u.via = undefined;
+          if (u.heroe) u.heroe.cola = [];
           u.orden = { tipo: "obrar", edificio: e.id };
         }
         return;
@@ -778,6 +779,15 @@ export class Partida {
     return Math.min(PARTIDA.manos, this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (u) => u.bando === e.bando).reduce((n, u) => n + manosDe(u), 0));
   }
 
+  /** The hero beside a building learns from what has gone up or been mended by its own hands. */
+  private aprendeObrando(e: EdificioGuerra, b: BandoGuerra, puntos: number): void {
+    const u = this.heroeDe(b);
+    if (!u?.heroe || !enCampo(u) || Math.hypot(u.x - e.x, u.z - e.z) > radioDe(e.tipo) + PARTIDA.ayudaM) return;
+    const todas = this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (o) => o.bando === e.bando).reduce((n, o) => n + manosDe(o), 0);
+    // Of all the pace there is, its part (the building's own is worth two hands).
+    if (todas) this.experimenta(u, u.heroe, puntos * HEROE.obra * (this.manos(e) / (2 + this.manos(e))) * (manosDe(u) / todas));
+  }
+
   /** Whether a building is mending itself now: "no" whole, in works or still under spells; "falta" when its side cannot pay the next bit. */
   repara(e: EdificioGuerra): "si" | "no" | "falta" {
     if (e.obra < 1 || e.solidez >= solidezDe(e) || e.calma <= PARTIDA.calmaS) return "no";
@@ -792,6 +802,7 @@ export class Partida {
     const prisa = (1 + this.manos(e) / 2) * this.factor(b, "obra");
     if (e.obra < 1) {
       const sube = ((PARTIDA.obraSolidezS * obra) / total) * prisa;
+      this.aprendeObrando(e, b, sube * total);
       e.obra = Math.min(1, e.obra + sube);
       e.solidez = Math.min(total, e.solidez + sube * total);
       if (e.obra >= 1) this.sucesos.push({ tipo: "hecho", bando: e.bando, x: e.x, z: e.z, edificio: e.tipo });
@@ -806,6 +817,7 @@ export class Partida {
       const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
       this.paga(b, reparacion(e.tipo, sube / total));
       e.solidez += sube;
+      this.aprendeObrando(e, b, sube);
     }
     if (e.investiga && (e.investiga.falta -= obra) <= 0) {
       const { id } = e.investiga;
@@ -1219,10 +1231,22 @@ export class Partida {
     return e.obra < 1 || e.solidez < solidezDe(e);
   }
 
+  /** Whether that work goes on now: a building worn under spells, or one its side cannot pay for, waits. */
+  adelanta(e: EdificioGuerra): boolean {
+    return e.obra < 1 || this.repara(e) === "si";
+  }
+
   /** Sent to lend a hand: to the building's side, and there until it is done (or gone). */
   private obra(u: UnidadGuerra, o: Extract<Orden, { tipo: "obrar" }>, dt: number): void {
     const e = this.porId.get(o.edificio)?.e;
-    if (!e || !this.pideManos(e)) return void (u.orden = { tipo: "quieto" });
+    if (!e || !this.pideManos(e)) {
+      u.orden = { tipo: "quieto" };
+      // The hero goes on to the nearest one that needs it.
+      const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
+      const [otro] = u.heroe ? this.edificios.filter((x) => x.bando === u.bando && this.adelanta(x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y)) : [];
+      if (otro) u.orden = { tipo: "obrar", edificio: otro.id };
+      return;
+    }
     const d = Math.hypot(e.x - u.x, e.z - u.z);
     if (d > radioDe(e.tipo) + PARTIDA.ayudaM / 2) return this.anda(u, e.x, e.z, dt);
     u.yaw = Math.atan2(e.x - u.x, e.z - u.z);

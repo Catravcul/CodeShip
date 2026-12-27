@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { CAMBIO, FORMA, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { descomprimir } from "./centro-entrenamiento";
+import { descargar, montarGlb } from "./descarga";
 
 /**
  * THE GUARDIAN THAT IS A NATURAL CATASTROPHE, DRAWN (docs/design/catastrofe-guardian.md): its giant, of five pieces that walk and
@@ -27,20 +27,20 @@ const ASPECTO: Readonly<Record<string, Aspecto>> = {
 };
 
 const cargas = new Map<string, Promise<Readonly<Record<Parte, THREE.Mesh>>>>();
+/** Where a giant is downloaded from (who waits for it shows its progress: descarga.ts `Espera`). */
+export const urlGigante = (id: string): string => `${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`;
 /** The giant's five pieces, each at its joint; fetched once. */
 export function piezasGigante(id: string): Promise<Readonly<Record<Parte, THREE.Mesh>>> {
   let c = cargas.get(id);
   if (!c) {
-    c = (async () => {
-      const r = await fetch(`${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`);
-      if (!r.ok) throw new Error(`${r.status} ${id}`);
-      const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
+    c = descargar(urlGigante(id), async (datos, texturas) => {
+      const { scene } = await montarGlb(await descomprimir(datos), texturas);
       return Object.fromEntries(PARTES.map((p) => {
         const m = scene.getObjectByName(p) as THREE.Mesh | undefined;
         if (!m) throw new Error(`${id}: sin ${p}`);
         return [p, m];
       })) as Record<Parte, THREE.Mesh>;
-    })();
+    });
     c.catch(() => cargas.delete(id));
     cargas.set(id, c);
   }
@@ -172,6 +172,11 @@ export class CatastrofeVista {
       this.rayo.renderOrder = 6;
       this.tormenta.add(this.rayo);
     }
+  }
+
+  /** Whether its giant is here. */
+  get listo(): boolean {
+    return !!this.piezas.cuerpo;
   }
 
   /** Fetches its giant; if that fails, again in a while (meanwhile it is seen as a small storm). */

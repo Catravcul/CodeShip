@@ -5,9 +5,8 @@ import { miniaturaDe } from "./morfologia-miniaturas";
 import { mapGestures } from "./ui/map-gestures";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { EscenaConducta } from "./adapters/three/morfologia-escena";
-import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
-import { poseDeinoterio, posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { MORFOLOGIAS, PENDIENTES } from "@modules/fauna/data/morfologia";
 import { ESPECIES_CATALOGO } from "@modules/fauna/data/morfologia/catalogo";
 import { GESTO_NOMBRE, type GestoId, type Morfologia, type Plan } from "@modules/fauna/data/morfologia/tipos";
@@ -435,11 +434,7 @@ renderer.setAnimationLoop(() => {
     if (r !== momento) rotulo.textContent = momento = r;
   } else {
     if (fig && humano) fig.aplicar(poseTarea(fig.m, tarea, t));
-    // B8: the savanna's guardian and emblem walk their own way (esculturas-sabana.ts): the giant's lateral walk, the
-    // pangolin on its hind legs (and standing up to sniff, calm).
-    else if (fig?.m.id === "deinoterio" && (gesto === "andar" || gesto === "comer")) fig.aplicar(poseDeinoterio(t * 0.6, t, {}, gesto === "comer" ? 1 : 0), t);
-    else if (fig?.m.id === "pangolin-terrestre" && (gesto === "andar" || gesto === "calma")) fig.aplicar(posePangolin(gesto === "andar" ? t * 1.4 : 0, t, gesto === "calma" ? 1 : 0), t);
-    else fig?.animar(gesto, t);
+    else if (fig) animarEspecie(fig, gesto, t);
     esculpido?.update();
     mira.y += ((humano ? alto * 0.5 : centroY) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
   }

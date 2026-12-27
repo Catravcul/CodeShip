@@ -73,9 +73,8 @@ La pantalla de carga tarda unos segundos en quitarse: espera antes de la captura
 
 - Blender: `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`, por línea de comandos. No hace falta tener la
   aplicación abierta. Su Python (`5.1\python\bin\python.exe`) sirve para cualquier script: el sistema no tiene otro.
-- No hay `node_modules`, así que `tsc` no se puede correr: repasa el TypeScript con cuidado antes de subir y mira que la
-  acción «Web de pruebas» acabe bien. Hay un Node dentro de Unity (busca `node.exe` en
-  `C:\Program Files\Unity\Hub\Editor`, carpeta `Emscripten`) que sirve para `node --check` y `npm run check:docs`.
+- Tiene Node 24 desde el 2026-12-27: en tu worktree, `npm ci` y después `npx tsc --noEmit` antes de subir. Para ver el
+  juego allí, [web-local.md](../web-local.md).
 - Git necesita `git -c core.protectNTFS=false …`: hay una captura con un nombre que Windows no admite.
 - En los scripts usa rutas `C:/…`; las `/c/…` de Git Bash solo valen como argumentos.
 - Los cambios largos, en un archivo de script y no en una orden kilométrica de terminal, que falla.

@@ -35,6 +35,10 @@ export const HEROE = {
   niveles: [0, 90, 220, 400, 630, 900],
   /** What beating an animal gives: this and a share of its energy; a species already beaten, this part of it. */
   duelo: { base: 8, porEnergia: 0.25, repetido: 1 / 3 },
+  /** What building and mending teach it, for each point of a building's strength that is its own doing (a Workshop, alone at level 1: about 5). */
+  obra: 0.02,
+  /** Done with one, it goes on by itself to another building in need this near (m). */
+  obraSigueM: 60,
 } as const;
 
 /** What a hero does inside a building to train: once each. */

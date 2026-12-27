@@ -28,6 +28,8 @@ const POR_MANADA_M2 = 24000;
 const MANADAS = 44;
 const PASEA_MS = 1.6;
 const HUYE_MS = 9;
+/** Nobody comes nearer than this (m). */
+const SE_APARTA_M = 12;
 
 export class FaunaCampo {
   readonly animales: Animal[] = [];
@@ -60,7 +62,7 @@ export class FaunaCampo {
 
   /** Grazing land: open, away from the bases and from the plots of the key places. */
   private vale(q: Punto): boolean {
-    return this.t.libre(q.x, q.z) && this.t.bases.every((b) => Math.hypot(b.x - q.x, b.z - q.z) > MAPA.claroBaseM + 10) && this.t.puntos.every((p) => Math.hypot(p.x - q.x, p.z - q.z) > COMANDANTE.radioM + 6);
+    return this.t.libre(q.x, q.z) && this.t.bases.every((b) => Math.hypot(b.x - q.x, b.z - q.z) > MAPA.claroBaseM + 10) && this.t.puntos.every((p) => Math.hypot(p.x - q.x, p.z - q.z) > COMANDANTE.claroM);
   }
 
   avanza(dt: number, estorbos: readonly Estorbo[]): void {
@@ -90,13 +92,15 @@ export class FaunaCampo {
   private anda(a: Animal, dt: number, estorbos: readonly Estorbo[]): void {
     let meta = { x: a.manada.x + a.dx, z: a.manada.z + a.dz };
     if (!this.t.libre(meta.x, meta.z)) meta = { x: a.x, z: a.z };
+    // Someone stays where it grazed: it waits where it is.
+    if (estorbos.some((e) => Math.hypot(meta.x - e.x, meta.z - e.z) - e.r < SE_APARTA_M + 3)) meta = { x: a.x, z: a.z };
     let v = PASEA_MS * 1.2;
     let cerca = Infinity;
     for (const e of estorbos) {
       const dx = a.x - e.x;
       const dz = a.z - e.z;
       const d = Math.hypot(dx, dz) || 0.01;
-      if (d - e.r > 12 || d - e.r >= cerca) continue;
+      if (d - e.r > SE_APARTA_M || d - e.r >= cerca) continue;
       cerca = d - e.r;
       meta = { x: a.x + (dx / d) * 12, z: a.z + (dz / d) * 12 };
       v = HUYE_MS;

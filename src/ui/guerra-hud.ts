@@ -4,7 +4,8 @@ import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import type { BandoGuerra, EdificioGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
+import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
 
 /**
@@ -167,7 +168,7 @@ export class GuerraHud {
     const gente = p.gente(b);
     this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
     // What was chosen may have gone.
-    if (this.hoja?.tipo === "edificio" && !p.blanco(this.hoja.id)) this.hoja = undefined;
+    if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();
     if (this.hoja?.tipo === "tropa" && !us.length) this.hoja = undefined;
     const el = this.el.querySelector(".gu-hoja")!;
@@ -177,7 +178,7 @@ export class GuerraHud {
     el.classList.toggle("barra", barra);
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
-    if (this.hoja?.tipo === "edificio") this.marcha(p.blanco(this.hoja.id)!.e!);
+    if (this.hoja?.tipo === "edificio") this.marcha(p.sabe(b, this.hoja.id)!);
     this.mapa();
   }
 
@@ -201,7 +202,7 @@ export class GuerraHud {
         })
         .join("")}</div>`;
     }
-    if (h.tipo === "edificio") return this.htmlEdificio(p.blanco(h.id)!.e!);
+    if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
@@ -218,7 +219,7 @@ export class GuerraHud {
     return "";
   }
 
-  private htmlEdificio(e: EdificioGuerra): string {
+  private htmlEdificio(e: Recuerdo): string {
     const { partida: p, mio: b } = this.m;
     const d = edificio(e.tipo)!;
     const mio = e.bando === b.id;
@@ -246,7 +247,7 @@ export class GuerraHud {
   }
 
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
-  private marcha(e: EdificioGuerra): void {
+  private marcha(e: Recuerdo): void {
     const { mio: b } = this.m;
     if (e.bando !== b.id && !this.m.partida.niebla.ve(b.id, e.x, e.z)) return this.pon("estado-edificio", "como lo viste la última vez");
     this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${edificio(e.tipo)!.solidez}`);

@@ -81,5 +81,13 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
       for (const x of fauna.animales) expect(t.libre(x.x, x.z)).toBe(true);
     }
     expect(d(a!, de)).toBeGreaterThan(8);
+    // Beside what stays there, it calms down: no turning back and forth.
+    let vueltas = 0;
+    for (let i = 0; i < 600; i++) {
+      const yaw = a!.yaw;
+      fauna.avanza(1 / 60, [{ ...de, r: 9 }]);
+      if (i > 300 && Math.cos(a!.yaw - yaw) < 0) vueltas++;
+    }
+    expect(vueltas).toBeLessThan(3);
   });
 });

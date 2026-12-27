@@ -217,6 +217,66 @@ describe("la niebla y los puntos clave en la partida", () => {
     }
     expect(us.some((u) => Math.hypot(u.x - a.x, u.z - a.z) < 12)).toBe(true);
   });
+  it("mandados a cualquier sitio, todos llegan y dejan la orden (también junto a un recodo)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    for (const u of suya(p, 1)) u.descansa = 9999;
+    for (const e of p.edificios) e.proximo = Infinity;
+    const us = suya(p);
+    for (const [x, z] of [[-170, 82], [150, 60], [-120, 130], [60, 90]] as const) {
+      p.mandar(b, us.map((u) => u.id), { x, z });
+      p.avanza(95);
+      for (const u of us) expect(u.orden.tipo, `${u.profesion} a ${x}, ${z}`).toBe("quieto");
+    }
+  });
+  it("al guardián que vuela sobre un monte se le ve si está cerca", () => {
+    const p = dos();
+    const u = suya(p).find((x) => x.profesion === "guerrero")!;
+    const c = suya(p, 1)[0]!;
+    quedaSolo(p, u);
+    quedaSolo(p, c);
+    const b = p.bandos[0]!;
+    Object.assign(c, { nivel: 4, energia: 1500, x: b.x, z: b.z - 88 });
+    Object.assign(u, { x: b.x, z: b.z - 66 });
+    expect(p.terreno.libre(c.x, c.z)).toBe(false);
+    p.avanza(0.6);
+    expect(p.niebla.ve(0, c.x, c.z)).toBe(true);
+  });
+  it("lo que un bando fuera tenía en un punto clave deja su sitio libre", () => {
+    const p = new Partida({ bandos: [0, 1, 2].map((i) => ({ nombre: `${i}`, santuario: "sabana", ia: false })), conJefes: false });
+    const [b, r] = p.bandos as [typeof p.bandos[0], typeof p.bandos[0]];
+    const q = p.terreno.puntos[2]!;
+    Object.assign(r.recursos, { energia: 9e4, biomasa: 9e4 });
+    llega(p, suya(p, 1)[0]!, p.terreno.pisable(q.x + 24, q.z));
+    const solar = p.libres(r).find((i) => i >= PRIMER_SOLAR_PUNTO)!;
+    p.construir(r, "campos", solar);
+    for (const u of suya(p, 1)) u.descansa = 9999;
+    const casa = p.edificios.find((e) => e.bando === 1 && e.tipo === "principal")!;
+    casa.solidez = 1;
+    casa.proximo = Infinity;
+    const u = suya(p).find((x) => x.profesion === "guerrero")!;
+    Object.assign(u, { x: casa.x, z: casa.z - radioDe("principal") - 2 });
+    p.mandar(b, [u.id], { id: casa.id });
+    p.avanza(3);
+    expect(r.fuera).toBe(true);
+    expect(p.edificios.some((e) => e.solar === solar && e.bando === 1)).toBe(false);
+  });
+  it("de lo que no se ve, solo se sabe lo que se recuerda: un edificio caído en la oscuridad sigue en la memoria", () => {
+    const p = dos();
+    const [b, r] = p.bandos as [typeof p.bandos[0], typeof p.bandos[0]];
+    for (const e of p.edificios) e.proximo = Infinity;
+    for (const x of suya(p, 1)) x.descansa = 9999;
+    const u = suya(p).find((x) => x.profesion === "explorador")!;
+    llega(p, u, { x: r.x, z: r.z + 30 });
+    const e = p.edificios.find((x) => x.bando === 1 && x.tipo === "principal")!;
+    llega(p, u, { x: b.x + 22, z: b.z });
+    p.edificios.splice(p.edificios.indexOf(e), 1);
+    (p as unknown as { porId: Map<number, unknown> }).porId.delete(e.id);
+    expect(p.sabe(b, e.id)?.tipo).toBe("principal");
+    u.orden = { tipo: "atacar", a: e.id };
+    p.avanza(0.2);
+    expect(u.orden.tipo).toBe("ir");
+  });
   it("no se persigue ni se golpea a quien no se ve, a través de un monte", () => {
     const p = dos();
     const u = suya(p).find((x) => x.profesion === "guerrero")!;

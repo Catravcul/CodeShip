@@ -2,7 +2,7 @@ import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, edificio, nivel, type Grado, t
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { MARCAS, ataque, coste, desgaste, falta, inclinacion, ingreso, poblacion, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Motivo } from "./ejercito";
-import { Niebla, type Ojo } from "./niebla";
+import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
 /**
@@ -133,7 +133,7 @@ export class Partida {
   private siguiente = 1;
   private resto = 0;
   private pasos = 0;
-  private readonly avisado = new Map<number, number>();
+  private readonly avisado = new Map<string, number>();
   private readonly porId = new Map<number, Blanco>();
   /** Those on the field by 24 m cells, made anew each step. */
   private celdas = new Map<number, UnidadGuerra[]>();
@@ -275,16 +275,22 @@ export class Partida {
         fin = { x: e.x + ((u.x - e.x) / d) * r, z: e.z + ((u.z - e.z) / d) * r };
       }
     }
+    if (!("id" in fin)) fin = this.terreno.pisable(fin.x, fin.z);
     us.forEach((u, i) => {
       u.rival = undefined;
       u.via = undefined;
       if ("id" in fin) return void (u.orden = { tipo: "atacar", a: fin.id });
       // A sunflower's spiral: everyone has their place, without a grid.
-      const r = 1.9 * Math.sqrt(i);
       const g = i * 2.39996;
-      const q = this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r));
       const grupo = { x: fin.x, z: fin.z };
-      u.orden = { tipo: "ir", ...(vuela(u) ? q : this.terreno.pisable(q.x, q.z)), grupo };
+      let q: Punto = grupo;
+      // Nearer in where a wall cuts the spiral: from the middle, everyone reaches their place.
+      for (let r = 1.9 * Math.sqrt(i); r > 0.5; r /= 2) {
+        q = this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r));
+        if (vuela(u) || this.terreno.recto(fin.x, fin.z, q.x, q.z)) break;
+        q = grupo;
+      }
+      u.orden = { tipo: "ir", x: q.x, z: q.z, grupo };
     });
   }
 
@@ -333,7 +339,13 @@ export class Partida {
     const ojos: Ojo[] = [];
     for (const u of this.unidades) if (u.bando === b.id && u.descansa === 0) ojos.push({ x: u.x, z: u.z, r: vuela(u) ? VISION.guardianM : VISION.unidadM * (u.profesion === "explorador" ? OFICIOS.explorador.vista : 1), vuela: vuela(u) });
     if (!b.fuera) for (const e of this.edificios) if (e.bando === b.id) ojos.push({ x: e.x, z: e.z, r: e.tipo === "principal" ? VISION.principalM : VISION.edificioM, vuela: false });
-    this.niebla.mira(b.id, ojos, this.edificios.filter((e) => e.bando !== b.id));
+    this.niebla.mira(b.id, ojos, this.edificios.filter((e) => e.bando !== b.id), this.unidades.filter((u) => u.bando !== b.id && u.descansa === 0 && vuela(u)));
+  }
+
+  /** A building as this side knows it: as it is (its own, or in sight), else as it remembers it. */
+  sabe(b: BandoGuerra, id: number): EdificioGuerra | Recuerdo | undefined {
+    const e = this.porId.get(id)?.e;
+    return e && (e.bando === b.id || this.niebla.ve(b.id, e.x, e.z)) ? e : this.niebla.recuerdos[b.id]!.get(id);
   }
 
   private economia(b: BandoGuerra, dt: number): void {
@@ -402,8 +414,10 @@ export class Partida {
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {
       const { x, z } = u.orden;
-      if (Math.hypot(x - u.x, z - u.z) < 1) u.orden = { tipo: "quieto" };
-      else this.anda(u, x, z, dt, u.orden.grupo);
+      const { grupo } = u.orden;
+      // There; or with the others, its own place behind a corner.
+      if (Math.hypot(x - u.x, z - u.z) < 1 || (!vuela(u) && Math.hypot(grupo.x - u.x, grupo.z - u.z) < 3 && !this.terreno.recto(u.x, u.z, x, z))) u.orden = { tipo: "quieto" };
+      else this.anda(u, x, z, dt, grupo);
     } else if (u.profesion === "constructor") this.obrero(u, dt);
     this.aparta(u, quien);
   }
@@ -431,7 +445,12 @@ export class Partida {
         // Lost in the dark: on to where it was last seen.
         const q = this.terreno.pisable(t.u.x, t.u.z);
         u.orden = { tipo: "ir", ...q, grupo: q };
-      } else u.orden = { tipo: "quieto" };
+      } else {
+        // Gone, but it does not know yet: on to where it stood.
+        const r = this.niebla.recuerdos[u.bando]!.get(u.orden.a);
+        const q = r && this.terreno.pisable(r.x, r.z);
+        u.orden = q ? { tipo: "ir", ...q, grupo: q } : { tipo: "quieto" };
+      }
     }
     // Looked for twice a second, each at their own turn.
     const ya = u.rival === undefined ? undefined : this.porId.get(u.rival);
@@ -514,15 +533,24 @@ export class Partida {
     b.mejora = undefined;
     for (const u of this.unidades.filter((v) => v.bando === b.id)) this.porId.delete(u.id);
     this.unidades.splice(0, this.unidades.length, ...this.unidades.filter((v) => v.bando !== b.id));
+    // What it had at the key places goes with it: those plots are everyone's.
+    for (const o of this.edificios.filter((v) => v.bando === b.id && v.solar >= PRIMER_SOLAR_PUNTO)) {
+      this.porId.delete(o.id);
+      this.edificios.splice(this.edificios.indexOf(o), 1);
+      this.sucesos.push({ tipo: "absorbido", bando: b.id, x: o.x, z: o.z, edificio: o.tipo });
+    }
     this.sucesos.push({ tipo: "fuera", bando: b.id });
     const quedan = this.bandos.filter((x) => !x.fuera);
     if (quedan.length === 1) this.ganador = quedan[0]!.id;
   }
 
-  /** «They are upon us», at most every 12 s per side. */
+  /** «They are upon us», at most every 12 s per side and place (its base, each key place, the open field). */
   private avisa(bando: number, x: number, z: number): void {
-    if (this.tiempo - (this.avisado.get(bando) ?? -99) < 12) return;
-    this.avisado.set(bando, this.tiempo);
+    const b = this.bandos[bando]!;
+    const punto = this.terreno.puntos.findIndex((q) => Math.hypot(q.x - x, q.z - z) < COMANDANTE.claroM);
+    const k = `${bando}|${Math.hypot(b.x - x, b.z - z) < PARTIDA.casaM + 20 ? "casa" : punto}`;
+    if (this.tiempo - (this.avisado.get(k) ?? -99) < 12) return;
+    this.avisado.set(k, this.tiempo);
     this.sucesos.push({ tipo: "ataque", bando, x, z });
   }
 

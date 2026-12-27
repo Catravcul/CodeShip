@@ -210,7 +210,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     for (const s of ss) {
       if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} se queda sin edificio principal`, s.bando === mio.id ? "mal" : "bien");
       if (s.bando !== mio.id) continue;
-      if (s.tipo === "ataque" && Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
+      if (s.tipo === "ataque") {
+        if (Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
+        else if (partida.edificios.some((e) => e.bando === mio.id && Math.hypot(s.x - e.x, s.z - e.z) < COMANDANTE.claroM)) hud.aviso("Visita en tu punto clave", "mal", s);
+      }
       else if (s.tipo === "hecho") hud.aviso(`${edificio(s.edificio)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");

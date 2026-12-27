@@ -1,5 +1,5 @@
 import { VISION } from "../data/mapa";
-import { LIBRE, COMANDANTE_AGUA, type Terreno } from "./terreno";
+import { LIBRE, COMANDANTE_AGUA, type Punto, type Terreno } from "./terreno";
 
 /**
  * THE FOG OF WAR (docs/design/macrocosmos.md §7.1): each side sees only round its own people and buildings, and not
@@ -50,13 +50,14 @@ export class Niebla {
     this.explorado[bando]!.fill(1);
   }
 
-  /** Looks again through these eyes; `edificios`: the rivals', to be remembered or forgotten. */
-  mira(bando: number, ojos: Iterable<Ojo>, edificios: readonly Recuerdo[]): void {
+  /** Looks again through these eyes; `edificios`: the rivals', to be remembered or forgotten; `altos`: rivals in flight, seen over any wall. */
+  mira(bando: number, ojos: readonly Ojo[], edificios: readonly Recuerdo[], altos: readonly Punto[] = []): void {
     const v = this.visible[bando]!;
     const e = this.explorado[bando]!;
     if (!this.despejada.has(bando)) {
       v.fill(0);
       for (const o of ojos) this.abre(v, e, o);
+      for (const a of altos) if (ojos.some((o) => Math.hypot(o.x - a.x, o.z - a.z) <= o.r)) this.abre(v, e, { x: a.x, z: a.z, r: VISION.celdaM * 1.5, vuela: true });
     }
     const sabe = this.recuerdos[bando]!;
     // Gone, and one sees it is gone.

@@ -239,38 +239,38 @@ def collares_el(P, T, J, r):
 def cadera_el(P, T, J, r):
     """The belt of cords and discs, and the skirt: a cream length before, red and dark strips, feathers and beads at the sides."""
     H = P.fijo(Hips=1)
-    S_.cinturon(P, T, H, r, ((.958, .964, .019, .016), (.984, .976, .018, .022), (1.004, 1.000, .014, .018), (1.024, 1.018, .011, .012), (.975, 1.015, .010, .032)), (OSCURO, PARDO, OSCURO, OSCURO, ROJIZO))
+    S_.cinturon(P, T, H, r, ((.958, .964, .019, .007), (.984, .976, .018, .010), (1.004, 1.000, .014, .008), (1.024, 1.018, .011, .007), (.975, 1.015, .010, .013)), (OSCURO, PARDO, OSCURO, OSCURO, ROJIZO))
     F = S_.Falda(P, T, .962)
     for k in range(5):                                                 # golden cords over it
         z = r.uniform(.955, 1.020)
-        c = np.array([F.en(t, z + .012 * math.sin(t * 2 + k), .036)[0] for t in np.linspace(0, 2 * math.pi, 60)])
+        c = np.array([F.en(t, z + .012 * math.sin(t * 2 + k), .017)[0] for t in np.linspace(0, 2 * math.pi, 60)])
         q = rasta(c, .0042, r, (0x3a2010, 0x9a6636) if k % 2 else (0x120c09, 0x3a281d), 9, 1.0)
         P.pon(q, H)
     for t, z, e in ((-.16, .996, .056), (.16, .990, .046), (-.52, .985, .044), (.52, .985, .044), (.92, .990, .034), (-.92, .990, .034), (1.4, .985, .036), (-1.4, .985, .036), (2.2, .985, .034), (-2.2, .985, .034), (0.34, .935, .046), (-.34, .930, .030)):
-        p, d = F.en(t, z, .044)
+        p, d = F.en(t, z, .020)
         P.pon(W.llevar(J.medalla if e > .042 else J.moneda, p, cara_a(d), e), H)
     S_.faldon(P, F, r)
     ps = [(0, .70, .026, P_CREMA, .032, .03), (.12, .50, .022, P_CREMA, .028, .03), (-.13, .56, .022, P_CREMA, .028, .03), (.06, .40, .016, P_PARDA, .036, .03), (0, .80, .062, OSCURO, .012, .02), (.20, .66, .050, OSCURO, .016, .03), (-.20, .70, .050, OSCURO, .016, .03),
           (.26, .44, .024, ROJO, .030, .03), (-.27, .48, .024, ROJO, .030, .03), (.34, .36, .020, P_CREMA, .034, .03), (-.36, .30, .020, P_CREMA, .034, .03), (.44, .40, .024, PARDO, .026, .04), (-.44, .42, .024, OSCURO, .026, .04), (-.05, .28, .016, ROJIZO, .038, .02)]
     for t, l, w, tn, f, ab in ps:
-        c, d = F.baja(t, l, f, ab, vuela=.035)
+        c, d = F.baja(t, l, f * .5, ab, vuela=.035)
         F.pon(pano(c, w, d, tn, r, 12, 5, .16))
     tn = (OSCURO, P_AZUL, PARDO, ROJO, OSCURO, ROJIZO, P_CREMA)
     for s in SX:
         for i in range(20):
             t = r.uniform(.55, 2.7)
-            c, d = F.baja(s * t, r.uniform(.16, .34), .016 + .0008 * i, .030 + .03 * r.random(), .02)
+            c, d = F.baja(s * t, r.uniform(.16, .34), .008 + .0005 * i, .030 + .03 * r.random(), .02)
             F.pon(pano(c, r.uniform(.020, .032), d, tn[i % 7], r, 9, 5, cola=.5, filo=FILO if i % 6 == 0 else None))
         for t, l, w, q in ((.70, .50, .022, OSCURO), (.95, .56, .022, ROJO), (1.15, .60, .022, OSCURO), (1.40, .62, .022, PARDO), (1.65, .56, .022, P_AZUL), (1.95, .60, .024, OSCURO), (2.3, .56, .024, ROJIZO)):
-            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .024, .06, .03)
+            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .012, .06, .03)
             F.pon(pano(c, w, d, q, r, 13, 4, .30, .3, .4))
         for i in range(16):                                            # feathers over the strips
             t, z0 = r.uniform(.5, 2.6), r.uniform(.10, .40)
-            c, d = F.baja(s * t, z0, .036, .05, .03)
+            c, d = F.baja(s * t, z0, .020, .05, .03)
             q = pluma(c[-1], c[-1] + d * .02 - (0, 0, r.uniform(.12, .18)), d, r.uniform(.014, .020), (P_ROJA, P_CREMA, P_AZUL, P_PARDA)[i % 4], r, .06)
             F.pon(q)
         for t, l in ((.30, .20), (.62, .14), (.85, .24), (1.2, .16), (1.7, .20), (2.4, .18)):
-            c, d = F.baja(s * t, .03, .042, .01, .01)
+            c, d = F.baja(s * t, .03, .019, .01, .01)
             colgante(P, J, c[-1], d, F.pesos, r, l * .7, 1 + int(r.random() < .5), .012, (P_CREMA, ROJIZO, P_ROJA), .022 * (r.random() < .6))
 
 

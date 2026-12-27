@@ -105,6 +105,42 @@ hay lámina: **el diseño es nuestro**, hasta que Berón dibuje el suyo.
 - **Modelos:** `tools/blender/lamina_nubes.py` (`el`, `ella`) y `nubes_liberados.py` (`el`, `ella`), con piezas comunes en
   `nubes_piezas.py`; los espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-nubes wendigo-nubes-ella`.
 
+## En el fondo marino (provisionales)
+
+Berón (2026-12-27): «los wendigos submarinos con aletas o similar, también podrían tener una cabeza que sea cráneo de
+tiburón… busca la civilización que más represente el agua». No hay lámina: **el diseño es nuestro**, hasta que él dibuje el suyo.
+
+- **De dónde son:** apariencia de los **sama-bajau**, el pueblo del mar del sudeste asiático. Pasan bajo el agua cerca del 60 % de su
+  jornada de pesca, más de cinco horas al día a pulmón, con gafas de madera hechas a mano
+  (real · [Alert Diver](https://alertdiver.eu/en_US/articles/underwater-working-times-of-traditional-apnea-divers-in-asia/?print=pdf)); bajan a
+  más de 70 m, y su bazo es la mitad más grande que el de sus vecinos de tierra
+  (real · [Scientific American](https://www.scientificamerican.com/article/human-sea-nomads-may-have-evolved-to-be-the-worlds-elite-divers/)).
+  A 7 434 m no baja nadie a pulmón: eso es ficción. **Nada sagrado ni de fiesta se usa de adorno**: ni marcas de tumba, ni ropa de boda o de danza.
+- **Él:** casco de cráneo de tiburón con la cara entre las mandíbulas, gola de buzo de cobre con pernos y aletas de puro hueso a la espalda.
+  **Ella:** corona de cráneo de pez martillo con astas de coral, gafas bajau de madera, pasta de sol en las mejillas
+  ([borak](https://en.wikipedia.org/wiki/Borak_(cosmetic)), real) y una red perdida por capa.
+- **Los dos:** pantalón corto y pupera; hombreras de almeja gigante, collar de dientes, cinturón de plomos, cadenas con grilletes rotos,
+  aletas de hueso en brazos y piernas y cola de vértebras que acaba en aleta de tiburón.
+- **Liberados:** la figura encorvada del Wendigo del Polo, con sus huesos (`CUERPO_MAR_EL`, `CUERPO_MAR_ELLA` en `adapters/three/wendigo.ts`):
+  él, cráneo de tiburón con filas de dientes y dos grandes aletas de radios de hueso; ella, cráneo de martillo con un ojo en cada punta,
+  astas de coral y la red. Pies palmeados, algas por harapos y brillo verde (`brillo`), como casi toda la luz viva del fondo.
+- **Espíritus** (seis, cuatro con cada uno), y por qué merecen que se les vea:
+
+| Animal | Con quién | Lo que le hemos hecho | Fuente |
+|---|---|---|---|
+| Vaquita marina | los dos | quedan de 7 a 10 (2025): se ahoga en las redes para la totoaba | real · [SeafoodSource](https://www.seafoodsource.com/news/environment-sustainability/latest-survey-shows-slight-increase-in-critically-endangered-vaquita-population) |
+| Manta gigante | los dos | en peligro: cazada por sus branquias y atrapada en redes | real · [Wikipedia](https://en.wikipedia.org/wiki/Giant_oceanic_manta_ray) |
+| Tiburón martillo común | él | en peligro crítico: de 1,3 a 2,7 millones de martillos al año por sus aletas | real · [Wikipedia](https://en.wikipedia.org/wiki/Scalloped_hammerhead) |
+| Pez sierra | él | en peligro crítico: su sierra se enreda en las redes y se vende de recuerdo; ha desaparecido de 28 de sus 75 países | real · [Wikipedia](https://en.wikipedia.org/wiki/Largetooth_sawfish) |
+| Tortuga carey | ella | en peligro crítico: unos 9 millones muertas entre 1844 y 1992 por su caparazón | real · [Wikipedia](https://en.wikipedia.org/wiki/Hawksbill_Turtle) |
+| Dugongo | ella | vulnerable: redes y pérdida de praderas marinas; extinto en la práctica en China (2022) | real · [Wikipedia](https://en.wikipedia.org/wiki/Dugong) |
+
+- **Dónde se ven:** en las guerras (nivel 5 del fondo, §4.2 de [macrocosmos.md](macrocosmos.md)); en Catálogos, Guardianes, Wendigos; y en el
+  mundo abierto del fondo, de pie delante de la compuerta, uno a cada lado (`aerial-sanctuary/data/jefes-fondo.ts`), con una luz fría
+  propia porque allí no llega el sol; salen en «Personajes» del Mapa del fondo.
+- **Modelos:** `tools/blender/lamina_mar.py` y `mar_liberados.py` (`el`, `ella`), con piezas comunes en `mar_piezas.py`; los espíritus, en
+  `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-mar wendigo-mar-ella`.
+
 ## Los modelos de la Sabana
 
     python3 tools/blender/lamina_sabana.py <human_base_meshes_bundle.blend> salida.glb             # ella, humana

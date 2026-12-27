@@ -93,40 +93,19 @@ const SENAS: Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>> = {
     ...ronda(4, 4.4, (a, x, z) => [pieza(aro(3, 0.45, Math.PI), 0x8fe0ff, [x * 0.7, 6, z * 0.7], [0, a + Math.PI / 2, 0]), pieza(bola(1.4), 0x6fd2f6, [x * 1.35, 1.6, z * 1.35])]),
     pieza(bola(2.8), 0x9fe9ff, [0, 9.4, 0]),
   ],
-  // The shelter: round huts in their pen.
-  acogida: (t) => [
-    ...ronda(14, 8, (a, x, z) => [pieza(caja(3.3, 1.1, 0.25), t.tronco, [x, 0.9, z], [0, a, 0])]),
-    ...ronda(3, 4, (_a, x, z) => [pieza(tubo(2.2, 2.2, 2.4, 9), 0xe9d8b4, [x, 1.4, z]), pieza(new THREE.ConeGeometry(3, 2.4, 9), 0xd9823b, [x, 3.8, z])]),
-    ...arbol(t, 0, 0, 6, 3),
-  ],
-  // The masters' school: an amphitheatre round its tree, with the standing stones of what is taught.
-  escuela: (t) => [
+  // The living-together centre: an amphitheatre round its tree, and the round huts of its animal shelter.
+  convivencia: (t) => [
     pieza(tubo(9, 9.4, 0.9, 18), 0xd8c49a, [0, 0.6, 0]),
     pieza(tubo(6.8, 7, 0.9, 18), 0xe6d5ae, [0, 1.4, 0]),
-    ...ronda(6, 7.9, (a, x, z) => [pieza(caja(1.6, 4.2, 0.6), 0x4d7fc4, [x, 3, z], [0, a, 0]), pieza(caja(1.9, 0.5, 0.9), 0xf0c04a, [x, 5.3, z], [0, a, 0])]),
+    ...ronda(3, 7.6, (_a, x, z) => [pieza(tubo(1.7, 1.7, 2.2, 9), 0xe9d8b4, [x, 2, z]), pieza(new THREE.ConeGeometry(2.4, 2, 9), 0xd9823b, [x, 4, z])]),
     ...arbol(t, 0, 0, 7.5, 4.6),
   ],
-  // The nursery of spheres: they hang, lit, from the crown the insignias are born in.
-  vivero: (t) => [
-    ...arbol(t, 0, 0, 9, 5.4),
-    ...ronda(6, 6.2, (_a, x, z) => [pieza(tubo(0.12, 0.12, 4, 4), t.tronco, [x, 7, z]), pieza(bola(1.8, 2), 0xffa9e8, [x, 4.4, z])]),
-    ...ronda(3, 3, (_a, x, z) => [pieza(bola(1.3, 2), 0x9ffff0, [x, 2.2, z])]),
-  ],
-  // The guardian's core: horns of rock round a burning heart.
-  nucleo: (t) => [
-    pieza(tubo(8.6, 10, 1.4, 9), 0x4a4250, [0, 0.7, 0]),
-    ...ronda(6, 7, (a, x, z) => [pieza(new THREE.ConeGeometry(1.5, 11, 5), 0x5b4a5e, [x * 0.86, 6, z * 0.86], [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32])]),
-    pieza(aro(4.6, 0.5), 0xffb03a, [0, 6, 0], [1.2, 0.3, 0]),
-    pieza(aro(5.4, 0.35), t.copa2, [0, 7.4, 0], [1.9, 0.5, 0]),
-    pieza(bola(3), 0xff5a2a, [0, 7, 0]),
-  ],
-  // The hall of the grimoire: a dark tower and the open book on it.
-  salon: () => [
-    ...[0, 1, 2, 3].map((i) => pieza(caja(7 - i * 1.1, 3, 7 - i * 1.1), i % 2 ? 0x3a2c52 : 0x4a3a68, [0, 1.6 + i * 2.9, 0], [0, i * 0.35, 0])),
-    pieza(caja(5.2, 0.5, 7), 0xf5ecd2, [-2.5, 14.2, 0], [0, 0, -0.32]),
-    pieza(caja(5.2, 0.5, 7), 0xf5ecd2, [2.5, 14.2, 0], [0, 0, 0.32]),
-    pieza(caja(10.6, 0.3, 7.4), 0x8a2f4a, [0, 13.2, 0]),
-    ...ronda(4, 6.4, (_a, x, z) => [pieza(new THREE.ConeGeometry(0.9, 6, 5), 0x6b4fa0, [x, 3, z])]),
+  // The colossal Commander of Water, where its plate's model is missing: a great tree over its pool.
+  comandante: (t) => [
+    pieza(tubo(8.8, 8.8, 0.7, 20), 0x0590d6, [0, 0.5, 0]),
+    ...ronda(5, 4.6, (_a, x, z) => arbol(t, x, z, 12, 4)),
+    ...arbol(t, 0, 0, 20, 8),
+    ...ronda(6, 6.5, (_a, x, z) => [pieza(bola(1.1, 2), 0x4fc3ec, [x, 15, z])]),
   ],
   // The hall of advances: the shelves of its library and a telescope's dome.
   biblioteca: (t) => [
@@ -141,12 +120,6 @@ const SENAS: Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>> = {
     ...ronda(5, 7, (_a, x, z) => [pieza(new THREE.SphereGeometry(2.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xdcefe9, [x, 0.5, z])]),
     pieza(caja(6, 0.9, 1.9), 0x1fae72, [0, 6.6, 0]),
     pieza(caja(1.9, 0.9, 6), 0x1fae72, [0, 6.6, 0]),
-  ],
-  // The yoga hall: a lotus.
-  yoga: () => [
-    ...ronda(8, 6, (a, x, z) => [pieza(bola(2.6), 0xf29ac0, [x, 1.9, z], [0.75, a, 0], [0.85, 0.32, 1.6])]),
-    ...ronda(6, 3.6, (a, x, z) => [pieza(bola(2.2), 0xffc4dc, [x, 3.4, z], [0.35, a, 0], [0.8, 0.32, 1.5])]),
-    pieza(tubo(2.6, 2.2, 1.2, 14), 0xffe08a, [0, 2.8, 0]),
   ],
   // A gym not modelled: rings and bars.
   gimnasio: (t) => [

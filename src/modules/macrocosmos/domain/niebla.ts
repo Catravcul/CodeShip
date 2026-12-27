@@ -8,7 +8,7 @@ import { seVeSobre, type Punto, type Terreno } from "./terreno";
  */
 export interface Ojo { readonly x: number; readonly z: number; readonly r: number; readonly vuela: boolean }
 /** A rival's building as it was when last seen. */
-export interface Recuerdo { readonly id: number; readonly bando: number; readonly tipo: string; readonly x: number; readonly z: number; readonly solar: number; readonly solidez: number; readonly obra: number }
+export interface Recuerdo { readonly id: number; readonly bando: number; readonly tipo: string; readonly x: number; readonly z: number; readonly solar: number; readonly solidez: number; readonly obra: number; /** The step it had grown to (missing: the first). */ readonly paso?: number }
 
 export class Niebla {
   readonly lado: number;
@@ -63,7 +63,7 @@ export class Niebla {
     const sabe = this.recuerdos[bando]!;
     // Gone, and one sees it is gone.
     for (const r of sabe.values()) if (v[this.celda(r.x, r.z)]) sabe.delete(r.id);
-    for (const r of edificios) if (v[this.celda(r.x, r.z)]) sabe.set(r.id, { id: r.id, bando: r.bando, tipo: r.tipo, x: r.x, z: r.z, solar: r.solar, solidez: r.solidez, obra: r.obra });
+    for (const r of edificios) if (v[this.celda(r.x, r.z)]) sabe.set(r.id, { id: r.id, bando: r.bando, tipo: r.tipo, x: r.x, z: r.z, solar: r.solar, solidez: r.solidez, obra: r.obra, paso: r.paso });
   }
 
   private abre(v: Uint8Array, e: Uint8Array, o: Ojo): void {

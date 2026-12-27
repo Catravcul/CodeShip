@@ -46,7 +46,7 @@ export const PARTIDA = {
    * The tester's tricks, from the pause (Berón 2026-12-27: «para poderlo probar todo con facilidad»): what «unlimited
    * resources» keeps of each spendable one, and how many times faster works, researches, tiers and recruits go.
    */
-  trampas: { recursos: 99999, prisa: 40 },
+  trampas: { recursos: 9999, prisa: 40 },
 } as const;
 
 /** What each trade does in a match besides fighting (Sabana master §09, `PROFESIONES`.hace), in numbers. */
@@ -70,14 +70,19 @@ export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { hospital: 2, co
 /** How the rival thinks (domain/rival.ts): what it raises, in order, and when it comes. */
 export const RIVAL = {
   piensaS: 1.5,
-  plan: ["gimnasio", "residencias", "biblioteca", "invernadero", "invernadero", "convivencia", "residencias", "depuradora", "invernadero", "residencias", "comandante", "hospital", "residencias", "campos", "taller", "invernadero", "campos", "residencias", "invernadero", "residencias"],
   /**
-   * The researches it buys, in order, as it can: conocimiento first (it opens the levels), then what makes its people
-   * stronger. While it saves for a building it still buys the packages of conocimiento.
+   * What it does, in order: a building's id (as many as times it is named), `inv:` a research (data/investigaciones.ts)
+   * and `amp:` one more step for a building of that kind. What it cannot pay yet it saves for; a research under way
+   * does not stop the next thing.
    */
-  investiga: ["fundamentos", "canalizacion", "cuidado-animales", "nucleo-explosivo", "fuerza", "trayectoria", "concentracion", "yoga", "blindaje", "maestria", "tecnicas", "sinergia", "resistencia", "observacion", "doctrina", "coordinacion", "recuperacion-mental", "ampliacion-residencial", "recuperacion", "conservacion", "nutricion", "agilidad"],
-  /** The buildings it grows, in order, once at each tier. */
-  amplia: ["invernadero", "gimnasio", "residencias", "comandante"],
+  plan: [
+    "gimnasio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
+    "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
+    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "comandante", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
+    "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
+    "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
+    "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
+  ],
   /** Level 1 people it takes on at most: the rest of its population is for the higher levels. */
   iniciados: 20,
   /** Builders at most (the rest fight). */

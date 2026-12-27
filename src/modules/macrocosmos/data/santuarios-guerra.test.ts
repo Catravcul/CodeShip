@@ -20,7 +20,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     for (const m of [...Object.values(s.modelos), s.guardian.modelo, ...(s.jefe ? [s.jefe.modelo] : [])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
   });
   it("sin jefe final en alguno, nadie juega el nivel 5", () => {
-    expect(conJefes(["polo-dragon", "polo-dragon"])).toBe(true);
-    expect(conJefes(["polo-dragon", "sabana"])).toBe(false);
+    expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
+    expect(conJefes(["polo-dragon", "selva"])).toBe(false);
   });
 });

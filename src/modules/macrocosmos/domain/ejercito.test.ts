@@ -25,14 +25,17 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("el primer héroe solo cuesta su sustento; el 2.º pide grado 2 y el 3.º grado 3; nunca más de 3", () => {
     expect(coste(base, 5)).toEqual({});
-    expect(puedeReclutar(base, 5)).toEqual({ ok: true });
-    const uno = { ...base, tropas: { 5: 1 } };
+    // They answer once the grimoire's hall is open: a room of the main building (a research), where they come out.
+    expect(puedeReclutar(base, 5)).toEqual({ ok: false, motivo: "investigacion" });
+    const salon = { ...base, investigadas: ["grimorio"] };
+    expect(puedeReclutar(salon, 5)).toEqual({ ok: true });
+    const uno = { ...salon, tropas: { 5: 1 } };
     expect(coste(uno, 5).energia).toBeGreaterThan(0);
     expect(coste(uno, 5)).not.toHaveProperty("poblacion");
     expect(puedeReclutar(uno, 5)).toEqual({ ok: false, motivo: "grado" });
     expect(puedeReclutar({ ...uno, grado: 2 }, 5)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...base, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...base, grado: 3, tropas: { 5: 3 } }, 5)).toEqual({ ok: false, motivo: "tope" });
+    expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: true });
+    expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 3 } }, 5)).toEqual({ ok: false, motivo: "tope" });
   });
   it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y el conocimiento reunido", () => {
     expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "edificio" });

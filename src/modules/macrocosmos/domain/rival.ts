@@ -1,4 +1,4 @@
-import { casaDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { GASTABLES, casaDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
@@ -92,56 +92,58 @@ export class Rival {
     return this.p.libres(this.b).find((i) => i >= de && i < de + COMANDANTE.solares);
   }
 
-  /** The next thing it saves for: what its plan still lacks that it may raise at its tier, a tier or a research. */
+  /** The next thing it saves for: what its plan still lacks (a building, a research or a step more), or the tier that asks for. */
   private casa(punto: number | undefined): void {
     const { p, b } = this;
     const tiene = new Map<string, number>();
     for (const e of p.edificios) if (e.bando === b.id) tiene.set(e.tipo, (tiene.get(e.tipo) ?? 0) + 1);
     // What it began with is not in the plan.
     for (const t of PARTIDA.inicio.edificios) tiene.set(t, (tiene.get(t) ?? 0) - 1);
+    const crecidos = new Map<string, number>();
     let ahorra = false;
     let espera = false;
     for (const t of RIVAL.plan) {
-      const n = tiene.get(t) ?? 0;
-      if (n > 0) {
-        tiene.set(t, n - 1);
-        continue;
+      let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
+      if (t.startsWith("inv:")) {
+        const id = t.slice(4);
+        if (b.investigadas.includes(id)) continue;
+        r = p.investigar(b, id);
+      } else if (t.startsWith("amp:")) {
+        // The nth time a kind is named: one of them at that step at least.
+        const tipo = t.slice(4);
+        const n = (crecidos.get(tipo) ?? 0) + 1;
+        crecidos.set(tipo, n);
+        const suyos = p.edificios.filter((e) => e.bando === b.id && e.tipo === tipo && e.obra >= 1).sort((x, y) => y.paso - x.paso);
+        const e = suyos[0];
+        if (!e || e.paso > n) continue;
+        r = p.ampliar(b, e.id);
+      } else {
+        const n = tiene.get(t) ?? 0;
+        if (n > 0) {
+          tiene.set(t, n - 1);
+          continue;
+        }
+        r = p.puedeConstruir(b, t);
+        if (r.ok) p.construir(b, t, REPETIBLES.has(t) ? this.solarEn(punto) : undefined);
       }
-      const r = p.puedeConstruir(b, t);
-      if (!r.ok && r.motivo === "grado") {
-        espera = true;
-        break;
-      }
-      if (!r.ok && (r.motivo === "jefe" || r.motivo === "sitio" || r.motivo === "existe" || r.motivo === "conocimiento")) continue;
-      if (r.ok) p.construir(b, t, REPETIBLES.has(t) ? this.solarEn(punto) : undefined);
-      ahorra = !r.ok;
+      // Done, or under way, or not its turn yet: on to the next. A tier or a price it lacks: it waits for it.
+      if (r.ok && !t.includes(":")) break;
+      if (r.ok || !ESPERA.has(r.motivo)) continue;
+      espera = r.motivo === "grado";
+      ahorra = !espera;
       break;
     }
-    // A tier up when its plan asks for it, or when what it wants to learn next does; what it wants next, it saves for.
-    const pide = RIVAL.investiga.find((id) => !b.investigadas.includes(id));
-    const r = espera || (pide && p.puedeInvestigar(b, pide).ok === false && b.grado < (investigacion(pide)?.grado ?? 1)) ? p.mejorar(b) : undefined;
+    // A tier up when its plan asks for it; what it wants next, it saves for.
+    const r = espera ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
-    this.estudia(ahorra);
     // People: the highest level it can; saving, only while it is short of them.
     const pocos = this.libres().length < RIVAL.gente[0] + p.tiempo / RIVAL.gente[1];
     if (ahorra && !pocos) return;
-    for (const n of [5, 4, 3, 2, 1] as const) if (this.une(n)) break;
-  }
-
-  /**
-   * What it learns: the first researches of its list it may buy (one per building at a time). Saving for something else,
-   * only the packages of conocimiento (they open what it saves for); with all its plan up, it grows its buildings.
-   */
-  private estudia(ahorra: boolean): void {
-    const { p, b } = this;
-    for (const id of RIVAL.investiga) {
-      if (b.investigadas.includes(id) || (ahorra && !investigacion(id)?.efecto.conocimiento)) continue;
-      p.investigar(b, id);
-    }
-    if (ahorra) return;
-    for (const tipo of RIVAL.amplia) {
-      const e = p.edificios.find((x) => x.bando === b.id && x.tipo === tipo && x.paso < b.grado && !x.amplia);
-      if (e && p.ampliar(b, e.id).ok) return;
+    for (const n of [5, 4, 3, 2, 1] as const) {
+      if (this.une(n)) break;
+      // Someone of more power is only a price away: it saves for them (unless it is short of people).
+      const r = n > 1 && !pocos ? p.puedeUnirse(b, n) : undefined;
+      if (r && !r.ok && ESPERA.has(r.motivo) && r.motivo !== "grado") break;
     }
   }
 
@@ -236,8 +238,11 @@ export class Rival {
   }
 }
 
+/** What makes it wait for a thing of its plan: the tier, or a resource it is short of (anything else, it goes on to the next). */
+const ESPERA: ReadonlySet<string> = new Set(["grado", ...GASTABLES]);
+
 /** The trades that go with a wave. */
 const pelea = (o: Profesion): boolean => o === "guerrero" || o === "adepto" || o === "medico" || o === "estratega";
 
 /** Its plan names real buildings and its list, real researches (guarded by the tests). */
-export const planValido = (): boolean => RIVAL.plan.every((t) => !!edificio(t)) && RIVAL.investiga.every((id) => !!investigacion(id)) && RIVAL.amplia.every((t) => !!edificio(t));
+export const planValido = (): boolean => RIVAL.plan.every((t) => (t.startsWith("inv:") ? !!investigacion(t.slice(4)) : !!edificio(t.replace(/^amp:/, ""))));

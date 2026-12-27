@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { conJefes, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
@@ -82,10 +83,22 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const r = partida.mejorar(mio);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
     },
+    investigar(id) {
+      const r = partida.investigar(mio, id);
+      if (!r.ok) hud.aviso(porque(r.motivo, partida, mio, 0, investigacion(id)?.requiere), "mal");
+    },
+    ampliar(id) {
+      const r = partida.ampliar(mio, id);
+      if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+    },
+    trampa(cual, si) {
+      partida.trampa(mio, cual, si);
+      hud.aviso(`Trampa ${si ? "activada" : "quitada"}: ${{ vision: "ver todo el mapa", recursos: "recursos sin límite", prisa: "todo ultrarrápido" }[cual]}`, si ? "bien" : "");
+    },
     tropa() {
       mando.construir(undefined);
-      const us = suyas().filter((u) => u.profesion !== "constructor" && (u.nivel >= 2 || ["guerrero", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
-      if (!us.length) return hud.aviso("Aún no tienes tropa: recluta guerreros en las Residencias", "mal");
+      const us = suyas().filter((u) => u.profesion !== "constructor" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
     },
     soltar: () => elegidas.clear(),
@@ -217,6 +230,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       else if (s.tipo === "hecho") hud.aviso(`${edificio(s.edificio)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
+      else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel)}`, "bien", s);
     }

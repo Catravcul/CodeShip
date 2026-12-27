@@ -48,24 +48,27 @@ export interface Investigacion {
   readonly efecto: Efecto;
 }
 
-/** The science centre's packages of conocimiento (SAB-002 INV-01…10), in order: each one costs more and gives more. */
-const PAQUETES: readonly (readonly [id: string, nombre: string, saber: number, energia: number, tecnica: number, biomasa: number, s: number, grado?: Grado])[] = [
-  ["fundamentos", "Fundamentos elementales", 100, 100, 0, 0, 12],
-  ["canalizacion", "Canalización ígnea", 100, 120, 30, 0, 14],
-  ["nucleo-explosivo", "Núcleo explosivo", 120, 150, 50, 0, 16],
-  ["trayectoria", "Trayectoria guiada", 130, 180, 60, 30, 18],
-  ["concentracion", "Concentración de maná", 150, 220, 80, 40, 20, 2],
-  ["blindaje", "Blindaje térmico", 150, 260, 100, 60, 22, 2],
-  ["maestria", "Maestría elemental", 150, 300, 130, 80, 24, 2],
-  ["sinergia", "Sinergia de investigación", 200, 350, 160, 100, 28, 3],
-  ["observacion", "Observación astral", 200, 400, 200, 120, 32, 3],
-  ["doctrina", "Doctrina del santuario", 200, 450, 240, 150, 36, 3],
+/**
+ * The science centre's packages of conocimiento (SAB-002 INV-01…10), in order: each one costs more and gives more. They
+ * are paid in energy (the laboratories) and food (the researchers who work inside), and the later ones in materials too.
+ */
+const PAQUETES: readonly (readonly [id: string, nombre: string, saber: number, energia: number, alimentos: number, tecnica: number, biomasa: number, s: number, grado?: Grado])[] = [
+  ["fundamentos", "Fundamentos elementales", 100, 80, 40, 0, 0, 12],
+  ["canalizacion", "Canalización ígnea", 100, 100, 60, 20, 0, 14],
+  ["nucleo-explosivo", "Núcleo explosivo", 120, 120, 80, 40, 0, 16],
+  ["trayectoria", "Trayectoria guiada", 130, 140, 100, 50, 20, 18],
+  ["concentracion", "Concentración de maná", 150, 180, 120, 70, 40, 20, 2],
+  ["blindaje", "Blindaje térmico", 150, 200, 140, 90, 50, 22, 2],
+  ["maestria", "Maestría elemental", 150, 240, 160, 110, 70, 24, 2],
+  ["sinergia", "Sinergia de investigación", 200, 280, 200, 140, 90, 28, 3],
+  ["observacion", "Observación astral", 200, 320, 240, 170, 110, 32, 3],
+  ["doctrina", "Doctrina del santuario", 200, 360, 280, 200, 130, 36, 3],
 ];
 
 export const INVESTIGACIONES: readonly Investigacion[] = [
-  ...PAQUETES.map(([id, nombre, saber, energia, materiaTecnica, biomasa, s, grado], i): Investigacion => ({
+  ...PAQUETES.map(([id, nombre, saber, energia, alimentos, materiaTecnica, biomasa, s, grado], i): Investigacion => ({
     id, edificio: "biblioteca", nombre, sala: `SAB-002 INV-${String(i + 1).padStart(2, "0")}`, da: `Paquete de conocimiento: +${saber}`,
-    coste: { energia, ...(materiaTecnica ? { materiaTecnica } : {}), ...(biomasa ? { biomasa } : {}) }, s, ...(i ? { requiere: PAQUETES[i - 1]![0] } : {}), ...(grado ? { grado } : {}), efecto: { conocimiento: saber },
+    coste: { energia, alimentos, ...(materiaTecnica ? { materiaTecnica } : {}), ...(biomasa ? { biomasa } : {}) }, s, ...(i ? { requiere: PAQUETES[i - 1]![0] } : {}), ...(grado ? { grado } : {}), efecto: { conocimiento: saber },
   })),
   // The training centre's rooms (SAB-001 I01–I05, and the yoga room that was a building of its own).
   { id: "fuerza", edificio: "gimnasio", nombre: "Fuerza", sala: "Gimnasio · SAB-001 I02", da: "Los golpes del cuerpo gastan un 15 % más de energía al rival", coste: { energia: 120, alimentos: 60 }, s: 15, efecto: { fuerzaCuerpo: 1.15 } },
@@ -79,6 +82,8 @@ export const INVESTIGACIONES: readonly Investigacion[] = [
   { id: "coordinacion", edificio: "convivencia", nombre: "Coordinación colectiva", sala: "Anfiteatro · SAB-005 I02", da: "Todos los golpes gastan un 5 % más", coste: { energia: 150, biomasa: 50 }, s: 16, efecto: { fuerza: 1.05 } },
   { id: "recuperacion-mental", edificio: "convivencia", nombre: "Recuperación mental", sala: "Sala de calma · SAB-005 I03", da: "Los rendidos descansan un 25 % menos", coste: { energia: 180, alimentos: 80 }, s: 18, efecto: { reposo: 0.75 } },
   { id: "reconstruccion", edificio: "convivencia", nombre: "Cooperación en la reconstrucción", sala: "Talleres · SAB-005 I07", da: "Los edificios se levantan y se reparan un 50 % más rápido", coste: { energia: 200, materiaTecnica: 80, biomasa: 60 }, s: 20, grado: 2, efecto: { obra: 1.5 } },
+  // The main building (SAB-003): the grimoire's hall, where the final bosses rest and come back (it was a building of its own).
+  { id: "grimorio", edificio: "principal", nombre: "Salón del grimorio", sala: "Salón del grimorio · SAB-003", da: "Abre el salón del grimorio: los Wendigos (nivel 5) responden a la llamada del santuario", coste: { energia: 180, biomasa: 40, materiaTecnica: 60 }, s: 20, efecto: {} },
   // The residences (SAB-004 R01) and the food centre (SAB-006 I01, I04, I05).
   { id: "ampliacion-residencial", edificio: "residencias", nombre: "Ampliación residencial", sala: "SAB-004 R01", da: "Cada Residencias acoge a 4 más", coste: { energia: 160, biomasa: 120, materiaTecnica: 40 }, s: 20, efecto: { poblacionResidencia: 4 } },
   { id: "conservacion", edificio: "campos", nombre: "Conservación avanzada", sala: "SAB-006 I05", da: "Un 25 % más de alimentos", coste: { energia: 140, biomasa: 60 }, s: 16, efecto: { produce: { alimentos: 1.25 } } },

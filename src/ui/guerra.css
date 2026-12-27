@@ -71,6 +71,20 @@ button.gu-aviso { min-height: 44px; }
 .gu-marcas .ya { color: inherit; }
 .gu-marcas .ya::after { content: " ✓"; }
 .gu-ayuda { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+/* A building's sheet: its sections (units, rooms, growing it), a card under the other. */
+.gu-titulo { margin: 14px 0 6px; font: 600 12px system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--oro); }
+.gu-titulo em { font-style: normal; color: var(--gris); letter-spacing: 0; text-transform: none; }
+.gu-hoja .gu-carta + .gu-carta { margin-top: 8px; }
+.gu-lista .gu-carta + .gu-carta { margin-top: 0; }
+.gu-paso { font: 600 12px system-ui, sans-serif; font-style: normal; color: var(--oro); white-space: nowrap; }
+.gu-hechas { color: #b9e3c0; }
+/* The tester's tricks, in the pause: switches. */
+.gu-trampas { display: flex; flex-direction: column; gap: 8px; }
+.gu-trampa { position: relative; min-height: 52px; display: flex; flex-direction: column; gap: 2px; padding: 8px 64px 8px 10px; text-align: left; background: #1d2a22; border: 1px solid var(--linea); border-radius: 9px; }
+.gu-trampa small { font-size: 11.5px; color: var(--gris); }
+.gu-trampa::after { content: "No"; position: absolute; right: 10px; top: 50%; translate: 0 -50%; min-width: 40px; padding: 4px 0; text-align: center; font: 700 12px system-ui, sans-serif; color: var(--gris); background: #ffffff14; border-radius: 12px; }
+.gu-trampa[aria-checked="true"] { border-color: var(--oro); }
+.gu-trampa[aria-checked="true"]::after { content: "Sí"; color: #192016; background: var(--oro); }
 
 .gu-final { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; overflow-y: auto; pointer-events: auto; background: #0a100dcc; }
 .gu-final > div { width: min(460px, 100%); padding: 20px; background: #101a16; border: 1px solid #d7b76b88; border-radius: 14px; }

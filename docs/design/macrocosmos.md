@@ -58,7 +58,7 @@ números: todo lo de abajo es nuestro.
 | **Materia técnica** | Metales, cerámicas, membranas, componentes | Taller (SAB-009) |
 | **Energía** | Hechizos, reclutar, construir; primero solar | Huerto solar (SAB-011) |
 | **Alimentos** | La comida de todos | Campos de cosecha (SAB-007; más adelante SAB-006 la procesa) |
-| **Conocimiento** | La investigación: solo se suma, nunca se gasta; al llegar a cada marca (`MARCAS`) desbloquea edificios y niveles (Berón 2026-12-26) | Sala de avances (SAB-002) |
+| **Conocimiento** | La investigación: solo se suma, nunca se gasta; al llegar a cada marca (`MARCAS`) desbloquea edificios y niveles (Berón 2026-12-26). **Su producción sí cuesta** (Berón 2026-12-27): no sale solo, se compra por paquetes | Centro de ciencias (SAB-002), 10 paquetes de investigación (§5.1) |
 
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
   `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
@@ -74,28 +74,47 @@ números: todo lo de abajo es nuestro.
 > «Los niveles de ejército van por el poder». El poder se mide en veces «el animal normal más poderoso que exista o haya
 > existido» (`poder` en `NIVELES`; es canon, no los números de la partida).
 
-| Nivel | Quiénes | Poder | Edificio | Pide | Tope |
+| Nivel | Quiénes | Poder | De dónde sale | Pide | Tope |
 |---|---|---|---|---|---|
-| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Residencias | grado 1 | población |
-| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Escuela de maestros | grado 2 + 250 de conocimiento | población |
-| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Vivero de esferas | grado 3 + 700 de conocimiento | población |
-| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Núcleo del guardián | grado 3 + 1300 de conocimiento | 1 |
-| 5 | **Jefes finales** (antes «héroes»): como el Wendigo del santuario de hielo | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Salón del grimorio | 1.º grado 1 (solo población), 2.º grado 2, 3.º grado 3 | 3 |
+| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | la investigación «Cuidado de animales» (su refugio), grado 2 y 250 de conocimiento | población |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | población |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 1 |
+| 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento, 3.º grado 3 y 900 | 3 |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
-La Acogida de animales cuida a los animales; los que aprenden la transformación pasan a la Escuela de maestros. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
+> Berón, 2026-12-27: «todas las unidades siguen saliendo de residencia… los maestros puedes hacer que nazcan del centro de
+> convivencia… los insignia y guardianes podrían salir del colosal comandante de agua; quizás los wendigos deberían salir
+> del edificio maestro?». Así queda (*propuesta nuestra donde él lo dejó abierto; se cambia en una línea de `NIVELES`*).
+
+**Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
+encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
+`casaDe` en `data/ejercito.ts`); de las Residencias y del Centro de alimentación no sale nadie:
+
+| Oficio (nivel 1) | Sale de |
+|---|---|
+| Guerrero (cuerpo a cuerpo) | Centro de entrenamiento (SAB-001) |
+| Adepto elemental (hechicero a distancia) | Centro de ciencias (SAB-002) |
+| Constructor y explorador | Edificio maestro (SAB-003) |
+| Médico y estratega | Centro de convivencia (SAB-005) |
+| Piloto | Taller |
+
+Agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
+de sus edificios y no son unidades. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales
+pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
-golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, grado, conocimiento,
-tope, población o el primer recurso que falte).
+golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, investigación, grado,
+conocimiento, tope, población o el primer recurso que falte).
 
 **Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
 maestro de la Sabana §09: constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador,
 piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 2 m: el
 hechicero refuerza sus órganos, células y átomos) y la de **invocación** (campos, teletransporte, proyectiles, 14 m).
 La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %…) y la experiencia puede moverlo
-(`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, ×1,15 con gimnasio (cuerpo) o sala de
-yoga (invocación): `PROFESIONES` y `COMBATE` en `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
+(`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, por las mejoras compradas en el Centro
+de entrenamiento (§5.1: «Fuerza» ×1,15 al cuerpo, «Yoga» ×1,15 a las invocaciones…): `PROFESIONES` y `COMBATE` en
+`data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
 
 **Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
 montaña, de la lava, del agua…). Fase 2.
@@ -103,28 +122,54 @@ montaña, de la lava, del agua…). Fase 2.
 **Jefes finales** ([jefes-finales.md](jefes-finales.md)): el primero es **el Wendigo** (abajo), el del santuario de hielo. Dos por santuario, un hombre y una mujer, por diseñar con
 Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
 
-## 5. Los edificios (la base: el edificio del santuario 8)
+## 5. Los edificios: solo los que tienen lámina (Berón 2026-12-27)
 
-El edificio autosustentable del santuario 8 (otro hilo lo construye) es la base: cada sala es una estructura del
-macrocosmos. `EDIFICIOS` en `data/ejercito.ts`:
+> «Hay edificios que ya no deberían existir como la sala de yoga o el edificio de los maestros… cada edificio tiene varias
+> salas, en el rts no se construyen pero son teóricas y deben reemplazar edificios inventados… y ofrecer las mejoras».
 
-| Edificio | Papel | Da | Sala del edificio 8 |
-|---|---|---|---|
-| Edificio del santuario | principal | grados 1→2→3, población | el exterior |
-| Residencias | tropa | población (SAB-004) y nivel 1 | residencia |
-| Campos de cosecha | recurso | alimentos y biomasa | campos para cosechar |
-| Huerto solar | recurso | energía | — |
-| Taller | recurso | materia técnica, reparaciones | — |
-| Gestión hídrica | recurso | agua (SAB-012) | — |
-| Acogida de animales | apoyo | cuida animales; los transformados pasan al nivel 2 | acogida de perros y de gatos |
-| Escuela de maestros | tropa | nivel 2 | — |
-| Vivero de esferas | tropa | nivel 3 | — |
-| Núcleo del guardián | defensa | nivel 4 | — |
-| Salón del grimorio | tropa | nivel 5 (jefes finales) | residencia (un aposento por residente) |
-| Sala de avances | avance | conocimiento (marcas: 80 Gimnasio y Yoga; 150 Escuela y Hospital; 500 Vivero; 1000 Núcleo) | — |
-| Hospital | apoyo | los rendidos descansan la mitad | hospital |
-| Gimnasio | apoyo | golpes de cuerpo más fuertes | gimnasio |
-| Sala de yoga | apoyo | invocaciones más fuertes | yoga |
+En el campo solo se levantan edificios del catálogo. Las salas de cada uno no se construyen: son sus **investigaciones**
+(§5.1). `EDIFICIOS` en `data/ejercito.ts`:
+
+| Edificio | Código | Papel | Da | De él sale |
+|---|---|---|---|---|
+| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | constructores, exploradores y los Wendigos |
+| Residencias | SAB-004 | población | +12 de población | nadie |
+| Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
+| Huerto solar | SAB-011 | recurso | energía | — |
+| Taller | SAB-009 | recurso | materia técnica | pilotos |
+| Gestión hídrica | SAB-012 | recurso | agua | — |
+| Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
+| Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
+| Centro de convivencia | SAB-005 | apoyo | sus salas: mejoras de apoyo y el refugio de animales | médicos, estrategas y los maestros |
+| Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
+| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y el guardián |
+
+Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
+de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
+salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejercito.test.ts`).
+
+### 5.1 Investigaciones: las salas de cada edificio, con su coste
+
+`INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
+precios, tiempos y efectos, nuestros). Cada una se compra una vez, tarda, y su edificio hace una a la vez; si un agujero
+negro se lleva el edificio mientras, se pierde con lo pagado. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e
+`investigar` (`domain/partida.ts`).
+
+| Edificio | Investigaciones |
+|---|---|
+| Centro de ciencias | **10 paquetes de conocimiento**, en orden (INV-01…10): +100, +100, +120, +130 (grado 1), +150 ×3 (grado 2), +200 ×3 (grado 3): 1 500 en total. Se pagan en energía y alimentos (los investigadores trabajan dentro) y, los últimos, también en materia técnica y biomasa: del primero (80 ⚡, 40 🍎) al último (360 ⚡, 280 🍎, 200 🔩, 130 🌿) |
+| Centro de entrenamiento | Fuerza (cuerpo ×1,15) · Yoga (invocaciones ×1,15) · Técnicas de combate (todo ×1,10; tras Fuerza) · Resistencia (energía ×1,2; grado 2) · Agilidad (andar ×1,15; grado 2) · Recuperación física (recuperan el doble de rápido; tras Yoga) |
+| Centro de convivencia | **Cuidado de animales** (abre el refugio: los maestros) · Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) |
+| Edificio maestro | **Salón del grimorio** (abre los Wendigos; solo si todos los santuarios de la guerra tienen jefe final) |
+| Residencias | Ampliación residencial (+4 de población cada una) |
+| Centro de alimentación | Conservación avanzada (alimentos ×1,25) · Nutrición avanzada (energía de la gente ×1,1; grado 2) · Nutrición intelectual (investigar ×0,75 de tiempo) |
+
+### 5.2 Ampliar un edificio
+
+Cada edificio (menos el maestro, que crece por sus grados) se amplía dos veces: **Mejorado** (grado 2, cuesta lo que el
+edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción, de
+población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
+crece un 12 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -158,7 +203,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Los edificios de la Sabana (SAB-001…006), el Comandante del Agua (`bio-001`) y su mini (`bio-001-mini`), hechos desde las láminas RTS de Berón (2 000 a 25 000 triángulos, 21 a 313 KB) | `tools/blender/rts_edificios.py` → `public/modelos/guerra/`; lo que traen los paquetes (unidades, investigaciones) y en qué no casan con estas reglas: [guerra-paquetes-rts.md](guerra-paquetes-rts.md) |
-| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y el Wendigo reales | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
+| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y los dos Wendigos reales (el de la Sabana, envuelto en una sola piel: su corteza son miles de placas sueltas) | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
 | El mapa: montes, bosques, caminos y puntos clave, y por dónde se anda (§7.1) | `domain/terreno.ts`, números en `data/mapa.ts` |
 | La niebla de guerra de cada bando (§7.1) | `domain/niebla.ts`, dibujo `adapters/three/guerra-niebla.ts` |
@@ -168,15 +213,22 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
-- **Oficios** (`OFICIOS`): el constructor acelera y repara; agricultor, científico, ingeniero y simbiosis suben lo que se
-  produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.
-- **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana aún no (LS1), así que contra
-  ella el Polo tampoco lleva al Wendigo (*decisión nuestra, por equilibrio*).
-- **Conocimiento**: no paga nada. La rival tampoco ahorra para él: si algo aún no está desbloqueado, sigue con lo siguiente de
-  su plan. El 2.º jefe final pide 300 y el 3.º, 900. Las marcas dejan una partida de la IA con los mismos tiempos que antes
-  (maestros hacia el minuto 6, vivero hacia el 11), y ahora IA contra IA acaba.
+- **Oficios** (`OFICIOS`): el constructor acelera y repara; estratega, piloto, médico y explorador ayudan a los de
+  alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
+- **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
+  tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
+- **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana lleva al Wendigo de la
+  Sabana (su forma liberada, `wendigo-sabana`) y el Polo, al Wendigo.
+- **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300 y el 3.º, 900.
+- **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);
+  ahorra para lo que no puede pagar aún, y para alguien de más poder cuando solo le falta el precio. IA contra IA: grado 2
+  hacia el minuto 5, grado 3 hacia el 8, Comandante hacia el 9; las partidas acaban.
+- **Trampas para probar** (Berón 2026-12-27), en la hoja de la pausa, solo para el bando propio (`Partida.trampa`,
+  `PARTIDA.trampas`): **ver todo el mapa** (sin niebla; al quitarla, lo visto queda conocido), **recursos sin límite** (los
+  cuatro que se gastan, siempre a 9 999; el conocimiento se sigue comprando) y **todo ultrarrápido** (obras, investigaciones,
+  ampliaciones, grados y reclutas, 40 veces más rápido).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
-- El santuario SAB-006 hace de campos hasta que SAB-007 tenga modelo, y SAB-005, de acogida de animales.
+- SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.
 
 ### 7.1 El mapa (Berón 2026-12-27)
 

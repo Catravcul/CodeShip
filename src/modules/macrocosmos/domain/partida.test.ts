@@ -191,6 +191,11 @@ describe("una partida de la guerra amistosa", () => {
     expect(dos().puedeUnirse(dos().bandos[0]!, 5)).toEqual({ ok: false, motivo: "jefe" });
     const p = dos([false, false], true);
     const b = p.bandos[0]!;
+    // The grimoire's hall is a room of the main building: a research, not a building.
+    expect(dos().puedeInvestigar(dos().bandos[0]!, "grimorio")).toEqual({ ok: false, motivo: "jefe" });
+    expect(p.puedeUnirse(b, 5)).toEqual({ ok: false, motivo: "investigacion" });
+    expect(p.investigar(b, "grimorio")).toEqual({ ok: true });
+    p.avanza(investigacion("grimorio")!.s + 1);
     const energia = b.recursos.energia;
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
     expect(b.recursos.energia).toBe(energia);

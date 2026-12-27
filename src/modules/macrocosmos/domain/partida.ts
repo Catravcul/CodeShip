@@ -280,7 +280,8 @@ export class Partida {
   }
 
   /** Whether that research may be bought now: its building up and free, the one before it done, the tier and the price. */
-  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado"> {
+  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
+    if (id === nivel(5).investigacion && !this.conJefes) return no("jefe");
     const r = puedeInvestigar(this.comoBando(b), id);
     if (!r.ok) return r;
     if (this.edificios.some((e) => e.bando === b.id && e.investiga?.id === id)) return no("ocupado");
@@ -292,7 +293,7 @@ export class Partida {
   }
 
   /** Pays for a research and starts it in its building (lost, with what it cost, if a black hole takes it meanwhile). */
-  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado"> {
+  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
     const p = this.puedeInvestigar(b, id);
     if (!p.ok || b.fuera) return b.fuera ? no("edificio") : p;
     const i = investigacion(id)!;

@@ -7,6 +7,8 @@ import { buildS1Scene } from "../../src/adapters/three/s1-models";
 import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles-polo";
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
 import { Wendigo } from "../../src/adapters/three/wendigo";
+import { descargar, montarGlb } from "../../src/adapters/three/descarga";
+import { urlModeloPersona } from "../../src/adapters/three/persona-modelo";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
 
@@ -15,7 +17,7 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  * colour, and simplifies it to a few thousand triangles (one mesh, vertex colours, no pictures) for the war's view.
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
-const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000 };
+const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-sabana": 7000 };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;
 const RADIO_POLO = 80;
@@ -147,6 +149,124 @@ function aligerar(s: Sopa, meta: number): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * For a body made of thousands of loose plates over one another (the savanna's Wendigo and its bark), which no simplifier
+ * can thin without tearing: its outside alone, as one skin. The triangles fill a grid of small cubes, whatever the
+ * outside cannot reach is solid, the faces between solid and outside are the skin, and that skin is smoothed and thinned.
+ */
+function envolver(s: Sopa, meta: number, cubos = 120): THREE.BufferGeometry {
+  const caja = new THREE.Box3().setFromArray(s.pos);
+  const t = caja.getSize(new THREE.Vector3());
+  const h = Math.max(t.x, t.y, t.z) / cubos;
+  const o = caja.min.clone().addScalar(-2 * h);
+  const [nx, ny, nz] = [t.x, t.y, t.z].map((v) => Math.ceil(v / h) + 4) as [number, number, number];
+  const en = (i: number, j: number, k: number) => (k * ny + j) * nx + i;
+  const lleno = new Uint8Array(nx * ny * nz);
+  const color = new Float32Array(nx * ny * nz * 4);
+  const [a, b, c, p] = [0, 1, 2, 3].map(() => new THREE.Vector3()) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
+  for (let i = 0; i < s.pos.length; i += 9) {
+    a.fromArray(s.pos, i), b.fromArray(s.pos, i + 3), c.fromArray(s.pos, i + 6);
+    // Points all over the triangle, nearer than a cube from one another.
+    const n = Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / (h * 0.5)) + 1;
+    for (let u = 0; u <= n; u++)
+      for (let v = 0; v <= n - u; v++) {
+        p.copy(a).multiplyScalar(1 - (u + v) / n).addScaledVector(b, u / n).addScaledVector(c, v / n).sub(o).divideScalar(h);
+        const q = en(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z));
+        lleno[q] = 1;
+        const w = [1 - (u + v) / n, u / n, v / n];
+        for (let m = 0; m < 3; m++) color[q * 4 + m]! += w[0]! * s.col[i + m]! + w[1]! * s.col[i + 3 + m]! + w[2]! * s.col[i + 6 + m]!;
+        color[q * 4 + 3]!++;
+      }
+  }
+  // What the outside reaches, from a corner.
+  const fuera = new Uint8Array(lleno.length);
+  const cola = [0];
+  fuera[0] = 1;
+  const LADOS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const;
+  while (cola.length) {
+    const q = cola.pop()!;
+    const [i, j, k] = [q % nx, Math.floor(q / nx) % ny, Math.floor(q / (nx * ny))];
+    for (const [dx, dy, dz] of LADOS) {
+      const [x, y, z] = [i + dx, j + dy, k + dz];
+      if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue;
+      const r = en(x, y, z);
+      if (!fuera[r] && !lleno[r]) (fuera[r] = 1), cola.push(r);
+    }
+  }
+  // The skin: each face of a solid cube that looks outside, its corners shared.
+  const de = new Map<number, number>();
+  const pos: number[] = [];
+  const col: number[] = [];
+  const ind: number[] = [];
+  const esquina = (x: number, y: number, z: number, q: number): number => {
+    const key = (z * (ny + 1) + y) * (nx + 1) + x;
+    let v = de.get(key);
+    if (v === undefined) {
+      de.set(key, (v = pos.length / 3));
+      pos.push(o.x + x * h, o.y + y * h, o.z + z * h);
+      col.push(0, 0, 0, 0);
+    }
+    const n = color[q * 4 + 3]!;
+    if (n) for (let m = 0; m < 3; m++) col[v * 4 + m]! += color[q * 4 + m]! / n;
+    if (n) col[v * 4 + 3]!++;
+    return v;
+  };
+  for (let k = 1; k < nz - 1; k++)
+    for (let j = 1; j < ny - 1; j++)
+      for (let i = 1; i < nx - 1; i++) {
+        const q = en(i, j, k);
+        if (fuera[q]) continue;
+        LADOS.forEach(([dx, dy, dz], l) => {
+          if (!fuera[en(i + dx, j + dy, k + dz)]) return;
+          // The face's four corners, counter-clockwise seen from outside.
+          const eje = l >> 1;
+          const mas = l % 2 === 0 ? 1 : 0;
+          const [u, w] = [(eje + 1) % 3, (eje + 2) % 3];
+          const cuatro = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([du, dw]) => {
+            const e = [i, j, k];
+            e[eje]! += mas;
+            e[u]! += du!;
+            e[w]! += dw!;
+            return esquina(e[0]!, e[1]!, e[2]!, q);
+          });
+          if (!mas) cuatro.reverse();
+          ind.push(cuatro[0]!, cuatro[1]!, cuatro[2]!, cuatro[0]!, cuatro[2]!, cuatro[3]!);
+        });
+      }
+  // Smoothed: each corner towards its neighbours' middle, a few times (the cubes' steps go).
+  const vecinos: Set<number>[] = Array.from({ length: pos.length / 3 }, () => new Set());
+  for (let i = 0; i < ind.length; i += 3) for (let m = 0; m < 3; m++) vecinos[ind[i + m]!]!.add(ind[i + ((m + 1) % 3)]!).add(ind[i + ((m + 2) % 3)]!);
+  let P = new Float32Array(pos);
+  for (let vuelta = 0; vuelta < 6; vuelta++) {
+    const Q = new Float32Array(P.length);
+    // In and out by turns, so it does not shrink.
+    const k = vuelta % 2 ? -0.53 : 0.5;
+    vecinos.forEach((vs, v) => {
+      for (let m = 0; m < 3; m++) {
+        let medio = 0;
+        for (const w of vs) medio += P[w * 3 + m]!;
+        Q[v * 3 + m] = P[v * 3 + m]! + k * (medio / vs.size - P[v * 3 + m]!);
+      }
+    });
+    P = Q;
+  }
+  const [r] = MeshoptSimplifier.simplify(new Uint32Array(ind), P, 3, meta * 3, 0.02);
+  const g = new THREE.BufferGeometry();
+  const nuevo = new Map<number, number>();
+  const idx = [...r].map((j) => nuevo.get(j) ?? (nuevo.set(j, nuevo.size), nuevo.size - 1));
+  const pp = new Float32Array(nuevo.size * 3);
+  const cc = new Uint8Array(nuevo.size * 4);
+  for (const [j, v] of nuevo) {
+    pp.set(P.subarray(j * 3, j * 3 + 3), v * 3);
+    const n = col[j * 4 + 3]! || 1;
+    cc.set([0, 1, 2].map((m) => Math.round(Math.min(1, col[j * 4 + m]! / n) * 255)).concat(255), v * 4);
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(cc, 4, true));
+  g.setIndex(idx);
+  return g;
+}
+
 /** The meshes drawn from far: the last level of each LOD, and whatever has none. */
 function lejos(root: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
@@ -181,6 +301,8 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await w.listo;
     root = w.root;
   }
+  // The savanna's final boss, freed (Berón's plate «Sabana hombre libre»): his sculpted body as it stands.
+  else if (id === "wendigo-sabana") root = (await descargar(urlModeloPersona("sabanahombrelibre"), (datos, texturas) => montarGlb(datos, texturas, "/modelos/personas/"))).scene;
   else {
     const e = CATALOGO_EDIFICIOS.find((x) => x.id === id)!.exterior();
     await e.listo;
@@ -191,7 +313,7 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
   if (arbol) inv.makeTranslation(-arbol.x, 0, -arbol.z);
   else inv.copy(root.matrixWorld).invert();
   for (const m of lejos(root)) recoger(m, inv, s, dentro);
-  const g = aligerar(s, META[id] ?? META_POLO);
+  const g = id === "wendigo-sabana" ? envolver(s, META[id]!) : aligerar(s, META[id] ?? META_POLO);
   g.computeBoundingBox();
   const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, name: id }));
   mesh.name = id;

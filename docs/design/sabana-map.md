@@ -317,7 +317,7 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
 - **Guardián** (`sabana/domain/guardian.ts`): el dragón, por fuera de las esquinas de la tormenta (~7,7 km del centro) y por
   encima de las montañas de fuera.
 - **Insignia** (*propuesta nuestra*): el pangolín, el mamífero salvaje más traficado del mundo, junto a la cabeza del dragón
-  (`adapters/three/insignia-vuelo.ts`, pareja en `fauna/application/guardias.ts`); la cría siguiente, en su esfera al norte.
+  (`adapters/three/insignia-vuelo.ts`, pareja en `fauna/application/guardias.ts`); la cría siguiente, en el lago del Comandante ([comandante-colosal.md](comandante-colosal.md)).
   Con él van las otras cinco (elefante, rinoceronte negro, león, licaón, guepardo), de hasta 700 m:
   [emblemas-y-protectores.md](emblemas-y-protectores.md) «Seis insignias por santuario».
 - **Jefes finales** (`src/jefes-escena.ts`, [jefes-finales.md](jefes-finales.md)): la mujer y el hombre, juntos entre la

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { conJefes, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { actividad } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
@@ -32,21 +33,29 @@ export interface BandoSala {
 const especie = (id: string): string => figuraDeEspecie(id)?.nombre ?? id;
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
-const CAMARA = { min: 34, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
+const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
 
-export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void): void {
+/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.4). */
+export interface OpcionesGuerra {
+  readonly completos?: boolean;
+}
+
+export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
   const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
+  // With whole models one may come down to look at them.
+  const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
   const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
   const colores = bandos.map((b) => b.color);
-  const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara));
+  const propios = new Map(bandos.flatMap((b) => (b.heroe?.receta ? [[b.heroe.id, b.heroe.receta] as const] : [])));
+  const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara), { todos: opciones.completos, propios });
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.domElement.className = "gu-lienzo";
   document.body.appendChild(renderer.domElement);
   const nitidez = new DynamicResolution(renderer);
-  const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, 4, 1400);
+  const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, opciones.completos ? 1 : 4, 1400);
   const mira = { x: mio.x * 0.93, z: mio.z * 0.93, alto: CAMARA.inicio as number };
   const tamano = () => {
     renderer.setPixelRatio(nitidez.pixelRatio);
@@ -59,6 +68,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
 
   const elegidas = new Set<number>();
   let obra: string | undefined;
+  /** The spell waiting for a tap on the field to say where it goes, and who casts it. */
+  let apunta: { readonly u: number; readonly id: string } | undefined;
   let velocidad = 1;
   let acabada = false;
 
@@ -76,6 +87,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
     construir(tipo) {
       obra = tipo;
+      apunta = undefined;
+      vista.apunta(undefined);
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       elegidas.clear();
@@ -135,13 +148,29 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const u = mando.elegidas().find((x) => x.forma);
       if (u && !partida.cambiarForma(mio, u.id)) hud.aviso(`Podrá cambiar de forma en ${Math.ceil(u.recarga ?? 0)} s`);
     },
+    hechizo(id) {
+      const [u] = mando.elegidas();
+      const h = hechizo(id);
+      if (!u || !h) return;
+      mando.construir(undefined);
+      // What stops it now is said at once; where it lands, by the next tap.
+      const r = partida.puedeLanzar(mio, u.id, id);
+      if (!r.ok && r.motivo !== "lejos") return hud.aviso(`${h.nombre}: ${porque(r.motivo, partida, mio).toLowerCase()}`, "mal");
+      if (h.donde === "propio") {
+        partida.lanzar(mio, u.id, id);
+        return hud.aviso(`${h.icono} ${h.nombre}: ${h.da}`, "bien");
+      }
+      apunta = { u: u.id, id };
+      vista.apunta({ de: u.id, alcanceM: h.alcanceM!, radioM: h.radioM });
+      hud.pista(`${h.icono} ${h.nombre}: toca dónde lanzarlo. ${h.da}`, true);
+    },
     irA(x, z) {
       mira.x = x;
       mira.z = z;
     },
     velocidad: () => velocidad,
     cambiaVelocidad: () => void (velocidad = velocidad === 1 ? 2 : velocidad === 2 ? 3 : 1),
-    otra: () => void (cierra(), empezarGuerra(bandos, volver)),
+    otra: () => void (cierra(), empezarGuerra(bandos, volver, opciones)),
     salir: () => void (cierra(), volver()),
     mirada: () => ({ x: mira.x, z: mira.z, r: mira.alto * 0.45 }),
   };
@@ -163,6 +192,19 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const r = partida.construir(mio, obra, solar);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
       return mando.construir(undefined);
+    }
+    if (apunta) {
+      const { u: de, id } = apunta;
+      const u = partida.blanco(de)?.u;
+      const h = hechizo(id)!;
+      mando.construir(undefined);
+      if (!u) return;
+      // Beyond its reach: as far that way as it gets.
+      const d = Math.hypot(q.x - u.x, q.z - u.z);
+      const k = Math.min(1, (h.alcanceM! - 0.01) / (d || 1));
+      const r = partida.lanzar(mio, de, id, { x: u.x + (q.x - u.x) * k, z: u.z + (q.z - u.z) * k });
+      if (!r.ok) hud.aviso(`${h.nombre}: ${porque(r.motivo, partida, mio).toLowerCase()}`, "mal");
+      return;
     }
     const t = vista.bajo(q.x, q.z);
     const mias = mando.elegidas();
@@ -231,7 +273,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     d.y = e.clientY;
     if (varios) {
       const a = abierto();
-      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, (mira.alto * pellizco) / a));
+      if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(cerca, (mira.alto * pellizco) / a));
       pellizco = a;
     } else if (!obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
       recuadro.hidden = false;
@@ -240,7 +282,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
   });
   lienzo.addEventListener("pointerup", (e) => alza(e, false));
   lienzo.addEventListener("pointercancel", (e) => alza(e, true));
-  const rueda = (e: WheelEvent): void => void (mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * (1 + e.deltaY * 0.001))));
+  const rueda = (e: WheelEvent): void => void (mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * (1 + e.deltaY * 0.001))));
   lienzo.addEventListener("wheel", rueda, { passive: true });
   // On a keyboard: the arrows or WASD move the camera, + and − zoom, Escape lets go.
   const teclas = new Set<string>();
@@ -268,7 +310,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
       else if (s.tipo === "formada") hud.aviso(`${actividad(s.actividad)!.nombre}: +${s.da} de experiencia`, "bien", s);
-      else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel}`, "bien", s);
+      else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel} y aprende: ${hechizo(partida.heroeDe(mio)?.hechizos.at(-1) ?? "")?.nombre ?? ""}`, "bien", s);
       else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
@@ -307,14 +349,14 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       setTimeout(() => vivo && hud.acaba(!mio.fuera), 2600);
     }
     const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
-    mira.alto = Math.min(CAMARA.max, Math.max(CAMARA.min, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
+    mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
     mira.x += (hud.palanca.x || eje(["ArrowRight", "KeyD"], ["ArrowLeft", "KeyA"])) * mira.alto * CAMARA.paso * dt;
     mira.z += (hud.palanca.y || eje(["ArrowDown", "KeyS"], ["ArrowUp", "KeyW"])) * mira.alto * CAMARA.paso * dt;
     const d = Math.hypot(mira.x, mira.z);
     if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
     camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
     camara.lookAt(mira.x, 0, mira.z);
-    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined, camara);
     renderer.render(vista.escena, camara);
     const antesR = nitidez.pixelRatio;
     nitidez.frame(ahora);

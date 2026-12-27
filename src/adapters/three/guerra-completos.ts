@@ -1,0 +1,426 @@
+import * as THREE from "three";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
+import { marchaDe, vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
+import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import type { Profesion } from "@modules/macrocosmos/data/ejercito";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { ROPA_OFICIO, type BaseCuerpo } from "@modules/personajes/data/piezas";
+import { carasDe, type Receta } from "@modules/personajes/domain/receta";
+import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
+import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { DragonHieloVista } from "./dragon-hielo";
+import { DragonSabana } from "./dragon-sabana";
+import { bakeFigure } from "./figura-lejana";
+import { TALLA_UNIDAD, figuraMaestro } from "./guerra-modelos";
+import { FiguraMorfologica } from "./morfologia";
+import { Multitud, partesDeFigura, type Gesto } from "./multitud";
+import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
+import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
+import { CUERPO_ELLA, Wendigo } from "./wendigo";
+
+/**
+ * THE WAR WITH NOBODY SIMPLIFIED (Berón 2026-12-27: «vamos a crear el modo de guerras sin optimización, de momento ese modo
+ * muestra los modelos sin optimizar de las unidades»; docs/design/macrocosmos.md §7.4): each unit with the model it has in
+ * its sanctuary. Level 1 is people made of pieces (personaje.ts): each sanctuary's six faces, dressed by their trade. A
+ * model is asked for when its first unit steps on the field; until it arrives, or if there is none, `pon` says so and the
+ * light one stands in.
+ */
+export interface Quien {
+  readonly id: number;
+  readonly nivel: number;
+  readonly profesion: Profesion;
+  readonly jefe?: number;
+  readonly santuario: string;
+  /** The hero's person, if it is one: a model of public/modelos/personas. */
+  readonly heroe?: string;
+  /** The recipe of the hero the player made, if it is theirs. */
+  readonly receta?: Receta;
+}
+export interface Donde {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+  /** How much bigger than its size (`TALLA_UNIDAD`). */
+  readonly k: number;
+  readonly gesto: Gesto;
+}
+
+const CAP = { gente: 480, maestro: 160, insignia: 120, jefe: 24, unico: 8 } as const;
+const PERSONA_M = 1.78;
+const _m = new THREE.Matrix4();
+const _v = new THREE.Vector3();
+const _s = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _bola = new THREE.Sphere();
+const Y = new THREE.Vector3(0, 1, 0);
+
+/** An animal's whole figure in the frames of its walk, one mesh for each: its bones do not match a person's. */
+class Fotogramas {
+  readonly root = new THREE.Group();
+  readonly triangulos: number;
+  private static readonly PASOS = 10;
+  private readonly mallas: THREE.InstancedMesh[] = [];
+
+  constructor(especie: string, anchoM: number, cap: number, viste: (m: THREE.Material) => void) {
+    const m = figuraDeEspecie(especie)!;
+    const f = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
+    viste(mat);
+    let k = 0;
+    const marca = (accion: Parameters<typeof poseAccion>[1], t: number) => {
+      f.aplicar(poseAccion(m, accion, t), t);
+      const g = bakeFigure(f.root)!;
+      g.computeBoundingBox();
+      const b = g.boundingBox!;
+      k ||= anchoM / Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
+      g.translate(0, -b.min.y, 0).scale(k, k, k);
+      const malla = new THREE.InstancedMesh(g, mat, cap);
+      malla.count = 0;
+      malla.frustumCulled = false;
+      this.mallas.push(malla);
+      this.root.add(malla);
+    };
+    // One whole round of its walk, so that the last frame leads to the first.
+    const marcha = marchaDe(m);
+    const vuelta = vueltaDe(m, marcha);
+    for (let i = 0; i < Fotogramas.PASOS; i++) marca(marcha, (i / Fotogramas.PASOS) * vuelta);
+    marca("calma", 0);
+    marca("alerta", 0.6);
+    f.dispose();
+    this.triangulos = this.mallas[0]!.geometry.attributes.position!.count / 3;
+  }
+
+  /** No room for one more this frame, whatever it is doing. */
+  get lleno(): boolean {
+    return this.mallas.some((m) => m.count >= m.instanceMatrix.count);
+  }
+
+  pon(m: THREE.Matrix4, gesto: Gesto, fase: number): void {
+    const vuelta = ((fase / (Math.PI * 2)) % 1 + 1) % 1;
+    const malla = this.mallas[gesto === "anda" ? Math.floor(vuelta * Fotogramas.PASOS) % Fotogramas.PASOS : gesto === "hechizo" ? Fotogramas.PASOS + 1 : Fotogramas.PASOS]!;
+    if (malla.count < malla.instanceMatrix.count) malla.setMatrixAt(malla.count++, m);
+  }
+  acaba(): void {
+    for (const m of this.mallas) (m.visible = m.count > 0), (m.instanceMatrix.needsUpdate = true);
+  }
+  empieza(): void {
+    for (const m of this.mallas) m.count = 0;
+  }
+  dispose(): void {
+    this.root.removeFromParent();
+    (this.mallas[0]!.material as THREE.Material).dispose();
+    for (const m of this.mallas) m.geometry.dispose(), m.dispose();
+  }
+}
+
+/** A body with a life of its own (a dragon, a Wendigo of bones): one object for each unit. */
+interface Cuerpo {
+  readonly root: THREE.Object3D;
+  /** What stands where the unit is; the rest of `root` goes with it. */
+  readonly eje: THREE.Object3D;
+  readonly listo: Promise<void>;
+  mueve(t: number, dt: number, gesto: Gesto): void;
+}
+/** A guardian's clock kept to its round: in a war it does not go to rest, however long it lasts. */
+const enRonda = (r: RondaDragon, t: number): number => r.transicionS + (t % (r.rondaS - 2 * r.transicionS));
+/** A Wendigo of the war goes on foot, at its hero's stride, and where its unit is. */
+const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
+const A_PIE = { vueloM: 0, zancadaS: ZANCADA_HEROE_S } as const;
+/** How each model of `santuarios-guerra.ts` is made whole: with bones of its own, or on the game's joints (a person's file). */
+const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
+  dragon: () => {
+    const d = new DragonSabana(rondaDragonSabMap());
+    return { root: d.root, eje: d.root, listo: d.listo, mueve: (t) => d.update(enRonda(d.ronda, t)) };
+  },
+  "dragon-hielo": () => {
+    const ronda = rondaDragonPolo();
+    const d = new DragonHieloVista(ronda);
+    // Over the war it flies: its floe stays in the pole.
+    d.tempano.visible = false;
+    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(enRonda(ronda, t)) };
+  },
+  wendigo: () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE)),
+  "wendigo-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_ELLA)),
+};
+const EN_PERSONA: Readonly<Record<string, PersonaModelada>> = { "wendigo-sabana": "sabanahombrelibre", "wendigo-sabana-ella": "sabanamujerlibre" };
+
+function unWendigo(w: Wendigo): Cuerpo {
+  w.enTierra = true;
+  return {
+    root: w.root,
+    eje: w.root,
+    listo: w.listo,
+    mueve(_t, dt, gesto) {
+      w.quieta = gesto !== "anda";
+      w.frame(dt);
+    },
+  };
+}
+
+interface Unico { readonly c: Cuerpo; readonly caja: THREE.Group; readonly k: number; readonly materiales: readonly THREE.Material[]; visto: boolean }
+type Grupo = Multitud | Fotogramas;
+
+export class Completos {
+  readonly root = new THREE.Group();
+  private readonly grupos = new Map<string, Grupo | "viene" | "no">();
+  /** The scale that takes each group's model to one metre tall (people), or its own. */
+  private readonly unicos = new Map<number, Unico | "viene" | "no">();
+  private readonly caras = new Map<string, readonly Receta[]>();
+  private readonly altos = new Map<string, number>();
+  private readonly tonos = new Map<string, THREE.Color>();
+  private readonly foco = new THREE.Frustum();
+  private conFoco = false;
+  private t = 0;
+  private dt = 0;
+  private viva = true;
+  /** What was drawn last frame: units, and their triangles. */
+  dibujado = { unidades: 0, triangulos: 0 };
+  private cuenta = { unidades: 0, triangulos: 0 };
+
+  constructor(private readonly viste: (m: THREE.Material) => void) {
+    this.root.name = "guerra-completos";
+  }
+
+  /** Before the frame's units: the clock, and what the camera sees (whoever is out of it costs nothing). */
+  empieza(dt: number, camara?: THREE.Camera): void {
+    this.t += dt;
+    this.dt = dt;
+    this.conFoco = !!camara;
+    if (camara) {
+      camara.updateMatrixWorld();
+      this.foco.setFromProjectionMatrix(_m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
+    }
+    for (const g of this.grupos.values()) if (g instanceof Fotogramas) g.empieza();
+    for (const u of this.unicos.values()) if (typeof u === "object") u.visto = false;
+  }
+
+  /** Draws a unit whole; false: its model is not here (yet), draw the light one. */
+  pon(u: Quien, d: Donde): boolean {
+    const fase = this.t * 8 + u.id * 1.9;
+    if (u.receta || u.heroe) return this.heroe(u, d, fase);
+    if (u.nivel === 1) return this.gente(u, d, fase);
+    const s = santuarioGuerra(u.santuario);
+    if (!s) return false;
+    if (u.nivel === 2) {
+      const id = s.maestros[u.id % s.maestros.length]!;
+      return this.enGrupo(`2|${id}`, () => Promise.resolve(partesDeFigura(figuraMaestro(id))), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
+    }
+    if (u.nivel === 3) {
+      const especie = s.insignias[u.jefe ?? 0]!.especie;
+      const k = `3|${especie}`;
+      if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(especie, TALLA_UNIDAD.insigniaAncho, CAP.insignia, this.viste));
+      return this.dibuja(k, d, fase, d.k, TALLA_UNIDAD.insigniaAncho);
+    }
+    const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;
+    if (!modelo) return false;
+    const persona = EN_PERSONA[modelo];
+    if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe, d, fase, TALLA_UNIDAD.jefe);
+    return this.unico(u, modelo, d);
+  }
+
+  acaba(): void {
+    for (const g of this.grupos.values()) if (typeof g === "object") g.acaba();
+    for (const u of this.unicos.values()) if (typeof u === "object") u.caja.visible = u.visto;
+    this.dibujado = this.cuenta;
+    this.cuenta = { unidades: 0, triangulos: 0 };
+  }
+
+  /** Those who are no longer in the match leave their body. */
+  olvida(vivos: (id: number) => boolean): void {
+    for (const [id, u] of this.unicos) if (!vivos(id)) {
+      if (typeof u === "object") this.despide(u);
+      this.unicos.delete(id);
+    }
+  }
+
+  private despide(u: Unico): void {
+    u.caja.removeFromParent();
+    for (const m of u.materiales) m.dispose();
+  }
+
+  /** People of the first level: a face of their sanctuary's, its hair and the clothes of their trade, each drawn with those who share it. */
+  private gente(u: Quien, d: Donde, fase: number): boolean {
+    let caras = this.caras.get(u.santuario);
+    if (!caras) this.caras.set(u.santuario, (caras = carasDe(u.santuario)));
+    const i = u.id % caras.length;
+    const r = caras[i]!;
+    const ropa = ROPA_OFICIO[u.profesion] ?? "entrenamiento";
+    const cara = `cara|${u.santuario}|${i}`;
+    const pelo = tapaPelo(ropa) ? undefined : `pelo|${u.santuario}|${i}`;
+    const traje = `ropa|${ropa}|${r.base}`;
+    this.pideGente(cara, () => cabezaDe(r));
+    if (pelo) this.pideGente(pelo, () => peloDe(r));
+    this.pideGente(traje, () => this.traje(ropa, r.base));
+    // All of someone or nothing: never a head without a body.
+    const ks = pelo ? [cara, pelo, traje] : [cara, traje];
+    if (ks.some((k) => !this.cabe(k))) return false;
+    let tono = this.tonos.get(r.tono);
+    if (!tono) this.tonos.set(r.tono, (tono = tinteTono(r.tono)));
+    const alto = (TALLA_UNIDAD.gente / PERSONA_M) * (r.alturaM / 1.71);
+    ks.forEach((k, n) => this.dibuja(k, d, fase, alto * d.k, TALLA_UNIDAD.gente, k === traje ? tono : undefined, n === 0));
+    return true;
+  }
+
+  private async traje(ropa: Receta["ropa"], base: BaseCuerpo): Promise<Cargado> {
+    return ropaDe(ropa, base, "medio", await pielLisa(base));
+  }
+
+  private heroe(u: Quien, d: Donde, fase: number): boolean {
+    const r = u.receta;
+    if (r) return this.enGrupo(`heroe|propio|${u.id}`, () => partesDe(r), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+    const id = modeloDePersona(u.heroe!);
+    return !!id && this.enGrupo(`heroe|${id}`, () => cargarPartes(urlModeloPersona(id)), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+  }
+
+  private pideGente(k: string, partes: () => Promise<Cargado>): void {
+    if (!this.grupos.has(k)) this.pide(k, async () => new Multitud(await partes(), CAP.gente, this.viste, k.startsWith("ropa|") ? esPiel : undefined));
+  }
+
+  /** A model on the game's joints, `alto` metres tall. */
+  private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number): boolean {
+    if (!this.grupos.has(k))
+      this.pide(k, async () => {
+        const ps = await partes();
+        this.altos.set(k, altoDe(ps));
+        return new Multitud(ps, cap, this.viste);
+      });
+    return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
+  }
+
+  private pide(k: string, haz: () => Promise<Grupo>): void {
+    this.grupos.set(k, "viene");
+    haz().then(
+      (g) => {
+        if (!this.viva) return g.dispose();
+        this.grupos.set(k, g);
+        this.root.add(g.root);
+      },
+      (err: unknown) => {
+        this.grupos.set(k, "no");
+        console.warn("guerra-completos:", k, err);
+      },
+    );
+  }
+
+  /** Whether this group is here and has room for one more. */
+  private cabe(k: string): boolean {
+    const g = this.grupos.get(k);
+    return typeof g === "object" && !g.lleno;
+  }
+
+  private dibuja(k: string, d: Donde, fase: number, escala: number, alto: number, tono?: THREE.Color, cuenta = true): boolean {
+    const g = this.grupos.get(k);
+    if (typeof g !== "object" || !this.cabe(k)) return false;
+    if (!this.seVe(d, alto * d.k)) return true;
+    _m.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(escala));
+    if (g instanceof Multitud) g.pon(_m, d.gesto, fase, tono);
+    else g.pon(_m, d.gesto, fase);
+    if (cuenta) this.cuenta.unidades++;
+    this.cuenta.triangulos += g.triangulos;
+    return true;
+  }
+
+  private seVe(d: Donde, alto: number): boolean {
+    return !this.conFoco || this.foco.intersectsSphere(_bola.set(_v.set(d.x, d.y + alto / 2, d.z), alto));
+  }
+
+  private unico(u: Quien, modelo: string, d: Donde): boolean {
+    let q = this.unicos.get(u.id);
+    if (!q) {
+      const haz = CUERPOS[modelo];
+      this.unicos.set(u.id, (q = haz ? "viene" : "no"));
+      if (haz)
+        this.nace(u, haz()).then(
+          (x) => {
+            if (!this.viva || !this.unicos.has(u.id)) return this.despide(x);
+            this.unicos.set(u.id, x);
+            this.root.add(x.caja);
+          },
+          (err: unknown) => {
+            if (this.unicos.has(u.id)) this.unicos.set(u.id, "no");
+            console.warn("guerra-completos:", modelo, err);
+          },
+        );
+    }
+    if (typeof q !== "object") return false;
+    if (!this.seVe(d, u.nivel === 4 ? TALLA_UNIDAD.guardianAncho : TALLA_UNIDAD.jefe)) return true;
+    q.visto = true;
+    q.c.mueve(this.t + u.id * 7, this.dt, d.gesto);
+    // Its own round moved `eje` somewhere: the box undoes it, and puts it where the unit is.
+    const { eje } = q.c;
+    eje.updateMatrix();
+    const inv = new THREE.Matrix4().compose(eje.position, eje.quaternion, _s.set(1, 1, 1)).invert();
+    q.caja.matrix.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(q.k * d.k)).multiply(inv);
+    q.caja.matrixWorldNeedsUpdate = true;
+    this.cuenta.unidades++;
+    this.cuenta.triangulos += q.caja.userData.triangulos as number;
+    return true;
+  }
+
+  private async nace(u: Quien, c: Cuerpo): Promise<Unico> {
+    await c.listo;
+    c.mueve(0, 0, "quieto");
+    // (not `updateWorldMatrix`: a skinned mesh only follows its place through this one)
+    c.root.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(c.eje, true);
+    // Its model did not come (they say so only in the console): the light one stays.
+    if (b.isEmpty()) throw new Error("sin modelo");
+    const t = b.getSize(_v);
+    const k = u.nivel === 4 ? TALLA_UNIDAD.guardianAncho / Math.max(t.x, t.z) : TALLA_UNIDAD.jefe / t.y;
+    const caja = new THREE.Group();
+    caja.matrixAutoUpdate = false;
+    caja.add(c.root);
+    let triangulos = 0;
+    const vistos = new Map<THREE.Material, THREE.Material>();
+    const materiales: THREE.Material[] = [];
+    const suyo = (m: THREE.Material): THREE.Material => {
+      let n = vistos.get(m);
+      if (!n) {
+        // A copy: the sanctuaries' own scenes share theirs, and this war's fog must not stay on them. Those with a shader
+        // of their own (the clouds, the ice) keep it, and shine through the fog as they do.
+        const suya = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || (m as THREE.ShaderMaterial).isShaderMaterial;
+        n = suya ? m : m.clone();
+        if (!suya) this.viste(n), materiales.push(n);
+        vistos.set(m, n);
+      }
+      return n;
+    };
+    c.root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.frustumCulled = false;
+      m.castShadow = false;
+      const g = m.geometry;
+      triangulos += ((g.index?.count ?? g.attributes.position!.count) / 3) * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
+      m.material = Array.isArray(m.material) ? m.material.map(suyo) : suyo(m.material);
+    });
+    caja.userData.triangulos = triangulos;
+    return { c, caja, k, materiales, visto: false };
+  }
+
+  /** Whether nothing asked for is still on its way (for the live checks). */
+  get enCamino(): readonly string[] {
+    return [...this.grupos, ...this.unicos].filter(([, g]) => g === "viene").map(([k]) => String(k));
+  }
+
+  dispose(): void {
+    this.viva = false;
+    for (const g of this.grupos.values()) if (typeof g === "object") g.dispose();
+    for (const u of this.unicos.values()) if (typeof u === "object") this.despide(u);
+    this.grupos.clear();
+    this.unicos.clear();
+    this.root.removeFromParent();
+  }
+}
+
+function altoDe(ps: Cargado): number {
+  let alto = 0;
+  for (const p of ps) {
+    if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+    alto = Math.max(alto, p.geometry.boundingBox!.max.y);
+  }
+  return alto || PERSONA_M;
+}

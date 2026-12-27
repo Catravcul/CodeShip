@@ -108,6 +108,62 @@ mapa» sea un tercio de su ancho). Va por el nivel de la unidad, sea quien sea: 
 fuerza, `estalla` lo reparte y `rodea` es el daño pasivo. En la vista, la onda de un golpe de área se abre hasta donde
 alcanza. Los números son nuestros.
 
+### 4.2 Hechizos (Berón 2026-12-27 10:01)
+
+> «a los wendigos se les debe mostrar una UI con hechizos, quizás podemos comenzar con las esferas elementales que tenemos
+> definidas en el grimorio, esta sería la implementación del hechizo proyectil para afectar a individuos golpeados…
+> quizás este hechizo se podría colocar también en los maestros nivel2 pero sería muy diferente el poder del hechizo y
+> luego ya crearíamos hechizos propios de los wendigos, quizás los de hielo pueden usar ventisca y los de sabana pueden
+> utilizar ataques de planta como encadenamiento con espinas o similar… podemos darle unos 4 a cada wendigo de momento».
+
+Un hechizo es un dato (`HECHIZOS` en `data/hechizos.ts`): si se lanza a un sitio a su alcance o alrededor de quien lo
+lanza, cuánto abarca, si se queda un rato, cuánto tarda en volver a estar listo, qué cuesta al bando (energía) y qué
+hace. Lo que gasta se mide en **veces el golpe más fuerte de quien lo lanza**: por eso la misma esfera, en un maestro
+hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: como todo golpe de la guerra, gasta energía.
+
+| Quién | Sus hechizos |
+|---|---|
+| **El Wendigo** (Polo) | 💧 Esfera de agua · ❄️ **Ventisca** · 💀 Aullido del hambre · 🩸 Hambre sin fondo |
+| **La Wendigo** (Polo) | 🌪️ Esfera de aire · ❄️ **Ventisca** · 🧊 Manto de escarcha · 🦌 Astas de hielo |
+| **El Wendigo de la Sabana** | 🪨 Esfera de tierra · 🌿 **Cadenas de espinas** · 🌳 Temblor de raíces · 🛡️ Corteza viva |
+| **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
+| **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
+| **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
+
+| Hechizo | Dónde | Qué hace | Listo cada |
+|---|---|---|---|
+| Esfera de fuego | a 30 m, abarca 6 | gasta ×1,5 | 8 s |
+| Esfera de agua | a 30 m, abarca 6 | gasta ×1,1 y deja lentos (55 % del paso, 4 s) | 8 s |
+| Esfera de aire | a 30 m, abarca 8 | gasta ×0,9 y deja 1,5 s sin golpear | 8 s |
+| Esfera de tierra | a 28 m, abarca 4,5 | gasta ×1,6 y aturde 2 s | 8 s |
+| Ventisca | a 28 m, abarca 12, se queda 6 s | cada segundo gasta ×0,35 y frena a la mitad | 22 s |
+| Aullido del hambre | a su alrededor, 16 m | gasta ×0,5 y nadie puede golpear ni lanzar durante 3 s | 30 s |
+| Hambre sin fondo | él mismo | recobra el 35 % de su energía y golpea ×1,5 durante 10 s | 45 s |
+| Manto de escarcha | los suyos a 16 m | sienten la mitad de cada golpe durante 8 s | 35 s |
+| Astas de hielo | a 24 m, abarca 7 | gasta ×1,4 y clava en el sitio 4 s | 25 s |
+| Cadenas de espinas | a 26 m, abarca 9, se queda 5 s | ata al sitio a quien coge y cada segundo gasta ×0,3 | 22 s |
+| Temblor de raíces | a su alrededor, 14 m | gasta ×1 a gente y edificios y deja lentos 4 s | 28 s |
+| Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
+| Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
+| Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
+| Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
+
+Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
+de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
+demás, de 40 a 80 de energía del bando.
+
+- **Reglas** (`domain/partida.ts`): `puedeLanzar` y `lanzar(bando, unidad, hechizo, sitio?)`; cada unidad lleva su lista
+  (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
+  cada uno (`listos`). Lo que se queda en el campo son `zonas`. Lo que un hechizo deja en alguien (frenado o atado,
+  callado, abrigado, en furia) son cuatro campos de la unidad (`Hechizado`), cada uno con su hora de fin.
+- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, quien está por debajo del nivel 5 (los
+  maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos y el héroe de un jugador esperan la orden.
+- **El panel**: al elegir a una sola unidad con hechizos, la barra de la tropa muestra sus botones (signo, nombre y los
+  segundos que le faltan). Tocar uno que va sobre uno mismo lo lanza; uno que va a un sitio pide un toque en el campo
+  (con «Cancelar»), y si el toque cae más lejos de su alcance, el hechizo llega hasta donde alcanza en esa dirección.
+- **En el campo**: el hechizo vuela en su color y se abre hasta donde abarca; la ventisca se queda girando con su nieve,
+  las espinas se quedan clavadas; un aro bajo cada unidad dice lo que lleva encima (frenada, abrigada, en furia, callada).
+
 **Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
 encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
 `casaDe` en `data/ejercito.ts`); de las Residencias y del Centro de alimentación no sale nadie:
@@ -172,9 +228,11 @@ salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejer
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
 `INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
-precios, tiempos y efectos, nuestros). Cada una se compra una vez, tarda, y su edificio hace una a la vez; si un agujero
-negro se lleva el edificio mientras, se pierde con lo pagado. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e
-`investigar` (`domain/partida.ts`).
+precios, tiempos y efectos, nuestros). Cada una se compra una vez y tarda; su edificio hace una a la vez y **las demás
+esperan en cola** (Berón 2026-12-27: «me bloqueaba encolar investigaciones, eso se debe quitar»): se pagan al pedirlas,
+hasta 5 por edificio (`PARTIDA.cola`, contando la que está en marcha), y una que pide otra antes puede ir detrás de ella
+en la misma cola. Si un agujero negro se lleva el edificio, se pierden con lo pagado. El rival no hace cola: paga una a
+la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola` de cada edificio (`domain/partida.ts`).
 
 | Edificio | Investigaciones |
 |---|---|
@@ -341,7 +399,25 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel.
 - **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
-- Quedan sus hechizos por nivel.
+- **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
+  Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
+  agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
+
+### 7.4 La guerra sin optimizar (Berón 2026-12-27)
+
+> «Vamos a crear el modo de guerras sin optimización, de momento ese modo muestra los modelos sin optimizar de las unidades».
+
+- Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
+  `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
+  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro y de la insignia. **4**: el
+  dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario. El guardián catástrofe es el mismo en los dos
+  modos, y también los edificios, el campo y los animales.
+- **El héroe** lleva el modelo de su persona, y crece con su nivel como en el modo ligero.
+- Cada modelo se pide cuando sale la primera unidad que lo lleva; mientras llega, o si falla, se ve el ligero.
+- La cámara baja hasta 9 m (en el modo ligero, 34).
+- Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
+  vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
 
 ## 8. Lo que queda
 

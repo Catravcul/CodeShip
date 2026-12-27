@@ -1,0 +1,114 @@
+import type { Precio } from "./ejercito";
+
+/**
+ * LOS HECHIZOS DE LA GUERRA (Berón 2026-12-27 10:01; docs/design/macrocosmos.md §4.2): «a los wendigos se les debe mostrar
+ * una UI con hechizos, quizás podemos comenzar con las esferas elementales que tenemos definidas en el grimorio, esta sería
+ * la implementación del hechizo proyectil para afectar a individuos golpeados… quizás este hechizo se podría colocar
+ * también en los maestros nivel2 pero sería muy diferente el poder del hechizo y luego ya crearíamos hechizos propios de
+ * los wendigos, quizás los de hielo pueden usar ventisca y los de sabana pueden utilizar ataques de planta como
+ * encadenamiento con espinas o similar… podemos darle unos 4 a cada wendigo de momento».
+ *
+ * A spell is data: where it goes, how far round it reaches, how long it stays and what it does there. What each one
+ * spends goes by who casts it (times its own strongest blow), so the same sphere in a master's hands is a small thing and
+ * in a Wendigo's a great one. Nobody is hurt: like every blow of the war, they spend energy.
+ * The four spheres are the grimorio's elementals (magia/domain/elementales.ts: fire, water, air, earth); the blizzard and
+ * the chains of thorns are Berón's; the rest are ours (*propuesta nuestra*), and so are all the numbers.
+ */
+export interface EfectoHechizo {
+  /** What it spends on each rival it reaches, in times the caster's strongest blow (each time it is felt). Buildings feel it too. */
+  readonly fuerza?: number;
+  /** Those rivals walk at this share of their pace for so long (0: held where they stand). */
+  readonly frena?: { readonly s: number; readonly paso: number };
+  /** Those rivals cannot strike or cast for so long (s). */
+  readonly calla?: number;
+  /** Its own within reach get back this share of their whole energy. */
+  readonly cura?: number;
+  /** Its own within reach feel only this share of what hits them, for so long. */
+  readonly abriga?: { readonly s: number; readonly siente: number };
+  /** The caster itself: its blows and spells spend this many times more, for so long. */
+  readonly furia?: { readonly s: number; readonly fuerza: number };
+  /** The caster itself gets back this share of its whole energy. */
+  readonly recobra?: number;
+}
+
+export interface Hechizo {
+  readonly id: string;
+  readonly nombre: string;
+  readonly icono: string;
+  /** What it does, for its button. */
+  readonly da: string;
+  /** Where it goes: thrown at a place within `alcanceM`, or round the caster itself, with nothing to aim at. */
+  readonly donde: "lugar" | "propio";
+  readonly alcanceM?: number;
+  /** How far round where it lands (or round the caster) it reaches (m). */
+  readonly radioM: number;
+  /** It stays there for so long, felt every `cadaS`; none: once. */
+  readonly duraS?: number;
+  readonly cadaS?: number;
+  /** Before the same caster may cast it again (s). */
+  readonly enfriaS: number;
+  /** What it costs the side. */
+  readonly coste: Precio;
+  readonly efecto: EfectoHechizo;
+  /** How it looks on the field. */
+  readonly color: number;
+  readonly forma: "esfera" | "ventisca" | "espinas" | "onda";
+}
+
+export type Esfera = "fuego" | "agua" | "aire" | "tierra";
+
+export const HECHIZOS: readonly Hechizo[] = [
+  // The grimorio's four elementals, as projectiles: each opens where it lands.
+  { id: "esfera-fuego", nombre: "Esfera de fuego", icono: "🔥", da: "Una bola que se abre en llamarada: la que más gasta", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.5 }, color: 0xff7a2e, forma: "esfera" },
+  { id: "esfera-agua", nombre: "Esfera de agua", icono: "💧", da: "Se deshace en lluvia helada: gasta y deja lentos a quienes moja", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.1, frena: { s: 4, paso: 0.55 } }, color: 0x6fc4ff, forma: "esfera" },
+  { id: "esfera-aire", nombre: "Esfera de aire", icono: "🌪️", da: "Un remolino que se abre en torbellino: alcanza a más y los deja sin poder golpear un momento", donde: "lugar", alcanceM: 30, radioM: 8, enfriaS: 8, coste: {}, efecto: { fuerza: 0.9, calla: 1.5 }, color: 0xdff3ee, forma: "esfera" },
+  { id: "esfera-tierra", nombre: "Esfera de tierra", icono: "🪨", da: "Una roca que cae: gasta mucho en poco sitio y aturde", donde: "lugar", alcanceM: 28, radioM: 4.5, enfriaS: 8, coste: {}, efecto: { fuerza: 1.6, calla: 2 }, color: 0xb58a55, forma: "esfera" },
+  // The pole's Wendigos: ice and hunger.
+  { id: "ventisca", nombre: "Ventisca", icono: "❄️", da: "Una tormenta de nieve que se queda 6 s: gasta cada segundo y frena a quien la cruza", donde: "lugar", alcanceM: 28, radioM: 12, duraS: 6, cadaS: 1, enfriaS: 22, coste: { energia: 40 }, efecto: { fuerza: 0.35, frena: { s: 1.5, paso: 0.5 } }, color: 0xcfe9ff, forma: "ventisca" },
+  { id: "aullido", nombre: "Aullido del hambre", icono: "💀", da: "A su alrededor nadie puede golpear ni lanzar durante 3 s", donde: "propio", radioM: 16, enfriaS: 30, coste: { energia: 40 }, efecto: { fuerza: 0.5, calla: 3 }, color: 0xbfd6e6, forma: "onda" },
+  { id: "hambre", nombre: "Hambre sin fondo", icono: "🩸", da: "Recobra un tercio de su energía y golpea vez y media más fuerte durante 10 s", donde: "propio", radioM: 0, enfriaS: 45, coste: { energia: 60 }, efecto: { recobra: 0.35, furia: { s: 10, fuerza: 1.5 } }, color: 0xff5a46, forma: "onda" },
+  { id: "manto-escarcha", nombre: "Manto de escarcha", icono: "🧊", da: "Los suyos a su alrededor sienten solo la mitad de cada golpe durante 8 s", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 50 }, efecto: { abriga: { s: 8, siente: 0.5 } }, color: 0x9fdcff, forma: "onda" },
+  { id: "astas-hielo", nombre: "Astas de hielo", icono: "🦌", da: "Brotan del suelo: gastan y dejan clavado en el sitio durante 4 s", donde: "lugar", alcanceM: 24, radioM: 7, enfriaS: 25, coste: { energia: 40 }, efecto: { fuerza: 1.4, frena: { s: 4, paso: 0 } }, color: 0xeaf6ff, forma: "espinas" },
+  // The savanna's Wendigos: plants.
+  { id: "cadenas-espinas", nombre: "Cadenas de espinas", icono: "🌿", da: "Zarzas que se quedan 5 s: atan al sitio a quien cogen y lo gastan cada segundo", donde: "lugar", alcanceM: 26, radioM: 9, duraS: 5, cadaS: 1, enfriaS: 22, coste: { energia: 40 }, efecto: { fuerza: 0.3, frena: { s: 1.2, paso: 0 } }, color: 0x4f9b3c, forma: "espinas" },
+  { id: "temblor-raices", nombre: "Temblor de raíces", icono: "🌳", da: "Las raíces sacuden el suelo a su alrededor: gasta a gente y edificios y los deja lentos", donde: "propio", radioM: 14, enfriaS: 28, coste: { energia: 50 }, efecto: { fuerza: 1, frena: { s: 4, paso: 0.5 } }, color: 0x8a6a3a, forma: "onda" },
+  { id: "corteza", nombre: "Corteza viva", icono: "🛡️", da: "Se cubre de corteza: siente solo un 40 % de cada golpe durante 10 s", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 10, siente: 0.4 } }, color: 0xa9793f, forma: "onda" },
+  { id: "savia", nombre: "Savia", icono: "🍃", da: "Los suyos a su alrededor recobran un tercio de su energía", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.35 }, color: 0x9be36a, forma: "onda" },
+  { id: "polen", nombre: "Polen dormidero", icono: "🌼", da: "Una nube de polen: a quien alcanza lo deja 4 s sin golpear ni lanzar", donde: "lugar", alcanceM: 24, radioM: 8, enfriaS: 30, coste: { energia: 40 }, efecto: { calla: 4 }, color: 0xf2d24a, forma: "esfera" },
+  // The hero's, at its last level (ours): the four spheres in one.
+  { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
+];
+
+export const hechizo = (id: string): Hechizo | undefined => HECHIZOS.find((h) => h.id === id);
+
+/**
+ * Who carries what. The final bosses, four each, by their light model's id (santuarios-guerra.ts `jefes`.modelo): the
+ * first is an elemental sphere, the second their land's own (the blizzard, the thorns). The masters who are sorcerers
+ * (level 2, adepts) carry their sanctuary's sphere (`SantuarioGuerra.esfera`): the same spell, with a master's strength.
+ * A unit keeps its own list (`UnidadGuerra.hechizos`), so the hero adds its own as it grows.
+ */
+export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
+  wendigo: ["esfera-agua", "ventisca", "aullido", "hambre"],
+  "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo"],
+  "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"],
+  "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
+};
+
+/**
+ * What the hero learns, one with each level from the second (Berón 2026-12-27: «puede subir 6 niveles y desbloquear
+ * hechizos»), by its sanctuary: its sphere, something for its own, its land's, another of its land, and the four spheres
+ * together. Which and when is ours. At level 1 it has none: it is one more.
+ */
+export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
+  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
+  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
+};
+
+export const CONJURO = {
+  /** Between two spells of the same caster (s). */
+  entreS: 1,
+  /** Whoever casts by itself (see `Partida.solo`) looks for something to cast this often (s). */
+  piensaS: 0.5,
+  /** Cast by itself, a spell that gives energy back waits for someone under this share of theirs. */
+  curaBajo: 0.6,
+} as const;

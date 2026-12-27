@@ -73,6 +73,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
       { where: "Elegir reto: cerrar", file: "src/ui/reto-picker.ts" },
       { where: "Menú en árbol: cerrar", file: "src/ui/root-menu.ts" },
       { where: "Marco de los menús: cerrar los ajustes", file: "src/ui/marco.ts" },
+      { where: "Creador de personajes: borrar", file: "src/ui/creador-personaje.ts" },
     ],
   },
   areas: {

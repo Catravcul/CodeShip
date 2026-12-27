@@ -1135,7 +1135,7 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
     pitch = 0;
     siguiendo.empezar(label, donde, dondeSigo());
     refreshPad();
-    return say(`Junto a ${label.replace(/^El /, "el ").replace(/^La /, "la ")}: vas con él hasta que muevas el joystick`, 5);
+    return say(`Junto ${`a ${label}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}: vas con él hasta que muevas el joystick`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }
@@ -2772,7 +2772,7 @@ const grimorio = new GrimorioJugadora(
     // In the 2's ship (no ground: its water fills the sphere) the eco comes from its shapes alone, as before (T129).
     ecoSuelo: (x, z, y) => (NIVEL === 2 && inHall(body.x, body.z) ? undefined : alturaEco(marEco, x, z, y)),
     ecoCuerpos: () => cuerposInstanciados(biome.view.root, faunaAbisal?.root),
-    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o, "animal", cuerpoG) : undefined)),
+    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(cortejoAire?.cuerpos ?? []), ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o, "animal", cuerpoG) : undefined)),
     rumbo: () => {
       const t = tasks[missionStep()];
       const m = t && machineOfTask(t);

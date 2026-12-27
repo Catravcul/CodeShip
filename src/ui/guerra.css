@@ -36,6 +36,8 @@ button.gu-aviso { min-height: 44px; }
 
 .gu-pista { position: absolute; left: 8px; right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px); display: flex; justify-content: center; align-items: center; gap: 8px; text-align: center; }
 .gu-pista span { padding: 8px 12px; background: var(--panel); border-radius: 18px; font-size: 13px; }
+/* With the troop's bar open, what to do next goes above the field, clear of it. */
+.con-barra .gu-pista { bottom: auto; top: calc(max(6px, env(safe-area-inset-top)) + 162px); right: 120px; }
 .gu-pista button { min-height: 44px; padding: 0 14px; background: #7c2f24; border: 1px solid #ff9a88; border-radius: 22px; }
 
 .vstick.gu-palanca { display: block; z-index: auto; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); background: #0c141066; border: 2px solid #ffffff55; pointer-events: auto; }
@@ -74,6 +76,15 @@ button.gu-aviso { min-height: 44px; }
 .gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma.espera { opacity: 0.6; }
+/* The spells of the one chosen: up to four across, each with its sign over its name; what it still cools, on its corner. */
+.gu-hoja.barra .gu-hechizos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; overflow: visible; }
+/* The hero, grown, has five: still one row. */
+.gu-hoja.barra .gu-hechizos:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.gu-fila .gu-hechizo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 3px; border-radius: 12px; border-color: var(--tono, var(--oro)); background: color-mix(in srgb, var(--tono, #fff) 16%, transparent); font-weight: 700; }
+.gu-fila .gu-hechizo i { font-style: normal; font-size: 21px; line-height: 1; }
+.gu-fila .gu-hechizo span { font-size: 10.5px; line-height: 1.1; text-align: center; text-wrap: balance; }
+.gu-fila .gu-hechizo b { position: absolute; top: 2px; right: 5px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--oro); }
+.gu-fila .gu-hechizo.espera { opacity: 0.5; }
 .gu-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .gu-progreso { margin: 8px 0; font-size: 13px; }
 .gu-progreso i { display: block; height: 8px; margin-top: 4px; background: linear-gradient(90deg, var(--oro) calc(var(--k) * 100%), #ffffff1f 0); border-radius: 4px; }

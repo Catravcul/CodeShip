@@ -150,7 +150,8 @@ export class Rival {
       if (t.startsWith("inv:")) {
         const id = t.slice(4);
         if (b.investigadas.includes(id)) continue;
-        r = p.investigar(b, id);
+        // It pays for one research at a time in each building: no lines.
+        r = p.salaLibre(b, id) ? p.investigar(b, id) : { ok: false, motivo: "ocupado" };
       } else if (t.startsWith("amp:")) {
         // The nth time a kind is named: one of them at that step at least.
         const tipo = t.slice(4);

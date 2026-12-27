@@ -113,6 +113,10 @@
 .gr-caja svg { flex: none; width: 21px; height: 21px; color: var(--mc-oro-claro); }
 .gr-caja select { flex: 1; width: 100%; min-width: 0; min-height: 42px; padding: 0 16px 0 0; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f6dc9f' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center / 12px 8px; border: 0; appearance: none; cursor: pointer; }
 .gr-caja option, .gr-caja optgroup { color: #fff6e2; background: #0a1a22; }
+.gr-modelos { margin-top: 10px; }
+.gr-modelos ~ .pg-ayuda { margin-top: 6px; }
+.gr-personaje { padding: 14px; }
+.gr-personaje .gr-hueco { width: 100%; margin-top: 10px; }
 .gr-largo, .gr-sub { display: none; }
 .gr-bandos { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .gr-bando { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) 44px 80px; gap: 6px; align-items: center; padding: 8px; background: #0d212b; border: 1px solid #b98f4a99; border-left: 4px solid var(--bando); border-radius: 10px; }
@@ -241,6 +245,10 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .gr-heroes > div { max-height: 260px; }
   .gr-hueco { flex-direction: column; min-height: 330px; font-size: 20px; }
   .gr-hueco svg { width: 60px; height: 60px; padding: 14px; border: 2px solid var(--mc-oro-claro); border-radius: 50%; }
+  .gr-modelos { max-width: 420px; }
+  .gr-personaje { padding: 16px 26px; }
+  .gr-personaje .gr-hueco { flex-direction: row; min-height: 50px; }
+  .gr-personaje .gr-hueco svg { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; }
   .gr-previa { align-self: start; padding: 18px; }
   .gr-mapa { aspect-ratio: 0.92; }
   .gr-mapa canvas { object-fit: cover; }

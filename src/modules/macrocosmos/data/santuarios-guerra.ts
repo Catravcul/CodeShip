@@ -1,4 +1,5 @@
 import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+import type { Esfera } from "./hechizos";
 
 /**
  * WHAT EACH SANCTUARY BRINGS TO A WAR (docs/design/macrocosmos.md §7, the canon's D-C4 «cada santuario con su propio
@@ -8,6 +9,8 @@ import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias
 export interface SantuarioGuerra {
   readonly escenario: string;
   readonly nombre: string;
+  /** The elemental sphere its master sorcerers throw (data/hechizos.ts `esfera-…`; the grimorio's four). */
+  readonly esfera: Esfera;
   /** Building of the army (`EDIFICIOS` id) → its light model (public/modelos/guerra/<id>.glb.gz). */
   readonly modelos: Readonly<Record<string, string>>;
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
@@ -54,6 +57,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
     escenario: "sabana",
     nombre: "La Sabana",
+    esfera: "tierra",
     // Its six buildings with a plate (the RTS packages, docs/design/guerra-paquetes-rts.md) and the colossal Commander of Water (BIO-001).
     modelos: { principal: "sab-003", residencias: "sab-004", biblioteca: "sab-002", gimnasio: "sab-001", convivencia: "sab-005", campos: "sab-006", comandante: "bio-001" },
     maestros: ["leon", "elefante-africano", "cebra"],
@@ -110,6 +114,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
     escenario: "polo-dragon",
     nombre: "El Polo del dragón",
+    esfera: "agua",
     modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos", comandante: "bio-001" },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignias: insigniasDe("polo-dragon"),

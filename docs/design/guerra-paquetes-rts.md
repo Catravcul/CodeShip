@@ -25,7 +25,7 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 Se dibujan una vez por tipo (instancias), así que varios en pantalla cuestan una llamada cada tipo.
 **BIO-001**: la lámina RTS conserva casi todo el detalle de la normal (cada hoja, raíz y flor); para la guerra se hizo este
 modelo propio, y el mini para los puntos clave del mapa (`ligero("bio-001-mini")`). El colosal completo del mundo abierto
-sigue pendiente (CN2).
+está en la Sabana ([comandante-colosal.md](comandante-colosal.md)).
 
 ## Qué produce cada edificio según su paquete
 

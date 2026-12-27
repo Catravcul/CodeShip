@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Vec3 } from "@core/math/vec3";
 import { CUBE_FIGURE, JOINTS, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { descargar, montarGlb } from "./descarga";
+import { aFigura, type Figura } from "./figura";
 import { lookKey } from "@modules/sanctuary-one/data/looks";
 
 /**
@@ -50,6 +51,9 @@ const REPOSO: Readonly<Record<JointId, THREE.Vector3>> = (() => {
   return out;
 })();
 
+/** The mannequin each base's uniforms are made on (`MANIQUI` in tools/blender/uniformes.py): its figure is in FIGURAS. */
+export const MANIQUI = { hombre: "gohageneis", mujer: "karen" } as const;
+
 /** The narrower build of someone drawn on a design sheet, against the figure's and the uniforms' own. */
 export interface Talle {
   /** How far from the middle their shoulders are (the figure's: 0.25 m). Their arms hang and turn from there. */
@@ -61,13 +65,11 @@ export interface Talle {
   readonly abre: number;
   /** How much of the head's size stays, about the height CUELLO_Y of the neck. */
   readonly cabeza: number;
-  /** How far back their buttocks stand out, beyond the garment's own (metres at their fullest). */
-  readonly gluteo?: number;
 }
 
 /** `talle` in tools/blender/persona_realista.py: their own models already come in it, a uniform is taken in to it. */
 export const TALLE: Partial<Record<PersonaModelada, Talle>> = {
-  nevaeh: { hombro: 0.148, tronco: 0.8, brazo: 1, abre: 0.05, cabeza: 0.86, gluteo: 0.03 },
+  nevaeh: { hombro: 0.148, tronco: 0.8, brazo: 1, abre: 0.05, cabeza: 0.86 },
   kushal: { hombro: 0.162, tronco: 0.77, brazo: 0.84, abre: 0, cabeza: 0.86 },
   domenica: { hombro: 0.2, tronco: 0.9, brazo: 1, abre: 0.055, cabeza: 0.86 },
 };
@@ -93,19 +95,25 @@ const BRAZO = /^(Shoulder|Forearm|Hand)/;
 const BRAZO_X = 0.22;
 const BRAZO_Y = 1.42;
 const CUELLO_Y = 1.49;
-/** The height of the buttocks' fullest point in a garment made for everyone. */
-const GLUTEO_Y = 0.94;
-const entre = (v: number): number => Math.min(Math.max(v, 0), 1);
-const estrechadas = new WeakMap<THREE.BufferGeometry, Map<Talle, THREE.BufferGeometry>>();
+/** From the armpit to the shoulder a garment goes from their figure to their shoulders' own width (`tronco`): there the
+ *  arms hang from the game's joints, and a shoulder line lower than the mannequin's is not a narrower one. */
+const AXILA_Y = 1.32;
+const HOMBRO_Y = 1.4;
+const estrechadas = new WeakMap<THREE.BufferGeometry, Map<object, THREE.BufferGeometry>>();
 
-/** A garment made for everyone, taken in to someone's build (model space, at rest). Made once and shared, like the garment itself. */
-export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle): THREE.BufferGeometry {
-  const hechas = estrechadas.get(geo) ?? new Map<Talle, THREE.BufferGeometry>();
+/**
+ * A garment made for everyone, taken in to someone's build (model space, at rest). Made once and shared, like the garment
+ * itself. With `figura` (the build it was made on and theirs), its trunk and legs take their real figure height by
+ * height (waist, hips, buttocks, bust); without, they only keep `tronco` of their width and depth.
+ */
+export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[], t: Talle, figura?: { readonly de: Figura; readonly a: Figura }): THREE.BufferGeometry {
+  const hechas = estrechadas.get(geo) ?? new Map<object, THREE.BufferGeometry>();
   estrechadas.set(geo, hechas);
-  const hecha = hechas.get(t);
+  const clave = figura?.a ?? t;
+  const hecha = hechas.get(clave);
   if (hecha) return hecha;
   const out = geo.clone();
-  hechas.set(t, out);
+  hechas.set(clave, out);
   const p = out.getAttribute("position");
   const si = out.getAttribute("skinIndex");
   const sw = out.getAttribute("skinWeight");
@@ -122,11 +130,17 @@ export function estrechar(geo: THREE.BufferGeometry, huesos: readonly JointId[],
     const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
     const lado = Math.sign(x) || 1;
     const xBrazo = lado * (t.hombro + t.abre * Math.max(BRAZO_Y - y, 0)) + (x - lado * BRAZO_X) * t.brazo;
-    p.setX(v, x * (t.tronco * tr + t.cabeza * c) + xBrazo * b);
-    p.setY(v, y + (y - CUELLO_Y) * (t.cabeza - 1) * c);
-    // (the garment's back swells over their buttocks: behind the legs' axis only, fading to the sides and up and down)
-    const gluteo = (t.gluteo ?? 0) * Math.exp(-(((y - GLUTEO_Y) / 0.085) ** 2)) * entre(-z / 0.05) * entre((0.2 - Math.abs(x)) / 0.06) * tr;
-    p.setZ(v, z * (t.tronco * tr + t.brazo * b + t.cabeza * c) - gluteo);
+    let xt = x * t.tronco, yt = y, zt = z * t.tronco;
+    if (figura && y < HOMBRO_Y) {
+      const [xf, yf, zf] = aFigura(figura.de, figura.a, x, y, z);
+      const k = Math.min(Math.max((y - AXILA_Y) / (HOMBRO_Y - AXILA_Y), 0), 1);
+      xt = xf + (xt - xf) * k;
+      yt = yf;
+      zt = zf + (zt - zf) * k;
+    } else if (figura) yt = aFigura(figura.de, figura.a, x, y, z)[1];
+    p.setX(v, xt * tr + x * t.cabeza * c + xBrazo * b);
+    p.setY(v, yt * tr + y * b + (y + (y - CUELLO_Y) * (t.cabeza - 1)) * c);
+    p.setZ(v, zt * tr + z * (t.brazo * b + t.cabeza * c));
   }
   p.needsUpdate = true;
   out.boundingBox = null;

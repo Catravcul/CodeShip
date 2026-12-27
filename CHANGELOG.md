@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-27
+- **Cualquier uniforme enseña la figura de quien lo viste**: antes solo se estrechaba por igual; ahora toma la cintura, la cadera, los glúteos y las piernas medidas en el cuerpo de cada personaje, sin reglas por persona ([catálogo](docs/design/catalogo-personajes.md)). Nevaeh, con glúteos y cadera un poco mayores.
+
 ## 2026-12-26
 - **El Wendigo en forma humana, vuelta 9**: sombra ahumada en los ojos, astas más oscuras y colmillos atados a los mechones junto a la cara.
 - **La Wendigo liberada, vuelta 7**: la falda se abre sobre los muslos y cae hasta las espinillas por los costados y por detrás.

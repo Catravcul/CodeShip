@@ -966,5 +966,6 @@ Lo que todavía se aparta de la lámina, por lo que más se nota:
 - [x] Duodécima ronda (2026-12-26): pecho de Nevaeh de perfil (la blusa cae desde lo más saliente) y pantalón más ancho en el muslo.
 - [x] Decimotercera ronda (Berón, 2026-12-26): cuello de Nevaeh más corto, pecho junto y pantalón ceñido hasta el bombacho.
 - [x] Decimocuarta ronda (Berón, 2026-12-26): glúteos de Nevaeh también con uniforme (`gluteo` en `TALLE`) y pantalón propio ceñido a la figura.
+- [x] Decimoquinta ronda (Berón, 2026-12-27): fuera `gluteo`; cualquier uniforme toma la figura medida de quien lo viste (`figura.py`, `FIGURAS`); glúteos y cadera de Nevaeh un poco mayores.
 - No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la agachada de Kushal (el esqueleto y la pose neutra son los mismos para todos).
 - [ ] **Doménica** pesa 7,0 MB (Kushal 4,5; Nevaeh 4,0): lo que más ocupa es la melena y la falda.

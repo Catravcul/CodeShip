@@ -3,8 +3,8 @@ import { larva, pupa } from "./insecto-fases";
 import { dato, real, supuesto, type Medida, type Morfologia } from "./tipos";
 
 /**
- * LA MARIPOSA DE LA SEDA (Bombyx mori) y sus fases, para las insignias del reino de nubes (docs/design/emblemas-y-protectores.md
- * «Seis insignias por santuario»): el único insecto del todo doméstico, que ya no existe libre. No es de los 17 de la
+ * LA MARIPOSA DE LA SEDA (Bombyx mori) y sus fases. Fue insignia del reino de nubes hasta 2026-12-27 (no vuela: su sitio es de
+ * `aves-insignia.ts`) y sigue en la librería: el único insecto del todo doméstico, que ya no existe libre. No es de los 17 de la
  * nave (`insectos-nave.ts`): no vive en el bioma ni es maestro, así que va aparte. De adulta no come ni vuela.
  */
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;

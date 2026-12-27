@@ -130,7 +130,7 @@ export class AgujerosGuerra {
   }
 
   /** The building `g` (of radius `r`, drawn `crece` times as big and `sube` as tall) starts being swallowed. */
-  traga(g: THREE.BufferGeometry, e: { readonly x: number; readonly z: number; readonly r: number; readonly crece: number; readonly sube: number }): void {
+  traga(g: THREE.BufferGeometry, e: { readonly x: number; readonly z: number; readonly r: number; readonly crece: number; readonly sube: number; readonly y?: number }): void {
     const h = this.libres.pop() ?? this.nuevo();
     g.computeBoundingBox();
     const b = g.boundingBox!;
@@ -143,7 +143,8 @@ export class AgujerosGuerra {
     h.punto.position.y = y;
     h.uniforms.hoyoY.value = y;
     h.uniforms.hoyoLejos.value = Math.hypot(Math.max(ancho, e.r), y, Math.max(fondo, e.r));
-    h.root.position.set(e.x, 0, e.z);
+    // (from where it floats, if it does: its bits are then its cloud's)
+    h.root.position.set(e.x, e.y ?? 0, e.z);
     h.r = e.r;
     h.t = 0;
     this.root.add(h.root);
@@ -179,7 +180,7 @@ export class AgujerosGuerra {
       const { x, z } = h.root.position;
       // On the ground, thin rings of light closing in on where it stood; at the end, one that opens from the dot.
       if (!cierra) for (let i = 0; i < 3; i++) onda(x, 0.4, z, h.r * 1.4 * (1 - ((k * 3 + i / 3) % 1)) * (1 - 0.6 * k), ASCUA);
-      else if (cierra < 1) onda(x, h.punto.position.y * (1 - cierra), z, h.r * (0.2 + 1.8 * cierra), LUZ);
+      else if (cierra < 1) onda(x, (h.root.position.y + h.punto.position.y) * (1 - cierra), z, h.r * (0.2 + 1.8 * cierra), LUZ);
     }
   }
 

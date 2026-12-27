@@ -20,7 +20,8 @@ const BIOMAS: Readonly<Record<string, BiomaMapa>> = {
   nave: { bajo: "#1f5f78", alto: "#4aa3b0", mota: "#7de0d2", espesura: 0.12, relieve: 0.7 },
   planta: { bajo: "#5a626a", alto: "#8f989d", mota: "#3c434a", espesura: 0.2, relieve: 0.9 },
   fondo: { bajo: "#143546", alto: "#2c6275", mota: "#8a5fc0", espesura: 0.14, relieve: 1.4 },
-  reino: { bajo: "#a8bfd6", alto: "#ffffff", mota: "#d9b86a", espesura: 0.1, relieve: 0.8 },
+  // (its war is fought in the gorge under the clouds: guerra-campo.ts)
+  reino: { bajo: "#8f7250", alto: "#e6e2da", mota: "#4f6b45", espesura: 0.1, relieve: 2.6 },
   isla: { bajo: "#5b8a45", alto: "#a9b56b", mota: "#2f5a2f", espesura: 0.3, relieve: 1.5 },
   espacio: { bajo: "#2a2e55", alto: "#6a70a8", mota: "#dfe6ff", espesura: 0.12, relieve: 1.2 },
   fotosfera: { bajo: "#c4581c", alto: "#ffce5a", mota: "#ffe9a8", espesura: 0.2, relieve: 1.6 },

@@ -101,6 +101,7 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     for (const e of ELEMENTOS) expect(g.def(ELEMENTALES[e].hechizo)?.mundo, e).toEqual({ tipo: "elemental", elemento: e });
   });
 
+  // (the wars' are of another kind, with a catalogue of their own: macrocosmos/data/hechizos.ts)
   it("ningún hechizo se define fuera del catálogo (src/modules/magia/data/hechizos.ts)", async () => {
     type Fs = { readdirSync(d: string): string[]; readFileSync(p: string, e: string): string; statSync(p: string): { isDirectory(): boolean } };
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
@@ -112,7 +113,7 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
       for (const n of readdirSync(dir)) {
         const p = join(dir, n);
         if (statSync(p).isDirectory()) recorre(p);
-        else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n) && !p.endsWith("magia/data/hechizos.ts")) {
+        else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n) && !/(magia|macrocosmos)\/data\/hechizos\.ts$/.test(p)) {
           const t = readFileSync(p, "utf8");
           if (/:\s*(readonly\s+)?Hechizo(\[\])?\s*=|as\s+Hechizo\b|satisfies\s+Hechizo\b/.test(t)) fuera.push(p);
         }

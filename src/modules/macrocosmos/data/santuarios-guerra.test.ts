@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
-import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
-import { MAESTROS_POLO } from "@modules/maestros/data/polo";
 import { EDIFICIOS, edificio } from "./ejercito";
+import { MAESTROS_GUERRA } from "./maestros-guerra";
 import { COMANDANTE } from "./mapa";
 import { SANTUARIOS_GUERRA, actividadDe, conJefes, edificioDe, traeClave } from "./santuarios-guerra";
 
@@ -15,7 +14,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(!!s.guardian).toBe(!!ley.guardian);
     expect(!!s.catastrofe).toBe(!!ley.catastrofe);
     for (const id of Object.keys(s.modelos)) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(true);
-    const maestros = [...MAESTROS_SABANA, ...MAESTROS_POLO].map((m) => m.id);
+    const maestros = MAESTROS_GUERRA.map((m) => m.id);
     for (const m of s.maestros) expect(maestros).toContain(m);
     expect(s.insignias.map((i) => i.id)).toEqual(ley.insignias.map((i) => i.id));
     for (const i of s.insignias) expect(figuraDeEspecie(i.especie), i.id).toBeDefined();
@@ -26,6 +25,15 @@ describe("lo que cada santuario lleva a la guerra", () => {
   it("sin jefe final en alguno, nadie juega el nivel 5", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
+  });
+  it("el reino de las nubes: cañones, edificios que flotan bajos y el Comandante del Agua (Berón 2026-12-27)", () => {
+    const s = SANTUARIOS_GUERRA.find((q) => q.escenario === "reino")!;
+    expect(s.canones).toBe(true);
+    // Low, so as not to hide the field: well under the shortest building's own height (11 m of radius, 1.75 times as tall).
+    expect(s.flotaM).toBeGreaterThan(3);
+    expect(s.flotaM).toBeLessThan(10);
+    expect(s.comandante).toBeUndefined();
+    expect(edificioDe("comandante", "reino")).toBe(edificio("comandante"));
   });
   it("el Polo tiene su Comandante Solar y los demás el del Agua, con las mismas reglas salvo lo que da", () => {
     const agua = edificio("comandante")!;

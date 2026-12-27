@@ -59,7 +59,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 1 · polo del dragón (`polo-dragon`) | el dragón de hielo | la ventisca | morsa, oso polar, ballena jorobada, beluga, reno, zorro ártico | el Wendigo y la Wendigo | 10 de 10 |
 | 2 · nave | el kraken | — | cangrejo herradura, delfín, tiburón de Groenlandia, nautilo, pulpo, celacanto | — | sin lista de especies |
 | 2 · fondo | el Ichthyotitan | muro de corrientes | pez borrón, coral bambú, coral negro, anfípodo de la fosa, gamba de las fuentes, tiburón duende | — | sin lista de especies |
-| 3 · reino | el dragón | viento de la membrana | abeja, mariposa de la seda, abejorro, mariposa apolo, mosca de la fruta, langosta | — | sin lista de especies |
+| 3 · reino | el dragón | viento de la membrana | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | — | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía, tortuga gigante, iguana terrestre, iguana marina, gavilán, pinzón | — | sin lista de especies |
 
 - [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
@@ -76,7 +76,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.
-- [ ] LS15. Las etapas prenatales de las 30 insignias que no están en la guerra (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
+- [x] LS20. El santuario de aire en las guerras: cañones, edificios que flotan y sus seis insignias voladoras (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.6). Queda: sus jefes finales (LS1) y las láminas de sus edificios.
+- [ ] LS15. Las etapas prenatales de las 30 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
 - [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.

@@ -37,6 +37,13 @@ export interface SantuarioGuerra {
    * meadow, another clearing, a rock, another clearing). A rule of every war map (reglas.md §6.5).
    */
   readonly habitats: readonly HabitatGuerra[];
+  /**
+   * Its buildings float over the ground on a cloud, so high (m): low, to leave the view clear. Only how they look: they
+   * take up the same ground and anyone reaches them, no edge over the others (Berón 2026-12-27).
+   */
+  readonly flotaM?: number;
+  /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
+  readonly canones?: true;
   readonly guardian: { readonly nombre: string; readonly modelo: string };
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
@@ -196,6 +203,67 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
     catastrofe: catastrofeDe("polo-dragon"),
     jefes: [{ nombre: "El Wendigo", modelo: "wendigo", humano: "Wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella", humano: "Wendigo mujer" }],
+  },
+  {
+    // Berón 2026-12-27: «un entorno montañoso con cañones… accesible para las civilizaciones terrestres… sus edificios
+    // aparecen flotando… a baja altura». The land under the clouds is the gorge this sanctuary was first set in, the
+    // Hunza–Nagar's in the Karakoram; its key places keep BIO-001's commander of Water («más útil en este mapa que el solar»).
+    escenario: "reino",
+    nombre: "El reino de las nubes",
+    esfera: "aire",
+    flotaM: 6,
+    canones: true,
+    // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
+    modelos: { comandante: "bio-001" },
+    maestros: ["aguila", "leopardo", "ibice"],
+    insignias: insigniasDe("reino"),
+    // The fauna and flora of its first scene (docs/design/bioma-s3.md, aerial-sanctuary/data/bioma-karakorum.ts).
+    habitats: [
+      {
+        id: "remanso",
+        nombre: "El remanso del río",
+        fuente: "bioma-s3.md (bioma-karakorum.ts): los ánsares indios, de paso, y las palomas nivales, junto al río y su espino amarillo",
+        fauna: [
+          { especie: "ansar", n: 7, largoM: 0.75, donde: "orilla" },
+          { especie: "paloma", n: 8, largoM: 0.34 },
+        ],
+      },
+      {
+        id: "pradera-alpina",
+        nombre: "La pradera alpina",
+        fuente: "bioma-s3.md (bioma-karakorum.ts): los íbices bajan a pastar a la pradera de Kobresia, donde tienen su madriguera las marmotas",
+        fauna: [
+          { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "remanso" },
+          { especie: "marmota", n: 6, largoM: 0.55, crias: 2 },
+        ],
+      },
+      {
+        id: "pinar",
+        nombre: "El pinar de pino azul",
+        fuente: "bioma-s3.md (bioma-karakorum.ts): los markhores, en las laderas con bosque abierto de la garganta",
+        fauna: [{ especie: "markhor", n: 6, largoM: 1.7, crias: 2 }],
+      },
+      {
+        id: "farallon",
+        nombre: "El farallón",
+        fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
+        fauna: [
+          { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla" },
+          { especie: "buitre", n: 5, largoM: 1.15 },
+        ],
+      },
+      {
+        id: "canchal",
+        nombre: "El canchal",
+        fuente: "bioma-s3.md (bioma-karakorum.ts): los bharales, junto a la pedrera, y las perdices nivales, que comen cuesta arriba",
+        fauna: [
+          { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso" },
+          { especie: "perdiz", n: 5, largoM: 0.65 },
+        ],
+      },
+    ],
+    guardian: { nombre: "El dragón", modelo: "dragon" },
+    catastrofe: catastrofeDe("reino"),
   },
 ];
 

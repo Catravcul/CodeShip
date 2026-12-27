@@ -491,6 +491,25 @@ describe("una partida de la guerra amistosa", () => {
       if (n === 4) expect(r.lejos).toBe(0);
     }
   });
+  it("los edificios que flotan se atacan como los demás: los gasta también quien pelea cuerpo a cuerpo, y ocupan el mismo suelo (Berón 2026-12-27)", () => {
+    const gasta = (santuario: string, profesion: "guerrero" | "adepto") => {
+      const p = new Partida({ bandos: [{ nombre: "A", santuario: "sabana", ia: false }, { nombre: "B", santuario, ia: false }], conJefes: false });
+      const u = suya(p)[0]!;
+      quedaSolo(p, u);
+      for (const o of suya(p, 1)) o.descansa = 9999;
+      const e = p.edificios.find((q) => q.bando === 1 && q.tipo !== "principal")!;
+      Object.assign(u, { profesion, x: e.x, z: e.z + radioDe(e.tipo) + 2 });
+      p.avanza(0.6);
+      p.mandar(p.bandos[0]!, [u.id], { id: e.id });
+      const antes = e.solidez;
+      p.avanza(6);
+      return antes - e.solidez;
+    };
+    for (const profesion of ["guerrero", "adepto"] as const) {
+      expect(gasta("reino", profesion), profesion).toBeGreaterThan(0);
+      expect(gasta("reino", profesion), profesion).toBeCloseTo(gasta("sabana", profesion), 6);
+    }
+  });
   it("un golpe de área gasta también los edificios rivales que alcanza", () => {
     const p = dos();
     const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;

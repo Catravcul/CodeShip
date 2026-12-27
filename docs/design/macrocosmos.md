@@ -422,13 +422,13 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
   tomado de su escena):
 
-  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) |
-  | --- | --- | --- |
-  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho |
-  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos |
-  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros |
-  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos |
-  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas |
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) |
+  | --- | --- | --- | --- |
+  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales |
+  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas |
+  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros | El pinar de pino azul: markhores |
+  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres |
+  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales |
 
   **En el mapa redondo, cada hábitat es un rombo** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
@@ -520,9 +520,30 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   marea de un agujero negro real («espaguetización»). Lo calcula la tarjeta gráfica: sirve para cualquier edificio, sin preparar nada.
 - Código: `adapters/three/agujero-guerra.ts`.
 
+### 7.6 El reino de las nubes, el santuario de aire (Berón 2026-12-27 13:49)
+
+> «se usará un entorno montañoso con cañones y tal, pero será accesible para las civilizaciones terrestres de modo que
+> pueden entrar y construir dentro lo que tienen las civilizaciones de las nubes es que sus edificios aparecen flotando
+> en lugar de en el suelo pero a baja altura […] no hay regla de que solo los lanzadores puedan atacar a los edificios
+> […] en este mapa también pondremos al comandante agua».
+
+- **La tierra** es la garganta de Hunza–Nagar, en el Karakórum: el primer bioma del santuario 3, bajo las nubes
+  (*lectura nuestra*). `canones` en su entrada: `Terreno` convierte en roca la mayor parte de los bosques de su tierra,
+  y los caminos quedan como fondos de cañón. Nadie pisaba esos bosques, así que las vías y las distancias son las mismas
+  que en cualquier mapa: cualquiera entra y construye en sus puntos clave. Las paredes suben de golpe, en repisas, cada
+  una con el color de su estrato (`estratos` en `guerra-campo.ts`).
+- **Los puntos clave** son Comandantes del Agua, como en la Sabana, y también lo es su colosal.
+- **Los edificios flotan** a 6 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
+  reglas ocupan el mismo suelo y los alcanza cualquiera, también cuerpo a cuerpo (`partida.test.ts`). Se tocan en el
+  edificio o en su suelo. Son de código (`PROPIAS` y `SENAS` de `guerra-modelos.ts`) hasta tener láminas.
+- **Su gente**: esfera de aire; maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
+  `data/maestros-guerra.ts`); héroe con esfera de aire, polen, ventisca, savia y los cuatro elementos.
+- **Falta**: sus dos jefes finales, por diseñar con Berón: sin ellos nadie juega el nivel 5 en una guerra con el
+  reino. Su catástrofe es la tormenta eléctrica ([catastrofe-guardian.md](catastrofe-guardian.md)).
+
 ## 8. Lo que queda
 
-- Los demás santuarios en la guerra (selva, nave, reino…), cada uno con sus edificios.
+- Los demás santuarios en la guerra (selva, nave, fondo…), cada uno con sus edificios.
 - Los edificios reales que falten (hoy los de `SENAS`), y guerras entre personas.
 - Que lo absorbido se reconstruya de verdad en el santuario (hoy, la lista al final), territorio y acuerdos.
 - La primera guerra guionizada (canon §6), más dificultades del rival.

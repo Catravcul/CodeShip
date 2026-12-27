@@ -81,6 +81,26 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
   });
 });
 
+describe("la tierra de cañones (el reino de las nubes, Berón 2026-12-27: montañosa, pero accesible para todos)", () => {
+  it("cierra con roca casi todo lo que era bosque de los suyos, sin tocar por dónde se anda", () => {
+    for (const n of [2, 5]) {
+      const t = terrenos.get(n)!;
+      const c = new Terreno(n, new Set([0]));
+      let bosque = 0;
+      let roca = 0;
+      t.celdas.forEach((v, k) => {
+        const [x, z] = [t.medio(k % t.lado), t.medio(Math.floor(k / t.lado))];
+        if (v === c.celdas[k]) return void (v === BOSQUE && t.dueno(x, z) === 0 && bosque++);
+        expect([v, c.celdas[k]], `${n}`).toEqual([BOSQUE, MONTANA]);
+        expect(t.dueno(x, z), `${n}`).toBe(0);
+        roca++;
+      });
+      expect(roca, `${n}`).toBeGreaterThan(bosque * 2);
+      expect(bosque, `${n}: quedan pinos`).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () => {
   it("cada santuario recrea un hábitat por hueco del mapa, con sus especies en grupos reales", () => {
     for (const s of SANTUARIOS_GUERRA) {
@@ -169,6 +189,8 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
   it("en todo mapa hay camino de animal entre el hábitat de cada manada viajera y el que visita, sin pisar bases ni solares", () => {
     cada((t, n) => {
       const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
+      // (as the match makes it: the rock of the gorges closes some of the animals' ways)
+      t = new Terreno(n, new Set(santuarios.flatMap((s, i) => (SANTUARIOS_GUERRA.find((q) => q.escenario === s)!.canones ? [i] : []))));
       const viajeras = new FaunaCampo(t, santuarios).manadas.filter((m) => m.visita);
       expect(viajeras.length, `${n}`).toBeGreaterThanOrEqual(n * 2);
       for (const m of viajeras) {

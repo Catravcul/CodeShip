@@ -24,6 +24,7 @@ import { FAUNA_SABANA_MAP_MORF } from "./sabana-map";
 import { FAUNA_SABANA_MAP_MORF_2 } from "./sabana-map-2";
 import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import { SEDA_MORF } from "./bombyx";
+import { AVES_INSIGNIA } from "./aves-insignia";
 import type { Morfologia, Plan } from "./tipos";
 
 /**
@@ -31,11 +32,11 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...FAUNA_HADAL_RICA, KRAKEN, DRAGON, WENDIGO_MORF, ...EXPLOTADOS, ...FAUNA_SABANA_MORF, ...FAUNA_SABANA_MAP_MORF, ...FAUNA_SABANA_MAP_MORF_2, ...FAUNA_SELVA_MORF, ...SEDA_MORF];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...FAUNA_HADAL_RICA, KRAKEN, DRAGON, WENDIGO_MORF, ...EXPLOTADOS, ...FAUNA_SABANA_MORF, ...FAUNA_SABANA_MAP_MORF, ...FAUNA_SABANA_MAP_MORF_2, ...FAUNA_SELVA_MORF, ...SEDA_MORF, ...AVES_INSIGNIA];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en
- * la librería (su esqueleto, sus conductas y la galería), pero ya no salen en ninguna escena ni son forma del cambio de
+ * la librería (su esqueleto, sus conductas y la galería), pero ya no salen en la isla (sí en el campo de guerra del santuario de aire, macrocosmos/data/santuarios-guerra.ts) ni son forma del cambio de
  * forma (magia/data/formas.ts `SIN_FORMA`).
  */
 export const RETIRADAS_S3: ReadonlySet<string> = new Set([...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3].map((m) => m.id));
@@ -47,6 +48,7 @@ export const RETIRADAS_S3: ReadonlySet<string> = new Set([...MAMIFEROS_S3, ...HE
  */
 export const GUARDADAS_POLO_IDS: ReadonlySet<string> = new Set(GUARDADAS_POLO.map((g) => g.morf));
 export { GUARDADAS_POLO } from "./guardadas-polo";
+export { SOLO_INSIGNIA } from "./aves-insignia";
 
 const POR_ID = new Map(MORFOLOGIAS.map((m) => [m.id, m]));
 export const morfologia = (id: string): Morfologia | undefined => POR_ID.get(id);

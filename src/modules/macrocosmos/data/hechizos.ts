@@ -102,6 +102,7 @@ export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
  */
 export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
+  reino: ["esfera-aire", "polen", "ventisca", "savia", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
 };
 

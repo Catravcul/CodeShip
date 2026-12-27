@@ -119,4 +119,15 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   piquero: g("colonia", 10, 10000, `${W("Blue-footed_booby")}: colonias en la costa; pescan en grupo`),
   fragata: g("colonia", 10, 10000, `${W("Magnificent_frigatebird")}: colonias y dormideros en los arbustos de la costa`),
   gavilan: g("familia", 2, 8, `${W("Galápagos_hawk")}: grupos poliándricos (una hembra con 2–8 machos) que crían juntos`),
+
+  // ── El Karakórum (T81: fuera de la isla): la tierra del santuario de aire en las guerras ─────────────────────────────
+  ibice: g("rebaño", 5, 30, `${W("Siberian_ibex")}: lo más común, de 5 a 30; muchos más en el celo`),
+  markhor: g("rebaño", 1, 9, `${W("Markhor")}: rebaños de unas nueve hembras y crías; los machos, solos`),
+  bharal: g("rebaño", 2, 200, `${W("Bharal")}: vive en rebaños, que se juntan en los valles en invierno (la página no da cifra: la horquilla es nuestra)`),
+  marmota: g("familia", 2, 14, `${W("Long-tailed_marmot")}: grupos de hasta siete adultos, con sus crías (unas cuatro por camada)`),
+  leopardo: g("solitario", 1, 4, `${W("Snow_leopard")}: solitario; la madre, con dos o tres crías`),
+  buitre: g("colonia", 2, 100, `${W("Himalayan_vulture")}: colonias de cinco a siete parejas; en bandadas grandes en la carroña`),
+  ansar: g("rebaño", 2, 10000, `${W("Bar-headed_goose")}: colonias de miles; viaja en bandadas (las de paso, nuestras)`),
+  paloma: g("rebaño", 2, 200, `${W("Snow_pigeon")}: parejas y grupitos en verano; bandos de 150 o más en invierno`),
+  perdiz: g("rebaño", 2, 30, `${W("Himalayan_snowcock")}: fuera de la cría, en grupos pequeños (la cifra, nuestra)`),
 };

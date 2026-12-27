@@ -69,6 +69,11 @@ están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "model
 
 - **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas; con la línea quebrada
   (`quiebro`) y pegadas al músculo parecen madera. Las que se levantan son ramas (`rama`), no astillas.
+- **Cintura y cinturón** (Berón, 2026-12-27): la de ella era demasiado delgada (`waistIn` .13 → .06); los cinturones van ajustados
+  al cuerpo (a medio centímetro de la piel, no a tres) y lo que cuelga de ellos, también.
+- **Ella liberada** (Berón, 2026-12-27: «agrégale las placas y una máscara propia»): `placas_ella`, de corteza dorada y de la piedra
+  gris de él, con la línea del vientre libre; `mascara_ella` le cubre la cara: larga, de mentón en punta, cejas en ala y sus marcas
+  de pintura talladas y encendidas (*el diseño de la máscara es elección nuestra: su lámina la dibuja a cara descubierta*).
 - **Cabeza** (`menor`): reducida al 90 % sobre el mismo cuerpo (86 % él liberado); las láminas los dibujan de unas ocho cabezas.
 - **Pintura fuera de la cara** (`rayas`): tiras pegadas a la piel; en la textura los bordes salían a cuadros.
 - **Pesos** (`solo`): junto a la cadera, la piel más cercana a la muñeca no siempre es del brazo; al abrir los brazos salían púas.

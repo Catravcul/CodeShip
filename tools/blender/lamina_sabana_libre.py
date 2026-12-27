@@ -380,6 +380,77 @@ def corona_ella(P, B, r):
         P.pon(W.llevar(W.talla(media, .03, 500, ORO, radio=.08), o, cara_a((s * .75, -.65, 0)) @ np.array([[1, 0, 0], [0, 1, 0], [0, 0, -1.0]]), .066), C)
 
 
+def mascara_ella(P, B, r):
+    """Her own mask (Berón: «una máscara propia»): a long face of carved bark that narrows to a pointed chin, a ridge for
+    a nose, brows that sweep back like wings, slanted eyes that burn, and her paint cut into it and alight: the dart on
+    the brow, the strokes on the cheeks, the line down the chin."""
+    C = P.fijo(Head=1)
+    # (evenly spaced in height: `barrido` spreads its widths evenly along the line, and `sup` must agree with it)
+    zs, cy, ax, by = (1.722, 1.6732, 1.6244, 1.5756, 1.5268, 1.478), (-.118, -.1246, -.126, -.126, -.132, -.142), (.040, .066, .066, .052, .026, .003), (.032, .050, .050, .046, .030, .004)
+
+    def sup(x, z, f=0.0):
+        """The mask's face at (x, z), f metres out."""
+        a, b, c = (float(np.interp(z, zs[::-1], q[::-1])) for q in (ax, by, cy))
+        return np.array((x, c - b * math.sqrt(max(1 - (x / a) ** 2, 0)) - f, z))
+    linea = lambda pts, g, f=0.0: E.barrido([sup(x, z, f) for x, z in pts], g)
+    cara = E.barrido([(0, y, z) for y, z in zip(cy, zs)], ax, by, (0, -1, 0), 260)
+    nariz = E.barrido([sup(0, 1.706, .002), sup(0, 1.660, .006), sup(0, 1.618, .012), sup(0, 1.592, .004)], [.0050, .0065, .0085, .0035])
+    ceja = E.espejo(E.barrido([sup(.004, 1.672, .004), sup(.028, 1.680, .006), sup(.050, 1.694, .006), (.082, -.112, 1.724), (.098, -.072, 1.760)], [.0060, .0090, .0085, .0065, .0012]))
+    orla = E.espejo(linea([(.004, 1.486), (.022, 1.520), (.042, 1.565), (.057, 1.615), (.062, 1.660)], [.0030, .0060, .0065, .0060, .0020], .001))
+    eje = E.eje((-.30, 0, .95), (.95, 0, .30))
+    cuenca = E.espejo(E.elipsoide((.034, -.166, 1.648), (.021, .030, .0085), eje))
+    pintura = (([(.004, 1.686), (.009, 1.704), (.015, 1.722)], .0032), ([(.019, 1.694), (.023, 1.708), (.025, 1.720)], .0022), ([(.020, 1.618), (.036, 1.621), (.050, 1.628)], .0030),
+               ([(.040, 1.612), (.044, 1.596), (.042, 1.578)], .0030), ([(.050, 1.616), (.053, 1.602), (.052, 1.588)], .0024), ([(.0006, 1.560), (.0006, 1.535), (.0006, 1.512)], .0026))
+    surcos = E.espejo(E.une(.001, *[linea(q, g) for q, g in pintura]))
+    a = E.resta(.003, E.une(.008, cara, nariz, ceja, orla), cuenca, surcos)
+    P.pon(astillada(W.talla(E.rugosa(E.rugosa(a, .0036, 45, 3, (0, -.5, 1)), .0016, 120, 5, (0, -.5, 1)), .0022, 5200, (0x0e0806, 0x3f2716, 0xa87644), (0, -.5, 1), 130, 2, .45, .009), r), C)
+    B.P.pon(W.talla(E.espejo(E.elipsoide((.034, -.146, 1.648), (.0175, .014, .0052), eje)), .0022, 300, (0xffffff,) * 3), C)
+    B.P.pon(W.talla(E.espejo(E.une(.001, *[linea(q, g * .8, -.0030) for q, g in pintura])), .0012, 900, (0xffffff,) * 3), C)
+    for s in SX:                                                       # blades of light wood that lie back from it, edge to edge
+        for (x, z), q, w in (((.052, 1.668), ((.078, -.104, 1.700), (.094, -.050, 1.742)), .012), ((.056, 1.640), ((.080, -.096, 1.662), (.098, -.036, 1.694)), .011),
+                             ((.054, 1.608), ((.076, -.090, 1.622), (.094, -.030, 1.644)), .010), ((.046, 1.574), ((.068, -.086, 1.584), (.086, -.030, 1.596)), .009)):
+            c = [v * (s, 1, 1) for v in (sup(x, z, .003),) + tuple(np.array(v) for v in q)]
+            P.pon(astilla(c, (s, -.55, .35), w, (0x3a1d0a, 0x8a5a2a), r, 8, .5, 1, .04, 0xf6c880, quiebro=.10), C)
+
+
+def placas_ella(P, T, br, pi, body, r):
+    """Plates of bark with gilded edges (Berón: «agrégale las placas»), as he wears his of stone: on the shoulders, down the
+    flanks and the spine, on the forearms, the hips, the thighs and the shins. Her belly and her throat stay bare."""
+    DORADA, OSCURA = (0x1a0d06, 0x5a3418, 0xe0a85c), (0x17110d, 0x4c4036, 0xa89580)      # gilded bark, and his grey stone
+    todo = R.bvh_of([body])
+
+    def pon(p, d, a, h, g=0.0, tonos=DORADA, alto=.26, peso=30):
+        x = np.cross((0, 0, 1), d)
+        x = x / (np.linalg.norm(x) + 1e-9)
+        G = np.stack([x, d, np.cross(d, x)], 1) @ np.array([[math.cos(g), 0, -math.sin(g)], [0, 1, 0], [math.sin(g), 0, math.cos(g)]])
+        P.pon(losa(p, G, a, h, r, tonos, alto), P.piel(p, peso))
+    for s in SX:
+        for i in range(7):                                             # the shoulder: plates over one another, the greatest on top
+            a, h = -1.1 + 2.2 * i / 6, (i % 2) * .5
+            p, d = R.land(todo, (.128 * s + .050 * s * h, .050 * math.sin(a), 1.45), (.6 * s * h + .2 * s, .6 * math.sin(a), 1), .10)
+            p, d = np.array(p), np.array(d)
+            x = np.cross((.2, 1, .1), d)
+            x = x / np.linalg.norm(x)
+            P.pon(losa(p + d * .007, np.stack([x, d, np.cross(d, x)], 1), r.uniform(.036, .050), r.uniform(.038, .054), r, DORADA if i % 3 else OSCURA, .45), P.piel(p, 40))
+        for t, z, a, h, g, k in ((.56, 1.352, .058, .026, .40, 0), (.58, 1.305, .058, .034, .28, 1), (.54, 1.258, .052, .022, -.25, 0),                       # over the bodice, a V like his
+                                 (.44, 1.200, .030, .021, .40, 1), (.42, 1.154, .029, .021, .32, 0), (.40, 1.108, .028, .021, .22, 1), (.38, 1.062, .025, .021, .12, 0),           # the belly's, the midline bare
+                                 (.86, 1.196, .028, .046, -.35, 0), (.92, 1.128, .028, .048, -.25, 1), (.98, 1.060, .026, .044, -.15, 0), (1.42, 1.180, .028, .050, -.2, 1), (1.45, 1.085, .028, .050, -.1, 0),   # the flanks
+                                 (2.45, 1.385, .046, .040, .3, 0), (2.62, 1.310, .040, .046, -.3, 1), (2.2, 1.225, .034, .050, .2, 0), (2.5, 1.150, .032, .046, .2, 1),                                        # the back
+                                 (1.30, 1.000, .034, .030, .15, 0), (2.05, 1.000, .034, .030, -.1, 1), (.62, 1.418, .036, .020, .30, 0)):                                                                    # the hips, the collarbone
+            p, d = T.en(s * t, z, .007)
+            pon(p, d, a, h, g * s + r.uniform(-.08, .08), OSCURA if k else DORADA)
+        A, g_ = br[s], pi[s]
+        for t, z, a, h in ((1.9, 1.225, .032, .052), (1.2, 1.165, .028, .046), (2.6, 1.150, .026, .046), (1.6, 1.035, .030, .054), (.6, .985, .024, .046), (2.6, .975, .024, .046), (1.6, .930, .022, .034)):   # the arm, out and behind
+            p, d = A.en(s * t, z, .008)
+            pon(p, d, a, h, r.uniform(-.1, .1), OSCURA if z > 1.1 or t < 1 else DORADA, .34, 12)
+        for t, z, a, h in ((.25, .585, .040, .056), (1.1, .560, .036, .060), (-.6, .540, .030, .050), (.2, .468, .042, .040), (.15, .385, .034, .058), (.9, .350, .028, .056), (.2, .290, .028, .050), (-.6, .300, .024, .048)):   # the thigh, the knee, the shin
+            p, d = g_.en(s * t, z, .009)
+            pon(p, d, a, h, r.uniform(-.1, .1), OSCURA if .45 < z < .55 or z < .36 else DORADA, .34, 12)
+    for k, z in enumerate((1.400, 1.335, 1.270, 1.205, 1.140, 1.075)):   # down the spine
+        p, d = T.en(math.pi, z, .009)
+        pon(p, d, .022 - .001 * k, .034, 0, DORADA if k % 2 else OSCURA, .5)
+
+
 def melena_raices(Q, r_, tonos, n=(84, 28, 96), largo=1.24, abre=.05):
     """Her locks grown to roots: dark, knotted, their ends light and lifted off the shoulders."""
     K = S_.Rastas(Q, r_)
@@ -488,6 +559,8 @@ def ella():
     pelo = melena_raices(Q, 33, (HONDA, CORTEZA, CORTEZA, CLARA))
     br, pi = S_.extremidades(P, body)
     corona_ella(P, B, r)
+    mascara_ella(P, B, r)
+    placas_ella(P, T, br, pi, body, r)
     # the bodice of bark: a closed shell under splinters
     n, m = 90, 8
     V, K = [], []
@@ -555,13 +628,13 @@ def ella():
     H = P.fijo(Hips=1)
     F = S_.Falda(P, T, .972)
     S_.faldon(P, F, r)
-    for capa, (z, f) in enumerate(((.985, .014), (1.000, .020), (.990, .028))):
+    for capa, (z, f) in enumerate(((.985, .009), (1.000, .013), (.990, .017))):
         for i in range(30):
             t = 2 * math.pi * (i + r.random()) / 30
             p, d = F.en(t, z + r.uniform(-.012, .016), f)
             a = np.cross(d, (0, 0, 1)) * r.choice((-1, 1))
             l = r.uniform(.07, .13)
-            q, _ = F.en(t + r.choice((-1, 1)) * l * 4.5, z + r.uniform(-.03, .03), f + .010)
+            q, _ = F.en(t + r.choice((-1, 1)) * l * 4.5, z + r.uniform(-.03, .03), f + .005)
             P.pon(astilla([p, (p + q) / 2 + d * .010, q], d, r.uniform(.012, .020), (CLARA, CORTEZA, MADERA[:2])[i % 3], r, filo=.8), H)
     placa = ((0, -.190, .040, .016, 0), (.050, -.075, .015, .012, .06), (-.050, -.075, .015, .012, -.06), (.110, .030, .017, .014, .10), (-.110, .030, .017, .014, -.10), (.125, -.008, .014, .010, .08), (-.125, -.008, .014, .010, -.08), (.050, .050, .013, .014, .05), (-.050, .050, .013, .014, -.05), (0, .040, .016, .020, 0))
 
@@ -571,26 +644,26 @@ def ella():
         x = x / np.linalg.norm(x)
         abanico(P, H, r, p, np.stack([x, d, np.cross(d, x)], 1) * e, placa)
         return p, d
-    p, d = hebilla(0, 1.45, .046)
+    p, d = hebilla(0, 1.45, .024)
     B.cinta([p + d * .026 + (0, 0, z) for z in (.02, -.02, -.07)], [d] * 3, .0035, H)
     for t, z, l in ((.16, .965, .17), (-.16, .965, .17), (.34, .985, .14), (-.34, .985, .14), (.55, .995, .11), (-.55, .995, .11)):
-        p, d = F.en(t, z, .040)                                        # the great V of plates
+        p, d = F.en(t, z, .022)                                        # the great V of plates
         P.pon(astilla([p + (0, 0, .03), p - (0, 0, l * .45) + d * .012, p - (0, 0, l) + (-.04 * np.sign(t), 0, 0)], d, .030, (0x4a2810, 0xb98042) if abs(t) < .3 else CLARA, r, 7, .35, 1, .02, 0xffd793, quiebro=.08), H)
     for t in (.70, -.70, 1.45, -1.45, 2.3, -2.3, math.pi):
-        hebilla(t, .80, .038)
+        hebilla(t, .80, .020)
     ls = [(r.uniform(-math.pi, math.pi), r.uniform(.24, .42), r.uniform(.026, .042), .014, .05) for _ in range(20)]
     ls += [(t, l, w, .022, ab) for t, l, w, ab in ((0, .52, .050, .02), (.2, .60, .046, .04), (-.2, .46, .044, .03), (.45, .56, .040, .06), (-.42, .40, .036, .05), (.8, .62, .044, .10), (1.1, .66, .046, .12), (1.45, .64, .046, .13), (1.8, .66, .048, .13), (2.2, .64, .050, .12),
                                                   (2.6, .66, .052, .10), (math.pi, .68, .054, .08), (-2.7, .62, .050, .10), (-2.3, .58, .046, .11), (-1.9, .56, .044, .11), (-1.5, .56, .042, .12), (-1.1, .50, .040, .10), (-.75, .46, .038, .08))]
     ls += [(t, r.uniform(.50, .68), r.uniform(.050, .066), .056, .09) for t in np.linspace(1.5, 2 * math.pi - 1.5, 15)]
     ls += [(t, r.uniform(.22, .34), r.uniform(.044, .058), .066, .07) for t in np.linspace(1.4, 2 * math.pi - 1.4, 13)]
-    ls = [(t, l * (1.18 if l > .5 else 1), w * 1.6, f, ab * 1.35) for t, l, w, f, ab in ls if not (.18 < abs(t) < .85 and l > .36)]
-    ls += [(r.uniform(-math.pi, math.pi), r.uniform(.30, .60), r.uniform(.014, .024), .034, .10) for _ in range(16)]
+    ls = [(t, l * (1.18 if l > .5 else 1), w * 1.6, f * .5, ab * 1.35) for t, l, w, f, ab in ls if not (.18 < abs(t) < .85 and l > .36)]
+    ls += [(r.uniform(-math.pi, math.pi), r.uniform(.30, .60), r.uniform(.014, .024), .018, .10) for _ in range(16)]
     falda_hojas(P, F, r, ls, (CORTEZA, HONDA, CLARA, CORTEZA, (0x18110b, 0x4a3c29)))
     for t in (.6, -.9, 1.5, 2.4, -2.2, 3.1, -1.6):
-        c, d = F.baja(t, .45, .036, .06)
+        c, d = F.baja(t, .45, .020, .06)
         c2, _ = E.curva(c + r.normal(0, .004, c.shape), 14)
         B.cinta(c2 + np.array((.05, .02, 0)) * np.linspace(0, 1, 14)[:, None] ** 1.8, np.repeat([d], 14, 0), .0030, F.pesos(np.repeat(c2, 2, 0)))
-    follaje(P, [F.en(t, .985, .040) for t in (1.05, 1.9, -1.2, -1.9, 2.7)], H, 9, .040, r)
+    follaje(P, [F.en(t, .985, .022) for t in (1.05, 1.9, -1.2, -1.9, 2.7)], H, 9, .040, r)
     follaje(P, [(np.array((.15 * s, -.02, 1.455)), np.array((.3 * s, -.2, 1))) for s in SX], None, 7, .036, r)
     return terminar(Q, P, B, body, eyes, teeth, pelo)
 
@@ -791,15 +864,15 @@ def el():
     S_.faldon(P, F, r)
     for i in range(80):                                                # the belt of roots
         t = 2 * math.pi * i / 80 + r.random() * .1
-        f = r.uniform(.012, .034)
+        f = r.uniform(.009, .020)
         z = r.uniform(.965, 1.030)
         q = [F.en(t + k * r.uniform(.14, .24), z - .012 * k + r.uniform(-.008, .008), f + .006 * k)[0] for k in range(3)]
         P.pon(astilla(q, F.en(t + .2, z)[1], r.uniform(.011, .020), (CLARA, CORTEZA, HONDA)[i % 3], r, filo=.6), H)
-    p, d = F.en(0, .985, .046)
+    p, d = F.en(0, .985, .026)
     x = np.cross((0, 0, 1), d)
     x = x / np.linalg.norm(x)
     abanico(P, H, r, p, np.stack([x, d, np.cross(d, x)], 1), ((0, -.215, .024, .016, 0), (.045, -.130, .015, .012, .05), (-.045, -.130, .015, .012, -.05), (.080, .095, .015, .014, -.10), (-.080, .095, .015, .014, .10), (.115, .045, .014, .010, -.05), (-.115, .045, .014, .010, .05), (.040, .050, .012, .016, 0), (-.040, .050, .012, .016, 0), (0, .050, .015, .020, 0)))
-    follaje(P, [F.en(t, 1.000, .040) for t in (.5, .85, 1.3, 1.9, -.55, -.95, -1.4, -2.0, 2.6)], H, 14, .054, r)
+    follaje(P, [F.en(t, 1.000, .024) for t in (.5, .85, 1.3, 1.9, -.55, -.95, -1.4, -2.0, 2.6)], H, 14, .054, r)
     ls = [(r.uniform(-math.pi, math.pi), r.uniform(.22, .42), r.uniform(.036, .058), .014, .06) for _ in range(26)]
     ls += [(t + r.uniform(-.1, .1), r.uniform(.46, .74), r.uniform(.050, .080), .022, .17) for t in np.linspace(.62, 2 * math.pi - .62, 24)]
     ls += [(t, l, w, .026, .03) for t, l, w in ((0, .60, .034), (.16, .50, .028), (-.16, .52, .028), (.32, .44, .026), (-.32, .46, .026))]

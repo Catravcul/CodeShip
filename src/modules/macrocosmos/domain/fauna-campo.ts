@@ -1,17 +1,18 @@
-import { COMANDANTE, MAPA } from "../data/mapa";
-import { santuarioGuerra } from "../data/santuarios-guerra";
-import { azar, type Punto, type Terreno } from "./terreno";
+import { santuarioGuerra, type FaunaHabitat } from "../data/santuarios-guerra";
+import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
- * THE ANIMALS OF THE FIELD (Berón 2026-12-27: «con vegetación y animales»): herds of each sanctuary's real fauna grazing
- * on its land, each of the size its kind lives in. They take no side: they stroll, and run from whoever comes near. No
- * part in the match (nobody hunts them), so the match is the same with or without them.
+ * THE ANIMALS OF THE FIELD (Berón 2026-12-27: «se deben mover libremente por el mapa sin que les importe los humanos,
+ * pero sería ideal que tuvieran sus hábitats recreados… como si fuesen la sabana original o polo original»): each group
+ * lives in its habitat of its side's land (terreno.ts `habitats`; who lives where, `habitats` of santuarios-guerra.ts),
+ * strolls there, and some walk now and then to another habitat and back (the herds to the pool), through woods and over
+ * roads: no wall of ours holds them. They take no side and heed nobody: the match is the same with or without them.
  */
 export interface Animal {
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
-  /** Its place in the herd, from the herd's middle. */
+  /** Its place in the group, from the group's middle. */
   readonly dx: number;
   readonly dz: number;
   x: number;
@@ -19,103 +20,238 @@ export interface Animal {
   yaw: number;
   andando: boolean;
 }
-interface Manada { x: number; z: number; meta: Punto; reposo: number; vuelta: number; readonly semilla: number }
-/** Something to keep away from. */
-export interface Estorbo { readonly x: number; readonly z: number; readonly r: number }
+export interface Manada {
+  readonly especie: string;
+  readonly casa: HabitatCampo;
+  readonly donde: FaunaHabitat["donde"];
+  /** Its spot at home, to come back to. */
+  readonly hogar: Punto;
+  readonly visita?: HabitatCampo;
+  readonly semilla: number;
+  x: number;
+  z: number;
+  meta: Punto;
+  reposo: number;
+  vuelta: number;
+  /** At home, on its way to the habitat it visits, there, or on its way back; and how long till the next change (s). */
+  viaje: "casa" | "ida" | "alli" | "regreso";
+  falta: number;
+  campo?: Campo;
+}
 
-/** One herd for this much field (m²), and no more than these. */
-const POR_MANADA_M2 = 24000;
-const MANADAS = 44;
 const PASEA_MS = 1.6;
-const HUYE_MS = 9;
-/** Nobody comes nearer than this (m). */
-const SE_APARTA_M = 12;
+const VIAJA_MS = 3.4;
+/** Between two walks to the other habitat, and the stay there (s): the least, and how much more at most. */
+const EN_CASA_S = [240, 300] as const;
+const ALLI_S = [50, 50] as const;
+/** The young, to their elders. */
+const CRIA = 0.5;
 
 export class FaunaCampo {
   readonly animales: Animal[] = [];
+  readonly manadas: Manada[] = [];
+  /** Where those who walk to a habitat arrive: one spot each, so all who go there share a way. */
+  private readonly llegadas = new Map<HabitatCampo, Punto>();
 
   constructor(private readonly t: Terreno, santuarios: readonly string[]) {
-    const n = Math.min(MANADAS, Math.round((Math.PI * t.radio ** 2) / POR_MANADA_M2));
-    const turno = new Map<string, number>();
-    for (let i = 0, puestas = 0; puestas < n && i < n * 30; i++) {
-      const q = { x: (azar(i, 71) - 0.5) * 2 * t.radio, z: (azar(i, 72) - 0.5) * 2 * t.radio };
-      if (!this.vale(q)) continue;
-      const s = santuarios[t.dueno(q.x, q.z)]!;
-      const fauna = santuarioGuerra(s)?.fauna ?? [];
-      if (!fauna.length) continue;
-      const k = turno.get(s) ?? 0;
-      turno.set(s, k + 1);
-      const f = fauna[k % fauna.length]!;
-      const manada: Manada = { ...q, meta: q, reposo: azar(i, 73) * 20, vuelta: 0, semilla: i };
-      for (let j = 0; j < f.n; j++) {
-        const r = Math.sqrt(j) * (2 + f.largoM * 1.9);
-        const a = j * 2.39996 + i;
-        const [dx, dz] = [Math.cos(a) * r, Math.sin(a) * r];
-        // On open ground, each on its own spot (one with no room does not come).
-        const en = [1, -1].map((g) => ({ x: q.x + dx * g, z: q.z + dz * g })).find((e) => t.libre(e.x, e.z));
-        if (!en) continue;
-        this.animales.push({ especie: f.especie, manada, largoM: f.largoM, dx: en.x - q.x, dz: en.z - q.z, ...en, yaw: azar(i, j) * 6.28, andando: false });
-      }
-      puestas++;
-    }
-  }
-
-  /** Grazing land: open, away from the bases and from the plots of the key places. */
-  private vale(q: Punto): boolean {
-    return this.t.libre(q.x, q.z) && this.t.bases.every((b) => Math.hypot(b.x - q.x, b.z - q.z) > MAPA.claroBaseM + 10) && this.t.puntos.every((p) => Math.hypot(p.x - q.x, p.z - q.z) > COMANDANTE.claroM);
-  }
-
-  avanza(dt: number, estorbos: readonly Estorbo[]): void {
-    for (const m of new Set(this.animales.map((a) => a.manada))) {
-      if ((m.reposo -= dt) > 0) continue;
-      const d = Math.hypot(m.meta.x - m.x, m.meta.z - m.z);
-      if (d > 2) {
-        const s = Math.min(d, PASEA_MS * dt);
-        const q = { x: m.x + ((m.meta.x - m.x) / d) * s, z: m.z + ((m.meta.z - m.z) / d) * s };
-        if (this.t.libre(q.x, q.z)) {
-          m.x = q.x;
-          m.z = q.z;
-          continue;
+    t.habitats.forEach((casa, q) => {
+      const habitats = santuarioGuerra(santuarios[casa.lado]!)?.habitats ?? [];
+      const grupos = habitats[casa.hueco]?.fauna ?? [];
+      grupos.forEach((f, g) => {
+        const semilla = q * 7 + g;
+        const hogar = this.sitio(casa, f.donde, semilla, g / grupos.length);
+        if (!hogar) return;
+        const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
+        const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
+        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        this.manadas.push(m);
+        const paso = (f.donde === "agua" ? 0.9 : 2) + f.largoM * (f.donde === "agua" ? 1.1 : 1.9);
+        for (let j = 0; j < f.n; j++) {
+          const r = Math.sqrt(j) * paso;
+          const a = j * 2.39996 + semilla;
+          // Each on its own spot of the group's ground; with no room there, nearer the middle.
+          const en = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.5, 0], [-0.5, 0], [0, 0.5], [0, 0]]
+            .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
+            .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
+          this.animales.push({ especie: f.especie, manada: m, largoM: f.largoM * (j >= f.n - (f.crias ?? 0) ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
-      }
-      // Another patch of grass in sight, after a while on this one.
-      m.vuelta++;
-      const a = azar(m.semilla, m.vuelta) * 6.28;
-      const r = 14 + azar(m.vuelta, m.semilla) * 34;
-      const q = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r };
-      if (this.vale(q) && this.t.recto(m.x, m.z, q.x, q.z)) m.meta = q;
-      m.reposo = 6 + azar(m.semilla + 9, m.vuelta) * 16;
-    }
-    for (const a of this.animales) this.anda(a, dt, estorbos);
+      });
+    });
   }
 
-  private anda(a: Animal, dt: number, estorbos: readonly Estorbo[]): void {
-    let meta = { x: a.manada.x + a.dx, z: a.manada.z + a.dz };
-    if (!this.t.libre(meta.x, meta.z)) meta = { x: a.x, z: a.z };
-    // Someone stays where it grazed: it waits where it is.
-    if (estorbos.some((e) => Math.hypot(meta.x - e.x, meta.z - e.z) - e.r < SE_APARTA_M + 3)) meta = { x: a.x, z: a.z };
-    let v = PASEA_MS * 1.2;
-    let cerca = Infinity;
-    for (const e of estorbos) {
-      const dx = a.x - e.x;
-      const dz = a.z - e.z;
-      const d = Math.hypot(dx, dz) || 0.01;
-      if (d - e.r > SE_APARTA_M || d - e.r >= cerca) continue;
-      cerca = d - e.r;
-      meta = { x: a.x + (dx / d) * 12, z: a.z + (dz / d) * 12 };
-      v = HUYE_MS;
+  /** Whether a group's ground is at a point: its habitat's clearing, the shore of its core, or its water. */
+  private suyo(h: HabitatCampo, donde: FaunaHabitat["donde"], x: number, z: number): boolean {
+    if (this.t.habitatEn(x, z) !== h) return false;
+    const d = Math.hypot(x - h.x, z - h.z);
+    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 5;
+    return this.t.libre(x, z) && d < h.radioM - 5 && (donde !== "orilla" || !h.nucleo || d < h.nucleoM + 13);
+  }
+
+  /** A spot of a habitat for a group (`giro`: its share of the turn, so two groups do not stand on each other). */
+  private sitio(h: HabitatCampo, donde: FaunaHabitat["donde"], semilla: number, giro: number): Punto | undefined {
+    for (let i = 0; i < 40; i++) {
+      const a = (giro + azar(semilla, 61) * 0.2 + i * 0.137) * 6.28;
+      const r = donde === "agua" ? azar(semilla, i) * 3 : donde === "orilla" ? h.nucleoM + 8 : h.nucleoM + 9 + azar(semilla + i, 62) * Math.max(0, h.radioM - h.nucleoM - 18);
+      const q = { x: h.x + Math.cos(a) * r, z: h.z + Math.sin(a) * r };
+      if (this.suyo(h, donde, q.x, q.z)) return q;
     }
-    const dx = meta.x - a.x;
-    const dz = meta.z - a.z;
-    const d = Math.hypot(dx, dz);
+    return undefined;
+  }
+
+  private llegada(h: HabitatCampo): Punto | undefined {
+    if (!this.llegadas.has(h)) {
+      const q = this.sitio(h, h.nucleo ? "orilla" : undefined, h.hueco + 90, 0.25);
+      if (q) this.llegadas.set(h, q);
+    }
+    return this.llegadas.get(h);
+  }
+
+  /** Where one of a group can stand: those of the water, in it; the others, on open ground and in the woods. */
+  private pisa(m: Manada, x: number, z: number): boolean {
+    const tipo = this.t.tipo(x, z);
+    return m.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE;
+  }
+
+  /** A few cells on along a way, from a point. */
+  private baja(c: Campo, x: number, z: number, pasos: number): Punto | undefined {
+    const { t } = this;
+    let k = t.celda(x, z);
+    if (k < 0) return undefined;
+    if (c[k]! < 0) {
+      // Cut a corner into ground the way does not cross: back onto it, by the nearest cell.
+      let cerca: Punto | undefined;
+      let dm = Infinity;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+        const nk = k + dj * t.lado + di;
+        if ((c[nk] ?? -1) < 0) continue;
+        const q = { x: t.medio(nk % t.lado), z: t.medio(Math.floor(nk / t.lado)) };
+        const d = Math.hypot(q.x - x, q.z - z);
+        if (d < dm) (dm = d), (cerca = q);
+      }
+      return cerca;
+    }
+    for (let p = 0; p < pasos && c[k]! > 0; p++) {
+      const i = k % t.lado;
+      const j = (k - i) / t.lado;
+      let mejor = k;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const nk = (j + dj) * t.lado + i + di;
+        const d = c[nk] ?? -1;
+        // Never across a corner.
+        if (d >= 0 && d < c[mejor]! && (!di || !dj || (c[j * t.lado + i + di]! >= 0 && c[(j + dj) * t.lado + i]! >= 0))) mejor = nk;
+      }
+      if (mejor === k) break;
+      k = mejor;
+    }
+    return { x: t.medio(k % t.lado), z: t.medio(Math.floor(k / t.lado)) };
+  }
+
+  /** Whether the straight line between two points stays on a way's ground. */
+  private sigue(c: Campo, x0: number, z0: number, q: Punto): boolean {
+    const pasos = Math.ceil(Math.hypot(q.x - x0, q.z - z0) / 2);
+    for (let i = 1; i < pasos; i++) if ((c[this.t.celda(x0 + ((q.x - x0) * i) / pasos, z0 + ((q.z - z0) * i) / pasos)] ?? -1) < 0) return false;
+    return true;
+  }
+
+  avanza(dt: number): void {
+    for (const m of this.manadas) this.lleva(m, dt);
+    for (const a of this.animales) this.anda(a, dt);
+  }
+
+  private lleva(m: Manada, dt: number): void {
+    m.falta -= dt;
+    if (m.viaje === "ida" || m.viaje === "regreso") {
+      // As far along its way as it can go straight without leaving it.
+      const sig = [3, 2, 1].map((pasos) => this.baja(m.campo!, m.x, m.z, pasos)).find((q, i) => !q || i === 2 || this.sigue(m.campo!, m.x, m.z, q));
+      const d = sig ? Math.hypot(sig.x - m.x, sig.z - m.z) : 0;
+      if (!sig) {
+        // Lost its way (it should not): home again, by a way from here if there is one.
+        m.viaje = m.viaje === "ida" ? "alli" : "casa";
+        m.falta = m.viaje === "alli" ? 0 : EN_CASA_S[0];
+        m.meta = { x: m.x, z: m.z };
+        return;
+      }
+      if (d < 1.5) {
+        m.viaje = m.viaje === "ida" ? "alli" : "casa";
+        m.falta = m.viaje === "alli" ? ALLI_S[0] + azar(m.semilla, m.vuelta) * ALLI_S[1] : EN_CASA_S[0] + azar(m.semilla, m.vuelta) * EN_CASA_S[1];
+        // Home, each group back to its own spot.
+        m.meta = m.viaje === "casa" ? m.hogar : { x: m.x, z: m.z };
+        m.reposo = 0;
+        return;
+      }
+      const s = Math.min(d, VIAJA_MS * dt);
+      let q = { x: m.x + ((sig.x - m.x) / d) * s, z: m.z + ((sig.z - m.z) / d) * s };
+      if ((m.campo![this.t.celda(q.x, q.z)] ?? -1) < 0) {
+        // It would clip a corner: by the next cell of its way, which never does.
+        const junto = this.baja(m.campo!, m.x, m.z, 1)!;
+        const dj = Math.hypot(junto.x - m.x, junto.z - m.z) || 1;
+        q = { x: m.x + ((junto.x - m.x) / dj) * Math.min(dj, s), z: m.z + ((junto.z - m.z) / dj) * Math.min(dj, s) };
+      }
+      m.x = q.x;
+      m.z = q.z;
+      return;
+    }
+    if (m.falta <= 0 && m.visita) {
+      const a = this.llegada(m.viaje === "casa" ? m.visita : m.casa);
+      const campo = a && this.t.campoFauna(a.x, a.z);
+      if (campo && campo[this.t.celda(m.x, m.z)]! >= 0) {
+        m.campo = campo;
+        m.viaje = m.viaje === "casa" ? "ida" : "regreso";
+        return;
+      }
+      // No way from this very spot: again in a while, from wherever it has strolled to.
+      m.falta = 20;
+    }
+    if ((m.reposo -= dt) > 0) return;
+    const d = Math.hypot(m.meta.x - m.x, m.meta.z - m.z);
+    if (d > 2) {
+      const s = Math.min(d, PASEA_MS * dt);
+      const q = { x: m.x + ((m.meta.x - m.x) / d) * s, z: m.z + ((m.meta.z - m.z) / d) * s };
+      if (this.pisa(m, q.x, q.z)) {
+        m.x = q.x;
+        m.z = q.z;
+        return;
+      }
+    }
+    // Another patch of its ground, after a while on this one.
+    m.vuelta++;
+    const [h, donde] = m.viaje === "alli" ? [m.visita!, m.visita!.nucleo ? ("orilla" as const) : undefined] : [m.casa, m.donde];
+    const a = azar(m.semilla, m.vuelta) * 6.28;
+    const r = m.donde === "agua" ? 2 + azar(m.vuelta, m.semilla) * 4 : 8 + azar(m.vuelta, m.semilla) * 18;
+    const q = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r };
+    if (this.suyo(h, donde, q.x, q.z)) m.meta = q;
+    m.reposo = 6 + azar(m.semilla + 9, m.vuelta) * 16;
+  }
+
+  private anda(a: Animal, dt: number): void {
+    const m = a.manada;
+    const viaja = m.viaje === "ida" || m.viaje === "regreso";
+    // On the way, closer together.
+    const junto = viaja ? 0.55 : 1;
+    let meta = { x: m.x + a.dx * junto, z: m.z + a.dz * junto };
+    if (!this.pisa(m, meta.x, meta.z)) meta = viaja ? { x: m.x, z: m.z } : { x: a.x, z: a.z };
+    let dx = meta.x - a.x;
+    let dz = meta.z - a.z;
+    let d = Math.hypot(dx, dz);
     // A few steps' slack: each grazes on its own.
-    a.andando = d > (a.andando ? 0.6 : 3.5);
+    a.andando = d > (a.andando ? 0.6 : viaja ? 1.5 : 3.5);
     if (!a.andando) return;
-    const s = Math.min(d, v * dt);
+    const v = (viaja ? VIAJA_MS : PASEA_MS) * (d > 12 ? 1.5 : 1.15);
+    let s = Math.min(d, v * dt);
+    if (viaja && !this.t.recto(a.x, a.z, meta.x, meta.z) && !this.pisa(m, a.x + (dx / d) * 4, a.z + (dz / d) * 4)) {
+      // Something in between: along the group's own way.
+      const sig = this.baja(m.campo!, a.x, a.z, 2);
+      if (sig) {
+        dx = sig.x - a.x;
+        dz = sig.z - a.z;
+        d = Math.hypot(dx, dz) || 1;
+        s = Math.min(d, v * dt);
+      }
+    }
     const [ux, uz] = [(dx / d) * s, (dz / d) * s];
-    if (this.t.libre(a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
-    else if (this.t.libre(a.x + ux, a.z)) a.x += ux;
-    else if (this.t.libre(a.x, a.z + uz)) a.z += uz;
+    if (this.pisa(m, a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
+    else if (this.pisa(m, a.x + ux, a.z)) a.x += ux;
+    else if (this.pisa(m, a.x, a.z + uz)) a.z += uz;
     else a.andando = false;
     a.yaw = Math.atan2(dx, dz);
   }

@@ -338,7 +338,7 @@ export class GuerraHud {
     this.tierra.width = this.tierra.height = t.lado;
     const g = this.tierra.getContext("2d")!;
     const img = g.createImageData(t.lado, t.lado);
-    const colores = [[150, 134, 88], [92, 84, 80], [62, 88, 44], [70, 160, 205]] as const;
+    const colores = [[150, 134, 88], [92, 84, 80], [62, 88, 44], [70, 160, 205], [58, 120, 150]] as const;
     t.celdas.forEach((v, i) => img.data.set([...colores[v]!, 255], i * 4));
     g.putImageData(img, 0, 0);
   }

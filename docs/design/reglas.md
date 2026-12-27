@@ -128,6 +128,16 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    desde 0,6 no ataca y juega, desde 0,9 da cariño. Dominio común `fauna/domain/ataque-humano.ts`; cada santuario pasa sus
    tratos ([fauna.md](fauna.md) §Ataques a personas; hoy el 1).
 
+5. **Todo mapa de guerra recrea los hábitats de sus santuarios, habitados** (Berón, 2026-12-27: «sería ideal que
+   tuvieran sus hábitats recreados… como si fuesen la sabana original o polo original y sería regla para creación de
+   futuros mapas»): en la tierra de cada bando están los hábitats de la escena de su santuario (la charca, la pradera, el
+   arbolado, el kopje y el llano de la Sabana; el respiradero de la banquisa, la tundra, la pedrera, la guarida y la playa
+   del Polo), cada uno con las especies que viven en él allí, en grupos de tamaño real. Los animales **se mueven
+   libremente por el mapa y no hacen caso a la gente** (en una guerra no vale §6.4): cada grupo pasea por su hábitat y
+   algunos van a otro y vuelven, por bosques y caminos. Un santuario nuevo no entra en las guerras sin sus hábitats
+   (`habitats` de `macrocosmos/data/santuarios-guerra.ts`, uno por hueco de `HABITATS` en `data/mapa.ts`); lo vigila
+   `macrocosmos/domain/terreno.test.ts` («los hábitats de cada mapa»). Detalle: [macrocosmos.md](macrocosmos.md) §7.1.
+
 | Santuario | Cadena | Por persona | Al doble | Prueba |
 | --- | --- | --- | --- | --- |
 | 1 | Cold Sanctuary: osos, lobos y orcas sobre focas, pingüinos, renos… (`rasgos.ts`) | `plan` (5 × personal) | `overrides.ts` `fuera` | `sanctuary-one/data/reglas-santuario.test.ts` |
@@ -168,6 +178,6 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
 - [ ] ¿Alguna sala de un edificio-árbol donde no pasen tres personas juntas entre los muebles o por una puerta, a la que no se llegue andando desde la entrada, o un edificio con más de una entrada o salida (§2.15)? Lo dicen `salas-interiores.test.ts` e `interior-edificio.test.ts`, de `lengai/domain/`.
 - [ ] ¿Algún animal nuevo en una escena sin su morfología y sus cinco conductas con fuente (§1.8)?
 - [ ] ¿Algún botón del mando fuera de su anillo, un reto que diga «Reto» o un nivel o área sin su portada (§5.1–5.3)?
-- [ ] ¿Algún santuario sin su cadena, su regla de animales por persona o su fauna de fuera al doble (§6)?
+- [ ] ¿Algún santuario sin su cadena, su regla de animales por persona o su fauna de fuera al doble (§6)? ¿Algún mapa de guerra sin los hábitats de sus santuarios, o un hábitat sin sus animales (§6.5)?
 - [ ] ¿Se ha actualizado cada catálogo que toca lo nuevo, y pasan las guardas que lo vigilan? Cuáles son y cómo se corren: [guardas.md](../guardas.md).
 - [ ] ¿Algún dato a escala que no sea real? ¿Alguna excepción a estas reglas? Si la hay, no se mete en el código: se le pregunta al diseñador.

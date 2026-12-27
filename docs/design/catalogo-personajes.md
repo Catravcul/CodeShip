@@ -796,7 +796,10 @@ tope. La lámina no está en el repo.
   0 cuando `PELVIS` está bien).
 - **Peso:** 130.000 triángulos y 2,7 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En las guerras:** el cuerpo entero es la misma clase `Wendigo` con `CUERPO_ELLA`; el ligero se rehace con
-  `node tools/guerra/ligeros.mjs wendigo-ella` (con `npx vite --port 5199` en marcha) cada vez que cambia su modelo.
+  `node tools/guerra/ligeros.mjs wendigo-ella` (con `npx vite --port 5199` en marcha) cada vez que cambia su modelo. El
+  ligero se cuece ya con su postura (`ligeros-pagina.ts` le da un fotograma de pie antes de recoger las mallas; sin él
+  salía con las patas rectas, los pies bajo el suelo y los brazos tiesos). El de él (`wendigo.glb.gz`) sigue cocido sin
+  postura: se arregla al rehacerlo, cuando su hilo lo decida.
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su

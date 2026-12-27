@@ -188,11 +188,12 @@ def torso(r):
     return P, B
 
 
-def melena(r, raices, largos, n, abre=.24):
-    """Her mane on a bone that is bent forward as her trunk is: black locks from each side of its ridge (`raices`, her left
-    side's; mirrored for her right), out over its side and then down as the world's down is there. A lock never rises: it
-    would twist (`caida`)."""
-    abajo = np.array((0, -math.sin(W.ENCORVA), -math.cos(W.ENCORVA)))
+def melena(r, raices, largos, n, abre=.24, cae=None):
+    """Her mane on a bone that leans forward `cae` as she stands (her trunk's lean, if none is given): black locks from each
+    side of its ridge (`raices`, her left side's; mirrored for her right), out over its side and then down as the world's
+    down is in that bone. A lock never rises: it would twist (`caida`)."""
+    cae = W.ENCORVA if cae is None else cae
+    abajo = np.array((0, -math.sin(cae), -math.cos(cae)))
     P = []
     for s in SX:
         for p in raices:
@@ -209,7 +210,7 @@ def melena(r, raices, largos, n, abre=.24):
 def cuello(r):
     """His neck, and her mane down both its sides."""
     P, B = W.cuello(r)
-    return P + melena(r, [(.05, .06 - .028 * k * .5, z) for k, z in enumerate((.04, .13, .22))], (.30, .55), 3, .12), B
+    return P + melena(r, [(.05, .06 - .028 * k * .5, z) for k, z in enumerate((.04, .13, .22))], (.30, .55), 3, .12, W.ENCORVA + W.CUELLO), B
 
 
 def pierna(r):

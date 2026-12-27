@@ -1,4 +1,4 @@
-import { NOMBRE_MAX, normaliza, type Personaje, type Receta } from "./receta";
+import { NOMBRE_MAX, normaliza, type Personaje } from "./receta";
 
 /**
  * THE PEOPLE THE PLAYER HAS MADE (docs/design/creador-personajes.md): a short list, kept as text. Pure: where the text
@@ -47,9 +47,4 @@ export function idLibre(lista: readonly Personaje[]): string {
   let n = 1;
   while (lista.some((p) => p.id === `p${n}`)) n++;
   return `p${n}`;
-}
-
-/** The recipe behind `propio:<id>`; nothing for any other name. */
-export function recetaPropia(lista: readonly Personaje[], modelo: string): Receta | undefined {
-  return modelo.startsWith(PROPIO) ? lista.find((p) => p.id === modelo.slice(PROPIO.length))?.receta : undefined;
 }

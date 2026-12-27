@@ -1,6 +1,9 @@
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
 import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { HUMANOS_HEROE } from "@modules/macrocosmos/data/heroes";
+import { PROPIO } from "@modules/personajes/domain/guardados";
+import { opcionHeroe, type OpcionHeroe } from "./heroe-guerra";
 import { barraHtml, cabeceraHtml, conectarMarco, type PaginaMenu } from "./marco";
 import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
 import { pintarMapa, sitioBando } from "./mapa-guerra";
@@ -21,12 +24,8 @@ export const PALETA = [
   { id: "cian", nombre: "Cian", color: "#70c2c1" },
 ] as const;
 
-/** The names and faces a room starts with (the design's); from the fourth on, a side has its element's emblem. */
-const CARAS = [
-  { id: "domenica", nombre: "Doménica" },
-  { id: "kushal", nombre: "Kushal" },
-  { id: "nevaeh", nombre: "Nevaeh" },
-] as const;
+/** Whom a side may take as its hero (Berón 2026-12-27: «podemos ofrecer a todos los humanos que tenemos»): the first ones, by default. */
+const HEROES: readonly OpcionHeroe[] = HUMANOS_HEROE.map((h) => opcionHeroe(h.id)!);
 const MAXIMO = 8;
 const NOMBRE_SALA = "Batalla de los Santuarios";
 
@@ -36,12 +35,11 @@ interface Bando {
   tipo: "humano" | "ia";
   escenario: string;
   color: string;
-  /** Its face (`CARAS`), if it has one. */
-  readonly cara?: string;
+  heroe: OpcionHeroe;
 }
 
 /** Whoever plays a room: the sides in order, the person's first. */
-export type SalaGuerra = readonly { readonly nombre: string; readonly escenario: string; readonly color: string; readonly ia: boolean }[];
+export type SalaGuerra = readonly { readonly nombre: string; readonly escenario: string; readonly color: string; readonly ia: boolean; readonly heroe: OpcionHeroe }[];
 
 /** Why this room cannot start yet; none when it can. */
 export function faltaSala(bandos: readonly { readonly nombre: string; readonly tipo: "humano" | "ia"; readonly escenario: string }[]): string | undefined {
@@ -64,15 +62,18 @@ export class Guerras {
   private readonly cuerpo: HTMLElement;
   private sala = NOMBRE_SALA;
   private bandos: Bando[] = [
-    { id: 1, nombre: CARAS[0].nombre, tipo: "humano", escenario: "sabana", color: "granate", cara: CARAS[0].id },
-    { id: 2, nombre: CARAS[1].nombre, tipo: "ia", escenario: "polo-dragon", color: "azul", cara: CARAS[1].id },
+    { id: 1, nombre: HEROES[0]!.nombre, tipo: "humano", escenario: "sabana", color: "granate", heroe: HEROES[0]! },
+    { id: 2, nombre: HEROES[1]!.nombre, tipo: "ia", escenario: "polo-dragon", color: "azul", heroe: HEROES[1]! },
   ];
   private siguiente = 3;
   private aviso = "";
-  /** Every unit with its whole model (docs/design/macrocosmos.md §7.3). */
+  /** Every unit with its whole model (docs/design/macrocosmos.md §7.4). */
   private completos = false;
-  /** The side whose colours are open. */
+  /** The side whose colours are open, and the one choosing its hero. */
   private paleta: number | undefined;
+  private eligiendo: number | undefined;
+  /** Heroes besides the sanctuaries' own (those the player made): offered first. */
+  propios: () => readonly OpcionHeroe[] = () => [];
   /** The biomes the map was last drawn with: it is only drawn again when they change. */
   private dibujado = "";
   private readonly lienzo = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
@@ -110,10 +111,22 @@ export class Guerras {
 
   open(): void {
     this.aviso = "";
+    this.alDia();
     this.render();
     this.el.classList.remove("hidden");
     document.body.classList.add("in-start");
     this.el.scrollTop = 0;
+  }
+
+  /** The player's own heroes may have changed, or gone, since they were chosen. */
+  private alDia(): void {
+    const propios = this.propios();
+    for (const b of this.bandos) {
+      if (!b.heroe.id.startsWith(PROPIO)) continue;
+      const antes = b.heroe;
+      b.heroe = propios.find((h) => h.id === antes.id) ?? HEROES.find((h) => !this.bandos.some((x) => x.heroe.id === h.id))!;
+      if (b.nombre === antes.nombre) b.nombre = b.heroe.nombre;
+    }
   }
 
   hide(): void {
@@ -145,7 +158,10 @@ export class Guerras {
       return es.length ? `<optgroup label="${esc(el.nombre)}">${es.map((e) => `<option value="${e.id}"${e.id === b.escenario ? " selected" : ""}>${esc(e.nombre.replace(/\s*\(.*\)$/, ""))}</option>`).join("")}</optgroup>` : "";
     }).join("");
     const elemento = elementoDe(ESCENARIOS.find((e) => e.id === b.escenario)?.nivel ?? "")?.id ?? "tierra";
-    const cara = b.cara ? `<img src="${import.meta.env.BASE_URL}portada/cara-${b.cara}.webp" alt="" width="200" height="160" />` : GLIFO_ELEMENTO[elemento];
+    const cara = (h: OpcionHeroe) => (h.cara ? `<img src="${esc(h.cara)}" alt="" width="200" height="160" loading="lazy" />` : GLIFO.persona);
+    const elige = this.eligiendo === b.id;
+    const cogidos = new Set(this.bandos.filter((x) => x.id !== b.id).map((x) => x.heroe.id));
+    const heroes = () => [...this.propios(), ...HEROES].map((h) => `<button data-heroe="${esc(h.id)}" aria-pressed="${h.id === b.heroe.id}"${cogidos.has(h.id) ? " disabled" : ""}>${cara(h)}<span>${esc(h.nombre)}</span></button>`).join("");
     const abierta = this.paleta === b.id;
     const colores = PALETA.map((p) => `<button class="gr-color" data-color="${p.id}" style="--muestra:${p.color}" aria-label="${p.nombre}" aria-pressed="${p.id === b.color}"${usados.has(p.id) ? " disabled" : ""}></button>`).join("");
     return `<article class="gr-bando" data-bando="${b.id}" style="--bando:${color.color}">
@@ -156,7 +172,8 @@ export class Guerras {
         ${abierta ? `<div class="gr-paleta" role="group" aria-label="Color del jugador ${n}">${colores}</div>` : ""}
         <label class="gr-caja gr-tipo">${b.tipo === "humano" ? GLIFO.persona : GLIFO.robot}<select data-campo="tipo" aria-label="Quién juega el jugador ${n}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Humano</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>IA</option></select></label>
         <label class="gr-caja gr-santuario">${GLIFO_ELEMENTO[elemento]}<select data-campo="escenario" aria-label="Santuario del jugador ${n}">${opciones}</select></label>
-        <div class="gr-cara">${cara}</div>
+        <button class="gr-cara" data-elegir aria-expanded="${elige}" aria-label="Héroe del jugador ${n}: ${esc(b.heroe.nombre)}. Cambiar">${cara(b.heroe)}<span>${esc(b.heroe.nombre)} ▾</span></button>
+        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}</div></div>` : ""}
       </article>`;
   }
 
@@ -197,7 +214,7 @@ export class Guerras {
       </section>
       <section class="gr-personaje mc-panel" aria-labelledby="gr-personaje-t">
         <h2 class="pg-seccion" id="gr-personaje-t">Tu personaje</h2>
-        <p class="pg-ayuda">Elige su cara, su cuerpo, su peinado y su ropa.</p>
+        <p class="pg-ayuda">Elige su cara, su cuerpo, su peinado y su ropa. Después, toca el retrato de tu jugador para que sea tu héroe.</p>
         <button class="gr-hueco" data-personaje>${GLIFO.persona}<span>Crear personaje</span></button>
       </section>
       <div class="gr-crear">
@@ -223,8 +240,8 @@ export class Guerras {
     const usados = new Set(this.bandos.map((x) => x.color));
     const color = PALETA.find((p) => !usados.has(p.id))!.id;
     const escenario = SANTUARIOS_GUERRA[this.bandos.length % SANTUARIOS_GUERRA.length]!.escenario;
-    const cara = CARAS.find((c) => !this.bandos.some((b) => b.cara === c.id));
-    this.bandos.push({ id: this.siguiente, nombre: cara?.nombre ?? `Rival ${this.bandos.length + 1}`, tipo: "ia", escenario, color, ...(cara ? { cara: cara.id } : {}) });
+    const heroe = HEROES.find((h) => !this.bandos.some((b) => b.heroe.id === h.id))!;
+    this.bandos.push({ id: this.siguiente, nombre: heroe.nombre, tipo: "ia", escenario, color, heroe });
     this.siguiente++;
   }
 
@@ -235,7 +252,7 @@ export class Guerras {
       const sala = [...this.bandos].sort((x, y) => Number(x.tipo === "ia") - Number(y.tipo === "ia"));
       b.disabled = true;
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
-      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })), { completos: this.completos });
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe })), { completos: this.completos });
     }
     if (b.dataset.personaje !== undefined) return this.personaje();
     const suyo = this.bando(b);
@@ -248,6 +265,15 @@ export class Guerras {
       return this.repinta("[data-anadir]");
     }
     if (!suyo) return;
+    if (b.dataset.elegir !== undefined || b.dataset.heroe) {
+      const h = [...this.propios(), ...HEROES].find((x) => x.id === b.dataset.heroe);
+      // The side goes by its hero's name, unless it was given one.
+      if (h && suyo.nombre === suyo.heroe.nombre) suyo.nombre = h.nombre;
+      if (h) suyo.heroe = h;
+      this.eligiendo = this.eligiendo === suyo.id ? undefined : suyo.id;
+      this.repinta(`[data-bando="${suyo.id}"] .gr-cara`);
+      return this.cuerpo.querySelector(".gr-heroes")?.scrollIntoView({ block: "center" });
+    }
     if (b.dataset.paleta !== undefined) this.paleta = this.paleta === suyo.id ? undefined : suyo.id;
     else if (b.dataset.color) {
       suyo.color = b.dataset.color;

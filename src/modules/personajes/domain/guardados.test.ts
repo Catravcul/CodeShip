@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERSONAJES_MAX, conPersonaje, idLibre, leePersonajes, recetaPropia, type PersonajeGuardado } from "./guardados";
+import { PERSONAJES_MAX, conPersonaje, idLibre, leePersonajes, type PersonajeGuardado } from "./guardados";
 import { NOMBRE_MAX, alAzar, azar } from "./receta";
 
 const uno = (id: string, nombre = "Ana"): PersonajeGuardado => ({ id, nombre, receta: alAzar(azar(1)) });
@@ -26,11 +26,5 @@ describe("los personajes guardados", () => {
   it("el nombre: nunca vacío ni más largo de lo que cabe", () => {
     expect(conPersonaje([], uno("p1", "   "))[0]!.nombre).toBe("Sin nombre");
     expect(conPersonaje([], uno("p1", "a".repeat(50)))[0]!.nombre).toHaveLength(NOMBRE_MAX);
-  });
-  it("«propio:<id>» encuentra su receta, y nada más", () => {
-    const l = [uno("p1")];
-    expect(recetaPropia(l, "propio:p1")).toEqual(l[0]!.receta);
-    expect(recetaPropia(l, "propio:p2")).toBeUndefined();
-    expect(recetaPropia(l, "p1")).toBeUndefined();
   });
 });

@@ -7,6 +7,8 @@ import { ZONA_KEY, fijarNivelEscena, fijarPuntoNave, fijarZonaEscena, type Llega
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen, type StartChoice, type StartSaves } from "./ui/start-screen";
+import { PROPIO } from "@modules/personajes/domain/guardados";
+import { personajesGuardados } from "./ui/personajes-store";
 import { Portada, type DestinoPortada } from "./ui/portada";
 import { Historia } from "./ui/historia";
 import { Guerras } from "./ui/guerras";
@@ -307,6 +309,7 @@ const guerras = new Guerras(document.body, ir, (sala, opciones) => {
     () => guerras.avisa("No se ha podido cargar la guerra. Comprueba la conexión y recarga la página."),
   );
 }, () => ir("personaje"));
+guerras.propios = () => personajesGuardados().map((p) => ({ id: PROPIO + p.id, nombre: p.nombre, cara: p.cara, receta: p.receta }));
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
 // El catálogo de humanos (personas-galeria.ts), otra escena de desarrollo: `?personas` (o `?personas=<nombre>&anim=<id>`).

@@ -2,17 +2,18 @@ import * as THREE from "three";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import type { Receta } from "@modules/personajes/domain/receta";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, radioDe, solidezDe, vuela, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -40,6 +41,11 @@ const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
 const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
+/** How much bigger the hero is at each level: as the others at first; at the sixth it stands out among all, and still below a final boss. */
+const HEROE_TALLA = [0, 1, 1.12, 1.25, 1.42, 1.62, 1.9] as const;
+/** How wide one is on the ground (m), and how near a tap counts as theirs. */
+const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel] : [0, 1.1, 1.7, 3.4, 6, 3.6, 3.6][u.nivel]!);
+const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 1.6, 3, 7, 3, 3][u.nivel]!);
 
 interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
 interface Agujero { readonly x: number; readonly z: number; readonly r: number; readonly malla?: THREE.InstancedMesh; readonly geo?: THREE.BufferGeometry; t: number }
@@ -94,6 +100,9 @@ export class GuerraVista {
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
+  /** Each hero in this match, by `<who>|<pose>` (guerra-modelos.ts `heroe`); until theirs arrives, one more of the people. */
+  private readonly heroes = new Map<string, Tanda>();
+  private readonly retratos = new Map<number, THREE.Sprite>();
   /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
   private readonly catastrofes = new Map<number, CatastrofeVista>();
   private readonly discos: Tanda;
@@ -117,15 +126,17 @@ export class GuerraVista {
     private readonly p: Partida,
     colores: readonly string[],
     private readonly yo = 0,
-    /** Every unit with the model of its sanctuary, not its light one (guerra-completos.ts). */
-    completos = false,
+    /** The face of each side's hero (a picture's address), by side: seen over them even behind a building. */
+    caras: readonly (string | undefined)[] = [],
+    /** Who is drawn with their whole model (guerra-completos.ts): everybody, or only the heroes the player made (by id). */
+    private readonly modelos: { readonly todos?: boolean; readonly propios?: ReadonlyMap<string, Receta> } = {},
   ) {
     this.colores = colores.map((c) => new THREE.Color(c));
     const santuarios = p.bandos.map((b) => b.santuario);
     this.niebla = new NieblaVista(p.niebla, yo);
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matObra);
-    if (completos) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
+    if (modelos.todos || modelos.propios?.size) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
     this.escena.background = this.campo.fondo;
@@ -179,7 +190,41 @@ export class GuerraVista {
       grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
       sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
     }
+    // (one the player made has no light model: they are drawn whole, `entero`)
+    for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
+      pedidos.push(heroe(id).then((g) => POSES_GENTE.forEach((k) => this.heroes.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, 8)))), (err: unknown) => console.warn("guerra:", id, err)));
+    caras.forEach((c, i) => c && this.retratos.set(i, this.retrato(c, this.colores[i]!)));
     this.listo = Promise.all(pedidos).then(() => undefined);
+  }
+
+  /** A face in a round frame of its side's colour, always in front. */
+  private retrato(url: string, color: THREE.Color): THREE.Sprite {
+    const c = Object.assign(document.createElement("canvas"), { width: 96, height: 96 });
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const img = new Image();
+    img.onload = () => {
+      const g = c.getContext("2d")!;
+      g.beginPath();
+      g.arc(48, 48, 42, 0, 7);
+      g.fillStyle = "#17242b";
+      g.fill();
+      g.save();
+      g.clip();
+      const w = (96 * img.width) / img.height;
+      g.drawImage(img, 48 - w / 2, 2, w, 96);
+      g.restore();
+      g.lineWidth = 9;
+      g.strokeStyle = `#${color.getHexString()}`;
+      g.stroke();
+      tex.needsUpdate = true;
+    };
+    img.src = url;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false }));
+    s.renderOrder = 6;
+    s.visible = false;
+    this.escena.add(s);
+    return s;
   }
 
   private nueva(t: Tanda): Tanda {
@@ -319,7 +364,8 @@ export class GuerraVista {
       this.emblemas.delete(id);
     }
     for (const c of this.catastrofes.values()) c.root.visible = false;
-    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
+    for (const s of this.retratos.values()) s.visible = false;
+    for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
       this.catastrofes.delete(id);
@@ -336,7 +382,7 @@ export class GuerraVista {
       }
     }
     this.luces(dt);
-    for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.manadas]) for (const t of m.values()) t.acaba();
+    for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.manadas]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios, this.comandantes]) t.acaba();
   }
 
@@ -373,36 +419,57 @@ export class GuerraVista {
     c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
   }
 
+  /** Someone with their whole model; false: draw the light one. */
+  private entero(u: UnidadGuerra, santuario: string, lanza: boolean): boolean {
+    const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
+    if (!this.completos || !(this.modelos.todos || receta)) return false;
+    return this.completos.pon(
+      { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, heroe: u.heroe?.id, receta },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel] : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+    );
+  }
+
   private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
-    const r = [0, 1.1, 1.7, 3.4, 6, 3.6, 3.6][u.nivel]!;
+    const r = pisa(u);
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
     const lanza = u.proximo - this.p.tiempo > 0.75;
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
-    const gesto = lanza ? "hechizo" : u.andando ? "anda" : "quieto";
-    const yVuelo = u.nivel === 4 ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0;
+    const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
+    const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
-    } else if (this.completos?.pon({ id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario: s }, { x: u.x, y: yVuelo, z: u.z, yaw: u.yaw, k: 1, gesto })) {
-      alto = [0, 4.6, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
-    } else if (u.nivel === 1) {
-      const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
-      const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
+    } else if (this.entero(u, s, lanza)) {
+      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : [0, 4.6, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
+    } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
+      const k = HEROE_TALLA[u.nivel];
+      this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
+      // A gold ring round its side's: who the hero is, seen from up here.
+      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
+      alto = 4.6 * k;
+    } else if (u.nivel === 1 || u.heroe) {
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
       this.gente.get(`${pose}-ropa`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, c);
       this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
     } else {
       const ms = santuarioGuerra(s)!.maestros;
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : u.nivel === 5 ? `5|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
-      const vuela = u.nivel === 4;
-      const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
+      const enAire = vuela(u);
+      const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
-      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
+    }
+    const cara = u.heroe && this.retratos.get(u.bando);
+    if (cara) {
+      cara.visible = true;
+      cara.scale.setScalar(4.2 + 0.4 * u.nivel);
+      cara.position.set(u.x, alto + 3.4 + 0.2 * u.nivel, u.z);
     }
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
@@ -459,6 +526,7 @@ export class GuerraVista {
   dispose(): void {
     this.completos?.dispose();
     for (const c of this.catastrofes.values()) c.dispose();
+    for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
     this.niebla.dispose();
   }
 
@@ -467,7 +535,7 @@ export class GuerraVista {
     let mejor: UnidadGuerra | undefined;
     let dm = 9;
     for (const u of this.p.unidades) {
-      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3, 3][u.nivel]! : 99;
+      const d = enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - alcanza(u) : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
     return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);

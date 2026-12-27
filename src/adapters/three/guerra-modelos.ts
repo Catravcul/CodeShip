@@ -142,21 +142,22 @@ export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeom
   return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
 }
 
-const cargas = new Map<string, Promise<THREE.BufferGeometry>>();
+const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>>>();
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
-export function ligero(id: string): Promise<THREE.BufferGeometry> {
+export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
+
+/** A light model's meshes, by their names. */
+function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
   let c = cargas.get(id);
   if (!c) {
     c = (async () => {
       const r = await fetch(`${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`);
       if (!r.ok) throw new Error(`${r.status} ${id}`);
       const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
-      let g: THREE.BufferGeometry | undefined;
-      scene.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) g = (o as THREE.Mesh).geometry;
-      });
-      if (!g) throw new Error(`${id}: sin malla`);
-      return g;
+      const ms = new Map<string, THREE.BufferGeometry>();
+      scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
+      if (!ms.size) throw new Error(`${id}: sin malla`);
+      return ms;
     })();
     c.catch(() => cargas.delete(id));
     cargas.set(id, c);
@@ -196,6 +197,17 @@ export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; re
     ropa: une([pieza(caja(1.08, 1.2, 0.64), 0xffffff, [0, 2.05, 0]), pieza(caja(0.95, 1.5, 0.12), 0xffffff, [0, 1.75, -0.4], [0.12, 0, 0])]),
     gorro: une([pieza(tubo(0.62, 0.62, 0.14, 8), 0xffffff, [0, 3.32, 0]), pieza(tubo(0.3, 0.42, 0.34, 8), 0xffffff, [0, 3.52, 0])]),
   };
+}
+
+/** How tall one is on the field at level 1. */
+const GENTE_ALTO = 3.7;
+/** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
+export async function heroe(id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
+  const ms = await mallas(`heroe-${id}`);
+  const quieto = ms.get("quieto")!;
+  quieto.computeBoundingBox();
+  const k = GENTE_ALTO / quieto.boundingBox!.max.y;
+  return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
 }
 
 const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];

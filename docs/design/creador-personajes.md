@@ -30,14 +30,14 @@ esqueleto del juego, así que se mueve como cualquier otra figura.
 
 Desde Guerras, «Crear personaje» (`#personaje`, `src/ui/creador-personaje.ts`): la persona arriba, que gira con el dedo, y
 abajo cuatro hojas (Cuerpo, Cara, Pelo y Ropa), el botón «Al azar» y su nombre. Se guardan hasta seis en el navegador
-(`ui/personajes-store.ts`, `domain/guardados.ts`), con una foto de su cara. Fuera del creador se les nombra
-`propio:<id>`; `recetaPropia` da su receta.
+(`ui/personajes-store.ts`, `domain/guardados.ts`), con una foto de su cara. En Guerras salen los
+primeros al elegir héroe (`propio:<id>`), y en la partida se les ve con su cuerpo entero también en el modo ligero.
 
 ## 3. Las tropas
 
 `carasDe(santuario)` reparte seis caras, siempre las mismas para ese santuario: tres mujeres y tres hombres, sin repetir
 peinado y con tonos de piel separados. Con los siete oficios dan 42 personas distintas. Solo salen en la guerra sin
-optimizar ([macrocosmos.md](macrocosmos.md) §7.3).
+optimizar ([macrocosmos.md](macrocosmos.md) §7.4).
 
 ## 4. Cuánto pesa
 

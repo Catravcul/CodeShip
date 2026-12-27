@@ -2,14 +2,16 @@ import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { conJefes, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { actividad } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { PRIMER_SOLAR_PUNTO, Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, enCampo, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
+import type { OpcionHeroe } from "./ui/heroe-guerra";
 import { GuerraHud, desbloquea, porque, type MandoGuerra } from "./ui/guerra-hud";
 
 /**
@@ -22,6 +24,8 @@ export interface BandoSala {
   readonly escenario: string;
   readonly color: string;
   readonly ia: boolean;
+  /** Its hero (data/heroes.ts), chosen in the room. */
+  readonly heroe?: OpcionHeroe;
 }
 
 /** A species by its name (the morphology library's). */
@@ -30,20 +34,21 @@ const especie = (id: string): string => figuraDeEspecie(id)?.nombre ?? id;
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
 const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
 
-/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.3). */
+/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.4). */
 export interface OpcionesGuerra {
   readonly completos?: boolean;
 }
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
   const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
   const colores = bandos.map((b) => b.color);
-  const vista = new GuerraVista(partida, colores, mio.id, opciones.completos);
+  const propios = new Map(bandos.flatMap((b) => (b.heroe?.receta ? [[b.heroe.id, b.heroe.receta] as const] : [])));
+  const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara), { todos: opciones.completos, propios });
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.domElement.className = "gu-lienzo";
@@ -65,7 +70,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   let velocidad = 1;
   let acabada = false;
 
-  const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && u.descansa === 0);
+  const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && enCampo(u));
   const elige = (us: readonly UnidadGuerra[]): void => {
     elegidas.clear();
     for (const u of us) elegidas.add(u.id);
@@ -75,6 +80,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     partida,
     mio,
     colores,
+    ...(bandos[0]!.heroe ? { heroe: bandos[0]!.heroe } : {}),
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
     construir(tipo) {
       obra = tipo;
@@ -108,9 +114,24 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     tropa() {
       mando.construir(undefined);
-      const us = suyas().filter((u) => u.profesion !== "constructor" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
+      // Whoever is on the way to train goes on.
+      const us = suyas().filter((u) => u.profesion !== "constructor" && u.orden.tipo !== "formarse" && (u.nivel >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
       if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
       elige(us);
+    },
+    alHeroe() {
+      const u = partida.heroeDe(mio);
+      if (!u) return;
+      mando.construir(undefined);
+      const dentro = u.heroe!.dentro && partida.edificios.find((e) => e.id === u.heroe!.dentro!.edificio);
+      mando.irA((dentro ?? u).x, (dentro ?? u).z);
+      if (enCampo(u)) return elige([u]);
+      elegidas.clear();
+      hud.abre(dentro && { tipo: "edificio", id: dentro.id });
+      if (!dentro) hud.aviso(`${mando.heroe!.nombre} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
+    },
+    formar(id, que) {
+      if (partida.formar(mio, id, que).ok) hud.aviso(`${mando.heroe!.nombre} va a formarse: ${actividad(que)!.nombre}`);
     },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => u.nivel === n)),
@@ -254,6 +275,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
+      else if (s.tipo === "formada") hud.aviso(`${actividad(s.actividad)!.nombre}: +${s.da} de experiencia`, "bien", s);
+      else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel}`, "bien", s);
       else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);

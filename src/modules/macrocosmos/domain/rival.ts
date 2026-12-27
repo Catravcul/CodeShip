@@ -1,8 +1,9 @@
 import { GASTABLES, casaDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
-import { PRIMER_SOLAR_PUNTO, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, enCampo, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Punto } from "./terreno";
 
 /**
@@ -24,6 +25,8 @@ export class Rival {
   private readonly puntos: readonly number[];
   private vuelta = 0;
   /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
+  /** Its hero went out with a wave: it stays with it until it gives up and rests. */
+  private conLaOla = false;
   private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
 
   constructor(
@@ -45,6 +48,7 @@ export class Rival {
     this.casa(punto);
     this.explora();
     this.caza();
+    this.heroe();
     this.tropa();
   }
 
@@ -64,7 +68,7 @@ export class Rival {
   /** Whoever scouts goes to the nearest thing not seen; all seen, round the key places again. */
   private explora(): void {
     const { p, b } = this;
-    const quien = p.unidades.find((u) => u.bando === b.id && u.profesion === "explorador" && u.descansa === 0);
+    const quien = p.unidades.find((u) => u.bando === b.id && u.profesion === "explorador" && enCampo(u));
     if (!quien || quien.orden.tipo !== "quieto") return;
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
   }
@@ -78,7 +82,7 @@ export class Rival {
     this.cazan = presa ? this.cazan.filter((id) => p.blanco(id)) : [];
     if (!presa) return;
     if (this.cazan.length < RIVAL.caza.van) this.cazan.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.caza.van - this.cazan.length).map((u) => u.id));
-    const listos = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => u.descansa === 0 && u.rival === undefined);
+    const listos = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
     // Those who are worn out, home first.
     const [van, vuelven] = [listos.filter((u) => u.energia >= p.lleno(u) * 0.6), listos.filter((u) => u.energia < p.lleno(u) * 0.6)];
     if (vuelven.length) p.mandar(b, vuelven.filter((u) => u.orden.tipo !== "ir").map((u) => u.id), { x: b.x, z: b.z });
@@ -87,6 +91,22 @@ export class Rival {
     const parados = van.filter((u) => u.orden.tipo === "quieto");
     if (ve && van.length) p.mandar(b, van.filter((u) => u.orden.tipo !== "atacar").map((u) => u.id), { id: presa.id });
     else if (parados.length) p.mandar(b, parados.map((u) => u.id), presa.manada.viaje === "casa" ? presa : presa.manada.casa);
+  }
+
+  /** Its hero trains wherever there is something left to learn, then goes for the animals of its land it can match; grown, it goes with the waves too. */
+  private heroe(): void {
+    const { p, b } = this;
+    const u = p.heroeDe(b);
+    if (u && u.descansa > 0) this.conLaOla = false;
+    if (!u?.heroe || this.conLaOla || !enCampo(u) || u.orden.tipo !== "quieto" || u.rival !== undefined || this.marcha) return;
+    const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
+    const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
+    if (clase) return void p.formar(b, clase.e.id, clase.a.id);
+    if (p.tiempo < RIVAL.caza.desdeS || u.energia < p.lleno(u) * 0.8) return;
+    const [presa] = p.fauna.animales
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energia(a) <= p.lleno(u) * 0.8)
+      .sort((x, y) => (u.heroe!.duelos.get(x.especie) ?? 0) - (u.heroe!.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
+    if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
   /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
@@ -103,7 +123,7 @@ export class Rival {
     if (punto === undefined) return undefined;
     const q = p.terreno.puntos[punto]!;
     if (this.guardia.length < RIVAL.puntos.guardia) this.guardia.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.puntos.guardia - this.guardia.length).map((u) => u.id));
-    const van = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => u.descansa === 0 && u.orden.tipo === "quieto" && Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
+    const van = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.orden.tipo === "quieto" && Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
     if (van.length) p.mandar(b, van.map((u) => u.id), q);
     return punto;
   }
@@ -203,7 +223,7 @@ export class Rival {
 
   /** Its fighters on the field (builders and scouts stay at their work, and those who hold a key place, there). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && (!u.heroe || u.nivel >= RIVAL.heroe.sale) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (`formaQueConviene`). */
@@ -220,10 +240,10 @@ export class Rival {
     if (this.marcha) this.sigue(this.marcha);
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);
-    const visita = p.unidades.find((u) => u.bando !== b.id && u.descansa === 0 && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
+    const visita = p.unidades.find((u) => u.bando !== b.id && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       // The hunters too.
-      const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && u.descansa === 0);
+      const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));
       p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
       const cerca = tropa.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
@@ -236,6 +256,7 @@ export class Rival {
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
+    if (tropa.some((u) => u.heroe)) this.conLaOla = true;
     this.ultima = p.tiempo;
     const en = p.terreno.puntos[this.puntos[0]!]!;
     // Those already out there go on; the others gather first.
@@ -249,7 +270,7 @@ export class Rival {
   /** The wave, gathered, goes on to whom it knows of. */
   private sigue(m: NonNullable<Rival["marcha"]>): void {
     const { p, b } = this;
-    const van = m.ids.map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && u.descansa === 0);
+    const van = m.ids.map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));
     const estan = van.filter((u) => Math.hypot(u.x - m.en.x, u.z - m.en.z) < COMANDANTE.claroM);
     if (estan.length < van.length * 0.85 && p.tiempo - m.desde < RIVAL.reuneS) return;
     this.marcha = undefined;
